@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -231,7 +232,7 @@ float VR_AGSP_KeyCase (Ent g_, Ent w)
 		// vr_agsp_sw = world;
 		G->vr_agsp_sw = G->world;
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(time >= vr_agt_until)
 	if (G->time >= G->vr_agt_until)
@@ -246,7 +247,7 @@ float VR_AGSP_KeyCase (Ent g_, Ent w)
 			ternary = -1.0f;
 		}
 		F (OFS_PARM0) = bi::sprintf (qstr::agspear_timed_out_on_the_pole, G->vr_agt_step, ternary).bits ();
-		F (OFS_PARM1) = G->cVR_OffHand;
+		F (OFS_PARM1) = 0.0f;
 		QCPP_CALL (714343, 2, qct::VR_AGT_Check);
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
@@ -275,7 +276,7 @@ void VR_AGSP_Frame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// vr_agt_grunt = g = VR_AGT_Spawn(VR_AG_CODE_SPEAR, 130);
-		I (OFS_RETURN) = qc::VR_AGT_Spawn (G->VR_BMT_FRAME_STOP_, 130.0f).ofs ();
+		I (OFS_RETURN) = qc::VR_AGT_Spawn (qk::VR_AG_CODE_SPEAR, 130.0f).ofs ();
 		g_ = I (OFS_RETURN);
 		G->vr_agt_grunt = Ent (I (OFS_RETURN));
 		// if(!vr_agsp_tgt)
@@ -310,7 +311,7 @@ void VR_AGSP_Frame ()
 	if (t0 || t1)
 	{
 		// VR_AGT_Check("agspear: the grunt is gone", FALSE);
-		qc::VR_AGT_Check (qstr::agspear_the_grunt_is_gone, G->cVR_OffHand);
+		qc::VR_AGT_Check (qstr::agspear_the_grunt_is_gone, 0.0f);
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 		// return;
@@ -362,7 +363,7 @@ void VR_AGSP_Frame ()
 			{
 				// VR_ADMelee_Kind(w.weaponflags) == VR_SWORDKIND_SPEAR && VR_AGP_Pole(w));
 				F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (w)->weaponflags);
-				t2 = F (OFS_RETURN) == G->IID_HORN_OF_CONJURING_;
+				t2 = F (OFS_RETURN) == qk::VR_SWORDKIND_SPEAR;
 			}
 			t0 = t0 && t2;
 			if (QI (t0))
@@ -377,8 +378,8 @@ void VR_AGSP_Frame ()
 			F (OFS_RETURN) = qc::VR_AGP_TwoHanded (Ent (w));
 			qc::VR_AGT_Check (Str (QI (t0)), F (OFS_RETURN));
 			// VR_AGT_Check(sprintf("agspear: ready, its head at its enemy (%.1f deg off, at most %g)", off, VR_AGSP_AIM), off <= VR_AGSP_AIM);
-			bi::sprintf (qstr::agspear_ready_its_head_at_its, off, G->IID_ROCKETS_);
-			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (off <= G->IID_ROCKETS_));
+			bi::sprintf (qstr::agspear_ready_its_head_at_its, off, qk::VR_AGSP_AIM);
+			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (off <= qk::VR_AGSP_AIM));
 			// localcmd("vr_agholds_report\nvr_eyeshot 1\n"); // (the eyes' view: <gamedir>/eyeshots)
 			bi::localcmd (qstr::vr_agholds_report_nl_vr_eyeshot);
 			// vr_agt_step = 2;
@@ -409,7 +410,7 @@ void VR_AGSP_Frame ()
 			                             E (g_)->vr_agp_rdy,
 			                             E (g_)->vr_ag_act)
 			                    .bits ();
-			F (OFS_PARM1) = G->cVR_OffHand;
+			F (OFS_PARM1) = 0.0f;
 			QCPP_CALL (714506, 2, qct::VR_AGT_Check);
 			// cvar_set("vr_agrunt_test", "0");
 			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
@@ -450,7 +451,7 @@ void VR_AGSP_Frame ()
 		return;
 	}
 	// if(!vr_agsp_shot && g.vr_ag_act == VR_AGP_SWING && g.vr_ag_act_hit)
-	t0 = !G->vr_agsp_shot && E (g_)->vr_ag_act == G->VR_ATT_DAGGER_;
+	t0 = !G->vr_agsp_shot && E (g_)->vr_ag_act == qk::VR_AGP_SWING;
 	if (t0 && E (g_)->vr_ag_act_hit)
 	{
 		// vr_agsp_shot = 1;
@@ -475,7 +476,7 @@ void VR_AGSP_Frame ()
 	if (G->time >= G->vr_agt_until)
 	{
 		// VR_AGT_Check("agspear: timed out: no blow struck", FALSE);
-		qc::VR_AGT_Check (qstr::agspear_timed_out_no_blow_struck, G->cVR_OffHand);
+		qc::VR_AGT_Check (qstr::agspear_timed_out_no_blow_struck, 0.0f);
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 	}

@@ -1,6 +1,7 @@
 // bot.cpp -- the game code of QuakeC's frikbot/bot.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/frikbot.h"
 #include "decls/base.h"
 #include "decls/vr.h"
@@ -430,7 +431,7 @@ float botcam (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // frikbot/bot.qc:535
@@ -613,7 +614,7 @@ void ClientInRankings ()
 	// self.b_clientno = cno;
 	self.set (&qfields::b_clientno, cno);
 	// self.ishuman = TRUE;
-	self.set (&qfields::ishuman, G->TRUE_);
+	self.set (&qfields::ishuman, 1.0f);
 	// self.switch_wallhug = time + 1;
 	self.set (&qfields::switch_wallhug, G->time + 1.0f);
 	// };
@@ -657,7 +658,7 @@ float BotPreFrame (Ent self)
 	if (self->b_clientno == -1.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(self.ishuman)
 	if (self->ishuman != 0.0f)
@@ -672,7 +673,7 @@ float BotPreFrame (Ent self)
 		if (QCPP_SEQ (self->classname, qstr::botcam))
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// if(self.b_frags != self.frags)
 	}
@@ -682,7 +683,7 @@ float BotPreFrame (Ent self)
 		if (self->b_frags > self->frags)
 		{
 			// if(pointcontents(self.origin) == CONTENT_LAVA)
-			if (bi::pointcontents (self->origin) == G->CONTENT_LAVA_)
+			if (bi::pointcontents (self->origin) == qk::CONTENT_LAVA)
 			{
 				// bot_start_topic(10);
 				qc::bot_start_topic (self, 10.0f);
@@ -719,7 +720,7 @@ float BotPostFrame ()
 	if (E (G->self)->b_clientno == -1.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(self.ishuman)
 	if (E (G->self)->ishuman != 0.0f)
@@ -737,7 +738,7 @@ float BotPostFrame ()
 		if (QI (t0))
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// bot_setvrfields();
 	}
@@ -921,19 +922,19 @@ void UpdateClient (Ent who)
 	QCPP_VM ();
 	const FnFrame frame (fnum::UpdateClient);
 	// WriteByte(MSG_ALL, SVC_UPDATENAME);
-	qc::WriteByte (to::everyone (), G->IID_HORN_OF_CONJURING_);
+	qc::WriteByte (to::everyone (), qk::SVC_UPDATENAME);
 	// WriteByte(MSG_ALL, who.b_clientno);
 	qc::WriteByte (to::everyone (), E (who)->b_clientno);
 	// WriteString (MSG_ALL, who.netname);
 	qc::WriteString (to::everyone (), E (who)->netname);
 	// WriteByte(MSG_ALL, SVC_UPDATECOLORS);
-	qc::WriteByte (to::everyone (), G->QVR_PARTICLE_PRESET_CONTACTSPARKS_);
+	qc::WriteByte (to::everyone (), qk::SVC_UPDATECOLORS);
 	// WriteByte(MSG_ALL, who.b_clientno);
 	qc::WriteByte (to::everyone (), E (who)->b_clientno);
 	// WriteByte(MSG_ALL, who.b_shirt * 16 + who.b_pants);
 	qc::WriteByte (to::everyone (), (E (who)->b_shirt * 16.0f) + E (who)->b_pants);
 	// WriteByte(MSG_ALL, SVC_UPDATEFRAGS);
-	qc::WriteByte (to::everyone (), G->VR_GRAB_GRENADE_POUCH_);
+	qc::WriteByte (to::everyone (), qk::SVC_UPDATEFRAGS);
 	// WriteByte(MSG_ALL, who.b_clientno);
 	qc::WriteByte (to::everyone (), E (who)->b_clientno);
 	// WriteShort (MSG_ALL, who.frags);
@@ -1466,7 +1467,7 @@ void bot_return ()
 	if (G->time > 2.0f)
 	{
 		// if((waypoint_mode == WM_DYNAMIC) || (waypoint_mode == WM_LOADED))
-		if ((G->waypoint_mode == G->TRUE_) || (G->waypoint_mode == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+		if ((G->waypoint_mode == qk::WM_DYNAMIC) || (G->waypoint_mode == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
 		{
 			// if(saved_bots & 1) BotConnect(0, 1, saved_skills1 & 3);
 			if ((float)((int)G->saved_bots & (int)1.0f) != 0.0f)
@@ -1575,7 +1576,7 @@ void WaypointWatch ()
 		return;
 	}
 	// if(waypoint_mode != WM_UNINIT)
-	if (G->waypoint_mode != G->cVR_OffHand)
+	if (G->waypoint_mode != qk::WM_UNINIT)
 	{
 		// bigboobs = cvar_hget(cvarh_saved4);
 		bigboobs = qbi::cvar_hget (G->cvarh_saved4);
@@ -1611,7 +1612,7 @@ void WaypointWatch ()
 		// LoadWaypoint();
 		qc::LoadWaypoint ();
 		// waypoint_mode = WM_LOADING;
-		G->waypoint_mode = G->VR_ATT_DAGGER_;
+		G->waypoint_mode = qk::WM_LOADING;
 		// cvar_set("saved4", "0");
 		bi::cvar_set (qstr::saved4, qstr::n0);
 		// };
@@ -1620,7 +1621,7 @@ void WaypointWatch ()
 	// b_options = cvar_hget(cvarh_saved1);
 	G->b_options = qbi::cvar_hget (G->cvarh_saved1);
 	// if(coop || (b_options & OPT_SAVEBOTS))
-	if (G->coop || (float)((int)G->b_options & (int)G->TRUE_))
+	if (G->coop || (float)((int)G->b_options & (int)qk::OPT_SAVEBOTS))
 	{
 		// saved_bots = cvar_hget(cvarh_scratch1);
 		G->saved_bots = qbi::cvar_hget (G->cvarh_scratch1);
@@ -1641,7 +1642,7 @@ void WaypointWatch ()
 		// localcmd(".way\n");
 		bi::localcmd (qstr::way_nl);
 		// waypoint_mode = WM_DYNAMIC;
-		G->waypoint_mode = G->TRUE_;
+		G->waypoint_mode = qk::WM_DYNAMIC;
 		// bot_map_load();
 		qc::bot_map_load ();
 		// };
@@ -1681,7 +1682,7 @@ void BotFrame ()
 		if (!(num < G->max_clients))
 			break;
 		// if(self.ishuman == FALSE)
-		if (E (G->self)->ishuman == G->cVR_OffHand)
+		if (E (G->self)->ishuman == 0.0f)
 		{
 			// if(active_clients & ClientBitFlag(num))
 			F (OFS_RETURN) = qc::ClientBitFlag (num);
@@ -1690,7 +1691,7 @@ void BotFrame ()
 				// frik_obstacles();
 				qc::frik_obstacles (game::self ());
 				// if(self.vr_botreach.flags & FL_CLIENT)
-				if ((float)((int)E (E (G->self)->vr_botreach)->flags & (int)G->FL_CLIENT_) != 0.0f)
+				if ((float)((int)E (E (G->self)->vr_botreach)->flags & (int)qk::FL_CLIENT) != 0.0f)
 				{
 					// self.keys = 0; // QVR: its hand on a player's weapon: it stands to take hold (MP B11 part 4)
 					game::self ().set (&qfields::keys, 0.0f);

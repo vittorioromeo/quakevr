@@ -1,6 +1,7 @@
 // orig_mon_tarbaby.cpp -- the game code of QuakeC's orig_mon_tarbaby.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/orig_mon.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -155,28 +156,28 @@ void Tar_JumpTouch ()
 				return;
 			}
 			// sound(self, CHAN_WEAPON, "blob/hit1.wav", 1, ATTN_NORM);
-			qc::sound (G->self, G->TRUE_, qstr::blob_hit1_wav, 1.0f, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_WEAPON, qstr::blob_hit1_wav, 1.0f, qk::ATTN_NORM);
 		}
 		// else
 		// sound(self, CHAN_WEAPON, "blob/land1.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (G->self, G->TRUE_, qstr::blob_land1_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::blob_land1_wav, 1.0f, qk::ATTN_NORM);
 		// if(!checkbottom(self))
 	}
 	t0 = bi::checkbottom (G->self);
 	if (!QI (t0))
 	{
 		// if(self.flags & FL_ONGROUND)
-		if ((float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.touch = SUB_Null;
 			game::self ().set (&qfields::touch, G->SUB_Null);
 			// self.think = tbaby_run1;
 			game::self ().set (&qfields::think, G->tbaby_run1);
 			// self.movetype = MOVETYPE_STEP;
-			game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 			// self.nextthink = time + 0.1;
 			game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		}
@@ -217,15 +218,15 @@ static void tbaby_jump5_act (Ent self)
 	float t1;
 	glm::vec3 power;
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TBABY_LIVID))){
-	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_))
+	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TBABY_LIVID))
 	{
 		// self.th_missile = tbaby_jump1; //Reset
 		self.set (&qfields::th_missile, G->tbaby_jump1);
 		// self.spawnflags = self.spawnflags - SPAWNFLAG_TBABY_LIVID;
-		self.set (&qfields::spawnflags, self->spawnflags - G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+		self.set (&qfields::spawnflags, self->spawnflags - qk::SPAWNFLAG_TBABY_LIVID);
 	}
 	// self.movetype = MOVETYPE_BOUNCE;
-	self.set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// self.touch = Tar_JumpTouch;
 	self.set (&qfields::touch, G->Tar_JumpTouch);
 	// makevectors(self.angles);
@@ -237,14 +238,14 @@ static void tbaby_jump5_act (Ent self)
 	t1 = !qc::VR_OtherFlags ();
 	if (QI (t1))
 	{
-		t2 = (float)((int)self->spawnflags & (int)G->FL_ONGROUND_);
+		t2 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TBABY_HIPHOP);
 	}
 	if (t1 && t2)
 	{
 		// self.velocity = v_forward * 150 + '0 0 700';
 		self.set (&qfields::velocity, (G->v_forward * 150.0f) + glm::vec3 (0.0f, 0.0f, 700.0f));
 		// self.spawnflags = self.spawnflags - SPAWNFLAG_TBABY_HIPHOP;
-		self.set (&qfields::spawnflags, self->spawnflags - G->FL_ONGROUND_);
+		self.set (&qfields::spawnflags, self->spawnflags - qk::SPAWNFLAG_TBABY_HIPHOP);
 		// }else{
 		// power = '0 0 0' ;
 	}
@@ -269,10 +270,10 @@ static void tbaby_jump5_act (Ent self)
 	t1 = t1 + t2;
 	QSETF (self, fld::velocity_z, 363664, t1);
 	// if(self.flags & FL_ONGROUND)
-	if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
+	if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
 		// self.flags = self.flags - FL_ONGROUND;
-		self.set (&qfields::flags, self->flags - G->FL_ONGROUND_);
+		self.set (&qfields::flags, self->flags - qk::FL_ONGROUND);
 	}
 	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
@@ -288,15 +289,15 @@ static void tbaby_die2_act (Ent)
 	// T_RadiusDamage(self, self, 120, world);
 	qc::T_RadiusDamage (G->self, G->self, 120.0f, G->world);
 	// sound(self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::blob_death1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::blob_death1_wav, 1.0f, qk::ATTN_NORM);
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E (G->self)->origin;
 	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_TAREXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_TAREXPLOSION);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// MG3_Slime_Split(); // QVR: Dawn of the Machine's slime throws its next generation (vr_mg3_slime.qc)
@@ -352,7 +353,7 @@ void tbaby_checknew ()
 		return;
 	}
 	// self.takedamage = DAMAGE_AIM;
-	game::self ().set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.ideal_yaw = self.angles * '0 1 0';
 	QSETF (G->self, fld::ideal_yaw, 363757, qdot (E (G->self)->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
 	// if(!self.yaw_speed)
@@ -366,7 +367,7 @@ void tbaby_checknew ()
 	// self.use = monster_use;
 	game::self ().set (&qfields::use, G->monster_use);
 	// self.flags = self.flags | FL_MONSTER;
-	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)G->FL_MONSTER_));
+	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_MONSTER));
 	// self.pausetime = 99999999;
 	game::self ().set (&qfields::pausetime, 100000000.0f);
 	// self.th_stand ();
@@ -381,7 +382,7 @@ void tbaby_checknew ()
 	// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
-	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), qk::STAT_TOTALMONSTERS);
 	// WriteLong (MSG_BROADCAST, total_monsters);
 	qc::WriteLong (to::everyoneLossy (), G->total_monsters);
 	// };
@@ -403,7 +404,7 @@ void tbaby_mitosis (Ent self, Ent, float)
 		// newSpawn.classname = self.classname;
 		Ent (newSpawn).set (&qfields::classname, self->classname);
 		// newSpawn.movetype = MOVETYPE_STEP;
-		Ent (newSpawn).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		Ent (newSpawn).set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// setsize(newSpawn, '-16 -16 -24', '16 16 40');
 		bi::setsize (Ent (newSpawn), glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
 		// newSpawn.health = 80;
@@ -438,7 +439,7 @@ void tbaby_mitosis (Ent self, Ent, float)
 		Ent (newSpawn).set (&qfields::nextthink, G->time + 0.5f);
 		// sound(newSpawn, CHAN_VOICE, VR_SoundOr("blob/mytosis.wav", "blob/sight1.wav", "sound/blob/mytosis.wav"), 1, ATTN_NORM);
 		I (OFS_RETURN) = qc::VR_SoundOr (qstr::blob_mytosis_wav, qstr::blob_sight1_wav, qstr::sound_blob_mytosis_wav).id ();
-		qc::sound (Ent (newSpawn), G->VR_ATT_DAGGER_, Str (QI (F (OFS_RETURN))), 1.0f, G->TRUE_);
+		qc::sound (Ent (newSpawn), qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 	}
 	// };
 }
@@ -487,7 +488,7 @@ void monster_tarbaby (Ent self)
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = (float)((int)self->spawnflags & (int)G->FL_FORCEGRABBABLE_);
+		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -511,7 +512,7 @@ void monster_tarbaby (Ent self)
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TBABY_LIVID);
 	}
 	if (t0 && t1)
 	{
@@ -623,7 +624,7 @@ void monster_tarbaby (Ent self)
 	}
 	qc::monster_add_to_counter (self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
-	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
+	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = tarbaby_start;
 		self.set (&qfields::use, G->tarbaby_start);
@@ -633,7 +634,7 @@ void monster_tarbaby (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/tarbaby.mdl");
 	bi::setmodel (self, qstr::progs_tarbaby_mdl);
 	// setsize(self, '-12 -12 -24', '12 12 24');

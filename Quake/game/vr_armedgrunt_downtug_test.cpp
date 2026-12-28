@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
@@ -284,7 +285,7 @@ float VR_AGDT_Next ()
 		}
 	} while (!(t0 && t1));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_armedgrunt_downtug_test.qc:78
@@ -298,7 +299,7 @@ void VR_AGDT_TryEnd (Ent p, Ent g_)
 	if (E (g_)->vr_ag_tug_pl)
 	{
 		// VR_AG_TugEnd(g, FALSE, "test");
-		qc::VR_AG_TugEnd (g_, G->cVR_OffHand, qstr::test);
+		qc::VR_AG_TugEnd (g_, 0.0f, qstr::test);
 	}
 	// localcmd("-grabmain\n");
 	bi::localcmd (qstr::grabmain_nl);
@@ -395,7 +396,7 @@ void VR_AGDT_Down ()
 			bi::cvar_set (qstr::vr_agrunt_fall_keep_impact, qstr::n100);
 		}
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		// localcmd("-grabmain\n");
@@ -494,7 +495,7 @@ void VR_AGDT_Down ()
 		// setorigin(p, vr_agdt_home);
 		bi::setorigin (Ent (p), G->vr_agdt_home);
 		// p.flags = p.flags - (p.flags & FL_NOTARGET);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 		Ent (p).set (&qfields::flags, t0);
 		// vr_agdt_m = 0;
 		G->vr_agdt_m = 0.0f;
@@ -599,12 +600,12 @@ void VR_AGDT_Down ()
 				// VR_Knockdown_Start(g);
 				qc::VR_Knockdown_Start (Ent (g_));
 				// r = ragdollshovetopple(g, back, 1, FALSE, 40);
-				r = bi::ragdollshovetopple (Ent (g_), back, 1.0f, G->cVR_OffHand, 40.0f);
+				r = bi::ragdollshovetopple (Ent (g_), back, 1.0f, 0.0f, 40.0f);
 				// else if(vr_agdt_m == 1)
 				break;
 			case 1:
 				// r = VR_KdTrig_Bump(VR_KDT_TACKLE, g, p, cvar_hget(cvarh_vr_kdtrig_tackle_weight), back, 1, "the test's charge");
-				r = qc::VR_KdTrig_Bump (G->FL_CLIENT_,
+				r = qc::VR_KdTrig_Bump (qk::VR_KDT_TACKLE,
 				                        Ent (g_),
 				                        Ent (p),
 				                        qbi::cvar_hget (G->cvarh_vr_kdtrig_tackle_weight),
@@ -694,7 +695,7 @@ void VR_AGDT_Down ()
 			t0 = E (g_)->vr_knockdown == 1.0f;
 			if (QI (t0))
 			{
-				t1 = qbi::vlen (E (g_)->vr_ag_fall_v) < G->IID_LAVA_NAILGUN_;
+				t1 = qbi::vlen (E (g_)->vr_ag_fall_v) < qk::VR_AGDT_STILL;
 			}
 			t0 = t0 && t1;
 			if (t0 && (t > 0.5f))
@@ -874,7 +875,7 @@ void VR_AGDT_Down ()
 	// float tug = g.vr_ag_tug_pl == p;
 	tug = E (g_)->vr_ag_tug_pl.ofs () == p;
 	// float hold = ragdollreach(p, cVR_MainHand) >= 0;
-	hold = bi::ragdollreach (Ent (p), G->TRUE_) >= 0.0f;
+	hold = bi::ragdollreach (Ent (p), qk::cVR_MainHand) >= 0.0f;
 	// float yours = p.weapon == WID_SHOTGUN;
 	yours = E (p)->weapon == 4.0f;
 	// if(tug)
@@ -1201,7 +1202,7 @@ void VR_AGWS_Fire (glm::vec3 from, glm::vec3 dir)
 		if (t0)
 		{
 			// traceline(from, from + dir * 30, FALSE, pl);
-			bi::traceline (from, from + (dir * 30.0f), G->cVR_OffHand, Ent (pl));
+			bi::traceline (from, from + (dir * 30.0f), 0.0f, Ent (pl));
 			// vr_agws_nail.origin, trace_fraction, trace_ent.classname, trace_startsolid));
 			qc::VR_AGT_Print (Str (QI (
 			    bi::sprintf (qstr::weaponshot_nail_from_v_dir_v,
@@ -1248,15 +1249,15 @@ void VR_AGWS_Fire (glm::vec3 from, glm::vec3 dir)
 		}
 		G->vr_pellet_damage = qbi::cvar_hget (ternary_77515);
 		// VR_DamageCredit_FromHand(pl, pl, cVR_MainHand);
-		qc::VR_DamageCredit_FromHand (Ent (pl), Ent (pl), G->TRUE_);
+		qc::VR_DamageCredit_FromHand (Ent (pl), Ent (pl), qk::cVR_MainHand);
 		// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', dir);
-		qc::VR_Hit_Begin (G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
+		qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
 		// vr_tracer_hand = cVR_MainHand;
-		G->vr_tracer_hand = G->TRUE_;
+		G->vr_tracer_hand = qk::cVR_MainHand;
 		// vr_tracer_from = from;
 		G->vr_tracer_from = from;
 		// FireBulletsImpl(n, dir, spread, from, 400, FALSE);
-		qc::FireBulletsImpl (n, dir, spread, from, 400.0f, G->cVR_OffHand, G->vr_agws_s != 3.f);
+		qc::FireBulletsImpl (n, dir, spread, from, 400.0f, 0.0f, G->vr_agws_s != 3.f);
 		// VR_Hit_End();
 		qc::VR_Hit_End ();
 		// vr_pellet_damage = 0;
@@ -1298,7 +1299,7 @@ void VR_AGWS_Frame ()
 			// cvar_set("vr_agrunt_shotdisarm_chance_scale", "0");
 			bi::cvar_set (qstr::vr_agrunt_shotdisarm_chance_scale, qstr::n0);
 			// VR_Test_Nest("agtest", VR_TEST_LOUD); // (its own tally)
-			qc::VR_Test_Nest (qstr::agtest, G->TRUE_);
+			qc::VR_Test_Nest (qstr::agtest, qk::VR_TEST_LOUD);
 		}
 		// if(vr_agws_w > 5)
 		if (G->vr_agws_w > 5.0f)
@@ -1316,7 +1317,7 @@ void VR_AGWS_Frame ()
 			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear ();
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// vr_agws_w = 0;
 			G->vr_agws_w = 0.0f;
@@ -1330,7 +1331,7 @@ void VR_AGWS_Frame ()
 			return;
 		}
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// cvar_set("vr_agrunt_shotdisarm_block", ftos(vr_agws_block));
 		bi::cvar_set (qstr::vr_agrunt_shotdisarm_block, Str (QI (bi::ftos (G->vr_agws_block).bits ())));
 		// VR_AGPT_Clear();
@@ -1388,7 +1389,7 @@ void VR_AGWS_Frame ()
 			I (OFS_RETURN) = qc::VR_AGT_Name (qc::VR_AGWS_Wid (G->vr_agws_w)).id ();
 			qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::weaponshot_s_no_weapon, F (OFS_RETURN)).bits ())));
 			// VR_Test_Count(FALSE);
-			qc::VR_Test_Count (G->cVR_OffHand);
+			qc::VR_Test_Count (0.0f);
 			// vr_agws_w = vr_agws_w + 1;
 			G->vr_agws_w = G->vr_agws_w + 1.0f;
 			// vr_agt_step = 0;
@@ -1418,7 +1419,7 @@ void VR_AGWS_Frame ()
 		// vector from = mid - dir * 96;
 		from = mid - (dir * 96.0f);
 		// traceline(from, mid, TRUE, p);
-		bi::traceline (from, mid, G->TRUE_, Ent (p));
+		bi::traceline (from, mid, 1.0f, Ent (p));
 		// if(trace_startsolid || trace_fraction < 1)
 		if (G->trace_startsolid || (G->trace_fraction < 1.0f))
 		{
@@ -1440,7 +1441,7 @@ void VR_AGWS_Frame ()
 			from = head - (dir * 96.0f);
 		}
 		// float bt = hitmodel_segment(g, from, from + dir * 300, 0, HITCLASS_GUNS);
-		bt = bi::hitmodel_segment (Ent (g_), from, from + (dir * 300.0f), 0.0f, G->cVR_OffHand);
+		bt = bi::hitmodel_segment (Ent (g_), from, from + (dir * 300.0f), 0.0f, qk::HITCLASS_GUNS);
 		// vr_agws_body = bt < 0 ? 999 : bt * 300 - 96; // (its body met this far beyond the weapon's line: negative before it)
 		if (bt < 0.0f)
 		{
@@ -1519,7 +1520,7 @@ void VR_AGWS_Frame ()
 	}
 	b = bi::sprintf (qstr::its_body_s_1f_units_past, ternary_77527, G->vr_agws_body).id ();
 	// float ok = TRUE;
-	ok = G->TRUE_;
+	ok = 1.0f;
 	// float judged = vr_agws_block == 1 || vr_agws_s >= 4;
 	judged = (G->vr_agws_block == 1.0f) || (G->vr_agws_s >= 4.0f);
 	// if(vr_agws_s >= 4)
@@ -1565,7 +1566,7 @@ void VR_AGWS_Frame ()
 		else if (G->vr_agws_block == 1.0f)
 		{
 			// judged = FALSE;
-			judged = G->cVR_OffHand;
+			judged = 0.0f;
 		}
 		// if(judged)
 	}

@@ -14,53 +14,17 @@ struct qgv_ad_ad_misc_textbook
 	float time; // 31
 	int _32[39];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[2];
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[5];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[18];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[29];
-	float QVR_WPNFLAG_SSG_SPENT_; // 686
-	int _687[27];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[4];
-	float ad_BMODTYPE_BRICK6; // 719
-	int _720[4453];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[14577];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4244];
+	int _634[23362];
 	float ad_intermission_running; // 23996
 	int _23997[27];
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[171];
 	float ad_cinematic_running; // 24196
-	int _24197[491];
-	float ad_FADEMODEL_TIME; // 24688
-	int _24689[134];
-	float ad_CG_DCAPTAIN; // 24823
-	int _24824[264];
-	float ad_CT_STORYBOOK; // 25088
-	int _25089[218];
-	float ad_CT_MISCMODEL; // 25307
-	int _25308[184];
+	int _24197[1295];
 	game::Fn ad_entity_state_use; // 25492
-	int _25493[1239];
-	float ad_ALL_ITARTIFACTS; // 26732
-	int _26733[874];
+	int _25493[2114];
 	game::Fn ad_book_closed1; // 27607
 	int _27608[1];
 	game::Fn ad_book_idleb1; // 27609

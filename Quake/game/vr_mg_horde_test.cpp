@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -248,7 +249,7 @@ void MGH_Unit ()
 	t0 = QI (QCPP_SEQ (E (m)->classname, qstr::monster_wizard));
 	if (t0)
 	{
-		t1 = (float)((int)E (m)->flags & (int)G->TRUE_);
+		t1 = (float)((int)E (m)->flags & (int)qk::FL_FLY);
 	}
 	t0 = QI (QF (t0) && t1);
 	if (t0)
@@ -308,31 +309,31 @@ void MGH_Unit ()
 	G->MGH_keys_silver = 0.0f;
 	G->MGH_keys_gold = 0.0f;
 	// MGH_horde_key_give(IT_KEY1); MGH_horde_key_give(IT_KEY1);
-	qc::MGH_horde_key_give (G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
-	qc::MGH_horde_key_give (G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
+	qc::MGH_horde_key_give (qk::IT_KEY1);
+	qc::MGH_horde_key_give (qk::IT_KEY1);
 	// VR_Test_Check(MGH_keys_silver==2 && VR_ItemUtil_EntHasItem(p,IID_KEY1),"two shared silver currency pickups");
 	t0 = QI (G->MGH_keys_silver == 2.0f);
 	if (t0)
 	{
-		F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (Ent (p), G->AID_LAVA_NAILS_);
+		F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (Ent (p), qk::IID_KEY1);
 	}
 	qc::VR_Test_Check (float (QF (t0) && F (OFS_RETURN)), qstr::two_shared_silver_currency_pickups);
 	// MGH_horde_key_spend(IT_KEY1); VR_Test_Check(MGH_keys_silver==1 && VR_ItemUtil_EntHasItem(p,IID_KEY1),"spending retains last available key bit");
-	qc::MGH_horde_key_spend (G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
+	qc::MGH_horde_key_spend (qk::IT_KEY1);
 	t0 = QI (G->MGH_keys_silver == 1.0f);
 	if (t0)
 	{
-		F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (Ent (p), G->AID_LAVA_NAILS_);
+		F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (Ent (p), qk::IID_KEY1);
 	}
 	qc::VR_Test_Check (float (QF (t0) && F (OFS_RETURN)), qstr::spending_retains_last_available_key_bit);
 	// MGH_horde_key_spend(IT_KEY1); MGH_horde_key_spend(IT_KEY1);
-	qc::MGH_horde_key_spend (G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
-	qc::MGH_horde_key_spend (G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
+	qc::MGH_horde_key_spend (qk::IT_KEY1);
+	qc::MGH_horde_key_spend (qk::IT_KEY1);
 	// VR_Test_Check(MGH_keys_silver==0 && !VR_ItemUtil_EntHasItem(p,IID_KEY1),"last key clears shared bit without underflow");
 	t0 = QI (G->MGH_keys_silver == 0.0f);
 	if (t0)
 	{
-		t1 = !qc::VR_ItemUtil_EntHasItem (Ent (p), G->AID_LAVA_NAILS_);
+		t1 = !qc::VR_ItemUtil_EntHasItem (Ent (p), qk::IID_KEY1);
 	}
 	qc::VR_Test_Check (float (QF (t0) && t1), qstr::last_key_clears_shared_bit_without);
 	// entity sp=spawn(); self=sp; setorigin(sp,p.origin+'64 0 0'); MGH_SpawnAmmo();
@@ -373,7 +374,7 @@ void MGH_Unit ()
 	t0 = QI (QF (item) && QF (t0));
 	if (t0)
 	{
-		t1 = (float)((int)E (item)->flags & (int)G->FL_FORCEGRABBABLE_);
+		t1 = (float)((int)E (item)->flags & (int)qk::FL_FORCEGRABBABLE);
 	}
 	qc::VR_Test_Check (float (QF (t0) && t1), qstr::spawned_ammunition_has_physical_vr_box);
 	// self=item; other=p; item.carry_use();
@@ -659,11 +660,11 @@ void MGH_TestMonitor ()
 			// if(!fresh) { fresh=TRUE; MGH_test_squad++; }
 			if (!QI (fresh))
 			{
-				fresh = G->TRUE_;
+				fresh = 1.0f;
 				G->MGH_test_squad = G->MGH_test_squad + 1.0f;
 			}
 			// e.MGH_test_seen=TRUE;
-			Ent (e).set (&qfields::MGH_test_seen, G->TRUE_);
+			Ent (e).set (&qfields::MGH_test_seen, 1.0f);
 			// dprint(sprintf("mghordesquad: wave %g squad %g cat %s army %g class %s\n",manager.wave,MGH_test_squad,cat,manager.army,e.classname));
 			bi::dprint (bi::sprintf (qstr::mghordesquad_wave_g_squad_g_cat,
 			                         E (manager)->wave,
@@ -813,7 +814,7 @@ void MGH_TestFrame ()
 			t0 = E (p_77505)->health == QF (t1);
 			if (QI (t0))
 			{
-				t1 = QI (E (p_77505)->deadflag == G->cVR_OffHand);
+				t1 = QI (E (p_77505)->deadflag == qk::DEAD_NO);
 			}
 			qc::VR_Test_Check (float (t0 && QF (t1)), qstr::native_horde_revival_restores_live);
 			// VR_Test_Check(p.weaponinst.wi_uid==mainid && p.weaponinst2.wi_uid==offid && p.weaponinst.wi_clip==clip && p.weaponinst2.wi_clip==offclip,"revival preserves hand
@@ -869,7 +870,7 @@ void MGH_TestFrame ()
 				{
 					// float keybit=button.items, expected=keybit==IT_KEY1 ? MGH_keys_silver : MGH_keys_gold;
 					keybit = E (button)->items;
-					if (keybit == G->SPAWNFLAG_SF_AI_BBOX_CHECK_)
+					if (keybit == qk::IT_KEY1)
 					{
 						ternary = G->MGH_keys_silver;
 					}
@@ -886,7 +887,7 @@ void MGH_TestFrame ()
 					// button_touch();
 					qc::button_touch ();
 					// VR_Test_Check((keybit==IT_KEY1 ? MGH_keys_silver : MGH_keys_gold)==expected,"actual keyed physical button spends shared currency once");
-					if (keybit == G->SPAWNFLAG_SF_AI_BBOX_CHECK_)
+					if (keybit == qk::IT_KEY1)
 					{
 						ternary_77517 = G->MGH_keys_silver;
 					}
@@ -898,7 +899,7 @@ void MGH_TestFrame ()
 					// button_touch();
 					qc::button_touch ();
 					// VR_Test_Check((keybit==IT_KEY1 ? MGH_keys_silver : MGH_keys_gold)==expected,"held button contact does not spend again");
-					if (keybit == G->SPAWNFLAG_SF_AI_BBOX_CHECK_)
+					if (keybit == qk::IT_KEY1)
 					{
 						ternary_77518 = G->MGH_keys_silver;
 					}
@@ -996,7 +997,7 @@ void MGH_TestFrame ()
 				else if (request == 13.0f)
 				{
 					// MGH_test_monitor=TRUE; MGH_test_wave=-1; MGH_test_fodder=MGH_test_elites=MGH_test_bosses=0;
-					G->MGH_test_monitor = G->TRUE_;
+					G->MGH_test_monitor = 1.0f;
 					G->MGH_test_wave = -1.0f;
 					G->MGH_test_bosses = 0.0f;
 					G->MGH_test_elites = 0.0f;
@@ -1008,7 +1009,7 @@ void MGH_TestFrame ()
 						frame.loop ();
 						if (!seen)
 							break;
-						Ent (seen).set (&qfields::MGH_test_seen, G->TRUE_);
+						Ent (seen).set (&qfields::MGH_test_seen, 1.0f);
 						seen = bi::find (Ent (seen), fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
 					}
 					// dprint("mghordetest: wave monitor on\n");
@@ -1041,12 +1042,12 @@ void MGH_TestFrame ()
 							// dprint(sprintf("mghordeplayer: %s client %g health %g dead %g ",pl.netname,!!(pl.flags & FL_CLIENT),pl.health,pl.deadflag));
 							bi::dprint (bi::sprintf (qstr::mghordeplayer_s_client_g_health_g,
 							                         E (pl)->netname.bits (),
-							                         float (!(!(float)((int)E (pl)->flags & (int)G->FL_CLIENT_))),
+							                         float (!(!(float)((int)E (pl)->flags & (int)qk::FL_CLIENT))),
 							                         E (pl)->health,
 							                         E (pl)->deadflag));
 							// dprint(sprintf("silver %g gold %g frags %g ids %g/%g\n",VR_ItemUtil_EntHasItem(pl,IID_KEY1),VR_ItemUtil_EntHasItem(pl,IID_KEY2),pl.frags,pl.weaponinst.wi_uid,pl
-							t0 = qc::VR_ItemUtil_EntHasItem (Ent (pl), G->AID_LAVA_NAILS_);
-							F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (Ent (pl), G->QVR_HS_RIGHT_HIP_HOLSTER_);
+							t0 = qc::VR_ItemUtil_EntHasItem (Ent (pl), qk::IID_KEY1);
+							F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (Ent (pl), qk::IID_KEY2);
 							bi::dprint (bi::sprintf (qstr::silver_g_gold_g_frags_g,
 							                         t0,
 							                         F (OFS_RETURN),
@@ -1072,7 +1073,7 @@ void MGH_TestFrame ()
 							t0 = E (victim)->health > 0.0f;
 							if (QI (t0))
 							{
-								t1 = QI ((float)((int)E (victim)->flags & (int)G->FL_CLIENT_));
+								t1 = QI ((float)((int)E (victim)->flags & (int)qk::FL_CLIENT));
 							}
 							if (t0 && QF (t1))
 							{
@@ -1103,10 +1104,10 @@ void MGH_TestFrame ()
 									t0 = E (door)->touch == G->door_touch;
 									if (QI (t0))
 									{
-										t1 = QI (E (door)->vr_itemId == G->AID_LAVA_NAILS_);
+										t1 = QI (E (door)->vr_itemId == qk::IID_KEY1);
 										if (!t1)
 										{
-											t2 = QI (E (door)->vr_itemId == G->QVR_HS_RIGHT_HIP_HOLSTER_);
+											t2 = QI (E (door)->vr_itemId == qk::IID_KEY2);
 										}
 										t1 = QI (QF (t1) || QF (t2));
 									}
@@ -1122,21 +1123,21 @@ void MGH_TestFrame ()
 							{
 								// VR_Test_Begin("mghordetest"); float silver=door.vr_itemId==IID_KEY1, keybit=silver ? IT_KEY1 : IT_KEY2;
 								qc::VR_Test_Begin (qstr::mghordetest);
-								silver = E (door)->vr_itemId == G->AID_LAVA_NAILS_;
+								silver = E (door)->vr_itemId == qk::IID_KEY1;
 								if (silver != 0.0f)
 								{
-									ternary_77531 = G->SPAWNFLAG_SF_AI_BBOX_CHECK_;
+									ternary_77531 = qk::IT_KEY1;
 								}
 								else
 								{
-									ternary_77531 = G->QVR_VRBITS0_MAINHAND_BUSY_;
+									ternary_77531 = qk::IT_KEY2;
 								}
 								keybit_77530 = ternary_77531;
 								// MGH_keys_silver=MGH_keys_gold=0; MGH_horde_key_remove_all(IT_KEY1); MGH_horde_key_remove_all(IT_KEY2);
 								G->MGH_keys_gold = 0.0f;
 								G->MGH_keys_silver = 0.0f;
-								qc::MGH_horde_key_remove_all (G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
-								qc::MGH_horde_key_remove_all (G->QVR_VRBITS0_MAINHAND_BUSY_);
+								qc::MGH_horde_key_remove_all (qk::IT_KEY1);
+								qc::MGH_horde_key_remove_all (qk::IT_KEY2);
 								// self=door; other=activator=p; door.owner.attack_finished=0; door_touch();
 								G->self = Ent (door);
 								G->activator = Ent (p_77527);
@@ -1148,7 +1149,7 @@ void MGH_TestFrame ()
 								t0 = E (door)->touch == G->door_touch;
 								if (QI (t0))
 								{
-									t1 = QI (E (E (door)->owner)->state == G->TRUE_);
+									t1 = QI (E (E (door)->owner)->state == qk::STATE_BOTTOM);
 								}
 								qc::VR_Test_Check (float (t0 && QF (t1)), qstr::keyed_door_stays_shut_without_shared);
 								// MGH_horde_key_give(keybit); MGH_horde_key_give(keybit); door.owner.attack_finished=0; door_touch();
@@ -1174,7 +1175,7 @@ void MGH_TestFrame ()
 								t0 = t0 && QF (t1);
 								if (QI (t0))
 								{
-									t1 = QI (E (E (door)->owner)->state == G->VR_ATT_DAGGER_);
+									t1 = QI (E (E (door)->owner)->state == qk::STATE_UP);
 								}
 								qc::VR_Test_Check (float (t0 && QF (t1)), qstr::keyed_door_spends_one_shared_key);
 								// VR_Test_Check(VR_ItemUtil_EntHasItem(p,door.vr_itemId),"a second shared key stays available after the spend");
@@ -1201,7 +1202,7 @@ void MGH_TestFrame ()
 									break;
 								case 14:
 									// MGH_test_monitor=FALSE; dprint("mghordetest: wave monitor off\n");
-									G->MGH_test_monitor = G->cVR_OffHand;
+									G->MGH_test_monitor = 0.0f;
 									bi::dprint (qstr::mghordetest_wave_monitor_off_nl);
 									// } else if(request==7) {
 									break;

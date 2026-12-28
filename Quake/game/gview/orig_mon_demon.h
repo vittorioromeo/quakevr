@@ -18,16 +18,7 @@ struct qgv_orig_mon_demon
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[6];
-	float FL_ONGROUND_; // 626
-	int _627[4];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[2261];
 	float cvarh_vr_knockdown_chance_demon; // 2895

@@ -1,6 +1,7 @@
 // hip_part.cpp -- the game code of QuakeC's hip_part.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -59,7 +60,7 @@ void particlefield_XZ (Ent self)
 	// vector pos = '0 0 0';
 	pos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if((self.spawnflags & USE_COUNT) &&
-	t0 = (float)((int)self->spawnflags & (int)G->TRUE_);
+	t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
 	t9 = t0 != 0.0f;
 	if (QI (t9))
 	{
@@ -78,7 +79,7 @@ void particlefield_XZ (Ent self)
 	if (QI (QCPP_SNE (self->noise, I (616))))
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// if(!checkclient())
 	t0 = bi::checkclient ().bits ();
@@ -132,7 +133,7 @@ void particlefield_YZ (Ent self)
 	// vector pos = '0 0 0';
 	pos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if((self.spawnflags & USE_COUNT) &&
-	t0 = (float)((int)self->spawnflags & (int)G->TRUE_);
+	t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
 	t9 = t0 != 0.0f;
 	if (QI (t9))
 	{
@@ -151,7 +152,7 @@ void particlefield_YZ (Ent self)
 	if (QI (QCPP_SNE (self->noise, I (616))))
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// if(!checkclient())
 	t0 = bi::checkclient ().bits ();
@@ -205,7 +206,7 @@ void particlefield_XY (Ent self)
 	// vector pos = '0 0 0';
 	pos = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if((self.spawnflags & USE_COUNT) &&
-	t0 = (float)((int)self->spawnflags & (int)G->TRUE_);
+	t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
 	t9 = t0 != 0.0f;
 	if (QI (t9))
 	{
@@ -224,7 +225,7 @@ void particlefield_XY (Ent self)
 	if (QI (QCPP_SNE (self->noise, I (616))))
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// if(!checkclient())
 	t0 = bi::checkclient ().bits ();
@@ -443,7 +444,7 @@ void blocker_use (Ent self)
 		// setorigin(self, self.origin - '8000 8000 8000');
 		bi::setorigin (self, self->origin - glm::vec3 (8000.0f, 8000.0f, 8000.0f));
 		// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -452,7 +453,7 @@ void blocker_use (Ent self)
 	// setorigin(self, self.origin + '8000 8000 8000');
 	bi::setorigin (self, self->origin + glm::vec3 (8000.0f, 8000.0f, 8000.0f));
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -473,7 +474,7 @@ void func_togglewall (Ent self)
 	// self.classname = "togglewall";
 	self.set (&qfields::classname, qstr::togglewall);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.mdl = self.model;
 	self.set (&qfields::mdl, self->model);
 	// setmodel(self, self.model);
@@ -505,11 +506,11 @@ void func_togglewall (Ent self)
 	// precache_sound(self.noise1);
 	bi::precache_sound (self->noise1);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
 	// if(self.spawnflags & START_OFF)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
 		// self.state = 0;
 		self.set (&qfields::state, 0.0f);
@@ -521,7 +522,7 @@ void func_togglewall (Ent self)
 	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// };
 }
 } // namespace qc

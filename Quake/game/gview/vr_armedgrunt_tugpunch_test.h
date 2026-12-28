@@ -12,12 +12,7 @@ struct qgv_vr_armedgrunt_tugpunch_test
 	float time; // 31
 	int _32[33];
 	glm::vec3 v_right; // 65
-	int _68[549];
-	float TRUE_; // 617
-	int _618[5];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[980];
+	int _68[1537];
 	float cvarh_vr_agrunt_disarm_yank; // 1605
 	int _1606[35540];
 	float vr_agk_tugs; // 37146

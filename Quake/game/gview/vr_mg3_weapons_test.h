@@ -24,20 +24,7 @@ struct qgv_vr_mg3_weapons_test
 	glm::vec3 v_right; // 65
 	int _68[67];
 	float parm56; // 135
-	int _136[480];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[4];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[1];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[8];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[41];
+	int _136[544];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

@@ -22,27 +22,9 @@ struct qgv_vr_chainsaw
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[38];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[60];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[525];
-	float HIT_NEAR_; // 1263
-	int _1264[784];
+	int _634[1414];
 	float cvarh_vr_chainsaw_damage; // 2048
 	float cvarh_vr_chainsaw_drop_fuel_min; // 2049
 	float cvarh_vr_chainsaw_drop_run; // 2050
@@ -63,26 +45,17 @@ struct qgv_vr_chainsaw
 	float vr_dmg_dealonly; // 5274
 	int _5275[866];
 	float forcegrabCatching; // 6141
-	int _6142[336];
-	float VR_MELEE_RELOAD_FROM_; // 6478
-	int _6479[2];
-	float VR_BLADE_FROM_SAW_; // 6481
-	int _6482[695];
+	int _6142[1035];
 	glm::vec3 vr_mline_from; // 7177
 	int _7180[18];
 	glm::vec3 vr_mline_grip; // 7198
 	glm::vec3 vr_mline_far; // 7201
 	float vr_mline_free; // 7204
-	int _7205[11];
-	float VR_MELEE_FREE_GRIP_; // 7216
-	int _7217[991];
+	int _7205[1003];
 	float vr_grenshot_saw; // 8208
 	int _8209[6430];
 	float vr_saw_sounds_live; // 14639
 	float vr_saw_replay_at; // 14640
-	int _14641[28];
-	glm::vec3 VR_SAW_EXHAUST_; // 14669
-	glm::vec3 VR_SAW_BLOCK_; // 14672
 };
 
 #endif

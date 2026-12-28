@@ -1,6 +1,7 @@
 // cu_m_knight.cpp -- the game code of QuakeC's copper/cu_m_knight.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu_m_knight.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -160,7 +161,7 @@ static void cu_knight_walk1_act (Ent)
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "knight/idle.wav", 1,  cu_ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::knight_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::knight_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// cu_ai_walk(3);}
 	qc::cu_ai_walk (3.0f);
@@ -175,7 +176,7 @@ static void cu_knight_run1_act (Ent)
 	if (qbi::random () < 0.200000003f && G->time > E (G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "knight/idle.wav", 1,  cu_ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::knight_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::knight_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// cu_nmfast();
 	qc::cu_nmfast (game::self ());
@@ -195,13 +196,13 @@ static void cu_knight_runatk1_act (Ent)
 	if (t0)
 	{
 		// sound (self, cu_CHAN_WEAPON, "knight/sword2.wav", 1, cu_ATTN_NORM);
-		qc::sound (G->self, G->TRUE_, qstr::knight_sword2_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::knight_sword2_wav, 1.0f, qk::ATTN_NORM);
 		// else
 		// sound (self, cu_CHAN_WEAPON, "knight/sword1.wav", 1, cu_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (G->self, G->TRUE_, qstr::knight_sword1_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::knight_sword1_wav, 1.0f, qk::ATTN_NORM);
 		// cu_nmfast();
 	}
 	qc::cu_nmfast (game::self ());
@@ -216,7 +217,7 @@ static void cu_knight_atk1_act (Ent)
 	QCPP_VM ();
 	// void() cu_knight_atk1 =[ $attackb1,  cu_knight_atk2 ]
 	// sound (self, cu_CHAN_WEAPON, "knight/sword1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::knight_sword1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::knight_sword1_wav, 1.0f, qk::ATTN_NORM);
 	// cu_nmfast();
 	qc::cu_nmfast (game::self ());
 	// cu_ai_charge(0);
@@ -275,7 +276,7 @@ void cu_knight_pain (Ent self, Ent, float)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "knight/khurt.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::knight_khurt_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::knight_khurt_wav, 1.0f, qk::ATTN_NORM);
 	// cu_r = random();
 	cu_r = qbi::random ();
 	// if (cu_r < 0.85)
@@ -310,7 +311,7 @@ void cu_knight_die (Ent self)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "knight/kdeath.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::knight_kdeath_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::knight_kdeath_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() < 0.5)
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))
@@ -341,8 +342,7 @@ void cu_monster_knight_spawn ()
 	// self.health = 72;
 	game::self ().set (&qfields::health, 72.0f);
 	// self.cu_customflags |= cu_CFL_MELEEONLY;
-	game::self ().set (&qfields::cu_customflags,
-	                   (float)((int)E (G->self)->cu_customflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+	game::self ().set (&qfields::cu_customflags, (float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_MELEEONLY));
 	// self.cu_th_stand = cu_knight_stand1;
 	game::self ().set (&qfields::cu_th_stand, G->cu_knight_stand1);
 	// self.cu_th_walk = cu_knight_walk1;

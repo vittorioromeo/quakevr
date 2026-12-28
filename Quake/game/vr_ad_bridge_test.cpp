@@ -3,6 +3,7 @@
 // Tests (QVR_TESTS: not in a release, QVR_NO_TESTS), but for AD_HasMelee, AD_HasMissile and AD_IsBoss, which the
 // release keeps (Show Melee Arcs, Show Aim Cones).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_misc.h"
@@ -202,12 +203,12 @@ void AD_Test (float request)
 		// if(request == 8) AD_WorldWeaponKeysWith(ad_IT_NAILGUN | ad_IT_ROCKET_LAUNCHER, ad_IT_SHOTGUN, FALSE);
 		if (request == 8.0f)
 		{
-			qc::AD_WorldWeaponKeysWith (36.0f, G->TRUE_, G->cVR_OffHand);
+			qc::AD_WorldWeaponKeysWith (36.0f, qk::IT_SHOTGUN, 0.0f);
 			// else AD_WorldWeaponKeysWith(0, 0, TRUE);
 		}
 		else
 		{
-			qc::AD_WorldWeaponKeysWith (0.0f, 0.0f, G->TRUE_);
+			qc::AD_WorldWeaponKeysWith (0.0f, 0.0f, 1.0f);
 			// bprint(sprintf("adtest: slots after %g %g | %g %g %g ", parm8, parm10, parm11, parm12, parm13));
 		}
 		bi::bprint (bi::sprintf (qstr::adtest_slots_after_g_g_g, G->parm8, G->parm10, G->parm11, G->parm12, G->parm13));
@@ -216,10 +217,10 @@ void AD_Test (float request)
 		// bprint(sprintf("adtest: owned shotgun %g nailgun %g rocket launcher %g axe %g\n", (parm1 & IT_SHOTGUN) != 0,
 		// (parm1 & IT_NAILGUN) != 0, (parm1 & IT_ROCKET_LAUNCHER) != 0, (parm1 & IT_AXE) != 0));
 		bi::bprint (bi::sprintf (qstr::adtest_owned_shotgun_g_nailgun_g,
-		                         float ((float)((int)G->parm1 & (int)G->TRUE_) != 0.0f),
-		                         float ((float)((int)G->parm1 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f),
-		                         float ((float)((int)G->parm1 & (int)G->FL_MONSTER_) != 0.0f),
-		                         float ((float)((int)G->parm1 & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)));
+		                         float ((float)((int)G->parm1 & (int)qk::IT_SHOTGUN) != 0.0f),
+		                         float ((float)((int)G->parm1 & (int)qk::IT_NAILGUN) != 0.0f),
+		                         float ((float)((int)G->parm1 & (int)qk::IT_ROCKET_LAUNCHER) != 0.0f),
+		                         float ((float)((int)G->parm1 & (int)qk::IT_AXE) != 0.0f)));
 		// return;
 		return;
 	}
@@ -228,9 +229,9 @@ void AD_Test (float request)
 	{
 		// p.ad_moditems = p.ad_moditems | ad_IT_UPGRADE_AXE | ad_IT_UPGRADE_SSG | ad_IT_UPGRADE_LG;
 		Ent (p).set (&qfields::ad_moditems,
-		             (float)((int)(float)((int)(float)((int)E (p)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) |
-		                                  (int)G->VR_ATT_DAGGER_) |
-		                     (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		             (float)((int)(float)((int)(float)((int)E (p)->ad_moditems | (int)qk::ad_IT_UPGRADE_AXE) |
+		                                  (int)qk::ad_IT_UPGRADE_SSG) |
+		                     (int)qk::ad_IT_UPGRADE_LG));
 		// AD_UpgradesToWeapons(p);
 		qc::AD_UpgradesToWeapons (Ent (p));
 		// AD_Test(6);
@@ -261,14 +262,14 @@ void AD_Test (float request)
 		Ent (p).set (&qfields::ammo_cells, 50.0f);
 		// VRGiveEntWeapon(p, cVR_MainHand, wid, 0, WeaponIdToBaseClipSize(wid));
 		F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (wid);
-		qc::VRGiveEntWeapon (Ent (p), G->TRUE_, wid, 0.0f, F (OFS_RETURN));
+		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, wid, 0.0f, F (OFS_RETURN));
 		// p.weaponinst.wi_adup = AD_UpgradeFor(wid); // (that weapon upgraded)
 		t2 = E (p)->weaponinst.bits ();
 		F (OFS_RETURN) = qc::AD_UpgradeFor (wid);
 		t3 = QF (QCPP_ADDRESS (QI (t2), fld::wi_adup, 619433));
 		QCPP_STOREP (QI (t3), I (OFS_RETURN));
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 		// float shells = p.ammo_shells, cells = p.ammo_cells;
 		shells = E (p)->ammo_shells;
 		cells = E (p)->ammo_cells;
@@ -285,7 +286,7 @@ void AD_Test (float request)
 			t2 = QCPP_SEQ (E (e)->classname, qstr::proj_bullet);
 			if (!QI (t2))
 			{
-				t3 = E (e)->ad_classtype == G->ad_CT_PROJ_PLASMA;
+				t3 = E (e)->ad_classtype == qk::ad_CT_PROJ_PLASMA;
 			}
 			if (t2 || t3)
 			{
@@ -296,12 +297,12 @@ void AD_Test (float request)
 		// if(request == 3) W_FireSuperShotgun(cVR_MainHand);
 		if (request == 3.0f)
 		{
-			qc::W_FireSuperShotgun (G->TRUE_);
+			qc::W_FireSuperShotgun (qk::cVR_MainHand);
 			// else AD_FirePlasma(cVR_MainHand);
 		}
 		else
 		{
-			qc::AD_FirePlasma (game::self (), G->TRUE_);
+			qc::AD_FirePlasma (game::self (), qk::cVR_MainHand);
 			// for(e = nextent(world); e; e = nextent(e)) if(e.classname == "proj_bullet" || e.ad_classtype == ad_CT_PROJ_PLASMA) after++;
 		}
 		e = bi::nextent (G->world).ofs ();
@@ -313,7 +314,7 @@ void AD_Test (float request)
 			t2 = QCPP_SEQ (E (e)->classname, qstr::proj_bullet);
 			if (!QI (t2))
 			{
-				t3 = E (e)->ad_classtype == G->ad_CT_PROJ_PLASMA;
+				t3 = E (e)->ad_classtype == qk::ad_CT_PROJ_PLASMA;
 			}
 			if (t2 || t3)
 			{
@@ -332,7 +333,7 @@ void AD_Test (float request)
 		}
 		t2 = after - before;
 		// VRGetEntWeaponClip(p, cVR_MainHand)));
-		F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), G->TRUE_);
+		F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_MainHand);
 		bi::bprint (bi::sprintf (qstr::adtest_s_fired_g_projectiles_reserve,
 		                         ternary_77514,
 		                         t2,
@@ -343,7 +344,7 @@ void AD_Test (float request)
 		                         F (OFS_RETURN)));
 		// bprint(sprintf("adtest: AD's pellets %g, Shadow Axe x%g\n", AD_Pellets(p), AD_AxeScale(cVR_MainHand)));
 		t2 = qc::AD_Pellets (Ent (p));
-		bi::bprint (bi::sprintf (qstr::adtest_ad_s_pellets_g_shadow, t2, qc::AD_AxeScale (G->TRUE_)));
+		bi::bprint (bi::sprintf (qstr::adtest_ad_s_pellets_g_shadow, t2, qc::AD_AxeScale (qk::cVR_MainHand)));
 		// if(request == 4)
 		if (request == 4.0f)
 		{
@@ -444,7 +445,7 @@ float AD_TestWake (Ent self, Ent p)
 	// ad_FoundTarget();
 	qc::ad_FoundTarget (self);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 #endif
 } // namespace qc

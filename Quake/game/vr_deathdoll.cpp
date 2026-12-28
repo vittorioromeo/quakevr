@@ -1,6 +1,7 @@
 // vr_deathdoll.cpp -- the game code of QuakeC's vr_deathdoll.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "gview/vr_deathdoll.h"
@@ -82,7 +83,7 @@ void VR_DeathDoll_Precache ()
 		// precache_model("progs/vrdoll_fem.mdl");
 		bi::precache_model (qstr::progs_vrdoll_fem_mdl);
 		// vr_deathdoll_models = TRUE;
-		G->vr_deathdoll_models = G->TRUE_;
+		G->vr_deathdoll_models = 1.0f;
 	}
 	// };
 }
@@ -128,7 +129,7 @@ float VR_DeathDoll_Avatar (Ent b, Ent p)
 		bi::setmodel (b, qstr::progs_vrdoll_fem_mdl);
 		// setsize(b, VEC_HULL_MIN, VEC_HULL_MAX);
 	}
-	bi::setsize (b, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (b, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// b.model_scale = '1 1 1' * (ab_y - 1); // (an offset from 1: the engine's ragdoll and drawing scale)
 	v0 = glm::vec3 (1.0f, 1.0f, 1.0f) * (ab.y - 1.0f);
 	b.set (&qfields::model_scale, v0);
@@ -141,7 +142,7 @@ float VR_DeathDoll_Avatar (Ent b, Ent p)
 		bi::setorigin (b, E (b)->origin + (glm::vec3 (0.0f, 0.0f, 24.0f) * (ab.y - 1.0f)));
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_deathdoll.qc:63
@@ -225,7 +226,7 @@ float VR_DeathDoll_Make (Ent p)
 	// setmodel(b, "progs/player.mdl");
 	bi::setmodel (Ent (b), qstr::progs_player_mdl);
 	// setsize(b, VEC_HULL_MIN, VEC_HULL_MAX);
-	bi::setsize (Ent (b), G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (Ent (b), qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// setorigin(b, p.origin);
 	bi::setorigin (Ent (b), E (p)->origin);
 	// b.angles = '0 0 0';
@@ -251,9 +252,9 @@ float VR_DeathDoll_Make (Ent p)
 	// b.colormap = p.colormap;
 	Ent (b).set (&qfields::colormap, E (p)->colormap);
 	// b.movetype = MOVETYPE_TOSS;
-	Ent (b).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (b).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// b.flags = FL_MONSTER; // (a dead monster's body to the engine: its ragdoll, its corpse)
-	Ent (b).set (&qfields::flags, G->FL_MONSTER_);
+	Ent (b).set (&qfields::flags, qk::FL_MONSTER);
 	// b.health = -1;
 	Ent (b).set (&qfields::health, -1.0f);
 	// b.velocity = p.velocity;
@@ -269,10 +270,10 @@ float VR_DeathDoll_Make (Ent p)
 		Ent (b).set (&qfields::velocity, v0);
 	}
 	// if(vlen(b.velocity) > VR_DEATHDOLL_MAXSPEED)
-	if (qbi::vlen (E (b)->velocity) > G->GH_HOLD_SPEED_)
+	if (qbi::vlen (E (b)->velocity) > qk::VR_DEATHDOLL_MAXSPEED)
 	{
 		// b.velocity = normalize(b.velocity) * VR_DEATHDOLL_MAXSPEED;
-		Ent (b).set (&qfields::velocity, qbi::normalize (E (b)->velocity) * G->GH_HOLD_SPEED_);
+		Ent (b).set (&qfields::velocity, qbi::normalize (E (b)->velocity) * qk::VR_DEATHDOLL_MAXSPEED);
 	}
 	// b.vr_deathdoll = p;
 	Ent (b).set (&qfields::vr_deathdoll, p);
@@ -342,7 +343,7 @@ float VR_DeathDoll_Make (Ent p)
 	// VR_Corpse_Arm(b); // (a corpse lying still: the engine's ragdoll at once, gibbed by enough damage)
 	qc::VR_Corpse_Arm (Ent (b));
 	// b.solid = SOLID_NOT_BUT_TOUCHABLE;
-	Ent (b).set (&qfields::solid, G->AID_LAVA_NAILS_);
+	Ent (b).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// setorigin(b, b.origin);
 	bi::setorigin (Ent (b), E (b)->origin);
 	// p.vr_deathdoll_body = b;
@@ -350,7 +351,7 @@ float VR_DeathDoll_Make (Ent p)
 	// dprint(sprintf("deathdoll: %s's body made, moving %v\n", p.netname, b.velocity));
 	bi::dprint (bi::sprintf (qstr::deathdoll_s_s_body_made_moving, E (p)->netname.bits (), E (b)->velocity));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 } // namespace qc
 

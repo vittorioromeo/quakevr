@@ -17,20 +17,7 @@ struct qgv_vr_agarmor_fx_test
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[7];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[6];
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[1];
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[588];
-	float QVR_ARMOR_PIECE_AT_; // 1227
-	int _1228[297];
+	int _79[1446];
 	float cvarh_vr_agarmor_block_cuts; // 1525
 	float cvarh_vr_agarmor_debris_time; // 1526
 	int _1527[1];

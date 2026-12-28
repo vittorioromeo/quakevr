@@ -20,21 +20,9 @@ struct qgv_vr_mg_horde_test
 	float serverflags; // 38
 	int _39[1];
 	float total_monsters; // 40
-	int _41[575];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[11];
-	float FL_FORCEGRABBABLE_; // 632
+	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[5];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	int _643[39];
+	int _634[48];
 	game::Ent activator; // 682
 	int _683[2];
 	float skill; // 685

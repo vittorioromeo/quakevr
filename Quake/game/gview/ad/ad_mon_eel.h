@@ -11,34 +11,12 @@ struct qgv_ad_ad_mon_eel
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[6];
-	float FL_ONGROUND_; // 626
-	int _627[8];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[11];
-	float CONTENT_WATER_; // 650
-	int _651[18];
-	float IID_PLASMA_GUN_; // 669
-	int _670[67];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[7471];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[15688];
+	int _32[23866];
 	float ad_skill; // 23898
 	int _23899[1021];
 	int ad_MODEL_PROJ_PLASMA; // 24920
 	int ad_MODEL_PROJ_PLASMAGRN; // 24921
-	int _24922[167];
-	float ad_CG_FISH; // 25089
-	int _25090[84];
-	float ad_CT_MONEEL; // 25174
-	int _25175[1462];
+	int _24922[1715];
 	game::Fn ad_EelCheckAttack; // 26637
 	int _26638[5144];
 	game::Fn ad_eel_stand; // 31782

@@ -12,18 +12,11 @@ struct qgv_vr_deadanim
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[48];
 	game::Ent activator; // 682
-	int _683[225];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[1229];
+	int _683[1455];
 	float cvarh_vr_deadanim_test; // 2138
 	int _2139[8];
 	float cvarh_vr_debug_deadanim; // 2147
@@ -33,13 +26,7 @@ struct qgv_vr_deadanim
 	game::Fn zombie_paine1; // 20065
 	int _20066[3829];
 	game::Ent ad_activator; // 23895
-	int _23896[1228];
-	float ad_CT_MONZOMBIE; // 25124
-	int _25125[15];
-	float ad_CT_MONZOMBIEK; // 25140
-	int _25141[32];
-	float ad_CT_MONMUMMY; // 25173
-	int _25174[4319];
+	int _23896[5597];
 	game::Fn ad_zombie_paine1; // 29493
 	int _29494[6820];
 	float vr_deadanim_count; // 36314

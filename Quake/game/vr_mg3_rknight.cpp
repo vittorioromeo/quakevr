@@ -1,6 +1,7 @@
 // vr_mg3_rknight.cpp -- the game code of QuakeC's vr_mg3_rknight.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3_rknight.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -325,7 +326,7 @@ void rknight_shot (float xOffset, float xVariant)
 		return;
 	}
 	// vec = VR_AimCone_Bend(vec, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	vec = qc::VR_AimCone_Bend (self, vec, G->VR_ATT_DAGGER_);
+	vec = qc::VR_AimCone_Bend (self, vec, qk::VR_AIM_WIDE);
 	// entity newmis = launch_spike(org, vec);
 	newmis = qc::launch_spike (org, vec).ofs ();
 	// newmis.classname = "knightspike";
@@ -333,7 +334,7 @@ void rknight_shot (float xOffset, float xVariant)
 	// setmodel(newmis, MG3_DIAMOND_MDL);
 	bi::setmodel (Ent (newmis), Str (G->MG3_DIAMOND_MDL_));
 	// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
-	bi::setsize (Ent (newmis), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (newmis), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// newmis.velocity = vec * (MG3_BloodyNightmare() ? 600 : 400);
 	t4 = qc::MG3_BloodyNightmare () != 0.0f;
 	if (QI (t4))
@@ -346,7 +347,7 @@ void rknight_shot (float xOffset, float xVariant)
 	}
 	Ent (newmis).set (&qfields::velocity, vec * ternary);
 	// sound(self, CHAN_WEAPON, "hknight/attack1.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::hknight_attack1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::hknight_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// vr_mg3_diamonds = vr_mg3_diamonds + 1;
 	G->vr_mg3_diamonds = G->vr_mg3_diamonds + 1.0f;
 	// };
@@ -368,19 +369,19 @@ void rk_idle_sound (Ent self)
 		// if(r < 0.3) { sound(self, CHAN_VOICE, "owned/mg3/rknight/idle_02.wav", 1, ATTN_NORM); }
 		if (r < 0.300000012f)
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::owned_mg3_rknight_idle_02_wav, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_rknight_idle_02_wav, 1.0f, qk::ATTN_NORM);
 			// };
 			return;
 		}
 		// else if(r < 0.6) { sound(self, CHAN_VOICE, "owned/mg3/rknight/idle_03.wav", 1, ATTN_NORM); }
 		if (r < 0.600000024f)
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::owned_mg3_rknight_idle_03_wav, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_rknight_idle_03_wav, 1.0f, qk::ATTN_NORM);
 			// };
 			return;
 		}
 		// else { sound(self, CHAN_VOICE, "owned/mg3/rknight/idle_05.wav", 1, ATTN_NORM); }
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::owned_mg3_rknight_idle_05_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_rknight_idle_05_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// };
 }
@@ -432,19 +433,19 @@ void rknight_pain_sound (Ent self)
 	// if(r < 0.3) { sound(self, CHAN_VOICE, "owned/mg3/rknight/pain_01.wav", 1, ATTN_NORM); }
 	if (r < 0.300000012f)
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::owned_mg3_rknight_pain_01_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_rknight_pain_01_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
 	// else if(r < 0.6) { sound(self, CHAN_VOICE, "owned/mg3/rknight/pain_02.wav", 1, ATTN_NORM); }
 	if (r < 0.600000024f)
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::owned_mg3_rknight_pain_02_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_rknight_pain_02_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
 	// else { sound(self, CHAN_VOICE, "owned/mg3/rknight/pain_03.wav", 1, ATTN_NORM); }
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::owned_mg3_rknight_pain_03_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_rknight_pain_03_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -495,7 +496,7 @@ void rknight_die (Ent self)
 	if (self->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 		// ThrowGib("progs/gib1.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
@@ -517,7 +518,7 @@ void rknight_die (Ent self)
 	{
 		ternary = qstr::owned_mg3_rknight_death_02_wav.id ();
 	}
-	qc::sound (self, G->VR_ATT_DAGGER_, Str (ternary), 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, Str (ternary), 1.0f, qk::ATTN_NORM);
 	// if(random() > 0.5)
 	t0 = qbi::random () > 0.5f;
 	if (QI (t0))
@@ -539,7 +540,7 @@ static void rknight_magica8_act (Ent)
 	// void() rknight_magica8 =[ $magica8, rknight_magica9 ] {
 	bool t0;
 	// if(VR_AimCone_Wait(rknight_magica8, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->rknight_magica8, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), G->rknight_magica8, qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -566,7 +567,7 @@ static void rknight_magicb7_act (Ent)
 	// void() rknight_magicb7 =[ $magicb7, rknight_magicb8 ] {
 	bool t0;
 	// if(VR_AimCone_Wait(rknight_magicb7, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->rknight_magicb7, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), G->rknight_magicb7, qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -603,7 +604,7 @@ static void rknight_magicc6_act (Ent)
 	// void() rknight_magicc6 =[ $magicc6, rknight_magicc7 ] {
 	bool t0;
 	// if(VR_AimCone_Wait(rknight_magicc6, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->rknight_magicc6, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), G->rknight_magicc6, qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -732,7 +733,7 @@ void monster_ranged_knight (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, MG3_RKNIGHT_MDL);
 	bi::setmodel (self, Str (G->MG3_RKNIGHT_MDL_));
 	// setsize(self, '-12 -12 -24', '12 12 36'); // (the death knight's)

@@ -19,23 +19,7 @@ struct qgv_frikbot_bot_move
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[21];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[1];
-	float CONTENT_WATER_; // 650
-	int _651[22920];
+	int _79[23492];
 	float sv_gravity; // 23571
 };
 

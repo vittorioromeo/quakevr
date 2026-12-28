@@ -1,6 +1,7 @@
 // ad_mon_bossfiretop.cpp -- the game code of QuakeC's ad/ad_mon_bossfiretop.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -138,7 +139,7 @@ void ad_ftop_track (Ent self)
 		}
 		// if (self.enemy.flags & ad_FL_NOTARGET) self.enemy = world;
 	}
-	if ((float)((int)E (self->enemy)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_NOTARGET) != 0.0f)
 	{
 		self.set (&qfields::enemy, G->world);
 		// else if (ad_intermission_running > 0) self.enemy = world;
@@ -162,14 +163,14 @@ void ad_ftop_track (Ent self)
 	// ad_particle_debuff(self.origin+v_forward*32, 96, rint(10+random()*40), ad_PARTICLE_BURST_FIRE);
 	v0 = self->origin + (G->v_forward * 32.0f);
 	t0 = QI (qbi::random () * 40.0f);
-	qc::ad_particle_debuff (self, v0, 96.0f, qbi::rint (10.0f + QF (t0)), G->FL_MONSTER_);
+	qc::ad_particle_debuff (self, v0, 96.0f, qbi::rint (10.0f + QF (t0)), qk::ad_PARTICLE_BURST_FIRE);
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if (self.enemy == world) {
 	if (self->enemy == G->world)
 	{
 		// if (self.state == ad_FTOP_ATTACK) self.ad_walkframe = 0;
-		if (self->state == G->VR_ATT_DAGGER_)
+		if (self->state == qk::ad_FTOP_ATTACK)
 		{
 			self.set (&qfields::ad_walkframe, 0.0f);
 		}
@@ -179,7 +180,7 @@ void ad_ftop_track (Ent self)
 		return;
 	}
 	// if (self.state == ad_FTOP_IDLE) self.ad_walkframe = 0;
-	if (self->state == G->TRUE_)
+	if (self->state == qk::ad_FTOP_IDLE)
 	{
 		self.set (&qfields::ad_walkframe, 0.0f);
 	}
@@ -194,16 +195,16 @@ void ad_ftop_idleframe (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ftop_idleframe);
 	// if (self.deadflag > ad_DEAD_NO) return;
-	if (self->deadflag > G->cVR_OffHand)
+	if (self->deadflag > qk::DEAD_NO)
 	{
 		return;
 	}
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
 	// self.takedamage = ad_DAMAGE_YES;
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.state = ad_FTOP_IDLE;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::ad_FTOP_IDLE);
 	// self.frame = $walk1 + self.ad_walkframe;
 	self.set (&qfields::frame, 17.0f + self->ad_walkframe);
 	// self.ad_walkframe = self.ad_walkframe + 1;
@@ -224,7 +225,7 @@ void ad_ftop_attackframe (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ftop_attackframe);
 	// if (self.deadflag > ad_DEAD_NO) return;
-	if (self->deadflag > G->cVR_OffHand)
+	if (self->deadflag > qk::DEAD_NO)
 	{
 		return;
 	}
@@ -233,10 +234,10 @@ void ad_ftop_attackframe (Ent self)
 	// if (self.ad_pain_finished < time) self.takedamage = ad_DAMAGE_YES;
 	if (self->ad_pain_finished < G->time)
 	{
-		self.set (&qfields::takedamage, G->TRUE_);
+		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	}
 	// self.state = ad_FTOP_ATTACK;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_FTOP_ATTACK);
 	// self.frame = $attack1 + self.ad_walkframe;
 	self.set (&qfields::frame, 57.0f + self->ad_walkframe);
 	// self.ad_walkframe = self.ad_walkframe + 1;
@@ -279,12 +280,12 @@ void ad_ftop_fire (Ent self, glm::vec3 ad_orgofs)
 		return;
 	}
 	// if (self.deadflag > ad_DEAD_NO) return;
-	if (self->deadflag > G->cVR_OffHand)
+	if (self->deadflag > qk::DEAD_NO)
 	{
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "chthon/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::chthon_attack1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::chthon_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
 	ad_offang = bi::vectoangles (E (self->enemy)->origin - self->origin);
 	// makevectors (ad_offang);
@@ -293,9 +294,9 @@ void ad_ftop_fire (Ent self, glm::vec3 ad_orgofs)
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector (ad_orgofs);
 	// self.ad_attack_speed = ad_SPEED_LAVABALL + (ad_skill*ad_SPEED_LAVASKILL);
-	self.set (&qfields::ad_attack_speed, G->VR_THROW_MISSILE_SPEED_ + (G->ad_skill * G->MG3_BASE_HEALTH_));
+	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_LAVABALL + (G->ad_skill * qk::ad_SPEED_LAVASKILL));
 	// if (ad_skill > ad_SKILL_NORMAL) {
-	if (G->ad_skill > G->TRUE_)
+	if (G->ad_skill > qk::ad_SKILL_NORMAL)
 	{
 		// ad_projlen = vlen(self.enemy.origin - ad_org) / self.ad_attack_speed;
 		ad_projlen = qbi::vlen (E (self->enemy)->origin - ad_org) / self->ad_attack_speed;
@@ -314,9 +315,9 @@ void ad_ftop_fire (Ent self, glm::vec3 ad_orgofs)
 	}
 	ad_dir = qbi::normalize (ad_mdest - ad_org);
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand);
+	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Missile (ad_org, ad_dir, ad_avel, ad_CT_PROJ_FIRETOP, self.ad_attack_speed);
-	qc::ad_Launch_Missile (self, ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_FIRETOP, self->ad_attack_speed);
+	qc::ad_Launch_Missile (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_FIRETOP, self->ad_attack_speed);
 	// };
 }
 
@@ -347,9 +348,9 @@ void ad_ftop_lightning (Ent self)
 	v1 = qbi::normalize (self->pos2 - self->pos1) * 100.0f;
 	self.set (&qfields::pos2, v0 - v1);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING3);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING3);
 	// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
 	qc::WriteEntity (to::everyoneLossy (), self);
 	qc::WriteByte (to::everyoneLossy (), 0.0f);
@@ -388,7 +389,7 @@ static void ad_ftop_death1_act (Ent self)
 	// ad_ftop_lightning();
 	qc::ad_ftop_lightning (self);
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, self->ad_death_sound, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, self->ad_death_sound, 1.0f, qk::ATTN_NORM);
 	// if (self.noise3 != "") ad_trigger_strs(self.noise3, self);
 	if (QI (QCPP_SNE (self->noise3, qstr::empty)))
 	{
@@ -403,11 +404,11 @@ static void ad_ftop_death9_act (Ent self)
 	QCPP_VM ();
 	// void() ad_ftop_death9 = [$death9, ad_ftop_death10] {
 	// sound (self, ad_CHAN_BODY, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_BODY, qstr::chthon_lavasplash_wav, 1.0f, qk::ATTN_NORM);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
-	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -425,7 +426,7 @@ static void ad_ftop_death10_act (Ent self)
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
-	qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
 	// self.health = -1;
 	self.set (&qfields::health, -1.0f);
 	// ad_entity_hide(self);
@@ -493,7 +494,7 @@ void ad_ftop_deathsequence (Ent self)
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.deadflag = ad_DEAD_DEAD;
-	self.set (&qfields::deadflag, G->VR_ATT_DAGGER_);
+	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	// if (self.noise1 != "")
 	if (QI (QCPP_SNE (self->noise1, qstr::empty)))
 	{
@@ -507,9 +508,9 @@ void ad_ftop_deathsequence (Ent self)
 		self.set (&qfields::ad_movetarget3, bi::find (G->world, fld::targetname, self->noise2));
 	}
 	// sound (self, ad_CHAN_WEAPON, "misc/power.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::misc_power_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::misc_power_wav, 1.0f, qk::ATTN_NORM);
 	// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	// self.ad_attack_finished = time + 1.5;
 	self.set (&qfields::ad_attack_finished, G->time + 1.5f);
 	// self.lip = random();
@@ -541,9 +542,9 @@ static void ad_ftop_rise2_act (Ent self)
 	// sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_NORM);};
 	F (OFS_PARM2) = self->ad_sight_sound.bits ();
 	I (OFS_PARM0) = self.ofs ();
-	F (OFS_PARM1) = G->VR_ATT_DAGGER_;
+	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
-	F (OFS_PARM4) = G->TRUE_;
+	F (OFS_PARM4) = qk::ATTN_NORM;
 	QCPP_CALL (607392, 5, qct::sound);
 }
 
@@ -553,9 +554,9 @@ static void ad_ftop_rise17_act (Ent self)
 	QCPP_VM ();
 	// void() ad_ftop_rise17 =[ $rise17, ad_ftop_idleframe ] {
 	// self.state = ad_FTOP_IDLE;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::ad_FTOP_IDLE);
 	// self.takedamage = ad_DAMAGE_YES;
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.ad_th_stand = ad_ftop_idleframe;
 	self.set (&qfields::ad_th_stand, G->ad_ftop_idleframe);
 	// self.ad_th_run = ad_ftop_attackframe;
@@ -577,11 +578,11 @@ void ad_ftop_wakeup (Ent self)
 	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
-	self.set (&qfields::flags, G->FL_MONSTER_);
+	self.set (&qfields::flags, qk::FL_MONSTER);
 	// setmodel(self, self.mdl);     // Setup model
 	bi::setmodel (self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
@@ -596,9 +597,9 @@ void ad_ftop_wakeup (Ent self)
 		self.set (&qfields::ad_traileffectnum, bi::particleeffectnum (qstr::tr_bosschthon));
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
-	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -617,7 +618,7 @@ void ad_monster_firetopboss (Ent self)
 	const FnFrame frame (fnum::ad_monster_firetopboss);
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -656,11 +657,11 @@ void ad_monster_firetopboss (Ent self)
 	// self.ad_bbmaxs = '128 128 256';
 	self.set (&qfields::ad_bbmaxs, glm::vec3 (128.0f, 128.0f, 256.0f));
 	// self.ad_bboxtype = ad_BBOX_CUSTOM;
-	self.set (&qfields::ad_bboxtype, G->ad_BBOX_CUSTOM);
+	self.set (&qfields::ad_bboxtype, qk::ad_BBOX_CUSTOM);
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
-	self.set (&qfields::flags, G->FL_MONSTER_);
+	self.set (&qfields::flags, qk::FL_MONSTER);
 	// self.ad_bossflag = ad_TRUE;   // Boss flag (like FL_MONSTER)
-	self.set (&qfields::ad_bossflag, G->TRUE_);
+	self.set (&qfields::ad_bossflag, 1.0f);
 	// self.ad_poisonous = ad_FALSE;   // Cannot be poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was destroyed by the Firetop Guardian\n";
@@ -670,14 +671,14 @@ void ad_monster_firetopboss (Ent self)
 	// ad_setup_passivestate_boss(self);
 	qc::ad_setup_passivestate_boss (self);
 	// self.health = self.max_health = ad_MEGADEATH;
-	self.set (&qfields::max_health, G->ad_MEGADEATH);
-	self.set (&qfields::health, G->ad_MEGADEATH);
+	self.set (&qfields::max_health, qk::ad_MEGADEATH);
+	self.set (&qfields::health, qk::ad_MEGADEATH);
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.ad_classtype = ad_CT_MONFIRETOP;
-	self.set (&qfields::ad_classtype, G->ad_CT_MONFIRETOP);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MONFIRETOP);
 	// self.ad_classgroup = ad_CG_BOSS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_BOSS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_BOSS);
 	// self.ad_infightextra = 8;
 	self.set (&qfields::ad_infightextra, 8.0f);
 	// self.ad_pain_ignore = 1;
@@ -693,8 +694,8 @@ void ad_monster_firetopboss (Ent self)
 	self.set (&qfields::ad_resist_cells, 0.899999976f);
 	self.set (&qfields::ad_resist_rockets, 0.899999976f);
 	// self.ad_reflectnails = self.ad_bouncegrenade = ad_TRUE;
-	self.set (&qfields::ad_bouncegrenade, G->TRUE_);
-	self.set (&qfields::ad_reflectnails, G->TRUE_);
+	self.set (&qfields::ad_bouncegrenade, 1.0f);
+	self.set (&qfields::ad_reflectnails, 1.0f);
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.use = ad_ftop_wakeup;
@@ -754,7 +755,7 @@ static constexpr game::Frame frames_ad_mon_bossfiretop[] = {
 	{fnum::ad_ftop_shockc10, 105, fnum::ad_ftop_death1, ad_ftop_shockc10_act}, // $shockc10
 
 	// ad/ad_mon_bossfiretop.qc:278
-	{fnum::ad_ftop_rise1, 0, fnum::ad_ftop_rise2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->TRUE_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_); }}, // $rise1
+	{fnum::ad_ftop_rise1, 0, fnum::ad_ftop_rise2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, qstr::chthon_lavasplash_wav, 1.0f, qk::ATTN_NORM); }}, // $rise1
 	{fnum::ad_ftop_rise2, 1, fnum::ad_ftop_rise3, ad_ftop_rise2_act}, // $rise2
 	{fnum::ad_ftop_rise3, 2, fnum::ad_ftop_rise4}, // $rise3
 	{fnum::ad_ftop_rise4, 3, fnum::ad_ftop_rise5}, // $rise4

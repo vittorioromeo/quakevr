@@ -1,6 +1,7 @@
 // ad_hipspawn.cpp -- the game code of QuakeC's ad/ad_hipspawn.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "gview/ad/ad_hipspawn.h"
 #include "game_fields.h"
@@ -73,12 +74,12 @@ void ad_func_spawn ()
 		return;
 	}
 	// self.spawnflags = self.spawnflags | ad_MON_SPAWN_DELAY;
-	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_SPAWN_DELAY));
 	// if (self.ad_spawnsilent)
 	if (self->ad_spawnsilent != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags | ad_MON_SPAWN_NOIDLE;
-		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_SPAWN_NOIDLE));
 	}
 	// self.classname = self.ad_spawnclassname;
 	self.set (&qfields::classname, self->ad_spawnclassname);

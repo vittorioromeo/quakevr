@@ -13,44 +13,15 @@ struct qgv_ad_ad_mon_xmas_santa
 	float time; // 31
 	int _32[33];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[11];
-	float AID_LAVA_NAILS_; // 634
-	int _635[37];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[19];
-	float VR_MELEE_JUMP_; // 692
-	int _693[44];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[8626];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[10386];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4146];
+	int _68[23830];
 	float ad_skill; // 23898
 	int _23899[125];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[655];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[5];
-	float ad_LARGE_TIMER; // 24686
-	float ad_MEGADEATH; // 24687
-	int _24688[136];
+	int _24025[799];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[126];
 	int ad_MODEL_PROJ_SNOWBALL; // 24951
-	int _24952[146];
-	float ad_CG_XMAS; // 25098
-	int _25099[80];
-	float ad_CT_MONSANTA; // 25179
-	int _25180[32];
-	float ad_CT_PROJ_SANTA; // 25212
-	int _25213[271];
+	int _24952[532];
 	game::Fn ad_model_fade; // 25484
 	int _25485[1129];
 	game::Fn ad_SantaCheckAttack; // 26614

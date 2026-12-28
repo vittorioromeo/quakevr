@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -162,7 +163,7 @@ void MG_ActivationTest ()
 	t0 = QI (G->total_monsters == (total + 1.0f));
 	if (t0)
 	{
-		t1 = !(float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 	}
 	t0 = QI (QF (t0) && t1);
 	qc::MG_TestCheck (float (QF (t0) && E (e)->MG_deferred), qstr::deferred_counted_exactly_once_as_future);
@@ -179,7 +180,7 @@ void MG_ActivationTest ()
 	t0 = QI (QF (t0) && t1);
 	if (t0)
 	{
-		t1 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t1 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 	}
 	qc::MG_TestCheck (float (QF (t0) && t1), qstr::activation_restores_native_vr_monster);
 	// MG_MonsterRunStart();
@@ -380,7 +381,7 @@ void MG_ActivationTest ()
 		}
 		if (QF (t0) && t1)
 		{
-			found = G->TRUE_;
+			found = 1.0f;
 		}
 		fog = bi::nextent (Ent (fog)).ofs ();
 	}
@@ -431,7 +432,7 @@ void MG_ProgressTest (float request)
 			}
 			else
 			{
-				t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+				t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 				t1 = t0 != 0.0f;
 				if (QI (t1))
 				{
@@ -492,7 +493,7 @@ void MG_ProgressTest (float request)
 			pickup = bi::spawn ().ofs ();
 			G->self = Ent (pickup);
 			G->other = Ent (p);
-			Ent (pickup).set (&qfields::spawnflags, G->VR_ATT_DAGGER_);
+			Ent (pickup).set (&qfields::spawnflags, qk::H_MEGA);
 			// item_health(); health_touch();
 			qc::item_health (game::self ());
 			qc::health_touch ();

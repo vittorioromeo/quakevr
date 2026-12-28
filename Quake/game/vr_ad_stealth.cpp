@@ -1,6 +1,7 @@
 // vr_ad_stealth.cpp -- the game code of QuakeC's vr_ad_stealth.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_ad.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -84,13 +85,13 @@ float VR_AD_StealthKind (Ent m)
 	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
-		t1 = QI (E (m)->ad_classmove == G->VR_ATT_DAGGER_);
+		t1 = QI (E (m)->ad_classmove == qk::ad_MON_MOVEFLY);
 	}
 	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
 		// m.ad_classmove == ad_MON_MOVESWIM)
-		t1 = QI (E (m)->ad_classmove == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t1 = QI (E (m)->ad_classmove == qk::ad_MON_MOVESWIM);
 	}
 	if (QF (t0) || QF (t1))
 	{
@@ -101,7 +102,7 @@ float VR_AD_StealthKind (Ent m)
 	t0 = QI (E (m)->ad_movespeed < 0.0f);
 	if (!t0)
 	{
-		t1 = QI (E (m)->ad_classmove == G->FL_CLIENT_);
+		t1 = QI (E (m)->ad_classmove == qk::ad_MON_MOVESTATIC);
 	}
 	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
@@ -123,7 +124,7 @@ float VR_AD_StealthPassive (Ent m)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthPassive);
 	// return m.ad_passive_state == ad_MON_PASSIVESTATE_ON;
-	return E (m)->ad_passive_state == G->TRUE_;
+	return E (m)->ad_passive_state == qk::ad_MON_PASSIVESTATE_ON;
 }
 
 // vr_ad_stealth.qc:31
@@ -171,7 +172,7 @@ float VR_AD_StealthOnPath (Ent m)
 	float t1 = F (86632); // (read before written on a path: the VM's slot)
 	int t0;
 	// return m.ad_movetarget.ad_classtype == ad_CT_PATHCORNER && m.ad_pausetime < 99999999;
-	t0 = QI (E (E (m)->ad_movetarget)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT);
+	t0 = QI (E (E (m)->ad_movetarget)->ad_classtype == qk::ad_CT_PATHCORNER);
 	if (t0)
 	{
 		t1 = E (m)->ad_pausetime < 100000000.0f;
@@ -198,7 +199,7 @@ void VR_AD_StealthVoice (Ent m)
 	if (QI (QCPP_SNE (E (m)->ad_idle_sound, qstr::empty)))
 	{
 		// sound(m, CHAN_VOICE, m.ad_idle_sound, 0.7, ATTN_NORM);
-		qc::sound (m, G->VR_ATT_DAGGER_, E (m)->ad_idle_sound, 0.699999988f, G->TRUE_);
+		qc::sound (m, qk::CHAN_VOICE, E (m)->ad_idle_sound, 0.699999988f, qk::ATTN_NORM);
 	}
 	// };
 }
@@ -283,7 +284,7 @@ float VR_AD_StealthSight (Ent self, Ent client)
 	t0 = QI (QF (t0) && t1);
 	if (t0)
 	{
-		t1 = !(float)((int)self->spawnflags & (int)G->TRUE_);
+		t1 = !(float)((int)self->spawnflags & (int)qk::ad_MON_AMBUSH);
 	}
 	return !(QF (t0) && t1);
 }
@@ -340,7 +341,7 @@ float VR_AD_StealthLose (float xVis)
 	// self.ad_oldenemy = world;
 	self.set (&qfields::ad_oldenemy, G->world);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 } // namespace qc
 

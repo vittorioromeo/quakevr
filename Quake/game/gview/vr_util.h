@@ -12,28 +12,7 @@ struct qgv_vr_util
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[1];
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[18];
-	float CONTENT_WATER_; // 650
-	int _651[1];
-	float CONTENT_LAVA_; // 652
-	int _653[2885];
+	int _62[3476];
 	float cvarh_vr_snd_pitch_jitter; // 3538
 	int _3539[330];
 	game::Ent vr_fire_prop; // 3869

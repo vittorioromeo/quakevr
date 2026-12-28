@@ -24,24 +24,9 @@ struct qgv_vr_dmrules_test
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[17];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[9];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[8];
-	glm::vec3 VEC_HULL_MIN_; // 657
-	glm::vec3 VEC_HULL_MAX_; // 660
-	int _663[17];
+	int _79[601];
 	game::Str string_null; // 680
-	int _681[11];
-	float VR_MELEE_JUMP_; // 692
-	int _693[595];
+	int _681[607];
 	glm::vec3 vr_blow_a; // 1288
 	glm::vec3 vr_blow_b; // 1291
 	int _1294[665];
@@ -83,14 +68,10 @@ struct qgv_vr_dmrules_test
 	game::Fn BackpackTouch; // 5510
 	int _5511[5];
 	game::Fn SUB_Remove; // 5516
-	int _5517[971];
-	float VR_CROWBAR_HOOK_F_; // 6488
-	int _6489[5216];
+	int _5517[6188];
 	glm::vec3 vr_dm_beside_at; // 11705
 	game::Ent vr_dm_beside; // 11708
-	int _11709[2310];
-	float ad_SPEED_ROCSTEERDIS; // 14019
-	int _14020[199];
+	int _11709[2510];
 	game::Fn wpnthrow_handtouch; // 14219
 	int _14220[34];
 	game::Ent vr_wpn_dropped; // 14254
@@ -100,9 +81,7 @@ struct qgv_vr_dmrules_test
 	float vr_dml_count; // 14294
 	int _14295[3];
 	float vr_dml_test_off; // 14298
-	int _14299[2299];
-	float VR_ARC_SETTLE_; // 16598
-	int _16599[1543];
+	int _14299[3843];
 	game::Ent lastspawn; // 18142
 	int _18143[3887];
 	game::Fn itemTouch; // 22030
@@ -139,8 +118,7 @@ struct qgv_vr_dmrules_test
 	game::Ent vr_dmt_foe; // 37979
 	glm::vec3 vr_dmt_spot; // 37980
 	float vr_dmt_held; // 37983
-	float VR_DMT_GIVEUP_; // 37984
-	int _37985[1];
+	int _37984[2];
 	float vr_dmt_dual; // 37986
 	float vr_dmt_dual_set; // 37987
 	int _37988[5];

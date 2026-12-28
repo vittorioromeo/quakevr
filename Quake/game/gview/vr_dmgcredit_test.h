@@ -14,32 +14,9 @@ struct qgv_vr_dmgcredit_test
 	float time; // 31
 	int _32[38];
 	float trace_fraction; // 70
-	int _71[545];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[5];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[1];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _71[562];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[7];
-	float IT_LASER_CANNON_; // 647
-	int _648[46];
-	float VR_GUARD_NEAR_; // 694
-	int _695[735];
+	int _634[796];
 	float cvarh_developer; // 1430
 	int _1431[844];
 	float cvarh_vr_dmgcredit_test; // 2275

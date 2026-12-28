@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
 #include "gview/vr_armedgrunt_extent_test.h"
@@ -81,7 +82,7 @@ void VR_AGXT_Frame ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// vr_agxt_keep = cvar_hget(cvarh_vr_gunmodelscale);
@@ -117,7 +118,7 @@ void VR_AGXT_Frame ()
 			if (G->time > G->vr_agxt_until)
 			{
 				// VR_AGT_Check("extent: timed out (no sword drawn)", FALSE);
-				qc::VR_AGT_Check (qstr::extent_timed_out_no_sword_drawn, G->cVR_OffHand);
+				qc::VR_AGT_Check (qstr::extent_timed_out_no_sword_drawn, 0.0f);
 				// vr_agt_step = 4;
 				G->vr_agt_step = 4.0f;
 			}
@@ -181,7 +182,7 @@ void VR_AGXT_Frame ()
 	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 	Ent (p).set (&qfields::flags, t0);
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);

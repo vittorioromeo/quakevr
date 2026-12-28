@@ -16,22 +16,9 @@ struct qgv_copper_cu_shooters
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[538];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[37];
-	float SVC_TEMPENTITY_; // 675
-	int _676[47049];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	int _47727[907];

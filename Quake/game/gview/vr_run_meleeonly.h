@@ -9,9 +9,7 @@ struct qgv_vr_run_meleeonly
 {
 	int _0[30];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	int _617[2781];
+	int _31[3367];
 	float cvarh_vr_run_meleeonly; // 3398
 	int _3399[2070];
 	game::Fn weapon_touch; // 5469

@@ -12,18 +12,7 @@ struct qgv_vr_ragthud_test
 	float time; // 31
 	int _32[2];
 	game::Str mapname; // 34
-	int _35[582];
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[4];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[9];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[627];
-	float HIT_NEAR_; // 1263
-	int _1264[1628];
+	int _35[2857];
 	float cvarh_vr_knockdown_chance; // 2892
 	int _2893[220];
 	float cvarh_vr_physsound_living; // 3113

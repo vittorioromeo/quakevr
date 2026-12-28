@@ -12,18 +12,7 @@ struct qgv_copper_cu_t_ctrl
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[1];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[9];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[3];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[47089];
+	int _32[47693];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	int _47727[5];

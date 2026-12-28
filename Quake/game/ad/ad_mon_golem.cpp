@@ -1,6 +1,7 @@
 // ad_mon_golem.cpp -- the game code of QuakeC's ad/ad_mon_golem.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon_golem.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -347,7 +348,7 @@ void ad_golem_ai_walk ()
 	{
 		// { ad_ai_walk(0); ad_monster_footstep(ad_FALSE); }
 		qc::ad_ai_walk (0.0f);
-		qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+		qc::ad_monster_footstep (game::self (), 0.0f);
 		// else if (self.frame == $walk2 || self.frame == $walk18) ad_ai_walk(1);
 	}
 	else
@@ -384,7 +385,7 @@ void ad_golem_ai_run ()
 	{
 		// { ad_ai_run(0); ad_monster_footstep(ad_FALSE); }
 		qc::ad_ai_run (0.0f);
-		qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+		qc::ad_monster_footstep (game::self (), 0.0f);
 		// else if (self.frame == $run2 || self.frame == $run14) ad_ai_run(3);
 	}
 	else
@@ -427,7 +428,7 @@ static void ad_golem_punch9_act (Ent self)
 	// void() ad_golem_punch9 = [ $punch9, ad_golem_punch10 ] {ad_golem_mcharge(5);
 	qc::ad_golem_mcharge (self, 5.0f);
 	// sound (self, ad_CHAN_VOICE, "golem/melee_swipe.wav", 1, ad_ATTN_IDLE);};
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::golem_melee_swipe_wav, 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::golem_melee_swipe_wav, 1.0f, qk::ATTN_IDLE);
 }
 
 // ad/ad_mon_golem.qc:184
@@ -439,7 +440,7 @@ static void ad_golem_punch12_act (Ent)
 	// self.ad_meleehitsound = "golem/melee_pound.wav";
 	game::self ().set (&qfields::ad_meleehitsound, qstr::golem_melee_pound_wav);
 	// self.ad_meleecontact = ad_TRUE;ad_ai_meleesmash(20);
-	game::self ().set (&qfields::ad_meleecontact, G->TRUE_);
+	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (20.0f);
 	// self.ad_meleecontact = ad_FALSE;
 	game::self ().set (&qfields::ad_meleecontact, 0.0f);
@@ -453,7 +454,7 @@ static void ad_golem_pound9_act (Ent self)
 	// void() ad_golem_pound9 = [ $pound9, ad_golem_pound10 ] {ad_golem_mcharge(5);
 	qc::ad_golem_mcharge (self, 5.0f);
 	// sound (self, ad_CHAN_VOICE, "golem/melee_swipe.wav", 1, ad_ATTN_IDLE);};
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::golem_melee_swipe_wav, 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::golem_melee_swipe_wav, 1.0f, qk::ATTN_IDLE);
 }
 
 // ad/ad_mon_golem.qc:215
@@ -465,7 +466,7 @@ static void ad_golem_pound12_act (Ent)
 	// self.ad_meleehitsound = "golem/melee_pound.wav";
 	game::self ().set (&qfields::ad_meleehitsound, qstr::golem_melee_pound_wav);
 	// self.ad_meleecontact = ad_TRUE;ad_ai_meleesmash(40);
-	game::self ().set (&qfields::ad_meleecontact, G->TRUE_);
+	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (40.0f);
 	// self.ad_meleecontact = ad_FALSE;
 	game::self ().set (&qfields::ad_meleecontact, 0.0f);
@@ -479,7 +480,7 @@ static void ad_golem_knock12_act (Ent self)
 	// void() ad_golem_knock12 = [ $knock12, ad_golem_knock13 ] {ad_golem_mcharge(5);
 	qc::ad_golem_mcharge (self, 5.0f);
 	// sound (self, ad_CHAN_VOICE, "golem/melee_swipe.wav", 1, ad_ATTN_IDLE);};
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::golem_melee_swipe_wav, 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::golem_melee_swipe_wav, 1.0f, qk::ATTN_IDLE);
 }
 
 // ad/ad_mon_golem.qc:250
@@ -493,10 +494,10 @@ static void ad_golem_knock16_act (Ent)
 	// self.ad_meleehitsound = "golem/melee_punch.wav";
 	game::self ().set (&qfields::ad_meleehitsound, qstr::golem_melee_punch_wav);
 	// self.ad_meleecontact = ad_TRUE;ad_ai_meleesmash(30);
-	game::self ().set (&qfields::ad_meleecontact, G->TRUE_);
+	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (30.0f);
 	// if (self.ad_meleecontact == ad_FALSE) {
-	if (E (G->self)->ad_meleecontact == G->cVR_OffHand)
+	if (E (G->self)->ad_meleecontact == 0.0f)
 	{
 		// self.pos1 = self.enemy.origin - self.origin;
 		v0 = E (E (G->self)->enemy)->origin - E (G->self)->origin;
@@ -512,7 +513,7 @@ static void ad_golem_knock16_act (Ent)
 		// self.enemy.velocity_z = self.enemy.velocity_z + 250;
 		QSETF (E (G->self)->enemy, fld::velocity_z, 569861, E (E (G->self)->enemy)->velocity.z + 250.0f);
 		// self.enemy.flags = self.enemy.flags - (self.enemy.flags & ad_FL_ONGROUND);
-		t1 = QI (E (E (G->self)->enemy)->flags - (float)((int)E (E (G->self)->enemy)->flags & (int)G->FL_ONGROUND_));
+		t1 = QI (E (E (G->self)->enemy)->flags - (float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_ONGROUND));
 		Ent (E (G->self)->enemy).set (&qfields::flags, QF (t1));
 	}
 	// self.ad_meleecontact = ad_FALSE;
@@ -533,7 +534,7 @@ static void ad_golem_knock24_act (Ent self)
 	t0 = QI (E (self->enemy)->health > 1.0f);
 	if (t0)
 	{
-		t1 = !(float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t1 = !(float)((int)self->spawnflags & (int)qk::ad_MON_GOLEM_MELEEONLY);
 	}
 	if (QF (t0) && t1)
 	{
@@ -579,9 +580,9 @@ static void ad_golem_stomp2_act (Ent self)
 	// sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_IDLE);};
 	F (OFS_PARM2) = self->ad_sight_sound.bits ();
 	I (OFS_PARM0) = self.ofs ();
-	F (OFS_PARM1) = G->VR_ATT_DAGGER_;
+	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
-	F (OFS_PARM4) = G->VR_ATT_DAGGER_;
+	F (OFS_PARM4) = qk::ATTN_IDLE;
 	QCPP_CALL (569947, 5, qct::sound);
 }
 
@@ -594,11 +595,11 @@ static void ad_golem_stomp13_act (Ent)
 	qc::ad_golem_footstomp (game::self ());
 	game::self ().set (&qfields::ad_meleehitsound, qstr::golem_groundslam_wav);
 	// ad_ai_shockwave(ad_MONAI_STOMPIMPACT, ad_MONAI_STOMPDAMAGE, ad_MONAI_STOMPRADIUS, ad_MONAI_STOMPFORWARD, ad_MONAI_STOMPUP);
-	qc::ad_ai_shockwave (G->ad_MONAI_STOMPIMPACT,
-	                     G->IID_LAVA_NAILGUN_,
-	                     G->FL_ONGROUND_,
-	                     G->VR_GRENSHOT_KNOCK_MIN_,
-	                     G->VR_TRAILER_CLEAN_RADIUS_);
+	qc::ad_ai_shockwave (qk::ad_MONAI_STOMPIMPACT,
+	                     qk::ad_MONAI_STOMPDAMAGE,
+	                     qk::ad_MONAI_STOMPRADIUS,
+	                     qk::ad_MONAI_STOMPFORWARD,
+	                     qk::ad_MONAI_STOMPUP);
 	// };
 }
 
@@ -611,12 +612,12 @@ static void ad_golem_stomp24_act (Ent self)
 	int t0;
 	// ad_golem_footstomp(); ad_monster_footstep(ad_FALSE);
 	qc::ad_golem_footstomp (self);
-	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_monster_footstep (self, 0.0f);
 	// if (self.enemy.health > 1 && !(self.spawnflags & ad_MON_GOLEM_MELEEONLY)) {
 	t0 = QI (E (self->enemy)->health > 1.0f);
 	if (t0)
 	{
-		t1 = !(float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t1 = !(float)((int)self->spawnflags & (int)qk::ad_MON_GOLEM_MELEEONLY);
 	}
 	if (QF (t0) && t1)
 	{
@@ -640,7 +641,7 @@ void ad_golem_melee (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_golem_melee);
 	// if (self.enemy.flags & ad_FL_MONSTER) ad_golem_knock1();
-	if ((float)((int)E (self->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		game::playFrame (G->ad_golem_knock1, self);
 		// }
@@ -694,7 +695,7 @@ void ad_golem_rockstorm (Ent self)
 	// ad_zpart = 25 + rint(random()*25);
 	ad_zpart = 25.0f + qbi::rint (qbi::random () * 25.0f);
 	// ad_particle_explode(ad_org, ad_zpart, 2, ad_PARTICLE_BURST_WHITE, ad_PARTICLE_BURST_UPWARD);
-	qc::ad_particle_explode (self, ad_org, ad_zpart, 2.0f, G->QVR_VRBITS0_OFFHAND_RELOADING_, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	qc::ad_particle_explode (self, ad_org, ad_zpart, 2.0f, qk::ad_PARTICLE_BURST_WHITE, qk::ad_PARTICLE_BURST_UPWARD);
 	// if (random() < 0.5) ad_shotcount = 2;
 	t0 = QI (qbi::random () < 0.5f);
 	if (t0)
@@ -729,12 +730,12 @@ void ad_golem_rockstorm (Ent self)
 		// ad_dir = normalize (ad_dir);
 		ad_dir = qbi::normalize (ad_dir);
 		// self.ad_attack_speed = ad_SPEED_GOLEMSPIKE + (ad_skill * ad_SPEED_GOLEMSKILL) + random()*10;
-		t0 = QI (G->GH_HOLD_SPEED_ + (G->ad_skill * G->ad_CG_PROJGRENADES));
+		t0 = QI (qk::ad_SPEED_GOLEMSPIKE + (G->ad_skill * qk::ad_SPEED_GOLEMSKILL));
 		t1 = qbi::random () * 10.0f;
 		t0 = QI (QF (t0) + t1);
 		self.set (&qfields::ad_attack_speed, QF (t0));
 		// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_GROCK, self.ad_attack_speed);
-		qc::ad_launch_projectile (self, ad_org, ad_dir, G->ad_CT_PROJ_GROCK, self->ad_attack_speed);
+		qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_GROCK, self->ad_attack_speed);
 		// ad_shotcount = ad_shotcount - 1;
 		ad_shotcount = ad_shotcount - 1.0f;
 	}
@@ -761,7 +762,7 @@ static void ad_golem_magic1_act (Ent self)
 	// self.ad_pain_finished = time + 1.5;
 	self.set (&qfields::ad_pain_finished, G->time + 1.5f);
 	// sound (self, ad_CHAN_WEAPON, "golem/rockstorm.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::golem_rockstorm_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::golem_rockstorm_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -772,7 +773,7 @@ static void ad_golem_magic13_act (Ent self)
 	// void() ad_golem_magic13 = [ $magic13, ad_golem_magic14 ] {
 	bool t0;
 	// if (VR_AimCone_Wait(ad_golem_magic13, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_golem_magic13, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->ad_golem_magic13, qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -797,12 +798,12 @@ void ad_golem_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		t0 = qbi::random () < 0.5f;
 		if (QI (t0))
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
 			// if (self.ad_pain_check == 1) {
 		}
 		if (self->ad_pain_check == 1.0f)
@@ -849,7 +850,7 @@ void ad_golem_die ()
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "golem/death.wav", 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::golem_death_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::golem_death_wav, 1.0f, qk::ATTN_NORM);
 		// ad_golem_death1 ();
 		game::playFrame (G->ad_golem_death1);
 	}
@@ -879,10 +880,10 @@ void ad_golem_wakefinished (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_golem_wakefinished);
 	// if (self.spawnflags & ad_MON_STATUE)
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_STATUE) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - ad_MON_STATUE;
-		self.set (&qfields::spawnflags, self->spawnflags - G->VR_ATT_DAGGER_);
+		self.set (&qfields::spawnflags, self->spawnflags - qk::ad_MON_STATUE);
 	}
 	// self.ad_spawnstatue = ad_FALSE;  // No longer stationary
 	self.set (&qfields::ad_spawnstatue, 0.0f);
@@ -895,7 +896,7 @@ void ad_golem_wakefinished (Ent self)
 	// self.ad_th_melee = ad_golem_melee; // Fist attack
 	self.set (&qfields::ad_th_melee, G->ad_golem_melee);
 	// if (!(self.spawnflags & ad_MON_GOLEM_MELEEONLY))
-	if (!QI ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_MON_GOLEM_MELEEONLY)))
 	{
 		// self.ad_th_missile = ad_golem_magic1;
 		self.set (&qfields::ad_th_missile, G->ad_golem_magic1);
@@ -907,7 +908,7 @@ void ad_golem_wakefinished (Ent self)
 	// self.ad_th_die = ad_golem_die;  // Face meets floor
 	self.set (&qfields::ad_th_die, G->ad_golem_die);
 	// self.takedamage = ad_DAMAGE_AIM; // Can receive damage
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// ad_monster_targets();    // Check for targets
 	qc::ad_monster_targets (self);
 	// ad_golem_birth();     // more rubble
@@ -922,7 +923,7 @@ static void ad_golem_wake1_act (Ent self)
 	// void() ad_golem_wake1 =[ $birth1, ad_golem_wake2 ] {ad_golem_birth();
 	qc::ad_golem_birth (self);
 	// sound (self, ad_CHAN_BODY, "golem/wakestatue.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::golem_wakestatue_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_BODY, qstr::golem_wakestatue_wav, 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_golem.qc:566
@@ -962,7 +963,7 @@ void ad_golem_statue (Ent self)
 	}
 	// if (random() < ad_MON_IDLE_SOUND && self.pos1_z > 1) {
 	F (OFS_RETURN) = qbi::random ();
-	t0 = F (OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_;
+	t0 = F (OFS_RETURN) < qk::ad_MON_IDLE_SOUND;
 	if (QI (t0))
 	{
 		t1 = self->pos1.z > 1.0f;
@@ -970,22 +971,22 @@ void ad_golem_statue (Ent self)
 	if (t0 && t1)
 	{
 		// ad_new_frame = ad_TRUE;
-		ad_new_frame = G->TRUE_;
+		ad_new_frame = 1.0f;
 		// self.ad_oldenemy = checkclient();
 		self.set (&qfields::ad_oldenemy, bi::checkclient ());
 		// if (self.ad_oldenemy.flags & ad_FL_CLIENT) {
-		if ((float)((int)E (self->ad_oldenemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
+		if ((float)((int)E (self->ad_oldenemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
 			// ad_targ_angle  = ad_viewangle(self.origin, self.ad_oldenemy.origin, 0, ad_TRUE, self.ad_oldenemy.v_angle_y);
 			ad_targ_angle = qc::ad_viewangle (self->origin,
 			                                  E (self->ad_oldenemy)->origin,
 			                                  0.0f,
-			                                  G->TRUE_,
+			                                  1.0f,
 			                                  E (self->ad_oldenemy)->v_angle.y);
 			// if (ad_targ_angle < 135 || ad_targ_angle > 225) ad_new_frame = ad_FALSE;
 			if ((ad_targ_angle < 135.0f) || (ad_targ_angle > 225.0f))
 			{
-				ad_new_frame = G->cVR_OffHand;
+				ad_new_frame = 0.0f;
 			}
 			// self.lip = self.pos1_x + rint(random()*self.pos1_z);
 		}
@@ -997,7 +998,7 @@ void ad_golem_statue (Ent self)
 		if (ad_new_frame != 0.0f)
 		{
 			// sound (self, ad_CHAN_VOICE, self.ad_idle_sound, 1, ad_ATTN_NORM);
-			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_idle_sound, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, self->ad_idle_sound, 1.0f, qk::ATTN_NORM);
 			// self.frame = self.lip;
 			self.set (&qfields::frame, self->lip);
 		}
@@ -1021,7 +1022,7 @@ void ad_monster_golem ()
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -1036,7 +1037,7 @@ void ad_monster_golem ()
 	// precache_model (ad_MODEL_PROJ_GROCK2);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK2));
 	// self.ad_gibtype = ad_GIBTYPE_STONE;  // Stoney gibs!
-	self.set (&qfields::ad_gibtype, G->TRUE_);
+	self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_STONE);
 	// self.ad_gib1mdl = ad_MODEL_PROJ_GROCK1; // small golem rock
 	self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_GROCK1));
 	// self.ad_gib2mdl = ad_MODEL_PROJ_GROCK2; // medium golem rock
@@ -1101,7 +1102,7 @@ void ad_monster_golem ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_GOLEM;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, G->MG3_BASE_HEALTH_);
+		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_GOLEM);
 	}
 	// if (self.health < 1) self.health = 500;
 	if (self->health < 1.0f)
@@ -1121,15 +1122,15 @@ void ad_monster_golem ()
 	// self.ad_infightextra = 3;   // Triple damage to other monsters
 	self.set (&qfields::ad_infightextra, 3.0f);
 	// self.ad_steptype = ad_FS_TYPEGIANT; // Giant sound
-	self.set (&qfields::ad_steptype, G->AID_PLASMA_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_TYPEGIANT);
 	// self.ad_blockudeath = ad_TRUE;  // No humanoid death
-	self.set (&qfields::ad_blockudeath, G->TRUE_);
+	self.set (&qfields::ad_blockudeath, 1.0f);
 	// self.ad_bleedcolour = 16;   // Brown dust/dirt
 	self.set (&qfields::ad_bleedcolour, 16.0f);
 	// self.ad_no_liquiddmg = ad_TRUE;  // Immune to slime/lava
-	self.set (&qfields::ad_no_liquiddmg, G->TRUE_);
+	self.set (&qfields::ad_no_liquiddmg, 1.0f);
 	// self.ad_meleerange = ad_MONAI_MELEEGOLEM;
-	self.set (&qfields::ad_meleerange, G->VR_SHOVE_MINSPEED_);
+	self.set (&qfields::ad_meleerange, qk::ad_MONAI_MELEEGOLEM);
 	// self.ad_attack_offset = '10 0 30';  // Rock storm
 	self.set (&qfields::ad_attack_offset, glm::vec3 (10.0f, 0.0f, 30.0f));
 	// self.ad_poisonous = ad_FALSE;    // Stone is not poisonous
@@ -1147,9 +1148,9 @@ void ad_monster_golem ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// self.ad_reflectnails = ad_TRUE;  // Reflect nail projectiles
-	self.set (&qfields::ad_reflectnails, G->TRUE_);
+	self.set (&qfields::ad_reflectnails, 1.0f);
 	// if (self.spawnflags & ad_MON_STATUE) {
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_STATUE) != 0.0f)
 	{
 		// if (!self.pos1_x) {
 		if (!QI (self->pos1.x))
@@ -1173,7 +1174,7 @@ void ad_monster_golem ()
 		// self.frame = self.pos1_x;  // Setup frame / pose
 		self.set (&qfields::frame, self->pos1.x);
 		// self.ad_spawnstatue = ad_TRUE;  // Start as a statue
-		self.set (&qfields::ad_spawnstatue, G->TRUE_);
+		self.set (&qfields::ad_spawnstatue, 1.0f);
 		// self.ad_th_stand = ad_golem_statue; // Stone idle sound
 		self.set (&qfields::ad_th_stand, G->ad_golem_statue);
 		// self.ad_think1 = ad_golem_wakeup;  // Wakeup statue angry at player
@@ -1193,7 +1194,7 @@ void ad_monster_golem ()
 		// self.ad_th_melee = ad_golem_melee;
 		self.set (&qfields::ad_th_melee, G->ad_golem_melee);
 		// if (!(self.spawnflags & ad_MON_GOLEM_MELEEONLY))
-		if (!QI ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
+		if (!QI ((float)((int)self->spawnflags & (int)qk::ad_MON_GOLEM_MELEEONLY)))
 		{
 			// self.ad_th_missile = ad_golem_magic1;
 			self.set (&qfields::ad_th_missile, G->ad_golem_magic1);
@@ -1204,11 +1205,11 @@ void ad_monster_golem ()
 		self.set (&qfields::ad_th_pain, G->ad_golem_pain);
 		// self.ad_classtype = ad_CT_MONGOLEM;
 	}
-	self.set (&qfields::ad_classtype, G->ad_CT_MONGOLEM);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MONGOLEM);
 	// self.ad_classgroup = ad_CG_STONE;
-	self.set (&qfields::ad_classgroup, G->ad_CG_STONE);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_STONE);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	self.set (&qfields::ad_classmove, G->TRUE_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// ad_monster_start();
 	qc::ad_monster_start ();
 	// };
@@ -1312,7 +1313,7 @@ static constexpr game::Frame frames_ad_mon_golem[] = {
 	{fnum::ad_golem_punch8, 116, fnum::ad_golem_punch9, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch8
 	{fnum::ad_golem_punch9, 117, fnum::ad_golem_punch10, ad_golem_punch9_act}, // $punch9
 	{fnum::ad_golem_punch10, 118, fnum::ad_golem_punch11, [] (Ent self) { qc::ad_golem_mcharge (self, 4.0f); }}, // $punch10
-	{fnum::ad_golem_punch11, 119, fnum::ad_golem_punch12, [] (Ent self) { QCPP_VM (); qc::ad_golem_mcharge (self, 3.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $punch11
+	{fnum::ad_golem_punch11, 119, fnum::ad_golem_punch12, [] (Ent self) { qc::ad_golem_mcharge (self, 3.0f); qc::ad_monster_footstep (self, 0.0f); }}, // $punch11
 	{fnum::ad_golem_punch12, 120, fnum::ad_golem_punch13, ad_golem_punch12_act}, // $punch12
 	{fnum::ad_golem_punch13, 121, fnum::ad_golem_punch14, [] (Ent self) { qc::ad_golem_mcharge (self, 1.0f); }}, // $punch13
 	{fnum::ad_golem_punch14, 122, fnum::ad_golem_punch15, [] (Ent self) { qc::ad_golem_mcharge (self, 1.0f); }}, // $punch14
@@ -1325,7 +1326,7 @@ static constexpr game::Frame frames_ad_mon_golem[] = {
 	{fnum::ad_golem_punch21, 129, fnum::ad_golem_punch22, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch21
 	{fnum::ad_golem_punch22, 130, fnum::ad_golem_punch23, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch22
 	{fnum::ad_golem_punch23, 131, fnum::ad_golem_punch24, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $punch23
-	{fnum::ad_golem_punch24, 132, fnum::ad_golem_run1, [] (Ent self) { QCPP_VM (); qc::ad_golem_mcharge (self, 5.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $punch24
+	{fnum::ad_golem_punch24, 132, fnum::ad_golem_run1, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); qc::ad_monster_footstep (self, 0.0f); }}, // $punch24
 
 	// ad/ad_mon_golem.qc:203
 	{fnum::ad_golem_pound1, 133, fnum::ad_golem_pound2, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound1
@@ -1338,7 +1339,7 @@ static constexpr game::Frame frames_ad_mon_golem[] = {
 	{fnum::ad_golem_pound8, 140, fnum::ad_golem_pound9, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound8
 	{fnum::ad_golem_pound9, 141, fnum::ad_golem_pound10, ad_golem_pound9_act}, // $pound9
 	{fnum::ad_golem_pound10, 142, fnum::ad_golem_pound11, [] (Ent self) { qc::ad_golem_mcharge (self, 4.0f); }}, // $pound10
-	{fnum::ad_golem_pound11, 143, fnum::ad_golem_pound12, [] (Ent self) { QCPP_VM (); qc::ad_golem_mcharge (self, 3.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $pound11
+	{fnum::ad_golem_pound11, 143, fnum::ad_golem_pound12, [] (Ent self) { qc::ad_golem_mcharge (self, 3.0f); qc::ad_monster_footstep (self, 0.0f); }}, // $pound11
 	{fnum::ad_golem_pound12, 144, fnum::ad_golem_pound13, ad_golem_pound12_act}, // $pound12
 	{fnum::ad_golem_pound13, 145, fnum::ad_golem_pound14, [] (Ent self) { qc::ad_golem_mcharge (self, 1.0f); }}, // $pound13
 	{fnum::ad_golem_pound14, 146, fnum::ad_golem_pound15, [] (Ent self) { qc::ad_golem_mcharge (self, 1.0f); }}, // $pound14
@@ -1351,7 +1352,7 @@ static constexpr game::Frame frames_ad_mon_golem[] = {
 	{fnum::ad_golem_pound21, 153, fnum::ad_golem_pound22, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound21
 	{fnum::ad_golem_pound22, 154, fnum::ad_golem_pound23, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound22
 	{fnum::ad_golem_pound23, 155, fnum::ad_golem_pound24, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $pound23
-	{fnum::ad_golem_pound24, 156, fnum::ad_golem_run1, [] (Ent self) { QCPP_VM (); qc::ad_golem_mcharge (self, 5.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $pound24
+	{fnum::ad_golem_pound24, 156, fnum::ad_golem_run1, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); qc::ad_monster_footstep (self, 0.0f); }}, // $pound24
 
 	// ad/ad_mon_golem.qc:234
 	{fnum::ad_golem_knock1, 227, fnum::ad_golem_knock2, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); }}, // $knock1
@@ -1364,7 +1365,7 @@ static constexpr game::Frame frames_ad_mon_golem[] = {
 	{fnum::ad_golem_knock8, 234, fnum::ad_golem_knock9, [] (Ent self) { qc::ad_golem_mcharge (self, 8.0f); }}, // $knock8
 	{fnum::ad_golem_knock9, 235, fnum::ad_golem_knock10, [] (Ent self) { qc::ad_golem_mcharge (self, 7.0f); }}, // $knock9
 	{fnum::ad_golem_knock10, 236, fnum::ad_golem_knock11, [] (Ent self) { qc::ad_golem_mcharge (self, 6.0f); }}, // $knock10
-	{fnum::ad_golem_knock11, 237, fnum::ad_golem_knock12, [] (Ent self) { QCPP_VM (); qc::ad_golem_mcharge (self, 5.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $knock11
+	{fnum::ad_golem_knock11, 237, fnum::ad_golem_knock12, [] (Ent self) { qc::ad_golem_mcharge (self, 5.0f); qc::ad_monster_footstep (self, 0.0f); }}, // $knock11
 	{fnum::ad_golem_knock12, 238, fnum::ad_golem_knock13, ad_golem_knock12_act}, // $knock12
 	{fnum::ad_golem_knock13, 239, fnum::ad_golem_knock14, [] (Ent self) { qc::ad_golem_mcharge (self, 4.0f); }}, // $knock13
 	{fnum::ad_golem_knock14, 240, fnum::ad_golem_knock15, [] (Ent self) { qc::ad_golem_mcharge (self, 3.0f); }}, // $knock14
@@ -1456,7 +1457,7 @@ static constexpr game::Frame frames_ad_mon_golem[] = {
 	{fnum::ad_golem_death4, 160, fnum::ad_golem_death5, [] (Ent self) { qc::ad_ai_forward (self, 3.0f); }}, // $death4
 	{fnum::ad_golem_death5, 161, fnum::ad_golem_death6, [] (Ent self) { qc::ad_ai_forward (self, 3.0f); }}, // $death5
 	{fnum::ad_golem_death6, 162, fnum::ad_golem_death7, [] (Ent self) { qc::ad_ai_forward (self, 6.0f); }}, // $death6
-	{fnum::ad_golem_death7, 163, fnum::ad_golem_death8, [] (Ent self) { QCPP_VM (); qc::ad_ai_forward (self, 8.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $death7
+	{fnum::ad_golem_death7, 163, fnum::ad_golem_death8, [] (Ent self) { qc::ad_ai_forward (self, 8.0f); qc::ad_monster_footstep (self, 0.0f); }}, // $death7
 	{fnum::ad_golem_death8, 164, fnum::ad_golem_death9, [] (Ent self) { qc::ad_ai_forward (self, 6.0f); }}, // $death8
 	{fnum::ad_golem_death9, 165, fnum::ad_golem_death10}, // $death9
 	{fnum::ad_golem_death10, 166, fnum::ad_golem_death11}, // $death10
@@ -1481,7 +1482,7 @@ static constexpr game::Frame frames_ad_mon_golem[] = {
 	{fnum::ad_golem_wake5, 39, fnum::ad_golem_wake6, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 3.0f); }}, // $birth5
 	{fnum::ad_golem_wake6, 40, fnum::ad_golem_wake7, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 3.0f); }}, // $birth6
 	{fnum::ad_golem_wake7, 41, fnum::ad_golem_wake8, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 1.0f); }}, // $birth7
-	{fnum::ad_golem_wake8, 42, fnum::ad_golem_wake9, [] (Ent self) { QCPP_VM (); qc::ad_golem_birth (self); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $birth8
+	{fnum::ad_golem_wake8, 42, fnum::ad_golem_wake9, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_monster_footstep (self, 0.0f); }}, // $birth8
 	{fnum::ad_golem_wake9, 43, fnum::ad_golem_wake10, [] (Ent self) { qc::ad_golem_birth (self); }}, // $birth9
 	{fnum::ad_golem_wake10, 44, fnum::ad_golem_wake11, [] (Ent self) { qc::ad_golem_birth (self); }}, // $birth10
 	{fnum::ad_golem_wake11, 45, fnum::ad_golem_wake12, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_monster_idle_sound (self); }}, // $birth11
@@ -1504,7 +1505,7 @@ static constexpr game::Frame frames_ad_mon_golem[] = {
 	{fnum::ad_golem_tranB10, 31, fnum::ad_golem_tranB11, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); }}, // $tranB10
 	{fnum::ad_golem_tranB11, 32, fnum::ad_golem_tranB12, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); }}, // $tranB11
 	{fnum::ad_golem_tranB12, 33, fnum::ad_golem_tranB13, [] (Ent self) { qc::ad_golem_birth (self); qc::ad_ai_forward (self, 5.0f); }}, // $tranB12
-	{fnum::ad_golem_tranB13, 34, fnum::ad_golem_run14, [] (Ent self) { QCPP_VM (); qc::ad_golem_wakefinished (self); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $tranB13
+	{fnum::ad_golem_tranB13, 34, fnum::ad_golem_run14, [] (Ent self) { qc::ad_golem_wakefinished (self); qc::ad_monster_footstep (self, 0.0f); }}, // $tranB13
 };
 // clang-format on
 extern const game::FrameTable ad_mon_golem_frames {frames_ad_mon_golem, (int)Q_COUNTOF (frames_ad_mon_golem)};

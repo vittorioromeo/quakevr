@@ -11,10 +11,7 @@ struct qgv_ad_ad_mathlib
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[25353];
-	float ad_OneEightyOverPi; // 25421
-	float ad_PiOverOneEighty; // 25422
-	int _25423[1];
+	int _68[25356];
 	float ad_mathlib_accuracy; // 25424
 };
 

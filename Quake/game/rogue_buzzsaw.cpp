@@ -1,6 +1,7 @@
 // rogue_buzzsaw.cpp -- the game code of QuakeC's rogue_buzzsaw.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -81,7 +82,7 @@ static void buzzsaw_stand1_act (Ent self)
 	if (self->pain_finished < G->time)
 	{
 		// sound(self, CHAN_VOICE, "buzz/buzz1.wav", 0.2, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::buzz_buzz1_wav, 0.200000003f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::buzz_buzz1_wav, 0.200000003f, qk::ATTN_NORM);
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 	}
@@ -102,7 +103,7 @@ void buzzsaw_fly (Ent self)
 	if (self->pain_finished < G->time)
 	{
 		// sound(self, CHAN_VOICE, "buzz/buzz1.wav", 0.2, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::buzz_buzz1_wav, 0.200000003f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::buzz_buzz1_wav, 0.200000003f, qk::ATTN_NORM);
 		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
 	}
@@ -136,13 +137,13 @@ void buzzsaw_touch ()
 		return;
 	}
 	// if(other.classname == "player" || other.flags & FL_MONSTER)
-	if (QCPP_SEQ (E (G->other)->classname, qstr::player) || (float)((int)E (G->other)->flags & (int)G->FL_MONSTER_))
+	if (QCPP_SEQ (E (G->other)->classname, qstr::player) || (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER))
 	{
 		// if(self.attack_finished < time)
 		if (E (G->self)->attack_finished < G->time)
 		{
 			// sound(self, CHAN_WEAPON, "buzz/buzz.wav", 1, ATTN_NORM);
-			qc::sound (G->self, G->TRUE_, qstr::buzz_buzz_wav, 1.0f, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_WEAPON, qstr::buzz_buzz_wav, 1.0f, qk::ATTN_NORM);
 			// self.attack_finished = time + 2;
 			game::self ().set (&qfields::attack_finished, G->time + 2.0f);
 		}
@@ -173,16 +174,16 @@ float VR_Buzzsaw_Hit (Ent e, glm::vec3 xAt)
 	// float alive = e.health > 0;
 	alive = E (e)->health > 0.0f;
 	// vector vel = normalize(xAt - self.origin) * VR_BUZZ_FLING;
-	vel = qbi::normalize (xAt - E (G->self)->origin) * G->VR_BUZZ_FLING_;
+	vel = qbi::normalize (xAt - E (G->self)->origin) * qk::VR_BUZZ_FLING;
 	// vel_z = vel_z + VR_BUZZ_FLING_UP;
-	vel.z = vel.z + G->MIN_CHARMER_DISTANCE_;
+	vel.z = vel.z + qk::VR_BUZZ_FLING_UP;
 	// float damage = self.currentammo * VR_BUZZ_RAGDOLL_SCALE;
-	damage = E (G->self)->currentammo * G->MOVETYPE_BOUNCE_;
+	damage = E (G->self)->currentammo * qk::VR_BUZZ_RAGDOLL_SCALE;
 	// if(self.attack_finished < time)
 	if (E (G->self)->attack_finished < G->time)
 	{
 		// sound(self, CHAN_WEAPON, "buzz/buzz.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->TRUE_, qstr::buzz_buzz_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::buzz_buzz_wav, 1.0f, qk::ATTN_NORM);
 		// self.attack_finished = time + 2;
 		game::self ().set (&qfields::attack_finished, G->time + 2.0f);
 	}
@@ -264,7 +265,7 @@ void VR_Buzzsaw_Ragdolls ()
 		}
 		else
 		{
-			Ent (e).set (&qfields::vr_buzz_next, G->time + G->VR_MELEE_RELOAD_FROM_);
+			Ent (e).set (&qfields::vr_buzz_next, G->time + qk::VR_BUZZ_GAP);
 			// float alive = e.health > 0;
 			alive = E (e)->health > 0.0f;
 			// float struck = FALSE;
@@ -295,7 +296,7 @@ void VR_Buzzsaw_Ragdolls ()
 					if (!QI (torso))
 					{
 						// torso = TRUE;
-						torso = G->TRUE_;
+						torso = 1.0f;
 						// torsoAt = at;
 						torsoAt = at;
 					}
@@ -306,7 +307,7 @@ void VR_Buzzsaw_Ragdolls ()
 				{
 					qc::VR_Buzzsaw_Hit (Ent (e), at);
 					// struck = TRUE;
-					struck = G->TRUE_;
+					struck = 1.0f;
 					// if(alive)
 					if (alive != 0.0f)
 					{
@@ -459,9 +460,9 @@ void buzzsaw (Ent self)
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.solid = SOLID_TRIGGER;
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = MOVETYPE_FLY;
-	self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// if(vr_spawn_live)
 	if (G->vr_spawn_live != 0.0f)
 	{
@@ -587,7 +588,7 @@ void VR_Buzzsaw_Test ()
 	// float oldLive = vr_spawn_live;
 	oldLive = G->vr_spawn_live;
 	// vr_spawn_live = TRUE; // (its yaw snapped to the nearest axis)
-	G->vr_spawn_live = G->TRUE_;
+	G->vr_spawn_live = 1.0f;
 	// self = saw;
 	G->self = Ent (saw);
 	// buzzsaw();

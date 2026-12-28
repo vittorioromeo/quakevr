@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/items.h"
 #include "decls/vr_ad.h"
@@ -146,7 +147,7 @@ Ent VR_MOT_Make (Ent pl, float k)
 		// float fl = k == 5 ? VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) : 0;
 		if (k == 5.0f)
 		{
-			t0 = qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
+			t0 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 			ternary_77509 = t0;
 		}
 		else
@@ -157,8 +158,8 @@ Ent VR_MOT_Make (Ent pl, float k)
 		// return CreateThrownWeapon(pl, wid, fl, WeaponInst_New(WeaponIdToBaseClipSize(wid)), at, '0 0 0', '0 0 0', '0 0 0',
 		I (OFS_RETURN) = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (wid)).ofs ();
 		// FALSE /* disappear on hit ./, FALSE /* deal damage ./, 0);
-		F (54559) = G->cVR_OffHand;
-		F (54562) = G->cVR_OffHand;
+		F (54559) = 0.0f;
+		F (54562) = 0.0f;
 		F (54605) = 0.0f;
 		return Ent (QCALLI (qc::CreateThrownWeapon,
 		                    pl,
@@ -234,8 +235,8 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// if(!VRIsHandWeaponless(pl, h))
-	t5 = E (pl)->weapon2 * (h == G->cVR_OffHand);
-	if (!(((E (pl)->weapon * (h != G->cVR_OffHand)) + t5) == 0.0f))
+	t5 = E (pl)->weapon2 * (h == qk::cVR_OffHand);
+	if (!(((E (pl)->weapon * (h != qk::cVR_OffHand)) + t5) == 0.0f))
 	{
 		// VRSetHandEmpty(pl, h);
 		qc::VRSetHandEmpty (pl, h);
@@ -269,8 +270,8 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	if (how == 1.0f)
 	{
 		// pl.vrbits0 = (pl.vrbits0 | QVR_VRBITS0_OFFHAND_GRABBING) - (pl.vrbits0 & QVR_VRBITS0_OFFHAND_PREVGRABBING);
-		t4 = (float)((int)E (pl)->vrbits0 | (int)G->VR_ATT_DAGGER_) -
-		     (float)((int)E (pl)->vrbits0 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t4 = (float)((int)E (pl)->vrbits0 | (int)qk::QVR_VRBITS0_OFFHAND_GRABBING) -
+		     (float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_PREVGRABBING);
 		pl.set (&qfields::vrbits0, t4);
 		// pl.offhand_lastgrabtime = time; // (the grab started now: VR_HandGrabUtil_StartedHandGrabbing)
 		pl.set (&qfields::offhand_lastgrabtime, G->time);
@@ -282,7 +283,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	// pl.touchinghand = how == 3 ? cVR_FakeHand : h;
 	if (how == 3.0f)
 	{
-		ternary = G->VR_ATT_DAGGER_;
+		ternary = qk::cVR_FakeHand;
 	}
 	else
 	{
@@ -339,8 +340,8 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	// pl.offhand_lastreleasetime = relT;
 	pl.set (&qfields::offhand_lastreleasetime, relT);
 	// float inHand = !VRIsHandWeaponless(pl, h);
-	t11 = E (pl)->weapon2 * (h == G->cVR_OffHand);
-	inHand = !(((E (pl)->weapon * (h != G->cVR_OffHand)) + t11) == 0.0f);
+	t11 = E (pl)->weapon2 * (h == qk::cVR_OffHand);
+	inHand = !(((E (pl)->weapon * (h != qk::cVR_OffHand)) + t11) == 0.0f);
 	// float held = w.model != string_null && w.carry_player == pl;
 	t10 = QCPP_SNE (E (w)->model, G->string_null);
 	if (QI (t10))
@@ -427,7 +428,7 @@ void VR_MeleeOnlyTest_Run ()
 	// entity pl = self;
 	pl = G->self.ofs ();
 	// VR_Test_BeginFlags("meleeonly", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::meleeonly, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::meleeonly, qk::VR_TEST_LOUD);
 	// float was = cvar_hget(cvarh_vr_run_meleeonly);
 	was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
 	// float holds = VRGetEntWeapon(pl, cVR_OffHand);
@@ -443,7 +444,7 @@ void VR_MeleeOnlyTest_Run ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(k < G->QVR_HS_RIGHT_HIP_HOLSTER_))
+		if (!(k < qk::VR_MOT_KINDS))
 			break;
 		// float melee = k >= 4;
 		melee = k >= 4.0f;
@@ -536,9 +537,9 @@ void VR_MeleeOnlyTest_Run ()
 	if (holds != ((E (pl)->weapon * 0.0f) + t8))
 	{
 		// VRSetEntWeapon(pl, cVR_OffHand, holds);
-		qc::VRSetEntWeapon (Ent (pl), G->cVR_OffHand, holds);
+		qc::VRSetEntWeapon (Ent (pl), qk::cVR_OffHand, holds);
 		// VRSetEntWeaponFlags(pl, cVR_OffHand, holdFlags);
-		qc::VRSetEntWeaponFlags (Ent (pl), G->cVR_OffHand, holdFlags);
+		qc::VRSetEntWeaponFlags (Ent (pl), qk::cVR_OffHand, holdFlags);
 	}
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict ();

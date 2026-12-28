@@ -1,6 +1,7 @@
 // vr_toolgun.cpp -- the game code of QuakeC's vr_toolgun.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/items.h"
 #include "decls/vr_ad.h"
@@ -263,8 +264,8 @@ void weapon_toolgun ()
 	// WeaponIdToThrowDamage(WID_TOOLGUN));
 	t0 = qc::WeaponInst_New (0.0f).bits ();
 	F (OFS_RETURN) = qc::WeaponIdToThrowDamage (19.0f);
-	F (54559) = G->cVR_OffHand;
-	F (54562) = G->cVR_OffHand;
+	F (54559) = 0.0f;
+	F (54562) = 0.0f;
 	F (54605) = F (OFS_RETURN);
 	QCALL (qc::CreateThrownWeapon,
 	       G->self,
@@ -307,12 +308,12 @@ void VR_Toolgun_SpawnInHolster (Ent self)
 		return;
 	}
 	// float order0 = QVR_HS_RIGHT_HIP_HOLSTER, order1 = QVR_HS_LEFT_HIP_HOLSTER, order2 = QVR_HS_RIGHT_UPPER_HOLSTER;
-	order0 = G->QVR_HS_RIGHT_HIP_HOLSTER_;
-	order1 = G->AID_LAVA_NAILS_;
-	order2 = G->QVR_HS_RIGHT_UPPER_HOLSTER_;
+	order0 = qk::QVR_HS_RIGHT_HIP_HOLSTER;
+	order1 = qk::QVR_HS_LEFT_HIP_HOLSTER;
+	order2 = qk::QVR_HS_RIGHT_UPPER_HOLSTER;
 	// float order3 = QVR_HS_LEFT_UPPER_HOLSTER, order4 = QVR_HS_RIGHT_SHOULDER_HOLSTER, order5 = QVR_HS_LEFT_SHOULDER_HOLSTER;
-	order3 = G->FL_CLIENT_;
-	order4 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	order3 = qk::QVR_HS_LEFT_UPPER_HOLSTER;
+	order4 = qk::QVR_HS_RIGHT_SHOULDER_HOLSTER;
 	order5 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	// float empty = -1;
 	empty = -1.0f;
@@ -410,7 +411,7 @@ void VR_Toolgun_Remove (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Toolgun_Remove);
 	// if(e == world || (e.flags & FL_CLIENT))
-	if (e == G->world || (float)((int)E (e)->flags & (int)G->FL_CLIENT_))
+	if (e == G->world || (float)((int)E (e)->flags & (int)qk::FL_CLIENT))
 	{
 		// return;
 		return;

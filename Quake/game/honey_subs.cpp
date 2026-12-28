@@ -1,6 +1,7 @@
 // honey_subs.cpp -- the game code of QuakeC's honey_subs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/honey.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -101,7 +102,7 @@ void DelayCenterprint_think (Ent self)
 	// centerprint(self.enemy, self.message);
 	qc::centerprint (Ent (QI (self->enemy.bits ())), game::Str (QI (self->message.bits ())));
 	// sound(self.enemy, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-	qc::sound (Ent (QI (self->enemy.bits ())), G->VR_ATT_DAGGER_, qstr::misc_talk_wav, 1.0f, G->TRUE_);
+	qc::sound (Ent (QI (self->enemy.bits ())), qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
 	// }
 }
 

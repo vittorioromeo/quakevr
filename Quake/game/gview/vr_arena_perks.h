@@ -10,29 +10,9 @@ struct qgv_vr_arena_perks
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[49];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[3];
-	float VR_MELEE_JUMP_; // 692
-	int _693[3];
-	float IID_ROCKETS_; // 696
-	int _697[211];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[521];
+	int _634[796];
 	float cvarh_developer; // 1430
 	int _1431[485];
 	float cvarh_vr_arena_perk_count; // 1916

@@ -12,15 +12,7 @@ struct qgv_rogue_newmisc
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[15];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[3227];
+	int _32[3834];
 	float vr_spawn_live; // 3866
 	int _3867[1647];
 	game::Fn SUB_Null; // 5514

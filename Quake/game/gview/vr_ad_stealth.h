@@ -12,12 +12,7 @@ struct qgv_vr_ad_stealth
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[61];
+	int _32[650];
 	game::Ent activator; // 682
 	int _683[23212];
 	game::Ent ad_activator; // 23895
@@ -27,8 +22,6 @@ struct qgv_vr_ad_stealth
 	int _23980[2];
 	game::Ent ad_sightgroup_entity; // 23982
 	float ad_sightgroup_entity_time; // 23983
-	int _23984[1118];
-	float ad_PARTICLE_STYLE_BLASTBELT; // 25102
 };
 
 #endif

@@ -1,6 +1,7 @@
 // cu_subs_move.cpp -- the game code of QuakeC's copper/cu_subs_move.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "gview/copper/cu_subs_move.h"
 #include "game_fields.h"
@@ -52,7 +53,7 @@ void cu_SetMovedir (Ent self)
 	const FnFrame frame (fnum::cu_SetMovedir);
 	glm::vec3 cu_t_angle;
 	// if (self.movedir != cu_VEC_ORIGIN) return; // we already did
-	if (qvne (self->movedir, G->VEC_ORIGIN_))
+	if (qvne (self->movedir, qk::VEC_ORIGIN))
 	{
 		return;
 	}
@@ -191,7 +192,7 @@ void cu_shadowmonitor_think (Ent self)
 	t0 = qbi::vlen (E (cu_o)->origin - self->pos2);
 	cu_frac = t0 / qbi::vlen (self->pos2 - self->pos1);
 	// if (self.cu_customflags & cu_CFL_INVLIGHT)
-	if ((float)((int)self->cu_customflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_INVLIGHT) != 0.0f)
 	{
 		// cu_frac = 1 - cu_frac;
 		cu_frac = 1.0f - cu_frac;
@@ -262,7 +263,7 @@ void cu_SUB_CalcMoveLight (Ent self, glm::vec3 cu_tstart, glm::vec3 cu_tdest, fl
 		if (cu_invert != 0.0f)
 		{
 			// cu_mon.cu_customflags |= cu_CFL_INVLIGHT;
-			Ent (cu_mon).set (&qfields::cu_customflags, (float)((int)E (cu_mon)->cu_customflags | (int)G->TRUE_));
+			Ent (cu_mon).set (&qfields::cu_customflags, (float)((int)E (cu_mon)->cu_customflags | (int)qk::cu_CFL_INVLIGHT));
 		}
 		// cu_SUB_CalcMove(cu_tdest, cu_tspeed, cu_endfn);
 	}
@@ -283,7 +284,7 @@ void cu_SUB_CalcMoveCurveSeg ()
 	if (E (G->self)->cu_cnt == E (G->self)->count)
 	{
 		// self.pos2 = cu_VEC_ORIGIN;
-		game::self ().set (&qfields::pos2, G->VEC_ORIGIN_);
+		game::self ().set (&qfields::pos2, qk::VEC_ORIGIN);
 		// cu_SUB_CalcMoveDone();
 		qc::cu_SUB_CalcMoveDone ();
 		// return;
@@ -304,7 +305,7 @@ void cu_SUB_CalcMoveCurveSeg ()
 	if (cu_traveltime < 0.0500000007f)
 	{
 		// self.velocity = cu_VEC_ORIGIN;
-		game::self ().set (&qfields::velocity, G->VEC_ORIGIN_);
+		game::self ().set (&qfields::velocity, qk::VEC_ORIGIN);
 		// self.nextthink = cu_chron + 0.05;
 		game::self ().set (&qfields::nextthink, cu_chron + 0.0500000007f);
 		// self.think = cu_SUB_CalcMoveDone;

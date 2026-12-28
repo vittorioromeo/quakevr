@@ -10,20 +10,7 @@ struct qgv_vr_hotblade
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[13];
-	float AID_LAVA_NAILS_; // 634
-	int _635[4];
-	float IID_WETSUIT_; // 639
-	int _640[10];
-	float CONTENT_WATER_; // 650
-	float CONTENT_SLIME_; // 651
-	int _652[2137];
+	int _32[2757];
 	float cvarh_vr_hotblade; // 2789
 	float cvarh_vr_hotblade_damage; // 2790
 	float cvarh_vr_hotblade_fade; // 2791
@@ -36,13 +23,7 @@ struct qgv_vr_hotblade
 	float cvarh_vr_hotblade_time; // 2798
 	int _2799[1021];
 	float vr_hot_any_until; // 3820
-	int _3821[2657];
-	float VR_MELEE_RELOAD_FROM_; // 6478
-	int _6479[1];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[3];
-	float VR_MELEE_POMMEL_SWORD_; // 6484
-	int _6485[650];
+	int _3821[3314];
 	float vr_mpt_kind[9]; // 7135
 	int _7144[9];
 	float vr_mpt_n; // 7153

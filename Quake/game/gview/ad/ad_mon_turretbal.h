@@ -15,34 +15,11 @@ struct qgv_ad_ad_mon_turretbal
 	int _32[27];
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
-	int _65[551];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[9];
+	int _65[568];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[11];
-	float CONTENT_WATER_; // 650
-	int _651[3587];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[2167];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[4661];
-	float GH_BRAKE_; // 11068
-	int _11069[12829];
+	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[781];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[65];
-	float ad_SPEED_ARMYROCKPROJ; // 24746
-	int _24747[98];
+	int _23899[946];
 	int ad_SOUND_PLASMA_FIRE; // 24845
 	int ad_SOUND_PLASMA_HIT; // 24846
 	int ad_SOUND_LASER_FIRE; // 24847
@@ -51,11 +28,7 @@ struct qgv_ad_ad_mon_turretbal
 	int ad_MODEL_PROJ_LASER; // 24916
 	int _24917[1];
 	int ad_MODEL_PROJ_LASERBLUE; // 24918
-	int _24919[171];
-	float ad_CG_ROBOT; // 25090
-	int _25091[129];
-	float ad_CT_PROJ_LASER; // 25220
-	int _25221[1411];
+	int _24919[1713];
 	game::Fn ad_TurretbCheckAttack; // 26632
 	int _26633[8215];
 	game::Fn ad_turretb_idleA1; // 34848

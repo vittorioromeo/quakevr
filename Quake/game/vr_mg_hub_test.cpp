@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -308,7 +309,7 @@ void MG1_H_Unit ()
 		G->other = Ent (p);
 		G->serverflags = 0.0f;
 		// rune.MG1_rune_locked = TRUE; MG1_sigil_touch();
-		Ent (rune).set (&qfields::MG1_rune_locked, G->TRUE_);
+		Ent (rune).set (&qfields::MG1_rune_locked, 1.0f);
 		qc::MG1_sigil_touch ();
 		// VR_Test_Check(serverflags == 0 && rune.model != "","locked rune refuses collection");
 		t0 = G->serverflags == 0.0f;
@@ -472,7 +473,7 @@ void MG1_H_PuzzleOpen ()
 		// entity next = nextent(enemy);
 		next = bi::nextent (Ent (enemy)).ofs ();
 		// if((enemy.flags & FL_MONSTER) && enemy.health > 0) { self = enemy; T_Damage(enemy,p,p,100000); }
-		t0 = (float)((int)E (enemy)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (enemy)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -598,7 +599,7 @@ void MG1_H_Puzzle ()
 		}
 		else if (buttons == 3.0f)
 		{
-			qc::VR_Button_PressBy (Ent (p), G->cVR_OffHand, Ent (b));
+			qc::VR_Button_PressBy (Ent (p), qk::cVR_OffHand, Ent (b));
 		}
 		else
 		{
@@ -609,7 +610,7 @@ void MG1_H_Puzzle ()
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = E (b)->state == G->VR_ATT_DAGGER_;
+			t1 = E (b)->state == qk::STATE_UP;
 		}
 		qc::VR_Test_Check (float (t0 && t1), qstr::physical_electrode_button_invokes_native);
 		// b = find(b,classname,"mge2m2_electrode_button");
@@ -744,7 +745,7 @@ void MG1_H_RouteAutorun ()
 		return;
 	}
 	// MG1_H_autoran = TRUE;
-	G->MG1_H_autoran = G->TRUE_;
+	G->MG1_H_autoran = 1.0f;
 	// localcmd(sprintf("exec %s%g.cfg\n", MG3_Campaign() ? "mg3route" : "mg1route", stage)); // (MG3: M3-29's sweep)
 	t0 = qc::MG3_Campaign () != 0.0f;
 	if (t0)
@@ -835,7 +836,7 @@ void MG1_H_PresserThink (Ent self)
 	{
 		if (p)
 		{
-			t1 = E (p)->deadflag >= G->VR_ATT_DAGGER_;
+			t1 = E (p)->deadflag >= qk::DEAD_DEAD;
 		}
 		t1 = QF (p) && t1;
 	}
@@ -922,7 +923,7 @@ glm::vec3 MG1_H_SpotIn (Ent t, Ent p)
 	lo = (E (t)->absmin - E (p)->maxs) + glm::vec3 (2.0f, 2.0f, 2.0f);
 	hi = (E (t)->absmax - E (p)->mins) - glm::vec3 (2.0f, 2.0f, 2.0f);
 	// MG1_H_spotfound = FALSE;
-	G->MG1_H_spotfound = G->cVR_OffHand;
+	G->MG1_H_spotfound = 0.0f;
 	// float fx = 0, fy, fz;
 	fx = 0.0f;
 	// while(fx <= 4) {
@@ -960,11 +961,11 @@ glm::vec3 MG1_H_SpotIn (Ent t, Ent p)
 				t0 = t0 * qc::MG1_H_GridFrac (fz);
 				at.z = lo.z + t0;
 				// tracebox(at, p.mins, p.maxs, at, FALSE, p);
-				bi::tracebox (at, E (p)->mins, E (p)->maxs, at, G->cVR_OffHand, p);
+				bi::tracebox (at, E (p)->mins, E (p)->maxs, at, 0.0f, p);
 				// if(!trace_startsolid && !trace_allsolid) { MG1_H_spotfound = TRUE; return at; }
 				if ((!G->trace_startsolid) && (!G->trace_allsolid))
 				{
-					G->MG1_H_spotfound = G->TRUE_;
+					G->MG1_H_spotfound = 1.0f;
 					return at;
 				}
 				// fz++;
@@ -1172,7 +1173,7 @@ void MG1_H_Route (float request)
 						// if(!MG1_H_spotfound) p.movetype = MOVETYPE_NOCLIP;
 						if (!QI (G->MG1_H_spotfound))
 						{
-							QSETF (p, fld::movetype, 346515, G->FL_CLIENT_);
+							QSETF (p, fld::movetype, 346515, qk::MOVETYPE_NOCLIP);
 						}
 						// dprint(sprintf("mghubtest: walk spot %v fits %g exit box %v %v player %v %v\n",p.origin,MG1_H_spotfound,walk.absmin,walk.absmax,p.mins,p.maxs));
 						bi::dprint (bi::sprintf (qstr::mghubtest_walk_spot_v_fits_g,
@@ -1210,7 +1211,7 @@ void MG1_H_Route (float request)
 				else if (request == 36.0f)
 				{
 					// p.flags = p.flags - (p.flags & FL_GODMODE);
-					t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+					t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 					QSETF (p, fld::flags, 346558, t0);
 					// T_Damage(p, world, world, p.health + 1000);
 					qc::T_Damage (Ent (p), G->world, G->world, E (p)->health + 1000.0f);
@@ -1234,7 +1235,7 @@ void MG1_H_Route (float request)
 							if (!m)
 								goto s346715;
 							// if(m.flags & FL_MONSTER)
-							if ((float)((int)E (m)->flags & (int)G->FL_MONSTER_) != 0.0f)
+							if ((float)((int)E (m)->flags & (int)qk::FL_MONSTER) != 0.0f)
 							{
 								// vlen(m.origin - p.origin), m.enemy.classname, m.frame));
 								bi::dprint (bi::sprintf (qstr::mghubtest_monster_s_health_g_dist,

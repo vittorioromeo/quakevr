@@ -14,14 +14,7 @@ struct qgv_vr_mg_hub
 	float time; // 31
 	int _32[6];
 	float serverflags; // 38
-	int _39[577];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[3];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[9];
+	int _39[594];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[46];
 	game::Str string_null; // 680

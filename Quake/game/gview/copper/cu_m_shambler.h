@@ -19,20 +19,9 @@ struct qgv_copper_cu_m_shambler
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[29];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	glm::vec3 VEC_HULL2_MAX_; // 666
-	int _669[24154];
-	float ad_CG_DCAPTAIN; // 24823
-	int _24824[22901];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	int _47726[8];
 	float cu_skill; // 47734

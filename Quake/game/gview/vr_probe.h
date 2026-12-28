@@ -16,15 +16,7 @@ struct qgv_vr_probe
 	float coop; // 36
 	int _37[3];
 	float total_monsters; // 40
-	int _41[576];
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[52];
-	float SVC_TEMPENTITY_; // 675
-	int _676[40];
-	float VR_DUMMY_TYPES_; // 716
-	int _717[2421];
+	int _41[3097];
 	float cvarh_vr_probe_test_spawn; // 3138
 	int _3139[527];
 	float cvarh_vr_test_spawn; // 3666

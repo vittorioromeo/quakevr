@@ -1,6 +1,7 @@
 // ad_targets.cpp -- the game code of QuakeC's ad/ad_targets.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_triggers.h"
@@ -149,7 +150,7 @@ void ad_trigger_relay_fire ()
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -159,7 +160,7 @@ void ad_trigger_relay_fire ()
 		return;
 	}
 	// if (self.spawnflags & ad_TRIG_REPEATTARGET) {
-	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_REPEATTARGET) != 0.0f)
 	{
 		// if (!self.lefty) {
 		if (!QI (self->lefty))
@@ -175,10 +176,10 @@ void ad_trigger_relay_fire ()
 				// self.state = self.ad_endstate;
 				self.set (&qfields::state, self->ad_endstate);
 				// if (self.state == ad_TRIG_RELAYSW1) {
-				if (self->state == G->TRUE_)
+				if (self->state == qk::ad_TRIG_RELAYSW1)
 				{
 					// sound (self, ad_CHAN_BODY, self.noise1, self.volume, ad_ATTN_NORM);
-					qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->noise1, self->volume, G->TRUE_);
+					qc::sound (G->self, qk::CHAN_BODY, self->noise1, self->volume, qk::ATTN_NORM);
 					// self.target = self.noise3;
 					self.set (&qfields::target, self->noise3);
 					// else {
@@ -186,7 +187,7 @@ void ad_trigger_relay_fire ()
 				}
 				else
 				{
-					qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->noise2, self->volume, G->TRUE_);
+					qc::sound (G->self, qk::CHAN_BODY, self->noise2, self->volume, qk::ATTN_NORM);
 					// self.target = self.noise4;
 					self.set (&qfields::target, self->noise4);
 					// if (self.target != "") ad_trigger_strs(self.target, self);
@@ -202,7 +203,7 @@ void ad_trigger_relay_fire ()
 			return;
 		}
 		// if (self.state == ad_TRIG_RELAYSW1) {
-		if (self->state == G->TRUE_)
+		if (self->state == qk::ad_TRIG_RELAYSW1)
 		{
 			// self.nextthink = time + self.wait + (random() * self.delay);
 			t0 = G->time + self->wait;
@@ -210,7 +211,7 @@ void ad_trigger_relay_fire ()
 			t0 = t0 + (F (OFS_RETURN) * self->delay);
 			self.set (&qfields::nextthink, t0);
 			// sound (self, ad_CHAN_BODY, self.noise1, self.volume, ad_ATTN_NORM);
-			qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->noise1, self->volume, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_BODY, self->noise1, self->volume, qk::ATTN_NORM);
 			// else {
 			// self.nextthink = time + self.ad_wait2 + (random() * self.ad_delay2);
 		}
@@ -221,7 +222,7 @@ void ad_trigger_relay_fire ()
 			t0 = t0 + (F (OFS_RETURN) * self->ad_delay2);
 			self.set (&qfields::nextthink, t0);
 			// sound (self, ad_CHAN_BODY, self.noise2, self.volume, ad_ATTN_NORM);
-			qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->noise2, self->volume, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_BODY, self->noise2, self->volume, qk::ATTN_NORM);
 			// self.think = ad_trigger_relay_fire;
 		}
 		self.set (&qfields::think, G->ad_trigger_relay_fire);
@@ -232,17 +233,17 @@ void ad_trigger_relay_fire ()
 	{
 		if (self->wait < 0.0f)
 		{
-			self.set (&qfields::ad_attack_finished, G->time + G->ad_LARGE_TIMER);
+			self.set (&qfields::ad_attack_finished, G->time + qk::ad_LARGE_TIMER);
 		}
 		// if (self.noise != "")
 		if (QI (QCPP_SNE (self->noise, qstr::empty)))
 		{
 			// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-			qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
 		}
 		// if (self.spawnflags & ad_TRIG_RANDOMTARGET) {
 	}
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_RANDOMTARGET) != 0.0f)
 	{
 		// if (random() < self.waitmin) self.target = self.noise3;
 		F (OFS_RETURN) = qbi::random ();
@@ -257,15 +258,15 @@ void ad_trigger_relay_fire ()
 			// else if (self.spawnflags & ad_TRIG_TOGGLETARGET) {
 		}
 	}
-	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_TOGGLETARGET) != 0.0f)
 	{
 		// if (self.state == ad_TRIG_RELAYSW1) {
-		if (self->state == G->TRUE_)
+		if (self->state == qk::ad_TRIG_RELAYSW1)
 		{
 			// self.target = self.noise3;
 			self.set (&qfields::target, self->noise3);
 			// self.state = ad_TRIG_RELAYSW2;
-			self.set (&qfields::state, G->VR_ATT_DAGGER_);
+			self.set (&qfields::state, qk::ad_TRIG_RELAYSW2);
 			// else {
 			// self.target = self.noise4;
 		}
@@ -273,11 +274,11 @@ void ad_trigger_relay_fire ()
 		{
 			self.set (&qfields::target, self->noise4);
 			// self.state =ad_TRIG_RELAYSW1;
-			self.set (&qfields::state, G->TRUE_);
+			self.set (&qfields::state, qk::ad_TRIG_RELAYSW1);
 			// if (self.spawnflags & ad_TRIG_REPEATTARGET) {
 		}
 	}
-	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_REPEATTARGET) != 0.0f)
 	{
 		// if (self.target != "") ad_trigger_strs(self.target, self);
 		if (!QI (QCPP_SNE (self->target, qstr::empty)))
@@ -300,7 +301,7 @@ void ad_trigger_relay_use ()
 	const FnFrame frame (fnum::ad_trigger_relay_use);
 	const Ent self = game::self ();
 	// if (self.spawnflags & ad_TRIG_REPEATTARGET) {
-	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_REPEATTARGET) != 0.0f)
 	{
 		// if (self.lefty) self.lefty = ad_FALSE;
 		if (self->lefty != 0.0f)
@@ -310,7 +311,7 @@ void ad_trigger_relay_use ()
 		}
 		else
 		{
-			self.set (&qfields::lefty, G->TRUE_);
+			self.set (&qfields::lefty, 1.0f);
 			// ad_trigger_relay_fire();
 		}
 	}
@@ -324,13 +325,13 @@ void ad_trigger_relay_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_relay_off);
 	// self.ad_estate = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.lefty = ad_FALSE;
 	self.set (&qfields::lefty, 0.0f);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// sound (self, ad_CHAN_BODY, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -340,9 +341,9 @@ void ad_trigger_relay_reset (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_relay_reset);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.state = ad_TRIG_RELAYSW1;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::ad_TRIG_RELAYSW1);
 	// self.ad_attack_finished = 0;
 	self.set (&qfields::ad_attack_finished, 0.0f);
 	// self.lefty = ad_FALSE;
@@ -358,18 +359,18 @@ void ad_trigger_relay ()
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.ad_classtype = ad_CT_TRIGRELAY;  // Class type
-	game::self ().set (&qfields::ad_classtype, G->ad_CT_TRIGRELAY);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_TRIGRELAY);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	game::self ().set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -377,14 +378,14 @@ void ad_trigger_relay ()
 	t0 = QI (QCPP_SEQ (E (G->self)->targetname, qstr::empty));
 	if (t0)
 	{
-		t1 = !(float)((int)E (G->self)->spawnflags & (int)G->FL_CLIENT_);
+		t1 = !(float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_REPEATTARGET);
 	}
 	if (QF (t0) && t1)
 	{
 		// dprint("\b[TRIG_RELAY]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (E (G->self)->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -393,24 +394,24 @@ void ad_trigger_relay ()
 	// ad_trigger_bmodel_sounds();
 	qc::ad_trigger_bmodel_sounds (game::self ());
 	// if (self.state == ad_TRIG_RELAYSW2) self.state = ad_TRIG_RELAYSW2;
-	if (E (G->self)->state == G->VR_ATT_DAGGER_)
+	if (E (G->self)->state == qk::ad_TRIG_RELAYSW2)
 	{
-		game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::state, qk::ad_TRIG_RELAYSW2);
 		// else self.state = ad_TRIG_RELAYSW1;
 	}
 	else
 	{
-		game::self ().set (&qfields::state, G->TRUE_);
+		game::self ().set (&qfields::state, qk::ad_TRIG_RELAYSW1);
 		// if (self.ad_endstate < ad_TRIG_RELAYSW1) self.ad_endstate = 0;
 	}
-	if (E (G->self)->ad_endstate < G->TRUE_)
+	if (E (G->self)->ad_endstate < qk::ad_TRIG_RELAYSW1)
 	{
 		game::self ().set (&qfields::ad_endstate, 0.0f);
 	}
 	// if (self.ad_endstate > ad_TRIG_RELAYSW2) self.ad_endstate = ad_TRIG_RELAYSW2;
-	if (E (G->self)->ad_endstate > G->VR_ATT_DAGGER_)
+	if (E (G->self)->ad_endstate > qk::ad_TRIG_RELAYSW2)
 	{
-		game::self ().set (&qfields::ad_endstate, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::ad_endstate, qk::ad_TRIG_RELAYSW2);
 	}
 	// if (self.delay <= 0) self.delay = 0;
 	if (E (G->self)->delay <= 0.0f)
@@ -426,12 +427,12 @@ void ad_trigger_relay ()
 		game::self ().set (&qfields::delay, QF (t0));
 	}
 	// if (self.spawnflags & ad_TRIG_REPEATTARGET) {
-	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_REPEATTARGET) != 0.0f)
 	{
 		// self.lefty = ad_FALSE;
 		game::self ().set (&qfields::lefty, 0.0f);
 		// self.ad_nodebuginfo = ad_TRUE;
-		game::self ().set (&qfields::ad_nodebuginfo, G->TRUE_);
+		game::self ().set (&qfields::ad_nodebuginfo, 1.0f);
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
 		if (QCPP_SEQ (E (G->self)->noise1, qstr::empty))
 		{
@@ -462,18 +463,17 @@ void ad_trigger_relay ()
 			game::self ().set (&qfields::ad_delay2, E (G->self)->delay);
 		}
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_TRIG_RANDOMTARGET);
-		t0 = QI (E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_));
+		t0 = QI (E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_RANDOMTARGET));
 		game::self ().set (&qfields::spawnflags, QF (t0));
 		// self.spawnflags = self.spawnflags | ad_TRIG_TOGGLETARGET;
-		game::self ().set (&qfields::spawnflags,
-		                   (float)((int)E (G->self)->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_TRIG_TOGGLETARGET));
 	}
 	// if (self.spawnflags & ad_TRIG_RANDOMTARGET || self.spawnflags & ad_TRIG_TOGGLETARGET) {
-	t0 = QI ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_));
+	t0 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_RANDOMTARGET));
 	t1 = QF (t0) != 0.0f;
 	if (!QI (t1))
 	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_TOGGLETARGET);
 	}
 	if (QF (t0) || t1)
 	{
@@ -521,14 +521,14 @@ void ad_trigger_relay ()
 	// self.ad_estate_reset = ad_trigger_relay_reset;
 	game::self ().set (&qfields::ad_estate_reset, G->ad_trigger_relay_reset);
 	// if (self.spawnflags & ad_TRIG_RELAYSTARTDIS) self.ad_estate = ad_ESTATE_DISABLE;
-	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_RELAYSTARTDIS) != 0.0f)
 	{
-		game::self ().set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_estate, qk::ad_ESTATE_DISABLE);
 		// };
 		return;
 	}
 	// else if (self.spawnflags & ad_TRIG_REPEATTARGET && self.targetname == "")
-	t0 = QI ((float)((int)E (G->self)->spawnflags & (int)G->FL_CLIENT_));
+	t0 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_REPEATTARGET));
 	t1 = QF (t0) != 0.0f;
 	if (QI (t1))
 	{
@@ -542,7 +542,7 @@ void ad_trigger_relay ()
 		return;
 	}
 	// else self.ad_estate = ad_ESTATE_ON;
-	game::self ().set (&qfields::ad_estate, G->TRUE_);
+	game::self ().set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -571,7 +571,7 @@ void ad_trigger_counter_updateno ()
 	}
 	ad_tdfind = bi::find (G->world, fld::targetname, E (G->self)->ad_counttarget).ofs ();
 	// if (ad_tdfind.ad_classtype == ad_CT_TARGETNUMBER) {
-	if (E (ad_tdfind)->ad_classtype == G->ad_CT_TARGETNUMBER)
+	if (E (ad_tdfind)->ad_classtype == qk::ad_CT_TARGETNUMBER)
 	{
 		// ad_tself = self; ad_tother = other;
 		ad_tself = G->self.ofs ();
@@ -606,7 +606,7 @@ void ad_trigger_counter_use ()
 	float t0;
 	int t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -637,11 +637,11 @@ void ad_trigger_counter_use ()
 	if (self->count > 0.0f)
 	{
 		// if (ad_activator.flags & ad_FL_CLIENT && !(self.spawnflags & ad_TRIG_COUNTNOMESSAGE) ) {
-		t0 = (float)((int)E (G->ad_activator)->flags & (int)G->FL_CLIENT_);
+		t0 = (float)((int)E (G->ad_activator)->flags & (int)qk::FL_CLIENT);
 		t1 = QI (t0 != 0.0f);
 		if (t1)
 		{
-			t1 = QI (!(float)((int)self->spawnflags & (int)G->TRUE_));
+			t1 = QI (!(float)((int)self->spawnflags & (int)qk::ad_TRIG_COUNTNOMESSAGE));
 		}
 		if (t0 && QF (t1))
 		{
@@ -649,7 +649,7 @@ void ad_trigger_counter_use ()
 			if (self->count >= 4.0f)
 			{
 				// if (self.spawnflags & ad_TRIG_COUNTEXACTNO)
-				if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+				if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_COUNTEXACTNO) != 0.0f)
 				{
 					// ad_centerprint3 (ad_activator, "Only ", ftos(self.count), " more to go...");
 					qc::ad_centerprint3 (G->ad_activator, qstr::only, Str (QI (bi::ftos (self->count).bits ())), qstr::more_to_go);
@@ -681,7 +681,7 @@ void ad_trigger_counter_use ()
 		return;
 	}
 	// if (ad_activator.flags & ad_FL_CLIENT) {
-	if ((float)((int)E (G->ad_activator)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (G->ad_activator)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// if (self.ad_message2 != "") ad_centerprint(ad_activator, self.ad_message2);
 		if (QI (QCPP_SNE (self->ad_message2, qstr::empty)))
@@ -689,7 +689,7 @@ void ad_trigger_counter_use ()
 			qc::ad_centerprint (G->ad_activator, self->ad_message2);
 			// else if ( !(self.spawnflags & ad_TRIG_COUNTNOMESSAGE) )
 		}
-		else if (!QI ((float)((int)self->spawnflags & (int)G->TRUE_)))
+		else if (!QI ((float)((int)self->spawnflags & (int)qk::ad_TRIG_COUNTNOMESSAGE)))
 		{
 			// ad_centerprint(ad_activator, "Sequence completed!");
 			qc::ad_centerprint (G->ad_activator, qstr::sequence_completed);
@@ -698,7 +698,7 @@ void ad_trigger_counter_use ()
 	}
 	if (QI (QCPP_SNE (self->noise, qstr::empty)))
 	{
-		qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// self.enemy = ad_activator;
 	self.set (&qfields::enemy, G->ad_activator);
@@ -713,15 +713,15 @@ void ad_trigger_counter_delay (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_counter_delay);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF)
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - ad_ENT_STARTOFF;
-		self.set (&qfields::spawnflags, self->spawnflags - G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		self.set (&qfields::spawnflags, self->spawnflags - qk::ad_ENT_STARTOFF);
 	}
 	// self.ad_estate_use = ad_trigger_counter_use;
 	self.set (&qfields::ad_estate_use, G->ad_trigger_counter_use);
@@ -745,18 +745,18 @@ void ad_trigger_counter (Ent self)
 	const FnFrame frame (fnum::ad_trigger_counter);
 	int t0;
 	// self.ad_classtype = ad_CT_TRIGCOUNT;
-	self.set (&qfields::ad_classtype, G->ad_CT_TRIGCOUNT);
+	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGCOUNT);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -766,7 +766,7 @@ void ad_trigger_counter (Ent self)
 		// dprint("\b[COUNTER]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl_2);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -796,15 +796,15 @@ void ad_trigger_counter (Ent self)
 	// if (!self.ad_estate) self.ad_estate = ad_ESTATE_ON;
 	if (!QI (self->ad_estate))
 	{
-		self.set (&qfields::ad_estate, G->TRUE_);
+		self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	}
 	// if (self.spawnflags & ad_TRIG_COUNTSTARTDIS) self.ad_estate = ad_ESTATE_DISABLE;
-	if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_COUNTSTARTDIS) != 0.0f)
 	{
-		self.set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_estate, qk::ad_ESTATE_DISABLE);
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_use = ad_trigger_counter_delay;
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		self.set (&qfields::ad_estate_use, G->ad_trigger_counter_delay);
 		// else self.ad_estate_use = ad_trigger_counter_use;
@@ -838,7 +838,7 @@ void ad_trigger_timer_updateno (float ad_tvalue, Str ad_tdstr)
 	// ad_tdfind = find(world, targetname, ad_tdstr);
 	ad_tdfind = bi::find (G->world, fld::targetname, ad_tdstr).ofs ();
 	// if (ad_tdfind.ad_classtype == ad_CT_TARGETNUMBER) {
-	if (E (ad_tdfind)->ad_classtype == G->ad_CT_TARGETNUMBER)
+	if (E (ad_tdfind)->ad_classtype == qk::ad_CT_TARGETNUMBER)
 	{
 		// ad_tself = self; ad_tother = other;
 		ad_tself = G->self.ofs ();
@@ -862,12 +862,12 @@ void ad_trigger_timer_think ()
 	const FnFrame frame (fnum::ad_trigger_timer_think);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if (self.state == ad_STATE_OFF) return;
-	if (self->state == G->VR_ATT_DAGGER_)
+	if (self->state == qk::ad_STATE_OFF)
 	{
 		return;
 	}
@@ -893,25 +893,25 @@ void ad_trigger_timer_use ()
 	// if (self.ad_meleetimer > time) { self.ad_meleeattack = ad_TRUE; return; }
 	if (self->ad_meleetimer > G->time)
 	{
-		self.set (&qfields::ad_meleeattack, G->TRUE_);
+		self.set (&qfields::ad_meleeattack, 1.0f);
 		return;
 	}
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if (self.state == ad_STATE_OFF) {
-	if (self->state == G->VR_ATT_DAGGER_)
+	if (self->state == qk::ad_STATE_OFF)
 	{
 		// self.state = ad_STATE_ON;
-		self.set (&qfields::state, G->TRUE_);
+		self.set (&qfields::state, qk::ad_STATE_ON);
 		// self.count = time;
 		self.set (&qfields::count, G->time);
 		// self.ad_attack_finished = 0;
 		self.set (&qfields::ad_attack_finished, 0.0f);
 		// if (ad_activator.flags & ad_FL_CLIENT) self.owner = ad_activator;
-		if ((float)((int)E (G->ad_activator)->flags & (int)G->FL_CLIENT_) != 0.0f)
+		if ((float)((int)E (G->ad_activator)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
 			self.set (&qfields::owner, G->ad_activator);
 			// else self.owner = ad_client_ent;
@@ -935,14 +935,14 @@ void ad_trigger_timer_use ()
 		return;
 	}
 	// self.state = ad_STATE_OFF;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// self.ad_attack_finished = time - self.count;
 	t1 = QCPP_ADDRESS (G->self, fld::ad_attack_finished, 516419);
 	QCPP_STOREP (t1, QI (G->time - self->count));
 	// ad_trigger_timer_updateno(self.ad_attack_finished, self.ad_timertarget);
 	qc::ad_trigger_timer_updateno (self->ad_attack_finished, self->ad_timertarget);
 	// if (ad_activator.flags & ad_FL_CLIENT) self.owner = ad_activator;
-	if ((float)((int)E (G->ad_activator)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (G->ad_activator)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		self.set (&qfields::owner, G->ad_activator);
 		// else self.owner = ad_client_ent;
@@ -1002,15 +1002,15 @@ void ad_trigger_timer_delay (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_timer_delay);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF)
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - ad_ENT_STARTOFF;
-		self.set (&qfields::spawnflags, self->spawnflags - G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		self.set (&qfields::spawnflags, self->spawnflags - qk::ad_ENT_STARTOFF);
 	}
 	// self.ad_estate_use = ad_trigger_timer_use;
 	self.set (&qfields::ad_estate_use, G->ad_trigger_timer_use);
@@ -1024,9 +1024,9 @@ void ad_trigger_timer_off ()
 	const FnFrame frame (fnum::ad_trigger_timer_off);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.state = ad_STATE_OFF;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// ad_trigger_timer_updateno(0, self.ad_timertarget);
 	qc::ad_trigger_timer_updateno (0.0f, self->ad_timertarget);
 	// };
@@ -1039,9 +1039,9 @@ void ad_trigger_timer_on ()
 	const FnFrame frame (fnum::ad_trigger_timer_on);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.state = ad_STATE_OFF;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// ad_trigger_timer_updateno(0, self.ad_timertarget);
 	qc::ad_trigger_timer_updateno (0.0f, self->ad_timertarget);
 	// };
@@ -1062,7 +1062,7 @@ void ad_trigger_timer_setup ()
 	// ad_trigger_timer_updateno(self.ad_waitmin3, self.noise3);
 	qc::ad_trigger_timer_updateno (self->ad_waitmin3, self->noise3);
 	// if (self.ad_meleeattack == ad_TRUE) ad_trigger_timer_use();
-	if (self->ad_meleeattack == G->TRUE_)
+	if (self->ad_meleeattack == 1.0f)
 	{
 		qc::ad_trigger_timer_use ();
 	}
@@ -1078,18 +1078,18 @@ void ad_trigger_timer (Ent self)
 	float t2 = F (86476); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.ad_classtype = ad_CT_TRIGTIMER;
-	self.set (&qfields::ad_classtype, G->ad_CT_TRIGTIMER);
+	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGTIMER);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -1099,7 +1099,7 @@ void ad_trigger_timer (Ent self)
 		// dprint("\b[TIMER]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl_3);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -1111,7 +1111,7 @@ void ad_trigger_timer (Ent self)
 		// dprint("\b[TIMER]\b 1st event not defined!\n");
 		bi::dprint (qstr::n1st_event_not_defined_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -1146,38 +1146,38 @@ void ad_trigger_timer (Ent self)
 		// dprint("\b[TIMER]\b Event times out of sync!\n");
 		bi::dprint (qstr::event_times_out_of_sync_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
 		return;
 	}
 	// self.state = ad_STATE_OFF;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// self.ad_nodebuginfo = ad_TRUE;
-	self.set (&qfields::ad_nodebuginfo, G->TRUE_);
+	self.set (&qfields::ad_nodebuginfo, 1.0f);
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, G->ad_entity_state_use);
 	}
 	// if (self.spawnflags & ad_TRIG_COUNTSTARTDIS) self.ad_estate = ad_ESTATE_DISABLE;
-	if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_COUNTSTARTDIS) != 0.0f)
 	{
-		self.set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_estate, qk::ad_ESTATE_DISABLE);
 		// else if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate = ad_ESTATE_OFF;
 	}
-	else if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
-		self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+		self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 		// else self.ad_estate = ad_ESTATE_ON;
 	}
 	else
 	{
-		self.set (&qfields::ad_estate, G->TRUE_);
+		self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 		// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_use = ad_trigger_timer_delay;
 	}
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		self.set (&qfields::ad_estate_use, G->ad_trigger_timer_delay);
 		// else self.ad_estate_use = ad_trigger_timer_use;
@@ -1216,45 +1216,45 @@ void ad_trigger_engine_fire ()
 	// self.aflag = ad_FALSE;
 	self.set (&qfields::aflag, 0.0f);
 	// if (self.spawnflags & ad_TRIG_ENGFITZ && ad_engine == ad_ENG_FITZ) self.aflag = ad_TRUE;
-	t0 = QI ((float)((int)self->spawnflags & (int)G->TRUE_));
-	if (QF (t0) && (G->ad_engine == G->TRUE_))
+	t0 = QI ((float)((int)self->spawnflags & (int)qk::ad_TRIG_ENGFITZ));
+	if (QF (t0) && (G->ad_engine == qk::ad_ENG_FITZ))
 	{
-		self.set (&qfields::aflag, G->TRUE_);
+		self.set (&qfields::aflag, 1.0f);
 		// else if (self.spawnflags & ad_TRIG_ENGDP && ad_engine == ad_ENG_DPEXT) self.aflag = ad_TRUE;
 	}
 	else
 	{
-		t0 = QI ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_));
-		if (QF (t0) && (G->ad_engine == G->VR_ATT_DAGGER_))
+		t0 = QI ((float)((int)self->spawnflags & (int)qk::ad_TRIG_ENGDP));
+		if (QF (t0) && (G->ad_engine == qk::ad_ENG_DPEXT))
 		{
-			self.set (&qfields::aflag, G->TRUE_);
+			self.set (&qfields::aflag, 1.0f);
 			// else if (self.spawnflags & ad_TRIG_ENGFTE && ad_engine == ad_ENG_DPEXT) {
 		}
 		else
 		{
-			t0 = QI ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
-			if (QF (t0) && (G->ad_engine == G->VR_ATT_DAGGER_))
+			t0 = QI ((float)((int)self->spawnflags & (int)qk::ad_TRIG_ENGFTE));
+			if (QF (t0) && (G->ad_engine == qk::ad_ENG_DPEXT))
 			{
 				// if (ad_checkextension("FTE_SV_POINTPARTICLES")) self.aflag = ad_TRUE;
 				t0 = QI (bi::ad_checkextension (qstr::fte_sv_pointparticles.id ()) != 0.0f);
 				if (t0)
 				{
-					self.set (&qfields::aflag, G->TRUE_);
+					self.set (&qfields::aflag, 1.0f);
 				}
 				// if (self.aflag == ad_TRUE) {
 			}
 		}
 	}
-	if (self->aflag == G->TRUE_)
+	if (self->aflag == 1.0f)
 	{
 		// if (self.spawnflags & ad_TRIG_ENGRAIN && !ad_ext_dprain) self.aflag = ad_FALSE;
-		t0 = QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		t0 = QI ((float)((int)self->spawnflags & (int)qk::ad_TRIG_ENGRAIN));
 		if (QF (t0) && (!G->ad_ext_dprain))
 		{
 			self.set (&qfields::aflag, 0.0f);
 		}
 		// if (self.spawnflags & ad_TRIG_ENGSNOW && !ad_ext_dpsnow) self.aflag = ad_FALSE;
-		t0 = QI ((float)((int)self->spawnflags & (int)G->FL_MONSTER_));
+		t0 = QI ((float)((int)self->spawnflags & (int)qk::ad_TRIG_ENGSNOW));
 		if (QF (t0) && (!G->ad_ext_dpsnow))
 		{
 			self.set (&qfields::aflag, 0.0f);
@@ -1264,21 +1264,21 @@ void ad_trigger_engine_fire ()
 		{
 			// if (ad_query_weathersystem() == ad_FALSE) self.aflag = ad_FALSE;
 			F (OFS_RETURN) = qc::ad_query_weathersystem ();
-			if (F (OFS_RETURN) == G->cVR_OffHand)
+			if (F (OFS_RETURN) == 0.0f)
 			{
 				self.set (&qfields::aflag, 0.0f);
 			}
 			// if (self.aflag == ad_TRUE) {
 		}
-		if (self->aflag == G->TRUE_)
+		if (self->aflag == 1.0f)
 		{
 			// if (self.wait < 0) {
 			if (self->wait < 0.0f)
 			{
 				// self.ad_attack_finished = ad_LARGE_TIMER;
-				self.set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
+				self.set (&qfields::ad_attack_finished, qk::ad_LARGE_TIMER);
 				// self.ad_estate = ad_ESTATE_OFF;
-				self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+				self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 				// else self.ad_attack_finished = time + self.waitmin;
 			}
 			else
@@ -1302,7 +1302,7 @@ void ad_trigger_engine_use ()
 	const FnFrame frame (fnum::ad_trigger_engine_use);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -1332,18 +1332,18 @@ void ad_trigger_engine (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_engine);
 	// self.ad_classtype = ad_CR_TRIGENG;
-	self.set (&qfields::ad_classtype, G->ad_CR_TRIGENG);
+	self.set (&qfields::ad_classtype, qk::ad_CR_TRIGENG);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -1353,7 +1353,7 @@ void ad_trigger_engine (Ent self)
 		// dprint("\b[TRIG_ENG]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl_4);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -1372,7 +1372,7 @@ void ad_trigger_engine (Ent self)
 	// self.ad_estate_use = ad_trigger_engine_use;
 	self.set (&qfields::ad_estate_use, G->ad_trigger_engine_use);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -1385,12 +1385,12 @@ void ad_trigger_playerparticles_use ()
 	float t0;
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if ( !(other.flags & ad_FL_CLIENT) ) return;
-	if (!QI ((float)((int)E (G->other)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
 	}
@@ -1418,7 +1418,7 @@ void ad_trigger_playerparticles_use ()
 		// self.enemy.ad_entattachment.solid = ad_SOLID_NOT;
 		Ent (E (self->enemy)->ad_entattachment).set (&qfields::solid, 0.0f);
 		// self.enemy.ad_entattachment.movetype = ad_MOVETYPE_NOCLIP;
-		Ent (E (self->enemy)->ad_entattachment).set (&qfields::movetype, G->FL_CLIENT_);
+		Ent (E (self->enemy)->ad_entattachment).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		// self.enemy.ad_entattachment.mdl = ad_MODEL_EMPTY;
 		Ent (E (self->enemy)->ad_entattachment).set (&qfields::mdl, game::Str (G->ad_MODEL_EMPTY));
 		// setmodel(self.enemy.ad_entattachment, self.enemy.ad_entattachment.mdl);
@@ -1427,18 +1427,18 @@ void ad_trigger_playerparticles_use ()
 		t1 = self->enemy.ofs ();
 		bi::setorigin (E (self->enemy)->ad_entattachment, E (t1)->origin);
 		// setsize(self.enemy.ad_entattachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		bi::setsize (E (self->enemy)->ad_entattachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (E (self->enemy)->ad_entattachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	}
 	// if (self.state == ad_TRUE || self.enemy.ad_entactive == ad_FALSE) {
-	t0 = self->state == G->TRUE_;
+	t0 = self->state == 1.0f;
 	if (!QI (t0))
 	{
-		t1 = QI (E (self->enemy)->ad_entactive == G->cVR_OffHand);
+		t1 = QI (E (self->enemy)->ad_entactive == 0.0f);
 	}
 	if (t0 || QF (t1))
 	{
 		// self.enemy.ad_entactive = ad_TRUE;
-		self->enemy.set (&qfields::ad_entactive, G->TRUE_);
+		self->enemy.set (&qfields::ad_entactive, 1.0f);
 		// self.enemy.ad_entattachment.angles = self.mangle;
 		Ent (E (self->enemy)->ad_entattachment).set (&qfields::angles, self->mangle);
 		// self.enemy.ad_entattachment.noise = self.noise;
@@ -1467,7 +1467,7 @@ void ad_trigger_playerparticles_use ()
 	if (self->wait < 0.0f)
 	{
 		// self.ad_attack_finished = ad_LARGE_TIMER;
-		self.set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
+		self.set (&qfields::ad_attack_finished, qk::ad_LARGE_TIMER);
 		// self.ad_estate_off();
 		QCALLD (self->ad_estate_off);
 	}
@@ -1481,14 +1481,14 @@ void ad_trigger_playerparticles_off (Ent self)
 	const FnFrame frame (fnum::ad_trigger_playerparticles_off);
 	int t0;
 	// self.ad_estate = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// if (!ad_ext_ftepart) return;
 	if (!QI (G->ad_ext_ftepart))
 	{
 		return;
 	}
 	// if (self.enemy.flags & ad_FL_CLIENT) {
-	if ((float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// self.enemy.ad_entactive = ad_FALSE;
 		self->enemy.set (&qfields::ad_entactive, 0.0f);
@@ -1510,9 +1510,9 @@ void ad_trigger_playerparticles (Ent self)
 	const FnFrame frame (fnum::ad_trigger_playerparticles);
 	int t0;
 	// self.ad_classtype = ad_CT_TRIGPLAYPART;
-	self.set (&qfields::ad_classtype, G->ad_CT_TRIGPLAYPART);
+	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGPLAYPART);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (!ad_ext_ftepart) return;
 	if (!QI (G->ad_ext_ftepart))
 	{
@@ -1520,13 +1520,13 @@ void ad_trigger_playerparticles (Ent self)
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -1536,7 +1536,7 @@ void ad_trigger_playerparticles (Ent self)
 		// dprint("\b[TRIG_PLAYPART]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl_5);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -1546,7 +1546,7 @@ void ad_trigger_playerparticles (Ent self)
 	if (QCPP_SEQ (self->noise, qstr::empty))
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// dprint("\b[TRIG_PLAYPART]\b particle name missing!\n");
 		bi::dprint (qstr::particle_name_missing_nl);
 		// remove(self);
@@ -1571,7 +1571,7 @@ void ad_trigger_playerparticles (Ent self)
 	// self.ad_estate_off = ad_trigger_playerparticles_off;
 	self.set (&qfields::ad_estate_off, G->ad_trigger_playerparticles_off);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -1585,7 +1585,7 @@ void ad_trigger_lightstyle_use ()
 	float t1;
 	int t2 = I (86476); // (read before written on a path: the VM's slot)
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -1627,7 +1627,7 @@ void ad_trigger_lightstyle_use ()
 			t0 = self->ad_customstyle_update == 2.0f;
 			if (QI (t0))
 			{
-				t2 = QI (E (self->enemy)->ad_estate == G->TRUE_);
+				t2 = QI (E (self->enemy)->ad_estate == qk::ad_ESTATE_ON);
 			}
 			t0 = t0 && QF (t2);
 		}
@@ -1654,7 +1654,7 @@ void ad_trigger_lightstyle_use ()
 	if (self->wait < 0.0f)
 	{
 		// self.ad_attack_finished = ad_LARGE_TIMER;
-		self.set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
+		self.set (&qfields::ad_attack_finished, qk::ad_LARGE_TIMER);
 		// self.ad_estate_off();
 		QCALLD (self->ad_estate_off);
 	}
@@ -1672,12 +1672,12 @@ void ad_trigger_lightstyle_setup (Ent self)
 	t0 = self->style < 0.0f;
 	if (!QI (t0))
 	{
-		t1 = self->style >= G->QVR_VRBITS0_OFFHAND_RELOADING_;
+		t1 = self->style >= qk::ad_LIGHT_MAXLIGHTSTYLE;
 	}
 	if (t0 || t1)
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// dprint("\b[TRIG_LS]\b light style ("); dprint(ftos(self.style));
 		bi::dprint (qstr::light_style);
 		bi::dprint (bi::ftos (self->style));
@@ -1692,12 +1692,12 @@ void ad_trigger_lightstyle_setup (Ent self)
 	t0 = self->ad_customstyle_remap < 0.0f;
 	if (!QI (t0))
 	{
-		t1 = self->ad_customstyle_remap >= G->QVR_VRBITS0_OFFHAND_RELOADING_;
+		t1 = self->ad_customstyle_remap >= qk::ad_LIGHT_MAXLIGHTSTYLE;
 	}
 	if (t0 || t1)
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// dprint("\b[TRIG_LS]\b remap style ("); dprint(ftos(self.ad_customstyle_remap));
 		bi::dprint (qstr::remap_style);
 		bi::dprint (bi::ftos (self->ad_customstyle_remap));
@@ -1726,7 +1726,7 @@ void ad_trigger_lightstyle_setup (Ent self)
 			if (QI (t0))
 			{
 				// self.enemy.style < ad_LIGHT_MAXLIGHTSTYLE ) {
-				t1 = E (self->enemy)->style < G->QVR_VRBITS0_OFFHAND_RELOADING_;
+				t1 = E (self->enemy)->style < qk::ad_LIGHT_MAXLIGHTSTYLE;
 			}
 			if (t0 && t1)
 			{
@@ -1758,7 +1758,7 @@ void ad_trigger_lightstyle_setup (Ent self)
 	if (self->ad_customstyle_remap > 0.0f && self->ad_customstyle_remap == self->style)
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// dprint("\b[TRIG_LS]\b remap and style are the same!\n");
 		bi::dprint (qstr::remap_and_style_are_the_same);
 		// remove(self);
@@ -1774,7 +1774,7 @@ void ad_trigger_lightstyle_setup (Ent self)
 	// self.ad_estate_use = ad_trigger_lightstyle_use;
 	self.set (&qfields::ad_estate_use, G->ad_trigger_lightstyle_use);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -1786,18 +1786,18 @@ void ad_trigger_lightstyle (Ent self)
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.ad_classtype = ad_CT_TRIGLIGHTSTYLE;
-	self.set (&qfields::ad_classtype, G->ad_CT_TRIGLIGHTSTYLE);
+	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGLIGHTSTYLE);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -1807,7 +1807,7 @@ void ad_trigger_lightstyle (Ent self)
 		// dprint("\b[TRIG_LS]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl_6);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -1822,7 +1822,7 @@ void ad_trigger_lightstyle (Ent self)
 	if (QF (t0) && QF (t1))
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// dprint("\b[TRIG_LS]\b remap or string missing!\n");
 		bi::dprint (qstr::remap_or_string_missing_nl);
 		// remove(self);
@@ -1843,19 +1843,19 @@ void ad_trigger_clientmsg_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_clientmsg_use);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// msg_entity = self; (the message is everyone's)
 	// WriteByte (ad_MSG_ALL, ad_SVC_CENTERPRINT);
-	qc::WriteByte (to::everyone (), G->IID_CELLS_);
+	qc::WriteByte (to::everyone (), qk::ad_SVC_CENTERPRINT);
 	// WriteString (ad_MSG_ALL, self.message);
 	qc::WriteString (to::everyone (), self->message);
 	// if (self.noise != "") sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	if (QI (QCPP_SNE (self->noise, qstr::empty)))
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// };
 }
@@ -1866,18 +1866,18 @@ void ad_trigger_clientmsg (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_clientmsg);
 	// self.ad_classtype = ad_CT_TRIGCLMSG;
-	self.set (&qfields::ad_classtype, G->ad_CT_TRIGCLMSG);
+	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGCLMSG);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -1887,7 +1887,7 @@ void ad_trigger_clientmsg (Ent self)
 		// dprint("\b[TRIG_MSG]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl_7);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -1913,7 +1913,7 @@ void ad_trigger_clientmsg (Ent self)
 	// self.ad_estate_use = ad_trigger_clientmsg_use;
 	self.set (&qfields::ad_estate_use, G->ad_trigger_clientmsg_use);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -1924,7 +1924,7 @@ void ad_trigger_cdtrack_change (Ent self)
 	const FnFrame frame (fnum::ad_trigger_cdtrack_change);
 	// msg_entity = self; (the message is everyone's)
 	// WriteByte (ad_MSG_ALL, ad_SVC_CDTRACK);
-	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 	// WriteByte (ad_MSG_ALL, ad_trig_cdtrack);
 	qc::WriteByte (to::everyone (), G->ad_trig_cdtrack);
 	// WriteByte (ad_MSG_ALL, ad_trig_cdtrack);
@@ -1938,7 +1938,7 @@ void ad_trigger_cdtrack_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_cdtrack_use);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -1955,18 +1955,18 @@ void ad_trigger_cdtrack (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_cdtrack);
 	// self.ad_classtype = ad_CT_TRIGCDTRACK;
-	self.set (&qfields::ad_classtype, G->ad_CT_TRIGCDTRACK);
+	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGCDTRACK);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -1976,7 +1976,7 @@ void ad_trigger_cdtrack (Ent self)
 		// dprint("\b[TRIG_CD]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl_8);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -1992,7 +1992,7 @@ void ad_trigger_cdtrack (Ent self)
 	// self.ad_estate_use = ad_trigger_cdtrack_use;
 	self.set (&qfields::ad_estate_use, G->ad_trigger_cdtrack_use);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -2023,12 +2023,12 @@ void ad_trigger_skybox_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_skybox_use);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if (ad_activator.ad_classtype == ad_CT_PLAYER) self.enemy = ad_activator;
-	if (E (G->ad_activator)->ad_classtype == G->AID_PLASMA_)
+	if (E (G->ad_activator)->ad_classtype == qk::ad_CT_PLAYER)
 	{
 		self.set (&qfields::enemy, G->ad_activator);
 	}
@@ -2038,7 +2038,7 @@ void ad_trigger_skybox_use (Ent self)
 		// self.enemy = find(world,targetname,"player");
 		self.set (&qfields::enemy, bi::find (G->world, fld::targetname, qstr::player));
 		// if (self.enemy.ad_classtype != ad_CT_PLAYER) return;
-		if (E (self->enemy)->ad_classtype != G->AID_PLASMA_)
+		if (E (self->enemy)->ad_classtype != qk::ad_CT_PLAYER)
 		{
 			return;
 		}
@@ -2056,18 +2056,18 @@ void ad_trigger_skybox (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_skybox);
 	// self.ad_classtype = ad_CT_TRIGSKYBOX;
-	self.set (&qfields::ad_classtype, G->ad_CT_TRIGSKYBOX);
+	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGSKYBOX);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -2077,7 +2077,7 @@ void ad_trigger_skybox (Ent self)
 		// dprint("\b[TRIG_SKYBOX]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl_9);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -2096,7 +2096,7 @@ void ad_trigger_skybox (Ent self)
 	// self.ad_estate_use = ad_trigger_skybox_use;
 	self.set (&qfields::ad_estate_use, G->ad_trigger_skybox_use);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -2107,7 +2107,7 @@ void ad_trigger_itemrespawnupd_use (Ent self)
 	const FnFrame frame (fnum::ad_trigger_itemrespawnupd_use);
 	int t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -2120,21 +2120,19 @@ void ad_trigger_itemrespawnupd_use (Ent self)
 		if (!self->enemy)
 			break;
 		// if (self.enemy.flags & ad_FL_ITEM) {
-		if ((float)((int)E (self->enemy)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
+		if ((float)((int)E (self->enemy)->flags & (int)qk::FL_ITEM) != 0.0f)
 		{
 			// if (self.spawnflags & ad_ITEM_RESPAWN) {
-			if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+			if ((float)((int)self->spawnflags & (int)qk::ad_ITEM_RESPAWN) != 0.0f)
 			{
 				// self.enemy.spawnflags = self.enemy.spawnflags | ad_ITEM_RESPAWN;
-				self->enemy.set (&qfields::spawnflags,
-				                 (float)((int)E (self->enemy)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+				self->enemy.set (&qfields::spawnflags, (float)((int)E (self->enemy)->spawnflags | (int)qk::ad_ITEM_RESPAWN));
 				// else {
 				// self.enemy.spawnflags = self.enemy.spawnflags - (self.enemy.spawnflags & ad_ITEM_RESPAWN);
 			}
 			else
 			{
-				t1 = QI (E (self->enemy)->spawnflags -
-				         (float)((int)E (self->enemy)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+				t1 = QI (E (self->enemy)->spawnflags - (float)((int)E (self->enemy)->spawnflags & (int)qk::ad_ITEM_RESPAWN));
 				self->enemy.set (&qfields::spawnflags, QF (t1));
 				// self.enemy = find (self.enemy, targetname, self.target);
 			}
@@ -2151,18 +2149,18 @@ void ad_trigger_itemrespawnupd (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_itemrespawnupd);
 	// self.ad_classtype = ad_CT_TRIGITEMFLAG;
-	self.set (&qfields::ad_classtype, G->ad_CT_TRIGITEMFLAG);
+	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGITEMFLAG);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -2172,7 +2170,7 @@ void ad_trigger_itemrespawnupd (Ent self)
 		// dprint("\b[ITEM_RESPN]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl_10);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -2184,7 +2182,7 @@ void ad_trigger_itemrespawnupd (Ent self)
 		// dprint("\b[ITEM_RESPN]\b target missing!\n");
 		bi::dprint (qstr::target_missing_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -2198,7 +2196,7 @@ void ad_trigger_itemrespawnupd (Ent self)
 	// self.ad_estate_use = ad_trigger_itemrespawnupd_use;
 	self.set (&qfields::ad_estate_use, G->ad_trigger_itemrespawnupd_use);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -2209,7 +2207,7 @@ void ad_trigger_monstermovespeed_use (Ent self)
 	const FnFrame frame (fnum::ad_trigger_monstermovespeed_use);
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -2222,7 +2220,7 @@ void ad_trigger_monstermovespeed_use (Ent self)
 		if (!self->enemy)
 			break;
 		// if (self.enemy.flags & ad_FL_MONSTER && self.enemy.health > 0) {
-		t0 = (float)((int)E (self->enemy)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (self->enemy)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -2257,7 +2255,7 @@ void ad_trigger_monstermovespeed_use (Ent self)
 	// if (self.wait < 0) self.ad_estate = ad_ESTATE_OFF;
 	if (self->wait < 0.0f)
 	{
-		self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+		self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	}
 	// };
 }
@@ -2270,18 +2268,18 @@ void ad_trigger_monstermovespeed (Ent self)
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.ad_classtype = ad_CT_TRIGMONMOVE;
-	self.set (&qfields::ad_classtype, G->ad_CT_TRIGMONMOVE);
+	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGMONMOVE);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -2291,7 +2289,7 @@ void ad_trigger_monstermovespeed (Ent self)
 		// dprint("\b[MON_MOVESPD]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl_11);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -2303,7 +2301,7 @@ void ad_trigger_monstermovespeed (Ent self)
 		// dprint("\b[MON_MOVESPD]\b target missing!\n");
 		bi::dprint (qstr::target_missing_nl_2);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -2327,7 +2325,7 @@ void ad_trigger_monstermovespeed (Ent self)
 	// self.ad_estate_use = ad_trigger_monstermovespeed_use;
 	self.set (&qfields::ad_estate_use, G->ad_trigger_monstermovespeed_use);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -2338,7 +2336,7 @@ void ad_trigger_monsterkill_use ()
 	const FnFrame frame (fnum::ad_trigger_monsterkill_use);
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -2353,7 +2351,7 @@ void ad_trigger_monsterkill_use ()
 		if (!E (G->self)->enemy)
 			break;
 		// if (self.enemy.spawnflags & ad_MON_POINT_KNIGHT && self.enemy.health > 0)
-		t0 = (float)((int)E (E (G->self)->enemy)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		t0 = (float)((int)E (E (G->self)->enemy)->spawnflags & (int)qk::ad_MON_POINT_KNIGHT);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -2362,7 +2360,7 @@ void ad_trigger_monsterkill_use ()
 		if (t0 && t1)
 		{
 			// self.enemy.flags = self.enemy.flags | ad_FL_MONSTER;
-			Ent (E (G->self)->enemy).set (&qfields::flags, (float)((int)E (E (G->self)->enemy)->flags | (int)G->FL_MONSTER_));
+			Ent (E (G->self)->enemy).set (&qfields::flags, (float)((int)E (E (G->self)->enemy)->flags | (int)qk::FL_MONSTER));
 		}
 		// if (self.enemy.ad_bossflag) {
 		if (E (E (G->self)->enemy)->ad_bossflag != 0.0f)
@@ -2370,10 +2368,10 @@ void ad_trigger_monsterkill_use ()
 			// dprint("\b[MON_KILL]\b Not designed to work on bosses!\n");
 			bi::dprint (qstr::not_designed_to_work_on_bosses);
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-			qc::ad_spawn_marker (E (G->self)->origin, G->cVR_OffHand);
+			qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		}
 		// if (self.enemy.flags & ad_FL_MONSTER && self.enemy.health > 0 && !self.enemy.deadflag) {
-		t0 = (float)((int)E (E (G->self)->enemy)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -2387,7 +2385,7 @@ void ad_trigger_monsterkill_use ()
 		if (t0 && t1)
 		{
 			// if (self.spawnflags & ad_TRIG_MONKILLDFUNC && self.enemy.ad_th_die) {
-			t0 = (float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+			t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_MONKILLDFUNC);
 			t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
@@ -2396,24 +2394,24 @@ void ad_trigger_monsterkill_use ()
 			if (t0 && t1)
 			{
 				// if (self.spawnflags & ad_TRIG_MONKILLGIB) self.enemy.ad_gibondeath = ad_TRUE;
-				if ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+				if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_MONKILLGIB) != 0.0f)
 				{
-					Ent (E (G->self)->enemy).set (&qfields::ad_gibondeath, G->TRUE_);
+					Ent (E (G->self)->enemy).set (&qfields::ad_gibondeath, 1.0f);
 				}
 				// self.enemy.takedamage = ad_DAMAGE_YES;
-				Ent (E (G->self)->enemy).set (&qfields::takedamage, G->TRUE_);
+				Ent (E (G->self)->enemy).set (&qfields::takedamage, qk::DAMAGE_YES);
 				// ad_T_Damage (self.enemy, self, self, self.enemy.health+1, ad_NOARMOR);
 				qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())),
 				                 G->self,
 				                 G->self,
 				                 E (E (G->self)->enemy)->health + 1.0f,
-				                 G->VR_ATT_DAGGER_);
+				                 qk::ad_NOARMOR);
 				// else {
 				// self.enemy.deadflag = ad_DEAD_DEAD;
 			}
 			else
 			{
-				Ent (E (G->self)->enemy).set (&qfields::deadflag, G->VR_ATT_DAGGER_);
+				Ent (E (G->self)->enemy).set (&qfields::deadflag, qk::DEAD_DEAD);
 				// self.enemy.enemy = world;
 				Ent (E (G->self)->enemy).set (&qfields::enemy, G->world);
 				// self.enemy.health = self.enemy.ad_gibhealth;
@@ -2424,16 +2422,16 @@ void ad_trigger_monsterkill_use ()
 					// total_monsters = total_monsters + 1;
 					G->total_monsters = G->total_monsters + 1.0f;
 					// ad_update_hud_totals(ad_HUD_MONSTERS);
-					qc::ad_update_hud_totals (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+					qc::ad_update_hud_totals (qk::ad_HUD_MONSTERS);
 				}
 				// killed_monsters = killed_monsters + 1;
 				G->killed_monsters = G->killed_monsters + 1.0f;
 				// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
-				qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
+				qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
 				// self.enemy.think = ad_SUB_Null;
 				Ent (E (G->self)->enemy).set (&qfields::think, G->ad_SUB_Null);
 				// self.enemy.nextthink = time + ad_LARGE_TIMER;
-				Ent (E (G->self)->enemy).set (&qfields::nextthink, G->time + G->ad_LARGE_TIMER);
+				Ent (E (G->self)->enemy).set (&qfields::nextthink, G->time + qk::ad_LARGE_TIMER);
 				// ad_entity_hide(self.enemy);
 				qc::ad_entity_hide (Ent (QI (E (G->self)->enemy.bits ())));
 				// ad_entity_remove(self.enemy.ad_attachment, 0.1);
@@ -2457,18 +2455,18 @@ void ad_trigger_monsterkill (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_monsterkill);
 	// self.ad_classtype = ad_CT_TRIGMONKILL;
-	self.set (&qfields::ad_classtype, G->ad_CT_TRIGMONKILL);
+	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGMONKILL);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -2478,7 +2476,7 @@ void ad_trigger_monsterkill (Ent self)
 		// dprint("\b[MON_KILL]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl_12);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -2490,17 +2488,17 @@ void ad_trigger_monsterkill (Ent self)
 		// dprint("\b[MON_KILL]\b target missing!\n");
 		bi::dprint (qstr::target_missing_nl_3);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
 		return;
 	}
 	// if (self.spawnflags & ad_TRIG_MONKILLGIB)
-	if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_MONKILLGIB) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags | ad_TRIG_MONKILLDFUNC;
-		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_TRIG_MONKILLDFUNC));
 	}
 	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
@@ -2510,7 +2508,7 @@ void ad_trigger_monsterkill (Ent self)
 	// self.ad_estate_use = ad_trigger_monsterkill_use;
 	self.set (&qfields::ad_estate_use, G->ad_trigger_monsterkill_use);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -2521,14 +2519,14 @@ void ad_trigger_monsterattack_use ()
 	const FnFrame frame (fnum::ad_trigger_monsterattack_use);
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// self.enemy = find (world, targetname, self.target);
 	game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E (G->self)->target));
 	// if (self.enemy.flags & ad_FL_MONSTER && self.enemy.health > 0) {
-	t0 = (float)((int)E (E (G->self)->enemy)->flags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_MONSTER);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -2539,14 +2537,14 @@ void ad_trigger_monsterattack_use ()
 		// self.ad_oldenemy = find(world, targetname, self.ad_target2);
 		game::self ().set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, E (G->self)->ad_target2));
 		// if (self.ad_oldenemy.health > 0 && self.ad_oldenemy.takedamage != ad_DAMAGE_NO) {
-		if (E (E (G->self)->ad_oldenemy)->health > 0.0f && E (E (G->self)->ad_oldenemy)->takedamage != G->cVR_OffHand)
+		if (E (E (G->self)->ad_oldenemy)->health > 0.0f && E (E (G->self)->ad_oldenemy)->takedamage != qk::DAMAGE_NO)
 		{
 			// ad_T_Damage (self.enemy, self.ad_oldenemy, self.ad_oldenemy, 1, ad_NOARMOR);
 			qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())),
 			                 Ent (QI (E (G->self)->ad_oldenemy.bits ())),
 			                 Ent (QI (E (G->self)->ad_oldenemy.bits ())),
 			                 1.0f,
-			                 G->VR_ATT_DAGGER_);
+			                 qk::ad_NOARMOR);
 		}
 		// };
 	}
@@ -2558,18 +2556,18 @@ void ad_trigger_monsterattack (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_monsterattack);
 	// self.ad_classtype = ad_CT_TRIGMONATT;
-	self.set (&qfields::ad_classtype, G->ad_CT_TRIGMONATT);
+	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGMONATT);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -2579,7 +2577,7 @@ void ad_trigger_monsterattack (Ent self)
 		// dprint("\b[MON_ATTACK]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl_13);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -2591,7 +2589,7 @@ void ad_trigger_monsterattack (Ent self)
 		// dprint("\b[MON_ATTACK]\b target missing!\n");
 		bi::dprint (qstr::target_missing_nl_4);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -2605,7 +2603,7 @@ void ad_trigger_monsterattack (Ent self)
 	// self.ad_estate_use = ad_trigger_monsterattack_use;
 	self.set (&qfields::ad_estate_use, G->ad_trigger_monsterattack_use);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -2618,7 +2616,7 @@ void ad_trig_explode_fire ()
 	int t1;
 	glm::vec3 v0;
 	// if (self.spawnflags & ad_TRIG_EXPLODEDUST) {
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_EXPLODEDUST) != 0.0f)
 	{
 		// makevectors(self.angles);
 		bi::makevectors (E (G->self)->angles);
@@ -2635,9 +2633,9 @@ void ad_trig_explode_fire ()
 			// ad_newmis = spawn();
 			G->ad_newmis = Ent (bi::spawn ().ofs ());
 			// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
-			G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
+			G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 			// ad_newmis.movetype = ad_MOVETYPE_TOSS;
-			G->ad_newmis.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+			G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 			// ad_newmis.solid = ad_SOLID_NOT;
 			G->ad_newmis.set (&qfields::solid, 0.0f);
 			// setmodel(ad_newmis, ad_MODEL_PROJ_SMOKE);
@@ -2650,7 +2648,7 @@ void ad_trig_explode_fire ()
 			// setorigin(ad_newmis, self.oldorigin);
 			bi::setorigin (G->ad_newmis, E (G->self)->oldorigin);
 			// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-			bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+			bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 			// self.ad_pos3_x = self.pos1_x + ( random() * self.pos2_x );
 			t0 = E (G->self)->pos1.x;
 			F (OFS_RETURN) = qbi::random ();
@@ -2690,17 +2688,17 @@ void ad_trig_explode_fire ()
 	// if (self.dmg > 0) ad_T_RadiusDamage (self, self, self.dmg, self, ad_DAMAGEALL);
 	if (E (G->self)->dmg > 0.0f)
 	{
-		qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->dmg, G->self, G->FL_CLIENT_);
+		qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->dmg, G->self, qk::ad_DAMAGEALL);
 	}
 	// if ( !(self.spawnflags & ad_TRIG_EXPLODENOEFF) ) {
-	if (!QI ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_)))
+	if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRIG_EXPLODENOEFF)))
 	{
 		// if (self.style == 0) {
 		switch (qcpp_case (E (G->self)->style))
 		{
 			case 0:
 				// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-				qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+				qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 				// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
 				qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
@@ -2713,9 +2711,9 @@ void ad_trig_explode_fire ()
 				break;
 			case 1:
 				// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-				qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+				qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 				// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
-				qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+				qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -2730,9 +2728,9 @@ void ad_trig_explode_fire ()
 				break;
 			case 2:
 				// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-				qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+				qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 				// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
-				qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+				qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 				qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 				// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -2773,7 +2771,7 @@ void ad_trig_explode_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trig_explode_use);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -2785,7 +2783,7 @@ void ad_trig_explode_use ()
 	// if (self.wait < 0) self.ad_attack_finished = ad_LARGE_TIMER;
 	if (E (G->self)->wait < 0.0f)
 	{
-		game::self ().set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
+		game::self ().set (&qfields::ad_attack_finished, qk::ad_LARGE_TIMER);
 	}
 	// if (self.delay > 0) {
 	if (E (G->self)->delay > 0.0f)
@@ -2810,18 +2808,18 @@ void ad_trigger_explode (Ent self)
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.ad_classtype = ad_CT_TRIGEXPLODE;
-	self.set (&qfields::ad_classtype, G->ad_CT_TRIGEXPLODE);
+	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGEXPLODE);
 	// self.ad_classgroup = ad_CG_TARGETS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_TARGETS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_TARGETS);
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -2831,7 +2829,7 @@ void ad_trigger_explode (Ent self)
 		// dprint("\b[TRIG_EXP]\b targetname missing!\n");
 		bi::dprint (qstr::targetname_missing_nl_14);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -2840,7 +2838,7 @@ void ad_trigger_explode (Ent self)
 	// if (self.dmg >= 0) self.dmg = ad_DAMAGE_MONROCKET;
 	if (self->dmg >= 0.0f)
 	{
-		self.set (&qfields::dmg, G->IID_ANTIGRAV_);
+		self.set (&qfields::dmg, qk::ad_DAMAGE_MONROCKET);
 	}
 	// if (self.wait == 0) self.wait = -1;
 	if (self->wait == 0.0f)
@@ -2891,7 +2889,7 @@ void ad_trigger_explode (Ent self)
 	}
 	bi::precache_sound (self->noise);
 	// if (self.spawnflags & ad_TRIG_EXPLODEDUST) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_TRIG_EXPLODEDUST) != 0.0f)
 	{
 		// precache_model(ad_MODEL_PROJ_SMOKE);
 		bi::precache_model (Str (G->ad_MODEL_PROJ_SMOKE));
@@ -2950,7 +2948,7 @@ void ad_trigger_explode (Ent self)
 	// self.ad_estate_use = ad_trig_explode_use;
 	self.set (&qfields::ad_estate_use, G->ad_trig_explode_use);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 } // namespace qc

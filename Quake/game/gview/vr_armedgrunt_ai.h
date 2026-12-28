@@ -11,12 +11,7 @@ struct qgv_vr_armedgrunt_ai
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[13];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[51];
 	float skill; // 685

@@ -12,15 +12,9 @@ struct qgv_vr_elite3_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	int _617[1];
-	float VR_ATT_DAGGER_; // 618
-	int _619[14];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[42];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[1639];
+	int _634[1682];
 	float cvarh_vr_elite_getup; // 2316
 	int _2317[6];
 	float cvarh_vr_elite_recover; // 2323
@@ -37,13 +31,9 @@ struct qgv_vr_elite3_test
 	float vr_parry_last_stagger; // 5254
 	int _5255[3];
 	float vr_parry_noragdoll; // 5258
-	int _5259[1213];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[16830];
+	int _5259[18044];
 	float vr_kdt_tweight; // 23303
-	int _23304[13953];
-	float VR_AGP_SAW_REACH_R_; // 37257
-	int _37258[2141];
+	int _23304[16095];
 	game::Ent vr_agt_player; // 39399
 	int _39400[848];
 	float vr_att_dist; // 40248

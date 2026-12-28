@@ -10,20 +10,9 @@ struct qgv_vr_arena_nav
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[590];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[49];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[27];
-	float IID_ANTIGRAV_; // 704
-	int _705[15];
-	float AR_NAV_NEAR_; // 720
-	int _721[1194];
+	int _32[1883];
 	float cvarh_vr_arena_nav; // 1915
-	int _1916[9433];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
+	int _1916[9434];
 	game::Ent ar_nav_first; // 11350
 	float ar_nav_scanned; // 11351
 	float ar_nav_pick_far; // 11352

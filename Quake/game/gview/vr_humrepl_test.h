@@ -22,24 +22,9 @@ struct qgv_vr_humrepl_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[37];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[764];
+	int _634[807];
 	float cvarh_scratch1; // 1441
 	int _1442[111];
 	float cvarh_vr_agknight; // 1553

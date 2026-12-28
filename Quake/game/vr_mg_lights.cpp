@@ -1,6 +1,7 @@
 // vr_mg_lights.cpp -- the game code of QuakeC's vr_mg_lights.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/vr.h"
 #include "gview/vr_mg_lights.h"
@@ -75,7 +76,7 @@ void dynamiclight (Ent self)
 	t0 = G->coop != 0.0f;
 	if (QI (t0))
 	{
-		t0 = (float)((int)self->spawnflags & (int)G->TRUE_);
+		t0 = (float)((int)self->spawnflags & (int)qk::DYNAMICLIGHT_NOT_IN_COOP);
 	}
 	if (G->coop && t0)
 	{
@@ -141,7 +142,7 @@ void MG_target_lightramp_setlight (Ent self, float style, float frac)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_target_lightramp_setlight);
 	// if(self.spawnflags & LIGHTRAMP_FULLRANGE)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::LIGHTRAMP_FULLRANGE) != 0.0f)
 	{
 		// lightstyle(style, MG_LightFractionToStyle(frac));
 		bi::lightstyle (style, Str (QI (qc::MG_LightFractionToStyle (frac).bits ())));
@@ -264,7 +265,7 @@ void MG_target_lightramp_init (Ent self)
 		bi::objerror (qstr::nl_nl_target_lightramp_with_unmatched);
 	}
 	// if(self.owner.spawnflags & START_OFF)
-	if ((float)((int)E (self->owner)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E (self->owner)->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
 		// self.state = LightRampStateOff;
 		self.set (&qfields::state, 0.0f);

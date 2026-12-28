@@ -12,18 +12,7 @@ struct qgv_vr_throwgib_test
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[17];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[37];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[15];
-	float VR_MELEE_JUMP_; // 692
-	int _693[1752];
+	int _32[2413];
 	float cvarh_vr_embed_throw_kill_depth; // 2445
 	int _2446[1248];
 	float cvarh_vr_throw_kill_push; // 3694

@@ -25,21 +25,9 @@ struct qgv_vr_armedgrunt_play
 	game::Ent trace_ent; // 78
 	int _79[15];
 	float vr_hand_time_scale; // 94
-	int _95[521];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[11];
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[15];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[35];
+	int _95[589];
 	float framecount; // 684
-	int _685[5];
-	float QVR_PARTICLE_PRESET_BATTERYSMOKE_; // 690
-	int _691[453];
+	int _685[459];
 	glm::vec3 vr_ag_wx_back; // 1144
 	glm::vec3 vr_ag_wx_front; // 1147
 	int _1150[448];
@@ -93,11 +81,7 @@ struct qgv_vr_armedgrunt_play
 	float cvarh_vr_qc_scan_share; // 3175
 	int _3176[28];
 	float cvarh_vr_ragimpact_drag_speed; // 3204
-	int _3205[715];
-	float VR_MELEE_RELOAD_DOWN_; // 3920
-	int _3921[317];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[287];
+	int _3205[1321];
 	float vr_dv_on; // 4526
 	int _4527[22];
 	game::Ent vr_ags_quiet; // 4549
@@ -108,11 +92,7 @@ struct qgv_vr_armedgrunt_play
 	float vr_parry_welltimed; // 5251
 	int _5252[6];
 	float vr_parry_noragdoll; // 5258
-	int _5259[1111];
-	float VR_RAGDOLL_LETGO_SPARE_; // 6370
-	int _6371[7648];
-	float ad_SPEED_ROCSTEERDIS; // 14019
-	int _14020[22627];
+	int _5259[31388];
 	game::Str vr_am_pain2; // 36647
 	int _36648[756];
 	game::Str vr_ag_tug_why; // 37404

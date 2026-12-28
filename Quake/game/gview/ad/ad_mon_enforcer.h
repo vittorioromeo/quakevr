@@ -11,26 +11,7 @@ struct qgv_ad_ad_mon_enforcer
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[14];
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[2];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	int _642[30];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[19];
-	float VR_MELEE_JUMP_; // 692
-	int _693[16902];
-	float VR_TD_FROM_; // 17595
-	int _17596[7146];
-	glm::vec3 ad_SPREAD_DEF; // 24742
-	int _24745[100];
+	int _32[24813];
 	int ad_SOUND_PLASMA_FIRE; // 24845
 	int ad_SOUND_PLASMA_HIT; // 24846
 	int ad_SOUND_LASER_FIRE; // 24847
@@ -44,18 +25,7 @@ struct qgv_ad_ad_mon_enforcer
 	int _24918[2];
 	int ad_MODEL_PROJ_PLASMA; // 24920
 	int ad_MODEL_PROJ_PLASMAGRN; // 24921
-	int _24922[164];
-	float ad_CG_ENFORCER; // 25086
-	int _25087[24];
-	float ad_CT_MONENFORCER; // 25111
-	int _25112[33];
-	float ad_CT_MONDEFENDER; // 25145
-	float ad_CT_MONELIMATOR; // 25146
-	int _25147[54];
-	float ad_CT_PROJ_SG; // 25201
-	int _25202[18];
-	float ad_CT_PROJ_LASER; // 25220
-	int _25221[1398];
+	int _24922[1697];
 	game::Fn ad_EliminatorCheckAttack; // 26619
 	int _26620[1];
 	game::Fn ad_DefenderCheckAttack; // 26621

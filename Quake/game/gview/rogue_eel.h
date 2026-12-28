@@ -18,20 +18,9 @@ struct qgv_rogue_eel
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	int _81[535];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _81[552];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[16];
-	float CONTENT_WATER_; // 650
-	int _651[6];
-	glm::vec3 VEC_HULL_MIN_; // 657
-	glm::vec3 VEC_HULL_MAX_; // 660
-	int _663[4451];
+	int _634[4480];
 	game::Fn eel_death; // 5114
 	int _5115[15808];
 	game::Fn eel_stand1; // 20923

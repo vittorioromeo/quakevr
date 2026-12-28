@@ -20,11 +20,7 @@ struct qgv_vr_wpnany_test
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[538];
-	float TRUE_; // 617
-	int _618[69];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	int _688[7627];
+	int _79[8236];
 	int VR_RELOAD_CLASS_; // 8315
 	int VR_RELOAD_MAGCLASS_; // 8316
 	int _8317[8473];

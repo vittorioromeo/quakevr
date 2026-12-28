@@ -1,6 +1,7 @@
 // rogue_sphere.cpp -- the game code of QuakeC's rogue_sphere.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -79,7 +80,7 @@ void sphere_impact ()
 	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
@@ -129,7 +130,7 @@ void sphere_attack (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_attack);
 	// self.solid = SOLID_TRIGGER;
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.touch = sphere_impact;
 	self.set (&qfields::touch, G->sphere_impact);
 	// if(self.enemy.health < 1)
@@ -160,7 +161,7 @@ void sphere_think (Ent self)
 	if (self->shieldSoundTime < G->time)
 	{
 		// sound(self, CHAN_VOICE, "sphere/sphere.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::sphere_sphere_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::sphere_sphere_wav, 1.0f, qk::ATTN_NORM);
 		// self.shieldSoundTime = time + 4;
 		self.set (&qfields::shieldSoundTime, G->time + 4.0f);
 	}
@@ -168,7 +169,7 @@ void sphere_think (Ent self)
 	if (G->time > self->delay)
 	{
 		// VR_ItemUtil_EntDelItem(self.owner, IID_V_SPHERE);
-		qc::VR_ItemUtil_EntDelItem (self->owner, G->IID_V_SPHERE_);
+		qc::VR_ItemUtil_EntDelItem (self->owner, qk::IID_V_SPHERE);
 		// sprint(self.owner, "Vengeance Sphere Lost\n");
 		qc::sprint (self->owner, qstr::vengeance_sphere_lost_nl);
 		// remove(self);
@@ -180,7 +181,7 @@ void sphere_think (Ent self)
 	if (E (self->owner)->health < 1.0f)
 	{
 		// VR_ItemUtil_EntDelItem(self.owner, IID_V_SPHERE);
-		qc::VR_ItemUtil_EntDelItem (self->owner, G->IID_V_SPHERE_);
+		qc::VR_ItemUtil_EntDelItem (self->owner, qk::IID_V_SPHERE);
 		// if(self.owner.enemy.classname == "player")
 		if (QCPP_SEQ (E (E (self->owner)->enemy)->classname, qstr::player))
 		{
@@ -224,7 +225,7 @@ void sphere_spawn (Ent self)
 	// missile = spawn();
 	missile = bi::spawn ().ofs ();
 	// missile.movetype = MOVETYPE_FLYMISSILE;
-	Ent (missile).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	// missile.solid = SOLID_NOT;
 	Ent (missile).set (&qfields::solid, 0.0f);
 	// missile.classname = "Vengeance";

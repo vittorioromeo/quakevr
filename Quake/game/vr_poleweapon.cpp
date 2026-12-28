@@ -1,6 +1,7 @@
 // vr_poleweapon.cpp -- the game code of QuakeC's vr_poleweapon.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/dwell.h"
@@ -63,12 +64,12 @@ float VR_SpearHeld (Ent self, float xHand)
 	float t9 = F (87880); // (read before written on a path: the VM's slot)
 	float t4;
 	// return VRGetEntWeapon(self, xHand) == WID_SWORD && VR_ADMelee_Kind(VRGetEntWeaponFlags(self, xHand)) == VR_SWORDKIND_SPEAR;
-	t4 = ((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 13.0f;
+	t4 = ((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == 13.0f;
 	if (QI (t4))
 	{
 		F (OFS_RETURN) = qc::VR_ADMelee_Kind (
-		    (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand)));
-		t9 = F (OFS_RETURN) == G->IID_HORN_OF_CONJURING_;
+		    (self->weaponflags * (xHand != qk::cVR_OffHand)) + (self->weaponflags2 * (xHand == qk::cVR_OffHand)));
+		t9 = F (OFS_RETURN) == qk::VR_SWORDKIND_SPEAR;
 	}
 	return t4 && t9;
 }
@@ -111,8 +112,8 @@ float VR_PoleHeadFrom (Ent self, float xHand)
 	{
 		// float from = weaponvalue(WeaponIdToModel(WID_SWORD, VRGetEntWeaponFlags(self, xHand)), "bl_from");
 		from = bi::weaponvalue (Str (QI (qc::WeaponIdToModel (13.0f,
-		                                                      (self->weaponflags * (xHand != G->cVR_OffHand)) +
-		                                                          (self->weaponflags2 * (xHand == G->cVR_OffHand)))
+		                                                      (self->weaponflags * (xHand != qk::cVR_OffHand)) +
+		                                                          (self->weaponflags2 * (xHand == qk::cVR_OffHand)))
 		                                     .bits ())),
 		                        qstr::bl_from);
 		// if(from > 0) { return from; }
@@ -136,7 +137,7 @@ void VR_PoleMelee (float xHand)
 	// entity b = VR_Blow(xHand);
 	b = qc::VR_Blow (game::self (), xHand).ofs ();
 	// float shaft = b.mh_kind == VR_MKIND_POMMEL;
-	shaft = E (b)->mh_kind == G->VR_ATT_DAGGER_;
+	shaft = E (b)->mh_kind == qk::VR_MKIND_POMMEL;
 	// float xdmg = VRMeleeDmg(xHand, cvar_hget(shaft ? cvarh_vr_dmg_gun_bash : cvarh_vr_dmg_axe));
 	if (shaft != 0.0f)
 	{
@@ -165,7 +166,7 @@ void VR_PoleMelee (float xHand)
 		    bi::sprintf (qstr::s_s_a_blunt_blow_2f, ternary_77504, E (b)->mh_part.bits (), E (b)->mh_c_f, E (b)->mh_speed, xdmg));
 	}
 	// if(b.mh_kind == VR_MKIND_STAB)
-	if (E (b)->mh_kind == G->TRUE_)
+	if (E (b)->mh_kind == qk::VR_MKIND_STAB)
 	{
 		// float head = (b.mh_c_f >= VR_PoleHeadFrom(xHand));
 		t0 = E (b)->mh_c_f;
@@ -225,26 +226,26 @@ void VR_PoleMelee (float xHand)
 			qc::VR_HitBloodSplash (Ent (victim), org, xdmg);
 		}
 		// if(VRGetMeleeHitSoundPlayed(xHand) == FALSE)
-		if (((E (G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) +
-		     (E (G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)
+		if (((E (G->self)->melee_hit_sound_played * (xHand != qk::cVR_OffHand)) +
+		     (E (G->self)->offhand_melee_hit_sound_played * (xHand == qk::cVR_OffHand))) == 0.0f)
 		{
 			// VRMeleeHapticByHand(xHand);
 			qc::VRMeleeHapticByHand (game::self (), xHand);
 			// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "fisthit.wav", !shaft), 1.0, ATTN_NORM);
-			t8 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
+			t8 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
 			I (OFS_RETURN) = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), qstr::fisthit_wav, float (!shaft)).id ();
-			qc::VR_SoundVaried (G->self, t8, Str (QI (F (OFS_RETURN))), 1.0f, G->TRUE_);
+			qc::VR_SoundVaried (G->self, t8, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 			// if(shaft)
 			if (shaft != 0.0f)
 			{
 				// VR_Blunt_HitLayer(self, VRGetHandChannel(xHand), victim); // (a gun's butt's, a club's: of what it struck)
 				qc::VR_Blunt_HitLayer (G->self,
-				                       (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) +
-				                           (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)),
+				                       (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) +
+				                           (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
 				                       Ent (victim));
 			}
 			// VRSetMeleeHitSoundPlayed(xHand, TRUE);
-			qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, G->TRUE_);
+			qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
 		}
 		// return;
 		return;
@@ -252,20 +253,19 @@ void VR_PoleMelee (float xHand)
 	// VR_Melee_WallMark(xHand, xdmg, shaft); // its head's chop, its shaft's round dent (vr_decal_melee)
 	qc::VR_Melee_WallMark (game::self (), xHand, xdmg, shaft);
 	// if(VRGetMeleeHitSoundPlayed(xHand) == FALSE)
-	if (((E (G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) +
-	     (E (G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)
+	if (((E (G->self)->melee_hit_sound_played * (xHand != qk::cVR_OffHand)) +
+	     (E (G->self)->offhand_melee_hit_sound_played * (xHand == qk::cVR_OffHand))) == 0.0f)
 	{
 		// VRMeleeHapticByHand(xHand);
 		qc::VRMeleeHapticByHand (game::self (), xHand);
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 1, ATTN_NORM);
 		qc::VR_SoundVaried (G->self,
-		                    (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) +
-		                        (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)),
+		                    (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
 		                    qstr::player_axhit2_wav,
 		                    1.0f,
-		                    G->TRUE_);
+		                    qk::ATTN_NORM);
 		// VRSetMeleeHitSoundPlayed(xHand, TRUE);
-		qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, G->TRUE_);
+		qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
 	}
 	// BroadcastGunshotEffect(org);
 	qc::BroadcastGunshotEffect (org);

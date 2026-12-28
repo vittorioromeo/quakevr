@@ -17,14 +17,7 @@ struct qgv_frikbot_bot_misc
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	int _81[535];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[32];
-	float CONTENT_LAVA_; // 652
-	int _653[22911];
+	int _81[23483];
 	float bot_count; // 23564
 	float b_options; // 23565
 	int _23566[195];

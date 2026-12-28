@@ -1,6 +1,8 @@
 // hip_mon_scrge.cpp -- the game code of QuakeC's hip_mon_scrge.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "world.h" // (MOVE_)
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -187,7 +189,7 @@ float ScourgeCheckAttack (Ent self)
 			// self.attack_state = AS_MELEE;
 			self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// if(time < self.attack_finished)
 	}
@@ -233,11 +235,11 @@ float ScourgeCheckAttack (Ent self)
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (self->vr_ai_gate > 0.0f)
 	{
-		ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
+		ternary = MOVE_PORTALS;
 	}
 	else
 	{
-		ternary = G->cVR_OffHand;
+		ternary = 0.0f;
 	}
 	bi::traceline (spot1, spot2, ternary, self);
 	// if(trace_inopen && trace_inwater)
@@ -253,12 +255,12 @@ float ScourgeCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// self.attack_state = AS_MISSILE;
-	self.set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::attack_state, qk::AS_MISSILE);
 	// SUB_AttackFinished (2 + 2*random());
 	t0 = 2.0f * qbi::random ();
 	qc::SUB_AttackFinished (self, 2.0f + t0);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // hip_mon_scrge.qc:91
@@ -286,9 +288,9 @@ void SCOURGE_FireSpikes (float ox)
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 	vec = (QV (OFS_RETURN) + (200.0f * G->v_forward)) - src;
 	// vec = VR_AimCone_Bend(normalize(vec), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	vec = qc::VR_AimCone_Bend (self, qbi::normalize (vec), G->TRUE_);
+	vec = qc::VR_AimCone_Bend (self, qbi::normalize (vec), qk::VR_AIM_NARROW);
 	// sound(self, CHAN_WEAPON, "weapons/rocket1i.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::weapons_rocket1i_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_rocket1i_wav, 1.0f, qk::ATTN_NORM);
 	// launch_spike(src, vec);
 	qc::launch_spike (src, vec);
 	// self.attack_finished = time + 0.2;
@@ -310,7 +312,7 @@ void Attack_With_Tail ()
 	// vector delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, TRUE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, G->cVR_OffHand, G->TRUE_));
+	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 1.0f));
 	if (!t0)
 	{
 		// return; // QVR: (reach, melee arc, CanDamage: fight.qc VR_MeleeBlow)
@@ -324,7 +326,7 @@ void Attack_With_Tail ()
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// sound(self, CHAN_WEAPON, "shambler/smack.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::shambler_smack_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::shambler_smack_wav, 1.0f, qk::ATTN_NORM);
 	// SpawnMeatSpray(self.origin + v_forward*16, crandom() * 50 * v_right);
 	v0 = E (G->self)->origin + (G->v_forward * 16.0f);
 	t0 = QI (qc::crandom () * 50.0f);
@@ -348,7 +350,7 @@ void scourge_think (Ent self)
 		// trig.angles = '0 0 0';
 		Ent (trig).set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// trig.solid = SOLID_TRIGGER;
-		Ent (trig).set (&qfields::solid, G->TRUE_);
+		Ent (trig).set (&qfields::solid, qk::SOLID_TRIGGER);
 		// setsize(trig, '-64 -64 -24', '64 64 64');
 		bi::setsize (Ent (trig), glm::vec3 (-64.0f, -64.0f, -24.0f), glm::vec3 (64.0f, 64.0f, 64.0f));
 		// trig.takedamage = DAMAGE_NO;
@@ -386,7 +388,7 @@ void scourge_think (Ent self)
 	if (t0 && QF (t1))
 	{
 		// sound(self, CHAN_BODY, "misc/null.wav", 1, ATTN_IDLE);
-		qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::misc_null_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (self, qk::CHAN_BODY, qstr::misc_null_wav, 1.0f, qk::ATTN_IDLE);
 		// else if((self.spawnsilent == 1) && (self.spawnmulti == 0))
 	}
 	else
@@ -399,7 +401,7 @@ void scourge_think (Ent self)
 		if (t0 && QF (t1))
 		{
 			// sound(self, CHAN_BODY, "scourge/walk.wav", 1, ATTN_IDLE);
-			qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::scourge_walk_wav, 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (self, qk::CHAN_BODY, qstr::scourge_walk_wav, 1.0f, qk::ATTN_IDLE);
 		}
 		// self.spawnmulti = self.spawnsilent;
 	}
@@ -438,7 +440,7 @@ static void scourge_walk1_act (Ent)
 	if (QI (t0))
 	{
 		// sound(self, CHAN_VOICE, "scourge/idle.wav", 1, ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::scourge_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::scourge_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// self.spawnsilent = 1;
 	game::self ().set (&qfields::spawnsilent, 1.0f);
@@ -459,7 +461,7 @@ static void scourge_run1_act (Ent)
 	if (QI (t0))
 	{
 		// sound(self, CHAN_VOICE, "scourge/idle.wav", 1, ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::scourge_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::scourge_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// self.spawnsilent = 1;
 	game::self ().set (&qfields::spawnsilent, 1.0f);
@@ -479,7 +481,7 @@ static void scourge_atk1_act (Ent self)
 	// scourge_think();
 	qc::scourge_think (self);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// SCOURGE_FireSpikes(40);
 	qc::SCOURGE_FireSpikes (40.0f);
 	// };
@@ -491,7 +493,7 @@ static void scourge_atk2_act (Ent self)
 	QCPP_VM ();
 	// void()   scourge_atk2 =[ $shoot2.asc,   scourge_atk3 ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// SCOURGE_FireSpikes(-56);
 	qc::SCOURGE_FireSpikes (-56.0f);
 	// };
@@ -503,7 +505,7 @@ static void scourge_atk3_act (Ent self)
 	QCPP_VM ();
 	// void()   scourge_atk3 =[ $shoot1.asc,   scourge_atk4 ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// SCOURGE_FireSpikes(-40);
 	qc::SCOURGE_FireSpikes (-40.0f);
 	// };
@@ -515,7 +517,7 @@ static void scourge_atk4_act (Ent self)
 	QCPP_VM ();
 	// void()   scourge_atk4 =[ $shoot2.asc,   scourge_atk5 ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// SCOURGE_FireSpikes(56);
 	qc::SCOURGE_FireSpikes (56.0f);
 	// };
@@ -527,7 +529,7 @@ static void scourge_atk5_act (Ent self)
 	QCPP_VM ();
 	// void()   scourge_atk5 =[ $shoot1.asc,   scourge_atk6 ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// SCOURGE_FireSpikes(40);
 	qc::SCOURGE_FireSpikes (40.0f);
 	// };
@@ -539,7 +541,7 @@ static void scourge_atk6_act (Ent self)
 	QCPP_VM ();
 	// void()   scourge_atk6 =[ $shoot2.asc,   scourge_atk7 ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// SCOURGE_FireSpikes(-56);
 	qc::SCOURGE_FireSpikes (-56.0f);
 	// };
@@ -551,7 +553,7 @@ static void scourge_atk7_act (Ent self)
 	QCPP_VM ();
 	// void()   scourge_atk7 =[ $shoot1.asc,   scourge_atk8 ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// SCOURGE_FireSpikes(-40);
 	qc::SCOURGE_FireSpikes (-40.0f);
 	// };
@@ -563,7 +565,7 @@ static void scourge_atk8_act (Ent self)
 	QCPP_VM ();
 	// void()   scourge_atk8 =[ $shoot2.asc,   scourge_run1 ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// SCOURGE_FireSpikes(56);
 	qc::SCOURGE_FireSpikes (56.0f);
 	// SUB_AttackFinished (4*random());
@@ -577,7 +579,7 @@ static void scourge_melee5_act (Ent self)
 	QCPP_VM ();
 	// void()   scourge_melee5 =[ $sting5.asc,   scourge_melee6 ]
 	// sound(self, CHAN_WEAPON, "scourge/tailswng.wav", 1, ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::scourge_tailswng_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::scourge_tailswng_wav, 1.0f, qk::ATTN_NORM);
 	// ai_charge(3);
 	qc::ai_charge (self, 3.0f);
 	// };
@@ -606,7 +608,7 @@ void scourge_pain (Ent self, Ent, float damage)
 	// float r = random();
 	r = qbi::random ();
 	// sound(self, CHAN_VOICE, "scourge/pain.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::scourge_pain_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::scourge_pain_wav, 1.0f, qk::ATTN_NORM);
 	// self.pain_finished = time + 2.0;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// scourge_pain1();
@@ -667,7 +669,7 @@ void scourge_die ()
 	if (self->health < -35.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 		// ThrowHead ("progs/h_scourg.mdl", self.health);
 		qc::ThrowHead (self, qstr::progs_h_scourg_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
@@ -682,7 +684,7 @@ void scourge_die ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, "scourge/pain2.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::scourge_pain2_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::scourge_pain2_wav, 1.0f, qk::ATTN_NORM);
 	// scourge_die1();
 	game::playFrame (G->scourge_die1, self);
 	// };
@@ -741,7 +743,7 @@ void ScourgeTriggerTouch ()
 		return;
 	}
 	// if(other.movetype != MOVETYPE_FLYMISSILE)
-	if (E (G->other)->movetype != G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	if (E (G->other)->movetype != qk::MOVETYPE_FLYMISSILE)
 	{
 		// return;
 		return;
@@ -868,7 +870,7 @@ void monster_scourge (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/scor.mdl");
 	bi::setmodel (self, qstr::progs_scor_mdl);
 	// setsize(self, '-32 -32 -24', '32 32 24');
@@ -892,7 +894,7 @@ void monster_scourge (Ent self)
 	// self.yaw_speed = 60;
 	self.set (&qfields::yaw_speed, 60.0f);
 	// self.attack_state = AS_DODGING;
-	self.set (&qfields::attack_state, G->AID_LAVA_NAILS_);
+	self.set (&qfields::attack_state, qk::AS_DODGING);
 	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
 	// self.duration = time;

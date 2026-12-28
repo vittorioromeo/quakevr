@@ -2,6 +2,8 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "world.h" // (MOVE_)
+#include "game_consts.h"
 #include "decls/vr_ad.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -313,7 +315,7 @@ void AD_HealthItemsTest (float request, Ent p)
 	if (request == 144.0f)
 	{
 		// float clip = VRGetEntWeaponClip(p, cVR_MainHand);
-		clip = qc::VRGetEntWeaponClip (p, G->TRUE_);
+		clip = qc::VRGetEntWeaponClip (p, qk::cVR_MainHand);
 		// vr_ad_test_clip, clip, clip < vr_ad_test_clip, p.origin_z - vr_ad_test_z, p.health, p.deadflag));
 		bi::bprint (bi::sprintf (qstr::adhealth_after_attack_and_jump_clip,
 		                         G->vr_ad_test_clip,
@@ -335,10 +337,10 @@ void AD_HealthItemsTest (float request, Ent p)
 	savedhotspot = E (p)->mainhand_hotspot;
 	savedflags = E (p)->flags;
 	// p.flags -= p.flags & FL_NOTARGET;
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 	p.set (&qfields::flags, t0);
 	// p.vrbits0 |= QVR_VRBITS0_HANDSTRACKED;
-	p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)G->QVR_VRBITS0_HANDSTRACKED_));
+	p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)qk::QVR_VRBITS0_HANDSTRACKED));
 	// float k = 0;
 	k = 0.0f;
 	// while(k < 2)
@@ -391,32 +393,32 @@ void AD_HealthItemsTest (float request, Ent p)
 		// setorigin(e, VRGetEntHandPos(p, cVR_MainHand));
 		bi::setorigin (Ent (e), (E (p)->handpos * 1.0f) + (E (p)->offhandpos * 0.0f));
 		// p.touchinghand = cVR_MainHand;
-		p.set (&qfields::touchinghand, G->TRUE_);
+		p.set (&qfields::touchinghand, qk::cVR_MainHand);
 		// VRSetMainHandGrabbingBit(p, TRUE); VRSetMainHandPrevGrabbingBit(p, FALSE);
-		qc::VRSetMainHandGrabbingBit (p, G->TRUE_);
-		qc::VRSetMainHandPrevGrabbingBit (p, G->cVR_OffHand);
+		qc::VRSetMainHandGrabbingBit (p, 1.0f);
+		qc::VRSetMainHandPrevGrabbingBit (p, 0.0f);
 		// forcegrabCatching = TRUE;
-		G->forcegrabCatching = G->TRUE_;
+		G->forcegrabCatching = 1.0f;
 		// self = e; other = p; e.handtouch();
 		G->self = Ent (e);
 		G->other = p;
 		QCALLD (E (e)->handtouch);
 		// forcegrabCatching = FALSE;
-		G->forcegrabCatching = G->cVR_OffHand;
+		G->forcegrabCatching = 0.0f;
 		// float held = VR_Carry_Held(p, cVR_MainHand) == e;
-		held = qc::VR_Carry_Held (p, G->TRUE_).ofs () == e;
+		held = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs () == e;
 		// VRSetMainHandGrabbingBit(p, FALSE);
-		qc::VRSetMainHandGrabbingBit (p, G->cVR_OffHand);
+		qc::VRSetMainHandGrabbingBit (p, 0.0f);
 		// p.mainhand_hotspot = QVR_HS_RIGHT_SHOULDER_HOLSTER;
-		p.set (&qfields::mainhand_hotspot, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		p.set (&qfields::mainhand_hotspot, qk::QVR_HS_RIGHT_SHOULDER_HOLSTER);
 		// self = p; VR_Carry_HandFrame(cVR_MainHand);
 		G->self = p;
-		qc::VR_Carry_HandFrame (G->TRUE_);
+		qc::VR_Carry_HandFrame (qk::cVR_MainHand);
 		// e.classname, (e.flags & FL_FORCEGRABBABLE) != 0, eligible, held,
 		// p.health, amount, e.model == string_null));
 		bi::bprint (bi::sprintf (qstr::adhealth_s_grabbable_g_eligible_g,
 		                         E (e)->classname.bits (),
-		                         float ((float)((int)E (e)->flags & (int)G->FL_FORCEGRABBABLE_) != 0.0f),
+		                         float ((float)((int)E (e)->flags & (int)qk::FL_FORCEGRABBABLE) != 0.0f),
 		                         eligible,
 		                         held,
 		                         E (p)->health,
@@ -448,11 +450,11 @@ void AD_HealthItemsTest (float request, Ent p)
 	G->self = p;
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, WeaponIdToBaseClipSize(WID_SHOTGUN));
 	F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (4.0f);
-	qc::VRGiveEntWeapon (p, G->TRUE_, 4.0f, 0.0f, F (OFS_RETURN));
+	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, F (OFS_RETURN));
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+	qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 	// vr_ad_test_clip = VRGetEntWeaponClip(p, cVR_MainHand);
-	G->vr_ad_test_clip = qc::VRGetEntWeaponClip (p, G->TRUE_);
+	G->vr_ad_test_clip = qc::VRGetEntWeaponClip (p, qk::cVR_MainHand);
 	// vr_ad_test_z = p.origin_z;
 	G->vr_ad_test_z = E (p)->origin.z;
 	// bprint(sprintf("adhealth: shotgun clip %g at height %g\n", vr_ad_test_clip, vr_ad_test_z));
@@ -513,13 +515,13 @@ Str AD_BuiltinsSurface (Str xWhat, glm::vec3 xFrom, glm::vec3 xDir, Ent p)
 	float s, sky, t0, t1;
 	int tex;
 	// traceline(xFrom, xFrom + xDir * 4096, TRUE, p);
-	bi::traceline (xFrom, xFrom + (xDir * 4096.0f), G->TRUE_, p);
+	bi::traceline (xFrom, xFrom + (xDir * 4096.0f), 1.0f, p);
 	// float s = getsurfacenearpoint(world, trace_endpos);
 	s = bi::getsurfacenearpoint (G->world, G->trace_endpos);
 	// string tex = getsurfacetexture(world, s);
 	tex = bi::getsurfacetexture (G->world, s).id ();
 	// float sky = pointcontents(trace_endpos + xDir * 2) == CONTENT_SKY;
-	sky = bi::pointcontents (G->trace_endpos + (xDir * 2.0f)) == G->CONTENT_SKY_;
+	sky = bi::pointcontents (G->trace_endpos + (xDir * 2.0f)) == qk::CONTENT_SKY;
 	// AD_BuiltinsCheck(sprintf("%s surface found", xWhat), s >= 0 && tex != "",
 	bi::sprintf (qstr::s_surface_found, xWhat);
 	t1 = F (OFS_RETURN);
@@ -633,9 +635,9 @@ void AD_BuiltinsTest (Ent p)
 	                     100.0f,
 	                     15.0f);
 	// addstat(-1, ad_EV_FLOAT, ad_moditems);
-	bi::addstat (-1.0f, G->VR_ATT_DAGGER_, fld::ad_moditems);
+	bi::addstat (-1.0f, qk::ad_EV_FLOAT, fld::ad_moditems);
 	// AD_BuiltinsCheck("effects sent", TRUE, "pointparticles 0-9, te_explosion2, te_particlerain/snow, addstat");
-	qc::AD_BuiltinsCheck (qstr::effects_sent, G->TRUE_, qstr::pointparticles_0_9_te_explosion2_te);
+	qc::AD_BuiltinsCheck (qstr::effects_sent, 1.0f, qstr::pointparticles_0_9_te_explosion2_te);
 	// makevectors([0, p.angles_y, 0]);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	// string floor = AD_BuiltinsSurface("floor", p.origin, '0 0 -1', p);
@@ -972,13 +974,13 @@ void AD_RulesTest (float request, Ent p)
 		// standIn.ad_resist_nails = 0.5;
 		Ent (standIn).set (&qfields::ad_resist_nails, 0.5f);
 		// standIn.ad_classtype = ad_CT_MONARMY;
-		Ent (standIn).set (&qfields::ad_classtype, G->VR_DUMMY_HEALTH_);
+		Ent (standIn).set (&qfields::ad_classtype, qk::ad_CT_MONARMY);
 		// standIn.flags = FL_MONSTER;
-		Ent (standIn).set (&qfields::flags, G->FL_MONSTER_);
+		Ent (standIn).set (&qfields::flags, qk::FL_MONSTER);
 		// entity upInst = spawn(); // (an axe's record with the Shadow Axe: the upgrades are the weapons')
 		upInst = bi::spawn ().ofs ();
 		// upInst.wi_adup = ad_IT_UPGRADE_AXE;
-		Ent (upInst).set (&qfields::wi_adup, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		Ent (upInst).set (&qfields::wi_adup, qk::ad_IT_UPGRADE_AXE);
 		// AD_Rules(), cvar_hget(cvarh_vr_ad_mounted), VR_AD_FeatureScope(cvar_hget(cvarh_vr_ad_ammo_models)),
 		t0 = qc::AD_Rules ();
 		t1 = qbi::cvar_hget (G->cvarh_vr_ad_mounted);
@@ -993,12 +995,11 @@ void AD_RulesTest (float request, Ent p)
 		// bprint(sprintf("admenu-rules: resist %g importedDamage %g upgrade %g\n", AD_Resists(standIn),
 		// ad_Resist_Damage(standIn, ad_IT_NAILS, 10), AD_WeaponUpgraded(standIn, upInst, ad_IT_UPGRADE_AXE)));
 		t0 = qc::AD_Resists (Ent (standIn));
-		t1 = qc::ad_Resist_Damage (Ent (standIn), G->FL_ONGROUND_, 10.0f);
-		bi::bprint (
-		    bi::sprintf (qstr::admenu_rules_resist_g_importeddamage_g,
-		                 t0,
-		                 t1,
-		                 qc::AD_WeaponUpgraded (Ent (standIn), Ent (upInst), G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)));
+		t1 = qc::ad_Resist_Damage (Ent (standIn), qk::IT_NAILS, 10.0f);
+		bi::bprint (bi::sprintf (qstr::admenu_rules_resist_g_importeddamage_g,
+		                         t0,
+		                         t1,
+		                         qc::AD_WeaponUpgraded (Ent (standIn), Ent (upInst), qk::ad_IT_UPGRADE_AXE)));
 		// remove(standIn);
 		bi::remove (Ent (standIn));
 		// remove(upInst);
@@ -1117,9 +1118,9 @@ void AD_RulesTest (float request, Ent p)
 		wid = ternary;
 		// VRGiveEntWeapon(p, cVR_MainHand, wid, 0, WeaponIdToBaseClipSize(wid));
 		F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (wid);
-		qc::VRGiveEntWeapon (p, G->TRUE_, wid, 0.0f, F (OFS_RETURN));
+		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, wid, 0.0f, F (OFS_RETURN));
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 		// vector dir = v_forward;
 		dir = G->v_forward;
 		// dir_z = 0;
@@ -1171,7 +1172,7 @@ void AD_RulesTest (float request, Ent p)
 		Ent (g_).set (&qfields::ad_th_stand, G->SUB_Null);
 		Ent (g_).set (&qfields::ad_th_run, G->SUB_Null);
 		// g.takedamage = DAMAGE_AIM;
-		Ent (g_).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		Ent (g_).set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// g.weapon = wid;
 		Ent (g_).set (&qfields::weapon, wid);
 		// g.speed = distance;
@@ -1179,7 +1180,7 @@ void AD_RulesTest (float request, Ent p)
 		// setorigin(g, g.origin);
 		bi::setorigin (Ent (g_), E (g_)->origin);
 		// traceline(muzzle, muzzle + dir * distance, MOVE_HITMODEL, p);
-		bi::traceline (muzzle, muzzle + (dir * distance), G->FL_ONGROUND_, p);
+		bi::traceline (muzzle, muzzle + (dir * distance), MOVE_HITMODEL, p);
 		// dir, trace_fraction, trace_ent.classname, g.solid, g.flags));
 		bi::bprint (bi::sprintf (qstr::adhits_source_v_target_v_dir,
 		                         muzzle,
@@ -1220,13 +1221,13 @@ void AD_RulesTest (float request, Ent p)
 		}
 		if (wid == 15.0f)
 		{
-			ternary_77528 = G->VR_BURST_SPREAD_;
+			ternary_77528 = qk::VR_BURST_SPREAD;
 		}
 		else
 		{
 			ternary_77528 = glm::vec3 (0.00999999978f, 0.00999999978f, 0.0f);
 		}
-		qc::AD_FirePellets (game::self (), G->TRUE_, ternary_77526, dir, ternary_77528, muzzle);
+		qc::AD_FirePellets (game::self (), 1.0f, ternary_77526, dir, ternary_77528, muzzle);
 		// vr_pellet_damage = 0;
 		G->vr_pellet_damage = 0.0f;
 		// self = os;
@@ -1238,7 +1239,7 @@ void AD_RulesTest (float request, Ent p)
 	if (request == 198.0f)
 	{
 		// VR_Test_BeginFlags("adrepl", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags (qstr::adrepl, G->TRUE_);
+		qc::VR_Test_BeginFlags (qstr::adrepl, qk::VR_TEST_LOUD);
 		// makevectors([0, p.v_angle_y, 0]);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_angle.y);
 		// vector at = p.origin + v_forward * 160;
@@ -1302,13 +1303,13 @@ void AD_RulesTest (float request, Ent p)
 		// self = p;
 		G->self = p;
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 6);
-		qc::VRGiveEntWeapon (p, G->TRUE_, 4.0f, 0.0f, 6.0f);
+		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, 6.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 		// VRGiveEntWeapon(p, cVR_OffHand, WID_SUPER_SHOTGUN, 0, 2);
-		qc::VRGiveEntWeapon (p, G->cVR_OffHand, 5.0f, 0.0f, 2.0f);
+		qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 5.0f, 0.0f, 2.0f);
 		// W_SetCurrentAmmoFor(cVR_OffHand);
-		qc::W_SetCurrentAmmoFor (game::self (), G->cVR_OffHand);
+		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_OffHand);
 		// string offModel = p.weaponmodel2;
 		offModel = E (p)->weaponmodel2.id ();
 		// string model = p.weaponmodel;
@@ -1362,7 +1363,7 @@ void AD_RulesTest (float request, Ent p)
 		                         (float)((int)E (p)->ad_moditems & (int)8257536.0f),
 		                         E (p)->vr_ad_hud,
 		                         E (p)->vr_ad_hudtime,
-		                         float ((float)((int)E (p)->items & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f),
+		                         float ((float)((int)E (p)->items & 4194304) != 0.0f),
 		                         E (p)->ad_sharpshoot_finished - G->time,
 		                         E (p)->ad_jumpboots_airmax,
 		                         E (p)->ad_jumpboots_height));
@@ -1414,8 +1415,7 @@ void AD_RulesTest (float request, Ent p)
 		// float air = p.air_finished - time;
 		air = E (p)->air_finished - G->time;
 		// p.flags = (p.flags - (p.flags & FL_ONGROUND)) | FL_JUMPRELEASED;
-		t0 = (float)((int)(E (p)->flags - (float)((int)E (p)->flags & (int)G->FL_ONGROUND_)) |
-		             (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		t0 = (float)((int)(E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND)) | (int)qk::FL_JUMPRELEASED);
 		p.set (&qfields::flags, t0);
 		// p.velocity = '0 0 0';
 		p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -1424,7 +1424,7 @@ void AD_RulesTest (float request, Ent p)
 		// float jump1 = p.velocity_z;
 		jump1 = E (p)->velocity.z;
 		// p.flags = p.flags | FL_JUMPRELEASED;
-		p.set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+		p.set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_JUMPRELEASED));
 		// p.velocity = '0 0 0';
 		p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// AD_JumpBoots();
@@ -1465,8 +1465,8 @@ void AD_RulesTest (float request, Ent p)
 		G->vr_ad_test_b.set (&qfields::ideal_yaw, F (OFS_RETURN));
 		G->vr_ad_test_a.set (&qfields::ideal_yaw, F (OFS_RETURN));
 		// vr_ad_test_a.takedamage = vr_ad_test_b.takedamage = DAMAGE_AIM;
-		G->vr_ad_test_b.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
-		G->vr_ad_test_a.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		G->vr_ad_test_b.set (&qfields::takedamage, qk::DAMAGE_AIM);
+		G->vr_ad_test_a.set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// self = p;
 		G->self = p;
 		// entity n = launch_spike(p.origin + flat * 40, flat);
@@ -1478,7 +1478,7 @@ void AD_RulesTest (float request, Ent p)
 		// bprint(sprintf("adrules: piercer %g grunts %g %g fired\n", (p.ad_moditems & ad_IT_ARTPIERCE) != 0,
 		// vr_ad_test_a.health, vr_ad_test_b.health));
 		bi::bprint (bi::sprintf (qstr::adrules_piercer_g_grunts_g_g,
-		                         float ((float)((int)E (p)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f),
+		                         float ((float)((int)E (p)->ad_moditems & (int)qk::ad_IT_ARTPIERCE) != 0.0f),
 		                         E (G->vr_ad_test_a)->health,
 		                         E (G->vr_ad_test_b)->health));
 		// return;
@@ -1510,7 +1510,7 @@ void AD_RulesTest (float request, Ent p)
 		// k.mdl = "progs/w_g_key.mdl";
 		Ent (k).set (&qfields::mdl, qstr::progs_w_g_key_mdl);
 		// k.spawnflags = ad_ITEM_CKEY1;
-		Ent (k).set (&qfields::spawnflags, G->TRUE_);
+		Ent (k).set (&qfields::spawnflags, qk::ad_ITEM_CKEY1);
 		// k.skin = 2;
 		Ent (k).set (&qfields::skin, 2.0f);
 		// setorigin(k, ahead);
@@ -1531,12 +1531,11 @@ void AD_RulesTest (float request, Ent p)
 		G->self = Ent (os);
 		// bprint(sprintf("adrules: custom key %g name %s hud %g keys %g\n", (p.ad_moditems & ad_IT_CKEY1) != 0,
 		// p.ad_ckeyname1, p.vr_ad_hud & 7680, p.vr_ad_hudkeys));
-		bi::bprint (
-		    bi::sprintf (qstr::adrules_custom_key_g_name_s,
-		                 float ((float)((int)E (p)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f),
-		                 E (p)->ad_ckeyname1.bits (),
-		                 (float)((int)E (p)->vr_ad_hud & (int)7680.0f),
-		                 E (p)->vr_ad_hudkeys));
+		bi::bprint (bi::sprintf (qstr::adrules_custom_key_g_name_s,
+		                         float ((float)((int)E (p)->ad_moditems & (int)qk::ad_IT_CKEY1) != 0.0f),
+		                         E (p)->ad_ckeyname1.bits (),
+		                         (float)((int)E (p)->vr_ad_hud & (int)7680.0f),
+		                         E (p)->vr_ad_hudkeys));
 		// return;
 		return;
 	}
@@ -1648,7 +1647,7 @@ void AD_RulesTest (float request, Ent p)
 		// g.health = 200;
 		Ent (g__77568).set (&qfields::health, 200.0f);
 		// g.takedamage = DAMAGE_AIM;
-		Ent (g__77568).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		Ent (g__77568).set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// g.ad_resist_shells = 0.5;
 		Ent (g__77568).set (&qfields::ad_resist_shells, 0.5f);
 		// g.ad_resist_nails = 1;
@@ -1666,7 +1665,7 @@ void AD_RulesTest (float request, Ent p)
 		// float h = g.health;
 		h = E (g__77568)->health;
 		// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', v_forward);
-		qc::VR_Hit_Begin (G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3 (0.0f, 0.0f, 0.0f), G->v_forward);
+		qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), G->v_forward);
 		// T_Damage(g, p, p, 10);
 		qc::T_Damage (Ent (g__77568), p, p, 10.0f);
 		// VR_Hit_End();
@@ -1682,7 +1681,7 @@ void AD_RulesTest (float request, Ent p)
 		// h = g.health;
 		h = E (g__77568)->health;
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, '0 0 0', v_forward);
-		qc::VR_Hit_Begin (G->TRUE_, G->TRUE_, glm::vec3 (0.0f, 0.0f, 0.0f), G->v_forward);
+		qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), G->v_forward);
 		// T_Damage(g, p, p, 10);
 		qc::T_Damage (Ent (g__77568), p, p, 10.0f);
 		// VR_Hit_End();
@@ -1698,7 +1697,7 @@ void AD_RulesTest (float request, Ent p)
 		// h = g.health;
 		h = E (g__77568)->health;
 		// vr_ad_ammo = AD_AMMO_CELLS;
-		G->vr_ad_ammo = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		G->vr_ad_ammo = qk::AD_AMMO_CELLS;
 		// T_Damage(g, p, p, 10);
 		qc::T_Damage (Ent (g__77568), p, p, 10.0f);
 		// vr_ad_ammo = 0;
@@ -1708,15 +1707,15 @@ void AD_RulesTest (float request, Ent p)
 		// entity standIn = spawn();
 		standIn_77577 = bi::spawn ().ofs ();
 		// standIn.ad_classtype = ad_CT_MONDKNIGHT;
-		Ent (standIn_77577).set (&qfields::ad_classtype, G->ad_CT_MONDKNIGHT);
+		Ent (standIn_77577).set (&qfields::ad_classtype, qk::ad_CT_MONDKNIGHT);
 		// standIn.ad_resist_nails = 0.5;
 		Ent (standIn_77577).set (&qfields::ad_resist_nails, 0.5f);
 		// float adOne = AD_Resist(standIn, nail, p, 10, FALSE);
-		adOne = qc::AD_Resist (Ent (standIn_77577), Ent (nail), p, 10.0f, G->cVR_OffHand);
+		adOne = qc::AD_Resist (Ent (standIn_77577), Ent (nail), p, 10.0f, 0.0f);
 		// standIn.ad_classtype = 0;
 		Ent (standIn_77577).set (&qfields::ad_classtype, 0.0f);
 		// float ourOne = AD_Resist(standIn, nail, p, 10, FALSE);
-		ourOne = qc::AD_Resist (Ent (standIn_77577), Ent (nail), p, 10.0f, G->cVR_OffHand);
+		ourOne = qc::AD_Resist (Ent (standIn_77577), Ent (nail), p, 10.0f, 0.0f);
 		// bprint(sprintf("adrules: resist rules %g shot %g nail %g blow %g rocket %g bolt %g;", AD_Rules(),
 		// dShot, dNail, dBlow, dRocket, dBolt));
 		bi::bprint (bi::sprintf (qstr::adrules_resist_rules_g_shot_g, qc::AD_Rules (), dShot, dNail, dBlow, dRocket, dBolt));
@@ -1741,7 +1740,7 @@ void AD_RulesTest (float request, Ent p)
 		// self = p;
 		G->self = p;
 		// float axe = AD_AxeScale(cVR_MainHand);
-		axe = qc::AD_AxeScale (G->TRUE_);
+		axe = qc::AD_AxeScale (qk::cVR_MainHand);
 		// self = os;
 		G->self = Ent (os);
 		// bprint(sprintf("adrules: evil %g on %g cvar %g skill %g adskill %g", AD_Evil(), vr_ad_evil_on, cvar_hget(cvarh_vr_ad_evil),
@@ -1856,26 +1855,20 @@ void AD_RulesTest (float request, Ent p)
 		// art.spawnflags = 16;
 		Ent (art).set (&qfields::spawnflags, 16.0f);
 		// art.ad_classtype = ad_CT_ARTJUMPBOOTS;
-		Ent (art).set (&qfields::ad_classtype, G->ad_CT_ARTJUMPBOOTS);
+		Ent (art).set (&qfields::ad_classtype, qk::ad_CT_ARTJUMPBOOTS);
 		// VR_Ruleset(), VR_OtherFlags(), VR_SF_Has(mon, VR_SF_MON_DELAYED), VR_SF_Has(mon, VR_SF_MON_ANGRY),
 		t0 = qc::VR_Ruleset ();
 		t3 = qc::VR_OtherFlags ();
-		t4 = qc::VR_SF_Has (Ent (mon), G->TRUE_);
+		t4 = qc::VR_SF_Has (Ent (mon), qk::VR_SF_MON_DELAYED);
 		// VR_SF_Has(mon, VR_SF_MON_NOSPAWNFX), VR_SF_Has(item, VR_SF_ITEM_RESPAWN), VR_SF_Has(item, VR_SF_STARTOFF)));
-		t5 = qc::VR_SF_Has (Ent (mon), G->VR_ATT_DAGGER_);
+		t5 = qc::VR_SF_Has (Ent (mon), 2.0f);
 		t6 = qc::VR_SF_Has (Ent (mon), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-		t7 = qc::VR_SF_Has (Ent (item), G->AID_LAVA_NAILS_);
-		bi::bprint (bi::sprintf (qstr::adrules_spawnflags_map_g_other_g,
-		                         t0,
-		                         t3,
-		                         t4,
-		                         t5,
-		                         t6,
-		                         t7,
-		                         qc::VR_SF_Has (Ent (item), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)));
+		t7 = qc::VR_SF_Has (Ent (item), qk::VR_SF_ITEM_RESPAWN);
+		bi::bprint (
+		    bi::sprintf (qstr::adrules_spawnflags_map_g_other_g, t0, t3, t4, t5, t6, t7, qc::VR_SF_Has (Ent (item), qk::VR_SF_STARTOFF)));
 		// bprint(sprintf(" AD's artifact %g respawn %g\n", VR_SF_Ruleset(art), VR_SF_Has(art, VR_SF_ITEM_RESPAWN)));
 		t0 = qc::VR_SF_Ruleset (Ent (art));
-		bi::bprint (bi::sprintf (qstr::ad_s_artifact_g_respawn_g, t0, qc::VR_SF_Has (Ent (art), G->AID_LAVA_NAILS_)));
+		bi::bprint (bi::sprintf (qstr::ad_s_artifact_g_respawn_g, t0, qc::VR_SF_Has (Ent (art), qk::VR_SF_ITEM_RESPAWN)));
 		// remove(mon);
 		bi::remove (Ent (mon));
 		// remove(item);
@@ -1891,7 +1884,7 @@ void AD_RulesTest (float request, Ent p)
 		// (p.flags & FL_ONGROUND) != 0, p.velocity, p.handpos, p.offhandpos));
 		bi::bprint (bi::sprintf (qstr::adrules_player_at_v_onground_g,
 		                         E (p)->origin,
-		                         float ((float)((int)E (p)->flags & (int)G->FL_ONGROUND_) != 0.0f),
+		                         float ((float)((int)E (p)->flags & (int)qk::FL_ONGROUND) != 0.0f),
 		                         E (p)->velocity,
 		                         E (p)->handpos,
 		                         E (p)->offhandpos));

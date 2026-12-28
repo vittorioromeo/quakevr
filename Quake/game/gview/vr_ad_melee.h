@@ -19,23 +19,9 @@ struct qgv_vr_ad_melee
 	int _68[2];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[790];
+	int _634[796];
 	float cvarh_developer; // 1430
 	int _1431[35];
 	float cvarh_vr_ad_mounted; // 1466
@@ -57,9 +43,7 @@ struct qgv_vr_ad_melee
 	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[610];
 	float vr_flail_damage; // 4336
-	int _4337[450];
-	float VR_LEAN_RANGE_; // 4787
-	int _4788[105];
+	int _4337[556];
 	float vr_mdmg_core; // 4893
 	int _4894[271];
 	float vr_melee_blunt; // 5165
@@ -84,31 +68,11 @@ struct qgv_vr_ad_melee
 	glm::vec3 vr_mline_bend_y; // 7213
 	int _7216[2031];
 	glm::vec3 vr_sgib_at; // 9247
-	int _9250[2005];
-	float VR_ESHOVE_DECEL_; // 11255
-	int _11256[3017];
+	int _9250[5023];
 	float vr_holster_refused; // 14273
-	int _14274[3780];
-	float VR_RT_GIVEUP_; // 18054
-	int _18055[5838];
+	int _14274[9619];
 	game::Str ad_string_null; // 23893
-	int _23894[1221];
-	float ad_CT_MONKNIGHT; // 25115
-	int _25116[15];
-	float ad_CT_MONDFURY; // 25131
-	float ad_CT_MONDKNIGHT; // 25132
-	float ad_CT_MONDPRINCE; // 25133
-	float ad_CT_MONDSERG; // 25134
-	int _25135[4];
-	float ad_CT_MONHOGREHAM; // 25139
-	float ad_CT_MONZOMBIEK; // 25140
-	int _25141[12];
-	float ad_CT_MONJUDGE; // 25153
-	float ad_CT_MONJUSTICE; // 25154
-	int _25155[29];
-	float ad_CT_MONDGUARDQ; // 25184
-	float ad_CT_MONDLORD; // 25185
-	int _25186[10927];
+	int _23894[12219];
 	game::Ent vr_adgun_test_target; // 36113
 	int _36114[61];
 	float vr_admelee_dropped; // 36175

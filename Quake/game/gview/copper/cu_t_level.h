@@ -18,34 +18,9 @@ struct qgv_copper_cu_t_level
 	float coop; // 36
 	int _37[1];
 	float serverflags; // 38
-	int _39[578];
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _39[594];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[9];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[7];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[13];
-	float IID_LAVA_SUPER_NAILGUN_; // 670
-	int _671[1];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[1];
-	float IID_MULTI_ROCKET_; // 674
-	int _675[13];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[47033];
+	int _634[47088];
 	float cu_gameover; // 47722
 	game::Str cu_nextmap; // 47723
 	game::Str cu_inter_text; // 47724

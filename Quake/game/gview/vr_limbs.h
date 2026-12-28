@@ -12,28 +12,9 @@ struct qgv_vr_limbs
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[36];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[18];
-	float IID_ROCKETS_; // 696
-	int _697[733];
+	int _634[796];
 	float cvarh_developer; // 1430
 	int _1431[731];
 	float cvarh_vr_decap; // 2162
@@ -98,18 +79,10 @@ struct qgv_vr_limbs
 	float vr_limb_wear_time; // 5148
 	int _5149[367];
 	game::Fn SUB_Remove; // 5516
-	int _5517[963];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[735];
-	float VR_MELEE_FREE_GRIP_; // 7216
-	int _7217[992];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[1030];
+	int _5517[3723];
 	float vr_sgib_blast; // 9240
 	float vr_sgib_blastserial; // 9241
-	int _9242[5451];
-	float VR_DECAP_BEAT_; // 14693
-	int _14694[1];
+	int _9242[5453];
 	game::Ent vr_decap_ent; // 14695
 	game::Ent vr_decap_by; // 14696
 	float vr_decap_time; // 14697

@@ -12,30 +12,13 @@ struct qgv_ad_ad_client_mapvar
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[11];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[58];
-	float VR_GUARD_NEAR_; // 694
-	int _695[20065];
-	float VR_BUZZ_FLING_; // 20760
-	int _20761[3134];
+	int _32[23863];
 	game::Ent ad_activator; // 23895
 	int _23896[4];
 	float ad_developer; // 23900
 	int _23901[150];
 	float ad_mapvar_cvar; // 24051
-	int _24052[634];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[805];
+	int _24052[1440];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[1189];
 	float ad_bitflags[24]; // 26682

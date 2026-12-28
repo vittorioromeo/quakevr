@@ -1,6 +1,7 @@
 // vr_status.cpp -- the game code of QuakeC's vr_status.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "gview/vr_status.h"
 #include "game_fields.h"
@@ -57,7 +58,7 @@ float VR_Status_Wet (Ent e)
 	const FnFrame frame (fnum::VR_Status_Wet);
 	float level, ternary, liquid, ternary_77503, dry, dt, t0;
 	// float level = (e.flags & FL_CLIENT) ? e.waterlevel : VR_Liquid_Level(e);
-	if ((float)((int)E (e)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		ternary = E (e)->waterlevel;
 	}
@@ -67,7 +68,7 @@ float VR_Status_Wet (Ent e)
 	}
 	level = ternary;
 	// float liquid = (e.flags & FL_CLIENT) ? e.watertype : vr_liquid_type;
-	if ((float)((int)E (e)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		ternary_77503 = E (e)->watertype;
 	}
@@ -116,20 +117,20 @@ float VR_Status (Ent e)
 	if (E (e)->burn_fire != G->world)
 	{
 		// s = s | VR_STATUS_BURNING;
-		s = (float)((int)s | (int)G->TRUE_);
+		s = (float)((int)s | (int)qk::VR_STATUS_BURNING);
 	}
 	// if(VR_Status_Wet(e) > 0)
 	t0 = QI (qc::VR_Status_Wet (e) > 0.0f);
 	if (t0)
 	{
 		// s = s | VR_STATUS_WET;
-		s = (float)((int)s | (int)G->VR_ATT_DAGGER_);
+		s = (float)((int)s | (int)qk::VR_STATUS_WET);
 	}
 	// if(e.vr_shock_until > time)
 	if (E (e)->vr_shock_until > G->time)
 	{
 		// s = s | VR_STATUS_SHOCKED;
-		s = (float)((int)s | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		s = (float)((int)s | (int)qk::VR_STATUS_SHOCKED);
 	}
 	// if(e.vr_knockdown || e.vr_parry_stagger_until > time)
 	t0 = QI (E (e)->vr_knockdown);
@@ -141,7 +142,7 @@ float VR_Status (Ent e)
 	if (QF (t0) || t1)
 	{
 		// s = s | VR_STATUS_STUNNED;
-		s = (float)((int)s | (int)G->FL_CLIENT_);
+		s = (float)((int)s | (int)qk::VR_STATUS_STUNNED);
 	}
 	// return s;
 	return s;
@@ -156,7 +157,7 @@ void VR_Status_Ignite (Ent e, Ent xBy)
 	// vector mid = (e.absmin + e.absmax) * 0.5;
 	mid = (E (e)->absmin + E (e)->absmax) * 0.5f;
 	// VR_Burn_Ignite(e, xBy, mid, '0 0 1', VR_BURN_TOUCH);
-	qc::VR_Burn_Ignite (e, xBy, mid, glm::vec3 (0.0f, 0.0f, 1.0f), G->TRUE_);
+	qc::VR_Burn_Ignite (e, xBy, mid, glm::vec3 (0.0f, 0.0f, 1.0f), 1.0f);
 	// };
 }
 

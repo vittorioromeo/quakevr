@@ -10,17 +10,7 @@ struct qgv_vr_mg_func_toss
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[14];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[4875];
+	int _32[5482];
 	game::Fn SUB_Null; // 5514
 	int _5515[4970];
 	int TOSS_WAVE_NETNAME_; // 10485

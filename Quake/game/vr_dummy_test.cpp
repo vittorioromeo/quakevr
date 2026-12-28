@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/weapons.h"
@@ -82,7 +83,7 @@ float VR_Dummy_TestZone (game::Ent self, game::Ent d, float xUp)
 	// vector from = at + v_forward * 64;
 	from = at + (G->v_forward * 64.0f);
 	// traceline(from, at - v_forward * 64, FALSE, self); // (self: you, between)
-	bi::traceline (from, at - (G->v_forward * 64.0f), G->cVR_OffHand, self);
+	bi::traceline (from, at - (G->v_forward * 64.0f), 0.0f, self);
 	// if(trace_ent != d)
 	if (G->trace_ent != d)
 	{
@@ -184,7 +185,7 @@ void VR_Dummy_Test (float xTest)
 		// dir_z = 0;
 		dir.z = 0.0f;
 		// float down = VR_Knockdown_Try(d, dir, QVR_HITKIND_SHOVE, -1, 1);
-		down = qc::VR_Knockdown_Try (game::Ent (d), dir, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f);
+		down = qc::VR_Knockdown_Try (game::Ent (d), dir, qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f);
 		// VR_Shove_Start(d, dir, 400);
 		qc::VR_Shove_Start (game::Ent (d), dir, 400.0f);
 		// bprint(sprintf("dummytest: shoved (anchored %g): knocked down %g, sliding %g\n", cvar_hget(cvarh_vr_dummy_anchored),

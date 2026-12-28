@@ -1,6 +1,7 @@
 // vr_arena_nav.cpp -- the game code of QuakeC's vr_arena_nav.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_arena.h"
 #include "gview/vr_arena_nav.h"
 #include "game_fields.h"
@@ -125,13 +126,13 @@ Ent VR_ARENA_NavPick (Ent self, float xFeet, float xGoalFeet, glm::vec3 xGoal)
 		// if(e && fabs(n.origin_z - xFeet) <= AR_NAV_NEAR && (fabs(e.origin_z - xGoalFeet) < off || off > AR_NAV_AWAY))
 		if (e)
 		{
-			t0 = qbi::fabs (E (n)->origin.z - xFeet) <= G->AR_NAV_NEAR_;
+			t0 = qbi::fabs (E (n)->origin.z - xFeet) <= qk::AR_NAV_NEAR;
 		}
 		t0 = QF (e) && t0;
 		if (QI (t0))
 		{
 			t2 = qbi::fabs (E (e)->origin.z - xGoalFeet) < off;
-			t2 = t2 || (off > G->TOOCLOSE_CHARMER_DISTANCE_);
+			t2 = t2 || (off > qk::AR_NAV_AWAY);
 		}
 		t0 = t0 && t2;
 		if (QI (t0))
@@ -246,7 +247,7 @@ Ent VR_ARENA_NavStep (Ent self, float xDist)
 	t0 = t0 || QF (t2);
 	if (!QI (t0))
 	{
-		t2 = QI (!(float)((int)self->flags & (int)G->FL_MONSTER_));
+		t2 = QI (!(float)((int)self->flags & (int)qk::FL_MONSTER));
 	}
 	t0 = t0 || QF (t2);
 	if (!QI (t0))
@@ -275,7 +276,7 @@ Ent VR_ARENA_NavStep (Ent self, float xDist)
 		at = G->world.ofs ();
 	}
 	// if(fabs(feet - goalFeet) <= AR_NAV_LEVEL && (at == world || !self.ar_nav_far))
-	t0 = qbi::fabs (feet - goalFeet) <= G->IID_ANTIGRAV_;
+	t0 = qbi::fabs (feet - goalFeet) <= qk::AR_NAV_LEVEL;
 	if (QI (t0))
 	{
 		t2 = QI (at == G->world.ofs ());
@@ -321,17 +322,17 @@ Ent VR_ARENA_NavStep (Ent self, float xDist)
 			self.set (&qfields::ar_nav_far, 1.0f);
 			// self.ar_nav_until = time + AR_NAV_GIVEUP;
 			t2 = QCPP_ADDRESS (self, fld::ar_nav_until, 167280);
-			QCPP_STOREP (t2, QI (G->time + G->IID_EMPATHY_SHIELDS_));
+			QCPP_STOREP (t2, QI (G->time + qk::AR_NAV_GIVEUP));
 		}
 		// if(at == world)
 	}
 	if (at == G->world.ofs ())
 	{
 		// if(!(g.flags & FL_ONGROUND) || fabs(feet - goalFeet) <= AR_NAV_LEVEL)
-		t0 = !(float)((int)E (g_)->flags & (int)G->FL_ONGROUND_);
+		t0 = !(float)((int)E (g_)->flags & (int)qk::FL_ONGROUND);
 		if (!QI (t0))
 		{
-			t2 = QI (qbi::fabs (feet - goalFeet) <= G->IID_ANTIGRAV_);
+			t2 = QI (qbi::fabs (feet - goalFeet) <= qk::AR_NAV_LEVEL);
 		}
 		if (t0 || QF (t2))
 		{
@@ -348,7 +349,7 @@ Ent VR_ARENA_NavStep (Ent self, float xDist)
 		// self.ar_nav_far = ar_nav_pick_far;
 		self.set (&qfields::ar_nav_far, G->ar_nav_pick_far);
 		// self.ar_nav_until = time + AR_NAV_GIVEUP;
-		self.set (&qfields::ar_nav_until, G->time + G->IID_EMPATHY_SHIELDS_);
+		self.set (&qfields::ar_nav_until, G->time + qk::AR_NAV_GIVEUP);
 	}
 	// self.ar_nav_at = at;
 	self.set (&qfields::ar_nav_at, Ent (at));

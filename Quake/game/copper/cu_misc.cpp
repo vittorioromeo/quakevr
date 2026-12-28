@@ -1,6 +1,7 @@
 // cu_misc.cpp -- the game code of QuakeC's copper/cu_misc.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_misc.h"
@@ -138,7 +139,7 @@ void cu_misc_model_animate (Ent self)
 		// self.frame = cu_anim_x;
 		self.set (&qfields::frame, cu_anim.x);
 		// if (self.spawnflags & cu_SPAWN_MODEL_ANIMONCE && !self.state)
-		t2 = (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t2 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_MODEL_ANIMONCE);
 		t3 = QI (t2 != 0.0f);
 		if (t3)
 		{
@@ -169,7 +170,7 @@ void cu_misc_model_use (Ent self)
 	// self.state = !self.state;
 	self.set (&qfields::state, !self->state);
 	// if (self.spawnflags & cu_SPAWN_MODEL_TOGGLEVIS)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_MODEL_TOGGLEVIS) != 0.0f)
 	{
 		// if (self.state)
 		if (self->state != 0.0f)
@@ -295,10 +296,10 @@ void cu_misc_model (Ent self)
 	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// if (self.avelocity != cu_VEC_ORIGIN)
-	if (qvne (self->avelocity, G->VEC_ORIGIN_))
+	if (qvne (self->avelocity, qk::VEC_ORIGIN))
 	{
 		// self.movetype = cu_MOVETYPE_FLY;
-		self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+		self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	}
 	// if (self.targetname == cu_string_null && !self.impulse && !self.pos1 && self.avelocity == cu_VEC_ORIGIN)
 	t0 = QCPP_SEQ (self->targetname, G->cu_string_null);
@@ -314,7 +315,7 @@ void cu_misc_model (Ent self)
 	t0 = t0 && QF (t1);
 	if (QI (t0))
 	{
-		t1 = QI (qveq (self->avelocity, G->VEC_ORIGIN_));
+		t1 = QI (qveq (self->avelocity, qk::VEC_ORIGIN));
 	}
 	if (t0 && QF (t1))
 	{
@@ -335,7 +336,7 @@ void cu_misc_model (Ent self)
 		// self.use = cu_misc_model_use;
 		self.set (&qfields::use, G->cu_misc_model_use);
 		// if (self.spawnflags & cu_SPAWN_MODEL_STARTINVIS)
-		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_MODEL_STARTINVIS) != 0.0f)
 		{
 			// self.cu_oldstyle = self.modelindex;
 			self.set (&qfields::cu_oldstyle, self->modelindex);
@@ -591,7 +592,7 @@ void cu_target_heal_use (Ent self)
 	const FnFrame frame (fnum::cu_target_heal_use);
 	float t0, t1;
 	// if (self.cu_customflags & cu_CFL_LOCKED)
-	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
 		// return;
 		return;
@@ -705,21 +706,21 @@ void cu_target_kill_remove (Ent cu_t)
 		return;
 	}
 	// if ((cu_t.flags & cu_FL_MONSTER) && (cu_t.deadflag == cu_DEAD_NO))
-	t0 = (float)((int)E (cu_t)->flags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E (cu_t)->flags & (int)qk::FL_MONSTER);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = E (cu_t)->deadflag == G->cVR_OffHand;
+		t1 = E (cu_t)->deadflag == qk::DEAD_NO;
 	}
 	if (t0 && t1)
 	{
 		// cu_T_Damage(cu_t, cu_activator, self, cu_t.health + 20, cu_DMGTYPE_SCRIPT);
-		qc::cu_T_Damage (cu_t, G->cu_activator, G->self, E (cu_t)->health + 20.0f, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+		qc::cu_T_Damage (cu_t, G->cu_activator, G->self, E (cu_t)->health + 20.0f, qk::cu_DMGTYPE_SCRIPT);
 		// }
 		return;
 	}
 	// else if (cu_t.cu_customflags & cu_CFL_SPAWNER)
-	if ((float)((int)E (cu_t)->cu_customflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)E (cu_t)->cu_customflags & (int)qk::cu_CFL_SPAWNER) != 0.0f)
 	{
 		// while (cu_t.count > 0)
 		for (;;)
@@ -730,7 +731,7 @@ void cu_target_kill_remove (Ent cu_t)
 			// killed_monsters = killed_monsters + 1;
 			G->killed_monsters = G->killed_monsters + 1.0f;
 			// WriteByte (cu_MSG_ALL, cu_SVC_KILLEDMONSTER);
-			qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
+			qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
 			// cu_t.count -= 1;
 			cu_t.set (&qfields::count, E (cu_t)->count - 1.0f);
 		}
@@ -1094,7 +1095,7 @@ void cu_toggle_autosave ()
 				// bprint("Autosaves disabled\n");
 				bi::bprint (qstr::autosaves_disabled_nl);
 				// cu_printed = cu_TRUE;
-				cu_printed = G->TRUE_;
+				cu_printed = 1.0f;
 			}
 			// } else {
 			// cu_e.use = cu_target_autosave_use;
@@ -1108,7 +1109,7 @@ void cu_toggle_autosave ()
 				// bprint("Autosaves reenabled\n");
 				bi::bprint (qstr::autosaves_reenabled_nl);
 				// cu_printed = cu_TRUE;
-				cu_printed = G->TRUE_;
+				cu_printed = 1.0f;
 			}
 			// } while (cu_e != world);
 		}
@@ -1146,7 +1147,7 @@ void cu_target_autosave_use (Ent self)
 	if (G->time < 2.0f)
 	{
 		// if (serverflags & cu_SVFL_RESPAWNING)
-		if ((float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f)
+		if ((float)((int)G->serverflags & (int)qk::cu_SVFL_RESPAWNING) != 0.0f)
 		{
 			// dprint("RESPAWNING flag set, skipping autosave\n");
 			bi::dprint (qstr::respawning_flag_set_skipping_autosave_nl);
@@ -1163,7 +1164,7 @@ void cu_target_autosave_use (Ent self)
 		return;
 	}
 	// sound(cu_activator, cu_CHAN_VOICE, "misc/sav.wav", 1.0, cu_ATTN_NORM);
-	qc::sound (G->cu_activator, G->VR_ATT_DAGGER_, qstr::misc_sav_wav, 1.0f, G->TRUE_);
+	qc::sound (G->cu_activator, qk::CHAN_VOICE, qstr::misc_sav_wav, 1.0f, qk::ATTN_NORM);
 	// cu_autosave(cu_activator, self.message);
 	qc::cu_autosave (G->cu_activator, self->message);
 	// }
@@ -1191,8 +1192,8 @@ void cu_target_autosave (Ent self)
 		return;
 	}
 	// self.spawnflags = cu_not(self.spawnflags, cu_SPAWN_COOPONLY) | cu_SPAWN_NOTCOOP;
-	F (OFS_RETURN) = qc::cu_not (self->spawnflags, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
-	self.set (&qfields::spawnflags, (float)((int)F (OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+	F (OFS_RETURN) = qc::cu_not (self->spawnflags, qk::cu_SPAWN_COOPONLY);
+	self.set (&qfields::spawnflags, (float)((int)F (OFS_RETURN) | (int)qk::cu_SPAWN_NOTCOOP));
 	// if (!cu_SUB_ShouldSpawn()) return;
 	t0 = qc::cu_SUB_ShouldSpawn (self);
 	if (!QI (t0))
@@ -1229,9 +1230,9 @@ void cu_lavaball_touch ()
 	if (E (G->other)->takedamage != 0.0f)
 	{
 		// sound (self, cu_CHAN_WEAPON, "zombie/z_hit.wav", 1, cu_ATTN_IDLE);
-		qc::sound (G->self, G->TRUE_, qstr::zombie_z_hit_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::zombie_z_hit_wav, 1.0f, qk::ATTN_IDLE);
 		// cu_T_Damage (other, self, self, self.dmg, cu_DMGTYPE_LAVA);
-		qc::cu_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		qc::cu_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, qk::cu_DMGTYPE_LAVA);
 	}
 	// remove(self);
 	bi::remove (G->self);
@@ -1261,7 +1262,7 @@ void cu_lavaball_fly (Ent self)
 	// cu_fireball = cu_launch_lavamissile(self.origin, cu_vel);
 	cu_fireball = qc::cu_launch_lavamissile (self->origin, cu_vel).ofs ();
 	// cu_fireball.movetype = cu_MOVETYPE_TOSS;
-	Ent (cu_fireball).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (cu_fireball).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// cu_fireball.classname = "fireball";
 	Ent (cu_fireball).set (&qfields::classname, qstr::fireball);
 	// if (!(self.spawnflags & 4))
@@ -1400,13 +1401,13 @@ void cu_misc_fireball (Ent self)
 		qc::cu_lavaball_toggle (self);
 		// if (self.mangle == cu_VEC_ORIGIN)
 	}
-	if (qveq (self->mangle, G->VEC_ORIGIN_))
+	if (qveq (self->mangle, qk::VEC_ORIGIN))
 	{
 		// self.mangle = '50 50 100';
 		self.set (&qfields::mangle, glm::vec3 (50.0f, 50.0f, 100.0f));
 	}
 	// if (self.movedir == cu_VEC_ORIGIN)
-	if (qveq (self->movedir, G->VEC_ORIGIN_))
+	if (qveq (self->movedir, qk::VEC_ORIGIN))
 	{
 		// self.movedir = '0 0 1';
 		self.set (&qfields::movedir, glm::vec3 (0.0f, 0.0f, 1.0f));
@@ -1437,7 +1438,7 @@ void cu_target_multiprint_use ()
 		if (!QI ((float)((int)self->spawnflags & (int)1.0f)))
 		{
 			// sound (cu_activator, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_NORM);
-			qc::sound (G->cu_activator, G->VR_ATT_DAGGER_, qstr::misc_talk_wav, 1.0f, G->TRUE_);
+			qc::sound (G->cu_activator, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
 		}
 		// self.message = self.noise;
 		self.set (&qfields::message, self->noise);

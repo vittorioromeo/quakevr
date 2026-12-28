@@ -1,6 +1,7 @@
 // vr_mg_activation.cpp -- the game code of QuakeC's vr_mg_activation.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -93,7 +94,7 @@ float MG_MonsterStartPaused ()
 	// self.use = MG_MonsterBeginWalking;
 	game::self ().set (&qfields::use, G->MG_MonsterBeginWalking);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_mg_activation.qc:44
@@ -152,7 +153,7 @@ void MG_MonsterActivate (Ent self)
 	// setsize(self, self.MG_monster_mins, self.MG_monster_maxs);
 	bi::setsize (self, self->MG_monster_mins, self->MG_monster_maxs);
 	// self.flags = self.flags | FL_MONSTER;
-	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
 	// self.MG_monster_activator = activator;
 	self.set (&qfields::MG_monster_activator, G->activator);
 	// spawn_tdeath(self.origin, self);
@@ -179,7 +180,7 @@ float MG_MonsterPrepare (Ent self, game::Fn start)
 	t0 = qc::MG3_RuneRemoved (self) != 0.0f;
 	if (QI (t0))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(!MG_WorldCampaign() || !(self.spawnflags & 4)) return FALSE;
 	if (!qc::MG_WorldCampaign () || !(float)((int)self->spawnflags & (int)4.0f))
@@ -199,7 +200,7 @@ float MG_MonsterPrepare (Ent self, game::Fn start)
 	// self.MG_monster_move = self.movetype;
 	self.set (&qfields::MG_monster_move, self->movetype);
 	// self.MG_deferred = TRUE;
-	self.set (&qfields::MG_deferred, G->TRUE_);
+	self.set (&qfields::MG_deferred, 1.0f);
 	// self.use = MG_MonsterActivate;
 	self.set (&qfields::use, G->MG_MonsterActivate);
 	// self.nextthink = 0;
@@ -213,12 +214,12 @@ float MG_MonsterPrepare (Ent self, game::Fn start)
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.flags = self.flags - (self.flags & FL_MONSTER); // Official FL_FUTUREMONSTER collides with VR FL_SPECIFICDAMAGE; MG_deferred owns it.
-	t0 = self->flags - (float)((int)self->flags & (int)G->FL_MONSTER_);
+	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_MONSTER);
 	self.set (&qfields::flags, t0);
 	// setmodel(self, "");
 	bi::setmodel (self, qstr::empty);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_mg_activation.qc:89
@@ -235,7 +236,7 @@ void MG_KillTarget (Ent t)
 		return;
 	}
 	// else if(t.flags & FL_MONSTER && t.health > 0) Killed(t, activator);
-	t0 = (float)((int)E (t)->flags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E (t)->flags & (int)qk::FL_MONSTER);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -267,7 +268,7 @@ void MG_MonsterKillDeferred (Ent m, Ent)
 	// killed_monsters++;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);
-	qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
 	// remove(m);
 	bi::remove (m);
 	// };

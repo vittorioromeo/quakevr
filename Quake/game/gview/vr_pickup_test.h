@@ -24,21 +24,7 @@ struct qgv_vr_pickup_test
 	float trace_startsolid; // 69
 	int _70[1];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[13];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[2];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	int _642[38];
+	int _74[606];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

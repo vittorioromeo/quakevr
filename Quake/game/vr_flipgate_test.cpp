@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_embed.h"
 #include "decls/vr_melee.h"
@@ -93,7 +94,7 @@ float VR_FGT_Spot (Ent self, float xType)
 		if (!(i < 4.0f))
 			break;
 		// if(weaponhotspotinfo(self, cVR_MainHand, i, 0) == xType)
-		t0 = bi::weaponhotspotinfo (self, G->TRUE_, i, 0.0f) == xType;
+		t0 = bi::weaponhotspotinfo (self, qk::cVR_MainHand, i, 0.0f) == xType;
 		if (t0)
 		{
 			// return i;
@@ -112,7 +113,7 @@ void VR_FGT_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FGT_Begin);
 	// VR_Test_BeginFlags("flipgate", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::flipgate, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::flipgate, qk::VR_TEST_LOUD);
 	// cvar_set("vr_knockdown", "0");
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	// cvar_set("vr_hit_stagger", "0");
@@ -150,7 +151,7 @@ void VR_FGT_Frame (Ent self)
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// float h = cVR_MainHand;
-	h = G->TRUE_;
+	h = qk::cVR_MainHand;
 	// float off = cVR_OffHand;
 	off = 0.0f;
 	// float c = vr_et_case;
@@ -170,11 +171,11 @@ void VR_FGT_Frame (Ent self)
 		return;
 	}
 	// if(t > VR_ET_GIVEUP)
-	if (t > G->MOVETYPE_BOUNCE_)
+	if (t > qk::VR_ET_GIVEUP)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", c, vr_et_s));
 		bi::sprintf (qstr::timed_out_case_g_state_g, c, G->vr_et_s);
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// localcmd("-graboff\n");
 		bi::localcmd (qstr::graboff_nl);
 		// localcmd("tune vr_revgrip_2h_gate 1\n");
@@ -266,7 +267,7 @@ void VR_FGT_Frame (Ent self)
 	v0 = (eye + (G->v_forward * 20.0f)) + (G->v_right * 4.0f);
 	before = v0 - (G->v_up * 10.0f);
 	// float held = VRGet2HAiming(p);
-	held = !(!(float)((int)E (p)->vrbits0 & (int)G->FL_MONSTER_));
+	held = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
 	// if(k == 2 && !sword)
 	if ((k == 2.0f) && (!sword))
 	{
@@ -298,8 +299,8 @@ void VR_FGT_Frame (Ent self)
 	t3 = G->vr_et_s == 1.0f;
 	if (QI (t3))
 	{
-		t17 = ((!(!(float)((int)E (p)->vrbits0 & (int)G->FL_CLIENT_))) * (h != G->cVR_OffHand)) +
-		      ((!(!(float)((int)E (p)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (h == G->cVR_OffHand));
+		t17 = ((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING))) * (h != qk::cVR_OffHand)) +
+		      ((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * (h == qk::cVR_OffHand));
 	}
 	if ((t3 && t17) && (t > 0.200000003f))
 	{
@@ -372,7 +373,7 @@ void VR_FGT_Frame (Ent self)
 			// vlen(to - VRGetHandPos(h))));
 			t3 = qbi::vlen (E (b)->mh_far - E (b)->mh_grip);
 			F (OFS_RETURN) = qbi::vlen (
-			    to - ((self->handpos * float (h != G->cVR_OffHand)) + (self->offhandpos * float (h == G->cVR_OffHand))));
+			    to - ((self->handpos * float (h != qk::cVR_OffHand)) + (self->offhandpos * float (h == qk::cVR_OffHand))));
 			qc::VR_Test_Print (
 			    Str (QI (bi::sprintf (qstr::flipgate_s_the_blade_1f_long, what, t3, F (OFS_RETURN)).bits ())));
 		}
@@ -413,7 +414,7 @@ void VR_FGT_Frame (Ent self)
 	if (t3 && t5)
 	{
 		// what, VRGet2HAiming(p), weaponanygrip(p, off)));
-		t7 = !(!(float)((int)E (p)->vrbits0 & (int)G->FL_MONSTER_));
+		t7 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
 		bi::weaponanygrip (Ent (p), off);
 		bi::sprintf (qstr::s_held_two_handed_so_aiming, what, t7, F (OFS_RETURN));
 		qc::VR_Test_Check (held, Str (QI (F (OFS_RETURN))));
@@ -519,7 +520,7 @@ void VR_FGT_Frame (Ent self)
 	if ((G->vr_et_s == 31.0f) && (t > 0.300000012f))
 	{
 		// VR_Test_Print(sprintf("flipgate: (%s: after the flip, aiming two-handed %g, the off hand's grip %g)\n", what, VRGet2HAiming(p),
-		t10 = !(!(float)((int)E (p)->vrbits0 & (int)G->FL_MONSTER_));
+		t10 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
 		// weaponanygrip(p, off)));
 		bi::weaponanygrip (Ent (p), off);
 		qc::VR_Test_Print (

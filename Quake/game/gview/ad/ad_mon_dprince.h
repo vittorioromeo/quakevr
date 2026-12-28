@@ -15,47 +15,16 @@ struct qgv_ad_ad_mon_dprince
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[6];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[37];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[31];
-	float IID_ANTIGRAV_; // 704
-	int _705[3533];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[933];
-	float VR_SHOVE_FRICTION_; // 5172
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[4189];
-	float ad_PARTICLE_STYLE_FLAMES; // 9363
-	int _9364[10387];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4146];
+	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[924];
-	float ad_CG_DCAPTAIN; // 24823
-	int _24824[58];
+	int _23899[983];
 	int ad_MODEL_PROJ_DPRINCE1B; // 24882
 	int ad_MODEL_PROJ_DPRINCE1R; // 24883
 	int ad_MODEL_PROJ_DPRINCE2B; // 24884
 	int ad_MODEL_PROJ_DPRINCE2R; // 24885
-	int _24886[247];
-	float ad_CT_MONDPRINCE; // 25133
-	int _25134[103];
-	float ad_CT_PROJ_DPRINCE2; // 25237
-	int _25238[12];
-	float ad_CT_PROJ_DPRINCE1; // 25250
-	int _25251[1122];
+	int _24886[1487];
 	int ad_GIB_SOUND_METALA; // 26373
 	int ad_GIB_SOUND_METALB; // 26374
 	int _26375[269];

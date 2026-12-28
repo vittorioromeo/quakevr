@@ -21,28 +21,9 @@ struct qgv_hip_items
 	int _62[8];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[1];
-	float IID_WETSUIT_; // 639
-	int _640[35];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

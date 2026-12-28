@@ -1,6 +1,7 @@
 // bot_misc.cpp -- the game code of QuakeC's frikbot/bot_misc.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/frikbot.h"
 #include "gview/frikbot/bot_misc.h"
 #include "game_fields.h"
@@ -301,7 +302,7 @@ Str PickARandomName (Ent self)
 	// string h = "Random";
 	h = qstr::random.id ();
 	// y = TRUE;
-	y = G->TRUE_;
+	y = 1.0f;
 	// while(y)
 	for (;;)
 	{
@@ -318,7 +319,7 @@ Str PickARandomName (Ent self)
 		if (!(t == G->world.ofs ()))
 			continue;
 		// y = FALSE;
-		y = G->cVR_OffHand;
+		y = 0.0f;
 	}
 	// }
 	// return h;
@@ -354,7 +355,7 @@ void bot_chat (Ent self)
 	const FnFrame frame (fnum::bot_chat);
 	float r, t0;
 	// if(b_options & OPT_NOCHAT)
-	if ((float)((int)G->b_options & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)G->b_options & (int)qk::OPT_NOCHAT) != 0.0f)
 	{
 		// return;
 		return;
@@ -914,7 +915,7 @@ void KickABot ()
 			// BotDisconnect(ty);
 			qc::BotDisconnect (Ent (ty));
 			// ty.ishuman = TRUE;
-			Ent (ty).set (&qfields::ishuman, G->TRUE_);
+			Ent (ty).set (&qfields::ishuman, 1.0f);
 			// ty = world;
 			ty = G->world.ofs ();
 			// else
@@ -947,21 +948,21 @@ float fisible (Ent self, Ent targ)
 	// vector spot1 = self.origin + self.view_ofs;
 	spot1 = self->origin + self->view_ofs;
 	// if(targ.solid == SOLID_BSP)
-	if (E (targ)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (E (targ)->solid == qk::SOLID_BSP)
 	{
 		// traceline(spot1, org, TRUE, self);
-		bi::traceline (spot1, org, G->TRUE_, self);
+		bi::traceline (spot1, org, 1.0f, self);
 		// if(trace_ent == targ)
 		if (G->trace_ent == targ)
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// else if(trace_fraction == 1)
 		if (G->trace_fraction == 1.0f)
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// return FALSE;
 		return 0.0f;
@@ -974,18 +975,18 @@ float fisible (Ent self, Ent targ)
 	if (QCPP_SEQ (E (targ)->classname, qstr::player))
 	{
 		// thruwater = FALSE;
-		thruwater = G->cVR_OffHand;
+		thruwater = 0.0f;
 		// else if(pc1 == CONTENT_LAVA)
 	}
 	else
 	{
-		if (pc1 == G->CONTENT_LAVA_)
+		if (pc1 == qk::CONTENT_LAVA)
 		{
 			// return FALSE;
 			return 0.0f;
 		}
 		// thruwater = TRUE;
-		thruwater = G->TRUE_;
+		thruwater = 1.0f;
 		// if(pc1 < -1) // targ's origin is in water or other liquid
 	}
 	if (pc1 < -1.0f)
@@ -994,7 +995,7 @@ float fisible (Ent self, Ent targ)
 		if (!(pc2 != pc1))
 			goto s434759;
 		// traceline (spot1, org + targ.mins, TRUE, self);
-		bi::traceline (spot1, org + E (targ)->mins, G->TRUE_, self);
+		bi::traceline (spot1, org + E (targ)->mins, 1.0f, self);
 		// if(trace_inopen)
 		if (G->trace_inopen != 0.0f)
 		{
@@ -1013,13 +1014,13 @@ float fisible (Ent self, Ent targ)
 		if (G->trace_ent == targ)
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// else if(trace_fraction == 1)
 		if (G->trace_fraction == 1.0f)
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// return FALSE;
 		return 0.0f;
@@ -1028,7 +1029,7 @@ float fisible (Ent self, Ent targ)
 	if (pc2 != pc1)
 	{
 		// traceline (spot1, org + targ.maxs, TRUE, self);
-		bi::traceline (spot1, org + E (targ)->maxs, G->TRUE_, self);
+		bi::traceline (spot1, org + E (targ)->maxs, 1.0f, self);
 		// if(trace_inopen)
 		if (G->trace_inopen != 0.0f)
 		{
@@ -1047,59 +1048,59 @@ float fisible (Ent self, Ent targ)
 		if (G->trace_ent == targ)
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// else if(trace_fraction == 1)
 		if (G->trace_fraction == 1.0f)
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// return FALSE;
 		return 0.0f;
 	}
 	// traceline (spot1, org, TRUE, self);
 s434759:
-	bi::traceline (spot1, org, G->TRUE_, self);
+	bi::traceline (spot1, org, 1.0f, self);
 	// if(trace_ent == targ)
 	if (G->trace_ent == targ)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// traceline (spot1, org + targ.maxs, TRUE, self);
-	bi::traceline (spot1, org + E (targ)->maxs, G->TRUE_, self);
+	bi::traceline (spot1, org + E (targ)->maxs, 1.0f, self);
 	// if(trace_ent == targ)
 	if (G->trace_ent == targ)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// traceline (spot1, org + targ.mins, TRUE, self);
-	bi::traceline (spot1, org + E (targ)->mins, G->TRUE_, self);
+	bi::traceline (spot1, org + E (targ)->mins, 1.0f, self);
 	// if(trace_ent == targ)
 	if (G->trace_ent == targ)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -1122,7 +1123,7 @@ float wisible (Ent self, Ent targ1, Ent targ2)
 	do
 	{
 		frame.loop ();
-		bi::traceline (spot1, spot2, G->TRUE_, Ent (ignore));
+		bi::traceline (spot1, spot2, 1.0f, Ent (ignore));
 		// spot1 = realorigin(trace_ent);
 		spot1 = qc::realorigin (G->trace_ent);
 		// ignore = trace_ent;
@@ -1133,7 +1134,7 @@ float wisible (Ent self, Ent targ1, Ent targ2)
 	if (qveq (G->trace_endpos, spot2))
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -1145,18 +1146,18 @@ float sisible (Ent self, Ent targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::sisible);
 	// traceline(self.origin, targ.origin, TRUE, self);
-	bi::traceline (self->origin, E (targ)->origin, G->TRUE_, self);
+	bi::traceline (self->origin, E (targ)->origin, 1.0f, self);
 	// if(trace_ent == targ)
 	if (G->trace_ent == targ)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -1227,7 +1228,7 @@ float fov (Ent self, Ent targ)
 		return 0.0f;
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 } // namespace qc
 

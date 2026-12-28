@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/vr_armedgrunt.h"
@@ -104,7 +105,7 @@ void VR_BT_End ()
 		// vr_dmt_bot.b_skill = vr_bt_skill;
 		G->vr_dmt_bot.set (&qfields::b_skill, G->vr_bt_skill);
 		// vr_dmt_bot.takedamage = DAMAGE_AIM;
-		G->vr_dmt_bot.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		G->vr_dmt_bot.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	}
 	// if(vr_dmt_human)
 	if (G->vr_dmt_human)
@@ -145,7 +146,7 @@ float VR_BT_Place (float d, float side)
 		// vector p = h.origin + v_forward * d;
 		p = E (h)->origin + (G->v_forward * d);
 		// tracebox(h.origin, VEC_HULL_MIN, VEC_HULL_MAX, p, TRUE, h);
-		bi::tracebox (E (h)->origin, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, p, G->TRUE_, Ent (h));
+		bi::tracebox (E (h)->origin, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX, p, 1.0f, Ent (h));
 		// float ok = ((trace_fraction == 1) && !trace_startsolid);
 		ok = (G->trace_fraction == 1.0f) && (!G->trace_startsolid);
 		// for(float s = -1; (s <= 1) && ok; s = s + 2)
@@ -157,15 +158,15 @@ float VR_BT_Place (float d, float side)
 				break;
 			// tracebox(h.origin, VEC_HULL_MIN, VEC_HULL_MAX, h.origin + v_right * (side * s), TRUE, h);
 			bi::tracebox (E (h)->origin,
-			              G->VEC_HULL_MIN_,
-			              G->VEC_HULL_MAX_,
+			              qk::VEC_HULL_MIN,
+			              qk::VEC_HULL_MAX,
 			              E (h)->origin + (G->v_right * (side * s)),
-			              G->TRUE_,
+			              1.0f,
 			              Ent (h));
 			// ok = ((trace_fraction == 1) && !trace_startsolid);
 			ok = (G->trace_fraction == 1.0f) && (!G->trace_startsolid);
 			// traceline(p + '0 0 22', h.origin + v_right * (side * s), TRUE, h);
-			bi::traceline (p + glm::vec3 (0.0f, 0.0f, 22.0f), E (h)->origin + (G->v_right * (side * s)), G->TRUE_, Ent (h));
+			bi::traceline (p + glm::vec3 (0.0f, 0.0f, 22.0f), E (h)->origin + (G->v_right * (side * s)), 1.0f, Ent (h));
 			// ok = (ok && (trace_fraction == 1));
 			ok = ok && (G->trace_fraction == 1.0f);
 			// }
@@ -183,7 +184,7 @@ float VR_BT_Place (float d, float side)
 			// vr_bt_side = side;
 			G->vr_bt_side = side;
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// }
 		k = k + 1.0f;
@@ -227,7 +228,7 @@ float VR_BT_Find (float two)
 		t0 = !E (p)->ishuman;
 		if (QI (t0))
 		{
-			t1 = (float)((int)E (p)->flags & (int)G->FL_CLIENT_);
+			t1 = (float)((int)E (p)->flags & (int)qk::FL_CLIENT);
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -323,10 +324,10 @@ void VR_BT_Arm (Ent b, float wid, float aid, float n)
 	// VR_AmmoUtil_SetAmmoCountByAmmoId(b, aid, n);
 	qc::VR_AmmoUtil_SetAmmoCountByAmmoId (b, aid, n);
 	// VRGiveEntWeapon(b, cVR_OffHand, WID_FIST, 0, 0);
-	qc::VRGiveEntWeapon (b, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon (b, qk::cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	// VRGiveEntWeapon(b, cVR_MainHand, wid, 0, WeaponIdToBaseClipSize(wid));
 	F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (wid);
-	qc::VRGiveEntWeapon (b, G->TRUE_, wid, 0.0f, F (OFS_RETURN));
+	qc::VRGiveEntWeapon (b, qk::cVR_MainHand, wid, 0.0f, F (OFS_RETURN));
 	// };
 }
 
@@ -377,7 +378,7 @@ void VR_BT_Skill ()
 		}
 		bi::cvar_set (qstr::vr_bot_reaction, Str (ternary_77504));
 		// VR_BT_Arm(b, WID_SHOTGUN, AID_SHELLS, 100);
-		qc::VR_BT_Arm (Ent (b), 4.0f, G->TRUE_, 100.0f);
+		qc::VR_BT_Arm (Ent (b), 4.0f, qk::AID_SHELLS, 100.0f);
 		// b.enemy = b.vr_botreact_of = world;
 		Ent (b).set (&qfields::vr_botreact_of, G->world);
 		Ent (b).set (&qfields::enemy, G->world);
@@ -385,7 +386,7 @@ void VR_BT_Skill ()
 		Ent (b).set (&qfields::angles, bi::vectoangles (G->vr_bt_base - G->vr_bt_spot));
 		Ent (b).set (&qfields::v_angle, QV (OFS_RETURN));
 		// b.fixangle = TRUE;
-		Ent (b).set (&qfields::fixangle, G->TRUE_);
+		Ent (b).set (&qfields::fixangle, 1.0f);
 		// VR_BT_Hold(vr_bt_base, '0 0 0');
 		qc::VR_BT_Hold (G->vr_bt_base, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// vr_bt_t0 = time;
@@ -457,7 +458,7 @@ void VR_BT_Skill ()
 	}
 	qc::VR_BT_Hold (v0, G->vr_bt_right * ternary_77512);
 	// if(vr_bt_n < VR_BT_FRAMES)
-	if (G->vr_bt_n < G->VR_BT_FRAMES_)
+	if (G->vr_bt_n < qk::VR_BT_FRAMES)
 	{
 		// return;
 		return;
@@ -565,13 +566,13 @@ void VR_BT_Weapons ()
 		// VR_WeaponUtil_EntAddWeapon(b, WID_REVOLVER);
 		qc::VR_WeaponUtil_EntAddWeapon (Ent (b), 31.0f);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_SHELLS, 25);
-		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), G->TRUE_, 25.0f);
+		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_SHELLS, 25.0f);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_NAILS, 0);
-		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), G->VR_ATT_DAGGER_, 0.0f);
+		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_NAILS, 0.0f);
 		// VRGiveEntWeapon(b, cVR_OffHand, WID_FIST, 0, 0);
-		qc::VRGiveEntWeapon (Ent (b), G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (Ent (b), qk::cVR_OffHand, 0.0f, 0.0f, 0.0f);
 		// VRGiveEntWeapon(b, cVR_MainHand, WID_AXE, 0, 0);
-		qc::VRGiveEntWeapon (Ent (b), G->TRUE_, 2.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (Ent (b), qk::cVR_MainHand, 2.0f, 0.0f, 0.0f);
 		// self = b;
 		G->self = Ent (b);
 		// float pick = bot_pick_weapon(-1);
@@ -594,7 +595,7 @@ void VR_BT_Weapons ()
 		Ent (b).set (&qfields::angles, bi::vectoangles (G->vr_bt_base - G->vr_bt_spot));
 		Ent (b).set (&qfields::v_angle, QV (OFS_RETURN));
 		// b.fixangle = TRUE;
-		Ent (b).set (&qfields::fixangle, G->TRUE_);
+		Ent (b).set (&qfields::fixangle, 1.0f);
 		// vr_bt_af = b.attack_finished;
 		G->vr_bt_af = E (b)->attack_finished;
 		// vr_bt_t0 = time;
@@ -616,7 +617,7 @@ void VR_BT_Weapons ()
 		// VR_BT_Hold(vr_bt_base, '0 0 0');
 		qc::VR_BT_Hold (G->vr_bt_base, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// float slugs = 25 - VR_AmmoUtil_GetAmmoCountByAmmoId(b, AID_SHELLS);
-		slugs = 25.0f - qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (b), G->TRUE_);
+		slugs = 25.0f - qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (b), qk::AID_SHELLS);
 		// if(slugs >= 1 && vr_bt_first < 0)
 		t1 = G->vr_bt_first < 0.0f;
 		if ((slugs >= 1.0f) && t1)
@@ -638,9 +639,9 @@ void VR_BT_Weapons ()
 		bi::sprintf (qstr::its_ai_fires_the_revolver_at, slugs, t0, G->vr_bt_first, F (OFS_RETURN));
 		qc::VR_Test_Check (fired, Str (QI (F (OFS_RETURN))));
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_SHELLS, 0);
-		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), G->TRUE_, 0.0f);
+		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_SHELLS, 0.0f);
 		// VRSetEntWeaponClip(b, cVR_MainHand, 0);
-		qc::VRSetEntWeaponClip (Ent (b), G->TRUE_, 0.0f);
+		qc::VRSetEntWeaponClip (Ent (b), qk::cVR_MainHand, 0.0f);
 		// self = b;
 		G->self = Ent (b);
 		// float melee = bot_pick_weapon(-1);
@@ -648,7 +649,7 @@ void VR_BT_Weapons ()
 		// VR_WeaponUtil_EntAddWeapon(b, WID_NAILPISTOL);
 		qc::VR_WeaponUtil_EntAddWeapon (Ent (b), 29.0f);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_NAILS, 50);
-		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), G->VR_ATT_DAGGER_, 50.0f);
+		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_NAILS, 50.0f);
 		// float np = bot_pick_weapon(-1);
 		np = qc::bot_pick_weapon (game::self (), -1.0f);
 		// self = os;
@@ -667,7 +668,7 @@ void VR_BT_Weapons ()
 		// VR_WeaponUtil_EntDelWeapon(b, WID_NAILPISTOL);
 		qc::VR_WeaponUtil_EntDelWeapon (Ent (b), 29.0f);
 		// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_NAILS, 0);
-		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), G->VR_ATT_DAGGER_, 0.0f);
+		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_NAILS, 0.0f);
 		// vr_bt_case = 0;
 		G->vr_bt_case = 0.0f;
 		// vr_bt_s = 3;
@@ -686,12 +687,12 @@ void VR_BT_Weapons ()
 		if (G->vr_bt_case == 0.0f)
 		{
 			// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_SHELLS, 0);
-			qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), G->TRUE_, 0.0f);
+			qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_SHELLS, 0.0f);
 			// VRGiveEntWeapon(b, cVR_OffHand, WID_FIST, 0, 0);
-			qc::VRGiveEntWeapon (Ent (b), G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon (Ent (b), qk::cVR_OffHand, 0.0f, 0.0f, 0.0f);
 			// VRGiveEntWeapon(b, cVR_MainHand, WID_REVOLVER, 0, WeaponIdToBaseClipSize(WID_REVOLVER));
 			F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (31.0f);
-			qc::VRGiveEntWeapon (Ent (b), G->TRUE_, 31.0f, 0.0f, F (OFS_RETURN));
+			qc::VRGiveEntWeapon (Ent (b), qk::cVR_MainHand, 31.0f, 0.0f, F (OFS_RETURN));
 			// else
 			// VR_WeaponUtil_EntAddWeapon(b, WID_SHOTGUN);
 		}
@@ -699,12 +700,12 @@ void VR_BT_Weapons ()
 		{
 			qc::VR_WeaponUtil_EntAddWeapon (Ent (b), 4.0f);
 			// VR_AmmoUtil_SetAmmoCountByAmmoId(b, AID_SHELLS, 25);
-			qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), G->TRUE_, 25.0f);
+			qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_SHELLS, 25.0f);
 			// VRGiveEntWeapon(b, cVR_MainHand, WID_SHOTGUN, 0, 0);
-			qc::VRGiveEntWeapon (Ent (b), G->TRUE_, 4.0f, 0.0f, 0.0f);
+			qc::VRGiveEntWeapon (Ent (b), qk::cVR_MainHand, 4.0f, 0.0f, 0.0f);
 			// VRGiveEntWeapon(b, cVR_OffHand, WID_REVOLVER, 0, WeaponIdToBaseClipSize(WID_REVOLVER));
 			F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (31.0f);
-			qc::VRGiveEntWeapon (Ent (b), G->cVR_OffHand, 31.0f, 0.0f, F (OFS_RETURN));
+			qc::VRGiveEntWeapon (Ent (b), qk::cVR_OffHand, 31.0f, 0.0f, F (OFS_RETURN));
 			// b.weapon = VRGetEntWeapon(b, cVR_MainHand);
 		}
 		t0 = E (b)->weapon;
@@ -723,7 +724,7 @@ void VR_BT_Weapons ()
 		Ent (b).set (&qfields::angles, bi::vectoangles (G->vr_bt_base - G->vr_bt_spot));
 		Ent (b).set (&qfields::v_angle, QV (OFS_RETURN));
 		// b.fixangle = TRUE;
-		Ent (b).set (&qfields::fixangle, G->TRUE_);
+		Ent (b).set (&qfields::fixangle, 1.0f);
 		// vr_rv_bot_slugs = 0;
 		G->vr_rv_bot_slugs = 0.0f;
 		// vr_bt_t0 = time;
@@ -747,11 +748,11 @@ void VR_BT_Weapons ()
 		// float rh = vr_bt_case == 0 ? cVR_MainHand : cVR_OffHand;
 		if (G->vr_bt_case == 0.0f)
 		{
-			ternary = G->TRUE_;
+			ternary = qk::cVR_MainHand;
 		}
 		else
 		{
-			ternary = G->cVR_OffHand;
+			ternary = qk::cVR_OffHand;
 		}
 		rh = ternary;
 		// if(vr_rv_bot_slugs >= 1 && vr_bt_first < 0)
@@ -761,8 +762,7 @@ void VR_BT_Weapons ()
 			G->vr_bt_first = G->time - G->vr_bt_t0;
 		}
 		// float ok = (vr_rv_bot_slugs >= 3 && VRGetEntWeapon(b, rh) == WID_REVOLVER);
-		ok = G->vr_rv_bot_slugs >= 3.0f &&
-		     ((E (b)->weapon * (rh != G->cVR_OffHand)) + (E (b)->weapon2 * (rh == G->cVR_OffHand))) == 31.0f;
+		ok = G->vr_rv_bot_slugs >= 3.0f && ((E (b)->weapon * (rh != 0.0f)) + (E (b)->weapon2 * (rh == 0.0f))) == 31.0f;
 		// if(!ok && vr_bt_n < VR_BT_GIVEUP * 2)
 		if ((!ok) && (G->vr_bt_n < 720.0f))
 		{
@@ -781,13 +781,12 @@ void VR_BT_Weapons ()
 		}
 		t2 = G->time - G->vr_bt_t0;
 		// WeaponIdToWeaponName(VRGetEntWeapon(b, rh)), VR_AmmoUtil_GetAmmoCountByAmmoId(b, AID_SHELLS)));
-		t11 = qc::WeaponIdToWeaponName ((E (b)->weapon * (rh != G->cVR_OffHand)) + (E (b)->weapon2 * (rh == G->cVR_OffHand)))
-		          .bits ();
-		F (OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (b), G->TRUE_);
+		t11 = qc::WeaponIdToWeaponName ((E (b)->weapon * (rh != 0.0f)) + (E (b)->weapon2 * (rh == 0.0f))).bits ();
+		F (OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (Ent (b), qk::AID_SHELLS);
 		bi::sprintf (qstr::a_revolver_it_took_its_clip, ternary_77511, G->vr_rv_bot_slugs, t2, G->vr_bt_first, t11, F (OFS_RETURN));
 		qc::VR_Test_Check (ok, Str (QI (F (OFS_RETURN))));
 		// VRGiveEntWeapon(b, cVR_OffHand, WID_FIST, 0, 0);
-		qc::VRGiveEntWeapon (Ent (b), G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (Ent (b), qk::cVR_OffHand, 0.0f, 0.0f, 0.0f);
 		// vr_bt_case++;
 		G->vr_bt_case = G->vr_bt_case + 1.0f;
 		// vr_bt_s = vr_bt_case < 2 ? 3 : 5;
@@ -856,12 +855,12 @@ void VR_BT_Windup ()
 		if (((G->vr_bt_n == 1.0f) && t1) && !qc::VR_DMT_PairFree ())
 		{
 			// VR_Test_Check(FALSE, "a free place for the swinger 36 units from the other bot (8 ways tried)");
-			qc::VR_Test_Check (G->cVR_OffHand, qstr::a_free_place_for_the_swinger);
+			qc::VR_Test_Check (0.0f, qstr::a_free_place_for_the_swinger);
 		}
 		// VR_DMT_HoldPair();
 		qc::VR_DMT_HoldPair ();
 		// if(vr_bt_n < VR_DMT_HOLD)
-		if (G->vr_bt_n < G->VR_ARC_SETTLE_)
+		if (G->vr_bt_n < qk::VR_DMT_HOLD)
 		{
 			// return;
 			return;
@@ -880,7 +879,7 @@ void VR_BT_Windup ()
 			const SelfScope selfScope {Ent (a)};
 			// W_Fire_Melee(cVR_MainHand, &a.attack_finished);
 			t0 = QF (QCPP_ADDRESS (a, fld::attack_finished, 684524));
-			qc::W_Fire_Melee (game::self (), G->TRUE_, QI (t0));
+			qc::W_Fire_Melee (game::self (), qk::cVR_MainHand, QI (t0));
 			// self = os;
 		}
 		// vr_bt_t0 = time;
@@ -906,7 +905,7 @@ void VR_BT_Windup ()
 		G->vr_bt_first = G->time - G->vr_bt_t0;
 	}
 	// if(time - vr_bt_t0 < BOT_SWING_LEN + a.vr_botwindup + 0.1)
-	if ((G->time - G->vr_bt_t0) < ((G->VR_MELEE_RELOAD_DOWN_ + E (a)->vr_botwindup) + 0.100000001f))
+	if ((G->time - G->vr_bt_t0) < ((qk::BOT_SWING_LEN + E (a)->vr_botwindup) + 0.100000001f))
 	{
 		// return;
 		return;
@@ -999,7 +998,7 @@ void VR_BT_Run (float ask)
 		// float ok = VR_BT_Find((ask == 15));
 		ok = qc::VR_BT_Find (float (ask == 15.0f));
 		// if(!ok && (vr_bt_n < VR_BT_GIVEUP))
-		if ((!ok) && (G->vr_bt_n < G->ad_ART_JUMPHEIGHT))
+		if ((!ok) && (G->vr_bt_n < qk::VR_BT_GIVEUP))
 		{
 			// return;
 			return;
@@ -1084,7 +1083,7 @@ static void botDodge ()
 		const float way = i & 1 ? -1.0f : 1.0f;
 		bot.set (&qfields::obs_dir, i < 2 ? glm::vec3 (way, 0.0f, 0.0f) : glm::vec3 (0.0f, way, 0.0f));
 		bot.set (&qfields::b_aiflags, obstructed);
-		bot.set (&qfields::flags, (float)((int)bot->flags | (int)G->FL_ONGROUND_));
+		bot.set (&qfields::flags, (float)((int)bot->flags | (int)qk::FL_ONGROUND));
 		qc::frik_dodge_obstruction (bot);
 		steps += bot->b_aiflags == 0.0f ? 1.0f : 0.0f; // (the step it tried was free)
 		const glm::vec3 stands = (bot->absmin + bot->absmax) * 0.5f - (bot->mins + bot->maxs) * 0.5f;

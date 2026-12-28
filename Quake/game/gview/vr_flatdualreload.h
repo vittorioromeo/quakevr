@@ -12,19 +12,9 @@ struct qgv_vr_flatdualreload
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[1889];
+	int _634[1893];
 	float cvarh_vr_flat_dual_reload; // 2527
 	float cvarh_vr_flat_dual_reload_down; // 2528
 	float cvarh_vr_flat_dual_reload_pause; // 2529
@@ -33,8 +23,7 @@ struct qgv_vr_flatdualreload
 	float cvarh_vr_flat_proc_reload; // 2577
 	int _2578[741];
 	float cvarh_vr_reload_speed; // 3319
-	int _3320[11108];
-	float VR_FDRL_BITS_; // 14428
+	int _3320[11109];
 	float vr_fdrl_starts; // 14429
 	float vr_fdrl_refused; // 14430
 	float vr_fdrl_ends; // 14431

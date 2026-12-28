@@ -18,26 +18,16 @@ struct qgv_copper_cu_m_ogre
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[29];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	int _666[47059];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	int _47726[8];
 	float cu_skill; // 47734
 	int _47735[7];
 	float cu_enemy_vis; // 47742
 	float cu_enemy_range; // 47743
-	int _47744[143];
-	float cu_BAD_THETA; // 47887
-	int _47888[855];
+	int _47744[999];
 	game::Fn cu_OgreGrenadeExplode; // 48743
 	game::Fn cu_OgreGrenadeTouch; // 48744
 	int _48745[4];

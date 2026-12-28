@@ -17,13 +17,7 @@ struct qgv_vr_ragimpact_test
 	int _62[8];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[543];
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[2998];
+	int _74[3551];
 	float cvarh_vr_test_drop_height; // 3625
 	int _3626[49];
 	float cvarh_vr_test_throw_up_speed; // 3675

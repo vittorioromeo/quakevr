@@ -17,29 +17,9 @@ struct qgv_vr_melee_params
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[9];
-	float FL_FORCEGRABBABLE_; // 632
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[3];
-	float SPAWNFLAG_SF_SILENT_WAKEUP_; // 640
-	int _641[9];
-	float CONTENT_WATER_; // 650
-	float CONTENT_SLIME_; // 651
-	float CONTENT_LAVA_; // 652
-	int _653[255];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[521];
+	int _634[796];
 	float cvarh_developer; // 1430
 	int _1431[35];
 	float cvarh_vr_ad_mounted; // 1466
@@ -69,9 +49,7 @@ struct qgv_vr_melee_params
 	float cvarh_vr_melee_slap; // 2994
 	int _2995[1];
 	float cvarh_vr_melee_speed; // 2996
-	int _2997[1241];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[609];
+	int _2997[1851];
 	float hit_kind; // 4848
 	int _4849[2];
 	float hit_hand; // 4851
@@ -82,18 +60,7 @@ struct qgv_vr_melee_params
 	glm::vec3 vr_cstrike_at; // 5158
 	float vr_cstrike_blunt; // 5161
 	float vr_cstrike_fh; // 5162
-	int _5163[1308];
-	float VR_BLADE_FROM_AXE_; // 6471
-	int _6472[7];
-	float VR_BLADE_FROM_SWORD_; // 6479
-	float VR_BLADE_FROM_CLUB_; // 6480
-	float VR_BLADE_FROM_SAW_; // 6481
-	int _6482[3];
-	float VR_SLAP_RADIAL_; // 6485
-	int _6486[2];
-	float VR_CROWBAR_HOOK_F_; // 6488
-	float VR_CROWBAR_NEAR_; // 6489
-	int _6490[627];
+	int _5163[1954];
 	float vr_mpt_f[9]; // 7117
 	float vr_mpt_fh[9]; // 7126
 	float vr_mpt_kind[9]; // 7135
@@ -123,8 +90,7 @@ struct qgv_vr_melee_params
 	float vr_mline_bend; // 7209
 	glm::vec3 vr_mline_bend_p; // 7210
 	glm::vec3 vr_mline_bend_y; // 7213
-	float VR_MELEE_FREE_GRIP_; // 7216
-	int _7217[9];
+	int _7216[10];
 	float vr_blade_f; // 7226
 	int _7227[2];
 	float vr_mpart_blunt; // 7229

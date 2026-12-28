@@ -1,6 +1,7 @@
 // ad_mon_xmas_elf.cpp -- the game code of QuakeC's ad/ad_mon_xmas_elf.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon_xmas.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -170,11 +171,11 @@ void ad_elf_shot (Ent self, float ad_sideang)
 		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// if (ad_sideang < 0) sound (self, ad_CHAN_WEAPON, "xmas/elf/attack1.wav", 1, ad_ATTN_NORM);
 	if (ad_sideang < 0.0f)
 	{
-		qc::sound (self, G->TRUE_, qstr::xmas_elf_attack1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_elf_attack1_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
@@ -188,11 +189,11 @@ void ad_elf_shot (Ent self, float ad_sideang)
 	// makevectors (ad_ang);
 	bi::makevectors (ad_ang);
 	// ad_dir = (v_forward + v_right * ad_sideang) * ad_SPEED_ELF;
-	ad_dir = (G->v_forward + (G->v_right * ad_sideang)) * G->VR_TRAILER_CLEAN_RADIUS_;
+	ad_dir = (G->v_forward + (G->v_right * ad_sideang)) * qk::ad_SPEED_ELF;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand);
+	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_ELF);
-	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_ELF);
+	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_ELF);
 	// };
 }
 
@@ -204,7 +205,7 @@ static void ad_elf_magic5_act (Ent self)
 	qc::ad_ai_face (self);
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, ad_SPEED_ELF); };
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, G->IID_LAVA_NAILGUN_, self->origin, E (self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
+	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, E (self->enemy)->origin, qk::ad_SPEED_ELF));
 }
 
 // ad/ad_mon_xmas_elf.qc:134
@@ -215,7 +216,7 @@ static void ad_elf_magic6_act (Ent self)
 	qc::ad_ai_face (self);
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_ELF); };
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
+	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, qk::ad_SPEED_ELF));
 }
 
 // ad/ad_mon_xmas_elf.qc:136
@@ -226,7 +227,7 @@ static void ad_elf_magic7_act (Ent self)
 	qc::ad_ai_face (self);
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_ELF); };
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
+	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, qk::ad_SPEED_ELF));
 }
 
 // ad/ad_mon_xmas_elf.qc:148
@@ -251,9 +252,9 @@ void ad_elf_melee ()
 	// ad_ai_damagebreakable(10);
 	qc::ad_ai_damagebreakable (10.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEELF,ad_FALSE), ad_FALSE, ad_FALSE)) return; // AD support: reach and melee arc (fight.qc VR_MeleeBlow)
-	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), G->VR_MELEE_TIPJUMP_, G->cVR_OffHand);
-	F (OFS_PARM1) = G->cVR_OffHand;
-	F (OFS_PARM2) = G->cVR_OffHand;
+	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEELF, 0.0f);
+	F (OFS_PARM1) = 0.0f;
+	F (OFS_PARM2) = 0.0f;
 	QCPP_CALL (591605, 3, qct::VR_MeleeBlow);
 	if (!QI (F (OFS_RETURN)))
 	{
@@ -268,12 +269,12 @@ void ad_elf_melee ()
 	t0 = QI (qbi::random () < 0.5f);
 	if (t0)
 	{
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::xmas_elf_cane_hit1_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::xmas_elf_cane_hit1_wav, 1.0f, qk::ATTN_NORM);
 		// else sound(self, ad_CHAN_VOICE, "xmas/elf/cane_hit2.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::xmas_elf_cane_hit2_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::xmas_elf_cane_hit2_wav, 1.0f, qk::ATTN_NORM);
 		// ad_ldmg = (random() + random() + random()) * 3;
 	}
 	t0 = QI (qbi::random ());
@@ -286,7 +287,7 @@ void ad_elf_melee ()
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
 	qc::ad_spawn_touchblood (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 	// }
@@ -303,12 +304,12 @@ static void ad_elf_cane1_act (Ent self)
 	t0 = qbi::random () < 0.5f;
 	if (t0)
 	{
-		qc::sound (self, G->TRUE_, qstr::xmas_elf_cane_swipe1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_elf_cane_swipe1_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
 	// else sound(self, ad_CHAN_WEAPON, "xmas/elf/cane_swipe2.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::xmas_elf_cane_swipe2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_elf_cane_swipe2_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -319,7 +320,7 @@ static void ad_elf_cane5_act (Ent self)
 	// void() ad_elf_cane5 = [ $attack5, ad_elf_run1 ] {
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEEELF,ad_FALSE) && self.enemy.health > 0) {
-	t0 = qc::ad_ai_checkmelee (self, G->VR_MELEE_TIPJUMP_, G->cVR_OffHand);
+	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEELF, 0.0f);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -369,7 +370,7 @@ void ad_Elf_JumpTouch ()
 			t0 = 5.0f * qbi::random ();
 			ad_ldmg = 5.0f + t0;
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
-			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, G->TRUE_);
+			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 			// ad_spawn_touchblood (self.enemy, self.enemy, ad_ldmg*3);
 			qc::ad_spawn_touchblood (Ent (QI (E (G->self)->enemy.bits ())),
 			                         Ent (QI (E (G->self)->enemy.bits ())),
@@ -386,7 +387,7 @@ void ad_Elf_JumpTouch ()
 	if (!QI (t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
-		if ((float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// if (self.count < 2)  self.think = self.ad_th_jump;
 			if (E (G->self)->count < 2.0f)
@@ -408,17 +409,17 @@ static void ad_elf_leap1_act (Ent self)
 	float t0;
 	qc::ad_ai_face (self);
 	// self.jump_flag = time + ad_MONAI_JUMPTIMEOUT; // Stop jumping so much
-	self.set (&qfields::jump_flag, G->time + G->VR_ATT_DAGGER_);
+	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPTIMEOUT);
 	// if (random() < 0.5) sound(self, ad_CHAN_WEAPON, "xmas/elf/jump1.wav", 1, ad_ATTN_NORM);
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))
 	{
-		qc::sound (self, G->TRUE_, qstr::xmas_elf_jump1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_elf_jump1_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
 	// else sound(self, ad_CHAN_WEAPON, "xmas/elf/jump2.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::xmas_elf_jump2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_elf_jump2_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -432,7 +433,7 @@ static void ad_elf_leap3_act (Ent self)
 	// ad_ai_face();
 	qc::ad_ai_face (self);
 	// self.jump_flag = time + ad_MONAI_JUMPTIMEOUT; // Stop jumping so much
-	self.set (&qfields::jump_flag, G->time + G->VR_ATT_DAGGER_);
+	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPTIMEOUT);
 	// self.touch = ad_Elf_JumpTouch;
 	self.set (&qfields::touch, G->ad_Elf_JumpTouch);
 	// makevectors (self.angles);
@@ -444,7 +445,7 @@ static void ad_elf_leap3_act (Ent self)
 	// self.origin_z = self.origin_z + 4;
 	QSETF (self, fld::origin_z, 591804, self->origin.z + 4.0f);
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
+	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
 	self.set (&qfields::flags, t0);
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
@@ -488,7 +489,7 @@ void ad_elf_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 		// if (self.ad_pain_check == 1) ad_elf_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -528,13 +529,13 @@ void ad_elf_die ()
 		if (QI (t0))
 		{
 			// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-			qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 			// else
 			// sound (self, ad_CHAN_VOICE, self.ad_death_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_death_sound2.bits ())), 1.0f, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound2.bits ())), 1.0f, qk::ATTN_NORM);
 			// if (random() > 0.5) ad_elf_die1 ();
 		}
 		t0 = qbi::random () > 0.5f;
@@ -559,7 +560,7 @@ void ad_monster_xmas_elf ()
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -570,7 +571,7 @@ void ad_monster_xmas_elf ()
 	// self.ad_gib1mdl = "progs/xmas/gib_elfcane.mdl";// Candy Cane
 	self.set (&qfields::ad_gib1mdl, qstr::progs_xmas_gib_elfcane_mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
-	self.set (&qfields::ad_gib1sound, G->IID_ANTIGRAV_);
+	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// precache_model (self.ad_headmdl);    // Grinning Pointy Hat
@@ -632,7 +633,7 @@ void ad_monster_xmas_elf ()
 	// precache_sound (self.ad_death_sound2);
 	bi::precache_sound (self->ad_death_sound2);
 	// if (self.spawnflags & ad_MON_ELF_MAGIC) {
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_ELF_MAGIC) != 0.0f)
 	{
 		// if (self.health < 1) self.health = 75;
 		if (self->health < 1.0f)
@@ -678,12 +679,12 @@ void ad_monster_xmas_elf ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TINY;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, G->TRUE_);
+		self.set (&qfields::ad_bboxtype, 1.0f);
 	}
 	// self.ad_gibbed = ad_FALSE;    // Still in one peice
 	self.set (&qfields::ad_gibbed, 0.0f);
 	// self.ad_blockudeath = ad_TRUE;   // No humanoid death sound
-	self.set (&qfields::ad_blockudeath, G->TRUE_);
+	self.set (&qfields::ad_blockudeath, 1.0f);
 	// self.ad_pain_flinch = 10;    // Light pain threshold
 	self.set (&qfields::ad_pain_flinch, 10.0f);
 	// self.ad_steptype = ad_FS_TYPELIGHT;  // Very light feet
@@ -705,12 +706,12 @@ void ad_monster_xmas_elf ()
 	// if (self.ad_jumprange_x <= 0) self.ad_jumprange_x = ad_MONAI_JUMPELFNEAR;
 	if (self->ad_jumprange.x <= 0.0f)
 	{
-		QSETF (G->self, fld::ad_jumprange_x, 592121, G->VR_TD_FROM_);
+		QSETF (G->self, fld::ad_jumprange_x, 592121, qk::ad_MONAI_JUMPELFNEAR);
 	}
 	// if (self.ad_jumprange_y <= self.ad_jumprange_x) self.ad_jumprange_y = ad_MONAI_JUMPELFFAR;
 	if (self->ad_jumprange.y <= self->ad_jumprange.x)
 	{
-		QSETF (G->self, fld::ad_jumprange_y, 592127, G->MAX_CHARMER_DISTANCE_);
+		QSETF (G->self, fld::ad_jumprange_y, 592127, qk::ad_MONAI_JUMPELFFAR);
 	}
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
@@ -735,11 +736,11 @@ void ad_monster_xmas_elf ()
 	// self.ad_th_die = ad_elf_die;
 	self.set (&qfields::ad_th_die, G->ad_elf_die);
 	// self.ad_classtype = ad_CT_MONELF;
-	self.set (&qfields::ad_classtype, G->ad_CT_MONELF);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MONELF);
 	// self.ad_classgroup = ad_CG_XMAS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_XMAS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_XMAS);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	self.set (&qfields::ad_classmove, G->TRUE_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// ad_monster_start();
 	qc::ad_monster_start ();
 	// };
@@ -761,13 +762,13 @@ static constexpr game::Frame frames_ad_mon_xmas_elf[] = {
 	// ad/ad_mon_xmas_elf.qc:62
 	{fnum::ad_elf_walk1, 18, fnum::ad_elf_walk2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_walk (10.0f); }}, // $walk1
 	{fnum::ad_elf_walk2, 19, fnum::ad_elf_walk3, [] (Ent) { qc::ad_ai_walk (6.0f); }}, // $walk2
-	{fnum::ad_elf_walk3, 20, fnum::ad_elf_walk4, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (4.0f); }}, // $walk3
+	{fnum::ad_elf_walk3, 20, fnum::ad_elf_walk4, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (4.0f); }}, // $walk3
 	{fnum::ad_elf_walk4, 21, fnum::ad_elf_walk5, [] (Ent) { qc::ad_ai_walk (0.0f); }}, // $walk4
 	{fnum::ad_elf_walk5, 22, fnum::ad_elf_walk6, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk5
 	{fnum::ad_elf_walk6, 23, fnum::ad_elf_walk7, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk6
 	{fnum::ad_elf_walk7, 24, fnum::ad_elf_walk8, [] (Ent) { qc::ad_ai_walk (10.0f); }}, // $walk7
 	{fnum::ad_elf_walk8, 25, fnum::ad_elf_walk9, [] (Ent) { qc::ad_ai_walk (6.0f); }}, // $walk8
-	{fnum::ad_elf_walk9, 26, fnum::ad_elf_walk10, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (4.0f); }}, // $walk9
+	{fnum::ad_elf_walk9, 26, fnum::ad_elf_walk10, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (4.0f); }}, // $walk9
 	{fnum::ad_elf_walk10, 27, fnum::ad_elf_walk11, [] (Ent) { qc::ad_ai_walk (0.0f); }}, // $walk10
 	{fnum::ad_elf_walk11, 28, fnum::ad_elf_walk12, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk11
 	{fnum::ad_elf_walk12, 29, fnum::ad_elf_walk1, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk12
@@ -776,12 +777,12 @@ static constexpr game::Frame frames_ad_mon_xmas_elf[] = {
 	{fnum::ad_elf_run1, 8, fnum::ad_elf_run2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_run (1.0f); }}, // $skip1
 	{fnum::ad_elf_run2, 9, fnum::ad_elf_run3, [] (Ent) { qc::ad_ai_run (6.0f); }}, // $skip2
 	{fnum::ad_elf_run3, 10, fnum::ad_elf_run4, [] (Ent) { qc::ad_ai_run (20.0f); }}, // $skip3
-	{fnum::ad_elf_run4, 11, fnum::ad_elf_run5, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_run (12.0f); }}, // $skip4
+	{fnum::ad_elf_run4, 11, fnum::ad_elf_run5, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_run (12.0f); }}, // $skip4
 	{fnum::ad_elf_run5, 12, fnum::ad_elf_run6, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $skip5
 	{fnum::ad_elf_run6, 13, fnum::ad_elf_run7, [] (Ent) { qc::ad_ai_run (1.0f); }}, // $skip6
 	{fnum::ad_elf_run7, 14, fnum::ad_elf_run8, [] (Ent) { qc::ad_ai_run (6.0f); }}, // $skip7
 	{fnum::ad_elf_run8, 15, fnum::ad_elf_run9, [] (Ent) { qc::ad_ai_run (20.0f); }}, // $skip8
-	{fnum::ad_elf_run9, 16, fnum::ad_elf_run10, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_run (12.0f); }}, // $skip9
+	{fnum::ad_elf_run9, 16, fnum::ad_elf_run10, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_run (12.0f); }}, // $skip9
 	{fnum::ad_elf_run10, 17, fnum::ad_elf_run1, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $skip10
 
 	// ad/ad_mon_xmas_elf.qc:90
@@ -794,7 +795,7 @@ static constexpr game::Frame frames_ad_mon_xmas_elf[] = {
 	{fnum::ad_elf_slide7, 36, fnum::ad_elf_run1, [] (Ent) { qc::ad_ai_run (2.0f); }}, // $surprise7
 
 	// ad/ad_mon_xmas_elf.qc:127
-	{fnum::ad_elf_magic1, 48, fnum::ad_elf_magic2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->TRUE_, qstr::xmas_elf_magic_wav, 1.0f, G->TRUE_); }}, // $magic12
+	{fnum::ad_elf_magic1, 48, fnum::ad_elf_magic2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, qstr::xmas_elf_magic_wav, 1.0f, qk::ATTN_NORM); }}, // $magic12
 	{fnum::ad_elf_magic2, 47, fnum::ad_elf_magic3, [] (Ent self) { qc::ad_ai_face (self); }}, // $magic11
 	{fnum::ad_elf_magic3, 46, fnum::ad_elf_magic4, [] (Ent self) { qc::ad_ai_face (self); }}, // $magic10
 	{fnum::ad_elf_magic4, 45, fnum::ad_elf_magic5, [] (Ent self) { qc::ad_ai_face (self); }}, // $magic9
@@ -821,7 +822,7 @@ static constexpr game::Frame frames_ad_mon_xmas_elf[] = {
 	{fnum::ad_elf_leap4, 52, fnum::ad_elf_leap5}, // $jump4
 	{fnum::ad_elf_leap5, 53, fnum::ad_elf_leap6}, // $jump5
 	{fnum::ad_elf_leap6, 54, fnum::ad_elf_leap7, ad_elf_leap6_act}, // $jump6
-	{fnum::ad_elf_leap7, 55, fnum::ad_elf_leap8, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $jump7
+	{fnum::ad_elf_leap7, 55, fnum::ad_elf_leap8, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); }}, // $jump7
 	{fnum::ad_elf_leap8, 56, fnum::ad_elf_run1, [] (Ent self) { qc::ad_ai_resetangles (self); }}, // $jump8
 
 	// ad/ad_mon_xmas_elf.qc:261
@@ -837,7 +838,7 @@ static constexpr game::Frame frames_ad_mon_xmas_elf[] = {
 	{fnum::ad_elf_die3, 96, fnum::ad_elf_die4, [] (Ent) { qc::ad_monster_check_gib (); game::self ().set (&qfields::solid, 0.0f); }}, // $death3
 	{fnum::ad_elf_die4, 97, fnum::ad_elf_die5}, // $death4
 	{fnum::ad_elf_die5, 98, fnum::ad_elf_die6}, // $death5
-	{fnum::ad_elf_die6, 99, fnum::ad_elf_die7, [] (Ent self) { QCPP_VM (); qc::sound (self, G->TRUE_, Str (G->ad_GIB_SOUND_METALA), 1.0f, G->TRUE_); }}, // $death6
+	{fnum::ad_elf_die6, 99, fnum::ad_elf_die7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $death6
 	{fnum::ad_elf_die7, 100, fnum::ad_elf_die8}, // $death7
 	{fnum::ad_elf_die8, 101, fnum::ad_elf_die9, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $death8
 	{fnum::ad_elf_die9, 102, fnum::ad_elf_die9, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $death9

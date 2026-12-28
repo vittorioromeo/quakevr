@@ -1,6 +1,7 @@
 // vr_armedmon_ui.cpp -- the game code of QuakeC's vr_armedmon_ui.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "vr_armedkinds.h"
 #include "../vr/vr_agonesaw.hpp"
 #include "decls/vr.h"
@@ -187,17 +188,17 @@ Str VR_AM_UiWeaponName (float code)
 	// VR_AG_Decode(code);
 	qc::VR_AG_Decode (code);
 	// if(code == VR_AG_CODE_SHADOWAXE) { return "Shadow Axe"; }
-	if (code == G->VR_AG_CODE_SHADOWAXE_)
+	if (code == qk::VR_AG_CODE_SHADOWAXE)
 	{
 		return qstr::shadow_axe;
 	}
 	// if(code == VR_AG_CODE_WIDOWMAKER) { return "Widowmaker"; }
-	if (code == G->VR_AG_CODE_WIDOWMAKER_)
+	if (code == qk::VR_AG_CODE_WIDOWMAKER)
 	{
 		return qstr::widowmaker;
 	}
 	// if(code == VR_AG_CODE_PLASMAGUN) { return "Plasma Gun"; }
-	if (code == G->VR_AG_CODE_PLASMAGUN_)
+	if (code == qk::VR_AG_CODE_PLASMAGUN)
 	{
 		return qstr::plasma_gun;
 	}

@@ -1,6 +1,7 @@
 // cu_doors.cpp -- the game code of QuakeC's copper/cu_doors.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
@@ -137,9 +138,9 @@ void cu_door_blocked ()
 	// VR_CU_ShaftBlocked(other); // QVR: lift shafts kept clear (vr_copper_bridge.qc)
 	qc::VR_CU_ShaftBlocked (G->other);
 	// cu_T_Damage (other, self, self, self.dmg, cu_DMGTYPE_CRUSH);
-	qc::cu_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	qc::cu_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, qk::cu_DMGTYPE_CRUSH);
 	// if (self.wait >= 0 && !(self.spawnflags & cu_DOOR_CRUSHER))
-	if (E (G->self)->wait >= 0.0f && !(float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))
+	if (E (G->self)->wait >= 0.0f && !(float)((int)E (G->self)->spawnflags & (int)qk::cu_DOOR_CRUSHER))
 	{
 		// if (self.state == cu_STATE_DOWN)
 		if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
@@ -163,13 +164,13 @@ void cu_door_hit_top ()
 	const Ent self = game::self ();
 	int t0;
 	// sound (self, cu_CHAN_VOICE, self.noise1, 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.state = cu_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// cu_SUB_UseTargetsAlt(cu_target2);
 	qc::cu_SUB_UseTargetsAlt (fld::cu_target2);
 	// if (self.spawnflags & cu_DOOR_TOGGLE)
-	if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::DOOR_TOGGLE) != 0.0f)
 	{
 		// return;  // don't come down automatically
 		return;
@@ -189,11 +190,11 @@ void cu_door_hit_bottom ()
 	const FnFrame frame (fnum::cu_door_hit_bottom);
 	const Ent self = game::self ();
 	// sound (self, cu_CHAN_VOICE, self.noise1, 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.frame = self.skin;
 	self.set (&qfields::frame, self->skin);
 	// self.state = cu_STATE_BOTTOM;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// cu_SUB_UseTargetsAlt(cu_target4);
 	qc::cu_SUB_UseTargetsAlt (fld::cu_target4);
 	// }
@@ -206,19 +207,19 @@ void cu_door_go_down ()
 	const FnFrame frame (fnum::cu_door_go_down);
 	const Ent self = game::self ();
 	// sound (self, cu_CHAN_VOICE, self.noise2, 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 	// if (self.max_health)
 	if (self->max_health != 0.0f)
 	{
 		// self.takedamage = cu_DAMAGE_YES;
-		self.set (&qfields::takedamage, G->TRUE_);
+		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// self.health = self.max_health;
 		self.set (&qfields::health, self->max_health);
 	}
 	// self.state = cu_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_SUB_CalcMoveLight(self.pos2, self.pos1, self.speed2, cu_door_hit_bottom, cu_TRUE);
-	qc::cu_SUB_CalcMoveLight (self, self->pos2, self->pos1, self->speed2, G->cu_door_hit_bottom, G->TRUE_);
+	qc::cu_SUB_CalcMoveLight (self, self->pos2, self->pos1, self->speed2, G->cu_door_hit_bottom, 1.0f);
 	// cu_SUB_UseTargetsAlt(cu_target3);
 	qc::cu_SUB_UseTargetsAlt (fld::cu_target3);
 	// }
@@ -232,16 +233,16 @@ void cu_door_go_up ()
 	const Ent self = game::self ();
 	float t0;
 	// if (self.state == cu_STATE_UP)
-	if (self->state == G->VR_ATT_DAGGER_)
+	if (self->state == qk::STATE_UP)
 	{
 		// return;  // already going up
 		return;
 	}
 	// if (self.state == cu_STATE_TOP)
-	if (self->state == G->cVR_OffHand)
+	if (self->state == qk::STATE_TOP)
 	{
 		// if (self.spawnflags & cu_DOOR_TOGGLE)
-		if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::DOOR_TOGGLE) != 0.0f)
 		{
 			// return;  // don't come down automatically
 			return;
@@ -253,11 +254,11 @@ void cu_door_go_up ()
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, self.noise2, 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 	// self.state = cu_STATE_UP;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::STATE_UP);
 	// cu_SUB_CalcMoveLight(self.pos1, self.pos2, self.speed, cu_door_hit_top, cu_FALSE);
-	qc::cu_SUB_CalcMoveLight (self, self->pos1, self->pos2, self->speed, G->cu_door_hit_top, G->cVR_OffHand);
+	qc::cu_SUB_CalcMoveLight (self, self->pos1, self->pos2, self->speed, G->cu_door_hit_top, 0.0f);
 	// self.frame = !self.skin;
 	self.set (&qfields::frame, !self->skin);
 	// if (!cu_SUB_UseTargetsAlt(target))
@@ -289,10 +290,10 @@ void cu_door_fire ()
 	if (E (G->self)->items != 0.0f)
 	{
 		// sound (self, cu_CHAN_BODY, self.noise4, 1, cu_ATTN_NORM); // was chan_voice, door move sound was cutting it off
-		qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QI (E (G->self)->noise4.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_BODY, game::Str (QI (E (G->self)->noise4.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// if (!( self.spawnflags & cu_DOOR_TOGGLE ) )
-	if (!QI ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_)))
+	if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::DOOR_TOGGLE)))
 	{
 		// self.message = cu_string_null;  // no more message
 		game::self ().set (&qfields::message, G->cu_string_null);
@@ -303,10 +304,10 @@ void cu_door_fire ()
 	{
 		cu_oself = G->self.ofs ();
 		// if (self.state == cu_STATE_TOP || self.state == cu_STATE_UP )
-		t0 = QI (E (G->self)->state == G->cVR_OffHand);
+		t0 = QI (E (G->self)->state == qk::STATE_TOP);
 		if (!t0)
 		{
-			t1 = E (G->self)->state == G->VR_ATT_DAGGER_;
+			t1 = E (G->self)->state == qk::STATE_UP;
 		}
 		if (QF (t0) || t1)
 		{
@@ -330,15 +331,15 @@ void cu_door_fire ()
 	}
 	cu_starte = G->self.ofs ();
 	// if ( !( self.spawnflags & cu_DOOR_TOGGLE ) ||
-	t0 = QI (!(float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_));
+	t0 = QI (!(float)((int)E (G->self)->spawnflags & (int)qk::DOOR_TOGGLE));
 	if (!t0)
 	{
 		// ( self.spawnflags & cu_DOOR_TOGGLE && (self.state == cu_STATE_BOTTOM || (self.state == cu_STATE_DOWN && mapname != "udob4" ) ) ) )
-		t1 = (float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_);
+		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::DOOR_TOGGLE);
 		t2 = t1 != 0.0f;
 		if (QI (t2))
 		{
-			t2 = E (G->self)->state == G->TRUE_ ||
+			t2 = E (G->self)->state == qk::STATE_BOTTOM ||
 			     ((E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && QCPP_SNE (G->mapname, qstr::udob4));
 		}
 		t1 = t1 && t2;
@@ -367,12 +368,12 @@ void cu_door_use ()
 	const FnFrame frame (fnum::cu_door_use);
 	const Ent self = game::self ();
 	// if (self.cu_customflags & cu_CFL_LOCKED) return;
-	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
 		return;
 	}
 	// if (!( self.spawnflags & cu_DOOR_TOGGLE ) )
-	if (!QI ((float)((int)self->spawnflags & (int)G->FL_MONSTER_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::DOOR_TOGGLE)))
 	{
 		// self.message = cu_string_null;   // door message are for touch only
 		self.set (&qfields::message, G->cu_string_null);
@@ -400,7 +401,7 @@ void cu_door_trigger_touch ()
 		return;
 	}
 	// if (other.movetype == cu_MOVETYPE_NOCLIP) return;
-	if (E (G->other)->movetype == G->FL_CLIENT_)
+	if (E (G->other)->movetype == qk::MOVETYPE_NOCLIP)
 	{
 		return;
 	}
@@ -410,7 +411,7 @@ void cu_door_trigger_touch ()
 		return;
 	}
 	// if (other.flags & cu_FL_MONSTER && other.enemy == world && other.goalentity == world) return;
-	t0 = (float)((int)E (G->other)->flags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -497,7 +498,7 @@ void cu_door_touch ()
 	t0 = QCPP_SNE (E (G->self)->message, G->cu_string_null);
 	if (QI (t0))
 	{
-		t1 = QI (E (G->self)->state == G->TRUE_);
+		t1 = QI (E (G->self)->state == qk::STATE_BOTTOM);
 	}
 	t0 = t0 && QF (t1);
 	if (QI (t0))
@@ -509,7 +510,7 @@ void cu_door_touch ()
 		// centerprint (other, self.message);
 		qc::centerprint (G->other, game::Str (QI (E (G->self)->message.bits ())));
 		// sound (other, cu_CHAN_VOICE, self.noise3, 1, cu_ATTN_NORM);
-		qc::sound (G->other, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise3.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->other, qk::CHAN_VOICE, game::Str (QI (E (G->self)->noise3.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// if (!self.items)
 	if (!QI (E (G->self)->items))
@@ -523,25 +524,25 @@ void cu_door_touch ()
 	t0 = t0 != QF (t1);
 	if (!QI (t0))
 	{
-		t1 = QI ((float)((int)E (G->self)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		t1 = QI ((float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_LOCKED));
 	}
 	if (t0 || QF (t1))
 	{
 		// centerprint (other, self.owner.message);
 		qc::centerprint (G->other, game::Str (QI (E (E (G->self)->owner)->message.bits ())));
 		// sound (self, cu_CHAN_VOICE, self.noise3, 1, cu_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise3.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->noise3.bits ())), 1.0f, qk::ATTN_NORM);
 		// return;
 		return;
 	}
 	// if (self.items & cu_IT_KEY1)
-	if ((float)((int)E (G->self)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
+	if ((float)((int)E (G->self)->items & (int)qk::IT_KEY1) != 0.0f)
 	{
 		// cu_key_take_silver(other);
 		qc::cu_key_take_silver (G->other);
 		// else if (self.items & cu_IT_KEY2)
 	}
-	else if ((float)((int)E (G->self)->items & (int)G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f)
+	else if ((float)((int)E (G->self)->items & (int)qk::IT_KEY2) != 0.0f)
 	{
 		// cu_key_take_gold(other);
 		qc::cu_key_take_gold (G->other);
@@ -627,19 +628,19 @@ void cu_door_lock_do (Ent cu_d)
 	float t0, t2;
 	int cu_e, t1;
 	// if (cu_d.cu_customflags & cu_CFL_LOCKED)
-	if ((float)((int)E (cu_d)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)E (cu_d)->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
 		// return;
 		return;
 	}
 	// cu_d.cu_customflags = cu_d.cu_customflags | cu_CFL_LOCKED;
 	t1 = QCPP_ADDRESS (cu_d, fld::cu_customflags, 800339);
-	QCPP_STOREP (t1, QI ((float)((int)E (cu_d)->cu_customflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)));
+	QCPP_STOREP (t1, QI ((float)((int)E (cu_d)->cu_customflags | (int)qk::cu_CFL_LOCKED)));
 	// if (cu_d.state != cu_STATE_BOTTOM && !(cu_d.spawnflags & cu_DOOR_TOGGLE || cu_d.wait == -1))
-	t0 = E (cu_d)->state != G->TRUE_;
+	t0 = E (cu_d)->state != qk::STATE_BOTTOM;
 	if (QI (t0))
 	{
-		t1 = QI ((float)((int)E (cu_d)->spawnflags & (int)G->FL_MONSTER_));
+		t1 = QI ((float)((int)E (cu_d)->spawnflags & (int)qk::DOOR_TOGGLE));
 		t2 = QF (t1) != 0.0f;
 		if (!QI (t2))
 		{
@@ -684,18 +685,18 @@ void cu_door_unlock_do (Ent cu_d)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_door_unlock_do);
 	// if (!(cu_d.cu_customflags & cu_CFL_LOCKED))
-	if (!QI ((float)((int)E (cu_d)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
+	if (!QI ((float)((int)E (cu_d)->cu_customflags & (int)qk::cu_CFL_LOCKED)))
 	{
 		// return;
 		return;
 	}
 	// cu_d.cu_customflags = cu_not(cu_d.cu_customflags, cu_CFL_LOCKED);
-	cu_d.set (&qfields::cu_customflags, qc::cu_not (E (cu_d)->cu_customflags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	cu_d.set (&qfields::cu_customflags, qc::cu_not (E (cu_d)->cu_customflags, qk::cu_CFL_LOCKED));
 	// if (cu_d.max_health)
 	if (E (cu_d)->max_health != 0.0f)
 	{
 		// cu_d.takedamage = cu_DAMAGE_YES;
-		cu_d.set (&qfields::takedamage, G->TRUE_);
+		cu_d.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// cu_d.health = cu_d.max_health;
 		cu_d.set (&qfields::health, E (cu_d)->max_health);
 		// }
@@ -734,7 +735,7 @@ float cu_door_getslocked (Ent cu_d)
 		if (!cu_t)
 			break;
 		// cu_found = cu_TRUE;
-		cu_found = G->TRUE_;
+		cu_found = 1.0f;
 		// if (cu_t.classname != "target_lock") return cu_FALSE;
 		if (QI (QCPP_SNE (E (cu_t)->classname, qstr::target_lock)))
 		{
@@ -753,7 +754,7 @@ float cu_door_getslocked (Ent cu_d)
 		if (!cu_t)
 			break;
 		// cu_found = cu_TRUE;
-		cu_found = G->TRUE_;
+		cu_found = 1.0f;
 		// if (cu_t.classname != "target_lock") return cu_FALSE;
 		if (QI (QCPP_SNE (E (cu_t)->classname, qstr::target_lock)))
 		{
@@ -772,7 +773,7 @@ float cu_door_getslocked (Ent cu_d)
 		if (!cu_t)
 			break;
 		// cu_found = cu_TRUE;
-		cu_found = G->TRUE_;
+		cu_found = 1.0f;
 		// if (cu_t.classname != "target_lock") return cu_FALSE;
 		if (QI (QCPP_SNE (E (cu_t)->classname, qstr::target_lock)))
 		{
@@ -791,7 +792,7 @@ float cu_door_getslocked (Ent cu_d)
 		if (!cu_t)
 			break;
 		// cu_found = cu_TRUE;
-		cu_found = G->TRUE_;
+		cu_found = 1.0f;
 		// if (cu_t.classname != "target_lock") return cu_FALSE;
 		if (QI (QCPP_SNE (E (cu_t)->classname, qstr::target_lock)))
 		{
@@ -817,7 +818,7 @@ Ent cu_door_spawn_field (Ent self, glm::vec3 cu_fmins, glm::vec3 cu_fmaxs)
 	// cu_trigger.movetype = cu_MOVETYPE_NONE;
 	Ent (cu_trigger).set (&qfields::movetype, 0.0f);
 	// cu_trigger.solid = cu_SOLID_TRIGGER;
-	Ent (cu_trigger).set (&qfields::solid, G->TRUE_);
+	Ent (cu_trigger).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// cu_trigger.owner = self;
 	Ent (cu_trigger).set (&qfields::owner, self);
 	// cu_trigger.touch = cu_door_trigger_touch;
@@ -847,7 +848,7 @@ void cu_door_finalize (glm::vec3 cu_cmins, glm::vec3 cu_cmaxs)
 	do
 	{
 		frame.loop ();
-		if ((float)((int)E (cu_t)->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)E (cu_t)->spawnflags & (int)qk::DOOR_START_OPEN) != 0.0f)
 		{
 			// setorigin (cu_t, cu_t.pos2);
 			bi::setorigin (Ent (cu_t), E (cu_t)->pos2);
@@ -875,24 +876,24 @@ void cu_door_finalize (glm::vec3 cu_cmins, glm::vec3 cu_cmaxs)
 		self.set (&qfields::style, self->style * -1.0f);
 		// self.cu_customflags |= cu_CFL_INVLIGHT;
 		t1 = QCPP_ADDRESS (G->self, fld::cu_customflags, 800527);
-		QCPP_STOREP (t1, QI ((float)((int)self->cu_customflags | (int)G->TRUE_)));
+		QCPP_STOREP (t1, QI ((float)((int)self->cu_customflags | (int)qk::cu_CFL_INVLIGHT)));
 	}
 	// if (self.spawnflags & cu_DOOR_START_OPEN)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::DOOR_START_OPEN) != 0.0f)
 	{
 		// if (self.cu_customflags & cu_CFL_INVLIGHT)
-		if ((float)((int)self->cu_customflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_INVLIGHT) != 0.0f)
 		{
 			// self.cu_customflags -= cu_CFL_INVLIGHT;
 			t1 = QCPP_ADDRESS (G->self, fld::cu_customflags, 800539);
-			QCPP_STOREP (t1, QI (self->cu_customflags - G->TRUE_));
+			QCPP_STOREP (t1, QI (self->cu_customflags - qk::cu_CFL_INVLIGHT));
 			// else
 			// self.cu_customflags |= cu_CFL_INVLIGHT;
 		}
 		else
 		{
 			t1 = QCPP_ADDRESS (G->self, fld::cu_customflags, 800544);
-			QCPP_STOREP (t1, QI ((float)((int)self->cu_customflags | (int)G->TRUE_)));
+			QCPP_STOREP (t1, QI ((float)((int)self->cu_customflags | (int)qk::cu_CFL_INVLIGHT)));
 			// cu_bmodel_lightstyle(self, 1);
 		}
 	}
@@ -910,7 +911,7 @@ void cu_door_finalize (glm::vec3 cu_cmins, glm::vec3 cu_cmaxs)
 		t0 = !qc::cu_door_getslocked (G->self);
 		if (!QI (t0))
 		{
-			t1 = QI ((float)((int)self->spawnflags & (int)G->FL_MONSTER_));
+			t1 = QI ((float)((int)self->spawnflags & (int)qk::DOOR_TOGGLE));
 		}
 		if (t0 || QF (t1))
 		{
@@ -921,10 +922,10 @@ void cu_door_finalize (glm::vec3 cu_cmins, glm::vec3 cu_cmaxs)
 	}
 	self.set (&qfields::cu_trigger_field, qc::cu_door_spawn_field (self, cu_cmins, cu_cmaxs));
 	// if (self.cu_customflags & cu_CFL_LOCKED)
-	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
 		// cu_door_lock(cu_FALSE);
-		qc::cu_door_lock (G->cVR_OffHand);
+		qc::cu_door_lock (0.0f);
 	}
 	// }
 }
@@ -939,7 +940,7 @@ float cu_door_can_link (Ent cu_door, Ent cu_master)
 	// if (cu_door == cu_master) return cu_TRUE; // first door
 	if (cu_door == cu_master)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if (cu_door.enemy) return cu_FALSE; // already linked
 	if (E (cu_door)->enemy)
@@ -947,7 +948,7 @@ float cu_door_can_link (Ent cu_door, Ent cu_master)
 		return 0.0f;
 	}
 	// if (cu_door.spawnflags & cu_DOOR_DONT_LINK) return cu_FALSE; // will finalize itself later
-	if ((float)((int)E (cu_door)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (cu_door)->spawnflags & (int)qk::DOOR_DONT_LINK) != 0.0f)
 	{
 		return 0.0f;
 	}
@@ -981,7 +982,7 @@ float cu_door_can_link (Ent cu_door, Ent cu_master)
 		return 0.0f;
 	}
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_doors.qc:479
@@ -999,7 +1000,7 @@ void cu_door_link ()
 		return;
 	}
 	// if (self.spawnflags & cu_DOOR_DONT_LINK)
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::DOOR_DONT_LINK) != 0.0f)
 	{
 		// self.owner = self.enemy = self;
 		game::self ().set (&qfields::enemy, G->self);
@@ -1157,7 +1158,7 @@ void cu_door_key_init (Ent self)
 	if (QCPP_SEQ (self->message, G->cu_string_null))
 	{
 		// if (self.items & cu_IT_KEY1)
-		if ((float)((int)self->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
+		if ((float)((int)self->items & (int)qk::IT_KEY1) != 0.0f)
 		{
 			// if (world.worldtype == 2)
 			switch (qcpp_case (E (G->world)->worldtype))
@@ -1179,7 +1180,7 @@ void cu_door_key_init (Ent self)
 			}
 			// else if (self.items & cu_IT_KEY2)
 		}
-		else if ((float)((int)self->items & (int)G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f)
+		else if ((float)((int)self->items & (int)qk::IT_KEY2) != 0.0f)
 		{
 			// if (world.worldtype == 2)
 			switch (qcpp_case (E (G->world)->worldtype))
@@ -1427,18 +1428,18 @@ void cu_func_door ()
 		self.set (&qfields::lip, 8.0f);
 	}
 	// if (self.spawnflags & cu_DOOR_SILVER_KEY)
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::DOOR_SILVER_KEY) != 0.0f)
 	{
 		// self.items = cu_IT_KEY1;
-		self.set (&qfields::items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
+		self.set (&qfields::items, qk::IT_KEY1);
 		// self.wait = -1;
 		self.set (&qfields::wait, -1.0f);
 		// else if (self.spawnflags & cu_DOOR_GOLD_KEY)
 	}
-	else if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)qk::DOOR_GOLD_KEY) != 0.0f)
 	{
 		// self.items = cu_IT_KEY2;
-		self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_BUSY_);
+		self.set (&qfields::items, qk::IT_KEY2);
 		// self.wait = -1;
 		self.set (&qfields::wait, -1.0f);
 	}
@@ -1472,9 +1473,9 @@ void cu_func_door_spawn ()
 	int t0;
 	glm::vec3 v0;
 	// self.solid = cu_SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = cu_MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setorigin (self, self.origin);
 	bi::setorigin (G->self, self->origin);
 	// setmodel (self, self.model);
@@ -1502,12 +1503,12 @@ void cu_func_door_spawn ()
 		self.set (&qfields::pos2, v0);
 		// self.state = cu_STATE_BOTTOM;
 	}
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// if (self.health)
 	if (self->health != 0.0f)
 	{
 		// self.takedamage = cu_DAMAGE_YES;
-		self.set (&qfields::takedamage, G->TRUE_);
+		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// self.cu_th_die = cu_door_killed;
 		self.set (&qfields::cu_th_die, G->cu_door_killed);
 	}
@@ -1520,7 +1521,7 @@ void cu_func_door_spawn ()
 	// self.cu_lock = cu_door_lock;
 	self.set (&qfields::cu_lock, G->cu_door_lock);
 	// if (self.spawnflags & cu_DOOR_DONT_LINK)
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::DOOR_DONT_LINK) != 0.0f)
 	{
 		// self.owner = self.enemy = self;
 		self.set (&qfields::enemy, G->self);
@@ -1558,7 +1559,7 @@ void cu_secretdoor_use ()
 	// cu_SUB_UseTargetsSilent();    // fire all targets / killtargets
 	qc::cu_SUB_UseTargetsSilent ();
 	// if (!(self.spawnflags & cu_SECRET_NO_SHOOT))
-	if (!QI ((float)((int)self->spawnflags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::SECRET_NO_SHOOT)))
 	{
 		// self.takedamage = cu_DAMAGE_NO;
 		self.set (&qfields::takedamage, 0.0f);
@@ -1652,7 +1653,7 @@ void cu_secret_shadowmonitor_go (Ent self)
 		// cu_opac = 1;
 		cu_opac = 1.0f;
 		// cu_done = cu_TRUE;
-		cu_done = G->TRUE_;
+		cu_done = 1.0f;
 		// else if (cu_o.think == cu_SUB_Null)
 	}
 	else if (E (cu_o)->think == G->cu_SUB_Null)
@@ -1663,7 +1664,7 @@ void cu_secret_shadowmonitor_go (Ent self)
 		if (E (cu_o)->wait == -1.0f)
 		{
 			// cu_done = cu_TRUE;
-			cu_done = G->TRUE_;
+			cu_done = 1.0f;
 		}
 		// else if (cu_o.think == cu_secretdoor_move4)
 	}
@@ -1707,12 +1708,12 @@ void cu_secretdoor_move0 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_secretdoor_move0);
 	// self.state = cu_STATE_UP;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::STATE_UP);
 	// if (self.noise1 != cu_string_null)
 	if (QI (QCPP_SNE (self->noise1, G->cu_string_null)))
 	{
 		// sound(self, cu_CHAN_VOICE, self.noise1, 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	}
 	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
@@ -1722,7 +1723,7 @@ void cu_secretdoor_move0 (Ent self)
 	if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
 	{
 		// sound(self, cu_CHAN_VOICE, self.noise2, 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 	}
 	// }
 }
@@ -1740,7 +1741,7 @@ void cu_secretdoor_move1 (Ent self)
 	if (QI (QCPP_SNE (self->noise3, G->cu_string_null)))
 	{
 		// sound(self, cu_CHAN_VOICE, self.noise3, 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 	}
 	// }
 }
@@ -1754,10 +1755,10 @@ void cu_secretdoor_move2 (Ent self)
 	if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
 	{
 		// sound(self, cu_CHAN_VOICE, self.noise2, 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 	}
 	// cu_SUB_CalcMoveLight(self.dest1, self.cu_dest2, self.speed2, cu_secretdoor_move3, cu_FALSE);
-	qc::cu_SUB_CalcMoveLight (self, self->dest1, self->cu_dest2, self->speed2, G->cu_secretdoor_move3, G->cVR_OffHand);
+	qc::cu_SUB_CalcMoveLight (self, self->dest1, self->cu_dest2, self->speed2, G->cu_secretdoor_move3, 0.0f);
 	// }
 }
 
@@ -1774,10 +1775,10 @@ void cu_secretdoor_move3 (Ent self)
 	if (QI (QCPP_SNE (self->noise3, G->cu_string_null)))
 	{
 		// sound(self, cu_CHAN_VOICE, self.noise3, 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 	}
 	// if (!(self.spawnflags & cu_SECRET_OPEN_ONCE) || self.wait > 0)
-	t0 = QI (!(float)((int)self->spawnflags & (int)G->TRUE_));
+	t0 = QI (!(float)((int)self->spawnflags & (int)qk::SECRET_OPEN_ONCE));
 	if (!t0)
 	{
 		t1 = self->wait > 0.0f;
@@ -1808,10 +1809,10 @@ void cu_secretdoor_move4 (Ent self)
 	if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
 	{
 		// sound(self, cu_CHAN_VOICE, self.noise2, 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 	}
 	// cu_SUB_CalcMoveLight(self.cu_dest2, self.dest1, self.speed2, cu_secretdoor_move5, cu_TRUE);
-	qc::cu_SUB_CalcMoveLight (self, self->cu_dest2, self->dest1, self->speed2, G->cu_secretdoor_move5, G->TRUE_);
+	qc::cu_SUB_CalcMoveLight (self, self->cu_dest2, self->dest1, self->speed2, G->cu_secretdoor_move5, 1.0f);
 	// }
 }
 
@@ -1828,7 +1829,7 @@ void cu_secretdoor_move5 (Ent self)
 	if (QI (QCPP_SNE (self->noise3, G->cu_string_null)))
 	{
 		// sound(self, cu_CHAN_VOICE, self.noise3, 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 	}
 	// }
 }
@@ -1842,7 +1843,7 @@ void cu_secretdoor_move6 (Ent self)
 	if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
 	{
 		// sound(self, cu_CHAN_VOICE, self.noise2, 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 	}
 	// cu_SUB_CalcMove(self.oldorigin, self.speed, cu_secretdoor_done);
 	qc::cu_SUB_CalcMove (self, self->oldorigin, self->speed, G->cu_secretdoor_done);
@@ -1857,21 +1858,21 @@ void cu_secretdoor_done (Ent self)
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	int t0;
 	// self.state = cu_STATE_BOTTOM;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// self.cu_think1 = cu_SUB_Null;
 	self.set (&qfields::cu_think1, G->cu_SUB_Null);
 	// if (!self.targetname || self.spawnflags & cu_SECRET_YES_SHOOT)
 	t0 = QI (QCPP_SNOT (self->targetname));
 	if (!t0)
 	{
-		t1 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		t1 = (float)((int)self->spawnflags & (int)qk::SECRET_YES_SHOOT);
 	}
 	if (QF (t0) || t1)
 	{
 		// self.health = self.max_health;
 		self.set (&qfields::health, self->max_health);
 		// self.takedamage = cu_DAMAGE_YES;
-		self.set (&qfields::takedamage, G->TRUE_);
+		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// self.cu_th_pain = cu_secretdoor_pain;
 		self.set (&qfields::cu_th_pain, G->cu_secretdoor_pain);
 	}
@@ -1879,7 +1880,7 @@ void cu_secretdoor_done (Ent self)
 	if (QI (QCPP_SNE (self->noise3, G->cu_string_null)))
 	{
 		// sound(self, cu_CHAN_VOICE, self.noise3, 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 	}
 	// }
 }
@@ -1898,7 +1899,7 @@ void cu_secret_blocked ()
 	// self.cu_attack_finished = time + 0.5;
 	game::self ().set (&qfields::cu_attack_finished, G->time + 0.5f);
 	// cu_T_Damage (other, self, self, self.dmg, cu_DMGTYPE_CRUSH);
-	qc::cu_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	qc::cu_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, qk::cu_DMGTYPE_CRUSH);
 	// }
 }
 
@@ -1928,7 +1929,7 @@ void cu_secret_touch (Ent self)
 		// centerprint (other, self.message);
 		qc::centerprint (G->other, self->message);
 		// sound (other, cu_CHAN_BODY, self.noise4, 1, cu_ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->noise4, 1.0f, G->TRUE_);
+		qc::sound (G->other, qk::CHAN_BODY, self->noise4, 1.0f, qk::ATTN_NORM);
 	}
 	// }
 }
@@ -1945,13 +1946,13 @@ void cu_secret_door_moves (Ent self)
 		// makevectors(self.mangle);
 		bi::makevectors (self->mangle);
 		// if (self.spawnflags & cu_SECRET_1ST_LEFT)
-		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::SECRET_1ST_LEFT) != 0.0f)
 		{
 			// cu_firstmove = v_right * -1;
 			cu_firstmove = G->v_right * -1.0f;
 			// else if (self.spawnflags & cu_SECRET_1ST_DOWN)
 		}
-		else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		else if ((float)((int)self->spawnflags & (int)qk::SECRET_1ST_DOWN) != 0.0f)
 		{
 			// cu_firstmove = v_up * -1;
 			cu_firstmove = G->v_up * -1.0f;
@@ -2155,9 +2156,9 @@ void cu_func_door_secret (Ent self)
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.solid = cu_SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = cu_MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// setorigin (self, self.origin);
@@ -2178,7 +2179,7 @@ void cu_func_door_secret (Ent self)
 		QCPP_STOREP (t1, QI (self->speed));
 	}
 	// if (self.spawnflags & cu_SECRET_OPEN_ONCE) self.wait = -1;
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::SECRET_OPEN_ONCE) != 0.0f)
 	{
 		self.set (&qfields::wait, -1.0f);
 	}
@@ -2194,7 +2195,7 @@ void cu_func_door_secret (Ent self)
 		self.set (&qfields::style, self->style * -1.0f);
 		// self.cu_customflags |= cu_CFL_INVLIGHT;
 		t1 = QCPP_ADDRESS (self, fld::cu_customflags, 801619);
-		QCPP_STOREP (t1, QI ((float)((int)self->cu_customflags | (int)G->TRUE_)));
+		QCPP_STOREP (t1, QI ((float)((int)self->cu_customflags | (int)qk::cu_CFL_INVLIGHT)));
 	}
 	// cu_bmodel_lightstyle(self, 1);
 	qc::cu_bmodel_lightstyle (self, 1.0f);
@@ -2204,7 +2205,7 @@ void cu_func_door_secret (Ent self)
 	t0 = QCPP_SNOT (self->targetname);
 	if (!QI (t0))
 	{
-		t1 = QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		t1 = QI ((float)((int)self->spawnflags & (int)qk::SECRET_YES_SHOOT));
 	}
 	if (t0 || QF (t1))
 	{
@@ -2217,7 +2218,7 @@ void cu_func_door_secret (Ent self)
 		// self.max_health = self.health;
 		self.set (&qfields::max_health, self->health);
 		// self.takedamage = cu_DAMAGE_YES;
-		self.set (&qfields::takedamage, G->TRUE_);
+		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// self.cu_th_pain = cu_secretdoor_pain;
 		self.set (&qfields::cu_th_pain, G->cu_secretdoor_pain);
 		// self.cu_th_die = cu_secretdoor_use;

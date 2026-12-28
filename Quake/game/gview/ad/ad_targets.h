@@ -20,36 +20,9 @@ struct qgv_ad_ad_targets
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[1];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[4];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[2];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[17];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[16];
-	float SVC_KILLEDMONSTER_; // 673
-	int _674[1];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[20];
-	float IID_CELLS_; // 697
-	int _698[6];
-	float IID_ANTIGRAV_; // 704
-	int _705[23189];
+	int _634[23260];
 	game::Ent ad_newmis; // 23894
 	game::Ent ad_activator; // 23895
 	int _23896[128];
@@ -67,9 +40,7 @@ struct qgv_ad_ad_targets
 	int _24067[1];
 	float ad_ext_dprain; // 24068
 	float ad_ext_dpsnow; // 24069
-	int _24070[616];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[137];
+	int _24070[754];
 	int ad_SOUND_EMPTY; // 24824
 	int ad_MODEL_EMPTY; // 24825
 	int _24826[17];
@@ -86,34 +57,7 @@ struct qgv_ad_ad_targets
 	int ad_SBURST_POISON; // 24966
 	int _24967[1];
 	int ad_SBURST_SMOKE; // 24968
-	int _24969[112];
-	float ad_CG_TEMPENT; // 25081
-	int _25082[2];
-	float ad_CG_TARGETS; // 25084
-	int _25085[25];
-	float ad_CT_TARGETNUMBER; // 25110
-	int _25111[240];
-	float ad_CT_TRIGRELAY; // 25351
-	int _25352[2];
-	float ad_CT_TRIGCOUNT; // 25354
-	float ad_CT_TRIGTIMER; // 25355
-	float ad_CR_TRIGENG; // 25356
-	float ad_CT_TRIGPLAYPART; // 25357
-	int _25358[7];
-	float ad_CT_TRIGEXPLODE; // 25365
-	int _25366[2];
-	float ad_CT_TRIGLIGHTSTYLE; // 25368
-	int _25369[13];
-	float ad_CT_TRIGSKYBOX; // 25382
-	float ad_CT_TRIGITEMFLAG; // 25383
-	float ad_CT_TRIGCLMSG; // 25384
-	float ad_CT_TRIGCDTRACK; // 25385
-	int _25386[4];
-	float ad_CT_TRIGMONMOVE; // 25390
-	int _25391[2];
-	float ad_CT_TRIGMONKILL; // 25393
-	float ad_CT_TRIGMONATT; // 25394
-	int _25395[97];
+	int _24969[523];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[1716];
 	int ad_light_style_str[64]; // 27209

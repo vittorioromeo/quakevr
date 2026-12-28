@@ -1,6 +1,7 @@
 // vr_bayonet.cpp -- the game code of QuakeC's vr_bayonet.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_wpnholster.h"
@@ -65,7 +66,7 @@ void vr_bayonet (Ent self)
 	// setmodel(self, "progs/bayonet.mdl");
 	bi::setmodel (self, qstr::progs_bayonet_mdl);
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
-	bi::traceline (self->origin + glm::vec3 (0.0f, 0.0f, 1.0f), self->origin - glm::vec3 (0.0f, 0.0f, 128.0f), G->TRUE_, self);
+	bi::traceline (self->origin + glm::vec3 (0.0f, 0.0f, 1.0f), self->origin - glm::vec3 (0.0f, 0.0f, 128.0f), 1.0f, self);
 	// setorigin(self, trace_endpos + '0 0 0.5');
 	bi::setorigin (self, G->trace_endpos + glm::vec3 (0.0f, 0.0f, 0.5f));
 	// self.angles = '0 0 90' + self.angles_y * '0 1 0'; // on its side: the blade flat
@@ -76,19 +77,18 @@ void vr_bayonet (Ent self)
 	// self.classname = "vr_bayonet";
 	self.set (&qfields::classname, qstr::vr_bayonet);
 	// self.movetype = MOVETYPE_TOSS;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.solid = SOLID_NOT_BUT_TOUCHABLE;
-	self.set (&qfields::solid, G->AID_LAVA_NAILS_);
+	self.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// self.flags = self.flags | FL_FORCEGRABBABLE | FL_EASYHANDTOUCH;
 	self.set (&qfields::flags,
-	          (float)((int)(float)((int)self->flags | (int)G->FL_FORCEGRABBABLE_) |
-	                  (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+	          (float)((int)(float)((int)self->flags | (int)qk::FL_FORCEGRABBABLE) | (int)qk::FL_EASYHANDTOUCH));
 	// self.touch = forcegrabbable_touch; // thrown hard, it hurts what it hits as a thrown prop does
 	self.set (&qfields::touch, G->forcegrabbable_touch);
 	// self.handtouch = SUB_Null;         // nothing to take (VR_Carry_Setup keeps it as carry_use)
 	self.set (&qfields::handtouch, G->SUB_Null);
 	// self.throwhit = QVR_THROWHIT_HIT;
-	self.set (&qfields::throwhit, G->TRUE_);
+	self.set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	// self.owner = world;
 	self.set (&qfields::owner, G->world);
 	// SetThrownWeaponDealDamage(self, FALSE);
@@ -98,7 +98,7 @@ void vr_bayonet (Ent self)
 	// looseBlade)
 	qc::SetThrownWeaponDealDamage (self, 1.0f);
 	// SetThrownWeaponDisappearOnHit(self, FALSE);
-	qc::SetThrownWeaponDisappearOnHit (self, G->cVR_OffHand);
+	qc::SetThrownWeaponDisappearOnHit (self, 0.0f);
 	// VR_Carry_Setup(self); // carried, nudged, thrown; a rigid body (vr_rigid 1)
 	qc::VR_Carry_Setup (self);
 	// sysbayonet (B Embed 9/12): its own record (.weaponinst, a weapon record of no weapon): its id keys its blood (the

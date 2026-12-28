@@ -10,22 +10,9 @@ struct qgv_vr_wornpack
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[5];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[597];
-	float QVR_WORNPACK_; // 1233
-	float QVR_WORNPACK_AT_; // 1234
-	int _1235[1389];
+	int _634[1990];
 	float cvarh_vr_foegrab_lift_time; // 2624
 	int _2625[1110];
 	float cvarh_vr_worn_backpack_debug; // 3735
@@ -56,18 +43,12 @@ struct qgv_vr_wornpack
 	game::Fn backpack_think; // 5511
 	int _5512[2];
 	game::Fn SUB_Null; // 5514
-	int _5515[963];
-	float VR_MELEE_RELOAD_FROM_; // 6478
-	int _6479[7];
-	float VR_COUNTER_PULSE_EVERY_; // 6486
-	int _6487[9424];
+	int _5515[10396];
 	glm::vec3 vr_hr_at; // 15911
 	int _15914[20734];
 	float vr_am_loot_aid; // 36648
 	float vr_am_loot_n; // 36649
-	int _36650[607];
-	float VR_AGP_SAW_REACH_R_; // 37257
-	int _37258[947];
+	int _36650[1555];
 	int VR_WP_RIP_SOUND_; // 38205
 	int _38206[4];
 	game::Fn VR_WP_Think; // 38210

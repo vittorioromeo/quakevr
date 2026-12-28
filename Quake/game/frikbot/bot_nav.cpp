@@ -1,6 +1,7 @@
 // bot_nav.cpp -- the game code of QuakeC's frikbot/bot_nav.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/frikbot.h"
 #include "gview/frikbot/bot_nav.h"
 #include "game_fields.h"
@@ -261,7 +262,7 @@ float BotNav_Needs (Ent self, Ent g_)
 	float t1 = F (77501); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!(g.flags & FL_ITEM))
-	if (!QI ((float)((int)E (g_)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_)))
+	if (!QI ((float)((int)E (g_)->flags & (int)qk::FL_ITEM)))
 	{
 		// return FALSE;
 		return 0.0f;
@@ -271,7 +272,7 @@ float BotNav_Needs (Ent self, Ent g_)
 	if (QI (t0))
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return (self.health < 60 && (substring(g.classname, 0, 11) == "item_health" || substring(g.classname, 0, 10) == "item_armor"));
 	t0 = self->health < 60.0f;
@@ -377,7 +378,7 @@ float BotNav_Take (Ent self, Ent g_, float why, float route)
 	// self.vr_botnav_left = 100000;
 	self.set (&qfields::vr_botnav_left, 100000.0f);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // frikbot/bot_nav.qc:138
@@ -449,7 +450,7 @@ float BotNav_Look ()
 	if (QI (t0))
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(best.classname != "player")
 	if (QI (QCPP_SNE (E (best)->classname, qstr::player)))
@@ -607,12 +608,12 @@ float BotNav_Step (Ent self)
 			return 0.0f;
 		}
 		// bot_lost(goal, FALSE);
-		qc::bot_lost (self, Ent (goal), G->cVR_OffHand);
+		qc::bot_lost (self, Ent (goal), 0.0f);
 		// return FALSE;
 		return 0.0f;
 	}
 	// self.b_aiflags = self.b_aiflags & AI_DANGER; // (no waypoint's flags: AI_WAIT would hold it still)
-	self.set (&qfields::b_aiflags, (float)((int)self->b_aiflags & (int)G->FL_CLIENT_));
+	self.set (&qfields::b_aiflags, (float)((int)self->b_aiflags & (int)qk::AI_DANGER));
 	// if(st_y & 4)
 	if ((float)((int)st.y & (int)4.0f) != 0.0f)
 	{
@@ -636,7 +637,7 @@ float BotNav_Step (Ent self)
 	t5 = t0 != 0.0f;
 	if (QI (t5))
 	{
-		t5 = (float)((int)self->flags & (int)G->FL_ONGROUND_);
+		t5 = (float)((int)self->flags & (int)qk::FL_ONGROUND);
 	}
 	if (t0 && t5)
 	{
@@ -658,7 +659,7 @@ float BotNav_Step (Ent self)
 		qc::bot_check_lost (self, Ent (goal));
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // frikbot/bot_nav.qc:280
@@ -699,22 +700,22 @@ void BotShaft (Ent self)
 	// vector wish = '0 0 0';
 	wish = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// if(self.keys & KEY_MOVEFORWARD) { wish = wish + v_forward; }
-	if ((float)((int)self->keys & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)self->keys & (int)qk::KEY_MOVEFORWARD) != 0.0f)
 	{
 		wish = wish + G->v_forward;
 	}
 	// if(self.keys & KEY_MOVEBACK) { wish = wish - v_forward; }
-	if ((float)((int)self->keys & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)self->keys & (int)qk::KEY_MOVEBACK) != 0.0f)
 	{
 		wish = wish - G->v_forward;
 	}
 	// if(self.keys & KEY_MOVERIGHT) { wish = wish + v_right; }
-	if ((float)((int)self->keys & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)self->keys & (int)qk::KEY_MOVERIGHT) != 0.0f)
 	{
 		wish = wish + G->v_right;
 	}
 	// if(self.keys & KEY_MOVELEFT) { wish = wish - v_right; }
-	if ((float)((int)self->keys & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->keys & (int)qk::KEY_MOVELEFT) != 0.0f)
 	{
 		wish = wish - G->v_right;
 	}

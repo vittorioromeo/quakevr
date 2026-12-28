@@ -16,14 +16,7 @@ struct qgv_vr_dropcap_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[81];
-	float IID_ANTIGRAV_; // 704
-	int _705[1574];
+	int _68[2211];
 	float cvarh_vr_dropcap_test; // 2279
 	float cvarh_vr_dropcap_test_n; // 2280
 	int _2281[208];

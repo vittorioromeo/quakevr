@@ -1,6 +1,7 @@
 // vr_crush.cpp -- the game code of QuakeC's vr_crush.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "gview/vr_crush.h"
@@ -52,7 +53,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 	t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
-		t1 = !(float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 	}
 	if ((t0 || t1) || !bi::isragdoll (m))
 	{
@@ -60,7 +61,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		return;
 	}
 	// vector vel = xDir * VR_CRUSH_SPEED;
-	vel = xDir * G->VR_MELEE_TIPJUMP_;
+	vel = xDir * qk::VR_CRUSH_SPEED;
 	// float live = m.health > 0;
 	live = E (m)->health > 0.0f;
 	// if(xJoint < 0)
@@ -75,7 +76,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 			// vr_crush_gibs++;
 			G->vr_crush_gibs = G->vr_crush_gibs + 1.0f;
 			// T_Damage(m, mover, mover, max(0, m.health) + VR_CRUSH_GIB_DAMAGE);
-			qc::T_Damage (m, mover, mover, qbi::max_ (0.0f, E (m)->health) + G->VR_SHOVE_FRICTION_);
+			qc::T_Damage (m, mover, mover, qbi::max_ (0.0f, E (m)->health) + qk::VR_CRUSH_GIB_DAMAGE);
 			// return;
 			return;
 		}
@@ -94,7 +95,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		// vr_crush_gibs++;
 		G->vr_crush_gibs = G->vr_crush_gibs + 1.0f;
 		// VR_Corpse_Gib(m, mover, mover, VR_CRUSH_GIB_DAMAGE);
-		qc::VR_Corpse_Gib (m, mover, mover, G->VR_SHOVE_FRICTION_);
+		qc::VR_Corpse_Gib (m, mover, mover, qk::VR_CRUSH_GIB_DAMAGE);
 		// return;
 		return;
 	}
@@ -113,7 +114,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 		if (live != 0.0f)
 		{
 			// if(VR_Decap_Arm(m, mover, xAt, vel, QVR_DECAP_CRUSH))
-			t0 = qc::VR_Decap_Arm (m, mover, xAt, vel, G->IID_HORN_OF_CONJURING_) != 0.0f;
+			t0 = qc::VR_Decap_Arm (m, mover, xAt, vel, qk::QVR_DECAP_CRUSH) != 0.0f;
 			if (QI (t0))
 			{
 				// T_Damage(m, mover, mover, m.health + 20);
@@ -133,7 +134,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 			return;
 		}
 		// if(VR_Decap_Cut(m, mover, vel, QVR_DECAP_CRUSH))
-		t0 = qc::VR_Decap_Cut (m, mover, vel, G->IID_HORN_OF_CONJURING_) != 0.0f;
+		t0 = qc::VR_Decap_Cut (m, mover, vel, qk::QVR_DECAP_CRUSH) != 0.0f;
 		if (QI (t0))
 		{
 			// vr_crush_heads++;
@@ -155,7 +156,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 	if (live != 0.0f)
 	{
 		// if(VR_Limb_Arm(m, mover, xAt, vel, QVR_DECAP_CRUSH, xJoint))
-		t0 = qc::VR_Limb_Arm (m, mover, xAt, vel, G->IID_HORN_OF_CONJURING_, xJoint) != 0.0f;
+		t0 = qc::VR_Limb_Arm (m, mover, xAt, vel, qk::QVR_DECAP_CRUSH, xJoint) != 0.0f;
 		if (QI (t0))
 		{
 			// T_Damage(m, mover, mover, m.health + 20);
@@ -166,7 +167,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 	}
 	else
 	{
-		qc::VR_Limb_Cut (m, mover, vel, G->IID_HORN_OF_CONJURING_, xJoint, G->cVR_OffHand);
+		qc::VR_Limb_Cut (m, mover, vel, qk::QVR_DECAP_CRUSH, xJoint, 0.0f);
 		// if(ragdolllimbs(m, 2) != before)
 	}
 	t0 = bi::ragdolllimbs (m, 2.0f) != before;

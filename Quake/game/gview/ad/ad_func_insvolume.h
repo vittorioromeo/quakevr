@@ -12,30 +12,7 @@ struct qgv_ad_ad_func_insvolume
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[1];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[9];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[12];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[5];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[4516];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[20155];
-	float ad_CT_FUNCINSVOLUME; // 25329
-	int _25330[15];
-	float ad_CT_FUNCPUSHABLE; // 25345
-	int _25346[146];
+	int _32[25460];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[1993];
 	game::Fn ad_func_insvolume_touch; // 27486

@@ -14,11 +14,7 @@ struct qgv_vr_meleearc_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	int _617[5];
-	float FL_MONSTER_; // 622
-	int _623[1842];
+	int _62[2403];
 	float cvarh_vr_enemy_melee_arc; // 2465
 	float cvarh_vr_enemy_melee_arc_angle; // 2466
 	int _2467[8];

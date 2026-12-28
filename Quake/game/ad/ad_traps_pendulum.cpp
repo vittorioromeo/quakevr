@@ -1,6 +1,7 @@
 // ad_traps_pendulum.cpp -- the game code of QuakeC's ad/ad_traps_pendulum.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_triggers.h"
@@ -162,7 +163,7 @@ void ad_pendulum_setuparray ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_loopc < G->IID_HORN_OF_CONJURING_))
+		if (!(ad_loopc < qk::ad_PEND_ANIMGROUP))
 			break;
 		// ad_tbuffer = ad_pend_short[ad_loopc];  // Read vector offset
 		ad_tbuffer = game::at (G->ad_pend_short, (ad_loopc * 3.0f) / 3.0f);
@@ -173,7 +174,7 @@ void ad_pendulum_setuparray ()
 		// ad_tbuffer_y = ad_tempx;     // Restore temp
 		ad_tbuffer.y = ad_tempx;
 		// ad_pend_short[ad_PEND_ANIMGROUP + ad_loopc] = ad_tbuffer;
-		game::ref (G->ad_pend_short, ((G->IID_HORN_OF_CONJURING_ + ad_loopc) * 3.0f) / 3.0f) = ad_tbuffer;
+		game::ref (G->ad_pend_short, ((qk::ad_PEND_ANIMGROUP + ad_loopc) * 3.0f) / 3.0f) = ad_tbuffer;
 		// ad_tbuffer = ad_pend_Y[ad_loopd];   // min bbox
 		ad_tbuffer = game::at (G->ad_pend_Y, (ad_loopd * 3.0f) / 3.0f);
 		// ad_tempx = ad_tbuffer_x;
@@ -212,12 +213,12 @@ void ad_trap_pendsize (Ent self, float ad_frame_seq)
 	// self.cnt = ad_frame_seq * 2;
 	self.set (&qfields::cnt, ad_frame_seq * 2.0f);
 	// if (self.spawnflags & ad_PEND_SHORT) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_PEND_SHORT) != 0.0f)
 	{
 		// if (self.spawnflags & ad_PEND_XSWING) self.view_ofs = ad_pend_short[ad_PEND_ANIMGROUP+ad_frame_seq];
-		if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::ad_PEND_XSWING) != 0.0f)
 		{
-			QSETV (OFS_RETURN, game::at (G->ad_pend_short, ((G->IID_HORN_OF_CONJURING_ + ad_frame_seq) * 3.0f) / 3.0f));
+			QSETV (OFS_RETURN, game::at (G->ad_pend_short, ((qk::ad_PEND_ANIMGROUP + ad_frame_seq) * 3.0f) / 3.0f));
 			self.set (&qfields::view_ofs, QV (OFS_RETURN));
 			// else self.view_ofs = ad_pend_short[ad_frame_seq];
 		}
@@ -228,7 +229,7 @@ void ad_trap_pendsize (Ent self, float ad_frame_seq)
 			// if (self.spawnflags & ad_PEND_XSWING) {
 		}
 	}
-	if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_PEND_XSWING) != 0.0f)
 	{
 		// self.pos1 = ad_pend_X[self.cnt] + self.view_ofs;
 		QSETV (OFS_RETURN, game::at (G->ad_pend_X, (self->cnt * 3.0f) / 3.0f));
@@ -253,7 +254,7 @@ void ad_trap_pendsize (Ent self, float ad_frame_seq)
 	if (self->think)
 	{
 		// self.cnt = 0.05 + (fabs(ad_PEND_MIDFRAME - (ad_frame_seq + 1)) * 0.02);
-		t0 = qbi::fabs (G->AID_PLASMA_ - (ad_frame_seq + 1.0f)) * 0.0199999996f;
+		t0 = qbi::fabs (qk::ad_PEND_MIDFRAME - (ad_frame_seq + 1.0f)) * 0.0199999996f;
 		self.set (&qfields::cnt, 0.0500000007f + t0);
 		// self.nextthink = time + self.cnt;
 		self.set (&qfields::nextthink, G->time + self->cnt);
@@ -269,14 +270,14 @@ static void ad_pend_swing1_act (Ent self)
 	float t0;
 	int t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) self.think = ad_pend_idle1;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		self.set (&qfields::think, G->ad_pend_idle1);
 		// };
 		return;
 	}
 	// else if (self.state == ad_STATE_OFF) self.think = ad_pend_idle1;
-	if (self->state == G->VR_ATT_DAGGER_)
+	if (self->state == qk::ad_STATE_OFF)
 	{
 		self.set (&qfields::think, G->ad_pend_idle1);
 		// };
@@ -285,7 +286,7 @@ static void ad_pend_swing1_act (Ent self)
 	// self.count = self.count + 1;
 	self.set (&qfields::count, self->count + 1.0f);
 	// if (self.spawnflags & ad_PEND_ONESWING && self.count > 2) {
-	t0 = (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
+	t0 = (float)((int)self->spawnflags & (int)qk::ad_PEND_ONESWING);
 	t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
@@ -294,7 +295,7 @@ static void ad_pend_swing1_act (Ent self)
 	if (t0 && QF (t1))
 	{
 		// self.state = ad_STATE_OFF;
-		self.set (&qfields::state, G->VR_ATT_DAGGER_);
+		self.set (&qfields::state, qk::ad_STATE_OFF);
 		// self.think = ad_pend_idle1;
 		self.set (&qfields::think, G->ad_pend_idle1);
 		// };
@@ -316,9 +317,9 @@ static void ad_pend_swing4_act (Ent self)
 	// sound ( self, ad_CHAN_VOICE, self.noise1, 0.5, ad_ATTN_NORM);};
 	F (OFS_PARM2) = self->noise1.bits ();
 	I (OFS_PARM0) = self.ofs ();
-	F (OFS_PARM1) = G->VR_ATT_DAGGER_;
+	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 0.5f;
-	F (OFS_PARM4) = G->TRUE_;
+	F (OFS_PARM4) = qk::ATTN_NORM;
 	QCPP_CALL (535699, 5, qct::sound);
 }
 
@@ -330,14 +331,14 @@ static void ad_pend_swing21_act (Ent self)
 	float t0;
 	int t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) self.think = ad_pend_idle21;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		self.set (&qfields::think, G->ad_pend_idle21);
 		// };
 		return;
 	}
 	// else if (self.state == ad_STATE_OFF) self.think = ad_pend_idle21;
-	if (self->state == G->VR_ATT_DAGGER_)
+	if (self->state == qk::ad_STATE_OFF)
 	{
 		self.set (&qfields::think, G->ad_pend_idle21);
 		// };
@@ -346,7 +347,7 @@ static void ad_pend_swing21_act (Ent self)
 	// self.count = self.count + 1;
 	self.set (&qfields::count, self->count + 1.0f);
 	// if (self.spawnflags & ad_PEND_ONESWING && self.count > 2) {
-	t0 = (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
+	t0 = (float)((int)self->spawnflags & (int)qk::ad_PEND_ONESWING);
 	t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
@@ -355,7 +356,7 @@ static void ad_pend_swing21_act (Ent self)
 	if (t0 && QF (t1))
 	{
 		// self.state = ad_STATE_OFF;
-		self.set (&qfields::state, G->VR_ATT_DAGGER_);
+		self.set (&qfields::state, qk::ad_STATE_OFF);
 		// self.think = ad_pend_idle21;
 		self.set (&qfields::think, G->ad_pend_idle21);
 		// };
@@ -377,9 +378,9 @@ static void ad_pend_swing24_act (Ent self)
 	// sound ( self, ad_CHAN_VOICE, self.noise1, 0.5, ad_ATTN_NORM);};
 	F (OFS_PARM2) = self->noise1.bits ();
 	I (OFS_PARM0) = self.ofs ();
-	F (OFS_PARM1) = G->VR_ATT_DAGGER_;
+	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 0.5f;
-	F (OFS_PARM4) = G->TRUE_;
+	F (OFS_PARM4) = qk::ATTN_NORM;
 	QCPP_CALL (535789, 5, qct::sound);
 }
 
@@ -390,18 +391,18 @@ void ad_trap_pendulum_touch ()
 	const FnFrame frame (fnum::ad_trap_pendulum_touch);
 	float t0;
 	// if (self.ad_estate & ad_ESTATE_OFF) return;
-	if ((float)((int)E (G->self)->ad_estate & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_OFF) != 0.0f)
 	{
 		return;
 	}
 	// if (ad_trigger_check_body(other,ad_DEAD_EXPLODE)) return;
-	t0 = qc::ad_trigger_check_body (G->other, G->AID_LAVA_NAILS_) != 0.0f;
+	t0 = qc::ad_trigger_check_body (G->other, qk::ad_DEAD_EXPLODE) != 0.0f;
 	if (QI (t0))
 	{
 		return;
 	}
 	// if (other.health < 1 || other.takedamage == ad_DAMAGE_NO) return;
-	if (E (G->other)->health < 1.0f || E (G->other)->takedamage == G->cVR_OffHand)
+	if (E (G->other)->health < 1.0f || E (G->other)->takedamage == qk::DAMAGE_NO)
 	{
 		return;
 	}
@@ -419,24 +420,24 @@ void ad_trap_pendulum_touch ()
 	if (E (G->self)->ad_pain_finished < G->time)
 	{
 		// sound ( self, ad_CHAN_VOICE, self.noise2, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise2.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->noise2.bits ())), 1.0f, qk::ATTN_NORM);
 		// self.ad_pain_finished = time + 1;
 		game::self ().set (&qfields::ad_pain_finished, G->time + 1.0f);
 	}
 	// if (other.flags & ad_FL_MONSTER)
-	if ((float)((int)E (G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		// ad_T_Damage (other, self, self, other.max_health + 100, ad_DAMARMOR);
-		qc::ad_T_Damage (G->other, G->self, G->self, E (G->other)->max_health + 100.0f, G->TRUE_);
+		qc::ad_T_Damage (G->other, G->self, G->self, E (G->other)->max_health + 100.0f, qk::ad_DAMARMOR);
 		// else
 		// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
 	}
 	else
 	{
-		qc::ad_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, qk::ad_DAMARMOR);
 		// if (self.spawnflags & ad_PEND_XSWING) other.velocity_x = self.aflag * 250;
 	}
-	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PEND_XSWING) != 0.0f)
 	{
 		QSETF (G->other, fld::velocity_x, 535894, E (G->self)->aflag * 250.0f);
 		// else other.velocity_y = self.aflag * 250;
@@ -466,7 +467,7 @@ void ad_trap_pendulum_fire (Ent self)
 	t0 = QI (self->frame != 0.0f);
 	if (t0)
 	{
-		t1 = self->frame != G->IID_EMPATHY_SHIELDS_;
+		t1 = self->frame != qk::ad_PEND_MAXFRAME;
 	}
 	if (QF (t0) && t1)
 	{
@@ -495,32 +496,32 @@ void ad_trap_pendulum_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendulum_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) {
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - ad_ENT_STARTOFF;
-		game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - qk::ad_ENT_STARTOFF);
 		// self.state = ad_STATE_OFF; // use toggle function
-		game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::state, qk::ad_STATE_OFF);
 		// self.ad_estate_on();  // switch on
 		QCALLD (E (G->self)->ad_estate_on);
 	}
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if (self.state == ad_STATE_OFF) {
-	if (E (G->self)->state == G->VR_ATT_DAGGER_)
+	if (E (G->self)->state == qk::ad_STATE_OFF)
 	{
 		// self.state = ad_STATE_ON;
-		game::self ().set (&qfields::state, G->TRUE_);
+		game::self ().set (&qfields::state, qk::ad_STATE_ON);
 		// ad_trap_pendulum_fire();
 		qc::ad_trap_pendulum_fire (game::self ());
 		// };
 		return;
 	}
 	// else self.state = ad_STATE_OFF;
-	game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::state, qk::ad_STATE_OFF);
 	// };
 }
 
@@ -530,9 +531,9 @@ void ad_trap_pendulum_on (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendulum_on);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.solid = ad_SOLID_TRIGGER;
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel (self, self.mdl);
@@ -550,7 +551,7 @@ void ad_trap_pendulum_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendulum_off);
 	// self.ad_estate = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;
@@ -560,7 +561,7 @@ void ad_trap_pendulum_off (Ent self)
 	// self.frame = self.ad_frame_override;
 	self.set (&qfields::frame, self->ad_frame_override);
 	// self.state = ad_STATE_OFF;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// self.think = ad_SUB_Null;
 	self.set (&qfields::think, G->ad_SUB_Null);
 	// };
@@ -572,7 +573,7 @@ void ad_trap_pendulum_disable (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendulum_disable);
 	// self.state = ad_STATE_OFF;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// };
 }
 
@@ -582,7 +583,7 @@ void ad_trap_pendlong ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendlong);
 	// if (self.spawnflags & ad_PEND_SHORT) self.mdl = "progs/trap_pendshort.mdl";
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PEND_SHORT) != 0.0f)
 	{
 		game::self ().set (&qfields::mdl, qstr::progs_trap_pendshort_mdl);
 		// else self.mdl = "progs/trap_pendlong.mdl";
@@ -606,7 +607,7 @@ void ad_trap_pendlong ()
 	// precache_sound (self.noise2);
 	bi::precache_sound (E (G->self)->noise2);
 	// self.ad_classtype = ad_CT_PENDULUM;
-	game::self ().set (&qfields::ad_classtype, G->ad_CT_PENDULUM);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_PENDULUM);
 	// if (self.dmg == 0) self.dmg = 5; // Default touch damage
 	if (E (G->self)->dmg == 0.0f)
 	{
@@ -628,7 +629,7 @@ void ad_trap_pendlong ()
 		game::self ().set (&qfields::waitmin, 0.5f);
 	}
 	// self.state = ad_STATE_OFF;
-	game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::state, qk::ad_STATE_OFF);
 	// if (self.targetname == "") {
 	if (QCPP_SEQ (E (G->self)->targetname, qstr::empty))
 	{
@@ -636,7 +637,7 @@ void ad_trap_pendlong ()
 		bi::dprint (qstr::missing_targetname_cannot_be_triggered);
 	}
 	// if (self.spawnflags & ad_PEND_XSWING) self.angles = '0 270 0';
-	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PEND_XSWING) != 0.0f)
 	{
 		game::self ().set (&qfields::angles, glm::vec3 (0.0f, 270.0f, 0.0f));
 		// else self.angles = '0 0 0';
@@ -646,9 +647,9 @@ void ad_trap_pendlong ()
 		game::self ().set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// if (self.spawnflags & ad_PEND_REVERSE) self.ad_frame_override = ad_PEND_MAXFRAME;
 	}
-	if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PEND_REVERSE) != 0.0f)
 	{
-		game::self ().set (&qfields::ad_frame_override, G->IID_EMPATHY_SHIELDS_);
+		game::self ().set (&qfields::ad_frame_override, qk::ad_PEND_MAXFRAME);
 		// else self.ad_frame_override = 0;
 	}
 	else
@@ -673,7 +674,7 @@ void ad_trap_pendlong ()
 	// self.touch = ad_trap_pendulum_touch;
 	game::self ().set (&qfields::touch, G->ad_trap_pendulum_touch);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_off);
 		// };
@@ -690,7 +691,7 @@ void ad_trap_pendlongx ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendlongx);
 	// self.spawnflags = self.spawnflags | ad_PEND_XSWING;
-	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)G->FL_MONSTER_));
+	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_PEND_XSWING));
 	// ad_trap_pendlong();
 	qc::ad_trap_pendlong ();
 	// }
@@ -702,8 +703,7 @@ void ad_trap_pendshort ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendshort);
 	// self.spawnflags = self.spawnflags | ad_PEND_SHORT;
-	game::self ().set (&qfields::spawnflags,
-	                   (float)((int)E (G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_PEND_SHORT));
 	// ad_trap_pendlong();
 	qc::ad_trap_pendlong ();
 	// }
@@ -715,10 +715,9 @@ void ad_trap_pendshortx ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_pendshortx);
 	// self.spawnflags = self.spawnflags | ad_PEND_SHORT;
-	game::self ().set (&qfields::spawnflags,
-	                   (float)((int)E (G->self)->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_PEND_SHORT));
 	// self.spawnflags = self.spawnflags | ad_PEND_XSWING;
-	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)G->FL_MONSTER_));
+	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_PEND_XSWING));
 	// ad_trap_pendlong();
 	qc::ad_trap_pendlong ();
 	// }

@@ -14,12 +14,7 @@ struct qgv_honey_monsters
 	float time; // 31
 	int _32[8];
 	float total_monsters; // 40
-	int _41[587];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[2];
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[21455];
+	int _41[22047];
 	game::Fn monster_check_remove_corpse; // 22088
 };
 

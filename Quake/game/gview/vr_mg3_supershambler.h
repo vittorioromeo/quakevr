@@ -18,21 +18,9 @@ struct qgv_vr_mg3_supershambler
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[13];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[18];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[6];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	glm::vec3 VEC_HULL2_MAX_; // 666
-	int _669[2234];
+	int _634[2269];
 	float cvarh_vr_knockdown_chance_shambler; // 2903
 	int _2904[2612];
 	game::Fn SUB_Remove; // 5516

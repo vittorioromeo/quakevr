@@ -16,13 +16,7 @@ struct qgv_vr_mg_activation
 	float coop; // 36
 	int _37[5];
 	float killed_monsters; // 42
-	int _43[574];
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[50];
-	float SVC_KILLEDMONSTER_; // 673
-	int _674[8];
+	int _43[639];
 	game::Ent activator; // 682
 	int _683[4831];
 	game::Fn SUB_Null; // 5514

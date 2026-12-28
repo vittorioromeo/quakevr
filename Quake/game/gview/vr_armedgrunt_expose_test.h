@@ -16,15 +16,7 @@ struct qgv_vr_armedgrunt_expose_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[16];
-	float AID_LAVA_NAILS_; // 634
-	int _635[2];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[802];
+	int _79[1362];
 	float cvarh_scratch1; // 1441
 	int _1442[121];
 	float cvarh_vr_agrunt_aim_exposed; // 1563

@@ -13,11 +13,7 @@ struct qgv_vr_armedgrunt_twohand_test
 	float frametime; // 32
 	int _33[26];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[991];
+	int _62[1548];
 	float cvarh_vr_agrunt_fall_drop; // 1610
 	int _1611[182];
 	float cvarh_vr_agrunt_tug_break_force; // 1793

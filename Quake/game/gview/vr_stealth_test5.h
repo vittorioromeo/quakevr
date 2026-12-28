@@ -10,14 +10,7 @@ struct qgv_vr_stealth_test5
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[15];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[4162];
+	int _32[4769];
 	game::Ent sight_entity; // 4801
 	float sight_entity_time; // 4802
 	int _4803[6569];
@@ -33,7 +26,6 @@ struct qgv_vr_stealth_test5
 	game::Ent stt5_w; // 11521
 	game::Ent stt5_f; // 11522
 	float stt5_scene; // 11523
-	glm::vec3 stt5_booth; // 11524
 };
 
 #endif

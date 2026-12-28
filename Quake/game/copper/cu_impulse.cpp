@@ -1,6 +1,7 @@
 // cu_impulse.cpp -- the game code of QuakeC's copper/cu_impulse.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_impulse.h"
@@ -81,13 +82,13 @@ void cu_Cheat_Items (Ent self)
 		return;
 	}
 	// self.ammo_shells = cu_MAX_AMMO_SHELLS;
-	self.set (&qfields::ammo_shells, G->VR_SHOVE_MINSPEED_);
+	self.set (&qfields::ammo_shells, qk::cu_MAX_AMMO_SHELLS);
 	// self.ammo_nails = cu_MAX_AMMO_NAILS;
-	self.set (&qfields::ammo_nails, G->MAX_CHARMER_DISTANCE_);
+	self.set (&qfields::ammo_nails, qk::cu_MAX_AMMO_NAILS);
 	// self.ammo_rockets = cu_MAX_AMMO_ROCKETS;
-	self.set (&qfields::ammo_rockets, G->VR_SHOVE_MINSPEED_);
+	self.set (&qfields::ammo_rockets, qk::cu_MAX_AMMO_ROCKETS);
 	// self.ammo_cells = cu_MAX_AMMO_CELLS;
-	self.set (&qfields::ammo_cells, G->VR_SHOVE_MINSPEED_);
+	self.set (&qfields::ammo_cells, qk::cu_MAX_AMMO_CELLS);
 	// self.items = self.items |
 	// cu_IT_AXE |
 	// cu_IT_SHOTGUN |
@@ -98,19 +99,19 @@ void cu_Cheat_Items (Ent self)
 	// cu_IT_ROCKET_LAUNCHER;
 	self.set (&qfields::items,
 	          (float)((int)(float)((int)(float)((int)(float)((int)(float)((int)(float)((int)(float)((int)self->items |
-	                                                                                                (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) |
-	                                                                                   (int)G->TRUE_) |
-	                                                                      (int)G->VR_ATT_DAGGER_) |
-	                                                         (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) |
-	                                            (int)G->FL_CLIENT_) |
-	                               (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) |
-	                  (int)G->FL_MONSTER_));
+	                                                                                                (int)qk::IT_AXE) |
+	                                                                                   (int)qk::IT_SHOTGUN) |
+	                                                                      (int)qk::IT_SUPER_SHOTGUN) |
+	                                                         (int)qk::IT_NAILGUN) |
+	                                            (int)qk::IT_SUPER_NAILGUN) |
+	                               (int)qk::IT_GRENADE_LAUNCHER) |
+	                  (int)qk::IT_ROCKET_LAUNCHER));
 	// self.items = self.items | cu_IT_LIGHTNING;
-	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_LIGHTNING));
 	// cu_W_SetCurrentAmmo();
 	qc::cu_W_SetCurrentAmmo (self);
 	// cu_W_Select(cu_IT_ROCKET_LAUNCHER);
-	qc::cu_W_Select (self, G->FL_MONSTER_);
+	qc::cu_W_Select (self, qk::IT_ROCKET_LAUNCHER);
 	// stuffcmd(self,"bf\n");
 	qc::stuffcmd (self, qstr::bf_nl);
 	// }
@@ -133,7 +134,7 @@ void cu_Cheat_Genocide ()
 		if (!(cu_t != G->world.ofs ()))
 			break;
 		// if(cu_t.cu_customflags & cu_CFL_SPAWNER)
-		if ((float)((int)E (cu_t)->cu_customflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+		if ((float)((int)E (cu_t)->cu_customflags & (int)qk::cu_CFL_SPAWNER) != 0.0f)
 		{
 			// cu_t.classname = "trigger_relay";
 			Ent (cu_t).set (&qfields::classname, qstr::trigger_relay);
@@ -157,7 +158,7 @@ void cu_Cheat_Genocide ()
 		if (!(cu_t != G->world.ofs ()))
 			break;
 		// if(cu_t.flags & cu_FL_MONSTER)
-		if ((float)((int)E (cu_t)->flags & (int)G->FL_MONSTER_) != 0.0f)
+		if ((float)((int)E (cu_t)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
 			// if (cu_t.think == cu_mon_spawner_tryspawn || cu_t.modelindex == 0 || cu_t.classname == cu_string_null )
 			t0 = E (cu_t)->think == G->cu_mon_spawner_tryspawn;
@@ -179,7 +180,7 @@ void cu_Cheat_Genocide ()
 			}
 			else
 			{
-				qc::cu_T_Damage (Ent (cu_t), G->self, G->self, E (cu_t)->health, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+				qc::cu_T_Damage (Ent (cu_t), G->self, G->self, E (cu_t)->health, qk::cu_DMGTYPE_SCRIPT);
 				// cu_t = nextent(cu_t);
 			}
 		}
@@ -201,19 +202,19 @@ void cu_Cheat_Undying (Ent self)
 		return;
 	}
 	// if(self.cu_customflags & cu_CFL_UNDYING)
-	if ((float)((int)self->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_UNDYING) != 0.0f)
 	{
 		// sprint(self, "Undying mode disabled\n");
 		qc::sprint (self, qstr::undying_mode_disabled_nl);
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_UNDYING);
-		self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, G->QVR_VRBITS0_MAINHAND_RELOADING_));
+		self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, qk::cu_CFL_UNDYING));
 		// return;
 		return;
 	}
 	// sprint(self, "Undying mode enabled\n");
 	qc::sprint (self, qstr::undying_mode_enabled_nl);
 	// self.cu_customflags |= cu_CFL_UNDYING;
-	self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
+	self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)qk::cu_CFL_UNDYING));
 	// }
 }
 
@@ -231,7 +232,7 @@ void cu_Cheat_Quad (Ent self)
 	// stuffcmd(self, "bf\n");
 	qc::stuffcmd (self, qstr::bf_nl);
 	// self.items = self.items | cu_IT_QUAD;
-	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
+	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_QUAD));
 	// cu_powerup_super_damage(self, 30);
 	qc::cu_powerup_super_damage (self, 30.0f);
 	// }
@@ -251,7 +252,7 @@ void cu_Cheat_Pent (Ent self)
 	// stuffcmd(self, "bf\n");
 	qc::stuffcmd (self, qstr::bf_nl);
 	// self.items = self.items | cu_IT_INVULNERABILITY;
-	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
+	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_INVULNERABILITY));
 	// cu_powerup_invulnerability(self, 30);
 	qc::cu_powerup_invulnerability (self, 30.0f);
 	// }
@@ -271,7 +272,7 @@ void cu_Cheat_Ring (Ent self)
 	// stuffcmd(self, "bf\n");
 	qc::stuffcmd (self, qstr::bf_nl);
 	// self.items = self.items | cu_IT_INVISIBILITY;
-	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
+	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_INVISIBILITY));
 	// cu_powerup_invisibility(self, 30);
 	qc::cu_powerup_invisibility (self, 30.0f);
 	// }
@@ -291,7 +292,7 @@ void cu_Cheat_Suit (Ent self)
 	// stuffcmd(self, "bf\n");
 	qc::stuffcmd (self, qstr::bf_nl);
 	// self.items = self.items | cu_IT_SUIT;
-	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
+	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_SUIT));
 	// cu_powerup_envirosuit(self, 30);
 	qc::cu_powerup_envirosuit (self, 30.0f);
 	// }
@@ -474,7 +475,7 @@ void cu_ImpulseCommands ()
 			// sound(self, cu_CHAN_VOICE, "player/tornoff2.wav", 1, cu_ATTN_STATIC);
 		s795024:
 			frame.loop ();
-			qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::player_tornoff2_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound (G->self, qk::CHAN_VOICE, qstr::player_tornoff2_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// centerprint(self, cu_version_s);
 			qc::centerprint (G->self, game::Str (G->cu_version_s));
 			// break;

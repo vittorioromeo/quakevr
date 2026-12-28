@@ -18,42 +18,9 @@ struct qgv_ad_ad_mon_skullwiz
 	int _65[5];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[1];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[1];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[1];
-	float FL_FORCEGRABBABLE_; // 632
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[13];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[5];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[15];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[2];
-	float SVC_TEMPENTITY_; // 675
-	int _676[10];
-	float QVR_WPNFLAG_SSG_SPENT_; // 686
-	int _687[576];
-	float HIT_NEAR_; // 1263
-	int _1264[5142];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[9789];
-	float VR_WZ_REACH_; // 16196
-	int _16197[7697];
+	int _634[23260];
 	game::Ent ad_newmis; // 23894
 	int _23895[3];
 	float ad_skill; // 23898
@@ -61,11 +28,7 @@ struct qgv_ad_ad_mon_skullwiz
 	game::Fn ad_SUB_Remove; // 24026
 	int _24027[35];
 	float ad_engine; // 24062
-	int _24063[617];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[69];
-	float ad_SPEED_DEFLECTROCKET; // 24750
-	int _24751[92];
+	int _24063[780];
 	int ad_SOUND_REXP3; // 24843
 	int _24844[83];
 	int ad_MODEL_PROJ_SWSKULL; // 24927
@@ -73,19 +36,7 @@ struct qgv_ad_ad_mon_skullwiz
 	int ad_MODEL_PROJ_SWBALL; // 24929
 	int _24930[36];
 	int ad_SBURST_POISON; // 24966
-	int _24967[130];
-	float ad_CG_WIZARD; // 25097
-	int _25098[8];
-	float ad_CT_TEMPSTREAM; // 25106
-	int _25107[29];
-	float ad_CT_CACHELOSTSOUL; // 25136
-	int _25137[25];
-	float ad_CT_MONSKULLW; // 25162
-	int _25163[78];
-	float ad_CT_PROJ_SKULLW; // 25241
-	int _25242[122];
-	float ad_CT_SKULLTELEPORT; // 25364
-	int _25365[119];
+	int _24967[517];
 	game::Fn ad_model_fade; // 25484
 	int _25485[1142];
 	game::Fn ad_SkullWizCheckAttack; // 26627

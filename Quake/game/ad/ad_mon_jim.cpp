@@ -1,6 +1,7 @@
 // ad_mon_jim.cpp -- the game code of QuakeC's ad/ad_mon_jim.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -115,7 +116,7 @@ void ad_jim_update (Ent self, float ad_fstate)
 		// self.t_width = time + 0.9;
 		self.set (&qfields::t_width, G->time + 0.899999976f);
 		// sound (self, ad_CHAN_AUTO, "jim/gunidle2.wav", 0.3, ad_ATTN_WEAPON);
-		qc::sound (self, G->cVR_OffHand, qstr::jim_gunidle2_wav, 0.300000012f, G->VR_MELEE_WRIST_SWING_);
+		qc::sound (self, qk::CHAN_AUTO, qstr::jim_gunidle2_wav, 0.300000012f, qk::ad_ATTN_WEAPON);
 	}
 	// if (self.ad_idletimer < time) ad_monster_idle_sound();
 	if (self->ad_idletimer < G->time)
@@ -143,17 +144,17 @@ void ad_jim_update (Ent self, float ad_fstate)
 		// self.ad_idlebusy = ad_FALSE;
 		self.set (&qfields::ad_idlebusy, 0.0f);
 		// if (ad_fstate == ad_JS_IDLE) {
-		if (ad_fstate == G->cVR_OffHand)
+		if (ad_fstate == qk::ad_JS_IDLE)
 		{
 			// if (self.origin_z > self.oldorigin_z) ad_fstate = ad_JS_UP;
 			if (self->origin.z > self->oldorigin.z)
 			{
-				ad_fstate = G->FL_CLIENT_;
+				ad_fstate = qk::ad_JS_UP;
 				// else if (self.origin_z < self.oldorigin_z) ad_fstate = ad_JS_DOWN;
 			}
 			else if (self->origin.z < self->oldorigin.z)
 			{
-				ad_fstate = G->AID_PLASMA_;
+				ad_fstate = qk::ad_JS_DOWN;
 			}
 			// else {
 			// if (self.count == 0 && self.ad_idlereverse) {
@@ -165,10 +166,10 @@ void ad_jim_update (Ent self, float ad_fstate)
 		if ((self->count == 0.0f) && QF (t1))
 		{
 			// if (self.ad_idlebusy == ad_JS_TURNLEFT || self.ad_idlebusy == ad_JS_TURNRIGHT) {
-			t0 = self->ad_idlebusy == G->AID_LAVA_NAILS_;
+			t0 = self->ad_idlebusy == qk::ad_JS_TURNLEFT;
 			if (!QI (t0))
 			{
-				t1 = QI (self->ad_idlebusy == G->QVR_HS_RIGHT_HIP_HOLSTER_);
+				t1 = QI (self->ad_idlebusy == qk::ad_JS_TURNRIGHT);
 			}
 			if (t0 || QF (t1))
 			{
@@ -195,7 +196,7 @@ void ad_jim_update (Ent self, float ad_fstate)
 			if (t0 && QF (t1))
 			{
 				// if (self.ad_idlebusy == ad_JS_IDLE && self.waitmin < time) {
-				t0 = self->ad_idlebusy == G->cVR_OffHand;
+				t0 = self->ad_idlebusy == qk::ad_JS_IDLE;
 				if (QI (t0))
 				{
 					t1 = QI (self->waitmin < G->time);
@@ -220,32 +221,32 @@ void ad_jim_update (Ent self, float ad_fstate)
 						// if (self.lip < 0.3) self.ad_idlebusy = ad_JS_TURNLEFT;
 						if (self->lip < 0.300000012f)
 						{
-							self.set (&qfields::ad_idlebusy, G->AID_LAVA_NAILS_);
+							self.set (&qfields::ad_idlebusy, qk::ad_JS_TURNLEFT);
 							// else if (self.lip < 0.6) self.ad_idlebusy = ad_JS_TURNRIGHT;
 						}
 						else if (self->lip < 0.600000024f)
 						{
-							self.set (&qfields::ad_idlebusy, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+							self.set (&qfields::ad_idlebusy, qk::ad_JS_TURNRIGHT);
 							// else if (self.lip < 0.8) self.ad_idlebusy = ad_JS_IDLE2;
 						}
 						else if (self->lip < 0.800000012f)
 						{
-							self.set (&qfields::ad_idlebusy, G->TRUE_);
+							self.set (&qfields::ad_idlebusy, qk::ad_JS_IDLE2);
 							// else self.ad_idlebusy = ad_JS_IDLE3;
 						}
 						else
 						{
-							self.set (&qfields::ad_idlebusy, G->VR_ATT_DAGGER_);
+							self.set (&qfields::ad_idlebusy, qk::ad_JS_IDLE3);
 							// else if (self.ad_idlebusy == ad_JS_IDLE2 || self.ad_idlebusy == ad_JS_IDLE3) {
 						}
 					}
 				}
 				else
 				{
-					t0 = self->ad_idlebusy == G->TRUE_;
+					t0 = self->ad_idlebusy == qk::ad_JS_IDLE2;
 					if (!QI (t0))
 					{
-						t1 = QI (self->ad_idlebusy == G->VR_ATT_DAGGER_);
+						t1 = QI (self->ad_idlebusy == qk::ad_JS_IDLE3);
 					}
 					if (t0 || QF (t1))
 					{
@@ -259,7 +260,7 @@ void ad_jim_update (Ent self, float ad_fstate)
 						QCPP_STOREP (t1, QI (t0));
 						// else if (self.ad_idlebusy == ad_JS_TURNLEFT) {
 					}
-					else if (self->ad_idlebusy == G->AID_LAVA_NAILS_)
+					else if (self->ad_idlebusy == qk::ad_JS_TURNLEFT)
 					{
 						// self.ad_idlebusy = ad_JS_IDLELEFT;
 						self.set (&qfields::ad_idlebusy, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -271,10 +272,10 @@ void ad_jim_update (Ent self, float ad_fstate)
 						QCPP_STOREP (t1, QI (t0));
 						// else if (self.ad_idlebusy == ad_JS_TURNRIGHT) {
 					}
-					else if (self->ad_idlebusy == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+					else if (self->ad_idlebusy == qk::ad_JS_TURNRIGHT)
 					{
 						// self.ad_idlebusy = ad_JS_IDLERIGHT;
-						self.set (&qfields::ad_idlebusy, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+						self.set (&qfields::ad_idlebusy, qk::ad_JS_IDLERIGHT);
 						// self.waitmin = time + 2 + random() * 4;
 						t0 = G->time + 2.0f;
 						t1 = QI (qbi::random () * 4.0f);
@@ -294,13 +295,13 @@ void ad_jim_update (Ent self, float ad_fstate)
 						if (t0 && QF (t1))
 						{
 							// self.ad_idlebusy = ad_JS_TURNLEFT;
-							self.set (&qfields::ad_idlebusy, G->AID_LAVA_NAILS_);
+							self.set (&qfields::ad_idlebusy, qk::ad_JS_TURNLEFT);
 							// self.ad_idlereverse = ad_TRUE;
-							self.set (&qfields::ad_idlereverse, G->TRUE_);
+							self.set (&qfields::ad_idlereverse, 1.0f);
 						}
 						// else if (self.ad_idlebusy == ad_JS_IDLERIGHT) {
 					}
-					else if (self->ad_idlebusy == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+					else if (self->ad_idlebusy == qk::ad_JS_IDLERIGHT)
 					{
 						// if (self.waitmin < time && random() < 0.5) {
 						t0 = self->waitmin < G->time;
@@ -311,9 +312,9 @@ void ad_jim_update (Ent self, float ad_fstate)
 						if (t0 && QF (t1))
 						{
 							// self.ad_idlebusy = ad_JS_TURNRIGHT;
-							self.set (&qfields::ad_idlebusy, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+							self.set (&qfields::ad_idlebusy, qk::ad_JS_TURNRIGHT);
 							// self.ad_idlereverse = ad_TRUE;
-							self.set (&qfields::ad_idlereverse, G->TRUE_);
+							self.set (&qfields::ad_idlereverse, 1.0f);
 						}
 						// if (self.velocity_x == 0 && self.velocity_y == 0) {
 					}
@@ -397,7 +398,7 @@ void ad_jim_update (Ent self, float ad_fstate)
 		self.set (&qfields::count, self->count + 1.0f);
 		// if (self.count >= ad_JS_ANIMBLOCK) self.count = 0;
 	}
-	if (self->count >= G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (self->count >= qk::ad_JS_ANIMBLOCK)
 	{
 		self.set (&qfields::count, 0.0f);
 	}
@@ -412,7 +413,7 @@ void ad_jim_update (Ent self, float ad_fstate)
 		ad_fstate = self->ad_idlebusy;
 	}
 	// self.frame = ad_fstate * ad_JS_ANIMBLOCK + self.count;
-	t0 = (ad_fstate * G->QVR_HS_RIGHT_HIP_HOLSTER_) + self->count;
+	t0 = (ad_fstate * qk::ad_JS_ANIMBLOCK) + self->count;
 	self.set (&qfields::frame, t0);
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
@@ -427,9 +428,9 @@ static void ad_jim_stand1_act (Ent)
 	// self.solid = ad_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_FLY;
-	game::self ().set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// ad_jim_update(ad_JS_IDLE); ad_ai_stand();
-	qc::ad_jim_update (game::self (), G->cVR_OffHand);
+	qc::ad_jim_update (game::self (), qk::ad_JS_IDLE);
 	qc::ad_ai_stand ();
 	// };
 }
@@ -442,11 +443,11 @@ static void ad_jim_walk1_act (Ent)
 	// self.solid = ad_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_STEP;
-	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// ad_jim_update(ad_JS_IDLE); ad_ai_walk(8);
-	qc::ad_jim_update (game::self (), G->cVR_OffHand);
+	qc::ad_jim_update (game::self (), qk::ad_JS_IDLE);
 	qc::ad_ai_walk (8.0f);
 	// };
 }
@@ -459,11 +460,11 @@ static void ad_jim_run1_act (Ent)
 	// self.solid = ad_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_STEP;
-	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// ad_jim_update(ad_JS_IDLE);
-	qc::ad_jim_update (game::self (), G->cVR_OffHand);
+	qc::ad_jim_update (game::self (), qk::ad_JS_IDLE);
 	// ad_ai_run(16);
 	qc::ad_ai_run (16.0f);
 	// if (self.ad_movespeed != 0) ad_ai_face();
@@ -482,7 +483,7 @@ void ad_jim_laser (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_jim_laser, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_jim_laser, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->ad_jim_laser, qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -499,15 +500,15 @@ void ad_jim_laser (Ent self)
 	}
 	// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 12', ad_FALSE) ) return;
 	I (OFS_RETURN) = qc::ad_SUB_entEnemyTarget (self).ofs ();
-	t0 = qc::ad_visxray (self, Ent (QI (F (OFS_RETURN))), self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 12.0f), G->cVR_OffHand);
+	t0 = qc::ad_visxray (self, Ent (QI (F (OFS_RETURN))), self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 12.0f), 0.0f);
 	if (!QI (t0))
 	{
 		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -518,9 +519,9 @@ void ad_jim_laser (Ent self)
 	// ad_vec = normalize(ad_dir - ad_org);
 	ad_vec = qbi::normalize (ad_dir - ad_org);
 	// self.ad_attack_speed = ad_SPEED_JIMPROJ + (ad_skill * ad_SPEED_JIMPROJSKILL);
-	self.set (&qfields::ad_attack_speed, G->ad_SPEED_ARMYROCKPROJ + (G->ad_skill * G->VR_PROP_BREAK_HEALTH_));
+	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_JIMPROJ + (G->ad_skill * qk::ad_SPEED_JIMPROJSKILL));
 	// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_LASER, self.ad_attack_speed);
-	qc::ad_launch_projectile (self, ad_org, ad_vec, G->ad_CT_PROJ_LASER, self->ad_attack_speed);
+	qc::ad_launch_projectile (self, ad_org, ad_vec, qk::ad_CT_PROJ_LASER, self->ad_attack_speed);
 	// };
 }
 
@@ -532,7 +533,7 @@ void ad_jim_rocket (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_jim_rocket, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_jim_rocket, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->ad_jim_rocket, qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -549,15 +550,15 @@ void ad_jim_rocket (Ent self)
 	}
 	// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 -12', ad_FALSE) ) return;
 	I (OFS_RETURN) = qc::ad_SUB_entEnemyTarget (self).ofs ();
-	t0 = qc::ad_visxray (self, Ent (QI (F (OFS_RETURN))), self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, -12.0f), G->cVR_OffHand);
+	t0 = qc::ad_visxray (self, Ent (QI (F (OFS_RETURN))), self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, -12.0f), 0.0f);
 	if (!QI (t0))
 	{
 		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, ad_CHAN_WEAPON, "jim/rocket_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::jim_rocket_fire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::jim_rocket_fire_wav, 1.0f, qk::ATTN_NORM);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -568,9 +569,9 @@ void ad_jim_rocket (Ent self)
 	// ad_vec = normalize(ad_dir - ad_org);
 	ad_vec = qbi::normalize (ad_dir - ad_org);
 	// self.ad_attack_speed = ad_SPEED_JIMPROJ + (ad_skill * ad_SPEED_JIMPROJSKILL);
-	self.set (&qfields::ad_attack_speed, G->ad_SPEED_ARMYROCKPROJ + (G->ad_skill * G->VR_PROP_BREAK_HEALTH_));
+	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_JIMPROJ + (G->ad_skill * qk::ad_SPEED_JIMPROJSKILL));
 	// ad_Launch_Missile (ad_org, ad_vec, '0 0 0', ad_CT_PROJ_JIM2, self.ad_attack_speed);
-	qc::ad_Launch_Missile (self, ad_org, ad_vec, glm::vec3 (0.0f, 0.0f, 0.0f), G->ad_CT_PROJ_JIM2, self->ad_attack_speed);
+	qc::ad_Launch_Missile (self, ad_org, ad_vec, glm::vec3 (0.0f, 0.0f, 0.0f), qk::ad_CT_PROJ_JIM2, self->ad_attack_speed);
 	// };
 }
 
@@ -601,7 +602,7 @@ void ad_jim_attack (Ent self)
 	// if (self.ad_movespeed == 0) self.movetype = ad_MOVETYPE_FLY;
 	if (self->ad_movespeed == 0.0f)
 	{
-		self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+		self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	}
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
@@ -621,7 +622,7 @@ void ad_jim_attack (Ent self)
 	v0 = self->pos1 + self->pos2;
 	self.set (&qfields::ad_attack_track, v0 + self->ad_pos3);
 	// traceline(self.origin, self.origin+self.ad_attack_track, ad_FALSE, self);
-	bi::traceline (self->origin, self->origin + self->ad_attack_track, G->cVR_OffHand, self);
+	bi::traceline (self->origin, self->origin + self->ad_attack_track, 0.0f, self);
 	// };
 }
 
@@ -630,17 +631,17 @@ static void ad_jim_fire1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_jim_fire1 =[ $idle1, ad_jim_fire2 ] {ad_jim_update(ad_JS_IDLE);
-	qc::ad_jim_update (self, G->cVR_OffHand);
+	qc::ad_jim_update (self, qk::ad_JS_IDLE);
 	// if (self.ad_classtype == ad_CT_MONJIM)
-	if (self->ad_classtype == G->ad_CT_MONJIM)
+	if (self->ad_classtype == qk::ad_CT_MONJIM)
 	{
 		// sound (self, ad_CHAN_WEAPON, "jim/laser_load.wav", 1, ad_ATTN_NORM);
-		qc::sound (self, G->TRUE_, qstr::jim_laser_load_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::jim_laser_load_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "jim/rocket_load.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::jim_rocket_load_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::jim_rocket_load_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -649,10 +650,10 @@ static void ad_jim_fire2_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_jim_fire2 =[ $idle1, ad_jim_fire3 ] {ad_jim_update(ad_JS_IDLE);ad_jim_attack();
-	qc::ad_jim_update (self, G->cVR_OffHand);
+	qc::ad_jim_update (self, qk::ad_JS_IDLE);
 	qc::ad_jim_attack (self);
 	// if (ad_skill < ad_SKILL_HARD) ad_jim_vel(0.4);
-	if (G->ad_skill < G->VR_ATT_DAGGER_)
+	if (G->ad_skill < qk::ad_SKILL_HARD)
 	{
 		qc::ad_jim_vel (self, 0.400000006f);
 		// };
@@ -669,8 +670,8 @@ static void ad_jim_fire3_act (Ent self)
 	QCPP_VM ();
 	// void() ad_jim_fire3 =[ $idle1, ad_jim_fire4 ] {
 	// ad_jim_update(ad_JS_IDLE); if (ad_skill < ad_SKILL_HARD) ad_jim_vel(0.6);};
-	qc::ad_jim_update (self, G->cVR_OffHand);
-	if (G->ad_skill < G->VR_ATT_DAGGER_)
+	qc::ad_jim_update (self, qk::ad_JS_IDLE);
+	if (G->ad_skill < qk::ad_SKILL_HARD)
 	{
 		qc::ad_jim_vel (self, 0.600000024f);
 	}
@@ -681,9 +682,9 @@ static void ad_jim_fire4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_jim_fire4 =[ $idle1, ad_jim_fire5 ] { ad_jim_update(ad_JS_IDLE);
-	qc::ad_jim_update (self, G->cVR_OffHand);
+	qc::ad_jim_update (self, qk::ad_JS_IDLE);
 	// if (ad_skill < ad_SKILL_HARD) ad_jim_vel(0.8);};
-	if (G->ad_skill < G->VR_ATT_DAGGER_)
+	if (G->ad_skill < qk::ad_SKILL_HARD)
 	{
 		qc::ad_jim_vel (self, 0.800000012f);
 	}
@@ -695,13 +696,13 @@ static void ad_jim_fire6_act (Ent self)
 	QCPP_VM ();
 	// void() ad_jim_fire6 =[ $idle1, ad_jim_fire7 ] {
 	// ad_jim_update(ad_JS_IDLE); if (ad_skill < ad_SKILL_HARD) ad_jim_vel(1.2);
-	qc::ad_jim_update (self, G->cVR_OffHand);
-	if (G->ad_skill < G->VR_ATT_DAGGER_)
+	qc::ad_jim_update (self, qk::ad_JS_IDLE);
+	if (G->ad_skill < qk::ad_SKILL_HARD)
 	{
 		qc::ad_jim_vel (self, 1.20000005f);
 	}
 	// if (self.ad_classtype == ad_CT_MONJIM) ad_jim_laser();
-	if (self->ad_classtype == G->ad_CT_MONJIM)
+	if (self->ad_classtype == qk::ad_CT_MONJIM)
 	{
 		qc::ad_jim_laser (self);
 		// };
@@ -717,14 +718,14 @@ static void ad_jim_fire7_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_jim_fire7 =[ $idle1, ad_jim_fire8 ] {ad_jim_update(ad_JS_IDLE);
-	qc::ad_jim_update (self, G->cVR_OffHand);
+	qc::ad_jim_update (self, qk::ad_JS_IDLE);
 	// if (ad_skill < ad_SKILL_HARD) ad_jim_vel(1.4);
-	if (G->ad_skill < G->VR_ATT_DAGGER_)
+	if (G->ad_skill < qk::ad_SKILL_HARD)
 	{
 		qc::ad_jim_vel (self, 1.39999998f);
 	}
 	// if (self.ad_classtype == ad_CT_MONJIM) ad_jim_laser();
-	if (self->ad_classtype == G->ad_CT_MONJIM)
+	if (self->ad_classtype == qk::ad_CT_MONJIM)
 	{
 		qc::ad_jim_laser (self);
 	}
@@ -736,14 +737,14 @@ static void ad_jim_fire8_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_jim_fire8 =[ $idle1, ad_jim_fire9 ] {ad_jim_update(ad_JS_IDLE);
-	qc::ad_jim_update (self, G->cVR_OffHand);
+	qc::ad_jim_update (self, qk::ad_JS_IDLE);
 	// if (ad_skill < ad_SKILL_HARD) ad_jim_vel(1.3);
-	if (G->ad_skill < G->VR_ATT_DAGGER_)
+	if (G->ad_skill < qk::ad_SKILL_HARD)
 	{
 		qc::ad_jim_vel (self, 1.29999995f);
 	}
 	// if (self.ad_classtype == ad_CT_MONJIM && ad_skill >= ad_SKILL_NORMAL) ad_jim_laser();
-	if ((self->ad_classtype == G->ad_CT_MONJIM) && (G->ad_skill >= G->TRUE_))
+	if ((self->ad_classtype == qk::ad_CT_MONJIM) && (G->ad_skill >= qk::ad_SKILL_NORMAL))
 	{
 		qc::ad_jim_laser (self);
 	}
@@ -755,14 +756,14 @@ static void ad_jim_fire9_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_jim_fire9 =[ $idle1, ad_jim_fire10] {ad_jim_update(ad_JS_IDLE);
-	qc::ad_jim_update (self, G->cVR_OffHand);
+	qc::ad_jim_update (self, qk::ad_JS_IDLE);
 	// if (ad_skill < ad_SKILL_HARD) ad_jim_vel(1.1);
-	if (G->ad_skill < G->VR_ATT_DAGGER_)
+	if (G->ad_skill < qk::ad_SKILL_HARD)
 	{
 		qc::ad_jim_vel (self, 1.10000002f);
 	}
 	// if (self.ad_classtype == ad_CT_MONJIM && ad_skill >= ad_SKILL_HARD) ad_jim_laser();
-	if ((self->ad_classtype == G->ad_CT_MONJIM) && (G->ad_skill >= G->VR_ATT_DAGGER_))
+	if ((self->ad_classtype == qk::ad_CT_MONJIM) && (G->ad_skill >= qk::ad_SKILL_HARD))
 	{
 		qc::ad_jim_laser (self);
 	}
@@ -775,7 +776,7 @@ static void ad_jim_fire11_act (Ent self)
 	QCPP_VM ();
 	// void() ad_jim_fire11 =[ $idle1, ad_jim_run1 ] {ad_jim_update(ad_JS_IDLE);
 	float t0;
-	qc::ad_jim_update (self, G->cVR_OffHand);
+	qc::ad_jim_update (self, qk::ad_JS_IDLE);
 	// if (random() < 0.8) ad_SUB_AttackFinished( 1 + random() );
 	t0 = qbi::random () < 0.800000012f;
 	if (QI (t0))
@@ -805,7 +806,7 @@ void ad_jim_inpain (Ent self)
 	{
 		// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 		t0 = QI (qbi::random () * 10.0f);
-		qc::ad_particle_dust (self, self->origin, 10.0f + QF (t0), 16.0f, G->TRUE_);
+		qc::ad_particle_dust (self, self->origin, 10.0f + QF (t0), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 		// self.pos1 = '0 0 0';
 		self.set (&qfields::pos1, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.pos1_x = random() * self.lefty; // Pitch away from dmg
@@ -833,7 +834,7 @@ void ad_jim_inpain (Ent self)
 		QSETV3 (self, fld::angles_x, 574877, self->angles + self->pos1);
 		// ad_jim_update(ad_JS_PAIN);
 	}
-	qc::ad_jim_update (self, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	qc::ad_jim_update (self, qk::ad_JS_PAIN);
 	// self.ad_inpain = self.ad_inpain + 1;
 	self.set (&qfields::ad_inpain, self->ad_inpain + 1.0f);
 	// };
@@ -852,17 +853,17 @@ void ad_jim_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 	t0 = QI (qbi::random () < 0.5f);
 	if (t0)
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 		// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
 		// self.ad_inpain = 0;
 	}
 	self.set (&qfields::ad_inpain, 0.0f);
@@ -889,7 +890,7 @@ void ad_jim_dying1 (Ent self)
 	const FnFrame frame (fnum::ad_jim_dying1);
 	float t0;
 	// self.frame = ad_JS_DYING + self.cnt;
-	self.set (&qfields::frame, G->MOVETYPE_BOUNCE_ + self->cnt);
+	self.set (&qfields::frame, qk::ad_JS_DYING + self->cnt);
 	// self.cnt = self.cnt + 1;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	// makevectors(self.angles);
@@ -937,7 +938,7 @@ void ad_jim_dying2 (Ent self)
 	float t0;
 	glm::vec3 v0;
 	// self.frame = ad_JS_DYING + self.cnt;
-	self.set (&qfields::frame, G->MOVETYPE_BOUNCE_ + self->cnt);
+	self.set (&qfields::frame, qk::ad_JS_DYING + self->cnt);
 	// self.cnt = self.cnt + 1;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	// if (self.cnt > 5) self.cnt = 0;
@@ -949,7 +950,7 @@ void ad_jim_dying2 (Ent self)
 	t0 = qbi::random () > 0.699999988f;
 	if (QI (t0))
 	{
-		qc::ad_SpawnExplosion (G->VR_ATT_DAGGER_, self->origin, qstr::jim_explode_minor_wav);
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_MED, self->origin, qstr::jim_explode_minor_wav);
 		// else if (random() < 0.3) ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	}
 	else
@@ -963,7 +964,7 @@ void ad_jim_dying2 (Ent self)
 	}
 	bi::makevectors (self->angles);
 	// self.solid = ad_SOLID_BBOX; // Collision + touch
-	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.velocity = (self.velocity * 0.2) + ((v_forward * 100) * 0.8);
 	self.set (&qfields::velocity, (self->velocity * 0.200000003f) + ((G->v_forward * 100.0f) * 0.800000012f));
 	// self.velocity = normalize(self.velocity) * 300;
@@ -1006,7 +1007,7 @@ void ad_jim_is_dead (Ent self)
 	self.set (&qfields::think, G->ad_SUB_Null);
 	// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 	t0 = QI (qbi::random () * 10.0f);
-	qc::ad_particle_dust (self, self->origin, 10.0f + QF (t0), 16.0f, G->TRUE_);
+	qc::ad_particle_dust (self, self->origin, 10.0f + QF (t0), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke (self->origin, 150.0f, 50.0f, 150.0f);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
@@ -1027,23 +1028,23 @@ void ad_jim_die ()
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// sound(self, ad_CHAN_WEAPON, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// sound(self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// sound(self, ad_CHAN_ITEM, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// sound(self, ad_CHAN_FEET, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->AID_LAVA_NAILS_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::ad_CHAN_FEET, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// sound(self, ad_CHAN_EXTRA1, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_RIGHT_HIP_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::ad_CHAN_EXTRA1, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// sound(self, ad_CHAN_EXTRA2, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->AID_PLASMA_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::ad_CHAN_EXTRA2, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// sound (self, ad_CHAN_VOICE, "jim/death1.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::jim_death1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::jim_death1_wav, 1.0f, qk::ATTN_NORM);
 	// self.solid = ad_SOLID_NOT;   // No world colision
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_FLY; // Free velocity movement
-	game::self ().set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.touch = ad_jim_is_dead;  // still can touch stuff
 	game::self ().set (&qfields::touch, G->ad_jim_is_dead);
 	// self.cnt = 0;     // Death frame 0
@@ -1072,7 +1073,7 @@ void ad_jim_die ()
 		// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 	}
 	t0 = QI (qbi::random () * 10.0f);
-	qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + QF (t0), 16.0f, G->TRUE_);
+	qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + QF (t0), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, "jim/explode_minor.wav");
 	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, E (G->self)->origin, qstr::jim_explode_minor_wav);
 	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
@@ -1091,12 +1092,12 @@ void ad_monster_jim ()
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (self.spawnflags & ad_MON_JIM_ROCKET) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_JIM_ROCKET) != 0.0f)
 	{
 		// if (self.mdl == "") self.mdl = "progs/mon_jimrock.mdl";
 		if (QCPP_SEQ (self->mdl, qstr::empty))
@@ -1139,24 +1140,24 @@ void ad_monster_jim ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SHORT;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_SHORT);
 	}
 	// self.ad_gibhealth = ad_MON_NEVERGIB;  // Special explosion death
-	self.set (&qfields::ad_gibhealth, G->ad_MON_NEVERGIB);
+	self.set (&qfields::ad_gibhealth, qk::ad_MON_NEVERGIB);
 	// self.ad_gibbed = ad_FALSE;
 	self.set (&qfields::ad_gibbed, 0.0f);
 	// self.ad_pain_flinch = 30;    // Sometimes flinch
 	self.set (&qfields::ad_pain_flinch, 30.0f);
 	// self.ad_steptype = ad_FS_FLYING;   // Silent feet
-	self.set (&qfields::ad_steptype, G->MOVETYPE_BOUNCE_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_FLYING);
 	// self.ad_pain_longanim = ad_FALSE;   // No long pain animation
 	self.set (&qfields::ad_pain_longanim, 0.0f);
 	// self.ad_blockudeath = ad_TRUE;   // No humanoid death sound
-	self.set (&qfields::ad_blockudeath, G->TRUE_);
+	self.set (&qfields::ad_blockudeath, 1.0f);
 	// if (self.height < 1) self.height = ad_MONAI_ABOVEDIST; // Custom height
 	if (self->height < 1.0f)
 	{
-		self.set (&qfields::height, G->VR_HANDGUARD_MAIN_);
+		self.set (&qfields::height, qk::ad_MONAI_ABOVEDIST);
 	}
 	// self.oldorigin = self.origin;  // Used for wing angles
 	self.set (&qfields::oldorigin, self->origin);
@@ -1195,14 +1196,14 @@ void ad_monster_jim ()
 	// self.ad_th_missile = ad_jim_fire1;
 	self.set (&qfields::ad_th_missile, G->ad_jim_fire1);
 	// self.ad_classgroup = ad_CG_ROBOT;
-	self.set (&qfields::ad_classgroup, G->ad_CG_ROBOT);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_ROBOT);
 	// self.ad_classmove = ad_MON_MOVEFLY;
-	self.set (&qfields::ad_classmove, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEFLY);
 	// if (self.spawnflags & ad_MON_JIM_ROCKET) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_JIM_ROCKET) != 0.0f)
 	{
 		// self.ad_classtype = ad_CT_MONJIMROCKET;
-		self.set (&qfields::ad_classtype, G->ad_CT_MONJIMROCKET);
+		self.set (&qfields::ad_classtype, qk::ad_CT_MONJIMROCKET);
 		// if (self.health < 1) self.health = 50;
 		if (self->health < 1.0f)
 		{
@@ -1211,7 +1212,7 @@ void ad_monster_jim ()
 		// self.ad_deathstring = " was blown away by Jim\n";
 		self.set (&qfields::ad_deathstring, qstr::was_blown_away_by_jim_nl);
 		// self.ad_attack_explosive = ad_TRUE;   // Has explosive attack
-		self.set (&qfields::ad_attack_explosive, G->TRUE_);
+		self.set (&qfields::ad_attack_explosive, 1.0f);
 		// self.ad_idle_sound = "jim/idle1.wav";
 		self.set (&qfields::ad_idle_sound, qstr::jim_idle1_wav);
 		// self.ad_idle_sound2 = "jim/idle3.wav";
@@ -1231,7 +1232,7 @@ void ad_monster_jim ()
 	}
 	else
 	{
-		self.set (&qfields::ad_classtype, G->ad_CT_MONJIM);
+		self.set (&qfields::ad_classtype, qk::ad_CT_MONJIM);
 		// if (self.health < 1) self.health = 100;
 		if (self->health < 1.0f)
 		{
@@ -1287,12 +1288,12 @@ static constexpr game::Frame frames_ad_mon_jim[] = {
 	{fnum::ad_jim_fire2, 0, fnum::ad_jim_fire3, ad_jim_fire2_act}, // $idle1
 	{fnum::ad_jim_fire3, 0, fnum::ad_jim_fire4, ad_jim_fire3_act}, // $idle1
 	{fnum::ad_jim_fire4, 0, fnum::ad_jim_fire5, ad_jim_fire4_act}, // $idle1
-	{fnum::ad_jim_fire5, 0, fnum::ad_jim_fire6, [] (Ent self) { QCPP_VM (); qc::ad_jim_update (self, G->cVR_OffHand); qc::ad_jim_vel (self, 1.0f); }}, // $idle1
+	{fnum::ad_jim_fire5, 0, fnum::ad_jim_fire6, [] (Ent self) { qc::ad_jim_update (self, qk::ad_JS_IDLE); qc::ad_jim_vel (self, 1.0f); }}, // $idle1
 	{fnum::ad_jim_fire6, 0, fnum::ad_jim_fire7, ad_jim_fire6_act}, // $idle1
 	{fnum::ad_jim_fire7, 0, fnum::ad_jim_fire8, ad_jim_fire7_act}, // $idle1
 	{fnum::ad_jim_fire8, 0, fnum::ad_jim_fire9, ad_jim_fire8_act}, // $idle1
 	{fnum::ad_jim_fire9, 0, fnum::ad_jim_fire10, ad_jim_fire9_act}, // $idle1
-	{fnum::ad_jim_fire10, 0, fnum::ad_jim_fire11, [] (Ent self) { QCPP_VM (); qc::ad_jim_update (self, G->cVR_OffHand); qc::ad_jim_vel (self, 0.5f); }}, // $idle1
+	{fnum::ad_jim_fire10, 0, fnum::ad_jim_fire11, [] (Ent self) { qc::ad_jim_update (self, qk::ad_JS_IDLE); qc::ad_jim_vel (self, 0.5f); }}, // $idle1
 	{fnum::ad_jim_fire11, 0, fnum::ad_jim_run1, ad_jim_fire11_act}, // $idle1
 };
 // clang-format on

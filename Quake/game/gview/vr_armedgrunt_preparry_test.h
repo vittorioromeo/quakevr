@@ -10,18 +10,7 @@ struct qgv_vr_armedgrunt_preparry_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[3];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[46];
-	float SVC_FOUNDSECRET_; // 671
-	int _672[23];
-	float IID_NAILS_; // 695
-	int _696[948];
+	int _32[1612];
 	float cvarh_vr_agrunt_parry_damage; // 1644
 	int _1645[8];
 	float cvarh_vr_agrunt_pcat_fist_pre; // 1653

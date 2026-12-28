@@ -14,14 +14,7 @@ struct qgv_orig_mon_soldier
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[580];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[11];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _36[597];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[92];
 	float vr_pellet_damage; // 726
@@ -56,8 +49,7 @@ struct qgv_orig_mon_soldier
 	game::Fn army_painc1; // 19694
 	int _19695[12];
 	game::Fn army_pain; // 19707
-	glm::vec3 VR_GRUNT_BURST_SPREAD_; // 19708
-	int _19711[4];
+	int _19708[7];
 	game::Fn army_die1; // 19715
 	int _19716[9];
 	game::Fn army_cdie1; // 19725

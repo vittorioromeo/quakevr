@@ -10,19 +10,9 @@ struct qgv_vr_airskewer_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[16];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[42];
+	int _32[648];
 	game::Str string_null; // 680
-	int _681[11];
-	float VR_MELEE_JUMP_; // 692
-	int _693[756];
+	int _681[768];
 	float cvarh_sv_gravity; // 1449
 	int _1450[4066];
 	game::Fn SUB_Remove; // 5516

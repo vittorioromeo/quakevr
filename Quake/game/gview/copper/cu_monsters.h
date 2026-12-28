@@ -18,33 +18,9 @@ struct qgv_copper_cu_monsters
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[4];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[16];
-	float CONTENT_SLIME_; // 651
-	float CONTENT_LAVA_; // 652
-	int _653[1];
-	glm::vec3 VEC_ORIGIN_; // 654
-	glm::vec3 VEC_HULL_MIN_; // 657
-	glm::vec3 VEC_HULL_MAX_; // 660
-	int _663[13];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[47048];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	int _47727[5];
@@ -59,9 +35,7 @@ struct qgv_copper_cu_monsters
 	int _47741[3];
 	game::Ent cu_sight_entity; // 47744
 	float cu_sight_entity_time; // 47745
-	int _47746[112];
-	float cu_A_SHITLOAD; // 47858
-	int _47859[78];
+	int _47746[191];
 	game::Fn cu_SUB_Null; // 47937
 	game::Fn cu_SUB_Remove; // 47938
 	int _47939[29];

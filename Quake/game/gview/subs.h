@@ -14,12 +14,7 @@ struct qgv_subs
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[555];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[59];
+	int _62[620];
 	game::Ent activator; // 682
 	int _683[2];
 	float skill; // 685

@@ -18,20 +18,9 @@ struct qgv_copper_cu_w_axe
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[538];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[47528];
+	int _634[47530];
 	game::Fn cu_W_AxeThink; // 48164
 	game::Fn cu_W_AxeThinkReverse; // 48165
 	int _48166[79];

@@ -1,6 +1,7 @@
 // rogue_teamplay.cpp -- the game code of QuakeC's rogue_teamplay.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -159,17 +160,17 @@ Str GetCTFTeam (float Team)
 	QCPP_VM ();
 	const FnFrame frame (fnum::GetCTFTeam);
 	// if(Team == TEAM1) return ".........";
-	if (Team == G->AID_LAVA_NAILS_)
+	if (Team == qk::TEAM1)
 	{
 		return qstr::dot_dot_dot_dot_dot_dot;
 	}
 	// else if(Team == TEAM2) return "............";
-	if (Team == G->VR_GRAB_GRENADE_POUCH_)
+	if (Team == qk::TEAM2)
 	{
 		return qstr::dot_dot_dot_dot_dot_dot_2;
 	}
 	// else if(Team == TEAM3) return "............";
-	if (Team == G->TRUE_)
+	if (Team == qk::TEAM3)
 	{
 		return qstr::dot_dot_dot_dot_dot_dot_2;
 	}
@@ -188,13 +189,13 @@ float TeamArmorDam (Ent targ, Ent, Ent attacker, float)
 	if (G->teamplay <= 0.0f)
 	{
 		// return TRUE;    // PGM bug? fix
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if((teamplay == TEAM_CTF ||
 	// teamplay == TEAM_CTF_ONEFLAG ||
-	t0 = (G->teamplay == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay == G->AID_LAVA_NAILS_);
+	t0 = (G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ONEFLAG);
 	// teamplay == TEAM_CTF_ALT) &&
-	t1 = G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_;
+	t1 = G->teamplay == qk::TEAM_CTF_ALT;
 	t0 = t0 || t1;
 	if (t0)
 	{
@@ -208,7 +209,7 @@ float TeamArmorDam (Ent targ, Ent, Ent attacker, float)
 	if (t0)
 	{
 		// !(cvar_hget(cvarh_gamecfg) & GAMECFG_TEAM_ARMOR_DMG)) {
-		t1 = !(float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)G->VR_ATT_DAGGER_);
+		t1 = !(float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_TEAM_ARMOR_DMG);
 	}
 	if (t0 && t1)
 	{
@@ -216,7 +217,7 @@ float TeamArmorDam (Ent targ, Ent, Ent attacker, float)
 		return 0.0f;
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // rogue_teamplay.qc:152
@@ -230,19 +231,19 @@ float TeamHealthDam (Ent targ, Ent, Ent attacker, float)
 	if (G->teamplay <= 0.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(teamplay == TEAM_NORMAL_NODAMAGE && attacker.steam == targ.steam)
-	if (G->teamplay == G->TRUE_ && E (attacker)->steam == E (targ)->steam)
+	if (G->teamplay == qk::TEAM_NORMAL_NODAMAGE && E (attacker)->steam == E (targ)->steam)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// if((teamplay == TEAM_CTF ||
 	// teamplay == TEAM_CTF_ONEFLAG ||
-	t0 = (G->teamplay == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay == G->AID_LAVA_NAILS_);
+	t0 = (G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ONEFLAG);
 	// teamplay == TEAM_CTF_ALT) &&
-	t1 = G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_;
+	t1 = G->teamplay == qk::TEAM_CTF_ALT;
 	t0 = t0 || t1;
 	if (t0)
 	{
@@ -256,7 +257,7 @@ float TeamHealthDam (Ent targ, Ent, Ent attacker, float)
 	if (t0)
 	{
 		// !(cvar_hget(cvarh_gamecfg) & GAMECFG_TEAM_HEALTH_DMG)) {
-		t1 = !(float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t1 = !(float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_TEAM_HEALTH_DMG);
 	}
 	if (t0 && t1)
 	{
@@ -264,7 +265,7 @@ float TeamHealthDam (Ent targ, Ent, Ent attacker, float)
 		return 0.0f;
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // rogue_teamplay.qc:173
@@ -276,7 +277,7 @@ void TeamResetCarrier (Ent who)
 	float t0, t2;
 	int head;
 	// if(teamplay >= TEAM_CTF &&
-	t0 = G->teamplay >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	t0 = G->teamplay >= qk::TEAM_CTF;
 	if (QI (t0))
 	{
 		// (who.ctf_flags & (CTF_FLAG_TEAM1 | CTF_FLAG_TEAM2))) {
@@ -293,15 +294,15 @@ void TeamResetCarrier (Ent who)
 			if (!(head != G->world.ofs ()))
 				break;
 			// if(teamplay == TEAM_CTF_ONEFLAG ||
-			t0 = G->teamplay == G->AID_LAVA_NAILS_;
+			t0 = G->teamplay == qk::TEAM_CTF_ONEFLAG;
 			if (!QI (t0))
 			{
 				// ((who.ctf_flags & CTF_FLAG_TEAM1) && head.steam == TEAM1) ||
-				t1 = (float)((int)E (who)->ctf_flags & (int)G->TRUE_);
+				t1 = (float)((int)E (who)->ctf_flags & (int)qk::CTF_FLAG_TEAM1);
 				t2 = t1 != 0.0f;
 				if (QI (t2))
 				{
-					t2 = E (head)->steam == G->AID_LAVA_NAILS_;
+					t2 = E (head)->steam == qk::TEAM1;
 				}
 				t1 = t1 && t2;
 			}
@@ -309,11 +310,11 @@ void TeamResetCarrier (Ent who)
 			if (!QI (t0))
 			{
 				// ((who.ctf_flags & CTF_FLAG_TEAM2) && head.steam == TEAM2))
-				t1 = (float)((int)E (who)->ctf_flags & (int)G->VR_ATT_DAGGER_);
+				t1 = (float)((int)E (who)->ctf_flags & (int)qk::CTF_FLAG_TEAM2);
 				t2 = t1 != 0.0f;
 				if (QI (t2))
 				{
-					t2 = E (head)->steam == G->VR_GRAB_GRENADE_POUCH_;
+					t2 = E (head)->steam == qk::TEAM2;
 				}
 				t1 = t1 && t2;
 			}
@@ -352,7 +353,7 @@ void TeamAssists (Ent targ, Ent attacker)
 		// attacker.ctf_lastfraggedcarrier = time;
 		attacker.set (&qfields::ctf_lastfraggedcarrier, G->time);
 		// if(targ.ctf_flagsince + CTF_CARRIER_FLAG_SINCE_TIMEOUT > time) {
-		if ((E (targ)->ctf_flagsince + G->VR_ATT_DAGGER_) > G->time)
+		if ((E (targ)->ctf_flagsince + qk::CTF_CARRIER_FLAG_SINCE_TIMEOUT) > G->time)
 		{
 			// sprint(attacker, "Enemy flag carrier killed, no bonus\n");
 			qc::sprint (attacker, qstr::enemy_flag_carrier_killed_no_bonus);
@@ -362,11 +363,11 @@ void TeamAssists (Ent targ, Ent attacker)
 		else
 		{
 			t1 = QF (QCPP_ADDRESS (attacker, fld::frags, 391076));
-			QCPP_STOREP (QI (t1), QI (E (attacker)->frags + G->VR_ATT_DAGGER_));
+			QCPP_STOREP (QI (t1), QI (E (attacker)->frags + qk::CTF_FRAG_CARRIER_BONUS));
 			// sprint(attacker, "Enemy flag carrier killed: ");
 			qc::sprint (attacker, qstr::enemy_flag_carrier_killed);
 			// s = ftos(CTF_FRAG_CARRIER_BONUS);
-			s = bi::ftos (G->VR_ATT_DAGGER_).id ();
+			s = bi::ftos (qk::CTF_FRAG_CARRIER_BONUS).id ();
 			// sprint(attacker, s);
 			qc::sprint (attacker, Str (s));
 			// sprint(attacker, " bonus frags\n");
@@ -380,7 +381,7 @@ void TeamAssists (Ent targ, Ent attacker)
 	// s = GetCTFTeam(attacker.steam);
 	s = qc::GetCTFTeam (E (attacker)->steam).id ();
 	// if((targ.ctf_lasthurtcarrier + CTF_CARRIER_DANGER_PROTECT_TIMEOUT > time) &&
-	t0 = (E (targ)->ctf_lasthurtcarrier + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) > G->time;
+	t0 = (E (targ)->ctf_lasthurtcarrier + qk::CTF_CARRIER_DANGER_PROTECT_TIMEOUT) > G->time;
 	if (QI (t0))
 	{
 		// !(attacker.ctf_flags & (CTF_FLAG_TEAM1 | CTF_FLAG_TEAM2))) {
@@ -390,7 +391,7 @@ void TeamAssists (Ent targ, Ent attacker)
 	{
 		// attacker.frags = attacker.frags + CTF_CARRIER_DANGER_PROTECT_BONUS;
 		t1 = QF (QCPP_ADDRESS (attacker, fld::frags, 391106));
-		QCPP_STOREP (QI (t1), QI (E (attacker)->frags + G->VR_ATT_DAGGER_));
+		QCPP_STOREP (QI (t1), QI (E (attacker)->frags + qk::CTF_CARRIER_DANGER_PROTECT_BONUS));
 		// flag_carrier_radius = 1;
 		flag_carrier_radius = 1.0f;
 		// bprint(attacker.netname);
@@ -403,7 +404,7 @@ void TeamAssists (Ent targ, Ent attacker)
 		bi::bprint (qstr::s_flag_carrier_against_an_agressive);
 	}
 	// head = findradius(attacker.origin, CTF_ATTACKER_PROTECT_RADIUS);
-	RadiusList inRange (E (attacker)->origin, G->GH_HOLD_SPEED_);
+	RadiusList inRange (E (attacker)->origin, qk::CTF_ATTACKER_PROTECT_RADIUS);
 	head = inRange.next ();
 	// while (head) {
 	for (;;)
@@ -431,7 +432,7 @@ void TeamAssists (Ent targ, Ent attacker)
 			{
 				// attacker.frags = attacker.frags + CTF_CARRIER_PROTECT_BONUS;
 				t1 = QF (QCPP_ADDRESS (attacker, fld::frags, 391139));
-				QCPP_STOREP (QI (t1), QI (E (attacker)->frags + G->TRUE_));
+				QCPP_STOREP (QI (t1), QI (E (attacker)->frags + qk::CTF_CARRIER_PROTECT_BONUS));
 				// flag_carrier_radius = 1;
 				flag_carrier_radius = 1.0f;
 				// bprint(attacker.netname);
@@ -445,7 +446,7 @@ void TeamAssists (Ent targ, Ent attacker)
 			}
 			// if((attacker.steam == TEAM1 && head.classname == "item_flag_team1") ||
 		}
-		t0 = E (attacker)->steam == G->AID_LAVA_NAILS_;
+		t0 = E (attacker)->steam == qk::TEAM1;
 		if (QI (t0))
 		{
 			t1 = QCPP_SEQ (E (head)->classname, qstr::item_flag_team1);
@@ -454,7 +455,7 @@ void TeamAssists (Ent targ, Ent attacker)
 		if (!QI (t0))
 		{
 			// (attacker.steam == TEAM2 && head.classname == "item_flag_team2") ||
-			t1 = E (attacker)->steam == G->VR_GRAB_GRENADE_POUCH_;
+			t1 = E (attacker)->steam == qk::TEAM2;
 			if (QI (t1))
 			{
 				t2 = QCPP_SEQ (E (head)->classname, qstr::item_flag_team2);
@@ -471,7 +472,7 @@ void TeamAssists (Ent targ, Ent attacker)
 		{
 			// attacker.frags = attacker.frags + CTF_FLAG_DEFENSE_BONUS;
 			t1 = QF (QCPP_ADDRESS (attacker, fld::frags, 391171));
-			QCPP_STOREP (QI (t1), QI (E (attacker)->frags + G->TRUE_));
+			QCPP_STOREP (QI (t1), QI (E (attacker)->frags + qk::CTF_FLAG_DEFENSE_BONUS));
 			// flag_radius = 1;
 			flag_radius = 1.0f;
 			// bprint(attacker.netname);
@@ -479,7 +480,7 @@ void TeamAssists (Ent targ, Ent attacker)
 			// bprint(" defends the");
 			bi::bprint (qstr::defends_the);
 			// if(teamplay != TEAM_CTF_ONEFLAG) {
-			if (G->teamplay != G->AID_LAVA_NAILS_)
+			if (G->teamplay != qk::TEAM_CTF_ONEFLAG)
 			{
 				// bprint(" ");
 				bi::bprint (qstr::space);
@@ -494,7 +495,7 @@ void TeamAssists (Ent targ, Ent attacker)
 	}
 	// }
 	// head = findradius(targ.origin, CTF_TARGET_PROTECT_RADIUS);
-	RadiusList inRange2 (E (targ)->origin, G->GH_HOLD_SPEED_);
+	RadiusList inRange2 (E (targ)->origin, qk::CTF_TARGET_PROTECT_RADIUS);
 	head = inRange2.next ();
 	// while (head) {
 	for (;;)
@@ -522,7 +523,7 @@ void TeamAssists (Ent targ, Ent attacker)
 			{
 				// attacker.frags = attacker.frags + CTF_CARRIER_PROTECT_BONUS;
 				t1 = QF (QCPP_ADDRESS (attacker, fld::frags, 391210));
-				QCPP_STOREP (QI (t1), QI (E (attacker)->frags + G->TRUE_));
+				QCPP_STOREP (QI (t1), QI (E (attacker)->frags + qk::CTF_CARRIER_PROTECT_BONUS));
 				// flag_carrier_radius = 1;
 				flag_carrier_radius = 1.0f;
 				// bprint(attacker.netname);
@@ -536,7 +537,7 @@ void TeamAssists (Ent targ, Ent attacker)
 			}
 			// if(((attacker.steam == TEAM1 && head.classname == "item_flag_team1") ||
 		}
-		t0 = E (attacker)->steam == G->AID_LAVA_NAILS_;
+		t0 = E (attacker)->steam == qk::TEAM1;
 		if (QI (t0))
 		{
 			t1 = QCPP_SEQ (E (head)->classname, qstr::item_flag_team1);
@@ -545,7 +546,7 @@ void TeamAssists (Ent targ, Ent attacker)
 		if (!QI (t0))
 		{
 			// (attacker.steam == TEAM2 && head.classname == "item_flag_team2") ||
-			t1 = E (attacker)->steam == G->VR_GRAB_GRENADE_POUCH_;
+			t1 = E (attacker)->steam == qk::TEAM2;
 			if (QI (t1))
 			{
 				t2 = QCPP_SEQ (E (head)->classname, qstr::item_flag_team2);
@@ -565,7 +566,7 @@ void TeamAssists (Ent targ, Ent attacker)
 		{
 			// attacker.frags = attacker.frags + CTF_FLAG_DEFENSE_BONUS;
 			t1 = QF (QCPP_ADDRESS (attacker, fld::frags, 391244));
-			QCPP_STOREP (QI (t1), QI (E (attacker)->frags + G->TRUE_));
+			QCPP_STOREP (QI (t1), QI (E (attacker)->frags + qk::CTF_FLAG_DEFENSE_BONUS));
 			// flag_radius = 1;
 			flag_radius = 1.0f;
 			// bprint(attacker.netname);
@@ -573,7 +574,7 @@ void TeamAssists (Ent targ, Ent attacker)
 			// bprint(" defends the");
 			bi::bprint (qstr::defends_the);
 			// if(teamplay != TEAM_CTF_ONEFLAG) {
-			if (G->teamplay != G->AID_LAVA_NAILS_)
+			if (G->teamplay != qk::TEAM_CTF_ONEFLAG)
 			{
 				// bprint(" ");
 				bi::bprint (qstr::space);
@@ -597,44 +598,44 @@ float TeamColorIsLegal (float color)
 	const FnFrame frame (fnum::TeamColorIsLegal);
 	bool t0;
 	// if(teamplay < TEAM_CTF) {
-	if (G->teamplay < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (G->teamplay < qk::TEAM_CTF)
 	{
 		// if(color > 0)
 		if (color > 0.0f)
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(teamplay == TEAM_CTF || teamplay == TEAM_CTF_ONEFLAG)
-	if ((G->teamplay == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay == G->AID_LAVA_NAILS_))
+	if ((G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ONEFLAG))
 	{
 		// if(color == TEAM1 || color == TEAM2)
-		if ((color == G->AID_LAVA_NAILS_) || (color == G->VR_GRAB_GRENADE_POUCH_))
+		if ((color == qk::TEAM1) || (color == qk::TEAM2))
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(teamplay == TEAM_CTF_ALT)
-	if (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (G->teamplay == qk::TEAM_CTF_ALT)
 	{
 		// if(color == TEAM1 || color == TEAM2 || color == TEAM3)
-		t0 = (color == G->AID_LAVA_NAILS_) || (color == G->VR_GRAB_GRENADE_POUCH_);
-		if (t0 || (color == G->TRUE_))
+		t0 = (color == qk::TEAM1) || (color == qk::TEAM2);
+		if (t0 || (color == qk::TEAM3))
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// return FALSE;
 		return 0.0f;
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // rogue_teamplay.qc:370
@@ -648,7 +649,7 @@ void TeamSetSkin (Ent self)
 	if (G->deathmatch != 0.0f)
 	{
 		// if(teamplay >= TEAM_CTF)
-		if (G->teamplay >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		if (G->teamplay >= qk::TEAM_CTF)
 		{
 			// self.skin = 1;
 			self.set (&qfields::skin, 1.0f);
@@ -665,7 +666,7 @@ void TeamCheckTeam (Ent self)
 	float team1count, team2count, team3count, newcolor, t, t0, t1;
 	int p, n;
 	// if(self.steam >= 0 || teamplay < TEAM_CTF) {
-	t1 = G->teamplay < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	t1 = G->teamplay < qk::TEAM_CTF;
 	if ((self->steam >= 0.0f) || t1)
 	{
 		// if(TeamColorIsLegal(self.team)) {
@@ -698,19 +699,19 @@ void TeamCheckTeam (Ent self)
 		if (p != self.ofs ())
 		{
 			// if(p.steam == TEAM1)
-			if (E (p)->steam == G->AID_LAVA_NAILS_)
+			if (E (p)->steam == qk::TEAM1)
 			{
 				// team1count = team1count + 1;
 				team1count = team1count + 1.0f;
 				// else if(p.steam == TEAM2)
 			}
-			else if (E (p)->steam == G->VR_GRAB_GRENADE_POUCH_)
+			else if (E (p)->steam == qk::TEAM2)
 			{
 				// team2count = team2count + 1;
 				team2count = team2count + 1.0f;
 				// else if(p.steam == TEAM3)
 			}
-			else if (E (p)->steam == G->TRUE_)
+			else if (E (p)->steam == qk::TEAM3)
 			{
 				// team3count = team3count + 1;
 				team3count = team3count + 1.0f;
@@ -721,29 +722,29 @@ void TeamCheckTeam (Ent self)
 	}
 	// }
 	// newcolor = TEAM1;
-	newcolor = G->AID_LAVA_NAILS_;
+	newcolor = qk::TEAM1;
 	// t = team1count;
 	t = team1count;
 	// if(team2count < t || (team2count == t && random() < 0.5)) {
 	if (team2count < t || (team2count == t && qbi::random () < 0.5f))
 	{
 		// newcolor = TEAM2;
-		newcolor = G->VR_GRAB_GRENADE_POUCH_;
+		newcolor = qk::TEAM2;
 		// t = team2count;
 		t = team2count;
 	}
 	// team3count = team3count * 2; // grey team only gets half as many players
 	team3count = team3count * 2.0f;
 	// if(teamplay == TEAM_CTF_ALT && team3count < t) {
-	if ((G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_) && (team3count < t))
+	if ((G->teamplay == qk::TEAM_CTF_ALT) && (team3count < t))
 	{
 		// newcolor = TEAM3;
-		newcolor = G->TRUE_;
+		newcolor = qk::TEAM3;
 		// t = team3count;
 		t = team3count;
 	}
 	// self.ctf_flags = self.ctf_flags | CTF_FLAG_STUFF_COLOR;
-	self.set (&qfields::ctf_flags, (float)((int)self->ctf_flags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+	self.set (&qfields::ctf_flags, (float)((int)self->ctf_flags | (int)qk::CTF_FLAG_STUFF_COLOR));
 	// n = GetCTFTeam(newcolor);
 	n = qc::GetCTFTeam (newcolor).id ();
 	// sprint(self, "You have been assigned to ");
@@ -769,7 +770,7 @@ void TeamCheckLock ()
 	float n, t0, t1;
 	int s;
 	// if(!deathmatch || teamplay < TEAM_CTF) {
-	t1 = G->teamplay < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	t1 = G->teamplay < qk::TEAM_CTF;
 	if ((!G->deathmatch) || t1)
 	{
 		// self.steam = self.team;
@@ -778,10 +779,10 @@ void TeamCheckLock ()
 		return;
 	}
 	// if(self.ctf_flags & CTF_FLAG_STUFF_COLOR) {
-	if ((float)((int)E (G->self)->ctf_flags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ctf_flags & (int)qk::CTF_FLAG_STUFF_COLOR) != 0.0f)
 	{
 		// self.ctf_flags = self.ctf_flags - CTF_FLAG_STUFF_COLOR;
-		game::self ().set (&qfields::ctf_flags, E (G->self)->ctf_flags - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ctf_flags, E (G->self)->ctf_flags - qk::CTF_FLAG_STUFF_COLOR);
 		// stuffcmd(self, "color ");
 		qc::stuffcmd (G->self, qstr::color);
 		// n = self.steam - 1;
@@ -819,7 +820,7 @@ void TeamCheckLock ()
 			if (QI (t0))
 			{
 				// if(!(cvar_hget(cvarh_gamecfg) & GAMECFG_ALLOW_CHG)) {
-				if (QI ((float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
+				if (QI ((float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_ALLOW_CHG)))
 					goto s391494;
 				// if(self.suicide_count > 3) {
 				if (E (G->self)->suicide_count > 3.0f)
@@ -896,11 +897,11 @@ void RegenFlag (Ent flg)
 	QCPP_VM ();
 	const FnFrame frame (fnum::RegenFlag);
 	// flg.movetype = MOVETYPE_TOSS;
-	flg.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	flg.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// flg.solid = SOLID_TRIGGER;
-	flg.set (&qfields::solid, G->TRUE_);
+	flg.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// sound(flg, CHAN_VOICE, "items/itembk2.wav", 1, ATTN_NORM);    // play respawn sound
-	qc::sound (flg, G->VR_ATT_DAGGER_, qstr::items_itembk2_wav, 1.0f, G->TRUE_);
+	qc::sound (flg, qk::CHAN_VOICE, qstr::items_itembk2_wav, 1.0f, qk::ATTN_NORM);
 	// setorigin(flg, flg.oldorigin);
 	bi::setorigin (flg, E (flg)->oldorigin);
 	// flg.angles = flg.mangle;
@@ -929,23 +930,23 @@ void TeamReturnFlag (Ent flg)
 		if (!(p != G->world.ofs ()))
 			break;
 		// if(teamplay == TEAM_CTF_ONEFLAG) // one flag mode?
-		if (G->teamplay == G->AID_LAVA_NAILS_)
+		if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 		{
 			// centerprint(p, "The flag has been returned!\n");
 			qc::centerprint (Ent (p), qstr::the_flag_has_been_returned_nl);
 			// else {
 			// if(teamplay == TEAM_CTF_ALT) {
 		}
-		else if (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+		else if (G->teamplay == qk::TEAM_CTF_ALT)
 		{
 			// if(flg.team == TEAM1)
-			if (E (flg)->team == G->AID_LAVA_NAILS_)
+			if (E (flg)->team == qk::TEAM1)
 			{
 				// centerprint(p, "......... flag has been returned to base!\n");
 				qc::centerprint (Ent (p), qstr::flag_has_been_returned_to_base);
 				// else if(flg.team == TEAM2)
 			}
-			else if (E (flg)->team == G->VR_GRAB_GRENADE_POUCH_)
+			else if (E (flg)->team == qk::TEAM2)
 			{
 				// centerprint(p, "............ flag has been returned to base!\n");
 				qc::centerprint (Ent (p), qstr::flag_has_been_returned_to_base_2);
@@ -984,7 +985,7 @@ void TeamRegenFlags ()
 	const FnFrame frame (fnum::TeamRegenFlags);
 	int f;
 	// if(teamplay == TEAM_CTF_ONEFLAG) {
-	if (G->teamplay == G->AID_LAVA_NAILS_)
+	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
 		// f = find(world, classname, "item_flag");
 		f = bi::find (G->world, fld::classname, qstr::item_flag).ofs ();
@@ -1027,14 +1028,14 @@ void TeamDropFlag (Ent flg)
 	// bprint(p.netname);
 	bi::bprint (E (p)->netname);
 	// if(teamplay == TEAM_CTF_ONEFLAG)
-	if (G->teamplay == G->AID_LAVA_NAILS_)
+	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
 		// bprint(" ............ the flag!\n");
 		bi::bprint (qstr::the_flag_nl);
 		// else {
 		// if(flg.team == TEAM1)
 	}
-	else if (E (flg)->team == G->AID_LAVA_NAILS_)
+	else if (E (flg)->team == qk::TEAM1)
 	{
 		// bprint(" ............ the ......... flag!\n"); // red
 		bi::bprint (qstr::the_flag_nl_2);
@@ -1048,7 +1049,7 @@ void TeamDropFlag (Ent flg)
 	}
 	bi::setorigin (flg, E (p)->origin - glm::vec3 (0.0f, 0.0f, 24.0f));
 	// flg.cnt = FLAG_DROPPED;
-	flg.set (&qfields::cnt, G->VR_ATT_DAGGER_);
+	flg.set (&qfields::cnt, qk::FLAG_DROPPED);
 	// flg.velocity_z = 300;
 	QSETF (flg, fld::velocity_z, 391694, 300.0f);
 	// flg.velocity_x = 0;
@@ -1056,15 +1057,15 @@ void TeamDropFlag (Ent flg)
 	// flg.velocity_y = 0;
 	QSETF (flg, fld::velocity_y, 391698, 0.0f);
 	// flg.flags = FL_ITEM;
-	flg.set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	flg.set (&qfields::flags, qk::FL_ITEM);
 	// flg.solid = SOLID_TRIGGER;
-	flg.set (&qfields::solid, G->TRUE_);
+	flg.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// flg.movetype = MOVETYPE_TOSS;
-	flg.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	flg.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// setsize(flg, '-16 -16 0', '16 16 74');
 	bi::setsize (flg, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 74.0f));
 	// flg.super_time = time + CTF_FLAG_RETURN_TIME;
-	flg.set (&qfields::super_time, G->time + G->IID_ANTIGRAV_);
+	flg.set (&qfields::super_time, G->time + qk::CTF_FLAG_RETURN_TIME);
 	// };
 }
 
@@ -1076,19 +1077,19 @@ void TeamDropFlagOfPlayer (Ent player)
 	float t0;
 	int kn, e;
 	// if(teamplay == TEAM_CTF_ONEFLAG && (player.ctf_flags & CTF_FLAG_FLAG))
-	if (G->teamplay == G->AID_LAVA_NAILS_ && (float)((int)E (player)->ctf_flags & (int)G->TRUE_))
+	if (G->teamplay == qk::TEAM_CTF_ONEFLAG && (float)((int)E (player)->ctf_flags & (int)qk::CTF_FLAG_FLAG))
 	{
 		// kn = "item_flag";
 		kn = qstr::item_flag.id ();
 		// else if(player.ctf_flags & CTF_FLAG_TEAM1)
 	}
-	else if ((float)((int)E (player)->ctf_flags & (int)G->TRUE_) != 0.0f)
+	else if ((float)((int)E (player)->ctf_flags & (int)qk::CTF_FLAG_TEAM1) != 0.0f)
 	{
 		// kn = "item_flag_team1";
 		kn = qstr::item_flag_team1.id ();
 		// else if(player.ctf_flags & CTF_FLAG_TEAM2)
 	}
-	else if ((float)((int)E (player)->ctf_flags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	else if ((float)((int)E (player)->ctf_flags & (int)qk::CTF_FLAG_TEAM2) != 0.0f)
 	{
 		// kn = "item_flag_team2";
 		kn = qstr::item_flag_team2.id ();
@@ -1140,13 +1141,13 @@ void TeamFlagTouch ()
 		return;
 	}
 	// if(self.cnt == FLAG_CARRIED)
-	if (E (G->self)->cnt == G->TRUE_)
+	if (E (G->self)->cnt == qk::FLAG_CARRIED)
 	{
 		// return; // huh?
 		return;
 	}
 	// if(teamplay == TEAM_CTF_ONEFLAG) {
-	if (G->teamplay == G->AID_LAVA_NAILS_)
+	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
 		// bprint(other.netname);
 		// bprint(" ......... the flag!\n");
@@ -1154,18 +1155,18 @@ void TeamFlagTouch ()
 		// centerprint(other, "......... ......... ......... ............\n\n............ ...... ...... ............... ............\n");
 		qc::centerprint (G->other, qstr::nl_nl);
 		// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 		// other.ctf_flags = other.ctf_flags | CTF_FLAG_FLAG;
-		G->other.set (&qfields::ctf_flags, (float)((int)E (G->other)->ctf_flags | (int)G->TRUE_));
+		G->other.set (&qfields::ctf_flags, (float)((int)E (G->other)->ctf_flags | (int)qk::CTF_FLAG_FLAG));
 		// other.items = other.items | self.items;
 		t0 = QI ((float)((int)E (G->other)->items | (int)E (G->self)->items));
 		G->other.set (&qfields::items, QF (t0));
 		// other.ctf_flagsince = time;
 		G->other.set (&qfields::ctf_flagsince, G->time);
 		// self.cnt = FLAG_CARRIED;
-		game::self ().set (&qfields::cnt, G->TRUE_);
+		game::self ().set (&qfields::cnt, qk::FLAG_CARRIED);
 		// self.movetype = MOVETYPE_NOCLIP;
-		game::self ().set (&qfields::movetype, G->FL_CLIENT_);
+		game::self ().set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		// self.solid = SOLID_NOT;
 		game::self ().set (&qfields::solid, 0.0f);
 		// self.owner = other;
@@ -1192,7 +1193,7 @@ void TeamFlagTouch ()
 		return;
 	}
 	// if(teamplay != TEAM_CTF && teamplay != TEAM_CTF_ALT)
-	if ((G->teamplay != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && (G->teamplay != G->QVR_HS_RIGHT_HIP_HOLSTER_))
+	if ((G->teamplay != qk::TEAM_CTF) && (G->teamplay != qk::TEAM_CTF_ALT))
 	{
 		// return; // odd, but ignore it
 		return;
@@ -1202,27 +1203,26 @@ void TeamFlagTouch ()
 	if (E (G->self)->team == t1)
 	{
 		// if(self.cnt == FLAG_AT_BASE) {
-		if (E (G->self)->cnt == G->cVR_OffHand)
+		if (E (G->self)->cnt == qk::FLAG_AT_BASE)
 		{
 			// if((self.team == TEAM1 && (other.ctf_flags & CTF_FLAG_TEAM2)) ||
-			t0 = QI (E (G->self)->team == G->AID_LAVA_NAILS_);
+			t0 = QI (E (G->self)->team == qk::TEAM1);
 			if (t0)
 			{
-				t1 = (float)((int)E (G->other)->ctf_flags & (int)G->VR_ATT_DAGGER_);
+				t1 = (float)((int)E (G->other)->ctf_flags & (int)qk::CTF_FLAG_TEAM2);
 			}
 			t0 = QI (QF (t0) && t1);
 			if (!t0)
 			{
 				// (self.team == TEAM2 && (other.ctf_flags & CTF_FLAG_TEAM1))) {
-				t1 = E (G->self)->team == G->VR_GRAB_GRENADE_POUCH_ &&
-				     (float)((int)E (G->other)->ctf_flags & (int)G->TRUE_);
+				t1 = E (G->self)->team == qk::TEAM2 && (float)((int)E (G->other)->ctf_flags & (int)qk::CTF_FLAG_TEAM1);
 			}
 			if (QF (t0) || t1)
 			{
 				// bprint(other.netname);
 				bi::bprint (E (G->other)->netname);
 				// if(other.team == TEAM1)
-				if (E (G->other)->team == G->AID_LAVA_NAILS_)
+				if (E (G->other)->team == qk::TEAM1)
 				{
 					// bprint(" ........................ the ............ flag!\n"); // blue
 					bi::bprint (qstr::the_flag_nl_5);
@@ -1237,9 +1237,9 @@ void TeamFlagTouch ()
 				t0 = QI (E (G->other)->items - (float)((int)E (G->other)->items & (int)393216.0f));
 				G->other.set (&qfields::items, QF (t0));
 				// sound(other, CHAN_VOICE, "misc/flagcap.wav", 1, ATTN_NONE);
-				qc::sound (G->other, G->VR_ATT_DAGGER_, qstr::misc_flagcap_wav, 1.0f, G->cVR_OffHand);
+				qc::sound (G->other, qk::CHAN_VOICE, qstr::misc_flagcap_wav, 1.0f, qk::ATTN_NONE);
 				// other.frags = other.frags + CTF_CAPTURE_BONUS;
-				G->other.set (&qfields::frags, E (G->other)->frags + G->VR_GRAB_AMMO_POUCH_);
+				G->other.set (&qfields::frags, E (G->other)->frags + qk::CTF_CAPTURE_BONUS);
 				// p = VR_Player();
 				p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 				// while (p != world) {
@@ -1255,16 +1255,16 @@ void TeamFlagTouch ()
 					if (QF (t0) && (G->self != G->other))
 					{
 						// self.frags = self.frags + CTF_TEAM_BONUS;
-						game::self ().set (&qfields::frags, E (G->self)->frags + G->MOVETYPE_BOUNCE_);
+						game::self ().set (&qfields::frags, E (G->self)->frags + qk::CTF_TEAM_BONUS);
 					}
 					// if(self.team != other.team) {
 					if (E (G->self)->team != E (G->other)->team)
 					{
 						// if(self.team == TEAM3)
-						if (E (G->self)->team == G->TRUE_)
+						if (E (G->self)->team == qk::TEAM3)
 						{
 							// if(other.team == TEAM1)
-							if (E (G->other)->team == G->AID_LAVA_NAILS_)
+							if (E (G->other)->team == qk::TEAM1)
 							{
 								// centerprint(self, "............ flag was captured!\n");
 								qc::centerprint (G->self, qstr::flag_was_captured_nl);
@@ -1291,12 +1291,12 @@ void TeamFlagTouch ()
 						// centerprint(self, "Your team captured the flag!\n");
 						qc::centerprint (G->self, qstr::your_team_captured_the_flag_nl);
 						// if(self.ctf_lastreturnedflag + CTF_RETURN_FLAG_ASSIST_TIMEOUT > time) {
-						if ((E (G->self)->ctf_lastreturnedflag + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) > G->time)
+						if ((E (G->self)->ctf_lastreturnedflag + qk::CTF_RETURN_FLAG_ASSIST_TIMEOUT) > G->time)
 						{
 							// bprint(self.netname);
 							bi::bprint (E (G->self)->netname);
 							// if(self.team == TEAM1)
-							if (E (G->self)->team == G->AID_LAVA_NAILS_)
+							if (E (G->self)->team == qk::TEAM1)
 							{
 								// bprint(" gets an assist for returning the ......... flag!\n");
 								bi::bprint (qstr::gets_an_assist_for_returning_the);
@@ -1308,16 +1308,16 @@ void TeamFlagTouch ()
 								bi::bprint (qstr::gets_an_assist_for_returning_the_2);
 								// self.frags = self.frags + CTF_RETURN_FLAG_ASSIST_BONUS;
 							}
-							game::self ().set (&qfields::frags, E (G->self)->frags + G->TRUE_);
+							game::self ().set (&qfields::frags, E (G->self)->frags + qk::CTF_RETURN_FLAG_ASSIST_BONUS);
 						}
 						// if(self.ctf_lastfraggedcarrier + CTF_FRAG_CARRIER_ASSIST_TIMEOUT > time) {
-						if ((E (G->self)->ctf_lastfraggedcarrier + G->QVR_HS_RIGHT_HIP_HOLSTER_) > G->time)
+						if ((E (G->self)->ctf_lastfraggedcarrier + qk::CTF_FRAG_CARRIER_ASSIST_TIMEOUT) > G->time)
 						{
 							// bprint(self.netname);
 							// bprint(" gets an assist for fragging the flag carrier!\n");
 							game::bprint (E (G->self)->netname, qstr::gets_an_assist_for_fragging_the);
 							// self.frags = self.frags + CTF_FRAG_CARRIER_ASSIST_BONUS;
-							game::self ().set (&qfields::frags, E (G->self)->frags + G->VR_ATT_DAGGER_);
+							game::self ().set (&qfields::frags, E (G->self)->frags + qk::CTF_FRAG_CARRIER_ASSIST_BONUS);
 						}
 						// self.ctf_flags = self.ctf_flags - (self.ctf_flags &
 					}
@@ -1339,7 +1339,7 @@ void TeamFlagTouch ()
 		// bprint(other.netname);
 		bi::bprint (E (G->other)->netname);
 		// if(other.team == TEAM1)
-		if (E (G->other)->team == G->AID_LAVA_NAILS_)
+		if (E (G->other)->team == qk::TEAM1)
 		{
 			// bprint(" ........................ the ......... flag!\n"); // red
 			bi::bprint (qstr::the_flag_nl_6);
@@ -1351,11 +1351,11 @@ void TeamFlagTouch ()
 			bi::bprint (qstr::the_flag_nl_5);
 			// other.frags = other.frags + CTF_RECOVERY_BONUS;
 		}
-		G->other.set (&qfields::frags, E (G->other)->frags + G->TRUE_);
+		G->other.set (&qfields::frags, E (G->other)->frags + qk::CTF_RECOVERY_BONUS);
 		// other.ctf_lastreturnedflag = time;
 		G->other.set (&qfields::ctf_lastreturnedflag, G->time);
 		// sound(other, CHAN_ITEM, self.noise1, 1, ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise1.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise1.bits ())), 1.0f, qk::ATTN_NORM);
 		// TeamReturnFlag(self);
 		qc::TeamReturnFlag (G->self);
 		// return;
@@ -1370,7 +1370,7 @@ void TeamFlagTouch ()
 	// bprint(other.netname);
 	bi::bprint (E (G->other)->netname);
 	// if(self.team == TEAM1)
-	if (E (G->self)->team == G->AID_LAVA_NAILS_)
+	if (E (G->self)->team == qk::TEAM1)
 	{
 		// bprint(" ......... the ......... flag!\n"); // red
 		bi::bprint (qstr::the_flag_nl_7);
@@ -1384,7 +1384,7 @@ void TeamFlagTouch ()
 	}
 	G->other.set (&qfields::frags, E (G->other)->frags);
 	// if(other.team == TEAM3) {
-	if (E (G->other)->team == G->TRUE_)
+	if (E (G->other)->team == qk::TEAM3)
 	{
 		// centerprint(other, "......... ......... ......... ............... ............\n\n.................. ...... ...... ......... ............... ............\n");
 		qc::centerprint (G->other, qstr::nl_nl_2);
@@ -1396,18 +1396,18 @@ void TeamFlagTouch ()
 		qc::centerprint (G->other, qstr::nl_nl_3);
 		// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
 	}
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	// if(self.team == TEAM1)
-	if (E (G->self)->team == G->AID_LAVA_NAILS_)
+	if (E (G->self)->team == qk::TEAM1)
 	{
 		// other.ctf_flags = other.ctf_flags | CTF_FLAG_TEAM1;
-		G->other.set (&qfields::ctf_flags, (float)((int)E (G->other)->ctf_flags | (int)G->TRUE_));
+		G->other.set (&qfields::ctf_flags, (float)((int)E (G->other)->ctf_flags | (int)qk::CTF_FLAG_TEAM1));
 		// else
 		// other.ctf_flags = other.ctf_flags | CTF_FLAG_TEAM2;
 	}
 	else
 	{
-		G->other.set (&qfields::ctf_flags, (float)((int)E (G->other)->ctf_flags | (int)G->VR_ATT_DAGGER_));
+		G->other.set (&qfields::ctf_flags, (float)((int)E (G->other)->ctf_flags | (int)qk::CTF_FLAG_TEAM2));
 		// other.items = other.items | self.items;
 	}
 	t0 = QI ((float)((int)E (G->other)->items | (int)E (G->self)->items));
@@ -1415,9 +1415,9 @@ void TeamFlagTouch ()
 	// other.ctf_flagsince = time;
 	G->other.set (&qfields::ctf_flagsince, G->time);
 	// self.cnt = FLAG_CARRIED;
-	game::self ().set (&qfields::cnt, G->TRUE_);
+	game::self ().set (&qfields::cnt, qk::FLAG_CARRIED);
 	// self.movetype = MOVETYPE_NOCLIP;
-	game::self ().set (&qfields::movetype, G->FL_CLIENT_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.owner = other;
@@ -1443,7 +1443,7 @@ void TeamFlagTouch ()
 			else if (E (p)->steam == E (G->other)->team)
 			{
 				// if(self.team == TEAM1)
-				if (E (G->self)->team == G->AID_LAVA_NAILS_)
+				if (E (G->self)->team == qk::TEAM1)
 				{
 					// centerprint(p, "Your team has the ......... flag!\n");    // Red Flag
 					qc::centerprint (Ent (p), qstr::your_team_has_the_flag_nl);
@@ -1457,10 +1457,10 @@ void TeamFlagTouch ()
 					// if(self.team == TEAM1)
 				}
 			}
-			else if (E (G->self)->team == G->AID_LAVA_NAILS_)
+			else if (E (G->self)->team == qk::TEAM1)
 			{
 				// if(other.steam == TEAM2)
-				if (E (G->other)->steam == G->VR_GRAB_GRENADE_POUCH_)
+				if (E (G->other)->steam == qk::TEAM2)
 				{
 					// centerprint(p, "............ team has the ......... flag!\n"); // Blue has red
 					qc::centerprint (Ent (p), qstr::team_has_the_flag_nl);
@@ -1474,7 +1474,7 @@ void TeamFlagTouch ()
 					// if(other.steam == TEAM1)
 				}
 			}
-			else if (E (G->other)->steam == G->AID_LAVA_NAILS_)
+			else if (E (G->other)->steam == qk::TEAM1)
 			{
 				// centerprint(p, "......... team has the ............ flag!\n"); // red has blue
 				qc::centerprint (Ent (p), qstr::team_has_the_flag_nl_2);
@@ -1521,22 +1521,22 @@ void TeamFlagBaseTouch ()
 		return;
 	}
 	// if(teamplay == TEAM_CTF_ONEFLAG) {
-	if (G->teamplay == G->AID_LAVA_NAILS_)
+	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
 		// if(((self.team == TEAM1 && other.steam == TEAM2) ||
-		t0 = QI (E (G->self)->team == G->AID_LAVA_NAILS_);
+		t0 = QI (E (G->self)->team == qk::TEAM1);
 		if (t0)
 		{
-			t1 = E (G->other)->steam == G->VR_GRAB_GRENADE_POUCH_;
+			t1 = E (G->other)->steam == qk::TEAM2;
 		}
 		t0 = QI (QF (t0) && t1);
 		if (!t0)
 		{
 			// (self.team == TEAM2 && other.steam == TEAM1)) &&
-			t1 = E (G->self)->team == G->VR_GRAB_GRENADE_POUCH_;
+			t1 = E (G->self)->team == qk::TEAM2;
 			if (QI (t1))
 			{
-				t2 = E (G->other)->steam == G->AID_LAVA_NAILS_;
+				t2 = E (G->other)->steam == qk::TEAM1;
 			}
 			t1 = t1 && t2;
 		}
@@ -1544,7 +1544,7 @@ void TeamFlagBaseTouch ()
 		if (t0)
 		{
 			// (other.ctf_flags & CTF_FLAG_FLAG)) {
-			t1 = (float)((int)E (G->other)->ctf_flags & (int)G->TRUE_);
+			t1 = (float)((int)E (G->other)->ctf_flags & (int)qk::CTF_FLAG_FLAG);
 		}
 		if (QF (t0) && t1)
 		{
@@ -1556,9 +1556,9 @@ void TeamFlagBaseTouch ()
 			t0 = QI (E (G->other)->items - (float)((int)E (G->other)->items & (int)393216.0f));
 			G->other.set (&qfields::items, QF (t0));
 			// sound(other, CHAN_VOICE, "misc/flagcap.wav", 1, ATTN_NONE);
-			qc::sound (G->other, G->VR_ATT_DAGGER_, qstr::misc_flagcap_wav, 1.0f, G->cVR_OffHand);
+			qc::sound (G->other, qk::CHAN_VOICE, qstr::misc_flagcap_wav, 1.0f, qk::ATTN_NONE);
 			// other.frags = other.frags + CTF_CAPTURE_BONUS;
-			G->other.set (&qfields::frags, E (G->other)->frags + G->VR_GRAB_AMMO_POUCH_);
+			G->other.set (&qfields::frags, E (G->other)->frags + qk::CTF_CAPTURE_BONUS);
 			// p = VR_Player();
 			p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 			// while (p != world) {
@@ -1574,7 +1574,7 @@ void TeamFlagBaseTouch ()
 				if (QF (t0) && (G->self != G->other))
 				{
 					// self.frags = self.frags + CTF_TEAM_BONUS;
-					game::self ().set (&qfields::frags, E (G->self)->frags + G->MOVETYPE_BOUNCE_);
+					game::self ().set (&qfields::frags, E (G->self)->frags + qk::CTF_TEAM_BONUS);
 				}
 				// if(self.team != other.team) {
 				if (E (G->self)->team != E (G->other)->team)
@@ -1586,18 +1586,18 @@ void TeamFlagBaseTouch ()
 				else if (E (G->self)->team == E (G->other)->team)
 				{
 					// if(self.ctf_lastfraggedcarrier + CTF_FRAG_CARRIER_ASSIST_TIMEOUT > time) {
-					if ((E (G->self)->ctf_lastfraggedcarrier + G->QVR_HS_RIGHT_HIP_HOLSTER_) > G->time)
+					if ((E (G->self)->ctf_lastfraggedcarrier + qk::CTF_FRAG_CARRIER_ASSIST_TIMEOUT) > G->time)
 					{
 						// bprint(self.netname);
 						bi::bprint (E (G->self)->netname);
 						// bprint(" gets an assist for fragging the flag carrier!\n");
 						bi::bprint (qstr::gets_an_assist_for_fragging_the);
 						// self.frags = self.frags + CTF_FRAG_CARRIER_ASSIST_BONUS;
-						game::self ().set (&qfields::frags, E (G->self)->frags + G->VR_ATT_DAGGER_);
+						game::self ().set (&qfields::frags, E (G->self)->frags + qk::CTF_FRAG_CARRIER_ASSIST_BONUS);
 					}
 					// self.ctf_flags = self.ctf_flags - (self.ctf_flags & CTF_FLAG_FLAG);
 				}
-				t0 = QI (E (G->self)->ctf_flags - (float)((int)E (G->self)->ctf_flags & (int)G->TRUE_));
+				t0 = QI (E (G->self)->ctf_flags - (float)((int)E (G->self)->ctf_flags & (int)qk::CTF_FLAG_FLAG));
 				game::self ().set (&qfields::ctf_flags, QF (t0));
 				// p = VR_NextPlayer(p);
 				p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
@@ -1610,10 +1610,10 @@ void TeamFlagBaseTouch ()
 		}
 		// if(teamplay != TEAM_CTF_ALT || other.steam != TEAM3)
 	}
-	t0 = QI (G->teamplay != G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	t0 = QI (G->teamplay != qk::TEAM_CTF_ALT);
 	if (!t0)
 	{
-		t1 = E (G->other)->steam != G->TRUE_;
+		t1 = E (G->other)->steam != qk::TEAM3;
 	}
 	if (QF (t0) || t1)
 	{
@@ -1621,21 +1621,21 @@ void TeamFlagBaseTouch ()
 		return;
 	}
 	// if(((other.ctf_flags & CTF_FLAG_TEAM1) && (self.team == TEAM2)) ||
-	t0 = QI ((float)((int)E (G->other)->ctf_flags & (int)G->TRUE_));
+	t0 = QI ((float)((int)E (G->other)->ctf_flags & (int)qk::CTF_FLAG_TEAM1));
 	t1 = QF (t0) != 0.0f;
 	if (QI (t1))
 	{
-		t1 = E (G->self)->team == G->VR_GRAB_GRENADE_POUCH_;
+		t1 = E (G->self)->team == qk::TEAM2;
 	}
 	t0 = QI (QF (t0) && t1);
 	if (!t0)
 	{
 		// ((other.ctf_flags & CTF_FLAG_TEAM2) && (self.team == TEAM1))) {
-		t1 = (float)((int)E (G->other)->ctf_flags & (int)G->VR_ATT_DAGGER_);
+		t1 = (float)((int)E (G->other)->ctf_flags & (int)qk::CTF_FLAG_TEAM2);
 		t2 = t1 != 0.0f;
 		if (QI (t2))
 		{
-			t2 = E (G->self)->team == G->AID_LAVA_NAILS_;
+			t2 = E (G->self)->team == qk::TEAM1;
 		}
 		t1 = t1 && t2;
 	}
@@ -1644,7 +1644,7 @@ void TeamFlagBaseTouch ()
 		// bprint(other.netname);
 		bi::bprint (E (G->other)->netname);
 		// if(self.team == TEAM1)
-		if (E (G->self)->team == G->AID_LAVA_NAILS_)
+		if (E (G->self)->team == qk::TEAM1)
 		{
 			// bprint(" ........................ the ............ flag!\n"); // blue
 			bi::bprint (qstr::the_flag_nl_5);
@@ -1659,9 +1659,9 @@ void TeamFlagBaseTouch ()
 		t0 = QI (E (G->other)->items - (float)((int)E (G->other)->items & (int)393216.0f));
 		G->other.set (&qfields::items, QF (t0));
 		// sound(other, CHAN_VOICE, "misc/flagcap.wav", 1, ATTN_NONE);
-		qc::sound (G->other, G->VR_ATT_DAGGER_, qstr::misc_flagcap_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (G->other, qk::CHAN_VOICE, qstr::misc_flagcap_wav, 1.0f, qk::ATTN_NONE);
 		// other.frags = other.frags + CTF_ALT_CAPTURE_BONUS;
-		G->other.set (&qfields::frags, E (G->other)->frags + G->FL_CLIENT_);
+		G->other.set (&qfields::frags, E (G->other)->frags + qk::CTF_ALT_CAPTURE_BONUS);
 		// p = VR_Player();
 		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// while (p != world) {
@@ -1677,17 +1677,17 @@ void TeamFlagBaseTouch ()
 			if (QF (t0) && (G->self != G->other))
 			{
 				// self.frags = self.frags + CTF_ALT_TEAM_BONUS;
-				game::self ().set (&qfields::frags, E (G->self)->frags + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				game::self ().set (&qfields::frags, E (G->self)->frags + qk::CTF_ALT_TEAM_BONUS);
 			}
 			// if(self.team != other.team) {
 			if (E (G->self)->team != E (G->other)->team)
 			{
 				// if((other.ctf_flags & CTF_FLAG_TEAM1) && self.team == TEAM1)
-				t0 = QI ((float)((int)E (G->other)->ctf_flags & (int)G->TRUE_));
+				t0 = QI ((float)((int)E (G->other)->ctf_flags & (int)qk::CTF_FLAG_TEAM1));
 				t1 = QF (t0) != 0.0f;
 				if (QI (t1))
 				{
-					t1 = E (G->self)->team == G->AID_LAVA_NAILS_;
+					t1 = E (G->self)->team == qk::TEAM1;
 				}
 				if (QF (t0) && t1)
 				{
@@ -1697,11 +1697,11 @@ void TeamFlagBaseTouch ()
 				}
 				else
 				{
-					t0 = QI ((float)((int)E (G->other)->ctf_flags & (int)G->VR_ATT_DAGGER_));
+					t0 = QI ((float)((int)E (G->other)->ctf_flags & (int)qk::CTF_FLAG_TEAM2));
 					t1 = QF (t0) != 0.0f;
 					if (QI (t1))
 					{
-						t1 = E (G->self)->team == G->VR_GRAB_GRENADE_POUCH_;
+						t1 = E (G->self)->team == qk::TEAM2;
 					}
 					if (QF (t0) && t1)
 					{
@@ -1723,7 +1723,7 @@ void TeamFlagBaseTouch ()
 		}
 		// }
 		// if(other.ctf_flags & CTF_FLAG_TEAM1) {
-		if ((float)((int)E (G->other)->ctf_flags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)E (G->other)->ctf_flags & (int)qk::CTF_FLAG_TEAM1) != 0.0f)
 		{
 			// f = find(world, classname, "item_flag_team1");
 			f = bi::find (G->world, fld::classname, qstr::item_flag_team1).ofs ();
@@ -1768,16 +1768,16 @@ void TeamFlagThink (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if(self.cnt == FLAG_AT_BASE)
-	if (self->cnt == G->cVR_OffHand)
+	if (self->cnt == qk::FLAG_AT_BASE)
 	{
 		// return; // just sitting around waiting to be picked up
 		return;
 	}
 	// if(self.cnt == FLAG_DROPPED) {
-	if (self->cnt == G->VR_ATT_DAGGER_)
+	if (self->cnt == qk::FLAG_DROPPED)
 	{
 		// if(time - self.super_time > CTF_FLAG_RETURN_TIME)
-		if ((G->time - self->super_time) > G->IID_ANTIGRAV_)
+		if ((G->time - self->super_time) > qk::CTF_FLAG_RETURN_TIME)
 		{
 			// TeamReturnFlag(self);
 			qc::TeamReturnFlag (self);
@@ -1786,7 +1786,7 @@ void TeamFlagThink (Ent self)
 		return;
 	}
 	// if(self.cnt != FLAG_CARRIED)
-	if (self->cnt != G->TRUE_)
+	if (self->cnt != qk::FLAG_CARRIED)
 	{
 		// objerror("Flag in invalid state\n");
 		bi::objerror (qstr::flag_in_invalid_state_nl);
@@ -1803,10 +1803,10 @@ void TeamFlagThink (Ent self)
 		return;
 	}
 	// if(teamplay == TEAM_CTF_ONEFLAG && !(e.ctf_flags & CTF_FLAG_FLAG)) {
-	t1 = G->teamplay == G->AID_LAVA_NAILS_;
+	t1 = G->teamplay == qk::TEAM_CTF_ONEFLAG;
 	if (QI (t1))
 	{
-		t2 = QI (!(float)((int)E (e)->ctf_flags & (int)G->TRUE_));
+		t2 = QI (!(float)((int)E (e)->ctf_flags & (int)qk::CTF_FLAG_FLAG));
 	}
 	if (t1 && QF (t2))
 	{
@@ -1816,19 +1816,19 @@ void TeamFlagThink (Ent self)
 		return;
 	}
 	// if((!(e.ctf_flags & CTF_FLAG_TEAM1) && self.team == TEAM1) ||
-	t1 = !(float)((int)E (e)->ctf_flags & (int)G->TRUE_);
+	t1 = !(float)((int)E (e)->ctf_flags & (int)qk::CTF_FLAG_TEAM1);
 	if (QI (t1))
 	{
-		t2 = QI (self->team == G->AID_LAVA_NAILS_);
+		t2 = QI (self->team == qk::TEAM1);
 	}
 	t1 = t1 && QF (t2);
 	if (!QI (t1))
 	{
 		// (!(e.ctf_flags & CTF_FLAG_TEAM2) && self.team == TEAM2)) {
-		t2 = QI (!(float)((int)E (e)->ctf_flags & (int)G->VR_ATT_DAGGER_));
+		t2 = QI (!(float)((int)E (e)->ctf_flags & (int)qk::CTF_FLAG_TEAM2));
 		if (t2)
 		{
-			t3 = self->team == G->VR_GRAB_GRENADE_POUCH_;
+			t3 = self->team == qk::TEAM2;
 		}
 		t2 = QI (QF (t2) && t3);
 	}
@@ -2013,11 +2013,11 @@ void place_flag (Ent self)
 	// self.mdl = self.model;        // so it can be restored on respawn
 	self.set (&qfields::mdl, self->model);
 	// self.flags = FL_ITEM;        // make extra wide
-	self.set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	self.set (&qfields::flags, qk::FL_ITEM);
 	// self.solid = SOLID_TRIGGER;
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = MOVETYPE_TOSS;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.origin_z = self.origin_z + 6;
@@ -2033,7 +2033,7 @@ void place_flag (Ent self)
 	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
 	// self.effects = self.effects | EF_DIMLIGHT;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->FL_CLIENT_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_DIMLIGHT));
 	// if(!droptofloor()) {
 	t0 = QI (bi::droptofloor ());
 	if (!t0)
@@ -2081,18 +2081,18 @@ void place_flagbase (Ent flg, Str cname)
 	// setsize(self, '-8 -8 0', '8 8 8');
 	bi::setsize (G->self, glm::vec3 (-8.0f, -8.0f, 0.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
 	// self.flags = FL_ITEM;        // make extra wide
-	game::self ().set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	game::self ().set (&qfields::flags, qk::FL_ITEM);
 	// self.movetype = MOVETYPE_TOSS;
-	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.origin_z = self.origin_z + 6;
 	QSETF (G->self, fld::origin_z, 393005, E (G->self)->origin.z + 6.0f);
 	// if(teamplay == TEAM_CTF_ONEFLAG || teamplay == TEAM_CTF_ALT) {
-	if ((G->teamplay == G->AID_LAVA_NAILS_) || (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_))
+	if ((G->teamplay == qk::TEAM_CTF_ONEFLAG) || (G->teamplay == qk::TEAM_CTF_ALT))
 	{
 		// self.solid = SOLID_TRIGGER;
-		game::self ().set (&qfields::solid, G->TRUE_);
+		game::self ().set (&qfields::solid, qk::SOLID_TRIGGER);
 		// self.touch = TeamFlagBaseTouch;
 		game::self ().set (&qfields::touch, G->TeamFlagBaseTouch);
 		// } else
@@ -2159,7 +2159,7 @@ void item_flag_team1 ()
 	// teamplay = cvar_hget(cvarh_teamplay);
 	G->teamplay = qbi::cvar_hget (G->cvarh_teamplay);
 	// if(teamplay == TEAM_CTF_ONEFLAG) {
-	if (G->teamplay == G->AID_LAVA_NAILS_)
+	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
 		// precache_sound("misc/flagtk.wav");        // flag taken
 		bi::precache_sound (qstr::misc_flagtk_wav);
@@ -2168,7 +2168,7 @@ void item_flag_team1 ()
 		// self.skin = 0;
 		self.set (&qfields::skin, 0.0f);
 		// self.team = TEAM1;
-		self.set (&qfields::team, G->AID_LAVA_NAILS_);
+		self.set (&qfields::team, qk::TEAM1);
 		// place_flagbase(self, "item_flagbase_team1");
 		qc::place_flagbase (G->self, qstr::item_flagbase_team1);
 		// remove(self);
@@ -2177,12 +2177,12 @@ void item_flag_team1 ()
 		return;
 	}
 	// if(teamplay == TEAM_CTF || teamplay == TEAM_CTF_ALT) {
-	if ((G->teamplay == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_))
+	if ((G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ALT))
 	{
 		// self.team = TEAM1;
-		self.set (&qfields::team, G->AID_LAVA_NAILS_);
+		self.set (&qfields::team, qk::TEAM1);
 		// self.items = IT_KEY2;
-		self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_BUSY_);
+		self.set (&qfields::items, qk::IT_KEY2);
 		// precache_model("progs/ctfmodel.mdl");
 		bi::precache_model (qstr::progs_ctfmodel_mdl);
 		// setmodel(self, "progs/ctfmodel.mdl");
@@ -2252,14 +2252,14 @@ void item_flag_team2 ()
 	// teamplay = cvar_hget(cvarh_teamplay);
 	G->teamplay = qbi::cvar_hget (G->cvarh_teamplay);
 	// if(teamplay == TEAM_CTF_ONEFLAG) {
-	if (G->teamplay == G->AID_LAVA_NAILS_)
+	if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 	{
 		// precache_sound("misc/flagtk.wav");        // flag taken
 		bi::precache_sound (qstr::misc_flagtk_wav);
 		// precache_sound("misc/flagcap.wav");    // flag capture
 		bi::precache_sound (qstr::misc_flagcap_wav);
 		// self.team = TEAM2;
-		self.set (&qfields::team, G->VR_GRAB_GRENADE_POUCH_);
+		self.set (&qfields::team, qk::TEAM2);
 		// self.skin = 1;
 		self.set (&qfields::skin, 1.0f);
 		// place_flagbase(self, "item_flagbase_team2");
@@ -2270,12 +2270,12 @@ void item_flag_team2 ()
 		return;
 	}
 	// if(teamplay == TEAM_CTF || teamplay == TEAM_CTF_ALT) {
-	if ((G->teamplay == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_))
+	if ((G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ALT))
 	{
 		// self.team = TEAM2;
-		self.set (&qfields::team, G->VR_GRAB_GRENADE_POUCH_);
+		self.set (&qfields::team, qk::TEAM2);
 		// self.items = IT_KEY1;
-		self.set (&qfields::items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
+		self.set (&qfields::items, qk::IT_KEY1);
 		// precache_model("progs/ctfmodel.mdl");
 		bi::precache_model (qstr::progs_ctfmodel_mdl);
 		// setmodel(self, "progs/ctfmodel.mdl");
@@ -2335,7 +2335,7 @@ void item_flag ()
 		return;
 	}
 	// if(cvar_hget(cvarh_teamplay) != TEAM_CTF_ONEFLAG) {
-	if (qbi::cvar_hget (G->cvarh_teamplay) != G->AID_LAVA_NAILS_)
+	if (qbi::cvar_hget (G->cvarh_teamplay) != qk::TEAM_CTF_ONEFLAG)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -2399,7 +2399,7 @@ void TeamSetUpdate ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::TeamSetUpdate);
 	// nextteamupdtime = time + CTF_UPDATE_TIME;
-	G->nextteamupdtime = G->time + G->TOOCLOSE_CHARMER_DISTANCE_;
+	G->nextteamupdtime = G->time + qk::CTF_UPDATE_TIME;
 	// };
 }
 
@@ -2424,14 +2424,14 @@ void TeamCheckUpdate ()
 	total2 = 0.0f;
 	total1 = 0.0f;
 	// ts1 = GetCTFTeam(TEAM1);
-	ts1 = qc::GetCTFTeam (G->AID_LAVA_NAILS_).id ();
+	ts1 = qc::GetCTFTeam (qk::TEAM1).id ();
 	// ts2 = GetCTFTeam(TEAM2);
-	ts2 = qc::GetCTFTeam (G->VR_GRAB_GRENADE_POUCH_).id ();
+	ts2 = qc::GetCTFTeam (qk::TEAM2).id ();
 	// ts3 = GetCTFTeam(TEAM3);
-	ts3 = qc::GetCTFTeam (G->TRUE_).id ();
+	ts3 = qc::GetCTFTeam (qk::TEAM3).id ();
 	// if(teamplay == TEAM_CTF || teamplay == TEAM_CTF_ALT || teamplay == TEAM_CTF_ONEFLAG) {
-	t0 = (G->teamplay == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_);
-	if (t0 || (G->teamplay == G->AID_LAVA_NAILS_))
+	t0 = (G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ALT);
+	if (t0 || (G->teamplay == qk::TEAM_CTF_ONEFLAG))
 	{
 		// p = VR_Player();
 		p = bi::find (G->world, fld::classname, qstr::player).ofs ();
@@ -2442,19 +2442,19 @@ void TeamCheckUpdate ()
 			if (!(p != G->world.ofs ()))
 				break;
 			// if(p.steam == TEAM1)
-			if (E (p)->steam == G->AID_LAVA_NAILS_)
+			if (E (p)->steam == qk::TEAM1)
 			{
 				// total1 = total1 + p.frags;
 				total1 = total1 + E (p)->frags;
 				// else if(p.steam == TEAM2)
 			}
-			else if (E (p)->steam == G->VR_GRAB_GRENADE_POUCH_)
+			else if (E (p)->steam == qk::TEAM2)
 			{
 				// total2 = total2 + p.frags;
 				total2 = total2 + E (p)->frags;
 				// else if(p.steam == TEAM3)
 			}
-			else if (E (p)->steam == G->TRUE_)
+			else if (E (p)->steam == qk::TEAM3)
 			{
 				// total3 = total3 + p.frags;
 				total3 = total3 + E (p)->frags;
@@ -2464,7 +2464,7 @@ void TeamCheckUpdate ()
 		}
 		// }
 		// if(teamplay == TEAM_CTF || teamplay == TEAM_CTF_ONEFLAG) {
-		if ((G->teamplay == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay == G->AID_LAVA_NAILS_))
+		if ((G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ONEFLAG))
 		{
 			// if(total1 > total2) {
 			if (total1 > total2)
@@ -2507,7 +2507,7 @@ void TeamCheckUpdate ()
 			return;
 		}
 		// } else if(teamplay == TEAM_CTF_ALT) {
-		if (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+		if (G->teamplay == qk::TEAM_CTF_ALT)
 		{
 			// if(total1 > total2 && total1 > total3) {
 			if ((total1 > total2) && (total1 > total3))
@@ -2659,16 +2659,16 @@ void func_ctf_wall (Ent self)
 	// teamplay = cvar_hget(cvarh_teamplay);
 	G->teamplay = qbi::cvar_hget (G->cvarh_teamplay);
 	// if(teamplay == TEAM_CTF || teamplay == TEAM_CTF_ONEFLAG ||
-	t0 = (G->teamplay == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->teamplay == G->AID_LAVA_NAILS_);
+	t0 = (G->teamplay == qk::TEAM_CTF) || (G->teamplay == qk::TEAM_CTF_ONEFLAG);
 	// teamplay == TEAM_CTF_ALT) {
-	if (t0 || (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_))
+	if (t0 || (G->teamplay == qk::TEAM_CTF_ALT))
 	{
 		// self.angles = '0 0 0';
 		self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.movetype = MOVETYPE_PUSH;    // so it doesn't get pushed by anything
-		self.set (&qfields::movetype, G->AID_PLASMA_);
+		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 		// self.solid = SOLID_BSP;
-		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::solid, qk::SOLID_BSP);
 		// setmodel(self, self.model);
 		bi::setmodel (self, self->model);
 		// };

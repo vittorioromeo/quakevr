@@ -14,9 +14,7 @@ struct qgv_vr_armedgrunt_altammo_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[549];
-	float TRUE_; // 617
-	int _618[67];
+	int _68[617];
 	float skill; // 685
 	int _686[38707];
 	float vr_agt_step; // 39393

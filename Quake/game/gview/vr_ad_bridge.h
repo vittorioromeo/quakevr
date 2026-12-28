@@ -79,54 +79,19 @@ struct qgv_vr_ad_bridge
 	float parm62; // 141
 	float parm63; // 142
 	float parm64; // 143
-	int _144[472];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[2];
-	float FL_ONGROUND_; // 626
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _144[489];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[11];
-	float CONTENT_WATER_; // 650
-	int _651[29];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682
 	int _683[2];
 	float skill; // 685
-	int _686[2];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	float QVR_PARTICLE_PRESET_CONTACTSPARKS_; // 689
-	int _690[6];
-	float IID_ROCKETS_; // 696
-	int _697[2];
-	float ad_RND_OFFSET; // 699
-	int _700[1];
-	float IID_PLASMA_AMMO_; // 701
-	int _702[12];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[11];
+	int _686[40];
 	float vr_pellet_damage; // 726
 	float vr_pellet_heavy_mult; // 727
 	float vr_pellet_heavy_health; // 728
-	int _729[8];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[696];
+	int _729[705];
 	float cvarh_r_wateralpha; // 1434
 	int _1435[24];
 	float cvarh_vr_2h_spread_reduction; // 1459
@@ -168,9 +133,7 @@ struct qgv_vr_ad_bridge
 	float cvarh_vr_limbs_chance_scale; // 2954
 	int _2955[15];
 	float cvarh_vr_melee_bloodlust_mult; // 2970
-	int _2971[949];
-	float VR_MELEE_RELOAD_DOWN_; // 3920
-	int _3921[306];
+	int _2971[1256];
 	float vr_grab_adup; // 4227
 	int _4228[41];
 	float vr_ad_data; // 4269
@@ -178,18 +141,13 @@ struct qgv_vr_ad_bridge
 	float vr_ad_ourdamage; // 4282
 	int _4283[226];
 	float vr_fire_spread_extra; // 4509
-	int _4510[277];
-	float VR_LEAN_RANGE_; // 4787
-	int _4788[242];
+	int _4510[520];
 	float vr_decap_limb; // 5030
 	int _5031[53];
 	float vr_decap_weapon; // 5084
 	float vr_decap_pellets; // 5085
 	glm::vec3 vr_decap_src; // 5086
-	int _5089[83];
-	float VR_SHOVE_FRICTION_; // 5172
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[255];
+	int _5089[340];
 	game::Fn PlaceItem; // 5429
 	int _5430[25];
 	game::Fn VR_PickupObj_Regen; // 5455
@@ -197,18 +155,10 @@ struct qgv_vr_ad_bridge
 	game::Fn SUB_Null; // 5514
 	int _5515[911];
 	game::Fn VR_Gib_Die; // 6426
-	int _6427[53];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[3];
-	float VR_MELEE_POMMEL_SWORD_; // 6484
-	int _6485[1660];
-	float CHARMED_RADIUS_; // 8145
-	int _8146[1094];
+	int _6427[2813];
 	float vr_sgib_blast; // 9240
 	float vr_sgib_blastserial; // 9241
-	int _9242[122];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[5330];
+	int _9242[5453];
 	game::Ent vr_decap_ent; // 14695
 	game::Ent vr_decap_by; // 14696
 	int _14697[1];
@@ -216,9 +166,7 @@ struct qgv_vr_ad_bridge
 	glm::vec3 vr_decap_vel; // 14699
 	int _14702[3];
 	float vr_decap_how; // 14705
-	int _14706[2485];
-	float VR_EF_HEALTH_; // 17191
-	int _17192[6702];
+	int _14706[9188];
 	game::Ent ad_newmis; // 23894
 	game::Ent ad_activator; // 23895
 	int _23896[1];
@@ -249,44 +197,17 @@ struct qgv_vr_ad_bridge
 	game::Ent ad_fog_control; // 24169
 	int _24170[26];
 	float ad_cinematic_running; // 24196
-	int _24197[481];
-	float ad_DEF_GRAVITY; // 24678
-	int _24679[49];
+	int _24197[531];
 	int ad_MON_ONFLR; // 24728
-	int _24729[1];
-	glm::vec3 ad_SPREAD_SG; // 24730
-	int _24733[3];
-	glm::vec3 ad_SPREAD_SSG; // 24736
-	int _24739[6];
-	float ad_CT_REFLECTLIGHT; // 24745
-	int _24746[96];
+	int _24729[113];
 	int ad_SOUND_MISFIRE; // 24842
 	int _24843[2];
 	int ad_SOUND_PLASMA_FIRE; // 24845
-	int _24846[236];
-	float ad_CG_BREAKABLE; // 25082
-	int _25083[115];
-	float ad_CT_PROJ_TRACE; // 25198
-	float ad_CT_PROJ_TRACEPART; // 25199
-	int _25200[1];
-	float ad_CT_PROJ_SG; // 25201
-	float ad_CT_PROJ_SSG; // 25202
-	int _25203[23];
-	float ad_CT_PROJ_GLMON; // 25226
-	int _25227[11];
-	float ad_CT_PROJ_ROCKET; // 25238
-	float ad_CT_PROJ_ARMY; // 25239
-	int _25240[100];
-	float ad_CT_FUNCBREAK; // 25340
-	int _25341[1];
-	float ad_CT_FUNCBREAKMDL; // 25342
-	int _25343[1257];
+	int _24846[1754];
 	game::Fn ad_Explode_Grenade; // 26600
 	int _26601[105];
 	float ad_mapvar[6]; // 26706
-	int _26712[99];
-	float ad_IT_MODRESET; // 26811
-	int _26812[200];
+	int _26712[300];
 	game::Fn ad_BackpackTouch; // 27012
 	int _27013[8798];
 	float vr_ad_melee; // 35811

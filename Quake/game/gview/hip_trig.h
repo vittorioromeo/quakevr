@@ -14,17 +14,7 @@ struct qgv_hip_trig
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[581];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[11];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[46];
+	int _36[646];
 	game::Ent activator; // 682
 	int _683[4831];
 	game::Fn SUB_Null; // 5514

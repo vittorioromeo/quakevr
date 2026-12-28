@@ -11,12 +11,7 @@ struct qgv_vr_magslide_test
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[3];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[2346];
+	int _31[2937];
 	float cvarh_vr_magslide_test; // 2968
 	int _2969[68];
 	float cvarh_vr_nailpistol_mag_eject_hand; // 3037
@@ -42,8 +37,7 @@ struct qgv_vr_magslide_test
 	float cvarh_vr_test_magslide_z; // 3660
 	int _3661[64];
 	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
-	int _3726[4666];
-	float vr_reload_out_hand_most; // 8392
+	int _3726[4667];
 	game::Ent vr_reload_out_r; // 8393
 	glm::vec3 vr_reload_out_at; // 8394
 	glm::vec3 vr_reload_out_way; // 8397

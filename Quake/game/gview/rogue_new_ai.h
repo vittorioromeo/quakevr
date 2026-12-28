@@ -15,11 +15,7 @@ struct qgv_rogue_new_ai
 	glm::vec3 v_right; // 65
 	int _68[2];
 	float trace_fraction; // 70
-	int _71[546];
-	float TRUE_; // 617
-	int _618[20];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[4877];
+	int _71[5445];
 	game::Fn SUB_Remove; // 5516
 };
 

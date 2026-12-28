@@ -1,6 +1,7 @@
 // cu_m_tarbaby.cpp -- the game code of QuakeC's copper/cu_m_tarbaby.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu_m_tarbaby.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -131,7 +132,7 @@ void cu_tbaby_idle (Ent self)
 	if (t0)
 	{
 		// sound (self, cu_CHAN_BODY, "blob/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::blob_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (self, qk::CHAN_BODY, qstr::blob_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// }
 }
@@ -184,8 +185,7 @@ void cu_Tar_Forget ()
 	const FnFrame frame (fnum::cu_Tar_Forget);
 	float t0;
 	// self.cu_customflags |= cu_CFL_OMNIVISION; // gain 360 vision in case we fall asleep in a corner
-	game::self ().set (&qfields::cu_customflags,
-	                   (float)((int)E (G->self)->cu_customflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+	game::self ().set (&qfields::cu_customflags, (float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_OMNIVISION));
 	// if (!self.cu_rad_time) // time to be RAD
 	if (!QI (E (G->self)->cu_rad_time))
 	{
@@ -241,7 +241,7 @@ void cu_Tar_JumpTouchGround (Ent self)
 	if (!QI (t0))
 	{
 		// if (self.flags & cu_FL_ONGROUND)
-		if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
+		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.think = cu_tbaby_jump1;
 			self.set (&qfields::think, G->cu_tbaby_jump1);
@@ -328,7 +328,7 @@ void cu_Tar_JumpTouch ()
 				// cu_T_Damage (other, self, self, cu_ldmg);
 				qc::cu_T_Damage (G->other, G->self, G->self, cu_ldmg, 0.0f);
 				// sound (self, cu_CHAN_WEAPON, "blob/hit1.wav", 1, cu_ATTN_NORM);
-				qc::sound (G->self, G->TRUE_, qstr::blob_hit1_wav, 1.0f, G->TRUE_);
+				qc::sound (G->self, qk::CHAN_WEAPON, qstr::blob_hit1_wav, 1.0f, qk::ATTN_NORM);
 			}
 			// else
 			// sound (self, cu_CHAN_WEAPON, "blob/land1.wav", 1, cu_ATTN_NORM);
@@ -336,7 +336,7 @@ void cu_Tar_JumpTouch ()
 	}
 	else
 	{
-		qc::sound (G->self, G->TRUE_, qstr::blob_land1_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::blob_land1_wav, 1.0f, qk::ATTN_NORM);
 		// cu_Tar_JumpTouchGround();
 	}
 	qc::cu_Tar_JumpTouchGround (game::self ());
@@ -367,7 +367,7 @@ static void cu_tbaby_jump5_act (Ent self)
 	float t1;
 	int t0;
 	// self.movetype = cu_MOVETYPE_BOUNCE;
-	self.set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// self.touch = cu_Tar_JumpTouch;
 	self.set (&qfields::touch, G->cu_Tar_JumpTouch);
 	// makevectors (self.angles);
@@ -380,10 +380,10 @@ static void cu_tbaby_jump5_act (Ent self)
 	t0 = QI (QF (t0) + t1);
 	QSETF (self, fld::velocity_z, 823200, QF (t0));
 	// if (self.flags & cu_FL_ONGROUND)
-	if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
+	if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
 		// self.flags = self.flags - cu_FL_ONGROUND;
-		self.set (&qfields::flags, self->flags - G->FL_ONGROUND_);
+		self.set (&qfields::flags, self->flags - qk::FL_ONGROUND);
 	}
 	// if (!cu_tar_visible(self.enemy))
 	t0 = QI (qc::cu_tar_visible (self, self->enemy));
@@ -437,9 +437,9 @@ static void cu_tbaby_die2_act (Ent)
 	QCPP_VM ();
 	// void() cu_tbaby_die2 =[ $exp,  cu_tbaby_run1 ]
 	// cu_T_RadiusDamage (self, self, 120, world, cu_DMGTYPE_EXPLOSION );
-	qc::cu_T_RadiusDamage (G->self, G->self, 120.0f, G->world, G->TRUE_);
+	qc::cu_T_RadiusDamage (G->self, G->self, 120.0f, G->world, qk::cu_DMGTYPE_EXPLOSION);
 	// sound (self, cu_CHAN_VOICE, "blob/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::blob_death1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::blob_death1_wav, 1.0f, qk::ATTN_NORM);
 	// cu_BecomeTarExplosion ();
 	qc::cu_BecomeTarExplosion (game::self ());
 	// }
@@ -474,7 +474,7 @@ float cu_tbaby_check_attack (Ent self)
 		return 0.0f;
 	}
 	// if (cu_enemy_range == cu_RANGE_MELEE)
-	if (G->cu_enemy_range == G->cVR_OffHand)
+	if (G->cu_enemy_range == qk::RANGE_MELEE)
 	{
 		// cu_chance = 0.9;
 		cu_chance = 0.899999976f;
@@ -482,13 +482,13 @@ float cu_tbaby_check_attack (Ent self)
 		self.set (&qfields::cu_attack_finished, 0.0f);
 		// else if (cu_enemy_range == cu_RANGE_NEAR)
 	}
-	else if (G->cu_enemy_range == G->TRUE_)
+	else if (G->cu_enemy_range == qk::RANGE_NEAR)
 	{
 		// cu_chance = 0.4;
 		cu_chance = 0.400000006f;
 		// else if (cu_enemy_range == cu_RANGE_MID)
 	}
-	else if (G->cu_enemy_range == G->VR_ATT_DAGGER_)
+	else if (G->cu_enemy_range == qk::RANGE_MID)
 	{
 		// cu_chance = 0.1;
 		cu_chance = 0.100000001f;
@@ -504,11 +504,11 @@ float cu_tbaby_check_attack (Ent self)
 	if (QI (t0))
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
-		self.set (&qfields::cu_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::cu_attack_state, qk::AS_MISSILE);
 		// cu_ai_attack_finished (2*random());
 		qc::cu_ai_attack_finished (self, 2.0f * qbi::random ());
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return cu_FALSE;
 	return 0.0f;
@@ -532,8 +532,7 @@ void cu_monster_tarbaby_spawn ()
 	// self.yaw_speed = 30;
 	game::self ().set (&qfields::yaw_speed, 30.0f);
 	// self.cu_customflags |= cu_CFL_MELEEONLY;
-	game::self ().set (&qfields::cu_customflags,
-	                   (float)((int)E (G->self)->cu_customflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+	game::self ().set (&qfields::cu_customflags, (float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_MELEEONLY));
 	// self.cu_th_stand = cu_tbaby_stand1;
 	game::self ().set (&qfields::cu_th_stand, G->cu_tbaby_stand1);
 	// self.cu_th_walk = cu_tbaby_walk1;

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/orig_mon_shambler.h"
 #include "gview/vr_burnmark_test.h"
@@ -98,51 +99,51 @@ void VR_BurnMark_TestFrame ()
 	// vr_bmt_frame = vr_bmt_frame + 1;
 	G->vr_bmt_frame = G->vr_bmt_frame + 1.0f;
 	// p.movetype = MOVETYPE_NOCLIP;
-	Ent (p).set (&qfields::movetype, G->FL_CLIENT_);
+	Ent (p).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// p.velocity = '0 0 0';
 	Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// p.flags = p.flags | FL_GODMODE;
-	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 	// setorigin(p, VR_BMT_EYE - p.view_ofs);
-	bi::setorigin (Ent (p), G->VR_BMT_EYE_ - E (p)->view_ofs);
+	bi::setorigin (Ent (p), qk::VR_BMT_EYE - E (p)->view_ofs);
 	// p.angles = '0 270 0';
 	Ent (p).set (&qfields::angles, glm::vec3 (0.0f, 270.0f, 0.0f));
 	// p.v_angle = '0 270 0';
 	Ent (p).set (&qfields::v_angle, glm::vec3 (0.0f, 270.0f, 0.0f));
 	// p.fixangle = TRUE;
-	Ent (p).set (&qfields::fixangle, G->TRUE_);
+	Ent (p).set (&qfields::fixangle, 1.0f);
 	// if(vr_bmt_frame == VR_BMT_FRAME_GIVE)
-	if (G->vr_bmt_frame == G->VR_ATT_DAGGER_)
+	if (G->vr_bmt_frame == qk::VR_BMT_FRAME_GIVE)
 	{
 		// localcmd("impulse 9\n");
 		bi::localcmd (qstr::impulse_9_nl);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_HAND)
 	}
-	else if (G->vr_bmt_frame == G->FL_CLIENT_)
+	else if (G->vr_bmt_frame == qk::VR_BMT_FRAME_HAND)
 	{
 		// localcmd("impulse 161\n");
 		bi::localcmd (qstr::impulse_161_nl);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_BEFORE || vr_bmt_frame == VR_BMT_FRAME_AFTER)
 	}
-	else if ((G->vr_bmt_frame == G->IID_ANTIGRAV_) || (G->vr_bmt_frame == G->GH_HOLD_SPEED_))
+	else if ((G->vr_bmt_frame == qk::VR_BMT_FRAME_BEFORE) || (G->vr_bmt_frame == qk::VR_BMT_FRAME_AFTER))
 	{
 		// localcmd("screenshot\n");
 		bi::localcmd (qstr::screenshot_nl);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_FIRE && vr_bmt_case == 1)
 	}
-	else if ((G->vr_bmt_frame == G->VR_BMT_FRAME_FIRE_) && (G->vr_bmt_case == 1.0f))
+	else if ((G->vr_bmt_frame == qk::VR_BMT_FRAME_FIRE) && (G->vr_bmt_case == 1.0f))
 	{
 		// localcmd("+attack\n");
 		bi::localcmd (qstr::attack_nl);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_STOP && vr_bmt_case == 1)
 	}
-	else if ((G->vr_bmt_frame == G->VR_BMT_FRAME_STOP_) && (G->vr_bmt_case == 1.0f))
+	else if ((G->vr_bmt_frame == qk::VR_BMT_FRAME_STOP) && (G->vr_bmt_case == 1.0f))
 	{
 		// localcmd("-attack\n");
 		bi::localcmd (qstr::attack_nl_2);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_SAVE && ask == 0)
 	}
-	else if ((G->vr_bmt_frame == G->VR_BMT_FRAME_SAVE_) && (ask == 0.0f))
+	else if ((G->vr_bmt_frame == qk::VR_BMT_FRAME_SAVE) && (ask == 0.0f))
 	{
 		// bprint(sprintf("burnmark: %g: cells %g\n", vr_bmt_case, p.ammo_cells));
 		bi::bprint (bi::sprintf (qstr::burnmark_g_cells_g_nl, G->vr_bmt_case, E (p)->ammo_cells));
@@ -150,7 +151,7 @@ void VR_BurnMark_TestFrame ()
 		bi::localcmd (qstr::vr_permdecal_info_nl_save_bm);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_LOAD && ask == 0)
 	}
-	else if ((G->vr_bmt_frame == G->VR_BMT_FRAME_LOAD_) && (ask == 0.0f))
+	else if ((G->vr_bmt_frame == qk::VR_BMT_FRAME_LOAD) && (ask == 0.0f))
 	{
 		// cvar_set("vr_burnmark_test", "-1");
 		bi::cvar_set (qstr::vr_burnmark_test, qstr::n1_2);
@@ -158,13 +159,13 @@ void VR_BurnMark_TestFrame ()
 		bi::localcmd (qstr::load_bm_test_nl);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_LOADED && ask == -1)
 	}
-	else if ((G->vr_bmt_frame == G->VR_BMT_FRAME_LOADED_) && (ask == -1.0f))
+	else if ((G->vr_bmt_frame == qk::VR_BMT_FRAME_LOADED) && (ask == -1.0f))
 	{
 		// localcmd("vr_permdecal_info\nscreenshot\n");
 		bi::localcmd (qstr::vr_permdecal_info_nl_screenshot_nl);
 		// else if(vr_bmt_frame == VR_BMT_FRAME_END && ask == -1)
 	}
-	else if ((G->vr_bmt_frame == G->VR_BMT_FRAME_END_) && (ask == -1.0f))
+	else if ((G->vr_bmt_frame == qk::VR_BMT_FRAME_END) && (ask == -1.0f))
 	{
 		// cvar_set("vr_burnmark_test", "0");
 		bi::cvar_set (qstr::vr_burnmark_test, qstr::n0);
@@ -174,8 +175,8 @@ void VR_BurnMark_TestFrame ()
 		G->vr_bmt_case = 0.0f;
 	}
 	// if(vr_bmt_case == 2 && vr_bmt_frame >= VR_BMT_FRAME_FIRE && vr_bmt_frame < VR_BMT_FRAME_STOP)
-	t0 = (G->vr_bmt_case == 2.0f) && (G->vr_bmt_frame >= G->VR_BMT_FRAME_FIRE_);
-	if (t0 && (G->vr_bmt_frame < G->VR_BMT_FRAME_STOP_))
+	t0 = (G->vr_bmt_case == 2.0f) && (G->vr_bmt_frame >= qk::VR_BMT_FRAME_FIRE);
+	if (t0 && (G->vr_bmt_frame < qk::VR_BMT_FRAME_STOP))
 	{
 		// if(vr_bmt_caster == world)
 		if (G->vr_bmt_caster == G->world)
@@ -189,15 +190,15 @@ void VR_BurnMark_TestFrame ()
 			// vr_bmt_caster.classname = "monster_shambler";
 			G->vr_bmt_caster.set (&qfields::classname, qstr::monster_shambler);
 			// vr_bmt_caster.flags = FL_MONSTER;
-			G->vr_bmt_caster.set (&qfields::flags, G->FL_MONSTER_);
+			G->vr_bmt_caster.set (&qfields::flags, qk::FL_MONSTER);
 			// setorigin(vr_bmt_caster, VR_BMT_EYE - '0 0 40');
 			bi::setorigin (G->vr_bmt_caster, glm::vec3 (-400.0f, -350.0f, 30.0f));
 			// vr_bmt_caster.enemy = vr_bmt_mark;
 			G->vr_bmt_caster.set (&qfields::enemy, G->vr_bmt_mark);
 		}
 		// if(vr_bmt_frame - VR_BMT_FRAME_FIRE == floor((vr_bmt_frame - VR_BMT_FRAME_FIRE) / 7) * 7)
-		t0 = G->vr_bmt_frame - G->VR_BMT_FRAME_FIRE_;
-		t1 = QI (qbi::floor ((G->vr_bmt_frame - G->VR_BMT_FRAME_FIRE_) / 7.0f) * 7.0f);
+		t0 = G->vr_bmt_frame - qk::VR_BMT_FRAME_FIRE;
+		t1 = QI (qbi::floor ((G->vr_bmt_frame - qk::VR_BMT_FRAME_FIRE) / 7.0f) * 7.0f);
 		if (t0 == QF (t1))
 		{
 			// entity oself = self;

@@ -1,6 +1,7 @@
 // cu_w_shotguns.cpp -- the game code of QuakeC's copper/cu_w_shotguns.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_w_shotguns.h"
@@ -112,7 +113,7 @@ float cu_HasBeenShotToDeath (Ent cu_t)
 	t0 = qc::cu_DamageCanKill (cu_t, E (cu_t)->cu_multi_dmg) != 0.0f;
 	if (QI (t0))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return cu_FALSE;
 	return 0.0f;
@@ -179,7 +180,7 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 			if (QI (t2))
 			{
 				// (trace_ent.flags & cu_FL_MONSTER || trace_ent.classname == "player" ) &&
-				t2 = (float)((int)E (G->trace_ent)->flags & (int)G->FL_MONSTER_);
+				t2 = (float)((int)E (G->trace_ent)->flags & (int)qk::FL_MONSTER);
 				t3 = t2 != 0.0f;
 				if (!QI (t3))
 				{
@@ -255,7 +256,7 @@ void cu_W_FireShotgun ()
 	int t0;
 	glm::vec3 cu_dir;
 	// sound (self, cu_CHAN_WEAPON, "weapons/guncock.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::weapons_guncock_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_guncock_wav, 1.0f, qk::ATTN_NORM);
 	// self.punchangle_x = -2;
 	QSETF (G->self, fld::punchangle_x, 793590, -2.0f);
 	// makevectors(self.v_angle);
@@ -265,7 +266,7 @@ void cu_W_FireShotgun ()
 	game::self ().set (&qfields::ammo_shells, QF (t0));
 	game::self ().set (&qfields::currentammo, QF (t0));
 	// cu_dir = aim (self, cu_AUTOAIM_DIST);
-	cu_dir = qc::aim (G->self, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+	cu_dir = qc::aim (G->self, qk::cu_AUTOAIM_DIST);
 	// cu_ClearMultiDamage ();
 	qc::cu_ClearMultiDamage ();
 	// cu_FireBullets (6, cu_dir, '0.04 0.04 0');
@@ -288,7 +289,7 @@ void cu_W_FireSuperShotgun ()
 	if (E (G->self)->currentammo == 1.0f)
 	{
 		// if (self.items & cu_IT_SHOTGUN)
-		if ((float)((int)E (G->self)->items & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)E (G->self)->items & (int)qk::IT_SHOTGUN) != 0.0f)
 		{
 			// cu_W_FireShotgun ();
 			qc::cu_W_FireShotgun ();
@@ -297,7 +298,7 @@ void cu_W_FireSuperShotgun ()
 		return;
 	}
 	// sound (self ,cu_CHAN_WEAPON, "weapons/shotgn2.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::weapons_shotgn2_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_shotgn2_wav, 1.0f, qk::ATTN_NORM);
 	// self.punchangle_x = -4;
 	QSETF (G->self, fld::punchangle_x, 793630, -4.0f);
 	// self.currentammo = self.ammo_shells = self.ammo_shells - 2;
@@ -305,7 +306,7 @@ void cu_W_FireSuperShotgun ()
 	game::self ().set (&qfields::ammo_shells, t0);
 	game::self ().set (&qfields::currentammo, t0);
 	// cu_dir = aim (self, cu_AUTOAIM_DIST);
-	cu_dir = qc::aim (G->self, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+	cu_dir = qc::aim (G->self, qk::cu_AUTOAIM_DIST);
 	// cu_ClearMultiDamage ();
 	qc::cu_ClearMultiDamage ();
 	// cu_FireBullets (14, cu_dir, '0.14 0.08 0');

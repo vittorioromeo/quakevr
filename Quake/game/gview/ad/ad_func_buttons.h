@@ -11,32 +11,16 @@ struct qgv_ad_ad_func_buttons
 	game::Ent self; // 28
 	game::Ent other; // 29
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[9];
+	int _31[602];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[7507];
-	float VR_BAT_MIN_SPEED_; // 8144
-	int _8145[15750];
+	int _634[23261];
 	game::Ent ad_activator; // 23895
 	game::Ent ad_damage_attacker; // 23896
 	int _23897[127];
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[799];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[502];
-	float ad_CT_FUNCBUTTON; // 25327
-	int _25328[164];
+	int _24825[667];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[1973];
 	game::Fn ad_func_button_final_setup; // 27466

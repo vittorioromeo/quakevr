@@ -16,25 +16,7 @@ struct qgv_ad_ad_misc_model
 	glm::vec3 v_up; // 62
 	int _65[9];
 	glm::vec3 trace_plane_normal; // 74
-	int _77[539];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[5];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[5];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[12];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	float CONTENT_SOLID_; // 649
-	int _650[4];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[23236];
+	int _77[23816];
 	game::Str ad_string_null; // 23893
 	int _23894[130];
 	game::Fn ad_SUB_Null; // 24024
@@ -42,15 +24,7 @@ struct qgv_ad_ad_misc_model
 	float ad_engine; // 24062
 	int _24063[3];
 	float ad_ext_ftepart; // 24066
-	int _24067[621];
-	float ad_FADEMODEL_TIME; // 24688
-	int _24689[391];
-	float ad_CT_PARTICLEEMIT; // 25080
-	int _25081[21];
-	float ad_PARTICLE_STYLE_BLASTBELT; // 25102
-	int _25103[204];
-	float ad_CT_MISCMODEL; // 25307
-	int _25308[184];
+	int _24067[1425];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[2089];
 	game::Fn ad_misc_model_loop; // 27582

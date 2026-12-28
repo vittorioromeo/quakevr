@@ -19,22 +19,9 @@ struct qgv_orig_mon_wizard
 	glm::vec3 v_right; // 65
 	int _68[10];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[6];
-	float FL_ONGROUND_; // 626
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[1];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[20];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[4452];
+	int _634[4475];
 	game::Fn wiz_die; // 5109
 	int _5110[179];
 	float enemy_vis; // 5289

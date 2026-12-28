@@ -12,15 +12,7 @@ struct qgv_vr_mg_func_bob
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[16];
-	float AID_PLASMA_; // 636
-	int _637[6579];
-	float VR_MELEE_FREE_GRIP_; // 7216
-	int _7217[3264];
+	int _32[10449];
 	game::Fn MG_func_bob_blocked; // 10481
 	game::Fn MG_func_bob_tick; // 10482
 	game::Fn MG_func_bob_think; // 10483

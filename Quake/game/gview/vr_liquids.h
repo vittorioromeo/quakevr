@@ -10,30 +10,13 @@ struct qgv_vr_liquids
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[15];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[9];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[1];
-	float CONTENT_WATER_; // 650
-	float CONTENT_SLIME_; // 651
-	float CONTENT_LAVA_; // 652
-	int _653[1228];
+	int _32[1849];
 	float cvarh_vr_air_supply; // 1881
 	int _1882[277];
 	float cvarh_vr_debug_shots; // 2159
 	int _2160[303];
 	float cvarh_vr_enemy_liquid_damage; // 2463
-	int _2464[4014];
-	float VR_MELEE_RELOAD_FROM_; // 6478
-	int _6479[9393];
+	int _2464[13408];
 	float vr_liquid_type; // 15872
 };
 

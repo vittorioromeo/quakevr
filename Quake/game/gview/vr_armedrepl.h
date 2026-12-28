@@ -19,16 +19,9 @@ struct qgv_vr_armedrepl
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[50];
+	int _634[51];
 	float skill; // 685
 	int _686[865];
 	float cvarh_vr_agdknight; // 1551
@@ -86,11 +79,7 @@ struct qgv_vr_armedrepl
 	glm::vec3 vr_ag_rf_dir; // 4678
 	int _4681[5];
 	float vr_agr_shots_enf; // 4686
-	int _4687[486];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[10752];
-	float ad_PARTICLE_STYLE_MEGAH; // 15926
-	int _15927[20687];
+	int _4687[31927];
 	game::Str vr_am_model; // 36614
 	int _36615[35];
 	float vr_am_classes; // 36650
@@ -130,7 +119,6 @@ struct qgv_vr_armedrepl
 	int _38186[14];
 	game::Fn VR_AGR_NatStep; // 38200
 	game::Fn VR_AGR_NatRetry; // 38201
-	float VR_AGR_AXE_NEAR_; // 38202
 };
 
 #endif

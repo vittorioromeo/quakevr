@@ -12,26 +12,9 @@ struct qgv_ad_ad_traps_pendulum
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[2];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[10];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[39];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[23346];
+	int _32[23992];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[1274];
-	float ad_CT_PENDULUM; // 25299
-	int _25300[192];
+	int _24025[1467];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[2229];
 	glm::vec3 ad_pend_X[26]; // 27722

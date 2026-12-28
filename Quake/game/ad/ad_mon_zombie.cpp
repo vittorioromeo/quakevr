@@ -1,6 +1,7 @@
 // ad_mon_zombie.cpp -- the game code of QuakeC's ad/ad_mon_zombie.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon_zombie.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -319,21 +320,21 @@ void ad_ZombieThrowFlesh (Ent self, glm::vec3 ad_st)
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector (ad_st);
 	// if ( ad_query_configflag(ad_SVR_ZAWARE) || self.ad_no_zaware ) {
-	t2 = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_SECONDARY_);
+	t2 = qc::ad_query_configflag (qk::ad_SVR_ZAWARE);
 	if (t2 || self->ad_no_zaware)
 	{
 		// ad_dir = normalize(self.enemy.origin - ad_org);
 		ad_dir = qbi::normalize (E (self->enemy)->origin - ad_org);
 		// ad_dir = ad_dir * ad_SPEED_ZOMBFLESH;
-		ad_dir = ad_dir * G->ad_CT_REFLECTLIGHT;
+		ad_dir = ad_dir * qk::ad_SPEED_ZOMBFLESH;
 		// ad_dir_z = ad_ELEV_ZAXIS;
-		ad_dir.z = G->MAX_CHARMER_DISTANCE_;
+		ad_dir.z = qk::ad_ELEV_ZAXIS;
 		// else {
 		// self.ad_attack_speed = ad_SPEED_ZOMBFLESH + (ad_skill * ad_SPEED_ZOMBIESKILL);
 	}
 	else
 	{
-		self.set (&qfields::ad_attack_speed, G->ad_CT_REFLECTLIGHT + (G->ad_skill * G->IID_ROCKETS_));
+		self.set (&qfields::ad_attack_speed, qk::ad_SPEED_ZOMBFLESH + (G->ad_skill * qk::ad_SPEED_ZOMBIESKILL));
 		// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, ad_org, self.enemy.origin, self.ad_attack_speed);
 		self.set (&qfields::ad_attack_elev,
 		          qc::ad_SUB_Elevation (self, self->ad_attack_elev, ad_org, E (self->enemy)->origin, self->ad_attack_speed));
@@ -347,9 +348,9 @@ void ad_ZombieThrowFlesh (Ent self, glm::vec3 ad_st)
 		ad_dir = G->v_forward * self->ad_attack_speed;
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
 	}
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand);
+	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_FLESH);
-	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_FLESH);
+	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_FLESH);
 	// };
 }
 
@@ -360,10 +361,10 @@ static void ad_zombie_atta10_act (Ent self)
 	// void() ad_zombie_atta10 =[ $atta10, ad_zombie_atta11 ] {ad_ai_face();
 	qc::ad_ai_face (self);
 	// self.ad_attack_speed = ad_SPEED_ZOMBFLESH + (ad_skill * ad_SPEED_ZOMBIESKILL);
-	self.set (&qfields::ad_attack_speed, G->ad_CT_REFLECTLIGHT + (G->ad_skill * G->IID_ROCKETS_));
+	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_ZOMBFLESH + (G->ad_skill * qk::ad_SPEED_ZOMBIESKILL));
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, self.ad_attack_speed); };
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, G->IID_LAVA_NAILGUN_, self->origin, E (self->enemy)->origin, self->ad_attack_speed));
+	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, E (self->enemy)->origin, self->ad_attack_speed));
 }
 
 // ad/ad_mon_zombie.qc:164
@@ -373,7 +374,7 @@ static void ad_zombie_atta11_act (Ent self)
 	// void() ad_zombie_atta11 =[ $atta11, ad_zombie_atta12 ] {ad_ai_face();
 	qc::ad_ai_face (self);
 	// self.ad_attack_speed = ad_SPEED_ZOMBFLESH + (ad_skill * ad_SPEED_ZOMBIESKILL);
-	self.set (&qfields::ad_attack_speed, G->ad_CT_REFLECTLIGHT + (G->ad_skill * G->IID_ROCKETS_));
+	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_ZOMBFLESH + (G->ad_skill * qk::ad_SPEED_ZOMBIESKILL));
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, self.ad_attack_speed); };
 	self.set (&qfields::ad_attack_elev,
 	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, self->ad_attack_speed));
@@ -386,7 +387,7 @@ static void ad_zombie_atta12_act (Ent self)
 	// void() ad_zombie_atta12 =[ $atta12, ad_zombie_atta13 ] {
 	bool t0;
 	// if (VR_AimCone_Wait(ad_zombie_atta12, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_zombie_atta12, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->ad_zombie_atta12, qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -405,7 +406,7 @@ static void ad_zombie_attb11_act (Ent self)
 	qc::ad_ai_face (self);
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, ad_SPEED_ZOMBFLESH); };
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, G->IID_LAVA_NAILGUN_, self->origin, E (self->enemy)->origin, G->ad_CT_REFLECTLIGHT));
+	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, E (self->enemy)->origin, qk::ad_SPEED_ZOMBFLESH));
 }
 
 // ad/ad_mon_zombie.qc:186
@@ -416,7 +417,7 @@ static void ad_zombie_attb12_act (Ent self)
 	qc::ad_ai_face (self);
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_ZOMBFLESH); };
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, G->ad_CT_REFLECTLIGHT));
+	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, qk::ad_SPEED_ZOMBFLESH));
 }
 
 // ad/ad_mon_zombie.qc:188
@@ -426,7 +427,7 @@ static void ad_zombie_attb13_act (Ent self)
 	// void() ad_zombie_attb13 =[ $attb13, ad_zombie_attb14 ] {
 	bool t0;
 	// if (VR_AimCone_Wait(ad_zombie_attb13, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_zombie_attb13, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->ad_zombie_attb13, qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -445,7 +446,7 @@ static void ad_zombie_attc9_act (Ent self)
 	qc::ad_ai_face (self);
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, ad_SPEED_ZOMBFLESH); };
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, G->IID_LAVA_NAILGUN_, self->origin, E (self->enemy)->origin, G->ad_CT_REFLECTLIGHT));
+	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, E (self->enemy)->origin, qk::ad_SPEED_ZOMBFLESH));
 }
 
 // ad/ad_mon_zombie.qc:205
@@ -456,7 +457,7 @@ static void ad_zombie_attc10_act (Ent self)
 	qc::ad_ai_face (self);
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_ZOMBFLESH); };
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, G->ad_CT_REFLECTLIGHT));
+	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, qk::ad_SPEED_ZOMBFLESH));
 }
 
 // ad/ad_mon_zombie.qc:207
@@ -466,7 +467,7 @@ static void ad_zombie_attc11_act (Ent self)
 	// void() ad_zombie_attc11 =[ $attc11, ad_zombie_attc12 ] {
 	bool t0;
 	// if (VR_AimCone_Wait(ad_zombie_attc11, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_zombie_attc11, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->ad_zombie_attc11, qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -521,10 +522,10 @@ static void ad_zombie_painb28_act (Ent self)
 	QCPP_VM ();
 	// void() ad_zombie_painb28 =[ $painb28, ad_zombie_run1  ] {
 	// if (self.spawnflags & ad_MON_ONFLOOR) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_ONFLOOR) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - ad_MON_ONFLOOR;
-		self.set (&qfields::spawnflags, self->spawnflags - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::spawnflags, self->spawnflags - qk::ad_MON_ONFLOOR);
 		// ad_monster_targets();
 		qc::ad_monster_targets (self);
 	}
@@ -537,10 +538,10 @@ static void ad_zombie_paine30_act (Ent self)
 	QCPP_VM ();
 	// void() ad_zombie_paine30 =[ $paine30, ad_zombie_run1  ] {
 	// if (self.spawnflags & ad_MON_ONFLOOR) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_ONFLOOR) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - ad_MON_ONFLOOR;
-		self.set (&qfields::spawnflags, self->spawnflags - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::spawnflags, self->spawnflags - qk::ad_MON_ONFLOOR);
 		// ad_monster_targets();
 		qc::ad_monster_targets (self);
 	}
@@ -556,7 +557,7 @@ void ad_zombie_pain (Ent, Ent ad_attacker, float ad_take)
 	float t0;
 	int t1;
 	// if (self.deadflag > ad_DEAD_NO) return;
-	if (self->deadflag > G->cVR_OffHand)
+	if (self->deadflag > qk::DEAD_NO)
 	{
 		return;
 	}
@@ -583,7 +584,7 @@ void ad_zombie_pain (Ent, Ent ad_attacker, float ad_take)
 	// else self.ad_axhitme = 0; // Reset axe
 	self.set (&qfields::ad_axhitme, 0.0f);
 	// if (ad_take < ad_MONAI_ZOMBIELOW_DAM || self.ad_inpain == 2) return;
-	t0 = ad_take < G->QVR_HS_RIGHT_UPPER_HOLSTER_;
+	t0 = ad_take < qk::ad_MONAI_ZOMBIELOW_DAM;
 	if (!QI (t0))
 	{
 		t1 = QI (self->ad_inpain == 2.0f);
@@ -593,7 +594,7 @@ void ad_zombie_pain (Ent, Ent ad_attacker, float ad_take)
 		return;
 	}
 	// if (ad_take > ad_MONAI_ZOMBIEHGH_DAM) {
-	if (ad_take > G->SVC_FOUNDSECRET_)
+	if (ad_take > qk::ad_MONAI_ZOMBIEHGH_DAM)
 	{
 		// ad_zombie_paine1();
 		game::playFrame (G->ad_zombie_paine1, self);
@@ -689,7 +690,7 @@ void ad_zombie_wakeup ()
 		// self.count = self.count + 1;
 		self.set (&qfields::count, self->count + 1.0f);
 		// if (self.count > ad_MONAI_ZOMBGRDBLOCK) {
-		if (!(self->count > G->VR_GRENSHOT_KNOCK_MIN_))
+		if (!(self->count > qk::ad_MONAI_ZOMBGRDBLOCK))
 		{
 			return;
 		}
@@ -711,7 +712,7 @@ void ad_zombie_wakeup ()
 	// self.use = ad_monster_use;   // Just in case interruption
 	self.set (&qfields::use, G->ad_monster_use);
 	// if (self.ad_zombieflr == ad_MONAI_ZOMBIEUPB) self.think = ad_zombie_painb10;
-	if (self->ad_zombieflr == G->VR_ATT_DAGGER_)
+	if (self->ad_zombieflr == qk::ad_MONAI_ZOMBIEUPB)
 	{
 		self.set (&qfields::think, G->ad_zombie_painb10);
 		// };
@@ -740,7 +741,7 @@ void ad_zombie_onground (Ent self, float ad_frameno)
 	// self.ad_bodyonflr = ad_MON_ONFLR;  // mark body for the chop
 	self.set (&qfields::ad_bodyonflr, game::Str (G->ad_MON_ONFLR));
 	// if (ad_frameno == ad_MONAI_ZOMBIEFLR) {
-	if (ad_frameno == G->TRUE_)
+	if (ad_frameno == qk::ad_MONAI_ZOMBIEFLR)
 	{
 		// self.nextthink = self.ad_pausetime;
 		t1 = QCPP_ADDRESS (self, fld::nextthink, 549665);
@@ -771,7 +772,7 @@ void ad_zombie_onground (Ent self, float ad_frameno)
 		if (self->aflag == 1.0f)
 		{
 			// self.ad_zombieflr = ad_MONAI_ZOMBIEUPB;
-			self.set (&qfields::ad_zombieflr, G->VR_ATT_DAGGER_);
+			self.set (&qfields::ad_zombieflr, qk::ad_MONAI_ZOMBIEUPB);
 			// self.frame = $painb9;
 			self.set (&qfields::frame, 111.0f);
 			// else {
@@ -779,7 +780,7 @@ void ad_zombie_onground (Ent self, float ad_frameno)
 		}
 		else
 		{
-			self.set (&qfields::ad_zombieflr, G->FL_CLIENT_);
+			self.set (&qfields::ad_zombieflr, qk::ad_MONAI_ZOMBIEUPE);
 			// self.frame = $paine12;
 			self.set (&qfields::frame, 173.0f);
 			// if (self.angles_y < 1) self.angles_y = rint(random()*359);
@@ -792,7 +793,7 @@ void ad_zombie_onground (Ent self, float ad_frameno)
 		// self.use = self.ad_th_wakeup;
 		self.set (&qfields::use, self->ad_th_wakeup);
 		// self.fixangle = ad_TRUE;
-		self.set (&qfields::fixangle, G->TRUE_);
+		self.set (&qfields::fixangle, 1.0f);
 		// self.aflag = 0;
 		self.set (&qfields::aflag, 0.0f);
 		// };
@@ -801,7 +802,7 @@ void ad_zombie_onground (Ent self, float ad_frameno)
 	// self.ad_zombieflr = ad_frameno; // Wakeup pose for later
 	self.set (&qfields::ad_zombieflr, ad_frameno);
 	// self.nextthink = self.nextthink + ad_MONAI_ZOMBGRDTIMER;
-	self.set (&qfields::nextthink, self->nextthink + G->VR_ATT_DAGGER_);
+	self.set (&qfields::nextthink, self->nextthink + qk::ad_MONAI_ZOMBGRDTIMER);
 	// self.think = self.ad_th_wakeup;
 	self.set (&qfields::think, self->ad_th_wakeup);
 	// };
@@ -819,7 +820,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 		return;
 	}
 	// if (self.spawnflags & ad_MON_SPAWN_NOIDLE && ad_type < 3) return;
-	t0 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+	t0 = (float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_NOIDLE);
 	t1 = ad_type < 3.0f;
 	if (t0 && t1)
 	{
@@ -836,7 +837,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 			return;
 		}
 		// sound (self, ad_CHAN_VOICE, "zombie/idle_w2.wav", 1, ad_ATTN_STATIC);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_idle_w2_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_idle_w2_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// };
 		return;
 	}
@@ -859,7 +860,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 			return;
 		}
 		// sound (self, ad_CHAN_VOICE, "zombie/z_idle.wav", 1, ad_ATTN_IDLE);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle_wav, 1.0f, qk::ATTN_IDLE);
 		// };
 		return;
 	}
@@ -879,14 +880,14 @@ void ad_zombie_sound (Ent self, float ad_type)
 		// if (self.lip < 0.2) sound (self, ad_CHAN_VOICE, "zombie/z_idle.wav", 1, ad_ATTN_IDLE);
 		if (self->lip < 0.200000003f)
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle_wav, 1.0f, qk::ATTN_IDLE);
 		}
 		// if (self.lip > 0.8) sound (self, ad_CHAN_VOICE, "zombie/z_idle1.wav", 1, ad_ATTN_IDLE);
 		if (!(self->lip > 0.800000012f))
 		{
 			return;
 		}
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle1_wav, 1.0f, qk::ATTN_IDLE);
 		// };
 		return;
 	}
@@ -896,7 +897,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 		// if (self.lip < 0.25) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (self->lip < 0.25f)
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 			// else if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 			return;
 		}
@@ -904,7 +905,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 		{
 			return;
 		}
-		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -912,7 +913,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 	if (ad_type == 5.0f)
 	{
 		// sound (self, ad_CHAN_BODY, "zombie/z_fall.wav", 1, ad_ATTN_NORM);
-		qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::zombie_z_fall_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_BODY, qstr::zombie_z_fall_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -922,11 +923,11 @@ void ad_zombie_sound (Ent self, float ad_type)
 		// if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, "zombie/z_idle.wav", 1, ad_ATTN_IDLE);
 		if (self->lip < 0.5f)
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle_wav, 1.0f, qk::ATTN_IDLE);
 			// else sound (self, ad_CHAN_VOICE, "zombie/z_idle1.wav", 1, ad_ATTN_IDLE);
 			return;
 		}
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle1_wav, 1.0f, qk::ATTN_IDLE);
 		// };
 		return;
 	}
@@ -934,7 +935,7 @@ void ad_zombie_sound (Ent self, float ad_type)
 	if (ad_type == 7.0f)
 	{
 		// sound (self, ad_CHAN_WEAPON, "zombie/z_shot1.wav", 1, ad_ATTN_NORM);
-		qc::sound (self, G->TRUE_, qstr::zombie_z_shot1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::zombie_z_shot1_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// };
 }
@@ -1039,9 +1040,9 @@ void ad_zombie_cruc_spawn (Ent self)
 	// self.use = ad_SUB_Null;    // No more triggers
 	self.set (&qfields::use, G->ad_SUB_Null);
 	// self.solid = ad_SOLID_BBOX;   // Interact with objects
-	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.movetype = ad_MOVETYPE_FLY;  // Cannot be movetype_none
-	self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// setmodel(self, self.mdl);   // Nail to cross
 	bi::setmodel (self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
@@ -1066,7 +1067,7 @@ void ad_zombie_cruc_spawn (Ent self)
 		self.set (&qfields::skin, 0.0f);
 	}
 	// self.takedamage = ad_DAMAGE_AIM;  // Can receive damage
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.velocity = '0 0 0';   // Make sure stationary
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.deadflag = ad_DEAD_NO;   // used to stop death re-triggering
@@ -1103,7 +1104,7 @@ void ad_zombie_cruc_setup (Ent self)
 	// self.ad_pain_flinch = 10;    // Always in pain
 	self.set (&qfields::ad_pain_flinch, 10.0f);
 	// self.ad_nomonstercount = ad_TRUE;   // Don't include in initial total
-	self.set (&qfields::ad_nomonstercount, G->TRUE_);
+	self.set (&qfields::ad_nomonstercount, 1.0f);
 	// if (self.angles_y < 0) self.angles_y = 0;
 	if (self->angles.y < 0.0f)
 	{
@@ -1115,10 +1116,10 @@ void ad_zombie_cruc_setup (Ent self)
 		QSETF (self, fld::angles_y, 550002, 360.0f);
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_ONFLOOR);
-	t0 = QI (self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+	t0 = QI (self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_ONFLOOR));
 	self.set (&qfields::spawnflags, QF (t0));
 	// self.flags = ad_FL_MONSTER;   // Always reset this flag
-	self.set (&qfields::flags, G->FL_MONSTER_);
+	self.set (&qfields::flags, qk::FL_MONSTER);
 	// self.effects = 0;     // Always reset
 	self.set (&qfields::effects, 0.0f);
 	// self.oldorigin = self.origin;  // Save origin
@@ -1128,7 +1129,7 @@ void ad_zombie_cruc_setup (Ent self)
 	// self.ad_bbmaxs = '8 8 32';
 	self.set (&qfields::ad_bbmaxs, glm::vec3 (8.0f, 8.0f, 32.0f));
 	// if (self.spawnflags & ad_MON_SPAWN_DELAY) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 	{
 		// setmodel(self, ad_string_null);
 		bi::setmodel (self, G->ad_string_null);
@@ -1157,39 +1158,39 @@ void ad_monster_zombie ()
 	float t0, t1;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (self.ad_classtype != ad_CT_MONMUMMY) {
-	if (E (G->self)->ad_classtype != G->ad_CT_MONMUMMY)
+	if (E (G->self)->ad_classtype != qk::ad_CT_MONMUMMY)
 	{
 		// if (self.spawnflags & ad_MON_ZOMCRUCIFIED || self.spawnflags & ad_MON_ZOMBAMBUSH) {
-		t0 = (float)((int)E (G->self)->spawnflags & (int)G->TRUE_);
+		t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ZOMCRUCIFIED);
 		t1 = t0 != 0.0f;
 		if (!QI (t1))
 		{
-			t1 = (float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_);
+			t1 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ZOMBAMBUSH);
 		}
 		if (t0 || t1)
 		{
 			// self.health = 0;  // Temporarily use this variable
 			game::self ().set (&qfields::health, 0.0f);
 			// if (self.spawnflags & ad_MON_ZOMCRUCIFIED) self.health = self.health + ad_MON_CRUCIFIED;
-			if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+			if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ZOMCRUCIFIED) != 0.0f)
 			{
-				game::self ().set (&qfields::health, E (G->self)->health + G->VR_ATT_DAGGER_);
+				game::self ().set (&qfields::health, E (G->self)->health + qk::ad_MON_CRUCIFIED);
 			}
 			// if (self.spawnflags & ad_MON_ZOMBAMBUSH) self.health = self.health + ad_MON_AMBUSH;
-			if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+			if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ZOMBAMBUSH) != 0.0f)
 			{
-				game::self ().set (&qfields::health, E (G->self)->health + G->TRUE_);
+				game::self ().set (&qfields::health, E (G->self)->health + qk::ad_MON_AMBUSH);
 			}
 			// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_ZOMIDHACK);
 			t0 = E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1243,7 +1244,7 @@ void ad_monster_zombie ()
 		// ad_precache_poisongibs();    // precache gibs
 		qc::ad_precache_poisongibs ();
 		// self.ad_gibtype = ad_GIBTYPE_POISON;  // Poisonous blood trails
-		game::self ().set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
+		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// precache_model (ad_MODEL_PROJ_FLESHP); // Green flesh!?!
 		bi::precache_model (Str (G->ad_MODEL_PROJ_FLESHP));
 	}
@@ -1254,17 +1255,17 @@ void ad_monster_zombie ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SHORT;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{
-		game::self ().set (&qfields::ad_bboxtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_bboxtype, qk::ad_BBOX_SHORT);
 	}
 	// if (!self.ad_classtype) self.ad_classtype = ad_CT_MONZOMBIE;
 	if (!QI (E (G->self)->ad_classtype))
 	{
-		game::self ().set (&qfields::ad_classtype, G->ad_CT_MONZOMBIE);
+		game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONZOMBIE);
 	}
 	// self.ad_classgroup = ad_CG_ZOMBIE;   // One big happy zombie family!
-	game::self ().set (&qfields::ad_classgroup, G->ad_CG_ZOMBIE);
+	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_ZOMBIE);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	game::self ().set (&qfields::ad_classmove, G->TRUE_);
+	game::self ().set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// if (!self.ad_exactskin) self.ad_randomskin = 4;
 	if (!QI (E (G->self)->ad_exactskin))
 	{
@@ -1283,24 +1284,24 @@ void ad_monster_zombie ()
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
 	// if (self.spawnflags & ad_MON_CRUCIFIED) ad_zombie_cruc_setup();
-	if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_CRUCIFIED) != 0.0f)
 	{
 		qc::ad_zombie_cruc_setup (game::self ());
 		// };
 		return;
 	}
 	// self.health = ad_HP_MONZOMBIE;    // Basic health (cannot override)
-	game::self ().set (&qfields::health, G->VR_MELEE_TIPJUMP_);
+	game::self ().set (&qfields::health, qk::ad_HP_MONZOMBIE);
 	// self.ad_gibhealth = -60;     // Gib value, not used
 	game::self ().set (&qfields::ad_gibhealth, -60.0f);
 	// self.ad_gibbed = ad_FALSE;     // In one piece
 	game::self ().set (&qfields::ad_gibbed, 0.0f);
 	// self.ad_pain_flinch = ad_MONAI_ZOMBIEHGH_DAM;
-	game::self ().set (&qfields::ad_pain_flinch, G->SVC_FOUNDSECRET_);
+	game::self ().set (&qfields::ad_pain_flinch, qk::ad_MONAI_ZOMBIEHGH_DAM);
 	// self.ad_steptype = ad_FS_TYPESLOW;   // Small leg
-	game::self ().set (&qfields::ad_steptype, G->TRUE_);
+	game::self ().set (&qfields::ad_steptype, qk::ad_FS_TYPESLOW);
 	// self.ad_altsteptype = ad_FS_TYPEDRAG;   // Clubfoot
-	game::self ().set (&qfields::ad_altsteptype, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::ad_altsteptype, qk::ad_FS_TYPEDRAG);
 	// self.ad_pain_timeout = -5;     // Always go into pain (health reset)
 	game::self ().set (&qfields::ad_pain_timeout, -5.0f);
 	// if (!self.ad_movespeed) self.ad_movespeed = 1;// Adjustable speed via skill level
@@ -1349,13 +1350,13 @@ void ad_monster_mummy ()
 	const FnFrame frame (fnum::ad_monster_mummy);
 	int t0;
 	// self.ad_classtype = ad_CT_MONMUMMY;   // Special poison zombie
-	game::self ().set (&qfields::ad_classtype, G->ad_CT_MONMUMMY);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONMUMMY);
 	// self.ad_exactskin = 6;      // Mouldly bandages
 	game::self ().set (&qfields::ad_exactskin, 6.0f);
 	// self.ad_no_liquiddmg = ad_TRUE;    // Immune to slime/lava
-	game::self ().set (&qfields::ad_no_liquiddmg, G->TRUE_);
+	game::self ().set (&qfields::ad_no_liquiddmg, 1.0f);
 	// self.spawnflags  = self.spawnflags - (self.spawnflags & ad_MON_CRUCIFIED);
-	t0 = QI (E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_));
+	t0 = QI (E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_CRUCIFIED));
 	game::self ().set (&qfields::spawnflags, QF (t0));
 	// self.ad_deathstring = " was Mummified\n";
 	game::self ().set (&qfields::ad_deathstring, qstr::was_mummified_nl);
@@ -1386,7 +1387,7 @@ static constexpr game::Frame frames_ad_mon_zombie[] = {
 
 	// ad/ad_mon_zombie.qc:75
 	{fnum::ad_zombie_walk1, 15, fnum::ad_zombie_walk2, ad_zombie_walk1_act}, // $walk1
-	{fnum::ad_zombie_walk2, 16, fnum::ad_zombie_walk3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->TRUE_); qc::ad_ai_walk (2.0f); }}, // $walk2
+	{fnum::ad_zombie_walk2, 16, fnum::ad_zombie_walk3, [] (Ent self) { qc::ad_monster_footstep (self, 1.0f); qc::ad_ai_walk (2.0f); }}, // $walk2
 	{fnum::ad_zombie_walk3, 17, fnum::ad_zombie_walk4, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk3
 	{fnum::ad_zombie_walk4, 18, fnum::ad_zombie_walk5, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk4
 	{fnum::ad_zombie_walk5, 19, fnum::ad_zombie_walk6, [] (Ent) { qc::ad_ai_walk (1.0f); }}, // $walk5
@@ -1396,7 +1397,7 @@ static constexpr game::Frame frames_ad_mon_zombie[] = {
 	{fnum::ad_zombie_walk9, 23, fnum::ad_zombie_walk10, [] (Ent) { qc::ad_ai_walk (0.0f); }}, // $walk9
 	{fnum::ad_zombie_walk10, 24, fnum::ad_zombie_walk11, [] (Ent) { qc::ad_ai_walk (0.0f); }}, // $walk10
 	{fnum::ad_zombie_walk11, 25, fnum::ad_zombie_walk12, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk11
-	{fnum::ad_zombie_walk12, 26, fnum::ad_zombie_walk13, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (2.0f); }}, // $walk12
+	{fnum::ad_zombie_walk12, 26, fnum::ad_zombie_walk13, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (2.0f); }}, // $walk12
 	{fnum::ad_zombie_walk13, 27, fnum::ad_zombie_walk14, [] (Ent) { qc::ad_ai_walk (1.0f); }}, // $walk13
 	{fnum::ad_zombie_walk14, 28, fnum::ad_zombie_walk15, [] (Ent) { qc::ad_ai_walk (0.0f); }}, // $walk14
 	{fnum::ad_zombie_walk15, 29, fnum::ad_zombie_walk16, [] (Ent) { qc::ad_ai_walk (0.0f); }}, // $walk15
@@ -1414,7 +1415,7 @@ static constexpr game::Frame frames_ad_mon_zombie[] = {
 	{fnum::ad_zombie_run6, 39, fnum::ad_zombie_run7, [] (Ent) { qc::ad_ai_run (3.0f); }}, // $run6
 	{fnum::ad_zombie_run7, 40, fnum::ad_zombie_run8, [] (Ent) { qc::ad_ai_run (4.0f); }}, // $run7
 	{fnum::ad_zombie_run8, 41, fnum::ad_zombie_run9, [] (Ent) { qc::ad_ai_run (4.0f); }}, // $run8
-	{fnum::ad_zombie_run9, 42, fnum::ad_zombie_run10, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_run (2.0f); }}, // $run9
+	{fnum::ad_zombie_run9, 42, fnum::ad_zombie_run10, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_run (2.0f); }}, // $run9
 	{fnum::ad_zombie_run10, 43, fnum::ad_zombie_run11, [] (Ent) { qc::ad_ai_run (0.0f); }}, // $run10
 	{fnum::ad_zombie_run11, 44, fnum::ad_zombie_run12, [] (Ent) { qc::ad_ai_run (0.0f); }}, // $run11
 	{fnum::ad_zombie_run12, 45, fnum::ad_zombie_run13, [] (Ent) { qc::ad_ai_run (0.0f); }}, // $run12
@@ -1422,7 +1423,7 @@ static constexpr game::Frame frames_ad_mon_zombie[] = {
 	{fnum::ad_zombie_run14, 47, fnum::ad_zombie_run15, [] (Ent) { qc::ad_ai_run (4.0f); }}, // $run14
 	{fnum::ad_zombie_run15, 48, fnum::ad_zombie_run16, [] (Ent) { qc::ad_ai_run (6.0f); }}, // $run15
 	{fnum::ad_zombie_run16, 49, fnum::ad_zombie_run17, [] (Ent) { qc::ad_ai_run (7.0f); }}, // $run16
-	{fnum::ad_zombie_run17, 50, fnum::ad_zombie_run18, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_run (3.0f); }}, // $run17
+	{fnum::ad_zombie_run17, 50, fnum::ad_zombie_run18, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_run (3.0f); }}, // $run17
 	{fnum::ad_zombie_run18, 51, fnum::ad_zombie_run1, [] (Ent self) { qc::ad_zombie_sound (self, 3.0f); qc::ad_ai_run (8.0f); }}, // $run18
 
 	// ad/ad_mon_zombie.qc:152
@@ -1528,7 +1529,7 @@ static constexpr game::Frame frames_ad_mon_zombie[] = {
 	{fnum::ad_zombie_painb6, 108, fnum::ad_zombie_painb7}, // $painb6
 	{fnum::ad_zombie_painb7, 109, fnum::ad_zombie_painb8, [] (Ent self) { qc::ad_zombie_sound (self, 5.0f); }}, // $painb7
 	{fnum::ad_zombie_painb8, 110, fnum::ad_zombie_painb9, [] (Ent self) { self.set (&qfields::solid, 0.0f); }}, // $painb8
-	{fnum::ad_zombie_painb9, 111, fnum::ad_zombie_painb9, [] (Ent self) { QCPP_VM (); qc::ad_zombie_onground (self, G->VR_ATT_DAGGER_); }}, // $painb9
+	{fnum::ad_zombie_painb9, 111, fnum::ad_zombie_painb9, [] (Ent self) { qc::ad_zombie_onground (self, qk::ad_MONAI_ZOMBIEUPB); }}, // $painb9
 	{fnum::ad_zombie_painb10, 112, fnum::ad_zombie_painb11}, // $painb10
 	{fnum::ad_zombie_painb11, 113, fnum::ad_zombie_painb12}, // $painb11
 	{fnum::ad_zombie_painb12, 114, fnum::ad_zombie_painb13}, // $painb12
@@ -1544,7 +1545,7 @@ static constexpr game::Frame frames_ad_mon_zombie[] = {
 	{fnum::ad_zombie_painb22, 124, fnum::ad_zombie_painb23}, // $painb22
 	{fnum::ad_zombie_painb23, 125, fnum::ad_zombie_painb24}, // $painb23
 	{fnum::ad_zombie_painb24, 126, fnum::ad_zombie_painb25}, // $painb24
-	{fnum::ad_zombie_painb25, 127, fnum::ad_zombie_painb26, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_painforward (self, 1.0f); }}, // $painb25
+	{fnum::ad_zombie_painb25, 127, fnum::ad_zombie_painb26, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_painforward (self, 1.0f); }}, // $painb25
 	{fnum::ad_zombie_painb26, 128, fnum::ad_zombie_painb27}, // $painb26
 	{fnum::ad_zombie_painb27, 129, fnum::ad_zombie_painb28}, // $painb27
 	{fnum::ad_zombie_painb28, 130, fnum::ad_zombie_run1, ad_zombie_painb28_act}, // $painb28
@@ -1561,7 +1562,7 @@ static constexpr game::Frame frames_ad_mon_zombie[] = {
 	{fnum::ad_zombie_paine9, 170, fnum::ad_zombie_paine10, [] (Ent self) { qc::ad_ai_pain (self, 2.0f); }}, // $paine9
 	{fnum::ad_zombie_paine10, 171, fnum::ad_zombie_paine11, [] (Ent self) { qc::ad_zombie_sound (self, 5.0f); }}, // $paine10
 	{fnum::ad_zombie_paine11, 172, fnum::ad_zombie_paine12, [] (Ent self) { self.set (&qfields::solid, 0.0f); }}, // $paine11
-	{fnum::ad_zombie_paine12, 173, fnum::ad_zombie_paine12, [] (Ent self) { QCPP_VM (); qc::ad_zombie_onground (self, G->FL_CLIENT_); }}, // $paine12
+	{fnum::ad_zombie_paine12, 173, fnum::ad_zombie_paine12, [] (Ent self) { qc::ad_zombie_onground (self, qk::ad_MONAI_ZOMBIEUPE); }}, // $paine12
 	{fnum::ad_zombie_paine13, 174, fnum::ad_zombie_paine14}, // $paine13
 	{fnum::ad_zombie_paine14, 175, fnum::ad_zombie_paine15}, // $paine14
 	{fnum::ad_zombie_paine15, 176, fnum::ad_zombie_paine16}, // $paine15
@@ -1573,7 +1574,7 @@ static constexpr game::Frame frames_ad_mon_zombie[] = {
 	{fnum::ad_zombie_paine21, 182, fnum::ad_zombie_paine22}, // $paine21
 	{fnum::ad_zombie_paine22, 183, fnum::ad_zombie_paine23}, // $paine22
 	{fnum::ad_zombie_paine23, 184, fnum::ad_zombie_paine24}, // $paine23
-	{fnum::ad_zombie_paine24, 185, fnum::ad_zombie_paine25, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $paine24
+	{fnum::ad_zombie_paine24, 185, fnum::ad_zombie_paine25, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); }}, // $paine24
 	{fnum::ad_zombie_paine25, 186, fnum::ad_zombie_paine26, [] (Ent self) { qc::ad_ai_painforward (self, 5.0f); }}, // $paine25
 	{fnum::ad_zombie_paine26, 187, fnum::ad_zombie_paine27, [] (Ent self) { qc::ad_ai_painforward (self, 3.0f); }}, // $paine26
 	{fnum::ad_zombie_paine27, 188, fnum::ad_zombie_paine28, [] (Ent self) { qc::ad_ai_painforward (self, 1.0f); }}, // $paine27

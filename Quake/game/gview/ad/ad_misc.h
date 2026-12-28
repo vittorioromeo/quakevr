@@ -22,47 +22,9 @@ struct qgv_ad_ad_misc
 	glm::vec3 trace_endpos; // 71
 	int _74[6];
 	float trace_inwater; // 80
-	int _81[535];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[1];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[1];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _81[552];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[1];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	int _642[6];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	float CONTENT_SOLID_; // 649
-	int _650[2];
-	float CONTENT_LAVA_; // 652
-	int _653[1];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	int _676[16];
-	float VR_MELEE_JUMP_; // 692
-	int _693[11];
-	float IID_ANTIGRAV_; // 704
-	int _705[16890];
-	float VR_TD_FROM_; // 17595
-	int _17596[6297];
+	int _634[23259];
 	game::Str ad_string_null; // 23893
 	int _23894[130];
 	game::Fn ad_SUB_Null; // 24024
@@ -75,9 +37,7 @@ struct qgv_ad_ad_misc
 	float ad_gibpoison; // 24080
 	int _24081[3];
 	float ad_map_gravity; // 24084
-	int _24085[601];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[41];
+	int _24085[643];
 	int ad_MON_ONFLR; // 24728
 	int _24729[95];
 	int ad_SOUND_EMPTY; // 24824
@@ -98,24 +58,7 @@ struct qgv_ad_ad_misc
 	int ad_SMARSH_MED; // 24978
 	int _24979[44];
 	int ad_SOUND_ARTLSHIELD3; // 25023
-	int _25024[56];
-	float ad_CT_PARTICLEEMIT; // 25080
-	float ad_CG_TEMPENT; // 25081
-	int _25082[23];
-	float ad_CT_TEMPSPARK; // 25105
-	int _25106[192];
-	float ad_CT_EXPLO_BOX; // 25298
-	int _25299[2];
-	float ad_CT_FIREBALL; // 25301
-	float ad_CT_MISCSPARK; // 25302
-	float ad_CT_MISCSHAKE; // 25303
-	float ad_CT_MISCMARSH; // 25304
-	float ad_CT_MISCDRIP; // 25305
-	float ad_CT_BUBBLE; // 25306
-	float ad_CT_MISCMODEL; // 25307
-	float ad_CT_MISCSMOKE; // 25308
-	float ad_CT_MISCGIBF; // 25309
-	int _25310[182];
+	int _25024[468];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[1631];
 	game::Fn ad_misc_bubble_bob; // 27124

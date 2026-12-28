@@ -1,6 +1,7 @@
 // cu_m_soldier.cpp -- the game code of QuakeC's copper/cu_m_soldier.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu_m_soldier.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -172,7 +173,7 @@ static void cu_army_walk1_act (Ent)
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "soldier/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::soldier_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// cu_ai_walk(1);}
 	qc::cu_ai_walk (1.0f);
@@ -187,7 +188,7 @@ static void cu_army_run1_act (Ent)
 	if (qbi::random () < 0.200000003f && G->time > E (G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "soldier/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::soldier_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// cu_ai_run(11);}
 	qc::cu_ai_run (11.0f);
@@ -225,7 +226,7 @@ void cu_army_pain (Ent self, Ent, float)
 		// cu_army_pain1 ();
 		game::playFrame (G->cu_army_pain1);
 		// sound (self, cu_CHAN_VOICE, "soldier/pain1.wav", 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::soldier_pain1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain1_wav, 1.0f, qk::ATTN_NORM);
 		// }
 		return;
 	}
@@ -237,7 +238,7 @@ void cu_army_pain (Ent self, Ent, float)
 		// cu_army_painb1 ();
 		game::playFrame (G->cu_army_painb1);
 		// sound (self, cu_CHAN_VOICE, "soldier/pain2.wav", 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::soldier_pain2_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain2_wav, 1.0f, qk::ATTN_NORM);
 		// }
 		return;
 	}
@@ -246,7 +247,7 @@ void cu_army_pain (Ent self, Ent, float)
 	// cu_army_painc1 ();
 	game::playFrame (G->cu_army_painc1);
 	// sound (self, cu_CHAN_VOICE, "soldier/pain2.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::soldier_pain2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain2_wav, 1.0f, qk::ATTN_NORM);
 	// }
 }
 
@@ -271,9 +272,9 @@ void cu_army_fire ()
 	// cu_ai_face();
 	qc::cu_ai_face (game::self ());
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, cu_CHAN_WEAPON, "soldier/sattck1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::soldier_sattck1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::soldier_sattck1_wav, 1.0f, qk::ATTN_NORM);
 	// cu_dir = normalize (self.dest);
 	cu_dir = qbi::normalize (E (G->self)->dest);
 	// cu_ClearMultiDamage ();
@@ -310,19 +311,19 @@ float cu_SoldierCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// if (cu_enemy_range == cu_RANGE_MELEE)
-	if (G->cu_enemy_range == G->cVR_OffHand)
+	if (G->cu_enemy_range == qk::RANGE_MELEE)
 	{
 		// cu_chance = 0.9;
 		cu_chance = 0.899999976f;
 		// else if (cu_enemy_range == cu_RANGE_NEAR)
 	}
-	else if (G->cu_enemy_range == G->TRUE_)
+	else if (G->cu_enemy_range == qk::RANGE_NEAR)
 	{
 		// cu_chance = 0.4;
 		cu_chance = 0.400000006f;
 		// else if (cu_enemy_range == cu_RANGE_MID)
 	}
-	else if (G->cu_enemy_range == G->VR_ATT_DAGGER_)
+	else if (G->cu_enemy_range == qk::RANGE_MID)
 	{
 		// cu_chance = 0.05;
 		cu_chance = 0.0500000007f;
@@ -338,12 +339,12 @@ float cu_SoldierCheckAttack (Ent self)
 	if (QI (t0))
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
-		self.set (&qfields::cu_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::cu_attack_state, qk::AS_MISSILE);
 		// cu_ai_attack_finished (1 + random() + random());
 		t0 = 1.0f + qbi::random ();
 		qc::cu_ai_attack_finished (self, t0 + qbi::random ());
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return cu_FALSE;
 	return 0.0f;
@@ -379,7 +380,7 @@ void cu_army_die (Ent self)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "soldier/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::soldier_death1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::soldier_death1_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() < 0.5)
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))

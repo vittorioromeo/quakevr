@@ -16,6 +16,7 @@
 // M failed"; a step's give-up after giveUp seconds of game time is a FAIL "timed out".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_embed.h"
@@ -170,7 +171,7 @@ Ent throwBayonet (const glm::vec3& xFrom, const glm::vec3& xGo, const glm::vec3&
 	b.set (&qfields::vr_spin, glm::vec3 (0.0f));
 	b.set (&qfields::throwdmgspeed, 700.0f * qc::VRMetersToUnits () / 120.0f); // (as VR_ET_ThrowSword's dagger)
 	// (its speed: VR_ET_SPEED, the embed tests' throw, as the dagger's below)
-	qc::VR_Carry_Throw (p, b, xGo * (G->VR_GRAB_GRENADE_POUCH_ * qc::VRMetersToUnits ()));
+	qc::VR_Carry_Throw (p, b, xGo * (qk::VR_ET_SPEED * qc::VRMetersToUnits ()));
 	wa.thrown = b.ofs ();
 	wa.frames = 0;
 	wa.stepStart = G->time;
@@ -233,7 +234,7 @@ void startWall ()
 	for (int k = 0; k < 4; k++)
 	{
 		bi::makevectors (glm::vec3 (0.0f, p->v_angle.y + 90.0f * (float)k, 0.0f));
-		bi::traceline (eye, eye + G->v_forward * 1000.0f, G->TRUE_, p);
+		bi::traceline (eye, eye + G->v_forward * 1000.0f, 1.0f, p);
 		const float d = 1000.0f * G->trace_fraction;
 		if (G->trace_fraction < 1.0f && G->trace_ent == G->world && qbi::fabs (G->trace_plane_normal.z) < 0.1f &&
 		    d > 80.0f && d < best)

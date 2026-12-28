@@ -14,13 +14,7 @@ struct qgv_vr_armourstudio
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[557];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[12];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[830];
+	int _62[1404];
 	float cvarh_vr_ad_mounted; // 1466
 	int _1467[13517];
 	float vr_ar_hold_roll; // 14984

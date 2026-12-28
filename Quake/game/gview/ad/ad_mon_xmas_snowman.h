@@ -15,42 +15,13 @@ struct qgv_ad_ad_mon_xmas_snowman
 	int _32[30];
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[16];
-	float CONTENT_WATER_; // 650
-	int _651[24];
-	float SVC_TEMPENTITY_; // 675
-	int _676[16];
-	float VR_MELEE_JUMP_; // 692
-	int _693[7];
-	float IID_LAVA_NAILS_; // 700
-	int _701[3];
-	float IID_ANTIGRAV_; // 704
-	int _705[4467];
-	float VR_SHOVE_FRICTION_; // 5172
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[12421];
-	float VR_TD_FROM_; // 17595
-	int _17596[6302];
+	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[781];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[181];
+	int _23899[963];
 	int ad_MODEL_PROJ_NGRED; // 24862
-	int _24863[235];
-	float ad_CG_XMAS; // 25098
-	int _25099[79];
-	float ad_CT_MONSNOWMAN; // 25178
-	int _25179[26];
-	float ad_CT_PROJ_MONNG; // 25205
-	int _25206[1410];
+	int _24863[1753];
 	game::Fn ad_SnowmanCheckAttack; // 26616
 	int _26617[8082];
 	game::Fn ad_snowm_stand1; // 34699

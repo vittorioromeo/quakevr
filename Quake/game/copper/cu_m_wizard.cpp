@@ -1,6 +1,7 @@
 // cu_m_wizard.cpp -- the game code of QuakeC's copper/cu_m_wizard.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu_m_wizard.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -171,7 +172,7 @@ float cu_WizardCheckAttack (Ent self)
 	if (G->cu_enemy_range >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// self.cu_attack_state = cu_AS_STRAIGHT;
-		self.set (&qfields::cu_attack_state, G->TRUE_);
+		self.set (&qfields::cu_attack_state, qk::AS_STRAIGHT);
 		// return cu_FALSE;
 		return 0.0f;
 	}
@@ -185,30 +186,30 @@ float cu_WizardCheckAttack (Ent self)
 		v0 = E (self->enemy)->origin;
 		cu_spot2 = v0 + E (self->enemy)->view_ofs;
 		// cu_traceline2(cu_spot1, cu_spot2, self, cu_TRACE_WATER);
-		qc::cu_traceline2 (cu_spot1, cu_spot2, self, G->VR_ATT_DAGGER_);
+		qc::cu_traceline2 (cu_spot1, cu_spot2, self, qk::cu_TRACE_WATER);
 		// if (trace_ent != self.enemy)
 		if (G->trace_ent != self->enemy)
 		{
 			// self.cu_attack_state = cu_AS_STRAIGHT;
-			self.set (&qfields::cu_attack_state, G->TRUE_);
+			self.set (&qfields::cu_attack_state, qk::AS_STRAIGHT);
 			// return cu_FALSE;
 			return 0.0f;
 		}
 		// if (cu_enemy_range == cu_RANGE_MELEE)
 	}
-	if (G->cu_enemy_range == G->cVR_OffHand)
+	if (G->cu_enemy_range == qk::RANGE_MELEE)
 	{
 		// cu_chance = 0.9;
 		cu_chance = 0.899999976f;
 		// else if (cu_enemy_range == cu_RANGE_NEAR)
 	}
-	else if (G->cu_enemy_range == G->TRUE_)
+	else if (G->cu_enemy_range == qk::RANGE_NEAR)
 	{
 		// cu_chance = 0.6;
 		cu_chance = 0.600000024f;
 		// else if (cu_enemy_range == cu_RANGE_MID)
 	}
-	else if (G->cu_enemy_range == G->VR_ATT_DAGGER_)
+	else if (G->cu_enemy_range == qk::RANGE_MID)
 	{
 		// cu_chance = 0.2;
 		cu_chance = 0.200000003f;
@@ -224,20 +225,20 @@ float cu_WizardCheckAttack (Ent self)
 	if (QI (t0))
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
-		self.set (&qfields::cu_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::cu_attack_state, qk::AS_MISSILE);
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if (cu_enemy_range == cu_RANGE_MID)
-	if (G->cu_enemy_range == G->VR_ATT_DAGGER_)
+	if (G->cu_enemy_range == qk::RANGE_MID)
 	{
 		// self.cu_attack_state = cu_AS_STRAIGHT;
-		self.set (&qfields::cu_attack_state, G->TRUE_);
+		self.set (&qfields::cu_attack_state, qk::AS_STRAIGHT);
 		// return cu_FALSE;
 		return 0.0f;
 	}
 	// self.cu_attack_state = cu_AS_SLIDING;
-	self.set (&qfields::cu_attack_state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::cu_attack_state, qk::AS_SLIDING);
 	// return cu_FALSE;
 	return 0.0f;
 }
@@ -254,15 +255,15 @@ void cu_WizardAttackFinished (Ent self)
 	G->cu_enemy_vis = qc::cu_visible (self, self->enemy);
 	// if (cu_enemy_range != cu_RANGE_NEAR || !cu_enemy_vis || random() < 0.5)
 	t1 = !G->cu_enemy_vis;
-	if (((G->cu_enemy_range != G->TRUE_) || t1) || qbi::random () < 0.5f)
+	if (((G->cu_enemy_range != qk::RANGE_NEAR) || t1) || qbi::random () < 0.5f)
 	{
 		// self.cu_attack_state = cu_AS_STRAIGHT;
-		self.set (&qfields::cu_attack_state, G->TRUE_);
+		self.set (&qfields::cu_attack_state, qk::AS_STRAIGHT);
 		// }
 		return;
 	}
 	// self.cu_attack_state = cu_AS_SLIDING;
-	self.set (&qfields::cu_attack_state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::cu_attack_state, qk::AS_SLIDING);
 	// }
 }
 
@@ -310,14 +311,14 @@ void cu_Wiz_FastFire (Ent self)
 	if (E (self->owner)->health > 0.0f)
 	{
 		// self.owner.effects = self.owner.effects | cu_EF_MUZZLEFLASH;
-		self->owner.set (&qfields::effects, (float)((int)E (self->owner)->effects | (int)G->VR_ATT_DAGGER_));
+		self->owner.set (&qfields::effects, (float)((int)E (self->owner)->effects | (int)qk::EF_MUZZLEFLASH));
 		// cu_dst = cu_enemy_vispos() - self.movedir;
 		QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
 		cu_dst = QV (OFS_RETURN) - self->movedir;
 		// cu_vec = normalize(cu_dst - self.origin);
 		cu_vec = qbi::normalize (cu_dst - self->origin);
 		// sound (self, cu_CHAN_WEAPON, "wizard/wattack.wav", 1, cu_ATTN_NORM);
-		qc::sound (self, G->TRUE_, qstr::wizard_wattack_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
 		// cu_wsp = cu_launch_wizspike (self.origin, cu_vec);
 		cu_wsp = qc::cu_launch_wizspike (self, self->origin, cu_vec).ofs ();
 		// cu_wsp.owner = cu_wsp.cu_trueowner = self.owner;
@@ -395,13 +396,13 @@ void cu_Wiz_idlesound (Ent self)
 		if (cu_wr > 4.5f)
 		{
 			// sound (self, cu_CHAN_VOICE, "wizard/widle1.wav", 1,  cu_ATTN_IDLE);
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::wizard_widle1_wav, 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::wizard_widle1_wav, 1.0f, qk::ATTN_IDLE);
 		}
 		// if (cu_wr < 1.5)
 		if (cu_wr < 1.5f)
 		{
 			// sound (self, cu_CHAN_VOICE, "wizard/widle2.wav", 1, cu_ATTN_IDLE);
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::wizard_widle2_wav, 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::wizard_widle2_wav, 1.0f, qk::ATTN_IDLE);
 		}
 		// return;
 	}
@@ -413,7 +414,7 @@ static void cu_wiz_side1_act (Ent)
 	QCPP_VM ();
 	// void() cu_wiz_side1 =[ $hover1, cu_wiz_side2 ] {
 	// if (self.cu_attack_state == cu_AS_STRAIGHT)
-	if (E (G->self)->cu_attack_state == G->TRUE_)
+	if (E (G->self)->cu_attack_state == qk::AS_STRAIGHT)
 	{
 		// cu_wiz_run1();
 		game::playFrame (G->cu_wiz_run1);
@@ -437,7 +438,7 @@ static void cu_wiz_side15_act (Ent)
 	if (!QI (G->cu_enemy_vis))
 	{
 		// self.cu_attack_state = cu_AS_STRAIGHT; // we've casually strafed out of view like an idiot
-		game::self ().set (&qfields::cu_attack_state, G->TRUE_);
+		game::self ().set (&qfields::cu_attack_state, qk::AS_STRAIGHT);
 		// self.think = cu_wiz_run1;
 		game::self ().set (&qfields::think, G->cu_wiz_run1);
 	}
@@ -450,7 +451,7 @@ static void cu_wiz_run1_act (Ent)
 	QCPP_VM ();
 	// void() cu_wiz_run1 =[ $fly1,  cu_wiz_run2 ] {
 	// if (self.cu_attack_state == cu_AS_SLIDING)
-	if (E (G->self)->cu_attack_state == G->VR_ATT_DAGGER_)
+	if (E (G->self)->cu_attack_state == qk::AS_SLIDING)
 	{
 		// cu_wiz_side1();
 		game::playFrame (G->cu_wiz_side1);
@@ -503,9 +504,9 @@ static void cu_wiz_death1_act (Ent self)
 	t0 = 100.0f * qbi::random ();
 	QSETF (self, fld::velocity_z, 819629, 100.0f + t0);
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	self.set (&qfields::flags, qc::cu_not (self->flags, G->FL_ONGROUND_));
+	self.set (&qfields::flags, qc::cu_not (self->flags, qk::FL_ONGROUND));
 	// sound (self, cu_CHAN_VOICE, "wizard/wdeath.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::wizard_wdeath_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::wizard_wdeath_wav, 1.0f, qk::ATTN_NORM);
 	// }
 }
 
@@ -515,7 +516,7 @@ static void cu_wiz_death3_act (Ent self)
 	QCPP_VM ();
 	// void() cu_wiz_death3 =[ $death3,  cu_wiz_death4 ] {self.solid = cu_SOLID_NOT; self.flags = cu_not(self.flags, cu_FL_ONGROUND);}
 	self.set (&qfields::solid, 0.0f);
-	self.set (&qfields::flags, qc::cu_not (self->flags, G->FL_ONGROUND_));
+	self.set (&qfields::flags, qc::cu_not (self->flags, qk::FL_ONGROUND));
 }
 
 // copper/cu_m_wizard.qc:325
@@ -543,7 +544,7 @@ void cu_Wiz_Pain (Ent self, Ent, float cu_damage)
 	const FnFrame frame (fnum::cu_Wiz_Pain);
 	float t0;
 	// sound (self, cu_CHAN_VOICE, "wizard/wpain.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::wizard_wpain_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::wizard_wpain_wav, 1.0f, qk::ATTN_NORM);
 	// if (random()*70 > cu_damage)
 	t0 = qbi::random () * 70.0f;
 	if (t0 > cu_damage)
@@ -568,7 +569,7 @@ void cu_monster_wizard_spawn ()
 	// setmodel (self, "progs/wizard.mdl");
 	bi::setmodel (G->self, qstr::progs_wizard_mdl);
 	// setsize (self, cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);
-	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// self.cu_th_stand = cu_wiz_stand1;
@@ -676,7 +677,7 @@ void cu_monster_wizard ()
 	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
 	// setsize (self, cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);
-	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// if ( cu_monster_spawnsetup( cu_monster_wizard_spawner ) ) return;
 	t0 = qc::cu_monster_spawnsetup (game::self (), G->cu_monster_wizard_spawner) != 0.0f;
 	if (QI (t0))

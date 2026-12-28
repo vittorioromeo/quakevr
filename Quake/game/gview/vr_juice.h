@@ -13,29 +13,9 @@ struct qgv_vr_juice
 	float frametime; // 32
 	int _33[37];
 	float trace_fraction; // 70
-	int _71[545];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _71[562];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[36];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[231];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[521];
+	int _634[796];
 	float cvarh_developer; // 1430
 	int _1431[18];
 	float cvarh_sv_gravity; // 1449
@@ -54,15 +34,8 @@ struct qgv_vr_juice
 	int _2764[1178];
 	float vr_seg_s; // 3942
 	float vr_seg_t; // 3943
-	int _3944[2426];
-	float VR_RAGDOLL_LETGO_SPARE_; // 6370
-	int _6371[649];
+	int _3944[3076];
 	int bat_t[8]; // 7020
-	int _7028[188];
-	float VR_MELEE_FREE_GRIP_; // 7216
-	int _7217[927];
-	float VR_BAT_MIN_SPEED_; // 8144
-	float CHARMED_RADIUS_; // 8145
 };
 
 #endif

@@ -1,6 +1,7 @@
 // vr_mg3_sacrifice.cpp -- the game code of QuakeC's vr_mg3_sacrifice.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -114,13 +115,13 @@ void MG3_Sacrifice_Gib (float xTargets)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "player/gib.wav", 1, ATTN_NONE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::player_gib_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_gib_wav, 1.0f, qk::ATTN_NONE);
 		// else
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NONE);
 	}
 	else
 	{
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NONE);
 		// mg3_sacrifices = mg3_sacrifices + 1;
 	}
 	G->mg3_sacrifices = G->mg3_sacrifices + 1.0f;
@@ -141,7 +142,7 @@ void sacrifice_gib ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sacrifice_gib);
 	// void() sacrifice_gib = { MG3_Sacrifice_Gib(TRUE); };
-	qc::MG3_Sacrifice_Gib (G->TRUE_);
+	qc::MG3_Sacrifice_Gib (1.0f);
 }
 
 // vr_mg3_sacrifice.qc:51
@@ -150,7 +151,7 @@ void sacrifice_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sacrifice_die);
 	// void() sacrifice_die = { MG3_Sacrifice_Gib(FALSE); };
-	qc::MG3_Sacrifice_Gib (G->cVR_OffHand);
+	qc::MG3_Sacrifice_Gib (0.0f);
 }
 
 // vr_mg3_sacrifice.qc:55
@@ -239,10 +240,10 @@ void misc_sacrifice (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// self.movetype = MOVETYPE_STEP;
 	}
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// if(self.spawnflags & 2) // bouncing
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
@@ -376,7 +377,7 @@ void sacrifice_counter_use ()
 		t0 = QCPP_SEQ (E (G->activator)->classname, qstr::player);
 		if (QI (t0))
 		{
-			t1 = QI ((float)((int)self->spawnflags & (int)G->TRUE_) == 0.0f);
+			t1 = QI ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) == 0.0f);
 		}
 		if (t0 && QF (t1))
 		{
@@ -390,7 +391,7 @@ void sacrifice_counter_use ()
 	t0 = QCPP_SEQ (E (G->activator)->classname, qstr::player);
 	if (QI (t0))
 	{
-		t1 = QI ((float)((int)self->spawnflags & (int)G->TRUE_) == 0.0f);
+		t1 = QI ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_NOMESSAGE) == 0.0f);
 	}
 	if (t0 && QF (t1))
 	{

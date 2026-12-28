@@ -16,21 +16,7 @@ struct qgv_vr_projinherit_test
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[12];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[3];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[18];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[31];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[219];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[2230];
+	int _68[3071];
 	float cvarh_vr_proj_inherit_fast_across; // 3139
 	float cvarh_vr_proj_inherit_fast_along; // 3140
 	int _3141[1];
@@ -41,11 +27,7 @@ struct qgv_vr_projinherit_test
 	float cvarh_vr_proj_inherit_rocket_along; // 3146
 	int _3147[4];
 	float cvarh_vr_projinherit_test; // 3151
-	int _3152[1635];
-	float VR_LEAN_RANGE_; // 4787
-	int _4788[11408];
-	float VR_WZ_REACH_; // 16196
-	int _16197[1692];
+	int _3152[14737];
 	float vr_pit_on; // 17889
 	float vr_pit_s; // 17890
 	float vr_pit_t0; // 17891

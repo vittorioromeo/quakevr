@@ -1,6 +1,7 @@
 // vr_dmloose.cpp -- the game code of QuakeC's vr_dmloose.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_wpnholster.h"
@@ -61,7 +62,7 @@ float VR_DMLoose_GibCounts (Ent g_)
 	float t0;
 	int t1 = I (81780); // (read before written on a path: the VM's slot)
 	// return !(g.flags & FL_CLIENT) && g.classname != "bodyque" && !g.vr_sgib && g.classname != "vr_limb" &&
-	t0 = !(float)((int)E (g_)->flags & (int)G->FL_CLIENT_);
+	t0 = !(float)((int)E (g_)->flags & (int)qk::FL_CLIENT);
 	if (QI (t0))
 	{
 		t1 = QI (QCPP_SNE (E (g_)->classname, qstr::bodyque));
@@ -329,7 +330,7 @@ float VR_GoreTrim_Counts (Ent g_)
 	float t0;
 	int t1 = I (81780); // (read before written on a path: the VM's slot)
 	// return !(g.flags & FL_CLIENT) && g.classname != "bodyque" && !g.vr_sgib && g.carry_player == world &&
-	t0 = !(float)((int)E (g_)->flags & (int)G->FL_CLIENT_);
+	t0 = !(float)((int)E (g_)->flags & (int)qk::FL_CLIENT);
 	if (QI (t0))
 	{
 		t1 = QI (QCPP_SNE (E (g_)->classname, qstr::bodyque));

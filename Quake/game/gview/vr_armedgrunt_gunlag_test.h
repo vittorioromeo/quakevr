@@ -15,29 +15,16 @@ struct qgv_vr_armedgrunt_gunlag_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[4];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[273];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[532];
+	int _634[807];
 	float cvarh_scratch1; // 1441
 	int _1442[37951];
 	float vr_agt_step; // 39393
 	int _39394[4];
 	game::Ent vr_agt_grunt; // 39398
 	game::Ent vr_agt_player; // 39399
-	int _39400[2465];
-	float VR_AGL_PHASE_SECS_; // 41865
+	int _39400[2466];
 	float vr_agl_kind; // 41866
 	float vr_agl_phase; // 41867
 	float vr_agl_t0; // 41868

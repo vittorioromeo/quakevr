@@ -14,44 +14,15 @@ struct qgv_ad_ad_misc_targetdummy
 	float time; // 31
 	int _32[33];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[1];
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[15];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[4515];
-	float VR_SHOVE_FRICTION_; // 5172
-	int _5173[4189];
-	float VR_WALLTORCH_KNOCK_SPEED_; // 9362
-	int _9363[14467];
-	float VR_SLT_GIVEUP_; // 23830
-	int _23831[63];
+	int _634[23260];
 	game::Ent ad_newmis; // 23894
 	int _23895[131];
 	game::Fn ad_SUB_Remove; // 24026
-	int _24027[659];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[140];
+	int _24027[800];
 	int ad_MODEL_IMPACT; // 24827
-	int _24828[245];
-	float ad_PARTICLE_STYLE_PENT; // 25073
-	int _25074[36];
-	float ad_CT_TARGETNUMBER; // 25110
-	int _25111[2596];
+	int _24828[2879];
 	game::Fn ad_misc_targetdummy_stand; // 27707
 	game::Fn ad_misc_targetdummy_pain; // 27708
 	int _27709[1];

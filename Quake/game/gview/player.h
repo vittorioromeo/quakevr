@@ -17,37 +17,13 @@ struct qgv_player
 	float coop; // 36
 	int _37[22];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[11];
-	float CONTENT_WATER_; // 650
-	float CONTENT_SLIME_; // 651
-	float CONTENT_LAVA_; // 652
-	int _653[22];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[4];
+	int _634[47];
 	int QVR_SOUND_AXHIT_VOICE_; // 681
 	int _682[1];
 	game::Ent damage_attacker; // 683
-	int _684[19];
-	float IID_SHIELD_; // 703
-	int _704[749];
+	int _684[769];
 	float cvarh_temp1; // 1453
 	int _1454[697];
 	float cvarh_vr_debug_gunfx; // 2151

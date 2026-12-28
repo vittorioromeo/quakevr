@@ -1,6 +1,7 @@
 // hip_spawn.cpp -- the game code of QuakeC's hip_spawn.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -110,7 +111,7 @@ void spawn_use (Ent self)
 		Ent (spawnentity).set (&qfields::charmed, 1.0f);
 	}
 	// if(spawnentity.flags & FL_MONSTER)
-	if ((float)((int)E (spawnentity)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (spawnentity)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		// if((self.spawnmulti != 0) && (horn_active == 0))
 		if ((self->spawnmulti != 0.0f) && (G->horn_active == 0.0f))
@@ -120,7 +121,7 @@ void spawn_use (Ent self)
 			// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
 			qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
-			qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+			qc::WriteByte (to::everyoneLossy (), qk::STAT_TOTALMONSTERS);
 			// WriteLong (MSG_BROADCAST, total_monsters);
 			qc::WriteLong (to::everyoneLossy (), G->total_monsters);
 		}
@@ -128,7 +129,7 @@ void spawn_use (Ent self)
 		if (G->horn_active != 0.0f)
 		{
 			// spawnentity.effects = spawnentity.effects | EF_DIMLIGHT;
-			Ent (spawnentity).set (&qfields::effects, (float)((int)E (spawnentity)->effects | (int)G->FL_CLIENT_));
+			Ent (spawnentity).set (&qfields::effects, (float)((int)E (spawnentity)->effects | (int)qk::EF_DIMLIGHT));
 		}
 		// if((self.spawnmulti == 0) && (horn_active == 0))
 	}

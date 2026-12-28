@@ -106,7 +106,7 @@ void VR_PouchKinds_Test ()
 		return;
 	}
 	VRGiveEntWeapon (p, 0.0f, 0.0f, 0.0f, 0.0f); // (the off hand empty)
-	VR_AMT_Give (game::self (), pkHandMain, pkWidNailgun, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 0.0f); // (QVR_WPNFLAG_NOMAG: empty)
+	VR_AMT_Give (game::self (), pkHandMain, pkWidNailgun, 16.0f, 0.0f); // (QVR_WPNFLAG_NOMAG: empty)
 	pkCheck (VR_Reload_AmmoByMag (p, pkHandMain) != 0.0f, "ready: an empty nailgun, its ammo by its magazine");
 
 	pkPouch (p, 50.0f, 0.0f);

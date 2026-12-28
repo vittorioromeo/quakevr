@@ -23,24 +23,9 @@ struct qgv_vr_skewer
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[10];
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[1];
-	float AID_LAVA_NAILS_; // 634
-	int _635[37];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[7];
+	int _79[601];
 	game::Str string_null; // 680
-	int _681[580];
-	float MOVE_HITMODEL_MELEE_; // 1261
-	int _1262[887];
+	int _681[1468];
 	float cvarh_vr_debug_embed; // 2149
 	int _2150[179];
 	float cvarh_vr_embed; // 2329
@@ -65,21 +50,14 @@ struct qgv_vr_skewer
 	game::Fn SUB_Remove; // 5516
 	int _5517[774];
 	float vr_carry_asheld; // 6291
-	int _6292[78];
-	float VR_RAGDOLL_LETGO_SPARE_; // 6370
-	int _6371[114];
-	float VR_SLAP_RADIAL_; // 6485
-	float VR_COUNTER_PULSE_EVERY_; // 6486
-	int _6487[711];
+	int _6292[906];
 	glm::vec3 vr_mline_grip; // 7198
 	glm::vec3 vr_mline_far; // 7201
 	int _7204[8588];
 	glm::vec3 vr_skewer_o; // 15792
 	glm::vec3 vr_skewer_tip; // 15795
 	glm::vec3 vr_skewer_way; // 15798
-	int _15801[8];
-	float VR_SKEWER_HILT_; // 15809
-	int _15810[18];
+	int _15801[27];
 	game::Fn VR_Skewer_Think; // 15828
 };
 

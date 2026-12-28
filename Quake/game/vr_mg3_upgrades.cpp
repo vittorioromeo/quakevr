@@ -1,6 +1,7 @@
 // vr_mg3_upgrades.cpp -- the game code of QuakeC's vr_mg3_upgrades.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3.h"
 #include "decls/frikbot.h"
 #include "decls/items.h"
@@ -183,14 +184,14 @@ float MG3_ApplyUpgrade (float kind, Ent client)
 	float cap;
 	int oo;
 	// if(kind == MG3_UPGRADE_HEALTH) {
-	if (kind == G->cVR_OffHand)
+	if (kind == qk::MG3_UPGRADE_HEALTH)
 	{
 		// client.max_health = VR_MaxHealth(client);
 		client.set (&qfields::max_health, qc::VR_MaxHealth (client));
 		// entity oo = other; other = client; T_Heal(client, client.max_health, FALSE); other = oo;
 		oo = G->other.ofs ();
 		G->other = client;
-		qc::T_Heal (client, E (client)->max_health, G->cVR_OffHand);
+		qc::T_Heal (client, E (client)->max_health, 0.0f);
 		G->other = Ent (oo);
 		// return client.max_health;
 		return E (client)->max_health;
@@ -198,14 +199,14 @@ float MG3_ApplyUpgrade (float kind, Ent client)
 	// float cap = VR_MaxAmmo(client, kind);
 	cap = qc::VR_MaxAmmo (client, kind);
 	// if(kind == AID_SHELLS) client.ammo_shells = cap;
-	if (kind == G->TRUE_)
+	if (kind == qk::AID_SHELLS)
 	{
 		client.set (&qfields::ammo_shells, cap);
 		// return cap;
 		return cap;
 	}
 	// else if(kind == AID_NAILS) client.ammo_nails = cap;
-	if (kind == G->VR_ATT_DAGGER_)
+	if (kind == qk::AID_NAILS)
 	{
 		client.set (&qfields::ammo_nails, cap);
 		// return cap;
@@ -219,7 +220,7 @@ float MG3_ApplyUpgrade (float kind, Ent client)
 		return cap;
 	}
 	// else if(kind == AID_CELLS) client.ammo_cells = cap;
-	if (kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (kind == qk::AID_CELLS)
 	{
 		client.set (&qfields::ammo_cells, cap);
 	}
@@ -251,7 +252,7 @@ void MG3_UpgradeTouch ()
 		return;
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire; one already had is used up too)
-	G->item_taken = G->TRUE_;
+	G->item_taken = 1.0f;
 	// float mask = MG3_UpgradeMask(self.MG3_upgrade_kind);
 	mask = qc::MG3_UpgradeMask (E (G->self)->MG3_upgrade_kind);
 	// if(mask & self.upgrade_flag) {
@@ -292,7 +293,7 @@ void MG3_UpgradeTouch ()
 	}
 	qc::VRItemPickupHaptic (G->other);
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// entity os = self, oo = other;
@@ -384,7 +385,7 @@ void MG3_UpgradeSpawn (Ent self, float kind, Str mdl, Str owned, Str snd, Str na
 	// setmodel(self, mdl);
 	bi::setmodel (self, mdl);
 	// if(kind == MG3_UPGRADE_HEALTH) { self.origin_z += 8; setsize(self, '-16 -16 -8', '16 16 48'); }
-	if (kind == G->cVR_OffHand)
+	if (kind == qk::MG3_UPGRADE_HEALTH)
 	{
 		QSETF (self, fld::origin_z, 155473, self->origin.z + 8.0f);
 		bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -8.0f), glm::vec3 (16.0f, 16.0f, 48.0f));
@@ -411,7 +412,7 @@ void item_upgrade_health (Ent self)
 	const FnFrame frame (fnum::item_upgrade_health);
 	// void() item_upgrade_health = { MG3_UpgradeSpawn(MG3_UPGRADE_HEALTH, "progs/item_h_player.mdl", "", "player/tornoff2.wav", "$mg3_qc_upgrade_health"); };
 	qc::MG3_UpgradeSpawn (self,
-	                      G->cVR_OffHand,
+	                      qk::MG3_UPGRADE_HEALTH,
 	                      qstr::progs_item_h_player_mdl,
 	                      qstr::empty,
 	                      qstr::player_tornoff2_wav,
@@ -428,7 +429,7 @@ void item_upgrade_shells (Ent self)
 	const FnFrame frame (fnum::item_upgrade_shells);
 	// void() item_upgrade_shells = { MG3_UpgradeSpawn(AID_SHELLS, "progs/backpackshells.mdl", "owned/mg3/progs/backpackshells.mdl", "weapons/lock4.wav", "$mg3_qc_upgr
 	qc::MG3_UpgradeSpawn (self,
-	                      G->TRUE_,
+	                      qk::AID_SHELLS,
 	                      qstr::progs_backpackshells_mdl,
 	                      qstr::owned_mg3_progs_backpackshells_mdl,
 	                      qstr::weapons_lock4_wav,
@@ -445,7 +446,7 @@ void item_upgrade_nails (Ent self)
 	const FnFrame frame (fnum::item_upgrade_nails);
 	// void() item_upgrade_nails = { MG3_UpgradeSpawn(AID_NAILS, "progs/backpacknails.mdl", "owned/mg3/progs/backpacknails.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
 	qc::MG3_UpgradeSpawn (self,
-	                      G->VR_ATT_DAGGER_,
+	                      qk::AID_NAILS,
 	                      qstr::progs_backpacknails_mdl,
 	                      qstr::owned_mg3_progs_backpacknails_mdl,
 	                      qstr::weapons_lock4_wav,
@@ -479,7 +480,7 @@ void item_upgrade_cells (Ent self)
 	const FnFrame frame (fnum::item_upgrade_cells);
 	// void() item_upgrade_cells = { MG3_UpgradeSpawn(AID_CELLS, "progs/backpackcells.mdl", "owned/mg3/progs/backpackcells.mdl", "weapons/lock4.wav", "$mg3_qc_upgrade_
 	qc::MG3_UpgradeSpawn (self,
-	                      G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
+	                      qk::AID_CELLS,
 	                      qstr::progs_backpackcells_mdl,
 	                      qstr::owned_mg3_progs_backpackcells_mdl,
 	                      qstr::weapons_lock4_wav,

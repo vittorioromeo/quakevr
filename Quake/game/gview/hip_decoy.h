@@ -16,19 +16,9 @@ struct qgv_hip_decoy
 	float deathmatch; // 35
 	int _36[4];
 	float total_monsters; // 40
-	int _41[575];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23];
-	glm::vec3 VEC_HULL_MIN_; // 657
-	glm::vec3 VEC_HULL_MAX_; // 660
-	int _663[11269];
+	int _634[11298];
 	game::Fn monster_use; // 11932
 	int _11933[8202];
 	game::Fn decoy_stand1; // 20135

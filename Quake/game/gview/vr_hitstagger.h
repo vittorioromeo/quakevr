@@ -11,23 +11,7 @@ struct qgv_vr_hitstagger
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[15];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[32];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[3];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[1275];
+	int _32[1921];
 	float cvarh_vr_bash_push; // 1953
 	int _1954[327];
 	float cvarh_vr_dummy_anchored; // 2281
@@ -50,13 +34,7 @@ struct qgv_vr_hitstagger
 	float cvarh_vr_knockdown_debug; // 2906
 	int _2907[1956];
 	float hit_zone; // 4863
-	int _4864[1607];
-	float VR_BLADE_FROM_AXE_; // 6471
-	int _6472[4];
-	float VR_MELEE_WRIST_POMMEL_; // 6476
-	int _6477[11722];
-	float VR_DUMMY_HEALTH_; // 18199
-	int _18200[4998];
+	int _4864[18334];
 	float vr_hst_test; // 23198
 	int _23199[2];
 	float vr_hst_impact; // 23201

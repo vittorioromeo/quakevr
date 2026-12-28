@@ -1,6 +1,7 @@
 // ad_client_advinfo.cpp -- the game code of QuakeC's ad/ad_client_advinfo.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_client.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
@@ -278,7 +279,7 @@ void ad_display_ammostats (Ent self)
 		G->ad_ammocontrol = Ent (bi::spawn ().ofs ());
 	}
 	// if (ad_ammocontrol.state == ad_AC_PHASE0) {
-	if (E (G->ad_ammocontrol)->state == G->cVR_OffHand)
+	if (E (G->ad_ammocontrol)->state == qk::ad_AC_PHASE0)
 	{
 		// ad_statloop = 0;
 		ad_statloop = 0.0f;
@@ -286,7 +287,7 @@ void ad_display_ammostats (Ent self)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(ad_statloop < G->MOVETYPE_BOUNCE_))
+			if (!(ad_statloop < qk::ad_MAX_AMMOARRAY))
 				break;
 			// ad_shellqty[ad_statloop] = ad_nailqty[ad_statloop] = 0;
 			game::ref (G->ad_nailqty, ad_statloop) = 0.0f;
@@ -299,9 +300,9 @@ void ad_display_ammostats (Ent self)
 		}
 		// }
 		// if (world.ammo_shells > ad_AMMO_MAXSHELLS) ad_shellqty[ad_AC_WORLDSPN] = ad_AMMO_MAXSHELLS;
-		if (E (G->world)->ammo_shells > G->MAX_CHARMER_DISTANCE_)
+		if (E (G->world)->ammo_shells > qk::ad_AMMO_MAXSHELLS)
 		{
-			G->ad_shellqty[7] = G->MAX_CHARMER_DISTANCE_;
+			G->ad_shellqty[7] = qk::ad_AMMO_MAXSHELLS;
 			// else ad_shellqty[ad_AC_WORLDSPN] = world.ammo_shells;
 		}
 		else
@@ -309,9 +310,9 @@ void ad_display_ammostats (Ent self)
 			G->ad_shellqty[7] = E (G->world)->ammo_shells;
 			// if (world.ammo_nails > ad_AMMO_MAXNAILS) ad_nailqty[ad_AC_WORLDSPN] = ad_AMMO_MAXNAILS;
 		}
-		if (E (G->world)->ammo_nails > G->MAX_CHARMER_DISTANCE_)
+		if (E (G->world)->ammo_nails > qk::ad_AMMO_MAXNAILS)
 		{
-			G->ad_nailqty[7] = G->MAX_CHARMER_DISTANCE_;
+			G->ad_nailqty[7] = qk::ad_AMMO_MAXNAILS;
 			// else ad_nailqty[ad_AC_WORLDSPN] = world.ammo_nails;
 		}
 		else
@@ -319,9 +320,9 @@ void ad_display_ammostats (Ent self)
 			G->ad_nailqty[7] = E (G->world)->ammo_nails;
 			// if (world.ammo_rockets > ad_AMMO_MAXROCKETS) ad_rockqty[ad_AC_WORLDSPN] = ad_AMMO_MAXROCKETS;
 		}
-		if (E (G->world)->ammo_rockets > G->VR_SHOVE_MINSPEED_)
+		if (E (G->world)->ammo_rockets > qk::ad_AMMO_MAXROCKETS)
 		{
-			G->ad_rockqty[7] = G->VR_SHOVE_MINSPEED_;
+			G->ad_rockqty[7] = qk::ad_AMMO_MAXROCKETS;
 			// else ad_rockqty[ad_AC_WORLDSPN] = world.ammo_rockets;
 		}
 		else
@@ -329,9 +330,9 @@ void ad_display_ammostats (Ent self)
 			G->ad_rockqty[7] = E (G->world)->ammo_rockets;
 			// if (world.ammo_cells > ad_AMMO_MAXCELLS) ad_cellqty[ad_AC_WORLDSPN] = ad_AMMO_MAXCELLS;
 		}
-		if (E (G->world)->ammo_cells > G->VR_SHOVE_MINSPEED_)
+		if (E (G->world)->ammo_cells > qk::ad_AMMO_MAXCELLS)
 		{
-			G->ad_cellqty[7] = G->VR_SHOVE_MINSPEED_;
+			G->ad_cellqty[7] = qk::ad_AMMO_MAXCELLS;
 			// else ad_cellqty[ad_AC_WORLDSPN] = world.ammo_cells;
 		}
 		else
@@ -341,7 +342,7 @@ void ad_display_ammostats (Ent self)
 		}
 		G->ad_ammocontrol.set (&qfields::owner, self);
 		// ad_ammocontrol.state = ad_AC_PHASE1;
-		G->ad_ammocontrol.set (&qfields::state, G->TRUE_);
+		G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE1);
 		// ad_ammocontrol.think = ad_ammostats_phase1;
 		G->ad_ammocontrol.set (&qfields::think, G->ad_ammostats_phase1);
 		// ad_ammocontrol.nextthink = time + 0.1;
@@ -382,36 +383,36 @@ void ad_ammostats_phase1 (Ent self)
 		if (!ad_entlist)
 			break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_WEAPON) {
-		t0 = (float)((int)E (ad_entlist)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = E (ad_entlist)->ad_classgroup == G->VR_THROW_MISSILE_SPEED_;
+			t1 = E (ad_entlist)->ad_classgroup == qk::ad_CG_WEAPON;
 		}
 		if (t0 && t1)
 		{
 			// ad_as_wpnqty = ad_as_wpnqty + 1;
 			G->ad_as_wpnqty = G->ad_as_wpnqty + 1.0f;
 			// if (ad_entlist.ad_classtype == ad_CT_SHOTGUN || ad_entlist.ad_classtype == ad_CT_SUPER_SHOTGUN
-			t0 = E (ad_entlist)->ad_classtype == G->ad_CT_SHOTGUN;
+			t0 = E (ad_entlist)->ad_classtype == qk::ad_CT_SHOTGUN;
 			if (!QI (t0))
 			{
-				t1 = E (ad_entlist)->ad_classtype == G->ad_CT_SUPER_SHOTGUN;
+				t1 = E (ad_entlist)->ad_classtype == qk::ad_CT_SUPER_SHOTGUN;
 			}
 			t0 = t0 || t1;
 			// || ad_entlist.ad_classtype == ad_CT_UPGRADE_SSG) {
 			if (!QI (t0))
 			{
-				t1 = E (ad_entlist)->ad_classtype == G->ad_CT_UPGRADE_SSG;
+				t1 = E (ad_entlist)->ad_classtype == qk::ad_CT_UPGRADE_SSG;
 			}
 			if (t0 || t1)
 			{
 				// ad_shellqty[ad_AC_WEAPON] = ad_shellqty[ad_AC_WEAPON] + ad_entlist.aflag;
 				G->ad_shellqty[5] = G->ad_shellqty[5] + E (ad_entlist)->aflag;
 				// ad_shellqty[ad_AC_SHOTSTART] = ad_TRUE;
-				G->ad_shellqty[8] = G->TRUE_;
+				G->ad_shellqty[8] = 1.0f;
 				// if (ad_as_wpnqty <= ad_MAX_WPNDISP) {
-				if (G->ad_as_wpnqty <= G->IID_ROCKETS_)
+				if (G->ad_as_wpnqty <= qk::ad_MAX_WPNDISP)
 				{
 					// ad_zerofill_number(self.owner, ad_as_wpnqty, "0", "", "", "", "");
 					qc::ad_zerofill_number (self->owner, G->ad_as_wpnqty, qstr::n0, qstr::empty, qstr::empty, qstr::empty, qstr::empty);
@@ -431,24 +432,24 @@ void ad_ammostats_phase1 (Ent self)
 					// sprint(self.owner, "\n");
 					qc::sprint (self->owner, qstr::nl_4);
 					// if (ad_entlist.ad_classtype == ad_CT_UPGRADE_SSG) ad_as_windowmaker = ad_TRUE;
-					if (E (ad_entlist)->ad_classtype == G->ad_CT_UPGRADE_SSG)
+					if (E (ad_entlist)->ad_classtype == qk::ad_CT_UPGRADE_SSG)
 					{
-						ad_as_windowmaker = G->TRUE_;
+						ad_as_windowmaker = 1.0f;
 					}
 					// else if (ad_entlist.ad_classtype == ad_CT_NAILGUN || ad_entlist.ad_classtype == ad_CT_SUPER_NAILGUN) {
 				}
 			}
 			else
 			{
-				if (E (ad_entlist)->ad_classtype == G->ad_CT_NAILGUN ||
-				    E (ad_entlist)->ad_classtype == G->ad_CT_SUPER_NAILGUN)
+				if (E (ad_entlist)->ad_classtype == qk::ad_CT_NAILGUN ||
+				    E (ad_entlist)->ad_classtype == qk::ad_CT_SUPER_NAILGUN)
 				{
 					// ad_nailqty[ad_AC_WEAPON] = ad_nailqty[ad_AC_WEAPON] + ad_entlist.aflag;
 					G->ad_nailqty[5] = G->ad_nailqty[5] + E (ad_entlist)->aflag;
 					// ad_nailqty[ad_AC_SHOTSTART] = ad_TRUE;
-					G->ad_nailqty[8] = G->TRUE_;
+					G->ad_nailqty[8] = 1.0f;
 					// if (ad_as_wpnqty <= ad_MAX_WPNDISP) {
-					if (G->ad_as_wpnqty <= G->IID_ROCKETS_)
+					if (G->ad_as_wpnqty <= qk::ad_MAX_WPNDISP)
 					{
 						// ad_zerofill_number(self.owner, ad_as_wpnqty, "0", "", "", "", "");
 						qc::ad_zerofill_number (self->owner,
@@ -478,15 +479,15 @@ void ad_ammostats_phase1 (Ent self)
 				}
 				else
 				{
-					if (E (ad_entlist)->ad_classtype == G->ad_CT_GRENADE_LAUNCHER ||
-					    E (ad_entlist)->ad_classtype == G->ad_CT_ROCKET_LAUNCHER)
+					if (E (ad_entlist)->ad_classtype == qk::ad_CT_GRENADE_LAUNCHER ||
+					    E (ad_entlist)->ad_classtype == qk::ad_CT_ROCKET_LAUNCHER)
 					{
 						// ad_rockqty[ad_AC_WEAPON] = ad_rockqty[ad_AC_WEAPON] + ad_entlist.aflag;
 						G->ad_rockqty[5] = G->ad_rockqty[5] + E (ad_entlist)->aflag;
 						// ad_rockqty[ad_AC_SHOTSTART] = ad_TRUE;
-						G->ad_rockqty[8] = G->TRUE_;
+						G->ad_rockqty[8] = 1.0f;
 						// if (ad_as_wpnqty <= ad_MAX_WPNDISP) {
-						if (G->ad_as_wpnqty <= G->IID_ROCKETS_)
+						if (G->ad_as_wpnqty <= qk::ad_MAX_WPNDISP)
 						{
 							// ad_zerofill_number(self.owner, ad_as_wpnqty, "0", "", "", "", "");
 							qc::ad_zerofill_number (self->owner,
@@ -516,15 +517,15 @@ void ad_ammostats_phase1 (Ent self)
 					}
 					else
 					{
-						if (E (ad_entlist)->ad_classtype == G->ad_CT_LIGHTNING ||
-						    E (ad_entlist)->ad_classtype == G->ad_CT_UPGRADE_LG)
+						if (E (ad_entlist)->ad_classtype == qk::ad_CT_LIGHTNING ||
+						    E (ad_entlist)->ad_classtype == qk::ad_CT_UPGRADE_LG)
 						{
 							// ad_cellqty[ad_AC_WEAPON] = ad_cellqty[ad_AC_WEAPON] + ad_entlist.aflag;
 							G->ad_cellqty[5] = G->ad_cellqty[5] + E (ad_entlist)->aflag;
 							// ad_cellqty[ad_AC_SHOTSTART] = ad_TRUE;
-							G->ad_cellqty[8] = G->TRUE_;
+							G->ad_cellqty[8] = 1.0f;
 							// if (ad_as_wpnqty <= ad_MAX_WPNDISP) {
-							if (G->ad_as_wpnqty <= G->IID_ROCKETS_)
+							if (G->ad_as_wpnqty <= qk::ad_MAX_WPNDISP)
 							{
 								// ad_zerofill_number(self.owner, ad_as_wpnqty, "0", "", "", "", "");
 								qc::ad_zerofill_number (self->owner,
@@ -550,15 +551,15 @@ void ad_ammostats_phase1 (Ent self)
 								// sprint(self.owner, "\n");
 								qc::sprint (self->owner, qstr::nl_4);
 								// if (ad_entlist.ad_classtype == ad_CT_UPGRADE_LG) ad_as_plasmagun = ad_TRUE;
-								if (E (ad_entlist)->ad_classtype == G->ad_CT_UPGRADE_LG)
+								if (E (ad_entlist)->ad_classtype == qk::ad_CT_UPGRADE_LG)
 								{
-									ad_as_plasmagun = G->TRUE_;
+									ad_as_plasmagun = 1.0f;
 								}
 								// else if (ad_entlist.ad_classtype == ad_CT_UPGRADE_AXE && ad_as_wpnqty <= ad_MAX_WPNDISP) {
 							}
 						}
-						else if ((E (ad_entlist)->ad_classtype == G->ad_CT_UPGRADE_AXE) &&
-						         (G->ad_as_wpnqty <= G->IID_ROCKETS_))
+						else if ((E (ad_entlist)->ad_classtype == qk::ad_CT_UPGRADE_AXE) &&
+						         (G->ad_as_wpnqty <= qk::ad_MAX_WPNDISP))
 						{
 							// ad_zerofill_number(self.owner, ad_as_wpnqty, "0", "", "", "", "");
 							qc::ad_zerofill_number (self->owner,
@@ -571,13 +572,13 @@ void ad_ammostats_phase1 (Ent self)
 							// sprint(self.owner, "   --   -- Shadow Axe\n");
 							qc::sprint (self->owner, qstr::shadow_axe_nl);
 							// ad_as_shadaxe = ad_TRUE;
-							ad_as_shadaxe = G->TRUE_;
+							ad_as_shadaxe = 1.0f;
 							// else {
 							// if (ad_as_wpnqty <= ad_MAX_WPNDISP)
 						}
 						else
 						{
-							if (G->ad_as_wpnqty <= G->IID_ROCKETS_)
+							if (G->ad_as_wpnqty <= qk::ad_MAX_WPNDISP)
 							{
 								// ad_zerofill_number(self.owner, ad_as_wpnqty, "0", "", "", "", "");
 								qc::ad_zerofill_number (self->owner,
@@ -596,34 +597,34 @@ void ad_ammostats_phase1 (Ent self)
 				}
 			}
 		}
-		t0 = (float)((int)E (ad_entlist)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = E (ad_entlist)->ad_classgroup == G->VR_BUZZ_FLING_;
+			t1 = E (ad_entlist)->ad_classgroup == qk::ad_CG_ARTIFACT;
 		}
 		if (t0 && t1)
 		{
 			// if (ad_entlist.ad_classtype == ad_CT_ARTSUIT)
-			if (E (ad_entlist)->ad_classtype == G->ad_CT_ARTSUIT)
+			if (E (ad_entlist)->ad_classtype == qk::ad_CT_ARTSUIT)
 			{
 				// ad_as_artsuit = ad_as_artsuit + 1;
 				G->ad_as_artsuit = G->ad_as_artsuit + 1.0f;
 				// else if (ad_entlist.ad_classtype == ad_CT_ARTPENT)
 			}
-			else if (E (ad_entlist)->ad_classtype == G->ad_CT_ARTPENT)
+			else if (E (ad_entlist)->ad_classtype == qk::ad_CT_ARTPENT)
 			{
 				// ad_as_artpent = ad_as_artpent + 1;
 				G->ad_as_artpent = G->ad_as_artpent + 1.0f;
 				// else if (ad_entlist.ad_classtype == ad_CT_ARTINVS)
 			}
-			else if (E (ad_entlist)->ad_classtype == G->ad_CT_ARTINVS)
+			else if (E (ad_entlist)->ad_classtype == qk::ad_CT_ARTINVS)
 			{
 				// ad_as_artinv = ad_as_artinv + 1;
 				G->ad_as_artinv = G->ad_as_artinv + 1.0f;
 				// else if (ad_entlist.ad_classtype == ad_CT_ARTQUAD)
 			}
-			else if (E (ad_entlist)->ad_classtype == G->ad_CT_ARTQUAD)
+			else if (E (ad_entlist)->ad_classtype == qk::ad_CT_ARTQUAD)
 			{
 				// ad_as_artquad = ad_as_artquad + 1;
 				G->ad_as_artquad = G->ad_as_artquad + 1.0f;
@@ -639,14 +640,14 @@ void ad_ammostats_phase1 (Ent self)
 		qc::sprint (self->owner, qstr::no_weapon_pickups_found_nl);
 	}
 	// if (ad_as_wpnqty > ad_MAX_WPNDISP) {
-	if (G->ad_as_wpnqty > G->IID_ROCKETS_)
+	if (G->ad_as_wpnqty > qk::ad_MAX_WPNDISP)
 	{
 		// sprint(self.owner, " * Found ("); sprint(self.owner, ftos(ad_as_wpnqty));
 		qc::sprint (self->owner, qstr::found);
 		qc::sprint (self->owner, Str (QI (bi::ftos (G->ad_as_wpnqty).bits ())));
 		// sprint(self.owner, ") showing ("); sprint(self.owner, ftos(ad_MAX_WPNDISP));
 		qc::sprint (self->owner, qstr::showing);
-		qc::sprint (self->owner, Str (QI (bi::ftos (G->IID_ROCKETS_).bits ())));
+		qc::sprint (self->owner, Str (QI (bi::ftos (qk::ad_MAX_WPNDISP).bits ())));
 		// sprint(self.owner, ") only!\n");
 		qc::sprint (self->owner, qstr::only_nl);
 	}
@@ -657,7 +658,7 @@ void ad_ammostats_phase1 (Ent self)
 		qc::sprint (self->owner, qstr::alt_weapons_exist_to_kill_zombies);
 	}
 	// ad_ammocontrol.state = ad_AC_PHASE2;
-	G->ad_ammocontrol.set (&qfields::state, G->VR_ATT_DAGGER_);
+	G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE2);
 	// ad_ammocontrol.think = ad_ammostats_phase2;
 	G->ad_ammocontrol.set (&qfields::think, G->ad_ammostats_phase2);
 	// ad_ammocontrol.nextthink = time + 0.1;
@@ -688,23 +689,23 @@ void ad_ammostats_phase2 (Ent self)
 		if (!ad_entlist)
 			break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_AMMOITEM) {
-		t0 = (float)((int)E (ad_entlist)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = E (ad_entlist)->ad_classgroup == G->MAX_CHARMER_DISTANCE_;
+			t1 = E (ad_entlist)->ad_classgroup == qk::ad_CG_AMMOITEM;
 		}
 		if (t0 && t1)
 		{
 			// if (ad_entlist.ad_classtype == ad_CT_AMMOSHELLS) {
-			if (E (ad_entlist)->ad_classtype == G->ad_CT_AMMOSHELLS)
+			if (E (ad_entlist)->ad_classtype == qk::ad_CT_AMMOSHELLS)
 			{
 				// ad_as_ammoqty = ad_as_ammoqty + 1;
 				G->ad_as_ammoqty = G->ad_as_ammoqty + 1.0f;
 				// ad_shellqty[ad_AC_AMMOQTY] = ad_shellqty[ad_AC_AMMOQTY] + ad_entlist.aflag;
 				G->ad_shellqty[0] = G->ad_shellqty[0] + E (ad_entlist)->aflag;
 				// if (ad_entlist.spawnflags & ad_A_LARGE) ad_shellqty[ad_AC_LARGEBOX] = ad_shellqty[ad_AC_LARGEBOX] + 1;
-				if ((float)((int)E (ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
+				if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LARGE) != 0.0f)
 				{
 					G->ad_shellqty[2] = G->ad_shellqty[2] + 1.0f;
 					// else ad_shellqty[ad_AC_SMALLBOX] = ad_shellqty[ad_AC_SMALLBOX] + 1;
@@ -714,7 +715,7 @@ void ad_ammostats_phase2 (Ent self)
 					G->ad_shellqty[1] = G->ad_shellqty[1] + 1.0f;
 					// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN || ad_entlist.use == ad_SUB_regen)
 				}
-				t0 = (float)((int)E (ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+				t0 = (float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN);
 				t1 = t0 != 0.0f;
 				if (!QI (t1))
 				{
@@ -726,7 +727,7 @@ void ad_ammostats_phase2 (Ent self)
 					G->ad_shellqty[3] = G->ad_shellqty[3] + E (ad_entlist)->aflag;
 				}
 				// if (ad_as_ammoqty <= ad_MAX_AMMODISP) {
-				if (G->ad_as_ammoqty <= G->GH_HOLD_SPEED_)
+				if (G->ad_as_ammoqty <= qk::ad_MAX_AMMODISP)
 				{
 					// ad_zerofill_number(self.owner, ad_as_ammoqty, "0", "0", "", "", "");
 					qc::ad_zerofill_number (self->owner, G->ad_as_ammoqty, qstr::n0, qstr::n0, qstr::empty, qstr::empty, qstr::empty);
@@ -741,7 +742,7 @@ void ad_ammostats_phase2 (Ent self)
 					                        qstr::empty,
 					                        qstr::empty);
 					// if (ad_entlist.spawnflags & ad_A_LARGE) sprint(self.owner, " Y");
-					if ((float)((int)E (ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
+					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LARGE) != 0.0f)
 					{
 						qc::sprint (self->owner, qstr::y);
 						// else sprint(self.owner, " -");
@@ -751,7 +752,7 @@ void ad_ammostats_phase2 (Ent self)
 						qc::sprint (self->owner, qstr::space_dash);
 						// if (ad_entlist.spawnflags & ad_A_LID) sprint(self.owner, " Y");
 					}
-					if ((float)((int)E (ad_entlist)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LID) != 0.0f)
 					{
 						qc::sprint (self->owner, qstr::y);
 						// else sprint(self.owner, " -");
@@ -761,7 +762,7 @@ void ad_ammostats_phase2 (Ent self)
 						qc::sprint (self->owner, qstr::space_dash);
 						// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN) sprint(self.owner, " Y ");
 					}
-					if ((float)((int)E (ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN) != 0.0f)
 					{
 						qc::sprint (self->owner, qstr::y_2);
 						// else sprint(self.owner, " - ");
@@ -777,14 +778,14 @@ void ad_ammostats_phase2 (Ent self)
 				}
 				// else if (ad_entlist.ad_classtype == ad_CT_AMMONAILS) {
 			}
-			else if (E (ad_entlist)->ad_classtype == G->ad_CT_AMMONAILS)
+			else if (E (ad_entlist)->ad_classtype == qk::ad_CT_AMMONAILS)
 			{
 				// ad_as_ammoqty = ad_as_ammoqty + 1;
 				G->ad_as_ammoqty = G->ad_as_ammoqty + 1.0f;
 				// ad_nailqty[ad_AC_AMMOQTY] = ad_nailqty[ad_AC_AMMOQTY] + ad_entlist.aflag;
 				G->ad_nailqty[0] = G->ad_nailqty[0] + E (ad_entlist)->aflag;
 				// if (ad_entlist.spawnflags & ad_A_LARGE) ad_nailqty[ad_AC_LARGEBOX] = ad_nailqty[ad_AC_LARGEBOX] + 1;
-				if ((float)((int)E (ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
+				if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LARGE) != 0.0f)
 				{
 					G->ad_nailqty[2] = G->ad_nailqty[2] + 1.0f;
 					// else ad_nailqty[ad_AC_SMALLBOX] = ad_nailqty[ad_AC_SMALLBOX] + 1;
@@ -794,7 +795,7 @@ void ad_ammostats_phase2 (Ent self)
 					G->ad_nailqty[1] = G->ad_nailqty[1] + 1.0f;
 					// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN || ad_entlist.use == ad_SUB_regen)
 				}
-				t0 = (float)((int)E (ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+				t0 = (float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN);
 				t1 = t0 != 0.0f;
 				if (!QI (t1))
 				{
@@ -806,7 +807,7 @@ void ad_ammostats_phase2 (Ent self)
 					G->ad_nailqty[3] = G->ad_nailqty[3] + E (ad_entlist)->aflag;
 				}
 				// if (ad_as_ammoqty <= ad_MAX_AMMODISP) {
-				if (G->ad_as_ammoqty <= G->GH_HOLD_SPEED_)
+				if (G->ad_as_ammoqty <= qk::ad_MAX_AMMODISP)
 				{
 					// ad_zerofill_number(self.owner, ad_as_ammoqty, "0", "0", "", "", "");
 					qc::ad_zerofill_number (self->owner, G->ad_as_ammoqty, qstr::n0, qstr::n0, qstr::empty, qstr::empty, qstr::empty);
@@ -821,7 +822,7 @@ void ad_ammostats_phase2 (Ent self)
 					                        qstr::empty,
 					                        qstr::empty);
 					// if (ad_entlist.spawnflags & ad_A_LARGE) sprint(self.owner, " Y");
-					if ((float)((int)E (ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
+					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LARGE) != 0.0f)
 					{
 						qc::sprint (self->owner, qstr::y);
 						// else sprint(self.owner, " -");
@@ -831,7 +832,7 @@ void ad_ammostats_phase2 (Ent self)
 						qc::sprint (self->owner, qstr::space_dash);
 						// if (ad_entlist.spawnflags & ad_A_LID) sprint(self.owner, " Y");
 					}
-					if ((float)((int)E (ad_entlist)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LID) != 0.0f)
 					{
 						qc::sprint (self->owner, qstr::y);
 						// else sprint(self.owner, " -");
@@ -841,7 +842,7 @@ void ad_ammostats_phase2 (Ent self)
 						qc::sprint (self->owner, qstr::space_dash);
 						// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN) sprint(self.owner, " Y ");
 					}
-					if ((float)((int)E (ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN) != 0.0f)
 					{
 						qc::sprint (self->owner, qstr::y_2);
 						// else sprint(self.owner, " - ");
@@ -857,14 +858,14 @@ void ad_ammostats_phase2 (Ent self)
 				}
 				// else if (ad_entlist.ad_classtype == ad_CT_AMMOROCKETS) {
 			}
-			else if (E (ad_entlist)->ad_classtype == G->ad_CT_AMMOROCKETS)
+			else if (E (ad_entlist)->ad_classtype == qk::ad_CT_AMMOROCKETS)
 			{
 				// ad_as_ammoqty = ad_as_ammoqty + 1;
 				G->ad_as_ammoqty = G->ad_as_ammoqty + 1.0f;
 				// ad_rockqty[ad_AC_AMMOQTY] = ad_rockqty[ad_AC_AMMOQTY] + ad_entlist.aflag;
 				G->ad_rockqty[0] = G->ad_rockqty[0] + E (ad_entlist)->aflag;
 				// if (ad_entlist.spawnflags & ad_A_LARGE) ad_rockqty[ad_AC_LARGEBOX] = ad_rockqty[ad_AC_LARGEBOX] + 1;
-				if ((float)((int)E (ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
+				if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LARGE) != 0.0f)
 				{
 					G->ad_rockqty[2] = G->ad_rockqty[2] + 1.0f;
 					// else ad_rockqty[ad_AC_SMALLBOX] = ad_rockqty[ad_AC_SMALLBOX] + 1;
@@ -874,7 +875,7 @@ void ad_ammostats_phase2 (Ent self)
 					G->ad_rockqty[1] = G->ad_rockqty[1] + 1.0f;
 					// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN || ad_entlist.use == ad_SUB_regen)
 				}
-				t0 = (float)((int)E (ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+				t0 = (float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN);
 				t1 = t0 != 0.0f;
 				if (!QI (t1))
 				{
@@ -886,7 +887,7 @@ void ad_ammostats_phase2 (Ent self)
 					G->ad_rockqty[3] = G->ad_rockqty[3] + E (ad_entlist)->aflag;
 				}
 				// if (ad_as_ammoqty <= ad_MAX_AMMODISP) {
-				if (G->ad_as_ammoqty <= G->GH_HOLD_SPEED_)
+				if (G->ad_as_ammoqty <= qk::ad_MAX_AMMODISP)
 				{
 					// ad_zerofill_number(self.owner, ad_as_ammoqty, "0", "0", "", "", "");
 					qc::ad_zerofill_number (self->owner, G->ad_as_ammoqty, qstr::n0, qstr::n0, qstr::empty, qstr::empty, qstr::empty);
@@ -901,7 +902,7 @@ void ad_ammostats_phase2 (Ent self)
 					                        qstr::empty,
 					                        qstr::empty);
 					// if (ad_entlist.spawnflags & ad_A_LARGE) sprint(self.owner, " Y");
-					if ((float)((int)E (ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
+					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LARGE) != 0.0f)
 					{
 						qc::sprint (self->owner, qstr::y);
 						// else sprint(self.owner, " -");
@@ -921,7 +922,7 @@ void ad_ammostats_phase2 (Ent self)
 						qc::sprint (self->owner, qstr::space_dash);
 						// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN) sprint(self.owner, " Y ");
 					}
-					if ((float)((int)E (ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN) != 0.0f)
 					{
 						qc::sprint (self->owner, qstr::y_2);
 						// else sprint(self.owner, " - ");
@@ -937,14 +938,14 @@ void ad_ammostats_phase2 (Ent self)
 				}
 				// else if (ad_entlist.ad_classtype == ad_CT_AMMOCELLS) {
 			}
-			else if (E (ad_entlist)->ad_classtype == G->ad_CT_AMMOCELLS)
+			else if (E (ad_entlist)->ad_classtype == qk::ad_CT_AMMOCELLS)
 			{
 				// ad_as_ammoqty = ad_as_ammoqty + 1;
 				G->ad_as_ammoqty = G->ad_as_ammoqty + 1.0f;
 				// ad_cellqty[ad_AC_AMMOQTY] = ad_cellqty[ad_AC_AMMOQTY] + ad_entlist.aflag;
 				G->ad_cellqty[0] = G->ad_cellqty[0] + E (ad_entlist)->aflag;
 				// if (ad_entlist.spawnflags & ad_A_LARGE) ad_cellqty[ad_AC_LARGEBOX] = ad_cellqty[ad_AC_LARGEBOX] + 1;
-				if ((float)((int)E (ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
+				if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LARGE) != 0.0f)
 				{
 					G->ad_cellqty[2] = G->ad_cellqty[2] + 1.0f;
 					// else ad_cellqty[ad_AC_SMALLBOX] = ad_cellqty[ad_AC_SMALLBOX] + 1;
@@ -954,7 +955,7 @@ void ad_ammostats_phase2 (Ent self)
 					G->ad_cellqty[1] = G->ad_cellqty[1] + 1.0f;
 					// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN || ad_entlist.use == ad_SUB_regen)
 				}
-				t0 = (float)((int)E (ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+				t0 = (float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN);
 				t1 = t0 != 0.0f;
 				if (!QI (t1))
 				{
@@ -966,7 +967,7 @@ void ad_ammostats_phase2 (Ent self)
 					G->ad_cellqty[3] = G->ad_cellqty[3] + E (ad_entlist)->aflag;
 				}
 				// if (ad_as_ammoqty <= ad_MAX_AMMODISP) {
-				if (G->ad_as_ammoqty <= G->GH_HOLD_SPEED_)
+				if (G->ad_as_ammoqty <= qk::ad_MAX_AMMODISP)
 				{
 					// ad_zerofill_number(self.owner, ad_as_ammoqty, "0", "0", "", "", "");
 					qc::ad_zerofill_number (self->owner, G->ad_as_ammoqty, qstr::n0, qstr::n0, qstr::empty, qstr::empty, qstr::empty);
@@ -981,7 +982,7 @@ void ad_ammostats_phase2 (Ent self)
 					                        qstr::empty,
 					                        qstr::empty);
 					// if (ad_entlist.spawnflags & ad_A_LARGE) sprint(self.owner, " Y");
-					if ((float)((int)E (ad_entlist)->spawnflags & (int)G->TRUE_) != 0.0f)
+					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_A_LARGE) != 0.0f)
 					{
 						qc::sprint (self->owner, qstr::y);
 						// else sprint(self.owner, " -");
@@ -1001,7 +1002,7 @@ void ad_ammostats_phase2 (Ent self)
 						qc::sprint (self->owner, qstr::space_dash);
 						// if (ad_entlist.spawnflags & ad_ITEM_RESPAWN) sprint(self.owner, " Y ");
 					}
-					if ((float)((int)E (ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_ITEM_RESPAWN) != 0.0f)
 					{
 						qc::sprint (self->owner, qstr::y_2);
 						// else sprint(self.owner, " - ");
@@ -1019,7 +1020,7 @@ void ad_ammostats_phase2 (Ent self)
 			}
 			else
 			{
-				t0 = E (ad_entlist)->ad_classtype == G->ad_CT_AMMOITEMPACK;
+				t0 = E (ad_entlist)->ad_classtype == qk::ad_CT_AMMOITEMPACK;
 				if (QI (t0))
 				{
 					t1 = E (ad_entlist)->count == 0.0f;
@@ -1054,7 +1055,7 @@ void ad_ammostats_phase2 (Ent self)
 						// ad_as_ammoqty = ad_as_ammoqty + 1;
 						G->ad_as_ammoqty = G->ad_as_ammoqty + 1.0f;
 						// ad_as_backammo = ad_TRUE;
-						G->ad_as_backammo = G->TRUE_;
+						G->ad_as_backammo = 1.0f;
 						// ad_shellqty[ad_AC_BACKPACK]= ad_shellqty[ad_AC_BACKPACK]+ ad_entlist.ammo_shells;
 						G->ad_shellqty[4] = G->ad_shellqty[4] + E (ad_entlist)->ammo_shells;
 						// ad_nailqty[ad_AC_BACKPACK] = ad_nailqty[ad_AC_BACKPACK] + ad_entlist.ammo_nails;
@@ -1064,7 +1065,7 @@ void ad_ammostats_phase2 (Ent self)
 						// ad_cellqty[ad_AC_BACKPACK] = ad_cellqty[ad_AC_BACKPACK] + ad_entlist.ammo_cells;
 						G->ad_cellqty[4] = G->ad_cellqty[4] + E (ad_entlist)->ammo_cells;
 						// if (ad_as_ammoqty <= ad_MAX_AMMODISP) {
-						if (G->ad_as_ammoqty <= G->GH_HOLD_SPEED_)
+						if (G->ad_as_ammoqty <= qk::ad_MAX_AMMODISP)
 						{
 							// ad_zerofill_number(self.owner, ad_as_ammoqty, "0", "0", "", "", "");
 							qc::ad_zerofill_number (self->owner,
@@ -1140,14 +1141,14 @@ void ad_ammostats_phase2 (Ent self)
 		return;
 	}
 	// if (ad_as_ammoqty > ad_MAX_AMMODISP) {
-	if (G->ad_as_ammoqty > G->GH_HOLD_SPEED_)
+	if (G->ad_as_ammoqty > qk::ad_MAX_AMMODISP)
 	{
 		// sprint(self.owner, " * Found ("); sprint(self.owner, ftos(ad_as_ammoqty));
 		qc::sprint (self->owner, qstr::found);
 		qc::sprint (self->owner, Str (QI (bi::ftos (G->ad_as_ammoqty).bits ())));
 		// sprint(self.owner, ") showing ("); sprint(self.owner, ftos(ad_MAX_AMMODISP));
 		qc::sprint (self->owner, qstr::showing);
-		qc::sprint (self->owner, Str (QI (bi::ftos (G->GH_HOLD_SPEED_).bits ())));
+		qc::sprint (self->owner, Str (QI (bi::ftos (qk::ad_MAX_AMMODISP).bits ())));
 		// sprint(self.owner, ") only\n");
 		qc::sprint (self->owner, qstr::only_nl_2);
 	}
@@ -1267,16 +1268,16 @@ void ad_ammostats_phase3 (Ent self)
 		if (!ad_entlist)
 			break;
 		// if (ad_entlist.flags & ad_FL_MONSTER) {
-		if ((float)((int)E (ad_entlist)->flags & (int)G->FL_MONSTER_) != 0.0f)
+		if ((float)((int)E (ad_entlist)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
 			// if (ad_entlist.ad_nightmare == ad_TRUE)
-			if (E (ad_entlist)->ad_nightmare == G->TRUE_)
+			if (E (ad_entlist)->ad_nightmare == 1.0f)
 			{
 				// ad_as_nightonly = ad_as_nightonly + 1;
 				G->ad_as_nightonly = G->ad_as_nightonly + 1.0f;
 			}
 			// if (ad_entlist.ad_cooponly == ad_TRUE)
-			if (E (ad_entlist)->ad_cooponly == G->TRUE_)
+			if (E (ad_entlist)->ad_cooponly == 1.0f)
 			{
 				// ad_as_cooponly = ad_as_cooponly + 1;
 				G->ad_as_cooponly = G->ad_as_cooponly + 1.0f;
@@ -1290,7 +1291,7 @@ void ad_ammostats_phase3 (Ent self)
 			else
 			{
 				t0 = E (ad_entlist)->ad_cooponly;
-				t1 = G->coop == G->cVR_OffHand;
+				t1 = G->coop == 0.0f;
 				if (t0 && t1)
 				{
 					// else {
@@ -1308,10 +1309,10 @@ void ad_ammostats_phase3 (Ent self)
 					// ad_cellqty[ad_AC_MONSTER] = ad_cellqty[ad_AC_MONSTER] + ad_entlist.ammo_cells;
 					G->ad_cellqty[6] = G->ad_cellqty[6] + E (ad_entlist)->ammo_cells;
 					// if (ad_entlist.ad_classgroup == ad_CG_ZOMBIE) {
-					if (E (ad_entlist)->ad_classgroup == G->ad_CG_ZOMBIE)
+					if (E (ad_entlist)->ad_classgroup == qk::ad_CG_ZOMBIE)
 					{
 						// if (!(ad_entlist.spawnflags & ad_MON_CRUCIFIED)) {
-						if (!QI ((float)((int)E (ad_entlist)->spawnflags & (int)G->VR_ATT_DAGGER_)))
+						if (!QI ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_MON_CRUCIFIED)))
 						{
 							// ad_as_monzombie = ad_as_monzombie + 1;
 							G->ad_as_monzombie = G->ad_as_monzombie + 1.0f;
@@ -1320,7 +1321,7 @@ void ad_ammostats_phase3 (Ent self)
 						}
 						// if (ad_entlist.spawnflags & ad_MON_SPAWN_DELAY)
 					}
-					if ((float)((int)E (ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 					{
 						// ad_as_mondelay = ad_as_mondelay + 1;
 						G->ad_as_mondelay = G->ad_as_mondelay + 1.0f;
@@ -1383,7 +1384,7 @@ void ad_ammostats_phase3 (Ent self)
 	// ad_ammostats_artsummary(self.owner);
 	qc::ad_ammostats_artsummary (self->owner);
 	// ad_ammocontrol.state = ad_AC_PHASE4;
-	G->ad_ammocontrol.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE4);
 	// ad_ammocontrol.think = ad_ammostats_phase4;
 	G->ad_ammocontrol.set (&qfields::think, G->ad_ammostats_phase4);
 	// ad_ammocontrol.nextthink = time + 0.1;
@@ -1426,71 +1427,71 @@ void ad_ammostats_phase4 (Ent self)
 		if (!ad_entlist)
 			break;
 		// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_HEALTH) {
-		t0 = (float)((int)E (ad_entlist)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = E (ad_entlist)->ad_classgroup == G->VR_SHOVE_MINSPEED_;
+			t1 = E (ad_entlist)->ad_classgroup == qk::ad_CG_HEALTH;
 		}
 		if (t0 && t1)
 		{
 			// ad_as_hpqty = ad_as_hpqty + ad_entlist.healamount;
 			G->ad_as_hpqty = G->ad_as_hpqty + E (ad_entlist)->healamount;
 			// if (ad_entlist.ad_classtype == ad_CT_HEALROT)
-			if (E (ad_entlist)->ad_classtype == G->ad_CT_HEALROT)
+			if (E (ad_entlist)->ad_classtype == qk::ad_CT_HEALROT)
 			{
 				// ad_as_hp15qty = ad_as_hp15qty + 1;
 				G->ad_as_hp15qty = G->ad_as_hp15qty + 1.0f;
 				// else if (ad_entlist.ad_classtype == ad_CT_HEALNORM)
 			}
-			else if (E (ad_entlist)->ad_classtype == G->ad_CT_HEALNORM)
+			else if (E (ad_entlist)->ad_classtype == qk::ad_CT_HEALNORM)
 			{
 				// ad_as_hp25qty = ad_as_hp25qty + 1;
 				G->ad_as_hp25qty = G->ad_as_hp25qty + 1.0f;
 				// else if (ad_entlist.ad_classtype == ad_CT_HEALMEGA)
 			}
-			else if (E (ad_entlist)->ad_classtype == G->ad_CT_HEALMEGA)
+			else if (E (ad_entlist)->ad_classtype == qk::ad_CT_HEALMEGA)
 			{
 				// ad_as_hp100qty = ad_as_hp100qty + 1;
 				G->ad_as_hp100qty = G->ad_as_hp100qty + 1.0f;
 			}
 			// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classgroup == ad_CG_ARMOR) {
 		}
-		t0 = (float)((int)E (ad_entlist)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = E (ad_entlist)->ad_classgroup == G->ad_CG_ARMOR;
+			t1 = E (ad_entlist)->ad_classgroup == qk::ad_CG_ARMOR;
 		}
 		if (t0 && t1)
 		{
 			// ad_as_armhpqty = ad_as_armhpqty + ad_entlist.armorvalue;
 			G->ad_as_armhpqty = G->ad_as_armhpqty + E (ad_entlist)->armorvalue;
 			// if (ad_entlist.ad_classtype == ad_CT_ARMOR1)
-			if (E (ad_entlist)->ad_classtype == G->ad_CT_ARMOR1)
+			if (E (ad_entlist)->ad_classtype == qk::ad_CT_ARMOR1)
 			{
 				// ad_as_armgrnqty = ad_as_armgrnqty + 1;
 				G->ad_as_armgrnqty = G->ad_as_armgrnqty + 1.0f;
 				// else if (ad_entlist.ad_classtype == ad_CT_ARMOR2)
 			}
-			else if (E (ad_entlist)->ad_classtype == G->ad_CT_ARMOR2)
+			else if (E (ad_entlist)->ad_classtype == qk::ad_CT_ARMOR2)
 			{
 				// ad_as_armyelqty = ad_as_armyelqty + 1;
 				G->ad_as_armyelqty = G->ad_as_armyelqty + 1.0f;
 				// else if (ad_entlist.ad_classtype == ad_CT_ARMORINV)
 			}
-			else if (E (ad_entlist)->ad_classtype == G->ad_CT_ARMORINV)
+			else if (E (ad_entlist)->ad_classtype == qk::ad_CT_ARMORINV)
 			{
 				// ad_as_armredqty = ad_as_armredqty + 1;
 				G->ad_as_armredqty = G->ad_as_armredqty + 1.0f;
 			}
 			// if (ad_entlist.flags & ad_FL_ITEM && ad_entlist.ad_classtype == ad_CT_ARMORITEMPACK) {
 		}
-		t0 = (float)((int)E (ad_entlist)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_ITEM);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = E (ad_entlist)->ad_classtype == G->ad_CT_ARMORITEMPACK;
+			t1 = E (ad_entlist)->ad_classtype == qk::ad_CT_ARMORITEMPACK;
 		}
 		if (t0 && t1)
 		{
@@ -1500,7 +1501,7 @@ void ad_ammostats_phase4 (Ent self)
 				// ad_as_backarmqty = ad_as_backarmqty + ad_entlist.armorvalue;
 				G->ad_as_backarmqty = G->ad_as_backarmqty + E (ad_entlist)->armorvalue;
 				// if (ad_entlist.armortype == ad_ARMOR_GRN_TYPE || ad_entlist.armortype == 0)
-				t0 = E (ad_entlist)->armortype == G->VR_BLADE_FROM_CLUB_;
+				t0 = E (ad_entlist)->armortype == qk::ad_ARMOR_GRN_TYPE;
 				if (!QI (t0))
 				{
 					t1 = E (ad_entlist)->armortype == 0.0f;
@@ -1511,22 +1512,22 @@ void ad_ammostats_phase4 (Ent self)
 					G->ad_as_backgrnqty = G->ad_as_backgrnqty + 1.0f;
 					// else if (ad_entlist.armortype == ad_ARMOR_YEL_TYPE)
 				}
-				else if (E (ad_entlist)->armortype == G->VR_MELEE_POMMEL_SWORD_)
+				else if (E (ad_entlist)->armortype == qk::ad_ARMOR_YEL_TYPE)
 				{
 					// ad_as_backyelqty = ad_as_backyelqty + 1;
 					G->ad_as_backyelqty = G->ad_as_backyelqty + 1.0f;
 					// else if (ad_entlist.armortype == ad_ARMOR_RED_TYPE)
 				}
-				else if (E (ad_entlist)->armortype == G->VR_MELEE_RELOAD_DOWN_)
+				else if (E (ad_entlist)->armortype == qk::ad_ARMOR_RED_TYPE)
 				{
 					// ad_as_backredqty = ad_as_backredqty + 1;
 					G->ad_as_backredqty = G->ad_as_backredqty + 1.0f;
 				}
 				// if (ad_entlist.armortype != ad_ARMOR_YEL_TYPE && ad_entlist.armortype != ad_ARMOR_RED_TYPE)
-				t0 = E (ad_entlist)->armortype != G->VR_MELEE_POMMEL_SWORD_;
+				t0 = E (ad_entlist)->armortype != qk::ad_ARMOR_YEL_TYPE;
 				if (QI (t0))
 				{
-					t1 = E (ad_entlist)->armortype != G->VR_MELEE_RELOAD_DOWN_;
+					t1 = E (ad_entlist)->armortype != qk::ad_ARMOR_RED_TYPE;
 				}
 				if (t0 && t1)
 				{
@@ -1540,10 +1541,10 @@ void ad_ammostats_phase4 (Ent self)
 	}
 	// }
 	// ad_as_hpsec = (ad_as_hp15qty*ad_HEAL_ROT) + (ad_as_hp25qty*ad_HEAL_NORM);
-	G->ad_as_hpsec = (G->ad_as_hp15qty * G->VR_GRAB_AMMO_POUCH_) + (G->ad_as_hp25qty * G->IID_ROCKETS_);
+	G->ad_as_hpsec = (G->ad_as_hp15qty * qk::ad_HEAL_ROT) + (G->ad_as_hp25qty * qk::ad_HEAL_NORM);
 	// ad_as_hpsec = ad_as_hpsec + (ad_as_armgrnqty*ad_ARMOR_GRN_VALUE) + (ad_as_armyelqty*ad_ARMOR_YEL_VALUE);
-	G->ad_as_hpsec = (G->ad_as_hpsec + (G->ad_as_armgrnqty * G->VR_SHOVE_MINSPEED_)) +
-	                 (G->ad_as_armyelqty * G->MIN_CHARMER_DISTANCE_);
+	G->ad_as_hpsec = (G->ad_as_hpsec + (G->ad_as_armgrnqty * qk::ad_ARMOR_GRN_VALUE)) +
+	                 (G->ad_as_armyelqty * qk::ad_ARMOR_YEL_VALUE);
 	// ad_as_hpfinal = ad_as_hpsec + ad_as_backarmsec;
 	G->ad_as_hpfinal = G->ad_as_hpsec + G->ad_as_backarmsec;
 	// sprint(self.owner,   "--------------------------------------\n");
@@ -1617,7 +1618,7 @@ void ad_ammostats_phase4 (Ent self)
 		qc::sprint (self->owner, qstr::nl_4);
 	}
 	// ad_ammocontrol.state = ad_AC_PHASE5;
-	G->ad_ammocontrol.set (&qfields::state, G->AID_LAVA_NAILS_);
+	G->ad_ammocontrol.set (&qfields::state, qk::ad_AC_PHASE5);
 	// ad_ammocontrol.think = ad_ammostats_phase5;
 	G->ad_ammocontrol.set (&qfields::think, G->ad_ammostats_phase5);
 	// ad_ammocontrol.nextthink = time + 0.1;
@@ -1755,7 +1756,7 @@ void ad_ammostats_phase5 (Ent self)
 		qc::sprint (self->owner, qstr::nl_4);
 	}
 	// if (ad_as_backammo == ad_TRUE) {
-	if (G->ad_as_backammo == G->TRUE_)
+	if (G->ad_as_backammo == 1.0f)
 	{
 		// sprint(self.owner, "Backpacks      ");
 		qc::sprint (self->owner, qstr::backpacks);
@@ -1803,7 +1804,7 @@ void ad_ammostats_phase5 (Ent self)
 	// ad_subtwbm = ad_shellqty[ad_AC_WORLDSPN] + ad_shellqty[ad_AC_BACKPACK] + ad_shellqty[ad_AC_MONSTER];
 	ad_subtwbm = (G->ad_shellqty[7] + G->ad_shellqty[4]) + G->ad_shellqty[6];
 	// ad_shellqty[ad_AC_AMMOFINAL] = ( ad_shellqty[ad_AC_AMMOQTY] + ad_shellqty[ad_AC_WEAPON] + ad_subtwbm ) * ad_DAMAGE_SHELL;
-	G->ad_shellqty[9] = ((G->ad_shellqty[0] + G->ad_shellqty[5]) + ad_subtwbm) * G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	G->ad_shellqty[9] = ((G->ad_shellqty[0] + G->ad_shellqty[5]) + ad_subtwbm) * qk::ad_DAMAGE_SHELL;
 	// ad_as_finalammo = ad_shellqty[ad_AC_AMMOFINAL];
 	G->ad_as_finalammo = G->ad_shellqty[9];
 	// sprint(self.owner, "Shell  "); ad_zerofill_number(self.owner, ad_shellqty[ad_AC_SMALLBOX], " ", " ", "", "", "");
@@ -1823,13 +1824,7 @@ void ad_ammostats_phase5 (Ent self)
 	qc::ad_zerofill_number (self->owner, ad_subtwbm, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_DAMAGE_SHELL, " ", " ", "", "", "");
 	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner,
-	                        G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
-	                        qstr::space,
-	                        qstr::space,
-	                        qstr::empty,
-	                        qstr::empty,
-	                        qstr::empty);
+	qc::ad_zerofill_number (self->owner, qk::ad_DAMAGE_SHELL, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_shellqty[ad_AC_AMMOFINAL], "0", "0", "0", " ", "");
 	qc::sprint (self->owner, qstr::space_space);
 	qc::ad_zerofill_number (self->owner, G->ad_shellqty[9], qstr::n0, qstr::n0, qstr::n0, qstr::space, qstr::empty);
@@ -1838,7 +1833,7 @@ void ad_ammostats_phase5 (Ent self)
 	// ad_subtwbm = ad_nailqty[ad_AC_WORLDSPN] + ad_nailqty[ad_AC_BACKPACK] + ad_nailqty[ad_AC_MONSTER];
 	ad_subtwbm = (G->ad_nailqty[7] + G->ad_nailqty[4]) + G->ad_nailqty[6];
 	// ad_nailqty[ad_AC_AMMOFINAL] = (ad_nailqty[ad_AC_AMMOQTY] + ad_nailqty[ad_AC_WEAPON] + ad_subtwbm) * ad_DAMAGE_NGSPIKE;
-	G->ad_nailqty[9] = ((G->ad_nailqty[0] + G->ad_nailqty[5]) + ad_subtwbm) * G->QVR_HS_RIGHT_UPPER_HOLSTER_;
+	G->ad_nailqty[9] = ((G->ad_nailqty[0] + G->ad_nailqty[5]) + ad_subtwbm) * qk::ad_DAMAGE_NGSPIKE;
 	// ad_as_finalammo = ad_as_finalammo + ad_nailqty[ad_AC_AMMOFINAL];
 	G->ad_as_finalammo = G->ad_as_finalammo + G->ad_nailqty[9];
 	// sprint(self.owner, "Nail   "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_SMALLBOX], " ", " ", "", "", "");
@@ -1858,7 +1853,7 @@ void ad_ammostats_phase5 (Ent self)
 	qc::ad_zerofill_number (self->owner, ad_subtwbm, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_DAMAGE_NGSPIKE, " ", " ", "", "", "");
 	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->QVR_HS_RIGHT_UPPER_HOLSTER_, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::ad_zerofill_number (self->owner, qk::ad_DAMAGE_NGSPIKE, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_nailqty[ad_AC_AMMOFINAL], "0", "0", "0", " ", "");
 	qc::sprint (self->owner, qstr::space_space);
 	qc::ad_zerofill_number (self->owner, G->ad_nailqty[9], qstr::n0, qstr::n0, qstr::n0, qstr::space, qstr::empty);
@@ -1867,7 +1862,7 @@ void ad_ammostats_phase5 (Ent self)
 	// ad_subtwbm = ad_rockqty[ad_AC_WORLDSPN] + ad_rockqty[ad_AC_BACKPACK] + ad_rockqty[ad_AC_MONSTER];
 	ad_subtwbm = (G->ad_rockqty[7] + G->ad_rockqty[4]) + G->ad_rockqty[6];
 	// ad_rockqty[ad_AC_AMMOFINAL] = (ad_rockqty[ad_AC_AMMOQTY] + ad_rockqty[ad_AC_WEAPON] + ad_subtwbm) * ad_DAMAGE_PLAYGRENADE;
-	G->ad_rockqty[9] = ((G->ad_rockqty[0] + G->ad_rockqty[5]) + ad_subtwbm) * G->TOOCLOSE_CHARMER_DISTANCE_;
+	G->ad_rockqty[9] = ((G->ad_rockqty[0] + G->ad_rockqty[5]) + ad_subtwbm) * qk::ad_DAMAGE_PLAYGRENADE;
 	// ad_as_finalammo = ad_as_finalammo + ad_rockqty[ad_AC_AMMOFINAL];
 	G->ad_as_finalammo = G->ad_as_finalammo + G->ad_rockqty[9];
 	// sprint(self.owner, "Rocket "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_SMALLBOX], " ", " ", "", "", "");
@@ -1887,7 +1882,7 @@ void ad_ammostats_phase5 (Ent self)
 	qc::ad_zerofill_number (self->owner, ad_subtwbm, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_DAMAGE_PLAYGRENADE, " ", " ", "", "", "");
 	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->TOOCLOSE_CHARMER_DISTANCE_, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::ad_zerofill_number (self->owner, qk::ad_DAMAGE_PLAYGRENADE, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_rockqty[ad_AC_AMMOFINAL], "0", "0", "0", " ", "");
 	qc::sprint (self->owner, qstr::space_space);
 	qc::ad_zerofill_number (self->owner, G->ad_rockqty[9], qstr::n0, qstr::n0, qstr::n0, qstr::space, qstr::empty);
@@ -1896,7 +1891,7 @@ void ad_ammostats_phase5 (Ent self)
 	// ad_subtwbm = ad_cellqty[ad_AC_WORLDSPN] + ad_cellqty[ad_AC_BACKPACK] + ad_cellqty[ad_AC_MONSTER];
 	ad_subtwbm = (G->ad_cellqty[7] + G->ad_cellqty[4]) + G->ad_cellqty[6];
 	// ad_cellqty[ad_AC_AMMOFINAL] = (ad_cellqty[ad_AC_AMMOQTY] + ad_cellqty[ad_AC_WEAPON] + ad_subtwbm) * ad_DAMAGE_LGPLAYER;
-	G->ad_cellqty[9] = ((G->ad_cellqty[0] + G->ad_cellqty[5]) + ad_subtwbm) * G->IID_LAVA_NAILGUN_;
+	G->ad_cellqty[9] = ((G->ad_cellqty[0] + G->ad_cellqty[5]) + ad_subtwbm) * qk::ad_DAMAGE_LGPLAYER;
 	// ad_as_finalammo = ad_as_finalammo + ad_cellqty[ad_AC_AMMOFINAL];
 	G->ad_as_finalammo = G->ad_as_finalammo + G->ad_cellqty[9];
 	// sprint(self.owner, "Cell   "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_SMALLBOX], " ", " ", "", "", "");
@@ -1916,7 +1911,7 @@ void ad_ammostats_phase5 (Ent self)
 	qc::ad_zerofill_number (self->owner, ad_subtwbm, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
 	// sprint(self.owner, " "); ad_zerofill_number(self.owner, ad_DAMAGE_LGPLAYER, " ", " ", "", "", "");
 	qc::sprint (self->owner, qstr::space);
-	qc::ad_zerofill_number (self->owner, G->IID_LAVA_NAILGUN_, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
+	qc::ad_zerofill_number (self->owner, qk::ad_DAMAGE_LGPLAYER, qstr::space, qstr::space, qstr::empty, qstr::empty, qstr::empty);
 	// sprint(self.owner, "  "); ad_zerofill_number(self.owner, ad_cellqty[ad_AC_AMMOFINAL], "0", "0", "0", " ", "");
 	qc::sprint (self->owner, qstr::space_space);
 	qc::ad_zerofill_number (self->owner, G->ad_cellqty[9], qstr::n0, qstr::n0, qstr::n0, qstr::space, qstr::empty);
@@ -1954,7 +1949,7 @@ void ad_ammostats_phase5 (Ent self)
 	// sprint(self.owner, "All Monsters ");
 	qc::sprint (self->owner, qstr::all_monsters);
 	// ad_lftos(self.owner, ad_hparm_hpmon_ratio, 2, 2, ad_BUFFER_SPRINT);
-	qc::ad_lftos (self->owner, ad_hparm_hpmon_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+	qc::ad_lftos (self->owner, ad_hparm_hpmon_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
 	// sprint(self.owner, " ");
 	qc::sprint (self->owner, qstr::space);
 	// ad_zerofill_number(self.owner, ad_as_finalmonhp, "0", " ", " ", " ", " ");
@@ -1966,7 +1961,7 @@ void ad_ammostats_phase5 (Ent self)
 	// sprint(self.owner, " ");
 	qc::sprint (self->owner, qstr::space);
 	// ad_lftos(self.owner, ad_hpmon_ammo_ratio, 2, 2, ad_BUFFER_SPRINT);
-	qc::ad_lftos (self->owner, ad_hpmon_ammo_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+	qc::ad_lftos (self->owner, ad_hpmon_ammo_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
 	// sprint(self.owner, "\n");
 	qc::sprint (self->owner, qstr::nl_4);
 	// if (ad_as_monzombie > 0) {
@@ -1975,7 +1970,7 @@ void ad_ammostats_phase5 (Ent self)
 		// ad_nozombmonhp = ad_as_finalmonhp-ad_as_zombiehp;
 		ad_nozombmonhp = G->ad_as_finalmonhp - G->ad_as_zombiehp;
 		// ad_nozombammo = ad_as_finalammo - (ad_as_monzombie * ad_DAMAGE_PLAYGRENADE);
-		ad_nozombammo = G->ad_as_finalammo - (G->ad_as_monzombie * G->TOOCLOSE_CHARMER_DISTANCE_);
+		ad_nozombammo = G->ad_as_finalammo - (G->ad_as_monzombie * qk::ad_DAMAGE_PLAYGRENADE);
 		// ad_hpmon_ammo_ratio = ad_nozombammo / ad_nozombmonhp;
 		ad_hpmon_ammo_ratio = ad_nozombammo / ad_nozombmonhp;
 		// ad_hparm_hpmon_ratio = (ad_as_hpfinal / ad_nozombmonhp)*1000;
@@ -1983,7 +1978,7 @@ void ad_ammostats_phase5 (Ent self)
 		// sprint(self.owner, "No Zombies   ");
 		qc::sprint (self->owner, qstr::no_zombies);
 		// ad_lftos(self.owner, ad_hparm_hpmon_ratio, 2, 2, ad_BUFFER_SPRINT);
-		qc::ad_lftos (self->owner, ad_hparm_hpmon_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+		qc::ad_lftos (self->owner, ad_hparm_hpmon_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
 		// sprint(self.owner, " ");
 		qc::sprint (self->owner, qstr::space);
 		// ad_zerofill_number(self.owner, ad_nozombmonhp, "0", " ", " ", " ", " ");
@@ -1995,21 +1990,21 @@ void ad_ammostats_phase5 (Ent self)
 		// sprint(self.owner, " ");
 		qc::sprint (self->owner, qstr::space);
 		// ad_lftos(self.owner, ad_hpmon_ammo_ratio, 2, 2, ad_BUFFER_SPRINT);
-		qc::ad_lftos (self->owner, ad_hpmon_ammo_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+		qc::ad_lftos (self->owner, ad_hpmon_ammo_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
 		// sprint(self.owner, "\n");
 		qc::sprint (self->owner, qstr::nl_4);
 	}
 	// if (ad_as_backammo == ad_TRUE) {
-	if (G->ad_as_backammo == G->TRUE_)
+	if (G->ad_as_backammo == 1.0f)
 	{
 		// ad_nobackshell = ad_shellqty[ad_AC_BACKPACK] * ad_DAMAGE_SHELL;
-		ad_nobackshell = G->ad_shellqty[4] * G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		ad_nobackshell = G->ad_shellqty[4] * qk::ad_DAMAGE_SHELL;
 		// ad_nobacknail = ad_nailqty[ad_AC_BACKPACK] * ad_DAMAGE_NGSPIKE;
-		ad_nobacknail = G->ad_nailqty[4] * G->QVR_HS_RIGHT_UPPER_HOLSTER_;
+		ad_nobacknail = G->ad_nailqty[4] * qk::ad_DAMAGE_NGSPIKE;
 		// ad_nobackrock = ad_rockqty[ad_AC_BACKPACK] * ad_DAMAGE_PLAYGRENADE;
-		ad_nobackrock = G->ad_rockqty[4] * G->TOOCLOSE_CHARMER_DISTANCE_;
+		ad_nobackrock = G->ad_rockqty[4] * qk::ad_DAMAGE_PLAYGRENADE;
 		// ad_nobackcell = ad_cellqty[ad_AC_BACKPACK] * ad_DAMAGE_LGPLAYER;
-		ad_nobackcell = G->ad_cellqty[4] * G->IID_LAVA_NAILGUN_;
+		ad_nobackcell = G->ad_cellqty[4] * qk::ad_DAMAGE_LGPLAYER;
 		// ad_nobackammo = ad_nobackshell + ad_nobacknail + ad_nobackrock + ad_nobackcell;
 		ad_nobackammo = ((ad_nobackshell + ad_nobacknail) + ad_nobackrock) + ad_nobackcell;
 		// ad_hpmon_ammo_ratio = (ad_as_finalammo - ad_nobackammo) / ad_as_finalmonhp;
@@ -2019,7 +2014,7 @@ void ad_ammostats_phase5 (Ent self)
 		// sprint(self.owner, "No Backpacks ");
 		qc::sprint (self->owner, qstr::no_backpacks);
 		// ad_lftos(self.owner, ad_hparm_hpmon_ratio, 2, 2, ad_BUFFER_SPRINT);
-		qc::ad_lftos (self->owner, ad_hparm_hpmon_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+		qc::ad_lftos (self->owner, ad_hparm_hpmon_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
 		// sprint(self.owner, " ");
 		qc::sprint (self->owner, qstr::space);
 		// ad_zerofill_number(self.owner, ad_as_finalmonhp, "0", " ", " ", " ", " ");
@@ -2037,61 +2032,61 @@ void ad_ammostats_phase5 (Ent self)
 		// sprint(self.owner, " ");
 		qc::sprint (self->owner, qstr::space);
 		// ad_lftos(self.owner, ad_hpmon_ammo_ratio, 2, 2, ad_BUFFER_SPRINT);
-		qc::ad_lftos (self->owner, ad_hpmon_ammo_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+		qc::ad_lftos (self->owner, ad_hpmon_ammo_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
 		// sprint(self.owner, "\n");
 		qc::sprint (self->owner, qstr::nl_4);
 	}
 	// ad_shotgunstart = ad_FALSE;
-	ad_shotgunstart = G->cVR_OffHand;
+	ad_shotgunstart = 0.0f;
 	// if (ad_shellqty[ad_AC_SHOTSTART] == ad_FALSE && ad_shellqty[ad_AC_AMMOFINAL] > 0)
-	if ((G->ad_shellqty[8] == G->cVR_OffHand) && (G->ad_shellqty[9] > 0.0f))
+	if ((G->ad_shellqty[8] == 0.0f) && (G->ad_shellqty[9] > 0.0f))
 	{
 		// ad_shotgunstart = ad_TRUE;
-		ad_shotgunstart = G->TRUE_;
+		ad_shotgunstart = 1.0f;
 	}
 	// if (ad_nailqty[ad_AC_SHOTSTART] == ad_FALSE && ad_nailqty[ad_AC_AMMOFINAL] > 0)
-	if ((G->ad_nailqty[8] == G->cVR_OffHand) && (G->ad_nailqty[9] > 0.0f))
+	if ((G->ad_nailqty[8] == 0.0f) && (G->ad_nailqty[9] > 0.0f))
 	{
 		// ad_shotgunstart = ad_TRUE;
-		ad_shotgunstart = G->TRUE_;
+		ad_shotgunstart = 1.0f;
 	}
 	// if (ad_rockqty[ad_AC_SHOTSTART] == ad_FALSE && ad_rockqty[ad_AC_AMMOFINAL] > 0)
-	if ((G->ad_rockqty[8] == G->cVR_OffHand) && (G->ad_rockqty[9] > 0.0f))
+	if ((G->ad_rockqty[8] == 0.0f) && (G->ad_rockqty[9] > 0.0f))
 	{
 		// ad_shotgunstart = ad_TRUE;
-		ad_shotgunstart = G->TRUE_;
+		ad_shotgunstart = 1.0f;
 	}
 	// if (ad_cellqty[ad_AC_SHOTSTART] == ad_FALSE && ad_rockqty[ad_AC_AMMOFINAL] > 0)
-	if ((G->ad_cellqty[8] == G->cVR_OffHand) && (G->ad_rockqty[9] > 0.0f))
+	if ((G->ad_cellqty[8] == 0.0f) && (G->ad_rockqty[9] > 0.0f))
 	{
 		// ad_shotgunstart = ad_TRUE;
-		ad_shotgunstart = G->TRUE_;
+		ad_shotgunstart = 1.0f;
 	}
 	// if (ad_shotgunstart == ad_TRUE) {
-	if (ad_shotgunstart == G->TRUE_)
+	if (ad_shotgunstart == 1.0f)
 	{
 		// ad_as_finalammo = 0;
 		G->ad_as_finalammo = 0.0f;
 		// if (ad_shellqty[ad_AC_SHOTSTART] == ad_TRUE)
-		if (G->ad_shellqty[8] == G->TRUE_)
+		if (G->ad_shellqty[8] == 1.0f)
 		{
 			// ad_as_finalammo = ad_as_finalammo + ad_shellqty[ad_AC_AMMOFINAL];
 			G->ad_as_finalammo = G->ad_as_finalammo + G->ad_shellqty[9];
 		}
 		// if (ad_nailqty[ad_AC_SHOTSTART] == ad_TRUE)
-		if (G->ad_nailqty[8] == G->TRUE_)
+		if (G->ad_nailqty[8] == 1.0f)
 		{
 			// ad_as_finalammo = ad_as_finalammo + ad_nailqty[ad_AC_AMMOFINAL];
 			G->ad_as_finalammo = G->ad_as_finalammo + G->ad_nailqty[9];
 		}
 		// if (ad_rockqty[ad_AC_SHOTSTART] == ad_TRUE)
-		if (G->ad_rockqty[8] == G->TRUE_)
+		if (G->ad_rockqty[8] == 1.0f)
 		{
 			// ad_as_finalammo = ad_as_finalammo + ad_rockqty[ad_AC_AMMOFINAL];
 			G->ad_as_finalammo = G->ad_as_finalammo + G->ad_rockqty[9];
 		}
 		// if (ad_cellqty[ad_AC_SHOTSTART] == ad_TRUE)
-		if (G->ad_cellqty[8] == G->TRUE_)
+		if (G->ad_cellqty[8] == 1.0f)
 		{
 			// ad_as_finalammo = ad_as_finalammo + ad_cellqty[ad_AC_AMMOFINAL];
 			G->ad_as_finalammo = G->ad_as_finalammo + G->ad_cellqty[9];
@@ -2103,7 +2098,7 @@ void ad_ammostats_phase5 (Ent self)
 		// sprint(self.owner, "Shotgun Strt ");
 		qc::sprint (self->owner, qstr::shotgun_strt);
 		// ad_lftos(self.owner, ad_hparm_hpmon_ratio, 2, 2, ad_BUFFER_SPRINT);
-		qc::ad_lftos (self->owner, ad_hparm_hpmon_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+		qc::ad_lftos (self->owner, ad_hparm_hpmon_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
 		// sprint(self.owner, " ");
 		qc::sprint (self->owner, qstr::space);
 		// ad_zerofill_number(self.owner, ad_as_finalmonhp, "0", " ", " ", " ", " ");
@@ -2115,7 +2110,7 @@ void ad_ammostats_phase5 (Ent self)
 		// sprint(self.owner, " ");
 		qc::sprint (self->owner, qstr::space);
 		// ad_lftos(self.owner, ad_hpmon_ammo_ratio, 2, 2, ad_BUFFER_SPRINT);
-		qc::ad_lftos (self->owner, ad_hpmon_ammo_ratio, 2.0f, 2.0f, G->VR_ATT_DAGGER_);
+		qc::ad_lftos (self->owner, ad_hpmon_ammo_ratio, 2.0f, 2.0f, qk::ad_BUFFER_SPRINT);
 		// sprint(self.owner, "\n");
 		qc::sprint (self->owner, qstr::nl_4);
 	}
@@ -2167,7 +2162,7 @@ void ad_display_monsleft (Ent self)
 		// ad_entcount = ad_entcount + 1;
 		ad_entcount = ad_entcount + 1.0f;
 		// if (ad_entlist.flags & ad_FL_MONSTER || ad_entlist.ad_bossflag) {
-		t0 = (float)((int)E (ad_entlist)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (ad_entlist)->flags & (int)qk::FL_MONSTER);
 		if (t0 || E (ad_entlist)->ad_bossflag)
 		{
 			// ad_montotal = ad_montotal + 1;
@@ -2178,7 +2173,7 @@ void ad_display_monsleft (Ent self)
 				// ad_monalive = ad_monalive + 1;
 				ad_monalive = ad_monalive + 1.0f;
 				// if (ad_monalive <= ad_MAX_MONCOUNT) {
-				if (ad_monalive <= G->GH_HOLD_SPEED_)
+				if (ad_monalive <= qk::ad_MAX_MONCOUNT)
 				{
 					// ad_zerofill_number(self, ad_monalive, "0", "0", "", "", "");
 					qc::ad_zerofill_number (self, ad_monalive, qstr::n0, qstr::n0, qstr::empty, qstr::empty, qstr::empty);
@@ -2193,7 +2188,7 @@ void ad_display_monsleft (Ent self)
 					                        qstr::empty,
 					                        qstr::empty);
 					// if (ad_entlist.spawnflags & ad_MON_SPAWN_DELAY) sprint(self, " Y ");
-					if ((float)((int)E (ad_entlist)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+					if ((float)((int)E (ad_entlist)->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 					{
 						qc::sprint (self, qstr::y_2);
 						// else sprint(self, " - ");
@@ -2215,7 +2210,7 @@ void ad_display_monsleft (Ent self)
 					// sprint(self, " * Can only list ");
 					qc::sprint (self, qstr::can_only_list);
 					// sprint(self, ftos(ad_MAX_MONCOUNT));
-					qc::sprint (self, Str (QI (bi::ftos (G->GH_HOLD_SPEED_).bits ())));
+					qc::sprint (self, Str (QI (bi::ftos (qk::ad_MAX_MONCOUNT).bits ())));
 					// sprint(self, "monsters!\n");
 					qc::sprint (self, qstr::monsters_nl);
 				}
@@ -2852,12 +2847,12 @@ void ad_display_secrets (Ent self)
 			qc::sprint (self, qstr::err);
 		}
 		// if (ad_secloc_cam.enemy.ad_estate & ad_ESTATE_OFF) sprint(self, " [Off]");
-		if ((float)((int)E (E (G->ad_secloc_cam)->enemy)->ad_estate & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)E (E (G->ad_secloc_cam)->enemy)->ad_estate & (int)qk::ad_ESTATE_OFF) != 0.0f)
 		{
 			qc::sprint (self, qstr::off);
 			// else if (ad_secloc_cam.enemy.ad_estate & ad_ESTATE_DISABLE) sprint(self, "[Disabled]");
 		}
-		else if ((float)((int)E (E (G->ad_secloc_cam)->enemy)->ad_estate & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		else if ((float)((int)E (E (G->ad_secloc_cam)->enemy)->ad_estate & (int)qk::ad_ESTATE_DISABLE) != 0.0f)
 		{
 			qc::sprint (self, qstr::disabled);
 		}
@@ -2895,7 +2890,7 @@ void ad_FinishSecretCamera (Ent self)
 	// self.movetype = ad_MOVETYPE_WALK;
 	self.set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.takedamage = ad_DAMAGE_AIM;
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.velocity = self.avelocity = '0 0 0';
 	self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -2910,7 +2905,7 @@ void ad_FinishSecretCamera (Ent self)
 	// self.v_angle = ad_secloc_cam.v_angle;
 	self.set (&qfields::v_angle, E (G->ad_secloc_cam)->v_angle);
 	// self.fixangle = ad_TRUE;
-	self.set (&qfields::fixangle, G->TRUE_);
+	self.set (&qfields::fixangle, 1.0f);
 	// self.teleport_time = time + 0.2;
 	self.set (&qfields::teleport_time, G->time + 0.200000003f);
 	// self.weapon = ad_secloc_cam.weapon;
@@ -2933,7 +2928,7 @@ void ad_FinishSecretCamera (Ent self)
 	// ad_secloc_cam.weaponframe = 0;
 	G->ad_secloc_cam.set (&qfields::weaponframe, 0.0f);
 	// ad_secloc_running = ad_FALSE;
-	G->ad_secloc_running = G->cVR_OffHand;
+	G->ad_secloc_running = 0.0f;
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// self.button0 = self.button1 = self.button2 = 0;
@@ -2949,7 +2944,7 @@ void ad_SaveSecretCamera (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SaveSecretCamera);
 	// ad_secloc_running = ad_TRUE;
-	G->ad_secloc_running = G->TRUE_;
+	G->ad_secloc_running = 1.0f;
 	// ad_secloc_cam.flags = self.flags;
 	G->ad_secloc_cam.set (&qfields::flags, self->flags);
 	// ad_secloc_cam.origin = self.origin;
@@ -2987,7 +2982,7 @@ void ad_NextSecretCamera (Ent self)
 	// ad_secloc_cam.enemy.cnt = ad_secloc_cam.count;
 	Ent (E (G->ad_secloc_cam)->enemy).set (&qfields::cnt, E (G->ad_secloc_cam)->count);
 	// if (ad_secloc_cam.enemy.ad_estate & ad_ESTATE_BLOCK)
-	if ((float)((int)E (E (G->ad_secloc_cam)->enemy)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (E (G->ad_secloc_cam)->enemy)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		// ad_centerprint_msg3(self, "Secret (", ftos(ad_secloc_cam.enemy.cnt), ") Disabled\n");
 		bi::ftos (E (E (G->ad_secloc_cam)->enemy)->cnt);
@@ -3100,7 +3095,7 @@ void ad_display_secretlocs (Ent self)
 	// self.flags = self.flags + (ad_FL_NOTARGET || ad_FL_GODMODE);
 	self.set (&qfields::flags, self->flags + 1.0f);
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
+	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
 	self.set (&qfields::flags, t0);
 	// self.view_ofs = self.velocity = self.avelocity = '0 0 0';
 	self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -3115,7 +3110,7 @@ void ad_display_secretlocs (Ent self)
 	// setmodel(self, ad_MODEL_EMPTY);  // Hide player model
 	bi::setmodel (self, Str (G->ad_MODEL_EMPTY));
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.weaponmodel = ad_string_null;  // No vmodel updates
 	self.set (&qfields::weaponmodel, G->ad_string_null);
 	// self.frame = self.weaponframe = 0; // reset all frames

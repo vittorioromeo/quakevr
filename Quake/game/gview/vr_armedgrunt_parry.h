@@ -15,19 +15,9 @@ struct qgv_vr_armedgrunt_parry
 	float frametime; // 32
 	int _33[26];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[9];
-	float FL_FORCEGRABBABLE_; // 632
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[360];
+	int _634[361];
 	float vr_melee_begun_last; // 995
 	int _996[578];
 	float cvarh_vr_agrunt_blade_arm; // 1574
@@ -71,9 +61,7 @@ struct qgv_vr_armedgrunt_parry
 	int _3077[5];
 	float cvarh_vr_parry_push_enemy; // 3082
 	float cvarh_vr_parry_push_player; // 3083
-	int _3084[836];
-	float VR_MELEE_RELOAD_DOWN_; // 3920
-	int _3921[605];
+	int _3084[1442];
 	float vr_dv_on; // 4526
 	int _4527[14];
 	float vr_agpar_now; // 4541
@@ -91,9 +79,7 @@ struct qgv_vr_armedgrunt_parry
 	glm::vec3 hit_pos; // 4854
 	int _4857[401];
 	float vr_parry_noragdoll; // 5258
-	int _5259[1221];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[30604];
+	int _5259[31826];
 	float vr_agp_wr; // 37085
 	glm::vec3 vr_agp_v; // 37086
 	glm::vec3 vr_agp_fw; // 37089
@@ -105,9 +91,7 @@ struct qgv_vr_armedgrunt_parry
 	int _37416[142];
 	glm::vec3 vr_ags_ha; // 37558
 	glm::vec3 vr_ags_hb; // 37561
-	int _37564[75];
-	glm::vec3 VR_AGPAR_CHEST_; // 37639
-	int _37642[1];
+	int _37564[79];
 	float vr_agpar_n; // 37643
 	float vr_agpar_quiet; // 37644
 	float vr_agpar_dis; // 37645

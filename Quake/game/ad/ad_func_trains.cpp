@@ -1,6 +1,7 @@
 // ad_func_trains.cpp -- the game code of QuakeC's ad/ad_func_trains.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_func.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -95,13 +96,13 @@ void ad_func_train_stop (Ent self)
 	if (t0 && QF (t1))
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
 	}
 	// self.velocity = self.avelocity = '0 0 0';
 	self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.state = ad_STATE_OFF;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// };
 }
 
@@ -131,7 +132,7 @@ void ad_func_train_pause ()
 	float t0;
 	int t1;
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
-	if (E (G->self)->ad_estate == G->VR_ATT_DAGGER_)
+	if (E (G->self)->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
 	}
@@ -153,12 +154,12 @@ void ad_func_train_pause ()
 		qc::ad_trigger_strs (game::Str (QI (E (E (G->self)->ad_movetarget)->ad_corner_event.bits ())), G->self);
 	}
 	// if (self.ad_movetarget.spawnflags & ad_PATHC_DEADEND ||
-	t0 = (float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)G->VR_HANDGUARD_MAIN_);
+	t0 = (float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)qk::ad_PATHC_DEADEND);
 	t1 = QI (t0 != 0.0f);
 	if (!t1)
 	{
 		// self.ad_movetarget.spawnflags & ad_PATHC_REVERSE) {
-		t1 = QI ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		t1 = QI ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)qk::ad_PATHC_REVERSE));
 	}
 	if (t0 || QF (t1))
 	{
@@ -172,7 +173,7 @@ void ad_func_train_pause ()
 		game::self ().set (&qfields::ltime, G->time);
 	}
 	// if (self.state == ad_STATE_OFF || self.wait < 0) ad_func_train_stop();
-	t0 = E (G->self)->state == G->VR_ATT_DAGGER_;
+	t0 = E (G->self)->state == qk::ad_STATE_OFF;
 	if (!QI (t0))
 	{
 		t1 = QI (E (G->self)->wait < 0.0f);
@@ -184,7 +185,7 @@ void ad_func_train_pause ()
 		return;
 	}
 	// else if (self.ad_movetarget.spawnflags & ad_PATHC_NOPAUSE) self.ad_estate_fire();
-	if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)qk::ad_PATHC_NOPAUSE) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_fire);
 		// };
@@ -202,7 +203,7 @@ void ad_func_train_pause ()
 		// if ( self.sounds > 0 ) sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
 		if (E (G->self)->sounds > 0.0f)
 		{
-			qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise.bits ())), E (G->self)->volume, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->noise.bits ())), E (G->self)->volume, qk::ATTN_NORM);
 		}
 		// self.velocity = self.avelocity = '0 0 0';
 		game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -227,31 +228,31 @@ void ad_func_train_next ()
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	glm::vec3 v0;
 	// if (self.ad_estate & ad_ESTATE_DISABLE) ad_func_train_stop();
-	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_DISABLE) != 0.0f)
 	{
 		qc::ad_func_train_stop (game::self ());
 		// else if (self.ad_estate & ad_ESTATE_OFF) return;
 	}
 	else
 	{
-		if ((float)((int)E (G->self)->ad_estate & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_OFF) != 0.0f)
 		{
 			return;
 		}
 		// else if (self.state == ad_STATE_OFF) return;
-		if (E (G->self)->state == G->VR_ATT_DAGGER_)
+		if (E (G->self)->state == qk::ad_STATE_OFF)
 		{
 			return;
 		}
 		// if ( self.ad_movetarget.spawnflags & ad_PATHC_TARGET2) {
 	}
-	if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)qk::ad_PATHC_TARGET2) != 0.0f)
 	{
 		// if (self.ad_movetarget.spawnflags & ad_PATHC_EXACT) {
-		if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)qk::ad_PATHC_EXACT) != 0.0f)
 		{
 			// if (self.ad_movetarget.state == ad_STATE_ROUTE2) {
-			if (E (E (G->self)->ad_movetarget)->state == G->VR_ATT_DAGGER_)
+			if (E (E (G->self)->ad_movetarget)->state == qk::ad_STATE_ROUTE2)
 			{
 				// self.goalentity = self.ad_movetarget.ad_movetarget2;
 				t1 = QCPP_ADDRESS (G->self, fld::goalentity, 524613);
@@ -333,7 +334,7 @@ void ad_func_train_next ()
 		if (E (G->self)->ad_direction != 0.0f)
 		{
 			// if (self.ad_movetarget.spawnflags & ad_PATHC_BACKLINK)
-			if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+			if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)qk::ad_PATHC_BACKLINK) != 0.0f)
 			{
 				// self.goalentity = self.ad_movetarget.ad_movetarget3;
 				t1 = QCPP_ADDRESS (G->self, fld::goalentity, 524690);
@@ -351,7 +352,7 @@ void ad_func_train_next ()
 				if (!E (G->self)->ad_oldenemy)
 					goto s524758;
 				// if (self.ad_oldenemy.ad_classtype == ad_CT_PATHCORNER) {
-				if (E (E (G->self)->ad_oldenemy)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
+				if (E (E (G->self)->ad_oldenemy)->ad_classtype == qk::ad_CT_PATHCORNER)
 				{
 					// self.goalentity = self.ad_oldenemy;
 					t1 = QCPP_ADDRESS (G->self, fld::goalentity, 524707);
@@ -367,7 +368,7 @@ void ad_func_train_next ()
 			// }
 		}
 		// if (self.ad_movetarget.spawnflags & ad_PATHC_TARGET1)
-		if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+		if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)qk::ad_PATHC_TARGET1) != 0.0f)
 		{
 			// self.goalentity = self.ad_movetarget.ad_movetarget;
 			t1 = QCPP_ADDRESS (G->self, fld::goalentity, 524728);
@@ -386,7 +387,7 @@ void ad_func_train_next ()
 				if (!E (G->self)->ad_oldenemy)
 					break;
 				// if (self.ad_oldenemy.ad_classtype == ad_CT_PATHCORNER) {
-				if (E (E (G->self)->ad_oldenemy)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
+				if (E (E (G->self)->ad_oldenemy)->ad_classtype == qk::ad_CT_PATHCORNER)
 				{
 					// self.goalentity = self.ad_oldenemy;
 					t1 = QCPP_ADDRESS (G->self, fld::goalentity, 524745);
@@ -418,7 +419,7 @@ s524758:
 	}
 	if (t0 && QF (t1))
 	{
-		qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise1.bits ())), E (G->self)->volume, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->noise1.bits ())), E (G->self)->volume, qk::ATTN_NORM);
 	}
 	// self.ad_finaldest = ad_func_train_origin(self.goalentity);
 	QSETV (OFS_RETURN, qc::ad_func_train_origin (game::self (), Ent (QI (E (G->self)->goalentity.bits ()))));
@@ -439,7 +440,7 @@ s524758:
 	t1 = QCPP_ADDRESS (G->self, fld::ad_movetarget, 524795);
 	QCPP_STOREP (t1, E (G->self)->goalentity);
 	// if (self.ad_classtype == ad_CT_SAWBLADE) {
-	if (E (G->self)->ad_classtype == G->ad_CT_SAWBLADE)
+	if (E (G->self)->ad_classtype == qk::ad_CT_SAWBLADE)
 	{
 		// self.movedir = normalize(self.ad_movetarget.origin - self.ad_movelast.origin);
 		v0 = E (E (G->self)->ad_movetarget)->origin;
@@ -490,7 +491,7 @@ s524758:
 		if (E (G->self)->ad_direction != 0.0f)
 		{
 			// if (self.ad_movetarget.spawnflags & ad_PATHC_BACKLINK)
-			if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+			if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)qk::ad_PATHC_BACKLINK) != 0.0f)
 			{
 				// self.ad_facetarget = self.ad_movetarget.ad_movetarget3;
 				game::self ().set (&qfields::ad_facetarget, E (E (G->self)->ad_movetarget)->ad_movetarget3);
@@ -507,7 +508,7 @@ s524758:
 				if (!E (G->self)->ad_oldenemy)
 					goto s524926;
 				// if (self.ad_oldenemy.ad_classtype == ad_CT_PATHCORNER) {
-				if (E (E (G->self)->ad_oldenemy)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
+				if (E (E (G->self)->ad_oldenemy)->ad_classtype == qk::ad_CT_PATHCORNER)
 				{
 					// self.ad_facetarget = self.ad_oldenemy;
 					game::self ().set (&qfields::ad_facetarget, E (G->self)->ad_oldenemy);
@@ -522,7 +523,7 @@ s524758:
 			// }
 		}
 		// if (self.ad_movetarget.spawnflags & ad_PATHC_TARGET1)
-		if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+		if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)qk::ad_PATHC_TARGET1) != 0.0f)
 		{
 			// self.ad_facetarget = self.ad_movetarget.ad_movetarget;
 			game::self ().set (&qfields::ad_facetarget, E (E (G->self)->ad_movetarget)->ad_movetarget);
@@ -540,7 +541,7 @@ s524758:
 				if (!E (G->self)->ad_oldenemy)
 					break;
 				// if (self.ad_oldenemy.ad_classtype == ad_CT_PATHCORNER) {
-				if (E (E (G->self)->ad_oldenemy)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
+				if (E (E (G->self)->ad_oldenemy)->ad_classtype == qk::ad_CT_PATHCORNER)
 				{
 					// self.ad_facetarget = self.ad_oldenemy;
 					game::self ().set (&qfields::ad_facetarget, E (G->self)->ad_oldenemy);
@@ -578,7 +579,7 @@ s524758:
 			// if (self.ad_movetarget.spawnflags & ad_PATHC_INSTANT) {
 		}
 	}
-	if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (E (G->self)->ad_movetarget)->spawnflags & (int)qk::ad_PATHC_INSTANT) != 0.0f)
 	{
 		// setorigin (self, self.ad_finaldest);
 		bi::setorigin (G->self, E (G->self)->ad_finaldest);
@@ -601,7 +602,7 @@ void ad_func_train_resume ()
 	float ad_pc_dist;
 	int t0;
 	// if (self.goalentity.ad_classtype != ad_CT_PATHCORNER) self.ad_estate_fire();
-	if (E (E (G->self)->goalentity)->ad_classtype != G->ad_PARTICLE_STYLE_BLASTBELT)
+	if (E (E (G->self)->goalentity)->ad_classtype != qk::ad_CT_PATHCORNER)
 	{
 		QCALLD (E (G->self)->ad_estate_fire);
 	}
@@ -613,10 +614,10 @@ void ad_func_train_resume ()
 		// if ( self.sounds > 0) sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
 		if (E (G->self)->sounds > 0.0f)
 		{
-			qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise1.bits ())), E (G->self)->volume, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->noise1.bits ())), E (G->self)->volume, qk::ATTN_NORM);
 		}
 		// if (self.ad_classtype == ad_CT_SAWBLADE) {
-		if (E (G->self)->ad_classtype == G->ad_CT_SAWBLADE)
+		if (E (G->self)->ad_classtype == qk::ad_CT_SAWBLADE)
 		{
 			// if (self.movedir_x > 0 || self.movedir_y > 0 || self.movedir_z > 0)
 			t0 = QI (E (G->self)->movedir.x > 0.0f);
@@ -666,7 +667,7 @@ void ad_func_train_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_train_use);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -676,10 +677,10 @@ void ad_func_train_use ()
 		return;
 	}
 	// if (self.state == ad_STATE_OFF) {
-	if (E (G->self)->state == G->VR_ATT_DAGGER_)
+	if (E (G->self)->state == qk::ad_STATE_OFF)
 	{
 		// self.state = ad_STATE_ON;
-		game::self ().set (&qfields::state, G->TRUE_);
+		game::self ().set (&qfields::state, qk::ad_STATE_ON);
 		// self.ad_estate_fire();
 		QCALLD (E (G->self)->ad_estate_fire);
 	}
@@ -692,12 +693,12 @@ void ad_func_train_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_train_touch);
 	// if (self.ad_estate & ad_ESTATE_OFF) return;
-	if ((float)((int)E (G->self)->ad_estate & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_OFF) != 0.0f)
 	{
 		return;
 	}
 	// if (other.health < 1 || other.takedamage == ad_DAMAGE_NO) return;
-	if (E (G->other)->health < 1.0f || E (G->other)->takedamage == G->cVR_OffHand)
+	if (E (G->other)->health < 1.0f || E (G->other)->takedamage == qk::DAMAGE_NO)
 	{
 		return;
 	}
@@ -709,16 +710,16 @@ void ad_func_train_touch ()
 	// self.ad_attack_finished = time + 0.5;
 	game::self ().set (&qfields::ad_attack_finished, G->time + 0.5f);
 	// if (other.flags & ad_FL_MONSTER)
-	if ((float)((int)E (G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		// ad_T_Damage (other, self, self, other.max_health + 100, ad_DAMARMOR);
-		qc::ad_T_Damage (G->other, G->self, G->self, E (G->other)->max_health + 100.0f, G->TRUE_);
+		qc::ad_T_Damage (G->other, G->self, G->self, E (G->other)->max_health + 100.0f, qk::ad_DAMARMOR);
 		// else
 		// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
 	}
 	else
 	{
-		qc::ad_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, qk::ad_DAMARMOR);
 		// ad_SpawnMeatSpray ( other, other, 250);
 	}
 	qc::ad_SpawnMeatSpray (G->other, G->other, 250.0f);
@@ -784,28 +785,28 @@ void ad_func_train_bmodel_on (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_train_bmodel_on);
 	// if (self.ad_estate == ad_ESTATE_ON) return;
-	if (self->ad_estate == G->TRUE_)
+	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
 	}
 	// if (self.spawnflags & ad_TRAIN_NONSOLID) {
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_TRAIN_NONSOLID) != 0.0f)
 	{
 		// self.movetype = ad_MOVETYPE_PUSH;   // Bmodel interaction
-		self.set (&qfields::movetype, G->AID_PLASMA_);
+		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 		// self.solid = ad_SOLID_TRIGGER;    // No blocking collision
-		self.set (&qfields::solid, G->TRUE_);
+		self.set (&qfields::solid, qk::SOLID_TRIGGER);
 		// else if (self.spawnflags & ad_TRAIN_MODEL) {
 	}
-	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)qk::ad_TRAIN_MODEL) != 0.0f)
 	{
 		// self.movetype = ad_MOVETYPE_NOCLIP;  // Free movement
-		self.set (&qfields::movetype, G->FL_CLIENT_);
+		self.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		// if (self.spawnflags & ad_TRAIN_TOUCH)  // Check for touch damage
-		if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::ad_TRAIN_TOUCH) != 0.0f)
 		{
 			// self.solid = ad_SOLID_TRIGGER;
-			self.set (&qfields::solid, G->TRUE_);
+			self.set (&qfields::solid, qk::SOLID_TRIGGER);
 			// else self.solid = ad_SOLID_NOT;   // No world interaction
 		}
 		else
@@ -817,20 +818,20 @@ void ad_func_train_bmodel_on (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::movetype, G->AID_PLASMA_);
+		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 		// self.solid = ad_SOLID_BSP;     // blocking collision
-		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::solid, qk::SOLID_BSP);
 		// self.ad_estate = ad_ESTATE_ON;     // Switch on entity
 	}
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.state = ad_STATE_ON;      // Start train functions
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::ad_STATE_ON);
 	// setmodel (self, self.mdl);     // Show bmodel/model
 	bi::setmodel (self, self->mdl);
 	// setsize (self, self.mins , self.maxs);  // Use defined size above
 	bi::setsize (self, self->mins, self->maxs);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM); // Stop any sound
-	qc::sound (self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// self.velocity = self.avelocity = '0 0 0'; // reset velocity/rotation
 	self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -855,14 +856,14 @@ void ad_func_train_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_train_off);
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
-	if (self->ad_estate == G->VR_ATT_DAGGER_)
+	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
 	}
 	// self.ad_estate = ad_ESTATE_OFF;   // Switch off entity
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.state = ad_STATE_OFF;    // Stop train functions
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;  // Switch off movement
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;    // No world interaction
@@ -870,7 +871,7 @@ void ad_func_train_off (Ent self)
 	// setmodel (self, "");    // Remove any bmodel/model
 	bi::setmodel (self, qstr::empty);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM); // Stop any sound
-	qc::sound (self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// setorigin(self, self.ad_finaldest); // Instantly move to final destionation
 	bi::setorigin (self, self->ad_finaldest);
 	// self.velocity = self.avelocity = '0 0 0'; // reset velocity/rotation
@@ -887,7 +888,7 @@ void ad_func_train_disable (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_train_disable);
 	// self.state = ad_STATE_OFF;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// };
 }
 
@@ -897,16 +898,16 @@ void ad_func_train_reset ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_train_reset);
 	// if (self.spawnflags & ad_ENT_STARTOFF) return;
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		return;
 	}
 	// ad_func_train_startcorner(); // Reset train back to first corner
 	qc::ad_func_train_startcorner ();
 	// self.ad_estate = ad_ESTATE_OFF; // Switch off entity (make sure on func works)
-	game::self ().set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.state = ad_STATE_OFF;  // Stop train functions
-	game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::state, qk::ad_STATE_OFF);
 	// self.ad_estate_on();   // Switch train back on (reset location)
 	QCALLD (E (G->self)->ad_estate_on);
 	// self.think = ad_SUB_Null;  // Stop any future thinking
@@ -929,7 +930,7 @@ void ad_func_train_blocked ()
 	// self.ad_attack_finished = time + 0.5;
 	game::self ().set (&qfields::ad_attack_finished, G->time + 0.5f);
 	// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
-	qc::ad_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, G->TRUE_);
+	qc::ad_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, qk::ad_DAMARMOR);
 	// };
 }
 
@@ -941,12 +942,12 @@ void ad_func_train_setup ()
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.spawnflags & ad_ENT_STARTOFF) ad_func_train_bmodel_on();
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		qc::ad_func_train_bmodel_on (self);
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
 	t1 = QF (QCPP_ADDRESS (G->self, fld::spawnflags, 525275));
 	QCPP_STOREP (QI (t1), QI (t0));
 	// self.ad_estate_on = ad_func_train_on;  // Reset train on function
@@ -956,9 +957,9 @@ void ad_func_train_setup ()
 	// self.ad_estate_fire = ad_func_train_next; // Move train to next path corner
 	self.set (&qfields::ad_estate_fire, G->ad_func_train_next);
 	// self.state = ad_STATE_OFF;    // Train is OFF, waiting
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// if (self.solid == ad_SOLID_TRIGGER && self.spawnflags & ad_TRAIN_TOUCH)
-	if (self->solid == G->TRUE_ && (float)((int)self->spawnflags & (int)G->FL_CLIENT_))
+	if (self->solid == qk::SOLID_TRIGGER && (float)((int)self->spawnflags & (int)qk::ad_TRAIN_TOUCH))
 	{
 		// self.touch = ad_func_train_touch;
 		self.set (&qfields::touch, G->ad_func_train_touch);
@@ -969,7 +970,7 @@ void ad_func_train_setup ()
 	if (self->ad_movestart)
 	{
 		// if (self.targetname == "" || self.spawnflags & ad_TRAIN_STARTON) {
-		if (QCPP_SEQ (self->targetname, qstr::empty) || (float)((int)self->spawnflags & (int)G->TRUE_))
+		if (QCPP_SEQ (self->targetname, qstr::empty) || (float)((int)self->spawnflags & (int)qk::ad_TRAIN_STARTON))
 		{
 			// self.nextthink = self.ltime + 0.1;
 			self.set (&qfields::nextthink, self->ltime + 0.100000001f);
@@ -1037,11 +1038,11 @@ void ad_func_train ()
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume (game::self (), 1.0f);
 	// self.ad_classtype = ad_CT_FUNCTRAIN;
-	game::self ().set (&qfields::ad_classtype, G->ad_CT_FUNCTRAIN);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_FUNCTRAIN);
 	// self.ad_classgroup = ad_CG_FUNCMOVER;
-	game::self ().set (&qfields::ad_classgroup, G->VR_BAT_MIN_SPEED_);
+	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_FUNCMOVER);
 	// self.state = ad_STATE_OFF;
-	game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::state, qk::ad_STATE_OFF);
 	// self.angles = '0 0 0';
 	game::self ().set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// if (self.speed < 1) self.speed = 100;
@@ -1055,21 +1056,21 @@ void ad_func_train ()
 		game::self ().set (&qfields::dmg, 2.0f);
 	}
 	// if (self.spawnflags & ad_TRAIN_NONSOLID && self.spawnflags & ad_TRAIN_MODEL) {
-	t0 = (float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_);
+	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRAIN_NONSOLID);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRAIN_MODEL);
 	}
 	if (t0 && t1)
 	{
 		// dprint("\b[FUNC_TRAIN]\b Cannot be bmodel AND model!\n");
 		bi::dprint (qstr::cannot_be_bmodel_and_model_nl);
 		// self.spawnflags = self.spawnflags - ad_TRAIN_MODEL;
-		game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - qk::ad_TRAIN_MODEL);
 	}
 	// if ( self.spawnflags & ad_TRAIN_MODEL ) {
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRAIN_MODEL) != 0.0f)
 	{
 		// setmodel (self, self.model);   // Setup bmodel for origin
 		bi::setmodel (G->self, E (G->self)->model);
@@ -1097,7 +1098,7 @@ void ad_func_train ()
 		// if (self.ad_faceangle < 0) self.ad_faceangle = ad_TRUE; // fix errors
 		if (E (G->self)->ad_faceangle < 0.0f)
 		{
-			game::self ().set (&qfields::ad_faceangle, G->TRUE_);
+			game::self ().set (&qfields::ad_faceangle, 1.0f);
 		}
 		// else {
 		// self.mdl = self.model;     // Save bmodel for later
@@ -1106,7 +1107,7 @@ void ad_func_train ()
 	{
 		game::self ().set (&qfields::mdl, E (G->self)->model);
 		// self.ad_bsporigin = ad_TRUE;     // bmodel origin active
-		game::self ().set (&qfields::ad_bsporigin, G->TRUE_);
+		game::self ().set (&qfields::ad_bsporigin, 1.0f);
 		// self.ad_finaldest = self.ad_dest0 = '0 0 0'; // reset/current origin
 		game::self ().set (&qfields::ad_dest0, glm::vec3 (0.0f, 0.0f, 0.0f));
 		game::self ().set (&qfields::ad_finaldest, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -1126,11 +1127,11 @@ void ad_func_train ()
 		game::self ().set (&qfields::spawnflags, 0.0f);
 	}
 	// if (self.spawnflags & ad_TRAIN_STARTON && self.spawnflags & ad_ENT_STARTOFF) {
-	t0 = (float)((int)E (G->self)->spawnflags & (int)G->TRUE_);
+	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_TRAIN_STARTON);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF);
 	}
 	if (t0 && t1)
 	{
@@ -1138,7 +1139,7 @@ void ad_func_train ()
 		bi::dprint (qstr::start_on_off_both_active_nl);
 	}
 	// if (self.spawnflags & ad_TRAIN_REVERSE) self.ad_direction = 1;
-	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_TRAIN_REVERSE) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_direction, 1.0f);
 		// else self.ad_direction = 0;
@@ -1171,7 +1172,7 @@ void ad_func_train ()
 		return;
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF) {
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		// self.ad_estate_use = ad_func_train_setup;
 		game::self ().set (&qfields::ad_estate_use, G->ad_func_train_setup);

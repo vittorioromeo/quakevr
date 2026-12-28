@@ -11,14 +11,7 @@ struct qgv_vr_mg3_lavaman
 	float deathmatch; // 35
 	int _36[6];
 	float killed_monsters; // 42
-	int _43[573];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[16];
-	float AID_LAVA_NAILS_; // 634
-	int _635[38];
-	float SVC_KILLEDMONSTER_; // 673
-	int _674[4174];
+	int _43[4805];
 	float hit_kind; // 4848
 	int _4849[2];
 	float hit_hand; // 4851

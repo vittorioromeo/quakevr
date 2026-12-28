@@ -25,31 +25,9 @@ struct qgv_vr_wpnforcegrab
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[2];
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[2];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[40];
+	int _79[601];
 	game::Str string_null; // 680
-	int _681[227];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[521];
+	int _681[749];
 	float cvarh_developer; // 1430
 	int _1431[1057];
 	float cvarh_vr_enemy_weapon_depleted_loot; // 2488

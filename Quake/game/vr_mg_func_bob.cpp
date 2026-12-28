@@ -1,6 +1,7 @@
 // vr_mg_func_bob.cpp -- the game code of QuakeC's vr_mg_func_bob.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/combat.h"
 #include "gview/vr_mg_func_bob.h"
@@ -101,13 +102,13 @@ void MG_func_bob_think (Ent self)
 	const FnFrame frame (fnum::MG_func_bob_think);
 	glm::vec3 offs, diff;
 	// vector offs = MG_func_bob_GetPositionForAngle(self.avelocity_x * FUNC_BOB_THINKINTERVAL);
-	offs = qc::MG_func_bob_GetPositionForAngle (self, self->avelocity.x * G->VR_MELEE_FREE_GRIP_);
+	offs = qc::MG_func_bob_GetPositionForAngle (self, self->avelocity.x * 0.0500000007f);
 	// vector diff = offs - self.origin;
 	diff = offs - self->origin;
 	// self.velocity = diff * (1/FUNC_BOB_THINKINTERVAL);
 	self.set (&qfields::velocity, diff * 20.0f);
 	// self.nextthink = self.ltime + FUNC_BOB_THINKINTERVAL;
-	self.set (&qfields::nextthink, self->ltime + G->VR_MELEE_FREE_GRIP_);
+	self.set (&qfields::nextthink, self->ltime + 0.0500000007f);
 	// }
 }
 
@@ -196,7 +197,7 @@ void func_bob (Ent self)
 	// self.blocked = MG_func_bob_blocked;
 	self.set (&qfields::blocked, G->MG_func_bob_blocked);
 	// if(self.spawnflags & FUNC_BOB_NONSOLID)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::FUNC_BOB_NONSOLID) != 0.0f)
 	{
 		// self.movetype = MOVETYPE_NONE;
 		self.set (&qfields::movetype, 0.0f);
@@ -207,14 +208,14 @@ void func_bob (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::movetype, G->AID_PLASMA_);
+		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 		// self.solid = SOLID_BSP;
-		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::solid, qk::SOLID_BSP);
 		// setorigin(self, self.origin); // link after setting collision type, even while stopped
 	}
 	bi::setorigin (self, self->origin);
 	// if(self.spawnflags & FUNC_BOB_START_ON)
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::FUNC_BOB_START_ON) != 0.0f)
 	{
 		// MG_func_bob_use();
 		qc::MG_func_bob_use (self);

@@ -15,46 +15,11 @@ struct qgv_ad_ad_ai_explosion
 	glm::vec3 v_right; // 65
 	int _68[6];
 	glm::vec3 trace_plane_normal; // 74
-	int _77[539];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _77[556];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[14];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[13];
-	float IID_LAVA_SUPER_NAILGUN_; // 670
-	int _671[3];
-	float IID_MULTI_ROCKET_; // 674
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[8];
-	float QVR_WPNFLAG_SSG_SPENT_; // 686
-	int _687[6];
-	float MGP_POISE_; // 693
-	float VR_GUARD_NEAR_; // 694
-	int _695[7];
-	float IID_MULTI_ROCKETS_; // 702
-	int _703[2];
-	float IID_EARTHQUAKE_; // 705
-	float IID_V_SPHERE_; // 706
-	float QVR_DECAL_MELEEMARK_; // 707
-	int _708[8];
-	float VR_DUMMY_TYPES_; // 716
-	int _717[1442];
+	int _634[1525];
 	float cvarh_vr_debug_shots; // 2159
-	int _2160[3012];
-	float VR_SHOVE_FRICTION_; // 5172
-	int _5173[3447];
+	int _2160[6460];
 	float vr_ad_blood_sent; // 8620
 	game::Ent vr_ad_blood_watch; // 8621
 	float vr_ad_blood_watched; // 8622
@@ -84,14 +49,7 @@ struct qgv_ad_ad_ai_explosion
 	int ad_SBURST_POISON; // 24966
 	int _24967[1];
 	int ad_SBURST_SMOKE; // 24968
-	int _24969[112];
-	float ad_CG_TEMPENT; // 25081
-	float ad_CG_BREAKABLE; // 25082
-	int _25083[7];
-	float ad_CG_ROBOT; // 25090
-	int _25091[2];
-	float ad_CG_STONE; // 25093
-	int _25094[1044];
+	int _24969[1169];
 	int ad_DPP_TEEXPLODE; // 26138
 	int _26139[1];
 	int ad_DPP_TEPLASMA; // 26140
@@ -102,9 +60,7 @@ struct qgv_ad_ad_ai_explosion
 	int ad_DPP_TEBSMOKE; // 26145
 	int ad_DPP_TEBFLAME; // 26146
 	int ad_DPP_TEBPOISON; // 26147
-	int _26148[222];
-	float ad_MON_BCOLOR_RED; // 26370
-	int _26371[102];
+	int _26148[325];
 	game::Fn ad_SpawnExplosion_think; // 26473
 };
 

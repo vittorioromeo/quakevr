@@ -16,21 +16,9 @@ struct qgv_copper_cu_m_tarbaby
 	float deathmatch; // 35
 	int _36[23];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[6];
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[1];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[47086];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	int _47726[8];
 	float cu_skill; // 47734

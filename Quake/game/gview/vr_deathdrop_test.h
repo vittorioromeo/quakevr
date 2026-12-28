@@ -15,23 +15,9 @@ struct qgv_vr_deathdrop_test
 	int _32[3];
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[579];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[9];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[2];
+	int _37[596];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[38];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[1564];
+	int _634[1607];
 	float cvarh_vr_dm_test; // 2241
 	int _2242[21573];
 	float vr_ddt_uid[8]; // 23815

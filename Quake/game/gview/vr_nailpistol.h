@@ -16,23 +16,7 @@ struct qgv_vr_nailpistol
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[12];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[15];
-	float CONTENT_SKY_; // 653
-	int _654[21];
-	float SVC_TEMPENTITY_; // 675
-	int _676[1483];
+	int _68[2091];
 	float cvarh_vr_debug_shots; // 2159
 	int _2160[98];
 	float cvarh_vr_dmg_lava_nail; // 2258

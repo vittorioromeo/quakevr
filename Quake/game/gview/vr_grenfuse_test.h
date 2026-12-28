@@ -14,27 +14,15 @@ struct qgv_vr_grenfuse_test
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[65];
-	float IID_LAVA_NAILS_; // 700
-	int _701[2030];
+	int _634[2097];
 	float cvarh_vr_grenade_catch; // 2731
 	int _2732[2];
 	float cvarh_vr_grenade_countdown; // 2734
 	int _2735[10];
 	float cvarh_vr_grenfuse_test; // 2745
-	int _2746[3726];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[1723];
+	int _2746[5450];
 	float vr_gren_rearms; // 8196
 	float vr_gren_ticks; // 8197
 	int _8198[43];
@@ -61,7 +49,6 @@ struct qgv_vr_grenfuse_test
 	float vr_gft_tk2; // 17929
 	float vr_gft_grab; // 17930
 	float vr_gft_rearm0; // 17931
-	float VR_GFT_FRAME_; // 17932
 };
 
 #endif

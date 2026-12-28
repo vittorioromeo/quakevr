@@ -16,38 +16,9 @@ struct qgv_vr_ad_items
 	glm::vec3 v_forward; // 59
 	int _62[16];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[4];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[1];
-	float SPAWNFLAG_SF_SILENT_WAKEUP_; // 640
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[1];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[5];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[28];
+	int _634[51];
 	float skill; // 685
 	int _686[744];
 	float cvarh_developer; // 1430
@@ -67,9 +38,7 @@ struct qgv_vr_ad_items
 	game::Fn backpack_think; // 5511
 	int _5512[4];
 	game::Fn SUB_Remove; // 5516
-	int _5517[786];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[5312];
+	int _5517[6099];
 	game::Str vr_button_how; // 11616
 	int _11617[5];
 	game::Fn button_handtouch; // 11622
@@ -100,11 +69,7 @@ struct qgv_vr_ad_items
 	glm::vec3 ad_map_bleedingdmg; // 24103
 	int _24106[90];
 	float ad_cinematic_running; // 24196
-	int _24197[522];
-	float ad_ART_JUMPHEIGHT; // 24719
-	int _24720[86];
-	glm::vec3 ad_DAMAGE_BLEEDING; // 24806
-	int _24809[27];
+	int _24197[639];
 	int ad_SOUND_HEAL05; // 24836
 	int _24837[14];
 	int ad_MODEL_HEAL5; // 24851
@@ -126,12 +91,7 @@ struct qgv_vr_ad_items
 	int ad_SOUND_ARTJUMPBOOTS3B; // 25034
 	int ad_SOUND_ARTJUMPBOOTS3C; // 25035
 	int ad_SOUND_HEARTBEAT; // 25036
-	int _25037[243];
-	float ad_CT_ARTSHARP; // 25280
-	float ad_CT_ARTPIERCE; // 25281
-	int _25282[45];
-	float ad_CT_FUNCBUTTON; // 25327
-	int _25328[1641];
+	int _25037[1932];
 	game::Fn ad_item_touch; // 26969
 	int _26970[42];
 	game::Fn ad_BackpackTouch; // 27012

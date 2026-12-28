@@ -1,6 +1,7 @@
 // vr_mg_hub.cpp -- the game code of QuakeC's vr_mg_hub.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -91,7 +92,7 @@ float MG1_Campaign ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG1_Campaign);
 	// float() MG1_Campaign = { return cvar_hget(cvarh_vr_campaign) == VR_CAMPAIGN_MG1; };
-	return qbi::cvar_hget (G->cvarh_vr_campaign) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	return qbi::cvar_hget (G->cvarh_vr_campaign) == qk::VR_CAMPAIGN_MG1;
 }
 
 // vr_mg_hub.qc:24
@@ -254,7 +255,7 @@ void MG1_sigil_touch ()
 	// centerprint(other, self.netname);
 	qc::centerprint (G->other, Str (QI (E (G->self)->netname.bits ())));
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT; self.model = string_null;
@@ -412,7 +413,7 @@ void MG1_ElectrodePressed (Ent self)
 	const FnFrame frame (fnum::MG1_ElectrodePressed);
 	int t;
 	// self.MG1_electrode_pressed = TRUE;
-	self.set (&qfields::MG1_electrode_pressed, G->TRUE_);
+	self.set (&qfields::MG1_electrode_pressed, 1.0f);
 	// self.touch = SUB_Null; self.handtouch = SUB_Null; self.vr_wpntouch = SUB_Null;
 	self.set (&qfields::touch, G->SUB_Null);
 	self.set (&qfields::handtouch, G->SUB_Null);
@@ -505,7 +506,7 @@ void mge2m2_rune_egg_opener_use ()
 			game::self ().set (&qfields::pos1, E (G->self)->origin);
 			// self.pos2 = self.pos1 + self.movedir; self.state = STATE_BOTTOM; self.speed = 500;
 			game::self ().set (&qfields::pos2, E (G->self)->pos1 + E (G->self)->movedir);
-			game::self ().set (&qfields::state, G->TRUE_);
+			game::self ().set (&qfields::state, qk::STATE_BOTTOM);
 			game::self ().set (&qfields::speed, 500.0f);
 			// self.noise1 = "doors/drclos4.wav"; self.noise2 = "doors/doormv1.wav";
 			game::self ().set (&qfields::noise1, qstr::doors_drclos4_wav);
@@ -621,17 +622,17 @@ void misc_rune_indicator (Ent self)
 		return;
 	}
 	// float active = self.spawnflags & MG1_RUNE_INDICATOR_ACTIVE ? TRUE : FALSE;
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::MG1_RUNE_INDICATOR_ACTIVE) != 0.0f)
 	{
-		ternary = G->TRUE_;
+		ternary = 1.0f;
 	}
 	else
 	{
-		ternary = G->cVR_OffHand;
+		ternary = 0.0f;
 	}
 	active = ternary;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & MG1_RUNE_INDICATOR_ACTIVE);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::MG1_RUNE_INDICATOR_ACTIVE);
 	self.set (&qfields::spawnflags, t0);
 	// if (!self.spawnflags)
 	if (!QI (self->spawnflags))

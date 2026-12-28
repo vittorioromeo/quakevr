@@ -1,6 +1,7 @@
 // rogue_elevatr.cpp -- the game code of QuakeC's rogue_elevatr.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -65,7 +66,7 @@ void elvtr_button_wait ()
 	// ELV_BUTN_DIR = 0;
 	G->ELV_BUTN_DIR_ = 0.0f;
 	// if(self.spawnflags & ELVTR_DOWN)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ELVTR_DOWN) != 0.0f)
 	{
 		// ELV_BUTN_DIR = -1;
 		G->ELV_BUTN_DIR_ = -1.0f;
@@ -98,7 +99,7 @@ void elvtr_button_done (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::elvtr_button_done);
 	// self.state = STATE_BOTTOM;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// };
 }
 
@@ -117,7 +118,7 @@ void elvtr_button_return (Ent self)
 	if (self->health != 0.0f)
 	{
 		// self.takedamage = DAMAGE_YES;    // can be shot again
-		self.set (&qfields::takedamage, G->TRUE_);
+		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	}
 	// };
 }
@@ -135,15 +136,15 @@ void elvtr_button_fire (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::elvtr_button_fire);
 	// if(self.state == STATE_UP || self.state == STATE_TOP)
-	if (self->state == G->VR_ATT_DAGGER_ || self->state == G->cVR_OffHand)
+	if (self->state == qk::STATE_UP || self->state == qk::STATE_TOP)
 	{
 		// return;
 		return;
 	}
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_UP;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::STATE_UP);
 	// SUB_CalcMove (self.pos2, self.speed, elvtr_button_wait);
 	qc::SUB_CalcMove (self, self->pos2, self->speed, G->elvtr_button_wait);
 	// };
@@ -268,9 +269,9 @@ void func_elvtr_button (Ent self)
 	// SetMovedir ();
 	qc::SetMovedir (self);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// self.blocked = elvtr_button_blocked;
@@ -285,7 +286,7 @@ void func_elvtr_button (Ent self)
 		// self.th_die = elvtr_button_killed;
 		self.set (&qfields::th_die, G->elvtr_button_killed);
 		// self.takedamage = DAMAGE_YES;
-		self.set (&qfields::takedamage, G->TRUE_);
+		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// else
 		// self.touch = elvtr_button_touch;
 	}
@@ -312,7 +313,7 @@ void func_elvtr_button (Ent self)
 		self.set (&qfields::lip, 4.0f);
 	}
 	// self.state = STATE_BOTTOM;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// self.pos2 = self.pos1 + self.movedir*(fabs(self.movedir*self.size) - self.lip);

@@ -16,23 +16,13 @@ struct qgv_vr_playerplates_test
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[4];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[9];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[123];
+	int _634[128];
 	int ITEM_NAME_ARMOR1_; // 762
 	int _763[1];
 	int ITEM_NAME_ARMORINV_; // 764
-	int _765[464];
-	float QVR_ARMOR_HALF_; // 1229
-	int _1230[211];
+	int _765[676];
 	float cvarh_scratch1; // 1441
 	float cvarh_scratch2; // 1442
 	int _1443[104];

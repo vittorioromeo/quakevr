@@ -28,42 +28,15 @@ struct qgv_vr_mg3_test
 	float parm54; // 133
 	float parm55; // 134
 	float parm56; // 135
-	int _136[480];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[4];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _136[497];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[9];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	float CONTENT_SOLID_; // 649
-	int _650[1];
-	float CONTENT_SLIME_; // 651
-	float CONTENT_LAVA_; // 652
-	int _653[27];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682
 	int _683[2];
 	float skill; // 685
-	int _686[2];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[756];
+	int _686[759];
 	float cvarh_skill; // 1445
 	int _1446[582];
 	float cvarh_vr_campaign; // 2028

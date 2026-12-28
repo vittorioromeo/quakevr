@@ -1,6 +1,7 @@
 // hip_expl.cpp -- the game code of QuakeC's hip_expl.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -72,21 +73,21 @@ void exploder_fire ()
 	if (E (G->self)->dmg < 120.0f)
 	{
 		// sound(self , CHAN_AUTO, "misc/shortexp.wav", self.volume, self.speed);
-		qc::sound (G->self, G->cVR_OffHand, qstr::misc_shortexp_wav, E (G->self)->volume, E (G->self)->speed);
+		qc::sound (G->self, qk::CHAN_AUTO, qstr::misc_shortexp_wav, E (G->self)->volume, E (G->self)->speed);
 		// else
 		// sound(self , CHAN_AUTO, "misc/longexpl.wav", self.volume, self.speed);
 	}
 	else
 	{
-		qc::sound (G->self, G->cVR_OffHand, qstr::misc_longexpl_wav, E (G->self)->volume, E (G->self)->speed);
+		qc::sound (G->self, qk::CHAN_AUTO, qstr::misc_longexpl_wav, E (G->self)->volume, E (G->self)->speed);
 		// T_RadiusDamage(self, self.owner, self.dmg, other);
 	}
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg, G->other);
 	// if(self.spawnflags & USE_PARTICLES)
-	if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::USE_PARTICLES) != 0.0f)
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
@@ -224,14 +225,14 @@ void multi_exploder_fire ()
 	t1 = t1 + (F (OFS_RETURN) * (E (G->self)->absmax.z - E (G->self)->absmin.z));
 	QSETF (expl, fld::origin_z, 366968, t1);
 	// sound(expl , CHAN_VOICE, "misc/shortexp.wav", self.volume, self.speed);
-	qc::sound (Ent (expl), G->VR_ATT_DAGGER_, qstr::misc_shortexp_wav, E (G->self)->volume, E (G->self)->speed);
+	qc::sound (Ent (expl), qk::CHAN_VOICE, qstr::misc_shortexp_wav, E (G->self)->volume, E (G->self)->speed);
 	// T_RadiusDamage(expl, self.owner, self.dmg, other);
 	qc::T_RadiusDamage (Ent (expl), Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg, G->other);
 	// if(self.spawnflags & USE_PARTICLES)
-	if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::USE_PARTICLES) != 0.0f)
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, expl.origin);

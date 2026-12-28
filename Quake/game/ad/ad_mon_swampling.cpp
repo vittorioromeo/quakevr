@@ -1,6 +1,7 @@
 // ad_mon_swampling.cpp -- the game code of QuakeC's ad/ad_mon_swampling.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon_swampling.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -200,10 +201,10 @@ void ad_swampling_runpause ()
 		QCALLD (E (G->self)->ad_th_run);
 	}
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->cVR_OffHand);
+	F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
 	game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) self.ad_th_run();
-	if (E (G->self)->ad_enemydist < G->VR_HANDGUARD_MAIN_)
+	if (E (G->self)->ad_enemydist < qk::ad_MONAI_RUNPAUSE)
 	{
 		QCALLD (E (G->self)->ad_th_run);
 	}
@@ -232,7 +233,7 @@ void ad_swampling_checkpause (float ad_dist)
 	// ad_ai_run(ad_dist + self.ad_movespeed);
 	qc::ad_ai_run (ad_dist + E (G->self)->ad_movespeed);
 	// if (self.ad_enemydist < ad_MONAI_RUNPAUSE) return; // Too close
-	if (E (G->self)->ad_enemydist < G->VR_HANDGUARD_MAIN_)
+	if (E (G->self)->ad_enemydist < qk::ad_MONAI_RUNPAUSE)
 	{
 		return;
 	}
@@ -284,11 +285,11 @@ void ad_swampling_spitacid (Ent self, float ad_sideang)
 		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// if (ad_sideang < 0) sound (self, ad_CHAN_WEAPON, "swampling/spit4.wav", 1, ad_ATTN_NORM);
 	if (ad_sideang < 0.0f)
 	{
-		qc::sound (self, G->TRUE_, qstr::swampling_spit4_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::swampling_spit4_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
@@ -302,11 +303,11 @@ void ad_swampling_spitacid (Ent self, float ad_sideang)
 	// makevectors (ad_ang);
 	bi::makevectors (ad_ang);
 	// ad_dir = (v_forward + (v_right * ad_sideang)) * ad_SPEED_SWAMPLING;
-	ad_dir = (G->v_forward + (G->v_right * ad_sideang)) * G->VR_TRAILER_CLEAN_RADIUS_;
+	ad_dir = (G->v_forward + (G->v_right * ad_sideang)) * qk::ad_SPEED_SWAMPLING;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand);
+	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_SWAMP);
-	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_SWAMP);
+	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_SWAMP);
 	// };
 }
 
@@ -318,7 +319,7 @@ static void ad_swampling_spit1_act (Ent self)
 	qc::ad_ai_face (self);
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, ad_SPEED_SWAMPLING); };
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, G->IID_LAVA_NAILGUN_, self->origin, E (self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
+	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, E (self->enemy)->origin, qk::ad_SPEED_SWAMPLING));
 }
 
 // ad/ad_mon_swampling.qc:163
@@ -329,7 +330,7 @@ static void ad_swampling_spit2_act (Ent self)
 	qc::ad_ai_face (self);
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_SWAMPLING); };
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
+	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, qk::ad_SPEED_SWAMPLING));
 }
 
 // ad/ad_mon_swampling.qc:165
@@ -340,7 +341,7 @@ static void ad_swampling_spit3_act (Ent self)
 	qc::ad_ai_face (self);
 	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_SWAMPLING); };
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, G->VR_TRAILER_CLEAN_RADIUS_));
+	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, qk::ad_SPEED_SWAMPLING));
 }
 
 // ad/ad_mon_swampling.qc:167
@@ -350,7 +351,7 @@ static void ad_swampling_spit4_act (Ent self)
 	// void() ad_swampling_spit4 = [ $bite2, ad_swampling_spit5 ] {
 	bool t0;
 	// if (VR_AimCone_Wait(ad_swampling_spit4, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_swampling_spit4, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->ad_swampling_spit4, qk::VR_AIM_WIDE) != 0.0f;
 	if (t0)
 	{
 		return;
@@ -381,9 +382,9 @@ void ad_swampling_melee ()
 	// ad_ai_damagebreakable(10);        // Damage any breakables
 	qc::ad_ai_damagebreakable (10.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEESWAMPLING,ad_FALSE), ad_FALSE, ad_FALSE)) return; // Too far away // AD support: reach and melee arc (fight.qc
-	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), G->VR_MELEE_TIPJUMP_, G->cVR_OffHand);
-	F (OFS_PARM1) = G->cVR_OffHand;
-	F (OFS_PARM2) = G->cVR_OffHand;
+	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESWAMPLING, 0.0f);
+	F (OFS_PARM1) = 0.0f;
+	F (OFS_PARM2) = 0.0f;
 	QCPP_CALL (586003, 3, qct::VR_MeleeBlow);
 	if (!QI (F (OFS_RETURN)))
 	{
@@ -398,12 +399,12 @@ void ad_swampling_melee ()
 	t0 = QI (qbi::random () < 0.5f);
 	if (t0)
 	{
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::swampling_attackmunch_wav, G->TRUE_, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::swampling_attackmunch_wav, 1.0f, 1.0f);
 		// else sound(self, ad_CHAN_VOICE, "swampling/attacktear.wav", ad_TRUE, ad_TRUE);
 	}
 	else
 	{
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::swampling_attacktear_wav, G->TRUE_, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::swampling_attacktear_wav, 1.0f, 1.0f);
 		// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 	}
 	if (E (G->self)->ad_poisonous != 0.0f)
@@ -421,7 +422,7 @@ void ad_swampling_melee ()
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
 	qc::ad_spawn_touchblood (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 	// };
@@ -434,7 +435,7 @@ static void ad_swampling_bite6_act (Ent self)
 	// void() ad_swampling_bite6 =[ $bite6, ad_swampling_bite7 ] {
 	float t0, t1;
 	// if (ad_ai_checkmelee(ad_MONAI_MELEESWAMPLING,ad_FALSE) && self.enemy.health > 0) self.think = ad_swampling_bite2;};
-	t0 = qc::ad_ai_checkmelee (self, G->VR_MELEE_TIPJUMP_, G->cVR_OffHand);
+	t0 = qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESWAMPLING, 0.0f);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -479,7 +480,7 @@ void ad_swampling_JumpTouch ()
 			t0 = 5.0f * qbi::random ();
 			ad_ldmg = 5.0f + t0;
 			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
-			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, G->TRUE_);
+			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 			// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
 			qc::ad_spawn_touchblood (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_ldmg * 3.0f);
 		}
@@ -494,7 +495,7 @@ void ad_swampling_JumpTouch ()
 	if (!QI (t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
-		if ((float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// if (self.count < 2)  self.think = self.ad_th_jump;
 			if (E (G->self)->count < 2.0f)
@@ -515,7 +516,7 @@ static void ad_swampling_leap1_act (Ent self)
 	// void() ad_swampling_leap1 =[ $jump1, ad_swampling_leap2 ] {ad_ai_face();
 	qc::ad_ai_face (self);
 	// self.jump_flag = time + ad_MONAI_JUMPTIMEOUT; // Stop jumping so much
-	self.set (&qfields::jump_flag, G->time + G->VR_ATT_DAGGER_);
+	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPTIMEOUT);
 	// ad_monster_idle_sound();
 	qc::ad_monster_idle_sound (self);
 	// };
@@ -531,7 +532,7 @@ static void ad_swampling_leap3_act (Ent self)
 	// ad_ai_face();
 	qc::ad_ai_face (self);
 	// self.jump_flag = time + ad_MONAI_JUMPTIMEOUT; // Stop jumping so much
-	self.set (&qfields::jump_flag, G->time + G->VR_ATT_DAGGER_);
+	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPTIMEOUT);
 	// self.touch = ad_swampling_JumpTouch;
 	self.set (&qfields::touch, G->ad_swampling_JumpTouch);
 	// makevectors (self.angles);
@@ -543,7 +544,7 @@ static void ad_swampling_leap3_act (Ent self)
 	// self.origin_z = self.origin_z + 4;
 	QSETF (self, fld::origin_z, 586176, self->origin.z + 4.0f);
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
+	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
 	self.set (&qfields::flags, t0);
 	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
@@ -587,10 +588,10 @@ void ad_swampling_droptouch (Ent self)
 	if (!QI (t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
-		if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
+		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.flags = self.flags - ad_FL_ONGROUND;
-			self.set (&qfields::flags, self->flags - G->FL_ONGROUND_);
+			self.set (&qfields::flags, self->flags - qk::FL_ONGROUND);
 			// self.origin_z = self.origin_z + 8;
 			QSETF (self, fld::origin_z, 586257, self->origin.z + 8.0f);
 			// setorigin(self, self.origin); // raise up
@@ -608,7 +609,7 @@ void ad_swampling_droptouch (Ent self)
 	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// self.view_ofs = '0 0 0';
@@ -618,9 +619,9 @@ void ad_swampling_droptouch (Ent self)
 	// self.touch = ad_SUB_Null;   // No more jump touching
 	self.set (&qfields::touch, G->ad_SUB_Null);
 	// ad_FoundHuntTarget(ad_TRUE);   // Setup goals and warn other monsters
-	qc::ad_FoundHuntTarget (self, G->TRUE_);
+	qc::ad_FoundHuntTarget (self, 1.0f);
 	// if (self.enemy.flags & ad_FL_CLIENT) ad_monster_sightsound();
-	if ((float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		qc::ad_monster_sightsound (self);
 	}
@@ -635,7 +636,7 @@ void ad_swampling_droptouch (Ent self)
 	// self.ad_th_melee = ad_swampling_bite1;
 	self.set (&qfields::ad_th_melee, G->ad_swampling_bite1);
 	// if (self.spawnflags & ad_MON_SWAMPLING_LARGE) self.ad_th_missile = ad_swampling_spit1;
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SWAMPLING_LARGE) != 0.0f)
 	{
 		self.set (&qfields::ad_th_missile, G->ad_swampling_spit1);
 		// else self.ad_th_jump = ad_swampling_leap1;
@@ -688,12 +689,12 @@ void ad_swampling_wakeup (Ent self)
 	self.set (&qfields::ad_th_run, G->ad_SUB_Null);
 	self.set (&qfields::ad_th_walk, G->ad_SUB_Null);
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_SWAMPLING_CEILING);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_SWAMPLING_CEILING);
 	self.set (&qfields::spawnflags, t0);
 	// self.flags = ad_FL_MONSTER;   // reset flags
-	self.set (&qfields::flags, G->FL_MONSTER_);
+	self.set (&qfields::flags, qk::FL_MONSTER);
 	// if (ad_engine == ad_ENG_FITZ) self.origin_z = self.origin_z - 8;
-	if (G->ad_engine == G->TRUE_)
+	if (G->ad_engine == qk::ad_ENG_FITZ)
 	{
 		QSETF (self, fld::origin_z, 586368, self->origin.z - 8.0f);
 		// else self.origin_z = self.origin_z - 32; // Unstick from ceiling
@@ -705,13 +706,13 @@ void ad_swampling_wakeup (Ent self)
 	}
 	bi::setorigin (self, self->origin);
 	// self.movetype = ad_MOVETYPE_TOSS;  // Affected by gravity
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.ad_attack_timer = time + 1;  // Stuck timer
 	self.set (&qfields::ad_attack_timer, G->time + 1.0f);
 	// self.ad_classmove = ad_MON_MOVEWALK;  // Back to walking/running
-	self.set (&qfields::ad_classmove, G->TRUE_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// self.ad_pain_finished = time + 1.5; // No pain
 	self.set (&qfields::ad_pain_finished, G->time + 1.5f);
 	// ad_SUB_AttackFinished(2 + random()); // No attacking
@@ -754,7 +755,7 @@ static void ad_swampling_grow10_act (Ent self)
 	// void() ad_swampling_grow10= [ $grow10, ad_swampling_run1 ] {
 	float t0;
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
-	if (bi::pointcontents (self->origin) == G->CONTENT_SOLID_)
+	if (bi::pointcontents (self->origin) == qk::CONTENT_SOLID)
 	{
 		// self.health = self.ad_gibhealth;
 		self.set (&qfields::health, self->ad_gibhealth);
@@ -767,7 +768,7 @@ static void ad_swampling_grow10_act (Ent self)
 	t0 = self->angles.y + self->lefty;
 	QSETF (G->self, fld::angles_y, 586457, t0);
 	// ad_FoundHuntTarget(ad_TRUE);
-	qc::ad_FoundHuntTarget (self, G->TRUE_);
+	qc::ad_FoundHuntTarget (self, 1.0f);
 	// self.ad_th_stand = ad_swampling_idle1;
 	self.set (&qfields::ad_th_stand, G->ad_swampling_idle1);
 	// self.ad_th_walk = ad_swampling_walk1;
@@ -779,7 +780,7 @@ static void ad_swampling_grow10_act (Ent self)
 	// self.ad_th_melee = ad_swampling_bite1;
 	self.set (&qfields::ad_th_melee, G->ad_swampling_bite1);
 	// if (self.spawnflags & ad_MON_SWAMPLING_LARGE) self.ad_th_missile = ad_swampling_spit1;
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SWAMPLING_LARGE) != 0.0f)
 	{
 		self.set (&qfields::ad_th_missile, G->ad_swampling_spit1);
 		// };
@@ -826,7 +827,7 @@ void ad_swampling_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_swampling_pain);
 	// if (self.spawnflags & ad_MON_SWAMPLING_CEILING) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SWAMPLING_CEILING) != 0.0f)
 	{
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
@@ -841,7 +842,7 @@ void ad_swampling_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 		// self.ad_pain_finished = time + 1;
 		self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 		// if (self.ad_pain_check == 1) ad_swampling_pain1();
@@ -872,12 +873,12 @@ void ad_swampling_die ()
 	const FnFrame frame (fnum::ad_swampling_die);
 	int t0;
 	// self.max_health = ad_MON_NOGIBVELOCITY;
-	game::self ().set (&qfields::max_health, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+	game::self ().set (&qfields::max_health, qk::ad_MON_NOGIBVELOCITY);
 	// if (self.spawnflags & ad_MON_SWAMPLING_CEILING)
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SWAMPLING_CEILING) != 0.0f)
 	{
 		// self.ad_gibondeath = ad_TRUE;
-		game::self ().set (&qfields::ad_gibondeath, G->TRUE_);
+		game::self ().set (&qfields::ad_gibondeath, 1.0f);
 	}
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
@@ -885,7 +886,7 @@ void ad_swampling_die ()
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "swampling/death.wav", 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::swampling_death_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::swampling_death_wav, 1.0f, qk::ATTN_NORM);
 		// if (random() < 0.6) ad_swampling_die1();
 		t0 = QI (qbi::random () < 0.600000024f);
 		if (t0)
@@ -909,12 +910,12 @@ void ad_monster_swampling ()
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (self.spawnflags & ad_MON_SWAMPLING_LARGE) {
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SWAMPLING_LARGE) != 0.0f)
 	{
 		// self.mdl = "progs/mon_swamplingp.mdl";
 		self.set (&qfields::mdl, qstr::progs_mon_swamplingp_mdl);
@@ -974,7 +975,7 @@ void ad_monster_swampling ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TINY;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, G->TRUE_);
+		self.set (&qfields::ad_bboxtype, 1.0f);
 	}
 	// self.ad_gibbed = ad_FALSE;
 	self.set (&qfields::ad_gibbed, 0.0f);
@@ -983,9 +984,9 @@ void ad_monster_swampling ()
 	// self.ad_steptype = ad_FS_TYPELIGHT;
 	self.set (&qfields::ad_steptype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.ad_pain_longanim = ad_TRUE;   // can be chopped with shadow axe
-	self.set (&qfields::ad_pain_longanim, G->TRUE_);
+	self.set (&qfields::ad_pain_longanim, 1.0f);
 	// self.ad_blockudeath = ad_TRUE;   // No humanoid death sound
-	self.set (&qfields::ad_blockudeath, G->TRUE_);
+	self.set (&qfields::ad_blockudeath, 1.0f);
 	// self.ad_meleeoffset = '20 0 0';  // Bite attack offset
 	self.set (&qfields::ad_meleeoffset, glm::vec3 (20.0f, 0.0f, 0.0f));
 	// self.ad_attack_offset = '14 0 8';  // Used by large swampling, at jaws
@@ -993,7 +994,7 @@ void ad_monster_swampling ()
 	// self.ad_movespeed = 1;     // Can never be a turret
 	self.set (&qfields::ad_movespeed, 1.0f);
 	// self.ad_poisonous = ad_TRUE;    // Always poisonous
-	self.set (&qfields::ad_poisonous, G->TRUE_);
+	self.set (&qfields::ad_poisonous, 1.0f);
 	// self.ad_deathstring = " was bitten by a Swampling\n";
 	self.set (&qfields::ad_deathstring, qstr::was_bitten_by_a_swampling_nl);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
@@ -1009,13 +1010,13 @@ void ad_monster_swampling ()
 	// self.ad_th_die = ad_swampling_die;
 	self.set (&qfields::ad_th_die, G->ad_swampling_die);
 	// self.ad_classtype = ad_CT_MONSWAMPLING;
-	self.set (&qfields::ad_classtype, G->ad_CT_MONSWAMPLING);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MONSWAMPLING);
 	// self.ad_classgroup = ad_CG_SPIDER;
-	self.set (&qfields::ad_classgroup, G->ad_CG_SPIDER);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_SPIDER);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	self.set (&qfields::ad_classmove, G->TRUE_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// if (self.spawnflags & ad_MON_SWAMPLING_LARGE) {
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SWAMPLING_LARGE) != 0.0f)
 	{
 		// if (self.health < 1) self.health = 60;
 		if (self->health < 1.0f)
@@ -1050,22 +1051,22 @@ void ad_monster_swampling ()
 		// if (self.ad_jumprange_x <= 0) self.ad_jumprange_x = ad_MONAI_JUMPSWAMPLINGNEAR;
 		if (self->ad_jumprange.x <= 0.0f)
 		{
-			QSETF (G->self, fld::ad_jumprange_x, 586743, G->VR_TD_FROM_);
+			QSETF (G->self, fld::ad_jumprange_x, 586743, qk::ad_MONAI_JUMPSWAMPLINGNEAR);
 		}
 		// if (self.ad_jumprange_y <= self.ad_jumprange_x) self.ad_jumprange_y = ad_MONAI_JUMPSWAMPLINGFAR;
 		if (self->ad_jumprange.y <= self->ad_jumprange.x)
 		{
-			QSETF (G->self, fld::ad_jumprange_y, 586749, G->MAX_CHARMER_DISTANCE_);
+			QSETF (G->self, fld::ad_jumprange_y, 586749, qk::ad_MONAI_JUMPSWAMPLINGFAR);
 		}
 		// if (self.ad_dangle) {
 	}
 	if (self->ad_dangle != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags | ad_MON_SWAMPLING_CEILING;
-		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_SWAMPLING_CEILING));
 	}
 	// if (self.spawnflags & ad_MON_SWAMPLING_CEILING) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SWAMPLING_CEILING) != 0.0f)
 	{
 		// self.ad_th_stand = self.ad_th_walk = ad_swampling_idleup1;
 		self.set (&qfields::ad_th_walk, G->ad_swampling_idleup1);
@@ -1117,7 +1118,7 @@ static constexpr game::Frame frames_ad_mon_swampling[] = {
 
 	// ad/ad_mon_swampling.qc:55
 	{fnum::ad_swampling_walk1, 34, fnum::ad_swampling_walk2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_walk (4.0f); }}, // $walk1
-	{fnum::ad_swampling_walk2, 35, fnum::ad_swampling_walk3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (3.0f); }}, // $walk2
+	{fnum::ad_swampling_walk2, 35, fnum::ad_swampling_walk3, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (3.0f); }}, // $walk2
 	{fnum::ad_swampling_walk3, 36, fnum::ad_swampling_walk4, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk3
 	{fnum::ad_swampling_walk4, 37, fnum::ad_swampling_walk5, [] (Ent) { qc::ad_ai_walk (5.0f); }}, // $walk4
 	{fnum::ad_swampling_walk5, 38, fnum::ad_swampling_walk1, [] (Ent) { qc::ad_ai_walk (5.0f); }}, // $walk5
@@ -1139,11 +1140,11 @@ static constexpr game::Frame frames_ad_mon_swampling[] = {
 
 	// ad/ad_mon_swampling.qc:110
 	{fnum::ad_swampling_run1, 39, fnum::ad_swampling_run2, ad_swampling_run1_act}, // $run1
-	{fnum::ad_swampling_run2, 40, fnum::ad_swampling_run3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_swampling_checkpause (6.0f); }}, // $run2
+	{fnum::ad_swampling_run2, 40, fnum::ad_swampling_run3, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_swampling_checkpause (6.0f); }}, // $run2
 	{fnum::ad_swampling_run3, 41, fnum::ad_swampling_run4, [] (Ent) { qc::ad_swampling_checkpause (8.0f); }}, // $run3
 	{fnum::ad_swampling_run4, 42, fnum::ad_swampling_run5, [] (Ent) { qc::ad_swampling_checkpause (10.0f); }}, // $run4
 	{fnum::ad_swampling_run5, 39, fnum::ad_swampling_run6, [] (Ent) { qc::ad_swampling_checkpause (8.0f); }}, // $run1
-	{fnum::ad_swampling_run6, 40, fnum::ad_swampling_run7, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_swampling_checkpause (6.0f); }}, // $run2
+	{fnum::ad_swampling_run6, 40, fnum::ad_swampling_run7, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_swampling_checkpause (6.0f); }}, // $run2
 	{fnum::ad_swampling_run7, 41, fnum::ad_swampling_run8, [] (Ent) { qc::ad_swampling_checkpause (8.0f); }}, // $run3
 	{fnum::ad_swampling_run8, 42, fnum::ad_swampling_run1, [] (Ent) { qc::ad_swampling_checkpause (10.0f); }}, // $run4
 
@@ -1181,8 +1182,8 @@ static constexpr game::Frame frames_ad_mon_swampling[] = {
 	{fnum::ad_swampling_leap4, 46, fnum::ad_swampling_leap5}, // $jump4
 	{fnum::ad_swampling_leap5, 47, fnum::ad_swampling_leap6}, // $jump5
 	{fnum::ad_swampling_leap6, 48, fnum::ad_swampling_leap7, ad_swampling_leap6_act}, // $jump6
-	{fnum::ad_swampling_leap7, 45, fnum::ad_swampling_leap8, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $jump3
-	{fnum::ad_swampling_leap8, 44, fnum::ad_swampling_leap9, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $jump2
+	{fnum::ad_swampling_leap7, 45, fnum::ad_swampling_leap8, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); }}, // $jump3
+	{fnum::ad_swampling_leap8, 44, fnum::ad_swampling_leap9, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); }}, // $jump2
 	{fnum::ad_swampling_leap9, 43, fnum::ad_swampling_run1, [] (Ent self) { qc::ad_ai_resetangles (self); }}, // $jump1
 
 	// ad/ad_mon_swampling.qc:295

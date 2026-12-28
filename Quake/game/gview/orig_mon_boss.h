@@ -22,23 +22,9 @@ struct qgv_orig_mon_boss
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[13];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[3];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[15];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[16];
-	float SVC_KILLEDMONSTER_; // 673
-	int _674[1];
-	float SVC_TEMPENTITY_; // 675
-	int _676[6];
+	int _634[48];
 	game::Ent activator; // 682
 	int _683[2];
 	float skill; // 685

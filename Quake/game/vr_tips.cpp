@@ -1,6 +1,7 @@
 // vr_tips.cpp -- the game code of QuakeC's vr_tips.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "gview/vr_tips.h"
 #include "game_fields.h"
@@ -109,19 +110,19 @@ float VR_Tip_Flags (Ent xTip)
 	if ((float)((int)E (xTip)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// flags = flags + QVR_TIP_REPEAT;
-		flags = flags + G->TRUE_;
+		flags = flags + qk::QVR_TIP_REPEAT;
 	}
 	// if(xTip.spawnflags & 2)
 	if ((float)((int)E (xTip)->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// flags = flags + QVR_TIP_HOLOGRAM;
-		flags = flags + G->VR_ATT_DAGGER_;
+		flags = flags + qk::QVR_TIP_HOLOGRAM;
 	}
 	// if(xTip.spawnflags & 4)
 	if ((float)((int)E (xTip)->spawnflags & (int)4.0f) != 0.0f)
 	{
 		// flags = flags + QVR_TIP_ANYANGLE;
-		flags = flags + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		flags = flags + qk::QVR_TIP_ANYANGLE;
 	}
 	// OFF, HEADSET (tipcut): tips::Off, tips::VrOnly
 	if ((float)((int)E (xTip)->spawnflags & 32) != 0.0f)
@@ -142,7 +143,7 @@ float VR_Tip_Flags (Ent xTip)
 	if (t0 && t1)
 	{
 		// flags = flags + QVR_TIP_WAITING;
-		flags = flags + G->FL_CLIENT_;
+		flags = flags + qk::QVR_TIP_WAITING;
 	}
 	// return flags;
 	return flags;
@@ -160,7 +161,7 @@ void VR_Tip_Use (Ent self)
 		return;
 	}
 	// self.tip_on = TRUE;
-	self.set (&qfields::tip_on, G->TRUE_);
+	self.set (&qfields::tip_on, 1.0f);
 	// vr_tip_setflags(self.tiphandle, VR_Tip_Flags(self));
 	F (OFS_RETURN) = qc::VR_Tip_Flags (self);
 	bi::vr_tip_setflags (self->tiphandle, F (OFS_RETURN));
@@ -187,7 +188,7 @@ void VR_Tips_Grabbed (Ent xThing)
 		return;
 	}
 	// xThing.tip_grabbed = TRUE;
-	xThing.set (&qfields::tip_grabbed, G->TRUE_);
+	xThing.set (&qfields::tip_grabbed, 1.0f);
 	// entity oself = self;
 	oself = G->self.ofs ();
 	// for(entity e = find(world, classname, "func_vr_tip"); e; e = find(e, classname, "func_vr_tip"))
@@ -198,7 +199,7 @@ void VR_Tips_Grabbed (Ent xThing)
 		if (!e)
 			break;
 		// if((e.spawnflags & VR_TIP_GRABBED) && !e.tip_on && e.target == xThing.targetname)
-		t0 = (float)((int)E (e)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		t0 = (float)((int)E (e)->spawnflags & (int)qk::VR_TIP_GRABBED);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -249,7 +250,7 @@ void VR_Tips_Reapply ()
 		}
 		else
 		{
-			if ((float)((int)E (e)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+			if ((float)((int)E (e)->spawnflags & (int)qk::VR_TIP_GRABBED) != 0.0f)
 			{
 				// entity t = VR_Tip_FollowTarget(e);
 				t = qc::VR_Tip_FollowTarget (Ent (e)).ofs ();
@@ -340,7 +341,7 @@ void func_vr_tip (Ent self)
 	if ((float)((int)self->spawnflags & (int)24.0f) != 0.0f)
 	{
 		// if(self.spawnflags & VR_TIP_TRIGGERED)
-		if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::VR_TIP_TRIGGERED) != 0.0f)
 		{
 			// self.use = VR_Tip_Use;
 			self.set (&qfields::use, G->VR_Tip_Use);

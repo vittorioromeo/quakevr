@@ -20,32 +20,11 @@ struct qgv_vr_embed_test
 	int _68[2];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[4];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[5];
-	float FL_FORCEGRABBABLE_; // 632
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[8];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[27];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _634[46];
 	game::Str string_null; // 680
-	int _681[6];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	int _688[1259];
+	int _681[1266];
 	float cvarh_vr_axestick_bleed; // 1947
 	int _1948[382];
 	float cvarh_vr_embed_arm_letgo; // 2330

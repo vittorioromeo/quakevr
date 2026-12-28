@@ -1,6 +1,7 @@
 // cu_items.cpp -- the game code of QuakeC's copper/cu_items.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_items.h"
@@ -84,23 +85,23 @@ void cu_ItemFall (Ent self)
 	const FnFrame frame (fnum::cu_ItemFall);
 	float t0;
 	// if (!(self.flags & cu_FL_ITEM)) return;
-	if (!QI ((float)((int)self->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_)))
+	if (!QI ((float)((int)self->flags & (int)qk::FL_ITEM)))
 	{
 		return;
 	}
 	// self.flags &~= cu_FL_ONGROUND;
 	t0 = self->flags;
-	t0 = t0 - (float)((int)t0 & (int)G->FL_ONGROUND_);
+	t0 = t0 - (float)((int)t0 & (int)qk::FL_ONGROUND);
 	self.set (&qfields::flags, t0);
 	// self.solid = cu_SOLID_TRIGGER;
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = cu_MOVETYPE_TOSS;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.velocity = '0 0 1';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 1.0f));
 	// self.spawnflags &~= cu_ITEM_SUSPENDED;
 	t0 = self->spawnflags;
-	t0 = t0 - (float)((int)t0 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	t0 = t0 - (float)((int)t0 & (int)qk::cu_ITEM_SUSPENDED);
 	self.set (&qfields::spawnflags, t0);
 	// }
 }
@@ -152,7 +153,7 @@ void cu_ItemPiff (Ent self)
 	// particle(cu_org, '-8 -8 0', 8, 16);
 	bi::particle (cu_org, glm::vec3 (-8.0f, -8.0f, 0.0f), 8.0f, 16.0f);
 	// sound (self, cu_CHAN_VOICE, "items/itembk2.wav", 1, cu_ATTN_NORM); // play respawn sound
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::items_itembk2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::items_itembk2_wav, 1.0f, qk::ATTN_NORM);
 	// }
 }
 
@@ -162,7 +163,7 @@ void cu_ItemSpawn (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ItemSpawn);
 	// if (self.solid == cu_SOLID_TRIGGER)
-	if (self->solid == G->TRUE_)
+	if (self->solid == qk::SOLID_TRIGGER)
 	{
 		// return; // already spawned
 		return;
@@ -170,7 +171,7 @@ void cu_ItemSpawn (Ent self)
 	// self.model = self.wad;  // restore original model
 	self.set (&qfields::model, self->wad);
 	// self.solid = cu_SOLID_TRIGGER; // allow it to be touched again
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// setorigin (self, self.origin);
 	bi::setorigin (self, self->origin);
 	// cu_ItemPiff();
@@ -379,7 +380,7 @@ void cu_ItemDrop (Ent self)
 	float cu_oldz;
 	int t0, t1;
 	// self.movetype = cu_MOVETYPE_TOSS;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.origin_z = self.origin_z + 6;
@@ -426,7 +427,7 @@ void cu_ItemPlace (Ent self)
 	const FnFrame frame (fnum::cu_ItemPlace);
 	float t0;
 	// self.flags |= cu_FL_ITEM;  // make extra wide
-	self.set (&qfields::flags, (float)((int)self->flags | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_ITEM));
 	// if (cu_SUB_VerifyTriggerable())
 	t0 = qc::cu_SUB_VerifyTriggerable (self) != 0.0f;
 	if (QI (t0))
@@ -442,7 +443,7 @@ void cu_ItemPlace (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::solid, G->TRUE_);
+		self.set (&qfields::solid, qk::SOLID_TRIGGER);
 		// cu_SUB_ChangeModel(self,self.wad);
 		qc::cu_SUB_ChangeModel (self, self->wad);
 		// if (self.use != cu_SUB_regen) // map hack back compat
@@ -453,7 +454,7 @@ void cu_ItemPlace (Ent self)
 		}
 		// if (self.spawnflags & cu_ITEM_SUSPENDED)
 	}
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_ITEM_SUSPENDED) != 0.0f)
 	{
 		// self.movetype = cu_MOVETYPE_NONE;
 		self.set (&qfields::movetype, 0.0f);
@@ -501,9 +502,9 @@ void cu_StartItem (Ent self)
 	self.set (&qfields::think, G->cu_ItemPlace);
 	// cu_ammo_total += self.ammo_shells * cu_DEBUG_DMG_PER_SHELL +
 	// self.ammo_cells * cu_DEBUG_DMG_PER_CELL +
-	t0 = (self->ammo_shells * G->IID_NAILS_) + (self->ammo_cells * G->IID_LAVA_NAILGUN_);
+	t0 = (self->ammo_shells * qk::cu_DEBUG_DMG_PER_SHELL) + (self->ammo_cells * qk::cu_DEBUG_DMG_PER_CELL);
 	// self.ammo_nails * cu_DEBUG_DMG_PER_NAIL;
-	G->cu_ammo_total = G->cu_ammo_total + (t0 + (self->ammo_nails * G->QVR_HS_RIGHT_UPPER_HOLSTER_));
+	G->cu_ammo_total = G->cu_ammo_total + (t0 + (self->ammo_nails * qk::cu_DEBUG_DMG_PER_NAIL));
 	// cu_num_rockets += self.ammo_rockets;
 	G->cu_num_rockets = G->cu_num_rockets + self->ammo_rockets;
 	// }
@@ -535,7 +536,7 @@ void cu_target_drop_do (Str cu_tname)
 			return;
 		}
 		// if (!(cu_t.flags & cu_FL_ITEM)) continue;
-		if (!QI ((float)((int)E (cu_t)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_)))
+		if (!QI ((float)((int)E (cu_t)->flags & (int)qk::FL_ITEM)))
 		{
 			// cu_SUB_CallAsSelf(cu_ItemFall, cu_t);
 		}
@@ -628,7 +629,7 @@ void cu_target_items_giveinv_min (Ent self, Ent cu_e)
 	if (t0 && t1)
 	{
 		// cu_T_Heal(cu_e, (self.health - cu_e.health), cu_TRUE);
-		qc::cu_T_Heal (cu_e, self->health - E (cu_e)->health, G->TRUE_);
+		qc::cu_T_Heal (cu_e, self->health - E (cu_e)->health, 1.0f);
 	}
 	// float cu_arm = cu_zeroconvert(self.armorvalue);
 	cu_arm = qc::cu_zeroconvert (self->armorvalue);
@@ -636,7 +637,7 @@ void cu_target_items_giveinv_min (Ent self, Ent cu_e)
 	if (cu_arm > E (cu_e)->armorvalue)
 	{
 		// cu_armor_give(cu_e, cu_arm, self.armortype, cu_TRUE);
-		qc::cu_armor_give (cu_e, cu_arm, self->armortype, G->TRUE_);
+		qc::cu_armor_give (cu_e, cu_arm, self->armortype, 1.0f);
 	}
 	// if (self.ammo_shells) cu_e.ammo_shells = cu_max(cu_e.ammo_shells, cu_zeroconvert(self.ammo_shells));
 	if (self->ammo_shells != 0.0f)
@@ -677,7 +678,7 @@ void cu_target_items_giveinv (Ent cu_e)
 	const Ent self = game::self ();
 	float cu_it, t0;
 	// if (self.spawnflags & cu_SPAWN_TGTITEMS_MIN)
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_TGTITEMS_MIN) != 0.0f)
 	{
 		// cu_target_items_giveinv_min(cu_e);
 		qc::cu_target_items_giveinv_min (self, cu_e);
@@ -689,14 +690,14 @@ void cu_target_items_giveinv (Ent cu_e)
 		if (self->health != 0.0f)
 		{
 			// cu_T_Heal(cu_e, self.health, cu_TRUE);
-			qc::cu_T_Heal (cu_e, self->health, G->TRUE_);
+			qc::cu_T_Heal (cu_e, self->health, 1.0f);
 		}
 		// if (self.armorvalue)
 		if (self->armorvalue != 0.0f)
 		{
 			// cu_armor_give(cu_e, cu_zeroconvert(self.armorvalue), self.armortype, cu_FALSE);
 			F (OFS_RETURN) = qc::cu_zeroconvert (self->armorvalue);
-			qc::cu_armor_give (cu_e, F (OFS_RETURN), self->armortype, G->cVR_OffHand);
+			qc::cu_armor_give (cu_e, F (OFS_RETURN), self->armortype, 0.0f);
 		}
 		// if (self.ammo_shells) cu_e.ammo_shells += cu_zeroconvert(self.ammo_shells);
 		if (self->ammo_shells != 0.0f)
@@ -738,44 +739,44 @@ void cu_target_items_giveinv (Ent cu_e)
 		// float cu_it = cu_zeroconvert(self.items);
 		cu_it = qc::cu_zeroconvert (self->items);
 		// if (cu_it & cu_IT_WEAPONS)
-		if ((float)((int)cu_it & (int)G->cu_IT_WEAPONS) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::cu_IT_WEAPONS) != 0.0f)
 		{
 			// cu_e.items |= cu_it & cu_IT_WEAPONS;
-			t0 = (float)((int)E (cu_e)->items | (int)(float)((int)cu_it & (int)G->cu_IT_WEAPONS));
+			t0 = (float)((int)E (cu_e)->items | (int)(float)((int)cu_it & (int)qk::cu_IT_WEAPONS));
 			cu_e.set (&qfields::items, t0);
 		}
 		// if (cu_it & cu_IT_INVISIBILITY)
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_INVISIBILITY) != 0.0f)
 		{
 			// cu_powerup_invisibility(cu_e, self.cu_length);
 			qc::cu_powerup_invisibility (cu_e, self->cu_length);
 		}
 		// if (cu_it & cu_IT_INVULNERABILITY)
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_INVULNERABILITY) != 0.0f)
 		{
 			// cu_powerup_invulnerability(cu_e, self.cu_length);
 			qc::cu_powerup_invulnerability (cu_e, self->cu_length);
 		}
 		// if (cu_it & cu_IT_SUIT)
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_SUIT) != 0.0f)
 		{
 			// cu_powerup_envirosuit(cu_e, self.cu_length);
 			qc::cu_powerup_envirosuit (cu_e, self->cu_length);
 		}
 		// if (cu_it & cu_IT_QUAD)
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_QUAD) != 0.0f)
 		{
 			// cu_powerup_super_damage(cu_e, self.cu_length);
 			qc::cu_powerup_super_damage (cu_e, self->cu_length);
 		}
 		// if (cu_it & cu_IT_KEY1)
-		if ((float)((int)cu_it & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_KEY1) != 0.0f)
 		{
 			// cu_key_give_silver(cu_e);
 			qc::cu_key_give_silver (cu_e);
 		}
 		// if (cu_it & cu_IT_KEY2)
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_KEY2) != 0.0f)
 		{
 			// cu_key_give_gold(cu_e);
 			qc::cu_key_give_gold (cu_e);
@@ -889,7 +890,7 @@ float cu_target_items_testinv (Ent self, Ent cu_e)
 		}
 		// return cu_TRUE;
 	}
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_items.qc:602
@@ -899,7 +900,7 @@ float cu_target_items_takeinv (Ent cu_e)
 	const FnFrame frame (fnum::cu_target_items_takeinv);
 	float cu_sf, cu_it, t0;
 	// if (!(self.spawnflags & cu_SPAWN_TGTITEMS_MIN))
-	if (!QI ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
+	if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TGTITEMS_MIN)))
 	{
 		// if (!cu_target_items_testinv(cu_e)) return cu_FALSE;
 		t0 = qc::cu_target_items_testinv (game::self (), cu_e);
@@ -975,50 +976,46 @@ float cu_target_items_takeinv (Ent cu_e)
 		// float cu_it = cu_zeroconvert(self.items);
 		cu_it = qc::cu_zeroconvert (E (G->self)->items);
 		// if (cu_it & cu_IT_WEAPONS)
-		if ((float)((int)cu_it & (int)G->cu_IT_WEAPONS) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::cu_IT_WEAPONS) != 0.0f)
 		{
 			// cu_e.items = cu_not(cu_e.items, cu_it & cu_IT_WEAPONS);
-			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, (float)((int)cu_it & (int)G->cu_IT_WEAPONS)));
+			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, (float)((int)cu_it & (int)qk::cu_IT_WEAPONS)));
 		}
 		// if (cu_it & cu_IT_INVISIBILITY)
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_INVISIBILITY) != 0.0f)
 		{
 			// cu_e.items = cu_not(cu_e.items, cu_it & cu_IT_INVISIBILITY);
-			cu_e.set (&qfields::items,
-			          qc::cu_not (E (cu_e)->items, (float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_)));
+			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, (float)((int)cu_it & (int)qk::IT_INVISIBILITY)));
 			// cu_e.cu_invisible_finished = 0;
 			cu_e.set (&qfields::cu_invisible_finished, 0.0f);
 			// cu_e.cu_invisible_time = 0;
 			cu_e.set (&qfields::cu_invisible_time, 0.0f);
 		}
 		// if (cu_it & cu_IT_INVULNERABILITY)
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_INVULNERABILITY) != 0.0f)
 		{
 			// cu_e.items = cu_not(cu_e.items, cu_it & cu_IT_INVULNERABILITY);
-			cu_e.set (&qfields::items,
-			          qc::cu_not (E (cu_e)->items, (float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_)));
+			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, (float)((int)cu_it & (int)qk::IT_INVULNERABILITY)));
 			// cu_e.cu_invincible_finished = 0;
 			cu_e.set (&qfields::cu_invincible_finished, 0.0f);
 			// cu_e.cu_invincible_time = 0;
 			cu_e.set (&qfields::cu_invincible_time, 0.0f);
 		}
 		// if (cu_it & cu_IT_SUIT)
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_SUIT) != 0.0f)
 		{
 			// cu_e.items = cu_not(cu_e.items, cu_it & cu_IT_SUIT);
-			cu_e.set (&qfields::items,
-			          qc::cu_not (E (cu_e)->items, (float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_)));
+			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, (float)((int)cu_it & (int)qk::IT_SUIT)));
 			// cu_e.cu_radsuit_finished = 0;
 			cu_e.set (&qfields::cu_radsuit_finished, 0.0f);
 			// cu_e.cu_rad_time = 0;
 			cu_e.set (&qfields::cu_rad_time, 0.0f);
 		}
 		// if (cu_it & cu_IT_QUAD)
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_QUAD) != 0.0f)
 		{
 			// cu_e.items = cu_not(cu_e.items, cu_it & cu_IT_QUAD);
-			cu_e.set (&qfields::items,
-			          qc::cu_not (E (cu_e)->items, (float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_)));
+			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, (float)((int)cu_it & (int)qk::IT_QUAD)));
 			// cu_e.cu_super_damage_finished = 0;
 			cu_e.set (&qfields::cu_super_damage_finished, 0.0f);
 			// cu_e.cu_super_time = 0;
@@ -1028,16 +1025,16 @@ float cu_target_items_takeinv (Ent cu_e)
 		if (!QI ((float)((int)E (cu_e)->items & (int)5767168.0f)))
 		{
 			// cu_e.effects = cu_not(cu_e.effects, cu_EF_DIMLIGHT);
-			cu_e.set (&qfields::effects, qc::cu_not (E (cu_e)->effects, G->FL_CLIENT_));
+			cu_e.set (&qfields::effects, qc::cu_not (E (cu_e)->effects, qk::EF_DIMLIGHT));
 		}
 		// if (cu_it & cu_IT_KEY1)
-		if ((float)((int)cu_it & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_KEY1) != 0.0f)
 		{
 			// cu_key_take_silver(cu_e);
 			qc::cu_key_take_silver (cu_e);
 		}
 		// if (cu_it & cu_IT_KEY2)
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_KEY2) != 0.0f)
 		{
 			// cu_key_take_gold(cu_e);
 			qc::cu_key_take_gold (cu_e);
@@ -1046,7 +1043,7 @@ float cu_target_items_takeinv (Ent cu_e)
 	}
 	qc::cu_target_items_setweapon (cu_e);
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_items.qc:698
@@ -1078,19 +1075,19 @@ void cu_target_items_setinv (Ent cu_e)
 		else if (E (G->self)->armorvalue > 150.0f)
 		{
 			// cu_e.armortype = cu_ARMORTYPE_RED;
-			cu_e.set (&qfields::armortype, G->VR_SLAP_RADIAL_);
+			cu_e.set (&qfields::armortype, qk::cu_ARMORTYPE_RED);
 			// else if (self.armorvalue > 100)
 		}
 		else if (E (G->self)->armorvalue > 100.0f)
 		{
 			// cu_e.armortype = cu_ARMORTYPE_YELLOW;
-			cu_e.set (&qfields::armortype, G->cVR_Forcegrab_AfterFoe);
+			cu_e.set (&qfields::armortype, qk::cu_ARMORTYPE_YELLOW);
 			// else
 			// cu_e.armortype = cu_ARMORTYPE_GREEN;
 		}
 		else
 		{
-			cu_e.set (&qfields::armortype, G->VR_BLADE_FROM_CLUB_);
+			cu_e.set (&qfields::armortype, qk::cu_ARMORTYPE_GREEN);
 			// cu_armor_set_type(cu_e);
 		}
 		qc::cu_armor_set_type (cu_e);
@@ -1141,7 +1138,7 @@ void cu_target_items_setinv (Ent cu_e)
 		// float cu_it = cu_zeroconvert(self.items);
 		cu_it = qc::cu_zeroconvert (E (G->self)->items);
 		// if (cu_it & cu_IT_WEAPONS || self.items == -1)
-		t0 = (float)((int)cu_it & (int)G->cu_IT_WEAPONS);
+		t0 = (float)((int)cu_it & (int)qk::cu_IT_WEAPONS);
 		t1 = QI (t0 != 0.0f);
 		if (!t1)
 		{
@@ -1150,11 +1147,11 @@ void cu_target_items_setinv (Ent cu_e)
 		if (t0 || QF (t1))
 		{
 			// cu_e.items = cu_not(cu_e.items, cu_IT_WEAPONS) + (cu_it & cu_IT_WEAPONS);
-			F (OFS_RETURN) = qc::cu_not (E (cu_e)->items, G->cu_IT_WEAPONS);
-			cu_e.set (&qfields::items, F (OFS_RETURN) + (float)((int)cu_it & (int)G->cu_IT_WEAPONS));
+			F (OFS_RETURN) = qc::cu_not (E (cu_e)->items, qk::cu_IT_WEAPONS);
+			cu_e.set (&qfields::items, F (OFS_RETURN) + (float)((int)cu_it & (int)qk::cu_IT_WEAPONS));
 		}
 		// if (cu_it & cu_IT_INVISIBILITY)
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_INVISIBILITY) != 0.0f)
 		{
 			// cu_powerup_invisibility(cu_e, self.cu_length);
 			qc::cu_powerup_invisibility (cu_e, E (G->self)->cu_length);
@@ -1163,14 +1160,14 @@ void cu_target_items_setinv (Ent cu_e)
 		}
 		else
 		{
-			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, G->QVR_VRBITS0_OFFHAND_SECONDARY_));
+			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, qk::IT_INVISIBILITY));
 			// cu_e.cu_invisible_finished = 0;
 			cu_e.set (&qfields::cu_invisible_finished, 0.0f);
 			// cu_e.cu_invisible_time = 0;
 			cu_e.set (&qfields::cu_invisible_time, 0.0f);
 			// if (cu_it & cu_IT_INVULNERABILITY)
 		}
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_INVULNERABILITY) != 0.0f)
 		{
 			// cu_powerup_invulnerability(cu_e, self.cu_length);
 			qc::cu_powerup_invulnerability (cu_e, E (G->self)->cu_length);
@@ -1179,14 +1176,14 @@ void cu_target_items_setinv (Ent cu_e)
 		}
 		else
 		{
-			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, G->QVR_VRBITS0_MAINHAND_SECONDARY_));
+			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, qk::IT_INVULNERABILITY));
 			// cu_e.cu_invincible_finished = 0;
 			cu_e.set (&qfields::cu_invincible_finished, 0.0f);
 			// cu_e.cu_invincible_time = 0;
 			cu_e.set (&qfields::cu_invincible_time, 0.0f);
 			// if (cu_it & cu_IT_SUIT)
 		}
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_SUIT) != 0.0f)
 		{
 			// cu_powerup_envirosuit(cu_e, self.cu_length);
 			qc::cu_powerup_envirosuit (cu_e, E (G->self)->cu_length);
@@ -1195,14 +1192,14 @@ void cu_target_items_setinv (Ent cu_e)
 		}
 		else
 		{
-			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, G->QVR_VRBITS0_OFFHAND_PRIMARY_));
+			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, qk::IT_SUIT));
 			// cu_e.cu_radsuit_finished = 0;
 			cu_e.set (&qfields::cu_radsuit_finished, 0.0f);
 			// cu_e.cu_rad_time = 0;
 			cu_e.set (&qfields::cu_rad_time, 0.0f);
 			// if (cu_it & cu_IT_QUAD)
 		}
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_QUAD) != 0.0f)
 		{
 			// cu_powerup_super_damage(cu_e, self.cu_length);
 			qc::cu_powerup_super_damage (cu_e, E (G->self)->cu_length);
@@ -1211,7 +1208,7 @@ void cu_target_items_setinv (Ent cu_e)
 		}
 		else
 		{
-			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, G->QVR_VRBITS0_MAINHAND_PRIMARY_));
+			cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, qk::IT_QUAD));
 			// cu_e.cu_super_damage_finished = 0;
 			cu_e.set (&qfields::cu_super_damage_finished, 0.0f);
 			// cu_e.cu_super_time = 0;
@@ -1221,20 +1218,20 @@ void cu_target_items_setinv (Ent cu_e)
 		if (!QI ((float)((int)E (cu_e)->items & (int)5767168.0f)))
 		{
 			// cu_e.effects = cu_not(cu_e.effects, cu_EF_DIMLIGHT);
-			cu_e.set (&qfields::effects, qc::cu_not (E (cu_e)->effects, G->FL_CLIENT_));
+			cu_e.set (&qfields::effects, qc::cu_not (E (cu_e)->effects, qk::EF_DIMLIGHT));
 		}
 		// cu_e.items = cu_not(cu_e.items, cu_IT_KEY1 | cu_IT_KEY2);
 		cu_e.set (&qfields::items, qc::cu_not (E (cu_e)->items, 393216.0f));
 		// cu_e.worldtype = 0;
 		cu_e.set (&qfields::worldtype, 0.0f);
 		// if (cu_it & cu_IT_KEY1)
-		if ((float)((int)cu_it & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_KEY1) != 0.0f)
 		{
 			// cu_key_give_silver(cu_e);
 			qc::cu_key_give_silver (cu_e);
 		}
 		// if (cu_it & cu_IT_KEY2)
-		if ((float)((int)cu_it & (int)G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f)
+		if ((float)((int)cu_it & (int)qk::IT_KEY2) != 0.0f)
 		{
 			// cu_key_give_gold(cu_e);
 			qc::cu_key_give_gold (cu_e);
@@ -1272,7 +1269,7 @@ void cu_target_items_use ()
 		return;
 	}
 	// if (self.spawnflags & cu_SPAWN_TGTITEMS_OVERRIDE)
-	if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TGTITEMS_OVERRIDE) != 0.0f)
 	{
 		// cu_target_items_setinv(cu_act);
 		qc::cu_target_items_setinv (Ent (cu_act));
@@ -1280,11 +1277,11 @@ void cu_target_items_use ()
 	}
 	else
 	{
-		if ((float)((int)E (G->self)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+		if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TGTITEMS_TEST) != 0.0f)
 		{
 			// if (cu_target_items_testinv(cu_act) != !!(self.spawnflags & cu_SPAWN_TGTITEMS_TAKE))
 			F (OFS_RETURN) = qc::cu_target_items_testinv (game::self (), Ent (cu_act));
-			if (F (OFS_RETURN) != (!(!(float)((int)E (G->self)->spawnflags & (int)G->TRUE_))))
+			if (F (OFS_RETURN) != (!(!(float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TGTITEMS_TAKE))))
 			{
 				// cu_activator = cu_act;
 				G->cu_activator = Ent (cu_act);
@@ -1299,7 +1296,7 @@ void cu_target_items_use ()
 			return;
 		}
 		// else if (self.spawnflags & cu_SPAWN_TGTITEMS_TAKE)
-		if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TGTITEMS_TAKE) != 0.0f)
 		{
 			// if (cu_target_items_takeinv(cu_act))
 			t0 = QI (qc::cu_target_items_takeinv (Ent (cu_act)) != 0.0f);
@@ -1322,7 +1319,7 @@ void cu_target_items_use ()
 		// if (self.spawnflags & cu_SPAWN_TGTITEMS_FLASH)
 	}
 s789279:
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TGTITEMS_FLASH) != 0.0f)
 	{
 		// stuffcmd(cu_act, "bf\n");
 		qc::stuffcmd (Ent (cu_act), qstr::bf_nl);
@@ -1331,7 +1328,7 @@ s789279:
 	if (QI (QCPP_SNE (E (G->self)->noise, G->cu_string_null)))
 	{
 		// sound (cu_act, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
-		qc::sound (Ent (cu_act), G->VR_ATT_DAGGER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, G->TRUE_);
+		qc::sound (Ent (cu_act), qk::CHAN_VOICE, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// cu_activator = cu_act;
 	G->cu_activator = Ent (cu_act);
@@ -1414,22 +1411,22 @@ void cu_target_items (Ent self)
 		self.set (&qfields::items, F (OFS_RETURN));
 	}
 	// if (self.armortype >= cu_ARMORTYPE_RED)
-	if (self->armortype >= G->VR_SLAP_RADIAL_)
+	if (self->armortype >= qk::cu_ARMORTYPE_RED)
 	{
 		// self.armortype = cu_ARMORTYPE_RED;
-		self.set (&qfields::armortype, G->VR_SLAP_RADIAL_);
+		self.set (&qfields::armortype, qk::cu_ARMORTYPE_RED);
 		// else if (self.armortype >= cu_ARMORTYPE_YELLOW)
 	}
-	else if (self->armortype >= G->cVR_Forcegrab_AfterFoe)
+	else if (self->armortype >= qk::cu_ARMORTYPE_YELLOW)
 	{
 		// self.armortype = cu_ARMORTYPE_YELLOW;
-		self.set (&qfields::armortype, G->cVR_Forcegrab_AfterFoe);
+		self.set (&qfields::armortype, qk::cu_ARMORTYPE_YELLOW);
 		// else if (self.armortype >= cu_ARMORTYPE_GREEN)
 	}
-	else if (self->armortype >= G->VR_BLADE_FROM_CLUB_)
+	else if (self->armortype >= qk::cu_ARMORTYPE_GREEN)
 	{
 		// self.armortype = cu_ARMORTYPE_GREEN;
-		self.set (&qfields::armortype, G->VR_BLADE_FROM_CLUB_);
+		self.set (&qfields::armortype, qk::cu_ARMORTYPE_GREEN);
 		// else
 		// self.armortype = 0;
 	}
@@ -1482,8 +1479,8 @@ void cu_trigger_inventory ()
 	Ent (cu_trig).set (&qfields::delay, self->delay);
 	// cu_trig.spawnflags = (self.spawnflags & cu_SPAWNFLAG_TRIGGER_FIRST) | cu_SPAWNFLAG_ALL_CLIENTS;
 	Ent (cu_trig).set (&qfields::spawnflags,
-	                   (float)((int)(float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) |
-	                           (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	                   (float)((int)(float)((int)self->spawnflags & (int)qk::cu_SPAWNFLAG_TRIGGER_FIRST) |
+	                           (int)qk::cu_SPAWNFLAG_ALL_CLIENTS));
 	// cu_SUB_CallAsSelf(cu_trigger_multiple,cu_trig);
 	qc::cu_SUB_CallAsSelf (G->cu_trigger_multiple, Ent (cu_trig));
 	// cu_trig.targetname = self.targetname;
@@ -1503,7 +1500,7 @@ void cu_trigger_inventory ()
 	F (OFS_RETURN) = qc::cu_not (self->spawnflags, 255.0f);
 	self.set (&qfields::spawnflags, F (OFS_RETURN));
 	// self.spawnflags |= cu_SPAWN_TGTITEMS_TEST + (cu_SPAWN_TGTITEMS_TAKE * cu_inv);
-	t3 = (float)((int)self->spawnflags | (int)(G->FL_CLIENT_ + cu_inv));
+	t3 = (float)((int)self->spawnflags | (int)(qk::cu_SPAWN_TGTITEMS_TEST + cu_inv));
 	self.set (&qfields::spawnflags, t3);
 	// cu_target_items();
 	qc::cu_target_items (self);

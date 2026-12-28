@@ -11,10 +11,7 @@ struct qgv_honey_mon_soldier
 	game::Ent self; // 28
 	int _29[11];
 	float total_monsters; // 40
-	int _41[578];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[12];
-	float FL_FORCEGRABBABLE_; // 632
+	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[4465];
 	game::Fn army_die; // 5099

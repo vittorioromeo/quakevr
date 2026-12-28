@@ -1,6 +1,7 @@
 // vr_teeth.cpp -- the game code of QuakeC's vr_teeth.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -136,7 +137,7 @@ float VR_Teeth_Mouth (Ent e)
 		v0 = mid + (G->vr_teeth_facing * (G->xHeadRadius * 0.800000012f));
 		G->vr_teeth_mouth = v0 - (up * (G->xHeadRadius * 0.349999994f));
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// float yaw = e.angles_y * (3.14159265 / 180);
 	yaw = E (e)->angles.y * 0.0174532924f;
@@ -158,7 +159,7 @@ float VR_Teeth_Mouth (Ent e)
 	v0 = head + (G->vr_teeth_facing * (G->xHeadRadius * 0.800000012f));
 	G->vr_teeth_mouth = v0 - (glm::vec3 (0.0f, 0.0f, 1.0f) * (G->xHeadRadius * 0.349999994f));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_teeth.qc:69
@@ -268,7 +269,7 @@ void VR_Teeth_Knock (Ent e, glm::vec3 xDir, float n)
 		v0 = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * t0);
 		Ent (g_).set (&qfields::avelocity, v0);
 		// VR_SmallGib_Tag(g, QVR_SGIB_SIT_MELEE);
-		qc::VR_SmallGib_Tag (Ent (g_), G->TRUE_);
+		qc::VR_SmallGib_Tag (Ent (g_), qk::QVR_SGIB_SIT_MELEE);
 		// e.vr_teeth_lost++;
 		e.set (&qfields::vr_teeth_lost, E (e)->vr_teeth_lost + 1.0f);
 		// }
@@ -315,14 +316,14 @@ void VR_Teeth_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 	int b;
 	// if(!cvar_hget(cvarh_vr_teeth) || hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || attacker != self ||
 	t0 = !qbi::cvar_hget (G->cvarh_vr_teeth);
-	t0 = t0 || (G->hit_kind != G->TRUE_);
+	t0 = t0 || (G->hit_kind != qk::QVR_HITKIND_MELEE);
 	t0 = t0 || (G->hit_hand < 0.0f && G->hit_hand != qc::VR_HAND_FOOT); // (kickmelee2: the kick's foot, a fist's blunt blow)
 	t1 = attacker != self;
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
 		// !(self.flags & FL_CLIENT) || targ.health <= 0 || !(targ.flags & FL_MONSTER) || !VR_Teeth_Humanoid(targ))
-		t1 = !(float)((int)self->flags & (int)G->FL_CLIENT_);
+		t1 = !(float)((int)self->flags & (int)qk::FL_CLIENT);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
@@ -332,7 +333,7 @@ void VR_Teeth_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = !(float)((int)E (targ)->flags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (targ)->flags & (int)qk::FL_MONSTER);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
@@ -347,15 +348,15 @@ void VR_Teeth_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 	// entity b = VR_Blow(hit_hand);
 	b = qc::VR_Blow (self, G->hit_hand).ofs ();
 	// if(b.mh_kind == VR_MKIND_SLAP)
-	if (E (b)->mh_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (E (b)->mh_kind == qk::VR_MKIND_SLAP)
 	{
 		// return;
 		return;
 	}
 	// float fist = b.mh_thing == VR_MTHING_FIST;
-	fist = E (b)->mh_thing == G->cVR_OffHand;
+	fist = E (b)->mh_thing == qk::VR_MTHING_FIST;
 	// float blunt = b.mh_kind == VR_MKIND_POMMEL || b.mh_wid == WID_MJOLNIR || b.mh_thing == VR_MTHING_GUN ||
-	t0 = E (b)->mh_kind == G->VR_ATT_DAGGER_;
+	t0 = E (b)->mh_kind == qk::VR_MKIND_POMMEL;
 	if (!QI (t0))
 	{
 		t1 = E (b)->mh_wid == 3.0f;
@@ -369,12 +370,12 @@ void VR_Teeth_Blow (Ent self, Ent targ, Ent attacker, float xDamage)
 	if (!QI (t0))
 	{
 		// b.mh_thing == VR_MTHING_CROWBAR || b.mh_thing == VR_MTHING_CLUB;
-		t1 = E (b)->mh_thing == G->AID_PLASMA_;
+		t1 = E (b)->mh_thing == qk::VR_MTHING_CROWBAR;
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = E (b)->mh_thing == G->AID_LAVA_NAILS_;
+		t1 = E (b)->mh_thing == qk::VR_MTHING_CLUB;
 	}
 	blunt = t0 || t1;
 	// if(!fist && !(blunt && cvar_hget(cvarh_vr_teeth_blunt)))
@@ -413,12 +414,13 @@ void VR_GoreSnd_FaceBlow (Ent self, Ent targ, Ent attacker, float xDamage)
 	float hard, t0, t1;
 	int b;
 	// if(hit_kind != QVR_HITKIND_MELEE || hit_hand < 0 || attacker != self || !(self.flags & FL_CLIENT) ||
-	t0 = (G->hit_kind != G->TRUE_) || (G->hit_hand < 0.0f && G->hit_hand != qc::VR_HAND_FOOT); // (kickmelee2: the foot too)
+	t0 = (G->hit_kind != qk::QVR_HITKIND_MELEE) ||
+	     (G->hit_hand < 0.0f && G->hit_hand != qc::VR_HAND_FOOT); // (kickmelee2: the foot too)
 	t1 = attacker != self;
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = !(float)((int)self->flags & (int)G->FL_CLIENT_);
+		t1 = !(float)((int)self->flags & (int)qk::FL_CLIENT);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
@@ -429,7 +431,7 @@ void VR_GoreSnd_FaceBlow (Ent self, Ent targ, Ent attacker, float xDamage)
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = !(float)((int)E (targ)->flags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (targ)->flags & (int)qk::FL_MONSTER);
 	}
 	if ((t0 || t1) || !qc::VR_GoreSnd_Mouthed (targ))
 	{
@@ -439,7 +441,7 @@ void VR_GoreSnd_FaceBlow (Ent self, Ent targ, Ent attacker, float xDamage)
 	// entity b = VR_Blow(hit_hand);
 	b = qc::VR_Blow (self, G->hit_hand).ofs ();
 	// if(b.mh_kind == VR_MKIND_SLAP || !VR_Teeth_OnFace(targ, b.mh_c_pos, hit_dir))
-	if (E (b)->mh_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ || !qc::VR_Teeth_OnFace (targ, E (b)->mh_c_pos, G->hit_dir))
+	if (E (b)->mh_kind == qk::VR_MKIND_SLAP || !qc::VR_Teeth_OnFace (targ, E (b)->mh_c_pos, G->hit_dir))
 	{
 		// return;
 		return;
@@ -486,7 +488,7 @@ void VR_Teeth_CorpseBlow (Ent self, Ent c, float xHand, glm::vec3 xAt, glm::vec3
 	t0 = own != 0.0f;
 	if (QI (t0))
 	{
-		t0 = E (b)->mh_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		t0 = E (b)->mh_kind == qk::VR_MKIND_SLAP;
 	}
 	if (own && t0)
 	{
@@ -497,15 +499,15 @@ void VR_Teeth_CorpseBlow (Ent self, Ent c, float xHand, glm::vec3 xAt, glm::vec3
 	t0 = own != 0.0f;
 	if (QI (t0))
 	{
-		t0 = E (b)->mh_kind == G->VR_ATT_DAGGER_ || E (b)->mh_wid == 3.0f;
+		t0 = E (b)->mh_kind == qk::VR_MKIND_POMMEL || E (b)->mh_wid == 3.0f;
 	}
 	t0 = (own && t0) || (thing == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// thing == VR_MTHING_CROWBAR || thing == VR_MTHING_CLUB;
-	t0 = t0 || (thing == G->AID_PLASMA_);
-	t1 = thing == G->AID_LAVA_NAILS_;
+	t0 = t0 || (thing == qk::VR_MTHING_CROWBAR);
+	t1 = thing == qk::VR_MTHING_CLUB;
 	blunt = t0 || t1;
 	// if(thing != VR_MTHING_FIST && !(blunt && cvar_hget(cvarh_vr_teeth_blunt)))
-	t0 = thing != G->cVR_OffHand;
+	t0 = thing != 0.0f;
 	if (QI (t0))
 	{
 		if (blunt != 0.0f)
@@ -551,7 +553,7 @@ void VR_Teeth_Test ()
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && e != self && (e.health > 0 || isragdoll(e)))
-		t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		t1 = e != G->self.ofs ();
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -610,11 +612,11 @@ void VR_Teeth_Test ()
 		// VR_Corpse_Struck(cVR_MainHand, t, at, -vr_teeth_facing, 3 * max(0.1, cvar_hget(cvarh_vr_melee_speed)), FALSE);
 		v0 = glm::vec3 (0.0f, 0.0f, 0.0f) - G->vr_teeth_facing;
 		t0 = 3.0f * qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_melee_speed));
-		qc::VR_Corpse_Struck (G->TRUE_, Ent (t), at, v0, t0, G->cVR_OffHand);
+		qc::VR_Corpse_Struck (qk::cVR_MainHand, Ent (t), at, v0, t0, 0.0f);
 		// bprint(sprintf("teeth: %g out of %s's ragdoll (%g lost; thing %g)\n", t.vr_teeth_lost - before, t.classname,
 		t0 = E (t)->vr_teeth_lost - before;
 		// t.vr_teeth_lost, VR_Melee_Thing(self, cVR_MainHand)));
-		F (OFS_RETURN) = qc::VR_Melee_Thing (G->self, G->TRUE_);
+		F (OFS_RETURN) = qc::VR_Melee_Thing (G->self, qk::cVR_MainHand);
 		bi::bprint (
 		    bi::sprintf (qstr::teeth_g_out_of_s_s, t0, E (t)->classname.bits (), E (t)->vr_teeth_lost, F (OFS_RETURN)));
 		// return;
@@ -641,7 +643,7 @@ void VR_Tooth_Touch ()
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = E (G->self)->throwhit != G->cVR_OffHand;
+		t1 = E (G->self)->throwhit != 0.0f;
 	}
 	if (t0 && t1)
 	{
@@ -649,7 +651,7 @@ void VR_Tooth_Touch ()
 		return;
 	}
 	// if(other.solid == SOLID_BSP && !self.vr_rigid)
-	t0 = E (G->other)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	t0 = E (G->other)->solid == qk::SOLID_BSP;
 	if (QI (t0))
 	{
 		t1 = !E (G->self)->vr_rigid;
@@ -660,7 +662,7 @@ void VR_Tooth_Touch ()
 		if (E (G->self)->vr_sgib_grace != 0.0f)
 		{
 			// self.vr_sgib_rigidlater = TRUE;
-			game::self ().set (&qfields::vr_sgib_rigidlater, G->TRUE_);
+			game::self ().set (&qfields::vr_sgib_rigidlater, 1.0f);
 			// else
 			// VR_SmallGib_Rigid(self);
 		}
@@ -673,13 +675,13 @@ void VR_Tooth_Touch ()
 		if (QI (t0))
 		{
 			// sound(self, CHAN_AUTO, "weapons/tink1.wav", 0.25, ATTN_STATIC);
-			qc::sound (G->self, G->cVR_OffHand, qstr::weapons_tink1_wav, 0.25f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound (G->self, qk::CHAN_AUTO, qstr::weapons_tink1_wav, 0.25f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		}
 		// return;
 		return;
 	}
 	// if(other.solid != SOLID_BSP && self.throwhit != QVR_THROWHIT_NEVER_HIT)
-	if (E (G->other)->solid != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ && E (G->self)->throwhit != G->cVR_OffHand)
+	if (E (G->other)->solid != qk::SOLID_BSP && E (G->self)->throwhit != qk::QVR_THROWHIT_NEVER_HIT)
 	{
 		// VR_Gib_Touch(); // (thrown into something: a gib's hit)
 		qc::VR_Gib_Touch ();

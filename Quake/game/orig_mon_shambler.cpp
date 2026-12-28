@@ -1,6 +1,7 @@
 // orig_mon_shambler.cpp -- the game code of QuakeC's orig_mon_shambler.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/orig_mon_shambler.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -173,7 +174,7 @@ static void sham_walk12_act (Ent)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "shambler/sidle.wav", 1, ATTN_IDLE);};
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::shambler_sidle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_sidle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 }
 
@@ -189,7 +190,7 @@ static void sham_run6_act (Ent)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "shambler/sidle.wav", 1, ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::shambler_sidle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_sidle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// };
 }
@@ -200,7 +201,7 @@ static void sham_smash1_act (Ent self)
 	QCPP_VM ();
 	// void() sham_smash1     =[      $smash1,       sham_smash2    ] {
 	// sound(self, CHAN_VOICE, "shambler/melee1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::shambler_melee1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_melee1_wav, 1.0f, qk::ATTN_NORM);
 	// ai_charge(2);};
 	qc::ai_charge (self, 2.0f);
 }
@@ -225,7 +226,7 @@ static void sham_smash10_act (Ent)
 	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, TRUE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, G->cVR_OffHand, G->TRUE_));
+	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 1.0f));
 	if (!t0)
 	{
 		// return; // QVR: (reach, melee arc, CanDamage: fight.qc VR_MeleeBlow)
@@ -239,7 +240,7 @@ static void sham_smash10_act (Ent)
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// sound(self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::shambler_smack_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_smack_wav, 1.0f, qk::ATTN_NORM);
 	// SpawnMeatSpray (self.origin + v_forward*16, crandom() * 100 * v_right);
 	v0 = E (G->self)->origin + (G->v_forward * 16.0f);
 	t0 = QI (qc::crandom () * 100.0f);
@@ -285,7 +286,7 @@ void ShamClaw (float side)
 	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, TRUE, FALSE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, G->TRUE_, G->cVR_OffHand));
+	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 1.0f, 0.0f));
 	if (!t0)
 	{
 		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
@@ -299,7 +300,7 @@ void ShamClaw (float side)
 	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
 	// sound(self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::shambler_smack_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_smack_wav, 1.0f, qk::ATTN_NORM);
 	// if(side)
 	if (side != 0.0f)
 	{
@@ -318,7 +319,7 @@ static void sham_swingl1_act (Ent self)
 	QCPP_VM ();
 	// void() sham_swingl1    =[      $swingl1,      sham_swingl2   ] {
 	// sound(self, CHAN_VOICE, "shambler/melee2.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::shambler_melee2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_melee2_wav, 1.0f, qk::ATTN_NORM);
 	// ai_charge(5);};
 	qc::ai_charge (self, 5.0f);
 }
@@ -356,7 +357,7 @@ static void sham_swingr1_act (Ent self)
 	QCPP_VM ();
 	// void() sham_swingr1    =[      $swingr1,      sham_swingr2   ] {
 	// sound(self, CHAN_VOICE, "shambler/melee1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::shambler_melee1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_melee1_wav, 1.0f, qk::ATTN_NORM);
 	// ai_charge(1);};
 	qc::ai_charge (self, 1.0f);
 }
@@ -426,7 +427,7 @@ void CastLightning ()
 	achieve::bolt (game::self ());
 	glm::vec3 org, dir, ternary, v0;
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// ai_face();
 	qc::ai_face (game::self ());
 	// org = self.origin + '0 0 40';
@@ -443,9 +444,9 @@ void CastLightning ()
 	}
 	dir = (v0 + ternary) - org;
 	// dir = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	dir = qc::VR_AimCone_Bend (game::self (), qbi::normalize (dir), G->TRUE_);
+	dir = qc::VR_AimCone_Bend (game::self (), qbi::normalize (dir), qk::VR_AIM_NARROW);
 	// VR_AI_Lightning(org, dir, 600, TE_LIGHTNING1, 10);
-	qc::VR_AI_Lightning (org, dir, 600.0f, G->AID_LAVA_NAILS_, 10.0f);
+	qc::VR_AI_Lightning (org, dir, 600.0f, TE_LIGHTNING1, 10.0f);
 	// };
 }
 
@@ -458,7 +459,7 @@ static void sham_magic3_act (Ent self)
 	qc::ai_face (self);
 	self.set (&qfields::nextthink, self->nextthink + 0.200000003f);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// ai_face();
 	qc::ai_face (self);
 	// self.owner = spawn();
@@ -484,7 +485,7 @@ static void sham_magic4_act (Ent self)
 	QCPP_VM ();
 	// void() sham_magic4     =[      $magic4,       sham_magic5    ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.owner.frame = 1;
 	self->owner.set (&qfields::frame, 1.0f);
 	// };
@@ -497,13 +498,13 @@ static void sham_magic5_act (Ent self)
 	// void() sham_magic5     =[      $magic5,       sham_magic6    ]
 	float t0;
 	// if(VR_AimCone_Wait(sham_magic5, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->sham_magic5, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->sham_magic5, qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
 	}
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.owner.frame = 2;
 	self->owner.set (&qfields::frame, 2.0f);
 	// };
@@ -526,7 +527,7 @@ static void sham_magic6_act (Ent)
 	// CastLightning();
 	qc::CastLightning ();
 	// sound(self, CHAN_WEAPON, "shambler/sboom.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::shambler_sboom_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::shambler_sboom_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -551,7 +552,7 @@ void sham_pain (Ent self, Ent, float damage)
 	const FnFrame frame (fnum::sham_pain);
 	float t0;
 	// sound(self, CHAN_VOICE, "shambler/shurt2.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::shambler_shurt2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_shurt2_wav, 1.0f, qk::ATTN_NORM);
 	// if(self.health <= 0)
 	if (self->health <= 0.0f)
 	{
@@ -672,7 +673,7 @@ void sham_die ()
 	if (self->health < -60.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 		// ThrowHead ("progs/h_shams.mdl", self.health);
 		qc::ThrowHead (self, qstr::progs_h_shams_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
@@ -687,7 +688,7 @@ void sham_die ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, "shambler/sdeath.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::shambler_sdeath_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_sdeath_wav, 1.0f, qk::ATTN_NORM);
 	// sham_death1();
 	game::playFrame (G->sham_death1);
 	// };
@@ -758,7 +759,7 @@ void monster_shambler (Ent self)
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = (float)((int)self->spawnflags & (int)G->FL_FORCEGRABBABLE_);
+		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
 	}
 	if ((t0 && t1) && !self->cnt)
 	{
@@ -784,7 +785,7 @@ void monster_shambler (Ent self)
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
-	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
+	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = shambler_start;
 		self.set (&qfields::use, G->shambler_start);
@@ -794,11 +795,11 @@ void monster_shambler (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/shambler.mdl");
 	bi::setmodel (self, qstr::progs_shambler_mdl);
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
-	bi::setsize (self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	// walkmonster_start();
 	qc::walkmonster_start (self);
 	// };
@@ -885,7 +886,7 @@ static constexpr game::Frame frames_orig_mon_shambler[] = {
 	{fnum::sham_swingr9, 55, fnum::sham_run1, sham_swingr9_act}, // $swingr9
 
 	// orig_mon_shambler.qc:211
-	{fnum::sham_magic1, 65, fnum::sham_magic2, [] (Ent self) { QCPP_VM (); qc::ai_face (self); qc::sound (self, G->TRUE_, qstr::shambler_sattck1_wav, 1.0f, G->TRUE_); }}, // $magic1
+	{fnum::sham_magic1, 65, fnum::sham_magic2, [] (Ent self) { qc::ai_face (self); qc::sound (self, qk::CHAN_WEAPON, qstr::shambler_sattck1_wav, 1.0f, qk::ATTN_NORM); }}, // $magic1
 	{fnum::sham_magic2, 66, fnum::sham_magic3, [] (Ent self) { qc::ai_face (self); }}, // $magic2
 	{fnum::sham_magic3, 67, fnum::sham_magic4, sham_magic3_act}, // $magic3
 	{fnum::sham_magic4, 68, fnum::sham_magic5, sham_magic4_act}, // $magic4

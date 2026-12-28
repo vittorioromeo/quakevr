@@ -1,6 +1,7 @@
 // ad_ai_tether.cpp -- the game code of QuakeC's ad/ad_ai_tether.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
 #include "gview/ad/ad_ai_tether.h"
@@ -158,24 +159,24 @@ void ad_setup_tethersystem (Ent self)
 		if (self->ad_tethertarg != G->world)
 		{
 			// self.ad_tethered = ad_TRUE;
-			self.set (&qfields::ad_tethered, G->TRUE_);
+			self.set (&qfields::ad_tethered, 1.0f);
 			// self.ad_tetherlock = ad_FALSE;
 			self.set (&qfields::ad_tetherlock, 0.0f);
 			// if (self.ad_tetherrange < 32) self.ad_tetherrange = ad_TETHER_RADIUS;
 			if (self->ad_tetherrange < 32.0f)
 			{
-				self.set (&qfields::ad_tetherrange, G->VR_GRENSHOT_KNOCK_MIN_);
+				self.set (&qfields::ad_tetherrange, qk::ad_TETHER_RADIUS);
 			}
 			// if (self.ad_tetherwait <= 0) self.ad_tetherwait = ad_TETHER_WAIT;
 			if (self->ad_tetherwait <= 0.0f)
 			{
-				self.set (&qfields::ad_tetherwait, G->IID_LAVA_NAILGUN_);
+				self.set (&qfields::ad_tetherwait, qk::ad_TETHER_WAIT);
 			}
 			// self.ad_tetherdist = self.ad_tetherenemy = 0;
 			self.set (&qfields::ad_tetherenemy, 0.0f);
 			self.set (&qfields::ad_tetherdist, 0.0f);
 			// self.ad_tethertimer = ad_LARGE_TIMER;
-			self.set (&qfields::ad_tethertimer, G->ad_LARGE_TIMER);
+			self.set (&qfields::ad_tethertimer, qk::ad_LARGE_TIMER);
 			// if (!self.ad_th_tether) self.ad_th_tether = self.ad_th_missile;
 			if (!self->ad_th_tether)
 			{
@@ -196,7 +197,7 @@ float ad_check_tethersystem (Ent self)
 	float t0;
 	glm::vec3 ad_org;
 	// if (self.ad_tethered == ad_FALSE) return ad_FALSE;
-	if (self->ad_tethered == G->cVR_OffHand)
+	if (self->ad_tethered == 0.0f)
 	{
 		return 0.0f;
 	}
@@ -245,13 +246,13 @@ float ad_check_tethersystem (Ent self)
 	// if (ad_enemy_vis) return ad_TRUE;
 	if (G->ad_enemy_vis != 0.0f)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if (self.ad_passive_mode) {
 	if (self->ad_passive_mode != 0.0f)
 	{
 		// self.ad_passive_state = ad_MON_PASSIVESTATE_RESET;
-		self.set (&qfields::ad_passive_state, G->AID_LAVA_NAILS_);
+		self.set (&qfields::ad_passive_state, qk::ad_MON_PASSIVESTATE_RESET);
 		// return ad_FALSE;
 		return 0.0f;
 	}
@@ -262,7 +263,7 @@ float ad_check_tethersystem (Ent self)
 		F (OFS_RETURN) = qbi::random ();
 		if (F (OFS_RETURN) <= self->ad_tetherpause)
 		{
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// self.ad_tetherfocus = self.enemy; // Save for later
 	}
@@ -272,7 +273,7 @@ float ad_check_tethersystem (Ent self)
 	self.set (&qfields::goalentity, G->world);
 	self.set (&qfields::enemy, G->world);
 	// self.ad_attack_state = ad_AS_STRAIGHT;
-	self.set (&qfields::ad_attack_state, G->TRUE_);
+	self.set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
 	// self.think = self.ad_th_stand;  // Wait for enemy
 	self.set (&qfields::think, self->ad_th_stand);
 	// self.ad_tethertimer = time + self.ad_tetherwait;
@@ -288,7 +289,7 @@ void ad_check_tethertimer (Ent self)
 	const FnFrame frame (fnum::ad_check_tethertimer);
 	float t0;
 	// if (self.ad_tethered == ad_FALSE) return;  // System active?
-	if (self->ad_tethered == G->cVR_OffHand)
+	if (self->ad_tethered == 0.0f)
 	{
 		return;
 	}
@@ -312,7 +313,7 @@ void ad_check_tethertimer (Ent self)
 		self.set (&qfields::ad_movetarget, Ent (QI (t0)));
 		self.set (&qfields::goalentity, Ent (QI (t0)));
 		// self.ad_tethertimer = ad_LARGE_TIMER;  // Timer no longer needed
-		self.set (&qfields::ad_tethertimer, G->ad_LARGE_TIMER);
+		self.set (&qfields::ad_tethertimer, qk::ad_LARGE_TIMER);
 		// self.ad_pausetime = 0;     // Start walking
 		self.set (&qfields::ad_pausetime, 0.0f);
 		// };

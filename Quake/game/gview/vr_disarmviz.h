@@ -12,28 +12,9 @@ struct qgv_vr_disarmviz
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[35];
-	float SVC_TEMPENTITY_; // 675
-	int _676[16];
-	float VR_MELEE_JUMP_; // 692
-	float MGP_POISE_; // 693
-	float VR_GUARD_NEAR_; // 694
-	float IID_NAILS_; // 695
-	int _696[903];
+	int _634[965];
 	float cvarh_vr_agrunt_disarm; // 1599
 	int _1600[5];
 	float cvarh_vr_agrunt_disarm_yank; // 1605
@@ -60,9 +41,7 @@ struct qgv_vr_disarmviz
 	int _4527[694];
 	glm::vec3 vr_parry_butt; // 5221
 	glm::vec3 vr_parry_end; // 5224
-	int _5227[7031];
-	float VR_HEAD_MARGIN_; // 12258
-	int _12259[25151];
+	int _5227[32183];
 	glm::vec3 vr_ag_wa; // 37410
 	glm::vec3 vr_ag_wb; // 37413
 };

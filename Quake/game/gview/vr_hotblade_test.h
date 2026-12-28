@@ -16,16 +16,7 @@ struct qgv_vr_hotblade_test
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[27];
-	float CONTENT_WATER_; // 650
-	float CONTENT_SLIME_; // 651
-	float CONTENT_LAVA_; // 652
-	int _653[2138];
+	int _79[2712];
 	float cvarh_vr_hotblade_fade; // 2791
 	int _2792[5];
 	float cvarh_vr_hotblade_test; // 2797

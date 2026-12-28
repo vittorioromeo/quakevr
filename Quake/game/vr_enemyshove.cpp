@@ -90,12 +90,12 @@ float VR_EnemyShove_Ready (Ent m)
 	t0 = E (m)->health > 0.0f;
 	if (QI (t0))
 	{
-		t1 = E (m)->movetype == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		t1 = E (m)->movetype == qk::MOVETYPE_STEP;
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = (float)((int)E (m)->flags & (int)G->FL_ONGROUND_);
+		t1 = (float)((int)E (m)->flags & (int)qk::FL_ONGROUND);
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -192,14 +192,14 @@ Ent VR_EnemyShove_Target (Ent self, Ent m)
 		t0 = d <= reach;
 		if (t0)
 		{
-			t2 = qbi::fabs (up) <= G->VR_MELEE_RIBS_;
+			t2 = qbi::fabs (up) <= qk::VR_ESHOVE_HEIGHT;
 		}
 		t0 = (t0 && t2) && E (p)->health > 0.0f;
 		t2 = E (p)->takedamage;
 		t0 = t0 && t2;
 		if (t0)
 		{
-			t2 = !(float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t2 = !(float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 		}
 		t0 = t0 && t2;
 		if (t0)
@@ -256,7 +256,7 @@ float VR_EnemyShove_Check ()
 	int p, ternary, ternary_77501, ternary_77502;
 	glm::vec3 toP;
 	// vr_eshove_holdfire = FALSE;
-	G->vr_eshove_holdfire = G->cVR_OffHand;
+	G->vr_eshove_holdfire = 0.0f;
 	// if(self.vr_ag && (self.vr_ag_wid < 0 || VR_AG_Class(self.vr_ag_wid) <= VR_AG_CLASS_MELEE) &&
 	t0 = E (G->self)->vr_ag;
 	t1 = t0 != 0.0f;
@@ -372,7 +372,7 @@ float VR_EnemyShove_Check ()
 				}
 				else
 				{
-					if (!QI ((float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_)))
+					if (!QI ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND)))
 					{
 						ternary_77502 = qstr::off_the_floor.id ();
 					}
@@ -410,7 +410,7 @@ float VR_EnemyShove_Check ()
 			// FoundTarget(); // (idle, you behind it: it notices you, as Quake's FindTarget would up close)
 			qc::FoundTarget (game::self ());
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// vr_eshove_holdfire = ((self.vr_eshove_kind == VR_ESHOVE_VORE) && (self.enemy == p)); // (turns, then shoves)
 		t0 = (E (G->self)->vr_eshove_kind == eshoveVore);
@@ -454,7 +454,7 @@ float VR_EnemyShove_Check ()
 	// VR_EnemyShove_Play();
 	qc::VR_EnemyShove_Play ();
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // An armed humanoid's blow with the gun it holds in both hands (VR_AGP_Attack): its shove, at whomever it fights
@@ -489,7 +489,7 @@ void VR_EnemyShove_Push (Ent p, glm::vec3 xDir, float xDist)
 	// p.vr_eshove_dir = xDir;
 	p.set (&qfields::vr_eshove_dir, xDir);
 	// float half = VR_ESHOVE_DECEL * frametime * 0.5;
-	half = (G->VR_ESHOVE_DECEL_ * G->frametime) * 0.5f;
+	half = (qk::VR_ESHOVE_DECEL * G->frametime) * 0.5f;
 	// p.vr_eshove_speed = sqrt(half * half + 2 * VR_ESHOVE_DECEL * xDist) - half;
 	t0 = qbi::sqrt ((half * half) + (2400.0f * xDist)) - half;
 	p.set (&qfields::vr_eshove_speed, t0);
@@ -526,7 +526,7 @@ void VR_EnemyShove_PlayerFrame (Ent self)
 	// self.velocity_y = self.vr_eshove_dir_y * s;
 	QSETF (self, fld::velocity_y, 161911, self->vr_eshove_dir.y * s);
 	// self.vr_eshove_speed = max(0, s - VR_ESHOVE_DECEL * frametime);
-	self.set (&qfields::vr_eshove_speed, qbi::max_ (0.0f, s - (G->VR_ESHOVE_DECEL_ * G->frametime)));
+	self.set (&qfields::vr_eshove_speed, qbi::max_ (0.0f, s - (qk::VR_ESHOVE_DECEL * G->frametime)));
 	// if(self.vr_eshove_speed <= 0)
 	if (self->vr_eshove_speed <= 0.0f)
 	{
@@ -600,7 +600,7 @@ void VR_EnemyShove_Hit ()
 	t0 = QI (qbi::vlen (to) <= reach);
 	if (t0)
 	{
-		t1 = qbi::fabs (up) <= G->VR_MELEE_RIBS_;
+		t1 = qbi::fabs (up) <= qk::VR_ESHOVE_HEIGHT;
 	}
 	t0 = QI (QF (t0) && t1);
 	lands = QF (t0) && (off <= cone);
@@ -669,7 +669,7 @@ void VR_EnemyShove_Hit ()
 	// vr_parried = 0;
 	G->vr_parried = 0.0f;
 	// self.vr_eshove_striking = TRUE;
-	game::self ().set (&qfields::vr_eshove_striking, G->TRUE_);
+	game::self ().set (&qfields::vr_eshove_striking, 1.0f);
 	// if(dmg > 0)
 	if (dmg > 0.0f)
 	{
@@ -756,7 +756,7 @@ void VR_EnemyShove_Hit ()
 	{
 		ternary_77521 = 1.0f;
 	}
-	qc::sound (G->self, G->TRUE_, qstr::vr_shove_wav, ternary_77521, G->TRUE_);
+	qc::sound (G->self, 1.0f, qstr::vr_shove_wav, ternary_77521, 1.0f);
 	// VR_EnemyShove_Push(p, to, dist);
 	qc::VR_EnemyShove_Push (Ent (p), to, dist);
 	// if(dist > 0)
@@ -777,9 +777,9 @@ void VR_EnemyShove_Hit ()
 		// self = p;
 		const SelfScope selfScope {Ent (p)};
 		// haptic(cVR_MainHand, 0.0, 0.2, 50, 0.8);
-		bi::haptic (G->TRUE_, 0.0f, 0.200000003f, 50.0f, 0.800000012f);
+		bi::haptic (qk::cVR_MainHand, 0.0f, 0.200000003f, 50.0f, 0.800000012f);
 		// haptic(cVR_OffHand, 0.0, 0.2, 50, 0.8);
-		bi::haptic (G->cVR_OffHand, 0.0f, 0.200000003f, 50.0f, 0.800000012f);
+		bi::haptic (qk::cVR_OffHand, 0.0f, 0.200000003f, 50.0f, 0.800000012f);
 		// self = oldSelf;
 	}
 	// self.classname, parried == 1 ? " (parried)" : (parried == 2 ? " (parried, crossed arms)" : ""), dmg,

@@ -211,7 +211,7 @@ void bodyAndCamera (Ent a)
 	{
 		check (camera (a) == qvr::fallencam::freeCamera, "a headset flies free, on nobody");
 		check (qbi::vlen (a->origin - G->vr_at_aim) < 120.0f, "their view starts at their body");
-		bi::traceline (a->origin + a->view_ofs, a->origin + a->view_ofs - glm::vec3 (0.0f, 0.0f, 100.0f), G->TRUE_, a);
+		bi::traceline (a->origin + a->view_ofs, a->origin + a->view_ofs - glm::vec3 (0.0f, 0.0f, 100.0f), 1.0f, a);
 		const float up = a->origin.z + a->view_ofs.z - G->trace_endpos.z;
 		bi::dprint (bi::sprintf (Str::engine ("arena: test 45: eyes %g over the floor\n"), up));
 		check (up > standing + 15.0f && up < standing + 30.0f, "... standing up, not on the floor");

@@ -16,19 +16,7 @@ struct qgv_vr_flipgrip_test
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[7];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[7];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[1744];
+	int _68[2315];
 	float cvarh_vr_embed_probe_hctl; // 2383
 	int _2384[3130];
 	game::Fn SUB_Null; // 5514

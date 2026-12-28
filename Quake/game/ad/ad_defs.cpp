@@ -1,6 +1,7 @@
 // ad_defs.cpp -- the game code of QuakeC's ad/ad_defs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
 #include "gview/ad/ad_defs.h"
@@ -48,7 +49,7 @@ float ad_walkmove (Ent self, float ad_yaw, float ad_dist)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_walkmove);
 	// if (self.ad_attack_state == ad_AS_TURRET) return ad_FALSE;
-	if (self->ad_attack_state == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (self->ad_attack_state == qk::ad_AS_TURRET)
 	{
 		return 0.0f;
 	}
@@ -58,7 +59,7 @@ float ad_walkmove (Ent self, float ad_yaw, float ad_dist)
 		return 0.0f;
 	}
 	// if (self.ad_tetherlock == ad_TRUE) return ad_FALSE;
-	if (self->ad_tetherlock == G->TRUE_)
+	if (self->ad_tetherlock == 1.0f)
 	{
 		return 0.0f;
 	}
@@ -74,7 +75,7 @@ void ad_movetogoal (Ent self, float ad_step)
 	// self.ad_lastorigin = self.origin;
 	self.set (&qfields::ad_lastorigin, self->origin);
 	// if (self.ad_attack_state == ad_AS_TURRET) return;
-	if (self->ad_attack_state == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (self->ad_attack_state == qk::ad_AS_TURRET)
 	{
 		return;
 	}
@@ -84,7 +85,7 @@ void ad_movetogoal (Ent self, float ad_step)
 		return;
 	}
 	// if (self.ad_tetherlock == ad_TRUE) return;
-	if (self->ad_tetherlock == G->TRUE_)
+	if (self->ad_tetherlock == 1.0f)
 	{
 		return;
 	}

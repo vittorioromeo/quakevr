@@ -15,17 +15,9 @@ struct qgv_vr_dents_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[627];
-	float MOVE_HITMODEL_MELEE_; // 1261
-	int _1262[960];
+	int _634[1588];
 	float cvarh_vr_dents_test; // 2222
 	int _2223[2935];
 	glm::vec3 vr_cstrike_at; // 5158

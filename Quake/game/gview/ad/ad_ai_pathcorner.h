@@ -14,48 +14,16 @@ struct qgv_ad_ad_ai_pathcorner
 	float time; // 31
 	int _32[30];
 	glm::vec3 v_up; // 62
-	int _65[551];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[3];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _65[568];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[14];
-	float CONTENT_SOLID_; // 649
-	int _650[4];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[31];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[5783];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[9723];
-	float VR_WZ_REACH_; // 16196
-	int _16197[7703];
+	int _634[23266];
 	float ad_developer; // 23900
 	int _23901[161];
 	float ad_engine; // 24062
-	int _24063[623];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[141];
+	int _24063[765];
 	int ad_MODEL_CORNER1; // 24828
 	int ad_MODEL_CORNER2; // 24829
-	int _24830[272];
-	float ad_PARTICLE_STYLE_BLASTBELT; // 25102
-	int _25103[13];
-	float ad_CT_MONOGRE; // 25116
-	int _25117[21];
-	float ad_CT_MONHOGRE; // 25138
-	int _25139[1324];
+	int _24830[1633];
 	game::Fn ad_path_corner_setuparrow; // 26463
 	game::Fn ad_path_corner_setuptargets; // 26464
 	game::Fn ad_path_corner_use; // 26465

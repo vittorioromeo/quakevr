@@ -18,25 +18,11 @@ struct qgv_frikbot_bot
 	int _35[1];
 	float coop; // 36
 	float teamplay; // 37
-	int _38[578];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _38[595];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[18];
-	float CONTENT_LAVA_; // 652
-	int _653[24];
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[6];
+	int _634[50];
 	float framecount; // 684
-	int _685[2];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	int _688[1];
-	float QVR_PARTICLE_PRESET_CONTACTSPARKS_; // 689
-	int _690[747];
+	int _685[752];
 	float cvarh_saved1; // 1437
 	float cvarh_saved2; // 1438
 	float cvarh_saved3; // 1439

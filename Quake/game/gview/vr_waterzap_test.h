@@ -14,21 +14,7 @@ struct qgv_vr_waterzap_test
 	float time; // 31
 	int _32[38];
 	float trace_fraction; // 70
-	int _71[546];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[24];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[27];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[27];
-	float IID_ANTIGRAV_; // 704
-	int _705[3017];
+	int _71[3651];
 	float cvarh_vr_waterzap_test; // 3722
 	int _3723[12457];
 	float vr_wz_case; // 16180
@@ -41,7 +27,6 @@ struct qgv_vr_waterzap_test
 	float vr_wz_lit; // 16191
 	float vr_wz_shot; // 16192
 	glm::vec3 vr_wz_knight; // 16193
-	float VR_WZ_REACH_; // 16196
 };
 
 #endif

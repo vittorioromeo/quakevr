@@ -16,37 +16,13 @@ struct qgv_ad_ad_mon_xmas_elf
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[7];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[38];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[31];
-	float IID_ANTIGRAV_; // 704
-	int _705[19];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[8639];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[8230];
-	float VR_TD_FROM_; // 17595
-	int _17596[2155];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4272];
+	int _634[23390];
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[925];
 	int ad_MODEL_PROJ_ELF; // 24950
-	int _24951[147];
-	float ad_CG_XMAS; // 25098
-	int _25099[77];
-	float ad_CT_MONELF; // 25176
-	int _25177[58];
-	float ad_CT_PROJ_ELF; // 25235
-	int _25236[1137];
+	int _24951[1422];
 	int ad_GIB_SOUND_METALA; // 26373
 	int _26374[282];
 	game::Fn ad_ElfCheckAttack; // 26656

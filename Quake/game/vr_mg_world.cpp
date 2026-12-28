@@ -1,6 +1,7 @@
 // vr_mg_world.cpp -- the game code of QuakeC's vr_mg_world.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -85,7 +86,7 @@ void MG_func_explode_detonate ()
 	// T_RadiusDamage(self, self, 160, world);
 	qc::T_RadiusDamage (G->self, G->self, 160.0f, G->world);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
@@ -133,9 +134,9 @@ void func_explode (Ent self)
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// precache_sound ("weapons/r_exp3.wav");
@@ -147,7 +148,7 @@ void func_explode (Ent self)
 	// self.classname = "func_explode";
 	self.set (&qfields::classname, qstr::func_explode);
 	// self.takedamage = DAMAGE_AIM;
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// VR: a loose prop as id1's explosive boxes (misc.cpp VR_Explobox_Setup: pushed, carried, thrown, blown up by a hard
 	// hit), its submodel and box kept, when vr_explobox_physics is on.
 	if (qbi::cvar_hget (G->cvarh_vr_explobox_physics) != 0.0f)
@@ -256,12 +257,12 @@ void MG_func_hurt_tick (float)
 		t3 = t3 && t0;
 		if (QI (t3))
 		{
-			t4 = !(!(float)((int)E (p)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
+			t4 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
 		}
 		if (t3 && t4)
 		{
 			// traceline(p.handpos, p.handpos, FALSE, p);
-			bi::traceline (E (p)->handpos, E (p)->handpos, G->cVR_OffHand, Ent (p));
+			bi::traceline (E (p)->handpos, E (p)->handpos, 0.0f, Ent (p));
 			// float got = ((trace_ent == self) && (trace_startsolid || trace_allsolid));
 			t3 = G->trace_ent == G->self;
 			if (QI (t3))
@@ -273,7 +274,7 @@ void MG_func_hurt_tick (float)
 			if (!QI (got))
 			{
 				// traceline(p.offhandpos, p.offhandpos, FALSE, p);
-				bi::traceline (E (p)->offhandpos, E (p)->offhandpos, G->cVR_OffHand, Ent (p));
+				bi::traceline (E (p)->offhandpos, E (p)->offhandpos, 0.0f, Ent (p));
 				// got = ((trace_ent == self) && (trace_startsolid || trace_allsolid));
 				t3 = G->trace_ent == G->self;
 				if (QI (t3))
@@ -314,9 +315,9 @@ void func_hurt (Ent self)
 		return;
 	}
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// setorigin(self, self.origin);
@@ -340,7 +341,7 @@ void func_hurt (Ent self)
 		self.set (&qfields::wait, 0.200000003f);
 	}
 	// if(self.spawnflags & FUNC_HURT_START_ON)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::FUNC_HURT_START_ON) != 0.0f)
 	{
 		// self.state = 1;
 		self.set (&qfields::state, 1.0f);

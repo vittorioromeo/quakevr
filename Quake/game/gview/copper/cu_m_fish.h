@@ -13,19 +13,9 @@ struct qgv_copper_cu_m_fish
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[580];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[6];
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[5];
+	int _36[597];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[14];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[47076];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	int _47726[8];
 	float cu_skill; // 47734

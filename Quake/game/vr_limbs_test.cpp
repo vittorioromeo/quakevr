@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/orig_mon_enforcer.h"
@@ -261,7 +262,7 @@ Ent VR_Limb_TestTarget (Ent self, float xLive)
 			break;
 		// if(!(e.flags & FL_MONSTER) || e.vr_gib || (xLive == 1 && e.health <= 0) || (xLive == 0 && e.health > 0) ||
 		t1 = E (e)->vr_gib;
-		t0 = (!(float)((int)E (e)->flags & (int)G->FL_MONSTER_)) || t1;
+		t0 = (!(float)((int)E (e)->flags & (int)qk::FL_MONSTER)) || t1;
 		if (!QI (t0))
 		{
 			t1 = xLive == 1.0f;
@@ -486,13 +487,13 @@ void VR_Limb_TestLookAtCut (Ent self, float xTest)
 		// self.angles = '0 1 0' * face_y;
 		self.set (&qfields::angles, glm::vec3 (0.0f, 1.0f, 0.0f) * face.y);
 		// self.fixangle = TRUE;
-		self.set (&qfields::fixangle, G->TRUE_);
+		self.set (&qfields::fixangle, 1.0f);
 		// makevectors(face);
 		bi::makevectors (face);
 		// fwd = v_forward;
 		fwd = G->v_forward;
 		// self.movetype = MOVETYPE_NOCLIP;
-		self.set (&qfields::movetype, G->FL_CLIENT_);
+		self.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// setorigin(self, at - fwd * 14 - (eye - self.origin));
@@ -702,7 +703,7 @@ static void limbBladeTest (int test)
 	{
 		return;
 	}
-	if (!best || !qc::VR_Melee_Line (p, G->TRUE_, qc::VR_Melee_Thing (p, G->TRUE_)))
+	if (!best || !qc::VR_Melee_Line (p, 1.0f, qc::VR_Melee_Thing (p, 1.0f)))
 	{
 		Con_Printf ("limbblade: no %s lying about, or no blade in the main hand\n", test == 47 ? "limb" : "head");
 		return;
@@ -714,9 +715,9 @@ static void limbBladeTest (int test)
 	glm::vec3 flesh = E (best)->origin;
 	(void)qvr::box3d::limbFlesh (PROG_TO_EDICT (best), flesh);
 	bi::setorigin (Ent (best), E (best)->origin + at - flesh);
-	const bool sword = qc::VR_Skewer_HasBlade (p, G->TRUE_) != 0.0f;
-	const float on = sword ? qc::VR_Skewer_Blow (p, G->TRUE_, p, Ent (best), at, way, 10.0f, -1.0f)
-	                       : qc::VR_Skewer_CutOn (Ent (best), G->world, p, G->TRUE_, at);
+	const bool sword = qc::VR_Skewer_HasBlade (p, 1.0f) != 0.0f;
+	const float on = sword ? qc::VR_Skewer_Blow (p, 1.0f, p, Ent (best), at, way, 10.0f, -1.0f)
+	                       : qc::VR_Skewer_CutOn (Ent (best), G->world, p, 1.0f, at);
 	Con_Printf ("limbblade: %s %d %s the %s\n",
 	            test == 47 ? "limb" : "head",
 	            NUM_FOR_EDICT (PROG_TO_EDICT (best)),
@@ -887,7 +888,7 @@ void VR_Limb_Test (float xTest)
 				break;
 			// if(!(e.flags & FL_MONSTER) || e.vr_gib || ragdolllimbs(e, 0) == 0)
 			t1 = E (e)->vr_gib;
-			t0 = (!(float)((int)E (e)->flags & (int)G->FL_MONSTER_)) || t1;
+			t0 = (!(float)((int)E (e)->flags & (int)qk::FL_MONSTER)) || t1;
 			if (!QI (t0))
 			{
 				t1 = bi::ragdolllimbs (Ent (e), 0.0f) == 0.0f;
@@ -908,7 +909,7 @@ void VR_Limb_Test (float xTest)
 					if (!((o != e) && (!dup)))
 						break;
 					// dup = ((o.flags & FL_MONSTER) && !o.vr_gib && (o.classname == e.classname) && (ragdolllimbs(o, 0) != 0));
-					t0 = (float)((int)E (o)->flags & (int)G->FL_MONSTER_);
+					t0 = (float)((int)E (o)->flags & (int)qk::FL_MONSTER);
 					t1 = t0 != 0.0f;
 					if (QI (t1))
 					{
@@ -1120,13 +1121,13 @@ void VR_Limb_Test (float xTest)
 			t0 = E (G->self)->weapon;
 			oldWeapon = t0 + (E (G->self)->weapon2 * 0.0f);
 			// VRSetEntWeapon(self, cVR_MainHand, WID_AXE);
-			qc::VRSetEntWeapon (G->self, G->TRUE_, 2.0f);
+			qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, 2.0f);
 			// VR_Decap_TestBlow(at, VR_MTHING_AXE, VR_MKIND_SLASH, 0.85, 0, 8);
-			qc::VR_Decap_TestBlow (game::self (), at, G->VR_ATT_DAGGER_, G->cVR_OffHand, 0.850000024f, 0.0f, 8.0f);
+			qc::VR_Decap_TestBlow (game::self (), at, qk::VR_MTHING_AXE, qk::VR_MKIND_SLASH, 0.850000024f, 0.0f, 8.0f);
 			// float cutOk = VR_Limb_CorpseBlow(m, cVR_MainHand, at);
-			cutOk = qc::VR_Limb_CorpseBlow (Ent (m), G->TRUE_, at);
+			cutOk = qc::VR_Limb_CorpseBlow (Ent (m), qk::cVR_MainHand, at);
 			// VRSetEntWeapon(self, cVR_MainHand, oldWeapon);
-			qc::VRSetEntWeapon (G->self, G->TRUE_, oldWeapon);
+			qc::VRSetEntWeapon (G->self, qk::cVR_MainHand, oldWeapon);
 			// VR_Gore_Print(sprintf("limbtest: 27 axe corpse slash %g\n", cutOk));
 			qc::VR_Gore_Print (Str (QI (bi::sprintf (qstr::limbtest_27_axe_corpse_slash_g, cutOk).bits ())));
 			// else
@@ -1143,7 +1144,7 @@ void VR_Limb_Test (float xTest)
 				// impact.classname = "vr_limbtest_prop";
 				QSETI (impact, fld::classname, 239515, qstr::vr_limbtest_prop.id ());
 				// impact.vr_gib = TRUE; // a physical thing: QVR_CDMG_PROPS, as a thrown brick
-				QSETF (impact, fld::vr_gib, 239517, G->TRUE_);
+				QSETF (impact, fld::vr_gib, 239517, 1.0f);
 				// setorigin(impact, at);
 				bi::setorigin (Ent (impact), at);
 				// impact.velocity = v_forward * 300;
@@ -1152,11 +1153,11 @@ void VR_Limb_Test (float xTest)
 			// float kind = xTest == 26 ? QVR_CDMG_PROPS : QVR_CDMG_BLUNT;
 			if (xTest == 26.0f)
 			{
-				ternary_77551 = G->QVR_HS_RIGHT_UPPER_HOLSTER_;
+				ternary_77551 = qk::QVR_CDMG_PROPS;
 			}
 			else
 			{
-				ternary_77551 = G->AID_LAVA_NAILS_;
+				ternary_77551 = qk::QVR_CDMG_BLUNT;
 			}
 			kind = ternary_77551;
 			// float mult = VR_Corpse_DamageKindMult(kind);
@@ -1190,11 +1191,11 @@ void VR_Limb_Test (float xTest)
 				// VR_Hit_Begin(xTest == 26 ? QVR_HITKIND_NONE : QVR_HITKIND_MELEE, -1, at, v_forward);
 				if (xTest == 26.0f)
 				{
-					ternary_77556 = G->cVR_OffHand;
+					ternary_77556 = qk::QVR_HITKIND_NONE;
 				}
 				else
 				{
-					ternary_77556 = G->TRUE_;
+					ternary_77556 = qk::QVR_HITKIND_MELEE;
 				}
 				qc::VR_Hit_Begin (ternary_77556, -1.0f, at, G->v_forward);
 				// float damage = hp * (xTest == 25 ? 10 : 0.6) * VR_Corpse_PositionalFactor(m) / max(0.001, mult);
@@ -1570,7 +1571,7 @@ void VR_Limb_Test (float xTest)
 			// string inSolid = "";
 			inSolid = qstr::empty.id ();
 			// if(pointcontents(e.origin) == CONTENT_SOLID)
-			if (bi::pointcontents (E (e_77598)->origin) == G->CONTENT_SOLID_)
+			if (bi::pointcontents (E (e_77598)->origin) == qk::CONTENT_SOLID)
 			{
 				// inSolid = " (in the world's solid)";
 				inSolid = qstr::in_the_world_s_solid.id ();
@@ -1596,7 +1597,7 @@ void VR_Limb_Test (float xTest)
 		if (m == G->world.ofs ())
 		{
 			// m = VR_Decap_TestTarget(FALSE);
-			m = qc::VR_Decap_TestTarget (game::self (), G->cVR_OffHand).ofs ();
+			m = qc::VR_Decap_TestTarget (game::self (), 0.0f).ofs ();
 		}
 		// VR_Gore_Print(sprintf("limbtest: 16 %s's body at %.0f u/s (ragdoll %g)\n", m.classname, vlen(limbplace(m, 0, 2)), isragdoll(m)));
 		F (OFS_RETURN) = qbi::vlen (bi::limbplace (Ent (m), 0.0f, 2.0f));
@@ -1883,7 +1884,7 @@ void VR_Limb_Test (float xTest)
 				b = b + 1.0f;
 			}
 			// float ok = VR_Limb_Cut(m, self, vel, QVR_DECAP_SWING, pick, FALSE);
-			ok_77618 = qc::VR_Limb_Cut (Ent (m), G->self, vel, G->TRUE_, pick, G->cVR_OffHand);
+			ok_77618 = qc::VR_Limb_Cut (Ent (m), G->self, vel, qk::QVR_DECAP_SWING, pick, 0.0f);
 			// parts = ragdollcut(m, 7);
 			parts = bi::ragdollcut (Ent (m), 7.0f);
 			// parts_x, vr_limb_last.model));
@@ -1909,7 +1910,7 @@ void VR_Limb_Test (float xTest)
 		t2 = QI (qc::VR_Decap_Allowed (Ent (m)) != 0.0f);
 		if (t2)
 		{
-			t2 = QI (qc::VR_Decap_Cut (Ent (m), G->self, vel, G->TRUE_));
+			t2 = QI (qc::VR_Decap_Cut (Ent (m), G->self, vel, qk::QVR_DECAP_SWING));
 			ternary_77620 = QF (t2);
 		}
 		else
@@ -1987,11 +1988,11 @@ void VR_Limb_Test (float xTest)
 		// VR_Decap_TestShot(xTest == 6 ? QVR_DECAP_SHOTGUN : QVR_DECAP_LIGHTNING, at);
 		if (xTest == 6.0f)
 		{
-			ternary_77628 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			ternary_77628 = qk::QVR_DECAP_SHOTGUN;
 		}
 		else
 		{
-			ternary_77628 = G->QVR_HS_RIGHT_HIP_HOLSTER_;
+			ternary_77628 = 6.0f;
 		}
 		qc::VR_Decap_TestShot (ternary_77628, at_77621);
 		// else if(xTest == 5)
@@ -2003,10 +2004,10 @@ void VR_Limb_Test (float xTest)
 		// m.health = 1;
 		QSETF (m, fld::health, 240452, 1.0f);
 		// VR_Decap_TestBlow(at, VR_MTHING_FIST, VR_MKIND_POMMEL, 0.7, 0, 8);
-		qc::VR_Decap_TestBlow (game::self (), at_77621, G->cVR_OffHand, G->VR_ATT_DAGGER_, 0.699999988f, 0.0f, 8.0f);
+		qc::VR_Decap_TestBlow (game::self (), at_77621, qk::VR_MTHING_FIST, qk::VR_MKIND_POMMEL, 0.699999988f, 0.0f, 8.0f);
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
 		QSETV (OFS_RETURN, qbi::normalize (at_77621 - E (G->self)->origin));
-		qc::VR_Hit_Begin (G->TRUE_, G->TRUE_, at_77621, QV (OFS_RETURN));
+		qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, at_77621, QV (OFS_RETURN));
 		// T_Damage_VRMelee(m, self, self, 30);
 		qc::T_Damage_VRMelee (Ent (m), G->self, G->self, 30.0f);
 		// VR_Hit_End();
@@ -2032,10 +2033,10 @@ void VR_Limb_Test (float xTest)
 			QSETF (m, fld::health, 240484, 1.0f);
 		}
 		// VR_Decap_TestBlow(at, VR_MTHING_SWORD, VR_MKIND_SLASH, 0.7, 0, 8);
-		qc::VR_Decap_TestBlow (game::self (), at_77621, G->TRUE_, G->cVR_OffHand, 0.699999988f, 0.0f, 8.0f);
+		qc::VR_Decap_TestBlow (game::self (), at_77621, qk::VR_MTHING_SWORD, qk::VR_MKIND_SLASH, 0.699999988f, 0.0f, 8.0f);
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
 		QSETV (OFS_RETURN, qbi::normalize (at_77621 - E (G->self)->origin));
-		qc::VR_Hit_Begin (G->TRUE_, G->TRUE_, at_77621, QV (OFS_RETURN));
+		qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, at_77621, QV (OFS_RETURN));
 		// T_Damage_VRMelee(m, self, self, (xTest == 12) ? 10 : 30);
 		if (xTest == 12.0f)
 		{
@@ -2196,12 +2197,12 @@ void VR_TestCut (float want)
 		// ok = (n == 8) ? VR_Decap_Cut(m, self, vel, QVR_DECAP_SWING) : VR_Limb_Cut(m, self, vel, QVR_DECAP_SWING, b, FALSE);
 		if (n == 8.0f)
 		{
-			t0 = qc::VR_Decap_Cut (Ent (m), G->self, vel, G->TRUE_);
+			t0 = qc::VR_Decap_Cut (Ent (m), G->self, vel, qk::QVR_DECAP_SWING);
 			ternary_77514 = t0;
 		}
 		else
 		{
-			ternary_77514 = qc::VR_Limb_Cut (Ent (m), G->self, vel, G->TRUE_, b, G->cVR_OffHand);
+			ternary_77514 = qc::VR_Limb_Cut (Ent (m), G->self, vel, qk::QVR_DECAP_SWING, b, 0.0f);
 		}
 		ok = ternary_77514;
 		// else
@@ -2216,13 +2217,13 @@ void VR_TestCut (float want)
 		if (n == 8.0f)
 		{
 			// ok = VR_Decap_Arm(m, self, at, vel, QVR_DECAP_SWING);
-			ok = qc::VR_Decap_Arm (Ent (m), G->self, at, vel, G->TRUE_);
+			ok = qc::VR_Decap_Arm (Ent (m), G->self, at, vel, qk::QVR_DECAP_SWING);
 			// else
 			// ok = VR_Limb_Arm(m, self, at, vel, QVR_DECAP_SWING, b);
 		}
 		else
 		{
-			ok = qc::VR_Limb_Arm (Ent (m), G->self, at, vel, G->TRUE_, b);
+			ok = qc::VR_Limb_Arm (Ent (m), G->self, at, vel, qk::QVR_DECAP_SWING, b);
 			// T_Damage(m, self, self, 20);
 		}
 		qc::T_Damage (Ent (m), G->self, G->self, 20.0f);
@@ -2243,7 +2244,7 @@ void VR_TestCut (float want)
 	if (ok && (b2 > 0.0f))
 	{
 		// ok = VR_Limb_Cut(m, self, vel, QVR_DECAP_SWING, b2, FALSE);
-		ok = qc::VR_Limb_Cut (Ent (m), G->self, vel, G->TRUE_, b2, G->cVR_OffHand);
+		ok = qc::VR_Limb_Cut (Ent (m), G->self, vel, qk::QVR_DECAP_SWING, b2, 0.0f);
 	}
 	// bprint(sprintf("test cut: %s (%s) at %v: %g joint %g%s: %s\n", m.classname, dead ? "dead" : "live",
 	if (dead != 0.0f)
@@ -2314,7 +2315,7 @@ void VR_Limb_TestFrame ()
 	if (t0)
 	{
 		// VR_Gore_TestCrowd(ask, FALSE);
-		qc::VR_Gore_TestCrowd (ask, G->cVR_OffHand);
+		qc::VR_Gore_TestCrowd (ask, 0.0f);
 		// self = oself;
 		G->self = Ent (oself);
 		// return;
@@ -2348,7 +2349,7 @@ void VR_Gore_TestCrowd (float xTest, float xDecap)
 	// float n = 0;
 	n = 0.0f;
 	// vr_gore_test_quiet = TRUE;
-	G->vr_gore_test_quiet = G->TRUE_;
+	G->vr_gore_test_quiet = 1.0f;
 	// for(entity m = nextent(world); m; m = nextent(m))
 	m = bi::nextent (G->world).ofs ();
 	for (;;)
@@ -2357,7 +2358,7 @@ void VR_Gore_TestCrowd (float xTest, float xDecap)
 		if (!m)
 			break;
 		// if(!(m.flags & FL_MONSTER) || vlen(m.origin - self.origin) > radius)
-		t0 = !(float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+		t0 = !(float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 		if (!QI (t0))
 		{
 			t1 = qbi::vlen (E (m)->origin - E (G->self)->origin) > radius;
@@ -2391,7 +2392,7 @@ void VR_Gore_TestCrowd (float xTest, float xDecap)
 	// vr_gore_test_only = world;
 	G->vr_gore_test_only = G->world;
 	// vr_gore_test_quiet = FALSE;
-	G->vr_gore_test_quiet = G->cVR_OffHand;
+	G->vr_gore_test_quiet = 0.0f;
 	// xDecap ? "vr_decap_test" : "vr_limb_test", xTest, n, radius, vr_limb_cuts - cuts, vr_limb_pops - pops,
 	if (xDecap != 0.0f)
 	{

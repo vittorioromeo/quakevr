@@ -16,23 +16,9 @@ struct qgv_copper_cu_w_nails
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[1];
-	float AID_PLASMA_; // 636
-	int _637[16];
-	float CONTENT_SKY_; // 653
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	int _676[47513];
+	int _634[47555];
 	game::Fn cu_spike_unfatten; // 48189
 };
 

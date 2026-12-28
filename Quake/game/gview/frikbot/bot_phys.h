@@ -20,31 +20,9 @@ struct qgv_frikbot_bot_phys
 	float trace_fraction; // 70
 	int _71[3];
 	glm::vec3 trace_plane_normal; // 74
-	int _77[539];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[4];
+	int _77[556];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[9];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[1];
-	float CONTENT_WATER_; // 650
-	int _651[29];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[4833];
 	game::Fn SUB_Null; // 5514

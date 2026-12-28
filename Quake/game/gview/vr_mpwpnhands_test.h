@@ -16,12 +16,6 @@ struct qgv_vr_mpwpnhands_test
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[549];
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[23];
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
 };
 
 #endif

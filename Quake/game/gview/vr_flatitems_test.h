@@ -18,36 +18,11 @@ struct qgv_vr_flatitems_test
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[9];
-	float FL_FORCEGRABBABLE_; // 632
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[2];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[33];
+	int _634[46];
 	game::Str string_null; // 680
-	int _681[11];
-	float VR_MELEE_JUMP_; // 692
-	int _693[7];
-	float IID_LAVA_NAILS_; // 700
-	int _701[61];
+	int _681[81];
 	int ITEM_NAME_ARMOR1_; // 762
 	int ITEM_NAME_ARMOR2_; // 763
 	int ITEM_NAME_ARMORINV_; // 764
@@ -71,9 +46,7 @@ struct qgv_vr_flatitems_test
 	game::Fn BackpackTouch; // 5510
 	int _5511[3];
 	game::Fn SUB_Null; // 5514
-	int _5515[957];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[5677];
+	int _5515[6635];
 	game::Fn OgreGrenadeTouch; // 12150
 	game::Fn OgreGrenadeExplode; // 12151
 	int _12152[2353];

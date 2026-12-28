@@ -10,13 +10,7 @@ struct qgv_vr_botgrab_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1620];
+	int _32[2209];
 	float cvarh_vr_dm_test; // 2241
 	float cvarh_vr_dm_test_who; // 2242
 	float cvarh_vr_dm_test_x; // 2243
@@ -28,11 +22,7 @@ struct qgv_vr_botgrab_test
 	float cvarh_vr_player_disarm_pull; // 3124
 	float cvarh_vr_player_disarm_pvp; // 3125
 	float cvarh_vr_player_disarm_reach; // 3126
-	int _3127[13471];
-	float VR_ARC_SETTLE_; // 16598
-	int _16599[8120];
-	float ad_ART_JUMPHEIGHT; // 24719
-	int _24720[13185];
+	int _3127[34778];
 	float vr_pdg_takes; // 37905
 	int _37906[70];
 	game::Ent vr_dmt_human; // 37976

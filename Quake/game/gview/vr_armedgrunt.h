@@ -30,38 +30,11 @@ struct qgv_vr_armedgrunt
 	float trace_inwater; // 80
 	int _81[13];
 	float vr_hand_time_scale; // 94
-	int _95[521];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _95[538];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[10];
-	float CONTENT_SOLID_; // 649
-	int _650[25];
-	float SVC_TEMPENTITY_; // 675
-	int _676[7];
+	int _634[49];
 	game::Ent damage_attacker; // 683
-	int _684[20];
-	float IID_ANTIGRAV_; // 704
-	int _705[32];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[257];
+	int _684[311];
 	float vr_melee_begun_last; // 995
 	int _996[151];
 	glm::vec3 vr_ag_wx_front; // 1147
@@ -215,32 +188,20 @@ struct qgv_vr_armedgrunt
 	float vr_agr_pl_raw; // 4689
 	int _4690[158];
 	float hit_kind; // 4848
-	int _4849[324];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[115];
+	int _4849[440];
 	float enemy_vis; // 5289
 	int _5290[1];
 	float enemy_range; // 5291
 	float enemy_yaw; // 5292
-	int _5293[43];
-	float VR_AIMCONE_DEG_; // 5336
-	int _5337[177];
+	int _5293[221];
 	game::Fn SUB_Null; // 5514
 	int _5515[626];
 	float forcegrabCatching; // 6141
-	int _6142[336];
-	float VR_MELEE_RELOAD_FROM_; // 6478
-	int _6479[9432];
+	int _6142[9769];
 	glm::vec3 vr_hr_at; // 15911
 	glm::vec3 vr_hr_dir; // 15914
 	float vr_hr_part; // 15917
-	int _15918[8];
-	float ad_PARTICLE_STYLE_MEGAH; // 15926
-	int _15927[7803];
-	float BOT_PARRY_NEAR_; // 23730
-	int _23731[1344];
-	float ad_PARTICLE_STYLE_QUAD; // 25075
-	int _25076[11537];
+	int _15918[20695];
 	game::Str vr_am_classname; // 36613
 	game::Str vr_am_model; // 36614
 	game::Fn vr_am_spawn; // 36615
@@ -284,11 +245,7 @@ struct qgv_vr_armedgrunt
 	float vr_ag_close_steps; // 36776
 	float vr_ag_close_holds; // 36777
 	float vr_ag_close_shoves; // 36778
-	int _36779[3];
-	float VR_AG_CODE_SHADOWAXE_; // 36782
-	float VR_AG_CODE_WIDOWMAKER_; // 36783
-	float VR_AG_CODE_PLASMAGUN_; // 36784
-	int _36785[1];
+	int _36779[7];
 	float vr_ag_dec_wid; // 36786
 	float vr_ag_dec_flags; // 36787
 	float vr_ag_dec_up; // 36788

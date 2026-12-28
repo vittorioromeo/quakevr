@@ -1,6 +1,7 @@
 // vr_rules_numbers.cpp -- the game code of QuakeC's vr_rules_numbers.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "gview/vr_rules_numbers.h"
 #include "game_fields.h"
@@ -62,7 +63,7 @@ float VR_RN_Row ()
 		ternary = r;
 		return ternary;
 	}
-	ternary = G->cVR_OffHand;
+	ternary = qk::VR_RULES_ID;
 	return ternary;
 }
 
@@ -231,9 +232,9 @@ float VR_RN_MegaRot (Ent xPlayer)
 	// xPlayer.vr_rn_rot = time + 5;
 	xPlayer.set (&qfields::vr_rn_rot, G->time + 5.0f);
 	// VR_ItemUtil_EntAddItem(xPlayer, IID_SUPERHEALTH);
-	qc::VR_ItemUtil_EntAddItem (xPlayer, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntAddItem (xPlayer, qk::IID_SUPERHEALTH);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_rules_numbers.qc:99
@@ -260,7 +261,7 @@ void VR_RN_PlayerFrame (Ent self)
 	// self.vr_rn_rot = 0;
 	self.set (&qfields::vr_rn_rot, 0.0f);
 	// VR_ItemUtil_EntDelItem(self, IID_SUPERHEALTH);
-	qc::VR_ItemUtil_EntDelItem (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem (self, qk::IID_SUPERHEALTH);
 	// };
 }
 
@@ -271,13 +272,13 @@ float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 	const FnFrame frame (fnum::VR_RN_KeyTake);
 	float unit, ternary, extra, t0, t1;
 	// if(xIid != IID_KEY1 && xIid != IID_KEY2)
-	if ((xIid != G->AID_LAVA_NAILS_) && (xIid != G->QVR_HS_RIGHT_HIP_HOLSTER_))
+	if ((xIid != qk::IID_KEY1) && (xIid != qk::IID_KEY2))
 	{
 		// return !xHad;
 		return !xHad;
 	}
 	// float unit = xIid == IID_KEY2 ? 16 : 1;
-	if (xIid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (xIid == qk::IID_KEY2)
 	{
 		ternary = 16.0f;
 	}
@@ -295,7 +296,7 @@ float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 		t0 = E (xPlayer)->worldtype - (extra * unit);
 		xPlayer.set (&qfields::worldtype, t0);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(extra + 2 > VR_RN[VR_RN_Row()].keyStack)
 	t0 = extra + 2.0f;
@@ -309,7 +310,7 @@ float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 	// xPlayer.worldtype = xPlayer.worldtype + unit;
 	xPlayer.set (&qfields::worldtype, E (xPlayer)->worldtype + unit);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_rules_numbers.qc:143
@@ -326,7 +327,7 @@ float VR_RN_KeyCount (Ent xPlayer, float xIid, float xHas)
 	}
 	// return (floor(xPlayer.worldtype / (xIid == IID_KEY2 ? 16 : 1)) & 15) + 1;
 	t0 = E (xPlayer)->worldtype;
-	if (xIid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (xIid == qk::IID_KEY2)
 	{
 		ternary = 16.0f;
 	}
@@ -350,7 +351,7 @@ void VR_RN_MonsterNumbers (Ent e)
 	// float row = VR_RN_Row();
 	row = qc::VR_RN_Row ();
 	// if(row == VR_RULES_ID)
-	if (row == G->cVR_OffHand)
+	if (row == qk::VR_RULES_ID)
 	{
 		// return;
 		return;

@@ -9,12 +9,7 @@ struct qgv_vr_load_models_test
 {
 	int _0[30];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[21];
-	float IID_WETSUIT_; // 639
-	int _640[3369];
+	int _31[3978];
 	float vr_test_pass; // 4009
 	int _4010[259];
 	float vr_ad_data; // 4269

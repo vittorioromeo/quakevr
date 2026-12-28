@@ -14,17 +14,7 @@ struct qgv_vr_dagger_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[17];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[37];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[1735];
+	int _62[2350];
 	float cvarh_vr_embed_skewer_depth; // 2412
 	float cvarh_vr_embed_skewer_gap; // 2413
 	int _2414[14363];

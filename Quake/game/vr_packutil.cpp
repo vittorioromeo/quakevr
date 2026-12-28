@@ -1,6 +1,7 @@
 // vr_packutil.cpp -- the game code of QuakeC's vr_packutil.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "gview/vr_packutil.h"
@@ -245,7 +246,7 @@ void VR_Pack_Refresh ()
 	                               qstr::sound_belt_pickup_wav,
 	                               qstr::sound_belt_fadeout_wav);
 	// vr_have_equake = TRUE; // (Rogue's rumble, else Quake's own misc/quake.wav: rogue_earthq.qc)
-	G->vr_have_equake = G->TRUE_;
+	G->vr_have_equake = 1.0f;
 	// vr_have_sphere = VR_Has4("progs/sphere.mdl", "sound/sphere/sphere.wav", "", "");
 	G->vr_have_sphere = qc::VR_Has4 (qstr::progs_sphere_mdl, qstr::sound_sphere_sphere_wav, qstr::empty, qstr::empty);
 	// vr_have_fireball = VR_Has("progs/fireball.mdl");
@@ -277,7 +278,7 @@ void VR_Pack_Refresh ()
 	                                   qstr::empty,
 	                                   qstr::empty);
 	// vr_pack_refreshed = TRUE;
-	G->vr_pack_refreshed = G->TRUE_;
+	G->vr_pack_refreshed = 1.0f;
 	// };
 }
 
@@ -303,7 +304,7 @@ float VR_Pack_WeaponAvailable (float wid)
 		return qc::VR_ADGun_Available ();
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_packutil.qc:89
@@ -317,17 +318,17 @@ float VR_Pack_AmmoAvailable (float aid)
 		qc::VR_Pack_Refresh ();
 	}
 	// if(aid == AID_LAVA_NAILS) { return vr_have_lava; }
-	if (aid == G->AID_LAVA_NAILS_)
+	if (aid == qk::AID_LAVA_NAILS)
 	{
 		return G->vr_have_lava;
 	}
 	// if(aid == AID_PLASMA) { return vr_have_plasma; }
-	if (aid == G->AID_PLASMA_)
+	if (aid == qk::AID_PLASMA)
 	{
 		return G->vr_have_plasma;
 	}
 	// return TRUE; // (multi-rockets: the grenade launcher's are Quake VR's own; the rocket launcher's are checked below)
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_packutil.qc:98
@@ -355,7 +356,7 @@ float VR_Pack_WeaponFlags (float wid, float flags)
 	if ((t0 || t1) || ((wid == 11.0f) && (!G->vr_have_plasma)))
 	{
 		// return flags - (flags & QVR_WPNFLAG_USE_SECONDARY_AMMO);
-		return flags - (float)((int)flags & (int)G->TRUE_);
+		return flags - (float)((int)flags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
 	}
 	// return flags;
 	return flags;
@@ -373,58 +374,58 @@ float VR_Pack_ItemAvailable (float iid)
 		qc::VR_Pack_Refresh ();
 	}
 	// if(iid == IID_WETSUIT) { return vr_have_wetsuit; }
-	if (iid == G->IID_WETSUIT_)
+	if (iid == qk::IID_WETSUIT)
 	{
 		return G->vr_have_wetsuit;
 	}
 	// if(iid == IID_EMPATHY_SHIELDS) { return vr_have_empathy; }
-	if (iid == G->IID_EMPATHY_SHIELDS_)
+	if (iid == qk::IID_EMPATHY_SHIELDS)
 	{
 		return G->vr_have_empathy;
 	}
 	// if(iid == IID_HORN_OF_CONJURING) { return vr_have_horn; }
-	if (iid == G->IID_HORN_OF_CONJURING_)
+	if (iid == qk::IID_HORN_OF_CONJURING)
 	{
 		return G->vr_have_horn;
 	}
 	// if(iid == IID_LAVA_NAILGUN || iid == IID_LAVA_SUPER_NAILGUN || iid == IID_LAVA_NAILS) { return vr_have_lava; }
-	t0 = (iid == G->IID_LAVA_NAILGUN_) || (iid == G->IID_LAVA_SUPER_NAILGUN_);
-	if (t0 || (iid == G->IID_LAVA_NAILS_))
+	t0 = (iid == qk::IID_LAVA_NAILGUN) || (iid == qk::IID_LAVA_SUPER_NAILGUN);
+	if (t0 || (iid == qk::IID_LAVA_NAILS))
 	{
 		return G->vr_have_lava;
 	}
 	// if(iid == IID_MULTI_ROCKET) { return vr_have_multirockets; }
-	if (iid == G->IID_MULTI_ROCKET_)
+	if (iid == qk::IID_MULTI_ROCKET)
 	{
 		return G->vr_have_multirockets;
 	}
 	// if(iid == IID_PLASMA_GUN || iid == IID_PLASMA_AMMO) { return vr_have_plasma; }
-	if ((iid == G->IID_PLASMA_GUN_) || (iid == G->IID_PLASMA_AMMO_))
+	if ((iid == qk::IID_PLASMA_GUN) || (iid == qk::IID_PLASMA_AMMO))
 	{
 		return G->vr_have_plasma;
 	}
 	// if(iid == IID_SHIELD) { return vr_have_shield; }
-	if (iid == G->IID_SHIELD_)
+	if (iid == qk::IID_SHIELD)
 	{
 		return G->vr_have_shield;
 	}
 	// if(iid == IID_ANTIGRAV) { return vr_have_belt; }
-	if (iid == G->IID_ANTIGRAV_)
+	if (iid == qk::IID_ANTIGRAV)
 	{
 		return G->vr_have_belt;
 	}
 	// if(iid == IID_EARTHQUAKE) { return vr_have_equake; }
-	if (iid == G->IID_EARTHQUAKE_)
+	if (iid == qk::IID_EARTHQUAKE)
 	{
 		return G->vr_have_equake;
 	}
 	// if(iid == IID_V_SPHERE) { return vr_have_sphere; }
-	if (iid == G->IID_V_SPHERE_)
+	if (iid == qk::IID_V_SPHERE)
 	{
 		return G->vr_have_sphere;
 	}
 	// return TRUE; // (Mjolnir, the proximity and laser cannons, the grapple, the multi-grenade, the multi-rocket ammo box)
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_packutil.qc:126
@@ -451,7 +452,7 @@ float VR_Pack_RequireSpawn (Ent self, float available, Str pack)
 	// if(available) { return TRUE; }
 	if (available != 0.0f)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// dprint(sprintf("VR: unavailable %s entity %s skipped\n", pack, self.classname));
 	bi::dprint (bi::sprintf (qstr::vr_unavailable_s_entity_s_skipped, pack, self->classname.bits ()));

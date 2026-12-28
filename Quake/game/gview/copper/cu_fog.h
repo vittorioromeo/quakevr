@@ -11,17 +11,7 @@ struct qgv_copper_cu_fog
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[30];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[6559];
-	float VR_MELEE_FREE_GRIP_; // 7216
-	int _7217[40514];
+	int _32[47699];
 	float cu_initCleanup; // 47731
 	int _47732[20];
 	float cu_icantsee; // 47752

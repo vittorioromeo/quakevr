@@ -1,6 +1,7 @@
 // vr_run.cpp -- the game code of QuakeC's vr_run.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_run.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
@@ -262,7 +263,7 @@ float VR_Run_HubAsks (Ent trig)
 		bi::localcmd (qstr::vr_runsetup_hub_nl);
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_run.qc:131
@@ -282,35 +283,35 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		return 0.0f;
 	}
 	// float ok = TRUE;
-	ok = G->TRUE_;
+	ok = 1.0f;
 	// float sg = floor(w / 10);
 	sg = qbi::floor (w / 10.0f);
 	// float sm = w - sg * 10;
 	sm = w - (sg * 10.0f);
 	// float load = TRUE;
-	load = G->TRUE_;
+	load = 1.0f;
 	// float noShotgun = !(p.items & IT_SHOTGUN);
-	noShotgun = !(float)((int)E (p)->items & (int)G->TRUE_);
+	noShotgun = !(float)((int)E (p)->items & (int)qk::IT_SHOTGUN);
 	// float noAxe = !(p.items & IT_AXE);
-	noAxe = !(float)((int)E (p)->items & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+	noAxe = !(float)((int)E (p)->items & (int)qk::IT_AXE);
 	// float gunHolster = p.holsterweapon3;
 	gunHolster = E (p)->holsterweapon3;
 	// float meleeHolster = p.holsterweapon2;
 	meleeHolster = E (p)->holsterweapon2;
 	// if(sg == RUN_SG_SHOTGUN)
-	if (sg == G->cVR_OffHand)
+	if (sg == qk::RUN_SG_SHOTGUN)
 	{
 		// load = ((!noShotgun) && (gunHolster == WID_SHOTGUN));
 		load = (!noShotgun) && (gunHolster == 4.0f);
 		// else if(sg == RUN_SG_NAILPISTOL)
 	}
-	else if (sg == G->TRUE_)
+	else if (sg == qk::RUN_SG_NAILPISTOL)
 	{
 		// load = (noShotgun && (gunHolster == WID_NAILPISTOL) && ((p.hipnotic_items & HIP_IT_NAILPISTOL) != 0));
 		t0 = noShotgun && (gunHolster == 29.0f);
 		if (QI (t0))
 		{
-			t1 = (float)((int)E (p)->hipnotic_items & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f;
+			t1 = (float)((int)E (p)->hipnotic_items & (int)qk::HIP_IT_NAILPISTOL) != 0.0f;
 		}
 		load = t0 && t1;
 		// if(p.holsterweaponinst3.wi_clip != VR_NailPistol_MagSize()) load = FALSE;
@@ -318,22 +319,22 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		t0 = t0 != qc::VR_NailPistol_MagSize ();
 		if (QI (t0))
 		{
-			load = G->cVR_OffHand;
+			load = 0.0f;
 		}
 		// if(p.ammo_nails < 50) load = FALSE;
 		if (E (p)->ammo_nails < 50.0f)
 		{
-			load = G->cVR_OffHand;
+			load = 0.0f;
 		}
 		// else if(sg == RUN_SG_REVOLVER)
 	}
-	else if (sg == G->VR_ATT_DAGGER_)
+	else if (sg == qk::RUN_SG_REVOLVER)
 	{
 		// load = (noShotgun && (gunHolster == WID_REVOLVER) && ((p.hipnotic_items & HIP_IT_REVOLVER) != 0));
 		t0 = noShotgun && (gunHolster == 31.0f);
 		if (QI (t0))
 		{
-			t1 = (float)((int)E (p)->hipnotic_items & (int)G->IT_LASER_CANNON_) != 0.0f;
+			t1 = (float)((int)E (p)->hipnotic_items & (int)qk::HIP_IT_REVOLVER) != 0.0f;
 		}
 		load = t0 && t1;
 		// else
@@ -344,16 +345,16 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		load = noShotgun && (gunHolster == 0.0f);
 		// if(sm == RUN_SM_AXE)
 	}
-	if (sm == G->cVR_OffHand)
+	if (sm == qk::RUN_SM_AXE)
 	{
 		// if(noAxe || meleeHolster != WID_AXE) load = FALSE;
 		if (noAxe || (meleeHolster != 2.0f))
 		{
-			load = G->cVR_OffHand;
+			load = 0.0f;
 		}
 		// else if(sm == RUN_SM_DAGGER)
 	}
-	else if (sm == G->TRUE_)
+	else if (sm == qk::RUN_SM_DAGGER)
 	{
 		// if(!noAxe || meleeHolster != WID_SWORD || VR_ADMelee_Kind(p.holsterweaponflags2) != VR_SWORDKIND_DAGGER) load = FALSE;
 		t1 = meleeHolster != 13.0f;
@@ -361,11 +362,11 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		if (!QI (t0))
 		{
 			F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (p)->holsterweaponflags2);
-			t1 = F (OFS_RETURN) != G->IID_EMPATHY_SHIELDS_;
+			t1 = F (OFS_RETURN) != qk::VR_SWORDKIND_DAGGER;
 		}
 		if (t0 || t1)
 		{
-			load = G->cVR_OffHand;
+			load = 0.0f;
 		}
 		// else if(sm == RUN_SM_SPEAR)
 	}
@@ -377,23 +378,23 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		if (!QI (t0))
 		{
 			F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (p)->holsterweaponflags2);
-			t1 = F (OFS_RETURN) != G->IID_HORN_OF_CONJURING_;
+			t1 = F (OFS_RETURN) != 13.0f;
 		}
 		if (t0 || t1)
 		{
-			load = G->cVR_OffHand;
+			load = 0.0f;
 		}
 		// else
 		// if(!noAxe || meleeHolster != WID_FIST) load = FALSE;
 	}
 	else if ((!noAxe) || (meleeHolster != 0.0f))
 	{
-		load = G->cVR_OffHand;
+		load = 0.0f;
 	}
 	// if(!load) { ok = FALSE; bprint(sprintf("vr_run_check: loadout not start gun/melee %g (items %g, holsters %g %g)\n", w, p.items, p.holsterweapon2, p.holsterweapo
 	if (!QI (load))
 	{
-		ok = G->cVR_OffHand;
+		ok = 0.0f;
 		bi::bprint (
 		    bi::sprintf (qstr::vr_run_check_loadout_not_start, w, E (p)->items, E (p)->holsterweapon2, E (p)->holsterweapon3));
 	}
@@ -410,14 +411,14 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	if (t1 != ternary || qc::VR_Run_Damage (G->world, Ent (p), 10.0f) != 10.0f)
 	{
 		// { ok = FALSE; bprint(sprintf("vr_run_check: a 10 hit does %g, glass cannon %g\n", VR_Run_Damage(p, world, 10), g)); }
-		ok = G->cVR_OffHand;
+		ok = 0.0f;
 		bi::bprint (bi::sprintf (qstr::vr_run_check_a_10_hit, qc::VR_Run_Damage (Ent (p), G->world, 10.0f), g_));
 	}
 	// if((VR_Run_RefusesFire(WID_SHOTGUN) != m) || (VR_Run_RefusesPickup(WID_REVOLVER) != m) || VR_Run_RefusesFire(WID_AXE))
 	if ((qc::VR_Run_RefusesFire (4.0f) != m || qc::VR_Run_RefusesPickup (31.0f) != m) || qc::VR_Run_RefusesFire (2.0f))
 	{
 		// { ok = FALSE; bprint(sprintf("vr_run_check: guns refused %g, melee only %g\n", VR_Run_RefusesFire(WID_SHOTGUN), m)); }
-		ok = G->cVR_OffHand;
+		ok = 0.0f;
 		bi::bprint (bi::sprintf (qstr::vr_run_check_guns_refused_g, qc::VR_Run_RefusesFire (4.0f), m));
 	}
 	// return ok;

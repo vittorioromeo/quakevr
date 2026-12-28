@@ -12,26 +12,15 @@ struct qgv_vr_walltorch_test
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[8];
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[52];
+	int _32[648];
 	game::Str string_null; // 680
-	int _681[11];
-	float VR_MELEE_JUMP_; // 692
-	float MGP_POISE_; // 693
-	int _694[1565];
+	int _681[1578];
 	float cvarh_vr_dmg_lightning; // 2259
 	int _2260[1368];
 	float cvarh_vr_test_fling_speed; // 3628
 	int _3629[47];
 	float cvarh_vr_test_walltorch_shot; // 3676
-	int _3677[1496];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[3445];
+	int _3677[4942];
 	float vr_blood_sent; // 8619
 	int _8620[1800];
 	game::Ent vr_wt_test_target; // 10420

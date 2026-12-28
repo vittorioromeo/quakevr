@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "gview/vr_armedgrunt_ragweapon_test.h"
@@ -166,7 +167,7 @@ void VR_AGRW_Frame ()
 			// cvar_set("vr_agrunt_ragweapon_check", ftos(vr_agrw_check));
 			bi::cvar_set (qstr::vr_agrunt_ragweapon_check, Str (QI (bi::ftos (G->vr_agrw_check).bits ())));
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// vr_agrw_case = 0;
 			G->vr_agrw_case = 0.0f;
@@ -178,7 +179,7 @@ void VR_AGRW_Frame ()
 		// cvar_set("vr_agrunt_test_kind", ftos(floor(vr_agrw_case / 2)));
 		bi::cvar_set (qstr::vr_agrunt_test_kind, Str (QI (bi::ftos (qbi::floor (G->vr_agrw_case / 2.0f)).bits ())));
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// setorigin(p, vr_agrw_home);
 		bi::setorigin (Ent (p), G->vr_agrw_home);
 		// p.velocity = '0 0 0';
@@ -229,7 +230,7 @@ void VR_AGRW_Frame ()
 			// VR_Knockdown_Start(g);
 			qc::VR_Knockdown_Start (Ent (g_));
 			// ragdollshovetopple(g, back, 1, FALSE, 40);
-			bi::ragdollshovetopple (Ent (g_), back, 1.0f, G->cVR_OffHand, 40.0f);
+			bi::ragdollshovetopple (Ent (g_), back, 1.0f, 0.0f, 40.0f);
 			// else
 			// VR_Knockdown_Stagger(g, back, 1, 1);
 		}
@@ -277,7 +278,7 @@ void VR_AGRW_Frame ()
 	{
 		// VR_AGT_Check(sprintf("ragweapon %s: %s:", name, why), FALSE);
 		F (OFS_PARM0) = bi::sprintf (qstr::ragweapon_s_s, name, why).bits ();
-		F (OFS_PARM1) = G->cVR_OffHand;
+		F (OFS_PARM1) = 0.0f;
 		QCPP_CALL (739148, 2, qct::VR_AGT_Check);
 		// else if(!vr_agrw_down || g.vr_knockdown)
 	}

@@ -1,6 +1,7 @@
 // vr_deadanim.cpp -- the game code of QuakeC's vr_deadanim.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/ad_mon_zombie.h"
 #include "decls/ad_mon_zombiek.h"
@@ -76,11 +77,11 @@ float VR_DeadAnim_IsDead (Ent e)
 	const FnFrame frame (fnum::VR_DeadAnim_IsDead);
 	float t0, t1;
 	// return (e.flags & FL_MONSTER) && (e.health <= 0 || e.deadflag != DEAD_NO);
-	t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = E (e)->health <= 0.0f || E (e)->deadflag != G->cVR_OffHand;
+		t1 = E (e)->health <= 0.0f || E (e)->deadflag != qk::DEAD_NO;
 	}
 	return t0 && t1;
 }
@@ -283,7 +284,7 @@ void VR_DeadAnim_Frame ()
 				if (t0 && t1)
 				{
 					// if(time - e.vr_da_moved < VR_DA_AGAIN)
-					if ((G->time - E (e)->vr_da_moved) < G->cVR_Forcegrab_AfterFoe)
+					if ((G->time - E (e)->vr_da_moved) < qk::VR_DA_AGAIN)
 					{
 						// VR_DeadAnim_Warn(e, sprintf("animates (frame %g to %g)", e.vr_da_frame, e.frame));
 						bi::sprintf (qstr::animates_frame_g_to_g, E (e)->vr_da_frame, E (e)->frame);
@@ -325,7 +326,7 @@ Ent VR_DeadAnim_Nearest (Ent self, float xLive)
 		if (!m)
 			break;
 		// if((m.flags & FL_MONSTER) && m.modelindex && (xLive ? !VR_DeadAnim_IsDead(m) : VR_DeadAnim_IsDead(m)) &&
-		t0 = (float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 		t1 = E (m)->modelindex;
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -472,7 +473,7 @@ void VR_DeadAnim_Test (float xMode)
 		// self = m;
 		G->self = Ent (m);
 		// if(m.ad_classtype == ad_CT_MONZOMBIEK)
-		if (E (m)->ad_classtype == G->ad_CT_MONZOMBIEK)
+		if (E (m)->ad_classtype == qk::ad_CT_MONZOMBIEK)
 		{
 			// ad_zombiek_knockdown();
 			qc::ad_zombiek_knockdown (game::self ());
@@ -482,7 +483,7 @@ void VR_DeadAnim_Test (float xMode)
 		}
 		else
 		{
-			if (E (m)->ad_classtype == G->ad_CT_MONZOMBIE || E (m)->ad_classtype == G->ad_CT_MONMUMMY)
+			if (E (m)->ad_classtype == qk::ad_CT_MONZOMBIE || E (m)->ad_classtype == qk::ad_CT_MONMUMMY)
 			{
 				// ad_zombie_paine1();
 				game::playFrame (G->ad_zombie_paine1);
@@ -535,20 +536,20 @@ void VR_DeadAnim_Test (float xMode)
 		// self = m;
 		G->self = Ent (m);
 		// if(m.ad_classtype == ad_CT_MONZOMBIEK)
-		if (E (m)->ad_classtype == G->ad_CT_MONZOMBIEK)
+		if (E (m)->ad_classtype == qk::ad_CT_MONZOMBIEK)
 		{
 			// ad_zombiek_onground(ad_MONAI_ZOMBIEFLR);
-			qc::ad_zombiek_onground (game::self (), G->TRUE_);
+			qc::ad_zombiek_onground (game::self (), qk::ad_MONAI_ZOMBIEFLR);
 			// r = 1;
 			r = 1.0f;
 			// else if(m.ad_classtype == ad_CT_MONZOMBIE || m.ad_classtype == ad_CT_MONMUMMY)
 		}
 		else
 		{
-			if (E (m)->ad_classtype == G->ad_CT_MONZOMBIE || E (m)->ad_classtype == G->ad_CT_MONMUMMY)
+			if (E (m)->ad_classtype == qk::ad_CT_MONZOMBIE || E (m)->ad_classtype == qk::ad_CT_MONMUMMY)
 			{
 				// ad_zombie_onground(ad_MONAI_ZOMBIEFLR);
-				qc::ad_zombie_onground (game::self (), G->TRUE_);
+				qc::ad_zombie_onground (game::self (), qk::ad_MONAI_ZOMBIEFLR);
 				// r = 1;
 				r = 1.0f;
 			}

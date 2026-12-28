@@ -12,14 +12,9 @@ struct qgv_vr_rules_test
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[13];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[129];
+	int _634[130];
 	int ITEM_NAME_ARMORINV_; // 764
 	int _765[4344];
 	game::Fn wiz_die; // 5109

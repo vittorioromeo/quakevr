@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -193,11 +194,11 @@ Ent VR_AGG_Target ()
 		// vr_agg_tgt.netname = "the glitch finder's target";
 		G->vr_agg_tgt.set (&qfields::netname, qstr::the_glitch_finder_s_target);
 		// vr_agg_tgt.solid = SOLID_BBOX;
-		G->vr_agg_tgt.set (&qfields::solid, G->VR_ATT_DAGGER_);
+		G->vr_agg_tgt.set (&qfields::solid, qk::SOLID_BBOX);
 		// vr_agg_tgt.movetype = MOVETYPE_NONE;
 		G->vr_agg_tgt.set (&qfields::movetype, 0.0f);
 		// vr_agg_tgt.takedamage = DAMAGE_AIM;
-		G->vr_agg_tgt.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		G->vr_agg_tgt.set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// vr_agg_tgt.th_pain = VR_AGG_TargetPain;
 		G->vr_agg_tgt.set (&qfields::th_pain, G->VR_AGG_TargetPain);
 		// vr_agg_tgt.th_die = VR_AGG_TargetDie;
@@ -220,12 +221,12 @@ Str VR_AGG_State (Ent g_)
 	const FnFrame frame (fnum::VR_AGG_State);
 	float rlt, t0;
 	// if(g.vr_ag_act == VR_AGP_PUNCH) { return sprintf("punch %g", g.vr_ag_act_kind); }
-	if (E (g_)->vr_ag_act == G->TRUE_)
+	if (E (g_)->vr_ag_act == qk::VR_AGP_PUNCH)
 	{
 		return bi::sprintf (qstr::punch_g, E (g_)->vr_ag_act_kind);
 	}
 	// if(g.vr_ag_act == VR_AGP_SWING) { return sprintf("swing %g", g.vr_ag_act_kind); }
-	if (E (g_)->vr_ag_act == G->VR_ATT_DAGGER_)
+	if (E (g_)->vr_ag_act == qk::VR_AGP_SWING)
 	{
 		return bi::sprintf (qstr::swing_g, E (g_)->vr_ag_act_kind);
 	}
@@ -369,7 +370,7 @@ Str VR_AGG_Close (Ent g_)
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// float s = time - vr_agg_at - VR_AGG_CLOSE_AT;
-	s = (G->time - G->vr_agg_at) - G->IID_HORN_OF_CONJURING_;
+	s = (G->time - G->vr_agg_at) - qk::VR_AGG_CLOSE_AT;
 	// if(!vr_agg_closed)
 	if (!QI (G->vr_agg_closed))
 	{
@@ -385,11 +386,11 @@ Str VR_AGG_Close (Ent g_)
 		// vr_agg_cdis = g.vr_ag_disarms;
 		G->vr_agg_cdis = E (g_)->vr_ag_disarms;
 		// p.flags = p.flags - (p.flags & FL_NOTARGET);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 		Ent (p).set (&qfields::flags, t0);
 		// p.flags = p.flags | FL_GODMODE;
 		t3 = QF (QCPP_ADDRESS (p, fld::flags, 708206));
-		QCPP_STOREP (QI (t3), QI ((float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
+		QCPP_STOREP (QI (t3), QI ((float)((int)E (p)->flags | (int)qk::FL_GODMODE)));
 		// VR_AGT_Hunt(g);
 		qc::VR_AGT_Hunt (g_);
 	}
@@ -420,7 +421,7 @@ Str VR_AGG_Close (Ent g_)
 	t3 = QF (QCPP_ADDRESS (p, fld::v_angle_y, 708245));
 	QCPP_STOREP (QI (t3), QI (E (p)->angles.y));
 	// p.fixangle = TRUE;
-	Ent (p).set (&qfields::fixangle, G->TRUE_);
+	Ent (p).set (&qfields::fixangle, 1.0f);
 	// p.health = max(p.health, 500);
 	Ent (p).set (&qfields::health, qbi::max_ (E (p)->health, 500.0f));
 	// VR_AM_Row(g.vr_ag_kind);
@@ -535,9 +536,9 @@ void VR_AGG_Next ()
 		qc::VR_AGT_Remove (G->vr_agt_grunt);
 	}
 	// p.flags = p.flags | FL_NOTARGET;
-	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 	// p.flags = p.flags - (p.flags & FL_GODMODE);
-	t2 = QI (E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	t2 = QI (E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE));
 	Ent (p).set (&qfields::flags, QF (t2));
 	// if(vr_agt_step > 0)
 	if (G->vr_agt_step > 0.0f)
@@ -548,14 +549,14 @@ void VR_AGG_Next ()
 		QSETF (p, fld::v_angle_y, 708355, G->vr_agg_homeyaw);
 		QSETF (p, fld::angles_y, 708357, G->vr_agg_homeyaw);
 		// p.fixangle = TRUE;
-		Ent (p).set (&qfields::fixangle, G->TRUE_);
+		Ent (p).set (&qfields::fixangle, 1.0f);
 	}
 	// VR_AGT_ClearWeapons();
 	qc::VR_AGT_ClearWeapons ();
 	// float kind = floor(vr_agg_i / VR_AGG_SETS);
-	kind = qbi::floor (G->vr_agg_i / G->IID_HORN_OF_CONJURING_);
+	kind = qbi::floor (G->vr_agg_i / qk::VR_AGG_SETS);
 	// float set = vr_agg_i - kind * VR_AGG_SETS;
-	set = G->vr_agg_i - (kind * G->IID_HORN_OF_CONJURING_);
+	set = G->vr_agg_i - (kind * qk::VR_AGG_SETS);
 	// cvar_set("vr_agrunt_test_kind", ftos(kind));
 	bi::cvar_set (qstr::vr_agrunt_test_kind, Str (QI (bi::ftos (kind).bits ())));
 	// float w1 = VR_AGG_Set(set);
@@ -575,7 +576,7 @@ void VR_AGG_Next ()
 	// makevectors([0, p.angles_y, 0]);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	// traceline(g.origin, g.origin + v_forward * 650, TRUE, g);
-	bi::traceline (E (g_)->origin, E (g_)->origin + (G->v_forward * 650.0f), G->TRUE_, Ent (g_));
+	bi::traceline (E (g_)->origin, E (g_)->origin + (G->v_forward * 650.0f), 1.0f, Ent (g_));
 	// vr_agg_far = trace_endpos - v_forward * 40;
 	G->vr_agg_far = G->trace_endpos - (G->v_forward * 40.0f);
 	// entity tg = VR_AGG_Target();
@@ -596,7 +597,7 @@ void VR_AGG_Next ()
 	t2 = QI (qbi::cvar_hget (G->cvarh_temp1) == 1.0f);
 	if (t2)
 	{
-		ternary = G->time - G->IID_HORN_OF_CONJURING_;
+		ternary = G->time - qk::VR_AGG_CLOSE_AT;
 	}
 	else
 	{
@@ -655,7 +656,7 @@ void VR_AGTest_Glitch ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// vr_agg_home = p.origin;
 		G->vr_agg_home = E (p)->origin;
 		// vr_agg_homeyaw = p.angles_y;
@@ -705,7 +706,7 @@ void VR_AGTest_Glitch ()
 		}
 		else
 		{
-			ternary_77505 = G->IID_CELLS_;
+			ternary_77505 = qk::VR_AGG_LEN;
 		}
 		end = ternary_77505;
 		// if(s >= end || !g || g.classname == "" || g.health <= 0)
@@ -739,7 +740,7 @@ void VR_AGTest_Glitch ()
 		}
 		// if(s >= VR_AGG_CLOSE_AT && s < VR_AGG_CLOSE_AT + VR_AGG_CLOSE_LEN)
 		t1 = QI (s < 20.0f);
-		if ((s >= G->IID_HORN_OF_CONJURING_) && QF (t1))
+		if ((s >= qk::VR_AGG_CLOSE_AT) && QF (t1))
 		{
 			// setorigin(tg, vr_agg_far);
 			bi::setorigin (Ent (tg), G->vr_agg_far);
@@ -749,7 +750,7 @@ void VR_AGTest_Glitch ()
 			return;
 		}
 		// if(s >= VR_AGG_CLOSE_AT)
-		if (s >= G->IID_HORN_OF_CONJURING_)
+		if (s >= qk::VR_AGG_CLOSE_AT)
 		{
 			// if(vr_agg_closed)
 			if (G->vr_agg_closed != 0.0f)
@@ -757,16 +758,16 @@ void VR_AGTest_Glitch ()
 				// VR_AGG_CloseEnd(g);
 				qc::VR_AGG_CloseEnd (Ent (g_));
 				// p.flags = p.flags | FL_NOTARGET;
-				Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+				Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 				// p.flags = p.flags - (p.flags & FL_GODMODE);
-				t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+				t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 				t1 = QCPP_ADDRESS (p, fld::flags, 708563);
 				QCPP_STOREP (t1, QI (t0));
 				// setorigin(p, vr_agg_home);
 				bi::setorigin (Ent (p), G->vr_agg_home);
 			}
 			// s = s - VR_AGG_CLOSE_LEN; // (the pain and the disarm after it, at their old times)
-			s = s - G->AID_PLASMA_;
+			s = s - qk::VR_AGG_CLOSE_LEN;
 		}
 		// if(s < 7)
 		if (s < 7.0f)
@@ -898,7 +899,7 @@ void VR_AGTest_Glitch ()
 		                 G->vr_agg_tdis)
 		        .bits ())));
 		// p.flags = p.flags - (p.flags & FL_GODMODE);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 		Ent (p).set (&qfields::flags, t0);
 		// setorigin(p, vr_agg_home);
 		bi::setorigin (Ent (p), G->vr_agg_home);
@@ -927,7 +928,7 @@ void VR_AGTest_Glitch ()
 		                                        G->vr_ag_drawn_deg / F (OFS_RETURN))
 		                               .bits ())));
 		// p.flags = p.flags - (p.flags & FL_NOTARGET);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 		Ent (p).set (&qfields::flags, t0);
 		// VR_AGT_Print("agglitch: done");
 		qc::VR_AGT_Print (qstr::agglitch_done);

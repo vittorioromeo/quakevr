@@ -14,18 +14,9 @@ struct qgv_honey_mon_ogre
 	float time; // 31
 	int _32[8];
 	float total_monsters; // 40
-	int _41[578];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[11];
-	float FL_FORCEGRABBABLE_; // 632
+	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[29];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	glm::vec3 VEC_HULL2_MAX_; // 666
-	int _669[6];
-	float SVC_TEMPENTITY_; // 675
-	int _676[2112];
+	int _634[2154];
 	float cvarh_vr_honey_context; // 2788
 	int _2789[2314];
 	game::Fn ogre_die; // 5103
@@ -41,8 +32,7 @@ struct qgv_honey_mon_ogre
 	game::Fn ogre_pain; // 19360
 	int _19361[25];
 	game::Fn ogre_melee; // 19386
-	int _19387[2686];
-	glm::vec3 ogre_crownheight; // 22073
+	int _19387[2689];
 	game::Fn ogre_crown_update; // 22076
 };
 

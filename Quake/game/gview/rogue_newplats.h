@@ -12,18 +12,9 @@ struct qgv_rogue_newplats
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[11];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[4877];
+	int _634[4880];
 	game::Fn SUB_Null; // 5514
 	int _5515[16086];
 	float ELV_BUTN_DIR_; // 21601

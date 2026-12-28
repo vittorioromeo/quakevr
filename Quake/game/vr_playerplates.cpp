@@ -1,6 +1,7 @@
 // vr_playerplates.cpp -- the game code of QuakeC's vr_playerplates.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/vr_agarmor.h"
@@ -158,7 +159,7 @@ float VR_PP_CountOf (float mask)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->MOVETYPE_BOUNCE_))
+		if (!(i < qk::VR_PP_NUM))
 			break;
 		// n = n + ((mask & VR_AgArmor_Bit(i)) ? 1 : 0);
 		t0 = (float)((int)mask & (int)qc::VR_AgArmor_Bit (i));
@@ -381,7 +382,7 @@ void VR_PP_Shed (Ent p, float i, float tier, float crack)
 		t0 = F (OFS_RETURN);
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_armor_crack_attn);
 		F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
-		qc::sound (p, G->cVR_OffHand, Str (G->VR_AR_BREAK_SOUND_), t0, F (OFS_RETURN));
+		qc::sound (p, 0.0f, Str (G->VR_AR_BREAK_SOUND_), t0, F (OFS_RETURN));
 		// vr_pp_cracks = vr_pp_cracks + 1;
 		G->vr_pp_cracks = G->vr_pp_cracks + 1.0f;
 		// if(p.ishuman)
@@ -447,7 +448,7 @@ void VR_PP_Frame (Ent p)
 	}
 	shedTier = ternary;
 	// float crack = TRUE;
-	crack = G->TRUE_;
+	crack = 1.0f;
 	// while(have > want)
 	for (;;)
 	{
@@ -457,7 +458,7 @@ void VR_PP_Frame (Ent p)
 		// VR_PP_Shed(p, VR_PP_NextOff(p), shedTier, crack);
 		qc::VR_PP_Shed (p, qc::VR_PP_NextOff (p), shedTier, crack);
 		// crack = FALSE;
-		crack = G->cVR_OffHand;
+		crack = 0.0f;
 		// have = have - 1;
 		have = have - 1.0f;
 	}
@@ -468,7 +469,7 @@ void VR_PP_Frame (Ent p)
 	{
 		frame.loop ();
 		t1 = have < want;
-		if (!((k < G->MOVETYPE_BOUNCE_) && t1))
+		if (!((k < qk::VR_PP_NUM) && t1))
 			break;
 		// float b = VR_AgArmor_Bit(VR_PP_Order(k));
 		b = qc::VR_AgArmor_Bit (qc::VR_PP_Order (k));

@@ -23,16 +23,7 @@ struct qgv_vr_mg_hub_test
 	int _62[6];
 	float trace_allsolid; // 68
 	float trace_startsolid; // 69
-	int _70[546];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[58];
+	int _70[612];
 	game::Ent activator; // 682
 	int _683[762];
 	float cvarh_skill; // 1445

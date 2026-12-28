@@ -131,7 +131,7 @@ void flyFromBehind (Ent p, Ent who)
 	using namespace qvr::fallencam;
 	const glm::vec3 pivot = who->origin + glm::vec3 (0.0f, 0.0f, watchAbove);
 	const glm::vec3 back = bi::makevectors (p->v_angle).forward * -watchBehind;
-	bi::traceline (pivot, pivot + back, G->TRUE_, p);
+	bi::traceline (pivot, pivot + back, 1.0f, p);
 	flyFrom (p, pivot + back * qbi::max_ (0.0f, G->trace_fraction - watchRoom / watchBehind));
 }
 
@@ -140,7 +140,7 @@ void watch (Ent p, Ent who)
 {
 	QCPP_VM ();
 	p.set (&qfields::angles, glm::vec3 (0.0f, who->angles.y, 0.0f));
-	p.set (&qfields::fixangle, G->TRUE_);
+	p.set (&qfields::fixangle, 1.0f);
 	p.set (&qfields::vr_fallen, freeCamera + static_cast<float> (NUM_FOR_EDICT (who.ed ())));
 }
 

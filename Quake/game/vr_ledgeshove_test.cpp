@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -229,7 +230,7 @@ void LST_NextTrial ()
 	// lst_rep = lst_rep + 1;
 	G->lst_rep = G->lst_rep + 1.0f;
 	// if(lst_rep >= LST_REPS)
-	if (G->lst_rep >= G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (G->lst_rep >= qk::LST_REPS)
 	{
 		// lst_rep = 0;
 		G->lst_rep = 0.0f;
@@ -253,7 +254,7 @@ void LST_Verdict ()
 	bi::sprintf (qstr::over_the_edge_backpedals_and_topples, G->lst_over_ok, G->lst_over_n);
 	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->lst_over_ok >= (0.899999976f * G->lst_over_n)));
 	// float grounded = TRUE;
-	grounded = G->TRUE_;
+	grounded = 1.0f;
 	// for(s = 0; s < 3; s = s + 1)
 	s = 0.0f;
 	for (;;)
@@ -327,8 +328,8 @@ void LST_Verdict ()
 	}
 	qc::VR_AGT_Check (Str (QI (t1)), float (t0 && t2));
 	// VR_AGT_Check(sprintf("shoved away from the edge: %g of %g stayed up", lst_away_ok, LST_REPS), lst_away_ok == LST_REPS);
-	bi::sprintf (qstr::shoved_away_from_the_edge_g, G->lst_away_ok, G->QVR_HS_RIGHT_HIP_HOLSTER_);
-	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->lst_away_ok == G->QVR_HS_RIGHT_HIP_HOLSTER_));
+	bi::sprintf (qstr::shoved_away_from_the_edge_g, G->lst_away_ok, qk::LST_REPS);
+	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->lst_away_ok == qk::LST_REPS));
 	// };
 }
 
@@ -358,7 +359,7 @@ void VR_LST_Frame ()
 		return;
 	}
 	// float away = lst_cell >= LST_CELLS;
-	away = G->lst_cell >= G->IID_EMPATHY_SHIELDS_;
+	away = G->lst_cell >= qk::LST_CELLS;
 	// float d = away ? 96 : LST_Dist(lst_cell);
 	if (away != 0.0f)
 	{
@@ -373,14 +374,14 @@ void VR_LST_Frame ()
 	if (G->lst_step == 0.0f)
 	{
 		// if(lst_cell > LST_CELLS)
-		if (G->lst_cell > G->IID_EMPATHY_SHIELDS_)
+		if (G->lst_cell > qk::LST_CELLS)
 		{
 			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear ();
 			// LST_Verdict();
 			qc::LST_Verdict ();
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// vr_test_shove_run = 0;
 			G->vr_test_shove_run = 0.0f;
@@ -408,7 +409,7 @@ void VR_LST_Frame ()
 			bi::localcmd (qstr::tune_vr_knockdown_ledge_topple_32);
 		}
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		// VR_AGPT_Clear();
@@ -416,7 +417,7 @@ void VR_LST_Frame ()
 		// vector at = '0 0 0';
 		at = glm::vec3 (0.0f, 0.0f, 0.0f);
 		// at_x = LST_LIP + d;
-		at.x = G->HIT_NEAR_ + d;
+		at.x = qk::LST_LIP + d;
 		// at_y = 240 + 60 * lst_rep; // (along the ledge: no lip is quite the same place)
 		at.y = 240.0f + (60.0f * G->lst_rep);
 		// at_z = LST_TOP + 24;
@@ -489,7 +490,7 @@ void VR_LST_Frame ()
 		// lst_air = 0;
 		G->lst_air = 0.0f;
 		// lst_flying = FALSE;
-		G->lst_flying = G->cVR_OffHand;
+		G->lst_flying = 0.0f;
 		// lst_pelvis0 = 0;
 		G->lst_pelvis0 = 0.0f;
 		// lst_grounded = 0;
@@ -539,7 +540,7 @@ void VR_LST_Frame ()
 				ternary_77516 = glm::vec3 (-1.0f, 0.0f, 0.0f);
 			}
 			F (OFS_RETURN) = qc::VR_Shove_HandsPush (float (hand == -1.0f));
-			qc::VR_Bash_Hit (Ent (g_), E (g_)->origin, ternary_77516, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, hand, 1.0f, F (OFS_RETURN));
+			qc::VR_Bash_Hit (Ent (g_), E (g_)->origin, ternary_77516, qk::QVR_HITKIND_SHOVE, hand, 1.0f, F (OFS_RETURN));
 			// if(!away)
 			if (!QI (away))
 			{
@@ -596,7 +597,7 @@ void VR_LST_Frame ()
 	// float x = g.origin_x;
 	x = E (g_)->origin.x;
 	// float gone = x < LST_LIP; // (its middle past the lip)
-	gone = x < G->HIT_NEAR_;
+	gone = x < qk::LST_LIP;
 	// if(!gone && !lst_flying)
 	t1 = !G->lst_flying;
 	if ((!gone) && t1)
@@ -612,16 +613,16 @@ void VR_LST_Frame ()
 		// vector pelvisAt = ragdollpoint(g, 0, '0 0 0', 2);
 		pelvisAt = bi::ragdollpoint (Ent (g_), 0.0f, glm::vec3 (0.0f, 0.0f, 0.0f), 2.0f);
 		// float pelvisUp = pelvisAt_z - LST_TOP;
-		pelvisUp = pelvisAt.z - G->VR_MELEE_RIBS_;
+		pelvisUp = pelvisAt.z - qk::LST_TOP;
 		// lst_pelvis0 = max(lst_pelvis0, pelvisUp);
 		G->lst_pelvis0 = qbi::max_ (G->lst_pelvis0, pelvisUp);
 		// float sunk = pelvisUp < LST_SAG * lst_pelvis0;
-		sunk = pelvisUp < (G->cVR_Forcegrab_AfterFoe * G->lst_pelvis0);
+		sunk = pelvisUp < (qk::LST_SAG * G->lst_pelvis0);
 		// lst_air = (((shin != 0) && (shin > lst_shin0 + LST_FOOT)) || sunk) ? lst_air + 1 : 0;
 		t0 = shin != 0.0f;
 		if (QI (t0))
 		{
-			t1 = shin > (G->lst_shin0 + G->FL_CLIENT_);
+			t1 = shin > (G->lst_shin0 + qk::LST_FOOT);
 		}
 		if ((t0 && t1) || sunk)
 		{
@@ -643,7 +644,7 @@ void VR_LST_Frame ()
 		if (!QI (G->lst_flying))
 		{
 			// lst_grounded = max(lst_grounded, LST_LIP + d - x);
-			G->lst_grounded = qbi::max_ (G->lst_grounded, (G->HIT_NEAR_ + d) - x);
+			G->lst_grounded = qbi::max_ (G->lst_grounded, (qk::LST_LIP + d) - x);
 		}
 		// if(gone && lst_lipv < 0)
 	}

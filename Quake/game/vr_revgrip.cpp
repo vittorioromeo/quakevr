@@ -1,6 +1,7 @@
 // vr_revgrip.cpp -- the game code of QuakeC's vr_revgrip.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/dwell.h"
 #include "decls/vr_util.h"
@@ -58,7 +59,7 @@ float VR_RevGrip_OnTake (Ent ent, Ent p, float xHand, float xFlags, float xUprig
 	int ternary;
 	glm::vec3 c;
 	// float own = xFlags & QVR_WPNFLAG_REVGRIP;
-	own = (float)((int)xFlags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+	own = (float)((int)xFlags & (int)qk::QVR_WPNFLAG_REVGRIP);
 	// float flags = xFlags - own;
 	flags = xFlags - own;
 	// if((xUpright && !cvar_hget(cvarh_vr_revgrip_forcegrab)) || (xFlags & QVR_WPNFLAG_FOREGRIP_CARRIED))
@@ -67,7 +68,7 @@ float VR_RevGrip_OnTake (Ent ent, Ent p, float xHand, float xFlags, float xUprig
 	{
 		t3 = !qbi::cvar_hget (G->cvarh_vr_revgrip_forcegrab);
 	}
-	if ((xUpright && t3) || (float)((int)xFlags & (int)G->VR_ATT_DAGGER_))
+	if ((xUpright && t3) || (float)((int)xFlags & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED))
 	{
 		// return flags;
 		return flags;
@@ -98,7 +99,7 @@ float VR_RevGrip_OnTake (Ent ent, Ent p, float xHand, float xFlags, float xUprig
 	// return c_x ? flags | QVR_WPNFLAG_REVGRIP : flags;
 	if (c.x != 0.0f)
 	{
-		ternary_77510 = (float)((int)flags | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		ternary_77510 = (float)((int)flags | (int)qk::QVR_WPNFLAG_REVGRIP);
 		return ternary_77510;
 	}
 	ternary_77510 = flags;
@@ -117,7 +118,7 @@ void VR_RevGrip_Embed (Ent e, Ent p, float xHand)
 		return;
 	}
 	// e.weaponflags = VR_RevGrip_OnTake(e, p, xHand, e.weaponflags, FALSE);
-	e.set (&qfields::weaponflags, qc::VR_RevGrip_OnTake (e, p, xHand, E (e)->weaponflags, G->cVR_OffHand));
+	e.set (&qfields::weaponflags, qc::VR_RevGrip_OnTake (e, p, xHand, E (e)->weaponflags, 0.0f));
 	// };
 }
 
@@ -153,11 +154,11 @@ float VR_RevGrip_TakeCarried (Ent p, float xHand, float xFlags)
 		bi::dprint (bi::sprintf (qstr::revgrip_the_carried_weapon_taken_back, ternary, c.z));
 	}
 	// float flags = xFlags - (xFlags & QVR_WPNFLAG_REVGRIP);
-	flags = xFlags - (float)((int)xFlags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+	flags = xFlags - (float)((int)xFlags & (int)qk::QVR_WPNFLAG_REVGRIP);
 	// return c_x ? flags | QVR_WPNFLAG_REVGRIP : flags;
 	if (c.x != 0.0f)
 	{
-		ternary_77507 = (float)((int)flags | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		ternary_77507 = (float)((int)flags | (int)qk::QVR_WPNFLAG_REVGRIP);
 		return ternary_77507;
 	}
 	ternary_77507 = flags;
@@ -171,7 +172,7 @@ void VR_RevGrip_HandFrame (Ent self, float xHand)
 	const FnFrame frame (fnum::VR_RevGrip_HandFrame);
 	float bit, ternary, sec, secWas, t4;
 	// float bit = xHand == cVR_MainHand ? 2 : 1;
-	if (xHand == G->TRUE_)
+	if (xHand == qk::cVR_MainHand)
 	{
 		ternary = 2.0f;
 	}
@@ -181,8 +182,8 @@ void VR_RevGrip_HandFrame (Ent self, float xHand)
 	}
 	bit = ternary;
 	// float sec = VRGetEntSecondaryPressed(self, xHand);
-	sec = !(!(float)((int)self->vrbits0 & (int)((G->QVR_VRBITS0_MAINHAND_SECONDARY_ * (xHand != G->cVR_OffHand)) +
-	                                            (G->QVR_VRBITS0_OFFHAND_SECONDARY_ * (xHand == G->cVR_OffHand)))));
+	sec = !(!(float)((int)self->vrbits0 &
+	                 (int)((1048576.0f * (xHand != qk::cVR_OffHand)) + (524288.0f * (xHand == qk::cVR_OffHand)))));
 	// float secWas = (self.vr_revgrip_sec & bit) != 0;
 	secWas = (float)((int)self->vr_revgrip_sec & (int)bit) != 0.0f;
 	// self.vr_revgrip_sec = self.vr_revgrip_sec - (self.vr_revgrip_sec & bit);
@@ -218,8 +219,8 @@ void VR_RevGrip_Flip (Ent self, float xHand)
 	t0 = self->health <= 0.0f || !self->ishuman;
 	if (!QI (t0))
 	{
-		t6 = self->weapon2 * (xHand == G->cVR_OffHand);
-		t5 = ((self->weapon * (xHand != G->cVR_OffHand)) + t6) != 13.0f && !qc::DW_LanceHeld (self, xHand);
+		t6 = self->weapon2 * (xHand == qk::cVR_OffHand);
+		t5 = ((self->weapon * (xHand != qk::cVR_OffHand)) + t6) != 13.0f && !qc::DW_LanceHeld (self, xHand);
 	}
 	if (t0 || t5)
 	{
@@ -227,11 +228,11 @@ void VR_RevGrip_Flip (Ent self, float xHand)
 		return;
 	}
 	// float flags = VRGetEntWeaponFlags(self, xHand);
-	flags = (self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand));
+	flags = (self->weaponflags * (xHand != qk::cVR_OffHand)) + (self->weaponflags2 * (xHand == qk::cVR_OffHand));
 	// vector may = weapondrawnpose(self, xHand, 46);
 	may = bi::weapondrawnpose (self, xHand, 46.0f);
 	// if((flags & QVR_WPNFLAG_FOREGRIP_CARRIED) || !may_z)
-	t8 = (float)((int)flags & (int)G->VR_ATT_DAGGER_);
+	t8 = (float)((int)flags & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED);
 	if (t8 || (!may.z))
 	{
 		// return;
@@ -261,13 +262,13 @@ void VR_RevGrip_Flip (Ent self, float xHand)
 		return;
 	}
 	// flags = (flags & QVR_WPNFLAG_REVGRIP) ? flags - QVR_WPNFLAG_REVGRIP : flags | QVR_WPNFLAG_REVGRIP;
-	if ((float)((int)flags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
+	if ((float)((int)flags & (int)qk::QVR_WPNFLAG_REVGRIP) != 0.0f)
 	{
-		ternary = flags - G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_;
+		ternary = flags - qk::QVR_WPNFLAG_REVGRIP;
 	}
 	else
 	{
-		ternary = (float)((int)flags | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		ternary = (float)((int)flags | (int)qk::QVR_WPNFLAG_REVGRIP);
 	}
 	flags = ternary;
 	// VRSetEntWeaponFlags(self, xHand, flags);
@@ -282,7 +283,7 @@ void VR_RevGrip_Flip (Ent self, float xHand)
 		// float k = floor(random() * 3);
 		k = qbi::floor (qbi::random () * 3.0f);
 		// VR_SoundVaried(self, VRGetHandChannel(xHand),
-		t11 = (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) + (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand));
+		t11 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
 		// k < 1 ? "vr/phys/grab_metal1.wav" : (k < 2 ? "vr/phys/grab_metal2.wav" : "vr/phys/grab_metal3.wav"), min(1, vol), ATTN_NORM);
 		if (k < 1.0f)
 		{
@@ -300,7 +301,7 @@ void VR_RevGrip_Flip (Ent self, float xHand)
 			}
 			ternary_77508 = ternary_77509;
 		}
-		qc::VR_SoundVaried (self, t11, game::Str (ternary_77508), qbi::min_ (1.0f, vol), G->TRUE_);
+		qc::VR_SoundVaried (self, t11, game::Str (ternary_77508), qbi::min_ (1.0f, vol), 1.0f);
 	}
 	// haptic(xHand, 0, 0.06, 80, 0.5);
 	bi::haptic (xHand, 0.0f, 0.0599999987f, 80.0f, 0.5f);
@@ -309,7 +310,7 @@ void VR_RevGrip_Flip (Ent self, float xHand)
 	if (QI (t13))
 	{
 		// dprint(sprintf("revgrip: hand %g flips its grip: %s\n", xHand, (flags & QVR_WPNFLAG_REVGRIP) ? "reversed" : "upright"));
-		if ((float)((int)flags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
+		if ((float)((int)flags & (int)qk::QVR_WPNFLAG_REVGRIP) != 0.0f)
 		{
 			ternary_77510 = qstr::reversed.id ();
 		}

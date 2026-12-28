@@ -1,6 +1,7 @@
 // subs.cpp -- the game code of QuakeC's subs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -135,7 +136,7 @@ void InitTrigger (Ent self)
 		qc::SetMovedir (self);
 	}
 	// self.solid = SOLID_TRIGGER;
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// setmodel(self, self.model);    // set size and link into world
 	bi::setmodel (self, self->model);
 	// self.movetype = MOVETYPE_NONE;
@@ -331,7 +332,7 @@ void Honey_KillTarget (Ent t)
 		if (qvne (E (t)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
 			// sound(t, CHAN_VOICE, t.noise3, 1, ATTN_NORM);
-			qc::sound (t, G->VR_ATT_DAGGER_, E (t)->noise3, 1.0f, G->TRUE_);
+			qc::sound (t, qk::CHAN_VOICE, E (t)->noise3, 1.0f, qk::ATTN_NORM);
 		}
 		// remove(t);
 		bi::remove (t);
@@ -339,7 +340,7 @@ void Honey_KillTarget (Ent t)
 		return;
 	}
 	// }else if(t.flags & FL_MONSTER && t.health > 0){
-	t0 = QI ((float)((int)E (t)->flags & (int)G->FL_MONSTER_));
+	t0 = QI ((float)((int)E (t)->flags & (int)qk::FL_MONSTER));
 	t1 = QF (t0) != 0.0f;
 	if (QI (t1))
 	{
@@ -448,7 +449,7 @@ void SUB_UseTargets ()
 		if (QCPP_SNOT (E (G->self)->noise))
 		{
 			// sound(activator, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-			qc::sound (G->activator, G->VR_ATT_DAGGER_, qstr::misc_talk_wav, 1.0f, G->TRUE_);
+			qc::sound (G->activator, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
 		}
 		// if(self.killtarget != NULLSTR)
 	}

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_armedgrunt.h"
@@ -177,7 +178,7 @@ void VR_RK_Frame ()
 			for (;;)
 			{
 				frame.loop ();
-				if (!(j < G->QVR_HS_RIGHT_HIP_HOLSTER_))
+				if (!(j < qk::RK_CASES))
 					break;
 				// rk_downs[j] = 0;
 				game::ref (G->rk_downs, j) = 0.0f;
@@ -191,7 +192,7 @@ void VR_RK_Frame ()
 			// }
 		}
 		// if(rk_case >= RK_CASES)
-		if (G->rk_case >= G->QVR_HS_RIGHT_HIP_HOLSTER_)
+		if (G->rk_case >= qk::RK_CASES)
 		{
 			// VR_KdTrig_TestClear();
 			qc::VR_KdTrig_TestClear ();
@@ -202,7 +203,7 @@ void VR_RK_Frame ()
 			// cvar_set("vr_kill_push", ftos(rk_keep_push));
 			bi::cvar_set (qstr::vr_kill_push, Str (QI (bi::ftos (G->rk_keep_push).bits ())));
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// float n = RK_TRIALS;
 			n = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -267,7 +268,7 @@ void VR_RK_Frame ()
 		}
 		bi::cvar_set (qstr::vr_kill_push, Str (ternary_77503));
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		// VR_KdTrig_TestClear();
@@ -311,18 +312,18 @@ void VR_RK_Frame ()
 			off = glm::vec3 (0.0f, 48.0f, 0.0f);
 		}
 		// vr_kdt_spawn_grunt = TRUE;
-		G->vr_kdt_spawn_grunt = G->TRUE_;
+		G->vr_kdt_spawn_grunt = 1.0f;
 		// rk_body = VR_KdTrig_TestSpawn(p, rk_tgt.origin + off);
 		G->rk_body = qc::VR_KdTrig_TestSpawn (Ent (p), E (G->rk_tgt)->origin + off);
 		// vr_kdt_spawn_grunt = FALSE;
-		G->vr_kdt_spawn_grunt = G->cVR_OffHand;
+		G->vr_kdt_spawn_grunt = 0.0f;
 		// if(rk_case == 0 || rk_case == 3)
 		if ((G->rk_case == 0.0f) || (G->rk_case == 3.0f))
 		{
 			// setorigin(rk_body, rk_tgt.origin + '0 0 72'); // (it comes down on its head and stands there)
 			bi::setorigin (G->rk_body, E (G->rk_tgt)->origin + glm::vec3 (0.0f, 0.0f, 72.0f));
 			// rk_body.flags = rk_body.flags - (rk_body.flags & FL_ONGROUND);
-			t0 = E (G->rk_body)->flags - (float)((int)E (G->rk_body)->flags & (int)G->FL_ONGROUND_);
+			t0 = E (G->rk_body)->flags - (float)((int)E (G->rk_body)->flags & (int)qk::FL_ONGROUND);
 			G->rk_body.set (&qfields::flags, t0);
 		}
 		// rk_body.angles_y = rk_case == 1 ? 0 : 270; // (facing south, the way it goes; beside it, facing away: it falls back onto it)
@@ -420,14 +421,8 @@ void VR_RK_Frame ()
 			// vr_bash_exhaust_push = 0;
 			G->vr_bash_exhaust_push = 0.0f;
 			// VR_Bash_Hit(b, b.origin, '0 -1 0', QVR_HITKIND_SHOVE, -1, 1, VR_Shove_HandsPush(TRUE));
-			F (OFS_RETURN) = qc::VR_Shove_HandsPush (G->TRUE_);
-			qc::VR_Bash_Hit (Ent (b),
-			                 E (b)->origin,
-			                 glm::vec3 (0.0f, -1.0f, 0.0f),
-			                 G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
-			                 -1.0f,
-			                 1.0f,
-			                 F (OFS_RETURN));
+			F (OFS_RETURN) = qc::VR_Shove_HandsPush (1.0f);
+			qc::VR_Bash_Hit (Ent (b), E (b)->origin, glm::vec3 (0.0f, -1.0f, 0.0f), qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f, F (OFS_RETURN));
 			// self = oldself;
 			// else
 			// T_Damage(b, p, p, b.health + 1);
@@ -488,7 +483,7 @@ void VR_RK_Frame ()
 		{
 			Ent (t).set (&qfields::vr_kdt_bump, 0.0f);
 			// vector from = ragdollpoint(b, 0, '0 0 0', TRUE);
-			from = bi::ragdollpoint (Ent (b), 0.0f, glm::vec3 (0.0f, 0.0f, 0.0f), G->TRUE_);
+			from = bi::ragdollpoint (Ent (b), 0.0f, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 			// vector to = (t.absmin + t.absmax) * 0.5 + '0 0 1' * (0.3 * (t.absmax_z - t.absmin_z)) - from;
 			v0 = (E (t)->absmin + E (t)->absmax) * 0.5f;
 			to = (v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * (0.300000012f * (E (t)->absmax.z - E (t)->absmin.z)))) - from;

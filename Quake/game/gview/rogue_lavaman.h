@@ -24,32 +24,9 @@ struct qgv_rogue_lavaman
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	int _81[535];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[4];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _81[552];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[1];
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[14];
-	float CONTENT_SKY_; // 653
-	int _654[9];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	glm::vec3 VEC_HULL2_MAX_; // 666
-	int _669[6];
-	float SVC_TEMPENTITY_; // 675
-	int _676[6];
+	int _634[48];
 	game::Ent activator; // 682
 	int _683[762];
 	float cvarh_skill; // 1445

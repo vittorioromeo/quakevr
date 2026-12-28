@@ -1,6 +1,7 @@
 // orig_mon_fish.cpp -- the game code of QuakeC's orig_mon_fish.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/orig_mon_fish.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -156,7 +157,7 @@ static void f_run1_act (Ent)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "fish/idle.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::fish_idle_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_idle_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// };
 }
@@ -178,14 +179,14 @@ void fish_melee ()
 	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(60, FALSE, FALSE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 60.0f, G->cVR_OffHand, G->cVR_OffHand));
+	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 60.0f, 0.0f, 0.0f));
 	if (!t0)
 	{
 		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
 		return;
 	}
 	// sound(self, CHAN_VOICE, "fish/bite.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::fish_bite_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_bite_wav, 1.0f, qk::ATTN_NORM);
 	// ldmg = (random() + random()) * 3;
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
@@ -204,7 +205,7 @@ void fish_die (Ent self)
 	if (self->health < -20.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 		// ThrowGib("progs/gib1.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
@@ -268,7 +269,7 @@ void monster_fish (Ent self)
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = (float)((int)self->spawnflags & (int)G->FL_FORCEGRABBABLE_);
+		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
 	}
 	if ((t0 && t1) && !self->cnt)
 	{
@@ -292,7 +293,7 @@ void monster_fish (Ent self)
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
-	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
+	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = fish_start;
 		self.set (&qfields::use, G->fish_start);
@@ -302,7 +303,7 @@ void monster_fish (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/fish.mdl");
 	bi::setmodel (self, qstr::progs_fish_mdl);
 	// setsize(self, '-16 -16 -24', '16 16 24');
@@ -387,7 +388,7 @@ static constexpr game::Frame frames_orig_mon_fish[] = {
 	{fnum::f_attack18, 17, fnum::f_run1, [] (Ent self) { qc::ai_charge (self, 10.0f); }}, // $attack18
 
 	// orig_mon_fish.qc:109
-	{fnum::f_death1, 18, fnum::f_death2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->VR_ATT_DAGGER_, qstr::fish_death_wav, 1.0f, G->TRUE_); }}, // $death1
+	{fnum::f_death1, 18, fnum::f_death2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::fish_death_wav, 1.0f, qk::ATTN_NORM); }}, // $death1
 	{fnum::f_death2, 19, fnum::f_death3}, // $death2
 	{fnum::f_death3, 20, fnum::f_death4}, // $death3
 	{fnum::f_death4, 21, fnum::f_death5}, // $death4

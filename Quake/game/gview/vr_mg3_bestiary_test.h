@@ -28,20 +28,7 @@ struct qgv_vr_mg3_bestiary_test
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[9];
-	float AID_LAVA_NAILS_; // 634
-	int _635[12];
-	float IT_LASER_CANNON_; // 647
-	int _648[34];
+	int _79[603];
 	game::Ent activator; // 682
 	int _683[2];
 	float skill; // 685

@@ -1,6 +1,7 @@
 // rogue_newmisc.cpp -- the game code of QuakeC's rogue_newmisc.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -83,7 +84,7 @@ void light_lantern (Ent self)
 	if (G->vr_spawn_live != 0.0f)
 	{
 		// VR_FlameProp_Setup(0, FALSE); // QVR: made by the toolgun: a prop, its flame behind glass (vr_walltorch.qc)
-		qc::VR_FlameProp_Setup (self, 0.0f, G->cVR_OffHand);
+		qc::VR_FlameProp_Setup (self, 0.0f, 0.0f);
 		// return;
 		return;
 	}
@@ -119,7 +120,7 @@ void light_candle (Ent self)
 	if (G->vr_spawn_live != 0.0f)
 	{
 		// VR_FlameProp_Setup(3, FALSE); // QVR: made by the toolgun: a prop (vr_walltorch.qc)
-		qc::VR_FlameProp_Setup (self, 3.0f, G->cVR_OffHand);
+		qc::VR_FlameProp_Setup (self, 3.0f, 0.0f);
 		// return;
 		return;
 	}
@@ -141,7 +142,7 @@ void rubble_touch ()
 	t0 = QI (QCPP_SEQ (E (G->other)->classname, qstr::player));
 	if (!t0)
 	{
-		t1 = (float)((int)E (G->other)->flags & (int)G->FL_MONSTER_);
+		t1 = (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
 	}
 	if (QF (t0) || t1)
 	{
@@ -184,9 +185,9 @@ void rubble_throw (Ent self)
 	// rubble.classname = "rubble";
 	Ent (rubble).set (&qfields::classname, qstr::rubble);
 	// rubble.movetype = MOVETYPE_BOUNCE;
-	Ent (rubble).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	Ent (rubble).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// rubble.solid = SOLID_BBOX;
-	Ent (rubble).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (rubble).set (&qfields::solid, qk::SOLID_BBOX);
 	// rubble.velocity = throw * 300;
 	Ent (rubble).set (&qfields::velocity, throw_ * 300.0f);
 	// setmodel(rubble, VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
@@ -340,9 +341,9 @@ void trigger_explosion (Ent self)
 	// self.th_die = trigEx_die;
 	self.set (&qfields::th_die, G->trigEx_die);
 	// self.takedamage = DAMAGE_YES;
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.solid = SOLID_BBOX;
-	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// setorigin(self, self.origin);    // make sure it links into the world
 	bi::setorigin (self, self->origin);
 	// };

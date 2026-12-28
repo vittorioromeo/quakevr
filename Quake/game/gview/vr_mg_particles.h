@@ -9,9 +9,7 @@ struct qgv_vr_mg_particles
 {
 	int _0[31];
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	int _618[9923];
+	int _32[10509];
 	game::Fn MG_particle_embers_think; // 10541
 	game::Fn MG_particle_tele_think; // 10542
 	int _10543[1];

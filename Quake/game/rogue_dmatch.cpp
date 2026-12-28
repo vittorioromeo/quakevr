@@ -1,6 +1,7 @@
 // rogue_dmatch.cpp -- the game code of QuakeC's rogue_dmatch.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -80,7 +81,7 @@ void tag_token_respawn (Ent self)
 	// tag_token_owner = world;
 	G->tag_token_owner = G->world;
 	// tagToken.solid = SOLID_TRIGGER;
-	Ent (tagToken).set (&qfields::solid, G->TRUE_);
+	Ent (tagToken).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// tagToken.touch = tag_token_touch;
 	Ent (tagToken).set (&qfields::touch, G->tag_token_touch);
 	// tagToken.think = SUB_Null;
@@ -130,7 +131,7 @@ void tag_token_drop ()
 	// tagToken.tag_frags = 0;
 	Ent (tagToken).set (&qfields::tag_frags, 0.0f);
 	// tagToken.solid = SOLID_TRIGGER;
-	Ent (tagToken).set (&qfields::solid, G->TRUE_);
+	Ent (tagToken).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// tagToken.owner = world;
 	Ent (tagToken).set (&qfields::owner, G->world);
 	// tagToken.touch = tag_token_touch;
@@ -189,7 +190,7 @@ void tag_token_touch (Ent self)
 	// self.tag_frags = 0;
 	self.set (&qfields::tag_frags, 0.0f);
 	// sound(self, CHAN_AUTO, "runes/end1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->cVR_OffHand, qstr::runes_end1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_AUTO, qstr::runes_end1_wav, 1.0f, qk::ATTN_NORM);
 	// bprint(other.netname);
 	// bprint(" got the tag token!\n");
 	game::bprint (E (G->other)->netname, qstr::got_the_tag_token_nl);
@@ -246,7 +247,7 @@ void dmatch_tag_token (Ent self)
 	// self.touch = tag_token_touch;
 	self.set (&qfields::touch, G->tag_token_touch);
 	// self.effects = self.effects | EF_DIMLIGHT;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->FL_CLIENT_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_DIMLIGHT));
 	// StartItem();
 	qc::StartItem (self);
 	// };
@@ -284,11 +285,11 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 				// sprint(attacker, "You got the Quad Damage\n");
 				qc::sprint (attacker, qstr::you_got_the_quad_damage_nl);
 				// VR_ItemUtil_EntAddItem(attacker, IID_QUAD);
-				qc::VR_ItemUtil_EntAddItem (attacker, G->MOVETYPE_BOUNCE_);
+				qc::VR_ItemUtil_EntAddItem (attacker, qk::IID_QUAD);
 				// stuffcmd (attacker, "bf\n");
 				qc::stuffcmd (attacker, qstr::bf_nl);
 				// sound(attacker,CHAN_VOICE,"items/damage.wav", 1, ATTN_NORM);
-				qc::sound (attacker, G->VR_ATT_DAGGER_, qstr::items_damage_wav, 1.0f, G->TRUE_);
+				qc::sound (attacker, qk::CHAN_VOICE, qstr::items_damage_wav, 1.0f, qk::ATTN_NORM);
 				// attacker.super_time = 1;
 				attacker.set (&qfields::super_time, 1.0f);
 				// attacker.super_damage_finished = time + 30;
@@ -304,7 +305,7 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 			// bprint(" lost the tag token\n");
 			game::bprint (E (attacker)->netname, qstr::lost_the_tag_token_nl_2);
 			// tagToken.solid = SOLID_TRIGGER;
-			Ent (tagToken).set (&qfields::solid, G->TRUE_);
+			Ent (tagToken).set (&qfields::solid, qk::SOLID_TRIGGER);
 			// tagToken.tag_frags = 0;
 			Ent (tagToken).set (&qfields::tag_frags, 0.0f);
 			// tagToken.touch = tag_token_touch;
@@ -320,7 +321,7 @@ void dmatch_score (Ent self, Ent targ, Ent attacker)
 			// attacker.frags = attacker.frags + 5;
 			attacker.set (&qfields::frags, E (attacker)->frags + 5.0f);
 			// sound(self, CHAN_AUTO, "runes/end1.wav", 1, ATTN_NORM);
-			qc::sound (self, G->cVR_OffHand, qstr::runes_end1_wav, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_AUTO, qstr::runes_end1_wav, 1.0f, qk::ATTN_NORM);
 			// if(attacker.classname == "player")
 			if (!QCPP_SEQ (E (attacker)->classname, qstr::player))
 			{

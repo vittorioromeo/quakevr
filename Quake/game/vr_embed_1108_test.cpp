@@ -2,6 +2,8 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "world.h" // (MOVE_)
+#include "game_consts.h"
 #include "decls/vr_embed.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
@@ -89,7 +91,7 @@ void VR_E8_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_E8_Begin);
 	// VR_Test_BeginFlags("embed1108", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::embed1108, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::embed1108, qk::VR_TEST_LOUD);
 	// cvar_set("vr_knockdown", "0"); // (as test 7: a blow's chance of one takes the body from the hand)
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	// vr_e8_brake = cvar_hget(cvarh_vr_embed_brake);
@@ -201,7 +203,7 @@ void VR_E8_Step ()
 			G->hit_where = glm::vec3 (0.0f, 0.0f, 0.0f);
 			// VR_Corpse_Struck(cVR_MainHand, vr_et_m, at, normalize(at - eye), 400, FALSE);
 			QSETV (OFS_RETURN, qbi::normalize (at - eye));
-			qc::VR_Corpse_Struck (G->TRUE_, G->vr_et_m, at, QV (OFS_RETURN), 400.0f, G->cVR_OffHand);
+			qc::VR_Corpse_Struck (qk::cVR_MainHand, G->vr_et_m, at, QV (OFS_RETURN), 400.0f, 0.0f);
 			// VR_Test_Check(vlen(hit_where - at) < 1,
 			t0 = qbi::vlen (G->hit_where - at) < 1.0f;
 			// sprintf("case 4: a blade's strike on a dead ragdoll wounds where it struck (%.1f units off it; its box's middle %.1f off)", vlen(hit_where - at), vlen(mid - at)
@@ -236,8 +238,8 @@ void VR_E8_Step ()
 		t0 = G->vr_et_s == 1.0f;
 		if (QI (t0))
 		{
-			t4 = !(!(float)((int)E (p)->vrbits0 & (int)G->FL_CLIENT_));
-			t10 = t4 + ((!(!(float)((int)E (p)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * 0.0f);
+			t4 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING));
+			t10 = t4 + ((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * 0.0f);
 		}
 		if ((t0 && t10) && (t > 0.100000001f))
 		{
@@ -257,7 +259,7 @@ void VR_E8_Step ()
 			// VR_ETS_PutOn(vr_e8_g, 0);
 			qc::VR_ETS_PutOn (G->vr_e8_g, 0.0f);
 			// VR_ETS_Blow(p, vr_e8_g, VR_MKIND_STAB, 6);
-			qc::VR_ETS_Blow (Ent (p), G->vr_e8_g, G->TRUE_, 6.0f);
+			qc::VR_ETS_Blow (Ent (p), G->vr_e8_g, qk::VR_MKIND_STAB, 6.0f);
 			// VR_ET_To(3);
 			qc::VR_ET_To (3.0f);
 			// return;
@@ -389,7 +391,7 @@ void VR_E8_Step ()
 			return;
 		}
 		// if(VR_EH_Blow(WID_AXE, 7, 0, TRUE, t))
-		t0 = qc::VR_EH_Blow (2.0f, 7.0f, 0.0f, G->TRUE_, t) != 0.0f;
+		t0 = qc::VR_EH_Blow (2.0f, 7.0f, 0.0f, 1.0f, t) != 0.0f;
 		if (QI (t0))
 		{
 			// VR_Test_Check(!vr_et_m.vr_gib && vr_et_m.model != string_null, sprintf("an axe swung into it doesn't gib it (its blow %.1f on its corpse health, overkill %g)",
@@ -681,7 +683,7 @@ void VR_E8_Step ()
 			bi::localcmd (qstr::tune_vr_embed_brake_0_nl);
 		}
 		// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
-		t0 = qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
+		t0 = qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, 0.0f, t) != 0.0f;
 		if (QI (t0))
 		{
 			// VR_ET_To(10);
@@ -847,7 +849,7 @@ void VR_E8_Step ()
 		// vector from = c - vr_eh_fw * 60 + '0 0 4';
 		from_77538 = (c - (G->vr_eh_fw * 60.0f)) + glm::vec3 (0.0f, 0.0f, 4.0f);
 		// traceline(from, c, MOVE_PORTALS, p);
-		bi::traceline (from_77538, c, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_, Ent (p));
+		bi::traceline (from_77538, c, MOVE_PORTALS, Ent (p));
 		// float behind = trace_ent == vr_et_m;
 		behind = G->trace_ent == G->vr_et_m;
 		// entity found = VR_Forcegrab_FindTargetAlong(from, normalize(c - from));

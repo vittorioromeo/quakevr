@@ -88,11 +88,11 @@ float holsterIds[6];
 void fillHolsterIds (QG_VIEW* G)
 {
 	holsterIds[0] = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
-	holsterIds[1] = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	holsterIds[2] = G->AID_LAVA_NAILS_; // QVR_HS_LEFT_HIP_HOLSTER (vr_weaponinst.cpp's getter)
-	holsterIds[3] = G->QVR_HS_RIGHT_HIP_HOLSTER_;
-	holsterIds[4] = G->FL_CLIENT_; // QVR_HS_LEFT_UPPER_HOLSTER
-	holsterIds[5] = G->QVR_HS_RIGHT_UPPER_HOLSTER_;
+	holsterIds[1] = 4.0f;
+	holsterIds[2] = 5.0f; // QVR_HS_LEFT_HIP_HOLSTER (vr_weaponinst.cpp's getter)
+	holsterIds[3] = 6.0f;
+	holsterIds[4] = 8.0f; // QVR_HS_LEFT_UPPER_HOLSTER
+	holsterIds[5] = 9.0f;
 }
 
 void check (bool ok, const char* fmt, ...)
@@ -443,7 +443,7 @@ void WeaponIdentTest (int p)
 		st = {};
 		st.running = true;
 		st.step = Step::Rounds;
-		qc::VR_Test_BeginFlags (game::Str (PR_SetEngineString ("weaponident")), G->TRUE_);
+		qc::VR_Test_BeginFlags (game::Str (PR_SetEngineString ("weaponident")), 1.0f);
 		buildWeapons (vm, G, p);
 		st.rounds = 0;
 		for (int i = 0; i < st.count; ++i)

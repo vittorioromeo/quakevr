@@ -11,10 +11,6 @@ struct qgv_ad_ad_hipspawn
 	game::Ent self; // 28
 	int _29[6];
 	float deathmatch; // 35
-	int _36[585];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[1];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
 };
 
 #endif

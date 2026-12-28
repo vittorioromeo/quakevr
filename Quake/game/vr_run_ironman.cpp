@@ -52,14 +52,14 @@ float VR_RunIronman_Respawn ()
 	if (!QI (G->vr_restart_queued))
 	{
 		// vr_restart_queued = TRUE;
-		G->vr_restart_queued = G->TRUE_;
+		G->vr_restart_queued = 1.0f;
 		// dprint(sprintf("Ironman: %s from its start\n", mapname));
 		bi::dprint (bi::sprintf (qstr::ironman_s_from_its_start_nl, G->mapname));
 		// localcmd("restart fresh\n");
 		bi::localcmd (qstr::restart_fresh_nl);
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 } // namespace qc
 

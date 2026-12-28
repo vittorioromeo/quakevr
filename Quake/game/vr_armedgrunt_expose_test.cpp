@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
 #include "gview/vr_armedgrunt_expose_test.h"
@@ -231,7 +232,7 @@ float VR_AGX_Blocked ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGX_Blocked);
 	// traceline(vr_agx_boxc, vr_agx_boxc - '0 0 200', TRUE, vr_agt_player);
-	bi::traceline (G->vr_agx_boxc, G->vr_agx_boxc - glm::vec3 (0.0f, 0.0f, 200.0f), G->TRUE_, G->vr_agt_player);
+	bi::traceline (G->vr_agx_boxc, G->vr_agx_boxc - glm::vec3 (0.0f, 0.0f, 200.0f), 1.0f, G->vr_agt_player);
 	// return trace_ent.classname == "func_qvr_brush";
 	return QCPP_SEQ (E (G->trace_ent)->classname, qstr::func_qvr_brush);
 }
@@ -281,22 +282,22 @@ float VR_AGX_InFlight (Ent g_)
 		t0 = QI (E (e)->owner == g_);
 		if (t0)
 		{
-			t1 = E (e)->movetype == G->QVR_HS_RIGHT_UPPER_HOLSTER_;
+			t1 = E (e)->movetype == qk::MOVETYPE_FLYMISSILE;
 			if (!QI (t1))
 			{
-				t2 = E (e)->movetype == G->AID_LAVA_NAILS_;
+				t2 = E (e)->movetype == qk::MOVETYPE_FLY;
 			}
 			t1 = t1 || t2;
 			if (!QI (t1))
 			{
-				t2 = E (e)->movetype == G->MOVETYPE_BOUNCE_;
+				t2 = E (e)->movetype == qk::MOVETYPE_BOUNCE;
 			}
 			t1 = t1 || t2;
 		}
 		if (QF (t0) && t1)
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// e = nextent(e);
 		e = bi::nextent (Ent (e)).ofs ();
@@ -450,7 +451,7 @@ void VR_AGX_Frame ()
 			if ((G->time - G->vr_agx_t0) > 2.0f)
 			{
 				// VR_AGT_Check("expose: the last box removed (timed out)", FALSE);
-				qc::VR_AGT_Check (qstr::expose_the_last_box_removed_timed, G->cVR_OffHand);
+				qc::VR_AGT_Check (qstr::expose_the_last_box_removed_timed, 0.0f);
 				// VR_AGX_End();
 				qc::VR_AGX_End ();
 			}
@@ -464,7 +465,7 @@ void VR_AGX_Frame ()
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// traceline(g.origin, g.origin - '0 0 512', TRUE, g);
-		bi::traceline (E (g_)->origin, E (g_)->origin - glm::vec3 (0.0f, 0.0f, 512.0f), G->TRUE_, Ent (g_));
+		bi::traceline (E (g_)->origin, E (g_)->origin - glm::vec3 (0.0f, 0.0f, 512.0f), 1.0f, Ent (g_));
 		// vr_agx_spot = trace_endpos - '0 0 1' * g.mins_z + '0 0 0.25'; // (held on the floor under it)
 		G->vr_agx_spot = (G->trace_endpos - (glm::vec3 (0.0f, 0.0f, 1.0f) * E (g_)->mins.z)) + glm::vec3 (0.0f, 0.0f, 0.25f);
 		// VR_AGT_Hunt(g);
@@ -512,7 +513,7 @@ void VR_AGX_Frame ()
 			if ((G->time - G->vr_agx_t0) > 2.0f)
 			{
 				// VR_AGT_Check("expose: the case's box made (timed out)", FALSE);
-				qc::VR_AGT_Check (qstr::expose_the_case_s_box_made, G->cVR_OffHand);
+				qc::VR_AGT_Check (qstr::expose_the_case_s_box_made, 0.0f);
 				// VR_AGX_End();
 				qc::VR_AGX_End ();
 			}
@@ -714,7 +715,7 @@ void VR_AGX_Frame ()
 			// vr_agx_case = vr_agx_case + 1;
 			G->vr_agx_case = G->vr_agx_case + 1.0f;
 			// if(vr_agx_case >= VR_AGX_CASES)
-			if (G->vr_agx_case >= G->AID_LAVA_NAILS_)
+			if (G->vr_agx_case >= qk::VR_AGX_CASES)
 			{
 				// vr_agx_case = 0;
 				G->vr_agx_case = 0.0f;
@@ -723,7 +724,7 @@ void VR_AGX_Frame ()
 			}
 			// if(vr_agx_w >= VR_AGX_GUNS || (cvar_hget(cvarh_scratch1) > 0 && vr_agx_w >= cvar_hget(cvarh_scratch1)))
 		}
-		t0 = G->vr_agx_w >= G->AID_LAVA_NAILS_;
+		t0 = G->vr_agx_w >= qk::VR_AGX_GUNS;
 		if (!QI (t0))
 		{
 			t1 = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f;

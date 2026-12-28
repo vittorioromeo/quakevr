@@ -16,27 +16,9 @@ struct qgv_ad_ad_mon_bossxxchthon
 	float total_monsters; // 40
 	int _41[18];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[4];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[7];
-	float CONTENT_SLIME_; // 651
-	int _652[23];
-	float SVC_TEMPENTITY_; // 675
-	int _676[23219];
+	int _634[23261];
 	game::Ent ad_activator; // 23895
 	int _23896[2];
 	float ad_skill; // 23898
@@ -50,27 +32,12 @@ struct qgv_ad_ad_mon_bossxxchthon
 	float ad_ext_dppart; // 24065
 	int _24066[130];
 	float ad_cinematic_running; // 24196
-	int _24197[489];
-	float ad_LARGE_TIMER; // 24686
-	float ad_MEGADEATH; // 24687
-	int _24688[70];
-	glm::vec3 ad_DAMAGE_RLPLAYER; // 24758
-	int _24761[151];
+	int _24197[715];
 	int ad_MODEL_PROJ_LAVA; // 24912
 	int ad_MODEL_PROJ_SLIME; // 24913
 	int _24914[38];
 	int ad_MODEL_PROJ_CHTHON1; // 24952
-	int _24953[147];
-	float ad_CG_BOSS; // 25100
-	int _25101[25];
-	float ad_CT_MONXXCHTHON; // 25126
-	int _25127[101];
-	float ad_CT_PROJ_CHTHON2; // 25228
-	int _25229[25];
-	float ad_CT_PROJ_CHTHON; // 25254
-	int _25255[1678];
-	float ad_BBOX_CUSTOM; // 26933
-	int _26934[8239];
+	int _24953[10220];
 	game::Fn ad_xxchthon_WaveTrigger; // 35173
 	game::Fn ad_xxchthon_idleframe; // 35174
 	game::Fn ad_xxchthon_idle; // 35175

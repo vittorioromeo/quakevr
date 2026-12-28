@@ -15,11 +15,7 @@ struct qgv_vr_dummy_types
 	float deathmatch; // 35
 	int _36[4];
 	float total_monsters; // 40
-	int _41[576];
-	float TRUE_; // 617
-	int _618[98];
-	float VR_DUMMY_TYPES_; // 716
-	int _717[3956];
+	int _41[4632];
 	float vr_agr_hold; // 4673
 	int _4674[13514];
 	game::Str vr_dt_class; // 18188

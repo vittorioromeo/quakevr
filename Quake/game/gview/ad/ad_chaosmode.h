@@ -14,75 +14,12 @@ struct qgv_ad_ad_chaosmode
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[580];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[3];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _36[597];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[5];
-	float SPAWNFLAG_SF_SILENT_WAKEUP_; // 640
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	int _646[17];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	glm::vec3 VEC_HULL2_MAX_; // 666
-	int _669[3];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[1];
-	float IID_MULTI_ROCKET_; // 674
-	int _675[2];
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[10];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[7];
-	float IID_ROCKETS_; // 696
-	int _697[2];
-	float ad_RND_OFFSET; // 699
-	int _700[14];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[9];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[12];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[5565];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[102];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[1791];
-	float VR_GREN_BOUNCE_; // 8198
-	int _8199[10];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[1154];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[1704];
-	float GH_HOLD_SPEED_; // 11069
-	float GH_TAG_MAX_; // 11070
-	int _11071[6524];
-	float VR_TD_FROM_; // 17595
-	int _17596[2155];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4145];
+	int _634[23263];
 	float ad_framecount; // 23897
 	float ad_skill; // 23898
-	int _23899[820];
-	float ad_ART_JUMPHEIGHT; // 24719
-	int _24720[284];
+	int _23899[1105];
 	int ad_SOUND_ARTSUIT1; // 25004
 	int ad_SOUND_ARTSUIT2; // 25005
 	int _25006[15];
@@ -98,20 +35,7 @@ struct qgv_ad_ad_chaosmode
 	int ad_SOUND_ARTJUMPBOOTS3A; // 25033
 	int ad_SOUND_ARTJUMPBOOTS3B; // 25034
 	int ad_SOUND_ARTJUMPBOOTS3C; // 25035
-	int _25036[240];
-	float ad_CT_ARTSUIT; // 25276
-	float ad_CT_ARTPENT; // 25277
-	int _25278[1];
-	float ad_CT_ARTQUAD; // 25279
-	int _25280[32];
-	float ad_CT_AMMOSHELLS; // 25312
-	int _25313[2];
-	float ad_CT_AMMOCELLS; // 25315
-	int _25316[3];
-	float ad_CT_HEALMEGA; // 25319
-	int _25320[2];
-	float ad_CT_ARMORINV; // 25322
-	int _25323[232];
+	int _25036[519];
 	float ad_magicseed_x; // 25555
 	float ad_magicseed_y; // 25556
 	float ad_magicseed_z; // 25557
@@ -123,12 +47,7 @@ struct qgv_ad_ad_chaosmode
 	float ad_randomcache; // 25583
 	float ad_savegamechaos; // 25584
 	float ad_savegameseed; // 25585
-	float ad_RND_RANGEMAX; // 25586
-	float ad_RND_MAGICB; // 25587
-	float ad_RND_NEGATIVE; // 25588
-	float ad_RND_POSITIVE; // 25589
-	float ad_RND_HIGH; // 25590
-	int _25591[10];
+	int _25586[15];
 	game::Fn ad_monster_fish; // 25601
 	game::Fn ad_monster_eel; // 25602
 	game::Fn ad_monster_dog; // 25603

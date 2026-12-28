@@ -14,28 +14,9 @@ struct qgv_rogue_ending
 	float coop; // 36
 	int _37[22];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[17];
-	float CONTENT_LAVA_; // 652
-	int _653[4];
-	glm::vec3 VEC_HULL_MIN_; // 657
-	glm::vec3 VEC_HULL_MAX_; // 660
-	int _663[6];
-	float IID_PLASMA_GUN_; // 669
-	float IID_LAVA_SUPER_NAILGUN_; // 670
-	int _671[4];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[4833];
 	game::Fn SUB_Null; // 5514

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_melee.h"
@@ -163,7 +164,7 @@ float VR_RST_FindWall ()
 		// makevectors('0 1 0' * k * 45);
 		bi::makevectors ((glm::vec3 (0.0f, 1.0f, 0.0f) * k) * 45.0f);
 		// traceline(from, from + v_forward * 256, TRUE, vr_rst_g);
-		bi::traceline (from, from + (G->v_forward * 256.0f), G->TRUE_, G->vr_rst_g);
+		bi::traceline (from, from + (G->v_forward * 256.0f), 1.0f, G->vr_rst_g);
 		// if(trace_fraction < near && fabs(trace_plane_normal_z) < 0.3)
 		if (G->trace_fraction < near_ && qbi::fabs (G->trace_plane_normal.z) < 0.300000012f)
 		{
@@ -272,7 +273,7 @@ void VR_RST_Begin (Ent p)
 	if (G->vr_rst_g == G->world)
 	{
 		// VR_Test_Check(FALSE, "a grunt spawned");
-		qc::VR_Test_Check (G->cVR_OffHand, qstr::a_grunt_spawned);
+		qc::VR_Test_Check (0.0f, qstr::a_grunt_spawned);
 		// VR_RST_Finish();
 		qc::VR_RST_Finish ();
 		// return;
@@ -564,7 +565,7 @@ void VR_RWG_Frame (Ent p)
 	{
 		// VR_Test_Check(FALSE, sprintf("trial %g: its monster spawned and lived (state %g)", vr_rwg_trial, vr_rwg_state));
 		bi::sprintf (qstr::trial_g_its_monster_spawned_and, G->vr_rwg_trial, G->vr_rwg_state);
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// VR_RWG_Finish();
 		qc::VR_RWG_Finish ();
 		// return;
@@ -588,7 +589,7 @@ void VR_RWG_Frame (Ent p)
 		{
 			// VR_Test_Check(FALSE, sprintf("trial %g: a wall within 256 units", vr_rwg_trial));
 			bi::sprintf (qstr::trial_g_a_wall_within_256, G->vr_rwg_trial);
-			qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 			// VR_RWG_Finish();
 			qc::VR_RWG_Finish ();
 			// return;
@@ -693,8 +694,8 @@ void VR_RWG_Frame (Ent p)
 			}
 			v1 = G->vr_rst_way * ternary_77507;
 			// VR_Shove_HandsPush(TRUE));
-			F (OFS_RETURN) = qc::VR_Shove_HandsPush (G->TRUE_);
-			qc::VR_Bash_Hit (Ent (g_), v0, v1, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 0.0f, F (OFS_RETURN));
+			F (OFS_RETURN) = qc::VR_Shove_HandsPush (1.0f);
+			qc::VR_Bash_Hit (Ent (g_), v0, v1, 4.0f, -1.0f, 0.0f, F (OFS_RETURN));
 			// self = oldSelf;
 		}
 		// vr_rwg_hsum = 0;
@@ -889,9 +890,9 @@ void VR_RWG_Frame (Ent p)
 	    bi::sprintf (qstr::wallglue_s_rag_2f_s_at, cell, G->vr_rwg_rag * tick, t2, G->vr_rwg_prop * tick, G->vr_rwg_wallmost * tick, how)
 	        .bits ())));
 	// VR_Test_Check(vr_rwg_up >= 72 && vr_rwg_wallmost * tick <= VR_RWG_MOST,
-	t0 = G->vr_rwg_up >= 72.0f && (G->vr_rwg_wallmost * tick) <= G->AID_PLASMA_;
+	t0 = G->vr_rwg_up >= 72.0f && (G->vr_rwg_wallmost * tick) <= qk::VR_RWG_MOST;
 	// VR_RWG_MOST, vr_rwg_wallmost * tick));
-	bi::sprintf (qstr::trial_g_up_again_within_10, G->vr_rwg_trial, G->AID_PLASMA_, G->vr_rwg_wallmost * tick);
+	bi::sprintf (qstr::trial_g_up_again_within_10, G->vr_rwg_trial, qk::VR_RWG_MOST, G->vr_rwg_wallmost * tick);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// remove(g);
 	bi::remove (Ent (g_));
@@ -900,7 +901,7 @@ void VR_RWG_Frame (Ent p)
 	// vr_rwg_trial = vr_rwg_trial + 1;
 	G->vr_rwg_trial = G->vr_rwg_trial + 1.0f;
 	// if(vr_rwg_trial >= VR_RWG_TRIALS)
-	if (G->vr_rwg_trial >= G->IID_NAILS_)
+	if (G->vr_rwg_trial >= qk::VR_RWG_TRIALS)
 	{
 		// VR_RWG_Finish();
 		qc::VR_RWG_Finish ();
@@ -970,7 +971,7 @@ void VR_RagSmash_TestFrame ()
 	// vr_rst_frames = vr_rst_frames + 1;
 	G->vr_rst_frames = G->vr_rst_frames + 1.0f;
 	// if(vr_rst_frames > VR_RST_GIVEUP || !vr_rst_g || vr_rst_g.vr_gib)
-	t0 = (G->vr_rst_frames > G->VR_BT_FRAMES_) || QCPP_ENOT (G->vr_rst_g);
+	t0 = (G->vr_rst_frames > qk::VR_RST_GIVEUP) || QCPP_ENOT (G->vr_rst_g);
 	if (t0 || E (G->vr_rst_g)->vr_gib)
 	{
 		// vr_rst_state, vr_rst_g.classname, isragdoll(vr_rst_g), vr_rst_g.health, vr_rst_still));
@@ -981,7 +982,7 @@ void VR_RagSmash_TestFrame ()
 		             F (OFS_RETURN),
 		             E (G->vr_rst_g)->health,
 		             G->vr_rst_still);
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// VR_RST_Finish();
 		qc::VR_RST_Finish ();
 		// return;

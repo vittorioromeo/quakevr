@@ -53,7 +53,7 @@ float VR_RunMeleeOnly_IsGun (float wid)
 	}
 	// return (WeaponIdToAmmoId(wid, 0) != AID_NONE) || VR_IsEnemyGun(wid) || wid == WID_FLAREGUN;
 	F (OFS_RETURN) = qc::WeaponIdToAmmoId (wid, 0.0f);
-	t0 = F (OFS_RETURN) != G->cVR_OffHand;
+	t0 = F (OFS_RETURN) != 0.0f;
 	if (!QI (t0))
 	{
 		F (OFS_RETURN) = qc::VR_IsEnemyGun (wid);

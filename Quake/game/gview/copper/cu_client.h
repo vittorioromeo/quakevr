@@ -28,35 +28,9 @@ struct qgv_copper_cu_client
 	float parm7; // 49
 	float parm8; // 50
 	float parm9; // 51
-	int _52[564];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[1];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _52[581];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[5];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	int _643[2];
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	int _646[8];
-	glm::vec3 VEC_ORIGIN_; // 654
-	glm::vec3 VEC_HULL_MIN_; // 657
-	glm::vec3 VEC_HULL_MAX_; // 660
-	int _663[47059];
+	int _634[47088];
 	float cu_gameover; // 47722
 	game::Str cu_nextmap; // 47723
 	int _47724[1];
@@ -78,11 +52,7 @@ struct qgv_copper_cu_client
 	float cu_intermission_exittime; // 47749
 	float cu_modelindex_eyes; // 47750
 	float cu_modelindex_player; // 47751
-	int _47752[96];
-	float cu_IT_WEAPONS; // 47848
-	int _47849[9];
-	float cu_A_SHITLOAD; // 47858
-	int _47859[78];
+	int _47752[185];
 	game::Fn cu_SUB_Null; // 47937
 	int _47938[293];
 	game::Fn cu_clear_respawning_flag_do; // 48231

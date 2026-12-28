@@ -16,17 +16,7 @@ struct qgv_vr_armedgrunt_aware_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[14];
-	float IID_WETSUIT_; // 639
-	int _640[965];
+	int _68[1537];
 	float cvarh_vr_agrunt_disarm_yank; // 1605
 	int _1606[135];
 	float cvarh_vr_agrunt_shotdisarm_chance; // 1741

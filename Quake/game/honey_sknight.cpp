@@ -1,6 +1,7 @@
 // honey_sknight.cpp -- the game code of QuakeC's honey_sknight.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/honey.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -159,7 +160,7 @@ void sknight_spears_do_if_not (game::Fn conditional, game::Fn call)
 		G->self = Ent (spear);
 		// if(conditional() == FALSE){
 		QCALLD (conditional);
-		if (F (OFS_RETURN) == G->cVR_OffHand)
+		if (F (OFS_RETURN) == 0.0f)
 		{
 			// call();
 			QCALLD (call);
@@ -259,7 +260,7 @@ void sknight_move_spears_think (Ent self)
 	// d = self.origin + self.owner.dest;
 	d = self->origin + E (self->owner)->dest;
 	// SUB_CalcMoveRotate(d, SKNIGHT_SPEED, self.angles, SUB_Null);
-	qc::SUB_CalcMoveRotate (self, d, G->VR_THROW_MISSILE_SPEED_, self->angles, G->SUB_Null);
+	qc::SUB_CalcMoveRotate (self, d, qk::SKNIGHT_SPEED, self->angles, G->SUB_Null);
 	// }
 }
 
@@ -287,9 +288,9 @@ glm::vec3 sknight_getNextSpearPos (glm::vec3 center, glm::vec3 ang)
 	// org = center;
 	org = center;
 	// vx = (v_forward * SKNIGHT_RADIUS);
-	vx = G->v_forward * G->QVR_VRBITS0_OFFHAND_RELOADING_;
+	vx = G->v_forward * qk::SKNIGHT_RADIUS;
 	// vy = (v_right   * SKNIGHT_RADIUS);
-	vy = G->v_right * G->QVR_VRBITS0_OFFHAND_RELOADING_;
+	vy = G->v_right * qk::SKNIGHT_RADIUS;
 	// org = vx + vy;// + vz;
 	org = vx + vy;
 	// return org + center;
@@ -305,7 +306,7 @@ void sknight_spears_orbit (Ent self)
 	// ang = '0 0 0';
 	ang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ang_y = ((self.cnt / SKNIGHT_NUMSPEARS) *360) + (time * SKNIGHT_SPEED);
-	ang.y = ((self->cnt / G->QVR_PARTICLE_PRESET_BATTERYSMOKE_) * 360.0f) + (G->time * G->VR_THROW_MISSILE_SPEED_);
+	ang.y = ((self->cnt / qk::SKNIGHT_NUMSPEARS) * 360.0f) + (G->time * qk::SKNIGHT_SPEED);
 	// center = self.owner.origin;
 	center = E (self->owner)->origin;
 	// nOrg = sknight_getNextSpearPos(center, ang);
@@ -337,7 +338,7 @@ void sknight_star_attack_end_think (Ent self)
 	// dir = dir + self.owner.origin;
 	dir = dir + E (self->owner)->origin;
 	// SUB_CalcMoveRotate(dir, SKNIGHT_SPEED, self.angles, SUB_Null);
-	qc::SUB_CalcMoveRotate (self, dir, G->VR_THROW_MISSILE_SPEED_, self->angles, G->SUB_Null);
+	qc::SUB_CalcMoveRotate (self, dir, qk::SKNIGHT_SPEED, self->angles, G->SUB_Null);
 	// }
 }
 
@@ -350,7 +351,7 @@ void sknight_star_attack_end ()
 	// sknight_spears_do(sknight_star_attack_end_think);
 	qc::sknight_spears_do (G->sknight_star_attack_end_think);
 	// self.state = SK_STATE_DOWN;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::SK_STATE_DOWN);
 	// }
 }
 
@@ -363,8 +364,7 @@ void sknight_star_attack_begin_think (Ent self)
 	// ang = '0 0 0';
 	ang = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// ang_y = ((self.cnt / SKNIGHT_NUMSPEARS) *360) + ((time + 0.9) * SKNIGHT_SPEED);
-	ang.y = ((self->cnt / G->QVR_PARTICLE_PRESET_BATTERYSMOKE_) * 360.0f) +
-	        ((G->time + 0.899999976f) * G->VR_THROW_MISSILE_SPEED_);
+	ang.y = ((self->cnt / qk::SKNIGHT_NUMSPEARS) * 360.0f) + ((G->time + 0.899999976f) * qk::SKNIGHT_SPEED);
 	// center = self.owner.origin;
 	center = E (self->owner)->origin;
 	// nOrg = sknight_getNextSpearPos(center, ang);
@@ -407,7 +407,7 @@ void sknight_setup_spears (Ent sknight)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->QVR_PARTICLE_PRESET_BATTERYSMOKE_))
+		if (!(i < qk::SKNIGHT_NUMSPEARS))
 			break;
 		// spear = spawn();
 		spear = bi::spawn ().ofs ();
@@ -418,7 +418,7 @@ void sknight_setup_spears (Ent sknight)
 		// spear.solid = SOLID_NOT;
 		Ent (spear).set (&qfields::solid, 0.0f);
 		// spear.movetype = MOVETYPE_NOCLIP;
-		Ent (spear).set (&qfields::movetype, G->FL_CLIENT_);
+		Ent (spear).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		// spear.owner = sknight;
 		Ent (spear).set (&qfields::owner, sknight);
 		// spear.flags = SPEAR_STATE_PARENTED;
@@ -447,7 +447,7 @@ void sknight_die (Ent self)
 	if (self->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 		// ThrowHead ("progs/h_hellkn.mdl", self.health);
 		qc::ThrowHead (self, qstr::progs_h_hellkn_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
@@ -461,7 +461,7 @@ void sknight_die (Ent self)
 	}
 	else
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::hknight_death1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::hknight_death1_wav, 1.0f, qk::ATTN_NORM);
 		// self.think = SUB_Null;
 	}
 	self.set (&qfields::think, G->SUB_Null);
@@ -521,7 +521,7 @@ void monster_sknight ()
 	// precache_sound("knight/sword2.wav");
 	bi::precache_sound (qstr::knight_sword2_wav);
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && !self.cnt){
-	t0 = (float)((int)self->spawnflags & (int)G->FL_FORCEGRABBABLE_);
+	t0 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -549,7 +549,7 @@ void monster_sknight ()
 	// self.th_die = hknight_die;
 	self.set (&qfields::th_die, G->hknight_die);
 	// self.state = SK_STATE_SLEEPING;
-	self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::SK_STATE_SLEEPING);
 	// sknight_setup_spears(self);
 	qc::sknight_setup_spears (G->self);
 	// self.solid = SOLID_SLIDEBOX;
@@ -560,7 +560,7 @@ void monster_sknight ()
 		// total_monsters = total_monsters + 1;
 		G->total_monsters = G->total_monsters + 1.0f;
 		// self.movetype = MOVETYPE_STEP;
-		self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// self.use = flymonster_start;
 		self.set (&qfields::use, G->flymonster_start);
 		// else

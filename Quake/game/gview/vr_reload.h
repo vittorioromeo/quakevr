@@ -19,47 +19,11 @@ struct qgv_vr_reload
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[1];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[2];
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[1];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[1];
-	float FL_FORCEGRABBABLE_; // 632
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[5];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	int _645[31];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[2];
+	int _634[46];
 	game::Str string_null; // 680
-	int _681[5];
-	float QVR_WPNFLAG_SSG_SPENT_; // 686
-	int _687[1];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	float QVR_PARTICLE_PRESET_CONTACTSPARKS_; // 689
-	float QVR_PARTICLE_PRESET_BATTERYSMOKE_; // 690
-	int _691[47];
-	float QVR_CFX_INTO_PROP_; // 738
-	int _739[2];
-	float QVR_CFX_INTO_GUN_; // 741
-	int _742[738];
+	int _681[799];
 	float cvarh_vr_ad_widowmaker_handful; // 1480
 	int _1481[407];
 	game::PrefHandle cvarh_vr_ammo_pouch_mags_max; // 1888
@@ -175,9 +139,7 @@ struct qgv_vr_reload
 	game::Fn SUB_Null; // 5514
 	int _5515[775];
 	float vr_carry_quiet; // 6290
-	int _6291[1768];
-	float VR_SWISH_LEAST_; // 8059
-	int _8060[182];
+	int _6291[1951];
 	int VR_RELOAD_FRONTCLASS_; // 8242
 	int VR_RELOAD_ROCKET_; // 8243
 	int VR_RELOAD_GRENADE_; // 8244
@@ -203,8 +165,7 @@ struct qgv_vr_reload
 	int _8374[1];
 	game::Fn VR_Reload_RoundBoom; // 8375
 	float vr_reload_make_front; // 8376
-	int _8377[15];
-	float vr_reload_out_hand_most; // 8392
+	int _8377[16];
 	game::Ent vr_reload_out_r; // 8393
 	glm::vec3 vr_reload_out_at; // 8394
 	glm::vec3 vr_reload_out_way; // 8397

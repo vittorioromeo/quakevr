@@ -18,19 +18,9 @@ struct qgv_dwell_dw_monsters
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[6];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[4875];
+	int _634[4880];
 	game::Fn SUB_Null; // 5514
 	int _5515[6635];
 	game::Fn OgreGrenadeTouch; // 12150

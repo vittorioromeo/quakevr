@@ -13,17 +13,9 @@ struct qgv_vr_motion
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[4211];
+	int _634[4214];
 	float hit_kind; // 4848
 	int _4849[2];
 	float hit_hand; // 4851

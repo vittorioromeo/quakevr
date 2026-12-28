@@ -1,6 +1,7 @@
 // hip_count.cpp -- the game code of QuakeC's hip_count.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/base.h"
 #include "gview/hip_count.h"
@@ -54,7 +55,7 @@ void counter_think ()
 	// self.cnt = self.cnt + 1;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
 	// if(self.spawnflags & COUNTER_RANDOM)
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::COUNTER_RANDOM) != 0.0f)
 	{
 		// self.state = random() * self.count;
 		F (OFS_RETURN) = qbi::random ();
@@ -76,7 +77,7 @@ void counter_think ()
 	// self.nextthink = time + self.wait;
 	self.set (&qfields::nextthink, G->time + self->wait);
 	// if(self.spawnflags & COUNTER_STEP)
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::COUNTER_STEP) != 0.0f)
 	{
 		// counter_on_use();
 		qc::counter_on_use (self);
@@ -91,12 +92,12 @@ void counter_think ()
 		t1 = QI (t0 != 0.0f);
 		if (!t1)
 		{
-			t1 = QI (!(float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_));
+			t1 = QI (!(float)((int)self->spawnflags & (int)qk::COUNTER_LOOP));
 		}
 		if (t0 || QF (t1))
 		{
 			// if(self.spawnflags & COUNTER_TOGGLE)
-			if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+			if ((float)((int)self->spawnflags & (int)qk::COUNTER_TOGGLE) != 0.0f)
 			{
 				// counter_on_use();
 				qc::counter_on_use (self);
@@ -116,10 +117,10 @@ void counter_on_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::counter_on_use);
 	// if((self.cnt != 0) && (self.spawnflags & COUNTER_FINISHCOUNT))
-	if (self->cnt != 0.0f && (float)((int)self->spawnflags & (int)G->FL_MONSTER_))
+	if (self->cnt != 0.0f && (float)((int)self->spawnflags & (int)qk::COUNTER_FINISHCOUNT))
 	{
 		// self.aflag = TRUE;
-		self.set (&qfields::aflag, G->TRUE_);
+		self.set (&qfields::aflag, 1.0f);
 		// return;
 		return;
 	}
@@ -141,7 +142,7 @@ void counter_off_use ()
 	// self.aflag = FALSE;
 	self.set (&qfields::aflag, 0.0f);
 	// if(self.spawnflags & COUNTER_TOGGLE)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::COUNTER_TOGGLE) != 0.0f)
 	{
 		// self.use = counter_on_use;
 		self.set (&qfields::use, G->counter_on_use);
@@ -153,7 +154,7 @@ void counter_off_use ()
 		self.set (&qfields::use, G->SUB_Null);
 		// if(self.spawnflags & COUNTER_RESET)
 	}
-	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::COUNTER_RESET) != 0.0f)
 	{
 		// self.cnt = 0;
 		self.set (&qfields::cnt, 0.0f);
@@ -247,7 +248,7 @@ void func_counter (Ent self)
 	// self.think = SUB_Null;
 	self.set (&qfields::think, G->SUB_Null);
 	// if(self.spawnflags & COUNTER_START_ON)
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::COUNTER_START_ON) != 0.0f)
 	{
 		// self.think = counter_off_use;
 		self.set (&qfields::think, G->counter_off_use);

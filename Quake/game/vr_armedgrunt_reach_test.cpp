@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -117,7 +118,7 @@ float VR_AGMR_Flags (float w)
 	// float(float w) VR_AGMR_Flags = { return w == 3 ? QVR_WPNFLAG_USE_SECONDARY_AMMO : 0; }; // (the hell knight's sword)
 	if (w == 3.0f)
 	{
-		ternary = G->TRUE_;
+		ternary = qk::QVR_WPNFLAG_USE_SECONDARY_AMMO;
 		return ternary;
 	}
 	ternary = 0.0f;
@@ -298,9 +299,9 @@ void VR_AGMR_Watch (Ent pl, Ent g_)
 	t0 = E (g_)->vr_ag_act != 0.0f;
 	if (QI (t0))
 	{
-		t1 = E (g_)->vr_ag_act != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		t1 = E (g_)->vr_ag_act != qk::VR_AGP_SHOVE;
 	}
-	on = (t0 && t1) && E (g_)->vr_ag_act != G->AID_LAVA_NAILS_;
+	on = (t0 && t1) && E (g_)->vr_ag_act != qk::VR_AGP_CAST;
 	// if(vr_agmr_actat && (!on || g.vr_ag_act_at != vr_agmr_actat) && vr_agmr_actph != vr_agmr_phase)
 	t0 = G->vr_agmr_actat != 0.0f;
 	if (QI (t0))
@@ -336,7 +337,7 @@ void VR_AGMR_Watch (Ent pl, Ent g_)
 			dir = qbi::normalize (E (g_)->handvel);
 			// traceline(g.handpos - dir * 6, g.handpos + dir * 85, MOVE_HITMODEL_MELEE, g);
 			v0 = E (g_)->handpos - (dir * 6.0f);
-			bi::traceline (v0, E (g_)->handpos + (dir * 85.0f), G->MOVE_HITMODEL_MELEE_, g_);
+			bi::traceline (v0, E (g_)->handpos + (dir * 85.0f), qk::MOVE_HITMODEL_MELEE, g_);
 			// vr_drp_parries);
 			met = bi::sprintf (qstr::the_line_met_s_at_2f, E (G->trace_ent)->classname.bits (), G->trace_fraction, G->vr_drp_parries)
 			          .id ();
@@ -402,7 +403,7 @@ void VR_AGMR_Frame ()
 		G->vr_agmr_yaw = E (pl)->angles.y + 0.00100000005f;
 	}
 	// if(vr_agmr_trial >= VR_AGMR_N)
-	t0 = G->vr_agmr_trial >= G->IID_NAILS_;
+	t0 = G->vr_agmr_trial >= qk::VR_AGMR_N;
 	if (QI (t0))
 	{
 		// if(g && g.classname != "") { VR_AGT_Remove(g); }
@@ -426,9 +427,9 @@ void VR_AGMR_Frame ()
 		return;
 	}
 	// float k = floor(vr_agmr_trial / VR_AGMR_WEAPONS);
-	k = qbi::floor (G->vr_agmr_trial / G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	k = qbi::floor (G->vr_agmr_trial / qk::VR_AGMR_WEAPONS);
 	// float w = vr_agmr_trial - k * VR_AGMR_WEAPONS;
-	w = G->vr_agmr_trial - (k * G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	w = G->vr_agmr_trial - (k * qk::VR_AGMR_WEAPONS);
 	// if(vr_agmr_phase == 0)
 	t0 = G->vr_agmr_phase == 0.0f;
 	if (QI (t0))
@@ -456,7 +457,7 @@ void VR_AGMR_Frame ()
 		// pl.v_angle_y = vr_agmr_yaw;
 		QSETF (pl, fld::v_angle_y, 769100, G->vr_agmr_yaw);
 		// pl.fixangle = TRUE;
-		Ent (pl).set (&qfields::fixangle, G->TRUE_);
+		Ent (pl).set (&qfields::fixangle, 1.0f);
 		// setorigin(pl, vr_agmr_home);
 		bi::setorigin (Ent (pl), G->vr_agmr_home);
 		// pl.velocity = '0 0 0';
@@ -533,7 +534,7 @@ void VR_AGMR_Frame ()
 		// vr_agmr_stuck = 1;
 		G->vr_agmr_stuck = 1.0f;
 		// done = TRUE;
-		done = G->TRUE_;
+		done = 1.0f;
 		// else
 		// pl.velocity_x = 0; // (you standing still)
 	}
@@ -570,7 +571,7 @@ void VR_AGMR_Frame ()
 			// vr_agmr_stuck = 1;
 			G->vr_agmr_stuck = 1.0f;
 			// done = TRUE;
-			done = G->TRUE_;
+			done = 1.0f;
 			// else if(vr_agmr_phase == 1 && vr_agmr_n >= 3)
 		}
 		else
@@ -614,7 +615,7 @@ void VR_AGMR_Frame ()
 					}
 					else
 					{
-						done = G->TRUE_;
+						done = 1.0f;
 						// else if(vr_agmr_phase == 3 && vr_agmr_n >= 1)
 					}
 				}
@@ -624,7 +625,7 @@ void VR_AGMR_Frame ()
 					if ((G->vr_agmr_phase == 3.0f) && t1)
 					{
 						// done = TRUE;
-						done = G->TRUE_;
+						done = 1.0f;
 					}
 					// if(!done)
 				}

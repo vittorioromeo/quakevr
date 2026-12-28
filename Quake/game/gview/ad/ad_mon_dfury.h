@@ -15,57 +15,18 @@ struct qgv_ad_ad_mon_dfury
 	int _32[27];
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
-	int _65[551];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _65[568];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[15];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[47];
-	float IID_ANTIGRAV_; // 704
-	int _705[3533];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[934];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[4189];
-	float ad_PARTICLE_STYLE_FLAMES; // 9363
-	int _9364[1705];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[5126];
-	float VR_WZ_REACH_; // 16196
-	int _16197[4563];
-	float VR_BUZZ_FLING_; // 20760
-	int _20761[3137];
+	int _634[23264];
 	float ad_skill; // 23898
 	int _23899[125];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[723];
-	float ad_CG_PROJGRENADES; // 24748
-	int _24749[74];
-	float ad_CG_DCAPTAIN; // 24823
-	int _24824[54];
+	int _24025[853];
 	int ad_MODEL_PROJ_FURY1; // 24878
 	int ad_MODEL_PROJ_FURY2; // 24879
 	int _24880[26];
 	int ad_MODEL_PROJ_SHALGRN; // 24906
-	int _24907[224];
-	float ad_CT_MONDFURY; // 25131
-	int _25132[85];
-	float ad_CT_PROJ_FURY2; // 25217
-	int _25218[31];
-	float ad_CT_PROJ_FURY1; // 25249
-	int _25250[1122];
+	int _24907[1465];
 	int ad_GIB_SOUND_HEAVY2; // 26372
 	int ad_GIB_SOUND_METALA; // 26373
 	int ad_GIB_SOUND_METALB; // 26374

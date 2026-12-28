@@ -12,11 +12,7 @@ struct qgv_vr_armedgrunt_parry_test
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	int _618[6];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[370];
+	int _32[963];
 	float vr_melee_begun_last; // 995
 	int _996[613];
 	float cvarh_vr_agrunt_dual_pickup; // 1609

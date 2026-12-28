@@ -12,6 +12,7 @@
 //       distance and charges you when its gun has been held too long (299).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "vr/vr_weapon_ids.h"
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -337,7 +338,7 @@ void VR_AGStand_Frame ()
 	if (alive && arm == 2)
 	{
 		// you held just outside the distance, then just inside it
-		const float want = G->VR_AGR_AXE_NEAR_ * qc::VR_AM_Rush ((float)kind);
+		const float want = 84.0f * qc::VR_AM_Rush ((float)kind);
 		const float at = G->time - run.t0;
 		const bool drawn = qc::VR_AG_Class (E (g)->vr_ag_wid) == armed::classMelee;
 		if (drawn || at > kOutside + kInside)
@@ -375,8 +376,8 @@ void VR_AGStand_Frame ()
 			          name,
 			          kArmNames[arm],
 			          kSway,
-			          G->VR_AGR_AXE_NEAR_ * rush,
-			          G->MIN_CHARMER_DISTANCE_ * rush,
+			          84.0f * rush,
+			          150.0f * rush,
 			          run.sum,
 			          swaps - run.sum);
 			StandVerdict (run.sum == 1.0f && swaps - run.sum == 1.0f);
@@ -386,7 +387,7 @@ void VR_AGStand_Frame ()
 		{
 			run.sum = far ? run.sum : E (g)->vr_agr_switches;
 			const float turn = za::sin (at * 6.2831853f / kSwayTurn);
-			StepTo (G, p, g, (far ? G->MIN_CHARMER_DISTANCE_ : G->VR_AGR_AXE_NEAR_) * rush + kSway * turn);
+			StepTo (G, p, g, (far ? 150.0f : 84.0f) * rush + kSway * turn);
 		}
 	}
 	else if (alive && G->vr_agt_step == 1.0f)

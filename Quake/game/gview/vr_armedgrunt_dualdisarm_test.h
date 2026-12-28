@@ -12,25 +12,9 @@ struct qgv_vr_armedgrunt_dualdisarm_test
 	float time; // 31
 	int _32[33];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[42];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[9];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	int _688[34];
-	float ad_CLIENT_CKEYSKIN4; // 722
-	int _723[718];
+	int _634[807];
 	float cvarh_scratch1; // 1441
 	int _1442[339];
 	float cvarh_vr_agrunt_test_kind; // 1781

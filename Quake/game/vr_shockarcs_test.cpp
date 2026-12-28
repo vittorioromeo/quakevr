@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/orig_mon_shambler.h"
 #include "decls/vr_stealth.h"
@@ -75,7 +76,7 @@ float VR_SA_FindYaw (glm::vec3 xEye)
 		// vector dir = VR_WZ_Dir(yaw);
 		dir = qc::VR_WZ_Dir (yaw);
 		// traceline(xEye, xEye - dir * VR_SA_BEHIND, TRUE, world);
-		bi::traceline (xEye, xEye - (dir * G->VR_SA_BEHIND_), G->TRUE_, G->world);
+		bi::traceline (xEye, xEye - (dir * qk::VR_SA_BEHIND), 1.0f, G->world);
 		// if(trace_fraction != 1)
 		if (G->trace_fraction != 1.0f)
 		{
@@ -84,7 +85,7 @@ float VR_SA_FindYaw (glm::vec3 xEye)
 		}
 		else
 		{
-			bi::traceline (xEye, xEye + (dir * 384.0f), G->TRUE_, G->world);
+			bi::traceline (xEye, xEye + (dir * 384.0f), 1.0f, G->world);
 			// if(trace_fraction > best)
 			if (G->trace_fraction > best)
 			{
@@ -182,9 +183,9 @@ void VR_ShockArcs_TestFrame ()
 	// vr_sa_frame = vr_sa_frame + 1;
 	G->vr_sa_frame = G->vr_sa_frame + 1.0f;
 	// float since = vr_sa_frame - VR_SA_FRAME_FIRE; // (frames from the first bolt)
-	since = G->vr_sa_frame - G->IID_ANTIGRAV_;
+	since = G->vr_sa_frame - qk::VR_SA_FRAME_FIRE;
 	// p.flags = p.flags | FL_GODMODE;
-	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 	// vector look = '0 0 0';
 	look = glm::vec3 (0.0f, 0.0f, 0.0f);
 	// look_x = vr_sa_pitch + vr_sa_swing * (since > 0 ? since : 0);
@@ -204,15 +205,15 @@ void VR_ShockArcs_TestFrame ()
 	// p.v_angle = look;
 	Ent (p).set (&qfields::v_angle, look);
 	// p.fixangle = TRUE;
-	Ent (p).set (&qfields::fixangle, G->TRUE_);
+	Ent (p).set (&qfields::fixangle, 1.0f);
 	// if(vr_sa_frame == VR_SA_FRAME_GIVE)
-	if (G->vr_sa_frame == G->VR_ATT_DAGGER_)
+	if (G->vr_sa_frame == qk::VR_SA_FRAME_GIVE)
 	{
 		// localcmd("impulse 9\n");
 		bi::localcmd (qstr::impulse_9_nl);
 		// else if(vr_sa_frame == VR_SA_FRAME_HAND)
 	}
-	else if (G->vr_sa_frame == G->FL_CLIENT_)
+	else if (G->vr_sa_frame == qk::VR_SA_FRAME_HAND)
 	{
 		// localcmd("impulse 161\n");
 		bi::localcmd (qstr::impulse_161_nl);
@@ -222,7 +223,7 @@ void VR_ShockArcs_TestFrame ()
 	t0 = (since >= 0.0f) && QF (t1);
 	if (QI (t0))
 	{
-		t1 = QI (since == (qbi::floor (since / G->AID_PLASMA_) * G->AID_PLASMA_));
+		t1 = QI (since == (qbi::floor (since / qk::VR_SA_BOLT_EVERY) * qk::VR_SA_BOLT_EVERY));
 	}
 	if (t0 && QF (t1))
 	{
@@ -234,13 +235,13 @@ void VR_ShockArcs_TestFrame ()
 			// vr_sa_caster.classname = "monster_shambler";
 			G->vr_sa_caster.set (&qfields::classname, qstr::monster_shambler);
 			// vr_sa_caster.flags = FL_MONSTER;
-			G->vr_sa_caster.set (&qfields::flags, G->FL_MONSTER_);
+			G->vr_sa_caster.set (&qfields::flags, qk::FL_MONSTER);
 			// vr_sa_caster.takedamage = DAMAGE_NO;
 			G->vr_sa_caster.set (&qfields::takedamage, 0.0f);
 			// setorigin(vr_sa_caster, p.origin - VR_WZ_Dir(vr_sa_yaw) * VR_SA_BEHIND);
 			v0 = E (p)->origin;
 			QSETV (OFS_RETURN, qc::VR_WZ_Dir (G->vr_sa_yaw));
-			bi::setorigin (G->vr_sa_caster, v0 - (QV (OFS_RETURN) * G->VR_SA_BEHIND_));
+			bi::setorigin (G->vr_sa_caster, v0 - (QV (OFS_RETURN) * qk::VR_SA_BEHIND));
 			// vr_sa_caster.enemy = p;
 			G->vr_sa_caster.set (&qfields::enemy, Ent (p));
 		}
@@ -262,11 +263,11 @@ void VR_ShockArcs_TestFrame ()
 	lastShot = 46.0f;
 	// if(since >= VR_SA_FRAME_SHOT && since <= lastShot && (since - VR_SA_FRAME_SHOT) == floor((since - VR_SA_FRAME_SHOT) / VR_SA_SHOT_EVERY) * VR_SA_SHOT_EVERY)
 	t1 = QI (since <= lastShot);
-	t0 = (since >= G->IID_PLASMA_GUN_) && QF (t1);
+	t0 = (since >= qk::VR_SA_FRAME_SHOT) && QF (t1);
 	if (QI (t0))
 	{
-		t1 = QI (since - G->IID_PLASMA_GUN_);
-		t1 = QI (QF (t1) == (qbi::floor ((since - G->IID_PLASMA_GUN_) / G->QVR_HS_LEFT_SHOULDER_HOLSTER_) *
+		t1 = QI (since - qk::VR_SA_FRAME_SHOT);
+		t1 = QI (QF (t1) == (qbi::floor ((since - qk::VR_SA_FRAME_SHOT) / G->QVR_HS_LEFT_SHOULDER_HOLSTER_) *
 		                     G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
 	}
 	if (t0 && QF (t1))
@@ -277,7 +278,7 @@ void VR_ShockArcs_TestFrame ()
 		return;
 	}
 	// else if(since == lastShot + VR_SA_FRAME_END)
-	if (since == (lastShot + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
+	if (since == (lastShot + qk::VR_SA_FRAME_END))
 	{
 		// localcmd("-flatcrouch\n");
 		bi::localcmd (qstr::flatcrouch_nl);

@@ -18,52 +18,13 @@ struct qgv_ad_ad_traps
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[4];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[1];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[2];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[16];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	int _676[16];
-	float VR_MELEE_JUMP_; // 692
-	int _693[4479];
-	float VR_SHOVE_FRICTION_; // 5172
-	int _5173[1130];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[3060];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[7826];
-	float VR_EF_HEALTH_; // 17191
-	int _17192[1007];
-	float VR_DUMMY_HEALTH_; // 18199
-	int _18200[1551];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4142];
+	int _74[23820];
 	game::Ent ad_newmis; // 23894
 	int _23895[131];
 	game::Fn ad_SUB_Remove; // 24026
 	int _24027[35];
 	float ad_engine; // 24062
-	int _24063[623];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[137];
+	int _24063[761];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[22];
 	int ad_SOUND_LASER_FIRE; // 24847
@@ -93,36 +54,7 @@ struct qgv_ad_ad_traps
 	int ad_SBURST_POISON; // 24966
 	int _24967[2];
 	int ad_SBURST_STEAM; // 24969
-	int _24970[111];
-	float ad_CG_TEMPENT; // 25081
-	int _25082[24];
-	float ad_CT_TEMPSTREAM; // 25106
-	int _25107[96];
-	float ad_CT_PROJ_NG; // 25203
-	float ad_CT_PROJ_SNG; // 25204
-	int _25205[2];
-	float ad_CT_PROJ_HKN; // 25207
-	int _25208[5];
-	float ad_CT_PROJ_WIZ; // 25213
-	int _25214[6];
-	float ad_CT_PROJ_LASER; // 25220
-	int _25221[5];
-	float ad_CT_PROJ_GLMON; // 25226
-	int _25227[11];
-	float ad_CT_PROJ_ROCKET; // 25238
-	int _25239[1];
-	float ad_CT_PROJ_JIM2; // 25240
-	int _25241[6];
-	float ad_CT_PROJ_GARG; // 25247
-	int _25248[5];
-	float ad_CT_PROJ_LAVA; // 25253
-	int _25254[39];
-	float ad_CT_SPIKESHOOTER; // 25293
-	float ad_CT_GRENADESHOOTER; // 25294
-	float ad_CT_ROCKETSHOOTER; // 25295
-	float ad_CT_LIGHTSHOOTER; // 25296
-	float ad_CT_GASSHOOTER; // 25297
-	int _25298[154];
+	int _24970[482];
 	game::Fn ad_TargetMovedirReturn; // 25452
 	int _25453[39];
 	game::Fn ad_entity_state_use; // 25492

@@ -29,49 +29,15 @@ struct qgv_combat
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[1];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[4];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[33];
-	float SVC_KILLEDMONSTER_; // 673
-	int _674[2];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[2];
 	game::Ent damage_attacker; // 683
 	int _684[1];
 	float skill; // 685
-	int _686[7];
-	float MGP_POISE_; // 693
-	int _694[9];
-	float IID_SHIELD_; // 703
-	int _704[33];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[523];
-	float MOVE_HITMODEL_MELEE_; // 1261
-	int _1262[1];
-	float HIT_NEAR_; // 1263
-	int _1264[166];
+	int _686[744];
 	float cvarh_developer; // 1430
 	int _1431[18];
 	float cvarh_sv_gravity; // 1449
@@ -303,10 +269,7 @@ struct qgv_combat
 	float vr_cstrike_blunt; // 5161
 	int _5162[3];
 	float vr_melee_blunt; // 5165
-	int _5166[6];
-	float VR_SHOVE_FRICTION_; // 5172
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[2];
+	int _5166[10];
 	game::Fn VR_Shove_Think; // 5176
 	int _5177[5];
 	float empathyused; // 5182
@@ -331,8 +294,7 @@ struct qgv_combat
 	int _5233[6];
 	float vr_parried; // 5239
 	game::Fn VR_Parry_Recover; // 5240
-	float VR_PARRY_ROCK_; // 5241
-	int _5242[8];
+	int _5241[9];
 	float vr_parry_strength; // 5250
 	float vr_parry_welltimed; // 5251
 	float vr_parry_dir_timed; // 5252

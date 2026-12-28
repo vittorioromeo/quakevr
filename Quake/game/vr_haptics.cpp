@@ -1,6 +1,7 @@
 // vr_haptics.cpp -- the game code of QuakeC's vr_haptics.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "gview/vr_haptics.h"
 #include "game_fields.h"
@@ -60,9 +61,9 @@ void VR_Haptic_Both (game::Fn xPreset)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haptic_Both);
 	// xPreset(cVR_OffHand);
-	QCALLD (xPreset, G->cVR_OffHand);
+	QCALLD (xPreset, qk::cVR_OffHand);
 	// xPreset(cVR_MainHand);
-	QCALLD (xPreset, G->TRUE_);
+	QCALLD (xPreset, qk::cVR_MainHand);
 	// };
 }
 

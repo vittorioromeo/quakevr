@@ -15,40 +15,13 @@ struct qgv_ad_ad_mon_deflector
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[6];
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[5];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[37];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[19];
-	float VR_MELEE_JUMP_; // 692
-	int _693[4480];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[1232];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[1737];
-	float VR_BAT_MIN_SPEED_; // 8144
-	int _8145[11606];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[1008];
-	float VR_BUZZ_FLING_; // 20760
-	int _20761[3137];
+	int _634[23264];
 	float ad_skill; // 23898
 	int _23899[112];
 	float ad_enemy_vis; // 24011
-	int _24012[738];
-	float ad_SPEED_DEFLECTROCKET; // 24750
-	int _24751[72];
-	float ad_CG_DCAPTAIN; // 24823
-	int _24824[20];
+	int _24012[832];
 	int ad_SOUND_PLASMA_LOAD; // 24844
 	int ad_SOUND_PLASMA_FIRE; // 24845
 	int ad_SOUND_PLASMA_HIT; // 24846
@@ -59,11 +32,7 @@ struct qgv_ad_ad_mon_deflector
 	int ad_MODEL_PROJ_ROCKET; // 24868
 	int _24869[49];
 	int ad_MODEL_PROJ_LASERBLUE; // 24918
-	int _24919[228];
-	float ad_CT_MONDEFLECTOR; // 25147
-	int _25148[97];
-	float ad_CT_PROJ_DEFLECT1; // 25245
-	int _25246[988];
+	int _24919[1315];
 	int ad_DPP_TRAILPARTB; // 26234
 	int _26235[385];
 	game::Fn ad_DeflectorCheckAttack; // 26620

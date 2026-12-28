@@ -15,46 +15,15 @@ struct qgv_ad_ad_mon_shambler
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[6];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[2];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[15];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	int _676[61];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[15458];
-	float VR_WZ_REACH_; // 16196
-	int _16197[3554];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4146];
+	int _634[23264];
 	float ad_skill; // 23898
 	int _23899[127];
 	game::Fn ad_SUB_Remove; // 24026
 	int _24027[870];
 	int ad_MODEL_PROJ_SHAMLIT; // 24897
-	int _24898[197];
-	float ad_CG_SHAM; // 25095
-	int _25096[3];
-	float ad_CG_ZOMBIE; // 25099
-	int _25100[19];
-	float ad_CT_MONSHAM; // 25119
-	int _25120[1491];
+	int _24898[1713];
 	game::Fn ad_ShamCheckAttack; // 26611
 	int _26612[2370];
 	game::Fn ad_sham_swingr1; // 28982

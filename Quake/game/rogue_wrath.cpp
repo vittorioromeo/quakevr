@@ -1,6 +1,7 @@
 // rogue_wrath.cpp -- the game code of QuakeC's rogue_wrath.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue_wrath.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -190,7 +191,7 @@ void wrath_attack (Ent self)
 		game::playFrame (G->wrath_at_c01, self);
 		// sound(self, CHAN_VOICE, "wrath/watt.wav", 1, ATTN_NORM);
 	}
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::wrath_watt_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::wrath_watt_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -231,7 +232,7 @@ void wrath_pain (Ent self, Ent, float)
 	}
 	self.set (&qfields::pain_finished, G->time + 3.0f);
 	// sound(self, CHAN_VOICE, "wrath/wpain.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::wrath_wpain_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::wrath_wpain_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -251,9 +252,9 @@ static void wrath_die15_act (Ent)
 	// self.origin = self.origin + '0 0 24';
 	game::self ().set (&qfields::origin, E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 24.0f));
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	// WriteByte(MSG_BROADCAST, 0);
@@ -323,11 +324,11 @@ void monster_wrath (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/wrath.mdl");
 	bi::setmodel (self, qstr::progs_wrath_mdl);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// self.health = 400;
 	self.set (&qfields::health, 400.0f);
 	// self.yaw_speed = 35;
@@ -378,7 +379,7 @@ void WrathMissile (Ent self, float AttackNumber)
 		flytime = 0.100000001f;
 	}
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// missile = spawn();
@@ -388,9 +389,9 @@ void WrathMissile (Ent self, float AttackNumber)
 	// VR_AI_Tag(missile);
 	qc::VR_AI_Tag (self, Ent (missile));
 	// missile.solid = SOLID_BBOX;
-	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (missile).set (&qfields::solid, qk::SOLID_BBOX);
 	// missile.movetype = MOVETYPE_FLYMISSILE;
-	Ent (missile).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	// setmodel(missile, "progs/w_ball.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_w_ball_mdl);
 	// setsize(missile, '0 0 0', '0 0 0');
@@ -543,9 +544,9 @@ void WrathMissileTouch ()
 	// T_RadiusDamage(self, self.owner, 20, world);
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), 20.0f, G->world);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NORM);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
@@ -667,7 +668,7 @@ static constexpr game::Frame frames_rogue_wrath[] = {
 	{fnum::wrath_pn_b11, 71, fnum::wrath_run01}, // $wrthpb11
 
 	// rogue_wrath.qc:167
-	{fnum::wrath_die02, 73, fnum::wrath_die03, [] (Ent self) { QCPP_VM (); qc::sound (self, G->VR_ATT_DAGGER_, qstr::wrath_wdthc_wav, 1.0f, G->TRUE_); }}, // $wrthdt02
+	{fnum::wrath_die02, 73, fnum::wrath_die03, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::wrath_wdthc_wav, 1.0f, qk::ATTN_NORM); }}, // $wrthdt02
 	{fnum::wrath_die03, 74, fnum::wrath_die04}, // $wrthdt03
 	{fnum::wrath_die04, 75, fnum::wrath_die05}, // $wrthdt04
 	{fnum::wrath_die05, 76, fnum::wrath_die07}, // $wrthdt05

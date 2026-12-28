@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -114,7 +115,7 @@ void VR_DPT_Measure (Ent g_, game::Str what)
 	{
 		// VR_AGT_Check(sprintf("%s: it holds its weapon", wn), FALSE);
 		F (OFS_PARM0) = bi::sprintf (qstr::s_it_holds_its_weapon, wn).bits ();
-		F (OFS_PARM1) = G->cVR_OffHand;
+		F (OFS_PARM1) = 0.0f;
 		QCPP_CALL (743462, 2, qct::VR_AGT_Check);
 		// return;
 		return;
@@ -258,7 +259,7 @@ float VR_DPT_Pellet (Ent g_, float along)
 	// float n = vr_ags_hits_w + vr_ags_hits_h;
 	n = G->vr_ags_hits_w + G->vr_ags_hits_h;
 	// VR_AGS_Shot(vr_agt_player, q - side * 40, q + side * 40, side, 1, QVR_AGS_PELLET);
-	qc::VR_AGS_Shot (G->vr_agt_player, q - (side * 40.0f), q + (side * 40.0f), side, 1.0f, G->cVR_OffHand);
+	qc::VR_AGS_Shot (G->vr_agt_player, q - (side * 40.0f), q + (side * 40.0f), side, 1.0f, qk::QVR_AGS_PELLET);
 	// return vr_ags_hits_w + vr_ags_hits_h > n;
 	return (G->vr_ags_hits_w + G->vr_ags_hits_h) > n;
 }
@@ -281,7 +282,7 @@ void VR_DPT_Frame ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		// pl.flags = pl.flags | FL_NOTARGET;
-		Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)qk::FL_NOTARGET));
 		// vr_dpt_k = 0;
 		G->vr_dpt_k = 0.0f;
 		// vr_agt_step = 1;
@@ -332,7 +333,7 @@ void VR_DPT_Frame ()
 		// VR_Knockdown_Start(g);
 		qc::VR_Knockdown_Start (Ent (g_));
 		// ragdollshovetopple(g, v_forward * -1, 1, FALSE, 40);
-		bi::ragdollshovetopple (Ent (g_), G->v_forward * -1.0f, 1.0f, G->cVR_OffHand, 40.0f);
+		bi::ragdollshovetopple (Ent (g_), G->v_forward * -1.0f, 1.0f, 0.0f, 40.0f);
 		// vr_dpt_t0 = time;
 		G->vr_dpt_t0 = G->time;
 		// vr_agt_step = 3;
@@ -410,7 +411,7 @@ void VR_DPT_Frame ()
 		return;
 	}
 	// pl.flags = pl.flags - (pl.flags & FL_NOTARGET);
-	t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)G->VR_HANDGUARD_MAIN_);
+	t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_NOTARGET);
 	Ent (pl).set (&qfields::flags, t0);
 	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;

@@ -10,12 +10,7 @@ struct qgv_vr_disarmhull_view_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	int _617[6];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1523];
+	int _32[2116];
 	float cvarh_vr_debug_disarm; // 2148
 	int _2149[35173];
 	float vr_agk_test_hold; // 37322

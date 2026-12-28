@@ -9,16 +9,7 @@ struct qgv_rogue_random
 {
 	int _0[35];
 	float deathmatch; // 35
-	int _36[584];
-	float FL_CLIENT_; // 620
-	int _621[15];
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[64];
-	float IID_SHIELD_; // 703
-	float IID_ANTIGRAV_; // 704
-	int _705[3161];
+	int _36[3830];
 	float vr_spawn_live; // 3866
 	int _3867[1635];
 	game::Fn powerup_touch; // 5502

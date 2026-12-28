@@ -18,25 +18,9 @@ struct qgv_vr_flatholster
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[11];
-	float CONTENT_SOLID_; // 649
-	float CONTENT_WATER_; // 650
-	float CONTENT_SLIME_; // 651
-	float CONTENT_LAVA_; // 652
-	float CONTENT_SKY_; // 653
-	int _654[26];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[1884];
 	game::PrefHandle cvarh_vr_flat_holster_drop_ahead; // 2565

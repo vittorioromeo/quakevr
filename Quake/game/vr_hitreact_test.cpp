@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "gview/vr_hitreact_test.h"
@@ -96,7 +97,7 @@ void VR_TestHit_Frame ()
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.takedamage && !VR_IsDummy(e) && !VR_TestSkips(e))
-		t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -222,7 +223,7 @@ void VR_TestHit_One (Ent pl, Ent best, float part)
 	// VR_Hit_End();
 	qc::VR_Hit_End ();
 	// VR_Hit_Begin(QVR_HITKIND_SHOT, -1, at, dir);
-	qc::VR_Hit_Begin (G->AID_LAVA_NAILS_, -1.0f, at, dir);
+	qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, -1.0f, at, dir);
 	// VR_Hit_SetZone(best, part, at);
 	qc::VR_Hit_SetZone (best, part, at);
 	// if(cvar_hget(cvarh_vr_test_hit_watch) > 0 && !cvar_hget(cvarh_vr_test_hit_all))

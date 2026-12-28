@@ -9,9 +9,7 @@ struct qgv_vr_armedgrunt_defs
 {
 	int _0[30];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	int _617[1002];
+	int _31[1588];
 	float cvarh_vr_agrunt_freeze; // 1619
 };
 

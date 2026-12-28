@@ -5,6 +5,7 @@
 // dropped loose; a gun let go at the empty holster is holstered; a gun let go at an occupied holster stays in the hand
 // ("holster is not empty") and the holstered one is kept.
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/items.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
@@ -39,7 +40,7 @@ void expect (bool ok, const char* what, float hand, float i)
 void setGrab (Ent p, float hand, float now, float before)
 {
 	QCPP_VM ();
-	if (hand == G->cVR_OffHand)
+	if (hand == qk::cVR_OffHand)
 	{
 		qc::VRSetOffHandGrabbingBit (p, now);
 		qc::VRSetOffHandPrevGrabbingBit (p, before);
@@ -54,7 +55,7 @@ void setGrab (Ent p, float hand, float now, float before)
 void setHotspot (Ent p, float hand, float hs)
 {
 	QCPP_VM ();
-	p.set (hand == G->cVR_OffHand ? &qfields::offhand_hotspot : &qfields::mainhand_hotspot, hs);
+	p.set (hand == qk::cVR_OffHand ? &qfields::offhand_hotspot : &qfields::mainhand_hotspot, hs);
 }
 
 void emptyHand (Ent p, float hand)
@@ -127,7 +128,7 @@ void brickCase (Ent p, float hand, float i, float hs)
 bool magCase (Ent p, float hand, float i, float hs)
 {
 	QCPP_VM ();
-	const float other = hand == G->cVR_OffHand ? G->TRUE_ : G->cVR_OffHand;
+	const float other = hand == qk::cVR_OffHand ? 1.0f : 0.0f;
 	const float aid = qc::WeaponIdToAmmoId (widNailgun, 0.0f);
 	qc::VR_WeaponUtil_EntAddWeapon (p, widNailgun);
 	qc::VRGiveEntWeapon (p, other, widNailgun, 0.0f, 0.0f);
@@ -166,7 +167,7 @@ void gunCases (Ent p, float hand, float i, float hs)
 	// the holster empty: holstered
 	qc::VRGiveEntWeapon (p, hand, widShotgun, 0.0f, 0.0f);
 	qc::VRLetGoAtHolster (p, p, hand, hs, widShotgun, 0.0f, 1.0f);
-	const float handNow = hand == G->cVR_OffHand ? E (p)->weapon2 : E (p)->weapon;
+	const float handNow = hand == qk::cVR_OffHand ? E (p)->weapon2 : E (p)->weapon;
 	expect (qc::getHolsterWeapon (p, hs) == widShotgun && handNow == widFist,
 	        "gun let go at the empty holster: holstered",
 	        hand,
@@ -180,7 +181,7 @@ void gunCases (Ent p, float hand, float i, float hs)
 	qc::setHolsterWeapon (p, hs, widAxe);
 	qc::VRGiveEntWeapon (p, hand, widShotgun, 0.0f, 0.0f);
 	qc::VRLetGoAtHolster (p, p, hand, hs, widShotgun, 0.0f, 1.0f);
-	const float handAfter = hand == G->cVR_OffHand ? E (p)->weapon2 : E (p)->weapon;
+	const float handAfter = hand == qk::cVR_OffHand ? E (p)->weapon2 : E (p)->weapon;
 	expect (qc::getHolsterWeapon (p, hs) == widAxe && handAfter == widShotgun,
 	        "gun let go at an occupied holster: not empty, both guns kept",
 	        hand,
@@ -227,14 +228,14 @@ void VR_SysItemsVrTest_Start ()
 	s.f1 = E (p)->weaponflags;
 	s.w2 = E (p)->weapon2;
 	s.f2 = E (p)->weaponflags2;
-	s.i1 = qc::VRGetEntWeaponInst (p, G->TRUE_);
-	s.i2 = qc::VRGetEntWeaponInst (p, G->cVR_OffHand);
+	s.i1 = qc::VRGetEntWeaponInst (p, 1.0f);
+	s.i2 = qc::VRGetEntWeaponInst (p, 0.0f);
 	const float shells = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (p, qc::WeaponIdToAmmoId (widShotgun, 0.0f));
 	const float nails = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (p, qc::WeaponIdToAmmoId (widNailgun, 0.0f));
 	const bool hadNailgun = qc::VR_WeaponUtil_EntHasWeapon (p, widNailgun) != 0.0f;
 
 	int mags = 0;
-	const float hands[2] = {G->TRUE_, G->cVR_OffHand};
+	const float hands[2] = {1.0f, 0.0f};
 	for (const float hand : hands)
 	{
 		for (int i = 0; i < 6; i++)
@@ -260,15 +261,15 @@ void VR_SysItemsVrTest_Start ()
 		qc::VRSetEntHolsterWeaponInst (p, hs, G->world);
 		if (s.wid[i] != widFist)
 		{
-			qc::VRPutWeaponInHolster (p, p, G->TRUE_, hs, s.wid[i], s.flags[i], s.inst[i]);
+			qc::VRPutWeaponInHolster (p, p, 1.0f, hs, s.wid[i], s.flags[i], s.inst[i]);
 		}
 	}
 	p.set (&qfields::weapon, s.w1);
 	p.set (&qfields::weaponflags, s.f1);
 	p.set (&qfields::weapon2, s.w2);
 	p.set (&qfields::weaponflags2, s.f2);
-	qc::VRSetEntWeaponInst (p, G->TRUE_, s.i1);
-	qc::VRSetEntWeaponInst (p, G->cVR_OffHand, s.i2);
+	qc::VRSetEntWeaponInst (p, 1.0f, s.i1);
+	qc::VRSetEntWeaponInst (p, 0.0f, s.i2);
 	qc::VR_AmmoUtil_SetAmmoCountByAmmoId (p, qc::WeaponIdToAmmoId (widShotgun, 0.0f), shells);
 	qc::VR_AmmoUtil_SetAmmoCountByAmmoId (p, qc::WeaponIdToAmmoId (widNailgun, 0.0f), nails);
 	if (!hadNailgun)

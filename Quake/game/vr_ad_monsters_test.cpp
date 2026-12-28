@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_ad.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
@@ -76,7 +77,7 @@ void AD_MT_Report ()
 		if (!e)
 			break;
 		// if(!(e.flags & FL_MONSTER) || !(e.ad_classtype || e.dw_mon) || e.vr_ad_tested)
-		t0 = !(float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t0 = !(float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		if (!QI (t0))
 		{
 			t1 = E (e)->ad_classtype;
@@ -103,7 +104,7 @@ void AD_MT_Report ()
 				if (!f)
 					break;
 				// if((f.flags & FL_MONSTER) && (f.ad_classtype || f.dw_mon) && f.classname == e.classname)
-				t0 = (float)((int)E (f)->flags & (int)G->FL_MONSTER_);
+				t0 = (float)((int)E (f)->flags & (int)qk::FL_MONSTER);
 				t1 = t0 != 0.0f;
 				if (QI (t1))
 				{
@@ -193,7 +194,7 @@ Ent AD_MT_Find ()
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && (e.ad_classtype || e.dw_mon) && e.modelindex && vlen(e.origin - p.origin) < bestd)
-		t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -380,7 +381,7 @@ void AD_MonstersTestFrame ()
 			if (!e5)
 				break;
 			// if((e5.flags & FL_MONSTER) && (e5.ad_classtype || e5.dw_mon) && e5.health > 0 && e5.takedamage &&
-			t0 = (float)((int)E (e5)->flags & (int)G->FL_MONSTER_);
+			t0 = (float)((int)E (e5)->flags & (int)qk::FL_MONSTER);
 			t1 = t0 != 0.0f;
 			if (QI (t1))
 			{

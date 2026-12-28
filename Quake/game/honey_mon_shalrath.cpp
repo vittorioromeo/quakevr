@@ -1,6 +1,7 @@
 // honey_mon_shalrath.cpp -- the game code of QuakeC's honey_mon_shalrath.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/honey.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -47,7 +48,7 @@ void shalrath_start ()
 	float t0, t1;
 	int n;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && self.cnt != 0)
-	t0 = (float)((int)E (G->self)->spawnflags & (int)G->FL_FORCEGRABBABLE_);
+	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -111,11 +112,11 @@ void shalrath_start ()
 	}
 	Ent (n).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	Ent (n).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	Ent (n).set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(n, "progs/shalrath.mdl");
 	bi::setmodel (Ent (n), qstr::progs_shalrath_mdl);
 	// setsize(n, VEC_HULL2_MIN, VEC_HULL2_MAX);
-	bi::setsize (Ent (n), G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (Ent (n), qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	// self = n;
 	G->self = Ent (n);
 	// teleport_glitter();

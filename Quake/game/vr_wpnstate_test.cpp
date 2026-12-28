@@ -1409,7 +1409,7 @@ void landedFrame ()
 		bool sound = true;
 		for (int hand = 0; hand < 2; ++hand)
 			sound = sound && (!holdsStuck (static_cast<float> (hand)) ||
-			                  qc::VR_Hand_BusyHolds (p, static_cast<float> (hand), G->IID_WETSUIT_) != 0.0f);
+			                  qc::VR_Hand_BusyHolds (p, static_cast<float> (hand), 11.0f) != 0.0f);
 		Con_Printf ("stuckaway: case %d: loaded: %d in the hands, %d in holsters, %d props (%d stuck), stuck in the hands %d %d\n",
 		            ws.away.index,
 		            c.hands,

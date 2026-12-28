@@ -10,32 +10,13 @@ struct qgv_ad_ad_ai_passive
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[9];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[12];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[23330];
+	int _32[23947];
 	float ad_sight_entity_time; // 23979
 	int _23980[31];
 	float ad_enemy_vis; // 24011
 	int _24012[83];
 	float ad_map_passivestate; // 24095
-	int _24096[590];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[415];
-	float ad_PARTICLE_STYLE_BLASTBELT; // 25102
-	int _25103[288];
-	float ad_CT_TRIGMONATTACK; // 25391
-	int _25392[100];
+	int _24096[1396];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[952];
 	game::Fn ad_trigger_monsterpassivestate_use; // 26445

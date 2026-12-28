@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/orig_mon_ogre.h"
@@ -196,7 +197,7 @@ void VR_OGFT_End ()
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// p.flags = p.flags - (p.flags & FL_GODMODE);
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 	Ent (p).set (&qfields::flags, t0);
 	// VR_Test_VerdictPart("test 204 over:");
 	qc::VR_Test_VerdictPart (qstr::test_204_over);
@@ -217,7 +218,7 @@ void VR_OGFT_Frame ()
 	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
 	// p.flags = p.flags | FL_GODMODE;
-	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 	// if(vr_agt_step > 0 || vr_ogft_run > 0 || vr_ogft_kind > 0)
 	t0 = (G->vr_agt_step > 0.0f) || (G->vr_ogft_run > 0.0f);
 	if (t0 || (G->vr_ogft_kind > 0.0f))
@@ -402,7 +403,7 @@ void VR_OGFT_Frame ()
 		// vr_ogft_winding[k] = winding;
 		game::ref (G->vr_ogft_winding, k) = winding;
 		// if(og.attack_state == AS_SLIDING && vr_agt_step == 2)
-		if ((E (og)->attack_state == G->VR_ATT_DAGGER_) && (G->vr_agt_step == 2.0f))
+		if ((E (og)->attack_state == qk::AS_SLIDING) && (G->vr_agt_step == 2.0f))
 		{
 			// vr_ogft_slid = vr_ogft_slid + vlen(og.origin - vr_ogft_was[k]);
 			v0 = E (og)->origin;
@@ -485,7 +486,7 @@ void VR_OGFT_Frame ()
 		// vr_ogft_held0 = vr_ogre_ff_held;
 		G->vr_ogft_held0 = G->vr_ogre_ff_held;
 		// vr_ogft_until = time + VR_OGFT_TIME;
-		G->vr_ogft_until = G->time + G->IID_LAVA_NAILGUN_;
+		G->vr_ogft_until = G->time + qk::VR_OGFT_TIME;
 		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
 		// return;
@@ -558,7 +559,7 @@ void VR_OGFT_Frame ()
 		t2 = QI (F (OFS_RETURN));
 		if (QI (t0))
 		{
-			t3 = QI (shots >= (G->vr_ogft_careless_shots * G->VR_COUNTER_PULSE_EVERY_));
+			t3 = QI (shots >= (G->vr_ogft_careless_shots * qk::VR_OGFT_RATE));
 		}
 		t0 = t0 && QF (t3);
 		if (QI (t0))
@@ -581,7 +582,7 @@ void VR_OGFT_Frame ()
 			{
 				ternary_77525 = 1.0f;
 			}
-			t3 = QI (QF (t3) >= ((G->vr_ogft_careless_shots / ternary_77525) * G->VR_SLAP_RADIAL_));
+			t3 = QI (QF (t3) >= ((G->vr_ogft_careless_shots / ternary_77525) * qk::VR_OGFT_TRIES));
 		}
 		t0 = t0 && QF (t3);
 		t0 = t0 && (held > 0.0f);

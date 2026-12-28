@@ -1,6 +1,7 @@
 // ad_ai_ammoresist.cpp -- the game code of QuakeC's ad/ad_ai_ammoresist.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_ai.h"
 #include "decls/frikbot.h"
 #include "decls/vr_ad.h"
@@ -70,28 +71,28 @@ float ad_Resist_Damage (Ent ad_targ, float ad_resist_type, float ad_damage)
 		return ad_damage;
 	}
 	// if (ad_resist_type == ad_IT_SHELLS) ad_ret_damage = ad_damage * (1 - ad_targ.ad_resist_shells);
-	if (ad_resist_type == G->QVR_VRBITS0_MAINHAND_RELOADING_)
+	if (ad_resist_type == qk::IT_SHELLS)
 	{
 		ad_ret_damage = ad_damage * (1.0f - E (ad_targ)->ad_resist_shells);
 		// return ad_ret_damage;
 		return ad_ret_damage;
 	}
 	// else if (ad_resist_type == ad_IT_NAILS) ad_ret_damage = ad_damage * (1 - ad_targ.ad_resist_nails);
-	if (ad_resist_type == G->FL_ONGROUND_)
+	if (ad_resist_type == qk::IT_NAILS)
 	{
 		ad_ret_damage = ad_damage * (1.0f - E (ad_targ)->ad_resist_nails);
 		// return ad_ret_damage;
 		return ad_ret_damage;
 	}
 	// else if (ad_resist_type == ad_IT_ROCKETS) ad_ret_damage = ad_damage * (1 - ad_targ.ad_resist_rockets);
-	if (ad_resist_type == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	if (ad_resist_type == qk::IT_ROCKETS)
 	{
 		ad_ret_damage = ad_damage * (1.0f - E (ad_targ)->ad_resist_rockets);
 		// return ad_ret_damage;
 		return ad_ret_damage;
 	}
 	// else if (ad_resist_type == ad_IT_CELLS) ad_ret_damage = ad_damage * (1 - ad_targ.ad_resist_cells);
-	if (ad_resist_type == G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_)
+	if (ad_resist_type == qk::IT_CELLS)
 	{
 		ad_ret_damage = ad_damage * (1.0f - E (ad_targ)->ad_resist_cells);
 	}
@@ -169,7 +170,7 @@ void ad_Resist_ChangeType (Ent ad_targ, float ad_artype)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Resist_ChangeType);
 	// if (ad_artype == ad_TRUE) {
-	if (ad_artype == G->TRUE_)
+	if (ad_artype == 1.0f)
 	{
 		// ad_targ.ad_resist_shells = ad_targ.ad_resist_nails = 1;
 		ad_targ.set (&qfields::ad_resist_nails, 1.0f);
@@ -178,7 +179,7 @@ void ad_Resist_ChangeType (Ent ad_targ, float ad_artype)
 		ad_targ.set (&qfields::ad_resist_cells, 1.0f);
 		ad_targ.set (&qfields::ad_resist_rockets, 1.0f);
 		// ad_targ.ad_pain_finished = ad_LARGE_TIMER;
-		ad_targ.set (&qfields::ad_pain_finished, G->ad_LARGE_TIMER);
+		ad_targ.set (&qfields::ad_pain_finished, qk::ad_LARGE_TIMER);
 		// else {
 		// ad_targ.ad_resist_shells = ad_targ.ammo_shells;
 	}
@@ -226,19 +227,19 @@ void ad_Resist_Axe (Ent ad_targ, glm::vec3 ad_org)
 		return;
 	}
 	// sound (ad_targ, ad_CHAN_WEAPON, ad_SOUND_AXE_STONE, 1, ad_ATTN_NORM);
-	qc::sound (ad_targ, G->TRUE_, game::Str (G->ad_SOUND_AXE_STONE), 1.0f, G->TRUE_);
+	qc::sound (ad_targ, qk::CHAN_WEAPON, game::Str (G->ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// if (random() < 0.5) WriteByte (ad_MSG_BROADCAST, ad_TE_SPIKE);
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))
 	{
-		qc::WriteByte (to::everyoneLossy (), G->cVR_OffHand);
+		qc::WriteByte (to::everyoneLossy (), 0.0f);
 		// else WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
 	}
 	else
 	{
-		qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
+		qc::WriteByte (to::everyoneLossy (), TE_GUNSHOT);
 		// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
 	}
 	qc::WriteCoord (to::everyoneLossy (), ad_org.x);
@@ -282,31 +283,31 @@ void ad_Resist_Shells (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float)
 		t0 = t0 + qbi::random ();
 		ad_targ.set (&qfields::ad_pain_finished, t0);
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (ad_targ, G->VR_ATT_DAGGER_, E (ad_targ)->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (ad_targ, qk::CHAN_VOICE, E (ad_targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	}
 	// if (ad_targ.ad_resist_shells < 1) {
 	if (E (ad_targ)->ad_resist_shells < 1.0f)
 	{
 		// ad_SpawnBlood (ad_targ, ad_org, ad_vel*0.2, rint(ad_DAMAGE_SHELL*ad_targ.ad_resist_shells));
 		v0 = ad_vel * 0.200000003f;
-		qc::ad_SpawnBlood (ad_targ, ad_org, v0, qbi::rint (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ * E (ad_targ)->ad_resist_shells));
+		qc::ad_SpawnBlood (ad_targ, ad_org, v0, qbi::rint (qk::ad_DAMAGE_SHELL * E (ad_targ)->ad_resist_shells));
 	}
 	// if (random() < 0.3) {
 	t0 = qbi::random () < 0.300000012f;
 	if (QI (t0))
 	{
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// if (random() < 0.5) WriteByte (ad_MSG_BROADCAST, ad_TE_SPIKE);
 		t0 = qbi::random () < 0.5f;
 		if (QI (t0))
 		{
-			qc::WriteByte (to::everyoneLossy (), G->cVR_OffHand);
+			qc::WriteByte (to::everyoneLossy (), 0.0f);
 			// else WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
 		}
 		else
 		{
-			qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
+			qc::WriteByte (to::everyoneLossy (), TE_GUNSHOT);
 			// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
 		}
 		qc::WriteCoord (to::everyoneLossy (), ad_org.x);
@@ -355,20 +356,20 @@ void ad_Resist_Nails (Ent ad_targ, glm::vec3 ad_org)
 		t0 = t0 + qbi::random ();
 		ad_targ.set (&qfields::ad_pain_finished, t0);
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (ad_targ, G->VR_ATT_DAGGER_, E (ad_targ)->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (ad_targ, qk::CHAN_VOICE, E (ad_targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// if (random() < 0.5) WriteByte (ad_MSG_BROADCAST, ad_TE_SPIKE);
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))
 	{
-		qc::WriteByte (to::everyoneLossy (), G->cVR_OffHand);
+		qc::WriteByte (to::everyoneLossy (), 0.0f);
 		// else WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
 	}
 	else
 	{
-		qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
+		qc::WriteByte (to::everyoneLossy (), TE_GUNSHOT);
 		// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
 	}
 	qc::WriteCoord (to::everyoneLossy (), ad_org.x);
@@ -416,10 +417,10 @@ void ad_Resist_Rockets (Ent ad_targ, glm::vec3 ad_org)
 		t0 = t0 + qbi::random ();
 		ad_targ.set (&qfields::ad_pain_finished, t0);
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (ad_targ, G->VR_ATT_DAGGER_, E (ad_targ)->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (ad_targ, qk::CHAN_VOICE, E (ad_targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	}
 	// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE,ad_org,ad_SOUND_RESIST_ROCKET);
-	qc::ad_SpawnExplosion (G->IID_EARTHQUAKE_, ad_org, game::Str (G->ad_SOUND_RESIST_ROCKET));
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, ad_org, game::Str (G->ad_SOUND_RESIST_ROCKET));
 	// ad_SpawnProjectileSmoke(ad_org, 200, 50, 150);
 	qc::ad_SpawnProjectileSmoke (ad_org, 200.0f, 50.0f, 150.0f);
 	// ad_SpawnProjectileSmoke(ad_org, 200, 50, 250);
@@ -469,7 +470,7 @@ void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 		t1 = QF (QCPP_ADDRESS (ad_targ, fld::ad_pain_finished, 469938));
 		QCPP_STOREP (QI (t1), QI (t0));
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (ad_targ, G->VR_ATT_DAGGER_, E (ad_targ)->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (ad_targ, qk::CHAN_VOICE, E (ad_targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	}
 	// if (self.ad_lightning_timer < time) {
 	if (self->ad_lightning_timer < G->time)
@@ -478,7 +479,7 @@ void ad_Resist_Lightning (Ent self, Ent ad_targ, glm::vec3 ad_org)
 		t1 = QF (QCPP_ADDRESS (self, fld::ad_lightning_timer, 469950));
 		QCPP_STOREP (QI (t1), QI (G->time + 0.300000012f));
 		// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, ad_org, "");
-		qc::ad_SpawnExplosion (G->IID_EARTHQUAKE_, ad_org, qstr::empty);
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, ad_org, qstr::empty);
 	}
 	// ad_SpawnProjectileSmoke(ad_org, 200, 50, 150);
 	qc::ad_SpawnProjectileSmoke (ad_org, 200.0f, 50.0f, 150.0f);
@@ -523,10 +524,10 @@ void ad_Resist_Plasma (Ent ad_targ, glm::vec3 ad_org)
 		t1 = QF (QCPP_ADDRESS (ad_targ, fld::ad_pain_finished, 469996));
 		QCPP_STOREP (QI (t1), QI (t0));
 		// sound (ad_targ, ad_CHAN_VOICE, ad_targ.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (ad_targ, G->VR_ATT_DAGGER_, E (ad_targ)->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (ad_targ, qk::CHAN_VOICE, E (ad_targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	}
 	// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, ad_org, ad_SOUND_PLASMA_HIT);
-	qc::ad_SpawnExplosion (G->IID_EARTHQUAKE_, ad_org, game::Str (G->ad_SOUND_PLASMA_HIT));
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, ad_org, game::Str (G->ad_SOUND_PLASMA_HIT));
 	// ad_SpawnProjectileSmoke(ad_org, 200, 50, 150);
 	qc::ad_SpawnProjectileSmoke (ad_org, 200.0f, 50.0f, 150.0f);
 	// ad_SpawnProjectileSmoke(ad_org, 200, 50, 250);

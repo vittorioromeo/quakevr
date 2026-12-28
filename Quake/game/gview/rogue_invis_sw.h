@@ -11,16 +11,9 @@ struct qgv_rogue_invis_sw
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[581];
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _36[597];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[881];
+	int _634[884];
 	float cvarh_vr_admelee_drops; // 1518
 	int _1519[3996];
 	game::Fn SUB_NullPain; // 5515

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "console.h"
@@ -202,7 +203,7 @@ void VR_AGRG_Frame ()
 	if (one < 1.0f)
 	{
 		// last = VR_AGRG_N;
-		last = G->MOVETYPE_BOUNCE_;
+		last = qk::VR_AGRG_N;
 		// else if(last < one)
 	}
 	else if (last < one)
@@ -211,7 +212,7 @@ void VR_AGRG_Frame ()
 		last = one;
 	}
 	// last = min(last, VR_AGRG_N);
-	last = qbi::min_ (last, G->MOVETYPE_BOUNCE_);
+	last = qbi::min_ (last, qk::VR_AGRG_N);
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -230,7 +231,7 @@ void VR_AGRG_Frame ()
 		// cvar_set("vr_weapon_grip_mode", "1");
 		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 		// vr_agrg_w = (one >= 1 && one <= VR_AGRG_N) ? one - 1 : 0;
-		if ((one >= 1.0f) && (one <= G->MOVETYPE_BOUNCE_))
+		if ((one >= 1.0f) && (one <= qk::VR_AGRG_N))
 		{
 			ternary = one - 1.0f;
 		}
@@ -276,7 +277,7 @@ void VR_AGRG_Frame ()
 		// p.v_angle_y = vr_agrg_yaw0;
 		QSETF (p, fld::v_angle_y, 742228, G->vr_agrg_yaw0);
 		// p.fixangle = TRUE;
-		Ent (p).set (&qfields::fixangle, G->TRUE_);
+		Ent (p).set (&qfields::fixangle, 1.0f);
 		// vr_agt_grunt = VR_AGT_Spawn(VR_AGRG_Wid(vr_agrg_w), 260);
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (qc::VR_AGRG_Wid (G->vr_agrg_w), 260.0f);
 		// g = vr_agt_grunt;
@@ -393,7 +394,7 @@ void VR_AGRG_Frame ()
 		}
 		sp = ternary_77511;
 		// if((p.flags & FL_ONGROUND) && sp > 0)
-		t0 = (float)((int)E (p)->flags & (int)G->FL_ONGROUND_);
+		t0 = (float)((int)E (p)->flags & (int)qk::FL_ONGROUND);
 		t1 = sp > 0.0f;
 		if (t0 && t1)
 		{
@@ -428,7 +429,7 @@ void VR_AGRG_Frame ()
 			// p.v_angle_y = p.angles_y;
 			QSETF (p, fld::v_angle_y, 742353, E (p)->angles.y);
 			// p.fixangle = TRUE;
-			Ent (p).set (&qfields::fixangle, G->TRUE_);
+			Ent (p).set (&qfields::fixangle, 1.0f);
 		}
 		// vr_agrg_dmin = min(vr_agrg_dmin, d);
 		G->vr_agrg_dmin = qbi::min_ (G->vr_agrg_dmin, d);
@@ -473,7 +474,7 @@ void VR_AGRG_Frame ()
 	t0 = alive != 0.0f;
 	if (QI (t0))
 	{
-		t0 = (G->time - G->vr_agrg_t0) < G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		t0 = (G->time - G->vr_agrg_t0) < qk::VR_AGRG_SECS;
 	}
 	if (alive && t0)
 	{
@@ -797,7 +798,7 @@ void VR_AGAIM_Frame ()
 	I (OFS_RETURN) = qc::VR_AGT_Name (qc::VR_AGAIM_Wid (G->vr_agaim_w)).id ();
 	s = bi::strcat (bi::strcat (qstr::aim, Str (QI (F (OFS_RETURN)))), qstr::bin_shots_right_of_you_aimed).id ();
 	// float ok = TRUE;
-	ok = G->TRUE_;
+	ok = 1.0f;
 	// float any = 0;
 	any = 0.0f;
 	// for(i = 0; i < 10; i++)
@@ -826,7 +827,7 @@ void VR_AGAIM_Frame ()
 			if (QI (t0))
 			{
 				// ok = FALSE;
-				ok = G->cVR_OffHand;
+				ok = 0.0f;
 			}
 			// any = any + n;
 			any = any + n;
@@ -841,7 +842,7 @@ void VR_AGAIM_Frame ()
 	// vr_agt_step = 1;
 	G->vr_agt_step = 1.0f;
 	// if(vr_agaim_w >= VR_AGAIM_N)
-	if (G->vr_agaim_w >= G->AID_LAVA_NAILS_)
+	if (G->vr_agaim_w >= qk::VR_AGAIM_N)
 	{
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();

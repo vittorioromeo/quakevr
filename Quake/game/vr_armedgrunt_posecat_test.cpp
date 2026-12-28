@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt_pose.h"
@@ -120,7 +121,7 @@ float VR_AGPC_Want (float code)
 		return 20.0f;
 	}
 	// if(code == VR_AG_CODE_WIDOWMAKER) { return VR_AGK_WIDOWMAKER; }
-	if (code == G->VR_AG_CODE_WIDOWMAKER_)
+	if (code == qk::VR_AG_CODE_WIDOWMAKER)
 	{
 		return 21.0f;
 	}
@@ -168,12 +169,12 @@ float VR_AGPC_Code (float i)
 	// if(i == 28) { return VR_AG_CODE_WIDOWMAKER; }
 	if (i == 28.0f)
 	{
-		return G->VR_AG_CODE_WIDOWMAKER_;
+		return qk::VR_AG_CODE_WIDOWMAKER;
 	}
 	// if(i == 29) { return VR_AG_CODE_PLASMAGUN; }
 	if (i == 29.0f)
 	{
-		return G->VR_AG_CODE_PLASMAGUN_;
+		return qk::VR_AG_CODE_PLASMAGUN;
 	}
 	// return -1;
 	return -1.0f;
@@ -185,12 +186,12 @@ Str VR_AGPC_Name (float code)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGPC_Name);
 	// if(code == VR_AG_CODE_WIDOWMAKER) { return "Widowmaker"; }
-	if (code == G->VR_AG_CODE_WIDOWMAKER_)
+	if (code == qk::VR_AG_CODE_WIDOWMAKER)
 	{
 		return qstr::widowmaker;
 	}
 	// if(code == VR_AG_CODE_PLASMAGUN) { return "Plasma Gun"; }
-	if (code == G->VR_AG_CODE_PLASMAGUN_)
+	if (code == qk::VR_AG_CODE_PLASMAGUN)
 	{
 		return qstr::plasma_gun;
 	}
@@ -328,14 +329,14 @@ void VR_AGPC_Frame ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!(k < G->VR_ATT_DAGGER_))
+			if (!(k < qk::VR_AM_GUN_KINDS))
 				break;
 			// for(i = 0; i < VR_AGPC_N; i++)
 			i = 0.0f;
 			for (;;)
 			{
 				frame.loop ();
-				if (!(i < G->IID_LAVA_NAILGUN_))
+				if (!(i < qk::VR_AGPC_N))
 					break;
 				// code = VR_AGPC_Code(i);
 				code = qc::VR_AGPC_Code (i);
@@ -380,7 +381,7 @@ void VR_AGPC_Frame ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!(k < G->VR_ATT_DAGGER_))
+			if (!(k < qk::VR_AM_GUN_KINDS))
 				break;
 			// localcmd(VR_AGPC_KeyCmd(VR_AGPC_PistolAim(k), '5 0 0'));
 			bi::localcmd (Str (QI (qc::VR_AGPC_KeyCmd (qc::VR_AGPC_PistolAim (k), glm::vec3 (5.0f, 0.0f, 0.0f)).bits ())));
@@ -408,7 +409,7 @@ void VR_AGPC_Frame ()
 			if (G->vr_agpc_wait > 30.0f)
 			{
 				// VR_AGT_Check("agcat key: the Pistol Aim key never set (timed out)", FALSE);
-				qc::VR_AGT_Check (qstr::agcat_key_the_pistol_aim_key, G->cVR_OffHand);
+				qc::VR_AGT_Check (qstr::agcat_key_the_pistol_aim_key, 0.0f);
 				// vr_agpc_step = 3;
 				G->vr_agpc_step = 3.0f;
 			}
@@ -424,14 +425,14 @@ void VR_AGPC_Frame ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!(k < G->VR_ATT_DAGGER_))
+			if (!(k < qk::VR_AM_GUN_KINDS))
 				break;
 			// for(i = 0; i < VR_AGPC_N; i++)
 			i = 0.0f;
 			for (;;)
 			{
 				frame.loop ();
-				if (!(i < G->IID_LAVA_NAILGUN_))
+				if (!(i < qk::VR_AGPC_N))
 					break;
 				// code = VR_AGPC_Code(i);
 				code = qc::VR_AGPC_Code (i);
@@ -487,7 +488,7 @@ void VR_AGPC_Frame ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!(k < G->VR_ATT_DAGGER_))
+			if (!(k < qk::VR_AM_GUN_KINDS))
 				break;
 			// localcmd(sprintf("vr_agrunt_pose_key %g reset\n", VR_AGPC_PistolAim(k)));
 			F (OFS_RETURN) = qc::VR_AGPC_PistolAim (k);

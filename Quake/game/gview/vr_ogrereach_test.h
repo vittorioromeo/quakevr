@@ -14,17 +14,13 @@ struct qgv_vr_ogrereach_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[5111];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[31437];
+	int _62[36549];
 	game::Str vr_am_name; // 36611
 	int _36612[122];
 	float vr_ag_player_dmg; // 36734
 	int _36735[11];
 	float vr_ag_rmin; // 36746
-	int _36747[1455];
-	float VR_AGR_AXE_NEAR_; // 38202
-	int _38203[1190];
+	int _36747[2646];
 	float vr_agt_step; // 39393
 	int _39394[4];
 	game::Ent vr_agt_grunt; // 39398

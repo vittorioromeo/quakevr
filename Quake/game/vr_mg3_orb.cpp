@@ -1,6 +1,8 @@
 // vr_mg3_orb.cpp -- the game code of QuakeC's vr_mg3_orb.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "world.h" // (MOVE_)
+#include "game_consts.h"
 #include "decls/vr_mg3.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -123,13 +125,13 @@ void MG3_PainLightning (Ent self, glm::vec3 p)
 	// vector org = self.origin + p;
 	org = self->origin + p;
 	// traceline(org, org + v_forward * 1000, TRUE, self);
-	bi::traceline (org, org + (G->v_forward * 1000.0f), G->TRUE_, self);
+	bi::traceline (org, org + (G->v_forward * 1000.0f), 1.0f, self);
 	// sound(self, CHAN_BODY, "misc/power.wav", 1, ATTN_NORM);
-	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::misc_power_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_BODY, qstr::misc_power_wav, 1.0f, qk::ATTN_NORM);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING3);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING3);
 	// WriteEntity(MSG_BROADCAST, self);
 	qc::WriteEntity (to::everyoneLossy (), self);
 	// WriteByte(MSG_BROADCAST, 0); // (Quake VR's beam id: VR_ParseBeamEntity)
@@ -165,10 +167,10 @@ float OrbCheckAttack ()
 	if (G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// if(self.attack_state != AS_STRAIGHT)
-		if (E (G->self)->attack_state != G->TRUE_)
+		if (E (G->self)->attack_state != qk::AS_STRAIGHT)
 		{
 			// self.attack_state = AS_STRAIGHT;
-			game::self ().set (&qfields::attack_state, G->TRUE_);
+			game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 			// orb_run1(); // (upstream: wiz_run1)
 			game::playFrame (G->orb_run1);
 		}
@@ -185,21 +187,21 @@ float OrbCheckAttack ()
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E (G->self)->vr_ai_gate > 0.0f)
 	{
-		ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
+		ternary = MOVE_PORTALS;
 	}
 	else
 	{
-		ternary = G->cVR_OffHand;
+		ternary = 0.0f;
 	}
 	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
 	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear (game::self (), Ent (targ)))
 	{
 		// if(self.attack_state != AS_STRAIGHT)
-		if (E (G->self)->attack_state != G->TRUE_)
+		if (E (G->self)->attack_state != qk::AS_STRAIGHT)
 		{
 			// self.attack_state = AS_STRAIGHT;
-			game::self ().set (&qfields::attack_state, G->TRUE_);
+			game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 			// orb_run1();
 			game::playFrame (G->orb_run1);
 		}
@@ -207,19 +209,19 @@ float OrbCheckAttack ()
 		return 0.0f;
 	}
 	// if(enemy_range == RANGE_MELEE)
-	if (G->enemy_range == G->cVR_OffHand)
+	if (G->enemy_range == qk::RANGE_MELEE)
 	{
 		// chance = 0.9;
 		chance = 0.899999976f;
 		// else if(enemy_range == RANGE_NEAR)
 	}
-	else if (G->enemy_range == G->TRUE_)
+	else if (G->enemy_range == qk::RANGE_NEAR)
 	{
 		// chance = 0.6;
 		chance = 0.600000024f;
 		// else if(enemy_range == RANGE_MID)
 	}
-	else if (G->enemy_range == G->VR_ATT_DAGGER_)
+	else if (G->enemy_range == qk::RANGE_MID)
 	{
 		// chance = 0.2;
 		chance = 0.200000003f;
@@ -235,30 +237,30 @@ float OrbCheckAttack ()
 	if (QI (t0))
 	{
 		// self.attack_state = AS_MISSILE;
-		game::self ().set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::attack_state, qk::AS_MISSILE);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(enemy_range == RANGE_MID)
-	if (G->enemy_range == G->VR_ATT_DAGGER_)
+	if (G->enemy_range == qk::RANGE_MID)
 	{
 		// if(self.attack_state != AS_STRAIGHT)
-		if (!(E (G->self)->attack_state != G->TRUE_))
+		if (!(E (G->self)->attack_state != qk::AS_STRAIGHT))
 		{
 			return 0.0f;
 		}
 		// self.attack_state = AS_STRAIGHT;
-		game::self ().set (&qfields::attack_state, G->TRUE_);
+		game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 		// orb_run1();
 		game::playFrame (G->orb_run1);
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(self.attack_state != AS_SLIDING)
-	if (E (G->self)->attack_state != G->VR_ATT_DAGGER_)
+	if (E (G->self)->attack_state != qk::AS_SLIDING)
 	{
 		// self.attack_state = AS_SLIDING;
-		game::self ().set (&qfields::attack_state, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::attack_state, qk::AS_SLIDING);
 		// orb_side1();
 		game::playFrame (G->orb_side1);
 	}
@@ -272,17 +274,17 @@ void OrbAttackFinished (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::OrbAttackFinished);
 	// if(enemy_range >= RANGE_MID || !enemy_vis)
-	if ((G->enemy_range >= G->VR_ATT_DAGGER_) || (!G->enemy_vis))
+	if ((G->enemy_range >= qk::RANGE_MID) || (!G->enemy_vis))
 	{
 		// self.attack_state = AS_STRAIGHT;
-		self.set (&qfields::attack_state, G->TRUE_);
+		self.set (&qfields::attack_state, qk::AS_STRAIGHT);
 		// self.think = orb_run1;
 		self.set (&qfields::think, G->orb_run1);
 		// };
 		return;
 	}
 	// self.attack_state = AS_SLIDING;
-	self.set (&qfields::attack_state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::attack_state, qk::AS_SLIDING);
 	// self.think = orb_side1;
 	self.set (&qfields::think, G->orb_side1);
 	// };
@@ -303,7 +305,7 @@ void Orb_idlesound (Ent self)
 		t0 = t0 + t1;
 		self.set (&qfields::waitmin, t0);
 		// sound(self, CHAN_VOICE, "boss2/sight.wav", 1, ATTN_IDLE);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss2_sight_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::boss2_sight_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// };
 }
@@ -326,7 +328,7 @@ static void orb_fast4_act (Ent self)
 	// void() orb_fast4 = [$hover1, orb_fast5]
 	float t0;
 	// if(VR_AimCone_Wait(orb_fast4, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->orb_fast4, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->orb_fast4, qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -384,14 +386,14 @@ static void orb_death1_act (Ent self)
 	t0 = 150.0f * qbi::random ();
 	QSETF (self, fld::velocity_z, 404297, 150.0f + t0);
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
+	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
 	self.set (&qfields::flags, t0);
 	// self.solid = SOLID_BBOX;
-	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// setsize(self, '0 0 0', '0 0 0');
 	bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// sound(self, CHAN_VOICE, "owned/mg3/orb/orb_death.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::owned_mg3_orb_orb_death_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_orb_orb_death_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -402,9 +404,9 @@ static void orb_death4_act (Ent)
 	// void() orb_death4 = [$blink2, orb_death4]
 	float t0, t1;
 	// traceline(self.origin, self.origin - '0 0 2', TRUE, self);
-	bi::traceline (E (G->self)->origin, E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 2.0f), G->TRUE_, G->self);
+	bi::traceline (E (G->self)->origin, E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 2.0f), 1.0f, G->self);
 	// if((self.flags & FL_ONGROUND) || trace_fraction < 1 || vlen(self.velocity) < 1)
-	t0 = (float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_);
+	t0 = (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND);
 	t1 = G->trace_fraction < 1.0f;
 	if ((t0 || t1) || qbi::vlen (E (G->self)->velocity) < 1.0f)
 	{
@@ -426,21 +428,21 @@ void orb_death_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::orb_death_touch);
 	// if(other.solid == SOLID_TRIGGER)
-	if (E (G->other)->solid == G->TRUE_)
+	if (E (G->other)->solid == qk::SOLID_TRIGGER)
 	{
 		// return; // trigger field, do nothing
 		return;
 	}
 	// if((other.solid == SOLID_BBOX) && !(other.health))
-	if (E (G->other)->solid == G->VR_ATT_DAGGER_ && !E (G->other)->health)
+	if (E (G->other)->solid == qk::SOLID_BBOX && !E (G->other)->health)
 	{
 		// return; // don't explode on projectiles
 		return;
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
 	// WriteCoord(MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 	// WriteCoord(MSG_BROADCAST, self.origin_y);
@@ -490,7 +492,7 @@ void Orb_Pain (Ent self, Ent, float damage)
 		return;
 	}
 	// sound(self, CHAN_VOICE, "owned/mg3/orb/orb_pain.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::owned_mg3_orb_orb_pain_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::owned_mg3_orb_orb_pain_wav, 1.0f, qk::ATTN_NORM);
 	// self.pain_finished = time + 8;
 	self.set (&qfields::pain_finished, G->time + 8.0f);
 	// orb_pain1();
@@ -557,7 +559,7 @@ void orb_blast ()
 	// vector vec = normalize(target + t / 4 * vel - org);
 	vec = qbi::normalize ((target + ((t / 4.0f) * vel)) - org);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteCoord(MSG_BROADCAST, org_x);
@@ -592,7 +594,7 @@ void orb_blast ()
 		v0 = newVec * (baseSpeed + t0);
 		QSETV3 (mis, fld::velocity_x, 404507, v0);
 		// mis.velocity = VR_AimCone_Bend(mis.velocity, VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-		QSETV (OFS_RETURN, qc::VR_AimCone_Bend (self, E (mis)->velocity, G->TRUE_));
+		QSETV (OFS_RETURN, qc::VR_AimCone_Bend (self, E (mis)->velocity, qk::VR_AIM_NARROW));
 		QSETV3 (mis, fld::velocity_x, 404512, QV (OFS_RETURN));
 		// mis.avelocity = '300 300 300';
 		Ent (mis).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));
@@ -665,13 +667,13 @@ void T_OrbTouch ()
 		return;
 	}
 	// if(other.solid == SOLID_TRIGGER)
-	if (E (G->other)->solid == G->TRUE_)
+	if (E (G->other)->solid == qk::SOLID_TRIGGER)
 	{
 		// return; // trigger field, do nothing
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	if (bi::pointcontents (E (G->self)->origin) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_SKY)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -692,9 +694,9 @@ void T_OrbTouch ()
 	else if (E (G->self)->frags != 0.0f)
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_KNIGHTSPIKE);
-		qc::WriteByte (to::everyoneLossy (), G->FL_CLIENT_);
+		qc::WriteByte (to::everyoneLossy (), TE_KNIGHTSPIKE);
 		// WriteCoord(MSG_BROADCAST, self.origin_x);
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 		// WriteCoord(MSG_BROADCAST, self.origin_y);
@@ -781,11 +783,11 @@ void monster_orb (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "owned/mg3/progs/teleporter_eye_blink.mdl");
 	bi::setmodel (self, qstr::owned_mg3_progs_teleporter_eye_blink);
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX); // (upstream: MONSTER_SIZE_LARGE)
-	bi::setsize (self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	// flymonster_start();
 	qc::flymonster_start (self);
 	// };

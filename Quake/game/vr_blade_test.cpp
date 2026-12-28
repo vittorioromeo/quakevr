@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_melee.h"
 #include "gview/vr_blade_test.h"
@@ -83,9 +84,9 @@ void VR_BladeDump (game::Ent p)
 	// self = p;
 	G->self = p;
 	// float thing = VR_Melee_Thing(p, cVR_MainHand);
-	thing = qc::VR_Melee_Thing (p, G->TRUE_);
+	thing = qc::VR_Melee_Thing (p, qk::cVR_MainHand);
 	// if(!VR_Melee_Line(p, cVR_MainHand, thing))
-	t0 = qc::VR_Melee_Line (p, G->TRUE_, thing);
+	t0 = qc::VR_Melee_Line (p, qk::cVR_MainHand, thing);
 	if (!QI (t0))
 	{
 		// bprint(sprintf("bladedump: %s: no line (thing %g)\n", p.weaponmodel, thing));
@@ -133,7 +134,7 @@ void VR_BladeDump (game::Ent p)
 		i = i + 1.0f;
 	}
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow (game::self (), G->TRUE_).ofs ();
+	b = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
 	// float r = VR_MELEE_RADIUS * max(0.25, cvar_hget(cvarh_vr_melee_range_multiplier));
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier);
 	r = G->QVR_HS_LEFT_SHOULDER_HOLSTER_ * qbi::max_ (0.25f, F (OFS_RETURN));

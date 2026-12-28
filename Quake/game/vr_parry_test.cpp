@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/orig_mon_knight.h"
@@ -112,9 +113,9 @@ void VR_Parry_DragonTest ()
 	qc::monster_dragon (game::self ());
 	// self.flags = self.flags | FL_MONSTER | FL_FLY;
 	game::self ().set (&qfields::flags,
-	                   (float)((int)(float)((int)E (G->self)->flags | (int)G->FL_MONSTER_) | (int)G->TRUE_));
+	                   (float)((int)(float)((int)E (G->self)->flags | (int)qk::FL_MONSTER) | (int)qk::FL_FLY));
 	// self.takedamage = DAMAGE_AIM;
-	game::self ().set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.solid = SOLID_NOT; // the test may place the large dragon close to the player
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.angles_y = p.v_viewangle_y + 180;
@@ -122,7 +123,7 @@ void VR_Parry_DragonTest ()
 	// self.enemy = p;
 	game::self ().set (&qfields::enemy, Ent (p));
 	// self.dragonAttacking = TRUE;
-	game::self ().set (&qfields::dragonAttacking, G->TRUE_);
+	game::self ().set (&qfields::dragonAttacking, 1.0f);
 	// entity route = spawn();
 	route = bi::spawn ().ofs ();
 	// route.classname = "vr_parry_dragon_route";
@@ -194,9 +195,9 @@ void VR_Parry_DragonSwing (Ent self)
 	// monster_dragon();
 	qc::monster_dragon (self);
 	// self.flags = self.flags | FL_MONSTER | FL_FLY;
-	self.set (&qfields::flags, (float)((int)(float)((int)self->flags | (int)G->FL_MONSTER_) | (int)G->TRUE_));
+	self.set (&qfields::flags, (float)((int)(float)((int)self->flags | (int)qk::FL_MONSTER) | (int)qk::FL_FLY));
 	// self.takedamage = DAMAGE_AIM;
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.solid = SOLID_NOT; // (placed close to the player, as VR_Parry_DragonTest)
 	self.set (&qfields::solid, 0.0f);
 	// self.angles_y = p.v_viewangle_y + 180;
@@ -204,7 +205,7 @@ void VR_Parry_DragonSwing (Ent self)
 	// self.enemy = p;
 	self.set (&qfields::enemy, Ent (p));
 	// self.dragonAttacking = TRUE;
-	self.set (&qfields::dragonAttacking, G->TRUE_);
+	self.set (&qfields::dragonAttacking, 1.0f);
 	// self.movetarget = self.goalentity = world;
 	self.set (&qfields::goalentity, G->world);
 	self.set (&qfields::movetarget, G->world);
@@ -247,7 +248,7 @@ void VR_Parry_SameCallbackTest ()
 	// vr_agr_hold = vr_agr_hold - 1;
 	G->vr_agr_hold = G->vr_agr_hold - 1.0f;
 	// self.flags = self.flags | FL_MONSTER;
-	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)G->FL_MONSTER_));
+	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_MONSTER));
 	// self.enemy = p;
 	game::self ().set (&qfields::enemy, Ent (p));
 	// self.solid = SOLID_NOT;

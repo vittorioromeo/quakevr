@@ -13,17 +13,9 @@ struct qgv_rogue_dmatch
 	float time; // 31
 	int _32[5];
 	float teamplay; // 37
-	int _38[578];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _38[595];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[813];
+	int _634[818];
 	float cvarh_teamplay; // 1452
 	int _1453[4061];
 	game::Fn SUB_Null; // 5514

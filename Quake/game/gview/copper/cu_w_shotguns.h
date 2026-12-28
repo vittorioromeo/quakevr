@@ -22,13 +22,7 @@ struct qgv_copper_cu_w_shotguns
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[538];
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[5];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[47112];
+	int _79[47662];
 	float cu_trace_debug; // 47741
 };
 

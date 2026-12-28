@@ -245,7 +245,7 @@ void VR_AGAS_Frame ()
 			SetCvar ("vr_reload_mode", c == 1 ? 3.0f : 0.0f);
 			if (E (p)->vr_flattg_on != 0.0f)
 				qc::VR_FlatToolgun_PutAway (p);
-			qc::VRGiveEntWeapon (p, G->TRUE_, kShotgun, 0.0f, 5.0f);
+			qc::VRGiveEntWeapon (p, 1.0f, kShotgun, 0.0f, 5.0f);
 			as.uid = E (E (p)->weaponinst)->wi_uid;
 			qc::W_SetCurrentAmmo (p);
 			qc::VR_FlatToolgun_Toggle (p); // (F7: the toolgun out)
@@ -258,8 +258,8 @@ void VR_AGAS_Frame ()
 			SetCvar ("vr_reload_mode", 3.0f);
 			if (E (p)->vr_flattg_on != 0.0f)
 				qc::VR_FlatToolgun_PutAway (p);
-			qc::VRSetHandEmpty (p, G->TRUE_);
-			qc::VRGiveEntWeapon (b, G->TRUE_, kPistol, 0.0f, 5.0f);
+			qc::VRSetHandEmpty (p, 1.0f);
+			qc::VRGiveEntWeapon (b, 1.0f, kPistol, 0.0f, 5.0f);
 			as.uid = E (E (b)->weaponinst)->wi_uid;
 			as.rounds = 5.0f;
 			G->vr_agt_step = 1.0f;
@@ -275,7 +275,7 @@ void VR_AGAS_Frame ()
 		bi::makevectors (glm::vec3 (0.0f, E (g_)->angles.y, 0.0f));
 		const glm::vec3 spot = E (g_)->origin + G->v_forward * 40.0f + G->v_right * 24.0f - glm::vec3 (0.0f, 0.0f, 18.0f);
 		// (8: A's own, case 7's, dropped and put there)
-		const Ent w = c == 8 ? DropMain (G->world, p, as.uid) : qc::VR_AGPT_Weapon (kPistol, spot, G->TRUE_);
+		const Ent w = c == 8 ? DropMain (G->world, p, as.uid) : qc::VR_AGPT_Weapon (kPistol, spot, 1.0f);
 		if (!w || !E (w)->weaponinst)
 		{
 			snprintf (what, sizeof as.msgs[0], "ammosync: %s: NOTHING dropped from A's hand", kNames[c]);
@@ -336,7 +336,7 @@ void VR_AGAS_Frame ()
 			}
 			else if (!early && c == 3)
 			{
-				qc::VRSetHandEmpty (p, G->TRUE_); // (the toolgun gone from the hand: dropped, thrown)
+				qc::VRSetHandEmpty (p, 1.0f); // (the toolgun gone from the hand: dropped, thrown)
 			}
 			else if (!early)
 			{
@@ -548,7 +548,7 @@ void VR_AGAS_Frame ()
 	G->vr_agt_grunt = G->world;
 	if (c == 8 && w)
 	{
-		qc::VRSetHandEmpty (b, G->TRUE_);
+		qc::VRSetHandEmpty (b, 1.0f);
 		qc::VR_ADWeapons_Take (b, w); // (B's grip on it)
 		as.frames = 0;
 		G->vr_agt_step = 3.0f;

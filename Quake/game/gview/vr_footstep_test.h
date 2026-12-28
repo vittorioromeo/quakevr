@@ -14,14 +14,7 @@ struct qgv_vr_footstep_test
 	float time; // 31
 	int _32[39];
 	glm::vec3 trace_endpos; // 71
-	int _74[543];
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[2016];
+	int _74[2567];
 	float cvarh_vr_footstep_test; // 2641
 	int _2642[39128];
 	float vr_fst_case; // 41770

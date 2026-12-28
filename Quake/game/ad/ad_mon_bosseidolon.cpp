@@ -1,6 +1,7 @@
 // ad_mon_bosseidolon.cpp -- the game code of QuakeC's ad/ad_mon_bosseidolon.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -125,12 +126,12 @@ float ad_eidolon_angcheck (Ent self, glm::vec3 ad_targorg, float ad_angdiff)
 	// if ((self.ideal_yaw - ad_angdiff) > self.angles_y) return ad_TRUE;
 	if ((self->ideal_yaw - ad_angdiff) > self->angles.y)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if ((self.ideal_yaw + ad_angdiff)<self.angles_y) return ad_TRUE;
 	if ((self->ideal_yaw + ad_angdiff) < self->angles.y)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -166,17 +167,17 @@ float ad_eidolon_FindTarget (Ent self)
 		return 0.0f;
 	}
 	// if (!(ad_client.flags & ad_FL_CLIENT)) return ad_FALSE;
-	if (!QI ((float)((int)E (ad_client)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (ad_client)->flags & (int)qk::FL_CLIENT)))
 	{
 		return 0.0f;
 	}
 	// if (ad_client.flags & ad_FL_NOTARGET) return ad_FALSE;
-	if ((float)((int)E (ad_client)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)E (ad_client)->flags & (int)qk::FL_NOTARGET) != 0.0f)
 	{
 		return 0.0f;
 	}
 	// if (ad_client.items & ad_IT_INVISIBILITY) return ad_FALSE;
-	if ((float)((int)E (ad_client)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
+	if ((float)((int)E (ad_client)->items & (int)qk::IT_INVISIBILITY) != 0.0f)
 	{
 		return 0.0f;
 	}
@@ -202,7 +203,7 @@ float ad_eidolon_FindTarget (Ent self)
 	// self.ideal_yaw = vectoyaw(self.enemy.origin - self.origin);
 	self.set (&qfields::ideal_yaw, bi::vectoyaw (E (self->enemy)->origin - self->origin));
 	// if (self.style == ad_EIDOLON_PHASE1) return ad_FALSE;
-	if (self->style == G->TRUE_)
+	if (self->style == qk::ad_EIDOLON_PHASE1)
 	{
 		return 0.0f;
 	}
@@ -213,7 +214,7 @@ float ad_eidolon_FindTarget (Ent self)
 	// ad_SUB_AttackFinished (1);   // wait a while before first attack
 	qc::ad_SUB_AttackFinished (self, 1.0f);
 	// return ad_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // ad/ad_mon_bosseidolon.qc:118
@@ -293,7 +294,7 @@ float ad_eidolon_WaveCheck ()
 			// self.ad_attachment2 = find(world, targetname, self.noise);
 			game::self ().set (&qfields::ad_attachment2, bi::find (G->world, fld::targetname, E (G->self)->noise));
 			// if (self.ad_attachment2.ad_classtype == ad_CT_MONEIDOLONWAVE) {
-			if (E (E (G->self)->ad_attachment2)->ad_classtype == G->ad_CT_MONEIDOLONWAVE)
+			if (E (E (G->self)->ad_attachment2)->ad_classtype == qk::ad_CT_MONEIDOLONWAVE)
 			{
 				// if (self.ad_attachment2.target != "")
 				if (QI (QCPP_SNE (E (E (G->self)->ad_attachment2)->target, qstr::empty)))
@@ -310,7 +311,7 @@ float ad_eidolon_WaveCheck ()
 		// ad_eidolon_WaveSetupHP();  // Reset trigger/hp
 		qc::ad_eidolon_WaveSetupHP (game::self ());
 		// return ad_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return ad_FALSE;
 	return 0.0f;
@@ -325,7 +326,7 @@ void ad_EidolonCheckAttack ()
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// if (ad_eidolon_WaveCheck() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_eidolon_WaveCheck ();
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -350,14 +351,14 @@ void ad_EidolonCheckAttack ()
 		game::self ().set (&qfields::ad_movetarget, Ent (QI (t0)));
 		game::self ().set (&qfields::goalentity, Ent (QI (t0)));
 		// self.ad_attack_state = ad_AS_STRAIGHT;
-		game::self ().set (&qfields::ad_attack_state, G->TRUE_);
+		game::self ().set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
 		// self.think = self.ad_th_walk;
 		game::self ().set (&qfields::think, E (G->self)->ad_th_walk);
 		// return;
 		return;
 	}
 	// if (self.ad_enemydist < ad_MONAI_CLOSEEIDO) {
-	if (E (G->self)->ad_enemydist < G->QVR_WPNFLAG_SSG_SPENT_)
+	if (E (G->self)->ad_enemydist < qk::ad_MONAI_CLOSEEIDO)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
 		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -368,7 +369,7 @@ void ad_EidolonCheckAttack ()
 	if (G->time > E (G->self)->ad_attack_finished)
 	{
 		// if (self.ad_enemydist < ad_MONAI_MEDIUMEIDO && random() < 0.75) {
-		t0 = E (G->self)->ad_enemydist < G->ad_MONAI_MEDIUMEIDO;
+		t0 = E (G->self)->ad_enemydist < qk::ad_MONAI_MEDIUMEIDO;
 		if (QI (t0))
 		{
 			t1 = QI (qbi::random () < 0.75f);
@@ -393,7 +394,7 @@ void ad_EidolonCheckAttack ()
 		t0 = t0 + qbi::random ();
 		game::self ().set (&qfields::ad_attack_finished, t0);
 		// self.ad_attack_state = ad_AS_MISSILE;
-		game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::ad_attack_state, qk::AS_MISSILE);
 		// return;
 		return;
 	}
@@ -430,12 +431,12 @@ void ad_eidolon_idle (Ent self)
 	// ad_eidolon_FindTarget ();
 	qc::ad_eidolon_FindTarget (self);
 	// if (self.style == ad_EIDOLON_PHASE1) {
-	if (self->style == G->TRUE_)
+	if (self->style == qk::ad_EIDOLON_PHASE1)
 	{
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// if (self.enemy.flags & ad_FL_CLIENT) {
-		if ((float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
+		if ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
 			// if (ad_eidolon_angcheck(self.enemy.origin, 60))
 			t0 = qc::ad_eidolon_angcheck (self, E (self->enemy)->origin, 60.0f) != 0.0f;
@@ -487,10 +488,10 @@ void ad_eidolon_move (float ad_fstate)
 	if (t0 || QF (t1))
 	{
 		// ad_monster_footstep(ad_FALSE);
-		qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+		qc::ad_monster_footstep (game::self (), 0.0f);
 	}
 	// if (self.style == ad_EIDOLON_PHASE1) {
-	if (E (G->self)->style == G->TRUE_)
+	if (E (G->self)->style == qk::ad_EIDOLON_PHASE1)
 	{
 		// if (ad_eidolon_angcheck(self.enemy.origin, 10)) ChangeYaw();
 		t0 = qc::ad_eidolon_angcheck (game::self (), E (E (G->self)->enemy)->origin, 10.0f) != 0.0f;
@@ -516,7 +517,7 @@ void ad_eidolon_move (float ad_fstate)
 		return;
 	}
 	// else if (self.style == ad_EIDOLON_PHASE2 && ad_fstate == ad_EIDOLON_WALK) {
-	if ((E (G->self)->style == G->VR_ATT_DAGGER_) && (ad_fstate == G->VR_ATT_DAGGER_))
+	if ((E (G->self)->style == qk::ad_EIDOLON_PHASE2) && (ad_fstate == qk::ad_EIDOLON_WALK))
 	{
 		// if (ad_eidolon_FindTarget ()) return;
 		t0 = qc::ad_eidolon_FindTarget (game::self ()) != 0.0f;
@@ -527,10 +528,10 @@ void ad_eidolon_move (float ad_fstate)
 		// self.ad_enemydist = vlen(self.ad_movelast.origin - self.origin);
 		game::self ().set (&qfields::ad_enemydist, qbi::vlen (E (E (G->self)->ad_movelast)->origin - E (G->self)->origin));
 		// if (self.ad_enemydist < ad_MONAI_SPAWNEIDO) {
-		if (E (G->self)->ad_enemydist < G->VR_TD_FROM_)
+		if (E (G->self)->ad_enemydist < qk::ad_MONAI_SPAWNEIDO)
 		{
 			// if (self.ad_enemytarget.flags & ad_FL_CLIENT) {
-			if ((float)((int)E (E (G->self)->ad_enemytarget)->flags & (int)G->FL_CLIENT_) != 0.0f)
+			if ((float)((int)E (E (G->self)->ad_enemytarget)->flags & (int)qk::FL_CLIENT) != 0.0f)
 			{
 				// self.enemy = self.ad_enemytarget;
 				game::self ().set (&qfields::enemy, E (G->self)->ad_enemytarget);
@@ -554,7 +555,7 @@ void ad_eidolon_move (float ad_fstate)
 		return;
 	}
 	// else if (ad_fstate == ad_EIDOLON_RUN && self.enemy) ad_ai_run(6);
-	if ((ad_fstate == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && E (G->self)->enemy.bits ())
+	if ((ad_fstate == qk::ad_EIDOLON_RUN) && E (G->self)->enemy.bits ())
 	{
 		qc::ad_ai_run (6.0f);
 	}
@@ -574,7 +575,7 @@ void ad_eidolon_create_attachment (Ent self)
 		// self.ad_attachment.owner = self;
 		self->ad_attachment.set (&qfields::owner, self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
-		self->ad_attachment.set (&qfields::ad_classtype, G->VR_WZ_REACH_);
+		self->ad_attachment.set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
 		// self.ad_attachment.mdl = ad_MODEL_PROJ_EIDO1;
 		self->ad_attachment.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_EIDO1));
 	}
@@ -604,7 +605,7 @@ void ad_eidolon_setup_attachment (Ent self)
 	// setmodel(self.ad_attachment, ad_MODEL_EMPTY);
 	bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_EMPTY));
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// setorigin(self.ad_attachment, self.origin);
 	bi::setorigin (self->ad_attachment, self->origin);
 	// self.ad_attachment.angles = self.angles;
@@ -627,7 +628,7 @@ void ad_eidolon_finish_attachment (Ent self)
 		// setmodel(self.ad_attachment, "");
 		bi::setmodel (self->ad_attachment, qstr::empty);
 		// self.ad_attachment.state = ad_STATE_OFF;
-		self->ad_attachment.set (&qfields::state, G->VR_ATT_DAGGER_);
+		self->ad_attachment.set (&qfields::state, qk::ad_STATE_OFF);
 	}
 	// };
 }
@@ -674,7 +675,7 @@ void ad_Fire_attackA (Ent self, glm::vec3 ad_rockofs)
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector (ad_rockofs);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// ad_foffset = 8;
 	ad_foffset = 8.0f;
 	// ad_offset = -ad_foffset; ad_shotcount = 3;
@@ -702,14 +703,14 @@ void ad_Fire_attackA (Ent self, glm::vec3 ad_rockofs)
 		t3 = QI (qbi::random () - 0.5f);
 		ad_dir.z = QF (t2) + (QF (t3) * 0.100000001f);
 		// ad_avel = ad_vecrand(100,200,ad_FALSE);
-		ad_avel = qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand);
+		ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 		// self.ad_attack_speed = ad_SPEED_EIDOROCK + (ad_skill * ad_SPEED_EIDOSKILL) + random()*10;
-		t2 = QI (G->GH_HOLD_SPEED_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
+		t2 = QI (qk::ad_SPEED_EIDOROCK + (G->ad_skill * qk::ad_SPEED_EIDOSKILL));
 		t3 = QI (qbi::random () * 10.0f);
 		t2 = QI (QF (t2) + QF (t3));
 		self.set (&qfields::ad_attack_speed, QF (t2));
 		// ad_Launch_Missile (ad_sorg, ad_dir, ad_avel, ad_CT_PROJ_EIDO1, self.ad_attack_speed );
-		qc::ad_Launch_Missile (self, ad_sorg, ad_dir, ad_avel, G->ad_CT_PROJ_EIDO1, self->ad_attack_speed);
+		qc::ad_Launch_Missile (self, ad_sorg, ad_dir, ad_avel, qk::ad_CT_PROJ_EIDO1, self->ad_attack_speed);
 		// ad_offset = ad_offset + ad_foffset;
 		ad_offset = ad_offset + ad_foffset;
 		// ad_shotcount = ad_shotcount - 1;
@@ -735,7 +736,7 @@ void ad_Setup_attackA (Ent self, glm::vec3 ad_rockofs, float ad_rockframe)
 	if (ad_rockframe == 0.0f)
 	{
 		// self.ad_attachment.state = ad_STATE_ON;
-		self->ad_attachment.set (&qfields::state, G->TRUE_);
+		self->ad_attachment.set (&qfields::state, qk::ad_STATE_ON);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		self->ad_attachment.set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
@@ -743,9 +744,9 @@ void ad_Setup_attackA (Ent self, glm::vec3 ad_rockofs, float ad_rockframe)
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
 		bi::setmodel (self->ad_attachment, E (self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// sound (self, ad_CHAN_WEAPON, "eidolon/attacka.wav", 1, ad_ATTN_NORM);
-		qc::sound (self, G->TRUE_, qstr::eidolon_attacka_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::eidolon_attacka_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
@@ -767,7 +768,7 @@ void ad_Setup_attackA (Ent self, glm::vec3 ad_rockofs, float ad_rockframe)
 	t1 = QI (qbi::random () * 10.0f);
 	t1 = QI (10.0f + QF (t1));
 	t2 = QI (0.5f + qbi::random ());
-	qc::ad_particle_explode (self, E (t0)->origin, QF (t1), QF (t2), G->QVR_VRBITS0_OFFHAND_RELOADING_, 0.0f);
+	qc::ad_particle_explode (self, E (t0)->origin, QF (t1), QF (t2), qk::ad_PARTICLE_BURST_WHITE, 0.0f);
 	// };
 }
 
@@ -918,13 +919,13 @@ void ad_Fire_attackC (Ent self, glm::vec3 ad_rockofs)
 	ad_dir = qbi::normalize (E (self->enemy)->origin - ad_org);
 	// ad_particle_explode(ad_org, 5 + rint(random()*5), 2, ad_PARTICLE_BURST_WHITE, ad_PARTICLE_BURST_UPWARD);
 	t0 = QI (5.0f + qbi::rint (qbi::random () * 5.0f));
-	qc::ad_particle_explode (self, ad_org, QF (t0), 2.0f, G->QVR_VRBITS0_OFFHAND_RELOADING_, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+	qc::ad_particle_explode (self, ad_org, QF (t0), 2.0f, qk::ad_PARTICLE_BURST_WHITE, qk::ad_PARTICLE_BURST_UPWARD);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.ad_attack_speed = ad_SPEED_EIDOSPIKE + (ad_skill * ad_SPEED_EIDOSKILLSP);
-	self.set (&qfields::ad_attack_speed, G->GH_HOLD_SPEED_ + (G->ad_skill * G->ad_CG_PROJGRENADES));
+	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_EIDOSPIKE + (G->ad_skill * qk::ad_SPEED_EIDOSKILLSP));
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_GROCK, self.ad_attack_speed);
-	qc::ad_launch_projectile (self, ad_org, ad_dir, G->ad_CT_PROJ_GROCK, self->ad_attack_speed);
+	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_GROCK, self->ad_attack_speed);
 	// };
 }
 
@@ -958,7 +959,7 @@ void ad_eidolon_attackC2 (Ent self)
 	if (self->frame == 159.0f)
 	{
 		// sound (self, ad_CHAN_WEAPON, "eidolon/attackc.wav", 1, ad_ATTN_NORM);
-		qc::sound (self, G->TRUE_, qstr::eidolon_attackc_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::eidolon_attackc_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// if (self.frame > $breath17 && self.frame < $breath35)
 	t0 = self->frame > 172.0f;
@@ -1004,7 +1005,7 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 	if (ad_rockframe == 0.0f)
 	{
 		// self.ad_attachment.state = ad_STATE_ON;
-		self->ad_attachment.set (&qfields::state, G->TRUE_);
+		self->ad_attachment.set (&qfields::state, qk::ad_STATE_ON);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		self->ad_attachment.set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
@@ -1014,13 +1015,13 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
 		bi::setmodel (self->ad_attachment, E (self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.skin = 1;
 		self->ad_attachment.set (&qfields::skin, 1.0f);
 		// sound (self, ad_CHAN_VOICE, "eidolon/attacke.wav", 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::eidolon_attacke_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::eidolon_attacke_wav, 1.0f, qk::ATTN_NORM);
 		// sound (self, ad_CHAN_WEAPON, "weapons/lhit.wav", 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->TRUE_, qstr::weapons_lhit_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_lhit_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// if (ad_rockframe == 7) {
 	if (ad_rockframe == 7.0f)
@@ -1057,13 +1058,13 @@ void ad_Setup_attackE (glm::vec3 ad_rockofs, float ad_rockframe)
 	t1 = QI (qbi::random () * 10.0f);
 	t1 = QI (10.0f + QF (t1));
 	t2 = QI (0.5f + qbi::random ());
-	qc::ad_particle_explode (self, E (t0)->origin, QF (t1), QF (t2), G->FL_CLIENT_, 0.0f);
+	qc::ad_particle_explode (self, E (t0)->origin, QF (t1), QF (t2), qk::ad_PARTICLE_BURST_BLUE, 0.0f);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING2);
 	// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
 	qc::WriteEntity (to::everyoneLossy (), G->self);
 	qc::WriteByte (to::everyoneLossy (), 0.0f);
@@ -1100,9 +1101,9 @@ void ad_eidolon_attackE_firing ()
 		// self.ad_walkframe = 0;
 		self.set (&qfields::ad_walkframe, 0.0f);
 		// ad_Resist_ChangeType(self, ad_FALSE);
-		qc::ad_Resist_ChangeType (G->self, G->cVR_OffHand);
+		qc::ad_Resist_ChangeType (G->self, 0.0f);
 		// self.takedamage = ad_DAMAGE_YES;
-		self.set (&qfields::takedamage, G->TRUE_);
+		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// self.goalentity = self.enemy;
 		self.set (&qfields::goalentity, self->enemy);
 	}
@@ -1195,12 +1196,12 @@ void ad_eidolon_attackE_turning (Ent self)
 	if (t0 || QF (t1))
 	{
 		// ad_monster_footstep(ad_FALSE);
-		qc::ad_monster_footstep (self, G->cVR_OffHand);
+		qc::ad_monster_footstep (self, 0.0f);
 	}
 	// self.ad_enemydist = ad_range_distance(self.ad_attachment2, ad_FALSE);
-	self.set (&qfields::ad_enemydist, qc::ad_range_distance (self, self->ad_attachment2, G->cVR_OffHand));
+	self.set (&qfields::ad_enemydist, qc::ad_range_distance (self, self->ad_attachment2, 0.0f));
 	// if (self.ad_enemydist > ad_MONAI_CLOSEEIDO) ad_movetogoal(6);
-	if (self->ad_enemydist > G->QVR_WPNFLAG_SSG_SPENT_)
+	if (self->ad_enemydist > qk::ad_MONAI_CLOSEEIDO)
 	{
 		qc::ad_movetogoal (self, 6.0f);
 		// };
@@ -1218,7 +1219,7 @@ static void ad_eidolon_attackE1_act (Ent self)
 	// void() ad_eidolon_attackE1 = [ $walk1, ad_eidolon_attackE_turning ] {
 	int t0;
 	// ad_Resist_ChangeType(self, ad_TRUE);
-	qc::ad_Resist_ChangeType (self, G->TRUE_);
+	qc::ad_Resist_ChangeType (self, 1.0f);
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.goalentity = self.ad_attachment2;
@@ -1306,7 +1307,7 @@ void ad_eidolon_pain (Ent, Ent ad_attacker, float ad_damage)
 	qc::ad_eidolon_finish_attachment (game::self ());
 	// if (ad_eidolon_WaveCheck() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_eidolon_WaveCheck ();
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -1316,7 +1317,7 @@ void ad_eidolon_pain (Ent, Ent ad_attacker, float ad_damage)
 	if (E (G->self)->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_pain_sound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_pain_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		t0 = E (G->self)->ad_pain_check == 1.0f;
 		if (!QI (t0))
@@ -1357,9 +1358,9 @@ void ad_eidolon_explode ()
 	// ad_entity_hide(self);
 	qc::ad_entity_hide (G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
-	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -1371,9 +1372,9 @@ void ad_eidolon_explode ()
 	// WriteByte (ad_MSG_BROADCAST, 8);
 	qc::WriteByte (to::everyoneLossy (), 8.0f);
 	// ad_SpawnExplosion(ad_EXPLODE_PLASMA_BIG, self.origin, "eidolon/explode_death.wav");
-	qc::ad_SpawnExplosion (G->IID_HORN_OF_CONJURING_, self->origin, qstr::eidolon_explode_death_wav);
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_PLASMA_BIG, self->origin, qstr::eidolon_explode_death_wav);
 	// self.max_health = ad_MON_GIBEXPLOSION;
-	self.set (&qfields::max_health, G->CONTENT_SLIME_);
+	self.set (&qfields::max_health, qk::ad_MON_GIBEXPLOSION);
 	// ad_ThrowGib(11, 10 + rint(random()*10)); // Small Golem rock
 	t0 = QI (10.0f + qbi::rint (qbi::random () * 10.0f));
 	qc::ad_ThrowGib (self, 11.0f, QF (t0));
@@ -1421,7 +1422,7 @@ void ad_eidolon_die2 ()
 	{
 		// ad_particle_implode(self.origin, 20+random()*20, 100, 100, ad_PARTICLE_BURST_WHITE);
 		t0 = qbi::random () * 20.0f;
-		qc::ad_particle_implode (self, self->origin, 20.0f + t0, 100.0f, 100.0f, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		qc::ad_particle_implode (self, self->origin, 20.0f + t0, 100.0f, 100.0f, qk::ad_PARTICLE_BURST_WHITE);
 		// else {
 		// ad_SpawnProjectileSmoke(self.origin, 150, 100, 300);
 	}
@@ -1430,7 +1431,7 @@ void ad_eidolon_die2 ()
 		qc::ad_SpawnProjectileSmoke (self->origin, 150.0f, 100.0f, 300.0f);
 		// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_WHITE);
 		t0 = qbi::random () * 10.0f;
-		qc::ad_particle_dust (self, self->origin, 10.0f + t0, 16.0f, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		qc::ad_particle_dust (self, self->origin, 10.0f + t0, 16.0f, qk::ad_PARTICLE_BURST_WHITE);
 		// if (random() < 0.5) {
 	}
 	t0 = qbi::random () < 0.5f;
@@ -1439,18 +1440,18 @@ void ad_eidolon_die2 ()
 		// self.pos1 = self.origin - '0 0 16';
 		self.set (&qfields::pos1, self->origin - glm::vec3 (0.0f, 0.0f, 16.0f));
 		// self.pos2 = ad_vecrand(0,50,ad_TRUE);
-		self.set (&qfields::pos2, qc::ad_vecrand (0.0f, 50.0f, G->TRUE_));
+		self.set (&qfields::pos2, qc::ad_vecrand (0.0f, 50.0f, 1.0f));
 		// self.pos2_z = 25 + random()*25; // Always up!
 		t0 = qbi::random () * 25.0f;
 		QSETF (G->self, fld::pos2_z, 606371, 25.0f + t0);
 		// self.ad_pos3 = normalize(self.pos2);
 		self.set (&qfields::ad_pos3, qbi::normalize (self->pos2));
 		// traceline(self.pos1, self.pos1 + self.ad_pos3 * 600, ad_FALSE, self);
-		bi::traceline (self->pos1, self->pos1 + (self->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
+		bi::traceline (self->pos1, self->pos1 + (self->ad_pos3 * 600.0f), 0.0f, G->self);
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
-		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING2);
 		// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
 		qc::WriteEntity (to::everyoneLossy (), G->self);
 		qc::WriteByte (to::everyoneLossy (), 0.0f);
@@ -1474,12 +1475,12 @@ void ad_eidolon_die2 ()
 			t0 = qbi::random () < 0.5f;
 			if (QI (t0))
 			{
-				qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::eidolon_elec_arch1_wav, 1.0f, G->TRUE_);
+				qc::sound (G->self, qk::CHAN_BODY, qstr::eidolon_elec_arch1_wav, 1.0f, qk::ATTN_NORM);
 				// else sound (self, ad_CHAN_BODY, "eidolon/elec_arch2.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::eidolon_elec_arch2_wav, 1.0f, G->TRUE_);
+				qc::sound (G->self, qk::CHAN_BODY, qstr::eidolon_elec_arch2_wav, 1.0f, qk::ATTN_NORM);
 				// self.lip = self.lip + 1;
 			}
 		}
@@ -1490,7 +1491,7 @@ void ad_eidolon_die2 ()
 	// if (self.lip == 26) sound (self, ad_CHAN_AUTO, "eidolon/implode_death.wav", 1, ad_ATTN_NONE);
 	if (self->lip == 26.0f)
 	{
-		qc::sound (G->self, G->cVR_OffHand, qstr::eidolon_implode_death_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (G->self, qk::CHAN_AUTO, qstr::eidolon_implode_death_wav, 1.0f, qk::ATTN_NONE);
 	}
 	// if (self.lip > 40) ad_eidolon_explode();
 	if (self->lip > 40.0f)
@@ -1506,7 +1507,7 @@ void ad_eidolon_die (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eidolon_die);
 	// self.deadflag = ad_DEAD_DEAD;  // the rock finally crashed
-	self.set (&qfields::deadflag, G->VR_ATT_DAGGER_);
+	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	// self.effects = 0;    // Remove effects on death
 	self.set (&qfields::effects, 0.0f);
 	// ad_eidolon_finish_attachment(); // Remove any attachments
@@ -1514,7 +1515,7 @@ void ad_eidolon_die (Ent self)
 	// ad_eidolon_remove_attachment();
 	qc::ad_eidolon_remove_attachment (self);
 	// sound (self, ad_CHAN_VOICE, "eidolon/death.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::eidolon_death_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::eidolon_death_wav, 1.0f, qk::ATTN_NORM);
 	// ad_eidolon_die1 ();
 	game::playFrame (G->ad_eidolon_die1, self);
 	// };
@@ -1540,7 +1541,7 @@ void ad_eidolon_free2 (Ent self)
 		// self.yaw_speed = 20;   // Average Speed
 		self.set (&qfields::yaw_speed, 20.0f);
 		// ad_Resist_ChangeType(self, ad_FALSE); // Default resistance
-		qc::ad_Resist_ChangeType (self, G->cVR_OffHand);
+		qc::ad_Resist_ChangeType (self, 0.0f);
 		// self.think = self.ad_th_run;  // Start running!
 		self.set (&qfields::think, self->ad_th_run);
 	}
@@ -1555,9 +1556,9 @@ static void ad_eidolon_free1_act (Ent self)
 	QCPP_VM ();
 	// void() ad_eidolon_free1 = [ $howl1, ad_eidolon_free2 ] {
 	// self.takedamage = ad_DAMAGE_YES;  // Enable resistance effects
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, self->ad_sight_sound, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, self->ad_sight_sound, 1.0f, qk::ATTN_NORM);
 	// self.ad_walkframe = 0;
 	self.set (&qfields::ad_walkframe, 0.0f);
 	// };
@@ -1571,7 +1572,7 @@ void ad_eidolon_wakeup (Ent self)
 	// self.use = ad_SUB_Null;   // No more triggers
 	self.set (&qfields::use, G->ad_SUB_Null);
 	// self.style = ad_EIDOLON_PHASE2; // Free to fight
-	self.set (&qfields::style, G->VR_ATT_DAGGER_);
+	self.set (&qfields::style, qk::ad_EIDOLON_PHASE2);
 	// self.ad_th_stand = ad_eidolon_stand1;
 	self.set (&qfields::ad_th_stand, G->ad_eidolon_stand1);
 	// self.ad_th_walk = ad_eidolon_walk1;
@@ -1608,13 +1609,13 @@ void ad_eidolon_start (Ent self)
 	// self.use = ad_SUB_Null;   // Suppress trigger events
 	self.set (&qfields::use, G->ad_SUB_Null);
 	// self.style = ad_EIDOLON_PHASE1; // Trapped in cage
-	self.set (&qfields::style, G->TRUE_);
+	self.set (&qfields::style, qk::ad_EIDOLON_PHASE1);
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
-	self.set (&qfields::flags, G->FL_MONSTER_);
+	self.set (&qfields::flags, qk::FL_MONSTER);
 	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, self.mdl);     // Setup model
 	bi::setmodel (self, self->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
@@ -1649,13 +1650,13 @@ void ad_eidolon_start (Ent self)
 	self.set (&qfields::ad_resist_rockets, 0.75f);
 	self.set (&qfields::ad_resist_nails, 0.75f);
 	// self.ad_reflectnails = ad_TRUE;  // Reflect nail projectiles
-	self.set (&qfields::ad_reflectnails, G->TRUE_);
+	self.set (&qfields::ad_reflectnails, 1.0f);
 	// self.ad_reflectaxe = ad_TRUE;   // Prevent axe damage
-	self.set (&qfields::ad_reflectaxe, G->TRUE_);
+	self.set (&qfields::ad_reflectaxe, 1.0f);
 	// ad_Resist_Save(self);    // Save for Later
 	qc::ad_Resist_Save (self);
 	// ad_Resist_ChangeType(self,ad_TRUE); // resist everything
-	qc::ad_Resist_ChangeType (self, G->TRUE_);
+	qc::ad_Resist_ChangeType (self, 1.0f);
 	// self.ad_bosswave = 1;
 	self.set (&qfields::ad_bosswave, 1.0f);
 	// self.ad_bosswavetotal = 5;
@@ -1691,7 +1692,7 @@ void ad_eidolon_start (Ent self)
 		// dprint ("\n");
 		game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->classname, qstr::at, self->origin, qstr::nl_2);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 	}
@@ -1700,7 +1701,7 @@ void ad_eidolon_start (Ent self)
 	// self.ad_movelast.owner = self;
 	self->ad_movelast.set (&qfields::owner, self);
 	// self.ad_movelast.ad_classtype = ad_CT_TETHERENT;
-	self->ad_movelast.set (&qfields::ad_classtype, G->ad_CT_TETHERENT);
+	self->ad_movelast.set (&qfields::ad_classtype, qk::ad_CT_TETHERENT);
 	// self.ad_movelast.movetype = ad_MOVETYPE_NONE;
 	self->ad_movelast.set (&qfields::movetype, 0.0f);
 	// self.ad_movelast.solid = ad_SOLID_NOT;
@@ -1708,13 +1709,13 @@ void ad_eidolon_start (Ent self)
 	// self.ad_movelast.origin = self.origin;
 	self->ad_movelast.set (&qfields::origin, self->origin);
 	// setsize (self.ad_movelast, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (self->ad_movelast, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_movelast, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// ad_spawn_marker(self.ad_movelast.origin+'0 0 8', ad_SPNMARK_RED);
 	qc::ad_spawn_marker (E (self->ad_movelast)->origin + glm::vec3 (0.0f, 0.0f, 8.0f), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if (self.ad_tetherrange < 32) self.ad_tetherrange = ad_MONAI_MAXEIDO;
 	if (self->ad_tetherrange < 32.0f)
 	{
-		self.set (&qfields::ad_tetherrange, G->ad_MONAI_MAXEIDO);
+		self.set (&qfields::ad_tetherrange, qk::ad_MONAI_MAXEIDO);
 	}
 	// self.ad_message2 = self.target;
 	self.set (&qfields::ad_message2, self->target);
@@ -1743,7 +1744,7 @@ void ad_monster_eidolon (Ent self)
 	const FnFrame frame (fnum::ad_monster_eidolon);
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -1817,11 +1818,11 @@ void ad_monster_eidolon (Ent self)
 	// self.ad_bbmaxs = '32 32 128';
 	self.set (&qfields::ad_bbmaxs, glm::vec3 (32.0f, 32.0f, 128.0f));
 	// self.ad_bboxtype = ad_BBOX_CUSTOM;
-	self.set (&qfields::ad_bboxtype, G->ad_BBOX_CUSTOM);
+	self.set (&qfields::ad_bboxtype, qk::ad_BBOX_CUSTOM);
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
-	self.set (&qfields::flags, G->FL_MONSTER_);
+	self.set (&qfields::flags, qk::FL_MONSTER);
 	// self.ad_bossflag = ad_TRUE;   // Boss flag (like FL_MONSTER)
-	self.set (&qfields::ad_bossflag, G->TRUE_);
+	self.set (&qfields::ad_bossflag, 1.0f);
 	// self.ad_poisonous = ad_FALSE;   // Cannot be poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was pulverized by the Sculptor\n";
@@ -1833,10 +1834,10 @@ void ad_monster_eidolon (Ent self)
 	// ad_setup_passivestate_boss(self);
 	qc::ad_setup_passivestate_boss (self);
 	// self.health = self.max_health = ad_MEGADEATH;
-	self.set (&qfields::max_health, G->ad_MEGADEATH);
-	self.set (&qfields::health, G->ad_MEGADEATH);
+	self.set (&qfields::max_health, qk::ad_MEGADEATH);
+	self.set (&qfields::health, qk::ad_MEGADEATH);
 	// self.ad_pain_finished = time + ad_LARGE_TIMER;
-	self.set (&qfields::ad_pain_finished, G->time + G->ad_LARGE_TIMER);
+	self.set (&qfields::ad_pain_finished, G->time + qk::ad_LARGE_TIMER);
 	// self.takedamage = ad_DAMAGE_NO; // Immune to damage
 	self.set (&qfields::takedamage, 0.0f);
 	// self.ad_gibbed = ad_FALSE;   // Still in one piece
@@ -1870,13 +1871,13 @@ void ad_monster_eidolon (Ent self)
 	// precache_sound (self.ad_stepc5);
 	bi::precache_sound (self->ad_stepc5);
 	// self.ad_steptype = ad_FS_TYPECUSTOM;
-	self.set (&qfields::ad_steptype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_TYPECUSTOM);
 	// self.ad_classtype = ad_CT_MONEIDOLON;
-	self.set (&qfields::ad_classtype, G->ad_CT_MONEIDOLON);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MONEIDOLON);
 	// self.ad_classgroup = ad_CG_STONE;
-	self.set (&qfields::ad_classgroup, G->ad_CG_STONE);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_STONE);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	self.set (&qfields::ad_classmove, G->TRUE_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// self.style = 0;
 	self.set (&qfields::style, 0.0f);
 	// if (self.targetname == "") {
@@ -1885,7 +1886,7 @@ void ad_monster_eidolon (Ent self)
 		// dprint("\b[EIDO_BOSS]\b Missing trigger name!\n");
 		bi::dprint (qstr::missing_trigger_name_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// return;
 		return;
 	}
@@ -1902,7 +1903,7 @@ void ad_monster_eidolon_wavetrig (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_eidolon_wavetrig);
 	// self.ad_classtype = ad_CT_MONEIDOLONWAVE;
-	self.set (&qfields::ad_classtype, G->ad_CT_MONEIDOLONWAVE);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MONEIDOLONWAVE);
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -1910,7 +1911,7 @@ void ad_monster_eidolon_wavetrig (Ent self)
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// };
 }
 
@@ -1921,10 +1922,10 @@ static constexpr game::Frame frames_ad_mon_bosseidolon[] = {
 	{fnum::ad_eidolon_stand1, 0, fnum::ad_eidolon_idle, [] (Ent self) { self.set (&qfields::ad_walkframe, 0.0f); }}, // $stand1
 
 	// ad/ad_mon_bosseidolon.qc:330
-	{fnum::ad_eidolon_walk1, 15, fnum::ad_eidolon_walk1, [] (Ent) { QCPP_VM (); qc::ad_eidolon_move (G->VR_ATT_DAGGER_); }}, // $walk1
+	{fnum::ad_eidolon_walk1, 15, fnum::ad_eidolon_walk1, [] (Ent) { qc::ad_eidolon_move (qk::ad_EIDOLON_WALK); }}, // $walk1
 
 	// ad/ad_mon_bosseidolon.qc:331
-	{fnum::ad_eidolon_run1, 15, fnum::ad_eidolon_run1, [] (Ent) { QCPP_VM (); qc::ad_eidolon_move (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_); }}, // $walk1
+	{fnum::ad_eidolon_run1, 15, fnum::ad_eidolon_run1, [] (Ent) { qc::ad_eidolon_move (qk::ad_EIDOLON_RUN); }}, // $walk1
 
 	// ad/ad_mon_bosseidolon.qc:492
 	{fnum::ad_eidolon_attackA1, 39, fnum::ad_eidolon_attackA2, ad_eidolon_attackA1_act}, // $spell1

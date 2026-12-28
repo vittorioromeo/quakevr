@@ -17,18 +17,9 @@ struct qgv_vr_run_enemyrandom
 	float trace_allsolid; // 68
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
-	int _71[545];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[14];
+	int _71[562];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[23];
-	glm::vec3 VEC_HULL_MIN_; // 657
-	int _660[3];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	glm::vec3 VEC_HULL2_MAX_; // 666
-	int _669[794];
+	int _634[829];
 	float cvarh_vr_ad_everywhere; // 1463
 	int _1464[2];
 	float cvarh_vr_ad_mounted; // 1466

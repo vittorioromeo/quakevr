@@ -18,14 +18,7 @@ struct qgv_vr_monsters_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[55];
+	int _79[603];
 	game::Ent activator; // 682
 	int _683[2979];
 	float cvarh_vr_test_monsters; // 3662

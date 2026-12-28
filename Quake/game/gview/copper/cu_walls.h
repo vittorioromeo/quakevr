@@ -14,18 +14,7 @@ struct qgv_copper_cu_walls
 	float time; // 31
 	int _32[6];
 	float serverflags; // 38
-	int _39[577];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[16];
-	float AID_PLASMA_; // 636
-	int _637[17];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[31];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[47036];
+	int _39[47686];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	int _47727[210];

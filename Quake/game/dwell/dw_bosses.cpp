@@ -1,6 +1,7 @@
 // dw_bosses.cpp -- the game code of QuakeC's dwell/dw_bosses.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/dwell.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -241,9 +242,9 @@ float dw_d1_missile (Ent self, float offSide, float isDash)
 	// m.nextthink = time + delay;
 	Ent (m).set (&qfields::nextthink, G->time + delay);
 	// sound(self, CHAN_WEAPON, "d1boss/proj.wav", 1, ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::d1boss_proj_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::d1boss_proj_wav, 1.0f, qk::ATTN_NORM);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // dwell/dw_bosses.qc:42
@@ -284,7 +285,7 @@ void dw_d1_run ()
 	// if(!self.takedamage) { self.takedamage = DAMAGE_AIM; }
 	if (!QI (E (G->self)->takedamage))
 	{
-		game::self ().set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	}
 	// DW_Seq(0, 7, DW_AI_RUN, 24, __NULL__, __NULL__);
 	qc::DW_Seq (0.0f, 7.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 24.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
@@ -299,29 +300,29 @@ void dw_d1_bigev (Ent self)
 	// if(self.frame == 41) { sound(self, CHAN_VOICE, "d1boss/atk.wav", 1, ATTN_NORM); self.cnt = TRUE; }
 	if (self->frame == 41.0f)
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::d1boss_atk_wav, 1.0f, G->TRUE_);
-		self.set (&qfields::cnt, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::d1boss_atk_wav, 1.0f, qk::ATTN_NORM);
+		self.set (&qfields::cnt, 1.0f);
 		// };
 		return;
 	}
 	// else if(self.frame == 58) { dw_d1_missile(-16, TRUE); }
 	if (self->frame == 58.0f)
 	{
-		qc::dw_d1_missile (self, -16.0f, G->TRUE_);
+		qc::dw_d1_missile (self, -16.0f, 1.0f);
 		// };
 		return;
 	}
 	// else if(self.frame == 59) { dw_d1_missile(0, FALSE); }
 	if (self->frame == 59.0f)
 	{
-		qc::dw_d1_missile (self, 0.0f, G->cVR_OffHand);
+		qc::dw_d1_missile (self, 0.0f, 0.0f);
 		// };
 		return;
 	}
 	// else if(self.frame == 60) { dw_d1_missile(16, TRUE); self.attack_finished = time + 1.5; }
 	if (self->frame == 60.0f)
 	{
-		qc::dw_d1_missile (self, 16.0f, G->TRUE_);
+		qc::dw_d1_missile (self, 16.0f, 1.0f);
 		self.set (&qfields::attack_finished, G->time + 1.5f);
 	}
 	// };
@@ -350,7 +351,7 @@ void dw_d1_sideev (Ent self)
 	// if(k == 0) { sound(self, CHAN_VOICE, "d1boss/atk.wav", 1, ATTN_NORM); self.lip = self.lip - 1; return; }
 	if (k == 0.0f)
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::d1boss_atk_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::d1boss_atk_wav, 1.0f, qk::ATTN_NORM);
 		self.set (&qfields::lip, self->lip - 1.0f);
 		return;
 	}
@@ -477,12 +478,12 @@ void dw_d1_side ()
 	// if(left) { DW_Seq(32, 40, DW_AI_NONE, 1, dw_d1_sideev, dw_d1_sidenext); }
 	if (left != 0.0f)
 	{
-		qc::DW_Seq (32.0f, 40.0f, G->cVR_OffHand, 1.0f, G->dw_d1_sideev, G->dw_d1_sidenext);
+		qc::DW_Seq (32.0f, 40.0f, qk::DW_AI_NONE, 1.0f, G->dw_d1_sideev, G->dw_d1_sidenext);
 		// };
 		return;
 	}
 	// else { DW_Seq(23, 31, DW_AI_NONE, 0, dw_d1_sideev, dw_d1_sidenext); }
-	qc::DW_Seq (23.0f, 31.0f, G->cVR_OffHand, 0.0f, G->dw_d1_sideev, G->dw_d1_sidenext);
+	qc::DW_Seq (23.0f, 31.0f, qk::DW_AI_NONE, 0.0f, G->dw_d1_sideev, G->dw_d1_sidenext);
 	// };
 }
 
@@ -496,7 +497,7 @@ void dw_d1_attack ()
 	if (qbi::random () > 0.800000012f && !E (G->self)->cnt)
 	{
 		// DW_Seq(41, 64, DW_AI_FACE, 0, dw_d1_bigev, DW_Run);
-		qc::DW_Seq (41.0f, 64.0f, G->AID_LAVA_NAILS_, 0.0f, G->dw_d1_bigev, G->DW_Run);
+		qc::DW_Seq (41.0f, 64.0f, qk::DW_AI_FACE, 0.0f, G->dw_d1_bigev, G->DW_Run);
 		// return;
 		return;
 	}
@@ -530,9 +531,9 @@ float dw_d1_check (Ent self)
 	if ((G->time > self->attack_finished) && G->enemy_vis)
 	{
 		// self.attack_state = AS_MISSILE;
-		self.set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::attack_state, qk::AS_MISSILE);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -545,7 +546,7 @@ void dw_d1_channel ()
 	const FnFrame frame (fnum::dw_d1_channel);
 	// void() dw_d1_channel = { self.takedamage = DAMAGE_NO; DW_Seq(65, 87, DW_AI_STAND, 0, __NULL__, __NULL__); };
 	game::self ().set (&qfields::takedamage, 0.0f);
-	qc::DW_Seq (65.0f, 87.0f, G->TRUE_, 0.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
+	qc::DW_Seq (65.0f, 87.0f, qk::DW_AI_STAND, 0.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 // dwell/dw_bosses.qc:114
@@ -555,7 +556,7 @@ void dw_d1_wake ()
 	const FnFrame frame (fnum::dw_d1_wake);
 	int dest;
 	// self.takedamage = DAMAGE_AIM;
-	game::self ().set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.health = 1400;
 	game::self ().set (&qfields::health, 1400.0f);
 	// entity dest = find(world, targetname, self.cu_include);
@@ -569,7 +570,7 @@ void dw_d1_wake ()
 		game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (E (dest)->origin - E (G->self)->origin));
 	}
 	// self.dw_mon = DW_MON_D1BOSS;
-	game::self ().set (&qfields::dw_mon, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::dw_mon, qk::DW_MON_D1BOSS);
 	// dw_d1_channel();
 	qc::dw_d1_channel ();
 	// };
@@ -626,11 +627,11 @@ float dw_d1_survive ()
 	game::self ().set (&qfields::goalentity, G->world);
 	game::self ().set (&qfields::enemy, G->world);
 	// sound(self, CHAN_VOICE, "d1boss/phasechange.wav", 1, ATTN_NONE);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::d1boss_phasechange_wav, 1.0f, G->cVR_OffHand);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::d1boss_phasechange_wav, 1.0f, qk::ATTN_NONE);
 	// DW_Seq(89, 123, DW_AI_NONE, 0, __NULL__, dw_d1_wake);
-	qc::DW_Seq (89.0f, 123.0f, G->cVR_OffHand, 0.0f, game::Fn (QI (0.0f)), G->dw_d1_wake);
+	qc::DW_Seq (89.0f, 123.0f, 0.0f, 0.0f, game::Fn (QI (0.0f)), G->dw_d1_wake);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // dwell/dw_bosses.qc:147
@@ -673,11 +674,11 @@ void dw_d1_die ()
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// sound(self, CHAN_VOICE, "d1boss/phasechange.wav", 1, ATTN_NONE);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::d1boss_phasechange_wav, 1.0f, G->cVR_OffHand);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::d1boss_phasechange_wav, 1.0f, qk::ATTN_NONE);
 	// DW_UseNamed(self.cu_target4);
 	qc::DW_UseNamed (Str (QI (E (G->self)->cu_target4.bits ())));
 	// DW_Seq(89, 123, DW_AI_NONE, 0, dw_d1_deathev, SUB_Remove);
-	qc::DW_Seq (89.0f, 123.0f, G->cVR_OffHand, 0.0f, G->dw_d1_deathev, G->SUB_Remove);
+	qc::DW_Seq (89.0f, 123.0f, qk::DW_AI_NONE, 0.0f, G->dw_d1_deathev, G->SUB_Remove);
 	// };
 }
 
@@ -703,7 +704,7 @@ void dw_d1_pain (Ent self, Ent, float damage)
 	t0 = qbi::random () > 0.5f;
 	if (QI (t0))
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::d1boss_pain1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::d1boss_pain1_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -711,7 +712,7 @@ void dw_d1_pain (Ent self, Ent, float damage)
 	t0 = qbi::random () > 0.75f;
 	if (QI (t0))
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::d1boss_pain2_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::d1boss_pain2_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// };
 }
@@ -722,7 +723,7 @@ void dw_d1_walk ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d1_walk);
 	// void() dw_d1_walk = { DW_Seq(0, 22, DW_AI_WALK, 16, __NULL__, __NULL__); };
-	qc::DW_Seq (0.0f, 22.0f, G->VR_ATT_DAGGER_, 16.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
+	qc::DW_Seq (0.0f, 22.0f, qk::DW_AI_WALK, 16.0f, game::Fn (QI (0.0f)), game::Fn (QI (0.0f)));
 }
 
 /*dw:QUAKED monster_d1boss (1 0 0) (-32 -32 -96) (32 32 96)
@@ -769,7 +770,7 @@ void dw_monster_d1boss ()
 	// self.classname = "monster_d1boss";
 	self.set (&qfields::classname, qstr::monster_d1boss);
 	// self.dw_mon = DW_MON_D1BOSS;
-	self.set (&qfields::dw_mon, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::dw_mon, qk::DW_MON_D1BOSS);
 	// self.health = 1400;
 	self.set (&qfields::health, 1400.0f);
 	// self.state = 3; // (phases left; 16: a dash)
@@ -804,7 +805,7 @@ void dw_monster_d1boss ()
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/mon_d1boss.mdl");
 	bi::setmodel (G->self, qstr::progs_mon_d1boss_mdl);
 	// setsize(self, '-32 -32 -96', '32 32 140'); // (P2b: up to its head, 125 up: shots at it hit the box)
@@ -896,7 +897,7 @@ Ent DW_SwarmShot (Ent self, glm::vec3 from, glm::vec3 spot, float dmg, float spd
 	// entity m = DW_Missile(from, '0 0 400', "progs/e2/hell_rocket.mdl", 0, dmg, 8);
 	m = qc::DW_Missile (self, from, glm::vec3 (0.0f, 0.0f, 400.0f), qstr::progs_e2_hell_rocket_mdl, 0.0f, dmg, 8.0f).ofs ();
 	// m.vr_foeshot = TRUE; // (an enemy's shot whatever fired it: a swing bats it back, vr_deflect)
-	Ent (m).set (&qfields::vr_foeshot, G->TRUE_);
+	Ent (m).set (&qfields::vr_foeshot, 1.0f);
 	// m.lip = spd;
 	Ent (m).set (&qfields::lip, spd);
 	// m.think = DW_MissileHome;
@@ -996,7 +997,7 @@ void dw_d2_swarm (Ent self)
 		}
 		spot = aim + (v0 * ternary_77520);
 		// traceline(spot + '0 0 256', spot - '0 0 1024', TRUE, self);
-		bi::traceline (spot + glm::vec3 (0.0f, 0.0f, 256.0f), spot - glm::vec3 (0.0f, 0.0f, 1024.0f), G->TRUE_, self);
+		bi::traceline (spot + glm::vec3 (0.0f, 0.0f, 256.0f), spot - glm::vec3 (0.0f, 0.0f, 1024.0f), 1.0f, self);
 		// DW_SwarmShot(self.origin + '0 0 160', trace_endpos, dmg, 400 + 50 * i); // (the swarm lands spread out)
 		qc::DW_SwarmShot (self, self->origin + glm::vec3 (0.0f, 0.0f, 160.0f), G->trace_endpos, dmg, 400.0f + (50.0f * i));
 		// }
@@ -1017,9 +1018,9 @@ void dw_d2_fly (Ent self)
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// self.state = DW_D2_FLYING;
-	self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::state, qk::DW_D2_FLYING);
 	// self.takedamage = DAMAGE_AIM;
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.avelocity_z = self.yaw_speed;
 	QSETF (self, fld::avelocity_z, 831366, self->yaw_speed);
 	// self.goalentity = world;
@@ -1077,14 +1078,14 @@ float dw_d2_pushout (Ent self, Ent p, glm::vec3 xDir)
 	// vector to = at + xDir * t;
 	to = at + (xDir * t);
 	// tracebox(to, p.mins, p.maxs, to, FALSE, self); // (room there: nothing but the Sculptor)
-	bi::tracebox (to, E (p)->mins, E (p)->maxs, to, G->cVR_OffHand, self);
+	bi::tracebox (to, E (p)->mins, E (p)->maxs, to, 0.0f, self);
 	// if(trace_startsolid || trace_allsolid) { return FALSE; }
 	if (G->trace_startsolid || G->trace_allsolid)
 	{
 		return 0.0f;
 	}
 	// tracebox(at, p.mins, p.maxs, to, TRUE, self); // (and the way there through the world: no wall crossed)
-	bi::tracebox (at, E (p)->mins, E (p)->maxs, to, G->TRUE_, self);
+	bi::tracebox (at, E (p)->mins, E (p)->maxs, to, 1.0f, self);
 	// if(trace_fraction < 1) { return FALSE; }
 	if (G->trace_fraction < 1.0f)
 	{
@@ -1095,12 +1096,12 @@ float dw_d2_pushout (Ent self, Ent p, glm::vec3 xDir)
 	// p.velocity = '0 0 0';
 	p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// p.flags = p.flags - (p.flags & FL_ONGROUND);
-	t6 = E (p)->flags - (float)((int)E (p)->flags & (int)G->FL_ONGROUND_);
+	t6 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND);
 	p.set (&qfields::flags, t6);
 	// dprint(sprintf("dwboss: d2boss pushed %s out of its box to %v\n", p.netname, to));
 	bi::dprint (bi::sprintf (qstr::dwboss_d2boss_pushed_s_out_of, E (p)->netname.bits (), to));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // dwell/dw_bosses.qc:353
@@ -1113,7 +1114,7 @@ void dw_d2_freeplayers (Ent self)
 	int p;
 	glm::vec3 away, ternary_77509, v0;
 	// if(self.solid != SOLID_BBOX) { return; }
-	if (self->solid != G->VR_ATT_DAGGER_)
+	if (self->solid != qk::SOLID_BBOX)
 	{
 		return;
 	}
@@ -1242,7 +1243,7 @@ void dw_d2_think (Ent self)
 	// float e = time - self.dw_r0;
 	e = G->time - self->dw_r0;
 	// if(self.state == DW_D2_FLYING)
-	if (self->state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (self->state == qk::DW_D2_FLYING)
 	{
 		// if(time >= self.attack_state)
 		if (G->time >= self->attack_state)
@@ -1307,7 +1308,7 @@ void dw_d2_think (Ent self)
 		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// if(self.state == DW_D2_SHIELD)
 	}
-	if (self->state == G->VR_ATT_DAGGER_)
+	if (self->state == qk::DW_D2_SHIELD)
 	{
 		// dw_d2_turn(-90);
 		qc::dw_d2_turn (self, -90.0f);
@@ -1377,7 +1378,7 @@ void dw_d2_think (Ent self)
 		// sh.frame = 0;
 		Ent (sh).set (&qfields::frame, 0.0f);
 		// self.state = DW_D2_REST;
-		self.set (&qfields::state, G->AID_LAVA_NAILS_);
+		self.set (&qfields::state, qk::DW_D2_REST);
 		// self.avelocity_z = self.yaw_speed * -0.5;
 		QSETF (self, fld::avelocity_z, 831731, self->yaw_speed * -0.5f);
 		// sh.avelocity_z = self.avelocity_z;
@@ -1388,7 +1389,7 @@ void dw_d2_think (Ent self)
 		return;
 	}
 	// else if(self.state == DW_D2_REST && time >= self.pain_finished)
-	t1 = self->state == G->AID_LAVA_NAILS_;
+	t1 = self->state == qk::DW_D2_REST;
 	if (QI (t1))
 	{
 		t2 = QI (G->time >= self->pain_finished);
@@ -1407,7 +1408,7 @@ void DW_D2_FightBox (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_D2_FightBox);
 	// e.solid = SOLID_BBOX;
-	e.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	e.set (&qfields::solid, qk::SOLID_BBOX);
 	// setsize(e, '-144 -144 -144', '144 144 144');
 	bi::setsize (e, glm::vec3 (-144.0f, -144.0f, -144.0f), glm::vec3 (144.0f, 144.0f, 144.0f));
 	// };
@@ -1441,7 +1442,7 @@ void dw_d2_intro (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_d2_intro);
 	// if(self.state != DW_D2_DORMANT) { return; }
-	if (self->state != G->cVR_OffHand)
+	if (self->state != qk::DW_D2_DORMANT)
 	{
 		return;
 	}
@@ -1462,7 +1463,7 @@ void dw_d2_intro (Ent self)
 	// DW_Boom(self.origin);
 	qc::DW_Boom (self->origin);
 	// self.state = DW_D2_INTRO;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::DW_D2_INTRO);
 	// self.think = dw_d2_wake;
 	self.set (&qfields::think, G->dw_d2_wake);
 	// self.nextthink = time + 2;
@@ -1505,13 +1506,13 @@ float dw_d2_survive ()
 	// self.avelocity = '0 0 0';
 	self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.state = DW_D2_SHIELD;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::DW_D2_SHIELD);
 	// self.dw_r0 = time;
 	self.set (&qfields::dw_r0, G->time);
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // dwell/dw_bosses.qc:508
@@ -1575,9 +1576,9 @@ void dw_d2_die ()
 	// dprint("dwboss: d2boss died\n");
 	bi::dprint (qstr::dwboss_d2boss_died_nl);
 	// sound(self, CHAN_VOICE, "d2boss/death.wav", 1, ATTN_NONE);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::d2boss_death_wav, 1.0f, G->cVR_OffHand);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::d2boss_death_wav, 1.0f, qk::ATTN_NONE);
 	// self.state = DW_D2_DYING;
-	game::self ().set (&qfields::state, G->VR_GRAB_GRENADE_POUCH_);
+	game::self ().set (&qfields::state, qk::DW_D2_DYING);
 	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, 0.0f);
 	// self.velocity = '0 0 0';
@@ -1589,7 +1590,7 @@ void dw_d2_die ()
 	// setmodel(self.dw_child, "");
 	bi::setmodel (E (G->self)->dw_child, qstr::empty);
 	// DW_Seq(16, 80, DW_AI_NONE, 0, dw_d2_deathev, dw_d2_dead);
-	qc::DW_Seq (16.0f, 80.0f, G->cVR_OffHand, 0.0f, G->dw_d2_deathev, G->dw_d2_dead);
+	qc::DW_Seq (16.0f, 80.0f, qk::DW_AI_NONE, 0.0f, G->dw_d2_deathev, G->dw_d2_dead);
 	// };
 }
 
@@ -1649,7 +1650,7 @@ void dw_monster_d2boss (Ent self)
 	// sh.classname = "dw_d2_shield";
 	Ent (sh).set (&qfields::classname, qstr::dw_d2_shield);
 	// sh.movetype = MOVETYPE_NOCLIP;
-	Ent (sh).set (&qfields::movetype, G->FL_CLIENT_);
+	Ent (sh).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// sh.owner = self;
 	Ent (sh).set (&qfields::owner, self);
 	// setorigin(sh, self.origin);
@@ -1659,7 +1660,7 @@ void dw_monster_d2boss (Ent self)
 	// self.classname = "monster_d2boss";
 	self.set (&qfields::classname, qstr::monster_d2boss);
 	// self.dw_mon = DW_MON_D2BOSS;
-	self.set (&qfields::dw_mon, G->AID_LAVA_NAILS_);
+	self.set (&qfields::dw_mon, qk::DW_MON_D2BOSS);
 	// self.health = self.cu_strength > 0 ? self.cu_strength : 1000;
 	if (self->cu_strength > 0.0f)
 	{
@@ -1695,7 +1696,7 @@ void dw_monster_d2boss (Ent self)
 	// self.fixangle = 0;
 	self.set (&qfields::fixangle, 0.0f);
 	// self.flags = self.flags | FL_MONSTER;
-	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// monster_add_to_counter();
@@ -1705,7 +1706,7 @@ void dw_monster_d2boss (Ent self)
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.movetype = MOVETYPE_NOCLIP;
-	self.set (&qfields::movetype, G->FL_CLIENT_);
+	self.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// setmodel(self, "progs/mon_d2boss.mdl");
 	bi::setmodel (self, qstr::progs_mon_d2boss_mdl);
 	// setsize(self, '0 0 0', '0 0 0');
@@ -1752,7 +1753,7 @@ void dw_killboss_use (Ent self)
 	// dprint("dwboss: d2boss marked\n");
 	bi::dprint (qstr::dwboss_d2boss_marked_nl);
 	// b.dw_marked = TRUE;
-	Ent (b).set (&qfields::dw_marked, G->TRUE_);
+	Ent (b).set (&qfields::dw_marked, 1.0f);
 	// b.health = 666;
 	Ent (b).set (&qfields::health, 666.0f);
 	// };
@@ -1792,7 +1793,7 @@ void DW_HellHit (Ent victim, Ent inflictor, Ent attacker, float dmg)
 	// T_Damage(victim, inflictor, attacker, dmg);
 	qc::T_Damage (victim, inflictor, attacker, dmg);
 	// if(victim.flags & FL_CLIENT) { victim.velocity = keep; }
-	if ((float)((int)E (victim)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (victim)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		victim.set (&qfields::velocity, keep);
 	}
@@ -1832,7 +1833,7 @@ void dw_hb_resume (Ent self)
 	// self.velocity = self.dw_vel;
 	self.set (&qfields::velocity, self->dw_vel);
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);
-	t0 = QI (self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_));
+	t0 = QI (self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	self.set (&qfields::flags, QF (t0));
 	// self.think = dw_hb_fade;
 	self.set (&qfields::think, G->dw_hb_fade);
@@ -1851,7 +1852,7 @@ void dw_hb_touch ()
 	int ternary = I (77500); // (read before written on a path: the VM's slot)
 	int ternary_77501;
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	if (bi::pointcontents (E (G->self)->origin) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_SKY)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -1859,12 +1860,12 @@ void dw_hb_touch ()
 		return;
 	}
 	// if(other.solid == SOLID_TRIGGER || other.solid == SOLID_NOT) { return; } // (another shot overlapping it: a trigger)
-	if (E (G->other)->solid == G->TRUE_ || E (G->other)->solid == G->cVR_OffHand)
+	if (E (G->other)->solid == qk::SOLID_TRIGGER || E (G->other)->solid == qk::SOLID_NOT)
 	{
 		return;
 	}
 	// float batted = self.owner.flags & FL_CLIENT;    if(other.takedamage && (batted ? other != self.owner : other.flags & FL_CLIENT))
-	batted = (float)((int)E (E (G->self)->owner)->flags & (int)G->FL_CLIENT_);
+	batted = (float)((int)E (E (G->self)->owner)->flags & (int)qk::FL_CLIENT);
 	t0 = E (G->other)->takedamage;
 	t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -1877,7 +1878,7 @@ void dw_hb_touch ()
 		else
 		{
 			t1 = E (G->other)->flags;
-			ternary = QI ((float)((int)t1 & (int)G->FL_CLIENT_));
+			ternary = QI ((float)((int)t1 & (int)qk::FL_CLIENT));
 		}
 	}
 	if (t0 && QF (ternary))
@@ -1898,7 +1899,7 @@ void dw_hb_touch ()
 		return;
 	}
 	// if(!batted && (other.flags & FL_MONSTER))
-	if (!batted && (float)((int)E (G->other)->flags & (int)G->FL_MONSTER_))
+	if (!batted && (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER))
 	{
 		// self.owner = other;
 		game::self ().set (&qfields::owner, G->other);
@@ -1930,11 +1931,11 @@ Ent DW_HellShot (Ent self, glm::vec3 org, glm::vec3 dir, float spd, float hurt, 
 	// b.dw_shooter = self.owner;
 	Ent (b).set (&qfields::dw_shooter, self->owner);
 	// b.vr_foeshot = TRUE;
-	Ent (b).set (&qfields::vr_foeshot, G->TRUE_);
+	Ent (b).set (&qfields::vr_foeshot, 1.0f);
 	// b.movetype = MOVETYPE_FLYMISSILE;
-	Ent (b).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	Ent (b).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	// b.solid = SOLID_TRIGGER; // (it hits what it flies into, never another of its kind: they start together)
-	Ent (b).set (&qfields::solid, G->TRUE_);
+	Ent (b).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// setmodel(b, DW_HELL_MDL);
 	bi::setmodel (Ent (b), Str (G->DW_HELL_MDL_));
 	// setsize(b, '0 0 0', '0 0 0');
@@ -1977,7 +1978,7 @@ Ent DW_HellPiece (Ent self, glm::vec3 org)
 	// b.owner = self;
 	Ent (b).set (&qfields::owner, self);
 	// b.movetype = MOVETYPE_NOCLIP;
-	Ent (b).set (&qfields::movetype, G->FL_CLIENT_);
+	Ent (b).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// setmodel(b, DW_HELL_MDL);
 	bi::setmodel (Ent (b), Str (G->DW_HELL_MDL_));
 	// setsize(b, '0 0 0', '0 0 0');
@@ -2164,8 +2165,8 @@ void dw_hell_tick ()
 	// self.nextthink = time + max(r.cycle, 0.05);
 	game::self ().set (&qfields::nextthink, G->time + qbi::max_ (v1.z, 0.0500000007f));
 	// if(r.kind == DW_HK_LINE || r.kind == DW_HK_TWOLINES || r.kind == DW_HK_BARRAGE)
-	t0 = (v0.y == G->TRUE_) || (v0.y == G->VR_ATT_DAGGER_);
-	t3 = QI (v0.y == G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	t0 = (v0.y == qk::DW_HK_LINE) || (v0.y == qk::DW_HK_TWOLINES);
+	t3 = QI (v0.y == qk::DW_HK_BARRAGE);
 	if (t0 || QF (t3))
 	{
 		// if(self.cnt < 1 || self.enemy.health <= 0)
@@ -2192,12 +2193,12 @@ void dw_hell_tick ()
 		}
 		at = ternary;
 		// if(r.kind == DW_HK_LINE) { DW_HellShot(self.origin, at - self.origin, r.speed, r.dmg, r.life); }
-		if (v0.y == G->TRUE_)
+		if (v0.y == qk::DW_HK_LINE)
 		{
 			qc::DW_HellShot (game::self (), E (G->self)->origin, at - E (G->self)->origin, v2.z, r_dmg, v2.x);
 			// else if(r.kind == DW_HK_TWOLINES)
 		}
-		else if (v0.y == G->VR_ATT_DAGGER_)
+		else if (v0.y == qk::DW_HK_TWOLINES)
 		{
 			// makevectors('0 1 0' * vectoyaw(at - self.origin));
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * bi::vectoyaw (at - E (G->self)->origin));
@@ -2216,7 +2217,7 @@ void dw_hell_tick ()
 			// traceline(spot + '0 0 64', spot - '0 0 1024', TRUE, self.enemy);
 			bi::traceline (spot + glm::vec3 (0.0f, 0.0f, 64.0f),
 			               spot - glm::vec3 (0.0f, 0.0f, 1024.0f),
-			               G->TRUE_,
+			               1.0f,
 			               E (G->self)->enemy);
 			// entity m = DW_SwarmShot(self.origin, trace_endpos, r.dmg, r.speed);
 			m = qc::DW_SwarmShot (game::self (), E (G->self)->origin, G->trace_endpos, r_dmg, v2.z).ofs ();
@@ -2282,7 +2283,7 @@ void dw_hell_tick ()
 		return;
 	}
 	// if(r.kind == DW_HK_SPIRAL)
-	if (v0.y == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (v0.y == qk::DW_HK_SPIRAL)
 	{
 		// if(self.cnt < 1)
 		if (E (G->self)->cnt < 1.0f)
@@ -2321,7 +2322,7 @@ void dw_hell_tick ()
 	// float e = time - self.dw_r0;
 	e = G->time - E (G->self)->dw_r0;
 	// if(r.kind == DW_HK_WHEEL)
-	if (v0.y == G->AID_LAVA_NAILS_)
+	if (v0.y == qk::DW_HK_WHEEL)
 	{
 		// if(!self.lip) // (its start: drifting off, its shots out)
 		if (!QI (E (G->self)->lip))
@@ -2329,7 +2330,7 @@ void dw_hell_tick ()
 			// self.lip = r.a * 100;
 			game::self ().set (&qfields::lip, v0.z * 100.0f);
 			// self.movetype = MOVETYPE_NOCLIP;
-			game::self ().set (&qfields::movetype, G->FL_CLIENT_);
+			game::self ().set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 			// self.velocity = DW_Yaw(random() * 360) * r.speed;
 			v3 = qc::DW_Yaw (qbi::random () * 360.0f) * v2.z;
 			game::self ().set (&qfields::velocity, v3);
@@ -2511,8 +2512,8 @@ void DW_HellStart (Ent self, float row)
 	r_dmg = t1;
 	r_flag = t2;
 	// float each = r.kind == DW_HK_LINE || r.kind == DW_HK_TWOLINES || r.kind == DW_HK_BARRAGE;
-	t0 = (v0.y == G->TRUE_) || (v0.y == G->VR_ATT_DAGGER_);
-	t3 = v0.y == G->QVR_HS_RIGHT_HIP_HOLSTER_;
+	t0 = (v0.y == qk::DW_HK_LINE) || (v0.y == qk::DW_HK_TWOLINES);
+	t3 = v0.y == qk::DW_HK_BARRAGE;
 	each = t0 || t3;
 	// entity p = each ? find(world, classname, "player") : world;
 	if (each != 0.0f)
@@ -2532,7 +2533,7 @@ void DW_HellStart (Ent self, float row)
 		t0 = !each;
 		if (!QI (t0))
 		{
-			t3 = E (p)->health > 0.0f && E (p)->deadflag == G->cVR_OffHand;
+			t3 = E (p)->health > 0.0f && E (p)->deadflag == qk::DEAD_NO;
 		}
 		if (t0 || t3)
 		{
@@ -2555,7 +2556,7 @@ void DW_HellStart (Ent self, float row)
 			// t.count = r.a;
 			Ent (t).set (&qfields::count, v0.z);
 			// if(r.kind == DW_HK_SPIRAL) // (its steps round from a to b, Dwell's count)
-			if (v0.y == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+			if (v0.y == qk::DW_HK_SPIRAL)
 			{
 				// t.cnt = r.flag ? (r.b > r.a ? r.b - r.a : 48 - r.a + r.b) : (r.a < r.b ? r.a + 48 - r.b : r.a - r.b);
 				if (r_flag != 0.0f)
@@ -2629,7 +2630,7 @@ void dw_bullethell_use (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->SVC_FOUNDSECRET_))
+		if (!(i < qk::DW_HELL_N))
 			break;
 		// dw_hell_row r = DW_HELL[i];
 		t0 = i * 11.0f;

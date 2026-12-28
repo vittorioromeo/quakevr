@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_armedgrunt.h"
@@ -264,16 +265,11 @@ void VR_TD_Frame ()
 	if (G->vr_et_s == 10.0f)
 	{
 		// if(vr_td_case >= VR_TD_CASES)
-		if (G->vr_td_case >= G->QVR_PARTICLE_PRESET_BATTERYSMOKE_)
+		if (G->vr_td_case >= qk::VR_TD_CASES)
 		{
 			// VR_TD_CASES, vr_td_gibs));
 			qc::VR_Test_Print (game::Str (QI (
-			    bi::sprintf (qstr::s_thrown_blades_at_g_m,
-			                 G->vr_test_tag,
-			                 G->vr_td_speed,
-			                 G->vr_td_killed,
-			                 G->QVR_PARTICLE_PRESET_BATTERYSMOKE_,
-			                 G->vr_td_gibs)
+			    bi::sprintf (qstr::s_thrown_blades_at_g_m, G->vr_test_tag, G->vr_td_speed, G->vr_td_killed, qk::VR_TD_CASES, G->vr_td_gibs)
 			        .bits ())));
 			// vr_td_otherstuck, vr_td_blunt));
 			qc::VR_Test_Print (game::Str (QI (
@@ -294,18 +290,18 @@ void VR_TD_Frame ()
 			t0 = G->vr_td_otherstuck == 0.0f;
 			if (QI (t0))
 			{
-				t1 = G->vr_td_blunt == (G->QVR_PARTICLE_PRESET_BATTERYSMOKE_ - G->vr_td_ptn);
+				t1 = G->vr_td_blunt == (qk::VR_TD_CASES - G->vr_td_ptn);
 			}
 			t0 = t0 && t1;
 			// sprintf("flat and handle first throws struck as blunt blows (%g of %g; %g stuck)", vr_td_blunt, VR_TD_CASES - vr_td_ptn, vr_td_otherstuck));
 			bi::sprintf (qstr::flat_and_handle_first_throws_struck,
 			             G->vr_td_blunt,
-			             G->QVR_PARTICLE_PRESET_BATTERYSMOKE_ - G->vr_td_ptn,
+			             qk::VR_TD_CASES - G->vr_td_ptn,
 			             G->vr_td_otherstuck);
 			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(vr_td_killed >= 8, sprintf("hard throws kill (%g of %g bodies)", vr_td_killed, VR_TD_CASES));
 			t0 = G->vr_td_killed >= 8.0f;
-			bi::sprintf (qstr::hard_throws_kill_g_of_g, G->vr_td_killed, G->QVR_PARTICLE_PRESET_BATTERYSMOKE_);
+			bi::sprintf (qstr::hard_throws_kill_g_of_g, G->vr_td_killed, qk::VR_TD_CASES);
 			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(vr_td_floated == 0, sprintf("no blade left floating off the body it killed (%g)", vr_td_floated));
 			t0 = G->vr_td_floated == 0.0f;
@@ -379,7 +375,7 @@ void VR_TD_Frame ()
 		t0 = qc::VR_TD_Dagger (G->vr_td_case) != 0.0f;
 		if (QI (t0))
 		{
-			t0 = qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
+			t0 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 			ternary = t0;
 		}
 		else
@@ -388,7 +384,7 @@ void VR_TD_Frame ()
 		}
 		G->vr_et_flags = ternary;
 		// vr_et_w = VR_ET_ThrowSword(WID_SWORD, at - go * VR_TD_FROM, go, line, TRUE);
-		G->vr_et_w = qc::VR_ET_ThrowSword (game::self (), 13.0f, at - (go * G->VR_TD_FROM_), go, line, G->TRUE_);
+		G->vr_et_w = qc::VR_ET_ThrowSword (game::self (), 13.0f, at - (go * qk::VR_TD_FROM), go, line, 1.0f);
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vr_et_w.velocity = go * (vr_td_speed * VRMetersToUnits());
@@ -410,7 +406,7 @@ void VR_TD_Frame ()
 		t1 = t0 != 0.0f;
 		if (!QI (t1))
 		{
-			t1 = (E (w)->throwhit == G->TRUE_) && (t > 0.200000003f);
+			t1 = (E (w)->throwhit == qk::QVR_THROWHIT_HIT) && (t > 0.200000003f);
 		}
 		if (t0 || t1)
 		{
@@ -419,7 +415,7 @@ void VR_TD_Frame ()
 			t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
-				t1 = E (w)->vr_stick_embed == G->TRUE_;
+				t1 = E (w)->vr_stick_embed == qk::AXESTICK_POINT;
 			}
 			G->vr_td_stuck = t0 && t1;
 			// vr_td_d0 = vr_td_stuck ? VR_TD_Off(w, m) : 0;
@@ -453,7 +449,7 @@ void VR_TD_Frame ()
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = E (w)->movetype == G->cVR_OffHand;
+			t1 = E (w)->movetype == qk::MOVETYPE_NONE;
 		}
 		if (t0 && t1)
 		{
@@ -476,7 +472,7 @@ void VR_TD_Frame ()
 				// vr_td_drift = max(vr_td_drift, off);
 				G->vr_td_drift = qbi::max_ (G->vr_td_drift, off);
 				// vr_td_floatcount = vr_td_floatcount + (off > VR_TD_DRIFT);
-				G->vr_td_floatcount = G->vr_td_floatcount + (off > G->IID_NAILS_);
+				G->vr_td_floatcount = G->vr_td_floatcount + (off > qk::VR_TD_DRIFT);
 				// if(cvar_hget(cvarh_developer) && (floor(t * 4) != floor((t - frametime) * 4)))
 			}
 		}
@@ -502,12 +498,12 @@ void VR_TD_Frame ()
 			                         v0,
 			                         QV (OFS_RETURN),
 			                         E (m)->health,
-			                         (float)((int)E (m)->flags & (int)G->FL_MONSTER_)));
+			                         (float)((int)E (m)->flags & (int)qk::FL_MONSTER)));
 			// dprint(sprintf(" blade %v, kind %g, movetype %g\n", w.origin, w.vr_stick_kind, w.movetype));
 			bi::dprint (bi::sprintf (qstr::blade_v_kind_g_movetype_g, E (w)->origin, E (w)->vr_stick_kind, E (w)->movetype));
 		}
 		// if(t < VR_TD_WATCH)
-		if (t < G->VR_ATT_DAGGER_)
+		if (t < qk::VR_TD_WATCH)
 		{
 			// return;
 			return;

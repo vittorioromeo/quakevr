@@ -16,15 +16,7 @@ struct qgv_vr_foegrab_throw
 	float killed_monsters; // 42
 	int _43[16];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[74];
-	float IID_CELLS_; // 697
-	int _698[1932];
+	int _62[2568];
 	float cvarh_vr_foegrab_necksnap_tough; // 2630
 	int _2631[5];
 	float cvarh_vr_foegrab_throw_hurt; // 2636

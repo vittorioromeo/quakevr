@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_util.h"
@@ -98,10 +99,10 @@ float VR_FBT_Dist (float xCase)
 	t0 = qbi::floor (xCase / 4.0f) * 4.0f;
 	d = xCase - t0;
 	// if(xCase >= VR_FBT_POP)
-	if (xCase >= G->SVC_FOUNDSECRET_)
+	if (xCase >= qk::VR_FBT_POP)
 	{
 		// d = xCase - VR_FBT_POP;
-		d = xCase - G->SVC_FOUNDSECRET_;
+		d = xCase - qk::VR_FBT_POP;
 		// return d == 0 ? 30 : (d == 1 ? 12 : 4);
 		if (d == 0.0f)
 		{
@@ -120,7 +121,7 @@ float VR_FBT_Dist (float xCase)
 		return ternary;
 	}
 	// if(xCase >= VR_FBT_CROUCH)
-	if (xCase >= G->IID_NAILS_)
+	if (xCase >= qk::VR_FBT_CROUCH)
 	{
 		// if(d == 0) { return 20; }
 		if (d == 0.0f)
@@ -192,7 +193,7 @@ Str VR_FBT_Name (float xCase)
 	// float g = VR_FBT_Gun(xCase);
 	g_ = qc::VR_FBT_Gun (xCase);
 	// if(xCase >= VR_FBT_POP)
-	if (xCase >= G->SVC_FOUNDSECRET_)
+	if (xCase >= qk::VR_FBT_POP)
 	{
 		// return sprintf("crouched by a corpse, a limb popped, %g units", VR_FBT_Dist(xCase));
 		F (OFS_RETURN) = qc::VR_FBT_Dist (xCase);
@@ -205,7 +206,7 @@ Str VR_FBT_Name (float xCase)
 	}
 	else
 	{
-		if (xCase >= G->IID_NAILS_)
+		if (xCase >= qk::VR_FBT_CROUCH)
 		{
 			ternary_77502 = qstr::crouched_over_a_corpse_ragdoll.id ();
 		}
@@ -312,7 +313,7 @@ void VR_FBT_Stand (Ent p, float xDist)
 		mid = onBone;
 	}
 	// vector onLimb = vr_fbt_case >= VR_FBT_POP ? limbplace(vr_fbt_m, vr_fbt_bone, 3) : '0 0 0';
-	if (G->vr_fbt_case >= G->SVC_FOUNDSECRET_)
+	if (G->vr_fbt_case >= qk::VR_FBT_POP)
 	{
 		v0 = bi::limbplace (G->vr_fbt_m, G->vr_fbt_bone, 3.0f);
 		ternary = v0;
@@ -329,7 +330,7 @@ void VR_FBT_Stand (Ent p, float xDist)
 		mid = onLimb;
 	}
 	// vector at = mid - vr_fbt_fw * (vr_fbt_case >= VR_FBT_CROUCH ? xDist : xDist + 16);
-	if (G->vr_fbt_case >= G->IID_NAILS_)
+	if (G->vr_fbt_case >= qk::VR_FBT_CROUCH)
 	{
 		ternary_77516 = xDist;
 	}
@@ -363,7 +364,7 @@ void VR_FBT_Stand (Ent p, float xDist)
 	// p.v_angle = a;
 	p.set (&qfields::v_angle, a);
 	// p.fixangle = TRUE;
-	p.set (&qfields::fixangle, G->TRUE_);
+	p.set (&qfields::fixangle, 1.0f);
 	// };
 }
 
@@ -374,7 +375,7 @@ void VR_FBT_Begin (Ent p)
 	const FnFrame frame (fnum::VR_FBT_Begin);
 	float t0, t1, t2;
 	// VR_Test_BeginFlags("flatblood", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::flatblood, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::flatblood, qk::VR_TEST_LOUD);
 	// if(!VR_FlatPlay(p))
 	t0 = qc::VR_FlatPlay (p);
 	if (!QI (t0))
@@ -387,7 +388,7 @@ void VR_FBT_Begin (Ent p)
 	// vr_fbt_case = 0;
 	G->vr_fbt_case = 0.0f;
 	// vr_fbt_quick = FALSE;
-	G->vr_fbt_quick = G->cVR_OffHand;
+	G->vr_fbt_quick = 0.0f;
 	// vr_fbt_home = p.origin;
 	G->vr_fbt_home = E (p)->origin;
 	// makevectors('0 1 0' * p.v_angle_y);
@@ -441,7 +442,7 @@ void VR_FlatBloodTest_Frame ()
 				// vr_fbt_quick = ask - 1; // (5: the limb pops, crouched by a corpse; 6: and he steps 3 units 4 frames after; 7: shot)
 				G->vr_fbt_quick = ask - 1.0f;
 				// vr_fbt_case = VR_FBT_POP;
-				G->vr_fbt_case = G->SVC_FOUNDSECRET_;
+				G->vr_fbt_case = qk::VR_FBT_POP;
 				// return;
 				return;
 			}
@@ -468,12 +469,12 @@ void VR_FlatBloodTest_Frame ()
 	// vr_fbt_frames = vr_fbt_frames + 1;
 	G->vr_fbt_frames = G->vr_fbt_frames + 1.0f;
 	// if(vr_fbt_frames > VR_FBT_GIVEUP)
-	if (G->vr_fbt_frames > G->VR_FBT_GIVEUP_)
+	if (G->vr_fbt_frames > qk::VR_FBT_GIVEUP)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out in state %g (%s)", vr_fbt_s, VR_FBT_Name(vr_fbt_case)));
 		I (OFS_RETURN) = qc::VR_FBT_Name (G->vr_fbt_case).id ();
 		bi::sprintf (qstr::timed_out_in_state_g_s, G->vr_fbt_s, F (OFS_RETURN));
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// VR_FBT_Finish();
 		qc::VR_FBT_Finish ();
 		// return;
@@ -493,7 +494,7 @@ void VR_FlatBloodTest_Frame ()
 		}
 		else
 		{
-			ternary = G->SVC_FOUNDSECRET_;
+			ternary = 28.0f;
 		}
 		if (G->vr_fbt_case >= ternary)
 		{
@@ -517,7 +518,7 @@ void VR_FlatBloodTest_Frame ()
 		if (G->vr_fbt_m == G->world)
 		{
 			// VR_Test_Check(FALSE, "a grunt spawned");
-			qc::VR_Test_Check (G->cVR_OffHand, qstr::a_grunt_spawned);
+			qc::VR_Test_Check (0.0f, qstr::a_grunt_spawned);
 			// VR_FBT_Finish();
 			qc::VR_FBT_Finish ();
 			// return;
@@ -529,13 +530,13 @@ void VR_FlatBloodTest_Frame ()
 		qc::VR_WeaponUtil_EntAddWeapon (Ent (p), qc::VR_FBT_Gun (G->vr_fbt_case));
 		// VRGiveEntWeapon(p, cVR_MainHand, VR_FBT_Gun(vr_fbt_case), 0, 50);
 		F (OFS_RETURN) = qc::VR_FBT_Gun (G->vr_fbt_case);
-		qc::VRGiveEntWeapon (Ent (p), G->TRUE_, F (OFS_RETURN), 0.0f, 50.0f);
+		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, F (OFS_RETURN), 0.0f, 50.0f);
 		// p.ammo_shells = 100;
 		Ent (p).set (&qfields::ammo_shells, 100.0f);
 		// p.ammo_nails = 200;
 		Ent (p).set (&qfields::ammo_nails, 200.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 		// self = oldself;
 		G->self = Ent (oldself);
 		// VR_FBT_To(1);
@@ -606,12 +607,12 @@ void VR_FlatBloodTest_Frame ()
 	if (G->vr_fbt_s == 3.0f)
 	{
 		// float crouch = vr_fbt_case >= VR_FBT_CROUCH;
-		crouch = G->vr_fbt_case >= G->IID_NAILS_;
+		crouch = G->vr_fbt_case >= qk::VR_FBT_CROUCH;
 		// if(crouch && vr_fbt_frames == 1)
 		if (crouch && (G->vr_fbt_frames == 1.0f))
 		{
 			// vr_fbt_bone = vr_fbt_case >= VR_FBT_POP ? VR_Limb_TestBone(vr_fbt_m) : 0;
-			if (G->vr_fbt_case >= G->SVC_FOUNDSECRET_)
+			if (G->vr_fbt_case >= qk::VR_FBT_POP)
 			{
 				t0 = qc::VR_Limb_TestBone (G->vr_fbt_m);
 				ternary_77509 = t0;
@@ -675,11 +676,11 @@ void VR_FlatBloodTest_Frame ()
 		// vr_fbt_drawn0 = cvar_hget(cvarh_vr_blood_tally_drawn);
 		G->vr_fbt_drawn0 = qbi::cvar_hget (G->cvarh_vr_blood_tally_drawn);
 		// vr_fbt_clip0 = VRGetEntWeaponInst(p, cVR_MainHand).wi_clip + p.ammo_shells * 1000 + p.ammo_nails * 1000000;
-		t0 = E (qc::VRGetEntWeaponInst (Ent (p), G->TRUE_))->wi_clip;
+		t0 = E (qc::VRGetEntWeaponInst (Ent (p), qk::cVR_MainHand))->wi_clip;
 		t0 = t0 + (E (p)->ammo_shells * 1000.0f);
 		G->vr_fbt_clip0 = t0 + (E (p)->ammo_nails * 1000000.0f);
 		// if(vr_fbt_case >= VR_FBT_POP)
-		if (G->vr_fbt_case >= G->SVC_FOUNDSECRET_)
+		if (G->vr_fbt_case >= qk::VR_FBT_POP)
 		{
 			// vr_fbt_pops0 = vr_limb_pops;
 			G->vr_fbt_pops0 = G->vr_limb_pops;
@@ -722,17 +723,17 @@ void VR_FlatBloodTest_Frame ()
 		// if(g == WID_SHOTGUN) { W_FireShotgun(cVR_MainHand); }
 		if (g_ == 4.0f)
 		{
-			qc::W_FireShotgun (G->TRUE_);
+			qc::W_FireShotgun (qk::cVR_MainHand);
 			// else if(g == WID_SUPER_SHOTGUN) { W_FireSuperShotgun(cVR_MainHand); }
 		}
 		else if (g_ == 5.0f)
 		{
-			qc::W_FireSuperShotgun (G->TRUE_);
+			qc::W_FireSuperShotgun (qk::cVR_MainHand);
 			// else { W_FireSpikes(cVR_MainHand, 0); }
 		}
 		else
 		{
-			qc::W_FireSpikes (G->TRUE_, 0.0f);
+			qc::W_FireSpikes (qk::cVR_MainHand, 0.0f);
 			// self = oldself;
 		}
 		G->self = Ent (oldself);
@@ -759,7 +760,7 @@ void VR_FlatBloodTest_Frame ()
 	if (G->vr_fbt_s == 5.0f)
 	{
 		// if(((vr_fbt_quick == 2 && vr_fbt_case >= VR_FBT_CROUCH) || vr_fbt_quick == 3) && vr_fbt_frames == 4)
-		t0 = (G->vr_fbt_quick == 2.0f) && (G->vr_fbt_case >= G->IID_NAILS_);
+		t0 = (G->vr_fbt_quick == 2.0f) && (G->vr_fbt_case >= qk::VR_FBT_CROUCH);
 		t0 = t0 || (G->vr_fbt_quick == 3.0f);
 		t1 = G->vr_fbt_frames == 4.0f;
 		if (t0 && t1)
@@ -801,7 +802,7 @@ void VR_FlatBloodTest_Frame ()
 			G->vr_fbt_ref_sg_sent = sent;
 		}
 		// if(vr_fbt_case >= VR_FBT_CROUCH)
-		if (G->vr_fbt_case >= G->IID_NAILS_)
+		if (G->vr_fbt_case >= qk::VR_FBT_CROUCH)
 		{
 			// localcmd("-flatcrouch\n");
 			bi::localcmd (qstr::flatcrouch_nl_2);
@@ -879,13 +880,13 @@ void VR_FlatBloodTest_Frame ()
 		if ((G->vr_fbt_quick == 3.0f) && (G->vr_fbt_case == 4.0f))
 		{
 			// vr_fbt_case = VR_FBT_CASES; // (4: the grunt's shotgun shots alone)
-			G->vr_fbt_case = G->SVC_FOUNDSECRET_;
+			G->vr_fbt_case = qk::VR_FBT_CASES;
 		}
 		// if(vr_fbt_quick && vr_fbt_quick != 3 && vr_fbt_case == 13)
 		if ((G->vr_fbt_quick && (G->vr_fbt_quick != 3.0f)) && (G->vr_fbt_case == 13.0f))
 		{
 			// vr_fbt_case = VR_FBT_CROUCH;
-			G->vr_fbt_case = G->IID_NAILS_;
+			G->vr_fbt_case = qk::VR_FBT_CROUCH;
 		}
 		// VR_FBT_To(0);
 		qc::VR_FBT_To (0.0f);
@@ -921,7 +922,7 @@ void VR_FlatBloodTest_Frame ()
 				// VR_Test_Check(FALSE, sprintf("%s: the limb popped by 8 shots", VR_FBT_Name(vr_fbt_case)));
 				I (OFS_RETURN) = qc::VR_FBT_Name (G->vr_fbt_case).id ();
 				bi::sprintf (qstr::s_the_limb_popped_by_8, F (OFS_RETURN));
-				qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+				qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 				// localcmd("-flatcrouch\n");
 				bi::localcmd (qstr::flatcrouch_nl_2);
 				// vr_fbt_case = vr_fbt_case + 1;

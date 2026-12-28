@@ -12,37 +12,13 @@ struct qgv_ad_ad_mon_knight
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[65];
-	float IID_ANTIGRAV_; // 704
-	int _705[3533];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[2167];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[11188];
-	float VR_TD_FROM_; // 17595
-	int _17596[6297];
+	int _634[23259];
 	game::Str ad_string_null; // 23893
 	int _23894[130];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[1066];
-	float ad_CG_KNIGHT; // 25091
-	int _25092[1];
-	float ad_CG_STONE; // 25093
-	int _25094[21];
-	float ad_CT_MONKNIGHT; // 25115
-	int _25116[3133];
+	int _24025[4224];
 	game::Fn ad_knight_statue; // 28249
 	int _28250[181];
 	game::Fn ad_knight_walk1; // 28431

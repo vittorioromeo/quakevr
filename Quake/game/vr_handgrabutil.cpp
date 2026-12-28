@@ -1,6 +1,7 @@
 // vr_handgrabutil.cpp -- the game code of QuakeC's vr_handgrabutil.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_util.h"
@@ -101,9 +102,9 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 	// &xEntPlayer.offhand_lastreleasetime
 	t9 = QCPP_ADDRESS (xEntPlayer, fld::offhand_lastreleasetime, 85481);
 	// );
-	qc::VR_HandGrabUtil_Impl_UpdateStateForHand (float (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)G->VR_ATT_DAGGER_))),
-	                                             float (!(!(float)((int)E (xEntPlayer)->vrbits0 &
-	                                                               (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))),
+	qc::VR_HandGrabUtil_Impl_UpdateStateForHand (float (!(!(float)((int)E (xEntPlayer)->vrbits0 &
+	                                                               (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))),
+	                                             float (!(!(float)((int)E (xEntPlayer)->vrbits0 & 4))),
 	                                             t8,
 	                                             t9);
 	// VRGetMainHandGrabbingBit(xEntPlayer),
@@ -113,22 +114,22 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 	// &xEntPlayer.mainhand_lastreleasetime
 	t15 = QCPP_ADDRESS (xEntPlayer, fld::mainhand_lastreleasetime, 85496);
 	// );
-	qc::VR_HandGrabUtil_Impl_UpdateStateForHand (float (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)G->FL_CLIENT_))),
-	                                             float (!(!(float)((int)E (xEntPlayer)->vrbits0 &
-	                                                               (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_))),
+	qc::VR_HandGrabUtil_Impl_UpdateStateForHand (float (!(!(float)((int)E (xEntPlayer)->vrbits0 &
+	                                                               (int)qk::QVR_VRBITS0_MAINHAND_GRABBING))),
+	                                             float (!(!(float)((int)E (xEntPlayer)->vrbits0 & 16))),
 	                                             t14,
 	                                             t15);
 	// if(cvar_hget(cvarh_vr_debug_carry) >= 2 && VRGetMainHandGrabbingBit(xEntPlayer) != VRGetMainHandPrevGrabbingBit(xEntPlayer))
 	t9 = QI (qbi::cvar_hget (G->cvarh_vr_debug_carry) >= 2.0f);
 	if (t9)
 	{
-		t16 = (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)G->FL_CLIENT_))) !=
-		      (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)));
+		t16 = (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING))) !=
+		      (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_PREVGRABBING)));
 	}
 	if (QF (t9) && t16)
 	{
 		// VRGetMainHandGrabbingBit(xEntPlayer) ? "pressed" : "let go", time));
-		if (!((!(float)((int)E (xEntPlayer)->vrbits0 & (int)G->FL_CLIENT_)) != 0.0f))
+		if (!((!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING)) != 0.0f))
 		{
 			ternary = qstr::pressed.id ();
 		}
@@ -140,11 +141,11 @@ void VR_HandGrabUtil_UpdateState (game::Ent xEntPlayer)
 	}
 	// if(cvar_hget(cvarh_vr_debug_carry) >= 2 && VRGetOffHandGrabbingBit(xEntPlayer) != VRGetOffHandPrevGrabbingBit(xEntPlayer))
 	if (qbi::cvar_hget (G->cvarh_vr_debug_carry) >= 2.0f &&
-	    (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)G->VR_ATT_DAGGER_))) !=
-	        (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))))
+	    (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) !=
+	        (!(!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_PREVGRABBING))))
 	{
 		// VRGetOffHandGrabbingBit(xEntPlayer) ? "pressed" : "let go", time));
-		if (!((!(float)((int)E (xEntPlayer)->vrbits0 & (int)G->VR_ATT_DAGGER_)) != 0.0f))
+		if (!((!(float)((int)E (xEntPlayer)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING)) != 0.0f))
 		{
 			ternary_77501 = qstr::pressed.id ();
 		}
@@ -165,11 +166,11 @@ float VR_HandGrabUtil_StartedHandGrabbing (game::Ent xEntPlayer, float xHand)
 	const FnFrame frame (fnum::VR_HandGrabUtil_StartedHandGrabbing);
 	float lastGrabTime, lastReleaseTime;
 	// float lastGrabTime = VR_HandGrabUtil_Impl_GetLastGrabTime(xEntPlayer, xHand);
-	lastGrabTime = (E (xEntPlayer)->mainhand_lastgrabtime * (xHand != G->cVR_OffHand)) +
-	               (E (xEntPlayer)->offhand_lastgrabtime * (xHand == G->cVR_OffHand));
+	lastGrabTime = (E (xEntPlayer)->mainhand_lastgrabtime * (xHand != qk::cVR_OffHand)) +
+	               (E (xEntPlayer)->offhand_lastgrabtime * (xHand == qk::cVR_OffHand));
 	// float lastReleaseTime = VR_HandGrabUtil_Impl_GetLastReleaseTime(xEntPlayer, xHand);
-	lastReleaseTime = (E (xEntPlayer)->mainhand_lastreleasetime * (xHand != G->cVR_OffHand)) +
-	                  (E (xEntPlayer)->offhand_lastreleasetime * (xHand == G->cVR_OffHand));
+	lastReleaseTime = (E (xEntPlayer)->mainhand_lastreleasetime * (xHand != qk::cVR_OffHand)) +
+	                  (E (xEntPlayer)->offhand_lastreleasetime * (xHand == qk::cVR_OffHand));
 	// if(lastReleaseTime + 0.125 > lastGrabTime)
 	if ((lastReleaseTime + 0.125f) > lastGrabTime)
 	{
@@ -188,10 +189,10 @@ float VR_HandGrabUtil_StartedHandGrabbing (game::Ent xEntPlayer, float xHand)
 float VR_HandGrabUtil_PressedNow (game::Ent xEntPlayer, float xHand)
 {
 	QCPP_VM ();
-	const bool off = xHand == G->cVR_OffHand;
+	const bool off = xHand == qk::cVR_OffHand;
 	const int bits = (int)E (xEntPlayer)->vrbits0;
-	const bool now = (bits & (int)(off ? G->VR_ATT_DAGGER_ : G->FL_CLIENT_)) != 0;
-	const bool before = (bits & (int)(off ? G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ : G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)) != 0;
+	const bool now = (bits & (int)(off ? 2.0f : 8.0f)) != 0;
+	const bool before = (bits & (int)(off ? 4.0f : 16.0f)) != 0;
 	const float letGo = off ? E (xEntPlayer)->offhand_lastreleasetime : E (xEntPlayer)->mainhand_lastreleasetime;
 	return (now && !before && G->time >= letGo + 0.125f) ? 1.0f : 0.0f;
 }
@@ -291,7 +292,7 @@ float VR_FoeGrab_HandHolds (game::Ent p, float xHand)
 	const FnFrame frame (fnum::VR_FoeGrab_HandHolds);
 	float ternary;
 	// return VR_Hand_Kind(p, xHand) == VR_HOLD_FOE;
-	if (xHand == G->cVR_OffHand)
+	if (xHand == qk::cVR_OffHand)
 	{
 		ternary = E (p)->vr_hold_kind_off;
 	}
@@ -299,7 +300,7 @@ float VR_FoeGrab_HandHolds (game::Ent p, float xHand)
 	{
 		ternary = E (p)->vr_hold_kind_main;
 	}
-	return ternary == G->QVR_HS_RIGHT_HIP_HOLSTER_;
+	return ternary == qk::VR_HOLD_FOE;
 }
 } // namespace qc
 

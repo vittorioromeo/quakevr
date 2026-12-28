@@ -23,34 +23,9 @@ struct qgv_vr_wpnholster
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[1];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[2];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[36];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[14];
-	float VR_MELEE_JUMP_; // 692
-	int _693[232];
+	int _634[291];
 	float vr_grip_sticky_test; // 925
 	int _926[22];
 	int holsterhover[6]; // 948
@@ -99,9 +74,7 @@ struct qgv_vr_wpnholster
 	float vr_throw_bladestuck; // 5186
 	int _5187[954];
 	float forcegrabCatching; // 6141
-	int _6142[161];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[4];
+	int _6142[166];
 	glm::vec3 vr_throw_vel; // 6308
 	float vr_throw_age; // 6311
 	int _6312[7900];

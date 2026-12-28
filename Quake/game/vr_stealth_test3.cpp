@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_stealth.h"
 #include "gview/vr_stealth_test3.h"
 #include "game_fields.h"
@@ -112,7 +113,7 @@ float VR_STT3_Gate (glm::vec3 mid)
 		if (!(g_ <= n))
 			break;
 		// if(vlen(portal_ai_gate(g, 0, VEC_ORIGIN) - mid) < 8)
-		t0 = qbi::vlen (bi::portal_ai_gate (g_, 0.0f, G->VEC_ORIGIN_) - mid) < 8.0f;
+		t0 = qbi::vlen (bi::portal_ai_gate (g_, 0.0f, qk::VEC_ORIGIN) - mid) < 8.0f;
 		if (t0)
 		{
 			// return g;
@@ -136,7 +137,7 @@ void VR_STT3_End ()
 	// cvar_set("vr_ai_enhanced", "1");
 	bi::cvar_set (qstr::vr_ai_enhanced, qstr::n1);
 	// stt2_p.flags = stt2_p.flags - (stt2_p.flags & FL_NOTARGET);
-	t0 = E (G->stt2_p)->flags - (float)((int)E (G->stt2_p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+	t0 = E (G->stt2_p)->flags - (float)((int)E (G->stt2_p)->flags & (int)qk::FL_NOTARGET);
 	G->stt2_p.set (&qfields::flags, t0);
 	// VR_STT2_RemoveAll();
 	qc::VR_STT2_RemoveAll ();
@@ -198,7 +199,7 @@ float VR_STT3_Walk (Ent m, game::Str xName, float t)
 	if (E (m)->enemy != G->world)
 	{
 		// stt3_hostile = TRUE;
-		G->stt3_hostile = G->TRUE_;
+		G->stt3_hostile = 1.0f;
 	}
 	// if(t < 60 && m.health > 0 && m.stl_state == STL_ALERT)
 	t0 = t < 60.0f;
@@ -206,7 +207,7 @@ float VR_STT3_Walk (Ent m, game::Str xName, float t)
 	{
 		t1 = E (m)->health > 0.0f;
 	}
-	if ((t0 && t1) && E (m)->stl_state == G->TRUE_)
+	if ((t0 && t1) && E (m)->stl_state == qk::STL_ALERT)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -239,13 +240,13 @@ float VR_STT3_Walk (Ent m, game::Str xName, float t)
 	{
 		t4 = qbi::vlen (home) < 48.0f;
 	}
-	t0 = (t0 && t4) && E (m)->stl_state == G->cVR_OffHand;
+	t0 = (t0 && t4) && E (m)->stl_state == qk::STL_IDLE;
 	// vlen(home), m.stl_state, t));
 	F (OFS_RETURN) = qbi::vlen (home);
 	bi::sprintf (qstr::g_crossings_2_back_in_room, G->stt3_cross, r, F (OFS_RETURN), E (m)->stl_state, t);
 	qc::VR_STT2_Report (game::Str (QI (t1)), t0, game::Str (QI (F (OFS_RETURN))));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_stealth_test3.qc:104
@@ -279,14 +280,14 @@ void VR_STT3_Frame ()
 		{
 			// stt3_gate, p.origin));
 			bi::sprintf (qstr::skip_not_on_vrteleporters_in_room, G->stt3_gate, E (p)->origin);
-			qc::VR_STT2_Report (qstr::gates, G->cVR_OffHand, game::Str (QI (F (OFS_RETURN))));
+			qc::VR_STT2_Report (qstr::gates, 0.0f, game::Str (QI (F (OFS_RETURN))));
 			// VR_STT3_End();
 			qc::VR_STT3_End ();
 			// return;
 			return;
 		}
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// cvar_set("vr_stealth_light_force", "128");
 		bi::cvar_set (qstr::vr_stealth_light_force, qstr::n128);
 		// cvar_set("vr_stealth_gates", "1");
@@ -304,7 +305,7 @@ void VR_STT3_Frame ()
 		// stt3_near = 9999;
 		G->stt3_near = 9999.0f;
 		// stt3_hostile = FALSE;
-		G->stt3_hostile = G->cVR_OffHand;
+		G->stt3_hostile = 0.0f;
 		// stt2_m1 = VR_STT2_Spawn(stt3_post, (stt2_step == 111) ? 270 : 90, (stt2_step == 112 || stt2_step == 113) ? 7 : 0);
 		if (G->stt2_step == 111.0f)
 		{
@@ -357,17 +358,17 @@ void VR_STT3_Frame ()
 		if (G->stt2_step == 111.0f)
 		{
 			// stt3_image = portal_ai_map(stt3_gate, stt3_spot, FALSE);
-			G->stt3_image = bi::portal_ai_map (G->stt3_gate, G->stt3_spot, G->cVR_OffHand);
+			G->stt3_image = bi::portal_ai_map (G->stt3_gate, G->stt3_spot, 0.0f);
 			// VR_Stealth_Noise(stt3_spot, 600, world, STL_N_PROP);
-			qc::VR_Stealth_Noise (G->stt3_spot, 600.0f, G->world, G->VR_ATT_DAGGER_);
+			qc::VR_Stealth_Noise (G->stt3_spot, 600.0f, G->world, qk::STL_N_PROP);
 			// else
 			// stt3_image = portal_ai_map(stt3_gate, stt3_spot, FALSE);
 		}
 		else
 		{
-			G->stt3_image = bi::portal_ai_map (G->stt3_gate, G->stt3_spot, G->cVR_OffHand);
+			G->stt3_image = bi::portal_ai_map (G->stt3_gate, G->stt3_spot, 0.0f);
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// VR_STT2_Stage(2);
 		}
@@ -393,20 +394,20 @@ void VR_STT3_Frame ()
 		if (G->stt2_stage == 2.0f)
 		{
 			// if(m.stl_state != STL_ALERT && t < 10)
-			if ((E (m)->stl_state != G->TRUE_) && (t < 10.0f))
+			if ((E (m)->stl_state != qk::STL_ALERT) && (t < 10.0f))
 			{
 				// return;
 				return;
 			}
 			// p.flags = p.flags | FL_NOTARGET; // (out of its sight from now: it investigates)
-			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 			// vector miss = m.stl_point - stt3_image;
 			miss = E (m)->stl_point - G->stt3_image;
 			// miss_z = 0;
 			miss.z = 0.0f;
 			// VR_STT2_Report(sprintf("%s_point", name), m.stl_state == STL_ALERT && vlen(miss) < 40 && m.stl_via == stt3_gate,
 			bi::sprintf (qstr::s_point, name);
-			t0 = E (m)->stl_state == G->TRUE_;
+			t0 = E (m)->stl_state == qk::STL_ALERT;
 			t1 = F (OFS_RETURN);
 			if (QI (t0))
 			{
@@ -425,7 +426,7 @@ void VR_STT3_Frame ()
 			             G->stt3_gate);
 			qc::VR_STT2_Report (game::Str (QI (t1)), t0, game::Str (QI (F (OFS_RETURN))));
 			// if(m.stl_state != STL_ALERT)
-			if (E (m)->stl_state != G->TRUE_)
+			if (E (m)->stl_state != qk::STL_ALERT)
 			{
 				// VR_STT3_Next(stt2_step + 1);
 				qc::VR_STT3_Next (G->stt2_step + 1.0f);
@@ -457,7 +458,7 @@ void VR_STT3_Frame ()
 				// cvar_set("vr_stealth_gates", "0");
 				bi::cvar_set (qstr::vr_stealth_gates, qstr::n0);
 				// VR_Stealth_Noise(stt3_spot, 600, world, STL_N_PROP);
-				qc::VR_Stealth_Noise (G->stt3_spot, 600.0f, G->world, G->VR_ATT_DAGGER_);
+				qc::VR_Stealth_Noise (G->stt3_spot, 600.0f, G->world, qk::STL_N_PROP);
 				// VR_STT2_Stage(4);
 				qc::VR_STT2_Stage (4.0f);
 				// return;
@@ -473,7 +474,7 @@ void VR_STT3_Frame ()
 		if ((G->stt2_stage == 4.0f) && t1)
 		{
 			// VR_STT2_Report("gate_noise_off", m.stl_state == STL_IDLE && m.stl_heard == 0,
-			t0 = E (m)->stl_state == G->cVR_OffHand && E (m)->stl_heard == 0.0f;
+			t0 = E (m)->stl_state == qk::STL_IDLE && E (m)->stl_heard == 0.0f;
 			// sprintf("vr_stealth_gates 0: state %g, heard at %.1f (0)", m.stl_state, m.stl_heard));
 			bi::sprintf (qstr::vr_stealth_gates_0_state_g, E (m)->stl_state, E (m)->stl_heard);
 			qc::VR_STT2_Report (qstr::gate_noise_off, t0, game::Str (QI (F (OFS_RETURN))));
@@ -482,7 +483,7 @@ void VR_STT3_Frame ()
 			// stt2_w = vlen(stt3_image - (m.origin + m.view_ofs));
 			G->stt2_w = qbi::vlen (G->stt3_image - (E (m)->origin + E (m)->view_ofs));
 			// VR_Stealth_Noise(stt3_spot, stt2_w * 0.85, world, STL_N_PROP);
-			qc::VR_Stealth_Noise (G->stt3_spot, G->stt2_w * 0.850000024f, G->world, G->VR_ATT_DAGGER_);
+			qc::VR_Stealth_Noise (G->stt3_spot, G->stt2_w * 0.850000024f, G->world, qk::STL_N_PROP);
 			// VR_STT2_Stage(5);
 			qc::VR_STT2_Stage (5.0f);
 			// return;
@@ -493,7 +494,7 @@ void VR_STT3_Frame ()
 		if ((G->stt2_stage == 5.0f) && t1)
 		{
 			// VR_STT2_Report("gate_noise_reach", m.stl_state == STL_IDLE && m.stl_heard == 0,
-			t0 = E (m)->stl_state == G->cVR_OffHand;
+			t0 = E (m)->stl_state == qk::STL_IDLE;
 			if (QI (t0))
 			{
 				t1 = E (m)->stl_heard == 0.0f;
@@ -518,12 +519,12 @@ void VR_STT3_Frame ()
 			t0 = E (m)->stl_meter > 0.0f;
 			if (!QI (t0))
 			{
-				t1 = E (m)->stl_state == G->TRUE_;
+				t1 = E (m)->stl_state == qk::STL_ALERT;
 			}
 			if ((t0 || t1) || E (m)->enemy.ofs () == p)
 			{
 				// stt2_v = TRUE;
-				G->stt2_v = G->TRUE_;
+				G->stt2_v = 1.0f;
 			}
 			// if(VR_STT3_Room(m.origin) != 2 && t < 25)
 			t0 = qc::VR_STT3_Room (E (m)->origin) != 2.0f;
@@ -548,7 +549,7 @@ void VR_STT3_Frame ()
 			             E (m)->origin);
 			qc::VR_STT2_Report (qstr::gate_dog, t0, game::Str (QI (F (OFS_RETURN))));
 			// p.flags = p.flags | FL_NOTARGET;
-			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 			// setorigin(m, stt3_post);
 			bi::setorigin (Ent (m), G->stt3_post);
 			// VR_STT2_Calm(m, 90);
@@ -565,7 +566,7 @@ void VR_STT3_Frame ()
 		if ((G->stt2_stage == 3.0f) && t1)
 		{
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// VR_STT2_Stage(4);
 			qc::VR_STT2_Stage (4.0f);
@@ -581,7 +582,7 @@ void VR_STT3_Frame ()
 			{
 				t1 = E (m)->enemy != G->world;
 			}
-			if ((t0 || t1) || E (m)->stl_state == G->TRUE_)
+			if ((t0 || t1) || E (m)->stl_state == qk::STL_ALERT)
 			{
 				// stt2_v = 2;
 				G->stt2_v = 2.0f;

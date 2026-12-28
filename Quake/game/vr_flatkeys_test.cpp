@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_util.h"
@@ -106,7 +107,7 @@ void VR_FlatKeysTest_Frame ()
 		// setmodel(g, "progs/gib2.mdl");
 		bi::setmodel (Ent (g_), qstr::progs_gib2_mdl);
 		// g.movetype = MOVETYPE_BOUNCE;
-		Ent (g_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+		Ent (g_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 		// g.velocity = '0 0 -10';
 		Ent (g_).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, -10.0f));
 		// setorigin(g, player.origin + v_forward * 52 + '0 0 8');
@@ -128,9 +129,9 @@ void VR_FlatKeysTest_Frame ()
 	if (mode == 4.0f)
 	{
 		// entity hMain = VR_FlatGrab_Held(player, cVR_MainHand); // (a big prop dragged too)
-		hMain = qc::VR_FlatGrab_Held (Ent (player), G->TRUE_).ofs ();
+		hMain = qc::VR_FlatGrab_Held (Ent (player), qk::cVR_MainHand).ofs ();
 		// entity hOff = VR_FlatGrab_Held(player, cVR_OffHand);
-		hOff = qc::VR_FlatGrab_Held (Ent (player), G->cVR_OffHand).ofs ();
+		hOff = qc::VR_FlatGrab_Held (Ent (player), qk::cVR_OffHand).ofs ();
 		// bprint(sprintf("flatkeys: held main %s %.0f %.0f %.0f ", hMain == world ? "-" : hMain.classname,
 		if (hMain == G->world.ofs ())
 		{
@@ -253,7 +254,7 @@ void VR_FlatKeysTest_Frame ()
 			return;
 		}
 		// entity left = VR_Carry_Held(player, cVR_MainHand);
-		left = qc::VR_Carry_Held (Ent (player), G->TRUE_).ofs ();
+		left = qc::VR_Carry_Held (Ent (player), qk::cVR_MainHand).ofs ();
 		// VRIsHandWeaponless(player, cVR_MainHand) ? 1 : 0, left == world ? "empty" : left.classname));
 		t10 = E (player)->weapon;
 		if (((t10 + (E (player)->weapon2 * 0.0f)) == 0.0f) != 0.0f)
@@ -299,9 +300,9 @@ void VR_FlatKeysTest_Frame ()
 	t14 = qbi::floor (state / 16.0f) * 8.0f;
 	worn = t12 - t14;
 	// entity cMain = VR_Carry_Held(player, cVR_MainHand);
-	cMain = qc::VR_Carry_Held (Ent (player), G->TRUE_).ofs ();
+	cMain = qc::VR_Carry_Held (Ent (player), qk::cVR_MainHand).ofs ();
 	// entity cOff = VR_Carry_Held(player, cVR_OffHand);
-	cOff = qc::VR_Carry_Held (Ent (player), G->cVR_OffHand).ofs ();
+	cOff = qc::VR_Carry_Held (Ent (player), qk::cVR_OffHand).ofs ();
 	// VRHasBit(player.vrbits0, QVR_VRBITS0_CROUCHED) ? 1 : 0, player.vr_stand, eye, player.origin_z,
 	if (!((!(float)((int)E (player)->vrbits0 & (int)8388608.0f)) != 0.0f))
 	{

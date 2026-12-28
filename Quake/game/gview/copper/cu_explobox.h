@@ -17,14 +17,7 @@ struct qgv_copper_cu_explobox
 	int _69[1];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[16];
-	float AID_PLASMA_; // 636
-	int _637[47088];
+	int _74[47651];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	game::Ent cu_damage_attacker; // 47727

@@ -1,6 +1,7 @@
 // ad_client_info.cpp -- the game code of QuakeC's ad/ad_client_info.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_client.h"
 #include "decls/ad.h"
 #include "decls/ad_triggers.h"
@@ -100,9 +101,9 @@ void ad_info_player_start (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_player_start);
 	// self.ad_classtype = ad_CT_SPAWNSP;
-	self.set (&qfields::ad_classtype, G->VR_SHOVE_MINSPEED_);
+	self.set (&qfields::ad_classtype, qk::ad_CT_SPAWNSP);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -112,9 +113,9 @@ void ad_info_player_startdev (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_player_startdev);
 	// self.ad_classtype = ad_CT_SPAWNSP;
-	self.set (&qfields::ad_classtype, G->VR_SHOVE_MINSPEED_);
+	self.set (&qfields::ad_classtype, qk::ad_CT_SPAWNSP);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -124,9 +125,9 @@ void ad_info_player_start2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_player_start2);
 	// self.ad_classtype = ad_CT_SPAWNSP;
-	self.set (&qfields::ad_classtype, G->VR_SHOVE_MINSPEED_);
+	self.set (&qfields::ad_classtype, qk::ad_CT_SPAWNSP);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -136,16 +137,16 @@ void ad_info_player_coop (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_player_coop);
 	// self.ad_classtype = ad_CT_SPAWNCOOP;
-	self.set (&qfields::ad_classtype, G->BOT_PARRY_NEAR_);
+	self.set (&qfields::ad_classtype, qk::ad_CT_SPAWNCOOP);
 	// if (self.spawnflags & ad_MON_SPAWN_DELAY) self.ad_estate = ad_ESTATE_OFF;
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 	{
-		self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+		self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 		// else self.ad_estate = ad_ESTATE_ON;
 	}
 	else
 	{
-		self.set (&qfields::ad_estate, G->TRUE_);
+		self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 		// if (self.targetname != "") self.use = ad_entity_state_use;
 	}
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
@@ -161,16 +162,16 @@ void ad_info_player_deathmatch (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_player_deathmatch);
 	// self.ad_classtype = ad_CT_SPAWNDM;
-	self.set (&qfields::ad_classtype, G->TOOCLOSE_CHARMER_DISTANCE_);
+	self.set (&qfields::ad_classtype, qk::ad_CT_SPAWNDM);
 	// if (self.spawnflags & ad_MON_SPAWN_DELAY) self.ad_estate = ad_ESTATE_OFF;
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 	{
-		self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+		self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 		// else self.ad_estate = ad_ESTATE_ON;
 	}
 	else
 	{
-		self.set (&qfields::ad_estate, G->TRUE_);
+		self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 		// if (self.targetname != "") self.use = ad_entity_state_use;
 	}
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
@@ -219,7 +220,7 @@ void ad_info_teleport_angle (Ent self)
 		// self.mangle = vectoangles(self.movedir);
 		self.set (&qfields::mangle, bi::vectoangles (self->movedir));
 		// ad_spawn_arrow(self.dest1, self.mangle, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_arrow (self->dest1, self->mangle, G->cVR_OffHand);
+		qc::ad_spawn_arrow (self->dest1, self->mangle, qk::ad_SPNMARK_YELLOW);
 		// };
 		return;
 	}
@@ -228,12 +229,12 @@ void ad_info_teleport_angle (Ent self)
 	// if (self.ad_bsporigin) ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 	if (self->ad_bsporigin != 0.0f)
 	{
-		qc::ad_spawn_marker (self->oldorigin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->oldorigin, qk::ad_SPNMARK_YELLOW);
 		// else ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
 	}
 	else
 	{
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// self.ad_angletarget = "";
 	}
 	self.set (&qfields::ad_angletarget, qstr::empty);
@@ -270,9 +271,9 @@ void ad_info_teleport_destination (Ent self)
 	const FnFrame frame (fnum::ad_info_teleport_destination);
 	int t0;
 	// self.ad_classtype = ad_CT_MISCTELEPORT;
-	self.set (&qfields::ad_classtype, G->ad_CT_MISCTELEPORT);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MISCTELEPORT);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.mangle = self.angles; // Save for later
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';  // Don't need to be zero, previous code
@@ -289,7 +290,7 @@ void ad_info_teleport_destination (Ent self)
 		// dprint("\b[INFO_TELE]\b targetname is missing!\n");
 		bi::dprint (qstr::targetname_is_missing_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// ad_entity_hide(self);
 		qc::ad_entity_hide (self);
 		// else if (self.ad_teledest < 0) {
@@ -299,7 +300,7 @@ void ad_info_teleport_destination (Ent self)
 		// dprint("\b[INFO_TELE]\b Dest value cannot be negative\n");
 		bi::dprint (qstr::dest_value_cannot_be_negative_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// self.ad_teledest = 0;
 		self.set (&qfields::ad_teledest, 0.0f);
 	}
@@ -329,9 +330,9 @@ void ad_info_teleportinstant_dest (Ent self)
 		return;
 	}
 	// self.ad_classtype = ad_CT_MISCTELINSTANT;
-	self.set (&qfields::ad_classtype, G->ad_CT_MISCTELINSTANT);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MISCTELINSTANT);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.mangle = self.angles; // Save for later
 	self.set (&qfields::mangle, self->angles);
 	// self.angles = '0 0 0';  // Zero'd to prevent bmodel twisting
@@ -353,20 +354,20 @@ void ad_info_teleportinstant_dest (Ent self)
 	// self.ad_bbmaxs = self.maxs;
 	self.set (&qfields::ad_bbmaxs, self->maxs);
 	// self.ad_bsporigin = ad_TRUE;
-	self.set (&qfields::ad_bsporigin, G->TRUE_);
+	self.set (&qfields::ad_bsporigin, 1.0f);
 	// self.oldorigin = ad_bmodel_origin(self);
 	self.set (&qfields::oldorigin, qc::ad_bmodel_origin (self));
 	// setmodel(self, "");
 	bi::setmodel (self, qstr::empty);
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// if (self.targetname == "") {
 	if (QCPP_SEQ (self->targetname, qstr::empty))
 	{
 		// dprint("\b[INFO_TELE]\b targetname is missing!\n");
 		bi::dprint (qstr::targetname_is_missing_nl);
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->oldorigin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->oldorigin, qk::ad_SPNMARK_YELLOW);
 		// ad_entity_hide(self);
 		qc::ad_entity_hide (self);
 		// else if (self.ad_teledest < 0) {
@@ -376,7 +377,7 @@ void ad_info_teleportinstant_dest (Ent self)
 		// dprint("\b[INFO_TELE]\b Dest value cannot be negative\n");
 		bi::dprint (qstr::dest_value_cannot_be_negative_nl);
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->oldorigin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->oldorigin, qk::ad_SPNMARK_YELLOW);
 		// self.ad_teledest = 0;
 		self.set (&qfields::ad_teledest, 0.0f);
 	}
@@ -399,9 +400,9 @@ void ad_info_camera_destination (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_info_camera_destination);
 	// self.ad_classtype = ad_CT_MISCTELCAMERA;
-	self.set (&qfields::ad_classtype, G->ad_CT_MISCTELCAMERA);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MISCTELCAMERA);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -412,11 +413,11 @@ void ad_info_intermission (Ent self)
 	const FnFrame frame (fnum::ad_info_intermission);
 	int t0;
 	// self.ad_classtype = ad_CT_CAMERA;
-	self.set (&qfields::ad_classtype, G->ad_SPEED_ROCSTEERDIS);
+	self.set (&qfields::ad_classtype, qk::ad_CT_CAMERA);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;
@@ -466,7 +467,7 @@ void ad_info_command_use (Ent self)
 		return;
 	}
 	// if (other.flags & ad_FL_CLIENT) self.enemy = other;
-	if ((float)((int)E (G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		self.set (&qfields::enemy, G->other);
 		// else self.enemy = ad_client_ent;
@@ -476,7 +477,7 @@ void ad_info_command_use (Ent self)
 		self.set (&qfields::enemy, G->ad_client_ent);
 		// self.ad_attack_finished = time + ad_LARGE_TIMER;
 	}
-	self.set (&qfields::ad_attack_finished, G->time + G->ad_LARGE_TIMER);
+	self.set (&qfields::ad_attack_finished, G->time + qk::ad_LARGE_TIMER);
 	// stuffcmd(self.enemy, self.message);
 	qc::stuffcmd (self->enemy, self->message);
 	// };
@@ -493,14 +494,14 @@ void ad_info_command (Ent self)
 		// dprint("\b[INFO_CMD]\b Message cmd missing!\n");
 		bi::dprint (qstr::message_cmd_missing_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// ad_entity_hide(self);
 		qc::ad_entity_hide (self);
 		// return;
 		return;
 	}
 	// self.ad_classtype = ad_CT_CONTROL;
-	self.set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
+	self.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
 	// remove(self);
 	bi::remove (self);
 	// };

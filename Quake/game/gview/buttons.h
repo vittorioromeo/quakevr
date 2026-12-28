@@ -20,28 +20,9 @@ struct qgv_buttons
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[8];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[1];
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[1];
-	float IID_WETSUIT_; // 639
-	int _640[36];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[4];
+	int _634[48];
 	game::Ent activator; // 682
 	game::Ent damage_attacker; // 683
 	int _684[264];

@@ -22,25 +22,9 @@ struct qgv_ad_ad_subs
 	float killed_monsters; // 42
 	int _43[16];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[5];
-	float IID_WETSUIT_; // 639
-	int _640[33];
-	float SVC_KILLEDMONSTER_; // 673
-	int _674[1];
-	float SVC_TEMPENTITY_; // 675
-	int _676[21];
-	float IID_CELLS_; // 697
-	int _698[23197];
+	int _634[23261];
 	game::Ent ad_activator; // 23895
 	int _23896[2];
 	float ad_skill; // 23898
@@ -48,17 +32,9 @@ struct qgv_ad_ad_subs
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[1];
 	game::Fn ad_SUB_Remove; // 24026
-	int _24027[660];
-	float ad_MEGADEATH; // 24687
-	int _24688[153];
+	int _24027[814];
 	int ad_SOUND_TALK; // 24841
-	int _24842[277];
-	float ad_CT_MONSHAM; // 25119
-	int _25120[8];
-	float ad_CT_MONIDSHUB; // 25128
-	int _25129[223];
-	float ad_CT_TRIGRELAYDELAY; // 25352
-	int _25353[91];
+	int _24842[602];
 	game::Fn ad_SUB_CalcMoveDone; // 25444
 	game::Fn ad_SUB_CalcAngleMoveDone; // 25445
 	int _25446[9];

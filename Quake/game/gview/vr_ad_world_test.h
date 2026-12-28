@@ -18,20 +18,9 @@ struct qgv_vr_ad_world_test
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[539];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[4];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[6];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _77[556];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1433];
+	int _634[1435];
 	float cvarh_vr_climb_ladders; // 2069
 	int _2070[4306];
 	game::Fn VR_Carry_Handtouch; // 6376
@@ -42,13 +31,7 @@ struct qgv_vr_ad_world_test
 	game::Fn button_touch_any; // 11627
 	int _11628[2585];
 	game::Fn forcegrabbable_touch; // 14213
-	int _14214[10897];
-	float ad_CT_MONENFORCER; // 25111
-	int _25112[198];
-	float ad_CT_AMMODROPPACK; // 25310
-	int _25311[16];
-	float ad_CT_FUNCBUTTON; // 25327
-	int _25328[1684];
+	int _14214[12798];
 	game::Fn ad_BackpackTouch; // 27012
 };
 

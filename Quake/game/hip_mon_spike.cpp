@@ -1,6 +1,7 @@
 // hip_mon_spike.cpp -- the game code of QuakeC's hip_mon_spike.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/honey.h"
 #include "decls/vr.h"
@@ -101,11 +102,11 @@ void monster_spikemine (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/demon.mdl");
 	bi::setmodel (self, qstr::progs_demon_mdl);
 	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
-	bi::setsize (self, G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	// };
 }
 } // namespace qc

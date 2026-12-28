@@ -15,17 +15,9 @@ struct qgv_orig_mon_hknight
 	float deathmatch; // 35
 	int _36[23];
 	glm::vec3 v_forward; // 59
-	int _62[555];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[11];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[20];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[25];
+	int _634[48];
 	game::Ent activator; // 682
 	int _683[2216];
 	float cvarh_vr_knockdown_chance_hknight; // 2899

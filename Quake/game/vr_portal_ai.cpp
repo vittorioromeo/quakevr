@@ -1,6 +1,8 @@
 // vr_portal_ai.cpp -- the game code of QuakeC's vr_portal_ai.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "world.h" // (MOVE_)
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/honey.h"
@@ -164,7 +166,7 @@ glm::vec3 VR_AI_Origin (Ent self, Ent targ)
 	{
 		// return portal_ai_map(self.vr_ai_gate, VR_AI_AimOrigin(targ), FALSE);
 		QSETV (OFS_RETURN, qc::VR_AI_AimOrigin (targ));
-		return bi::portal_ai_map (self->vr_ai_gate, QV (OFS_RETURN), G->cVR_OffHand);
+		return bi::portal_ai_map (self->vr_ai_gate, QV (OFS_RETURN), 0.0f);
 	}
 	// return VR_AI_AimOrigin(targ);
 	return qc::VR_AI_AimOrigin (targ);
@@ -176,7 +178,7 @@ glm::vec3 VR_AI_Point (Ent self, glm::vec3 point)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_Point);
 	// vector(vector point) VR_AI_Point = { return portal_ai_map(self.vr_ai_gate, point, FALSE); };
-	return bi::portal_ai_map (self->vr_ai_gate, point, G->cVR_OffHand);
+	return bi::portal_ai_map (self->vr_ai_gate, point, 0.0f);
 }
 
 // vr_portal_ai.qc:39
@@ -185,7 +187,7 @@ glm::vec3 VR_AI_Vector (Ent self, glm::vec3 velocity)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_Vector);
 	// vector(vector velocity) VR_AI_Vector = { return portal_ai_map(self.vr_ai_gate, velocity, TRUE); };
-	return bi::portal_ai_map (self->vr_ai_gate, velocity, G->TRUE_);
+	return bi::portal_ai_map (self->vr_ai_gate, velocity, 1.0f);
 }
 
 // vr_portal_ai.qc:44
@@ -199,7 +201,7 @@ float VR_AI_ShotReady (Ent self, glm::vec3 from)
 	// if(self.vr_ai_gate <= 0) { return TRUE; }
 	if (self->vr_ai_gate <= 0.0f)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(self.enemy != self.vr_ai_target || self.enemy.health <= 0) { return FALSE; }
 	t1 = self->vr_ai_target.ofs ();
@@ -224,7 +226,7 @@ void VR_AI_Beam (Ent self, float type, glm::vec3 from, glm::vec3 to, float part)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AI_Beam);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, type);
 	qc::WriteByte (to::everyoneLossy (), type);
 	// WriteEntity(MSG_BROADCAST, self);
@@ -267,13 +269,13 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 	// traceline(from, end, TRUE | (self.vr_ai_gate > 0 ? MOVE_PORTALS : 0), self);
 	if (E (G->self)->vr_ai_gate > 0.0f)
 	{
-		ternary_77514 = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
+		ternary_77514 = MOVE_PORTALS;
 	}
 	else
 	{
 		ternary_77514 = 0.0f;
 	}
-	bi::traceline (from, end, (float)((int)G->TRUE_ | (int)ternary_77514), G->self);
+	bi::traceline (from, end, (float)(1 | (int)ternary_77514), G->self);
 	// vector finish = trace_endpos;
 	finish = G->trace_endpos;
 	// if(portal_crossings() > 0)
@@ -300,13 +302,13 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 	// VR_AI_Beam(type, from, finish, 0);
 	qc::VR_AI_Beam (game::self (), type, from, finish, 0.0f);
 	// LightningDamage(from, finish + (type == TE_LIGHTNING2 ? normalize(dir) * 4 : VEC_ORIGIN), self, damage);
-	if (type == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (type == TE_LIGHTNING2)
 	{
 		ternary_77527 = qbi::normalize (dir) * 4.0f;
 	}
 	else
 	{
-		ternary_77527 = G->VEC_ORIGIN_;
+		ternary_77527 = qk::VEC_ORIGIN;
 	}
 	qc::LightningDamage (from, finish + ternary_77527, G->self, damage);
 	// VR_LGWater_Beam(from, finish); // (into a liquid it conducts as the player's beam does: one conduction for all)
@@ -330,7 +332,7 @@ glm::vec3 VR_AI_HomePoint (Ent self, glm::vec3 point)
 		self.set (&qfields::vr_ai_gate, bi::portal_ai_sight (self, self->enemy, self->origin, point, 0.0f));
 	}
 	// return portal_ai_map(self.vr_ai_gate, point, FALSE);
-	return bi::portal_ai_map (self->vr_ai_gate, point, G->cVR_OffHand);
+	return bi::portal_ai_map (self->vr_ai_gate, point, 0.0f);
 }
 
 // vr_portal_ai.qc:94

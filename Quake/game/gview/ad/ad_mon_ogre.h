@@ -14,51 +14,18 @@ struct qgv_ad_ad_mon_ogre
 	int _32[30];
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[13];
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[24];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	glm::vec3 VEC_HULL2_MAX_; // 666
-	int _669[3];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[19];
-	float VR_MELEE_JUMP_; // 692
-	int _693[21];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[22];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[4434];
-	float VR_SHOVE_FRICTION_; // 5172
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[131];
+	int _68[5237];
 	float vr_melee_ahead; // 5305
-	int _5306[4058];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[14533];
+	int _5306[18592];
 	float ad_skill; // 23898
 	int _23899[125];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[724];
-	float ad_CG_OGRE; // 24749
-	int _24750[112];
+	int _24025[837];
 	int ad_MODEL_PROJ_NGRED; // 24862
 	int _24863[1];
 	int ad_MODEL_PROJ_GRENADE; // 24864
 	int ad_MODEL_PROJ_GRENADEGRN; // 24865
-	int _24866[250];
-	float ad_CT_MONOGRE; // 25116
-	int _25117[88];
-	float ad_CT_PROJ_MONNG; // 25205
-	int _25206[1417];
+	int _24866[1757];
 	game::Fn ad_OgreCheckAttack; // 26623
 	int _26624[310];
 	game::Fn ad_monster_use; // 26934

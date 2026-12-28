@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/orig_mon_demon.h"
 #include "decls/orig_mon_enforcer.h"
@@ -92,7 +93,7 @@ glm::vec3 VR_FST_Way ()
 		// d_y = sin(a);
 		d.y = qbi::sin (a);
 		// traceline(p.origin, p.origin + d * 4000, TRUE, p);
-		bi::traceline (E (p)->origin, E (p)->origin + (d * 4000.0f), G->TRUE_, Ent (p));
+		bi::traceline (E (p)->origin, E (p)->origin + (d * 4000.0f), 1.0f, Ent (p));
 		// float len = vlen(trace_endpos - p.origin);
 		len = qbi::vlen (G->trace_endpos - E (p)->origin);
 		// if(len > most)
@@ -120,56 +121,56 @@ float VR_FST_Spawn ()
 	{
 		qc::monster_army ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(vr_fst_case == 2) { monster_enforcer(); }
 	if (G->vr_fst_case == 2.0f)
 	{
 		qc::monster_enforcer ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(vr_fst_case == 3) { monster_knight(); }
 	if (G->vr_fst_case == 3.0f)
 	{
 		qc::monster_knight ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(vr_fst_case == 4) { monster_hell_knight(); }
 	if (G->vr_fst_case == 4.0f)
 	{
 		qc::monster_hell_knight ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(vr_fst_case == 5) { monster_zombie(); }
 	if (G->vr_fst_case == 5.0f)
 	{
 		qc::monster_zombie ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(vr_fst_case == 6) { monster_ogre(); }
 	if (G->vr_fst_case == 6.0f)
 	{
 		qc::VR_AGR_StockOgre (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(vr_fst_case == 7) { monster_demon1(); }
 	if (G->vr_fst_case == 7.0f)
 	{
 		qc::monster_demon1 (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(vr_fst_case == 8) { monster_shambler(); }
 	if (G->vr_fst_case == 8.0f)
 	{
 		qc::monster_shambler (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else { return FALSE; }
 	return 0.0f;
@@ -225,7 +226,7 @@ glm::vec3 VR_FST_At (float dist)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FST_At);
 	// traceline(vr_fst_home, vr_fst_home + vr_fst_way * dist, TRUE, world);
-	bi::traceline (G->vr_fst_home, G->vr_fst_home + (G->vr_fst_way * dist), G->TRUE_, G->world);
+	bi::traceline (G->vr_fst_home, G->vr_fst_home + (G->vr_fst_way * dist), 1.0f, G->world);
 	// return trace_endpos - vr_fst_way * 32;
 	return G->trace_endpos - (G->vr_fst_way * 32.0f);
 }
@@ -312,8 +313,7 @@ void VR_Footstep_TestFrame ()
 	{
 		// p.flags = p.flags | FL_NOTARGET | FL_GODMODE;
 		Ent (p).set (&qfields::flags,
-		             (float)((int)(float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_) |
-		                     (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		             (float)((int)(float)((int)E (p)->flags | (int)qk::FL_NOTARGET) | (int)qk::FL_GODMODE));
 		// vr_fst_home = p.origin;
 		G->vr_fst_home = E (p)->origin;
 		// vr_fst_way = VR_FST_Way();
@@ -331,14 +331,14 @@ void VR_Footstep_TestFrame ()
 		// vr_fst_prey.takedamage = DAMAGE_NO;
 		G->vr_fst_prey.set (&qfields::takedamage, 0.0f);
 		// vr_fst_prey.flags = FL_NOTARGET;
-		G->vr_fst_prey.set (&qfields::flags, G->VR_HANDGUARD_MAIN_);
+		G->vr_fst_prey.set (&qfields::flags, qk::FL_NOTARGET);
 		// vr_fst_case = 0;
 		G->vr_fst_case = 0.0f;
 		// if(req == 2)
 		if (req == 2.0f)
 		{
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// for(float i = 0; i < 32; i = i + 1)
 			i = 0.0f;
@@ -411,7 +411,7 @@ void VR_Footstep_TestFrame ()
 	if ((req >= 100.0f) && G->vr_fst_mon.bits ())
 	{
 		// p.movetype = MOVETYPE_NOCLIP; // (held there through whatever is in the way)
-		Ent (p).set (&qfields::movetype, G->FL_CLIENT_);
+		Ent (p).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// setorigin(p, vr_fst_mon.origin - vr_fst_way * req);

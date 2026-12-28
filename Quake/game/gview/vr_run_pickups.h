@@ -14,21 +14,9 @@ struct qgv_vr_run_pickups
 	int _31[3];
 	game::Str mapname; // 34
 	float deathmatch; // 35
-	int _36[580];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[4];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[6];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _36[597];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[625];
-	float RPK_NEAR_; // 1260
-	int _1261[2138];
+	int _634[2765];
 	float cvarh_vr_run_pickups; // 3399
 	int _3400[1];
 	float cvarh_vr_run_seed; // 3401

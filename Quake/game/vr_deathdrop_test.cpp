@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/player.h"
@@ -82,25 +83,25 @@ float VR_DDT_Holster (float s)
 	// if(s == 3) { return QVR_HS_RIGHT_SHOULDER_HOLSTER; }
 	if (s == 3.0f)
 	{
-		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		return qk::QVR_HS_RIGHT_SHOULDER_HOLSTER;
 	}
 	// if(s == 4) { return QVR_HS_LEFT_HIP_HOLSTER; }
 	if (s == 4.0f)
 	{
-		return G->AID_LAVA_NAILS_;
+		return qk::QVR_HS_LEFT_HIP_HOLSTER;
 	}
 	// if(s == 5) { return QVR_HS_RIGHT_HIP_HOLSTER; }
 	if (s == 5.0f)
 	{
-		return G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		return qk::QVR_HS_RIGHT_HIP_HOLSTER;
 	}
 	// if(s == 6) { return QVR_HS_LEFT_UPPER_HOLSTER; }
 	if (s == 6.0f)
 	{
-		return G->FL_CLIENT_;
+		return qk::QVR_HS_LEFT_UPPER_HOLSTER;
 	}
 	// return QVR_HS_RIGHT_UPPER_HOLSTER;
-	return G->QVR_HS_RIGHT_UPPER_HOLSTER_;
+	return qk::QVR_HS_RIGHT_UPPER_HOLSTER;
 }
 
 // vr_deathdrop_test.qc:26
@@ -131,11 +132,11 @@ float VR_DDT_Flags (float s)
 	// if(s == 1) { return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; }
 	if (s == 1.0f)
 	{
-		F (OFS_RETURN) = qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
-		return (float)((int)F (OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		F (OFS_RETURN) = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
+		return (float)((int)F (OFS_RETURN) | (int)qk::QVR_WPNFLAG_REVGRIP);
 	}
 	// return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER);
-	return qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
+	return qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 }
 
 // vr_deathdrop_test.qc:40
@@ -151,10 +152,10 @@ void VR_DDT_Arm (Ent p)
 	G->self = p;
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SWORD, VR_DDT_Flags(0), 0);
 	F (OFS_RETURN) = qc::VR_DDT_Flags (0.0f);
-	qc::VRGiveEntWeapon (p, G->TRUE_, 13.0f, F (OFS_RETURN), 0.0f);
+	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 13.0f, F (OFS_RETURN), 0.0f);
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_SWORD, VR_DDT_Flags(1), 0);
 	F (OFS_RETURN) = qc::VR_DDT_Flags (1.0f);
-	qc::VRGiveEntWeapon (p, G->cVR_OffHand, 13.0f, F (OFS_RETURN), 0.0f);
+	qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 13.0f, F (OFS_RETURN), 0.0f);
 	// vr_ddt_uid[0] = p.weaponinst.wi_uid;
 	G->vr_ddt_uid[0] = E (E (p)->weaponinst)->wi_uid;
 	// vr_ddt_uid[1] = p.weaponinst2.wi_uid;
@@ -304,9 +305,9 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 		want = qc::VR_ADMelee_Kind (qc::VR_DDT_Flags (s));
 		// float rev = (VR_DDT_Flags(s) & QVR_WPNFLAG_REVGRIP) != 0;
 		F (OFS_RETURN) = qc::VR_DDT_Flags (s);
-		rev = (float)((int)F (OFS_RETURN) & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f;
+		rev = (float)((int)F (OFS_RETURN) & (int)qk::QVR_WPNFLAG_REVGRIP) != 0.0f;
 		// string what = want == VR_SWORDKIND_DAGGER ? "the dagger" : "the knight's sword";
-		if (want == G->IID_EMPATHY_SHIELDS_)
+		if (want == qk::VR_SWORDKIND_DAGGER)
 		{
 			ternary_77511 = qstr::the_dagger.id ();
 		}
@@ -330,7 +331,7 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 		if (t0)
 		{
 			// ((hit.weaponflags & QVR_WPNFLAG_REVGRIP) != 0) == rev,
-			t1 = QI (((float)((int)E (hit)->weaponflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f) == rev);
+			t1 = QI (((float)((int)E (hit)->weaponflags & (int)qk::QVR_WPNFLAG_REVGRIP) != 0.0f) == rev);
 		}
 		t0 = QI (QF (t0) && QF (t1));
 		// sprintf("%s: %s from %s dropped as itself, its own record (#%g)", who, what, from, vr_ddt_uid[s]));
@@ -412,7 +413,7 @@ void VR_DeathDropTest_Run ()
 	// entity pl = self;
 	pl = G->self.ofs ();
 	// VR_Test_BeginFlags("deathdrops", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::deathdrops, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::deathdrops, qk::VR_TEST_LOUD);
 	// VR_Test_Check(deathmatch || coop, "deathmatch or coop (a death drops the weapons)");
 	qc::VR_Test_Check (float (G->deathmatch || G->coop), qstr::deathmatch_or_coop_a_death_drops);
 	// float f = ClientNextAvailable();

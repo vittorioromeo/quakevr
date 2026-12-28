@@ -1,6 +1,7 @@
 // vr_ammoutil.cpp -- the game code of QuakeC's vr_ammoutil.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_mg.h"
@@ -67,39 +68,39 @@ float VR_AmmoUtil_AmmoIdToItemId (float xAid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToItemId);
 	// if(xAid == AID_SHELLS)        { return IID_SHELLS; }
-	if (xAid == G->TRUE_)
+	if (xAid == qk::AID_SHELLS)
 	{
-		return G->SVC_TEMPENTITY_;
+		return qk::IID_SHELLS;
 	}
 	// if(xAid == AID_NAILS)         { return IID_NAILS; }
-	if (xAid == G->VR_ATT_DAGGER_)
+	if (xAid == qk::AID_NAILS)
 	{
-		return G->IID_NAILS_;
+		return qk::IID_NAILS;
 	}
 	// if(xAid == AID_ROCKETS)       { return IID_ROCKETS; }
 	if (xAid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
-		return G->IID_ROCKETS_;
+		return qk::IID_ROCKETS;
 	}
 	// if(xAid == AID_CELLS)         { return IID_CELLS; }
-	if (xAid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (xAid == qk::AID_CELLS)
 	{
-		return G->IID_CELLS_;
+		return qk::IID_CELLS;
 	}
 	// if(xAid == AID_LAVA_NAILS)    { return IID_LAVA_NAILS; }
-	if (xAid == G->AID_LAVA_NAILS_)
+	if (xAid == qk::AID_LAVA_NAILS)
 	{
-		return G->IID_LAVA_NAILS_;
+		return qk::IID_LAVA_NAILS;
 	}
 	// if(xAid == AID_MULTI_ROCKETS) { return IID_MULTI_ROCKETS; }
-	if (xAid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (xAid == qk::AID_MULTI_ROCKETS)
 	{
-		return G->IID_MULTI_ROCKETS_;
+		return qk::IID_MULTI_ROCKETS;
 	}
 	// if(xAid == AID_PLASMA)        { return IID_PLASMA_AMMO; }
-	if (xAid == G->AID_PLASMA_)
+	if (xAid == qk::AID_PLASMA)
 	{
-		return G->IID_PLASMA_AMMO_;
+		return qk::IID_PLASMA_AMMO;
 	}
 	// ASSERT(FALSE);
 	bi::bprint (qstr::assertion_failure_nl_vr_ammoutil);
@@ -120,12 +121,12 @@ float VR_AmmoUtil_GetAmmoCountByAmmoId (Ent xEnt, float xAid)
 		return 0.0f;
 	}
 	// if(xAid == AID_SHELLS)        { return xEnt.ammo_shells; }
-	if (xAid == G->TRUE_)
+	if (xAid == qk::AID_SHELLS)
 	{
 		return E (xEnt)->ammo_shells;
 	}
 	// if(xAid == AID_NAILS)         { return xEnt.ammo_nails; }
-	if (xAid == G->VR_ATT_DAGGER_)
+	if (xAid == qk::AID_NAILS)
 	{
 		return E (xEnt)->ammo_nails;
 	}
@@ -135,22 +136,22 @@ float VR_AmmoUtil_GetAmmoCountByAmmoId (Ent xEnt, float xAid)
 		return E (xEnt)->ammo_rockets;
 	}
 	// if(xAid == AID_CELLS)         { return xEnt.ammo_cells; }
-	if (xAid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (xAid == qk::AID_CELLS)
 	{
 		return E (xEnt)->ammo_cells;
 	}
 	// if(xAid == AID_LAVA_NAILS)    { return xEnt.ammo_lava_nails; }
-	if (xAid == G->AID_LAVA_NAILS_)
+	if (xAid == qk::AID_LAVA_NAILS)
 	{
 		return E (xEnt)->ammo_lava_nails;
 	}
 	// if(xAid == AID_MULTI_ROCKETS) { return xEnt.ammo_multi_rockets; }
-	if (xAid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (xAid == qk::AID_MULTI_ROCKETS)
 	{
 		return E (xEnt)->ammo_multi_rockets;
 	}
 	// if(xAid == AID_PLASMA)        { return xEnt.ammo_plasma; }
-	if (xAid == G->AID_PLASMA_)
+	if (xAid == qk::AID_PLASMA)
 	{
 		return E (xEnt)->ammo_plasma;
 	}
@@ -173,13 +174,13 @@ void VR_AmmoUtil_SetAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 		return;
 	}
 	// if(xAid == AID_SHELLS)        { xEnt.ammo_shells = xValue; return; }
-	if (xAid == G->TRUE_)
+	if (xAid == qk::AID_SHELLS)
 	{
 		xEnt.set (&qfields::ammo_shells, xValue);
 		return;
 	}
 	// if(xAid == AID_NAILS)         { xEnt.ammo_nails = xValue; return; }
-	if (xAid == G->VR_ATT_DAGGER_)
+	if (xAid == qk::AID_NAILS)
 	{
 		xEnt.set (&qfields::ammo_nails, xValue);
 		return;
@@ -191,25 +192,25 @@ void VR_AmmoUtil_SetAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 		return;
 	}
 	// if(xAid == AID_CELLS)         { xEnt.ammo_cells = xValue; return; }
-	if (xAid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (xAid == qk::AID_CELLS)
 	{
 		xEnt.set (&qfields::ammo_cells, xValue);
 		return;
 	}
 	// if(xAid == AID_LAVA_NAILS)    { xEnt.ammo_lava_nails = xValue; return; }
-	if (xAid == G->AID_LAVA_NAILS_)
+	if (xAid == qk::AID_LAVA_NAILS)
 	{
 		xEnt.set (&qfields::ammo_lava_nails, xValue);
 		return;
 	}
 	// if(xAid == AID_MULTI_ROCKETS) { xEnt.ammo_multi_rockets = xValue; return; }
-	if (xAid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (xAid == qk::AID_MULTI_ROCKETS)
 	{
 		xEnt.set (&qfields::ammo_multi_rockets, xValue);
 		return;
 	}
 	// if(xAid == AID_PLASMA)        { xEnt.ammo_plasma = xValue; return; }
-	if (xAid == G->AID_PLASMA_)
+	if (xAid == qk::AID_PLASMA)
 	{
 		xEnt.set (&qfields::ammo_plasma, xValue);
 		return;
@@ -232,13 +233,13 @@ void VR_AmmoUtil_AddAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 		return;
 	}
 	// if(xAid == AID_SHELLS)        { xEnt.ammo_shells = xEnt.ammo_shells + xValue; return; }
-	if (xAid == G->TRUE_)
+	if (xAid == qk::AID_SHELLS)
 	{
 		xEnt.set (&qfields::ammo_shells, E (xEnt)->ammo_shells + xValue);
 		return;
 	}
 	// if(xAid == AID_NAILS)         { xEnt.ammo_nails = xEnt.ammo_nails + xValue; return; }
-	if (xAid == G->VR_ATT_DAGGER_)
+	if (xAid == qk::AID_NAILS)
 	{
 		xEnt.set (&qfields::ammo_nails, E (xEnt)->ammo_nails + xValue);
 		return;
@@ -250,25 +251,25 @@ void VR_AmmoUtil_AddAmmoCountByAmmoId (Ent xEnt, float xAid, float xValue)
 		return;
 	}
 	// if(xAid == AID_CELLS)         { xEnt.ammo_cells = xEnt.ammo_cells + xValue; return; }
-	if (xAid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (xAid == qk::AID_CELLS)
 	{
 		xEnt.set (&qfields::ammo_cells, E (xEnt)->ammo_cells + xValue);
 		return;
 	}
 	// if(xAid == AID_LAVA_NAILS)    { xEnt.ammo_lava_nails = xEnt.ammo_lava_nails + xValue; return; }
-	if (xAid == G->AID_LAVA_NAILS_)
+	if (xAid == qk::AID_LAVA_NAILS)
 	{
 		xEnt.set (&qfields::ammo_lava_nails, E (xEnt)->ammo_lava_nails + xValue);
 		return;
 	}
 	// if(xAid == AID_MULTI_ROCKETS) { xEnt.ammo_multi_rockets = xEnt.ammo_multi_rockets + xValue; return; }
-	if (xAid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (xAid == qk::AID_MULTI_ROCKETS)
 	{
 		xEnt.set (&qfields::ammo_multi_rockets, E (xEnt)->ammo_multi_rockets + xValue);
 		return;
 	}
 	// if(xAid == AID_PLASMA)        { xEnt.ammo_plasma = xEnt.ammo_plasma + xValue; return; }
-	if (xAid == G->AID_PLASMA_)
+	if (xAid == qk::AID_PLASMA)
 	{
 		xEnt.set (&qfields::ammo_plasma, E (xEnt)->ammo_plasma + xValue);
 		return;
@@ -284,12 +285,12 @@ game::Str VR_AmmoUtil_AmmoIdToItemName (float xAid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToItemName);
 	// if(xAid == AID_SHELLS)        { return ITEM_NAME_SHELLS; }
-	if (xAid == G->TRUE_)
+	if (xAid == qk::AID_SHELLS)
 	{
 		return game::Str (G->ITEM_NAME_SHELLS_);
 	}
 	// if(xAid == AID_NAILS)         { return ITEM_NAME_SPIKES; }
-	if (xAid == G->VR_ATT_DAGGER_)
+	if (xAid == qk::AID_NAILS)
 	{
 		return game::Str (G->ITEM_NAME_SPIKES_);
 	}
@@ -299,22 +300,22 @@ game::Str VR_AmmoUtil_AmmoIdToItemName (float xAid)
 		return game::Str (G->ITEM_NAME_ROCKETS_);
 	}
 	// if(xAid == AID_CELLS)         { return ITEM_NAME_CELLS; }
-	if (xAid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (xAid == qk::AID_CELLS)
 	{
 		return game::Str (G->ITEM_NAME_CELLS_);
 	}
 	// if(xAid == AID_LAVA_NAILS)    { return ITEM_NAME_LAVA_SPIKES; }
-	if (xAid == G->AID_LAVA_NAILS_)
+	if (xAid == qk::AID_LAVA_NAILS)
 	{
 		return game::Str (G->ITEM_NAME_LAVA_SPIKES_);
 	}
 	// if(xAid == AID_MULTI_ROCKETS) { return ITEM_NAME_MULTI_ROCKETS; }
-	if (xAid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (xAid == qk::AID_MULTI_ROCKETS)
 	{
 		return game::Str (G->ITEM_NAME_MULTI_ROCKETS_);
 	}
 	// if(xAid == AID_PLASMA)        { return ITEM_NAME_PLASMA; }
-	if (xAid == G->AID_PLASMA_)
+	if (xAid == qk::AID_PLASMA)
 	{
 		return game::Str (G->ITEM_NAME_PLASMA_);
 	}
@@ -330,12 +331,12 @@ game::Str VR_AmmoUtil_AmmoIdToNetname (float xAid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AmmoUtil_AmmoIdToNetname);
 	// if(xAid == AID_SHELLS)        { return "shells"; }
-	if (xAid == G->TRUE_)
+	if (xAid == qk::AID_SHELLS)
 	{
 		return qstr::shells;
 	}
 	// if(xAid == AID_NAILS)         { return "nails"; }
-	if (xAid == G->VR_ATT_DAGGER_)
+	if (xAid == qk::AID_NAILS)
 	{
 		return qstr::nails;
 	}
@@ -345,22 +346,22 @@ game::Str VR_AmmoUtil_AmmoIdToNetname (float xAid)
 		return qstr::rockets;
 	}
 	// if(xAid == AID_CELLS)         { return "cells"; }
-	if (xAid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (xAid == qk::AID_CELLS)
 	{
 		return qstr::cells;
 	}
 	// if(xAid == AID_LAVA_NAILS)    { return "lava nails"; }
-	if (xAid == G->AID_LAVA_NAILS_)
+	if (xAid == qk::AID_LAVA_NAILS)
 	{
 		return qstr::lava_nails;
 	}
 	// if(xAid == AID_MULTI_ROCKETS) { return "multi rockets"; }
-	if (xAid == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (xAid == qk::AID_MULTI_ROCKETS)
 	{
 		return qstr::multi_rockets;
 	}
 	// if(xAid == AID_PLASMA)        { return "plasma"; }
-	if (xAid == G->AID_PLASMA_)
+	if (xAid == qk::AID_PLASMA)
 	{
 		return qstr::plasma;
 	}
@@ -394,12 +395,12 @@ float VR_MaxAmmo (Ent, float xAid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MaxAmmo);
 	// if(xAid >= AID_SHELLS && xAid <= AID_CELLS && MG3_Campaign()) { return MG3_Capacity(xAid); }
-	if (((xAid >= G->TRUE_) && (xAid <= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)) && qc::MG3_Campaign ())
+	if (((xAid >= qk::AID_SHELLS) && (xAid <= qk::AID_CELLS)) && qc::MG3_Campaign ())
 	{
 		return qc::MG3_Capacity (xAid);
 	}
 	// if(xAid == AID_NAILS || xAid == AID_LAVA_NAILS) { return 200; }
-	if ((xAid == G->VR_ATT_DAGGER_) || (xAid == G->AID_LAVA_NAILS_))
+	if ((xAid == qk::AID_NAILS) || (xAid == qk::AID_LAVA_NAILS))
 	{
 		return 200.0f;
 	}
@@ -428,7 +429,7 @@ float VR_BaseHealth ()
 	t0 = qc::MG3_Campaign () != 0.0f;
 	if (QI (t0))
 	{
-		return G->MG3_BASE_HEALTH_;
+		return qk::MG3_BASE_HEALTH;
 	}
 	// return ((Dopa_Campaign() || MG1_Campaign()) && skill == 3) ? 50 : 100;
 	t0 = qc::Dopa_Campaign ();
@@ -461,7 +462,7 @@ float VR_MaxHealth (Ent)
 	t0 = qc::MG3_Campaign () != 0.0f;
 	if (t0)
 	{
-		return qc::MG3_Capacity (G->cVR_OffHand);
+		return qc::MG3_Capacity (qk::MG3_UPGRADE_HEALTH);
 	}
 	// return VR_BaseHealth();
 	return qc::VR_BaseHealth ();

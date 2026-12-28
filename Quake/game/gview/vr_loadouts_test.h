@@ -16,9 +16,7 @@ struct qgv_vr_loadouts_test
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[543];
-	float TRUE_; // 617
-	int _618[67];
+	int _74[611];
 	float skill; // 685
 	int _686[3986];
 	float vr_map_content_seed; // 4672

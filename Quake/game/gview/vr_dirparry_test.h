@@ -20,25 +20,9 @@ struct qgv_vr_dirparry_test
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[5];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[54];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[3];
-	float VR_MELEE_JUMP_; // 692
-	int _693[14];
-	float QVR_DECAL_MELEEMARK_; // 707
-	int _708[4];
-	float VR_MELEE_RIBS_; // 712
-	int _713[282];
+	int _634[361];
 	float vr_melee_begun_last; // 995
 	int _996[292];
 	glm::vec3 vr_blow_a; // 1288

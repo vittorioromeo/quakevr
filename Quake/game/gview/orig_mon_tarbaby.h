@@ -18,25 +18,9 @@ struct qgv_orig_mon_tarbaby
 	float total_monsters; // 40
 	int _41[18];
 	glm::vec3 v_forward; // 59
-	int _62[555];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[3];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[36];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[768];
+	int _634[811];
 	float cvarh_skill; // 1445
 	int _1446[4068];
 	game::Fn SUB_Null; // 5514

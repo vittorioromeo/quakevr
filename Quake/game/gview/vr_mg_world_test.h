@@ -14,14 +14,7 @@ struct qgv_vr_mg_world_test
 	float time; // 31
 	int _32[2];
 	game::Str mapname; // 34
-	int _35[581];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[10];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[50];
+	int _35[647];
 	game::Ent activator; // 682
 	int _683[2339];
 	float cvarh_vr_mg_world_test; // 3022

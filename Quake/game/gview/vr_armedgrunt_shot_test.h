@@ -10,18 +10,9 @@ struct qgv_vr_armedgrunt_shot_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[5];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[2];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[88];
+	int _634[92];
 	float vr_pellet_damage; // 726
 	int _727[6];
 	float vr_tracer_hand; // 733
@@ -74,9 +65,7 @@ struct qgv_vr_armedgrunt_shot_test
 	int _21066[16344];
 	glm::vec3 vr_ag_wa; // 37410
 	glm::vec3 vr_ag_wb; // 37413
-	int _37416[130];
-	float VR_AGS_MAX_CHANCE_; // 37546
-	int _37547[11];
+	int _37416[142];
 	glm::vec3 vr_ags_ha; // 37558
 	glm::vec3 vr_ags_hb; // 37561
 	int _37564[4];

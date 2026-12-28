@@ -1,6 +1,7 @@
 // vr_ad_mondefs.cpp -- the game code of QuakeC's vr_ad_mondefs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_ad.h"
 #include "gview/vr_ad_mondefs.h"
 #include "game_fields.h"
@@ -39,7 +40,7 @@ float VR_AD_Code (game::Ent e)
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = !(float)((int)E (e)->vr_ad_mon & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (e)->vr_ad_mon & (int)qk::VR_ADM_OURS);
 	}
 	return t0 && t1;
 }

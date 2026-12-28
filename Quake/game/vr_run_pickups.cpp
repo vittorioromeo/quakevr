@@ -1,6 +1,7 @@
 // vr_run_pickups.cpp -- the game code of QuakeC's vr_run_pickups.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_run.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
@@ -152,7 +153,7 @@ void VR_RPK_Build ()
 		F (OFS_PARM0) = (i * 5.0f) + 4.0f;
 		t3 = F (OFS_RETURN);
 		I (OFS_RETURN) = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
-		qc::VR_RPK_Add (Str (QI (t0)), t1, t2, t3, 0.0f, F (OFS_RETURN), G->cVR_OffHand);
+		qc::VR_RPK_Add (Str (QI (t0)), t1, t2, t3, 0.0f, F (OFS_RETURN), 0.0f);
 		// }
 		i = i + 1.0f;
 	}
@@ -182,7 +183,7 @@ void VR_RPK_Build ()
 				I (OFS_RETURN) = I (g::VR_WEAPONS_ + game::arrayIndex (wid * 13.0f, 416));
 				t0 = F (OFS_RETURN);
 				F (OFS_RETURN) = qc::WeaponIdToAmmoId (wid, 0.0f);
-				qc::VR_RPK_Add (Str (QI (t0)), 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, t, wid, F (OFS_RETURN), G->cVR_OffHand);
+				qc::VR_RPK_Add (Str (QI (t0)), 0.0f, qk::RPK_WEAPON, t, wid, F (OFS_RETURN), 0.0f);
 			}
 			// }
 			wid = wid + 1.0f;
@@ -204,7 +205,7 @@ void VR_RPK_Build ()
 				I (OFS_RETURN) = qc::AD_UpgradeMapClass (i).id ();
 				t0 = F (OFS_RETURN);
 				F (OFS_RETURN) = qc::WeaponIdToAmmoId (uw, 0.0f);
-				qc::VR_RPK_Add (Str (QI (t0)), 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, t, uw, F (OFS_RETURN), G->TRUE_);
+				qc::VR_RPK_Add (Str (QI (t0)), 0.0f, qk::RPK_WEAPON, t, uw, F (OFS_RETURN), 1.0f);
 			}
 			// }
 			i = i + 1.0f;
@@ -234,7 +235,7 @@ void VR_RPK_Build ()
 		F (OFS_PARM0) = (i * 5.0f) + 4.0f;
 		t3 = F (OFS_RETURN);
 		I (OFS_RETURN) = I (g::VR_RPK_ITEMS_ + game::arrayIndex (F (OFS_PARM0), 140));
-		qc::VR_RPK_Add (Str (QI (t0)), t1, t2, t3, 0.0f, F (OFS_RETURN), G->cVR_OffHand);
+		qc::VR_RPK_Add (Str (QI (t0)), t1, t2, t3, 0.0f, F (OFS_RETURN), 0.0f);
 		// }
 		i = i + 1.0f;
 	}
@@ -305,15 +306,15 @@ float VR_RPK_RowOf (Ent e)
 	// if(c == "item_health") vari = (e.spawnflags & H_ROTTEN) ? H_ROTTEN : ((e.spawnflags & H_MEGA) ? H_MEGA : 0);
 	if (QCPP_SEQ (c, qstr::item_health))
 	{
-		if ((float)((int)E (e)->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)E (e)->spawnflags & (int)qk::H_ROTTEN) != 0.0f)
 		{
-			ternary = G->TRUE_;
+			ternary = qk::H_ROTTEN;
 		}
 		else
 		{
-			if ((float)((int)E (e)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+			if ((float)((int)E (e)->spawnflags & (int)qk::H_MEGA) != 0.0f)
 			{
-				ternary_77503 = G->VR_ATT_DAGGER_;
+				ternary_77503 = qk::H_MEGA;
 			}
 			else
 			{
@@ -326,7 +327,7 @@ float VR_RPK_RowOf (Ent e)
 	}
 	else
 	{
-		vari = (float)((int)E (e)->spawnflags & (int)G->TRUE_);
+		vari = (float)((int)E (e)->spawnflags & (int)qk::WEAPON_BIG2);
 		// for(float r = 0; r < vr_rpk_nrows; r++)
 	}
 	r = 0.0f;
@@ -341,9 +342,8 @@ float VR_RPK_RowOf (Ent e)
 		t0 = QCPP_SEQ (G->vr_rpk_cls, c);
 		if (QI (t0))
 		{
-			t1 = (G->vr_rpk_cat == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) ||
-			     (G->vr_rpk_cat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-			t1 = t1 || (G->vr_rpk_cat == G->AID_LAVA_NAILS_);
+			t1 = (G->vr_rpk_cat == qk::RPK_WEAPON) || (G->vr_rpk_cat == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			t1 = t1 || (G->vr_rpk_cat == qk::RPK_POWER);
 			// vr_rpk_sf == vari))
 			t1 = t1 || (G->vr_rpk_sf == vari);
 		}
@@ -434,7 +434,7 @@ float VR_RPK_AmmoBit (float aid)
 	const FnFrame frame (fnum::VR_RPK_AmmoBit);
 	float ternary, t0;
 	// return (aid >= AID_SHELLS && aid <= AID_CELLS) ? VRUTIL_POWER_OF_TWO((aid - 1)) : 0;
-	if ((aid >= G->TRUE_) && (aid <= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
+	if ((aid >= qk::AID_SHELLS) && (aid <= qk::AID_CELLS))
 	{
 		t0 = qbi::floor (bi::pow (2.0f, aid - 1.0f));
 		ternary = t0;
@@ -451,11 +451,11 @@ float VR_RPK_HeldMask (float items)
 	const FnFrame frame (fnum::VR_RPK_HeldMask);
 	float m;
 	// float m = VR_RPK_AmmoBit(AID_SHELLS);
-	m = qc::VR_RPK_AmmoBit (G->TRUE_);
+	m = qc::VR_RPK_AmmoBit (qk::AID_SHELLS);
 	// if(items & (IT_NAILGUN | IT_SUPER_NAILGUN)) m = m | VR_RPK_AmmoBit(AID_NAILS);
 	if ((float)((int)items & (int)12.0f) != 0.0f)
 	{
-		m = (float)((int)m | (int)qc::VR_RPK_AmmoBit (G->VR_ATT_DAGGER_));
+		m = (float)((int)m | (int)qc::VR_RPK_AmmoBit (qk::AID_NAILS));
 	}
 	// if(items & (IT_GRENADE_LAUNCHER | IT_ROCKET_LAUNCHER)) m = m | VR_RPK_AmmoBit(AID_ROCKETS);
 	if ((float)((int)items & (int)48.0f) != 0.0f)
@@ -465,7 +465,7 @@ float VR_RPK_HeldMask (float items)
 	// if(items & (IT_LIGHTNING | IT_LASER_CANNON)) m = m | VR_RPK_AmmoBit(AID_CELLS);
 	if ((float)((int)items & (int)8388672.0f) != 0.0f)
 	{
-		m = (float)((int)m | (int)qc::VR_RPK_AmmoBit (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		m = (float)((int)m | (int)qc::VR_RPK_AmmoBit (qk::AID_CELLS));
 	}
 	// return m;
 	return m;
@@ -491,23 +491,24 @@ float VR_RPK_Protected (Ent e)
 	}
 	if (QF (t0) || QF (t1))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(e.spawnflags & (HONEY_SPAWNFLAG_ITEM_SECRET | SPAWNFLAG_TRIGGER_SPAWN)) return TRUE;
-	if ((float)((int)E (e)->spawnflags & (int)(float)((int)G->VR_HANDGUARD_MAIN_ | (int)G->QVR_VRBITS0_HANDSTRACKED_)) != 0.0f)
+	if ((float)((int)E (e)->spawnflags &
+	            (int)(float)((int)qk::HONEY_SPAWNFLAG_ITEM_SECRET | (int)qk::SPAWNFLAG_TRIGGER_SPAWN)) != 0.0f)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(MG3_Campaign() && (e.spawnflags & MG3_ITEM_SPAWNED)) return TRUE;
 	t0 = QI (qc::MG3_Campaign ());
 	t1 = QI (QF (t0) != 0.0f);
 	if (t1)
 	{
-		t1 = QI ((float)((int)E (e)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		t1 = QI ((float)((int)E (e)->spawnflags & (int)qk::MG3_ITEM_SPAWNED));
 	}
 	if (QF (t0) && QF (t1))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -534,7 +535,7 @@ void VR_RunPickups_ItemSpawned (Ent self)
 	// VR_RPK_Load(r);
 	qc::VR_RPK_Load (r);
 	// if(vr_rpk_cat == RPK_WEAPON) self.vr_rpk_wa = VR_RPK_AmmoBit(vr_rpk_aid);
-	if (G->vr_rpk_cat == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (G->vr_rpk_cat == qk::RPK_WEAPON)
 	{
 		self.set (&qfields::vr_rpk_wa, qc::VR_RPK_AmmoBit (G->vr_rpk_aid));
 	}
@@ -594,7 +595,7 @@ float VR_RPK_Allowed (float r, float r0)
 	// VR_RPK_Load(r0);
 	qc::VR_RPK_Load (r0);
 	// float gun0 = (vr_rpk_cat == RPK_WEAPON) && VR_RunMeleeOnly_Refuses(vr_rpk_wid);
-	gun0 = G->vr_rpk_cat == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ && qc::VR_RunMeleeOnly_Refuses (G->vr_rpk_wid);
+	gun0 = G->vr_rpk_cat == qk::RPK_WEAPON && qc::VR_RunMeleeOnly_Refuses (G->vr_rpk_wid);
 	// VR_RPK_Load(r);
 	qc::VR_RPK_Load (r);
 	// if(vr_rpk_ad && !VR_AD_FeatureScope(1)) return FALSE;
@@ -608,12 +609,12 @@ float VR_RPK_Allowed (float r, float r0)
 		return 0.0f;
 	}
 	// if(vr_rpk_cat == RPK_WEAPON && !gun0 && VR_RunMeleeOnly_Refuses(vr_rpk_wid)) return FALSE;
-	if (((G->vr_rpk_cat == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && (!gun0)) && qc::VR_RunMeleeOnly_Refuses (G->vr_rpk_wid))
+	if (((G->vr_rpk_cat == qk::RPK_WEAPON) && (!gun0)) && qc::VR_RunMeleeOnly_Refuses (G->vr_rpk_wid))
 	{
 		return 0.0f;
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_run_pickups.qc:281
@@ -637,9 +638,9 @@ void VR_RPK_Candidates (Ent e, float r0, float mode, float mask, float salt)
 		// cat = 1 + floor(VR_RPK_Roll(e, salt + 7) * 5); // (Anything Goes: a kind first, then any of it)
 		cat = 1.0f + qbi::floor (qc::VR_RPK_Roll (e, salt + 7.0f) * 5.0f);
 		// if(cat > RPK_POWER) cat = RPK_POWER;
-		if (cat > G->AID_LAVA_NAILS_)
+		if (cat > qk::RPK_POWER)
 		{
-			cat = G->AID_LAVA_NAILS_;
+			cat = qk::RPK_POWER;
 		}
 		// for(float r = 0; r < vr_rpk_nrows; r++)
 	}
@@ -687,7 +688,7 @@ void VR_RPK_Candidates (Ent e, float r0, float mode, float mask, float salt)
 					// if(vr_rpk_cat == RPK_AMMO && r != r0 && !(mask & VR_RPK_AmmoBit(vr_rpk_aid))) continue;
 				s204053:
 					t1 = r != r0;
-					t0 = (G->vr_rpk_cat == G->TRUE_) && t1;
+					t0 = (G->vr_rpk_cat == qk::RPK_AMMO) && t1;
 					if (QI (t0))
 					{
 						t1 = (float)((int)mask & (int)qc::VR_RPK_AmmoBit (G->vr_rpk_aid));
@@ -719,7 +720,7 @@ float VR_RPK_Corner (float r)
 	// VR_RPK_Load(r);
 	qc::VR_RPK_Load (r);
 	// return vr_rpk_cat == RPK_AMMO || vr_rpk_cat == RPK_HEALTH;
-	return (G->vr_rpk_cat == G->TRUE_) || (G->vr_rpk_cat == G->VR_ATT_DAGGER_);
+	return (G->vr_rpk_cat == qk::RPK_AMMO) || (G->vr_rpk_cat == qk::RPK_HEALTH);
 }
 
 // vr_run_pickups.qc:319
@@ -764,13 +765,13 @@ Ent VR_RPK_Make (Ent e, float r0, float r)
 	// self = n;
 	G->self = Ent (n);
 	// vr_rpk_busy = TRUE;
-	G->vr_rpk_busy = G->TRUE_;
+	G->vr_rpk_busy = 1.0f;
 	// vr_rpk_misfit = FALSE;
-	G->vr_rpk_misfit = G->cVR_OffHand;
+	G->vr_rpk_misfit = 0.0f;
 	// VR_RPK_Spawn(r);
 	qc::VR_RPK_Spawn (r);
 	// vr_rpk_busy = FALSE;
-	G->vr_rpk_busy = G->cVR_OffHand;
+	G->vr_rpk_busy = 0.0f;
 	// if(n.nextthink == -1)
 	if (E (n)->nextthink == -1.0f)
 	{
@@ -803,7 +804,7 @@ Ent VR_RPK_Make (Ent e, float r0, float r)
 	if (!QI (fits))
 	{
 		// vr_rpk_misfit = TRUE;
-		G->vr_rpk_misfit = G->TRUE_;
+		G->vr_rpk_misfit = 1.0f;
 		// remove(n);
 		bi::remove (Ent (n));
 		// return world;
@@ -830,7 +831,7 @@ float VR_RPK_NearMask (Ent e)
 		if (!w)
 			break;
 		// if(vlen(w.origin - e.origin) <= RPK_NEAR) m = m | w.vr_rpk_wa;
-		if (qbi::vlen (E (w)->origin - E (e)->origin) <= G->RPK_NEAR_)
+		if (qbi::vlen (E (w)->origin - E (e)->origin) <= qk::RPK_NEAR)
 		{
 			m = (float)((int)m | (int)E (w)->vr_rpk_wa);
 		}
@@ -899,7 +900,7 @@ void VR_RPK_One (Ent e, float mode)
 		// if(!vr_rpk_misfit) vr_rpk_bad[pick] = TRUE;
 		if (!QI (G->vr_rpk_misfit))
 		{
-			game::ref (G->vr_rpk_bad, pick) = G->TRUE_;
+			game::ref (G->vr_rpk_bad, pick) = 1.0f;
 		}
 		// }
 		tries = tries + 1.0f;

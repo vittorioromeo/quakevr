@@ -16,47 +16,7 @@ struct qgv_ad_ad_mon_hknight
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[5];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[2];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[4];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[10];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	int _676[16];
-	float VR_MELEE_JUMP_; // 692
-	int _693[11];
-	float IID_ANTIGRAV_; // 704
-	int _705[9];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[5588];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[3060];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[1890];
-	float VR_ESHOVE_DECEL_; // 11255
-	int _11256[4940];
-	float VR_WZ_REACH_; // 16196
-	int _16197[1398];
-	float VR_TD_FROM_; // 17595
-	int _17596[6297];
+	int _68[23825];
 	game::Str ad_string_null; // 23893
 	int _23894[1];
 	game::Ent ad_activator; // 23895
@@ -68,17 +28,10 @@ struct qgv_ad_ad_mon_hknight
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[1];
 	game::Fn ad_SUB_Remove; // 24026
-	int _24027[660];
-	float ad_MEGADEATH; // 24687
-	int _24688[186];
+	int _24027[847];
 	int ad_MODEL_PROJ_HKN; // 24874
 	int ad_MODEL_PROJ_HKNGRN; // 24875
-	int _24876[216];
-	float ad_CG_DKNIGHT; // 25092
-	float ad_CG_STONE; // 25093
-	int _25094[113];
-	float ad_CT_PROJ_HKN; // 25207
-	int _25208[3041];
+	int _24876[3373];
 	game::Fn ad_knight_statue; // 28249
 	game::Fn ad_hknight_stand1; // 28250
 	int _28251[8];

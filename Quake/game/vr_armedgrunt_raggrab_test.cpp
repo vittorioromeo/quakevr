@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -281,7 +282,7 @@ float VR_AGRB_Next ()
 		}
 	} while (!(t0 || t1));
 	// return TRUE; // (not 9, staggering 6 cm off: up again before the search ends; scratch1 10 runs it)
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_armedgrunt_raggrab_test.qc:92
@@ -295,14 +296,14 @@ void VR_AGRB_End (Ent p, Ent g_)
 	if (E (g_)->vr_ag_tug_pl)
 	{
 		// VR_AG_TugEnd(g, FALSE, "test");
-		qc::VR_AG_TugEnd (g_, G->cVR_OffHand, qstr::test);
+		qc::VR_AG_TugEnd (g_, 0.0f, qstr::test);
 	}
 	// localcmd("-grabmain\n-graboff\n");
 	bi::localcmd (qstr::grabmain_nl_graboff_nl);
 	// ragdollrelease(p, cVR_MainHand, '0 0 0');
-	bi::ragdollrelease (p, G->TRUE_, glm::vec3 (0.0f, 0.0f, 0.0f));
+	bi::ragdollrelease (p, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// ragdollrelease(p, cVR_OffHand, '0 0 0');
-	bi::ragdollrelease (p, G->cVR_OffHand, glm::vec3 (0.0f, 0.0f, 0.0f));
+	bi::ragdollrelease (p, 0.0f, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// cvar_set("vr_mock_hand_pull", "0");
 	bi::cvar_set (qstr::vr_mock_hand_pull, qstr::n0);
 	// cvar_set("vr_mock_hand_pull_off", "0");
@@ -408,7 +409,7 @@ void VR_AGRB_Frame ()
 			}
 			// p.flags = p.flags | FL_NOTARGET;
 		}
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		// p.weapon2 = WID_FIST;
@@ -512,7 +513,7 @@ void VR_AGRB_Frame ()
 		// setorigin(p, vr_agrb_home);
 		bi::setorigin (Ent (p), G->vr_agrb_home);
 		// p.flags = p.flags - (p.flags & FL_NOTARGET);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 		Ent (p).set (&qfields::flags, t0);
 		// vr_agrb_case = 0;
 		G->vr_agrb_case = 0.0f;
@@ -561,7 +562,7 @@ void VR_AGRB_Frame ()
 			// VR_Knockdown_Start(g);
 			qc::VR_Knockdown_Start (Ent (g_));
 			// ragdollshovetopple(g, back, 1, FALSE, 40);
-			bi::ragdollshovetopple (Ent (g_), back, 1.0f, G->cVR_OffHand, 40.0f);
+			bi::ragdollshovetopple (Ent (g_), back, 1.0f, 0.0f, 40.0f);
 			// else
 			// VR_Knockdown_Stagger(g, back, 0.5, 0.95);
 		}
@@ -767,7 +768,7 @@ void VR_AGRB_Frame ()
 				if ((gp >= 5.5f) && t1)
 				{
 					// near = TRUE;
-					near_ = G->TRUE_;
+					near_ = 1.0f;
 					// else if(gp < 5.5)
 				}
 				else if (gp < 5.5f)
@@ -868,10 +869,10 @@ void VR_AGRB_Frame ()
 	t0 = !tug;
 	if (QI (t0))
 	{
-		t1 = bi::ragdollheld (Ent (p), G->TRUE_) == 1.0f;
+		t1 = bi::ragdollheld (Ent (p), qk::cVR_MainHand) == 1.0f;
 		if (!QI (t1))
 		{
-			t5 = bi::ragdollheld (Ent (p), G->cVR_OffHand) == 1.0f;
+			t5 = bi::ragdollheld (Ent (p), qk::cVR_OffHand) == 1.0f;
 		}
 		t1 = t1 || t5;
 	}

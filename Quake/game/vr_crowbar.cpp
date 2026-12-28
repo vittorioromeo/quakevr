@@ -1,6 +1,7 @@
 // vr_crowbar.cpp -- the game code of QuakeC's vr_crowbar.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -110,8 +111,8 @@ Ent VR_Crowbar_Spawn (Ent xFrom, glm::vec3 xOrg, glm::vec3 xAngles, glm::vec3 xV
 		// WeaponIdToThrowDamage(WID_CROWBAR));
 	}
 	F (OFS_RETURN) = qc::WeaponIdToThrowDamage (17.0f);
-	F (54559) = G->cVR_OffHand;
-	F (54562) = G->cVR_OffHand;
+	F (54559) = 0.0f;
+	F (54562) = 0.0f;
 	F (54605) = F (OFS_RETURN);
 	return Ent (QCALLI (qc::CreateThrownWeapon, xFrom, 17.0f, 0.0f, t0, xOrg, xAngles, xVel, ternary));
 }
@@ -125,7 +126,7 @@ void VR_Crowbar_OnCrate (Ent xCrate, float i)
 	int c;
 	// if(!(cratecrowbar(i) & CRATETOP_CROWBAR))
 	bi::cratecrowbar (i);
-	if (!QI ((float)((int)F (OFS_RETURN) & (int)G->TRUE_)))
+	if (!QI ((float)((int)F (OFS_RETURN) & (int)qk::CRATETOP_CROWBAR)))
 	{
 		// return;
 		return;
@@ -133,7 +134,7 @@ void VR_Crowbar_OnCrate (Ent xCrate, float i)
 	// entity c = VR_Crowbar_Spawn(xCrate, xCrate.origin, '0 0 90', '0 0 0');
 	c = qc::VR_Crowbar_Spawn (xCrate, E (xCrate)->origin, glm::vec3 (0.0f, 0.0f, 90.0f), glm::vec3 (0.0f, 0.0f, 0.0f)).ofs ();
 	// if(!cratecrowbarput(c, i, CRATETOP_CROWBAR))
-	t0 = bi::cratecrowbarput (Ent (c), i, G->TRUE_);
+	t0 = bi::cratecrowbarput (Ent (c), i, qk::CRATETOP_CROWBAR);
 	if (!QI (t0))
 	{
 		// remove(c);
@@ -198,8 +199,8 @@ void W_CrowbarMelee (float xHand)
 			qc::VR_HitBloodSplash (Ent (victim), org, xdmg);
 		}
 		// if(VRGetMeleeHitSoundPlayed(xHand) == FALSE)
-		if (((E (G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) +
-		     (E (G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)
+		if (((E (G->self)->melee_hit_sound_played * (xHand != qk::cVR_OffHand)) +
+		     (E (G->self)->offhand_melee_hit_sound_played * (xHand == qk::cVR_OffHand))) == 0.0f)
 		{
 			// VRMeleeHapticByHand(xHand);
 			qc::VRMeleeHapticByHand (game::self (), xHand);
@@ -226,25 +227,25 @@ void W_CrowbarMelee (float xHand)
 			}
 			s = ternary;
 			// VR_SoundVaried(self, VRGetGunChannel(xHand), VR_Melee_HitSoundOn(victim, s, TRUE), 1.0, ATTN_NORM);
-			t7 = (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand));
-			I (OFS_RETURN) = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), game::Str (s), G->TRUE_).id ();
-			qc::VR_SoundVaried (G->self, t7, game::Str (QI (F (OFS_RETURN))), 1.0f, G->TRUE_);
+			t7 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
+			I (OFS_RETURN) = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), game::Str (s), 1.0f).id ();
+			qc::VR_SoundVaried (G->self, t7, game::Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 			// VRSetMeleeHitSoundPlayed(xHand, TRUE);
-			qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, G->TRUE_);
+			qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
 		}
 		// return;
 		return;
 	}
 	// VR_Melee_WallMark(xHand, xdmg, TRUE);
-	qc::VR_Melee_WallMark (game::self (), xHand, xdmg, G->TRUE_);
+	qc::VR_Melee_WallMark (game::self (), xHand, xdmg, 1.0f);
 	// if(VRGetMeleeHitSoundPlayed(xHand) == FALSE)
-	if (((E (G->self)->melee_hit_sound_played * (xHand != G->cVR_OffHand)) +
-	     (E (G->self)->offhand_melee_hit_sound_played * (xHand == G->cVR_OffHand))) == G->cVR_OffHand)
+	if (((E (G->self)->melee_hit_sound_played * (xHand != qk::cVR_OffHand)) +
+	     (E (G->self)->offhand_melee_hit_sound_played * (xHand == qk::cVR_OffHand))) == 0.0f)
 	{
 		// VRMeleeHapticByHand(xHand);
 		qc::VRMeleeHapticByHand (game::self (), xHand);
 		// sound(self, VRGetGunChannel(xHand), random() < 0.5 ? "vr/crowbar_wall1.wav" : "vr/crowbar_wall2.wav", 1, ATTN_NORM);
-		t13 = (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand));
+		t13 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
 		t12 = qbi::random () < 0.5f;
 		if (QI (t12))
 		{
@@ -254,12 +255,12 @@ void W_CrowbarMelee (float xHand)
 		{
 			ternary_77509 = qstr::vr_crowbar_wall2_wav.id ();
 		}
-		qc::sound (G->self, t13, game::Str (ternary_77509), 1.0f, G->TRUE_);
+		qc::sound (G->self, t13, game::Str (ternary_77509), 1.0f, qk::ATTN_NORM);
 		// VRSetMeleeHitSoundPlayed(xHand, TRUE);
-		qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, G->TRUE_);
+		qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
 	}
 	// particle2(org, trace_plane_normal * 60, QVR_PARTICLE_PRESET_SPARKS, 10);
-	bi::particle2 (org, G->trace_plane_normal * 60.0f, G->AID_LAVA_NAILS_, 10.0f);
+	bi::particle2 (org, G->trace_plane_normal * 60.0f, qk::QVR_PARTICLE_PRESET_SPARKS, 10.0f);
 	// };
 }
 
@@ -301,17 +302,17 @@ void VR_Crowbar_TakeNearest ()
 	}
 	// }
 	// float hand = VRIsHandEmpty(self, cVR_MainHand) ? cVR_MainHand : VRIsHandEmpty(self, cVR_OffHand) ? cVR_OffHand : -1;
-	t0 = qc::VRIsHandEmpty (G->self, G->TRUE_) != 0.0f;
+	t0 = qc::VRIsHandEmpty (G->self, qk::cVR_MainHand) != 0.0f;
 	if (QI (t0))
 	{
-		ternary = G->TRUE_;
+		ternary = qk::cVR_MainHand;
 	}
 	else
 	{
-		t0 = qc::VRIsHandEmpty (G->self, G->cVR_OffHand) != 0.0f;
+		t0 = qc::VRIsHandEmpty (G->self, 0.0f) != 0.0f;
 		if (QI (t0))
 		{
-			ternary_77504 = G->cVR_OffHand;
+			ternary_77504 = 0.0f;
 		}
 		else
 		{
@@ -330,7 +331,7 @@ void VR_Crowbar_TakeNearest ()
 		return;
 	}
 	// hand == cVR_MainHand ? "main" : "off"));
-	if (hand == G->TRUE_)
+	if (hand == qk::cVR_MainHand)
 	{
 		ternary_77505 = qstr::main.id ();
 	}
@@ -356,7 +357,7 @@ void VR_Crowbar_TakeNearest ()
 	// float oldCatching = forcegrabCatching;
 	oldCatching = G->forcegrabCatching;
 	// forcegrabCatching = TRUE;
-	G->forcegrabCatching = G->TRUE_;
+	G->forcegrabCatching = 1.0f;
 	// best.handtouch();
 	QCALLD (E (best)->handtouch);
 	// forcegrabCatching = oldCatching;

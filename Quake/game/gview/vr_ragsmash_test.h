@@ -16,16 +16,7 @@ struct qgv_vr_ragsmash_test
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[539];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[16];
-	float AID_PLASMA_; // 636
-	int _637[58];
-	float IID_NAILS_; // 695
-	int _696[2196];
+	int _77[2815];
 	float cvarh_vr_knockdown_chance; // 2892
 	int _2893[13];
 	float cvarh_vr_knockdown_debug; // 2906
@@ -59,9 +50,7 @@ struct qgv_vr_ragsmash_test
 	float vr_rsmash_vol; // 23415
 	float vr_rsmash_t; // 23416
 	float vr_rimp_last; // 23417
-	int _23418[14665];
-	float VR_BT_FRAMES_; // 38083
-	int _38084[1561];
+	int _23418[16227];
 	float vr_rst_state; // 39645
 	float vr_rst_frames; // 39646
 	float vr_rst_still; // 39647

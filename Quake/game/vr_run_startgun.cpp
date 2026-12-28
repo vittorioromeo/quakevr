@@ -1,6 +1,7 @@
 // vr_run_startgun.cpp -- the game code of QuakeC's vr_run_startgun.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_run.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
@@ -73,12 +74,12 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 	// float m = VR_RunStartMelee_Choice();
 	m = qc::VR_RunStartMelee_Choice ();
 	// if(g == RUN_SG_SHOTGUN && m == RUN_SM_AXE) return;
-	if ((g_ == G->cVR_OffHand) && (m == G->cVR_OffHand))
+	if ((g_ == qk::RUN_SG_SHOTGUN) && (m == qk::RUN_SM_AXE))
 	{
 		return;
 	}
 	// if(g != RUN_SG_SHOTGUN)
-	if (g_ != G->cVR_OffHand)
+	if (g_ != qk::RUN_SG_SHOTGUN)
 	{
 		// parm4 = parm4 + parm36; // (the shotgun's loaded shells back with the rest)
 		G->parm4 = G->parm4 + G->parm36;
@@ -88,36 +89,36 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 	// float items = 0;
 	items = 0.0f;
 	// if(g == RUN_SG_SHOTGUN) items = items | IT_SHOTGUN;
-	if (g_ == G->cVR_OffHand)
+	if (g_ == qk::RUN_SG_SHOTGUN)
 	{
-		items = (float)((int)items | (int)G->TRUE_);
+		items = (float)((int)items | (int)qk::IT_SHOTGUN);
 	}
 	// if(m == RUN_SM_AXE) items = items | IT_AXE;
-	if (m == G->cVR_OffHand)
+	if (m == qk::RUN_SM_AXE)
 	{
-		items = (float)((int)items | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		items = (float)((int)items | (int)qk::IT_AXE);
 	}
 	// parm1 = items;
 	G->parm1 = items;
 	// if(g == RUN_SG_NAILPISTOL)
-	if (g_ == G->TRUE_)
+	if (g_ == qk::RUN_SG_NAILPISTOL)
 	{
 		// parm14 = WID_NAILPISTOL;
 		G->parm14 = 29.0f;
 		// parm17 = parm17 | HIP_IT_NAILPISTOL;
-		G->parm17 = (float)((int)G->parm17 | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_);
+		G->parm17 = (float)((int)G->parm17 | (int)qk::HIP_IT_NAILPISTOL);
 		// parm5 = max(parm5, 50);
 		G->parm5 = qbi::max_ (G->parm5, 50.0f);
 		// parm36 = VR_NailPistol_MagSize();
 		G->parm36 = qc::VR_NailPistol_MagSize ();
 		// else if(g == RUN_SG_REVOLVER)
 	}
-	else if (g_ == G->VR_ATT_DAGGER_)
+	else if (g_ == qk::RUN_SG_REVOLVER)
 	{
 		// parm14 = WID_REVOLVER;
 		G->parm14 = 31.0f;
 		// parm17 = parm17 | HIP_IT_REVOLVER;
-		G->parm17 = (float)((int)G->parm17 | (int)G->IT_LASER_CANNON_);
+		G->parm17 = (float)((int)G->parm17 | (int)qk::HIP_IT_REVOLVER);
 		// if(VR_Reload_ManualFor(parm14) && !VR_FlatReload_NewGameCycles())
 		t0 = qc::VR_Reload_ManualFor (G->parm14);
 		t1 = t0 != 0.0f;
@@ -143,7 +144,7 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 		G->parm14 = 0.0f;
 	}
 	// if(m == RUN_SM_AXE)
-	if (m == G->cVR_OffHand)
+	if (m == qk::RUN_SM_AXE)
 	{
 		// parm13 = WID_AXE;
 		G->parm13 = 2.0f;
@@ -151,14 +152,14 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 		return;
 	}
 	// else if(m == RUN_SM_DAGGER)
-	if (m == G->TRUE_)
+	if (m == qk::RUN_SM_DAGGER)
 	{
 		// parm13 = WID_SWORD;
 		G->parm13 = 13.0f;
 		// parm27 = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER);
-		G->parm27 = qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
+		G->parm27 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 		// parm17 = parm17 | HIP_IT_SWORD;
-		G->parm17 = (float)((int)G->parm17 | (int)G->FL_MONSTER_);
+		G->parm17 = (float)((int)G->parm17 | (int)qk::HIP_IT_SWORD);
 		// };
 		return;
 	}
@@ -168,9 +169,9 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 		// parm13 = WID_SWORD;
 		G->parm13 = 13.0f;
 		// parm27 = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR);
-		G->parm27 = qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_);
+		G->parm27 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
 		// parm17 = parm17 | HIP_IT_SWORD;
-		G->parm17 = (float)((int)G->parm17 | (int)G->FL_MONSTER_);
+		G->parm17 = (float)((int)G->parm17 | (int)qk::HIP_IT_SWORD);
 		// };
 		return;
 	}

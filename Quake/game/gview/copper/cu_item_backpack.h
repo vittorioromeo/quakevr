@@ -13,28 +13,9 @@ struct qgv_copper_cu_item_backpack
 	float time; // 31
 	int _32[4];
 	float coop; // 36
-	int _37[579];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[1];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[3];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _37[596];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[101];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[8626];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[38360];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	int _47726[337];
 	game::Fn cu_ItemDespawnBlink; // 48063

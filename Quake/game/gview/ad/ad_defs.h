@@ -7,10 +7,6 @@
 
 struct qgv_ad_ad_defs
 {
-	int _0[617];
-	float TRUE_; // 617
-	int _618[17];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
 };
 
 #endif

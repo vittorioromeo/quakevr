@@ -21,38 +21,9 @@ struct qgv_vr_walltorch
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[2];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[3];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[1];
-	float FL_FORCEGRABBABLE_; // 632
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	float SPAWNFLAG_SF_SILENT_WAKEUP_; // 640
-	int _641[9];
-	float CONTENT_WATER_; // 650
-	float CONTENT_SLIME_; // 651
-	float CONTENT_LAVA_; // 652
-	int _653[23];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[11];
-	float QVR_PARTICLE_PRESET_CONTACTSPARKS_; // 689
-	int _690[3023];
+	int _634[3079];
 	float cvarh_vr_walltorch_damage; // 3713
 	float cvarh_vr_walltorch_die_time; // 3714
 	float cvarh_vr_walltorch_forcegrab; // 3715
@@ -72,22 +43,14 @@ struct qgv_vr_walltorch
 	game::Fn SUB_Null; // 5514
 	int _5515[775];
 	float vr_carry_quiet; // 6290
-	int _6291[185];
-	float VR_MELEE_WRIST_POMMEL_; // 6476
-	int _6477[2874];
-	glm::vec3 WT_HEAD_; // 9351
-	int _9354[4];
+	int _6291[3067];
 	game::Fn VR_WallTorch_Think; // 9358
 	game::Fn VR_WallTorch_Touch; // 9359
-	int _9360[2];
-	float VR_WALLTORCH_KNOCK_SPEED_; // 9362
-	int _9363[1];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[2];
+	int _9360[7];
 	game::Fn VR_WallTorch_MountOff; // 9367
 	int _9368[3];
 	game::Fn VR_WallTorch_Handtouch; // 9371
-	float VR_WALLTORCH_FIST_MIDDLE_; // 9372
+	int _9372[1];
 	float vr_wt_near_dist; // 9373
 	int _9374[7];
 	glm::vec3 vr_fire_spot[256]; // 9381

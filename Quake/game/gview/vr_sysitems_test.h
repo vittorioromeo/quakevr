@@ -12,20 +12,7 @@ struct qgv_vr_sysitems_test
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[15];
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[36];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _32[648];
 	game::Str string_null; // 680
 	int _681[2];
 	game::Ent damage_attacker; // 683

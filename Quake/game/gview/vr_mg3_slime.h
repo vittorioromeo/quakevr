@@ -16,20 +16,9 @@ struct qgv_vr_mg3_slime
 	float total_monsters; // 40
 	int _41[18];
 	glm::vec3 v_forward; // 59
-	int _62[555];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[36];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[4140];
+	int _634[4183];
 	game::Fn FoundTarget; // 4817
 	int _4818[697];
 	game::Fn SUB_NullPain; // 5515

@@ -1,6 +1,7 @@
 // vr_spawnflags.cpp -- the game code of QuakeC's vr_spawnflags.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_mg3.h"
@@ -47,7 +48,7 @@ float VR_SF_Ruleset (Ent e)
 	if (t0)
 	{
 		// return VR_RULES_AD;
-		return G->VR_ATT_DAGGER_;
+		return qk::VR_RULES_AD;
 	}
 	// return VR_Ruleset();
 	return qc::VR_Ruleset ();
@@ -59,15 +60,15 @@ float VR_SF_Bit (float r, float m)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_Bit);
 	// if(r == VR_RULES_AD) // (QC/ad/ad_defscustom.qc: MON_SPAWN_*, ENT_STARTOFF, ITEM_RESPAWN; ad_triggers.qc TRIG_CMAPRESETINV)
-	if (r == G->VR_ATT_DAGGER_)
+	if (r == qk::VR_RULES_AD)
 	{
 		// if(m == VR_SF_MON_DELAYED) return 64;
-		if (m == G->TRUE_)
+		if (m == qk::VR_SF_MON_DELAYED)
 		{
 			return 64.0f;
 		}
 		// if(m == VR_SF_MON_ANGRY) return 128;
-		if (m == G->VR_ATT_DAGGER_)
+		if (m == qk::VR_SF_MON_ANGRY)
 		{
 			return 128.0f;
 		}
@@ -77,32 +78,32 @@ float VR_SF_Bit (float r, float m)
 			return 32.0f;
 		}
 		// if(m == VR_SF_STARTOFF) return 64;
-		if (m == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		if (m == qk::VR_SF_STARTOFF)
 		{
 			return 64.0f;
 		}
 		// if(m == VR_SF_ITEM_RESPAWN) return 16;
-		if (m == G->AID_LAVA_NAILS_)
+		if (m == qk::VR_SF_ITEM_RESPAWN)
 		{
 			return 16.0f;
 		}
 		// if(m == VR_SF_EXIT_RESETINV) return 2;
-		if (!(m == G->QVR_HS_RIGHT_HIP_HOLSTER_))
+		if (!(m == qk::VR_SF_EXIT_RESETINV))
 		{
 			return 0.0f;
 		}
 		return 2.0f;
 	}
 	// else if(r == VR_RULES_MG) // (the re-release's monsters.qc/subs.qc: not in single player, not in coop)
-	if (r == G->TRUE_)
+	if (r == qk::VR_RULES_MG)
 	{
 		// if(m == VR_SF_COOP_ONLY) return 32768;
-		if (m == G->AID_PLASMA_)
+		if (m == qk::VR_SF_COOP_ONLY)
 		{
 			return 32768.0f;
 		}
 		// if(m == VR_SF_NOT_COOP) return 131072;
-		if (!(m == G->FL_CLIENT_))
+		if (!(m == qk::VR_SF_NOT_COOP))
 		{
 			return 0.0f;
 		}
@@ -112,12 +113,12 @@ float VR_SF_Bit (float r, float m)
 	if (r == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// if(m == VR_SF_MON_DELAYED) return 16;
-		if (m == G->TRUE_)
+		if (m == qk::VR_SF_MON_DELAYED)
 		{
 			return 16.0f;
 		}
 		// if(m == VR_SF_MON_ANGRY) return 128;
-		if (m == G->VR_ATT_DAGGER_)
+		if (m == qk::VR_SF_MON_ANGRY)
 		{
 			return 128.0f;
 		}
@@ -127,17 +128,17 @@ float VR_SF_Bit (float r, float m)
 			return 32.0f;
 		}
 		// if(m == VR_SF_MON_NOTELEFRAG) return 64;
-		if (m == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+		if (m == qk::VR_SF_MON_NOTELEFRAG)
 		{
 			return 64.0f;
 		}
 		// if(m == VR_SF_COOP_ONLY) return 4096;
-		if (m == G->AID_PLASMA_)
+		if (m == qk::VR_SF_COOP_ONLY)
 		{
 			return 4096.0f;
 		}
 		// if(m == VR_SF_NOT_COOP) return 8192;
-		if (m == G->FL_CLIENT_)
+		if (m == qk::VR_SF_NOT_COOP)
 		{
 			return 8192.0f;
 		}
@@ -158,7 +159,7 @@ float VR_SF_SpawnInhibited (Ent self)
 	t0 = qc::MG3_RuneRemoved (self) != 0.0f;
 	if (t0)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// float r = VR_Ruleset();
 	r = qc::VR_Ruleset ();
@@ -167,7 +168,7 @@ float VR_SF_SpawnInhibited (Ent self)
 	if (t0)
 	{
 		t1 = self->spawnflags;
-		t1 = (float)((int)t1 & (int)qc::VR_SF_Bit (r, G->AID_PLASMA_));
+		t1 = (float)((int)t1 & (int)qc::VR_SF_Bit (r, qk::VR_SF_COOP_ONLY));
 	}
 	t0 = t0 && t1;
 	if (!t0)
@@ -176,7 +177,7 @@ float VR_SF_SpawnInhibited (Ent self)
 		if (QI (t1))
 		{
 			t1 = self->spawnflags;
-			t1 = (float)((int)t1 & (int)qc::VR_SF_Bit (r, G->FL_CLIENT_));
+			t1 = (float)((int)t1 & (int)qc::VR_SF_Bit (r, qk::VR_SF_NOT_COOP));
 		}
 		t1 = G->coop && t1;
 	}
@@ -185,7 +186,7 @@ float VR_SF_SpawnInhibited (Ent self)
 		// remove(self);
 		bi::remove (self);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -216,7 +217,7 @@ float VR_OtherFlags ()
 	const FnFrame frame (fnum::VR_OtherFlags);
 	// return VR_Ruleset() != VR_RULES_ID;
 	F (OFS_RETURN) = qc::VR_Ruleset ();
-	return F (OFS_RETURN) != G->cVR_OffHand;
+	return F (OFS_RETURN) != qk::VR_RULES_ID;
 }
 } // namespace qc
 

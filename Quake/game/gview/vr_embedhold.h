@@ -22,25 +22,9 @@ struct qgv_vr_embedhold
 	float trace_fraction; // 70
 	int _71[23];
 	float vr_hand_time_scale; // 94
-	int _95[521];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _95[538];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[3];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[1];
-	float IID_WETSUIT_; // 639
-	int _640[36];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[244];
 	float vr_grip_sticky_test; // 925
@@ -150,13 +134,7 @@ struct qgv_vr_embedhold
 	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
 	int _3726[2564];
 	float vr_carry_quiet; // 6290
-	int _6291[181];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[11];
-	float VR_MELEE_POMMEL_SWORD_; // 6484
-	int _6485[1];
-	float VR_COUNTER_PULSE_EVERY_; // 6486
-	int _6487[1632];
+	int _6291[1828];
 	float vr_kd_stagger_recover; // 8119
 	float vr_kd_stagger_sure; // 8120
 	int _8121[383];

@@ -12,9 +12,7 @@ struct qgv_vr_mg_lights
 	float time; // 31
 	int _32[4];
 	float coop; // 36
-	int _37[580];
-	float TRUE_; // 617
-	int _618[4896];
+	int _37[5477];
 	game::Fn SUB_Null; // 5514
 	int _5515[4980];
 	int LightStyles[26]; // 10495

@@ -9,11 +9,7 @@ struct qgv_vr_weaponutil
 {
 	int _0[30];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[64];
+	int _31[652];
 	game::Ent damage_attacker; // 683
 	int _684[788];
 	float cvarh_vr_ad_plasmagun_cell; // 1472

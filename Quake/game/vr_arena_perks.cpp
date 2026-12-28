@@ -1,6 +1,7 @@
 // vr_arena_perks.cpp -- the game code of QuakeC's vr_arena_perks.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_arena.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -121,7 +122,7 @@ float VR_ARK_PoolBit (float xIndex)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->FL_CLIENT_))
+		if (!(i < qk::ARK_POOL_N))
 			break;
 		// if(xIndex == i) { return VR_ARK_PERKS[i].bit; }
 		if (xIndex == i)
@@ -147,7 +148,7 @@ float VR_ARK_IndexOf (float xBit)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->FL_CLIENT_))
+		if (!(i < qk::ARK_POOL_N))
 			break;
 		// if(VR_ARK_PERKS[i].bit == xBit) { return i; }
 		t0 = F (g::VR_ARK_PERKS_ + game::arrayIndex (i * 7.0f, 56)) == xBit;
@@ -266,7 +267,7 @@ float VR_ARK_Opt_Count ()
 	t0 = qbi::cvar_hget (G->cvarh_vr_arena_perk_count);
 	F (OFS_PARM0) = qc::VR_ARENA_SkillWhole (t0 * qc::VR_ARENA_Skill (0.75f, 1.25f, 1.5f));
 	F (OFS_PARM1) = 1.0f;
-	F (OFS_PARM2) = G->FL_CLIENT_;
+	F (OFS_PARM2) = qk::ARK_POOL_N;
 	QCPP_CALL (695992, 3, qct::clamp);
 	return F (OFS_RETURN);
 }
@@ -320,7 +321,7 @@ float VR_ARK_CountTaken ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->FL_CLIENT_))
+		if (!(i < qk::ARK_POOL_N))
 			break;
 		// if((ar_mgr.ark_taken & VR_ARK_PoolBit(i)) != 0) { n = n + 1; }
 		t0 = E (G->ar_mgr)->ark_taken;
@@ -343,7 +344,7 @@ float VR_ARK_CountLeft ()
 	const FnFrame frame (fnum::VR_ARK_CountLeft);
 	// float() VR_ARK_CountLeft = { return ARK_POOL_N - VR_ARK_CountTaken(); }
 	F (OFS_RETURN) = qc::VR_ARK_CountTaken ();
-	return G->FL_CLIENT_ - F (OFS_RETURN);
+	return qk::ARK_POOL_N - F (OFS_RETURN);
 }
 
 // vr_arena_perks.qc:179
@@ -373,10 +374,10 @@ float VR_ARK_Take (float xBit)
 		// VR_ARK_CountTaken(), ARK_POOL_N));
 		t0 = qc::VR_ARK_Name (xBit).bits ();
 		F (OFS_RETURN) = qc::VR_ARK_CountTaken ();
-		bi::dprint (bi::sprintf (qstr::arena_perks_s_taken_g_of, t0, F (OFS_RETURN), G->FL_CLIENT_));
+		bi::dprint (bi::sprintf (qstr::arena_perks_s_taken_g_of, t0, F (OFS_RETURN), qk::ARK_POOL_N));
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_arena_perks.qc:189
@@ -389,7 +390,7 @@ float VR_ARK_Untaken (float xBit)
 	t0 = qc::VR_ARK_Running ();
 	if (!QI (t0))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return (ar_mgr.ark_taken & xBit) == 0;
 	return (float)((int)E (G->ar_mgr)->ark_taken & (int)xBit) == 0.0f;
@@ -416,7 +417,7 @@ float VR_ARK_OfferTurn (float xWave)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_OfferTurn);
 	// float(float xWave) VR_ARK_OfferTurn = { return VR_ARENA_Mod(xWave, ARK_POOL_N); }
-	return qc::VR_ARENA_Mod (xWave, G->FL_CLIENT_);
+	return qc::VR_ARENA_Mod (xWave, qk::ARK_POOL_N);
 }
 
 // vr_arena_perks.qc:219
@@ -443,10 +444,10 @@ void VR_ARK_Choose (float xWave)
 	for (;;)
 	{
 		frame.loop ();
-		if (!((i < G->FL_CLIENT_) && (n < want)))
+		if (!((i < qk::ARK_POOL_N) && (n < want)))
 			break;
 		// float bit = VR_ARK_PoolBit(VR_ARENA_Mod(turn + i, ARK_POOL_N));
-		bit = qc::VR_ARK_PoolBit (qc::VR_ARENA_Mod (turn + i, G->FL_CLIENT_));
+		bit = qc::VR_ARK_PoolBit (qc::VR_ARENA_Mod (turn + i, qk::ARK_POOL_N));
 		// if(!VR_ARK_CanOffer(bit)) { continue; }
 		t0 = qc::VR_ARK_CanOffer (bit);
 		if (!QI (t0))
@@ -543,7 +544,7 @@ void VR_ARK_Hold ()
 	// ar_mgr.think = VR_ARK_HoldThink;
 	G->ar_mgr.set (&qfields::think, G->VR_ARK_HoldThink);
 	// ar_mgr.nextthink = time + AR_TICK;
-	G->ar_mgr.set (&qfields::nextthink, G->time + G->cVR_Forcegrab_AfterFoe);
+	G->ar_mgr.set (&qfields::nextthink, G->time + qk::AR_TICK);
 	// ark_hold_at = time;
 	G->ark_hold_at = G->time;
 	// dprint(sprintf("arena_perks: the arena waits for the choice (%g s of its rest left)\n", ar_mgr.ark_resume_left));
@@ -575,7 +576,7 @@ void VR_ARK_HoldThink (Ent self)
 		return;
 	}
 	// self.nextthink = time + AR_TICK;
-	self.set (&qfields::nextthink, G->time + G->cVR_Forcegrab_AfterFoe);
+	self.set (&qfields::nextthink, G->time + qk::AR_TICK);
 	// }
 }
 
@@ -699,7 +700,7 @@ float VR_ARK_PoolSize ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_PoolSize);
 	// float() VR_ARK_PoolSize = { return ARK_POOL_N; }
-	return G->FL_CLIENT_;
+	return qk::ARK_POOL_N;
 }
 
 // vr_arena_perks.qc:343
@@ -758,13 +759,13 @@ float VR_ARK_CardPick (float i)
 		{
 			I (OFS_RETURN) = qc::VR_ARK_What (bit).id ();
 			bi::sprintf (qstr::arena_s_taken_nl_nl_s, name, F (OFS_RETURN));
-			qc::VR_ARENA_Show (Ent (o), game::Str (QI (F (OFS_RETURN))), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			qc::VR_ARENA_Show (Ent (o), game::Str (QI (F (OFS_RETURN))), qk::AR_SAY);
 			// else { VR_ARENA_Show(o, sprintf("ARENA - %s taken\n", name), AR_SAY); }
 		}
 		else
 		{
 			bi::sprintf (qstr::arena_s_taken_nl, name);
-			qc::VR_ARENA_Show (Ent (o), game::Str (QI (F (OFS_RETURN))), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			qc::VR_ARENA_Show (Ent (o), game::Str (QI (F (OFS_RETURN))), qk::AR_SAY);
 			// o = VR_NextPlayer(o);
 		}
 		o = bi::find (Ent (o), fld::classname, qstr::player).ofs ();
@@ -819,7 +820,7 @@ void VR_ARK_Heal (Ent p, float xUp)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARK_Heal);
 	// if(!(p.flags & FL_CLIENT)) { return; }
-	if (!QI ((float)((int)E (p)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (p)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
 	}
@@ -858,7 +859,7 @@ void VR_ARK_GiveQuad (Ent p, float xSecs)
 	// p.super_damage_finished = time + xSecs;
 	p.set (&qfields::super_damage_finished, G->time + xSecs);
 	// VR_ItemUtil_EntAddItem(p, IID_QUAD);
-	qc::VR_ItemUtil_EntAddItem (p, G->MOVETYPE_BOUNCE_);
+	qc::VR_ItemUtil_EntAddItem (p, qk::IID_QUAD);
 	// VR_QuadSound(p, "the arena's Quad Strike");
 	qc::VR_QuadSound (p, qstr::the_arena_s_quad_strike);
 	// }
@@ -880,14 +881,14 @@ void VR_ARK_SecondWind ()
 		if (!p)
 			break;
 		// if(!(p.flags & FL_CLIENT)) { continue; }
-		if (!QI ((float)((int)E (p)->flags & (int)G->FL_CLIENT_)))
+		if (!QI ((float)((int)E (p)->flags & (int)qk::FL_CLIENT)))
 		{
 			// float top = VR_MaxHealth(p) + ARK_WIND_HP;
 		}
 		else
 		{
 			F (OFS_RETURN) = qc::VR_MaxHealth (Ent (p));
-			top = F (OFS_RETURN) + G->VR_GRAB_AMMO_POUCH_;
+			top = F (OFS_RETURN) + qk::ARK_WIND_HP;
 			// if(p.max_health < top)
 			if (E (p)->max_health < top)
 			{
@@ -936,7 +937,7 @@ float VR_ARK_TopUp (Ent p, float xAid)
 		return 0.0f;
 	}
 	// float gave = min(ARK_QUART_AMMO, top - have);
-	gave = qbi::min_ (G->VR_GRAB_AMMO_POUCH_, top - have);
+	gave = qbi::min_ (qk::ARK_QUART_AMMO, top - have);
 	// VR_AmmoUtil_AddAmmoCountByAmmoId(p, xAid, gave);
 	qc::VR_AmmoUtil_AddAmmoCountByAmmoId (p, xAid, gave);
 	// return gave;
@@ -952,26 +953,27 @@ float VR_ARK_Quartermaster (Ent p)
 	// float gave = 0;
 	gave = 0.0f;
 	// if(((p.items & IT_SHOTGUN) != 0) || ((p.items & IT_SUPER_SHOTGUN) != 0)) { gave = gave + VR_ARK_TopUp(p, AID_SHELLS); }
-	if ((float)((int)E (p)->items & (int)G->TRUE_) != 0.0f || (float)((int)E (p)->items & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (p)->items & (int)qk::IT_SHOTGUN) != 0.0f ||
+	    (float)((int)E (p)->items & (int)qk::IT_SUPER_SHOTGUN) != 0.0f)
 	{
-		gave = gave + qc::VR_ARK_TopUp (p, G->TRUE_);
+		gave = gave + qc::VR_ARK_TopUp (p, qk::AID_SHELLS);
 	}
 	// if(((p.items & IT_NAILGUN) != 0) || ((p.items & IT_SUPER_NAILGUN) != 0)) { gave = gave + VR_ARK_TopUp(p, AID_NAILS); }
-	if ((float)((int)E (p)->items & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f ||
-	    (float)((int)E (p)->items & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (p)->items & (int)qk::IT_NAILGUN) != 0.0f ||
+	    (float)((int)E (p)->items & (int)qk::IT_SUPER_NAILGUN) != 0.0f)
 	{
-		gave = gave + qc::VR_ARK_TopUp (p, G->VR_ATT_DAGGER_);
+		gave = gave + qc::VR_ARK_TopUp (p, qk::AID_NAILS);
 	}
 	// if(((p.items & IT_GRENADE_LAUNCHER) != 0) || ((p.items & IT_ROCKET_LAUNCHER) != 0)) { gave = gave + VR_ARK_TopUp(p, AID_ROCKETS); }
-	if ((float)((int)E (p)->items & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f ||
-	    (float)((int)E (p)->items & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (p)->items & (int)qk::IT_GRENADE_LAUNCHER) != 0.0f ||
+	    (float)((int)E (p)->items & (int)qk::IT_ROCKET_LAUNCHER) != 0.0f)
 	{
 		gave = gave + qc::VR_ARK_TopUp (p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// if((p.items & IT_LIGHTNING) != 0) { gave = gave + VR_ARK_TopUp(p, AID_CELLS); }
-	if ((float)((int)E (p)->items & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (p)->items & (int)qk::IT_LIGHTNING) != 0.0f)
 	{
-		gave = gave + qc::VR_ARK_TopUp (p, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		gave = gave + qc::VR_ARK_TopUp (p, qk::AID_CELLS);
 	}
 	// return gave;
 	return gave;
@@ -990,7 +992,7 @@ void VR_ARK_Frame ()
 		return;
 	}
 	// if((ar_mgr.ark_taken & ARK_WIND) != 0) { VR_ARK_SecondWind(); }
-	if ((float)((int)E (G->ar_mgr)->ark_taken & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (G->ar_mgr)->ark_taken & (int)qk::ARK_WIND) != 0.0f)
 	{
 		qc::VR_ARK_SecondWind ();
 	}
@@ -1011,7 +1013,7 @@ void VR_ARK_WaveDone (float xWave)
 		return;
 	}
 	// if((ar_mgr.ark_taken & ARK_QUART) != 0)
-	if ((float)((int)E (G->ar_mgr)->ark_taken & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->ar_mgr)->ark_taken & (int)qk::ARK_QUART) != 0.0f)
 	{
 		// float gave = 0;
 		gave = 0.0f;
@@ -1025,7 +1027,7 @@ void VR_ARK_WaveDone (float xWave)
 			if (!p)
 				break;
 			// if(!(p.flags & FL_CLIENT)) { continue; }
-			if (!QI ((float)((int)E (p)->flags & (int)G->FL_CLIENT_)))
+			if (!QI ((float)((int)E (p)->flags & (int)qk::FL_CLIENT)))
 			{
 				// if(p.health <= 0) { continue; }
 			}
@@ -1071,7 +1073,7 @@ void VR_ARK_Kill (Ent e, Ent by)
 		return;
 	}
 	// if(!by || !(by.flags & FL_CLIENT)) { return; }
-	if (QCPP_ENOT (by) || !(float)((int)E (by)->flags & (int)G->FL_CLIENT_))
+	if (QCPP_ENOT (by) || !(float)((int)E (by)->flags & (int)qk::FL_CLIENT))
 	{
 		return;
 	}
@@ -1083,23 +1085,23 @@ void VR_ARK_Kill (Ent e, Ent by)
 		return;
 	}
 	// if(((bits & ARK_QUAD) != 0) && (hit_kind == QVR_HITKIND_MELEE))
-	t1 = G->hit_kind == G->TRUE_;
-	if (((float)((int)bits & (int)G->TRUE_) != 0.0f) && t1)
+	t1 = G->hit_kind == qk::ARK_QUAD;
+	if (((float)((int)bits & (int)qk::QVR_HITKIND_MELEE) != 0.0f) && t1)
 	{
 		// VR_ARK_GiveQuad(by, ARK_QUAD_SECS);
-		qc::VR_ARK_GiveQuad (by, G->VR_ATT_DAGGER_);
+		qc::VR_ARK_GiveQuad (by, qk::ARK_QUAD_SECS);
 		// dprint(sprintf("arena_perks: Quad Strike: %g s of quad for a hand kill of %s\n", ARK_QUAD_SECS, e.classname));
-		bi::dprint (bi::sprintf (qstr::arena_perks_quad_strike_g_s, G->VR_ATT_DAGGER_, E (e)->classname.bits ()));
+		bi::dprint (bi::sprintf (qstr::arena_perks_quad_strike_g_s, qk::ARK_QUAD_SECS, E (e)->classname.bits ()));
 	}
 	// if(((bits & ARK_FEED) != 0) && (time >= ar_mgr.ark_feed_at))
-	if ((float)((int)bits & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f && G->time >= E (G->ar_mgr)->ark_feed_at)
+	if ((float)((int)bits & (int)qk::ARK_FEED) != 0.0f && G->time >= E (G->ar_mgr)->ark_feed_at)
 	{
 		// ar_mgr.ark_feed_at = time + ARK_FEED_GAP;
-		G->ar_mgr.set (&qfields::ark_feed_at, G->time + G->TRUE_);
+		G->ar_mgr.set (&qfields::ark_feed_at, G->time + qk::ARK_FEED_GAP);
 		// float before = by.health;
 		before = E (by)->health;
 		// VR_ARK_Heal(by, ARK_FEED_HP);
-		qc::VR_ARK_Heal (by, G->AID_LAVA_NAILS_);
+		qc::VR_ARK_Heal (by, qk::ARK_FEED_HP);
 		// dprint(sprintf("arena_perks: Feeder: %g back for %s (%g health)\n", by.health - before, e.classname, by.health));
 		bi::dprint (
 		    bi::sprintf (qstr::arena_perks_feeder_g_back_for, E (by)->health - before, E (e)->classname.bits (), E (by)->health));
@@ -1120,19 +1122,19 @@ void VR_ARK_Decap (Ent e, Ent by, float)
 		return;
 	}
 	// if((ar_mgr.ark_taken & ARK_SNAP) == 0) { return; }
-	if ((float)((int)E (G->ar_mgr)->ark_taken & (int)G->VR_ATT_DAGGER_) == 0.0f)
+	if ((float)((int)E (G->ar_mgr)->ark_taken & (int)qk::ARK_SNAP) == 0.0f)
 	{
 		return;
 	}
 	// if(!by || !(by.flags & FL_CLIENT)) { return; }
-	if (QCPP_ENOT (by) || !(float)((int)E (by)->flags & (int)G->FL_CLIENT_))
+	if (QCPP_ENOT (by) || !(float)((int)E (by)->flags & (int)qk::FL_CLIENT))
 	{
 		return;
 	}
 	// float before = by.health;
 	before = E (by)->health;
 	// VR_ARK_Heal(by, ARK_SNAP_HP);
-	qc::VR_ARK_Heal (by, G->VR_MELEE_JUMP_);
+	qc::VR_ARK_Heal (by, qk::ARK_SNAP_HP);
 	// dprint(sprintf("arena_perks: Neck Snapper: %g back for %s (%g health)\n", by.health - before, e.classname, by.health));
 	bi::dprint (
 	    bi::sprintf (qstr::arena_perks_neck_snapper_g_back, E (by)->health - before, E (e)->classname.bits (), E (by)->health));
@@ -1152,17 +1154,17 @@ void VR_ARK_ArmorBonus (Ent p, float xValue)
 		return;
 	}
 	// if((ar_mgr.ark_taken & ARK_IRON) == 0) { return; }
-	if ((float)((int)E (G->ar_mgr)->ark_taken & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) == 0.0f)
+	if ((float)((int)E (G->ar_mgr)->ark_taken & (int)qk::ARK_IRON) == 0.0f)
 	{
 		return;
 	}
 	// if(!(p.flags & FL_CLIENT)) { return; }
-	if (!QI ((float)((int)E (p)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (p)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
 	}
 	// p.armorvalue = xValue + ARK_IRON_ARM;
-	p.set (&qfields::armorvalue, xValue + G->IID_ROCKETS_);
+	p.set (&qfields::armorvalue, xValue + qk::ARK_IRON_ARM);
 	// dprint(sprintf("arena_perks: Iron Skin: armour worth %g, not %g\n", p.armorvalue, xValue));
 	bi::dprint (bi::sprintf (qstr::arena_perks_iron_skin_armour_worth, E (p)->armorvalue, xValue));
 	// }
@@ -1181,7 +1183,7 @@ float VR_ARK_Kept ()
 		return 0.0f;
 	}
 	// return (ar_mgr.ark_taken & ARK_SPOIL) != 0;
-	return (float)((int)E (G->ar_mgr)->ark_taken & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f;
+	return (float)((int)E (G->ar_mgr)->ark_taken & (int)qk::ARK_SPOIL) != 0.0f;
 }
 
 // vr_arena_perks.qc:551
@@ -1197,17 +1199,17 @@ float VR_ARK_PlateCost (Ent xBy)
 		return 1.0f;
 	}
 	// if((ar_mgr.ark_taken & ARK_OPEN) == 0) { return 1; }
-	if ((float)((int)E (G->ar_mgr)->ark_taken & (int)G->VR_HANDGUARD_MAIN_) == 0.0f)
+	if ((float)((int)E (G->ar_mgr)->ark_taken & (int)qk::ARK_OPEN) == 0.0f)
 	{
 		return 1.0f;
 	}
 	// if(!(xBy.flags & FL_CLIENT)) { return 1; }
-	if (!QI ((float)((int)E (xBy)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (xBy)->flags & (int)qk::FL_CLIENT)))
 	{
 		return 1.0f;
 	}
 	// return ARK_OPEN_COST;
-	return G->VR_ATT_DAGGER_;
+	return qk::ARK_OPEN_COST;
 }
 } // namespace qc
 

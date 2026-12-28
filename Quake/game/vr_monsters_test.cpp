@@ -2,6 +2,8 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "world.h" // (MOVE_)
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -109,7 +111,7 @@ void VR_MonstersTest_Run (float xRequest)
 				// if(!(e.flags & FL_MONSTER))
 			}
 		}
-		else if (!QI ((float)((int)E (e)->flags & (int)G->FL_MONSTER_)))
+		else if (!QI ((float)((int)E (e)->flags & (int)qk::FL_MONSTER)))
 		{
 			// continue;
 			// if(e.health <= 0 || e.deadflag != DEAD_NO)
@@ -119,7 +121,7 @@ void VR_MonstersTest_Run (float xRequest)
 			t0 = E (e)->health <= 0.0f;
 			if (!QI (t0))
 			{
-				t1 = E (e)->deadflag != G->cVR_OffHand;
+				t1 = E (e)->deadflag != qk::DEAD_NO;
 			}
 			if (t0 || t1)
 			{
@@ -194,7 +196,7 @@ void VR_MonstersTest_Run (float xRequest)
 					{
 						// traceline(e.origin + e.view_ofs, p.origin + p.view_ofs, TRUE, e);
 						v0 = E (e)->origin + E (e)->view_ofs;
-						bi::traceline (v0, E (p)->origin + E (p)->view_ofs, G->TRUE_, Ent (e));
+						bi::traceline (v0, E (p)->origin + E (p)->view_ofs, 1.0f, Ent (e));
 						// sees = trace_fraction == 1;
 						sees = G->trace_fraction == 1.0f;
 					}
@@ -244,7 +246,7 @@ void VR_MonstersTest_HitProbe ()
 	// float best = 3000;
 	best = 3000.0f;
 	// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
-	e = bi::findflags (G->world, fld::flags, G->FL_MONSTER_).ofs ();
+	e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -264,7 +266,7 @@ void VR_MonstersTest_HitProbe ()
 			m = e;
 		}
 		// }
-		e = bi::findflags (Ent (e), fld::flags, G->FL_MONSTER_).ofs ();
+		e = bi::findflags (Ent (e), fld::flags, qk::FL_MONSTER).ofs ();
 	}
 	// if(m == world)
 	if (m == G->world.ofs ())
@@ -298,7 +300,7 @@ void VR_MonstersTest_HitProbe ()
 		// vector b = a + dir * (2 * m.maxs_x + 144);
 		b = a + (dir * ((2.0f * E (m)->maxs.x) + 144.0f));
 		// traceline(a, b, MOVE_HITMODEL, p);
-		bi::traceline (a, b, G->FL_ONGROUND_, Ent (p));
+		bi::traceline (a, b, MOVE_HITMODEL, Ent (p));
 		// for(float k = 0; k < 4 && trace_ent != m && trace_ent != world && trace_fraction < 1; k++)
 		k = 0.0f;
 		for (;;)
@@ -309,7 +311,7 @@ void VR_MonstersTest_HitProbe ()
 			if (!(t0 && (G->trace_fraction < 1.0f)))
 				break;
 			// traceline(trace_endpos + dir, b, MOVE_HITMODEL, trace_ent);
-			bi::traceline (G->trace_endpos + dir, b, G->FL_ONGROUND_, G->trace_ent);
+			bi::traceline (G->trace_endpos + dir, b, MOVE_HITMODEL, G->trace_ent);
 			// }
 			k = k + 1.0f;
 		}
@@ -324,7 +326,7 @@ void VR_MonstersTest_HitProbe ()
 				// from = z;
 				from = z;
 				// open = TRUE;
-				open = G->TRUE_;
+				open = 1.0f;
 			}
 			// last = z;
 			last = z;
@@ -335,7 +337,7 @@ void VR_MonstersTest_HitProbe ()
 			// bprint(sprintf("hitprobe:   hit from %g to %g\n", from, last));
 			bi::bprint (bi::sprintf (qstr::hitprobe_hit_from_g_to_g, from, last));
 			// open = FALSE;
-			open = G->cVR_OffHand;
+			open = 0.0f;
 		}
 		// }
 		z = z + 8.0f;

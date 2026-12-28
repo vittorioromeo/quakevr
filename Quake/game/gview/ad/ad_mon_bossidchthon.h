@@ -20,30 +20,9 @@ struct qgv_ad_ad_mon_bossidchthon
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[2];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[4];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[10];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[16];
-	float SVC_KILLEDMONSTER_; // 673
-	int _674[1];
-	float SVC_TEMPENTITY_; // 675
-	int _676[23219];
+	int _634[23261];
 	game::Ent ad_activator; // 23895
 	int _23896[2];
 	float ad_skill; // 23898
@@ -55,15 +34,7 @@ struct qgv_ad_ad_mon_bossidchthon
 	float ad_cinematic_running; // 24196
 	int _24197[715];
 	int ad_MODEL_PROJ_LAVA; // 24912
-	int _24913[187];
-	float ad_CG_BOSS; // 25100
-	int _25101[24];
-	float ad_CT_MONIDCHTHON; // 25125
-	int _25126[127];
-	float ad_CT_PROJ_LAVA; // 25253
-	int _25254[1679];
-	float ad_BBOX_CUSTOM; // 26933
-	int _26934[8042];
+	int _24913[10063];
 	game::Ent ad_le1; // 34976
 	game::Ent ad_le2; // 34977
 	float ad_lightning_end; // 34978

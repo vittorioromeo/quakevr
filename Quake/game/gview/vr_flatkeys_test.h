@@ -11,12 +11,7 @@ struct qgv_vr_flatkeys_test
 	game::Ent world; // 30
 	int _31[28];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[20];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[1980];
+	int _62[2557];
 	float cvarh_vr_flatkeys_test; // 2619
 	int _2620[15136];
 	float flatkeysTestStep; // 17756

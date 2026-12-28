@@ -10,29 +10,13 @@ struct qgv_ad_ad_part_manage
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[4];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[2];
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[1];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[24];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[10412];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[12982];
+	int _32[24020];
 	game::Ent ad_client_ent; // 24052
 	int _24053[9];
 	float ad_engine; // 24062
 	int _24063[626];
 	float ad_part_debug; // 24689
-	int _24690[391];
-	float ad_CG_TEMPENT; // 25081
-	int _25082[950];
+	int _24690[1342];
 	float ad_part_message; // 26032
 	game::Ent ad_part_control; // 26033
 	game::Ent ad_part_start; // 26034

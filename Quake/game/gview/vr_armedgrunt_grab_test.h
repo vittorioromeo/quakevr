@@ -21,22 +21,7 @@ struct qgv_vr_armedgrunt_grab_test
 	game::Ent trace_ent; // 78
 	int _79[15];
 	float vr_hand_time_scale; // 94
-	int _95[521];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[11];
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[37];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[764];
+	int _95[1346];
 	float cvarh_scratch1; // 1441
 	float cvarh_scratch2; // 1442
 	int _1443[155];
@@ -53,9 +38,7 @@ struct qgv_vr_armedgrunt_grab_test
 	float cvarh_vr_kdtrig_tackle_weight; // 2860
 	int _2861[1784];
 	float vr_ag_grab_fast; // 4645
-	int _4646[3552];
-	float VR_GREN_BOUNCE_; // 8198
-	int _8199[29205];
+	int _4646[32758];
 	game::Str vr_ag_tug_why; // 37404
 	int _37405[5];
 	glm::vec3 vr_ag_wa; // 37410

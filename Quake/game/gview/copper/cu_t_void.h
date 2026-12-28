@@ -14,36 +14,12 @@ struct qgv_copper_cu_t_void
 	float time; // 31
 	int _32[4];
 	float coop; // 36
-	int _37[579];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[1];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[1];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[4];
+	int _37[596];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[8];
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	int _645[9];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[7541];
-	float VR_GREN_BOUNCE_; // 8198
-	int _8199[39526];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
-	int _47727[125];
-	glm::vec3 cu_VEC_UP; // 47852
-	int _47855[82];
+	int _47727[210];
 	game::Fn cu_SUB_Null; // 47937
 	game::Fn cu_SUB_Remove; // 47938
 	int _47939[218];

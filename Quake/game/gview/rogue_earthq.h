@@ -11,13 +11,7 @@ struct qgv_rogue_earthq
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[7];
-	float FL_ONGROUND_; // 626
-	int _627[20140];
+	int _32[20735];
 	float earthquake_active; // 20767
 	float earthquake_intensity; // 20768
 	int _20769[147];

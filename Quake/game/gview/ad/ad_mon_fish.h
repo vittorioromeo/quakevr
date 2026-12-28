@@ -11,28 +11,7 @@ struct qgv_ad_ad_mon_fish
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[15];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[11];
-	float CONTENT_WATER_; // 650
-	int _651[21];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[23];
-	float IID_ROCKETS_; // 696
-	int _697[27];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[24364];
-	float ad_CG_FISH; // 25089
-	int _25090[24];
-	float ad_CT_MONFISH; // 25114
-	int _25115[1521];
+	int _32[26604];
 	game::Fn ad_FishCheckAttack; // 26636
 	int _26637[1588];
 	game::Fn ad_f_stand1; // 28225

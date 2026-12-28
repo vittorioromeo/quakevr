@@ -12,12 +12,7 @@ struct qgv_hip_rubbl
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[19];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[4877];
+	int _32[5484];
 	game::Fn SUB_Remove; // 5516
 	int _5517[15220];
 	game::Fn hipRubbleTouch; // 20737

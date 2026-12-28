@@ -11,12 +11,7 @@ struct qgv_hip_push
 	game::Ent other; // 29
 	int _30[2];
 	float frametime; // 32
-	int _33[585];
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[16];
-	float AID_PLASMA_; // 636
-	int _637[20078];
+	int _33[20682];
 	game::Fn push_use; // 20715
 };
 

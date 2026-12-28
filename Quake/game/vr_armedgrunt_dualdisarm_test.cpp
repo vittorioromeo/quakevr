@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "../vr/cvars/vr_cvars_agrunt.hpp"
 #include "cvar.h"
 #include "decls/vr_armedgrunt.h"
@@ -170,12 +171,12 @@ float VR_AGDD_Kind (float c)
 	// return c == 2 ? VR_AM_ENFORCER : c == 3 ? VR_AM_KNIGHT : c == 4 ? VR_AM_DKNIGHT : c == 5 ? VR_AM_ENFORCER : VR_AM_GRUNT;
 	if (c == 2.0f)
 	{
-		ternary_77502 = G->TRUE_;
+		ternary_77502 = qk::VR_AM_ENFORCER;
 		return ternary_77502;
 	}
 	if (c == 3.0f)
 	{
-		ternary_77503 = G->VR_ATT_DAGGER_;
+		ternary_77503 = 2.0f;
 	}
 	else
 	{
@@ -187,11 +188,11 @@ float VR_AGDD_Kind (float c)
 		{
 			if (c == 5.0f)
 			{
-				ternary_77505 = G->TRUE_;
+				ternary_77505 = qk::VR_AM_ENFORCER;
 			}
 			else
 			{
-				ternary_77505 = G->cVR_OffHand;
+				ternary_77505 = qk::VR_AM_GRUNT;
 			}
 			ternary_77504 = ternary_77505;
 		}
@@ -406,7 +407,7 @@ void VR_AGDD_Phase (Str what, float ok)
 		ternary = qstr::empty.id ();
 	}
 	t0 = bi::sprintf (qstr::s_worst_gap_1f_undrawn_g, head, G->vr_agdd_gap, G->vr_agdd_undrawn, G->vr_agdd_bad, ternary).bits ();
-	t1 = (ok && (G->vr_agdd_gap <= G->VR_GRAB_GRENADE_POUCH_)) && (G->vr_agdd_bad == 0.0f);
+	t1 = (ok && (G->vr_agdd_gap <= qk::VR_AGDD_GAP)) && (G->vr_agdd_bad == 0.0f);
 	qc::VR_AGT_Check (Str (QI (t0)), float (t1 && (G->vr_agdd_undrawn < 15.0f)));
 	// vr_agdd_gap = 0;
 	G->vr_agdd_gap = 0.0f;
@@ -480,14 +481,12 @@ void VR_AGDD_Frame ()
 	c = G->vr_agdd_case;
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
 	t1 = QCPP_ADDRESS (pl, fld::flags, 736360);
-	QCPP_STOREP (t1,
-	             QI ((float)((int)(float)((int)E (pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) |
-	                         (int)G->VR_HANDGUARD_MAIN_)));
+	QCPP_STOREP (t1, QI ((float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET)));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
 		// if(c >= VR_AGDD_CASES)
-		if (c >= G->IID_HORN_OF_CONJURING_)
+		if (c >= qk::VR_AGDD_CASES)
 		{
 			rearmBack ();
 			// pl.flags = pl.flags - (pl.flags & (FL_GODMODE | FL_NOTARGET));
@@ -607,7 +606,7 @@ void VR_AGDD_Frame ()
 		if (QI (t0))
 		{
 			// vr_agdd_until = time + VR_AGDD_GIVEUP;
-			G->vr_agdd_until = G->time + G->IID_EMPATHY_SHIELDS_;
+			G->vr_agdd_until = G->time + qk::VR_AGDD_GIVEUP;
 			// vr_agt_step = 13;
 			G->vr_agt_step = 13.0f;
 			// return;
@@ -660,7 +659,7 @@ void VR_AGDD_Frame ()
 			return;
 		}
 		// pl.vrbits0 = pl.vrbits0 - (pl.vrbits0 & QVR_VRBITS0_MAINHAND_GRABBING); // (the blow's fist: your grip's own now)
-		t0 = E (pl)->vrbits0 - (float)((int)E (pl)->vrbits0 & (int)G->FL_CLIENT_);
+		t0 = E (pl)->vrbits0 - (float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING);
 		Ent (pl).set (&qfields::vrbits0, t0);
 		// vr_agdd_frames = 0;
 		G->vr_agdd_frames = 0.0f;
@@ -732,7 +731,7 @@ void VR_AGDD_Frame ()
 				qc::VR_AG_Swap (Ent (g_));
 			}
 			// VR_AG_GrabBy(g, pl, cVR_MainHand);
-			qc::VR_AG_GrabBy (Ent (g_), Ent (pl), G->TRUE_);
+			qc::VR_AG_GrabBy (Ent (g_), Ent (pl), qk::cVR_MainHand);
 		}
 		// VR_AGT_Check(sprintf("dualdisarm %g: a tug %g over its %s (left %g)", c, g.vr_ag_tug_pl == pl, g.vr_ag_prop ? g.vr_ag_prop.netname : "nothing",
 		t0 = E (g_)->vr_ag_tug_pl.ofs () == pl;
@@ -797,7 +796,7 @@ void VR_AGDD_Frame ()
 	if (G->vr_agt_step == 2.0f)
 	{
 		// if(vr_agdd_frames < VR_AGDD_WATCH) { return; }
-		if (G->vr_agdd_frames < G->ad_CLIENT_CKEYSKIN4)
+		if (G->vr_agdd_frames < qk::VR_AGDD_WATCH)
 		{
 			return;
 		}
@@ -837,7 +836,7 @@ void VR_AGDD_Frame ()
 		}
 		qc::VR_AGDD_Phase (Str (t1), float (t0 && t2));
 		// vr_agdd_until = time + VR_AGDD_GIVEUP;
-		G->vr_agdd_until = G->time + G->IID_EMPATHY_SHIELDS_;
+		G->vr_agdd_until = G->time + qk::VR_AGDD_GIVEUP;
 		// vr_agt_step = 3;
 		G->vr_agt_step = 3.0f;
 		rearmBack ();
@@ -936,7 +935,7 @@ void VR_AGDD_Frame ()
 	if (G->vr_agt_step == 4.0f)
 	{
 		// if(vr_agdd_frames < VR_AGDD_WATCH) { return; }
-		if (G->vr_agdd_frames < G->ad_CLIENT_CKEYSKIN4)
+		if (G->vr_agdd_frames < qk::VR_AGDD_WATCH)
 		{
 			return;
 		}
@@ -975,7 +974,7 @@ void VR_AGDD_Frame ()
 	if (G->vr_agt_step == 5.0f)
 	{
 		// if(vr_agdd_frames < VR_AGDD_WATCH) { return; }
-		if (G->vr_agdd_frames < G->ad_CLIENT_CKEYSKIN4)
+		if (G->vr_agdd_frames < qk::VR_AGDD_WATCH)
 		{
 			return;
 		}

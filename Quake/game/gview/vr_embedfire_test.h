@@ -12,12 +12,7 @@ struct qgv_vr_embedfire_test
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[20];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[1659];
+	int _32[2266];
 	float cvarh_vr_dw_lance_charge; // 2298
 	int _2299[475];
 	float cvarh_vr_hit_stagger; // 2774
@@ -25,19 +20,11 @@ struct qgv_vr_embedfire_test
 	float cvarh_vr_knockdown; // 2890
 	int _2891[98];
 	float cvarh_vr_melee_push; // 2989
-	int _2990[1248];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[153];
+	int _2990[1402];
 	float dw_variant_shots; // 4392
 	int _4393[13];
 	float dw_lc_starts; // 4406
-	int _4407[834];
-	float VR_PARRY_ROCK_; // 5241
-	int _5242[1128];
-	float VR_RAGDOLL_LETGO_SPARE_; // 6370
-	int _6371[2021];
-	float vr_reload_out_hand_most; // 8392
-	int _8393[7321];
+	int _4407[11307];
 	float vr_pfire_shots; // 15714
 	int _15715[1062];
 	float vr_et_on; // 16777
@@ -56,8 +43,7 @@ struct qgv_vr_embedfire_test
 	float vr_pe_saved_kd; // 17168
 	float vr_pe_saved_stag; // 17169
 	float vr_pe_saved_push; // 17170
-	int _17171[20];
-	float VR_EF_HEALTH_; // 17191
+	int _17171[21];
 	float vr_ef_flat; // 17192
 	float vr_ef_s; // 17193
 	float vr_ef_t0; // 17194

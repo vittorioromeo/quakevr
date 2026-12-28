@@ -1,6 +1,7 @@
 // vr_armourstudio.cpp -- the game code of QuakeC's vr_armourstudio.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/orig_mon.h"
 #include "decls/orig_mon_demon.h"
@@ -70,11 +71,11 @@ Ent VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	t1 = qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f;
 	if (QI (t1))
 	{
-		ternary = G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		ternary = qk::VR_AM_ROWS;
 	}
 	else
 	{
-		ternary = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		ternary = qk::VR_AM_COUNT;
 	}
 	last = ternary;
 	// if(kind < 0 || kind >= last || self.classname != "player")
@@ -112,7 +113,7 @@ Ent VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 	// self = p;
 	G->self = Ent (p);
 	// if(g.classname == "" || !(g.flags & FL_MONSTER))
-	if (QCPP_SEQ (E (g_)->classname, qstr::empty) || !(float)((int)E (g_)->flags & (int)G->FL_MONSTER_))
+	if (QCPP_SEQ (E (g_)->classname, qstr::empty) || !(float)((int)E (g_)->flags & (int)qk::FL_MONSTER))
 	{
 		// return world;
 		return G->world;
@@ -333,7 +334,7 @@ Ent VR_ArmourStudio_SpawnBeast (game::Str mdl, float ahead)
 		return G->world;
 	}
 	// g.flags = g.flags | FL_MONSTER; // (VR_AgArmor_SetCmd's wearers)
-	Ent (g_).set (&qfields::flags, (float)((int)E (g_)->flags | (int)G->FL_MONSTER_));
+	Ent (g_).set (&qfields::flags, (float)((int)E (g_)->flags | (int)qk::FL_MONSTER));
 	// g.takedamage = DAMAGE_NO;
 	Ent (g_).set (&qfields::takedamage, 0.0f);
 	// g.health = 1000;

@@ -14,24 +14,9 @@ struct qgv_vr_poleembed_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[7];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[2];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[38];
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[230];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[1475];
+	int _634[1750];
 	float cvarh_vr_embed_probe_hoff; // 2384
 	int _2385[1];
 	float cvarh_vr_embed_probe_jdrawn; // 2386
@@ -57,11 +42,7 @@ struct qgv_vr_poleembed_test
 	float cvarh_vr_melee_push; // 2989
 	int _2990[1018];
 	game::Str vr_test_tag; // 4008
-	int _4009[1232];
-	float VR_PARRY_ROCK_; // 5241
-	int _5242[10567];
-	float VR_SKEWER_HILT_; // 15809
-	int _15810[967];
+	int _4009[12768];
 	float vr_et_on; // 16777
 	float vr_et_case; // 16778
 	float vr_et_s; // 16779

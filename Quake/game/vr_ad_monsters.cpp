@@ -1,6 +1,7 @@
 // vr_ad_monsters.cpp -- the game code of QuakeC's vr_ad_monsters.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_mg3.h"
 #include "decls/ad.h"
@@ -298,7 +299,7 @@ Str VR_PainCrySound (Ent m)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(t < G->VR_DUMMY_TYPES_))
+		if (!(t < qk::VR_DUMMY_TYPES))
 			break;
 		// VR_Dummy_Type(t);
 		qc::VR_Dummy_Type (t);
@@ -332,7 +333,7 @@ void VR_AD_Mon (Ent self, float xBits, float xForward, float xUp, float xRadius,
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Mon);
 	// self.vr_ad_mon = VR_ADM_ON | xBits;
-	self.set (&qfields::vr_ad_mon, (float)((int)G->TRUE_ | (int)xBits));
+	self.set (&qfields::vr_ad_mon, (float)((int)qk::VR_ADM_ON | (int)xBits));
 	// self.vr_ad_headf = xForward;
 	self.set (&qfields::vr_ad_headf, xForward);
 	// self.vr_ad_headu = xUp;
@@ -381,7 +382,7 @@ void VR_AD_ZombiePain (Ent xInflictor, Ent xAttacker, float xTake)
 	float t0;
 	int t;
 	// if(self.ad_classtype == ad_CT_MONZOMBIEK)
-	if (self->ad_classtype == G->ad_CT_MONZOMBIEK)
+	if (self->ad_classtype == qk::ad_CT_MONZOMBIEK)
 	{
 		// ad_zombiek_pain(xInflictor, xAttacker, xTake);
 		qc::ad_zombiek_pain (xInflictor, xAttacker, xTake);
@@ -427,7 +428,7 @@ void VR_AD_DeathPrecache ()
 		return;
 	}
 	// vr_ad_deathprecached = TRUE;
-	G->vr_ad_deathprecached = G->TRUE_;
+	G->vr_ad_deathprecached = 1.0f;
 	// precache_model(ad_MODEL_BACKPACK);
 	bi::precache_model (Str (G->ad_MODEL_BACKPACK));
 	// precache_model(ad_GIB1_BLOOD);
@@ -626,7 +627,7 @@ void VR_AD_MonsterSetup ()
 	// VR_ADMelee_Prepare(t); // (a melee monster's weapons likewise: vr_ad_melee.qc)
 	qc::VR_ADMelee_Prepare (t);
 	// if(t == ad_CT_MONDKNIGHT || t == ad_CT_MONDPRINCE)
-	if ((t == G->ad_CT_MONDKNIGHT) || (t == G->ad_CT_MONDPRINCE))
+	if ((t == qk::ad_CT_MONDKNIGHT) || (t == qk::ad_CT_MONDPRINCE))
 	{
 		// cvarh_vr_knockdown_chance_hknight, 223, 212, 243, 224);
 		F (54559) = 243.0f;
@@ -644,9 +645,9 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONARMYROCKET || t == ad_CT_MONARMYGRENADE || t == ad_CT_MONARMYPLASMA || t == ad_CT_MONARMY)
-	t0 = QI ((t == G->ad_CT_MONARMYROCKET) || (t == G->ad_CT_MONARMYGRENADE));
-	t0 = QI (QF (t0) || (t == G->ad_CT_MONARMYPLASMA));
-	if (QF (t0) || (t == G->VR_DUMMY_HEALTH_))
+	t0 = QI ((t == qk::ad_CT_MONARMYROCKET) || (t == qk::ad_CT_MONARMYGRENADE));
+	t0 = QI (QF (t0) || (t == qk::ad_CT_MONARMYPLASMA));
+	if (QF (t0) || (t == qk::ad_CT_MONARMY))
 	{
 		// VR_AD_MonKd(0, 3, 23, 7.2, cvarh_vr_corpse_health_grunt, cvarh_vr_knockdown_chance_army, 17, 8, 28, 18);
 		F (54559) = 28.0f;
@@ -664,7 +665,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONZOMBIEK)
-	if (t == G->ad_CT_MONZOMBIEK)
+	if (t == qk::ad_CT_MONZOMBIEK)
 	{
 		// VR_AD_Mon(VR_ADM_MELEE | VR_ADM_ARMOUR | VR_ADM_ZOMBIE, 3, 21.5, 7, cvarh_vr_corpse_health_zombie);
 		qc::VR_AD_Mon (self, 14.0f, 3.0f, 21.5f, 7.0f, G->cvarh_vr_corpse_health_zombie);
@@ -683,7 +684,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONDCROSS)
-	if (t == G->ad_CT_MONDCROSS)
+	if (t == qk::ad_CT_MONDCROSS)
 	{
 		// cvarh_vr_knockdown_chance_knight, 235, 225, 255, 236);
 		F (54559) = 255.0f;
@@ -701,13 +702,13 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONHOGRE)
-	if (t == G->ad_CT_MONHOGRE)
+	if (t == qk::ad_CT_MONHOGRE)
 	{
 		// cvarh_vr_knockdown_chance_ogre, 173, 164, 187, 174);
 		F (54559) = 187.0f;
 		F (54562) = 174.0f;
 		QCALL (qc::VR_AD_MonKd,
-		       G->VR_ATT_DAGGER_,
+		       2.0f,
 		       10.5f,
 		       27.0f,
 		       7.5f,
@@ -719,13 +720,13 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONHOGREMAC)
-	if (t == G->VR_RT_GIVEUP_)
+	if (t == qk::ad_CT_MONHOGREMAC)
 	{
 		// cvarh_vr_knockdown_chance_ogre, 141, 132, 155, 142);
 		F (54559) = 155.0f;
 		F (54562) = 142.0f;
 		QCALL (qc::VR_AD_MonKd,
-		       G->VR_ATT_DAGGER_,
+		       2.0f,
 		       10.0f,
 		       26.5f,
 		       7.5f,
@@ -737,7 +738,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONSPIDER || t == ad_CT_MINIONSPIDER)
-	if ((t == G->ad_CT_MONSPIDER) || (t == G->ad_CT_MINIONSPIDER))
+	if ((t == qk::ad_CT_MONSPIDER) || (t == qk::ad_CT_MINIONSPIDER))
 	{
 		// cvarh_vr_knockdown_chance_crawler, 133, 114, -1, -1);
 		F (54559) = -1.0f;
@@ -755,7 +756,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONDGUARD)
-	if (t == G->VR_LEAN_RANGE_)
+	if (t == qk::ad_CT_MONDGUARD)
 	{
 		// cvarh_vr_knockdown_chance_hknight, 206, 195, 226, 207);
 		F (54559) = 226.0f;
@@ -773,23 +774,23 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONSKULLW)
-	if (t == G->ad_CT_MONSKULLW)
+	if (t == qk::ad_CT_MONSKULLW)
 	{
 		// VR_AD_Mon(VR_ADM_NOHEAD, 5, 25, 7, cvarh_vr_corpse_health_grunt); // (its death throws its skull: never beheaded)
-		qc::VR_AD_Mon (self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, 5.0f, 25.0f, 7.0f, G->cvarh_vr_corpse_health_grunt);
+		qc::VR_AD_Mon (self, qk::VR_ADM_NOHEAD, 5.0f, 25.0f, 7.0f, G->cvarh_vr_corpse_health_grunt);
 		// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_army, 14, 0, -1, -1);
 		qc::VR_Knockdown_SetupReverse (self, G->cvarh_vr_knockdown_chance_army, 14.0f, 0.0f, -1.0f, -1.0f);
 		// };
 		return;
 	}
 	// else if(t == ad_CT_MONHOGREHAM)
-	if (t == G->ad_CT_MONHOGREHAM)
+	if (t == qk::ad_CT_MONHOGREHAM)
 	{
 		// cvarh_vr_knockdown_chance_ogre, 146, 137, 160, 147);
 		F (54559) = 160.0f;
 		F (54562) = 147.0f;
 		QCALL (qc::VR_AD_MonKd,
-		       G->VR_ATT_DAGGER_,
+		       2.0f,
 		       7.0f,
 		       28.5f,
 		       7.5f,
@@ -801,13 +802,13 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONMINOTAUR)
-	if (t == G->ad_CT_MONMINOTAUR)
+	if (t == qk::ad_CT_MONMINOTAUR)
 	{
 		// cvarh_vr_knockdown_chance_shambler, 60, 36, -1, -1);
 		F (54559) = -1.0f;
 		F (54562) = -1.0f;
 		QCALL (qc::VR_AD_MonKd,
-		       G->VR_ATT_DAGGER_,
+		       2.0f,
 		       14.0f,
 		       58.0f,
 		       11.0f,
@@ -819,7 +820,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONDFURY)
-	if (t == G->ad_CT_MONDFURY)
+	if (t == qk::ad_CT_MONDFURY)
 	{
 		// cvarh_vr_knockdown_chance_hknight, 240, 224, 254, 241);
 		F (54559) = 254.0f;
@@ -837,14 +838,14 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONDEFENDER || t == ad_CT_MONELIMATOR || t == ad_CT_MONENFORCER)
-	t0 = QI ((t == G->ad_CT_MONDEFENDER) || (t == G->ad_CT_MONELIMATOR));
-	if (QF (t0) || (t == G->ad_CT_MONENFORCER))
+	t0 = QI ((t == qk::ad_CT_MONDEFENDER) || (t == qk::ad_CT_MONELIMATOR));
+	if (QF (t0) || (t == qk::ad_CT_MONENFORCER))
 	{
 		// cvarh_vr_knockdown_chance_enforcer, 54, 41, 65, 55);
 		F (54559) = 65.0f;
 		F (54562) = 55.0f;
 		QCALL (qc::VR_AD_MonKd,
-		       G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
+		       4.0f,
 		       -4.0f,
 		       29.0f,
 		       6.0f,
@@ -856,15 +857,15 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONGARGOYLE || t == ad_CT_MINIONGARGOYLE)
-	if ((t == G->ad_CT_MONGARGOYLE) || (t == G->ad_CT_MINIONGARGOYLE))
+	if ((t == qk::ad_CT_MONGARGOYLE) || (t == qk::ad_CT_MINIONGARGOYLE))
 	{
 		// VR_AD_Mon(VR_ADM_MELEE, 10, 21, 8, cvarh_vr_corpse_health_scrag);
-		qc::VR_AD_Mon (self, G->VR_ATT_DAGGER_, 10.0f, 21.0f, 8.0f, G->cvarh_vr_corpse_health_scrag);
+		qc::VR_AD_Mon (self, qk::VR_ADM_MELEE, 10.0f, 21.0f, 8.0f, G->cvarh_vr_corpse_health_scrag);
 		// };
 		return;
 	}
 	// else if(t == ad_CT_MONGAUNT || t == ad_CT_MINIONGAUNT)
-	if ((t == G->ad_CT_MONGAUNT) || (t == G->ad_CT_MINIONGAUNT))
+	if ((t == qk::ad_CT_MONGAUNT) || (t == qk::ad_CT_MINIONGAUNT))
 	{
 		// VR_AD_Mon(0, 8, 3, 6, cvarh_vr_corpse_health_scrag);
 		qc::VR_AD_Mon (self, 0.0f, 8.0f, 3.0f, 6.0f, G->cvarh_vr_corpse_health_scrag);
@@ -872,40 +873,32 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONSWAMPLING || t == ad_CT_MONVORELING || t == ad_CT_MINIONVORELING)
-	t0 = QI ((t == G->ad_CT_MONSWAMPLING) || (t == G->ad_CT_MONVORELING));
-	if (QF (t0) || (t == G->ad_CT_MINIONVORELING))
+	t0 = QI ((t == qk::ad_CT_MONSWAMPLING) || (t == qk::ad_CT_MONVORELING));
+	if (QF (t0) || (t == qk::ad_CT_MINIONVORELING))
 	{
 		// cvarh_vr_knockdown_chance_dog, 63, 58, 70, 64);
 		F (54559) = 70.0f;
 		F (54562) = 64.0f;
-		QCALL (qc::VR_AD_MonKd,
-		       G->VR_ATT_DAGGER_,
-		       0.0f,
-		       -4.5f,
-		       4.0f,
-		       G->cvarh_vr_corpse_health_dog,
-		       G->cvarh_vr_knockdown_chance_dog,
-		       63.0f,
-		       58.0f);
+		QCALL (qc::VR_AD_MonKd, 2.0f, 0.0f, -4.5f, 4.0f, G->cvarh_vr_corpse_health_dog, G->cvarh_vr_knockdown_chance_dog, 63.0f, 58.0f);
 		// };
 		return;
 	}
 	// else if(t == ad_CT_MONCENTURION)
-	if (t == G->ad_CT_MONCENTURION)
+	if (t == qk::ad_CT_MONCENTURION)
 	{
 		// VR_AD_Mon(VR_ADM_ARMOUR, 0, 36.5, 5.5, cvarh_vr_corpse_health_enforcer);
-		qc::VR_AD_Mon (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 0.0f, 36.5f, 5.5f, G->cvarh_vr_corpse_health_enforcer);
+		qc::VR_AD_Mon (self, qk::VR_ADM_ARMOUR, 0.0f, 36.5f, 5.5f, G->cvarh_vr_corpse_health_enforcer);
 		// };
 		return;
 	}
 	// else if(t == ad_CT_MONDROLE)
-	if (t == G->ad_CT_MONDROLE)
+	if (t == qk::ad_CT_MONDROLE)
 	{
 		// cvarh_vr_knockdown_chance_shambler, 194, 169, -1, -1);
 		F (54559) = -1.0f;
 		F (54562) = -1.0f;
 		QCALL (qc::VR_AD_MonKd,
-		       G->VR_ATT_DAGGER_,
+		       2.0f,
 		       17.0f,
 		       51.0f,
 		       7.0f,
@@ -917,7 +910,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONSCORPION || t == ad_CT_MINIONSCORPION)
-	if ((t == G->ad_CT_MONSCORPION) || (t == G->ad_CT_MINIONSCORPION))
+	if ((t == qk::ad_CT_MONSCORPION) || (t == qk::ad_CT_MINIONSCORPION))
 	{
 		// cvarh_vr_knockdown_chance_crawler, 94, 74, -1, -1);
 		F (54559) = -1.0f;
@@ -935,7 +928,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONGOLEM)
-	if (t == G->ad_CT_MONGOLEM)
+	if (t == qk::ad_CT_MONGOLEM)
 	{
 		// cvarh_vr_knockdown_chance_shambler, 178, 157, -1, -1);
 		F (54559) = -1.0f;
@@ -953,7 +946,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONDSERG)
-	if (t == G->ad_CT_MONDSERG)
+	if (t == qk::ad_CT_MONDSERG)
 	{
 		// cvarh_vr_knockdown_chance_hknight, 234, 223, 254, 235);
 		F (54559) = 254.0f;
@@ -971,13 +964,13 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONBOGLORD)
-	if (t == G->ad_CT_MONBOGLORD)
+	if (t == qk::ad_CT_MONBOGLORD)
 	{
 		// cvarh_vr_knockdown_chance_shambler, 93, 83, -1, -1);
 		F (54559) = -1.0f;
 		F (54562) = -1.0f;
 		QCALL (qc::VR_AD_MonKd,
-		       G->VR_ATT_DAGGER_,
+		       2.0f,
 		       18.0f,
 		       81.0f,
 		       15.5f,
@@ -989,7 +982,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONSEEKER)
-	if (t == G->ad_CT_MONSEEKER)
+	if (t == qk::ad_CT_MONSEEKER)
 	{
 		// cvarh_vr_knockdown_chance_enforcer, 70, 59, 196, 185);
 		F (54559) = 196.0f;
@@ -1007,13 +1000,13 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONPYRO || t == ad_CT_MONFUMIGATOR)
-	if ((t == G->ad_CT_MONPYRO) || (t == G->ad_CT_MONFUMIGATOR))
+	if ((t == qk::ad_CT_MONPYRO) || (t == qk::ad_CT_MONFUMIGATOR))
 	{
 		// cvarh_vr_knockdown_chance_enforcer, 54, 41, 65, 55);
 		F (54559) = 65.0f;
 		F (54562) = 55.0f;
 		QCALL (qc::VR_AD_MonKd,
-		       G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
+		       4.0f,
 		       -4.5f,
 		       29.0f,
 		       5.5f,
@@ -1025,7 +1018,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONFREDDIE)
-	if (t == G->ad_CT_MONFREDDIE)
+	if (t == qk::ad_CT_MONFREDDIE)
 	{
 		// cvarh_vr_knockdown_chance_ogre, 146, 112, -1, -1);
 		F (54559) = -1.0f;
@@ -1043,7 +1036,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONJUSTICE)
-	if (t == G->ad_CT_MONJUSTICE)
+	if (t == qk::ad_CT_MONJUSTICE)
 	{
 		// cvarh_vr_knockdown_chance_hknight, 121, 112, 111, 103);
 		F (54559) = 111.0f;
@@ -1061,16 +1054,16 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONEEL)
-	if (t == G->ad_CT_MONEEL)
+	if (t == qk::ad_CT_MONEEL)
 	{
 		// VR_AD_Mon(VR_ADM_MELEE, 18, 0, 4.5, cvarh_vr_corpse_health_eel);
-		qc::VR_AD_Mon (self, G->VR_ATT_DAGGER_, 18.0f, 0.0f, 4.5f, G->cvarh_vr_corpse_health_eel);
+		qc::VR_AD_Mon (self, qk::VR_ADM_MELEE, 18.0f, 0.0f, 4.5f, G->cvarh_vr_corpse_health_eel);
 		// };
 		return;
 	}
 	// else if(t == ad_CT_MONHELLK || t == ad_CT_MONDLORD || t == ad_CT_MONDGUARDQ)
-	t0 = QI ((t == G->VR_ESHOVE_DECEL_) || (t == G->ad_CT_MONDLORD));
-	if (QF (t0) || (t == G->ad_CT_MONDGUARDQ))
+	t0 = QI ((t == qk::ad_CT_MONHELLK) || (t == qk::ad_CT_MONDLORD));
+	if (QF (t0) || (t == qk::ad_CT_MONDGUARDQ))
 	{
 		// cvarh_vr_knockdown_chance_hknight, 53, 42, 62, 54);
 		F (54559) = 62.0f;
@@ -1088,7 +1081,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONKNIGHT)
-	if (t == G->ad_CT_MONKNIGHT)
+	if (t == qk::ad_CT_MONKNIGHT)
 	{
 		// cvarh_vr_knockdown_chance_knight, 75, 66, 86, 76);
 		F (54559) = 86.0f;
@@ -1106,13 +1099,13 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONOGRE)
-	if (t == G->ad_CT_MONOGRE)
+	if (t == qk::ad_CT_MONOGRE)
 	{
 		// cvarh_vr_knockdown_chance_ogre, 125, 112, 135, 126);
 		F (54559) = 135.0f;
 		F (54562) = 126.0f;
 		QCALL (qc::VR_AD_MonKd,
-		       G->VR_ATT_DAGGER_,
+		       2.0f,
 		       10.5f,
 		       28.5f,
 		       7.5f,
@@ -1124,13 +1117,13 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONDEFLECTOR)
-	if (t == G->ad_CT_MONDEFLECTOR)
+	if (t == qk::ad_CT_MONDEFLECTOR)
 	{
 		// cvarh_vr_knockdown_chance_enforcer, 64, 51, 75, 65);
 		F (54559) = 75.0f;
 		F (54562) = 65.0f;
 		QCALL (qc::VR_AD_MonKd,
-		       G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
+		       4.0f,
 		       -4.0f,
 		       29.0f,
 		       6.0f,
@@ -1142,7 +1135,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONWRAITH)
-	if (t == G->ad_CT_MONWRAITH)
+	if (t == qk::ad_CT_MONWRAITH)
 	{
 		// VR_AD_Mon(0, -1, 36, 6, 0);
 		qc::VR_AD_Mon (self, 0.0f, -1.0f, 36.0f, 6.0f, 0.0f);
@@ -1150,24 +1143,24 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONOGREFISH)
-	if (t == G->ad_CT_MONOGREFISH)
+	if (t == qk::ad_CT_MONOGREFISH)
 	{
 		// VR_AD_Mon(VR_ADM_NOHEAD, -8.5, 29, 7, 0);
-		qc::VR_AD_Mon (self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_, -8.5f, 29.0f, 7.0f, 0.0f);
+		qc::VR_AD_Mon (self, qk::VR_ADM_NOHEAD, -8.5f, 29.0f, 7.0f, 0.0f);
 		// };
 		return;
 	}
 	// else if(t == ad_CT_MONLOSTSOUL || t == ad_CT_MINIONLOSTSOUL)
-	if ((t == G->ad_CT_MONLOSTSOUL) || (t == G->ad_CT_MINIONLOSTSOUL))
+	if ((t == qk::ad_CT_MONLOSTSOUL) || (t == qk::ad_CT_MINIONLOSTSOUL))
 	{
 		// VR_AD_Mon(VR_ADM_MELEE, 0, 0, 0, 0); // (its bite: parried)
-		qc::VR_AD_Mon (self, G->VR_ATT_DAGGER_, 0.0f, 0.0f, 0.0f, 0.0f);
+		qc::VR_AD_Mon (self, qk::VR_ADM_MELEE, 0.0f, 0.0f, 0.0f, 0.0f);
 		// };
 		return;
 	}
 	// else if(t == ad_CT_MONBOIL || t == ad_CT_MONJIM || t == ad_CT_MONJIMROCKET)
-	t0 = QI ((t == G->ad_CT_MONBOIL) || (t == G->ad_CT_MONJIM));
-	if (QF (t0) || (t == G->ad_CT_MONJIMROCKET))
+	t0 = QI ((t == qk::ad_CT_MONBOIL) || (t == qk::ad_CT_MONJIM));
+	if (QF (t0) || (t == qk::ad_CT_MONJIMROCKET))
 	{
 		// VR_AD_Mon(0, 0, 0, 0, 0);
 		qc::VR_AD_Mon (self, 0.0f, 0.0f, 0.0f, 0.0f, 0.0f);
@@ -1175,17 +1168,17 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONELF || t == ad_CT_MONRAINDEER || t == ad_CT_MONSANTA || t == ad_CT_MONSNOWMAN)
-	t0 = QI ((t == G->ad_CT_MONELF) || (t == G->ad_CT_MONRAINDEER));
-	t0 = QI (QF (t0) || (t == G->ad_CT_MONSANTA));
-	if (QF (t0) || (t == G->ad_CT_MONSNOWMAN))
+	t0 = QI ((t == qk::ad_CT_MONELF) || (t == qk::ad_CT_MONRAINDEER));
+	t0 = QI (QF (t0) || (t == qk::ad_CT_MONSANTA));
+	if (QF (t0) || (t == qk::ad_CT_MONSNOWMAN))
 	{
 		// self.vr_ad_parried = TRUE;
-		self.set (&qfields::vr_ad_parried, G->TRUE_);
+		self.set (&qfields::vr_ad_parried, 1.0f);
 		// };
 		return;
 	}
 	// else if(t == ad_CT_MONJUDGE)
-	if (t == G->ad_CT_MONJUDGE)
+	if (t == qk::ad_CT_MONJUDGE)
 	{
 		// VR_AD_Mon(VR_ADM_MELEE | VR_ADM_ARMOUR, 4, 63.5, 9, 0);
 		qc::VR_AD_Mon (self, 6.0f, 4.0f, 63.5f, 9.0f, 0.0f);
@@ -1193,7 +1186,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONICEGOLEM || t == ad_CT_MONICEGOLEMWAVE)
-	if ((t == G->ad_CT_MONICEGOLEM) || (t == G->ad_CT_MONICEGOLEMWAVE))
+	if ((t == qk::ad_CT_MONICEGOLEM) || (t == qk::ad_CT_MONICEGOLEMWAVE))
 	{
 		// VR_AD_Mon(VR_ADM_MELEE | VR_ADM_ARMOUR, 8, 74, 10, 0);
 		qc::VR_AD_Mon (self, 6.0f, 8.0f, 74.0f, 10.0f, 0.0f);
@@ -1201,7 +1194,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONNOUR)
-	if (t == G->ad_CT_MONNOUR)
+	if (t == qk::ad_CT_MONNOUR)
 	{
 		// VR_AD_Mon(0, 8, 30, 8, 0);
 		qc::VR_AD_Mon (self, 0.0f, 8.0f, 30.0f, 8.0f, 0.0f);
@@ -1209,7 +1202,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONWIZARD || t == ad_CT_MINIONWIZARD)
-	if ((t == G->ad_CT_MONWIZARD) || (t == G->ad_CT_MINIONWIZARD))
+	if ((t == qk::ad_CT_MONWIZARD) || (t == qk::ad_CT_MINIONWIZARD))
 	{
 		// VR_AD_Mon(0, 7, 25, 6, cvarh_vr_corpse_health_scrag);
 		qc::VR_AD_Mon (self, 0.0f, 7.0f, 25.0f, 6.0f, G->cvarh_vr_corpse_health_scrag);
@@ -1217,7 +1210,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONSTEELCLAW)
-	if (t == G->ad_CT_MONSTEELCLAW)
+	if (t == qk::ad_CT_MONSTEELCLAW)
 	{
 		// cvarh_vr_knockdown_chance_dog, 133, 114, -1, -1);
 		F (54559) = -1.0f;
@@ -1235,7 +1228,7 @@ void VR_AD_MonsterSetup ()
 		return;
 	}
 	// else if(t == ad_CT_MONZOMBIE || t == ad_CT_MONMUMMY)
-	if ((t == G->ad_CT_MONZOMBIE) || (t == G->ad_CT_MONMUMMY))
+	if ((t == qk::ad_CT_MONZOMBIE) || (t == qk::ad_CT_MONMUMMY))
 	{
 		// VR_AD_Mon(VR_ADM_MELEE | VR_ADM_ZOMBIE, 0, 21.5, 5.5, cvarh_vr_corpse_health_zombie);
 		qc::VR_AD_Mon (self, 10.0f, 0.0f, 21.5f, 5.5f, G->cvarh_vr_corpse_health_zombie);
@@ -1271,7 +1264,7 @@ float VR_AD_PositionalHead (Ent e)
 	// xHeadLeft = e.vr_ad_headl;
 	G->xHeadLeft = E (e)->vr_ad_headl;
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_ad_monsters.qc:492
@@ -1290,7 +1283,7 @@ Str VR_AD_HeadModel (Ent e)
 	t0 = t0 || QF (t1);
 	if (!QI (t0))
 	{
-		t1 = QI ((float)((int)E (e)->vr_ad_mon & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		t1 = QI ((float)((int)E (e)->vr_ad_mon & (int)qk::VR_ADM_NOHEAD));
 	}
 	if (t0 || QF (t1))
 	{
@@ -1323,7 +1316,7 @@ float VR_AD_CorpseParts (Ent e)
 	// vr_corpse_healthh = e.vr_ad_corpseh;
 	G->vr_corpse_healthh = E (e)->vr_ad_corpseh;
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_ad_monsters.qc:519
@@ -1409,12 +1402,12 @@ float VR_AD_NeckSnapKilled (Ent e, Ent by)
 		// VR_AD_ZombieKilled(e, by);
 		qc::VR_AD_ZombieKilled (e, by);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// ad_Killed(e, by);
 	qc::ad_Killed (e, by);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_ad_monsters.qc:572
@@ -1498,7 +1491,7 @@ float VR_AD_PainDown (Ent targ)
 		qc::VR_Knockdown_Keep (targ, qbi::cvar_hget (G->cvarh_vr_knockdown_hit_time), qstr::hit);
 	}
 	// if(targ.vr_ad_mon & VR_ADM_ZOMBIE)
-	if ((float)((int)E (targ)->vr_ad_mon & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (targ)->vr_ad_mon & (int)qk::VR_ADM_ZOMBIE) != 0.0f)
 	{
 		// targ.health = targ.max_health; // (a zombie's rule down there too: only one hit of its whole health gibs it)
 		t1 = QF (QCPP_ADDRESS (targ, fld::health, 624949));
@@ -1513,12 +1506,12 @@ float VR_AD_PainDown (Ent targ)
 	if (t0 && t1)
 	{
 		// sound(targ, CHAN_VOICE, targ.ad_pain_sound, 1, ATTN_NORM);
-		qc::sound (targ, G->VR_ATT_DAGGER_, E (targ)->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (targ, qk::CHAN_VOICE, E (targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 		// targ.ad_pain_finished = time + 0.6;
 		targ.set (&qfields::ad_pain_finished, G->time + 0.600000024f);
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_ad_monsters.qc:645
@@ -1527,7 +1520,7 @@ void VR_AD_DropChainsaw (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_DropChainsaw);
 	// if(self.ad_classtype != ad_CT_MONOGRE && self.ad_classtype != ad_CT_MONHOGRE)
-	if (self->ad_classtype != G->ad_CT_MONOGRE && self->ad_classtype != G->ad_CT_MONHOGRE)
+	if (self->ad_classtype != qk::ad_CT_MONOGRE && self->ad_classtype != qk::ad_CT_MONHOGRE)
 	{
 		// return;
 		return;
@@ -1555,7 +1548,7 @@ void VR_AD_DropChainsaw (Ent self)
 float VR_AD_InfectedTurn (Ent self, Ent attacker)
 {
 	QCPP_VM ();
-	if (self->vr_mg3_infected == 0.0f || !((int)self->flags & (int)G->FL_MONSTER_) || self->vr_corpse != 0.0f)
+	if (self->vr_mg3_infected == 0.0f || !((int)self->flags & (int)qk::FL_MONSTER) || self->vr_corpse != 0.0f)
 		return 0.0f;
 	qc::VR_ADMelee_Drop (self); // (its own weapons: as its death drops them, VR_AD_Dying)
 	qc::VR_AD_DropChainsaw (self);
@@ -1566,7 +1559,7 @@ float VR_AD_InfectedTurn (Ent self, Ent attacker)
 	self.set (&qfields::ad_th_pain, game::Fn {});
 	self.set (&qfields::vr_ad_mon, 0.0f);
 	qc::MG3_Infected_Turn (attacker);
-	return G->TRUE_;
+	return 1.0f;
 }
 
 void VR_AD_Dying (Ent attacker)
@@ -1575,7 +1568,7 @@ void VR_AD_Dying (Ent attacker)
 	const FnFrame frame (fnum::VR_AD_Dying);
 	float t0, t1;
 	// vr_ad_kd_down = FALSE;
-	G->vr_ad_kd_down = G->cVR_OffHand;
+	G->vr_ad_kd_down = 0.0f;
 	// vr_ad_hl_score = 0;
 	G->vr_ad_hl_score = 0.0f;
 	// VR_ADMelee_Drop(); // its own weapons, a melee monster's (vr_ad_melee.qc; Quoth's too, not set up as ours)
@@ -1609,7 +1602,7 @@ void VR_AD_Dying (Ent attacker)
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = (float)((int)E (G->self)->vr_ad_mon & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (G->self)->vr_ad_mon & (int)qk::VR_ADM_ZOMBIE);
 	}
 	if (t0 && t1)
 	{
@@ -1651,7 +1644,7 @@ void VR_AD_Died ()
 		qc::VR_Knockdown_FastForwardDeath ();
 	}
 	// vr_ad_kd_down = FALSE;
-	G->vr_ad_kd_down = G->cVR_OffHand;
+	G->vr_ad_kd_down = 0.0f;
 	// VR_Highlight_Killed(self, vr_ad_hl_score, vr_ad_hl_what);
 	qc::VR_Highlight_Killed (G->self, G->vr_ad_hl_score, G->vr_ad_hl_what);
 	// vr_ad_hl_score = 0;
@@ -1662,7 +1655,7 @@ void VR_AD_Died ()
 		// VR_Corpse_Watch(self);
 		qc::VR_Corpse_Watch (G->self);
 		// if(self.vr_corpse == 1 && self.solid == SOLID_NOT_BUT_TOUCHABLE && cvar_hget(cvarh_vr_corpse_dying))
-		if ((E (G->self)->vr_corpse == 1.0f && E (G->self)->solid == G->AID_LAVA_NAILS_) &&
+		if ((E (G->self)->vr_corpse == 1.0f && E (G->self)->solid == qk::SOLID_NOT_BUT_TOUCHABLE) &&
 		    qbi::cvar_hget (G->cvarh_vr_corpse_dying))
 		{
 			// VR_Corpse_ArmDying(self); // (its death over already: knocked down, VR_AD_BodySolid made it so)
@@ -1690,7 +1683,7 @@ void VR_AD_BodySolid (Ent self)
 	if (t0 && t1)
 	{
 		// self.solid = SOLID_NOT_BUT_TOUCHABLE;
-		self.set (&qfields::solid, G->AID_LAVA_NAILS_);
+		self.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 		// if(self.vr_corpse == 1 && cvar_hget(cvarh_vr_corpse_dying))
 		if (self->vr_corpse == 1.0f && qbi::cvar_hget (G->cvarh_vr_corpse_dying))
 		{
@@ -1708,7 +1701,7 @@ float VR_AD_GibsOurs (Ent m)
 	const FnFrame frame (fnum::VR_AD_GibsOurs);
 	float t0;
 	// return ((m.flags & FL_MONSTER) || m.vr_ad_mon) && cvar_hget(cvarh_vr_grab_gibs);
-	t0 = (float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 	t0 = t0 || E (m)->vr_ad_mon;
 	if (QI (t0))
 	{
@@ -1725,21 +1718,21 @@ float VR_AD_FleshGibs (Ent m)
 	float t1 = F (86632); // (read before written on a path: the VM's slot)
 	float t0;
 	// return (m.ad_gibtype == ad_GIBTYPE_BLOOD || m.ad_gibtype == ad_GIBTYPE_POISON) && m.ad_classtype != ad_CT_MONFLOYD &&
-	t0 = E (m)->ad_gibtype == G->cVR_OffHand;
+	t0 = E (m)->ad_gibtype == qk::ad_GIBTYPE_BLOOD;
 	if (!QI (t0))
 	{
-		t1 = E (m)->ad_gibtype == G->MOVETYPE_BOUNCE_;
+		t1 = E (m)->ad_gibtype == qk::ad_GIBTYPE_POISON;
 	}
 	t0 = t0 || t1;
 	if (QI (t0))
 	{
-		t1 = E (m)->ad_classtype != G->ad_CT_MONFLOYD;
+		t1 = E (m)->ad_classtype != qk::ad_CT_MONFLOYD;
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
 		// m.ad_classtype != ad_CT_MONSNOWMAN;
-		t1 = E (m)->ad_classtype != G->ad_CT_MONSNOWMAN;
+		t1 = E (m)->ad_classtype != qk::ad_CT_MONSNOWMAN;
 	}
 	return t0 && t1;
 }
@@ -1804,7 +1797,7 @@ void VR_AD_GibThrown (Ent self, Ent g_, float xNo)
 			t2 = xNo <= 13.0f;
 			if (QI (t2))
 			{
-				t3 = E (g_)->weapon >= G->MOVETYPE_BOUNCE_;
+				t3 = E (g_)->weapon >= qk::ad_GIB_IMPACT_STONE;
 				if (!QI (t3))
 				{
 					// g.noise != ""))))
@@ -1852,14 +1845,14 @@ void VR_AD_GibThrown (Ent self, Ent g_, float xNo)
 	// g.ad_gibpartstyle = 0; // (AD's floor checks and particles: its think, no longer run)
 	g_.set (&qfields::ad_gibpartstyle, 0.0f);
 	// g.stl_notice = STL_NOTICE_BODY; // (monsters seeing it are alerted: vr_stealth.qc)
-	g_.set (&qfields::stl_notice, G->TRUE_);
+	g_.set (&qfields::stl_notice, qk::STL_NOTICE_BODY);
 	// if(head)
 	if (head != 0.0f)
 	{
 		// g.classname = self.classname;
 		g_.set (&qfields::classname, self->classname);
 		// g.gorging = TRUE;
-		g_.set (&qfields::gorging, G->TRUE_);
+		g_.set (&qfields::gorging, 1.0f);
 		// g.view_ofs = '0 0 8';
 		g_.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 8.0f));
 		// g.think = HeadThink;
@@ -2359,7 +2352,7 @@ float VR_AD_DispenserSpawn (float choice)
 		// remove(self);
 		bi::remove (G->self);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(!AD_Rules() && (choice == 320 || choice == 321 || choice == 322 || choice == 323 || choice == 324)) // (only in an AD map: QVR_AD_SPAWN_MAP)
 	t0 = !qc::AD_Rules ();
@@ -2375,7 +2368,7 @@ float VR_AD_DispenserSpawn (float choice)
 		// remove(self);
 		bi::remove (G->self);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(!AD_Rules()) { VR_AD_WorldOnDemand(); }
 	t0 = qc::AD_Rules ();
@@ -2389,7 +2382,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_dknight);
 		qc::ad_monster_dknight ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 201) { self.classname = "monster_zombiek"; ad_monster_zombiek(); }
 	if (choice == 201.0f)
@@ -2397,7 +2390,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_zombiek);
 		qc::ad_monster_zombiek ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 202) { self.classname = "monster_dcrossbow"; ad_monster_dcrossbow(); }
 	if (choice == 202.0f)
@@ -2405,7 +2398,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_dcrossbow);
 		qc::ad_monster_dcrossbow ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 203) { self.classname = "monster_hogre"; ad_monster_hogre(); }
 	if (choice == 203.0f)
@@ -2413,7 +2406,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_hogre);
 		qc::ad_monster_hogre ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 204) { self.classname = "monster_spider"; ad_monster_spider(); }
 	if (choice == 204.0f)
@@ -2421,7 +2414,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_spider);
 		qc::ad_monster_spider ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 205) { self.classname = "monster_dguard"; ad_monster_dguard(); }
 	if (choice == 205.0f)
@@ -2429,7 +2422,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_dguard);
 		qc::ad_monster_dguard ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 206) { self.classname = "monster_skullwiz"; ad_monster_skullwiz(); }
 	if (choice == 206.0f)
@@ -2437,7 +2430,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_skullwiz);
 		qc::ad_monster_skullwiz ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 207) { self.classname = "monster_lostsoul"; ad_monster_lostsoul(); }
 	if (choice == 207.0f)
@@ -2445,7 +2438,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_lostsoul);
 		qc::ad_monster_lostsoul ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 208) { self.classname = "monster_hogremac"; ad_monster_hogremac(); }
 	if (choice == 208.0f)
@@ -2453,7 +2446,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_hogremac);
 		qc::ad_monster_hogremac ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 209) { self.classname = "monster_boil"; ad_monster_boil(); }
 	if (choice == 209.0f)
@@ -2461,7 +2454,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_boil);
 		qc::ad_monster_boil ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 210) { self.classname = "monster_gaunt"; ad_monster_gaunt(); }
 	if (choice == 210.0f)
@@ -2469,7 +2462,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_gaunt);
 		qc::ad_monster_gaunt ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 211) { self.classname = "monster_army_rocket"; ad_monster_army_rocket(); }
 	if (choice == 211.0f)
@@ -2477,7 +2470,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_army_rocket);
 		qc::ad_monster_army_rocket ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 212) { self.classname = "monster_defender"; ad_monster_defender(); }
 	if (choice == 212.0f)
@@ -2485,7 +2478,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_defender);
 		qc::ad_monster_defender ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 213) { self.classname = "monster_hogreham"; ad_monster_hogreham(); }
 	if (choice == 213.0f)
@@ -2493,7 +2486,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_hogreham);
 		qc::ad_monster_hogreham ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 214) { self.classname = "monster_gargoyle"; ad_monster_gargoyle(); }
 	if (choice == 214.0f)
@@ -2501,7 +2494,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_gargoyle);
 		qc::ad_monster_gargoyle ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 215) { self.classname = "monster_minotaur"; ad_monster_minotaur(); }
 	if (choice == 215.0f)
@@ -2509,7 +2502,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_minotaur);
 		qc::ad_monster_minotaur ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 216) { self.classname = "monster_dfury"; ad_monster_dfury(); }
 	if (choice == 216.0f)
@@ -2517,7 +2510,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_dfury);
 		qc::ad_monster_dfury ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 217) { self.classname = "monster_eliminator"; ad_monster_eliminator(); }
 	if (choice == 217.0f)
@@ -2525,7 +2518,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_eliminator);
 		qc::ad_monster_eliminator ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 218) { self.classname = "monster_jim"; ad_monster_jim(); }
 	if (choice == 218.0f)
@@ -2533,7 +2526,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_jim);
 		qc::ad_monster_jim ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 219) { self.classname = "monster_swampling"; ad_monster_swampling(); }
 	if (choice == 219.0f)
@@ -2541,7 +2534,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_swampling);
 		qc::ad_monster_swampling ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 220) { self.classname = "monster_centurion"; ad_monster_centurion(); }
 	if (choice == 220.0f)
@@ -2549,7 +2542,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_centurion);
 		qc::ad_monster_centurion ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 221) { self.classname = "monster_voreling"; ad_monster_voreling(); }
 	if (choice == 221.0f)
@@ -2557,7 +2550,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_voreling);
 		qc::ad_monster_voreling ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 222) { self.classname = "monster_golem"; ad_monster_golem(); }
 	if (choice == 222.0f)
@@ -2565,7 +2558,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_golem);
 		qc::ad_monster_golem ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 223) { self.classname = "monster_army_plasma"; ad_monster_army_plasma(); }
 	if (choice == 223.0f)
@@ -2573,7 +2566,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_army_plasma);
 		qc::ad_monster_army_plasma ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 224) { self.classname = "monster_wraith"; ad_monster_wraith(); }
 	if (choice == 224.0f)
@@ -2581,7 +2574,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_wraith);
 		qc::ad_monster_wraith ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 225) { self.classname = "monster_dsergeant"; ad_monster_dsergeant(); }
 	if (choice == 225.0f)
@@ -2589,7 +2582,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_dsergeant);
 		qc::ad_monster_dsergeant ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 226) { self.classname = "monster_drole"; ad_monster_drole(); }
 	if (choice == 226.0f)
@@ -2597,7 +2590,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_drole);
 		qc::ad_monster_drole ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 227) { self.classname = "monster_army_grenade"; ad_monster_army_grenade(); }
 	if (choice == 227.0f)
@@ -2605,7 +2598,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_army_grenade);
 		qc::ad_monster_army_grenade ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 228) { self.classname = "monster_boglord"; ad_monster_boglord(); }
 	if (choice == 228.0f)
@@ -2613,7 +2606,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_boglord);
 		qc::ad_monster_boglord ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 229) { self.classname = "monster_scorpion"; ad_monster_scorpion(); }
 	if (choice == 229.0f)
@@ -2621,7 +2614,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_scorpion);
 		qc::ad_monster_scorpion ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 230) { self.classname = "monster_seeker"; ad_monster_seeker(); }
 	if (choice == 230.0f)
@@ -2629,7 +2622,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_seeker);
 		qc::ad_monster_seeker ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 231) { self.classname = "monster_justice"; ad_monster_justice(); }
 	if (choice == 231.0f)
@@ -2637,7 +2630,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_justice);
 		qc::ad_monster_justice ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 232) { self.classname = "monster_pyro"; ad_monster_pyro(); }
 	if (choice == 232.0f)
@@ -2645,7 +2638,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_pyro);
 		qc::ad_monster_pyro ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 233) { self.classname = "monster_eel"; ad_monster_eel(); }
 	if (choice == 233.0f)
@@ -2653,7 +2646,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_eel);
 		qc::ad_monster_eel ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 234) { self.classname = "monster_freddie"; ad_monster_freddie(); }
 	if (choice == 234.0f)
@@ -2661,7 +2654,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_freddie);
 		qc::ad_monster_freddie ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 235) { self.classname = "monster_fumigator"; ad_monster_fumigator(); }
 	if (choice == 235.0f)
@@ -2669,7 +2662,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_fumigator);
 		qc::ad_monster_fumigator ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 236) { self.classname = "monster_ogre_fishing"; ad_monster_ogre_fishing(); }
 	if (choice == 236.0f)
@@ -2677,7 +2670,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_ogre_fishing);
 		qc::ad_monster_ogre_fishing ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 237) { self.classname = "monster_nour"; ad_monster_nour(); }
 	if (choice == 237.0f)
@@ -2685,7 +2678,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_nour);
 		qc::ad_monster_nour ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 238) { self.classname = "monster_mummy"; ad_monster_mummy(); }
 	if (choice == 238.0f)
@@ -2693,7 +2686,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_mummy);
 		qc::ad_monster_mummy ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 239) { self.classname = "monster_icegolem"; ad_monster_icegolem(); }
 	if (choice == 239.0f)
@@ -2701,7 +2694,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_icegolem);
 		qc::ad_monster_icegolem (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 241) { self.classname = "monster_steelclaw"; ad_monster_steelclaw(); }
 	if (choice == 241.0f)
@@ -2709,7 +2702,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_steelclaw);
 		qc::ad_monster_steelclaw ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 242) { self.classname = "monster_judicator"; ad_monster_judicator(); }
 	if (choice == 242.0f)
@@ -2717,7 +2710,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_judicator);
 		qc::ad_monster_judicator (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 245) { self.classname = "monster_wizard"; ad_monster_wizard(); }
 	if (choice == 245.0f)
@@ -2725,7 +2718,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_wizard);
 		qc::ad_monster_wizard ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 250) { self.classname = "monster_hell_knight"; ad_monster_hell_knight(); }
 	if (choice == 250.0f)
@@ -2733,7 +2726,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_hell_knight);
 		qc::ad_monster_hell_knight ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 251) { self.classname = "monster_gug"; ad_monster_gug(); }
 	if (choice == 251.0f)
@@ -2741,7 +2734,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_gug);
 		qc::ad_monster_gug ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 252) { self.classname = "monster_polyp"; ad_monster_polyp(); }
 	if (choice == 252.0f)
@@ -2749,7 +2742,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_polyp);
 		qc::ad_monster_polyp ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 253) { self.classname = "monster_ogre_flak"; ad_monster_ogre_flak(); }
 	if (choice == 253.0f)
@@ -2757,7 +2750,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_ogre_flak);
 		qc::ad_monster_ogre_flak ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 254) { self.classname = "monster_floyd"; ad_monster_floyd(); }
 	if (choice == 254.0f)
@@ -2765,7 +2758,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_floyd);
 		qc::ad_monster_floyd ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 255) { self.classname = "monster_deflector"; ad_monster_deflector(); }
 	if (choice == 255.0f)
@@ -2773,7 +2766,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_deflector);
 		qc::ad_monster_deflector ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 256) { self.classname = "monster_dprince"; ad_monster_dprince(); }
 	if (choice == 256.0f)
@@ -2781,7 +2774,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_dprince);
 		qc::ad_monster_dprince ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 257) { self.classname = "monster_vermis"; ad_monster_vermis(); }
 	if (choice == 257.0f)
@@ -2789,7 +2782,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_vermis);
 		qc::ad_monster_vermis ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 258) { self.classname = "monster_death_guard"; ad_monster_death_guard(); }
 	if (choice == 258.0f)
@@ -2797,7 +2790,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_death_guard);
 		qc::ad_monster_death_guard ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 259) { self.classname = "monster_death_lord"; ad_monster_death_lord(); }
 	if (choice == 259.0f)
@@ -2805,7 +2798,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_death_lord);
 		qc::ad_monster_death_lord ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 260) { self.classname = "monster_sentinel"; ad_monster_sentinel(); }
 	if (choice == 260.0f)
@@ -2813,7 +2806,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_sentinel);
 		qc::ad_monster_sentinel ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 261) { self.classname = "monster_knight"; ad_monster_knight(); }
 	if (choice == 261.0f)
@@ -2821,7 +2814,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::monster_knight);
 		qc::ad_monster_knight ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 300) { self.classname = "item_artifact_tomeofpower"; ad_item_artifact_tomeofpower(); }
 	if (choice == 300.0f)
@@ -2829,7 +2822,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::item_artifact_tomeofpower);
 		qc::ad_item_artifact_tomeofpower ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 301) { self.classname = "item_artifact_sharp_shooter"; ad_item_artifact_sharp_shooter(); }
 	if (choice == 301.0f)
@@ -2837,7 +2830,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::item_artifact_sharp_shooter);
 		qc::ad_item_artifact_sharp_shooter ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 302) { self.classname = "item_artifact_nail_piercer"; ad_item_artifact_nail_piercer(); }
 	if (choice == 302.0f)
@@ -2845,7 +2838,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::item_artifact_nail_piercer);
 		qc::ad_item_artifact_nail_piercer ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 303) { self.classname = "item_artifact_airtank"; ad_item_artifact_airtank(); }
 	if (choice == 303.0f)
@@ -2853,7 +2846,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::item_artifact_airtank);
 		qc::ad_item_artifact_airtank ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 304) { self.classname = "item_artifact_lavashield"; ad_item_artifact_lavashield(); }
 	if (choice == 304.0f)
@@ -2861,7 +2854,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::item_artifact_lavashield);
 		qc::ad_item_artifact_lavashield ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 305) { self.classname = "item_artifact_blastbelt"; ad_item_artifact_blastbelt(); }
 	if (choice == 305.0f)
@@ -2869,7 +2862,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::item_artifact_blastbelt);
 		qc::ad_item_artifact_blastbelt ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 306) { self.classname = "item_artifact_jumpboots"; ad_item_artifact_jumpboots(); }
 	if (choice == 306.0f)
@@ -2877,7 +2870,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::item_artifact_jumpboots);
 		qc::ad_item_artifact_jumpboots ();
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 307) { self.classname = "item_healthvial"; item_healthvial(); }
 	if (choice == 307.0f)
@@ -2885,7 +2878,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::item_healthvial);
 		qc::item_healthvial (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 308) { self.classname = "item_healthgem"; item_healthgem(); }
 	if (choice == 308.0f)
@@ -2893,28 +2886,28 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::classname, qstr::item_healthgem);
 		qc::item_healthgem (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 309) { AD_UpgradeProp(WID_AXE); }
 	if (choice == 309.0f)
 	{
 		qc::AD_UpgradeProp (game::self (), 2.0f);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 310) { AD_UpgradeProp(WID_SUPER_SHOTGUN); }
 	if (choice == 310.0f)
 	{
 		qc::AD_UpgradeProp (game::self (), 5.0f);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 311) { AD_UpgradeProp(WID_LIGHTNING); }
 	if (choice == 311.0f)
 	{
 		qc::AD_UpgradeProp (game::self (), 11.0f);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 320) { self.classname = "item_backpack"; self.spawnflags = 15; ad_item_backpack(); }
 	if (choice == 320.0f)
@@ -2923,7 +2916,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::spawnflags, 15.0f);
 		qc::ad_item_backpack (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 321) { self.classname = "item_backpack_armour"; self.spawnflags = 0; ad_item_backpack_armour(); }
 	if (choice == 321.0f)
@@ -2932,7 +2925,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::spawnflags, 0.0f);
 		qc::ad_item_backpack_armour (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 322) { self.classname = "item_backpack_armour"; self.spawnflags = 1; ad_item_backpack_armour(); }
 	if (choice == 322.0f)
@@ -2941,7 +2934,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::spawnflags, 1.0f);
 		qc::ad_item_backpack_armour (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 323) { self.classname = "item_backpack_armour"; self.spawnflags = 2; ad_item_backpack_armour(); }
 	if (choice == 323.0f)
@@ -2950,7 +2943,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::spawnflags, 2.0f);
 		qc::ad_item_backpack_armour (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 324) { self.classname = "item_backpack_armour"; self.spawnflags = 4; ad_item_backpack_armour(); }
 	if (choice == 324.0f)
@@ -2959,7 +2952,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::spawnflags, 4.0f);
 		qc::ad_item_backpack_armour (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 312) { self.classname = "func_weapon_grabbable"; self.weapon = 20; func_weapon_grabbable(); }
 	if (choice == 312.0f)
@@ -2968,7 +2961,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weapon, 20.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 313) { self.classname = "func_weapon_grabbable"; self.weapon = 21; func_weapon_grabbable(); }
 	if (choice == 313.0f)
@@ -2977,7 +2970,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weapon, 21.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 314) { self.classname = "func_weapon_grabbable"; self.weapon = 22; func_weapon_grabbable(); }
 	if (choice == 314.0f)
@@ -2986,7 +2979,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weapon, 22.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 315) { self.classname = "func_weapon_grabbable"; self.weapon = 23; func_weapon_grabbable(); }
 	if (choice == 315.0f)
@@ -2995,7 +2988,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weapon, 23.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 317) { self.classname = "func_weapon_grabbable"; self.weapon = 25; func_weapon_grabbable(); }
 	if (choice == 317.0f)
@@ -3004,7 +2997,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weapon, 25.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 318) { self.classname = "func_weapon_grabbable"; self.weapon = 26; func_weapon_grabbable(); }
 	if (choice == 318.0f)
@@ -3013,7 +3006,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weapon, 26.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 319) { self.classname = "func_weapon_grabbable"; self.weapon = 27; func_weapon_grabbable(); }
 	if (choice == 319.0f)
@@ -3022,7 +3015,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weapon, 27.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 325) { self.classname = "func_weapon_grabbable"; self.weapon = 28; func_weapon_grabbable(); }
 	if (choice == 325.0f)
@@ -3031,7 +3024,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weapon, 28.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 340) { self.classname = "func_weapon_grabbable"; self.weapon = 13; self.weaponflags = 256; func_weapon_grabbable(); }
 	if (choice == 340.0f)
@@ -3041,7 +3034,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weaponflags, 256.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 341) { self.classname = "func_weapon_grabbable"; self.weapon = 13; self.weaponflags = 512; func_weapon_grabbable(); }
 	if (choice == 341.0f)
@@ -3051,7 +3044,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weaponflags, 512.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 342) { self.classname = "func_weapon_grabbable"; self.weapon = 13; self.weaponflags = 768; func_weapon_grabbable(); }
 	if (choice == 342.0f)
@@ -3061,7 +3054,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weaponflags, 768.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 343) { self.classname = "func_weapon_grabbable"; self.weapon = 13; self.weaponflags = 1024; func_weapon_grabbable(); }
 	if (choice == 343.0f)
@@ -3071,7 +3064,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weaponflags, 1024.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 344) { self.classname = "func_weapon_grabbable"; self.weapon = 13; self.weaponflags = 1280; func_weapon_grabbable(); }
 	if (choice == 344.0f)
@@ -3081,7 +3074,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weaponflags, 1280.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 345) { self.classname = "func_weapon_grabbable"; self.weapon = 13; self.weaponflags = 1536; func_weapon_grabbable(); }
 	if (choice == 345.0f)
@@ -3091,7 +3084,7 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weaponflags, 1536.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(choice == 346) { self.classname = "func_weapon_grabbable"; self.weapon = 13; self.weaponflags = 2816; func_weapon_grabbable(); }
 	if (choice == 346.0f)
@@ -3101,14 +3094,14 @@ float VR_AD_DispenserSpawn (float choice)
 		game::self ().set (&qfields::weaponflags, 2816.0f);
 		qc::func_weapon_grabbable (game::self ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// dprint(sprintf("admon: no AD monster %g\n", choice));
 	bi::dprint (bi::sprintf (qstr::admon_no_ad_monster_g_nl, choice));
 	// remove(self);
 	bi::remove (G->self);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_ad_monsters.qc:1030
@@ -3159,7 +3152,7 @@ void VR_AD_DispenserBossWake ()
 	// self.use();
 	QCALLD (E (G->self)->use);
 	// if(t == ad_CT_MONICEGOLEM && self.use == ad_iceg_wake1)
-	t0 = QI (t == G->ad_CT_MONICEGOLEM);
+	t0 = QI (t == qk::ad_CT_MONICEGOLEM);
 	if (t0)
 	{
 		t1 = QI (E (G->self)->use == G->ad_iceg_wake1);
@@ -3198,7 +3191,7 @@ void VR_AD_LiveBossStart ()
 		return;
 	}
 	// if(self.ad_classtype == ad_CT_MONJUDGE)
-	if (E (G->self)->ad_classtype == G->ad_CT_MONJUDGE)
+	if (E (G->self)->ad_classtype == qk::ad_CT_MONJUDGE)
 	{
 		// self.targetname = "vr_test_boss";
 		game::self ().set (&qfields::targetname, qstr::vr_test_boss);
@@ -3206,7 +3199,7 @@ void VR_AD_LiveBossStart ()
 		qc::ad_monster_judicator (game::self ());
 		// else if(self.ad_classtype == ad_CT_MONICEGOLEM)
 	}
-	else if (E (G->self)->ad_classtype == G->ad_CT_MONICEGOLEM)
+	else if (E (G->self)->ad_classtype == qk::ad_CT_MONICEGOLEM)
 	{
 		// self.targetname = "vr_test_boss";
 		game::self ().set (&qfields::targetname, qstr::vr_test_boss);

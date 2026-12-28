@@ -1,6 +1,7 @@
 // ad_sounds.cpp -- the game code of QuakeC's ad/ad_sounds.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
 #include "gview/ad/ad_sounds.h"
@@ -122,7 +123,7 @@ void ad_ambient_sound_setup (Ent self)
 	}
 	else if (self->speed == 0.0f)
 	{
-		self.set (&qfields::speed, G->TRUE_);
+		self.set (&qfields::speed, qk::ATTN_NORM);
 	}
 	// ambientsound (self.origin, self.noise, self.volume, self.speed);
 	bi::ambientsound (self->origin, self->noise, self->volume, self->speed);
@@ -140,7 +141,7 @@ void ad_ambient_custom_loop (Ent self)
 		// dprint("\b[AMB_CUSTOM_LOOP]\b Missing sound file\n");
 		bi::dprint (qstr::missing_sound_file_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -355,7 +356,7 @@ void ad_ambient_generalpurpose (Ent self)
 		// dprint(vtos(self.origin)); dprint("\n");
 		game::dprint (qstr::missing_sound_file_at, self->origin, qstr::nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
@@ -422,18 +423,18 @@ void ad_ambient_custom_stop (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_custom_stop);
 	// if (self.state == ad_STATE_OFF) return;
-	if (self->state == G->VR_ATT_DAGGER_)
+	if (self->state == qk::ad_STATE_OFF)
 	{
 		return;
 	}
 	// self.state = ad_STATE_OFF;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// self.think = ad_SUB_Null;
 	self.set (&qfields::think, G->ad_SUB_Null);
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// if (self.ad_estate & ad_ESTATE_DISABLE) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_DISABLE) != 0.0f)
 	{
 		return;
 	}
@@ -462,12 +463,12 @@ void ad_ambient_custom_play ()
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// self.state = ad_STATE_ON;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::ad_STATE_ON);
 	// if (self.t_width > 0) {
 	if (self->t_width > 0.0f)
 	{
@@ -484,11 +485,11 @@ void ad_ambient_custom_play ()
 		}
 		// if (self.ad_check_weather == ad_TRUE) {
 	}
-	if (self->ad_check_weather == G->TRUE_)
+	if (self->ad_check_weather == 1.0f)
 	{
 		// if (ad_query_weathersystem() == ad_TRUE) {
 		F (OFS_RETURN) = qc::ad_query_weathersystem ();
-		if (F (OFS_RETURN) == G->TRUE_)
+		if (F (OFS_RETURN) == 1.0f)
 		{
 			// sound (self, self.impulse, self.noise, self.volume, self.speed);
 			qc::sound (G->self, self->impulse, self->noise, self->volume, self->speed);
@@ -520,16 +521,16 @@ void ad_ambient_custom_play ()
 		}
 		// if (self.spawnflags & ad_SOUND_PLAYONCE) self.ad_estate = ad_ESTATE_DISABLE;
 	}
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_SOUND_PLAYONCE) != 0.0f)
 	{
-		self.set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_estate, qk::ad_ESTATE_DISABLE);
 		// };
 		return;
 	}
 	// else if (self.spawnflags & ad_SOUND_TRIGGER) self.ad_estate = ad_ESTATE_OFF;
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_SOUND_TRIGGER) != 0.0f)
 	{
-		self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+		self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 		// };
 		return;
 	}
@@ -557,29 +558,29 @@ void ad_ambient_custom_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_custom_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) {
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - ad_ENT_STARTOFF;
-		game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - qk::ad_ENT_STARTOFF);
 		// self.ad_estate_on();
 		QCALLD (E (G->self)->ad_estate_on);
 		// };
 		return;
 	}
 	// if (self.spawnflags & ad_SOUND_TRIGGER) self.ad_estate_on();
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_SOUND_TRIGGER) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_on);
 		// };
 		return;
 	}
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if (self.state == ad_STATE_OFF) self.ad_estate_on();
-	if (E (G->self)->state == G->VR_ATT_DAGGER_)
+	if (E (G->self)->state == qk::ad_STATE_OFF)
 	{
 		QCALLD (E (G->self)->ad_estate_on);
 		// };
@@ -597,7 +598,7 @@ void ad_ambient_custom_on ()
 	const FnFrame frame (fnum::ad_ambient_custom_on);
 	const Ent self = game::self ();
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// ad_ambient_custom_play();
 	qc::ad_ambient_custom_play ();
 	// };
@@ -611,7 +612,7 @@ void ad_ambient_custom_off (Ent self)
 	// ad_ambient_custom_stop();
 	qc::ad_ambient_custom_stop (self);
 	// self.ad_estate = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// };
 }
 
@@ -621,7 +622,7 @@ void ad_ambient_custom_disable (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ambient_custom_disable);
 	// self.state = ad_STATE_OFF;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// sound (self, self.impulse, ad_SOUND_EMPTY, self.volume, self.speed);
 	qc::sound (self, self->impulse, game::Str (G->ad_SOUND_EMPTY), self->volume, self->speed);
 	// };
@@ -643,7 +644,7 @@ void ad_ambient_custom_sound ()
 		bi::dprint (bi::vtos (E (G->self)->origin));
 		bi::dprint (qstr::nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (E (G->self)->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (G->self);
 		// return;
@@ -662,9 +663,9 @@ void ad_ambient_custom_sound ()
 		bi::precache_sound (E (G->self)->noise2);
 	}
 	// self.ad_classtype = ad_CT_SOUNDEMITTER;
-	game::self ().set (&qfields::ad_classtype, G->VR_THROW_MISSILE_SPEED_);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_SOUNDEMITTER);
 	// self.state = ad_STATE_OFF;
-	game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::state, qk::ad_STATE_OFF);
 	// if (self.volume <= 0 || self.volume > 1) self.volume = 1;
 	t0 = QI (E (G->self)->volume <= 0.0f);
 	if (!t0)
@@ -711,7 +712,7 @@ void ad_ambient_custom_sound ()
 		switch (qcpp_case (E (G->self)->speed))
 		{
 			case 2:
-				game::self ().set (&qfields::speed, G->VR_ATT_DAGGER_);
+				game::self ().set (&qfields::speed, qk::ATTN_IDLE);
             // else if (self.speed == 3) self.speed = ad_ATTN_STATIC;
 				break;
 			case 3:
@@ -719,11 +720,11 @@ void ad_ambient_custom_sound ()
             // else if (self.speed == 4) self.speed = ad_ATTN_QUIET;
 				break;
 			case 4:
-				game::self ().set (&qfields::speed, G->ad_ATTN_QUIET);
+				game::self ().set (&qfields::speed, qk::ad_ATTN_QUIET);
             // else self.speed = ad_ATTN_NORM;
 				break;
 			default:
-				game::self ().set (&qfields::speed, G->TRUE_);
+				game::self ().set (&qfields::speed, qk::ATTN_NORM);
             // if (self.targetname != "") self.use = ad_entity_state_use;
 				break;
 		}
@@ -741,14 +742,14 @@ void ad_ambient_custom_sound ()
 	// self.ad_estate_disable = ad_ambient_custom_disable;
 	game::self ().set (&qfields::ad_estate_disable, G->ad_ambient_custom_disable);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_off);
 		// };
 		return;
 	}
 	// else if (self.spawnflags & ad_SOUND_TRIGGER) self.ad_estate_off();
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_SOUND_TRIGGER) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_off);
 		// };
@@ -778,7 +779,7 @@ void ad_play_sound_triggered ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_play_sound_triggered);
 	// self.spawnflags = self.spawnflags | ad_ENT_STARTOFF;
-	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_ENT_STARTOFF));
 	// ad_ambient_custom_sound();
 	qc::ad_ambient_custom_sound ();
 	// };
@@ -850,9 +851,9 @@ void ad_ambient_custom_rain ()
 	// self.waitmin = -1;  // No start delay
 	game::self ().set (&qfields::waitmin, -1.0f);
 	// self.ad_check_weather = ad_TRUE; // Keep checking weather system
-	game::self ().set (&qfields::ad_check_weather, G->TRUE_);
+	game::self ().set (&qfields::ad_check_weather, 1.0f);
 	// self.spawnflags = self.spawnflags | ad_ENT_STARTOFF;
-	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_ENT_STARTOFF));
 	// ad_ambient_custom_sound();
 	qc::ad_ambient_custom_sound ();
 	// };

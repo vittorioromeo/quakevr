@@ -14,20 +14,7 @@ struct qgv_vr_flatthrust_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[7];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[7];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[37];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[763];
+	int _62[1379];
 	float cvarh_scratch1; // 1441
 	int _1442[5756];
 	glm::vec3 vr_mline_grip; // 7198

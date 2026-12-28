@@ -12,15 +12,7 @@ struct qgv_hip_count
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[58];
+	int _32[650];
 	game::Ent activator; // 682
 	int _683[4831];
 	game::Fn SUB_Null; // 5514

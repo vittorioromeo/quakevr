@@ -16,39 +16,9 @@ struct qgv_ad_ad_ai_gibs
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[11];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[9];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	float CONTENT_SOLID_; // 649
-	float CONTENT_WATER_; // 650
-	float CONTENT_SLIME_; // 651
-	float CONTENT_LAVA_; // 652
-	int _653[1];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[35];
-	float VR_MELEE_JUMP_; // 692
-	int _693[11];
-	float IID_ANTIGRAV_; // 704
-	float IID_EARTHQUAKE_; // 705
-	float IID_V_SPHERE_; // 706
-	int _707[7];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[4457];
-	float VR_SHOVE_FRICTION_; // 5172
-	int _5173[2971];
-	float VR_BAT_MIN_SPEED_; // 8144
-	int _8145[15748];
+	int _634[23259];
 	game::Str ad_string_null; // 23893
 	int _23894[171];
 	float ad_ext_dppart; // 24065
@@ -57,56 +27,11 @@ struct qgv_ad_ad_ai_gibs
 	float ad_gibstone; // 24079
 	float ad_gibpoison; // 24080
 	float ad_gibblood; // 24081
-	int _24082[598];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[5];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[62];
-	float ad_CG_OGRE; // 24749
-	int _24750[73];
-	float ad_CG_DCAPTAIN; // 24823
+	int _24082[742];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[18];
 	int ad_SOUND_REXP3; // 24843
-	int _24844[237];
-	float ad_CG_TEMPENT; // 25081
-	int _25082[7];
-	float ad_CG_FISH; // 25089
-	int _25090[4];
-	float ad_CG_SPIDER; // 25094
-	int _25095[4];
-	float ad_CG_ZOMBIE; // 25099
-	int _25100[12];
-	float ad_CT_MONDEMON; // 25112
-	float ad_CT_MONDOG; // 25113
-	int _25114[4];
-	float ad_CT_MONSHAL; // 25118
-	float ad_CT_MONSHAM; // 25119
-	float ad_CT_MONBOGLORD; // 25120
-	float ad_CT_MONWIZARD; // 25121
-	int _25122[27];
-	float ad_CT_MONBOIL; // 25149
-	int _25150[9];
-	float ad_CT_MONSCORPION; // 25159
-	int _25160[3];
-	float ad_CT_MONGARGOYLE; // 25163
-	int _25164[2];
-	float ad_CT_MONGOLEM; // 25166
-	int _25167[2];
-	float ad_CT_MONMINOTAUR; // 25169
-	int _25170[2];
-	float ad_CT_MONWRAITH; // 25172
-	int _25173[3];
-	float ad_CT_MONELF; // 25176
-	int _25177[2];
-	float ad_CT_MONSANTA; // 25179
-	int _25180[6];
-	float ad_CT_MONDROLE; // 25186
-	int _25187[1];
-	float ad_CT_MONGAUNT; // 25188
-	int _25189[120];
-	float ad_CT_MISCGIBF; // 25309
-	int _25310[174];
+	int _24844[640];
 	game::Fn ad_model_fade; // 25484
 	int _25485[649];
 	int ad_DPP_TRBLOOD; // 26134

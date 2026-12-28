@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -87,7 +88,7 @@ void VR_Test_Begin (Str tag)
 	// vr_test_flags = 0;
 	G->vr_test_flags = 0.0f;
 	// vr_test_nested = FALSE; // (a test inside another given up: forgotten)
-	G->vr_test_nested = G->cVR_OffHand;
+	G->vr_test_nested = 0.0f;
 	// if(vr_cvar_handles_bad > 0)
 	if (G->vr_cvar_handles_bad > 0.0f)
 	{
@@ -117,7 +118,7 @@ void VR_Test_Print (Str s)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Test_Print);
 	// if(vr_test_flags & VR_TEST_LOUD) bprint(s); else dprint(s);
-	if ((float)((int)G->vr_test_flags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)G->vr_test_flags & (int)qk::VR_TEST_LOUD) != 0.0f)
 	{
 		bi::bprint (s);
 		// };
@@ -144,7 +145,7 @@ void VR_Test_Check (float ok, Str what)
 		G->vr_test_fail = G->vr_test_fail + 1.0f;
 		// if(!ok || !(vr_test_flags & VR_TEST_QUIET))
 	}
-	if (!ok || !(float)((int)G->vr_test_flags & (int)G->VR_ATT_DAGGER_))
+	if (!ok || !(float)((int)G->vr_test_flags & (int)qk::VR_TEST_QUIET))
 	{
 		// VR_Test_Print(sprintf("%s: %s %s\n", vr_test_tag, ok ? "PASS" : "FAIL", what));
 		if (ok != 0.0f)
@@ -186,14 +187,14 @@ void VR_Test_Verdict ()
 	// string line = sprintf("%s: %g passed, %g failed", vr_test_tag, vr_test_pass, vr_test_fail);
 	line = bi::sprintf (qstr::s_g_passed_g_failed, G->vr_test_tag, G->vr_test_pass, G->vr_test_fail).id ();
 	// if(vr_test_flags & VR_TEST_ECHO) localcmd(sprintf("echo \"%s\"\n", line));
-	if ((float)((int)G->vr_test_flags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)G->vr_test_flags & (int)qk::VR_TEST_ECHO) != 0.0f)
 	{
 		bi::localcmd (bi::sprintf (qstr::echo_s_nl, line));
 		// };
 		return;
 	}
 	// (a quiet test's verdict shows without developer prints too: a run's end is always seen)
-	if (!((int)G->vr_test_flags & (int)G->TRUE_) && !developer.value)
+	if (!((int)G->vr_test_flags & 1) && !developer.value)
 	{
 		bi::bprint (bi::strcat (Str (line), qstr::nl));
 		return;
@@ -230,7 +231,7 @@ void VR_Test_Nest (Str tag, float flags)
 	// VR_Test_BeginFlags(tag, flags);
 	qc::VR_Test_BeginFlags (tag, flags);
 	// vr_test_nested = TRUE;
-	G->vr_test_nested = G->TRUE_;
+	G->vr_test_nested = 1.0f;
 	// };
 }
 
@@ -246,7 +247,7 @@ void VR_Test_Unnest ()
 		return;
 	}
 	// vr_test_nested = FALSE;
-	G->vr_test_nested = G->cVR_OffHand;
+	G->vr_test_nested = 0.0f;
 	// vr_test_tag = vr_test_outer_tag;
 	G->vr_test_tag = G->vr_test_outer_tag;
 	// vr_test_pass = vr_test_outer_pass;

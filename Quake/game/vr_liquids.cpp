@@ -1,6 +1,7 @@
 // vr_liquids.cpp -- the game code of QuakeC's vr_liquids.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -75,7 +76,7 @@ float VR_Liquid_Is (float xContents)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_Is);
 	// float(float xContents) VR_Liquid_Is = { return xContents <= CONTENT_WATER && xContents >= CONTENT_LAVA; };
-	return (xContents <= G->CONTENT_WATER_) && (xContents >= G->CONTENT_LAVA_);
+	return (xContents <= qk::CONTENT_WATER) && (xContents >= qk::CONTENT_LAVA);
 }
 
 // vr_liquids.qc:53
@@ -84,7 +85,7 @@ float VR_Liquid_IsWet (float xContents)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_IsWet);
 	// float(float xContents) VR_Liquid_IsWet = { return xContents == CONTENT_WATER || xContents == CONTENT_SLIME; };
-	return (xContents == G->CONTENT_WATER_) || (xContents == G->CONTENT_SLIME_);
+	return (xContents == qk::CONTENT_WATER) || (xContents == qk::CONTENT_SLIME);
 }
 
 // vr_liquids.qc:56
@@ -104,7 +105,7 @@ float VR_Liquid_Touches (Ent e)
 	float t0;
 	glm::vec3 mid;
 	// if(e.flags & FL_CLIENT)
-	if ((float)((int)E (e)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// return e.waterlevel >= 1 && VR_Liquid_Is(e.watertype);
 		t0 = E (e)->waterlevel >= 1.0f;
@@ -121,7 +122,7 @@ float VR_Liquid_Touches (Ent e)
 	if (QI (t0))
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// mid_z = e.absmin_z + 2;
 	mid.z = E (e)->absmin.z + 2.0f;
@@ -144,12 +145,12 @@ float VR_Liquid_BurnDamage (float xKind, float xLevel)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_BurnDamage);
 	// if(xKind == CONTENT_LAVA) return 10 * xLevel;
-	if (xKind == G->CONTENT_LAVA_)
+	if (xKind == qk::CONTENT_LAVA)
 	{
 		return 10.0f * xLevel;
 	}
 	// if(xKind == CONTENT_SLIME) return 4 * xLevel;
-	if (xKind == G->CONTENT_SLIME_)
+	if (xKind == qk::CONTENT_SLIME)
 	{
 		return 4.0f * xLevel;
 	}
@@ -164,7 +165,7 @@ float VR_Liquid_BurnEvery (float xKind)
 	const FnFrame frame (fnum::VR_Liquid_BurnEvery);
 	float ternary;
 	// float(float xKind) VR_Liquid_BurnEvery = { return xKind == CONTENT_LAVA ? 0.2 : 1; };
-	if (xKind == G->CONTENT_LAVA_)
+	if (xKind == qk::CONTENT_LAVA)
 	{
 		ternary = 0.200000003f;
 		return ternary;
@@ -179,12 +180,12 @@ float VR_Liquid_LandDamage (float xKind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Liquid_LandDamage);
 	// if(xKind == CONTENT_LAVA) return 100;
-	if (xKind == G->CONTENT_LAVA_)
+	if (xKind == qk::CONTENT_LAVA)
 	{
 		return 100.0f;
 	}
 	// if(xKind == CONTENT_SLIME) return 30;
-	if (xKind == G->CONTENT_SLIME_)
+	if (xKind == qk::CONTENT_SLIME)
 	{
 		return 30.0f;
 	}
@@ -208,7 +209,7 @@ float VR_Liquid_Level (Ent e)
 		// float headContents = pointcontents(head);
 		headContents = bi::pointcontents (head);
 		// if(headContents <= CONTENT_WATER && headContents >= CONTENT_LAVA)
-		if ((headContents <= G->CONTENT_WATER_) && (headContents >= G->CONTENT_LAVA_))
+		if ((headContents <= qk::CONTENT_WATER) && (headContents >= qk::CONTENT_LAVA))
 		{
 			// vr_liquid_type = headContents;
 			G->vr_liquid_type = headContents;
@@ -223,11 +224,11 @@ float VR_Liquid_Level (Ent e)
 	// float c = pointcontents(p);
 	c = bi::pointcontents (p);
 	// if(c != CONTENT_WATER && c != CONTENT_SLIME && c != CONTENT_LAVA)
-	t1 = (c != G->CONTENT_WATER_) && (c != G->CONTENT_SLIME_);
-	if (t1 && (c != G->CONTENT_LAVA_))
+	t1 = (c != qk::CONTENT_WATER) && (c != qk::CONTENT_SLIME);
+	if (t1 && (c != qk::CONTENT_LAVA))
 	{
 		// vr_liquid_type = CONTENT_EMPTY;
-		G->vr_liquid_type = G->MGH_HORDE_SQUAD_CAT_ERROR_;
+		G->vr_liquid_type = qk::CONTENT_EMPTY;
 		// return 0;
 		return 0.0f;
 	}
@@ -238,7 +239,7 @@ float VR_Liquid_Level (Ent e)
 	// c = pointcontents(p);
 	c = bi::pointcontents (p);
 	// if(c > CONTENT_WATER || c < CONTENT_LAVA)
-	if ((c > G->CONTENT_WATER_) || (c < G->CONTENT_LAVA_))
+	if ((c > qk::CONTENT_WATER) || (c < qk::CONTENT_LAVA))
 	{
 		// return 1;
 		return 1.0f;
@@ -266,7 +267,7 @@ float VR_Liquid_Level (Ent e)
 	}
 	c = bi::pointcontents (p);
 	// if(c > CONTENT_WATER || c < CONTENT_LAVA)
-	if ((c > G->CONTENT_WATER_) || (c < G->CONTENT_LAVA_))
+	if ((c > qk::CONTENT_WATER) || (c < qk::CONTENT_LAVA))
 	{
 		// return 2;
 		return 2.0f;
@@ -283,10 +284,10 @@ float VR_Liquid_Immune (Ent e)
 	float t0;
 	int t1 = I (83838); // (read before written on a path: the VM's slot)
 	// if(e.flags & FL_SWIM)
-	if ((float)((int)E (e)->flags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (e)->flags & (int)qk::FL_SWIM) != 0.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(e.classname == "monster_boss" || e.classname == "monster_oldone" || e.classname == "monster_oldone_new" || e.classname == "monster_armagon" ||
 	t0 = QCPP_SEQ (E (e)->classname, qstr::monster_boss);
@@ -318,7 +319,7 @@ float VR_Liquid_Immune (Ent e)
 	if ((t0 || QF (t1)) || qc::VR_IsDummy (e))
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(MG3_Campaign() && (e.spawnflags & 16384) && (e.flags & FL_MONSTER))
 	t0 = qc::MG3_Campaign ();
@@ -330,12 +331,12 @@ float VR_Liquid_Immune (Ent e)
 	t0 = t0 && QF (t1);
 	if (QI (t0))
 	{
-		t1 = QI ((float)((int)E (e)->flags & (int)G->FL_MONSTER_));
+		t1 = QI ((float)((int)E (e)->flags & (int)qk::FL_MONSTER));
 	}
 	if (t0 && QF (t1))
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -363,9 +364,9 @@ void VR_Liquid_BurnEffect (Ent e)
 	v1 = glm::vec3 (0.0f, 1.0f, 0.0f) * qc::crandom ();
 	r = v0 + ((v1 * E (e)->maxs.y) * 0.600000024f);
 	// particle2(at + r, '0 0 1', QVR_PARTICLE_PRESET_LAVASPIKE, 6); // embers (the lava nails' sparkles)
-	bi::particle2 (at + r, glm::vec3 (0.0f, 0.0f, 1.0f), G->MOVETYPE_BOUNCE_, 6.0f);
+	bi::particle2 (at + r, glm::vec3 (0.0f, 0.0f, 1.0f), qk::QVR_PARTICLE_PRESET_LAVASPIKE, 6.0f);
 	// particle2(at + r, '0 0 1', QVR_PARTICLE_PRESET_SMOKE, 4);
-	bi::particle2 (at + r, glm::vec3 (0.0f, 0.0f, 1.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 4.0f);
+	bi::particle2 (at + r, glm::vec3 (0.0f, 0.0f, 1.0f), qk::QVR_PARTICLE_PRESET_SMOKE, 4.0f);
 	// };
 }
 
@@ -377,7 +378,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 	float level, kind, drownDamage, ternary, dmg, t0;
 	int ternary_77505, ternary_77507, t1;
 	// e.vr_liquid_next = time + VR_LIQUID_LOOK;
-	e.set (&qfields::vr_liquid_next, G->time + G->VR_MELEE_RELOAD_FROM_);
+	e.set (&qfields::vr_liquid_next, G->time + qk::VR_LIQUID_LOOK);
 	// if(e.health <= 0)
 	if (E (e)->health <= 0.0f)
 	{
@@ -404,7 +405,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 	kind = G->vr_liquid_type;
 	// if(kind == CONTENT_WATER && level == 3 && hurt)
 	t1 = QI (level == 3.0f);
-	if (((kind == G->CONTENT_WATER_) && QF (t1)) && hurt)
+	if (((kind == qk::CONTENT_WATER) && QF (t1)) && hurt)
 	{
 		// if(!e.vr_liquid_air)
 		if (!QI (E (e)->vr_liquid_air))
@@ -462,7 +463,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 	// e.vr_liquid_dmg = 0;
 	e.set (&qfields::vr_liquid_dmg, 0.0f);
 	// if(kind != CONTENT_SLIME && kind != CONTENT_LAVA)
-	if ((kind != G->CONTENT_SLIME_) && (kind != G->CONTENT_LAVA_))
+	if ((kind != qk::CONTENT_SLIME) && (kind != qk::CONTENT_LAVA))
 	{
 		// e.vr_liquid_in = kind;
 		e.set (&qfields::vr_liquid_in, kind);
@@ -477,7 +478,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		// e.vr_liquid_next = time + 1;
 		e.set (&qfields::vr_liquid_next, G->time + 1.0f);
 		// e.classname, kind == CONTENT_LAVA ? "lava" : "slime", level, time, e.health));
-		if (kind == G->CONTENT_LAVA_)
+		if (kind == qk::CONTENT_LAVA)
 		{
 			ternary_77505 = qstr::lava.id ();
 		}
@@ -496,20 +497,20 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		// e.vr_liquid_in = kind;
 		e.set (&qfields::vr_liquid_in, kind);
 		// if(kind == CONTENT_LAVA)
-		if (kind == G->CONTENT_LAVA_)
+		if (kind == qk::CONTENT_LAVA)
 		{
 			// sound(e, CHAN_BODY, "player/inlava.wav", 1, ATTN_NORM);
-			qc::sound (e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_inlava_wav, 1.0f, G->TRUE_);
+			qc::sound (e, qk::CHAN_BODY, qstr::player_inlava_wav, 1.0f, qk::ATTN_NORM);
 			// else
 			// sound(e, CHAN_BODY, "player/slimbrn2.wav", 1, ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (e, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_slimbrn2_wav, 1.0f, G->TRUE_);
+			qc::sound (e, qk::CHAN_BODY, qstr::player_slimbrn2_wav, 1.0f, qk::ATTN_NORM);
 			// if(kind == CONTENT_LAVA)
 		}
 	}
-	if (kind == G->CONTENT_LAVA_)
+	if (kind == qk::CONTENT_LAVA)
 	{
 		// e.vr_liquid_next = time + VR_Liquid_BurnEvery(kind);
 		F (OFS_RETURN) = qc::VR_Liquid_BurnEvery (kind);
@@ -547,7 +548,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 	if (QI (t0))
 	{
 		// kind == CONTENT_LAVA ? "lava" : "slime", level, dmg, time, e.health));
-		if (kind == G->CONTENT_LAVA_)
+		if (kind == qk::CONTENT_LAVA)
 		{
 			ternary_77507 = qstr::lava.id ();
 		}
@@ -582,7 +583,7 @@ void VR_Liquids_Frame ()
 		return;
 	}
 	// entity e = findflagsdue(world, flags, FL_MONSTER, vr_liquid_next, time, takedamage); // live order, interval/eligibility gates in the engine (vr_builtins.cpp)
-	e = bi::findflagsdue (G->world, fld::flags, G->FL_MONSTER_, fld::vr_liquid_next, G->time, fld::takedamage).ofs ();
+	e = bi::findflagsdue (G->world, fld::flags, qk::FL_MONSTER, fld::vr_liquid_next, G->time, fld::takedamage).ofs ();
 	// while(e)
 	for (;;)
 	{
@@ -592,7 +593,7 @@ void VR_Liquids_Frame ()
 		// VR_Liquid_Monster(e, hurt);
 		qc::VR_Liquid_Monster (Ent (e), hurt);
 		// e = findflagsdue(e, flags, FL_MONSTER, vr_liquid_next, time, takedamage);
-		e = bi::findflagsdue (Ent (e), fld::flags, G->FL_MONSTER_, fld::vr_liquid_next, G->time, fld::takedamage).ofs ();
+		e = bi::findflagsdue (Ent (e), fld::flags, qk::FL_MONSTER, fld::vr_liquid_next, G->time, fld::takedamage).ofs ();
 	}
 	// }
 	// };

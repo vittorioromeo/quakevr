@@ -11,18 +11,9 @@ struct qgv_vr_toolgun
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	int _617[2];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _31[602];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[1522];
+	int _634[1526];
 	float cvarh_vr_debug_spawn_toolgun; // 2160
 	int _2161[3302];
 	game::Fn VR_PickupObj_Place; // 5463

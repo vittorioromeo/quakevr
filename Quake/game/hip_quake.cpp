@@ -1,6 +1,7 @@
 // hip_quake.cpp -- the game code of QuakeC's hip_quake.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/frikbot.h"
 #include "gview/hip_quake.h"
@@ -89,12 +90,12 @@ void earthquake_postthink (Ent self)
 		if (G->quakeactive == 0.0f)
 		{
 			// sound(self, CHAN_VOICE, "misc/quake.wav", 1, ATTN_NONE);
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::misc_quake_wav, 1.0f, G->cVR_OffHand);
+			qc::sound (self, qk::CHAN_VOICE, qstr::misc_quake_wav, 1.0f, qk::ATTN_NONE);
 			// quakeactive = 1;
 			G->quakeactive = 1.0f;
 		}
 		// if(self.flags & FL_ONGROUND)
-		if (!((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f))
+		if (!((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f))
 		{
 			return;
 		}
@@ -109,7 +110,7 @@ void earthquake_postthink (Ent self)
 	if (G->quakeactive == 1.0f)
 	{
 		// sound(self, CHAN_VOICE, "misc/quakeend.wav", 1, ATTN_NONE);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::misc_quakeend_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (self, qk::CHAN_VOICE, qstr::misc_quakeend_wav, 1.0f, qk::ATTN_NONE);
 		// quakeactive = 0;
 		G->quakeactive = 0.0f;
 	}

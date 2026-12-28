@@ -11,36 +11,12 @@ struct qgv_ad_ad_mon_drole
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[10];
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[3599];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[934];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[3024];
-	float VR_GREN_BOUNCE_; // 8198
-	int _8199[15699];
+	int _32[23866];
 	float ad_skill; // 23898
 	int _23899[1015];
 	int ad_MODEL_PROJ_DROLE; // 24914
 	int ad_MODEL_PROJ_DROLEGRN; // 24915
-	int _24916[171];
-	float ad_CG_DEMON; // 25087
-	int _25088[98];
-	float ad_CT_MONDROLE; // 25186
-	int _25187[61];
-	float ad_CT_PROJ_DROLE; // 25248
-	int _25249[1391];
+	int _24916[1724];
 	game::Fn ad_DroleCheckAttack; // 26640
 	int _26641[4685];
 	game::Fn ad_drole_standA1; // 31326

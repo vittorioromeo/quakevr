@@ -18,27 +18,9 @@ struct qgv_vr_mg3_infected
 	float trace_startsolid; // 69
 	int _70[1];
 	glm::vec3 trace_endpos; // 71
-	int _74[543];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[5];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[13];
-	float IT_LASER_CANNON_; // 647
-	int _648[58];
-	float IID_V_SPHERE_; // 706
-	int _707[2];
-	float MG3_DEMON_DEATH1_; // 709
-	int _710[7];
-	float MG3_DEMON_DEATH9_; // 717
-	float MG3_HKNIGHT_DEATHB1_; // 718
-	int _719[2176];
+	int _634[2261];
 	float cvarh_vr_knockdown_chance_demon; // 2895
 	int _2896[8];
 	float cvarh_vr_knockdown_chance_zombie; // 2904
@@ -90,8 +72,7 @@ struct qgv_vr_mg3_infected
 	game::Fn zombie_pain; // 20097
 	int _20098[2066];
 	float vr_mg3_infected_turned; // 22164
-	float MG3_ZOMBIE_PAINE12_; // 22165
-	int _22166[3];
+	int _22165[4];
 	float vr_mg3_infected_drops; // 22169
 	int _22170[71];
 	game::Fn MG3_HKnight_Lie; // 22241

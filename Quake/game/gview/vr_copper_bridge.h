@@ -15,13 +15,7 @@ struct qgv_vr_copper_bridge
 	int _32[3];
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[580];
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[62];
+	int _37[648];
 	float skill; // 685
 	int _686[1450];
 	float cvarh_vr_damage_to_enemies; // 2136

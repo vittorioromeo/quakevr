@@ -11,9 +11,7 @@ struct qgv_vr_run_ironman
 	game::Str mapname; // 34
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[580];
-	float TRUE_; // 617
-	int _618[2779];
+	int _37[3360];
 	float cvarh_vr_run_ironman; // 3397
 	int _3398[8299];
 	float vr_restart_queued; // 11697

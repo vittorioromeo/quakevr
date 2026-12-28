@@ -20,22 +20,9 @@ struct qgv_vr_agarmor_shot_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[2];
-	float FL_ONGROUND_; // 626
-	int _627[11];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[87];
+	int _79[647];
 	float vr_pellet_damage; // 726
-	int _727[501];
-	float QVR_ARMOR_SHOT_; // 1228
-	int _1229[297];
+	int _727[799];
 	float cvarh_vr_agarmor_debris_time; // 1526
 	float cvarh_vr_agarmor_debug; // 1527
 	int _1528[1];

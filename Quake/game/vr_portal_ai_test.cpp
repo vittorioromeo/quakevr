@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/honey.h"
@@ -95,7 +96,7 @@ void VR_AI_TestFrame ()
 			if (!(m != G->world.ofs ()))
 				break;
 			// if(!(m.flags & FL_MONSTER) || m.health <= 0) { continue; }
-			t0 = !(float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+			t0 = !(float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 			if (!QI (t0))
 			{
 				t1 = E (m)->health <= 0.0f;
@@ -245,10 +246,10 @@ void VR_AI_TestFrame ()
 			}
 			else
 			{
-				t0 = E (e)->movetype == G->QVR_HS_RIGHT_UPPER_HOLSTER_;
+				t0 = E (e)->movetype == qk::MOVETYPE_FLYMISSILE;
 				if (!QI (t0))
 				{
-					t1 = E (e)->movetype == G->MOVETYPE_BOUNCE_;
+					t1 = E (e)->movetype == qk::MOVETYPE_BOUNCE;
 				}
 				if (t0 || t1)
 				{
@@ -282,7 +283,7 @@ void VR_AI_TestFrame ()
 			blocker = bi::spawn ().ofs ();
 			Ent (blocker).set (&qfields::classname, qstr::portal_ai_blocker);
 			// blocker.solid = SOLID_BBOX; blocker.movetype = MOVETYPE_NONE;
-			Ent (blocker).set (&qfields::solid, G->VR_ATT_DAGGER_);
+			Ent (blocker).set (&qfields::solid, qk::SOLID_BBOX);
 			Ent (blocker).set (&qfields::movetype, 0.0f);
 			// setsize(blocker, '-12 -12 -12', '12 12 12');
 			bi::setsize (Ent (blocker), glm::vec3 (-12.0f, -12.0f, -12.0f), glm::vec3 (12.0f, 12.0f, 12.0f));

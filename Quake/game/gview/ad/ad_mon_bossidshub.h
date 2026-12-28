@@ -14,25 +14,9 @@ struct qgv_ad_ad_mon_bossidshub
 	float time; // 31
 	int _32[8];
 	float total_monsters; // 40
-	int _41[576];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[10];
-	float CONTENT_WATER_; // 650
-	float CONTENT_SLIME_; // 651
-	int _652[18];
-	float IID_LAVA_SUPER_NAILGUN_; // 670
-	int _671[4];
-	float SVC_TEMPENTITY_; // 675
-	int _676[23320];
+	int _634[23362];
 	float ad_intermission_running; // 23996
 	float ad_intermission_exittime; // 23997
 	int _23998[826];
@@ -43,13 +27,7 @@ struct qgv_ad_ad_mon_bossidshub
 	int ad_MODEL_PLAYER; // 24831
 	int _24832[2];
 	int ad_MODEL_PLAYER_DANCE; // 24834
-	int _24835[265];
-	float ad_CG_BOSS; // 25100
-	int _25101[27];
-	float ad_CT_MONIDSHUB; // 25128
-	int _25129[1804];
-	float ad_BBOX_CUSTOM; // 26933
-	int _26934[8165];
+	int _24835[10264];
 	game::Fn ad_finale_2; // 35099
 	int _35100[2];
 	game::Fn ad_idshub_idle1; // 35102

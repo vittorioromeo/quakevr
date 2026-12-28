@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_grapple.h"
 #include "decls/vr_util.h"
 #include "gview/vr_grapple_test.h"
@@ -55,15 +56,15 @@ void VR_Grapple_TestTake ()
 	int t1 = I (80710); // (read before written on a path: the VM's slot)
 	int best, e, oldSelf, oldOther;
 	// float hand = cVR_MainHand;
-	hand = G->TRUE_;
+	hand = qk::cVR_MainHand;
 	// if(!VRIsHandEmpty(self, cVR_MainHand))
-	t0 = qc::VRIsHandEmpty (G->self, G->TRUE_);
+	t0 = qc::VRIsHandEmpty (G->self, qk::cVR_MainHand);
 	if (!QI (t0))
 	{
 		// hand = cVR_OffHand;
-		hand = G->cVR_OffHand;
+		hand = qk::cVR_OffHand;
 		// if(!VRIsHandEmpty(self, cVR_OffHand))
-		t0 = qc::VRIsHandEmpty (G->self, G->cVR_OffHand);
+		t0 = qc::VRIsHandEmpty (G->self, qk::cVR_OffHand);
 		if (!QI (t0))
 		{
 			// dprint("grapple test: no empty hand to take a gun with\n");
@@ -136,7 +137,7 @@ void VR_Grapple_TestTake ()
 	// float oldCatching = forcegrabCatching;
 	oldCatching = G->forcegrabCatching;
 	// forcegrabCatching = TRUE;
-	G->forcegrabCatching = G->TRUE_;
+	G->forcegrabCatching = 1.0f;
 	// best.handtouch();
 	QCALLD (E (best)->handtouch);
 	// forcegrabCatching = oldCatching;
@@ -167,7 +168,7 @@ void VR_Grapple_TestTouch ()
 		t = E (h)->enemy.ofs ();
 		// if(h.gh_state == GS_BITTEN && t != world && (t.carry_use || t.handtouch))
 		t1 = t != G->world.ofs ();
-		t0 = (E (h)->gh_state == G->TRUE_) && t1;
+		t0 = (E (h)->gh_state == qk::GS_BITTEN) && t1;
 		if (QI (t0))
 		{
 			t1 = E (t)->carry_use.bits () || E (t)->handtouch.bits ();
@@ -189,23 +190,23 @@ void VR_Grapple_TestTouch ()
 			// entity oldOther = other;
 			oldOther = G->other.ofs ();
 			// float hand = cVR_FakeHand;
-			hand = G->VR_ATT_DAGGER_;
+			hand = qk::cVR_FakeHand;
 			// if(t.classname == "thrown_weapon")
 			if (QCPP_SEQ (E (t)->classname, qstr::thrown_weapon))
 			{
 				// if(VRIsHandEmpty(self, cVR_MainHand))     { hand = cVR_MainHand; }
-				t0 = qc::VRIsHandEmpty (G->self, G->TRUE_) != 0.0f;
+				t0 = qc::VRIsHandEmpty (G->self, qk::cVR_MainHand) != 0.0f;
 				if (QI (t0))
 				{
-					hand = G->TRUE_;
+					hand = qk::cVR_MainHand;
 					// else if(VRIsHandEmpty(self, cVR_OffHand)) { hand = cVR_OffHand; }
 				}
 				else
 				{
-					t0 = qc::VRIsHandEmpty (G->self, G->cVR_OffHand) != 0.0f;
+					t0 = qc::VRIsHandEmpty (G->self, 0.0f) != 0.0f;
 					if (QI (t0))
 					{
-						hand = G->cVR_OffHand;
+						hand = 0.0f;
 					}
 					// self.touchinghand = hand;
 				}
@@ -222,7 +223,7 @@ void VR_Grapple_TestTouch ()
 			// float oldCatching = forcegrabCatching;
 			oldCatching = G->forcegrabCatching;
 			// forcegrabCatching = TRUE;
-			G->forcegrabCatching = G->TRUE_;
+			G->forcegrabCatching = 1.0f;
 			// if(t.carry_use)
 			if (E (t)->carry_use)
 			{

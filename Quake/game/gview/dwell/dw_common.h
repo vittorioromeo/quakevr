@@ -12,21 +12,9 @@ struct qgv_dwell_dw_common
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[13];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[2];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[15];
-	float CONTENT_SKY_; // 653
-	int _654[21];
-	float SVC_TEMPENTITY_; // 675
-	int _676[4];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

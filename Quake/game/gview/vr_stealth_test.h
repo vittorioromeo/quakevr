@@ -21,25 +21,9 @@ struct qgv_vr_stealth_test
 	int _68[2];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[2];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[2];
-	float IID_WETSUIT_; // 639
-	int _640[8];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[33];
+	int _634[48];
 	game::Ent activator; // 682
 	int _683[2867];
 	float cvarh_vr_stealth_debug; // 3550

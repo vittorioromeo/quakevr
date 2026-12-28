@@ -12,30 +12,13 @@ struct qgv_ad_ad_func_pswitch
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[9];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[60];
-	float IID_CELLS_; // 697
-	int _698[7446];
-	float VR_BAT_MIN_SPEED_; // 8144
-	int _8145[15879];
+	int _634[23390];
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[799];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[503];
-	float ad_CT_FUNCPSWITCH; // 25328
-	int _25329[163];
+	int _24825[667];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[1985];
 	game::Fn ad_func_pswitch_ready; // 27478

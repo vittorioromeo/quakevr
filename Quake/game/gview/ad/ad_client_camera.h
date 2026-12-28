@@ -16,33 +16,9 @@ struct qgv_ad_ad_client_camera
 	float deathmatch; // 35
 	int _36[2];
 	float serverflags; // 38
-	int _39[577];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _39[594];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[15];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[13];
-	float IID_LAVA_SUPER_NAILGUN_; // 670
-	int _671[3];
-	float IID_MULTI_ROCKET_; // 674
-	int _675[13];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[13330];
-	float ad_SPEED_ROCSTEERDIS; // 14019
-	int _14020[9858];
-	glm::vec3 ad_VEC_HULLE_MIN; // 23878
-	glm::vec3 ad_VEC_HULLE_MAX; // 23881
-	int _23884[9];
+	int _634[23259];
 	game::Str ad_string_null; // 23893
 	int _23894[102];
 	float ad_intermission_running; // 23996

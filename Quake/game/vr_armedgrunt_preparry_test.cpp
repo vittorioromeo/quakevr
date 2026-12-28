@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
 #include "decls/vr_util.h"
@@ -313,7 +314,7 @@ void VR_AGPP_KeepAll (float restore)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->SVC_FOUNDSECRET_))
+		if (!(i < qk::VR_AGPP_KEEPS))
 			break;
 		// string n = VR_AGPP_KeepName(i);
 		n = qc::VR_AGPP_KeepName (i).id ();
@@ -327,7 +328,7 @@ void VR_AGPP_KeepAll (float restore)
 		}
 		else
 		{
-			if (i < G->IID_NAILS_)
+			if (i < qk::VR_AGPP_KEEP_CVARS)
 			{
 				ternary = qstr::tune.id ();
 			}
@@ -361,7 +362,7 @@ void VR_AGPP_Hands (Ent p, float closed)
 	if (closed != 0.0f)
 	{
 		// p.vrbits0 = p.vrbits0 | QVR_VRBITS0_MAINHAND_GRABBING;
-		p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)G->FL_CLIENT_));
+		p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)qk::QVR_VRBITS0_MAINHAND_GRABBING));
 	}
 	// };
 }
@@ -661,7 +662,7 @@ void VR_AGPP_Strike (Ent g_)
 	t0 = 6.0f * qc::VRMetersToUnits ();
 	step = t0 / 72.0f;
 	// VR_AGST_Blow(bar + side * step * 0.5, '0 0 0', bar - side * step * 0.5, '0 0 0', 1, side * -1, 6, TRUE, VR_MTHING_FIST);
-	F (54559) = G->cVR_OffHand;
+	F (54559) = 0.0f;
 	QCALL (qc::VR_AGST_Blow,
 	       bar + ((side * step) * 0.5f),
 	       glm::vec3 (0.0f, 0.0f, 0.0f),
@@ -670,7 +671,7 @@ void VR_AGPP_Strike (Ent g_)
 	       1.0f,
 	       side * -1.0f,
 	       6.0f,
-	       G->TRUE_);
+	       1.0f);
 	// VR_AG_WeaponStruck(g, w);
 	qc::VR_AG_WeaponStruck (g_, Ent (w));
 	// };
@@ -703,8 +704,8 @@ float VR_AGPP_Punch (Ent g_)
 	b = bar - ((side * step) * 0.5f);
 	// VR_AGST_Blow(a, '0 0 0', b, '0 0 0', 1, normalize(b - a), 6, TRUE, VR_MTHING_FIST);
 	QSETV (OFS_RETURN, qbi::normalize (b - a));
-	F (54559) = G->cVR_OffHand;
-	QCALL (qc::VR_AGST_Blow, a, glm::vec3 (0.0f, 0.0f, 0.0f), b, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f, QV (OFS_RETURN), 6.0f, G->TRUE_);
+	F (54559) = 0.0f;
+	QCALL (qc::VR_AGST_Blow, a, glm::vec3 (0.0f, 0.0f, 0.0f), b, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f, QV (OFS_RETURN), 6.0f, 1.0f);
 	// return VR_AGST_Melee(g, VR_AGPT2_At(g, VR_AGPar_Chest(g)), normalize(b - a));
 	QSETV (OFS_RETURN, qc::VR_AGPar_Chest (g_));
 	QSETV (OFS_RETURN, qc::VR_AGPT2_At (g_, QV (OFS_RETURN)));
@@ -743,7 +744,7 @@ float VR_AGPP_Rolls (Ent g_, float wid, float kind, float n)
 		// g.vr_agg_state = 0;
 		g_.set (&qfields::vr_agg_state, 0.0f);
 		// if(VR_AGG_Roll(g, p, cVR_MainHand, kind))
-		t0 = QI (qc::VR_AGG_Roll (g_, Ent (p), G->TRUE_, kind) != 0.0f);
+		t0 = QI (qc::VR_AGG_Roll (g_, Ent (p), qk::cVR_MainHand, kind) != 0.0f);
 		if (t0)
 		{
 			// won = won + 1;
@@ -796,23 +797,23 @@ void VR_AGPP_Frame (float t)
 		if (G->vr_agpp_case == 0.0f)
 		{
 			// VR_AGPP_KeepAll(FALSE);
-			qc::VR_AGPP_KeepAll (G->cVR_OffHand);
+			qc::VR_AGPP_KeepAll (0.0f);
 			// p.flags = p.flags | FL_NOTARGET;
-			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		}
 		// if(vr_agpp_case >= VR_AGPP_Cases(t))
 		F (OFS_RETURN) = qc::VR_AGPP_Cases (t);
 		if (G->vr_agpp_case >= F (OFS_RETURN))
 		{
 			// VR_AGPP_KeepAll(TRUE);
-			qc::VR_AGPP_KeepAll (G->TRUE_);
+			qc::VR_AGPP_KeepAll (1.0f);
 			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear ();
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// p.vrbits0 = p.vrbits0 - (p.vrbits0 & QVR_VRBITS0_MAINHAND_GRABBING);
-			t0 = E (p)->vrbits0 - (float)((int)E (p)->vrbits0 & (int)G->FL_CLIENT_);
+			t0 = E (p)->vrbits0 - (float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING);
 			Ent (p).set (&qfields::vrbits0, t0);
 			// vr_agpp_case = 0;
 			G->vr_agpp_case = 0.0f;
@@ -847,7 +848,7 @@ void VR_AGPP_Frame (float t)
 		// vr_agpp_until = time + 5;
 		G->vr_agpp_until = G->time + 5.0f;
 		// vr_agpp_ok = TRUE;
-		G->vr_agpp_ok = G->TRUE_;
+		G->vr_agpp_ok = 1.0f;
 		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
 		// return;
@@ -905,7 +906,7 @@ void VR_AGPP_Frame (float t)
 				                             float (E (g_)->vr_ag_prop != G->world),
 				                             tuned)
 				                    .bits ();
-				F (OFS_PARM1) = G->cVR_OffHand;
+				F (OFS_PARM1) = 0.0f;
 				QCPP_CALL (727952, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 3;
 				G->vr_agt_step = 3.0f;
@@ -997,7 +998,7 @@ void VR_AGPP_Frame (float t)
 		{
 			// VR_AGPP_Note(FALSE, sprintf("timed out at its step %g (state %g)", vr_agpp_sub, g.vr_agg_state));
 			bi::sprintf (qstr::timed_out_at_its_step_g, G->vr_agpp_sub, E (g_)->vr_agg_state);
-			qc::VR_AGPP_Note (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+			qc::VR_AGPP_Note (0.0f, Str (QI (F (OFS_RETURN))));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
 			// else if(t == 96)
@@ -1086,7 +1087,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 		{
 			// VR_AGPP_Note(TRUE, sprintf("raised %.2f s in", vr_agpp_tR - vr_agpp_t0));
 			bi::sprintf (qstr::raised_2f_s_in, G->vr_agpp_tR - G->vr_agpp_t0);
-			qc::VR_AGPP_Note (G->TRUE_, Str (QI (F (OFS_RETURN))));
+			qc::VR_AGPP_Note (1.0f, Str (QI (F (OFS_RETURN))));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
 			// return;
@@ -1096,7 +1097,7 @@ void VR_AGPP_Case95 (Ent g_, float c)
 		if (el > 1.0f)
 		{
 			// VR_AGPP_Note(FALSE, "no guard in 1 s");
-			qc::VR_AGPP_Note (G->cVR_OffHand, qstr::no_guard_in_1_s);
+			qc::VR_AGPP_Note (0.0f, qstr::no_guard_in_1_s);
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
 		}
@@ -1484,7 +1485,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		{
 			// VR_AGPP_Note(TRUE, sprintf("raised %.3f s after the raise", vr_agpp_tR - vr_agpp_tRaise));
 			bi::sprintf (qstr::raised_3f_s_after_the_raise, G->vr_agpp_tR - G->vr_agpp_tRaise);
-			qc::VR_AGPP_Note (G->TRUE_, Str (QI (F (OFS_RETURN))));
+			qc::VR_AGPP_Note (1.0f, Str (QI (F (OFS_RETURN))));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
 			// return;
@@ -1495,7 +1496,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		{
 			// VR_AGPP_Note(FALSE, sprintf("no guard in 1 s (rolls %g)", rolls));
 			bi::sprintf (qstr::no_guard_in_1_s_rolls, rolls);
-			qc::VR_AGPP_Note (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+			qc::VR_AGPP_Note (0.0f, Str (QI (F (OFS_RETURN))));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
 		}
@@ -1611,7 +1612,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		{
 			// VR_AGPP_Note(TRUE, sprintf("raised again: %.3f s after", time - vr_agpp_tD));
 			bi::sprintf (qstr::raised_again_3f_s_after_2, G->time - G->vr_agpp_tD);
-			qc::VR_AGPP_Note (G->TRUE_, Str (QI (F (OFS_RETURN))));
+			qc::VR_AGPP_Note (1.0f, Str (QI (F (OFS_RETURN))));
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
 			// };
@@ -1621,7 +1622,7 @@ void VR_AGPP_Case96 (Ent g_, float c)
 		if ((G->time - G->vr_agpp_tD) > 1.0f)
 		{
 			// VR_AGPP_Note(FALSE, "not raised again in 1 s");
-			qc::VR_AGPP_Note (G->cVR_OffHand, qstr::not_raised_again_in_1_s);
+			qc::VR_AGPP_Note (0.0f, qstr::not_raised_again_in_1_s);
 			// vr_agt_step = 3;
 			G->vr_agt_step = 3.0f;
 		}

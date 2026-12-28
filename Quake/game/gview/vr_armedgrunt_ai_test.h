@@ -13,25 +13,11 @@ struct qgv_vr_armedgrunt_ai_test
 	float frametime; // 32
 	int _33[32];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[4];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[48];
+	int _634[51];
 	float skill; // 685
-	int _686[9];
-	float IID_NAILS_; // 695
-	float IID_ROCKETS_; // 696
-	int _697[744];
+	int _686[755];
 	float cvarh_scratch1; // 1441
 	int _1442[324];
 	float cvarh_vr_agrunt_strafe_lean; // 1766
@@ -41,9 +27,7 @@ struct qgv_vr_armedgrunt_ai_test
 	float vr_fire_dev_n; // 4511
 	int _4512[1002];
 	game::Fn SUB_Null; // 5514
-	int _5515[957];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[30261];
+	int _5515[31219];
 	float vr_ag_player_dmg; // 36734
 	int _36735[20];
 	float vr_ag_range_backs; // 36755

@@ -11,37 +11,11 @@ struct qgv_ad_ad_client_info
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[30];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[80];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[4435];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[6175];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[2669];
-	float ad_SPEED_ROCSTEERDIS; // 14019
-	int _14020[9710];
-	float BOT_PARRY_NEAR_; // 23730
-	int _23731[321];
+	int _32[24020];
 	game::Ent ad_client_ent; // 24052
-	int _24053[633];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[138];
+	int _24053[772];
 	int ad_MODEL_EMPTY; // 24825
-	int _24826[535];
-	float ad_CT_MISCTELEPORT; // 25361
-	float ad_CT_MISCTELCAMERA; // 25362
-	float ad_CT_MISCTELINSTANT; // 25363
-	int _25364[128];
+	int _24826[666];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[1350];
 	game::Fn ad_info_teleport_angle; // 26843

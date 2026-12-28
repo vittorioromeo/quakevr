@@ -16,32 +16,9 @@ struct qgv_vr_decap
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[36];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[18];
-	float IID_ROCKETS_; // 696
-	int _697[7];
-	float IID_ANTIGRAV_; // 704
-	int _705[15];
-	float AR_NAV_NEAR_; // 720
-	int _721[1431];
+	int _634[1518];
 	float cvarh_vr_debug_hitzones; // 2152
 	int _2153[9];
 	float cvarh_vr_decap; // 2162
@@ -114,19 +91,9 @@ struct qgv_vr_decap
 	glm::vec3 vr_decap_src; // 5086
 	int _5089[9];
 	game::Fn VR_Decap_ZombieDie; // 5098
-	int _5099[237];
-	float VR_AIMCONE_DEG_; // 5336
-	int _5337[177];
+	int _5099[415];
 	game::Fn SUB_Null; // 5514
-	int _5515[957];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[7];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[735];
-	float VR_MELEE_FREE_GRIP_; // 7216
-	int _7217[992];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[1030];
+	int _5515[3725];
 	float vr_sgib_blast; // 9240
 	float vr_sgib_blastserial; // 9241
 	int _9242[2807];
@@ -136,11 +103,7 @@ struct qgv_vr_decap
 	float xHeadUp; // 12253
 	float xHeadRadius; // 12254
 	float xHeadLeft; // 12255
-	int _12256[2];
-	float VR_HEAD_MARGIN_; // 12258
-	int _12259[2434];
-	float VR_DECAP_BEAT_; // 14693
-	int _14694[1];
+	int _12256[2439];
 	game::Ent vr_decap_ent; // 14695
 	game::Ent vr_decap_by; // 14696
 	float vr_decap_time; // 14697

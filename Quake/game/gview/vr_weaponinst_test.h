@@ -12,16 +12,9 @@ struct qgv_vr_weaponinst_test
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[15];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[3039];
+	int _634[3043];
 	float cvarh_vr_test_weaponinst; // 3677
 	float cvarh_vr_test_weaponinst_slot; // 3678
 };

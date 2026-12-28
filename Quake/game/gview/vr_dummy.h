@@ -18,29 +18,11 @@ struct qgv_vr_dummy
 	glm::vec3 v_right; // 65
 	int _68[10];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[40];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[5];
+	int _634[48];
 	game::Ent activator; // 682
-	int _683[33];
-	float VR_DUMMY_TYPES_; // 716
-	int _717[191];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[1237];
+	int _683[1463];
 	float cvarh_vr_debug_damage_numbers; // 2146
 	int _2147[135];
 	float cvarh_vr_dummy_attack_damage; // 2282
@@ -79,9 +61,7 @@ struct qgv_vr_dummy
 	float vr_parried; // 5239
 	int _5240[274];
 	game::Fn SUB_Null; // 5514
-	int _5515[855];
-	float VR_RAGDOLL_LETGO_SPARE_; // 6370
-	int _6371[742];
+	int _5515[1598];
 	float vr_bash_counter; // 7113
 	float vr_bash_both; // 7114
 	float vr_bash_exhaust_dmg; // 7115
@@ -103,7 +83,7 @@ struct qgv_vr_dummy
 	float vr_dt_atks; // 18196
 	game::Str vr_dt_snd1; // 18197
 	game::Str vr_dt_snd2; // 18198
-	float VR_DUMMY_HEALTH_; // 18199
+	int _18199[1];
 	glm::vec3 vr_dummy_colour; // 18200
 	int _18203[12];
 	float vr_dummy_warned; // 18215

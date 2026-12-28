@@ -14,17 +14,7 @@ struct qgv_copper_cu_subs_tgt
 	float time; // 31
 	int _32[4];
 	float coop; // 36
-	int _37[579];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[8];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[47093];
+	int _37[47688];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	int _47727[210];

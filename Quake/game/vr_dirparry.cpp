@@ -1,6 +1,7 @@
 // vr_dirparry.cpp -- the game code of QuakeC's vr_dirparry.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_armedgrunt.h"
@@ -117,7 +118,7 @@ float VR_DRP_PlayerSeg (Ent pl, float h)
 		G->vr_drp_pa = G->vr_parry_butt;
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_dirparry.qc:135
@@ -182,7 +183,7 @@ float VR_DRP_Baked (Ent g_)
 	float t1 = F (87330); // (read before written on a path: the VM's slot)
 	float t0;
 	// if((!(g.flags & FL_ONGROUND) && !(g.flags & (FL_FLY | FL_SWIM))) || g.vr_eshove_striking || g.vr_dummy_striking ||
-	t0 = !(float)((int)E (g_)->flags & (int)G->FL_ONGROUND_);
+	t0 = !(float)((int)E (g_)->flags & (int)qk::FL_ONGROUND);
 	if (QI (t0))
 	{
 		t1 = !(float)((int)E (g_)->flags & (int)3.0f);
@@ -220,7 +221,7 @@ float VR_DRP_Applies (Ent g_)
 	}
 	// if(g.vr_ag_act != VR_AGP_SWING || g.vr_eshove_striking)
 	t1 = E (g_)->vr_eshove_striking;
-	t0 = (E (g_)->vr_ag_act != G->VR_ATT_DAGGER_) || t1;
+	t0 = (E (g_)->vr_ag_act != qk::VR_AGP_SWING) || t1;
 	if (QI (t0))
 	{
 		// return FALSE;
@@ -294,7 +295,7 @@ glm::vec3 VR_DRP_Stretch (Ent g_, glm::vec3 m)
 	v0.z = 0.0f;
 	fw = v0;
 	// return fw * min(VR_DRP_STRETCH, max(0, (m - g.origin) * fw - vr_blow_more_x));
-	v0 = fw * qbi::min_ (G->IID_ANTIGRAV_, qbi::max_ (0.0f, qdot (m - E (g_)->origin, fw) - G->vr_blow_more_x));
+	v0 = fw * qbi::min_ (qk::VR_DRP_STRETCH, qbi::max_ (0.0f, qdot (m - E (g_)->origin, fw) - G->vr_blow_more_x));
 	return v0;
 }
 
@@ -361,14 +362,14 @@ float VR_DRP_PvpApplies (Ent g_, float blowhand)
 	// vr_drp_pvp = 0;
 	G->vr_drp_pvp = 0.0f;
 	// if(blowhand <= 0 || !(g.flags & FL_CLIENT))
-	if (blowhand <= 0.0f || !(float)((int)E (g_)->flags & (int)G->FL_CLIENT_))
+	if (blowhand <= 0.0f || !(float)((int)E (g_)->flags & (int)qk::FL_CLIENT))
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// float wid = VRGetEntWeapon(g, blowhand - 1);
 	t4 = blowhand - 1.0f;
-	wid = (E (g_)->weapon * (t4 != G->cVR_OffHand)) + (E (g_)->weapon2 * (t4 == G->cVR_OffHand));
+	wid = (E (g_)->weapon * (t4 != 0.0f)) + (E (g_)->weapon2 * (t4 == 0.0f));
 	// float at = handlineat(g, blowhand - 1, 0); // (kept while his hands are tracked or posed: VR, bots and flat-screen play,
 	// whose button swings pose the hand along the swing: syshands2, vr_systems_test 74)
 	at = bi::handlineat (g_, blowhand - 1.0f, 0.0f);
@@ -376,7 +377,7 @@ float VR_DRP_PvpApplies (Ent g_, float blowhand)
 	t4 = qc::VR_AG_Class (wid) != 1.0f;
 	t4 = t4 || (wid == 14.0f);
 	t5 = at < 0.0f;
-	t4 = (t4 || t5) || (G->time - at) > G->VR_MELEE_RELOAD_FROM_;
+	t4 = (t4 || t5) || (G->time - at) > qk::VR_DRP_LOOKBACK;
 	// vr_blow_a == vr_blow_b)
 	if (t4 || qveq (G->vr_blow_a, G->vr_blow_b))
 	{
@@ -386,7 +387,7 @@ float VR_DRP_PvpApplies (Ent g_, float blowhand)
 	// vr_drp_pvp = blowhand;
 	G->vr_drp_pvp = blowhand;
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_dirparry.qc:261
@@ -417,7 +418,7 @@ float VR_DRP_PvpPair (Ent g_, Ent pl)
 		t0_87317 = (back < 32.0f) && t1_87340;
 		if (QI (t0_87317))
 		{
-			t1_87340 = (G->time - t1) <= G->VR_MELEE_RELOAD_FROM_;
+			t1_87340 = (G->time - t1) <= qk::VR_DRP_LOOKBACK;
 		}
 		if (!(t0_87317 && t1_87340))
 			break;
@@ -525,7 +526,7 @@ float VR_DRP_Eval (Ent g_, Ent w, Ent pl, float ahead)
 	t0 = G->vr_drp_pvp > 0.0f;
 	if (QI (t0))
 	{
-		t2 = (float)((int)E (g_)->flags & (int)G->FL_CLIENT_);
+		t2 = (float)((int)E (g_)->flags & (int)qk::FL_CLIENT);
 	}
 	pvp = t0 && t2;
 	// float baked = !g.vr_ag && !pvp;
@@ -997,11 +998,11 @@ void VR_DRP_Show (Ent, Ent w, float parried)
 	{
 		ternary = 0.0f;
 	}
-	bi::debugdisarm (w, G->IID_EMPATHY_SHIELDS_, G->vr_drp_pa, G->vr_drp_pb, ternary);
+	bi::debugdisarm (w, qk::VR_DV_DIR_YOURS, G->vr_drp_pa, G->vr_drp_pb, ternary);
 	// debugdisarm(w, VR_DV_DIR_BLADE, vr_drp_ea, vr_drp_eb, 0);
-	bi::debugdisarm (w, G->IID_HORN_OF_CONJURING_, G->vr_drp_ea, G->vr_drp_eb, 0.0f);
+	bi::debugdisarm (w, qk::VR_DV_DIR_BLADE, G->vr_drp_ea, G->vr_drp_eb, 0.0f);
 	// debugdisarm(w, VR_DV_DIR_WAY, vr_drp_at, vr_drp_at + vr_drp_sweep * 12, 0);
-	bi::debugdisarm (w, G->VR_GRAB_GRENADE_POUCH_, G->vr_drp_at, G->vr_drp_at + (G->vr_drp_sweep * 12.0f), 0.0f);
+	bi::debugdisarm (w, qk::VR_DV_DIR_WAY, G->vr_drp_at, G->vr_drp_at + (G->vr_drp_sweep * 12.0f), 0.0f);
 	// debugdisarmnote(w, 0, vr_drp_at + '0 0 4', sprintf("dirparry %.2f%s: %.0f deg off square, gap %.1f", vr_drp_score,
 	v0 = G->vr_drp_at + glm::vec3 (0.0f, 0.0f, 4.0f);
 	// parried ? " PARRIED" : "", vr_drp_off, vr_drp_gap));
@@ -1065,7 +1066,7 @@ void VR_DRP_Debug (Ent g_, float verdict)
 	v3.x = G->vr_drp_amark;
 	v3.y = G->vr_drp_cmark;
 	v3.z = 0.0f;
-	if (G->vr_drp_hand == G->TRUE_)
+	if (G->vr_drp_hand == qk::cVR_MainHand)
 	{
 		ternary = 1.0f;
 	}
@@ -1081,7 +1082,7 @@ void VR_DRP_Debug (Ent g_, float verdict)
 	// vr_drp_dbg_n = vr_drp_dbg_n + shown;
 	G->vr_drp_dbg_n = G->vr_drp_dbg_n + shown;
 	// if(verdict < VR_DRP_SHOW_LIVE)
-	if (verdict < G->MOVETYPE_BOUNCE_)
+	if (verdict < qk::VR_DRP_SHOW_LIVE)
 	{
 		// vr_drp_dbg_final = vr_drp_dbg_final + shown;
 		G->vr_drp_dbg_final = G->vr_drp_dbg_final + shown;
@@ -1186,7 +1187,7 @@ void VR_DRP_Frame (Ent g_, Ent w)
 	// entity pl = g.enemy;
 	pl = E (g_)->enemy.ofs ();
 	// float live = g.vr_ag_act == VR_AGP_SWING && w.weapon != WID_CHAINSAW && g.health > 0 &&
-	t0 = E (g_)->vr_ag_act == G->VR_ATT_DAGGER_;
+	t0 = E (g_)->vr_ag_act == qk::VR_AGP_SWING;
 	if (QI (t0))
 	{
 		t1 = E (w)->weapon != 14.0f;
@@ -1200,9 +1201,9 @@ void VR_DRP_Frame (Ent g_, Ent w)
 	t0 = (t0 && t1) && QF (pl);
 	if (QI (t0))
 	{
-		t1 = (float)((int)E (pl)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (pl)->flags & (int)qk::FL_CLIENT);
 	}
-	live = ((t0 && t1) && E (pl)->health > 0.0f) && !(!(float)((int)E (pl)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
+	live = ((t0 && t1) && E (pl)->health > 0.0f) && !(!(float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
 	// if(!live)
 	if (!QI (live))
 	{
@@ -1279,28 +1280,28 @@ void VR_DRP_Frame (Ent g_, Ent w)
 			// VR_DRP_Debug(g, pending ? VR_DRP_SHOW_HELD : VR_DRP_SHOW_LIVE + (vr_drp_score >= thr ? VR_DRP_SHOW_PARRIED :
 			if (pending != 0.0f)
 			{
-				ternary_77510 = G->IID_HORN_OF_CONJURING_;
+				ternary_77510 = qk::VR_DRP_SHOW_HELD;
 			}
 			else
 			{
 				if (G->vr_drp_score >= thr)
 				{
-					ternary_77511 = G->VR_ATT_DAGGER_;
+					ternary_77511 = qk::VR_DRP_SHOW_PARRIED;
 					// vr_drp_score > 0 ? VR_DRP_SHOW_PARTIAL : VR_DRP_SHOW_MISS));
 				}
 				else
 				{
 					if (G->vr_drp_score > 0.0f)
 					{
-						ternary_77512 = G->TRUE_;
+						ternary_77512 = qk::VR_DRP_SHOW_PARTIAL;
 					}
 					else
 					{
-						ternary_77512 = G->cVR_OffHand;
+						ternary_77512 = qk::VR_DRP_SHOW_MISS;
 					}
 					ternary_77511 = ternary_77512;
 				}
-				ternary_77510 = G->MOVETYPE_BOUNCE_ + ternary_77511;
+				ternary_77510 = 10.0f + ternary_77511;
 			}
 			qc::VR_DRP_Debug (g_, ternary_77510);
 		}
@@ -1308,7 +1309,7 @@ void VR_DRP_Frame (Ent g_, Ent w)
 		if (parried != 0.0f)
 		{
 			// vr_drp_forced = TRUE;
-			G->vr_drp_forced = G->TRUE_;
+			G->vr_drp_forced = 1.0f;
 			// vr_drp_w = w;
 			G->vr_drp_w = w;
 			// vr_drp_due = pending ? g.vr_drp_pend_at : 0;
@@ -1336,12 +1337,12 @@ void VR_DRP_Frame (Ent g_, Ent w)
 			// vr_drp_w = world;
 			G->vr_drp_w = G->world;
 			// vr_drp_forced = FALSE;
-			G->vr_drp_forced = G->cVR_OffHand;
+			G->vr_drp_forced = 0.0f;
 			// if(through > 0)
 			if (through > 0.0f)
 			{
 				// vr_dmg_dealonly = TRUE;
-				G->vr_dmg_dealonly = G->TRUE_;
+				G->vr_dmg_dealonly = 1.0f;
 				// T_Damage(pl, g, g, through);
 				qc::T_Damage (Ent (pl), g_, g_, through);
 			}
@@ -1376,7 +1377,7 @@ void VR_DRP_Frame (Ent g_, Ent w)
 		// g.vr_drp_pend = 0;
 		g_.set (&qfields::vr_drp_pend, 0.0f);
 		// vr_drp_release = TRUE;
-		G->vr_drp_release = G->TRUE_;
+		G->vr_drp_release = 1.0f;
 		// vr_drp_w = w;
 		G->vr_drp_w = w;
 		// T_Damage(pl, g, g, hurt);
@@ -1384,7 +1385,7 @@ void VR_DRP_Frame (Ent g_, Ent w)
 		// vr_drp_w = world;
 		G->vr_drp_w = G->world;
 		// vr_drp_release = FALSE;
-		G->vr_drp_release = G->cVR_OffHand;
+		G->vr_drp_release = 0.0f;
 	}
 	// VR_AG_WeaponLine(w);
 	qc::VR_AG_WeaponLine (w);
@@ -1597,7 +1598,7 @@ void VR_DRP_HeldThink ()
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = (float)((int)E (g_)->flags & (int)G->FL_MONSTER_);
+		t1 = (float)((int)E (g_)->flags & (int)qk::FL_MONSTER);
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -1607,13 +1608,13 @@ void VR_DRP_HeldThink ()
 	t0 = (t0 && t1) && QF (pl);
 	if (QI (t0))
 	{
-		t1 = (float)((int)E (pl)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (pl)->flags & (int)qk::FL_CLIENT);
 	}
 	t0 = (t0 && t1) && E (pl)->health > 0.0f;
 	if (QI (t0))
 	{
 		// VRHandsTracked(pl) && g.vr_parry_stagger_until <= time)
-		t4 = !(!(float)((int)E (pl)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
+		t4 = !(!(float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
 	}
 	t0 = t0 && t4;
 	if (QI (t0))
@@ -1648,7 +1649,7 @@ void VR_DRP_HeldThink ()
 			// g.vr_drp_pend = 0;
 			Ent (g_).set (&qfields::vr_drp_pend, 0.0f);
 			// vr_drp_forced = TRUE;
-			G->vr_drp_forced = G->TRUE_;
+			G->vr_drp_forced = 1.0f;
 			// vr_drp_due = g.vr_drp_pend_at;
 			G->vr_drp_due = E (g_)->vr_drp_pend_at;
 			// float rest = VR_Parry(pl, g, g, hurt);
@@ -1656,14 +1657,14 @@ void VR_DRP_HeldThink ()
 			// vr_drp_due = 0;
 			G->vr_drp_due = 0.0f;
 			// vr_drp_forced = FALSE;
-			G->vr_drp_forced = G->cVR_OffHand;
+			G->vr_drp_forced = 0.0f;
 			// vr_drp_early = vr_drp_early + 1;
 			G->vr_drp_early = G->vr_drp_early + 1.0f;
 			// if(rest > 0)
 			if (rest > 0.0f)
 			{
 				// vr_dmg_dealonly = TRUE;
-				G->vr_dmg_dealonly = G->TRUE_;
+				G->vr_dmg_dealonly = 1.0f;
 				// T_Damage(pl, g, g, rest); // (what a parry lets through: vr_parry_reduction)
 				qc::T_Damage (Ent (pl), Ent (g_), Ent (g_), rest);
 			}
@@ -1674,19 +1675,19 @@ void VR_DRP_HeldThink ()
 			// g.vr_drp_pend = 0;
 			Ent (g_).set (&qfields::vr_drp_pend, 0.0f);
 			// vr_drp_release = TRUE;
-			G->vr_drp_release = G->TRUE_;
+			G->vr_drp_release = 1.0f;
 			// T_Damage(pl, g, g, hurt);
 			qc::T_Damage (Ent (pl), Ent (g_), Ent (g_), hurt);
 			// vr_drp_release = FALSE;
-			G->vr_drp_release = G->cVR_OffHand;
+			G->vr_drp_release = 0.0f;
 			// else
 			// VR_DRP_Debug(g, VR_DRP_SHOW_HELD);
 		}
 		else
 		{
-			qc::VR_DRP_Debug (Ent (g_), G->IID_HORN_OF_CONJURING_);
+			qc::VR_DRP_Debug (Ent (g_), qk::VR_DRP_SHOW_HELD);
 			// keep = TRUE;
-			keep = G->TRUE_;
+			keep = 1.0f;
 			// self = f;
 		}
 		G->self = Ent (f);
@@ -1725,7 +1726,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 	t0 = G->vr_drp_pvp > 0.0f;
 	if (QI (t0))
 	{
-		t1 = (float)((int)E (g_)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (g_)->flags & (int)qk::FL_CLIENT);
 	}
 	pvp = t0 && t1;
 	// float baked = !g.vr_ag && !pvp;
@@ -1764,7 +1765,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 	}
 	window = ternary;
 	// vr_drp_deferred = FALSE;
-	G->vr_drp_deferred = G->cVR_OffHand;
+	G->vr_drp_deferred = 0.0f;
 	// vr_drp_cut = 0;
 	G->vr_drp_cut = 0.0f;
 	// (flatparry: a flat player's blow is read as ever -- the weapon it met is jolted, and one near it held back, the key
@@ -1784,7 +1785,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 			// g.vr_drp_pend = g.vr_drp_pend + damage;
 			g_.set (&qfields::vr_drp_pend, E (g_)->vr_drp_pend + damage);
 			// vr_drp_deferred = TRUE;
-			G->vr_drp_deferred = G->TRUE_;
+			G->vr_drp_deferred = 1.0f;
 			// return -1;
 			return -1.0f;
 		}
@@ -1807,7 +1808,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 		}
 		w = ternary_77510;
 		// vr_drp_back = VR_DRP_LOOKBACK;
-		G->vr_drp_back = G->VR_MELEE_RELOAD_FROM_;
+		G->vr_drp_back = qk::VR_DRP_LOOKBACK;
 		// VR_DRP_Eval(g, w, pl, (baked && vr_drp_release) ? 0 : window);
 		if (baked && G->vr_drp_release)
 		{
@@ -1826,12 +1827,12 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 		// if(!vr_drp_release && window > 0 && vr_drp_hand >= 0 && vr_drp_gap < VR_DRP_NEAR &&
 		t0 = (!G->vr_drp_release) && (window > 0.0f);
 		t0 = t0 && (G->vr_drp_hand >= 0.0f);
-		t1 = G->vr_drp_gap < G->VR_MELEE_RIBS_;
+		t1 = G->vr_drp_gap < qk::VR_DRP_NEAR;
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
 			// (!met || (baked && vr_drp_tau > VR_DRP_SOON)))
-			t1 = !met || (baked && (G->vr_drp_tau > G->VR_THROWARC_STEP_));
+			t1 = !met || (baked && (G->vr_drp_tau > 0.0199999996f));
 		}
 		if (t0 && t1)
 		{
@@ -1855,7 +1856,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 			// g.vr_drp_pend_until = time + window;
 			g_.set (&qfields::vr_drp_pend_until, G->time + window);
 			// vr_drp_deferred = TRUE;
-			G->vr_drp_deferred = G->TRUE_;
+			G->vr_drp_deferred = 1.0f;
 			// if(baked)
 			if (baked != 0.0f)
 			{
@@ -1875,7 +1876,7 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 			// window, vr_drp_gap));
 			bi::dprint (bi::sprintf (qstr::dirparry_s_s_blow_held_back, E (g_)->classname.bits (), window, G->vr_drp_gap));
 			// VR_DRP_Debug(g, VR_DRP_SHOW_HELD);
-			qc::VR_DRP_Debug (g_, G->IID_HORN_OF_CONJURING_);
+			qc::VR_DRP_Debug (g_, qk::VR_DRP_SHOW_HELD);
 			// return -1;
 			return -1.0f;
 		}
@@ -1906,11 +1907,11 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 		// VR_DRP_Debug(g, vr_drp_score > 0 ? VR_DRP_SHOW_PARTIAL : VR_DRP_SHOW_MISS);
 		if (G->vr_drp_score > 0.0f)
 		{
-			ternary_77515 = G->TRUE_;
+			ternary_77515 = qk::VR_DRP_SHOW_PARTIAL;
 		}
 		else
 		{
-			ternary_77515 = G->cVR_OffHand;
+			ternary_77515 = qk::VR_DRP_SHOW_MISS;
 		}
 		qc::VR_DRP_Debug (g_, ternary_77515);
 		// return -1;
@@ -2003,10 +2004,10 @@ float VR_DRP_Blow (Ent pl, Ent g_, float damage)
 			ternary_77520 = ternary_77521;
 		}
 		bi::sprintf (qstr::dirparry_2f, G->vr_drp_score);
-		qc::VR_DV_Mark (Ent (ternary_77520), G->vr_drp_at, G->TRUE_, Str (QI (F (OFS_RETURN))));
+		qc::VR_DV_Mark (Ent (ternary_77520), G->vr_drp_at, qk::VR_DV_PARRY, Str (QI (F (OFS_RETURN))));
 	}
 	// VR_DRP_Debug(g, VR_DRP_SHOW_PARRIED);
-	qc::VR_DRP_Debug (g_, G->VR_ATT_DAGGER_);
+	qc::VR_DRP_Debug (g_, qk::VR_DRP_SHOW_PARRIED);
 	// return vr_drp_hand;
 	return G->vr_drp_hand;
 }
@@ -2057,11 +2058,11 @@ void VR_DRP_Effects (Ent pl, Ent g_, float h)
 	}
 	else
 	{
-		ternary_77515 = G->TRUE_;
+		ternary_77515 = qk::VR_CLASH_BLADE;
 	}
 	mat = ternary_77515;
 	// if(vr_drp_pvp > 0 && (g.flags & FL_CLIENT))
-	if (G->vr_drp_pvp > 0.0f && (float)((int)E (g_)->flags & (int)G->FL_CLIENT_))
+	if (G->vr_drp_pvp > 0.0f && (float)((int)E (g_)->flags & (int)qk::FL_CLIENT))
 	{
 		// mat = VR_Clash_MatOf(VR_Melee_Thing(g, vr_drp_pvp - 1)); // (another player's weapon: what it is)
 		mat = qc::VR_Clash_MatOf (qc::VR_Melee_Thing (g_, G->vr_drp_pvp - 1.0f));
@@ -2098,7 +2099,7 @@ void VR_DRP_ShowLines (Ent pl)
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && !e.vr_ag && e.health > 0)
-		t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -2125,11 +2126,11 @@ void VR_DRP_ShowLines (Ent pl)
 				// debugdisarm(e, st == 0 ? VR_DV_DIR_BLADE : VR_DV_DIR_WAY, vr_blow_a, vr_blow_b, 0); // (the second limb's: its own colour)
 				if (st == 0.0f)
 				{
-					ternary = G->IID_HORN_OF_CONJURING_;
+					ternary = qk::VR_DV_DIR_BLADE;
 				}
 				else
 				{
-					ternary = G->VR_GRAB_GRENADE_POUCH_;
+					ternary = qk::VR_DV_DIR_WAY;
 				}
 				bi::debugdisarm (Ent (e), ternary, G->vr_blow_a, G->vr_blow_b, 0.0f);
 				// }

@@ -11,15 +11,9 @@ struct qgv_honey_mon_shambler
 	game::Ent self; // 28
 	int _29[11];
 	float total_monsters; // 40
-	int _41[578];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[12];
-	float FL_FORCEGRABBABLE_; // 632
+	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[29];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	glm::vec3 VEC_HULL2_MAX_; // 666
-	int _669[4439];
+	int _634[4474];
 	game::Fn sham_die; // 5108
 	int _5109[11481];
 	game::Fn sham_run1; // 16590

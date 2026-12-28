@@ -1,6 +1,7 @@
 // cu_m_oldone.cpp -- the game code of QuakeC's copper/cu_m_oldone.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu_m_oldone.h"
 #include "decls/copper_cu.h"
 #include "decls/copper_cu_t.h"
@@ -161,7 +162,7 @@ static void cu_old_thrash1_act (Ent)
 	// void() cu_old_thrash1 =[ $shake1,  cu_old_thrash2 ] {lightstyle(0, "m");
 	bi::lightstyle (0.0f, qstr::m);
 	// sound (self, cu_CHAN_VOICE, "boss2/death.wav", 1, cu_ATTN_NONE);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::boss2_death_wav, 1.0f, G->cVR_OffHand);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::boss2_death_wav, 1.0f, qk::ATTN_NONE);
 	// cu_screenshake_oneshot(0.2, 0.8, 0.8, 1.5);
 	qc::cu_screenshake_oneshot (0.200000003f, 0.800000012f, 0.800000012f, 1.5f);
 	// }
@@ -176,7 +177,7 @@ static void cu_old_thrash18_act (Ent self)
 	float t0;
 	bi::lightstyle (0.0f, qstr::j);
 	// sound (self, cu_CHAN_VOICE, "misc/null.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::misc_null_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
 	// if (!(self.spawnflags & 1) && self.health <= 0)
 	t0 = !(float)((int)self->spawnflags & (int)1.0f);
 	if (QI (t0))
@@ -216,7 +217,7 @@ void cu_shub_set_viewpoints (Ent self)
 	const FnFrame frame (fnum::cu_shub_set_viewpoints);
 	int cu_pos, cu_pl;
 	// cu_intermission_exittime = time + cu_A_SHITLOAD; // no exit yet
-	G->cu_intermission_exittime = G->time + G->cu_A_SHITLOAD;
+	G->cu_intermission_exittime = G->time + qk::cu_A_SHITLOAD;
 	// cu_intermission = 1;
 	G->cu_intermission = 1.0f;
 	// cu_pos = find (world, classname, "info_intermission");
@@ -243,7 +244,7 @@ void cu_shub_set_viewpoints (Ent self)
 		bi::remove (Ent (cu_pl));
 	}
 	// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-	qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
+	qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 	// WriteString (cu_MSG_ALL, cu_string_null);
 	qc::WriteString (to::everyone (), G->cu_string_null);
 	// cu_move_players_to_intermission();
@@ -308,9 +309,9 @@ void cu_shub_finale_2 (Ent self)
 	// cu_o = self.origin + 100 * v_forward;
 	cu_o = self->origin + (100.0f * G->v_forward);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_TELEPORT);
-	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
 	// WriteCoord (cu_MSG_BROADCAST, cu_o_x);
 	qc::WriteCoord (to::everyoneLossy (), cu_o.x);
 	// WriteCoord (cu_MSG_BROADCAST, cu_o_y);
@@ -318,7 +319,7 @@ void cu_shub_finale_2 (Ent self)
 	// WriteCoord (cu_MSG_BROADCAST, cu_o_z);
 	qc::WriteCoord (to::everyoneLossy (), cu_o.z);
 	// sound (self.enemy, cu_CHAN_VOICE, "misc/r_tele1.wav", 1, cu_ATTN_NORM);
-	qc::sound (self->enemy, G->VR_ATT_DAGGER_, qstr::misc_r_tele1_wav, 1.0f, G->TRUE_);
+	qc::sound (self->enemy, qk::CHAN_VOICE, qstr::misc_r_tele1_wav, 1.0f, qk::ATTN_NORM);
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = cu_shub_finale_3;
@@ -347,7 +348,7 @@ void cu_shub_finale_4 ()
 	int cu_n;
 	glm::vec3 cu_org;
 	// sound (self, cu_CHAN_VOICE, "boss2/pop2.wav", 1, cu_ATTN_NONE);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::boss2_pop2_wav, 1.0f, G->cVR_OffHand);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::boss2_pop2_wav, 1.0f, qk::ATTN_NONE);
 	// cu_org = self.origin;
 	cu_org = E (G->self)->origin;
 	// for (z = 16; z <= 144; z += 96)
@@ -473,11 +474,11 @@ void cu_shub_finale_4 ()
 		// serverflags = 0; // clear all the runes and stuff
 		G->serverflags = 0.0f;
 		// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-		qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
+		qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 		// WriteString (cu_MSG_ALL, self.noise4);
 		qc::WriteString (to::everyone (), game::Str (QI (E (G->self)->noise4.bits ())));
 		// WriteByte (cu_MSG_ALL, cu_SVC_CDTRACK);
-		qc::WriteByte (to::everyone (), G->FL_MONSTER_);
+		qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 		// WriteByte (cu_MSG_ALL, 2);
 		qc::WriteByte (to::everyone (), 2.0f);
 		// WriteByte (cu_MSG_ALL, 2);
@@ -517,7 +518,7 @@ void cu_shub_gibnearby ()
 		if (!cu_head)
 			break;
 		// if (cu_head.flags & cu_FL_MONSTER)
-		if ((float)((int)E (cu_head)->flags & (int)G->FL_MONSTER_) != 0.0f)
+		if ((float)((int)E (cu_head)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
 			// cu_monster_kill(cu_head);
 			qc::cu_monster_kill (Ent (cu_head));
@@ -550,7 +551,7 @@ void cu_shub_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_die);
 	// self.deadflag = cu_DEAD_DYING;
-	game::self ().set (&qfields::deadflag, G->TRUE_);
+	game::self ().set (&qfields::deadflag, qk::DEAD_DYING);
 	// if (self.spawnflags & 1)
 	if ((float)((int)E (G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
@@ -684,7 +685,7 @@ void cu_monster_oldone (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.takedamage = cu_DAMAGE_YES;
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.cu_th_pain = cu_shub_pain;
 	self.set (&qfields::cu_th_pain, G->cu_shub_pain);
 	// self.cu_th_die = cu_shub_die;

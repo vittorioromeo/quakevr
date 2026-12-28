@@ -8,6 +8,7 @@
 //   4.. a monster_ogre each shipped ogre rule gives its weapon to: held in its hand, fired (or its launcher, with a drill)
 //   then one the map arms itself (no rule), and one no rule hits (its chainsaw and launcher)
 #include "game_rt.h"
+#include "vr/vr_weapon_ids.h"
 #include "game_bi.h"
 #include "game_consts.h"
 #include "vr_armedkinds.h"
@@ -397,7 +398,7 @@ void TestOdds ()
 	const Ent p = G->vr_agt_player, oldself = G->self;
 	bi::makevectors (glm::vec3 (0.0f, E (p)->angles.y, 0.0f));
 	const glm::vec3 fw = G->v_forward;
-	bi::traceline (E (p)->origin, E (p)->origin + fw * dist, G->TRUE_, p);
+	bi::traceline (E (p)->origin, E (p)->origin + fw * dist, 1.0f, p);
 	const glm::vec3 at = G->trace_endpos - fw * 40.0f;
 	const Ent e = bi::spawn ();
 	G->self = e;

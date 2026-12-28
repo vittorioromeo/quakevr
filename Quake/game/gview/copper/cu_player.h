@@ -16,24 +16,7 @@ struct qgv_copper_cu_player
 	game::Str mapname; // 34
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[579];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[6];
-	float FL_ONGROUND_; // 626
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[5];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[7];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[6];
-	float CONTENT_WATER_; // 650
-	float CONTENT_SLIME_; // 651
-	float CONTENT_LAVA_; // 652
-	int _653[47072];
+	int _37[47688];
 	game::Str cu_string_null; // 47725
 	int _47726[1];
 	game::Ent cu_damage_attacker; // 47727

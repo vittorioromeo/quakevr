@@ -1,6 +1,7 @@
 // vr_arena_supply.cpp -- the game code of QuakeC's vr_arena_supply.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_arena.h"
 #include "decls/vr_util.h"
 #include "gview/vr_arena_supply.h"
@@ -95,7 +96,7 @@ float VR_ARENA_Opt_Shards ()
 	QCPP_BUILTIN (696715, 1, 241); // cvar_hget
 	F (OFS_PARM0) = F (OFS_RETURN);
 	QCPP_BUILTIN (696717, 1, 33); // floor
-	return qc::clamp (F (OFS_RETURN), 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	return qc::clamp (F (OFS_RETURN), 0.0f, qk::AR_SHARDS_MAX);
 }
 
 // vr_arena_supply.qc:50
@@ -113,7 +114,7 @@ void VR_ARENA_DropSeed (float xWave)
 		base = 1.0f + qbi::floor (29998.0f * qbi::random ());
 	}
 	// base = base + 7919 * (xWave + AR_DROP_SALT);
-	base = base + (7919.0f * (xWave + G->VR_LEAN_RANGE_));
+	base = base + (7919.0f * (xWave + qk::AR_DROP_SALT));
 	// ar_ds1 = 1 + VR_ARENA_Mod(base, 30268);
 	G->ar_ds1 = 1.0f + qc::VR_ARENA_Mod (base, 30268.0f);
 	// ar_ds2 = 1 + VR_ARENA_Mod(3 * base + 17, 30306);
@@ -202,10 +203,10 @@ void VR_ARNAV_Frame ()
 		// tracebox(from + '0 0 32', VEC_HULL_MIN, VEC_HULL_MAX, from - '0 0 128', TRUE, world); // (a start's origin may sit low: vrarena's is 8 over its pad)
 	}
 	bi::tracebox (from + glm::vec3 (0.0f, 0.0f, 32.0f),
-	              G->VEC_HULL_MIN_,
-	              G->VEC_HULL_MAX_,
+	              qk::VEC_HULL_MIN,
+	              qk::VEC_HULL_MAX,
 	              from - glm::vec3 (0.0f, 0.0f, 128.0f),
-	              G->TRUE_,
+	              1.0f,
 	              G->world);
 	// if(trace_startsolid || trace_fraction >= 1)
 	if (G->trace_startsolid || (G->trace_fraction >= 1.0f))
@@ -216,7 +217,7 @@ void VR_ARNAV_Frame ()
 		return;
 	}
 	// vector walked = navplace(-1, trace_endpos, AR_NAV_GRID, AR_NAV_MAX);
-	walked = bi::navplace (-1.0f, G->trace_endpos, G->VR_MELEE_RIBS_, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+	walked = bi::navplace (-1.0f, G->trace_endpos, qk::AR_NAV_GRID, qk::AR_NAV_MAX);
 	// ar_nav_n = walked_x;
 	G->ar_nav_n = walked.x;
 	// for(k = 0; k < ar_nav_n; k++)
@@ -246,7 +247,7 @@ void VR_ARNAV_Frame ()
 		// vector h = navplace(k);
 		h = bi::navplace (k);
 		// if(h_z - ar_nav_low >= AR_NAV_HIGH) { ar_nav_hi_n = ar_nav_hi_n + 1; }
-		if ((h.z - G->ar_nav_low) >= G->VR_HANDGUARD_MAIN_)
+		if ((h.z - G->ar_nav_low) >= qk::AR_NAV_HIGH)
 		{
 			G->ar_nav_hi_n = G->ar_nav_hi_n + 1.0f;
 		}
@@ -256,7 +257,7 @@ void VR_ARNAV_Frame ()
 	// dprint(sprintf("arena: supply places %g (%g high), lowest floor %g%s\n", ar_nav_n, ar_nav_hi_n, ar_nav_low - 24,
 	t3 = G->ar_nav_low - 24.0f;
 	// ar_nav_n >= AR_NAV_MAX ? " (the cap)" : ""));
-	if (G->ar_nav_n >= G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
+	if (G->ar_nav_n >= qk::AR_NAV_MAX)
 	{
 		ternary = qstr::the_cap.id ();
 	}
@@ -312,9 +313,9 @@ float VR_ARENA_ScatterCrowded (glm::vec3 f)
 		if (!(k < G->ar_sc_n))
 			break;
 		F (OFS_RETURN) = qbi::vlen (game::at (G->ar_sc_at, (k * 3.0f) / 3.0f) - f);
-		if (F (OFS_RETURN) < G->ad_SPEED_ROCSTEERDIS)
+		if (F (OFS_RETURN) < qk::AR_SCATTER_GAP)
 		{
-			return G->TRUE_;
+			return 1.0f;
 		}
 		k = k + 1.0f;
 	}
@@ -333,24 +334,24 @@ float VR_ARENA_SupplyRoom (glm::vec3 f)
 	// vector o = f + '0 0 24';
 	o = f + glm::vec3 (0.0f, 0.0f, 24.0f);
 	// if(pointcontents(o) != CONTENT_EMPTY || pointcontents(f + '0 0 2') != CONTENT_EMPTY) { return FALSE; }
-	t0 = bi::pointcontents (o) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
+	t0 = bi::pointcontents (o) != qk::CONTENT_EMPTY;
 	if (!QI (t0))
 	{
-		t1 = bi::pointcontents (f + glm::vec3 (0.0f, 0.0f, 2.0f)) != G->MGH_HORDE_SQUAD_CAT_ERROR_;
+		t1 = bi::pointcontents (f + glm::vec3 (0.0f, 0.0f, 2.0f)) != qk::CONTENT_EMPTY;
 	}
 	if (t0 || t1)
 	{
 		return 0.0f;
 	}
 	// tracebox(o, VEC_HULL_MIN, VEC_HULL_MAX, o, TRUE, world);
-	bi::tracebox (o, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, o, G->TRUE_, G->world);
+	bi::tracebox (o, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX, o, 1.0f, G->world);
 	// if(trace_startsolid) { return FALSE; }
 	if (G->trace_startsolid != 0.0f)
 	{
 		return 0.0f;
 	}
 	// traceline(f + '0 0 2', f - '0 0 8', TRUE, world);
-	bi::traceline (f + glm::vec3 (0.0f, 0.0f, 2.0f), f - glm::vec3 (0.0f, 0.0f, 8.0f), G->TRUE_, G->world);
+	bi::traceline (f + glm::vec3 (0.0f, 0.0f, 2.0f), f - glm::vec3 (0.0f, 0.0f, 8.0f), 1.0f, G->world);
 	// if(trace_fraction >= 1) { return FALSE; }
 	if (G->trace_fraction >= 1.0f)
 	{
@@ -372,7 +373,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 	int p;
 	glm::vec3 o, f;
 	// ar_place_ok = FALSE;
-	G->ar_place_ok = G->cVR_OffHand;
+	G->ar_place_ok = 0.0f;
 	// if(!VR_ARENA_Opt_Scatter() || !VR_ARNAV_Ready()) { return '0 0 0'; }
 	t0 = !qc::VR_ARENA_Opt_Scatter ();
 	if (!QI (t0))
@@ -388,7 +389,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 	if (QI (t0))
 	{
 		F (OFS_RETURN) = qc::VR_ARENA_DropRand ();
-		t2 = F (OFS_RETURN) < G->VR_MELEE_POMMEL_RUN_;
+		t2 = F (OFS_RETURN) < qk::AR_SCATTER_HIGH;
 	}
 	high = t0 && t2;
 	// for(t = 0; t < AR_SCATTER_TRIES; t++)
@@ -396,12 +397,12 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(t < G->QVR_VRBITS0_OFFHAND_RELOADING_))
+		if (!(t < qk::AR_SCATTER_TRIES))
 			break;
 		// if(t == AR_SCATTER_TRIES / 2) { high = FALSE; } // (no room up high: anywhere)
 		if (t == 32.0f)
 		{
-			high = G->cVR_OffHand;
+			high = 0.0f;
 		}
 		// vector o = navplace(min(ar_nav_n - 1, floor(VR_ARENA_DropRand() * ar_nav_n)));
 		t0 = G->ar_nav_n - 1.0f;
@@ -409,7 +410,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 		F (OFS_RETURN) = qbi::floor (F (OFS_RETURN) * G->ar_nav_n);
 		o = bi::navplace (qbi::min_ (t0, F (OFS_RETURN)));
 		// float up = o_z - ar_nav_low >= AR_NAV_HIGH;
-		up = (o.z - G->ar_nav_low) >= G->VR_HANDGUARD_MAIN_;
+		up = (o.z - G->ar_nav_low) >= qk::AR_NAV_HIGH;
 		// if(high && !up) { continue; } // (a pick up high: one of the high places, drawn again until it is)
 		if (high && (!up))
 		{
@@ -423,7 +424,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 			t0 = p != G->world.ofs ();
 			if (QI (t0))
 			{
-				t2 = qbi::vlen (o - E (p)->origin) < G->QVR_VRBITS0_MAINHAND_RELOADING_;
+				t2 = qbi::vlen (o - E (p)->origin) < qk::AR_SCATTER_NEAR;
 			}
 			if (t0 && t2)
 			{
@@ -458,7 +459,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 						// ar_sc_scattered = ar_sc_scattered + 1;
 						G->ar_sc_scattered = G->ar_sc_scattered + 1.0f;
 						// ar_place_ok = TRUE;
-						G->ar_place_ok = G->TRUE_;
+						G->ar_place_ok = 1.0f;
 						// return f;
 						return f;
 						// }
@@ -625,7 +626,7 @@ void VR_ARENA_SupplyFrame ()
 		if (QI (QCPP_SNE (s, qstr::empty)))
 		{
 			F (OFS_PARM0) = bi::sprintf (qstr::s_nl, s).bits ();
-			F (OFS_PARM1) = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			F (OFS_PARM1) = qk::AR_SAY;
 			QCPP_CALL (697151, 2, qct::VR_ARENA_ShowAll);
 		}
 		// }

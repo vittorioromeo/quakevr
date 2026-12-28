@@ -18,11 +18,7 @@ struct qgv_vr_dummy_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	int _617[2];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[1661];
+	int _79[2202];
 	float cvarh_vr_dummy_anchored; // 2281
 	int _2282[14];
 	float cvarh_vr_dummy_test; // 2296

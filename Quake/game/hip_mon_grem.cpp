@@ -1,6 +1,7 @@
 // hip_mon_grem.cpp -- the game code of QuakeC's hip_mon_grem.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -942,7 +943,7 @@ float GremlinFindTarget ()
 				// if((visible(head)) && (result<80) && (head.gorging == FALSE) && (visible_distance<dist))
 				t0 = qc::visible (self, Ent (head));
 				t1 = result < 80.0f;
-				t0 = (t0 && t1) && E (head)->gorging == G->cVR_OffHand;
+				t0 = (t0 && t1) && E (head)->gorging == 0.0f;
 				t1 = G->visible_distance < dist;
 				if (t0 && t1)
 				{
@@ -968,7 +969,7 @@ float GremlinFindTarget ()
 		// self.oldenemy = self.enemy;
 		self.set (&qfields::oldenemy, self->enemy);
 		// self.gorging = TRUE;
-		self.set (&qfields::gorging, G->TRUE_);
+		self.set (&qfields::gorging, 1.0f);
 		// self.enemy = gorge;
 		self.set (&qfields::enemy, Ent (gorge));
 		// self.search_time = time + 4.0;
@@ -976,7 +977,7 @@ float GremlinFindTarget ()
 		// FoundTarget();
 		qc::FoundTarget (self);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(self.stoleweapon)
 	if (self->stoleweapon != 0.0f)
@@ -995,7 +996,7 @@ float GremlinFindTarget ()
 			// self.search_time = time + 2.0;
 			self.set (&qfields::search_time, G->time + 2.0f);
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// result = FindTarget();
 	}
@@ -1059,7 +1060,7 @@ void gremlin_run (float dist)
 	float r, done, c, t1, t2;
 	glm::vec3 d, ang, end;
 	// if(self.watertype == CONTENT_LAVA)
-	if (E (G->self)->watertype == G->CONTENT_LAVA_)
+	if (E (G->self)->watertype == qk::CONTENT_LAVA)
 	{
 		// T_Damage(self, world, world, 2000);
 		qc::T_Damage (G->self, G->world, G->world, 2000.0f);
@@ -1082,7 +1083,7 @@ void gremlin_run (float dist)
 	if (E (G->self)->gorging != 0.0f)
 	{
 		// traceline(self.origin, self.enemy.origin, TRUE, self);
-		bi::traceline (E (G->self)->origin, E (E (G->self)->enemy)->origin, G->TRUE_, G->self);
+		bi::traceline (E (G->self)->origin, E (E (G->self)->enemy)->origin, 1.0f, G->self);
 		// if(trace_fraction != 1.0)
 		if (G->trace_fraction != 1.0f)
 		{
@@ -1117,13 +1118,13 @@ void gremlin_run (float dist)
 				// self.th_melee();
 				QCALLD (E (G->self)->th_melee);
 				// self.attack_state = AS_STRAIGHT;
-				game::self ().set (&qfields::attack_state, G->TRUE_);
+				game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 				// return;
 				return;
 			}
 			// else if(walkmove(self.angles_y, dist) == FALSE)
 			bi::walkmove (E (G->self)->angles.y, dist);
-			if (F (OFS_RETURN) == G->cVR_OffHand)
+			if (F (OFS_RETURN) == 0.0f)
 			{
 				// self.gorging = FALSE;
 				game::self ().set (&qfields::gorging, 0.0f);
@@ -1245,12 +1246,12 @@ void gremlin_run (float dist)
 						// end = self.enemy.origin + v_forward * 350;
 						end = E (E (G->self)->enemy)->origin + (G->v_forward * 350.0f);
 						// traceline(self.enemy.origin,end,FALSE,self);
-						bi::traceline (E (E (G->self)->enemy)->origin, end, G->cVR_OffHand, G->self);
+						bi::traceline (E (E (G->self)->enemy)->origin, end, 0.0f, G->self);
 						// if(trace_fraction == 1.0)
 						if (G->trace_fraction == 1.0f)
 						{
 							// traceline(self.origin,end,FALSE,self);
-							bi::traceline (E (G->self)->origin, end, G->cVR_OffHand, G->self);
+							bi::traceline (E (G->self)->origin, end, 0.0f, G->self);
 							// if(trace_fraction == 1.0)
 							if (G->trace_fraction == 1.0f)
 							{
@@ -1306,7 +1307,7 @@ static void gremlin_walk1_act (Ent)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "grem/idle.wav", 1, ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::grem_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::grem_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// gremlin_walk(8);};
 	qc::gremlin_walk (8.0f);
@@ -1323,7 +1324,7 @@ static void gremlin_run1_act (Ent)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "grem/idle.wav", 1, ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::grem_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::grem_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// gremlin_run(0);};
 	qc::gremlin_run (0.0f);
@@ -1337,7 +1338,7 @@ static void gremlin_jump5_act (Ent)
 	// ai_face();
 	qc::ai_face (game::self ());
 	// if(self.flags & FL_ONGROUND)
-	if ((float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+	if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
 		// self.touch = Gremlin_JumpTouch;
 		game::self ().set (&qfields::touch, G->Gremlin_JumpTouch);
@@ -1348,7 +1349,7 @@ static void gremlin_jump5_act (Ent)
 		// self.velocity = v_forward * 300 + '0 0 300';
 		game::self ().set (&qfields::velocity, (G->v_forward * 300.0f) + glm::vec3 (0.0f, 0.0f, 300.0f));
 		// self.flags = self.flags - FL_ONGROUND;
-		game::self ().set (&qfields::flags, E (G->self)->flags - G->FL_ONGROUND_);
+		game::self ().set (&qfields::flags, E (G->self)->flags - qk::FL_ONGROUND);
 		// };
 		return;
 	}
@@ -1363,7 +1364,7 @@ static void gremlin_nail1_act (Ent self)
 	QCPP_VM ();
 	// void() gremlin_nail1   =[$gfire1.asc, gremlin_nail2  ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// Gremlin_FireNailGun(4);
 	qc::Gremlin_FireNailGun (4.0f);
 	// };
@@ -1375,7 +1376,7 @@ static void gremlin_nail2_act (Ent self)
 	QCPP_VM ();
 	// void() gremlin_nail2   =[$gfire1.asc, gremlin_nail3  ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// Gremlin_FireNailGun(4);
 	qc::Gremlin_FireNailGun (4.0f);
 	// };
@@ -1387,7 +1388,7 @@ static void gremlin_nail3_act (Ent self)
 	QCPP_VM ();
 	// void() gremlin_nail3   =[$gfire1.asc, gremlin_nail4  ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// Gremlin_FireNailGun(4);
 	qc::Gremlin_FireNailGun (4.0f);
 	// };
@@ -1399,7 +1400,7 @@ static void gremlin_nail4_act (Ent self)
 	QCPP_VM ();
 	// void() gremlin_nail4   =[$gfire1.asc, gremlin_nail5  ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// Gremlin_FireNailGun(4);
 	qc::Gremlin_FireNailGun (4.0f);
 	// };
@@ -1411,7 +1412,7 @@ static void gremlin_nail5_act (Ent self)
 	QCPP_VM ();
 	// void() gremlin_nail5   =[$gfire1.asc, gremlin_nail6  ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// Gremlin_FireNailGun(4);
 	qc::Gremlin_FireNailGun (4.0f);
 	// };
@@ -1423,7 +1424,7 @@ static void gremlin_nail6_act (Ent self)
 	QCPP_VM ();
 	// void() gremlin_nail6   =[$gfire1.asc, gremlin_nail7  ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// Gremlin_FireNailGun(4);
 	qc::Gremlin_FireNailGun (4.0f);
 	// };
@@ -1435,7 +1436,7 @@ static void gremlin_laser1_act (Ent self)
 	QCPP_VM ();
 	// void() gremlin_laser1   =[$gfire1.asc, gremlin_laser2  ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// Gremlin_FireLaserGun(4);
 	qc::Gremlin_FireLaserGun (self, 4.0f);
 	// };
@@ -1447,7 +1448,7 @@ static void gremlin_laser2_act (Ent self)
 	QCPP_VM ();
 	// void() gremlin_laser2   =[$gfire1.asc, gremlin_laser3  ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// Gremlin_FireLaserGun(4);
 	qc::Gremlin_FireLaserGun (self, 4.0f);
 	// };
@@ -1459,7 +1460,7 @@ static void gremlin_laser3_act (Ent self)
 	QCPP_VM ();
 	// void() gremlin_laser3   =[$gfire1.asc, gremlin_laser4  ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// Gremlin_FireLaserGun(4);
 	qc::Gremlin_FireLaserGun (self, 4.0f);
 	// };
@@ -1471,7 +1472,7 @@ static void gremlin_laser4_act (Ent self)
 	QCPP_VM ();
 	// void() gremlin_laser4   =[$gfire1.asc, gremlin_laser5  ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// Gremlin_FireLaserGun(4);
 	qc::Gremlin_FireLaserGun (self, 4.0f);
 	// };
@@ -1483,7 +1484,7 @@ static void gremlin_laser5_act (Ent self)
 	QCPP_VM ();
 	// void() gremlin_laser5   =[$gfire1.asc, gremlin_laser6  ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// Gremlin_FireLaserGun(4);
 	qc::Gremlin_FireLaserGun (self, 4.0f);
 	// };
@@ -1495,7 +1496,7 @@ static void gremlin_laser6_act (Ent self)
 	QCPP_VM ();
 	// void() gremlin_laser6   =[$gfire1.asc, gremlin_laser7  ]
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// Gremlin_FireLaserGun(4);
 	qc::Gremlin_FireLaserGun (self, 4.0f);
 	// };
@@ -1599,19 +1600,19 @@ void gremlin_pain (Ent self, Ent attacker, float)
 	if (r < 0.330000013f)
 	{
 		// sound(self, CHAN_VOICE, "grem/pain1.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::grem_pain1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::grem_pain1_wav, 1.0f, qk::ATTN_NORM);
 		// else if(r<0.66)
 	}
 	else if (r < 0.660000026f)
 	{
 		// sound(self, CHAN_VOICE, "grem/pain2.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::grem_pain2_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::grem_pain2_wav, 1.0f, qk::ATTN_NORM);
 		// else
 		// sound(self, CHAN_VOICE, "grem/pain3.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::grem_pain3_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::grem_pain3_wav, 1.0f, qk::ATTN_NORM);
 		// if(self.stoleweapon && self.weapon != WID_AXE)
 	}
 	t0 = self->stoleweapon;
@@ -1649,7 +1650,7 @@ void gremlin_gib (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::gremlin_gib);
 	// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 	// ThrowHead ("progs/h_grem.mdl", -35);
 	qc::ThrowHead (self, qstr::progs_h_grem_mdl, -35.0f);
 	// ThrowGib("progs/gib1.mdl", -35);
@@ -1675,13 +1676,13 @@ static void gremlin_flip1_act (Ent self)
 	// self.velocity = '0 0 350' - (v_forward * 200);
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 350.0f) - (G->v_forward * 200.0f));
 	// if(self.flags & FL_ONGROUND)
-	if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
+	if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
 		// self.flags = self.flags - FL_ONGROUND;
-		self.set (&qfields::flags, self->flags - G->FL_ONGROUND_);
+		self.set (&qfields::flags, self->flags - qk::FL_ONGROUND);
 	}
 	// sound(self, CHAN_VOICE, "grem/death.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::grem_death_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::grem_death_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -1774,11 +1775,11 @@ void GremlinDropBackpack (Ent self)
 	t0 = qbi::random () * 200.0f;
 	QSETF (item, fld::velocity_y, 372587, -100.0f + t0);
 	// item.flags = FL_ITEM;
-	Ent (item).set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	Ent (item).set (&qfields::flags, qk::FL_ITEM);
 	// item.solid = SOLID_TRIGGER;
-	Ent (item).set (&qfields::solid, G->TRUE_);
+	Ent (item).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// item.movetype = MOVETYPE_TOSS;
-	Ent (item).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (item).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// setmodel(item, "progs/backpack.mdl");
 	bi::setmodel (Ent (item), qstr::progs_backpack_mdl);
 	// setsize(item, '-8 -8 0', '8 8 24');
@@ -1821,7 +1822,7 @@ void gremlin_die ()
 	if (self->health < -35.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 		// ThrowHead("progs/h_grem.mdl", self.health);
 		qc::ThrowHead (self, qstr::progs_h_grem_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
@@ -1839,7 +1840,7 @@ void gremlin_die ()
 	{
 		t1 = qbi::random () < 0.5f;
 	}
-	if ((t0 && t1) && (float)((int)self->flags & (int)G->FL_ONGROUND_))
+	if ((t0 && t1) && (float)((int)self->flags & (int)qk::FL_ONGROUND))
 	{
 		// gremlin_flip1();
 		game::playFrame (G->gremlin_flip1, self);
@@ -1879,7 +1880,7 @@ void Gremlin_MeleeAttack (Ent self)
 	}
 	else
 	{
-		t0 = (float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_);
+		t0 = (float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT);
 		t1 = t0 != 0.0f;
 		if (t1)
 		{
@@ -1928,13 +1929,13 @@ float GremlinCheckNoAmmo (Ent self)
 	if (self->weapon == 2.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(self.currentammo > 0)
 	if (self->currentammo > 0.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// self.stoleweapon = FALSE;
 	self.set (&qfields::stoleweapon, 0.0f);
@@ -1966,14 +1967,14 @@ Ent GremlinFindVictim (Ent self)
 		if (!head)
 			break;
 		// if(!(head.flags & FL_NOTARGET) && ((head.flags & FL_MONSTER) || (head.flags & FL_CLIENT)))
-		t0 = !(float)((int)E (head)->flags & (int)G->VR_HANDGUARD_MAIN_);
+		t0 = !(float)((int)E (head)->flags & (int)qk::FL_NOTARGET);
 		if (QI (t0))
 		{
-			t1 = QI ((float)((int)E (head)->flags & (int)G->FL_MONSTER_));
+			t1 = QI ((float)((int)E (head)->flags & (int)qk::FL_MONSTER));
 			t2 = QF (t1) != 0.0f;
 			if (!QI (t2))
 			{
-				t2 = (float)((int)E (head)->flags & (int)G->FL_CLIENT_);
+				t2 = (float)((int)E (head)->flags & (int)qk::FL_CLIENT);
 			}
 			t1 = QI (QF (t1) || t2);
 		}
@@ -1999,7 +2000,7 @@ Ent GremlinFindVictim (Ent self)
 					head_dist = head_dist * 2.0f;
 				}
 				// if(head.flags & FL_CLIENT)
-				if ((float)((int)E (head)->flags & (int)G->FL_CLIENT_) != 0.0f)
+				if ((float)((int)E (head)->flags & (int)qk::FL_CLIENT) != 0.0f)
 				{
 					// head_dist = head_dist / 1.5;
 					head_dist = head_dist / 1.5f;
@@ -2050,9 +2051,9 @@ void Gremlin_FireRocket (Ent self)
 	self.set (&qfields::ammo_rockets, t0);
 	self.set (&qfields::currentammo, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::weapons_sgun1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sgun1_wav, 1.0f, qk::ATTN_NORM);
 	// self.punchangle_x = -2;
 	QSETF (self, fld::punchangle_x, 372798, -2.0f);
 	// missile = spawn();
@@ -2062,9 +2063,9 @@ void Gremlin_FireRocket (Ent self)
 	// VR_AI_Tag(missile);
 	qc::VR_AI_Tag (self, Ent (missile));
 	// missile.movetype = MOVETYPE_FLYMISSILE;
-	Ent (missile).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	// missile.solid = SOLID_BBOX;
-	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (missile).set (&qfields::solid, qk::SOLID_BBOX);
 	// missile.classname = "missile";
 	Ent (missile).set (&qfields::classname, qstr::missile);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
@@ -2080,7 +2081,7 @@ void Gremlin_FireRocket (Ent self)
 	t0 = qc::crandom () * 0.100000001f;
 	dir = v0 + (t0 * G->v_up);
 	// missile.velocity = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend (self, qbi::normalize (dir), G->TRUE_));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend (self, qbi::normalize (dir), qk::VR_AIM_NARROW));
 	// missile.velocity = missile.velocity * 1000;
 	Ent (missile).set (&qfields::velocity, E (missile)->velocity * 1000.0f);
 	// missile.angles = vectoangles(missile.velocity);
@@ -2119,9 +2120,9 @@ void Gremlin_FireNailGun (float)
 	self.set (&qfields::ammo_nails, t0);
 	self.set (&qfields::currentammo, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound(self, CHAN_WEAPON, "weapons/rocket1i.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::weapons_rocket1i_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_rocket1i_wav, 1.0f, qk::ATTN_NORM);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 	dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
@@ -2135,7 +2136,7 @@ void Gremlin_FireNailGun (float)
 	t0 = qc::crandom () * 0.100000001f;
 	dir = v0 + (t0 * G->v_up);
 	// dir = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	dir = qc::VR_AimCone_Bend (self, qbi::normalize (dir), G->TRUE_);
+	dir = qc::VR_AimCone_Bend (self, qbi::normalize (dir), qk::VR_AIM_NARROW);
 	// launch_spike (self.origin + '0 0 16', dir);
 	qc::launch_spike (self->origin + glm::vec3 (0.0f, 0.0f, 16.0f), dir);
 	// };
@@ -2159,9 +2160,9 @@ void Gremlin_FireLaserGun (Ent self, float)
 	self.set (&qfields::ammo_cells, t0);
 	self.set (&qfields::currentammo, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound(self, CHAN_WEAPON, "weapons/rocket1i.wav", 1, ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::weapons_rocket1i_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_rocket1i_wav, 1.0f, qk::ATTN_NORM);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 	dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
@@ -2199,9 +2200,9 @@ void Gremlin_FireShotGun ()
 	game::self ().set (&qfields::ammo_shells, t0);
 	game::self ().set (&qfields::currentammo, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound(self, CHAN_WEAPON, "weapons/guncock.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::weapons_guncock_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_guncock_wav, 1.0f, qk::ATTN_NORM);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))));
 	dir = qbi::normalize (QV (OFS_RETURN) - E (G->self)->origin);
@@ -2243,9 +2244,9 @@ void Gremlin_FireSuperShotGun ()
 	game::self ().set (&qfields::ammo_shells, t0);
 	game::self ().set (&qfields::currentammo, t0);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound(self ,CHAN_WEAPON, "weapons/shotgn2.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::weapons_shotgn2_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_shotgn2_wav, 1.0f, qk::ATTN_NORM);
 	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))));
 	dir = qbi::normalize (QV (OFS_RETURN) - E (G->self)->origin);
@@ -2283,7 +2284,7 @@ void Gremlin_FireLightningGun ()
 		return;
 	}
 	// if(self.watertype <= CONTENT_WATER)
-	if (E (G->self)->watertype <= G->CONTENT_WATER_)
+	if (E (G->self)->watertype <= qk::CONTENT_WATER)
 	{
 		// cells = self.ammo_cells;
 		cells = E (G->self)->ammo_cells;
@@ -2299,7 +2300,7 @@ void Gremlin_FireLightningGun ()
 		return;
 	}
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// ai_face();
 	qc::ai_face (game::self ());
 	// self.currentammo = self.ammo_cells = self.ammo_cells - 2;
@@ -2327,9 +2328,9 @@ void Gremlin_FireLightningGun ()
 	t0 = qc::crandom () * 0.100000001f;
 	dir = v0 + (t0 * G->v_up);
 	// dir = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	dir = qc::VR_AimCone_Bend (game::self (), qbi::normalize (dir), G->TRUE_);
+	dir = qc::VR_AimCone_Bend (game::self (), qbi::normalize (dir), qk::VR_AIM_NARROW);
 	// VR_AI_Lightning(org, dir, 600, TE_LIGHTNING2, 30);
-	qc::VR_AI_Lightning (org, dir, 600.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_, 30.0f);
+	qc::VR_AI_Lightning (org, dir, 600.0f, TE_LIGHTNING2, 30.0f);
 	// };
 }
 
@@ -2354,7 +2355,7 @@ void GremlinFireProximityGrenade (Ent self)
 	self.set (&qfields::ammo_rockets, t0);
 	self.set (&qfields::currentammo, t0);
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::weapons_grenade_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_grenade_wav, 1.0f, qk::ATTN_NORM);
 	// missile = spawn();
 	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
@@ -2364,9 +2365,9 @@ void GremlinFireProximityGrenade (Ent self)
 	// missile.lastvictim = self;
 	Ent (missile).set (&qfields::lastvictim, self);
 	// missile.movetype = MOVETYPE_TOSS;
-	Ent (missile).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// missile.solid = SOLID_BBOX;
-	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (missile).set (&qfields::solid, qk::SOLID_BBOX);
 	// missile.classname = "proximity_grenade";
 	Ent (missile).set (&qfields::classname, qstr::proximity_grenade);
 	// missile.takedamage = DAMAGE_NO;
@@ -2394,7 +2395,7 @@ void GremlinFireProximityGrenade (Ent self)
 	// missile.velocity_z = 200;
 	QSETF (missile, fld::velocity_z, 373221, 200.0f);
 	// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend (self, E (missile)->velocity, G->VR_ATT_DAGGER_));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend (self, E (missile)->velocity, qk::VR_AIM_WIDE));
 	// missile.avelocity = '100 600 100';
 	Ent (missile).set (&qfields::avelocity, glm::vec3 (100.0f, 600.0f, 100.0f));
 	// missile.angles = vectoangles(missile.velocity);
@@ -2446,7 +2447,7 @@ float GremlinWeaponAttack ()
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished (game::self (), 1.0f);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(self.weapon == WID_SUPER_SHOTGUN)
 	if (E (G->self)->weapon == 5.0f)
@@ -2458,7 +2459,7 @@ float GremlinWeaponAttack ()
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished (game::self (), 1.0f);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(self.weapon == WID_NAILGUN)
 	if (E (G->self)->weapon == 6.0f)
@@ -2468,7 +2469,7 @@ float GremlinWeaponAttack ()
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished (game::self (), 1.0f);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(self.weapon == WID_SUPER_NAILGUN)
 	if (E (G->self)->weapon == 7.0f)
@@ -2478,7 +2479,7 @@ float GremlinWeaponAttack ()
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished (game::self (), 1.0f);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(self.weapon == WID_GRENADE_LAUNCHER)
 	if (E (G->self)->weapon == 8.0f)
@@ -2494,7 +2495,7 @@ float GremlinWeaponAttack ()
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished (game::self (), 1.0f);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(self.weapon == WID_ROCKET_LAUNCHER)
 	if (E (G->self)->weapon == 10.0f)
@@ -2506,7 +2507,7 @@ float GremlinWeaponAttack ()
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished (game::self (), 1.0f);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(self.weapon == WID_LIGHTNING)
 	if (E (G->self)->weapon == 11.0f)
@@ -2516,9 +2517,9 @@ float GremlinWeaponAttack ()
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished (game::self (), 1.0f);
 		// sound(self, CHAN_AUTO, "weapons/lstart.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->cVR_OffHand, qstr::weapons_lstart_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_AUTO, qstr::weapons_lstart_wav, 1.0f, qk::ATTN_NORM);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(self.weapon == WID_LASER_CANNON)
 	if (E (G->self)->weapon == 12.0f)
@@ -2528,7 +2529,7 @@ float GremlinWeaponAttack ()
 		// SUB_AttackFinished(1);
 		qc::SUB_AttackFinished (game::self (), 1.0f);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(self.weapon == WID_PROXIMITY_GUN)
 	if (E (G->self)->weapon == 9.0f)
@@ -2541,7 +2542,7 @@ float GremlinWeaponAttack ()
 		qc::SUB_AttackFinished (game::self (), 1.0f);
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // hip_mon_grem.qc:1522
@@ -2567,7 +2568,7 @@ void Gremlin_MissileAttack ()
 			return;
 		}
 		// if((random()<0.1) && (self.flags & FL_ONGROUND))
-		if (qbi::random () < 0.100000001f && (float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_))
+		if (qbi::random () < 0.100000001f && (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND))
 		{
 			// gremlin_jump1();
 			game::playFrame (G->gremlin_jump1);
@@ -2576,7 +2577,7 @@ void Gremlin_MissileAttack ()
 		}
 		// if(self.flags & FL_ONGROUND)
 	}
-	if ((float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+	if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
 		// gremlin_jump1();
 		game::playFrame (G->gremlin_jump1);
@@ -2654,7 +2655,7 @@ void monster_gremlin (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/grem.mdl");
 	bi::setmodel (self, qstr::progs_grem_mdl);
 	// setsize(self, '-12 -12 -18', '12 12 18');
@@ -2722,7 +2723,7 @@ float GremlinCheckAttack (Ent self)
 		// self.attack_state = AS_MELEE;
 		self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// chance = 0.03 + self.stoleweapon;
 	chance = 0.0299999993f + self->stoleweapon;
@@ -2731,9 +2732,9 @@ float GremlinCheckAttack (Ent self)
 	if (QI (t0))
 	{
 		// self.attack_state = AS_MISSILE;
-		self.set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::attack_state, qk::AS_MISSILE);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -2753,14 +2754,14 @@ void Gremlin_Melee (float side)
 	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, TRUE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, G->cVR_OffHand, G->TRUE_));
+	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 1.0f));
 	if (!t0)
 	{
 		// return; // QVR: (reach, melee arc, CanDamage: fight.qc VR_MeleeBlow)
 		return;
 	}
 	// sound(self, CHAN_WEAPON, "grem/attack.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::grem_attack_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::grem_attack_wav, 1.0f, qk::ATTN_NORM);
 	// ldmg = 10 + 5*random();
 	t0 = QI (5.0f * qbi::random ());
 	ldmg = 10.0f + QF (t0);
@@ -2883,7 +2884,7 @@ void Gremlin_Damage (Ent self, Ent targ, Ent, Ent attacker, float damage)
 	float t0;
 	int t1 = I (86279); // (read before written on a path: the VM's slot)
 	// if(targ.flags & FL_GODMODE)
-	if ((float)((int)E (targ)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (targ)->flags & (int)qk::FL_GODMODE) != 0.0f)
 	{
 		// return;
 		return;
@@ -2895,7 +2896,7 @@ void Gremlin_Damage (Ent self, Ent targ, Ent, Ent attacker, float damage)
 		if (self->invincible_sound < G->time)
 		{
 			// sound(targ, CHAN_ITEM, "items/protect3.wav", 1, ATTN_NORM);
-			qc::sound (targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_protect3_wav, 1.0f, G->TRUE_);
+			qc::sound (targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_protect3_wav, 1.0f, qk::ATTN_NORM);
 			// self.invincible_sound = time + 2;
 			self.set (&qfields::invincible_sound, G->time + 2.0f);
 		}
@@ -2982,28 +2983,28 @@ s373661:
 		}
 		// }
 		// traceline(self.origin, pos, FALSE, self);
-		bi::traceline (E (G->self)->origin, pos, G->cVR_OffHand, G->self);
+		bi::traceline (E (G->self)->origin, pos, 0.0f, G->self);
 		// if(trace_fraction == 1 && (proceed == 1))
 		t3 = proceed == 1.0f;
 		if ((G->trace_fraction == 1.0f) && t3)
 		{
 			// traceline(self.origin, (pos - '40 40 0'), FALSE, self);
-			bi::traceline (E (G->self)->origin, pos - glm::vec3 (40.0f, 40.0f, 0.0f), G->cVR_OffHand, G->self);
+			bi::traceline (E (G->self)->origin, pos - glm::vec3 (40.0f, 40.0f, 0.0f), 0.0f, G->self);
 			// if(trace_fraction == 1)
 			if (G->trace_fraction == 1.0f)
 			{
 				// traceline(self.origin, (pos + '40 40 0'), FALSE, self);
-				bi::traceline (E (G->self)->origin, pos + glm::vec3 (40.0f, 40.0f, 0.0f), G->cVR_OffHand, G->self);
+				bi::traceline (E (G->self)->origin, pos + glm::vec3 (40.0f, 40.0f, 0.0f), 0.0f, G->self);
 				// if(trace_fraction == 1)
 				if (G->trace_fraction == 1.0f)
 				{
 					// traceline(self.origin, (pos + '0 0 64'), FALSE, self);
-					bi::traceline (E (G->self)->origin, pos + glm::vec3 (0.0f, 0.0f, 64.0f), G->cVR_OffHand, G->self);
+					bi::traceline (E (G->self)->origin, pos + glm::vec3 (0.0f, 0.0f, 64.0f), 0.0f, G->self);
 					// if(trace_fraction == 1)
 					if (G->trace_fraction == 1.0f)
 					{
 						// traceline(self.origin, (pos - '0 0 64'), FALSE, self);
-						bi::traceline (E (G->self)->origin, pos - glm::vec3 (0.0f, 0.0f, 64.0f), G->cVR_OffHand, G->self);
+						bi::traceline (E (G->self)->origin, pos - glm::vec3 (0.0f, 0.0f, 64.0f), 0.0f, G->self);
 						// if(trace_fraction != 1)
 						if (G->trace_fraction != 1.0f)
 						{
@@ -3036,7 +3037,7 @@ s373661:
 	// grem.solid = SOLID_SLIDEBOX;
 	Ent (grem).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// grem.movetype = MOVETYPE_STEP;
-	Ent (grem).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	Ent (grem).set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(grem, "progs/grem.mdl");
 	bi::setmodel (Ent (grem), qstr::progs_grem_mdl);
 	// setsize(grem, '-12 -12 -18', '12 12 18');
@@ -3060,7 +3061,7 @@ s373661:
 	// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
-	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), qk::STAT_TOTALMONSTERS);
 	// WriteLong(MSG_BROADCAST, total_monsters);
 	qc::WriteLong (to::everyoneLossy (), G->total_monsters);
 	// setorigin(grem, pos);
@@ -3090,7 +3091,7 @@ void Gremlin_Gorge (float side)
 	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// sound(self, CHAN_WEAPON, "demon/dhit2.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::demon_dhit2_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::demon_dhit2_wav, 1.0f, qk::ATTN_NORM);
 	// ldmg = 7+5*random();
 	t1 = QI (5.0f * qbi::random ());
 	ldmg = 7.0f + QF (t1);
@@ -3105,12 +3106,12 @@ void Gremlin_Gorge (float side)
 	if (E (E (G->self)->enemy)->health < -200.0f)
 	{
 		// if(self.enemy.gorging==FALSE)
-		if (E (E (G->self)->enemy)->gorging == G->cVR_OffHand)
+		if (E (E (G->self)->enemy)->gorging == 0.0f)
 		{
 			// self.enemy.gorging = TRUE;
-			Ent (E (G->self)->enemy).set (&qfields::gorging, G->TRUE_);
+			Ent (E (G->self)->enemy).set (&qfields::gorging, 1.0f);
 			// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-			qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 			// temp = self;
 			// self = self.enemy;
 			{
@@ -3123,7 +3124,7 @@ void Gremlin_Gorge (float side)
 			t1 = QI (100.0f * qbi::random ());
 			ldmg = 150.0f + QF (t1);
 			// T_Heal(self,ldmg,FALSE);
-			qc::T_Heal (G->self, ldmg, G->cVR_OffHand);
+			qc::T_Heal (G->self, ldmg, 0.0f);
 			// Gremlin_Split();
 			qc::Gremlin_Split ();
 		}
@@ -3154,7 +3155,7 @@ void Gremlin_JumpTouch (Ent self)
 	if (!QI (t0))
 	{
 		// if(self.flags & FL_ONGROUND)
-		if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
+		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.touch = SUB_Null;
 			self.set (&qfields::touch, G->SUB_Null);
@@ -3186,7 +3187,7 @@ void Gremlin_FlipTouch (Ent self)
 	if (!QI (t0))
 	{
 		// if(self.flags & FL_ONGROUND)
-		if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
+		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.touch = SUB_Null;
 			self.set (&qfields::touch, G->SUB_Null);
@@ -3279,7 +3280,7 @@ static constexpr game::Frame frames_hip_mon_grem[] = {
 	{fnum::gremlin_jump16, 59, fnum::gremlin_run1}, // $jump16.asc
 
 	// hip_mon_grem.qc:645
-	{fnum::gremlin_shot1, 135, fnum::gremlin_shot2, [] (Ent self) { QCPP_VM (); self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_)); }}, // $gfire1.asc
+	{fnum::gremlin_shot1, 135, fnum::gremlin_shot2, [] (Ent self) { self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH)); }}, // $gfire1.asc
 	{fnum::gremlin_shot2, 136, fnum::gremlin_shot3}, // $gfire2.asc
 	{fnum::gremlin_shot3, 137, fnum::gremlin_shot4}, // $gfire3.asc
 	{fnum::gremlin_shot4, 138, fnum::gremlin_shot5}, // $gfire4.asc
@@ -3312,7 +3313,7 @@ static constexpr game::Frame frames_hip_mon_grem[] = {
 	{fnum::gremlin_light5, 135, fnum::gremlin_run1}, // $gfire1.asc
 
 	// hip_mon_grem.qc:746
-	{fnum::gremlin_rocket1, 135, fnum::gremlin_rocket2, [] (Ent self) { QCPP_VM (); self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_)); }}, // $gfire1.asc
+	{fnum::gremlin_rocket1, 135, fnum::gremlin_rocket2, [] (Ent self) { self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH)); }}, // $gfire1.asc
 	{fnum::gremlin_rocket2, 136, fnum::gremlin_rocket3}, // $gfire2.asc
 	{fnum::gremlin_rocket3, 137, fnum::gremlin_rocket4}, // $gfire3.asc
 	{fnum::gremlin_rocket4, 138, fnum::gremlin_rocket5}, // $gfire4.asc
@@ -3413,7 +3414,7 @@ static constexpr game::Frame frames_hip_mon_grem[] = {
 	{fnum::gremlin_spawn6, 89, fnum::gremlin_run1, [] (Ent self) { QCPP_VM (); self.set (&qfields::th_pain, G->gremlin_pain); }}, // $spawn6.asc
 
 	// hip_mon_grem.qc:913
-	{fnum::gremlin_die1, 104, fnum::gremlin_die2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->VR_ATT_DAGGER_, qstr::grem_death_wav, 1.0f, G->TRUE_); }}, // $death1.asc
+	{fnum::gremlin_die1, 104, fnum::gremlin_die2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::grem_death_wav, 1.0f, qk::ATTN_NORM); }}, // $death1.asc
 	{fnum::gremlin_die2, 105, fnum::gremlin_die3, [] (Ent self) { qc::ai_forward (self, 2.0f); }}, // $death2.asc
 	{fnum::gremlin_die3, 106, fnum::gremlin_die4, [] (Ent self) { qc::ai_forward (self, 1.0f); }}, // $death3.asc
 	{fnum::gremlin_die4, 107, fnum::gremlin_die5, [] (Ent self) { qc::ai_forward (self, 2.0f); }}, // $death4.asc

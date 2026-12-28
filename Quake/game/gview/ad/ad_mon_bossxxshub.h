@@ -18,28 +18,9 @@ struct qgv_ad_ad_mon_bossxxshub
 	float total_monsters; // 40
 	int _41[18];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[9];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[7];
-	float CONTENT_SLIME_; // 651
-	int _652[23];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[23218];
+	int _634[23261];
 	game::Ent ad_activator; // 23895
 	int _23896[2];
 	float ad_skill; // 23898
@@ -51,27 +32,12 @@ struct qgv_ad_ad_mon_bossxxshub
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[171];
 	float ad_cinematic_running; // 24196
-	int _24197[489];
-	float ad_LARGE_TIMER; // 24686
-	float ad_MEGADEATH; // 24687
-	int _24688[100];
-	glm::vec3 ad_DAMAGE_HMSHAL; // 24788
-	int _24791[52];
+	int _24197[646];
 	int ad_SOUND_REXP3; // 24843
 	int _24844[109];
 	int ad_MODEL_PROJ_SHUB1; // 24953
 	int ad_MODEL_PROJ_SHUB2; // 24954
-	int _24955[145];
-	float ad_CG_BOSS; // 25100
-	int _25101[28];
-	float ad_CT_MONXXSHUB; // 25129
-	int _25130[99];
-	float ad_CT_PROJ_SHUB2; // 25229
-	int _25230[33];
-	float ad_CT_PROJ_SHUB1; // 25263
-	int _25264[1669];
-	float ad_BBOX_CUSTOM; // 26933
-	int _26934[8283];
+	int _24955[10262];
 	game::Fn ad_xxshub_idleframe; // 35217
 	game::Fn ad_xxshub_idle; // 35218
 	game::Fn ad_xxshub_attack1; // 35219

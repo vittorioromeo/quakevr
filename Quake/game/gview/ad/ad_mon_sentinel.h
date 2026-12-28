@@ -11,42 +11,18 @@ struct qgv_ad_ad_mon_sentinel
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[13];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[11];
-	float CONTENT_WATER_; // 650
-	int _651[5755];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[17491];
+	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[781];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[65];
-	float ad_SPEED_ARMYROCKPROJ; // 24746
-	int _24747[100];
+	int _23899[948];
 	int ad_SOUND_LASER_FIRE; // 24847
 	int ad_SOUND_LASER_HIT; // 24848
 	int _24849[13];
 	int ad_MODEL_PROJ_NGRED; // 24862
 	int _24863[53];
 	int ad_MODEL_PROJ_LASER; // 24916
-	int _24917[173];
-	float ad_CG_ROBOT; // 25090
-	int _25091[102];
-	float ad_CT_MONSENTINEL; // 25193
-	int _25194[11];
-	float ad_CT_PROJ_MONNG; // 25205
-	int _25206[14];
-	float ad_CT_PROJ_LASER; // 25220
-	int _25221[1410];
+	int _24917[1714];
 	game::Fn ad_SentinelCheckAttack; // 26631
 	int _26632[6901];
 	game::Fn ad_sent_update; // 33533

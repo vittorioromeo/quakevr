@@ -341,7 +341,7 @@ void VR_AGDG_Frame ()
 			qc::VR_Limb_Cut (g_, p, glm::vec3 (0.0f, 0.0f, 60.0f), 0.0f, arm, 0.0f);
 	}
 	if (c == 5 && held && waited >= 0.3f)
-		qc::VR_AG_DeathGunGrab (g_, prop, p, G->TRUE_);
+		qc::VR_AG_DeathGunGrab (g_, prop, p, 1.0f);
 	if (dg.gone < 0.0f && waited < (c == 8 ? kRateGiveUp : kGiveUp))
 		return;
 	if (waited < dg.gone + 0.1f)

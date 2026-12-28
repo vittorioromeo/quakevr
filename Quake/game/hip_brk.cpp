@@ -1,6 +1,7 @@
 // hip_brk.cpp -- the game code of QuakeC's hip_brk.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -69,9 +70,9 @@ void damagethreshold_killed ()
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// self.takedamage = DAMAGE_YES;
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// if(!(self.spawnflags & MULTI_USE))
-	if (!QI ((float)((int)self->spawnflags & (int)G->TRUE_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::MULTI_USE)))
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -114,9 +115,9 @@ void trigger_damagethreshold (Ent self)
 	// self.classname = "damagethreshold";
 	self.set (&qfields::classname, qstr::damagethreshold);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// setmodel(self, self.model);
@@ -124,7 +125,7 @@ void trigger_damagethreshold (Ent self)
 	// setsize(self, self.mins , self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
 	// if(self.spawnflags & INVISIBLE)
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::INVISIBLE) != 0.0f)
 	{
 		// self.model = string_null;
 		self.set (&qfields::model, G->string_null);
@@ -138,7 +139,7 @@ void trigger_damagethreshold (Ent self)
 	// self.max_health = self.health;
 	self.set (&qfields::max_health, self->health);
 	// self.takedamage = DAMAGE_YES;
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.blocked = SUB_Null;
 	self.set (&qfields::blocked, G->SUB_Null);
 	// self.th_pain = damagethreshold_pain;
@@ -163,9 +164,9 @@ void func_breakawaywall (Ent self)
 	// self.classname = "breakaway";
 	self.set (&qfields::classname, qstr::breakaway);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// setmodel(self, self.model);
@@ -223,7 +224,7 @@ void func_breakablewallwithrubble (Ent self)
 	// self.classname = "breakablewallwithrubble";
 	self.set (&qfields::classname, qstr::breakablewallwithrubble);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setorigin(self, self.origin);
@@ -239,7 +240,7 @@ void func_breakablewallwithrubble (Ent self)
 		self.set (&qfields::health, 10.0f);
 	}
 	// self.takedamage = DAMAGE_YES;
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.blocked = SUB_Null;
 	self.set (&qfields::blocked, G->SUB_Null);
 	// self.th_pain = SUB_NullPain;

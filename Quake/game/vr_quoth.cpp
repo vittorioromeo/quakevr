@@ -1,6 +1,7 @@
 // vr_quoth.cpp -- the game code of QuakeC's vr_quoth.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/ad.h"
 #include "decls/ad_client.h"
@@ -282,7 +283,7 @@ float VR_Quoth_KellDoorsShut (Str name, float southOnly)
 		d = bi::find (Ent (d), fld::targetname, name).ofs ();
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_quoth.qc:97
@@ -326,7 +327,7 @@ void VR_Quoth_KellThink ()
 		if (!(QF (e) && QF (p)))
 			break;
 		// if ((e.flags & FL_MONSTER) && e.health > 0 && VR_Quoth_KellInCorridor(e))
-		t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		t1 = QI (t0 != 0.0f);
 		if (t1)
 		{
@@ -348,12 +349,12 @@ void VR_Quoth_KellThink ()
 	t0 = QCPP_ENOT (p);
 	if (!QI (t0))
 	{
-		t1 = QI (!qc::VR_Quoth_KellDoorsShut (qstr::topdoors, G->cVR_OffHand));
+		t1 = QI (!qc::VR_Quoth_KellDoorsShut (qstr::topdoors, 0.0f));
 	}
 	t0 = t0 || QF (t1);
 	if (!QI (t0))
 	{
-		t1 = QI (!qc::VR_Quoth_KellDoorsShut (qstr::exitlock, G->TRUE_));
+		t1 = QI (!qc::VR_Quoth_KellDoorsShut (qstr::exitlock, 1.0f));
 	}
 	if (t0 || QF (t1))
 	{
@@ -562,12 +563,12 @@ void VR_Quoth_SpawnOne ()
 	// self = oself;
 	G->self = Ent (oself);
 	// if (m.flags & FL_MONSTER)
-	if ((float)((int)E (m)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (m)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		// WriteByte(MSG_ALL, SVC_UPDATESTAT);
 		qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteByte(MSG_ALL, STAT_TOTALMONSTERS);
-		qc::WriteByte (to::everyone (), G->IID_EMPATHY_SHIELDS_);
+		qc::WriteByte (to::everyone (), qk::STAT_TOTALMONSTERS);
 		// WriteLong(MSG_ALL, total_monsters);
 		qc::WriteLong (to::everyone (), G->total_monsters);
 	}

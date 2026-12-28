@@ -1,6 +1,7 @@
 // orig_mon_knight.cpp -- the game code of QuakeC's orig_mon_knight.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/orig_mon_knight.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -185,12 +186,12 @@ void kn_idle_sound (Ent self)
 		{
 			// sound(self, CHAN_VOICE, VR_StatueFile("statue/idle.wav", "knight/idle.wav"), 1, ATTN_IDLE);
 			I (OFS_RETURN) = qc::VR_StatueFile (qstr::statue_idle_wav, qstr::knight_idle_wav).id ();
-			qc::sound (self, G->VR_ATT_DAGGER_, Str (QI (F (OFS_RETURN))), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_IDLE);
 			// };
 			return;
 		}
 		// sound(self, CHAN_VOICE, "knight/idle.wav", 1, ATTN_IDLE);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::knight_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::knight_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// };
 }
@@ -206,13 +207,13 @@ static void knight_runatk1_act (Ent self)
 	if (t0)
 	{
 		// VR_SoundVaried(self, CHAN_WEAPON, "knight/sword2.wav", 1, ATTN_NORM);
-		qc::VR_SoundVaried (self, G->TRUE_, qstr::knight_sword2_wav, 1.0f, G->TRUE_);
+		qc::VR_SoundVaried (self, qk::CHAN_WEAPON, qstr::knight_sword2_wav, 1.0f, qk::ATTN_NORM);
 		// else
 		// VR_SoundVaried(self, CHAN_WEAPON, "knight/sword1.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::VR_SoundVaried (self, G->TRUE_, qstr::knight_sword1_wav, 1.0f, G->TRUE_);
+		qc::VR_SoundVaried (self, qk::CHAN_WEAPON, qstr::knight_sword1_wav, 1.0f, qk::ATTN_NORM);
 		// ai_charge(20);
 	}
 	qc::ai_charge (self, 20.0f);
@@ -225,7 +226,7 @@ static void knight_atk1_act (Ent self)
 	QCPP_VM ();
 	// void()    knight_atk1    =[    $attackb1,        knight_atk2    ]
 	// VR_SoundVaried(self, CHAN_WEAPON, "knight/sword1.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried (self, G->TRUE_, qstr::knight_sword1_wav, 1.0f, G->TRUE_);
+	qc::VR_SoundVaried (self, qk::CHAN_WEAPON, qstr::knight_sword1_wav, 1.0f, qk::ATTN_NORM);
 	// ai_charge(0);};
 	qc::ai_charge (self, 0.0f);
 }
@@ -249,13 +250,13 @@ void knight_pain (Ent self, Ent, float)
 	{
 		// sound(self, CHAN_VOICE, VR_StatueFile("statue/pain.wav", "knight/khurt.wav"), 1, ATTN_NORM);
 		I (OFS_RETURN) = qc::VR_StatueFile (qstr::statue_pain_wav, qstr::knight_khurt_wav).id ();
-		qc::sound (self, G->VR_ATT_DAGGER_, Str (QI (F (OFS_RETURN))), 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 		// else
 		// sound(self, CHAN_VOICE, "knight/khurt.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::knight_khurt_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::knight_khurt_wav, 1.0f, qk::ATTN_NORM);
 		// if(r < 0.85)
 	}
 	if (r < 0.850000024f)
@@ -297,13 +298,13 @@ void knight_die ()
 	if (t0 && t1)
 	{
 		// VR_DropKnightSword(FALSE);
-		qc::VR_DropKnightSword (self, G->cVR_OffHand);
+		qc::VR_DropKnightSword (self, 0.0f);
 	}
 	// if(self.health < -40)
 	if (self->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 		// ThrowHead ("progs/h_knight.mdl", self.health);
 		// (adhead: an armed AD knight's own head, the Death Guard's, the Crossbow Knight's: VR_AM_HeadOf)
 		qc::ThrowHead (self, qc::VR_AM_HeadOf (self, qstr::progs_h_knight_mdl), self->health);
@@ -336,13 +337,13 @@ void knight_die ()
 	{
 		// sound(self, CHAN_VOICE, VR_StatueFile("statue/death.wav", "knight/kdeath.wav"), 1, ATTN_NORM);
 		I (OFS_RETURN) = qc::VR_StatueFile (qstr::statue_death_wav, qstr::knight_kdeath_wav).id ();
-		qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (F (OFS_RETURN))), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 		// else
 		// sound(self, CHAN_VOICE, "knight/kdeath.wav", 1, ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::knight_kdeath_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::knight_kdeath_wav, 1.0f, qk::ATTN_NORM);
 		// if(random() < 0.5)
 	}
 	t0 = qbi::random () < 0.5f;
@@ -365,9 +366,9 @@ void knight_pause (Ent self)
 	const FnFrame frame (fnum::knight_pause);
 	// sound(self, CHAN_VOICE, VR_StatueFile("statue/see.wav", "knight/ksight.wav"), 1, ATTN_NORM);
 	I (OFS_RETURN) = qc::VR_StatueFile (qstr::statue_see_wav, qstr::knight_ksight_wav).id ();
-	qc::sound (self, G->VR_ATT_DAGGER_, Str (QI (F (OFS_RETURN))), 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 	// self.takedamage = DAMAGE_AIM;
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.th_stand = knight_stand1;
 	self.set (&qfields::th_stand, G->knight_stand1);
 	// self.th_walk = knight_walk1;
@@ -494,7 +495,7 @@ void monster_knight ()
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)G->FL_FORCEGRABBABLE_);
+		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
 	}
 	if ((t0 && t1) && !E (G->self)->cnt)
 	{
@@ -506,7 +507,7 @@ void monster_knight ()
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (game::self ());
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
-	if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
+	if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = knight_start;
 		game::self ().set (&qfields::use, G->knight_start);
@@ -516,7 +517,7 @@ void monster_knight ()
 	// self.solid = SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/knight.mdl");
 	bi::setmodel (G->self, qstr::progs_knight_mdl);
 	// setsize(self, '-12 -12 -24', '12 12 26');

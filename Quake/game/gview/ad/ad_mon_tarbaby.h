@@ -14,28 +14,7 @@ struct qgv_ad_ad_mon_tarbaby
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[5];
-	float FL_ONGROUND_; // 626
-	int _627[7];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[36];
-	float SVC_TEMPENTITY_; // 675
-	int _676[7469];
-	float CHARMED_RADIUS_; // 8145
-	int _8146[3203];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[6245];
-	float VR_TD_FROM_; // 17595
-	int _17596[6297];
+	int _62[23831];
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898
@@ -43,13 +22,9 @@ struct qgv_ad_ad_mon_tarbaby
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[40];
 	float ad_ext_dppart; // 24065
-	int _24066[614];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[162];
+	int _24066[777];
 	int ad_SOUND_REXP3; // 24843
-	int _24844[252];
-	float ad_CG_SPAWN; // 25096
-	int _25097[1553];
+	int _24844[1806];
 	game::Fn ad_SpawnCheckAttack; // 26650
 	int _26651[297];
 	game::Fn ad_monster_start; // 26948

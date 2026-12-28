@@ -12,11 +12,7 @@ struct qgv_vr_disarmviz_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	int _617[7];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1523];
+	int _62[2086];
 	float cvarh_vr_debug_disarm; // 2148
 	int _2149[301];
 	float cvarh_vr_enabled; // 2450

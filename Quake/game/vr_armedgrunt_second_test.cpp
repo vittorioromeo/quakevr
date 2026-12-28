@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "gview/vr_armedgrunt_second_test.h"
@@ -123,7 +124,7 @@ void VR_AGSN_Frame ()
 	// float c = vr_agsn_case;
 	c = G->vr_agsn_case;
 	// p.flags = p.flags | FL_GODMODE;
-	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -158,13 +159,13 @@ void VR_AGSN_Frame ()
 		t0 = qc::VR_AGSN_Combat (c) != 0.0f;
 		if (QI (t0))
 		{
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// else { p.flags = p.flags | FL_NOTARGET; }
 		}
 		else
 		{
-			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 			// vr_agsn_g = VR_AGT_Spawn(WID_SHOTGUN, 260);
 		}
 		G->vr_agsn_g = qc::VR_AGT_Spawn (4.0f, 260.0f);
@@ -185,7 +186,7 @@ void VR_AGSN_Frame ()
 		F (OFS_RETURN) = qc::VR_AGSN_Dist (c);
 		spot = v0 + (G->v_right * F (OFS_RETURN));
 		// traceline(spot, spot - '0 0 64', TRUE, vr_agsn_w);
-		bi::traceline (spot, spot - glm::vec3 (0.0f, 0.0f, 64.0f), G->TRUE_, G->vr_agsn_w);
+		bi::traceline (spot, spot - glm::vec3 (0.0f, 0.0f, 64.0f), 1.0f, G->vr_agsn_w);
 		// setorigin(vr_agsn_w, trace_endpos + '0 0 2');
 		bi::setorigin (G->vr_agsn_w, G->trace_endpos + glm::vec3 (0.0f, 0.0f, 2.0f));
 		// vr_agsn_w.velocity = '0 0 0';
@@ -227,7 +228,7 @@ void VR_AGSN_Frame ()
 			if (c == 4.0f)
 			{
 				// vr_agsn_gave = TRUE;
-				G->vr_agsn_gave = G->TRUE_;
+				G->vr_agsn_gave = 1.0f;
 				// vr_agsn_w.weaponinst = world;
 				G->vr_agsn_w.set (&qfields::weaponinst, G->world);
 				// vr_agsn_w.classname = "taken"; // (a freed entity keeps its classname: what a pick-up by another does)
@@ -263,7 +264,7 @@ void VR_AGSN_Frame ()
 			if (G->time >= G->vr_agt_until)
 			{
 				// VR_AGT_Check("second 4: never set out", FALSE);
-				qc::VR_AGT_Check (qstr::second_4_never_set_out, G->cVR_OffHand);
+				qc::VR_AGT_Check (qstr::second_4_never_set_out, 0.0f);
 				// vr_agsn_case = c + 1;
 				G->vr_agsn_case = c + 1.0f;
 				// vr_agt_step = 0;
@@ -372,7 +373,7 @@ void VR_AGSN_Frame ()
 			if (QI (t0))
 			{
 				t2 = c == 0.0f ||
-				     trip < ((qbi::cvar_hget (G->cvarh_vr_agrunt_second_combat_time) + G->VR_MELEE_GUN_BUTT_) + 0.5f);
+				     trip < ((qbi::cvar_hget (G->cvarh_vr_agrunt_second_combat_time) + qk::VR_AG_SECOND_TAKE) + 0.5f);
 			}
 			qc::VR_AGT_Check (Str (t1), float (t0 && t2));
 			// VR_AGT_Remove(g);
@@ -390,7 +391,7 @@ void VR_AGSN_Frame ()
 			// VR_AGT_Check(sprintf("second %g: %.0f away: not taken in time", c, VR_AGSN_Dist(c)), FALSE);
 			F (OFS_RETURN) = qc::VR_AGSN_Dist (c);
 			F (OFS_PARM0) = bi::sprintf (qstr::second_g_0f_away_not_taken, c, F (OFS_RETURN)).bits ();
-			F (OFS_PARM1) = G->cVR_OffHand;
+			F (OFS_PARM1) = 0.0f;
 			QCPP_CALL (737178, 2, qct::VR_AGT_Check);
 			// VR_AGT_Remove(g);
 			qc::VR_AGT_Remove (Ent (g_));

@@ -17,23 +17,9 @@ struct qgv_ad_ad_mon_dlord
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[14];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[36];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[2];
-	float SVC_TEMPENTITY_; // 675
-	int _676[28];
-	float IID_ANTIGRAV_; // 704
-	int _705[32];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[23155];
+	int _634[23259];
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898
@@ -41,17 +27,9 @@ struct qgv_ad_ad_mon_dlord
 	float ad_enemy_vis; // 24011
 	int _24012[14];
 	game::Fn ad_SUB_Remove; // 24026
-	int _24027[722];
-	float ad_CG_OGRE; // 24749
-	int _24750[73];
-	float ad_CG_DCAPTAIN; // 24823
-	int _24824[57];
+	int _24027[854];
 	int ad_MODEL_PROJ_DLORD1; // 24881
-	int _24882[303];
-	float ad_CT_MONDLORD; // 25185
-	int _25186[25];
-	float ad_CT_PROJ_DLORD; // 25211
-	int _25212[1431];
+	int _24882[1761];
 	game::Fn ad_DLordCheckAttack; // 26643
 	int _26644[4336];
 	game::Fn ad_dlord_stand1; // 30980

@@ -1,6 +1,7 @@
 // vr_foegrab_throw.cpp -- the game code of QuakeC's vr_foegrab_throw.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -313,7 +314,7 @@ float VR_FoeGrab_HandOver (Ent self, Ent m, float xHand, float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FoeGrab_HandOver);
 	// if(!VR_Hand_Free(self, xHand, VR_HANDFREE_FOE) || !isragdoll(m))
-	if (!qc::VR_Hand_Free (self, xHand, G->VR_ATT_DAGGER_) || !bi::isragdoll (m))
+	if (!qc::VR_Hand_Free (self, xHand, qk::VR_HANDFREE_FOE) || !bi::isragdoll (m))
 	{
 		// return 0;
 		return 0.0f;
@@ -424,18 +425,18 @@ float VR_FoeGrab_BreakFree (Ent m, float xDist, float xSound)
 	const FnFrame frame (fnum::VR_FoeGrab_BreakFree);
 	float t0;
 	// if(VR_Carry_Held(self, cVR_OffHand) == m)
-	t0 = qc::VR_Carry_Held (G->self, G->cVR_OffHand) == m;
+	t0 = qc::VR_Carry_Held (G->self, qk::cVR_OffHand) == m;
 	if (QI (t0))
 	{
 		// VR_Hand_Release(self, cVR_OffHand, "throw");
-		qc::VR_Hand_Release (G->self, G->cVR_OffHand, qstr::throw_);
+		qc::VR_Hand_Release (G->self, qk::cVR_OffHand, qstr::throw_);
 	}
 	// if(VR_Carry_Held(self, cVR_MainHand) == m)
-	t0 = qc::VR_Carry_Held (G->self, G->TRUE_) == m;
+	t0 = qc::VR_Carry_Held (G->self, qk::cVR_MainHand) == m;
 	if (QI (t0))
 	{
 		// VR_Hand_Release(self, cVR_MainHand, "throw");
-		qc::VR_Hand_Release (G->self, G->TRUE_, qstr::throw_);
+		qc::VR_Hand_Release (G->self, qk::cVR_MainHand, qstr::throw_);
 	}
 	// VR_EnemyShove_Push(self, self.origin - m.origin, xDist);
 	qc::VR_EnemyShove_Push (G->self, E (G->self)->origin - E (m)->origin, xDist);
@@ -443,7 +444,7 @@ float VR_FoeGrab_BreakFree (Ent m, float xDist, float xSound)
 	if (xSound != 0.0f)
 	{
 		// sound(self, CHAN_AUTO, "vr/shove.wav", 1, ATTN_NORM); // (the shove's)
-		qc::sound (G->self, G->cVR_OffHand, qstr::vr_shove_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_AUTO, qstr::vr_shove_wav, 1.0f, qk::ATTN_NORM);
 		// dprint("foegrab: break free plays vr/shove.wav\n");
 		bi::dprint (qstr::foegrab_break_free_plays_vr_shove);
 	}
@@ -532,14 +533,14 @@ void VR_FoeGrab_Crack (Ent self, Ent m, float xVolume)
 	// float hands = min(1, 0.7 * xVolume);
 	hands = qbi::min_ (1.0f, 0.699999988f * xVolume);
 	// sound(self, VRGetHandChannel(cVR_OffHand), "vr/necksnap.wav", hands, ATTN_NORM);
-	qc::sound (self, 9.0f, qstr::vr_necksnap_wav, hands, G->TRUE_);
+	qc::sound (self, 9.0f, qstr::vr_necksnap_wav, hands, qk::ATTN_NORM);
 	// sound(self, VRGetHandChannel(cVR_MainHand), "vr/necksnap.wav", hands, ATTN_NORM);
-	qc::sound (self, 8.0f, qstr::vr_necksnap_wav, hands, G->TRUE_);
+	qc::sound (self, 8.0f, qstr::vr_necksnap_wav, hands, 1.0f);
 	// if(m != world)
 	if (m != G->world)
 	{
 		// sound(m, CHAN_VOICE, "vr/necksnap.wav", min(1, xVolume), ATTN_NORM);
-		qc::sound (m, G->VR_ATT_DAGGER_, qstr::vr_necksnap_wav, qbi::min_ (1.0f, xVolume), G->TRUE_);
+		qc::sound (m, qk::CHAN_VOICE, qstr::vr_necksnap_wav, qbi::min_ (1.0f, xVolume), qk::ATTN_NORM);
 	}
 	// };
 }
@@ -634,15 +635,15 @@ float VR_FoeGrab_NeckSnap (Ent m, float xVolume, float xRagdoll)
 	t0 = E (m)->health <= 0.0f;
 	if (!QI (t0))
 	{
-		t1 = !(float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 	}
-	if ((t0 || t1) || E (m)->takedamage == G->cVR_OffHand)
+	if ((t0 || t1) || E (m)->takedamage == qk::DAMAGE_NO)
 	{
 		// return 0;
 		return 0.0f;
 	}
 	// if(!monstergroupget(m, MGP_SNAPKILLS))
-	t0 = bi::monstergroupget (m, G->IID_CELLS_);
+	t0 = bi::monstergroupget (m, qk::MGP_SNAPKILLS);
 	if (!QI (t0))
 	{
 		// float full = m.max_health > 0 ? m.max_health : m.health;
@@ -737,7 +738,7 @@ float VR_FoeGrab_LimbRip (Ent m, float xHand, float xBone, glm::vec3 xWay)
 	const bool head = xBone < 0.0f;
 	const float rule = qvr::vr_foegrab_rip.value;
 	const float kind = qvr::mgroups::value (m.ed (), qvr::mgroups::Param::LimbRip);
-	if (rule <= 0.0f || kind <= 0.0f || !(float)((int)E (m)->flags & (int)G->FL_MONSTER_))
+	if (rule <= 0.0f || kind <= 0.0f || !(float)((int)E (m)->flags & (int)qk::FL_MONSTER))
 	{
 		return 0.0f;
 	}
@@ -751,7 +752,7 @@ float VR_FoeGrab_LimbRip (Ent m, float xHand, float xBone, glm::vec3 xWay)
 	{
 		return 0.0f;
 	}
-	const glm::vec3 vel = (xHand == G->cVR_OffHand ? E (p)->offhandthrowvel : E (p)->handthrowvel) * qc::VRMetersToUnits ();
+	const glm::vec3 vel = (xHand == qk::cVR_OffHand ? E (p)->offhandthrowvel : E (p)->handthrowvel) * qc::VRMetersToUnits ();
 	const float cutBefore = bi::ragdolllimbs (m, 2.0f);
 	G->vr_limb_last = G->world;
 	G->vr_decap_lasthead = G->world;

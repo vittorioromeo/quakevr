@@ -1,6 +1,7 @@
 // honey_misc.cpp -- the game code of QuakeC's honey_misc.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/honey.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -276,7 +277,7 @@ void ambient_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_use);
 	// sound(self, CHAN_VOICE, self.noise, self.volume, self.delay);
-	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, self->volume, self->delay);
+	qc::sound (self, qk::CHAN_VOICE, self->noise, self->volume, self->delay);
 	// self.use = SUB_Null;
 	self.set (&qfields::use, G->SUB_Null);
 	// }
@@ -297,7 +298,7 @@ void ambient_machine (Ent self)
 	// if(!self.delay) self.delay = ATTN_NORM;
 	if (!QI (self->delay))
 	{
-		self.set (&qfields::delay, G->TRUE_);
+		self.set (&qfields::delay, qk::ATTN_NORM);
 	}
 	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);
@@ -339,25 +340,25 @@ void ambient_secret_think (Ent self)
 		if (rnd < 0.25f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting1.wav",rnd2 , 1.2);
-			qc::sound (self, G->cVR_OffHand, qstr::honey_ting1_wav, rnd2, 1.20000005f);
+			qc::sound (self, qk::CHAN_AUTO, qstr::honey_ting1_wav, rnd2, 1.20000005f);
 			// else if(rnd < 0.5)
 		}
 		else if (rnd < 0.5f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting2.wav",rnd2 , 1.2);
-			qc::sound (self, G->cVR_OffHand, qstr::honey_ting2_wav, rnd2, 1.20000005f);
+			qc::sound (self, qk::CHAN_AUTO, qstr::honey_ting2_wav, rnd2, 1.20000005f);
 			// else if(rnd < 0.75)
 		}
 		else if (rnd < 0.75f)
 		{
 			// sound(self, CHAN_AUTO, "honey/ting3.wav",rnd2 , 1.2);
-			qc::sound (self, G->cVR_OffHand, qstr::honey_ting3_wav, rnd2, 1.20000005f);
+			qc::sound (self, qk::CHAN_AUTO, qstr::honey_ting3_wav, rnd2, 1.20000005f);
 			// else
 			// sound(self, CHAN_AUTO, "honey/ting4.wav",rnd2 , 1.2);
 		}
 		else
 		{
-			qc::sound (self, G->cVR_OffHand, qstr::honey_ting4_wav, rnd2, 1.20000005f);
+			qc::sound (self, qk::CHAN_AUTO, qstr::honey_ting4_wav, rnd2, 1.20000005f);
 			// rnd = 0.2 + 3 * random();
 		}
 	}

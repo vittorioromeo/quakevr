@@ -13,16 +13,7 @@ struct qgv_copper_cu_item_powerups
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[581];
-	float TRUE_; // 617
-	int _618[16];
-	float AID_LAVA_NAILS_; // 634
-	int _635[8];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[47454];
+	int _36[48065];
 	game::Fn cu_powerup_touch; // 48101
 };
 

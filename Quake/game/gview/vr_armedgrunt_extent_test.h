@@ -10,11 +10,7 @@ struct qgv_vr_armedgrunt_extent_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	int _617[7];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[522];
+	int _32[1115];
 	glm::vec3 vr_ag_wx_front; // 1147
 	int _1150[1601];
 	float cvarh_vr_gunmodelscale; // 2751

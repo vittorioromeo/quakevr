@@ -11,18 +11,9 @@ struct qgv_weaponident_test
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[586];
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _31[602];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[775];
+	int _634[779];
 	game::Ent vr_grab_made; // 1413
 };
 

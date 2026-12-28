@@ -13,14 +13,7 @@ struct qgv_vr_flatblood_test
 	game::Ent world; // 30
 	int _31[28];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[53];
-	float SVC_FOUNDSECRET_; // 671
-	int _672[23];
-	float IID_NAILS_; // 695
-	int _696[1260];
+	int _62[1894];
 	float cvarh_vr_blood_tally; // 1956
 	float cvarh_vr_blood_tally_drawn; // 1957
 	int _1958[658];
@@ -53,7 +46,7 @@ struct qgv_vr_flatblood_test
 	float vr_fbt_still; // 17973
 	glm::vec3 vr_fbt_last; // 17974
 	glm::vec3 vr_fbt_aim; // 17977
-	float VR_FBT_GIVEUP_; // 17980
+	int _17980[1];
 	float vr_fbt_bone; // 17981
 	float vr_fbt_pops0; // 17982
 	float vr_fbt_fount; // 17983

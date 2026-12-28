@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_armedgrunt.h"
@@ -87,7 +88,7 @@ void VR_E3_Spawn ()
 	// e3_ents[0] = VR_ATT_Spawn(0, WID_SHOTGUN, -70, 0);
 	G->e3_ents[0] = qc::VR_ATT_Spawn (0.0f, 4.0f, -70.0f, 0.0f).ofs ();
 	// e3_ents[1] = VR_ATT_Spawn(0, WID_SHOTGUN, 70, VR_ATTR_ELITE);
-	G->e3_ents[1] = qc::VR_ATT_Spawn (0.0f, 4.0f, 70.0f, G->VR_ATT_DAGGER_).ofs ();
+	G->e3_ents[1] = qc::VR_ATT_Spawn (0.0f, 4.0f, 70.0f, qk::VR_ATTR_ELITE).ofs ();
 	// vr_att_dist = 0;
 	G->vr_att_dist = 0.0f;
 	// e3_done[0] = e3_done[1] = 0;
@@ -140,7 +141,7 @@ void VR_E3_Thresholds ()
 	// (VR_Attrs(e) & VR_ATTR_ELITE) && !VR_Attrs(n));
 	t0 = F (OFS_RETURN);
 	F (OFS_RETURN) = qc::VR_Attrs (Ent (e));
-	t1 = (float)((int)F (OFS_RETURN) & (int)G->VR_ATT_DAGGER_);
+	t1 = (float)((int)F (OFS_RETURN) & (int)qk::VR_ATTR_ELITE);
 	t2 = t1 != 0.0f;
 	if (QI (t2))
 	{
@@ -381,7 +382,7 @@ void VR_E3_Over ()
 		t0 = (G->e3_n[0] == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) && t2;
 		if (QI (t0))
 		{
-			t2 = G->e3_sum[1] < (G->e3_sum[0] * G->VR_AGP_SAW_REACH_R_);
+			t2 = G->e3_sum[1] < (G->e3_sum[0] * qk::E3_STAGGER_MOST);
 		}
 		qc::VR_AGT_Check (Str (QI (t1)), float (t0 && t2));
 		// return;
@@ -494,9 +495,9 @@ void VR_E3_Frame ()
 		if (G->e3_case == 2.0f)
 		{
 			// cvar_set("vr_knockdown_time_min", ftos(E3_DOWN));
-			bi::cvar_set (qstr::vr_knockdown_time_min, Str (QI (bi::ftos (G->VR_MELEE_GUN_LAND_).bits ())));
+			bi::cvar_set (qstr::vr_knockdown_time_min, Str (QI (bi::ftos (qk::E3_DOWN).bits ())));
 			// cvar_set("vr_knockdown_time_max", ftos(E3_DOWN));
-			bi::cvar_set (qstr::vr_knockdown_time_max, Str (QI (bi::ftos (G->VR_MELEE_GUN_LAND_).bits ())));
+			bi::cvar_set (qstr::vr_knockdown_time_max, Str (QI (bi::ftos (qk::E3_DOWN).bits ())));
 		}
 		// VR_E3_Begin();
 		qc::VR_E3_Begin ();
@@ -514,7 +515,7 @@ void VR_E3_Frame ()
 	// VR_E3_Watch(1);
 	qc::VR_E3_Watch (1.0f);
 	// float timedOut = time - e3_t0 > E3_GIVEUP;
-	timedOut = (G->time - G->e3_t0) > G->IID_EMPATHY_SHIELDS_;
+	timedOut = (G->time - G->e3_t0) > qk::E3_GIVEUP;
 	// if(!(e3_done[0] && e3_done[1]) && !timedOut)
 	if ((!(G->e3_done[0] && G->e3_done[1])) && (!timedOut))
 	{
@@ -577,7 +578,7 @@ void VR_E3_Frame ()
 	{
 		// VR_AGT_Check(sprintf("elite3: case %g trial %g timed out", e3_case, e3_trial), FALSE);
 		F (OFS_PARM0) = bi::sprintf (qstr::elite3_case_g_trial_g_timed, G->e3_case, G->e3_trial).bits ();
-		F (OFS_PARM1) = G->cVR_OffHand;
+		F (OFS_PARM1) = 0.0f;
 		QCPP_CALL (724910, 2, qct::VR_AGT_Check);
 	}
 	// for(i = 0; i < 2; i++)

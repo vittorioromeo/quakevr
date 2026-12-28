@@ -14,47 +14,18 @@ struct qgv_ad_ad_mon_freddie
 	float time; // 31
 	int _32[33];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[9];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[3];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[12];
-	float CONTENT_WATER_; // 650
-	int _651[24];
-	float SVC_TEMPENTITY_; // 675
-	int _676[28];
-	float IID_ANTIGRAV_; // 704
-	int _705[32];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[4434];
-	float VR_SHOVE_FRICTION_; // 5172
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[18724];
+	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[850];
-	float ad_CG_OGRE; // 24749
-	int _24750[97];
+	int _23899[948];
 	int ad_SOUND_LASER_FIRE; // 24847
 	int ad_SOUND_LASER_HIT; // 24848
 	int _24849[13];
 	int ad_MODEL_PROJ_NGRED; // 24862
 	int _24863[53];
 	int ad_MODEL_PROJ_LASER; // 24916
-	int _24917[270];
-	float ad_CT_MONFREDDIE; // 25187
-	int _25188[17];
-	float ad_CT_PROJ_MONNG; // 25205
-	int _25206[14];
-	float ad_CT_PROJ_LASER; // 25220
-	int _25221[1404];
+	int _24917[1708];
 	game::Fn ad_FreddieCheckAttack; // 26625
 	int _26626[5273];
 	game::Fn ad_fred_stand1; // 31899

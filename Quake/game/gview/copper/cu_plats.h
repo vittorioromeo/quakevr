@@ -18,24 +18,9 @@ struct qgv_copper_cu_plats
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[5];
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[5];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[17];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[14];
-	float SVC_FOUNDSECRET_; // 671
-	int _672[47053];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	game::Ent cu_damage_attacker; // 47727

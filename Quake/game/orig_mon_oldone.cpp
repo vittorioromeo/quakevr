@@ -1,6 +1,7 @@
 // orig_mon_oldone.cpp -- the game code of QuakeC's orig_mon_oldone.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/orig_mon.h"
 #include "decls/frikbot.h"
 #include "decls/player.h"
@@ -168,7 +169,7 @@ void finale_1 (Ent self)
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);    // FIXME: reliable broadcast
-	qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
 	// intermission_exittime = time + 10000000;    // never allow exit
 	G->intermission_exittime = G->time + 10000000.0f;
 	// intermission_running = 1;
@@ -192,7 +193,7 @@ void finale_1 (Ent self)
 	// remove(pl);
 	bi::remove (Ent (pl));
 	// WriteByte(MSG_ALL, SVC_FINALE);
-	qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
+	qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 	// WriteString (MSG_ALL, "");
 	qc::WriteString (to::everyone (), qstr::empty);
 	// pl = VR_Player();
@@ -210,7 +211,7 @@ void finale_1 (Ent self)
 		G->other.set (&qfields::v_angle, v0);
 		Ent (pl).set (&qfields::angles, v0);
 		// pl.fixangle = TRUE;        // turn this way immediately
-		Ent (pl).set (&qfields::fixangle, G->TRUE_);
+		Ent (pl).set (&qfields::fixangle, 1.0f);
 		// pl.map = self.map;
 		Ent (pl).set (&qfields::map, self->map);
 		// pl.nextthink = time + 0.5;
@@ -248,13 +249,13 @@ void finale_2 (Ent self)
 	// o = shub.origin - '0 100 0';
 	o = E (G->shub)->origin - glm::vec3 (0.0f, 100.0f, 0.0f);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
-	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
 	// WriteVec3(MSG_BROADCAST, o);
 	qc::WriteVec3 (to::everyoneLossy (), o);
 	// sound(shub, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
-	qc::sound (G->shub, G->VR_ATT_DAGGER_, qstr::misc_r_tele1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->shub, qk::CHAN_VOICE, qstr::misc_r_tele1_wav, 1.0f, qk::ATTN_NORM);
 	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = finale_3;
@@ -270,7 +271,7 @@ void finale_3 ()
 	// shub.think = old_thrash1;
 	G->shub.set (&qfields::think, G->old_thrash1);
 	// sound(shub, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);
-	qc::sound (G->shub, G->VR_ATT_DAGGER_, qstr::boss2_death_wav, 1.0f, G->TRUE_);
+	qc::sound (G->shub, qk::CHAN_VOICE, qstr::boss2_death_wav, 1.0f, qk::ATTN_NORM);
 	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
 	bi::lightstyle (0.0f, qstr::abcdefghijklmlkjihgfedcb);
 	// };
@@ -285,7 +286,7 @@ void finale_4 (Ent self)
 	int n;
 	glm::vec3 oldo;
 	// sound(self, CHAN_VOICE, "boss2/pop2.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss2_pop2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::boss2_pop2_wav, 1.0f, qk::ATTN_NORM);
 	// oldo = self.origin;
 	oldo = self->origin;
 	// z = 16;
@@ -351,7 +352,7 @@ void finale_4 (Ent self)
 	}
 	// }
 	// WriteByte(MSG_ALL, SVC_FINALE);
-	qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
+	qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 	// WriteString (MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You have
 	qc::WriteString (to::everyone (), qstr::congratulations_and_well_done_you_have);
 	// n = spawn();
@@ -369,7 +370,7 @@ void finale_4 (Ent self)
 	// remove(self);
 	bi::remove (self);
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
-	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 	// WriteByte(MSG_ALL, 3);
 	qc::WriteByte (to::everyone (), 3.0f);
 	// WriteByte(MSG_ALL, 3);
@@ -423,7 +424,7 @@ void monster_oldone (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/oldone.mdl");
 	bi::setmodel (self, qstr::progs_oldone_mdl);
 	// setsize(self, '-160 -128 -24', '160 128 256');
@@ -435,7 +436,7 @@ void monster_oldone (Ent self)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.takedamage = DAMAGE_YES;
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.th_pain = nopain;
 	self.set (&qfields::th_pain, G->nopain);
 	// self.th_die = finale_1;

@@ -16,18 +16,7 @@ struct qgv_vr_adtankworn
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[6];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[4];
-	float AID_LAVA_NAILS_; // 634
-	int _635[795];
+	int _74[1356];
 	float cvarh_developer; // 1430
 	int _1431[79];
 	float cvarh_vr_adgun_tank_health; // 1510

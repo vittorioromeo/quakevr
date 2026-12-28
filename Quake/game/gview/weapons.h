@@ -29,42 +29,9 @@ struct qgv_weapons
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[3];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[13];
-	float CONTENT_SKY_; // 653
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[11];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	float QVR_PARTICLE_PRESET_CONTACTSPARKS_; // 689
-	int _690[33];
-	float IID_NAILPISTOL_; // 723
-	int _724[1];
-	float IID_LAST_; // 725
+	int _634[92];
 	float vr_pellet_damage; // 726
 	float vr_pellet_heavy_mult; // 727
 	float vr_pellet_heavy_health; // 728
@@ -74,11 +41,7 @@ struct qgv_weapons
 	game::Ent vr_pellet_last_ent; // 732
 	float vr_tracer_hand; // 733
 	glm::vec3 vr_tracer_from; // 734
-	int _737[171];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[352];
-	float MOVE_HITMODEL_MELEE_; // 1261
-	int _1262[168];
+	int _737[693];
 	float cvarh_developer; // 1430
 	int _1431[28];
 	float cvarh_vr_2h_spread_reduction; // 1459
@@ -188,16 +151,12 @@ struct qgv_weapons
 	game::PrefHandle cvarh_vr_weapon_cycle_mode; // 3724
 	int _3725[144];
 	game::Ent vr_fire_prop; // 3869
-	int _3870[50];
-	float VR_MELEE_RELOAD_DOWN_; // 3920
-	int _3921[54];
+	int _3870[105];
 	glm::vec3 vr_ss_at; // 3975
 	int _3978[9];
 	float vr_ss_armed; // 3987
 	glm::vec3 vr_ss_armed_muzzle; // 3988
-	int _3991[247];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[42];
+	int _3991[290];
 	float vr_ad_ammo; // 4281
 	int _4282[54];
 	float vr_flail_damage; // 4336
@@ -245,9 +204,7 @@ struct qgv_weapons
 	game::Fn SUB_Null; // 5514
 	int _5515[1];
 	game::Fn SUB_Remove; // 5516
-	int _5517[965];
-	float VR_MELEE_STRONGEST_; // 6482
-	int _6483[1706];
+	int _5517[2672];
 	game::Fn ProximityGrenadeTouch; // 8189
 	game::Fn ProximityBomb; // 8190
 	game::Fn ProximityGrenadeExplode; // 8191
@@ -263,9 +220,7 @@ struct qgv_weapons
 	float xHeadUp; // 12253
 	float xHeadRadius; // 12254
 	float xHeadLeft; // 12255
-	int _12256[2];
-	float VR_HEAD_MARGIN_; // 12258
-	int _12259[7];
+	int _12256[10];
 	float positionalHeadshotTime; // 12266
 	int _12267[1];
 	float vr_laser_bounces; // 12268

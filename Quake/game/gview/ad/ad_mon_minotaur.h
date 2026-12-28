@@ -16,34 +16,7 @@ struct qgv_ad_ad_mon_minotaur
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[2];
-	float FL_ONGROUND_; // 626
-	int _627[5];
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[2];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[15];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[80];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[4434];
-	float VR_SHOVE_FRICTION_; // 5172
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[3035];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[7986];
-	float VR_WZ_REACH_; // 16196
-	int _16197[7701];
+	int _68[23830];
 	float ad_skill; // 23898
 	int _23899[125];
 	game::Fn ad_SUB_Null; // 24024
@@ -56,16 +29,7 @@ struct qgv_ad_ad_mon_minotaur
 	int ad_MODEL_PROJ_MPLASMA; // 24942
 	int ad_MODEL_PROJ_MPOISON; // 24943
 	int ad_MODEL_PROJ_MBLOOD; // 24944
-	int _24945[142];
-	float ad_CG_DEMON; // 25087
-	int _25088[76];
-	float ad_CT_CACHEGARGOYLE; // 25164
-	int _25165[4];
-	float ad_CT_MONMINOTAUR; // 25169
-	int _25170[45];
-	float ad_CT_PROJ_MPOISON; // 25215
-	float ad_CT_PROJ_MBLOOD; // 25216
-	int _25217[1422];
+	int _24945[1694];
 	game::Fn ad_MinotaurCheckAttack; // 26639
 	int _26640[6500];
 	game::Fn ad_mino_stand1; // 33140

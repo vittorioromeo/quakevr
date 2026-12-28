@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_embed.h"
@@ -126,7 +127,7 @@ void VR_FA_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FA_Begin);
 	// VR_Test_BeginFlags("floataxe", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::floataxe, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::floataxe, qk::VR_TEST_LOUD);
 	// vr_eh_home = VR_Player().origin;
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 	// vr_fa_case = 0;
@@ -152,7 +153,7 @@ float VR_FA_Floats (Ent w)
 	int h;
 	bool t1;
 	// if(w.movetype != MOVETYPE_NONE)
-	if (E (w)->movetype != G->cVR_OffHand)
+	if (E (w)->movetype != qk::MOVETYPE_NONE)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -162,7 +163,7 @@ float VR_FA_Floats (Ent w)
 	if (!QI (t0))
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// entity h = w.vr_stick_ent;
 	h = E (w)->vr_stick_ent.ofs ();
@@ -227,7 +228,7 @@ void VR_FA_Frame ()
 	if (G->vr_et_s == 0.0f)
 	{
 		// if(vr_fa_case >= VR_FA_CASES)
-		if (G->vr_fa_case >= G->AID_LAVA_NAILS_)
+		if (G->vr_fa_case >= qk::VR_FA_CASES)
 		{
 			// cvar_set("vr_knockdown", "1");
 			bi::cvar_set (qstr::vr_knockdown, qstr::n1);
@@ -275,7 +276,7 @@ void VR_FA_Frame ()
 			// VR_Test_Check(FALSE, sprintf("%s: no monster spawned", VR_FA_Name(vr_fa_case)));
 			I (OFS_RETURN) = qc::VR_FA_Name (G->vr_fa_case).id ();
 			bi::sprintf (qstr::s_no_monster_spawned, F (OFS_RETURN));
-			qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 			// vr_fa_case = vr_fa_case + 1;
 			G->vr_fa_case = G->vr_fa_case + 1.0f;
 			// VR_ET_To(0);
@@ -308,7 +309,7 @@ void VR_FA_Frame ()
 		go = qbi::normalize (go);
 		// float fly = VR_FA_FROM / (VR_ET_SPEED * VRMetersToUnits());
 		F (OFS_RETURN) = qc::VRMetersToUnits ();
-		fly = G->AR_NAV_NEAR_ / (G->VR_GRAB_GRENADE_POUCH_ * F (OFS_RETURN));
+		fly = qk::VR_FA_FROM / (qk::VR_ET_SPEED * F (OFS_RETURN));
 		// float drop = 0.5 * cvar_hget(cvarh_sv_gravity) * fly * fly;
 		t0 = 0.5f * qbi::cvar_hget (G->cvarh_sv_gravity);
 		drop = (t0 * fly) * fly;
@@ -334,7 +335,7 @@ void VR_FA_Frame ()
 		G->vr_fa_model = E (m)->modelindex;
 		// vr_et_w = VR_ET_ThrowAxe(at - go * VR_FA_FROM + '0 0 1' * drop, go, head);
 		G->vr_et_w = qc::VR_ET_ThrowAxe (game::self (),
-		                                 (at - (go * G->AR_NAV_NEAR_)) + (glm::vec3 (0.0f, 0.0f, 1.0f) * drop),
+		                                 (at - (go * qk::VR_FA_FROM)) + (glm::vec3 (0.0f, 0.0f, 1.0f) * drop),
 		                                 go,
 		                                 head);
 		// VR_ET_To(2);
@@ -346,7 +347,7 @@ void VR_FA_Frame ()
 	if (G->vr_et_s == 2.0f)
 	{
 		// if(w.throwhit == QVR_THROWHIT_HIT || w.vr_stick_kind != 0 || t > VR_FA_GIVEUP)
-		t0 = E (w)->throwhit == G->TRUE_;
+		t0 = E (w)->throwhit == qk::QVR_THROWHIT_HIT;
 		if (!QI (t0))
 		{
 			t2 = E (w)->vr_stick_kind != 0.0f;
@@ -452,7 +453,7 @@ void VR_FA_Frame ()
 		F (OFS_RETURN) = qc::VR_FA_Floats (Ent (w));
 		G->vr_fa_floatcount = G->vr_fa_floatcount + F (OFS_RETURN);
 		// if(t < VR_FA_WATCH)
-		if (t < G->TRUE_)
+		if (t < qk::VR_FA_WATCH)
 		{
 			// return;
 			return;
@@ -463,17 +464,24 @@ void VR_FA_Frame ()
 		name = qc::VR_FA_Name (G->vr_fa_case).id ();
 		// VR_FA_WATCH, fell, w.vr_stick_kind, w.movetype, vr_fa_floatcount));
 		qc::VR_Test_Print (Str (QI (
-		    bi::sprintf (qstr::s_s_after_g_s_the, G->vr_test_tag, name, G->TRUE_, fell, E (w)->vr_stick_kind, E (w)->movetype, G->vr_fa_floatcount)
+		    bi::sprintf (qstr::s_s_after_g_s_the,
+		                 G->vr_test_tag,
+		                 name,
+		                 qk::VR_FA_WATCH,
+		                 fell,
+		                 E (w)->vr_stick_kind,
+		                 E (w)->movetype,
+		                 G->vr_fa_floatcount)
 		        .bits ())));
 		// VR_Test_Check(vr_fa_floatcount <= 3, sprintf("%s: never floating (%g frames held still in nothing)", name, vr_fa_floatcount));
 		t0 = G->vr_fa_floatcount <= 3.0f;
 		bi::sprintf (qstr::s_never_floating_g_frames_held, name, G->vr_fa_floatcount);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(!VR_AxeStick_IsStuck(w) && w.movetype != MOVETYPE_NONE && fell >= 8,
-		t0 = !qc::VR_AxeStick_IsStuck (Ent (w)) && E (w)->movetype != G->cVR_OffHand;
+		t0 = !qc::VR_AxeStick_IsStuck (Ent (w)) && E (w)->movetype != qk::MOVETYPE_NONE;
 		t0 = t0 && (fell >= 8.0f);
 		// sprintf("%s: the axe falls (%.1f units in %g s, 8 at least; kind %g, movetype %g)", name, fell, VR_FA_WATCH, w.vr_stick_kind, w.movetype));
-		bi::sprintf (qstr::s_the_axe_falls_1f_units, name, fell, G->TRUE_, E (w)->vr_stick_kind, E (w)->movetype);
+		bi::sprintf (qstr::s_the_axe_falls_1f_units, name, fell, qk::VR_FA_WATCH, E (w)->vr_stick_kind, E (w)->movetype);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// vr_fa_case = vr_fa_case + 1;
 		G->vr_fa_case = G->vr_fa_case + 1.0f;

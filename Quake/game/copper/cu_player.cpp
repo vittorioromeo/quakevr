@@ -1,6 +1,7 @@
 // cu_player.cpp -- the game code of QuakeC's copper/cu_player.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu_player.h"
 #include "decls/copper_cu.h"
 #include "decls/copper_cu_t.h"
@@ -221,7 +222,7 @@ static void cu_player_stand1_act (Ent self)
 		return;
 	}
 	// if (self.weapon == cu_IT_AXE )
-	if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
+	if (self->weapon == qk::IT_AXE)
 	{
 		// if (self.cu_walkframe >= 12)
 		if (self->cu_walkframe >= 12.0f)
@@ -274,7 +275,7 @@ static void cu_player_run_act (Ent self)
 		return;
 	}
 	// if (self.weapon == cu_IT_AXE )
-	if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
+	if (self->weapon == qk::IT_AXE)
 	{
 		// if (self.cu_walkframe >= 6)
 		if (self->cu_walkframe >= 6.0f)
@@ -310,7 +311,7 @@ static void cu_player_shot1_act (Ent self)
 	// void() cu_player_shot1 = [$shotatt1, cu_player_shot2 ] {self.weaponframe=1;
 	self.set (&qfields::weaponframe, 1.0f);
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;}
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 }
 
 // copper/cu_player.qc:132
@@ -382,7 +383,7 @@ void cu_player_nail (Ent self)
 		return;
 	}
 	// self.effects |= cu_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// if (self.frame != $nailatt1) self.frame = $nailatt1;
 	if (self->frame != 103.0f)
 	{
@@ -416,7 +417,7 @@ static void cu_player_light1_act (Ent)
 		return;
 	}
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.weaponframe = self.weaponframe + 1;
 	game::self ().set (&qfields::weaponframe, E (G->self)->weaponframe + 1.0f);
 	// if (self.weaponframe == 5)
@@ -446,7 +447,7 @@ static void cu_player_light2_act (Ent)
 		return;
 	}
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.weaponframe = self.weaponframe + 1;
 	game::self ().set (&qfields::weaponframe, E (G->self)->weaponframe + 1.0f);
 	// if (self.weaponframe == 5)
@@ -469,7 +470,7 @@ static void cu_player_rocket1_act (Ent self)
 	// void() cu_player_rocket1   =[$rockatt1, cu_player_rocket2  ] {self.weaponframe=1;
 	self.set (&qfields::weaponframe, 1.0f);
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;}
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 }
 
 // copper/cu_player.qc:268
@@ -489,12 +490,12 @@ void cu_PainSound (Ent self)
 	if (QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::teledeath))
 	{
 		// sound (self, cu_CHAN_VOICE, "player/teledth1.wav", 1, cu_ATTN_NONE);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_teledth1_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (self, qk::CHAN_VOICE, qstr::player_teledth1_wav, 1.0f, qk::ATTN_NONE);
 		// return;
 		return;
 	}
 	// if (self.watertype == cu_CONTENT_WATER && self.waterlevel >= 3 && !cu_has_biosuit(self))
-	t0 = self->watertype == G->CONTENT_WATER_;
+	t0 = self->watertype == qk::CONTENT_WATER;
 	if (QI (t0))
 	{
 		t1 = self->waterlevel >= 3.0f;
@@ -513,17 +514,17 @@ void cu_PainSound (Ent self)
 		if (QI (t0))
 		{
 			// sound (self, cu_CHAN_VOICE, "player/drown1.wav", 1, cu_ATTN_NORM);
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_drown1_wav, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::player_drown1_wav, 1.0f, qk::ATTN_NORM);
 			// return;
 			return;
 		}
 		// sound (self, cu_CHAN_VOICE, "player/drown2.wav", 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_drown2_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::player_drown2_wav, 1.0f, qk::ATTN_NORM);
 		// return;
 		return;
 	}
 	// if (( (self.watertype == cu_CONTENT_SLIME || self.watertype == cu_CONTENT_LAVA) && cu_damage_attacker == world) ||
-	t0 = self->watertype == G->CONTENT_SLIME_ || self->watertype == G->CONTENT_LAVA_;
+	t0 = self->watertype == qk::CONTENT_SLIME || self->watertype == qk::CONTENT_LAVA;
 	t1 = G->cu_damage_attacker == G->world;
 	t0 = t0 && t1;
 	if (!QI (t0))
@@ -538,12 +539,12 @@ void cu_PainSound (Ent self)
 		if (QI (t0))
 		{
 			// sound (self, cu_CHAN_VOICE, "player/lburn1.wav", 1, cu_ATTN_NORM);
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_lburn1_wav, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::player_lburn1_wav, 1.0f, qk::ATTN_NORM);
 			// return;
 			return;
 		}
 		// sound (self, cu_CHAN_VOICE, "player/lburn2.wav", 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_lburn2_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::player_lburn2_wav, 1.0f, qk::ATTN_NORM);
 		// return;
 		return;
 	}
@@ -551,19 +552,19 @@ void cu_PainSound (Ent self)
 	if (self->cu_pain_finished > G->time)
 	{
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_AXEHITME );
-		self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, qk::cu_CFL_AXEHITME));
 		// return;
 		return;
 	}
 	// self.cu_pain_finished = time + 0.5;
 	self.set (&qfields::cu_pain_finished, G->time + 0.5f);
 	// if (self.cu_customflags & cu_CFL_AXEHITME)
-	if ((float)((int)self->cu_customflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_AXEHITME) != 0.0f)
 	{
 		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_AXEHITME );
-		self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, qk::cu_CFL_AXEHITME));
 		// sound (self, cu_CHAN_VOICE, "player/axhit1.wav", 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_axhit1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::player_axhit1_wav, 1.0f, qk::ATTN_NORM);
 		// return;
 		return;
 	}
@@ -606,7 +607,7 @@ void cu_PainSound (Ent self)
 			// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
 			break;
 	}
-	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// return;
 }
 
@@ -630,7 +631,7 @@ void cu_player_pain (Ent self, Ent, float)
 		return;
 	}
 	// if (self.weapon == cu_IT_AXE )
-	if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
+	if (self->weapon == qk::IT_AXE)
 	{
 		// cu_player_axpain1 ();
 		game::playFrame (G->cu_player_axpain1, self);
@@ -710,12 +711,12 @@ void cu_DeathSound (Ent self)
 	if (self->waterlevel >= 3.0f && !qc::cu_has_biosuit (self))
 	{
 		// if (self.watertype == cu_CONTENT_WATER || self.watertype == cu_CONTENT_SLIME)
-		if (self->watertype == G->CONTENT_WATER_ || self->watertype == G->CONTENT_SLIME_)
+		if (self->watertype == qk::CONTENT_WATER || self->watertype == qk::CONTENT_SLIME)
 		{
 			// cu_DeathBubbles(20);
 			qc::cu_DeathBubbles (self, 20.0f);
 			// sound (self, cu_CHAN_VOICE, "player/h2odeath.wav", 1, cu_ATTN_NONE);
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_h2odeath_wav, 1.0f, G->cVR_OffHand);
+			qc::sound (self, qk::CHAN_VOICE, qstr::player_h2odeath_wav, 1.0f, qk::ATTN_NONE);
 			// return;
 			return;
 		}
@@ -754,7 +755,7 @@ void cu_DeathSound (Ent self)
 		self.set (&qfields::noise, qstr::player_death5_wav);
 	}
 	// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NONE);
-	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->cVR_OffHand);
+	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NONE);
 	// return;
 }
 
@@ -766,7 +767,7 @@ void cu_PlayerDead (Ent self)
 	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
 	// self.deadflag = cu_DEAD_DEAD;
-	self.set (&qfields::deadflag, G->VR_ATT_DAGGER_);
+	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	// }
 }
 
@@ -788,7 +789,7 @@ void cu_GibPlayer (Ent self)
 	if (QF (t0) || QF (t1))
 	{
 		// sound (self, cu_CHAN_VOICE, cu_damage_attacker.noise2, 1, cu_ATTN_NONE);
-		qc::sound (self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->cu_damage_attacker)->noise2.bits ())), 1.0f, G->cVR_OffHand);
+		qc::sound (self, qk::CHAN_VOICE, game::Str (QI (E (G->cu_damage_attacker)->noise2.bits ())), 1.0f, qk::ATTN_NONE);
 		// cu_TintScreenColor(self, 255, '32 0 0');
 		qc::cu_TintScreenColor (self, 255.0f, glm::vec3 (32.0f, 0.0f, 0.0f));
 		// return;
@@ -798,13 +799,13 @@ void cu_GibPlayer (Ent self)
 	if (QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::teledeath))
 	{
 		// sound (self, cu_CHAN_VOICE, "player/teledth1.wav", 1, cu_ATTN_NONE);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_teledth1_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (self, qk::CHAN_VOICE, qstr::player_teledth1_wav, 1.0f, qk::ATTN_NONE);
 		// else if (cu_damage_attacker.classname == "teledeath2")
 	}
 	else if (QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::teledeath2))
 	{
 		// sound (self, cu_CHAN_VOICE, "player/teledth1.wav", 1, cu_ATTN_NONE);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_teledth1_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (self, qk::CHAN_VOICE, qstr::player_teledth1_wav, 1.0f, qk::ATTN_NONE);
 		// else
 		// if (random() < 0.5)
 	}
@@ -814,13 +815,13 @@ void cu_GibPlayer (Ent self)
 		if (t0)
 		{
 			// sound (self, cu_CHAN_VOICE, "player/gib.wav", 1, cu_ATTN_NONE);
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_gib_wav, 1.0f, G->cVR_OffHand);
+			qc::sound (self, qk::CHAN_VOICE, qstr::player_gib_wav, 1.0f, qk::ATTN_NONE);
 			// else
 			// sound (self, cu_CHAN_VOICE, "player/udeath.wav", 1, cu_ATTN_NONE);
 		}
 		else
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->cVR_OffHand);
+			qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NONE);
 			// cu_GibSpray ("progs/h_player.mdl", self.health);
 		}
 	}
@@ -835,7 +836,7 @@ void cu_PlayerDie (Ent self)
 	const FnFrame frame (fnum::cu_PlayerDie);
 	float cu_i, t0, t1;
 	// self.items = self.items - (self.items & cu_IT_INVISIBILITY);
-	t0 = self->items - (float)((int)self->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_);
+	t0 = self->items - (float)((int)self->items & (int)qk::IT_INVISIBILITY);
 	self.set (&qfields::items, t0);
 	// self.cu_invisible_finished = 0; // don't die as eyes
 	self.set (&qfields::cu_invisible_finished, 0.0f);
@@ -874,10 +875,10 @@ void cu_PlayerDie (Ent self)
 	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.flags = self.flags - (self.flags & cu_FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
+	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
 	self.set (&qfields::flags, t0);
 	// self.movetype = cu_MOVETYPE_TOSS;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// if (self.velocity_z < 10)
 	if (self->velocity.z < 10.0f)
 	{
@@ -904,7 +905,7 @@ void cu_PlayerDie (Ent self)
 	// self.angles_z = 0;
 	QSETF (self, fld::angles_z, 798692, 0.0f);
 	// if (self.weapon == cu_IT_AXE )
-	if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
+	if (self->weapon == qk::IT_AXE)
 	{
 		// cu_player_die_ax1 ();
 		game::playFrame (G->cu_player_die_ax1);
@@ -966,9 +967,9 @@ void cu_set_suicide_frame (Ent self)
 	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = cu_MOVETYPE_TOSS;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.deadflag = cu_DEAD_DEAD;
-	self.set (&qfields::deadflag, G->VR_ATT_DAGGER_);
+	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
 	// }

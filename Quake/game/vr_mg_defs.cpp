@@ -1,6 +1,7 @@
 // vr_mg_defs.cpp -- the game code of QuakeC's vr_mg_defs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/vr.h"
 #include "gview/vr_mg_defs.h"
@@ -57,7 +58,7 @@ float MG_WorldCampaign ()
 	const FnFrame frame (fnum::MG_WorldCampaign);
 	// float() MG_WorldCampaign = { return VR_Ruleset() == VR_RULES_MG; }; // (MG's campaigns: their ruleset, vr_rules.cpp)
 	F (OFS_RETURN) = qc::VR_Ruleset ();
-	return F (OFS_RETURN) == G->TRUE_;
+	return F (OFS_RETURN) == qk::VR_RULES_MG;
 }
 
 // vr_mg_defs.qc:33
@@ -86,7 +87,7 @@ float MG_WorldGuard (Ent self)
 	t0 = qc::MG_WorldCampaign () != 0.0f;
 	if (t0)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	bi::remove (self);
 	return 0.0f;
@@ -98,7 +99,7 @@ void MG_RegisterFrameTickEntity (Ent ent)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_RegisterFrameTickEntity);
 	// void(entity ent) MG_RegisterFrameTickEntity = { ent.MG_registered = TRUE; };
-	ent.set (&qfields::MG_registered, G->TRUE_);
+	ent.set (&qfields::MG_registered, 1.0f);
 }
 
 // vr_mg_defs.qc:36

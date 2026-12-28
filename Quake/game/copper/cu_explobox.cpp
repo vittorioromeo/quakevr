@@ -1,6 +1,7 @@
 // cu_explobox.cpp -- the game code of QuakeC's copper/cu_explobox.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_explobox.h"
@@ -65,7 +66,7 @@ void cu_explobox_respawn (Ent self)
 	const FnFrame frame (fnum::cu_explobox_respawn);
 	int cu_who;
 	// entity cu_who = cu_find_touching(cu_FALSE);
-	cu_who = qc::cu_find_touching (self, G->cVR_OffHand).ofs ();
+	cu_who = qc::cu_find_touching (self, 0.0f).ofs ();
 	// if (cu_who) // solid, can't respawn if blocked
 	if (cu_who)
 	{
@@ -77,9 +78,9 @@ void cu_explobox_respawn (Ent self)
 		return;
 	}
 	// self.solid = cu_SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = cu_MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.use = cu_explobox_use;
 	self.set (&qfields::use, G->cu_explobox_use);
 	// self.health = self.max_health;
@@ -88,7 +89,7 @@ void cu_explobox_respawn (Ent self)
 	if (self->health != -1.0f)
 	{
 		// self.takedamage = cu_DAMAGE_AIM;
-		self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	}
 	// self.alpha = 1;
 	self.set (&qfields::alpha, 1.0f);
@@ -168,7 +169,11 @@ void cu_explobox_explode_go ()
 	if (E (G->self)->dmg > 0.0f)
 	{
 		// cu_T_RadiusDamage (cu_boom, self.enemy, self.dmg, cu_boom, cu_DMGTYPE_EXPLOSION);
-		qc::cu_T_RadiusDamage (Ent (cu_boom), Ent (QI (E (G->self)->enemy.bits ())), E (G->self)->dmg, Ent (cu_boom), G->TRUE_);
+		qc::cu_T_RadiusDamage (Ent (cu_boom),
+		                       Ent (QI (E (G->self)->enemy.bits ())),
+		                       E (G->self)->dmg,
+		                       Ent (cu_boom),
+		                       qk::cu_DMGTYPE_EXPLOSION);
 	}
 	// cu_boom.nextthink = time;
 	Ent (cu_boom).set (&qfields::nextthink, G->time);
@@ -176,7 +181,7 @@ void cu_explobox_explode_go ()
 	if ((float)((int)E (G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// sound (self, cu_CHAN_VOICE, "blob/death1.wav", 1, cu_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::blob_death1_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::blob_death1_wav, 1.0f, qk::ATTN_NORM);
 		// cu_boom.think = cu_BecomeTarExplosion;
 		Ent (cu_boom).set (&qfields::think, G->cu_BecomeTarExplosion);
 		// else if (self.spawnflags & 2)
@@ -285,7 +290,7 @@ void cu_barrel_explode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_barrel_explode);
 	// cu_kaboom(self.origin + '0 0 32', 160, world, cu_TRUE);
-	qc::cu_kaboom (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 32.0f), 160.0f, G->world, G->TRUE_);
+	qc::cu_kaboom (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 32.0f), 160.0f, G->world, 1.0f);
 	// }
 }
 
@@ -298,9 +303,9 @@ void cu_explobox_appear (Ent self)
 	if (self->solid != -1.0f)
 	{
 		// self.solid = cu_SOLID_BSP;
-		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::solid, qk::SOLID_BSP);
 		// self.movetype = cu_MOVETYPE_PUSH;
-		self.set (&qfields::movetype, G->AID_PLASMA_);
+		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	}
 	// setorigin (self, self.origin);
 	bi::setorigin (self, self->origin);
@@ -358,7 +363,7 @@ void cu_explobox_setup (Ent self)
 	if (self->health != -1.0f)
 	{
 		// self.takedamage = cu_DAMAGE_AIM;
-		self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	}
 	// self.cu_type = "explobox";
 	self.set (&qfields::cu_type, qstr::explobox);
@@ -376,7 +381,7 @@ void cu_explobox_setup (Ent self)
 		// self.style *= -1;
 		self.set (&qfields::style, self->style * -1.0f);
 		// self.cu_customflags |= cu_CFL_INVLIGHT;
-		self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)G->TRUE_));
+		self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)qk::cu_CFL_INVLIGHT));
 	}
 	// if (self.spawnflags & 128)
 	if ((float)((int)self->spawnflags & (int)128.0f) != 0.0f)
@@ -390,7 +395,7 @@ void cu_explobox_setup (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::func_explobox))
 	{
 		// self.movetype = cu_MOVETYPE_PUSH;
-		self.set (&qfields::movetype, G->AID_PLASMA_);
+		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 		// return;
 		return;
 	}
@@ -412,7 +417,7 @@ void cu_explobox_drop (Ent self)
 	// cu_bottom_z = self.origin_z;
 	cu_bottom.z = self->origin.z;
 	// traceline(cu_bottom, cu_bottom + '0 0 -512', cu_TRUE, self);
-	bi::traceline (cu_bottom, cu_bottom + glm::vec3 (0.0f, 0.0f, -512.0f), G->TRUE_, self);
+	bi::traceline (cu_bottom, cu_bottom + glm::vec3 (0.0f, 0.0f, -512.0f), 1.0f, self);
 	// if (trace_allsolid || trace_fraction == 1.0 || trace_fraction == 0.0)
 	if ((G->trace_allsolid || (G->trace_fraction == 1.0f)) || (G->trace_fraction == 0.0f))
 	{
@@ -426,7 +431,7 @@ void cu_explobox_drop (Ent self)
 	// setorigin(self, cu_bottom);
 	bi::setorigin (self, cu_bottom);
 	// self.movetype = cu_MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// }
 }
 
@@ -453,7 +458,7 @@ void cu_misc_explobox (Ent self)
 		return;
 	}
 	// self.solid = cu_SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// cu_precache_model_safe ("maps/b_explob.bsp");
 	qc::cu_precache_model_safe (self, qstr::maps_b_explob_bsp);
 	// setmodel (self, "maps/b_explob.bsp");
@@ -488,7 +493,7 @@ void cu_misc_explobox2 (Ent self)
 		return;
 	}
 	// self.solid = cu_SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// cu_precache_model2_safe ("maps/b_exbox2.bsp");
 	qc::cu_precache_model2_safe (self, qstr::maps_b_exbox2_bsp);
 	// setmodel (self, "maps/b_exbox2.bsp");
@@ -524,7 +529,7 @@ void cu_func_explobox (Ent self)
 		return;
 	}
 	// self.solid = cu_SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// setmodel(self,self.model);
 	bi::setmodel (self, self->model);
 	// self.dmg = cu_zeroconvertdefault(self.dmg,150);

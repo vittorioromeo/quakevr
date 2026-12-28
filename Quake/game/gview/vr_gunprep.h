@@ -9,15 +9,7 @@ struct qgv_vr_gunprep
 {
 	int _0[30];
 	game::Ent world; // 30
-	int _31[586];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[35613];
+	int _31[36206];
 	float vr_gp_seen[32]; // 36237
 	float vr_gp_order[32]; // 36269
 	float vr_gp_n; // 36301

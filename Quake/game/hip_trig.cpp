@@ -1,6 +1,7 @@
 // hip_trig.cpp -- the game code of QuakeC's hip_trig.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -107,7 +108,7 @@ void keytrigger_use ()
 			// else
 			// if(self.owner.vr_itemId == IID_KEY1)
 		}
-		else if (E (self->owner)->vr_itemId == G->AID_LAVA_NAILS_)
+		else if (E (self->owner)->vr_itemId == qk::IID_KEY1)
 		{
 			// if(world.worldtype == 2)
 			switch (qcpp_case (E (G->world)->worldtype))
@@ -151,7 +152,7 @@ void keytrigger_use ()
 			}
 		}
 		// sound(self, CHAN_VOICE, self.noise3, 1, ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 		// return;
 		return;
 	}
@@ -168,7 +169,7 @@ void keytrigger_use ()
 	// self.message = "";
 	self.set (&qfields::message, qstr::empty);
 	// sound(self, CHAN_VOICE, self.noise4, 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise4, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, self->noise4, 1.0f, qk::ATTN_NORM);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// };
@@ -253,16 +254,16 @@ void trigger_usekey (Ent self)
 			// if(self.spawnflags & USE_GOLD_KEY)
 			break;
 	}
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::USE_GOLD_KEY) != 0.0f)
 	{
 		// self.vr_itemId = IID_KEY2;
-		self.set (&qfields::vr_itemId, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		self.set (&qfields::vr_itemId, qk::IID_KEY2);
 		// else
 		// self.vr_itemId = IID_KEY1;
 	}
 	else
 	{
-		self.set (&qfields::vr_itemId, G->AID_LAVA_NAILS_);
+		self.set (&qfields::vr_itemId, qk::IID_KEY1);
 		// self.use = keytrigger_use;
 	}
 	self.set (&qfields::use, G->keytrigger_use);
@@ -309,13 +310,13 @@ void trigger_remove (Ent self)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// self.cnt = self.cnt - FL_MONSTER;
-		self.set (&qfields::cnt, self->cnt - G->FL_MONSTER_);
+		self.set (&qfields::cnt, self->cnt - qk::FL_MONSTER);
 	}
 	// if(self.spawnflags & 2)
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
 		// self.cnt = self.cnt - FL_CLIENT;
-		self.set (&qfields::cnt, self->cnt - G->FL_CLIENT_);
+		self.set (&qfields::cnt, self->cnt - qk::FL_CLIENT);
 	}
 	// InitTrigger();
 	qc::InitTrigger (self);
@@ -468,7 +469,7 @@ void trigger_waterfall_touch (Ent self)
 	const FnFrame frame (fnum::trigger_waterfall_touch);
 	float t0, t1, t2;
 	// if(!(other.flags & FL_CLIENT))
-	if (!QI ((float)((int)E (G->other)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)))
 	{
 		// return;
 		return;

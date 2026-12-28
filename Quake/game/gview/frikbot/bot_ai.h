@@ -21,28 +21,9 @@ struct qgv_frikbot_bot_ai
 	int _74[4];
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
-	int _80[536];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[1];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _80[553];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[43];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[81];
 	int ITEM_NAME_ARMOR1_; // 762
@@ -52,10 +33,7 @@ struct qgv_frikbot_bot_ai
 	float cvarh_vr_bot_freeze; // 1960
 	int _1961[1750];
 	float cvarh_vr_verbosebots; // 3711
-	int _3712[19846];
-	float AI_POINT_TYPES_; // 23558
-	float AI_READAHEAD_TYPES_; // 23559
-	int _23560[4];
+	int _3712[19852];
 	float bot_count; // 23564
 	int _23565[1];
 	float waypoint_mode; // 23566

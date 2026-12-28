@@ -20,22 +20,9 @@ struct qgv_vr_ad_enemyguns_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[6];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[2];
-	float FL_FORCEGRABBABLE_; // 632
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[814];
+	int _634[819];
 	float cvarh_temp1; // 1453
 	int _1454[35];
 	float cvarh_vr_adgun_crossbow_anim; // 1489
@@ -80,11 +67,7 @@ struct qgv_vr_ad_enemyguns_test
 	game::Ent ad_newmis; // 23894
 	int _23895[969];
 	int ad_MODEL_PROJ_GRENADE; // 24864
-	int _24865[265];
-	float ad_CT_MONDCROSS; // 25130
-	int _25131[56];
-	float ad_CT_MONFREDDIE; // 25187
-	int _25188[10788];
+	int _24865[11111];
 	float vr_ad_test_clip; // 35976
 	float vr_ad_test_z; // 35977
 	int _35978[35];

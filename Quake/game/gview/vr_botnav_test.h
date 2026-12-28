@@ -19,13 +19,7 @@ struct qgv_vr_botnav_test
 	int _62[8];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[39];
-	glm::vec3 VEC_HULL_MIN_; // 657
-	glm::vec3 VEC_HULL_MAX_; // 660
-	int _663[767];
+	int _74[1356];
 	float cvarh_developer; // 1430
 	int _1431[14];
 	float cvarh_skill; // 1445
@@ -35,9 +29,7 @@ struct qgv_vr_botnav_test
 	float cvarh_vr_dm_test; // 2241
 	int _2242[21334];
 	game::Ent route_table; // 23576
-	int _23577[1142];
-	float ad_ART_JUMPHEIGHT; // 24719
-	int _24720[13255];
+	int _23577[14398];
 	game::Ent vr_dmt_bot; // 37975
 	game::Ent vr_dmt_human; // 37976
 	int _37977[129];
@@ -55,7 +47,6 @@ struct qgv_vr_botnav_test
 	glm::vec3 vr_bn_seen; // 38122
 	glm::vec3 vr_bn_past; // 38125
 	game::Ent vr_bn_item; // 38128
-	float VR_BN_WALK_; // 38129
 };
 
 #endif

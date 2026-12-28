@@ -1,6 +1,7 @@
 // orig_mon_soldier.cpp -- the game code of QuakeC's orig_mon_soldier.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/orig_mon_soldier.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -182,7 +183,7 @@ static void army_walk1_act (Ent)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "soldier/idle.wav", 1, ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::soldier_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// ai_walk(1);};
 	qc::ai_walk (1.0f);
@@ -199,7 +200,7 @@ static void army_run1_act (Ent)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "soldier/idle.wav", 1, ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::soldier_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// ai_run(11);};
 	qc::ai_run (11.0f);
@@ -213,7 +214,7 @@ static void army_atk5_act (Ent)
 	float t0;
 	qc::ai_face (game::self ());
 	// if(VR_AimCone_Wait(army_atk5, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->army_atk5, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), G->army_atk5, qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -221,7 +222,7 @@ static void army_atk5_act (Ent)
 	// army_fire();
 	qc::army_fire ();
 	// self.effects = self.effects | EF_MUZZLEFLASH;};
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 }
 
 // orig_mon_soldier.qc:157
@@ -253,7 +254,7 @@ void army_pain (Ent self, Ent, float damage)
 		// army_pain1();
 		game::playFrame (G->army_pain1);
 		// sound(self, CHAN_VOICE, "soldier/pain1.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::soldier_pain1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain1_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -265,7 +266,7 @@ void army_pain (Ent self, Ent, float damage)
 		// army_painb1();
 		game::playFrame (G->army_painb1);
 		// sound(self, CHAN_VOICE, "soldier/pain2.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::soldier_pain2_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain2_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -274,7 +275,7 @@ void army_pain (Ent self, Ent, float damage)
 	// army_painc1();
 	game::playFrame (G->army_painc1);
 	// sound(self, CHAN_VOICE, "soldier/pain2.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::soldier_pain2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::soldier_pain2_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -294,7 +295,7 @@ void army_burst_round ()
 	}
 	// sound(self, CHAN_AUTO, VR_BurstSound(), 1, ATTN_NORM); // (not its weapon channel: each round's tail rings on)
 	I (OFS_RETURN) = qc::VR_BurstSound ().id ();
-	qc::sound (G->self, G->cVR_OffHand, game::Str (QI (F (OFS_RETURN))), 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_AUTO, game::Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 	// dir = self.enemy.origin - self.enemy.velocity * 0.2; // as the shotgun: aimed a little behind a moving target
 	v0 = E (E (G->self)->enemy)->origin;
 	dir = v0 - (E (E (G->self)->enemy)->velocity * 0.200000003f);
@@ -303,13 +304,13 @@ void army_burst_round ()
 	// vr_pellet_damage = cvar_hget(cvarh_vr_grunt_burst_damage);
 	G->vr_pellet_damage = qbi::cvar_hget (G->cvarh_vr_grunt_burst_damage);
 	// EnemyFireBullets(1, dir, VR_GRUNT_BURST_SPREAD);
-	qc::EnemyFireBullets (1.0f, dir, G->VR_GRUNT_BURST_SPREAD_);
+	qc::EnemyFireBullets (1.0f, dir, qk::VR_GRUNT_BURST_SPREAD);
 	// vr_pellet_damage = 0;
 	G->vr_pellet_damage = 0.0f;
 	// vr_agr_shots_grunt = vr_agr_shots_grunt + 1; // (the tests: vr_armedrepl_test.qc)
 	G->vr_agr_shots_grunt = G->vr_agr_shots_grunt + 1.0f;
 	// self.damage_weapon = IT_SHOTGUN; // HONEY
-	game::self ().set (&qfields::damage_weapon, G->TRUE_);
+	game::self ().set (&qfields::damage_weapon, qk::IT_SHOTGUN);
 	// };
 }
 
@@ -329,7 +330,7 @@ void army_burst ()
 	// army_burst_round();
 	qc::army_burst_round ();
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// };
 }
 
@@ -353,7 +354,7 @@ void army_fire ()
 	// ai_face();
 	qc::ai_face (game::self ());
 	// sound(self, CHAN_WEAPON, "soldier/sattck1.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::soldier_sattck1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::soldier_sattck1_wav, 1.0f, qk::ATTN_NORM);
 	// en = self.enemy;
 	en = E (G->self)->enemy.ofs ();
 	// dir = en.origin - en.velocity*0.2;
@@ -365,7 +366,7 @@ void army_fire ()
 	// vr_agr_shots_grunt = vr_agr_shots_grunt + 1; // (the tests: vr_armedrepl_test.qc)
 	G->vr_agr_shots_grunt = G->vr_agr_shots_grunt + 1.0f;
 	// self.damage_weapon = IT_SHOTGUN;
-	game::self ().set (&qfields::damage_weapon, G->TRUE_);
+	game::self ().set (&qfields::damage_weapon, qk::IT_SHOTGUN);
 	// };
 }
 
@@ -442,7 +443,7 @@ void army_die ()
 	if (self->health < -35.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 		// ThrowHead ("progs/h_guard.mdl", self.health);
 		qc::ThrowHead (self, qstr::progs_h_guard_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
@@ -457,7 +458,7 @@ void army_die ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, "soldier/death1.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::soldier_death1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::soldier_death1_wav, 1.0f, qk::ATTN_NORM);
 	// if(random() < 0.5)
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))
@@ -539,7 +540,7 @@ void monster_army ()
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = (float)((int)E (G->self)->spawnflags & (int)G->FL_FORCEGRABBABLE_);
+		t1 = (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
 	}
 	if ((t0 && t1) && !E (G->self)->cnt)
 	{
@@ -565,7 +566,7 @@ void monster_army ()
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (game::self ());
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
-	if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
+	if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = army_start;
 		game::self ().set (&qfields::use, G->army_start);
@@ -575,7 +576,7 @@ void monster_army ()
 	// self.solid = SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/soldier.mdl");
 	bi::setmodel (G->self, qstr::progs_soldier_mdl);
 	// setsize(self, '-12 -12 -24', '12 12 27');

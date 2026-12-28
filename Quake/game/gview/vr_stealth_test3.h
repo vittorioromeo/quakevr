@@ -10,15 +10,7 @@ struct qgv_vr_stealth_test3
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[5];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[29];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[10714];
+	int _32[11339];
 	float stt2_step; // 11371
 	float stt2_stage; // 11372
 	float stt2_t0; // 11373

@@ -18,31 +18,7 @@ struct qgv_copper_cu_misc
 	float serverflags; // 38
 	int _39[3];
 	float killed_monsters; // 42
-	int _43[573];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[1];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[2];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[3];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[9];
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	int _646[8];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[16];
-	float SVC_KILLEDMONSTER_; // 673
-	int _674[47051];
+	int _43[47682];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	int _47727[210];

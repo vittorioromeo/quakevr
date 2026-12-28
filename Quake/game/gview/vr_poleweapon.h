@@ -15,17 +15,7 @@ struct qgv_vr_poleweapon
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[16];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[39];
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[1573];
+	int _79[2172];
 	float cvarh_vr_dmg_axe; // 2251
 	int _2252[4];
 	float cvarh_vr_dmg_gun_bash; // 2256

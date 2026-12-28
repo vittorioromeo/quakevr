@@ -1,6 +1,7 @@
 // ai.cpp -- the game code of QuakeC's ai.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -148,7 +149,7 @@ void movetarget_f (Ent self)
 		bi::objerror (qstr::monster_movetarget_no_targetname);
 	}
 	// self.solid = SOLID_TRIGGER;
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.touch = t_movetarget;
 	self.set (&qfields::touch, G->t_movetarget);
 	// setsize(self, '-8 -8 -8', '8 8 8');
@@ -198,7 +199,7 @@ void t_movetarget ()
 	if (QCPP_SEQ (E (G->self)->classname, qstr::monster_ogre))
 	{
 		// sound(self, CHAN_VOICE, "ogre/ogdrag.wav", 1, ATTN_IDLE);// play chainsaw drag sound
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::ogre_ogdrag_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::ogre_ogdrag_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// if(other.target != NULLSTR)
 	if (QI (QCPP_SNE (E (G->other)->target, I (616))))
@@ -247,7 +248,7 @@ void t_followtarget ()
 	int t0, targ, client;
 	glm::vec3 spot1, spot2;
 	// if(!(other.flags & FL_MONSTER))
-	if (!QI ((float)((int)E (G->other)->flags & (int)G->FL_MONSTER_)))
+	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_MONSTER)))
 	{
 		// return;
 		return;
@@ -271,7 +272,7 @@ void t_followtarget ()
 	// spot2 = targ.origin + targ.view_ofs;
 	spot2 = E (targ)->origin + E (targ)->view_ofs;
 	// traceline(spot1, spot2, FALSE, other);
-	bi::traceline (spot1, spot2, G->cVR_OffHand, G->other);
+	bi::traceline (spot1, spot2, 0.0f, G->other);
 	// if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -340,7 +341,7 @@ void followtarget_f (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::followtarget_f);
 	// self.solid = SOLID_TRIGGER;
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.touch = t_followtarget;
 	self.set (&qfields::touch, G->t_followtarget);
 	// setmodel(self, self.model);  // set size and link into world
@@ -376,7 +377,7 @@ void path_follow2 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::path_follow2);
 	// self.solid = SOLID_TRIGGER;
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.touch = t_followtarget;
 	self.set (&qfields::touch, G->t_followtarget);
 	// setsize(self, '-8 -8 -8', '8 8 8');
@@ -430,13 +431,13 @@ float range (Ent self, Ent targ)
 	if (r < 500.0f)
 	{
 		// return RANGE_NEAR;
-		return G->TRUE_;
+		return qk::RANGE_NEAR;
 	}
 	// if(r < 1000 * scale)
 	if (r < (1000.0f * scale))
 	{
 		// return RANGE_MID;
-		return G->VR_ATT_DAGGER_;
+		return qk::RANGE_MID;
 	}
 	// return RANGE_FAR;
 	return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -494,7 +495,7 @@ float visible (Ent self, Ent client)
 	v0 = E (client)->origin;
 	spot2 = v0 + qc::VR_SightOfs (client);
 	// float track = (self.flags & FL_MONSTER) && (client == self.enemy || self.enemy == world);
-	t0 = (float)((int)self->flags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)self->flags & (int)qk::FL_MONSTER);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -518,7 +519,7 @@ float visible (Ent self, Ent client)
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = (float)((int)self->spawnflags & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
+		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SF_AI_BBOX_CHECK);
 	}
 	if (t0 && t1)
 	{
@@ -536,14 +537,14 @@ float visible (Ent self, Ent client)
 	}
 	if (res && F (OFS_RETURN))
 	{
-		res = G->cVR_OffHand;
+		res = 0.0f;
 		// else if(!res && track && VR_Lean_Sight(client, spot1)) { res = TRUE; } // QVR: his body's points (leaning: vr_leanaim.qc)
 	}
 	else
 	{
 		if (((!res) && track) && qc::VR_Lean_Sight (self, client, spot1))
 		{
-			res = G->TRUE_;
+			res = 1.0f;
 		}
 		// float ranged = !res && track && VR_AI_PortalEligible();
 	}
@@ -567,8 +568,8 @@ float visible (Ent self, Ent client)
 	if (QI (t0))
 	{
 		// (pointcontents(spot1) <= CONTENT_WATER) == (pointcontents(spot2) <= CONTENT_WATER))
-		t1 = bi::pointcontents (spot1) <= G->CONTENT_WATER_;
-		t1 = t1 == (bi::pointcontents (spot2) <= G->CONTENT_WATER_);
+		t1 = bi::pointcontents (spot1) <= qk::CONTENT_WATER;
+		t1 = t1 == (bi::pointcontents (spot2) <= qk::CONTENT_WATER);
 	}
 	if (t0 && t1)
 	{
@@ -610,13 +611,13 @@ float infront (Ent self, Ent targ)
 	if (dot > 0.300000012f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(self.classname == "monster_orb" && -dot > 0.3)
 	if (QCPP_SEQ (self->classname, qstr::monster_orb) && (0.0f - dot) > 0.300000012f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -651,7 +652,7 @@ void UpdateCharmerGoal (Ent self)
 		// targ = self.trigger_field;
 		targ = self->trigger_field.ofs ();
 		// traceline(self.origin,self.charmer.origin,TRUE,self);
-		bi::traceline (self->origin, E (self->charmer)->origin, G->TRUE_, self);
+		bi::traceline (self->origin, E (self->charmer)->origin, 1.0f, self);
 		// if(trace_fraction == 1.0)
 		if (!(G->trace_fraction == 1.0f))
 		{
@@ -751,7 +752,7 @@ void HuntTarget (Ent self)
 		t1 = QI (!qc::VR_OtherFlags ());
 		if (t1)
 		{
-			t2 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+			t2 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TBABY_LIVID);
 		}
 		t1 = QI (QF (t1) && t2);
 	}
@@ -794,7 +795,7 @@ void SightSound (Ent self)
 	const FnFrame frame (fnum::SightSound);
 	float rsnd;
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_SF_SILENT_WAKEUP)))
-	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_))
+	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SF_SILENT_WAKEUP))
 	{
 		// return;
 		return;
@@ -803,8 +804,8 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_ogre))
 	{
 		// sound(self, CHAN_VOICE, MG3_RocketOgre_Sound(MG3_RO_SIGHT, "ogre/ogwake.wav"), 1, ATTN_NORM); // (QVR: MG3's rocket ogre's)
-		I (OFS_RETURN) = qc::MG3_RocketOgre_Sound (self, G->QVR_HS_RIGHT_HIP_HOLSTER_, qstr::ogre_ogwake_wav).id ();
-		qc::sound (self, G->VR_ATT_DAGGER_, game::Str (QI (F (OFS_RETURN))), 1.0f, G->TRUE_);
+		I (OFS_RETURN) = qc::MG3_RocketOgre_Sound (self, qk::MG3_RO_SIGHT, qstr::ogre_ogwake_wav).id ();
+		qc::sound (self, qk::CHAN_VOICE, game::Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -817,7 +818,7 @@ void SightSound (Ent self)
 			return;
 		}
 		// sound(self, CHAN_VOICE, "knight/ksight.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::knight_ksight_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::knight_ksight_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -825,7 +826,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_shambler))
 	{
 		// sound(self, CHAN_VOICE, "shambler/ssight.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::shambler_ssight_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::shambler_ssight_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -833,7 +834,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_demon1))
 	{
 		// sound(self, CHAN_VOICE, "demon/sight2.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::demon_sight2_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::demon_sight2_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -841,7 +842,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_wizard))
 	{
 		// sound(self, CHAN_VOICE, "wizard/wsight.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::wizard_wsight_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::wizard_wsight_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -849,7 +850,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_zombie))
 	{
 		// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::zombie_z_idle_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -857,7 +858,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_dog))
 	{
 		// sound(self, CHAN_VOICE, "dog/dsight.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::dog_dsight_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::dog_dsight_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -870,7 +871,7 @@ void SightSound (Ent self)
 			return;
 		}
 		// sound(self, CHAN_VOICE, "hknight/sight1.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::hknight_sight1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::hknight_sight1_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -879,7 +880,7 @@ void SightSound (Ent self)
 	{
 		// sound(self, CHAN_VOICE, MG3_RKnight_SightSound(), 1, ATTN_NORM);
 		I (OFS_RETURN) = qc::MG3_RKnight_SightSound ().id ();
-		qc::sound (self, G->VR_ATT_DAGGER_, game::Str (QI (F (OFS_RETURN))), 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, game::Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -887,7 +888,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_tarbaby))
 	{
 		// sound(self, CHAN_VOICE, "blob/sight1.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::blob_sight1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::blob_sight1_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -901,7 +902,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_eel))
 	{
 		// sound(self, CHAN_VOICE, "eel/eelc5.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::eel_eelc5_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::eel_eelc5_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -909,7 +910,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_wrath))
 	{
 		// sound(self, CHAN_VOICE, "wrath/wsee.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::wrath_wsee_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::wrath_wsee_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -922,26 +923,26 @@ void SightSound (Ent self)
 		if (rsnd == 1.0f)
 		{
 			// sound(self, CHAN_VOICE, "enforcer/sight1.wav", 1, ATTN_NORM);
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::enforcer_sight1_wav, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_sight1_wav, 1.0f, qk::ATTN_NORM);
 			// else if(rsnd == 2)
 			return;
 		}
 		if (rsnd == 2.0f)
 		{
 			// sound(self, CHAN_VOICE, "enforcer/sight2.wav", 1, ATTN_NORM);
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::enforcer_sight2_wav, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_sight2_wav, 1.0f, qk::ATTN_NORM);
 			// else if(rsnd == 0)
 			return;
 		}
 		if (rsnd == 0.0f)
 		{
 			// sound(self, CHAN_VOICE, "enforcer/sight3.wav", 1, ATTN_NORM);
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::enforcer_sight3_wav, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_sight3_wav, 1.0f, qk::ATTN_NORM);
 			// else
 			return;
 		}
 		// sound(self, CHAN_VOICE, "enforcer/sight4.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::enforcer_sight4_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_sight4_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -949,7 +950,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_army))
 	{
 		// sound(self, CHAN_VOICE, "soldier/sight1.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::soldier_sight1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::soldier_sight1_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -957,7 +958,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_shalrath))
 	{
 		// sound(self, CHAN_VOICE, "shalrath/sight.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::shalrath_sight_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::shalrath_sight_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -970,7 +971,7 @@ void SightSound (Ent self)
 			return;
 		}
 		// sound(self, CHAN_VOICE, "grem/sight1.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::grem_sight1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::grem_sight1_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -978,7 +979,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_scourge))
 	{
 		// sound(self, CHAN_VOICE, "scourge/sight.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::scourge_sight_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::scourge_sight_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -986,7 +987,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_armagon))
 	{
 		// sound(self, CHAN_VOICE, "armagon/sight.wav", 1, 0.1);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::armagon_sight_wav, 1.0f, 0.100000001f);
+		qc::sound (self, qk::CHAN_VOICE, qstr::armagon_sight_wav, 1.0f, 0.100000001f);
 		// };
 		return;
 	}
@@ -994,7 +995,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_dragon))
 	{
 		// sound(self, CHAN_VOICE, "dragon/see.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::dragon_see_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::dragon_see_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -1002,7 +1003,7 @@ void SightSound (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::monster_orb))
 	{
 		// sound(self, CHAN_VOICE, "boss2/sight.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss2_sight_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::boss2_sight_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// };
 }
@@ -1093,14 +1094,14 @@ float FindTarget ()
 	qc::VR_Stealth_Tick ();
 	if (!hadEnemy && self->enemy != G->world)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(self.charmed)
 	if (self->charmed != 0.0f)
 	{
 		// self.effects = self.effects | EF_DIMLIGHT;
 		t1 = QCPP_ADDRESS (G->self, fld::effects, 87874);
-		QCPP_STOREP (t1, QI ((float)((int)self->effects | (int)G->FL_CLIENT_)));
+		QCPP_STOREP (t1, QI ((float)((int)self->effects | (int)qk::EF_DIMLIGHT)));
 		// if(self.huntingcharmer > 0)
 		if (self->huntingcharmer > 0.0f)
 		{
@@ -1109,10 +1110,10 @@ float FindTarget ()
 			// r = vlen(self.origin - self.goalentity.origin);
 			r = qbi::vlen (self->origin - E (self->goalentity)->origin);
 			// if(r < MIN_CHARMER_DISTANCE)
-			if (!(r < G->MIN_CHARMER_DISTANCE_))
+			if (!(r < qk::MIN_CHARMER_DISTANCE))
 				goto s87915;
 			// if((self.huntingcharmer == 3) && (r > TOOCLOSE_CHARMER_DISTANCE))
-			if ((self->huntingcharmer == 3.0f) && (r > G->TOOCLOSE_CHARMER_DISTANCE_))
+			if ((self->huntingcharmer == 3.0f) && (r > qk::TOOCLOSE_CHARMER_DISTANCE))
 			{
 				// return FALSE;
 				return 0.0f;
@@ -1120,10 +1121,10 @@ float FindTarget ()
 			// StopHuntingCharmer();
 			qc::StopHuntingCharmer (self);
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// else if(vlen(self.origin - self.charmer.origin) > MAX_CHARMER_DISTANCE)
-		if (qbi::vlen (self->origin - E (self->charmer)->origin) > G->MAX_CHARMER_DISTANCE_)
+		if (qbi::vlen (self->origin - E (self->charmer)->origin) > qk::MAX_CHARMER_DISTANCE)
 		{
 			// HuntCharmer();
 			qc::HuntCharmer (self);
@@ -1131,7 +1132,7 @@ float FindTarget ()
 			return 0.0f;
 		}
 		// else if(vlen(self.origin - self.charmer.origin) < TOOCLOSE_CHARMER_DISTANCE)
-		if (qbi::vlen (self->origin - E (self->charmer)->origin) < G->TOOCLOSE_CHARMER_DISTANCE_)
+		if (qbi::vlen (self->origin - E (self->charmer)->origin) < qk::TOOCLOSE_CHARMER_DISTANCE)
 		{
 			// FleeCharmer();
 			qc::FleeCharmer (self);
@@ -1160,7 +1161,7 @@ s87915:
 		if (!(E (client)->enemy.ofs () == t1))
 			goto s88000;
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if(self.charmed)
 	if (self->charmed != 0.0f)
@@ -1168,9 +1169,9 @@ s87915:
 		// selected = world;
 		selected = G->world.ofs ();
 		// dist = CHARMED_RADIUS;
-		dist = G->CHARMED_RADIUS_;
+		dist = qk::CHARMED_RADIUS;
 		// head = findradius(self.origin, CHARMED_RADIUS);
-		RadiusList inRange (self->origin, G->CHARMED_RADIUS_);
+		RadiusList inRange (self->origin, qk::CHARMED_RADIUS);
 		head = inRange.next ();
 		// while(head)
 		for (;;)
@@ -1179,10 +1180,10 @@ s87915:
 			if (!head)
 				break;
 			// if(!(head.flags & FL_NOTARGET) && (head.flags & FL_MONSTER))
-			t0 = !(float)((int)E (head)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = !(float)((int)E (head)->flags & (int)qk::FL_NOTARGET);
 			if (QI (t0))
 			{
-				t1 = QI ((float)((int)E (head)->flags & (int)G->FL_MONSTER_));
+				t1 = QI ((float)((int)E (head)->flags & (int)qk::FL_MONSTER));
 			}
 			if (t0 && QF (t1))
 			{
@@ -1267,14 +1268,14 @@ s88000:
 	if (!QI (self->charmed))
 	{
 		// if(client.flags & FL_NOTARGET)
-		if ((float)((int)E (client)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+		if ((float)((int)E (client)->flags & (int)qk::FL_NOTARGET) != 0.0f)
 		{
 			// return FALSE;
 			return 0.0f;
 		}
 		// if(client.items & IT_INVISIBILITY) // (VR_ItemUtil_EntHasItem, directly: every sight check)
 	}
-	if ((float)((int)E (client)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
+	if ((float)((int)E (client)->items & (int)qk::IT_INVISIBILITY) != 0.0f)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1313,7 +1314,7 @@ s88000:
 	if (!QI (self->charmed))
 	{
 		// if(r == RANGE_NEAR)
-		if (r == G->TRUE_)
+		if (r == qk::RANGE_NEAR)
 		{
 			// if(client.show_hostile < time && !infront (client))
 			t0 = E (client)->show_hostile < G->time;
@@ -1327,7 +1328,7 @@ s88000:
 			return 0.0f;
 		}
 		// else if(r == RANGE_MID)
-		if (r == G->VR_ATT_DAGGER_)
+		if (r == qk::RANGE_MID)
 		{
 			// if(/* client.show_hostile < time || ./ !infront (client))
 			t0 = qc::infront (self, Ent (client));
@@ -1373,7 +1374,7 @@ s88066:
 		qc::FoundTarget (self);
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // ai.qc:788
@@ -1461,7 +1462,7 @@ void ai_walk (float dist)
 	// if(self.vr_shaft_walked) // QVR: put to its walk to leave a shaft from its stand: out, back to its stand
 	if (E (G->self)->vr_shaft_walked != 0.0f)
 	{
-		if (E (G->self)->stl_state != G->TRUE_)
+		if (E (G->self)->stl_state != 1.0f)
 		{
 			// reviewfix: the root of the stand/walk loop (84dfe8b0ae's stack overflow, then a flip-flop that never
 			// left): VR_Shaft_Leave declines a frame with no step (dist <= 0: the zombie's and the Shalrath's walks
@@ -1481,7 +1482,7 @@ void ai_walk (float dist)
 		// self.vr_shaft_walked = 0;
 		game::self ().set (&qfields::vr_shaft_walked, 0.0f);
 		// if(self.stl_state != STL_ALERT)
-		if (E (G->self)->stl_state != G->TRUE_)
+		if (E (G->self)->stl_state != qk::STL_ALERT)
 		{
 			// self.th_stand();
 			QCALLD (E (G->self)->th_stand);
@@ -1603,7 +1604,7 @@ void ai_turn_in_place (Ent self)
 	// delta = fabs(self.angles_y - enemy_yaw);
 	delta = qbi::fabs (self->angles.y - G->enemy_yaw);
 	// if(delta > MIN_ANGLE_DELTA)
-	if (delta > G->MOVETYPE_BOUNCE_)
+	if (delta > qk::MIN_ANGLE_DELTA)
 	{
 		// self.ideal_yaw = enemy_yaw;
 		self.set (&qfields::ideal_yaw, G->enemy_yaw);
@@ -1632,7 +1633,7 @@ float FacingIdeal (Ent self)
 		return 0.0f;
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // ai.qc:1024
@@ -1772,7 +1773,7 @@ void ai_run_melee ()
 			QCALLD (E (G->self)->th_melee);
 			// self.attack_state = AS_STRAIGHT;
 		}
-		game::self ().set (&qfields::attack_state, G->TRUE_);
+		game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 	}
 	// };
 }
@@ -1794,7 +1795,7 @@ void ai_run_missile ()
 		// self.th_missile();
 		QCALLD (E (G->self)->th_missile);
 		// self.attack_state = AS_STRAIGHT;
-		game::self ().set (&qfields::attack_state, G->TRUE_);
+		game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 	}
 	// };
 }
@@ -1846,7 +1847,7 @@ void ai_run_slide (Ent self)
 		// self.lefty = 1 - self.lefty;
 		self.set (&qfields::lefty, 1.0f - self->lefty);
 		// self.attack_state = AS_STRAIGHT;
-		self.set (&qfields::attack_state, G->TRUE_);
+		self.set (&qfields::attack_state, qk::AS_STRAIGHT);
 		// self.think = self.th_run;
 		self.set (&qfields::think, self->th_run);
 		// return;
@@ -2016,12 +2017,12 @@ void ai_run (float dist)
 	t0 = (selectedGate > 0.0f) && t1;
 	if (QI (t0))
 	{
-		t1 = E (G->self)->attack_state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		t1 = E (G->self)->attack_state == qk::AS_MISSILE;
 	}
 	if (t0 && t1)
 	{
 		// self.attack_state = AS_STRAIGHT; // A pending remote attack lost its route before the animation began.
-		game::self ().set (&qfields::attack_state, G->TRUE_);
+		game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 	}
 	// if(enemy_vis)
 	if (G->enemy_vis != 0.0f)
@@ -2084,7 +2085,7 @@ void ai_run (float dist)
 		// angledelta = fabs(self.angles_y - enemy_yaw);
 		angledelta = qbi::fabs (E (G->self)->angles.y - G->enemy_yaw);
 		// if(angledelta > MIN_ANGLE_DELTA)
-		if (angledelta > G->MOVETYPE_BOUNCE_)
+		if (angledelta > qk::MIN_ANGLE_DELTA)
 		{
 			// self.th_turn();
 			QCALLD (E (G->self)->th_turn);
@@ -2093,7 +2094,7 @@ void ai_run (float dist)
 		}
 		// if(self.attack_state == AS_MISSILE)
 	}
-	if (E (G->self)->attack_state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (E (G->self)->attack_state == qk::AS_MISSILE)
 	{
 		// ai_run_missile();
 		qc::ai_run_missile ();
@@ -2158,7 +2159,7 @@ void ai_run (float dist)
 	// VR_Ogre_FriendStepOver(); // QVR: an ogre's sidestep for a clear shot over (vr_ogre_friends.qc)
 	qc::VR_Ogre_FriendStepOver (game::self ());
 	// if(self.attack_state == AS_SLIDING)
-	if (E (G->self)->attack_state == G->VR_ATT_DAGGER_)
+	if (E (G->self)->attack_state == qk::AS_SLIDING)
 	{
 		// ai_run_slide();
 		qc::ai_run_slide (game::self ());
@@ -2166,7 +2167,7 @@ void ai_run (float dist)
 		return;
 	}
 	// if(self.attack_state == AS_DODGING)
-	if (E (G->self)->attack_state == G->AID_LAVA_NAILS_)
+	if (E (G->self)->attack_state == qk::AS_DODGING)
 	{
 		// ai_run_dodge();
 		qc::ai_run_dodge (game::self ());

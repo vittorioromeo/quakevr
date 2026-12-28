@@ -14,33 +14,7 @@ struct qgv_ad_ad_mon_pyro
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[580];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[6];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[4];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[11];
-	float CONTENT_WATER_; // 650
-	int _651[3];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[35];
-	float VR_MELEE_JUMP_; // 692
-	int _693[21];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[5588];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[17590];
+	int _36[23858];
 	game::Ent ad_newmis; // 23894
 	int _23895[3];
 	float ad_skill; // 23898
@@ -56,14 +30,7 @@ struct qgv_ad_ad_mon_pyro
 	int ad_SBURST_POISON; // 24966
 	int ad_SBURST_POISONDP; // 24967
 	int ad_SBURST_SMOKE; // 24968
-	int _24969[117];
-	float ad_CG_ENFORCER; // 25086
-	int _25087[19];
-	float ad_CT_TEMPSTREAM; // 25106
-	int _25107[87];
-	float ad_CT_MONPYRO; // 25194
-	float ad_CT_MONFUMIGATOR; // 25195
-	int _25196[1012];
+	int _24969[1239];
 	int ad_DPP_PYROFLAME1; // 26208
 	int ad_DPP_PYROFLAME2; // 26209
 	int ad_DPP_PYROFLAME3; // 26210

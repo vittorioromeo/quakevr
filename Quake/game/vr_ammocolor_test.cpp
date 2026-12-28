@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_wpnholster.h"
 #include "decls/weapons.h"
@@ -234,7 +235,7 @@ float VR_ACT_Give (float xHand, float g_, float xFill)
 			if (inst != G->world.ofs ())
 			{
 				// inst.wi_adup = inst.wi_adup | ad_IT_UPGRADE_SSG; // (AD's upgrade: the super shotgun is the Widowmaker)
-				Ent (inst).set (&qfields::wi_adup, (float)((int)E (inst)->wi_adup | (int)G->VR_ATT_DAGGER_));
+				Ent (inst).set (&qfields::wi_adup, (float)((int)E (inst)->wi_adup | (int)qk::ad_IT_UPGRADE_SSG));
 			}
 			// float size = VR_ClipSizeIn(p, xHand);
 		}
@@ -329,11 +330,11 @@ void VR_ACT_Start ()
 	// vr_act_hand = (c == 15 || c == 16) ? cVR_OffHand : cVR_MainHand;
 	if ((c == 15.0f) || (c == 16.0f))
 	{
-		ternary_77504 = G->cVR_OffHand;
+		ternary_77504 = qk::cVR_OffHand;
 	}
 	else
 	{
-		ternary_77504 = G->TRUE_;
+		ternary_77504 = qk::cVR_MainHand;
 	}
 	G->vr_act_hand = ternary_77504;
 	// vr_act_mode = c < 19 ? 0 : c < 22 ? 1 : 2;
@@ -427,16 +428,16 @@ void VR_ACT_Start ()
 		{
 			const SelfScope selfScope {Ent (p)};
 			// setHolsterWeapon(QVR_HS_LEFT_HIP_HOLSTER, WID_FIST); // (the left hip emptied: the last case's gun, a start's axe)
-			qc::setHolsterWeapon (game::self (), G->AID_LAVA_NAILS_, 0.0f);
+			qc::setHolsterWeapon (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, 0.0f);
 			// setHolsterWeaponModel(QVR_HS_LEFT_HIP_HOLSTER, WeaponIdToModel(WID_FIST, 0));
 			I (OFS_RETURN) = qc::WeaponIdToModel (0.0f, 0.0f).id ();
-			qc::setHolsterWeaponModel (game::self (), G->AID_LAVA_NAILS_, Str (QI (F (OFS_RETURN))));
+			qc::setHolsterWeaponModel (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, Str (QI (F (OFS_RETURN))));
 			// setHolsterWeaponFlags(QVR_HS_LEFT_HIP_HOLSTER, 0);
-			qc::setHolsterWeaponFlags (game::self (), G->AID_LAVA_NAILS_, 0.0f);
+			qc::setHolsterWeaponFlags (game::self (), qk::QVR_HS_LEFT_HIP_HOLSTER, 0.0f);
 			// VRSetEntHolsterWeaponInst(p, QVR_HS_LEFT_HIP_HOLSTER, world);
-			qc::VRSetEntHolsterWeaponInst (Ent (p), G->AID_LAVA_NAILS_, G->world);
+			qc::VRSetEntHolsterWeaponInst (Ent (p), qk::QVR_HS_LEFT_HIP_HOLSTER, G->world);
 			// VRHolsterHandWeapon(p, vr_act_hand, QVR_HS_LEFT_HIP_HOLSTER); // (files the record under self)
-			qc::VRHolsterHandWeapon (game::self (), Ent (p), G->vr_act_hand, G->AID_LAVA_NAILS_);
+			qc::VRHolsterHandWeapon (game::self (), Ent (p), G->vr_act_hand, qk::QVR_HS_LEFT_HIP_HOLSTER);
 			// self = os;
 		}
 		// cvar_set("vr_ammo_color_probe", "2"); // (the left hip's stat: body::LeftHip)
@@ -450,7 +451,7 @@ void VR_ACT_Start ()
 		// vr_act_case = vr_act_case + 3;
 		G->vr_act_case = G->vr_act_case + 3.0f;
 		// if(vr_act_case >= VR_ACT_CASES) { VR_ACT_End(); return; }
-		if (G->vr_act_case >= G->IID_ROCKETS_)
+		if (G->vr_act_case >= qk::VR_ACT_CASES)
 		{
 			qc::VR_ACT_End ();
 			return;
@@ -507,9 +508,9 @@ void VR_AmmoColor_TestFrame ()
 		if (req == 2.0f)
 		{
 			// VR_ACT_Give(cVR_MainHand, 0, 1);
-			qc::VR_ACT_Give (G->TRUE_, 0.0f, 1.0f);
+			qc::VR_ACT_Give (qk::cVR_MainHand, 0.0f, 1.0f);
 			// VR_ACT_Give(cVR_OffHand, 1, 2);
-			qc::VR_ACT_Give (G->cVR_OffHand, 1.0f, 2.0f);
+			qc::VR_ACT_Give (qk::cVR_OffHand, 1.0f, 2.0f);
 			// dprint("ammocolor: scene: a shotgun at a fifth in the main hand, an empty nailgun in the off hand\n");
 			bi::dprint (qstr::ammocolor_scene_a_shotgun_at_a);
 			// return;
@@ -519,14 +520,14 @@ void VR_AmmoColor_TestFrame ()
 		if (req == 3.0f)
 		{
 			// VR_ACT_Give(cVR_MainHand, 1, 2);
-			qc::VR_ACT_Give (G->TRUE_, 1.0f, 2.0f);
+			qc::VR_ACT_Give (qk::cVR_MainHand, 1.0f, 2.0f);
 			// dprint("ammocolor: scene: an empty nailgun in the main hand\n");
 			bi::dprint (qstr::ammocolor_scene_an_empty_nailgun_in);
 			// return;
 			return;
 		}
 		// VR_Test_BeginFlags("ammocolor", VR_TEST_LOUD); // (broadcast: its verdict ends a run without developer 1)
-		qc::VR_Test_BeginFlags (qstr::ammocolor, G->TRUE_);
+		qc::VR_Test_BeginFlags (qstr::ammocolor, 1.0f);
 		// vr_act_warn = cvar_hget(cvarh_vr_ammo_color_warn);
 		G->vr_act_warn = qbi::cvar_hget (G->cvarh_vr_ammo_color_warn);
 		// vr_act_debug = cvar_hget(cvarh_vr_ammo_color_debug);
@@ -572,7 +573,7 @@ void VR_AmmoColor_TestFrame ()
 		}
 		else
 		{
-			if (G->vr_act_hand == G->cVR_OffHand)
+			if (G->vr_act_hand == qk::cVR_OffHand)
 			{
 				ternary_77503 = G->cvarh_vr_ammo_color_seen2;
 			}
@@ -640,7 +641,7 @@ void VR_AmmoColor_TestFrame ()
 		}
 		else
 		{
-			if (G->vr_act_hand == G->cVR_OffHand)
+			if (G->vr_act_hand == qk::cVR_OffHand)
 			{
 				ternary_77513 = qstr::off_hand.id ();
 			}
@@ -680,7 +681,7 @@ void VR_AmmoColor_TestFrame ()
 s782057:
 	G->vr_act_case = G->vr_act_case + 1.0f;
 	// if(vr_act_case >= VR_ACT_CASES)
-	if (G->vr_act_case >= G->IID_ROCKETS_)
+	if (G->vr_act_case >= qk::VR_ACT_CASES)
 	{
 		// VR_ACT_End();
 		qc::VR_ACT_End ();

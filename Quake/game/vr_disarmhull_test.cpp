@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_armedgrunt.h"
@@ -168,11 +169,11 @@ float VR_DHT_Shot (Ent g_, Ent p, glm::vec3 a, glm::vec3 b)
 	// vr_ags_ms = 2;
 	G->vr_ags_ms = 2.0f;
 	// vr_ags_exact = TRUE; // (the hulls themselves: no grow, no near misses)
-	G->vr_ags_exact = G->TRUE_;
+	G->vr_ags_exact = 1.0f;
 	// VR_AGS_MeetOne(g, p, a, b);
 	qc::VR_AGS_MeetOne (g_, p, a, b);
 	// vr_ags_exact = FALSE;
-	G->vr_ags_exact = G->cVR_OffHand;
+	G->vr_ags_exact = 0.0f;
 	// return vr_ags_mp == p;
 	return G->vr_ags_mp == p;
 }
@@ -187,7 +188,7 @@ float VR_DHT_Blow (Ent g_, Ent p, glm::vec3 at)
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
 	// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, '0 0 0', '0 0 0');
-	qc::VR_Hit_Begin (G->TRUE_, G->TRUE_, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
+	qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// hit_blast = 0;
 	G->hit_blast = 0.0f;
 	// VR_Hit_SetZone(g, 0, at);
@@ -416,9 +417,7 @@ void VR_DHT_Frame ()
 	t = G->time - G->vr_dht_t0;
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
 	t6 = QCPP_ADDRESS (pl, fld::flags, 744865);
-	QCPP_STOREP (t6,
-	             QI ((float)((int)(float)((int)E (pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) |
-	                         (int)G->VR_HANDGUARD_MAIN_)));
+	QCPP_STOREP (t6, QI ((float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET)));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -438,7 +437,7 @@ void VR_DHT_Frame ()
 		return;
 	}
 	// float dual = vr_dht_k >= VR_AM_COUNT;
-	dual = G->vr_dht_k >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	dual = G->vr_dht_k >= qk::VR_AM_COUNT;
 	// if(vr_agt_step == 1)
 	if (G->vr_agt_step == 1.0f)
 	{
@@ -563,7 +562,7 @@ void VR_DHT_Frame ()
 			{
 				// VR_AGT_Check(sprintf("%s: timed out (its weapon never drawn and still)", wn), FALSE);
 				F (OFS_PARM0) = bi::sprintf (qstr::s_timed_out_its_weapon_never, wn).bits ();
-				F (OFS_PARM1) = G->cVR_OffHand;
+				F (OFS_PARM1) = 0.0f;
 				QCPP_CALL (744988, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 3;
 				G->vr_agt_step = 3.0f;
@@ -623,7 +622,7 @@ void VR_DHT_Frame ()
 		}
 		else
 		{
-			ternary_77519 = G->AID_PLASMA_;
+			ternary_77519 = qk::VR_DHT_WEAPONS;
 		}
 		if (G->vr_dht_w >= ternary_77519)
 		{
@@ -633,7 +632,7 @@ void VR_DHT_Frame ()
 			G->vr_dht_k = G->vr_dht_k + 1.0f;
 		}
 		// vr_agt_step = vr_dht_k <= VR_AM_COUNT ? 1 : 5;
-		if (G->vr_dht_k <= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		if (G->vr_dht_k <= qk::VR_AM_COUNT)
 		{
 			ternary_77520 = 1.0f;
 		}
@@ -696,7 +695,7 @@ void VR_DHT_Frame ()
 			if (t > 10.0f)
 			{
 				// VR_AGT_Check("disarmhull hunt: timed out (no hand hull drawn)", FALSE);
-				qc::VR_AGT_Check (qstr::disarmhull_hunt_timed_out_no_hand, G->cVR_OffHand);
+				qc::VR_AGT_Check (qstr::disarmhull_hunt_timed_out_no_hand, 0.0f);
 				// vr_agt_step = 7;
 				G->vr_agt_step = 7.0f;
 			}

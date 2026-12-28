@@ -1,6 +1,7 @@
 // vr_selfshot.cpp -- the game code of QuakeC's vr_selfshot.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_util.h"
 #include "gview/vr_selfshot.h"
@@ -61,12 +62,12 @@ float VR_SelfShot_On (Ent pl)
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = (float)((int)E (pl)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (pl)->flags & (int)qk::FL_CLIENT);
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t4 = !(!(float)((int)E (pl)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
+		t4 = !(!(float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
 	}
 	t0 = t0 && t4;
 	if (QI (t0))
@@ -86,7 +87,7 @@ float VR_SelfShot_Skip (Ent pl, float xHand)
 	mainArm = 48.0f;
 	offArm = 12.0f;
 	// float s = xHand == cVR_MainHand ? mainArm : offArm;
-	if (xHand == G->TRUE_)
+	if (xHand == qk::cVR_MainHand)
 	{
 		ternary = mainArm;
 	}
@@ -96,7 +97,7 @@ float VR_SelfShot_Skip (Ent pl, float xHand)
 	}
 	s = ternary;
 	// if(VRGet2HAiming(pl))
-	if (!((!(float)((int)E (pl)->vrbits0 & (int)G->FL_MONSTER_)) != 0.0f))
+	if (!((!(float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING)) != 0.0f))
 	{
 		// s = mainArm | offArm;
 		s = (float)((int)mainArm | (int)offArm);
@@ -164,7 +165,7 @@ float VR_SelfShot_Segment (Ent pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 			// dprint(sprintf("selfshot: off (option %g, tracked %g, flat %g)\n", cvar_hget(cvarh_vr_selfshot),
 			// VRHandsTracked(pl), VR_FlatPlay(pl)));
 			t0 = qbi::cvar_hget (G->cvarh_vr_selfshot);
-			t4 = !(!(float)((int)E (pl)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
+			t4 = !(!(float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
 			F (OFS_RETURN) = qc::VR_FlatPlay (pl);
 			bi::dprint (bi::sprintf (qstr::selfshot_off_option_g_tracked_g, t0, t4, F (OFS_RETURN)));
 		}
@@ -191,7 +192,7 @@ float VR_SelfShot_Segment (Ent pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 	v1 = qbi::normalize (xTo - xFrom);
 	qc::VR_SelfShot_Note (pl, v0, v1, bi::selfhit_info (0.0f), xHand);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_selfshot.qc:115
@@ -203,7 +204,7 @@ void VR_SelfShot_Pellet (Ent self, float xHand, glm::vec3 xMuzzle, glm::vec3 xSr
 	float from, to, t0;
 	glm::vec3 v0;
 	// if(!(self.flags & FL_CLIENT) || portal_crossings() > 0)
-	t0 = !(float)((int)self->flags & (int)G->FL_CLIENT_);
+	t0 = !(float)((int)self->flags & (int)qk::FL_CLIENT);
 	if (!QI (t0))
 	{
 		t1 = bi::portal_crossings () > 0.0f;
@@ -245,8 +246,8 @@ void VR_SelfShot_Pellet (Ent self, float xHand, glm::vec3 xMuzzle, glm::vec3 xSr
 	// trace_plane_normal = -xDir;
 	G->trace_plane_normal = glm::vec3 (0.0f, 0.0f, 0.0f) - xDir;
 	// trace_startsolid = trace_allsolid = FALSE;
-	G->trace_allsolid = G->cVR_OffHand;
-	G->trace_startsolid = G->cVR_OffHand;
+	G->trace_allsolid = 0.0f;
+	G->trace_startsolid = 0.0f;
 	// };
 }
 
@@ -294,7 +295,7 @@ float VR_SelfShot_Head (Ent xTarget, glm::vec3 xAt)
 	bool t1;
 	// return VR_SelfShot_Live(xTarget) && vr_ss_part == QVR_SS_PART_HEAD && vlen(xAt - vr_ss_at) < 2;
 	t0 = qc::VR_SelfShot_Live (xTarget);
-	t1 = G->vr_ss_part == G->QVR_HS_RIGHT_HIP_HOLSTER_;
+	t1 = G->vr_ss_part == qk::QVR_SS_PART_HEAD;
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
@@ -314,16 +315,16 @@ void VR_SelfShot_Felt (Ent targ, float take, float save)
 	// float hand = -1;
 	hand = -1.0f;
 	// if(vr_ss_part == QVR_SS_PART_OFF_FOREARM || vr_ss_part == QVR_SS_PART_OFF_HAND)
-	if ((G->vr_ss_part == G->VR_ATT_DAGGER_) || (G->vr_ss_part == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+	if ((G->vr_ss_part == qk::QVR_SS_PART_OFF_FOREARM) || (G->vr_ss_part == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
 	{
 		// hand = cVR_OffHand;
-		hand = G->cVR_OffHand;
+		hand = qk::cVR_OffHand;
 		// else if(vr_ss_part == QVR_SS_PART_MAIN_FOREARM || vr_ss_part == QVR_SS_PART_MAIN_HAND)
 	}
-	else if ((G->vr_ss_part == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (G->vr_ss_part == G->AID_LAVA_NAILS_))
+	else if ((G->vr_ss_part == qk::QVR_SS_PART_MAIN_FOREARM) || (G->vr_ss_part == qk::QVR_SS_PART_MAIN_HAND))
 	{
 		// hand = cVR_MainHand;
-		hand = G->TRUE_;
+		hand = qk::cVR_MainHand;
 	}
 	// if(hand < 0)
 	if (hand < 0.0f)

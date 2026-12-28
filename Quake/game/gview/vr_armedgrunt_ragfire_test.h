@@ -13,19 +13,9 @@ struct qgv_vr_armedgrunt_ragfire_test
 	float frametime; // 32
 	int _33[26];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	int _617[6];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[74];
-	float MG3_DEMON_DEATH1_; // 709
-	int _710[14];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[892];
+	int _634[983];
 	float cvarh_vr_agrunt_fall_keep_impact; // 1617
 	int _1618[71];
 	float cvarh_vr_agrunt_ragfire; // 1689

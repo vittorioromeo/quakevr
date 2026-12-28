@@ -1,6 +1,8 @@
 // vr_dmgcredit.cpp -- the game code of QuakeC's vr_dmgcredit.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_weapon_ids.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "gview/vr_dmgcredit.h"
 #include "game_fields.h"
@@ -113,8 +115,8 @@ void VR_DamageCredit_FromHand (Ent xDealer, Ent xShooter, float xHand)
 	const FnFrame frame (fnum::VR_DamageCredit_FromHand);
 	// VR_DamageCredit_SetWeapon(xDealer, VRGetEntWeapon(xShooter, xHand));
 	qc::VR_DamageCredit_SetWeapon (xDealer,
-	                               (E (xShooter)->weapon * (xHand != G->cVR_OffHand)) +
-	                                   (E (xShooter)->weapon2 * (xHand == G->cVR_OffHand)));
+	                               (E (xShooter)->weapon * (xHand != qk::cVR_OffHand)) +
+	                                   (E (xShooter)->weapon2 * (xHand == qk::cVR_OffHand)));
 	// };
 }
 
@@ -133,10 +135,10 @@ float VR_DamageCredit_Accepts (Ent xTarget, Ent xInflictor)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DamageCredit_Accepts);
 	// if(!(xTarget.flags & FL_SPECIFICDAMAGE))
-	if (!QI ((float)((int)E (xTarget)->flags & (int)G->QVR_VRBITS0_HANDSTRACKED_)))
+	if (!QI ((float)((int)E (xTarget)->flags & (int)qk::FL_SPECIFICDAMAGE)))
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return (xInflictor.damage_weapon & xTarget.items) != 0;
 	return (float)((int)E (xInflictor)->damage_weapon & (int)E (xTarget)->items) != 0.0f;

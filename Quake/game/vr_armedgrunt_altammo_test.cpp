@@ -242,7 +242,7 @@ void VR_AGAA_Frame ()
 			const Ent w = qc::VR_AGPT_Weapon (aa.wid,
 			                                  E (g_)->origin + G->v_forward * 40.0f + G->v_right * 24.0f -
 			                                      glm::vec3 (0.0f, 0.0f, 18.0f),
-			                                  G->TRUE_);
+			                                  1.0f);
 			w.set (&qfields::weaponflags, (float)((int)E (w)->weaponflags | kSecondary)); // (as you would drop it)
 			w.set (&qfields::owner, p);
 		}

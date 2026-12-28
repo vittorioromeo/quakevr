@@ -18,26 +18,7 @@ struct qgv_dwell_dw_items
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[5];
-	float FL_ONGROUND_; // 626
-	int _627[7];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[6];
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	int _645[1];
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[28];
-	float SVC_TEMPENTITY_; // 675
-	int _676[4];
+	int _79[601];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

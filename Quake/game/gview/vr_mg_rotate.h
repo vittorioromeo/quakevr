@@ -9,13 +9,7 @@ struct qgv_vr_mg_rotate
 {
 	int _0[28];
 	game::Ent self; // 28
-	int _29[588];
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[16];
-	float AID_PLASMA_; // 636
-	int _637[9855];
+	int _29[10463];
 	game::Fn MG_rotate_object_continuously_tick; // 10492
 	game::Fn MG_rotate_object_tween_tick; // 10493
 	game::Fn MG_rotate_object_continuously_use; // 10494

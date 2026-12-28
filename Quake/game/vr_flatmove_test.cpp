@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_util.h"
 #include "gview/vr_flatmove_test.h"
@@ -77,7 +78,7 @@ float VR_FMT_Ledge (Ent pl, glm::vec3 p, glm::vec3 d)
 	float t0;
 	glm::vec3 back;
 	// traceline(p + '0 0 8', p + '0 0 8' + d * 24, TRUE, pl);
-	bi::traceline (p + glm::vec3 (0.0f, 0.0f, 8.0f), (p + glm::vec3 (0.0f, 0.0f, 8.0f)) + (d * 24.0f), G->TRUE_, pl);
+	bi::traceline (p + glm::vec3 (0.0f, 0.0f, 8.0f), (p + glm::vec3 (0.0f, 0.0f, 8.0f)) + (d * 24.0f), 1.0f, pl);
 	// if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
@@ -85,7 +86,7 @@ float VR_FMT_Ledge (Ent pl, glm::vec3 p, glm::vec3 d)
 		return 0.0f;
 	}
 	// traceline(p + '0 0 32', p + '0 0 32' + d * 24, TRUE, pl);
-	bi::traceline (p + glm::vec3 (0.0f, 0.0f, 32.0f), (p + glm::vec3 (0.0f, 0.0f, 32.0f)) + (d * 24.0f), G->TRUE_, pl);
+	bi::traceline (p + glm::vec3 (0.0f, 0.0f, 32.0f), (p + glm::vec3 (0.0f, 0.0f, 32.0f)) + (d * 24.0f), 1.0f, pl);
 	// if(trace_fraction < 1)
 	if (G->trace_fraction < 1.0f)
 	{
@@ -95,13 +96,13 @@ float VR_FMT_Ledge (Ent pl, glm::vec3 p, glm::vec3 d)
 	// vector back = p - d * 48;
 	back = p - (d * 48.0f);
 	// if(pointcontents(back) != CONTENT_WATER)
-	if (bi::pointcontents (back) != G->CONTENT_WATER_)
+	if (bi::pointcontents (back) != qk::CONTENT_WATER)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// tracebox(back, pl.mins, pl.maxs, p, TRUE, pl);
-	bi::tracebox (back, E (pl)->mins, E (pl)->maxs, p, G->TRUE_, pl);
+	bi::tracebox (back, E (pl)->mins, E (pl)->maxs, p, 1.0f, pl);
 	// return !trace_startsolid && !trace_allsolid && trace_fraction == 1;
 	t0 = (!G->trace_startsolid) && (!G->trace_allsolid);
 	return t0 && (G->trace_fraction == 1.0f);
@@ -115,14 +116,14 @@ void VR_FMT_ScanRow (Ent pl)
 	float x, y, a, t0, t4;
 	glm::vec3 p, d, v0;
 	// float x = vr_fmt_from_x - VR_FMT_SCAN + vr_fmt_n * 16;
-	x = (G->vr_fmt_from.x - G->FL_ONGROUND_) + (G->vr_fmt_n * 16.0f);
+	x = (G->vr_fmt_from.x - qk::VR_FMT_SCAN) + (G->vr_fmt_n * 16.0f);
 	// for(float y = vr_fmt_from_y - VR_FMT_SCAN; y <= vr_fmt_from_y + VR_FMT_SCAN && vr_fmt_found < 8; y += 16)
-	y = G->vr_fmt_from.y - G->FL_ONGROUND_;
+	y = G->vr_fmt_from.y - qk::VR_FMT_SCAN;
 	for (;;)
 	{
 		frame.loop ();
 		t4 = G->vr_fmt_found < 8.0f;
-		if (!((y <= (G->vr_fmt_from.y + G->FL_ONGROUND_)) && t4))
+		if (!((y <= (G->vr_fmt_from.y + qk::VR_FMT_SCAN)) && t4))
 			break;
 		// vector p = [x, y, vr_fmt_from_z];
 		v0.x = x;
@@ -130,10 +131,10 @@ void VR_FMT_ScanRow (Ent pl)
 		v0.z = G->vr_fmt_from.z;
 		p = v0;
 		// if(pointcontents(p + '0 0 4') != CONTENT_WATER || pointcontents(p + '0 0 22') == CONTENT_WATER)
-		t0 = bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 4.0f)) != G->CONTENT_WATER_;
+		t0 = bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 4.0f)) != qk::CONTENT_WATER;
 		if (!QI (t0))
 		{
-			t4 = bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 22.0f)) == G->CONTENT_WATER_;
+			t4 = bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 22.0f)) == qk::CONTENT_WATER;
 		}
 		if (t0 || t4)
 		{
@@ -142,7 +143,7 @@ void VR_FMT_ScanRow (Ent pl)
 		}
 		else
 		{
-			bi::tracebox (p, E (pl)->mins, E (pl)->maxs, p, G->TRUE_, pl);
+			bi::tracebox (p, E (pl)->mins, E (pl)->maxs, p, 1.0f, pl);
 			// if(trace_startsolid || trace_allsolid)
 			if (G->trace_startsolid || G->trace_allsolid)
 			{
@@ -196,13 +197,13 @@ void VR_FMT_DeepRow (Ent pl)
 	float x, y, z, t0, t4;
 	glm::vec3 p, v0;
 	// float x = vr_fmt_from_x - VR_FMT_SCAN + vr_fmt_n * 32;
-	x = (G->vr_fmt_from.x - G->FL_ONGROUND_) + (G->vr_fmt_n * 32.0f);
+	x = (G->vr_fmt_from.x - qk::VR_FMT_SCAN) + (G->vr_fmt_n * 32.0f);
 	// for(float y = vr_fmt_from_y - VR_FMT_SCAN; y <= vr_fmt_from_y + VR_FMT_SCAN && vr_fmt_found < 4; y += 32)
-	y = G->vr_fmt_from.y - G->FL_ONGROUND_;
+	y = G->vr_fmt_from.y - qk::VR_FMT_SCAN;
 	for (;;)
 	{
 		frame.loop ();
-		if (!((y <= (G->vr_fmt_from.y + G->FL_ONGROUND_)) && (G->vr_fmt_found < 4.0f)))
+		if (!((y <= (G->vr_fmt_from.y + qk::VR_FMT_SCAN)) && (G->vr_fmt_found < 4.0f)))
 			break;
 		// for(float z = vr_fmt_from_z - 256; z <= vr_fmt_from_z + 256 && vr_fmt_found < 4; z += 32)
 		z = G->vr_fmt_from.z - 256.0f;
@@ -218,16 +219,16 @@ void VR_FMT_DeepRow (Ent pl)
 			v0.z = z;
 			p = v0;
 			// if(pointcontents(p + '0 0 150') != CONTENT_WATER || pointcontents(p - '0 0 152') != CONTENT_WATER ||
-			t0 = bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 150.0f)) != G->CONTENT_WATER_;
+			t0 = bi::pointcontents (p + glm::vec3 (0.0f, 0.0f, 150.0f)) != qk::CONTENT_WATER;
 			if (!QI (t0))
 			{
-				t4 = bi::pointcontents (p - glm::vec3 (0.0f, 0.0f, 152.0f)) != G->CONTENT_WATER_;
+				t4 = bi::pointcontents (p - glm::vec3 (0.0f, 0.0f, 152.0f)) != qk::CONTENT_WATER;
 			}
 			t0 = t0 || t4;
 			if (!QI (t0))
 			{
 				// pointcontents(p) != CONTENT_WATER)
-				t4 = bi::pointcontents (p) != G->CONTENT_WATER_;
+				t4 = bi::pointcontents (p) != qk::CONTENT_WATER;
 			}
 			if (t0 || t4)
 			{
@@ -236,7 +237,7 @@ void VR_FMT_DeepRow (Ent pl)
 			}
 			else
 			{
-				bi::tracebox (p, E (pl)->mins, E (pl)->maxs, p + glm::vec3 (0.0f, 0.0f, 128.0f), G->TRUE_, pl);
+				bi::tracebox (p, E (pl)->mins, E (pl)->maxs, p + glm::vec3 (0.0f, 0.0f, 128.0f), 1.0f, pl);
 				// if(trace_startsolid || trace_allsolid || trace_fraction < 1)
 				if ((G->trace_startsolid || G->trace_allsolid) || (G->trace_fraction < 1.0f))
 				{
@@ -245,7 +246,7 @@ void VR_FMT_DeepRow (Ent pl)
 				}
 				else
 				{
-					bi::tracebox (p, E (pl)->mins, E (pl)->maxs, p - glm::vec3 (0.0f, 0.0f, 128.0f), G->TRUE_, pl);
+					bi::tracebox (p, E (pl)->mins, E (pl)->maxs, p - glm::vec3 (0.0f, 0.0f, 128.0f), 1.0f, pl);
 					// if(trace_fraction < 1)
 					if (G->trace_fraction < 1.0f)
 					{
@@ -357,7 +358,7 @@ void VR_FlatMoveTest_Frame ()
 		return;
 	}
 	// if(vr_fmt_n > VR_FMT_GIVEUP)
-	if (G->vr_fmt_n > G->VR_FMT_GIVEUP_)
+	if (G->vr_fmt_n > qk::VR_FMT_GIVEUP)
 	{
 		// vlen([p.velocity_x, p.velocity_y, 0]), p.waterlevel, p.origin_z, vr_fmt_jumped));
 		v0.x = E (p)->velocity.x;
@@ -443,7 +444,7 @@ void VR_FlatMoveTest_Frame ()
 	if (ask == 3.0f)
 	{
 		// if(p.flags & FL_WATERJUMP)
-		if ((float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
+		if ((float)((int)E (p)->flags & (int)qk::FL_WATERJUMP) != 0.0f)
 		{
 			// vr_fmt_jumped = 1;
 			G->vr_fmt_jumped = 1.0f;
@@ -452,7 +453,7 @@ void VR_FlatMoveTest_Frame ()
 		t0 = E (p)->waterlevel == 0.0f;
 		if (QI (t0))
 		{
-			t3 = (float)((int)E (p)->flags & (int)G->FL_ONGROUND_);
+			t3 = (float)((int)E (p)->flags & (int)qk::FL_ONGROUND);
 		}
 		if (t0 && t3)
 		{
@@ -534,7 +535,7 @@ void VR_FlatMoveTest_Frame ()
 					at.y = at.y + ternary_77517;
 				}
 				// traceline(at, at + '0 0 99', TRUE, p);
-				bi::traceline (at, at + glm::vec3 (0.0f, 0.0f, 99.0f), G->TRUE_, Ent (p));
+				bi::traceline (at, at + glm::vec3 (0.0f, 0.0f, 99.0f), 1.0f, Ent (p));
 				// roof = min(roof, trace_endpos_z - feet);
 				roof = qbi::min_ (roof, G->trace_endpos.z - feet);
 				// }

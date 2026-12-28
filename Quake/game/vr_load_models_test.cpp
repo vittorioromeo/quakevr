@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/honey.h"
 #include "decls/vr_ad.h"
@@ -155,7 +156,7 @@ float VR_LMTest_Canon (float k)
 		return qc::VR_LMTest_Installed (Str (QI (qc::WeaponIdToModel (G->vr_lm_wid, G->vr_lm_flags).bits ())));
 	}
 	// float row = k - WID_LAST - VR_ADMELEE_LAST;
-	row = (k - 31.0f) - G->IID_WETSUIT_;
+	row = (k - 31.0f) - qk::VR_ADMELEE_LAST;
 	// if(!vr_ad_data || row >= AD_UPGRADES_N)
 	if ((!G->vr_ad_data) || (row >= 3.0f))
 	{
@@ -293,11 +294,11 @@ void VR_LMTest_Put (Ent p, float s)
 		// float hand = s == 0 ? cVR_MainHand : cVR_OffHand;
 		if (s == 0.0f)
 		{
-			ternary = G->TRUE_;
+			ternary = qk::cVR_MainHand;
 		}
 		else
 		{
-			ternary = G->cVR_OffHand;
+			ternary = 0.0f;
 		}
 		hand = ternary;
 		// VRGiveEntWeapon(p, hand, vr_lm_wid, vr_lm_flags, clip);
@@ -308,7 +309,7 @@ void VR_LMTest_Put (Ent p, float s)
 		// VR_Scene_HoldGiven(p, hand); // (held, its grip unpressed: the mock's hands grip nothing)
 		qc::VR_Scene_HoldGiven (p, hand);
 		// if(hand == cVR_MainHand) p.weaponmodel = m; else p.weaponmodel2 = m;
-		if (hand == G->TRUE_)
+		if (hand == qk::cVR_MainHand)
 		{
 			p.set (&qfields::weaponmodel, game::Str (m));
 			// return;
@@ -483,7 +484,7 @@ void VR_LMTest_CheckBatch (Ent p, float b)
 			// b, s, VR_LMTest_ItemName(), want, vr_lm_got_wid, vr_lm_got_model));
 			I (OFS_RETURN) = qc::VR_LMTest_ItemName ().id ();
 			bi::sprintf (qstr::batch_g_slot_g_weapon_s, b, s, F (OFS_RETURN), want, G->vr_lm_got_wid, G->vr_lm_got_model);
-			qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 			// else
 			// vr_test_pass++;
 		}
@@ -505,7 +506,7 @@ void VR_LMTest_Start ()
 	float i;
 	int names;
 	// VR_Test_BeginFlags("loadmodels", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::loadmodels, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::loadmodels, qk::VR_TEST_LOUD);
 	// vr_lm_n = VR_LMTest_Count();
 	G->vr_lm_n = qc::VR_LMTest_Count ();
 	// string names = "";
@@ -531,18 +532,18 @@ void VR_LMTest_Start ()
 	if (G->vr_lm_n < 8.0f)
 	{
 		// VR_Test_Check(FALSE, "fewer weapons than slots");
-		qc::VR_Test_Check (G->cVR_OffHand, qstr::fewer_weapons_than_slots);
+		qc::VR_Test_Check (0.0f, qstr::fewer_weapons_than_slots);
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict ();
 		// return;
 		return;
 	}
 	// vr_lm_active = TRUE;
-	G->vr_lm_active = G->TRUE_;
+	G->vr_lm_active = 1.0f;
 	// vr_lm_batch = -1;
 	G->vr_lm_batch = -1.0f;
 	// vr_lm_wait = FALSE;
-	G->vr_lm_wait = G->cVR_OffHand;
+	G->vr_lm_wait = 0.0f;
 	// vr_lm_frames = 0;
 	G->vr_lm_frames = 0.0f;
 	// };
@@ -590,7 +591,7 @@ void VR_LMTest_Frame ()
 	if (G->vr_lm_batch >= G->vr_lm_n)
 	{
 		// vr_lm_active = FALSE;
-		G->vr_lm_active = G->cVR_OffHand;
+		G->vr_lm_active = 0.0f;
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict ();
 		// return;
@@ -599,7 +600,7 @@ void VR_LMTest_Frame ()
 	// VR_LMTest_SetBatch(p, vr_lm_batch);
 	qc::VR_LMTest_SetBatch (Ent (p), G->vr_lm_batch);
 	// vr_lm_wait = TRUE;
-	G->vr_lm_wait = G->TRUE_;
+	G->vr_lm_wait = 1.0f;
 	// localcmd("save qvr_loadmodels\nload qvr_loadmodels\n");
 	bi::localcmd (qstr::save_qvr_loadmodels_nl_load_qvr);
 	// };

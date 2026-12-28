@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_stealth.h"
 #include "decls/combat.h"
 #include "gview/vr_stealth_test5.h"
@@ -172,7 +173,7 @@ Ent VR_STT5_Find (glm::vec3 at)
 	// float bd = 64;
 	bd = 64.0f;
 	// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
-	e = bi::findflags (G->world, fld::flags, G->FL_MONSTER_).ofs ();
+	e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -189,7 +190,7 @@ Ent VR_STT5_Find (glm::vec3 at)
 			best = e;
 		}
 		// }
-		e = bi::findflags (Ent (e), fld::flags, G->FL_MONSTER_).ofs ();
+		e = bi::findflags (Ent (e), fld::flags, qk::FL_MONSTER).ofs ();
 	}
 	// return best;
 	return Ent (best);
@@ -235,7 +236,7 @@ void VR_STT5_Reset ()
 	// stt2_p.velocity = '0 0 0';
 	G->stt2_p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setorigin(stt2_p, stt5_booth);
-	bi::setorigin (G->stt2_p, G->stt5_booth);
+	bi::setorigin (G->stt2_p, qk::stt5_booth);
 	// sight_entity = world;
 	G->sight_entity = G->world;
 	// sight_entity_time = -100;
@@ -259,7 +260,7 @@ float VR_STT5_State (Ent m)
 	t0 = QI (E (m)->enemy == G->world);
 	if (t0)
 	{
-		t1 = E (m)->stl_state == G->TRUE_;
+		t1 = E (m)->stl_state == qk::STL_ALERT;
 	}
 	if (QF (t0) && t1)
 	{
@@ -361,7 +362,7 @@ void VR_STT5_Frame ()
 		if (t0 || QCPP_ENOT (G->stt5_f))
 		{
 			// VR_STT2_Report("alarm", FALSE, "not on vralert (a grunt missing from its mark)");
-			qc::VR_STT2_Report (qstr::alarm, G->cVR_OffHand, qstr::not_on_vralert_a_grunt_missing);
+			qc::VR_STT2_Report (qstr::alarm, 0.0f, qstr::not_on_vralert_a_grunt_missing);
 			// bprint("stealthtest: alarm done, 1 failed\n");
 			bi::bprint (qstr::stealthtest_alarm_done_1_failed_nl);
 			// VR_STT2_End();
@@ -393,7 +394,7 @@ void VR_STT5_Frame ()
 		else if (G->stt5_scene == 1.0f)
 		{
 			// VR_Stealth_Alert(stt5_v, p.origin, STL_A_GLIMPSE, 0.5, TRUE);
-			qc::VR_Stealth_Alert (G->stt5_v, E (p)->origin, G->MOVETYPE_BOUNCE_, 0.5f, G->TRUE_);
+			qc::VR_Stealth_Alert (G->stt5_v, E (p)->origin, qk::STL_A_GLIMPSE, 0.5f, 1.0f);
 			// else
 			// T_Damage(stt5_v, p, p, stt5_v.health + 100);
 		}

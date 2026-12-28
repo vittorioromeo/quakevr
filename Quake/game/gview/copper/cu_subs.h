@@ -12,22 +12,7 @@ struct qgv_copper_cu_subs
 	float time; // 31
 	int _32[4];
 	float coop; // 36
-	int _37[579];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[4];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[23];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[3647];
-	float VR_MELEE_GUN_BUTT_; // 4304
-	int _4305[43420];
+	int _37[47688];
 	game::Str cu_string_null; // 47725
 	int _47726[211];
 	game::Fn cu_SUB_Null; // 47937

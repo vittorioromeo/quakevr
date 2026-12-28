@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
@@ -125,7 +126,7 @@ void MG_TestFinish (Ent self)
 	t0 = !E (G->MG_test_barrel)->MG_test_tag;
 	if (!QI (t0))
 	{
-		t1 = E (G->MG_test_barrel)->solid == G->cVR_OffHand;
+		t1 = E (G->MG_test_barrel)->solid == qk::SOLID_NOT;
 	}
 	// "barrel ceases blocking after its delayed explosion");
 	qc::MG_TestCheck (float (t0 || t1), qstr::barrel_ceases_blocking_after_its_delayed);
@@ -325,7 +326,7 @@ void MG_TestFrame ()
 		// hazard.model = barrel.model;
 		Ent (hazard).set (&qfields::model, E (barrel)->model);
 		// hazard.spawnflags = FUNC_HURT_START_ON;
-		Ent (hazard).set (&qfields::spawnflags, G->TRUE_);
+		Ent (hazard).set (&qfields::spawnflags, qk::FUNC_HURT_START_ON);
 		// func_hurt();
 		qc::func_hurt (game::self ());
 		// entity player = spawn();
@@ -333,15 +334,15 @@ void MG_TestFrame ()
 		// player.classname = "player";
 		Ent (player).set (&qfields::classname, qstr::player);
 		// player.ishuman = TRUE;
-		Ent (player).set (&qfields::ishuman, G->TRUE_);
+		Ent (player).set (&qfields::ishuman, 1.0f);
 		// player.flags = FL_CLIENT;
-		Ent (player).set (&qfields::flags, G->FL_CLIENT_);
+		Ent (player).set (&qfields::flags, qk::FL_CLIENT);
 		// player.vrbits0 = QVR_VRBITS0_HANDSTRACKED;
-		Ent (player).set (&qfields::vrbits0, G->QVR_VRBITS0_HANDSTRACKED_);
+		Ent (player).set (&qfields::vrbits0, qk::QVR_VRBITS0_HANDSTRACKED);
 		// player.health = 100;
 		Ent (player).set (&qfields::health, 100.0f);
 		// player.takedamage = DAMAGE_YES;
-		Ent (player).set (&qfields::takedamage, G->TRUE_);
+		Ent (player).set (&qfields::takedamage, qk::DAMAGE_YES);
 		// player.origin = p.origin;
 		Ent (player).set (&qfields::origin, E (p)->origin);
 		// player.handpos = (hazard.absmin + hazard.absmax) * 0.5;
@@ -466,7 +467,7 @@ void MG_TestFrame ()
 		// T_Damage(MG_test_barrel, p, p, 25);
 		qc::T_Damage (G->MG_test_barrel, Ent (p), Ent (p), 25.0f);
 		// MG_TestCheck(MG_test_barrel.takedamage == DAMAGE_NO && MG_test_barrel.nextthink > MG_test_barrel.ltime,
-		t0 = E (G->MG_test_barrel)->takedamage == G->cVR_OffHand;
+		t0 = E (G->MG_test_barrel)->takedamage == qk::DAMAGE_NO;
 		if (QI (t0))
 		{
 			t1 = E (G->MG_test_barrel)->nextthink > E (G->MG_test_barrel)->ltime;

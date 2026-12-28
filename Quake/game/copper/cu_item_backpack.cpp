@@ -1,6 +1,7 @@
 // cu_item_backpack.cpp -- the game code of QuakeC's copper/cu_item_backpack.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_item_backpack.h"
@@ -127,7 +128,7 @@ void cu_BackpackTouch ()
 	// cu_bound_ammo(other);
 	qc::cu_bound_ammo (G->other);
 	// cu_armor_give(other, self.armorvalue, 0, cu_FALSE);
-	qc::cu_armor_give (G->other, self->armorvalue, 0.0f, G->cVR_OffHand);
+	qc::cu_armor_give (G->other, self->armorvalue, 0.0f, 0.0f);
 	// sprint (other, "You got ");
 	qc::sprint (G->other, qstr::you_got);
 	// if (self.items && (other.items & self.items) == 0)
@@ -140,7 +141,7 @@ void cu_BackpackTouch ()
 	if (t0 && t1)
 	{
 		// cu_acount = cu_TRUE;
-		cu_acount = G->TRUE_;
+		cu_acount = 1.0f;
 		// other.items |= self.items;
 		t0 = (float)((int)E (G->other)->items | (int)self->items);
 		G->other.set (&qfields::items, t0);
@@ -233,20 +234,20 @@ void cu_BackpackTouch ()
 		if (cu_acount == 2.0f)
 		{
 			// sound(other, cu_CHAN_ITEM, "items/pack.wav", 1, cu_ATTN_NORM);
-			qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_pack_wav, 1.0f, G->TRUE_);
+			qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_pack_wav, 1.0f, qk::ATTN_NORM);
 			// else // only got armor, play armor sound instead
 			// sound(other, cu_CHAN_ITEM, "items/patch.wav", 1, cu_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_patch_wav, 1.0f, G->TRUE_);
+			qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_patch_wav, 1.0f, qk::ATTN_NORM);
 			// else
 			// sound (other, cu_CHAN_ITEM, "weapons/lock4.wav", 1, cu_ATTN_NORM);
 		}
 	}
 	else
 	{
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, G->TRUE_);
+		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
 		// stuffcmd (other, "bf\n");
 	}
 	qc::stuffcmd (G->other, qstr::bf_nl);
@@ -305,44 +306,44 @@ void cu_BackpackAutoTouch ()
 		qc::sprint (G->other, qstr::you_found_a_backpack_nl);
 		// if (other.ammo_shells + self.ammo_shells > cu_MAX_AMMO_SHELLS)
 	}
-	if ((E (G->other)->ammo_shells + self->ammo_shells) > G->VR_SHOVE_MINSPEED_)
+	if ((E (G->other)->ammo_shells + self->ammo_shells) > qk::cu_MAX_AMMO_SHELLS)
 	{
 		// self.armorvalue += other.ammo_shells + self.ammo_shells - cu_MAX_AMMO_SHELLS;
-		t0 = (E (G->other)->ammo_shells + self->ammo_shells) - G->VR_SHOVE_MINSPEED_;
+		t0 = (E (G->other)->ammo_shells + self->ammo_shells) - qk::cu_MAX_AMMO_SHELLS;
 		t0 = self->armorvalue + t0;
 		self.set (&qfields::armorvalue, t0);
 		// self.ammo_shells = cu_MAX_AMMO_SHELLS - other.ammo_shells;
-		self.set (&qfields::ammo_shells, G->VR_SHOVE_MINSPEED_ - E (G->other)->ammo_shells);
+		self.set (&qfields::ammo_shells, qk::cu_MAX_AMMO_SHELLS - E (G->other)->ammo_shells);
 	}
 	// if (other.ammo_nails + self.ammo_nails > cu_MAX_AMMO_NAILS)
-	if ((E (G->other)->ammo_nails + self->ammo_nails) > G->MAX_CHARMER_DISTANCE_)
+	if ((E (G->other)->ammo_nails + self->ammo_nails) > qk::cu_MAX_AMMO_NAILS)
 	{
 		// self.armorvalue += ceil((other.ammo_nails + self.ammo_nails - cu_MAX_AMMO_NAILS) / 2);
 		self.set (&qfields::armorvalue,
 		          self->armorvalue +
-		              qbi::ceil (((E (G->other)->ammo_nails + self->ammo_nails) - G->MAX_CHARMER_DISTANCE_) / 2.0f));
+		              qbi::ceil (((E (G->other)->ammo_nails + self->ammo_nails) - qk::cu_MAX_AMMO_NAILS) / 2.0f));
 		// self.ammo_nails = cu_MAX_AMMO_NAILS - other.ammo_nails;
-		self.set (&qfields::ammo_nails, G->MAX_CHARMER_DISTANCE_ - E (G->other)->ammo_nails);
+		self.set (&qfields::ammo_nails, qk::cu_MAX_AMMO_NAILS - E (G->other)->ammo_nails);
 	}
 	// if (other.ammo_rockets + self.ammo_rockets > cu_MAX_AMMO_ROCKETS)
-	if ((E (G->other)->ammo_rockets + self->ammo_rockets) > G->VR_SHOVE_MINSPEED_)
+	if ((E (G->other)->ammo_rockets + self->ammo_rockets) > qk::cu_MAX_AMMO_ROCKETS)
 	{
 		// self.armorvalue += (other.ammo_rockets + self.ammo_rockets - cu_MAX_AMMO_ROCKETS) * 3;
-		t0 = ((E (G->other)->ammo_rockets + self->ammo_rockets) - G->VR_SHOVE_MINSPEED_) * 3.0f;
+		t0 = ((E (G->other)->ammo_rockets + self->ammo_rockets) - qk::cu_MAX_AMMO_ROCKETS) * 3.0f;
 		t0 = self->armorvalue + t0;
 		self.set (&qfields::armorvalue, t0);
 		// self.ammo_rockets = cu_MAX_AMMO_ROCKETS - other.ammo_rockets;
-		self.set (&qfields::ammo_rockets, G->VR_SHOVE_MINSPEED_ - E (G->other)->ammo_rockets);
+		self.set (&qfields::ammo_rockets, qk::cu_MAX_AMMO_ROCKETS - E (G->other)->ammo_rockets);
 	}
 	// if (other.ammo_cells + self.ammo_cells > cu_MAX_AMMO_CELLS)
-	if ((E (G->other)->ammo_cells + self->ammo_cells) > G->VR_SHOVE_MINSPEED_)
+	if ((E (G->other)->ammo_cells + self->ammo_cells) > qk::cu_MAX_AMMO_CELLS)
 	{
 		// self.armorvalue += (other.ammo_cells + self.ammo_cells - cu_MAX_AMMO_CELLS) * 3;
-		t0 = ((E (G->other)->ammo_cells + self->ammo_cells) - G->VR_SHOVE_MINSPEED_) * 3.0f;
+		t0 = ((E (G->other)->ammo_cells + self->ammo_cells) - qk::cu_MAX_AMMO_CELLS) * 3.0f;
 		t0 = self->armorvalue + t0;
 		self.set (&qfields::armorvalue, t0);
 		// self.ammo_cells = cu_MAX_AMMO_CELLS - other.ammo_cells;
-		self.set (&qfields::ammo_cells, G->VR_SHOVE_MINSPEED_ - E (G->other)->ammo_cells);
+		self.set (&qfields::ammo_cells, qk::cu_MAX_AMMO_CELLS - E (G->other)->ammo_cells);
 	}
 	// self.armorvalue = floor(self.armorvalue / 2);
 	self.set (&qfields::armorvalue, qbi::floor (self->armorvalue / 2.0f));
@@ -465,49 +466,49 @@ void cu_DropBackpack (Ent self)
 		// cu_item.items = self.weapon;
 		Ent (cu_item).set (&qfields::items, self->weapon);
 		// if (cu_item.items == cu_IT_AXE)
-		if (E (cu_item)->items == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
+		if (E (cu_item)->items == qk::IT_AXE)
 		{
 			// cu_item.netname = cu_string_null;
 			Ent (cu_item).set (&qfields::netname, G->cu_string_null);
 			// else if (cu_item.items == cu_IT_SHOTGUN)
 		}
-		else if (E (cu_item)->items == G->TRUE_)
+		else if (E (cu_item)->items == qk::IT_SHOTGUN)
 		{
 			// cu_item.netname = "Shotgun";
 			Ent (cu_item).set (&qfields::netname, qstr::shotgun);
 			// else if (cu_item.items == cu_IT_SUPER_SHOTGUN)
 		}
-		else if (E (cu_item)->items == G->VR_ATT_DAGGER_)
+		else if (E (cu_item)->items == qk::IT_SUPER_SHOTGUN)
 		{
 			// cu_item.netname = "Double-Barrelled Shotgun";
 			Ent (cu_item).set (&qfields::netname, qstr::double_barrelled_shotgun);
 			// else if (cu_item.items == cu_IT_NAILGUN)
 		}
-		else if (E (cu_item)->items == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		else if (E (cu_item)->items == qk::IT_NAILGUN)
 		{
 			// cu_item.netname = "Nailgun";
 			Ent (cu_item).set (&qfields::netname, qstr::nailgun);
 			// else if (cu_item.items == cu_IT_SUPER_NAILGUN)
 		}
-		else if (E (cu_item)->items == G->FL_CLIENT_)
+		else if (E (cu_item)->items == qk::IT_SUPER_NAILGUN)
 		{
 			// cu_item.netname = "Perforator";
 			Ent (cu_item).set (&qfields::netname, qstr::perforator);
 			// else if (cu_item.items == cu_IT_GRENADE_LAUNCHER)
 		}
-		else if (E (cu_item)->items == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
+		else if (E (cu_item)->items == qk::IT_GRENADE_LAUNCHER)
 		{
 			// cu_item.netname = "Grenade Launcher";
 			Ent (cu_item).set (&qfields::netname, qstr::grenade_launcher);
 			// else if (cu_item.items == cu_IT_ROCKET_LAUNCHER)
 		}
-		else if (E (cu_item)->items == G->FL_MONSTER_)
+		else if (E (cu_item)->items == qk::IT_ROCKET_LAUNCHER)
 		{
 			// cu_item.netname = "Rocket Launcher";
 			Ent (cu_item).set (&qfields::netname, qstr::rocket_launcher);
 			// else if (cu_item.items == cu_IT_LIGHTNING)
 		}
-		else if (E (cu_item)->items == G->QVR_VRBITS0_OFFHAND_RELOADING_)
+		else if (E (cu_item)->items == qk::IT_LIGHTNING)
 		{
 			// cu_item.netname = "Thunderbolt";
 			Ent (cu_item).set (&qfields::netname, qstr::thunderbolt);
@@ -544,11 +545,11 @@ void cu_DropBackpack (Ent self)
 	t0 = qbi::random () * 200.0f;
 	QSETF (cu_item, fld::velocity_y, 791617, -100.0f + t0);
 	// cu_item.flags = cu_FL_ITEM;
-	Ent (cu_item).set (&qfields::flags, G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	Ent (cu_item).set (&qfields::flags, qk::FL_ITEM);
 	// cu_item.solid = cu_SOLID_TRIGGER;
-	Ent (cu_item).set (&qfields::solid, G->TRUE_);
+	Ent (cu_item).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// cu_item.movetype = cu_MOVETYPE_TOSS;
-	Ent (cu_item).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (cu_item).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// setmodel (cu_item, "progs/backpack.mdl");
 	bi::setmodel (Ent (cu_item), qstr::progs_backpack_mdl);
 	// setsize (cu_item, '-16 -16 0', '16 16 56');
@@ -556,7 +557,7 @@ void cu_DropBackpack (Ent self)
 	// cu_item.touch = cu_BackpackTouch;
 	Ent (cu_item).set (&qfields::touch, G->cu_BackpackTouch);
 	// if (self.flags & cu_FL_CLIENT)
-	if ((float)((int)self->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)self->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// cu_item.colormap = self.colormap;
 		Ent (cu_item).set (&qfields::colormap, self->colormap);

@@ -16,50 +16,15 @@ struct qgv_ad_ad_mon_spider
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[12];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	float CONTENT_SOLID_; // 649
-	int _650[22];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[51];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[8639];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[8230];
-	float VR_TD_FROM_; // 17595
-	int _17596[2155];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4272];
+	int _634[23390];
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[37];
 	float ad_engine; // 24062
 	int _24063[839];
 	int ad_MODEL_PROJ_SPID; // 24902
-	int _24903[191];
-	float ad_CG_SPIDER; // 25094
-	int _25095[60];
-	float ad_CT_MONSPIDER; // 25155
-	float ad_CT_CACHESPIDER; // 25156
-	float ad_CT_MINIONSPIDER; // 25157
-	int _25158[74];
-	float ad_CT_PROJ_SPID; // 25232
-	int _25233[1421];
+	int _24903[1751];
 	game::Fn ad_SpiderCheckAttack; // 26654
 	int _26655[7027];
 	game::Fn ad_spider_idle1; // 33682

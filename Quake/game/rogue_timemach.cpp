@@ -1,6 +1,7 @@
 // rogue_timemach.cpp -- the game code of QuakeC's rogue_timemach.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -73,7 +74,7 @@ void time_chunk (Ent self)
 	// timeChunk.solid = SOLID_NOT;
 	Ent (timeChunk).set (&qfields::solid, 0.0f);
 	// timeChunk.movetype = MOVETYPE_TOSS;
-	Ent (timeChunk).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (timeChunk).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// makevectors(self.owner.angles);
 	bi::makevectors (E (self->owner)->angles);
 	// setorigin(timeChunk, self.owner.origin + v_forward*84 - v_up * 136);
@@ -87,9 +88,9 @@ void time_chunk (Ent self)
 	v0 = E (self->owner)->angles;
 	Ent (timeChunk).set (&qfields::angles, v0);
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NONE);
-	qc::sound (self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->cVR_OffHand);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NONE);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, timeChunk.origin);
@@ -157,13 +158,13 @@ void time_boom ()
 		}
 		// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NONE);
 	}
-	qc::sound (G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->cVR_OffHand);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NONE);
 	// if(random() < 0.5)
 	t0 = QI (qbi::random () < 0.5f);
 	if (t0)
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, self.origin);
@@ -173,9 +174,9 @@ void time_boom ()
 	}
 	else
 	{
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-		qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+		qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
 		// WriteVec3(MSG_BROADCAST, self.origin);
 		qc::WriteVec3 (to::everyoneLossy (), self->origin);
 		// WriteByte(MSG_BROADCAST, 244);
@@ -209,9 +210,9 @@ void time_fall (Ent self)
 		if (self->origin.z < -20.0f)
 		{
 			// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 			// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
-			qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
+			qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 			// WriteCoord(MSG_BROADCAST, self.origin_x);
 			qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 			// WriteCoord(MSG_BROADCAST, self.origin_y);
@@ -228,7 +229,7 @@ void time_fall (Ent self)
 			if (QI (t0))
 			{
 				// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-				qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+				qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 				// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 				qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// WriteVec3(MSG_BROADCAST, self.origin);
@@ -254,7 +255,7 @@ void time_crash_impl ()
 	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.movetype = MOVETYPE_FLY;
-	self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.velocity = '0 0 -50';
@@ -437,21 +438,21 @@ void item_time_machine (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.health = 1600;
 	self.set (&qfields::health, 1600.0f);
 	// self.takedamage = DAMAGE_YES;
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.view_ofs = '0 0 25';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// self.movetype = MOVETYPE_FLY;
-	self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// setsize(self, '-64 -64 -144', '64 64 0');
 	bi::setsize (self, glm::vec3 (-64.0f, -64.0f, -144.0f), glm::vec3 (64.0f, 64.0f, 0.0f));
 	// self.avelocity = '0 60 0';
 	self.set (&qfields::avelocity, glm::vec3 (0.0f, 60.0f, 0.0f));
 	// self.flags = self.flags | FL_MONSTER;
-	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
 	// self.th_stand = SUB_Null;
 	self.set (&qfields::th_stand, G->SUB_Null);
 	// self.th_walk = SUB_Null;
@@ -500,7 +501,7 @@ void item_time_core (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_FLY;
-	self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.avelocity = '60 60 60';
 	self.set (&qfields::avelocity, glm::vec3 (60.0f, 60.0f, 60.0f));
 	// };

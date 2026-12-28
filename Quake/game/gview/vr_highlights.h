@@ -11,22 +11,9 @@ struct qgv_vr_highlights
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[4211];
+	int _634[4214];
 	float hit_kind; // 4848
 	int _4849[2];
 	float hit_hand; // 4851
@@ -35,13 +22,7 @@ struct qgv_vr_highlights
 	float hit_zone; // 4863
 	int _4864[5];
 	glm::vec3 hit_pelparts; // 4869
-	int _4872[301];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[1129];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[180];
-	float VR_MELEE_POMMEL_SWORD_; // 6484
-	int _6485[11791];
+	int _4872[13404];
 	float vr_hl_kills; // 18276
 	float vr_hl_blast_depth; // 18277
 	game::Str vr_hl_what; // 18278

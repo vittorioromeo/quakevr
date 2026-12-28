@@ -10,29 +10,13 @@ struct qgv_ad_ad_func_plats
 	int _0[28];
 	game::Ent self; // 28
 	game::Ent other; // 29
-	int _30[586];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[9];
+	int _30[603];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[7507];
-	float VR_BAT_MIN_SPEED_; // 8144
-	int _8145[15879];
+	int _634[23390];
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[799];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[523];
-	float ad_CT_FUNCPLAT; // 25348
-	int _25349[143];
+	int _24825[667];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[1998];
 	game::Fn ad_func_plat_hit_bottom; // 27491

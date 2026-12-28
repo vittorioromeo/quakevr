@@ -11,21 +11,7 @@ struct qgv_ad_ad_switchshad
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[4];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[13];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[16];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[4516];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[20157];
-	float ad_CT_FUNCSHADOW; // 25331
-	int _25332[160];
+	int _32[25460];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[522];
 	int ad_shad_str[10]; // 26015

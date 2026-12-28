@@ -14,14 +14,7 @@ struct qgv_vr_armedgrunt_bayonet_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[14];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[805];
+	int _68[1373];
 	float cvarh_scratch1; // 1441
 	float cvarh_scratch2; // 1442
 	int _1443[127];

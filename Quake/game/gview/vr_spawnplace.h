@@ -20,10 +20,7 @@ struct qgv_vr_spawnplace
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[580];
-	glm::vec3 VEC_HULL_MIN_; // 657
-	glm::vec3 VEC_HULL_MAX_; // 660
-	int _663[11042];
+	int _77[11628];
 	glm::vec3 vr_dm_beside_at; // 11705
 };
 

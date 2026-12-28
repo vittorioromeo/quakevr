@@ -15,21 +15,9 @@ struct qgv_vr_attrs_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[9];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[3];
-	float AID_LAVA_NAILS_; // 634
-	int _635[50];
+	int _68[617];
 	float skill; // 685
-	int _686[18];
-	float IID_ANTIGRAV_; // 704
-	int _705[929];
+	int _686[948];
 	float cvarh_vr_agrunt_melee_speed; // 1634
 	int _1635[675];
 	float cvarh_vr_elite_accuracy; // 2310

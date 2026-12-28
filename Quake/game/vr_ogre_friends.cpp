@@ -1,6 +1,7 @@
 // vr_ogre_friends.cpp -- the game code of QuakeC's vr_ogre_friends.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/orig_mon_ogre.h"
 #include "decls/vr_armedgrunt.h"
@@ -84,7 +85,7 @@ Ent VR_Ogre_FriendOnLob (Ent self, float deg)
 			}
 			ternary_77506 = qc::VR_AG_Rotate (vel, glm::vec3 (0.0f, 0.0f, 1.0f), ternary_77509);
 		}
-		qc::VR_AG_ArcBurst (self, self->origin, ternary_77506, G->cVR_OffHand);
+		qc::VR_AG_ArcBurst (self, self->origin, ternary_77506, 0.0f);
 		// if(VR_AI_IsFriend(vr_ag_arc_hit))
 		t0 = qc::VR_AI_IsFriend (self, G->vr_ag_arc_hit) != 0.0f;
 		if (t0)
@@ -178,11 +179,11 @@ float VR_Ogre_FriendHold (Ent self)
 	// self.attack_finished = self.vr_ag_ff_until; // (no shot went: its next try when the step is done, not its next attack's time)
 	self.set (&qfields::attack_finished, self->vr_ag_ff_until);
 	// self.attack_state = AS_SLIDING;
-	self.set (&qfields::attack_state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::attack_state, qk::AS_SLIDING);
 	// self.think = self.th_run;
 	self.set (&qfields::think, self->th_run);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_ogre_friends.qc:76
@@ -198,10 +199,10 @@ void VR_Ogre_FriendStepOver (Ent self)
 	{
 		t1 = G->time >= self->vr_ag_ff_until;
 	}
-	if ((t0 && t1) && self->attack_state == G->VR_ATT_DAGGER_)
+	if ((t0 && t1) && self->attack_state == qk::AS_SLIDING)
 	{
 		// self.attack_state = AS_STRAIGHT;
-		self.set (&qfields::attack_state, G->TRUE_);
+		self.set (&qfields::attack_state, qk::AS_STRAIGHT);
 		// self.vr_ag_ff_until = 0;
 		self.set (&qfields::vr_ag_ff_until, 0.0f);
 	}

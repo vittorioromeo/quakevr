@@ -12,54 +12,9 @@ struct qgv_ad_ad_client_advinfo
 	float time; // 31
 	int _32[4];
 	float coop; // 36
-	int _37[579];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[1];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[1];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _37[596];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[15];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[15];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[15];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[7];
-	float IID_ROCKETS_; // 696
-	int _697[40];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[3182];
-	float VR_MELEE_RELOAD_DOWN_; // 3920
-	int _3921[1252];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[1129];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[176];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[3];
-	float VR_MELEE_POMMEL_SWORD_; // 6484
-	int _6485[2879];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[1704];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[279];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[9410];
-	float VR_BUZZ_FLING_; // 20760
-	int _20761[3132];
+	int _634[23259];
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898
@@ -74,41 +29,7 @@ struct qgv_ad_ad_client_advinfo
 	int ad_MODEL_EMPTY; // 24825
 	int _24826[5];
 	int ad_MODEL_PLAYER; // 24831
-	int _24832[246];
-	float ad_CG_ARMOR; // 25078
-	int _25079[20];
-	float ad_CG_ZOMBIE; // 25099
-	int _25100[165];
-	float ad_CT_UPGRADE_AXE; // 25265
-	int _25266[1];
-	float ad_CT_SHOTGUN; // 25267
-	float ad_CT_SUPER_SHOTGUN; // 25268
-	float ad_CT_UPGRADE_SSG; // 25269
-	float ad_CT_NAILGUN; // 25270
-	float ad_CT_SUPER_NAILGUN; // 25271
-	float ad_CT_GRENADE_LAUNCHER; // 25272
-	float ad_CT_ROCKET_LAUNCHER; // 25273
-	float ad_CT_LIGHTNING; // 25274
-	float ad_CT_UPGRADE_LG; // 25275
-	float ad_CT_ARTSUIT; // 25276
-	float ad_CT_ARTPENT; // 25277
-	float ad_CT_ARTINVS; // 25278
-	float ad_CT_ARTQUAD; // 25279
-	int _25280[31];
-	float ad_CT_AMMOITEMPACK; // 25311
-	float ad_CT_AMMOSHELLS; // 25312
-	float ad_CT_AMMONAILS; // 25313
-	float ad_CT_AMMOROCKETS; // 25314
-	float ad_CT_AMMOCELLS; // 25315
-	int _25316[1];
-	float ad_CT_HEALROT; // 25317
-	float ad_CT_HEALNORM; // 25318
-	float ad_CT_HEALMEGA; // 25319
-	float ad_CT_ARMOR1; // 25320
-	float ad_CT_ARMOR2; // 25321
-	float ad_CT_ARMORINV; // 25322
-	float ad_CT_ARMORITEMPACK; // 25323
-	int _25324[1523];
+	int _24832[2015];
 	game::Ent ad_ammocontrol; // 26847
 	float ad_shellqty[10]; // 26848
 	float ad_nailqty[10]; // 26858

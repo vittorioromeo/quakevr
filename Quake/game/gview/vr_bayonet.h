@@ -11,17 +11,7 @@ struct qgv_vr_bayonet
 	game::Ent world; // 30
 	int _31[40];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[12];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[1];
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[1];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[4878];
+	int _74[5440];
 	game::Fn SUB_Null; // 5514
 	int _5515[8698];
 	game::Fn forcegrabbable_touch; // 14213

@@ -21,33 +21,9 @@ struct qgv_vr_burning
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[539];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[9];
+	int _77[556];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[12];
-	float CONTENT_LAVA_; // 652
-	int _653[1];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[12];
-	float IID_PLASMA_GUN_; // 669
-	int _670[25];
-	float IID_NAILS_; // 695
-	int _696[212];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[1066];
+	int _634[1341];
 	float cvarh_vr_burn_blast; // 1975
 	float cvarh_vr_burn_blast_flesh; // 1976
 	float cvarh_vr_burn_corpse_damage; // 1977
@@ -97,13 +73,7 @@ struct qgv_vr_burning
 	float cvarh_vr_burn_water_douse; // 2021
 	int _2022[1757];
 	float vr_have_lava; // 3779
-	int _3780[458];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[1308];
-	float VR_BURN_ON_YOU_; // 5547
-	int _5548[932];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[2900];
+	int _3780[5601];
 	glm::vec3 vr_fire_spot[256]; // 9381
 	float vr_fire_spot_large[256]; // 10149
 	float vr_fire_spots; // 10405

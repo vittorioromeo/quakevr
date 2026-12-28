@@ -1,6 +1,7 @@
 // cu_dev.cpp -- the game code of QuakeC's copper/cu_dev.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_dev.h"
@@ -158,7 +159,7 @@ void cu_dev_tracetest (Ent self)
 	// cu_org = self.origin + self.view_ofs;
 	cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 2048, cu_FALSE, self);
-	bi::traceline (cu_org, cu_org + (G->v_forward * 2048.0f), G->cVR_OffHand, self);
+	bi::traceline (cu_org, cu_org + (G->v_forward * 2048.0f), 0.0f, self);
 	// cu_bprint3("startpos: ", vtos(cu_org), "\n");
 	qc::cu_bprint3 (qstr::startpos, game::Str (QI (bi::vtos (cu_org).bits ())), qstr::nl);
 	// cu_bprint3("endpos: ", vtos(trace_endpos), "\n");
@@ -209,7 +210,7 @@ void cu_dev_hitpoints ()
 	// cu_zdif = cu_max(0,cu_num_rockets);
 	cu_zdif = qc::cu_max (0.0f, G->cu_num_rockets);
 	// cu_ammo_total += cu_zdif * cu_DEBUG_DMG_PER_ROCKET;
-	G->cu_ammo_total = G->cu_ammo_total + (cu_zdif * G->ad_CT_MISCCAM);
+	G->cu_ammo_total = G->cu_ammo_total + (cu_zdif * qk::cu_DEBUG_DMG_PER_ROCKET);
 	// bprint("\nMonster HP: ");
 	// bprint(ftos(cu_monster_health));
 	// bprint("\nAmmo DP: ");
@@ -244,7 +245,7 @@ void cu_dev_warp (Ent self)
 	// cu_org = self.origin + self.view_ofs;
 	cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 8192, cu_FALSE, self);
-	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), G->cVR_OffHand, self);
+	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), 0.0f, self);
 	// if (trace_fraction < 1.0)
 	if (G->trace_fraction < 1.0f)
 	{
@@ -266,27 +267,27 @@ void cu_dev_serverflags ()
 	// cu_bprint3("SERVER FLAGS:\n========\n  ",ftos(serverflags),"  \n");
 	qc::cu_bprint3 (qstr::server_flags_nl_nl, game::Str (QI (bi::ftos (G->serverflags).bits ())), qstr::nl_3);
 	// if (serverflags & cu_SVFL_EPISODE1) bprint("  episode 1 completed\n");
-	if ((float)((int)G->serverflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)G->serverflags & (int)qk::cu_SVFL_EPISODE1) != 0.0f)
 	{
 		bi::bprint (qstr::episode_1_completed_nl);
 	}
 	// if (serverflags & cu_SVFL_EPISODE2) bprint("  episode 2 completed\n");
-	if ((float)((int)G->serverflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)G->serverflags & (int)qk::cu_SVFL_EPISODE2) != 0.0f)
 	{
 		bi::bprint (qstr::episode_2_completed_nl);
 	}
 	// if (serverflags & cu_SVFL_EPISODE3) bprint("  episode 3 completed\n");
-	if ((float)((int)G->serverflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)G->serverflags & (int)qk::cu_SVFL_EPISODE3) != 0.0f)
 	{
 		bi::bprint (qstr::episode_3_completed_nl);
 	}
 	// if (serverflags & cu_SVFL_EPISODE4) bprint("  episode 4 completed\n");
-	if ((float)((int)G->serverflags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)G->serverflags & (int)qk::cu_SVFL_EPISODE4) != 0.0f)
 	{
 		bi::bprint (qstr::episode_4_completed_nl);
 	}
 	// if ((serverflags & cu_SVFL_ALLEPISODES) == cu_SVFL_ALLEPISODES) bprint("  all of quake completed\n");
-	if ((float)((int)G->serverflags & (int)G->VR_GRAB_AMMO_POUCH_) == G->VR_GRAB_AMMO_POUCH_)
+	if ((float)((int)G->serverflags & (int)qk::cu_SVFL_ALLEPISODES) == qk::cu_SVFL_ALLEPISODES)
 	{
 		bi::bprint (qstr::all_of_quake_completed_nl);
 	}
@@ -317,15 +318,15 @@ void cu_dev_invoke ()
 		// cu_activator = self;
 		G->cu_activator = G->self;
 		// if (trace_ent.flags & cu_FL_CLIENT)
-		if ((float)((int)E (G->trace_ent)->flags & (int)G->FL_CLIENT_) != 0.0f)
+		if ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
 			// sound (trace_ent, cu_CHAN_VOICE, "player/plyrjmp8.wav", 1, cu_ATTN_NORM);
-			qc::sound (G->trace_ent, G->VR_ATT_DAGGER_, qstr::player_plyrjmp8_wav, 1.0f, G->TRUE_);
+			qc::sound (G->trace_ent, qk::CHAN_VOICE, qstr::player_plyrjmp8_wav, 1.0f, qk::ATTN_NORM);
 			// }
 			return;
 		}
 		// else if (trace_ent.flags & cu_FL_MONSTER)
-		if ((float)((int)E (G->trace_ent)->flags & (int)G->FL_MONSTER_) != 0.0f)
+		if ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
 			// cu_monster_kill(trace_ent);
 			qc::cu_monster_kill (G->trace_ent);
@@ -386,7 +387,7 @@ void cu_dev_reveal (Ent self)
 	// cu_org = self.origin + self.view_ofs;
 	cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 8192, cu_FALSE, self);
-	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), G->cVR_OffHand, self);
+	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), 0.0f, self);
 	// if (trace_fraction < 1.0 && trace_ent)
 	if ((G->trace_fraction < 1.0f) && G->trace_ent.bits ())
 	{
@@ -395,12 +396,12 @@ void cu_dev_reveal (Ent self)
 		// eprint(trace_ent);
 		bi::eprint (G->trace_ent);
 		// if (trace_ent.flags & cu_FL_ONGROUND) bprint("  entity is ONGROUND\n");
-		if ((float)((int)E (G->trace_ent)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+		if ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			bi::bprint (qstr::entity_is_onground_nl);
 		}
 		// if (trace_ent.flags & cu_FL_PARTIALGROUND) bprint("  entity is PARTIAL_GROUND\n");
-		if ((float)((int)E (G->trace_ent)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_) != 0.0f)
+		if ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_PARTIALGROUND) != 0.0f)
 		{
 			bi::bprint (qstr::entity_is_partial_ground_nl);
 		}
@@ -540,7 +541,7 @@ void cu_dev_enemychain (Ent self)
 	// cu_org = self.origin + self.view_ofs;
 	cu_org = self->origin + self->view_ofs;
 	// traceline (cu_org, cu_org + v_forward * 8192, cu_FALSE, self);
-	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), G->cVR_OffHand, self);
+	bi::traceline (cu_org, cu_org + (G->v_forward * 8192.0f), 0.0f, self);
 	// cu_i = 0;
 	cu_i = 0.0f;
 	// if (trace_fraction < 1.0 && trace_ent)
@@ -587,7 +588,7 @@ void cu_dev_remaining_monsters ()
 		frame.loop ();
 		cu_mon = bi::nextent (Ent (cu_mon)).ofs ();
 		// if (cu_mon.flags & cu_FL_MONSTER)
-		if ((float)((int)E (cu_mon)->flags & (int)G->FL_MONSTER_) != 0.0f)
+		if ((float)((int)E (cu_mon)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
 			// if (cu_mon.health <= 0 || cu_mon.deadflag ||
 			t1 = E (cu_mon)->deadflag;
@@ -596,7 +597,7 @@ void cu_dev_remaining_monsters ()
 			{
 				// (cu_mon.cu_type == "zombie" && cu_mon.cu_customflags & cu_CFL_RETURNED)) // no returned zombies on nightmare
 				t1 = QCPP_SEQ (E (cu_mon)->cu_type, qstr::zombie) &&
-				     (float)((int)E (cu_mon)->cu_customflags & (int)G->TRUE_);
+				     (float)((int)E (cu_mon)->cu_customflags & (int)qk::cu_CFL_RETURNED);
 			}
 			if (t0 || t1)
 			{
@@ -612,7 +613,7 @@ void cu_dev_remaining_monsters ()
 				// else if (cu_mon.cu_customflags & cu_CFL_SPAWNER)
 			}
 		}
-		else if ((float)((int)E (cu_mon)->cu_customflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+		else if ((float)((int)E (cu_mon)->cu_customflags & (int)qk::cu_CFL_SPAWNER) != 0.0f)
 		{
 			// if (cu_mon.count <= 0) continue;
 			if (E (cu_mon)->count <= 0.0f)
@@ -692,7 +693,7 @@ void cu_dev_add_meatball ()
 	// setmodel(cu_meatball, "progs/player.mdl");
 	bi::setmodel (Ent (cu_meatball), qstr::progs_player_mdl);
 	// setsize(cu_meatball,cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);
-	bi::setsize (Ent (cu_meatball), G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (Ent (cu_meatball), qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// setorigin(cu_meatball,cu_spot.origin);
 	bi::setorigin (Ent (cu_meatball), E (cu_spot)->origin);
 	// cu_meatball.angles = cu_spot.mangle;
@@ -712,7 +713,7 @@ void cu_dev_add_meatball ()
 	// cu_meatball.nextthink = time + 0.1;
 	Ent (cu_meatball).set (&qfields::nextthink, G->time + 0.100000001f);
 	// sound (cu_meatball, cu_CHAN_VOICE, "items/itembk2.wav", 1, cu_ATTN_NONE);
-	qc::sound (Ent (cu_meatball), G->VR_ATT_DAGGER_, qstr::items_itembk2_wav, 1.0f, G->cVR_OffHand);
+	qc::sound (Ent (cu_meatball), qk::CHAN_VOICE, qstr::items_itembk2_wav, 1.0f, qk::ATTN_NONE);
 	// cu_clients += 1;
 	G->cu_clients = G->cu_clients + 1.0f;
 	// cu_clientsAlive += 1;
@@ -737,7 +738,7 @@ void cu_dev_remove_meatball ()
 	if (cu_meatball)
 	{
 		// sound (cu_meatball, cu_CHAN_BODY, "player/tornoff2.wav", 1, cu_ATTN_NONE);
-		qc::sound (Ent (cu_meatball), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_tornoff2_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (Ent (cu_meatball), qk::CHAN_BODY, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_NONE);
 		// remove(cu_meatball);
 		bi::remove (Ent (cu_meatball));
 		// cu_clients -= 1;

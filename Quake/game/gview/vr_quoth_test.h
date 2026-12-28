@@ -18,14 +18,7 @@ struct qgv_vr_quoth_test
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[58];
+	int _74[608];
 	game::Ent activator; // 682
 	int _683[4831];
 	game::Fn SUB_Null; // 5514
@@ -33,9 +26,7 @@ struct qgv_vr_quoth_test
 	game::Fn monster_army; // 19737
 	int _19738[4157];
 	game::Ent ad_activator; // 23895
-	int _23896[1438];
-	float ad_CT_FUNCTOGWALL; // 25334
-	int _25335[2062];
+	int _23896[3501];
 	float vr_twall_monhits; // 27397
 	int _27398[4];
 	float vr_twall_sparks; // 27402

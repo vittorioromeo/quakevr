@@ -1,6 +1,7 @@
 // ad_switchshad.cpp -- the game code of QuakeC's ad/ad_switchshad.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/ad_triggers.h"
 #include "gview/ad/ad_switchshad.h"
@@ -135,7 +136,7 @@ void ad_func_shadow_controller ()
 		t1 = QI (E (E (G->self)->owner)->count + E (G->self)->lip);
 		Ent (E (G->self)->owner).set (&qfields::count, QF (t1));
 		// if (self.owner.count <= ad_SWITCH_ARRAY_OFF) {
-		if (E (E (G->self)->owner)->count <= G->cVR_OffHand)
+		if (E (E (G->self)->owner)->count <= qk::ad_SWITCH_ARRAY_OFF)
 		{
 			// self.owner.count = ad_SWITCH_ARRAY_OFF;
 			Ent (E (G->self)->owner).set (&qfields::count, 0.0f);
@@ -143,10 +144,10 @@ void ad_func_shadow_controller ()
 			game::self ().set (&qfields::state, 0.0f);
 			// else if (self.owner.count >= ad_SWITCH_ARRAY_ON) {
 		}
-		else if (E (E (G->self)->owner)->count >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+		else if (E (E (G->self)->owner)->count >= qk::ad_SWITCH_ARRAY_ON)
 		{
 			// self.owner.count = ad_SWITCH_ARRAY_ON;
-			Ent (E (G->self)->owner).set (&qfields::count, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+			Ent (E (G->self)->owner).set (&qfields::count, qk::ad_SWITCH_ARRAY_ON);
 			// self.state = 0;
 			game::self ().set (&qfields::state, 0.0f);
 		}
@@ -169,7 +170,7 @@ void ad_func_shadow_setup_controller (Ent self)
 	// self.ad_switchfader = spawn();
 	self.set (&qfields::ad_switchfader, bi::spawn ());
 	// self.ad_switchfader.ad_classtype = ad_CT_CONTROL;
-	self->ad_switchfader.set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
+	self->ad_switchfader.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
 	// self.ad_switchfader.owner = self;
 	self->ad_switchfader.set (&qfields::owner, self);
 	// self.ad_switchfader.movetype = ad_MOVETYPE_NONE;
@@ -179,7 +180,7 @@ void ad_func_shadow_setup_controller (Ent self)
 	// setorigin(self.ad_switchfader, self.oldorigin);
 	bi::setorigin (self->ad_switchfader, self->oldorigin);
 	// setsize (self.ad_switchfader, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (self->ad_switchfader, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_switchfader, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.ad_switchfader.state = 0;
 	self->ad_switchfader.set (&qfields::state, 0.0f);
 	// self.ad_switchfader.think = ad_func_shadow_controller;
@@ -196,12 +197,12 @@ void ad_func_shadow_on (Ent self)
 	const FnFrame frame (fnum::ad_func_shadow_on);
 	float t0;
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
 	self.set (&qfields::spawnflags, t0);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// if (self.speed == ad_FALSE) ad_switch_shadow_on();
-	if (self->speed == G->cVR_OffHand)
+	if (self->speed == 0.0f)
 	{
 		qc::ad_switch_shadow_on (self);
 	}
@@ -214,9 +215,9 @@ void ad_func_shadow_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow_off);
 	// self.ad_estate = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// if (self.speed == ad_FALSE) ad_switch_shadow_off();
-	if (self->speed == G->cVR_OffHand)
+	if (self->speed == 0.0f)
 	{
 		qc::ad_switch_shadow_off (self);
 	}
@@ -236,9 +237,9 @@ void ad_func_shadow ()
 		return;
 	}
 	// self.ad_classtype = ad_CT_FUNCSHADOW;
-	game::self ().set (&qfields::ad_classtype, G->ad_CT_FUNCSHADOW);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_FUNCSHADOW);
 	// self.ad_bsporigin = ad_TRUE;
-	game::self ().set (&qfields::ad_bsporigin, G->TRUE_);
+	game::self ().set (&qfields::ad_bsporigin, 1.0f);
 	// self.angles = '0 0 0';
 	game::self ().set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.mdl = self.model;
@@ -254,7 +255,7 @@ void ad_func_shadow ()
 		// dprint("\b[FUNC_SHADOW]\b Missing _switchableshadow entity key!!!\n");
 		bi::dprint (qstr::missing_switchableshadow_entity_key_nl);
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (E (G->self)->oldorigin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->oldorigin, qk::ad_SPNMARK_YELLOW);
 		// setmodel (self, "");
 		bi::setmodel (G->self, qstr::empty);
 		// return;
@@ -267,7 +268,7 @@ void ad_func_shadow ()
 	// setmodel (self, "");
 	bi::setmodel (G->self, qstr::empty);
 	// if (self.spawnflags & ad_FUNC_SHADOW_FADING) {
-	if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_FUNC_SHADOW_FADING) != 0.0f)
 	{
 		// if (self.speed <= 0) self.speed = 1;
 		if (E (G->self)->speed <= 0.0f)
@@ -292,7 +293,7 @@ void ad_func_shadow ()
 	// self.ad_estate_off = ad_func_shadow_off;
 	game::self ().set (&qfields::ad_estate_off, G->ad_func_shadow_off);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_off);
 		// };

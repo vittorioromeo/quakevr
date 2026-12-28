@@ -1,6 +1,7 @@
 // vr_wornpack.cpp -- the game code of QuakeC's vr_wornpack.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/items.h"
@@ -130,7 +131,7 @@ float VR_WP_Scale (Ent pk)
 	float s, ternary, ternary_77502, t0;
 	// float s = VR_AM_KnightBody(pk.vr_ag_kind) ? cvar_hget(cvarh_vr_worn_backpack_knight_scale) :
 	t0 = qc::VR_AM_KnightBody (E (pk)->vr_ag_kind) != 0.0f;
-	if (E (pk)->vr_ag_kind == G->TRUE_) // (VR_AM_ENFORCER: its own pack, enfpack)
+	if (E (pk)->vr_ag_kind == 1.0f) // (VR_AM_ENFORCER: its own pack, enfpack)
 	{
 		ternary = qbi::cvar_hget (G->cvarh_vr_worn_backpack_enforcer_scale);
 	}
@@ -214,7 +215,7 @@ float VR_WP_Place (Ent pk, Ent g_)
 	// pk.velocity = g.velocity;
 	pk.set (&qfields::velocity, E (g_)->velocity);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_wornpack.qc:96
@@ -329,7 +330,7 @@ void VR_WP_Free (Ent pk, glm::vec3 vel)
 	// pk.velocity = vel;
 	pk.set (&qfields::velocity, vel);
 	// pk.flags = pk.flags - (pk.flags & FL_ONGROUND);
-	t0 = QI (E (pk)->flags - (float)((int)E (pk)->flags & (int)G->FL_ONGROUND_));
+	t0 = QI (E (pk)->flags - (float)((int)E (pk)->flags & (int)qk::FL_ONGROUND));
 	pk.set (&qfields::flags, QF (t0));
 	// };
 }
@@ -358,9 +359,9 @@ void VR_WP_Off (Ent pk, Str why)
 	if (QF (g_) && t0)
 	{
 		// ragdollbone(g, '1 0 0', QVR_WORNPACK);
-		bi::ragdollbone (Ent (g_), glm::vec3 (1.0f, 0.0f, 0.0f), G->QVR_WORNPACK_);
+		bi::ragdollbone (Ent (g_), glm::vec3 (1.0f, 0.0f, 0.0f), qk::QVR_WORNPACK);
 		// if(pk.vr_wp_state == VR_WP_WORN)
-		if (E (pk)->vr_wp_state == G->TRUE_)
+		if (E (pk)->vr_wp_state == qk::VR_WP_WORN)
 		{
 			// VR_WP_Lose(pk, g);
 			qc::VR_WP_Lose (pk, Ent (g_));
@@ -384,7 +385,7 @@ void VR_WP_Off (Ent pk, Str why)
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_worn_backpack_volume);
 	F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
 	F (OFS_RETURN) = qbi::min_ (1.0f, F (OFS_RETURN));
-	qc::sound (pk, G->cVR_OffHand, Str (G->VR_WP_RIP_SOUND_), F (OFS_RETURN), G->TRUE_);
+	qc::sound (pk, 0.0f, Str (G->VR_WP_RIP_SOUND_), F (OFS_RETURN), qk::ATTN_NORM);
 	// vr_wp_rips = vr_wp_rips + 1;
 	G->vr_wp_rips = G->vr_wp_rips + 1.0f;
 	// vr_wp_rip_why = why;
@@ -425,7 +426,7 @@ float VR_WP_HandPull (Ent g_, Ent pl, float pnum, float hand)
 	int ternary;
 	glm::vec3 v0;
 	// if(VR_Hand_Thing(pl, hand) != g)
-	if (hand == G->cVR_OffHand)
+	if (hand == qk::cVR_OffHand)
 	{
 		ternary = E (pl)->offhand_held.ofs ();
 	}
@@ -442,7 +443,7 @@ float VR_WP_HandPull (Ent g_, Ent pl, float pnum, float hand)
 	v0.x = 2.0f;
 	v0.y = pnum;
 	v0.z = hand;
-	f = bi::ragdollbone (g_, v0, G->QVR_WORNPACK_);
+	f = bi::ragdollbone (g_, v0, qk::QVR_WORNPACK);
 	// if(f < 0)
 	if (f < 0.0f)
 	{
@@ -453,7 +454,7 @@ float VR_WP_HandPull (Ent g_, Ent pl, float pnum, float hand)
 	v0.x = 3.0f;
 	v0.y = pnum;
 	v0.z = hand;
-	s = bi::ragdollbone (g_, v0, G->QVR_WORNPACK_);
+	s = bi::ragdollbone (g_, v0, qk::QVR_WORNPACK);
 	// if(cvar_hget(cvarh_vr_worn_backpack_debug) >= 2)
 	t0 = qbi::cvar_hget (G->cvarh_vr_worn_backpack_debug) >= 2.0f;
 	if (QI (t0))
@@ -530,7 +531,7 @@ float VR_WP_Lift (Ent pk, Ent g_, Ent, float pnum, float pull, float hands)
 	v0.x = 8.0f;
 	v0.y = pnum;
 	v0.z = 0.0f;
-	held = bi::ragdollbone (g_, v0, G->QVR_WORNPACK_);
+	held = bi::ragdollbone (g_, v0, qk::QVR_WORNPACK);
 	// if(held < 1)
 	if (held < 1.0f)
 	{
@@ -561,7 +562,7 @@ float VR_WP_Lift (Ent pk, Ent g_, Ent, float pnum, float pull, float hands)
 	qc::VR_WP_Log (Str (QI (
 	    bi::sprintf (qstr::pulled_at_0f_n_g_hands, pull, hands, E (g_)->classname.bits (), ternary_77508, held).bits ())));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_wornpack.qc:264
@@ -585,7 +586,7 @@ void VR_WP_Pull (Ent pk, Ent g_, Ent pl, float pnum, float pull, float hands)
 		    Str (QI (bi::sprintf (qstr::held_3f_s_pull_0f_n, G->time - E (pk)->vr_wp_hold_at, pull, hands).bits ())));
 	}
 	// if(time - pk.vr_wp_hold_at < VR_WP_PULL_SETTLE)
-	if ((G->time - E (pk)->vr_wp_hold_at) < G->VR_COUNTER_PULSE_EVERY_)
+	if ((G->time - E (pk)->vr_wp_hold_at) < qk::VR_WP_PULL_SETTLE)
 	{
 		// return;
 		return;
@@ -631,15 +632,15 @@ void VR_WP_Pulls (Ent pk, Ent g_)
 		if (QCPP_SEQ (E (pl)->classname, qstr::player))
 		{
 			// float pm = VR_WP_HandPull(g, pl, pnum, cVR_MainHand);
-			pm = qc::VR_WP_HandPull (g_, Ent (pl), pnum, G->TRUE_);
+			pm = qc::VR_WP_HandPull (g_, Ent (pl), pnum, qk::cVR_MainHand);
 			// float po = VR_WP_HandPull(g, pl, pnum, cVR_OffHand);
-			po = qc::VR_WP_HandPull (g_, Ent (pl), pnum, G->cVR_OffHand);
+			po = qc::VR_WP_HandPull (g_, Ent (pl), pnum, qk::cVR_OffHand);
 			// if(pm >= 0 || po >= 0)
 			t1 = QI (po >= 0.0f);
 			if ((pm >= 0.0f) || QF (t1))
 			{
 				// held = TRUE;
-				held = G->TRUE_;
+				held = 1.0f;
 				// float hands = (pm >= 0) + (po >= 0);
 				t1 = QI (po >= 0.0f);
 				hands = (pm >= 0.0f) + QF (t1);
@@ -712,19 +713,19 @@ void VR_WP_Tug (Ent pk, Ent g_)
 			// float sm = ragdollbone(g, [5, pnum, cVR_MainHand], QVR_WORNPACK);
 			v0.x = 5.0f;
 			v0.y = pnum;
-			v0.z = G->TRUE_;
-			sm = bi::ragdollbone (g_, v0, G->QVR_WORNPACK_);
+			v0.z = qk::cVR_MainHand;
+			sm = bi::ragdollbone (g_, v0, qk::QVR_WORNPACK);
 			// float so = ragdollbone(g, [5, pnum, cVR_OffHand], QVR_WORNPACK);
 			v0.x = 5.0f;
 			v0.y = pnum;
-			v0.z = G->cVR_OffHand;
-			so = bi::ragdollbone (g_, v0, G->QVR_WORNPACK_);
+			v0.z = qk::cVR_OffHand;
+			so = bi::ragdollbone (g_, v0, qk::QVR_WORNPACK);
 			// if(sm >= 0 || so >= 0)
 			t1 = QI (so >= 0.0f);
 			if ((sm >= 0.0f) || QF (t1))
 			{
 				// held = TRUE;
-				held = G->TRUE_;
+				held = 1.0f;
 				// float hands = (sm >= 0) + (so >= 0);
 				t1 = QI (so >= 0.0f);
 				hands = (sm >= 0.0f) + QF (t1);
@@ -786,13 +787,13 @@ void VR_WP_Dead (Ent pk)
 	const FnFrame frame (fnum::VR_WP_Dead);
 	glm::vec3 mn, mx;
 	// if(pk.vr_wp_state != VR_WP_WORN)
-	if (E (pk)->vr_wp_state != G->TRUE_)
+	if (E (pk)->vr_wp_state != qk::VR_WP_WORN)
 	{
 		// return;
 		return;
 	}
 	// pk.vr_wp_state = VR_WP_DEAD;
-	pk.set (&qfields::vr_wp_state, G->VR_ATT_DAGGER_);
+	pk.set (&qfields::vr_wp_state, qk::VR_WP_DEAD);
 	// vector mn = pk.mins;
 	mn = E (pk)->mins;
 	// vector mx = pk.maxs;
@@ -890,7 +891,7 @@ void VR_AG_RemoveWith (Ent e)
 			if (E (w)->weapon == 14.0f)
 			{
 				// sound(w, CHAN_WEAPON, "misc/null.wav", 1, ATTN_NORM); // (its engine's loop)
-				qc::sound (Ent (w), G->TRUE_, qstr::misc_null_wav, 1.0f, G->TRUE_);
+				qc::sound (Ent (w), qk::CHAN_WEAPON, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
 			}
 			// w.weaponinst = world;
 			Ent (w).set (&qfields::weaponinst, G->world);
@@ -1001,7 +1002,7 @@ void VR_WP_Think (Ent self)
 			if (QF (g_) && t0)
 			{
 				// ragdollbone(g, '1 0 0', QVR_WORNPACK);
-				bi::ragdollbone (Ent (g_), glm::vec3 (1.0f, 0.0f, 0.0f), G->QVR_WORNPACK_);
+				bi::ragdollbone (Ent (g_), glm::vec3 (1.0f, 0.0f, 0.0f), qk::QVR_WORNPACK);
 				// g.vr_wp_worn = 0;
 				Ent (g_).set (&qfields::vr_wp_worn, 0.0f);
 				// g.vr_wp_pack = world;
@@ -1041,7 +1042,7 @@ void VR_WP_Think (Ent self)
 		return;
 	}
 	// if(g.health <= 0 && pk.vr_wp_state == VR_WP_WORN)
-	if (E (g_)->health <= 0.0f && E (pk)->vr_wp_state == G->TRUE_)
+	if (E (g_)->health <= 0.0f && E (pk)->vr_wp_state == qk::VR_WP_WORN)
 	{
 		// VR_WP_Dead(pk); // (its loot counted as it drops it: VR_WP_DeathLoot)
 		qc::VR_WP_Dead (Ent (pk));
@@ -1067,7 +1068,7 @@ void VR_WP_Think (Ent self)
 	t0 = lodNear > 0.0f;
 	if (QI (t0))
 	{
-		t1 = E (pk)->vr_wp_state == G->TRUE_;
+		t1 = E (pk)->vr_wp_state == qk::VR_WP_WORN;
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -1116,7 +1117,7 @@ void VR_WP_Think (Ent self)
 		return;
 	}
 	// else if(pk.vr_wp_state == VR_WP_WORN && g.health > 0)
-	if (E (pk)->vr_wp_state == G->TRUE_ && E (g_)->health > 0.0f)
+	if (E (pk)->vr_wp_state == qk::VR_WP_WORN && E (g_)->health > 0.0f)
 	{
 		// VR_WP_Tug(pk, g);
 		qc::VR_WP_Tug (Ent (pk), Ent (g_));
@@ -1196,7 +1197,7 @@ float VR_WP_Packless (Ent e)
 Str VR_WP_Model (float kind)
 {
 	QCPP_VM ();
-	return kind == G->TRUE_ ? Str::engine ("progs/vrenfpack.mdl") : Str (qstr::progs_backpack_mdl); // (VR_AM_ENFORCER)
+	return kind == 1.0f ? Str::engine ("progs/vrenfpack.mdl") : Str (qstr::progs_backpack_mdl); // (VR_AM_ENFORCER)
 }
 
 // vr_wornpack.qc:539
@@ -1251,7 +1252,7 @@ void VR_WP_Spawn (Ent e)
 	// pk.vr_wp_wearer = e;
 	Ent (pk).set (&qfields::vr_wp_wearer, e);
 	// pk.vr_wp_state = VR_WP_WORN;
-	Ent (pk).set (&qfields::vr_wp_state, G->TRUE_);
+	Ent (pk).set (&qfields::vr_wp_state, qk::VR_WP_WORN);
 	// pk.think = VR_WP_Think;
 	Ent (pk).set (&qfields::think, G->VR_WP_Think);
 	// pk.nextthink = time;
@@ -1281,9 +1282,9 @@ void item_vr_enfpack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_vr_enfpack);
-	const Str model = qc::VR_WP_Model (G->TRUE_); // (VR_AM_ENFORCER)
+	const Str model = qc::VR_WP_Model (1.0f); // (VR_AM_ENFORCER)
 	bi::precache_model (model);
-	self.set (&qfields::vr_ag_kind, G->TRUE_); // (VR_WP_Scale: the enforcer pack's scale)
+	self.set (&qfields::vr_ag_kind, 1.0f); // (VR_WP_Scale: the enforcer pack's scale)
 	const float s = qc::VR_WP_Scale (self);
 	qc::Backpack_Setup (self, s);
 	bi::setmodel (self, model);
@@ -1292,7 +1293,7 @@ void item_vr_enfpack (Ent self)
 	self.set (&qfields::netname, qstr::backpack);
 	self.set (&qfields::think2, G->SUB_Null);
 	self.set (&qfields::nextthink2, 0.0f);
-	qc::VR_AM_Row (G->TRUE_); // (the loot an enforcer's pack holds: VR_WP_Stock's)
+	qc::VR_AM_Row (1.0f); // (the loot an enforcer's pack holds: VR_WP_Stock's)
 	qc::VR_AmmoUtil_SetAmmoCountByAmmoId (self, G->vr_am_loot_aid, G->vr_am_loot_n);
 }
 
@@ -1349,7 +1350,7 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	t0 = QCPP_ENOT (pk) || t1;
 	if (!QI (t0))
 	{
-		t1 = E (pk)->vr_wp_state != G->TRUE_;
+		t1 = E (pk)->vr_wp_state != qk::VR_WP_WORN;
 	}
 	t0 = (t0 || t1) || E (pk)->vr_wp_wearer != targ;
 	t0 = t0 || (inflictor == G->world);
@@ -1377,7 +1378,7 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	// float d = 0;
 	d = 0.0f;
 	// if(hit_kind == QVR_HITKIND_SPLASH)
-	if (G->hit_kind == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (G->hit_kind == qk::QVR_HITKIND_SPLASH)
 	{
 		// share = min(1, max(0, cvar_hget(cvarh_vr_worn_backpack_pool_blast)));
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_worn_backpack_pool_blast);
@@ -1410,14 +1411,14 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 				return;
 			}
 			// d = ragdollbone(targ, vr_hr_at, QVR_WORNPACK_AT);
-			d = bi::ragdollbone (targ, G->vr_hr_at, G->QVR_WORNPACK_AT_);
+			d = bi::ragdollbone (targ, G->vr_hr_at, qk::QVR_WORNPACK_AT);
 			// if(d < 0 || d > (hit_kind == QVR_HITKIND_SHOT ? VR_WP_SHOT_REACH : VR_WP_HIT_REACH))
 			t0 = d < 0.0f;
 			if (!QI (t0))
 			{
-				if (G->hit_kind == G->AID_LAVA_NAILS_)
+				if (G->hit_kind == qk::QVR_HITKIND_SHOT)
 				{
-					ternary = G->VR_MELEE_RELOAD_FROM_;
+					ternary = qk::VR_WP_SHOT_REACH;
 				}
 				else
 				{
@@ -1448,7 +1449,7 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	qc::VR_WP_Log (Str (
 	    QI (bi::sprintf (qstr::s_on_its_pack_1f_units, kind, d, G->vr_wp_hit_counted, E (pk)->vr_wp_dmg, pool).bits ())));
 	// if((attacker.flags & FL_CLIENT) && targ.enemy == world && targ.health > 0 && (targ.th_run || VR_Stealth_AD(targ)))
-	t0 = (float)((int)E (attacker)->flags & (int)G->FL_CLIENT_);
+	t0 = (float)((int)E (attacker)->flags & (int)qk::FL_CLIENT);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -1600,7 +1601,7 @@ void VR_WP_Taken (Ent e)
 	// e.nextthink2 = time + 120;
 	e.set (&qfields::nextthink2, G->time + 120.0f);
 	// e.movetype = MOVETYPE_TOSS;
-	e.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	e.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// e.vr_rigid = 1;
 	e.set (&qfields::vr_rigid, 1.0f);
 	// };
@@ -1616,18 +1617,18 @@ float VR_WP_HandOnPack (Ent m, Ent pl, float hand)
 	// entity pk = m.vr_wp_pack;
 	pk = E (m)->vr_wp_pack.ofs ();
 	// if(!pk || pk.vr_wp_state != VR_WP_DEAD)
-	if (QCPP_ENOT (pk) || E (pk)->vr_wp_state != G->VR_ATT_DAGGER_)
+	if (QCPP_ENOT (pk) || E (pk)->vr_wp_state != qk::VR_WP_DEAD)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// float d = ragdollbone(m, VRGetEntHandPos(pl, hand), QVR_WORNPACK_AT);
 	d = bi::ragdollbone (m,
-	                     (E (pl)->handpos * float (hand != G->cVR_OffHand)) +
-	                         (E (pl)->offhandpos * float (hand == G->cVR_OffHand)),
-	                     G->QVR_WORNPACK_AT_);
+	                     (E (pl)->handpos * float (hand != qk::cVR_OffHand)) +
+	                         (E (pl)->offhandpos * float (hand == qk::cVR_OffHand)),
+	                     qk::QVR_WORNPACK_AT);
 	// return d >= 0 && d <= VR_WP_HAND_REACH;
-	return (d >= 0.0f) && (d <= G->VR_AGP_SAW_REACH_R_);
+	return (d >= 0.0f) && (d <= qk::VR_WP_HAND_REACH);
 }
 
 // vr_wornpack.qc:723
@@ -1661,7 +1662,7 @@ float VR_WP_DeathLoot (Ent self)
 		qc::VR_WP_Dead (Ent (pk));
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 } // namespace qc
 

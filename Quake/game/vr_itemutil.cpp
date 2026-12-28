@@ -1,6 +1,7 @@
 // vr_itemutil.cpp -- the game code of QuakeC's vr_itemutil.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_util.h"
 #include "gview/vr_itemutil.h"
@@ -89,7 +90,7 @@ float VR_ItemUtil_Impl_ItemIdToFlag (float xItemId)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_Impl_ItemIdToFlag);
 	// if(xItemId < IID_ARMOR1 || xItemId > IID_LAST)
-	if ((xItemId < G->TRUE_) || (xItemId > G->IID_LAST_))
+	if ((xItemId < qk::IID_ARMOR1) || (xItemId > qk::IID_LAST))
 	{
 		// VR_ItemUtil_Impl_PrintInvalidItemId("VR_ItemUtil_Impl_ItemIdToFlag", xItemId);
 		qc::VR_ItemUtil_Impl_PrintInvalidItemId (qstr::vr_itemutil_impl_itemidtoflag, xItemId);
@@ -106,7 +107,7 @@ float VR_ItemUtil_ItemIdToItemCategory (float xItemId)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_ItemIdToItemCategory);
 	// if(xItemId < IID_ARMOR1 || xItemId > IID_LAST)
-	if ((xItemId < G->TRUE_) || (xItemId > G->IID_LAST_))
+	if ((xItemId < qk::IID_ARMOR1) || (xItemId > qk::IID_LAST))
 	{
 		// VR_ItemUtil_Impl_PrintInvalidItemId("VR_ItemUtil_ItemIdToItemCategory", xItemId);
 		qc::VR_ItemUtil_Impl_PrintInvalidItemId (qstr::vr_itemutil_itemidtoitemcategory, xItemId);
@@ -134,13 +135,13 @@ float VR_ItemUtil_EntHasItem (Ent xEnt, float xItemId)
 	// itemFlag = VR_ItemUtil_Impl_ItemIdToFlag(xItemId);
 	itemFlag = qc::VR_ItemUtil_Impl_ItemIdToFlag (xItemId);
 	// if(itemCategory == IID_CATEGORY_ITEMS)
-	if (itemCategory == G->TRUE_)
+	if (itemCategory == qk::IID_CATEGORY_ITEMS)
 	{
 		// return VRHasBit(xEnt.items, itemFlag);
 		return !(!(float)((int)E (xEnt)->items & (int)itemFlag));
 	}
 	// if(itemCategory == IID_CATEGORY_HIPNOTIC_ITEMS)
-	if (itemCategory == G->VR_ATT_DAGGER_)
+	if (itemCategory == qk::IID_CATEGORY_HIPNOTIC_ITEMS)
 	{
 		// return VRHasBit(xEnt.hipnotic_items, itemFlag);
 		return !(!(float)((int)E (xEnt)->hipnotic_items & (int)itemFlag));
@@ -178,7 +179,7 @@ void VR_ItemUtil_EntSetItem (Ent xEnt, float xItemId, float xOwned)
 	// itemFlag = VR_ItemUtil_Impl_ItemIdToFlag(xItemId);
 	itemFlag = qc::VR_ItemUtil_Impl_ItemIdToFlag (xItemId);
 	// if(itemCategory == IID_CATEGORY_ITEMS)
-	if (itemCategory == G->TRUE_)
+	if (itemCategory == qk::IID_CATEGORY_ITEMS)
 	{
 		// xEnt.items = VRSetBit(xEnt.items, itemFlag, xOwned);
 		xEnt.set (&qfields::items, qc::VRSetBit (E (xEnt)->items, itemFlag, xOwned));
@@ -186,7 +187,7 @@ void VR_ItemUtil_EntSetItem (Ent xEnt, float xItemId, float xOwned)
 		return;
 	}
 	// if(itemCategory == IID_CATEGORY_HIPNOTIC_ITEMS)
-	if (itemCategory == G->VR_ATT_DAGGER_)
+	if (itemCategory == qk::IID_CATEGORY_HIPNOTIC_ITEMS)
 	{
 		// xEnt.hipnotic_items = VRSetBit(xEnt.hipnotic_items, itemFlag, xOwned);
 		xEnt.set (&qfields::hipnotic_items, qc::VRSetBit (E (xEnt)->hipnotic_items, itemFlag, xOwned));
@@ -212,7 +213,7 @@ void VR_ItemUtil_EntAddItem (Ent xEnt, float xItemId)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_EntAddItem);
 	// VR_ItemUtil_EntSetItem(xEnt, xItemId, TRUE);
-	qc::VR_ItemUtil_EntSetItem (xEnt, xItemId, G->TRUE_);
+	qc::VR_ItemUtil_EntSetItem (xEnt, xItemId, 1.0f);
 	// }
 }
 
@@ -222,7 +223,7 @@ void VR_ItemUtil_EntDelItem (Ent xEnt, float xItemId)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_EntDelItem);
 	// VR_ItemUtil_EntSetItem(xEnt, xItemId, FALSE);
-	qc::VR_ItemUtil_EntSetItem (xEnt, xItemId, G->cVR_OffHand);
+	qc::VR_ItemUtil_EntSetItem (xEnt, xItemId, 0.0f);
 	// }
 }
 

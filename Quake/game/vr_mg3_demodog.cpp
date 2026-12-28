@@ -1,6 +1,7 @@
 // vr_mg3_demodog.cpp -- the game code of QuakeC's vr_mg3_demodog.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -109,9 +110,9 @@ void MG3_DemoGrenadeExplode ()
 	// T_RadiusDamage(self, self.owner, self.dmg, world);
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg, G->world);
 	// sound(self, CHAN_VOICE, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NORM);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
@@ -141,7 +142,7 @@ void MG3_DemoGrenadeTouch ()
 		return;
 	}
 	// if(other.takedamage == DAMAGE_AIM)
-	if (E (G->other)->takedamage == G->VR_ATT_DAGGER_)
+	if (E (G->other)->takedamage == qk::DAMAGE_AIM)
 	{
 		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin (game::self (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 0.0f);
@@ -151,7 +152,7 @@ void MG3_DemoGrenadeTouch ()
 		return;
 	}
 	// sound(self, CHAN_VOICE, "weapons/bounce.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::weapons_bounce_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_bounce_wav, 1.0f, qk::ATTN_NORM);
 	// if(self.velocity == '0 0 0')
 	if (qveq (E (G->self)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -191,15 +192,15 @@ void MG3_DemoDog_Grenade (Ent self, float xUp)
 	// v = v + v_forward * 100;
 	v = v + (G->v_forward * 100.0f);
 	// sound(self, CHAN_WEAPON, "weapons/grenade.wav", 1, ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::weapons_grenade_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_grenade_wav, 1.0f, qk::ATTN_NORM);
 	// entity g = spawn();
 	g_ = bi::spawn ().ofs ();
 	// g.owner = self;
 	Ent (g_).set (&qfields::owner, self);
 	// g.movetype = MOVETYPE_BOUNCE;
-	Ent (g_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// g.solid = SOLID_BBOX;
-	Ent (g_).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (g_).set (&qfields::solid, qk::SOLID_BBOX);
 	// g.classname = "grenade";
 	Ent (g_).set (&qfields::classname, qstr::grenade);
 	// g.dmg = 60;
@@ -226,7 +227,7 @@ void MG3_DemoDog_Grenade (Ent self, float xUp)
 	// setorigin(g, self.origin);
 	bi::setorigin (Ent (g_), self->origin);
 	// VR_Grenade_Make(g, MG3_DemoGrenadeExplode, fuse, FALSE); // (a physics object you can catch: vr_grenade_catch)
-	qc::VR_Grenade_Make (Ent (g_), G->MG3_DemoGrenadeExplode, fuse, G->cVR_OffHand);
+	qc::VR_Grenade_Make (Ent (g_), G->MG3_DemoGrenadeExplode, fuse, 0.0f);
 	// vr_mg3_demo_grenades = vr_mg3_demo_grenades + 1;
 	G->vr_mg3_demo_grenades = G->vr_mg3_demo_grenades + 1.0f;
 	// };
@@ -239,19 +240,19 @@ void MG3_DemoDog_Die (Ent self)
 	const FnFrame frame (fnum::MG3_DemoDog_Die);
 	float t0;
 	// MG3_DemoDog_Grenade(FALSE);
-	qc::MG3_DemoDog_Grenade (self, G->cVR_OffHand);
+	qc::MG3_DemoDog_Grenade (self, 0.0f);
 	// MG3_DemoDog_Grenade(FALSE);
-	qc::MG3_DemoDog_Grenade (self, G->cVR_OffHand);
+	qc::MG3_DemoDog_Grenade (self, 0.0f);
 	// MG3_DemoDog_Grenade(FALSE);
-	qc::MG3_DemoDog_Grenade (self, G->cVR_OffHand);
+	qc::MG3_DemoDog_Grenade (self, 0.0f);
 	// if(skill > 2 && random() > 0.7)
 	if (G->skill > 2.0f && qbi::random () > 0.699999988f)
 	{
 		// MG3_DemoDog_Grenade(TRUE);
-		qc::MG3_DemoDog_Grenade (self, G->TRUE_);
+		qc::MG3_DemoDog_Grenade (self, 1.0f);
 	}
 	// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 	// if(self.vr_headless || self.vr_limbcut)
 	t0 = self->vr_headless;
 	if (t0 || self->vr_limbcut)
@@ -282,10 +283,10 @@ float MG3_DemoDog_LeapHit ()
 	float t1 = F (86367); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(self.vr_mg3_mon != MG3_MON_DEMODOG || !(other.flags & FL_CLIENT) || self.health <= 0)
-	t0 = E (G->self)->vr_mg3_mon != G->VR_ATT_DAGGER_;
+	t0 = E (G->self)->vr_mg3_mon != qk::MG3_MON_DEMODOG;
 	if (!QI (t0))
 	{
-		t1 = !(float)((int)E (G->other)->flags & (int)G->FL_CLIENT_);
+		t1 = !(float)((int)E (G->other)->flags & (int)qk::FL_CLIENT);
 	}
 	if ((t0 || t1) || E (G->self)->health <= 0.0f)
 	{
@@ -295,7 +296,7 @@ float MG3_DemoDog_LeapHit ()
 	// T_Damage(self, other, other, 200);
 	qc::T_Damage (G->self, G->other, G->other, 200.0f);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 /*QUAKED monster_demodog (1 0 0) (-32 -32 -24) (32 32 40) Ambush
@@ -319,7 +320,7 @@ void monster_demodog (Ent self)
 	// MG3_DemoDog_Precache();
 	qc::MG3_DemoDog_Precache ();
 	// self.vr_mg3_mon = MG3_MON_DEMODOG;
-	self.set (&qfields::vr_mg3_mon, G->VR_ATT_DAGGER_);
+	self.set (&qfields::vr_mg3_mon, qk::MG3_MON_DEMODOG);
 	// self.classname = "monster_dog";
 	self.set (&qfields::classname, qstr::monster_dog);
 	// monster_dog();

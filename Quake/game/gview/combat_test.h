@@ -9,11 +9,7 @@ struct qgv_combat_test
 {
 	int _0[30];
 	game::Ent world; // 30
-	int _31[591];
-	float FL_MONSTER_; // 622
-	int _623[11];
-	float AID_LAVA_NAILS_; // 634
-	int _635[3014];
+	int _31[3618];
 	float cvarh_vr_test_hurt; // 3649
 	float cvarh_vr_test_kill; // 3650
 	int _3651[1210];

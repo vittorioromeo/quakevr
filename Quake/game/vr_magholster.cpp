@@ -1,6 +1,7 @@
 // vr_magholster.cpp -- the game code of QuakeC's vr_magholster.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/vr_grapple.h"
@@ -228,7 +229,7 @@ void VR_MagHolster_DrawSound (Ent ent, float, float hs, Ent inst)
 		return;
 	}
 	// VR_SoundVaried(ent, CHAN_AUTO, "vr/magholster_draw.wav", dv, ATTN_NORM);
-	qc::VR_SoundVaried (ent, G->cVR_OffHand, qstr::vr_magholster_draw_wav, dv, G->TRUE_);
+	qc::VR_SoundVaried (ent, qk::CHAN_AUTO, qstr::vr_magholster_draw_wav, dv, qk::ATTN_NORM);
 	// dprint(sprintf("magholster: weapon %g drawn from holster %g: the chain's sound\n", inst.wi_uid, s));
 	bi::dprint (bi::sprintf (qstr::magholster_weapon_g_drawn_from_holster, E (inst)->wi_uid, s));
 	// };
@@ -410,7 +411,7 @@ float VR_MagHolster_Resting (Ent e)
 	if (QI (t0))
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// In a liquid (GitHub #87, 2026-12-09/10: chained weapons never came back from water). A dropped weapon floats
 	// (Box3D: about 60% under), bobbing, its origin often just over the surface (SV_CheckWaterTransition: waterlevel
@@ -423,7 +424,7 @@ float VR_MagHolster_Resting (Ent e)
 	{
 		const float m2u = qc::VRMetersToUnits ();
 		const float under = bi::pointcontents (E (e)->origin - glm::vec3 (0.0f, 0.0f, 0.25f * m2u));
-		const bool liquid = E (e)->waterlevel > 0.0f || (under <= G->CONTENT_WATER_ && under >= G->CONTENT_LAVA_);
+		const bool liquid = E (e)->waterlevel > 0.0f || (under <= -3.0f && under >= -5.0f);
 		if (liquid)
 		{
 			if (!E (e)->vr_mag_still_t ||
@@ -433,7 +434,7 @@ float VR_MagHolster_Resting (Ent e)
 				e.set (&qfields::vr_mag_still_t, G->time);
 				return 0.0f;
 			}
-			return G->time - E (e)->vr_mag_still_t >= qvr::vr_magholster_float_still_time.value ? G->TRUE_ : 0.0f;
+			return G->time - E (e)->vr_mag_still_t >= qvr::vr_magholster_float_still_time.value ? 1.0f : 0.0f;
 		}
 		e.set (&qfields::vr_mag_still_t, 0.0f);
 	}
@@ -446,15 +447,15 @@ float VR_MagHolster_Resting (Ent e)
 		return 0.0f;
 	}
 	// if(e.flags & FL_ONGROUND)
-	if ((float)((int)E (e)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+	if ((float)((int)E (e)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// traceline(e.origin, e.origin - '0 0 1' * (0.25 * VRMetersToUnits()), TRUE, e); // (nomonsters)
 	v0 = E (e)->origin;
 	t0 = 0.25f * qc::VRMetersToUnits ();
-	bi::traceline (E (e)->origin, v0 - (glm::vec3 (0.0f, 0.0f, 1.0f) * t0), G->TRUE_, e);
+	bi::traceline (E (e)->origin, v0 - (glm::vec3 (0.0f, 0.0f, 1.0f) * t0), 1.0f, e);
 	// return trace_fraction < 1;
 	return G->trace_fraction < 1.0f;
 }
@@ -469,7 +470,7 @@ void VR_MagHolster_Drop (Ent e)
 	// e.vr_mag_rest = 0;
 	e.set (&qfields::vr_mag_rest, 0.0f);
 	// e.movetype = MOVETYPE_TOSS;
-	e.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	e.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// e.vr_rigid = 1;
 	e.set (&qfields::vr_rigid, 1.0f);
 	// e.velocity = '0 0 0';
@@ -495,9 +496,9 @@ void VR_MagHolster_Arrive (Ent self, Ent e, float s)
 	// VR_Saw_PropStop(e); // (a chainsaw lying about running: stopped)
 	qc::VR_Saw_PropStop (e);
 	// float flags = e.weaponflags - (e.weaponflags & QVR_WPNFLAG_FOREGRIP_CARRIED);
-	flags = E (e)->weaponflags - (float)((int)E (e)->weaponflags & (int)G->VR_ATT_DAGGER_);
+	flags = E (e)->weaponflags - (float)((int)E (e)->weaponflags & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED);
 	// flags = flags - (flags & QVR_WPNFLAG_SAW_STATE);
-	flags = flags - (float)((int)flags & (int)G->IID_EMPATHY_SHIELDS_);
+	flags = flags - (float)((int)flags & (int)qk::QVR_WPNFLAG_SAW_STATE);
 	// setHolsterWeapon(hs, e.weapon);
 	qc::setHolsterWeapon (self, hs, E (e)->weapon);
 	// setHolsterWeaponModel(hs, WeaponIdToModel(e.weapon, flags));
@@ -516,7 +517,7 @@ void VR_MagHolster_Arrive (Ent self, Ent e, float s)
 	I (OFS_RETURN) = qc::WeaponInst_Owned (self, E (e)->weapon, Ent (ternary)).ofs ();
 	qc::VRSetEntHolsterWeaponInst (self, hs, Ent (QI (F (OFS_RETURN))));
 	// VR_SoundVaried(self, CHAN_AUTO, "weapons/holster1.wav", 1, ATTN_NORM);
-	qc::VR_SoundVaried (self, G->cVR_OffHand, qstr::weapons_holster1_wav, 1.0f, G->TRUE_);
+	qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::weapons_holster1_wav, 1.0f, qk::ATTN_NORM);
 	// dprint(sprintf("magholster: weapon %g (%s) home in holster %g after %.2f s of flight\n", e.weaponinst.wi_uid, e.netname, s,
 	t0 = E (e)->weaponinst.bits ();
 	// e.vr_mag_fly ? time - e.vr_mag_fly : 0));
@@ -558,9 +559,9 @@ void VR_MagHolster_Launch (Ent self, Ent e, float s, game::Str why)
 	// e.vr_rigid = 0;
 	e.set (&qfields::vr_rigid, 0.0f);
 	// e.movetype = MOVETYPE_NOCLIP;
-	e.set (&qfields::movetype, G->FL_CLIENT_);
+	e.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// e.flags = e.flags - (e.flags & FL_ONGROUND);
-	t0 = E (e)->flags - (float)((int)E (e)->flags & (int)G->FL_ONGROUND_);
+	t0 = E (e)->flags - (float)((int)E (e)->flags & (int)qk::FL_ONGROUND);
 	e.set (&qfields::flags, t0);
 	// e.velocity = '0 0 0';
 	e.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -575,7 +576,7 @@ void VR_MagHolster_Launch (Ent self, Ent e, float s, game::Str why)
 	// e.touch = SUB_Null; // (it hurts nothing on the way, you least of all; a hand still catches it: its handtouch)
 	e.set (&qfields::touch, G->SUB_Null);
 	// e.throwhit = QVR_THROWHIT_HIT;
-	e.set (&qfields::throwhit, G->TRUE_);
+	e.set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	// self.vr_mag_flying = self.vr_mag_flying | VR_MagHolster_Bit(s);
 	t0 = self->vr_mag_flying;
 	t0 = (float)((int)t0 | (int)qc::VR_MagHolster_Bit (s));
@@ -586,7 +587,7 @@ void VR_MagHolster_Launch (Ent self, Ent e, float s, game::Str why)
 	if (zv > 0.0f)
 	{
 		// VR_SoundVaried(self, CHAN_AUTO, "vr/magholster_zip.wav", zv, ATTN_NORM);
-		qc::VR_SoundVaried (self, G->cVR_OffHand, qstr::vr_magholster_zip_wav, zv, G->TRUE_);
+		qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::vr_magholster_zip_wav, zv, qk::ATTN_NORM);
 	}
 	// e.weaponinst.wi_uid, e.netname, s, why, vlen(e.origin - VR_MagHolster_Home(self, s)) / VRMetersToUnits(),
 	t0 = E (e)->weaponinst.bits ();
@@ -668,7 +669,7 @@ void VR_MagHolster_Press (Ent self, float xHand)
 	float hs, ternary, s, uid, held, k, t7, t11;
 	int inst, ternary_77507;
 	// float hs = VR_HAND_FIELD(self, xHand, mainhand_hotspot, offhand_hotspot);
-	if (xHand == G->TRUE_)
+	if (xHand == qk::VR_HAND_FIELD)
 	{
 		ternary = self->mainhand_hotspot;
 	}
@@ -678,13 +679,13 @@ void VR_MagHolster_Press (Ent self, float xHand)
 	}
 	hs = ternary;
 	// if(!isHolsterHotspot(hs))
-	if (!QI (((hs >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * (hs <= G->QVR_HS_RIGHT_UPPER_HOLSTER_)) * (hs != G->AID_PLASMA_)))
+	if (!QI (((hs >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) * (hs <= 9.0f)) * (hs != 7.0f)))
 	{
 		// return;
 		return;
 	}
 	// float s = VRHolsterToIndex(hs);
-	s = (hs - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - (hs > G->AID_PLASMA_);
+	s = (hs - G->QVR_HS_LEFT_SHOULDER_HOLSTER_) - (hs > 7.0f);
 	// float uid = VR_MagHolster_Bound(self, s);
 	uid = qc::VR_MagHolster_Bound (self, s);
 	// if(uid)
@@ -694,11 +695,10 @@ void VR_MagHolster_Press (Ent self, float xHand)
 		qc::VR_MagHolster_SetBound (self, s, 0.0f);
 		// VR_SoundVaried(self, VRGetHandChannel(xHand), "vr/flashlight_detach.wav", 0.8, ATTN_NORM);
 		qc::VR_SoundVaried (self,
-		                    (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) +
-		                        (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)),
+		                    (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
 		                    qstr::vr_flashlight_detach_wav,
 		                    0.800000012f,
-		                    G->TRUE_);
+		                    qk::ATTN_NORM);
 		// VR_Haptic_LampDetach(xHand);
 		qc::VR_Haptic_LampDetach (xHand);
 		// dprint(sprintf("magholster: holster %g unbound (weapon %g)\n", s, uid));
@@ -711,7 +711,7 @@ void VR_MagHolster_Press (Ent self, float xHand)
 	if (QI (t7))
 	{
 		// float held = VRGetEntWeapon(self, xHand);
-		held = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
+		held = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
 		// if(held == WID_FIST)
 		if (held == 0.0f)
 		{
@@ -757,15 +757,14 @@ void VR_MagHolster_Press (Ent self, float xHand)
 	qc::VR_MagHolster_SetBound (self, s, E (inst)->wi_uid);
 	// VR_SoundVaried(self, VRGetHandChannel(xHand), "vr/flashlight_attach.wav", 1, ATTN_NORM);
 	qc::VR_SoundVaried (self,
-	                    (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) +
-	                        (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)),
+	                    (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
 	                    qstr::vr_flashlight_attach_wav,
 	                    1.0f,
-	                    G->TRUE_);
+	                    qk::ATTN_NORM);
 	// VR_Haptic_LampAttach(xHand);
 	qc::VR_Haptic_LampAttach (xHand);
 	// xHand == cVR_MainHand ? "main" : "off"));
-	if (xHand == G->TRUE_)
+	if (xHand == qk::cVR_MainHand)
 	{
 		ternary_77507 = qstr::main.id ();
 	}
@@ -872,7 +871,7 @@ void VR_MagHolster_Watch (Ent self, float s, float xNow)
 	// float land = cvar_hget(cvarh_vr_magholster_land_time);
 	land = qbi::cvar_hget (G->cvarh_vr_magholster_land_time);
 	// float landed = TRUE;
-	landed = G->TRUE_;
+	landed = 1.0f;
 	// if(land > 0)
 	if (land > 0.0f)
 	{
@@ -986,12 +985,12 @@ void VR_MagHolster_Frame (Ent self)
 	// if(press & 1) { VR_MagHolster_Press(cVR_OffHand); }
 	if ((float)((int)press & (int)1.0f) != 0.0f)
 	{
-		qc::VR_MagHolster_Press (self, G->cVR_OffHand);
+		qc::VR_MagHolster_Press (self, qk::cVR_OffHand);
 	}
 	// if(press & 2) { VR_MagHolster_Press(cVR_MainHand); }
 	if ((float)((int)press & (int)2.0f) != 0.0f)
 	{
-		qc::VR_MagHolster_Press (self, G->TRUE_);
+		qc::VR_MagHolster_Press (self, qk::cVR_MainHand);
 	}
 	// if(!(self.vr_magbind0 || self.vr_magbind1 || self.vr_magbind2 || self.vr_magbind3 || self.vr_magbind4 || self.vr_magbind5))
 	t0 = self->vr_magbind0;

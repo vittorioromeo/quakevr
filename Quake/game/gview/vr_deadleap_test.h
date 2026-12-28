@@ -16,23 +16,9 @@ struct qgv_vr_deadleap_test
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[3];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[7];
-	float AID_LAVA_NAILS_; // 634
-	int _635[47];
+	int _74[608];
 	game::Ent activator; // 682
-	int _683[7];
-	float QVR_PARTICLE_PRESET_BATTERYSMOKE_; // 690
-	int _691[4157];
+	int _683[4165];
 	float hit_kind; // 4848
 	int _4849[2];
 	float hit_hand; // 4851

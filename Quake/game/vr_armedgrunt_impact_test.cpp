@@ -2,6 +2,8 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "vr/vr_weapon_ids.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/base.h"
 #include "decls/vr.h"
@@ -127,21 +129,21 @@ Str VR_AGIT_Name (float c)
 	int ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505, ternary_77506,
 	    ternary_77507, ternary_77508, ternary_77509, ternary_77510, ternary_77511;
 	// return c == VR_AGIT_PUSH ? "small push, lying" : c == VR_AGIT_WALK ? "you walking into it at 5 m/s, lying" :
-	if (c == G->cVR_OffHand)
+	if (c == qk::VR_AGIT_PUSH)
 	{
 		ternary = qstr::small_push_lying.id ();
 		// "gentle press, its torso on a wall";
 		return Str (ternary);
 	}
 	// return c == VR_AGIT_PUSH ? "small push, lying" : c == VR_AGIT_WALK ? "you walking into it at 5 m/s, lying" :
-	if (c == G->TRUE_)
+	if (c == qk::VR_AGIT_WALK)
 	{
 		ternary_77501 = qstr::you_walking_into_it_at_5.id ();
 		// c == VR_AGIT_RUN ? "you walking into it at 10 m/s, lying" : c == VR_AGIT_TOPPLE ? "gentle topple" :
 	}
 	else
 	{
-		if (c == G->VR_ATT_DAGGER_)
+		if (c == qk::VR_AGIT_RUN)
 		{
 			ternary_77502 = qstr::you_walking_into_it_at_10.id ();
 		}
@@ -154,39 +156,39 @@ Str VR_AGIT_Name (float c)
 			}
 			else
 			{
-				if (c == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+				if (c == qk::VR_AGIT_SWING)
 				{
 					ternary_77504 = qstr::held_the_hand_reversed_in_mid.id ();
 				}
 				else
 				{
-					if (c == G->AID_LAVA_NAILS_)
+					if (c == qk::VR_AGIT_FALL)
 					{
 						ternary_77505 = qstr::fall_from_height.id ();
 						// c == VR_AGIT_FLOOR ? "thrown into the floor" : c == VR_AGIT_WALL ? "thrown into a wall" :
 					}
 					else
 					{
-						if (c == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+						if (c == qk::VR_AGIT_FLOOR)
 						{
 							ternary_77506 = qstr::thrown_into_the_floor.id ();
 						}
 						else
 						{
-							if (c == G->AID_PLASMA_)
+							if (c == qk::VR_AGIT_WALL)
 							{
 								ternary_77507 = qstr::thrown_into_a_wall.id ();
 								// c == VR_AGIT_BANG ? "held, banged into a wall" : c == VR_AGIT_PRESS ? "gentle press, its torso on the floor" :
 							}
 							else
 							{
-								if (c == G->FL_CLIENT_)
+								if (c == qk::VR_AGIT_BANG)
 								{
 									ternary_77508 = qstr::held_banged_into_a_wall.id ();
 								}
 								else
 								{
-									if (c == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+									if (c == qk::VR_AGIT_PRESS)
 									{
 										ternary_77509 = qstr::gentle_press_its_torso_on_the.id ();
 										// c == VR_AGIT_PRESS + 1 ? "gentle press, part 1 on the floor" : c == VR_AGIT_PRESS + 2 ? "gentle press, part 8 on the floor" :
@@ -263,7 +265,7 @@ float VR_AGIT_Swing (Ent p, Ent g_, float t, float bang)
 	// vector mid = p.origin + VR_AGIT_Side() * VR_AGIT_ARM + '0 0 24';
 	v0 = E (p)->origin;
 	QSETV (OFS_RETURN, qc::VR_AGIT_Side ());
-	mid = (v0 + (QV (OFS_RETURN) * G->FL_MONSTER_)) + glm::vec3 (0.0f, 0.0f, 24.0f);
+	mid = (v0 + (QV (OFS_RETURN) * qk::VR_AGIT_ARM)) + glm::vec3 (0.0f, 0.0f, 24.0f);
 	// vector back = mid - vr_agit_fw * 32; // (a good swing's way: your grip gets the body up to speed before your hand arrives)
 	back = mid - (G->vr_agit_fw * 32.0f);
 	// vector far = mid + vr_agit_fw * 72;
@@ -277,7 +279,7 @@ float VR_AGIT_Swing (Ent p, Ent g_, float t, float bang)
 	if (t0 && t1)
 	{
 		// traceline(p.handpos, p.handpos + vr_agit_fw * 128, TRUE, g); // (the rule's: VR_AG_FallImpact)
-		bi::traceline (E (p)->handpos, E (p)->handpos + (G->vr_agit_fw * 128.0f), G->TRUE_, g_);
+		bi::traceline (E (p)->handpos, E (p)->handpos + (G->vr_agit_fw * 128.0f), 1.0f, g_);
 		// VR_AGT_Print(sprintf("hand %.0f off the wall, its body %.0f; ahead %.1f units (solid %g) normal %v, reach %g share %g", (vr_agit_wall - p.handpos) * vr_agit_fw,
 		t0 = qdot (G->vr_agit_wall - E (p)->handpos, G->vr_agit_fw);
 		// (vr_agit_wall - g.origin) * vr_agit_fw, trace_fraction * 128, trace_startsolid, trace_plane_normal,
@@ -299,7 +301,7 @@ float VR_AGIT_Swing (Ent p, Ent g_, float t, float bang)
 	}
 	else
 	{
-		ternary = G->FL_CLIENT_;
+		ternary = qk::VR_AGIT_HAND;
 	}
 	speed = ternary;
 	// float each = vlen(far - back) / (speed * VRMetersToUnits()); // s a swing's way
@@ -395,7 +397,7 @@ float VR_AGIT_Swing (Ent p, Ent g_, float t, float bang)
 					// localcmd("-grabmain\n");
 					bi::localcmd (qstr::grabmain_nl_2);
 					// return TRUE;
-					return G->TRUE_;
+					return 1.0f;
 				}
 				// return vr_agit_swing > 5;
 			}
@@ -454,7 +456,7 @@ float VR_AGIT_Press (Ent p, Ent g_, float t, float c)
 	// float u = VRMetersToUnits();
 	u = qc::VRMetersToUnits ();
 	// vector way = c == VR_AGIT_PRESS_WALL ? vr_agit_fw : '0 0 -1';
-	if (c == G->IID_EMPATHY_SHIELDS_)
+	if (c == qk::VR_AGIT_PRESS_WALL)
 	{
 		ternary_77512 = G->vr_agit_fw;
 	}
@@ -467,7 +469,7 @@ float VR_AGIT_Press (Ent p, Ent g_, float t, float c)
 	if (G->vr_agit_phase == 0.0f)
 	{
 		// vector to = c == VR_AGIT_PRESS_WALL ? vr_agit_fw : g.origin - p.origin;
-		if (c == G->IID_EMPATHY_SHIELDS_)
+		if (c == qk::VR_AGIT_PRESS_WALL)
 		{
 			ternary_77518 = G->vr_agit_fw;
 		}
@@ -568,7 +570,7 @@ float VR_AGIT_Press (Ent p, Ent g_, float t, float c)
 		// localcmd("-grabmain\n");
 		bi::localcmd (qstr::grabmain_nl_2);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -621,7 +623,7 @@ void VR_AGIT_FindWall (Ent p)
 		// vector fw = v_forward;
 		fw = G->v_forward;
 		// traceline(p.origin, p.origin + fw * 3000, TRUE, p);
-		bi::traceline (E (p)->origin, E (p)->origin + (fw * 3000.0f), G->TRUE_, p);
+		bi::traceline (E (p)->origin, E (p)->origin + (fw * 3000.0f), 1.0f, p);
 		// vector at = trace_endpos;
 		at = G->trace_endpos;
 		// float d = trace_fraction * 3000;
@@ -647,7 +649,7 @@ void VR_AGIT_FindWall (Ent p)
 			t0 = qbi::floor (i / 3.0f) * 3.0f;
 			o = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * (((i - t0) * 32.0f) - 16.0f));
 			// traceline(o, o + fw * 3000, TRUE, p);
-			bi::traceline (o, o + (fw * 3000.0f), G->TRUE_, p);
+			bi::traceline (o, o + (fw * 3000.0f), 1.0f, p);
 			// flat = (fabs(trace_fraction * 3000 - d) < 8);
 			flat = qbi::fabs ((G->trace_fraction * 3000.0f) - d) < 8.0f;
 			// }
@@ -814,7 +816,7 @@ void VR_AGIT_Ledge ()
 		}
 		bi::cvar_set (qstr::vr_knockdown_chance, Str (ternary_77519));
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		// VR_AGPT_Clear();
@@ -869,7 +871,7 @@ void VR_AGIT_Ledge ()
 		// traceline(g.origin - '40 0 0', g.origin - '40 0 2000', TRUE, g);
 		bi::traceline (E (g_)->origin - glm::vec3 (40.0f, 0.0f, 0.0f),
 		               E (g_)->origin - glm::vec3 (40.0f, 0.0f, 2000.0f),
-		               G->TRUE_,
+		               1.0f,
 		               Ent (g_));
 		// VR_AGT_Print(sprintf("%s: at %v, on the floor %g, the ground past its edge %.0f units below it", VR_AGIT_LedgeName(c), g.origin,
 		I (OFS_RETURN) = qc::VR_AGIT_LedgeName (c).id ();
@@ -877,7 +879,7 @@ void VR_AGIT_Ledge ()
 		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::s_at_v_on_the_floor,
 		                                        F (OFS_RETURN),
 		                                        E (g_)->origin,
-		                                        float ((float)((int)E (g_)->flags & (int)G->FL_ONGROUND_) != 0.0f),
+		                                        float ((float)((int)E (g_)->flags & (int)qk::FL_ONGROUND) != 0.0f),
 		                                        E (g_)->absmin.z - G->trace_endpos.z)
 		                               .bits ())));
 		// vector oldpos = g.origin;
@@ -891,13 +893,7 @@ void VR_AGIT_Ledge ()
 			// vr_bash_exhaust_push = 0;
 			G->vr_bash_exhaust_push = 0.0f;
 			// VR_Bash_Hit(g, g.origin, '-1 0 0', QVR_HITKIND_SHOVE, -1, 1, 1);
-			qc::VR_Bash_Hit (Ent (g_),
-			                 E (g_)->origin,
-			                 glm::vec3 (-1.0f, 0.0f, 0.0f),
-			                 G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
-			                 -1.0f,
-			                 1.0f,
-			                 1.0f);
+			qc::VR_Bash_Hit (Ent (g_), E (g_)->origin, glm::vec3 (-1.0f, 0.0f, 0.0f), qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f, 1.0f);
 			// self = oldself;
 		}
 		// VR_AGT_Print(sprintf("%s: shoved: down %g, stagger %g, velocity %v", VR_AGIT_LedgeName(c), g.vr_knockdown, g.vr_kd_stagger, g.velocity));
@@ -1013,7 +1009,7 @@ void VR_AGIT_Ledge ()
 		// vr_agt_step = 0;
 		G->vr_agt_step = 0.0f;
 		// if(vr_agit_lc >= VR_AGIT_LEDGES || cvar_hget(cvarh_scratch1) > 0)
-		t0 = G->vr_agit_lc >= G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		t0 = G->vr_agit_lc >= qk::VR_AGIT_LEDGES;
 		if (!QI (t0))
 		{
 			t1 = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f;
@@ -1029,7 +1025,7 @@ void VR_AGIT_Ledge ()
 			// cvar_set("vr_knockdown_chance", ftos(vr_agit_lkeep2));
 			bi::cvar_set (qstr::vr_knockdown_chance, Str (QI (bi::ftos (G->vr_agit_lkeep2).bits ())));
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// cvar_set("vr_agrunt_test", "0");
 			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
@@ -1091,7 +1087,7 @@ void VR_AGIT_Frame ()
 			// vr_agit_keep_impact = cvar_hget(cvarh_vr_agrunt_fall_keep_impact);
 			G->vr_agit_keep_impact = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact);
 			// cvar_set("vr_agrunt_fall_keep_impact", ftos(VR_AGIT_IMPACT));
-			bi::cvar_set (qstr::vr_agrunt_fall_keep_impact, Str (QI (bi::ftos (G->VR_AGIT_IMPACT_).bits ())));
+			bi::cvar_set (qstr::vr_agrunt_fall_keep_impact, Str (QI (bi::ftos (qk::VR_AGIT_IMPACT).bits ())));
 			// if(cvar_hget(cvarh_scratch1) > 0)
 			t0 = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f;
 			if (QI (t0))
@@ -1102,7 +1098,7 @@ void VR_AGIT_Frame ()
 			}
 			// p.flags = p.flags | FL_NOTARGET;
 		}
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		// p.weapon2 = WID_FIST;
@@ -1140,9 +1136,9 @@ void VR_AGIT_Frame ()
 			k = bi::find (G->world, fld::classname, qstr::vr_wornpack).ofs ();
 		}
 		// float wallcase = c == VR_AGIT_WALL || c == VR_AGIT_BANG;
-		wallcase = (c == G->AID_PLASMA_) || (c == G->FL_CLIENT_);
+		wallcase = (c == qk::VR_AGIT_WALL) || (c == qk::VR_AGIT_BANG);
 		// float off = c == VR_AGIT_BANG ? 40 : (vlen(vr_agit_wall - vr_agit_home) > 900 ? 900 : vlen(vr_agit_wall - vr_agit_home) - 16);
-		if (c == G->FL_CLIENT_)
+		if (c == qk::VR_AGIT_BANG)
 		{
 			ternary = 40.0f;
 		}
@@ -1176,23 +1172,23 @@ void VR_AGIT_Frame ()
 		// stand_z = vr_agit_home_z;
 		stand.z = G->vr_agit_home.z;
 		// if(c == VR_AGIT_BANG)
-		if (c == G->FL_CLIENT_)
+		if (c == qk::VR_AGIT_BANG)
 		{
 			// stand = stand - VR_AGIT_Side() * VR_AGIT_ARM; // (your hand and the body on the line the wall was measured on)
 			QSETV (OFS_RETURN, qc::VR_AGIT_Side ());
-			stand = stand - (QV (OFS_RETURN) * G->FL_MONSTER_);
+			stand = stand - (QV (OFS_RETURN) * qk::VR_AGIT_ARM);
 		}
 		// if(c == VR_AGIT_SWING)
-		if (c == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		if (c == qk::VR_AGIT_SWING)
 		{
 			// vector side = VR_AGIT_Side();
 			side = qc::VR_AGIT_Side ();
 			// traceline(stand, stand + side * 2000, TRUE, p);
-			bi::traceline (stand, stand + (side * 2000.0f), G->TRUE_, Ent (p));
+			bi::traceline (stand, stand + (side * 2000.0f), 1.0f, Ent (p));
 			// float right = trace_fraction * 2000;
 			right = G->trace_fraction * 2000.0f;
 			// traceline(stand, stand - side * 2000, TRUE, p);
-			bi::traceline (stand, stand - (side * 2000.0f), G->TRUE_, Ent (p));
+			bi::traceline (stand, stand - (side * 2000.0f), 1.0f, Ent (p));
 			// stand = stand + side * (right - trace_fraction * 2000) * 0.5;
 			stand = stand + ((side * (right - (G->trace_fraction * 2000.0f))) * 0.5f);
 			// VR_AGT_Print(sprintf("%s: the side walls %.0f units off", VR_AGIT_Name(c), (right + trace_fraction * 2000) * 0.5));
@@ -1208,7 +1204,7 @@ void VR_AGIT_Frame ()
 		// VR_AGIT_HandTo(p.origin + '0 0 8', 0); // (out of any wall the last case left it in)
 		qc::VR_AGIT_HandTo (E (p)->origin + glm::vec3 (0.0f, 0.0f, 8.0f), 0.0f);
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, (c == VR_AGIT_BANG || c == VR_AGIT_SWING) ? 40 : 110);
-		if ((c == G->FL_CLIENT_) || (c == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
+		if ((c == qk::VR_AGIT_BANG) || (c == WID_SHOTGUN))
 		{
 			ternary_77517 = 40.0f;
 		}
@@ -1220,33 +1216,33 @@ void VR_AGIT_Frame ()
 		g_ = I (OFS_RETURN);
 		G->vr_agt_grunt = Ent (I (OFS_RETURN));
 		// if(c == VR_AGIT_BANG || c == VR_AGIT_SWING)
-		if ((c == G->FL_CLIENT_) || (c == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
+		if ((c == qk::VR_AGIT_BANG) || (c == qk::VR_AGIT_SWING))
 		{
 			// setorigin(g, p.origin + VR_AGIT_Side() * VR_AGIT_ARM);
 			v0 = E (p)->origin;
 			QSETV (OFS_RETURN, qc::VR_AGIT_Side ());
-			bi::setorigin (Ent (g_), v0 + (QV (OFS_RETURN) * G->FL_MONSTER_));
+			bi::setorigin (Ent (g_), v0 + (QV (OFS_RETURN) * qk::VR_AGIT_ARM));
 		}
 		// if(c == VR_AGIT_WALL)
-		if (c == G->AID_PLASMA_)
+		if (c == qk::VR_AGIT_WALL)
 		{
 			// setorigin(g, vr_agit_wall - vr_agit_fw * 72); // (it reaches the wall before it touches the floor)
 			bi::setorigin (Ent (g_), G->vr_agit_wall - (G->vr_agit_fw * 72.0f));
 		}
 		// if(c == VR_AGIT_PRESS_WALL)
-		if (c == G->IID_EMPATHY_SHIELDS_)
+		if (c == qk::VR_AGIT_PRESS_WALL)
 		{
 			// setorigin(p, vr_agit_wall - vr_agit_fw * 48 - VR_AGIT_Side() * VR_AGIT_ARM);
 			v0 = G->vr_agit_wall - (G->vr_agit_fw * 48.0f);
 			QSETV (OFS_RETURN, qc::VR_AGIT_Side ());
-			bi::setorigin (Ent (p), v0 - (QV (OFS_RETURN) * G->FL_MONSTER_));
+			bi::setorigin (Ent (p), v0 - (QV (OFS_RETURN) * qk::VR_AGIT_ARM));
 			// setorigin(g, vr_agit_wall - vr_agit_fw * 24);
 			bi::setorigin (Ent (g_), G->vr_agit_wall - (G->vr_agit_fw * 24.0f));
 		}
 		// vr_agit_phase = 0;
 		G->vr_agit_phase = 0.0f;
 		// if(c < VR_AGIT_PRESS)
-		if (c < G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+		if (c < qk::VR_AGIT_PRESS)
 		{
 			// g.health = 400; // (an impact's damage never kills it: a death drops it anyway; a press: its own, it must lose none)
 			Ent (g_).set (&qfields::health, 400.0f);
@@ -1301,30 +1297,30 @@ void VR_AGIT_Frame ()
 		// g.vr_kd_until = time + 30; // (it lies till the case ends)
 		Ent (g_).set (&qfields::vr_kd_until, G->time + 30.0f);
 		// if(c == VR_AGIT_TOPPLE || c == VR_AGIT_PUSH || c == VR_AGIT_WALK || c == VR_AGIT_RUN || c == VR_AGIT_SWING || c == VR_AGIT_BANG || c >= VR_AGIT_PRESS)
-		t0 = (c == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (c == G->cVR_OffHand);
-		t0 = t0 || (c == G->TRUE_);
-		t0 = t0 || (c == G->VR_ATT_DAGGER_);
-		t0 = t0 || (c == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-		t0 = t0 || (c == G->FL_CLIENT_);
-		if (t0 || (c >= G->QVR_HS_RIGHT_UPPER_HOLSTER_))
+		t0 = (c == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (c == qk::VR_AGIT_PUSH);
+		t0 = t0 || (c == qk::VR_AGIT_WALK);
+		t0 = t0 || (c == qk::VR_AGIT_RUN);
+		t0 = t0 || (c == qk::VR_AGIT_SWING);
+		t0 = t0 || (c == qk::VR_AGIT_BANG);
+		if (t0 || (c >= qk::VR_AGIT_PRESS))
 		{
 			// ragdollshovetopple(g, v_forward * -1, 1, FALSE, 40);
-			bi::ragdollshovetopple (Ent (g_), G->v_forward * -1.0f, 1.0f, G->cVR_OffHand, 40.0f);
+			bi::ragdollshovetopple (Ent (g_), G->v_forward * -1.0f, 1.0f, 0.0f, 40.0f);
 			// else if(c == VR_AGIT_FALL)
 		}
-		else if (c == G->AID_LAVA_NAILS_)
+		else if (c == qk::VR_AGIT_FALL)
 		{
 			// ragdollfling(g, '0 0 8' * u); // (up about 1.3 m, and down)
 			bi::ragdollfling (Ent (g_), glm::vec3 (0.0f, 0.0f, 8.0f) * u);
 			// else if(c == VR_AGIT_FLOOR)
 		}
-		else if (c == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+		else if (c == qk::VR_AGIT_FLOOR)
 		{
 			// ragdollfling(g, '0 0 6' * u);
 			bi::ragdollfling (Ent (g_), glm::vec3 (0.0f, 0.0f, 6.0f) * u);
 			// else if(c == VR_AGIT_WALL)
 		}
-		else if (c == G->AID_PLASMA_)
+		else if (c == qk::VR_AGIT_WALL)
 		{
 			// ragdollfling(g, (vr_agit_fw * 9 + '0 0 3') * u);
 			bi::ragdollfling (Ent (g_), ((G->vr_agit_fw * 9.0f) + glm::vec3 (0.0f, 0.0f, 3.0f)) * u);
@@ -1355,14 +1351,14 @@ void VR_AGIT_Frame ()
 	if (G->vr_agit_drop_at > 0.0f)
 	{
 		// over = TRUE;
-		over = G->TRUE_;
+		over = 1.0f;
 		// else if(c == VR_AGIT_PUSH || c == VR_AGIT_WALK || c == VR_AGIT_RUN || c >= VR_AGIT_PRESS)
 	}
 	else
 	{
-		t0 = (c == G->cVR_OffHand) || (c == G->TRUE_);
-		t0 = t0 || (c == G->VR_ATT_DAGGER_);
-		if (t0 || (c >= G->QVR_HS_RIGHT_UPPER_HOLSTER_))
+		t0 = (c == qk::VR_AGIT_PUSH) || (c == qk::VR_AGIT_WALK);
+		t0 = t0 || (c == qk::VR_AGIT_RUN);
+		if (t0 || (c >= qk::VR_AGIT_PRESS))
 		{
 			// if(vr_agt_step == 2)
 			if (G->vr_agt_step == 2.0f)
@@ -1388,7 +1384,7 @@ void VR_AGIT_Frame ()
 					// vr_agt_step = 3;
 					G->vr_agt_step = 3.0f;
 					// if(c == VR_AGIT_PUSH)
-					if (c == G->cVR_OffHand)
+					if (c == qk::VR_AGIT_PUSH)
 					{
 						// ragdollfling(g, vr_agit_fw * 3 * u);
 						bi::ragdollfling (Ent (g_), (G->vr_agit_fw * 3.0f) * u);
@@ -1404,10 +1400,10 @@ void VR_AGIT_Frame ()
 				return;
 			}
 			// if(c >= VR_AGIT_PRESS)
-			if (c >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+			if (c >= qk::VR_AGIT_PRESS)
 			{
 				// if(vr_agit_phase == 0 && c == VR_AGIT_PRESS)
-				if ((G->vr_agit_phase == 0.0f) && (c == G->QVR_HS_RIGHT_UPPER_HOLSTER_))
+				if ((G->vr_agit_phase == 0.0f) && (c == qk::VR_AGIT_PRESS))
 				{
 					// VR_AGIT_HeadCheck(p, g);
 					qc::VR_AGIT_HeadCheck (Ent (p), Ent (g_));
@@ -1416,7 +1412,7 @@ void VR_AGIT_Frame ()
 				over = qc::VR_AGIT_Press (Ent (p), Ent (g_), t, c);
 				// else if(c == VR_AGIT_PUSH)
 			}
-			else if (c == G->cVR_OffHand)
+			else if (c == qk::VR_AGIT_PUSH)
 			{
 				// over = t >= 1;
 				over = t >= 1.0f;
@@ -1429,11 +1425,11 @@ void VR_AGIT_Frame ()
 				// to_z = 0;
 				to.z = 0.0f;
 				// if(p.flags & FL_ONGROUND)
-				if ((float)((int)E (p)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+				if ((float)((int)E (p)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 				{
 					// to = normalize(to) * (c == VR_AGIT_RUN ? 10 : 5) * u;
 					v0 = qbi::normalize (to);
-					if (c == G->VR_ATT_DAGGER_)
+					if (c == qk::VR_AGIT_RUN)
 					{
 						ternary_77524 = 10.0f;
 					}
@@ -1452,17 +1448,17 @@ void VR_AGIT_Frame ()
 				// else if(c == VR_AGIT_SWING || c == VR_AGIT_BANG)
 			}
 		}
-		else if ((c == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) || (c == G->FL_CLIENT_))
+		else if ((c == qk::VR_AGIT_SWING) || (c == qk::VR_AGIT_BANG))
 		{
 			// over = VR_AGIT_Swing(p, g, t, c == VR_AGIT_BANG);
-			over = qc::VR_AGIT_Swing (Ent (p), Ent (g_), t, float (c == G->FL_CLIENT_));
+			over = qc::VR_AGIT_Swing (Ent (p), Ent (g_), t, float (c == qk::VR_AGIT_BANG));
 			// else
 			// if(c == VR_AGIT_FLOOR && t >= 0.2 && t - frametime < 0.2)
 		}
 		else
 		{
 			t1 = t >= 0.200000003f;
-			if (((c == G->QVR_HS_RIGHT_HIP_HOLSTER_) && t1) && (t - G->frametime) < 0.200000003f)
+			if (((c == qk::VR_AGIT_FLOOR) && t1) && (t - G->frametime) < 0.200000003f)
 			{
 				// ragdollfling(g, (vr_agit_fw * 2 + '0 0 -8') * u); // (thrown down from above your head)
 				bi::ragdollfling (Ent (g_), ((G->vr_agit_fw * 2.0f) + glm::vec3 (0.0f, 0.0f, -8.0f)) * u);
@@ -1483,13 +1479,13 @@ void VR_AGIT_Frame ()
 			// if(!over && t < VR_AGIT_GIVEUP)
 		}
 	}
-	if ((!over) && (t < G->AID_LAVA_NAILS_))
+	if ((!over) && (t < qk::VR_AGIT_GIVEUP))
 	{
 		// return;
 		return;
 	}
 	// if(g.health <= 0 && c >= VR_AGIT_PRESS && vr_agit_phase < 4)
-	t0 = (E (g_)->health <= 0.0f) && (c >= G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	t0 = (E (g_)->health <= 0.0f) && (c >= qk::VR_AGIT_PRESS);
 	if (t0 && (G->vr_agit_phase < 4.0f))
 	{
 		// VR_AGT_Print("press: it died before the press");
@@ -1498,7 +1494,7 @@ void VR_AGIT_Frame ()
 	// float most = cvar_hget(cvarh_vr_agrunt_fall_keep_impact) * u;
 	most = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact) * u;
 	// float wants = (c >= VR_AGIT_FALL && c < VR_AGIT_PRESS);
-	wants = (c >= G->AID_LAVA_NAILS_) && (c < G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	wants = (c >= qk::VR_AGIT_FALL) && (c < qk::VR_AGIT_PRESS);
 	// float dropped = vr_agit_drop_at > 0;
 	dropped = G->vr_agit_drop_at > 0.0f;
 	// float hard = g.vr_ag_fall_hit >= most;
@@ -1507,7 +1503,7 @@ void VR_AGIT_Frame ()
 	bi::localcmd (qstr::grabmain_nl_2);
 	// if(c == VR_AGIT_PRESS_WALL && !vr_agit_held)
 	t1 = !G->vr_agit_held;
-	if ((c == G->IID_EMPATHY_SHIELDS_) && t1)
+	if ((c == qk::VR_AGIT_PRESS_WALL) && t1)
 	{
 		// VR_AGT_Print(sprintf("impact %s: NOT RUN, no grip (health %g to %g)", VR_AGIT_Name(c), vr_agit_health, g.health));
 		I (OFS_RETURN) = qc::VR_AGIT_Name (c).id ();
@@ -1515,7 +1511,7 @@ void VR_AGIT_Frame ()
 		    bi::sprintf (qstr::impact_s_not_run_no_grip, F (OFS_RETURN), G->vr_agit_health, E (g_)->health).bits ())));
 		// else if(c >= VR_AGIT_PRESS)
 	}
-	else if (c >= G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	else if (c >= qk::VR_AGIT_PRESS)
 	{
 		// VR_AGT_Check(sprintf("impact %s: %s; hardest impact %.1f m/s, health %g to %g, %g impacts dealt, held %g:", VR_AGIT_Name(c),
 		I (OFS_RETURN) = qc::VR_AGIT_Name (c).id ();
@@ -1574,7 +1570,7 @@ void VR_AGIT_Frame ()
 		             E (g_)->vr_ag_fall_down / u,
 		             G->vr_agit_held);
 		t1 = F (OFS_RETURN);
-		if (t >= G->AID_LAVA_NAILS_)
+		if (t >= qk::VR_AGIT_GIVEUP)
 		{
 			ternary_77532 = qstr::gave_up.id ();
 		}
@@ -1584,12 +1580,12 @@ void VR_AGIT_Frame ()
 		}
 		// t < VR_AGIT_GIVEUP && dropped == wants && hard == wants && ((c != VR_AGIT_SWING && c != VR_AGIT_BANG) || vr_agit_held));
 		t1 = bi::strcat (Str (QI (t1)), Str (ternary_77532)).bits ();
-		t0 = (t < G->AID_LAVA_NAILS_) && (dropped == wants);
+		t0 = (t < qk::VR_AGIT_GIVEUP) && (dropped == wants);
 		t6 = hard == wants;
 		t0 = t0 && t6;
 		if (QI (t0))
 		{
-			t6 = ((c != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && (c != G->FL_CLIENT_)) || G->vr_agit_held;
+			t6 = ((c != qk::VR_AGIT_SWING) && (c != qk::VR_AGIT_BANG)) || G->vr_agit_held;
 		}
 		qc::VR_AGT_Check (Str (QI (t1)), float (t0 && t6));
 		// vr_agit_case = vr_agit_case + 1;
@@ -1600,7 +1596,7 @@ void VR_AGIT_Frame ()
 	// float alone = cvar_hget(cvarh_scratch1) > 0;
 	alone = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f;
 	// if((vr_agit_case >= VR_AGIT_CASES || alone) && vr_agit_round + 1 < cvar_hget(cvarh_scratch4))
-	t0 = (G->vr_agit_case >= G->IID_HORN_OF_CONJURING_) || alone;
+	t0 = (G->vr_agit_case >= qk::VR_AGIT_CASES) || alone;
 	if (QI (t0))
 	{
 		t1 = G->vr_agit_round + 1.0f;
@@ -1624,7 +1620,7 @@ void VR_AGIT_Frame ()
 		return;
 	}
 	// if(vr_agit_case >= VR_AGIT_CASES || alone)
-	if ((G->vr_agit_case >= G->IID_HORN_OF_CONJURING_) || alone)
+	if ((G->vr_agit_case >= qk::VR_AGIT_CASES) || alone)
 	{
 		// vr_agit_case = 0;
 		G->vr_agit_case = 0.0f;
@@ -1645,7 +1641,7 @@ void VR_AGIT_Frame ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// p.flags = p.flags - (p.flags & FL_NOTARGET);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 		Ent (p).set (&qfields::flags, t0);
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);

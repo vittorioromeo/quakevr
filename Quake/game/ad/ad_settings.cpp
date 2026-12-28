@@ -1,6 +1,7 @@
 // ad_settings.cpp -- the game code of QuakeC's ad/ad_settings.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_client.h"
@@ -368,7 +369,7 @@ void ad_display_version (Ent self)
 	// sprint(self,"\b[INFO]\b Arcane Dimensions V");
 	qc::sprint (self, qstr::arcane_dimensions_v);
 	// ad_lftos(self, ad_mod_version, 1, 2, ad_BUFFER_SPRINT);
-	qc::ad_lftos (self, G->ad_mod_version, 1.0f, 2.0f, G->VR_ATT_DAGGER_);
+	qc::ad_lftos (self, G->ad_mod_version, 1.0f, 2.0f, qk::ad_BUFFER_SPRINT);
 	// if (ad_mod_patch > 0) {
 	if (G->ad_mod_patch > 0.0f)
 	{
@@ -436,12 +437,12 @@ void ad_display_customkeys (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (self.ad_moditems & ad_IT_CKEYALL) {
-	if ((float)((int)self->ad_moditems & (int)G->ad_IT_CKEYALL) != 0.0f)
+	if ((float)((int)self->ad_moditems & (int)qk::ad_IT_CKEYALL) != 0.0f)
 	{
 		// ad_ckey_count = 0;
 		ad_ckey_count = 0.0f;
 		// if (self.ad_moditems & ad_IT_CKEY1) {
-		if ((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
+		if ((float)((int)self->ad_moditems & (int)qk::ad_IT_CKEY1) != 0.0f)
 		{
 			// ad_ckey_str1 = self.ad_ckeyname1;
 			ad_ckey_str1 = self->ad_ckeyname1.id ();
@@ -449,7 +450,7 @@ void ad_display_customkeys (Ent self)
 			ad_ckey_count = ad_ckey_count + 1.0f;
 		}
 		// if (self.ad_moditems & ad_IT_CKEY2) {
-		if ((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_HANDSTRACKED_) != 0.0f)
+		if ((float)((int)self->ad_moditems & (int)qk::ad_IT_CKEY2) != 0.0f)
 		{
 			// if (ad_ckey_count == 1) ad_ckey_str2 = self.ad_ckeyname2;
 			if (ad_ckey_count == 1.0f)
@@ -465,7 +466,7 @@ void ad_display_customkeys (Ent self)
 			ad_ckey_count = ad_ckey_count + 1.0f;
 		}
 		// if (self.ad_moditems & ad_IT_CKEY3) {
-		if ((float)((int)self->ad_moditems & (int)G->FL_FORCEGRABBABLE_) != 0.0f)
+		if ((float)((int)self->ad_moditems & (int)qk::ad_IT_CKEY3) != 0.0f)
 		{
 			// if (ad_ckey_count == 2) ad_ckey_str3 = self.ad_ckeyname3;
 			if (ad_ckey_count == 2.0f)
@@ -486,7 +487,7 @@ void ad_display_customkeys (Ent self)
 			ad_ckey_count = ad_ckey_count + 1.0f;
 		}
 		// if (self.ad_moditems & ad_IT_CKEY4) {
-		if ((float)((int)self->ad_moditems & (int)G->SPAWNFLAG_SF_SILENT_WAKEUP_) != 0.0f)
+		if ((float)((int)self->ad_moditems & (int)qk::ad_IT_CKEY4) != 0.0f)
 		{
 			// if (ad_ckey_count == 3) ad_ckey_str4 = self.ad_ckeyname4;
 			switch (qcpp_case (ad_ckey_count))
@@ -555,7 +556,7 @@ void ad_CycleThroughHuds (Ent self)
 		return;
 	}
 	// if (self.ad_ext_csqc == ad_FALSE) {
-	if (self->ad_ext_csqc == G->cVR_OffHand)
+	if (self->ad_ext_csqc == 0.0f)
 	{
 		// sprint(self, "[IMPULSE] Custom HUDS not supported!\n");
 		qc::sprint (self, qstr::impulse_custom_huds_not_supported_nl);
@@ -657,14 +658,14 @@ float ad_impulse_playeronly (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_impulse_playeronly);
 	// if (!(self.flags & ad_FL_CLIENT)) {
-	if (!QI ((float)((int)self->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
 		// dprint("[Impulse ");
 		// dprint(ftos(self.impulse));
 		// dprint("] only works for \bThe Player!\b\n");
 		game::dprint (qstr::impulse, self->impulse, qstr::only_works_for_nl);
 		// return ad_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -676,7 +677,7 @@ float ad_impulse_devonlymode (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_impulse_devonlymode);
 	// if (ad_developer == ad_FALSE) {
-	if (G->ad_developer == G->cVR_OffHand)
+	if (G->ad_developer == 0.0f)
 	{
 		// sprint(self, "[Impulse ");
 		qc::sprint (self, qstr::impulse);
@@ -685,7 +686,7 @@ float ad_impulse_devonlymode (Ent self)
 		// sprint(self, "] only works in \bDeveloper\b mode!\n");
 		qc::sprint (self, qstr::only_works_in_mode_nl);
 		// return ad_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -697,7 +698,7 @@ void ad_impulse_notvalid (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_impulse_notvalid);
 	// if (!(self.flags & ad_FL_CLIENT)) return;
-	if (!QI ((float)((int)self->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
 	}
@@ -731,7 +732,7 @@ float ad_impulse_activecameras (Ent self)
 		// sprint(self, "] cannot work, \bIntermission\b active!\n");
 		qc::sprint (self, qstr::cannot_work_active_nl);
 		// return ad_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if (ad_cinematic_running > 0) {
 	if (G->ad_cinematic_running > 0.0f)
@@ -743,7 +744,7 @@ float ad_impulse_activecameras (Ent self)
 		// sprint(self, "] cannot work, \bCinematic\b active!\n");
 		qc::sprint (self, qstr::cannot_work_active_nl_2);
 		// return ad_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -764,7 +765,7 @@ float ad_impulse_dmcoopmode (Ent self)
 		// sprint(self, "] does not work in \bDM\b or \bCoop\b mode!\n");
 		qc::sprint (self, qstr::does_not_work_in_or_mode);
 		// return ad_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -776,7 +777,7 @@ float ad_impulse_cooponlymode (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_impulse_cooponlymode);
 	// if (coop == ad_FALSE) {
-	if (G->coop == G->cVR_OffHand)
+	if (G->coop == 0.0f)
 	{
 		// sprint(self, "[Impulse ");
 		qc::sprint (self, qstr::impulse);
@@ -785,7 +786,7 @@ float ad_impulse_cooponlymode (Ent self)
 		// sprint(self, "] only works in \bCoop\b mode!\n");
 		qc::sprint (self, qstr::only_works_in_mode_nl_2);
 		// return ad_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -806,7 +807,7 @@ float ad_impulse_skill03only (Ent self)
 		// sprint(self, "] skill lvl out of range!\n");
 		qc::sprint (self, qstr::skill_lvl_out_of_range_nl);
 		// return ad_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -1008,23 +1009,23 @@ void ad_ImpulseCommands ()
 				// else if (self.impulse == 240) ad_givesigil(ad_SVR_RUNE_ALL); // Give all sigils to player
 				break;
 			case 240:
-				qc::ad_givesigil (game::self (), G->VR_GRAB_AMMO_POUCH_);
+				qc::ad_givesigil (game::self (), qk::ad_SVR_RUNE_ALL);
 				// else if (self.impulse == 241) ad_givesigil(ad_SVR_RUNE_KEY1); // Give various sigil to player
 				break;
 			case 241:
-				qc::ad_givesigil (game::self (), G->TRUE_);
+				qc::ad_givesigil (game::self (), qk::ad_SVR_RUNE_KEY1);
 				// else if (self.impulse == 242) ad_givesigil(ad_SVR_RUNE_KEY2); // Will be reset on map load
 				break;
 			case 242:
-				qc::ad_givesigil (game::self (), G->VR_ATT_DAGGER_);
+				qc::ad_givesigil (game::self (), qk::ad_SVR_RUNE_KEY2);
 				// else if (self.impulse == 243) ad_givesigil(ad_SVR_RUNE_KEY3); // Mainly used for testing
 				break;
 			case 243:
-				qc::ad_givesigil (game::self (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				qc::ad_givesigil (game::self (), qk::ad_SVR_RUNE_KEY3);
 				// else if (self.impulse == 244) ad_givesigil(ad_SVR_RUNE_KEY4);
 				break;
 			case 244:
-				qc::ad_givesigil (game::self (), G->FL_CLIENT_);
+				qc::ad_givesigil (game::self (), qk::ad_SVR_RUNE_KEY4);
 				// else if (self.impulse == 245) ad_givekey(ad_IT_KEY1 + ad_IT_KEY2); // Both
 				break;
 			case 245:
@@ -1115,46 +1116,46 @@ void ad_sycn_worldspawn (Ent self)
 	t0 = bi::cvar (qstr::saved1) > 0.0f;
 	if (t0)
 	{
-		qc::ad_update_worldspawn (G->FL_ONGROUND_, G->TRUE_);
+		qc::ad_update_worldspawn (qk::ad_SVR_SPRPARTON, 1.0f);
 	}
 	// if (cvar("saved2") > 0) ad_update_worldspawn(ad_SVR_FOOTSTEP, ad_TRUE);
 	t0 = bi::cvar (qstr::saved2) > 0.0f;
 	if (t0)
 	{
-		qc::ad_update_worldspawn (G->QVR_VRBITS0_MAINHAND_SECONDARY_, G->TRUE_);
+		qc::ad_update_worldspawn (qk::ad_SVR_FOOTSTEP, 1.0f);
 	}
 	// if (cvar("saved3") > 0) ad_update_worldspawn(ad_SVR_SHOTGCASE, ad_TRUE);
 	t0 = bi::cvar (qstr::saved3) > 0.0f;
 	if (t0)
 	{
-		qc::ad_update_worldspawn (G->QVR_VRBITS0_MAINHAND_BUSY_, G->TRUE_);
+		qc::ad_update_worldspawn (qk::ad_SVR_SHOTGCASE, 1.0f);
 	}
 	// if (cvar("saved4") > 0) ad_update_worldspawn(ad_SVR_SHOTGPROJ, ad_TRUE);
 	t0 = bi::cvar (qstr::saved4) > 0.0f;
 	if (t0)
 	{
-		qc::ad_update_worldspawn (G->SPAWNFLAG_SF_AI_BBOX_CHECK_, G->TRUE_);
+		qc::ad_update_worldspawn (qk::ad_SVR_SHOTGPROJ, 1.0f);
 	}
 	// if (cvar("scratch4") > 0) VR_AD_SetSkill(ad_SKILL_EVIL);
 	t0 = bi::cvar (qstr::scratch4) > 0.0f;
 	if (t0)
 	{
-		qc::VR_AD_SetSkill (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::VR_AD_SetSkill (qk::ad_SKILL_EVIL);
 	}
 	// ad_update_worldspawn(ad_SVR_ITEMOFFSET, self.ad_no_item_offset);
-	qc::ad_update_worldspawn (G->QVR_VRBITS0_MAINHAND_RELOADING_, self->ad_no_item_offset);
+	qc::ad_update_worldspawn (qk::ad_SVR_ITEMOFFSET, self->ad_no_item_offset);
 	// ad_update_worldspawn(ad_SVR_UPDAXE, self.ad_upgrade_axe);
-	qc::ad_update_worldspawn (G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_, self->ad_upgrade_axe);
+	qc::ad_update_worldspawn (qk::ad_SVR_UPDAXE, self->ad_upgrade_axe);
 	// ad_update_worldspawn(ad_SVR_UPDGHOOK, self.ad_upgrade_ghook);
-	qc::ad_update_worldspawn (G->FL_FORCEGRABBABLE_, self->ad_upgrade_ghook);
+	qc::ad_update_worldspawn (qk::ad_SVR_UPDGHOOK, self->ad_upgrade_ghook);
 	// ad_update_worldspawn(ad_SVR_UPDSSG, self.ad_upgrade_ssg);
-	qc::ad_update_worldspawn (G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_, self->ad_upgrade_ssg);
+	qc::ad_update_worldspawn (qk::ad_SVR_UPDSSG, self->ad_upgrade_ssg);
 	// ad_update_worldspawn(ad_SVR_UPDLG, self.ad_upgrade_lg);
-	qc::ad_update_worldspawn (G->QVR_VRBITS0_HANDSTRACKED_, self->ad_upgrade_lg);
+	qc::ad_update_worldspawn (qk::ad_SVR_UPDLG, self->ad_upgrade_lg);
 	// ad_update_worldspawn(ad_SVR_ZAWARE, self.ad_no_zaware);
-	qc::ad_update_worldspawn (G->QVR_VRBITS0_OFFHAND_SECONDARY_, self->ad_no_zaware);
+	qc::ad_update_worldspawn (qk::ad_SVR_ZAWARE, self->ad_no_zaware);
 	// ad_update_worldspawn(ad_SVR_LIQDAM, self.ad_no_liquiddmg);
-	qc::ad_update_worldspawn (G->QVR_VRBITS0_MAINHAND_PRIMARY_, self->ad_no_liquiddmg);
+	qc::ad_update_worldspawn (qk::ad_SVR_LIQDAM, self->ad_no_liquiddmg);
 	// };
 }
 
@@ -1165,14 +1166,14 @@ void ad_sync_serverflags ()
 	const FnFrame frame (fnum::ad_sync_serverflags);
 	float ad_checkflag, t0;
 	// if (serverflags & ad_SVR_LIVE) {
-	if ((float)((int)G->serverflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)G->serverflags & (int)qk::ad_SVR_LIVE) != 0.0f)
 	{
 		// dprint("\b[SERVERFLAG]\b MAP LOAD reset/sync\n");
 		bi::dprint (qstr::map_load_reset_sync_nl);
 		// ad_checkflag = (serverflags & ad_SVR_RUNEFLAG) + (ad_temp1flag & ad_SVR_WORLDFLAG) + (ad_configflag & ad_SVR_HIGHFLAG);
-		t0 = (float)((int)G->serverflags & (int)G->ad_SVR_RUNEFLAG) +
-		     (float)((int)G->ad_temp1flag & (int)G->ad_SVR_WORLDFLAG);
-		ad_checkflag = t0 + (float)((int)G->ad_configflag & (int)G->ad_SVR_HIGHFLAG);
+		t0 = (float)((int)G->serverflags & (int)qk::ad_SVR_RUNEFLAG) +
+		     (float)((int)G->ad_temp1flag & (int)qk::ad_SVR_WORLDFLAG);
+		ad_checkflag = t0 + (float)((int)G->ad_configflag & (int)qk::ad_SVR_HIGHFLAG);
 		// serverflags =  ad_configflag = ad_checkflag;
 		G->ad_configflag = ad_checkflag;
 		G->serverflags = ad_checkflag;
@@ -1186,12 +1187,12 @@ void ad_update_configflag (float ad_regbitflag, float ad_regbitvalue)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_update_configflag);
 	// if (ad_regbitvalue == ad_TRUE) {
-	if (ad_regbitvalue == G->TRUE_)
+	if (ad_regbitvalue == 1.0f)
 	{
 		// ad_configflag = ad_configflag | ad_regbitflag;
 		G->ad_configflag = (float)((int)G->ad_configflag | (int)ad_regbitflag);
 		// if (serverflags & ad_SVR_LIVE) serverflags = serverflags | ad_regbitflag;
-		if ((float)((int)G->serverflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+		if ((float)((int)G->serverflags & (int)qk::ad_SVR_LIVE) != 0.0f)
 		{
 			G->serverflags = (float)((int)G->serverflags | (int)ad_regbitflag);
 		}
@@ -1202,14 +1203,14 @@ void ad_update_configflag (float ad_regbitflag, float ad_regbitvalue)
 	{
 		G->ad_configflag = G->ad_configflag - (float)((int)G->ad_configflag & (int)ad_regbitflag);
 		// if (serverflags & ad_SVR_LIVE) {
-		if ((float)((int)G->serverflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+		if ((float)((int)G->serverflags & (int)qk::ad_SVR_LIVE) != 0.0f)
 		{
 			// serverflags = serverflags - (serverflags & ad_regbitflag);
 			G->serverflags = G->serverflags - (float)((int)G->serverflags & (int)ad_regbitflag);
 		}
 		// if (ad_regbitflag & ad_SVR_HIGHFLAG) {
 	}
-	if ((float)((int)ad_regbitflag & (int)G->ad_SVR_HIGHFLAG) != 0.0f)
+	if ((float)((int)ad_regbitflag & (int)qk::ad_SVR_HIGHFLAG) != 0.0f)
 	{
 		// dprint("\b[TEMP1]\b Changing ("); dprint(ftos(ad_regbitflag));
 		// dprint(")\n");
@@ -1280,7 +1281,7 @@ void ad_showbits_configflag (Ent self)
 			ad_bitcnt = qc::ad_mathlib_powbit (ad_loopcnt, 2.0f);
 			// ad_lftos(self, ad_bitcnt, 7, 0, ad_BUFFER_DPRINT);
 		}
-		qc::ad_lftos (self, ad_bitcnt, 7.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos (self, ad_bitcnt, 7.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 		// if (ad_configflag & ad_bitcnt) dprint(" 1 ");
 		if ((float)((int)G->ad_configflag & (int)ad_bitcnt) != 0.0f)
 		{
@@ -1406,15 +1407,15 @@ void ad_sync_configflag ()
 	const FnFrame frame (fnum::ad_sync_configflag);
 	float ad_checkflag;
 	// if (serverflags & ad_SVR_LIVE) {
-	if ((float)((int)G->serverflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)G->serverflags & (int)qk::ad_SVR_LIVE) != 0.0f)
 	{
 		// dprint("\b[SERVERFLAG]\b LIVE data detected\n");
 		bi::dprint (qstr::live_data_detected_nl);
 		// ad_checkflag = (serverflags & ad_SVR_LOWFLAG) + (ad_configflag & ad_SVR_HIGHFLAG);
-		ad_checkflag = (float)((int)G->serverflags & (int)G->GH_TAG_MAX_) +
-		               (float)((int)G->ad_configflag & (int)G->ad_SVR_HIGHFLAG);
+		ad_checkflag = (float)((int)G->serverflags & (int)qk::ad_SVR_LOWFLAG) +
+		               (float)((int)G->ad_configflag & (int)qk::ad_SVR_HIGHFLAG);
 		// ad_configflag = serverflags = ad_checkflag | ad_SVR_LIVE;
-		G->serverflags = (float)((int)ad_checkflag | (int)G->VR_HANDGUARD_MAIN_);
+		G->serverflags = (float)((int)ad_checkflag | (int)qk::ad_SVR_LIVE);
 		G->ad_configflag = G->serverflags;
 		// };
 		return;
@@ -1422,7 +1423,7 @@ void ad_sync_configflag ()
 	// dprint("\b[SERVERFLAG]\b new game detected\n");
 	bi::dprint (qstr::new_game_detected_nl);
 	// serverflags =  ad_configflag | ad_SVR_LIVE;
-	G->serverflags = (float)((int)G->ad_configflag | (int)G->VR_HANDGUARD_MAIN_);
+	G->serverflags = (float)((int)G->ad_configflag | (int)qk::ad_SVR_LIVE);
 	// };
 }
 
@@ -1433,16 +1434,16 @@ void ad_display_configflag (Ent self)
 	const FnFrame frame (fnum::ad_display_configflag);
 	float t0, t1;
 	// if (ad_developer == ad_FALSE) return;
-	if (G->ad_developer == G->cVR_OffHand)
+	if (G->ad_developer == 0.0f)
 	{
 		return;
 	}
 	// dprint("\n\b[CONFIG]\b MOD Settings (");
 	bi::dprint (qstr::nl_mod_settings);
 	// if (ad_configflag & ad_SVR_LIVE) dprint(ftos(ad_configflag-ad_SVR_LIVE));
-	if ((float)((int)G->ad_configflag & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)G->ad_configflag & (int)qk::ad_SVR_LIVE) != 0.0f)
 	{
-		game::dprint (G->ad_configflag - G->VR_HANDGUARD_MAIN_);
+		game::dprint (G->ad_configflag - qk::ad_SVR_LIVE);
 		// else dprint(ftos(ad_configflag));
 	}
 	else
@@ -1450,7 +1451,7 @@ void ad_display_configflag (Ent self)
 		game::dprint (G->ad_configflag);
 		// if (ad_configflag & ad_SVR_LIVE) dprint(") L\n");
 	}
-	if ((float)((int)G->ad_configflag & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)G->ad_configflag & (int)qk::ad_SVR_LIVE) != 0.0f)
 	{
 		bi::dprint (qstr::l_nl);
 		// else dprint(")\n");
@@ -1462,7 +1463,7 @@ void ad_display_configflag (Ent self)
 	}
 	bi::dprint (qstr::nl_4);
 	// if (ad_query_configflag(ad_SVR_PARTICLES)) dprint("+ Particle System enabled\n");
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_PARTICLES) != 0.0f;
 	if (QI (t0))
 	{
 		bi::dprint (qstr::particle_system_enabled_nl);
@@ -1473,11 +1474,11 @@ void ad_display_configflag (Ent self)
 		bi::dprint (qstr::particle_system_disabled_nl);
 		// if (ad_query_configflag(ad_SVR_SPRPARTON) || world.ad_sprite_particles == ad_TRUE)
 	}
-	t0 = qc::ad_query_configflag (G->FL_ONGROUND_);
+	t0 = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
 	t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
-		t1 = E (G->world)->ad_sprite_particles == G->TRUE_;
+		t1 = E (G->world)->ad_sprite_particles == 1.0f;
 	}
 	if (t0 || t1)
 	{
@@ -1486,7 +1487,7 @@ void ad_display_configflag (Ent self)
 	}
 	// if (ad_query_weathersystem() == ad_TRUE) dprint("+ Weather System enabled\n");
 	F (OFS_RETURN) = qc::ad_query_weathersystem ();
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		bi::dprint (qstr::weather_system_enabled_nl);
 		// else dprint("- Weather System disabled\n");
@@ -1591,7 +1592,7 @@ void ad_display_configflag (Ent self)
 	}
 	else
 	{
-		t0 = qc::ad_query_temp1flag (G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f;
+		t0 = qc::ad_query_temp1flag (qk::ad_SVR_UPDAXE) != 0.0f;
 		if (QI (t0))
 		{
 			bi::dprint (qstr::axe_upgrade_in_quake_rc_nl);
@@ -1599,7 +1600,7 @@ void ad_display_configflag (Ent self)
 		}
 		else
 		{
-			t0 = qc::ad_query_configflag (G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f;
+			t0 = qc::ad_query_configflag (qk::ad_SVR_UPDAXE) != 0.0f;
 			if (QI (t0))
 			{
 				bi::dprint (qstr::axe_upgrade_from_inventory_nl);
@@ -1639,7 +1640,7 @@ void ad_display_configflag (Ent self)
 	}
 	else
 	{
-		t0 = qc::ad_query_temp1flag (G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f;
+		t0 = qc::ad_query_temp1flag (qk::ad_SVR_UPDSSG) != 0.0f;
 		if (QI (t0))
 		{
 			bi::dprint (qstr::ssg_upgrade_in_quake_rc_nl);
@@ -1647,7 +1648,7 @@ void ad_display_configflag (Ent self)
 		}
 		else
 		{
-			t0 = qc::ad_query_configflag (G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f;
+			t0 = qc::ad_query_configflag (qk::ad_SVR_UPDSSG) != 0.0f;
 			if (QI (t0))
 			{
 				bi::dprint (qstr::ssg_upgrade_from_inventory_nl);
@@ -1672,7 +1673,7 @@ void ad_display_configflag (Ent self)
 	}
 	else
 	{
-		t0 = qc::ad_query_temp1flag (G->QVR_VRBITS0_HANDSTRACKED_) != 0.0f;
+		t0 = qc::ad_query_temp1flag (qk::ad_SVR_UPDLG) != 0.0f;
 		if (QI (t0))
 		{
 			bi::dprint (qstr::lg_upgrade_in_quake_rc_nl);
@@ -1680,7 +1681,7 @@ void ad_display_configflag (Ent self)
 		}
 		else
 		{
-			t0 = qc::ad_query_configflag (G->QVR_VRBITS0_HANDSTRACKED_) != 0.0f;
+			t0 = qc::ad_query_configflag (qk::ad_SVR_UPDLG) != 0.0f;
 			if (QI (t0))
 			{
 				bi::dprint (qstr::lg_upgrade_from_inventory_nl);
@@ -1700,7 +1701,7 @@ void ad_display_configflag (Ent self)
 	}
 	else
 	{
-		t0 = qc::ad_query_configflag (G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f;
+		t0 = qc::ad_query_configflag (qk::ad_SVR_SHOTGPROJ) != 0.0f;
 		if (QI (t0))
 		{
 			bi::dprint (qstr::shotgun_hitscan_system_nl);
@@ -1719,7 +1720,7 @@ void ad_display_configflag (Ent self)
 	}
 	else
 	{
-		t0 = qc::ad_query_configflag (G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f;
+		t0 = qc::ad_query_configflag (qk::ad_SVR_SHOTGCASE) != 0.0f;
 		if (QI (t0))
 		{
 			bi::dprint (qstr::shotgun_casing_disabled_nl);
@@ -1779,14 +1780,14 @@ void ad_display_configflag (Ent self)
 		// dprint("+ Bleeding %/HoT/Pause (");
 		bi::dprint (qstr::bleeding_hot_pause);
 		// ad_lftos(self, world.ad_bleeding_dmg_x, 1, 2, ad_BUFFER_DPRINT);
-		qc::ad_lftos (self, E (G->world)->ad_bleeding_dmg.x, 1.0f, 2.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos (self, E (G->world)->ad_bleeding_dmg.x, 1.0f, 2.0f, qk::ad_BUFFER_DPRINT);
 		// dprint(" "); dprint(ftos(world.ad_bleeding_dmg_y));
 		// dprint(" "); dprint(ftos(world.ad_bleeding_dmg_z));
 		// dprint(")\n");
 		game::dprint (qstr::space, E (G->world)->ad_bleeding_dmg.y, qstr::space, E (G->world)->ad_bleeding_dmg.z, qstr::nl_2);
 	}
 	// if (ad_query_configflag(ad_SVR_ITEMOFFSET)) dprint("+ All items use center origin\n");
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_ITEMOFFSET) != 0.0f;
 	if (QI (t0))
 	{
 		bi::dprint (qstr::all_items_use_center_origin_nl);
@@ -1809,7 +1810,7 @@ void ad_display_configflag (Ent self)
 		bi::dprint (qstr::player_weapon_autoaim_enabled_nl);
 		// if (ad_query_configflag(ad_SVR_ZAWARE)) dprint("- Z Aware Monster combat disabled\n");
 	}
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_ZAWARE) != 0.0f;
 	if (QI (t0))
 	{
 		bi::dprint (qstr::z_aware_monster_combat_disabled_nl);
@@ -1820,7 +1821,7 @@ void ad_display_configflag (Ent self)
 		bi::dprint (qstr::z_aware_monster_combat_enabled_nl);
 		// if (ad_query_configflag(ad_SVR_FOOTSTEP)) dprint("- footstep sounds disabled\n");
 	}
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_MAINHAND_SECONDARY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_FOOTSTEP) != 0.0f;
 	if (QI (t0))
 	{
 		bi::dprint (qstr::footstep_sounds_disabled_nl);
@@ -1831,7 +1832,7 @@ void ad_display_configflag (Ent self)
 		bi::dprint (qstr::footstep_sounds_enabled_nl);
 		// if (ad_query_configflag(ad_SVR_LIQDAM)) dprint("- monster liquid damage disabled\n");
 	}
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_LIQDAM) != 0.0f;
 	if (QI (t0))
 	{
 		bi::dprint (qstr::monster_liquid_damage_disabled_nl);
@@ -1842,7 +1843,7 @@ void ad_display_configflag (Ent self)
 		bi::dprint (qstr::monster_liquid_damage_enabled_nl);
 		// if (ad_query_configflag(ad_SVR_DEVHELPER)) dprint("- Dev helpers (mark/arrow) disabled\n");
 	}
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f;
 	if (QI (t0))
 	{
 		bi::dprint (qstr::dev_helpers_mark_arrow_disabled_nl);
@@ -1853,7 +1854,7 @@ void ad_display_configflag (Ent self)
 		bi::dprint (qstr::dev_helpers_mark_arrow_enabled_nl);
 		// if (ad_query_configflag(ad_SVR_MWHEELSKIP)) dprint("- MWheel ng/sng skip disabled\n");
 	}
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_MWHEELSKIP) != 0.0f;
 	if (QI (t0))
 	{
 		bi::dprint (qstr::mwheel_ng_sng_skip_disabled_nl);
@@ -1889,7 +1890,7 @@ void ad_display_configflag (Ent self)
 		bi::dprint (qstr::all_monsters_start_in_passive_mode);
 	}
 	// if (world.ad_ckeyhint == ad_TRUE) dprint("- Arcane Key Inventory Msg disabled\n");
-	if (E (G->world)->ad_ckeyhint == G->TRUE_)
+	if (E (G->world)->ad_ckeyhint == 1.0f)
 	{
 		bi::dprint (qstr::arcane_key_inventory_msg_disabled_nl);
 		// else dprint("+ Arcane Key Inventory Msg enabled\n");
@@ -1899,7 +1900,7 @@ void ad_display_configflag (Ent self)
 		bi::dprint (qstr::arcane_key_inventory_msg_enabled_nl);
 		// if (ad_map_notrackondeath == ad_TRUE) dprint("+ No missile tracking on death\n");
 	}
-	if (G->ad_map_notrackondeath == G->TRUE_)
+	if (G->ad_map_notrackondeath == 1.0f)
 	{
 		bi::dprint (qstr::no_missile_tracking_on_death_nl);
 		// else dprint("- Missile tracking uses default\n");
@@ -1925,7 +1926,7 @@ void ad_display_configflag (Ent self)
 		              qstr::nl_2);
 	}
 	// if (ad_map_jumpheight != ad_DEF_JUMPHEIGHT) {
-	if (G->ad_map_jumpheight != G->ad_DEF_JUMPHEIGHT)
+	if (G->ad_map_jumpheight != qk::ad_DEF_JUMPHEIGHT)
 	{
 		// dprint("+ Player jump height (");
 		// dprint(ftos(ad_map_jumpheight)); dprint(")\n");
@@ -1965,16 +1966,16 @@ void ad_display_configflag (Ent self)
 		// dprint("+ Gfog (");
 		bi::dprint (qstr::gfog);
 		// ad_lftos(self, ad_fog_control.ad_fog_currden, 2,3, ad_BUFFER_DPRINT); dprint(")(");
-		qc::ad_lftos (self, E (G->ad_fog_control)->ad_fog_currden, 2.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos (self, E (G->ad_fog_control)->ad_fog_currden, 2.0f, 3.0f, qk::ad_BUFFER_DPRINT);
 		bi::dprint (qstr::rp_lp);
 		// ad_lftos(self, ad_fog_control.ad_fog_currcol_x, 1,3, ad_BUFFER_DPRINT); dprint(" ");
-		qc::ad_lftos (self, E (G->ad_fog_control)->ad_fog_currcol.x, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos (self, E (G->ad_fog_control)->ad_fog_currcol.x, 1.0f, 3.0f, qk::ad_BUFFER_DPRINT);
 		bi::dprint (qstr::space);
 		// ad_lftos(self, ad_fog_control.ad_fog_currcol_y, 1,3, ad_BUFFER_DPRINT); dprint(" ");
-		qc::ad_lftos (self, E (G->ad_fog_control)->ad_fog_currcol.y, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos (self, E (G->ad_fog_control)->ad_fog_currcol.y, 1.0f, 3.0f, qk::ad_BUFFER_DPRINT);
 		bi::dprint (qstr::space);
 		// ad_lftos(self, ad_fog_control.ad_fog_currcol_z, 1,3, ad_BUFFER_DPRINT); dprint(")\n");
-		qc::ad_lftos (self, E (G->ad_fog_control)->ad_fog_currcol.z, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos (self, E (G->ad_fog_control)->ad_fog_currcol.z, 1.0f, 3.0f, qk::ad_BUFFER_DPRINT);
 		bi::dprint (qstr::nl_2);
 		// else dprint("* Global fog default not defined\n");
 	}
@@ -1988,7 +1989,7 @@ void ad_display_configflag (Ent self)
 		// dprint("+ Skyfog density changed (");
 		bi::dprint (qstr::skyfog_density_changed);
 		// ad_lftos(self, ad_skyfog_control.ad_skyfog_currden, 1,3, ad_BUFFER_DPRINT);
-		qc::ad_lftos (self, E (G->ad_skyfog_control)->ad_skyfog_currden, 1.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos (self, E (G->ad_skyfog_control)->ad_skyfog_currden, 1.0f, 3.0f, qk::ad_BUFFER_DPRINT);
 		// dprint(")\n");
 		bi::dprint (qstr::nl_2);
 		// else dprint("* Sky fog default not defined\n");
@@ -2003,11 +2004,11 @@ void ad_display_configflag (Ent self)
 		// dprint("+ Water Alpha has changed (");
 		bi::dprint (qstr::water_alpha_has_changed);
 		// ad_lftos(self, ad_liquid_alpha, 0,3, ad_BUFFER_DPRINT); dprint(")\n");
-		qc::ad_lftos (self, G->ad_liquid_alpha, 0.0f, 3.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_lftos (self, G->ad_liquid_alpha, 0.0f, 3.0f, qk::ad_BUFFER_DPRINT);
 		bi::dprint (qstr::nl_2);
 	}
 	// if (ad_map_gravity != ad_DEF_GRAVITY) {
-	if (G->ad_map_gravity != G->ad_DEF_GRAVITY)
+	if (G->ad_map_gravity != qk::ad_DEF_GRAVITY)
 	{
 		// dprint("+ Map gravity has changed (");
 		// dprint(ftos(ad_map_gravity)); dprint(")\n");
@@ -2017,7 +2018,7 @@ void ad_display_configflag (Ent self)
 	// dprint(ftos(ad_mapstyle_start)); dprint(")\n");
 	game::dprint (qstr::lightstyle_compiler_lights_at, G->ad_mapstyle_start, qstr::nl_2);
 	// if (ad_engine == ad_ENG_DPEXT) {
-	if (G->ad_engine == G->VR_ATT_DAGGER_)
+	if (G->ad_engine == qk::ad_ENG_DPEXT)
 	{
 		// dprint("+ DP features ( ");
 		bi::dprint (qstr::dp_features);
@@ -2045,7 +2046,7 @@ void ad_display_configflag (Ent self)
 		bi::dprint (qstr::nl_2);
 	}
 	// if (ad_engine == ad_ENG_DPEXT && ad_ext_fteskin) {
-	if ((G->ad_engine == G->VR_ATT_DAGGER_) && G->ad_ext_fteskin)
+	if ((G->ad_engine == qk::ad_ENG_DPEXT) && G->ad_ext_fteskin)
 	{
 		// dprint("+ FTE features ( ");
 		bi::dprint (qstr::fte_features);
@@ -2061,7 +2062,7 @@ void ad_display_configflag (Ent self)
 	if (G->coop > 0.0f)
 	{
 		// if (ad_coop_weapons == ad_FALSE) dprint("+ COOP weapons respawn TRUE\n");
-		if (G->ad_coop_weapons == G->cVR_OffHand)
+		if (G->ad_coop_weapons == 0.0f)
 		{
 			bi::dprint (qstr::coop_weapons_respawn_true_nl);
 			// else dprint("- COOP weapons respawn FALSE\n");
@@ -2071,7 +2072,7 @@ void ad_display_configflag (Ent self)
 			bi::dprint (qstr::coop_weapons_respawn_false_nl);
 			// if (ad_coop_ammoboxes == ad_FALSE) dprint("- COOP ammo boxes respawn FALSE\n");
 		}
-		if (G->ad_coop_ammoboxes == G->cVR_OffHand)
+		if (G->ad_coop_ammoboxes == 0.0f)
 		{
 			bi::dprint (qstr::coop_ammo_boxes_respawn_false_nl);
 			// else dprint("+ COOP ammo boxes respawn TRUE\n");
@@ -2081,7 +2082,7 @@ void ad_display_configflag (Ent self)
 			bi::dprint (qstr::coop_ammo_boxes_respawn_true_nl);
 			// if (ad_coop_health == ad_FALSE) dprint("- COOP health packs respawn FALSE\n");
 		}
-		if (G->ad_coop_health == G->cVR_OffHand)
+		if (G->ad_coop_health == 0.0f)
 		{
 			bi::dprint (qstr::coop_health_packs_respawn_false_nl);
 			// else dprint("+ COOP health packs respawn TRUE\n");
@@ -2091,7 +2092,7 @@ void ad_display_configflag (Ent self)
 			bi::dprint (qstr::coop_health_packs_respawn_true_nl);
 			// if (ad_coop_powerups == ad_FALSE) dprint("- COOP powerups respawn FALSE\n");
 		}
-		if (G->ad_coop_powerups == G->cVR_OffHand)
+		if (G->ad_coop_powerups == 0.0f)
 		{
 			bi::dprint (qstr::coop_powerups_respawn_false_nl);
 			// else dprint("+ COOP powerups respawn TRUE\n");
@@ -2134,24 +2135,24 @@ void ad_givesigil (Ent self, float ad_sigil_bit)
 	// dprint(ftos(ad_sigil_bit)); dprint(")\n");
 	game::dprint (qstr::server_updated, ad_sigil_bit, qstr::nl_2);
 	// if (ad_sigil_bit & ad_SVR_RUNE_KEY1) ad_update_configflag(ad_SVR_RUNE_KEY1,ad_TRUE);
-	if ((float)((int)ad_sigil_bit & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)ad_sigil_bit & (int)qk::ad_SVR_RUNE_KEY1) != 0.0f)
 	{
-		qc::ad_update_configflag (G->TRUE_, G->TRUE_);
+		qc::ad_update_configflag (qk::ad_SVR_RUNE_KEY1, 1.0f);
 	}
 	// if (ad_sigil_bit & ad_SVR_RUNE_KEY2) ad_update_configflag(ad_SVR_RUNE_KEY2,ad_TRUE);
-	if ((float)((int)ad_sigil_bit & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)ad_sigil_bit & (int)qk::ad_SVR_RUNE_KEY2) != 0.0f)
 	{
-		qc::ad_update_configflag (G->VR_ATT_DAGGER_, G->TRUE_);
+		qc::ad_update_configflag (qk::ad_SVR_RUNE_KEY2, 1.0f);
 	}
 	// if (ad_sigil_bit & ad_SVR_RUNE_KEY3) ad_update_configflag(ad_SVR_RUNE_KEY3,ad_TRUE);
-	if ((float)((int)ad_sigil_bit & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)ad_sigil_bit & (int)qk::ad_SVR_RUNE_KEY3) != 0.0f)
 	{
-		qc::ad_update_configflag (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->TRUE_);
+		qc::ad_update_configflag (qk::ad_SVR_RUNE_KEY3, 1.0f);
 	}
 	// if (ad_sigil_bit & ad_SVR_RUNE_KEY4) ad_update_configflag(ad_SVR_RUNE_KEY4,ad_TRUE);
-	if ((float)((int)ad_sigil_bit & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)ad_sigil_bit & (int)qk::ad_SVR_RUNE_KEY4) != 0.0f)
 	{
-		qc::ad_update_configflag (G->FL_CLIENT_, G->TRUE_);
+		qc::ad_update_configflag (qk::ad_SVR_RUNE_KEY4, 1.0f);
 	}
 	// };
 }
@@ -2184,14 +2185,14 @@ void ad_givekey (Ent self, float ad_key_bit)
 	// dprint(ftos(ad_key_bit)); dprint(")\n");
 	game::dprint (qstr::inventory_updated, ad_key_bit, qstr::nl_2);
 	// if (ad_key_bit & ad_IT_KEY1) self.items = self.items | ad_IT_KEY1;
-	if ((float)((int)ad_key_bit & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f)
+	if ((float)((int)ad_key_bit & (int)qk::IT_KEY1) != 0.0f)
 	{
-		self.set (&qfields::items, (float)((int)self->items | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
+		self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_KEY1));
 	}
 	// if (ad_key_bit & ad_IT_KEY2) self.items = self.items | ad_IT_KEY2;
-	if ((float)((int)ad_key_bit & (int)G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f)
+	if ((float)((int)ad_key_bit & (int)qk::IT_KEY2) != 0.0f)
 	{
-		self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_MAINHAND_BUSY_));
+		self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_KEY2));
 	}
 	// };
 }
@@ -2307,20 +2308,20 @@ void ad_togglezaware (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (ad_query_configflag(ad_SVR_ZAWARE)) ad_update_configflag(ad_SVR_ZAWARE, ad_FALSE);
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_ZAWARE) != 0.0f;
 	if (QI (t0))
 	{
-		qc::ad_update_configflag (G->QVR_VRBITS0_OFFHAND_SECONDARY_, G->cVR_OffHand);
+		qc::ad_update_configflag (qk::ad_SVR_ZAWARE, 0.0f);
 		// else ad_update_configflag(ad_SVR_ZAWARE, ad_TRUE);
 	}
 	else
 	{
-		qc::ad_update_configflag (G->QVR_VRBITS0_OFFHAND_SECONDARY_, G->TRUE_);
+		qc::ad_update_configflag (qk::ad_SVR_ZAWARE, 1.0f);
 		// sprint(self, "\b[Impulse]\b Z Aware Monsters (");
 	}
 	qc::sprint (self, qstr::z_aware_monsters);
 	// if (ad_query_configflag(ad_SVR_ZAWARE)) sprint(self, "Disabled)\n");
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_ZAWARE) != 0.0f;
 	if (QI (t0))
 	{
 		qc::sprint (self, qstr::disabled_nl);
@@ -2355,10 +2356,10 @@ void ad_togglepixels (Ent self)
 	// sprint(self, "\b[SETTINGS]\b texture filtering (");
 	qc::sprint (self, qstr::texture_filtering);
 	// if (ad_pixelmode == ad_TRUE) {
-	if (G->ad_pixelmode == G->TRUE_)
+	if (G->ad_pixelmode == 1.0f)
 	{
 		// ad_pixelmode = ad_FALSE;
-		G->ad_pixelmode = G->cVR_OffHand;
+		G->ad_pixelmode = 0.0f;
 		// stuffcmd(self, "\ngl_texturemode GL_LINEAR_MIPMAP_LINEAR\n");
 		qc::stuffcmd (self, qstr::nl_gl_texturemode_gl_linear_mipmap);
 		// sprint(self, "blurry)\n");
@@ -2367,7 +2368,7 @@ void ad_togglepixels (Ent self)
 		return;
 	}
 	// ad_pixelmode = ad_TRUE;
-	G->ad_pixelmode = G->TRUE_;
+	G->ad_pixelmode = 1.0f;
 	// stuffcmd(self, "\ngl_texturemode GL_NEAREST_MIPMAP_LINEAR\n");
 	qc::stuffcmd (self, qstr::nl_gl_texturemode_gl_nearest_mipmap);
 	// sprint(self, "crispy)\n");
@@ -2396,20 +2397,20 @@ void ad_togglefootstep (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (ad_query_configflag(ad_SVR_FOOTSTEP)) ad_update_configflag(ad_SVR_FOOTSTEP, ad_FALSE);
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_MAINHAND_SECONDARY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_FOOTSTEP) != 0.0f;
 	if (QI (t0))
 	{
-		qc::ad_update_configflag (G->QVR_VRBITS0_MAINHAND_SECONDARY_, G->cVR_OffHand);
+		qc::ad_update_configflag (qk::ad_SVR_FOOTSTEP, 0.0f);
 		// else ad_update_configflag(ad_SVR_FOOTSTEP, ad_TRUE);
 	}
 	else
 	{
-		qc::ad_update_configflag (G->QVR_VRBITS0_MAINHAND_SECONDARY_, G->TRUE_);
+		qc::ad_update_configflag (qk::ad_SVR_FOOTSTEP, 1.0f);
 		// sprint(self, "\b[Impulse]\b footsteps (");
 	}
 	qc::sprint (self, qstr::footsteps);
 	// if (ad_query_configflag(ad_SVR_FOOTSTEP)) sprint(self, "OFF)\n");
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_MAINHAND_SECONDARY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_FOOTSTEP) != 0.0f;
 	if (QI (t0))
 	{
 		qc::sprint (self, qstr::off_nl);
@@ -2442,20 +2443,20 @@ void ad_toggleliquiddmg (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (ad_query_configflag(ad_SVR_LIQDAM)) ad_update_configflag(ad_SVR_LIQDAM, ad_FALSE);
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_LIQDAM) != 0.0f;
 	if (QI (t0))
 	{
-		qc::ad_update_configflag (G->QVR_VRBITS0_MAINHAND_PRIMARY_, G->cVR_OffHand);
+		qc::ad_update_configflag (qk::ad_SVR_LIQDAM, 0.0f);
 		// else ad_update_configflag(ad_SVR_LIQDAM, ad_TRUE);
 	}
 	else
 	{
-		qc::ad_update_configflag (G->QVR_VRBITS0_MAINHAND_PRIMARY_, G->TRUE_);
+		qc::ad_update_configflag (qk::ad_SVR_LIQDAM, 1.0f);
 		// sprint(self, "\b[Impulse]\b Monster Liquid Damage (");
 	}
 	qc::sprint (self, qstr::monster_liquid_damage);
 	// if (ad_query_configflag(ad_SVR_LIQDAM)) sprint(self, "OFF)\n");
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_MAINHAND_PRIMARY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_LIQDAM) != 0.0f;
 	if (QI (t0))
 	{
 		qc::sprint (self, qstr::off_nl);
@@ -2488,20 +2489,20 @@ void ad_toggleshotgunproj (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (ad_query_configflag(ad_SVR_SHOTGPROJ)) ad_update_configflag(ad_SVR_SHOTGPROJ, ad_FALSE);
-	t0 = qc::ad_query_configflag (G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_SHOTGPROJ) != 0.0f;
 	if (QI (t0))
 	{
-		qc::ad_update_configflag (G->SPAWNFLAG_SF_AI_BBOX_CHECK_, G->cVR_OffHand);
+		qc::ad_update_configflag (qk::ad_SVR_SHOTGPROJ, 0.0f);
 		// else ad_update_configflag(ad_SVR_SHOTGPROJ, ad_TRUE);
 	}
 	else
 	{
-		qc::ad_update_configflag (G->SPAWNFLAG_SF_AI_BBOX_CHECK_, G->TRUE_);
+		qc::ad_update_configflag (qk::ad_SVR_SHOTGPROJ, 1.0f);
 		// sprint(self, "\b[Impulse]\b Shotgun Projectiles (");
 	}
 	qc::sprint (self, qstr::shotgun_projectiles);
 	// if (ad_query_configflag(ad_SVR_SHOTGPROJ)) sprint(self, "OFF)\n");
-	t0 = qc::ad_query_configflag (G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_SHOTGPROJ) != 0.0f;
 	if (QI (t0))
 	{
 		qc::sprint (self, qstr::off_nl);
@@ -2534,20 +2535,20 @@ void ad_toggleshotguncase (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (ad_query_configflag(ad_SVR_SHOTGCASE)) ad_update_configflag(ad_SVR_SHOTGCASE, ad_FALSE);
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_SHOTGCASE) != 0.0f;
 	if (QI (t0))
 	{
-		qc::ad_update_configflag (G->QVR_VRBITS0_MAINHAND_BUSY_, G->cVR_OffHand);
+		qc::ad_update_configflag (qk::ad_SVR_SHOTGCASE, 0.0f);
 		// else ad_update_configflag(ad_SVR_SHOTGCASE, ad_TRUE);
 	}
 	else
 	{
-		qc::ad_update_configflag (G->QVR_VRBITS0_MAINHAND_BUSY_, G->TRUE_);
+		qc::ad_update_configflag (qk::ad_SVR_SHOTGCASE, 1.0f);
 		// sprint(self, "\b[Impulse]\b Shotgun Casing (");
 	}
 	qc::sprint (self, qstr::shotgun_casing);
 	// if (ad_query_configflag(ad_SVR_SHOTGCASE)) sprint(self, "OFF)\n");
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_MAINHAND_BUSY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_SHOTGCASE) != 0.0f;
 	if (QI (t0))
 	{
 		qc::sprint (self, qstr::off_nl);
@@ -2580,20 +2581,20 @@ void ad_togglenomwheelskip (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (ad_query_configflag(ad_SVR_MWHEELSKIP)) ad_update_configflag(ad_SVR_MWHEELSKIP, ad_FALSE);
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_MWHEELSKIP) != 0.0f;
 	if (QI (t0))
 	{
-		qc::ad_update_configflag (G->QVR_VRBITS0_OFFHAND_PRIMARY_, G->cVR_OffHand);
+		qc::ad_update_configflag (qk::ad_SVR_MWHEELSKIP, 0.0f);
 		// else ad_update_configflag(ad_SVR_MWHEELSKIP, ad_TRUE);
 	}
 	else
 	{
-		qc::ad_update_configflag (G->QVR_VRBITS0_OFFHAND_PRIMARY_, G->TRUE_);
+		qc::ad_update_configflag (qk::ad_SVR_MWHEELSKIP, 1.0f);
 		// sprint(self, "\b[Impulse]\b Mouse Wheel NG/SNG skip (");
 	}
 	qc::sprint (self, qstr::mouse_wheel_ng_sng_skip);
 	// if (ad_query_configflag(ad_SVR_MWHEELSKIP)) sprint(self, "OFF)\n");
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_PRIMARY_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_MWHEELSKIP) != 0.0f;
 	if (QI (t0))
 	{
 		qc::sprint (self, qstr::off_nl);
@@ -2626,19 +2627,19 @@ void ad_toggletrackmissile (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (ad_map_notrackondeath == ad_TRUE) ad_map_notrackondeath = ad_FALSE;
-	if (G->ad_map_notrackondeath == G->TRUE_)
+	if (G->ad_map_notrackondeath == 1.0f)
 	{
-		G->ad_map_notrackondeath = G->cVR_OffHand;
+		G->ad_map_notrackondeath = 0.0f;
 		// else ad_map_notrackondeath = ad_TRUE;
 	}
 	else
 	{
-		G->ad_map_notrackondeath = G->TRUE_;
+		G->ad_map_notrackondeath = 1.0f;
 		// sprint(self, "\b[Impulse]\b Tracking Missiles (");
 	}
 	qc::sprint (self, qstr::tracking_missiles);
 	// if (ad_map_notrackondeath == ad_FALSE) sprint(self, "OFF)\n");
-	if (G->ad_map_notrackondeath == G->cVR_OffHand)
+	if (G->ad_map_notrackondeath == 0.0f)
 	{
 		qc::sprint (self, qstr::off_nl);
 		// };
@@ -2678,17 +2679,17 @@ void ad_togglecoopartifacts (Ent self)
 	// sprint(self, "\b[SETTINGS]\b COOP Drop Artifacts (");
 	qc::sprint (self, qstr::coop_drop_artifacts);
 	// if (ad_coop_artifacts == ad_TRUE) {
-	if (G->ad_coop_artifacts == G->TRUE_)
+	if (G->ad_coop_artifacts == 1.0f)
 	{
 		// ad_coop_artifacts = ad_FALSE;
-		G->ad_coop_artifacts = G->cVR_OffHand;
+		G->ad_coop_artifacts = 0.0f;
 		// sprint(self, "OFF)\n");
 		qc::sprint (self, qstr::off_nl);
 		// };
 		return;
 	}
 	// ad_coop_artifacts = ad_TRUE;
-	G->ad_coop_artifacts = G->TRUE_;
+	G->ad_coop_artifacts = 1.0f;
 	// sprint(self, "ON)\n");
 	qc::sprint (self, qstr::on_nl);
 	// };
@@ -2723,17 +2724,17 @@ void ad_togglecoopweapons (Ent self)
 	// sprint(self, "\b[SETTINGS]\b COOP Weapons Respawn (");
 	qc::sprint (self, qstr::coop_weapons_respawn);
 	// if (ad_coop_weapons == ad_TRUE) {
-	if (G->ad_coop_weapons == G->TRUE_)
+	if (G->ad_coop_weapons == 1.0f)
 	{
 		// ad_coop_weapons = ad_FALSE;
-		G->ad_coop_weapons = G->cVR_OffHand;
+		G->ad_coop_weapons = 0.0f;
 		// sprint(self, "ON)\n");
 		qc::sprint (self, qstr::on_nl);
 		// };
 		return;
 	}
 	// ad_coop_weapons = ad_TRUE;
-	G->ad_coop_weapons = G->TRUE_;
+	G->ad_coop_weapons = 1.0f;
 	// sprint(self, "OFF)\n");
 	qc::sprint (self, qstr::off_nl);
 	// };
@@ -2768,17 +2769,17 @@ void ad_togglecoopammoboxes (Ent self)
 	// sprint(self, "\b[SETTINGS]\b COOP Ammo Boxes Respawn (");
 	qc::sprint (self, qstr::coop_ammo_boxes_respawn);
 	// if (ad_coop_ammoboxes == ad_TRUE) {
-	if (G->ad_coop_ammoboxes == G->TRUE_)
+	if (G->ad_coop_ammoboxes == 1.0f)
 	{
 		// ad_coop_ammoboxes = ad_FALSE;
-		G->ad_coop_ammoboxes = G->cVR_OffHand;
+		G->ad_coop_ammoboxes = 0.0f;
 		// sprint(self, "OFF)\n");
 		qc::sprint (self, qstr::off_nl);
 		// };
 		return;
 	}
 	// ad_coop_ammoboxes = ad_TRUE;
-	G->ad_coop_ammoboxes = G->TRUE_;
+	G->ad_coop_ammoboxes = 1.0f;
 	// sprint(self, "ON)\n");
 	qc::sprint (self, qstr::on_nl);
 	// };
@@ -2813,17 +2814,17 @@ void ad_togglecoophealth (Ent self)
 	// sprint(self, "\b[SETTINGS]\b COOP Health Packs Respawn (");
 	qc::sprint (self, qstr::coop_health_packs_respawn);
 	// if (ad_coop_health == ad_TRUE) {
-	if (G->ad_coop_health == G->TRUE_)
+	if (G->ad_coop_health == 1.0f)
 	{
 		// ad_coop_health = ad_FALSE;
-		G->ad_coop_health = G->cVR_OffHand;
+		G->ad_coop_health = 0.0f;
 		// sprint(self, "OFF)\n");
 		qc::sprint (self, qstr::off_nl);
 		// };
 		return;
 	}
 	// ad_coop_health = ad_TRUE;
-	G->ad_coop_health = G->TRUE_;
+	G->ad_coop_health = 1.0f;
 	// sprint(self, "ON)\n");
 	qc::sprint (self, qstr::on_nl);
 	// };
@@ -2858,17 +2859,17 @@ void ad_togglecooppowerups (Ent self)
 	// sprint(self, "\b[SETTINGS]\b COOP Powerups Respawn (");
 	qc::sprint (self, qstr::coop_powerups_respawn);
 	// if (ad_coop_powerups == ad_TRUE) {
-	if (G->ad_coop_powerups == G->TRUE_)
+	if (G->ad_coop_powerups == 1.0f)
 	{
 		// ad_coop_powerups = ad_FALSE;
-		G->ad_coop_powerups = G->cVR_OffHand;
+		G->ad_coop_powerups = 0.0f;
 		// sprint(self, "OFF)\n");
 		qc::sprint (self, qstr::off_nl);
 		// };
 		return;
 	}
 	// ad_coop_powerups = ad_TRUE;
-	G->ad_coop_powerups = G->TRUE_;
+	G->ad_coop_powerups = 1.0f;
 	// sprint(self, "ON)\n");
 	qc::sprint (self, qstr::on_nl);
 	// };
@@ -2930,19 +2931,19 @@ void ad_toggleweather (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (ad_weathersys == ad_TRUE) ad_weathersys = ad_FALSE;
-	if (G->ad_weathersys == G->TRUE_)
+	if (G->ad_weathersys == 1.0f)
 	{
-		G->ad_weathersys = G->cVR_OffHand;
+		G->ad_weathersys = 0.0f;
 		// else ad_weathersys = ad_TRUE;
 	}
 	else
 	{
-		G->ad_weathersys = G->TRUE_;
+		G->ad_weathersys = 1.0f;
 		// sprint(self, "\b[Impulse]\b Particle weather system (");
 	}
 	qc::sprint (self, qstr::particle_weather_system);
 	// if (ad_weathersys == ad_FALSE) sprint(self, "OFF)\n");
-	if (G->ad_weathersys == G->cVR_OffHand)
+	if (G->ad_weathersys == 0.0f)
 	{
 		qc::sprint (self, qstr::off_nl);
 		// else sprint(self, "ON)\n");
@@ -2956,7 +2957,7 @@ void ad_toggleweather (Ent self)
 	if (QI (t0))
 	{
 		// if (ad_weathersys == ad_TRUE) stuffcmd(self, "\nr_part_rain 1\n");
-		if (G->ad_weathersys == G->TRUE_)
+		if (G->ad_weathersys == 1.0f)
 		{
 			qc::stuffcmd (self, qstr::nl_r_part_rain_1_nl);
 			// else stuffcmd(self, "\nr_part_rain 0\n");
@@ -2967,7 +2968,7 @@ void ad_toggleweather (Ent self)
 		return;
 	}
 	// if (ad_weathersys == ad_TRUE) {
-	if (G->ad_weathersys == G->TRUE_)
+	if (G->ad_weathersys == 1.0f)
 	{
 		// stuffcmd(self, "\ncl_particles_rain 1\n");
 		qc::stuffcmd (self, qstr::nl_cl_particles_rain_1_nl);
@@ -3159,7 +3160,7 @@ void ad_reset_randomizer (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// ad_rnd_ResetRandomSeed(ad_RND_ACTIVERESET);
-	qc::ad_rnd_ResetRandomSeed (self, G->SPAWNFLAG_SF_SILENT_WAKEUP_);
+	qc::ad_rnd_ResetRandomSeed (self, qk::ad_RND_ACTIVERESET);
 	// };
 }
 
@@ -3204,7 +3205,7 @@ void ad_togglehpmax (float ad_hpshift)
 	// sprint(self, "\b[Impulse]\b Max HP/Mega (");
 	qc::sprint (G->self, qstr::max_hp_mega);
 	// sprint(self, ftos(ad_HEAL_PLAYMAX * self.ad_tog_health));
-	qc::sprint (G->self, Str (QI (bi::ftos (G->VR_SHOVE_MINSPEED_ * E (G->self)->ad_tog_health).bits ())));
+	qc::sprint (G->self, Str (QI (bi::ftos (qk::ad_HEAL_PLAYMAX * E (G->self)->ad_tog_health).bits ())));
 	// self.ad_tog_health = self.ad_tog_health - ad_hpshift;
 	game::self ().set (&qfields::ad_tog_health, E (G->self)->ad_tog_health - ad_hpshift);
 	// if (self.ad_tog_health <= 0) self.ad_tog_health = 1;
@@ -3215,7 +3216,7 @@ void ad_togglehpmax (float ad_hpshift)
 	// sprint(self, ") - (");
 	qc::sprint (G->self, qstr::rp_space_dash_space_lp);
 	// sprint(self, ftos(ad_HEAL_PLAYMAX * self.ad_tog_health));
-	qc::sprint (G->self, Str (QI (bi::ftos (G->VR_SHOVE_MINSPEED_ * E (G->self)->ad_tog_health).bits ())));
+	qc::sprint (G->self, Str (QI (bi::ftos (qk::ad_HEAL_PLAYMAX * E (G->self)->ad_tog_health).bits ())));
 	// sprint(self, ")\n");
 	qc::sprint (G->self, qstr::nl_2);
 	// ad_playent = find(world, classname, "player");
@@ -3229,24 +3230,24 @@ void ad_togglehpmax (float ad_hpshift)
 		// ad_playent.ad_tog_health = self.ad_tog_health;
 		Ent (ad_playent).set (&qfields::ad_tog_health, E (G->self)->ad_tog_health);
 		// ad_playent.max_health = ad_HEAL_PLAYMAX * ad_playent.ad_tog_health;
-		Ent (ad_playent).set (&qfields::max_health, G->VR_SHOVE_MINSPEED_ * E (ad_playent)->ad_tog_health);
+		Ent (ad_playent).set (&qfields::max_health, qk::ad_HEAL_PLAYMAX * E (ad_playent)->ad_tog_health);
 		// ad_playent.ad_mega_health = ad_HEAL_MEGAMAX * ad_playent.ad_tog_health;
-		Ent (ad_playent).set (&qfields::ad_mega_health, G->VR_THROW_MISSILE_SPEED_ * E (ad_playent)->ad_tog_health);
+		Ent (ad_playent).set (&qfields::ad_mega_health, qk::ad_HEAL_MEGAMAX * E (ad_playent)->ad_tog_health);
 		// if (ad_playent.max_health <= 0) ad_playent.max_health = ad_HEAL_PLAYMAX;
 		if (E (ad_playent)->max_health <= 0.0f)
 		{
-			Ent (ad_playent).set (&qfields::max_health, G->VR_SHOVE_MINSPEED_);
+			Ent (ad_playent).set (&qfields::max_health, qk::ad_HEAL_PLAYMAX);
 		}
 		// if (ad_playent.ad_mega_health <= 0) ad_playent.ad_mega_health = ad_HEAL_MEGAMAX;
 		if (E (ad_playent)->ad_mega_health <= 0.0f)
 		{
-			Ent (ad_playent).set (&qfields::ad_mega_health, G->VR_THROW_MISSILE_SPEED_);
+			Ent (ad_playent).set (&qfields::ad_mega_health, qk::ad_HEAL_MEGAMAX);
 		}
 		// if (ad_playent.health > ad_playent.max_health) {
 		if (E (ad_playent)->health > E (ad_playent)->max_health)
 		{
 			// ad_T_Damage(ad_playent, world, world, 1, ad_NOARMOR);
-			qc::ad_T_Damage (Ent (ad_playent), G->world, G->world, 1.0f, G->VR_ATT_DAGGER_);
+			qc::ad_T_Damage (Ent (ad_playent), G->world, G->world, 1.0f, qk::ad_NOARMOR);
 			// ad_playent.health = ad_playent.max_health;
 			Ent (ad_playent).set (&qfields::health, E (ad_playent)->max_health);
 		}
@@ -3291,40 +3292,40 @@ void ad_toggleupgradeaxe ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (self.ad_moditems & ad_IT_UPGRADE_AXE) {
-	if ((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
+	if ((float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE) != 0.0f)
 	{
 		// dprint("\b[Impulse]\b Shadow Axe Removed\n");
 		bi::dprint (qstr::shadow_axe_removed_nl);
 		// self.ad_moditems = self.ad_moditems - ad_IT_UPGRADE_AXE;
-		self.set (&qfields::ad_moditems, self->ad_moditems - G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		self.set (&qfields::ad_moditems, self->ad_moditems - qk::ad_IT_UPGRADE_AXE);
 		// ad_update_configflag(ad_SVR_UPDAXE, ad_FALSE);
-		qc::ad_update_configflag (G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_, G->cVR_OffHand);
+		qc::ad_update_configflag (qk::ad_SVR_UPDAXE, 0.0f);
 		// else {
 		// if (self.ad_moditems & ad_IT_UPGRADE_GHOOK) {
 	}
 	else
 	{
-		if ((float)((int)self->ad_moditems & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+		if ((float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_GHOOK) != 0.0f)
 		{
 			// dprint ("\b[Impulse]\b Removing Grapple Hook!\n");
 			bi::dprint (qstr::removing_grapple_hook_nl);
 			// self.ad_moditems = self.ad_moditems - (self.ad_moditems & ad_IT_UPGRADE_GHOOK);
-			t0 = self->ad_moditems - (float)((int)self->ad_moditems & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = self->ad_moditems - (float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_GHOOK);
 			self.set (&qfields::ad_moditems, t0);
 			// ad_update_configflag(ad_SVR_UPDGHOOK, ad_FALSE);
-			qc::ad_update_configflag (G->FL_FORCEGRABBABLE_, G->cVR_OffHand);
+			qc::ad_update_configflag (qk::ad_SVR_UPDGHOOK, 0.0f);
 		}
 		// dprint("\b[Impulse]\b Shadow Axe Added\n");
 		bi::dprint (qstr::shadow_axe_added_nl);
 		// self.ad_moditems = self.ad_moditems | ad_IT_UPGRADE_AXE;
-		self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+		self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)qk::ad_IT_UPGRADE_AXE));
 		// ad_update_configflag(ad_SVR_UPDAXE, ad_TRUE);
-		qc::ad_update_configflag (G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_, G->TRUE_);
+		qc::ad_update_configflag (qk::ad_SVR_UPDAXE, 1.0f);
 		// self.weapon = ad_IT_AXE;
-		self.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		self.set (&qfields::weapon, qk::IT_AXE);
 		// if (self.weapon == ad_IT_AXE) ad_W_SetCurrentAmmo(self);
 	}
-	if (self->weapon == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
+	if (self->weapon == qk::IT_AXE)
 	{
 		qc::ad_W_SetCurrentAmmo (G->self);
 	}
@@ -3370,13 +3371,13 @@ void ad_toggleupgradehook ()
 		qc::ad_GrappleHook_Setup (self);
 	}
 	// if (self.ad_moditems & ad_IT_UPGRADE_GHOOK) {
-	if ((float)((int)self->ad_moditems & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_GHOOK) != 0.0f)
 	{
 		// if (self.ad_gh_hookstyle == ad_GNC_HOOKLINE) {
-		if (self->ad_gh_hookstyle == G->cVR_OffHand)
+		if (self->ad_gh_hookstyle == qk::ad_GNC_HOOKLINE)
 		{
 			// self.ad_gh_hookstyle = ad_GNC_HOOKBOOST;
-			self.set (&qfields::ad_gh_hookstyle, G->TRUE_);
+			self.set (&qfields::ad_gh_hookstyle, qk::ad_GNC_HOOKBOOST);
 			// dprint("\b[Impulse]\b BOOST Grapple Hook Style\n");
 			bi::dprint (qstr::boost_grapple_hook_style_nl);
 			// else {
@@ -3386,35 +3387,35 @@ void ad_toggleupgradehook ()
 		{
 			bi::dprint (qstr::grapple_hook_removed_nl);
 			// self.ad_moditems = self.ad_moditems - ad_IT_UPGRADE_GHOOK;
-			self.set (&qfields::ad_moditems, self->ad_moditems - G->VR_HANDGUARD_MAIN_);
+			self.set (&qfields::ad_moditems, self->ad_moditems - qk::ad_IT_UPGRADE_GHOOK);
 			// ad_update_configflag(ad_SVR_UPDGHOOK, ad_FALSE);
-			qc::ad_update_configflag (G->FL_FORCEGRABBABLE_, G->cVR_OffHand);
+			qc::ad_update_configflag (qk::ad_SVR_UPDGHOOK, 0.0f);
 			// else {
 			// if (self.ad_moditems & ad_IT_UPGRADE_AXE) {
 		}
 	}
 	else
 	{
-		if ((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
+		if ((float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE) != 0.0f)
 		{
 			// dprint("\b[Impulse]\b Removing Shadow Axe!\n");
 			bi::dprint (qstr::removing_shadow_axe_nl);
 			// self.ad_moditems = self.ad_moditems - (self.ad_moditems & ad_IT_UPGRADE_AXE);
-			t0 = self->ad_moditems - (float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+			t0 = self->ad_moditems - (float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE);
 			self.set (&qfields::ad_moditems, t0);
 			// ad_update_configflag(ad_SVR_UPDAXE, ad_FALSE);
-			qc::ad_update_configflag (G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_, G->cVR_OffHand);
+			qc::ad_update_configflag (qk::ad_SVR_UPDAXE, 0.0f);
 		}
 		// dprint("\b[Impulse]\b LINE Grapple Hook Added\n");
 		bi::dprint (qstr::line_grapple_hook_added_nl);
 		// self.ad_moditems = self.ad_moditems | ad_IT_UPGRADE_GHOOK;
-		self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)G->VR_HANDGUARD_MAIN_));
+		self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)qk::ad_IT_UPGRADE_GHOOK));
 		// self.ad_gh_hookstyle = ad_GNC_HOOKLINE;
 		self.set (&qfields::ad_gh_hookstyle, 0.0f);
 		// ad_update_configflag(ad_SVR_UPDGHOOK, ad_TRUE);
-		qc::ad_update_configflag (G->FL_FORCEGRABBABLE_, G->TRUE_);
+		qc::ad_update_configflag (qk::ad_SVR_UPDGHOOK, 1.0f);
 		// self.weapon = ad_IT_AXE;
-		self.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		self.set (&qfields::weapon, qk::IT_AXE);
 		// ad_GrappleHook_Display();
 	}
 	qc::ad_GrappleHook_Display (self);
@@ -3457,12 +3458,12 @@ void ad_toggleupgradessg ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (self.ad_moditems & ad_IT_UPGRADE_SSG) {
-	if ((float)((int)self->ad_moditems & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_SSG) != 0.0f)
 	{
 		// dprint("\b[Impulse]\b Widowmaker Shotgun Removed\n");
 		bi::dprint (qstr::widowmaker_shotgun_removed_nl);
 		// self.ad_moditems = self.ad_moditems - ad_IT_UPGRADE_SSG;
-		self.set (&qfields::ad_moditems, self->ad_moditems - G->VR_ATT_DAGGER_);
+		self.set (&qfields::ad_moditems, self->ad_moditems - qk::ad_IT_UPGRADE_SSG);
 		// else {
 		// dprint("\b[Impulse]\b Widowmaker Shotgun Added\n");
 	}
@@ -3470,9 +3471,9 @@ void ad_toggleupgradessg ()
 	{
 		bi::dprint (qstr::widowmaker_shotgun_added_nl);
 		// self.ad_moditems = self.ad_moditems | ad_IT_UPGRADE_SSG;
-		self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)G->VR_ATT_DAGGER_));
+		self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)qk::ad_IT_UPGRADE_SSG));
 		// self.weapon = ad_IT_SUPER_SHOTGUN;
-		self.set (&qfields::weapon, G->VR_ATT_DAGGER_);
+		self.set (&qfields::weapon, qk::IT_SUPER_SHOTGUN);
 		// ad_W_SetCurrentAmmo(self);
 	}
 	qc::ad_W_SetCurrentAmmo (G->self);
@@ -3513,12 +3514,12 @@ void ad_toggleupgradelg ()
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (self.ad_moditems & ad_IT_UPGRADE_LG) {
-	if ((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_LG) != 0.0f)
 	{
 		// dprint("\b[Impulse]\b Plasma Gun Removed\n");
 		bi::dprint (qstr::plasma_gun_removed_nl);
 		// self.ad_moditems = self.ad_moditems - ad_IT_UPGRADE_LG;
-		self.set (&qfields::ad_moditems, self->ad_moditems - G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		self.set (&qfields::ad_moditems, self->ad_moditems - qk::ad_IT_UPGRADE_LG);
 		// else {
 		// dprint("\b[Impulse]\b Plasma Gun Added\n");
 	}
@@ -3526,9 +3527,9 @@ void ad_toggleupgradelg ()
 	{
 		bi::dprint (qstr::plasma_gun_added_nl);
 		// self.ad_moditems = self.ad_moditems | ad_IT_UPGRADE_LG;
-		self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)qk::ad_IT_UPGRADE_LG));
 		// self.weapon = ad_IT_LIGHTNING;
-		self.set (&qfields::weapon, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		self.set (&qfields::weapon, qk::IT_LIGHTNING);
 		// ad_W_SetCurrentAmmo(self);
 	}
 	qc::ad_W_SetCurrentAmmo (G->self);
@@ -3562,20 +3563,20 @@ void ad_toggledevhelpers (Ent self)
 	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) ad_update_configflag(ad_SVR_DEVHELPER, ad_FALSE);
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f;
 	if (QI (t0))
 	{
-		qc::ad_update_configflag (G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, G->cVR_OffHand);
+		qc::ad_update_configflag (qk::ad_SVR_DEVHELPER, 0.0f);
 		// else ad_update_configflag(ad_SVR_DEVHELPER, ad_TRUE);
 	}
 	else
 	{
-		qc::ad_update_configflag (G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_, G->TRUE_);
+		qc::ad_update_configflag (qk::ad_SVR_DEVHELPER, 1.0f);
 		// sprint(self, "\b[Impulse]\b Dev Helpers are (");
 	}
 	qc::sprint (self, qstr::dev_helpers_are);
 	// if (ad_query_configflag(ad_SVR_DEVHELPER)) sprint(self, "OFF)\n");
-	t0 = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f;
 	if (QI (t0))
 	{
 		qc::sprint (self, qstr::off_nl);
@@ -3616,7 +3617,7 @@ void ad_CycleParticleDebug (Ent self)
 	// ad_part_debug = ad_part_debug + 1;
 	G->ad_part_debug = G->ad_part_debug + 1.0f;
 	// if (ad_part_debug > ad_PARTICLE_DEBUGMAX) ad_part_debug = 0;
-	if (G->ad_part_debug > G->VR_ATT_DAGGER_)
+	if (G->ad_part_debug > qk::ad_PARTICLE_DEBUGMAX)
 	{
 		G->ad_part_debug = 0.0f;
 	}
@@ -3678,18 +3679,18 @@ void ad_CheatCommand ()
 	self.set (&qfields::items,
 	          (float)((int)(float)((int)(float)((int)(float)((int)(float)((int)(float)((int)(float)((int)(float)((int)
 	                                                                                                                 self->items |
-	                                                                                                             (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) |
-	                                                                                                (int)G->TRUE_) |
-	                                                                                   (int)G->VR_ATT_DAGGER_) |
-	                                                                      (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) |
-	                                                         (int)G->FL_CLIENT_) |
-	                                            (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) |
-	                               (int)G->FL_MONSTER_) |
-	                  (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	                                                                                                             (int)qk::IT_AXE) |
+	                                                                                                (int)qk::IT_SHOTGUN) |
+	                                                                                   (int)qk::IT_SUPER_SHOTGUN) |
+	                                                                      (int)qk::IT_NAILGUN) |
+	                                                         (int)qk::IT_SUPER_NAILGUN) |
+	                                            (int)qk::IT_GRENADE_LAUNCHER) |
+	                               (int)qk::IT_ROCKET_LAUNCHER) |
+	                  (int)qk::IT_LIGHTNING));
 	// self.items = self.items | ad_IT_ARMOR1;
-	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_ARMOR1));
 	// self.weapon = ad_IT_LIGHTNING;
-	self.set (&qfields::weapon, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	self.set (&qfields::weapon, qk::IT_LIGHTNING);
 	// ad_W_SetCurrentAmmo (self);
 	qc::ad_W_SetCurrentAmmo (G->self);
 	// };
@@ -3738,9 +3739,9 @@ void ad_AirTankCheat (Ent self)
 	// self.ad_airtank_time = 1;
 	self.set (&qfields::ad_airtank_time, 1.0f);
 	// self.ad_airtank_finished = ad_POWERUP_VANIA; // Infinite
-	self.set (&qfields::ad_airtank_finished, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+	self.set (&qfields::ad_airtank_finished, qk::ad_POWERUP_VANIA);
 	// self.ad_moditems = self.ad_moditems | ad_IT_ARTAIRTANK;
-	self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_BUSY_));
+	self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)qk::ad_IT_ARTAIRTANK));
 	// };
 }
 
@@ -3787,9 +3788,9 @@ void ad_LavaShieldCheat (Ent self)
 	// self.ad_lavashield_time = 1;
 	self.set (&qfields::ad_lavashield_time, 1.0f);
 	// self.ad_lavashield_finished = ad_POWERUP_VANIA; // Infinite
-	self.set (&qfields::ad_lavashield_finished, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+	self.set (&qfields::ad_lavashield_finished, qk::ad_POWERUP_VANIA);
 	// self.ad_moditems = self.ad_moditems | ad_IT_ARTLAVASHIELD;
-	self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
+	self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)qk::ad_IT_ARTLAVASHIELD));
 	// };
 }
 
@@ -3836,9 +3837,9 @@ void ad_BlastBeltCheat (Ent self)
 	// self.ad_blastbelt_time = 1;
 	self.set (&qfields::ad_blastbelt_time, 1.0f);
 	// self.ad_blastbelt_finished = ad_POWERUP_VANIA; // Infinite
-	self.set (&qfields::ad_blastbelt_finished, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+	self.set (&qfields::ad_blastbelt_finished, qk::ad_POWERUP_VANIA);
 	// self.ad_moditems = self.ad_moditems | ad_IT_ARTBLASTBELT;
-	self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
+	self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)qk::ad_IT_ARTBLASTBELT));
 	// };
 }
 
@@ -3887,13 +3888,13 @@ void ad_JumpBootsCheat (Ent self)
 	// self.ad_jumpboots_airmax = -1;   // Endless jumping
 	self.set (&qfields::ad_jumpboots_airmax, -1.0f);
 	// self.ad_jumpboots_height = ad_ART_JUMPHEIGHT;
-	self.set (&qfields::ad_jumpboots_height, G->ad_ART_JUMPHEIGHT);
+	self.set (&qfields::ad_jumpboots_height, qk::ad_ART_JUMPHEIGHT);
 	// self.ad_jumpboots_forward = 0;
 	self.set (&qfields::ad_jumpboots_forward, 0.0f);
 	// self.ad_jumpboots_finished = ad_POWERUP_VANIA; // Infinite
-	self.set (&qfields::ad_jumpboots_finished, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+	self.set (&qfields::ad_jumpboots_finished, qk::ad_POWERUP_VANIA);
 	// self.ad_moditems = self.ad_moditems | ad_IT_ARTJUMPBOOTS;
-	self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
+	self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)qk::ad_IT_ARTJUMPBOOTS));
 	// };
 }
 
@@ -3940,11 +3941,11 @@ void ad_SharpshooterCheat (Ent self)
 	// self.ad_sharpshoot_time = 1;
 	self.set (&qfields::ad_sharpshoot_time, 1.0f);
 	// self.ad_sharpshoot_finished = time + ad_POWERUP_TIMER;
-	self.set (&qfields::ad_sharpshoot_finished, G->time + G->IID_LAVA_NAILGUN_);
+	self.set (&qfields::ad_sharpshoot_finished, G->time + qk::ad_POWERUP_TIMER);
 	// self.items = self.items | ad_IT_QUAD;
-	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
+	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_QUAD));
 	// self.ad_moditems = self.ad_moditems | ad_IT_ARTSHARP;
-	self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
+	self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)qk::ad_IT_ARTSHARP));
 	// };
 }
 
@@ -3991,11 +3992,11 @@ void ad_NailPiercerCheat (Ent self)
 	// self.ad_nailpiercer_time = 1;
 	self.set (&qfields::ad_nailpiercer_time, 1.0f);
 	// self.ad_nailpiercer_finished = time + ad_POWERUP_TIMER;
-	self.set (&qfields::ad_nailpiercer_finished, G->time + G->IID_LAVA_NAILGUN_);
+	self.set (&qfields::ad_nailpiercer_finished, G->time + qk::ad_POWERUP_TIMER);
 	// self.items = self.items | ad_IT_QUAD;
-	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
+	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_QUAD));
 	// self.ad_moditems = self.ad_moditems | ad_IT_ARTPIERCE;
-	self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
+	self.set (&qfields::ad_moditems, (float)((int)self->ad_moditems | (int)qk::ad_IT_ARTPIERCE));
 	// };
 }
 
@@ -4042,9 +4043,9 @@ void ad_EnvSuitCheat (Ent self)
 	// self.ad_rad_time = 1;
 	self.set (&qfields::ad_rad_time, 1.0f);
 	// self.ad_radsuit_finished = time + ad_POWERUP_TIMER;
-	self.set (&qfields::ad_radsuit_finished, G->time + G->IID_LAVA_NAILGUN_);
+	self.set (&qfields::ad_radsuit_finished, G->time + qk::ad_POWERUP_TIMER);
 	// self.items = self.items | ad_IT_SUIT;
-	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
+	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_SUIT));
 	// };
 }
 
@@ -4091,9 +4092,9 @@ void ad_PentagramCheat (Ent self)
 	// self.ad_invincible_time = 1;
 	self.set (&qfields::ad_invincible_time, 1.0f);
 	// self.ad_invincible_finished = time + ad_POWERUP_TIMER;
-	self.set (&qfields::ad_invincible_finished, G->time + G->IID_LAVA_NAILGUN_);
+	self.set (&qfields::ad_invincible_finished, G->time + qk::ad_POWERUP_TIMER);
 	// self.items = self.items | ad_IT_INVULNERABILITY;
-	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
+	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_INVULNERABILITY));
 	// };
 }
 
@@ -4140,9 +4141,9 @@ void ad_InvisibleCheat (Ent self)
 	// self.ad_invisible_time = 1;
 	self.set (&qfields::ad_invisible_time, 1.0f);
 	// self.ad_invisible_finished = time + ad_POWERUP_TIMER;
-	self.set (&qfields::ad_invisible_finished, G->time + G->IID_LAVA_NAILGUN_);
+	self.set (&qfields::ad_invisible_finished, G->time + qk::ad_POWERUP_TIMER);
 	// self.items = self.items | ad_IT_INVISIBILITY;
-	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
+	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_INVISIBILITY));
 	// };
 }
 
@@ -4189,9 +4190,9 @@ void ad_QuadDamageCheat (Ent self)
 	// self.super_time = 1;
 	self.set (&qfields::super_time, 1.0f);
 	// self.super_damage_finished = time + ad_POWERUP_TIMER;
-	self.set (&qfields::super_damage_finished, G->time + G->IID_LAVA_NAILGUN_);
+	self.set (&qfields::super_damage_finished, G->time + qk::ad_POWERUP_TIMER);
 	// self.items = self.items | ad_IT_QUAD;
-	self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
+	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_QUAD));
 	// };
 }
 } // namespace qc

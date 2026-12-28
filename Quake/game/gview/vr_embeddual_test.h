@@ -12,14 +12,7 @@ struct qgv_vr_embeddual_test
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[16];
-	float IID_WETSUIT_; // 639
-	int _640[1946];
+	int _32[2554];
 	float cvarh_vr_flat_route_seen; // 2586
 	int _2587[1421];
 	game::Str vr_test_tag; // 4008

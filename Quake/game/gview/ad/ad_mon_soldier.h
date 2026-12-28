@@ -11,36 +11,13 @@ struct qgv_ad_ad_mon_soldier
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[13];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[2];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	int _642[30];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[19];
-	float VR_MELEE_JUMP_; // 692
-	int _693[5713];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[11792];
-	float VR_DUMMY_HEALTH_; // 18199
-	int _18200[1551];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4141];
+	int _634[23259];
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898
-	int _23899[840];
-	glm::vec3 ad_SPREAD_GRUNT; // 24739
-	int _24742[4];
-	float ad_SPEED_ARMYROCKPROJ; // 24746
-	int _24747[98];
+	int _23899[946];
 	int ad_SOUND_PLASMA_FIRE; // 24845
 	int ad_SOUND_PLASMA_HIT; // 24846
 	int _24847[17];
@@ -52,15 +29,7 @@ struct qgv_ad_ad_mon_soldier
 	int _24870[50];
 	int ad_MODEL_PROJ_PLASMA; // 24920
 	int ad_MODEL_PROJ_PLASMAGRN; // 24921
-	int _24922[220];
-	float ad_CT_MONARMYROCKET; // 25142
-	float ad_CT_MONARMYGRENADE; // 25143
-	float ad_CT_MONARMYPLASMA; // 25144
-	int _25145[56];
-	float ad_CT_PROJ_SG; // 25201
-	int _25202[37];
-	float ad_CT_PROJ_ARMY; // 25239
-	int _25240[1369];
+	int _24922[1687];
 	game::Fn ad_SoldierCheckAttack; // 26609
 	int _26610[2480];
 	game::Fn ad_army_fire; // 29090

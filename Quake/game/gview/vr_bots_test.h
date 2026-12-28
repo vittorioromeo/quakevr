@@ -19,18 +19,7 @@ struct qgv_vr_bots_test
 	int _68[1];
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
-	int _71[545];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[5];
-	float FL_ONGROUND_; // 626
-	int _627[30];
-	glm::vec3 VEC_HULL_MIN_; // 657
-	glm::vec3 VEC_HULL_MAX_; // 660
-	int _663[782];
+	int _71[1374];
 	float cvarh_skill; // 1445
 	int _1446[512];
 	float cvarh_vr_bot_aim_error; // 1958
@@ -40,9 +29,7 @@ struct qgv_vr_bots_test
 	float cvarh_vr_bot_swing_windup; // 1967
 	int _1968[273];
 	float cvarh_vr_dm_test; // 2241
-	int _2242[1678];
-	float VR_MELEE_RELOAD_DOWN_; // 3920
-	int _3921[1292];
+	int _2242[2971];
 	float vr_parry_count; // 5213
 	game::Ent vr_parry_count_by; // 5214
 	float vr_melee_blows; // 5215
@@ -51,11 +38,7 @@ struct qgv_vr_bots_test
 	game::Ent vr_melee_blow_on; // 5219
 	int _5220[10133];
 	float vr_rv_bot_slugs; // 15353
-	int _15354[1244];
-	float VR_ARC_SETTLE_; // 16598
-	int _16599[8120];
-	float ad_ART_JUMPHEIGHT; // 24719
-	int _24720[13255];
+	int _15354[22621];
 	game::Ent vr_dmt_bot; // 37975
 	game::Ent vr_dmt_human; // 37976
 	int _37977[16];
@@ -85,7 +68,6 @@ struct qgv_vr_bots_test
 	glm::vec3 vr_bt_base; // 38076
 	glm::vec3 vr_bt_right; // 38079
 	float vr_bt_side; // 38082
-	float VR_BT_FRAMES_; // 38083
 };
 
 #endif

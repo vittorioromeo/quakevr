@@ -13,19 +13,9 @@ struct qgv_rogue_runes
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[580];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[4];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[7];
+	int _36[597];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[793];
+	int _634[795];
 	float cvarh_deathmatch; // 1429
 	int _1430[2];
 	float cvarh_gamecfg; // 1432

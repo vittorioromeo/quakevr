@@ -14,17 +14,9 @@ struct qgv_vr_floataxe_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[15];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[52];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	int _688[32];
-	float AR_NAV_NEAR_; // 720
-	int _721[728];
+	int _634[815];
 	float cvarh_sv_gravity; // 1449
 	int _1450[761];
 	float cvarh_vr_decap_thrown; // 2211

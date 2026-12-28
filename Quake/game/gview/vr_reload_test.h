@@ -18,24 +18,7 @@ struct qgv_vr_reload_test
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[1];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[2];
-	float FL_ONGROUND_; // 626
-	int _627[5];
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[2];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[50];
-	float QVR_WPNFLAG_SSG_SPENT_; // 686
-	int _687[1879];
+	int _74[2492];
 	game::PrefHandle cvarh_vr_flat_holsters; // 2566
 	int _2567[676];
 	float cvarh_vr_reload_contact_leniency; // 3243

@@ -10,12 +10,7 @@ struct qgv_copper_cu_sound
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[47091];
 	game::Str cu_string_null; // 47725

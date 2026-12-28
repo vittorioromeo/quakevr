@@ -121,7 +121,7 @@ float VR_MonsterKinds_Helper (Str xName)
 	// if(n > 9 && substring(xName, n - 9, 9) == "_precache") return TRUE;
 	if (n > 9.0f && QCPP_SEQ (bi::substring (xName, n - 9.0f, 9.0f).id (), qstr::precache))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return xName == "monster_SPAWNFLAG_REMOVE_CORPSE" || xName == "monster_add_to_counter" || xName == "monster_use" ||
 	t0 = QCPP_SEQ (xName, qstr::monster_spawnflag_remove_corpse) || QCPP_SEQ (xName, qstr::monster_add_to_counter);

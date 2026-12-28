@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_armedgrunt.h"
@@ -176,7 +177,7 @@ void VR_FT_Case ()
 	// if(c == 1) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); vr_ft_ahead = 32; vr_ft_name = "dagger"; return; }
 	if (c == 1.0f)
 	{
-		G->vr_ft_flags = qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
+		G->vr_ft_flags = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 		G->vr_ft_ahead = 32.0f;
 		G->vr_ft_name = qstr::dagger;
 		return;
@@ -184,7 +185,7 @@ void VR_FT_Case ()
 	// if(c == 2) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR); vr_ft_ahead = 42; vr_ft_name = "spear"; return; }
 	if (c == 2.0f)
 	{
-		G->vr_ft_flags = qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_);
+		G->vr_ft_flags = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
 		G->vr_ft_ahead = 42.0f;
 		G->vr_ft_name = qstr::spear;
 		return;
@@ -193,8 +194,8 @@ void VR_FT_Case ()
 	if (c == 3.0f)
 	{
 		// vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP;
-		F (OFS_RETURN) = qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
-		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		F (OFS_RETURN) = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
+		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)qk::QVR_WPNFLAG_REVGRIP);
 		// vr_ft_ahead = 30;
 		G->vr_ft_ahead = 30.0f;
 		// vr_ft_name = "dagger flipped";
@@ -244,7 +245,7 @@ void VR_FT_Begin (float xOn)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FT_Begin);
 	// VR_Test_BeginFlags("flatthrust", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::flatthrust, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::flatthrust, qk::VR_TEST_LOUD);
 	// cvar_set("vr_knockdown", "0"); // (a blow's chance of one takes the body from the blade)
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	// cvar_set("vr_hit_stagger", "0"); // (a blow's own chance of a stagger moves the body off the stab)
@@ -274,7 +275,7 @@ void VR_FT_Frame ()
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// float h = cVR_MainHand;
-	h = G->TRUE_;
+	h = qk::cVR_MainHand;
 	// entity w = VR_EH_Blade();
 	w = qc::VR_EH_Blade (game::self ()).ofs ();
 	// if(!VR_FlatPlay(p))
@@ -282,7 +283,7 @@ void VR_FT_Frame ()
 	if (!QI (t0))
 	{
 		// VR_Test_Check(FALSE, "flat-screen play only (-flatscreenmode)");
-		qc::VR_Test_Check (G->cVR_OffHand, qstr::flat_screen_play_only_flatscreenmode);
+		qc::VR_Test_Check (0.0f, qstr::flat_screen_play_only_flatscreenmode);
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict ();
 		// vr_et_on = 0;
@@ -291,11 +292,11 @@ void VR_FT_Frame ()
 		return;
 	}
 	// if(t > VR_ET_GIVEUP)
-	if (t > G->MOVETYPE_BOUNCE_)
+	if (t > qk::VR_ET_GIVEUP)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: case %s state %g", vr_ft_name, vr_et_s));
 		bi::sprintf (qstr::timed_out_case_s_state_g, G->vr_ft_name, G->vr_et_s);
-		qc::VR_Test_Check (G->cVR_OffHand, game::Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
 		// VR_FT_Next();
 		qc::VR_FT_Next (game::self ());
 		// return;
@@ -380,13 +381,13 @@ void VR_FT_Frame ()
 	}
 	// else if(vr_et_s == 1 && t > 0.3 && VRGetEntWeapon(p, h) != WID_FIST) // (drawn, a flip turned over)
 	if (((G->vr_et_s == 1.0f) && (t > 0.300000012f)) &&
-	    ((E (p)->weapon * (h != G->cVR_OffHand)) + (E (p)->weapon2 * (h == G->cVR_OffHand))) != 0.0f)
+	    ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) != 0.0f)
 	{
 		// if(vr_et_on == 59 && vr_et_case == 0)
 		if ((G->vr_et_on == 59.0f) && (G->vr_et_case == 0.0f))
 		{
 			// VR_Test_Check(VRGet2HAiming(p), "held (the Lance): off hand attached 2H immediately on equip without swinging");
-			qc::VR_Test_Check (float (!float (!(float)((int)E (p)->vrbits0 & (int)G->FL_MONSTER_))),
+			qc::VR_Test_Check (float (!float (!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING))),
 			                   qstr::held_the_lance_off_hand_attached);
 		}
 		// vr_ft_hp = vr_et_m.health;
@@ -437,7 +438,7 @@ void VR_FT_Frame ()
 		t7 = w != G->world.ofs ();
 		if (QI (t7))
 		{
-			t8 = E (w)->vr_stick_embed == G->TRUE_;
+			t8 = E (w)->vr_stick_embed == qk::AXESTICK_POINT;
 		}
 		G->vr_ft_stuck = t7 && t8;
 		// VR_Test_Check(vr_ft_stuck, sprintf("%s: stuck in it by its point (depth %.1f units)", vr_ft_name, (w != world) ? w.vr_stick_depth : 0));
@@ -491,7 +492,7 @@ void VR_FT_Frame ()
 		still = G->vr_ft_held != G->world && qc::VR_AxeStick_IsStuck (G->vr_ft_held);
 		// VR_Test_Check(w == world && VRIsHandWeaponless(p, h), sprintf("%s: tap B lets go of the stuck Lance, the hand empty", vr_ft_name));
 		t7 = w == G->world.ofs () &&
-		     ((E (p)->weapon * (h != G->cVR_OffHand)) + (E (p)->weapon2 * (h == G->cVR_OffHand))) == 0.0f;
+		     ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f;
 		bi::sprintf (qstr::s_tap_b_lets_go_of, G->vr_ft_name);
 		qc::VR_Test_Check (t7, game::Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(still, sprintf("%s: it stays in the grunt (depth %.1f units)", vr_ft_name, still ? vr_ft_held.vr_stick_depth : 0));
@@ -546,7 +547,7 @@ void VR_FT_Frame ()
 		{
 			// VR_Test_Check(w == world && VRGetEntWeapon(p, h) != WID_FIST,
 			t7 = w == G->world.ofs () &&
-			     ((E (p)->weapon * (h != G->cVR_OffHand)) + (E (p)->weapon2 * (h == G->cVR_OffHand))) != 0.0f;
+			     ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) != 0.0f;
 			// sprintf("%s: fire pulls it out (%g presses), back in the hand", vr_ft_name, vr_ft_n));
 			bi::sprintf (qstr::s_fire_pulls_it_out_g, G->vr_ft_name, G->vr_ft_n);
 			qc::VR_Test_Check (t7, game::Str (QI (F (OFS_RETURN))));
@@ -563,7 +564,7 @@ void VR_FM5_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FM5_Begin);
 	// VR_Test_BeginFlags("flatmelee5", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::flatmelee5, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::flatmelee5, qk::VR_TEST_LOUD);
 	// cvar_set("vr_knockdown", "0");
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	// cvar_set("vr_hit_stagger", "0");
@@ -623,45 +624,45 @@ void VR_FM5_Case ()
 	// if(c == 4) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR); vr_ft_name = "2h equip spear"; return; }
 	if (c == 4.0f)
 	{
-		G->vr_ft_flags = qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_);
+		G->vr_ft_flags = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
 		G->vr_ft_name = qstr::n2h_equip_spear;
 		return;
 	}
 	// if(c == 5) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); vr_ft_name = "1h equip dagger"; return; }
 	if (c == 5.0f)
 	{
-		G->vr_ft_flags = qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
+		G->vr_ft_flags = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 		G->vr_ft_name = qstr::n1h_equip_dagger;
 		return;
 	}
 	// if(c == 6) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; vr_ft_name = "rev throw dagger"; return; }
 	if (c == 6.0f)
 	{
-		F (OFS_RETURN) = qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
-		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		F (OFS_RETURN) = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
+		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)qk::QVR_WPNFLAG_REVGRIP);
 		G->vr_ft_name = qstr::rev_throw_dagger;
 		return;
 	}
 	// if(c == 7) { vr_ft_flags = QVR_WPNFLAG_REVGRIP; vr_ft_name = "rev throw sword"; return; }
 	if (c == 7.0f)
 	{
-		G->vr_ft_flags = G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_;
+		G->vr_ft_flags = qk::QVR_WPNFLAG_REVGRIP;
 		G->vr_ft_name = qstr::rev_throw_sword;
 		return;
 	}
 	// if(c == 8) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR) | QVR_WPNFLAG_REVGRIP; vr_ft_name = "rev throw spear"; return; }
 	if (c == 8.0f)
 	{
-		F (OFS_RETURN) = qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_);
-		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		F (OFS_RETURN) = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
+		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)qk::QVR_WPNFLAG_REVGRIP);
 		G->vr_ft_name = qstr::rev_throw_spear;
 		return;
 	}
 	// if(c == 9) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) | QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 30; vr_ft_name = "rev swing dagger"; return; }
 	if (c == 9.0f)
 	{
-		F (OFS_RETURN) = qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
-		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		F (OFS_RETURN) = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
+		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)qk::QVR_WPNFLAG_REVGRIP);
 		G->vr_ft_ahead = 30.0f;
 		G->vr_ft_name = qstr::rev_swing_dagger;
 		return;
@@ -669,7 +670,7 @@ void VR_FM5_Case ()
 	// if(c == 10) { vr_ft_flags = QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 36; vr_ft_name = "rev swing sword"; return; }
 	if (c == 10.0f)
 	{
-		G->vr_ft_flags = G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_;
+		G->vr_ft_flags = qk::QVR_WPNFLAG_REVGRIP;
 		G->vr_ft_ahead = 36.0f;
 		G->vr_ft_name = qstr::rev_swing_sword;
 		return;
@@ -677,7 +678,7 @@ void VR_FM5_Case ()
 	// if(c == 11) { vr_ft_flags = QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 36; vr_ft_name = "rev thrust sword"; return; }
 	if (c == 11.0f)
 	{
-		G->vr_ft_flags = G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_;
+		G->vr_ft_flags = qk::QVR_WPNFLAG_REVGRIP;
 		G->vr_ft_ahead = 36.0f;
 		G->vr_ft_name = qstr::rev_thrust_sword;
 		return;
@@ -685,8 +686,8 @@ void VR_FM5_Case ()
 	// if(c == 12) { vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR) | QVR_WPNFLAG_REVGRIP; vr_ft_ahead = 40; vr_ft_name = "rev thrust spear"; return; }
 	if (c == 12.0f)
 	{
-		F (OFS_RETURN) = qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_);
-		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		F (OFS_RETURN) = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
+		G->vr_ft_flags = (float)((int)F (OFS_RETURN) | (int)qk::QVR_WPNFLAG_REVGRIP);
 		G->vr_ft_ahead = 40.0f;
 		G->vr_ft_name = qstr::rev_thrust_spear;
 		return;
@@ -706,7 +707,7 @@ void VR_FM5_Case ()
 		return;
 	}
 	// vr_ft_flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR);
-	G->vr_ft_flags = qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_);
+	G->vr_ft_flags = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
 	// vr_ft_ahead = 24;
 	G->vr_ft_ahead = 24.0f;
 	// vr_ft_name = "close spear thrust";
@@ -728,7 +729,7 @@ void VR_FM5_Frame ()
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// float h = cVR_MainHand;
-	h = G->TRUE_;
+	h = qk::cVR_MainHand;
 	// entity w = VR_EH_Blade();
 	w = qc::VR_EH_Blade (game::self ()).ofs ();
 	// if(!VR_FlatPlay(p))
@@ -736,7 +737,7 @@ void VR_FM5_Frame ()
 	if (!QI (t0))
 	{
 		// VR_Test_Check(FALSE, "flat-screen play only (-flatscreenmode)");
-		qc::VR_Test_Check (G->cVR_OffHand, qstr::flat_screen_play_only_flatscreenmode);
+		qc::VR_Test_Check (0.0f, qstr::flat_screen_play_only_flatscreenmode);
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict ();
 		// vr_et_on = 0;
@@ -745,11 +746,11 @@ void VR_FM5_Frame ()
 		return;
 	}
 	// if(t > VR_ET_GIVEUP)
-	if (t > G->MOVETYPE_BOUNCE_)
+	if (t > qk::VR_ET_GIVEUP)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: case %s state %g", vr_ft_name, vr_et_s));
 		bi::sprintf (qstr::timed_out_case_s_state_g, G->vr_ft_name, G->vr_et_s);
-		qc::VR_Test_Check (G->cVR_OffHand, game::Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
 		// VR_EH_NextCase();
 		qc::VR_EH_NextCase (game::self ());
 		// return;
@@ -786,7 +787,7 @@ void VR_FM5_Frame ()
 		// vr_fm5_cf = bh.mh_c_f;
 		G->vr_fm5_cf = E (bh)->mh_c_f;
 		// vr_fm5_hit = TRUE;
-		G->vr_fm5_hit = G->TRUE_;
+		G->vr_fm5_hit = 1.0f;
 	}
 	// if(vr_et_s == 0)
 	if (G->vr_et_s == 0.0f)
@@ -802,13 +803,13 @@ void VR_FM5_Frame ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// VRSetHandEmpty(p, cVR_OffHand);
-		qc::VRSetHandEmpty (Ent (p), G->cVR_OffHand);
+		qc::VRSetHandEmpty (Ent (p), qk::cVR_OffHand);
 		// W_SetCurrentAmmoFor(cVR_OffHand);
-		qc::W_SetCurrentAmmoFor (game::self (), G->cVR_OffHand);
+		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_OffHand);
 		// VR_EH_Give(vr_ft_wid, vr_ft_flags);
 		qc::VR_EH_Give (game::self (), G->vr_ft_wid, G->vr_ft_flags);
 		// vr_fm5_hit = FALSE;
-		G->vr_fm5_hit = G->cVR_OffHand;
+		G->vr_fm5_hit = 0.0f;
 		// vr_fm5_kind = -1;
 		G->vr_fm5_kind = -1.0f;
 		// vr_fm5_cf = 0;
@@ -833,7 +834,7 @@ void VR_FM5_Frame ()
 	if (t0 && (t > 0.699999988f))
 	{
 		// float is2h = VRGet2HAiming(p);
-		is2h = !(!(float)((int)E (p)->vrbits0 & (int)G->FL_MONSTER_));
+		is2h = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
 		// if(vr_et_case == 5)
 		if (G->vr_et_case == 5.0f)
 		{
@@ -874,7 +875,7 @@ void VR_FM5_Frame ()
 	if (t3 && (t > 0.300000012f))
 	{
 		// VR_Melee_Line(p, h, VR_MTHING_SWORD);
-		qc::VR_Melee_Line (Ent (p), h, G->TRUE_);
+		qc::VR_Melee_Line (Ent (p), h, qk::VR_MTHING_SWORD);
 		// vr_fm5_line = normalize(vr_mline_far - vr_mline_grip);
 		G->vr_fm5_line = qbi::normalize (G->vr_mline_far - G->vr_mline_grip);
 		// localcmd("vr_mock_key b up\n");
@@ -973,7 +974,7 @@ void VR_FM5_Frame ()
 			t3 = w != G->world.ofs ();
 			if (QI (t3))
 			{
-				t4 = E (w)->vr_stick_embed == G->TRUE_;
+				t4 = E (w)->vr_stick_embed == qk::AXESTICK_POINT;
 			}
 			stuck = t3 && t4;
 			// VR_Test_Check(stuck, sprintf("%s: flipped thrust embeds by point (depth %.1f)", vr_ft_name, (w != world) ? w.vr_stick_depth : 0));
@@ -992,7 +993,7 @@ void VR_FM5_Frame ()
 		if (G->vr_et_case == 13.0f)
 		{
 			// VR_Test_Check(vr_fm5_kind != VR_MKIND_POMMEL && vr_fm5_kind >= 0, sprintf("%s: registers as blade/tip, not hilt (kind %g)", vr_ft_name, vr_fm5_kind));
-			t3 = (G->vr_fm5_kind != G->VR_ATT_DAGGER_) && (G->vr_fm5_kind >= 0.0f);
+			t3 = (G->vr_fm5_kind != qk::VR_MKIND_POMMEL) && (G->vr_fm5_kind >= 0.0f);
 			bi::sprintf (qstr::s_registers_as_blade_tip_not, G->vr_ft_name, G->vr_fm5_kind);
 			qc::VR_Test_Check (t3, game::Str (QI (F (OFS_RETURN))));
 		}
@@ -1000,7 +1001,7 @@ void VR_FM5_Frame ()
 		if (G->vr_et_case == 14.0f)
 		{
 			// VR_Test_Check(vr_fm5_kind == VR_MKIND_STAB, sprintf("%s: registers as tip stab, not hilt (kind %g)", vr_ft_name, vr_fm5_kind));
-			t3 = G->vr_fm5_kind == G->TRUE_;
+			t3 = G->vr_fm5_kind == qk::VR_MKIND_STAB;
 			bi::sprintf (qstr::s_registers_as_tip_stab_not, G->vr_ft_name, G->vr_fm5_kind);
 			qc::VR_Test_Check (t3, game::Str (QI (F (OFS_RETURN))));
 		}
@@ -1008,7 +1009,7 @@ void VR_FM5_Frame ()
 		if (G->vr_et_case == 15.0f)
 		{
 			// VR_Test_Check(vr_fm5_kind == VR_MKIND_STAB && vr_fm5_cf >= 0.7, sprintf("%s: registers as tip/head stab, not hilt/shaft (kind %g, f %.2f)", vr_ft_name, vr_fm5_k
-			t3 = (G->vr_fm5_kind == G->TRUE_) && (G->vr_fm5_cf >= 0.699999988f);
+			t3 = (G->vr_fm5_kind == qk::VR_MKIND_STAB) && (G->vr_fm5_cf >= 0.699999988f);
 			bi::sprintf (qstr::s_registers_as_tip_head_stab, G->vr_ft_name, G->vr_fm5_kind, G->vr_fm5_cf);
 			qc::VR_Test_Check (t3, game::Str (QI (F (OFS_RETURN))));
 		}

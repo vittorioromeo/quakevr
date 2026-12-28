@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "gview/vr_armedgrunt_ragfire_test.h"
@@ -381,7 +382,7 @@ void VR_AGRF_Clear (float base)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->VR_MELEE_TIPJUMP_))
+		if (!(i < qk::VR_AGRF_BINS))
 			break;
 		// vr_agrf_hist[base + i] = 0;
 		game::ref (G->vr_agrf_hist, base + i) = 0.0f;
@@ -423,7 +424,7 @@ float VR_AGRF_Total (float base)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->VR_MELEE_TIPJUMP_))
+		if (!(i < qk::VR_AGRF_BINS))
 			break;
 		// n = n + vr_agrf_hist[base + i];
 		n = n + game::at (G->vr_agrf_hist, base + i);
@@ -457,7 +458,7 @@ float VR_AGRF_Quantile (float base, float q)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->VR_MELEE_TIPJUMP_))
+		if (!(i < qk::VR_AGRF_BINS))
 			break;
 		// sum = sum + vr_agrf_hist[base + i];
 		sum = sum + game::at (G->vr_agrf_hist, base + i);
@@ -519,10 +520,10 @@ void VR_AGRF_Summary ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(pose < G->AID_LAVA_NAILS_))
+		if (!(pose < qk::VR_AGRF_POSES))
 			break;
 		// float base = VR_AGRF_BINS * (1 + pose);
-		base = G->VR_MELEE_TIPJUMP_ * (1.0f + pose);
+		base = qk::VR_AGRF_BINS * (1.0f + pose);
 		// all = all + VR_AGRF_Total(base);
 		all = all + qc::VR_AGRF_Total (base);
 		// VR_AGRF_PoseName(pose), VR_AGRF_Quantile(base, 0.5), VR_AGRF_Quantile(base, 0.9), VR_AGRF_Total(base)));
@@ -536,7 +537,7 @@ void VR_AGRF_Summary ()
 		qc::VR_Test_Print (
 		    Str (QI (bi::sprintf (qstr::ragfire_summary_s_gun_angle_off, t0, t1, t2, F (OFS_RETURN)).bits ())));
 		// float fb = VR_AGRF_BINS * (VR_AGRF_FACE + 1 + pose);
-		fb = G->VR_MELEE_TIPJUMP_ * (8.0f + pose);
+		fb = qk::VR_AGRF_BINS * (8.0f + pose);
 		// float fm = VR_AGRF_Quantile(fb, 0.5);
 		fm = qc::VR_AGRF_Quantile (fb, 0.5f);
 		// VR_AGRF_PoseName(pose), fm, VR_AGRF_Quantile(fb, 0.9), VR_AGRF_Total(fb));
@@ -557,8 +558,8 @@ void VR_AGRF_Summary ()
 		if (t0 && t1)
 		{
 			// VR_AGT_Check(sprintf("%s; median within %g", fl, VR_AGRF_FACE_MEDIAN), fm >= 0 && fm <= VR_AGRF_FACE_MEDIAN);
-			bi::sprintf (qstr::s_median_within_g, fl, G->MG3_DEMON_DEATH1_);
-			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((fm >= 0.0f) && (fm <= G->MG3_DEMON_DEATH1_)));
+			bi::sprintf (qstr::s_median_within_g, fl, qk::VR_AGRF_FACE_MEDIAN);
+			qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((fm >= 0.0f) && (fm <= qk::VR_AGRF_FACE_MEDIAN)));
 			// else
 			// VR_Test_Print(strcat(fl, "\n"));
 		}
@@ -576,7 +577,7 @@ void VR_AGRF_Summary ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->VR_MELEE_TIPJUMP_))
+		if (!(i < qk::VR_AGRF_BINS))
 			break;
 		// float s = 0;
 		s = 0.0f;
@@ -586,10 +587,10 @@ void VR_AGRF_Summary ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!(pose < G->AID_LAVA_NAILS_))
+			if (!(pose < qk::VR_AGRF_POSES))
 				break;
 			// s = s + vr_agrf_hist[VR_AGRF_BINS * (1 + pose) + i];
-			s = s + game::at (G->vr_agrf_hist, (G->VR_MELEE_TIPJUMP_ * (1.0f + pose)) + i);
+			s = s + game::at (G->vr_agrf_hist, (qk::VR_AGRF_BINS * (1.0f + pose)) + i);
 			// pose = pose + 1;
 			pose = pose + 1.0f;
 		}
@@ -652,7 +653,7 @@ void VR_AGRF_Frame ()
 	g_ = G->vr_agt_grunt.ofs ();
 	// p.flags = p.flags | FL_GODMODE;
 	t1 = QCPP_ADDRESS (p, fld::flags, 739577);
-	QCPP_STOREP (t1, QI ((float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
+	QCPP_STOREP (t1, QI ((float)((int)E (p)->flags | (int)qk::FL_GODMODE)));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -687,7 +688,7 @@ void VR_AGRF_Frame ()
 				if (!(b < 13.0f))
 					break;
 				// VR_AGRF_Clear(VR_AGRF_BINS * b);
-				qc::VR_AGRF_Clear (G->VR_MELEE_TIPJUMP_ * b);
+				qc::VR_AGRF_Clear (qk::VR_AGRF_BINS * b);
 				// b = b + 1;
 				b = b + 1.0f;
 			}
@@ -774,7 +775,7 @@ void VR_AGRF_Frame ()
 		// cvar_set("vr_agrunt_test_kind", ftos(VR_AGRF_Kind(VR_AGRF_C())));
 		bi::cvar_set (qstr::vr_agrunt_test_kind, Str (QI (bi::ftos (qc::VR_AGRF_Kind (qc::VR_AGRF_C_ ())).bits ())));
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// setorigin(p, vr_agrf_home);
 		bi::setorigin (Ent (p), G->vr_agrf_home);
 		// p.velocity = '0 0 0';
@@ -882,7 +883,7 @@ void VR_AGRF_Frame ()
 				// VR_Knockdown_Start(g);
 				qc::VR_Knockdown_Start (Ent (g_));
 				// ragdollshovetopple(g, v_forward, 1, FALSE, 40);
-				bi::ragdollshovetopple (Ent (g_), G->v_forward, 1.0f, G->cVR_OffHand, 40.0f);
+				bi::ragdollshovetopple (Ent (g_), G->v_forward, 1.0f, 0.0f, 40.0f);
 			}
 			// else
 			// VR_Knockdown_Start(g);
@@ -891,12 +892,12 @@ void VR_AGRF_Frame ()
 		{
 			qc::VR_Knockdown_Start (Ent (g_));
 			// ragdollshovetopple(g, v_forward, 1, FALSE, 40);
-			bi::ragdollshovetopple (Ent (g_), G->v_forward, 1.0f, G->cVR_OffHand, 40.0f);
+			bi::ragdollshovetopple (Ent (g_), G->v_forward, 1.0f, 0.0f, 40.0f);
 			// g.enemy = p; // (it knows where you are: its AI asleep while it lies, its gun not)
 		}
 		Ent (g_).set (&qfields::enemy, Ent (p));
 		// p.flags = p.flags - (p.flags & FL_NOTARGET);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 		Ent (p).set (&qfields::flags, t0);
 		// g.vr_ag_rf_shots = 0;
 		Ent (g_).set (&qfields::vr_ag_rf_shots, 0.0f);
@@ -957,7 +958,7 @@ void VR_AGRF_Frame ()
 				// VR_AGRF_Add(0, vr_ag_rf_ang);
 				qc::VR_AGRF_Add (0.0f, G->vr_ag_rf_ang);
 				// VR_AGRF_Add(VR_AGRF_BINS * (1 + pose), vr_ag_rf_ang);
-				qc::VR_AGRF_Add (G->VR_MELEE_TIPJUMP_ * (1.0f + pose), G->vr_ag_rf_ang);
+				qc::VR_AGRF_Add (qk::VR_AGRF_BINS * (1.0f + pose), G->vr_ag_rf_ang);
 				// vr_agrf_face = VR_AGRF_FaceAngle(g, p);
 				G->vr_agrf_face = qc::VR_AGRF_FaceAngle (Ent (g_), Ent (p));
 				// if(vr_agrf_face >= 0)
@@ -966,7 +967,7 @@ void VR_AGRF_Frame ()
 					// VR_AGRF_Add(VR_AGRF_BINS * VR_AGRF_FACE, vr_agrf_face);
 					qc::VR_AGRF_Add (420.0f, G->vr_agrf_face);
 					// VR_AGRF_Add(VR_AGRF_BINS * (VR_AGRF_FACE + 1 + pose), vr_agrf_face);
-					qc::VR_AGRF_Add (G->VR_MELEE_TIPJUMP_ * (8.0f + pose), G->vr_agrf_face);
+					qc::VR_AGRF_Add (qk::VR_AGRF_BINS * (8.0f + pose), G->vr_agrf_face);
 				}
 				// float shots = g.vr_ag_rf_shots;
 			}

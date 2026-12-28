@@ -16,34 +16,11 @@ struct qgv_vr_attach_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[2];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[36];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _634[46];
 	game::Str string_null; // 680
-	int _681[23];
-	float IID_ANTIGRAV_; // 704
-	int _705[19];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[705];
+	int _681[749];
 	float cvarh_developer; // 1430
 	int _1431[10];
 	float cvarh_scratch1; // 1441
@@ -78,13 +55,7 @@ struct qgv_vr_attach_test
 	int _3857[13];
 	float vr_wfired_shots; // 3870
 	float vr_wfired_propshots; // 3871
-	int _3872[2498];
-	float VR_RAGDOLL_LETGO_SPARE_; // 6370
-	int _6371[101];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[13];
-	float VR_COUNTER_PULSE_EVERY_; // 6486
-	int _6487[2092];
+	int _3872[4707];
 	float vr_att_attached; // 8579
 	float vr_att_detached; // 8580
 	int _8581[3817];
@@ -107,9 +78,7 @@ struct qgv_vr_attach_test
 	float vr_pe_saved_kd; // 17168
 	float vr_pe_saved_stag; // 17169
 	float vr_pe_saved_push; // 17170
-	int _17171[20];
-	float VR_EF_HEALTH_; // 17191
-	int _17192[19];
+	int _17171[40];
 	float vr_at_s; // 17211
 	float vr_at_t0; // 17212
 	float vr_at_n; // 17213
@@ -154,8 +123,7 @@ struct qgv_vr_attach_test
 	int vr_atg_pks[5]; // 17286
 	float vr_atg_2h; // 17291
 	game::Str vr_atg_model; // 17292
-	int _17293[4];
-	float VR_AER_FOR_; // 17297
+	int _17293[5];
 	float vr_aer_shots; // 17298
 	float vr_aer_frames; // 17299
 	float vr_aer_starts; // 17300

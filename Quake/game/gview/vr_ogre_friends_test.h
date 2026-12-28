@@ -16,18 +16,9 @@ struct qgv_vr_ogre_friends_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[550];
-	float VR_ATT_DAGGER_; // 618
-	int _619[4];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[48];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[2395];
+	int _68[3000];
 	float cvarh_vr_ogre_friendly_care; // 3068
-	int _3069[3416];
-	float VR_SLAP_RADIAL_; // 6485
-	float VR_COUNTER_PULSE_EVERY_; // 6486
-	int _6487[12822];
+	int _3069[16240];
 	game::Fn ogre_nail2; // 19309
 	game::Fn ogre_nail3; // 19310
 	game::Fn ogre_nail4; // 19311

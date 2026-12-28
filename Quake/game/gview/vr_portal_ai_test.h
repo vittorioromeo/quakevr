@@ -17,14 +17,7 @@ struct qgv_vr_portal_ai_test
 	float coop; // 36
 	int _37[22];
 	glm::vec3 v_forward; // 59
-	int _62[556];
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[14];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[2496];
+	int _62[3073];
 	float cvarh_vr_portals_ai_test; // 3135
 	int _3136[919];
 	game::Ent vr_ai_test_monster; // 4055

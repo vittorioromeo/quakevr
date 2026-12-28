@@ -1,6 +1,7 @@
 // cu_m_enforcer.cpp -- the game code of QuakeC's copper/cu_m_enforcer.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "projectile_speeds.h"
 #include "decls/copper_cu_m_enforcer.h"
 #include "decls/copper_cu.h"
@@ -193,7 +194,7 @@ float cu_enforcer_clear_attack (Ent self)
 	t0 = qc::cu_has_invis (self->enemy) != 0.0f;
 	if (QI (t0))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// cu_spot1 = cu_enforcer_muzzle_org();
 	cu_spot1 = qc::cu_enforcer_muzzle_org (self);
@@ -201,7 +202,7 @@ float cu_enforcer_clear_attack (Ent self)
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
 	cu_spot2 = QV (OFS_RETURN) + E (self->enemy)->view_ofs;
 	// cu_traceline2(cu_spot1, cu_spot2, self, cu_TRACE_WATER);
-	qc::cu_traceline2 (cu_spot1, cu_spot2, self, G->VR_ATT_DAGGER_);
+	qc::cu_traceline2 (cu_spot1, cu_spot2, self, qk::cu_TRACE_WATER);
 	// if (trace_inopen && trace_inwater) return cu_FALSE; // sight line crossed contents
 	if (G->trace_inopen && G->trace_inwater)
 	{
@@ -213,7 +214,7 @@ float cu_enforcer_clear_attack (Ent self)
 		return 0.0f;
 	}
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_m_enforcer.qc:70
@@ -239,7 +240,7 @@ float cu_enforcer_check_attack (Ent self)
 		return 0.0f;
 	}
 	// if (cu_enemy_range == cu_RANGE_MELEE)
-	if (G->cu_enemy_range == G->cVR_OffHand)
+	if (G->cu_enemy_range == qk::RANGE_MELEE)
 	{
 		// cu_chance = 0.9;
 		cu_chance = 0.899999976f;
@@ -247,13 +248,13 @@ float cu_enforcer_check_attack (Ent self)
 		self.set (&qfields::cu_attack_finished, 0.0f);
 		// else if (cu_enemy_range == cu_RANGE_NEAR)
 	}
-	else if (G->cu_enemy_range == G->TRUE_)
+	else if (G->cu_enemy_range == qk::RANGE_NEAR)
 	{
 		// cu_chance = 0.4;
 		cu_chance = 0.400000006f;
 		// else if (cu_enemy_range == cu_RANGE_MID)
 	}
-	else if (G->cu_enemy_range == G->VR_ATT_DAGGER_)
+	else if (G->cu_enemy_range == qk::RANGE_MID)
 	{
 		// cu_chance = 0.2;
 		cu_chance = 0.200000003f;
@@ -269,11 +270,11 @@ float cu_enforcer_check_attack (Ent self)
 	if (QI (t0))
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
-		self.set (&qfields::cu_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::cu_attack_state, qk::AS_MISSILE);
 		// cu_ai_attack_finished (2*random());
 		qc::cu_ai_attack_finished (self, 2.0f * qbi::random ());
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return cu_FALSE;
 	return 0.0f;
@@ -287,9 +288,9 @@ void cu_enforcer_fire (Ent self)
 	float t2;
 	glm::vec3 cu_org, cu_vec, v0;
 	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, cu_CHAN_WEAPON, "enforcer/enfire.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::enforcer_enfire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::enforcer_enfire_wav, 1.0f, qk::ATTN_NORM);
 	// cu_org = cu_enforcer_muzzle_org();
 	cu_org = qc::cu_enforcer_muzzle_org (self);
 	// cu_vec = normalize(cu_enemy_vispos() - cu_org + cu_enemy_aim_vertical());
@@ -324,7 +325,7 @@ static void cu_enf_walk1_act (Ent)
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::enforcer_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_idle1_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// cu_ai_walk(2);}
 	qc::cu_ai_walk (2.0f);
@@ -339,7 +340,7 @@ static void cu_enf_run1_act (Ent)
 	if (qbi::random () < 0.200000003f && G->time > E (G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/idle1.wav", 1, cu_ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::enforcer_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_idle1_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// self.yaw_speed = 20;
 	game::self ().set (&qfields::yaw_speed, 20.0f);
@@ -359,27 +360,27 @@ float cu_enf_shouldbreak (Ent self)
 	t0 = !qc::cu_alive (self->enemy);
 	if (!QI (t0))
 	{
-		t1 = QI ((float)((int)E (self->enemy)->cu_customflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
+		t1 = QI ((float)((int)E (self->enemy)->cu_customflags & (int)qk::cu_CFL_LIMBO));
 	}
 	if (t0 || QF (t1))
 	{
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// cu_enemy_range = cu_range(self.enemy);
 	G->cu_enemy_range = qc::cu_range (self, self->enemy);
 	// if (cu_enemy_range >= cu_RANGE_TOOFAR)
-	if (G->cu_enemy_range >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (G->cu_enemy_range >= qk::cu_RANGE_TOOFAR)
 	{
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if (cu_angledif(self.ideal_yaw, self.angles_y) > 80) // player got behind us
 	t0 = qc::cu_angledif (self->ideal_yaw, self->angles.y) > 80.0f;
 	if (QI (t0))
 	{
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if ((cu_has_invis(self.enemy) || cu_enemy_range >= cu_RANGE_FAR) && random() > 0.80)
 	t0 = qc::cu_has_invis (self->enemy);
@@ -394,7 +395,7 @@ float cu_enf_shouldbreak (Ent self)
 		// cu_ai_attack_finished(0.25 + random());
 		qc::cu_ai_attack_finished (self, 0.25f + qbi::random ());
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if (!cu_enforcer_clear_attack())
 	t0 = qc::cu_enforcer_clear_attack (self);
@@ -403,7 +404,7 @@ float cu_enf_shouldbreak (Ent self)
 		// cu_ai_attack_finished(1 + random());
 		qc::cu_ai_attack_finished (self, 1.0f + qbi::random ());
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return cu_FALSE;
 	return 0.0f;
@@ -462,13 +463,13 @@ void cu_enf_pain (Ent self, Ent, float)
 	if (cu_r < 0.5f)
 	{
 		// sound (self, cu_CHAN_VOICE, "enforcer/pain1.wav", 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::enforcer_pain1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_pain1_wav, 1.0f, qk::ATTN_NORM);
 		// else
 		// sound (self, cu_CHAN_VOICE, "enforcer/pain2.wav", 1, cu_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::enforcer_pain2_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_pain2_wav, 1.0f, qk::ATTN_NORM);
 		// if (cu_r < 0.2)
 	}
 	if (cu_r < 0.200000003f)
@@ -514,7 +515,7 @@ void cu_enf_die (Ent self)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "enforcer/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::enforcer_death1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_death1_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() > 0.5)
 	t0 = qbi::random () > 0.5f;
 	if (QI (t0))

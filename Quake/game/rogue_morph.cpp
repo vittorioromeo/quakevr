@@ -1,6 +1,7 @@
 // rogue_morph.cpp -- the game code of QuakeC's rogue_morph.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue_morph.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -262,14 +263,14 @@ void morph_stab2 ()
 	if (t0)
 	{
 		// if(!VR_MeleeBlow(TRUE, FALSE, FALSE))
-		t0 = QI (qc::VR_MeleeBlow (game::self (), G->TRUE_, G->cVR_OffHand, G->cVR_OffHand));
+		t0 = QI (qc::VR_MeleeBlow (game::self (), 1.0f, 0.0f, 0.0f));
 		if (!t0)
 		{
 			// return; // QVR: (melee arc: the stab misses beside or behind it; no lasers point-blank either)
 			return;
 		}
 		// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
-		qc::sound (G->self, G->TRUE_, qstr::enforcer_enfstop_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// attackDamage = (random() * 10) + 20;
 		t0 = QI (qbi::random () * 10.0f);
 		attackDamage = QF (t0) + 20.0f;
@@ -281,7 +282,7 @@ void morph_stab2 ()
 		return;
 	}
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// org = self.origin + v_forward * 80 + v_right * 4 + '0 0 4';
 	v0 = E (G->self)->origin + (G->v_forward * 80.0f);
 	org = (v0 + (G->v_right * 4.0f)) + glm::vec3 (0.0f, 0.0f, 4.0f);
@@ -330,7 +331,7 @@ void morph_smack ()
 	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, FALSE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, G->cVR_OffHand, G->cVR_OffHand));
+	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 0.0f));
 	if (!t0)
 	{
 		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
@@ -385,7 +386,7 @@ void morph_fire (Ent self)
 	float t0;
 	glm::vec3 org, dir, v0;
 	// if(VR_AimCone_Wait(morph_fire, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->morph_fire, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->morph_fire, qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -393,7 +394,7 @@ void morph_fire (Ent self)
 	// ai_face();
 	qc::ai_face (self);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
 	// org = self.origin + v_forward * 30 + v_right * 8.5 + '0 0 16';
@@ -466,7 +467,7 @@ void morph_pain (Ent self, Ent, float)
 	// self.pain_finished = time + 2;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// sound(self, CHAN_VOICE, "guard/pain1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::guard_pain1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::guard_pain1_wav, 1.0f, qk::ATTN_NORM);
 	// if(painChoice > 0.6)
 	if (painChoice > 0.600000024f)
 	{
@@ -490,7 +491,7 @@ void morph_die (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_die);
 	// sound(self, CHAN_VOICE, "guard/death.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::guard_death_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::guard_death_wav, 1.0f, qk::ATTN_NORM);
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.think = morph_die1;
@@ -506,7 +507,7 @@ static void morph_wake1_act (Ent self)
 	QCPP_VM ();
 	// void() morph_wake1 = [ $start01, morph_wake2 ]
 	// sound(self, CHAN_VOICE, "guard/see1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::guard_see1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::guard_see1_wav, 1.0f, qk::ATTN_NORM);
 	// if(self.owner)
 	if (self->owner)
 	{
@@ -517,7 +518,7 @@ static void morph_wake1_act (Ent self)
 		// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
 		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
-		qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+		qc::WriteByte (to::everyoneLossy (), qk::STAT_TOTALMONSTERS);
 		// WriteLong (MSG_BROADCAST, total_monsters);
 		qc::WriteLong (to::everyoneLossy (), G->total_monsters);
 	}
@@ -532,7 +533,7 @@ static void morph_wake31_act (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.takedamage = DAMAGE_AIM;
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.skin = self.skin - 1;
 	self.set (&qfields::skin, self->skin - 1.0f);
 	// if(self.owner)
@@ -554,11 +555,11 @@ void morph_setup (Ent theMorph)
 	// theMorph.solid = SOLID_SLIDEBOX;
 	theMorph.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// theMorph.movetype = MOVETYPE_STEP;
-	theMorph.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	theMorph.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// theMorph.takedamage = DAMAGE_NO;
 	theMorph.set (&qfields::takedamage, 0.0f);
 	// theMorph.flags = theMorph.flags | FL_MONSTER;
-	theMorph.set (&qfields::flags, (float)((int)E (theMorph)->flags | (int)G->FL_MONSTER_));
+	theMorph.set (&qfields::flags, (float)((int)E (theMorph)->flags | (int)qk::FL_MONSTER));
 	// theMorph.ideal_yaw = theMorph.angles * '0 1 0';
 	theMorph.set (&qfields::ideal_yaw, qdot (E (theMorph)->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
 	// if(!theMorph.yaw_speed)
@@ -574,7 +575,7 @@ void morph_setup (Ent theMorph)
 	// setmodel(theMorph, theMorph.model);
 	bi::setmodel (theMorph, E (theMorph)->model);
 	// setsize(theMorph, VEC_HULL_MIN, VEC_HULL_MAX);
-	bi::setsize (theMorph, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (theMorph, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// theMorph.th_stand = morph_stand1;
 	theMorph.set (&qfields::th_stand, G->morph_stand1);
 	// theMorph.th_walk = morph_walk1;
@@ -603,7 +604,7 @@ void morph_setup (Ent theMorph)
 	}
 	else
 	{
-		theMorph.set (&qfields::effects, (float)((int)E (theMorph)->effects | (int)G->FL_CLIENT_));
+		theMorph.set (&qfields::effects, (float)((int)E (theMorph)->effects | (int)qk::EF_DIMLIGHT));
 		// theMorph.health = 2000;
 		theMorph.set (&qfields::health, 2000.0f);
 		// theMorph.skin = 2;
@@ -752,7 +753,7 @@ void monster_morph (Ent self)
 		return;
 	}
 	// if(self.spawnflags & MORPH_AZTEC)        // Aztec
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::MORPH_AZTEC) != 0.0f)
 	{
 		// precache_model("progs/morph_az.mdl");
 		bi::precache_model (qstr::progs_morph_az_mdl);
@@ -760,7 +761,7 @@ void monster_morph (Ent self)
 		self.set (&qfields::model, qstr::progs_morph_az_mdl);
 		// else if(self.spawnflags & MORPH_EGYPT)
 	}
-	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)qk::MORPH_EGYPT) != 0.0f)
 	{
 		// precache_model("progs/morph_eg.mdl");
 		bi::precache_model (qstr::progs_morph_eg_mdl);
@@ -768,7 +769,7 @@ void monster_morph (Ent self)
 		self.set (&qfields::model, qstr::progs_morph_eg_mdl);
 		// else if(self.spawnflags & MORPH_GREEK)    // greek
 	}
-	else if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)qk::MORPH_GREEK) != 0.0f)
 	{
 		// precache_model("progs/morph_gr.mdl");
 		bi::precache_model (qstr::progs_morph_gr_mdl);

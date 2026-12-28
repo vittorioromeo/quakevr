@@ -22,32 +22,11 @@ struct qgv_vr_flatgrenade
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[5];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[1];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[2];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[2];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[1];
-	float IID_WETSUIT_; // 639
-	int _640[36];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _634[46];
 	game::Str string_null; // 680
-	int _681[14];
-	float IID_NAILS_; // 695
-	int _696[734];
+	int _681[749];
 	float cvarh_developer; // 1430
 	int _1431[18];
 	float cvarh_sv_gravity; // 1449
@@ -80,11 +59,7 @@ struct qgv_vr_flatgrenade
 	float cvarh_vr_handgrenade; // 2754
 	int _2755[947];
 	float cvarh_vr_throw_spin_max; // 3702
-	int _3703[2667];
-	float VR_RAGDOLL_LETGO_SPARE_; // 6370
-	int _6371[105];
-	float VR_MELEE_WRIST_POMMEL_; // 6476
-	int _6477[5748];
+	int _3703[8522];
 	float vr_flatthrow_refused; // 12225
 	int _12226[2028];
 	game::Ent vr_wpn_dropped; // 14254
@@ -112,9 +87,7 @@ struct qgv_vr_flatgrenade
 	float vr_flatthrow_lastheld; // 14559
 	int _14560[10];
 	float vr_flatthrow_cancels; // 14570
-	int _14571[1];
-	float VR_THROWARC_STEP_; // 14572
-	int _14573[2];
+	int _14571[4];
 	glm::vec3 vr_flatthrow_hitvel; // 14575
 	glm::vec3 vr_flatthrow_hitorg; // 14578
 };

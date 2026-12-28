@@ -1,6 +1,7 @@
 // vr_mg3_lavaman.cpp -- the game code of QuakeC's vr_mg3_lavaman.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -93,7 +94,7 @@ void lavaman_force_death ()
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);
-	qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
 	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
 	// self.use = SUB_Null;
@@ -123,13 +124,12 @@ float MG3_LavaManDamage (Ent, Ent inflictor, Ent attacker, float damage)
 		return damage;
 	}
 	// if(attacker.classname == "player" && hit_kind == QVR_HITKIND_SHOT && hit_hand >= 0 &&
-	t0 = QI (QCPP_SEQ (E (attacker)->classname, qstr::player) && (G->hit_kind == G->AID_LAVA_NAILS_));
+	t0 = QI (QCPP_SEQ (E (attacker)->classname, qstr::player) && (G->hit_kind == qk::QVR_HITKIND_SHOT));
 	t0 = QI (QF (t0) && (G->hit_hand >= 0.0f));
 	if (t0)
 	{
 		// VRGetEntWeapon(attacker, hit_hand) == WID_LIGHTNING)
-		t5 = ((E (attacker)->weapon * (G->hit_hand != G->cVR_OffHand)) +
-		      (E (attacker)->weapon2 * (G->hit_hand == G->cVR_OffHand))) == 11.0f;
+		t5 = ((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) == 11.0f;
 	}
 	if (QF (t0) && t5)
 	{
@@ -187,7 +187,7 @@ void MG3_LavaMan_Spawn (Ent self)
 	// self.classname = "monster_lava_man";
 	self.set (&qfields::classname, qstr::monster_lava_man);
 	// self.mg3_lavaman = TRUE;
-	self.set (&qfields::mg3_lavaman, G->TRUE_);
+	self.set (&qfields::mg3_lavaman, 1.0f);
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// if(self.targetname != "")
@@ -212,7 +212,7 @@ void monster_lava_man_mg3 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_lava_man_mg3);
 	// self.mg3_lavaman = TRUE;
-	self.set (&qfields::mg3_lavaman, G->TRUE_);
+	self.set (&qfields::mg3_lavaman, 1.0f);
 	// MG3_LavaMan_Spawn();
 	qc::MG3_LavaMan_Spawn (self);
 	// };

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/orig_mon_hknight.h"
@@ -106,7 +107,7 @@ Ent VR_AGTT_Spawn (float kind, float code, float dist)
 	// makevectors([0, p.angles_y, 0]);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	// traceline(p.origin, p.origin + v_forward * dist, TRUE, p);
-	bi::traceline (E (p)->origin, E (p)->origin + (G->v_forward * dist), G->TRUE_, Ent (p));
+	bi::traceline (E (p)->origin, E (p)->origin + (G->v_forward * dist), 1.0f, Ent (p));
 	// vector at = trace_endpos - v_forward * 24;
 	at = G->trace_endpos - (G->v_forward * 24.0f);
 	// entity oldself = self;
@@ -231,7 +232,7 @@ void VR_AGTT_End ()
 	// cvar_set("vr_agrunt_speed_strafe", "1");
 	bi::cvar_set (qstr::vr_agrunt_speed_strafe, qstr::n1);
 	// vr_agtt_pl.flags = vr_agtt_pl.flags - (vr_agtt_pl.flags & FL_NOTARGET);
-	t0 = E (G->vr_agtt_pl)->flags - (float)((int)E (G->vr_agtt_pl)->flags & (int)G->VR_HANDGUARD_MAIN_);
+	t0 = E (G->vr_agtt_pl)->flags - (float)((int)E (G->vr_agtt_pl)->flags & (int)qk::FL_NOTARGET);
 	G->vr_agtt_pl.set (&qfields::flags, t0);
 	// vr_agtt_case = 0;
 	G->vr_agtt_case = 0.0f;
@@ -259,14 +260,14 @@ void VR_AGTT_Fire (float code, float want, Str name)
 		{
 			// VR_Test_Check(TRUE, sprintf("fire: %s: not here (no AD data): skipped", name));
 			bi::sprintf (qstr::fire_s_not_here_no_ad, name);
-			qc::VR_Test_Check (G->TRUE_, Str (QI (F (OFS_RETURN))));
+			qc::VR_Test_Check (1.0f, Str (QI (F (OFS_RETURN))));
 			// vr_agtt_phase = 9;
 			G->vr_agtt_phase = 9.0f;
 			// return;
 			return;
 		}
 		// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, code, 300);
-		G->vr_agtt_g = qc::VR_AGTT_Spawn (G->cVR_OffHand, code, 300.0f);
+		G->vr_agtt_g = qc::VR_AGTT_Spawn (qk::VR_AM_GRUNT, code, 300.0f);
 		// vr_agtt_g.health = 1000;
 		G->vr_agtt_g.set (&qfields::health, 1000.0f);
 		// VR_AGTT_Hunt(vr_agtt_g);
@@ -344,7 +345,7 @@ float VR_AGTT_Reload (float wid)
 	if (G->vr_agtt_phase == 0.0f)
 	{
 		// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, wid, 200);
-		G->vr_agtt_g = qc::VR_AGTT_Spawn (G->cVR_OffHand, wid, 200.0f);
+		G->vr_agtt_g = qc::VR_AGTT_Spawn (qk::VR_AM_GRUNT, wid, 200.0f);
 		// VR_AGTT_Hold(vr_agtt_g);
 		qc::VR_AGTT_Hold (G->vr_agtt_g);
 		// vr_agtt_g.vr_ag_prop.weaponinst.wi_clip = 0;
@@ -470,7 +471,7 @@ void VR_AGTT_SwingBegin (Ent g_, float raised)
 	{
 		const SelfScope selfScope (g_);
 		// VR_AGP_Begin(VR_AGP_SWING);
-		qc::VR_AGP_Begin (G->VR_ATT_DAGGER_);
+		qc::VR_AGP_Begin (qk::VR_AGP_SWING);
 		// self = oldself;
 	}
 	// g.vr_ag_act_kind = 0;
@@ -538,7 +539,7 @@ void VR_AGTune_TestFrame ()
 			return;
 		}
 		// VR_Test_BeginFlags("agtune", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags (qstr::agtune, G->TRUE_);
+		qc::VR_Test_BeginFlags (qstr::agtune, qk::VR_TEST_LOUD);
 		// vr_agtt_keep[0] = cvar_hget(cvarh_vr_agrunt_melee_speed);
 		G->vr_agtt_keep[0] = qbi::cvar_hget (G->cvarh_vr_agrunt_melee_speed);
 		// vr_agtt_keep[1] = cvar_hget(cvarh_vr_agdknight);
@@ -604,7 +605,7 @@ void VR_AGTune_TestFrame ()
 		}
 		// vr_agtt_pl.flags = vr_agtt_pl.flags | FL_NOTARGET;
 		t1 = QF (QCPP_ADDRESS (G->vr_agtt_pl, fld::flags, 747115));
-		QCPP_STOREP (QI (t1), QI ((float)((int)E (G->vr_agtt_pl)->flags | (int)G->VR_HANDGUARD_MAIN_)));
+		QCPP_STOREP (QI (t1), QI ((float)((int)E (G->vr_agtt_pl)->flags | (int)qk::FL_NOTARGET)));
 		// vr_agtt_k = 0;
 		G->vr_agtt_k = 0.0f;
 		// vr_agtt_rl0 = 0;
@@ -635,13 +636,13 @@ void VR_AGTune_TestFrame ()
 	if (c == 1.0f)
 	{
 		// pl.flags = pl.flags - (pl.flags & FL_NOTARGET);
-		t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)G->VR_HANDGUARD_MAIN_);
+		t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_NOTARGET);
 		Ent (pl).set (&qfields::flags, t0);
 		// if(vr_agtt_k == 0)
 		if (G->vr_agtt_k == 0.0f)
 		{
 			// VR_AGTT_Fire(VR_AG_CODE_PLASMAGUN, AD_PLASMAGUN_REFIRE, "AD Plasma Gun");
-			qc::VR_AGTT_Fire (G->VR_AG_CODE_PLASMAGUN_, G->VR_CARRY_GRIP_WINDOW_, qstr::ad_plasma_gun);
+			qc::VR_AGTT_Fire (qk::VR_AG_CODE_PLASMAGUN, qk::AD_PLASMAGUN_REFIRE, qstr::ad_plasma_gun);
 			// if(vr_agtt_phase == 9)
 			if (G->vr_agtt_phase == 9.0f)
 			{
@@ -661,7 +662,7 @@ void VR_AGTune_TestFrame ()
 			// vr_agtt_k = 0;
 			G->vr_agtt_k = 0.0f;
 			// pl.flags = pl.flags | FL_NOTARGET;
-			Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)qk::FL_NOTARGET));
 			// VR_AGTT_Next(2);
 			qc::VR_AGTT_Next (2.0f);
 		}
@@ -723,7 +724,7 @@ void VR_AGTune_TestFrame ()
 		if (G->vr_agtt_phase == 0.0f)
 		{
 			// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, WID_SHOTGUN, 200);
-			G->vr_agtt_g = qc::VR_AGTT_Spawn (G->cVR_OffHand, 4.0f, 200.0f);
+			G->vr_agtt_g = qc::VR_AGTT_Spawn (qk::VR_AM_GRUNT, 4.0f, 200.0f);
 			// VR_AGTT_Hold(vr_agtt_g);
 			qc::VR_AGTT_Hold (G->vr_agtt_g);
 			// vr_agtt_phase = 1;
@@ -732,7 +733,7 @@ void VR_AGTune_TestFrame ()
 			return;
 		}
 		// if(!(vr_agtt_g.flags & FL_ONGROUND) && time < vr_agtt_until)
-		if ((!(float)((int)E (G->vr_agtt_g)->flags & (int)G->FL_ONGROUND_)) && (G->time < G->vr_agtt_until))
+		if ((!(float)((int)E (G->vr_agtt_g)->flags & (int)qk::FL_ONGROUND)) && (G->time < G->vr_agtt_until))
 		{
 			// return; // (on its feet first: walkmove's)
 			return;
@@ -765,7 +766,7 @@ void VR_AGTune_TestFrame ()
 			// cvar_set("vr_agrunt_melee_speed", "0.3");
 			bi::cvar_set (qstr::vr_agrunt_melee_speed, qstr::n0_3);
 			// vr_agtt_g = VR_AGTT_Spawn(VR_AM_GRUNT, WID_SWORD, 60);
-			G->vr_agtt_g = qc::VR_AGTT_Spawn (G->cVR_OffHand, 13.0f, 60.0f);
+			G->vr_agtt_g = qc::VR_AGTT_Spawn (qk::VR_AM_GRUNT, 13.0f, 60.0f);
 			// VR_AGTT_Hold(vr_agtt_g);
 			qc::VR_AGTT_Hold (G->vr_agtt_g);
 			// vr_agtt_phase = 0.5;
@@ -790,7 +791,7 @@ void VR_AGTune_TestFrame ()
 				// vr_agtt_yaw = g.angles_y;
 				G->vr_agtt_yaw = E (g_)->angles.y;
 				// VR_AGTT_SwingBegin(g, FALSE);
-				qc::VR_AGTT_SwingBegin (Ent (g_), G->cVR_OffHand);
+				qc::VR_AGTT_SwingBegin (Ent (g_), 0.0f);
 				// vr_agtt_phase = 1;
 				G->vr_agtt_phase = 1.0f;
 			}
@@ -852,7 +853,7 @@ void VR_AGTune_TestFrame ()
 			// g.angles_y = vr_agtt_yaw;
 			QSETF (g_, fld::angles_y, 747351, G->vr_agtt_yaw);
 			// VR_AGTT_SwingBegin(g, TRUE);
-			qc::VR_AGTT_SwingBegin (Ent (g_), G->TRUE_);
+			qc::VR_AGTT_SwingBegin (Ent (g_), 1.0f);
 			// return;
 			return;
 		}
@@ -913,14 +914,14 @@ void VR_AGTune_TestFrame ()
 			if (t0 || t1)
 			{
 				// VR_Test_Check(FALSE, "cast: no armed death knight with a gun");
-				qc::VR_Test_Check (G->cVR_OffHand, qstr::cast_no_armed_death_knight_with);
+				qc::VR_Test_Check (0.0f, qstr::cast_no_armed_death_knight_with);
 				// VR_AGTT_End();
 				qc::VR_AGTT_End ();
 				// return;
 				return;
 			}
 			// pl.flags = pl.flags - (pl.flags & FL_NOTARGET);
-			t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_NOTARGET);
 			Ent (pl).set (&qfields::flags, t0);
 			// g.enemy = pl;
 			Ent (g_).set (&qfields::enemy, Ent (pl));
@@ -1067,7 +1068,7 @@ void VR_AGTune_TestFrame ()
 				if ((G->time - G->vr_agtt_t0) > 2.0f)
 				{
 					// VR_Test_Check(FALSE, "dkcool: his spawn finished (timed out)");
-					qc::VR_Test_Check (G->cVR_OffHand, qstr::dkcool_his_spawn_finished_timed_out);
+					qc::VR_Test_Check (0.0f, qstr::dkcool_his_spawn_finished_timed_out);
 					// VR_AGTT_End();
 					qc::VR_AGTT_End ();
 				}
@@ -1075,7 +1076,7 @@ void VR_AGTune_TestFrame ()
 				return;
 			}
 			// pl.flags = pl.flags - (pl.flags & FL_NOTARGET);
-			t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_NOTARGET);
 			Ent (pl).set (&qfields::flags, t0);
 			// VR_AGTT_Hunt(vr_agtt_g);
 			qc::VR_AGTT_Hunt (G->vr_agtt_g);
@@ -1161,7 +1162,7 @@ void VR_AGTune_TestFrame ()
 		t0 = !armed;
 		if (!QI (t0))
 		{
-			t1 = (G->time - G->vr_agtt_t0) >= G->TOOCLOSE_CHARMER_DISTANCE_;
+			t1 = (G->time - G->vr_agtt_t0) >= qk::VR_AGTT_DKCOOL_S;
 		}
 		if (t0 || t1)
 		{

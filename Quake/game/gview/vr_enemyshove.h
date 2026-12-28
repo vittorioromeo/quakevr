@@ -15,20 +15,9 @@ struct qgv_vr_enemyshove
 	float frametime; // 32
 	int _33[26];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[4];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[78];
-	float VR_MELEE_RIBS_; // 712
-	int _713[1048];
+	int _634[1127];
 	float cvarh_vr_agrunt_shove; // 1761
 	int _1762[494];
 	float cvarh_vr_dmg_gun_bash; // 2256
@@ -54,8 +43,6 @@ struct qgv_vr_enemyshove
 	float vr_eshove_holdfire; // 4824
 	int _4825[414];
 	float vr_parried; // 5239
-	int _5240[6015];
-	float VR_ESHOVE_DECEL_; // 11255
 };
 
 #endif

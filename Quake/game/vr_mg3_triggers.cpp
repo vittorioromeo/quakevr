@@ -1,6 +1,7 @@
 // vr_mg3_triggers.cpp -- the game code of QuakeC's vr_mg3_triggers.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -155,7 +156,7 @@ float MG3_CoopRemoved (Ent self)
 	if (t0 || t1)
 	{
 		bi::remove (self);
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -202,15 +203,15 @@ void MG3_door_relay_use ()
 		if (!t)
 			break;
 		// if(t.state == STATE_TOP || t.state == STATE_UP) {
-		t0 = E (t)->state == G->cVR_OffHand;
+		t0 = E (t)->state == qk::STATE_TOP;
 		if (!QI (t0))
 		{
-			t1 = E (t)->state == G->VR_ATT_DAGGER_;
+			t1 = E (t)->state == qk::STATE_UP;
 		}
 		if (t0 || t1)
 		{
 			// if(!(oself.spawnflags & MG3_DOOR_RELAY_IGNORE_IF_TOP)) {
-			if (!QI ((float)((int)E (oself)->spawnflags & (int)G->TRUE_)))
+			if (!QI ((float)((int)E (oself)->spawnflags & (int)qk::MG3_DOOR_RELAY_IGNORE_IF_TOP)))
 			{
 				// self = t;
 				G->self = Ent (t);
@@ -236,7 +237,7 @@ void MG3_door_relay_use ()
 		}
 		else
 		{
-			t0 = E (t)->state == G->TRUE_;
+			t0 = E (t)->state == qk::STATE_BOTTOM;
 			if (!QI (t0))
 			{
 				t1 = E (t)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -244,7 +245,7 @@ void MG3_door_relay_use ()
 			if (t0 || t1)
 			{
 				// if(!(oself.spawnflags & MG3_DOOR_RELAY_IGNORE_IF_BOTTOM)) {
-				if (!QI ((float)((int)E (oself)->spawnflags & (int)G->VR_ATT_DAGGER_)))
+				if (!QI ((float)((int)E (oself)->spawnflags & (int)qk::MG3_DOOR_RELAY_IGNORE_IF_BOTTOM)))
 				{
 					// self = t;
 					G->self = Ent (t);
@@ -315,24 +316,24 @@ void MG3_doorgroup_relay_use ()
 		if (!t)
 			break;
 		// float down = t.state == STATE_BOTTOM || t.state == STATE_DOWN;
-		t0 = E (t)->state == G->TRUE_;
+		t0 = E (t)->state == qk::STATE_BOTTOM;
 		if (!QI (t0))
 		{
 			t1 = E (t)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 		}
 		down = t0 || t1;
 		// float up = t.state == STATE_TOP || t.state == STATE_UP;
-		t0 = E (t)->state == G->cVR_OffHand;
+		t0 = E (t)->state == qk::STATE_TOP;
 		if (!QI (t0))
 		{
-			t1 = E (t)->state == G->VR_ATT_DAGGER_;
+			t1 = E (t)->state == qk::STATE_UP;
 		}
 		up = t0 || t1;
 		// if((down && t.goal_state == STATE_TOP) || (up && t.goal_state == STATE_BOTTOM)) return;
 		t0 = down != 0.0f;
 		if (QI (t0))
 		{
-			t0 = E (t)->goal_state == G->cVR_OffHand;
+			t0 = E (t)->goal_state == 0.0f;
 		}
 		t0 = down && t0;
 		if (!QI (t0))
@@ -340,7 +341,7 @@ void MG3_doorgroup_relay_use ()
 			t1 = up != 0.0f;
 			if (QI (t1))
 			{
-				t1 = E (t)->goal_state == G->TRUE_;
+				t1 = E (t)->goal_state == qk::STATE_BOTTOM;
 			}
 			t1 = up && t1;
 		}
@@ -446,7 +447,7 @@ void MG3_multitouch_think ()
 	// self.wait = 0;
 	self.set (&qfields::wait, 0.0f);
 	// if(!(self.spawnflags & MG3_MULTITOUCH_IGNORE_EMPTIED)) SUB_UseTargets();
-	if (!QI ((float)((int)self->spawnflags & (int)G->FL_MONSTER_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::MG3_MULTITOUCH_IGNORE_EMPTIED)))
 	{
 		qc::SUB_UseTargets ();
 	}
@@ -472,11 +473,11 @@ void MG3_multitouch_touch ()
 		return;
 	}
 	// if((self.spawnflags & MG3_MULTITOUCH_REQUIRE_ONGROUND) && !(other.flags & FL_ONGROUND)) return;
-	t0 = QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	t0 = QI ((float)((int)self->spawnflags & (int)qk::MG3_MULTITOUCH_REQUIRE_ONGROUND));
 	t1 = QF (t0) != 0.0f;
 	if (QI (t1))
 	{
-		t1 = !(float)((int)E (G->other)->flags & (int)G->FL_ONGROUND_);
+		t1 = !(float)((int)E (G->other)->flags & (int)qk::FL_ONGROUND);
 	}
 	if (QF (t0) && t1)
 	{
@@ -490,7 +491,7 @@ void MG3_multitouch_touch ()
 		// activator = other;
 		G->activator = G->other;
 		// if(!(self.spawnflags & MG3_MULTITOUCH_IGNORE_FIRST_TOUCH)) SUB_UseTargets();
-		if (!QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
+		if (!QI ((float)((int)self->spawnflags & (int)qk::MG3_MULTITOUCH_IGNORE_FIRST_TOUCH)))
 		{
 			qc::SUB_UseTargets ();
 		}
@@ -530,7 +531,7 @@ void MG3_explosion_child_activate ()
 	// T_RadiusDamage(self, self.owner, 120, self);
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), 120.0f, G->self);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
@@ -650,7 +651,7 @@ void MG3_music_use (Ent self)
 		return;
 	}
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
-	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 	// WriteByte(MSG_ALL, self.style);
 	qc::WriteByte (to::everyone (), self->style);
 	// WriteByte(MSG_ALL, self.style);
@@ -711,7 +712,7 @@ void MG3_heal_touch (Ent self)
 		return;
 	}
 	// T_Heal(other, self.dmg, FALSE);
-	qc::T_Heal (G->other, self->dmg, G->cVR_OffHand);
+	qc::T_Heal (G->other, self->dmg, 0.0f);
 	// self.attack_finished = time + self.wait;
 	self.set (&qfields::attack_finished, G->time + self->wait);
 	// };
@@ -755,13 +756,13 @@ void MG3_quad_touch ()
 		return;
 	}
 	// if(!VR_ItemUtil_EntHasItem(other, IID_QUAD)) {
-	t0 = QI (qc::VR_ItemUtil_EntHasItem (G->other, G->MOVETYPE_BOUNCE_));
+	t0 = QI (qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_QUAD));
 	if (!t0)
 	{
 		// VR_ItemUtil_EntAddItem(other, IID_QUAD);
-		qc::VR_ItemUtil_EntAddItem (G->other, G->MOVETYPE_BOUNCE_);
+		qc::VR_ItemUtil_EntAddItem (G->other, qk::IID_QUAD);
 		// sound(other, CHAN_ITEM, "items/damage.wav", 1, ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_damage_wav, 1.0f, G->TRUE_);
+		qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_damage_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// other.super_damage_finished = time + 0.1;
 	G->other.set (&qfields::super_damage_finished, G->time + 0.100000001f);
@@ -803,7 +804,7 @@ void MG3_killmonster_use ()
 		if (!f)
 			break;
 		// if((f.flags & FL_MONSTER) && f.health > 0) T_Damage(f, activator, activator, f.health * 2);
-		t0 = (float)((int)E (f)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (f)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -1017,7 +1018,7 @@ void MG3_lore_touch (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_lore_touch);
 	// if(!(other.flags & FL_CLIENT)) return;
-	if (!QI ((float)((int)E (G->other)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
 	}
@@ -1074,7 +1075,7 @@ void trigger_lore (Ent self)
 	if (QCPP_SEQ (G->mapname, qstr::hub))
 	{
 		// if((serverflags & MG3_SF_RUNE1) && self.message == "$mg3_hub_rune1_hint") self.message = "$mg3_hub_rune1_hint_complete";
-		t0 = (float)((int)G->serverflags & (int)G->TRUE_);
+		t0 = (float)((int)G->serverflags & (int)qk::MG3_SF_RUNE1);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -1087,7 +1088,7 @@ void trigger_lore (Ent self)
 		}
 		else
 		{
-			t0 = (float)((int)G->serverflags & (int)G->VR_ATT_DAGGER_);
+			t0 = (float)((int)G->serverflags & (int)qk::MG3_SF_RUNE2);
 			t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
@@ -1100,7 +1101,7 @@ void trigger_lore (Ent self)
 			}
 			else
 			{
-				t0 = (float)((int)G->serverflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				t0 = (float)((int)G->serverflags & (int)qk::MG3_SF_RUNE3);
 				t1 = t0 != 0.0f;
 				if (QI (t1))
 				{
@@ -1135,8 +1136,8 @@ void MG3_rune_relay_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_rune_relay_use);
 	// if((self.spawnflags & MG3_SF_RUNES & serverflags) != (self.spawnflags & MG3_SF_RUNES)) return;
-	if ((float)((int)(float)((int)self->spawnflags & (int)G->VR_GRAB_AMMO_POUCH_) & (int)G->serverflags) !=
-	    (float)((int)self->spawnflags & (int)G->VR_GRAB_AMMO_POUCH_))
+	if ((float)((int)(float)((int)self->spawnflags & (int)qk::MG3_SF_RUNES) & (int)G->serverflags) !=
+	    (float)((int)self->spawnflags & (int)qk::MG3_SF_RUNES))
 	{
 		return;
 	}
@@ -1221,9 +1222,9 @@ void MG3_setskill_use (Ent self)
 	// string msg = self.message;
 	msg = self->message.id ();
 	// if(msg != "4" && (serverflags & MG3_SF_BN_ACTIVE)) serverflags = serverflags - MG3_SF_BN_ACTIVE;
-	if (QCPP_SNE (msg, qstr::n4) && (float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))
+	if (QCPP_SNE (msg, qstr::n4) && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE))
 	{
-		G->serverflags = G->serverflags - G->QVR_VRBITS0_OFFHAND_RELOADING_;
+		G->serverflags = G->serverflags - qk::MG3_SF_BN_ACTIVE;
 	}
 	// if(msg == "0") { bprint("$mg3_hub_selected_easy"); bprint("\n"); }
 	if (QCPP_SEQ (msg, qstr::n0))
@@ -1251,8 +1252,8 @@ void MG3_setskill_use (Ent self)
 		// bprint("$mg3_selected_bloody_nightmare");
 		bi::bprint (qstr::mg3_selected_bloody_nightmare);
 		// serverflags = serverflags | MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED;
-		G->serverflags = (float)((int)(float)((int)G->serverflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) |
-		                         (int)G->VR_HANDGUARD_MAIN_);
+		G->serverflags = (float)((int)(float)((int)G->serverflags | (int)qk::MG3_SF_BN_ACTIVE) |
+		                         (int)qk::MG3_SF_BN_DISCOVERED);
 		// cvar_set("vr_mg3_bn_discovered", "1");
 		bi::cvar_set (qstr::vr_mg3_bn_discovered, qstr::n1);
 		// msg = "3";
@@ -1293,53 +1294,53 @@ void MG3_bn_relay_use ()
 	// float sf = self.spawnflags;
 	sf = self->spawnflags;
 	// if((sf & MG3_REQUIRE_BN_ACTIVE) && !(serverflags & MG3_SF_BN_ACTIVE)) return;
-	t0 = (float)((int)sf & (int)G->TRUE_);
+	t0 = (float)((int)sf & (int)qk::MG3_REQUIRE_BN_ACTIVE);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = !(float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		t1 = !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE);
 	}
 	if (t0 && t1)
 	{
 		return;
 	}
 	// if((sf & MG3_REQUIRE_BN_NEWGAME) && !(serverflags & MG3_SF_BN_NEWGAME)) return;
-	t0 = (float)((int)sf & (int)G->VR_ATT_DAGGER_);
+	t0 = (float)((int)sf & (int)qk::MG3_REQUIRE_BN_NEWGAME);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = !(float)((int)G->serverflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		t1 = !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME);
 	}
 	if (t0 && t1)
 	{
 		return;
 	}
 	// if((sf & MG3_REQUIRE_BN_DISCOVERED) && !(serverflags & MG3_SF_BN_DISCOVERED)) return;
-	t0 = (float)((int)sf & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	t0 = (float)((int)sf & (int)qk::MG3_REQUIRE_BN_DISCOVERED);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = !(float)((int)G->serverflags & (int)G->VR_HANDGUARD_MAIN_);
+		t1 = !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_DISCOVERED);
 	}
 	if (t0 && t1)
 	{
 		return;
 	}
 	// if((sf & MG3_REQUIRE_BN_NOT_ACTIVE) && (serverflags & MG3_SF_BN_ACTIVE)) return;
-	t0 = (float)((int)sf & (int)G->FL_CLIENT_);
-	if (t0 && (float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))
+	t0 = (float)((int)sf & (int)qk::MG3_REQUIRE_BN_NOT_ACTIVE);
+	if (t0 && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE))
 	{
 		return;
 	}
 	// if((sf & MG3_REQUIRE_BN_NOT_NEWGAME) && (serverflags & MG3_SF_BN_NEWGAME)) return;
-	t0 = (float)((int)sf & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
-	if (t0 && (float)((int)G->serverflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_))
+	t0 = (float)((int)sf & (int)qk::MG3_REQUIRE_BN_NOT_NEWGAME);
+	if (t0 && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME))
 	{
 		return;
 	}
 	// if((sf & MG3_REQUIRE_BN_NOT_DISCOVERED) && (serverflags & MG3_SF_BN_DISCOVERED)) return;
-	t0 = (float)((int)sf & (int)G->FL_MONSTER_);
-	if (t0 && (float)((int)G->serverflags & (int)G->VR_HANDGUARD_MAIN_))
+	t0 = (float)((int)sf & (int)qk::MG3_REQUIRE_BN_NOT_DISCOVERED);
+	if (t0 && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_DISCOVERED))
 	{
 		return;
 	}
@@ -1391,18 +1392,18 @@ void MG3_BossEnding ()
 		Ent (p).set (&qfields::armortype, 0.0f);
 		Ent (p).set (&qfields::armorvalue, 0.0f);
 		// VR_ItemUtil_EntDelItem(p, IID_ARMOR1); VR_ItemUtil_EntDelItem(p, IID_ARMOR2); VR_ItemUtil_EntDelItem(p, IID_ARMOR3);
-		qc::VR_ItemUtil_EntDelItem (Ent (p), G->TRUE_);
-		qc::VR_ItemUtil_EntDelItem (Ent (p), G->VR_ATT_DAGGER_);
+		qc::VR_ItemUtil_EntDelItem (Ent (p), qk::IID_ARMOR1);
+		qc::VR_ItemUtil_EntDelItem (Ent (p), qk::IID_ARMOR2);
 		qc::VR_ItemUtil_EntDelItem (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
 	// }
 	// if(serverflags & MG3_SF_BN_ACTIVE) {
-	if ((float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE) != 0.0f)
 	{
 		// if(serverflags & MG3_SF_BN_NEWGAME) nextmap = "boss2"; // (upstream: should not happen)
-		if ((float)((int)G->serverflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
+		if ((float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME) != 0.0f)
 		{
 			G->nextmap = qstr::boss2;
 			// else {

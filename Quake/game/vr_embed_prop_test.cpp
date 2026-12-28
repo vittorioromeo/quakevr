@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_embed.h"
 #include "decls/vr.h"
 #include "decls/vr_melee.h"
@@ -111,7 +112,7 @@ void VR_EQ_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EQ_Begin);
 	// VR_Test_BeginFlags("propblade", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::propblade, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::propblade, qk::VR_TEST_LOUD);
 	// cvar_set("vr_knockdown", "0");
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	// vr_ep_props = cvar_hget(cvarh_vr_embed_props);
@@ -172,7 +173,7 @@ void VR_EQ_Crate ()
 			G->vr_ee_target = qc::VR_EP_Crate (1.0f, 50.0f);
 		}
 		// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
-		t0 = qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
+		t0 = qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, 0.0f, t) != 0.0f;
 		if (QI (t0))
 		{
 			// VR_ET_To(10);
@@ -192,7 +193,7 @@ void VR_EQ_Crate ()
 		t0 = w != G->world.ofs ();
 		if (QI (t0))
 		{
-			t2 = E (w)->vr_stick_kind == G->VR_ATT_DAGGER_;
+			t2 = E (w)->vr_stick_kind == qk::AXESTICK_PROP;
 		}
 		t0 = t0 && t2;
 		if (QI (t0))
@@ -353,7 +354,7 @@ void VR_EQ_Crate ()
 		t0 = I (OFS_RETURN) == G->world.ofs ();
 		if (QI (t0))
 		{
-			t2 = E (G->vr_et_w)->vr_stick_kind == G->VR_ATT_DAGGER_;
+			t2 = E (G->vr_et_w)->vr_stick_kind == qk::AXESTICK_PROP;
 		}
 		t0 = (t0 && t2) && E (G->vr_et_w)->vr_stick_ent.ofs () == c;
 		bi::sprintf (qstr::let_go_of_it_stays_in, E (G->vr_et_w)->vr_stick_kind);
@@ -382,7 +383,7 @@ void VR_EQ_Crate ()
 		t0 = pushed > 4.0f;
 		if (QI (t0))
 		{
-			t2 = E (G->vr_et_w)->vr_stick_kind == G->VR_ATT_DAGGER_;
+			t2 = E (G->vr_et_w)->vr_stick_kind == qk::AXESTICK_PROP;
 		}
 		t0 = t0 && t2;
 		t0 = t0 && (drift < 1.0f);
@@ -441,10 +442,10 @@ void VR_EQ_Gib ()
 	if (QI (t0))
 	{
 		t1 = E (p)->vrbits0;
-		t2 = (float)((int)t1 & (int)G->FL_CLIENT_);
+		t2 = (float)((int)t1 & 8);
 		t3 = !t2;
 		t4 = !t3;
-		t9 = (!(!(float)((int)E (p)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * 0.0f;
+		t9 = (!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * 0.0f;
 		t10 = t4 + t9;
 	}
 	if (t0 && t10)
@@ -452,7 +453,7 @@ void VR_EQ_Gib ()
 		// VR_EH_Give(WID_SWORD, 0);
 		qc::VR_EH_Give (game::self (), 13.0f, 0.0f);
 		// VR_Blow(cVR_MainHand).mh_far = '0 0 0';
-		I (OFS_RETURN) = qc::VR_Blow (game::self (), G->TRUE_).ofs ();
+		I (OFS_RETURN) = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
 		Ent (I (OFS_RETURN)).set (&qfields::mh_far, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// VR_ET_To(1); // (its line, from the next frame's melee)
 		qc::VR_ET_To (1.0f);
@@ -463,7 +464,7 @@ void VR_EQ_Gib ()
 	t0 = G->vr_et_s == 1.0f;
 	if (QI (t0))
 	{
-		v0 = E (qc::VR_Blow (game::self (), G->TRUE_))->mh_far;
+		v0 = E (qc::VR_Blow (game::self (), qk::cVR_MainHand))->mh_far;
 		t1 = qvne (v0, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 	if (t0 && t1)
@@ -484,7 +485,7 @@ void VR_EQ_Gib ()
 		// VR_ETS_PutOn(g, 0);
 		qc::VR_ETS_PutOn (Ent (g_), 0.0f);
 		// VR_ETS_Blow(p, g, VR_MKIND_STAB, 6);
-		qc::VR_ETS_Blow (Ent (p), Ent (g_), G->TRUE_, 6.0f);
+		qc::VR_ETS_Blow (Ent (p), Ent (g_), qk::VR_MKIND_STAB, 6.0f);
 		// VR_Test_Check(g.vr_gib && g.vr_skewer_p == p, "a gib on the blade in the main hand");
 		t0 = E (g_)->vr_gib;
 		t1 = t0 != 0.0f;
@@ -511,7 +512,7 @@ void VR_EQ_Gib ()
 		if (E (g_)->vr_skewer_p.ofs () != p)
 		{
 			// VR_Test_Check(FALSE, "the gib came off the blade before any grip");
-			qc::VR_Test_Check (G->cVR_OffHand, qstr::the_gib_came_off_the_blade);
+			qc::VR_Test_Check (0.0f, qstr::the_gib_came_off_the_blade);
 			// VR_ET_To(40);
 			qc::VR_ET_To (40.0f);
 			// return;
@@ -530,37 +531,37 @@ void VR_EQ_Gib ()
 	t0 = G->vr_et_s == 21.0f;
 	if (QI (t0))
 	{
-		t2 = qbi::vlen ((E (p)->handvel * float (h != G->cVR_OffHand)) +
-		                (E (p)->offhandvel * float (h == G->cVR_OffHand))) < 0.5f;
+		t2 = qbi::vlen ((E (p)->handvel * float (h != qk::cVR_OffHand)) +
+		                (E (p)->offhandvel * float (h == qk::cVR_OffHand))) < 0.5f;
 	}
 	t0 = t0 && t2;
 	if (QI (t0))
 	{
-		t3 = qbi::vlen (((E (G->self)->handpos * float (h != G->cVR_OffHand)) +
-		                 (E (G->self)->offhandpos * float (h == G->cVR_OffHand))) -
+		t3 = qbi::vlen (((E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
+		                 (E (G->self)->offhandpos * float (h == qk::cVR_OffHand))) -
 		                G->vr_et_at) < 1.0f;
 		t3 = t3 || (t > 0.5f);
 	}
 	if (t0 && t3)
 	{
 		// if(vlen(VRGetHandPos(h) - vr_et_at) >= 1)
-		t3 = qbi::vlen (((E (G->self)->handpos * float (h != G->cVR_OffHand)) +
-		                 (E (G->self)->offhandpos * float (h == G->cVR_OffHand))) -
+		t3 = qbi::vlen (((E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
+		                 (E (G->self)->offhandpos * float (h == qk::cVR_OffHand))) -
 		                G->vr_et_at) >= 1.0f;
 		if (QI (t3))
 		{
 			// VR_Test_Check(FALSE, sprintf("the other hand didn't get to its place (%.1f units from it, %.1f off the line; the hand %v, its place %v, you %v)", vlen(VRGetHand
-			t4 = qbi::vlen (((E (G->self)->handpos * float (h != G->cVR_OffHand)) +
-			                 (E (G->self)->offhandpos * float (h == G->cVR_OffHand))) -
+			t4 = qbi::vlen (((E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
+			                 (E (G->self)->offhandpos * float (h == qk::cVR_OffHand))) -
 			                G->vr_et_at);
 			bi::sprintf (qstr::the_other_hand_didn_t_get,
 			             t4,
 			             G->vr_eq_off,
-			             (E (G->self)->handpos * float (h != G->cVR_OffHand)) +
-			                 (E (G->self)->offhandpos * float (h == G->cVR_OffHand)),
+			             (E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
+			                 (E (G->self)->offhandpos * float (h == qk::cVR_OffHand)),
 			             G->vr_et_at,
 			             E (p)->origin);
-			qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 			// VR_ET_To(40);
 			qc::VR_ET_To (40.0f);
 			// return;
@@ -582,8 +583,8 @@ void VR_EQ_Gib ()
 		if (E (g_)->vr_skewer_grip == (h + 1.0f))
 		{
 			// vector hp = VRGetHandPos(h);
-			hp = (E (G->self)->handpos * float (h != G->cVR_OffHand)) +
-			     (E (G->self)->offhandpos * float (h == G->cVR_OffHand));
+			hp = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
+			     (E (G->self)->offhandpos * float (h == qk::cVR_OffHand));
 			// float from = vlen(hp - g.vr_skewer_c);
 			from = qbi::vlen (hp - E (g_)->vr_skewer_c);
 			// float r = VR_Skewer_Radius(g);
@@ -592,7 +593,7 @@ void VR_EQ_Gib ()
 			hold = E (g_)->vr_skewer_c + E (g_)->vr_skewer_gripd;
 			// makevectors(VRGetEntHandRot(p, h));
 			bi::makevectors (
-			    (E (p)->handrot * float (h != G->cVR_OffHand)) + (E (p)->offhandrot * float (h == G->cVR_OffHand)));
+			    (E (p)->handrot * float (h != qk::cVR_OffHand)) + (E (p)->offhandrot * float (h == qk::cVR_OffHand)));
 			// float again = vlen(carryfit(g, hold, v_right));
 			again = qbi::vlen (bi::carryfit (Ent (g_), hold, G->v_right, G->v_forward, G->v_up));
 			// VR_Test_Print(strcat(sprintf("%s: the other hand took hold of the gib %.1f units off the blade's line, %.1f units from its middle (its box's width %.1f), try %g
@@ -601,14 +602,14 @@ void VR_EQ_Gib ()
 			t7 = F (OFS_RETURN);
 			t8 = qbi::vlen (hold - hp);
 			F (OFS_RETURN) = qbi::vlen (E (g_)->vr_skewer_gripd);
-			bi::sprintf (qstr::its_hold_2f_units_from_the, t8, F (OFS_RETURN), r + G->VR_ATT_DAGGER_);
+			bi::sprintf (qstr::its_hold_2f_units_from_the, t8, F (OFS_RETURN), r + qk::VR_SKEWER_PALM);
 			qc::VR_Test_Print (Str (QI (bi::strcat (Str (QI (t7)), Str (QI (F (OFS_RETURN)))).bits ())));
 			// VR_Test_Check(vr_eq_tries > 1, sprintf("16 units off it, no hold (%g tries before it took)", vr_eq_tries - 1));
 			t7 = G->vr_eq_tries > 1.0f;
 			bi::sprintf (qstr::n16_units_off_it_no_hold, G->vr_eq_tries - 1.0f);
 			qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(from <= r + VR_SKEWER_PALM, sprintf("it takes hold only with the hand at the gib as drawn (%.1f units from its middle, its box's width %.1f)", fro
-			t7 = from <= (r + G->VR_ATT_DAGGER_);
+			t7 = from <= (r + qk::VR_SKEWER_PALM);
 			bi::sprintf (qstr::it_takes_hold_only_with_the, from, r);
 			qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(vlen(hold - hp) <= 2 && again < 0.2, sprintf("the hand's hold is on the gib's drawn surface, where the hand is (%.2f units from the hand; the fit
@@ -634,9 +635,9 @@ void VR_EQ_Gib ()
 	t7 = (G->vr_et_s == 23.0f) && t8;
 	if (QI (t7))
 	{
-		t9 = (float)((int)E (p)->vrbits0 & (int)G->FL_CLIENT_);
-		t8 = !(((!(!t9)) * (h != G->cVR_OffHand)) +
-		       ((!(!(float)((int)E (p)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (h == G->cVR_OffHand)));
+		t9 = (float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING);
+		t8 = !(((!(!t9)) * (h != qk::cVR_OffHand)) +
+		       ((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * (h == qk::cVR_OffHand)));
 	}
 	if (t7 && t8)
 	{
@@ -646,7 +647,7 @@ void VR_EQ_Gib ()
 		if (G->vr_eq_off < 0.0f)
 		{
 			// VR_Test_Check(FALSE, "the other hand never took hold of the gib, down to the blade's line");
-			qc::VR_Test_Check (G->cVR_OffHand, qstr::the_other_hand_never_took_hold);
+			qc::VR_Test_Check (0.0f, qstr::the_other_hand_never_took_hold);
 			// VR_ET_To(40);
 			qc::VR_ET_To (40.0f);
 			// else
@@ -681,14 +682,14 @@ void VR_EQ_Gib ()
 		// VR_Skewer_Line(g);
 		qc::VR_Skewer_Line (Ent (g_));
 		// vr_ets_hb = -((VRGetHandPos(h) - vr_skewer_tip) * vr_skewer_way); // (from where the hand is: no jump, which reads as a tug)
-		G->vr_ets_hb = 0.0f - qdot (((E (G->self)->handpos * float (h != G->cVR_OffHand)) +
-		                             (E (G->self)->offhandpos * float (h == G->cVR_OffHand))) -
+		G->vr_ets_hb = 0.0f - qdot (((E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
+		                             (E (G->self)->offhandpos * float (h == qk::cVR_OffHand))) -
 		                                G->vr_skewer_tip,
 		                            G->vr_skewer_way);
 		// vr_ets_ho = -vr_eq_off;
 		G->vr_ets_ho = 0.0f - G->vr_eq_off;
-		propbladePull.from = (E (G->self)->handpos * float (h != G->cVR_OffHand)) +
-		                     (E (G->self)->offhandpos * float (h == G->cVR_OffHand));
+		propbladePull.from = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
+		                     (E (G->self)->offhandpos * float (h == qk::cVR_OffHand));
 		propbladePull.way = G->vr_skewer_way;
 		propbladePull.back = G->vr_ets_hb;
 		// VR_ET_To(31);
@@ -719,7 +720,7 @@ void VR_EQ_Gib ()
 			             float (E (g_)->vr_skewer_p.ofs () == p),
 			             E (g_)->vr_skewer_grip,
 			             float (E (g_)->carry_player.ofs () == p));
-			qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 			// localcmd("-graboff\n");
 			bi::localcmd (qstr::graboff_nl_2);
 			// VR_ET_To(40);
@@ -739,18 +740,18 @@ void VR_EQ_Gib ()
 	if ((G->vr_et_s == 32.0f) && (t > 0.0299999993f))
 	{
 		// vector now = skewerhold(g, VRGetHandPos(h), VRGetEntHandRot(p, h), 0);
-		v28 = (E (G->self)->handpos * float (h != G->cVR_OffHand)) +
-		      (E (G->self)->offhandpos * float (h == G->cVR_OffHand));
+		v28 = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
+		      (E (G->self)->offhandpos * float (h == qk::cVR_OffHand));
 		now = bi::skewerhold (Ent (g_),
 		                      v28,
-		                      (E (p)->handrot * float (h != G->cVR_OffHand)) +
-		                          (E (p)->offhandrot * float (h == G->cVR_OffHand)),
+		                      (E (p)->handrot * float (h != qk::cVR_OffHand)) +
+		                          (E (p)->offhandrot * float (h == qk::cVR_OffHand)),
 		                      0.0f);
 		// makevectors(skewerhold(g, '0 0 0', VRGetEntHandRot(p, h), 1));
 		bi::makevectors (bi::skewerhold (Ent (g_),
 		                                 glm::vec3 (0.0f, 0.0f, 0.0f),
-		                                 (E (p)->handrot * float (h != G->cVR_OffHand)) +
-		                                     (E (p)->offhandrot * float (h == G->cVR_OffHand)),
+		                                 (E (p)->handrot * float (h != qk::cVR_OffHand)) +
+		                                     (E (p)->offhandrot * float (h == qk::cVR_OffHand)),
 		                                 1.0f));
 		// vector f1 = v_forward;
 		f1 = G->v_forward;
@@ -762,11 +763,12 @@ void VR_EQ_Gib ()
 		t11 = qbi::vlen (f1 - G->v_forward);
 		turned = qbi::max_ (t11, qbi::vlen (u1 - G->v_up)) * 57.2999992f;
 		// makevectors(VRGetEntHandRot(p, h));
-		bi::makevectors ((E (p)->handrot * float (h != G->cVR_OffHand)) + (E (p)->offhandrot * float (h == G->cVR_OffHand)));
+		bi::makevectors (
+		    (E (p)->handrot * float (h != qk::cVR_OffHand)) + (E (p)->offhandrot * float (h == qk::cVR_OffHand)));
 		// float gap = vlen(carryfit(g, VRGetHandPos(h), h == cVR_MainHand ? v_right * -1 : v_right));
-		v40 = (E (G->self)->handpos * float (h != G->cVR_OffHand)) +
-		      (E (G->self)->offhandpos * float (h == G->cVR_OffHand));
-		if (h == G->TRUE_)
+		v40 = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
+		      (E (G->self)->offhandpos * float (h == qk::cVR_OffHand));
+		if (h == qk::cVR_MainHand)
 		{
 			ternary = G->v_right * -1.0f;
 		}

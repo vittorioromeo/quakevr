@@ -13,14 +13,7 @@ struct qgv_vr_armedgrunt_guard_test
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[5];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[15974];
-	float VR_ARC_SETTLE_; // 16598
-	int _16599[20031];
+	int _74[36556];
 	float vr_am_f_run; // 36630
 	int _36631[691];
 	float vr_agk_test_hold; // 37322

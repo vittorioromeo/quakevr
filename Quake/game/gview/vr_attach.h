@@ -13,18 +13,7 @@ struct qgv_vr_attach
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[22];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	int _645[31];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[753];
+	int _68[1362];
 	float cvarh_developer; // 1430
 	int _1431[506];
 	float cvarh_vr_attach_daggers; // 1937

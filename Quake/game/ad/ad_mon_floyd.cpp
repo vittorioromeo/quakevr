@@ -1,6 +1,7 @@
 // ad_mon_floyd.cpp -- the game code of QuakeC's ad/ad_mon_floyd.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon_floyd.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -183,11 +184,11 @@ void ad_floyd_walkframe ()
 			// else if (self.ad_walkframe == 3) ad_monster_footstep(ad_FALSE);
 			break;
 		case 3:
-			qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+			qc::ad_monster_footstep (game::self (), 0.0f);
 			// else if (self.ad_walkframe == 11) ad_monster_footstep(ad_FALSE);
 			break;
 		case 11:
-			qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+			qc::ad_monster_footstep (game::self (), 0.0f);
 			break;
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
@@ -226,11 +227,11 @@ void ad_floyd_runframe ()
 			// else if (self.ad_walkframe == 1) ad_monster_footstep(ad_FALSE);
 			break;
 		case 1:
-			qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+			qc::ad_monster_footstep (game::self (), 0.0f);
 			// else if (self.ad_walkframe == 5) ad_monster_footstep(ad_FALSE);
 			break;
 		case 5:
-			qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+			qc::ad_monster_footstep (game::self (), 0.0f);
 			break;
 	}
 	// self.ad_walkframe = self.ad_walkframe + 1;
@@ -266,11 +267,11 @@ void ad_floyd_fire (Ent self, float ad_muzzle)
 		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.ad_attack_speed = ad_SPEED_FLOYDBOLT + (ad_skill * ad_SPEED_FLOYDSKILL);
-	self.set (&qfields::ad_attack_speed, G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
+	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_FLOYDBOLT + (G->ad_skill * qk::ad_SPEED_FLOYDSKILL));
 	// sound (self, ad_CHAN_WEAPON, "floyd/fire.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::floyd_fire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::floyd_fire_wav, 1.0f, qk::ATTN_NORM);
 	// ad_muzoff = '0 0 0'; ad_muzoff_y = ad_muzzle;
 	ad_muzoff = glm::vec3 (0.0f, 0.0f, 0.0f);
 	ad_muzoff.y = ad_muzzle;
@@ -280,7 +281,7 @@ void ad_floyd_fire (Ent self, float ad_muzzle)
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset + ad_muzoff);
 	// if (self.enemy.flags & ad_FL_CLIENT) ad_targ_org = self.enemy.origin - '0 0 20';
-	if ((float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		ad_targ_org = E (self->enemy)->origin - glm::vec3 (0.0f, 0.0f, 20.0f);
 		// else ad_targ_org = self.enemy.origin - self.enemy.view_ofs;
@@ -293,7 +294,7 @@ void ad_floyd_fire (Ent self, float ad_muzzle)
 	}
 	ad_dir = qbi::normalize (ad_targ_org - self->origin);
 	// ad_launch_plasma(ad_org, ad_dir, ad_CT_MONFLOYD, self.ad_attack_speed);
-	qc::ad_launch_plasma (self, ad_org, ad_dir, G->ad_CT_MONFLOYD, self->ad_attack_speed);
+	qc::ad_launch_plasma (self, ad_org, ad_dir, qk::ad_CT_MONFLOYD, self->ad_attack_speed);
 	// };
 }
 
@@ -328,9 +329,9 @@ void ad_floyd_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 		// if (self.spawnflags & ad_MON_FLOYDROLL) return;
-		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::ad_MON_FLOYDROLL) != 0.0f)
 		{
 			return;
 		}
@@ -399,11 +400,11 @@ void ad_floyd_explode ()
 	// ad_entity_hide (self);
 	qc::ad_entity_hide (G->self);
 	// self.max_health = ad_MON_GIBFOUNTAIN;
-	game::self ().set (&qfields::max_health, G->CONTENT_WATER_);
+	game::self ().set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);
 	// self.health = -100;
 	game::self ().set (&qfields::health, -100.0f);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
@@ -413,7 +414,7 @@ void ad_floyd_explode ()
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 	// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-	qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
+	qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, qk::ad_DAMAGEALL);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound2);
 	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
 	                       E (G->self)->origin,
@@ -428,7 +429,7 @@ void ad_floyd_explode ()
 		qc::ad_ThrowGib (game::self (), 25.0f, 1.0f);
 	}
 	// self.ad_gibtype = ad_GIBTYPE_METAL;
-	game::self ().set (&qfields::ad_gibtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_METAL);
 	// ad_ThrowGib(11, 2 + rint(random()*2));
 	t0 = QI (2.0f + qbi::rint (qbi::random () * 2.0f));
 	qc::ad_ThrowGib (game::self (), 11.0f, QF (t0));
@@ -449,7 +450,7 @@ void ad_floyd_die ()
 	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
 	// if (self.spawnflags & ad_MON_FLOYDROLL) ad_floyd_explode();
-	if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_FLOYDROLL) != 0.0f)
 	{
 		qc::ad_floyd_explode ();
 		// };
@@ -458,13 +459,13 @@ void ad_floyd_die ()
 	// if ( self.health < -35 || self.ad_gibondeath) self.ad_gibbed = ad_TRUE;
 	if ((E (G->self)->health < -35.0f) || E (G->self)->ad_gibondeath)
 	{
-		game::self ().set (&qfields::ad_gibbed, G->TRUE_);
+		game::self ().set (&qfields::ad_gibbed, 1.0f);
 	}
 	// if (!self.ad_gibbed) {
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// ad_floyd_death2 ();
 		game::playFrame (G->ad_floyd_death2);
 		// };
@@ -526,7 +527,7 @@ void ad_floyd_painawake (Ent self, Ent, Ent ad_attacker, float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_floyd_painawake);
 	// if (ad_attacker.ad_classgroup == ad_CG_ROBOT) return;
-	if (E (ad_attacker)->ad_classgroup == G->ad_CG_ROBOT)
+	if (E (ad_attacker)->ad_classgroup == qk::ad_CG_ROBOT)
 	{
 		return;
 	}
@@ -686,7 +687,7 @@ void ad_monster_floyd ()
 	glm::vec3 v0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -760,13 +761,13 @@ void ad_monster_floyd ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_XTALL;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_XTALL);
 	}
 	// if (self.health < 1) {
 	if (self->health < 1.0f)
 	{
 		// if (self.spawnflags & ad_MON_FLOYDROLL) self.health = 75;
-		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::ad_MON_FLOYDROLL) != 0.0f)
 		{
 			self.set (&qfields::health, 75.0f);
 			// else self.health = 175;
@@ -777,28 +778,28 @@ void ad_monster_floyd ()
 			// self.ad_gibhealth = ad_MON_NEVERGIB;  // Special explosion death
 		}
 	}
-	self.set (&qfields::ad_gibhealth, G->ad_MON_NEVERGIB);
+	self.set (&qfields::ad_gibhealth, qk::ad_MON_NEVERGIB);
 	// self.ad_gibbed = ad_FALSE;
 	self.set (&qfields::ad_gibbed, 0.0f);
 	// self.ad_steptype = ad_FS_TYPELARGE;  // Heavy robot feet
-	self.set (&qfields::ad_steptype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_TYPELARGE);
 	// self.ad_pain_longanim = ad_FALSE;   // cannot be chopped with shadow axe
 	self.set (&qfields::ad_pain_longanim, 0.0f);
 	// if (self.ad_death_dmg < 1) self.ad_death_dmg = ad_DAMAGE_FLOYD;
 	if (self->ad_death_dmg < 1.0f)
 	{
-		self.set (&qfields::ad_death_dmg, G->MG3_BASE_HEALTH_);
+		self.set (&qfields::ad_death_dmg, qk::ad_DAMAGE_FLOYD);
 	}
 	// self.ad_blockudeath = ad_TRUE;   // no humanoid death sound
-	self.set (&qfields::ad_blockudeath, G->TRUE_);
+	self.set (&qfields::ad_blockudeath, 1.0f);
 	// self.ad_poisonous = ad_FALSE;    // Robots are not poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.ad_deathstring = " was made obsolete by an Automaton\n";
 	self.set (&qfields::ad_deathstring, qstr::was_made_obsolete_by_an_automaton);
 	// self.ad_no_liquiddmg = ad_TRUE;   // Immune to slime/lava
-	self.set (&qfields::ad_no_liquiddmg, G->TRUE_);
+	self.set (&qfields::ad_no_liquiddmg, 1.0f);
 	// self.ad_meleeattack = ad_TRUE;   // Always short pain first
-	self.set (&qfields::ad_meleeattack, G->TRUE_);
+	self.set (&qfields::ad_meleeattack, 1.0f);
 	// self.ad_attack_offset = '24 0 30';  // Laser offset
 	self.set (&qfields::ad_attack_offset, glm::vec3 (24.0f, 0.0f, 30.0f));
 	// self.frame = 1;      // Frame 0 is special skin version
@@ -814,13 +815,13 @@ void ad_monster_floyd ()
 	// self.ad_th_die = ad_floyd_die;
 	self.set (&qfields::ad_th_die, G->ad_floyd_die);
 	// self.ad_classtype = ad_CT_MONFLOYD;
-	self.set (&qfields::ad_classtype, G->ad_CT_MONFLOYD);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MONFLOYD);
 	// self.ad_classgroup = ad_CG_ROBOT;
-	self.set (&qfields::ad_classgroup, G->ad_CG_ROBOT);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_ROBOT);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	self.set (&qfields::ad_classmove, G->TRUE_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// if (self.spawnflags & ad_MON_FLOYDROLL) {
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_FLOYDROLL) != 0.0f)
 	{
 		// if (self.angles_y < 0) self.angles_y = rint(random()*359);
 		if (self->angles.y < 0.0f)
@@ -836,9 +837,9 @@ void ad_monster_floyd ()
 		self.set (&qfields::ad_bbmins, self->mins);
 		self.set (&qfields::ad_bbmaxs, self->maxs);
 		// self.ad_bboxtype = ad_BBOX_CUSTOM; // bbox override
-		self.set (&qfields::ad_bboxtype, G->ad_BBOX_CUSTOM);
+		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_CUSTOM);
 		// self.ad_classmove = ad_MON_MOVEFLY; // No drop to floor
-		self.set (&qfields::ad_classmove, G->VR_ATT_DAGGER_);
+		self.set (&qfields::ad_classmove, qk::ad_MON_MOVEFLY);
 		// self.ad_th_stand = ad_floyd_roll;
 		self.set (&qfields::ad_th_stand, G->ad_floyd_roll);
 		// self.ad_th_walk = ad_floyd_roll;
@@ -851,7 +852,7 @@ void ad_monster_floyd ()
 		self.set (&qfields::ad_think1, G->ad_floyd_roll);
 		// else if (self.spawnflags & ad_MON_FLOYDASLEEP) {
 	}
-	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)qk::ad_MON_FLOYDASLEEP) != 0.0f)
 	{
 		// self.ad_th_stand = ad_floyd_sleep;
 		self.set (&qfields::ad_th_stand, G->ad_floyd_sleep);

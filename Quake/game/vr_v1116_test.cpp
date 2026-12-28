@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_armedgrunt.h"
@@ -124,7 +125,7 @@ Ent VR_V16_Knight (Ent p)
 	// fw = normalize(fw);
 	fw = qbi::normalize (fw);
 	// traceline(p.origin, p.origin + fw * 140, TRUE, p);
-	bi::traceline (E (p)->origin, E (p)->origin + (fw * 140.0f), G->TRUE_, p);
+	bi::traceline (E (p)->origin, E (p)->origin + (fw * 140.0f), 1.0f, p);
 	// vector at = trace_endpos - fw * 24;
 	at = G->trace_endpos - (fw * 24.0f);
 	// entity oldself = self;
@@ -139,7 +140,7 @@ Ent VR_V16_Knight (Ent p)
 	// self.weapon = WID_CHAINSAW;
 	game::self ().set (&qfields::weapon, 14.0f);
 	// VR_AM_Spawn(VR_AM_KNIGHT);
-	qc::VR_AM_Spawn (G->VR_ATT_DAGGER_);
+	qc::VR_AM_Spawn (qk::VR_AM_KNIGHT);
 	// entity g = self;
 	g_ = G->self.ofs ();
 	// self = oldself;
@@ -268,7 +269,7 @@ void VR_V16_Saw (Ent p)
 				// dir_z = 0;
 				dir.z = 0.0f;
 				// VR_Bash_Hit(g, g.origin, normalize(dir), QVR_HITKIND_SHOVE, -1, 1, 1);
-				qc::VR_Bash_Hit (Ent (g_), E (g_)->origin, qbi::normalize (dir), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
+				qc::VR_Bash_Hit (Ent (g_), E (g_)->origin, qbi::normalize (dir), qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f, 1.0f);
 				// else
 				// remove(g);
 				break;
@@ -369,7 +370,7 @@ void VR_V16_Wet (Ent p)
 			if (!e)
 				break;
 			// if((e.flags & FL_MONSTER) && e.health > 0)
-			t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+			t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 			t1 = t0 != 0.0f;
 			if (QI (t1))
 			{

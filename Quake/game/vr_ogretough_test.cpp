@@ -629,7 +629,7 @@ void VR_AGOT_Frame ()
 			qc::VR_Bash_Hit (g_,
 			                 E (g_)->origin + glm::vec3 (0.0f, 0.0f, 16.0f),
 			                 away,
-			                 G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, // (QVR_HITKIND_SHOVE's value, as VR_Knockdown_Try's)
+			                 4.0f, // (QVR_HITKIND_SHOVE's value, as VR_Knockdown_Try's)
 			                 -1.0f,
 			                 1.0f,
 			                 qc::VR_Shove_HandsPush (1.0f));

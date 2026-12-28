@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -328,7 +329,7 @@ void VR_AGAW_End ()
 	t0 = QI (E (p)->flags - (float)((int)E (p)->flags & (int)192.0f));
 	Ent (p).set (&qfields::flags, QF (t0));
 	// p.vrbits0 = p.vrbits0 - (p.vrbits0 & QVR_VRBITS0_MAINHAND_GRABBING);
-	t0 = QI (E (p)->vrbits0 - (float)((int)E (p)->vrbits0 & (int)G->FL_CLIENT_));
+	t0 = QI (E (p)->vrbits0 - (float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING));
 	Ent (p).set (&qfields::vrbits0, QF (t0));
 	// vr_agaw_case = 0;
 	G->vr_agaw_case = 0.0f;
@@ -391,7 +392,7 @@ void VR_AGAW_DualBlow (Ent g_)
 	t0 = 6.0f * qc::VRMetersToUnits ();
 	st = t0 / 72.0f;
 	// VR_AGST_Blow(at + side * st * 0.5, '0 0 0', at - side * st * 0.5, '0 0 0', 1, side * -1, 6, TRUE, VR_MTHING_FIST);
-	F (54559) = G->cVR_OffHand;
+	F (54559) = 0.0f;
 	QCALL (qc::VR_AGST_Blow,
 	       at + ((side * st) * 0.5f),
 	       glm::vec3 (0.0f, 0.0f, 0.0f),
@@ -400,7 +401,7 @@ void VR_AGAW_DualBlow (Ent g_)
 	       1.0f,
 	       side * -1.0f,
 	       6.0f,
-	       G->TRUE_);
+	       1.0f);
 	// entity first = g.vr_ag_prop;
 	first = E (g_)->vr_ag_prop.ofs ();
 	// entity second = g.vr_ag_prop2;
@@ -459,9 +460,7 @@ void VR_AGAW_Frame ()
 	c = G->vr_agaw_case;
 	// p.flags = p.flags | FL_GODMODE | FL_NOTARGET;
 	t1 = QCPP_ADDRESS (p, fld::flags, 720567);
-	QCPP_STOREP (t1,
-	             QI ((float)((int)(float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) |
-	                         (int)G->VR_HANDGUARD_MAIN_)));
+	QCPP_STOREP (t1, QI ((float)((int)(float)((int)E (p)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET)));
 	// if(vr_agaw_step == 0)
 	if (G->vr_agaw_step == 0.0f)
 	{
@@ -508,7 +507,7 @@ void VR_AGAW_Frame ()
 			bi::cvar_set (qstr::vr_mock_hand_lift, qstr::n0);
 		}
 		// if(c >= VR_AGAW_CASES)
-		if (c >= G->IID_WETSUIT_)
+		if (c >= qk::VR_AGAW_CASES)
 		{
 			// VR_AGAW_End();
 			qc::VR_AGAW_End ();
@@ -692,7 +691,7 @@ void VR_AGAW_Frame ()
 			// makevectors('0 1 0' * g.angles_y);
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
 			// ragdollshovetopple(g, v_forward * -1, 1, FALSE, 40);
-			bi::ragdollshovetopple (Ent (g_), G->v_forward * -1.0f, 1.0f, G->cVR_OffHand, 40.0f);
+			bi::ragdollshovetopple (Ent (g_), G->v_forward * -1.0f, 1.0f, 0.0f, 40.0f);
 			// vr_agaw_step = 7;
 			G->vr_agaw_step = 7.0f;
 			// vr_agaw_until = time + 1.5;
@@ -781,7 +780,7 @@ void VR_AGAW_Frame ()
 		t0 = 6.0f * qc::VRMetersToUnits ();
 		st = t0 / 72.0f;
 		// VR_AGST_Blow(at + side * st * 0.5, '0 0 0', at - side * st * 0.5, '0 0 0', 1, side * -1, 6, TRUE, VR_MTHING_FIST);
-		F (54559) = G->cVR_OffHand;
+		F (54559) = 0.0f;
 		QCALL (qc::VR_AGST_Blow,
 		       at + ((side * st) * 0.5f),
 		       glm::vec3 (0.0f, 0.0f, 0.0f),
@@ -790,7 +789,7 @@ void VR_AGAW_Frame ()
 		       1.0f,
 		       side * -1.0f,
 		       6.0f,
-		       G->TRUE_);
+		       1.0f);
 		// float pn = vr_agpar_n;
 		pn = G->vr_agpar_n;
 		// float bn = vr_agbc_n;

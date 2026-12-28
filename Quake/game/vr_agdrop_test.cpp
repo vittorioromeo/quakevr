@@ -165,7 +165,7 @@ void Frame ()
 		g_.set (&qfields::vr_ag_spurn2, 0.0f);
 		bi::makevectors (glm::vec3 (0.0f, E (g_)->angles.y, 0.0f));
 		const glm::vec3 spot = E (g_)->origin + G->v_forward * 40.0f + G->v_right * 24.0f - glm::vec3 (0.0f, 0.0f, 18.0f);
-		const Ent w = qc::VR_AGPT_Weapon (kPistol, spot, G->TRUE_);
+		const Ent w = qc::VR_AGPT_Weapon (kPistol, spot, 1.0f);
 		if (!w || !E (w)->weaponinst)
 		{
 			snprintf (what, sizeof ad.msgs[0], "agdrop: %s: NO pistol made", kNames[c]);

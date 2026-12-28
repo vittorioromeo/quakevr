@@ -1,6 +1,7 @@
 // rogue_new_ai.cpp -- the game code of QuakeC's rogue_new_ai.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "gview/rogue_new_ai.h"
 #include "game_fields.h"
@@ -65,7 +66,7 @@ void ai_orbit (Ent self, Ent destEnt, float radius, glm::vec3 offset)
 		self.set (&qfields::orbitPosition, 0.0f);
 	}
 	// traceline (self.origin, destEnt.origin + offset, TRUE, world);
-	bi::traceline (self->origin, E (destEnt)->origin + offset, G->TRUE_, G->world);
+	bi::traceline (self->origin, E (destEnt)->origin + offset, 1.0f, G->world);
 	// if(trace_fraction < 1)
 	if (G->trace_fraction < 1.0f)
 	{
@@ -178,7 +179,7 @@ void AccelerateGib (Ent self, Str gibname, float)
 	// new.velocity = new.velocity + v_up * offset1;
 	Ent (new_).set (&qfields::velocity, E (new_)->velocity + (G->v_up * offset1));
 	// new.movetype = MOVETYPE_BOUNCE;
-	Ent (new_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// new.solid = SOLID_NOT;
 	Ent (new_).set (&qfields::solid, 0.0f);
 	// new.avelocity_x = random()*600;
@@ -246,7 +247,7 @@ Ent StartGib (Ent self, Str gibname)
 	// setsize(new, '0 0 0', '0 0 0');
 	bi::setsize (Ent (new_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// new.movetype = MOVETYPE_BOUNCE;
-	Ent (new_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// new.solid = SOLID_NOT;
 	Ent (new_).set (&qfields::solid, 0.0f);
 	// new.think = SUB_Remove;

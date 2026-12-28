@@ -1,6 +1,7 @@
 // cu_fog.cpp -- the game code of QuakeC's copper/cu_fog.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
@@ -59,7 +60,7 @@ void cu_fog_fixKeys (Ent self)
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.fog_color == cu_VEC_ORIGIN)
-	if (qveq (self->fog_color, G->VEC_ORIGIN_))
+	if (qveq (self->fog_color, qk::VEC_ORIGIN))
 	{
 		// self.fog_density = cu_zeroconvertdefault(self.fog_density, -1);
 		self.set (&qfields::fog_density, qc::cu_zeroconvertdefault (self->fog_density, -1.0f));
@@ -72,7 +73,7 @@ void cu_fog_fixKeys (Ent self)
 		self.set (&qfields::fog_density, 0.0f);
 	}
 	// if (self.cu_fog_color2 == cu_VEC_ORIGIN)
-	if (qveq (self->cu_fog_color2, G->VEC_ORIGIN_))
+	if (qveq (self->cu_fog_color2, qk::VEC_ORIGIN))
 	{
 		// self.cu_fog_density2 = cu_zeroconvertdefault(self.cu_fog_density2, -1);
 		self.set (&qfields::cu_fog_density2, qc::cu_zeroconvertdefault (self->cu_fog_density2, -1.0f));
@@ -138,7 +139,7 @@ float cu_fog_sigdif (Ent cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 	t0 = qbi::fabs (E (cu_e)->fog_density - cu_dens) > cu_sig;
 	if (QI (t0))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if ((cu_e.cu_fog_sky + cu_sky) * 0.5 < 0.1) cu_sig = 0.005;
 	if (((E (cu_e)->cu_fog_sky + cu_sky) * 0.5f) < 0.100000001f)
@@ -154,7 +155,7 @@ float cu_fog_sigdif (Ent cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 	t0 = qbi::fabs (E (cu_e)->cu_fog_sky - cu_sky) > cu_sig;
 	if (QI (t0))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if ((cu_e.fog_color_x + cu_col_x) * 0.5 < 0.1) cu_sig = 0.005;
 	if (((E (cu_e)->fog_color.x + cu_col.x) * 0.5f) < 0.100000001f)
@@ -170,7 +171,7 @@ float cu_fog_sigdif (Ent cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 	t0 = qbi::fabs (E (cu_e)->fog_color.x - cu_col.x) > cu_sig;
 	if (QI (t0))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if ((cu_e.fog_color_y + cu_col_y) * 0.5 < 0.1) cu_sig = 0.005;
 	if (((E (cu_e)->fog_color.y + cu_col.y) * 0.5f) < 0.100000001f)
@@ -186,7 +187,7 @@ float cu_fog_sigdif (Ent cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 	t0 = qbi::fabs (E (cu_e)->fog_color.y - cu_col.y) > cu_sig;
 	if (QI (t0))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if ((cu_e.fog_color_z + cu_col_z) * 0.5 < 0.1) cu_sig = 0.005;
 	if (((E (cu_e)->fog_color.z + cu_col.z) * 0.5f) < 0.100000001f)
@@ -202,7 +203,7 @@ float cu_fog_sigdif (Ent cu_e, float cu_dens, glm::vec3 cu_col, float cu_sky)
 	t0 = qbi::fabs (E (cu_e)->fog_color.z - cu_col.z) > cu_sig;
 	if (QI (t0))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return cu_FALSE;
 	return 0.0f;
@@ -320,7 +321,7 @@ void cu_fog_set (Ent cu_client, float cu_density, glm::vec3 cu_color, float cu_s
 	t0 = QI (G->cu_noTint != 0.0f);
 	if (t0)
 	{
-		t0 = QI ((float)((int)E (cu_client)->cu_customflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		t0 = QI ((float)((int)E (cu_client)->cu_customflags & (int)qk::cu_CFL_PLUNGE));
 	}
 	if (G->cu_noTint && QF (t0))
 	{
@@ -388,7 +389,7 @@ void cu_fog_blendTouch (Ent self)
 	}
 	cu_force = (G->time - self->cu_invisible_time) >= 0.5f;
 	// cu_ovel = (other.groundentity.velocity + other.velocity) * cu_FOG_INTERVAL;
-	cu_ovel = (E (E (G->other)->groundentity)->velocity + E (G->other)->velocity) * G->VR_MELEE_FREE_GRIP_;
+	cu_ovel = (E (E (G->other)->groundentity)->velocity + E (G->other)->velocity) * 0.0500000007f;
 	// cu_leaving = ( (other.absmax_x + cu_ovel_x < self.absmin_x) ||
 	t4 = self->absmin.x;
 	t3 = (E (G->other)->absmax.x + cu_ovel.x) < t4;
@@ -448,7 +449,7 @@ void cu_fog_blendTouch (Ent self)
 			cu_lsky = self->cu_fog_sky;
 			// cu_force = cu_TRUE;
 		}
-		cu_force = G->TRUE_;
+		cu_force = 1.0f;
 		// else
 		// cu_mid = (self.mins + self.maxs) * 0.5;
 	}
@@ -597,7 +598,7 @@ void cu_fog_blendTimeThink (Ent self)
 	{
 		self.set (&qfields::use, G->cu_SUB_Null);
 		// self.nextthink = time + cu_FOG_INTERVAL;//self.delay;//wtf
-		self.set (&qfields::nextthink, G->time + G->VR_MELEE_FREE_GRIP_);
+		self.set (&qfields::nextthink, G->time + 0.0500000007f);
 		// if (self.state && self.speed)
 		t0 = self->state;
 		if (t0 && self->speed)
@@ -634,7 +635,7 @@ void cu_fog_blendTimeThink (Ent self)
 		// cu_lsky = self.cu_fog_sky2;
 		cu_lsky = self->cu_fog_sky2;
 		// cu_force = cu_TRUE;
-		cu_force = G->TRUE_;
+		cu_force = 1.0f;
 		// else if (cu_f == 0)
 	}
 	else if (cu_f == 0.0f)
@@ -646,7 +647,7 @@ void cu_fog_blendTimeThink (Ent self)
 		// cu_lsky = self.cu_fog_sky;
 		cu_lsky = self->cu_fog_sky;
 		// cu_force = cu_TRUE;
-		cu_force = G->TRUE_;
+		cu_force = 1.0f;
 		// else
 		// cu_ldensity = cu_fog_lerpHermite(self.fog_density, self.cu_fog_density2, cu_f);
 	}
@@ -674,7 +675,7 @@ void cu_fog_blendTimeThink (Ent self)
 			for (;;)
 			{
 				frame.loop ();
-				if (!((float)((int)E (cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f))
+				if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 				{
 					return;
 				}

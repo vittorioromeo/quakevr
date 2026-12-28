@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_melee.h"
@@ -140,8 +141,8 @@ void VR_R18_OgreFitBegin (Ent p)
 {
 	QCPP_VM ();
 	qc::VR_Test_Begin (Str::engine ("ogrefit"));
-	G->vr_r18_a = qc::VR_WPT_SpawnKind (p, armed::ogre, 26.0f, -40.0f, 150.0f, G->TRUE_);
-	G->vr_r18_b = qc::VR_WPT_SpawnKind (p, G->cVR_OffHand, 26.0f, 40.0f, 150.0f, G->TRUE_);
+	G->vr_r18_a = qc::VR_WPT_SpawnKind (p, armed::ogre, 26.0f, -40.0f, 150.0f, 1.0f);
+	G->vr_r18_b = qc::VR_WPT_SpawnKind (p, 0.0f, 26.0f, 40.0f, 150.0f, 1.0f);
 	G->vr_r18_state = 50.0f;
 	G->vr_r18_frames = 0.0f;
 }
@@ -170,7 +171,7 @@ void VR_R18_OgreFitFrame (Ent)
 	}
 	if (!all)
 	{
-		qc::VR_Test_Check (G->cVR_OffHand, Str::engine ("the ogre and the grunt wear a pack and a tank"));
+		qc::VR_Test_Check (0.0f, Str::engine ("the ogre and the grunt wear a pack and a tank"));
 		qc::VR_Test_Verdict ();
 		G->vr_r18_state = 0.0f;
 		return;
@@ -191,11 +192,11 @@ void VR_R18_OgreFitFrame (Ent)
 		const glm::vec3 f = qbi::normalize (fw - up * qdot (fw, up));
 		const float packHalf = bi::modelbounds (pk, 1.0f).z * 0.5f * E (pk)->vr_wp_size;
 		const glm::vec3 at = lo + up * (qdot (E (pk)->origin - lo, up) + packHalf);
-		const float gap = bi::ragdollbone (g_, at, G->QVR_WORNPACK_AT_);
-		const float out = bi::ragdollbone (g_, at - f * 6.0f, G->QVR_WORNPACK_AT_);
+		const float gap = bi::ragdollbone (g_, at, qk::QVR_WORNPACK_AT);
+		const float out = bi::ragdollbone (g_, at - f * 6.0f, qk::QVR_WORNPACK_AT);
 		const float front = qdot (lo - E (t)->origin, f) - E (t)->maxs.x;
 		const float right = qdot (E (t)->origin - lo, rt);
-		const float off = bi::ragdollbone (g_, E (t)->origin, G->QVR_WORNPACK_AT_);
+		const float off = bi::ragdollbone (g_, E (t)->origin, qk::QVR_WORNPACK_AT);
 		qc::VR_Test_Check (gap >= 0.0f && gap <= 1.5f && out == 0.0f,
 		                   bi::sprintf (Str::engine ("the ogre's pack lies on its back (%.1f units off it; %.1f from 6 units behind it)"),
 		                                gap,
@@ -345,11 +346,11 @@ void VR_R18_RemoveBegin (Ent p)
 	// VR_Test_Begin("rag1108rm");
 	qc::VR_Test_Begin (qstr::rag1108rm);
 	// vr_r18_a = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_ADPYRO, -50, 140, TRUE);
-	G->vr_r18_a = qc::VR_WPT_SpawnKind (p, G->cVR_OffHand, 26.0f, -50.0f, 140.0f, G->TRUE_);
+	G->vr_r18_a = qc::VR_WPT_SpawnKind (p, qk::VR_AM_GRUNT, 26.0f, -50.0f, 140.0f, 1.0f);
 	// vr_r18_b = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_SHOTGUN, 50, 140, TRUE);
-	G->vr_r18_b = qc::VR_WPT_SpawnKind (p, G->cVR_OffHand, 4.0f, 50.0f, 140.0f, G->TRUE_);
+	G->vr_r18_b = qc::VR_WPT_SpawnKind (p, qk::VR_AM_GRUNT, 4.0f, 50.0f, 140.0f, 1.0f);
 	// vr_r18_c = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_ADPYRO, 0, 220, TRUE);
-	G->vr_r18_c = qc::VR_WPT_SpawnKind (p, G->cVR_OffHand, 26.0f, 0.0f, 220.0f, G->TRUE_);
+	G->vr_r18_c = qc::VR_WPT_SpawnKind (p, qk::VR_AM_GRUNT, 26.0f, 0.0f, 220.0f, 1.0f);
 	// vr_r18_state = 10;
 	G->vr_r18_state = 10.0f;
 	// vr_r18_frames = 0;
@@ -394,7 +395,7 @@ void VR_R18_RemoveFrame (Ent p)
 				t1 = F (OFS_RETURN);
 				F (OFS_RETURN) = qc::VR_R18_Left (G->vr_r18_c);
 				bi::sprintf (qstr::timed_out_waiting_for_the_packs, t0, t1, F (OFS_RETURN));
-				qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+				qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 				// VR_Test_Verdict();
 				qc::VR_Test_Verdict ();
 				// vr_r18_state = 0;
@@ -433,7 +434,7 @@ void VR_R18_RemoveFrame (Ent p)
 		t0 = QCPP_ENOT (E (G->vr_r18_b)->vr_wp_pack);
 		if (!QI (t0))
 		{
-			t1 = E (E (G->vr_r18_b)->vr_wp_pack)->vr_wp_state != G->VR_ATT_DAGGER_;
+			t1 = E (E (G->vr_r18_b)->vr_wp_pack)->vr_wp_state != qk::VR_WP_DEAD;
 		}
 		if (t0 || t1)
 		{
@@ -441,7 +442,7 @@ void VR_R18_RemoveFrame (Ent p)
 			if (G->vr_r18_frames > 144.0f)
 			{
 				// VR_Test_Check(FALSE, "timed out waiting for the dead one's pack");
-				qc::VR_Test_Check (G->cVR_OffHand, qstr::timed_out_waiting_for_the_dead);
+				qc::VR_Test_Check (0.0f, qstr::timed_out_waiting_for_the_dead);
 				// vr_r18_state = 13;
 				G->vr_r18_state = 13.0f;
 			}
@@ -509,7 +510,7 @@ void VR_R18_RemoveFrame (Ent p)
 			if (!k)
 				break;
 			// if(!(k.vr_wp_wearer.flags & FL_MONSTER)) // (the map's own armed ones wear theirs)
-			if (!QI ((float)((int)E (E (k)->vr_wp_wearer)->flags & (int)G->FL_MONSTER_)))
+			if (!QI ((float)((int)E (E (k)->vr_wp_wearer)->flags & (int)qk::FL_MONSTER)))
 			{
 				// items++;
 				items = items + 1.0f;
@@ -557,15 +558,15 @@ void VR_R18_TankBegin (Ent p)
 	// VR_Test_Begin("rag1108tank");
 	qc::VR_Test_Begin (qstr::rag1108tank);
 	// vr_r18_a = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_ADPYRO, -100, 150, TRUE);
-	G->vr_r18_a = qc::VR_WPT_SpawnKind (p, G->cVR_OffHand, 26.0f, -100.0f, 150.0f, G->TRUE_);
+	G->vr_r18_a = qc::VR_WPT_SpawnKind (p, qk::VR_AM_GRUNT, 26.0f, -100.0f, 150.0f, 1.0f);
 	// vr_r18_b = VR_WPT_SpawnKind(p, VR_AM_KNIGHT, WID_ADPYRO, -50, 150, TRUE);
-	G->vr_r18_b = qc::VR_WPT_SpawnKind (p, G->VR_ATT_DAGGER_, 26.0f, -50.0f, 150.0f, G->TRUE_);
+	G->vr_r18_b = qc::VR_WPT_SpawnKind (p, qk::VR_AM_KNIGHT, 26.0f, -50.0f, 150.0f, 1.0f);
 	// vr_r18_c = VR_WPT_SpawnKind(p, VR_AM_DKNIGHT, WID_ADPYRO, 0, 150, TRUE);
-	G->vr_r18_c = qc::VR_WPT_SpawnKind (p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 26.0f, 0.0f, 150.0f, G->TRUE_);
+	G->vr_r18_c = qc::VR_WPT_SpawnKind (p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 26.0f, 0.0f, 150.0f, 1.0f);
 	// vr_r18_d = VR_WPT_SpawnKind(p, VR_AM_ENFORCER, WID_ADPYRO, 50, 150, TRUE);
-	G->vr_r18_d = qc::VR_WPT_SpawnKind (p, G->TRUE_, 26.0f, 50.0f, 150.0f, G->TRUE_);
+	G->vr_r18_d = qc::VR_WPT_SpawnKind (p, qk::VR_AM_ENFORCER, 26.0f, 50.0f, 150.0f, 1.0f);
 	// vr_r18_e = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_ADFUMIGATOR, 100, 150, TRUE);
-	G->vr_r18_e = qc::VR_WPT_SpawnKind (p, G->cVR_OffHand, 27.0f, 100.0f, 150.0f, G->TRUE_);
+	G->vr_r18_e = qc::VR_WPT_SpawnKind (p, qk::VR_AM_GRUNT, 27.0f, 100.0f, 150.0f, 1.0f);
 	// vr_r18_state = 20;
 	G->vr_r18_state = 20.0f;
 	// vr_r18_frames = 0;
@@ -588,7 +589,7 @@ void VR_R18_TankCheck (Ent g_, Str what)
 	{
 		// VR_Test_Check(FALSE, sprintf("%s wears a tank", what));
 		bi::sprintf (qstr::s_wears_a_tank, what);
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// return;
 		return;
 	}
@@ -609,7 +610,7 @@ void VR_R18_TankCheck (Ent g_, Str what)
 	if (t0 && QF (t1))
 	{
 		// float off = ragdollbone(g, t.origin, QVR_WORNPACK_AT);
-		off = bi::ragdollbone (g_, E (t)->origin, G->QVR_WORNPACK_AT_);
+		off = bi::ragdollbone (g_, E (t)->origin, qk::QVR_WORNPACK_AT);
 		// VR_Test_Check(off >= 1, sprintf("%s's tank's middle is off its pack's box (%.1f units)", what, off));
 		t0 = off >= 1.0f;
 		bi::sprintf (qstr::s_s_tank_s_middle_is, what, off);
@@ -617,7 +618,7 @@ void VR_R18_TankCheck (Ent g_, Str what)
 		if (g_ == G->vr_r18_d) // (enftank: the enforcer's on its pack's back, wholly out of it: its front face too)
 		{
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
-			off = bi::ragdollbone (g_, E (t)->origin + G->v_forward * E (t)->maxs.x, G->QVR_WORNPACK_AT_);
+			off = bi::ragdollbone (g_, E (t)->origin + G->v_forward * E (t)->maxs.x, qk::QVR_WORNPACK_AT);
 			qc::VR_Test_Check (off >= 0.25f,
 			                   bi::sprintf (Str::engine ("%s's tank is wholly out of its pack (its front %.1f units off)"),
 			                                what,
@@ -740,7 +741,7 @@ Ent VR_R18_Corpse (Ent p, float side)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_R18_Corpse);
 	// return VR_WPT_SpawnKind(p, VR_AM_GRUNT, -1, side, 120, FALSE); // (killed whole once it has started: VR_R18_GibFrame)
-	return qc::VR_WPT_SpawnKind (p, G->cVR_OffHand, -1.0f, side, 120.0f, G->cVR_OffHand);
+	return qc::VR_WPT_SpawnKind (p, qk::VR_AM_GRUNT, -1.0f, side, 120.0f, 0.0f);
 }
 
 // vr_rag1108_test.qc:221
@@ -752,13 +753,13 @@ void VR_R18_Hit (Ent p, Ent g_, float d, float blast)
 	// VR_Hit_BeginAs(blast ? QVR_HITKIND_SPLASH : QVR_HITKIND_SHOT, FALSE);
 	if (blast != 0.0f)
 	{
-		ternary = G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		ternary = qk::QVR_HITKIND_SPLASH;
 	}
 	else
 	{
-		ternary = G->AID_LAVA_NAILS_;
+		ternary = qk::QVR_HITKIND_SHOT;
 	}
-	qc::VR_Hit_BeginAs (ternary, G->cVR_OffHand);
+	qc::VR_Hit_BeginAs (ternary, 0.0f);
 	// T_Damage(g, p, p, d);
 	qc::T_Damage (g_, p, p, d);
 	// VR_Hit_End();
@@ -863,7 +864,7 @@ void VR_R18_GibFrame (Ent p)
 			             E (G->vr_r18_a)->vr_corpse,
 			             E (G->vr_r18_a)->vr_corpse_dying,
 			             F (OFS_RETURN));
-			qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 			// VR_Test_Verdict();
 			qc::VR_Test_Verdict ();
 			// vr_r18_state = 0;
@@ -883,7 +884,7 @@ void VR_R18_GibFrame (Ent p)
 		if (!((i < 24.0f) && t1))
 			break;
 		// VR_R18_Hit(p, vr_r18_a, 10, FALSE);
-		qc::VR_R18_Hit (p, G->vr_r18_a, 10.0f, G->cVR_OffHand);
+		qc::VR_R18_Hit (p, G->vr_r18_a, 10.0f, 0.0f);
 		// gibbed = vr_corpse_last_gibbed;
 		gibbed = G->vr_corpse_last_gibbed;
 		// }
@@ -900,31 +901,31 @@ void VR_R18_GibFrame (Ent p)
 	bi::sprintf (qstr::n24_small_hits_1f_each_wear, G->vr_corpse_last_hit, E (G->vr_r18_a)->vr_corpse_hp);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_R18_Hit(p, vr_r18_a, 30, FALSE);
-	qc::VR_R18_Hit (p, G->vr_r18_a, 30.0f, G->cVR_OffHand);
+	qc::VR_R18_Hit (p, G->vr_r18_a, 30.0f, 0.0f);
 	// VR_Test_Check(!vr_corpse_last_gibbed, sprintf("a hit of %.1f (under the per-hit least) on it worn out: whole", vr_corpse_last_hit));
 	t0 = !G->vr_corpse_last_gibbed;
 	bi::sprintf (qstr::a_hit_of_1f_under_the, G->vr_corpse_last_hit);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_R18_Hit(p, vr_r18_a, 42, FALSE);
-	qc::VR_R18_Hit (p, G->vr_r18_a, 42.0f, G->cVR_OffHand);
+	qc::VR_R18_Hit (p, G->vr_r18_a, 42.0f, 0.0f);
 	// VR_Test_Check(vr_corpse_last_gibbed, sprintf("a solid hit of %.1f on it worn out: gibbed", vr_corpse_last_hit));
 	bi::sprintf (qstr::a_solid_hit_of_1f_on, G->vr_corpse_last_hit);
 	qc::VR_Test_Check (G->vr_corpse_last_gibbed, Str (QI (F (OFS_RETURN))));
 	// VR_R18_Hit(p, vr_r18_b, 45, FALSE);
-	qc::VR_R18_Hit (p, G->vr_r18_b, 45.0f, G->cVR_OffHand);
+	qc::VR_R18_Hit (p, G->vr_r18_b, 45.0f, 0.0f);
 	// VR_Test_Check(!vr_corpse_last_gibbed, sprintf("a fresh one, a hit of %.1f: whole", vr_corpse_last_hit));
 	t0 = !G->vr_corpse_last_gibbed;
 	bi::sprintf (qstr::a_fresh_one_a_hit_of, G->vr_corpse_last_hit);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_R18_Hit(p, vr_r18_b, 60, FALSE);
-	qc::VR_R18_Hit (p, G->vr_r18_b, 60.0f, G->cVR_OffHand);
+	qc::VR_R18_Hit (p, G->vr_r18_b, 60.0f, 0.0f);
 	// VR_Test_Check(vr_corpse_last_gibbed, sprintf("a hit of %.1f (past the overkill): gibbed", vr_corpse_last_hit));
 	bi::sprintf (qstr::a_hit_of_1f_past_the, G->vr_corpse_last_hit);
 	qc::VR_Test_Check (G->vr_corpse_last_gibbed, Str (QI (F (OFS_RETURN))));
 	// float blasts = 0;
 	blasts = 0.0f;
 	// gibbed = FALSE;
-	gibbed = G->cVR_OffHand;
+	gibbed = 0.0f;
 	// while(!gibbed && blasts < 12)
 	for (;;)
 	{
@@ -932,7 +933,7 @@ void VR_R18_GibFrame (Ent p)
 		if (!((!gibbed) && (blasts < 12.0f)))
 			break;
 		// VR_R18_Hit(p, vr_r18_c, 30, TRUE);
-		qc::VR_R18_Hit (p, G->vr_r18_c, 30.0f, G->TRUE_);
+		qc::VR_R18_Hit (p, G->vr_r18_c, 30.0f, 1.0f);
 		// blasts++;
 		blasts = blasts + 1.0f;
 		// gibbed = vr_corpse_last_gibbed;
@@ -961,13 +962,7 @@ void VR_R18_Shove (Ent p, Ent g_, float hand, float push)
 	// self = p;
 	const SelfScope selfScope (p);
 	// VR_Bash_Hit(g, g.origin + '0 0 16', v_forward, QVR_HITKIND_SHOVE, hand, 0, push);
-	qc::VR_Bash_Hit (g_,
-	                 E (g_)->origin + glm::vec3 (0.0f, 0.0f, 16.0f),
-	                 G->v_forward,
-	                 G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
-	                 hand,
-	                 0.0f,
-	                 push);
+	qc::VR_Bash_Hit (g_, E (g_)->origin + glm::vec3 (0.0f, 0.0f, 16.0f), G->v_forward, qk::QVR_HITKIND_SHOVE, hand, 0.0f, push);
 	// self = oldSelf;
 	// };
 }
@@ -984,7 +979,7 @@ void VR_R18_ShoveBegin (Ent p)
 	// cvar_set("vr_ragdoll_active_getup", "1");
 	bi::cvar_set (qstr::vr_ragdoll_active_getup, qstr::n1);
 	// vr_r18_a = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_SHOTGUN, 0, 110, FALSE);
-	G->vr_r18_a = qc::VR_WPT_SpawnKind (p, G->cVR_OffHand, 4.0f, 0.0f, 110.0f, G->cVR_OffHand);
+	G->vr_r18_a = qc::VR_WPT_SpawnKind (p, qk::VR_AM_GRUNT, 4.0f, 0.0f, 110.0f, 0.0f);
 	// vr_r18_state = 40;
 	G->vr_r18_state = 40.0f;
 	// vr_r18_frames = 0;
@@ -1028,7 +1023,7 @@ void VR_R18_ShoveFrame (Ent p)
 		             E (tb)->health,
 		             E (tb)->vr_kd_until,
 		             G->time);
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// vr_r18_state = 49;
 		G->vr_r18_state = 49.0f;
 	}
@@ -1070,7 +1065,7 @@ void VR_R18_ShoveFrame (Ent p)
 			if (t0 && (G->vr_r18_frames > 360.0f))
 			{
 				// VR_Test_Check(FALSE, "it got up before the shove");
-				qc::VR_Test_Check (G->cVR_OffHand, qstr::it_got_up_before_the_shove);
+				qc::VR_Test_Check (0.0f, qstr::it_got_up_before_the_shove);
 				// vr_r18_state = 49;
 				G->vr_r18_state = 49.0f;
 			}
@@ -1163,7 +1158,7 @@ void VR_R18_ShoveFrame (Ent p)
 		// cvar_set("vr_ragdoll_active_getup", "0");
 		bi::cvar_set (qstr::vr_ragdoll_active_getup, qstr::n0);
 		// vr_r18_b = VR_WPT_SpawnKind(p, VR_AM_GRUNT, WID_SHOTGUN, 60, 110, FALSE);
-		G->vr_r18_b = qc::VR_WPT_SpawnKind (p, G->cVR_OffHand, 4.0f, 60.0f, 110.0f, G->cVR_OffHand);
+		G->vr_r18_b = qc::VR_WPT_SpawnKind (p, qk::VR_AM_GRUNT, 4.0f, 60.0f, 110.0f, 0.0f);
 		// vr_r18_state = 45;
 		G->vr_r18_state = 45.0f;
 		// vr_r18_frames = 0;

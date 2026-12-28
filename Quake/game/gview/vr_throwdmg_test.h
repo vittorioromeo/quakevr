@@ -18,19 +18,7 @@ struct qgv_vr_throwdmg_test
 	glm::vec3 v_right; // 65
 	int _68[9];
 	float trace_plane_dist; // 77
-	int _78[538];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[53];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[13];
-	float QVR_PARTICLE_PRESET_BATTERYSMOKE_; // 690
-	int _691[4];
-	float IID_NAILS_; // 695
-	int _696[734];
+	int _78[1352];
 	float cvarh_developer; // 1430
 	int _1431[2264];
 	float cvarh_vr_throw_max_speed; // 3695
@@ -52,8 +40,7 @@ struct qgv_vr_throwdmg_test
 	float vr_tp_keep; // 17420
 	int _17421[54];
 	float vr_tp_yaw; // 17475
-	int _17476[119];
-	float VR_TD_FROM_; // 17595
+	int _17476[120];
 	float vr_td_case; // 17596
 	float vr_td_speed; // 17597
 	float vr_td_hp; // 17598

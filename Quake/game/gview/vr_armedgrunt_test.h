@@ -18,22 +18,9 @@ struct qgv_vr_armedgrunt_test
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[4];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[55];
-	float QVR_PARTICLE_PRESET_CONTACTSPARKS_; // 689
-	int _690[12];
-	float IID_MULTI_ROCKETS_; // 702
-	int _703[21];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[716];
+	int _634[807];
 	float cvarh_scratch1; // 1441
 	float cvarh_scratch2; // 1442
 	float cvarh_scratch3; // 1443
@@ -70,17 +57,11 @@ struct qgv_vr_armedgrunt_test
 	float vr_fire_dev_n; // 4511
 	int _4512[349];
 	game::Ent hit_targ; // 4861
-	int _4862[1616];
-	float VR_MELEE_RELOAD_FROM_; // 6478
-	int _6479[1];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[1711];
+	int _4862[3330];
 	float NumProximityGrenades; // 8192
 	int _8193[3741];
 	game::Fn walkmonster_start_go; // 11934
-	int _11935[11795];
-	float BOT_PARRY_NEAR_; // 23730
-	int _23731[12882];
+	int _11935[24678];
 	game::Str vr_am_classname; // 36613
 	int _36614[16];
 	float vr_am_f_run; // 36630
@@ -90,11 +71,7 @@ struct qgv_vr_armedgrunt_test
 	int _36646[87];
 	float vr_ag_shots_fired; // 36733
 	float vr_ag_player_dmg; // 36734
-	int _36735[47];
-	float VR_AG_CODE_SHADOWAXE_; // 36782
-	float VR_AG_CODE_WIDOWMAKER_; // 36783
-	float VR_AG_CODE_PLASMAGUN_; // 36784
-	int _36785[1];
+	int _36735[51];
 	float vr_ag_dec_wid; // 36786
 	int _36787[46];
 	float vr_ag_last_aimdev; // 36833

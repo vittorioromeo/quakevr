@@ -16,9 +16,7 @@ struct qgv_vr_ammosync_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[549];
-	float TRUE_; // 617
-	int _618[38775];
+	int _68[39325];
 	float vr_agt_step; // 39393
 	int _39394[4];
 	game::Ent vr_agt_grunt; // 39398

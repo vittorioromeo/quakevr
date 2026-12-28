@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_carry.h"
@@ -105,7 +106,7 @@ Ent VR_GPT_Nearest (float xLive)
 		{
 			if (xLive != 0.0f)
 			{
-				t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+				t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 				t1 = t0 != 0.0f;
 				if (QI (t1))
 				{
@@ -121,7 +122,7 @@ Ent VR_GPT_Nearest (float xLive)
 				t1 = t0 != 0.0f;
 				if (!QI (t1))
 				{
-					t1 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+					t1 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 					t2 = t1 != 0.0f;
 					if (QI (t2))
 					{
@@ -230,7 +231,7 @@ void VR_GPT_Count (game::Str xHow)
 			{
 				gibs = gibs + 1.0f;
 				// grab += (e.flags & FL_FORCEGRABBABLE) != 0;
-				grab = grab + ((float)((int)E (e)->flags & (int)G->FL_FORCEGRABBABLE_) != 0.0f);
+				grab = grab + ((float)((int)E (e)->flags & (int)qk::FL_FORCEGRABBABLE) != 0.0f);
 				// destroy += e.th_die == VR_Gib_Die;
 				destroy = destroy + (E (e)->th_die == G->VR_Gib_Die);
 				// if(cvar_hget(cvarh_developer) >= 2)
@@ -288,7 +289,7 @@ void VR_GPT_Count (game::Str xHow)
 		ternary = qstr::dash.id ();
 		// h != world && (h.flags & FL_FORCEGRABBABLE) != 0, h != world && h.th_die == VR_Gib_Die));
 	}
-	t0 = h != G->world.ofs () && (float)((int)E (h)->flags & (int)G->FL_FORCEGRABBABLE_) != 0.0f;
+	t0 = h != G->world.ofs () && (float)((int)E (h)->flags & (int)qk::FL_FORCEGRABBABLE) != 0.0f;
 	t1 = h != G->world.ofs ();
 	if (QI (t1))
 	{
@@ -337,7 +338,7 @@ void VR_GibProps_TestFrame ()
 	if ((request == 1.0f) || t1)
 	{
 		// m = VR_GPT_Nearest(TRUE);
-		m = qc::VR_GPT_Nearest (G->TRUE_).ofs ();
+		m = qc::VR_GPT_Nearest (1.0f).ofs ();
 		// if(m != world)
 		if (!(m != G->world.ofs ()))
 		{
@@ -392,7 +393,7 @@ void VR_GibProps_TestFrame ()
 	if (request == 3.0f)
 	{
 		// m = VR_GPT_Nearest(FALSE);
-		m = qc::VR_GPT_Nearest (G->cVR_OffHand).ofs ();
+		m = qc::VR_GPT_Nearest (0.0f).ofs ();
 		// if(m != world)
 		if (!(m != G->world.ofs ()))
 		{
@@ -455,7 +456,7 @@ void VR_GibProps_TestFrame ()
 				// n++;
 				n = n + 1.0f;
 				// g += (e8.flags & FL_FORCEGRABBABLE) != 0;
-				g_ = g_ + ((float)((int)E (e8)->flags & (int)G->FL_FORCEGRABBABLE_) != 0.0f);
+				g_ = g_ + ((float)((int)E (e8)->flags & (int)qk::FL_FORCEGRABBABLE) != 0.0f);
 				// d += e8.th_die == VR_Gib_Die;
 				d = d + (E (e8)->th_die == G->VR_Gib_Die);
 			}
@@ -513,11 +514,11 @@ void VR_GibProps_TestFrame ()
 		// float box3d = physicsdamp(h, '0 0 0', 1, 1, 0, '0 0 0');
 		box3d = bi::physicsdamp (Ent (h), glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f, 1.0f, 0.0f, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// p.touchinghand = cVR_MainHand;
-		Ent (p).set (&qfields::touchinghand, G->TRUE_);
+		Ent (p).set (&qfields::touchinghand, qk::cVR_MainHand);
 		// VRSetMainHandGrabbingBit(p, TRUE);
-		qc::VRSetMainHandGrabbingBit (Ent (p), G->TRUE_);
+		qc::VRSetMainHandGrabbingBit (Ent (p), 1.0f);
 		// VRSetMainHandPrevGrabbingBit(p, FALSE);
-		qc::VRSetMainHandPrevGrabbingBit (Ent (p), G->cVR_OffHand);
+		qc::VRSetMainHandPrevGrabbingBit (Ent (p), 0.0f);
 		// entity os2 = self, oo2 = other;
 		os2 = G->self.ofs ();
 		oo2 = G->other.ofs ();
@@ -557,7 +558,7 @@ void VR_GibProps_TestFrame ()
 			ternary_77515 = qstr::let_go.id ();
 		}
 		t0 = E (h)->carry_player.ofs () == p;
-		t1 = qc::VR_Carry_Held (Ent (p), G->TRUE_).ofs () == h;
+		t1 = qc::VR_Carry_Held (Ent (p), qk::cVR_MainHand).ofs () == h;
 		t2 = held != -1.0f;
 		// physicsdamp(h, '0 0 0', 1, 1, 0, '0 0 0')));
 		bi::physicsdamp (Ent (h), glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f, 1.0f, 0.0f, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -573,7 +574,7 @@ void VR_GibProps_TestFrame ()
 	if (request == 6.0f)
 	{
 		// float armed = h.takedamage != DAMAGE_NO;
-		armed = E (h)->takedamage != G->cVR_OffHand;
+		armed = E (h)->takedamage != qk::DAMAGE_NO;
 		// self = p;
 		G->self = Ent (p);
 		// T_Damage(h, p, p, 1000);

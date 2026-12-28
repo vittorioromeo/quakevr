@@ -11,12 +11,7 @@ struct qgv_vr_testutil
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[62];
+	int _31[651];
 	game::Ent activator; // 682
 	int _683[744];
 	float vr_cvar_handles_bad; // 1427

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3.h"
 #include "decls/combat.h"
 #include "decls/orig_mon_soldier.h"
@@ -199,7 +200,7 @@ float MG3_WT_Strike (Ent p, Ent v)
 	// makevectors(p.v_angle);
 	bi::makevectors (E (p)->v_angle);
 	// float burst = MG3_SuperAxe_Strike(cVR_MainHand, v, (v.absmin + v.absmax) * 0.5, 40);
-	burst = qc::MG3_SuperAxe_Strike (G->TRUE_, v, (E (v)->absmin + E (v)->absmax) * 0.5f, 40.0f);
+	burst = qc::MG3_SuperAxe_Strike (qk::cVR_MainHand, v, (E (v)->absmin + E (v)->absmax) * 0.5f, 40.0f);
 	// mg3wt_lastdmg = before - v.health;
 	G->mg3wt_lastdmg = before - E (v)->health;
 	// self = oldself;
@@ -267,9 +268,9 @@ void MG3_WT_GiveMain (Ent p)
 	// VR_WeaponUtil_EntAddWeapon(p, WID_SUPERAXE);
 	qc::VR_WeaponUtil_EntAddWeapon (p, 18.0f);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SUPERAXE, 0, 0);
-	qc::VRGiveEntWeapon (p, G->TRUE_, 18.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 18.0f, 0.0f, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+	qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 	// self = oldself;
 	// };
 }
@@ -293,7 +294,7 @@ void MG3_WT_BurstStep ()
 		qc::VR_Test_Begin (qstr::mg3wtest);
 		// p.flags = p.flags | FL_GODMODE;
 		t1 = QCPP_ADDRESS (p, fld::flags, 352478);
-		QCPP_STOREP (t1, QI ((float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
+		QCPP_STOREP (t1, QI ((float)((int)E (p)->flags | (int)qk::FL_GODMODE)));
 		// mg3wt_gripmode = cvar_hget(cvarh_vr_weapon_grip_mode);
 		G->mg3wt_gripmode = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 		// cvar_set("vr_weapon_grip_mode", "1");
@@ -500,7 +501,7 @@ void MG3_WT_BurstStep ()
 		qc::VR_Test_Check (float (float (E (G->mg3wt_b)->health <= -50.0f) || float (G->mg3wt_lastdmg >= 80.0f)),
 		                   qstr::a_killing_blow_does_twice_it);
 		// p.flags = p.flags - (p.flags & FL_GODMODE);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 		Ent (p).set (&qfields::flags, t0);
 		// cvar_set("vr_weapon_grip_mode", ftos(mg3wt_gripmode));
 		bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->mg3wt_gripmode).bits ())));
@@ -533,9 +534,9 @@ void MG3_WT_Pickup ()
 	// self = p;
 	G->self = Ent (p);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
-	qc::VRGiveEntWeapon (Ent (p), G->TRUE_, 0.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+	qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 	// self = oldself;
 	G->self = Ent (oldself);
 	// entity it = find(world, classname, "weapon_superaxe");
@@ -546,7 +547,7 @@ void MG3_WT_Pickup ()
 		frame.loop ();
 		if (it)
 		{
-			t0 = E (it)->solid == G->cVR_OffHand;
+			t0 = E (it)->solid == qk::SOLID_NOT;
 		}
 		t0 = QF (it) && t0;
 		if (!QI (t0))
@@ -582,9 +583,9 @@ void MG3_WT_Pickup ()
 	// float z0 = p.origin_z;
 	z0 = E (p)->origin.z;
 	// p.touchinghand = cVR_MainHand;
-	Ent (p).set (&qfields::touchinghand, G->TRUE_);
+	Ent (p).set (&qfields::touchinghand, qk::cVR_MainHand);
 	// it.handtouch_hand = cVR_MainHand;
-	Ent (it).set (&qfields::handtouch_hand, G->TRUE_);
+	Ent (it).set (&qfields::handtouch_hand, qk::cVR_MainHand);
 	// it.handtouch_ent = p;
 	Ent (it).set (&qfields::handtouch_ent, Ent (p));
 	// other = p;
@@ -594,7 +595,7 @@ void MG3_WT_Pickup ()
 	// float oldCatching = forcegrabCatching;
 	oldCatching = G->forcegrabCatching;
 	// forcegrabCatching = TRUE;
-	G->forcegrabCatching = G->TRUE_;
+	G->forcegrabCatching = 1.0f;
 	// activator = world;
 	G->activator = G->world;
 	// it.handtouch();
@@ -619,7 +620,7 @@ void MG3_WT_Pickup ()
 	}
 	qc::VR_Test_Check (float (t0 && F (OFS_RETURN)), qstr::taken_into_the_main_hand);
 	// VR_Test_Check(it.solid == SOLID_NOT, "the pickup gone");
-	qc::VR_Test_Check (float (E (it)->solid == G->cVR_OffHand), qstr::the_pickup_gone);
+	qc::VR_Test_Check (float (E (it)->solid == qk::SOLID_NOT), qstr::the_pickup_gone);
 	// VR_Test_Check(fabs(p.origin_z - z0 + 15) < 0.5, "spawnflag 128: dropped by its height (16, less MG3's 1)");
 	qc::VR_Test_Check (float (qbi::fabs ((E (p)->origin.z - z0) + 15.0f) < 0.5f), qstr::spawnflag_128_dropped_by_its_height);
 	// VR_Test_Check(activator == p, "its target fired by the taker");
@@ -680,9 +681,9 @@ void MG3_WT_Map2 ()
 	// self = p;
 	G->self = Ent (p);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
-	qc::VRGiveEntWeapon (Ent (p), G->TRUE_, 0.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+	qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 	// self = oldself;
 	G->self = Ent (oldself);
 	// setorigin(p, it.origin + '0 0 24');
@@ -692,9 +693,9 @@ void MG3_WT_Map2 ()
 	// float secrets = found_secrets;
 	secrets = G->found_secrets;
 	// p.touchinghand = cVR_MainHand;
-	Ent (p).set (&qfields::touchinghand, G->TRUE_);
+	Ent (p).set (&qfields::touchinghand, qk::cVR_MainHand);
 	// it.handtouch_hand = cVR_MainHand;
-	Ent (it).set (&qfields::handtouch_hand, G->TRUE_);
+	Ent (it).set (&qfields::handtouch_hand, qk::cVR_MainHand);
 	// it.handtouch_ent = p;
 	Ent (it).set (&qfields::handtouch_ent, Ent (p));
 	// other = p;
@@ -704,7 +705,7 @@ void MG3_WT_Map2 ()
 	// float oldCatching = forcegrabCatching;
 	oldCatching = G->forcegrabCatching;
 	// forcegrabCatching = TRUE;
-	G->forcegrabCatching = G->TRUE_;
+	G->forcegrabCatching = 1.0f;
 	// activator = world;
 	G->activator = G->world;
 	// it.handtouch();
@@ -781,14 +782,14 @@ void MG3_WT_HitButton (Ent p, Ent b, float k)
 		// thing.vr_rigid = k == 3;
 		Ent (thing).set (&qfields::vr_rigid, k == 3.0f);
 		// thing.movetype = MOVETYPE_BOUNCE;
-		Ent (thing).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+		Ent (thing).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 		// thing.owner = p;
 		Ent (thing).set (&qfields::owner, p);
 	}
 	// if(k == 0 || k == 1) VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, '0 0 0', '0 0 0');
 	if ((k == 0.0f) || (k == 1.0f))
 	{
-		qc::VR_Hit_Begin (G->TRUE_, G->TRUE_, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
+		qc::VR_Hit_Begin (1.0f, 1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 		// else if(k == 4) VR_Hit_Begin(QVR_HITKIND_HEADBUTT, -1, '0 0 0', '0 0 0');
 	}
 	else
@@ -796,18 +797,15 @@ void MG3_WT_HitButton (Ent p, Ent b, float k)
 		switch (qcpp_case (k))
 		{
 			case 4:
-				qc::VR_Hit_Begin (G->VR_ATT_DAGGER_, -1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
+				qc::VR_Hit_Begin (qk::QVR_HITKIND_HEADBUTT, -1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 				// else if(k == 5) VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', '0 0 0');
 				break;
 			case 5:
-				qc::VR_Hit_Begin (G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
+				qc::VR_Hit_Begin (5.0f, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 				// else if(k == 6) VR_Hit_Begin(QVR_HITKIND_SPLASH, -1, '0 0 0', '0 0 0');
 				break;
 			case 6:
-				qc::VR_Hit_Begin (G->QVR_HS_RIGHT_HIP_HOLSTER_,
-				                  -1.0f,
-				                  glm::vec3 (0.0f, 0.0f, 0.0f),
-				                  glm::vec3 (0.0f, 0.0f, 0.0f));
+				qc::VR_Hit_Begin (6.0f, -1.0f, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 				// else VR_Hit_End();
 				break;
 			default:
@@ -874,7 +872,7 @@ void MG3_WT_AxeButtons ()
 		// MG3_WT_HitButton(p, b, 6);
 		qc::MG3_WT_HitButton (Ent (p), Ent (b), 6.0f);
 		// if(b.state == STATE_BOTTOM && b.health > 0) shut++;
-		if (E (b)->state == G->TRUE_ && E (b)->health > 0.0f)
+		if (E (b)->state == 1.0f && E (b)->health > 0.0f)
 		{
 			shut = shut + 1.0f;
 		}
@@ -901,7 +899,7 @@ void MG3_WT_AxeButtons ()
 		// MG3_WT_HitButton(p, b, k);
 		qc::MG3_WT_HitButton (Ent (p), Ent (b), k);
 		// if(b.state != STATE_BOTTOM) opened++;
-		if (E (b)->state != G->TRUE_)
+		if (E (b)->state != 1.0f)
 		{
 			opened = opened + 1.0f;
 			// else dprint(sprintf("mg3wtest: button at %s (target %s) stayed shut to blow kind %g\n", vtos((b.absmin + b.absmax) * 0.5), b.target, k));
@@ -962,7 +960,7 @@ Ent MG3_WT_NearestAxeButton (Ent p, float xClosed)
 		t0 = !xClosed;
 		if (!t0)
 		{
-			t1 = E (b)->state == G->TRUE_;
+			t1 = E (b)->state == qk::STATE_BOTTOM;
 		}
 		t0 = t0 || t1;
 		if (t0)
@@ -994,7 +992,7 @@ void MG3_WT_FaceAxeButton ()
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity b = MG3_WT_NearestAxeButton(p, TRUE);
-	b = qc::MG3_WT_NearestAxeButton (Ent (p), G->TRUE_).ofs ();
+	b = qc::MG3_WT_NearestAxeButton (Ent (p), 1.0f).ofs ();
 	// if(!b) { dprint("mg3wtest: no closed axe button\n"); return; }
 	if (!b)
 	{
@@ -1018,7 +1016,7 @@ void MG3_WT_FaceAxeButton ()
 	// p.v_angle = p.angles;
 	Ent (p).set (&qfields::v_angle, E (p)->angles);
 	// p.fixangle = TRUE;
-	Ent (p).set (&qfields::fixangle, G->TRUE_);
+	Ent (p).set (&qfields::fixangle, 1.0f);
 	// p.velocity = '0 0 0';
 	Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// dprint(sprintf("mg3wtest: facing axe button at %s (target %s) at %v from %v, yaw %g\n", vtos((b.absmin + b.absmax) * 0.5), b.target, mid, at, p.angles_y));
@@ -1041,7 +1039,7 @@ void MG3_WT_AxeButtonState ()
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// entity b = MG3_WT_NearestAxeButton(p, FALSE);
-	b = qc::MG3_WT_NearestAxeButton (Ent (p), G->cVR_OffHand).ofs ();
+	b = qc::MG3_WT_NearestAxeButton (Ent (p), 0.0f).ofs ();
 	// if(!b) return;
 	if (!b)
 	{
@@ -1070,8 +1068,8 @@ void MG3_WT_Laser ()
 	// self = p;
 	G->self = Ent (p);
 	// float plain = VR_LaserBoltDamage(FALSE), lit = VR_LaserBoltDamage(TRUE);
-	plain = qc::VR_LaserBoltDamage (game::self (), G->cVR_OffHand);
-	lit = qc::VR_LaserBoltDamage (game::self (), G->TRUE_);
+	plain = qc::VR_LaserBoltDamage (game::self (), 0.0f);
+	lit = qc::VR_LaserBoltDamage (game::self (), 1.0f);
 	// float want = MG3_Campaign() ? 15 : 18, wantLit = MG3_Campaign() ? 20 : 25;
 	t0 = qc::MG3_Campaign () != 0.0f;
 	if (QI (t0))
@@ -1249,17 +1247,17 @@ void MG3_WT_LaserPickup ()
 	// self = p;
 	G->self = Ent (p);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
-	qc::VRGiveEntWeapon (Ent (p), G->TRUE_, 0.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+	qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 	// self = oldself;
 	G->self = Ent (oldself);
 	// setorigin(p, best.origin + '0 0 24');
 	bi::setorigin (Ent (p), E (best)->origin + glm::vec3 (0.0f, 0.0f, 24.0f));
 	// p.touchinghand = cVR_MainHand;
-	Ent (p).set (&qfields::touchinghand, G->TRUE_);
+	Ent (p).set (&qfields::touchinghand, qk::cVR_MainHand);
 	// best.handtouch_hand = cVR_MainHand;
-	Ent (best).set (&qfields::handtouch_hand, G->TRUE_);
+	Ent (best).set (&qfields::handtouch_hand, qk::cVR_MainHand);
 	// best.handtouch_ent = p;
 	Ent (best).set (&qfields::handtouch_ent, Ent (p));
 	// other = p;
@@ -1269,7 +1267,7 @@ void MG3_WT_LaserPickup ()
 	// float oldCatching = forcegrabCatching;
 	oldCatching = G->forcegrabCatching;
 	// forcegrabCatching = TRUE;
-	G->forcegrabCatching = G->TRUE_;
+	G->forcegrabCatching = 1.0f;
 	// best.handtouch();
 	QCALLD (E (best)->handtouch);
 	// forcegrabCatching = oldCatching;
@@ -1395,15 +1393,15 @@ void MG3_WT_BloodyTake ()
 		// self = p;
 		G->self = Ent (p);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
-		qc::VRGiveEntWeapon (Ent (p), G->TRUE_, 0.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 		// self = oldself;
 		G->self = Ent (oldself);
 		// p.touchinghand = cVR_MainHand;
-		Ent (p).set (&qfields::touchinghand, G->TRUE_);
+		Ent (p).set (&qfields::touchinghand, qk::cVR_MainHand);
 		// it.handtouch_hand = cVR_MainHand;
-		Ent (it).set (&qfields::handtouch_hand, G->TRUE_);
+		Ent (it).set (&qfields::handtouch_hand, qk::cVR_MainHand);
 		// it.handtouch_ent = p;
 		Ent (it).set (&qfields::handtouch_ent, Ent (p));
 		// other = p;
@@ -1413,7 +1411,7 @@ void MG3_WT_BloodyTake ()
 		// float oldCatching = forcegrabCatching;
 		oldCatching = G->forcegrabCatching;
 		// forcegrabCatching = TRUE;
-		G->forcegrabCatching = G->TRUE_;
+		G->forcegrabCatching = 1.0f;
 		// it.handtouch();
 		QCALLD (E (it)->handtouch);
 		// forcegrabCatching = oldCatching;
@@ -1446,7 +1444,7 @@ void MG3_WT_BloodyTake ()
 		// VR_Test_Check(p.ammo_shells + clip >= min(shells + 30, VR_MaxAmmo(p, AID_SHELLS)) - 0.5, "30 shells (to the cap)");
 		t0 = E (p)->ammo_shells + clip;
 		t1 = shells + 30.0f;
-		F (OFS_RETURN) = qc::VR_MaxAmmo (Ent (p), G->TRUE_);
+		F (OFS_RETURN) = qc::VR_MaxAmmo (Ent (p), qk::AID_SHELLS);
 		t1 = qbi::min_ (t1, F (OFS_RETURN)) - 0.5f;
 		qc::VR_Test_Check (float (t0 >= t1), qstr::n30_shells_to_the_cap);
 		// taken++;
@@ -1463,7 +1461,7 @@ void MG3_WT_BloodyTake ()
 	qc::MG3_WT_BloodyReport ();
 	// VR_Test_Check(!(MG3_BloodyBits() & MG3_BLOODY_SG) || MG3_BloodyShotgunRefire(0.5) == 0.28, "the bloody shotgun refires in 0.28 s");
 	F (OFS_RETURN) = qc::MG3_BloodyBits ();
-	t0 = !(float)((int)F (OFS_RETURN) & (int)G->TRUE_);
+	t0 = !(float)((int)F (OFS_RETURN) & (int)qk::MG3_BLOODY_SG);
 	if (!QI (t0))
 	{
 		t1 = qc::MG3_BloodyShotgunRefire (0.5f) == 0.280000001f;
@@ -1831,7 +1829,7 @@ void MG3_WeaponsTestFrame ()
 			// else if(request == 14) { serverflags = serverflags | MG3_SF_BN_NEWGAME; MG3_WT_BloodyReport(); }
 			break;
 		case 14:
-			G->serverflags = (float)((int)G->serverflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
+			G->serverflags = (float)((int)G->serverflags | (int)qk::MG3_SF_BN_NEWGAME);
 			qc::MG3_WT_BloodyReport ();
 			// else if(request == 15) { MG3_SetBloodyBits(0); MG3_WT_BloodyReport(); }
 			break;

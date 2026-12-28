@@ -1,6 +1,7 @@
 // cu_m_boss.cpp -- the game code of QuakeC's copper/cu_m_boss.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu_m_boss.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -194,7 +195,7 @@ static void cu_boss_rise1_act (Ent self)
 	// self.cu_dmgtime = time + 3;
 	self.set (&qfields::cu_dmgtime, G->time + 3.0f);
 	// sound (self, cu_CHAN_WEAPON, "boss1/out1.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::boss1_out1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::boss1_out1_wav, 1.0f, qk::ATTN_NORM);
 	// }
 }
 
@@ -280,7 +281,7 @@ static void cu_boss_death1_act (Ent self)
 	// self.takedamage = cu_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// sound (self, cu_CHAN_VOICE, "boss1/death.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss1_death_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::boss1_death_wav, 1.0f, qk::ATTN_NORM);
 	// if (self.health == -99) // telefragged or crushed or something
 	if (self->health == -99.0f)
 	{
@@ -313,14 +314,14 @@ static void cu_boss_death9_act (Ent self)
 		// killed_monsters = killed_monsters + 1;
 		G->killed_monsters = G->killed_monsters + 1.0f;
 		// WriteByte (cu_MSG_ALL, cu_SVC_KILLEDMONSTER);
-		qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
+		qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
 	}
 	// sound (self, cu_CHAN_BODY, "boss1/out1.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::boss1_out1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_BODY, qstr::boss1_out1_wav, 1.0f, qk::ATTN_NORM);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_LAVASPLASH);
-	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_y);
@@ -354,11 +355,11 @@ void cu_boss_missile_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_boss_missile_touch);
 	// sound(self, cu_CHAN_VOICE, "misc/null.wav", 0.5, cu_ATTN_STATIC);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::misc_null_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_null_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sound(self, cu_CHAN_WEAPON, "misc/null.wav", 0.5, cu_ATTN_STATIC);
-	qc::sound (G->self, G->TRUE_, qstr::misc_null_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::misc_null_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sound(self, cu_CHAN_BODY, "misc/null.wav", 0.5, cu_ATTN_STATIC);
-	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::misc_null_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	qc::sound (G->self, qk::CHAN_BODY, qstr::misc_null_wav, 0.5f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_T_MissileTouch();
 	qc::cu_T_MissileTouch ();
 	// }
@@ -464,7 +465,7 @@ void cu_boss_missile (Ent self, glm::vec3 cu_p)
 	// cu_missile.touch = cu_boss_missile_touch;
 	Ent (cu_missile).set (&qfields::touch, G->cu_boss_missile_touch);
 	// sound (self, cu_CHAN_WEAPON, "boss1/throw.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::boss1_throw_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::boss1_throw_wav, 1.0f, qk::ATTN_NORM);
 	// if (!cu_alive(self.enemy))
 	t0 = qc::cu_alive (self->enemy);
 	if (!QI (t0))
@@ -515,7 +516,7 @@ void cu_boss_pain (Ent self, Ent, float cu_damage)
 		if ((self->health + cu_damage) < self->max_health)
 		{
 			// if (self.cu_customflags & cu_CFL_ZAPPED) // boost LG stun chance a little
-			if ((float)((int)self->cu_customflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+			if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_ZAPPED) != 0.0f)
 			{
 				// cu_d = cu_damage;
 				cu_d = cu_damage;
@@ -542,7 +543,7 @@ void cu_boss_pain (Ent self, Ent, float cu_damage)
 			// sound (self, cu_CHAN_VOICE, "boss1/pain.wav", 1, cu_ATTN_NORM);
 		}
 	}
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss1_pain_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::boss1_pain_wav, 1.0f, qk::ATTN_NORM);
 	// cu_d = floor(3 * self.health / self.max_health);
 	cu_d = qbi::floor ((3.0f * self->health) / self->max_health);
 	// if (cu_d >= 2)
@@ -592,9 +593,9 @@ void cu_boss_awake (Ent self)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		// self.takedamage = cu_DAMAGE_AIM;
-		self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// self.flags |= cu_FL_MONSTER;
-		self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
+		self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
 		// self.health = cu_zeroconvertdefault(self.health, 1000);
 		self.set (&qfields::health, qc::cu_zeroconvertdefault (self->health, 1000.0f));
 		// self.max_health = self.health;
@@ -630,9 +631,9 @@ void cu_boss_awake (Ent self)
 		self.set (&qfields::enemy, qc::cu_get_closest_client (self));
 	}
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_LAVASPLASH);
-	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_y);
@@ -771,9 +772,9 @@ void cu_lightning_fire ()
 	// self.think = cu_lightning_fire;
 	self.set (&qfields::think, G->cu_lightning_fire);
 	// WriteByte (cu_MSG_ALL, cu_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyone (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyone (), qk::SVC_TEMPENTITY);
 	// WriteByte (cu_MSG_ALL, cu_TE_LIGHTNING3);
-	qc::WriteByte (to::everyone (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	qc::WriteByte (to::everyone (), TE_LIGHTNING3);
 	// WriteEntity (cu_MSG_ALL, world); WriteByte (cu_MSG_ALL, 0);
 	qc::WriteEntity (to::everyone (), G->world);
 	qc::WriteByte (to::everyone (), 0.0f);
@@ -827,13 +828,13 @@ void cu_lightning_use ()
 	if (!QI (t0))
 	{
 		// (cu_le1.state != cu_STATE_TOP && cu_le1.state != cu_STATE_BOTTOM) ||
-		t1 = E (cu_le1)->state != G->cVR_OffHand && E (cu_le1)->state != G->TRUE_;
+		t1 = E (cu_le1)->state != qk::STATE_TOP && E (cu_le1)->state != qk::STATE_BOTTOM;
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
 		// (cu_le2.state != cu_STATE_TOP && cu_le2.state != cu_STATE_BOTTOM) )
-		t1 = E (cu_le2)->state != G->cVR_OffHand && E (cu_le2)->state != G->TRUE_;
+		t1 = E (cu_le2)->state != qk::STATE_TOP && E (cu_le2)->state != qk::STATE_BOTTOM;
 	}
 	if (t0 || t1)
 	{
@@ -850,11 +851,11 @@ void cu_lightning_use ()
 	// self.enemy = cu_activator;
 	game::self ().set (&qfields::enemy, G->cu_activator);
 	// sound (self, cu_CHAN_VOICE, "misc/power.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::misc_power_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_power_wav, 1.0f, qk::ATTN_NORM);
 	// cu_lightning_fire ();
 	qc::cu_lightning_fire ();
 	// if (cu_le1.state == cu_STATE_TOP && cu_le2.state == cu_STATE_TOP)
-	if (E (cu_le1)->state == G->cVR_OffHand && E (cu_le2)->state == G->cVR_OffHand)
+	if (E (cu_le1)->state == qk::STATE_TOP && E (cu_le2)->state == qk::STATE_TOP)
 	{
 		// cu_SUB_UseTargets();
 		qc::cu_SUB_UseTargets ();
@@ -868,7 +869,7 @@ void cu_lightning_use ()
 		return;
 	}
 	// if (cu_le1.state == cu_STATE_TOP && self.health > 0)
-	if (E (cu_le1)->state == G->cVR_OffHand && E (G->self)->health > 0.0f)
+	if (E (cu_le1)->state == qk::STATE_TOP && E (G->self)->health > 0.0f)
 	{
 		// self.health = self.health - 1;
 		game::self ().set (&qfields::health, E (G->self)->health - 1.0f);
@@ -905,7 +906,7 @@ void cu_event_lightning (Ent self)
 static constexpr game::Frame frames_cu_m_boss[] = {
 	// copper/cu_m_boss.qc:41
 	{fnum::cu_boss_rise1, 0, fnum::cu_boss_rise2, cu_boss_rise1_act}, // $rise1
-	{fnum::cu_boss_rise2, 1, fnum::cu_boss_rise3, [] (Ent self) { QCPP_VM (); qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss1_sight1_wav, 1.0f, G->TRUE_); }}, // $rise2
+	{fnum::cu_boss_rise2, 1, fnum::cu_boss_rise3, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::boss1_sight1_wav, 1.0f, qk::ATTN_NORM); }}, // $rise2
 	{fnum::cu_boss_rise3, 2, fnum::cu_boss_rise4}, // $rise3
 	{fnum::cu_boss_rise4, 3, fnum::cu_boss_rise5}, // $rise4
 	{fnum::cu_boss_rise5, 4, fnum::cu_boss_rise6}, // $rise5

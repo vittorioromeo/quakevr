@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/orig_mon_shambler.h"
 #include "decls/vr_embed.h" // (VR_EH_HandTo)
@@ -86,7 +87,7 @@ float VR_WZ_WaterAt (glm::vec3 xAt)
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
-		t1 = bi::pointcontents (xAt + glm::vec3 (0.0f, 0.0f, 8.0f)) == G->MGH_HORDE_SQUAD_CAT_ERROR_;
+		t1 = bi::pointcontents (xAt + glm::vec3 (0.0f, 0.0f, 8.0f)) == qk::CONTENT_EMPTY;
 	}
 	return t0 && t1;
 }
@@ -103,7 +104,7 @@ float VR_WZ_Stretch (glm::vec3 xAt, glm::vec3 xDir)
 	for (;;)
 	{
 		frame.loop ();
-		t0 = d <= G->VR_WZ_REACH_;
+		t0 = d <= qk::VR_WZ_REACH;
 		if (QI (t0))
 		{
 			F (OFS_RETURN) = qc::VR_WZ_WaterAt (xAt + (xDir * d));
@@ -232,7 +233,7 @@ float VR_WZ_FindWater ()
 			}
 			else
 			{
-				bi::traceline (at, at + glm::vec3 (0.0f, 0.0f, 170.0f), G->TRUE_, G->world);
+				bi::traceline (at, at + glm::vec3 (0.0f, 0.0f, 170.0f), 1.0f, G->world);
 				// if(trace_fraction != 1)
 				if (G->trace_fraction != 1.0f)
 				{
@@ -368,20 +369,20 @@ void VR_WaterZap_TestFrame ()
 	// vr_wz_frame = vr_wz_frame + 1;
 	G->vr_wz_frame = G->vr_wz_frame + 1.0f;
 	// p.movetype = MOVETYPE_NOCLIP;
-	Ent (p).set (&qfields::movetype, G->FL_CLIENT_);
+	Ent (p).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// p.velocity = '0 0 0';
 	Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// p.flags = p.flags | FL_GODMODE;
-	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 	// if(vr_wz_frame == VR_WZ_FRAME_FIRE)
-	if (G->vr_wz_frame == G->IID_ANTIGRAV_)
+	if (G->vr_wz_frame == qk::VR_WZ_FRAME_FIRE)
 	{
 		// vr_wz_drawn = watershockdrawn();
 		G->vr_wz_drawn = bi::watershockdrawn ();
 	}
 	// if(vr_wz_frame > VR_WZ_FRAME_FIRE && !vr_wz_lit && watershockdrawn() > vr_wz_drawn)
 	t4 = !G->vr_wz_lit;
-	t0 = (G->vr_wz_frame > G->IID_ANTIGRAV_) && t4;
+	t0 = (G->vr_wz_frame > qk::VR_WZ_FRAME_FIRE) && t4;
 	if (QI (t0))
 	{
 		bi::watershockdrawn ();
@@ -408,7 +409,7 @@ void VR_WaterZap_TestFrame ()
 	{
 		if (G->vr_wz_lit != 0.0f)
 		{
-			ternary = QI (G->vr_wz_frame >= (G->vr_wz_lit + G->IID_EMPATHY_SHIELDS_));
+			ternary = QI (G->vr_wz_frame >= (G->vr_wz_lit + qk::VR_WZ_FRAME_LIT));
 		}
 		else
 		{
@@ -443,15 +444,15 @@ void VR_WaterZap_TestFrame ()
 	// p.v_angle = look;
 	Ent (p).set (&qfields::v_angle, look);
 	// p.fixangle = TRUE;
-	Ent (p).set (&qfields::fixangle, G->TRUE_);
+	Ent (p).set (&qfields::fixangle, 1.0f);
 	// if(vr_wz_frame == VR_WZ_FRAME_GIVE)
-	if (G->vr_wz_frame == G->VR_ATT_DAGGER_)
+	if (G->vr_wz_frame == qk::VR_WZ_FRAME_GIVE)
 	{
 		// localcmd("impulse 9\n");
 		bi::localcmd (qstr::impulse_9_nl);
 		// else if(vr_wz_frame == VR_WZ_FRAME_HAND)
 	}
-	else if (G->vr_wz_frame == G->FL_CLIENT_)
+	else if (G->vr_wz_frame == qk::VR_WZ_FRAME_HAND)
 	{
 		// localcmd(vr_wz_case == 3 ? "impulse 153\n" : "impulse 161\n");
 		if (G->vr_wz_case == 3.0f)
@@ -475,14 +476,14 @@ void VR_WaterZap_TestFrame ()
 	{
 		qc::VR_EH_HandTo (E (p)->handpos - (qc::VR_WZ_Dir (G->vr_wz_yaw) * drawBack), 0.0f);
 	}
-	else if ((G->vr_wz_frame == G->IID_ANTIGRAV_) && (G->vr_wz_case == 3.0f))
+	else if ((G->vr_wz_frame == qk::VR_WZ_FRAME_FIRE) && (G->vr_wz_case == 3.0f))
 	{
 		// (the trigger: flat-screen's blow)
 		bi::localcmd (qstr::attack_nl);
 		qc::VR_EH_HandTo (E (p)->handpos + (qc::VR_WZ_Dir (G->vr_wz_yaw) * blowReach), blowTime);
 		// else if(vr_wz_frame == VR_WZ_FRAME_FIRE && vr_wz_case != 4)
 	}
-	else if ((G->vr_wz_frame == G->IID_ANTIGRAV_) && (G->vr_wz_case != 4.0f))
+	else if ((G->vr_wz_frame == qk::VR_WZ_FRAME_FIRE) && (G->vr_wz_case != 4.0f))
 	{
 		// localcmd("+attack\n");
 		bi::localcmd (qstr::attack_nl);
@@ -493,7 +494,7 @@ void VR_WaterZap_TestFrame ()
 		t0 = G->vr_wz_shot != 0.0f;
 		if (QI (t0))
 		{
-			t0 = G->vr_wz_frame == (G->vr_wz_shot + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			t0 = G->vr_wz_frame == (G->vr_wz_shot + qk::VR_WZ_FRAME_END);
 		}
 		if (G->vr_wz_shot && t0)
 		{
@@ -529,7 +530,7 @@ void VR_WaterZap_TestFrame ()
 				{
 					const SelfScope selfScope {Ent (p)};
 					// vector ahead = VRGetWeaponFireRotFwd(cVR_MainHand);
-					ahead = qc::VRGetWeaponFireRotFwd (game::self (), G->TRUE_);
+					ahead = qc::VRGetWeaponFireRotFwd (game::self (), qk::cVR_MainHand);
 					// vector head = VRGetMuzzlePos(cVR_MainHand);
 					head = (E (G->self)->muzzlepos * 1.0f) + (E (G->self)->offmuzzlepos * 0.0f);
 					// self = held;
@@ -545,7 +546,7 @@ void VR_WaterZap_TestFrame ()
 		}
 		// if(vr_wz_case == 4 && vr_wz_frame >= VR_WZ_FRAME_FIRE && !vr_wz_shot)
 	}
-	t0 = (G->vr_wz_case == 4.0f) && (G->vr_wz_frame >= G->IID_ANTIGRAV_);
+	t0 = (G->vr_wz_case == 4.0f) && (G->vr_wz_frame >= qk::VR_WZ_FRAME_FIRE);
 	if (t0 && (!G->vr_wz_shot))
 	{
 		// if(vr_wz_caster == world)
@@ -556,7 +557,7 @@ void VR_WaterZap_TestFrame ()
 			// vr_wz_caster.classname = "monster_shambler";
 			G->vr_wz_caster.set (&qfields::classname, qstr::monster_shambler);
 			// vr_wz_caster.flags = FL_MONSTER;
-			G->vr_wz_caster.set (&qfields::flags, G->FL_MONSTER_);
+			G->vr_wz_caster.set (&qfields::flags, qk::FL_MONSTER);
 			// setorigin(vr_wz_caster, vr_wz_surface + VR_WZ_Dir(vr_wz_yaw) * 150 + '0 0 110');
 			v3 = qc::VR_WZ_Dir (G->vr_wz_yaw) * 150.0f;
 			bi::setorigin (G->vr_wz_caster, (G->vr_wz_surface + v3) + glm::vec3 (0.0f, 0.0f, 110.0f));
@@ -564,8 +565,8 @@ void VR_WaterZap_TestFrame ()
 			G->vr_wz_caster.set (&qfields::enemy, Ent (p));
 		}
 		// if(vr_wz_frame - VR_WZ_FRAME_FIRE == floor((vr_wz_frame - VR_WZ_FRAME_FIRE) / 7) * 7)
-		t0 = G->vr_wz_frame - G->IID_ANTIGRAV_;
-		t4 = qbi::floor ((G->vr_wz_frame - G->IID_ANTIGRAV_) / 7.0f) * 7.0f;
+		t0 = G->vr_wz_frame - qk::VR_WZ_FRAME_FIRE;
+		t4 = qbi::floor ((G->vr_wz_frame - qk::VR_WZ_FRAME_FIRE) / 7.0f) * 7.0f;
 		if (t0 == t4)
 		{
 			// entity oself = self;

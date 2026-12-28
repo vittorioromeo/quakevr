@@ -1,6 +1,7 @@
 // cu_item_weap_ammo.cpp -- the game code of QuakeC's copper/cu_item_weap_ammo.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_item_weap_ammo.h"
@@ -95,13 +96,13 @@ void cu_bound_ammo (Ent cu_e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bound_ammo);
 	// cu_e.ammo_shells = cu_min(cu_e.ammo_shells, cu_MAX_AMMO_SHELLS);
-	cu_e.set (&qfields::ammo_shells, qc::cu_min (E (cu_e)->ammo_shells, G->VR_SHOVE_MINSPEED_));
+	cu_e.set (&qfields::ammo_shells, qc::cu_min (E (cu_e)->ammo_shells, qk::cu_MAX_AMMO_SHELLS));
 	// cu_e.ammo_nails = cu_min(cu_e.ammo_nails, cu_MAX_AMMO_NAILS);
-	cu_e.set (&qfields::ammo_nails, qc::cu_min (E (cu_e)->ammo_nails, G->MAX_CHARMER_DISTANCE_));
+	cu_e.set (&qfields::ammo_nails, qc::cu_min (E (cu_e)->ammo_nails, qk::cu_MAX_AMMO_NAILS));
 	// cu_e.ammo_rockets = cu_min(cu_e.ammo_rockets, cu_MAX_AMMO_ROCKETS);
-	cu_e.set (&qfields::ammo_rockets, qc::cu_min (E (cu_e)->ammo_rockets, G->VR_SHOVE_MINSPEED_));
+	cu_e.set (&qfields::ammo_rockets, qc::cu_min (E (cu_e)->ammo_rockets, qk::cu_MAX_AMMO_ROCKETS));
 	// cu_e.ammo_cells = cu_min(cu_e.ammo_cells, cu_MAX_AMMO_CELLS);
-	cu_e.set (&qfields::ammo_cells, qc::cu_min (E (cu_e)->ammo_cells, G->VR_SHOVE_MINSPEED_));
+	cu_e.set (&qfields::ammo_cells, qc::cu_min (E (cu_e)->ammo_cells, qk::cu_MAX_AMMO_CELLS));
 	// }
 }
 
@@ -163,7 +164,7 @@ void cu_weapon_give (Ent self, Ent cu_to)
 	// sprint (cu_to, "\n");
 	qc::sprint (cu_to, qstr::nl);
 	// sound (cu_to, cu_CHAN_ITEM, "weapons/pkup.wav", 1, cu_ATTN_NORM);
-	qc::sound (cu_to, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_pkup_wav, 1.0f, G->TRUE_);
+	qc::sound (cu_to, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_pkup_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd (cu_to, "bf\n");
 	qc::stuffcmd (cu_to, qstr::bf_nl);
 	// }
@@ -213,7 +214,7 @@ void cu_weapon_touch ()
 	}
 	if ((float)((int)self->items & (int)E (G->other)->items) != 0.0f)
 	{
-		cu_nsw = G->TRUE_;
+		cu_nsw = 1.0f;
 	}
 	// cu_weapon_give(other);
 	qc::cu_weapon_give (self, G->other);
@@ -308,7 +309,7 @@ void cu_weapon_shotgun (Ent self)
 	// setmodel (self, "progs/g_shotgn.mdl");
 	bi::setmodel (self, qstr::progs_g_shotgn_mdl);
 	// self.items = cu_IT_SHOTGUN;
-	self.set (&qfields::items, G->TRUE_);
+	self.set (&qfields::items, qk::IT_SHOTGUN);
 	// self.ammo_shells = 5;
 	self.set (&qfields::ammo_shells, 5.0f);
 	// self.netname = "Shotgun";
@@ -344,7 +345,7 @@ void cu_weapon_supershotgun (Ent self)
 	// setmodel (self, "progs/g_shot.mdl");
 	bi::setmodel (self, qstr::progs_g_shot_mdl);
 	// self.items = cu_IT_SUPER_SHOTGUN;
-	self.set (&qfields::items, G->VR_ATT_DAGGER_);
+	self.set (&qfields::items, qk::IT_SUPER_SHOTGUN);
 	// self.ammo_shells = 10;
 	self.set (&qfields::ammo_shells, 10.0f);
 	// self.netname = "Double-barreled Shotgun";
@@ -380,7 +381,7 @@ void cu_weapon_nailgun (Ent self)
 	// setmodel (self, "progs/g_nail.mdl");
 	bi::setmodel (self, qstr::progs_g_nail_mdl);
 	// self.items = cu_IT_NAILGUN;
-	self.set (&qfields::items, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::items, qk::IT_NAILGUN);
 	// self.ammo_nails = 30;
 	self.set (&qfields::ammo_nails, 30.0f);
 	// self.netname = "Nailgun";
@@ -416,7 +417,7 @@ void cu_weapon_supernailgun (Ent self)
 	// setmodel (self, "progs/g_nail2.mdl");
 	bi::setmodel (self, qstr::progs_g_nail2_mdl);
 	// self.items = cu_IT_SUPER_NAILGUN;
-	self.set (&qfields::items, G->FL_CLIENT_);
+	self.set (&qfields::items, qk::IT_SUPER_NAILGUN);
 	// self.ammo_nails = 30;
 	self.set (&qfields::ammo_nails, 30.0f);
 	// self.netname = "Perforator";
@@ -452,7 +453,7 @@ void cu_weapon_grenadelauncher (Ent self)
 	// setmodel (self, "progs/g_rock.mdl");
 	bi::setmodel (self, qstr::progs_g_rock_mdl);
 	// self.items = cu_IT_GRENADE_LAUNCHER;
-	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+	self.set (&qfields::items, qk::IT_GRENADE_LAUNCHER);
 	// self.ammo_rockets = 5;
 	self.set (&qfields::ammo_rockets, 5.0f);
 	// self.netname = "Grenade Launcher";
@@ -488,7 +489,7 @@ void cu_weapon_rocketlauncher (Ent self)
 	// setmodel (self, "progs/g_rock2.mdl");
 	bi::setmodel (self, qstr::progs_g_rock2_mdl);
 	// self.items = cu_IT_ROCKET_LAUNCHER;
-	self.set (&qfields::items, G->FL_MONSTER_);
+	self.set (&qfields::items, qk::IT_ROCKET_LAUNCHER);
 	// self.ammo_rockets = 5;
 	self.set (&qfields::ammo_rockets, 5.0f);
 	// self.netname = "Rocket Launcher";
@@ -524,7 +525,7 @@ void cu_weapon_lightning (Ent self)
 	// setmodel (self, "progs/g_light.mdl");
 	bi::setmodel (self, qstr::progs_g_light_mdl);
 	// self.items = cu_IT_LIGHTNING;
-	self.set (&qfields::items, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	self.set (&qfields::items, qk::IT_LIGHTNING);
 	// self.ammo_cells = 12;
 	self.set (&qfields::ammo_cells, 12.0f);
 	// self.netname = "Thunderbolt";
@@ -560,7 +561,7 @@ void cu_weapon_axe (Ent self)
 	// setmodel (self, "progs/g_axe.mdl");
 	bi::setmodel (self, qstr::progs_g_axe_mdl);
 	// self.items = cu_IT_AXE;
-	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+	self.set (&qfields::items, qk::IT_AXE);
 	// self.netname = "Axe";
 	self.set (&qfields::netname, qstr::axe);
 	// cu_StartWeapon();
@@ -585,7 +586,7 @@ void cu_ammo_touch ()
 	if (self->ammo_shells != 0.0f)
 	{
 		// if (other.ammo_shells < cu_MAX_AMMO_SHELLS)
-		if (E (G->other)->ammo_shells < G->VR_SHOVE_MINSPEED_)
+		if (E (G->other)->ammo_shells < qk::cu_MAX_AMMO_SHELLS)
 		{
 			// other.ammo_shells += self.ammo_shells;
 			t0 = E (G->other)->ammo_shells + self->ammo_shells;
@@ -599,7 +600,7 @@ void cu_ammo_touch ()
 	if (self->ammo_nails != 0.0f)
 	{
 		// if (other.ammo_nails < cu_MAX_AMMO_NAILS)
-		if (E (G->other)->ammo_nails < G->MAX_CHARMER_DISTANCE_)
+		if (E (G->other)->ammo_nails < qk::cu_MAX_AMMO_NAILS)
 		{
 			// other.ammo_nails += self.ammo_nails;
 			t0 = E (G->other)->ammo_nails + self->ammo_nails;
@@ -613,7 +614,7 @@ void cu_ammo_touch ()
 	if (self->ammo_rockets != 0.0f)
 	{
 		// if (other.ammo_rockets < cu_MAX_AMMO_ROCKETS)
-		if (E (G->other)->ammo_rockets < G->VR_SHOVE_MINSPEED_)
+		if (E (G->other)->ammo_rockets < qk::cu_MAX_AMMO_ROCKETS)
 		{
 			// other.ammo_rockets += self.ammo_rockets;
 			t0 = E (G->other)->ammo_rockets + self->ammo_rockets;
@@ -627,7 +628,7 @@ void cu_ammo_touch ()
 	if (self->ammo_cells != 0.0f)
 	{
 		// if (other.ammo_cells < cu_MAX_AMMO_CELLS)
-		if (E (G->other)->ammo_cells < G->VR_SHOVE_MINSPEED_)
+		if (E (G->other)->ammo_cells < qk::cu_MAX_AMMO_CELLS)
 		{
 			// other.ammo_cells += self.ammo_cells;
 			t0 = E (G->other)->ammo_cells + self->ammo_cells;
@@ -649,7 +650,7 @@ s790107:
 	// sprint (other, "\n");
 	qc::sprint (G->other, qstr::nl);
 	// sound (other, cu_CHAN_ITEM, "weapons/lock4.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::weapons_lock4_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// if (!self.weapon)
@@ -722,7 +723,7 @@ void cu_item_shells (Ent self)
 		return;
 	}
 	// if (self.spawnflags & cu_ITEM_AMMO_BIG)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_ITEM_AMMO_BIG) != 0.0f)
 	{
 		// self.ammo_shells = 40;
 		self.set (&qfields::ammo_shells, 40.0f);
@@ -775,7 +776,7 @@ void cu_item_spikes (Ent self)
 		return;
 	}
 	// if (self.spawnflags & cu_ITEM_AMMO_BIG)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_ITEM_AMMO_BIG) != 0.0f)
 	{
 		// self.ammo_nails = 50;
 		self.set (&qfields::ammo_nails, 50.0f);
@@ -828,7 +829,7 @@ void cu_item_rockets (Ent self)
 		return;
 	}
 	// if (self.spawnflags & cu_ITEM_AMMO_BIG)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_ITEM_AMMO_BIG) != 0.0f)
 	{
 		// self.ammo_rockets = 8;
 		self.set (&qfields::ammo_rockets, 8.0f);
@@ -881,7 +882,7 @@ void cu_item_cells (Ent self)
 		return;
 	}
 	// if (self.spawnflags & cu_ITEM_AMMO_BIG)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_ITEM_AMMO_BIG) != 0.0f)
 	{
 		// self.ammo_cells = 12;
 		self.set (&qfields::ammo_cells, 12.0f);
@@ -931,7 +932,7 @@ void cu_item_weapon (Ent self)
 	if ((float)((int)cu_oldflags & (int)cu_WEAPON_BIG) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags | cu_ITEM_AMMO_BIG;
-		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->TRUE_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::cu_ITEM_AMMO_BIG));
 	}
 	// if (cu_oldflags & cu_WEAPON_SHOTGUN)
 	if ((float)((int)cu_oldflags & (int)cu_WEAPON_SHOTGUN) != 0.0f)

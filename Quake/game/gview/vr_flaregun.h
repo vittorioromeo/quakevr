@@ -19,23 +19,9 @@ struct qgv_vr_flaregun
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[539];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _77[556];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[15];
-	float CONTENT_SKY_; // 653
-	int _654[776];
+	int _634[796];
 	float cvarh_developer; // 1430
 	int _1431[18];
 	float cvarh_sv_gravity; // 1449
@@ -58,11 +44,7 @@ struct qgv_vr_flaregun
 	game::Fn SUB_Null; // 5514
 	int _5515[894];
 	game::Fn barrel_explode; // 6409
-	int _6410[62];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[2];
-	float VR_MELEE_WRIST_SWING_; // 6475
-	int _6476[9627];
+	int _6410[9693];
 	float vr_fg_shots; // 16103
 	float vr_fg_dry; // 16104
 	float vr_fg_ignited; // 16105

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/orig_mon.h"
@@ -203,13 +204,13 @@ void VR_DL_Kill (Ent xBy, float xBlow)
 	if (xBlow != 0.0f)
 	{
 		// hit_kind = QVR_HITKIND_MELEE;
-		G->hit_kind = G->TRUE_;
+		G->hit_kind = qk::QVR_HITKIND_MELEE;
 		// hit_hand = 0;
 		G->hit_hand = 0.0f;
 		// T_Damage_VRMelee(dl_m, xBy, xBy, dl_m.health + 5);
 		qc::T_Damage_VRMelee (G->dl_m, xBy, xBy, E (G->dl_m)->health + 5.0f);
 		// hit_kind = QVR_HITKIND_NONE;
-		G->hit_kind = G->cVR_OffHand;
+		G->hit_kind = qk::QVR_HITKIND_NONE;
 		// else
 		// T_Damage(dl_m, xBy, xBy, dl_m.health + 5);
 	}
@@ -238,7 +239,7 @@ void VR_DL_Next ()
 	// dl_scene = dl_scene + 1;
 	G->dl_scene = G->dl_scene + 1.0f;
 	// if(dl_scene > VR_DL_LAST)
-	if (G->dl_scene > G->QVR_PARTICLE_PRESET_BATTERYSMOKE_)
+	if (G->dl_scene > qk::VR_DL_LAST)
 	{
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict ();
@@ -328,7 +329,7 @@ void VR_DL_DoKill ()
 	if ((s == 3.0f) || (s == 4.0f))
 	{
 		// VR_DL_Kill(p, TRUE);
-		qc::VR_DL_Kill (Ent (p), G->TRUE_);
+		qc::VR_DL_Kill (Ent (p), 1.0f);
 		// };
 		return;
 	}
@@ -350,7 +351,7 @@ void VR_DL_DoKill ()
 		// VR_Knockdown_Start(dl_m);
 		qc::VR_Knockdown_Start (G->dl_m);
 		// VR_DL_Kill(p, FALSE);
-		qc::VR_DL_Kill (Ent (p), G->cVR_OffHand);
+		qc::VR_DL_Kill (Ent (p), 0.0f);
 		// };
 		return;
 	}
@@ -365,7 +366,7 @@ void VR_DL_DoKill ()
 			qc::VR_Knockdown_Stagger (G->dl_m, dir, 0.400000006f, 1.0f);
 		}
 		// VR_DL_Kill(p, FALSE);
-		qc::VR_DL_Kill (Ent (p), G->cVR_OffHand);
+		qc::VR_DL_Kill (Ent (p), 0.0f);
 		// };
 		return;
 	}
@@ -377,7 +378,7 @@ void VR_DL_DoKill ()
 		// dl_prey.classname = "vr_dl_prey";
 		G->dl_prey.set (&qfields::classname, qstr::vr_dl_prey);
 		// dl_prey.takedamage = DAMAGE_YES;
-		G->dl_prey.set (&qfields::takedamage, G->TRUE_);
+		G->dl_prey.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// dl_prey.health = 1;
 		G->dl_prey.set (&qfields::health, 1.0f);
 		// dl_prey.th_die = VR_DL_PreyDie;
@@ -393,7 +394,7 @@ void VR_DL_DoKill ()
 		              E (G->dl_m)->mins,
 		              E (G->dl_m)->maxs,
 		              E (G->dl_m)->origin - glm::vec3 (0.0f, 0.0f, 200.0f),
-		              G->TRUE_,
+		              1.0f,
 		              G->dl_m);
 		// setorigin(dl_m, trace_endpos + '0 0 1');
 		bi::setorigin (G->dl_m, G->trace_endpos + glm::vec3 (0.0f, 0.0f, 1.0f));
@@ -419,7 +420,7 @@ void VR_DL_DoKill ()
 			return;
 		}
 		// VR_DL_Kill(p, FALSE); // (a leap whose touch deals no blow, the velocity gone: killed all the same)
-		qc::VR_DL_Kill (Ent (p), G->cVR_OffHand);
+		qc::VR_DL_Kill (Ent (p), 0.0f);
 		// };
 		return;
 	}
@@ -433,7 +434,7 @@ void VR_DL_DoKill ()
 		// dl_prey.solid = SOLID_NOT;
 		G->dl_prey.set (&qfields::solid, 0.0f);
 		// VR_DL_Kill(dl_prey, FALSE);
-		qc::VR_DL_Kill (G->dl_prey, G->cVR_OffHand);
+		qc::VR_DL_Kill (G->dl_prey, 0.0f);
 		// remove(dl_prey);
 		bi::remove (G->dl_prey);
 		// dl_prey = world;
@@ -442,7 +443,7 @@ void VR_DL_DoKill ()
 		return;
 	}
 	// VR_DL_Kill(p, FALSE);
-	qc::VR_DL_Kill (Ent (p), G->cVR_OffHand);
+	qc::VR_DL_Kill (Ent (p), 0.0f);
 	// };
 }
 
@@ -478,18 +479,18 @@ void VR_DL_Poke ()
 			break;
 		case 13:
 			// hit_kind = QVR_HITKIND_MELEE;
-			G->hit_kind = G->TRUE_;
+			G->hit_kind = qk::QVR_HITKIND_MELEE;
 			// hit_hand = 0;
 			G->hit_hand = 0.0f;
 			// T_Damage_VRMelee(dl_m, p, p, 1);
 			qc::T_Damage_VRMelee (G->dl_m, Ent (p), Ent (p), 1.0f);
 			// hit_kind = QVR_HITKIND_NONE;
-			G->hit_kind = G->cVR_OffHand;
+			G->hit_kind = qk::QVR_HITKIND_NONE;
 			// else if(s == 14)
 			break;
 		case 14:
 			// VR_Bash_Hit(dl_m, dl_m.origin, dir, QVR_HITKIND_SHOVE, 0, 1, 1);
-			qc::VR_Bash_Hit (G->dl_m, E (G->dl_m)->origin, dir, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 0.0f, 1.0f, 1.0f);
+			qc::VR_Bash_Hit (G->dl_m, E (G->dl_m)->origin, dir, qk::QVR_HITKIND_SHOVE, 0.0f, 1.0f, 1.0f);
 			// else if(s == 15)
 			break;
 		case 15:
@@ -506,7 +507,7 @@ void VR_DL_Poke ()
 			break;
 		case 17:
 			// VR_Knockdown_Try(dl_m, dir, QVR_HITKIND_SHOVE, 0, 1);
-			qc::VR_Knockdown_Try (G->dl_m, dir, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 0.0f, 1.0f);
+			qc::VR_Knockdown_Try (G->dl_m, dir, qk::QVR_HITKIND_SHOVE, 0.0f, 1.0f);
 			// else if(dl_m.use)
 			break;
 		default:
@@ -606,7 +607,7 @@ void VR_DeadLeap_Frame ()
 	if (G->dl_stage == 1.0f)
 	{
 		// if(!(dl_m.flags & FL_ONGROUND) && (dl_m.velocity_z != 0))
-		t0 = !(float)((int)E (G->dl_m)->flags & (int)G->FL_ONGROUND_);
+		t0 = !(float)((int)E (G->dl_m)->flags & (int)qk::FL_ONGROUND);
 		if (QI (t0))
 		{
 			t1 = E (G->dl_m)->velocity.z != 0.0f;
@@ -646,7 +647,7 @@ void VR_DeadLeap_Frame ()
 		// VR_Test_Check(TRUE, sprintf("%g %s: gibbed", dl_scene, VR_DL_Name(dl_scene)));
 		I (OFS_RETURN) = qc::VR_DL_Name (G->dl_scene).id ();
 		bi::sprintf (qstr::g_s_gibbed, G->dl_scene, F (OFS_RETURN));
-		qc::VR_Test_Check (G->TRUE_, game::Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (1.0f, game::Str (QI (F (OFS_RETURN))));
 		// dl_m = world;
 		G->dl_m = G->world;
 		// return;
@@ -658,7 +659,7 @@ void VR_DeadLeap_Frame ()
 	if (((G->dl_scene >= 12.0f) && t1) && G->time > (G->dl_t0 + 2.0f))
 	{
 		// dl_poked = TRUE;
-		G->dl_poked = G->TRUE_;
+		G->dl_poked = 1.0f;
 		// VR_DL_Poke();
 		qc::VR_DL_Poke ();
 	}
@@ -704,7 +705,7 @@ void VR_DeadLeap_Frame ()
 		G->dl_far = qbi::max_ (G->dl_far, qbi::vlen (E (G->dl_m)->origin - G->dl_settled));
 	}
 	// if(time < dl_t0 + VR_DL_WATCH)
-	if (G->time < (G->dl_t0 + G->AID_LAVA_NAILS_))
+	if (G->time < (G->dl_t0 + qk::VR_DL_WATCH))
 	{
 		// return;
 		QCPP_LEAVE ();
@@ -712,7 +713,7 @@ void VR_DeadLeap_Frame ()
 	}
 	// float pass = ((dl_ai == 0) && (dl_touch == 0) && (dl_far <= VR_DL_FAR) && (dl_m.health <= 0));
 	t0 = (G->dl_ai == 0.0f) && (G->dl_touch == 0.0f);
-	t1 = G->dl_far <= G->QVR_VRBITS0_OFFHAND_RELOADING_;
+	t1 = G->dl_far <= qk::VR_DL_FAR;
 	pass = (t0 && t1) && E (G->dl_m)->health <= 0.0f;
 	// string state = sprintf("health %g, frame %g, ragdoll %g, corpse %g, solid %g", dl_m.health, dl_m.frame, isragdoll(dl_m),
 	bi::isragdoll (G->dl_m);
@@ -744,15 +745,13 @@ void VR_DeadLeap_Start (float xAsk)
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// p.flags = p.flags | FL_NOTARGET | FL_GODMODE;
-	Ent (p).set (&qfields::flags,
-	             (float)((int)(float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_) |
-	                     (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)(float)((int)E (p)->flags | (int)qk::FL_NOTARGET) | (int)qk::FL_GODMODE));
 	// dl_ask = xAsk;
 	G->dl_ask = xAsk;
 	// dl_scene = 0;
 	G->dl_scene = 0.0f;
 	// VR_Test_BeginFlags("deadleap", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::deadleap, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::deadleap, qk::VR_TEST_LOUD);
 	// dl_m = world;
 	G->dl_m = G->world;
 	// };

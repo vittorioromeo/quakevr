@@ -18,27 +18,9 @@ struct qgv_copper_cu_m_zombie
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[549];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[1];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[6];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[2];
-	float FL_FORCEGRABBABLE_; // 632
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[10];
-	float CONTENT_SOLID_; // 649
-	int _650[2];
-	float CONTENT_LAVA_; // 652
-	float CONTENT_SKY_; // 653
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[47068];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	int _47727[7];

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -136,7 +137,7 @@ void VR_AGAIT_Setup (float c)
 	if (c <= 6.0f)
 	{
 		// vr_agait_kind = VR_AGAIT_REACT;
-		G->vr_agait_kind = G->cVR_OffHand;
+		G->vr_agait_kind = qk::VR_AGAIT_REACT;
 		// if(c == 0) { vr_agait_name = "reaction 1 (Normal)"; }
 		if (c == 0.0f)
 		{
@@ -184,7 +185,7 @@ void VR_AGAIT_Setup (float c)
 	else if (c <= 12.0f)
 	{
 		// vr_agait_kind = VR_AGAIT_AIM;
-		G->vr_agait_kind = G->TRUE_;
+		G->vr_agait_kind = qk::VR_AGAIT_AIM;
 		// if(c == 7) { vr_agait_name = "accuracy 1"; }
 		if (c == 7.0f)
 		{
@@ -228,7 +229,7 @@ void VR_AGAIT_Setup (float c)
 	else if (c <= 16.0f)
 	{
 		// vr_agait_kind = VR_AGAIT_PRESS;
-		G->vr_agait_kind = G->VR_ATT_DAGGER_;
+		G->vr_agait_kind = qk::VR_AGAIT_PRESS;
 		// if(c == 13) { vr_agait_name = "aggressiveness 1"; }
 		if (c == 13.0f)
 		{
@@ -282,7 +283,7 @@ void VR_AGAIT_Setup (float c)
 	}
 	else
 	{
-		G->vr_agait_kind = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		G->vr_agait_kind = qk::VR_AGAIT_SEEK;
 		// vr_agait_wid = -1;
 		G->vr_agait_wid = -1.0f;
 		// if(c == 20) { vr_agait_name = "weapon search 384"; }
@@ -339,7 +340,7 @@ void VR_AGAIT_Setup (float c)
 	// cvar_set("vr_agrunt_rearm_punch", ftos(punch));
 	bi::cvar_set (qstr::vr_agrunt_rearm_punch, Str (QI (bi::ftos (punch).bits ())));
 	// cvar_set("vr_agrunt_range", vr_agait_kind == VR_AGAIT_AIM ? "0" : "1"); // (the aim: it comes straight on, in sight)
-	if (G->vr_agait_kind == G->TRUE_)
+	if (G->vr_agait_kind == qk::VR_AGAIT_AIM)
 	{
 		ternary = qstr::n0.id ();
 	}
@@ -386,7 +387,7 @@ void VR_AGAIT_Table (Ent self)
 	float ok, imp, sk, t0, t1, t2;
 	int row;
 	// float ok = TRUE;
-	ok = G->TRUE_;
+	ok = 1.0f;
 	// for(imp = 1; imp >= 0; imp = imp - 1)
 	imp = 1.0f;
 	for (;;)
@@ -459,7 +460,7 @@ void VR_AGAIT_Table (Ent self)
 			if (t0 && t1)
 			{
 				// ok = FALSE;
-				ok = G->cVR_OffHand;
+				ok = 0.0f;
 			}
 			// }
 			sk = sk + 1.0f;
@@ -500,24 +501,24 @@ void VR_AGAIT_Begin ()
 	// p.v_angle_y = vr_agait_yaw0;
 	QSETF (p, fld::v_angle_y, 746089, G->vr_agait_yaw0);
 	// p.fixangle = TRUE;
-	Ent (p).set (&qfields::fixangle, G->TRUE_);
+	Ent (p).set (&qfields::fixangle, 1.0f);
 	// VR_AGAIT_Setup(vr_agait_case);
 	qc::VR_AGAIT_Setup (G->vr_agait_case);
 	// float dist = (vr_agait_kind == VR_AGAIT_REACT) ? 260 : (vr_agait_kind == VR_AGAIT_PRESS) ? 400 :
-	if (G->vr_agait_kind == G->cVR_OffHand)
+	if (G->vr_agait_kind == qk::VR_AGAIT_REACT)
 	{
 		ternary = 260.0f;
 	}
 	else
 	{
-		if (G->vr_agait_kind == G->VR_ATT_DAGGER_)
+		if (G->vr_agait_kind == qk::VR_AGAIT_PRESS)
 		{
 			ternary_77502 = 400.0f;
 			// (vr_agait_kind == VR_AGAIT_AIM) ? 300 : (vr_agait_kind == VR_AGAIT_BACK) ? 150 : 160;
 		}
 		else
 		{
-			if (G->vr_agait_kind == G->TRUE_)
+			if (G->vr_agait_kind == qk::VR_AGAIT_AIM)
 			{
 				ternary_77503 = 300.0f;
 			}
@@ -539,7 +540,7 @@ void VR_AGAIT_Begin ()
 	}
 	dist = ternary;
 	// if(vr_agait_kind == VR_AGAIT_SEEK && !vr_agait_lying)
-	if ((G->vr_agait_kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && QCPP_ENOT (G->vr_agait_lying))
+	if ((G->vr_agait_kind == qk::VR_AGAIT_SEEK) && QCPP_ENOT (G->vr_agait_lying))
 	{
 		// entity src = VR_AGT_Spawn(WID_SHOTGUN, 300);
 		src = qc::VR_AGT_Spawn (4.0f, 300.0f).ofs ();
@@ -751,19 +752,19 @@ void VR_AGAIT_Frame ()
 	// float done = !alive;
 	done = !alive;
 	// if(vr_agait_kind == VR_AGAIT_REACT) { done = (done || (shots > 0) || (t > 6)); }
-	if (G->vr_agait_kind == G->cVR_OffHand)
+	if (G->vr_agait_kind == qk::VR_AGAIT_REACT)
 	{
 		t1 = t > 6.0f;
 		done = (done || (shots > 0.0f)) || t1;
 		// else if(vr_agait_kind == VR_AGAIT_AIM) { done = (done || (shots >= VR_AGAIT_AIM_SHOTS) || (t > 90)); }
 	}
-	else if (G->vr_agait_kind == G->TRUE_)
+	else if (G->vr_agait_kind == qk::VR_AGAIT_AIM)
 	{
 		t1 = t > 90.0f;
-		done = (done || (shots >= G->IID_NAILS_)) || t1;
+		done = (done || (shots >= qk::VR_AGAIT_AIM_SHOTS)) || t1;
 		// else if(vr_agait_kind == VR_AGAIT_PRESS) { done = (done || (t >= 8)); }
 	}
-	else if (G->vr_agait_kind == G->VR_ATT_DAGGER_)
+	else if (G->vr_agait_kind == qk::VR_AGAIT_PRESS)
 	{
 		done = done || (t >= 8.0f);
 		// else if(vr_agait_kind == VR_AGAIT_BACK) { done = (done || (t >= 5)); }
@@ -791,9 +792,9 @@ void VR_AGAIT_Frame ()
 	// string s = strcat("ai: ", vr_agait_name);
 	s = bi::strcat (qstr::ai, G->vr_agait_name).id ();
 	// float ok = TRUE;
-	ok = G->TRUE_;
+	ok = 1.0f;
 	// if(vr_agait_kind == VR_AGAIT_REACT)
-	if (G->vr_agait_kind == G->cVR_OffHand)
+	if (G->vr_agait_kind == qk::VR_AGAIT_REACT)
 	{
 		// vr_agait_val[c] = vr_agait_first;
 		game::ref (G->vr_agait_val, c) = G->vr_agait_first;
@@ -816,7 +817,7 @@ void VR_AGAIT_Frame ()
 		ok = t0 && t1;
 		// else if(vr_agait_kind == VR_AGAIT_AIM)
 	}
-	else if (G->vr_agait_kind == G->TRUE_)
+	else if (G->vr_agait_kind == qk::VR_AGAIT_AIM)
 	{
 		// float aim = vr_agait_aim_sum / max(1, vr_agait_aim_n);
 		aim = G->vr_agait_aim_sum / qbi::max_ (1.0f, G->vr_agait_aim_n);
@@ -844,7 +845,7 @@ void VR_AGAIT_Frame ()
 		bi::sprintf (qstr::g_shots_in_1f_s_s, shots, t, ternary_77516, aim, dev, G->vr_agait_hits);
 		s = bi::strcat (Str (s), Str (QI (F (OFS_RETURN)))).id ();
 		// ok = (shots >= VR_AGAIT_AIM_SHOTS || vr_agait_native);
-		ok = (shots >= G->IID_NAILS_) || G->vr_agait_native;
+		ok = (shots >= qk::VR_AGAIT_AIM_SHOTS) || G->vr_agait_native;
 		// if(c == 8) { ok = (ok && vr_agait_val[8] < 0.7 * vr_agait_val[7]); }
 		if (c == 8.0f)
 		{
@@ -882,7 +883,7 @@ void VR_AGAIT_Frame ()
 		}
 		// else if(vr_agait_kind == VR_AGAIT_PRESS)
 	}
-	else if (G->vr_agait_kind == G->VR_ATT_DAGGER_)
+	else if (G->vr_agait_kind == qk::VR_AGAIT_PRESS)
 	{
 		// vr_agait_val[c] = mean;
 		game::ref (G->vr_agait_val, c) = mean;
@@ -971,7 +972,7 @@ void VR_AGAIT_Frame ()
 	// vr_agt_step = 1;
 	G->vr_agt_step = 1.0f;
 	// if(vr_agait_case >= VR_AGAIT_N || rint(cvar_hget(cvarh_scratch1)) > 0)
-	if (G->vr_agait_case >= G->IID_ROCKETS_ || qbi::rint (qbi::cvar_hget (G->cvarh_scratch1)) > 0.0f)
+	if (G->vr_agait_case >= qk::VR_AGAIT_N || qbi::rint (qbi::cvar_hget (G->cvarh_scratch1)) > 0.0f)
 	{
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
@@ -1014,7 +1015,7 @@ void VR_AGLT_Frame ()
 		// g = vr_agt_grunt;
 		g_ = G->vr_agt_grunt.ofs ();
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// vr_aglt_phase = 0;
 		G->vr_aglt_phase = 0.0f;
 		// vr_aglt_t0 = time;
@@ -1036,7 +1037,7 @@ void VR_AGLT_Frame ()
 	if (G->vr_agt_step == 1.0f)
 	{
 		// if(!(g.flags & FL_ONGROUND) && time - vr_aglt_t0 < 2)
-		t0 = !(float)((int)E (g_)->flags & (int)G->FL_ONGROUND_);
+		t0 = !(float)((int)E (g_)->flags & (int)qk::FL_ONGROUND);
 		if (QI (t0))
 		{
 			t1 = QI ((G->time - G->vr_aglt_t0) < 2.0f);
@@ -1071,7 +1072,7 @@ void VR_AGLT_Frame ()
 	if (G->vr_agt_step == 3.0f)
 	{
 		// p.flags = p.flags - (p.flags & FL_NOTARGET);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 		Ent (p).set (&qfields::flags, t0);
 		// "aglean lines; the turn's verdict: aglean twist):", vr_aglt_phase, cvar_hget(cvarh_vr_agrunt_strafe_lean),
 		// cvar_hget(cvarh_vr_agrunt_strafe_turn)), g != world);
@@ -1141,7 +1142,7 @@ void VR_AGLT_Frame ()
 		bi::localcmd (qstr::screenshot_nl);
 	}
 	// if(t < VR_AGLT_SECS)
-	if (t < G->VR_MELEE_GUN_LAND_)
+	if (t < qk::VR_AGLT_SECS)
 	{
 		// return;
 		return;
@@ -1153,7 +1154,7 @@ void VR_AGLT_Frame ()
 	// vr_aglt_t0 = time;
 	G->vr_aglt_t0 = G->time;
 	// if(vr_aglt_phase < VR_AGLT_PHASES)
-	if (G->vr_aglt_phase < G->AID_PLASMA_)
+	if (G->vr_aglt_phase < qk::VR_AGLT_PHASES)
 	{
 		// return;
 		return;

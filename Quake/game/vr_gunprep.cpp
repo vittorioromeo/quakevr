@@ -1,6 +1,7 @@
 // vr_gunprep.cpp -- the game code of QuakeC's vr_gunprep.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "gview/vr_gunprep.h"
@@ -102,7 +103,7 @@ void VR_GunPrep_Wid (float wid)
 		return;
 	}
 	// vr_gp_seen[wid] = TRUE;
-	game::ref (G->vr_gp_seen, wid) = G->TRUE_;
+	game::ref (G->vr_gp_seen, wid) = 1.0f;
 	// vr_gp_order[vr_gp_n] = wid;
 	game::ref (G->vr_gp_order, G->vr_gp_n) = wid;
 	// vr_gp_n = vr_gp_n + 1;
@@ -347,37 +348,37 @@ float VR_GunPrep_Collect ()
 			else if (QCPP_SEQ (c, qstr::backpack))
 			{
 				// if(e.items & IT_SHOTGUN)          { VR_GunPrep_Wid(WID_SHOTGUN); }
-				if ((float)((int)E (e)->items & (int)G->TRUE_) != 0.0f)
+				if ((float)((int)E (e)->items & (int)qk::IT_SHOTGUN) != 0.0f)
 				{
 					qc::VR_GunPrep_Wid (4.0f);
 				}
 				// if(e.items & IT_SUPER_SHOTGUN)    { VR_GunPrep_Wid(WID_SUPER_SHOTGUN); }
-				if ((float)((int)E (e)->items & (int)G->VR_ATT_DAGGER_) != 0.0f)
+				if ((float)((int)E (e)->items & (int)qk::IT_SUPER_SHOTGUN) != 0.0f)
 				{
 					qc::VR_GunPrep_Wid (5.0f);
 				}
 				// if(e.items & IT_NAILGUN)          { VR_GunPrep_Wid(WID_NAILGUN); }
-				if ((float)((int)E (e)->items & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+				if ((float)((int)E (e)->items & (int)qk::IT_NAILGUN) != 0.0f)
 				{
 					qc::VR_GunPrep_Wid (6.0f);
 				}
 				// if(e.items & IT_SUPER_NAILGUN)    { VR_GunPrep_Wid(WID_SUPER_NAILGUN); }
-				if ((float)((int)E (e)->items & (int)G->FL_CLIENT_) != 0.0f)
+				if ((float)((int)E (e)->items & (int)qk::IT_SUPER_NAILGUN) != 0.0f)
 				{
 					qc::VR_GunPrep_Wid (7.0f);
 				}
 				// if(e.items & IT_GRENADE_LAUNCHER) { VR_GunPrep_Wid(WID_GRENADE_LAUNCHER); }
-				if ((float)((int)E (e)->items & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+				if ((float)((int)E (e)->items & (int)qk::IT_GRENADE_LAUNCHER) != 0.0f)
 				{
 					qc::VR_GunPrep_Wid (8.0f);
 				}
 				// if(e.items & IT_ROCKET_LAUNCHER)  { VR_GunPrep_Wid(WID_ROCKET_LAUNCHER); }
-				if ((float)((int)E (e)->items & (int)G->FL_MONSTER_) != 0.0f)
+				if ((float)((int)E (e)->items & (int)qk::IT_ROCKET_LAUNCHER) != 0.0f)
 				{
 					qc::VR_GunPrep_Wid (10.0f);
 				}
 				// if(e.items & IT_LIGHTNING)        { VR_GunPrep_Wid(WID_LIGHTNING); }
-				if ((float)((int)E (e)->items & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+				if ((float)((int)E (e)->items & (int)qk::IT_LIGHTNING) != 0.0f)
 				{
 					qc::VR_GunPrep_Wid (11.0f);
 				}
@@ -429,7 +430,7 @@ Str VR_GunPrep_Model (float k)
 	t1 = game::at (G->vr_gp_order, h);
 	if ((k - (h * 2.0f)) != 0.0f)
 	{
-		ternary = G->TRUE_;
+		ternary = qk::QVR_WPNFLAG_USE_SECONDARY_AMMO;
 	}
 	else
 	{

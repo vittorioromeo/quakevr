@@ -1,6 +1,7 @@
 // ad_breakable.cpp -- the game code of QuakeC's ad/ad_breakable.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_triggers.h"
@@ -151,7 +152,7 @@ void ad_breakable_checkfloor (Ent self)
 	if (self->ad_pain_finished > G->time)
 	{
 		// ad_ent_floorcheck(self, ad_FLOOR_TRACE_BREAK);
-		qc::ad_ent_floorcheck (self, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		qc::ad_ent_floorcheck (self, qk::ad_FLOOR_TRACE_BREAK);
 		// self.think = ad_breakable_checkfloor;
 		self.set (&qfields::think, G->ad_breakable_checkfloor);
 		// self.nextthink = time + 0.1;
@@ -233,17 +234,17 @@ void ad_breakable_touch ()
 		return;
 	}
 	// if (other.ad_classtype == ad_CT_FUNCBREAKOBJ) return; // Ignore other breakables
-	if (E (G->other)->ad_classtype == G->ad_CT_FUNCBREAKOBJ)
+	if (E (G->other)->ad_classtype == qk::ad_CT_FUNCBREAKOBJ)
 	{
 		return;
 	}
 	// if (other.solid == ad_SOLID_TRIGGER) return;  // Ignore trigger fields
-	if (E (G->other)->solid == G->TRUE_)
+	if (E (G->other)->solid == qk::SOLID_TRIGGER)
 	{
 		return;
 	}
 	// self.wait = ad_TRUE; // No more particles
-	game::self ().set (&qfields::wait, G->TRUE_);
+	game::self ().set (&qfields::wait, 1.0f);
 	// if (self.count < 1) {
 	if (E (G->self)->count < 1.0f)
 	{
@@ -257,17 +258,17 @@ void ad_breakable_touch ()
 		return;
 	}
 	// if (self.owner.spawnflags & ad_BREAK_DAMAGE) {
-	if ((float)((int)E (E (G->self)->owner)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)E (E (G->self)->owner)->spawnflags & (int)qk::ad_BREAK_DAMAGE) != 0.0f)
 	{
 		// if (other.takedamage) {
 		if (E (G->other)->takedamage != 0.0f)
 		{
 			// if ( other.flags & ad_FL_MONSTER && self.owner.spawnflags & ad_BREAK_NOMONSTER ) {}
-			t0 = (float)((int)E (G->other)->flags & (int)G->FL_MONSTER_);
+			t0 = (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
 			t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
-				t1 = (float)((int)E (E (G->self)->owner)->spawnflags & (int)G->FL_MONSTER_);
+				t1 = (float)((int)E (E (G->self)->owner)->spawnflags & (int)qk::ad_BREAK_NOMONSTER);
 			}
 			if (t0 && t1)
 			{
@@ -275,14 +276,14 @@ void ad_breakable_touch ()
 			}
 			else
 			{
-				qc::ad_T_Damage (G->other, G->self, G->self, E (E (G->self)->owner)->dmg, G->TRUE_);
+				qc::ad_T_Damage (G->other, G->self, G->self, E (E (G->self)->owner)->dmg, qk::ad_DAMARMOR);
 				// self.count = self.count - 1;
 			}
 		}
 	}
 	game::self ().set (&qfields::count, E (G->self)->count - 1.0f);
 	// if (!(self.owner.spawnflags & ad_BREAK_NOSOUND)) {
-	if (!QI ((float)((int)E (E (G->self)->owner)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)))
+	if (!QI ((float)((int)E (E (G->self)->owner)->spawnflags & (int)qk::ad_BREAK_NOSOUND)))
 	{
 		// self.lip = random()*self.owner.ad_brkimpqty;
 		F (OFS_RETURN) = qbi::random ();
@@ -290,26 +291,26 @@ void ad_breakable_touch ()
 		// if (self.lip < 1) sound(self, ad_CHAN_VOICE, self.owner.noise1, 1, ad_ATTN_BREAK);
 		if (E (G->self)->lip < 1.0f)
 		{
-			qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (E (G->self)->owner)->noise1.bits ())), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (E (G->self)->owner)->noise1.bits ())), 1.0f, qk::ad_ATTN_BREAK);
 			// };
 			return;
 		}
 		// else if (self.lip < 2) sound(self, ad_CHAN_VOICE, self.owner.noise2, 1, ad_ATTN_BREAK);
 		if (E (G->self)->lip < 2.0f)
 		{
-			qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (E (G->self)->owner)->noise2.bits ())), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (E (G->self)->owner)->noise2.bits ())), 1.0f, qk::ad_ATTN_BREAK);
 			// };
 			return;
 		}
 		// else if (self.lip < 3) sound(self, ad_CHAN_VOICE, self.owner.noise3, 1, ad_ATTN_BREAK);
 		if (E (G->self)->lip < 3.0f)
 		{
-			qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (E (G->self)->owner)->noise3.bits ())), 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (E (G->self)->owner)->noise3.bits ())), 1.0f, qk::ad_ATTN_BREAK);
 			// };
 			return;
 		}
 		// else sound(self, ad_CHAN_VOICE, self.owner.noise4, 1, ad_ATTN_BREAK);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (E (G->self)->owner)->noise4.bits ())), 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (E (G->self)->owner)->noise4.bits ())), 1.0f, qk::ad_ATTN_BREAK);
 	}
 	// };
 }
@@ -324,7 +325,7 @@ void ad_funcbreakable_delayexplode ()
 	                       Ent (QI (E (G->self)->ad_attachment.bits ())),
 	                       E (G->self)->dmg,
 	                       Ent (QI (E (G->self)->ad_attachment.bits ())),
-	                       G->FL_CLIENT_);
+	                       qk::ad_DAMAGEALL);
 	// };
 }
 
@@ -339,7 +340,7 @@ void ad_funcbreakable_use ()
 	glm::vec3 ad_rorg = QV (77120); // (read before written on a path: the VM's slot)
 	glm::vec3 ad_dirvec, ad_gvel, ad_dirorg, v0;
 	// if (self.waitmin == ad_TRUE) return; // Trigger once block
-	if (self->waitmin == G->TRUE_)
+	if (self->waitmin == 1.0f)
 	{
 		return;
 	}
@@ -349,16 +350,16 @@ void ad_funcbreakable_use ()
 		return;
 	}
 	// if (!(self.spawnflags & ad_BREAK_SILENT))
-	if (!QI ((float)((int)self->spawnflags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_BREAK_SILENT)))
 	{
 		// sound (self.ad_attachment, ad_CHAN_BODY, self.noise, 1, ad_ATTN_NORM);
-		qc::sound (self->ad_attachment, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (self->ad_attachment, qk::CHAN_BODY, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// if (self.ad_classtype == ad_CT_FUNCBREAK) {
-	if (self->ad_classtype == G->ad_CT_FUNCBREAK)
+	if (self->ad_classtype == qk::ad_CT_FUNCBREAK)
 	{
 		// self.waitmin = ad_TRUE;   // Only fire breakable ONCE
-		self.set (&qfields::waitmin, G->TRUE_);
+		self.set (&qfields::waitmin, 1.0f);
 		// self.use = ad_SUB_Null;   // No more triggers
 		self.set (&qfields::use, G->ad_SUB_Null);
 		// self.takedamage = ad_DAMAGE_NO; // No more pain/damage
@@ -376,13 +377,13 @@ void ad_funcbreakable_use ()
 		self.set (&qfields::oldorigin, v0);
 		// else if (self.ad_classtype == ad_CT_FUNCBREAKMDL) {
 	}
-	else if (self->ad_classtype == G->ad_CT_FUNCBREAKMDL)
+	else if (self->ad_classtype == qk::ad_CT_FUNCBREAKMDL)
 	{
 		// if (self.ad_brkpuff) {
 		if (self->ad_brkpuff != 0.0f)
 		{
 			// ad_SpawnExplosion(ad_EXPLODE_BURST_SMOKE, self.origin, "");
-			qc::ad_SpawnExplosion (G->IID_EARTHQUAKE_, self->origin, qstr::empty);
+			qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, self->origin, qstr::empty);
 			// if (random() > 0.5) ad_SpawnProjectileSmoke(self.origin, 200, 50, 250);
 			t0 = qbi::random () > 0.5f;
 			if (QI (t0))
@@ -393,7 +394,7 @@ void ad_funcbreakable_use ()
 		}
 		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->target));
 		// if (self.ad_movetarget.flags & ad_FL_MONSTER) {
-		if ((float)((int)E (self->ad_movetarget)->flags & (int)G->FL_MONSTER_) != 0.0f)
+		if ((float)((int)E (self->ad_movetarget)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
 			// if (self.ad_jumpsquash) {
 			if (self->ad_jumpsquash != 0.0f)
@@ -406,12 +407,12 @@ void ad_funcbreakable_use ()
 			}
 			else
 			{
-				ad_bbox_over = G->cVR_OffHand;
+				ad_bbox_over = 0.0f;
 				// if (self.ad_movetarget.ad_bbmins_x < self.ad_bbmins_x) ad_bbox_over = ad_TRUE;
 				t4 = QI (self->ad_bbmins.x);
 				if (E (self->ad_movetarget)->ad_bbmins.x < QF (t4))
 				{
-					ad_bbox_over = G->TRUE_;
+					ad_bbox_over = 1.0f;
 					// else if (self.ad_movetarget.ad_bbmins_y < self.ad_bbmins_y) ad_bbox_over = ad_TRUE;
 				}
 				else
@@ -419,7 +420,7 @@ void ad_funcbreakable_use ()
 					t4 = QI (self->ad_bbmins.y);
 					if (E (self->ad_movetarget)->ad_bbmins.y < QF (t4))
 					{
-						ad_bbox_over = G->TRUE_;
+						ad_bbox_over = 1.0f;
 						// else if (self.ad_movetarget.ad_bbmaxs_x > self.ad_bbmaxs_x) ad_bbox_over = ad_TRUE;
 					}
 					else
@@ -427,7 +428,7 @@ void ad_funcbreakable_use ()
 						t4 = QI (self->ad_bbmaxs.x);
 						if (E (self->ad_movetarget)->ad_bbmaxs.x > QF (t4))
 						{
-							ad_bbox_over = G->TRUE_;
+							ad_bbox_over = 1.0f;
 							// else if (self.ad_movetarget.ad_bbmaxs_y > self.ad_bbmaxs_y) ad_bbox_over = ad_TRUE;
 						}
 						else
@@ -435,16 +436,16 @@ void ad_funcbreakable_use ()
 							t4 = QI (self->ad_bbmaxs.y);
 							if (E (self->ad_movetarget)->ad_bbmaxs.y > QF (t4))
 							{
-								ad_bbox_over = G->TRUE_;
+								ad_bbox_over = 1.0f;
 							}
 							// if (ad_bbox_over == ad_FALSE) self.ad_movetarget.ad_nospawndamage = ad_TRUE;
 						}
 					}
 				}
-				if (ad_bbox_over == G->cVR_OffHand)
+				if (ad_bbox_over == 0.0f)
 				{
 					t4 = QCPP_ADDRESS (self->ad_movetarget, fld::ad_nospawndamage, 455381);
-					QCPP_STOREP (t4, QI (G->TRUE_));
+					QCPP_STOREP (t4, QI (1.0f));
 					// else {
 					// dprint ("\b[SPAWN]\b "); dprint (self.ad_movetarget.classname);
 				}
@@ -458,12 +459,12 @@ void ad_funcbreakable_use ()
 					// dprint (" larger than breakable!\n");
 					bi::dprint (qstr::larger_than_breakable_nl);
 					// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-					qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+					qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 					// self.waitmin = ad_TRUE;   // Only fire breakable ONCE
 				}
 			}
 		}
-		self.set (&qfields::waitmin, G->TRUE_);
+		self.set (&qfields::waitmin, 1.0f);
 		// self.use = ad_SUB_Null;   // No more triggers
 		self.set (&qfields::use, G->ad_SUB_Null);
 		// self.takedamage = ad_DAMAGE_NO; // No more pain/damage
@@ -489,7 +490,7 @@ void ad_funcbreakable_use ()
 	if (QI (QCPP_SNE (self->target, qstr::empty)))
 	{
 		// if (self.ad_activate.flags & ad_FL_CLIENT) ad_activator = self.ad_activate;
-		if ((float)((int)E (self->ad_activate)->flags & (int)G->FL_CLIENT_) != 0.0f)
+		if ((float)((int)E (self->ad_activate)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
 			G->ad_activator = self->ad_activate;
 		}
@@ -499,7 +500,7 @@ void ad_funcbreakable_use ()
 	// ad_clear_trigstrs(self);
 	qc::ad_clear_trigstrs (G->self);
 	// if (self.spawnflags & ad_BREAK_MOVEDIR) { ad_dirvec = self.movedir; }
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_BREAK_MOVEDIR) != 0.0f)
 	{
 		ad_dirvec = self->movedir;
 		// else if (!self.ad_activate) ad_dirvec = '0 0 1';
@@ -558,7 +559,7 @@ void ad_funcbreakable_use ()
 			if (!(ad_content_loop > 0.0f))
 				break;
 			// if (self.ad_classtype == ad_CT_FUNCBREAK) {
-			if (self->ad_classtype == G->ad_CT_FUNCBREAK)
+			if (self->ad_classtype == qk::ad_CT_FUNCBREAK)
 			{
 				// ad_rorg_x = self.oldorigin_x + random()*self.size_x;
 				t0 = self->oldorigin.x;
@@ -592,7 +593,7 @@ void ad_funcbreakable_use ()
 			}
 			ad_content_flag = bi::pointcontents (ad_rorg);
 			// if (ad_content_flag != ad_CONTENT_SOLID && ad_content_flag != ad_CONTENT_SKY) ad_content_loop = -1;
-			if ((ad_content_flag != G->CONTENT_SOLID_) && (ad_content_flag != G->CONTENT_SKY_))
+			if ((ad_content_flag != qk::CONTENT_SOLID) && (ad_content_flag != qk::CONTENT_SKY))
 			{
 				ad_content_loop = -1.0f;
 				// else ad_content_loop = ad_content_loop - 1;
@@ -609,9 +610,9 @@ void ad_funcbreakable_use ()
 			// ad_newmis.classname = "rubble";
 			G->ad_newmis.set (&qfields::classname, qstr::rubble);
 			// ad_newmis.ad_classtype = ad_CT_FUNCBREAKOBJ;
-			G->ad_newmis.set (&qfields::ad_classtype, G->ad_CT_FUNCBREAKOBJ);
+			G->ad_newmis.set (&qfields::ad_classtype, qk::ad_CT_FUNCBREAKOBJ);
 			// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
-			G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
+			G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 			// ad_newmis.owner = self;
 			G->ad_newmis.set (&qfields::owner, G->self);
 			// self.lip = random()*self.ad_brkobjqty;
@@ -640,27 +641,27 @@ void ad_funcbreakable_use ()
 			}
 			bi::setorigin (G->ad_newmis, ad_rorg);
 			// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-			bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+			bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 			// if (self.ad_classtype == ad_CT_FUNCBREAKMDL) ad_newmis.skin = self.ad_exactskin;
-			if (self->ad_classtype == G->ad_CT_FUNCBREAKMDL)
+			if (self->ad_classtype == qk::ad_CT_FUNCBREAKMDL)
 			{
 				G->ad_newmis.set (&qfields::skin, self->ad_exactskin);
 			}
 			// ad_newmis.movetype = ad_MOVETYPE_BOUNCE;
-			G->ad_newmis.set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+			G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 			// ad_newmis.solid = ad_SOLID_BBOX;
-			G->ad_newmis.set (&qfields::solid, G->VR_ATT_DAGGER_);
+			G->ad_newmis.set (&qfields::solid, qk::SOLID_BBOX);
 			// if (!(self.spawnflags & ad_BREAK_NOROTATE)) ad_newmis.angles_y = random() * 360;
-			if (!QI ((float)((int)self->spawnflags & (int)G->VR_HANDGUARD_MAIN_)))
+			if (!QI ((float)((int)self->spawnflags & (int)qk::ad_BREAK_NOROTATE)))
 			{
 				t0 = qbi::random () * 360.0f;
 				QSETF (G->ad_newmis, fld::angles_y, 455593, t0);
 			}
 			// ad_newmis.avelocity = ad_vecrand(0,self.ad_brkavel,ad_TRUE);
-			QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, self->ad_brkavel, G->TRUE_));
+			QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, self->ad_brkavel, 1.0f));
 			QSETV3 (G->ad_newmis, fld::avelocity, 455599, QV (OFS_RETURN));
 			// if (self.spawnflags & ad_BREAK_MOVEDIR && self.movedir_y < 0) {
-			t0 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+			t0 = (float)((int)self->spawnflags & (int)qk::ad_BREAK_MOVEDIR);
 			t4 = QI (t0 != 0.0f);
 			if (t4)
 			{
@@ -758,12 +759,12 @@ void ad_funcbreakable_use ()
 		return;
 	}
 	// setsize(self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// if (self.spawnflags & ad_BREAK_EXPLOSION) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_BREAK_EXPLOSION) != 0.0f)
 	{
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
 		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment.origin_x);
@@ -773,7 +774,7 @@ void ad_funcbreakable_use ()
 		// WriteCoord (ad_MSG_BROADCAST, self.ad_attachment.origin_z);
 		qc::WriteCoord (to::everyoneLossy (), E (self->ad_attachment)->origin.z);
 		// ad_SpawnExplosion(ad_EXPLODE_SMALL, self.ad_attachment.origin, ad_SOUND_REXP3);
-		qc::ad_SpawnExplosion (G->TRUE_, E (self->ad_attachment)->origin, game::Str (G->ad_SOUND_REXP3));
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (self->ad_attachment)->origin, game::Str (G->ad_SOUND_REXP3));
 		// ad_entity_hide(self);
 		qc::ad_entity_hide (G->self);
 	}
@@ -794,12 +795,12 @@ void ad_funcbreakable_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_funcbreakable_touch);
 	// if (!(other.flags & ad_FL_MONSTER)) return;
-	if (!QI ((float)((int)E (G->other)->flags & (int)G->FL_MONSTER_)))
+	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_MONSTER)))
 	{
 		return;
 	}
 	// if (other.flags & ad_FL_ONGROUND) return;
-	if ((float)((int)E (G->other)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+	if ((float)((int)E (G->other)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
 		return;
 	}
@@ -824,7 +825,7 @@ void ad_funcbreakable_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float a
 	float t0, t1;
 	glm::vec3 ad_vel, v0;
 	// if (ad_inflictor.ad_classtype == ad_CT_PROJ_GL) return;
-	if (E (ad_inflictor)->ad_classtype == G->VR_EF_HEALTH_)
+	if (E (ad_inflictor)->ad_classtype == qk::ad_CT_PROJ_GL)
 	{
 		return;
 	}
@@ -834,7 +835,7 @@ void ad_funcbreakable_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float a
 		return;
 	}
 	// if (ad_inflictor.flags & ad_FL_CLIENT && self.ad_brktrignoplayer != 0) return;
-	t0 = (float)((int)E (ad_inflictor)->flags & (int)G->FL_CLIENT_);
+	t0 = (float)((int)E (ad_inflictor)->flags & (int)qk::FL_CLIENT);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -845,7 +846,7 @@ void ad_funcbreakable_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, float a
 		return;
 	}
 	// if (ad_attacker.flags & ad_FL_CLIENT && self.ad_brktrignoplayer != 0) return;
-	t0 = (float)((int)E (ad_attacker)->flags & (int)G->FL_CLIENT_);
+	t0 = (float)((int)E (ad_attacker)->flags & (int)qk::FL_CLIENT);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -885,12 +886,12 @@ void ad_funcbreakable_death ()
 	const Ent self = game::self ();
 	float t0, t1;
 	// if (self.spawnflags & ad_BREAK_NOSHOOT) return;
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_BREAK_NOSHOOT) != 0.0f)
 	{
 		return;
 	}
 	// else if (self.ad_activate.flags & ad_FL_CLIENT && self.ad_brktrignoplayer != 0) return;
-	t0 = (float)((int)E (self->ad_activate)->flags & (int)G->FL_CLIENT_);
+	t0 = (float)((int)E (self->ad_activate)->flags & (int)qk::FL_CLIENT);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -916,7 +917,7 @@ void ad_breakable_cache (Ent self)
 	t0 = self->style > 0.0f;
 	if (QI (t0))
 	{
-		t1 = self->style < G->MOVETYPE_BOUNCE_;
+		t1 = self->style < qk::ad_BTYPE_CUSTOM;
 	}
 	if (t0 && t1)
 	{
@@ -945,13 +946,13 @@ void ad_breakable_cache (Ent self)
 		return;
 		// if (self.ad_brksound < ad_BTYPE_ROCK || self.ad_brksound > ad_BTYPE_CUSTOM)
 	}
-	if (self->ad_brksound < G->TRUE_ || self->ad_brksound > G->MOVETYPE_BOUNCE_)
+	if (self->ad_brksound < qk::ad_BTYPE_ROCK || self->ad_brksound > qk::ad_BTYPE_CUSTOM)
 	{
 		// self.ad_brksound = ad_BTYPE_ROCK;
-		self.set (&qfields::ad_brksound, G->TRUE_);
+		self.set (&qfields::ad_brksound, qk::ad_BTYPE_ROCK);
 	}
 	// if (self.ad_brksound == ad_BTYPE_ROCK || self.ad_brksound == ad_BTYPE_BRICK) {
-	if (self->ad_brksound == G->TRUE_ || self->ad_brksound == G->AID_LAVA_NAILS_)
+	if (self->ad_brksound == qk::ad_BTYPE_ROCK || self->ad_brksound == qk::ad_BTYPE_BRICK)
 	{
 		// self.noise = ad_SOUND_BRK_ROCK;
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_BRK_ROCK));
@@ -967,7 +968,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brksound == ad_BTYPE_WOOD) {
 	}
-	else if (self->ad_brksound == G->VR_ATT_DAGGER_)
+	else if (self->ad_brksound == qk::ad_BTYPE_WOOD)
 	{
 		// self.noise = ad_SOUND_BRK_WOOD;
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_BRK_WOOD));
@@ -999,7 +1000,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brksound == ad_BTYPE_METAL) {
 	}
-	else if (self->ad_brksound == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	else if (self->ad_brksound == qk::ad_BTYPE_METAL)
 	{
 		// self.noise = ad_SOUND_BRK_METAL;
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_BRK_METAL));
@@ -1015,7 +1016,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brksound == ad_BTYPE_FLESH) {
 	}
-	else if (self->ad_brksound == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	else if (self->ad_brksound == qk::ad_BTYPE_FLESH)
 	{
 		// self.noise = ad_SOUND_BRK_FLESH;
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_BRK_FLESH));
@@ -1031,7 +1032,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brksound == ad_BTYPE_CERAMIC) {
 	}
-	else if (self->ad_brksound == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	else if (self->ad_brksound == qk::ad_BTYPE_CERAMIC)
 	{
 		// self.noise = ad_SOUND_BRK_CERAMIC;
 		self.set (&qfields::noise, game::Str (G->ad_SOUND_BRK_CERAMIC));
@@ -1065,15 +1066,15 @@ void ad_breakable_cache (Ent self)
 	}
 	bi::precache_sound (self->noise);
 	// if (self.ad_brkimpsound < ad_BTYPE_ROCK || self.ad_brkimpsound > ad_BTYPE_CUSTOM)
-	if (self->ad_brkimpsound < G->TRUE_ || self->ad_brkimpsound > G->MOVETYPE_BOUNCE_)
+	if (self->ad_brkimpsound < qk::ad_BTYPE_ROCK || self->ad_brkimpsound > qk::ad_BTYPE_CUSTOM)
 	{
 		// self.ad_brkimpsound = ad_BTYPE_ROCK;
-		self.set (&qfields::ad_brkimpsound, G->TRUE_);
+		self.set (&qfields::ad_brkimpsound, qk::ad_BTYPE_ROCK);
 	}
 	// self.ad_brkimpqty = 4;
 	self.set (&qfields::ad_brkimpqty, 4.0f);
 	// if (self.ad_brkimpsound == ad_BTYPE_ROCK || self.ad_brkimpsound == ad_BTYPE_BRICK) {
-	if (self->ad_brkimpsound == G->TRUE_ || self->ad_brkimpsound == G->AID_LAVA_NAILS_)
+	if (self->ad_brkimpsound == qk::ad_BTYPE_ROCK || self->ad_brkimpsound == qk::ad_BTYPE_BRICK)
 	{
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_IMP_ROCK1;
 		if (QCPP_SEQ (self->noise1, qstr::empty))
@@ -1097,7 +1098,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkimpsound == ad_BTYPE_WOOD) {
 	}
-	else if (self->ad_brkimpsound == G->VR_ATT_DAGGER_)
+	else if (self->ad_brkimpsound == qk::ad_BTYPE_WOOD)
 	{
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_IMP_WOOD1;
 		if (QCPP_SEQ (self->noise1, qstr::empty))
@@ -1145,7 +1146,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkimpsound == ad_BTYPE_METAL) {
 	}
-	else if (self->ad_brkimpsound == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	else if (self->ad_brkimpsound == qk::ad_BTYPE_METAL)
 	{
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_IMP_METAL1;
 		if (QCPP_SEQ (self->noise1, qstr::empty))
@@ -1169,7 +1170,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkimpsound == ad_BTYPE_FLESH) {
 	}
-	else if (self->ad_brkimpsound == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	else if (self->ad_brkimpsound == qk::ad_BTYPE_FLESH)
 	{
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_IMP_FLESH1;
 		if (QCPP_SEQ (self->noise1, qstr::empty))
@@ -1193,7 +1194,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkimpsound == ad_BTYPE_CERAMIC) {
 	}
-	else if (self->ad_brkimpsound == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	else if (self->ad_brkimpsound == qk::ad_BTYPE_CERAMIC)
 	{
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_IMP_CERAMIC1;
 		if (QCPP_SEQ (self->noise1, qstr::empty))
@@ -1282,9 +1283,9 @@ void ad_breakable_cache (Ent self)
 	// precache_sound (self.noise4);
 	bi::precache_sound (self->noise4);
 	// if (self.ad_brkobjects < ad_BMODTYPE_SELF) self.ad_brkobjects = ad_BMODTYPE_ROCK1;
-	if (self->ad_brkobjects < G->TRUE_)
+	if (self->ad_brkobjects < qk::ad_BMODTYPE_SELF)
 	{
-		self.set (&qfields::ad_brkobjects, G->MOVETYPE_BOUNCE_);
+		self.set (&qfields::ad_brkobjects, qk::ad_BMODTYPE_ROCK1);
 	}
 	// if (self.ad_brkobj1 == "") self.ad_brkobjqty = 4; // Default
 	if (QCPP_SEQ (self->ad_brkobj1, qstr::empty))
@@ -1321,7 +1322,7 @@ void ad_breakable_cache (Ent self)
 		self.set (&qfields::ad_brkobjqty, 1.0f);
 		// if (self.ad_brkobjects == ad_BMODTYPE_ROCK1) {
 	}
-	if (self->ad_brkobjects == G->MOVETYPE_BOUNCE_)
+	if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK1)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '80 8 1'; // Green/Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1350,7 +1351,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_ROCK2) {
 	}
-	else if (self->ad_brkobjects == G->IID_WETSUIT_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK2)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '48 8 1'; // Green
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1379,7 +1380,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_ROCK3) {
 	}
-	else if (self->ad_brkobjects == G->IID_EMPATHY_SHIELDS_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK3)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '20 8 1'; // Light Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1408,7 +1409,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_ROCK4) {
 	}
-	else if (self->ad_brkobjects == G->IID_HORN_OF_CONJURING_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK4)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '168 8 1'; // Whiteish
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1437,7 +1438,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_ROCK5) {
 	}
-	else if (self->ad_brkobjects == G->VR_GRAB_GRENADE_POUCH_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK5)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '32 8 1'; // Blue
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1466,7 +1467,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_ROCK6) {
 	}
-	else if (self->ad_brkobjects == G->VR_GRAB_AMMO_POUCH_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK6)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '1 4 1'; // Black
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1495,7 +1496,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_ROCK7) {
 	}
-	else if (self->ad_brkobjects == G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK7)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '1 4 1'; // Light Grey
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1524,7 +1525,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_ROCK8) {
 	}
-	else if (self->ad_brkobjects == G->QVR_PARTICLE_PRESET_CONTACTSPARKS_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK8)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '0 2 1'; // Dark Grey
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1553,7 +1554,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_ROCK9) {
 	}
-	else if (self->ad_brkobjects == G->QVR_PARTICLE_PRESET_BATTERYSMOKE_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_ROCK9)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '96 8 1'; // Red/Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1582,7 +1583,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_WOOD1) {
 	}
-	else if (self->ad_brkobjects == G->VR_MELEE_JUMP_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_WOOD1)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '16 8 1'; // Dark Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1611,7 +1612,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_WOOD2) {
 	}
-	else if (self->ad_brkobjects == G->MGP_POISE_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_WOOD2)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '112 8 1'; // Light Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1640,7 +1641,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_WOOD3) {
 	}
-	else if (self->ad_brkobjects == G->VR_GUARD_NEAR_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_WOOD3)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '80 8 1'; // Green/Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1669,7 +1670,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_WOOD4) {
 	}
-	else if (self->ad_brkobjects == G->SVC_TEMPENTITY_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_WOOD4)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '24 8 1'; // Green/Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1698,7 +1699,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_GLASS1) {
 	}
-	else if (self->ad_brkobjects == G->IID_LAVA_NAILGUN_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_GLASS1)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '32 8 1'; // Blue
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1727,7 +1728,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_GLASS2) {
 	}
-	else if (self->ad_brkobjects == G->IID_LAVA_SUPER_NAILGUN_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_GLASS2)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '64 8 1'; // Red
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1756,7 +1757,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_GLASS3) {
 	}
-	else if (self->ad_brkobjects == G->FL_MONSTER_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_GLASS3)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '96 8 1'; // Pink/Yellow
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1785,7 +1786,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_GLASS4) {
 	}
-	else if (self->ad_brkobjects == G->IID_MULTI_ROCKET_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_GLASS4)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '128 4 1'; // Purple
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1814,7 +1815,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_METAL1) {
 	}
-	else if (self->ad_brkobjects == G->IID_ANTIGRAV_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_METAL1)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '16 8 1'; // Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1843,7 +1844,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_METAL2) {
 	}
-	else if (self->ad_brkobjects == G->IID_EARTHQUAKE_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_METAL2)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '80 8 1'; // Green/Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1872,7 +1873,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_METAL3) {
 	}
-	else if (self->ad_brkobjects == G->IID_V_SPHERE_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_METAL3)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '48 8 1'; // Green
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1901,7 +1902,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_METAL4) {
 	}
-	else if (self->ad_brkobjects == G->QVR_DECAL_MELEEMARK_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_METAL4)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '48 8 1'; // Green
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1930,7 +1931,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_METAL5) {
 	}
-	else if (self->ad_brkobjects == G->QVR_GORE_SMASH_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_METAL5)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '32 8 1'; // Blue
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1959,7 +1960,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_BRICK1) {
 	}
-	else if (self->ad_brkobjects == G->MG3_BASE_HEALTH_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK1)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '16 8 1'; // Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -1988,7 +1989,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_BRICK2) {
 	}
-	else if (self->ad_brkobjects == G->ad_BMODTYPE_BRICK2)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK2)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '80 8 1'; // Green/Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -2017,7 +2018,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_BRICK3) {
 	}
-	else if (self->ad_brkobjects == G->VR_DUMMY_TYPES_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK3)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '48 8 1'; // Green
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -2046,7 +2047,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_BRICK4) {
 	}
-	else if (self->ad_brkobjects == G->MG3_DEMON_DEATH9_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK4)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '0 8 1'; // Grey/White
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -2075,7 +2076,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_BRICK5) {
 	}
-	else if (self->ad_brkobjects == G->MG3_HKNIGHT_DEATHB1_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK5)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '16 8 1'; // Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -2104,7 +2105,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_BRICK6) {
 	}
-	else if (self->ad_brkobjects == G->ad_BMODTYPE_BRICK6)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK6)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '16 8 1'; // Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -2133,7 +2134,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_BRICK7) {
 	}
-	else if (self->ad_brkobjects == G->AR_NAV_NEAR_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK7)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '32 8 1'; // Blue
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -2162,7 +2163,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_BRICK8) {
 	}
-	else if (self->ad_brkobjects == G->ad_BMODTYPE_BRICK8)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_BRICK8)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '16 8 1'; // Brown
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -2191,7 +2192,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_FLESH1) {
 	}
-	else if (self->ad_brkobjects == G->VR_MELEE_TIPJUMP_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_FLESH1)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '64 8 1'; // Red
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -2220,7 +2221,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_FLESH2) {
 	}
-	else if (self->ad_brkobjects == G->IID_LAST_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_FLESH2)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '48 8 1'; // Green
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -2249,7 +2250,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_FLESH3) {
 	}
-	else if (self->ad_brkobjects == G->VR_BURN_ON_YOU_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_FLESH3)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '168 8 1'; // Whiteish
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -2278,7 +2279,7 @@ void ad_breakable_cache (Ent self)
 		}
 		// else if (self.ad_brkobjects == ad_BMODTYPE_CERAMIC1) {
 	}
-	else if (self->ad_brkobjects == G->VR_GREN_BOUNCE_)
+	else if (self->ad_brkobjects == qk::ad_BMODTYPE_CERAMIC1)
 	{
 		// if (self.pos1_x + self.pos1_y == 0) self.pos1 = '96 8 1'; // Pink/Yellow
 		if ((self->pos1.x + self->pos1.y) == 0.0f)
@@ -2353,12 +2354,12 @@ void ad_breakable_defaults (Ent self)
 	// if (self.count <= 0) self.count = ad_BREAK_DEFCOUNT;
 	if (self->count <= 0.0f)
 	{
-		self.set (&qfields::count, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::count, qk::ad_BREAK_DEFCOUNT);
 	}
 	// if (self.cnt == 0) self.cnt = ad_BREAK_DEFCNT;
 	if (self->cnt == 0.0f)
 	{
-		self.set (&qfields::cnt, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::cnt, qk::ad_BREAK_DEFCNT);
 	}
 	// if (self.cnt < 0) self.height = self.count;
 	if (self->cnt < 0.0f)
@@ -2390,7 +2391,7 @@ void ad_breakable_defaults (Ent self)
 	if (QF (t0) || QF (t1))
 	{
 		// self.spawnflags = self.spawnflags | ad_BREAK_NOSHOOT;
-		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_BREAK_NOSHOOT));
 	}
 	// if (self.health == 0) self.health = 1;
 	if (self->health == 0.0f)
@@ -2398,7 +2399,7 @@ void ad_breakable_defaults (Ent self)
 		self.set (&qfields::health, 1.0f);
 	}
 	// if (self.spawnflags & ad_BREAK_DAMAGE) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_BREAK_DAMAGE) != 0.0f)
 	{
 		// if (self.dmg <= 0) self.dmg = 2;
 		if (self->dmg <= 0.0f)
@@ -2407,12 +2408,12 @@ void ad_breakable_defaults (Ent self)
 		}
 		// else if (self.spawnflags & ad_BREAK_EXPLOSION) {
 	}
-	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)qk::ad_BREAK_EXPLOSION) != 0.0f)
 	{
 		// if (self.dmg <= 0) self.dmg = ad_DAMAGE_MONROCKET;
 		if (self->dmg <= 0.0f)
 		{
-			self.set (&qfields::dmg, G->IID_ANTIGRAV_);
+			self.set (&qfields::dmg, qk::ad_DAMAGE_MONROCKET);
 		}
 		// if (!self.ad_brkvelbase) self.ad_brkvelbase = '50 50 100';
 	}
@@ -2440,14 +2441,14 @@ void ad_breakable_defaults (Ent self)
 	t1 = QI (QF (t0) != 0.0f);
 	if (t1)
 	{
-		t1 = QI (self->ad_classtype != G->ad_CT_FUNCBREAKMDL);
+		t1 = QI (self->ad_classtype != qk::ad_CT_FUNCBREAKMDL);
 	}
 	if (QF (t0) && QF (t1))
 	{
 		// self.movedir_y = self.angles_y;
 		QSETF (self, fld::movedir_y, 457410, self->angles.y);
 		// self.spawnflags = self.spawnflags | ad_BREAK_MOVEDIR;
-		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_BREAK_MOVEDIR));
 	}
 	// self.mangle = self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -2466,7 +2467,7 @@ void ad_funcbreakable_damageon (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_funcbreakable_damageon);
 	// self.takedamage = ad_DAMAGE_YES;
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.ad_th_pain = ad_funcbreakable_pain;
 	self.set (&qfields::ad_th_pain, G->ad_funcbreakable_pain);
 	// self.ad_th_die = ad_funcbreakable_death;
@@ -2480,7 +2481,7 @@ void ad_breakable_trigger_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_trigger_touch);
 	// { if (other.flags & ad_FL_CLIENT) dprint("Client "); };
-	if ((float)((int)E (G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		bi::dprint (qstr::client);
 	}
@@ -2494,11 +2495,11 @@ void ad_breakable_trigger_field (Ent ad_targ)
 	// ad_targ.ad_trigger_field = spawn();
 	ad_targ.set (&qfields::ad_trigger_field, bi::spawn ());
 	// ad_targ.ad_trigger_field.ad_classtype = ad_CT_TEMPTRIG;
-	E (ad_targ)->ad_trigger_field.set (&qfields::ad_classtype, G->ad_CT_TEMPTRIG);
+	E (ad_targ)->ad_trigger_field.set (&qfields::ad_classtype, qk::ad_CT_TEMPTRIG);
 	// ad_targ.ad_trigger_field.movetype = ad_MOVETYPE_NONE;
 	E (ad_targ)->ad_trigger_field.set (&qfields::movetype, 0.0f);
 	// ad_targ.ad_trigger_field.solid = ad_SOLID_TRIGGER;
-	E (ad_targ)->ad_trigger_field.set (&qfields::solid, G->TRUE_);
+	E (ad_targ)->ad_trigger_field.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// ad_targ.ad_trigger_field.owner = ad_targ;
 	E (ad_targ)->ad_trigger_field.set (&qfields::owner, ad_targ);
 	// ad_targ.ad_trigger_field.touch = ad_breakable_trigger_touch;
@@ -2522,9 +2523,9 @@ void ad_breakable_on (Ent self)
 	if (self->ad_bsporigin != 0.0f)
 	{
 		// self.solid = ad_SOLID_BSP;
-		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::solid, qk::SOLID_BSP);
 		// self.movetype = ad_MOVETYPE_PUSH;
-		self.set (&qfields::movetype, G->AID_PLASMA_);
+		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 		// setmodel (self, self.model);
 		bi::setmodel (self, self->model);
 		// setorigin (self, self.origin);
@@ -2543,7 +2544,7 @@ void ad_breakable_on (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::solid, G->VR_ATT_DAGGER_);
+		self.set (&qfields::solid, qk::SOLID_BBOX);
 		// self.movetype = ad_MOVETYPE_NONE;
 		self.set (&qfields::movetype, 0.0f);
 		// setmodel (self, self.mdl);
@@ -2570,7 +2571,7 @@ void ad_breakable_on (Ent self)
 		self.set (&qfields::ad_attachment, self);
 		// if (self.spawnflags & ad_BREAK_NOSHOOT) {
 	}
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_BREAK_NOSHOOT) != 0.0f)
 	{
 		// self.takedamage = ad_DAMAGE_NO;
 		self.set (&qfields::takedamage, 0.0f);
@@ -2602,7 +2603,7 @@ void ad_breakable_on (Ent self)
 		}
 		else
 		{
-			self.set (&qfields::takedamage, G->TRUE_);
+			self.set (&qfields::takedamage, qk::DAMAGE_YES);
 			// self.ad_th_pain = ad_funcbreakable_pain;
 			self.set (&qfields::ad_th_pain, G->ad_funcbreakable_pain);
 			// self.ad_th_die = ad_funcbreakable_death;
@@ -2644,16 +2645,16 @@ void ad_func_breakable (Ent self)
 		return;
 	}
 	// if (self.style < ad_BTYPE_ROCK || self.style > ad_BTYPE_MAX) self.style = ad_BTYPE_ROCK;
-	if (self->style < G->TRUE_ || self->style > G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (self->style < qk::ad_BTYPE_ROCK || self->style > qk::ad_BTYPE_MAX)
 	{
-		self.set (&qfields::style, G->TRUE_);
+		self.set (&qfields::style, qk::ad_BTYPE_ROCK);
 	}
 	// ad_breakable_cache();
 	qc::ad_breakable_cache (self);
 	// ad_breakable_defaults();
 	qc::ad_breakable_defaults (self);
 	// if (self.targetname == "" && self.spawnflags & ad_BREAK_NOSHOOT) {
-	if (QCPP_SEQ (self->targetname, qstr::empty) && (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_))
+	if (QCPP_SEQ (self->targetname, qstr::empty) && (float)((int)self->spawnflags & (int)qk::ad_BREAK_NOSHOOT))
 	{
 		// if (self.ad_brktrigjump != 0 || self.ad_brktrigmissile != 0) {
 		if (self->ad_brktrigjump != 0.0f || self->ad_brktrigmissile != 0.0f)
@@ -2675,7 +2676,7 @@ void ad_func_breakable (Ent self)
 			// self.oldorigin = ad_bmodel_origin(self);
 			self.set (&qfields::oldorigin, qc::ad_bmodel_origin (self));
 			// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
-			qc::ad_spawn_marker (self->oldorigin, G->cVR_OffHand);
+			qc::ad_spawn_marker (self->oldorigin, qk::ad_SPNMARK_YELLOW);
 			// dprint("\b[BRKMDL]\b Origin - ");
 			// dprint(vtos(self.oldorigin));
 			// dprint("\n");
@@ -2687,15 +2688,15 @@ void ad_func_breakable (Ent self)
 			// self.ad_classtype = ad_CT_FUNCBREAK;
 		}
 	}
-	self.set (&qfields::ad_classtype, G->ad_CT_FUNCBREAK);
+	self.set (&qfields::ad_classtype, qk::ad_CT_FUNCBREAK);
 	// self.ad_classgroup = ad_CG_BREAKABLE;
-	self.set (&qfields::ad_classgroup, G->ad_CG_BREAKABLE);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_BREAKABLE);
 	// self.ad_bsporigin = ad_TRUE;  // bmodel origin 0,0,0
-	self.set (&qfields::ad_bsporigin, G->TRUE_);
+	self.set (&qfields::ad_bsporigin, 1.0f);
 	// self.wait = -1;    // Always work once, cannot unbreak
 	self.set (&qfields::wait, -1.0f);
 	// if (self.spawnflags & ad_BREAK_STARTOFF) self.use = ad_breakable_on;
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_BREAK_STARTOFF) != 0.0f)
 	{
 		self.set (&qfields::use, G->ad_breakable_on);
 		// };
@@ -2719,30 +2720,30 @@ void ad_func_breakable_spawner (Ent self)
 		// dprint("\b[BRKTRIG]\b Missing targetname\n");
 		bi::dprint (qstr::missing_targetname_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 		// return;
 		return;
 	}
 	// if (self.style < ad_BTYPE_ROCK || self.style > ad_BTYPE_MAX) self.style = ad_BTYPE_ROCK;
-	t0 = QI (self->style < G->TRUE_);
+	t0 = QI (self->style < qk::ad_BTYPE_ROCK);
 	if (!t0)
 	{
-		t1 = self->style > G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		t1 = self->style > qk::ad_BTYPE_MAX;
 	}
 	if (QF (t0) || t1)
 	{
-		self.set (&qfields::style, G->TRUE_);
+		self.set (&qfields::style, qk::ad_BTYPE_ROCK);
 	}
 	// ad_breakable_cache();
 	qc::ad_breakable_cache (self);
 	// ad_breakable_defaults();
 	qc::ad_breakable_defaults (self);
 	// self.ad_classtype = ad_CT_FUNCBREAKSPN;
-	self.set (&qfields::ad_classtype, G->ad_CT_FUNCBREAKSPN);
+	self.set (&qfields::ad_classtype, qk::ad_CT_FUNCBREAKSPN);
 	// self.ad_classgroup = ad_CG_BREAKABLE;
-	self.set (&qfields::ad_classgroup, G->ad_CG_BREAKABLE);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_BREAKABLE);
 	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = ad_MOVETYPE_NONE;
@@ -2778,15 +2779,15 @@ void ad_breakable_wall_state (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_breakable_wall_state);
 	// if (self.state == ad_STATE_ENABLED) {
-	if (self->state == G->AID_LAVA_NAILS_)
+	if (self->state == qk::ad_STATE_ENABLED)
 	{
 		// if (self.spawnflags & ad_BREAKWALL_SOLID) {
-		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::ad_BREAKWALL_SOLID) != 0.0f)
 		{
 			// self.solid = ad_SOLID_BSP;
-			self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			self.set (&qfields::solid, qk::SOLID_BSP);
 			// self.movetype = ad_MOVETYPE_PUSH;
-			self.set (&qfields::movetype, G->AID_PLASMA_);
+			self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 			// else {
 			// self.solid = ad_SOLID_NOT;
 		}
@@ -2819,7 +2820,7 @@ void ad_breakable_wall_use (Ent self)
 	const FnFrame frame (fnum::ad_breakable_wall_use);
 	float t0, t1;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -2831,26 +2832,26 @@ void ad_breakable_wall_use (Ent self)
 	// if (self.wait < 0) self.ad_attack_finished = ad_LARGE_TIMER;
 	if (self->wait < 0.0f)
 	{
-		self.set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
+		self.set (&qfields::ad_attack_finished, qk::ad_LARGE_TIMER);
 	}
 	// if (self.state == ad_STATE_ENABLED) self.state = ad_STATE_DISABLED;
-	if (self->state == G->AID_LAVA_NAILS_)
+	if (self->state == qk::ad_STATE_ENABLED)
 	{
-		self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::state, qk::ad_STATE_DISABLED);
 		// else self.state = ad_STATE_ENABLED;
 	}
 	else
 	{
-		self.set (&qfields::state, G->AID_LAVA_NAILS_);
+		self.set (&qfields::state, qk::ad_STATE_ENABLED);
 		// ad_breakable_wall_state();
 	}
 	qc::ad_breakable_wall_state (self);
 	// if (self.spawnflags & ad_BREAKWALL_FADEOUT && self.state == ad_STATE_ENABLED) {
-	t0 = (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	t0 = (float)((int)self->spawnflags & (int)qk::ad_BREAKWALL_FADEOUT);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = self->state == G->AID_LAVA_NAILS_;
+		t1 = self->state == qk::ad_STATE_ENABLED;
 	}
 	if (t0 && t1)
 	{
@@ -2864,7 +2865,7 @@ void ad_breakable_wall_use (Ent self)
 		// self.movetype = ad_MOVETYPE_NONE;
 		self.set (&qfields::movetype, 0.0f);
 		// self.solid = ad_SOLID_BBOX;
-		self.set (&qfields::solid, G->VR_ATT_DAGGER_);
+		self.set (&qfields::solid, qk::SOLID_BBOX);
 	}
 	// };
 }
@@ -2882,11 +2883,11 @@ void ad_func_breakable_wall (Ent self)
 		return;
 	}
 	// self.ad_classtype = ad_CT_FUNCBREAKWALL;
-	self.set (&qfields::ad_classtype, G->ad_CT_FUNCBREAKWALL);
+	self.set (&qfields::ad_classtype, qk::ad_CT_FUNCBREAKWALL);
 	// self.ad_classgroup = ad_CG_BREAKABLE;
-	self.set (&qfields::ad_classgroup, G->ad_CG_BREAKABLE);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_BREAKABLE);
 	// self.ad_bsporigin = ad_TRUE;  // bmodel origin 0,0,0
-	self.set (&qfields::ad_bsporigin, G->TRUE_);
+	self.set (&qfields::ad_bsporigin, 1.0f);
 	// self.angles = '0 0 0';  // Stop model twisting
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.mdl = self.model;  // Save for later
@@ -2898,13 +2899,13 @@ void ad_func_breakable_wall (Ent self)
 		return;
 	}
 	// self.solid = ad_SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = ad_MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setmodel (self, self.mdl);
 	bi::setmodel (self, self->mdl);
 	// if (self.spawnflags & ad_BREAKWALL_FADEOUT) self.wait = -1;
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_BREAKWALL_FADEOUT) != 0.0f)
 	{
 		self.set (&qfields::wait, -1.0f);
 	}
@@ -2921,16 +2922,16 @@ void ad_func_breakable_wall (Ent self)
 	// self.ad_estate_use = ad_breakable_wall_use;
 	self.set (&qfields::ad_estate_use, G->ad_breakable_wall_use);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// if (self.spawnflags & ad_BREAKWALL_START_ON) self.state = ad_STATE_ENABLED;
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_BREAKWALL_START_ON) != 0.0f)
 	{
-		self.set (&qfields::state, G->AID_LAVA_NAILS_);
+		self.set (&qfields::state, qk::ad_STATE_ENABLED);
 		// else self.state = ad_STATE_DISABLED;
 	}
 	else
 	{
-		self.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::state, qk::ad_STATE_DISABLED);
 		// ad_breakable_wall_state();
 	}
 	qc::ad_breakable_wall_state (self);
@@ -2948,7 +2949,7 @@ void ad_trig_monbreak_delay ()
 		// self.owner = find(world,targetname,self.target);
 		game::self ().set (&qfields::owner, bi::find (G->world, fld::targetname, E (G->self)->target));
 		// if (self.owner.ad_classtype == ad_CT_FUNCBREAK) {
-		if (E (E (G->self)->owner)->ad_classtype == G->ad_CT_FUNCBREAK)
+		if (E (E (G->self)->owner)->ad_classtype == qk::ad_CT_FUNCBREAK)
 		{
 			// self.owner.ad_activate = self;
 			Ent (E (G->self)->owner).set (&qfields::ad_activate, G->self);
@@ -2967,7 +2968,7 @@ void ad_trig_monbreak_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trig_monbreak_use);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -2977,26 +2978,26 @@ void ad_trig_monbreak_use ()
 		return;
 	}
 	// self.ad_attack_finished = ad_LARGE_TIMER;
-	game::self ().set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
+	game::self ().set (&qfields::ad_attack_finished, qk::ad_LARGE_TIMER);
 	// if (self.ad_target2 != "") {
 	if (QI (QCPP_SNE (E (G->self)->ad_target2, qstr::empty)))
 	{
 		// self.enemy = find(world,targetname,self.ad_target2);
 		game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E (G->self)->ad_target2));
 		// if (self.enemy.flags & ad_FL_MONSTER) {
-		if ((float)((int)E (E (G->self)->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
+		if ((float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
 			// if (self.spawnflags & ad_MONTRIG_WAKEUPANIM) self.enemy.ad_wakeuptrigger = ad_TRUE;
-			if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+			if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MONTRIG_WAKEUPANIM) != 0.0f)
 			{
-				Ent (E (G->self)->enemy).set (&qfields::ad_wakeuptrigger, G->TRUE_);
+				Ent (E (G->self)->enemy).set (&qfields::ad_wakeuptrigger, 1.0f);
 			}
 			// ad_trigger_ent(self.enemy, other);
 			qc::ad_trigger_ent (Ent (QI (E (G->self)->enemy.bits ())), G->other);
 		}
 		// if (self.spawnflags & ad_MONTRIG_NODELAY) ad_trig_monbreak_delay();
 	}
-	if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MONTRIG_NODELAY) != 0.0f)
 	{
 		qc::ad_trig_monbreak_delay ();
 		// };
@@ -3015,9 +3016,9 @@ void ad_trigger_monsterbreak (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_monsterbreak);
 	// self.ad_classtype = ad_CT_TRIGMONBREAK;
-	self.set (&qfields::ad_classtype, G->ad_CT_TRIGMONBREAK);
+	self.set (&qfields::ad_classtype, qk::ad_CT_TRIGMONBREAK);
 	// self.ad_classgroup = ad_CG_BREAKABLE;
-	self.set (&qfields::ad_classgroup, G->ad_CG_BREAKABLE);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_BREAKABLE);
 	// if (self.wait <= 0) self.wait = 0.2;
 	if (self->wait <= 0.0f)
 	{
@@ -3031,7 +3032,7 @@ void ad_trigger_monsterbreak (Ent self)
 	// self.ad_estate_use = ad_trig_monbreak_use;
 	self.set (&qfields::ad_estate_use, G->ad_trig_monbreak_use);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -3042,13 +3043,13 @@ void ad_func_breakable_ceramic_model (Ent self)
 	const FnFrame frame (fnum::ad_func_breakable_ceramic_model);
 	int t0;
 	// self.ad_classtype = ad_CT_FUNCBREAKMDL;
-	self.set (&qfields::ad_classtype, G->ad_CT_FUNCBREAKMDL);
+	self.set (&qfields::ad_classtype, qk::ad_CT_FUNCBREAKMDL);
 	// self.ad_classgroup = ad_CG_BREAKABLE;
-	self.set (&qfields::ad_classgroup, G->ad_CG_BREAKABLE);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_BREAKABLE);
 	// self.style = ad_BTYPE_CERAMIC;
-	self.set (&qfields::style, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	self.set (&qfields::style, qk::ad_BTYPE_CERAMIC);
 	// self.ad_brkobjects = ad_BMODTYPE_CUSTOM;
-	self.set (&qfields::ad_brkobjects, G->AID_LAVA_NAILS_);
+	self.set (&qfields::ad_brkobjects, qk::ad_BMODTYPE_CUSTOM);
 	// if (ad_CheckZeroVector(self.pos1)) self.pos1 = '168 8 1'; // Whiteish
 	t0 = QI (qc::ad_CheckZeroVector (self->pos1) != 0.0f);
 	if (t0)
@@ -3087,7 +3088,7 @@ void ad_func_breakable_ceramic_model (Ent self)
 	// ad_breakable_defaults();
 	qc::ad_breakable_defaults (self);
 	// if (self.spawnflags & ad_BREAK_STARTOFF) self.use = ad_breakable_on;
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_BREAK_STARTOFF) != 0.0f)
 	{
 		self.set (&qfields::use, G->ad_breakable_on);
 		// };

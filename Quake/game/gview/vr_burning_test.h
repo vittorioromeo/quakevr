@@ -18,15 +18,7 @@ struct qgv_vr_burning_test
 	glm::vec3 trace_endpos; // 71
 	int _74[3];
 	float trace_plane_dist; // 77
-	int _78[538];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[31];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[1352];
+	int _78[1931];
 	float cvarh_vr_burn_piece_gap; // 2009
 	int _2010[8];
 	float cvarh_vr_burn_test; // 2018

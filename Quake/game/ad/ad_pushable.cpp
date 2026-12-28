@@ -1,6 +1,7 @@
 // ad_pushable.cpp -- the game code of QuakeC's ad/ad_pushable.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_triggers.h"
@@ -69,11 +70,11 @@ void ad_func_pushable_push (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pushable_push);
 	// self.movetype = ad_MOVETYPE_STEP; // Default monster move type
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.solid = ad_SOLID_SLIDEBOX; // Discrete movement stepping
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.state = ad_STATE_PUSH;  // Can be moved by player
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::ad_STATE_PUSH);
 	// };
 }
 
@@ -83,11 +84,11 @@ void ad_func_pushable_solid (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pushable_solid);
 	// self.movetype = ad_MOVETYPE_PUSH; // Blocks projectiles
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.solid = ad_SOLID_BSP;   // Square bounding box
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.state = ad_STATE_SOLID;  // No world interaction
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_SOLID);
 	// self.ad_inpain = ad_FALSE;   // Reset touch flag
 	self.set (&qfields::ad_inpain, 0.0f);
 	// };
@@ -102,7 +103,7 @@ void ad_func_pushable_movement (Ent self)
 	float t0;
 	glm::vec3 v0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -124,7 +125,7 @@ void ad_func_pushable_movement (Ent self)
 	t0 = self->ad_attack_finished < G->time;
 	if (QI (t0))
 	{
-		t1 = self->state == G->TRUE_;
+		t1 = self->state == qk::ad_STATE_PUSH;
 	}
 	if (t0 && t1)
 	{
@@ -151,22 +152,22 @@ void ad_func_pushable_movement (Ent self)
 		if (self->ad_meleeattack == 1.0f)
 		{
 			// sound (self, ad_CHAN_AUTO, self.noise1, 1, ad_ATTN_NORM);
-			qc::sound (self, G->cVR_OffHand, self->noise1, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_AUTO, self->noise1, 1.0f, qk::ATTN_NORM);
 			// else if (self.ad_meleeattack == 2)
 		}
 		else if (self->ad_meleeattack == 2.0f)
 		{
 			// sound (self, ad_CHAN_AUTO, self.noise2, 1, ad_ATTN_NORM);
-			qc::sound (self, G->cVR_OffHand, self->noise2, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_AUTO, self->noise2, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_AUTO, self.noise3, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (self, G->cVR_OffHand, self->noise3, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_AUTO, self->noise3, 1.0f, qk::ATTN_NORM);
 			// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
 		}
 	}
-	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
+	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
 	self.set (&qfields::flags, t0);
 	// self.velocity_x = self.ad_finaldest_x * self.speed;
 	t0 = self->ad_finaldest.x * self->speed;
@@ -175,7 +176,7 @@ void ad_func_pushable_movement (Ent self)
 	t0 = self->ad_finaldest.y * self->speed;
 	QSETF (self, fld::velocity_y, 458543, t0);
 	// if (!(self.spawnflags & ad_PUSH_NOFLRCHECK)) {
-	if (!QI ((float)((int)self->spawnflags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_PUSH_NOFLRCHECK)))
 	{
 		// makevectors(self.finalangle);
 		bi::makevectors (self->finalangle);
@@ -196,7 +197,7 @@ void ad_func_pushable_movement (Ent self)
 		t0 = self->ad_move_state.y + (self->size.y * 0.5f);
 		QSETF (self, fld::ad_move_state_y, 458579, t0);
 		// traceline(self.ad_move_state, self.ad_move_state+'0 0 -1024', ad_FALSE, self);
-		bi::traceline (self->ad_move_state, self->ad_move_state + glm::vec3 (0.0f, 0.0f, -1024.0f), G->cVR_OffHand, self);
+		bi::traceline (self->ad_move_state, self->ad_move_state + glm::vec3 (0.0f, 0.0f, -1024.0f), 0.0f, self);
 		// self.t_length = fabs(trace_endpos_z - self.ad_move_state_z);
 		self.set (&qfields::t_length, qbi::fabs (G->trace_endpos.z - self->ad_move_state.z));
 		// if (self.t_length > 0) {
@@ -223,12 +224,12 @@ void ad_func_pushable_touch (Ent self)
 	float t0;
 	glm::vec3 v0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if (other.ad_classtype == ad_CT_FUNCPUSHABLE && other.state == ad_STATE_PUSH) {
-	if (E (G->other)->ad_classtype == G->ad_CT_FUNCPUSHABLE && E (G->other)->state == G->TRUE_)
+	if (E (G->other)->ad_classtype == qk::ad_CT_FUNCPUSHABLE && E (G->other)->state == qk::ad_STATE_PUSH)
 	{
 		// ad_func_pushable_solid();
 		qc::ad_func_pushable_solid (self);
@@ -236,12 +237,12 @@ void ad_func_pushable_touch (Ent self)
 		return;
 	}
 	// if ( !(other.flags & ad_FL_CLIENT) ) return;
-	if (!QI ((float)((int)E (G->other)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
 	}
 	// self.ad_inpain = ad_TRUE;
-	self.set (&qfields::ad_inpain, G->TRUE_);
+	self.set (&qfields::ad_inpain, 1.0f);
 	// self.ad_pain_finished = time + 0.5;
 	t1 = QF (QCPP_ADDRESS (self, fld::ad_pain_finished, 458630));
 	QCPP_STOREP (QI (t1), QI (G->time + 0.5f));
@@ -317,13 +318,13 @@ void ad_func_pushable_pain (Ent self, Ent ad_inflictor, Ent, float ad_damage)
 	float t0;
 	glm::vec3 ad_vel, v0;
 	// if (!(self.spawnflags & ad_PUSH_DAMAGE)) {self.health = ad_MEGADEATH; return;}
-	if (!QI ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_PUSH_DAMAGE)))
 	{
-		self.set (&qfields::health, G->ad_MEGADEATH);
+		self.set (&qfields::health, qk::ad_MEGADEATH);
 		return;
 	}
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -357,13 +358,13 @@ void ad_func_pushable_death ()
 	float t0;
 	int t1;
 	// if (!(self.spawnflags & ad_PUSH_DAMAGE)) {self.health = ad_MEGADEATH; return;}
-	if (!QI ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_)))
+	if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PUSH_DAMAGE)))
 	{
-		game::self ().set (&qfields::health, G->ad_MEGADEATH);
+		game::self ().set (&qfields::health, qk::ad_MEGADEATH);
 		return;
 	}
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -376,7 +377,7 @@ void ad_func_pushable_death ()
 		// self.enemy = find (world, targetname, self.ad_target2);
 		game::self ().set (&qfields::enemy, bi::find (G->world, fld::targetname, E (G->self)->ad_target2));
 		// if (self.enemy.ad_classtype == ad_CT_FUNCBREAKSPN) {
-		if (E (E (G->self)->enemy)->ad_classtype == G->ad_CT_FUNCBREAKSPN)
+		if (E (E (G->self)->enemy)->ad_classtype == qk::ad_CT_FUNCBREAKSPN)
 		{
 			// self.enemy.origin = self.oldorigin;
 			Ent (E (G->self)->enemy).set (&qfields::origin, E (G->self)->oldorigin);
@@ -392,7 +393,7 @@ void ad_func_pushable_death ()
 	if (E (G->self)->ad_death_dmg > 0.0f)
 	{
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
 		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_x);
@@ -402,9 +403,9 @@ void ad_func_pushable_death ()
 		// WriteCoord (ad_MSG_BROADCAST, self.oldorigin_z);
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->oldorigin.z);
 		// ad_SpawnExplosion(ad_EXPLODE_SMALL, self.oldorigin, ad_SOUND_REXP3);
-		qc::ad_SpawnExplosion (G->TRUE_, E (G->self)->oldorigin, game::Str (G->ad_SOUND_REXP3));
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (G->self)->oldorigin, game::Str (G->ad_SOUND_REXP3));
 		// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-		qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
+		qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, qk::ad_DAMAGEALL);
 	}
 	// if (self.ad_deathtarget != "") ad_trigger_strs(self.ad_deathtarget, self.ad_activate);
 	if (QI (QCPP_SNE (E (G->self)->ad_deathtarget, qstr::empty)))
@@ -418,7 +419,7 @@ void ad_func_pushable_death ()
 		qc::ad_trigger_strs (game::Str (QI (E (G->self)->target.bits ())), Ent (QI (E (G->self)->ad_activate.bits ())));
 	}
 	// if (self.ad_activate.flags & ad_FL_CLIENT && self.message != "")
-	t0 = (float)((int)E (E (G->self)->ad_activate)->flags & (int)G->FL_CLIENT_);
+	t0 = (float)((int)E (E (G->self)->ad_activate)->flags & (int)qk::FL_CLIENT);
 	t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
@@ -441,15 +442,12 @@ void ad_func_pushable_death ()
 	QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
 	QSETV3 (G->self, fld::ad_move_state, 458843, QV (OFS_RETURN));
 	// traceline(self.ad_move_state, self.ad_move_state + '0 0 1024', ad_FALSE, self);
-	bi::traceline (E (G->self)->ad_move_state,
-	               E (G->self)->ad_move_state + glm::vec3 (0.0f, 0.0f, 1024.0f),
-	               G->cVR_OffHand,
-	               G->self);
+	bi::traceline (E (G->self)->ad_move_state, E (G->self)->ad_move_state + glm::vec3 (0.0f, 0.0f, 1024.0f), 0.0f, G->self);
 	// if (trace_ent != self && trace_ent.ad_classtype == ad_CT_FUNCPUSHABLE)
 	t0 = G->trace_ent != G->self;
 	if (QI (t0))
 	{
-		t1 = QI (E (G->trace_ent)->ad_classtype == G->ad_CT_FUNCPUSHABLE);
+		t1 = QI (E (G->trace_ent)->ad_classtype == qk::ad_CT_FUNCPUSHABLE);
 	}
 	if (t0 && QF (t1))
 	{
@@ -473,7 +471,7 @@ void ad_pushable_controller_think (Ent self)
 	t1 = QCPP_ADDRESS (self, fld::nextthink, 458867);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// if (self.owner.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E (self->owner)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (self->owner)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -481,7 +479,7 @@ void ad_pushable_controller_think (Ent self)
 	t0 = QI (E (self->owner)->ad_pain_finished > G->time);
 	if (t0)
 	{
-		t1 = QI (E (self->owner)->state == G->TRUE_);
+		t1 = QI (E (self->owner)->state == qk::ad_STATE_PUSH);
 	}
 	if (QF (t0) && QF (t1))
 	{
@@ -493,7 +491,7 @@ void ad_pushable_controller_think (Ent self)
 		// self.owner.alpha = self.owner.alpha - 0.01;
 		self->owner.set (&qfields::alpha, E (self->owner)->alpha - 0.00999999978f);
 		// self.nextthink = time + ad_FADEMODEL_TIME;
-		self.set (&qfields::nextthink, G->time + G->ad_FADEMODEL_TIME);
+		self.set (&qfields::nextthink, G->time + 0.00999999978f);
 		// };
 		return;
 	}
@@ -503,7 +501,7 @@ void ad_pushable_controller_think (Ent self)
 		// self.owner.alpha = self.owner.alpha + 0.01;
 		self->owner.set (&qfields::alpha, E (self->owner)->alpha + 0.00999999978f);
 		// self.nextthink = time + ad_FADEMODEL_TIME;
-		self.set (&qfields::nextthink, G->time + G->ad_FADEMODEL_TIME);
+		self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	}
 	// };
 }
@@ -522,7 +520,7 @@ void ad_func_pushable_controller_setup (Ent self)
 	// self.ad_attachment.owner = self;
 	self->ad_attachment.set (&qfields::owner, self);
 	// self.ad_attachment.ad_classtype = ad_CT_CONTROL;
-	self->ad_attachment.set (&qfields::ad_classtype, G->MIN_CHARMER_DISTANCE_);
+	self->ad_attachment.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
 	// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 	self->ad_attachment.set (&qfields::movetype, 0.0f);
 	// self.ad_attachment.solid = ad_SOLID_NOT;
@@ -533,7 +531,7 @@ void ad_func_pushable_controller_setup (Ent self)
 	// setorigin(self.ad_attachment, self.ad_attachment.origin);
 	bi::setorigin (self->ad_attachment, E (self->ad_attachment)->origin);
 	// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.ad_attachment.think = ad_pushable_controller_think;
 	self->ad_attachment.set (&qfields::think, G->ad_pushable_controller_think);
 	// self.ad_attachment.nextthink = time + 0.1;
@@ -548,7 +546,7 @@ void ad_func_pushable_use ()
 	const FnFrame frame (fnum::ad_func_pushable_use);
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_OFF) ad_entity_state_on();
-	if (E (G->self)->ad_estate == G->VR_ATT_DAGGER_)
+	if (E (G->self)->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		qc::ad_entity_state_on ();
 		// };
@@ -557,7 +555,7 @@ void ad_func_pushable_use ()
 	// ad_func_pushable_push();
 	qc::ad_func_pushable_push (game::self ());
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_);
+	t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND);
 	game::self ().set (&qfields::flags, t0);
 	// self.velocity_z = self.t_width;
 	QSETF (G->self, fld::velocity_z, 458965, E (G->self)->t_width);
@@ -570,12 +568,12 @@ void ad_func_pushable_reset ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pushable_reset);
 	// if (self.spawnflags & ad_ENT_STARTOFF) return;
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		return;
 	}
 	// setorigin(self, ad_VEC_ORIGIN);
-	bi::setorigin (G->self, G->VEC_ORIGIN_);
+	bi::setorigin (G->self, qk::VEC_ORIGIN);
 	// self.velocity = self.avelocity = '0 0 0';
 	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	QSETV3 (G->self, fld::velocity_x, 458978, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -590,12 +588,12 @@ void ad_func_pushable_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pushable_off);
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
-	if (self->ad_estate == G->VR_ATT_DAGGER_)
+	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
 	}
 	// self.ad_estate = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;
@@ -614,15 +612,15 @@ void ad_func_pushable_on (Ent self)
 	const FnFrame frame (fnum::ad_func_pushable_on);
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
-	if (self->ad_estate == G->TRUE_)
+	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
 	self.set (&qfields::spawnflags, t0);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// ad_func_pushable_push();
 	qc::ad_func_pushable_push (self);
 	// setmodel (self, self.mdl);
@@ -633,16 +631,16 @@ void ad_func_pushable_on (Ent self)
 		qc::ad_func_pushable_controller_setup (self);
 	}
 	// self.takedamage = ad_DAMAGE_AIM;
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
 	// if (!(self.spawnflags & ad_PUSH_FLOATING)) {
-	if (!QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_PUSH_FLOATING)))
 	{
 		// self.origin_z = self.origin_z + 4;
 		QSETF (self, fld::origin_z, 459028, self->origin.z + 4.0f);
 		// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-		t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
+		t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
 		self.set (&qfields::flags, t0);
 		// };
 		return;
@@ -665,13 +663,13 @@ void ad_func_pushable ()
 		return;
 	}
 	// if (self.style < ad_PTYPE_ROCK || self.style > ad_PTYPE_CUSTOM)
-	if (E (G->self)->style < G->TRUE_ || E (G->self)->style > G->MOVETYPE_BOUNCE_)
+	if (E (G->self)->style < qk::ad_PTYPE_ROCK || E (G->self)->style > qk::ad_PTYPE_CUSTOM)
 	{
 		// self.style = ad_PTYPE_ROCK;
-		game::self ().set (&qfields::style, G->TRUE_);
+		game::self ().set (&qfields::style, qk::ad_PTYPE_ROCK);
 	}
 	// if (self.style == ad_PTYPE_WOOD) {
-	if (E (G->self)->style == G->VR_ATT_DAGGER_)
+	if (E (G->self)->style == qk::ad_PTYPE_WOOD)
 	{
 		// self.noise1 = ad_SOUND_PUSH_WOOD1;
 		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_WOOD1));
@@ -701,7 +699,7 @@ void ad_func_pushable ()
 		}
 		// else if (self.style == ad_PTYPE_METAL) {
 	}
-	else if (E (G->self)->style == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	else if (E (G->self)->style == qk::ad_PTYPE_METAL)
 	{
 		// self.noise1 = ad_SOUND_PUSH_METAL1;
 		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_METAL1));
@@ -716,7 +714,7 @@ void ad_func_pushable ()
 		}
 		// else if (self.style == ad_PTYPE_BRICK) {
 	}
-	else if (E (G->self)->style == G->AID_LAVA_NAILS_)
+	else if (E (G->self)->style == qk::ad_PTYPE_BRICK)
 	{
 		// self.noise1 = ad_SOUND_PUSH_BRICK1;
 		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_PUSH_BRICK1));
@@ -731,7 +729,7 @@ void ad_func_pushable ()
 		}
 		// else if (self.style == ad_PTYPE_CUSTOM) {
 	}
-	else if (E (G->self)->style == G->MOVETYPE_BOUNCE_)
+	else if (E (G->self)->style == qk::ad_PTYPE_CUSTOM)
 	{
 		// if (self.noise1 == "") self.noise1 = ad_SOUND_EMPTY;
 		if (QCPP_SEQ (E (G->self)->noise1, qstr::empty))
@@ -776,11 +774,11 @@ void ad_func_pushable ()
 	// precache_sound (self.noise3);
 	bi::precache_sound (E (G->self)->noise3);
 	// self.ad_classtype = ad_CT_FUNCPUSHABLE;
-	game::self ().set (&qfields::ad_classtype, G->ad_CT_FUNCPUSHABLE);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_FUNCPUSHABLE);
 	// self.ad_classgroup = ad_CG_BREAKABLE;
-	game::self ().set (&qfields::ad_classgroup, G->ad_CG_BREAKABLE);
+	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_BREAKABLE);
 	// self.ad_bsporigin = ad_TRUE;
-	game::self ().set (&qfields::ad_bsporigin, G->TRUE_);
+	game::self ().set (&qfields::ad_bsporigin, 1.0f);
 	// self.mdl = self.model;
 	game::self ().set (&qfields::mdl, E (G->self)->model);
 	// self.mangle = self.angles;
@@ -805,7 +803,7 @@ void ad_func_pushable ()
 	// self.waitmin = self.waitmin * 0.5;
 	game::self ().set (&qfields::waitmin, E (G->self)->waitmin * 0.5f);
 	// self.state = ad_STATE_PUSH;
-	game::self ().set (&qfields::state, G->TRUE_);
+	game::self ().set (&qfields::state, qk::ad_STATE_PUSH);
 	// self.ad_pain_finished = -1;
 	game::self ().set (&qfields::ad_pain_finished, -1.0f);
 	// if (!self.ad_waitmin2) self.ad_waitmin2 = 0.6;
@@ -823,14 +821,14 @@ void ad_func_pushable ()
 	if (E (G->self)->health <= 0.0f)
 	{
 		// if (self.spawnflags & ad_PUSH_DAMAGE) self.health = 1;
-		if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_PUSH_DAMAGE) != 0.0f)
 		{
 			game::self ().set (&qfields::health, 1.0f);
 			// else self.health = ad_MEGADEATH;
 		}
 		else
 		{
-			game::self ().set (&qfields::health, G->ad_MEGADEATH);
+			game::self ().set (&qfields::health, qk::ad_MEGADEATH);
 			// self.max_health = self.health;
 		}
 	}
@@ -840,20 +838,20 @@ void ad_func_pushable ()
 	// setmodel(self, self.mdl);
 	bi::setmodel (G->self, E (G->self)->mdl);
 	// setorigin(self, ad_VEC_ORIGIN);
-	bi::setorigin (G->self, G->VEC_ORIGIN_);
+	bi::setorigin (G->self, qk::VEC_ORIGIN);
 	// setsize(self, self.mins, self.maxs);
 	bi::setsize (G->self, E (G->self)->mins, E (G->self)->maxs);
 	// self.t_width = rint((self.size_x + self.size_y) * 0.5);
 	game::self ().set (&qfields::t_width, qbi::rint ((E (G->self)->size.x + E (G->self)->size.y) * 0.5f));
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -870,7 +868,7 @@ void ad_func_pushable ()
 	// self.touch = ad_func_pushable_touch;
 	game::self ().set (&qfields::touch, G->ad_func_pushable_touch);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_off);
 		// };

@@ -1,6 +1,7 @@
 // ad_mon_bossidchthon.cpp -- the game code of QuakeC's ad/ad_mon_bossidchthon.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon_bossidchthon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -197,12 +198,12 @@ void ad_idchthon_tracking ()
 		}
 		// if (self.enemy.flags & ad_FL_NOTARGET) self.enemy = world;
 	}
-	if ((float)((int)E (E (G->self)->enemy)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_NOTARGET) != 0.0f)
 	{
 		game::self ().set (&qfields::enemy, G->world);
 		// else if (self.enemy.items & ad_IT_INVISIBILITY) self.enemy = world;
 	}
-	else if ((float)((int)E (E (G->self)->enemy)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
+	else if ((float)((int)E (E (G->self)->enemy)->items & (int)qk::IT_INVISIBILITY) != 0.0f)
 	{
 		game::self ().set (&qfields::enemy, G->world);
 		// else if (ad_intermission_running > 0) self.enemy = world;
@@ -255,7 +256,7 @@ void ad_idchthon_missile (glm::vec3 ad_orgofs)
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "chthon/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::chthon_attack1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::chthon_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// ad_offang = vectoangles (self.enemy.origin - self.origin);
 	ad_offang = bi::vectoangles (E (E (G->self)->enemy)->origin - E (G->self)->origin);
 	// makevectors (ad_offang);
@@ -267,7 +268,7 @@ void ad_idchthon_missile (glm::vec3 ad_orgofs)
 	// self.ad_attack_speed = 300;
 	game::self ().set (&qfields::ad_attack_speed, 300.0f);
 	// if (ad_skill > ad_SKILL_NORMAL) {
-	if (G->ad_skill > G->TRUE_)
+	if (G->ad_skill > qk::ad_SKILL_NORMAL)
 	{
 		// ad_projlen = vlen(self.enemy.origin - ad_org) / self.ad_attack_speed;
 		ad_projlen = qbi::vlen (E (E (G->self)->enemy)->origin - ad_org) / E (G->self)->ad_attack_speed;
@@ -286,9 +287,9 @@ void ad_idchthon_missile (glm::vec3 ad_orgofs)
 	}
 	ad_dir = qbi::normalize (ad_mdest - ad_org);
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand);
+	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Missile (ad_org, ad_dir, ad_avel, ad_CT_PROJ_LAVA, self.ad_attack_speed);
-	qc::ad_Launch_Missile (game::self (), ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_LAVA, E (G->self)->ad_attack_speed);
+	qc::ad_Launch_Missile (game::self (), ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_LAVA, E (G->self)->ad_attack_speed);
 	// };
 }
 
@@ -309,12 +310,12 @@ void ad_idchthon_face (Ent self)
 		}
 		// if (self.enemy.flags & ad_FL_NOTARGET) self.enemy = world;
 	}
-	if ((float)((int)E (self->enemy)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_NOTARGET) != 0.0f)
 	{
 		self.set (&qfields::enemy, G->world);
 		// else if (self.enemy.items & ad_IT_INVISIBILITY) self.enemy = world;
 	}
-	else if ((float)((int)E (self->enemy)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
+	else if ((float)((int)E (self->enemy)->items & (int)qk::IT_INVISIBILITY) != 0.0f)
 	{
 		self.set (&qfields::enemy, G->world);
 		// else if (ad_intermission_running > 0) self.enemy = world;
@@ -349,9 +350,9 @@ static void ad_idchthon_rise2_act (Ent self)
 	// sound (self, ad_CHAN_VOICE, self.ad_sight_sound, 1, ad_ATTN_NORM);};
 	F (OFS_PARM2) = self->ad_sight_sound.bits ();
 	I (OFS_PARM0) = self.ofs ();
-	F (OFS_PARM1) = G->VR_ATT_DAGGER_;
+	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
-	F (OFS_PARM4) = G->TRUE_;
+	F (OFS_PARM4) = qk::ATTN_NORM;
 	QCPP_CALL (600736, 5, qct::sound);
 }
 
@@ -363,7 +364,7 @@ void ad_idchthon_awake (Ent self)
 	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.velocity = '0 0 0';
@@ -373,7 +374,7 @@ void ad_idchthon_awake (Ent self)
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// if (ad_skill == ad_SKILL_EASY) self.health = 1;
-	if (G->ad_skill == G->cVR_OffHand)
+	if (G->ad_skill == qk::ad_SKILL_EASY)
 	{
 		self.set (&qfields::health, 1.0f);
 		// else self.health = 3;
@@ -390,9 +391,9 @@ void ad_idchthon_awake (Ent self)
 		self.set (&qfields::ad_traileffectnum, bi::particleeffectnum (self->ad_dpp_name));
 	}
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
-	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -400,7 +401,7 @@ void ad_idchthon_awake (Ent self)
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.z);
 	// sound (self, ad_CHAN_WEAPON, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::chthon_lavasplash_wav, 1.0f, qk::ATTN_NORM);
 	// ad_idchthon_rise1 ();
 	game::playFrame (G->ad_idchthon_rise1);
 	// };
@@ -442,9 +443,9 @@ void ad_lightning_fire ()
 	// self.think = ad_lightning_fire;
 	game::self ().set (&qfields::think, G->ad_lightning_fire);
 	// WriteByte (ad_MSG_ALL, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyone (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyone (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_ALL, ad_TE_LIGHTNING3);
-	qc::WriteByte (to::everyone (), G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	qc::WriteByte (to::everyone (), TE_LIGHTNING3);
 	// WriteEntity (ad_MSG_ALL, world); WriteByte (ad_MSG_ALL, 0);
 	qc::WriteEntity (to::everyone (), G->world);
 	qc::WriteByte (to::everyone (), 0.0f);
@@ -488,16 +489,16 @@ void ad_lightning_use ()
 		return;
 	}
 	// (ad_le1.state != ad_STATE_TOP && ad_le1.state != ad_STATE_BOTTOM)
-	t0 = E (G->ad_le1)->state != G->cVR_OffHand;
+	t0 = E (G->ad_le1)->state != qk::STATE_TOP;
 	if (QI (t0))
 	{
-		t1 = E (G->ad_le1)->state != G->TRUE_;
+		t1 = E (G->ad_le1)->state != qk::STATE_BOTTOM;
 	}
 	t0 = t0 && t1;
 	// || (ad_le2.state != ad_STATE_TOP && ad_le2.state != ad_STATE_BOTTOM)
 	if (!QI (t0))
 	{
-		t1 = E (G->ad_le2)->state != G->cVR_OffHand && E (G->ad_le2)->state != G->TRUE_;
+		t1 = E (G->ad_le2)->state != qk::STATE_TOP && E (G->ad_le2)->state != qk::STATE_BOTTOM;
 	}
 	t0 = t0 || t1;
 	// || (ad_le1.state != ad_le2.state) )
@@ -517,7 +518,7 @@ void ad_lightning_use ()
 	// ad_lightning_end = time + 1;
 	G->ad_lightning_end = G->time + 1.0f;
 	// sound (self, ad_CHAN_VOICE, "misc/power.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::misc_power_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_power_wav, 1.0f, qk::ATTN_NORM);
 	// ad_lightning_fire ();
 	qc::ad_lightning_fire ();
 	// self = find (world, classname, "monster_boss");
@@ -530,10 +531,10 @@ void ad_lightning_use ()
 	// self.enemy = ad_activator;
 	game::self ().set (&qfields::enemy, G->ad_activator);
 	// if (ad_le1.state == ad_STATE_TOP && self.health > 0) {
-	if (E (G->ad_le1)->state == G->cVR_OffHand && E (G->self)->health > 0.0f)
+	if (E (G->ad_le1)->state == qk::STATE_TOP && E (G->self)->health > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_pain_sound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_pain_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// self.health = self.health - 1;
 		game::self ().set (&qfields::health, E (G->self)->health - 1.0f);
 		// if (self.health >= 2) ad_idchthon_shocka1();
@@ -567,9 +568,9 @@ static void ad_idchthon_death1_act (Ent self)
 	// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);};
 	F (OFS_PARM2) = self->ad_death_sound.bits ();
 	I (OFS_PARM0) = self.ofs ();
-	F (OFS_PARM1) = G->VR_ATT_DAGGER_;
+	F (OFS_PARM1) = qk::CHAN_VOICE;
 	F (OFS_PARM3) = 1.0f;
-	F (OFS_PARM4) = G->TRUE_;
+	F (OFS_PARM4) = qk::ATTN_NORM;
 	QCPP_CALL (601048, 5, qct::sound);
 }
 
@@ -579,11 +580,11 @@ static void ad_idchthon_death9_act (Ent self)
 	QCPP_VM ();
 	// void() ad_idchthon_death9 = [$death9, ad_idchthon_death10] {
 	// sound (self, ad_CHAN_BODY, "chthon/lavasplash.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::chthon_lavasplash_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_BODY, qstr::chthon_lavasplash_wav, 1.0f, qk::ATTN_NORM);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LAVASPLASH);
-	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -601,7 +602,7 @@ static void ad_idchthon_death10_act (Ent)
 	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
 	// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
-	qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
 	// ad_SUB_UseTargets ();
 	qc::ad_SUB_UseTargets ();
 	// ad_entity_hide(self);
@@ -616,7 +617,7 @@ void ad_monster_boss (Ent self)
 	const FnFrame frame (fnum::ad_monster_boss);
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -655,11 +656,11 @@ void ad_monster_boss (Ent self)
 	// self.ad_bbmaxs = '80 80 256';
 	self.set (&qfields::ad_bbmaxs, glm::vec3 (80.0f, 80.0f, 256.0f));
 	// self.ad_bboxtype = ad_BBOX_CUSTOM;
-	self.set (&qfields::ad_bboxtype, G->ad_BBOX_CUSTOM);
+	self.set (&qfields::ad_bboxtype, qk::ad_BBOX_CUSTOM);
 	// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
-	self.set (&qfields::flags, G->FL_MONSTER_);
+	self.set (&qfields::flags, qk::FL_MONSTER);
 	// self.ad_bossflag = ad_TRUE;   // Boss flag (like FL_MONSTER)
-	self.set (&qfields::ad_bossflag, G->TRUE_);
+	self.set (&qfields::ad_bossflag, 1.0f);
 	// self.ad_poisonous = ad_FALSE;   // Cannot be poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.health = 3;
@@ -667,7 +668,7 @@ void ad_monster_boss (Ent self)
 	// self.takedamage = ad_DAMAGE_NO; // Cannot be damaged
 	self.set (&qfields::takedamage, 0.0f);
 	// self.ad_bouncegrenade = ad_TRUE;  // Grenades bounce off!
-	self.set (&qfields::ad_bouncegrenade, G->TRUE_);
+	self.set (&qfields::ad_bouncegrenade, 1.0f);
 	// self.ad_dpp_name = "TR_BOSSCHTHON";// Lava smoke and sparks
 	self.set (&qfields::ad_dpp_name, qstr::tr_bosschthon);
 	// self.yaw_speed = 20;   // Fast turner
@@ -693,9 +694,9 @@ void ad_monster_boss (Ent self)
 	// self.ad_th_missile = ad_idchthon_missile1;
 	self.set (&qfields::ad_th_missile, G->ad_idchthon_missile1);
 	// self.ad_classtype = ad_CT_MONIDCHTHON;
-	self.set (&qfields::ad_classtype, G->ad_CT_MONIDCHTHON);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MONIDCHTHON);
 	// self.ad_classgroup = ad_CG_BOSS;
-	self.set (&qfields::ad_classgroup, G->ad_CG_BOSS);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_BOSS);
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.use = ad_idchthon_awake;
@@ -787,17 +788,17 @@ void ad_misc_teleporttrain (Ent self)
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// self.solid = ad_SOLID_TRIGGER;
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = ad_MOVETYPE_FLY;
-	self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.use = ad_teleporttrain_target;
 	self.set (&qfields::use, G->ad_teleporttrain_target);
 	// self.avelocity = ad_vecrand(50,250,ad_FALSE);
-	self.set (&qfields::avelocity, qc::ad_vecrand (50.0f, 250.0f, G->cVR_OffHand));
+	self.set (&qfields::avelocity, qc::ad_vecrand (50.0f, 250.0f, 0.0f));
 	// setmodel (self, self.mdl);
 	bi::setmodel (self, self->mdl);
 	// setsize (self, ad_VEC_ORIGIN , ad_VEC_ORIGIN);
-	bi::setsize (self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// if (!self.speed) self.speed = 100;
 	if (!QI (self->speed))
 	{
@@ -807,7 +808,7 @@ void ad_misc_teleporttrain (Ent self)
 	if (QCPP_SEQ (self->target, qstr::empty))
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 		// remove(self);
 		bi::remove (self);
 	}

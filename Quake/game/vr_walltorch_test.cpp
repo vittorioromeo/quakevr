@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_wpnholster.h"
@@ -99,7 +100,7 @@ void VR_WallTorch_TestShot ()
 	// entity t = world;
 	t = G->world.ofs ();
 	// float best = VR_WALLTORCH_TEST_REACH;
-	best = G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_;
+	best = qk::VR_WALLTORCH_TEST_REACH;
 	// float all = 0; // (how many this map has at all: so that no wall torch within reach says the map has none)
 	all = 0.0f;
 	// for(entity e = nextent(world); e != world; e = nextent(e))
@@ -163,7 +164,7 @@ void VR_WallTorch_TestShot ()
 	if (kind == 23.0f)
 	{
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, mid, normalize(mid - self.origin));
-		qc::VR_Hit_Begin (G->TRUE_, G->TRUE_, mid, qbi::normalize (mid - E (G->self)->origin));
+		qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, mid, qbi::normalize (mid - E (G->self)->origin));
 		// T_Damage(t, self, self, 20);
 		qc::T_Damage (Ent (t), G->self, G->self, 20.0f);
 		// VR_HitBloodSplash(t, mid, 20);
@@ -179,7 +180,7 @@ void VR_WallTorch_TestShot ()
 	if (kind == 24.0f)
 	{
 		// VR_WallTorch_Grip(t, self, cVR_MainHand, "test immediate grip");
-		qc::VR_WallTorch_Grip (Ent (t), G->self, G->TRUE_, qstr::test_immediate_grip);
+		qc::VR_WallTorch_Grip (Ent (t), G->self, qk::cVR_MainHand, qstr::test_immediate_grip);
 		// dprint(sprintf("walltorch grip result: detached=%g held=%g\n", t.wt_state != 0, t.carry_player == self));
 		bi::dprint (bi::sprintf (qstr::walltorch_grip_result_detached_g_held,
 		                         float (E (t)->wt_state != 0.0f),
@@ -188,12 +189,12 @@ void VR_WallTorch_TestShot ()
 		return;
 	}
 	// if(kind >= VR_WALLTORCH_TEST_BOLT && kind != 25 && kind != 26) // (25, 26: a prop flung, below)
-	t0 = (kind >= G->MGP_POISE_) && (kind != 25.0f);
+	t0 = (kind >= qk::VR_WALLTORCH_TEST_BOLT) && (kind != 25.0f);
 	t6 = QI (kind != 26.0f);
 	if (t0 && QF (t6))
 	{
 		// if(kind == VR_WALLTORCH_TEST_BOLT)
-		if (kind == G->MGP_POISE_)
+		if (kind == qk::VR_WALLTORCH_TEST_BOLT)
 		{
 			// dprint("walltorch test: a lightning bolt at it\n");
 			bi::dprint (qstr::walltorch_test_a_lightning_bolt_at);
@@ -210,19 +211,19 @@ void VR_WallTorch_TestShot ()
 		// dprint("walltorch test: a blast at it\n");
 		bi::dprint (qstr::walltorch_test_a_blast_at_it);
 		// T_RadiusDamage(blast, self, VR_WALLTORCH_TEST_BLAST_RADIUS, world);
-		qc::T_RadiusDamage (Ent (blast), G->self, G->MIN_CHARMER_DISTANCE_, G->world);
+		qc::T_RadiusDamage (Ent (blast), G->self, qk::VR_WALLTORCH_TEST_BLAST_RADIUS, G->world);
 		// remove(blast);
 		bi::remove (Ent (blast));
 		// return;
 		return;
 	}
 	// if(kind >= VR_WALLTORCH_TEST_THROW)
-	if (kind >= G->VR_MELEE_JUMP_)
+	if (kind >= qk::VR_WALLTORCH_TEST_THROW)
 	{
 		// entity p = world;
 		p = G->world.ofs ();
 		// best = VR_WALLTORCH_TEST_PROPS;
-		best = G->FL_ONGROUND_;
+		best = qk::VR_WALLTORCH_TEST_PROPS;
 		// for(entity e = nextent(world); e != world; e = nextent(e))
 		e_77510 = bi::nextent (G->world).ofs ();
 		for (;;)
@@ -301,11 +302,11 @@ void VR_WallTorch_TestShot ()
 		// p.throwhit = (kind == 25 || kind == 26) ? QVR_THROWHIT_HIT : QVR_THROWHIT_NEVER_HIT; // (20: a throw, not a prop resting where it fell)
 		if ((kind == 25.0f) || (kind == 26.0f))
 		{
-			ternary_77520 = G->TRUE_;
+			ternary_77520 = qk::QVR_THROWHIT_HIT;
 		}
 		else
 		{
-			ternary_77520 = G->cVR_OffHand;
+			ternary_77520 = qk::QVR_THROWHIT_NEVER_HIT;
 		}
 		Ent (p).set (&qfields::throwhit, ternary_77520);
 		// p.vr_fling_hit = 0;
@@ -313,7 +314,7 @@ void VR_WallTorch_TestShot ()
 		// p.fg_state = 0;
 		Ent (p).set (&qfields::fg_state, 0.0f);
 		// p.flags = p.flags - (p.flags & FL_ONGROUND);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->FL_ONGROUND_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND);
 		Ent (p).set (&qfields::flags, t0);
 		// setorigin(p, mid - dir * (0.5 * max(t.size_x, t.size_y) + 40) - 0.5 * (p.mins + p.maxs));
 		t0 = 0.5f * qbi::max_ (E (t)->size.x, E (t)->size.y);

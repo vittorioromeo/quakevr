@@ -1,6 +1,7 @@
 // ad_func_pswitch.cpp -- the game code of QuakeC's ad/ad_func_pswitch.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_func.h"
 #include "decls/ad.h"
 #include "decls/ad_triggers.h"
@@ -58,14 +59,14 @@ void ad_func_pswitch_ready (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pswitch_ready);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// self.state = ad_STATE_UP;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::STATE_UP);
 	// };
 }
 
@@ -75,7 +76,7 @@ void ad_func_pswitch_return (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pswitch_return);
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
-	if (self->ad_estate == G->VR_ATT_DAGGER_)
+	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
 	}
@@ -88,12 +89,12 @@ void ad_func_pswitch_return (Ent self)
 			// self.ad_presstimersound = time + 1;
 			self.set (&qfields::ad_presstimersound, G->time + 1.0f);
 			// sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
-			qc::sound (self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, self->noise1, self->volume, qk::ATTN_NORM);
 		}
 		// self.ltime = time;
 		self.set (&qfields::ltime, G->time);
 		// self.state = ad_STATE_MOVING;
-		self.set (&qfields::state, G->AID_PLASMA_);
+		self.set (&qfields::state, qk::ad_STATE_MOVING);
 		// ad_SUB_CalcMove (self.pos1, self.speed, ad_func_pswitch_ready);
 		qc::ad_SUB_CalcMove (self, self->pos1, self->speed, G->ad_func_pswitch_ready);
 	}
@@ -111,7 +112,7 @@ void ad_func_pswitch_finished ()
 	{
 		// msg_entity = self; (the message is everyone's)
 		// WriteByte (ad_MSG_ALL, ad_SVC_CENTERPRINT);
-		qc::WriteByte (to::everyone (), G->IID_CELLS_);
+		qc::WriteByte (to::everyone (), qk::ad_SVC_CENTERPRINT);
 		// WriteString (ad_MSG_ALL, self.message);
 		qc::WriteString (to::everyone (), self->message);
 		// if (self.wait < 0) self.message = "";
@@ -136,7 +137,7 @@ void ad_func_pswitch_finished ()
 	// self.state = ad_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -153,17 +154,17 @@ void ad_func_pswitch_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pswitch_use);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if (self.state == ad_STATE_MOVING) return;
-	if (self->state == G->AID_PLASMA_)
+	if (self->state == qk::ad_STATE_MOVING)
 	{
 		return;
 	}
 	// if (self.state == ad_STATE_UP) {
-	if (self->state == G->VR_ATT_DAGGER_)
+	if (self->state == qk::STATE_UP)
 	{
 		// if (self.ad_presstimersound < time) {
 		if (self->ad_presstimersound < G->time)
@@ -171,12 +172,12 @@ void ad_func_pswitch_use (Ent self)
 			// self.ad_presstimersound = time + 1;
 			self.set (&qfields::ad_presstimersound, G->time + 1.0f);
 			// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-			qc::sound (self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
 		}
 		// self.ltime = time;
 		self.set (&qfields::ltime, G->time);
 		// self.state = ad_STATE_MOVING;
-		self.set (&qfields::state, G->AID_PLASMA_);
+		self.set (&qfields::state, qk::ad_STATE_MOVING);
 		// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_pswitch_finished);
 		qc::ad_SUB_CalcMove (self, self->pos2, self->speed, G->ad_func_pswitch_finished);
 		// };
@@ -200,25 +201,25 @@ void ad_func_pswitch_on (Ent self)
 	const FnFrame frame (fnum::ad_func_pswitch_on);
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
-	if (self->ad_estate == G->TRUE_)
+	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
 	self.set (&qfields::spawnflags, t0);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.solid = ad_SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// setmodel (self, self.mdl);
 	bi::setmodel (self, self->mdl);
 	// setorigin(self, self.pos1);
 	bi::setorigin (self, self->pos1);
 	// self.state = ad_STATE_UP;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::STATE_UP);
 	// self.think = ad_SUB_Null;
 	self.set (&qfields::think, G->ad_SUB_Null);
 	// self.frame = 0;
@@ -232,12 +233,12 @@ void ad_func_pswitch_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_pswitch_off);
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
-	if (self->ad_estate == G->VR_ATT_DAGGER_)
+	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
 	}
 	// self.ad_estate = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;
@@ -245,11 +246,11 @@ void ad_func_pswitch_off (Ent self)
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// setorigin(self, self.pos1);
 	bi::setorigin (self, self->pos1);
 	// self.state = ad_STATE_UP;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::STATE_UP);
 	// self.think = ad_SUB_Null;
 	self.set (&qfields::think, G->ad_SUB_Null);
 	// self.frame = 0;
@@ -311,11 +312,11 @@ void ad_func_pressureswitch ()
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume (game::self (), 1.0f);
 	// self.ad_classtype = ad_CT_FUNCPSWITCH;
-	game::self ().set (&qfields::ad_classtype, G->ad_CT_FUNCPSWITCH);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_FUNCPSWITCH);
 	// self.ad_classgroup = ad_CG_FUNCMOVER;
-	game::self ().set (&qfields::ad_classgroup, G->VR_BAT_MIN_SPEED_);
+	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_FUNCMOVER);
 	// self.ad_bsporigin = ad_TRUE;
-	game::self ().set (&qfields::ad_bsporigin, G->TRUE_);
+	game::self ().set (&qfields::ad_bsporigin, 1.0f);
 	// self.mdl = self.model;
 	game::self ().set (&qfields::mdl, E (G->self)->model);
 	// self.movedir = '0 0 -1';
@@ -333,7 +334,7 @@ void ad_func_pressureswitch ()
 		game::self ().set (&qfields::lip, 4.0f);
 	}
 	// self.state = ad_STATE_UP;
-	game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::state, qk::STATE_UP);
 	// self.health = self.max_health = 0;
 	game::self ().set (&qfields::max_health, 0.0f);
 	game::self ().set (&qfields::health, 0.0f);
@@ -345,9 +346,9 @@ void ad_func_pressureswitch ()
 	game::self ().set (&qfields::ad_presstimersound, 0.0f);
 	game::self ().set (&qfields::ad_presstype, 0.0f);
 	// self.movetype = ad_MOVETYPE_PUSH;
-	game::self ().set (&qfields::movetype, G->AID_PLASMA_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.solid = ad_SOLID_BSP;
-	game::self ().set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_BSP);
 	// setmodel (self, self.mdl);
 	bi::setmodel (G->self, E (G->self)->mdl);
 	// self.pos1 = self.origin;
@@ -358,7 +359,7 @@ void ad_func_pressureswitch ()
 	v0 = v0 + (v1 * (qbi::fabs (qdot (E (G->self)->movedir, E (G->self)->size)) - E (G->self)->lip));
 	game::self ().set (&qfields::pos2, v0);
 	// if (self.spawnflags & ad_BUTTON_STARTDIS && self.targetname == "") {
-	t0 = (float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_BUTTON_STARTDIS);
 	t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
@@ -372,14 +373,14 @@ void ad_func_pressureswitch ()
 		QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
 		QSETV3 (G->self, fld::oldorigin, 523321, QV (OFS_RETURN));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (E (G->self)->oldorigin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->oldorigin, qk::ad_SPNMARK_YELLOW);
 		// ad_entity_hide(self);
 		qc::ad_entity_hide (G->self);
 		// return;
 		return;
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF && self.targetname == "") {
-	t0 = (float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF);
 	t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
@@ -393,7 +394,7 @@ void ad_func_pressureswitch ()
 		QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
 		QSETV3 (G->self, fld::oldorigin, 523341, QV (OFS_RETURN));
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (E (G->self)->oldorigin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->oldorigin, qk::ad_SPNMARK_YELLOW);
 		// ad_entity_hide(self);
 		qc::ad_entity_hide (G->self);
 		// return;
@@ -401,13 +402,13 @@ void ad_func_pressureswitch ()
 	}
 	// if (ad_check_nightmare() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_nightmare (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_check_coop (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -423,7 +424,7 @@ void ad_func_pressureswitch ()
 	// self.ad_estate_use = ad_func_pswitch_use;
 	game::self ().set (&qfields::ad_estate_use, G->ad_func_pswitch_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_off);
 		// };

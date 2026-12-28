@@ -13,27 +13,9 @@ struct qgv_vr_ledgeshove_test
 	float frametime; // 32
 	int _33[1];
 	game::Str mapname; // 34
-	int _35[581];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[3];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _35[598];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[40];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[35];
-	float VR_MELEE_RIBS_; // 712
-	int _713[195];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[354];
-	float HIT_NEAR_; // 1263
-	int _1264[1628];
+	int _634[2258];
 	float cvarh_vr_knockdown_chance; // 2892
 	int _2893[29];
 	float cvarh_vr_knockdown_ledge_backpedal_reach; // 2922

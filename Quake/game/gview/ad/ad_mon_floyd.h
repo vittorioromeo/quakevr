@@ -14,45 +14,20 @@ struct qgv_ad_ad_mon_floyd
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[14];
-	float CONTENT_WATER_; // 650
-	int _651[24];
-	float SVC_TEMPENTITY_; // 675
-	int _676[38];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[4457];
-	float VR_SHOVE_FRICTION_; // 5172
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[18724];
+	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[781];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[164];
+	int _23899[946];
 	int ad_SOUND_PLASMA_FIRE; // 24845
 	int ad_SOUND_PLASMA_HIT; // 24846
 	int _24847[71];
 	int ad_MODEL_PROJ_LASERBLUE; // 24918
-	int _24919[171];
-	float ad_CG_ROBOT; // 25090
-	int _25091[106];
-	float ad_CT_MONFLOYD; // 25197
-	int _25198[1296];
+	int _24919[1575];
 	game::Fn ad_FoundTarget; // 26494
 	int _26495[127];
 	game::Fn ad_FloydCheckAttack; // 26622
-	int _26623[310];
-	float ad_BBOX_CUSTOM; // 26933
-	int _26934[4888];
+	int _26623[5199];
 	game::Fn ad_floyd_sleep; // 31822
 	game::Fn ad_floyd_standframe; // 31823
 	game::Fn ad_floyd_stand1; // 31824

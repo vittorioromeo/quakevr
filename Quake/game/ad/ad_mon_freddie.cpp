@@ -1,6 +1,7 @@
 // ad_mon_freddie.cpp -- the game code of QuakeC's ad/ad_mon_freddie.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "projectile_speeds.h"
 #include "decls/ad_mon_freddie.h"
 #include "decls/ad.h"
@@ -222,10 +223,10 @@ void ad_fred_fireweapon (Ent self, glm::vec3 ad_weapofs)
 		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.ad_attack_speed = ad_SPEED_FREDDIEPROJ + (ad_skill * ad_SPEED_FREDDIESKILL);
-	const bool laser = ((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0;
-	const float baseSpeed = G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_);
+	const bool laser = ((int)self->spawnflags & 2) != 0;
+	const float baseSpeed = qk::ad_SPEED_FREDDIEPROJ + (G->ad_skill * qk::ad_SPEED_FREDDIESKILL);
 	self.set (&qfields::ad_attack_speed, baseSpeed * (laser ? 1.0f : projectile::nailScale));
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
@@ -234,7 +235,7 @@ void ad_fred_fireweapon (Ent self, glm::vec3 ad_weapofs)
 	ad_org = v0 + qc::ad_attack_vector (ad_weapofs);
 	// if (self.ad_attack_timer && ad_skill > ad_SKILL_NORMAL) {
 	t0 = self->ad_attack_timer;
-	if (t0 && (G->ad_skill > G->TRUE_))
+	if (t0 && (G->ad_skill > qk::ad_SKILL_NORMAL))
 	{
 		// if (self.cnt == 1)
 		if (self->cnt == 1.0f)
@@ -266,16 +267,16 @@ void ad_fred_fireweapon (Ent self, glm::vec3 ad_weapofs)
 	if (laser)
 	{
 		// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
-		qc::sound (self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
 		// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_LASER, self.ad_attack_speed);
-		qc::ad_launch_projectile (self, ad_org, ad_dir, G->ad_CT_PROJ_LASER, self->ad_attack_speed);
+		qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_LASER, self->ad_attack_speed);
 		// };
 		return;
 	}
 	// sound (self, ad_CHAN_WEAPON, "weapons/rocket1i.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::weapons_rocket1i_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_rocket1i_wav, 1.0f, qk::ATTN_NORM);
 	// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_MONNG, self.ad_attack_speed);
-	qc::ad_launch_projectile (self, ad_org, ad_dir, G->ad_CT_PROJ_MONNG, self->ad_attack_speed);
+	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_MONNG, self->ad_attack_speed);
 	// };
 }
 
@@ -290,7 +291,7 @@ static void ad_fred_sfire1_act (Ent self)
 	t0 = (G->time + 0.5f) + (G->ad_skill * 0.5f);
 	self.set (&qfields::ad_pain_finished, t0);
 	// sound (self, ad_CHAN_WEAPON, "freddie/stfire.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, qstr::freddie_stfire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::freddie_stfire_wav, 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_freddie.qc:137
@@ -333,7 +334,7 @@ void ad_fred_standfire (Ent self, glm::vec3 ad_weapofs)
 	}
 	else
 	{
-		t0 = qc::ad_visxray (self, self->enemy, ad_weapofs, glm::vec3 (0.0f, 0.0f, 0.0f), G->cVR_OffHand) != 0.0f;
+		t0 = qc::ad_visxray (self, self->enemy, ad_weapofs, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f) != 0.0f;
 		if (QI (t0))
 		{
 			// self.cnt = self.cnt + 1;
@@ -364,7 +365,7 @@ static void ad_fred_sfire15_act (Ent self)
 	// void() ad_fred_sfire15 = [ $sfire15, ad_fred_sfire16 ] {ad_fred_standfire('42 -14 23');
 	qc::ad_fred_standfire (self, glm::vec3 (42.0f, -14.0f, 23.0f));
 	// if (self.health > 0 && ad_skill == ad_SKILL_EASY) self.think = self.ad_th_charge;};
-	if ((self->health > 0.0f) && (G->ad_skill == G->cVR_OffHand))
+	if ((self->health > 0.0f) && (G->ad_skill == qk::ad_SKILL_EASY))
 	{
 		self.set (&qfields::think, self->ad_th_charge);
 	}
@@ -377,7 +378,7 @@ static void ad_fred_sfire19_act (Ent self)
 	// void() ad_fred_sfire19 = [ $sfire19, ad_fred_sfire20 ] {ad_fred_standfire('36 -17 26');
 	qc::ad_fred_standfire (self, glm::vec3 (36.0f, -17.0f, 26.0f));
 	// if (self.health > 0 && ad_skill == ad_SKILL_NORMAL) self.think = self.ad_th_charge;};
-	if ((self->health > 0.0f) && (G->ad_skill == G->TRUE_))
+	if ((self->health > 0.0f) && (G->ad_skill == qk::ad_SKILL_NORMAL))
 	{
 		self.set (&qfields::think, self->ad_th_charge);
 	}
@@ -423,11 +424,11 @@ void ad_fred_runframe ()
 			// else if (self.ad_walkframe == 1) ad_monster_footstep(ad_FALSE);
 			break;
 		case 1:
-			qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+			qc::ad_monster_footstep (game::self (), 0.0f);
 			// else if (self.ad_walkframe == 10) ad_monster_footstep(ad_FALSE);
 			break;
 		case 10:
-			qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+			qc::ad_monster_footstep (game::self (), 0.0f);
 			break;
 	}
 	// if (self.ad_walkframe == 0) {self.distance = 24;self.ad_attack_offset = '50 -20 32';}
@@ -576,8 +577,8 @@ void ad_fred_blade (float ad_side)
 	// ad_ai_damagebreakable(20);       // Damage any breakables
 	qc::ad_ai_damagebreakable (20.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(self.ad_meleerange, ad_MONAI_MELEEZTALL), ad_side != 0, ad_FALSE)) return; // Too far away // AD support: reach and melee arc
-	F (OFS_RETURN) = qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, G->QVR_VRBITS0_OFFHAND_RELOADING_);
-	t0 = QI (qc::VR_MeleeBlow (game::self (), F (OFS_RETURN), float (ad_side != 0.0f), G->cVR_OffHand));
+	F (OFS_RETURN) = qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, qk::ad_MONAI_MELEEZTALL);
+	t0 = QI (qc::VR_MeleeBlow (game::self (), F (OFS_RETURN), float (ad_side != 0.0f), 0.0f));
 	if (!t0)
 	{
 		return;
@@ -594,7 +595,7 @@ void ad_fred_blade (float ad_side)
 		qc::ad_PoisonDeBuff (Ent (QI (E (G->self)->enemy.bits ())));
 	}
 	// sound (self, ad_CHAN_WEAPON, "freddie/mangle.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::freddie_mangle_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::freddie_mangle_wav, 1.0f, qk::ATTN_NORM);
 	// ad_ldmg = (random() + random() + random()) * 15;
 	t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
@@ -606,7 +607,7 @@ void ad_fred_blade (float ad_side)
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
 	qc::ad_SpawnMeatSpray (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_side);
 	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
@@ -621,7 +622,7 @@ static void ad_fred_bswing1_act (Ent self)
 	// void() ad_fred_bswing1 = [ $bswing1, ad_fred_bswing2 ] {ad_ai_faceforward(20);
 	qc::ad_ai_faceforward (self, 20.0f);
 	// sound (self, ad_CHAN_WEAPON, "freddie/sawstart.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, qstr::freddie_sawstart_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::freddie_sawstart_wav, 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_freddie.qc:301
@@ -631,7 +632,7 @@ static void ad_fred_fswing1_act (Ent self)
 	// void() ad_fred_fswing1 = [ $fswing1, ad_fred_fswing2 ] {ad_ai_faceforward(8);
 	qc::ad_ai_faceforward (self, 8.0f);
 	// sound (self, ad_CHAN_WEAPON, "freddie/sawstart.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, qstr::freddie_sawstart_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::freddie_sawstart_wav, 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_freddie.qc:306
@@ -642,7 +643,7 @@ static void ad_fred_fswing4_act (Ent self)
 	qc::ad_ai_faceforward (self, 4.0f);
 	// self.nextthink = time + 0.08; ad_monster_footstep(ad_FALSE);};
 	self.set (&qfields::nextthink, G->time + 0.0799999982f);
-	qc::ad_monster_footstep (self, G->cVR_OffHand);
+	qc::ad_monster_footstep (self, 0.0f);
 }
 
 // ad/ad_mon_freddie.qc:314
@@ -677,7 +678,7 @@ static void ad_fred_fswing11_act (Ent self)
 	if (QF (t0) && QF (t1))
 	{
 		// if (ad_ai_checkmelee(self.ad_meleerange, ad_MONAI_MELEEZTALL)) self.think = ad_fred_bswing1;
-		t0 = QI (qc::ad_ai_checkmelee (self, self->ad_meleerange, G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f);
+		t0 = QI (qc::ad_ai_checkmelee (self, self->ad_meleerange, qk::ad_MONAI_MELEEZTALL) != 0.0f);
 		if (t0)
 		{
 			self.set (&qfields::think, G->ad_fred_bswing1);
@@ -701,12 +702,12 @@ void ad_fred_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		t0 = qbi::random () < 0.5f;
 		if (QI (t0))
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
 			// if (self.ad_pain_check == 1) {
 		}
 		if (self->ad_pain_check == 1.0f)
@@ -747,11 +748,11 @@ void ad_fred_explode ()
 	// ad_entity_hide (self);
 	qc::ad_entity_hide (G->self);
 	// self.max_health = ad_MON_GIBFOUNTAIN;
-	game::self ().set (&qfields::max_health, G->CONTENT_WATER_);
+	game::self ().set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);
 	// self.health = -100;
 	game::self ().set (&qfields::health, -100.0f);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
@@ -761,7 +762,7 @@ void ad_fred_explode ()
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 	// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-	qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
+	qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, qk::ad_DAMAGEALL);
 	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound2);
 	qc::ad_SpawnExplosion (G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
 	                       E (G->self)->origin,
@@ -779,7 +780,7 @@ void ad_fred_explode ()
 	// ad_ThrowGib(25, 1);
 	qc::ad_ThrowGib (game::self (), 25.0f, 1.0f);
 	// self.ad_gibtype = ad_GIBTYPE_METAL;
-	game::self ().set (&qfields::ad_gibtype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_METAL);
 	// ad_ThrowGib(11, 1 + rint(random()*2));
 	t0 = QI (1.0f + qbi::rint (qbi::random () * 2.0f));
 	qc::ad_ThrowGib (game::self (), 11.0f, QF (t0));
@@ -803,7 +804,7 @@ void ad_fred_die ()
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// ad_fred_death1 ();
 		game::playFrame (G->ad_fred_death1);
 	}
@@ -818,7 +819,7 @@ void ad_monster_freddie ()
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -857,7 +858,7 @@ void ad_monster_freddie ()
 	// precache_sound("freddie/stfire.wav");
 	bi::precache_sound (qstr::freddie_stfire_wav);
 	// if (self.spawnflags & ad_MON_FREDDIE_LASER) {
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_FREDDIE_LASER) != 0.0f)
 	{
 		// precache_model (ad_MODEL_PROJ_LASER);
 		bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
@@ -893,7 +894,7 @@ void ad_monster_freddie ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_GIANT;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, G->FL_CLIENT_);
+		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_GIANT);
 	}
 	// if (self.health < 1) self.health = 500;
 	if (self->health < 1.0f)
@@ -914,16 +915,16 @@ void ad_monster_freddie ()
 		self.set (&qfields::ad_infightextra, 2.0f);
 	}
 	// self.ad_meleerange = ad_MONAI_MELEEFREDDIE; // Blade range
-	self.set (&qfields::ad_meleerange, G->VR_SHOVE_MINSPEED_);
+	self.set (&qfields::ad_meleerange, qk::ad_MONAI_MELEEFREDDIE);
 	// if (self.ad_death_dmg < 1) self.ad_death_dmg = ad_DAMAGE_FREDDIE;
 	if (self->ad_death_dmg < 1.0f)
 	{
-		self.set (&qfields::ad_death_dmg, G->IID_ANTIGRAV_);
+		self.set (&qfields::ad_death_dmg, qk::ad_DAMAGE_FREDDIE);
 	}
 	// self.ad_pain_timeout = 2;    // High pain threshold
 	self.set (&qfields::ad_pain_timeout, 2.0f);
 	// self.ad_blockudeath = ad_TRUE;   // no humanoid death sound
-	self.set (&qfields::ad_blockudeath, G->TRUE_);
+	self.set (&qfields::ad_blockudeath, 1.0f);
 	// self.ad_attack_offset = '0 0 0';  // Run + Gun vector
 	self.set (&qfields::ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.ad_poisonous = ad_FALSE;    // Robots are not poisonous
@@ -953,7 +954,7 @@ void ad_monster_freddie ()
 	// precache_sound (self.ad_stepc5);
 	bi::precache_sound (self->ad_stepc5);
 	// self.ad_steptype = ad_FS_TYPECUSTOM;
-	self.set (&qfields::ad_steptype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_TYPECUSTOM);
 	// self.ad_th_checkattack = ad_FreddieCheckAttack;
 	self.set (&qfields::ad_th_checkattack, G->ad_FreddieCheckAttack);
 	// self.ad_th_stand = ad_fred_stand1;
@@ -975,11 +976,11 @@ void ad_monster_freddie ()
 	// self.ad_th_gibdie = ad_fred_explode;
 	self.set (&qfields::ad_th_gibdie, G->ad_fred_explode);
 	// self.ad_classtype = ad_CT_MONFREDDIE;
-	self.set (&qfields::ad_classtype, G->ad_CT_MONFREDDIE);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MONFREDDIE);
 	// self.ad_classgroup = ad_CG_OGRE;
-	self.set (&qfields::ad_classgroup, G->ad_CG_OGRE);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_OGRE);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	self.set (&qfields::ad_classmove, G->TRUE_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// ad_monster_start();
 	qc::ad_monster_start ();
 	// };
@@ -1009,7 +1010,7 @@ static constexpr game::Frame frames_ad_mon_freddie[] = {
 
 	// ad/ad_mon_freddie.qc:65
 	{fnum::ad_fred_walk1, 0, fnum::ad_fred_walk2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_walk (20.0f); }}, // $run1
-	{fnum::ad_fred_walk2, 1, fnum::ad_fred_walk3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (16.0f); }}, // $run2
+	{fnum::ad_fred_walk2, 1, fnum::ad_fred_walk3, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (16.0f); }}, // $run2
 	{fnum::ad_fred_walk3, 2, fnum::ad_fred_walk4, [] (Ent) { qc::ad_ai_walk (1.0f); }}, // $run3
 	{fnum::ad_fred_walk4, 3, fnum::ad_fred_walk5, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $run4
 	{fnum::ad_fred_walk5, 4, fnum::ad_fred_walk6, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $run5
@@ -1017,7 +1018,7 @@ static constexpr game::Frame frames_ad_mon_freddie[] = {
 	{fnum::ad_fred_walk7, 6, fnum::ad_fred_walk8, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $run7
 	{fnum::ad_fred_walk8, 7, fnum::ad_fred_walk9, [] (Ent) { qc::ad_ai_walk (16.0f); }}, // $run8
 	{fnum::ad_fred_walk9, 8, fnum::ad_fred_walk10, [] (Ent) { qc::ad_ai_walk (20.0f); }}, // $run9
-	{fnum::ad_fred_walk10, 9, fnum::ad_fred_walk11, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (16.0f); }}, // $run10
+	{fnum::ad_fred_walk10, 9, fnum::ad_fred_walk11, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (16.0f); }}, // $run10
 	{fnum::ad_fred_walk11, 10, fnum::ad_fred_walk12, [] (Ent) { qc::ad_ai_walk (1.0f); }}, // $run11
 	{fnum::ad_fred_walk12, 11, fnum::ad_fred_walk13, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $run12
 	{fnum::ad_fred_walk13, 12, fnum::ad_fred_walk14, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $run13
@@ -1030,7 +1031,7 @@ static constexpr game::Frame frames_ad_mon_freddie[] = {
 	{fnum::ad_fred_sfire2, 33, fnum::ad_fred_sfire3, [] (Ent self) { qc::ad_ai_face (self); }}, // $sfire2
 	{fnum::ad_fred_sfire3, 34, fnum::ad_fred_sfire4, [] (Ent self) { qc::ad_ai_face (self); }}, // $sfire3
 	{fnum::ad_fred_sfire4, 35, fnum::ad_fred_sfire5, [] (Ent self) { qc::ad_ai_face (self); }}, // $sfire4
-	{fnum::ad_fred_sfire5, 36, fnum::ad_fred_sfire6, [] (Ent self) { QCPP_VM (); qc::ad_ai_face (self); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $sfire5
+	{fnum::ad_fred_sfire5, 36, fnum::ad_fred_sfire6, [] (Ent self) { qc::ad_ai_face (self); qc::ad_monster_footstep (self, 0.0f); }}, // $sfire5
 	{fnum::ad_fred_sfire6, 37, fnum::ad_fred_sfire7, [] (Ent self) { qc::ad_ai_face (self); }}, // $sfire6
 	{fnum::ad_fred_sfire7, 38, fnum::ad_fred_sfire8, [] (Ent self) { qc::ad_ai_face (self); }}, // $sfire7
 	{fnum::ad_fred_sfire8, 39, fnum::ad_fred_sfire9, ad_fred_sfire8_act}, // $sfire8
@@ -1058,12 +1059,12 @@ static constexpr game::Frame frames_ad_mon_freddie[] = {
 	{fnum::ad_fred_bswing1, 98, fnum::ad_fred_bswing2, ad_fred_bswing1_act}, // $bswing1
 	{fnum::ad_fred_bswing2, 99, fnum::ad_fred_bswing3, [] (Ent self) { qc::ad_ai_faceforward (self, 12.0f); }}, // $bswing2
 	{fnum::ad_fred_bswing3, 100, fnum::ad_fred_bswing4, [] (Ent self) { qc::ad_ai_faceforward (self, 4.0f); }}, // $bswing3
-	{fnum::ad_fred_bswing4, 101, fnum::ad_fred_bswing5, [] (Ent self) { QCPP_VM (); qc::ad_ai_faceforward (self, 2.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $bswing4
+	{fnum::ad_fred_bswing4, 101, fnum::ad_fred_bswing5, [] (Ent self) { qc::ad_ai_faceforward (self, 2.0f); qc::ad_monster_footstep (self, 0.0f); }}, // $bswing4
 	{fnum::ad_fred_bswing5, 102, fnum::ad_fred_bswing6, [] (Ent self) { qc::ad_ai_faceforward (self, 6.0f); qc::ad_fred_blade (200.0f); }}, // $bswing5
 	{fnum::ad_fred_bswing6, 103, fnum::ad_fred_bswing7, [] (Ent self) { qc::ad_ai_faceforward (self, 4.0f); }}, // $bswing6
 	{fnum::ad_fred_bswing7, 104, fnum::ad_fred_bswing8, [] (Ent self) { qc::ad_ai_faceforward (self, 4.0f); }}, // $bswing7
 	{fnum::ad_fred_bswing8, 105, fnum::ad_fred_bswing9, [] (Ent self) { qc::ad_ai_faceforward (self, 8.0f); }}, // $bswing8
-	{fnum::ad_fred_bswing9, 106, fnum::ad_fred_bswing10, [] (Ent self) { QCPP_VM (); qc::ad_ai_faceforward (self, 8.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $bswing9
+	{fnum::ad_fred_bswing9, 106, fnum::ad_fred_bswing10, [] (Ent self) { qc::ad_ai_faceforward (self, 8.0f); qc::ad_monster_footstep (self, 0.0f); }}, // $bswing9
 	{fnum::ad_fred_bswing10, 107, fnum::ad_fred_bswing11, [] (Ent self) { qc::ad_ai_faceforward (self, 8.0f); }}, // $bswing10
 	{fnum::ad_fred_bswing11, 108, fnum::ad_fred_bswing12, [] (Ent self) { qc::ad_ai_faceforward (self, 8.0f); }}, // $bswing11
 	{fnum::ad_fred_bswing12, 109, fnum::ad_fred_bswing13, [] (Ent self) { qc::ad_ai_faceforward (self, 12.0f); }}, // $bswing12
@@ -1072,7 +1073,7 @@ static constexpr game::Frame frames_ad_mon_freddie[] = {
 
 	// ad/ad_mon_freddie.qc:301
 	{fnum::ad_fred_fswing1, 77, fnum::ad_fred_fswing2, ad_fred_fswing1_act}, // $fswing1
-	{fnum::ad_fred_fswing2, 78, fnum::ad_fred_fswing3, [] (Ent self) { QCPP_VM (); qc::ad_ai_faceforward (self, 16.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $fswing2
+	{fnum::ad_fred_fswing2, 78, fnum::ad_fred_fswing3, [] (Ent self) { qc::ad_ai_faceforward (self, 16.0f); qc::ad_monster_footstep (self, 0.0f); }}, // $fswing2
 	{fnum::ad_fred_fswing3, 79, fnum::ad_fred_fswing4, [] (Ent self) { QCPP_VM (); qc::ad_ai_faceforward (self, 10.0f); self.set (&qfields::nextthink, G->time + 0.0900000036f); }}, // $fswing3
 	{fnum::ad_fred_fswing4, 80, fnum::ad_fred_fswing5, ad_fred_fswing4_act}, // $fswing4
 	{fnum::ad_fred_fswing5, 81, fnum::ad_fred_fswing6, [] (Ent self) { QCPP_VM (); qc::ad_ai_faceforward (self, 2.0f); self.set (&qfields::nextthink, G->time + 0.0700000003f); }}, // $fswing5
@@ -1093,7 +1094,7 @@ static constexpr game::Frame frames_ad_mon_freddie[] = {
 	{fnum::ad_fred_fswinge7, 94, fnum::ad_fred_fswinge8, [] (Ent self) { qc::ad_ai_faceforward (self, 16.0f); }}, // $fswinge7
 	{fnum::ad_fred_fswinge8, 95, fnum::ad_fred_fswinge9, [] (Ent self) { qc::ad_ai_faceforward (self, 12.0f); }}, // $fswinge8
 	{fnum::ad_fred_fswinge9, 96, fnum::ad_fred_fswinge10, [] (Ent self) { qc::ad_ai_faceforward (self, 16.0f); }}, // $fswinge9
-	{fnum::ad_fred_fswinge10, 97, fnum::ad_fred_run, [] (Ent self) { QCPP_VM (); qc::ad_ai_faceforward (self, 16.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $fswinge10
+	{fnum::ad_fred_fswinge10, 97, fnum::ad_fred_run, [] (Ent self) { qc::ad_ai_faceforward (self, 16.0f); qc::ad_monster_footstep (self, 0.0f); }}, // $fswinge10
 
 	// ad/ad_mon_freddie.qc:341
 	{fnum::ad_fred_pain1, 60, fnum::ad_fred_pain2}, // $pain1

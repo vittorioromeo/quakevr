@@ -1,6 +1,7 @@
 // cu_w_rockets.cpp -- the game code of QuakeC's copper/cu_w_rockets.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_w_rockets.h"
@@ -73,12 +74,12 @@ void cu_T_GibDownedZombies (glm::vec3 cu_org, float cu_rad)
 		if (!cu_head)
 			break;
 		// if ( cu_head.cu_customflags & cu_CFL_KNOCKEDDOWN && // on ground
-		t0 = (float)((int)E (cu_head)->cu_customflags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (cu_head)->cu_customflags & (int)qk::cu_CFL_KNOCKEDDOWN);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
 			// cu_head.solid == cu_SOLID_NOT && // can't be hurt otherwise
-			t1 = E (cu_head)->solid == G->cVR_OffHand;
+			t1 = E (cu_head)->solid == qk::SOLID_NOT;
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -143,7 +144,7 @@ void cu_T_MissileExplode ()
 		qc::cu_T_Damage (G->other, G->self, Ent (QI (E (G->self)->cu_trueowner.bits ())), cu_damg, 3.0f);
 	}
 	// cu_T_RadiusDamage (self, self.cu_trueowner, 120, other, cu_DMGTYPE_EXPLOSION);
-	qc::cu_T_RadiusDamage (G->self, Ent (QI (E (G->self)->cu_trueowner.bits ())), 120.0f, G->other, G->TRUE_);
+	qc::cu_T_RadiusDamage (G->self, Ent (QI (E (G->self)->cu_trueowner.bits ())), 120.0f, G->other, qk::cu_DMGTYPE_EXPLOSION);
 	// }
 }
 
@@ -166,7 +167,7 @@ void cu_T_MissileTouch ()
 		return;
 	}
 	// if (pointcontents(self.origin) == cu_CONTENT_SKY)
-	if (bi::pointcontents (E (G->self)->origin) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_SKY)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -197,7 +198,7 @@ void cu_W_FireRocket (Ent self)
 	self.set (&qfields::ammo_rockets, t0);
 	self.set (&qfields::currentammo, t0);
 	// sound (self, cu_CHAN_WEAPON, "weapons/sgun1.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::weapons_sgun1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sgun1_wav, 1.0f, qk::ATTN_NORM);
 	// self.punchangle_x = -2;
 	QSETF (self, fld::punchangle_x, 793759, -2.0f);
 	// makevectors (self.v_angle);
@@ -221,7 +222,7 @@ void cu_GrenadeExplode ()
 	I (OFS_PARM0) = G->self.ofs ();
 	F (OFS_PARM2) = 120.0f;
 	I (OFS_PARM3) = G->world.ofs ();
-	F (OFS_PARM4) = G->TRUE_;
+	F (OFS_PARM4) = qk::cu_DMGTYPE_EXPLOSION;
 	QCPP_CALL (793781, 5, qct::cu_T_RadiusDamage);
 	// cu_BecomeExplosion ();
 	qc::cu_BecomeExplosion (game::self ());
@@ -246,7 +247,7 @@ void cu_GrenadeTouch ()
 		return;
 	}
 	// if (other.takedamage == cu_DAMAGE_AIM)
-	if (E (G->other)->takedamage == G->VR_ATT_DAGGER_)
+	if (E (G->other)->takedamage == qk::DAMAGE_AIM)
 	{
 		// self.velocity = '0 0 0';
 		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -260,7 +261,7 @@ void cu_GrenadeTouch ()
 	// cu_GrenadeHandlePhysics();
 	qc::cu_GrenadeHandlePhysics (game::self ());
 	// sound (self, cu_CHAN_WEAPON, "weapons/bounce.wav", 1, cu_ATTN_NORM); // bounce sound
-	qc::sound (G->self, G->TRUE_, qstr::weapons_bounce_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_bounce_wav, 1.0f, qk::ATTN_NORM);
 	// if (self.velocity == '0 0 0')
 	if (qveq (E (G->self)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
@@ -283,7 +284,7 @@ void cu_W_FireGrenade (Ent self)
 	self.set (&qfields::ammo_rockets, t1);
 	self.set (&qfields::currentammo, t1);
 	// sound (self, cu_CHAN_WEAPON, "weapons/grenade.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::weapons_grenade_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_grenade_wav, 1.0f, qk::ATTN_NORM);
 	// self.punchangle_x = -2;
 	QSETF (self, fld::punchangle_x, 793825, -2.0f);
 	// makevectors (self.v_angle);
@@ -304,7 +305,7 @@ void cu_W_FireGrenade (Ent self)
 	}
 	else
 	{
-		cu_gvel = qc::aim (self, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+		cu_gvel = qc::aim (self, qk::cu_AUTOAIM_DIST);
 		// cu_gvel = cu_gvel * cu_base * 3;
 		cu_gvel = (cu_gvel * cu_base) * 3.0f;
 		// cu_gvel_z = cu_base;

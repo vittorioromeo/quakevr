@@ -14,52 +14,13 @@ struct qgv_ad_ad_mon_lostsoul
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[3];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[4];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[10];
-	float CONTENT_SOLID_; // 649
-	int _650[54];
-	float IID_ANTIGRAV_; // 704
-	int _705[9];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[9];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[10344];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[12828];
+	int _634[23264];
 	float ad_skill; // 23898
 	int _23899[125];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[653];
-	float ad_DEF_GRAVITY; // 24678
-	int _24679[1];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[5];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[410];
-	float ad_CG_WIZARD; // 25097
-	int _25098[37];
-	float ad_CT_MONLOSTSOUL; // 25135
-	float ad_CT_CACHELOSTSOUL; // 25136
-	float ad_CT_MINIONLOSTSOUL; // 25137
-	int _25138[1490];
+	int _24025[2603];
 	game::Fn ad_LostCheckAttack; // 26628
 	int _26629[6481];
 	game::Fn ad_lost_stand1; // 33110

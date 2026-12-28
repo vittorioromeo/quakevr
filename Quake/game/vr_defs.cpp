@@ -1,6 +1,7 @@
 // vr_defs.cpp -- the game code of QuakeC's vr_defs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "gview/vr_defs.h"
 #include "game_fields.h"
@@ -38,7 +39,7 @@ float VR_PelletHeavy (game::Ent targ, float xDamage, float xMult, float xHealth)
 	t0 = xMult > 0.0f;
 	if (QI (t0))
 	{
-		t1 = (float)((int)E (targ)->flags & (int)G->FL_MONSTER_);
+		t1 = (float)((int)E (targ)->flags & (int)qk::FL_MONSTER);
 	}
 	if ((t0 && t1) && E (targ)->max_health >= xHealth)
 	{

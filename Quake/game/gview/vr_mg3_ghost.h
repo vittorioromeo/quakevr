@@ -16,15 +16,9 @@ struct qgv_vr_mg3_ghost
 	float deathmatch; // 35
 	int _36[23];
 	glm::vec3 v_forward; // 59
-	int _62[555];
-	float TRUE_; // 617
-	int _618[15];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[22];
-	glm::vec3 VEC_HULL_MIN_; // 657
-	glm::vec3 VEC_HULL_MAX_; // 660
-	int _663[2348];
+	int _634[2377];
 	float cvarh_vr_mg3_ghost_alpha; // 3011
 	int _3012[2502];
 	game::Fn SUB_Null; // 5514

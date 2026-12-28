@@ -2,6 +2,8 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "world.h" // (MOVE_)
+#include "game_consts.h"
 #include "decls/vr_agarmor.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
@@ -140,14 +142,14 @@ void VR_ART_Check (float ok, Str what)
 	if (ok != 0.0f)
 	{
 		// VR_Test_Count(TRUE);
-		qc::VR_Test_Count (G->TRUE_);
+		qc::VR_Test_Count (1.0f);
 		// VR_Test_Print(sprintf("agarmor test: PASS %s\n", what));
 		qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::agarmor_test_pass_s_nl, what).bits ())));
 		// };
 		return;
 	}
 	// VR_Test_Count(FALSE);
-	qc::VR_Test_Count (G->cVR_OffHand);
+	qc::VR_Test_Count (0.0f);
 	// VR_Test_Print(sprintf("agarmor test: FAIL %s\n", what));
 	qc::VR_Test_Print (Str (QI (bi::sprintf (qstr::agarmor_test_fail_s_nl, what).bits ())));
 	// };
@@ -236,7 +238,7 @@ float VR_ART_PieceDebris (Str base, float i)
 			t0 = E (h)->vr_rigid != 1.0f;
 			if (!QI (t0))
 			{
-				t1 = (float)((int)E (h)->flags & (int)G->FL_FORCEGRABBABLE_);
+				t1 = (float)((int)E (h)->flags & (int)qk::FL_FORCEGRABBABLE);
 			}
 			t0 = t0 || t1;
 			if (!QI (t0))
@@ -316,7 +318,7 @@ void VR_ART_SplitCheckBy (game::Fn check, Str who, Str base, float i)
 	}
 	// if(!cvar_hget(cvarh_vr_agarmor_split) || i == VR_AR_HELMET)
 	t0 = !qbi::cvar_hget (G->cvarh_vr_agarmor_split);
-	t1 = i == G->TRUE_;
+	t1 = i == qk::VR_AR_HELMET;
 	if (t0 || t1)
 	{
 		// check(n == 1 && vr_art_deb.model == VR_AgArmor_ModelOf(base, i) && vr_art_deb_bad == 0 && vr_art_deb_mass == whole,
@@ -450,7 +452,7 @@ float VR_ART_Count (float m)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->MOVETYPE_BOUNCE_))
+		if (!(i < qk::VR_AR_PIECES))
 			break;
 		// n = n + ((m & VR_AgArmor_Bit(i)) != 0);
 		t0 = (float)((int)m & (int)qc::VR_AgArmor_Bit (i));
@@ -482,11 +484,11 @@ void VR_ART_Run ()
 	// vector pp = limbpiece(a, 2, 14);
 	pp = bi::limbpiece (Ent (a), 2.0f, 14.0f);
 	// float c0 = ragdollbone(a, pc, QVR_ARMOR_PIECE_AT);
-	c0 = bi::ragdollbone (Ent (a), pc, G->QVR_ARMOR_PIECE_AT_);
+	c0 = bi::ragdollbone (Ent (a), pc, qk::QVR_ARMOR_PIECE_AT);
 	// float c1 = ragdollbone(a, ph, QVR_ARMOR_PIECE_AT);
-	c1 = bi::ragdollbone (Ent (a), ph, G->QVR_ARMOR_PIECE_AT_);
+	c1 = bi::ragdollbone (Ent (a), ph, qk::QVR_ARMOR_PIECE_AT);
 	// float c2 = ragdollbone(a, pp, QVR_ARMOR_PIECE_AT);
-	c2 = bi::ragdollbone (Ent (a), pp, G->QVR_ARMOR_PIECE_AT_);
+	c2 = bi::ragdollbone (Ent (a), pp, qk::QVR_ARMOR_PIECE_AT);
 	// VR_ART_Check(c0 == 0 && c1 == 1 && c2 == 2, sprintf("the pieces found at their places (cuirass %g, helmet %g, pauldron %g)", c0, c1, c2));
 	t0 = (c0 == 0.0f) && (c1 == 1.0f);
 	t1 = c2 == 2.0f;
@@ -566,12 +568,12 @@ void VR_ART_Run ()
 	if (QI (t0))
 	{
 		// deb.movetype == MOVETYPE_BOUNCE && !(deb.flags & FL_FORCEGRABBABLE),
-		t1 = E (deb)->movetype == G->MOVETYPE_BOUNCE_;
+		t1 = E (deb)->movetype == qk::MOVETYPE_BOUNCE;
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = !(float)((int)E (deb)->flags & (int)G->FL_FORCEGRABBABLE_);
+		t1 = !(float)((int)E (deb)->flags & (int)qk::FL_FORCEGRABBABLE);
 	}
 	t0 = t0 && t1;
 	// sprintf("the broken cuirass falls as a physics prop (%s, rigid %g), not force-grabbable", deb.model, deb.vr_rigid));
@@ -592,7 +594,7 @@ void VR_ART_Run ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(sp < G->MOVETYPE_BOUNCE_))
+		if (!(sp < qk::VR_AR_PIECES))
 			break;
 		// VR_AgArmor_Break(a, sp);
 		qc::VR_AgArmor_Break (Ent (a), sp);
@@ -875,7 +877,7 @@ float VR_ART_PlateShot (Ent c, float piece)
 	if (piece <= 1.0f)
 	{
 		// return ragdollbone(c, mid, QVR_ARMOR_PIECE_AT);
-		return bi::ragdollbone (c, mid, G->QVR_ARMOR_PIECE_AT_);
+		return bi::ragdollbone (c, mid, qk::QVR_ARMOR_PIECE_AT);
 	}
 	// makevectors([0, c.angles_y, 0]);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (c)->angles.y);
@@ -929,11 +931,11 @@ float VR_ART_PlateShot (Ent c, float piece)
 		}
 		out = ternary_77518;
 		// traceline(mid + out * 64, mid - out * 24, MOVE_HITMODEL, pl);
-		bi::traceline (mid + (out * 64.0f), mid - (out * 24.0f), G->FL_ONGROUND_, Ent (pl));
+		bi::traceline (mid + (out * 64.0f), mid - (out * 24.0f), MOVE_HITMODEL, Ent (pl));
 		// got = trace_ent == c ? ragdollbone(c, trace_endpos, QVR_ARMOR_PIECE_AT) : -3;
 		if (G->trace_ent == c)
 		{
-			t0 = bi::ragdollbone (c, G->trace_endpos, G->QVR_ARMOR_PIECE_AT_);
+			t0 = bi::ragdollbone (c, G->trace_endpos, qk::QVR_ARMOR_PIECE_AT);
 			ternary_77527 = t0;
 		}
 		else
@@ -992,7 +994,7 @@ void VR_ART_RunEnforcer ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->MOVETYPE_BOUNCE_))
+		if (!(i < qk::VR_AR_PIECES))
 			break;
 		// found = VR_ART_PlateShot(c, i);
 		found = qc::VR_ART_PlateShot (Ent (c), i);
@@ -1024,7 +1026,7 @@ void VR_ART_RunEnforcer ()
 	v0 = E (c)->origin - (G->v_forward * 20.0f);
 	pack = v0 + (G->v_up * 15.0f);
 	// float cp = ragdollbone(c, pack, QVR_ARMOR_PIECE_AT);
-	cp = bi::ragdollbone (Ent (c), pack, G->QVR_ARMOR_PIECE_AT_);
+	cp = bi::ragdollbone (Ent (c), pack, qk::QVR_ARMOR_PIECE_AT);
 	// cvar_set("vr_agarmor_rule", "1");
 	bi::cvar_set (qstr::vr_agarmor_rule, qstr::n1);
 	// VR_AgArmor_Give(c, 2, 1023);
@@ -1162,7 +1164,7 @@ float VR_ART_RunKnight (Ent c, Str mdl, Str who)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->MOVETYPE_BOUNCE_))
+		if (!(i < qk::VR_AR_PIECES))
 			break;
 		// found = VR_ART_PlateShot(c, i);
 		found = qc::VR_ART_PlateShot (c, i);
@@ -1698,7 +1700,7 @@ void VR_AgArmor_TestFrame ()
 		if (request == 9.0f)
 		{
 			// VR_Test_BeginFlags("agarmor test", VR_TEST_LOUD); // (its lines printed without developer 1)
-			qc::VR_Test_BeginFlags (qstr::agarmor_test, G->TRUE_);
+			qc::VR_Test_BeginFlags (qstr::agarmor_test, 1.0f);
 			// vr_art_k = VR_ART_SpawnKind(p, -48, 2, 128);
 			G->vr_art_k = qc::VR_ART_SpawnKind (Ent (p), -48.0f, 2.0f, 128.0f);
 			// vr_art_dk = VR_ART_SpawnKind(p, 48, 3, 160);
@@ -1718,7 +1720,7 @@ void VR_AgArmor_TestFrame ()
 		if (request == 13.0f)
 		{
 			// VR_Test_BeginFlags("agarmor test", VR_TEST_LOUD);
-			qc::VR_Test_BeginFlags (qstr::agarmor_test, G->TRUE_);
+			qc::VR_Test_BeginFlags (qstr::agarmor_test, qk::VR_TEST_LOUD);
 			// vr_art_pre0 = vr_ar_precached;
 			G->vr_art_pre0 = G->vr_ar_precached;
 			// vr_art_made0 = vr_ar_debris_made;
@@ -1740,7 +1742,7 @@ void VR_AgArmor_TestFrame ()
 		if (request == 7.0f)
 		{
 			// VR_Test_BeginFlags("agarmor test", VR_TEST_LOUD); // (its lines printed without developer 1)
-			qc::VR_Test_BeginFlags (qstr::agarmor_test, G->TRUE_);
+			qc::VR_Test_BeginFlags (qstr::agarmor_test, 1.0f);
 			// vr_art_rule = cvar_hget(cvarh_vr_agarmor_rule);
 			G->vr_art_rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
 			// vr_art_helm = cvar_hget(cvarh_vr_agarmor_helmet_head);
@@ -1785,7 +1787,7 @@ void VR_AgArmor_TestFrame ()
 				for (;;)
 				{
 					frame.loop ();
-					if (!(i < G->MOVETYPE_BOUNCE_))
+					if (!(i < qk::VR_AR_PIECES))
 						break;
 					// g.vr_ar_hp[i] = floor(VR_AgArmor_Full(2, i) * (1 - k / 3));
 					I (OFS_RETURN) = game::at (G->vr_ar_hp, i);
@@ -1805,7 +1807,7 @@ void VR_AgArmor_TestFrame ()
 			return;
 		}
 		// VR_Test_BeginFlags("agarmor test", VR_TEST_LOUD); // (its lines printed without developer 1)
-		qc::VR_Test_BeginFlags (qstr::agarmor_test, G->TRUE_);
+		qc::VR_Test_BeginFlags (qstr::agarmor_test, 1.0f);
 		// vr_art_rule = cvar_hget(cvarh_vr_agarmor_rule);
 		G->vr_art_rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
 		// vr_art_helm = cvar_hget(cvarh_vr_agarmor_helmet_head);
@@ -1847,7 +1849,7 @@ void VR_AgArmor_TestFrame ()
 		// float bi = vr_art_frames - 20;
 		bi = G->vr_art_frames - 20.0f;
 		// if(bi >= 0 && bi < VR_AR_PIECES)
-		if ((bi >= 0.0f) && (bi < G->MOVETYPE_BOUNCE_))
+		if ((bi >= 0.0f) && (bi < qk::VR_AR_PIECES))
 		{
 			// dprint(sprintf("agarmor test: 13 break %g\n", bi));
 			bi::dprint (bi::sprintf (qstr::agarmor_test_13_break_g_nl, bi));
@@ -1870,7 +1872,7 @@ void VR_AgArmor_TestFrame ()
 		}
 		else
 		{
-			ternary = G->MOVETYPE_BOUNCE_;
+			ternary = qk::VR_AR_PIECES;
 		}
 		want = ternary;
 		// VR_ART_Check(vr_ar_debris_made == vr_art_made0 + want, sprintf("every piece broke into debris (%g of %g; %g half models precached)",

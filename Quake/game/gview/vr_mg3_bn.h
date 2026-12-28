@@ -15,19 +15,7 @@ struct qgv_vr_mg3_bn
 	int _32[30];
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[549];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[11];
-	float AID_LAVA_NAILS_; // 634
-	int _635[18];
-	float CONTENT_SKY_; // 653
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	int _676[9];
+	int _68[617];
 	float skill; // 685
 	int _686[2382];
 	float cvarh_vr_ogre_friendly_care; // 3068

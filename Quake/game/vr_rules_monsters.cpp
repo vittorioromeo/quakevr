@@ -1,6 +1,7 @@
 // vr_rules_monsters.cpp -- the game code of QuakeC's vr_rules_monsters.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/vr_ad.h"
@@ -60,7 +61,7 @@ void VR_SF_MonsterRunStart ()
 	// self.MG_monster_start();
 	QCALLD (E (G->self)->MG_monster_start);
 	// if(VR_SF_Has(self, VR_SF_MON_ANGRY)) monster_use();
-	t0 = QI (qc::VR_SF_Has (G->self, G->VR_ATT_DAGGER_) != 0.0f);
+	t0 = QI (qc::VR_SF_Has (G->self, qk::VR_SF_MON_ANGRY) != 0.0f);
 	if (t0)
 	{
 		qc::monster_use (game::self ());
@@ -94,11 +95,11 @@ void VR_SF_MonsterActivate (Ent self)
 	// setsize(self, self.MG_monster_mins, self.MG_monster_maxs);
 	bi::setsize (self, self->MG_monster_mins, self->MG_monster_maxs);
 	// self.flags = self.flags | FL_MONSTER;
-	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
 	// self.MG_monster_activator = activator;
 	self.set (&qfields::MG_monster_activator, G->activator);
 	// if(!VR_SF_Has(self, VR_SF_MON_NOTELEFRAG)) spawn_tdeath(self.origin, self);
-	t0 = qc::VR_SF_Has (self, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	t0 = qc::VR_SF_Has (self, qk::VR_SF_MON_NOTELEFRAG);
 	if (!QI (t0))
 	{
 		qc::spawn_tdeath (self->origin, self);
@@ -148,7 +149,7 @@ float VR_Rules_MonsterThCheck (Ent e)
 	if (QCPP_SEQ (missing, qstr::empty))
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// e.classname, e.origin, missing));
 	bi::bprint (bi::sprintf (qstr::vr_rules_qc_error_s_at, E (e)->classname.bits (), E (e)->origin, missing));
@@ -163,7 +164,7 @@ float VR_Rules_PathCornerTouch ()
 	const FnFrame frame (fnum::VR_Rules_PathCornerTouch);
 	float t0;
 	// if(!(other.flags & FL_MONSTER) || AD_Run(other) || CU_Run(other))
-	t0 = !(float)((int)E (G->other)->flags & (int)G->FL_MONSTER_);
+	t0 = !(float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
 	if (!QI (t0))
 	{
 		F (OFS_RETURN) = qc::AD_Run (G->other);
@@ -176,7 +177,7 @@ float VR_Rules_PathCornerTouch ()
 	// t_movetarget();
 	qc::t_movetarget ();
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_rules_monsters.qc:71
@@ -191,7 +192,7 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 	qc::VR_RN_MonsterNumbers (self);
 	// if(!VR_SF_Bit(VR_Ruleset(), VR_SF_MON_DELAYED))
 	F (OFS_PARM0) = qc::VR_Ruleset ();
-	F (OFS_PARM1) = G->TRUE_;
+	F (OFS_PARM1) = qk::VR_SF_MON_DELAYED;
 	QCPP_CALL (619151, 2, qct::VR_SF_Bit);
 	if (!QI (F (OFS_RETURN)))
 	{
@@ -206,7 +207,7 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 		G->total_monsters = G->total_monsters - 1.0f;
 	}
 	// if(!VR_SF_Has(self, VR_SF_MON_DELAYED))
-	t0 = qc::VR_SF_Has (self, G->TRUE_);
+	t0 = qc::VR_SF_Has (self, qk::VR_SF_MON_DELAYED);
 	if (!QI (t0))
 	{
 		// return FALSE;
@@ -225,7 +226,7 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 	// self.MG_monster_move = self.movetype;
 	self.set (&qfields::MG_monster_move, self->movetype);
 	// self.MG_deferred = TRUE;
-	self.set (&qfields::MG_deferred, G->TRUE_);
+	self.set (&qfields::MG_deferred, 1.0f);
 	// self.use = VR_SF_MonsterActivate;
 	self.set (&qfields::use, G->VR_SF_MonsterActivate);
 	// self.nextthink = 0;
@@ -239,12 +240,12 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.flags = self.flags - (self.flags & FL_MONSTER);
-	t0 = self->flags - (float)((int)self->flags & (int)G->FL_MONSTER_);
+	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_MONSTER);
 	self.set (&qfields::flags, t0);
 	// setmodel(self, "");
 	bi::setmodel (self, qstr::empty);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 } // namespace qc
 

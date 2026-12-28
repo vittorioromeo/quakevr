@@ -14,15 +14,7 @@ struct qgv_vr_embed_1108b_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[287];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[532];
+	int _62[1379];
 	float cvarh_scratch1; // 1441
 	int _1442[942];
 	float cvarh_vr_embed_probe_hoff; // 2384
@@ -37,13 +29,7 @@ struct qgv_vr_embed_1108b_test
 	float cvarh_vr_flatplay; // 2621
 	int _2622[914];
 	float cvarh_vr_snap_turn; // 3536
-	int _3537[1704];
-	float VR_PARRY_ROCK_; // 5241
-	int _5242[1229];
-	float VR_BLADE_FROM_AXE_; // 6471
-	int _6472[6];
-	float VR_MELEE_RELOAD_FROM_; // 6478
-	int _6479[10298];
+	int _3537[13240];
 	float vr_et_on; // 16777
 	float vr_et_case; // 16778
 	float vr_et_s; // 16779

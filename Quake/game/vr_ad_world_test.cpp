@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_ad.h"
 #include "decls/ad_func.h"
 #include "decls/ad_items.h"
@@ -98,7 +99,7 @@ void AD_WorldTest (float request, Ent p)
 			if (!b)
 				break;
 			// if(b.ad_classtype != ad_CT_FUNCBUTTON || b.max_health) continue;
-			if ((E (b)->ad_classtype != G->ad_CT_FUNCBUTTON) || E (b)->max_health)
+			if ((E (b)->ad_classtype != qk::ad_CT_FUNCBUTTON) || E (b)->max_health)
 			{
 				// float d = vlen((b.absmin + b.absmax) * 0.5 - '338 314 -312');
 			}
@@ -127,7 +128,7 @@ void AD_WorldTest (float request, Ent p)
 		savedhand = E (p)->handpos;
 		savedrot = E (p)->handrot;
 		// p.vrbits0 |= QVR_VRBITS0_HANDSTRACKED;
-		p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)G->QVR_VRBITS0_HANDSTRACKED_));
+		p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)qk::QVR_VRBITS0_HANDSTRACKED));
 		// self = button; other = p;
 		G->self = Ent (button);
 		G->other = p;
@@ -153,7 +154,7 @@ void AD_WorldTest (float request, Ent p)
 			G->self = Ent (button);
 			G->other = p;
 			// button.ad_estate = ad_ESTATE_ON;
-			Ent (button).set (&qfields::ad_estate, G->TRUE_);
+			Ent (button).set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 			// ad_func_button_done();
 			qc::ad_func_button_done (game::self ());
 			// setorigin(button, button.pos1);
@@ -167,7 +168,7 @@ void AD_WorldTest (float request, Ent p)
 			else if (mode == 1.0f)
 			{
 				// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 0);
-				qc::VRGiveEntWeapon (p, G->TRUE_, 4.0f, 0.0f, 0.0f);
+				qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, 0.0f);
 				// p.handpos = (button.absmin + button.absmax) * 0.5;
 				p.set (&qfields::handpos, (E (button)->absmin + E (button)->absmax) * 0.5f);
 				// p.handrot = '0 0 0';
@@ -177,7 +178,7 @@ void AD_WorldTest (float request, Ent p)
 				qc::VR_Buttons_WeaponFrame ();
 				G->self = Ent (button);
 				// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
-				qc::VRGiveEntWeapon (p, G->TRUE_, 0.0f, 0.0f, 0.0f);
+				qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 				// else
 				// entity prop = spawn();
 			}
@@ -186,7 +187,7 @@ void AD_WorldTest (float request, Ent p)
 				prop = bi::spawn ().ofs ();
 				// prop.vr_rigid = 1; prop.movetype = MOVETYPE_TOSS; prop.velocity = '200 0 0'; prop.carry_letgo = p;
 				Ent (prop).set (&qfields::vr_rigid, 1.0f);
-				Ent (prop).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+				Ent (prop).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 				Ent (prop).set (&qfields::velocity, glm::vec3 (200.0f, 0.0f, 0.0f));
 				Ent (prop).set (&qfields::carry_letgo, p);
 				// if(mode == 2) { other = prop; button.touch(); }
@@ -206,11 +207,11 @@ void AD_WorldTest (float request, Ent p)
 					bi::setorigin (Ent (prop), (E (button)->absmin + E (button)->absmax) * 0.5f);
 					// self = p; VR_Hand_Take(p, cVR_MainHand, prop);
 					G->self = p;
-					qc::VR_Hand_Take (p, G->TRUE_, Ent (prop));
+					qc::VR_Hand_Take (p, qk::cVR_MainHand, Ent (prop));
 					// VR_Buttons_PropFrame(p, cVR_MainHand);
-					qc::VR_Buttons_PropFrame (p, G->TRUE_);
+					qc::VR_Buttons_PropFrame (p, qk::cVR_MainHand);
 					// VR_Hand_Release(p, cVR_MainHand, "test"); self = button;
-					qc::VR_Hand_Release (p, G->TRUE_, qstr::test);
+					qc::VR_Hand_Release (p, qk::cVR_MainHand, qstr::test);
 					G->self = Ent (button);
 					// remove(prop);
 				}
@@ -219,7 +220,7 @@ void AD_WorldTest (float request, Ent p)
 			}
 			bi::bprint (bi::sprintf (qstr::adworld_button_mode_g_opened_g,
 			                         mode,
-			                         float (E (button)->state == G->VR_ATT_DAGGER_),
+			                         float (E (button)->state == qk::STATE_UP),
 			                         float (E (button)->enemy == p)));
 			// ad_func_button_wait(); // real AD targets, with real player activator
 			qc::ad_func_button_wait ();
@@ -230,14 +231,15 @@ void AD_WorldTest (float request, Ent p)
 		G->self = Ent (button);
 		G->other = p;
 		// button.state = ad_STATE_BOTTOM; button.ad_estate = ad_ESTATE_DISABLE;
-		Ent (button).set (&qfields::state, G->TRUE_);
-		Ent (button).set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		Ent (button).set (&qfields::state, qk::STATE_BOTTOM);
+		Ent (button).set (&qfields::ad_estate, qk::ad_ESTATE_DISABLE);
 		// button.handtouch();
 		QCALLD (E (button)->handtouch);
 		// VR_Button_PressBy(p, cVR_MainHand, button);
-		qc::VR_Button_PressBy (p, G->TRUE_, Ent (button));
+		qc::VR_Button_PressBy (p, qk::cVR_MainHand, Ent (button));
 		// bprint(sprintf("adworld: disabled button stayed shut %g\n", button.state == ad_STATE_BOTTOM));
-		bi::bprint (bi::sprintf (qstr::adworld_disabled_button_stayed_shut_g, float (E (button)->state == G->TRUE_)));
+		bi::bprint (
+		    bi::sprintf (qstr::adworld_disabled_button_stayed_shut_g, float (E (button)->state == qk::STATE_BOTTOM)));
 		// button.ad_estate = estate;
 		Ent (button).set (&qfields::ad_estate, estate);
 		// ad_func_button_done(); setorigin(button, button.pos1);
@@ -309,7 +311,7 @@ void AD_WorldTest (float request, Ent p)
 		// entity donor = spawn(); donor.origin = p.origin + '64 0 24'; donor.ad_classtype = ad_CT_MONENFORCER;
 		donor = bi::spawn ().ofs ();
 		Ent (donor).set (&qfields::origin, E (p)->origin + glm::vec3 (64.0f, 0.0f, 24.0f));
-		Ent (donor).set (&qfields::ad_classtype, G->ad_CT_MONENFORCER);
+		Ent (donor).set (&qfields::ad_classtype, qk::ad_CT_MONENFORCER);
 		// donor.ammo_shells = 5;
 		Ent (donor).set (&qfields::ammo_shells, 5.0f);
 		// self = donor; ad_DropBackpack(); remove(donor);
@@ -326,7 +328,7 @@ void AD_WorldTest (float request, Ent p)
 			if (!b_77522)
 				break;
 			// if(b.ad_classtype == ad_CT_AMMODROPPACK && b.ammo_shells == 5) bag = b;
-			t9 = E (b_77522)->ad_classtype == G->ad_CT_AMMODROPPACK;
+			t9 = E (b_77522)->ad_classtype == qk::ad_CT_AMMODROPPACK;
 			if (QI (t9))
 			{
 				t10 = E (b_77522)->ammo_shells == 5.0f;
@@ -352,10 +354,10 @@ void AD_WorldTest (float request, Ent p)
 		// vector savedhand = p.handpos;
 		savedhand_77526 = E (p)->handpos;
 		// p.flags -= p.flags & FL_NOTARGET;
-		t9 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+		t9 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 		p.set (&qfields::flags, t9);
 		// p.vrbits0 |= QVR_VRBITS0_HANDSTRACKED;
-		p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)G->QVR_VRBITS0_HANDSTRACKED_));
+		p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)qk::QVR_VRBITS0_HANDSTRACKED));
 		// p.ammo_shells = 0;
 		p.set (&qfields::ammo_shells, 0.0f);
 		// self = bag; other = p; bag.touch();
@@ -370,27 +372,27 @@ void AD_WorldTest (float request, Ent p)
 		                         E (bag)->vr_rigid,
 		                         E (bag)->nextthink2 - G->time));
 		// p.touchinghand = cVR_MainHand; p.handpos = bag.origin;
-		p.set (&qfields::touchinghand, G->TRUE_);
+		p.set (&qfields::touchinghand, qk::cVR_MainHand);
 		p.set (&qfields::handpos, E (bag)->origin);
 		// VRSetMainHandGrabbingBit(p, TRUE); VRSetMainHandPrevGrabbingBit(p, FALSE);
-		qc::VRSetMainHandGrabbingBit (p, G->TRUE_);
-		qc::VRSetMainHandPrevGrabbingBit (p, G->cVR_OffHand);
+		qc::VRSetMainHandGrabbingBit (p, 1.0f);
+		qc::VRSetMainHandPrevGrabbingBit (p, 0.0f);
 		// self = bag; other = p; bag.handtouch();
 		G->self = Ent (bag);
 		G->other = p;
 		QCALLD (E (bag)->handtouch);
 		// bprint(sprintf("adworld: grabbed %g carry %g\n", VR_Carry_Held(p, cVR_MainHand) == bag, bag.carry_player == p));
-		t9 = qc::VR_Carry_Held (p, G->TRUE_).ofs () == bag;
+		t9 = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs () == bag;
 		bi::bprint (bi::sprintf (qstr::adworld_grabbed_g_carry_g_nl, t9, float (E (bag)->carry_player == p)));
 		// VRSetMainHandGrabbingBit(p, FALSE);
-		qc::VRSetMainHandGrabbingBit (p, G->cVR_OffHand);
+		qc::VRSetMainHandGrabbingBit (p, 0.0f);
 		// p.mainhand_hotspot = QVR_HS_RIGHT_SHOULDER_HOLSTER;
-		p.set (&qfields::mainhand_hotspot, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		p.set (&qfields::mainhand_hotspot, qk::QVR_HS_RIGHT_SHOULDER_HOLSTER);
 		// self = p; VR_Carry_HandFrame(cVR_MainHand);
 		G->self = p;
-		qc::VR_Carry_HandFrame (G->TRUE_);
+		qc::VR_Carry_HandFrame (qk::cVR_MainHand);
 		// VR_Carry_Held(p, cVR_MainHand) != world, p.weaponmodel, p.weaponmodel2));
-		I (OFS_RETURN) = qc::VR_Carry_Held (p, G->TRUE_).ofs ();
+		I (OFS_RETURN) = qc::VR_Carry_Held (p, qk::cVR_MainHand).ofs ();
 		bi::bprint (bi::sprintf (qstr::adworld_holster_ammo_g_held_g,
 		                         E (p)->ammo_shells,
 		                         float (I (OFS_RETURN) != G->world.ofs ()),
@@ -461,7 +463,7 @@ void AD_WorldTest (float request, Ent p)
 		// ladders off too)
 		ladders = qbi::cvar_hget (G->cvarh_vr_climb_ladders);
 		// p.vrbits0 |= QVR_VRBITS0_HANDSTRACKED;
-		p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)G->QVR_VRBITS0_HANDSTRACKED_));
+		p.set (&qfields::vrbits0, (float)((int)E (p)->vrbits0 | (int)qk::QVR_VRBITS0_HANDSTRACKED));
 		// ladder.ad_bmodel_act = p;
 		Ent (ladder).set (&qfields::ad_bmodel_act, p);
 		// for(float cfg = 0; cfg < 3; ++cfg)
@@ -498,7 +500,7 @@ void AD_WorldTest (float request, Ent p)
 				// ladder.spawnflags = mode ? ad_TRIG_LADDERVELOCITY : 0;
 				if (mode_77542 != 0.0f)
 				{
-					ternary_77543 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+					ternary_77543 = qk::ad_TRIG_LADDERVELOCITY;
 				}
 				else
 				{
@@ -547,7 +549,7 @@ void AD_WorldTest (float request, Ent p)
 		// makevectors('0 180 0');
 		bi::makevectors (glm::vec3 (0.0f, 180.0f, 0.0f));
 		// traceline(p.origin, p.origin + v_forward * 512, TRUE, p);
-		bi::traceline (E (p)->origin, E (p)->origin + (G->v_forward * 512.0f), G->TRUE_, p);
+		bi::traceline (E (p)->origin, E (p)->origin + (G->v_forward * 512.0f), 1.0f, p);
 		// vector wall = trace_endpos, n = trace_plane_normal;
 		wall = G->trace_endpos;
 		n = G->trace_plane_normal;
@@ -556,7 +558,7 @@ void AD_WorldTest (float request, Ent p)
 		// flat.classname = "vr_test_flatladder";
 		Ent (flat).set (&qfields::classname, qstr::vr_test_flatladder);
 		// flat.solid = SOLID_TRIGGER;
-		Ent (flat).set (&qfields::solid, G->TRUE_);
+		Ent (flat).set (&qfields::solid, qk::SOLID_TRIGGER);
 		// flat.vr_climb_ladder = 1;
 		Ent (flat).set (&qfields::vr_climb_ladder, 1.0f);
 		// setorigin(flat, '0 0 0');

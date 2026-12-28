@@ -20,45 +20,9 @@ struct qgv_ad_ad_mon_bosseidolon
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[2];
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[5];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[5];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[7];
-	float CONTENT_SLIME_; // 651
-	int _652[2];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[8];
-	float QVR_WPNFLAG_SSG_SPENT_; // 686
-	int _687[4486];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[5895];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[5126];
-	float VR_WZ_REACH_; // 16196
-	int _16197[1398];
-	float VR_TD_FROM_; // 17595
-	int _17596[6302];
+	int _634[23264];
 	float ad_skill; // 23898
 	int _23899[97];
 	float ad_intermission_running; // 23996
@@ -70,41 +34,20 @@ struct qgv_ad_ad_mon_bosseidolon
 	game::Fn ad_SUB_Remove; // 24026
 	int _24027[169];
 	float ad_cinematic_running; // 24196
-	int _24197[489];
-	float ad_LARGE_TIMER; // 24686
-	float ad_MEGADEATH; // 24687
-	int _24688[60];
-	float ad_CG_PROJGRENADES; // 24748
-	int _24749[72];
-	float ad_MONAI_MEDIUMEIDO; // 24821
-	float ad_MONAI_MAXEIDO; // 24822
-	int _24823[2];
+	int _24197[628];
 	int ad_MODEL_EMPTY; // 24825
 	int _24826[119];
 	int ad_MODEL_PROJ_GROCK1; // 24945
 	int ad_MODEL_PROJ_GROCK2; // 24946
 	int ad_MODEL_PROJ_EIDO1; // 24947
-	int _24948[145];
-	float ad_CG_STONE; // 25093
-	int _25094[9];
-	float ad_CT_TETHERENT; // 25103
-	int _25104[66];
-	float ad_CT_MONEIDOLON; // 25170
-	float ad_CT_MONEIDOLONWAVE; // 25171
-	int _25172[37];
-	float ad_CT_PROJ_GROCK; // 25209
-	int _25210[46];
-	float ad_CT_PROJ_EIDO1; // 25256
-	int _25257[186];
+	int _24948[495];
 	game::Fn ad_SUB_Null_pain; // 25443
 	int _25444[355];
 	int ad_SOUND_IMP_ROCK1; // 25799
 	int ad_SOUND_IMP_ROCK2; // 25800
 	int ad_SOUND_IMP_ROCK3; // 25801
 	int ad_SOUND_IMP_ROCK4; // 25802
-	int _25803[1130];
-	float ad_BBOX_CUSTOM; // 26933
-	int _26934[8391];
+	int _25803[9522];
 	game::Fn ad_EidolonCheckAttack; // 35325
 	int _35326[1];
 	game::Fn ad_eidolon_stand1; // 35327

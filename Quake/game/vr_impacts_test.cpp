@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/weapons.h"
 #include "gview/vr_impacts_test.h"
@@ -137,7 +138,7 @@ Ent VR_ImpTest_Target (float i, glm::vec3 xAt)
 		Ent (e).set (&qfields::vr_shootnade, 1.0f);
 	}
 	// e.takedamage = DAMAGE_YES;
-	Ent (e).set (&qfields::takedamage, G->TRUE_);
+	Ent (e).set (&qfields::takedamage, qk::DAMAGE_YES);
 	// setorigin(e, xAt);
 	bi::setorigin (Ent (e), xAt);
 	// return e;
@@ -242,7 +243,7 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	if (k == 6.0f)
 	{
 		// VR_Blunt_HitLayer(xFrom, CHAN_AUTO, t);
-		qc::VR_Blunt_HitLayer (xFrom, G->cVR_OffHand, t);
+		qc::VR_Blunt_HitLayer (xFrom, qk::CHAN_AUTO, t);
 		// };
 		return;
 	}
@@ -251,10 +252,10 @@ void VR_ImpTest_One (float k, Ent t, glm::vec3 at, Ent xFrom)
 	{
 		// bprint(sprintf("imptest: melee sound blade %s, blunt %s\n", VR_Melee_HitSoundOn(t, "player/axhit1.wav", TRUE),
 		// VR_Melee_HitSoundOn(t, "fisthit.wav", FALSE)));
-		t0 = qc::VR_Melee_HitSoundOn (game::self (), t, qstr::player_axhit1_wav, G->TRUE_).bits ();
+		t0 = qc::VR_Melee_HitSoundOn (game::self (), t, qstr::player_axhit1_wav, 1.0f).bits ();
 		bi::bprint (bi::sprintf (qstr::imptest_melee_sound_blade_s_blunt,
 		                         t0,
-		                         qc::VR_Melee_HitSoundOn (game::self (), t, qstr::fisthit_wav, G->cVR_OffHand).bits ()));
+		                         qc::VR_Melee_HitSoundOn (game::self (), t, qstr::fisthit_wav, 0.0f).bits ()));
 		// };
 		return;
 	}

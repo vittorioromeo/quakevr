@@ -1,6 +1,7 @@
 // ad_ai_states.cpp -- the game code of QuakeC's ad/ad_ai_states.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
@@ -95,15 +96,15 @@ void ad_ai_stand ()
 		return;
 	}
 	// if (ad_map_bodyflrcheck == ad_TRUE && self.ad_classmove == ad_MON_MOVEWALK)
-	t0 = QI (G->ad_map_bodyflrcheck == G->TRUE_);
+	t0 = QI (G->ad_map_bodyflrcheck == 1.0f);
 	if (t0)
 	{
-		t1 = E (G->self)->ad_classmove == G->TRUE_;
+		t1 = E (G->self)->ad_classmove == qk::ad_MON_MOVEWALK;
 	}
 	if (QF (t0) && t1)
 	{
 		// ad_ent_floorcheck(self, ad_FLOOR_TRACE_MONSTER);
-		qc::ad_ent_floorcheck (G->self, G->IID_ANTIGRAV_);
+		qc::ad_ent_floorcheck (G->self, qk::ad_FLOOR_TRACE_MONSTER);
 	}
 	// };
 }
@@ -146,15 +147,15 @@ void ad_ai_walk (float ad_dist)
 		return;
 	}
 	// if (self.ad_classmove == ad_MON_MOVEFLY) {
-	if (E (G->self)->ad_classmove == G->VR_ATT_DAGGER_)
+	if (E (G->self)->ad_classmove == qk::ad_MON_MOVEFLY)
 	{
 		// if (fabs(self.origin_z - self.goalentity.origin_z) > ad_MON_ZTOL) {
-		if (qbi::fabs (E (G->self)->origin.z - E (E (G->self)->goalentity)->origin.z) > G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
+		if (qbi::fabs (E (G->self)->origin.z - E (E (G->self)->goalentity)->origin.z) > qk::ad_MON_ZTOL)
 		{
 			// if (self.ad_move_elev == 0) self.ad_move_elev = ad_MON_ZMOVEMENT;
 			if (E (G->self)->ad_move_elev == 0.0f)
 			{
-				game::self ().set (&qfields::ad_move_elev, G->FL_CLIENT_);
+				game::self ().set (&qfields::ad_move_elev, qk::ad_MON_ZMOVEMENT);
 			}
 			// if (self.origin_z < self.goalentity.origin_z)
 			if (E (G->self)->origin.z < E (E (G->self)->goalentity)->origin.z)
@@ -176,8 +177,7 @@ void ad_ai_walk (float ad_dist)
 			// ad_vertdiff_y = fabs(self.goalentity.origin_y - self.origin_y);
 			ad_vertdiff.y = qbi::fabs (E (E (G->self)->goalentity)->origin.y - E (G->self)->origin.y);
 			// if (ad_vertdiff_x < ad_MON_ZTOL && ad_vertdiff_y < ad_MON_ZTOL) ad_dist = 0;
-			if ((ad_vertdiff.x < G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) &&
-			    (ad_vertdiff.y < G->QVR_VRBITS0_MAINHAND_PREVGRABBING_))
+			if ((ad_vertdiff.x < qk::ad_MON_ZTOL) && (ad_vertdiff.y < qk::ad_MON_ZTOL))
 			{
 				ad_dist = 0.0f;
 			}
@@ -212,7 +212,7 @@ void ad_ai_run (float ad_dist)
 	if (!QI (t0))
 	{
 		F (OFS_RETURN) = qc::ad_SUB_takedEnemyTarget (game::self ());
-		t1 = F (OFS_RETURN) == G->cVR_OffHand;
+		t1 = F (OFS_RETURN) == qk::DAMAGE_NO;
 	}
 	t0 = t0 || t1;
 	t1 = E (G->self)->ad_enemyexit;
@@ -243,10 +243,10 @@ void ad_ai_run (float ad_dist)
 		}
 		else
 		{
-			if (E (G->self)->ad_passive_mode == G->TRUE_)
+			if (E (G->self)->ad_passive_mode == 1.0f)
 			{
 				// self.ad_passive_state = ad_MON_PASSIVESTATE_RESET;
-				game::self ().set (&qfields::ad_passive_state, G->AID_LAVA_NAILS_);
+				game::self ().set (&qfields::ad_passive_state, qk::ad_MON_PASSIVESTATE_RESET);
 				// ad_check_passivestate_system(self);
 				qc::ad_check_passivestate_system (G->self);
 				// return;
@@ -259,7 +259,7 @@ void ad_ai_run (float ad_dist)
 				game::self ().set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, E (G->self)->target));
 			}
 			// if (self.ad_movetarget.ad_classtype == ad_CT_PATHCORNER) {
-			if (E (E (G->self)->ad_movetarget)->ad_classtype == G->ad_PARTICLE_STYLE_BLASTBELT)
+			if (E (E (G->self)->ad_movetarget)->ad_classtype == qk::ad_CT_PATHCORNER)
 			{
 				// self.goalentity = self.ad_movetarget;
 				game::self ().set (&qfields::goalentity, E (G->self)->ad_movetarget);
@@ -316,11 +316,11 @@ void ad_ai_run (float ad_dist)
 	G->ad_enemy_yaw = bi::vectoyaw (QV (OFS_RETURN) - E (G->self)->origin);
 	// self.ad_enemydist = ad_range_distance(ad_SUB_entEnemyTarget(), ad_FALSE);
 	F (OFS_PARM0) = qc::ad_SUB_entEnemyTarget (game::self ()).bits ();
-	F (OFS_PARM1) = G->cVR_OffHand;
+	F (OFS_PARM1) = 0.0f;
 	QCPP_CALL (472002, 2, qct::ad_range_distance);
 	game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
 	// if (self.ad_turretactive.ad_classtype == ad_CT_TRIGMONTURRET && ad_enemy_vis && self.ad_th_missile) {
-	if (((E (E (G->self)->ad_turretactive)->ad_classtype == G->ad_CT_TRIGMONTURRET) && G->ad_enemy_vis) &&
+	if (((E (E (G->self)->ad_turretactive)->ad_classtype == qk::ad_CT_TRIGMONTURRET) && G->ad_enemy_vis) &&
 	    E (G->self)->ad_th_missile.bits ())
 	{
 		// if (self.ad_turrettimer < time) {
@@ -337,7 +337,7 @@ void ad_ai_run (float ad_dist)
 				game::self ().set (&qfields::ad_turrettimer, t0);
 			}
 			// self.ad_attack_state = ad_AS_TURRET;
-			game::self ().set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+			game::self ().set (&qfields::ad_attack_state, qk::ad_AS_TURRET);
 			// ad_ai_run_missile ();
 			qc::ad_ai_run_missile ();
 			// return;
@@ -354,7 +354,7 @@ void ad_ai_run (float ad_dist)
 	if (t0 && t1)
 	{
 		// self.ad_tetherlock = ad_TRUE;
-		game::self ().set (&qfields::ad_tetherlock, G->TRUE_);
+		game::self ().set (&qfields::ad_tetherlock, 1.0f);
 		// if (self.ad_th_tether) self.think = self.ad_th_tether;
 		if (E (G->self)->ad_th_tether)
 		{
@@ -372,14 +372,14 @@ void ad_ai_run (float ad_dist)
 	// ad_CheckBlockedBreakable();
 	qc::ad_CheckBlockedBreakable (game::self ());
 	// if (self.ad_attack_state == ad_AS_MISSILE) {
-	if (E (G->self)->ad_attack_state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (E (G->self)->ad_attack_state == qk::AS_MISSILE)
 	{
 		// ad_ai_run_missile (); return;
 		qc::ad_ai_run_missile ();
 		return;
 	}
 	// else if (self.ad_attack_state == ad_AS_JUMP) {
-	if (E (G->self)->ad_attack_state == G->AID_LAVA_NAILS_)
+	if (E (G->self)->ad_attack_state == qk::ad_AS_JUMP)
 	{
 		// ad_ai_run_jump (); return;
 		qc::ad_ai_run_jump ();
@@ -397,7 +397,7 @@ void ad_ai_run (float ad_dist)
 	t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
-		t1 = E (G->self)->ad_enemydist < G->VR_DUMMY_HEALTH_;
+		t1 = E (G->self)->ad_enemydist < qk::ad_MON_MAX_RANGE;
 	}
 	if (t0 || t1)
 	{
@@ -405,21 +405,21 @@ void ad_ai_run (float ad_dist)
 		QCALLD (E (G->self)->ad_th_checkattack);
 	}
 	// if (self.ad_attack_state == ad_AS_SLIDING) {
-	if (E (G->self)->ad_attack_state == G->VR_ATT_DAGGER_)
+	if (E (G->self)->ad_attack_state == qk::AS_SLIDING)
 	{
 		// ad_ai_run_slide (ad_dist); return;
 		qc::ad_ai_run_slide (game::self (), ad_dist);
 		return;
 	}
 	// else if (self.ad_attack_state == ad_AS_SIDESTEP) {
-	if (E (G->self)->ad_attack_state == G->AID_PLASMA_)
+	if (E (G->self)->ad_attack_state == qk::ad_AS_SIDESTEP)
 	{
 		// ad_ai_run_sidestep (ad_dist); return;
 		qc::ad_ai_run_sidestep (game::self (), ad_dist);
 		return;
 	}
 	// else if (self.ad_attack_state == ad_AS_BACKWARD) {
-	if (E (G->self)->ad_attack_state == G->FL_CLIENT_)
+	if (E (G->self)->ad_attack_state == qk::ad_AS_BACKWARD)
 	{
 		// ad_ai_run_backward (ad_dist); return;
 		qc::ad_ai_run_backward (game::self (), ad_dist);

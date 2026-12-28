@@ -22,61 +22,9 @@ struct qgv_ad_ad_weapons
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[4];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	int _643[2];
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	int _646[8];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[15];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[2];
-	float SVC_TEMPENTITY_; // 675
-	int _676[11];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	int _688[4];
-	float VR_MELEE_JUMP_; // 692
-	float MGP_POISE_; // 693
-	int _694[5];
-	float ad_RND_OFFSET; // 699
-	int _700[5];
-	float IID_EARTHQUAKE_; // 705
-	int _706[8656];
-	float VR_WALLTORCH_KNOCK_SPEED_; // 9362
-	int _9363[1];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[7233];
-	float VR_ARC_SETTLE_; // 16598
-	int _16599[592];
-	float VR_EF_HEALTH_; // 17191
-	int _17192[1007];
-	float VR_DUMMY_HEALTH_; // 18199
-	int _18200[1551];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4078];
-	float VR_SLT_GIVEUP_; // 23830
-	int _23831[63];
+	int _634[23260];
 	game::Ent ad_newmis; // 23894
 	int _23895[101];
 	float ad_intermission_running; // 23996
@@ -91,13 +39,7 @@ struct qgv_ad_ad_weapons
 	float ad_cinematic_running; // 24196
 	int _24197[531];
 	int ad_MON_ONFLR; // 24728
-	float ad_SPEED_PLAYAIM; // 24729
-	glm::vec3 ad_SPREAD_SG; // 24730
-	glm::vec3 ad_SPREAD_SG2; // 24733
-	glm::vec3 ad_SPREAD_SSG; // 24736
-	int _24739[6];
-	float ad_CT_REFLECTLIGHT; // 24745
-	int _24746[81];
+	int _24729[98];
 	int ad_MODEL_IMPACT; // 24827
 	int _24828[14];
 	int ad_SOUND_MISFIRE; // 24842
@@ -120,22 +62,7 @@ struct qgv_ad_ad_weapons
 	int ad_SOUND_ARTSHARP3; // 25017
 	int _25018[2];
 	int ad_SOUND_ARTNAILP3; // 25020
-	int _25021[52];
-	float ad_PARTICLE_STYLE_PENT; // 25073
-	int _25074[1];
-	float ad_PARTICLE_STYLE_QUAD; // 25075
-	int _25076[125];
-	float ad_CT_PROJ_SG; // 25201
-	float ad_CT_PROJ_SSG; // 25202
-	float ad_CT_PROJ_NG; // 25203
-	float ad_CT_PROJ_SNG; // 25204
-	int _25205[33];
-	float ad_CT_PROJ_ROCKET; // 25238
-	int _25239[101];
-	float ad_CT_FUNCBREAK; // 25340
-	int _25341[4];
-	float ad_CT_FUNCPUSHABLE; // 25345
-	int _25346[609];
+	int _25021[934];
 	int ad_SOUND_AXE_SWIPE1; // 25955
 	int ad_SOUND_AXE_SWIPE2; // 25956
 	int ad_SOUND_AXE_WOOD; // 25957

@@ -9,13 +9,7 @@ struct qgv_hip_quake
 {
 	int _0[31];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	int _617[1];
-	float VR_ATT_DAGGER_; // 618
-	int _619[7];
-	float FL_ONGROUND_; // 626
-	int _627[4887];
+	int _32[5482];
 	game::Fn SUB_Null; // 5514
 	int _5515[15201];
 	float hip_earthquake; // 20716

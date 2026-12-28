@@ -9,20 +9,9 @@ struct qgv_vr_humrepl
 {
 	int _0[28];
 	game::Ent self; // 28
-	int _29[587];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _29[604];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[914];
+	int _634[919];
 	float cvarh_vr_agknight; // 1553
 	int _1554[156];
 	float cvarh_vr_agrunt_repl; // 1710

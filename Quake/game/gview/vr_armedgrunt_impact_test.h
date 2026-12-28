@@ -20,28 +20,9 @@ struct qgv_vr_armedgrunt_impact_test
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[539];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _77[556];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[38];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[763];
+	int _634[807];
 	float cvarh_scratch1; // 1441
 	float cvarh_scratch2; // 1442
 	float cvarh_scratch3; // 1443
@@ -81,7 +62,7 @@ struct qgv_vr_armedgrunt_impact_test
 	float vr_agit_held; // 40593
 	float vr_agit_keep_yank; // 40594
 	float vr_agit_keep_impact; // 40595
-	float VR_AGIT_IMPACT_; // 40596
+	int _40596[1];
 	float vr_agit_round; // 40597
 	float vr_agit_health; // 40598
 	float vr_agit_dealt; // 40599

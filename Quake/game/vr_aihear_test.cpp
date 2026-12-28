@@ -674,7 +674,7 @@ void noiseBench ()
 			nb_.monsters[nb_.monsterCount++] = i;
 	for (int i = 1; i < qcvm->num_edicts && i < maxEdicts; i++)
 		nb_.stateOf[i] = heardState (i);
-	const float kinds[4] = {G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, G->TRUE_, G->VR_ATT_DAGGER_, G->AID_LAVA_NAILS_};
+	const float kinds[4] = {4.0f, 1.0f, 2.0f, 5.0f};
 	const char* const kindNames[4] = {"gun", "step", "prop", "blast"};
 	const float ranges[4] = {1100.0f * Cvar_VariableValue ("vr_stealth_noise_guns"),
 	                         Cvar_VariableValue ("vr_stealth_noise_run"),

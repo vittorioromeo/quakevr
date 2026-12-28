@@ -14,42 +14,9 @@ struct qgv_ad_ad_mon_seeker
 	float time; // 31
 	int _32[33];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[5];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[3];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[11];
-	float CONTENT_WATER_; // 650
-	int _651[3];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	int _676[20];
-	float IID_ROCKETS_; // 696
-	int _697[17];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[5691];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[1802];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[2859];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[5126];
-	float VR_WZ_REACH_; // 16196
-	int _16197[1398];
-	float VR_TD_FROM_; // 17595
-	int _17596[6302];
+	int _634[23264];
 	float ad_skill; // 23898
 	int _23899[125];
 	game::Fn ad_SUB_Null; // 24024
@@ -57,13 +24,7 @@ struct qgv_ad_ad_mon_seeker
 	game::Fn ad_SUB_Remove; // 24026
 	int _24027[35];
 	float ad_engine; // 24062
-	int _24063[617];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[65];
-	float ad_SPEED_ARMYROCKPROJ; // 24746
-	int _24747[1];
-	float ad_CG_PROJGRENADES; // 24748
-	int _24749[96];
+	int _24063[782];
 	int ad_SOUND_PLASMA_FIRE; // 24845
 	int ad_SOUND_PLASMA_HIT; // 24846
 	int ad_SOUND_LASER_FIRE; // 24847
@@ -72,21 +33,7 @@ struct qgv_ad_ad_mon_seeker
 	int ad_MODEL_PROJ_LASER; // 24916
 	int _24917[3];
 	int ad_MODEL_PROJ_PLASMA; // 24920
-	int _24921[160];
-	float ad_CG_TEMPENT; // 25081
-	int _25082[8];
-	float ad_CG_ROBOT; // 25090
-	int _25091[14];
-	float ad_CT_TEMPSPARK; // 25105
-	int _25106[44];
-	float ad_CT_MONSEEKER; // 25150
-	int _25151[67];
-	float ad_CT_PROJ_PLASMA; // 25218
-	int _25219[1];
-	float ad_CT_PROJ_LASER; // 25220
-	int _25221[21];
-	float ad_CT_PROJ_SEEKER; // 25242
-	int _25243[1370];
+	int _24921[1692];
 	game::Fn ad_SeekerCheckAttack; // 26613
 	int _26614[6883];
 	game::Fn ad_seek_sparks_fade1; // 33497

@@ -9,33 +9,13 @@ struct qgv_vr_burnmark_test
 {
 	int _0[30];
 	game::Ent world; // 30
-	int _31[586];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[80];
-	float IID_ANTIGRAV_; // 704
-	int _705[5];
-	float VR_BMT_FRAME_FIRE_; // 710
-	int _711[1311];
+	int _31[1991];
 	float cvarh_vr_burnmark_test; // 2022
-	int _2023[9046];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[5142];
+	int _2023[14189];
 	float vr_bmt_case; // 16212
 	float vr_bmt_frame; // 16213
 	game::Ent vr_bmt_caster; // 16214
 	game::Ent vr_bmt_mark; // 16215
-	glm::vec3 VR_BMT_EYE_; // 16216
-	float VR_BMT_FRAME_STOP_; // 16219
-	float VR_BMT_FRAME_SAVE_; // 16220
-	float VR_BMT_FRAME_LOAD_; // 16221
-	float VR_BMT_FRAME_LOADED_; // 16222
-	float VR_BMT_FRAME_END_; // 16223
 };
 
 #endif

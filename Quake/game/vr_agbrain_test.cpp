@@ -12,6 +12,7 @@
 //       AD's plasma gun, the laser cannon; and a saw in its left hand beside a shotgun as well: how often it is disarmed. scratch1: tries of each (16); scratch2: only this weapon (its number + 1). AD's pellets need `vr_campaign_native ad`.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "vr/vr_weapon_ids.h"
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -301,7 +302,7 @@ void MeetFire (QG_VIEW* G, Ent p, Ent g, Ent w)
 	if (sm.gun == AdPlasma)
 	{
 		G->ad_map_plasmagundmg = glm::vec3 (qbi::cvar_hget (G->cvarh_vr_dmg_ad_plasmagun), 0.0f, 0.0f);
-		qc::ad_launch_plasma (p, from, dir, G->AID_PLASMA_, qbi::cvar_hget (G->cvarh_vr_ad_plasmagun_speed)); // (AD_FirePlasma)
+		qc::ad_launch_plasma (p, from, dir, 7.0f, qbi::cvar_hget (G->cvarh_vr_ad_plasmagun_speed)); // (AD_FirePlasma)
 		return;
 	}
 	if (sm.gun == Laser)

@@ -1,6 +1,7 @@
 // ad_part_manage.cpp -- the game code of QuakeC's ad/ad_part_manage.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
 #include "gview/ad/ad_part_manage.h"
@@ -69,7 +70,7 @@ void ad_finish_particle (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_finish_particle);
 	// if (self.ad_classtype != ad_CT_PARTICLE) {
-	if (self->ad_classtype != G->GH_HOLD_SPEED_)
+	if (self->ad_classtype != qk::ad_CT_PARTICLE)
 	{
 		// dprint("\b[PARTICLE_RETURN]\b This is not a particle!?!\n");
 		bi::dprint (qstr::this_is_not_a_particle_nl);
@@ -83,11 +84,11 @@ void ad_finish_particle (Ent self)
 		self->owner.set (&qfields::ad_pemit_tcount, E (self->owner)->ad_pemit_tcount - 1.0f);
 	}
 	// self.velocity = ad_VEC_ORIGIN;  // no more movement
-	self.set (&qfields::velocity, G->VEC_ORIGIN_);
+	self.set (&qfields::velocity, qk::VEC_ORIGIN);
 	// self.avelocity = ad_VEC_ORIGIN;
-	self.set (&qfields::avelocity, G->VEC_ORIGIN_);
+	self.set (&qfields::avelocity, qk::VEC_ORIGIN);
 	// self.origin = ad_VEC_ORIGIN;
-	self.set (&qfields::origin, G->VEC_ORIGIN_);
+	self.set (&qfields::origin, qk::VEC_ORIGIN);
 	// self.ad_part_active = ad_FALSE;  // Finished with particle
 	self.set (&qfields::ad_part_active, 0.0f);
 	// setmodel(self, "");    // Remove from world
@@ -106,7 +107,7 @@ void ad_finish_particle (Ent self)
 		G->ad_part_total = G->ad_part_total - 1.0f;
 	}
 	// if (ad_part_free.ad_classtype != ad_CT_PARTICLE) {
-	if (E (G->ad_part_free)->ad_classtype != G->GH_HOLD_SPEED_)
+	if (E (G->ad_part_free)->ad_classtype != qk::ad_CT_PARTICLE)
 	{
 		// dprint("\b[PARTICLE_RETURN]\b Current free particle is wrong classtype!!\n");
 		bi::dprint (qstr::current_free_particle_is_wrong_classtype);
@@ -141,7 +142,7 @@ Ent ad_fetch_particle ()
 	// ad_tpart_ret = world;  // Default - no particle returned
 	ad_tpart_ret = G->world.ofs ();
 	// if (ad_part_control.count < ad_PARTICLE_BUFFER) return ad_tpart_ret;
-	if (E (G->ad_part_control)->count < G->VR_HANDGUARD_MAIN_)
+	if (E (G->ad_part_control)->count < qk::ad_PARTICLE_BUFFER)
 	{
 		return Ent (ad_tpart_ret);
 	}
@@ -174,7 +175,7 @@ Ent ad_fetch_particle ()
 		return Ent (ad_tpart_ret);
 	}
 	// if (ad_part_free.ad_classtype != ad_CT_PARTICLE) {
-	if (E (G->ad_part_free)->ad_classtype != G->GH_HOLD_SPEED_)
+	if (E (G->ad_part_free)->ad_classtype != qk::ad_CT_PARTICLE)
 	{
 		// dprint("\b[PARTICLE_FETCH]\b Current free particle is wrong classtype!!\n");
 		bi::dprint (qstr::current_free_particle_is_wrong_classtype_2);
@@ -182,7 +183,7 @@ Ent ad_fetch_particle ()
 		return Ent (ad_tpart_ret);
 	}
 	// else if (ad_part_free.ad_entchain.ad_classtype != ad_CT_PARTICLE) {
-	if (E (E (G->ad_part_free)->ad_entchain)->ad_classtype != G->GH_HOLD_SPEED_)
+	if (E (E (G->ad_part_free)->ad_entchain)->ad_classtype != qk::ad_CT_PARTICLE)
 	{
 		// dprint("\b[PARTICLE_FETCH]\b Next free particle is wrong classtype!!\n");
 		// dprint("Free ("); dprint(ftos(ad_part_free.cnt));
@@ -210,7 +211,7 @@ Ent ad_fetch_particle ()
 	// ad_part_total = ad_part_total + 1;
 	G->ad_part_total = G->ad_part_total + 1.0f;
 	// ad_tpart_ret.ad_part_active = ad_TRUE;
-	Ent (ad_tpart_ret).set (&qfields::ad_part_active, G->TRUE_);
+	Ent (ad_tpart_ret).set (&qfields::ad_part_active, 1.0f);
 	// if (ad_part_debug == 2) {
 	if (G->ad_part_debug == 2.0f)
 	{
@@ -247,7 +248,7 @@ void ad_generate_particlechain (Ent self)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(ad_pcount < G->QVR_VRBITS0_OFFHAND_RELOADING_))
+			if (!(ad_pcount < qk::ad_PARTICLE_BANK))
 				break;
 			// ad_part = spawn();
 			G->ad_part = Ent (bi::spawn ().ofs ());
@@ -260,18 +261,18 @@ void ad_generate_particlechain (Ent self)
 			// ad_part.classname = "particle";
 			G->ad_part.set (&qfields::classname, qstr::particle);
 			// ad_part.ad_classtype = ad_CT_PARTICLE;
-			G->ad_part.set (&qfields::ad_classtype, G->GH_HOLD_SPEED_);
+			G->ad_part.set (&qfields::ad_classtype, qk::ad_CT_PARTICLE);
 			// if (ad_engine == ad_ENG_DPEXT) ad_part.effects = ad_part.effects + ad_EF_NOSHADOW;
-			if (G->ad_engine == G->VR_ATT_DAGGER_)
+			if (G->ad_engine == qk::ad_ENG_DPEXT)
 			{
-				G->ad_part.set (&qfields::effects, E (G->ad_part)->effects + G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+				G->ad_part.set (&qfields::effects, E (G->ad_part)->effects + qk::ad_EF_NOSHADOW);
 			}
 			// ad_part.cnt = self.count + ad_pcount;
 			G->ad_part.set (&qfields::cnt, self->count + ad_pcount);
 			// ad_pcount = ad_pcount + 1;  // Increase loop
 			ad_pcount = ad_pcount + 1.0f;
 			// if (ad_part_prev.ad_classtype != ad_CT_PARTICLE)
-			if (E (ad_part_prev)->ad_classtype != G->GH_HOLD_SPEED_)
+			if (E (ad_part_prev)->ad_classtype != qk::ad_CT_PARTICLE)
 			{
 				// ad_part_first = ad_part;   // NEW CHAIN - setup all entity pointers
 				ad_part_first = G->ad_part.ofs ();
@@ -286,9 +287,9 @@ void ad_generate_particlechain (Ent self)
 		}
 		// }
 		// self.count = self.count + ad_PARTICLE_BANK;
-		self.set (&qfields::count, self->count + G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		self.set (&qfields::count, self->count + qk::ad_PARTICLE_BANK);
 		// if (ad_part_start.ad_classtype != ad_CT_PARTICLE) {
-		if (E (G->ad_part_start)->ad_classtype != G->GH_HOLD_SPEED_)
+		if (E (G->ad_part_start)->ad_classtype != qk::ad_CT_PARTICLE)
 		{
 			// ad_part_start = ad_part.ad_entchain = ad_part_first;
 			G->ad_part.set (&qfields::ad_entchain, Ent (ad_part_first));
@@ -332,14 +333,14 @@ void ad_setup_particlechain ()
 	// ad_setup_particleprecache();
 	qc::ad_setup_particleprecache ();
 	// if (ad_part_control.ad_classtype != ad_CT_PARTICLECONT) {
-	if (E (G->ad_part_control)->ad_classtype != G->ad_CG_TEMPENT)
+	if (E (G->ad_part_control)->ad_classtype != qk::ad_CT_PARTICLECONT)
 	{
 		// ad_part_control = spawn();
 		G->ad_part_control = Ent (bi::spawn ().ofs ());
 		// ad_part_control.solid = ad_SOLID_NOT;
 		G->ad_part_control.set (&qfields::solid, 0.0f);
 		// ad_part_control.ad_classtype = ad_CT_PARTICLECONT;
-		G->ad_part_control.set (&qfields::ad_classtype, G->ad_CG_TEMPENT);
+		G->ad_part_control.set (&qfields::ad_classtype, qk::ad_CT_PARTICLECONT);
 		// dprint("\b[PCHAIN]\b Creating controller\n");
 		bi::dprint (qstr::creating_controller_nl);
 		// ad_part_free = ad_part_end = ad_part_start = world;
@@ -350,7 +351,7 @@ void ad_setup_particlechain ()
 		G->ad_part_control.set (&qfields::count, 0.0f);
 		G->ad_part_total = 0.0f;
 		// ad_part_control.waitmin = ad_TRUE;
-		G->ad_part_control.set (&qfields::waitmin, G->TRUE_);
+		G->ad_part_control.set (&qfields::waitmin, 1.0f);
 	}
 	// ad_part_control.think = ad_generate_particlechain;
 	G->ad_part_control.set (&qfields::think, G->ad_generate_particlechain);
@@ -366,7 +367,7 @@ void ad_extend_particlechain ()
 	const FnFrame frame (fnum::ad_extend_particlechain);
 	float ad_new_part_max = F (77155); // (read before written on a path: the VM's slot)
 	// if (ad_part_control.ad_classtype != ad_CT_PARTICLECONT) return;
-	if (E (G->ad_part_control)->ad_classtype != G->ad_CG_TEMPENT)
+	if (E (G->ad_part_control)->ad_classtype != qk::ad_CT_PARTICLECONT)
 	{
 		return;
 	}
@@ -376,9 +377,9 @@ void ad_extend_particlechain ()
 		return;
 	}
 	// if (ad_part_max < ad_PARTICLE_MAXENTS) ad_new_part_max = ad_PARTICLE_MAXENTS;
-	if (G->ad_part_max < G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	if (G->ad_part_max < qk::ad_PARTICLE_MAXENTS)
 	{
-		ad_new_part_max = G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_;
+		ad_new_part_max = qk::ad_PARTICLE_MAXENTS;
 	}
 	// if (world.ad_particlemax > 0) {
 	if (E (G->world)->ad_particlemax > 0.0f)
@@ -407,7 +408,7 @@ void ad_extend_particlechain ()
 	// ad_part_control.nextthink = time + 0.3;
 	G->ad_part_control.set (&qfields::nextthink, G->time + 0.300000012f);
 	// ad_part_control.waitmin = ad_TRUE;
-	G->ad_part_control.set (&qfields::waitmin, G->TRUE_);
+	G->ad_part_control.set (&qfields::waitmin, 1.0f);
 	// };
 }
 

@@ -19,14 +19,7 @@ struct qgv_copper_cu_m_enforcer
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	int _81[535];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[8];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[4];
+	int _81[552];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[47091];
 	game::Str cu_string_null; // 47725

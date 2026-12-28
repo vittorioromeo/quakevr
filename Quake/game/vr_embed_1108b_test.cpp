@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_embed.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
@@ -106,7 +107,7 @@ void VR_E9_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_E9_Begin);
 	// VR_Test_BeginFlags("embed1108b", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::embed1108b, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::embed1108b, qk::VR_TEST_LOUD);
 	// vr_e9_snap = cvar_hget(cvarh_vr_snap_turn);
 	F (OFS_PARM0) = G->cvarh_vr_snap_turn;
 	QCPP_BUILTIN (302244, 1, 241); // cvar_hget
@@ -191,7 +192,7 @@ void VR_E9_Step ()
 			// p.angles = vr_e9_face;
 			Ent (p).set (&qfields::angles, G->vr_e9_face);
 			// p.fixangle = TRUE;
-			Ent (p).set (&qfields::fixangle, G->TRUE_);
+			Ent (p).set (&qfields::fixangle, 1.0f);
 		}
 		// localcmd("+grabmain\n");
 		bi::localcmd (qstr::grabmain_nl);
@@ -204,8 +205,8 @@ void VR_E9_Step ()
 	t0 = G->vr_et_s == 1.0f;
 	if (QI (t0))
 	{
-		t4 = !(!(float)((int)E (p)->vrbits0 & (int)G->FL_CLIENT_));
-		t10 = t4 + ((!(!(float)((int)E (p)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * 0.0f);
+		t4 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING));
+		t10 = t4 + ((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * 0.0f);
 	}
 	if ((t0 && t10) && (t > 0.100000001f))
 	{
@@ -225,7 +226,7 @@ void VR_E9_Step ()
 		// VR_ETS_PutOn(vr_e9_g, 0);
 		qc::VR_ETS_PutOn (G->vr_e9_g, 0.0f);
 		// VR_ETS_Blow(p, vr_e9_g, VR_MKIND_STAB, 6);
-		qc::VR_ETS_Blow (Ent (p), G->vr_e9_g, G->TRUE_, 6.0f);
+		qc::VR_ETS_Blow (Ent (p), G->vr_e9_g, qk::VR_MKIND_STAB, 6.0f);
 		// VR_ET_To(3);
 		qc::VR_ET_To (3.0f);
 		// };
@@ -320,16 +321,16 @@ void VR_E9_Step ()
 	}
 	// else if(vr_et_s == 4 && vr_e9_g.vr_skewer_p == p && t <= VR_E9_HOLD)
 	t0 = G->vr_et_s == 4.0f && E (G->vr_e9_g)->vr_skewer_p.ofs () == p;
-	t1 = t <= G->VR_BLADE_FROM_AXE_;
+	t1 = t <= qk::VR_E9_HOLD;
 	if (t0 && t1)
 	{
 		// if(vr_et_case == 3 && cvar_hget(cvarh_scratch1) == 29 && vr_e9_shots < VR_E9_SHOTS && t >= (vr_e9_shots + 1) * VR_E9_SHOT_EVERY)
 		t0 = G->vr_et_case == 3.0f && qbi::cvar_hget (G->cvarh_scratch1) == 29.0f;
-		t1 = G->vr_e9_shots < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		t1 = G->vr_e9_shots < qk::VR_E9_SHOTS;
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = t >= ((G->vr_e9_shots + 1.0f) * G->VR_PARRY_ROCK_);
+			t1 = t >= ((G->vr_e9_shots + 1.0f) * qk::VR_E9_SHOT_EVERY);
 		}
 		if (!(t0 && t1))
 		{
@@ -344,7 +345,7 @@ void VR_E9_Step ()
 	}
 	// else if(vr_et_s == 4 && vr_e9_g.vr_skewer_p == p && t > VR_E9_HOLD)
 	t0 = G->vr_et_s == 4.0f && E (G->vr_e9_g)->vr_skewer_p.ofs () == p;
-	t1 = t > G->VR_BLADE_FROM_AXE_;
+	t1 = t > qk::VR_E9_HOLD;
 	if (t0 && t1)
 	{
 		// float off = cvar_hget(cvarh_vr_embed_probe_skew);
@@ -371,7 +372,7 @@ void VR_E9_Step ()
 		if (G->vr_et_case == 4.0f)
 		{
 			// VR_Test_Check(n > 10 && off > VR_E9_MOST, sprintf("vr_carry_local 0: the gib lags the drawn blade %s", what));
-			t0 = (n > 10.0f) && (off > G->cVR_Forcegrab_AfterFoe);
+			t0 = (n > 10.0f) && (off > qk::VR_E9_MOST);
 			bi::sprintf (qstr::vr_carry_local_0_the_gib, what);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 			// else
@@ -391,24 +392,24 @@ void VR_E9_Step ()
 			// float most = vr_e9_flat ? VR_E9_JITTER : (vr_et_case == 1 ? VR_E9_JITTER_SNAP : VR_E9_JITTER_TURN);
 			if (G->vr_e9_flat != 0.0f)
 			{
-				ternary_77515 = G->VR_MELEE_RELOAD_FROM_;
+				ternary_77515 = qk::VR_E9_JITTER;
 			}
 			else
 			{
 				if (G->vr_et_case == 1.0f)
 				{
-					ternary_77516 = G->TRUE_;
+					ternary_77516 = qk::VR_E9_JITTER_SNAP;
 				}
 				else
 				{
-					ternary_77516 = G->cVR_Forcegrab_AfterFoe;
+					ternary_77516 = qk::VR_E9_JITTER_TURN;
 				}
 				ternary_77515 = ternary_77516;
 			}
 			most = ternary_77515;
 			// VR_Test_Check(did && n > 10 && off >= 0 && off <= VR_E9_MOST && jit <= most,
 			t0 = (did && (n > 10.0f)) && (off >= 0.0f);
-			t0 = t0 && (off <= G->cVR_Forcegrab_AfterFoe);
+			t0 = t0 && (off <= qk::VR_E9_MOST);
 			t0 = t0 && (jit <= most);
 			// vr_et_case == 0 ? "smooth turn" : (vr_et_case == 1 ? "snap turns" : (vr_et_case == 2 ? "a move" : "a turn and a move")), what));
 			if (G->vr_et_case == 0.0f)
@@ -453,7 +454,7 @@ void VR_E9_Step ()
 	{
 		// VR_Test_Check(FALSE, sprintf("case %g: the gib came off the blade while turning or moving", vr_et_case));
 		bi::sprintf (qstr::case_g_the_gib_came_off, G->vr_et_case);
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// VR_E9_Next();
 		qc::VR_E9_Next (game::self ());
 	}
@@ -466,7 +467,7 @@ void VR_EP_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EP_Begin);
 	// VR_Test_BeginFlags("embedprops", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::embedprops, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::embedprops, qk::VR_TEST_LOUD);
 	// cvar_set("vr_knockdown", "0");
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	// vr_ep_props = cvar_hget(cvarh_vr_embed_props);
@@ -669,7 +670,7 @@ void VR_EP_Step ()
 		t0 = w != G->world.ofs ();
 		if (QI (t0))
 		{
-			t1 = E (w)->vr_stick_kind == G->VR_ATT_DAGGER_;
+			t1 = E (w)->vr_stick_kind == qk::AXESTICK_PROP;
 		}
 		t0 = (t0 && t1) && E (w)->vr_stick_ent.ofs () == c;
 		// sprintf("case %g: %s stays in, held (kind %g, in %s)", vr_et_case, what, w.vr_stick_kind, w.vr_stick_ent.classname));
@@ -790,7 +791,7 @@ void VR_EP_Step ()
 		t0 = I (OFS_RETURN) == G->world.ofs ();
 		if (QI (t0))
 		{
-			t1 = E (G->vr_et_w)->vr_stick_kind == G->VR_ATT_DAGGER_;
+			t1 = E (G->vr_et_w)->vr_stick_kind == qk::AXESTICK_PROP;
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -825,7 +826,7 @@ void VR_EP_Step ()
 		t0 = went > 4.0f;
 		if (QI (t0))
 		{
-			t1 = E (G->vr_et_w)->vr_stick_kind == G->VR_ATT_DAGGER_;
+			t1 = E (G->vr_et_w)->vr_stick_kind == qk::AXESTICK_PROP;
 		}
 		t0 = t0 && t1;
 		t0 = t0 && (off < 12.0f);

@@ -1,6 +1,7 @@
 // ad_lights.cpp -- the game code of QuakeC's ad/ad_lights.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
@@ -124,7 +125,7 @@ void ad_light_style_boundary ()
 	// if (world.ad_compilerstyle_start == 0) ad_mapstyle_start = ad_LIGHT_COMPILERSTYLE;
 	if (E (G->world)->ad_compilerstyle_start == 0.0f)
 	{
-		G->ad_mapstyle_start = G->FL_MONSTER_;
+		G->ad_mapstyle_start = qk::ad_LIGHT_COMPILERSTYLE;
 		// else ad_mapstyle_start = world.ad_compilerstyle_start;
 	}
 	else
@@ -132,9 +133,9 @@ void ad_light_style_boundary ()
 		G->ad_mapstyle_start = E (G->world)->ad_compilerstyle_start;
 		// if (ad_mapstyle_start < ad_LIGHT_IDSTYLE) ad_mapstyle_start = ad_LIGHT_IDSTYLE;
 	}
-	if (G->ad_mapstyle_start < G->IID_EMPATHY_SHIELDS_)
+	if (G->ad_mapstyle_start < qk::ad_LIGHT_IDSTYLE)
 	{
-		G->ad_mapstyle_start = G->IID_EMPATHY_SHIELDS_;
+		G->ad_mapstyle_start = qk::ad_LIGHT_IDSTYLE;
 	}
 	// };
 }
@@ -170,12 +171,12 @@ void ad_light_style_setuparray ()
 	// ad_light_style_str[11] = "abcdefghijklmnopqrrqponmlkjihgfedcba";
 	G->ad_light_style_str[11] = qstr::abcdefghijklmnopqrrqponmlkjihgfedcba.id ();
 	// ad_loopint = ad_LIGHT_IDSTYLE;
-	ad_loopint = G->IID_EMPATHY_SHIELDS_;
+	ad_loopint = qk::ad_LIGHT_IDSTYLE;
 	// while (ad_loopint < ad_LIGHT_MAXLIGHTSTYLE) {
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_loopint < G->QVR_VRBITS0_OFFHAND_RELOADING_))
+		if (!(ad_loopint < qk::ad_LIGHT_MAXLIGHTSTYLE))
 			break;
 		// ad_light_style_str[ad_loopint] = "m";
 		game::ref (G->ad_light_style_str, ad_loopint) = qstr::m.id ();
@@ -212,7 +213,7 @@ void ad_play_light_sound (Ent self)
 		return;
 	}
 	// if (self.owner.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E (self->owner)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (self->owner)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -222,7 +223,7 @@ void ad_play_light_sound (Ent self)
 	self.set (&qfields::nextthink, G->time + E (self->owner)->waitmin);
 	// sound (self, ad_CHAN_VOICE, self.owner.noise, self.owner.volume, ad_ATTN_STATIC);
 	qc::sound (self,
-	           G->VR_ATT_DAGGER_,
+	           qk::CHAN_VOICE,
 	           Str (QI (E (self->owner)->noise.bits ())),
 	           E (self->owner)->volume,
 	           G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -250,7 +251,7 @@ void ad_setup_light_sound (Ent self)
 		bi::precache_sound (self->noise);
 	}
 	// if ( !(self.spawnflags & ad_LIGHT_NOSOUND) && self.noise != "" ) {
-	t0 = !(float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
+	t0 = !(float)((int)self->spawnflags & (int)qk::ad_LIGHT_NOSOUND);
 	if (QI (t0))
 	{
 		t1 = QI (QCPP_SNE (self->noise, qstr::empty));
@@ -274,7 +275,7 @@ void ad_setup_light_sound (Ent self)
 			return;
 		}
 		// ambientsound (self.origin, self.noise, self.volume, ad_ATTN_QUIET);
-		bi::ambientsound (self->origin, self->noise, self->volume, G->ad_ATTN_QUIET);
+		bi::ambientsound (self->origin, self->noise, self->volume, qk::ad_ATTN_QUIET);
 	}
 	// };
 }
@@ -287,7 +288,7 @@ void ad_setup_light_static (Ent self)
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.spawnflags & ad_LIGHT_NOSTATIC) return;
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_LIGHT_NOSTATIC) != 0.0f)
 	{
 		return;
 	}
@@ -305,7 +306,7 @@ void ad_setup_light_static (Ent self)
 	t0 = self->ad_part_emitter.bits ();
 	if (QI (t0))
 	{
-		t1 = self->ad_part_static == G->cVR_OffHand;
+		t1 = self->ad_part_static == 0.0f;
 	}
 	if (t0 && t1)
 	{
@@ -322,7 +323,7 @@ void ad_setup_vanilla_nostatic (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_vanilla_nostatic);
 	// if (self.spawnflags & ad_LIGHT_NOSTATIC) self.ad_part_static = ad_FALSE;
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_LIGHT_NOSTATIC) != 0.0f)
 	{
 		self.set (&qfields::ad_part_static, 0.0f);
 		// };
@@ -336,7 +337,7 @@ void ad_setup_vanilla_nostatic (Ent self)
 		return;
 	}
 	// else self.ad_part_static = ad_TRUE;
-	self.set (&qfields::ad_part_static, G->TRUE_);
+	self.set (&qfields::ad_part_static, 1.0f);
 	// };
 }
 
@@ -347,13 +348,13 @@ void ad_setup_quoth_nostatic (Ent self)
 	const FnFrame frame (fnum::ad_setup_quoth_nostatic);
 	float t0;
 	// if (self.spawnflags & ad_LIGHT_QUOTHNOSTAT) {
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_LIGHT_QUOTHNOSTAT) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_LIGHT_QUOTHNOSTAT);
-		t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
+		t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_LIGHT_QUOTHNOSTAT);
 		self.set (&qfields::spawnflags, t0);
 		// self.spawnflags = self.spawnflags | ad_LIGHT_NOSTATIC;
-		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_LIGHT_NOSTATIC));
 	}
 	// };
 }
@@ -364,25 +365,25 @@ void ad_setup_light_particle (Ent self, float ad_pe_style)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_light_particle);
 	// if (self.spawnflags & ad_LIGHT_NOEFFECTS) return;
-	if ((float)((int)self->spawnflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_LIGHT_NOEFFECTS) != 0.0f)
 	{
 		return;
 	}
 	// if (ad_query_configflag(ad_SVR_PARTICLES) == ad_SVR_PARTICLES ) {
-	F (OFS_RETURN) = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (F (OFS_RETURN) == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_PARTICLES);
+	if (F (OFS_RETURN) == qk::ad_SVR_PARTICLES)
 	{
 		// self.ad_part_active = ad_pe_style;
 		self.set (&qfields::ad_part_active, ad_pe_style);
 		// if (self.spawnflags & ad_LIGHT_STARTOFF) self.lip = ad_PARTICLE_START_OFF;
-		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::ad_LIGHT_STARTOFF) != 0.0f)
 		{
-			self.set (&qfields::lip, G->TRUE_);
+			self.set (&qfields::lip, qk::ad_PARTICLE_START_OFF);
 			// else self.lip = ad_PARTICLE_START_ON;
 		}
 		else
 		{
-			self.set (&qfields::lip, G->VR_ATT_DAGGER_);
+			self.set (&qfields::lip, qk::ad_PARTICLE_START_ON);
 			// self.ad_part_emitter = ad_spawn_pemitter(self, self, self.ad_part_active, self.lip);
 		}
 		self.set (&qfields::ad_part_emitter, qc::ad_spawn_pemitter (self, self, self->ad_part_active, self->lip));
@@ -403,7 +404,7 @@ void ad_light_part_emitter_on (Ent self)
 		t0 = QI (G->ad_ext_dppart != 0.0f);
 		if (t0)
 		{
-			t0 = QI (E (self->ad_part_emitter)->state == G->VR_ATT_DAGGER_);
+			t0 = QI (E (self->ad_part_emitter)->state == qk::ad_STATE_OFF);
 		}
 		if (G->ad_ext_dppart && QF (t0))
 		{
@@ -431,7 +432,7 @@ void ad_light_on (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_on);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// if (self.mdl) setmodel (self, self.mdl);
 	if (self->mdl.id ())
 	{
@@ -455,7 +456,7 @@ void ad_light_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_off);
 	// self.ad_estate = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// if (self.mdl) {
 	if (self->mdl.id ())
 	{
@@ -470,7 +471,7 @@ void ad_light_off (Ent self)
 	if (self->ad_attachment)
 	{
 		// sound (self.ad_attachment, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_STATIC);
-		qc::sound (self->ad_attachment, G->VR_ATT_DAGGER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (self->ad_attachment, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// };
 }
@@ -491,7 +492,7 @@ void ad_light_customstyle_finish ()
 	if (t1 && QF (t0))
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (E (G->self)->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		// dprint("\b[LIGHT]\b style ("); dprint(ftos(self.style));
 		bi::dprint (qstr::style);
 		bi::dprint (bi::ftos (E (G->self)->style));
@@ -511,7 +512,7 @@ void ad_light_customstyle_finish ()
 	if (t1 && QF (t0))
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (E (G->self)->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		// dprint("\b[LIGHT]\b remap and style are the same!\n");
 		bi::dprint (qstr::remap_and_style_are_the_same);
 		// remove(self);
@@ -581,7 +582,7 @@ void ad_light_customstyle_finish ()
 			game::self ().set (&qfields::ad_estate_off, G->ad_light_off);
 		}
 		// if (self.spawnflags & ad_LIGHT_STARTOFF) self.ad_estate_off();
-		if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_LIGHT_STARTOFF) != 0.0f)
 		{
 			QCALLD (E (G->self)->ad_estate_off);
 			// else self.ad_estate_on();
@@ -592,14 +593,14 @@ void ad_light_customstyle_finish ()
 		return;
 	}
 	// if (self.ad_classtype == ad_CT_LIGHT) remove(self);
-	if (E (G->self)->ad_classtype == G->MAX_CHARMER_DISTANCE_)
+	if (E (G->self)->ad_classtype == qk::ad_CT_LIGHT)
 	{
 		bi::remove (G->self);
 		// };
 		return;
 	}
 	// else if (self.ad_classtype == ad_CT_LIGHTSTATIC) ad_setup_light_static();
-	if (E (G->self)->ad_classtype == G->ad_PARTICLE_STYLE_PENT)
+	if (E (G->self)->ad_classtype == qk::ad_CT_LIGHTSTATIC)
 	{
 		qc::ad_setup_light_static (game::self ());
 	}
@@ -612,10 +613,10 @@ void ad_light_customstyle_start ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_customstyle_start);
 	// if (self.style < 0 || self.style >= ad_LIGHT_MAXLIGHTSTYLE) {
-	if (E (G->self)->style < 0.0f || E (G->self)->style >= G->QVR_VRBITS0_OFFHAND_RELOADING_)
+	if (E (G->self)->style < 0.0f || E (G->self)->style >= qk::ad_LIGHT_MAXLIGHTSTYLE)
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (E (G->self)->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		// dprint("\b[LIGHT]\b light style ("); dprint(ftos(self.style));
 		// dprint(") out of range!\n");
 		game::dprint (qstr::light_style, E (G->self)->style, qstr::out_of_range_nl);
@@ -625,10 +626,10 @@ void ad_light_customstyle_start ()
 		return;
 	}
 	// else if (self.ad_customstyle_remap < 0 || self.ad_customstyle_remap >= ad_LIGHT_MAXLIGHTSTYLE) {
-	if (E (G->self)->ad_customstyle_remap < 0.0f || E (G->self)->ad_customstyle_remap >= G->QVR_VRBITS0_OFFHAND_RELOADING_)
+	if (E (G->self)->ad_customstyle_remap < 0.0f || E (G->self)->ad_customstyle_remap >= qk::ad_LIGHT_MAXLIGHTSTYLE)
 	{
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (E (G->self)->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		// dprint("\b[LIGHT]\b remap style ("); dprint(ftos(self.ad_customstyle_remap));
 		// dprint(") out of range!\n");
 		game::dprint (qstr::remap_style, E (G->self)->ad_customstyle_remap, qstr::out_of_range_nl);
@@ -669,14 +670,14 @@ void ad_light_customstyle_start ()
 		return;
 	}
 	// if (self.ad_classtype == ad_CT_LIGHT) remove(self);
-	if (E (G->self)->ad_classtype == G->MAX_CHARMER_DISTANCE_)
+	if (E (G->self)->ad_classtype == qk::ad_CT_LIGHT)
 	{
 		bi::remove (G->self);
 		// };
 		return;
 	}
 	// else if (self.ad_classtype == ad_CT_LIGHTSTATIC) ad_setup_light_static();
-	if (E (G->self)->ad_classtype == G->ad_PARTICLE_STYLE_PENT)
+	if (E (G->self)->ad_classtype == qk::ad_CT_LIGHTSTATIC)
 	{
 		qc::ad_setup_light_static (game::self ());
 	}
@@ -694,7 +695,7 @@ void ad_light ()
 		bi::precache_model (E (G->self)->mdl);
 	}
 	// self.ad_classtype = ad_CT_LIGHT;
-	game::self ().set (&qfields::ad_classtype, G->MAX_CHARMER_DISTANCE_);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHT);
 	// ad_light_customstyle_start();
 	qc::ad_light_customstyle_start ();
 	// };
@@ -713,7 +714,7 @@ void ad_light_fluoro ()
 	// precache_sound (self.noise);
 	bi::precache_sound (E (G->self)->noise);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
-	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	// ad_light_customstyle_start();
 	qc::ad_light_customstyle_start ();
 	// ad_setup_vanilla_nostatic();
@@ -741,7 +742,7 @@ void ad_light_fluorospark ()
 		game::self ().set (&qfields::style, 10.0f);
 	}
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
-	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	// ad_setup_vanilla_nostatic();
 	qc::ad_setup_vanilla_nostatic (game::self ());
 	// ad_light_customstyle_start();
@@ -763,9 +764,9 @@ void ad_light_globe ()
 	// setmodel (self, self.mdl);
 	bi::setmodel (G->self, E (G->self)->mdl);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
-	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	// ad_setup_vanilla_nostatic();
 	qc::ad_setup_vanilla_nostatic (game::self ());
 	// ad_light_customstyle_start();
@@ -781,7 +782,7 @@ void ad_light_torch_on (Ent self)
 	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// if (self.style > 0) lightstyle(self.style, ad_light_style_str[self.style]);
 	if (self->style > 0.0f)
 	{
@@ -801,14 +802,14 @@ void ad_light_torch_off (Ent self)
 	// self.frame = 1;
 	self.set (&qfields::frame, 1.0f);
 	// self.ad_estate = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// lightstyle(self.style, "a");
 	bi::lightstyle (self->style, qstr::a);
 	// if (self.ad_attachment)
 	if (self->ad_attachment)
 	{
 		// sound (self.ad_attachment, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_STATIC);
-		qc::sound (self->ad_attachment, G->VR_ATT_DAGGER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		qc::sound (self->ad_attachment, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	// };
 }
@@ -840,7 +841,7 @@ void ad_light_torch_small_walltorch ()
 	// setmodel (self, self.mdl);
 	bi::setmodel (G->self, E (G->self)->mdl);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// if (self.angles_y < 0) self.angles_y = rint(random()*359);
 	if (E (G->self)->angles.y < 0.0f)
 	{
@@ -848,13 +849,13 @@ void ad_light_torch_small_walltorch ()
 		QSETF (G->self, fld::angles_y, 509311, F (OFS_RETURN));
 	}
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
-	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	// ad_setup_vanilla_nostatic();
 	qc::ad_setup_vanilla_nostatic (game::self ());
 	// ad_setup_light_sound();
 	qc::ad_setup_light_sound (game::self ());
 	// ad_setup_light_particle(ad_PARTICLE_STYLE_FLAMET);
-	qc::ad_setup_light_particle (game::self (), G->VR_ARC_SETTLE_);
+	qc::ad_setup_light_particle (game::self (), qk::ad_PARTICLE_STYLE_FLAMET);
 	// self.ad_estate_on = ad_light_torch_on;
 	game::self ().set (&qfields::ad_estate_on, G->ad_light_torch_on);
 	// self.ad_estate_off = ad_light_torch_off;
@@ -891,14 +892,14 @@ void ad_light_flame_large_yellow ()
 		game::self ().set (&qfields::waitmin, 2.16499996f);
 	}
 	// if (ad_engine == ad_ENG_DPEXT) self.effects = self.effects + ad_EF_NOSHADOW;
-	if (G->ad_engine == G->VR_ATT_DAGGER_)
+	if (G->ad_engine == qk::ad_ENG_DPEXT)
 	{
-		game::self ().set (&qfields::effects, E (G->self)->effects + G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		game::self ().set (&qfields::effects, E (G->self)->effects + qk::ad_EF_NOSHADOW);
 	}
 	// setmodel (self, self.mdl);
 	bi::setmodel (G->self, E (G->self)->mdl);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// self.frame = 1;   // Switch to frame group 2 (larger flame)
 	game::self ().set (&qfields::frame, 1.0f);
 	// if (!self.alpha) self.alpha = 0.8;
@@ -913,13 +914,13 @@ void ad_light_flame_large_yellow ()
 		QSETF (G->self, fld::angles_y, 509370, F (OFS_RETURN));
 	}
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
-	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	// ad_setup_vanilla_nostatic();
 	qc::ad_setup_vanilla_nostatic (game::self ());
 	// ad_setup_light_sound();
 	qc::ad_setup_light_sound (game::self ());
 	// ad_setup_light_particle(ad_PARTICLE_STYLE_FLAMEL);
-	qc::ad_setup_light_particle (game::self (), G->VR_PROP_BREAK_HEALTH_);
+	qc::ad_setup_light_particle (game::self (), qk::ad_PARTICLE_STYLE_FLAMEL);
 	// VR_AD_FireSpot(1); // QVR: its flame heats blades and lights torches again (vr_walltorch.qc)
 	qc::VR_AD_FireSpot (game::self (), 1.0f);
 	// ad_light_customstyle_start();
@@ -952,14 +953,14 @@ void ad_light_flame_small_yellow ()
 		game::self ().set (&qfields::waitmin, 2.16499996f);
 	}
 	// if (ad_engine == ad_ENG_DPEXT) self.effects = self.effects + ad_EF_NOSHADOW;
-	if (G->ad_engine == G->VR_ATT_DAGGER_)
+	if (G->ad_engine == qk::ad_ENG_DPEXT)
 	{
-		game::self ().set (&qfields::effects, E (G->self)->effects + G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		game::self ().set (&qfields::effects, E (G->self)->effects + qk::ad_EF_NOSHADOW);
 	}
 	// setmodel (self, self.mdl);
 	bi::setmodel (G->self, E (G->self)->mdl);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// if (!self.alpha) self.alpha = 0.8;
 	if (!QI (E (G->self)->alpha))
 	{
@@ -972,15 +973,15 @@ void ad_light_flame_small_yellow ()
 		QSETF (G->self, fld::angles_y, 509423, F (OFS_RETURN));
 	}
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
-	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	// ad_setup_vanilla_nostatic();
 	qc::ad_setup_vanilla_nostatic (game::self ());
 	// ad_setup_light_sound();
 	qc::ad_setup_light_sound (game::self ());
 	// self.ad_part_active = ad_PARTICLE_STYLE_FLAMES;
-	game::self ().set (&qfields::ad_part_active, G->ad_PARTICLE_STYLE_FLAMES);
+	game::self ().set (&qfields::ad_part_active, qk::ad_PARTICLE_STYLE_FLAMES);
 	// ad_setup_light_particle(ad_PARTICLE_STYLE_FLAMES);
-	qc::ad_setup_light_particle (game::self (), G->ad_PARTICLE_STYLE_FLAMES);
+	qc::ad_setup_light_particle (game::self (), qk::ad_PARTICLE_STYLE_FLAMES);
 	// VR_AD_FireSpot(0); // QVR: its flame heats blades and lights torches again (vr_walltorch.qc)
 	qc::VR_AD_FireSpot (game::self (), 0.0f);
 	// ad_light_customstyle_start();
@@ -1007,7 +1008,7 @@ void ad_light_postlight ()
 	// precache_model (self.mdl);
 	bi::precache_model (E (G->self)->mdl);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
-	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	// ad_setup_quoth_nostatic();
 	qc::ad_setup_quoth_nostatic (game::self ());
 	// ad_setup_vanilla_nostatic();
@@ -1027,7 +1028,7 @@ void ad_light_tubelight ()
 	// precache_model (self.mdl);
 	bi::precache_model (E (G->self)->mdl);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
-	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	// ad_setup_quoth_nostatic();
 	qc::ad_setup_quoth_nostatic (game::self ());
 	// ad_setup_vanilla_nostatic();
@@ -1047,7 +1048,7 @@ void ad_light_flame_pyre ()
 	// precache_model (self.mdl);
 	bi::precache_model (E (G->self)->mdl);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
-	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	// ad_setup_quoth_nostatic();
 	qc::ad_setup_quoth_nostatic (game::self ());
 	// ad_setup_vanilla_nostatic();
@@ -1055,7 +1056,7 @@ void ad_light_flame_pyre ()
 	// ad_setup_light_sound();
 	qc::ad_setup_light_sound (game::self ());
 	// ad_setup_light_particle(ad_PARTICLE_STYLE_FLAMEL);
-	qc::ad_setup_light_particle (game::self (), G->VR_PROP_BREAK_HEALTH_);
+	qc::ad_setup_light_particle (game::self (), qk::ad_PARTICLE_STYLE_FLAMEL);
 	// VR_AD_FireSpot(1); // QVR: its flame heats blades and lights torches again (vr_walltorch.qc)
 	qc::VR_AD_FireSpot (game::self (), 1.0f);
 	// ad_light_customstyle_start();
@@ -1073,7 +1074,7 @@ void ad_light_flame_brazier_short ()
 	// precache_model (self.mdl);
 	bi::precache_model (E (G->self)->mdl);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
-	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	// ad_setup_quoth_nostatic();
 	qc::ad_setup_quoth_nostatic (game::self ());
 	// ad_setup_vanilla_nostatic();
@@ -1081,7 +1082,7 @@ void ad_light_flame_brazier_short ()
 	// ad_setup_light_sound();
 	qc::ad_setup_light_sound (game::self ());
 	// ad_setup_light_particle(ad_PARTICLE_STYLE_FLAMES);
-	qc::ad_setup_light_particle (game::self (), G->ad_PARTICLE_STYLE_FLAMES);
+	qc::ad_setup_light_particle (game::self (), qk::ad_PARTICLE_STYLE_FLAMES);
 	// VR_AD_FireSpot(0); // QVR: its flame heats blades and lights torches again (vr_walltorch.qc)
 	qc::VR_AD_FireSpot (game::self (), 0.0f);
 	// ad_light_customstyle_start();
@@ -1099,7 +1100,7 @@ void ad_light_flame_brazier_tall ()
 	// precache_model (self.mdl);
 	bi::precache_model (E (G->self)->mdl);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
-	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	// ad_setup_quoth_nostatic();
 	qc::ad_setup_quoth_nostatic (game::self ());
 	// ad_setup_vanilla_nostatic();
@@ -1107,7 +1108,7 @@ void ad_light_flame_brazier_tall ()
 	// ad_setup_light_sound();
 	qc::ad_setup_light_sound (game::self ());
 	// ad_setup_light_particle(ad_PARTICLE_STYLE_FLAMES);
-	qc::ad_setup_light_particle (game::self (), G->ad_PARTICLE_STYLE_FLAMES);
+	qc::ad_setup_light_particle (game::self (), qk::ad_PARTICLE_STYLE_FLAMES);
 	// VR_AD_FireSpot(0); // QVR: its flame heats blades and lights torches again (vr_walltorch.qc)
 	qc::VR_AD_FireSpot (game::self (), 0.0f);
 	// ad_light_customstyle_start();
@@ -1125,7 +1126,7 @@ void ad_light_torch_long_walltorch ()
 	// precache_model (self.mdl);
 	bi::precache_model (E (G->self)->mdl);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
-	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	// ad_setup_quoth_nostatic();
 	qc::ad_setup_quoth_nostatic (game::self ());
 	// ad_setup_vanilla_nostatic();
@@ -1133,7 +1134,7 @@ void ad_light_torch_long_walltorch ()
 	// ad_setup_light_sound();
 	qc::ad_setup_light_sound (game::self ());
 	// ad_setup_light_particle(ad_PARTICLE_STYLE_FLAMES);
-	qc::ad_setup_light_particle (game::self (), G->ad_PARTICLE_STYLE_FLAMES);
+	qc::ad_setup_light_particle (game::self (), qk::ad_PARTICLE_STYLE_FLAMES);
 	// ad_light_customstyle_start();
 	qc::ad_light_customstyle_start ();
 	// };
@@ -1151,7 +1152,7 @@ void ad_light_fixture1 ()
 	// self.angles_y = self.fixangle;
 	QSETF (G->self, fld::angles_y, 509522, E (G->self)->fixangle);
 	// self.ad_classtype = ad_CT_LIGHTSTATIC;
-	game::self ().set (&qfields::ad_classtype, G->ad_PARTICLE_STYLE_PENT);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_LIGHTSTATIC);
 	// ad_setup_quoth_nostatic();
 	qc::ad_setup_quoth_nostatic (game::self ());
 	// ad_setup_vanilla_nostatic();
@@ -1167,7 +1168,7 @@ void ad_light_candle_on (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_candle_on);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.frame = 1 + (self.t_width-1)*2;
 	self.set (&qfields::frame, 1.0f + ((self->t_width + -1.0f) * 2.0f));
 	// if (self.style > 0) lightstyle(self.style, ad_light_style_str[self.style]);
@@ -1185,7 +1186,7 @@ void ad_light_candle_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_light_candle_off);
 	// self.ad_estate = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.frame = (self.t_width-1)*2;
 	self.set (&qfields::frame, (self->t_width + -1.0f) * 2.0f);
 	// lightstyle(self.style, "a");
@@ -1201,12 +1202,12 @@ void ad_light_candle_setup ()
 	// setmodel (self, self.mdl);
 	bi::setmodel (G->self, E (G->self)->mdl);
 	// setsize (self, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->self, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// if (ad_engine == ad_ENG_DPEXT && !(self.spawnflags & ad_LIGHT_CANDLESHADOW))
-	if (G->ad_engine == G->VR_ATT_DAGGER_ && !(float)((int)E (G->self)->spawnflags & (int)G->FL_CLIENT_))
+	if (G->ad_engine == qk::ad_ENG_DPEXT && !(float)((int)E (G->self)->spawnflags & (int)qk::ad_LIGHT_CANDLESHADOW))
 	{
 		// self.effects = self.effects + ad_EF_NOSHADOW;
-		game::self ().set (&qfields::effects, E (G->self)->effects + G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		game::self ().set (&qfields::effects, E (G->self)->effects + qk::ad_EF_NOSHADOW);
 	}
 	// if (self.angles_y <= 0) self.angles_y = rint(random()*359);
 	if (E (G->self)->angles.y <= 0.0f)
@@ -1215,15 +1216,15 @@ void ad_light_candle_setup ()
 		QSETF (G->self, fld::angles_y, 509582, F (OFS_RETURN));
 	}
 	// if (self.spawnflags & ad_LIGHT_FLAMEOFF) {
-	if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_LIGHT_FLAMEOFF) != 0.0f)
 	{
 		// self.ad_estate = ad_ESTATE_OFF;
-		game::self ().set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 		// self.frame = (self.t_width-1)*2;
 		game::self ().set (&qfields::frame, (E (G->self)->t_width + -1.0f) * 2.0f);
 	}
 	// if (self.spawnflags & ad_ENT_SPNSTATIC) makestatic(self);
-	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_SPNSTATIC) != 0.0f)
 	{
 		bi::makestatic (G->self);
 		// };
@@ -1314,7 +1315,7 @@ void ad_light_candle ()
 	t1 = QCPP_ADDRESS (G->self, fld::origin_z, 509679);
 	QCPP_STOREP (t1, QI (t0));
 	// if (self.spawnflags & ad_ENT_SPNSTATIC) ad_light_candle_setup();
-	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_SPNSTATIC) != 0.0f)
 	{
 		qc::ad_light_candle_setup ();
 		// };
@@ -1331,7 +1332,7 @@ void ad_light_candle ()
 		// self.targetname = self.ad_lighttarget;
 		game::self ().set (&qfields::targetname, E (G->self)->ad_lighttarget);
 		// self.ad_estate = ad_ESTATE_OFF;
-		game::self ().set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 		// self.use = ad_entity_state_use;
 		game::self ().set (&qfields::use, G->ad_entity_state_use);
 		// self.ad_estate_on = ad_light_candle_setup;

@@ -1,6 +1,7 @@
 // honey_monsters.cpp -- the game code of QuakeC's honey_monsters.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/honey.h"
 #include "decls/base.h"
 #include "decls/vr.h"
@@ -52,7 +53,7 @@ void teleport_glitter (Ent self)
 	// spawn_tdeath(self.origin, self);
 	qc::spawn_tdeath (self->origin, self);
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_TFOG)
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_TFOG) != 0.0f)
 	{
 		// spawn_tfog(self.origin);
 		qc::spawn_tfog (self->origin);
@@ -86,7 +87,7 @@ void monster_add_to_counter (Ent self)
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = (float)((int)self->spawnflags & (int)G->FL_FORCEGRABBABLE_);
+		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
 	}
 	if (t0 && t1)
 	{
@@ -131,7 +132,7 @@ void monster_check_remove_corpse ()
 	t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
-		t1 = !(float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		t1 = !(float)((int)self->spawnflags & (int)qk::SPAWNFLAG_REMOVE_CORPSE);
 	}
 	if (t0 || t1)
 	{

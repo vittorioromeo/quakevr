@@ -12,15 +12,9 @@ struct qgv_hip_expl
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[14];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[41];
-	float SVC_TEMPENTITY_; // 675
-	int _676[6];
+	int _634[48];
 	game::Ent activator; // 682
 	int _683[19527];
 	game::Fn exploder_fire; // 20210

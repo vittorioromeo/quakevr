@@ -20,21 +20,9 @@ struct qgv_copper_cu_m_oldone
 	float total_monsters; // 40
 	int _41[18];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[5];
-	float IID_WETSUIT_; // 639
-	int _640[30];
-	float IID_LAVA_SUPER_NAILGUN_; // 670
-	int _671[4];
-	float SVC_TEMPENTITY_; // 675
-	int _676[47047];
+	int _634[47089];
 	game::Str cu_nextmap; // 47723
 	int _47724[1];
 	game::Str cu_string_null; // 47725
@@ -44,9 +32,7 @@ struct qgv_copper_cu_m_oldone
 	int _47735[13];
 	float cu_intermission; // 47748
 	float cu_intermission_exittime; // 47749
-	int _47750[108];
-	float cu_A_SHITLOAD; // 47858
-	int _47859[2491];
+	int _47750[2600];
 	game::Fn cu_old_idle1; // 50350
 	int _50351[45];
 	game::Fn cu_old_thrash1; // 50396

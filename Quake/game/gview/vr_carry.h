@@ -24,45 +24,11 @@ struct qgv_vr_carry
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[2];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[4];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	float SPAWNFLAG_SF_SILENT_WAKEUP_; // 640
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	int _643[33];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _634[46];
 	game::Str string_null; // 680
-	int _681[23];
-	float IID_ANTIGRAV_; // 704
-	float IID_EARTHQUAKE_; // 705
-	float IID_V_SPHERE_; // 706
-	int _707[33];
-	float QVR_CFX_INTO_HAND_; // 740
-	int _741[167];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[353];
-	float MOVE_HITMODEL_THROWN_; // 1262
-	int _1263[167];
+	int _681[749];
 	float cvarh_developer; // 1430
 	int _1431[18];
 	float cvarh_sv_gravity; // 1449
@@ -169,9 +135,7 @@ struct qgv_vr_carry
 	float cvarh_vr_throw_self_grace; // 3701
 	int _3702[25];
 	float cvarh_vr_weapon_throw_damage_mult; // 3727
-	int _3728[510];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[609];
+	int _3728[1120];
 	float hit_kind; // 4848
 	int _4849[2];
 	float hit_hand; // 4851
@@ -183,9 +147,7 @@ struct qgv_vr_carry
 	int _4892[293];
 	float vr_throw_bladein; // 5185
 	float vr_throw_bladestuck; // 5186
-	int _5187[54];
-	float VR_PARRY_ROCK_; // 5241
-	int _5242[195];
+	int _5187[250];
 	game::Fn health_touch; // 5437
 	int _5438[72];
 	game::Fn BackpackTouch; // 5510
@@ -206,9 +168,7 @@ struct qgv_vr_carry
 	int _6241[49];
 	float vr_carry_quiet; // 6290
 	float vr_carry_asheld; // 6291
-	int _6292[11];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[4];
+	int _6292[16];
 	glm::vec3 vr_throw_vel; // 6308
 	float vr_throw_age; // 6311
 	int _6312[6];
@@ -224,9 +184,7 @@ struct qgv_vr_carry
 	glm::vec3 vr_cfx_ang; // 6336
 	int _6339[6];
 	float vr_carry_take_into; // 6345
-	int _6346[24];
-	float VR_RAGDOLL_LETGO_SPARE_; // 6370
-	int _6371[5];
+	int _6346[30];
 	game::Fn VR_Carry_Handtouch; // 6376
 	game::Fn VR_Carry_Weapontouch; // 6377
 	int _6378[4];
@@ -234,9 +192,7 @@ struct qgv_vr_carry
 	game::Fn VR_Gib_Touch; // 6383
 	int _6384[16];
 	float vr_gore_stick_thrown; // 6400
-	int _6401[5];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[1];
+	int _6401[7];
 	float vr_prop_held_hit; // 6408
 	game::Fn barrel_explode; // 6409
 	int _6410[13];
@@ -263,8 +219,6 @@ struct qgv_vr_carry
 	game::Fn MGH_horde_health_touch; // 10728
 	int _10729[9418];
 	game::Ent damage_inflictor; // 20147
-	int _20148[5150];
-	float ad_CT_EXPLO_BOX; // 25298
 };
 
 #endif

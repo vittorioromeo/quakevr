@@ -13,14 +13,7 @@ struct qgv_vr_armedgrunt_shove_test
 	float frametime; // 32
 	int _33[26];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[14];
-	float AID_LAVA_NAILS_; // 634
-	int _635[806];
+	int _62[1379];
 	float cvarh_scratch1; // 1441
 	float cvarh_scratch2; // 1442
 	int _1443[318];

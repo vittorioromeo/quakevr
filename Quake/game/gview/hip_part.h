@@ -12,13 +12,7 @@ struct qgv_hip_part
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[16];
-	float AID_PLASMA_; // 636
-	int _637[43];
+	int _32[648];
 	game::Str string_null; // 680
 	int _681[20028];
 	game::Fn particlefield_XZ; // 20709

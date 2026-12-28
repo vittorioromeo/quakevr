@@ -10,19 +10,8 @@ struct qgv_ad_ad_ai_tether
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[16];
-	float AID_LAVA_NAILS_; // 634
-	int _635[37];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[7536];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[15801];
+	int _32[23979];
 	float ad_enemy_vis; // 24011
-	int _24012[674];
-	float ad_LARGE_TIMER; // 24686
 };
 
 #endif

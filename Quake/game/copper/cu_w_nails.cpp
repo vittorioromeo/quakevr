@@ -1,6 +1,7 @@
 // cu_w_nails.cpp -- the game code of QuakeC's copper/cu_w_nails.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "projectile_speeds.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -116,13 +117,13 @@ void cu_W_FireNailgun (Ent self)
 	// makevectors( cu_v );
 	bi::makevectors (cu_v);
 	// sound (self, cu_CHAN_WEAPON, "weapons/rocket1i.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::weapons_rocket1i_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_rocket1i_wav, 1.0f, qk::ATTN_NORM);
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 1;
 	t2 = self->ammo_nails - 1.0f;
 	self.set (&qfields::ammo_nails, t2);
 	self.set (&qfields::currentammo, t2);
 	// cu_offset = cu_VEC_ORIGIN;
-	cu_offset = G->VEC_ORIGIN_;
+	cu_offset = qk::VEC_ORIGIN;
 	// if ( cu_mod( self.cu_cnt, 2 ) ) cu_offset_x = -2.5;
 	t2 = qc::cu_mod (self->cu_cnt, 2.0f) != 0.0f;
 	if (QI (t2))
@@ -149,7 +150,7 @@ void cu_spike_unfatten (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_spike_unfatten);
 	// void() cu_spike_unfatten = { self.movetype = cu_MOVETYPE_FLY; }
-	self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 }
 
 // copper/cu_w_nails.qc:69
@@ -162,7 +163,7 @@ void cu_W_FirePerforator (Ent self)
 	glm::vec3 cu_offset = QV (77362); // (read before written on a path: the VM's slot)
 	glm::vec3 v0, v1;
 	// sound (self, cu_CHAN_WEAPON, "weapons/spike2.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::weapons_spike2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_spike2_wav, 1.0f, qk::ATTN_NORM);
 	// self.currentammo = self.ammo_nails = self.ammo_nails - 2;
 	t0 = self->ammo_nails - 2.0f;
 	self.set (&qfields::ammo_nails, t0);
@@ -242,8 +243,7 @@ void cu_W_FireSpikes (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_FireSpikes);
 	// if (self.ammo_nails < 1 || (self.ammo_nails < 2 && !(self.items & cu_IT_NAILGUN)))
-	if (self->ammo_nails < 1.0f ||
-	    (self->ammo_nails < 2.0f && !(float)((int)self->items & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
+	if (self->ammo_nails < 1.0f || (self->ammo_nails < 2.0f && !(float)((int)self->items & (int)qk::IT_NAILGUN)))
 	{
 		// cu_W_SelectBestWeapon();
 		qc::cu_W_SelectBestWeapon (self);
@@ -253,7 +253,7 @@ void cu_W_FireSpikes (Ent self)
 	// self.cu_attack_finished = time;
 	self.set (&qfields::cu_attack_finished, G->time);
 	// if (self.ammo_nails >= 2 && self.weapon == cu_IT_SUPER_NAILGUN)
-	if (self->ammo_nails >= 2.0f && self->weapon == G->FL_CLIENT_)
+	if (self->ammo_nails >= 2.0f && self->weapon == qk::IT_SUPER_NAILGUN)
 	{
 		// cu_W_FirePerforator();
 		qc::cu_W_FirePerforator (self);
@@ -283,7 +283,7 @@ float cu_CheckValidSpikeTouch (Ent self)
 		return 0.0f;
 	}
 	// if (other.solid == cu_SOLID_TRIGGER) return cu_FALSE;
-	if (E (G->other)->solid == G->TRUE_)
+	if (E (G->other)->solid == qk::SOLID_TRIGGER)
 	{
 		return 0.0f;
 	}
@@ -294,7 +294,7 @@ float cu_CheckValidSpikeTouch (Ent self)
 		return 0.0f;
 	}
 	// if (pointcontents(self.origin) == cu_CONTENT_SKY)
-	if (bi::pointcontents (self->origin) == G->CONTENT_SKY_)
+	if (bi::pointcontents (self->origin) == qk::CONTENT_SKY)
 	{
 		// remove(self);
 		bi::remove (self);
@@ -302,7 +302,7 @@ float cu_CheckValidSpikeTouch (Ent self)
 		return 0.0f;
 	}
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_w_nails.qc:146
@@ -332,30 +332,30 @@ void cu_spike_touch ()
 		}
 		else
 		{
-			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 			// switch(self.classname)
 			t0 = E (G->self)->classname.bits ();
 			goto s794142;
 			// WriteByte (cu_MSG_BROADCAST, cu_TE_WIZSPIKE); break;
 		s794126:
 			frame.loop ();
-			qc::WriteByte (to::everyoneLossy (), G->AID_PLASMA_);
+			qc::WriteByte (to::everyoneLossy (), TE_WIZSPIKE);
 			goto s794149;
 			// WriteByte (cu_MSG_BROADCAST, cu_TE_KNIGHTSPIKE); break;
 		s794130:
 			frame.loop ();
-			qc::WriteByte (to::everyoneLossy (), G->FL_CLIENT_);
+			qc::WriteByte (to::everyoneLossy (), TE_KNIGHTSPIKE);
 			goto s794149;
 			// WriteByte(cu_MSG_BROADCAST, cu_TE_GUNSHOT); break;
 		s794134:
 			frame.loop ();
-			qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
+			qc::WriteByte (to::everyoneLossy (), TE_GUNSHOT);
 			goto s794149;
 			// WriteByte (cu_MSG_BROADCAST, cu_TE_SPIKE);
 			for (;;)
 			{
 				frame.loop ();
-				qc::WriteByte (to::everyoneLossy (), G->cVR_OffHand);
+				qc::WriteByte (to::everyoneLossy (), 0.0f);
 				// }
 				break;
 				// switch(self.classname)
@@ -379,7 +379,7 @@ void cu_spike_touch ()
 		if (QCPP_SEQ (E (G->self)->classname, qstr::laser))
 		{
 			// sound (self, cu_CHAN_WEAPON, "enforcer/enfstop.wav", 1, cu_ATTN_STATIC);
-			qc::sound (G->self, G->TRUE_, qstr::enforcer_enfstop_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+			qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// particle (self.origin, self.velocity*-0.01, 235, 15);
 			bi::particle (E (G->self)->origin, E (G->self)->velocity * -0.00999999978f, 235.0f, 15.0f);
 		}

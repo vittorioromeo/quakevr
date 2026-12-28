@@ -16,12 +16,7 @@ struct qgv_vr_parry_test
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[549];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[2466];
+	int _68[3021];
 	float cvarh_vr_parry_stagger; // 3089
 	int _3090[1583];
 	float vr_agr_hold; // 4673

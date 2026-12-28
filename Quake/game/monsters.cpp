@@ -1,6 +1,7 @@
 // monsters.cpp -- the game code of QuakeC's monsters.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
@@ -81,14 +82,14 @@ void monster_use (Ent self)
 		return;
 	}
 	// if(VR_ItemUtil_EntHasItem(activator, IID_INVISIBILITY))
-	t0 = QI (qc::VR_ItemUtil_EntHasItem (G->activator, G->AID_PLASMA_) != 0.0f);
+	t0 = QI (qc::VR_ItemUtil_EntHasItem (G->activator, qk::IID_INVISIBILITY) != 0.0f);
 	if (t0)
 	{
 		// return;
 		return;
 	}
 	// if(activator.flags & FL_NOTARGET)
-	if ((float)((int)E (G->activator)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)E (G->activator)->flags & (int)qk::FL_NOTARGET) != 0.0f)
 	{
 		// return;
 		return;
@@ -117,18 +118,18 @@ void monster_death_use ()
 	float t0;
 	int t1 = I (80749); // (read before written on a path: the VM's slot)
 	// if(self.flags & FL_FLY)
-	if ((float)((int)self->flags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->flags & (int)qk::FL_FLY) != 0.0f)
 	{
 		// self.flags = self.flags - FL_FLY;
 		t1 = QCPP_ADDRESS (G->self, fld::flags, 186673);
-		QCPP_STOREP (t1, QI (self->flags - G->TRUE_));
+		QCPP_STOREP (t1, QI (self->flags - qk::FL_FLY));
 	}
 	// if(self.flags & FL_SWIM)
-	if ((float)((int)self->flags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->flags & (int)qk::FL_SWIM) != 0.0f)
 	{
 		// self.flags = self.flags - FL_SWIM;
 		t1 = QCPP_ADDRESS (G->self, fld::flags, 186681);
-		QCPP_STOREP (t1, QI (self->flags - G->VR_ATT_DAGGER_));
+		QCPP_STOREP (t1, QI (self->flags - qk::FL_SWIM));
 	}
 	// if(!self.target && /* HONEY ./ !self.killtarget)
 	t0 = QCPP_SNOT (self->target);
@@ -173,7 +174,7 @@ void walkmonster_start_go ()
 		t1 = QI (!qc::VR_OtherFlags ());
 		if (t1)
 		{
-			t2 = (float)((int)E (G->self)->spawnflags & (int)G->FL_ONGROUND_);
+			t2 = (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TBABY_HIPHOP);
 		}
 		t1 = QI (QF (t1) && t2);
 	}
@@ -187,7 +188,7 @@ void walkmonster_start_go ()
 		bi::droptofloor ();
 		// self.takedamage = DAMAGE_AIM;
 	}
-	game::self ().set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.ideal_yaw = self.angles * '0 1 0';
 	QSETF (G->self, fld::ideal_yaw, 186720, qdot (E (G->self)->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
 	// if(!self.yaw_speed)
@@ -202,7 +203,7 @@ void walkmonster_start_go ()
 	game::self ().set (&qfields::use, G->monster_use);
 	// self.flags = self.flags | FL_MONSTER;
 	t1 = QCPP_ADDRESS (G->self, fld::flags, 186732);
-	QCPP_STOREP (t1, QI ((float)((int)E (G->self)->flags | (int)G->FL_MONSTER_)));
+	QCPP_STOREP (t1, QI ((float)((int)E (G->self)->flags | (int)qk::FL_MONSTER)));
 	// if(self.target != NULLSTR)
 	if (QI (QCPP_SNE (E (G->self)->target, I (616))))
 	{
@@ -252,18 +253,18 @@ void walkmonster_start_go ()
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_ANGRY));
 	}
 	if (t0 && QF (t1))
 	{
 		// if(activator.items & IT_INVISIBILITY)
-		if ((float)((int)E (G->activator)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
+		if ((float)((int)E (G->activator)->items & (int)qk::IT_INVISIBILITY) != 0.0f)
 		{
 			// return;
 			return;
 		}
 		// if(activator.flags & FL_NOTARGET)
-		if ((float)((int)E (G->activator)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+		if ((float)((int)E (G->activator)->flags & (int)qk::FL_NOTARGET) != 0.0f)
 		{
 			// return;
 			return;
@@ -317,11 +318,11 @@ void walkmonster_start (Ent self)
 	self.set (&qfields::nextthink, t0);
 	// self.flags = self.flags | FL_MONSTER;
 	t1 = QF (QCPP_ADDRESS (self, fld::flags, 186839));
-	QCPP_STOREP (QI (t1), QI ((float)((int)self->flags | (int)G->FL_MONSTER_)));
+	QCPP_STOREP (QI (t1), QI ((float)((int)self->flags | (int)qk::FL_MONSTER)));
 	// self.think = walkmonster_start_go;
 	self.set (&qfields::think, G->walkmonster_start_go);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)) && !intermission_running)
-	t0 = !qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_);
+	t0 = !qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN);
 	if (t0 && (!G->intermission_running))
 	{
 		// WriteByte(MSG_ALL, SVC_UPDATESTAT);
@@ -348,7 +349,7 @@ void flymonster_start_go ()
 		game::self ().set (&qfields::max_health, E (G->self)->health);
 	}
 	// self.takedamage = DAMAGE_AIM;
-	game::self ().set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.ideal_yaw = self.angles * '0 1 0';
 	QSETF (G->self, fld::ideal_yaw, 186871, qdot (E (G->self)->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
 	// if(!self.yaw_speed)
@@ -362,10 +363,10 @@ void flymonster_start_go ()
 	// self.use = monster_use;
 	game::self ().set (&qfields::use, G->monster_use);
 	// self.flags = self.flags | FL_FLY;
-	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)G->TRUE_));
+	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_FLY));
 	// self.flags = self.flags | FL_MONSTER;
 	t1 = QCPP_ADDRESS (G->self, fld::flags, 186887);
-	QCPP_STOREP (t1, QI ((float)((int)E (G->self)->flags | (int)G->FL_MONSTER_)));
+	QCPP_STOREP (t1, QI ((float)((int)E (G->self)->flags | (int)qk::FL_MONSTER)));
 	// if(!walkmove(0,0))
 	t0 = bi::walkmove (0.0f, 0.0f);
 	if (!QI (t0))
@@ -428,18 +429,18 @@ void flymonster_start_go ()
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_ANGRY));
 	}
 	if (t0 && QF (t1))
 	{
 		// if(activator.items & IT_INVISIBILITY)
-		if ((float)((int)E (G->activator)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
+		if ((float)((int)E (G->activator)->items & (int)qk::IT_INVISIBILITY) != 0.0f)
 		{
 			// return;
 			return;
 		}
 		// if(activator.flags & FL_NOTARGET)
-		if ((float)((int)E (G->activator)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+		if ((float)((int)E (G->activator)->flags & (int)qk::FL_NOTARGET) != 0.0f)
 		{
 			// return;
 			return;
@@ -490,11 +491,11 @@ void flymonster_start (Ent self)
 	self.set (&qfields::nextthink, t0);
 	// self.flags = self.flags | FL_MONSTER;
 	t1 = QF (QCPP_ADDRESS (self, fld::flags, 186998));
-	QCPP_STOREP (QI (t1), QI ((float)((int)self->flags | (int)G->FL_MONSTER_)));
+	QCPP_STOREP (QI (t1), QI ((float)((int)self->flags | (int)qk::FL_MONSTER)));
 	// self.think = flymonster_start_go;
 	self.set (&qfields::think, G->flymonster_start_go);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)) && !intermission_running)
-	t0 = !qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_);
+	t0 = !qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN);
 	if (t0 && (!G->intermission_running))
 	{
 		// WriteByte(MSG_ALL, SVC_UPDATESTAT);
@@ -529,7 +530,7 @@ void swimmonster_start_go ()
 		return;
 	}
 	// self.takedamage = DAMAGE_AIM;
-	game::self ().set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.ideal_yaw = self.angles * '0 1 0';
 	QSETF (G->self, fld::ideal_yaw, 187035, qdot (E (G->self)->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
 	// if(!self.yaw_speed)
@@ -543,10 +544,10 @@ void swimmonster_start_go ()
 	// self.use = monster_use;
 	game::self ().set (&qfields::use, G->monster_use);
 	// self.flags = self.flags | FL_SWIM;
-	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_SWIM));
 	// self.flags = self.flags | FL_MONSTER;
 	t1 = QCPP_ADDRESS (G->self, fld::flags, 187051);
-	QCPP_STOREP (t1, QI ((float)((int)E (G->self)->flags | (int)G->FL_MONSTER_)));
+	QCPP_STOREP (t1, QI ((float)((int)E (G->self)->flags | (int)qk::FL_MONSTER)));
 	// if(self.target != NULLSTR)
 	if (QI (QCPP_SNE (E (G->self)->target, I (616))))
 	{
@@ -584,18 +585,18 @@ void swimmonster_start_go ()
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_));
+		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_ANGRY));
 	}
 	if (t0 && QF (t1))
 	{
 		// if(activator.items & IT_INVISIBILITY)
-		if ((float)((int)E (G->activator)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_) != 0.0f)
+		if ((float)((int)E (G->activator)->items & (int)qk::IT_INVISIBILITY) != 0.0f)
 		{
 			// return;
 			return;
 		}
 		// if(activator.flags & FL_NOTARGET)
-		if ((float)((int)E (G->activator)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+		if ((float)((int)E (G->activator)->flags & (int)qk::FL_NOTARGET) != 0.0f)
 		{
 			// return;
 			return;
@@ -642,7 +643,7 @@ void swimmonster_start (Ent self)
 	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
 	// self.flags = self.flags | FL_MONSTER;
-	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
 	// self.nextthink = self.nextthink + random()*0.5;
 	t0 = self->nextthink;
 	t1 = QI (qbi::random () * 0.5f);
@@ -655,7 +656,7 @@ void swimmonster_start (Ent self)
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_));
+		t1 = QI ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN));
 	}
 	t0 = t0 && QF (t1);
 	if (t0 && (!G->intermission_running))

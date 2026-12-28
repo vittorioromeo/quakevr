@@ -182,7 +182,7 @@ float RagReload (Ent g_, Ent p)
 	inst.set (&qfields::wi_clip, E (inst)->wi_clip + n);
 	g_.set (&qfields::vr_ag_reserve, E (g_)->vr_ag_reserve - n);
 	g_.set (&qfields::vr_ag_reloads, E (g_)->vr_ag_reloads + 1.0f);
-	qc::sound (g_, G->TRUE_, qstr::weapons_lock4_wav, 1.0f, G->TRUE_); // (as its standing reload's click)
+	qc::sound (g_, 1.0f, qstr::weapons_lock4_wav, 1.0f, 1.0f); // (as its standing reload's click)
 	ragfireStats ().reloads++;
 	return rl * qc::VR_AG_ReloadTime (g_);
 }
@@ -368,10 +368,10 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		v1 = (to - fw) * (learn * nearBy) - v0 * (learn * (1.0f - nearBy));
 		corr = v0 + v1;
 		// if(vlen(corr) > VR_AG_RF_CORR_MOST)
-		if (qbi::vlen (corr) > G->VR_MELEE_POMMEL_SWORD_)
+		if (qbi::vlen (corr) > qk::VR_AG_RF_CORR_MOST)
 		{
 			// corr = normalize(corr) * VR_AG_RF_CORR_MOST;
-			corr = qbi::normalize (corr) * G->VR_MELEE_POMMEL_SWORD_;
+			corr = qbi::normalize (corr) * qk::VR_AG_RF_CORR_MOST;
 		}
 		// g.vr_ag_rf_corr = corr;
 		g_.set (&qfields::vr_ag_rf_corr, corr);
@@ -396,7 +396,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 		qvr::box3d::ragdollCheckBarrel (num, G->frametime, E (p)->origin, m, ang <= centered);
 		aimed = qc::ragdollaim (g_,
 		                        v0,
-		                        G->VR_BLADE_FROM_CLUB_,
+		                        0.300000012f,
 		                        E (p)->origin,
 		                        qbi::min_ (1.0f, reach),
 		                        barrel,
@@ -458,7 +458,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	// vr_ag_rf_asked = vr_ag_rf_asked + 1;
 	G->vr_ag_rf_asked = G->vr_ag_rf_asked + 1.0f;
 	// traceline(p.origin, m, TRUE, g);
-	bi::traceline (E (p)->origin, m, G->TRUE_, g_);
+	bi::traceline (E (p)->origin, m, 1.0f, g_);
 	// float blocked = (trace_fraction < 1 || trace_startsolid);
 	blocked = (G->trace_fraction < 1.0f) || G->trace_startsolid;
 	// float steer = max(0, cvar_hget(cvarh_vr_agrunt_ragfire_steer));
@@ -492,7 +492,7 @@ void VR_AG_RagFire (Ent g_, Ent p)
 	{
 		// traceline(m, m + dir * vlen(at - m), FALSE, g);
 		v0 = dir * qbi::vlen (at - m);
-		bi::traceline (m, m + v0, G->cVR_OffHand, g_);
+		bi::traceline (m, m + v0, 0.0f, g_);
 		// blocked = (trace_fraction < 1 && trace_ent != t);
 		blocked = (G->trace_fraction < 1.0f) && (G->trace_ent.ofs () != t);
 	}

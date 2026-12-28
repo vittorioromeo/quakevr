@@ -1,6 +1,7 @@
 // ad_ai_explosion.cpp -- the game code of QuakeC's ad/ad_ai_explosion.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
@@ -88,7 +89,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	// ad_spr_count = -1;
 	ad_spr_count = -1.0f;
 	// if (ad_sprite_type == ad_EXPLODE_SMALL) {
-	if (ad_sprite_type == G->TRUE_)
+	if (ad_sprite_type == qk::ad_EXPLODE_SMALL)
 	{
 		// if (ad_ext_dppart)
 		if (G->ad_ext_dppart != 0.0f)
@@ -108,7 +109,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 			// else if (ad_sprite_type == ad_EXPLODE_MED) {
 		}
 	}
-	else if (ad_sprite_type == G->VR_ATT_DAGGER_)
+	else if (ad_sprite_type == qk::ad_EXPLODE_MED)
 	{
 		// if (ad_ext_dppart)
 		if (G->ad_ext_dppart != 0.0f)
@@ -148,7 +149,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 			// else if (ad_sprite_type == ad_EXPLODE_PLASMA_SMALL) {
 		}
 	}
-	else if (ad_sprite_type == G->IID_WETSUIT_)
+	else if (ad_sprite_type == qk::ad_EXPLODE_PLASMA_SMALL)
 	{
 		// if (ad_ext_dppart)
 		if (G->ad_ext_dppart != 0.0f)
@@ -168,7 +169,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 			// else if (ad_sprite_type == ad_EXPLODE_PLASMA_MED || ad_sprite_type == ad_EXPLODE_PLASMA_BIG) {
 		}
 	}
-	else if ((ad_sprite_type == G->IID_EMPATHY_SHIELDS_) || (ad_sprite_type == G->IID_HORN_OF_CONJURING_))
+	else if ((ad_sprite_type == qk::ad_EXPLODE_PLASMA_MED) || (ad_sprite_type == qk::ad_EXPLODE_PLASMA_BIG))
 	{
 		// if (ad_ext_dppart)
 		if (G->ad_ext_dppart != 0.0f)
@@ -188,7 +189,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 			// else if (ad_sprite_type == ad_EXPLODE_POISON_SMALL) {
 		}
 	}
-	else if (ad_sprite_type == G->MGP_POISE_)
+	else if (ad_sprite_type == qk::ad_EXPLODE_POISON_SMALL)
 	{
 		// if (ad_ext_dppart)
 		if (G->ad_ext_dppart != 0.0f)
@@ -208,7 +209,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 			// else if (ad_sprite_type == ad_EXPLODE_POISON_MED || ad_sprite_type == ad_EXPLODE_POISON_BIG) {
 		}
 	}
-	else if ((ad_sprite_type == G->VR_GUARD_NEAR_) || (ad_sprite_type == G->SVC_TEMPENTITY_))
+	else if ((ad_sprite_type == qk::ad_EXPLODE_POISON_MED) || (ad_sprite_type == qk::ad_EXPLODE_POISON_BIG))
 	{
 		// if (ad_ext_dppart)
 		if (G->ad_ext_dppart != 0.0f)
@@ -230,9 +231,9 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	}
 	else
 	{
-		t0 = (ad_sprite_type == G->IID_LAVA_SUPER_NAILGUN_) || (ad_sprite_type == G->FL_MONSTER_);
+		t0 = (ad_sprite_type == qk::ad_EXPLODE_ELECT_SMALL) || (ad_sprite_type == qk::ad_EXPLODE_ELECT_MED);
 		// || ad_sprite_type == ad_EXPLODE_ELECT_BIG) {
-		if (t0 || (ad_sprite_type == G->IID_MULTI_ROCKET_))
+		if (t0 || (ad_sprite_type == qk::ad_EXPLODE_ELECT_BIG))
 		{
 			// if (ad_ext_dppart)
 			if (G->ad_ext_dppart != 0.0f)
@@ -252,7 +253,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 				// else if (ad_sprite_type == ad_EXPLODE_ICE_BIG) {
 			}
 		}
-		else if (ad_sprite_type == G->IID_MULTI_ROCKETS_)
+		else if (ad_sprite_type == qk::ad_EXPLODE_ICE_BIG)
 		{
 			// if (ad_ext_dppart)
 			if (G->ad_ext_dppart != 0.0f)
@@ -272,7 +273,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 				// else if (ad_sprite_type == ad_EXPLODE_BURST_SMOKE) {
 			}
 		}
-		else if (ad_sprite_type == G->IID_EARTHQUAKE_)
+		else if (ad_sprite_type == qk::ad_EXPLODE_BURST_SMOKE)
 		{
 			// if (ad_ext_dppart)
 			if (G->ad_ext_dppart != 0.0f)
@@ -292,7 +293,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 				// else if (ad_sprite_type == ad_EXPLODE_BURST_FLAME) {
 			}
 		}
-		else if (ad_sprite_type == G->IID_V_SPHERE_)
+		else if (ad_sprite_type == qk::ad_EXPLODE_BURST_FLAME)
 		{
 			// if (ad_ext_dppart)
 			if (G->ad_ext_dppart != 0.0f)
@@ -312,7 +313,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 				// else if (ad_sprite_type == ad_EXPLODE_BURST_POISON) {
 			}
 		}
-		else if (ad_sprite_type == G->QVR_DECAL_MELEEMARK_)
+		else if (ad_sprite_type == qk::ad_EXPLODE_BURST_POISON)
 		{
 			// if (ad_ext_dppart)
 			if (G->ad_ext_dppart != 0.0f)
@@ -340,7 +341,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	}
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
-	G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
+	G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 	// ad_newmis.movetype = ad_MOVETYPE_NONE;
 	G->ad_newmis.set (&qfields::movetype, 0.0f);
 	// ad_newmis.solid = ad_SOLID_NOT;
@@ -353,7 +354,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 		// setmodel(ad_newmis, ad_spr_name); // Setup sprite
 		bi::setmodel (G->ad_newmis, Str (ad_spr_name));
 		// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// ad_newmis.alpha = 0.85;  // Slightly transparent
 		G->ad_newmis.set (&qfields::alpha, 0.850000024f);
 		// ad_newmis.effects = 32;  // Additive blending
@@ -371,7 +372,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	}
 	else
 	{
-		bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// ad_newmis.think = ad_SUB_Remove;
 		G->ad_newmis.set (&qfields::think, G->ad_SUB_Remove);
 		// ad_newmis.nextthink = time + 4;
@@ -381,7 +382,7 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	if (QI (QCPP_SNE (ad_expl_sound, qstr::empty)))
 	{
 		// sound(ad_newmis, ad_CHAN_WEAPON, ad_expl_sound, 1, ad_ATTN_NORM);
-		qc::sound (G->ad_newmis, G->TRUE_, ad_expl_sound, 1.0f, G->TRUE_);
+		qc::sound (G->ad_newmis, qk::CHAN_WEAPON, ad_expl_sound, 1.0f, qk::ATTN_NORM);
 	}
 	// };
 }
@@ -395,9 +396,9 @@ void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase
 	// ad_newmis = spawn();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
-	G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
+	G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 	// ad_newmis.movetype = ad_MOVETYPE_TOSS;
-	G->ad_newmis.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// ad_newmis.solid = ad_SOLID_NOT;
 	G->ad_newmis.set (&qfields::solid, 0.0f);
 	// setmodel(ad_newmis, ad_MODEL_PROJ_SMOKE);
@@ -405,11 +406,11 @@ void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase
 	// setorigin(ad_newmis, ad_org);
 	bi::setorigin (G->ad_newmis, ad_org);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// if (ad_velrnd > 0) ad_newmis.velocity = ad_vecrand(0,ad_velrnd,ad_TRUE);
 	if (ad_velrnd > 0.0f)
 	{
-		QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, ad_velrnd, G->TRUE_));
+		QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, ad_velrnd, 1.0f));
 		QSETV3 (G->ad_newmis, fld::velocity, 469222, QV (OFS_RETURN));
 		// else ad_newmis.velocity = '0 0 0';
 	}
@@ -441,9 +442,9 @@ void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velb
 	// ad_newmis = spawn();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
-	G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
+	G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 	// ad_newmis.movetype = ad_MOVETYPE_TOSS;
-	G->ad_newmis.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// ad_newmis.solid = ad_SOLID_NOT;
 	G->ad_newmis.set (&qfields::solid, 0.0f);
 	// setmodel(ad_newmis, ad_MODEL_PROJ_SMOKE);
@@ -451,7 +452,7 @@ void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velb
 	// setorigin(ad_newmis, ad_org);
 	bi::setorigin (G->ad_newmis, ad_org);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// ad_newmis.velocity = ad_veldir * (ad_velbase + (random()*ad_velrnd));
 	t0 = QI (qbi::random () * ad_velrnd);
 	v0 = ad_veldir * (ad_velbase + QF (t0));
@@ -477,17 +478,17 @@ void ad_ProjectileType (Ent ad_source, Ent ad_targ)
 		// setmodel (ad_targ, ad_MODEL_PROJ_FLESHP);
 		bi::setmodel (ad_targ, Str (G->ad_MODEL_PROJ_FLESHP));
 		// ad_targ.ad_gibtype = ad_GIBTYPE_POISON;
-		ad_targ.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
+		ad_targ.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// else if (ad_source.ad_classgroup == ad_CG_ROBOT || ad_source.ad_classgroup == ad_CG_STONE) {
 	}
 	else
 	{
-		if (E (ad_source)->ad_classgroup == G->ad_CG_ROBOT || E (ad_source)->ad_classgroup == G->ad_CG_STONE)
+		if (E (ad_source)->ad_classgroup == qk::ad_CG_ROBOT || E (ad_source)->ad_classgroup == qk::ad_CG_STONE)
 		{
 			// setmodel (ad_targ, ad_MODEL_PROJ_SMOKE);
 			bi::setmodel (ad_targ, Str (G->ad_MODEL_PROJ_SMOKE));
 			// ad_targ.ad_gibtype = ad_GIBTYPE_STONE;
-			ad_targ.set (&qfields::ad_gibtype, G->TRUE_);
+			ad_targ.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_STONE);
 			// else {
 			// setmodel (ad_targ, ad_MODEL_PROJ_FLESH);
 		}
@@ -516,11 +517,11 @@ void ad_SpawnProjectileMeat (Ent ad_source, glm::vec3 ad_org, float ad_velrnd, f
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classtype = ad_CT_TEMPGIB;
-	G->ad_newmis.set (&qfields::ad_classtype, G->VR_SHOVE_FRICTION_);
+	G->ad_newmis.set (&qfields::ad_classtype, qk::ad_CT_TEMPGIB);
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
-	G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
+	G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 	// ad_newmis.movetype = ad_MOVETYPE_BOUNCE;
-	G->ad_newmis.set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// ad_newmis.solid = ad_SOLID_NOT;
 	G->ad_newmis.set (&qfields::solid, 0.0f);
 	// ad_ProjectileType(ad_source, ad_newmis);
@@ -528,15 +529,15 @@ void ad_SpawnProjectileMeat (Ent ad_source, glm::vec3 ad_org, float ad_velrnd, f
 	// setorigin (ad_newmis, ad_org);
 	bi::setorigin (G->ad_newmis, ad_org);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// ad_newmis.velocity = ad_vecrand(0,ad_velrnd,ad_TRUE);
-	QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, ad_velrnd, G->TRUE_));
+	QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, ad_velrnd, 1.0f));
 	QSETV3 (G->ad_newmis, fld::velocity, 469330, QV (OFS_RETURN));
 	// ad_newmis.velocity_z = ad_upbase, random()*ad_uprnd;
 	QSETF (G->ad_newmis, fld::velocity_z, 469332, ad_upbase);
 	t0 = QI (qbi::random () * ad_uprnd);
 	// ad_newmis.avelocity = ad_vecrand(100,ad_velrnd,ad_FALSE);
-	QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, ad_velrnd, G->cVR_OffHand));
+	QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, ad_velrnd, 0.0f));
 	QSETV3 (G->ad_newmis, fld::avelocity, 469340, QV (OFS_RETURN));
 	// ad_newmis.nextthink = time + 1 + random()*3;
 	t0 = QI (G->time + 1.0f);
@@ -559,7 +560,7 @@ void ad_SpawnBlood (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float ad_pa
 	// ad_vel = ad_vel * 0.1;
 	ad_vel = ad_vel * 0.100000001f;
 	// if (ad_targ.ad_classgroup == ad_CG_BREAKABLE) ad_part_col = ad_targ.ad_bleedcolour;
-	if (E (ad_targ)->ad_classgroup == G->ad_CG_BREAKABLE)
+	if (E (ad_targ)->ad_classgroup == qk::ad_CG_BREAKABLE)
 	{
 		ad_part_col = E (ad_targ)->ad_bleedcolour;
 		// else {
@@ -567,12 +568,12 @@ void ad_SpawnBlood (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float ad_pa
 	}
 	else if (E (ad_targ)->ad_poisonous != 0.0f)
 	{
-		ad_part_col = G->VR_DUMMY_TYPES_;
+		ad_part_col = qk::ad_MON_BCOLOR_GREEN;
 		// else if (ad_targ.ad_classgroup == ad_CG_ROBOT) ad_part_col = ad_MON_BCOLOR_YELLOW;
 	}
-	else if (E (ad_targ)->ad_classgroup == G->ad_CG_ROBOT)
+	else if (E (ad_targ)->ad_classgroup == qk::ad_CG_ROBOT)
 	{
-		ad_part_col = G->QVR_WPNFLAG_SSG_SPENT_;
+		ad_part_col = qk::ad_MON_BCOLOR_YELLOW;
 		// else if (ad_targ.ad_bleedcolour > 0) ad_part_col = ad_targ.ad_bleedcolour;
 	}
 	else if (E (ad_targ)->ad_bleedcolour > 0.0f)
@@ -582,7 +583,7 @@ void ad_SpawnBlood (Ent ad_targ, glm::vec3 ad_org, glm::vec3 ad_vel, float ad_pa
 	}
 	else
 	{
-		ad_part_col = G->ad_MON_BCOLOR_RED;
+		ad_part_col = qk::ad_MON_BCOLOR_RED;
 		// while(ad_loop_count < 4) {
 	}
 	for (;;)
@@ -613,7 +614,7 @@ void ad_spawn_touchblood (Ent ad_source, Ent ad_targ, float ad_damage)
 	float t0;
 	glm::vec3 ad_org, ad_vel, v0;
 	// if (ad_targ.ad_classgroup != ad_CG_BREAKABLE &&
-	t0 = E (ad_targ)->ad_classgroup != G->ad_CG_BREAKABLE;
+	t0 = E (ad_targ)->ad_classgroup != qk::ad_CG_BREAKABLE;
 	if (QI (t0))
 	{
 		// VR_HitNonFlesh(ad_targ, ad_source.origin, ad_source.velocity, max(ad_damage, 1))) return;
@@ -699,19 +700,19 @@ void ad_SpawnMeatSpray (Ent ad_source, Ent ad_targ, float ad_side)
 	// ad_newmis = spawn ();
 	G->ad_newmis = Ent (bi::spawn ().ofs ());
 	// ad_newmis.ad_classtype = ad_CT_TEMPGIB;
-	G->ad_newmis.set (&qfields::ad_classtype, G->VR_SHOVE_FRICTION_);
+	G->ad_newmis.set (&qfields::ad_classtype, qk::ad_CT_TEMPGIB);
 	// ad_newmis.ad_classgroup = ad_CG_TEMPENT;
-	G->ad_newmis.set (&qfields::ad_classgroup, G->ad_CG_TEMPENT);
+	G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 	// ad_newmis.owner = ad_source;
 	G->ad_newmis.set (&qfields::owner, ad_source);
 	// ad_newmis.movetype = ad_MOVETYPE_BOUNCE;
-	G->ad_newmis.set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// ad_newmis.solid = ad_SOLID_NOT;
 	G->ad_newmis.set (&qfields::solid, 0.0f);
 	// ad_ProjectileType(ad_targ, ad_newmis);
 	qc::ad_ProjectileType (ad_targ, G->ad_newmis);
 	// setsize (ad_newmis, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (G->ad_newmis, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// setorigin (ad_newmis, ad_org);
 	bi::setorigin (G->ad_newmis, ad_org);
 	// ad_newmis.velocity = ((ad_crandom()*16) * v_forward) + (ad_side * v_right);
@@ -724,7 +725,7 @@ void ad_SpawnMeatSpray (Ent ad_source, Ent ad_targ, float ad_side)
 	t0 = t0 + t1;
 	QSETF (G->ad_newmis, fld::velocity_z, 469515, t0);
 	// ad_newmis.avelocity = ad_vecrand(100,200,ad_FALSE);
-	QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand));
+	QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, 200.0f, 0.0f));
 	QSETV3 (G->ad_newmis, fld::avelocity, 469521, QV (OFS_RETURN));
 	// ad_newmis.nextthink = time + 1 + random()*3;
 	t0 = G->time + 1.0f;

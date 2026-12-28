@@ -13,10 +13,7 @@ struct qgv_honey_subs2
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[64];
+	int _62[620];
 	game::Ent activator; // 682
 	int _683[4831];
 	game::Fn SUB_Null; // 5514

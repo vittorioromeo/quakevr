@@ -14,16 +14,7 @@ struct qgv_vr_meleeonly_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[15];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[40];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _62[618];
 	game::Str string_null; // 680
 	int _681[1348];
 	float cvarh_vr_carry; // 2029

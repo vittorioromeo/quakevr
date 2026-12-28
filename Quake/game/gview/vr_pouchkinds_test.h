@@ -7,9 +7,7 @@
 
 struct qgv_vr_pouchkinds_test
 {
-	int _0[621];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[2680];
+	int _0[3302];
 	float cvarh_vr_reload_pouch_mag_angle; // 3302
 	float cvarh_vr_reload_pouch_mag_contact; // 3303
 };

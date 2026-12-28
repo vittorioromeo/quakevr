@@ -18,18 +18,7 @@ struct qgv_vr_mg_trigger_test
 	float coop; // 36
 	int _37[33];
 	float trace_fraction; // 70
-	int _71[545];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[12];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[5];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	int _643[39];
+	int _71[611];
 	game::Ent activator; // 682
 	int _683[1342];
 	float cvarh_vr_button_throw; // 2025

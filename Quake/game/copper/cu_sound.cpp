@@ -1,6 +1,7 @@
 // cu_sound.cpp -- the game code of QuakeC's copper/cu_sound.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "decls/honey.h"
@@ -110,11 +111,11 @@ void cu_sound_setup (Ent self, float cu_vol)
 		switch (qcpp_case (self->distance))
 		{
 			case 1:
-				self.set (&qfields::distance, G->VR_ATT_DAGGER_);
+				self.set (&qfields::distance, qk::ATTN_IDLE);
             // else if (self.distance == 2) self.distance = cu_ATTN_NORM;
 				break;
 			case 2:
-				self.set (&qfields::distance, G->TRUE_);
+				self.set (&qfields::distance, qk::ATTN_NORM);
             // else if (self.distance == 3) self.distance = cu_ATTN_NONE;
 				break;
 			case 3:
@@ -770,7 +771,7 @@ void cu_target_music_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_music_use);
 	// WriteByte(cu_MSG_ALL, cu_SVC_CDTRACK);
-	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 	// WriteByte(cu_MSG_ALL, self.sounds);
 	qc::WriteByte (to::everyone (), self->sounds);
 	// WriteByte(cu_MSG_ALL, self.sounds);
@@ -806,19 +807,19 @@ void cu_noise_think (Ent self)
 	// self.nextthink = time + 0.5;
 	self.set (&qfields::nextthink, G->time + 0.5f);
 	// sound (self, 1, "enforcer/enfire.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, 1.0f, qstr::enforcer_enfire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 1.0f, qstr::enforcer_enfire_wav, 1.0f, qk::ATTN_NORM);
 	// sound (self, 2, "enforcer/enfstop.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, 2.0f, qstr::enforcer_enfstop_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 2.0f, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_NORM);
 	// sound (self, 3, "enforcer/sight1.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, 3.0f, qstr::enforcer_sight1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 3.0f, qstr::enforcer_sight1_wav, 1.0f, qk::ATTN_NORM);
 	// sound (self, 4, "enforcer/sight2.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, 4.0f, qstr::enforcer_sight2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 4.0f, qstr::enforcer_sight2_wav, 1.0f, qk::ATTN_NORM);
 	// sound (self, 5, "enforcer/sight3.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, 5.0f, qstr::enforcer_sight3_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 5.0f, qstr::enforcer_sight3_wav, 1.0f, qk::ATTN_NORM);
 	// sound (self, 6, "enforcer/sight4.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, 6.0f, qstr::enforcer_sight4_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 6.0f, qstr::enforcer_sight4_wav, 1.0f, qk::ATTN_NORM);
 	// sound (self, 7, "enforcer/pain1.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, 7.0f, qstr::enforcer_pain1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 7.0f, qstr::enforcer_pain1_wav, 1.0f, qk::ATTN_NORM);
 	// }
 }
 

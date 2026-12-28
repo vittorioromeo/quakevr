@@ -19,18 +19,7 @@ struct qgv_vr_armedgrunt_downtug_test
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[3];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[9];
-	float AID_LAVA_NAILS_; // 634
-	int _635[37];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[53];
+	int _79[647];
 	float vr_pellet_damage; // 726
 	int _727[6];
 	float vr_tracer_hand; // 733

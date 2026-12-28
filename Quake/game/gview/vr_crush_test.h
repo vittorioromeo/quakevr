@@ -9,14 +9,9 @@ struct qgv_vr_crush_test
 {
 	int _0[30];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[15];
+	int _31[602];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[57];
-	float ad_OGREFISH_FISHING; // 691
-	int _692[1441];
+	int _634[1499];
 	float cvarh_vr_crush_test; // 2133
 	int _2134[3380];
 	game::Fn SUB_Null; // 5514
@@ -24,9 +19,7 @@ struct qgv_vr_crush_test
 	float vr_crush_calls; // 14966
 	int _14967[2];
 	float vr_crush_gibs; // 14969
-	int _14970[8860];
-	float VR_SLT_GIVEUP_; // 23830
-	int _23831[15929];
+	int _14970[24790];
 	float vr_cst_state; // 39760
 	float vr_cst_case; // 39761
 	float vr_cst_last; // 39762

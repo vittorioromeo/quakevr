@@ -9,23 +9,7 @@ struct qgv_ad_ad_ai_ammoresist
 {
 	int _0[31];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[5];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[46];
-	float SVC_TEMPENTITY_; // 675
-	int _676[29];
-	float IID_EARTHQUAKE_; // 705
-	int _706[23980];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[159];
+	int _32[24814];
 	int ad_SOUND_PLASMA_HIT; // 24846
 	int _24847[3];
 	int ad_SOUND_RESIST_ROCKET; // 24850

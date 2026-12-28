@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/vr_ad.h"
@@ -119,7 +120,7 @@ void VR_MRT_HuntAll (Ent p)
 		if (!m)
 			break;
 		// if((m.flags & FL_MONSTER) && m.health > 0)
-		t0 = (float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -154,7 +155,7 @@ Ent VR_MRT_Shown (Ent p, float rule)
 		if (!m)
 			break;
 		// if((m.flags & FL_MONSTER) && m.health > 0 && m.vr_melee_rule == rule && m.vr_melee_shown > time - 0.5 &&
-		t0 = (float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -281,7 +282,7 @@ void VR_MRT_Frame ()
 		t0 = (c == 1.0f) && t1;
 		if (QI (t0))
 		{
-			t1 = E (g_)->vr_ag_act == G->VR_ATT_DAGGER_;
+			t1 = E (g_)->vr_ag_act == qk::VR_AGP_SWING;
 		}
 		if (t0 && t1)
 		{
@@ -336,7 +337,7 @@ void VR_MRT_Frame ()
 		{
 			// VR_AGT_Check(sprintf("meleerules: case %g timed out (no blow struck)", c), FALSE);
 			F (OFS_PARM0) = bi::sprintf (qstr::meleerules_case_g_timed_out_no, c).bits ();
-			F (OFS_PARM1) = G->cVR_OffHand;
+			F (OFS_PARM1) = 0.0f;
 			QCPP_CALL (713656, 2, qct::VR_AGT_Check);
 			// vr_mrt_case = c + 1;
 			G->vr_mrt_case = c + 1.0f;
@@ -353,7 +354,7 @@ void VR_MRT_Frame ()
 		return;
 	}
 	// entity arc = VR_MRT_Shown(p, VR_MELEE_RULE_ARC);
-	arc = qc::VR_MRT_Shown (Ent (p), G->cVR_OffHand).ofs ();
+	arc = qc::VR_MRT_Shown (Ent (p), qk::VR_MELEE_RULE_ARC).ofs ();
 	// entity ag = world;
 	ag = G->world.ofs ();
 	// entity m = findradius(p.origin, 800);
@@ -366,7 +367,7 @@ void VR_MRT_Frame ()
 		if (!m)
 			break;
 		// if(m.flags & FL_MONSTER)
-		if ((float)((int)E (m)->flags & (int)G->FL_MONSTER_) != 0.0f)
+		if ((float)((int)E (m)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
 			// m.vr_ag, vlen(m.origin - p.origin), m.enemy == p, m.vr_melee_rule, time - m.vr_melee_shown));
 			F (OFS_RETURN) = qbi::vlen (E (m)->origin - E (p)->origin);
@@ -390,7 +391,7 @@ void VR_MRT_Frame ()
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = E (m)->vr_melee_rule == G->cVR_OffHand;
+			t1 = E (m)->vr_melee_rule == qk::VR_MELEE_RULE_ARC;
 		}
 		if (t0 && t1)
 		{
@@ -402,9 +403,9 @@ void VR_MRT_Frame ()
 	}
 	// }
 	// entity leap = VR_MRT_Shown(p, VR_MELEE_RULE_LEAP);
-	leap = qc::VR_MRT_Shown (Ent (p), G->TRUE_).ofs ();
+	leap = qc::VR_MRT_Shown (Ent (p), qk::VR_MELEE_RULE_LEAP).ofs ();
 	// entity round = VR_MRT_Shown(p, VR_MELEE_RULE_ROUND);
-	round = qc::VR_MRT_Shown (Ent (p), G->VR_ATT_DAGGER_).ofs ();
+	round = qc::VR_MRT_Shown (Ent (p), qk::VR_MELEE_RULE_ROUND).ofs ();
 	// entity shove = VR_MRT_Shown(p, VR_MELEE_RULE_SHOVE);
 	shove = qc::VR_MRT_Shown (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_).ofs ();
 	// arc.classname, ag.vr_melee_reach, ag.vr_melee_arc), arc != world && ag != world && ag.vr_melee_reach > 62);
@@ -596,9 +597,9 @@ void VR_MRT_ParryFrame ()
 				const SelfScope selfScope {Ent (p)};
 				// VRGiveEntWeapon(p, cVR_MainHand, WID_CROWBAR, 0, WeaponIdToBaseClipSize(WID_CROWBAR));
 				F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (17.0f);
-				qc::VRGiveEntWeapon (Ent (p), G->TRUE_, 17.0f, 0.0f, F (OFS_RETURN));
+				qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 17.0f, 0.0f, F (OFS_RETURN));
 				// W_SetCurrentAmmoFor(cVR_MainHand);
-				qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+				qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 				// self = wasGive;
 			}
 			// vr_mrt_grip0 = cvar_hget(cvarh_vr_weapon_grip_mode);
@@ -621,7 +622,7 @@ void VR_MRT_ParryFrame ()
 				// traceline(p.origin + '0 0 16', p.origin + '0 0 16' + v_forward * 400, TRUE, p);
 				bi::traceline (E (p)->origin + glm::vec3 (0.0f, 0.0f, 16.0f),
 				               (E (p)->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) + (G->v_forward * 400.0f),
-				               G->TRUE_,
+				               1.0f,
 				               Ent (p));
 				// if(min(300, trace_fraction * 400 - 48) > d + 1)
 				if (qbi::min_ (300.0f, (G->trace_fraction * 400.0f) - 48.0f) > (d + 1.0f))
@@ -698,7 +699,7 @@ void VR_MRT_ParryFrame ()
 				}
 				// }
 				// VR_AGT_Check("meleerules: no lost soul to bite you", FALSE);
-				qc::VR_AGT_Check (qstr::meleerules_no_lost_soul_to_bite, G->cVR_OffHand);
+				qc::VR_AGT_Check (qstr::meleerules_no_lost_soul_to_bite, 0.0f);
 				// vr_mrt_wait = 0;
 				G->vr_mrt_wait = 0.0f;
 				// cvar_set("vr_agrunt_test", "0");
@@ -746,9 +747,9 @@ void VR_MRT_ParryFrame ()
 	// float chomp = mon.frame - ad_LOST_MELEE * ad_LOST_ANIMBLOCK;
 	chomp = E (mon)->frame - 48.0f;
 	// float chomping = chomp >= 0 && chomp < ad_LOST_ANIMBLOCK; // (ad_lost_melee2's frames)
-	chomping = (chomp >= 0.0f) && (chomp < G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	chomping = (chomp >= 0.0f) && (chomp < qk::ad_LOST_ANIMBLOCK);
 	// if(mon.frame >= ad_LOST_CHARGE * ad_LOST_ANIMBLOCK && chomp < ad_LOST_ANIMBLOCK)
-	if ((E (mon)->frame >= 42.0f) && (chomp < G->QVR_HS_RIGHT_HIP_HOLSTER_))
+	if ((E (mon)->frame >= 42.0f) && (chomp < qk::ad_LOST_ANIMBLOCK))
 	{
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -800,7 +801,7 @@ void VR_MRT_ParryFrame ()
 		// string via = "";
 		via = qstr::empty.id ();
 		// if(en.ad_classtype == ad_CT_ENEMYTARGET && en.state == ad_STATE_ON)
-		if (E (en)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_ && E (en)->state == G->TRUE_)
+		if (E (en)->ad_classtype == qk::ad_CT_ENEMYTARGET && E (en)->state == qk::ad_STATE_ON)
 		{
 			// en = en.enemy;
 			en = E (en)->enemy.ofs ();

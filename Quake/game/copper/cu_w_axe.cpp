@@ -1,6 +1,7 @@
 // cu_w_axe.cpp -- the game code of QuakeC's copper/cu_w_axe.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/copper_cu_m_zombie.h"
 #include "decls/copper_cu_player.h"
@@ -58,7 +59,7 @@ void cu_W_AxeWhiffSound (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_W_AxeWhiffSound);
 	// sound (self, cu_CHAN_OTHER, "weapons/ax1.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->QVR_HS_RIGHT_HIP_HOLSTER_, qstr::weapons_ax1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_OTHER, qstr::weapons_ax1_wav, 1.0f, qk::ATTN_NORM);
 	// }
 }
 
@@ -73,12 +74,12 @@ void cu_W_AxeHitSound (Ent self)
 	if (t0)
 	{
 		// sound (self, cu_CHAN_WEAPON, "weapons/axhit1.wav", 1, cu_ATTN_NORM);
-		qc::sound (self, G->TRUE_, qstr::weapons_axhit1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_axhit1_wav, 1.0f, qk::ATTN_NORM);
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_WEAPON, "weapons/axhit2.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::weapons_axhit2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_axhit2_wav, 1.0f, qk::ATTN_NORM);
 	// }
 }
 
@@ -211,13 +212,13 @@ void cu_W_FireAxe ()
 	{
 		// trace_ent.cu_customflags = trace_ent.cu_customflags | cu_CFL_AXEHITME;
 		t2 = QCPP_ADDRESS (G->trace_ent, fld::cu_customflags, 793031);
-		QCPP_STOREP (t2, QI ((float)((int)E (G->trace_ent)->cu_customflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)));
+		QCPP_STOREP (t2, QI ((float)((int)E (G->trace_ent)->cu_customflags | (int)qk::cu_CFL_AXEHITME)));
 		// cu_SpawnBlood (cu_org, '0 0 0', 20);
 		qc::cu_SpawnBlood (cu_org, glm::vec3 (0.0f, 0.0f, 0.0f), 20.0f);
 		// cu_T_Damage (trace_ent, self, self, 24, cu_DMGTYPE_MELEE);
-		qc::cu_T_Damage (G->trace_ent, G->self, G->self, 24.0f, G->FL_CLIENT_);
+		qc::cu_T_Damage (G->trace_ent, G->self, G->self, 24.0f, qk::cu_DMGTYPE_MELEE);
 		// if (trace_ent.flags & cu_FL_MONSTER)
-		if ((float)((int)E (G->trace_ent)->flags & (int)G->FL_MONSTER_) != 0.0f)
+		if ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
 			// if (trace_ent.cu_type == "zombie")
 			if (QCPP_SEQ (E (G->trace_ent)->cu_type, qstr::zombie))
@@ -232,7 +233,7 @@ void cu_W_FireAxe ()
 		}
 		else
 		{
-			qc::sound (G->self, G->TRUE_, qstr::zombie_z_hit_wav, 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (G->self, qk::CHAN_WEAPON, qstr::zombie_z_hit_wav, 1.0f, qk::ATTN_IDLE);
 			// if (cu_has_quad(self))
 		}
 		t1 = qc::cu_has_quad (G->self) != 0.0f;
@@ -241,7 +242,7 @@ void cu_W_FireAxe ()
 			return;
 		}
 		// if ((trace_ent.movetype == cu_MOVETYPE_STEP || trace_ent.movetype == cu_MOVETYPE_WALK) &&
-		t1 = E (G->trace_ent)->movetype == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		t1 = E (G->trace_ent)->movetype == qk::MOVETYPE_STEP;
 		if (!QI (t1))
 		{
 			t2 = QI (E (G->trace_ent)->movetype == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -279,13 +280,13 @@ void cu_W_FireAxe ()
 		// trace_ent.velocity = cu_toss;
 		G->trace_ent.set (&qfields::velocity, cu_toss);
 		// trace_ent.flags = cu_not(trace_ent.flags, cu_FL_ONGROUND);
-		F (OFS_RETURN) = qc::cu_not (E (G->trace_ent)->flags, G->FL_ONGROUND_);
+		F (OFS_RETURN) = qc::cu_not (E (G->trace_ent)->flags, qk::FL_ONGROUND);
 		G->trace_ent.set (&qfields::flags, F (OFS_RETURN));
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_WEAPON, "player/axhit2.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::player_axhit2_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::player_axhit2_wav, 1.0f, qk::ATTN_NORM);
 	// cu_gunshot(cu_org);
 	qc::cu_gunshot (cu_org);
 	// }

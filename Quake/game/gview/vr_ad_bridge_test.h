@@ -24,17 +24,7 @@ struct qgv_vr_ad_bridge_test
 	float parm15; // 57
 	float parm16; // 58
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[5];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[836];
+	int _62[1404];
 	float cvarh_vr_ad_mounted; // 1466
 	int _1467[22428];
 	game::Ent ad_activator; // 23895
@@ -42,9 +32,7 @@ struct qgv_vr_ad_bridge_test
 	float ad_cinematic_running; // 24196
 	int _24197[5];
 	float ad_cam_active; // 24202
-	int _24203[1015];
-	float ad_CT_PROJ_PLASMA; // 25218
-	int _25219[1725];
+	int _24203[2741];
 	game::Fn ad_monster_spawn; // 26944
 	game::Fn ad_monster_spawndelay; // 26945
 };

@@ -13,11 +13,7 @@ struct qgv_copper_cu_subs_move
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[555];
-	float TRUE_; // 617
-	int _618[36];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[47288];
+	int _62[47883];
 	game::Fn cu_SUB_CalcMoveDone; // 47945
 	int _47946[1];
 	game::Fn cu_shadowmonitor_think; // 47947

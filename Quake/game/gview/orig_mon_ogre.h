@@ -18,23 +18,9 @@ struct qgv_orig_mon_ogre
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[11];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[1];
-	float SPAWNFLAG_SF_SILENT_WAKEUP_; // 640
-	int _641[34];
-	float SVC_TEMPENTITY_; // 675
-	int _676[769];
+	int _634[811];
 	float cvarh_skill; // 1445
 	int _1446[1456];
 	float cvarh_vr_knockdown_chance_ogre; // 2902

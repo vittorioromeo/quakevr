@@ -15,13 +15,9 @@ struct qgv_vr_spawnloop_test
 	game::Str mapname; // 34
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[579];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1623];
+	int _37[2204];
 	float cvarh_vr_dm_test; // 2241
-	int _2242[21588];
-	float VR_SLT_GIVEUP_; // 23830
+	int _2242[21589];
 	float vr_slt_n; // 23831
 	float vr_slt_bot; // 23832
 };

@@ -20,25 +20,9 @@ struct qgv_honey_misc2
 	float serverflags; // 38
 	int _39[31];
 	float trace_fraction; // 70
-	int _71[545];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[2];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _71[562];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[6];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[38];
+	int _634[48];
 	game::Ent activator; // 682
 	int _683[750];
 	float cvarh_noexit; // 1433

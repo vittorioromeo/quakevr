@@ -12,13 +12,7 @@ struct qgv_vr_tips
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[11040];
+	int _32[11630];
 	game::Fn VR_Tip_Retry; // 11662
 	int _11663[1];
 	game::Fn VR_Tip_Use; // 11664

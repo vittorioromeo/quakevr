@@ -27,32 +27,12 @@ struct qgv_vr_crates
 	float trace_inwater; // 80
 	int _81[14];
 	float spawnServerFromSaveFile; // 95
-	int _96[520];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[3];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[1];
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[1];
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[41];
+	int _96[584];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682
 	game::Ent damage_attacker; // 683
-	int _684[4];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[741];
+	int _684[746];
 	float cvarh_developer; // 1430
 	int _1431[603];
 	float cvarh_vr_carry_slam; // 2034
@@ -99,9 +79,7 @@ struct qgv_vr_crates
 	float cvarh_vr_snd_hit_layer; // 3537
 	int _3538[1627];
 	float vr_melee_blunt; // 5165
-	int _5166[75];
-	float VR_PARRY_ROCK_; // 5241
-	int _5242[272];
+	int _5166[348];
 	game::Fn SUB_Null; // 5514
 	int _5515[1];
 	game::Fn SUB_Remove; // 5516
@@ -135,8 +113,6 @@ struct qgv_vr_crates
 	game::Fn forcegrabbable_touch; // 14213
 	int _14214[5933];
 	game::Ent damage_inflictor; // 20147
-	int _20148[5150];
-	float ad_CT_EXPLO_BOX; // 25298
 };
 
 #endif

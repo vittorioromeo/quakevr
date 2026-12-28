@@ -14,32 +14,16 @@ struct qgv_vr_revthrow_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[10];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[2];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[37];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[752];
+	int _634[796];
 	float cvarh_developer; // 1430
 	int _1431[1009];
 	float cvarh_vr_embed_sword_angle; // 2440
 	int _2441[1256];
 	float cvarh_vr_throw_point_rev_blade; // 3697
 	float cvarh_vr_throw_point_rev_pole; // 3698
-	int _3699[1542];
-	float VR_PARRY_ROCK_; // 5241
-	int _5242[2967];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[8567];
+	int _3699[13078];
 	float vr_et_on; // 16777
 	float vr_et_case; // 16778
 	float vr_et_s; // 16779

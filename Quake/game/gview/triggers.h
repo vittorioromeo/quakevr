@@ -22,29 +22,9 @@ struct qgv_triggers
 	float found_secrets; // 41
 	int _42[17];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[4];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[3];
-	float IID_WETSUIT_; // 639
-	int _640[31];
-	float SVC_FOUNDSECRET_; // 671
-	int _672[3];
-	float SVC_TEMPENTITY_; // 675
-	int _676[6];
+	int _634[48];
 	game::Ent activator; // 682
 	game::Ent damage_attacker; // 683
 	int _684[1];

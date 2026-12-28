@@ -1,6 +1,7 @@
 // vr_mg3_ogre.cpp -- the game code of QuakeC's vr_mg3_ogre.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -109,7 +110,7 @@ game::Str MG3_RocketOgre_Sound (Ent self, float xWhich, game::Str xOwn)
 	float r;
 	int ternary, ternary_77503;
 	// if(self.vr_mg3_mon != MG3_MON_ROCKET_OGRE)
-	if (self->vr_mg3_mon != G->TRUE_)
+	if (self->vr_mg3_mon != qk::MG3_MON_ROCKET_OGRE)
 	{
 		// return xOwn;
 		return xOwn;
@@ -117,7 +118,7 @@ game::Str MG3_RocketOgre_Sound (Ent self, float xWhich, game::Str xOwn)
 	// float r = random() < 0.5;
 	r = qbi::random () < 0.5f;
 	// if(xWhich == MG3_RO_IDLE_STAND || xWhich == MG3_RO_IDLE_RUN)
-	if ((xWhich == G->TRUE_) || (xWhich == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
+	if ((xWhich == qk::MG3_RO_IDLE_STAND) || (xWhich == G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
 	{
 		// return r ? "owned/mg3/armagon/idle1.wav" : "owned/mg3/armagon/idle2.wav";
 		if (r != 0.0f)
@@ -129,7 +130,7 @@ game::Str MG3_RocketOgre_Sound (Ent self, float xWhich, game::Str xOwn)
 		return game::Str (ternary);
 	}
 	// if(xWhich == MG3_RO_IDLE_WALK)
-	if (xWhich == G->VR_ATT_DAGGER_)
+	if (xWhich == qk::MG3_RO_IDLE_WALK)
 	{
 		// return r ? "owned/mg3/armagon/idle3.wav" : "owned/mg3/armagon/idle4.wav";
 		if (r != 0.0f)
@@ -141,17 +142,17 @@ game::Str MG3_RocketOgre_Sound (Ent self, float xWhich, game::Str xOwn)
 		return game::Str (ternary_77503);
 	}
 	// if(xWhich == MG3_RO_PAIN) { return "owned/mg3/armagon/pain.wav"; }
-	if (xWhich == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (xWhich == qk::MG3_RO_PAIN)
 	{
 		return qstr::owned_mg3_armagon_pain_wav;
 	}
 	// if(xWhich == MG3_RO_DEATH) { return "owned/mg3/armagon/sight2.wav"; }
-	if (xWhich == G->AID_LAVA_NAILS_)
+	if (xWhich == qk::MG3_RO_DEATH)
 	{
 		return qstr::owned_mg3_armagon_sight2_wav;
 	}
 	// if(xWhich == MG3_RO_SIGHT) { return "owned/mg3/armagon/sight.wav"; }
-	if (xWhich == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (xWhich == qk::MG3_RO_SIGHT)
 	{
 		return qstr::owned_mg3_armagon_sight_wav;
 	}
@@ -167,7 +168,7 @@ float MG3_RocketOgre_Flinches (Ent self, float xDamage)
 	float t1 = F (86367); // (read before written on a path: the VM's slot)
 	float t0;
 	// return self.vr_mg3_mon != MG3_MON_ROCKET_OGRE || random() * 200 <= xDamage;
-	t0 = self->vr_mg3_mon != G->TRUE_;
+	t0 = self->vr_mg3_mon != qk::MG3_MON_ROCKET_OGRE;
 	if (!QI (t0))
 	{
 		t1 = qbi::random () * 200.0f;
@@ -190,7 +191,7 @@ void MG3_OgreMissileTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	if (bi::pointcontents (E (G->self)->origin) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_SKY)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -207,9 +208,9 @@ void MG3_OgreMissileTouch ()
 		// T_Damage(other, self, self.owner, 20);
 		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), 20.0f);
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_KNIGHTSPIKE);
-		qc::WriteByte (to::everyoneLossy (), G->FL_CLIENT_);
+		qc::WriteByte (to::everyoneLossy (), TE_KNIGHTSPIKE);
 		// WriteVec3(MSG_BROADCAST, self.origin);
 		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 		// remove(self);
@@ -248,7 +249,7 @@ void MG3_OgreMissileTouch ()
 	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
@@ -288,21 +289,21 @@ void MG3_OgreFireRocket (Ent self)
 	// vector v = normalize(at - (self.origin + '0 0 16') + v_right * offset) * 600;
 	v = qbi::normalize ((at - (self->origin + glm::vec3 (0.0f, 0.0f, 16.0f))) + (G->v_right * offset)) * 600.0f;
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::weapons_sgun1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sgun1_wav, 1.0f, qk::ATTN_NORM);
 	// entity missile = spawn();
 	missile = bi::spawn ().ofs ();
 	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
 	// missile.movetype = MOVETYPE_FLYMISSILE;
-	Ent (missile).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	// missile.solid = SOLID_BBOX;
-	Ent (missile).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (missile).set (&qfields::solid, qk::SOLID_BBOX);
 	// missile.classname = "ogre_missile";
 	Ent (missile).set (&qfields::classname, qstr::ogre_missile);
 	// missile.velocity = VR_AimCone_Bend(v, VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend (self, v, G->TRUE_));
+	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend (self, v, qk::VR_AIM_NARROW));
 	// missile.angles = vectoangles(missile.velocity);
 	Ent (missile).set (&qfields::angles, bi::vectoangles (E (missile)->velocity));
 	// missile.touch = MG3_OgreMissileTouch;
@@ -330,7 +331,7 @@ float MG3_RocketOgre_Shoot (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RocketOgre_Shoot);
 	// if(self.vr_mg3_mon != MG3_MON_ROCKET_OGRE)
-	if (self->vr_mg3_mon != G->TRUE_)
+	if (self->vr_mg3_mon != qk::MG3_MON_ROCKET_OGRE)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -343,7 +344,7 @@ float MG3_RocketOgre_Shoot (Ent self)
 	if (self->vr_mg3_volley < 2.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// self.vr_mg3_volley = 0;
 	self.set (&qfields::vr_mg3_volley, 0.0f);
@@ -357,14 +358,14 @@ float MG3_PositionalHead (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_PositionalHead);
 	// if(e.vr_mg3_mon == MG3_MON_ROCKET_OGRE)
-	if (E (e)->vr_mg3_mon == G->TRUE_ && E (e)->vr_ag == 0.0f) // (an armed one's model is id's ogre's)
+	if (E (e)->vr_mg3_mon == qk::MG3_MON_ROCKET_OGRE && E (e)->vr_ag == 0.0f) // (an armed one's model is id's ogre's)
 	{
 		// xHeadForward = 10; xHeadUp = 33; xHeadRadius = 9; // (headfit.py ogre_rocket 28 2 9: 9.4 0 33.5, 9.7)
 		G->xHeadForward = 10.0f;
 		G->xHeadUp = 33.0f;
 		G->xHeadRadius = 9.0f;
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(e.vr_mg3_mon == MG3_MON_RANGED_KNIGHT)
 	if (E (e)->vr_mg3_mon == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
@@ -374,7 +375,7 @@ float MG3_PositionalHead (Ent e)
 		G->xHeadUp = 33.0f;
 		G->xHeadRadius = 6.5f;
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -400,14 +401,14 @@ void monster_ogre_rocket (Ent self)
 	// MG3_RocketOgre_Precache();
 	qc::MG3_RocketOgre_Precache ();
 	// self.vr_mg3_mon = MG3_MON_ROCKET_OGRE;
-	self.set (&qfields::vr_mg3_mon, G->TRUE_);
+	self.set (&qfields::vr_mg3_mon, qk::MG3_MON_ROCKET_OGRE);
 	// self.classname = "monster_ogre";
 	self.set (&qfields::classname, qstr::monster_ogre);
 	// if(!MG_WorldCampaign() && self.spawnflags <= 1)
 	if (!qc::MG_WorldCampaign () && self->spawnflags <= 1.0f)
 	{
 		// self.spawnflags = self.spawnflags | OGRE_NORMAL; // (never Honey's random multi-grenade boss: it fires rockets)
-		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::OGRE_NORMAL));
 	}
 	if (qc::VR_HUM_Replace (armed::ogreRocket) != 0.0f)
 	{

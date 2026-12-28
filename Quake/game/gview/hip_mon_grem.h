@@ -24,31 +24,9 @@ struct qgv_hip_mon_grem
 	glm::vec3 v_right; // 65
 	int _68[2];
 	float trace_fraction; // 70
-	int _71[545];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _71[562];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[12];
-	float CONTENT_WATER_; // 650
-	int _651[1];
-	float CONTENT_LAVA_; // 652
-	int _653[23];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[1];
+	int _634[44];
 	float movedist; // 678
 	int _679[4];
 	game::Ent damage_attacker; // 683

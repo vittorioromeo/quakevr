@@ -10,17 +10,7 @@ struct qgv_vr_disarmhull_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[3];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[11];
-	float AID_PLASMA_; // 636
-	int _637[962];
+	int _32[1567];
 	float cvarh_vr_agrunt_disarm; // 1599
 	int _1600[181];
 	float cvarh_vr_agrunt_test_kind; // 1781

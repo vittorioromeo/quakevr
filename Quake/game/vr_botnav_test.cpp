@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/honey.h"
@@ -234,7 +235,7 @@ void VR_BN_Door ()
 		QSETV3 (b, fld::velocity, 685264, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// if(!VR_BN_Noticed() && vr_bn_n < VR_BN_GIVEUP)
 		t0 = !qc::VR_BN_Noticed ();
-		if (t0 && (G->vr_bn_n < G->ad_ART_JUMPHEIGHT))
+		if (t0 && (G->vr_bn_n < qk::VR_BN_GIVEUP))
 		{
 			// return;
 			QCPP_LEAVE ();
@@ -254,7 +255,7 @@ void VR_BN_Door ()
 		// traceline(vr_bn_start + '0 0 22', vr_bn_past + '0 0 22', TRUE, b);
 		bi::traceline (G->vr_bn_start + glm::vec3 (0.0f, 0.0f, 22.0f),
 		               G->vr_bn_past + glm::vec3 (0.0f, 0.0f, 22.0f),
-		               G->TRUE_,
+		               1.0f,
 		               Ent (b));
 		// VR_Test_Check(trace_fraction < 1, sprintf("past the west door (%s) he is out of its sight from the start", vtos(vr_bn_past)));
 		t0 = G->trace_fraction < 1.0f;
@@ -324,7 +325,7 @@ void VR_BN_Door ()
 		t0 = qbi::vlen (d) <= 96.0f;
 		near_ = t0 && (dz < 64.0f);
 		// if(!near && vr_bn_n < VR_BN_WALK)
-		if ((!near_) && (G->vr_bn_n < G->VR_BN_WALK_))
+		if ((!near_) && (G->vr_bn_n < qk::VR_BN_WALK))
 		{
 			// return;
 			QCPP_LEAVE ();
@@ -402,12 +403,7 @@ void VR_BN_Items ()
 		// VR_BN_Hold(vr_bn_past);
 		qc::VR_BN_Hold (G->vr_bn_past);
 		// tracebox(vr_bn_start, VEC_HULL_MIN, VEC_HULL_MAX, vr_bn_start + vr_bn_fwd * 320, TRUE, b);
-		bi::tracebox (G->vr_bn_start,
-		              G->VEC_HULL_MIN_,
-		              G->VEC_HULL_MAX_,
-		              G->vr_bn_start + (G->vr_bn_fwd * 320.0f),
-		              G->TRUE_,
-		              Ent (b));
+		bi::tracebox (G->vr_bn_start, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX, G->vr_bn_start + (G->vr_bn_fwd * 320.0f), 1.0f, Ent (b));
 		// float d = vlen(trace_endpos - vr_bn_start) - 32;
 		d = qbi::vlen (G->trace_endpos - G->vr_bn_start) - 32.0f;
 		// VR_Test_Check(d >= 128, sprintf("%.0f units clear ahead of the start for the chain", d));
@@ -486,7 +482,7 @@ void VR_BN_Items ()
 		// float got = VR_WeaponUtil_EntHasWeapon(b, WID_ROCKET_LAUNCHER);
 		got = qc::VR_WeaponUtil_EntHasWeapon (Ent (b), 10.0f);
 		// if(!got && vr_bn_n < VR_BN_WALK)
-		if ((!got) && (G->vr_bn_n < G->VR_BN_WALK_))
+		if ((!got) && (G->vr_bn_n < qk::VR_BN_WALK))
 		{
 			// return;
 			return;
@@ -540,7 +536,7 @@ void VR_BN_Run (float ask)
 	if (G->vr_bn_s == 0.0f)
 	{
 		// float ok = VR_BT_Find(FALSE);
-		ok = qc::VR_BT_Find (G->cVR_OffHand);
+		ok = qc::VR_BT_Find (0.0f);
 		// if(!ok && vr_dmt_human && !vr_dmt_bot && vr_bn_n == 36)
 		t0 = ((!ok) && G->vr_dmt_human.bits ()) && QCPP_ENOT (G->vr_dmt_bot);
 		if (t0 && (G->vr_bn_n == 36.0f))
@@ -553,7 +549,7 @@ void VR_BN_Run (float ask)
 			// self = os;
 		}
 		// if(!ok && (vr_bn_n < VR_BN_GIVEUP))
-		if ((!ok) && (G->vr_bn_n < G->ad_ART_JUMPHEIGHT))
+		if ((!ok) && (G->vr_bn_n < qk::VR_BN_GIVEUP))
 		{
 			// return;
 			return;

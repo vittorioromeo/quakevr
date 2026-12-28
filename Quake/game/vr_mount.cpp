@@ -1,6 +1,7 @@
 // vr_mount.cpp -- the game code of QuakeC's vr_mount.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "gview/vr_mount.h"
@@ -121,12 +122,12 @@ float VR_Mount_Touch (Ent m, Ent xThing)
 	t0 = (!E (m)->vr_mount) || t1;
 	if (!QI (t0))
 	{
-		t1 = (float)((int)E (xThing)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (xThing)->flags & (int)qk::FL_CLIENT);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = (float)((int)E (xThing)->flags & (int)G->FL_MONSTER_);
+		t1 = (float)((int)E (xThing)->flags & (int)qk::FL_MONSTER);
 		t2 = t1 != 0.0f;
 		if (QI (t2))
 		{
@@ -144,7 +145,7 @@ float VR_Mount_Touch (Ent m, Ent xThing)
 	// float mass = VR_Thrown_Mass(xThing);
 	mass = qc::VR_Thrown_Mass (xThing);
 	// float thrown = xThing.throwhit == QVR_THROWHIT_NEVER_HIT;
-	thrown = E (xThing)->throwhit == G->cVR_OffHand;
+	thrown = E (xThing)->throwhit == qk::QVR_THROWHIT_NEVER_HIT;
 	// if(thrown ? near < VR_Thrown_HitSpeed(xThing) : !VR_Mount_Strong(mass, near, VR_Thrown_HitSpeed(xThing)))
 	if (thrown != 0.0f)
 	{
@@ -196,7 +197,7 @@ float VR_Mount_Touch (Ent m, Ent xThing)
 	// VR_Mount_Detach(m, xThing, normalize(xThing.velocity));
 	qc::VR_Mount_Detach (m.ofs (), xThing.ofs (), qbi::normalize (E (xThing)->velocity));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_mount.qc:82
@@ -241,7 +242,7 @@ float VR_Mount_BodyHit (Ent m, Ent xBody, float xMass, glm::vec3 xVel)
 	// VR_Mount_Detach(m, xBody, normalize(xVel));
 	qc::VR_Mount_Detach (m.ofs (), xBody.ofs (), qbi::normalize (xVel));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 } // namespace qc
 

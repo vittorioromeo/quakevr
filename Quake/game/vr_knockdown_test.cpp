@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/orig_mon_enforcer.h"
@@ -123,7 +124,7 @@ void VR_Knockdown_Test (float xMode)
 			// next = nextent(mon);
 			next = bi::nextent (Ent (mon)).ofs ();
 			// if(mon.flags & FL_MONSTER)
-			if ((float)((int)E (mon)->flags & (int)G->FL_MONSTER_) != 0.0f)
+			if ((float)((int)E (mon)->flags & (int)qk::FL_MONSTER) != 0.0f)
 			{
 				// if(mon.vr_shove != world && mon.vr_shove.classname == "vr_shove" && mon.vr_shove.owner == mon)
 				t0 = E (mon)->vr_shove != G->world;
@@ -158,9 +159,9 @@ void VR_Knockdown_Test (float xMode)
 	if (xMode == 25.0f)
 	{
 		// entity hm = VR_Carry_Held(self, cVR_MainHand);
-		hm = qc::VR_Carry_Held (G->self, G->TRUE_).ofs ();
+		hm = qc::VR_Carry_Held (G->self, qk::cVR_MainHand).ofs ();
 		// entity ho = VR_Carry_Held(self, cVR_OffHand);
-		ho = qc::VR_Carry_Held (G->self, G->cVR_OffHand).ofs ();
+		ho = qc::VR_Carry_Held (G->self, qk::cVR_OffHand).ofs ();
 		// hm.classname, hm.health, isragdoll(hm), hm.vr_corpse, hm.origin));
 		bi::isragdoll (Ent (hm));
 		bi::dprint (bi::sprintf (qstr::shield_player_health_g_at_v,
@@ -256,13 +257,13 @@ void VR_Knockdown_Test (float xMode)
 		bi::vectoyaw (E (G->self)->origin - E (sh)->origin);
 		QSETF (sh, fld::angles_y, 419883, F (OFS_RETURN));
 		// entity aimAt = VR_Carry_Held(self, cVR_MainHand);
-		aimAt = qc::VR_Carry_Held (G->self, G->TRUE_).ofs ();
+		aimAt = qc::VR_Carry_Held (G->self, qk::cVR_MainHand).ofs ();
 		// if(!isragdoll(aimAt))
 		t0 = bi::isragdoll (Ent (aimAt));
 		if (!QI (t0))
 		{
 			// aimAt = VR_Carry_Held(self, cVR_OffHand);
-			aimAt = qc::VR_Carry_Held (G->self, G->cVR_OffHand).ofs ();
+			aimAt = qc::VR_Carry_Held (G->self, qk::cVR_OffHand).ofs ();
 		}
 		// if(xMode == 28 && isragdoll(aimAt))
 		t0 = xMode == 28.0f;
@@ -333,7 +334,7 @@ void VR_Knockdown_Test (float xMode)
 	if ((xMode >= 6.0f) && t4)
 	{
 		// entity m = VR_Decap_TestTarget(TRUE);
-		m = qc::VR_Decap_TestTarget (game::self (), G->TRUE_).ofs ();
+		m = qc::VR_Decap_TestTarget (game::self (), 1.0f).ofs ();
 		// if(xMode == 7)
 		if (xMode == 7.0f)
 		{
@@ -390,7 +391,7 @@ void VR_Knockdown_Test (float xMode)
 			if (!body)
 				break;
 			// if((body.flags & FL_MONSTER) && !body.vr_gib)
-			t0 = (float)((int)E (body)->flags & (int)G->FL_MONSTER_);
+			t0 = (float)((int)E (body)->flags & (int)qk::FL_MONSTER);
 			t4 = t0 != 0.0f;
 			if (QI (t4))
 			{
@@ -436,7 +437,7 @@ void VR_Knockdown_Test (float xMode)
 		if (!x)
 			break;
 		// if((x.flags & FL_MONSTER) && x.health > 0)
-		t0 = (float)((int)E (x)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (x)->flags & (int)qk::FL_MONSTER);
 		t4 = t0 != 0.0f;
 		if (QI (t4))
 		{
@@ -535,7 +536,7 @@ void VR_Knockdown_Test (float xMode)
 			if (!y)
 				break;
 			// if((y.flags & FL_MONSTER) && y.health > 0 && !VR_TestSkips(y) && vlen(y.origin - self.origin) < nearest)
-			t0 = (float)((int)E (y)->flags & (int)G->FL_MONSTER_);
+			t0 = (float)((int)E (y)->flags & (int)qk::FL_MONSTER);
 			t4 = t0 != 0.0f;
 			if (QI (t4))
 			{
@@ -632,7 +633,7 @@ void VR_Knockdown_Test (float xMode)
 		}
 		else
 		{
-			ternary_77537 = G->TRUE_;
+			ternary_77537 = qk::cVR_MainHand;
 			// two ? 1 : VR_BASH_ONE_DAMAGE, VR_Shove_HandsPush(two));
 		}
 		if (two != 0.0f)
@@ -641,16 +642,10 @@ void VR_Knockdown_Test (float xMode)
 		}
 		else
 		{
-			ternary_77538 = G->VR_MELEE_POMMEL_SWORD_;
+			ternary_77538 = qk::VR_BASH_ONE_DAMAGE;
 		}
 		F (OFS_RETURN) = qc::VR_Shove_HandsPush (two);
-		qc::VR_Bash_Hit (Ent (best),
-		                 E (best)->origin,
-		                 v0,
-		                 G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
-		                 ternary_77537,
-		                 ternary_77538,
-		                 F (OFS_RETURN));
+		qc::VR_Bash_Hit (Ent (best), E (best)->origin, v0, 4.0f, ternary_77537, ternary_77538, F (OFS_RETURN));
 		// vr_test_shove_run = 0;
 		G->vr_test_shove_run = 0.0f;
 		// return;

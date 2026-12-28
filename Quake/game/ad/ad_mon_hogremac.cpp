@@ -1,6 +1,7 @@
 // ad_mon_hogremac.cpp -- the game code of QuakeC's ad/ad_mon_hogremac.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon_hogremac.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -240,7 +241,7 @@ static void ad_hogremac_walk12_act (Ent)
 	QCPP_VM ();
 	// void() ad_hogremac_walk12 =[ $walk12, ad_hogremac_walk1 ] {ad_monster_footstep(ad_FALSE);
 	float t0;
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (game::self (), 0.0f);
 	// if (random() < 0.05) self.think = ad_hogremac_walkB1;
 	t0 = qbi::random () < 0.0500000007f;
 	if (QI (t0))
@@ -258,7 +259,7 @@ static void ad_hogremac_swing6_act (Ent)
 	// void() ad_hogremac_swing6 =[ $swing6, ad_hogremac_swing7 ] {ad_ai_forward(7);
 	qc::ad_ai_forward (game::self (), 7.0f);
 	// self.ad_meleecontact = ad_TRUE;ad_ai_meleesmash(20);self.ad_meleecontact = ad_FALSE;};
-	game::self ().set (&qfields::ad_meleecontact, G->TRUE_);
+	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (20.0f);
 	game::self ().set (&qfields::ad_meleecontact, 0.0f);
 }
@@ -271,7 +272,7 @@ static void ad_hogremac_smash10_act (Ent)
 	glm::vec3 v0;
 	qc::ad_ai_face (game::self ());
 	// self.ad_meleecontact = ad_TRUE;ad_ai_meleesmash(30);self.ad_meleecontact = ad_FALSE;
-	game::self ().set (&qfields::ad_meleecontact, G->TRUE_);
+	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (30.0f);
 	game::self ().set (&qfields::ad_meleecontact, 0.0f);
 	// makevectors (self.angles);    // Put impact infront of ogre
@@ -280,9 +281,9 @@ static void ad_hogremac_smash10_act (Ent)
 	v0 = E (G->self)->origin + (G->v_forward * 56.0f);
 	game::self ().set (&qfields::finalangle, v0 + ((glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_up) * 22.0f));
 	// ad_particle_explode(self.finalangle, 24, 0.5, ad_PARTICLE_BURST_FIRE, ad_PARTICLE_BURST_SHOCKWAVE);
-	qc::ad_particle_explode (game::self (), E (G->self)->finalangle, 24.0f, 0.5f, G->FL_MONSTER_, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+	qc::ad_particle_explode (game::self (), E (G->self)->finalangle, 24.0f, 0.5f, qk::ad_PARTICLE_BURST_FIRE, qk::ad_PARTICLE_BURST_SHOCKWAVE);
 	// sound (self, ad_CHAN_WEAPON, "ogre/ham_hit.wav", 1, ad_ATTN_IDLE);
-	qc::sound (G->self, G->TRUE_, qstr::ogre_ham_hit_wav, 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::ogre_ham_hit_wav, 1.0f, qk::ATTN_IDLE);
 	// };
 }
 
@@ -318,7 +319,7 @@ static void ad_hogremac_shoot1_act (Ent self)
 	self.set (&qfields::ad_attack_speed, qc::ad_MonsterGrenadeSpeed ());
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, self.ad_attack_speed); };
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, G->IID_LAVA_NAILGUN_, self->origin, E (self->enemy)->origin, self->ad_attack_speed));
+	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, E (self->enemy)->origin, self->ad_attack_speed));
 }
 
 // ad/ad_mon_hogremac.qc:238
@@ -353,7 +354,7 @@ void ad_hogremac_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 		// if (self.ad_pain_check == 1) {
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -447,7 +448,7 @@ void ad_hogremac_die ()
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (self.lip < 0.5) ad_hogremac_dieA1();
 		if (E (G->self)->lip < 0.5f)
 		{
@@ -469,28 +470,28 @@ void ad_hogremac_sound (Ent self, float ad_soundtype)
 	// if (ad_soundtype == 1) sound (self, ad_CHAN_VOICE, "ogre/ogdrag.wav", 1, ad_ATTN_IDLE);
 	if (ad_soundtype == 1.0f)
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::ogre_ogdrag_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogdrag_wav, 1.0f, qk::ATTN_IDLE);
 		// };
 		return;
 	}
 	// else if (ad_soundtype == 2) sound (self, ad_CHAN_WEAPON, "ogre/ogsawatk.wav", 1, ad_ATTN_NORM);
 	if (ad_soundtype == 2.0f)
 	{
-		qc::sound (self, G->TRUE_, qstr::ogre_ogsawatk_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::ogre_ogsawatk_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
 	// else if (ad_soundtype == 3) sound (self, ad_CHAN_WEAPON, ad_GIB_SOUND_WOOD, 1, ad_ATTN_NORM);
 	if (ad_soundtype == 3.0f)
 	{
-		qc::sound (self, G->TRUE_, Str (G->ad_GIB_SOUND_WOOD), 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_WOOD), 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
 	// else if (ad_soundtype == 4) sound (self, ad_CHAN_VOICE, "ogre/ham_swipe.wav", 1, ad_ATTN_IDLE);
 	if (ad_soundtype == 4.0f)
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::ogre_ham_swipe_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ham_swipe_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// };
 }
@@ -504,7 +505,7 @@ void ad_monster_hogremac ()
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -539,7 +540,7 @@ void ad_monster_hogremac ()
 	// precache_model (self.ad_gib4mdl);
 	bi::precache_model (self->ad_gib4mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
-	self.set (&qfields::ad_gib1sound, G->VR_MELEE_JUMP_);
+	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_WOOD);
 	// if (random() < 0.5) self.ad_gib1mdl = self.ad_gib4mdl;
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))
@@ -587,7 +588,7 @@ void ad_monster_hogremac ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_WIDE;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, G->AID_PLASMA_);
+		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_WIDE);
 	}
 	// if (self.health < 1) self.health = 200;
 	if (self->health < 1.0f)
@@ -595,10 +596,10 @@ void ad_monster_hogremac ()
 		self.set (&qfields::health, 200.0f);
 	}
 	// if (self.spawnflags & ad_MON_HOGRE_METAL) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_HOGRE_METAL) != 0.0f)
 	{
 		// self.health = self.health + ad_MON_HOGRE_METUPG;
-		self.set (&qfields::health, self->health + G->MG3_BASE_HEALTH_);
+		self.set (&qfields::health, self->health + qk::ad_MON_HOGRE_METUPG);
 		// self.skin = 1;
 		self.set (&qfields::skin, 1.0f);
 	}
@@ -608,7 +609,7 @@ void ad_monster_hogremac ()
 		// ad_precache_poisongibs();   // precache gibs
 		qc::ad_precache_poisongibs ();
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
-		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
+		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// precache_model (ad_MODEL_PROJ_GRENADEGRN);
 		bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADEGRN));
 	}
@@ -619,15 +620,15 @@ void ad_monster_hogremac ()
 	// self.ad_pain_flinch = 30;
 	self.set (&qfields::ad_pain_flinch, 30.0f);
 	// self.ad_pain_longanim = ad_TRUE;
-	self.set (&qfields::ad_pain_longanim, G->TRUE_);
+	self.set (&qfields::ad_pain_longanim, 1.0f);
 	// self.ad_steptype = ad_FS_TYPEMEDIUM;
-	self.set (&qfields::ad_steptype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_TYPEMEDIUM);
 	// self.ad_attack_explosive = ad_TRUE;   // Has explosive attack
-	self.set (&qfields::ad_attack_explosive, G->TRUE_);
+	self.set (&qfields::ad_attack_explosive, 1.0f);
 	// self.ad_meleecontact = ad_FALSE;    // Smash contact
 	self.set (&qfields::ad_meleecontact, 0.0f);
 	// self.ad_meleerange = ad_MONAI_MELEEBLUNTOGRE; // Blunt mace attack
-	self.set (&qfields::ad_meleerange, G->TOOCLOSE_CHARMER_DISTANCE_);
+	self.set (&qfields::ad_meleerange, qk::ad_MONAI_MELEEBLUNTOGRE);
 	// self.ad_deathstring = " was smashed by a Mace Ogre\n";
 	self.set (&qfields::ad_deathstring, qstr::was_smashed_by_a_mace_ogre);
 	// self.ad_resist_shells = self.ad_resist_nails = 0;
@@ -665,11 +666,11 @@ void ad_monster_hogremac ()
 		self.set (&qfields::ammo_rockets, 2.0f);
 	}
 	// self.ad_classtype = ad_CT_MONHOGREMAC; // new style hunter ogre
-	self.set (&qfields::ad_classtype, G->VR_RT_GIVEUP_);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MONHOGREMAC);
 	// self.ad_classgroup = ad_CG_OGRE;   // One big happy ogre family!
-	self.set (&qfields::ad_classgroup, G->ad_CG_OGRE);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_OGRE);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	self.set (&qfields::ad_classmove, G->TRUE_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// ad_monster_start();
 	qc::ad_monster_start ();
 	// };
@@ -693,13 +694,13 @@ static constexpr game::Frame frames_ad_mon_hogremac[] = {
 	{fnum::ad_hogremac_walkB2, 21, fnum::ad_hogremac_walkB3, [] (Ent) { qc::ad_ai_walk (6.0f); }}, // $walkB2
 	{fnum::ad_hogremac_walkB3, 22, fnum::ad_hogremac_walkB4, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_walk (6.0f); }}, // $walkB3
 	{fnum::ad_hogremac_walkB4, 23, fnum::ad_hogremac_walkB5, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walkB4
-	{fnum::ad_hogremac_walkB5, 24, fnum::ad_hogremac_walkB6, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (0.0f); }}, // $walkB5
+	{fnum::ad_hogremac_walkB5, 24, fnum::ad_hogremac_walkB6, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (0.0f); }}, // $walkB5
 	{fnum::ad_hogremac_walkB6, 25, fnum::ad_hogremac_walkB7, [] (Ent) { qc::ad_ai_walk (0.0f); }}, // $walkB6
 	{fnum::ad_hogremac_walkB7, 26, fnum::ad_hogremac_walkB8, [] (Ent) { qc::ad_ai_walk (6.0f); }}, // $walkB7
 	{fnum::ad_hogremac_walkB8, 27, fnum::ad_hogremac_walkB9, ad_hogremac_walkB8_act}, // $walkB8
 	{fnum::ad_hogremac_walkB9, 28, fnum::ad_hogremac_walkB10, [] (Ent) { qc::ad_ai_walk (6.0f); }}, // $walkB9
 	{fnum::ad_hogremac_walkB10, 29, fnum::ad_hogremac_walkB11, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walkB10
-	{fnum::ad_hogremac_walkB11, 30, fnum::ad_hogremac_walkB12, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (0.0f); }}, // $walkB11
+	{fnum::ad_hogremac_walkB11, 30, fnum::ad_hogremac_walkB12, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (0.0f); }}, // $walkB11
 	{fnum::ad_hogremac_walkB12, 31, fnum::ad_hogremac_walk1, [] (Ent) { qc::ad_ai_walk (0.0f); }}, // $walkB12
 
 	// ad/ad_mon_hogremac.qc:102
@@ -708,7 +709,7 @@ static constexpr game::Frame frames_ad_mon_hogremac[] = {
 	{fnum::ad_hogremac_walk3, 10, fnum::ad_hogremac_walk4, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_walk (4.0f); }}, // $walk3
 	{fnum::ad_hogremac_walk4, 11, fnum::ad_hogremac_walk5, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk4
 	{fnum::ad_hogremac_walk5, 12, fnum::ad_hogremac_walk6, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk5
-	{fnum::ad_hogremac_walk6, 13, fnum::ad_hogremac_walk7, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (4.0f); }}, // $walk6
+	{fnum::ad_hogremac_walk6, 13, fnum::ad_hogremac_walk7, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (4.0f); }}, // $walk6
 	{fnum::ad_hogremac_walk7, 14, fnum::ad_hogremac_walk8, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk7
 	{fnum::ad_hogremac_walk8, 15, fnum::ad_hogremac_walk9, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk8
 	{fnum::ad_hogremac_walk9, 16, fnum::ad_hogremac_walk10, ad_hogremac_walk9_act}, // $walk9
@@ -718,11 +719,11 @@ static constexpr game::Frame frames_ad_mon_hogremac[] = {
 
 	// ad/ad_mon_hogremac.qc:119
 	{fnum::ad_hogremac_run1, 32, fnum::ad_hogremac_run2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_run (8.0f); }}, // $run1
-	{fnum::ad_hogremac_run2, 33, fnum::ad_hogremac_run3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_run (13.0f); }}, // $run2
+	{fnum::ad_hogremac_run2, 33, fnum::ad_hogremac_run3, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_run (13.0f); }}, // $run2
 	{fnum::ad_hogremac_run3, 34, fnum::ad_hogremac_run4, [] (Ent) { qc::ad_ai_run (13.0f); }}, // $run3
 	{fnum::ad_hogremac_run4, 35, fnum::ad_hogremac_run5, [] (Ent) { qc::ad_ai_run (13.0f); }}, // $run4
 	{fnum::ad_hogremac_run5, 36, fnum::ad_hogremac_run6, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $run5
-	{fnum::ad_hogremac_run6, 37, fnum::ad_hogremac_run7, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_run (16.0f); }}, // $run6
+	{fnum::ad_hogremac_run6, 37, fnum::ad_hogremac_run7, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_run (16.0f); }}, // $run6
 	{fnum::ad_hogremac_run7, 38, fnum::ad_hogremac_run8, [] (Ent) { qc::ad_ai_run (18.0f); }}, // $run7
 	{fnum::ad_hogremac_run8, 39, fnum::ad_hogremac_run1, [] (Ent) { qc::ad_ai_run (13.0f); }}, // $run8
 
@@ -733,12 +734,12 @@ static constexpr game::Frame frames_ad_mon_hogremac[] = {
 	{fnum::ad_hogremac_swing4, 43, fnum::ad_hogremac_swing5, [] (Ent self) { qc::ad_ai_charge (self, 6.0f); }}, // $swing4
 	{fnum::ad_hogremac_swing5, 44, fnum::ad_hogremac_swing6, [] (Ent self) { qc::ad_ai_charge (self, 7.0f); }}, // $swing5
 	{fnum::ad_hogremac_swing6, 45, fnum::ad_hogremac_swing7, ad_hogremac_swing6_act}, // $swing6
-	{fnum::ad_hogremac_swing7, 46, fnum::ad_hogremac_swing8, [] (Ent self) { QCPP_VM (); qc::ad_ai_forward (self, 4.0f); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $swing7
+	{fnum::ad_hogremac_swing7, 46, fnum::ad_hogremac_swing8, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); qc::ad_monster_footstep (self, 0.0f); }}, // $swing7
 	{fnum::ad_hogremac_swing8, 47, fnum::ad_hogremac_swing9, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $swing8
 	{fnum::ad_hogremac_swing9, 48, fnum::ad_hogremac_swing10, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $swing9
 	{fnum::ad_hogremac_swing10, 49, fnum::ad_hogremac_swing11, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $swing10
 	{fnum::ad_hogremac_swing11, 50, fnum::ad_hogremac_swing12, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $swing11
-	{fnum::ad_hogremac_swing12, 51, fnum::ad_hogremac_swing13, [] (Ent self) { QCPP_VM (); qc::ad_ai_face (self); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $swing12
+	{fnum::ad_hogremac_swing12, 51, fnum::ad_hogremac_swing13, [] (Ent self) { qc::ad_ai_face (self); qc::ad_monster_footstep (self, 0.0f); }}, // $swing12
 	{fnum::ad_hogremac_swing13, 52, fnum::ad_hogremac_swing14, [] (Ent self) { qc::ad_ai_face (self); }}, // $swing13
 	{fnum::ad_hogremac_swing14, 53, fnum::ad_hogremac_run1, [] (Ent self) { qc::ad_ai_face (self); }}, // $swing14
 
@@ -750,7 +751,7 @@ static constexpr game::Frame frames_ad_mon_hogremac[] = {
 	{fnum::ad_hogremac_smash5, 58, fnum::ad_hogremac_smash6, [] (Ent self) { qc::ad_ai_charge (self, 12.0f); }}, // $smash5
 	{fnum::ad_hogremac_smash6, 59, fnum::ad_hogremac_smash7, [] (Ent self) { qc::ad_ai_charge (self, 5.0f); }}, // $smash6
 	{fnum::ad_hogremac_smash7, 60, fnum::ad_hogremac_smash8, [] (Ent self) { qc::ad_ai_charge (self, 5.0f); }}, // $smash7
-	{fnum::ad_hogremac_smash8, 61, fnum::ad_hogremac_smash9, [] (Ent self) { QCPP_VM (); qc::ad_ai_face (self); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $smash8
+	{fnum::ad_hogremac_smash8, 61, fnum::ad_hogremac_smash9, [] (Ent self) { qc::ad_ai_face (self); qc::ad_monster_footstep (self, 0.0f); }}, // $smash8
 	{fnum::ad_hogremac_smash9, 62, fnum::ad_hogremac_smash10, [] (Ent self) { qc::ad_ai_face (self); }}, // $smash9
 	{fnum::ad_hogremac_smash10, 63, fnum::ad_hogremac_smash11, ad_hogremac_smash10_act}, // $smash10
 	{fnum::ad_hogremac_smash11, 64, fnum::ad_hogremac_smash12}, // $smash11
@@ -778,7 +779,7 @@ static constexpr game::Frame frames_ad_mon_hogremac[] = {
 	{fnum::ad_hogremac_painB1, 94, fnum::ad_hogremac_painB2, [] (Ent self) { qc::ad_ai_pain (self, 7.0f); }}, // $painB1
 	{fnum::ad_hogremac_painB2, 95, fnum::ad_hogremac_painB3, [] (Ent self) { qc::ad_ai_pain (self, 5.0f); }}, // $painB2
 	{fnum::ad_hogremac_painB3, 96, fnum::ad_hogremac_painB4}, // $painB3
-	{fnum::ad_hogremac_painB4, 97, fnum::ad_hogremac_painB5, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $painB4
+	{fnum::ad_hogremac_painB4, 97, fnum::ad_hogremac_painB5, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); }}, // $painB4
 	{fnum::ad_hogremac_painB5, 98, fnum::ad_hogremac_painB6}, // $painB5
 	{fnum::ad_hogremac_painB6, 99, fnum::ad_hogremac_painB7, [] (Ent self) { qc::ad_ai_forward (self, 2.0f); }}, // $painB6
 	{fnum::ad_hogremac_painB7, 100, fnum::ad_hogremac_painB8, [] (Ent self) { qc::ad_ai_forward (self, 2.0f); }}, // $painB7
@@ -787,7 +788,7 @@ static constexpr game::Frame frames_ad_mon_hogremac[] = {
 	{fnum::ad_hogremac_painB10, 103, fnum::ad_hogremac_painB11, [] (Ent self) { qc::ad_ai_forward (self, 2.0f); }}, // $painB10
 	{fnum::ad_hogremac_painB11, 104, fnum::ad_hogremac_painB12, [] (Ent self) { qc::ad_ai_forward (self, 2.0f); }}, // $painB11
 	{fnum::ad_hogremac_painB12, 105, fnum::ad_hogremac_painB13, [] (Ent self) { qc::ad_ai_forward (self, 2.0f); }}, // $painB12
-	{fnum::ad_hogremac_painB13, 106, fnum::ad_hogremac_run1, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_forward (self, 2.0f); }}, // $painB13
+	{fnum::ad_hogremac_painB13, 106, fnum::ad_hogremac_run1, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_forward (self, 2.0f); }}, // $painB13
 
 	// ad/ad_mon_hogremac.qc:277
 	{fnum::ad_hogremac_painC1, 107, fnum::ad_hogremac_painC2, [] (Ent self) { qc::ad_ai_pain (self, 5.0f); }}, // $painC1
@@ -799,10 +800,10 @@ static constexpr game::Frame frames_ad_mon_hogremac[] = {
 	{fnum::ad_hogremac_painC7, 113, fnum::ad_hogremac_painC8}, // $painC7
 	{fnum::ad_hogremac_painC8, 114, fnum::ad_hogremac_painC9}, // $painC8
 	{fnum::ad_hogremac_painC9, 115, fnum::ad_hogremac_painC10}, // $painC9
-	{fnum::ad_hogremac_painC10, 116, fnum::ad_hogremac_painC11, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $painC10
+	{fnum::ad_hogremac_painC10, 116, fnum::ad_hogremac_painC11, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); }}, // $painC10
 	{fnum::ad_hogremac_painC11, 117, fnum::ad_hogremac_painC12}, // $painC11
 	{fnum::ad_hogremac_painC12, 118, fnum::ad_hogremac_painC13}, // $painC12
-	{fnum::ad_hogremac_painC13, 119, fnum::ad_hogremac_painC14, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_forward (self, 3.0f); }}, // $painC13
+	{fnum::ad_hogremac_painC13, 119, fnum::ad_hogremac_painC14, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_forward (self, 3.0f); }}, // $painC13
 	{fnum::ad_hogremac_painC14, 120, fnum::ad_hogremac_painC15, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $painC14
 	{fnum::ad_hogremac_painC15, 121, fnum::ad_hogremac_painC16, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $painC15
 	{fnum::ad_hogremac_painC16, 122, fnum::ad_hogremac_painC17, [] (Ent self) { qc::ad_ai_forward (self, 5.0f); }}, // $painC16

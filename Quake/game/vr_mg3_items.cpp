@@ -1,6 +1,7 @@
 // vr_mg3_items.cpp -- the game code of QuakeC's vr_mg3_items.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -134,12 +135,12 @@ void MG3_armor_shard_touch ()
 		return;
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire)
-	G->item_taken = G->TRUE_;
+	G->item_taken = 1.0f;
 	// if(!VR_ItemUtil_EntHasItem(other, IID_ARMOR1) && !VR_ItemUtil_EntHasItem(other, IID_ARMOR2) && !VR_ItemUtil_EntHasItem(other, IID_ARMOR3))
-	t0 = !qc::VR_ItemUtil_EntHasItem (G->other, G->TRUE_);
+	t0 = !qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_ARMOR1);
 	if (QI (t0))
 	{
-		t1 = QI (!qc::VR_ItemUtil_EntHasItem (G->other, G->VR_ATT_DAGGER_));
+		t1 = QI (!qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_ARMOR2));
 	}
 	t0 = t0 && QF (t1);
 	if (QI (t0))
@@ -149,7 +150,7 @@ void MG3_armor_shard_touch ()
 	if (t0 && QF (t1))
 	{
 		// VR_ItemUtil_EntAddItem(other, IID_ARMOR1);
-		qc::VR_ItemUtil_EntAddItem (G->other, G->TRUE_);
+		qc::VR_ItemUtil_EntAddItem (G->other, qk::IID_ARMOR1);
 	}
 	// other.armorvalue = min(200, other.armorvalue + 5);
 	F (OFS_RETURN) = qbi::min_ (200.0f, E (G->other)->armorvalue + 5.0f);
@@ -162,7 +163,7 @@ void MG3_armor_shard_touch ()
 	// VRItemPickupHaptic(other);
 	qc::VRItemPickupHaptic (G->other);
 	// sound(other, CHAN_ITEM, "items/armor1.wav", 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_armor1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::items_armor1_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
@@ -218,7 +219,7 @@ void item_armor_shard (Ent self)
 	// StartItem();
 	qc::StartItem (self);
 	// VR_PickupObj_Mark(QVR_PICKUPOBJ_ARMOUR); // VR: an object as armour is: worn at the torso, or put in a holster or a pouch (items.qc)
-	qc::VR_PickupObj_Mark (self, G->TRUE_);
+	qc::VR_PickupObj_Mark (self, qk::QVR_PICKUPOBJ_ARMOUR);
 	// };
 }
 
@@ -247,7 +248,7 @@ void MG3_ring_touch ()
 		return;
 	}
 	// if((self.spawnflags & MG3_RING_OVERRIDE_DEST) && self.target != string_null) { teleport_touch(); return; }
-	t1 = QI ((float)((int)self->spawnflags & (int)G->TRUE_));
+	t1 = QI ((float)((int)self->spawnflags & (int)qk::MG3_RING_OVERRIDE_DEST));
 	t2 = QF (t1) != 0.0f;
 	if (QI (t2))
 	{
@@ -341,7 +342,7 @@ void MG3_DraughtSpawn (Str mdl, Str name, float defheight)
 	// self.handtouch = MG3_ring_touch;
 	self.set (&qfields::handtouch, G->MG3_ring_touch);
 	// if(!(self.spawnflags & MG3_ITEM_SPAWNED)) MG3_draught_fx();
-	if (!QI ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::MG3_ITEM_SPAWNED)))
 	{
 		qc::MG3_draught_fx ();
 	}
@@ -409,7 +410,7 @@ void item_artifact_lavasuit (Ent self)
 	// self.netname = "Lavasuit";
 	self.set (&qfields::netname, qstr::lavasuit);
 	// self.vr_itemId = IID_SUIT;
-	self.set (&qfields::vr_itemId, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	self.set (&qfields::vr_itemId, qk::IID_SUIT);
 	// setsize(self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// StartItem();
@@ -442,13 +443,12 @@ void MG3_hellknight_head_touch ()
 		return;
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire)
-	G->item_taken = G->TRUE_;
+	G->item_taken = 1.0f;
 	achieve::bloodyNightmare ();
 	// bprint("$mg3_selected_bloody_nightmare");
 	bi::bprint (qstr::mg3_selected_bloody_nightmare);
 	// serverflags = serverflags | MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED;
-	G->serverflags = (float)((int)(float)((int)G->serverflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) |
-	                         (int)G->VR_HANDGUARD_MAIN_);
+	G->serverflags = (float)((int)(float)((int)G->serverflags | (int)qk::MG3_SF_BN_ACTIVE) | (int)qk::MG3_SF_BN_DISCOVERED);
 	// cvar_set("vr_mg3_bn_discovered", "1");
 	bi::cvar_set (qstr::vr_mg3_bn_discovered, qstr::n1);
 	// skill = 3;
@@ -458,7 +458,7 @@ void MG3_hellknight_head_touch ()
 	// VRItemPickupHaptic(other);
 	qc::VRItemPickupHaptic (G->other);
 	// sound(other, CHAN_ITEM, "player/tornoff2.wav", 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::player_tornoff2_wav, 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
@@ -491,18 +491,18 @@ void MG3_tette_touch ()
 		return;
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire)
-	G->item_taken = G->TRUE_;
+	G->item_taken = 1.0f;
 	// if(other.ishuman) MG3_sprint_args(other, "$qc_got_item", self.netname);
 	if (E (G->other)->ishuman != 0.0f)
 	{
 		bi::MG3_sprint_args (G->other, qstr::qc_got_item.id (), E (G->self)->netname.bits ());
 	}
 	// serverflags = serverflags | MG3_SF_TETTE;
-	G->serverflags = (float)((int)G->serverflags | (int)G->FL_ONGROUND_);
+	G->serverflags = (float)((int)G->serverflags | (int)qk::MG3_SF_TETTE);
 	// VRItemPickupHaptic(other);
 	qc::VRItemPickupHaptic (G->other);
 	// sound(other, CHAN_ITEM, "misc/secret.wav", 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::misc_secret_wav, 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::misc_secret_wav, 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
@@ -525,14 +525,14 @@ void item_head_hellknight (Ent self)
 	int mdl;
 	glm::vec3 v0;
 	// if(serverflags & MG3_SF_BN_ACTIVE) {
-	if ((float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE) != 0.0f)
 	{
 		// if((serverflags & MG3_SF_BN_NEWGAME) && !(serverflags & MG3_SF_TETTE) && VR_Has("progs/g_bunny.mdl")) {
-		t0 = (float)((int)G->serverflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		t0 = (float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = !(float)((int)G->serverflags & (int)G->FL_ONGROUND_);
+			t1 = !(float)((int)G->serverflags & (int)qk::MG3_SF_TETTE);
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -555,7 +555,7 @@ void item_head_hellknight (Ent self)
 		// self.classname = "item_health";
 		self.set (&qfields::classname, qstr::item_health);
 		// self.spawnflags = H_MEGA;
-		self.set (&qfields::spawnflags, G->VR_ATT_DAGGER_);
+		self.set (&qfields::spawnflags, qk::H_MEGA);
 		// makevectors(self.angles);
 		bi::makevectors (self->angles);
 		// setorigin(self, self.origin + v_right * 16 + v_forward * -16);
@@ -596,7 +596,7 @@ void MG3_ItemSpawn (Ent self)
 	// item_spawn();
 	qc::item_spawn (self);
 	// sound(self, CHAN_VOICE, "items/itembk2.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::items_itembk2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::items_itembk2_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -637,13 +637,13 @@ void MG3_sigil_touch ()
 		return;
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire)
-	G->item_taken = G->TRUE_;
+	G->item_taken = 1.0f;
 	// VRItemPickupHaptic(other);
 	qc::VRItemPickupHaptic (G->other);
 	// MG_PrintAll(self.netname);
 	qc::MG_PrintAll (Str (QI (E (G->self)->netname.bits ())));
 	// sound(other, CHAN_ITEM, self.noise, 1, ATTN_NORM);
-	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, G->TRUE_);
+	qc::sound (G->other, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;

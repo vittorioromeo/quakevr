@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "gview/vr_saveload_test.h"
 #include "game_fields.h"
@@ -68,7 +69,7 @@ void VR_SLTest_Start ()
 	// vr_slt_frames = 0;
 	G->vr_slt_frames = 0.0f;
 	// vr_slt_asked = FALSE;
-	G->vr_slt_asked = G->cVR_OffHand;
+	G->vr_slt_asked = 0.0f;
 	// };
 }
 
@@ -116,7 +117,7 @@ float VR_SLTest_Grunts ()
 			}
 			d = ternary;
 			// VR_Test_Check(d < VR_SLT_HAND_NEAR, sprintf("armed kind %g at %v: its gun %.1f from its hand", e.vr_ag_kind,
-			t0 = d < G->QVR_PARTICLE_PRESET_BATTERYSMOKE_;
+			t0 = d < qk::VR_SLT_HAND_NEAR;
 			// e.origin, d));
 			bi::sprintf (qstr::armed_kind_g_at_v_its, E (e)->vr_ag_kind, E (e)->origin, d);
 			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
@@ -218,7 +219,7 @@ void VR_SLTest_Frame ()
 			if (G->time > G->vr_slt_until)
 			{
 				// VR_Test_Check(FALSE, "timed out: the waterdrips scene not placed (run vr_scenario waterdrips first)");
-				qc::VR_Test_Check (G->cVR_OffHand, qstr::timed_out_the_waterdrips_scene_not);
+				qc::VR_Test_Check (0.0f, qstr::timed_out_the_waterdrips_scene_not);
 				// vr_slt_phase = 0;
 				G->vr_slt_phase = 0.0f;
 				// VR_Test_Verdict();
@@ -241,7 +242,7 @@ void VR_SLTest_Frame ()
 		return;
 	}
 	// if(vr_slt_frames < VR_SLT_FRAMES)
-	if (G->vr_slt_frames < G->IID_LAVA_NAILS_)
+	if (G->vr_slt_frames < qk::VR_SLT_FRAMES)
 	{
 		// return;
 		return;
@@ -252,7 +253,7 @@ void VR_SLTest_Frame ()
 		// vr_slt_phase = 3; // (saved so: the load goes on at phase 3)
 		G->vr_slt_phase = 3.0f;
 		// vr_slt_asked = TRUE;
-		G->vr_slt_asked = G->TRUE_;
+		G->vr_slt_asked = 1.0f;
 		// localcmd("echo \"sltest: wet before\"\nvr_drips_info\nvr_wounds_info\nsave qvr_saveload\nload qvr_saveload\n");
 		bi::localcmd (qstr::echo_sltest_wet_before_nl_vr);
 		// return;

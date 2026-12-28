@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/combat.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -146,7 +147,7 @@ Ent VR_AGCD_MapGrunt ()
 	// fw = normalize(fw);
 	fw = qbi::normalize (fw);
 	// traceline(p.origin, p.origin + fw * 200, TRUE, p);
-	bi::traceline (E (p)->origin, E (p)->origin + (fw * 200.0f), G->TRUE_, Ent (p));
+	bi::traceline (E (p)->origin, E (p)->origin + (fw * 200.0f), 1.0f, Ent (p));
 	// vector at = trace_endpos - fw * 24;
 	at = G->trace_endpos - (fw * 24.0f);
 	// setorigin(best, at);
@@ -187,13 +188,13 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 	// vr_pellet_damage = cvar_hget(cvarh_vr_dmg_shotgun);
 	G->vr_pellet_damage = qbi::cvar_hget (G->cvarh_vr_dmg_shotgun);
 	// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', dir);
-	qc::VR_Hit_Begin (G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
+	qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
 	// vr_tracer_hand = cVR_MainHand;
-	G->vr_tracer_hand = G->TRUE_;
+	G->vr_tracer_hand = qk::cVR_MainHand;
 	// vr_tracer_from = from;
 	G->vr_tracer_from = from;
 	// FireBulletsImpl(6, dir, spread, from, 2048, FALSE);
-	qc::FireBulletsImpl (6.0f, dir, spread, from, 2048.0f, G->cVR_OffHand, true);
+	qc::FireBulletsImpl (6.0f, dir, spread, from, 2048.0f, 0.0f, true);
 	// VR_Hit_End();
 	qc::VR_Hit_End ();
 	// vr_pellet_damage = 0;
@@ -249,7 +250,7 @@ void VR_AGCD_Frame ()
 		if (!G->vr_agt_grunt)
 		{
 			// VR_AGT_Check("coopdisarm: an armed grunt to try", FALSE);
-			qc::VR_AGT_Check (qstr::coopdisarm_an_armed_grunt_to_try, G->cVR_OffHand);
+			qc::VR_AGT_Check (qstr::coopdisarm_an_armed_grunt_to_try, 0.0f);
 			// vr_agt_step = 5;
 			G->vr_agt_step = 5.0f;
 		}

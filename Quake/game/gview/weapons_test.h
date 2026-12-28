@@ -22,29 +22,14 @@ struct qgv_weapons_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[41];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[52];
 	float vr_tracer_hand; // 733
 	glm::vec3 vr_tracer_from; // 734
-	int _737[523];
-	float RPK_NEAR_; // 1260
-	int _1261[1];
-	float MOVE_HITMODEL_THROWN_; // 1262
-	int _1263[167];
+	int _737[693];
 	float cvarh_developer; // 1430
 	int _1431[2195];
 	float cvarh_vr_test_fling_at; // 3626

@@ -1,6 +1,7 @@
 // cu_m_hknight.cpp -- the game code of QuakeC's copper/cu_m_hknight.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu_m_hknight.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -285,7 +286,7 @@ float cu_hkCheckCharge ()
 	// cu_hknight_char_a1 ();
 	game::playFrame (G->cu_hknight_char_a1);
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_m_hknight.qc:74
@@ -309,14 +310,14 @@ float cu_hkCheckContinueCharge ()
 	if (QI (t0))
 	{
 		// sound (self, cu_CHAN_WEAPON, "knight/sword2.wav", 1, cu_ATTN_NORM);
-		qc::sound (G->self, G->TRUE_, qstr::knight_sword2_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::knight_sword2_wav, 1.0f, qk::ATTN_NORM);
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// sound (self, cu_CHAN_WEAPON, "knight/sword1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::knight_sword1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::knight_sword1_wav, 1.0f, qk::ATTN_NORM);
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_m_hknight.qc:129
@@ -352,7 +353,7 @@ void cu_hknight_die (Ent self)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "hknight/death1.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::hknight_death1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::hknight_death1_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() > 0.5)
 	t0 = qbi::random () > 0.5f;
 	if (QI (t0))
@@ -402,7 +403,7 @@ void cu_hknight_bolt (Ent self, glm::vec3 cu_dir, glm::vec3 cu_org)
 	}
 	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
 	// sound (self, cu_CHAN_WEAPON, "hknight/attack1.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::hknight_attack1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::hknight_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// }
 }
 
@@ -559,7 +560,7 @@ void cu_hk_idle_sound (Ent self)
 	if (qbi::random () < 0.200000003f && G->time > self->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "hknight/idle.wav", 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::hknight_idle_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::hknight_idle_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// }
 }
@@ -616,7 +617,7 @@ void cu_hknight_melee ()
 	// cu_hknight_type = cu_hknight_type + 1;
 	G->cu_hknight_type = G->cu_hknight_type + 1.0f;
 	// sound (self, cu_CHAN_WEAPON, "hknight/slash1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::hknight_slash1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::hknight_slash1_wav, 1.0f, qk::ATTN_NORM);
 	// if (cu_hknight_type == 1)
 	if (G->cu_hknight_type == 1.0f)
 	{
@@ -846,7 +847,7 @@ static constexpr game::Frame frames_cu_m_hknight[] = {
 	{fnum::cu_hknight_run8, 36, fnum::cu_hknight_run1, [] (Ent) { qc::cu_ai_run (13.0f); }}, // $run8
 
 	// copper/cu_m_hknight.qc:144
-	{fnum::cu_hknight_pain1, 37, fnum::cu_hknight_pain2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->VR_ATT_DAGGER_, qstr::hknight_pain1_wav, 1.0f, G->TRUE_); }}, // $pain1
+	{fnum::cu_hknight_pain1, 37, fnum::cu_hknight_pain2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::hknight_pain1_wav, 1.0f, qk::ATTN_NORM); }}, // $pain1
 	{fnum::cu_hknight_pain2, 38, fnum::cu_hknight_pain3}, // $pain2
 	{fnum::cu_hknight_pain3, 39, fnum::cu_hknight_pain4}, // $pain3
 	{fnum::cu_hknight_pain4, 40, fnum::cu_hknight_pain5}, // $pain4

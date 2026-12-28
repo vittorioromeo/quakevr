@@ -1,6 +1,7 @@
 // vr_playerdisarm.cpp -- the game code of QuakeC's vr_playerdisarm.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "vr/vr_ownvolume_wire.hpp" // (the sounds each player has a volume of his own for)
 #include "decls/vr.h"
 #include "decls/combat.h"
@@ -126,7 +127,7 @@ float VR_PD_ByOn (Ent by)
 	const FnFrame frame (fnum::VR_PD_ByOn);
 	float ternary, t0;
 	// return (by.flags & FL_CLIENT) ? cvar_hget(cvarh_vr_player_disarm_pvp) : cvar_hget(cvarh_vr_player_disarm);
-	if ((float)((int)E (by)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (by)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		t0 = qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp);
 		ternary = t0;
@@ -153,7 +154,7 @@ float VR_PD_Can (Ent pl)
 	if (QI (t0))
 	{
 		// (pl.flags & FL_CLIENT) &&
-		t1 = (float)((int)E (pl)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (pl)->flags & (int)qk::FL_CLIENT);
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -164,7 +165,7 @@ float VR_PD_Can (Ent pl)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = E (pl)->deadflag == G->cVR_OffHand;
+		t1 = E (pl)->deadflag == qk::DEAD_NO;
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -196,7 +197,7 @@ Ent VR_PD_Holder (Ent pl, float h)
 	const FnFrame frame (fnum::VR_PD_Holder);
 	int e, ternary;
 	// entity e = h == cVR_MainHand ? pl.vr_pd_main : pl.vr_pd_off;
-	if (h == G->TRUE_)
+	if (h == qk::cVR_MainHand)
 	{
 		ternary = E (pl)->vr_pd_main.ofs ();
 	}
@@ -217,7 +218,7 @@ Ent VR_PD_Holder (Ent pl, float h)
 		// e.cnt = h;
 		Ent (e).set (&qfields::cnt, h);
 		// if(h == cVR_MainHand) { pl.vr_pd_main = e; } else { pl.vr_pd_off = e; }
-		if (h == G->TRUE_)
+		if (h == qk::cVR_MainHand)
 		{
 			pl.set (&qfields::vr_pd_main, Ent (e));
 			// return e;
@@ -285,10 +286,10 @@ void VR_PD_Meet (Ent pl, glm::vec3 a, glm::vec3 b, float near_)
 			if (parts != 0.0f)
 			{
 				// vector hp = VRGetEntHandPos(pl, h);
-				hp = (E (pl)->handpos * float (h != G->cVR_OffHand)) + (E (pl)->offhandpos * float (h == G->cVR_OffHand));
+				hp = (E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand));
 				// d = VR_AGS_Closest(a, b, hp, hp) - VR_AGS_H_RADIUS - cvar_hget(cvarh_vr_agrunt_vol_shot_hand);
 				F (OFS_RETURN) = qc::VR_AGS_Closest (a, b, hp, hp);
-				t1 = F (OFS_RETURN) - G->VR_HEAD_MARGIN_;
+				t1 = F (OFS_RETURN) - qk::VR_AGS_H_RADIUS;
 				d = t1 - qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_hand);
 				// if(d <= near && vr_ags_s < vr_pd_s)
 				if ((d <= near_) && (G->vr_ags_s < G->vr_pd_s))
@@ -319,7 +320,7 @@ void VR_PD_Struck (glm::vec3 at)
 	if (G->vr_pd_part == 1.0f)
 	{
 		// particle2(at, '0 0 20', QVR_PARTICLE_PRESET_SPARKS, 2);
-		bi::particle2 (at, glm::vec3 (0.0f, 0.0f, 20.0f), G->AID_LAVA_NAILS_, 2.0f);
+		bi::particle2 (at, glm::vec3 (0.0f, 0.0f, 20.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 2.0f);
 	}
 	// };
 }
@@ -334,14 +335,14 @@ constexpr float pdHeftHold = 0.5f; // the share the heaviest weapon takes off (h
 float VR_PD_HoldFactor (Ent pl, float h)
 {
 	QCPP_VM ();
-	const float other = h == G->cVR_OffHand ? 1.0f : 0.0f;
-	const float wid = h == G->cVR_OffHand ? pl->weapon2 : pl->weapon;
-	const float flags = h == G->cVR_OffHand ? pl->weaponflags2 : pl->weaponflags;
+	const float other = h == qk::cVR_OffHand ? 1.0f : 0.0f;
+	const float wid = h == qk::cVR_OffHand ? pl->weapon2 : pl->weapon;
+	const float flags = h == qk::cVR_OffHand ? pl->weaponflags2 : pl->weaponflags;
 	if (wid == 0.0f)
 	{
 		return 1.0f;
 	}
-	const bool otherEmpty = (other == G->cVR_OffHand ? pl->weapon2 : pl->weapon) == 0.0f;
+	const bool otherEmpty = (other == 0.0f ? pl->weapon2 : pl->weapon) == 0.0f;
 	constexpr int bits2hAiming = 1 << 5; // QVR_VRBITS0_2H_AIMING
 	const bool supported = otherEmpty && (((int)pl->vrbits0 & bits2hAiming) != 0 || bi::weaponanygrip (pl, other) != 0.0f);
 	const float heft = qbi::max_ (0.0f, qbi::min_ (1.0f, bi::weaponheft (qc::WeaponIdToModel (wid, flags))));
@@ -409,15 +410,15 @@ void VR_PD_DisarmSound (Ent pl, float h)
 	// sound(at, at == pl ? CHAN_AUTO : CHAN_BODY, "vr/disarm_clang.wav", vol, ATTN_NORM);
 	if (at == pl.ofs ())
 	{
-		ternary_77504 = G->cVR_OffHand;
+		ternary_77504 = qk::CHAN_AUTO;
 	}
 	else
 	{
-		ternary_77504 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		ternary_77504 = qk::CHAN_BODY;
 	}
-	qc::sound (Ent (at), ternary_77504, qstr::vr_disarm_clang_wav, vol, G->TRUE_ + qvr::ownvolume::mark);
+	qc::sound (Ent (at), ternary_77504, qstr::vr_disarm_clang_wav, vol, qk::ATTN_NORM + qvr::ownvolume::mark);
 	// if(pl.flags & FL_CLIENT)
-	if ((float)((int)E (pl)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (pl)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// stuffcmd(pl, sprintf("playvol vr/disarm_sting.wav %g\n", ...));
 		bi::sprintf (qstr::playvol_vr_disarm_sting_wav_g, qvr::ownvolume::stingSent);
@@ -448,10 +449,10 @@ float VR_Player_Disarm (Ent v, float vh, Ent taker, float th, glm::vec3 dir, flo
 	int w, ternary_77512;
 	glm::vec3 v3, v4;
 	// if(!(v.flags & FL_CLIENT) || VRIsHandWeaponless(v, vh))
-	t0 = !(float)((int)E (v)->flags & (int)G->FL_CLIENT_);
+	t0 = !(float)((int)E (v)->flags & (int)qk::FL_CLIENT);
 	if (!QI (t0))
 	{
-		t8 = ((E (v)->weapon * (vh != G->cVR_OffHand)) + (E (v)->weapon2 * (vh == G->cVR_OffHand))) == 0.0f;
+		t8 = ((E (v)->weapon * (vh != 0.0f)) + (E (v)->weapon2 * (vh == 0.0f))) == 0.0f;
 	}
 	if (t0 || t8)
 	{
@@ -467,8 +468,8 @@ float VR_Player_Disarm (Ent v, float vh, Ent taker, float th, glm::vec3 dir, flo
 		// vr_wpn_dropped = world;
 		G->vr_wpn_dropped = G->world;
 		// DropWeaponInHandScaled(v, vh, VRGetEntWeapon(v, vh), VRGetEntWeaponFlags(v, vh),
-		t11 = (E (v)->weapon * (vh != G->cVR_OffHand)) + (E (v)->weapon2 * (vh == G->cVR_OffHand));
-		t14 = (E (v)->weaponflags * (vh != G->cVR_OffHand)) + (E (v)->weaponflags2 * (vh == G->cVR_OffHand));
+		t11 = (E (v)->weapon * (vh != 0.0f)) + (E (v)->weapon2 * (vh == 0.0f));
+		t14 = (E (v)->weaponflags * (vh != 0.0f)) + (E (v)->weaponflags2 * (vh == 0.0f));
 		// taker ? 0 : max(0, cvar_hget(cvarh_vr_weight_drop_velocity)));
 		if (taker)
 		{
@@ -507,9 +508,7 @@ float VR_Player_Disarm (Ent v, float vh, Ent taker, float th, glm::vec3 dir, flo
 	if (QF (w) && taker.bits ())
 	{
 		// setorigin(w, VRGetEntHandPos(taker, th));
-		bi::setorigin (Ent (w),
-		               (E (taker)->handpos * float (th != G->cVR_OffHand)) +
-		                   (E (taker)->offhandpos * float (th == G->cVR_OffHand)));
+		bi::setorigin (Ent (w), (E (taker)->handpos * float (th != 0.0f)) + (E (taker)->offhandpos * float (th == 0.0f)));
 		// w.velocity = '0 0 0';
 		Ent (w).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// w.vr_spin = '0 0 0';
@@ -521,7 +520,7 @@ float VR_Player_Disarm (Ent v, float vh, Ent taker, float th, glm::vec3 dir, flo
 		// float catching = forcegrabCatching;
 		catching = G->forcegrabCatching;
 		// forcegrabCatching = TRUE; // (taken now, however long ago the grab began)
-		G->forcegrabCatching = G->TRUE_;
+		G->forcegrabCatching = 1.0f;
 		// wpnthrow_handtouch_ent(w);
 		qc::wpnthrow_handtouch_ent (Ent (w));
 		// forcegrabCatching = catching;
@@ -560,7 +559,7 @@ float VR_Player_Disarm (Ent v, float vh, Ent taker, float th, glm::vec3 dir, flo
 	qc::VR_PD_Log (
 	    game::Str (QI (bi::sprintf (qstr::s_s_hand_g_s_s, E (v)->netname.bits (), vh, why, ternary_77512).bits ())));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_playerdisarm.qc:257
@@ -570,21 +569,21 @@ void VR_PD_Disarm (Ent pl, float h, glm::vec3 dir, float speed, game::Str why)
 	const FnFrame frame (fnum::VR_PD_Disarm);
 	float t6;
 	// if(VRIsHandWeaponless(pl, h))
-	if ((((E (pl)->weapon * (h != G->cVR_OffHand)) + (E (pl)->weapon2 * (h == G->cVR_OffHand))) == 0.0f) != 0.0f)
+	if ((((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f) != 0.0f)
 	{
 		// return;
 		return;
 	}
 	// particle2(VRGetEntHandPos(pl, h), '0 0 60', QVR_PARTICLE_PRESET_SPARKS, 12);
-	bi::particle2 ((E (pl)->handpos * float (h != G->cVR_OffHand)) + (E (pl)->offhandpos * float (h == G->cVR_OffHand)),
+	bi::particle2 ((E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand)),
 	               glm::vec3 (0.0f, 0.0f, 60.0f),
-	               G->AID_LAVA_NAILS_,
+	               qk::QVR_PARTICLE_PRESET_SPARKS,
 	               12.0f);
 	// sound(pl, CHAN_AUTO, sprintf("weapons/ric%g.wav", 1 + min(2, floor(random() * 3))), 1, ATTN_NORM);
 	F (OFS_RETURN) = qbi::floor (qbi::random () * 3.0f);
 	t6 = 1.0f + qbi::min_ (2.0f, F (OFS_RETURN));
 	bi::sprintf (qstr::weapons_ric_g_wav, t6);
-	qc::sound (pl, G->cVR_OffHand, game::Str (QI (F (OFS_RETURN))), 1.0f, G->TRUE_);
+	qc::sound (pl, qk::CHAN_AUTO, game::Str (QI (F (OFS_RETURN))), 1.0f, 1.0f);
 	// stuffcmd(pl, "bf\n"); // (a flash, as a pickup's)
 	qc::stuffcmd (pl, qstr::bf_nl);
 	// if(VR_Player_Disarm(pl, h, world, 0, dir, speed, why))
@@ -605,7 +604,7 @@ float VR_PD_PvP (Ent by)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PD_PvP);
 	// return (by.flags & FL_CLIENT) != 0;
-	return (float)((int)E (by)->flags & (int)G->FL_CLIENT_) != 0.0f;
+	return (float)((int)E (by)->flags & (int)qk::FL_CLIENT) != 0.0f;
 }
 
 // vr_playerdisarm.qc:281
@@ -625,8 +624,8 @@ void VR_PD_Jolt (Ent pl, float h, float n, glm::vec3 dir, game::Str why)
 	t0 = (n <= 0.0f) || (h < 0.0f);
 	if (!QI (t0))
 	{
-		t5 = h == G->cVR_OffHand;
-		t8 = ((E (pl)->weapon * (h != G->cVR_OffHand)) + (E (pl)->weapon2 * t5)) == 0.0f;
+		t5 = h == qk::cVR_OffHand;
+		t8 = ((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * t5)) == 0.0f;
 	}
 	if (t0 || t8)
 	{
@@ -745,9 +744,9 @@ void VR_PD_Warn (Ent pl, float h, glm::vec3 dir)
 	}
 	// sound(pl, CHAN_AUTO, "weapons/tink1.wav", ..., ATTN_NORM);
 	// (each player's own volume, applied by his client: vr/vr_ownvolume_wire.hpp)
-	qc::sound (pl, G->cVR_OffHand, qstr::weapons_tink1_wav, qvr::ownvolume::disarmSent, G->TRUE_ + qvr::ownvolume::mark);
+	qc::sound (pl, qk::CHAN_AUTO, qstr::weapons_tink1_wav, qvr::ownvolume::disarmSent, qk::ATTN_NORM + qvr::ownvolume::mark);
 	// if(pl.flags & FL_CLIENT)
-	if ((float)((int)E (pl)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (pl)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// sprint(pl, "Your grip on your weapon loosens!\n");
 		qc::sprint (pl, qstr::your_grip_on_your_weapon_loosens);
@@ -784,7 +783,7 @@ float VR_PD_NearHand (Ent pl, glm::vec3 from)
 		else
 		{
 			d = qbi::vlen (
-			    ((E (pl)->handpos * float (h != G->cVR_OffHand)) + (E (pl)->offhandpos * float (h == G->cVR_OffHand))) -
+			    ((E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand))) -
 			    from);
 			// if(best < 0 || d < bestD)
 			if ((best < 0.0f) || (d < bestD))
@@ -1000,7 +999,7 @@ float VR_PD_ProjKind (Ent e, Ent pl)
 	if (QF (t0) || QF (t1))
 	{
 		// return QVR_AGS_NAIL;
-		return G->TRUE_;
+		return qk::QVR_AGS_NAIL;
 	}
 	// if(e.touch == OgreGrenadeTouch || e.touch == ShalMissileTouch)
 	t0 = QI (E (e)->touch == G->OgreGrenadeTouch);
@@ -1023,7 +1022,7 @@ float VR_PD_ProjDamage (Ent e, float kind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PD_ProjDamage);
 	// if(e.owner.flags & FL_CLIENT)
-	if ((float)((int)E (E (e)->owner)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (E (e)->owner)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// return VR_AGS_ProjDamage(e, kind);
 		return qc::VR_AGS_ProjDamage (e, kind);
@@ -1044,7 +1043,7 @@ float VR_PD_ProjDamage (Ent e, float kind)
 		return 10.0f;
 	}
 	// if(kind == QVR_AGS_NAIL) { return 9; }
-	if (kind == G->TRUE_)
+	if (kind == qk::QVR_AGS_NAIL)
 	{
 		return 9.0f;
 	}
@@ -1181,7 +1180,7 @@ void VR_PD_Projectiles (Ent pl)
 					if (r < chance)
 					{
 						// st.vr_pd_projwon = TRUE;
-						Ent (st).set (&qfields::vr_pd_projwon, G->TRUE_);
+						Ent (st).set (&qfields::vr_pd_projwon, 1.0f);
 						// st.vr_ags_dir = e.velocity;
 						Ent (st).set (&qfields::vr_ags_dir, E (e)->velocity);
 						// st.vr_ags_acc = 0;
@@ -1239,7 +1238,7 @@ void VR_PD_Frame (Ent pl)
 			if (!(c <= 1.0f))
 				break;
 			// st = c == cVR_MainHand ? pl.vr_pd_main : pl.vr_pd_off;
-			if (c == G->TRUE_)
+			if (c == qk::cVR_MainHand)
 			{
 				ternary = E (pl)->vr_pd_main.ofs ();
 			}
@@ -1276,7 +1275,7 @@ void VR_PD_Frame (Ent pl)
 		if (!(h <= 1.0f))
 			break;
 		// st = h == cVR_MainHand ? pl.vr_pd_main : pl.vr_pd_off;
-		if (h == G->TRUE_)
+		if (h == qk::cVR_MainHand)
 		{
 			ternary_77504 = E (pl)->vr_pd_main.ofs ();
 		}
@@ -1300,7 +1299,7 @@ void VR_PD_Frame (Ent pl)
 				// float need = max(1, cvar_hget(cvarh_vr_player_disarm_jolts));
 				need = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_player_disarm_jolts));
 				// if(VRIsHandWeaponless(pl, h))
-				if ((((E (pl)->weapon * (h != G->cVR_OffHand)) + (E (pl)->weapon2 * (h == G->cVR_OffHand))) == 0.0f) != 0.0f)
+				if ((((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f) != 0.0f)
 				{
 					// st.vr_pd_jolts = 0;
 					Ent (st).set (&qfields::vr_pd_jolts, 0.0f);
@@ -1358,7 +1357,8 @@ void VR_PD_Frame (Ent pl)
 				// continue;
 				// if(VRIsHandWeaponless(pl, h))
 			}
-			else if ((((E (pl)->weapon * (h != G->cVR_OffHand)) + (E (pl)->weapon2 * (h == G->cVR_OffHand))) == 0.0f) != 0.0f)
+			else if ((((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f) !=
+			         0.0f)
 			{
 				// st.vr_ags_pend = FALSE;
 				Ent (st).set (&qfields::vr_ags_pend, 0.0f);
@@ -1436,8 +1436,8 @@ void VR_PD_Blow (Ent pl, Ent by, float h, float damage, float gap, float line, f
 		t0 = h >= 0.0f;
 		if (QI (t0))
 		{
-			t6 = E (pl)->weapon2 * (h == G->cVR_OffHand);
-			t5 = !(((E (pl)->weapon * (h != G->cVR_OffHand)) + t6) == 0.0f);
+			t6 = E (pl)->weapon2 * (h == qk::cVR_OffHand);
+			t5 = !(((E (pl)->weapon * (h != qk::cVR_OffHand)) + t6) == 0.0f);
 		}
 		t0 = t0 && t5;
 		if (t0 && (gap <= reach))
@@ -1451,7 +1451,7 @@ void VR_PD_Blow (Ent pl, Ent by, float h, float damage, float gap, float line, f
 			{
 				ternary = 1.0f;
 			}
-			v4 = (E (pl)->handpos * float (h != G->cVR_OffHand)) + (E (pl)->offhandpos * float (h == G->cVR_OffHand));
+			v4 = (E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand));
 			v3 = v4 - E (by)->origin;
 			// by.classname, heavy ? "heavy " : "", damage));
 			if (heavy != 0.0f)
@@ -1495,7 +1495,7 @@ void VR_PD_Blow (Ent pl, Ent by, float h, float damage, float gap, float line, f
 			return;
 		}
 		// VR_PD_Jolt(pl, nh, 1, VRGetEntHandPos(pl, nh) - by.origin, sprintf("%s's %s of %g on your body", by.classname,
-		v7 = (E (pl)->handpos * float (nh != G->cVR_OffHand)) + (E (pl)->offhandpos * float (nh == G->cVR_OffHand));
+		v7 = (E (pl)->handpos * float (nh != 0.0f)) + (E (pl)->offhandpos * float (nh == 0.0f));
 		v6 = v7 - E (by)->origin;
 		// fist ? "fist" : "heavy blow", damage));
 		if (fist != 0.0f)
@@ -1515,7 +1515,7 @@ void VR_PD_Blow (Ent pl, Ent by, float h, float damage, float gap, float line, f
 	t6 = h < 0.0f;
 	if (!QI (t6))
 	{
-		t15 = ((E (pl)->weapon * (h != G->cVR_OffHand)) + (E (pl)->weapon2 * (h == G->cVR_OffHand))) == 0.0f;
+		t15 = ((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f;
 	}
 	t13 = gap > reach;
 	if (((t6 || t15) || t13) || damage < qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_damage))
@@ -1537,7 +1537,7 @@ void VR_PD_Blow (Ent pl, Ent by, float h, float damage, float gap, float line, f
 	if (r < chance)
 	{
 		// VR_PD_Disarm(pl, h, VRGetEntHandPos(pl, h) - by.origin, 150, sprintf("a blow of %g", damage));
-		v10 = (E (pl)->handpos * float (h != G->cVR_OffHand)) + (E (pl)->offhandpos * float (h == G->cVR_OffHand));
+		v10 = (E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand));
 		v9 = v10 - E (by)->origin;
 		bi::sprintf (qstr::a_blow_of_g, damage);
 		qc::VR_PD_Disarm (pl, h, v9, 150.0f, game::Str (QI (F (OFS_RETURN))));

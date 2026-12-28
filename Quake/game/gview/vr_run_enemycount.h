@@ -23,22 +23,9 @@ struct qgv_vr_run_enemycount
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[14];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[1];
-	float CONTENT_WATER_; // 650
-	float CONTENT_SLIME_; // 651
-	float CONTENT_LAVA_; // 652
-	float CONTENT_SKY_; // 653
-	int _654[2739];
+	int _634[2759];
 	float cvarh_vr_run_enemycount; // 3393
 	int _3394[10798];
 	float vr_run_ec_spawnsolid; // 14192

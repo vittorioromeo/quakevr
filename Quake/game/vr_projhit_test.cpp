@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/ad_ai.h"
 #include "decls/combat.h"
@@ -85,17 +86,17 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 			// float t = xKind == 6 ? ad_CT_PROJ_BOLT1 : (xKind == 8 ? ad_CT_PROJ_NG : ad_CT_PROJ_LASER);
 			if (xKind == 6.0f)
 			{
-				ternary = G->ad_CT_PROJ_BOLT1;
+				ternary = qk::ad_CT_PROJ_BOLT1;
 			}
 			else
 			{
 				if (xKind == 8.0f)
 				{
-					ternary_77510 = G->ad_CT_PROJ_NG;
+					ternary_77510 = qk::ad_CT_PROJ_NG;
 				}
 				else
 				{
-					ternary_77510 = G->ad_CT_PROJ_LASER;
+					ternary_77510 = qk::ad_CT_PROJ_LASER;
 				}
 				ternary = ternary_77510;
 			}
@@ -122,7 +123,7 @@ Ent VR_ProjTest_Launch (Ent self, float xKind, glm::vec3 from, glm::vec3 dir)
 			{
 				case 7:
 					// ad_launch_plasma(from, dir, ad_CT_MONARMYPLASMA, speed); // (the plasma soldier's dropped rifle's: VR_ADGun_FirePlasma)
-					qc::ad_launch_plasma (self, from, dir, G->ad_CT_MONARMYPLASMA, speed);
+					qc::ad_launch_plasma (self, from, dir, qk::ad_CT_MONARMYPLASMA, speed);
 					// m = ad_newmis;
 					m = G->ad_newmis.ofs ();
 					// m.touch = VR_ADGun_PlasmaTouch;
@@ -229,7 +230,7 @@ float VR_ProjTest_Way (Ent g_, glm::vec3 xAt, float xPart, float xDist, Ent p)
 					// vr_projtest_dir = flight;
 					G->vr_projtest_dir = flight;
 					// return TRUE;
-					return G->TRUE_;
+					return 1.0f;
 				}
 				// }
 			}
@@ -409,7 +410,7 @@ void AD_ProjHitTest (float, Ent p)
 	// setsize(g, '-16 -16 -24', '16 16 32');
 	bi::setsize (Ent (g_), glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// g.flags = g.flags | FL_MONSTER | FL_ONGROUND;
-	Ent (g_).set (&qfields::flags, (float)((int)(float)((int)E (g_)->flags | (int)G->FL_MONSTER_) | (int)G->FL_ONGROUND_));
+	Ent (g_).set (&qfields::flags, (float)((int)(float)((int)E (g_)->flags | (int)qk::FL_MONSTER) | (int)qk::FL_ONGROUND));
 	// g.angles = '0 0 0';
 	Ent (g_).set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// g.frame = 0;
@@ -417,9 +418,9 @@ void AD_ProjHitTest (float, Ent p)
 	// g.solid = SOLID_SLIDEBOX;
 	Ent (g_).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// g.movetype = MOVETYPE_STEP;
-	Ent (g_).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// g.takedamage = DAMAGE_AIM;
-	Ent (g_).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	Ent (g_).set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// g.nextthink2 = 0;
 	Ent (g_).set (&qfields::nextthink2, 0.0f);
 	// g.think2 = SUB_Null;

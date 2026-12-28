@@ -16,103 +16,21 @@ struct qgv_ad_ad_breakable
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[9];
-	float CONTENT_SOLID_; // 649
-	int _650[3];
-	float CONTENT_SKY_; // 653
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[13];
-	float IID_LAVA_SUPER_NAILGUN_; // 670
-	int _671[1];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[1];
-	float IID_MULTI_ROCKET_; // 674
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[9];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	float VR_GRAB_AMMO_POUCH_; // 688
-	float QVR_PARTICLE_PRESET_CONTACTSPARKS_; // 689
-	float QVR_PARTICLE_PRESET_BATTERYSMOKE_; // 690
-	int _691[1];
-	float VR_MELEE_JUMP_; // 692
-	float MGP_POISE_; // 693
-	float VR_GUARD_NEAR_; // 694
-	int _695[9];
-	float IID_ANTIGRAV_; // 704
-	float IID_EARTHQUAKE_; // 705
-	float IID_V_SPHERE_; // 706
-	float QVR_DECAL_MELEEMARK_; // 707
-	float QVR_GORE_SMASH_; // 708
-	int _709[5];
-	float MG3_BASE_HEALTH_; // 714
-	float ad_BMODTYPE_BRICK2; // 715
-	float VR_DUMMY_TYPES_; // 716
-	float MG3_DEMON_DEATH9_; // 717
-	float MG3_HKNIGHT_DEATHB1_; // 718
-	float ad_BMODTYPE_BRICK6; // 719
-	float AR_NAV_NEAR_; // 720
-	float ad_BMODTYPE_BRICK8; // 721
-	int _722[2];
-	float VR_MELEE_TIPJUMP_; // 724
-	float IID_LAST_; // 725
-	int _726[4821];
-	float VR_BURN_ON_YOU_; // 5547
-	int _5548[2650];
-	float VR_GREN_BOUNCE_; // 8198
-	int _8199[8992];
-	float VR_EF_HEALTH_; // 17191
-	int _17192[6702];
+	int _634[23260];
 	game::Ent ad_newmis; // 23894
 	game::Ent ad_activator; // 23895
 	int _23896[4];
 	float ad_developer; // 23900
 	int _23901[123];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[661];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[137];
+	int _24025[799];
 	int ad_SOUND_EMPTY; // 24824
 	int ad_MODEL_EMPTY; // 24825
 	int _24826[17];
 	int ad_SOUND_REXP3; // 24843
-	int _24844[237];
-	float ad_CG_TEMPENT; // 25081
-	float ad_CG_BREAKABLE; // 25082
-	int _25083[24];
-	float ad_CT_TEMPTRIG; // 25107
-	int _25108[232];
-	float ad_CT_FUNCBREAK; // 25340
-	float ad_CT_FUNCBREAKWALL; // 25341
-	float ad_CT_FUNCBREAKMDL; // 25342
-	float ad_CT_FUNCBREAKSPN; // 25343
-	float ad_CT_FUNCBREAKOBJ; // 25344
-	int _25345[47];
-	float ad_CT_TRIGMONBREAK; // 25392
-	int _25393[50];
+	int _24844[599];
 	game::Fn ad_SUB_Null_pain; // 25443
 	int _25444[40];
 	game::Fn ad_model_fade; // 25484

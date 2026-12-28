@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -104,7 +105,7 @@ void VR_DVT_Frame ()
 		// cvar_set("vr_debug_disarm", "2");
 		bi::cvar_set (qstr::vr_debug_disarm, qstr::n2);
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// vr_dvt_home = p.origin;
 		G->vr_dvt_home = E (p)->origin;
 		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 60);
@@ -280,7 +281,7 @@ void VR_DVT_Frame ()
 			// VR_AGS_Shot(p, from, mid + normalize(mid - from) * 16, normalize(mid - from), 1, QVR_AGS_PELLET);
 			v0 = qbi::normalize (mid - from) * 16.0f;
 			v0 = mid + v0;
-			qc::VR_AGS_Shot (Ent (p), from, v0, qbi::normalize (mid - from), 1.0f, G->cVR_OffHand);
+			qc::VR_AGS_Shot (Ent (p), from, v0, qbi::normalize (mid - from), 1.0f, qk::QVR_AGS_PELLET);
 			// VR_AGT_Check("disarmviz: a pellet through its weapon counted", vr_ags_hits_w + vr_ags_hits_h > n);
 			qc::VR_AGT_Check (qstr::disarmviz_a_pellet_through_its_weapon,
 			                  float ((G->vr_ags_hits_w + G->vr_ags_hits_h) > n));
@@ -314,7 +315,7 @@ void VR_DVT_Frame ()
 	// cvar_set("vr_debug_disarm", ftos(vr_dvt_was));
 	bi::cvar_set (qstr::vr_debug_disarm, Str (QI (bi::ftos (G->vr_dvt_was).bits ())));
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 	Ent (p).set (&qfields::flags, t0);
 	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;

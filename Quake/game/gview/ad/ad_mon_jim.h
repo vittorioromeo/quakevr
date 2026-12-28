@@ -15,50 +15,20 @@ struct qgv_ad_ad_mon_jim
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[3];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[5767];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[68];
-	float VR_MELEE_WRIST_SWING_; // 6475
-	int _6476[17422];
+	int _634[23264];
 	float ad_skill; // 23898
 	int _23899[125];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[655];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[65];
-	float ad_SPEED_ARMYROCKPROJ; // 24746
-	int _24747[77];
+	int _24025[799];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[22];
 	int ad_SOUND_LASER_FIRE; // 24847
 	int ad_SOUND_LASER_HIT; // 24848
 	int _24849[67];
 	int ad_MODEL_PROJ_LASER; // 24916
-	int _24917[173];
-	float ad_CG_ROBOT; // 25090
-	int _25091[100];
-	float ad_CT_MONJIM; // 25191
-	float ad_CT_MONJIMROCKET; // 25192
-	int _25193[27];
-	float ad_CT_PROJ_LASER; // 25220
-	int _25221[19];
-	float ad_CT_PROJ_JIM2; // 25240
-	int _25241[1388];
+	int _24917[1712];
 	game::Fn ad_JimCheckAttack; // 26629
 	int _26630[6453];
 	game::Fn ad_jim_stand1; // 33083

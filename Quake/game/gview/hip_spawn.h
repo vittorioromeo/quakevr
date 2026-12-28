@@ -15,15 +15,9 @@ struct qgv_hip_spawn
 	float deathmatch; // 35
 	int _36[4];
 	float total_monsters; // 40
-	int _41[579];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[42];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[15870];
 	game::Fn monster_shambler; // 16551

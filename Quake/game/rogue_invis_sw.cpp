@@ -1,6 +1,7 @@
 // rogue_invis_sw.cpp -- the game code of QuakeC's rogue_invis_sw.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -205,14 +206,14 @@ void monster_sword (Ent self)
 	if (QI (t0))
 	{
 		// VR_ADMelee_Ensure(VR_ADMELEE_PHANTOM); // (the sword it falls as: made and precached now)
-		qc::VR_ADMelee_Ensure (G->AID_PLASMA_);
+		qc::VR_ADMelee_Ensure (qk::VR_ADMELEE_PHANTOM);
 	}
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/sword.mdl");
 	bi::setmodel (self, qstr::progs_sword_mdl);
 	// setsize(self, '-16 -16 -24', '16 16 40');
@@ -249,7 +250,7 @@ static constexpr game::Frame frames_rogue_invis_sw[] = {
 	{fnum::sword_stand1, 0, fnum::sword_stand1, [] (Ent) { qc::ai_stand (); }}, // $stand1
 
 	// rogue_invis_sw.qc:67
-	{fnum::sword_run1, 1, fnum::sword_run2, [] (Ent self) { QCPP_VM (); self.set (&qfields::effects, G->FL_CLIENT_); qc::ai_run (14.0f); }}, // $runb1
+	{fnum::sword_run1, 1, fnum::sword_run2, [] (Ent self) { self.set (&qfields::effects, qk::EF_DIMLIGHT); qc::ai_run (14.0f); }}, // $runb1
 	{fnum::sword_run2, 2, fnum::sword_run3, [] (Ent) { qc::ai_run (14.0f); }}, // $runb2
 	{fnum::sword_run3, 3, fnum::sword_run4, [] (Ent) { qc::ai_run (14.0f); }}, // $runb3
 	{fnum::sword_run4, 4, fnum::sword_run5, [] (Ent) { qc::ai_run (14.0f); }}, // $runb4
@@ -277,7 +278,7 @@ static constexpr game::Frame frames_rogue_invis_sw[] = {
 	{fnum::sword_die4, 22, fnum::sword_die5}, // $death4
 	{fnum::sword_die5, 23, fnum::sword_die6}, // $death5
 	{fnum::sword_die6, 24, fnum::sword_die7}, // $death6
-	{fnum::sword_die7, 25, fnum::sword_die8, [] (Ent self) { QCPP_VM (); qc::sound (self, 1.0f, qstr::player_axhit2_wav, 0.5f, G->TRUE_); }}, // $death7
+	{fnum::sword_die7, 25, fnum::sword_die8, [] (Ent self) { qc::sound (self, 1.0f, qstr::player_axhit2_wav, 0.5f, qk::ATTN_NORM); }}, // $death7
 	{fnum::sword_die8, 26, fnum::sword_die9}, // $death8
 	{fnum::sword_die9, 27, fnum::sword_die10}, // $death9
 	{fnum::sword_die10, 28, fnum::sword_die10}, // $death10
@@ -289,7 +290,7 @@ static constexpr game::Frame frames_rogue_invis_sw[] = {
 	{fnum::sword_dieb4, 32, fnum::sword_dieb5}, // $deathb4
 	{fnum::sword_dieb5, 33, fnum::sword_dieb6}, // $deathb5
 	{fnum::sword_dieb6, 34, fnum::sword_dieb7}, // $deathb6
-	{fnum::sword_dieb7, 35, fnum::sword_dieb8, [] (Ent self) { QCPP_VM (); qc::sound (self, 1.0f, qstr::player_axhit2_wav, 0.5f, G->TRUE_); }}, // $deathb7
+	{fnum::sword_dieb7, 35, fnum::sword_dieb8, [] (Ent self) { qc::sound (self, 1.0f, qstr::player_axhit2_wav, 0.5f, qk::ATTN_NORM); }}, // $deathb7
 	{fnum::sword_dieb8, 36, fnum::sword_dieb9}, // $deathb8
 	{fnum::sword_dieb9, 37, fnum::sword_dieb10}, // $deathb9
 	{fnum::sword_dieb10, 38, fnum::sword_dieb11}, // $deathb10

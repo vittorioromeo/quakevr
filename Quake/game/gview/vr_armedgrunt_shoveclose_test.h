@@ -11,15 +11,7 @@ struct qgv_vr_armedgrunt_shoveclose_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[555];
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[1];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[1];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[1138];
+	int _62[1700];
 	float cvarh_vr_agrunt_shove_close; // 1762
 	int _1763[34983];
 	float vr_ag_rmin; // 36746

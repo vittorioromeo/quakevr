@@ -17,20 +17,9 @@ struct qgv_vr_mg_world
 	float trace_startsolid; // 69
 	int _70[8];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[11];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[38];
-	float SVC_TEMPENTITY_; // 675
-	int _676[4];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

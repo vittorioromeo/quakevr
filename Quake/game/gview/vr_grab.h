@@ -9,15 +9,7 @@ struct qgv_vr_grab
 {
 	int _0[30];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[59];
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[9];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[1461];
+	int _31[2119];
 	float cvarh_vr_debug_grab; // 2150
 	int _2151[1849];
 	game::Ent vr_grab_ent; // 4000

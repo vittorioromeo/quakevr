@@ -15,21 +15,7 @@ struct qgv_ad_ad_func_doorsecret
 	int _32[30];
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[1];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[11];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[7507];
-	float VR_BAT_MIN_SPEED_; // 8144
-	int _8145[15748];
+	int _68[23825];
 	game::Str ad_string_null; // 23893
 	int _23894[130];
 	game::Fn ad_SUB_Null; // 24024
@@ -37,9 +23,7 @@ struct qgv_ad_ad_func_doorsecret
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[16];
 	int ad_SOUND_TALK; // 24841
-	int _24842[484];
-	float ad_CT_FUNCSECDOOR; // 25326
-	int _25327[165];
+	int _24842[650];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[1958];
 	game::Fn ad_func_door_secret_touch; // 27451

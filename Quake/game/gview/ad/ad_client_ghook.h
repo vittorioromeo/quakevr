@@ -22,70 +22,15 @@ struct qgv_ad_ad_client_ghook
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[1];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[6];
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	int _645[9];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	int _676[1];
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[26];
-	float IID_ANTIGRAV_; // 704
-	int _705[9];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[22];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[3500];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[548];
-	float VR_LEAN_RANGE_; // 4787
-	int _4788[1515];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[176];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[4];
-	float VR_SLAP_RADIAL_; // 6485
-	int _6486[730];
-	float VR_MELEE_FREE_GRIP_; // 7216
-	int _7217[2145];
-	float VR_WALLTORCH_KNOCK_SPEED_; // 9362
-	int _9363[1892];
-	float VR_ESHOVE_DECEL_; // 11255
-	int _11256[8495];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4148];
+	int _634[23266];
 	float ad_developer; // 23900
 	int _23901[123];
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[37];
 	float ad_engine; // 24062
-	int _24063[623];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[123];
-	float ad_MONAI_CHARGEDGARDQ2; // 24810
-	int _24811[15];
+	int _24063[763];
 	int ad_MODEL_BROKEN; // 24826
 	int _24827[8];
 	int ad_SOUND_PLAYER_JUMP; // 24835
@@ -95,11 +40,7 @@ struct qgv_ad_ad_client_ghook
 	int ad_MODEL_PROJ_GHOOK; // 24871
 	int _24872[131];
 	int ad_SOUND_GHOOKFIRE; // 25003
-	int _25004[89];
-	float ad_CG_STONE; // 25093
-	int _25094[245];
-	float ad_CT_FUNCHOOK; // 25339
-	int _25340[152];
+	int _25004[488];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[467];
 	int ad_SOUND_AXE_FLESH; // 25960
@@ -107,10 +48,7 @@ struct qgv_ad_ad_client_ghook
 	int ad_SOUND_AXE_STONE; // 25963
 	int _25964[803];
 	int ad_GHC_SEARCHSTR; // 26767
-	glm::vec3 ad_GHC_LINECHAIN; // 26768
-	glm::vec3 ad_GHC_JUMPCHAIN; // 26771
-	glm::vec3 ad_GHC_BOOSTCHAIN; // 26774
-	glm::vec3 ad_GNC_MOVEMONS; // 26777
+	int _26768[12];
 	game::Fn ad_GrappleHook_Touch; // 26780
 	int _26781[8];
 	game::Fn ad_GrappleHook_ResetNoParm; // 26789

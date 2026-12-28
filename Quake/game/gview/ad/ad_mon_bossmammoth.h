@@ -21,76 +21,9 @@ struct qgv_ad_ad_mon_bossmammoth
 	int _68[2];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[5];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[3];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[6];
-	float CONTENT_WATER_; // 650
-	float CONTENT_SLIME_; // 651
-	int _652[2];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[13];
-	float IID_LAVA_SUPER_NAILGUN_; // 670
-	int _671[1];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[2];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[11];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[1];
-	float QVR_PARTICLE_PRESET_BATTERYSMOKE_; // 690
-	int _691[1];
-	float VR_MELEE_JUMP_; // 692
-	float MGP_POISE_; // 693
-	int _694[1];
-	float IID_NAILS_; // 695
-	float IID_ROCKETS_; // 696
-	float IID_CELLS_; // 697
-	int _698[1];
-	float ad_RND_OFFSET; // 699
-	float IID_LAVA_NAILS_; // 700
-	int _701[3];
-	float IID_ANTIGRAV_; // 704
-	float IID_EARTHQUAKE_; // 705
-	int _706[3];
-	float MG3_DEMON_DEATH1_; // 709
-	int _710[4];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[22];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[4434];
-	float VR_SHOVE_FRICTION_; // 5172
-	int _5173[3036];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[1154];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[6831];
-	float VR_WZ_REACH_; // 16196
-	int _16197[3554];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[1008];
-	float VR_BUZZ_FLING_; // 20760
-	int _20761[3133];
+	int _634[23260];
 	game::Ent ad_newmis; // 23894
 	int _23895[3];
 	float ad_skill; // 23898
@@ -106,14 +39,7 @@ struct qgv_ad_ad_mon_bossmammoth
 	float ad_ext_dppart; // 24065
 	int _24066[130];
 	float ad_cinematic_running; // 24196
-	int _24197[483];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[5];
-	float ad_LARGE_TIMER; // 24686
-	float ad_MEGADEATH; // 24687
-	int _24688[59];
-	float ad_SPEED_DGQFB; // 24747
-	int _24748[78];
+	int _24197[629];
 	int ad_MODEL_BROKEN; // 24826
 	int _24827[20];
 	int ad_SOUND_LASER_FIRE; // 24847
@@ -127,28 +53,9 @@ struct qgv_ad_ad_mon_bossmammoth
 	int ad_MODEL_PROJ_PLASMA; // 24920
 	int _24921[47];
 	int ad_SBURST_SMOKE; // 24968
-	int _24969[112];
-	float ad_CG_TEMPENT; // 25081
-	int _25082[8];
-	float ad_CG_ROBOT; // 25090
-	int _25091[12];
-	float ad_CT_TETHERENT; // 25103
-	int _25104[48];
-	float ad_CT_MONMAMMOTH; // 25152
-	int _25153[67];
-	float ad_CT_PROJ_LASER; // 25220
-	float ad_CT_PROJ_RICLASER; // 25221
-	int _25222[4];
-	float ad_CT_PROJ_GLMON; // 25226
-	int _25227[33];
-	float ad_CT_PROJ_MAMMOTH; // 25260
-	int _25261[182];
+	int _24969[474];
 	game::Fn ad_SUB_Null_pain; // 25443
-	int _25444[1489];
-	float ad_BBOX_CUSTOM; // 26933
-	int _26934[7995];
-	float ad_MM_FEETVERT; // 34929
-	int _34930[9];
+	int _25444[9495];
 	game::Fn ad_mammothshield_update; // 34939
 	int _34940[4];
 	game::Fn ad_mammoth_smoke_think; // 34944

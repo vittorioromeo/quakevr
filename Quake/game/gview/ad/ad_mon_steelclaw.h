@@ -14,33 +14,11 @@ struct qgv_ad_ad_mon_steelclaw
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[5];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[14];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[23];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[51];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[12];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[5565];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[17720];
+	int _634[23390];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[1069];
-	float ad_CG_SPIDER; // 25094
-	int _25095[63];
-	float ad_CT_MONSTEELCLAW; // 25158
-	int _25159[1496];
+	int _24025[2630];
 	game::Fn ad_SteelclawCheckAttack; // 26655
 	int _26656[7170];
 	game::Fn ad_steelc_idle1; // 33826

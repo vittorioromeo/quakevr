@@ -1,6 +1,7 @@
 // buttons.cpp -- the game code of QuakeC's buttons.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "console.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "vr/vr_hubchoice.hpp"
@@ -352,7 +353,7 @@ void button_done (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::button_done);
 	// self.state = STATE_BOTTOM;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// };
 }
 
@@ -369,7 +370,7 @@ void button_return (Ent self)
 	// porg_z = self.absmin_z + ((self.absmax_z - self.absmin_z) / 2);
 	porg.z = self->absmin.z + ((self->absmax.z - self->absmin.z) / 2.0f);
 	// particle2(porg, '0 0 0', QVR_PARTICLE_PRESET_SPARKS, 64);
-	bi::particle2 (porg, glm::vec3 (0.0f, 0.0f, 0.0f), G->AID_LAVA_NAILS_, 64.0f);
+	bi::particle2 (porg, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 64.0f);
 	// self.state = STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// SUB_CalcMove (self.pos1, self.speed, button_done);
@@ -380,7 +381,7 @@ void button_return (Ent self)
 	if (self->health != 0.0f)
 	{
 		// self.takedamage = DAMAGE_YES;    // can be shot again
-		self.set (&qfields::takedamage, G->TRUE_);
+		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	}
 	// };
 }
@@ -505,7 +506,7 @@ void button_fire (Ent self)
 	t0 = self->buttonEffect == 3.0f;
 	if (QI (t0))
 	{
-		t1 = QI (!(float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_));
+		t1 = QI (!(float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT));
 	}
 	if (t0 && QF (t1))
 	{
@@ -537,15 +538,15 @@ void button_fire (Ent self)
 		return;
 	}
 	// if(self.state == STATE_UP || self.state == STATE_TOP || self.state == STATE_DISABLED)
-	t0 = self->state == G->VR_ATT_DAGGER_;
+	t0 = self->state == qk::STATE_UP;
 	if (!QI (t0))
 	{
-		t1 = QI (self->state == G->cVR_OffHand);
+		t1 = QI (self->state == qk::STATE_TOP);
 	}
 	t0 = t0 || QF (t1);
 	if (!QI (t0))
 	{
-		t1 = QI (self->state == G->AID_LAVA_NAILS_);
+		t1 = QI (self->state == qk::STATE_DISABLED);
 	}
 	if (t0 || QF (t1))
 	{
@@ -595,7 +596,7 @@ void button_fire (Ent self)
 			// float h = VRGetTouchingHand(self.enemy);
 			h = qc::VRGetTouchingHand (self->enemy);
 			// vector hp = h == cVR_OffHand ? self.enemy.offhandpos : self.enemy.handpos;
-			if (h == G->cVR_OffHand)
+			if (h == qk::cVR_OffHand)
 			{
 				ternary_77504 = E (self->enemy)->offhandpos;
 			}
@@ -620,7 +621,7 @@ void button_fire (Ent self)
 	// particle2(realorigin(self), '0 0 0', QVR_PARTICLE_PRESET_SPARKS, 64);
 	QSETV (OFS_PARM0, qc::realorigin (self));
 	QSETV (OFS_PARM1, glm::vec3 (0.0f, 0.0f, 0.0f));
-	F (OFS_PARM2) = G->AID_LAVA_NAILS_;
+	F (OFS_PARM2) = qk::QVR_PARTICLE_PRESET_SPARKS;
 	F (OFS_PARM3) = 64.0f;
 	QCPP_BUILTIN (176735, 4, 67); // particle2
 	// if(MG_WorldCampaign() && self.items) {
@@ -628,7 +629,7 @@ void button_fire (Ent self)
 	if (t0 && self->items)
 	{
 		// sound(self, CHAN_ITEM, self.noise4, 1, ATTN_NORM);
-		qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise4, 1.0f, G->TRUE_);
+		qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, self->noise4, 1.0f, qk::ATTN_NORM);
 		// if(MGH_Active()) MGH_horde_key_spend(self.items);
 		t0 = qc::MGH_Active () != 0.0f;
 		if (QI (t0))
@@ -642,9 +643,9 @@ void button_fire (Ent self)
 		}
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	}
-	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// self.state = STATE_UP;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::STATE_UP);
 	// SUB_CalcMove(self.pos2, self.speed, button_wait);
 	qc::SUB_CalcMove (self, self->pos2, self->speed, G->button_wait);
 	// if(self.buttonEffect == 1) // Test
@@ -706,12 +707,12 @@ void button_touch ()
 		return;
 	}
 	// if(self.state == STATE_UP || self.state == STATE_TOP || self.state == STATE_DISABLED)
-	t0 = self->state == G->VR_ATT_DAGGER_;
+	t0 = self->state == qk::STATE_UP;
 	if (!QI (t0))
 	{
-		t1 = self->state == G->cVR_OffHand;
+		t1 = self->state == qk::STATE_TOP;
 	}
-	if ((t0 || t1) || self->state == G->AID_LAVA_NAILS_)
+	if ((t0 || t1) || self->state == qk::STATE_DISABLED)
 	{
 		// vr_button_how = NULLSTR;
 		G->vr_button_how = game::Str (QI (0.0f));
@@ -826,7 +827,7 @@ void VR_Buttons_List ()
 	}
 	// }
 	// vr_buttons_listed = TRUE;
-	G->vr_buttons_listed = G->TRUE_;
+	G->vr_buttons_listed = 1.0f;
 	// };
 }
 
@@ -906,7 +907,7 @@ float VR_Button_Pressable (Ent xButton)
 		return 0.0f;
 	}
 	// return xButton.solid == SOLID_BSP && xButton.vr_wpntouch == button_wpntouch && xButton.state != STATE_UP &&
-	t0 = E (xButton)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	t0 = E (xButton)->solid == qk::SOLID_BSP;
 	if (QI (t0))
 	{
 		t1 = QI (E (xButton)->vr_wpntouch == G->button_wpntouch);
@@ -914,18 +915,18 @@ float VR_Button_Pressable (Ent xButton)
 	t0 = t0 && QF (t1);
 	if (QI (t0))
 	{
-		t1 = QI (E (xButton)->state != G->VR_ATT_DAGGER_);
+		t1 = QI (E (xButton)->state != qk::STATE_UP);
 	}
 	t0 = t0 && QF (t1);
 	if (QI (t0))
 	{
 		// xButton.state != STATE_TOP && xButton.state != STATE_DISABLED;
-		t1 = QI (E (xButton)->state != G->cVR_OffHand);
+		t1 = QI (E (xButton)->state != qk::STATE_TOP);
 	}
 	t0 = t0 && QF (t1);
 	if (QI (t0))
 	{
-		t1 = QI (E (xButton)->state != G->AID_LAVA_NAILS_);
+		t1 = QI (E (xButton)->state != qk::STATE_DISABLED);
 	}
 	return t0 && QF (t1);
 }
@@ -991,7 +992,7 @@ void VR_Buttons_PropFrame (Ent xPlayer, float xHand)
 	t0 = held == G->world.ofs ();
 	if (!QI (t0))
 	{
-		t7 = xHand == G->cVR_OffHand;
+		t7 = xHand == qk::cVR_OffHand;
 		if (QI (t7))
 		{
 			t8 = QI (held == E (xPlayer)->mainhand_held.ofs ());
@@ -1116,7 +1117,7 @@ void VR_Buttons_WeaponFrame ()
 	t0 = G->vr_buttons == G->world;
 	if (!QI (t0))
 	{
-		t4 = !(!(!(float)((int)self->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_)));
+		t4 = !(!(!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED)));
 	}
 	if (t0 || t4)
 	{
@@ -1318,15 +1319,15 @@ float VR_Button_Thrown (Ent xThing)
 	t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
-		t1 = E (xThing)->movetype == G->QVR_HS_RIGHT_UPPER_HOLSTER_;
+		t1 = E (xThing)->movetype == qk::MOVETYPE_FLYMISSILE;
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
 		// xThing.movetype == MOVETYPE_BOUNCEMISSILE || xThing.movetype == MOVETYPE_FLY)
-		t1 = E (xThing)->movetype == G->IID_WETSUIT_;
+		t1 = E (xThing)->movetype == qk::MOVETYPE_BOUNCEMISSILE;
 	}
-	if ((t0 || t1) || E (xThing)->movetype == G->AID_LAVA_NAILS_)
+	if ((t0 || t1) || E (xThing)->movetype == qk::MOVETYPE_FLY)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1354,20 +1355,20 @@ float VR_Button_PressedBy (Ent self, Ent xThing)
 	t0 = !qbi::cvar_hget (G->cvarh_vr_monsters_press_buttons);
 	if (!QI (t0))
 	{
-		t1 = (float)((int)E (xThing)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (xThing)->flags & (int)qk::FL_CLIENT);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = self->state == G->VR_ATT_DAGGER_;
+		t1 = self->state == qk::STATE_UP;
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
 		// self.state == STATE_TOP || self.state == STATE_DISABLED)
-		t1 = self->state == G->cVR_OffHand;
+		t1 = self->state == qk::STATE_TOP;
 	}
-	if ((t0 || t1) || self->state == G->AID_LAVA_NAILS_)
+	if ((t0 || t1) || self->state == qk::STATE_DISABLED)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -1381,7 +1382,7 @@ float VR_Button_PressedBy (Ent self, Ent xThing)
 		return 0.0f;
 	}
 	// float monster = (xThing.flags & FL_MONSTER) && xThing.health > 0;
-	t0 = (float)((int)E (xThing)->flags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E (xThing)->flags & (int)qk::FL_MONSTER);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -1418,7 +1419,7 @@ float VR_Button_PressedBy (Ent self, Ent xThing)
 	// button_fire();
 	qc::button_fire (self);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // buttons.qc:459
@@ -1471,18 +1472,18 @@ void button_touch_any ()
 	t0 = QI (speed < qbi::cvar_hget (G->cvarh_vr_button_throw_speed));
 	if (!t0)
 	{
-		t2 = self->state == G->VR_ATT_DAGGER_;
+		t2 = self->state == qk::STATE_UP;
 	}
 	t0 = QI (QF (t0) || t2);
 	if (!t0)
 	{
-		t2 = self->state == G->cVR_OffHand;
+		t2 = self->state == qk::STATE_TOP;
 	}
 	t0 = QI (QF (t0) || t2);
 	if (!t0)
 	{
 		// self.state == STATE_DISABLED)
-		t2 = self->state == G->AID_LAVA_NAILS_;
+		t2 = self->state == qk::STATE_DISABLED;
 	}
 	if (QF (t0) || t2)
 	{
@@ -1492,13 +1493,13 @@ void button_touch_any ()
 	// entity who = other;
 	who = G->other.ofs ();
 	// if(other.owner.flags & FL_CLIENT)
-	if ((float)((int)E (E (G->other)->owner)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (E (G->other)->owner)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// who = other.owner;
 		who = E (G->other)->owner.ofs ();
 		// else if(other.carry_letgo.flags & FL_CLIENT)
 	}
-	else if ((float)((int)E (E (G->other)->carry_letgo)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	else if ((float)((int)E (E (G->other)->carry_letgo)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// who = other.carry_letgo;
 		who = E (G->other)->carry_letgo.ofs ();
@@ -1633,9 +1634,9 @@ void func_button (Ent self)
 	// SetMovedir();
 	qc::SetMovedir (self);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// VR_PrecacheOwnModel();
 	qc::VR_PrecacheOwnModel (self);
 	// setmodel(self, self.model);
@@ -1652,7 +1653,7 @@ void func_button (Ent self)
 		// self.th_die = button_killed;
 		self.set (&qfields::th_die, G->button_killed);
 		// self.takedamage = DAMAGE_YES;
-		self.set (&qfields::takedamage, G->TRUE_);
+		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// else
 		// self.touch = button_touch_any;
 	}
@@ -1690,10 +1691,10 @@ void func_button (Ent self)
 	{
 		// self.flags = self.flags | FL_SPECIFICDAMAGE;
 		t1 = QF (QCPP_ADDRESS (self, fld::flags, 177484));
-		QCPP_STOREP (QI (t1), QI ((float)((int)self->flags | (int)G->QVR_VRBITS0_HANDSTRACKED_)));
+		QCPP_STOREP (QI (t1), QI ((float)((int)self->flags | (int)qk::FL_SPECIFICDAMAGE)));
 	}
 	// self.state = STATE_BOTTOM;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
 	// if(mgExplicitMove) self.pos2 = self.pos1 + self.movedir;
@@ -1713,7 +1714,7 @@ void func_button (Ent self)
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = (float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
+		t1 = (float)((int)self->spawnflags & (int)qk::START_DISABLED);
 	}
 	if (t0 && t1)
 	{
@@ -1877,7 +1878,7 @@ void func_particle_emitter_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_particle_emitter_think);
 	// particle2(self.origin, '0 0 0', QVR_PARTICLE_PRESET_BIGSMOKE, 1);
-	bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), G->IID_WETSUIT_, 1.0f);
+	bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_BIGSMOKE, 1.0f);
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// }
@@ -2141,8 +2142,8 @@ void func_weapon_dispenser_use ()
 	v1 = QV (OFS_RETURN);
 	F (OFS_RETURN) = qc::WeaponIdToThrowDamage (self->weapon);
 	// );
-	F (54559) = G->cVR_OffHand;
-	F (54562) = G->cVR_OffHand;
+	F (54559) = 0.0f;
+	F (54562) = 0.0f;
 	F (54605) = F (OFS_RETURN);
 	QCALL (qc::CreateThrownWeapon, G->self, self->weapon, 0.0f, t0, self->origin, v0, glm::vec3 (0.0f, 0.0f, 0.0f), v1);
 	// }
@@ -2235,7 +2236,7 @@ void VR_WeaponGrabbable_Clear (Ent w)
 	// float lo = VR_WeaponGrabbable_Lowest(w);
 	lo = qc::VR_WeaponGrabbable_Lowest (w);
 	// traceline(w.origin, w.origin + '0 0 1' * (lo - 8), TRUE, w);
-	bi::traceline (E (w)->origin, E (w)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (lo - 8.0f)), G->TRUE_, w);
+	bi::traceline (E (w)->origin, E (w)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (lo - 8.0f)), 1.0f, w);
 	// if(trace_fraction >= 1 || trace_startsolid)
 	if ((G->trace_fraction >= 1.0f) || G->trace_startsolid)
 	{
@@ -2262,7 +2263,7 @@ Ent VR_WeaponGrabbable_Make (Ent xSpawner)
 	int inst, w;
 	glm::vec3 rot, ternary;
 	// vector rot = (xSpawner.spawnflags & WEAPON_GRABBABLE_AS_PLACED) ? xSpawner.angles : randomVec(180);
-	if ((float)((int)E (xSpawner)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E (xSpawner)->spawnflags & (int)qk::WEAPON_GRABBABLE_AS_PLACED) != 0.0f)
 	{
 		ternary = E (xSpawner)->angles;
 	}
@@ -2291,8 +2292,8 @@ Ent VR_WeaponGrabbable_Make (Ent xSpawner)
 	// WeaponIdToThrowDamage(xSpawner.weapon)
 	F (OFS_RETURN) = qc::WeaponIdToThrowDamage (E (xSpawner)->weapon);
 	// );
-	F (54559) = G->cVR_OffHand;
-	F (54562) = G->cVR_OffHand;
+	F (54559) = 0.0f;
+	F (54562) = 0.0f;
 	F (54605) = F (OFS_RETURN);
 	w = QCALLI (qc::CreateThrownWeapon,
 	            xSpawner,
@@ -2306,7 +2307,7 @@ Ent VR_WeaponGrabbable_Make (Ent xSpawner)
 	// vr_grab_made = w;
 	G->vr_grab_made = Ent (w);
 	// w.vr_grab_by_handle = (xSpawner.spawnflags & WEAPON_GRABBABLE_BY_HANDLE) ? 1 : 0;
-	if ((float)((int)E (xSpawner)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (xSpawner)->spawnflags & (int)qk::WEAPON_GRABBABLE_BY_HANDLE) != 0.0f)
 	{
 		ternary_77508 = 1.0f;
 	}
@@ -2415,7 +2416,7 @@ void weapon_hknight_sword (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_hknight_sword);
 	// void() weapon_hknight_sword = { VR_WeaponClass_Spawn(WID_SWORD, QVR_WPNFLAG_USE_SECONDARY_AMMO); };
-	qc::VR_WeaponClass_Spawn (self, 13.0f, G->TRUE_);
+	qc::VR_WeaponClass_Spawn (self, 13.0f, qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
 }
 
 /*QUAKED weapon_dagger (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2431,7 +2432,7 @@ void weapon_dagger (Ent self)
 	// void() weapon_dagger = { VR_WeaponClass_Spawn(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_DAGGER)); };
 	// (tutfix3: the flags as the call returns them; the conversion read a stale OFS_RETURN, 0, so a dagger spawned as a
 	// knight's sword and vrtutorial's dagger restock, seeing no dagger, made one every 6 seconds)
-	qc::VR_WeaponClass_Spawn (self, 13.0f, qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_));
+	qc::VR_WeaponClass_Spawn (self, 13.0f, qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER));
 }
 
 /*QUAKED weapon_spear (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2446,7 +2447,7 @@ void weapon_spear (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::weapon_spear);
 	// void() weapon_spear = { VR_WeaponClass_Spawn(WID_SWORD, VR_ADMelee_Flags(VR_SWORDKIND_SPEAR)); };
-	qc::VR_WeaponClass_Spawn (self, 13.0f, qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_)); // (tutfix3: as weapon_dagger's)
+	qc::VR_WeaponClass_Spawn (self, 13.0f, qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR)); // (tutfix3: as weapon_dagger's)
 }
 
 /*QUAKED weapon_chainsaw (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2473,7 +2474,7 @@ void weapon_drill (Ent self)
 {
 	// drillgun: the chainsaw's id with QVR_WPNFLAG_USE_SECONDARY_AMMO (VR_WEAPONS' model2: progs/v_drill.mdl)
 	QCPP_VM ();
-	qc::VR_WeaponClass_Spawn (self, 14.0f, G->TRUE_);
+	qc::VR_WeaponClass_Spawn (self, 14.0f, qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
 }
 
 /*QUAKED weapon_gruntgun (0 .5 .8) (-8 -8 -8) (8 8 8) AS_PLACED BY_HANDLE
@@ -2999,7 +3000,7 @@ void VR_EnemyDispenser_Spawn (float choice)
 	{
 		game::self ().set (&qfields::classname, qstr::monster_oldone_new);
 		qc::monster_oldone_new (game::self ());
-		game::self ().set (&qfields::mg3_shub_free, G->TRUE_);
+		game::self ().set (&qfields::mg3_shub_free, 1.0f);
 		// };
 		return;
 	}
@@ -3213,7 +3214,7 @@ void func_enemy_dispenser (Ent self)
 			// (the phantom swordsman's sword, made for its fall: with the map, not in its first dispensing, 14-20 ms)
 			if (self->weapon == 15.0f)
 			{
-				qc::VR_ADMelee_Ensure (G->AID_PLASMA_);
+				qc::VR_ADMelee_Ensure (7.0f);
 			}
 		}
 		// self.movetype = MOVETYPE_NONE;

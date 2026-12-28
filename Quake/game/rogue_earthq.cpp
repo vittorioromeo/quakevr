@@ -1,6 +1,7 @@
 // rogue_earthq.cpp -- the game code of QuakeC's rogue_earthq.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -70,7 +71,7 @@ void earthquake_rumble (Ent self)
 	}
 	// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NONE);
 	I (OFS_RETURN) = qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav).id ();
-	qc::sound (self, G->VR_ATT_DAGGER_, Str (QI (F (OFS_RETURN))), 1.0f, G->cVR_OffHand);
+	qc::sound (self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NONE);
 	// self.think = earthquake_rumble;
 	self.set (&qfields::think, G->earthquake_rumble);
 	// self.nextthink = time + 1;
@@ -86,7 +87,7 @@ void start_earthquake (Ent self)
 	// earthquake_active = 1;
 	G->earthquake_active = 1.0f;
 	// if(self.spawnflags & EQ_RANDOM)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::EQ_RANDOM) != 0.0f)
 	{
 		// self.attack_finished = time + random() * self.delay;
 		F (OFS_RETURN) = qbi::random ();
@@ -113,7 +114,7 @@ void stop_earthquake (Ent self)
 	// self.think = start_earthquake;
 	self.set (&qfields::think, G->start_earthquake);
 	// if(self.spawnflags & EQ_RANDOM)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::EQ_RANDOM) != 0.0f)
 	{
 		// self.nextthink = time + random() * self.wait;
 		F (OFS_RETURN) = qbi::random ();
@@ -193,7 +194,7 @@ void earthquake_touch (Ent self)
 			// sound(self, CHAN_VOICE, VR_SoundOr("equake/rumble.wav", "misc/quake.wav", "sound/equake/rumble.wav"), 1, ATTN_NORM);
 			I (OFS_RETURN) = qc::VR_SoundOr (qstr::equake_rumble_wav, qstr::misc_quake_wav, qstr::sound_equake_rumble_wav)
 			                     .id ();
-			qc::sound (self, G->VR_ATT_DAGGER_, Str (QI (F (OFS_RETURN))), 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, Str (QI (F (OFS_RETURN))), 1.0f, qk::ATTN_NORM);
 			// self.attack_finished = time + 1;
 			self.set (&qfields::attack_finished, G->time + 1.0f);
 		}
@@ -201,7 +202,7 @@ void earthquake_touch (Ent self)
 		if (QCPP_SEQ (E (G->other)->classname, qstr::player))
 		{
 			// if(other.flags & FL_ONGROUND)
-			if ((float)((int)E (G->other)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+			if ((float)((int)E (G->other)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 			{
 				// other.velocity_x = other.velocity_x +
 				t0 = E (G->other)->velocity.x;

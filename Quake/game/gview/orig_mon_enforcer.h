@@ -18,23 +18,9 @@ struct qgv_orig_mon_enforcer
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[549];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[9];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[3];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[15];
-	float CONTENT_SKY_; // 653
-	int _654[21];
-	float SVC_TEMPENTITY_; // 675
-	int _676[1483];
+	int _634[1525];
 	float cvarh_vr_debug_shots; // 2159
 	int _2160[333];
 	float cvarh_vr_enforcer_laser_speed; // 2493

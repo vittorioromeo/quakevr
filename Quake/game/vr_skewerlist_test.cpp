@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_embed.h"
@@ -80,7 +81,7 @@ void VR_SKL_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SKL_Begin);
 	// VR_Test_BeginFlags("skewerlist", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::skewerlist, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::skewerlist, qk::VR_TEST_LOUD);
 	// vr_eh_home = VR_Player().origin;
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 	// localcmd("vr_mock_hand_to_absolute 1\n");
@@ -135,7 +136,7 @@ Ent VR_SKL_StabInto (Ent p, Ent g_)
 	}
 	qc::VR_ETS_PutOn (g_, 0.0f);
 	// VR_ETS_Blow(p, g, VR_MKIND_STAB, 6);
-	qc::VR_ETS_Blow (p, g_, G->TRUE_, 6.0f);
+	qc::VR_ETS_Blow (p, g_, qk::VR_MKIND_STAB, 6.0f);
 	// return g;
 	return g_;
 }
@@ -212,7 +213,7 @@ void VR_SKL_End ()
 	qc::VR_SKL_Gone (G->vr_skl_g2);
 	// VRSetHandEmpty(VR_Player(), cVR_MainHand);
 	F (OFS_PARM0) = bi::find (G->world, fld::classname, qstr::player).bits ();
-	F (OFS_PARM1) = G->TRUE_;
+	F (OFS_PARM1) = qk::cVR_MainHand;
 	QCPP_CALL (303131, 2, qct::VRSetHandEmpty);
 	// vr_et_on = 0;
 	G->vr_et_on = 0.0f;
@@ -263,8 +264,8 @@ void VR_SKL_Step ()
 	t0 = s == 1.0f;
 	if (QI (t0))
 	{
-		t4 = !(!(float)((int)E (p)->vrbits0 & (int)G->FL_CLIENT_));
-		t10 = t4 + ((!(!(float)((int)E (p)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * 0.0f);
+		t4 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING));
+		t10 = t4 + ((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * 0.0f);
 	}
 	if ((t0 && t10) && (t > 0.100000001f))
 	{
@@ -602,7 +603,7 @@ void VR_SKL_Step ()
 		}
 		qc::VR_Test_Check (float (t0 && t1), qstr::two_gibs_on_the_blade_again);
 		// VRSetHandEmpty(p, cVR_MainHand); // (the blade gone: as a disconnect's or a death's, VR_Skewer_Find finds none)
-		qc::VRSetHandEmpty (Ent (p), G->TRUE_);
+		qc::VRSetHandEmpty (Ent (p), qk::cVR_MainHand);
 		// VR_ET_To(16);
 		qc::VR_ET_To (16.0f);
 		// };
@@ -681,7 +682,7 @@ void VR_SKL_AfterLoad ()
 	// vr_skl_phase = 0;
 	G->vr_skl_phase = 0.0f;
 	// VR_Test_BeginFlags("skewerlist", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::skewerlist, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::skewerlist, qk::VR_TEST_LOUD);
 	// entity p = VR_Player();
 	p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// VR_Test_Check(vr_skl_g1.vr_skewer_p == p && vr_skl_g2.vr_skewer_p == p, "after the load, both gibs on the blade");

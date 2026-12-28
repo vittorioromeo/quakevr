@@ -9,14 +9,7 @@ struct qgv_vr_shock
 {
 	int _0[31];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[12];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2783];
+	int _32[3387];
 	float cvarh_vr_shock_burns; // 3419
 	float cvarh_vr_shock_death; // 3420
 	float cvarh_vr_shock_death_time; // 3421

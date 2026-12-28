@@ -15,28 +15,7 @@ struct qgv_ad_ad_mon_wizard
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[549];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[5];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[7];
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[10];
-	float CONTENT_SOLID_; // 649
-	int _650[4];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[57];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[4457];
-	float VR_SHOVE_FRICTION_; // 5172
-	int _5173[12422];
-	float VR_TD_FROM_; // 17595
-	int _17596[6302];
+	int _68[23830];
 	float ad_skill; // 23898
 	int _23899[112];
 	float ad_enemy_vis; // 24011
@@ -46,15 +25,7 @@ struct qgv_ad_ad_mon_wizard
 	float ad_gibpoison; // 24080
 	int _24081[820];
 	int ad_MODEL_PROJ_WIZ; // 24901
-	int _24902[195];
-	float ad_CG_WIZARD; // 25097
-	int _25098[23];
-	float ad_CT_MONWIZARD; // 25121
-	float ad_CT_CACHEWIZARD; // 25122
-	float ad_CT_MINIONWIZARD; // 25123
-	int _25124[89];
-	float ad_CT_PROJ_WIZ; // 25213
-	int _25214[1412];
+	int _24902[1724];
 	game::Fn ad_WizardCheckAttack; // 26626
 	int _26627[2633];
 	game::Fn ad_wiz_stand1; // 29260

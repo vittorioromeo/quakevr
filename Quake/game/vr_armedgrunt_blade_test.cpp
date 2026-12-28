@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
 #include "decls/vr_util.h"
@@ -154,10 +155,10 @@ void VR_AGBL_End ()
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear ();
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 	Ent (p).set (&qfields::flags, t0);
 	// p.vrbits0 = p.vrbits0 - (p.vrbits0 & QVR_VRBITS0_MAINHAND_GRABBING);
-	t0 = E (p)->vrbits0 - (float)((int)E (p)->vrbits0 & (int)G->FL_CLIENT_);
+	t0 = E (p)->vrbits0 - (float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING);
 	Ent (p).set (&qfields::vrbits0, t0);
 	// p.weapon = WID_FIST;
 	Ent (p).set (&qfields::weapon, 0.0f);
@@ -280,15 +281,23 @@ void VR_AGBL_Strike (Ent g_, float c)
 	if (c == 5.0f)
 	{
 		// VR_AGST_Blow(a0, '0 0 0', b0p, '0 0 0', 1, go, sp, TRUE, VR_MTHING_FIST);
-		F (54559) = G->cVR_OffHand;
-		QCALL (qc::VR_AGST_Blow, a0, glm::vec3 (0.0f, 0.0f, 0.0f), b0p, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f, go, sp, G->TRUE_);
+		F (54559) = 0.0f;
+		QCALL (qc::VR_AGST_Blow, a0, glm::vec3 (0.0f, 0.0f, 0.0f), b0p, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f, go, sp, 1.0f);
 		// else
 		// VR_AGST_Blow(a0 - up * 16, a0 + up * 16, b0p - up * 16, b0p + up * 16, 2, go, sp, TRUE, VR_MTHING_SWORD);
 	}
 	else
 	{
-		F (54559) = G->TRUE_;
-		QCALL (qc::VR_AGST_Blow, a0 - (up * 16.0f), a0 + (up * 16.0f), b0p - (up * 16.0f), b0p + (up * 16.0f), 2.0f, go, sp, G->TRUE_);
+		F (54559) = 1.0f;
+		QCALL (qc::VR_AGST_Blow,
+		       a0 - (up * 16.0f),
+		       a0 + (up * 16.0f),
+		       b0p - (up * 16.0f),
+		       b0p + (up * 16.0f),
+		       2.0f,
+		       go,
+		       sp,
+		       qk::VR_MTHING_SWORD);
 		// if(c == 8 || c == 9)
 	}
 	if ((c == 8.0f) || (c == 9.0f))
@@ -307,8 +316,8 @@ void VR_AGBL_Strike (Ent g_, float c)
 			// go = normalize(lb - la);
 			go = qbi::normalize (lb - la);
 			// VR_AGST_Blow(la, '0 0 0', lb, '0 0 0', 1, go, sp, TRUE, VR_MTHING_SWORD);
-			F (54559) = G->TRUE_;
-			QCALL (qc::VR_AGST_Blow, la, glm::vec3 (0.0f, 0.0f, 0.0f), lb, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f, go, sp, G->TRUE_);
+			F (54559) = 1.0f;
+			QCALL (qc::VR_AGST_Blow, la, glm::vec3 (0.0f, 0.0f, 0.0f), lb, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f, go, sp, qk::VR_MTHING_SWORD);
 		}
 		// dmg = VR_AGST_Melee(g, bodyAt, go);
 		dmg = qc::VR_AGST_Melee (g_, bodyAt, go);
@@ -475,10 +484,10 @@ void VR_AGBL_Frame ()
 			// cvar_set("vr_agarmor_rule", "0"); // (the armour rule's plates stay out of the damage cases: test 94's)
 			bi::cvar_set (qstr::vr_agarmor_rule, qstr::n0);
 			// p.flags = p.flags | FL_NOTARGET;
-			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		}
 		// if(vr_agbl_case >= VR_AGBL_CASES)
-		if (G->vr_agbl_case >= G->IID_EMPATHY_SHIELDS_)
+		if (G->vr_agbl_case >= qk::VR_AGBL_CASES)
 		{
 			// VR_AGBL_End();
 			qc::VR_AGBL_End ();
@@ -545,7 +554,7 @@ void VR_AGBL_Frame ()
 				                             E (g_)->takedamage,
 				                             float (E (g_)->vr_ag_prop != G->world))
 				                    .bits ();
-				F (OFS_PARM1) = G->cVR_OffHand;
+				F (OFS_PARM1) = 0.0f;
 				QCPP_CALL (721702, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 2;
 				G->vr_agt_step = 2.0f;

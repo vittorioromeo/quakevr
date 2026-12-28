@@ -1,6 +1,7 @@
 // vr_playerdisarm_grab.cpp -- the game code of QuakeC's vr_playerdisarm_grab.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_util.h"
@@ -150,7 +151,7 @@ float VR_PDG_Try (Ent pl, float h)
 	// float lc = lagcompbegin(pl);
 	lc = bi::lagcompbegin (pl);
 	// vector at = VRGetEntHandPos(pl, h);
-	at = (E (pl)->handpos * float (h != G->cVR_OffHand)) + (E (pl)->offhandpos * float (h == G->cVR_OffHand));
+	at = (E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand));
 	// entity best = world;
 	best = G->world.ofs ();
 	// float bestHand = 0;
@@ -169,7 +170,7 @@ float VR_PDG_Try (Ent pl, float h)
 		t1 = v != pl.ofs ();
 		if (QI (t1))
 		{
-			t2 = (float)((int)E (v)->flags & (int)G->FL_CLIENT_);
+			t2 = (float)((int)E (v)->flags & (int)qk::FL_CLIENT);
 		}
 		t1 = t1 && t2;
 		if (QI (t1))
@@ -179,7 +180,7 @@ float VR_PDG_Try (Ent pl, float h)
 		t1 = t1 && t2;
 		if (QI (t1))
 		{
-			t2 = E (v)->deadflag == G->cVR_OffHand;
+			t2 = E (v)->deadflag == qk::DEAD_NO;
 		}
 		t1 = t1 && t2;
 		if (QI (t1))
@@ -276,7 +277,7 @@ float VR_PDG_Try (Ent pl, float h)
 	    bi::sprintf (qstr::s_s_hand_g_takes_hold, E (pl)->netname.bits (), h, E (best)->netname.bits (), bestHand, bestGap, sp)
 	        .bits ())));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_playerdisarm_grab.qc:120
@@ -298,8 +299,8 @@ void VR_PDG_Hold (Ent pl)
 	t0 = E (pl)->health <= 0.0f || !qc::VRIsHandEmpty (pl, h);
 	if (!QI (t0))
 	{
-		t7 = (E (pl)->mainhand_lastreleasetime * (h != G->cVR_OffHand)) +
-		     (E (pl)->offhand_lastreleasetime * (h == G->cVR_OffHand));
+		t7 = (E (pl)->mainhand_lastreleasetime * (h != qk::cVR_OffHand)) +
+		     (E (pl)->offhand_lastreleasetime * (h == qk::cVR_OffHand));
 		t5 = t7 > E (pl)->vr_pdg_since;
 	}
 	if (t0 || t5)
@@ -313,10 +314,10 @@ void VR_PDG_Hold (Ent pl)
 	t0 = E (v)->health <= 0.0f;
 	if (!QI (t0))
 	{
-		t5 = E (v)->deadflag != G->cVR_OffHand;
+		t5 = E (v)->deadflag != qk::DEAD_NO;
 	}
-	if (((t0 || t5) || !(float)((int)E (v)->flags & (int)G->FL_CLIENT_)) ||
-	    ((E (v)->weapon * (vh != G->cVR_OffHand)) + (E (v)->weapon2 * (vh == G->cVR_OffHand))) == 0.0f)
+	if (((t0 || t5) || !(float)((int)E (v)->flags & (int)qk::FL_CLIENT)) ||
+	    ((E (v)->weapon * (vh != 0.0f)) + (E (v)->weapon2 * (vh == 0.0f))) == 0.0f)
 	{
 		// VR_PDG_End(pl, ""); // (dead, gone -- a leaver's body is DEAD_DEAD --, or it left his hand some other way)
 		qc::VR_PDG_End (pl, qstr::empty);
@@ -328,7 +329,7 @@ void VR_PDG_Hold (Ent pl)
 	// float lc = lagcompbegin(pl);
 	lc = bi::lagcompbegin (pl);
 	// vector at = VRGetEntHandPos(pl, h);
-	at = (E (pl)->handpos * float (h != G->cVR_OffHand)) + (E (pl)->offhandpos * float (h == G->cVR_OffHand));
+	at = (E (pl)->handpos * float (h != qk::cVR_OffHand)) + (E (pl)->offhandpos * float (h == qk::cVR_OffHand));
 	// float gap = VR_PDG_Gap(v, vh, at);
 	gap = qc::VR_PDG_Gap (Ent (v), vh, at);
 	// vector rel = VRGetEntHandVelU(pl, h) + pl.velocity - (VRGetEntHandVelU(v, vh) + v.velocity);
@@ -368,17 +369,14 @@ void VR_PDG_Hold (Ent pl)
 		// vr_pdg_takes = vr_pdg_takes + 1;
 		G->vr_pdg_takes = G->vr_pdg_takes + 1.0f;
 		// string name = WeaponNameOf(VRGetEntWeapon(v, vh), VRGetEntWeaponFlags(v, vh));
-		t16 = (E (v)->weapon * (vh != G->cVR_OffHand)) + (E (v)->weapon2 * (vh == G->cVR_OffHand));
-		name = qc::WeaponNameOf (t16,
-		                         (E (v)->weaponflags * (vh != G->cVR_OffHand)) +
-		                             (E (v)->weaponflags2 * (vh == G->cVR_OffHand)))
-		           .id ();
+		t16 = (E (v)->weapon * (vh != 0.0f)) + (E (v)->weapon2 * (vh == 0.0f));
+		name = qc::WeaponNameOf (t16, (E (v)->weaponflags * (vh != 0.0f)) + (E (v)->weaponflags2 * (vh == 0.0f))).id ();
 		// string why = sprintf("pulled at %.2f m/s", pull);
 		why = bi::sprintf (qstr::pulled_at_2f_m_s, pull).id ();
 		// VR_Player_Disarm(v, vh, pl, h, '0 0 0', 0, why);
 		qc::VR_Player_Disarm (Ent (v), vh, pl, h, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f, game::Str (why));
 		// VRIsHandWeaponless(pl, h) ? "it falls" : "in his hand"));
-		if ((((E (pl)->weapon * (h != G->cVR_OffHand)) + (E (pl)->weapon2 * (h == G->cVR_OffHand))) == 0.0f) != 0.0f)
+		if ((((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f) != 0.0f)
 		{
 			ternary_77519 = qstr::it_falls.id ();
 		}
@@ -419,7 +417,7 @@ void VR_PDG_Frame (Ent pl)
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = !(float)((int)E (pl)->flags & (int)G->FL_CLIENT_);
+		t1 = !(float)((int)E (pl)->flags & (int)qk::FL_CLIENT);
 	}
 	if (t0 || t1)
 	{
@@ -450,7 +448,7 @@ void VR_PDG_Frame (Ent pl)
 		if (!(h < 2.0f))
 			break;
 		// if(VR_Hand_Free(pl, h, VR_HANDFREE_LOCKED) && VR_HandGrabUtil_StartedHandGrabbing(pl, h) && VR_PDG_Try(pl, h))
-		t0 = qc::VR_Hand_Free (pl, h, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t0 = qc::VR_Hand_Free (pl, h, qk::VR_HANDFREE_LOCKED);
 		if (t0 != 0.0f)
 		{
 			F (OFS_RETURN) = qc::VR_HandGrabUtil_StartedHandGrabbing (pl, h);

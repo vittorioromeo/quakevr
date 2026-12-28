@@ -12,40 +12,11 @@ struct qgv_ad_ad_lights
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[2];
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[1];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[18];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[19];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3189];
+	int _634[3232];
 	float vr_spawn_live; // 3866
-	int _3867[2539];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[2956];
-	float ad_PARTICLE_STYLE_FLAMES; // 9363
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[7233];
-	float VR_ARC_SETTLE_; // 16598
-	int _16599[7291];
-	float ad_ATTN_QUIET; // 23890
-	int _23891[2];
+	int _3867[20026];
 	game::Str ad_string_null; // 23893
 	int _23894[168];
 	float ad_engine; // 24062
@@ -55,9 +26,7 @@ struct qgv_ad_ad_lights
 	float ad_mapstyle_start; // 24086
 	int _24087[737];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[248];
-	float ad_PARTICLE_STYLE_PENT; // 25073
-	int _25074[418];
+	int _24825[667];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[711];
 	int ad_DPP_BURSTFLAME; // 26204

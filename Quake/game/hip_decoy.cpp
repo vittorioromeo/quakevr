@@ -1,6 +1,7 @@
 // hip_decoy.cpp -- the game code of QuakeC's hip_decoy.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/base.h"
 #include "decls/vr_util.h"
@@ -125,43 +126,43 @@ static void decoy_walk1_act (Ent self)
 		if (r < 0.140000001f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot1.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried (self, G->cVR_OffHand, qstr::misc_foot1_wav, 0.5f, G->TRUE_);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot1_wav, 0.5f, qk::ATTN_NORM);
 			// else if(r < 0.29)
 		}
 		else if (r < 0.289999992f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot2.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried (self, G->cVR_OffHand, qstr::misc_foot2_wav, 0.5f, G->TRUE_);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot2_wav, 0.5f, qk::ATTN_NORM);
 			// else if(r < 0.43)
 		}
 		else if (r < 0.430000007f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot3.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried (self, G->cVR_OffHand, qstr::misc_foot3_wav, 0.5f, G->TRUE_);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot3_wav, 0.5f, qk::ATTN_NORM);
 			// else if(r < 0.58)
 		}
 		else if (r < 0.579999983f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot4.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried (self, G->cVR_OffHand, qstr::misc_foot4_wav, 0.5f, G->TRUE_);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot4_wav, 0.5f, qk::ATTN_NORM);
 			// else if(r < 0.72)
 		}
 		else if (r < 0.720000029f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot5.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried (self, G->cVR_OffHand, qstr::misc_foot5_wav, 0.5f, G->TRUE_);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot5_wav, 0.5f, qk::ATTN_NORM);
 			// else if(r < 0.86)
 		}
 		else if (r < 0.860000014f)
 		{
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot6.wav", 0.5, ATTN_NORM);
-			qc::VR_SoundVaried (self, G->cVR_OffHand, qstr::misc_foot6_wav, 0.5f, G->TRUE_);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot6_wav, 0.5f, qk::ATTN_NORM);
 			// else
 			// VR_SoundVaried(self, CHAN_AUTO, "misc/foot7.wav", 0.5, ATTN_NORM);
 		}
 		else
 		{
-			qc::VR_SoundVaried (self, G->cVR_OffHand, qstr::misc_foot7_wav, 0.5f, G->TRUE_);
+			qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot7_wav, 0.5f, qk::ATTN_NORM);
 			// self.frame = self.frame + self.walkframe;
 		}
 	}
@@ -183,13 +184,13 @@ void setup_decoy (Ent decoy)
 	// setmodel(decoy, "progs/player.mdl");
 	bi::setmodel (decoy, qstr::progs_player_mdl);
 	// setsize(decoy, VEC_HULL_MIN, VEC_HULL_MAX);
-	bi::setsize (decoy, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (decoy, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// decoy.view_ofs = '0 0 22';
 	decoy.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 22.0f));
 	// decoy.solid = SOLID_SLIDEBOX;
 	decoy.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// decoy.movetype = MOVETYPE_STEP;
-	decoy.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	decoy.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// decoy.health = 3000000;
 	decoy.set (&qfields::health, 3000000.0f);
 	// decoy.th_stand = decoy_stand1;
@@ -256,7 +257,7 @@ void become_decoy (game::Str targ, glm::vec3 orig)
 	// decoy.target = targ;
 	Ent (decoy).set (&qfields::target, targ);
 	// decoy.takedamage = DAMAGE_AIM;
-	Ent (decoy).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	Ent (decoy).set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// decoy.ideal_yaw = decoy.angles * '0 1 0';
 	Ent (decoy).set (&qfields::ideal_yaw, qdot (E (decoy)->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
 	// if(!decoy.yaw_speed)
@@ -268,7 +269,7 @@ void become_decoy (game::Str targ, glm::vec3 orig)
 	// decoy.use = monster_use;
 	Ent (decoy).set (&qfields::use, G->monster_use);
 	// decoy.flags = decoy.flags | FL_MONSTER;
-	Ent (decoy).set (&qfields::flags, (float)((int)E (decoy)->flags | (int)G->FL_MONSTER_));
+	Ent (decoy).set (&qfields::flags, (float)((int)E (decoy)->flags | (int)qk::FL_MONSTER));
 	// if(decoy.target != NULLSTR)
 	if (QI (QCPP_SNE (E (decoy)->target, I (616))))
 	{

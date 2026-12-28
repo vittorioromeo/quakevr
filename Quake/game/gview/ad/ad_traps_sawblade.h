@@ -12,23 +12,9 @@ struct qgv_ad_ad_traps_sawblade
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[10];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[24188];
+	int _32[24792];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[475];
-	float ad_CT_SAWBLADE; // 25300
-	int _25301[191];
+	int _24825[667];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[2012];
 	game::Fn ad_func_train_next; // 27505

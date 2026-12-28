@@ -1,6 +1,7 @@
 // cu_utility.cpp -- the game code of QuakeC's copper/cu_utility.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_utility.h"
@@ -191,7 +192,7 @@ void cu_centerprintlocal (Ent cu_who, Str cu_s)
 	for (;;)
 	{
 		frame.loop ();
-		if (!((float)((int)E (cu_e)->flags & (int)G->FL_CLIENT_) != 0.0f))
+		if (!((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 			break;
 		// if (cu_e == cu_who)
 		if (cu_e == cu_who.ofs ())
@@ -207,7 +208,7 @@ void cu_centerprintlocal (Ent cu_who, Str cu_s)
 			// cu_dir = normalize(cu_dir);
 			cu_dir = qbi::normalize (cu_dir);
 			// traceline(cu_who.origin, cu_who.origin + cu_dir * 500, cu_TRUE, cu_who);
-			bi::traceline (E (cu_who)->origin, E (cu_who)->origin + (cu_dir * 500.0f), G->TRUE_, cu_who);
+			bi::traceline (E (cu_who)->origin, E (cu_who)->origin + (cu_dir * 500.0f), 1.0f, cu_who);
 			// if (trace_ent == cu_e)
 			if (G->trace_ent.ofs () == cu_e)
 			{
@@ -234,7 +235,7 @@ void cu_centerprintall (Str cu_s)
 	for (;;)
 	{
 		frame.loop ();
-		if (!((float)((int)E (cu_e)->flags & (int)G->FL_CLIENT_) != 0.0f))
+		if (!((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 			break;
 		// centerprint(cu_e, cu_s);
 		qc::centerprint (Ent (cu_e), cu_s);
@@ -257,7 +258,7 @@ void cu_centerprintothers (Str cu_s, Ent cu_excl)
 	for (;;)
 	{
 		frame.loop ();
-		if (!((float)((int)E (cu_e)->flags & (int)G->FL_CLIENT_) != 0.0f))
+		if (!((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 			break;
 		// if (cu_e != cu_excl)
 		if (cu_e != cu_excl.ofs ())
@@ -289,7 +290,7 @@ void cu_sprint_to_others (Str cu_s, Ent cu_excl)
 	for (;;)
 	{
 		frame.loop ();
-		if (!((float)((int)E (cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f))
+		if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 			break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
@@ -321,7 +322,7 @@ void cu_sprint2_to_others (Str cu_s, Str cu_ss, Ent cu_excl)
 	for (;;)
 	{
 		frame.loop ();
-		if (!((float)((int)E (cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f))
+		if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 			break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
@@ -355,7 +356,7 @@ void cu_sprint3_to_others (Str cu_s, Str cu_ss, Str cu_sss, Ent cu_excl)
 	for (;;)
 	{
 		frame.loop ();
-		if (!((float)((int)E (cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f))
+		if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 			break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
@@ -391,7 +392,7 @@ void cu_sprint4_to_others (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Ent cu_
 	for (;;)
 	{
 		frame.loop ();
-		if (!((float)((int)E (cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f))
+		if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 			break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
@@ -429,7 +430,7 @@ void cu_sprint5_to_others (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Str cu_
 	for (;;)
 	{
 		frame.loop ();
-		if (!((float)((int)E (cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f))
+		if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 			break;
 		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
@@ -522,7 +523,7 @@ float cu_has_invis (Ent cu_who)
 	const FnFrame frame (fnum::cu_has_invis);
 	float t0, t1;
 	// float(entity cu_who) cu_has_invis = { return (cu_who.items & cu_IT_INVISIBILITY || cu_who.cu_invisible_finished > time); }
-	t0 = (float)((int)E (cu_who)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_);
+	t0 = (float)((int)E (cu_who)->items & (int)qk::IT_INVISIBILITY);
 	t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
@@ -538,7 +539,7 @@ float cu_has_quad (Ent cu_who)
 	const FnFrame frame (fnum::cu_has_quad);
 	float t0, t1;
 	// float(entity cu_who) cu_has_quad = { return (cu_who.items & cu_IT_QUAD || cu_who.cu_super_damage_finished > time); }
-	t0 = (float)((int)E (cu_who)->items & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_);
+	t0 = (float)((int)E (cu_who)->items & (int)qk::IT_QUAD);
 	t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
@@ -554,7 +555,7 @@ float cu_has_invuln (Ent cu_who)
 	const FnFrame frame (fnum::cu_has_invuln);
 	float t0, t1;
 	// float(entity cu_who) cu_has_invuln = { return (cu_who.items & cu_IT_INVULNERABILITY || cu_who.cu_invincible_finished > time); }
-	t0 = (float)((int)E (cu_who)->items & (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_);
+	t0 = (float)((int)E (cu_who)->items & (int)qk::IT_INVULNERABILITY);
 	t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
@@ -570,7 +571,7 @@ float cu_has_biosuit (Ent cu_who)
 	const FnFrame frame (fnum::cu_has_biosuit);
 	float t0, t1;
 	// float(entity cu_who) cu_has_biosuit = { return (cu_who.items & cu_IT_SUIT || cu_who.cu_radsuit_finished > time); }
-	t0 = (float)((int)E (cu_who)->items & (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_);
+	t0 = (float)((int)E (cu_who)->items & (int)qk::IT_SUIT);
 	t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
@@ -893,7 +894,7 @@ Ent cu_findunlocked (Ent cu_start, int cu_fld, Str cu_match)
 		if (!cu_head)
 			break;
 		// if (!(cu_head.cu_customflags & cu_CFL_LOCKED))
-		if (!QI ((float)((int)E (cu_head)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
+		if (!QI ((float)((int)E (cu_head)->cu_customflags & (int)qk::cu_CFL_LOCKED)))
 		{
 			// return cu_head;
 			return Ent (cu_head);
@@ -1059,7 +1060,7 @@ float cu_localtime (Ent cu_e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_localtime);
 	// if (cu_e.solid == cu_SOLID_BSP || cu_e.movetype == cu_MOVETYPE_PUSH)
-	if (E (cu_e)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ || E (cu_e)->movetype == G->AID_PLASMA_)
+	if (E (cu_e)->solid == qk::SOLID_BSP || E (cu_e)->movetype == qk::MOVETYPE_PUSH)
 	{
 		// return cu_e.ltime;
 		return E (cu_e)->ltime;
@@ -1239,7 +1240,7 @@ float cu_BoundsTouching (glm::vec3 cu_e1mins, glm::vec3 cu_e1maxs, glm::vec3 cu_
 		return 0.0f;
 	}
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_utility.qc:551
@@ -1488,7 +1489,7 @@ void cu_stuffcmd_float (Ent cu_client, float cu_f)
 	const FnFrame frame (fnum::cu_stuffcmd_float);
 	float cu_intpart, cu_decpart, cu_isNegative;
 	// cu_isNegative = cu_FALSE;
-	cu_isNegative = G->cVR_OffHand;
+	cu_isNegative = 0.0f;
 	// if(cu_f == 0)
 	if (cu_f == 0.0f)
 	{
@@ -1501,7 +1502,7 @@ void cu_stuffcmd_float (Ent cu_client, float cu_f)
 	if (cu_f < 0.0f)
 	{
 		// cu_isNegative = cu_TRUE;
-		cu_isNegative = G->TRUE_;
+		cu_isNegative = 1.0f;
 		// cu_f = fabs(cu_f);
 		cu_f = qbi::fabs (cu_f);
 	}
@@ -1673,7 +1674,7 @@ void cu_dprint_float (float cu_f)
 	const FnFrame frame (fnum::cu_dprint_float);
 	float cu_intpart, cu_decpart, cu_isNegative;
 	// cu_isNegative = cu_FALSE;
-	cu_isNegative = G->cVR_OffHand;
+	cu_isNegative = 0.0f;
 	// if(cu_f == 0)
 	if (cu_f == 0.0f)
 	{
@@ -1686,7 +1687,7 @@ void cu_dprint_float (float cu_f)
 	if (cu_f < 0.0f)
 	{
 		// cu_isNegative = cu_TRUE;
-		cu_isNegative = G->TRUE_;
+		cu_isNegative = 1.0f;
 		// cu_f = fabs(cu_f);
 		cu_f = qbi::fabs (cu_f);
 	}

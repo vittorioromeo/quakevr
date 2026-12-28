@@ -729,7 +729,7 @@ float ad_rad2deg (float ad_num)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_rad2deg);
 	// float (float ad_num) ad_rad2deg = { return ad_num*ad_OneEightyOverPi; };
-	return ad_num * G->ad_OneEightyOverPi;
+	return ad_num * 57.2957687f;
 }
 
 // ad/ad_mathlib.qc:482
@@ -738,7 +738,7 @@ float ad_deg2rad (float ad_num)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_deg2rad);
 	// float (float ad_num) ad_deg2rad = { return ad_num*ad_PiOverOneEighty; };
-	return ad_num * G->ad_PiOverOneEighty;
+	return ad_num * 0.0174529999f;
 }
 
 // ad/ad_mathlib.qc:498

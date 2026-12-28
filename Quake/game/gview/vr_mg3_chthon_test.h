@@ -22,29 +22,11 @@ struct qgv_vr_mg3_chthon_test
 	float killed_monsters; // 42
 	int _43[16];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[9];
-	float AID_LAVA_NAILS_; // 634
-	int _635[1];
-	float AID_PLASMA_; // 636
-	int _637[45];
+	int _62[620];
 	game::Ent activator; // 682
 	int _683[2];
 	float skill; // 685
-	int _686[3];
-	float QVR_PARTICLE_PRESET_CONTACTSPARKS_; // 689
-	int _690[22];
-	float VR_MELEE_RIBS_; // 712
-	int _713[7];
-	float AR_NAV_NEAR_; // 720
-	int _721[1307];
+	int _686[1342];
 	float cvarh_vr_campaign; // 2028
 	int _2029[981];
 	float cvarh_vr_mg3_ctest; // 3010
@@ -64,9 +46,7 @@ struct qgv_vr_mg3_chthon_test
 	int _11933[319];
 	float xHeadForward; // 12252
 	float xHeadUp; // 12253
-	int _12254[5341];
-	float VR_TD_FROM_; // 17595
-	int _17596[5089];
+	int _12254[10431];
 	float mg3_chthon_spheres; // 22685
 	int _22686[2];
 	float mg3_chthon_spirals; // 22688

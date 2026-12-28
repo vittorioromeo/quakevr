@@ -16,24 +16,9 @@ struct qgv_copper_cu_fx
 	float deathmatch; // 35
 	int _36[23];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[10];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[14];
-	float CONTENT_SOLID_; // 649
-	int _650[4];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	int _676[47049];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	int _47726[6];
 	float cu_clients; // 47732

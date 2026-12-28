@@ -12,14 +12,7 @@ struct qgv_vr_gibprops_test
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[9];
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[797];
+	int _32[1398];
 	float cvarh_developer; // 1430
 	int _1431[1254];
 	float cvarh_vr_gibprops_test; // 2685

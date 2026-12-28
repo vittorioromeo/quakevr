@@ -1,6 +1,8 @@
 // fight.cpp -- the game code of QuakeC's fight.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "world.h" // (MOVE_)
+#include "game_consts.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -125,11 +127,11 @@ float CheckAttack ()
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E (G->self)->vr_ai_gate > 0.0f)
 	{
-		ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
+		ternary = MOVE_PORTALS;
 	}
 	else
 	{
-		ternary = G->cVR_OffHand;
+		ternary = 0.0f;
 	}
 	bi::traceline (spot1, spot2, ternary, G->self);
 	// if((trace_ent != targ) && (!self.charmed) && !VR_Lean_Clear(targ)) // (QVR: or seen leaning: vr_leanaim.qc)
@@ -155,7 +157,7 @@ float CheckAttack ()
 		return 0.0f;
 	}
 	// if(enemy_range == RANGE_MELEE && !VR_NAV_MeleeOff()) // QVR: not at a foe on another level it can walk to
-	t0 = G->enemy_range == G->cVR_OffHand;
+	t0 = G->enemy_range == qk::RANGE_MELEE;
 	if (QI (t0))
 	{
 		t1 = !qc::VR_NAV_MeleeOff (game::self ());
@@ -172,7 +174,7 @@ float CheckAttack ()
 				// self.attack_state = AS_MELEE; // QVR: facing away: it turns first (ai_run_melee; melee arc)
 				game::self ().set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 				// return TRUE;
-				return G->TRUE_;
+				return 1.0f;
 			}
 			// self.vr_melee_begun = time; // VR: one attack's blows, one parry (combat.qc VR_Parry)
 			game::self ().set (&qfields::vr_melee_begun, G->time);
@@ -184,12 +186,12 @@ float CheckAttack ()
 				// knight_attack();
 				qc::knight_attack (game::self ());
 				// return TRUE;
-				return G->TRUE_;
+				return 1.0f;
 			}
 			// self.th_melee();
 			QCALLD (E (G->self)->th_melee);
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// if(!self.th_missile)
 	}
@@ -211,7 +213,7 @@ float CheckAttack ()
 		return 0.0f;
 	}
 	// if(enemy_range == RANGE_MELEE)
-	if (G->enemy_range == G->cVR_OffHand)
+	if (G->enemy_range == qk::RANGE_MELEE)
 	{
 		// chance = 0.9;
 		chance = 0.899999976f;
@@ -219,7 +221,7 @@ float CheckAttack ()
 		game::self ().set (&qfields::attack_finished, 0.0f);
 		// else if(enemy_range == RANGE_NEAR)
 	}
-	else if (G->enemy_range == G->TRUE_)
+	else if (G->enemy_range == qk::RANGE_NEAR)
 	{
 		// if(self.th_melee)
 		if (E (G->self)->th_melee)
@@ -235,7 +237,7 @@ float CheckAttack ()
 			// else if(enemy_range == RANGE_MID)
 		}
 	}
-	else if (G->enemy_range == G->VR_ATT_DAGGER_)
+	else if (G->enemy_range == qk::RANGE_MID)
 	{
 		// if(self.th_melee)
 		if (E (G->self)->th_melee)
@@ -265,7 +267,7 @@ float CheckAttack ()
 		// SUB_AttackFinished (2*random());
 		qc::SUB_AttackFinished (game::self (), 2.0f * qbi::random ());
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -377,7 +379,7 @@ void VR_MeleeSpace_Step (Ent self, glm::vec3 before)
 	t1 = (space <= 0.0f) || t2;
 	if (!QI (t1))
 	{
-		t2 = !(float)((int)E (p)->flags & (int)G->FL_CLIENT_);
+		t2 = !(float)((int)E (p)->flags & (int)qk::FL_CLIENT);
 	}
 	t1 = t1 || t2;
 	if (!QI (t1))
@@ -471,7 +473,7 @@ float VR_MeleeArc_On (Ent self)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = (float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT);
 	}
 	return t0 && t1;
 }
@@ -670,7 +672,7 @@ float VR_MeleeArc_Hits (Ent self, float wide)
 	if (!self->enemy)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// float on = VR_MeleeArc_On();
 	on = qc::VR_MeleeArc_On (self);
@@ -689,7 +691,7 @@ float VR_MeleeArc_Hits (Ent self, float wide)
 	}
 	else
 	{
-		ternary = QI (G->TRUE_);
+		ternary = QI (1.0f);
 	}
 	G->vr_meleearc_last_hit = QF (ternary);
 	// self.vr_melee_reach_base = vr_meleearc_reach_base; // (its blows' reach, for Show Melee Arcs)
@@ -698,14 +700,14 @@ float VR_MeleeArc_Hits (Ent self, float wide)
 	if (wide != 0.0f)
 	{
 		// self.vr_melee_wide_seen = TRUE;
-		self.set (&qfields::vr_melee_wide_seen, G->TRUE_);
+		self.set (&qfields::vr_melee_wide_seen, 1.0f);
 	}
 	// if(cvar_hget(cvarh_vr_enemy_melee_arc_debug) && (self.enemy.flags & FL_CLIENT))
 	t0 = QI (qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc_debug));
 	t1 = QF (t0) != 0.0f;
 	if (QI (t1))
 	{
-		t1 = (float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT);
 	}
 	if (QF (t0) && t1)
 	{
@@ -780,7 +782,7 @@ float VR_MeleeBlow (Ent self, float inreach, float wide, float los)
 		t1 = QF (t0) != 0.0f;
 		if (QI (t1))
 		{
-			t1 = (float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_);
+			t1 = (float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT);
 		}
 		if (QF (t0) && t1)
 		{
@@ -848,7 +850,7 @@ float VR_MeleeBlow_Radius (Ent self, float dist, float reach)
 	t0 = QI (QF (t0) && t1);
 	if (t0)
 	{
-		t1 = (float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT);
 	}
 	if (QF (t0) && t1)
 	{
@@ -875,7 +877,7 @@ void VR_MeleeBlow_Leap (Ent self)
 	float t0;
 	// if(cvar_hget(cvarh_vr_enemy_melee_arc_debug) && other && (other.flags & FL_CLIENT))
 	t0 = qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc_debug);
-	if ((t0 && G->other.bits ()) && (float)((int)E (G->other)->flags & (int)G->FL_CLIENT_))
+	if ((t0 && G->other.bits ()) && (float)((int)E (G->other)->flags & (int)qk::FL_CLIENT))
 	{
 		// bprint(sprintf("meleearc: %s leap lands (touch)\n", self.classname));
 		bi::bprint (bi::sprintf (qstr::meleearc_s_leap_lands_touch_nl, self->classname.bits ()));
@@ -897,11 +899,11 @@ float VR_MeleeArc_ShoveAngle ()
 		return 60.0f;
 	}
 	// vr_meleearc_shove = TRUE;
-	G->vr_meleearc_shove = G->TRUE_;
+	G->vr_meleearc_shove = 1.0f;
 	// float a = VR_MeleeArc_Angle(FALSE);
-	a = qc::VR_MeleeArc_Angle (game::self (), G->cVR_OffHand);
+	a = qc::VR_MeleeArc_Angle (game::self (), 0.0f);
 	// vr_meleearc_shove = FALSE;
-	G->vr_meleearc_shove = G->cVR_OffHand;
+	G->vr_meleearc_shove = 0.0f;
 	// return a;
 	return a;
 }
@@ -918,7 +920,7 @@ float VR_MeleeArc_Launch (Ent self)
 	if (!QI (t0))
 	{
 		t1 = qc::VR_MeleeArc_Off (self);
-		t1 = t1 <= qc::VR_MeleeArc_Angle (self, G->cVR_OffHand);
+		t1 = t1 <= qc::VR_MeleeArc_Angle (self, 0.0f);
 	}
 	return t0 || t1;
 }
@@ -973,7 +975,7 @@ void VR_MeleeArc_ShowFrame ()
 			// float rule = -1;
 			rule = -1.0f;
 			// if((m.flags & FL_MONSTER) && m.health > 0 && m.enemy == p)
-			t0 = (float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+			t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 			t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
@@ -1019,7 +1021,7 @@ void VR_MeleeArc_ShowFrame ()
 				// self.vr_melee_arc = on ? VR_MeleeArc_Angle(FALSE) : 180;
 				if (on != 0.0f)
 				{
-					t0 = qc::VR_MeleeArc_Angle (game::self (), G->cVR_OffHand);
+					t0 = qc::VR_MeleeArc_Angle (game::self (), 0.0f);
 					ternary_77508 = t0;
 				}
 				else
@@ -1032,7 +1034,7 @@ void VR_MeleeArc_ShowFrame ()
 				{
 					if (on != 0.0f)
 					{
-						t0 = qc::VR_MeleeArc_Angle (game::self (), G->TRUE_);
+						t0 = qc::VR_MeleeArc_Angle (game::self (), 1.0f);
 						ternary_77509 = t0;
 					}
 					else
@@ -1058,7 +1060,7 @@ void VR_MeleeArc_ShowFrame ()
 				}
 				game::self ().set (&qfields::vr_melee_reach, ternary_77511);
 				// if(rule == VR_MELEE_RULE_LEAP || rule == VR_MELEE_RULE_ROUND)
-				if ((rule == G->TRUE_) || (rule == G->VR_ATT_DAGGER_))
+				if ((rule == qk::VR_MELEE_RULE_LEAP) || (rule == qk::VR_MELEE_RULE_ROUND))
 				{
 					// self.vr_melee_arc = 180;
 					game::self ().set (&qfields::vr_melee_arc, 180.0f);
@@ -1093,7 +1095,7 @@ void VR_MeleeArc_ShowFrame ()
 				if (print != 0.0f)
 				{
 					// self.classname, rule, self.size_x, self.vr_melee_arc, VR_MeleeArc_Angle(TRUE),
-					F (OFS_RETURN) = qc::VR_MeleeArc_Angle (game::self (), G->TRUE_);
+					F (OFS_RETURN) = qc::VR_MeleeArc_Angle (game::self (), 1.0f);
 					// self.vr_melee_reach, base));
 					bi::bprint (bi::sprintf (qstr::meleearc_show_s_rule_g_width,
 					                         E (G->self)->classname.bits (),
@@ -1291,7 +1293,7 @@ void ai_melee ()
 	// self.vr_melee_time = time; // QVR: (as ai_charge)
 	game::self ().set (&qfields::vr_melee_time, G->time);
 	// if(!VR_MeleeBlow_Near(60, FALSE, FALSE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 60.0f, G->cVR_OffHand, G->cVR_OffHand));
+	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 60.0f, 0.0f, 0.0f));
 	if (!t0)
 	{
 		// return; // QVR: (reach and melee arc)
@@ -1323,7 +1325,7 @@ void ai_melee_side ()
 	// ai_charge_side();
 	qc::ai_charge_side (game::self ());
 	// if(!VR_MeleeBlow_Near(60, FALSE, TRUE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 60.0f, G->cVR_OffHand, G->TRUE_));
+	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 60.0f, 0.0f, 1.0f));
 	if (!t0)
 	{
 		// return; // QVR: (reach, melee arc, then CanDamage)
@@ -1357,11 +1359,11 @@ float SoldierCheckAttack ()
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E (G->self)->vr_ai_gate > 0.0f)
 	{
-		ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
+		ternary = MOVE_PORTALS;
 	}
 	else
 	{
-		ternary = G->cVR_OffHand;
+		ternary = 0.0f;
 	}
 	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_inopen && trace_inwater)
@@ -1389,19 +1391,19 @@ float SoldierCheckAttack ()
 		return 0.0f;
 	}
 	// if(enemy_range == RANGE_MELEE)
-	if (G->enemy_range == G->cVR_OffHand)
+	if (G->enemy_range == qk::RANGE_MELEE)
 	{
 		// chance = 0.9;
 		chance = 0.899999976f;
 		// else if(enemy_range == RANGE_NEAR)
 	}
-	else if (G->enemy_range == G->TRUE_)
+	else if (G->enemy_range == qk::RANGE_NEAR)
 	{
 		// chance = 0.4;
 		chance = 0.400000006f;
 		// else if(enemy_range == RANGE_MID)
 	}
-	else if (G->enemy_range == G->VR_ATT_DAGGER_)
+	else if (G->enemy_range == qk::RANGE_MID)
 	{
 		// chance = 0.05;
 		chance = 0.0500000007f;
@@ -1428,7 +1430,7 @@ float SoldierCheckAttack ()
 			game::self ().set (&qfields::lefty, !E (G->self)->lefty);
 		}
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -1444,7 +1446,7 @@ float ShamCheckAttack (Ent self)
 	int targ;
 	glm::vec3 spot1, spot2;
 	// if(enemy_range == RANGE_MELEE && !VR_NAV_MeleeOff()) // QVR: not at a foe on another level it can walk to
-	t0 = G->enemy_range == G->cVR_OffHand;
+	t0 = G->enemy_range == qk::RANGE_MELEE;
 	if (QI (t0))
 	{
 		t1 = !qc::VR_NAV_MeleeOff (self);
@@ -1458,7 +1460,7 @@ float ShamCheckAttack (Ent self)
 			// self.attack_state = AS_MELEE;
 			self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// if(time < self.attack_finished)
 	}
@@ -1490,11 +1492,11 @@ float ShamCheckAttack (Ent self)
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (self->vr_ai_gate > 0.0f)
 	{
-		ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
+		ternary = MOVE_PORTALS;
 	}
 	else
 	{
-		ternary = G->cVR_OffHand;
+		ternary = 0.0f;
 	}
 	bi::traceline (spot1, spot2, ternary, self);
 	// if(trace_inopen && trace_inwater)
@@ -1516,12 +1518,12 @@ float ShamCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// self.attack_state = AS_MISSILE;
-	self.set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::attack_state, qk::AS_MISSILE);
 	// SUB_AttackFinished (2 + 2*random());
 	t0 = 2.0f * qbi::random ();
 	qc::SUB_AttackFinished (self, 2.0f + t0);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // fight.qc:739
@@ -1535,7 +1537,7 @@ float OgreCheckAttack (Ent self)
 	int targ;
 	glm::vec3 spot1, spot2;
 	// if(enemy_range == RANGE_MELEE && !VR_NAV_MeleeOff()) // QVR: not at a foe on another level it can walk to
-	t0 = G->enemy_range == G->cVR_OffHand;
+	t0 = G->enemy_range == qk::RANGE_MELEE;
 	if (QI (t0))
 	{
 		t1 = !qc::VR_NAV_MeleeOff (self);
@@ -1549,7 +1551,7 @@ float OgreCheckAttack (Ent self)
 			// self.attack_state = AS_MELEE;
 			self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// if(time < self.attack_finished)
 	}
@@ -1574,11 +1576,11 @@ float OgreCheckAttack (Ent self)
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (self->vr_ai_gate > 0.0f)
 	{
-		ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
+		ternary = MOVE_PORTALS;
 	}
 	else
 	{
-		ternary = G->cVR_OffHand;
+		ternary = 0.0f;
 	}
 	bi::traceline (spot1, spot2, ternary, self);
 	// if(trace_inopen && trace_inwater)
@@ -1606,13 +1608,13 @@ float OgreCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// else if(enemy_range == RANGE_NEAR)
-	if (G->enemy_range == G->TRUE_)
+	if (G->enemy_range == qk::RANGE_NEAR)
 	{
 		// chance = 0.10;
 		chance = 0.100000001f;
 		// else if(enemy_range == RANGE_MID)
 	}
-	else if (G->enemy_range == G->VR_ATT_DAGGER_)
+	else if (G->enemy_range == qk::RANGE_MID)
 	{
 		// chance = 0.05;
 		chance = 0.0500000007f;
@@ -1624,12 +1626,12 @@ float OgreCheckAttack (Ent self)
 		chance = 0.0f;
 		// self.attack_state = AS_MISSILE;
 	}
-	self.set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::attack_state, qk::AS_MISSILE);
 	// SUB_AttackFinished (1 + 2*random());
 	t0 = 2.0f * qbi::random ();
 	qc::SUB_AttackFinished (self, 1.0f + t0);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 } // namespace qc
 

@@ -14,24 +14,7 @@ struct qgv_vr_ragimpact
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[8];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[60];
-	float IID_CELLS_; // 697
-	int _698[10];
-	float QVR_GORE_SMASH_; // 708
-	int _709[11];
-	float AR_NAV_NEAR_; // 720
-	int _721[1560];
+	int _62[2219];
 	float cvarh_vr_dummy_anchored; // 2281
 	int _2282[344];
 	float cvarh_vr_foegrab_manhandle_health; // 2626
@@ -80,11 +63,7 @@ struct qgv_vr_ragimpact
 	float cvarh_vr_ragsmash_min_speed; // 3229
 	int _3230[1];
 	float cvarh_vr_ragsmash_volume; // 3231
-	int _3232[2009];
-	float VR_PARRY_ROCK_; // 5241
-	int _5242[1242];
-	float VR_MELEE_POMMEL_SWORD_; // 6484
-	int _6485[8213];
+	int _3232[11466];
 	float vr_decap_chance; // 14698
 	int _14699[10];
 	float vr_decap_count; // 14709
@@ -95,9 +74,7 @@ struct qgv_vr_ragimpact
 	float vr_limb_pops; // 14851
 	int _14852[32];
 	int vr_limb_corpse_dmg[24]; // 14884
-	int _14908[5852];
-	float VR_BUZZ_FLING_; // 20760
-	int _20761[2612];
+	int _14908[8465];
 	int vr_rimp_next[25]; // 23373
 	float vr_rimp_test; // 23398
 	float vr_rimp_dealt; // 23399

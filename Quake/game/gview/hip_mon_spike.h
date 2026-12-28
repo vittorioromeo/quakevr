@@ -9,13 +9,8 @@ struct qgv_hip_mon_spike
 {
 	int _0[35];
 	float deathmatch; // 35
-	int _36[583];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[13];
+	int _36[597];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[29];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	glm::vec3 VEC_HULL2_MAX_; // 666
 };
 
 #endif

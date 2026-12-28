@@ -17,6 +17,7 @@
 // A second weapon in its other hand drops at once (the off hand lets go first: the dying ragdoll holds no second grip).
 // Server-side, from the game's random: the same in SP and MP, the same with the seed.
 #include "game_rt.h"
+#include "game_consts.h"
 #include "vr/vr_shared_world.hpp"
 #include "game_bi.h"
 #include "decls/vr_armedgrunt.h"
@@ -130,8 +131,7 @@ float Refire (Ent g, Ent p)
 		case 10: // WID_ROCKET_LAUNCHER
 			return 0.8f;
 		case 15: // WID_GRUNTGUN: VR_BURST_ROUNDS rounds VR_BURST_INTERVAL apart, a burst each VR_BURST_CYCLE
-			return qbi::max_ (G->VR_BASH_GAP_,
-			                  G->cVR_Forcegrab_AfterFoe / qbi::max_ (1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
+			return qbi::max_ (0.0799999982f, 0.5f / qbi::max_ (1.0f, G->QVR_HS_LEFT_SHOULDER_HOLSTER_));
 		case 16: // WID_ENFRIFLE
 			return 0.3f;
 		case 29: // WID_NAILPISTOL
@@ -476,7 +476,7 @@ void VR_AG_DeathGunGrab (Ent g, Ent p, Ent pl, float h)
 	}
 	g.set (&qfields::vr_ag_dg_until, 0.0f);
 	g.set (&qfields::vr_ag_dg_shots, 0.0f);
-	bi::setorigin (p, h == G->cVR_OffHand ? E (pl)->offhandpos : E (pl)->handpos);
+	bi::setorigin (p, h == qk::cVR_OffHand ? E (pl)->offhandpos : E (pl)->handpos);
 	const Ent w = qc::VR_AG_DropHeld (g, glm::vec3 (0.0f));
 	if (!w)
 	{
@@ -485,7 +485,7 @@ void VR_AG_DeathGunGrab (Ent g, Ent p, Ent pl, float h)
 	w.set (&qfields::handtouch_ent, pl);
 	w.set (&qfields::handtouch_hand, h);
 	const float catching = G->forcegrabCatching;
-	G->forcegrabCatching = G->TRUE_;
+	G->forcegrabCatching = 1.0f;
 	qc::wpnthrow_handtouch_ent (w);
 	G->forcegrabCatching = catching;
 	deathgunStats ().grabbed++;

@@ -16,17 +16,7 @@ struct qgv_copper_cu_w_rockets
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[5];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[24];
-	float CONTENT_SKY_; // 653
-	int _654[47528];
+	int _68[48114];
 	game::Fn cu_GrenadeExplode; // 48182
 	game::Fn cu_GrenadeTouch; // 48183
 };

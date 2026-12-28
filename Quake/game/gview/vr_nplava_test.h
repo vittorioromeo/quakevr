@@ -9,17 +9,7 @@ struct qgv_vr_nplava_test
 {
 	int _0[30];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[2];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[2];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[9];
-	float AID_LAVA_NAILS_; // 634
-	int _635[1623];
+	int _31[2227];
 	float cvarh_vr_dmg_lava_nail; // 2258
 	int _2259[5];
 	float cvarh_vr_dmg_nail; // 2264

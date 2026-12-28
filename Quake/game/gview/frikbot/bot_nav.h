@@ -16,18 +16,7 @@ struct qgv_frikbot_bot_nav
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[2];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[1334];
+	int _68[1893];
 	float cvarh_vr_bot_navmesh; // 1961
 	float cvarh_vr_bot_navmesh_detour; // 1962
 	float cvarh_vr_bot_navmesh_memory; // 1963

@@ -7,8 +7,6 @@
 
 struct qgv_rogue_combat
 {
-	int _0[621];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
 };
 
 #endif

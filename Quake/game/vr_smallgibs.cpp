@@ -1,6 +1,7 @@
 // vr_smallgibs.cpp -- the game code of QuakeC's vr_smallgibs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_smallgibs.h"
 #include "decls/combat.h"
 #include "vr_gibblast.h"
@@ -263,8 +264,8 @@ void VR_Gib_Squish (Ent g_, float xVolume)
 	if (E (g_)->vr_sgib != 0.0f)
 	{
 		// VR_SoundVaried(g, CHAN_AUTO, VR_Gib_SquishSound(TRUE), xVolume * 0.6, ATTN_NORM);
-		I (OFS_RETURN) = qc::VR_Gib_SquishSound (G->TRUE_).id ();
-		qc::VR_SoundVaried (g_, G->cVR_OffHand, Str (QI (F (OFS_RETURN))), xVolume * 0.600000024f, G->TRUE_);
+		I (OFS_RETURN) = qc::VR_Gib_SquishSound (1.0f).id ();
+		qc::VR_SoundVaried (g_, qk::CHAN_AUTO, Str (QI (F (OFS_RETURN))), xVolume * 0.600000024f, qk::ATTN_NORM);
 		// return;
 		return;
 	}
@@ -276,9 +277,9 @@ void VR_Gib_Squish (Ent g_, float xVolume)
 	}
 	else
 	{
-		ternary = qc::VR_Gib_SquishSound (G->cVR_OffHand).id ();
+		ternary = qc::VR_Gib_SquishSound (qk::CHAN_AUTO).id ();
 	}
-	qc::VR_SoundVaried (g_, G->cVR_OffHand, Str (ternary), xVolume, G->TRUE_);
+	qc::VR_SoundVaried (g_, 0.0f, Str (ternary), xVolume, qk::ATTN_NORM);
 	// };
 }
 
@@ -635,7 +636,7 @@ void VR_SmallGib_Touch ()
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = E (G->self)->throwhit != G->cVR_OffHand;
+		t1 = E (G->self)->throwhit != 0.0f;
 	}
 	if (t0 && t1)
 	{
@@ -658,7 +659,7 @@ void VR_SmallGib_Touch ()
 		                         speed));
 	}
 	// if(!wasRigid && other.solid == SOLID_BSP && speed > 120 && speed <= 220)
-	t0 = !wasRigid && E (G->other)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	t0 = !wasRigid && E (G->other)->solid == qk::SOLID_BSP;
 	t0 = t0 && (speed > 120.0f);
 	if (t0 && (speed <= 220.0f))
 	{
@@ -674,7 +675,7 @@ void VR_SmallGib_Touch ()
 		// self.vr_rigid = 0;
 		game::self ().set (&qfields::vr_rigid, 0.0f);
 		// self.vr_sgib_rigidlater = TRUE;
-		game::self ().set (&qfields::vr_sgib_rigidlater, G->TRUE_);
+		game::self ().set (&qfields::vr_sgib_rigidlater, 1.0f);
 	}
 	// };
 }
@@ -703,7 +704,7 @@ void VR_SmallGib_Rigid (Ent g_)
 	t0 = QI (QF (t0) && t1);
 	if (t0)
 	{
-		t1 = E (g_)->movetype == G->MOVETYPE_BOUNCE_;
+		t1 = E (g_)->movetype == qk::MOVETYPE_BOUNCE;
 	}
 	if (QF (t0) && t1)
 	{
@@ -750,7 +751,7 @@ Ent VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, Ent from, float xBrain)
 		// setmodel(g, "progs/vr_tooth.mdl");
 		bi::setmodel (Ent (g_), qstr::progs_vr_tooth_mdl);
 		// g.vr_sgib_tooth = TRUE;
-		Ent (g_).set (&qfields::vr_sgib_tooth, G->TRUE_);
+		Ent (g_).set (&qfields::vr_sgib_tooth, 1.0f);
 		// s = max(0.2, cvar_hget(cvarh_vr_teeth_size)) * 0.01 * VRMetersToUnits();
 		t0 = qbi::max_ (0.200000003f, qbi::cvar_hget (G->cvarh_vr_teeth_size)) * 0.00999999978f;
 		s = t0 * qc::VRMetersToUnits ();
@@ -790,7 +791,7 @@ Ent VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, Ent from, float xBrain)
 		}
 		Ent (g_).set (&qfields::skin, ternary_77515);
 		// g.vr_sgib_brain = TRUE;
-		Ent (g_).set (&qfields::vr_sgib_brain, G->TRUE_);
+		Ent (g_).set (&qfields::vr_sgib_brain, 1.0f);
 		// s = s * max(0.05, cvar_hget(cvarh_vr_smallgibs_brains_size));
 		s = s * qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_smallgibs_brains_size));
 		// else
@@ -833,7 +834,7 @@ Ent VR_SmallGib_SpawnAs (glm::vec3 org, glm::vec3 vel, Ent from, float xBrain)
 	// g.velocity = vel;
 	Ent (g_).set (&qfields::velocity, vel);
 	// g.movetype = MOVETYPE_BOUNCE;
-	Ent (g_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// g.solid = SOLID_NOT;
 	Ent (g_).set (&qfields::solid, 0.0f);
 	// g.angles = '1 0 0' * (random() * 360) + '0 1 0' * (random() * 360) + '0 0 1' * (random() * 360);
@@ -972,7 +973,7 @@ Ent VR_SmallGib_Spawn (glm::vec3 org, glm::vec3 vel, Ent from)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_Spawn);
 	// return VR_SmallGib_SpawnAs(org, vel, from, FALSE);
-	return qc::VR_SmallGib_SpawnAs (org, vel, from, G->cVR_OffHand);
+	return qc::VR_SmallGib_SpawnAs (org, vel, from, 0.0f);
 }
 
 // vr_smallgibs.qc:439
@@ -1065,13 +1066,13 @@ void VR_SmallGib_Think (Ent self)
 		// self.vr_sgib_born = time;
 		self.set (&qfields::vr_sgib_born, G->time);
 		// self.vr_sgib_air = TRUE;
-		self.set (&qfields::vr_sgib_air, G->TRUE_);
+		self.set (&qfields::vr_sgib_air, 1.0f);
 		// else if(self.vr_sgib_air)
 	}
 	else if (self->vr_sgib_air != 0.0f)
 	{
 		// if(self.flags & FL_ONGROUND)
-		if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
+		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.vr_sgib_air = FALSE;
 			self.set (&qfields::vr_sgib_air, 0.0f);
@@ -1134,7 +1135,7 @@ float VR_SmallGib_Bleeds (Ent targ)
 		return 0.0f;
 	}
 	// return !(targ.flags & FL_CLIENT) || cvar_hget(cvarh_vr_smallgibs_player) != 0;
-	t0 = !(float)((int)E (targ)->flags & (int)G->FL_CLIENT_);
+	t0 = !(float)((int)E (targ)->flags & (int)qk::FL_CLIENT);
 	if (!QI (t0))
 	{
 		t1 = qbi::cvar_hget (G->cvarh_vr_smallgibs_player) != 0.0f;
@@ -1243,11 +1244,11 @@ void VR_SmallGib_CarryMults (Ent xFrom, Ent g_)
 		return;
 	}
 	// g.vr_sgib_mult = VR_SmallGib_Mult(xFrom, FALSE);
-	g_.set (&qfields::vr_sgib_mult, qc::VR_SmallGib_Mult (xFrom, G->cVR_OffHand));
+	g_.set (&qfields::vr_sgib_mult, qc::VR_SmallGib_Mult (xFrom, 0.0f));
 	// g.vr_sgib_brains_mult = VR_SmallGib_Mult(xFrom, TRUE);
-	g_.set (&qfields::vr_sgib_brains_mult, qc::VR_SmallGib_Mult (xFrom, G->TRUE_));
+	g_.set (&qfields::vr_sgib_brains_mult, qc::VR_SmallGib_Mult (xFrom, 1.0f));
 	// g.vr_sgib_multset = TRUE;
-	g_.set (&qfields::vr_sgib_multset, G->TRUE_);
+	g_.set (&qfields::vr_sgib_multset, 1.0f);
 	// };
 }
 
@@ -1265,50 +1266,49 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 	if (G->vr_sgib_flushing != 0.0f)
 	{
 		// return QVR_SGIB_SHOTS; // a shotgun blast's (a player's or a grunt's)
-		return G->TRUE_;
+		return qk::QVR_SGIB_SHOTS;
 	}
 	// if(k == QVR_HITKIND_SPLASH)
-	if (k == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (k == qk::QVR_HITKIND_SPLASH)
 	{
 		// return VR_Hit_Discharge(inflictor, attacker) ? QVR_SGIB_OTHER : QVR_SGIB_EXPLOSIONS; // (the discharge: lightning)
 		t0 = qc::VR_Hit_Discharge (inflictor, attacker) != 0.0f;
 		if (QI (t0))
 		{
-			ternary = G->AID_PLASMA_;
+			ternary = qk::QVR_SGIB_OTHER;
 			return ternary;
 		}
-		ternary = G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		ternary = qk::QVR_SGIB_EXPLOSIONS;
 		return ternary;
 	}
 	// if(k == QVR_HITKIND_BLEED)
-	if (k == G->AID_PLASMA_)
+	if (k == qk::QVR_HITKIND_BLEED)
 	{
 		// return QVR_SGIB_BLADES; // a stuck blade's bleeding (his call 2026-11-01)
 		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// if(k == QVR_HITKIND_MELEE && hit_hand >= 0 && (attacker.flags & FL_CLIENT))
 	t1 = G->hit_hand >= 0.0f;
-	t0 = (k == G->TRUE_) && t1;
+	t0 = (k == qk::QVR_HITKIND_MELEE) && t1;
 	if (QI (t0))
 	{
-		t1 = (float)((int)E (attacker)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (attacker)->flags & (int)qk::FL_CLIENT);
 	}
 	if (t0 && t1)
 	{
 		// float w = VRGetEntWeapon(attacker, hit_hand);
-		w = (E (attacker)->weapon * (G->hit_hand != G->cVR_OffHand)) +
-		    (E (attacker)->weapon2 * (G->hit_hand == G->cVR_OffHand));
+		w = (E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f));
 		// if(w == WID_CHAINSAW)
 		if (w == 14.0f)
 		{
 			// return QVR_SGIB_SAW;
-			return G->FL_CLIENT_;
+			return qk::QVR_SGIB_SAW;
 		}
 		// if(vr_melee_blunt)
 		if (G->vr_melee_blunt != 0.0f)
 		{
 			// return QVR_SGIB_BLUNT; // a pommel, a hilt, a butt (client.qc: the blow's part)
-			return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			return qk::QVR_SGIB_BLUNT;
 		}
 		// if(w == WID_AXE || w == WID_SWORD || w == WID_SUPERAXE)
 		t4 = (w == 2.0f) || (w == 13.0f);
@@ -1328,19 +1328,19 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 		if (t4 && t9)
 		{
 			// return QVR_SGIB_PROPS; // a rock, a brick, a gib in the fist
-			return G->AID_LAVA_NAILS_;
+			return qk::QVR_SGIB_PROPS;
 		}
 		// return QVR_SGIB_BLUNT; // a punch, a gun or the crowbar swung, Mjolnir
-		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		return qk::QVR_SGIB_BLUNT;
 	}
 	// if(k == QVR_HITKIND_MELEE || k == QVR_HITKIND_HEADBUTT || k == QVR_HITKIND_BASH || k == QVR_HITKIND_SHOVE)
-	t4 = (k == G->TRUE_) || (k == G->VR_ATT_DAGGER_);
+	t4 = (k == qk::QVR_HITKIND_MELEE) || (k == qk::QVR_HITKIND_HEADBUTT);
 	t4 = t4 || (k == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	t9 = k == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	t9 = k == qk::QVR_HITKIND_SHOVE;
 	if (t4 || t9)
 	{
 		// return QVR_SGIB_BLUNT;
-		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		return qk::QVR_SGIB_BLUNT;
 	}
 	// if(VR_Hit_Hitscan()) // (a projectile's hit: its inflictor's kind, below)
 	t4 = qc::VR_Hit_Hitscan () != 0.0f;
@@ -1351,34 +1351,34 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 		if (!QI (t4))
 		{
 			// (hit_hand >= 0 && (attacker.flags & FL_CLIENT) && VRGetEntWeapon(attacker, hit_hand) == WID_LIGHTNING))
-			t9 = G->hit_hand >= 0.0f && (float)((int)E (attacker)->flags & (int)G->FL_CLIENT_);
+			t9 = G->hit_hand >= 0.0f && (float)((int)E (attacker)->flags & (int)qk::FL_CLIENT);
 			if (QI (t9))
 			{
-				t10 = ((E (attacker)->weapon * (G->hit_hand != G->cVR_OffHand)) +
-				       (E (attacker)->weapon2 * (G->hit_hand == G->cVR_OffHand))) == 11.0f;
+				t10 = ((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) ==
+				      11.0f;
 			}
 			t9 = t9 && t10;
 		}
 		if (t4 || t9)
 		{
 			// return QVR_SGIB_OTHER; // lightning
-			return G->AID_PLASMA_;
+			return qk::QVR_SGIB_OTHER;
 		}
 		// return QVR_SGIB_SHOTS;
-		return G->TRUE_;
+		return qk::QVR_SGIB_SHOTS;
 	}
 	// if(inflictor.classname == "buzzsaw")
 	if (QCPP_SEQ (E (inflictor)->classname, qstr::buzzsaw))
 	{
 		// return QVR_SGIB_SAW; // Rogue's buzzsaw trap (its own inflictor and attacker): a saw (rogue_buzzsaw.qc)
-		return G->FL_CLIENT_;
+		return qk::QVR_SGIB_SAW;
 	}
 	// if(inflictor == world || inflictor == attacker)
 	t9 = inflictor == attacker;
 	if ((inflictor == G->world) || t9)
 	{
 		// return QVR_SGIB_OTHER; // a monster's own blow, a kick, a stuck axe's bleeding
-		return G->AID_PLASMA_;
+		return qk::QVR_SGIB_OTHER;
 	}
 	// string c = inflictor.classname;
 	c = E (inflictor)->classname.id ();
@@ -1424,7 +1424,7 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 			ternary_77506 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 			return ternary_77506;
 		}
-		ternary_77506 = G->AID_LAVA_NAILS_;
+		ternary_77506 = qk::QVR_SGIB_PROPS;
 		return ternary_77506;
 	}
 	// if(inflictor.vr_gib || (inflictor.carry_use && !inflictor.vr_grenade) || inflictor.vr_deflect_time > 0)
@@ -1442,10 +1442,10 @@ float VR_SmallGib_Kind (Ent inflictor, Ent attacker)
 	if ((t4 || t9) || E (inflictor)->vr_deflect_time > 0.0f)
 	{
 		// return QVR_SGIB_PROPS; // thrown or flung things, a projectile batted back
-		return G->AID_LAVA_NAILS_;
+		return qk::QVR_SGIB_PROPS;
 	}
 	// return QVR_SGIB_OTHER;
-	return G->AID_PLASMA_;
+	return qk::QVR_SGIB_OTHER;
 }
 
 // vr_smallgibs.qc:699
@@ -1454,7 +1454,7 @@ Str VR_SmallGib_KindName (float xKind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_KindName);
 	// if(xKind < QVR_SGIB_SHOTS || xKind > QVR_SGIB_SAW) { return "other"; }
-	if ((xKind < G->TRUE_) || (xKind > G->FL_CLIENT_))
+	if ((xKind < qk::QVR_SGIB_SHOTS) || (xKind > qk::QVR_SGIB_SAW))
 	{
 		return qstr::other;
 	}
@@ -1471,12 +1471,12 @@ float VR_SmallGib_KindMult (float xKind)
 	// float h = cvarh_vr_smallgibs_other;
 	h = G->cvarh_vr_smallgibs_other;
 	// if(xKind == QVR_SGIB_SHOTS) { h = cvarh_vr_smallgibs_shots; }
-	if (xKind == G->TRUE_)
+	if (xKind == qk::QVR_SGIB_SHOTS)
 	{
 		h = G->cvarh_vr_smallgibs_shots;
 		// else if(xKind == QVR_SGIB_NAILS) { h = cvarh_vr_smallgibs_nails; }
 	}
-	else if (xKind == G->VR_ATT_DAGGER_)
+	else if (xKind == qk::QVR_SGIB_NAILS)
 	{
 		h = G->cvarh_vr_smallgibs_nails;
 		// else if(xKind == QVR_SGIB_BLADES) { h = cvarh_vr_smallgibs_blades; }
@@ -1486,17 +1486,17 @@ float VR_SmallGib_KindMult (float xKind)
 		h = G->cvarh_vr_smallgibs_blades;
 		// else if(xKind == QVR_SGIB_BLUNT) { h = cvarh_vr_smallgibs_blunt; }
 	}
-	else if (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	else if (xKind == qk::QVR_SGIB_BLUNT)
 	{
 		h = G->cvarh_vr_smallgibs_blunt;
 		// else if(xKind == QVR_SGIB_PROPS) { h = cvarh_vr_smallgibs_props; }
 	}
-	else if (xKind == G->AID_LAVA_NAILS_)
+	else if (xKind == qk::QVR_SGIB_PROPS)
 	{
 		h = G->cvarh_vr_smallgibs_props;
 		// else if(xKind == QVR_SGIB_EXPLOSIONS) { h = cvarh_vr_smallgibs_explosions; }
 	}
-	else if (xKind == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	else if (xKind == qk::QVR_SGIB_EXPLOSIONS)
 	{
 		h = G->cvarh_vr_smallgibs_explosions;
 	}
@@ -1514,29 +1514,29 @@ float VR_Corpse_DamageKind (Ent inflictor, Ent attacker)
 	// float k = hit_kind;
 	k = G->hit_kind;
 	// if(k == QVR_HITKIND_HEADBUTT || k == QVR_HITKIND_BASH || k == QVR_HITKIND_SHOVE)
-	t0 = (k == G->VR_ATT_DAGGER_) || (k == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	if (t0 || (k == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
+	t0 = (k == qk::QVR_HITKIND_HEADBUTT) || (k == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	if (t0 || (k == qk::QVR_HITKIND_SHOVE))
 	{
 		// return QVR_CDMG_BASH;
-		return G->IID_WETSUIT_;
+		return qk::QVR_CDMG_BASH;
 	}
 	// if(k == QVR_HITKIND_BLEED)
-	if (k == G->AID_PLASMA_)
+	if (k == qk::QVR_HITKIND_BLEED)
 	{
 		// return QVR_CDMG_BLADES; // a thrown axe stuck in it
-		return G->AID_PLASMA_;
+		return qk::QVR_CDMG_BLADES;
 	}
 	// if(k == QVR_HITKIND_SPLASH && inflictor == attacker && (attacker.flags & FL_CLIENT))
 	t1 = inflictor == attacker;
-	t0 = (k == G->QVR_HS_RIGHT_HIP_HOLSTER_) && t1;
+	t0 = (k == qk::QVR_HITKIND_SPLASH) && t1;
 	if (QI (t0))
 	{
-		t1 = (float)((int)E (attacker)->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)E (attacker)->flags & (int)qk::FL_CLIENT);
 	}
 	if (t0 && t1)
 	{
 		// return QVR_CDMG_LIGHTNING; // the lightning gun's discharge under water
-		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		return qk::QVR_CDMG_LIGHTNING;
 	}
 	// if(inflictor.classname == "vr_burn") (sysdmg: a pure burn by its flags: a burn's ticks, AD's flame)
 	{
@@ -1546,27 +1546,26 @@ float VR_Corpse_DamageKind (Ent inflictor, Ent attacker)
 	if (QI (t0))
 	{
 		// return QVR_CDMG_FIRE; // (vr_burning.qc)
-		return G->MOVETYPE_BOUNCE_;
+		return qk::QVR_CDMG_FIRE;
 	}
 	// float s = VR_SmallGib_Kind(inflictor, attacker);
 	s = qc::VR_SmallGib_Kind (inflictor, attacker);
 	// if(s != QVR_SGIB_BLUNT && s != QVR_SGIB_OTHER) { return VR_SGIB_CDMG[s]; }
-	if ((s != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) && (s != G->AID_PLASMA_))
+	if ((s != qk::QVR_SGIB_BLUNT) && (s != qk::QVR_SGIB_OTHER))
 	{
 		return F (g::VR_SGIB_CDMG_ + game::arrayIndex (s, 9));
 	}
 	// if(s == QVR_SGIB_BLUNT)
-	if (s == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (s == qk::QVR_SGIB_BLUNT)
 	{
 		// if(k == QVR_HITKIND_MELEE && hit_hand >= 0 && (attacker.flags & FL_CLIENT) && !vr_melee_blunt &&
 		t1 = G->hit_hand >= 0.0f;
-		t0 = ((k == G->TRUE_) && t1) && (float)((int)E (attacker)->flags & (int)G->FL_CLIENT_);
+		t0 = ((k == qk::QVR_HITKIND_MELEE) && t1) && (float)((int)E (attacker)->flags & (int)qk::FL_CLIENT);
 		t0 = t0 && (!G->vr_melee_blunt);
 		if (QI (t0))
 		{
 			// VRGetEntWeapon(attacker, hit_hand) == WID_FIST && VR_Carry_Held(attacker, hit_hand) == world)
-			t5 = ((E (attacker)->weapon * (G->hit_hand != G->cVR_OffHand)) +
-			      (E (attacker)->weapon2 * (G->hit_hand == G->cVR_OffHand))) == 0.0f;
+			t5 = ((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) == 0.0f;
 		}
 		t0 = t0 && t5;
 		if (QI (t0))
@@ -1577,17 +1576,17 @@ float VR_Corpse_DamageKind (Ent inflictor, Ent attacker)
 		if (t0 && t5)
 		{
 			// return QVR_CDMG_FISTS;
-			return G->QVR_HS_RIGHT_HIP_HOLSTER_;
+			return qk::QVR_CDMG_FISTS;
 		}
 		// return QVR_CDMG_BLUNT;
-		return G->AID_LAVA_NAILS_;
+		return qk::QVR_CDMG_BLUNT;
 	}
 	// if(VR_Hit_Hitscan())
 	t0 = qc::VR_Hit_Hitscan () != 0.0f;
 	if (QI (t0))
 	{
 		// return QVR_CDMG_LIGHTNING; // (VR_SmallGib_Kind: a hitscan's "other" is lightning: the gun's, Mjolnir's)
-		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		return qk::QVR_CDMG_LIGHTNING;
 	}
 	// return QVR_CDMG_OTHER;
 	return 0.0f;
@@ -1599,12 +1598,12 @@ Str VR_Corpse_DamageKindName (float xKind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Corpse_DamageKindName);
 	// if(xKind == QVR_CDMG_SHOTS) { return "shots"; }
-	if (xKind == G->TRUE_)
+	if (xKind == qk::QVR_CDMG_SHOTS)
 	{
 		return qstr::shots;
 	}
 	// if(xKind == QVR_CDMG_NAILS) { return "nails"; }
-	if (xKind == G->VR_ATT_DAGGER_)
+	if (xKind == qk::QVR_CDMG_NAILS)
 	{
 		return qstr::nails;
 	}
@@ -1614,42 +1613,42 @@ Str VR_Corpse_DamageKindName (float xKind)
 		return qstr::explosions;
 	}
 	// if(xKind == QVR_CDMG_LIGHTNING) { return "lightning"; }
-	if (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (xKind == qk::QVR_CDMG_LIGHTNING)
 	{
 		return qstr::lightning;
 	}
 	// if(xKind == QVR_CDMG_BLUNT) { return "blunt"; }
-	if (xKind == G->AID_LAVA_NAILS_)
+	if (xKind == qk::QVR_CDMG_BLUNT)
 	{
 		return qstr::blunt;
 	}
 	// if(xKind == QVR_CDMG_FISTS) { return "fists"; }
-	if (xKind == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (xKind == qk::QVR_CDMG_FISTS)
 	{
 		return qstr::fists;
 	}
 	// if(xKind == QVR_CDMG_BLADES) { return "blades"; }
-	if (xKind == G->AID_PLASMA_)
+	if (xKind == qk::QVR_CDMG_BLADES)
 	{
 		return qstr::blades;
 	}
 	// if(xKind == QVR_CDMG_CHAINSAW) { return "chainsaw"; }
-	if (xKind == G->FL_CLIENT_)
+	if (xKind == qk::QVR_CDMG_CHAINSAW)
 	{
 		return qstr::chainsaw;
 	}
 	// if(xKind == QVR_CDMG_PROPS) { return "props"; }
-	if (xKind == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	if (xKind == qk::QVR_CDMG_PROPS)
 	{
 		return qstr::props;
 	}
 	// if(xKind == QVR_CDMG_FIRE) { return "fire"; }
-	if (xKind == G->MOVETYPE_BOUNCE_)
+	if (xKind == qk::QVR_CDMG_FIRE)
 	{
 		return qstr::fire;
 	}
 	// if(xKind == QVR_CDMG_BASH) { return "bash"; }
-	if (xKind == G->IID_WETSUIT_)
+	if (xKind == qk::QVR_CDMG_BASH)
 	{
 		return qstr::bash;
 	}
@@ -1666,12 +1665,12 @@ float VR_Corpse_DamageKindMult (float xKind)
 	// float h = cvarh_vr_corpse_dmg_other;
 	h = G->cvarh_vr_corpse_dmg_other;
 	// if(xKind == QVR_CDMG_SHOTS) { h = cvarh_vr_corpse_dmg_shots; }
-	if (xKind == G->TRUE_)
+	if (xKind == qk::QVR_CDMG_SHOTS)
 	{
 		h = G->cvarh_vr_corpse_dmg_shots;
 		// else if(xKind == QVR_CDMG_NAILS) { h = cvarh_vr_corpse_dmg_nails; }
 	}
-	else if (xKind == G->VR_ATT_DAGGER_)
+	else if (xKind == qk::QVR_CDMG_NAILS)
 	{
 		h = G->cvarh_vr_corpse_dmg_nails;
 		// else if(xKind == QVR_CDMG_EXPLOSIONS) { h = cvarh_vr_corpse_dmg_explosions; }
@@ -1681,42 +1680,42 @@ float VR_Corpse_DamageKindMult (float xKind)
 		h = G->cvarh_vr_corpse_dmg_explosions;
 		// else if(xKind == QVR_CDMG_LIGHTNING) { h = cvarh_vr_corpse_dmg_lightning; }
 	}
-	else if (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	else if (xKind == qk::QVR_CDMG_LIGHTNING)
 	{
 		h = G->cvarh_vr_corpse_dmg_lightning;
 		// else if(xKind == QVR_CDMG_BLUNT) { h = cvarh_vr_corpse_dmg_blunt; }
 	}
-	else if (xKind == G->AID_LAVA_NAILS_)
+	else if (xKind == qk::QVR_CDMG_BLUNT)
 	{
 		h = G->cvarh_vr_corpse_dmg_blunt;
 		// else if(xKind == QVR_CDMG_FISTS) { h = cvarh_vr_corpse_dmg_fists; }
 	}
-	else if (xKind == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	else if (xKind == qk::QVR_CDMG_FISTS)
 	{
 		h = G->cvarh_vr_corpse_dmg_fists;
 		// else if(xKind == QVR_CDMG_BLADES) { h = cvarh_vr_corpse_dmg_blades; }
 	}
-	else if (xKind == G->AID_PLASMA_)
+	else if (xKind == qk::QVR_CDMG_BLADES)
 	{
 		h = G->cvarh_vr_corpse_dmg_blades;
 		// else if(xKind == QVR_CDMG_CHAINSAW) { h = cvarh_vr_corpse_dmg_chainsaw; }
 	}
-	else if (xKind == G->FL_CLIENT_)
+	else if (xKind == qk::QVR_CDMG_CHAINSAW)
 	{
 		h = G->cvarh_vr_corpse_dmg_chainsaw;
 		// else if(xKind == QVR_CDMG_PROPS) { h = cvarh_vr_corpse_dmg_props; }
 	}
-	else if (xKind == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	else if (xKind == qk::QVR_CDMG_PROPS)
 	{
 		h = G->cvarh_vr_corpse_dmg_props;
 		// else if(xKind == QVR_CDMG_FIRE) { h = cvarh_vr_corpse_dmg_fire; }
 	}
-	else if (xKind == G->MOVETYPE_BOUNCE_)
+	else if (xKind == qk::QVR_CDMG_FIRE)
 	{
 		h = G->cvarh_vr_corpse_dmg_fire;
 		// else if(xKind == QVR_CDMG_BASH) { h = cvarh_vr_corpse_dmg_bash; }
 	}
-	else if (xKind == G->IID_WETSUIT_)
+	else if (xKind == qk::QVR_CDMG_BASH)
 	{
 		h = G->cvarh_vr_corpse_dmg_bash;
 	}
@@ -1734,40 +1733,40 @@ float VR_SmallGib_Situation (float xKind)
 	// float k = hit_kind;
 	k = G->hit_kind;
 	// if(xKind == QVR_SGIB_SAW)
-	if (xKind == G->FL_CLIENT_)
+	if (xKind == qk::QVR_SGIB_SAW)
 	{
 		// return QVR_SGIB_SIT_SAW;
-		return G->VR_ATT_DAGGER_;
+		return qk::QVR_SGIB_SIT_SAW;
 	}
 	// if(k == QVR_HITKIND_MELEE || k == QVR_HITKIND_HEADBUTT || k == QVR_HITKIND_BASH || k == QVR_HITKIND_SHOVE)
-	t0 = (k == G->TRUE_) || (k == G->VR_ATT_DAGGER_);
+	t0 = (k == qk::QVR_HITKIND_MELEE) || (k == qk::QVR_HITKIND_HEADBUTT);
 	t0 = t0 || (k == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	if (t0 || (k == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
+	if (t0 || (k == qk::QVR_HITKIND_SHOVE))
 	{
 		// return QVR_SGIB_SIT_MELEE;
-		return G->TRUE_;
+		return qk::QVR_SGIB_SIT_MELEE;
 	}
 	// if(xKind == QVR_SGIB_SHOTS || xKind == QVR_SGIB_NAILS || k == QVR_HITKIND_SHOT)
-	t0 = (xKind == G->TRUE_) || (xKind == G->VR_ATT_DAGGER_);
-	if (t0 || (k == G->AID_LAVA_NAILS_))
+	t0 = (xKind == qk::QVR_SGIB_SHOTS) || (xKind == qk::QVR_SGIB_NAILS);
+	if (t0 || (k == qk::QVR_HITKIND_SHOT))
 	{
 		// return QVR_SGIB_SIT_GUNS;
 		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// if(xKind == QVR_SGIB_EXPLOSIONS)
-	if (xKind == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (xKind == qk::QVR_SGIB_EXPLOSIONS)
 	{
 		// return QVR_SGIB_SIT_EXPLOSIONS;
-		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		return qk::QVR_SGIB_SIT_EXPLOSIONS;
 	}
 	// if(xKind == QVR_SGIB_BLADES || xKind == QVR_SGIB_PROPS)
-	if ((xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (xKind == G->AID_LAVA_NAILS_))
+	if ((xKind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (xKind == qk::QVR_SGIB_PROPS))
 	{
 		// return QVR_SGIB_SIT_THROWN;
-		return G->AID_LAVA_NAILS_;
+		return qk::QVR_SGIB_SIT_THROWN;
 	}
 	// return QVR_SGIB_SIT_OTHER;
-	return G->QVR_HS_RIGHT_HIP_HOLSTER_;
+	return qk::QVR_SGIB_SIT_OTHER;
 }
 
 // vr_smallgibs.qc:823
@@ -1776,12 +1775,12 @@ Str VR_SmallGib_SitName (float xSit)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_SitName);
 	// if(xSit == QVR_SGIB_SIT_MELEE) { return "melee"; }
-	if (xSit == G->TRUE_)
+	if (xSit == qk::QVR_SGIB_SIT_MELEE)
 	{
 		return qstr::melee;
 	}
 	// if(xSit == QVR_SGIB_SIT_SAW) { return "chainsaw"; }
-	if (xSit == G->VR_ATT_DAGGER_)
+	if (xSit == qk::QVR_SGIB_SIT_SAW)
 	{
 		return qstr::chainsaw;
 	}
@@ -1791,27 +1790,27 @@ Str VR_SmallGib_SitName (float xSit)
 		return qstr::guns;
 	}
 	// if(xSit == QVR_SGIB_SIT_EXPLOSIONS) { return "explosions"; }
-	if (xSit == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (xSit == qk::QVR_SGIB_SIT_EXPLOSIONS)
 	{
 		return qstr::explosions;
 	}
 	// if(xSit == QVR_SGIB_SIT_THROWN) { return "thrown"; }
-	if (xSit == G->AID_LAVA_NAILS_)
+	if (xSit == qk::QVR_SGIB_SIT_THROWN)
 	{
 		return qstr::thrown;
 	}
 	// if(xSit == QVR_SGIB_SIT_GIBBED) { return "gibbing"; }
-	if (xSit == G->AID_PLASMA_)
+	if (xSit == qk::QVR_SGIB_SIT_GIBBED)
 	{
 		return qstr::gibbing;
 	}
 	// if(xSit == QVR_SGIB_SIT_CORPSE) { return "corpse gibbing"; }
-	if (xSit == G->FL_CLIENT_)
+	if (xSit == qk::QVR_SGIB_SIT_CORPSE)
 	{
 		return qstr::corpse_gibbing;
 	}
 	// if(xSit == QVR_SGIB_SIT_BURST) { return "burst"; }
-	if (xSit == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	if (xSit == qk::QVR_SGIB_SIT_BURST)
 	{
 		return qstr::burst;
 	}
@@ -1827,7 +1826,7 @@ float VR_SmallGib_SitMult (float xSit, float xUp)
 	float h, ternary, ternary_77503, ternary_77504, ternary_77505, ternary_77506, ternary_77507, ternary_77508,
 	    ternary_77509, ternary_77510;
 	// if(xSit == QVR_SGIB_SIT_MELEE) { h = xUp ? cvarh_vr_smallgibs_up_melee : cvarh_vr_smallgibs_speed_melee; }
-	if (xSit == G->TRUE_)
+	if (xSit == qk::QVR_SGIB_SIT_MELEE)
 	{
 		if (xUp != 0.0f)
 		{
@@ -1840,7 +1839,7 @@ float VR_SmallGib_SitMult (float xSit, float xUp)
 		h = ternary;
 		// else if(xSit == QVR_SGIB_SIT_SAW) { h = xUp ? cvarh_vr_smallgibs_up_saw : cvarh_vr_smallgibs_speed_saw; }
 	}
-	else if (xSit == G->VR_ATT_DAGGER_)
+	else if (xSit == qk::QVR_SGIB_SIT_SAW)
 	{
 		if (xUp != 0.0f)
 		{
@@ -1866,7 +1865,7 @@ float VR_SmallGib_SitMult (float xSit, float xUp)
 		h = ternary_77504;
 		// else if(xSit == QVR_SGIB_SIT_EXPLOSIONS) { h = xUp ? cvarh_vr_smallgibs_up_explosions : cvarh_vr_smallgibs_speed_explosions; }
 	}
-	else if (xSit == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	else if (xSit == qk::QVR_SGIB_SIT_EXPLOSIONS)
 	{
 		if (xUp != 0.0f)
 		{
@@ -1879,7 +1878,7 @@ float VR_SmallGib_SitMult (float xSit, float xUp)
 		h = ternary_77505;
 		// else if(xSit == QVR_SGIB_SIT_THROWN) { h = xUp ? cvarh_vr_smallgibs_up_thrown : cvarh_vr_smallgibs_speed_thrown; }
 	}
-	else if (xSit == G->AID_LAVA_NAILS_)
+	else if (xSit == qk::QVR_SGIB_SIT_THROWN)
 	{
 		if (xUp != 0.0f)
 		{
@@ -1892,7 +1891,7 @@ float VR_SmallGib_SitMult (float xSit, float xUp)
 		h = ternary_77506;
 		// else if(xSit == QVR_SGIB_SIT_GIBBED) { h = xUp ? cvarh_vr_smallgibs_up_gibbing : cvarh_vr_smallgibs_speed_gibbing; }
 	}
-	else if (xSit == G->AID_PLASMA_)
+	else if (xSit == qk::QVR_SGIB_SIT_GIBBED)
 	{
 		if (xUp != 0.0f)
 		{
@@ -1905,7 +1904,7 @@ float VR_SmallGib_SitMult (float xSit, float xUp)
 		h = ternary_77507;
 		// else if(xSit == QVR_SGIB_SIT_CORPSE) { h = xUp ? cvarh_vr_smallgibs_up_corpse : cvarh_vr_smallgibs_speed_corpse; }
 	}
-	else if (xSit == G->FL_CLIENT_)
+	else if (xSit == qk::QVR_SGIB_SIT_CORPSE)
 	{
 		if (xUp != 0.0f)
 		{
@@ -1918,7 +1917,7 @@ float VR_SmallGib_SitMult (float xSit, float xUp)
 		h = ternary_77508;
 		// else if(xSit == QVR_SGIB_SIT_BURST) { h = xUp ? cvarh_vr_smallgibs_up_burst : cvarh_vr_smallgibs_speed_burst; }
 	}
-	else if (xSit == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	else if (xSit == qk::QVR_SGIB_SIT_BURST)
 	{
 		if (xUp != 0.0f)
 		{
@@ -2050,8 +2049,8 @@ glm::vec3 VR_SmallGib_Fling (Ent targ, glm::vec3 xAt, glm::vec3 xBlow, float xSi
 		out = v0 + v1;
 	}
 	// if((xSit == QVR_SGIB_SIT_MELEE || xSit == QVR_SGIB_SIT_SAW) && vlen(xBlow) > 0.001)
-	t2 = xSit == G->VR_ATT_DAGGER_;
-	if (((xSit == G->TRUE_) || t2) && qbi::vlen (xBlow) > 0.00100000005f)
+	t2 = xSit == qk::QVR_SGIB_SIT_SAW;
+	if (((xSit == qk::QVR_SGIB_SIT_MELEE) || t2) && qbi::vlen (xBlow) > 0.00100000005f)
 	{
 		// out = normalize(xBlow); // the actual swing, including upward and downward blows
 		out = qbi::normalize (xBlow);
@@ -2067,13 +2066,13 @@ glm::vec3 VR_SmallGib_Fling (Ent targ, glm::vec3 xAt, glm::vec3 xBlow, float xSi
 	m2u = qc::VRMetersToUnits ();
 	// return out * (max(0, cvar_hget(cvarh_vr_smallgibs_speed)) * VR_SmallGib_SitMult(xSit, FALSE) * m2u * (0.67 + random() * 0.67)) +
 	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_speed));
-	t0 = t0 * qc::VR_SmallGib_SitMult (xSit, G->cVR_OffHand);
+	t0 = t0 * qc::VR_SmallGib_SitMult (xSit, 0.0f);
 	t0 = t0 * m2u;
 	t2 = qbi::random () * 0.670000017f;
 	v0 = out * (t0 * (0.670000017f + t2));
 	// '0 0 1' * (max(0, cvar_hget(cvarh_vr_smallgibs_up)) * VR_SmallGib_SitMult(xSit, TRUE) * m2u * (0.67 + random() * 0.67));
 	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_up));
-	t0 = t0 * qc::VR_SmallGib_SitMult (xSit, G->TRUE_);
+	t0 = t0 * qc::VR_SmallGib_SitMult (xSit, 1.0f);
 	t0 = t0 * m2u;
 	t2 = qbi::random () * 0.670000017f;
 	return v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * (t0 * (0.670000017f + t2)));
@@ -2089,7 +2088,7 @@ void VR_SmallGib_Tear (Ent targ, glm::vec3 xAt, glm::vec3 xBlow, float n, float 
 	// vector mid = (targ.absmin + targ.absmax) * 0.5;
 	mid = (E (targ)->absmin + E (targ)->absmax) * 0.5f;
 	// traceline(mid, xAt, TRUE, targ);
-	bi::traceline (mid, xAt, G->TRUE_, targ);
+	bi::traceline (mid, xAt, 1.0f, targ);
 	// vector at = trace_endpos;
 	at = G->trace_endpos;
 	// if(trace_fraction < 1)
@@ -2142,7 +2141,7 @@ void VR_SmallGib_Roll (Ent targ, Ent inflictor, Ent attacker, float xDamage, glm
 	// float chance = 1;
 	chance = 1.0f;
 	// if(kind == QVR_SGIB_SAW)
-	if (kind == G->FL_CLIENT_)
+	if (kind == qk::QVR_SGIB_SAW)
 	{
 		// if(time < targ.vr_sgib_sawtime + max(0, cvar_hget(cvarh_vr_smallgibs_saw_interval)))
 		t0 = E (targ)->vr_sgib_sawtime;
@@ -2186,7 +2185,7 @@ void VR_SmallGib_Roll (Ent targ, Ent inflictor, Ent attacker, float xDamage, glm
 	}
 	sit = qc::VR_SmallGib_Situation (kind);
 	// float mult = VR_SmallGib_Mult(targ, FALSE); // its own vr_smallgibs_mult_<monster> (1: as every other monster)
-	mult = qc::VR_SmallGib_Mult (targ, G->cVR_OffHand);
+	mult = qc::VR_SmallGib_Mult (targ, 0.0f);
 	// n = VR_SmallGib_Times(n, mult);
 	n = qc::VR_SmallGib_Times (n, mult);
 	// if(cvar_hget(cvarh_developer)) dprint(sprintf("smallgib: %s hit for %.1f (%s%s, %s): chance %.2f, %d\n", targ.classname, xDamage,
@@ -2280,7 +2279,7 @@ void VR_SmallGib_Hit (Ent targ, Ent inflictor, Ent attacker, float xDamage)
 	// vector at = hit_pos;
 	at = G->hit_pos;
 	// if(hit_kind == QVR_HITKIND_MELEE && vr_sgib_at != '0 0 0')
-	if ((G->hit_kind == G->TRUE_) && qvne (G->vr_sgib_at, glm::vec3 (0.0f, 0.0f, 0.0f)))
+	if ((G->hit_kind == qk::QVR_HITKIND_MELEE) && qvne (G->vr_sgib_at, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		// at = vr_sgib_at;
 		at = G->vr_sgib_at;
@@ -2296,7 +2295,7 @@ void VR_SmallGib_BlastBegin (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SmallGib_BlastBegin);
 	// vr_sgib_blast = TRUE;
-	G->vr_sgib_blast = G->TRUE_;
+	G->vr_sgib_blast = 1.0f;
 	// vr_sgib_blastself = self;
 	G->vr_sgib_blastself = self;
 	// vr_sgib_blastserial++;
@@ -2350,9 +2349,9 @@ void VR_SmallGib_BlastEnd ()
 	int e, next;
 	glm::vec3 at, ternary;
 	// vr_sgib_blast = FALSE;
-	G->vr_sgib_blast = G->cVR_OffHand;
+	G->vr_sgib_blast = 0.0f;
 	// vr_sgib_flushing = TRUE;
-	G->vr_sgib_flushing = G->TRUE_;
+	G->vr_sgib_flushing = 1.0f;
 	// entity e = vr_sgib_blastlist;
 	e = G->vr_sgib_blastlist.ofs ();
 	// vr_sgib_blastlist = world;
@@ -2390,7 +2389,7 @@ void VR_SmallGib_BlastEnd ()
 	}
 	// }
 	// vr_sgib_flushing = FALSE;
-	G->vr_sgib_flushing = G->cVR_OffHand;
+	G->vr_sgib_flushing = 0.0f;
 	// };
 }
 
@@ -2407,7 +2406,7 @@ void VR_SmallGib_Gibbed (Ent self, float dm)
 	t0 = !qbi::cvar_hget (G->cvarh_vr_smallgibs);
 	if (!QI (t0))
 	{
-		t1 = (float)((int)self->flags & (int)G->FL_CLIENT_);
+		t1 = (float)((int)self->flags & (int)qk::FL_CLIENT);
 		t9 = t1 != 0.0f;
 		if (QI (t9))
 		{
@@ -2439,17 +2438,17 @@ void VR_SmallGib_Gibbed (Ent self, float dm)
 	// float n = floor(max(0, cvar_hget(cvarh_vr_smallgibs_gibbing)) + 0.5);
 	n = qbi::floor (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_gibbing)) + 0.5f);
 	// float mult = VR_SmallGib_Mult(self, FALSE); // its own vr_smallgibs_mult_<monster>
-	mult = qc::VR_SmallGib_Mult (self, G->cVR_OffHand);
+	mult = qc::VR_SmallGib_Mult (self, 0.0f);
 	// n = VR_SmallGib_Times(n, mult);
 	n = qc::VR_SmallGib_Times (n, mult);
 	// float sit = vr_sgib_corpsegib ? QVR_SGIB_SIT_CORPSE : QVR_SGIB_SIT_GIBBED;
 	if (G->vr_sgib_corpsegib != 0.0f)
 	{
-		ternary = G->FL_CLIENT_;
+		ternary = qk::QVR_SGIB_SIT_CORPSE;
 	}
 	else
 	{
-		ternary = G->AID_PLASMA_;
+		ternary = qk::QVR_SGIB_SIT_GIBBED;
 	}
 	sit = ternary;
 	// if(cvar_hget(cvarh_developer)) dprint(sprintf("smallgib: %s gibbed: %d (%s)\n", self.classname, n, VR_SmallGib_SitName(sit)));
@@ -2462,9 +2461,9 @@ void VR_SmallGib_Gibbed (Ent self, float dm)
 	// float m2u = VRMetersToUnits();
 	m2u = qc::VRMetersToUnits ();
 	// float sm = VR_SmallGib_SitMult(sit, FALSE);
-	sm = qc::VR_SmallGib_SitMult (sit, G->cVR_OffHand);
+	sm = qc::VR_SmallGib_SitMult (sit, 0.0f);
 	// float um = VR_SmallGib_SitMult(sit, TRUE);
-	um = qc::VR_SmallGib_SitMult (sit, G->TRUE_);
+	um = qc::VR_SmallGib_SitMult (sit, 1.0f);
 	// float speed = max(0, cvar_hget(cvarh_vr_smallgibs_speed)) * m2u;
 	speed = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_smallgibs_speed)) * m2u;
 	// float up = max(0, cvar_hget(cvarh_vr_smallgibs_up)) * m2u;
@@ -2548,7 +2547,7 @@ void VR_SmallGib_Burst (glm::vec3 org, glm::vec3 xDir, float xSize, Ent xFrom)
 	// dprint(sprintf("smallgib: a gib burst: %d\n", n));
 	bi::dprint (bi::sprintf (qstr::smallgib_a_gib_burst_d_nl, n));
 	// VR_SmallGib_BurstOf(org, xDir, n, FALSE, xFrom);
-	qc::VR_SmallGib_BurstOf (org, xDir, n, G->cVR_OffHand, xFrom);
+	qc::VR_SmallGib_BurstOf (org, xDir, n, 0.0f, xFrom);
 	// };
 }
 
@@ -2593,7 +2592,7 @@ void VR_SmallGib_BurstOf (glm::vec3 org, glm::vec3 xDir, float n, float xBrain, 
 	F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
 	// VR_SmallGib_SitMult(QVR_SGIB_SIT_BURST, FALSE) * m2u;
 	t0 = F (OFS_RETURN);
-	t0 = t0 * qc::VR_SmallGib_SitMult (G->QVR_HS_RIGHT_UPPER_HOLSTER_, G->cVR_OffHand);
+	t0 = t0 * qc::VR_SmallGib_SitMult (qk::QVR_SGIB_SIT_BURST, 0.0f);
 	speed = t0 * m2u;
 	// float up = max(0, cvar_hget(xBrain ? cvarh_vr_smallgibs_brains_up : cvarh_vr_smallgibs_up)) *
 	if (xBrain != 0.0f)
@@ -2608,7 +2607,7 @@ void VR_SmallGib_BurstOf (glm::vec3 org, glm::vec3 xDir, float n, float xBrain, 
 	F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
 	// VR_SmallGib_SitMult(QVR_SGIB_SIT_BURST, TRUE) * m2u;
 	t0 = F (OFS_RETURN);
-	t0 = t0 * qc::VR_SmallGib_SitMult (G->QVR_HS_RIGHT_UPPER_HOLSTER_, G->TRUE_);
+	t0 = t0 * qc::VR_SmallGib_SitMult (qk::QVR_SGIB_SIT_BURST, 1.0f);
 	up = t0 * m2u;
 	// vector along = xDir != '0 0 0' ? normalize(xDir) : '0 0 0';
 	if (qvne (xDir, glm::vec3 (0.0f, 0.0f, 0.0f)))
@@ -2647,7 +2646,7 @@ void VR_SmallGib_BurstOf (glm::vec3 org, glm::vec3 xDir, float n, float xBrain, 
 		v1 = glm::vec3 (0.0f, 0.0f, 1.0f) * up;
 		t0 = qbi::random () * 0.670000017f;
 		F (OFS_PARM0) = qc::VR_SmallGib_SpawnAs (v0, out + (v1 * (0.670000017f + t0)), G->world, xBrain).bits ();
-		F (OFS_PARM1) = G->QVR_HS_RIGHT_UPPER_HOLSTER_;
+		F (OFS_PARM1) = qk::QVR_SGIB_SIT_BURST;
 		QCPP_CALL (145280, 2, qct::VR_SmallGib_Tag);
 		// }
 		i = i + 1.0f;
@@ -2689,7 +2688,7 @@ void VR_SmallGib_Brains (glm::vec3 org, glm::vec3 xDir, float xPop, Ent xFrom)
 	}
 	bi::dprint (bi::sprintf (qstr::smallgib_brains_d_s_nl, n, ternary_77509));
 	// VR_SmallGib_BurstOf(org, xDir, n, TRUE, xFrom);
-	qc::VR_SmallGib_BurstOf (org, xDir, n, G->TRUE_, xFrom);
+	qc::VR_SmallGib_BurstOf (org, xDir, n, 1.0f, xFrom);
 	// };
 }
 
@@ -2737,12 +2736,12 @@ void VR_SmallGib_Stomp (Ent p, float xSpeed)
 		if (!QI (t0))
 		{
 			// g.absmax_z < feet_z - VR_SGIB_STOMP_ABOVE || g.absmin_z > feet_z + VR_SGIB_STOMP_BELOW)
-			t5 = E (g_)->absmax.z < (feet.z - G->QVR_HS_RIGHT_HIP_HOLSTER_);
+			t5 = E (g_)->absmax.z < (feet.z - qk::VR_SGIB_STOMP_ABOVE);
 		}
 		t0 = t0 || t5;
 		if (!QI (t0))
 		{
-			t5 = E (g_)->absmin.z > (feet.z + G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			t5 = E (g_)->absmin.z > (feet.z + qk::VR_SGIB_STOMP_BELOW);
 		}
 		if (t0 || t5)
 		{

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_armedgrunt.h"
@@ -104,7 +105,7 @@ float VR_TP_OpenYaw (Ent p)
 		// traceline(p.origin + '0 0 64', p.origin + '0 0 64' + v_forward * 1000, TRUE, p);
 		bi::traceline (E (p)->origin + glm::vec3 (0.0f, 0.0f, 64.0f),
 		               (E (p)->origin + glm::vec3 (0.0f, 0.0f, 64.0f)) + (G->v_forward * 1000.0f),
-		               G->TRUE_,
+		               1.0f,
 		               p);
 		// if(trace_fraction > bestFrac + 0.01)
 		if (G->trace_fraction > (bestFrac + 0.00999999978f))
@@ -173,7 +174,7 @@ void VR_TP_Begin ()
 	const FnFrame frame (fnum::VR_TP_Begin);
 	float k, k2, k3;
 	// VR_Test_BeginFlags("gibthrow", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::gibthrow, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::gibthrow, qk::VR_TEST_LOUD);
 	// vr_eh_home = VR_Player().origin;
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 	// vr_tp_keep = cvar_hget(cvarh_vr_throw_point_align);
@@ -256,7 +257,7 @@ float VR_TP_Set (float i)
 	const FnFrame frame (fnum::VR_TP_Set);
 	float ternary;
 	// if(i < VR_TP_GOOD)
-	if (i < G->IID_EMPATHY_SHIELDS_)
+	if (i < qk::VR_TP_GOOD)
 	{
 		// return 0;
 		return 0.0f;
@@ -293,27 +294,27 @@ float VR_TP_Count (float xSet)
 	if (xSet == 4.0f)
 	{
 		// return VR_TP_ANY;
-		return G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
+		return qk::VR_TP_ANY;
 	}
 	// return (xSet == 0) ? VR_TP_GOOD : ((xSet == 1) ? VR_TP_VR : ((xSet == 2) ? VR_TP_SPUN : VR_TP_AXES));
 	if (xSet == 0.0f)
 	{
-		ternary = G->IID_EMPATHY_SHIELDS_;
+		ternary = qk::VR_TP_GOOD;
 		return ternary;
 	}
 	if (xSet == 1.0f)
 	{
-		ternary_77501 = G->IID_EMPATHY_SHIELDS_;
+		ternary_77501 = qk::VR_TP_VR;
 	}
 	else
 	{
 		if (xSet == 2.0f)
 		{
-			ternary_77502 = G->QVR_HS_RIGHT_HIP_HOLSTER_;
+			ternary_77502 = qk::VR_TP_SPUN;
 		}
 		else
 		{
-			ternary_77502 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			ternary_77502 = qk::VR_TP_AXES;
 		}
 		ternary_77501 = ternary_77502;
 	}
@@ -401,7 +402,7 @@ void VR_TP_Throw (Ent self)
 	// float rate = 0;
 	rate = 0.0f;
 	// float speed = VR_TP_SPEED;
-	speed = G->MOVETYPE_BOUNCE_;
+	speed = qk::VR_TP_SPEED;
 	// if(set == 0)
 	switch (qcpp_case (set))
 	{
@@ -416,7 +417,7 @@ void VR_TP_Throw (Ent self)
 			break;
 		case 1:
 			// float j = i - VR_TP_GOOD;
-			j = i - G->IID_EMPATHY_SHIELDS_;
+			j = i - qk::VR_TP_GOOD;
 			// k = normalize(side + up * (0.3 * (VR_TP_Frac(j * 0.61803) - 0.5)));
 			t0 = qc::VR_TP_Frac (j * 0.618030012f) - 0.5f;
 			k = qbi::normalize (side + (up * (0.300000012f * t0)));
@@ -433,7 +434,7 @@ void VR_TP_Throw (Ent self)
 			break;
 		case 2:
 			// float j2 = i - VR_TP_GOOD - VR_TP_VR;
-			j2 = (i - G->IID_EMPATHY_SHIELDS_) - G->IID_EMPATHY_SHIELDS_;
+			j2 = (i - qk::VR_TP_GOOD) - qk::VR_TP_VR;
 			// offDeg = 360 * VR_TP_Frac(j2 * 0.381966);
 			offDeg = 360.0f * qc::VR_TP_Frac (j2 * 0.381965995f);
 			// rate = 19 + j2;
@@ -442,8 +443,7 @@ void VR_TP_Throw (Ent self)
 			break;
 		case 4:
 			// float j4 = i - VR_TP_GOOD - VR_TP_VR - VR_TP_SPUN - VR_TP_AXES;
-			j4 = (((i - G->IID_EMPATHY_SHIELDS_) - G->IID_EMPATHY_SHIELDS_) - G->QVR_HS_RIGHT_HIP_HOLSTER_) -
-			     G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			j4 = (((i - qk::VR_TP_GOOD) - qk::VR_TP_VR) - qk::VR_TP_SPUN) - qk::VR_TP_AXES;
 			// k = normalize(side + up * (0.6 * (VR_TP_Frac(j4 * 0.61803) - 0.5)));
 			t0 = qc::VR_TP_Frac (j4 * 0.618030012f) - 0.5f;
 			k = qbi::normalize (side + (up * (0.600000024f * t0)));
@@ -469,8 +469,7 @@ void VR_TP_Throw (Ent self)
 			// rate = 10 + 2 * (i - VR_TP_GOOD - VR_TP_VR - VR_TP_SPUN);
 			break;
 		default:
-			rate = 10.0f +
-			       (2.0f * (((i - G->IID_EMPATHY_SHIELDS_) - G->IID_EMPATHY_SHIELDS_) - G->QVR_HS_RIGHT_HIP_HOLSTER_));
+			rate = 10.0f + (2.0f * (((i - qk::VR_TP_GOOD) - qk::VR_TP_VR) - qk::VR_TP_SPUN));
 			// vr_tp_from = p.origin + '0 0 64' + go * 40;
 			break;
 	}
@@ -483,7 +482,7 @@ void VR_TP_Throw (Ent self)
 		// vr_et_flags = (i & 1) ? VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) : 0;
 		if ((float)((int)i & (int)1.0f) != 0.0f)
 		{
-			t0 = qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
+			t0 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 			ternary = t0;
 		}
 		else
@@ -493,7 +492,7 @@ void VR_TP_Throw (Ent self)
 		G->vr_et_flags = ternary;
 		// vr_et_w = VR_ET_ThrowSword(WID_SWORD, vr_tp_from, go, VR_AxeStick_Turn(go, k, offDeg), FALSE);
 		QSETV (OFS_RETURN, qc::VR_AxeStick_Turn (go, k, offDeg));
-		G->vr_et_w = qc::VR_ET_ThrowSword (self, 13.0f, G->vr_tp_from, go, QV (OFS_RETURN), G->cVR_OffHand);
+		G->vr_et_w = qc::VR_ET_ThrowSword (self, 13.0f, G->vr_tp_from, go, QV (OFS_RETURN), 0.0f);
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vector line = VR_TP_Line(vr_et_w);
@@ -505,11 +504,8 @@ void VR_TP_Throw (Ent self)
 		if (!QI (t0))
 		{
 			t1 = set == 4.0f &&
-			     qc::VR_TP_Frac (
-			         qbi::floor (((((i - G->IID_EMPATHY_SHIELDS_) - G->IID_EMPATHY_SHIELDS_) - G->QVR_HS_RIGHT_HIP_HOLSTER_) -
-			                      G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) /
-			                     2.0f) *
-			         0.289999992f) < 0.75f;
+			     qc::VR_TP_Frac (qbi::floor (((((i - qk::VR_TP_GOOD) - qk::VR_TP_VR) - qk::VR_TP_SPUN) - 4.0f) / 2.0f) *
+			                     0.289999992f) < 0.75f;
 		}
 		towards = t0 || t1;
 		// vr_et_w.vr_spin = across * (towards ? -rate : rate);
@@ -536,7 +532,7 @@ void VR_TP_Throw (Ent self)
 	}
 	else
 	{
-		G->vr_et_w = qc::VR_ET_ThrowAxe (self, G->vr_tp_from, go, G->cVR_OffHand);
+		G->vr_et_w = qc::VR_ET_ThrowAxe (self, G->vr_tp_from, go, 0.0f);
 		// vr_et_w.vr_spin = side * rate;
 		G->vr_et_w.set (&qfields::vr_spin, side * rate);
 		// vr_et_w.velocity = go * (speed * VRMetersToUnits());
@@ -601,9 +597,9 @@ void VR_TP_Frame ()
 		far_ = qbi::vlen (E (w)->origin - G->vr_tp_from);
 		// float out = (far >= VR_TP_DIST2 * VRMetersToUnits());
 		F (OFS_RETURN) = qc::VRMetersToUnits ();
-		out = far_ >= (G->AID_LAVA_NAILS_ * F (OFS_RETURN));
+		out = far_ >= (qk::VR_TP_DIST2 * F (OFS_RETURN));
 		// float touched = ((w.throwhit == QVR_THROWHIT_HIT) || (vlen(w.velocity) < 0.5 * VR_TP_SPEED * VRMetersToUnits()));
-		t0 = E (w)->throwhit == G->TRUE_;
+		t0 = E (w)->throwhit == qk::QVR_THROWHIT_HIT;
 		if (!QI (t0))
 		{
 			t1 = qbi::vlen (E (w)->velocity);
@@ -729,8 +725,7 @@ void VR_TP_Frame ()
 			game::ref (G->vr_tp_tumble, t0) = t1;
 			// vr_tp_axeang[(vr_tp_i - VR_TP_GOOD - VR_TP_VR - VR_TP_SPUN) * 3 + vr_tp_on] = line_x + line_y * 10 + line_z * 100;
 			game::ref (G->vr_tp_axeang,
-			           ((((G->vr_tp_i - G->IID_EMPATHY_SHIELDS_) - G->IID_EMPATHY_SHIELDS_) - G->QVR_HS_RIGHT_HIP_HOLSTER_) *
-			            3.0f) +
+			           ((((G->vr_tp_i - qk::VR_TP_GOOD) - qk::VR_TP_VR) - qk::VR_TP_SPUN) * 3.0f) +
 			               G->vr_tp_on) = (line.x + (line.y * 10.0f)) + (line.z * 100.0f);
 		}
 		// remove(w);
@@ -823,31 +818,31 @@ void VR_TP_Frame ()
 		qc::VR_Test_Print (game::Str (
 		    QI (bi::sprintf (qstr::s_spun_throws_tumble_across_the,
 		                     G->vr_test_tag,
-		                     G->vr_tp_tumble[0] / G->QVR_HS_RIGHT_HIP_HOLSTER_,
-		                     G->vr_tp_tumble[1] / G->QVR_HS_RIGHT_HIP_HOLSTER_,
-		                     G->vr_tp_tumble[2] / G->QVR_HS_RIGHT_HIP_HOLSTER_)
+		                     G->vr_tp_tumble[0] / qk::VR_TP_SPUN,
+		                     G->vr_tp_tumble[1] / qk::VR_TP_SPUN,
+		                     G->vr_tp_tumble[2] / qk::VR_TP_SPUN)
 		            .bits ())));
 		// VR_Test_Print(sprintf("; axes' spin %.2f, %.2f, %.2f rad/s; %g touched first\n", vr_tp_tumble[3] / VR_TP_AXES,
 		// vr_tp_tumble[4] / VR_TP_AXES, vr_tp_tumble[5] / VR_TP_AXES, vr_tp_early));
-		t1 = G->vr_tp_tumble[4] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		t1 = G->vr_tp_tumble[4] / 4.0f;
 		qc::VR_Test_Print (game::Str (
 		    QI (bi::sprintf (qstr::axes_spin_2f_2f_2f_rad,
-		                     G->vr_tp_tumble[3] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
+		                     G->vr_tp_tumble[3] / qk::VR_TP_AXES,
 		                     t1,
-		                     G->vr_tp_tumble[5] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
+		                     G->vr_tp_tumble[5] / qk::VR_TP_AXES,
 		                     G->vr_tp_early)
 		            .bits ())));
 		// VR_Test_Check(vr_tp_early == 0, sprintf("every throw read in the air at %g m (%g touched something first)", VR_TP_DIST2, vr_tp_early));
 		t0 = G->vr_tp_early == 0.0f;
-		bi::sprintf (qstr::every_throw_read_in_the_air, G->AID_LAVA_NAILS_, G->vr_tp_early);
+		bi::sprintf (qstr::every_throw_read_in_the_air, qk::VR_TP_DIST2, G->vr_tp_early);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(vr_tp_hit[1] >= vr_tp_hit[0] + 3, sprintf("good throws settle point first more often (%g of %g, %g without)", vr_tp_hit[1], VR_TP_GOOD, vr_tp_hit[
 		t0 = G->vr_tp_hit[1] >= (G->vr_tp_hit[0] + 3.0f);
-		bi::sprintf (qstr::good_throws_settle_point_first_more, G->vr_tp_hit[1], G->IID_EMPATHY_SHIELDS_, G->vr_tp_hit[0]);
+		bi::sprintf (qstr::good_throws_settle_point_first_more, G->vr_tp_hit[1], qk::VR_TP_GOOD, G->vr_tp_hit[0]);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(vr_tp_hit[4] >= 9 && vr_tp_hit[4] >= vr_tp_hit[3] + 4, sprintf("VR-style overhand throws: most point first (%g of %g, %g without)", vr_tp_hit[4],
 		t0 = G->vr_tp_hit[4] >= 9.0f && G->vr_tp_hit[4] >= (G->vr_tp_hit[3] + 4.0f);
-		bi::sprintf (qstr::vr_style_overhand_throws_most_point, G->vr_tp_hit[4], G->IID_EMPATHY_SHIELDS_, G->vr_tp_hit[3]);
+		bi::sprintf (qstr::vr_style_overhand_throws_most_point, G->vr_tp_hit[4], 12.0f, G->vr_tp_hit[3]);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 		// float spunSw = VR_TP_SPUN / 2;
 		spunSw = 3.0f;
@@ -864,20 +859,16 @@ void VR_TP_Frame ()
 		// VR_Test_Check((vr_tp_hit[8] >= 4) && (vr_tp_hit[5] >= 11), sprintf("the extreme settings steady even spun throws (%g of %g) and the VR ones (%g of %g)", vr_tp_h
 		t1 = G->vr_tp_hit[5] >= 11.0f;
 		t0 = (G->vr_tp_hit[8] >= 4.0f) && t1;
-		bi::sprintf (qstr::the_extreme_settings_steady_even_spun,
-		             G->vr_tp_hit[8],
-		             G->QVR_HS_RIGHT_HIP_HOLSTER_,
-		             G->vr_tp_hit[5],
-		             G->IID_EMPATHY_SHIELDS_);
+		bi::sprintf (qstr::the_extreme_settings_steady_even_spun, G->vr_tp_hit[8], 6.0f, G->vr_tp_hit[5], 12.0f);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 		// float same = TRUE;
-		same = G->TRUE_;
+		same = 1.0f;
 		// for(float m = 0; m < VR_TP_AXES; m++)
 		m = 0.0f;
 		for (;;)
 		{
 			frame.loop ();
-			if (!(m < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
+			if (!(m < qk::VR_TP_AXES))
 				break;
 			// same = (same && (fabs(vr_tp_axeang[m * 3] - vr_tp_axeang[m * 3 + 1]) < 0.001) && (fabs(vr_tp_axeang[m * 3] - vr_tp_axeang[m * 3 + 2]) < 0.001));
 			t0 = same != 0.0f;
@@ -916,9 +907,9 @@ void VR_TP_Frame ()
 		t0 = t0 && t1;
 		// sprintf("axes fly the same in every pass (spin %.3f, %.3f, %.3f rad/s)", vr_tp_tumble[3] / VR_TP_AXES, vr_tp_tumble[4] / VR_TP_AXES, vr_tp_tumble[5] / VR_TP_AXE
 		bi::sprintf (qstr::axes_fly_the_same_in_every,
-		             G->vr_tp_tumble[3] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
-		             G->vr_tp_tumble[4] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
-		             G->vr_tp_tumble[5] / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		             G->vr_tp_tumble[3] / 4.0f,
+		             G->vr_tp_tumble[4] / 4.0f,
+		             G->vr_tp_tumble[5] / 4.0f);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 		// float half = VR_TP_ANY / 2;
 		half = 8.0f;
@@ -933,7 +924,7 @@ void VR_TP_Frame ()
 		                 G->vr_tp_anyb[4],
 		                 G->vr_tp_anyb[5],
 		                 half,
-		                 G->vr_tp_angsum[13] / G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
+		                 G->vr_tp_angsum[13] / qk::VR_TP_ANY)
 		        .bits ())));
 		// VR_Test_Check(vr_tp_anyb[4] >= half - 2 && vr_tp_anyb[4] > vr_tp_anyb[3],
 		t0 = (G->vr_tp_anyb[4] >= (half - 2.0f)) && (G->vr_tp_anyb[4] > G->vr_tp_anyb[3]);

@@ -18,12 +18,7 @@ struct qgv_vr_skewerlist_test
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[538];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[4230];
+	int _79[4772];
 	float hit_hand; // 4851
 	int _4852[664];
 	game::Fn SUB_Remove; // 5516

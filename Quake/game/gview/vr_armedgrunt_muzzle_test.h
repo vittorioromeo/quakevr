@@ -12,18 +12,9 @@ struct qgv_vr_armedgrunt_muzzle_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[555];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[4];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[9];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[42];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[16];
-	float MGP_POISE_; // 693
-	int _694[40];
+	int _634[100];
 	glm::vec3 vr_tracer_from; // 734
 	int _737[1002];
 	float cvarh_vr_agrunt_shotdisarm; // 1739

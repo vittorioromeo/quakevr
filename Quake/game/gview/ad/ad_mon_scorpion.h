@@ -16,44 +16,15 @@ struct qgv_ad_ad_mon_scorpion
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[6];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[15];
-	float CONTENT_SOLID_; // 649
-	int _650[22];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[64];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[4435];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[3035];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[2859];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[6525];
-	float VR_TD_FROM_; // 17595
-	int _17596[6302];
+	int _634[23264];
 	float ad_skill; // 23898
 	int _23899[125];
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[915];
 	int ad_MODEL_PROJ_SCORP; // 24940
-	int _24941[153];
-	float ad_CG_SPIDER; // 25094
-	int _25095[64];
-	float ad_CT_MONSCORPION; // 25159
-	float ad_CT_CACHESCORPION; // 25160
-	float ad_CT_MINIONSCORPION; // 25161
-	int _25162[48];
-	float ad_CT_PROJ_SCORP; // 25210
-	int _25211[1441];
+	int _24941[1711];
 	game::Fn ad_ScorpionCheckAttack; // 26652
 	int _26653[6744];
 	game::Fn ad_pinch_idle1; // 33397

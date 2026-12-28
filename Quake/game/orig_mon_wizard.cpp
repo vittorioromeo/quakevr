@@ -1,6 +1,8 @@
 // orig_mon_wizard.cpp -- the game code of QuakeC's orig_mon_wizard.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "world.h" // (MOVE_)
+#include "game_consts.h"
 #include "decls/orig_mon.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -151,10 +153,10 @@ float WizardCheckAttack ()
 	if (G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// if(self.attack_state != AS_STRAIGHT)
-		if (E (G->self)->attack_state != G->TRUE_)
+		if (E (G->self)->attack_state != qk::AS_STRAIGHT)
 		{
 			// self.attack_state = AS_STRAIGHT;
-			game::self ().set (&qfields::attack_state, G->TRUE_);
+			game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 			// wiz_run1();
 			game::playFrame (G->wiz_run1);
 		}
@@ -171,21 +173,21 @@ float WizardCheckAttack ()
 	// traceline(spot1, spot2, self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	if (E (G->self)->vr_ai_gate > 0.0f)
 	{
-		ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
+		ternary = MOVE_PORTALS;
 	}
 	else
 	{
-		ternary = G->cVR_OffHand;
+		ternary = 0.0f;
 	}
 	bi::traceline (spot1, spot2, ternary, G->self);
 	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
 	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear (game::self (), Ent (targ)))
 	{
 		// if(self.attack_state != AS_STRAIGHT)
-		if (E (G->self)->attack_state != G->TRUE_)
+		if (E (G->self)->attack_state != qk::AS_STRAIGHT)
 		{
 			// self.attack_state = AS_STRAIGHT;
-			game::self ().set (&qfields::attack_state, G->TRUE_);
+			game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 			// wiz_run1();
 			game::playFrame (G->wiz_run1);
 		}
@@ -193,19 +195,19 @@ float WizardCheckAttack ()
 		return 0.0f;
 	}
 	// if(enemy_range == RANGE_MELEE)
-	if (G->enemy_range == G->cVR_OffHand)
+	if (G->enemy_range == qk::RANGE_MELEE)
 	{
 		// chance = 0.9;
 		chance = 0.899999976f;
 		// else if(enemy_range == RANGE_NEAR)
 	}
-	else if (G->enemy_range == G->TRUE_)
+	else if (G->enemy_range == qk::RANGE_NEAR)
 	{
 		// chance = 0.6;
 		chance = 0.600000024f;
 		// else if(enemy_range == RANGE_MID)
 	}
-	else if (G->enemy_range == G->VR_ATT_DAGGER_)
+	else if (G->enemy_range == qk::RANGE_MID)
 	{
 		// chance = 0.2;
 		chance = 0.200000003f;
@@ -221,30 +223,30 @@ float WizardCheckAttack ()
 	if (QI (t0))
 	{
 		// self.attack_state = AS_MISSILE;
-		game::self ().set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		game::self ().set (&qfields::attack_state, qk::AS_MISSILE);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(enemy_range == RANGE_MID)
-	if (G->enemy_range == G->VR_ATT_DAGGER_)
+	if (G->enemy_range == qk::RANGE_MID)
 	{
 		// if(self.attack_state != AS_STRAIGHT)
-		if (!(E (G->self)->attack_state != G->TRUE_))
+		if (!(E (G->self)->attack_state != qk::AS_STRAIGHT))
 		{
 			return 0.0f;
 		}
 		// self.attack_state = AS_STRAIGHT;
-		game::self ().set (&qfields::attack_state, G->TRUE_);
+		game::self ().set (&qfields::attack_state, qk::AS_STRAIGHT);
 		// wiz_run1();
 		game::playFrame (G->wiz_run1);
 		// return FALSE;
 		return 0.0f;
 	}
 	// if(self.attack_state != AS_SLIDING)
-	if (E (G->self)->attack_state != G->VR_ATT_DAGGER_)
+	if (E (G->self)->attack_state != qk::AS_SLIDING)
 	{
 		// self.attack_state = AS_SLIDING;
-		game::self ().set (&qfields::attack_state, G->VR_ATT_DAGGER_);
+		game::self ().set (&qfields::attack_state, qk::AS_SLIDING);
 		// wiz_side1();
 		game::playFrame (G->wiz_side1);
 	}
@@ -258,17 +260,17 @@ void WizardAttackFinished (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::WizardAttackFinished);
 	// if(enemy_range >= RANGE_MID || !enemy_vis)
-	if ((G->enemy_range >= G->VR_ATT_DAGGER_) || (!G->enemy_vis))
+	if ((G->enemy_range >= qk::RANGE_MID) || (!G->enemy_vis))
 	{
 		// self.attack_state = AS_STRAIGHT;
-		self.set (&qfields::attack_state, G->TRUE_);
+		self.set (&qfields::attack_state, qk::AS_STRAIGHT);
 		// self.think = wiz_run1;
 		self.set (&qfields::think, G->wiz_run1);
 		// };
 		return;
 	}
 	// self.attack_state = AS_SLIDING;
-	self.set (&qfields::attack_state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::attack_state, qk::AS_SLIDING);
 	// self.think = wiz_side1;
 	self.set (&qfields::think, G->wiz_side1);
 	// };
@@ -284,7 +286,7 @@ void Wiz_FastFire ()
 	int newmis;
 	glm::vec3 vec, dst, v0;
 	// if(VR_AimCone_Wait(Wiz_FastFire, VR_AIM_WIDE)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->Wiz_FastFire, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->Wiz_FastFire, qk::VR_AIM_WIDE) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -300,20 +302,20 @@ void Wiz_FastFire ()
 	if (E (self->owner)->health > 0.0f)
 	{
 		// self.owner.effects = self.owner.effects | EF_MUZZLEFLASH;
-		self->owner.set (&qfields::effects, (float)((int)E (self->owner)->effects | (int)G->VR_ATT_DAGGER_));
+		self->owner.set (&qfields::effects, (float)((int)E (self->owner)->effects | (int)qk::EF_MUZZLEFLASH));
 		// makevectors(self.enemy.angles);
 		bi::makevectors (E (self->enemy)->angles);
 		// dst = VR_AI_Origin(self.enemy) - 13*self.movedir;
 		QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 		dst = QV (OFS_RETURN) - (13.0f * self->movedir);
 		// vec = VR_AimCone_Bend(normalize(dst - self.origin), VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
-		vec = qc::VR_AimCone_Bend (self, qbi::normalize (dst - self->origin), G->VR_ATT_DAGGER_);
+		vec = qc::VR_AimCone_Bend (self, qbi::normalize (dst - self->origin), qk::VR_AIM_WIDE);
 		// sound(self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->TRUE_, qstr::wizard_wattack_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
 		// newmis = launch_spike (self.origin, vec);
 		newmis = qc::launch_spike (self->origin, vec).ofs ();
 		// newmis.velocity = vec*AD_MonsterSpeed(600, AD_PROJ_WIZARD); // AD support: AD's speed for the skill by the Projectile Rules (vr_ad_bridge.qc)
-		v0 = vec * qc::AD_MonsterSpeed (600.0f, G->VR_ATT_DAGGER_);
+		v0 = vec * qc::AD_MonsterSpeed (600.0f, qk::AD_PROJ_WIZARD);
 		Ent (newmis).set (&qfields::velocity, v0);
 		// newmis.owner = self.owner;
 		Ent (newmis).set (&qfields::owner, self->owner);
@@ -322,7 +324,7 @@ void Wiz_FastFire ()
 		// setmodel(newmis, "progs/w_spike.mdl");
 		bi::setmodel (Ent (newmis), qstr::progs_w_spike_mdl);
 		// setsize(newmis, VEC_ORIGIN, VEC_ORIGIN);
-		bi::setsize (Ent (newmis), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (Ent (newmis), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// MG3_WizardExtraSpikes(vec); // QVR: Dawn of the Machine's Bloody Nightmare (vr_mg3_bn.qc)
 		qc::MG3_WizardExtraSpikes (vec);
 	}
@@ -339,7 +341,7 @@ void Wiz_StartFast (Ent self)
 	int missile;
 	glm::vec3 v0;
 	// sound(self, CHAN_WEAPON, "wizard/wattack.wav", 1, ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::wizard_wattack_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
 	// self.v_angle = self.angles;
 	self.set (&qfields::v_angle, self->angles);
 	// makevectors(self.angles);
@@ -389,7 +391,7 @@ void Wiz_StartFast (Ent self)
 	// missile.think = Wiz_FastFire;
 	Ent (missile).set (&qfields::think, G->Wiz_FastFire);
 	// missile.movedir = VEC_ORIGIN - v_right;
-	Ent (missile).set (&qfields::movedir, G->VEC_ORIGIN_ - G->v_right);
+	Ent (missile).set (&qfields::movedir, qk::VEC_ORIGIN - G->v_right);
 	// };
 }
 
@@ -410,13 +412,13 @@ void Wiz_idlesound (Ent self)
 		if (wr > 4.5f)
 		{
 			// sound(self, CHAN_VOICE, "wizard/widle1.wav", 1,  ATTN_IDLE);
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::wizard_widle1_wav, 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::wizard_widle1_wav, 1.0f, qk::ATTN_IDLE);
 		}
 		// if(wr < 1.5)
 		if (wr < 1.5f)
 		{
 			// sound(self, CHAN_VOICE, "wizard/widle2.wav", 1, ATTN_IDLE);
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::wizard_widle2_wav, 1.0f, G->VR_ATT_DAGGER_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::wizard_widle2_wav, 1.0f, qk::ATTN_IDLE);
 		}
 		// return;
 	}
@@ -438,10 +440,10 @@ static void wiz_death1_act (Ent self)
 	t0 = 100.0f * qbi::random ();
 	QSETF (self, fld::velocity_z, 364550, 100.0f + t0);
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
+	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
 	self.set (&qfields::flags, t0);
 	// sound(self, CHAN_VOICE, "wizard/wdeath.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::wizard_wdeath_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::wizard_wdeath_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -454,7 +456,7 @@ void wiz_die (Ent self)
 	if (self->health < -40.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 		// ThrowHead ("progs/h_wizard.mdl", self.health);
 		qc::ThrowHead (self, qstr::progs_h_wizard_mdl, self->health);
 		// ThrowGib("progs/gib2.mdl", self.health);
@@ -478,7 +480,7 @@ void Wiz_Pain (Ent self, Ent, float damage)
 	const FnFrame frame (fnum::Wiz_Pain);
 	float t0;
 	// sound(self, CHAN_VOICE, "wizard/wpain.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::wizard_wpain_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::wizard_wpain_wav, 1.0f, qk::ATTN_NORM);
 	// if(random()*70 > damage)
 	t0 = qbi::random () * 70.0f;
 	if (t0 > damage)
@@ -560,7 +562,7 @@ void monster_wizard (Ent self)
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = (float)((int)self->spawnflags & (int)G->FL_FORCEGRABBABLE_);
+		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
 	}
 	if ((t0 && t1) && !self->cnt)
 	{
@@ -584,7 +586,7 @@ void monster_wizard (Ent self)
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
-	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
+	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = scrag_start;
 		self.set (&qfields::use, G->scrag_start);
@@ -594,7 +596,7 @@ void monster_wizard (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/wizard.mdl");
 	bi::setmodel (self, qstr::progs_wizard_mdl);
 	// setsize(self, '-12 -12 -24', '12 12 42');

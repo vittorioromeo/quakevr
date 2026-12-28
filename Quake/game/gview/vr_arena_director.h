@@ -10,33 +10,9 @@ struct qgv_vr_arena_director
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[1];
-	float IID_WETSUIT_; // 639
-	int _640[8];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[20];
-	float IID_PLASMA_GUN_; // 669
-	int _670[6];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[9];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[219];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[985];
+	int _634[1260];
 	float cvarh_vr_arena_alive_cap; // 1894
 	int _1895[11];
 	float cvarh_vr_arena_director; // 1906

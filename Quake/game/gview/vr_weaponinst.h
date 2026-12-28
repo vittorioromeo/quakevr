@@ -19,19 +19,11 @@ struct qgv_vr_weaponinst
 	float parm70; // 149
 	float parm71; // 150
 	float parm72; // 151
-	int _152[464];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
+	int _152[468];
 	float FL_CLIENT_; // 620
 	int _621[12];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[42];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[3139];
 	float vr_hot_any_until; // 3820

@@ -16,9 +16,7 @@ struct qgv_vr_ogretough_test
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[545];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[985];
+	int _74[1531];
 	float cvarh_vr_agrunt_disarm_yank; // 1605
 	int _1606[175];
 	float cvarh_vr_agrunt_test_kind; // 1781

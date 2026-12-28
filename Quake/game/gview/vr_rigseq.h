@@ -12,8 +12,6 @@ struct qgv_vr_rigseq
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[588];
-	float FL_CLIENT_; // 620
 };
 
 #endif

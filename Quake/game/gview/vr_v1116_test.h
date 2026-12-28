@@ -16,13 +16,7 @@ struct qgv_vr_v1116_test
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[543];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[3087];
+	int _74[3636];
 	float cvarh_vr_v1116_test; // 3710
 	int _3711[35688];
 	game::Ent vr_agt_player; // 39399

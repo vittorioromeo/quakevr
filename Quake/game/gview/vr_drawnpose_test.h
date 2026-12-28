@@ -12,11 +12,7 @@ struct qgv_vr_drawnpose_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	int _617[7];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[36785];
+	int _62[37348];
 	glm::vec3 vr_ag_wa; // 37410
 	glm::vec3 vr_ag_wb; // 37413
 	int _37416[90];

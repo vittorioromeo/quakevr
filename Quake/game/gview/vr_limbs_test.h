@@ -20,22 +20,7 @@ struct qgv_vr_limbs_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[11];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[11];
-	float CONTENT_SOLID_; // 649
-	int _650[1514];
+	int _79[2085];
 	float cvarh_vr_decap_chance_scale; // 2164
 	int _2165[527];
 	float cvarh_vr_gore_test_crowd; // 2692

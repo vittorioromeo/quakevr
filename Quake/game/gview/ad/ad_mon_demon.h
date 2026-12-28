@@ -14,34 +14,9 @@ struct qgv_ad_ad_mon_demon
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[7];
-	float FL_ONGROUND_; // 626
-	int _627[9];
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[24];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	glm::vec3 VEC_HULL2_MAX_; // 666
-	int _669[68];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[7471];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[9385];
-	float VR_TD_FROM_; // 17595
-	int _17596[2155];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4272];
+	int _62[23962];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[1062];
-	float ad_CG_DEMON; // 25087
-	int _25088[24];
-	float ad_CT_MONDEMON; // 25112
-	int _25113[1538];
+	int _24025[2626];
 	game::Fn ad_DemonCheckAttack; // 26651
 	int _26652[1356];
 	game::Fn ad_demon1_stand1; // 28008

@@ -14,25 +14,13 @@ struct qgv_vr_armedgrunt_bugs_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	int _617[2];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[4];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[8];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[805];
+	int _68[1373];
 	float cvarh_scratch1; // 1441
 	int _1442[178];
 	float cvarh_vr_agrunt_friendly_care; // 1620
 	int _1621[160];
 	float cvarh_vr_agrunt_test_kind; // 1781
-	int _1782[14144];
-	float ad_PARTICLE_STYLE_MEGAH; // 15926
-	int _15927[20806];
+	int _1782[34951];
 	float vr_ag_shots_fired; // 36733
 	float vr_ag_player_dmg; // 36734
 	int _36735[51];

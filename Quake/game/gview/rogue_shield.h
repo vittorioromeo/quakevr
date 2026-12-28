@@ -12,9 +12,7 @@ struct qgv_rogue_shield
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[555];
-	float TRUE_; // 617
-	int _618[15];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[46];
 	game::Str string_null; // 680

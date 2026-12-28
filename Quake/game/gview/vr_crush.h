@@ -7,19 +7,9 @@
 
 struct qgv_vr_crush
 {
-	int _0[616];
-	float cVR_OffHand; // 616
-	int _617[5];
-	float FL_MONSTER_; // 622
-	int _623[54];
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[46];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[1361];
+	int _0[2086];
 	float cvarh_vr_corpse_gib; // 2086
-	int _2087[3085];
-	float VR_SHOVE_FRICTION_; // 5172
-	int _5173[9793];
+	int _2087[12879];
 	float vr_crush_calls; // 14966
 	float vr_crush_cuts; // 14967
 	float vr_crush_heads; // 14968

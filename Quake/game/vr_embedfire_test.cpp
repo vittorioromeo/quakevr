@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/dwell.h"
 #include "decls/vr_embed.h"
@@ -148,7 +149,7 @@ void VR_EF_Begin (float xAsk)
 	{
 		ternary = qstr::embedfire.id ();
 	}
-	qc::VR_Test_BeginFlags (Str (ternary), G->TRUE_);
+	qc::VR_Test_BeginFlags (Str (ternary), qk::VR_TEST_LOUD);
 	// vr_pe_saved_kd = cvar_hget(cvarh_vr_knockdown);
 	G->vr_pe_saved_kd = qbi::cvar_hget (G->cvarh_vr_knockdown);
 	// vr_pe_saved_stag = cvar_hget(cvarh_vr_hit_stagger);
@@ -186,7 +187,7 @@ void VR_EF_Next (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_EF_Next);
 	// VR_EF_Trigger(FALSE);
-	qc::VR_EF_Trigger (G->cVR_OffHand);
+	qc::VR_EF_Trigger (0.0f);
 	// VR_EF_To(0);
 	qc::VR_EF_To (0.0f);
 	// VR_EH_NextCase();
@@ -248,12 +249,12 @@ float VR_EF_Stab (float t)
 		if (t0 && (!G->vr_ef_pressed))
 		{
 			// VR_EF_Trigger(TRUE); // (aimed, the glide next: charging in the hand as it goes in)
-			qc::VR_EF_Trigger (G->TRUE_);
+			qc::VR_EF_Trigger (1.0f);
 			// vr_ef_starts = dw_lc_starts;
 			G->vr_ef_starts = G->dw_lc_starts;
 		}
 		// return VR_EH_Blow(WID_LIGHTNING, 6, 0, FALSE, t);
-		return qc::VR_EH_Blow (11.0f, 6.0f, 0.0f, G->cVR_OffHand, t);
+		return qc::VR_EH_Blow (11.0f, 6.0f, 0.0f, 0.0f, t);
 	}
 	// if(vr_et_s == 0)
 	if (G->vr_et_s == 0.0f)
@@ -263,9 +264,9 @@ float VR_EF_Stab (float t)
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// VRSetHandEmpty(p, cVR_OffHand);
-		qc::VRSetHandEmpty (Ent (p), G->cVR_OffHand);
+		qc::VRSetHandEmpty (Ent (p), qk::cVR_OffHand);
 		// VRSetHandEmpty(p, cVR_MainHand);
-		qc::VRSetHandEmpty (Ent (p), G->TRUE_);
+		qc::VRSetHandEmpty (Ent (p), qk::cVR_MainHand);
 		// localcmd("vr_ad_test 207\n");
 		bi::localcmd (qstr::vr_ad_test_207_nl);
 		// vr_et_m = world;
@@ -292,7 +293,7 @@ float VR_EF_Stab (float t)
 		if (G->vr_et_case == 0.0f)
 		{
 			// VR_EF_Trigger(TRUE);
-			qc::VR_EF_Trigger (G->TRUE_);
+			qc::VR_EF_Trigger (1.0f);
 			// vr_ef_starts = dw_lc_starts;
 			G->vr_ef_starts = G->dw_lc_starts;
 		}
@@ -322,7 +323,7 @@ float VR_EF_Stab (float t)
 	if (t0 && t1)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -433,7 +434,7 @@ void VR_EF_Frame ()
 	// float u = time - vr_ef_t0;
 	u = G->time - G->vr_ef_t0;
 	// float h = cVR_MainHand;
-	h = G->TRUE_;
+	h = qk::cVR_MainHand;
 	// entity w = VR_EH_Blade();
 	w = qc::VR_EH_Blade (game::self ()).ofs ();
 	// float full = max(0.05, cvar_hget(cvarh_vr_dw_lance_charge));
@@ -450,7 +451,7 @@ void VR_EF_Frame ()
 	if (G->vr_et_case > ternary)
 	{
 		// VR_EF_Trigger(FALSE);
-		qc::VR_EF_Trigger (G->cVR_OffHand);
+		qc::VR_EF_Trigger (0.0f);
 		// if(!vr_ef_flat)
 		if (!QI (G->vr_ef_flat))
 		{
@@ -463,18 +464,18 @@ void VR_EF_Frame ()
 		return;
 	}
 	// if((vr_ef_s == 0 && t > VR_ET_GIVEUP) || (vr_ef_s > 0 && u > VR_ET_GIVEUP))
-	t1 = t > G->MOVETYPE_BOUNCE_;
+	t1 = t > qk::VR_ET_GIVEUP;
 	t0 = (G->vr_ef_s == 0.0f) && t1;
 	if (!QI (t0))
 	{
-		t6 = u > G->MOVETYPE_BOUNCE_;
+		t6 = u > qk::VR_ET_GIVEUP;
 		t1 = (G->vr_ef_s > 0.0f) && t6;
 	}
 	if (t0 || t1)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g/%g", vr_et_case, vr_et_s, vr_ef_s));
 		bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s, G->vr_ef_s);
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// VR_EF_Next();
 		qc::VR_EF_Next (game::self ());
 		// return;
@@ -496,7 +497,7 @@ void VR_EF_Frame ()
 	if (t0 && t1)
 	{
 		// vr_et_m.health = VR_EF_HEALTH; // (the stab's and the bolts' damage measured, never killed)
-		G->vr_et_m.set (&qfields::health, G->VR_EF_HEALTH_);
+		G->vr_et_m.set (&qfields::health, qk::VR_EF_HEALTH);
 	}
 	// if(vr_ef_s == 0)
 	if (G->vr_ef_s == 0.0f)
@@ -542,13 +543,13 @@ void VR_EF_Frame ()
 			// p.ammo_cells = 100;
 			Ent (p).set (&qfields::ammo_cells, 100.0f);
 			// W_SetCurrentAmmoFor(cVR_MainHand);
-			qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+			qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 			// VRSetAttackFinished(cVR_MainHand, 0);
-			qc::VRSetAttackFinished (game::self (), G->TRUE_, 0.0f);
+			qc::VRSetAttackFinished (game::self (), qk::cVR_MainHand, 0.0f);
 			// VRSetAttackFinished(cVR_OffHand, 0);
-			qc::VRSetAttackFinished (game::self (), G->cVR_OffHand, 0.0f);
+			qc::VRSetAttackFinished (game::self (), qk::cVR_OffHand, 0.0f);
 			// vr_ef_pressed = FALSE;
-			G->vr_ef_pressed = G->cVR_OffHand;
+			G->vr_ef_pressed = 0.0f;
 		}
 		// if(!VR_EF_Stab(t))
 		t0 = qc::VR_EF_Stab (t);
@@ -617,7 +618,7 @@ void VR_EF_Frame ()
 	if ((G->vr_ef_s == 11.0f) && t1)
 	{
 		// VR_EF_Trigger(TRUE);
-		qc::VR_EF_Trigger (G->TRUE_);
+		qc::VR_EF_Trigger (1.0f);
 		// vr_ef_starts = dw_lc_starts;
 		G->vr_ef_starts = G->dw_lc_starts;
 		// VR_EF_To((vr_ef_flat && vr_et_case == 2) ? 30 : 12);
@@ -659,7 +660,7 @@ void VR_EF_Frame ()
 		// VR_EF_Note();
 		qc::VR_EF_Note (game::self ());
 		// VR_EF_Trigger(FALSE);
-		qc::VR_EF_Trigger (G->cVR_OffHand);
+		qc::VR_EF_Trigger (0.0f);
 		// VR_EF_To(13);
 		qc::VR_EF_To (13.0f);
 		// };
@@ -669,13 +670,13 @@ void VR_EF_Frame ()
 	t0 = G->vr_ef_s == 13.0f;
 	if (QI (t0))
 	{
-		t6 = u > G->VR_RAGDOLL_LETGO_SPARE_;
+		t6 = u > qk::VR_EF_SHOT_WAIT;
 		t1 = (G->dw_variant_shots != G->vr_ef_shots) || t6;
 	}
 	if (t0 && t1)
 	{
 		// VR_EF_ShotCheck(w, TRUE);
-		qc::VR_EF_ShotCheck (game::self (), Ent (w), G->TRUE_);
+		qc::VR_EF_ShotCheck (game::self (), Ent (w), 1.0f);
 		// VR_EF_To(14);
 		qc::VR_EF_To (14.0f);
 		// };
@@ -683,7 +684,7 @@ void VR_EF_Frame ()
 	}
 	// else if((vr_ef_s == 14 || vr_ef_s == 45) && u > VR_EF_SETTLE)
 	t0 = (G->vr_ef_s == 14.0f) || (G->vr_ef_s == 45.0f);
-	t1 = u > G->VR_CARRY_GRIP_WINDOW_;
+	t1 = u > qk::VR_EF_SETTLE;
 	if (t0 && t1)
 	{
 		// VR_EF_Next();
@@ -726,7 +727,7 @@ void VR_EF_Frame ()
 		// vr_ef_starts = dw_lc_starts;
 		G->vr_ef_starts = G->dw_lc_starts;
 		// VR_EF_Trigger(TRUE);
-		qc::VR_EF_Trigger (G->TRUE_);
+		qc::VR_EF_Trigger (1.0f);
 		// VR_EF_To(21);
 		qc::VR_EF_To (21.0f);
 		// };
@@ -741,14 +742,14 @@ void VR_EF_Frame ()
 	if (t0 && t1)
 	{
 		// VR_EF_Trigger(FALSE);
-		qc::VR_EF_Trigger (G->cVR_OffHand);
+		qc::VR_EF_Trigger (0.0f);
 		// VR_EF_To(22);
 		qc::VR_EF_To (22.0f);
 		// };
 		return;
 	}
 	// else if(vr_ef_s == 22 && u > VR_EF_SHOT_WAIT)
-	if ((G->vr_ef_s == 22.0f) && (u > G->VR_RAGDOLL_LETGO_SPARE_))
+	if ((G->vr_ef_s == 22.0f) && (u > qk::VR_EF_SHOT_WAIT))
 	{
 		// VR_Test_Check(dw_variant_shots == vr_ef_shots && vr_pfire_shots == vr_ef_pshots && p.ammo_cells == vr_ef_cells && dw_lc_starts == vr_ef_starts,
 		t1 = G->vr_pfire_shots == G->vr_ef_pshots;
@@ -773,7 +774,7 @@ void VR_EF_Frame ()
 		// VR_EF_Note();
 		qc::VR_EF_Note (game::self ());
 		// VR_EF_Trigger(FALSE);
-		qc::VR_EF_Trigger (G->cVR_OffHand);
+		qc::VR_EF_Trigger (0.0f);
 		// VR_EF_To(31);
 		qc::VR_EF_To (31.0f);
 		// };
@@ -817,7 +818,7 @@ void VR_EF_Frame ()
 	if (G->vr_ef_s == 40.0f)
 	{
 		// VR_EF_Trigger(TRUE);
-		qc::VR_EF_Trigger (G->TRUE_);
+		qc::VR_EF_Trigger (1.0f);
 		// vr_ef_starts = dw_lc_starts;
 		G->vr_ef_starts = G->dw_lc_starts;
 		// VR_EF_To(41);
@@ -829,7 +830,7 @@ void VR_EF_Frame ()
 	t0 = G->vr_ef_s == 41.0f;
 	if (QI (t0))
 	{
-		t1 = E (p)->dw_lc1 >= G->VR_PARRY_ROCK_;
+		t1 = E (p)->dw_lc1 >= qk::VR_EF_PULL_AT;
 		if (!QI (t1))
 		{
 			t6 = u > (full + 1.0f);
@@ -839,7 +840,7 @@ void VR_EF_Frame ()
 	if (t0 && t1)
 	{
 		// VR_Test_Check(p.dw_lc1 >= VR_EF_PULL_AT && p.dw_lc1 < 1 && w != world, sprintf("%s: charging on the stuck Lance (%.2f)", vr_ef_name, p.dw_lc1));
-		t0 = E (p)->dw_lc1 >= G->VR_PARRY_ROCK_ && E (p)->dw_lc1 < 1.0f;
+		t0 = E (p)->dw_lc1 >= qk::VR_EF_PULL_AT && E (p)->dw_lc1 < 1.0f;
 		t0 = t0 && (w != G->world.ofs ());
 		bi::sprintf (qstr::s_charging_on_the_stuck_lance, G->vr_ef_name, E (p)->dw_lc1);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -847,12 +848,12 @@ void VR_EF_Frame ()
 		if (w != G->world.ofs ())
 		{
 			// VR_EH_HandTo(VRGetHandPos(h) - w.vr_stick_dir * (max(0, w.vr_hold_err) + w.vr_stick_depth + w.vr_stick_slide + 12), VR_EF_PULL_TIME);
-			v4 = (E (G->self)->handpos * float (h != G->cVR_OffHand)) +
-			     (E (G->self)->offhandpos * float (h == G->cVR_OffHand));
+			v4 = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) +
+			     (E (G->self)->offhandpos * float (h == qk::cVR_OffHand));
 			v3 = E (w)->vr_stick_dir;
 			F (OFS_RETURN) = qbi::max_ (0.0f, E (w)->vr_hold_err);
 			qc::VR_EH_HandTo (v4 - (v3 * (((F (OFS_RETURN) + E (w)->vr_stick_depth) + E (w)->vr_stick_slide) + 12.0f)),
-			                  G->vr_reload_out_hand_most);
+			                  qk::VR_EF_PULL_TIME);
 		}
 		// VR_EF_To(42);
 		qc::VR_EF_To (42.0f);
@@ -864,7 +865,7 @@ void VR_EF_Frame ()
 	if (QI (t1))
 	{
 		t6 = w == G->world.ofs () &&
-		     ((E (p)->weapon * (h != G->cVR_OffHand)) + (E (p)->weapon2 * (h == G->cVR_OffHand))) == 11.0f;
+		     ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 11.0f;
 		t7 = u > 1.45000005f;
 		t6 = t6 || t7;
 	}
@@ -891,17 +892,17 @@ void VR_EF_Frame ()
 		// VR_EF_Note();
 		qc::VR_EF_Note (game::self ());
 		// VR_EF_Trigger(FALSE);
-		qc::VR_EF_Trigger (G->cVR_OffHand);
+		qc::VR_EF_Trigger (0.0f);
 		// VR_EF_To(44);
 		qc::VR_EF_To (44.0f);
 		// };
 		return;
 	}
 	// else if(vr_ef_s == 44 && (dw_variant_shots != vr_ef_shots || u > VR_EF_SHOT_WAIT))
-	if (G->vr_ef_s == 44.0f && ((G->dw_variant_shots != G->vr_ef_shots) || (u > G->VR_RAGDOLL_LETGO_SPARE_)))
+	if (G->vr_ef_s == 44.0f && ((G->dw_variant_shots != G->vr_ef_shots) || (u > qk::VR_EF_SHOT_WAIT)))
 	{
 		// VR_EF_ShotCheck(world, FALSE);
-		qc::VR_EF_ShotCheck (game::self (), G->world, G->cVR_OffHand);
+		qc::VR_EF_ShotCheck (game::self (), G->world, 0.0f);
 		// VR_EF_To(45);
 		qc::VR_EF_To (45.0f);
 	}

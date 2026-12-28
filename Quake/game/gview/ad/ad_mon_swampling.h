@@ -16,48 +16,15 @@ struct qgv_ad_ad_mon_swampling
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[12];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	float CONTENT_SOLID_; // 649
-	int _650[22];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[51];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[8639];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[8230];
-	float VR_TD_FROM_; // 17595
-	int _17596[2155];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4272];
+	int _634[23390];
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[37];
 	float ad_engine; // 24062
 	int _24063[841];
 	int ad_MODEL_PROJ_SWAMP; // 24904
-	int _24905[189];
-	float ad_CG_SPIDER; // 25094
-	int _25095[88];
-	float ad_CT_MONSWAMPLING; // 25183
-	int _25184[50];
-	float ad_CT_PROJ_SWAMP; // 25234
-	int _25235[1423];
+	int _24905[1753];
 	game::Fn ad_SwamplingCheckAttack; // 26658
 	int _26659[7262];
 	game::Fn ad_swampling_idle1; // 33921

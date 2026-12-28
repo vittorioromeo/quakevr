@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt_pose.h"
@@ -246,7 +247,7 @@ void VR_AGSH_CheckKeys (Ent g_, float c)
 				// ok = TRUE; // (the other classes, scratch2 1: the eyeshots, and the torso's lean below)
 				break;
 			default:
-				ok = G->TRUE_;
+				ok = 1.0f;
 				// VR_AGT_Check(sprintf("shove %s: push keys as specified:", VR_AGSH_Name(c)), ok && (vr_agk_t_y > 5));
 				break;
 		}
@@ -255,7 +256,7 @@ void VR_AGSH_CheckKeys (Ent g_, float c)
 	t0 = bi::sprintf (qstr::shove_s_push_keys_as_specified, F (OFS_RETURN)).bits ();
 	qc::VR_AGT_Check (Str (QI (t0)), float (ok && (G->vr_agk_t.y > 5.0f)));
 	// vr_agk_on = FALSE;
-	G->vr_agk_on = G->cVR_OffHand;
+	G->vr_agk_on = 0.0f;
 	// };
 }
 
@@ -275,7 +276,7 @@ void VR_AGSH_Hold (Ent g_, float yaw)
 	// g.enemy = pl;
 	g_.set (&qfields::enemy, Ent (pl));
 	// g.vr_ag_act = VR_AGP_SHOVE;
-	g_.set (&qfields::vr_ag_act, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	g_.set (&qfields::vr_ag_act, qk::VR_AGP_SHOVE);
 	// VR_AGP_Times(g);
 	qc::VR_AGP_Times (g_);
 	// g.vr_ag_act_at = time - vr_agp_tw - vr_agp_ts - 0.0005;
@@ -313,7 +314,7 @@ void VR_AGSH_Frame ()
 	if (((G->vr_agsh_step == 0.0f) && t1) && qbi::cvar_hget (G->cvarh_scratch2))
 	{
 		// vr_agsh_case = VR_AGSH_N; // (scratch2 1: the other classes)
-		G->vr_agsh_case = G->AID_LAVA_NAILS_;
+		G->vr_agsh_case = qk::VR_AGSH_N;
 		// c = vr_agsh_case;
 		c = G->vr_agsh_case;
 		// vr_agsh_home = pl.origin;
@@ -370,7 +371,7 @@ void VR_AGSH_Frame ()
 		// pl.v_angle_y = vr_agsh_yaw;
 		QSETF (pl, fld::v_angle_y, 767536, G->vr_agsh_yaw);
 		// pl.fixangle = TRUE;
-		QSETF (pl, fld::fixangle, 767538, G->TRUE_);
+		QSETF (pl, fld::fixangle, 767538, 1.0f);
 		// setorigin(pl, vr_agsh_home);
 		bi::setorigin (Ent (pl), G->vr_agsh_home);
 		// pl.velocity = '0 0 0';
@@ -438,7 +439,7 @@ void VR_AGSH_Frame ()
 		// VR_AGT_Check(sprintf("shove %s: its monster gone:", VR_AGSH_Name(c)), FALSE);
 		I (OFS_RETURN) = qc::VR_AGSH_Name (c).id ();
 		F (OFS_PARM0) = bi::sprintf (qstr::shove_s_its_monster_gone, F (OFS_RETURN)).bits ();
-		F (OFS_PARM1) = G->cVR_OffHand;
+		F (OFS_PARM1) = 0.0f;
 		QCPP_CALL (767593, 2, qct::VR_AGT_Check);
 		// vr_agsh_step = 9;
 		G->vr_agsh_step = 9.0f;
@@ -458,7 +459,7 @@ void VR_AGSH_Frame ()
 		t1 = QF (QCPP_ADDRESS (pl, fld::v_angle_y, 767608));
 		QCPP_STOREP (QI (t1), QI (E (pl)->angles.y));
 		// pl.fixangle = TRUE;
-		QSETF (pl, fld::fixangle, 767610, G->TRUE_);
+		QSETF (pl, fld::fixangle, 767610, 1.0f);
 	}
 	// if(vr_agsh_step == 1)
 	if (G->vr_agsh_step == 1.0f)
@@ -497,7 +498,7 @@ void VR_AGSH_Frame ()
 		t0 = qbi::vlen (to) > 36.0f;
 		if (QI (t0))
 		{
-			t1 = E (g_)->vr_ag_act != G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			t1 = E (g_)->vr_ag_act != qk::VR_AGP_SHOVE;
 		}
 		if (t0 && t1)
 		{
@@ -509,7 +510,7 @@ void VR_AGSH_Frame ()
 			bi::setorigin (Ent (pl), v0 + v1);
 		}
 		// if(g.vr_ag_act == VR_AGP_SHOVE)
-		if (E (g_)->vr_ag_act == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		if (E (g_)->vr_ag_act == qk::VR_AGP_SHOVE)
 		{
 			// VR_AGSH_Name(c), time - vr_agsh_at, vlen(to)));
 			I (OFS_RETURN) = qc::VR_AGSH_Name (c).id ();
@@ -562,7 +563,7 @@ void VR_AGSH_Frame ()
 					// VR_AGT_Check(sprintf("shove %s: timed out (no shove in 10 s; act %g):", VR_AGSH_Name(c), g.vr_ag_act), FALSE);
 					I (OFS_RETURN) = qc::VR_AGSH_Name (c).id ();
 					F (OFS_PARM0) = bi::sprintf (qstr::shove_s_timed_out_no_shove, F (OFS_RETURN), E (g_)->vr_ag_act).bits ();
-					F (OFS_PARM1) = G->cVR_OffHand;
+					F (OFS_PARM1) = 0.0f;
 					QCPP_CALL (767739, 2, qct::VR_AGT_Check);
 					// vr_agsh_step = 9;
 					G->vr_agsh_step = 9.0f;
@@ -628,7 +629,7 @@ void VR_AGSH_Frame ()
 			    Str (QI (bi::sprintf (qstr::shove_s_your_speed_the_frame, F (OFS_RETURN), G->vr_agsh_speed).bits ())));
 		}
 		// if(g.vr_ag_act == VR_AGP_SHOVE)
-		if (E (g_)->vr_ag_act == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		if (E (g_)->vr_ag_act == qk::VR_AGP_SHOVE)
 		{
 			// return;
 			QCPP_LEAVE ();
@@ -674,7 +675,7 @@ void VR_AGSH_Frame ()
 		// pl.v_angle_y = vr_agsh_yaw;
 		QSETF (pl, fld::v_angle_y, 767870, G->vr_agsh_yaw);
 		// pl.fixangle = TRUE;
-		QSETF (pl, fld::fixangle, 767872, G->TRUE_);
+		QSETF (pl, fld::fixangle, 767872, 1.0f);
 		// vr_agsh_frames = 0;
 		G->vr_agsh_frames = 0.0f;
 		// vr_agsh_step = 4;
@@ -770,7 +771,7 @@ void VR_AGSH_Frame ()
 		{
 			ternary_77515 = 1.0f;
 		}
-		if (G->vr_agsh_case >= (G->AID_LAVA_NAILS_ * ternary_77515))
+		if (G->vr_agsh_case >= (qk::VR_AGSH_N * ternary_77515))
 		{
 			// vr_agsh_case = 0;
 			G->vr_agsh_case = 0.0f;

@@ -1,6 +1,7 @@
 // ad_client_mapvar.cpp -- the game code of QuakeC's ad/ad_client_mapvar.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_client.h"
 #include "decls/ad.h"
 #include "decls/ad_triggers.h"
@@ -101,7 +102,7 @@ void ad_mapvar_reset ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_mapv_bank < G->QVR_HS_RIGHT_HIP_HOLSTER_))
+		if (!(ad_mapv_bank < qk::ad_MAPV_BLCK))
 			break;
 		// ad_mapvar[ad_mapv_bank] = 0;
 		game::ref (G->ad_mapvar, ad_mapv_bank) = 0.0f;
@@ -119,16 +120,16 @@ float ad_query_mapvar (float ad_mapv_indx)
 	const FnFrame frame (fnum::ad_query_mapvar);
 	float ad_mapv_bank, ad_mapv_cell, ad_mapv_bit, t0;
 	// ad_mapv_bank = floor(ad_mapv_indx/ad_MAPV_BITS);
-	ad_mapv_bank = qbi::floor (ad_mapv_indx / G->VR_GUARD_NEAR_);
+	ad_mapv_bank = qbi::floor (ad_mapv_indx / qk::ad_MAPV_BITS);
 	// ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank*ad_MAPV_BITS);
-	ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * G->VR_GUARD_NEAR_);
+	ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * qk::ad_MAPV_BITS);
 	// if (ad_mapv_bank < 0 || ad_mapv_bank >= ad_MAPV_BLCK) ad_mapv_bank = 0;
-	if ((ad_mapv_bank < 0.0f) || (ad_mapv_bank >= G->QVR_HS_RIGHT_HIP_HOLSTER_))
+	if ((ad_mapv_bank < 0.0f) || (ad_mapv_bank >= qk::ad_MAPV_BLCK))
 	{
 		ad_mapv_bank = 0.0f;
 	}
 	// if (ad_mapv_cell < 0 || ad_mapv_cell >= ad_MAPV_BITS) ad_mapv_cell = 0;
-	if ((ad_mapv_cell < 0.0f) || (ad_mapv_cell >= G->VR_GUARD_NEAR_))
+	if ((ad_mapv_cell < 0.0f) || (ad_mapv_cell >= qk::ad_MAPV_BITS))
 	{
 		ad_mapv_cell = 0.0f;
 	}
@@ -138,7 +139,7 @@ float ad_query_mapvar (float ad_mapv_indx)
 	// if (ad_mapv_bit > 0) return ad_TRUE;
 	if (ad_mapv_bit > 0.0f)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -151,16 +152,16 @@ void ad_update_mapvar (float ad_mapv_indx, float ad_mapv_val)
 	const FnFrame frame (fnum::ad_update_mapvar);
 	float ad_mapv_bank, ad_mapv_cell, t0, t1;
 	// ad_mapv_bank = floor(ad_mapv_indx/ad_MAPV_BITS);
-	ad_mapv_bank = qbi::floor (ad_mapv_indx / G->VR_GUARD_NEAR_);
+	ad_mapv_bank = qbi::floor (ad_mapv_indx / qk::ad_MAPV_BITS);
 	// ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank*ad_MAPV_BITS);
-	ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * G->VR_GUARD_NEAR_);
+	ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * qk::ad_MAPV_BITS);
 	// if (ad_mapv_bank < 0 || ad_mapv_bank >= ad_MAPV_BLCK) ad_mapv_bank = 0;
-	if ((ad_mapv_bank < 0.0f) || (ad_mapv_bank >= G->QVR_HS_RIGHT_HIP_HOLSTER_))
+	if ((ad_mapv_bank < 0.0f) || (ad_mapv_bank >= qk::ad_MAPV_BLCK))
 	{
 		ad_mapv_bank = 0.0f;
 	}
 	// if (ad_mapv_cell < 0 || ad_mapv_cell >= ad_MAPV_BITS) ad_mapv_cell = 0;
-	if ((ad_mapv_cell < 0.0f) || (ad_mapv_cell >= G->VR_GUARD_NEAR_))
+	if ((ad_mapv_cell < 0.0f) || (ad_mapv_cell >= qk::ad_MAPV_BITS))
 	{
 		ad_mapv_cell = 0.0f;
 	}
@@ -170,7 +171,7 @@ void ad_update_mapvar (float ad_mapv_indx, float ad_mapv_val)
 	t1 = (float)((int)t1 & (int)game::at (G->ad_bitflags, ad_mapv_cell));
 	game::ref (G->ad_mapvar, ad_mapv_bank) = t0 - t1;
 	// if (ad_mapv_val == ad_TRUE) {
-	if (ad_mapv_val == G->TRUE_)
+	if (ad_mapv_val == 1.0f)
 	{
 		// ad_mapvar[ad_mapv_bank] = ad_mapvar[ad_mapv_bank] | ad_bitflags[ad_mapv_cell];
 		t0 = game::at (G->ad_mapvar, ad_mapv_bank);
@@ -243,7 +244,7 @@ void ad_display_mapvar (Ent self)
 	const FnFrame frame (fnum::ad_display_mapvar);
 	float ad_loopbank, ad_loopcell, ad_loopspace, ad_loopval;
 	// if ( !(self.flags & ad_FL_CLIENT) ) return;
-	if (!QI ((float)((int)self->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
 	}
@@ -275,7 +276,7 @@ void ad_display_mapvar (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(ad_loopbank < G->QVR_HS_RIGHT_HIP_HOLSTER_))
+		if (!(ad_loopbank < qk::ad_MAPV_BLCK))
 			break;
 		// dprint("Bank "); dprint(ftos(ad_loopbank)); dprint(" - ");
 		game::dprint (qstr::bank, ad_loopbank, qstr::space_dash_space);
@@ -286,10 +287,10 @@ void ad_display_mapvar (Ent self)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(ad_loopcell < G->VR_GUARD_NEAR_))
+			if (!(ad_loopcell < qk::ad_MAPV_BITS))
 				break;
 			// ad_loopval = ad_query_mapvar((ad_loopbank*ad_MAPV_BITS)+ad_loopcell);
-			ad_loopval = qc::ad_query_mapvar ((ad_loopbank * G->VR_GUARD_NEAR_) + ad_loopcell);
+			ad_loopval = qc::ad_query_mapvar ((ad_loopbank * qk::ad_MAPV_BITS) + ad_loopcell);
 			// dprint(ftos(ad_loopval));
 			game::dprint (ad_loopval);
 			// ad_loopcell = ad_loopcell+1;
@@ -321,7 +322,7 @@ void ad_trigger_mapvar_base_use ()
 	const FnFrame frame (fnum::ad_trigger_mapvar_base_use);
 	const Ent self = game::self ();
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -331,7 +332,7 @@ void ad_trigger_mapvar_base_use ()
 		return;
 	}
 	// if (self.style == ad_MAPV_UPDATE) {
-	if (self->style == G->VR_ATT_DAGGER_)
+	if (self->style == qk::ad_MAPV_UPDATE)
 	{
 		// self.lefty = self.cnt;
 		self.set (&qfields::lefty, self->cnt);
@@ -339,7 +340,7 @@ void ad_trigger_mapvar_base_use ()
 		qc::ad_update_mapvar (self->count, self->cnt);
 		// else if (self.style == ad_MAPV_TOGGLE) {
 	}
-	else if (self->style == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	else if (self->style == qk::ad_MAPV_TOGGLE)
 	{
 		// self.lefty = ad_query_mapvar(self.count);
 		self.set (&qfields::lefty, qc::ad_query_mapvar (self->count));
@@ -355,7 +356,7 @@ void ad_trigger_mapvar_base_use ()
 		self.set (&qfields::lefty, qc::ad_query_mapvar (self->count));
 		// if (self.lefty == ad_FALSE) {
 	}
-	if (self->lefty == G->cVR_OffHand)
+	if (self->lefty == 0.0f)
 	{
 		// if (self.target != "") ad_trigger_strs(self.target, ad_activator);
 		if (QI (QCPP_SNE (self->target, qstr::empty)))
@@ -382,7 +383,7 @@ void ad_trigger_mapvar_base_use ()
 		if (E (self->ad_oldenemy)->ad_bsporigin != 0.0f)
 		{
 			// if (self.lefty == ad_TRUE) self.ad_oldenemy.frame = 0;
-			if (self->lefty == G->TRUE_)
+			if (self->lefty == 1.0f)
 			{
 				self->ad_oldenemy.set (&qfields::frame, 0.0f);
 				// else self.ad_oldenemy.frame = 1;
@@ -396,7 +397,7 @@ void ad_trigger_mapvar_base_use ()
 	}
 	if (self->wait < 0.0f)
 	{
-		self.set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
+		self.set (&qfields::ad_attack_finished, qk::ad_LARGE_TIMER);
 		// };
 		return;
 	}
@@ -426,10 +427,10 @@ void ad_trigger_mapvar_base (Ent self)
 		self.set (&qfields::count, 131.0f);
 	}
 	// if (self.cnt < ad_FALSE || self.cnt > ad_TRUE) self.cnt = ad_FALSE;
-	t0 = QI (self->cnt < G->cVR_OffHand);
+	t0 = QI (self->cnt < 0.0f);
 	if (!t0)
 	{
-		t1 = self->cnt > G->TRUE_;
+		t1 = self->cnt > 1.0f;
 	}
 	if (QF (t0) || t1)
 	{
@@ -443,7 +444,7 @@ void ad_trigger_mapvar_base (Ent self)
 	// self.ad_estate_use = ad_trigger_mapvar_base_use;
 	self.set (&qfields::ad_estate_use, G->ad_trigger_mapvar_base_use);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -453,9 +454,9 @@ void ad_trigger_mapvar_query (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_query);
 	// self.ad_classtype = ad_CT_MAPVAR;
-	self.set (&qfields::ad_classtype, G->VR_BUZZ_FLING_);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MAPVAR);
 	// self.style = ad_MAPV_QUERY;
-	self.set (&qfields::style, G->TRUE_);
+	self.set (&qfields::style, qk::ad_MAPV_QUERY);
 	// ad_trigger_mapvar_base();
 	qc::ad_trigger_mapvar_base (self);
 	// };
@@ -467,9 +468,9 @@ void ad_trigger_mapvar_update (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_update);
 	// self.ad_classtype = ad_CT_MAPVAR;
-	self.set (&qfields::ad_classtype, G->VR_BUZZ_FLING_);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MAPVAR);
 	// self.style = ad_MAPV_UPDATE;
-	self.set (&qfields::style, G->VR_ATT_DAGGER_);
+	self.set (&qfields::style, qk::ad_MAPV_UPDATE);
 	// ad_trigger_mapvar_base();
 	qc::ad_trigger_mapvar_base (self);
 	// };
@@ -481,9 +482,9 @@ void ad_trigger_mapvar_toggle (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_toggle);
 	// self.ad_classtype = ad_CT_MAPVAR;
-	self.set (&qfields::ad_classtype, G->VR_BUZZ_FLING_);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MAPVAR);
 	// self.style = ad_MAPV_TOGGLE;
-	self.set (&qfields::style, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::style, qk::ad_MAPV_TOGGLE);
 	// ad_trigger_mapvar_base();
 	qc::ad_trigger_mapvar_base (self);
 	// };
@@ -503,7 +504,7 @@ void ad_trigger_mapvar_multiple_fire ()
 	// self.lefty = ad_query_mapvar(self.count);
 	self.set (&qfields::lefty, qc::ad_query_mapvar (self->count));
 	// if (self.lefty == ad_FALSE) {
-	if (self->lefty == G->cVR_OffHand)
+	if (self->lefty == 0.0f)
 	{
 		// self.target = self.ad_idle_sound;
 		self.set (&qfields::target, self->ad_idle_sound);
@@ -521,7 +522,7 @@ void ad_trigger_mapvar_multiple_fire ()
 	}
 	if (QI (QCPP_SNE (self->noise, qstr::empty)))
 	{
-		qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// ad_activator = self.ad_bmodel_act;
 	G->ad_activator = self->ad_bmodel_act;
@@ -540,7 +541,7 @@ void ad_trigger_mapvar_multiple_fire ()
 		return;
 	}
 	// self.ad_attack_finished = ad_LARGE_TIMER;
-	self.set (&qfields::ad_attack_finished, G->ad_LARGE_TIMER);
+	self.set (&qfields::ad_attack_finished, qk::ad_LARGE_TIMER);
 	// self.ad_estate_off();
 	QCALLD (self->ad_estate_off);
 	// };
@@ -561,14 +562,14 @@ void ad_trigger_mapvar_multiple ()
 	// self.lefty = 0;
 	game::self ().set (&qfields::lefty, 0.0f);
 	// if (self.spawnflags & ad_MAPV_MONSTERS) self.lefty = self.lefty | ad_MAPV_MONSTERS;
-	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MAPV_MONSTERS) != 0.0f)
 	{
-		game::self ().set (&qfields::lefty, (float)((int)E (G->self)->lefty | (int)G->FL_MONSTER_));
+		game::self ().set (&qfields::lefty, (float)((int)E (G->self)->lefty | (int)qk::ad_MAPV_MONSTERS));
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.lefty = self.lefty | ad_ENT_STARTOFF;
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
-		game::self ().set (&qfields::lefty, (float)((int)E (G->self)->lefty | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		game::self ().set (&qfields::lefty, (float)((int)E (G->self)->lefty | (int)qk::ad_ENT_STARTOFF));
 	}
 	// self.spawnflags = self.lefty;
 	game::self ().set (&qfields::spawnflags, E (G->self)->lefty);
@@ -583,7 +584,7 @@ void ad_trigger_mapvar_multiple ()
 	// ad_trigger_bmodel_sounds();
 	qc::ad_trigger_bmodel_sounds (game::self ());
 	// self.ad_classtype = ad_CT_MAPVAR;
-	game::self ().set (&qfields::ad_classtype, G->VR_BUZZ_FLING_);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MAPVAR);
 	// ad_InitTrigger ();
 	qc::ad_InitTrigger (game::self ());
 	// if (!self.wait) self.wait = 0.2;

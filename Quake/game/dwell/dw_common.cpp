@@ -1,6 +1,7 @@
 // dw_common.cpp -- the game code of QuakeC's dwell/dw_common.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/dwell.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -90,7 +91,7 @@ float DW_SpawnOk (Ent self)
 		return 0.0f;
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // dwell/dw_common.qc:43
@@ -129,12 +130,12 @@ void DW_Tick ()
 	// float id = self.dw_seqid;
 	id = E (G->self)->dw_seqid;
 	// if(self.dw_ai == DW_AI_STAND)       { ai_stand(); }
-	if (E (G->self)->dw_ai == G->TRUE_)
+	if (E (G->self)->dw_ai == qk::DW_AI_STAND)
 	{
 		qc::ai_stand ();
 		// else if(self.dw_ai == DW_AI_WALK)   { ai_walk(self.dw_dist); }
 	}
-	else if (E (G->self)->dw_ai == G->VR_ATT_DAGGER_)
+	else if (E (G->self)->dw_ai == qk::DW_AI_WALK)
 	{
 		qc::ai_walk (E (G->self)->dw_dist);
 		// else if(self.dw_ai == DW_AI_RUN)    { ai_run(self.dw_dist); }
@@ -144,12 +145,12 @@ void DW_Tick ()
 		qc::ai_run (E (G->self)->dw_dist);
 		// else if(self.dw_ai == DW_AI_CHARGE) { ai_charge(self.dw_dist); }
 	}
-	else if (E (G->self)->dw_ai == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	else if (E (G->self)->dw_ai == qk::DW_AI_CHARGE)
 	{
 		qc::ai_charge (game::self (), E (G->self)->dw_dist);
 		// else if(self.dw_ai == DW_AI_FACE)   { ai_face(); }
 	}
-	else if (E (G->self)->dw_ai == G->AID_LAVA_NAILS_)
+	else if (E (G->self)->dw_ai == qk::DW_AI_FACE)
 	{
 		qc::ai_face (game::self ());
 	}
@@ -259,7 +260,7 @@ void DW_Boom (glm::vec3 org)
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_Boom);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// dw_boom_count = dw_boom_count + 1;
@@ -297,7 +298,7 @@ void DW_MissileTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	if (bi::pointcontents (E (G->self)->origin) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_SKY)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -321,7 +322,7 @@ void DW_MissileTouch ()
 		qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->cnt, G->other);
 	}
 	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::weapons_r_exp3_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NORM);
 	// DW_Boom(self.origin);
 	qc::DW_Boom (E (G->self)->origin);
 	// remove(self);
@@ -356,9 +357,9 @@ Ent DW_Missile (Ent self, glm::vec3 org, glm::vec3 vel, Str mdl, float direct, f
 	// m.classname = "dw_missile";
 	Ent (m).set (&qfields::classname, qstr::dw_missile);
 	// m.movetype = MOVETYPE_FLYMISSILE;
-	Ent (m).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	Ent (m).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	// m.solid = SOLID_BBOX;
-	Ent (m).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (m).set (&qfields::solid, qk::SOLID_BBOX);
 	// setmodel(m, mdl);
 	bi::setmodel (Ent (m), mdl);
 	// setsize(m, '0 0 0', '0 0 0');
@@ -496,12 +497,12 @@ float DW_BruteCheckAttack (Ent self)
 	const FnFrame frame (fnum::DW_BruteCheckAttack);
 	float t0;
 	// if(enemy_range == RANGE_MELEE && CanDamage(self.enemy, self))
-	if (G->enemy_range == G->cVR_OffHand && qc::CanDamage (self, self->enemy, self))
+	if (G->enemy_range == qk::RANGE_MELEE && qc::CanDamage (self, self->enemy, self))
 	{
 		// self.attack_state = AS_MELEE;
 		self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(time < self.attack_finished || !enemy_vis) { return FALSE; }
 	if ((G->time < self->attack_finished) || (!G->enemy_vis))
@@ -520,9 +521,9 @@ float DW_BruteCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// self.attack_state = AS_MISSILE;
-	self.set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::attack_state, qk::AS_MISSILE);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // dwell/dw_common.qc:228
@@ -540,7 +541,7 @@ float DW_ConstructCheckAttack (Ent self)
 	if (G->enemy_range == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 	{
 		// self.attack_state = AS_STRAIGHT;
-		self.set (&qfields::attack_state, G->TRUE_);
+		self.set (&qfields::attack_state, qk::AS_STRAIGHT);
 		// return FALSE;
 		return 0.0f;
 	}
@@ -551,9 +552,9 @@ float DW_ConstructCheckAttack (Ent self)
 		return 0.0f;
 	}
 	// self.attack_state = AS_MISSILE;
-	self.set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::attack_state, qk::AS_MISSILE);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // dwell/dw_common.qc:243
@@ -591,7 +592,7 @@ void DW_MonsterRow ()
 	// float m = self.dw_mon;
 	m = self->dw_mon;
 	// if(m == DW_MON_KAMIKAZE)
-	if (m == G->TRUE_)
+	if (m == qk::DW_MON_KAMIKAZE)
 	{
 		// VR_AD_Mon(VR_ADM_OURS | VR_ADM_NOHEAD, 0, 19, 6, 0);
 		qc::VR_AD_Mon (self, 48.0f, 0.0f, 19.0f, 6.0f, 0.0f);
@@ -599,7 +600,7 @@ void DW_MonsterRow ()
 		return;
 	}
 	// else if(m == DW_MON_BRUTE)
-	if (m == G->VR_ATT_DAGGER_)
+	if (m == qk::DW_MON_BRUTE)
 	{
 		// cvarh_vr_knockdown_chance_shambler, 211, 199, 233, 221);
 		F (54559) = 233.0f;
@@ -627,7 +628,7 @@ void DW_MonsterRow ()
 		return;
 	}
 	// else if(m == DW_MON_D1BOSS)
-	if (m == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (m == qk::DW_MON_D1BOSS)
 	{
 		// VR_AD_Mon(VR_ADM_OURS | VR_ADM_NOHEAD, 0, 125, 16, 0);
 		qc::VR_AD_Mon (self, 48.0f, 0.0f, 125.0f, 16.0f, 0.0f);

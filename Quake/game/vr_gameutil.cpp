@@ -103,7 +103,7 @@ float VR_GameUtil_EnableHoneyExtensions ()
 	if ((t0 && F (OFS_RETURN)) || qc::VR_GameUtil_InHoneyMap ())
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;

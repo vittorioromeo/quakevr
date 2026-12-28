@@ -10,24 +10,12 @@ struct qgv_vr_deathdoll
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[11];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[21];
-	glm::vec3 VEC_HULL_MIN_; // 657
-	glm::vec3 VEC_HULL_MAX_; // 660
-	int _663[1476];
+	int _32[2107];
 	float cvarh_vr_death_ragdoll_push; // 2139
 	game::PrefHandle cvarh_vr_death_view; // 2140
 	int _2141[3373];
 	game::Fn SUB_Null; // 5514
-	int _5515[5554];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[596];
+	int _5515[6151];
 	float vr_deathdoll_models; // 11666
 	int _11667[4];
 	game::Fn VR_DeathDoll_Anim; // 11671

@@ -10,11 +10,7 @@ struct qgv_vr_hitreact_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[590];
-	float FL_MONSTER_; // 622
-	int _623[11];
-	float AID_LAVA_NAILS_; // 634
-	int _635[3006];
+	int _32[3609];
 	float cvarh_vr_test_hit; // 3641
 	float cvarh_vr_test_hit_all; // 3642
 	float cvarh_vr_test_hit_calm; // 3643

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -184,13 +185,13 @@ void VR_PDT_Arm (Ent self, Ent p)
 	float h;
 	int st, ternary;
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, VR_PDT_CLIP);
-	qc::VRGiveEntWeapon (p, G->TRUE_, 4.0f, 0.0f, G->AID_LAVA_NAILS_);
+	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, qk::VR_PDT_CLIP);
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
-	qc::VRGiveEntWeapon (p, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor (self, G->TRUE_);
+	qc::W_SetCurrentAmmoFor (self, qk::cVR_MainHand);
 	// VR_Scene_HoldGiven(p, cVR_MainHand); // (held with the mock's grip unpressed)
-	qc::VR_Scene_HoldGiven (p, G->TRUE_);
+	qc::VR_Scene_HoldGiven (p, qk::cVR_MainHand);
 	// p.health = 100;
 	p.set (&qfields::health, 100.0f);
 	// vr_pdt_dis0 = vr_pd_disarms;
@@ -207,7 +208,7 @@ void VR_PDT_Arm (Ent self, Ent p)
 		if (!(h <= 1.0f))
 			break;
 		// entity st = h == cVR_MainHand ? p.vr_pd_main : p.vr_pd_off;
-		if (h == G->TRUE_)
+		if (h == qk::cVR_MainHand)
 		{
 			ternary = E (p)->vr_pd_main.ofs ();
 		}
@@ -248,9 +249,9 @@ Ent VR_PDT_Shooter (Str cls_)
 	// vr_pdt_shooter.classname = cls;
 	G->vr_pdt_shooter.set (&qfields::classname, cls_);
 	// vr_pdt_shooter.flags = FL_MONSTER;
-	G->vr_pdt_shooter.set (&qfields::flags, G->FL_MONSTER_);
+	G->vr_pdt_shooter.set (&qfields::flags, qk::FL_MONSTER);
 	// vr_pdt_shooter.takedamage = DAMAGE_AIM;
-	G->vr_pdt_shooter.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	G->vr_pdt_shooter.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// vr_pdt_shooter.health = 100;
 	G->vr_pdt_shooter.set (&qfields::health, 100.0f);
 	// return vr_pdt_shooter;
@@ -264,7 +265,7 @@ void VR_PDT_Aim (Ent p, float xLow)
 	const FnFrame frame (fnum::VR_PDT_Aim);
 	glm::vec3 mid, fwd, side, at, ternary;
 	// VR_Parry_WeaponLine(p, cVR_MainHand);
-	qc::VR_Parry_WeaponLine (p, G->TRUE_);
+	qc::VR_Parry_WeaponLine (p, qk::cVR_MainHand);
 	// vector mid = vr_parry_butt + (vr_parry_end - vr_parry_butt) * 0.75; // (out ahead of your box: the laser's touch)
 	mid = G->vr_parry_butt + ((G->vr_parry_end - G->vr_parry_butt) * 0.75f);
 	// vector fwd = vr_parry_end - vr_parry_butt;
@@ -290,7 +291,7 @@ void VR_PDT_Aim (Ent p, float xLow)
 	}
 	at = ternary;
 	// traceline(at, at + side * 200, TRUE, p); // (never inside a wall)
-	bi::traceline (at, at + (side * 200.0f), G->TRUE_, p);
+	bi::traceline (at, at + (side * 200.0f), 1.0f, p);
 	// vr_pdt_from = trace_endpos - side * 8;
 	G->vr_pdt_from = G->trace_endpos - (side * 8.0f);
 	// vr_pdt_dir = normalize(at - vr_pdt_from);
@@ -311,7 +312,7 @@ void VR_PDT_Blast (Ent)
 	// setorigin(self, vr_pdt_from);
 	bi::setorigin (G->self, G->vr_pdt_from);
 	// FireBulletsImpl(6, vr_pdt_dir, '0 0 0', vr_pdt_from, 2048, FALSE);
-	qc::FireBulletsImpl (6.0f, G->vr_pdt_dir, glm::vec3 (0.0f, 0.0f, 0.0f), G->vr_pdt_from, 2048.0f, G->cVR_OffHand);
+	qc::FireBulletsImpl (6.0f, G->vr_pdt_dir, glm::vec3 (0.0f, 0.0f, 0.0f), G->vr_pdt_from, 2048.0f, 0.0f);
 	// self = oldSelf;
 	G->self = Ent (oldSelf);
 	// };
@@ -357,7 +358,7 @@ void VR_PDT_Run (Ent p)
 		// VR_PDT_Arm(p);
 		qc::VR_PDT_Arm (game::self (), p);
 		// VR_PDT_To(1, VR_PDT_POSE_FRAMES);
-		qc::VR_PDT_To (1.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::VR_PDT_To (1.0f, qk::VR_PDT_POSE_FRAMES);
 		// return;
 		return;
 	}
@@ -365,9 +366,9 @@ void VR_PDT_Run (Ent p)
 	if (G->vr_pdt_s == 1.0f)
 	{
 		// VR_Test_Check(VR_Parry_WeaponLine(p, cVR_MainHand), "the shotgun held out in the main hand: its line");
-		qc::VR_Test_Check (qc::VR_Parry_WeaponLine (p, G->TRUE_), qstr::the_shotgun_held_out_in_the);
+		qc::VR_Test_Check (qc::VR_Parry_WeaponLine (p, qk::cVR_MainHand), qstr::the_shotgun_held_out_in_the);
 		// VR_PDT_Aim(p, FALSE);
-		qc::VR_PDT_Aim (p, G->cVR_OffHand);
+		qc::VR_PDT_Aim (p, 0.0f);
 		// VR_PDT_Blast(p);
 		qc::VR_PDT_Blast (p);
 		// VR_Test_Check(vr_pd_hits > vr_pdt_hits0, sprintf("a blast across the gun: hits counted on it (%g)", vr_pd_hits - vr_pdt_hits0));
@@ -383,7 +384,7 @@ void VR_PDT_Run (Ent p)
 	if (G->vr_pdt_s == 2.0f)
 	{
 		// VR_Test_Check(vr_pd_disarms == vr_pdt_dis0 + 1 && vr_pd_last_hand == cVR_MainHand && vr_pd_warns == vr_pdt_warn0,
-		t0 = (G->vr_pd_disarms == (G->vr_pdt_dis0 + 1.0f)) && (G->vr_pd_last_hand == G->TRUE_);
+		t0 = (G->vr_pd_disarms == (G->vr_pdt_dis0 + 1.0f)) && (G->vr_pd_last_hand == qk::cVR_MainHand);
 		t0 = t0 && (G->vr_pd_warns == G->vr_pdt_warn0);
 		// vr_pd_disarms - vr_pdt_dis0, vr_pd_warns - vr_pdt_warn0));
 		bi::sprintf (qstr::a_full_blast_across_the_gun, G->vr_pd_disarms - G->vr_pdt_dis0, G->vr_pd_warns - G->vr_pdt_warn0);
@@ -420,9 +421,9 @@ void VR_PDT_Run (Ent p)
 		bi::sprintf (qstr::dropped_as_a_world_weapon_you, E (G->vr_pdt_drop)->classname.bits (), E (G->vr_pdt_drop)->weapon);
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(vr_pdt_drop.weaponinst.wi_clip == VR_PDT_CLIP,
-		t2 = E (E (G->vr_pdt_drop)->weaponinst)->wi_clip == G->AID_LAVA_NAILS_;
+		t2 = E (E (G->vr_pdt_drop)->weaponinst)->wi_clip == qk::VR_PDT_CLIP;
 		// sprintf("its clip kept: %g (was %g)", vr_pdt_drop.weaponinst.wi_clip, VR_PDT_CLIP));
-		bi::sprintf (qstr::its_clip_kept_g_was_g, E (E (G->vr_pdt_drop)->weaponinst)->wi_clip, G->AID_LAVA_NAILS_);
+		bi::sprintf (qstr::its_clip_kept_g_was_g, E (E (G->vr_pdt_drop)->weaponinst)->wi_clip, qk::VR_PDT_CLIP);
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		// VR_PDT_To(3, 0);
 		qc::VR_PDT_To (3.0f, 0.0f);
@@ -452,10 +453,7 @@ void VR_PDT_Run (Ent p)
 			return;
 		}
 		// traceline(vr_pdt_drop.origin, vr_pdt_drop.origin - '0 0 32', TRUE, vr_pdt_drop);
-		bi::traceline (E (G->vr_pdt_drop)->origin,
-		               E (G->vr_pdt_drop)->origin - glm::vec3 (0.0f, 0.0f, 32.0f),
-		               G->TRUE_,
-		               G->vr_pdt_drop);
+		bi::traceline (E (G->vr_pdt_drop)->origin, E (G->vr_pdt_drop)->origin - glm::vec3 (0.0f, 0.0f, 32.0f), 1.0f, G->vr_pdt_drop);
 		// VR_Test_Check(trace_fraction < 1 && vr_pdt_drop.origin_z - trace_endpos_z < 16 && vr_pdt_drop.origin_z < p.origin_z,
 		t2 = G->trace_fraction < 1.0f;
 		if (QI (t2))
@@ -482,7 +480,7 @@ void VR_PDT_Run (Ent p)
 		// VR_PDT_Arm(p);
 		qc::VR_PDT_Arm (game::self (), p);
 		// VR_PDT_To(4, VR_PDT_POSE_FRAMES);
-		qc::VR_PDT_To (4.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::VR_PDT_To (4.0f, qk::VR_PDT_POSE_FRAMES);
 		// return;
 		return;
 	}
@@ -490,7 +488,7 @@ void VR_PDT_Run (Ent p)
 	if (G->vr_pdt_s == 4.0f)
 	{
 		// VR_PDT_Aim(p, TRUE);
-		qc::VR_PDT_Aim (p, G->TRUE_);
+		qc::VR_PDT_Aim (p, 1.0f);
 		// VR_PDT_Blast(p);
 		qc::VR_PDT_Blast (p);
 		// VR_PDT_To(5, 2);
@@ -516,7 +514,7 @@ void VR_PDT_Run (Ent p)
 		// VR_PDT_Arm(p);
 		qc::VR_PDT_Arm (game::self (), p);
 		// VR_PDT_Aim(p, FALSE);
-		qc::VR_PDT_Aim (p, G->cVR_OffHand);
+		qc::VR_PDT_Aim (p, 0.0f);
 		// VR_PDT_Laser(p);
 		qc::VR_PDT_Laser (p);
 		// vr_pdt_case = 0;
@@ -533,7 +531,7 @@ void VR_PDT_Run (Ent p)
 		t2 = G->vr_pd_disarms == G->vr_pdt_dis0;
 		if (QI (t2))
 		{
-			t6 = E (G->vr_pdt_laser)->solid == G->VR_ATT_DAGGER_;
+			t6 = E (G->vr_pdt_laser)->solid == qk::SOLID_BBOX;
 		}
 		t2 = t2 && t6;
 		if (QI (t2))
@@ -570,7 +568,7 @@ void VR_PDT_Run (Ent p)
 			// vr_pdt_case = 1;
 			G->vr_pdt_case = 1.0f;
 			// VR_PDT_Aim(p, FALSE);
-			qc::VR_PDT_Aim (p, G->cVR_OffHand);
+			qc::VR_PDT_Aim (p, 0.0f);
 			// VR_PDT_Laser(p);
 			qc::VR_PDT_Laser (p);
 			// VR_PDT_To(6, 0);
@@ -602,7 +600,7 @@ void VR_PDT_Run (Ent p)
 		// localcmd("reset vr_player_disarm\n"); // its default: off in 1.1 (checked in state 7)
 		bi::localcmd (qstr::reset_vr_player_disarm_nl);
 		// VR_PDT_To(7, VR_PDT_POSE_FRAMES);
-		qc::VR_PDT_To (7.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::VR_PDT_To (7.0f, qk::VR_PDT_POSE_FRAMES);
 		// return;
 		return;
 	}
@@ -612,7 +610,7 @@ void VR_PDT_Run (Ent p)
 		// VR_Test_Check(!cvar_hget(cvarh_vr_player_disarm), "vr_player_disarm defaults to 0 (off in 1.1)");
 		qc::VR_Test_Check (float (!qbi::cvar_hget (G->cvarh_vr_player_disarm)), qstr::vr_player_disarm_defaults_to_0);
 		// VR_PDT_Aim(p, FALSE);
-		qc::VR_PDT_Aim (p, G->cVR_OffHand);
+		qc::VR_PDT_Aim (p, 0.0f);
 		// VR_PDT_Blast(p);
 		qc::VR_PDT_Blast (p);
 		// VR_PDT_To(8, 2);
@@ -659,7 +657,7 @@ Ent VR_PDT_Grunt (float wid, float wid2)
 	// fw = normalize(fw);
 	fw = qbi::normalize (fw);
 	// traceline(p.origin, p.origin + fw * 70, TRUE, p);
-	bi::traceline (E (p)->origin, E (p)->origin + (fw * 70.0f), G->TRUE_, Ent (p));
+	bi::traceline (E (p)->origin, E (p)->origin + (fw * 70.0f), 1.0f, Ent (p));
 	// vector at = trace_endpos - fw * 16;
 	at = G->trace_endpos - (fw * 16.0f);
 	// entity oldself = self;
@@ -676,7 +674,7 @@ Ent VR_PDT_Grunt (float wid, float wid2)
 	// self.weapon2 = wid2;
 	game::self ().set (&qfields::weapon2, wid2);
 	// VR_AM_Spawn(VR_AM_GRUNT);
-	qc::VR_AM_Spawn (G->cVR_OffHand);
+	qc::VR_AM_Spawn (qk::VR_AM_GRUNT);
 	// entity g = self;
 	g_ = G->self.ofs ();
 	// if(g.think == walkmonster_start_go)
@@ -789,11 +787,11 @@ void VR_PDT_Melee (Ent p)
 			G->vr_wpn_dropped = G->world;
 		}
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, VR_PDT_CLIP);
-		qc::VRGiveEntWeapon (p, G->TRUE_, 4.0f, 0.0f, G->AID_LAVA_NAILS_);
+		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, qk::VR_PDT_CLIP);
 		// W_SetCurrentAmmoFor(cVR_MainHand);
-		qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 		// VR_Scene_HoldGiven(p, cVR_MainHand);
-		qc::VR_Scene_HoldGiven (p, G->TRUE_);
+		qc::VR_Scene_HoldGiven (p, qk::cVR_MainHand);
 	}
 	// entity g = vr_pdt_g;
 	g_ = G->vr_pdt_g.ofs ();
@@ -859,7 +857,7 @@ void VR_PDT_Melee (Ent p)
 	if (G->vr_pdt_case < 2.0f)
 	{
 		// VR_PDT_To(0, VR_PDT_POSE_FRAMES);
-		qc::VR_PDT_To (0.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::VR_PDT_To (0.0f, qk::VR_PDT_POSE_FRAMES);
 		// return;
 		return;
 	}
@@ -882,9 +880,9 @@ Str VR_PDT_RuleBlow (Ent p, float k)
 	// float dmg = 5;
 	dmg = 5.0f;
 	// float onW = TRUE;
-	onW = G->TRUE_;
+	onW = 1.0f;
 	// float line = TRUE;
-	line = G->TRUE_;
+	line = 1.0f;
 	// float ag = FALSE;
 	ag = 0.0f;
 	// string name = "a light blade blow (5) on your weapon";
@@ -906,11 +904,11 @@ Str VR_PDT_RuleBlow (Ent p, float k)
 		// cls = "monster_army";
 		cls_ = qstr::monster_army.id ();
 		// ag = TRUE;
-		ag = G->TRUE_;
+		ag = 1.0f;
 		// onW = FALSE;
-		onW = G->cVR_OffHand;
+		onW = 0.0f;
 		// line = FALSE;
-		line = G->cVR_OffHand;
+		line = 0.0f;
 		// name = k == 3 ? "an armed humanoid's fist (5) on your body" : "its fist again after the window (0.25 s)";
 		if (k == 3.0f)
 		{
@@ -927,15 +925,15 @@ Str VR_PDT_RuleBlow (Ent p, float k)
 	{
 		cls_ = qstr::monster_dog.id ();
 		dmg = 8.0f;
-		onW = G->cVR_OffHand;
-		line = G->cVR_OffHand;
+		onW = 0.0f;
+		line = 0.0f;
 		name = qstr::a_dog_s_bite_8_on.id ();
 	}
 	// if(k == 6) { dmg = 8; onW = FALSE; name = "a blade blow (8) on your body, not your weapon"; }
 	if (k == 6.0f)
 	{
 		dmg = 8.0f;
-		onW = G->cVR_OffHand;
+		onW = 0.0f;
 		name = qstr::a_blade_blow_8_on_your.id ();
 	}
 	// if(k == 7) { cls = "monster_shambler"; dmg = 20; onW = FALSE; line = FALSE; name = "a heavy claw (20) on your body"; }
@@ -943,8 +941,8 @@ Str VR_PDT_RuleBlow (Ent p, float k)
 	{
 		cls_ = qstr::monster_shambler.id ();
 		dmg = 20.0f;
-		onW = G->cVR_OffHand;
-		line = G->cVR_OffHand;
+		onW = 0.0f;
+		line = 0.0f;
 		name = qstr::a_heavy_claw_20_on_your.id ();
 	}
 	// if(k == 8) { dmg = 20; name = "vr_player_disarm 0: a heavy blade blow on your weapon"; }
@@ -983,7 +981,7 @@ Str VR_PDT_RuleBlow (Ent p, float k)
 	// VR_PD_Blow(p, by, onW ? cVR_MainHand : -1, dmg, 0, line);
 	if (onW != 0.0f)
 	{
-		ternary_77509 = G->TRUE_;
+		ternary_77509 = qk::cVR_MainHand;
 	}
 	else
 	{
@@ -1014,7 +1012,7 @@ void VR_PDT_Rules (Ent p)
 			// VR_PDT_Arm(p);
 			qc::VR_PDT_Arm (game::self (), p);
 			// VR_PDT_To(1, VR_PDT_POSE_FRAMES);
-			qc::VR_PDT_To (1.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+			qc::VR_PDT_To (1.0f, qk::VR_PDT_POSE_FRAMES);
 			// return;
 			return;
 		}
@@ -1120,7 +1118,7 @@ void VR_PDT_Rules (Ent p)
 	// vr_pdt_k = k + 1;
 	G->vr_pdt_k = k + 1.0f;
 	// if(vr_pdt_k >= VR_PDT_RULES)
-	if (G->vr_pdt_k >= G->MOVETYPE_BOUNCE_)
+	if (G->vr_pdt_k >= qk::VR_PDT_RULES)
 	{
 		// VR_PDT_End();
 		qc::VR_PDT_End ();
@@ -1169,7 +1167,7 @@ void VR_PlayerDisarmTest_Frame ()
 	if (G->vr_pdt_on != ask)
 	{
 		// VR_Test_BeginFlags("pdtest", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags (qstr::pdtest, G->TRUE_);
+		qc::VR_Test_BeginFlags (qstr::pdtest, qk::VR_TEST_LOUD);
 		// vr_pdt_on = ask;
 		G->vr_pdt_on = ask;
 		// vr_pdt_chance = cvar_hget(cvarh_vr_player_disarm_chance);
@@ -1195,7 +1193,7 @@ void VR_PlayerDisarmTest_Frame ()
 		// localcmd(sprintf("%s\n", VR_PDT_POSE));
 		bi::localcmd (bi::sprintf (qstr::s_nl, G->VR_PDT_POSE_));
 		// VR_PDT_To(0, VR_PDT_POSE_FRAMES);
-		qc::VR_PDT_To (0.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::VR_PDT_To (0.0f, qk::VR_PDT_POSE_FRAMES);
 		// vr_pdt_case = 0;
 		G->vr_pdt_case = 0.0f;
 		// vr_pdt_volblow = cvar_hget(cvarh_vr_agrunt_vol_blow);
@@ -1228,7 +1226,7 @@ void VR_PlayerDisarmTest_Frame ()
 	}
 	else
 	{
-		ternary = G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		ternary = qk::VR_PDT_GIVEUP;
 	}
 	if (t0 > ternary)
 	{
@@ -1258,7 +1256,7 @@ void VR_PlayerDisarmTest_Frame ()
 			                    .id ();
 		}
 		bi::sprintf (qstr::timed_out_state_g_case_g, G->vr_pdt_s, G->vr_pdt_case, G->vr_pdt_k, ternary_77502);
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// if(VR_PDT_IsMelee())
 		t0 = qc::VR_PDT_IsMelee () != 0.0f;
 		if (QI (t0))

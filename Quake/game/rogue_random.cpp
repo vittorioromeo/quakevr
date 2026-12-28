@@ -1,6 +1,7 @@
 // rogue_random.cpp -- the game code of QuakeC's rogue_random.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/items.h"
 #include "decls/vr.h"
@@ -129,7 +130,7 @@ void random_pick_type (Ent self)
 		// self.netname = "Power Shield";
 		self.set (&qfields::netname, qstr::power_shield);
 		// self.vr_itemId = IID_SHIELD;
-		self.set (&qfields::vr_itemId, G->IID_SHIELD_);
+		self.set (&qfields::vr_itemId, qk::IID_SHIELD);
 		// };
 		return;
 	}
@@ -143,7 +144,7 @@ void random_pick_type (Ent self)
 		// self.netname = "Anti-Grav Belt";
 		self.set (&qfields::netname, qstr::anti_grav_belt);
 		// self.vr_itemId = IID_ANTIGRAV;
-		self.set (&qfields::vr_itemId, G->IID_ANTIGRAV_);
+		self.set (&qfields::vr_itemId, qk::IID_ANTIGRAV);
 		// };
 		return;
 	}
@@ -159,7 +160,7 @@ void random_pick_type (Ent self)
 		// self.netname = "Pentagram of Protection";
 		self.set (&qfields::netname, qstr::pentagram_of_protection);
 		// self.vr_itemId = IID_INVULNERABILITY;
-		self.set (&qfields::vr_itemId, G->FL_CLIENT_);
+		self.set (&qfields::vr_itemId, qk::IID_INVULNERABILITY);
 		// };
 		return;
 	}
@@ -175,7 +176,7 @@ void random_pick_type (Ent self)
 		// self.netname = "Ring of Shadows";
 		self.set (&qfields::netname, qstr::ring_of_shadows);
 		// self.vr_itemId = IID_INVISIBILITY;
-		self.set (&qfields::vr_itemId, G->AID_PLASMA_);
+		self.set (&qfields::vr_itemId, qk::IID_INVISIBILITY);
 		// };
 		return;
 	}
@@ -188,7 +189,7 @@ void random_pick_type (Ent self)
 	// self.netname = "Quad Damage";
 	self.set (&qfields::netname, qstr::quad_damage);
 	// self.vr_itemId = IID_QUAD;
-	self.set (&qfields::vr_itemId, G->MOVETYPE_BOUNCE_);
+	self.set (&qfields::vr_itemId, qk::IID_QUAD);
 	// };
 }
 

@@ -14,110 +14,16 @@ struct qgv_ad_ad_part_emitter
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[1];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[8];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[39];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[3];
-	float VR_MELEE_JUMP_; // 692
-	int _693[3];
-	float IID_ROCKETS_; // 696
-	int _697[17];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[4];
-	float ad_BMODTYPE_BRICK6; // 719
-	int _720[17];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[3];
-	float QVR_CFX_INTO_GUN_; // 741
-	int _742[4431];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[1129];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[102];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[1737];
-	float VR_BAT_MIN_SPEED_; // 8144
-	int _8145[64];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[1152];
-	float VR_WALLTORCH_KNOCK_SPEED_; // 9362
-	float ad_PARTICLE_STYLE_FLAMES; // 9363
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[1984];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[4576];
-	float ad_PARTICLE_STYLE_MEGAH; // 15926
-	int _15927[282];
-	float VR_SA_BEHIND_; // 16209
-	int _16210[388];
-	float VR_ARC_SETTLE_; // 16598
-	int _16599[996];
-	float VR_TD_FROM_; // 17595
-	int _17596[6134];
-	float BOT_PARRY_NEAR_; // 23730
-	int _23731[334];
+	int _634[23431];
 	float ad_ext_dppart; // 24065
 	int _24066[2];
 	float ad_ext_dprain; // 24068
 	float ad_ext_dpsnow; // 24069
-	int _24070[609];
-	float ad_DEF_JUMPHEIGHT; // 24679
-	int _24680[6];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[1];
-	float ad_FADEMODEL_TIME; // 24688
-	int _24689[62];
-	float ad_PARTICLE_STYLE_SRING; // 24751
-	int _24752[321];
-	float ad_PARTICLE_STYLE_PENT; // 25073
-	int _25074[1];
-	float ad_PARTICLE_STYLE_QUAD; // 25075
-	int _25076[4];
-	float ad_CT_PARTICLEEMIT; // 25080
-	int _25081[21];
-	float ad_PARTICLE_STYLE_BLASTBELT; // 25102
-	int _25103[389];
+	int _24070[1422];
 	game::Fn ad_entity_state_use; // 25492
-	int _25493[629];
-	float ad_PARTICLE_STYLE_ELECTRIC; // 26122
-	float ad_PARTICLE_STYLE_KEYGOLD; // 26123
-	float ad_PARTICLE_STYLE_KEYRED; // 26124
-	float ad_PARTICLE_STYLE_KEYGREEN; // 26125
-	float ad_PARTICLE_STYLE_KEYWHITE; // 26126
-	float ad_PARTICLE_STYLE_ALTAR; // 26127
-	float ad_PARTICLE_STYLE_BSKILL; // 26128
-	float ad_PARTICLE_STYLE_GSKILL; // 26129
-	float ad_PARTICLE_STYLE_PSKILL; // 26130
-	float ad_PARTICLE_STYLE_BACKPACK; // 26131
-	float ad_PARTICLE_STYLE_BLASTBELT2; // 26132
-	float ad_PARTICLE_STYLE_JUMPBOOTS; // 26133
-	int _26134[5];
+	int _25493[646];
 	int ad_DPP_TRPLASMA; // 26139
 	int _26140[2];
 	int ad_DPP_TRPOISON; // 26142

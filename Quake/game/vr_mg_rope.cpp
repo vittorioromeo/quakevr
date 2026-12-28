@@ -1,6 +1,7 @@
 // vr_mg_rope.cpp -- the game code of QuakeC's vr_mg_rope.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/vr.h"
 #include "gview/vr_mg_rope.h"
@@ -126,11 +127,11 @@ void MG_misc_rope_tick (Ent self, float)
 	int e;
 	glm::vec3 top_pos, sz;
 	// traceline(self.oldorigin, self.oldorigin + tdist, TRUE, self);
-	bi::traceline (self->oldorigin, self->oldorigin + G->tdist, G->TRUE_, self);
+	bi::traceline (self->oldorigin, self->oldorigin + qk::tdist, 1.0f, self);
 	// top_pos = trace_endpos;
 	top_pos = G->trace_endpos;
 	// traceline(self.oldorigin, self.oldorigin - tdist, TRUE, self);
-	bi::traceline (self->oldorigin, self->oldorigin - G->tdist, G->TRUE_, self);
+	bi::traceline (self->oldorigin, self->oldorigin - qk::tdist, 1.0f, self);
 	// float dist = vlen(trace_endpos - top_pos);
 	dist = qbi::vlen (G->trace_endpos - top_pos);
 	// float num_segments = floor(dist / 32);
@@ -207,7 +208,7 @@ void misc_rope (Ent self)
 	// QVR (sysprefs2, A Loco 9): climbable. A pole along it with the climbing capability 3 (the engine's pole, drawn
 	// by this rope's model, a rope's sounds: vr_climbrope.cpp climbable), from just under what is over it down to the
 	// floor, as MG_misc_rope_tick hangs the model; its owner the rope.
-	bi::traceline (self->origin, self->origin + glm::vec3 (0.0f, 0.0f, 4096.0f), G->TRUE_, self);
+	bi::traceline (self->origin, self->origin + glm::vec3 (0.0f, 0.0f, 4096.0f), 1.0f, self);
 	const glm::vec3 top = G->trace_endpos - glm::vec3 (0.0f, 0.0f, 1.0f);
 	const Ent pole = bi::spawn ();
 	pole.set (&qfields::classname, qstr::vr_pole);

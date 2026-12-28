@@ -22,97 +22,9 @@ struct qgv_ad_ad_ai_projectiles
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[2];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[4];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[1];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[2];
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[1];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[1];
-	float CONTENT_WATER_; // 650
-	int _651[3];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[13];
-	float IID_LAVA_SUPER_NAILGUN_; // 670
-	int _671[4];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[11];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[1];
-	float QVR_PARTICLE_PRESET_BATTERYSMOKE_; // 690
-	int _691[1];
-	float VR_MELEE_JUMP_; // 692
-	float MGP_POISE_; // 693
-	float VR_GUARD_NEAR_; // 694
-	int _695[7];
-	float IID_MULTI_ROCKETS_; // 702
-	int _703[1];
-	float IID_ANTIGRAV_; // 704
-	float IID_EARTHQUAKE_; // 705
-	int _706[1];
-	float QVR_DECAL_MELEEMARK_; // 707
-	int _708[6];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[9];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[183];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[3878];
-	float VR_LEAN_RANGE_; // 4787
-	int _4788[384];
-	float VR_SHOVE_FRICTION_; // 5172
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[1298];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[3];
-	float VR_MELEE_WRIST_POMMEL_; // 6476
-	int _6477[1];
-	float VR_MELEE_RELOAD_FROM_; // 6478
-	int _6479[6];
-	float VR_SLAP_RADIAL_; // 6485
-	int _6486[1659];
-	float CHARMED_RADIUS_; // 8145
-	int _8146[1217];
-	float ad_PARTICLE_STYLE_FLAMES; // 9363
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[1703];
-	float GH_BRAKE_; // 11068
-	int _11069[280];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[2669];
-	float ad_SPEED_ROCSTEERDIS; // 14019
-	int _14020[3171];
-	float VR_EF_HEALTH_; // 17191
-	int _17192[2559];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4126];
-	glm::vec3 ad_VEC_HULLE_MIN; // 23878
-	glm::vec3 ad_VEC_HULLE_MAX; // 23881
-	int _23884[10];
+	int _634[23260];
 	game::Ent ad_newmis; // 23894
 	int _23895[3];
 	float ad_skill; // 23898
@@ -134,34 +46,7 @@ struct qgv_ad_ad_ai_projectiles
 	glm::vec3 ad_map_plasmagundmg; // 24100
 	int _24103[93];
 	float ad_cinematic_running; // 24196
-	int _24197[481];
-	float ad_DEF_GRAVITY; // 24678
-	int _24679[50];
-	float ad_SPEED_PLAYAIM; // 24729
-	int _24730[15];
-	float ad_CT_REFLECTLIGHT; // 24745
-	int _24746[2];
-	float ad_CG_PROJGRENADES; // 24748
-	int _24749[2];
-	float ad_PARTICLE_STYLE_SRING; // 24751
-	int _24752[6];
-	glm::vec3 ad_DAMAGE_RLPLAYER; // 24758
-	glm::vec3 ad_DAMAGE_RLICEG; // 24761
-	glm::vec3 ad_DAMAGE_RLBLORD; // 24764
-	glm::vec3 ad_DAMAGE_RLSKULLW; // 24767
-	glm::vec3 ad_DAMAGE_RLDROLE; // 24770
-	glm::vec3 ad_DAMAGE_RLARMY; // 24773
-	glm::vec3 ad_DAMAGE_RLSWEEPER; // 24776
-	glm::vec3 ad_DAMAGE_RLEIDO; // 24779
-	glm::vec3 ad_DAMAGE_RLDGUARDQ; // 24782
-	glm::vec3 ad_DAMAGE_RLFIRETOP; // 24785
-	glm::vec3 ad_DAMAGE_HMSHAL; // 24788
-	glm::vec3 ad_DAMAGE_PLASMA; // 24791
-	int _24794[3];
-	glm::vec3 ad_DAMAGE_PGREFLECT; // 24797
-	glm::vec3 ad_DAMAGE_PGSUMMON; // 24800
-	glm::vec3 ad_DAMAGE_PGMINOTAUR; // 24803
-	int _24806[37];
+	int _24197[646];
 	int ad_SOUND_REXP3; // 24843
 	int _24844[2];
 	int ad_SOUND_PLASMA_HIT; // 24846
@@ -256,112 +141,7 @@ struct qgv_ad_ad_ai_projectiles
 	int ad_MODEL_PROJ_CHTHON1; // 24952
 	int ad_MODEL_PROJ_SHUB1; // 24953
 	int ad_MODEL_PROJ_SHUB2; // 24954
-	int _24955[117];
-	float ad_CG_PROJALL; // 25072
-	float ad_PARTICLE_STYLE_PENT; // 25073
-	float ad_CG_PROJNAILS; // 25074
-	float ad_PARTICLE_STYLE_QUAD; // 25075
-	int _25076[1];
-	float ad_CG_MINIONEGG; // 25077
-	int _25078[21];
-	float ad_CG_ZOMBIE; // 25099
-	int _25100[8];
-	float ad_CT_REFLECTPLASMA; // 25108
-	float ad_CT_SUMMONLIGHT; // 25109
-	int _25110[8];
-	float ad_CT_MONSHAL; // 25118
-	int _25119[14];
-	float ad_CT_MONDPRINCE; // 25133
-	int _25134[10];
-	float ad_CT_MONARMYPLASMA; // 25144
-	int _25145[1];
-	float ad_CT_MONELIMATOR; // 25146
-	float ad_CT_MONDEFLECTOR; // 25147
-	int _25148[2];
-	float ad_CT_MONSEEKER; // 25150
-	int _25151[1];
-	float ad_CT_MONMAMMOTH; // 25152
-	int _25153[10];
-	float ad_CT_MONGARGOYLE; // 25163
-	int _25164[5];
-	float ad_CT_MONMINOTAUR; // 25169
-	int _25170[2];
-	float ad_CT_MONWRAITH; // 25172
-	int _25173[1];
-	float ad_CT_MONEEL; // 25174
-	int _25175[13];
-	float ad_CT_MONGAUNT; // 25188
-	int _25189[2];
-	float ad_CT_MONJIM; // 25191
-	int _25192[4];
-	float ad_CT_MONCENTURION; // 25196
-	float ad_CT_MONFLOYD; // 25197
-	float ad_CT_PROJ_TRACE; // 25198
-	float ad_CT_PROJ_TRACEPART; // 25199
-	float ad_CT_PROJ_SHELLC; // 25200
-	float ad_CT_PROJ_SG; // 25201
-	int _25202[1];
-	float ad_CT_PROJ_NG; // 25203
-	float ad_CT_PROJ_SNG; // 25204
-	float ad_CT_PROJ_MONNG; // 25205
-	float ad_CT_PROJ_REFNG; // 25206
-	float ad_CT_PROJ_HKN; // 25207
-	float ad_CT_PROJ_WBONE; // 25208
-	float ad_CT_PROJ_GROCK; // 25209
-	float ad_CT_PROJ_SCORP; // 25210
-	float ad_CT_PROJ_DLORD; // 25211
-	float ad_CT_PROJ_SANTA; // 25212
-	float ad_CT_PROJ_WIZ; // 25213
-	float ad_CT_PROJ_NOUR1; // 25214
-	float ad_CT_PROJ_MPOISON; // 25215
-	float ad_CT_PROJ_MBLOOD; // 25216
-	float ad_CT_PROJ_FURY2; // 25217
-	float ad_CT_PROJ_PLASMA; // 25218
-	int _25219[1];
-	float ad_CT_PROJ_LASER; // 25220
-	float ad_CT_PROJ_RICLASER; // 25221
-	int _25222[1];
-	float ad_CT_PROJ_BOLT1; // 25223
-	float ad_CT_PROJ_BLBOLT; // 25224
-	float ad_CT_PROJ_BLBOLT2; // 25225
-	float ad_CT_PROJ_GLMON; // 25226
-	float ad_CT_PROJ_MEGG; // 25227
-	float ad_CT_PROJ_CHTHON2; // 25228
-	float ad_CT_PROJ_SHUB2; // 25229
-	float ad_CT_PROJ_NOUR2; // 25230
-	float ad_CT_PROJ_FLESH; // 25231
-	float ad_CT_PROJ_SPID; // 25232
-	float ad_CT_PROJ_VORE; // 25233
-	float ad_CT_PROJ_SWAMP; // 25234
-	float ad_CT_PROJ_ELF; // 25235
-	int _25236[2];
-	float ad_CT_PROJ_ROCKET; // 25238
-	float ad_CT_PROJ_ARMY; // 25239
-	float ad_CT_PROJ_JIM2; // 25240
-	float ad_CT_PROJ_SKULLW; // 25241
-	float ad_CT_PROJ_SEEKER; // 25242
-	float ad_CT_PROJ_RAINDEER; // 25243
-	float ad_CT_PROJ_DGUARDQ; // 25244
-	float ad_CT_PROJ_DEFLECT1; // 25245
-	float ad_CT_PROJ_SWEEP1; // 25246
-	float ad_CT_PROJ_GARG; // 25247
-	float ad_CT_PROJ_DROLE; // 25248
-	float ad_CT_PROJ_FURY1; // 25249
-	float ad_CT_PROJ_DPRINCE1; // 25250
-	float ad_CT_PROJ_JUDGER; // 25251
-	float ad_CT_PROJ_JUSTICER; // 25252
-	float ad_CT_PROJ_LAVA; // 25253
-	float ad_CT_PROJ_CHTHON; // 25254
-	float ad_CT_PROJ_FIRETOP; // 25255
-	float ad_CT_PROJ_EIDO1; // 25256
-	float ad_CT_PROJ_ICEG1; // 25257
-	float ad_CT_PROJ_BLORD; // 25258
-	float ad_CT_PROJ_BLORD2; // 25259
-	float ad_CT_PROJ_MAMMOTH; // 25260
-	float ad_CT_PROJ_SHAL; // 25261
-	float ad_CT_PROJ_SERG; // 25262
-	float ad_CT_PROJ_SHUB1; // 25263
-	int _25264[220];
+	int _24955[529];
 	game::Fn ad_model_fade; // 25484
 	int _25485[314];
 	int ad_SOUND_IMP_ROCK1; // 25799

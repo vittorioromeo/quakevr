@@ -18,32 +18,9 @@ struct qgv_ai
 	glm::vec3 v_forward; // 59
 	int _62[8];
 	float trace_fraction; // 70
-	int _71[545];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[2];
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[5];
+	int _71[562];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[1];
-	float SPAWNFLAG_SF_SILENT_WAKEUP_; // 640
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	int _642[1];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[6];
-	float CONTENT_WATER_; // 650
-	int _651[27];
+	int _634[44];
 	float movedist; // 678
 	int _679[1];
 	game::Str string_null; // 680
@@ -61,20 +38,12 @@ struct qgv_ai
 	float vr_eshove_holdfire; // 4824
 	int _4825[17];
 	float RUN_STRAIGHT_; // 4842
-	int _4843[330];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[115];
+	int _4843[446];
 	float enemy_vis; // 5289
 	float enemy_infront; // 5290
 	float enemy_range; // 5291
 	float enemy_yaw; // 5292
-	int _5293[2852];
-	float CHARMED_RADIUS_; // 8145
-	int _8146[1218];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[1984];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[8796];
+	int _5293[14853];
 	float visible_distance; // 20146
 };
 

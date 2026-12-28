@@ -1,6 +1,7 @@
 // ad_client_evilmode.cpp -- the game code of QuakeC's ad/ad_client_evilmode.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_client.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
@@ -94,8 +95,8 @@ void ad_Client_SetEvilSkill ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_SetEvilSkill);
 	// void() ad_Client_SetEvilSkill = { VR_AD_SetSkill(ad_SKILL_EVIL); ad_skill = ad_SKILL_EVIL; };
-	qc::VR_AD_SetSkill (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	G->ad_skill = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	qc::VR_AD_SetSkill (qk::ad_SKILL_EVIL);
+	G->ad_skill = qk::ad_SKILL_EVIL;
 }
 
 // ad/ad_client_evilmode.qc:18
@@ -124,7 +125,7 @@ void ad_Client_SyncPrevEvilmode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_SyncPrevEvilmode);
 	// if (ad_oskill >= ad_SKILL_EVIL) {
-	if (G->ad_oskill >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (G->ad_oskill >= qk::ad_SKILL_EVIL)
 	{
 		// dprint("\b[SKILL4]\b Detecting Quickload functions\n");
 		bi::dprint (qstr::detecting_quickload_functions_nl);
@@ -146,9 +147,9 @@ float ad_Client_QueryEvilmode ()
 	bool t0;
 	// if (cvar("scratch4") > 0 || ad_skill >= ad_SKILL_EVIL) return ad_TRUE;
 	t0 = bi::cvar (qstr::scratch4) > 0.0f;
-	if (t0 || (G->ad_skill >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
+	if (t0 || (G->ad_skill >= qk::ad_SKILL_EVIL))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -160,9 +161,9 @@ float ad_Client_QueryEvilskill ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_QueryEvilskill);
 	// if (ad_skill >= ad_SKILL_EVIL) return ad_TRUE;
-	if (G->ad_skill >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (G->ad_skill >= qk::ad_SKILL_EVIL)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -204,18 +205,17 @@ void ad_Client_CheckEvilInv (Ent ad_targ)
 	if (QI (t0))
 	{
 		// if (!(ad_targ.ad_moditems & ad_IT_UPGRADE_AXE)) {
-		if (!QI ((float)((int)E (ad_targ)->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)))
+		if (!QI ((float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE)))
 		{
 			// ad_targ.items = ad_targ.items | ad_IT_AXE;
-			ad_targ.set (&qfields::items, (float)((int)E (ad_targ)->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+			ad_targ.set (&qfields::items, (float)((int)E (ad_targ)->items | (int)qk::IT_AXE));
 			// ad_targ.ad_moditems = ad_targ.ad_moditems | ad_IT_UPGRADE_AXE;
-			ad_targ.set (&qfields::ad_moditems,
-			             (float)((int)E (ad_targ)->ad_moditems | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+			ad_targ.set (&qfields::ad_moditems, (float)((int)E (ad_targ)->ad_moditems | (int)qk::ad_IT_UPGRADE_AXE));
 			// ad_targ.ad_moditems = ad_targ.ad_moditems - (ad_targ.ad_moditems & ad_IT_UPGRADE_GHOOK);
-			t0 = E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_UPGRADE_GHOOK);
 			ad_targ.set (&qfields::ad_moditems, t0);
 			// ad_targ.weapon = ad_IT_AXE;
-			ad_targ.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+			ad_targ.set (&qfields::weapon, qk::IT_AXE);
 			// ad_W_SetCurrentAmmo(ad_targ);
 			qc::ad_W_SetCurrentAmmo (ad_targ);
 		}
@@ -234,11 +234,11 @@ void ad_Client_SetupEvilmode ()
 	// ad_Client_SetEvilFlag();
 	qc::ad_Client_SetEvilFlag ();
 	// self.max_health = ad_HEAL_EVILMAX;
-	self.set (&qfields::max_health, G->MG3_BASE_HEALTH_);
+	self.set (&qfields::max_health, qk::ad_HEAL_EVILMAX);
 	// self.ad_mega_health = ad_HEAL_PLAYMAX;
-	self.set (&qfields::ad_mega_health, G->VR_SHOVE_MINSPEED_);
+	self.set (&qfields::ad_mega_health, qk::ad_HEAL_PLAYMAX);
 	// ad_Client_CheckMaxHP(self, ad_FALSE);
-	qc::ad_Client_CheckMaxHP (G->self, G->cVR_OffHand);
+	qc::ad_Client_CheckMaxHP (G->self, 0.0f);
 	// ad_Client_CheckEvilInv(self);
 	qc::ad_Client_CheckEvilInv (G->self);
 	// };
@@ -259,35 +259,35 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 	if (E (G->world)->ad_player_health.z <= 0.0f)
 	{
 		// self.max_health = ad_HEAL_PLAYMAX;
-		self.set (&qfields::max_health, G->VR_SHOVE_MINSPEED_);
+		self.set (&qfields::max_health, qk::ad_HEAL_PLAYMAX);
 		// self.ad_mega_health = ad_HEAL_MEGAMAX;
-		self.set (&qfields::ad_mega_health, G->VR_THROW_MISSILE_SPEED_);
+		self.set (&qfields::ad_mega_health, qk::ad_HEAL_MEGAMAX);
 		// else {
 		// if ( (world.ad_player_health_z & ad_HP_EASY && ad_skill == ad_SKILL_EASY) ||
 	}
 	else
 	{
-		t0 = (float)((int)E (G->world)->ad_player_health.z & (int)G->TRUE_);
-		t1 = G->ad_skill == G->cVR_OffHand;
+		t0 = (float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_EASY);
+		t1 = G->ad_skill == qk::ad_SKILL_EASY;
 		t0 = t0 && t1;
 		if (!QI (t0))
 		{
 			// (world.ad_player_health_z & ad_HP_NORMAL && ad_skill == ad_SKILL_NORMAL) ||
-			t1 = (float)((int)E (G->world)->ad_player_health.z & (int)G->VR_ATT_DAGGER_);
-			t1 = t1 && (G->ad_skill == G->TRUE_);
+			t1 = (float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_NORMAL);
+			t1 = t1 && (G->ad_skill == qk::ad_SKILL_NORMAL);
 		}
 		t0 = t0 || t1;
 		if (!QI (t0))
 		{
 			// (world.ad_player_health_z & ad_HP_HARD && ad_skill == ad_SKILL_HARD) ||
-			t1 = (float)((int)E (G->world)->ad_player_health.z & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-			t1 = t1 && (G->ad_skill == G->VR_ATT_DAGGER_);
+			t1 = (float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_HARD);
+			t1 = t1 && (G->ad_skill == qk::ad_SKILL_HARD);
 		}
 		t0 = t0 || t1;
 		if (!QI (t0))
 		{
 			// (world.ad_player_health_z & ad_HP_NIGHTMARE && ad_skill >= ad_SKILL_NIGHTMARE) ) {
-			t1 = (float)((int)E (G->world)->ad_player_health.z & (int)G->FL_CLIENT_);
+			t1 = (float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_NIGHTMARE);
 			t1 = t1 && (G->ad_skill >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		}
 		if (t0 || t1)
@@ -295,7 +295,7 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 			// if (world.ad_player_health_x <= 0) self.max_health = ad_HEAL_PLAYMAX;
 			if (E (G->world)->ad_player_health.x <= 0.0f)
 			{
-				self.set (&qfields::max_health, G->VR_SHOVE_MINSPEED_);
+				self.set (&qfields::max_health, qk::ad_HEAL_PLAYMAX);
 				// else self.max_health = world.ad_player_health_x;
 			}
 			else
@@ -305,7 +305,7 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 			}
 			if (E (G->world)->ad_player_health.y <= 0.0f)
 			{
-				self.set (&qfields::ad_mega_health, G->VR_THROW_MISSILE_SPEED_);
+				self.set (&qfields::ad_mega_health, qk::ad_HEAL_MEGAMAX);
 				// else self.ad_mega_health = world.ad_player_health_y;
 			}
 			else
@@ -315,12 +315,12 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 			}
 		}
 	}
-	qc::ad_Client_CheckMaxHP (G->self, G->cVR_OffHand);
+	qc::ad_Client_CheckMaxHP (G->self, 0.0f);
 	// if (ad_prevskill >= ad_SKILL_EVIL) {
-	if (ad_prevskill >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (ad_prevskill >= qk::ad_SKILL_EVIL)
 	{
 		// if (self.ad_moditems & ad_IT_UPGRADE_AXE) {
-		if ((float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
+		if ((float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE) != 0.0f)
 		{
 			// sprint(self, "Shadow Axe removed!\n");
 			qc::sprint (G->self, qstr::shadow_axe_removed_nl);
@@ -329,12 +329,12 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 			// stuffcmd(self, "bf\n");
 			qc::stuffcmd (G->self, qstr::bf_nl);
 			// self.ad_moditems = self.ad_moditems - (self.ad_moditems & ad_IT_UPGRADE_AXE);
-			t0 = self->ad_moditems - (float)((int)self->ad_moditems & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+			t0 = self->ad_moditems - (float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE);
 			self.set (&qfields::ad_moditems, t0);
 			// self.items = self.items | ad_IT_AXE;
-			self.set (&qfields::items, (float)((int)self->items | (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_));
+			self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_AXE));
 			// self.weapon = ad_IT_AXE;
-			self.set (&qfields::weapon, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+			self.set (&qfields::weapon, qk::IT_AXE);
 			// ad_W_SetCurrentAmmo(self);
 			qc::ad_W_SetCurrentAmmo (G->self);
 		}

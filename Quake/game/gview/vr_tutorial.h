@@ -18,32 +18,12 @@ struct qgv_vr_tutorial
 	float coop; // 36
 	int _37[33];
 	float trace_fraction; // 70
-	int _71[545];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[9];
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[37];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _71[609];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682
 	game::Ent damage_attacker; // 683
-	int _684[4];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[741];
+	int _684[746];
 	float cvarh_developer; // 1430
 	int _1431[18];
 	float cvarh_sv_gravity; // 1449

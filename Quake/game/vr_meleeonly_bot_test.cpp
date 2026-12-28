@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/vr_ad.h"
@@ -72,7 +73,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// entity pl = self;
 	pl = G->self.ofs ();
 	// VR_Test_BeginFlags("meleeonlybots", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::meleeonlybots, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::meleeonlybots, qk::VR_TEST_LOUD);
 	// float was = cvar_hget(cvarh_vr_run_meleeonly);
 	was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
 	// float wasMelee = cvar_hget(cvarh_vr_run_startmelee);
@@ -80,7 +81,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	// cvar_set("vr_run_meleeonly", "1");
 	bi::cvar_set (qstr::vr_run_meleeonly, qstr::n1);
 	// cvar_set("vr_run_startmelee", ftos(RUN_SM_DAGGER));
-	bi::cvar_set (qstr::vr_run_startmelee, Str (QI (bi::ftos (G->TRUE_).bits ())));
+	bi::cvar_set (qstr::vr_run_startmelee, Str (QI (bi::ftos (qk::RUN_SM_DAGGER).bits ())));
 	// float f = ClientNextAvailable();
 	f = qc::ClientNextAvailable ();
 	// VR_Test_Check(f != -1, "a client slot free for a bot (maxplayers 2 or more)");
@@ -108,12 +109,12 @@ void VR_MeleeOnlyBotTest_Run ()
 	if (QI (t0))
 	{
 		F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (bot)->holsterweaponflags2);
-		t2 = F (OFS_RETURN) == G->IID_EMPATHY_SHIELDS_;
+		t2 = F (OFS_RETURN) == qk::VR_SWORDKIND_DAGGER;
 	}
 	// "the bot starts with the run's dagger");
 	qc::VR_Test_Check (float (t0 && t2), qstr::the_bot_starts_with_the_run);
 	// VR_Test_Check(!(bot.items & IT_SHOTGUN) && bot.holsterweapon3 == WID_FIST, "the bot starts with no gun");
-	t0 = !(float)((int)E (bot)->items & (int)G->TRUE_);
+	t0 = !(float)((int)E (bot)->items & (int)qk::IT_SHOTGUN);
 	if (QI (t0))
 	{
 		t2 = E (bot)->holsterweapon3 == 0.0f;
@@ -126,7 +127,7 @@ void VR_MeleeOnlyBotTest_Run ()
 	if (QI (t0))
 	{
 		F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (bot)->weaponflags);
-		t2 = F (OFS_RETURN) == G->IID_EMPATHY_SHIELDS_;
+		t2 = F (OFS_RETURN) == qk::VR_SWORDKIND_DAGGER;
 	}
 	// "the bot draws its dagger");
 	qc::VR_Test_Check (float (t0 && t2), qstr::the_bot_draws_its_dagger);

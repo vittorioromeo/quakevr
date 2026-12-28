@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_wpnholster.h"
@@ -72,7 +73,7 @@ void VR_HitStagger_Test (float xMode)
 		if (!m)
 			break;
 		// if((m.flags & FL_MONSTER) && m.health > 0 && vlen(m.origin - self.origin) < bestDist)
-		t0 = (float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -213,7 +214,7 @@ void VR_HitStagger_Test (float xMode)
 		// vector mid = (best.absmin + best.absmax) * 0.5;
 		mid = (E (best)->absmin + E (best)->absmax) * 0.5f;
 		// prop.throwhit = QVR_THROWHIT_HIT;
-		Ent (prop).set (&qfields::throwhit, G->TRUE_);
+		Ent (prop).set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 		// prop.owner = world;
 		Ent (prop).set (&qfields::owner, G->world);
 		// prop.vr_fling_hit = 0;
@@ -221,7 +222,7 @@ void VR_HitStagger_Test (float xMode)
 		// prop.fg_state = 0;
 		Ent (prop).set (&qfields::fg_state, 0.0f);
 		// prop.flags = prop.flags - (prop.flags & FL_ONGROUND);
-		t0 = E (prop)->flags - (float)((int)E (prop)->flags & (int)G->FL_ONGROUND_);
+		t0 = E (prop)->flags - (float)((int)E (prop)->flags & (int)qk::FL_ONGROUND);
 		Ent (prop).set (&qfields::flags, t0);
 		// prop.carry_letgo = self;
 		Ent (prop).set (&qfields::carry_letgo, G->self);
@@ -258,7 +259,7 @@ void VR_HitStagger_Test (float xMode)
 	// string what = "";
 	what = qstr::empty.id ();
 	// vr_hst_test = TRUE;
-	G->vr_hst_test = G->TRUE_;
+	G->vr_hst_test = 1.0f;
 	// if(xMode == 41)
 	switch (qcpp_case (xMode))
 	{
@@ -273,25 +274,25 @@ void VR_HitStagger_Test (float xMode)
 			// what = "strong blow";
 			what = qstr::strong_blow.id ();
 			// r = VR_HitStagger_Melee(best, self, dir, 36, FALSE);
-			r = qc::VR_HitStagger_Melee (Ent (best), G->self, dir, 36.0f, G->cVR_OffHand);
+			r = qc::VR_HitStagger_Melee (Ent (best), G->self, dir, 36.0f, 0.0f);
 			// else if(xMode == 43)
 			break;
 		case 43:
 			// what = "weak tap";
 			what = qstr::weak_tap.id ();
 			// r = VR_HitStagger_Melee(best, self, dir, 5, FALSE);
-			r = qc::VR_HitStagger_Melee (Ent (best), G->self, dir, 5.0f, G->cVR_OffHand);
+			r = qc::VR_HitStagger_Melee (Ent (best), G->self, dir, 5.0f, 0.0f);
 			// else if(xMode == 44)
 			break;
 		case 44:
 			// what = "head punch";
 			what = qstr::head_punch.id ();
 			// r = VR_HitStagger_Melee(best, self, dir, 20, TRUE);
-			r = qc::VR_HitStagger_Melee (Ent (best), G->self, dir, 20.0f, G->TRUE_);
+			r = qc::VR_HitStagger_Melee (Ent (best), G->self, dir, 20.0f, 1.0f);
 			break;
 	}
 	// vr_hst_test = FALSE;
-	G->vr_hst_test = G->cVR_OffHand;
+	G->vr_hst_test = 0.0f;
 	// dprint(sprintf("hit stagger test: %s %s: %g\n", best.classname, what, (cooling && !r) ? -1 : r));
 	if (cooling && (!r))
 	{

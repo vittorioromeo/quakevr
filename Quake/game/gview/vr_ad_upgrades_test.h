@@ -16,20 +16,7 @@ struct qgv_vr_ad_upgrades_test
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[3];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[5];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[1];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[4];
-	float AID_PLASMA_; // 636
-	int _637[793];
+	int _68[1362];
 	float cvarh_developer; // 1430
 	int _1431[41];
 	float cvarh_vr_ad_plasmagun_cell; // 1472

@@ -409,6 +409,13 @@ saves and `G->army_run1` as a think are as before. vr_mdldequant.cpp reads the f
 (`QCCpp_FrameOf`) instead of a generated copy. About 222,000 lines fewer. Proof: every frame, next function and action's
 statements compared with the old functions', the 625 model loops the same, vr_bench_statetrace the same in 5 scenes.
 
+gameconsts (2026-12-28): **constants have their own names (step 4 done).** FTEQCC kept one global for all constants of a
+value, so the code read SOLID_TRIGGER, TRUE and `1` as `G->TRUE_`. All 38,514 such reads (floats and vectors) are now
+`qk::<QuakeC name>` (game_consts.h, 3,900 constants), an engine name (`WID_AXE`, `TE_GUNSHOT`) or the plain number, taken
+from the QuakeC line above the statement, else from the field (`vrbits0`, `flags`, `solid`), else the number. A name is
+used only with the global's own value; proven by comparing the code before and after with every constant replaced by its
+value. New code writes `qk::X`, adding it to game_consts.h by hand (game_consts.py, which did one-name lines only, is gone).
+
 ### Tools to update as files are rewritten
 
 (Since gamefmt the game files are clang-formatted: the tools that still run (game_frames, game_gview, game_types,

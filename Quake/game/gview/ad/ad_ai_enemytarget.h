@@ -12,33 +12,11 @@ struct qgv_ad_ad_ai_enemytarget
 	float time; // 31
 	int _32[39];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[5];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[5];
-	float AID_LAVA_NAILS_; // 634
-	int _635[14];
-	float CONTENT_SOLID_; // 649
-	int _650[3];
-	float CONTENT_SKY_; // 653
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[7552];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[3139];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[12550];
+	int _74[23826];
 	float ad_developer; // 23900
 	int _23901[125];
 	game::Fn ad_SUB_Remove; // 24026
-	int _24027[659];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[139];
+	int _24027[799];
 	int ad_MODEL_BROKEN; // 24826
 	int _24827[1601];
 	game::Fn ad_SUB_updateEnemyTarget; // 26428

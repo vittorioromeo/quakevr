@@ -12,36 +12,15 @@ struct qgv_ad_ad_func_trains
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[7507];
-	float VR_BAT_MIN_SPEED_; // 8144
-	int _8145[15879];
+	int _634[23390];
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[799];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[1];
 	int ad_MODEL_BROKEN; // 24826
-	int _24827[275];
-	float ad_PARTICLE_STYLE_BLASTBELT; // 25102
-	int _25103[197];
-	float ad_CT_SAWBLADE; // 25300
-	int _25301[31];
-	float ad_CT_FUNCTRAIN; // 25332
-	int _25333[159];
+	int _24827[665];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[2011];
 	game::Fn ad_func_train_pause; // 27504

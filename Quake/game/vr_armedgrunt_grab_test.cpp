@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
@@ -436,10 +437,10 @@ float VR_AGGT_Next ()
 	G->vr_aggt_pt = G->vr_aggt_pt + 1.0f;
 	tr.tries = 0;
 	// if(vr_aggt_pt < VR_AGGT_POINTS)
-	if (G->vr_aggt_pt < G->MOVETYPE_BOUNCE_)
+	if (G->vr_aggt_pt < qk::VR_AGGT_POINTS)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// vr_aggt_pt = 0;
 	G->vr_aggt_pt = 0.0f;
@@ -459,7 +460,7 @@ float VR_AGGT_Next ()
 			G->vr_aggt_case = G->vr_aggt_case + 1.0f;
 		}
 		// if(vr_aggt_case >= VR_AGGT_CASES)
-		if (G->vr_aggt_case >= G->FL_CLIENT_)
+		if (G->vr_aggt_case >= qk::VR_AGGT_CASES)
 		{
 			// vr_aggt_case = 0;
 			G->vr_aggt_case = 0.0f;
@@ -486,7 +487,7 @@ float VR_AGGT_Next ()
 		t0 = qc::VR_AGGT_Wanted () != 0.0f;
 	} while (!t0);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_armedgrunt_grab_test.qc:145
@@ -613,7 +614,7 @@ void VR_AGGT_StepIn (Ent p, Ent g_, Ent w)
 	// fromHome_z = 0;
 	fromHome.z = 0.0f;
 	// if(vlen(fromHome) > VR_AGGT_ROAM)
-	if (qbi::vlen (fromHome) > G->QVR_VRBITS0_OFFHAND_RELOADING_)
+	if (qbi::vlen (fromHome) > qk::VR_AGGT_ROAM)
 	{
 		// vr_aggt_far = 1; // (it went off: not followed; the try isn't counted. Walking about, the hands pressed the hall's
 		G->vr_aggt_far = 1.0f;
@@ -781,11 +782,11 @@ void VR_AGGT_Run ()
 		// p.flags = vr_aggt_state == 0 ? p.flags | FL_NOTARGET : p.flags - (p.flags & FL_NOTARGET);
 		if (G->vr_aggt_state == 0.0f)
 		{
-			ternary_77507 = (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_);
+			ternary_77507 = (float)((int)E (p)->flags | (int)qk::FL_NOTARGET);
 		}
 		else
 		{
-			ternary_77507 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			ternary_77507 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 		}
 		Ent (p).set (&qfields::flags, ternary_77507);
 		// vr_agt_grunt = g = VR_AGT_Spawn(VR_AGGT_Wid(vr_aggt_case), dist);
@@ -907,7 +908,7 @@ void VR_AGGT_Run ()
 		// cvar_set("vr_agrunt_disarm_yank", "1");
 		bi::cvar_set (qstr::vr_agrunt_disarm_yank, qstr::n1);
 		// p.flags = p.flags - (p.flags & FL_NOTARGET);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 		Ent (p).set (&qfields::flags, t0);
 		// vr_aggt_case = 0;
 		G->vr_aggt_case = 0.0f;
@@ -1089,10 +1090,10 @@ void VR_AGGT_Run ()
 		// float near = VR_AG_SegDist(p.handpos, p.handpos, vr_ag_wa, vr_ag_wb) <= 5;
 		near_ = qc::VR_AG_SegDist (E (p)->handpos, E (p)->handpos, G->vr_ag_wa, G->vr_ag_wb) <= 5.0f && tr.rest >= kRest;
 		// if(vr_aggt_track < VR_AGGT_TRACK || (!near && vr_aggt_track < VR_AGGT_TRACK_MOST))
-		t0 = G->vr_aggt_track < G->IID_EMPATHY_SHIELDS_;
+		t0 = G->vr_aggt_track < qk::VR_AGGT_TRACK;
 		if (!QI (t0))
 		{
-			t1 = (!near_) && (G->vr_aggt_track < G->VR_GREN_BOUNCE_);
+			t1 = (!near_) && (G->vr_aggt_track < qk::VR_AGGT_TRACK_MOST);
 		}
 		if (t0 || t1)
 		{
@@ -1127,7 +1128,7 @@ void VR_AGGT_Run ()
 			              glm::vec3 (-1.0f, -1.0f, -1.0f),
 			              glm::vec3 (1.0f, 1.0f, 1.0f),
 			              E (w)->origin,
-			              G->cVR_OffHand,
+			              0.0f,
 			              Ent (p));
 			// trace_fraction, trace_ent.classname, trace_ent.takedamage, trace_ent.solid, trace_ent == g));
 			qc::VR_AGT_Print (Str (QI (
@@ -1313,7 +1314,7 @@ void VR_AGGT_Run ()
 	if (E (g_)->vr_ag_tug_pl)
 	{
 		// VR_AG_TugEnd(g, FALSE, "test");
-		qc::VR_AG_TugEnd (Ent (g_), G->cVR_OffHand, qstr::test);
+		qc::VR_AG_TugEnd (Ent (g_), 0.0f, qstr::test);
 	}
 	// localcmd("-grabmain\n");
 	bi::localcmd (qstr::grabmain_nl);
@@ -1357,7 +1358,7 @@ void VR_AGGT_Dual68 ()
 			// cvar_set("vr_mock_hand_to_absolute", "1");
 			bi::cvar_set (qstr::vr_mock_hand_to_absolute, qstr::n1);
 			// p.flags = p.flags | FL_NOTARGET;
-			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear ();
 			// vr_agt_weapon2 = WID_NAILGUN;
@@ -1408,7 +1409,7 @@ void VR_AGGT_Dual68 ()
 			if (G->time > (G->vr_aggt_t0 + 6.0f))
 			{
 				// VR_AGT_Check("dual tug: it never stood ready:", FALSE);
-				qc::VR_AGT_Check (qstr::dual_tug_it_never_stood_ready, G->cVR_OffHand);
+				qc::VR_AGT_Check (qstr::dual_tug_it_never_stood_ready, 0.0f);
 				// vr_agt_step = 9;
 				G->vr_agt_step = 9.0f;
 			}
@@ -1439,7 +1440,7 @@ void VR_AGGT_Dual68 ()
 		// vr_aggt_track = vr_aggt_track + 1;
 		G->vr_aggt_track = G->vr_aggt_track + 1.0f;
 		// if(vr_aggt_track < VR_AGGT_TRACK)
-		if (G->vr_aggt_track < G->IID_EMPATHY_SHIELDS_)
+		if (G->vr_aggt_track < qk::VR_AGGT_TRACK)
 		{
 			// return;
 			return;
@@ -1712,7 +1713,7 @@ void VR_AGGT_Dual68 ()
 	// cvar_set("vr_agrunt_disarm_yank", "1");
 	bi::cvar_set (qstr::vr_agrunt_disarm_yank, qstr::n1);
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 	Ent (p).set (&qfields::flags, t0);
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
@@ -1733,18 +1734,18 @@ void VR_AGGT_Saw69 ()
 	// entity g = vr_agt_grunt;
 	g_ = G->vr_agt_grunt.ofs ();
 	// float c = vr_aggt_case69 - VR_AGGT_CASES69;
-	c = G->vr_aggt_case69 - G->AID_PLASMA_;
+	c = G->vr_aggt_case69 - qk::VR_AGGT_CASES69;
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
 		// p.flags = c == 2 ? p.flags | FL_NOTARGET : p.flags - (p.flags & FL_NOTARGET);
 		if (c == 2.0f)
 		{
-			ternary = (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_);
+			ternary = (float)((int)E (p)->flags | (int)qk::FL_NOTARGET);
 		}
 		else
 		{
-			ternary = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			ternary = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 		}
 		Ent (p).set (&qfields::flags, ternary);
 		// VR_AGPT_Clear();
@@ -1841,7 +1842,7 @@ void VR_AGGT_Saw69 ()
 	// float running = w && (w.weaponflags & QVR_WPNFLAG_SAW_RUNNING) != 0;
 	if (w)
 	{
-		t0 = (float)((int)E (w)->weaponflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f;
+		t0 = (float)((int)E (w)->weaponflags & (int)qk::QVR_WPNFLAG_SAW_RUNNING) != 0.0f;
 	}
 	running = QF (w) && t0;
 	// VR_AGT_Check(sprintf("holdon chainsaw %s: dropped %g, running %g (fuel %g):", c == 0 ? "of one fighting you, killed" :
@@ -1969,7 +1970,7 @@ void VR_AGGT_Hold69 ()
 	// float u = VRMetersToUnits();
 	u = qc::VRMetersToUnits ();
 	// if(vr_aggt_case69 >= VR_AGGT_CASES69 && vr_aggt_case69 < VR_AGGT_CASES69 + 3 && vr_agt_step < 9)
-	t0 = (G->vr_aggt_case69 >= G->AID_PLASMA_) && (G->vr_aggt_case69 < 10.0f);
+	t0 = (G->vr_aggt_case69 >= qk::VR_AGGT_CASES69) && (G->vr_aggt_case69 < 10.0f);
 	t1 = G->vr_agt_step < 9.0f;
 	if (t0 && t1)
 	{
@@ -1989,7 +1990,7 @@ void VR_AGGT_Hold69 ()
 			G->vr_aggt_case69 = qbi::cvar_hget (G->cvarh_scratch1) - 1.0f;
 		}
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		// VR_AGPT_Clear();
@@ -2049,7 +2050,7 @@ void VR_AGGT_Hold69 ()
 			// VR_Knockdown_Start(g);
 			qc::VR_Knockdown_Start (Ent (g_));
 			// r = ragdollshovetopple(g, back, 1, FALSE, 40);
-			r = bi::ragdollshovetopple (Ent (g_), back, 1.0f, G->cVR_OffHand, 40.0f);
+			r = bi::ragdollshovetopple (Ent (g_), back, 1.0f, 0.0f, 40.0f);
 			// else if(c == 1 || c == 2)
 		}
 		else if ((c == 1.0f) || (c == 2.0f))
@@ -2084,7 +2085,7 @@ void VR_AGGT_Hold69 ()
 			{
 				ternary = 2.0f;
 			}
-			r = qc::VR_KdTrig_Bump (G->FL_CLIENT_, Ent (g_), Ent (p), t1, back, ternary, qstr::the_test_s_charge);
+			r = qc::VR_KdTrig_Bump (qk::VR_KDT_TACKLE, Ent (g_), Ent (p), t1, back, ternary, qstr::the_test_s_charge);
 			// VR_AGT_Print(sprintf("holdon %s: begun (%g), down %g", VR_AGGT_Name69(c), r, g.vr_knockdown));
 		}
 		I (OFS_RETURN) = qc::VR_AGGT_Name69 (c).id ();
@@ -2218,7 +2219,7 @@ void VR_AGGT_Hold69 ()
 	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear ();
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 	Ent (p).set (&qfields::flags, t0);
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);

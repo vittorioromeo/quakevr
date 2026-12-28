@@ -1,6 +1,7 @@
 // hip_misc.cpp -- the game code of QuakeC's hip_misc.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -523,13 +524,13 @@ void effect_teleport_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::effect_teleport_use);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
-	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// sound(self, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::misc_r_tele1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::misc_r_tele1_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -600,7 +601,7 @@ void effect_finale_use ()
 		bi::error (qstr::no_target_in_finale);
 	}
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
-	qc::WriteByte (to::everyone (), G->IID_PLASMA_GUN_);
+	qc::WriteByte (to::everyone (), qk::SVC_CUTSCENE);
 	// WriteString (MSG_ALL, "");
 	qc::WriteString (to::everyone (), qstr::empty);
 	// if(!(self.spawnflags & 2))
@@ -642,7 +643,7 @@ void effect_finale_use ()
 		// pl.mangle = pos.mangle;
 		Ent (pl).set (&qfields::mangle, E (pos)->mangle);
 		// pl.fixangle = TRUE;     // turn this way immediately
-		Ent (pl).set (&qfields::fixangle, G->TRUE_);
+		Ent (pl).set (&qfields::fixangle, 1.0f);
 		// pl.trigger_field = self;
 		Ent (pl).set (&qfields::trigger_field, G->self);
 		// pl.nextthink = time + 0.5;

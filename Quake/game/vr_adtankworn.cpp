@@ -1,6 +1,7 @@
 // vr_adtankworn.cpp -- the game code of QuakeC's vr_adtankworn.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_ad.h"
@@ -64,7 +65,7 @@ void VR_FuelTank_WornAlert (Ent m, Ent xBy)
 	float t1 = F (87669); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!(m.flags & FL_MONSTER) || m.health <= 0 || !xBy || xBy == m || xBy == m.enemy || m.charmer == xBy)
-	t0 = !(float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+	t0 = !(float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 	if (!QI (t0))
 	{
 		t1 = E (m)->health <= 0.0f;
@@ -167,7 +168,7 @@ void VR_FuelTank_WornPlace (Ent t, Ent m)
 	const FnFrame frame (fnum::VR_FuelTank_WornPlace);
 	// (the pack its own entity since enfpack: the tank on it, not in it)
 	const Ent pk = E (m)->vr_wp_pack;
-	const bool packed = pk.bits () && E (pk)->vr_wp_state == G->TRUE_ && !E (pk)->vr_wp_baked; // (VR_WP_WORN)
+	const bool packed = pk.bits () && E (pk)->vr_wp_state == 1.0f && !E (pk)->vr_wp_baked; // (VR_WP_WORN)
 	glm::vec3 at (0.0f), turn (0.0f);
 	if (!qvr::adtank::wornPlace (t.ed (), m.ed (), E (t)->vr_tw_lo, E (t)->vr_tw_hi, packed, at, turn))
 	{
@@ -195,9 +196,9 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	// t.netname = "fuel tank";
 	Ent (t).set (&qfields::netname, qstr::fuel_tank);
 	// t.movetype = MOVETYPE_NOCLIP; // (placed each frame; not NONE: Killed then skips .enemy, who burst it)
-	Ent (t).set (&qfields::movetype, G->FL_CLIENT_);
+	Ent (t).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// t.solid = SOLID_NOT_BUT_TOUCHABLE;
-	Ent (t).set (&qfields::solid, G->AID_LAVA_NAILS_);
+	Ent (t).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// setmodel(t, p.weapon == WID_ADPYRO ? "progs/vr_fueltank.mdl#6" : "progs/vr_fueltank.mdl#7");
 	if (E (p)->weapon == 26.0f)
 	{
@@ -235,7 +236,7 @@ Ent VR_FuelTank_WornMake (Ent p, Ent m)
 	if (hp > 0.0f)
 	{
 		// t.takedamage = DAMAGE_YES;
-		Ent (t).set (&qfields::takedamage, G->TRUE_);
+		Ent (t).set (&qfields::takedamage, qk::DAMAGE_YES);
 		// t.health = hp;
 		Ent (t).set (&qfields::health, hp);
 		// t.max_health = hp;
@@ -277,7 +278,7 @@ void VR_FuelTank_Wear (Ent xProp)
 	t0 = t0 || t1;
 	if (!t0)
 	{
-		t1 = (float)((int)E (xProp)->weaponflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		t1 = (float)((int)E (xProp)->weaponflags & (int)qk::QVR_WPNFLAG_TANK_BURST);
 	}
 	t0 = t0 || t1;
 	if (!t0)
@@ -330,7 +331,7 @@ Ent VR_FuelTank_TestWearer (Ent p, float xWid, float xDist)
 	// vector fw = v_forward;
 	fw = G->v_forward;
 	// traceline(p.origin, p.origin + fw * xDist, TRUE, p);
-	bi::traceline (E (p)->origin, E (p)->origin + (fw * xDist), G->TRUE_, p);
+	bi::traceline (E (p)->origin, E (p)->origin + (fw * xDist), 1.0f, p);
 	// entity oldself = self;
 	oldself = G->self.ofs ();
 	// self = spawn();
@@ -342,7 +343,7 @@ Ent VR_FuelTank_TestWearer (Ent p, float xWid, float xDist)
 	// self.weapon = xWid;
 	game::self ().set (&qfields::weapon, xWid);
 	// VR_AM_Spawn(VR_AM_GRUNT);
-	qc::VR_AM_Spawn (G->cVR_OffHand);
+	qc::VR_AM_Spawn (qk::VR_AM_GRUNT);
 	// entity g = self;
 	g_ = G->self.ofs ();
 	// self = oldself;

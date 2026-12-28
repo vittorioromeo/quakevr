@@ -14,14 +14,7 @@ struct qgv_vr_propfire
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[18];
-	float IID_WETSUIT_; // 639
-	int _640[40];
+	int _62[618];
 	game::Str string_null; // 680
 	int _681[1460];
 	float cvarh_vr_debug_axestick; // 2141

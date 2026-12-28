@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon_boil.h"
 #include "decls/base.h"
 #include "decls/vr.h"
@@ -194,7 +195,7 @@ void VR_Rules_PathCornerTest (Ent)
 	const FnFrame frame (fnum::VR_Rules_PathCornerTest);
 	int g_;
 	// VR_Test_BeginFlags("rulespc", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::rulespc, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::rulespc, qk::VR_TEST_LOUD);
 	// VR_Rules_PathCornerCase("AD", ad_path_corner_touch);
 	qc::VR_Rules_PathCornerCase (qstr::ad, G->ad_path_corner_touch);
 	// VR_Rules_PathCornerCase("Copper", cu_path_corner_touch);
@@ -315,7 +316,7 @@ void VR_RN_TestRot (Ent self)
 	// remove(vr_rn_test_m2);
 	bi::remove (G->vr_rn_test_m2);
 	// VR_ItemUtil_EntDelItem(p, IID_SUPERHEALTH);
-	qc::VR_ItemUtil_EntDelItem (Ent (p), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::VR_ItemUtil_EntDelItem (Ent (p), qk::IID_SUPERHEALTH);
 	// VR_Test_Verdict();
 	qc::VR_Test_Verdict ();
 	// remove(self);
@@ -332,7 +333,7 @@ void VR_RN_Test (Ent p)
 	    ternary_77515, ternary_77516, t0, t1;
 	int ternary, a, k1, k2, m, c;
 	// VR_Test_BeginFlags("rulesnum", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::rulesnum, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::rulesnum, qk::VR_TEST_LOUD);
 	// float cu = CU_Rules();
 	cu = qc::CU_Rules ();
 	// VR_Test_Print(sprintf("rulesnum: ruleset %g (%s)\n", VR_Ruleset(), cu ? "Copper's numbers" : "Quake's numbers"));
@@ -436,22 +437,22 @@ void VR_RN_Test (Ent p)
 	// VR_ItemUtil_EntDelItem(p, IID_ARMOR3);
 	qc::VR_ItemUtil_EntDelItem (p, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// float hadKey = VR_ItemUtil_EntHasItem(p, IID_KEY1);
-	hadKey = qc::VR_ItemUtil_EntHasItem (p, G->AID_LAVA_NAILS_);
+	hadKey = qc::VR_ItemUtil_EntHasItem (p, qk::IID_KEY1);
 	// VR_ItemUtil_EntDelItem(p, IID_KEY1);
-	qc::VR_ItemUtil_EntDelItem (p, G->AID_LAVA_NAILS_);
+	qc::VR_ItemUtil_EntDelItem (p, qk::IID_KEY1);
 	// entity k1 = VR_RN_TestItem("item_key1"), k2 = VR_RN_TestItem("item_key1");
 	k1 = qc::VR_RN_TestItem (qstr::item_key1).ofs ();
 	k2 = qc::VR_RN_TestItem (qstr::item_key1).ofs ();
 	// k1.vr_itemId = k2.vr_itemId = IID_KEY1;
-	Ent (k2).set (&qfields::vr_itemId, G->AID_LAVA_NAILS_);
-	Ent (k1).set (&qfields::vr_itemId, G->AID_LAVA_NAILS_);
+	Ent (k2).set (&qfields::vr_itemId, qk::IID_KEY1);
+	Ent (k1).set (&qfields::vr_itemId, qk::IID_KEY1);
 	// VR_RN_TestTouch(k1, p, key_touch);
 	qc::VR_RN_TestTouch (Ent (k1), p, G->key_touch);
 	// VR_RN_TestTouch(k2, p, key_touch);
 	qc::VR_RN_TestTouch (Ent (k2), p, G->key_touch);
 	// float keys = VR_RN_KeyCount(p, IID_KEY1, VR_ItemUtil_EntHasItem(p, IID_KEY1));
-	F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (p, G->AID_LAVA_NAILS_);
-	keys = qc::VR_RN_KeyCount (p, G->AID_LAVA_NAILS_, F (OFS_RETURN));
+	F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (p, qk::IID_KEY1);
+	keys = qc::VR_RN_KeyCount (p, qk::IID_KEY1, F (OFS_RETURN));
 	// VR_Test_Check(keys == (cu ? 2 : 1), sprintf("two silver keys touched: %g carried", keys));
 	if (cu != 0.0f)
 	{
@@ -473,7 +474,7 @@ void VR_RN_Test (Ent p)
 	// if(!hadKey) VR_ItemUtil_EntDelItem(p, IID_KEY1);
 	if (!QI (hadKey))
 	{
-		qc::VR_ItemUtil_EntDelItem (p, G->AID_LAVA_NAILS_);
+		qc::VR_ItemUtil_EntDelItem (p, qk::IID_KEY1);
 	}
 	// entity m = spawn();
 	m = bi::spawn ().ofs ();

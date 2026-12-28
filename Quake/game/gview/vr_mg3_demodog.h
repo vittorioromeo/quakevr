@@ -14,19 +14,9 @@ struct qgv_vr_mg3_demodog
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[36];
-	float SVC_TEMPENTITY_; // 675
-	int _676[9];
+	int _634[51];
 	float skill; // 685
 	int _686[4828];
 	game::Fn SUB_Null; // 5514

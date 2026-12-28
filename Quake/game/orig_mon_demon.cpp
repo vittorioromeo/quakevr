@@ -1,6 +1,7 @@
 // orig_mon_demon.cpp -- the game code of QuakeC's orig_mon_demon.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/orig_mon_demon.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -140,7 +141,7 @@ static void demon1_walk1_act (Ent)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "demon/idle1.wav", 1, ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::demon_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::demon_idle1_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// ai_walk(8);
 	qc::ai_walk (8.0f);
@@ -158,7 +159,7 @@ static void demon1_run1_act (Ent)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "demon/idle1.wav", 1, ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::demon_idle1_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::demon_idle1_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// ai_run(20);};
 	qc::ai_run (20.0f);
@@ -180,10 +181,10 @@ static void demon1_jump4_act (Ent self)
 	// self.velocity = v_forward * 600 + '0 0 250';
 	self.set (&qfields::velocity, (G->v_forward * 600.0f) + glm::vec3 (0.0f, 0.0f, 250.0f));
 	// if(self.flags & FL_ONGROUND)
-	if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
+	if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
 		// self.flags = self.flags - FL_ONGROUND;
-		self.set (&qfields::flags, self->flags - G->FL_ONGROUND_);
+		self.set (&qfields::flags, self->flags - qk::FL_ONGROUND);
 	}
 	// };
 }
@@ -209,7 +210,7 @@ void demon1_pain (Ent self, Ent, float damage)
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "demon/dpain1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::demon_dpain1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::demon_dpain1_wav, 1.0f, qk::ATTN_NORM);
 	// if(random()*200 > damage)
 	t0 = QI (qbi::random () * 200.0f);
 	if (QF (t0) > damage)
@@ -231,7 +232,7 @@ void demon_die (Ent self)
 	if (self->health < -80.0f)
 	{
 		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 		// ThrowHead ("progs/h_demon.mdl", self.health);
 		qc::ThrowHead (self, qstr::progs_h_demon_mdl, self->health);
 		// ThrowGib("progs/gib1.mdl", self.health);
@@ -304,7 +305,7 @@ void monster_demon1 (Ent self)
 	t0 = !qc::VR_OtherFlags ();
 	if (QI (t0))
 	{
-		t1 = (float)((int)self->spawnflags & (int)G->FL_FORCEGRABBABLE_);
+		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
 	}
 	if ((t0 && t1) && !self->cnt)
 	{
@@ -330,7 +331,7 @@ void monster_demon1 (Ent self)
 	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
 	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
-	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_))
+	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
 		// self.use = demon1_start;
 		self.set (&qfields::use, G->demon1_start);
@@ -340,7 +341,7 @@ void monster_demon1 (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/demon.mdl");
 	bi::setmodel (self, qstr::progs_demon_mdl);
 	// setsize(self, '-16 -16 -24', '16 16 24');
@@ -356,12 +357,12 @@ float CheckDemonMelee (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckDemonMelee);
 	// if(enemy_range == RANGE_MELEE && !VR_NAV_MeleeOff()) // QVR: not at a foe on another level it can walk to
-	if (G->enemy_range == G->cVR_OffHand && !qc::VR_NAV_MeleeOff (self))
+	if (G->enemy_range == qk::RANGE_MELEE && !qc::VR_NAV_MeleeOff (self))
 	{
 		// self.attack_state = AS_MELEE;
 		self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -416,7 +417,7 @@ float CheckDemonJump (Ent self)
 		}
 		// return TRUE;
 	}
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // orig_mon_demon.qc:293
@@ -432,18 +433,18 @@ float DemonCheckAttack (Ent self)
 		// self.attack_state = AS_MELEE;
 		self.set (&qfields::attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(CheckDemonJump ())
 	t0 = qc::CheckDemonJump (self) != 0.0f;
 	if (QI (t0))
 	{
 		// self.attack_state = AS_MISSILE;
-		self.set (&qfields::attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::attack_state, qk::AS_MISSILE);
 		// sound(self, CHAN_VOICE, "demon/djump.wav", 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::demon_djump_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::demon_djump_wav, 1.0f, qk::ATTN_NORM);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -465,14 +466,14 @@ void Demon_Melee (float side)
 	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, TRUE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, G->cVR_OffHand, G->TRUE_));
+	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 1.0f));
 	if (!t0)
 	{
 		// return; // QVR: (reach, melee arc, CanDamage: fight.qc VR_MeleeBlow)
 		return;
 	}
 	// sound(self, CHAN_WEAPON, "demon/dhit2.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::demon_dhit2_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::demon_dhit2_wav, 1.0f, qk::ATTN_NORM);
 	// ldmg = 10 + 5*random();
 	t0 = QI (5.0f * qbi::random ());
 	ldmg = 10.0f + QF (t0);
@@ -526,7 +527,7 @@ void Demon_JumpTouch ()
 	if (!QI (t0))
 	{
 		// if(self.flags & FL_ONGROUND)
-		if ((float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.touch = SUB_Null;
 			game::self ().set (&qfields::touch, G->SUB_Null);
@@ -623,7 +624,7 @@ static constexpr game::Frame frames_orig_mon_demon[] = {
 	{fnum::demon1_pain6, 44, fnum::demon1_run1}, // $pain6
 
 	// orig_mon_demon.qc:139
-	{fnum::demon1_die1, 45, fnum::demon1_die2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->VR_ATT_DAGGER_, qstr::demon_ddeath_wav, 1.0f, G->TRUE_); }}, // $death1
+	{fnum::demon1_die1, 45, fnum::demon1_die2, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::demon_ddeath_wav, 1.0f, qk::ATTN_NORM); }}, // $death1
 	{fnum::demon1_die2, 46, fnum::demon1_die3}, // $death2
 	{fnum::demon1_die3, 47, fnum::demon1_die4}, // $death3
 	{fnum::demon1_die4, 48, fnum::demon1_die5}, // $death4

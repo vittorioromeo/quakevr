@@ -20,39 +20,13 @@ struct qgv_rogue_teamplay
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[3];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[7];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[2];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	int _643[44];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[15];
-	float IID_ANTIGRAV_; // 704
-	int _705[727];
+	int _634[798];
 	float cvarh_gamecfg; // 1432
 	int _1433[19];
 	float cvarh_teamplay; // 1452
-	int _1453[9616];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[279];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[10472];
+	int _1453[20369];
 	float nextteamupdtime; // 21822
 	int _21823[14];
 	game::Fn TeamFlagTouch; // 21837

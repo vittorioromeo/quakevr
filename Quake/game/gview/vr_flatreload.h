@@ -15,19 +15,7 @@ struct qgv_vr_flatreload
 	int _32[3];
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[579];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[2];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[10];
-	float AID_LAVA_NAILS_; // 634
-	int _635[41];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[1848];
+	int _37[2488];
 	game::PrefHandle cvarh_vr_flat_autoreload; // 2525
 	int _2526[40];
 	game::PrefHandle cvarh_vr_flat_holsters; // 2566
@@ -64,8 +52,6 @@ struct qgv_vr_flatreload
 	float vr_flatreload_go; // 14260
 	int _14261[55];
 	float vr_rv_keep_live; // 14316
-	int _14317[6];
-	float VR_FLATRL_RV_SWING_TIME_; // 14323
 };
 
 #endif

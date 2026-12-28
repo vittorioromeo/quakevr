@@ -11,25 +11,7 @@ struct qgv_ad_ad_mon_dguard
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[17];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[65];
-	float IID_ANTIGRAV_; // 704
-	int _705[3533];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[548];
-	float VR_LEAN_RANGE_; // 4787
-	int _4788[12807];
-	float VR_TD_FROM_; // 17595
-	int _17596[7495];
-	float ad_CG_KNIGHT; // 25091
-	int _25092[1281];
+	int _32[26341];
 	int ad_GIB_SOUND_METALA; // 26373
 	int ad_GIB_SOUND_METALB; // 26374
 	int _26375[4008];

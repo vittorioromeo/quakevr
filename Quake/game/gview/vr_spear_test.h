@@ -16,19 +16,7 @@ struct qgv_vr_spear_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[9];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[7];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[38];
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[4836];
+	int _68[5446];
 	game::Fn SUB_Null; // 5514
 	int _5515[10376];
 	float vr_wound_lastkind; // 15891
@@ -57,7 +45,6 @@ struct qgv_vr_spear_test
 	float vr_sp_n; // 17103
 	float vr_sp_k; // 17104
 	float vr_sp_stuck; // 17105
-	float VR_SP_RUN1_; // 17106
 };
 
 #endif

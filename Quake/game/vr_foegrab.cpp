@@ -1,6 +1,7 @@
 // vr_foegrab.cpp -- the game code of QuakeC's vr_foegrab.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "vr_foegrab_notice.h"
 #include "decls/base.h"
 #include "decls/ad.h"
@@ -89,7 +90,7 @@ float VR_FoeGrab_Strength (Ent m, float, float)
 	const FnFrame frame (fnum::VR_FoeGrab_Strength);
 	float s, own, light, heavy, size, ternary, ternary_77508, t0;
 	// float own = monstergroupget(m, MGP_HOLD); // (its monster group's, Combat > Monster Groups; below 0: as below)
-	own = bi::monstergroupget (m, G->VR_MELEE_JUMP_);
+	own = bi::monstergroupget (m, qk::MGP_HOLD);
 	// if(own >= 0)
 	if (own >= 0.0f)
 	{

@@ -1,6 +1,7 @@
 // vr_mg3_slime.cpp -- the game code of QuakeC's vr_mg3_slime.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -59,15 +60,15 @@ void MG3_Slime_Explode (Ent self)
 	const FnFrame frame (fnum::MG3_Slime_Explode);
 	glm::vec3 v0, v1;
 	// sound(self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::blob_death1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::blob_death1_wav, 1.0f, qk::ATTN_NORM);
 	// self.origin = self.origin - 8 * normalize(self.velocity);
 	v0 = self->origin;
 	v1 = 8.0f * qbi::normalize (self->velocity);
 	self.set (&qfields::origin, v0 - v1);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_TAREXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_TAREXPLOSION);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// BecomeExplosion();
@@ -101,11 +102,11 @@ void MG3_Slime_StartCheck (Ent self)
 	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
 	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteByte(MSG_ALL, STAT_TOTALMONSTERS);
-	qc::WriteByte (to::everyone (), G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyone (), qk::STAT_TOTALMONSTERS);
 	// WriteLong(MSG_ALL, total_monsters);
 	qc::WriteLong (to::everyone (), G->total_monsters);
 	// self.takedamage = DAMAGE_AIM;
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// mg3_slime_children = mg3_slime_children + 1;
 	G->mg3_slime_children = G->mg3_slime_children + 1.0f;
 	// };
@@ -151,7 +152,7 @@ void MG3_Slime_BlobTouch ()
 	// c.mg3_slime = self.mg3_slime;
 	Ent (c).set (&qfields::mg3_slime, E (G->self)->mg3_slime);
 	// c.mg3_slimekin = TRUE;
-	Ent (c).set (&qfields::mg3_slimekin, G->TRUE_);
+	Ent (c).set (&qfields::mg3_slimekin, 1.0f);
 	// c.enemy = self.enemy;
 	Ent (c).set (&qfields::enemy, E (G->self)->enemy);
 	// c.ideal_yaw = c.angles_y;
@@ -161,7 +162,7 @@ void MG3_Slime_BlobTouch ()
 	// c.view_ofs = '0 0 25';
 	Ent (c).set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// c.flags = c.flags | FL_MONSTER;
-	Ent (c).set (&qfields::flags, (float)((int)E (c)->flags | (int)G->FL_MONSTER_));
+	Ent (c).set (&qfields::flags, (float)((int)E (c)->flags | (int)qk::FL_MONSTER));
 	// c.th_stand = tbaby_stand1;
 	Ent (c).set (&qfields::th_stand, G->tbaby_stand1);
 	// c.th_walk = tbaby_walk1;
@@ -179,7 +180,7 @@ void MG3_Slime_BlobTouch ()
 	// c.solid = SOLID_SLIDEBOX;
 	Ent (c).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// c.movetype = MOVETYPE_STEP;
-	Ent (c).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	Ent (c).set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(c, "progs/tarbaby.mdl");
 	bi::setmodel (Ent (c), qstr::progs_tarbaby_mdl);
 	// setsize(c, '-12 -12 -24', '12 12 24'); // (Quake VR's spawn's box: monster_tarbaby)
@@ -212,9 +213,9 @@ void MG3_Slime_Blob (Ent self, float xOffset)
 	// m.mg3_slime = self.mg3_slime;
 	Ent (m).set (&qfields::mg3_slime, self->mg3_slime);
 	// m.solid = SOLID_BBOX;
-	Ent (m).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (m).set (&qfields::solid, qk::SOLID_BBOX);
 	// m.movetype = MOVETYPE_BOUNCE;
-	Ent (m).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	Ent (m).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// setmodel(m, "progs/v_spike.mdl");
 	bi::setmodel (Ent (m), qstr::progs_v_spike_mdl);
 	// setsize(m, '0 0 0', '0 0 0');
@@ -287,7 +288,7 @@ void monster_slime (Ent self)
 	// self.mg3_slime = 2;
 	self.set (&qfields::mg3_slime, 2.0f);
 	// self.mg3_slimekin = TRUE;
-	self.set (&qfields::mg3_slimekin, G->TRUE_);
+	self.set (&qfields::mg3_slimekin, 1.0f);
 	// self.classname = "monster_tarbaby";
 	self.set (&qfields::classname, qstr::monster_tarbaby);
 	// monster_tarbaby();

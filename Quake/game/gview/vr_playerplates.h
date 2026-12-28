@@ -15,12 +15,7 @@ struct qgv_vr_playerplates
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[20];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[928];
+	int _68[1499];
 	float cvarh_vr_agrunt_armor_crack_attn; // 1567
 	float cvarh_vr_agrunt_armor_crack_volume; // 1568
 	int _1569[1562];

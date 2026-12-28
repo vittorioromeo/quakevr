@@ -1,6 +1,7 @@
 // vr_armedgrunt_defs.cpp -- the game code of QuakeC's vr_armedgrunt_defs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "gview/vr_armedgrunt_defs.h"
 #include "game_fields.h"
@@ -77,12 +78,12 @@ float VR_AG_Freed (game::Ent e)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = E (e)->solid == G->cVR_OffHand;
+		t1 = E (e)->solid == qk::SOLID_NOT;
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = E (e)->takedamage == G->cVR_OffHand;
+		t1 = E (e)->takedamage == qk::DAMAGE_NO;
 	}
 	return t0 && t1;
 }

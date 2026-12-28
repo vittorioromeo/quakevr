@@ -22,22 +22,9 @@ struct qgv_vr_armedrepl_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[16];
-	float IID_WETSUIT_; // 639
-	int _640[36];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[8];
+	int _68[617];
 	float skill; // 685
-	int _686[6];
-	float VR_MELEE_JUMP_; // 692
-	int _693[11];
-	float IID_ANTIGRAV_; // 704
-	int _705[995];
+	int _686[1014];
 	float cvarh_vr_agrunt_range; // 1700
 	int _1701[2971];
 	float vr_map_content_seed; // 4672
@@ -47,11 +34,7 @@ struct qgv_vr_armedrepl_test
 	float vr_agr_shots_enf; // 4686
 	float vr_agr_pl_hits; // 4687
 	float vr_agr_pl_dmg; // 4688
-	int _4689[484];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[10752];
-	float ad_PARTICLE_STYLE_MEGAH; // 15926
-	int _15927[20807];
+	int _4689[32045];
 	float vr_ag_player_dmg; // 36734
 	int _36735[231];
 	game::Fn vr_ag_takestep; // 36966

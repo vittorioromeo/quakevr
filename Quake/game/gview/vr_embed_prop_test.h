@@ -16,13 +16,7 @@ struct qgv_vr_embed_prop_test
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1758];
+	int _68[2311];
 	float cvarh_vr_embed_probe_gib; // 2379
 	int _2380[1];
 	float cvarh_vr_embed_probe_gibsnap; // 2381

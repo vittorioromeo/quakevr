@@ -7,30 +7,12 @@
 
 struct qgv_vr_ad_guns_defs
 {
-	int _0[617];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[4];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[7];
+	int _0[633];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[36];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[788];
+	int _634[832];
 	float cvarh_vr_ad_mounted; // 1466
 	int _1467[667];
 	float cvarh_vr_dagger_damage; // 2134
-	int _2135[2199];
-	float QVR_WPNFLAG_SWORD_KIND_; // 4334
 };
 
 #endif

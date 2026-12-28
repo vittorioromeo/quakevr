@@ -14,15 +14,7 @@ struct qgv_vr_mg3_shub_zombie
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[581];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[13];
-	float AID_PLASMA_; // 636
-	int _637[2267];
+	int _36[2868];
 	float cvarh_vr_knockdown_chance_zombie; // 2904
 	int _2905[2609];
 	game::Fn SUB_Null; // 5514
@@ -48,9 +40,7 @@ struct qgv_vr_mg3_shub_zombie
 	game::Fn zombie_pain; // 20097
 	int _20098[1865];
 	int ZOMBIE_ONGROUND_; // 21963
-	int _21964[201];
-	float MG3_ZOMBIE_PAINE12_; // 22165
-	int _22166[887];
+	int _21964[1089];
 	game::Fn breakable_stop; // 23053
 	game::Fn breakable_pain; // 23054
 };

@@ -11,14 +11,7 @@ struct qgv_vr_run_armed_test
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[9];
-	float FL_FORCEGRABBABLE_; // 632
+	int _31[602];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[811];
 	float cvarh_skill; // 1445

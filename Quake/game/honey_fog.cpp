@@ -1,6 +1,7 @@
 // honey_fog.cpp -- the game code of QuakeC's honey_fog.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/honey.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -144,7 +145,7 @@ void fog_updateAll (Ent self)
 	// c.fog_local_densityCurrent = c.fog_current_density;
 	Ent (c).set (&qfields::fog_local_densityCurrent, E (c)->fog_current_density);
 	// if(c.fog_override_fractionStep != FOG_OVERRIDE_DIRECT_CONTROL){
-	if (E (c)->fog_override_fractionStep != G->FOG_OVERRIDE_DIRECT_CONTROL_)
+	if (E (c)->fog_override_fractionStep != qk::FOG_OVERRIDE_DIRECT_CONTROL)
 	{
 		// c.fog_override_fraction = c.fog_override_fraction + c.fog_override_fractionStep;
 		t0 = E (c)->fog_override_fraction + E (c)->fog_override_fractionStep;
@@ -322,7 +323,7 @@ void fog_releaseOverride (Ent self, Ent c)
 	// c.fog_override_owner = world;
 	c.set (&qfields::fog_override_owner, G->world);
 	// if(c.fog_override_fractionStep == FOG_OVERRIDE_DIRECT_CONTROL) c.fog_override_fractionStep = -0.05;
-	if (E (c)->fog_override_fractionStep == G->FOG_OVERRIDE_DIRECT_CONTROL_)
+	if (E (c)->fog_override_fractionStep == qk::FOG_OVERRIDE_DIRECT_CONTROL)
 	{
 		c.set (&qfields::fog_override_fractionStep, -0.0500000007f);
 		// }
@@ -359,7 +360,7 @@ void fog_setOverrideConditional (Ent self, Ent c, glm::vec3 color, float density
 	// c.fog_override_fraction = currentFraction;
 	c.set (&qfields::fog_override_fraction, currentFraction);
 	// c.fog_override_fractionStep = FOG_OVERRIDE_DIRECT_CONTROL;
-	c.set (&qfields::fog_override_fractionStep, G->FOG_OVERRIDE_DIRECT_CONTROL_);
+	c.set (&qfields::fog_override_fractionStep, qk::FOG_OVERRIDE_DIRECT_CONTROL);
 	// c.fog_override_fractionControl = currentFraction;
 	c.set (&qfields::fog_override_fractionControl, currentFraction);
 	// }
@@ -504,7 +505,7 @@ float trigger_touching (Ent self, Ent o)
 		return 0.0f;
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // honey_fog.qc:288
@@ -515,7 +516,7 @@ float trigger_touching_group (Ent o)
 	float touching;
 	int starte, oself;
 	// touching = FALSE;
-	touching = G->cVR_OffHand;
+	touching = 0.0f;
 	// if(!self.owner) return trigger_touching(o); // Not in a group
 	if (!E (G->self)->owner)
 	{

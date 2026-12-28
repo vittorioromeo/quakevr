@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -111,7 +112,7 @@ float VR_AGBT_MeleeWid (float i)
 		return 3.0f;
 	}
 	// return VR_AG_CODE_DAGGER; // (the knight's sword of the dagger's kind: VR_AG_Decode)
-	return G->ad_PARTICLE_STYLE_MEGAH;
+	return qk::VR_AG_CODE_DAGGER;
 }
 
 // vr_armedgrunt_bugs_test.qc:36
@@ -154,10 +155,9 @@ void VR_AGBT_Decode (float c)
 	// vr_agbt_kind = floor(c / (VR_AGBT_MELEE * VR_AGBT_SOURCES));
 	G->vr_agbt_kind = qbi::floor (c / 24.0f);
 	// vr_agbt_wid = VR_AGBT_MeleeWid(floor(c / VR_AGBT_SOURCES) - VR_AGBT_MELEE * vr_agbt_kind);
-	G->vr_agbt_wid = qc::VR_AGBT_MeleeWid (
-	    qbi::floor (c / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) - (G->QVR_HS_RIGHT_HIP_HOLSTER_ * G->vr_agbt_kind));
+	G->vr_agbt_wid = qc::VR_AGBT_MeleeWid (qbi::floor (c / qk::VR_AGBT_SOURCES) - (qk::VR_AGBT_MELEE * G->vr_agbt_kind));
 	// vr_agbt_srcn = c - VR_AGBT_SOURCES * floor(c / VR_AGBT_SOURCES);
-	G->vr_agbt_srcn = c - (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ * qbi::floor (c / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+	G->vr_agbt_srcn = c - (qk::VR_AGBT_SOURCES * qbi::floor (c / qk::VR_AGBT_SOURCES));
 	// };
 }
 
@@ -182,7 +182,7 @@ void VR_AGBT_PickupBegin (float c)
 	// VR_AGT_ClearWeapons();
 	qc::VR_AGT_ClearWeapons ();
 	// p.flags = p.flags | FL_NOTARGET;
-	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 	// vr_agbt_kd_at = 0;
 	G->vr_agbt_kd_at = 0.0f;
 	// if(src == 1 || src == 3)
@@ -245,8 +245,8 @@ void VR_AGBT_PickupBegin (float c)
 			// WeaponIdToThrowDamage(vr_ag_dec_wid));
 			t0 = F (OFS_RETURN);
 			F (OFS_RETURN) = qc::WeaponIdToThrowDamage (G->vr_ag_dec_wid);
-			F (54559) = G->cVR_OffHand;
-			F (54562) = G->cVR_OffHand;
+			F (54559) = 0.0f;
+			F (54562) = 0.0f;
 			F (54605) = F (OFS_RETURN);
 			G->vr_agbt_src = Ent (
 			    QCALLI (qc::CreateThrownWeapon,
@@ -321,7 +321,7 @@ void VR_AGBT_Pickup ()
 			// VR_Test_VerdictPart("pickups:");
 			qc::VR_Test_VerdictPart (qstr::pickups);
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// cvar_set("vr_agrunt_test_kind", ftos(vr_agbt_val2));
 			bi::cvar_set (qstr::vr_agrunt_test_kind, Str (QI (bi::ftos (G->vr_agbt_val2).bits ())));
@@ -502,7 +502,7 @@ void VR_AGBT_Pickup ()
 		if (QI (t1))
 		{
 			// (pr.effects & VR_AG_EF_HELD) && (pr.alpha == 0 || pr.alpha >= 0.5) && d < 64 &&
-			t2 = (float)((int)E (pr)->effects & (int)G->VR_HANDGUARD_MAIN_);
+			t2 = (float)((int)E (pr)->effects & (int)qk::VR_AG_EF_HELD);
 		}
 		t1 = (t1 && t2) && (E (pr)->alpha == 0.0f || E (pr)->alpha >= 0.5f);
 		t2 = d < 64.0f;
@@ -631,7 +631,7 @@ void VR_AGBT_WalkIn ()
 		// to_z = 0;
 		to.z = 0.0f;
 		// if(vlen(to) > 24 && (p.flags & FL_ONGROUND))
-		if (qbi::vlen (to) > 24.0f && (float)((int)E (p)->flags & (int)G->FL_ONGROUND_))
+		if (qbi::vlen (to) > 24.0f && (float)((int)E (p)->flags & (int)qk::FL_ONGROUND))
 		{
 			// to = normalize(to) * 200;
 			to = qbi::normalize (to) * 200.0f;

@@ -21,18 +21,7 @@ struct qgv_vr_ai_props
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[1251];
+	int _79[1800];
 	float cvarh_vr_ai_prop_push; // 1879
 	float cvarh_vr_ai_props; // 1880
 	int _1881[1168];

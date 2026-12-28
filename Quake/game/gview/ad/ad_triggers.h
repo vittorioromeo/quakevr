@@ -23,67 +23,9 @@ struct qgv_ad_ad_triggers
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[1];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[1];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[1];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[4];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[1];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[5];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[15];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[14];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[7];
-	float IID_ROCKETS_; // 696
-	int _697[40];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[170];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[5394];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[174];
-	float VR_MELEE_RELOAD_FROM_; // 6478
-	int _6479[737];
-	float VR_MELEE_FREE_GRIP_; // 7216
-	int _7217[992];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[1154];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[1704];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[6121];
-	float VR_EF_HEALTH_; // 17191
-	int _17192[3568];
-	float VR_BUZZ_FLING_; // 20760
-	int _20761[3134];
+	int _634[23261];
 	game::Ent ad_activator; // 23895
 	int _23896[2];
 	float ad_skill; // 23898
@@ -114,22 +56,9 @@ struct qgv_ad_ad_triggers
 	int _24170[18];
 	float ad_skyfog_active; // 24188
 	game::Ent ad_skyfog_control; // 24189
-	int _24190[489];
-	float ad_DEF_JUMPHEIGHT; // 24679
-	float ad_MON_NEVERGIB; // 24680
-	float ad_DEF_FALLSPEEDHIGH; // 24681
-	glm::vec3 ad_DEF_FOGCOL; // 24682
-	int _24685[1];
-	float ad_LARGE_TIMER; // 24686
-	float ad_MEGADEATH; // 24687
-	float ad_FADEMODEL_TIME; // 24688
-	int _24689[39];
+	int _24190[538];
 	int ad_MON_ONFLR; // 24728
-	int _24729[19];
-	float ad_CG_PROJGRENADES; // 24748
-	int _24749[2];
-	float ad_PARTICLE_STYLE_SRING; // 24751
-	int _24752[72];
+	int _24729[95];
 	int ad_SOUND_EMPTY; // 24824
 	int ad_MODEL_EMPTY; // 24825
 	int _24826[11];
@@ -137,62 +66,7 @@ struct qgv_ad_ad_triggers
 	int ad_SOUND_HEAL25; // 24838
 	int ad_SOUND_HEAL100; // 24839
 	int ad_SOUND_RESPAWN; // 24840
-	int _24841[231];
-	float ad_CG_PROJALL; // 25072
-	float ad_PARTICLE_STYLE_PENT; // 25073
-	float ad_CG_PROJNAILS; // 25074
-	float ad_PARTICLE_STYLE_QUAD; // 25075
-	float ad_CG_PROJHAZARD; // 25076
-	float ad_CG_MINIONEGG; // 25077
-	float ad_CG_ARMOR; // 25078
-	float ad_CG_RUNE; // 25079
-	float ad_CT_PARTICLEEMIT; // 25080
-	float ad_CG_TEMPENT; // 25081
-	float ad_CG_BREAKABLE; // 25082
-	float ad_CG_TRIGGERS; // 25083
-	float ad_CG_TARGETS; // 25084
-	int _25085[101];
-	float ad_CT_MONDROLE; // 25186
-	int _25187[39];
-	float ad_CT_PROJ_GLMON; // 25226
-	float ad_CT_PROJ_MEGG; // 25227
-	int _25228[78];
-	float ad_CT_BUBBLE; // 25306
-	int _25307[42];
-	float ad_CT_TRIGONCE; // 25349
-	float ad_CT_TRIGMULTI; // 25350
-	int _25351[7];
-	float ad_CT_TRIGRUNES; // 25358
-	float ad_CT_TRIGSKILLS; // 25359
-	float ad_CT_TRIGTELEPORT; // 25360
-	float ad_CT_MISCTELEPORT; // 25361
-	int _25362[1];
-	float ad_CT_MISCTELINSTANT; // 25363
-	int _25364[2];
-	float ad_CT_TRIGSECRET; // 25366
-	float ad_CT_TRIGLADDER; // 25367
-	int _25368[1];
-	float ad_CT_TRIGFOG; // 25369
-	float ad_CT_TRIGSKYFOG; // 25370
-	float ad_CT_TRIGGRAVITY; // 25371
-	float ad_CR_TRIGFALLSPEED; // 25372
-	float ad_CR_TRIGMAXHP; // 25373
-	float ad_CT_TRIGHURT; // 25374
-	float ad_CT_TRIGHEAL; // 25375
-	float ad_CT_TRIGGIVEITEM; // 25376
-	float ad_CT_TRIGTAKEART; // 25377
-	float ad_CT_TRIGTSOUND; // 25378
-	float ad_CT_TRIGPUSH; // 25379
-	float ad_CT_TRIGVELOCITY; // 25380
-	float ad_CT_TRIGLEVEL; // 25381
-	int _25382[4];
-	float ad_CT_TRIGMONJUMP; // 25386
-	float ad_CT_TRIGNOJUMP; // 25387
-	float ad_CT_TRIGMONDROP; // 25388
-	float ad_CT_TRIGMONTURRET; // 25389
-	int _25390[5];
-	float ad_CT_TRIGVOID; // 25395
-	int _25396[56];
+	int _24841[611];
 	game::Fn ad_TargetMovedirReturn; // 25452
 	int _25453[39];
 	game::Fn ad_entity_state_use; // 25492

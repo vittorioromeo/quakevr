@@ -1,6 +1,7 @@
 // hip_train.cpp -- the game code of QuakeC's hip_train.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -78,7 +79,7 @@ void HIP_train_wait (Ent self)
 	if (self->wait != 0.0f)
 	{
 		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 		// if(self.wait != -1)
 		if (self->wait != -1.0f)
 		{
@@ -123,7 +124,7 @@ void HIP_train_next ()
 		bi::objerror (qstr::hip_train_next_no_next_target);
 	}
 	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise1, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
 	// self.wait = targ.wait;
 	self.set (&qfields::wait, E (targ)->wait);
 	// if(targ.wait)
@@ -295,9 +296,9 @@ void func_train2 (Ent self)
 	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.blocked = train_blocked;
 	self.set (&qfields::blocked, G->train_blocked);
 	// self.use = HIP_train_use;

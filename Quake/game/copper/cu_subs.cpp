@@ -1,6 +1,7 @@
 // cu_subs.cpp -- the game code of QuakeC's copper/cu_subs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -93,11 +94,11 @@ void cu_RemoveTarget (Ent self, Ent cu_victim)
 	const FnFrame frame (fnum::cu_RemoveTarget);
 	float t0, t1;
 	// if (cu_victim.flags & cu_FL_MONSTER && cu_victim.deadflag == cu_DEAD_NO) // iw -- don't change kill count when removing a dead monster
-	t0 = (float)((int)E (cu_victim)->flags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E (cu_victim)->flags & (int)qk::FL_MONSTER);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = E (cu_victim)->deadflag == G->cVR_OffHand;
+		t1 = E (cu_victim)->deadflag == qk::DEAD_NO;
 	}
 	if (t0 && t1)
 	{
@@ -105,7 +106,7 @@ void cu_RemoveTarget (Ent self, Ent cu_victim)
 		qc::cu_addmonster (self, -1.0f);
 		// else if (cu_victim.cu_customflags & cu_CFL_SPAWNER)
 	}
-	else if ((float)((int)E (cu_victim)->cu_customflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	else if ((float)((int)E (cu_victim)->cu_customflags & (int)qk::cu_CFL_SPAWNER) != 0.0f)
 	{
 		// if (cu_victim.count > 0)
 		if (E (cu_victim)->count > 0.0f)
@@ -121,7 +122,7 @@ void cu_RemoveTarget (Ent self, Ent cu_victim)
 		bi::remove (E (cu_victim)->cu_trigger_field);
 	}
 	// sound(cu_victim, cu_CHAN_VOICE, "misc/null.wav", 1, 1);
-	qc::sound (cu_victim, G->VR_ATT_DAGGER_, qstr::misc_null_wav, 1.0f, 1.0f);
+	qc::sound (cu_victim, qk::CHAN_VOICE, qstr::misc_null_wav, 1.0f, 1.0f);
 	// remove (cu_victim);
 	bi::remove (cu_victim);
 	// }
@@ -156,10 +157,10 @@ void cu_SUB_ChangeModel (Ent cu_ent, Str cu_mdl)
 	// setmodel(cu_ent, cu_mdl);
 	bi::setmodel (cu_ent, cu_mdl);
 	// if (cu_sz == cu_VEC_ORIGIN)
-	if (qveq (cu_sz, G->VEC_ORIGIN_))
+	if (qveq (cu_sz, qk::VEC_ORIGIN))
 	{
 		// setsize(cu_ent, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
-		bi::setsize (cu_ent, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (cu_ent, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// }
 		return;
 	}
@@ -180,7 +181,7 @@ float cu_SUB_ShouldSpawn (Ent self)
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = self->worldtype <= G->VR_MELEE_GUN_BUTT_;
+		t1 = self->worldtype <= 1.29999995f;
 	}
 	if (t0 && t1)
 	{
@@ -190,11 +191,11 @@ float cu_SUB_ShouldSpawn (Ent self)
 		return 0.0f;
 	}
 	// if (self.spawnflags & cu_SPAWN_COOPONLY && self.spawnflags & cu_SPAWN_NOTCOOP)
-	t0 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+	t0 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_COOPONLY);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+		t1 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_NOTCOOP);
 	}
 	if (t0 && t1)
 	{
@@ -202,12 +203,12 @@ float cu_SUB_ShouldSpawn (Ent self)
 		bi::dprint (qstr::cooponly_and_notincoop_flags_both_set);
 	}
 	// if ( ((self.spawnflags & cu_SPAWN_NOTCOOP) && coop) || ((self.spawnflags & cu_SPAWN_COOPONLY) && !(coop)) )
-	t0 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_);
+	t0 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_NOTCOOP);
 	t1 = t0 != 0.0f;
 	t0 = t0 && G->coop;
 	if (!QI (t0))
 	{
-		t1 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+		t1 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_COOPONLY);
 		t1 = t1 && (!G->coop);
 	}
 	if (t0 || t1)
@@ -234,7 +235,7 @@ float cu_SUB_ShouldSpawn (Ent self)
 			// self.impulse = 0;
 			self.set (&qfields::impulse, 0.0f);
 			// return cu_TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// else cu_dprint5("\bwarning:\b ", self.classname," with impulse ", ftos(self.impulse), "not in the triggerable range (20-39)\n");
 		bi::ftos (self->impulse);
@@ -245,7 +246,7 @@ float cu_SUB_ShouldSpawn (Ent self)
 		                qstr::not_in_the_triggerable_range_20);
 	}
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 } // namespace qc
 

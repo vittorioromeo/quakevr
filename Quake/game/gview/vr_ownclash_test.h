@@ -11,25 +11,15 @@ struct qgv_vr_ownclash_test
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[15];
+	int _31[602];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[57];
-	float VR_MELEE_JUMP_; // 692
-	int _693[1368];
+	int _634[1427];
 	float cvarh_vr_clash_melee; // 2061
 	float cvarh_vr_clash_ranged; // 2062
 	int _2063[1];
 	float cvarh_vr_clash_speed; // 2064
 	float cvarh_vr_clash_test; // 2065
-	int _2066[5150];
-	float VR_MELEE_FREE_GRIP_; // 7216
-	int _7217[1175];
-	float vr_reload_out_hand_most; // 8392
-	int _8393[29220];
+	int _2066[35547];
 	float vr_clash_rsparks; // 37613
 	int _37614[4];
 	float vr_clash_rtink; // 37618
@@ -42,11 +32,9 @@ struct qgv_vr_ownclash_test
 	float vr_clash_sparked; // 37627
 	float vr_clash_vol; // 37628
 	game::Str vr_clash_snd; // 37629
-	int _37630[2577];
-	float VR_CLASH_TEST_DT_; // 40207
+	int _37630[2578];
 	glm::vec3 vr_clash_test_at; // 40208
-	int _40211[3];
-	float VR_CLASH_E2E_SLOW_; // 40214
+	int _40211[4];
 	float vr_clash_e2e; // 40215
 	float vr_clash_e2e_f; // 40216
 	float vr_clash_e2e_n; // 40217

@@ -1,6 +1,7 @@
 // ad_mon_wizard.cpp -- the game code of QuakeC's ad/ad_mon_wizard.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -133,17 +134,17 @@ void ad_WizardAttackFinished (Ent self)
 	// ad_SUB_AttackFinished(2);
 	qc::ad_SUB_AttackFinished (self, 2.0f);
 	// if (ad_enemy_range >= ad_RANGE_MID || !ad_enemy_vis) {
-	if ((G->ad_enemy_range >= G->VR_ATT_DAGGER_) || (!G->ad_enemy_vis))
+	if ((G->ad_enemy_range >= qk::RANGE_MID) || (!G->ad_enemy_vis))
 	{
 		// self.ad_attack_state = ad_AS_STRAIGHT;
-		self.set (&qfields::ad_attack_state, G->TRUE_);
+		self.set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
 		// self.think = ad_wiz_run1;
 		self.set (&qfields::think, G->ad_wiz_run1);
 		// };
 		return;
 	}
 	// self.ad_attack_state = ad_AS_SLIDING;
-	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_attack_state, qk::AS_SLIDING);
 	// self.think = ad_wiz_side1;
 	self.set (&qfields::think, G->ad_wiz_side1);
 	// };
@@ -158,7 +159,7 @@ void ad_Wiz_FastFire ()
 	int ad_twizard, ad_tmissile;
 	glm::vec3 ad_vec, ad_dst;
 	// if (VR_AimCone_Wait(ad_Wiz_FastFire, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->ad_Wiz_FastFire, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), G->ad_Wiz_FastFire, qk::VR_AIM_WIDE) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -173,7 +174,7 @@ void ad_Wiz_FastFire ()
 		// self = ad_twizard;
 		G->self = Ent (ad_twizard);
 		// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-		game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+		game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 		// makevectors (ad_SUB_angEnemyTarget());
 		bi::makevectors (qc::ad_SUB_angEnemyTarget (game::self ()));
 		// ad_dst = ad_SUB_orgEnemyTarget() - 13 * ad_tmissile.movedir;
@@ -182,11 +183,11 @@ void ad_Wiz_FastFire ()
 		// ad_vec = normalize(ad_dst - ad_tmissile.origin);
 		ad_vec = qbi::normalize (ad_dst - E (ad_tmissile)->origin);
 		// self.ad_attack_speed = ad_SPEED_WIZSPIKE + (ad_skill * ad_SPEED_WIZSKILL);
-		game::self ().set (&qfields::ad_attack_speed, G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MG3_BASE_HEALTH_));
+		game::self ().set (&qfields::ad_attack_speed, qk::ad_SPEED_WIZSPIKE + (G->ad_skill * qk::ad_SPEED_WIZSKILL));
 		// sound (self, ad_CHAN_WEAPON, "wizard/wattack.wav", 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->TRUE_, qstr::wizard_wattack_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
 		// ad_launch_projectile (ad_tmissile.origin, ad_vec, ad_CT_PROJ_WIZ, self.ad_attack_speed);
-		qc::ad_launch_projectile (game::self (), E (ad_tmissile)->origin, ad_vec, G->ad_CT_PROJ_WIZ, E (G->self)->ad_attack_speed);
+		qc::ad_launch_projectile (game::self (), E (ad_tmissile)->origin, ad_vec, qk::ad_CT_PROJ_WIZ, E (G->self)->ad_attack_speed);
 		// self = ad_tmissile;
 		G->self = Ent (ad_tmissile);
 	}
@@ -203,7 +204,7 @@ void ad_Wiz_StartFast (Ent self)
 	int ad_missile;
 	glm::vec3 v0;
 	// sound (self, ad_CHAN_WEAPON, "wizard/wattack.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::wizard_wattack_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::wizard_wattack_wav, 1.0f, qk::ATTN_NORM);
 	// self.v_angle = self.angles;
 	self.set (&qfields::v_angle, self->angles);
 	// makevectors (self.angles);
@@ -247,7 +248,7 @@ void ad_Wiz_StartFast (Ent self)
 	// ad_missile.think = ad_Wiz_FastFire;
 	Ent (ad_missile).set (&qfields::think, G->ad_Wiz_FastFire);
 	// ad_missile.movedir = ad_VEC_ORIGIN - v_right;
-	Ent (ad_missile).set (&qfields::movedir, G->VEC_ORIGIN_ - G->v_right);
+	Ent (ad_missile).set (&qfields::movedir, qk::VEC_ORIGIN - G->v_right);
 	// };
 }
 
@@ -257,7 +258,7 @@ static void ad_wiz_wakeup_act (Ent self)
 	QCPP_VM ();
 	// void() ad_wiz_wakeup =[ $hover1, ad_wiz_run1 ] {
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
-	if (bi::pointcontents (self->origin) == G->CONTENT_SOLID_)
+	if (bi::pointcontents (self->origin) == qk::CONTENT_SOLID)
 	{
 		// self.health = self.ad_gibhealth;
 		self.set (&qfields::health, self->ad_gibhealth);
@@ -269,7 +270,7 @@ static void ad_wiz_wakeup_act (Ent self)
 	// ad_monster_sightsound();
 	qc::ad_monster_sightsound (self);
 	// ad_FoundHuntTarget(ad_TRUE);
-	qc::ad_FoundHuntTarget (self, G->TRUE_);
+	qc::ad_FoundHuntTarget (self, 1.0f);
 	// self.ad_th_stand = ad_wiz_stand1;
 	self.set (&qfields::ad_th_stand, G->ad_wiz_stand1);
 	// self.ad_th_walk = ad_wiz_walk1;
@@ -294,7 +295,7 @@ void ad_wiz_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 		// if (self.ad_pain_check == 1) ad_wiz_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -328,7 +329,7 @@ void ad_wiz_die ()
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// self.velocity_x = -200 + 400*random();
 		t0 = 400.0f * qbi::random ();
 		QSETF (G->self, fld::velocity_x, 548454, -200.0f + t0);
@@ -339,7 +340,7 @@ void ad_wiz_die ()
 		t0 = 100.0f * qbi::random ();
 		QSETF (G->self, fld::velocity_z, 548464, 100.0f + t0);
 		// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-		t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_);
+		t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND);
 		game::self ().set (&qfields::flags, t0);
 		// ad_wiz_death1 ();
 		game::playFrame (G->ad_wiz_death1);
@@ -354,13 +355,13 @@ void ad_monster_wizard ()
 	const FnFrame frame (fnum::ad_monster_wizard);
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -416,7 +417,7 @@ void ad_monster_wizard ()
 		// ad_precache_poisongibs();   // precache gibs
 		qc::ad_precache_poisongibs ();
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
-		game::self ().set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
+		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// self.ad_exactskin = 1;    // Greener version
 		game::self ().set (&qfields::ad_exactskin, 1.0f);
 		// self.ad_gib1skin = self.ad_gib2skin = self.ad_gib3skin = 1;
@@ -425,7 +426,7 @@ void ad_monster_wizard ()
 		game::self ().set (&qfields::ad_gib1skin, 1.0f);
 	}
 	// if (self.ad_classtype != ad_CT_CACHEWIZARD) ad_setup_wizard();
-	if (E (G->self)->ad_classtype != G->ad_CT_CACHEWIZARD)
+	if (E (G->self)->ad_classtype != qk::ad_CT_CACHEWIZARD)
 	{
 		qc::ad_setup_wizard ();
 	}
@@ -438,9 +439,9 @@ void ad_monster_nourminion ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_nourminion);
 	// self.ad_classtype = ad_CT_CACHEWIZARD;
-	game::self ().set (&qfields::ad_classtype, G->ad_CT_CACHEWIZARD);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_CACHEWIZARD);
 	// self.ad_poisonous = ad_TRUE; // Cache poison stuff (just in case)
-	game::self ().set (&qfields::ad_poisonous, G->TRUE_);
+	game::self ().set (&qfields::ad_poisonous, 1.0f);
 	// ad_monster_wizard();
 	qc::ad_monster_wizard ();
 	// };
@@ -459,12 +460,12 @@ void ad_setup_wizard ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, G->AID_LAVA_NAILS_);
+		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_TALL);
 	}
 	// if (self.health < 1) self.health = ad_HP_MONWIZARD;
 	if (self->health < 1.0f)
 	{
-		self.set (&qfields::health, G->VR_TD_FROM_);
+		self.set (&qfields::health, qk::ad_HP_MONWIZARD);
 	}
 	// self.ad_gibhealth = -30;
 	self.set (&qfields::ad_gibhealth, -30.0f);
@@ -473,18 +474,18 @@ void ad_setup_wizard ()
 	// self.ad_pain_flinch = 70;    // high pain threshold
 	self.set (&qfields::ad_pain_flinch, 70.0f);
 	// self.ad_pain_longanim = ad_TRUE;   // Has long pain animation for Shadow Axe
-	self.set (&qfields::ad_pain_longanim, G->TRUE_);
+	self.set (&qfields::ad_pain_longanim, 1.0f);
 	// self.ad_blockudeath = ad_TRUE;   // no humanoid death sound
-	self.set (&qfields::ad_blockudeath, G->TRUE_);
+	self.set (&qfields::ad_blockudeath, 1.0f);
 	// self.ad_steptype = ad_FS_FLYING;   // Wandering around!
-	self.set (&qfields::ad_steptype, G->MOVETYPE_BOUNCE_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_FLYING);
 	// if (self.height < 1) self.height = ad_MONAI_ABOVEDIST; // Custom height
 	if (self->height < 1.0f)
 	{
-		self.set (&qfields::height, G->VR_HANDGUARD_MAIN_);
+		self.set (&qfields::height, qk::ad_MONAI_ABOVEDIST);
 	}
 	// self.ad_enemymaxdist = ad_TRUE;   // Really high distance checks
-	self.set (&qfields::ad_enemymaxdist, G->TRUE_);
+	self.set (&qfields::ad_enemymaxdist, 1.0f);
 	// self.ad_attack_offset = '0 0 30';  // Acid spit start location
 	self.set (&qfields::ad_attack_offset, glm::vec3 (0.0f, 0.0f, 30.0f));
 	// self.ad_deathstring = " was wrecked by a Wizard\n";
@@ -502,7 +503,7 @@ void ad_setup_wizard ()
 	// self.ad_th_die = ad_wiz_die;
 	self.set (&qfields::ad_th_die, G->ad_wiz_die);
 	// if (self.ad_classtype == ad_CT_MINIONWIZARD) {
-	if (self->ad_classtype == G->ad_CT_MINIONWIZARD)
+	if (self->ad_classtype == qk::ad_CT_MINIONWIZARD)
 	{
 		// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_wiz_wakeup;
 		self.set (&qfields::ad_th_run, G->ad_wiz_wakeup);
@@ -529,15 +530,15 @@ void ad_setup_wizard ()
 	}
 	if (!QI (self->ad_classtype))
 	{
-		self.set (&qfields::ad_classtype, G->ad_CT_MONWIZARD);
+		self.set (&qfields::ad_classtype, qk::ad_CT_MONWIZARD);
 	}
 	// if (!self.ad_classgroup) self.ad_classgroup = ad_CG_WIZARD;
 	if (!QI (self->ad_classgroup))
 	{
-		self.set (&qfields::ad_classgroup, G->ad_CG_WIZARD);
+		self.set (&qfields::ad_classgroup, qk::ad_CG_WIZARD);
 	}
 	// self.ad_classmove = ad_MON_MOVEFLY;
-	self.set (&qfields::ad_classmove, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEFLY);
 	// ad_monster_start();
 	qc::ad_monster_start ();
 	// };
@@ -573,29 +574,29 @@ void ad_minion_wizard (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_min
 	// ad_minion.ad_gibondeath = 1;     // Always gib on death
 	Ent (ad_minion).set (&qfields::ad_gibondeath, 1.0f);
 	// ad_minion.ad_classtype = ad_CT_MINIONWIZARD;  // Special minion class
-	Ent (ad_minion).set (&qfields::ad_classtype, G->ad_CT_MINIONWIZARD);
+	Ent (ad_minion).set (&qfields::ad_classtype, qk::ad_CT_MINIONWIZARD);
 	// ad_minion.enemy = ad_minion_targ;    // Target to attack
 	Ent (ad_minion).set (&qfields::enemy, ad_minion_targ);
 	// ad_minion.spawnflags = ad_minion_sflag;  // Spawnflags
 	Ent (ad_minion).set (&qfields::spawnflags, ad_minion_sflag);
 	// ad_minion.ad_classgroup = ad_CG_WIZARD;   // Don't turn on master
-	Ent (ad_minion).set (&qfields::ad_classgroup, G->ad_CG_WIZARD);
+	Ent (ad_minion).set (&qfields::ad_classgroup, qk::ad_CG_WIZARD);
 	// ad_minion.ad_minion_active = ad_TRUE;   // Minion flag
-	Ent (ad_minion).set (&qfields::ad_minion_active, G->TRUE_);
+	Ent (ad_minion).set (&qfields::ad_minion_active, 1.0f);
 	// ad_minion.ad_bodyfadeaway = ad_TRUE;    // Get rid of body
-	Ent (ad_minion).set (&qfields::ad_bodyfadeaway, G->TRUE_);
+	Ent (ad_minion).set (&qfields::ad_bodyfadeaway, 1.0f);
 	// if (ad_gibpoison && self.ad_poisonous == ad_TRUE) {
 	t0 = G->ad_gibpoison != 0.0f;
 	if (QI (t0))
 	{
-		t0 = self->ad_poisonous == G->TRUE_;
+		t0 = self->ad_poisonous == 1.0f;
 	}
 	if (G->ad_gibpoison && t0)
 	{
 		// ad_minion.ad_poisonous = self.ad_poisonous; // carry over from host spawner
 		Ent (ad_minion).set (&qfields::ad_poisonous, self->ad_poisonous);
 		// ad_minion.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
-		Ent (ad_minion).set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
+		Ent (ad_minion).set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 	}
 	// ad_minion.mdl = "progs/mon_wizard.mdl";
 	Ent (ad_minion).set (&qfields::mdl, qstr::progs_mon_wizard_mdl);

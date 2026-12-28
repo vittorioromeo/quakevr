@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_stealth.h"
 #include "decls/vr.h"
 #include "gview/vr_stealth_test6.h"
@@ -224,7 +225,7 @@ void VR_STT6_Put (Ent p, glm::vec3 at)
 	// p.velocity = '0 0 0';
 	p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// p.flags = p.flags - (p.flags & FL_ONGROUND);
-	t0 = QI (E (p)->flags - (float)((int)E (p)->flags & (int)G->FL_ONGROUND_));
+	t0 = QI (E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND));
 	p.set (&qfields::flags, QF (t0));
 	// setorigin(p, at);
 	bi::setorigin (p, at);
@@ -313,7 +314,7 @@ void VR_STT6_Fail (game::Str xWhy)
 	// VR_Test_Check(FALSE, sprintf("%s %s", VR_STT6_Name(stt6_lift), xWhy));
 	I (OFS_RETURN) = qc::VR_STT6_Name (G->stt6_lift).id ();
 	bi::sprintf (qstr::s_s, F (OFS_RETURN), xWhy);
-	qc::VR_Test_Check (G->cVR_OffHand, game::Str (QI (F (OFS_RETURN))));
+	qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
 	// };
 }
 
@@ -394,7 +395,7 @@ void VR_STT6_Frame ()
 	if (G->stt6_stage == 1.0f)
 	{
 		// if((p.flags & FL_ONGROUND) && p.velocity_z == 0)
-		t0 = (float)((int)E (p)->flags & (int)G->FL_ONGROUND_);
+		t0 = (float)((int)E (p)->flags & (int)qk::FL_ONGROUND);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -412,7 +413,8 @@ void VR_STT6_Frame ()
 			G->stt6_wait = 0.0f;
 			// if(stt6_plat.state != STATE_BOTTOM || stt6_plat.velocity != '0 0 0' || stt6_wait < 10)
 		}
-		t0 = E (G->stt6_plat)->state != G->TRUE_ || qvne (E (G->stt6_plat)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
+		t0 = E (G->stt6_plat)->state != qk::STATE_BOTTOM ||
+		     qvne (E (G->stt6_plat)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		if (t0 || (G->stt6_wait < 10.0f))
 		{
 			// if(t > 15) { VR_STT6_Fail("timed out: never at its bottom"); VR_STT6_NextLift(); }
@@ -439,7 +441,7 @@ void VR_STT6_Frame ()
 		// VR_STT2_Calm(stt6_m, 180);
 		qc::VR_STT2_Calm (G->stt6_m, 180.0f);
 		// stt6_m.flags = stt6_m.flags - (stt6_m.flags & FL_ONGROUND);
-		t0 = E (G->stt6_m)->flags - (float)((int)E (G->stt6_m)->flags & (int)G->FL_ONGROUND_);
+		t0 = E (G->stt6_m)->flags - (float)((int)E (G->stt6_m)->flags & (int)qk::FL_ONGROUND);
 		G->stt6_m.set (&qfields::flags, t0);
 		// VR_STT6_Put(p, VR_STT6_On(VR_STT6_PlayerX(stt6_lift), -p.mins_z));
 		F (OFS_RETURN) = qc::VR_STT6_PlayerX (G->stt6_lift);
@@ -454,7 +456,7 @@ void VR_STT6_Frame ()
 	if (G->stt6_stage == 2.0f)
 	{
 		// if(stt6_plat.state != STATE_TOP)
-		if (E (G->stt6_plat)->state != G->cVR_OffHand)
+		if (E (G->stt6_plat)->state != qk::STATE_TOP)
 		{
 			// if(t > 15) { VR_STT6_Fail("timed out: never at its top"); VR_STT6_NextLift(); }
 			if (t > 15.0f)
@@ -549,7 +551,7 @@ void VR_STT6_Start ()
 	// stt6_lift = 0;
 	G->stt6_lift = 0.0f;
 	// VR_Test_BeginFlags("lifttest", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::lifttest, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::lifttest, qk::VR_TEST_LOUD);
 	// stt6_plat = world;
 	G->stt6_plat = G->world;
 	// stt6_m = world;

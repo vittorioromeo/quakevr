@@ -15,39 +15,9 @@ struct qgv_ad_ad_mon_gargoyle
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[2];
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[5];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[10];
-	float CONTENT_SOLID_; // 649
-	int _650[4];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	int _676[10];
-	float QVR_WPNFLAG_SSG_SPENT_; // 686
-	int _687[3551];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[933];
-	float VR_SHOVE_FRICTION_; // 5172
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[11022];
-	float VR_WZ_REACH_; // 16196
-	int _16197[7696];
+	int _634[23259];
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898
@@ -64,17 +34,7 @@ struct qgv_ad_ad_mon_gargoyle
 	int ad_MODEL_PROJ_GARGOYLE; // 24931
 	int ad_MODEL_PROJ_GARGBALLGRN; // 24932
 	int ad_MODEL_PROJ_GARGOYLEGRN; // 24933
-	int _24934[153];
-	float ad_CG_DEMON; // 25087
-	int _25088[9];
-	float ad_CG_WIZARD; // 25097
-	int _25098[65];
-	float ad_CT_MONGARGOYLE; // 25163
-	float ad_CT_CACHEGARGOYLE; // 25164
-	float ad_CT_MINIONGARGOYLE; // 25165
-	int _25166[81];
-	float ad_CT_PROJ_GARG; // 25247
-	int _25248[1386];
+	int _24934[1700];
 	game::Fn ad_GargoyleCheckAttack; // 26634
 	int _26635[5413];
 	game::Fn ad_garg_idle1; // 32048

@@ -13,9 +13,7 @@ struct qgv_vr_fog
 	int _31[4];
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[580];
-	float TRUE_; // 617
-	int _618[64];
+	int _37[645];
 	game::Ent activator; // 682
 	int _683[9793];
 	game::Fn MG_trigger_fog_activate; // 10476

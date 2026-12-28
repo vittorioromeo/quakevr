@@ -20,50 +20,11 @@ struct qgv_vr_ad_enemyguns
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[6];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[2];
-	float FL_FORCEGRABBABLE_; // 632
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[1];
-	float IID_WETSUIT_; // 639
-	int _640[10];
-	float CONTENT_WATER_; // 650
-	int _651[2];
-	float CONTENT_SKY_; // 653
-	int _654[16];
-	float IID_LAVA_SUPER_NAILGUN_; // 670
-	int _671[2];
-	float SVC_KILLEDMONSTER_; // 673
-	int _674[1];
-	float SVC_TEMPENTITY_; // 675
-	int _676[13];
-	float QVR_PARTICLE_PRESET_CONTACTSPARKS_; // 689
-	int _690[1];
-	float ad_OGREFISH_FISHING; // 691
-	float VR_MELEE_JUMP_; // 692
-	float MGP_POISE_; // 693
-	float VR_GUARD_NEAR_; // 694
-	int _695[1];
-	float IID_ROCKETS_; // 696
-	float IID_CELLS_; // 697
-	int _698[28];
+	int _634[92];
 	float vr_pellet_damage; // 726
-	int _727[181];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[521];
+	int _727[703];
 	float cvarh_developer; // 1430
 	int _1431[35];
 	float cvarh_vr_ad_mounted; // 1466
@@ -110,9 +71,7 @@ struct qgv_vr_ad_enemyguns
 	game::Fn SUB_Remove; // 5516
 	int _5517[624];
 	float forcegrabCatching; // 6141
-	int _6142[343];
-	float VR_SLAP_RADIAL_; // 6485
-	int _6486[649];
+	int _6142[993];
 	float vr_mpt_kind[9]; // 7135
 	int _7144[157];
 	glm::vec3 vr_rib_p0[48]; // 7301
@@ -130,9 +89,7 @@ struct qgv_vr_ad_enemyguns
 	float vr_proj_factor; // 12336
 	int _12337[3668];
 	float vr_burn_len; // 16005
-	int _16006[2193];
-	float VR_DUMMY_HEALTH_; // 18199
-	int _18200[5693];
+	int _16006[7887];
 	game::Str ad_string_null; // 23893
 	game::Ent ad_newmis; // 23894
 	int _23895[947];
@@ -163,27 +120,7 @@ struct qgv_vr_ad_enemyguns
 	int ad_SBURST_POISON; // 24966
 	int _24967[1];
 	int ad_SBURST_SMOKE; // 24968
-	int _24969[142];
-	float ad_CT_MONENFORCER; // 25111
-	int _25112[18];
-	float ad_CT_MONDCROSS; // 25130
-	int _25131[11];
-	float ad_CT_MONARMYROCKET; // 25142
-	float ad_CT_MONARMYGRENADE; // 25143
-	float ad_CT_MONARMYPLASMA; // 25144
-	float ad_CT_MONDEFENDER; // 25145
-	float ad_CT_MONELIMATOR; // 25146
-	int _25147[40];
-	float ad_CT_MONFREDDIE; // 25187
-	int _25188[6];
-	float ad_CT_MONPYRO; // 25194
-	float ad_CT_MONFUMIGATOR; // 25195
-	float ad_CT_MONCENTURION; // 25196
-	int _25197[21];
-	float ad_CT_PROJ_PLASMA; // 25218
-	int _25219[4];
-	float ad_CT_PROJ_BOLT1; // 25223
-	int _25224[10789];
+	int _24969[11044];
 	float vr_adgun_hits; // 36013
 	int _36014[6];
 	float vr_fueltank_bursts; // 36020
@@ -203,7 +140,7 @@ struct qgv_vr_ad_enemyguns
 	float vr_hosecut_speed_test; // 36044
 	game::Ent vr_hosecut_tank; // 36045
 	game::Ent vr_hosecut_gun; // 36046
-	float VR_HOSECUT_ALONG_; // 36047
+	int _36047[1];
 	game::Fn VR_FuelTank_FreeThink; // 36048
 	int _36049[2];
 	float vr_adgun_freddie_drops; // 36051

@@ -13,11 +13,8 @@ struct qgv_copper_cu_maths
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[47790];
-	float cu_A_SHITLOAD; // 47858
+	int _68[47791];
 	float cu_mathlib_accuracy; // 47859
-	int _47860[27];
-	float cu_BAD_THETA; // 47887
 };
 
 #endif

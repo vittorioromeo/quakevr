@@ -16,19 +16,9 @@ struct qgv_honey_items
 	float force_retouch; // 33
 	int _34[7];
 	float found_secrets; // 41
-	int _42[574];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[5];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[3];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[4];
+	int _42[591];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[37];
-	float SVC_FOUNDSECRET_; // 671
-	int _672[8];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[1];
 	game::Ent activator; // 682

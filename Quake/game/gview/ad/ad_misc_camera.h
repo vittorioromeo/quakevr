@@ -15,37 +15,9 @@ struct qgv_ad_ad_misc_camera
 	int _32[3];
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[579];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _37[596];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[15];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[19];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[10];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	int _688[4];
-	float VR_MELEE_JUMP_; // 692
-	int _693[3];
-	float IID_ROCKETS_; // 696
-	int _697[4476];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[2042];
-	float VR_MELEE_FREE_GRIP_; // 7216
-	int _7217[16678];
+	int _634[23261];
 	game::Ent ad_activator; // 23895
 	int _23896[4];
 	float ad_developer; // 23900
@@ -80,20 +52,12 @@ struct qgv_ad_ad_misc_camera
 	float ad_cam_movement; // 24219
 	int _24220[12];
 	float ad_cam_lastanglevalid; // 24232
-	int _24233[1];
-	float ad_CINECAM_ANGLEBLEND; // 24234
-	int _24235[455];
-	float ad_SVR_RUNEFLAG; // 24690
-	int _24691[134];
+	int _24233[592];
 	int ad_MODEL_EMPTY; // 24825
 	int ad_MODEL_BROKEN; // 24826
 	int _24827[4];
 	int ad_MODEL_PLAYER; // 24831
-	int _24832[269];
-	float ad_CT_MISCCAM; // 25101
-	int _25102[259];
-	float ad_CT_MISCTELEPORT; // 25361
-	int _25362[130];
+	int _24832[660];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[1325];
 	game::Fn ad_player_stand1; // 26818

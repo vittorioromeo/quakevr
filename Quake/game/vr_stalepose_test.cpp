@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_armedgrunt.h"
@@ -98,7 +99,7 @@ float VR_SPT_Blow (Ent g_, glm::vec3 at)
 	// entity p = g.vr_ag_prop;
 	p = E (g_)->vr_ag_prop.ofs ();
 	// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, '0 0 0', '0 0 0');
-	qc::VR_Hit_Begin (G->TRUE_, G->TRUE_, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
+	qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// hit_blast = 0;
 	G->hit_blast = 0.0f;
 	// VR_Hit_SetZone(g, 0, at);
@@ -240,7 +241,7 @@ float VR_SPT_Arm (Ent g_, Str what)
 	}
 	region = ternary;
 	// float zoned = TRUE;
-	zoned = G->TRUE_;
+	zoned = 1.0f;
 	// string want = "";
 	want = qstr::empty.id ();
 	// if(what == "guard")
@@ -309,12 +310,12 @@ float VR_SPT_Arm (Ent g_, Str what)
 		qc::VR_SPT_Zone (g_, Str (wn), qstr::its_head_from_above, QV (OFS_RETURN), glm::vec3 (0.0f, 0.0f, 1.0f), 1.0f, 10.0f);
 	}
 	// if(vlen(f - m) < VR_SPT_ARM_APART)
-	if (qbi::vlen (f - m) < G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	if (qbi::vlen (f - m) < qk::VR_SPT_ARM_APART)
 	{
 		// vlen(f - m), VR_SPT_ARM_APART));
 		F (OFS_RETURN) = qbi::vlen (f - m);
-		qc::VR_AGT_Print (Str (QI (
-		    bi::sprintf (qstr::s_its_frame_s_forearm_1f, wn, F (OFS_RETURN), G->QVR_HS_RIGHT_UPPER_HOLSTER_).bits ())));
+		qc::VR_AGT_Print (
+		    Str (QI (bi::sprintf (qstr::s_its_frame_s_forearm_1f, wn, F (OFS_RETURN), qk::VR_SPT_ARM_APART).bits ())));
 		// return FALSE;
 		return QRET (0.0f);
 	}
@@ -343,7 +344,7 @@ float VR_SPT_Arm (Ent g_, Str what)
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (missed));
 	}
 	// return TRUE;
-	return QRET (G->TRUE_);
+	return QRET (1.0f);
 }
 
 // vr_stalepose_test.qc:131
@@ -361,9 +362,7 @@ void VR_SPT_Frame ()
 	t = G->time - G->vr_spt_t0;
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
 	t1 = QCPP_ADDRESS (pl, fld::flags, 744106);
-	QCPP_STOREP (t1,
-	             QI ((float)((int)(float)((int)E (pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) |
-	                         (int)G->VR_HANDGUARD_MAIN_)));
+	QCPP_STOREP (t1, QI ((float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET)));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -430,7 +429,7 @@ void VR_SPT_Frame ()
 		// vr_spt_last = f;
 		G->vr_spt_last = f;
 		// vr_spt_armdone = FALSE;
-		G->vr_spt_armdone = G->cVR_OffHand;
+		G->vr_spt_armdone = 0.0f;
 		// if(vr_spt_still < 10)
 		if (G->vr_spt_still < 10.0f)
 		{
@@ -441,7 +440,7 @@ void VR_SPT_Frame ()
 				I (OFS_RETURN) = qc::VR_SPT_Name (G->vr_spt_k).id ();
 				// FALSE);
 				F (OFS_PARM0) = bi::sprintf (qstr::stalepose_s_guard_timed_out_its, F (OFS_RETURN)).bits ();
-				F (OFS_PARM1) = G->cVR_OffHand;
+				F (OFS_PARM1) = 0.0f;
 				QCPP_CALL (744174, 2, qct::VR_AGT_Check);
 				// vr_spt_still = 10; // (the next part)
 				G->vr_spt_still = 10.0f;
@@ -466,7 +465,7 @@ void VR_SPT_Frame ()
 		g_ = I (OFS_RETURN);
 		G->vr_agt_grunt = game::Ent (I (OFS_RETURN));
 		// vr_spt_done = FALSE;
-		G->vr_spt_done = G->cVR_OffHand;
+		G->vr_spt_done = 0.0f;
 		// vr_spt_gap = 0;
 		G->vr_spt_gap = 0.0f;
 		// vr_spt_swing = 0;
@@ -505,7 +504,7 @@ void VR_SPT_Frame ()
 				// VR_AGT_Check(sprintf("stalepose %s swing: timed out (its sword never drawn)", VR_SPT_Name(vr_spt_k)), FALSE);
 				I (OFS_RETURN) = qc::VR_SPT_Name (G->vr_spt_k).id ();
 				F (OFS_PARM0) = bi::sprintf (qstr::stalepose_s_swing_timed_out_its, F (OFS_RETURN)).bits ();
-				F (OFS_PARM1) = G->cVR_OffHand;
+				F (OFS_PARM1) = 0.0f;
 				QCPP_CALL (744227, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 5;
 				G->vr_agt_step = 5.0f;
@@ -523,7 +522,7 @@ void VR_SPT_Frame ()
 		// g.enemy = pl;
 		QSETI (g_, fld::enemy, 744235, pl);
 		// VR_AGP_Begin(VR_AGP_SWING);
-		qc::VR_AGP_Begin (G->VR_ATT_DAGGER_);
+		qc::VR_AGP_Begin (qk::VR_AGP_SWING);
 		// g.vr_ag_act_kind = vr_spt_swing; // (each kind in turn until the test's gaps are met: not its random pick)
 		QSETF (g_, fld::vr_ag_act_kind, 744239, G->vr_spt_swing);
 		// g.vr_ag_act_hand = 0;
@@ -550,7 +549,7 @@ void VR_SPT_Frame ()
 		{
 			v0 = bi::weapondrawnpose (Ent (g_), 0.0f, 37.0f);
 			F (OFS_RETURN) = qbi::vlen (v0 - bi::weapondrawnpose (Ent (g_), 0.0f, 38.0f));
-			t1 = QI (F (OFS_RETURN) >= G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+			t1 = QI (F (OFS_RETURN) >= qk::VR_SPT_ARM_APART);
 		}
 		if (t0 && QF (t1))
 		{
@@ -571,10 +570,10 @@ void VR_SPT_Frame ()
 			// float line = VR_AG_HandLineDist(g, p, p.origin);
 			line = qc::VR_AG_HandLineDist (Ent (g_), Ent (p), E (p)->origin);
 			// if(gap >= VR_SPT_GRIP_APART && line >= 10)
-			if ((gap >= G->IID_EMPATHY_SHIELDS_) && (line >= 10.0f))
+			if ((gap >= qk::VR_SPT_GRIP_APART) && (line >= 10.0f))
 			{
 				// vr_spt_done = TRUE;
-				G->vr_spt_done = G->TRUE_;
+				G->vr_spt_done = 1.0f;
 				// "drawn forearm line)", wn, t, dg, p.origin, gap, line));
 				qc::VR_AGT_Print (
 				    Str (QI (bi::sprintf (qstr::s_2f_s_in_its_drawn, wn, t, dg, E (p)->origin, gap, line).bits ())));
@@ -625,21 +624,17 @@ void VR_SPT_Frame ()
 		if (!QI (G->vr_spt_done))
 		{
 			// VR_SPT_GRIP_APART, vr_spt_gap, vr_spt_swing + 1), FALSE);
-			F (OFS_PARM0) = bi::sprintf (qstr::s_its_drawn_grip_g_units,
-			                             wn,
-			                             G->IID_EMPATHY_SHIELDS_,
-			                             G->vr_spt_gap,
-			                             G->vr_spt_swing + 1.0f)
+			F (OFS_PARM0) = bi::sprintf (qstr::s_its_drawn_grip_g_units, wn, qk::VR_SPT_GRIP_APART, G->vr_spt_gap, G->vr_spt_swing + 1.0f)
 			                    .bits ();
-			F (OFS_PARM1) = G->cVR_OffHand;
+			F (OFS_PARM1) = 0.0f;
 			QCPP_CALL (744366, 2, qct::VR_AGT_Check);
 		}
 		// if(!vr_spt_armdone)
 		if (!QI (G->vr_spt_armdone))
 		{
 			// VR_SPT_ARM_APART), FALSE);
-			F (OFS_PARM0) = bi::sprintf (qstr::s_its_drawn_forearm_g_units, wn, G->QVR_HS_RIGHT_UPPER_HOLSTER_).bits ();
-			F (OFS_PARM1) = G->cVR_OffHand;
+			F (OFS_PARM0) = bi::sprintf (qstr::s_its_drawn_forearm_g_units, wn, qk::VR_SPT_ARM_APART).bits ();
+			F (OFS_PARM1) = 0.0f;
 			QCPP_CALL (744374, 2, qct::VR_AGT_Check);
 		}
 		// vr_agt_step = 5;
@@ -658,7 +653,7 @@ void VR_SPT_Frame ()
 		// vr_spt_k = vr_spt_k + 1;
 		G->vr_spt_k = G->vr_spt_k + 1.0f;
 		// vr_agt_step = vr_spt_k < VR_AM_COUNT ? 1 : 6;
-		if (G->vr_spt_k < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		if (G->vr_spt_k < qk::VR_AM_COUNT)
 		{
 			ternary_77514 = 1.0f;
 		}

@@ -1,6 +1,7 @@
 // honey_endcam.cpp -- the game code of QuakeC's honey_endcam.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/honey.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -198,7 +199,7 @@ void endcam_cutscene ()
 		G->other.set (&qfields::v_angle, v0);
 		G->other.set (&qfields::angles, v0);
 		// other.fixangle = TRUE;        // turn this way immediately
-		G->other.set (&qfields::fixangle, G->TRUE_);
+		G->other.set (&qfields::fixangle, 1.0f);
 		// other.nextthink = time + 0.5;
 		G->other.set (&qfields::nextthink, G->time + 0.5f);
 		// other.takedamage = DAMAGE_NO;
@@ -218,7 +219,7 @@ void endcam_cutscene ()
 	}
 	// }
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
-	qc::WriteByte (to::everyone (), G->IID_PLASMA_GUN_);
+	qc::WriteByte (to::everyone (), qk::SVC_CUTSCENE);
 	// WriteString (MSG_ALL, "");
 	qc::WriteString (to::everyone (), qstr::empty);
 	// }
@@ -232,7 +233,7 @@ void execute_endcam ()
 	// clear_idlescale();
 	qc::clear_idlescale ();
 	// WriteByte(MSG_ALL, SVC_CDTRACK);
-	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 	// WriteByte(MSG_ALL, 0);
 	qc::WriteByte (to::everyone (), 0.0f);
 	// WriteByte(MSG_ALL, 0);
@@ -246,7 +247,7 @@ void execute_endcam ()
 		if (!(G->other != G->world))
 			break;
 		// other.movetype = MOVETYPE_NOCLIP;
-		G->other.set (&qfields::movetype, G->FL_CLIENT_);
+		G->other.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		// other = VR_NextPlayer(other);
 		G->other = Ent (bi::find (G->other, fld::classname, qstr::player).ofs ());
 	}
@@ -268,7 +269,7 @@ void endcam_muzak_start (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::endcam_muzak_start);
 	// sound(self, CHAN_VOICE, "honey/muzak4.wav", 1, ATTN_NONE);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::honey_muzak4_wav, 1.0f, G->cVR_OffHand);
+	qc::sound (self, qk::CHAN_VOICE, qstr::honey_muzak4_wav, 1.0f, qk::ATTN_NONE);
 	// }
 }
 
@@ -358,7 +359,7 @@ void func_slide (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// setmodel(self, self.model);
@@ -470,7 +471,7 @@ void func_slide_repeating (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// org = self.origin + self.pos1;
 	org = self->origin + self->pos1;
 	// setorigin(self, org);

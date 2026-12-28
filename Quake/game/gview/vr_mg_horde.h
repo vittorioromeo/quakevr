@@ -23,45 +23,13 @@ struct qgv_vr_mg_horde
 	float total_monsters; // 40
 	int _41[1];
 	float killed_monsters; // 42
-	int _43[573];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[4];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _43[590];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[1];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	int _643[1];
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	int _645[1];
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[1];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[26];
-	float SVC_TEMPENTITY_; // 675
-	int _676[4];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[4];
 	float skill; // 685
-	int _686[6];
-	float VR_MELEE_JUMP_; // 692
-	int _693[1966];
+	int _686[1973];
 	float cvarh_vr_forcegrabbable_ammo_boxes; // 2659
 	int _2660[1];
 	float cvarh_vr_forcegrabbable_health_boxes; // 2661
@@ -77,7 +45,7 @@ struct qgv_vr_mg_horde
 	float MGH_keys_silver; // 10701
 	float MGH_keys_gold; // 10702
 	float MGH_powerup_chance; // 10703
-	float MGH_DEFAULT_POWERUP_CHANCE_; // 10704
+	int _10704[1];
 	int MGH_CATEGORY_MONSTER_; // 10705
 	int _10706[2];
 	game::Fn MGH_Countdown; // 10708

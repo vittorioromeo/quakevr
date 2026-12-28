@@ -11,11 +11,7 @@ struct qgv_vr_grapple_test
 	game::Ent self; // 28
 	game::Ent other; // 29
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[61];
+	int _31[649];
 	game::Str string_null; // 680
 	int _681[5460];
 	float forcegrabCatching; // 6141

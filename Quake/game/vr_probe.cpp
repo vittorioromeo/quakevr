@@ -1,6 +1,7 @@
 // vr_probe.cpp -- the game code of QuakeC's vr_probe.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "gview/vr_probe.h"
@@ -312,7 +313,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 	int oldSelf, mdl;
 	bool t1;
 	// if(kind < 0 || kind >= VR_PROBE_KINDS)
-	t1 = kind >= G->SVC_TEMPENTITY_;
+	t1 = kind >= qk::VR_PROBE_KINDS;
 	if ((kind < 0.0f) || t1)
 	{
 		// return;
@@ -335,7 +336,7 @@ void VR_Probe_Make (float kind, glm::vec3 org)
 	// setorigin(self, org);
 	bi::setorigin (G->self, org);
 	// if(kind < VR_DUMMY_TYPES)
-	if (kind < G->VR_DUMMY_TYPES_)
+	if (kind < qk::VR_DUMMY_TYPES)
 	{
 		// vr_dummy_tried = vr_dummy_tried | bit;
 		G->vr_dummy_tried = (float)((int)G->vr_dummy_tried | (int)bit);
@@ -440,7 +441,7 @@ void VR_Probe_Kinds (float pass)
 			if (!e)
 				break;
 			// if(e.flags & FL_MONSTER)
-			if ((float)((int)E (e)->flags & (int)G->FL_MONSTER_) != 0.0f)
+			if ((float)((int)E (e)->flags & (int)qk::FL_MONSTER) != 0.0f)
 			{
 				// kind = VR_Probe_ClassKind(e.classname);
 				kind = qc::VR_Probe_ClassKind (E (e)->classname);
@@ -506,7 +507,7 @@ void VR_Probe_Kinds (float pass)
 			if (t0 && F (OFS_RETURN))
 			{
 				// dummies = TRUE;
-				dummies = G->TRUE_;
+				dummies = 1.0f;
 				// else if(pass == 1 && !(e.flags & FL_MONSTER) && substring(e.classname, 0, 8) == "monster_")
 			}
 			else
@@ -514,7 +515,7 @@ void VR_Probe_Kinds (float pass)
 				t0 = pass == 1.0f;
 				if (QI (t0))
 				{
-					t1 = QI (!(float)((int)E (e)->flags & (int)G->FL_MONSTER_));
+					t1 = QI (!(float)((int)E (e)->flags & (int)qk::FL_MONSTER));
 				}
 				t0 = t0 && QF (t1);
 				if (QI (t0))
@@ -552,7 +553,7 @@ void VR_Probe_Kinds (float pass)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(kind < G->VR_DUMMY_TYPES_))
+			if (!(kind < qk::VR_DUMMY_TYPES))
 				break;
 			// VR_Probe_Make(kind, '0 0 0');
 			qc::VR_Probe_Make (kind, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -570,7 +571,7 @@ void VR_Probe_Kinds (float pass)
 		for (;;)
 		{
 			frame.loop ();
-			if (!(kind < G->SVC_TEMPENTITY_))
+			if (!(kind < qk::VR_PROBE_KINDS))
 				goto s443755;
 			// VR_Probe_Make(kind, '0 0 0');
 			qc::VR_Probe_Make (kind, glm::vec3 (0.0f, 0.0f, 0.0f));

@@ -21,17 +21,9 @@ struct qgv_vr_armedgrunt_shot
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[13];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[54];
-	float QVR_PARTICLE_PRESET_CONTACTSPARKS_; // 689
-	int _690[1049];
+	int _634[1105];
 	float cvarh_vr_agrunt_shotdisarm; // 1739
 	float cvarh_vr_agrunt_shotdisarm_block; // 1740
 	float cvarh_vr_agrunt_shotdisarm_chance; // 1741
@@ -75,9 +67,7 @@ struct qgv_vr_armedgrunt_shot
 	float hit_kind; // 4848
 	int _4849[3340];
 	game::Fn ProximityGrenadeTouch; // 8189
-	int _8190[4068];
-	float VR_HEAD_MARGIN_; // 12258
-	int _12259[12];
+	int _8190[4081];
 	game::Fn HIP_LaserTouch; // 12271
 	int _12272[87];
 	game::Fn T_MissileTouch; // 12359
@@ -117,9 +107,7 @@ struct qgv_vr_armedgrunt_shot
 	glm::vec3 vr_ag_wb; // 37413
 	int _37416[90];
 	float vr_ag_wr; // 37506
-	int _37507[39];
-	float VR_AGS_MAX_CHANCE_; // 37546
-	int _37547[10];
+	int _37507[50];
 	float vr_ags_s; // 37557
 	glm::vec3 vr_ags_ha; // 37558
 	glm::vec3 vr_ags_hb; // 37561

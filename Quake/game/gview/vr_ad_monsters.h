@@ -12,23 +12,9 @@ struct qgv_vr_ad_monsters
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[11];
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[43];
+	int _32[650];
 	game::Ent activator; // 682
-	int _683[33];
-	float VR_DUMMY_TYPES_; // 716
-	int _717[746];
+	int _683[780];
 	float cvarh_vr_ad_everywhere; // 1463
 	int _1464[2];
 	float cvarh_vr_ad_mounted; // 1466
@@ -68,33 +54,26 @@ struct qgv_vr_ad_monsters
 	float cvarh_vr_knockdown_hit_time; // 2912
 	int _2913[1356];
 	float vr_ad_data; // 4269
-	int _4270[517];
-	float VR_LEAN_RANGE_; // 4787
-	int _4788[328];
+	int _4270[846];
 	game::Str vr_corpse_head; // 5116
 	game::Str vr_corpse_gib1; // 5117
 	int _5118[2];
 	float vr_corpse_healthh; // 5120
 	int _5121[395];
 	game::Fn SUB_Remove; // 5516
-	int _5517[5738];
-	float VR_ESHOVE_DECEL_; // 11255
-	int _11256[793];
+	int _5517[6532];
 	game::Fn HeadThink; // 12049
 	int _12050[202];
 	float xHeadForward; // 12252
 	float xHeadUp; // 12253
 	float xHeadRadius; // 12254
 	float xHeadLeft; // 12255
-	int _12256[5798];
-	float VR_RT_GIVEUP_; // 18054
-	int _18055[133];
+	int _12256[5932];
 	game::Str vr_dt_class; // 18188
 	int _18189[8];
 	game::Str vr_dt_snd1; // 18197
 	game::Str vr_dt_snd2; // 18198
-	float VR_DUMMY_HEALTH_; // 18199
-	int _18200[78];
+	int _18199[79];
 	game::Str vr_hl_what; // 18278
 	int _18279[5614];
 	game::Str ad_string_null; // 23893
@@ -168,86 +147,7 @@ struct qgv_vr_ad_monsters
 	int ad_SOUND_FS_GIANT3; // 25069
 	int ad_SOUND_FS_GIANT4; // 25070
 	int ad_SOUND_FS_GIANT5; // 25071
-	int _25072[39];
-	float ad_CT_MONENFORCER; // 25111
-	int _25112[3];
-	float ad_CT_MONKNIGHT; // 25115
-	float ad_CT_MONOGRE; // 25116
-	float ad_CT_MONOGREFISH; // 25117
-	int _25118[2];
-	float ad_CT_MONBOGLORD; // 25120
-	float ad_CT_MONWIZARD; // 25121
-	int _25122[1];
-	float ad_CT_MINIONWIZARD; // 25123
-	float ad_CT_MONZOMBIE; // 25124
-	int _25125[5];
-	float ad_CT_MONDCROSS; // 25130
-	float ad_CT_MONDFURY; // 25131
-	float ad_CT_MONDKNIGHT; // 25132
-	float ad_CT_MONDPRINCE; // 25133
-	float ad_CT_MONDSERG; // 25134
-	float ad_CT_MONLOSTSOUL; // 25135
-	int _25136[1];
-	float ad_CT_MINIONLOSTSOUL; // 25137
-	float ad_CT_MONHOGRE; // 25138
-	float ad_CT_MONHOGREHAM; // 25139
-	float ad_CT_MONZOMBIEK; // 25140
-	float ad_CT_MONNOUR; // 25141
-	float ad_CT_MONARMYROCKET; // 25142
-	float ad_CT_MONARMYGRENADE; // 25143
-	float ad_CT_MONARMYPLASMA; // 25144
-	float ad_CT_MONDEFENDER; // 25145
-	float ad_CT_MONELIMATOR; // 25146
-	float ad_CT_MONDEFLECTOR; // 25147
-	int _25148[1];
-	float ad_CT_MONBOIL; // 25149
-	float ad_CT_MONSEEKER; // 25150
-	int _25151[2];
-	float ad_CT_MONJUDGE; // 25153
-	float ad_CT_MONJUSTICE; // 25154
-	float ad_CT_MONSPIDER; // 25155
-	int _25156[1];
-	float ad_CT_MINIONSPIDER; // 25157
-	float ad_CT_MONSTEELCLAW; // 25158
-	float ad_CT_MONSCORPION; // 25159
-	int _25160[1];
-	float ad_CT_MINIONSCORPION; // 25161
-	float ad_CT_MONSKULLW; // 25162
-	float ad_CT_MONGARGOYLE; // 25163
-	int _25164[1];
-	float ad_CT_MINIONGARGOYLE; // 25165
-	float ad_CT_MONGOLEM; // 25166
-	float ad_CT_MONICEGOLEM; // 25167
-	float ad_CT_MONICEGOLEMWAVE; // 25168
-	float ad_CT_MONMINOTAUR; // 25169
-	int _25170[2];
-	float ad_CT_MONWRAITH; // 25172
-	float ad_CT_MONMUMMY; // 25173
-	float ad_CT_MONEEL; // 25174
-	int _25175[1];
-	float ad_CT_MONELF; // 25176
-	float ad_CT_MONRAINDEER; // 25177
-	float ad_CT_MONSNOWMAN; // 25178
-	float ad_CT_MONSANTA; // 25179
-	float ad_CT_MONVORELING; // 25180
-	int _25181[1];
-	float ad_CT_MINIONVORELING; // 25182
-	float ad_CT_MONSWAMPLING; // 25183
-	float ad_CT_MONDGUARDQ; // 25184
-	float ad_CT_MONDLORD; // 25185
-	float ad_CT_MONDROLE; // 25186
-	float ad_CT_MONFREDDIE; // 25187
-	float ad_CT_MONGAUNT; // 25188
-	int _25189[1];
-	float ad_CT_MINIONGAUNT; // 25190
-	float ad_CT_MONJIM; // 25191
-	float ad_CT_MONJIMROCKET; // 25192
-	int _25193[1];
-	float ad_CT_MONPYRO; // 25194
-	float ad_CT_MONFUMIGATOR; // 25195
-	float ad_CT_MONCENTURION; // 25196
-	float ad_CT_MONFLOYD; // 25197
-	int _25198[1173];
+	int _25072[1299];
 	int ad_GIB_SOUND_HEAVY; // 26371
 	int ad_GIB_SOUND_HEAVY2; // 26372
 	int ad_GIB_SOUND_METALA; // 26373

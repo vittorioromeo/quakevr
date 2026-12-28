@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_armedgrunt.h"
@@ -118,7 +119,7 @@ void VR_RT_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RT_Begin);
 	// VR_Test_BeginFlags("revthrow", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::revthrow, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::revthrow, qk::VR_TEST_LOUD);
 	// vr_eh_home = VR_Player().origin;
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 	// vr_rt_keepp = cvar_hget(cvarh_vr_throw_point_rev_pole);
@@ -180,7 +181,7 @@ float VR_RT_Kind (float i)
 	const FnFrame frame (fnum::VR_RT_Kind);
 	float ternary;
 	// if(i < VR_RT_SPEARS)
-	if (i < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (i < qk::VR_RT_SPEARS)
 	{
 		// return 0;
 		return 0.0f;
@@ -214,7 +215,7 @@ void VR_RT_Throw (Ent self)
 	// p.velocity = '0 0 0';
 	Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// VR_ET_FaceWall(VR_RT_WALL);
-	qc::VR_ET_FaceWall (self, G->VR_GRENSHOT_KNOCK_MIN_);
+	qc::VR_ET_FaceWall (self, qk::VR_RT_WALL);
 	// makevectors('0 1 0' * p.v_viewangle_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_viewangle.y);
 	// vector go = normalize(v_forward + '0 0 0.05');
@@ -222,7 +223,7 @@ void VR_RT_Throw (Ent self)
 	// vector side = v_right;
 	side = G->v_right;
 	// vector line = VR_AxeStick_Turn(go, side * -1, VR_RT_UP); // (its point up: about the left)
-	line = qc::VR_AxeStick_Turn (go, side * -1.0f, G->MOVETYPE_BOUNCE_);
+	line = qc::VR_AxeStick_Turn (go, side * -1.0f, qk::VR_RT_UP);
 	// if(kind == 0)
 	if (kind == 0.0f)
 	{
@@ -235,7 +236,7 @@ void VR_RT_Throw (Ent self)
 	}
 	else
 	{
-		t0 = QI (i - G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t0 = QI (i - qk::VR_RT_SPEARS);
 		if (kind == 2.0f)
 		{
 			ternary = 3.0f;
@@ -253,14 +254,14 @@ void VR_RT_Throw (Ent self)
 	}
 	if (kind == 0.0f)
 	{
-		t0 = QI (qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_));
+		t0 = QI (qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR));
 		ternary_77516 = QF (t0);
 	}
 	else
 	{
 		if (kind == 2.0f)
 		{
-			t0 = QI (qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_));
+			t0 = QI (qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER));
 			ternary_77517 = QF (t0);
 		}
 		else
@@ -277,16 +278,11 @@ void VR_RT_Throw (Ent self)
 	}
 	else
 	{
-		ternary_77518 = G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_;
+		ternary_77518 = qk::QVR_WPNFLAG_REVGRIP;
 	}
 	G->vr_et_flags = (float)((int)flags | (int)ternary_77518);
 	// vr_et_w = VR_ET_ThrowSword(WID_SWORD, p.origin + '0 0 22' + go * 96, go, line, FALSE);
-	G->vr_et_w = qc::VR_ET_ThrowSword (self,
-	                                   13.0f,
-	                                   (E (p)->origin + glm::vec3 (0.0f, 0.0f, 22.0f)) + (go * 96.0f),
-	                                   go,
-	                                   line,
-	                                   G->cVR_OffHand);
+	G->vr_et_w = qc::VR_ET_ThrowSword (self, 13.0f, (E (p)->origin + glm::vec3 (0.0f, 0.0f, 22.0f)) + (go * 96.0f), go, line, 0.0f);
 	// vr_et_flags = 0;
 	G->vr_et_flags = 0.0f;
 	// if(vr_et_w != world)
@@ -324,7 +320,7 @@ void VR_RT_Sum (float xPass, float xKind)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->MOVETYPE_BOUNCE_))
+		if (!(i < qk::VR_RT_THROWS))
 			break;
 		// float k = VR_RT_Kind(i);
 		k = qc::VR_RT_Kind (i);
@@ -386,34 +382,21 @@ void VR_RT_Report ()
 	spAng1 = G->vr_rt_sumang;
 	// spAng / VR_RT_SPEARS, VR_RT_SOON * 1000, spOk1, spAng1 / VR_RT_SPEARS));
 	qc::VR_Test_Print (game::Str (QI (
-	    bi::sprintf (qstr::revthrow_spears_reversed_g_point_first,
-	                 spOk,
-	                 spAng / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
-	                 150.0f,
-	                 spOk1,
-	                 spAng1 / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	    bi::sprintf (qstr::revthrow_spears_reversed_g_point_first, spOk, spAng / qk::VR_RT_SPEARS, 150.0f, spOk1, spAng1 / qk::VR_RT_SPEARS)
 	        .bits ())));
 	// VR_Test_Check(spOk == VR_RT_SPEARS, sprintf("reversed, every spear point first within %.0f ms and staying so (%g of %g; mean %.1f deg at %.0f ms)",
-	t0 = spOk == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	t0 = spOk == qk::VR_RT_SPEARS;
 	// VR_RT_SOON * 1000, spOk, VR_RT_SPEARS, spAng / VR_RT_SPEARS, VR_RT_SOON * 1000));
-	bi::sprintf (qstr::reversed_every_spear_point_first_within,
-	             150.0f,
-	             spOk,
-	             G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
-	             spAng / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
-	             150.0f);
+	bi::sprintf (qstr::reversed_every_spear_point_first_within, 150.0f, spOk, qk::VR_RT_SPEARS, spAng / qk::VR_RT_SPEARS, 150.0f);
 	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 	// VR_Test_Check(spStuck == VR_RT_SPEARS, sprintf("... every one stuck in the wall by its point (%g of %g)", spStuck, VR_RT_SPEARS));
-	t0 = spStuck == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
-	bi::sprintf (qstr::every_one_stuck_in_the_wall, spStuck, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	t0 = spStuck == qk::VR_RT_SPEARS;
+	bi::sprintf (qstr::every_one_stuck_in_the_wall, spStuck, qk::VR_RT_SPEARS);
 	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 	// VR_Test_Check(spAng < spAng1, sprintf("... nearer point first than with Reverse Grip Settling: Spears 0 (mean %.1f deg against %.1f; %g point first there)",
 	t0 = spAng < spAng1;
 	// spAng / VR_RT_SPEARS, spAng1 / VR_RT_SPEARS, spOk1));
-	bi::sprintf (qstr::nearer_point_first_than_with_reverse,
-	             spAng / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
-	             spAng1 / G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
-	             spOk1);
+	bi::sprintf (qstr::nearer_point_first_than_with_reverse, spAng / qk::VR_RT_SPEARS, spAng1 / qk::VR_RT_SPEARS, spOk1);
 	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 	// for(float b = 1; b <= 2; b++)
 	b = 1.0f;
@@ -456,7 +439,7 @@ void VR_RT_Report ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->MOVETYPE_BOUNCE_))
+		if (!(i < qk::VR_RT_THROWS))
 			break;
 		// float d = fabs(vr_rt_ang[20 + i] - vr_rt_ang[10 + i]);
 		t0 = game::at (G->vr_rt_ang, 20.0f + i);
@@ -469,9 +452,9 @@ void VR_RT_Report ()
 		i = i + 1.0f;
 	}
 	// VR_Test_Check(same == VR_RT_THROWS, sprintf("upright, every throw as a reversed one with both leniencies 0 (%g of %g within 0.5 deg; worst %.2f): upright throws
-	t0 = same == G->MOVETYPE_BOUNCE_;
+	t0 = same == qk::VR_RT_THROWS;
 	// same, VR_RT_THROWS, worst));
-	bi::sprintf (qstr::upright_every_throw_as_a_reversed, same, G->MOVETYPE_BOUNCE_, worst);
+	bi::sprintf (qstr::upright_every_throw_as_a_reversed, same, qk::VR_RT_THROWS, worst);
 	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 	// };
 }
@@ -494,7 +477,7 @@ void VR_RT_Frame (Ent self)
 		if (t > 2.0f)
 		{
 			// VR_Test_Check(FALSE, "timed out: the pass's tune never took");
-			qc::VR_Test_Check (G->cVR_OffHand, qstr::timed_out_the_pass_s_tune);
+			qc::VR_Test_Check (0.0f, qstr::timed_out_the_pass_s_tune);
 			// VR_Test_Verdict();
 			qc::VR_Test_Verdict ();
 			// vr_et_on = 0;
@@ -516,7 +499,7 @@ void VR_RT_Frame (Ent self)
 		if (G->vr_et_w == G->world)
 		{
 			// VR_Test_Check(FALSE, "the throw made no weapon (the pack not running?)");
-			qc::VR_Test_Check (G->cVR_OffHand, qstr::the_throw_made_no_weapon_the);
+			qc::VR_Test_Check (0.0f, qstr::the_throw_made_no_weapon_the);
 			// VR_Test_Verdict();
 			qc::VR_Test_Verdict ();
 			// vr_et_on = 0;
@@ -543,7 +526,7 @@ void VR_RT_Frame (Ent self)
 	t0 = stuck != 0.0f;
 	if (!QI (t0))
 	{
-		t0 = E (w)->throwhit == G->TRUE_;
+		t0 = E (w)->throwhit == qk::QVR_THROWHIT_HIT;
 	}
 	t0 = stuck || t0;
 	if (!QI (t0))
@@ -554,7 +537,7 @@ void VR_RT_Frame (Ent self)
 	}
 	touched = t0 || t1;
 	// if(!touched && t >= VR_RT_SOON)
-	if ((!touched) && (t >= G->VR_PARRY_ROCK_))
+	if ((!touched) && (t >= qk::VR_RT_SOON))
 	{
 		// float ang = VR_RT_Angle(VR_RT_Line(w), normalize(w.velocity));
 		v0 = qc::VR_RT_Line (Ent (w));
@@ -591,7 +574,7 @@ void VR_RT_Frame (Ent self)
 		t0 = stuck != 0.0f;
 		if (QI (t0))
 		{
-			t0 = E (w)->vr_stick_embed == G->TRUE_;
+			t0 = E (w)->vr_stick_embed == qk::AXESTICK_POINT;
 		}
 		if (stuck && t0)
 		{
@@ -605,7 +588,7 @@ void VR_RT_Frame (Ent self)
 			// string how = stuck ? (w.vr_stick_embed == AXESTICK_POINT ? "stuck by its point" : "stuck") : (t > 1.5 ? "timed out" : "bounced");
 			if (stuck != 0.0f)
 			{
-				if (E (w)->vr_stick_embed == G->TRUE_)
+				if (E (w)->vr_stick_embed == qk::AXESTICK_POINT)
 				{
 					ternary_77507 = qstr::stuck_by_its_point.id ();
 				}
@@ -644,7 +627,7 @@ void VR_RT_Frame (Ent self)
 		// vr_rt_i = vr_rt_i + 1;
 		G->vr_rt_i = G->vr_rt_i + 1.0f;
 		// if(vr_rt_i >= VR_RT_THROWS)
-		if (G->vr_rt_i >= G->MOVETYPE_BOUNCE_)
+		if (G->vr_rt_i >= qk::VR_RT_THROWS)
 		{
 			// vr_rt_i = 0;
 			G->vr_rt_i = 0.0f;

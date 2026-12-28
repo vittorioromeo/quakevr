@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/base.h"
 #include "decls/rogue.h"
@@ -367,7 +368,7 @@ void MG_T_Interactions (Ent p)
 	G->self = Ent (button);
 	// button.classname = "func_button"; button.state = STATE_BOTTOM; button.spawnflags = 16; button.speed = 100;
 	Ent (button).set (&qfields::classname, qstr::func_button);
-	Ent (button).set (&qfields::state, G->TRUE_);
+	Ent (button).set (&qfields::state, qk::STATE_BOTTOM);
 	Ent (button).set (&qfields::spawnflags, 16.0f);
 	Ent (button).set (&qfields::speed, 100.0f);
 	// button.pos1 = button.origin = '0 0 4000'; button.pos2 = button.pos1 + '0 0 1';
@@ -380,22 +381,21 @@ void MG_T_Interactions (Ent p)
 	// MG_ButtonInit();
 	qc::MG_ButtonInit (game::self ());
 	// VR_Test_Check(button.items == IT_KEY1, "authored silver key button bit16 selects silver key");
-	qc::VR_Test_Check (float (E (button)->items == G->SPAWNFLAG_SF_AI_BBOX_CHECK_),
-	                   qstr::authored_silver_key_button_bit16_selects);
+	qc::VR_Test_Check (float (E (button)->items == qk::IT_KEY1), qstr::authored_silver_key_button_bit16_selects);
 	// p.items = 0; other = p; button_handtouch();
 	p.set (&qfields::items, 0.0f);
 	G->other = p;
 	qc::button_handtouch ();
 	// VR_Test_Check(button.state == STATE_BOTTOM, "hand cannot bypass authored key button");
-	qc::VR_Test_Check (float (E (button)->state == G->TRUE_), qstr::hand_cannot_bypass_authored_key_button);
+	qc::VR_Test_Check (float (E (button)->state == qk::STATE_BOTTOM), qstr::hand_cannot_bypass_authored_key_button);
 	// VR_Button_PressBy(p,cVR_MainHand,button);
-	qc::VR_Button_PressBy (p, G->TRUE_, Ent (button));
+	qc::VR_Button_PressBy (p, qk::cVR_MainHand, Ent (button));
 	// VR_Test_Check(button.state == STATE_BOTTOM, "held prop/weapon activation cannot bypass key button");
-	qc::VR_Test_Check (float (E (button)->state == G->TRUE_), qstr::held_prop_weapon_activation_cannot);
+	qc::VR_Test_Check (float (E (button)->state == qk::STATE_BOTTOM), qstr::held_prop_weapon_activation_cannot);
 	// entity thrown = spawn(); thrown.classname = "thrown_weapon"; thrown.movetype = MOVETYPE_TOSS;
 	thrown = bi::spawn ().ofs ();
 	Ent (thrown).set (&qfields::classname, qstr::thrown_weapon);
-	Ent (thrown).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (thrown).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// thrown.carry_letgo = p; thrown.velocity = '1000 0 0';
 	Ent (thrown).set (&qfields::carry_letgo, p);
 	Ent (thrown).set (&qfields::velocity, glm::vec3 (1000.0f, 0.0f, 0.0f));
@@ -406,13 +406,13 @@ void MG_T_Interactions (Ent p)
 	G->other = Ent (thrown);
 	qc::button_touch_any ();
 	// VR_Test_Check(button.state == STATE_BOTTOM, "thrown weapon cannot bypass key button");
-	qc::VR_Test_Check (float (E (button)->state == G->TRUE_), qstr::thrown_weapon_cannot_bypass_key_button);
+	qc::VR_Test_Check (float (E (button)->state == qk::STATE_BOTTOM), qstr::thrown_weapon_cannot_bypass_key_button);
 	// p.items = IT_KEY1; other = p; button_handtouch();
-	p.set (&qfields::items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
+	p.set (&qfields::items, qk::IT_KEY1);
 	G->other = p;
 	qc::button_handtouch ();
 	// VR_Test_Check(button.state == STATE_UP && !button.items && !(p.items & IT_KEY1), "physical key press consumes the player's key and permanently unlocks ordinary
-	t0 = QI (E (button)->state == G->VR_ATT_DAGGER_);
+	t0 = QI (E (button)->state == qk::STATE_UP);
 	if (t0)
 	{
 		t1 = !E (button)->items;
@@ -420,31 +420,31 @@ void MG_T_Interactions (Ent p)
 	t0 = QI (QF (t0) && t1);
 	if (t0)
 	{
-		t1 = !(float)((int)E (p)->items & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
+		t1 = !(float)((int)E (p)->items & (int)qk::IT_KEY1);
 	}
 	qc::VR_Test_Check (float (QF (t0) && t1), qstr::physical_key_press_consumes_the_player);
 	// button.state = STATE_BOTTOM; button.nextthink = -1;
-	Ent (button).set (&qfields::state, G->TRUE_);
+	Ent (button).set (&qfields::state, qk::STATE_BOTTOM);
 	Ent (button).set (&qfields::nextthink, -1.0f);
 	// button.spawnflags = 40; MG_ButtonInit(); p.items = IT_KEY2; other = p; button_handtouch();
 	Ent (button).set (&qfields::spawnflags, 40.0f);
 	qc::MG_ButtonInit (game::self ());
-	p.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_BUSY_);
+	p.set (&qfields::items, qk::IT_KEY2);
 	G->other = p;
 	qc::button_handtouch ();
 	// VR_Test_Check(button.items == IT_KEY2 && !(p.items & IT_KEY2), "gold key plus always-required flag keeps button locked after spending key");
-	t0 = QI (E (button)->items == G->QVR_VRBITS0_MAINHAND_BUSY_);
+	t0 = QI (E (button)->items == qk::IT_KEY2);
 	if (t0)
 	{
-		t1 = !(float)((int)E (p)->items & (int)G->QVR_VRBITS0_MAINHAND_BUSY_);
+		t1 = !(float)((int)E (p)->items & (int)qk::IT_KEY2);
 	}
 	qc::VR_Test_Check (float (QF (t0) && t1), qstr::gold_key_plus_always_required_flag);
 	// button.state = STATE_BOTTOM; button.nextthink = -1; button_handtouch();
-	Ent (button).set (&qfields::state, G->TRUE_);
+	Ent (button).set (&qfields::state, qk::STATE_BOTTOM);
 	Ent (button).set (&qfields::nextthink, -1.0f);
 	qc::button_handtouch ();
 	// VR_Test_Check(button.state == STATE_BOTTOM, "always-required button needs another key for another physical press");
-	qc::VR_Test_Check (float (E (button)->state == G->TRUE_), qstr::always_required_button_needs_another_key);
+	qc::VR_Test_Check (float (E (button)->state == qk::STATE_BOTTOM), qstr::always_required_button_needs_another_key);
 	// cvar_set("vr_button_throw",ftos(oldThrow)); p.items = oldItems;
 	bi::cvar_set (qstr::vr_button_throw, Str (QI (bi::ftos (oldThrow).bits ())));
 	p.set (&qfields::items, oldItems);
@@ -475,12 +475,12 @@ void MG_T_Interactions (Ent p)
 	bi::remove (Ent (door));
 	// entity corpse = spawn(); corpse.flags = FL_MONSTER; corpse.health = 0; corpse.targetname = "mgtt_cleanup_dead";
 	corpse = bi::spawn ().ofs ();
-	Ent (corpse).set (&qfields::flags, G->FL_MONSTER_);
+	Ent (corpse).set (&qfields::flags, qk::FL_MONSTER);
 	Ent (corpse).set (&qfields::health, 0.0f);
 	Ent (corpse).set (&qfields::targetname, qstr::mgtt_cleanup_dead);
 	// entity live = spawn(); live.flags = FL_MONSTER; live.health = 1; live.targetname = "mgtt_cleanup_live";
 	live = bi::spawn ().ofs ();
-	Ent (live).set (&qfields::flags, G->FL_MONSTER_);
+	Ent (live).set (&qfields::flags, qk::FL_MONSTER);
 	Ent (live).set (&qfields::health, 1.0f);
 	Ent (live).set (&qfields::targetname, qstr::mgtt_cleanup_live);
 	// entity cleanup = spawn(); self = cleanup; float oldCoop = coop; coop = 1; trigger_cleanup_corpses(); MG_cleanup_corpses_use(); coop = oldCoop;
@@ -519,7 +519,7 @@ void MG_T_Interactions (Ent p)
 	G->activator = p;
 	qc::MG_trigger_explosion_use ();
 	// VR_Test_Check(explosion.takedamage == DAMAGE_NO && explosion.nextthink > time,"official explosion is an activated delayed point effect without Rogue brush behav
-	t0 = QI (E (explosion)->takedamage == G->cVR_OffHand);
+	t0 = QI (E (explosion)->takedamage == qk::DAMAGE_NO);
 	if (t0)
 	{
 		t1 = E (explosion)->nextthink > G->time;
@@ -838,7 +838,7 @@ void MG_T_MapFinish (Ent self)
 	// VR_Test_Check(door && door.state == STATE_TOP && vlen(door.origin - door.pos2) < 0.01, "real engine movement reaches rune door authored 120-unit endpoint");
 	if (door)
 	{
-		t0 = E (door)->state == G->cVR_OffHand;
+		t0 = E (door)->state == qk::STATE_TOP;
 	}
 	t0 = QF (door) && t0;
 	if (QI (t0))
@@ -1033,24 +1033,24 @@ void MG_T_LightningDamage ()
 	// vector raydir = '1 0 0';
 	raydir = glm::vec3 (1.0f, 0.0f, 0.0f);
 	// traceline(startpos,startpos+raydir*128,TRUE,p);
-	bi::traceline (startpos, startpos + (raydir * 128.0f), G->TRUE_, Ent (p));
+	bi::traceline (startpos, startpos + (raydir * 128.0f), 1.0f, Ent (p));
 	// if(trace_fraction != 1) { raydir = '0 1 0'; traceline(startpos,startpos+raydir*128,TRUE,p); }
 	if (G->trace_fraction != 1.0f)
 	{
 		raydir = glm::vec3 (0.0f, 1.0f, 0.0f);
-		bi::traceline (startpos, startpos + (raydir * 128.0f), G->TRUE_, Ent (p));
+		bi::traceline (startpos, startpos + (raydir * 128.0f), 1.0f, Ent (p));
 	}
 	// if(trace_fraction != 1) { raydir = '-1 0 0'; traceline(startpos,startpos+raydir*128,TRUE,p); }
 	if (G->trace_fraction != 1.0f)
 	{
 		raydir = glm::vec3 (-1.0f, 0.0f, 0.0f);
-		bi::traceline (startpos, startpos + (raydir * 128.0f), G->TRUE_, Ent (p));
+		bi::traceline (startpos, startpos + (raydir * 128.0f), 1.0f, Ent (p));
 	}
 	// if(trace_fraction != 1) { raydir = '0 -1 0'; traceline(startpos,startpos+raydir*128,TRUE,p); }
 	if (G->trace_fraction != 1.0f)
 	{
 		raydir = glm::vec3 (0.0f, -1.0f, 0.0f);
-		bi::traceline (startpos, startpos + (raydir * 128.0f), G->TRUE_, Ent (p));
+		bi::traceline (startpos, startpos + (raydir * 128.0f), 1.0f, Ent (p));
 	}
 	// if(trace_fraction != 1) { dprint("mgtriggertest: damage test needs a clear 128-unit corridor\n"); return; }
 	if (G->trace_fraction != 1.0f)
@@ -1061,10 +1061,10 @@ void MG_T_LightningDamage ()
 	// entity dummy = spawn(); dummy.classname = "mgtt_damage_dummy"; dummy.solid = SOLID_BBOX;
 	dummy = bi::spawn ().ofs ();
 	Ent (dummy).set (&qfields::classname, qstr::mgtt_damage_dummy);
-	Ent (dummy).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (dummy).set (&qfields::solid, qk::SOLID_BBOX);
 	// dummy.health = 100; dummy.takedamage = DAMAGE_YES; dummy.th_pain = SUB_NullPain;
 	Ent (dummy).set (&qfields::health, 100.0f);
-	Ent (dummy).set (&qfields::takedamage, G->TRUE_);
+	Ent (dummy).set (&qfields::takedamage, qk::DAMAGE_YES);
 	Ent (dummy).set (&qfields::th_pain, G->SUB_NullPain);
 	// setsize(dummy,'-4 -4 -4','4 4 4'); setorigin(dummy,startpos+raydir*64);
 	bi::setsize (Ent (dummy), glm::vec3 (-4.0f, -4.0f, -4.0f), glm::vec3 (4.0f, 4.0f, 4.0f));

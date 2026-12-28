@@ -18,21 +18,9 @@ struct qgv_vr_selfshot
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[8];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2777];
+	int _634[2779];
 	float cvarh_vr_selfshot; // 3413
 	int _3414[1];
 	float cvarh_vr_selfshot_debug; // 3415

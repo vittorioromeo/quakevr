@@ -1,6 +1,7 @@
 // cu_maths.cpp -- the game code of QuakeC's copper/cu_maths.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "gview/copper/cu_maths.h"
 #include "game_fields.h"
@@ -172,7 +173,7 @@ float cu_tan (float cu_num)
 	// if (cu_temp_y == 0) return cu_A_SHITLOAD; // to infinity and beyond
 	if (cu_temp.y == 0.0f)
 	{
-		return G->cu_A_SHITLOAD;
+		return qk::cu_A_SHITLOAD;
 	}
 	// return cu_temp_x / cu_temp_y;
 	return cu_temp.x / cu_temp.y;
@@ -525,7 +526,7 @@ float cu_BallisticTheta (glm::vec3 dest, float speed, float cu_th)
 		}
 	}
 	// cu_theta = cu_BAD_THETA;
-	cu_theta = G->cu_BAD_THETA;
+	cu_theta = qk::cu_BAD_THETA;
 	// return cu_theta;
 	return cu_theta;
 }

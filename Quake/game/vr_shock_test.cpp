@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/weapons.h"
@@ -81,7 +82,7 @@ void VR_Shock_TestFrame ()
 	// float bestD = 512;
 	bestD = 512.0f;
 	// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
-	e = bi::findflags (G->world, fld::flags, G->FL_MONSTER_).ofs ();
+	e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -106,7 +107,7 @@ void VR_Shock_TestFrame ()
 			bestD = d;
 		}
 		// }
-		e = bi::findflags (Ent (e), fld::flags, G->FL_MONSTER_).ofs ();
+		e = bi::findflags (Ent (e), fld::flags, qk::FL_MONSTER).ofs ();
 	}
 	// if(best == world)
 	if (best == G->world.ofs ())
@@ -172,9 +173,9 @@ void VR_Shock_TestFrame ()
 	// vector to = (best.absmin + best.absmax) * 0.5;
 	to = (E (best)->absmin + E (best)->absmax) * 0.5f;
 	// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', normalize(to - from));
-	qc::VR_Hit_Begin (G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3 (0.0f, 0.0f, 0.0f), qbi::normalize (to - from));
+	qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), qbi::normalize (to - from));
 	// vr_decap_weapon = QVR_DECAP_LIGHTNING;
-	G->vr_decap_weapon = G->QVR_HS_RIGHT_HIP_HOLSTER_;
+	G->vr_decap_weapon = qk::QVR_DECAP_LIGHTNING;
 	// trace_endpos = to; // (struck at its middle, whatever lies between: the gun's own hit, VR_LightningHit)
 	G->trace_endpos = to;
 	// trace_ent = best;

@@ -18,24 +18,7 @@ struct qgv_vr_revolver_test
 	int _62[8];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[9];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[39];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[43];
-	float AR_NAV_NEAR_; // 720
-	int _721[5];
+	int _74[652];
 	float vr_pellet_damage; // 726
 	int _727[741];
 	float cvarh_vr_ad_pellet_damage; // 1468
@@ -104,9 +87,7 @@ struct qgv_vr_revolver_test
 	float xHeadUp; // 12253
 	int _12254[2457];
 	float vr_decap_pops; // 14711
-	int _14712[595];
-	float RV_SWING_; // 15307
-	int _15308[44];
+	int _14712[640];
 	float vr_rv_shots; // 15352
 	int _15353[1];
 	float vr_rv_dry; // 15354
@@ -190,8 +171,6 @@ struct qgv_vr_revolver_test
 	float vr_rvp_random0; // 47686
 	float vr_rvp_posdmg0; // 47687
 	game::Ent vr_rvp_g; // 47688
-	int _47689[8];
-	float VR_RVR_LSLS_L_; // 47697
 };
 
 #endif

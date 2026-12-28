@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "gview/vr_armedgrunt_shoveclose_test.h"
@@ -114,7 +115,7 @@ void VR_AGSC_Frame ()
 	// entity g = vr_agt_grunt;
 	g_ = G->vr_agt_grunt.ofs ();
 	// pl.flags = pl.flags | FL_GODMODE;
-	Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)qk::FL_GODMODE));
 	// if(vr_agsc_trial == 0 && vr_agsc_step == 0 && !vr_agsc_yaw)
 	t1 = (G->vr_agsc_trial == 0.0f) && (G->vr_agsc_step == 0.0f);
 	t2 = QI (!G->vr_agsc_yaw);
@@ -126,7 +127,7 @@ void VR_AGSC_Frame ()
 		G->vr_agsc_yaw = E (pl)->angles.y + 0.00100000005f;
 	}
 	// if(vr_agsc_trial >= VR_AGSC_N)
-	if (G->vr_agsc_trial >= G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
+	if (G->vr_agsc_trial >= qk::VR_AGSC_N)
 	{
 		// float nearOk = vr_agsc_near_ok >= 0.75 * vr_agsc_near_n;
 		nearOk = G->vr_agsc_near_ok >= (0.75f * G->vr_agsc_near_n);
@@ -163,7 +164,7 @@ void VR_AGSC_Frame ()
 		// cvar_set("vr_agrunt_test_kind", "0");
 		bi::cvar_set (qstr::vr_agrunt_test_kind, qstr::n0);
 		// pl.flags = pl.flags - (pl.flags & FL_GODMODE);
-		t1 = E (pl)->flags - (float)((int)E (pl)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		t1 = E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_GODMODE);
 		Ent (pl).set (&qfields::flags, t1);
 		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
@@ -199,7 +200,7 @@ void VR_AGSC_Frame ()
 		// pl.v_angle_y = vr_agsc_yaw;
 		QSETF (pl, fld::v_angle_y, 768620, G->vr_agsc_yaw);
 		// pl.fixangle = TRUE;
-		Ent (pl).set (&qfields::fixangle, G->TRUE_);
+		Ent (pl).set (&qfields::fixangle, 1.0f);
 		// setorigin(pl, vr_agsc_home);
 		bi::setorigin (Ent (pl), G->vr_agsc_home);
 		// pl.velocity = '0 0 0';
@@ -288,7 +289,7 @@ void VR_AGSC_Frame ()
 	// float dNow = VR_AGSC_Dist(g, pl);
 	dNow = qc::VR_AGSC_Dist (Ent (g_), Ent (pl));
 	// float shoved = g.vr_ag_act == VR_AGP_SHOVE;
-	shoved = E (g_)->vr_ag_act == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+	shoved = E (g_)->vr_ag_act == qk::VR_AGP_SHOVE;
 	// float backs = vr_ag_range_backs - vr_agsc_backs0;
 	backs = G->vr_ag_range_backs - G->vr_agsc_backs0;
 	// float ins = vr_ag_close_steps - vr_agsc_steps0;
@@ -308,7 +309,7 @@ void VR_AGSC_Frame ()
 		// what = "its monster gone";
 		what = qstr::its_monster_gone.id ();
 		// done = TRUE;
-		done = G->TRUE_;
+		done = 1.0f;
 		// else if(vr_agsc_band <= 1)
 	}
 	else if (G->vr_agsc_band <= 1.0f)
@@ -336,7 +337,7 @@ void VR_AGSC_Frame ()
 			}
 			what = bi::sprintf (qstr::s_after_2f_s_g_backing, ternary_77518, t, backs, ins, dNow).id ();
 			// done = TRUE;
-			done = G->TRUE_;
+			done = 1.0f;
 		}
 		// else if(vr_agsc_band == 2)
 	}
@@ -382,7 +383,7 @@ void VR_AGSC_Frame ()
 			}
 			what = bi::sprintf (qstr::s_after_2f_s_g_backing, ternary_77519, t, backs, ins, dNow).id ();
 			// done = TRUE;
-			done = G->TRUE_;
+			done = 1.0f;
 		}
 		// else
 		// if(shoved || ins > 0 || t > 1.5)
@@ -404,7 +405,7 @@ void VR_AGSC_Frame ()
 		}
 		what = bi::sprintf (qstr::s_after_2f_s_g_step, ternary_77521, t, ins, dNow).id ();
 		// done = TRUE;
-		done = G->TRUE_;
+		done = 1.0f;
 	}
 	// if(done)
 	if (done != 0.0f)

@@ -12,15 +12,7 @@ struct qgv_vr_aimcone
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1828];
+	int _32[2419];
 	float cvarh_vr_enemy_aim_angle; // 2451
 	float cvarh_vr_enemy_aim_cone; // 2452
 	float cvarh_vr_enemy_aim_debug; // 2453
@@ -29,8 +21,7 @@ struct qgv_vr_aimcone
 	float cvarh_vr_enemy_aim_narrow; // 2456
 	float cvarh_vr_enemy_aim_show; // 2457
 	float cvarh_vr_enemy_aim_wide; // 2458
-	int _2459[2877];
-	float VR_AIMCONE_DEG_; // 5336
+	int _2459[2878];
 	float vr_aimcone_last_time; // 5337
 	float vr_aimcone_last_off; // 5338
 	float vr_aimcone_last_bent; // 5339

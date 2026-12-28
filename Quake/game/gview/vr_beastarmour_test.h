@@ -16,33 +16,9 @@ struct qgv_vr_beastarmour_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[4];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[7];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[49];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[37];
+	int _68[658];
 	float vr_pellet_damage; // 726
-	int _727[500];
-	float QVR_ARMOR_PIECE_AT_; // 1227
-	float QVR_ARMOR_SHOT_; // 1228
-	int _1229[1];
-	float QVR_ARMOR_BEAST_; // 1230
-	int _1231[4];
-	float QVR_ARMOR_PIECE_BONES_; // 1235
-	int _1236[209];
+	int _727[718];
 	float cvarh_skill; // 1445
 	int _1446[7];
 	float cvarh_temp1; // 1453
@@ -65,15 +41,9 @@ struct qgv_vr_beastarmour_test
 	float cvarh_vr_timescale_ramp; // 3705
 	int _3706[1005];
 	int vr_ar_hp[15]; // 4711
-	int _4726[515];
-	float VR_PARRY_ROCK_; // 5241
-	int _5242[272];
+	int _4726[788];
 	game::Fn SUB_Null; // 5514
-	int _5515[957];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[4596];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[293];
+	int _5515[5848];
 	game::Fn dog_leap1; // 11363
 	int _11364[3626];
 	float vr_ar_debris_made; // 14990
@@ -130,9 +100,7 @@ struct qgv_vr_beastarmour_test
 	float vr_arc_busy; // 16595
 	float vr_arc_state; // 16596
 	float vr_arc_frames; // 16597
-	float VR_ARC_SETTLE_; // 16598
-	float VR_ARC_FRAMES_; // 16599
-	int _16600[3];
+	int _16598[5];
 	float vr_ttk_busy; // 16603
 	float vr_ttk_run; // 16604
 	float vr_ttk_trial; // 16605

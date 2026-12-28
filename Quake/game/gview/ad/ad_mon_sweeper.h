@@ -17,48 +17,9 @@ struct qgv_ad_ad_mon_sweeper
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[11];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[10];
-	float CONTENT_WATER_; // 650
-	int _651[19];
-	float IID_LAVA_SUPER_NAILGUN_; // 670
-	int _671[1];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[3];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[11];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[4];
-	float MGP_POISE_; // 693
-	int _694[2];
-	float IID_ROCKETS_; // 696
-	int _697[8];
-	float IID_EARTHQUAKE_; // 705
-	int _706[3532];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[2167];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[68];
-	float VR_MELEE_WRIST_SWING_; // 6475
-	int _6476[9720];
-	float VR_WZ_REACH_; // 16196
-	int _16197[3554];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4146];
+	int _634[23264];
 	float ad_skill; // 23898
 	int _23899[112];
 	float ad_enemy_vis; // 24011
@@ -66,11 +27,7 @@ struct qgv_ad_ad_mon_sweeper
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[1];
 	game::Fn ad_SUB_Remove; // 24026
-	int _24027[653];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[65];
-	float ad_SPEED_ARMYROCKPROJ; // 24746
-	int _24747[100];
+	int _24027[820];
 	int ad_SOUND_LASER_FIRE; // 24847
 	int ad_SOUND_LASER_HIT; // 24848
 	int _24849[49];
@@ -79,17 +36,7 @@ struct qgv_ad_ad_mon_sweeper
 	int ad_MODEL_PROJ_SWEEPER2R; // 24900
 	int _24901[15];
 	int ad_MODEL_PROJ_LASER; // 24916
-	int _24917[173];
-	float ad_CG_ROBOT; // 25090
-	int _25091[60];
-	float ad_CT_MONSWEEPER; // 25151
-	int _25152[68];
-	float ad_CT_PROJ_LASER; // 25220
-	int _25221[15];
-	float ad_CT_PROJ_SWEEPER2; // 25236
-	int _25237[9];
-	float ad_CT_PROJ_SWEEP1; // 25246
-	int _25247[1383];
+	int _24917[1713];
 	game::Fn ad_SweeperCheckAttack; // 26630
 	int _26631[8200];
 	game::Fn ad_sweeper_frame; // 34831

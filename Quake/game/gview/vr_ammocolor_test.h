@@ -9,15 +9,7 @@ struct qgv_vr_ammocolor_test
 {
 	int _0[30];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[15];
-	float AID_LAVA_NAILS_; // 634
-	int _635[61];
-	float IID_ROCKETS_; // 696
-	int _697[1185];
+	int _31[1851];
 	float cvarh_vr_ammo_color_debug; // 1882
 	float cvarh_vr_ammo_color_seen; // 1883
 	float cvarh_vr_ammo_color_seen2; // 1884

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_wpnholster.h"
 #include "gview/vr_botgrab_test.h"
@@ -105,7 +106,7 @@ float VR_BG_Find ()
 			t0 = who == 0.0f;
 			if (QI (t0))
 			{
-				t1 = (float)((int)E (p)->flags & (int)G->FL_CLIENT_);
+				t1 = (float)((int)E (p)->flags & (int)qk::FL_CLIENT);
 			}
 			t0 = t0 && t1;
 			if (QI (t0))
@@ -154,7 +155,7 @@ void VR_BG_Hold ()
 	Ent (v).set (&qfields::angles, bi::vectoangles (E (G->vr_dmt_human)->origin - G->vr_bt_spot));
 	Ent (v).set (&qfields::v_angle, QV (OFS_RETURN));
 	// v.fixangle = TRUE;
-	Ent (v).set (&qfields::fixangle, G->TRUE_);
+	Ent (v).set (&qfields::fixangle, 1.0f);
 	// if(v.ishuman)
 	if (E (v)->ishuman != 0.0f)
 	{
@@ -173,7 +174,7 @@ void VR_BG_Hold ()
 	if (E (v)->weapon == 0.0f)
 	{
 		qc::VR_DMT_ArmWith (Ent (v), 4.0f);
-		Ent (v).set (&qfields::muzzlepos, bi::weapondrawnpose (Ent (v), G->TRUE_, 53.0f));
+		Ent (v).set (&qfields::muzzlepos, bi::weapondrawnpose (Ent (v), 1.0f, 53.0f));
 	}
 	// v.attack_finished = time + 1;
 	Ent (v).set (&qfields::attack_finished, G->time + 1.0f);
@@ -205,7 +206,7 @@ void VR_BG_Grab (float ask)
 	// at_z = cvar_hget(cvarh_vr_dm_test_z);
 	at.z = qbi::cvar_hget (G->cvarh_vr_dm_test_z);
 	// VRGiveEntWeapon(him, cVR_MainHand, WID_FIST, 0, 0); // (his hand empty: what a grab takes goes there)
-	qc::VRGiveEntWeapon (Ent (him), G->TRUE_, 0.0f, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon (Ent (him), qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 	// him.vr_pdg_of = world;
 	Ent (him).set (&qfields::vr_pdg_of, G->world);
 	// float gun = VRGetEntWeapon(v, cVR_MainHand);
@@ -225,7 +226,7 @@ void VR_BG_Grab (float ask)
 	// float lc = lagcompbegin(him);
 	lc = bi::lagcompbegin (Ent (him));
 	// float gap = VR_PDG_Gap(v, cVR_MainHand, at);
-	gap = qc::VR_PDG_Gap (Ent (v), G->TRUE_, at);
+	gap = qc::VR_PDG_Gap (Ent (v), qk::cVR_MainHand, at);
 	// if(lc)
 	if (lc != 0.0f)
 	{
@@ -241,7 +242,7 @@ void VR_BG_Grab (float ask)
 	// float takes = vr_pdg_takes;
 	takes = G->vr_pdg_takes;
 	// float held = VR_PDG_Try(him, cVR_MainHand) && him.vr_pdg_of == v;
-	t2 = qc::VR_PDG_Try (Ent (him), G->TRUE_);
+	t2 = qc::VR_PDG_Try (Ent (him), qk::cVR_MainHand);
 	t3 = t2 != 0.0f;
 	if (QI (t3))
 	{
@@ -259,7 +260,7 @@ void VR_BG_Grab (float ask)
 		Ent (him).set (&qfields::handpos, at + away);
 		// Supply the same relative pull against a moving hand and a supported or heavy weapon.
 		// The separate sysweap checks cover the hold factor itself.
-		const float factor = qc::VR_PD_HoldFactor (Ent (v), G->TRUE_);
+		const float factor = qc::VR_PD_HoldFactor (Ent (v), 1.0f);
 		t2 = qbi::cvar_hget (G->cvarh_vr_player_disarm_pull) + 1.0f;
 		v0 = E (v)->handvel + away * (t2 / factor);
 		Ent (him).set (&qfields::handvel, v0);
@@ -342,7 +343,7 @@ void VR_BG_End ()
 	if (G->vr_bg_victim.bits () && t0)
 	{
 		// vr_bg_victim.takedamage = DAMAGE_AIM;
-		G->vr_bg_victim.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		G->vr_bg_victim.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	}
 	// cvar_set("vr_dm_test", "0");
 	bi::cvar_set (qstr::vr_dm_test, qstr::n0);
@@ -365,9 +366,9 @@ void VR_BG_Run (float ask)
 		// vr_bg_n = 0;
 		G->vr_bg_n = 0.0f;
 		// vr_bg_ready = FALSE;
-		G->vr_bg_ready = G->cVR_OffHand;
+		G->vr_bg_ready = 0.0f;
 		// vr_bg_filled = FALSE;
-		G->vr_bg_filled = G->cVR_OffHand;
+		G->vr_bg_filled = 0.0f;
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO); // (16's hold line too: to every client)
 		qc::VR_Test_BeginFlags (qstr::dmtest, 5.0f);
 	}
@@ -378,7 +379,7 @@ void VR_BG_Run (float ask)
 	if (!QI (t0))
 	{
 		// if(vr_bg_n >= VR_BG_GIVEUP)
-		if (G->vr_bg_n >= G->ad_ART_JUMPHEIGHT)
+		if (G->vr_bg_n >= qk::VR_BG_GIVEUP)
 		{
 			// VR_Test_Print("dmtest: hold: FAIL no human and victim (timed out)\n");
 			qc::VR_Test_Print (qstr::dmtest_hold_fail_no_human_and);
@@ -386,7 +387,7 @@ void VR_BG_Run (float ask)
 			if (ask != 16.0f)
 			{
 				// VR_Test_Check(FALSE, "a human and the victim (timed out)");
-				qc::VR_Test_Check (G->cVR_OffHand, qstr::a_human_and_the_victim_timed);
+				qc::VR_Test_Check (0.0f, qstr::a_human_and_the_victim_timed);
 				// VR_Test_Verdict();
 				qc::VR_Test_Verdict ();
 			}
@@ -402,7 +403,7 @@ void VR_BG_Run (float ask)
 	if ((ask == 23.0f) && (!G->vr_bg_filled))
 	{
 		// vr_bg_filled = TRUE;
-		G->vr_bg_filled = G->TRUE_;
+		G->vr_bg_filled = 1.0f;
 		// WID_GRENADE_LAUNCHER);
 		qc::VR_FNK_SetHolsters (G->vr_dmt_human, 29.0f, 31.0f, 4.0f, 6.0f, 5.0f, 8.0f);
 		// WID_GRENADE_LAUNCHER);
@@ -421,7 +422,7 @@ void VR_BG_Run (float ask)
 	if ((ask == 24.0f) && (!G->vr_bg_filled))
 	{
 		// vr_bg_filled = TRUE;
-		G->vr_bg_filled = G->TRUE_;
+		G->vr_bg_filled = 1.0f;
 		// VR_FNK_SetHolsters(vr_dmt_human, WID_REVOLVER, WID_REVOLVER, WID_NAILGUN, WID_NAILGUN, WID_SHOTGUN, WID_SHOTGUN);
 		qc::VR_FNK_SetHolsters (G->vr_dmt_human, 31.0f, 31.0f, 6.0f, 6.0f, 4.0f, 4.0f);
 		// VR_FNK_SetHolsters(vr_bg_victim, WID_REVOLVER, WID_REVOLVER, WID_NAILGUN, WID_NAILGUN, WID_SHOTGUN, WID_SHOTGUN);
@@ -432,10 +433,10 @@ void VR_BG_Run (float ask)
 	if (t0 || (ask == 24.0f))
 	{
 		// if(!vr_bg_ready && vr_bg_n >= VR_DMT_HOLD)
-		if ((!G->vr_bg_ready) && (G->vr_bg_n >= G->VR_ARC_SETTLE_))
+		if ((!G->vr_bg_ready) && (G->vr_bg_n >= qk::VR_DMT_HOLD))
 		{
 			// vr_bg_ready = TRUE;
-			G->vr_bg_ready = G->TRUE_;
+			G->vr_bg_ready = 1.0f;
 			// vr_bg_victim.ishuman ? 1 : 0, vr_dmt_human.netname, WeaponIdToWeaponName(VRGetEntWeapon(vr_bg_victim,
 			if (E (G->vr_bg_victim)->ishuman != 0.0f)
 			{

@@ -7,10 +7,7 @@
 
 struct qgv_honey_subs
 {
-	int _0[617];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[4901];
+	int _0[5520];
 	game::Fn SUB_CalcMoveDone; // 5520
 };
 

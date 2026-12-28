@@ -18,9 +18,7 @@ struct qgv_vr_agbrain_test
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[562];
-	float AID_PLASMA_; // 636
-	int _637[89];
+	int _74[652];
 	float vr_pellet_damage; // 726
 	int _727[6];
 	float vr_tracer_hand; // 733

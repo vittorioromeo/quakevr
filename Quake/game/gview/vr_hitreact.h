@@ -14,20 +14,7 @@ struct qgv_vr_hitreact
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[8];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[5];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[56];
-	float VR_GUARD_NEAR_; // 694
-	int _695[2076];
+	int _62[2709];
 	float cvarh_vr_hit_react; // 2771
 	float cvarh_vr_hit_react_debug; // 2772
 	float cvarh_vr_hit_react_slow; // 2773
@@ -35,9 +22,7 @@ struct qgv_vr_hitreact
 	float cvarh_vr_ragdoll_active_guard; // 3185
 	int _3186[451];
 	float cvarh_vr_test_guard; // 3637
-	int _3638[600];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[618];
+	int _3638[1219];
 	glm::vec3 hit_dir; // 4857
 	int _4860[3];
 	float hit_zone; // 4863
@@ -50,9 +35,7 @@ struct qgv_vr_hitreact
 	int _4879[7];
 	glm::vec3 hit_where; // 4886
 	glm::vec3 hit_whereway; // 4889
-	int _4892[1592];
-	float VR_MELEE_POMMEL_SWORD_; // 6484
-	int _6485[5828];
+	int _4892[7421];
 	game::Ent multi_ent; // 12313
 	int _12314[3597];
 	glm::vec3 vr_hr_at; // 15911

@@ -278,7 +278,7 @@ void throwSettleFrame ()
 	qc::VR_Carry_Loose (b);
 	b.set (&qfields::vr_spin, glm::vec3 (0.0f));
 	b.set (&qfields::throwdmgspeed, 700.0f * qc::VRMetersToUnits () / 120.0f);
-	qc::VR_Carry_Throw (p, b, go * (G->VR_GRAB_GRENADE_POUCH_ * qc::VRMetersToUnits ()));
+	qc::VR_Carry_Throw (p, b, go * (14.0f * qc::VRMetersToUnits ()));
 	bt.blade = b.ofs ();
 	bt.frames = 0;
 	bt.stepStart = G->time;

@@ -23,47 +23,9 @@ struct qgv_ad_ad_ai_subs
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	int _81[535];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _81[552];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[6];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[10];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[55];
-	float VR_MELEE_RIBS_; // 712
-	int _713[11];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[4447];
-	float VR_SHOVE_FRICTION_; // 5172
-	int _5173[1304];
-	float VR_MELEE_POMMEL_RUN_; // 6477
-	int _6478[1731];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[1153];
-	float ad_PARTICLE_STYLE_FLAMES; // 9363
-	int _9364[1985];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[6245];
-	float VR_TD_FROM_; // 17595
-	int _17596[603];
-	float VR_DUMMY_HEALTH_; // 18199
-	int _18200[5778];
+	int _634[23344];
 	game::Ent ad_sight_entity; // 23978
 	float ad_sight_entity_time; // 23979
 	int _23980[2];
@@ -84,23 +46,9 @@ struct qgv_ad_ad_ai_subs
 	game::Ent ad_debugent3; // 24108
 	int _24109[87];
 	float ad_cinematic_running; // 24196
-	int _24197[491];
-	float ad_FADEMODEL_TIME; // 24688
-	int _24689[177];
+	int _24197[669];
 	int ad_MODEL_PROJ_RINGSHOCK; // 24866
-	int _24867[215];
-	float ad_CG_BREAKABLE; // 25082
-	int _25083[10];
-	float ad_CG_STONE; // 25093
-	int _25094[36];
-	float ad_CT_MONDCROSS; // 25130
-	int _25131[209];
-	float ad_CT_FUNCBREAK; // 25340
-	int _25341[1];
-	float ad_CT_FUNCBREAKMDL; // 25342
-	int _25343[2];
-	float ad_CT_FUNCPUSHABLE; // 25345
-	int _25346[1178];
+	int _24867[1657];
 	game::Fn ad_ai_shockwave_think; // 26524
 };
 

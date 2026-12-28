@@ -13,14 +13,7 @@ struct qgv_orig_mon_fish
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[580];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[11];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _36[597];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[4476];
 	game::Fn fish_die; // 5110

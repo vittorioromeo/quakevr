@@ -7,33 +7,7 @@
 
 struct qgv_vr_packutil
 {
-	int _0[617];
-	float TRUE_; // 617
-	int _618[16];
-	float AID_LAVA_NAILS_; // 634
-	int _635[1];
-	float AID_PLASMA_; // 636
-	int _637[2];
-	float IID_WETSUIT_; // 639
-	int _640[29];
-	float IID_PLASMA_GUN_; // 669
-	float IID_LAVA_SUPER_NAILGUN_; // 670
-	int _671[1];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[1];
-	float IID_MULTI_ROCKET_; // 674
-	int _675[1];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[22];
-	float IID_LAVA_NAILS_; // 700
-	float IID_PLASMA_AMMO_; // 701
-	int _702[1];
-	float IID_SHIELD_; // 703
-	float IID_ANTIGRAV_; // 704
-	float IID_EARTHQUAKE_; // 705
-	float IID_V_SPHERE_; // 706
-	int _707[2061];
+	int _0[2768];
 	float cvarh_vr_hipnotic_status; // 2768
 	int _2769[620];
 	float cvarh_vr_rogue_status; // 3389

@@ -16,12 +16,7 @@ struct qgv_vr_armedgrunt_coopdisarm_test
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[16];
-	float AID_LAVA_NAILS_; // 634
-	int _635[48];
+	int _74[609];
 	game::Ent damage_attacker; // 683
 	int _684[42];
 	float vr_pellet_damage; // 726

@@ -20,34 +20,9 @@ struct qgv_vr_kdtrig
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[539];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[4];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _77[556];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[34];
-	float SVC_FOUNDSECRET_; // 671
-	int _672[4];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[10];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	int _688[220];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[540];
+	int _634[815];
 	float cvarh_sv_gravity; // 1449
 	float cvarh_sv_maxspeed; // 1450
 	int _1451[830];
@@ -152,9 +127,7 @@ struct qgv_vr_kdtrig
 	float cvarh_vr_ragknock_sure; // 3224
 	int _3225[509];
 	float cvarh_vr_world_scale; // 3734
-	int _3735[503];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[434];
+	int _3735[938];
 	float vr_agr_hold; // 4673
 	int _4674[174];
 	float hit_kind; // 4848
@@ -172,22 +145,13 @@ struct qgv_vr_kdtrig
 	int _5166[90];
 	float vr_parry_test_force; // 5256
 	float vr_parry_rag_nofall; // 5257
-	int _5258[1112];
-	float VR_RAGDOLL_LETGO_SPARE_; // 6370
-	int _6371[106];
-	float VR_MELEE_POMMEL_RUN_; // 6477
-	int _6478[7];
-	float VR_SLAP_RADIAL_; // 6485
-	float VR_COUNTER_PULSE_EVERY_; // 6486
-	int _6487[628];
+	int _5258[1857];
 	float vr_bash_exhaust_dmg; // 7115
 	float vr_bash_exhaust_push; // 7116
 	int _7117[8794];
 	glm::vec3 vr_hr_at; // 15911
 	glm::vec3 vr_hr_dir; // 15914
-	int _15917[2282];
-	float VR_DUMMY_HEALTH_; // 18199
-	int _18200[4978];
+	int _15917[7261];
 	float vr_kd_room_dead_only; // 23178
 	int _23179[25];
 	int vr_kdt_name[9]; // 23204

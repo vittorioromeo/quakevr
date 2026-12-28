@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3_chthon.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
@@ -170,7 +171,7 @@ void MG3_CT_Total ()
 	// if(p) p.flags = p.flags - (p.flags & FL_GODMODE);
 	if (p)
 	{
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 		Ent (p).set (&qfields::flags, t0);
 	}
 	// };
@@ -247,7 +248,7 @@ float MG3_CT_CountWave (Str xPrefix)
 		if (!e)
 			break;
 		// if(e.movetype == MOVETYPE_PUSH && substring(e.targetname, 0, len) == xPrefix && (e.state == STATE_UP || e.state == STATE_TOP))
-		t0 = E (e)->movetype == G->AID_PLASMA_;
+		t0 = E (e)->movetype == qk::MOVETYPE_PUSH;
 		if (QI (t0))
 		{
 			t1 = QCPP_SEQ (bi::substring (E (e)->targetname, 0.0f, len).id (), xPrefix);
@@ -255,7 +256,7 @@ float MG3_CT_CountWave (Str xPrefix)
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = E (e)->state == G->VR_ATT_DAGGER_ || E (e)->state == G->cVR_OffHand;
+			t1 = E (e)->state == qk::STATE_UP || E (e)->state == qk::STATE_TOP;
 		}
 		if (t0 && t1)
 		{
@@ -353,7 +354,7 @@ void MG3_CT_Hit (Ent c, Ent p, float xDamage, float xLightning)
 	p.set (&qfields::weapon2, 11.0f);
 	p.set (&qfields::weapon, 11.0f);
 	// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', '0 0 0');
-	qc::VR_Hit_Begin (G->AID_LAVA_NAILS_, G->TRUE_, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
+	qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// T_Damage(c, p, p, xDamage);
 	qc::T_Damage (c, p, p, xDamage);
 	// VR_Hit_End();
@@ -400,7 +401,7 @@ void MG3_CT_WaveReport (Str xPrefix)
 			}
 			else
 			{
-				t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+				t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 				t1 = t0 != 0.0f;
 				if (QI (t1))
 				{
@@ -442,7 +443,7 @@ void MG3_CT_WaveReport (Str xPrefix)
 		if (!e)
 			break;
 		// if(e.movetype == MOVETYPE_PUSH && substring(e.targetname, 0, len) == xPrefix)
-		t0 = E (e)->movetype == G->AID_PLASMA_;
+		t0 = E (e)->movetype == qk::MOVETYPE_PUSH;
 		if (QI (t0))
 		{
 			t1 = QCPP_SEQ (bi::substring (E (e)->targetname, 0.0f, len).id (), xPrefix);
@@ -450,12 +451,12 @@ void MG3_CT_WaveReport (Str xPrefix)
 		if (t0 && t1)
 		{
 			// if(e.state == STATE_TOP) dTop = dTop + 1;
-			if (E (e)->state == G->cVR_OffHand)
+			if (E (e)->state == qk::STATE_TOP)
 			{
 				dTop = dTop + 1.0f;
 				// else if(e.state == STATE_BOTTOM) dBottom = dBottom + 1;
 			}
-			else if (E (e)->state == G->TRUE_)
+			else if (E (e)->state == qk::STATE_BOTTOM)
 			{
 				dBottom = dBottom + 1.0f;
 				// else dMoving = dMoving + 1;
@@ -557,7 +558,7 @@ float MG3_CT_Ready (Ent c)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		t1 = E (c)->frame >= G->QVR_PARTICLE_PRESET_CONTACTSPARKS_;
+		t1 = E (c)->frame >= 17.0f;
 	}
 	return t0 && t1;
 }
@@ -601,11 +602,11 @@ void MG3_CT_DriveFit (Ent c, Ent p)
 		// float h = c.health;
 		h = E (c)->health;
 		// MG3_CT_Hit(c, p, 100, FALSE);
-		qc::MG3_CT_Hit (c, p, 100.0f, G->cVR_OffHand);
+		qc::MG3_CT_Hit (c, p, 100.0f, 0.0f);
 		// VR_Test_Check(h - c.health == 80 * ((MG3_Campaign() && (serverflags & MG3_SF_BN_ACTIVE)) ? 0.8 : 1),
 		t0 = h - E (c)->health;
 		t1 = qc::MG3_Campaign ();
-		if (t1 && (float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))
+		if (t1 && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE))
 		{
 			ternary = 0.800000012f;
 		}
@@ -626,18 +627,18 @@ void MG3_CT_DriveFit (Ent c, Ent p)
 		t0 = t0 * qc::MG3_CT_Fraction (G->mg3ct_k);
 		QSETF (c, fld::health, 416431, t0 + 1.0f);
 		// MG3_CT_Hit(c, p, 4, TRUE);
-		qc::MG3_CT_Hit (c, p, 4.0f, G->TRUE_);
+		qc::MG3_CT_Hit (c, p, 4.0f, 1.0f);
 		// VR_Test_Check(c.frags == mg3ct_k && c.mg3_chthon_immune && c.frame >= MG3_CT_SHOCKA1,
 	}
 	t1 = E (c)->mg3_chthon_immune;
-	t0 = ((E (c)->frags == G->mg3ct_k) && t1) && E (c)->frame >= G->VR_TD_FROM_;
+	t0 = ((E (c)->frags == G->mg3ct_k) && t1) && E (c)->frame >= 80.0f;
 	// sprintf("fit %g at %g of %g health: immune, his fit (frame %g)", mg3ct_k, c.health, c.max_health, c.frame));
 	bi::sprintf (qstr::fit_g_at_g_of_g, G->mg3ct_k, E (c)->health, E (c)->max_health, E (c)->frame);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// float h2 = c.health;
 	h2 = E (c)->health;
 	// MG3_CT_Hit(c, p, 100, TRUE);
-	qc::MG3_CT_Hit (c, p, 100.0f, G->TRUE_);
+	qc::MG3_CT_Hit (c, p, 100.0f, 1.0f);
 	// VR_Test_Check(c.health == h2, "nothing during it");
 	qc::VR_Test_Check (float (E (c)->health == h2), qstr::nothing_during_it);
 	// };
@@ -656,7 +657,7 @@ float MG3_CT_Zone (Ent c, glm::vec3 at)
 	a = at + (G->v_forward * 300.0f);
 	b = at - (G->v_forward * 64.0f);
 	// float f = hitmodel_segment(c, a, b, 0, HITCLASS_GUNS);
-	f = bi::hitmodel_segment (c, a, b, 0.0f, G->cVR_OffHand);
+	f = bi::hitmodel_segment (c, a, b, 0.0f, qk::HITCLASS_GUNS);
 	// if(f < 0) return -2;
 	if (f < 0.0f)
 	{
@@ -686,10 +687,10 @@ void MG3_CT_AfterFit (Ent c, Ent p)
 		// float h = c.health;
 		h = E (c)->health;
 		// MG3_CT_Hit(c, p, 100, TRUE);
-		qc::MG3_CT_Hit (c, p, 100.0f, G->TRUE_);
+		qc::MG3_CT_Hit (c, p, 100.0f, 1.0f);
 		// float bn = (MG3_Campaign() && (serverflags & MG3_SF_BN_ACTIVE)) ? 0.8 : 1;
 		t0 = qc::MG3_Campaign ();
-		if (t0 && (float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_))
+		if (t0 && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE))
 		{
 			ternary = 0.800000012f;
 		}
@@ -802,7 +803,7 @@ void MG3_CT_FightStep (Ent p)
 		}
 		if (t0 || t1)
 		{
-			qc::VR_Test_Check (G->cVR_OffHand, qstr::he_is_gone);
+			qc::VR_Test_Check (0.0f, qstr::he_is_gone);
 			qc::MG3_CT_Total ();
 			return;
 		}
@@ -819,7 +820,7 @@ void MG3_CT_FightStep (Ent p)
 				             float (E (c)->think == G->SUB_Null),
 				             E (c)->mg3_chthon_immune,
 				             E (c)->frame);
-				qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+				qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 				// MG3_CT_Total();
 				qc::MG3_CT_Total ();
 				// return;
@@ -968,7 +969,7 @@ void MG3_CT_FightStep (Ent p)
 			if ((G->time - G->mg3ct_waited) > 30.0f)
 			{
 				// VR_Test_Check(FALSE, "no trigger_boss_teleport in 30 s (the countdown)");
-				qc::VR_Test_Check (G->cVR_OffHand, qstr::no_trigger_boss_teleport_in_30);
+				qc::VR_Test_Check (0.0f, qstr::no_trigger_boss_teleport_in_30);
 				// MG3_CT_Total();
 				qc::MG3_CT_Total ();
 				// return;
@@ -1063,7 +1064,7 @@ void MG3_CT_FightStep (Ent p)
 		// c.health = 10;
 		Ent (c).set (&qfields::health, 10.0f);
 		// MG3_CT_Hit(c, p, 50, TRUE);
-		qc::MG3_CT_Hit (Ent (c), p, 50.0f, G->TRUE_);
+		qc::MG3_CT_Hit (Ent (c), p, 50.0f, 1.0f);
 		// VR_Test_Check(c.health <= 0 && killed_monsters == mg3ct_kills + 1 && c.frame >= MG3_CT_DEATH1 && c.frame <= MG3_CT_DEATH9,
 		t0 = E (c)->health <= 0.0f;
 		if (QI (t0))
@@ -1073,9 +1074,9 @@ void MG3_CT_FightStep (Ent p)
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = E (c)->frame >= G->VR_MELEE_RIBS_;
+			t1 = E (c)->frame >= 48.0f;
 		}
-		t0 = (t0 && t1) && E (c)->frame <= G->AR_NAV_NEAR_;
+		t0 = (t0 && t1) && E (c)->frame <= 56.0f;
 		// sprintf("killed: counted once (%g/%g), sinking", killed_monsters, total_monsters));
 		bi::sprintf (qstr::killed_counted_once_g_g_sinking, G->killed_monsters, G->total_monsters);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -1177,7 +1178,7 @@ void MG3_CT_FightStep (Ent p)
 		// mg3ct_c.health = 10;
 		G->mg3ct_c.set (&qfields::health, 10.0f);
 		// MG3_CT_Hit(mg3ct_c, p, 50, TRUE);
-		qc::MG3_CT_Hit (G->mg3ct_c, p, 50.0f, G->TRUE_);
+		qc::MG3_CT_Hit (G->mg3ct_c, p, 50.0f, 1.0f);
 		// mg3ct_step = 23; mg3ct_next = time + 1.5;
 		G->mg3ct_step = 23.0f;
 		G->mg3ct_next = G->time + 1.5f;
@@ -1272,7 +1273,7 @@ void MG3_CT_AnywhereStep (Ent p)
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = (float)((int)E (c)->spawnflags & (int)G->VR_ATT_DAGGER_);
+			t1 = (float)((int)E (c)->spawnflags & 2);
 		}
 		// "the spawner's Chthon: killable, not the map's");
 		qc::VR_Test_Check (float (t0 && t1), qstr::the_spawner_s_chthon_killable_not);
@@ -1311,7 +1312,7 @@ void MG3_CT_AnywhereStep (Ent p)
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = E (c)->frame < G->QVR_PARTICLE_PRESET_CONTACTSPARKS_;
+			t1 = E (c)->frame < 17.0f;
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -1322,7 +1323,7 @@ void MG3_CT_AnywhereStep (Ent p)
 		// float h = c.health;
 		h = E (c)->health;
 		// MG3_CT_Hit(c, p, 100, TRUE);
-		qc::MG3_CT_Hit (Ent (c), p, 100.0f, G->TRUE_);
+		qc::MG3_CT_Hit (Ent (c), p, 100.0f, 1.0f);
 		// VR_Test_Check(c.health == h, "nothing while he rises");
 		qc::VR_Test_Check (float (E (c)->health == h), qstr::nothing_while_he_rises);
 		// mg3ct_sph = mg3_chthon_spheres;
@@ -1364,7 +1365,7 @@ void MG3_CT_MapStep (Ent p)
 		t0 = QF (c) && t0;
 		if (QI (t0))
 		{
-			t1 = (float)((int)E (c)->spawnflags & (int)G->VR_ATT_DAGGER_);
+			t1 = (float)((int)E (c)->spawnflags & (int)qk::MG3_CHTHON_KILLABLE);
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -1575,13 +1576,13 @@ void MG3_ChthonTestFrame ()
 				// if(mg3ct_bn) serverflags = serverflags | MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED;
 				if (G->mg3ct_bn != 0.0f)
 				{
-					G->serverflags = (float)((int)(float)((int)G->serverflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) |
-					                         (int)G->VR_HANDGUARD_MAIN_);
+					G->serverflags = (float)((int)(float)((int)G->serverflags | (int)qk::MG3_SF_BN_ACTIVE) |
+					                         (int)qk::MG3_SF_BN_DISCOVERED);
 				}
 				// mg3ct_fades = mg3_chthon_fades;
 				G->mg3ct_fades = G->mg3_chthon_fades;
 				// pl.flags = pl.flags | FL_GODMODE;
-				Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+				Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)qk::FL_GODMODE));
 				// mg3ct_step = mg3ct_map ? 30 : 1;
 				if (G->mg3ct_map != 0.0f)
 				{

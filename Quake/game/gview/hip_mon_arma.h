@@ -21,25 +21,11 @@ struct qgv_hip_mon_arma
 	game::Ent trace_ent; // 78
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	int _81[535];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[3];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[4];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _81[552];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[3];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[47];
+	int _634[51];
 	float skill; // 685
-	int _686[222];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[536];
+	int _686[759];
 	float cvarh_skill; // 1445
 	int _1446[3396];
 	float RUN_STRAIGHT_; // 4842

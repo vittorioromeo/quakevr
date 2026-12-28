@@ -14,42 +14,13 @@ struct qgv_ad_ad_mon_xmas_raindeer
 	float time; // 31
 	int _32[33];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[15];
-	float CONTENT_WATER_; // 650
-	int _651[24];
-	float SVC_TEMPENTITY_; // 675
-	int _676[16];
-	float VR_MELEE_JUMP_; // 692
-	int _693[3545];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[2167];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[11188];
-	float VR_TD_FROM_; // 17595
-	int _17596[6302];
+	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[781];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[65];
-	float ad_SPEED_ARMYROCKPROJ; // 24746
-	int _24747[202];
+	int _23899[1050];
 	int ad_MODEL_PROJ_RAIND; // 24949
-	int _24950[148];
-	float ad_CG_XMAS; // 25098
-	int _25099[78];
-	float ad_CT_MONRAINDEER; // 25177
-	int _25178[65];
-	float ad_CT_PROJ_RAINDEER; // 25243
-	int _25244[1371];
+	int _24950[1665];
 	game::Fn ad_RaindeerCheckAttack; // 26615
 	int _26616[8030];
 	game::Fn ad_raind_idlefeet1; // 34646

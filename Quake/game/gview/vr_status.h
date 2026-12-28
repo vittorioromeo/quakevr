@@ -10,12 +10,7 @@ struct qgv_vr_status
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[3141];
+	int _32[3730];
 	float cvarh_vr_wounds_wet_time; // 3762
 	int _3763[12109];
 	float vr_liquid_type; // 15872

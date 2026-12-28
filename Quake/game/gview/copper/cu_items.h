@@ -14,47 +14,14 @@ struct qgv_copper_cu_items
 	float time; // 31
 	int _32[6];
 	float serverflags; // 38
-	int _39[577];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[3];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[8];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[3];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[25];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[22];
-	float IID_NAILS_; // 695
-	int _696[212];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[5571];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[4];
-	float VR_SLAP_RADIAL_; // 6485
-	int _6486[41239];
+	int _39[47686];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	int _47727[11];
 	float cu_ammo_total; // 47738
 	int _47739[1];
 	float cu_num_rockets; // 47740
-	int _47741[107];
-	float cu_IT_WEAPONS; // 47848
-	int _47849[89];
+	int _47741[197];
 	game::Fn cu_SUB_Remove; // 47938
 	int _47939[119];
 	game::Fn cu_ItemFall; // 48058

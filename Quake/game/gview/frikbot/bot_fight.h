@@ -25,35 +25,9 @@ struct qgv_frikbot_bot_fight
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[6];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[60];
-	float IID_LAVA_NAILS_; // 700
-	int _701[11];
-	float VR_MELEE_RIBS_; // 712
-	int _713[11];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[183];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[1049];
+	int _634[1324];
 	float cvarh_vr_bot_aim_error; // 1958
 	float cvarh_vr_bot_dual_wield; // 1959
 	int _1960[5];
@@ -70,33 +44,15 @@ struct qgv_frikbot_bot_fight
 	int _3126[2095];
 	glm::vec3 vr_parry_butt; // 5221
 	glm::vec3 vr_parry_end; // 5224
-	int _5227[14];
-	float VR_PARRY_ROCK_; // 5241
-	int _5242[268];
+	int _5227[283];
 	game::Fn BackpackTouch; // 5510
-	int _5511[961];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[3];
-	float VR_MELEE_WRIST_POMMEL_; // 6476
-	float VR_MELEE_POMMEL_RUN_; // 6477
-	int _6478[2];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[3];
-	float VR_MELEE_POMMEL_SWORD_; // 6484
-	int _6485[5];
-	float VR_BASH_TRAVEL_; // 6490
-	float VR_BASH_GAP_; // 6491
-	int _6492[1900];
-	float vr_reload_out_hand_most; // 8392
-	int _8393[5826];
+	int _5511[8708];
 	game::Fn wpnthrow_handtouch; // 14219
 	int _14220[9346];
 	float waypoint_mode; // 23566
 	int _23567[13];
 	game::Ent player_head; // 23580
-	int _23581[149];
-	float BOT_PARRY_NEAR_; // 23730
-	int _23731[8];
+	int _23581[158];
 	glm::vec3 vr_botfist; // 23739
 	glm::vec3 vr_botfistdir; // 23742
 };

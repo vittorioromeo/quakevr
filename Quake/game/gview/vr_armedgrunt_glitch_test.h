@@ -14,21 +14,9 @@ struct qgv_vr_armedgrunt_glitch_test
 	glm::vec3 v_forward; // 59
 	int _62[9];
 	glm::vec3 trace_endpos; // 71
-	int _74[543];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[4];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[40];
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[19];
-	float IID_CELLS_; // 697
-	int _698[744];
+	int _634[808];
 	float cvarh_scratch2; // 1442
 	float cvarh_scratch3; // 1443
 	int _1444[9];

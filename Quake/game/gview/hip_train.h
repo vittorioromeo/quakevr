@@ -11,13 +11,7 @@ struct qgv_hip_train
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[586];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[16];
-	float AID_PLASMA_; // 636
-	int _637[43];
+	int _31[649];
 	game::Str string_null; // 680
 	int _681[11271];
 	game::Fn train_blocked; // 11952

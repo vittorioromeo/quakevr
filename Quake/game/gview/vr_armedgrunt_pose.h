@@ -22,27 +22,9 @@ struct qgv_vr_armedgrunt_pose
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[1];
-	float IID_WETSUIT_; // 639
-	int _640[53];
-	float MGP_POISE_; // 693
-	int _694[421];
+	int _634[481];
 	glm::vec3 vr_agk_k_rp; // 1115
 	glm::vec3 vr_agk_k_rr; // 1118
 	glm::vec3 vr_agk_k_lp; // 1121
@@ -101,18 +83,12 @@ struct qgv_vr_armedgrunt_pose
 	game::Ent vr_drp_w; // 4564
 	int _4565[23];
 	float vr_agpar_mw; // 4588
-	int _4589[1891];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[8188];
-	glm::vec3 VR_SAW_EXHAUST_; // 14669
-	int _14672[2089];
+	int _4589[12172];
 	game::Ent vr_as_subject; // 16761
 	int _16762[2206];
 	float vr_hk_shot_from; // 18968
 	glm::vec3 vr_hk_shot_org; // 18969
-	int _18972[4758];
-	float BOT_PARRY_NEAR_; // 23730
-	int _23731[12879];
+	int _18972[17638];
 	float vr_am_kind; // 36610
 	int _36611[19];
 	float vr_am_f_run; // 36630
@@ -132,27 +108,9 @@ struct qgv_vr_armedgrunt_pose
 	glm::vec3 vr_am_grip_r; // 36678
 	int _36681[3];
 	glm::vec3 vr_am_gun_fw; // 36684
-	int _36687[95];
-	float VR_AG_CODE_SHADOWAXE_; // 36782
-	float VR_AG_CODE_WIDOWMAKER_; // 36783
-	float VR_AG_CODE_PLASMAGUN_; // 36784
-	int _36785[11];
+	int _36687[109];
 	float vr_agp_lod_dt; // 36796
-	int _36797[207];
-	glm::vec3 VR_AGP_SHOULDER_R_; // 37004
-	glm::vec3 VR_AGP_SHOULDER_L_; // 37007
-	glm::vec3 VR_AGP_GUARD_R_; // 37010
-	glm::vec3 VR_AGP_GUARD_L_; // 37013
-	glm::vec3 VR_AGP_READY_; // 37016
-	glm::vec3 VR_AGP_READY_FW_; // 37019
-	glm::vec3 VR_AGP_FREE_L_; // 37022
-	glm::vec3 VR_AGP_SAW_READY_; // 37025
-	glm::vec3 VR_AGP_SAW_FW_; // 37028
-	glm::vec3 VR_AGP_CARRY_R_; // 37031
-	glm::vec3 VR_AGP_CARRY_R_FW_; // 37034
-	glm::vec3 VR_AGP_PORT_; // 37037
-	glm::vec3 VR_AGP_PORT_FW_; // 37040
-	int _37043[41];
+	int _36797[287];
 	float vr_agp_gunpose; // 37084
 	float vr_agp_wr; // 37085
 	glm::vec3 vr_agp_v; // 37086
@@ -209,21 +167,16 @@ struct qgv_vr_armedgrunt_pose
 	glm::vec3 vr_agp_kc; // 37203
 	glm::vec3 vr_agp_ke; // 37206
 	glm::vec3 vr_agp_kefw; // 37209
-	int _37212[4];
-	glm::vec3 VR_AGP_POLE_READY_; // 37216
-	int _37219[1];
+	int _37212[8];
 	glm::vec3 vr_agp_sawat; // 37220
 	glm::vec3 vr_agp_sawfw; // 37223
-	int _37226[6];
-	glm::vec3 VR_AGP_READY_L_FW_; // 37232
+	int _37226[9];
 	glm::vec3 vr_agp_fwl; // 37235
 	glm::vec3 vr_agp_upl; // 37238
 	int _37241[6];
 	glm::vec3 vr_agp_sfw; // 37247
 	glm::vec3 vr_agp_sup; // 37250
-	int _37253[1];
-	glm::vec3 VR_AGP_SAW_RDY_FW_; // 37254
-	int _37257[6];
+	int _37253[10];
 	glm::vec3 vr_agp_gunat; // 37263
 	int _37266[2];
 	float vr_agp_onehand; // 37268
@@ -239,8 +192,7 @@ struct qgv_vr_armedgrunt_pose
 	glm::vec3 vr_agp_shpole; // 37293
 	glm::vec3 vr_agp_shturn; // 37296
 	float vr_agp_shstretch; // 37299
-	glm::vec3 VR_AGP_WAIST_; // 37300
-	int _37303[2];
+	int _37300[5];
 	glm::vec3 vr_agp_trq; // 37305
 	glm::vec3 vr_agp_trc; // 37308
 	glm::vec3 vr_agp_trs; // 37311

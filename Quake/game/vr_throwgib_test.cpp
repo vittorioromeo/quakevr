@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_ad.h"
@@ -87,7 +88,7 @@ float VR_TG_Flags ()
 	// float() VR_TG_Flags = { return (vr_et_case == 1) ? VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) : 0; };
 	if (G->vr_et_case == 1.0f)
 	{
-		t0 = qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
+		t0 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 		ternary = t0;
 		return ternary;
 	}
@@ -101,7 +102,7 @@ void VR_TG_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TG_Begin);
 	// VR_Test_BeginFlags("throwgib", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::throwgib, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::throwgib, qk::VR_TEST_LOUD);
 	// cvar_set("vr_knockdown", "0");
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	// cvar_set("vr_hit_stagger", "0");
@@ -151,8 +152,8 @@ float VR_TG_KillSpeed (Ent m, float xWid)
 		v0 = v0 - v1;
 		// '0 0 0', FALSE, TRUE, WeaponIdToThrowDamage(xWid));
 		F (OFS_RETURN) = qc::WeaponIdToThrowDamage (xWid);
-		F (54559) = G->cVR_OffHand;
-		F (54562) = G->TRUE_;
+		F (54559) = 0.0f;
+		F (54562) = 1.0f;
 		F (54605) = F (OFS_RETURN);
 		inf = QCALLI (qc::CreateThrownWeapon,
 		              p,
@@ -309,11 +310,11 @@ void VR_TG_Frame ()
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// if(t > VR_ET_GIVEUP)
-	if (t > G->MOVETYPE_BOUNCE_)
+	if (t > qk::VR_ET_GIVEUP)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
 		bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// p.super_damage_finished = 0;
 		Ent (p).set (&qfields::super_damage_finished, 0.0f);
 		// cvar_set("vr_embed", "1");
@@ -324,7 +325,7 @@ void VR_TG_Frame ()
 		return;
 	}
 	// if(vr_et_case >= VR_TG_CASES)
-	if (G->vr_et_case >= G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (G->vr_et_case >= qk::VR_TG_CASES)
 	{
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict ();
@@ -446,12 +447,12 @@ void VR_TG_Frame ()
 		{
 			ternary_77513 = go;
 		}
-		G->vr_et_w = qc::VR_ET_ThrowSword (game::self (), 13.0f, v0, go, ternary_77513, G->TRUE_);
+		G->vr_et_w = qc::VR_ET_ThrowSword (game::self (), 13.0f, v0, go, ternary_77513, 1.0f);
 		// vr_et_flags = 0;
 		G->vr_et_flags = 0.0f;
 		// vr_et_w.velocity = go * (VR_TG_SPEED * VRMetersToUnits());
 		F (OFS_RETURN) = qc::VRMetersToUnits ();
-		v0 = go * (G->VR_MELEE_JUMP_ * F (OFS_RETURN));
+		v0 = go * (qk::VR_TG_SPEED * F (OFS_RETURN));
 		G->vr_et_w.set (&qfields::velocity, v0);
 		// vr_tg_pf = VR_Throw_PointFirst(vr_et_w, vr_et_m);
 		G->vr_tg_pf = qc::VR_Throw_PointFirst (G->vr_et_w, G->vr_et_m);
@@ -466,7 +467,7 @@ void VR_TG_Frame ()
 	if (G->vr_et_s == 1.0f)
 	{
 		// if(vr_et_case == 4 && vr_et_w.throwhit == QVR_THROWHIT_NEVER_HIT && vr_et_m.takedamage)
-		t0 = G->vr_et_case == 4.0f && E (G->vr_et_w)->throwhit == G->cVR_OffHand;
+		t0 = G->vr_et_case == 4.0f && E (G->vr_et_w)->throwhit == qk::QVR_THROWHIT_NEVER_HIT;
 		if (t0 && E (G->vr_et_m)->takedamage)
 		{
 			// setorigin(vr_et_w, vr_tg_at);
@@ -491,7 +492,7 @@ void VR_TG_Frame ()
 		t1 = t0 != 0.0f;
 		if (!QI (t1))
 		{
-			t1 = (E (G->vr_et_w)->throwhit == G->TRUE_) && (t > 0.300000012f);
+			t1 = (E (G->vr_et_w)->throwhit == qk::QVR_THROWHIT_HIT) && (t > 0.300000012f);
 		}
 		if (t0 || t1)
 		{
@@ -525,7 +526,7 @@ void VR_TG_Frame ()
 		if (G->vr_et_case != 3.0f)
 		{
 			// VR_Test_Check(vr_tg_dead, sprintf("%s at %g m/s: the throw killed it (health %g of %g)", name, VR_TG_SPEED, m.health, vr_tg_hp));
-			bi::sprintf (qstr::s_at_g_m_s_the, name, G->VR_MELEE_JUMP_, E (m)->health, G->vr_tg_hp);
+			bi::sprintf (qstr::s_at_g_m_s_the, name, qk::VR_TG_SPEED, E (m)->health, G->vr_tg_hp);
 			qc::VR_Test_Check (G->vr_tg_dead, Str (QI (F (OFS_RETURN))));
 		}
 		// if(vr_et_case <= 1)
@@ -540,7 +541,7 @@ void VR_TG_Frame ()
 			t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
-				t1 = E (w)->vr_stick_embed == G->TRUE_;
+				t1 = E (w)->vr_stick_embed == qk::AXESTICK_POINT;
 			}
 			t0 = t0 && t1;
 			// sprintf("%s: the blade still in the body (kind %g, how %g)", name, w.vr_stick_kind, w.vr_stick_embed));

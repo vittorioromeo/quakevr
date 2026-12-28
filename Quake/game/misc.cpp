@@ -1,6 +1,7 @@
 // misc.cpp -- the game code of QuakeC's misc.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -183,10 +184,10 @@ void light_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_use);
 	// if(self.spawnflags & START_OFF)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
 		// if(self.spawnflags & SWITCH_TO_FADE){ // HONEY
-		if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::SWITCH_TO_FADE) != 0.0f)
 		{
 			// self.think = light_fade_in;
 			self.set (&qfields::think, G->light_fade_in);
@@ -200,18 +201,18 @@ void light_use (Ent self)
 			bi::lightstyle (self->style, qstr::m);
 			// self.spawnflags = self.spawnflags - START_OFF;
 		}
-		self.set (&qfields::spawnflags, self->spawnflags - G->TRUE_);
+		self.set (&qfields::spawnflags, self->spawnflags - qk::START_OFF);
 		// };
 		return;
 	}
 	// if(self.spawnflags & SWITCH_TO_FLICKER) // HONEY
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::SWITCH_TO_FLICKER) != 0.0f)
 	{
 		// lightstyle(self.style, "cbaabktsdtbccbrtbklcdfbabcbacacbclkkquakeacbcbcbbklklc");
 		bi::lightstyle (self->style, qstr::cbaabktsdtbccbrtbklcdfbabcbacacbclkkquak);
 		// else if(self.spawnflags & SWITCH_TO_FADE){
 	}
-	else if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	else if ((float)((int)self->spawnflags & (int)qk::SWITCH_TO_FADE) != 0.0f)
 	{
 		// self.think = light_fade_out;
 		self.set (&qfields::think, G->light_fade_out);
@@ -225,7 +226,7 @@ void light_use (Ent self)
 		bi::lightstyle (self->style, qstr::a);
 		// self.spawnflags = self.spawnflags + START_OFF;
 	}
-	self.set (&qfields::spawnflags, self->spawnflags + G->TRUE_);
+	self.set (&qfields::spawnflags, self->spawnflags + qk::START_OFF);
 	// };
 }
 
@@ -281,7 +282,7 @@ void light (Ent self)
 		// self.use = light_use;
 		self.set (&qfields::use, G->light_use);
 		// if(self.spawnflags & START_OFF){
-		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 		{
 			// lightstyle(self.style, "a");
 			bi::lightstyle (self->style, qstr::a);
@@ -314,7 +315,7 @@ void light_fluoro (Ent self)
 		// self.use = light_use;
 		self.set (&qfields::use, G->light_use);
 		// if(self.spawnflags & START_OFF)
-		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 		{
 			// lightstyle(self.style, "a");
 			bi::lightstyle (self->style, qstr::a);
@@ -475,7 +476,7 @@ void light_flame_large_yellow (Ent self)
 	if (G->vr_spawn_live != 0.0f)
 	{
 		// VR_FlameProp_Setup(2, TRUE); // QVR: made by the toolgun: a prop (vr_walltorch.qc)
-		qc::VR_FlameProp_Setup (self, 2.0f, G->TRUE_);
+		qc::VR_FlameProp_Setup (self, 2.0f, 1.0f);
 		// return;
 		return;
 	}
@@ -504,7 +505,7 @@ void light_flame_small_yellow (Ent self)
 	if (G->vr_spawn_live != 0.0f)
 	{
 		// VR_FlameProp_Setup(1, TRUE); // QVR: made by the toolgun: a prop (vr_walltorch.qc)
-		qc::VR_FlameProp_Setup (self, 1.0f, G->TRUE_);
+		qc::VR_FlameProp_Setup (self, 1.0f, 1.0f);
 		// return;
 		return;
 	}
@@ -533,7 +534,7 @@ void light_flame_small_white (Ent self)
 	if (G->vr_spawn_live != 0.0f)
 	{
 		// VR_FlameProp_Setup(1, TRUE); // QVR: made by the toolgun: a prop (vr_walltorch.qc)
-		qc::VR_FlameProp_Setup (self, 1.0f, G->TRUE_);
+		qc::VR_FlameProp_Setup (self, 1.0f, 1.0f);
 		// return;
 		return;
 	}
@@ -582,9 +583,9 @@ void fire_fly (Ent self)
 	// fireball = spawn();
 	fireball = bi::spawn ().ofs ();
 	// fireball.solid = SOLID_TRIGGER;
-	Ent (fireball).set (&qfields::solid, G->TRUE_);
+	Ent (fireball).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// fireball.movetype = MOVETYPE_TOSS;
-	Ent (fireball).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (fireball).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// fireball.velocity = '0 0 1000';
 	Ent (fireball).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 1000.0f));
 	// fireball.velocity_x = (random() * 100) - 50;
@@ -652,7 +653,7 @@ void barrel_explode ()
 	// T_RadiusDamage(self, self, 160, world);
 	qc::T_RadiusDamage (G->self, G->self, 160.0f, G->world);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);
@@ -678,7 +679,7 @@ void VR_Explobox_Impact (float xSpeed)
 	t0 = (threshold <= 0.0f) || t1;
 	if (!QI (t0))
 	{
-		t1 = E (G->self)->takedamage == G->cVR_OffHand;
+		t1 = E (G->self)->takedamage == qk::DAMAGE_NO;
 	}
 	if ((t0 || t1) || E (G->self)->health <= 0.0f)
 	{
@@ -734,7 +735,7 @@ void misc_explobox (Ent self)
 	const FnFrame frame (fnum::misc_explobox);
 	float oldz;
 	// self.solid = SOLID_BBOX;
-	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// precache_model("maps/b_explob.bsp");
@@ -748,7 +749,7 @@ void misc_explobox (Ent self)
 	// self.th_die = barrel_explode;
 	self.set (&qfields::th_die, G->barrel_explode);
 	// self.takedamage = DAMAGE_AIM;
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.vr_blocksight = 1; // VR: monsters don't see through it (vr_crate_sight, vr_crates.qc)
 	self.set (&qfields::vr_blocksight, 1.0f);
 	// self.origin_z = self.origin_z + 2;
@@ -784,7 +785,7 @@ void misc_explobox2 (Ent self)
 	const FnFrame frame (fnum::misc_explobox2);
 	float oldz;
 	// self.solid = SOLID_BBOX;
-	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// precache_model2("maps/b_exbox2.bsp");
@@ -798,7 +799,7 @@ void misc_explobox2 (Ent self)
 	// self.th_die = barrel_explode;
 	self.set (&qfields::th_die, G->barrel_explode);
 	// self.takedamage = DAMAGE_AIM;
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.vr_blocksight = 1; // VR: monsters don't see through it (vr_crate_sight, vr_crates.qc)
 	self.set (&qfields::vr_blocksight, 1.0f);
 	// self.origin_z = self.origin_z + 2;
@@ -841,7 +842,7 @@ void spikeshooter_use ()
 	if (!QI (t0))
 	{
 		// (self.spawnflags & SPAWNFLAG_SUPERSPIKE) ||
-		t1 = (float)((int)self->spawnflags & (int)G->TRUE_);
+		t1 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SUPERSPIKE);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
@@ -852,13 +853,13 @@ void spikeshooter_use ()
 	if (t0 || t1)
 	{
 		// sound(self, CHAN_VOICE, "weapons/spike2.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::weapons_spike2_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_spike2_wav, 1.0f, qk::ATTN_NORM);
 		// newmis = launch_spike (self.origin, self.movedir);
 		newmis = qc::launch_spike (self->origin, self->movedir).ofs ();
 		// newmis.velocity = self.movedir * 500;
 		Ent (newmis).set (&qfields::velocity, self->movedir * 500.0f);
 		// if(self.spawnflags & SPAWNFLAG_SUPERSPIKE)
-		if (!((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f))
+		if (!((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SUPERSPIKE) != 0.0f))
 		{
 			return;
 		}
@@ -871,10 +872,10 @@ void spikeshooter_use ()
 	if (kind == 1.0f)
 	{
 		// if(!(self.spawnflags & SPAWNFLAG_SILENT))
-		if (!QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
+		if (!QI ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SILENT)))
 		{
 			// sound(self, CHAN_VOICE, "enforcer/enfire.wav", 1, ATTN_NORM);
-			qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::enforcer_enfire_wav, 1.0f, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_enfire_wav, 1.0f, qk::ATTN_NORM);
 		}
 		// newmis = LaunchLaser (self.origin, self.movedir);
 		// Keep trap timing independent of the Enforcer rifle.
@@ -896,17 +897,17 @@ void spikeshooter_use ()
 	if (kind == 3.0f)
 	{
 		// if(!(self.spawnflags & SPAWNFLAG_SILENT))
-		if (!QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
+		if (!QI ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SILENT)))
 		{
 			// sound(self, CHAN_VOICE, "misc/spike.wav", 1, ATTN_NORM);
-			qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::misc_spike_wav, 1.0f, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_VOICE, qstr::misc_spike_wav, 1.0f, qk::ATTN_NORM);
 		}
 		// lavaball = spawn();
 		lavaball = bi::spawn ().ofs ();
 		// lavaball.movetype = MOVETYPE_FLYMISSILE;
-		Ent (lavaball).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+		Ent (lavaball).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 		// lavaball.solid = SOLID_BBOX;
-		Ent (lavaball).set (&qfields::solid, G->VR_ATT_DAGGER_);
+		Ent (lavaball).set (&qfields::solid, qk::SOLID_BBOX);
 		// lavaball.classname = "lavaball";
 		Ent (lavaball).set (&qfields::classname, qstr::lavaball);
 		// lavaball.velocity = self.movedir * 300;
@@ -937,10 +938,10 @@ void spikeshooter_use ()
 	if (kind == 4.0f)
 	{
 		// if(!(self.spawnflags & SPAWNFLAG_SILENT))
-		if (!QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
+		if (!QI ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SILENT)))
 		{
 			// sound(self, CHAN_VOICE, "weapons/sgun1.wav", 1, ATTN_NORM);
-			qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::weapons_sgun1_wav, 1.0f, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_sgun1_wav, 1.0f, qk::ATTN_NORM);
 		}
 		// newmis = VR_LaunchRocket(self, self.origin + self.movedir*8, self.movedir);
 		newmis = qc::VR_LaunchRocket (G->self, self->origin + (self->movedir * 8.0f), self->movedir).ofs ();
@@ -951,20 +952,20 @@ void spikeshooter_use ()
 	if (kind == 5.0f)
 	{
 		// sound(self, CHAN_VOICE, "weapons/spike2.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::weapons_spike2_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_spike2_wav, 1.0f, qk::ATTN_NORM);
 		// newmis = launch_lava_spike (self.origin, self.movedir);
 		newmis = qc::launch_lava_spike (self, self->origin, self->movedir).ofs ();
 		// newmis.velocity = self.movedir * 500;
 		Ent (newmis).set (&qfields::velocity, self->movedir * 500.0f);
 		// if(self.spawnflags & SPAWNFLAG_SUPERLAVA)
-		if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SUPERLAVA) != 0.0f)
 		{
 			// newmis.touch = superlavaspike_touch;
 			Ent (newmis).set (&qfields::touch, G->superlavaspike_touch);
 			// else if((self.spawnflags & SPAWNFLAG_LAVASKILL) && (skill > 1))
 			return;
 		}
-		t0 = (float)((int)self->spawnflags & (int)G->VR_HANDGUARD_MAIN_);
+		t0 = (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_LAVASKILL);
 		if (!(t0 && (G->skill > 1.0f)))
 		{
 			return;
@@ -975,17 +976,17 @@ void spikeshooter_use ()
 		return;
 	}
 	// if(!(self.spawnflags & SPAWNFLAG_SILENT))
-	if (!QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SILENT)))
 	{
 		// sound(self, CHAN_VOICE, "weapons/spike2.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::weapons_spike2_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_spike2_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// newmis = launch_spike (self.origin, self.movedir);
 	newmis = qc::launch_spike (self->origin, self->movedir).ofs ();
 	// newmis.velocity = self.movedir * 500;
 	Ent (newmis).set (&qfields::velocity, self->movedir * 500.0f);
 	// if(self.spawnflags & SPAWNFLAG_SUPERSPIKE)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_SUPERSPIKE) != 0.0f)
 	{
 		// newmis.touch = superspike_touch;
 		Ent (newmis).set (&qfields::touch, G->superspike_touch);
@@ -1021,7 +1022,7 @@ float spikeshooter_kind (Ent e)
 	t0 = QCPP_SEQ (G->mapname, qstr::e2m3) || t1;
 	if (!QI (t0))
 	{
-		t1 = (float)((int)E (e)->spawnflags & (int)G->TRUE_);
+		t1 = (float)((int)E (e)->spawnflags & (int)qk::SPAWNFLAG_SUPERSPIKE);
 	}
 	if ((t0 || t1) || !E (e)->spawnflags)
 	{
@@ -1029,26 +1030,26 @@ float spikeshooter_kind (Ent e)
 		return 0.0f;
 	}
 	// if(e.spawnflags & SPAWNFLAG_LASER)
-	if ((float)((int)E (e)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (e)->spawnflags & (int)qk::SPAWNFLAG_LASER) != 0.0f)
 	{
 		// return 1;
 		return 1.0f;
 	}
 	// if((e.spawnflags & SPAWNFLAG_FIREBALL) && vr_have_fireball)
-	t0 = (float)((int)E (e)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	t0 = (float)((int)E (e)->spawnflags & (int)qk::SPAWNFLAG_FIREBALL);
 	if (t0 && G->vr_have_fireball)
 	{
 		// return 2;
 		return 2.0f;
 	}
 	// if(e.spawnflags & SPAWNFLAG_LAVABALL)
-	if ((float)((int)E (e)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (e)->spawnflags & (int)qk::SPAWNFLAG_LAVABALL) != 0.0f)
 	{
 		// return 3;
 		return 3.0f;
 	}
 	// if(e.spawnflags & SPAWNFLAG_ROCKET)
-	if ((float)((int)E (e)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (e)->spawnflags & (int)qk::SPAWNFLAG_ROCKET) != 0.0f)
 	{
 		// return 4;
 		return 4.0f;
@@ -1277,7 +1278,7 @@ void make_bubbles (Ent self)
 	// setorigin(bubble, self.origin);
 	bi::setorigin (Ent (bubble), self->origin);
 	// bubble.movetype = MOVETYPE_NOCLIP;
-	Ent (bubble).set (&qfields::movetype, G->FL_CLIENT_);
+	Ent (bubble).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// bubble.solid = SOLID_NOT;
 	Ent (bubble).set (&qfields::solid, 0.0f);
 	// bubble.velocity = '0 0 0';
@@ -1325,7 +1326,7 @@ void bubble_split (Ent self)
 	// setorigin(bubble, self.origin);
 	bi::setorigin (Ent (bubble), self->origin);
 	// bubble.movetype = MOVETYPE_NOCLIP;
-	Ent (bubble).set (&qfields::movetype, G->FL_CLIENT_);
+	Ent (bubble).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// bubble.solid = SOLID_NOT;
 	Ent (bubble).set (&qfields::solid, 0.0f);
 	// bubble.velocity = self.velocity;
@@ -1386,13 +1387,13 @@ void bubble_bob (Ent self)
 	// rnd1 = pointcontents(self.origin);
 	rnd1 = bi::pointcontents (self->origin);
 	// if(rnd1 == CONTENT_SOLID)
-	if (rnd1 == G->CONTENT_SOLID_)
+	if (rnd1 == qk::CONTENT_SOLID)
 	{
 		// remove(self);
 		bi::remove (self);
 		// else if(rnd1 == CONTENT_EMPTY)
 	}
-	else if (rnd1 == G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	else if (rnd1 == qk::CONTENT_EMPTY)
 	{
 		// if(self.cnt < 16)
 		if (self->cnt < 16.0f)
@@ -1535,9 +1536,9 @@ void func_wall (Ent self)
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.movetype = MOVETYPE_PUSH;    // so it doesn't get pushed by anything
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.use = func_wall_use;
 	self.set (&qfields::use, G->func_wall_use);
 	// VR_PrecacheOwnModel(); // VR: an external brush model (vrfiringrange's second row of monster buttons)
@@ -1585,9 +1586,9 @@ void func_episodegate (Ent self)
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.movetype = MOVETYPE_PUSH;    // so it doesn't get pushed by anything
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.use = func_wall_use;
 	self.set (&qfields::use, G->func_wall_use);
 	// setmodel(self, self.model);
@@ -1612,9 +1613,9 @@ void func_bossgate (Ent self)
 	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.movetype = MOVETYPE_PUSH;    // so it doesn't get pushed by anything
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.use = func_wall_use;
 	self.set (&qfields::use, G->func_wall_use);
 	// setmodel(self, self.model);
@@ -1632,7 +1633,7 @@ void ambient_suck_wind (Ent self)
 	// precache_sound("ambience/suck1.wav");
 	bi::precache_sound (qstr::ambience_suck1_wav);
 	// ambientsound(self.origin, "ambience/suck1.wav", 1, ATTN_IDLE);
-	bi::ambientsound (self->origin, qstr::ambience_suck1_wav, 1.0f, G->VR_ATT_DAGGER_);
+	bi::ambientsound (self->origin, qstr::ambience_suck1_wav, 1.0f, qk::ATTN_IDLE);
 	// SUB_Remove();
 	qc::SUB_Remove (self);
 	// };
@@ -1774,19 +1775,19 @@ void noise_think (Ent self)
 	// self.nextthink = time + 0.5;
 	self.set (&qfields::nextthink, G->time + 0.5f);
 	// sound(self, 1, "enforcer/enfire.wav", 1, ATTN_NORM);
-	qc::sound (self, 1.0f, qstr::enforcer_enfire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 1.0f, qstr::enforcer_enfire_wav, 1.0f, qk::ATTN_NORM);
 	// sound(self, 2, "enforcer/enfstop.wav", 1, ATTN_NORM);
-	qc::sound (self, 2.0f, qstr::enforcer_enfstop_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 2.0f, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_NORM);
 	// sound(self, 3, "enforcer/sight1.wav", 1, ATTN_NORM);
-	qc::sound (self, 3.0f, qstr::enforcer_sight1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 3.0f, qstr::enforcer_sight1_wav, 1.0f, qk::ATTN_NORM);
 	// sound(self, 4, "enforcer/sight2.wav", 1, ATTN_NORM);
-	qc::sound (self, 4.0f, qstr::enforcer_sight2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 4.0f, qstr::enforcer_sight2_wav, 1.0f, qk::ATTN_NORM);
 	// sound(self, 5, "enforcer/sight3.wav", 1, ATTN_NORM);
-	qc::sound (self, 5.0f, qstr::enforcer_sight3_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 5.0f, qstr::enforcer_sight3_wav, 1.0f, qk::ATTN_NORM);
 	// sound(self, 6, "enforcer/sight4.wav", 1, ATTN_NORM);
-	qc::sound (self, 6.0f, qstr::enforcer_sight4_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 6.0f, qstr::enforcer_sight4_wav, 1.0f, qk::ATTN_NORM);
 	// sound(self, 7, "enforcer/pain1.wav", 1, ATTN_NORM);
-	qc::sound (self, 7.0f, qstr::enforcer_pain1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, 7.0f, qstr::enforcer_pain1_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 

@@ -15,30 +15,7 @@ struct qgv_ad_ad_world
 	int _32[4];
 	float coop; // 36
 	float teamplay; // 37
-	int _38[578];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[5];
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[10];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[65];
-	float IID_ANTIGRAV_; // 704
-	int _705[9];
-	float MG3_BASE_HEALTH_; // 714
-	float ad_BMODTYPE_BRICK2; // 715
-	float VR_DUMMY_TYPES_; // 716
-	float MG3_DEMON_DEATH9_; // 717
-	int _718[1];
-	float ad_BMODTYPE_BRICK6; // 719
-	float AR_NAV_NEAR_; // 720
-	float ad_BMODTYPE_BRICK8; // 721
-	float ad_CLIENT_CKEYSKIN4; // 722
-	int _723[23174];
+	int _38[23859];
 	float ad_framecount; // 23897
 	float ad_skill; // 23898
 	int _23899[1];
@@ -85,13 +62,7 @@ struct qgv_ad_ad_world
 	float ad_mod_version; // 24109
 	float ad_mod_patch; // 24110
 	float ad_mod_beta; // 24111
-	int _24112[566];
-	float ad_DEF_GRAVITY; // 24678
-	int _24679[115];
-	glm::vec3 ad_DAMAGE_PGPLAYER; // 24794
-	int _24797[9];
-	glm::vec3 ad_DAMAGE_BLEEDING; // 24806
-	int _24809[15];
+	int _24112[712];
 	int ad_SOUND_EMPTY; // 24824
 	int ad_MODEL_EMPTY; // 24825
 	int ad_MODEL_BROKEN; // 24826

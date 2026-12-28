@@ -1,6 +1,7 @@
 // cu_t_void.cpp -- the game code of QuakeC's copper/cu_t_void.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu_t.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -148,14 +149,14 @@ void cu_void_unplunge (Ent cu_e)
 	float t0;
 	// cu_e.cu_customflags &~= cu_CFL_PLUNGE;
 	t0 = E (cu_e)->cu_customflags;
-	t0 = t0 - (float)((int)t0 & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = t0 - (float)((int)t0 & (int)qk::cu_CFL_PLUNGE);
 	cu_e.set (&qfields::cu_customflags, t0);
 	// cu_e.takedamage = cu_DAMAGE_AIM;
-	cu_e.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	cu_e.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// cu_e.solid = cu_SOLID_SLIDEBOX;
 	cu_e.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if (cu_e.movetype != cu_MOVETYPE_NOCLIP)
-	if (E (cu_e)->movetype != G->FL_CLIENT_)
+	if (E (cu_e)->movetype != qk::MOVETYPE_NOCLIP)
 	{
 		// cu_e.movetype = cu_MOVETYPE_WALK;
 		cu_e.set (&qfields::movetype, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -199,18 +200,18 @@ float cu_void_salvation (Ent cu_me, Ent cu_o)
 	if (E (cu_me)->dmg > 0.0f)
 	{
 		// cu_T_Damage(cu_o, cu_me, cu_me, cu_me.dmg, cu_DMGTYPE_FALLING);
-		qc::cu_T_Damage (cu_o, cu_me, cu_me, E (cu_me)->dmg, G->VR_HANDGUARD_MAIN_);
+		qc::cu_T_Damage (cu_o, cu_me, cu_me, E (cu_me)->dmg, qk::cu_DMGTYPE_FALLING);
 		// cu_teleport(cu_o, cu_spot, cu_TRUE, cu_TRUE);
-		qc::cu_teleport (cu_o, Ent (cu_spot), G->TRUE_, G->TRUE_);
+		qc::cu_teleport (cu_o, Ent (cu_spot), 1.0f, 1.0f);
 		// sound (cu_o, cu_CHAN_VOICE, "player/land2.wav", 1, cu_ATTN_NORM);
-		qc::sound (cu_o, G->VR_ATT_DAGGER_, qstr::player_land2_wav, 1.0f, G->TRUE_);
+		qc::sound (cu_o, qk::CHAN_VOICE, qstr::player_land2_wav, 1.0f, qk::ATTN_NORM);
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// cu_teleport(cu_o, cu_spot, cu_TRUE, cu_TRUE);
-	qc::cu_teleport (cu_o, Ent (cu_spot), G->TRUE_, G->TRUE_);
+	qc::cu_teleport (cu_o, Ent (cu_spot), 1.0f, 1.0f);
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_t_void.qc:197
@@ -220,7 +221,7 @@ void cu_void_func_touch ()
 	const FnFrame frame (fnum::cu_void_func_touch);
 	float t0;
 	// if ( other.solid == cu_SOLID_BSP || other.solid == cu_SOLID_TRIGGER )
-	if (E (G->other)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ || E (G->other)->solid == G->TRUE_)
+	if (E (G->other)->solid == qk::SOLID_BSP || E (G->other)->solid == qk::SOLID_TRIGGER)
 	{
 		// return;
 		return;
@@ -242,7 +243,7 @@ void cu_void_func_touch ()
 		// other.model = cu_string_null;
 		G->other.set (&qfields::model, G->cu_string_null);
 		// if (!(other.cu_customflags & cu_CFL_PLUNGE))
-		if (!QI ((float)((int)E (G->other)->cu_customflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)))
+		if (!QI ((float)((int)E (G->other)->cu_customflags & (int)qk::cu_CFL_PLUNGE)))
 		{
 			// other.armorvalue = 0;
 			G->other.set (&qfields::armorvalue, 0.0f);
@@ -251,7 +252,7 @@ void cu_void_func_touch ()
 			if (!QI (t0))
 			{
 				// cu_T_Damage(other, self, self, 5000, cu_DMGTYPE_FALLING); // or just blast him now and forget about it
-				qc::cu_T_Damage (G->other, G->self, G->self, 5000.0f, G->VR_HANDGUARD_MAIN_);
+				qc::cu_T_Damage (G->other, G->self, G->self, 5000.0f, qk::cu_DMGTYPE_FALLING);
 			}
 			// return;
 			return;
@@ -268,13 +269,12 @@ void cu_void_func_touch ()
 		if (E (G->other)->takedamage != 0.0f)
 		{
 			// other.cu_customflags |= cu_CFL_PLUNGE; // set this so Killed() doesn't throw gibs
-			G->other.set (&qfields::cu_customflags,
-			              (float)((int)E (G->other)->cu_customflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+			G->other.set (&qfields::cu_customflags, (float)((int)E (G->other)->cu_customflags | (int)qk::cu_CFL_PLUNGE));
 			// if (other.enemy.classname == "player")
 			if (QCPP_SEQ (E (E (G->other)->enemy)->classname, qstr::player))
 			{
 				// cu_Killed(other,other.enemy, cu_DMGTYPE_FALLING);
-				qc::cu_Killed (G->other, Ent (QI (E (G->other)->enemy.bits ())), G->VR_HANDGUARD_MAIN_);
+				qc::cu_Killed (G->other, Ent (QI (E (G->other)->enemy.bits ())), qk::cu_DMGTYPE_FALLING);
 				// return;
 				return;
 			}
@@ -282,7 +282,7 @@ void cu_void_func_touch ()
 			if (QCPP_SEQ (E (E (G->other)->cu_oldenemy)->classname, qstr::player))
 			{
 				// cu_Killed(other,other.cu_oldenemy, cu_DMGTYPE_FALLING);
-				qc::cu_Killed (G->other, Ent (QI (E (G->other)->cu_oldenemy.bits ())), G->VR_HANDGUARD_MAIN_);
+				qc::cu_Killed (G->other, Ent (QI (E (G->other)->cu_oldenemy.bits ())), qk::cu_DMGTYPE_FALLING);
 			}
 			// return;
 			return;
@@ -300,7 +300,7 @@ void cu_void_fall_hitbottom ()
 	const FnFrame frame (fnum::cu_void_fall_hitbottom);
 	int t0, t1;
 	// self.enemy.takedamage = cu_DAMAGE_YES; // need this first for salvation damage check
-	Ent (E (G->self)->enemy).set (&qfields::takedamage, G->TRUE_);
+	Ent (E (G->self)->enemy).set (&qfields::takedamage, qk::DAMAGE_YES);
 	// if (cu_void_salvation(self.owner, self.enemy))
 	t0 = QI (qc::cu_void_salvation (Ent (QI (E (G->self)->owner.bits ())), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f);
 	if (t0)
@@ -310,18 +310,16 @@ void cu_void_fall_hitbottom ()
 	}
 	// self.enemy.cu_customflags = cu_not(self.enemy.cu_customflags, cu_CFL_UNDYING);
 	t0 = E (G->self)->enemy.ofs ();
-	Ent (t0).set (&qfields::cu_customflags,
-	              qc::cu_not (E (E (G->self)->enemy)->cu_customflags, G->QVR_VRBITS0_MAINHAND_RELOADING_));
+	Ent (t0).set (&qfields::cu_customflags, qc::cu_not (E (E (G->self)->enemy)->cu_customflags, qk::cu_CFL_UNDYING));
 	// self.enemy.flags = cu_not(self.enemy.flags, cu_FL_GODMODE);
 	t0 = E (G->self)->enemy.ofs ();
-	Ent (t0).set (&qfields::flags, qc::cu_not (E (E (G->self)->enemy)->flags, G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (t0).set (&qfields::flags, qc::cu_not (E (E (G->self)->enemy)->flags, qk::FL_GODMODE));
 	// if (cu_has_invuln(self.enemy))
 	t0 = QI (qc::cu_has_invuln (Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f);
 	if (t0)
 	{
 		// self.enemy.items = self.enemy.items - (self.enemy.items & cu_IT_INVULNERABILITY);
-		t1 = QI (E (E (G->self)->enemy)->items -
-		         (float)((int)E (E (G->self)->enemy)->items & (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
+		t1 = QI (E (E (G->self)->enemy)->items - (float)((int)E (E (G->self)->enemy)->items & (int)qk::IT_INVULNERABILITY));
 		Ent (E (G->self)->enemy).set (&qfields::items, QF (t1));
 		// self.enemy.cu_invincible_finished = 0;
 		Ent (E (G->self)->enemy).set (&qfields::cu_invincible_finished, 0.0f);
@@ -335,7 +333,7 @@ void cu_void_fall_hitbottom ()
 	                 Ent (QI (E (G->self)->owner.bits ())),
 	                 Ent (QI (E (G->self)->owner.bits ())),
 	                 5000.0f,
-	                 G->VR_HANDGUARD_MAIN_);
+	                 qk::cu_DMGTYPE_FALLING);
 	// cu_SUB_RemoveSoon();
 	qc::cu_SUB_RemoveSoon (game::self ());
 	// }
@@ -365,7 +363,7 @@ void cu_void_fallthink ()
 	// || self.owner.flags & cu_CFL_LOCKED )   // player fell into a void as it was LOCKed :(
 	if (!t0)
 	{
-		t1 = (float)((int)E (E (G->self)->owner)->flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		t1 = (float)((int)E (E (G->self)->owner)->flags & (int)qk::cu_CFL_LOCKED);
 	}
 	if (QF (t0) || t1)
 	{
@@ -377,7 +375,7 @@ void cu_void_fallthink ()
 		return;
 	}
 	// if (self.enemy.cu_customflags & cu_CFL_LIMBO)
-	if ((float)((int)E (E (G->self)->enemy)->cu_customflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
+	if ((float)((int)E (E (G->self)->enemy)->cu_customflags & (int)qk::cu_CFL_LIMBO) != 0.0f)
 	{
 		// self.nextthink = time + 0.1;
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
@@ -387,7 +385,7 @@ void cu_void_fallthink ()
 		return;
 	}
 	// if ( self.enemy.movetype == cu_MOVETYPE_NONE ) // has touched the func
-	if (E (E (G->self)->enemy)->movetype == G->cVR_OffHand)
+	if (E (E (G->self)->enemy)->movetype == qk::MOVETYPE_NONE)
 	{
 		// if (self.cu_pain_finished <= time)
 		if (E (G->self)->cu_pain_finished <= G->time)
@@ -427,11 +425,11 @@ void cu_player_void_monitor_think (Ent self)
 	int t0;
 	glm::vec3 v0;
 	// if (self.owner.flags & cu_FL_ONGROUND || self.owner.deadflag == cu_DEAD_NO )
-	t0 = QI ((float)((int)E (self->owner)->flags & (int)G->FL_ONGROUND_));
+	t0 = QI ((float)((int)E (self->owner)->flags & (int)qk::FL_ONGROUND));
 	t1 = QF (t0) != 0.0f;
 	if (!QI (t1))
 	{
-		t1 = E (self->owner)->deadflag == G->cVR_OffHand;
+		t1 = E (self->owner)->deadflag == qk::DEAD_NO;
 	}
 	if (QF (t0) || t1)
 	{
@@ -464,11 +462,11 @@ void cu_player_spawn_void_monitor (Ent self)
 	// cu_vmon.classname = "player_voidmonitor";
 	Ent (cu_vmon).set (&qfields::classname, qstr::player_voidmonitor);
 	// cu_vmon.movetype = cu_MOVETYPE_TOSS;
-	Ent (cu_vmon).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	Ent (cu_vmon).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// cu_vmon.solid = cu_SOLID_BBOX;
-	Ent (cu_vmon).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (cu_vmon).set (&qfields::solid, qk::SOLID_BBOX);
 	// setsize (cu_vmon, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
-	bi::setsize (Ent (cu_vmon), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (cu_vmon), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// setorigin (cu_vmon, self.origin + self.view_ofs);
 	bi::setorigin (Ent (cu_vmon), self->origin + self->view_ofs);
 	// cu_vmon.velocity = self.velocity;
@@ -495,9 +493,9 @@ void cu_void_trigger_touch ()
 		// other.think = cu_SUB_Remove;
 		G->other.set (&qfields::think, G->cu_SUB_Remove);
 		// cu_e.movetype = cu_MOVETYPE_TOSS; // so gib head doesn't bounce 'out' of the fog
-		Ent (cu_e).set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		Ent (cu_e).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 		// if (cu_e.cu_customflags & cu_CFL_PLUNGE) return;
-		if (!((float)((int)E (cu_e)->cu_customflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f))
+		if (!((float)((int)E (cu_e)->cu_customflags & (int)qk::cu_CFL_PLUNGE) != 0.0f))
 			goto s812537;
 		return;
 	}
@@ -510,12 +508,12 @@ void cu_void_trigger_touch ()
 	// cu_e = other;
 	cu_e = G->other.ofs ();
 	// if (cu_e.cu_customflags & cu_CFL_PLUNGE) return; // don't touch the trigger a bunch of times on the way down
-	if ((float)((int)E (cu_e)->cu_customflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (cu_e)->cu_customflags & (int)qk::cu_CFL_PLUNGE) != 0.0f)
 	{
 		return;
 	}
 	// sound (cu_e, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NONE);
-	qc::sound (Ent (cu_e), G->VR_ATT_DAGGER_, self->noise, 1.0f, G->cVR_OffHand);
+	qc::sound (Ent (cu_e), qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NONE);
 	// if (time > self.cu_attack_finished)
 s812537:
 	if (G->time > self->cu_attack_finished)
@@ -528,8 +526,7 @@ s812537:
 		self.set (&qfields::cu_attack_finished, G->time + 0.5f);
 	}
 	// cu_e.cu_customflags = cu_e.cu_customflags | cu_CFL_PLUNGE;
-	Ent (cu_e).set (&qfields::cu_customflags,
-	                (float)((int)E (cu_e)->cu_customflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (cu_e).set (&qfields::cu_customflags, (float)((int)E (cu_e)->cu_customflags | (int)qk::cu_CFL_PLUNGE));
 	// cu_e.weaponmodel = cu_string_null;
 	Ent (cu_e).set (&qfields::weaponmodel, G->cu_string_null);
 	// cu_fall = spawn();
@@ -558,7 +555,7 @@ s812537:
 	// cu_fall.cu_fadecolor = self.cu_fadecolor;
 	Ent (cu_fall).set (&qfields::fog_color, self->fog_color);
 	// cu_noTint = ((cvar("gl_cshiftpercent") < cu_CSHIFT_CUTOFF) && cvar("gl_farclip") && !coop); // QVR: Copper's bug fixed as meant (QC reads `x = a && b` as `(x =
-	t0 = QI (bi::cvar (qstr::gl_cshiftpercent) < G->VR_GREN_BOUNCE_);
+	t0 = QI (bi::cvar (qstr::gl_cshiftpercent) < qk::cu_CSHIFT_CUTOFF);
 	if (t0)
 	{
 		bi::cvar (qstr::gl_farclip);
@@ -615,7 +612,7 @@ s812613:
 		t0 = QI (QCPP_SEQ (E (cu_head)->classname, qstr::info_teleport_destination));
 		if (t0)
 		{
-			t1 = QI (!(float)((int)E (cu_head)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+			t1 = QI (!(float)((int)E (cu_head)->cu_customflags & (int)qk::cu_CFL_LOCKED));
 		}
 		if (!(QF (t0) && QF (t1)))
 			goto s812613;
@@ -639,7 +636,7 @@ s812631:
 		t0 = QI (QCPP_SEQ (E (cu_head)->classname, qstr::info_teleport_destination));
 		if (t0)
 		{
-			t1 = QI (!(float)((int)E (cu_head)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+			t1 = QI (!(float)((int)E (cu_head)->cu_customflags & (int)qk::cu_CFL_LOCKED));
 		}
 		if (!(QF (t0) && QF (t1)))
 			goto s812631;
@@ -663,7 +660,7 @@ s812649:
 		t0 = QI (QCPP_SEQ (E (cu_head)->classname, qstr::info_teleport_destination));
 		if (t0)
 		{
-			t1 = QI (!(float)((int)E (cu_head)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+			t1 = QI (!(float)((int)E (cu_head)->cu_customflags & (int)qk::cu_CFL_LOCKED));
 		}
 		if (!(QF (t0) && QF (t1)))
 			goto s812649;
@@ -687,7 +684,7 @@ s812649:
 		t0 = QI (QCPP_SEQ (E (cu_head)->classname, qstr::info_teleport_destination));
 		if (t0)
 		{
-			t1 = QI (!(float)((int)E (cu_head)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+			t1 = QI (!(float)((int)E (cu_head)->cu_customflags & (int)qk::cu_CFL_LOCKED));
 		}
 	} while (!(QF (t0) && QF (t1)));
 	// return cu_head;
@@ -704,20 +701,20 @@ void cu_void_lock (Ent self, float cu_unlock)
 	if (cu_unlock != 0.0f)
 	{
 		// self.solid = cu_SOLID_TRIGGER;
-		self.set (&qfields::solid, G->TRUE_);
+		self.set (&qfields::solid, qk::SOLID_TRIGGER);
 		// self.enemy.touch = cu_void_trigger_touch;
 		self->enemy.set (&qfields::touch, G->cu_void_trigger_touch);
 		// self.cu_buddy.modelindex = self.modelindex;
 		self->cu_buddy.set (&qfields::modelindex, self->modelindex);
 		// self.flags = cu_not(self.flags, cu_CFL_LOCKED);
-		self.set (&qfields::flags, qc::cu_not (self->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		self.set (&qfields::flags, qc::cu_not (self->flags, qk::cu_CFL_LOCKED));
 		// self.enemy.flags = cu_not(self.enemy.flags, cu_CFL_LOCKED);
 		t0 = self->enemy.bits ();
-		F (OFS_RETURN) = qc::cu_not (E (self->enemy)->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		F (OFS_RETURN) = qc::cu_not (E (self->enemy)->flags, qk::cu_CFL_LOCKED);
 		Ent (QI (t0)).set (&qfields::flags, F (OFS_RETURN));
 		// self.cu_buddy.flags = cu_not(self.cu_buddy.flags, cu_CFL_LOCKED);
 		t0 = self->cu_buddy.bits ();
-		F (OFS_RETURN) = qc::cu_not (E (self->cu_buddy)->flags, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		F (OFS_RETURN) = qc::cu_not (E (self->cu_buddy)->flags, qk::cu_CFL_LOCKED);
 		Ent (QI (t0)).set (&qfields::flags, F (OFS_RETURN));
 		// }
 		return;
@@ -729,13 +726,13 @@ void cu_void_lock (Ent self, float cu_unlock)
 	// self.cu_buddy.modelindex = 0;
 	self->cu_buddy.set (&qfields::modelindex, 0.0f);
 	// self.flags |= cu_CFL_LOCKED;
-	self.set (&qfields::flags, (float)((int)self->flags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::cu_CFL_LOCKED));
 	// self.enemy.flags |= cu_CFL_LOCKED;
 	t0 = self->enemy.bits ();
-	Ent (QI (t0)).set (&qfields::flags, (float)((int)E (QI (t0))->flags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	Ent (QI (t0)).set (&qfields::flags, (float)((int)E (QI (t0))->flags | (int)qk::cu_CFL_LOCKED));
 	// self.cu_buddy.flags |= cu_CFL_LOCKED;
 	t0 = self->cu_buddy.bits ();
-	Ent (QI (t0)).set (&qfields::flags, (float)((int)E (QI (t0))->flags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	Ent (QI (t0)).set (&qfields::flags, (float)((int)E (QI (t0))->flags | (int)qk::cu_CFL_LOCKED));
 	// }
 }
 
@@ -784,7 +781,7 @@ void cu_func_void (Ent self)
 	// cu_precache_sound3(self.noise2);
 	qc::cu_precache_sound3 (self->noise2);
 	// self.solid = cu_SOLID_TRIGGER;
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = cu_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// setmodel (self, self.model);
@@ -794,7 +791,7 @@ void cu_func_void (Ent self)
 	// self.lip = cu_zeroconvertdefault(self.lip, 32);
 	self.set (&qfields::lip, qc::cu_zeroconvertdefault (self->lip, 32.0f));
 	// cu_offset = cu_VEC_UP * self.lip;
-	cu_offset = G->cu_VEC_UP * self->lip;
+	cu_offset = qk::cu_VEC_UP * self->lip;
 	// self.cu_buddy = spawn();
 	self.set (&qfields::cu_buddy, bi::spawn ());
 	// self.cu_buddy.solid = cu_SOLID_NOT;
@@ -829,7 +826,7 @@ void cu_func_void (Ent self)
 	// self.enemy.movetype = cu_MOVETYPE_NONE;
 	self->enemy.set (&qfields::movetype, 0.0f);
 	// self.enemy.solid = cu_SOLID_TRIGGER;
-	self->enemy.set (&qfields::solid, G->TRUE_);
+	self->enemy.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.enemy.owner = self;
 	self->enemy.set (&qfields::owner, self);
 	// self.enemy.touch = cu_void_trigger_touch;
@@ -851,7 +848,7 @@ void cu_func_void (Ent self)
 	// self.enemy.targetname = self.targetname;
 	self->enemy.set (&qfields::targetname, self->targetname);
 	// cu_offset = cu_VEC_UP * self.height;
-	cu_offset = G->cu_VEC_UP * self->height;
+	cu_offset = qk::cu_VEC_UP * self->height;
 	// setsize (self.enemy, self.mins + cu_offset - '0 0 32', self.maxs + cu_offset + '0 0 32');
 	bi::setsize (self->enemy,
 	             (self->mins + cu_offset) - glm::vec3 (0.0f, 0.0f, 32.0f),

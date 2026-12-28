@@ -1,6 +1,7 @@
 // ad_traps_sawblade.cpp -- the game code of QuakeC's ad/ad_traps_sawblade.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_func.h"
@@ -60,18 +61,18 @@ void ad_trap_sawblade_touch ()
 	const FnFrame frame (fnum::ad_trap_sawblade_touch);
 	float t0;
 	// if (self.ad_estate & ad_ESTATE_OFF) return;
-	if ((float)((int)E (G->self)->ad_estate & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_OFF) != 0.0f)
 	{
 		return;
 	}
 	// if (ad_trigger_check_body(other,ad_DEAD_EXPLODE)) return;
-	t0 = qc::ad_trigger_check_body (G->other, G->AID_LAVA_NAILS_) != 0.0f;
+	t0 = qc::ad_trigger_check_body (G->other, qk::ad_DEAD_EXPLODE) != 0.0f;
 	if (QI (t0))
 	{
 		return;
 	}
 	// if (other.health < 1 || other.takedamage == ad_DAMAGE_NO) return;
-	if (E (G->other)->health < 1.0f || E (G->other)->takedamage == G->cVR_OffHand)
+	if (E (G->other)->health < 1.0f || E (G->other)->takedamage == qk::DAMAGE_NO)
 	{
 		return;
 	}
@@ -81,7 +82,7 @@ void ad_trap_sawblade_touch ()
 		return;
 	}
 	// if (self.state == ad_STATE_ON) {
-	if (E (G->self)->state == G->TRUE_)
+	if (E (G->self)->state == qk::ad_STATE_ON)
 	{
 		// if (self.waitmin > 0) self.ad_attack_finished = time + self.waitmin;
 		if (E (G->self)->waitmin > 0.0f)
@@ -91,7 +92,7 @@ void ad_trap_sawblade_touch ()
 		// if (self.noise2 !="") sound (self, ad_CHAN_AUTO, self.noise2, 1, 1);
 		if (QI (QCPP_SNE (E (G->self)->noise2, qstr::empty)))
 		{
-			qc::sound (G->self, G->cVR_OffHand, game::Str (QI (E (G->self)->noise2.bits ())), 1.0f, 1.0f);
+			qc::sound (G->self, qk::CHAN_AUTO, game::Str (QI (E (G->self)->noise2.bits ())), 1.0f, 1.0f);
 		}
 		// else {
 		// if (self.height > 0) self.ad_attack_finished = time + self.height;
@@ -101,16 +102,16 @@ void ad_trap_sawblade_touch ()
 		game::self ().set (&qfields::ad_attack_finished, G->time + E (G->self)->height);
 	}
 	// if (other.flags & ad_FL_MONSTER)
-	if ((float)((int)E (G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		// ad_T_Damage (other, self, self, other.max_health + 100, ad_DAMARMOR);
-		qc::ad_T_Damage (G->other, G->self, G->self, E (G->other)->max_health + 100.0f, G->TRUE_);
+		qc::ad_T_Damage (G->other, G->self, G->self, E (G->other)->max_health + 100.0f, qk::ad_DAMARMOR);
 		// else
 		// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
 	}
 	else
 	{
-		qc::ad_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, G->TRUE_);
+		qc::ad_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, qk::ad_DAMARMOR);
 		// ad_SpawnMeatSpray ( other, other, ad_crandom() * 200);
 	}
 	t0 = qc::ad_crandom () * 200.0f;
@@ -154,7 +155,7 @@ void ad_trap_sawblade_stopthink (Ent self)
 	}
 	// if (ad_CheckZeroVector(self.velocity) == ad_FALSE)
 	F (OFS_RETURN) = qc::ad_CheckZeroVector (self->velocity);
-	if (F (OFS_RETURN) == G->cVR_OffHand)
+	if (F (OFS_RETURN) == 0.0f)
 	{
 		// self.velocity = normalize(self.velocity) * self.speed * ad_remaining;
 		v0 = (qbi::normalize (self->velocity) * self->speed) * ad_remaining;
@@ -175,7 +176,7 @@ void ad_trap_sawblade_stop ()
 	const FnFrame frame (fnum::ad_trap_sawblade_stop);
 	float ad_d, ad_timeToPathCorner;
 	// sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->noise.bits ())), 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	// self.ad_pain_finished = time + self.lip;
 	game::self ().set (&qfields::ad_pain_finished, G->time + E (G->self)->lip);
 	// ad_timeToPathCorner = vlen(self.origin-self.ad_finaldest) / self.speed;
@@ -203,22 +204,22 @@ void ad_trap_sawblade_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_sawblade_use);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if (self.state == ad_STATE_OFF) {
-	if (E (G->self)->state == G->VR_ATT_DAGGER_)
+	if (E (G->self)->state == qk::ad_STATE_OFF)
 	{
 		// self.state = ad_STATE_ON;
-		game::self ().set (&qfields::state, G->TRUE_);
+		game::self ().set (&qfields::state, qk::ad_STATE_ON);
 		// ad_func_train_resume();
 		qc::ad_func_train_resume ();
 		// };
 		return;
 	}
 	// self.state = ad_STATE_OFF;
-	game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::state, qk::ad_STATE_OFF);
 	// ad_trap_sawblade_stop();
 	qc::ad_trap_sawblade_stop ();
 	// };
@@ -232,11 +233,11 @@ void ad_trap_sawblade_setup ()
 	float t0;
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	// if (self.spawnflags & ad_ENT_STARTOFF) {
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - ad_ENT_STARTOFF;
 		t1 = QCPP_ADDRESS (G->self, fld::spawnflags, 536301);
-		QCPP_STOREP (t1, QI (E (G->self)->spawnflags - G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		QCPP_STOREP (t1, QI (E (G->self)->spawnflags - qk::ad_ENT_STARTOFF));
 	}
 	// self.ad_estate_on();     // Switch on entity
 	QCALLD (E (G->self)->ad_estate_on);
@@ -247,14 +248,14 @@ void ad_trap_sawblade_setup ()
 	// self.ad_estate_fire = ad_func_train_next; // Move to next path corner
 	game::self ().set (&qfields::ad_estate_fire, G->ad_func_train_next);
 	// self.state = ad_STATE_OFF;    // sawblade is OFF, waiting
-	game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::state, qk::ad_STATE_OFF);
 	// self.touch = ad_trap_sawblade_touch;
 	game::self ().set (&qfields::touch, G->ad_trap_sawblade_touch);
 	// if (self.owner && self.spawnflags & ad_SAW_STARTON) {
 	t0 = E (G->self)->owner.bits ();
 	if (QI (t0))
 	{
-		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_));
+		t1 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_SAW_STARTON));
 	}
 	if (t0 && QF (t1))
 	{
@@ -272,22 +273,22 @@ void ad_trap_sawblade_on (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trap_sawblade_on);
 	// if (self.ad_estate == ad_ESTATE_ON) return;
-	if (self->ad_estate == G->TRUE_)
+	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
 	}
 	// self.ad_estate = ad_ESTATE_ON;    // Switch on entity
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.solid = ad_SOLID_TRIGGER;    // Keep on cutting!
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = ad_MOVETYPE_NOCLIP;  // Free movement
-	self.set (&qfields::movetype, G->FL_CLIENT_);
+	self.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// setmodel (self, self.mdl);    // Show bmodel/model
 	bi::setmodel (self, self->mdl);
 	// setsize (self, self.ad_bbmins , self.ad_bbmaxs); // Use pre-defined size
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// self.velocity = self.avelocity = '0 0 0'; // reset velocity/rotation
 	self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -347,9 +348,9 @@ void ad_trap_sawbladey ()
 	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
 	// self.ad_classtype = ad_CT_SAWBLADE;
-	self.set (&qfields::ad_classtype, G->ad_CT_SAWBLADE);
+	self.set (&qfields::ad_classtype, qk::ad_CT_SAWBLADE);
 	// self.state = ad_STATE_OFF;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::ad_STATE_OFF);
 	// self.volume = 0.5;
 	self.set (&qfields::volume, 0.5f);
 	// if (self.target == "") {
@@ -359,7 +360,7 @@ void ad_trap_sawbladey ()
 		bi::dprint (qstr::missing_path_corner_target_nl);
 	}
 	// if (self.spawnflags & ad_SAW_XAXIS) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_SAW_XAXIS) != 0.0f)
 	{
 		// self.angles = '0 0 0';
 		self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -432,19 +433,19 @@ void ad_trap_sawbladey ()
 	// self.ad_bsporigin = ad_FALSE;
 	self.set (&qfields::ad_bsporigin, 0.0f);
 	// if (self.spawnflags & ad_SAW_STARTON && self.spawnflags & ad_ENT_STARTOFF)
-	t0 = (float)((int)self->spawnflags & (int)G->TRUE_);
+	t0 = (float)((int)self->spawnflags & (int)qk::ad_SAW_STARTON);
 	t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
-		t1 = QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		t1 = QI ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
 	}
 	if (t0 && QF (t1))
 	{
 		// self.spawnflags = self.spawnflags - ad_ENT_STARTOFF;
-		self.set (&qfields::spawnflags, self->spawnflags - G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		self.set (&qfields::spawnflags, self->spawnflags - qk::ad_ENT_STARTOFF);
 	}
 	// if (self.spawnflags & ad_SAW_REVERSE) self.ad_direction = 1;
-	if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_SAW_REVERSE) != 0.0f)
 	{
 		self.set (&qfields::ad_direction, 1.0f);
 		// else self.ad_direction = 0;
@@ -469,7 +470,7 @@ void ad_trap_sawbladey ()
 	// self.ad_estate_disable = ad_func_train_disable;
 	self.set (&qfields::ad_estate_disable, G->ad_func_train_disable);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (self->ad_estate_off);
 		// };
@@ -489,7 +490,7 @@ void ad_trap_sawbladex ()
 	const FnFrame frame (fnum::ad_trap_sawbladex);
 	const Ent self = game::self ();
 	// self.spawnflags = self.spawnflags | ad_SAW_XAXIS;
-	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_SAW_XAXIS));
 	// ad_trap_sawbladey();
 	qc::ad_trap_sawbladey ();
 	// };

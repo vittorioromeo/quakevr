@@ -13,36 +13,12 @@ struct qgv_vr_arena_supply
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[3];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[3];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[18];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[8];
-	glm::vec3 VEC_HULL_MIN_; // 657
-	glm::vec3 VEC_HULL_MAX_; // 660
-	int _663[49];
-	float VR_MELEE_RIBS_; // 712
-	int _713[1207];
+	int _74[1846];
 	float cvarh_vr_arena_scatter; // 1920
 	int _1921[1];
 	float cvarh_vr_arena_seed; // 1922
 	float cvarh_vr_arena_shards; // 1923
-	int _1924[2863];
-	float VR_LEAN_RANGE_; // 4787
-	int _4788[1689];
-	float VR_MELEE_POMMEL_RUN_; // 6477
-	int _6478[7541];
-	float ad_SPEED_ROCSTEERDIS; // 14019
-	int _14020[24674];
+	int _1924[36770];
 	float ar_drop_health; // 38694
 	float ar_drop_armour; // 38695
 	float ar_drop_armour_kind; // 38696

@@ -14,12 +14,7 @@ struct qgv_vr_mg3_upgrades
 	float time; // 31
 	int _32[2];
 	game::Str mapname; // 34
-	int _35[581];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[13];
+	int _35[598];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[46];
 	game::Str string_null; // 680

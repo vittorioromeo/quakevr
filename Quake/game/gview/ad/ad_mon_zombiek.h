@@ -14,44 +14,15 @@ struct qgv_ad_ad_mon_zombiek
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[4];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[2];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[32];
-	float SVC_FOUNDSECRET_; // 671
-	int _672[32];
-	float IID_ANTIGRAV_; // 704
-	int _705[32];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[3500];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[3970];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[5809];
-	float ad_SPEED_ROCSTEERDIS; // 14019
-	int _14020[9873];
+	int _634[23259];
 	game::Str ad_string_null; // 23893
 	int _23894[130];
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[703];
 	int ad_MON_ONFLR; // 24728
-	int _24729[370];
-	float ad_CG_ZOMBIE; // 25099
-	int _25100[40];
-	float ad_CT_MONZOMBIEK; // 25140
-	int _25141[1507];
+	int _24729[1919];
 	game::Fn ad_ZombiekCheckAttack; // 26648
 	int _26649[285];
 	game::Fn ad_monster_use; // 26934

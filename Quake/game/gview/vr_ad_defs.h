@@ -7,9 +7,7 @@
 
 struct qgv_vr_ad_defs
 {
-	int _0[618];
-	float VR_ATT_DAGGER_; // 618
-	int _619[844];
+	int _0[1463];
 	float cvarh_vr_ad_everywhere; // 1463
 	int _1464[2];
 	float cvarh_vr_ad_mounted; // 1466

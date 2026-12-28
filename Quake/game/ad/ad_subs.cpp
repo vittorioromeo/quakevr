@@ -1,6 +1,7 @@
 // ad_subs.cpp -- the game code of QuakeC's ad/ad_subs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/frikbot.h"
@@ -159,7 +160,7 @@ void ad_TargetMovedirReturn (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_TargetMovedirReturn);
 	// void() ad_TargetMovedirReturn = { ad_TargetMovedir(self, ad_TRUE); };
-	qc::ad_TargetMovedir (self, self, G->TRUE_);
+	qc::ad_TargetMovedir (self, self, 1.0f);
 }
 
 // ad/ad_subs.qc:63
@@ -203,7 +204,7 @@ void ad_InitTrigger (Ent self)
 		qc::ad_SetMovedir (self);
 	}
 	// self.solid = ad_SOLID_TRIGGER;
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.mdl = self.model;  // Save model for later
@@ -215,7 +216,7 @@ void ad_InitTrigger (Ent self)
 	// self.ad_bbmaxs = self.maxs;
 	self.set (&qfields::ad_bbmaxs, self->maxs);
 	// self.ad_bsporigin = ad_TRUE;  // bmodel origin 0,0,0
-	self.set (&qfields::ad_bsporigin, G->TRUE_);
+	self.set (&qfields::ad_bsporigin, 1.0f);
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.model = "";   // hide bmodel surface
@@ -543,7 +544,7 @@ void ad_SUB_UseTargets ()
 		// ad_t.classname = "DelayedUse";
 		Ent (ad_t).set (&qfields::classname, qstr::delayeduse);
 		// ad_t.ad_classtype = ad_CT_TRIGRELAYDELAY;
-		Ent (ad_t).set (&qfields::ad_classtype, G->ad_CT_TRIGRELAYDELAY);
+		Ent (ad_t).set (&qfields::ad_classtype, qk::ad_CT_TRIGRELAYDELAY);
 		// ad_t.owner = self;
 		Ent (ad_t).set (&qfields::owner, G->self);
 		// ad_t.nextthink = time + self.delay;
@@ -566,16 +567,16 @@ void ad_SUB_UseTargets ()
 		return;
 	}
 	// if (self.ad_classtype == ad_CT_TRIGRELAYDELAY) {
-	if (E (G->self)->ad_classtype == G->ad_CT_TRIGRELAYDELAY)
+	if (E (G->self)->ad_classtype == qk::ad_CT_TRIGRELAYDELAY)
 	{
 		// if (self.owner.ad_estate & ad_ESTATE_DISABLE) return;
-		if ((float)((int)E (E (G->self)->owner)->ad_estate & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		if ((float)((int)E (E (G->self)->owner)->ad_estate & (int)qk::ad_ESTATE_DISABLE) != 0.0f)
 		{
 			return;
 		}
 		// if (ad_activator.flags & ad_FL_CLIENT && self.message != "") {
 	}
-	t0 = QI ((float)((int)E (G->ad_activator)->flags & (int)G->FL_CLIENT_));
+	t0 = QI ((float)((int)E (G->ad_activator)->flags & (int)qk::FL_CLIENT));
 	t1 = QI (QF (t0) != 0.0f);
 	if (t1)
 	{
@@ -588,7 +589,7 @@ void ad_SUB_UseTargets ()
 		{
 			// msg_entity = self; (the message is everyone's)
 			// WriteByte (ad_MSG_ALL, ad_SVC_CENTERPRINT);
-			qc::WriteByte (to::everyone (), G->IID_CELLS_);
+			qc::WriteByte (to::everyone (), qk::ad_SVC_CENTERPRINT);
 			// WriteString (ad_MSG_ALL, self.message);
 			qc::WriteString (to::everyone (), game::Str (QI (E (G->self)->message.bits ())));
 			// else ad_centerprint (ad_activator, self.message);
@@ -601,7 +602,7 @@ void ad_SUB_UseTargets ()
 		if (QCPP_SEQ (E (G->self)->noise, qstr::empty))
 		{
 			// sound (ad_activator, ad_CHAN_VOICE, ad_SOUND_TALK, 1, ad_ATTN_NORM);
-			qc::sound (G->ad_activator, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_TALK), 1.0f, G->TRUE_);
+			qc::sound (G->ad_activator, qk::CHAN_VOICE, game::Str (G->ad_SOUND_TALK), 1.0f, qk::ATTN_NORM);
 		}
 		// if (self.killtarget != "") {
 	}
@@ -616,7 +617,7 @@ void ad_SUB_UseTargets ()
 			if (!ad_t)
 				break;
 			// if (ad_t.flags & ad_FL_MONSTER && ad_t.health > 0) {
-			t0 = QI ((float)((int)E (ad_t)->flags & (int)G->FL_MONSTER_));
+			t0 = QI ((float)((int)E (ad_t)->flags & (int)qk::FL_MONSTER));
 			t1 = QI (QF (t0) != 0.0f);
 			if (t1)
 			{
@@ -630,15 +631,15 @@ void ad_SUB_UseTargets ()
 					// total_monsters = total_monsters + 1;
 					G->total_monsters = G->total_monsters + 1.0f;
 					// ad_update_hud_totals(ad_HUD_MONSTERS);
-					qc::ad_update_hud_totals (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+					qc::ad_update_hud_totals (qk::ad_HUD_MONSTERS);
 				}
 				// killed_monsters = killed_monsters + 1;
 				G->killed_monsters = G->killed_monsters + 1.0f;
 				// WriteByte (ad_MSG_ALL, ad_SVC_KILLEDMONSTER);
-				qc::WriteByte (to::everyone (), G->SVC_KILLEDMONSTER_);
+				qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
 			}
 			// if (!(ad_t.flags & ad_FL_CLIENT)) {
-			if (!QI ((float)((int)E (ad_t)->flags & (int)G->FL_CLIENT_)))
+			if (!QI ((float)((int)E (ad_t)->flags & (int)qk::FL_CLIENT)))
 			{
 				// if (ad_t.ad_attachment) remove(ad_t.ad_attachment);
 				if (E (ad_t)->ad_attachment)
@@ -767,7 +768,7 @@ void ad_SUB_AttackFinished (Ent self, float ad_normal)
 	t0 = QI (G->ad_skill == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	if (t0)
 	{
-		t1 = QI (E (self->enemy)->ad_bossflag == G->cVR_OffHand);
+		t1 = QI (E (self->enemy)->ad_bossflag == 0.0f);
 	}
 	if (QF (t0) && QF (t1))
 	{
@@ -780,7 +781,7 @@ void ad_SUB_AttackFinished (Ent self, float ad_normal)
 			ad_nightadj = ad_nightadj + 0.25f;
 		}
 		// if (self.ad_classtype == ad_CT_MONSHAM) ad_nightadj = 0.4;
-		if (self->ad_classtype == G->ad_CT_MONSHAM)
+		if (self->ad_classtype == qk::ad_CT_MONSHAM)
 		{
 			ad_nightadj = 0.400000006f;
 		}
@@ -858,7 +859,7 @@ void ad_play_teleport (Ent self)
 		self.set (&qfields::noise, qstr::misc_r_tele5_wav);
 		// sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
-	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// self.nextthink = time + 2; // Allow time for the sound to finish
 	self.set (&qfields::nextthink, G->time + 2.0f);
 	// self.think = ad_SUB_Remove; // tidy up function
@@ -881,9 +882,9 @@ void ad_spawn_tfog (glm::vec3 ad_org)
 	// ad_spawneffect.think = ad_play_teleport;
 	Ent (ad_spawneffect).set (&qfields::think, G->ad_play_teleport);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_TELEPORT);
-	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_x);
 	qc::WriteCoord (to::everyoneLossy (), ad_org.x);
 	// WriteCoord (ad_MSG_BROADCAST, ad_org_y);
@@ -910,19 +911,19 @@ void ad_tdeath_touch ()
 		return;
 	}
 	// if (ad_ai_foundbreakable(self, other, ad_FALSE)) return;
-	t0 = QI (qc::ad_ai_foundbreakable (G->self, G->other, G->cVR_OffHand) != 0.0f);
+	t0 = QI (qc::ad_ai_foundbreakable (G->self, G->other, 0.0f) != 0.0f);
 	if (t0)
 	{
 		return;
 	}
 	// if (other.ad_bossflag == ad_TRUE) {
-	if (E (G->other)->ad_bossflag == G->TRUE_)
+	if (E (G->other)->ad_bossflag == 1.0f)
 	{
 		// if (other.ad_classtype == ad_CT_MONIDSHUB) {
-		if (E (G->other)->ad_classtype == G->ad_CT_MONIDSHUB)
+		if (E (G->other)->ad_classtype == qk::ad_CT_MONIDSHUB)
 		{
 			// ad_T_Damage (other, self, self, ad_MEGADEATH, ad_NOARMOR);
-			qc::ad_T_Damage (G->other, G->self, G->self, G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
+			qc::ad_T_Damage (G->other, G->self, G->self, qk::ad_MEGADEATH, qk::ad_NOARMOR);
 			// return;
 			return;
 		}
@@ -930,14 +931,14 @@ void ad_tdeath_touch ()
 		// dprint(") cannot kill boss!\n");
 		game::dprint (qstr::telefrag_entity, E (E (G->self)->owner)->classname, qstr::cannot_kill_boss_nl);
 		// ad_T_Damage (self.owner, self, self, ad_MEGADEATH, ad_NOARMOR);
-		qc::ad_T_Damage (Ent (QI (E (G->self)->owner.bits ())), G->self, G->self, G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
+		qc::ad_T_Damage (Ent (QI (E (G->self)->owner.bits ())), G->self, G->self, qk::ad_MEGADEATH, qk::ad_NOARMOR);
 		// self.ad_attack_finished = 0;
 		game::self ().set (&qfields::ad_attack_finished, 0.0f);
 		// return;
 		return;
 	}
 	// if (other.flags & ad_FL_CLIENT) {
-	if ((float)((int)E (G->other)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// if (other.ad_invincible_finished > time) self.classname = "teledeath2";
 		if (E (G->other)->ad_invincible_finished > G->time)
@@ -945,10 +946,10 @@ void ad_tdeath_touch ()
 			game::self ().set (&qfields::classname, qstr::teledeath2);
 		}
 		// if ( !(self.owner.flags & ad_FL_CLIENT) ) {
-		if (!QI ((float)((int)E (E (G->self)->owner)->flags & (int)G->FL_CLIENT_)))
+		if (!QI ((float)((int)E (E (G->self)->owner)->flags & (int)qk::FL_CLIENT)))
 		{
 			// ad_T_Damage (self.owner, self, self, ad_MEGADEATH, ad_NOARMOR);
-			qc::ad_T_Damage (Ent (QI (E (G->self)->owner.bits ())), G->self, G->self, G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
+			qc::ad_T_Damage (Ent (QI (E (G->self)->owner.bits ())), G->self, G->self, qk::ad_MEGADEATH, qk::ad_NOARMOR);
 			// return;
 			return;
 		}
@@ -956,7 +957,7 @@ void ad_tdeath_touch ()
 	}
 	if (E (G->other)->health != 0.0f)
 	{
-		qc::ad_T_Damage (G->other, G->self, G->self, G->ad_MEGADEATH, G->VR_ATT_DAGGER_);
+		qc::ad_T_Damage (G->other, G->self, G->self, qk::ad_MEGADEATH, qk::ad_NOARMOR);
 	}
 	// };
 }
@@ -976,7 +977,7 @@ void ad_spawn_tdeath (glm::vec3 ad_org, Ent ad_death_owner)
 	// ad_death.movetype = ad_MOVETYPE_NONE;
 	Ent (ad_death).set (&qfields::movetype, 0.0f);
 	// ad_death.solid = ad_SOLID_TRIGGER;
-	Ent (ad_death).set (&qfields::solid, G->TRUE_);
+	Ent (ad_death).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// ad_death.angles = '0 0 0';
 	Ent (ad_death).set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// setsize (ad_death, ad_death_owner.mins - '1 1 1', ad_death_owner.maxs + '1 1 1');

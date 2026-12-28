@@ -1,6 +1,7 @@
 // cu_walls.cpp -- the game code of QuakeC's copper/cu_walls.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_walls.h"
@@ -63,9 +64,9 @@ void cu_bmodel_appear (Ent self)
 	if (!QI ((float)((int)self->spawnflags & (int)1.0f)))
 	{
 		// self.solid = cu_SOLID_BSP;
-		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::solid, qk::SOLID_BSP);
 		// self.movetype = cu_MOVETYPE_PUSH;
-		self.set (&qfields::movetype, G->AID_PLASMA_);
+		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	}
 	// setorigin (self, self.origin);
 	bi::setorigin (self, self->origin);
@@ -74,7 +75,7 @@ void cu_bmodel_appear (Ent self)
 	// cu_bmodel_lightstyle(self, 1);
 	qc::cu_bmodel_lightstyle (self, 1.0f);
 	// self.state = cu_STATE_BOTTOM;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// }
 }
 
@@ -84,7 +85,7 @@ void cu_bmodel_vanish (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bmodel_vanish);
 	// if (self.solid == cu_SOLID_NOT)
-	if (self->solid == G->cVR_OffHand)
+	if (self->solid == qk::SOLID_NOT)
 	{
 		// cu_bmodel_vanish_do();
 		qc::cu_bmodel_vanish_do (self);
@@ -96,9 +97,9 @@ void cu_bmodel_vanish (Ent self)
 	// self.cu_buddy.owner = self;
 	self->cu_buddy.set (&qfields::owner, self);
 	// self.cu_buddy.solid = cu_SOLID_BSP;
-	self->cu_buddy.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self->cu_buddy.set (&qfields::solid, qk::SOLID_BSP);
 	// self.cu_buddy.movetype = cu_MOVETYPE_PUSH;
-	self->cu_buddy.set (&qfields::movetype, G->AID_PLASMA_);
+	self->cu_buddy.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setorigin (self.cu_buddy, self.origin);
 	bi::setorigin (self->cu_buddy, self->origin);
 	// setmodel (self.cu_buddy, self.model);
@@ -213,13 +214,13 @@ void cu_func_wall_flip (Ent self)
 	// if (self.noise) sound(self, cu_CHAN_BODY, self.noise, 1.0, cu_ATTN_NORM);
 	if (self->noise.id ())
 	{
-		qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_BODY, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// if (self.spawnflags & cu_SPAWN_WALL_TOGGLEVIS)
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_WALL_TOGGLEVIS) != 0.0f)
 	{
 		// if (self.state == cu_STATE_TOP)
-		if (self->state == G->cVR_OffHand)
+		if (self->state == qk::STATE_TOP)
 		{
 			// cu_bmodel_appear();
 			qc::cu_bmodel_appear (self);
@@ -260,13 +261,13 @@ void cu_wall_touch (Ent self)
 		if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
 		{
 			// sound (other, cu_CHAN_VOICE, self.noise2, 1, cu_ATTN_NORM);
-			qc::sound (G->other, G->VR_ATT_DAGGER_, self->noise2, 1.0f, G->TRUE_);
+			qc::sound (G->other, qk::CHAN_VOICE, self->noise2, 1.0f, qk::ATTN_NORM);
 			// else
 			// sound (other, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (G->other, G->VR_ATT_DAGGER_, qstr::misc_talk_wav, 1.0f, G->TRUE_);
+			qc::sound (G->other, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
 			// self.cu_attack_finished = time + 2;
 		}
 	}
@@ -322,12 +323,12 @@ void cu_func_wall (Ent self)
 		// self.style *= -1;
 		self.set (&qfields::style, self->style * -1.0f);
 		// self.cu_customflags |= cu_CFL_INVLIGHT;
-		self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)G->TRUE_));
+		self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)qk::cu_CFL_INVLIGHT));
 	}
 	// self.movetype = cu_MOVETYPE_PUSH; // so it doesn't get pushed by anything
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// if (self.spawnflags & cu_SPAWN_WALL_NONSOLID)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_WALL_NONSOLID) != 0.0f)
 	{
 		// self.solid = cu_SOLID_NOT;
 		self.set (&qfields::solid, 0.0f);
@@ -336,7 +337,7 @@ void cu_func_wall (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::solid, qk::SOLID_BSP);
 		// setmodel (self, self.model);
 	}
 	bi::setmodel (self, self->model);
@@ -346,10 +347,10 @@ void cu_func_wall (Ent self)
 		self.set (&qfields::touch, G->cu_wall_touch);
 	}
 	// if (self.spawnflags & cu_SPAWN_WALL_STARTINVIS)
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_WALL_STARTINVIS) != 0.0f)
 	{
 		// self.spawnflags |= cu_SPAWN_WALL_TOGGLEVIS; // starting invis implies toggle
-		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::cu_SPAWN_WALL_TOGGLEVIS));
 		// cu_bmodel_vanish();
 		qc::cu_bmodel_vanish (self);
 		// }
@@ -358,7 +359,7 @@ void cu_func_wall (Ent self)
 	// cu_bmodel_lightstyle(self, 1);
 	qc::cu_bmodel_lightstyle (self, 1.0f);
 	// self.state = cu_STATE_BOTTOM;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// }
 }
 
@@ -385,7 +386,7 @@ void cu_func_wall_point (Ent self)
 	t1 = t0 != 0.0f;
 	if (t1)
 	{
-		t1 = qveq (self->mangle, G->VEC_ORIGIN_);
+		t1 = qveq (self->mangle, qk::VEC_ORIGIN);
 	}
 	if (t0 && t1)
 	{
@@ -499,7 +500,7 @@ void cu_func_episodegate (Ent self)
 	if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
 	{
 		// cu_inhibit = cu_TRUE - cu_inhibit;
-		cu_inhibit = G->TRUE_ - cu_inhibit;
+		cu_inhibit = 1.0f - cu_inhibit;
 	}
 	// if (cu_inhibit)
 	if (cu_inhibit != 0.0f)
@@ -545,7 +546,7 @@ void cu_func_bossgate (Ent self)
 		return;
 	}
 	// if ( (serverflags & cu_SVFL_ALLEPISODES) == cu_SVFL_ALLEPISODES)
-	if ((float)((int)G->serverflags & (int)G->VR_GRAB_AMMO_POUCH_) == G->VR_GRAB_AMMO_POUCH_)
+	if ((float)((int)G->serverflags & (int)qk::cu_SVFL_ALLEPISODES) == qk::cu_SVFL_ALLEPISODES)
 	{
 		// cu_bmodel_lightstyle(self,0);
 		qc::cu_bmodel_lightstyle (self, 0.0f);

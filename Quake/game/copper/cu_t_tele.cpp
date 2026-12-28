@@ -1,6 +1,7 @@
 // cu_t_tele.cpp -- the game code of QuakeC's copper/cu_t_tele.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu_t.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -133,11 +134,11 @@ void cu_teleport_flash (Ent self)
 		cu_snd = qstr::misc_r_tele5_wav.id ();
 		// sound (self, cu_CHAN_VOICE, cu_snd, 1, cu_ATTN_NORM);
 	}
-	qc::sound (self, G->VR_ATT_DAGGER_, Str (cu_snd), 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, Str (cu_snd), 1.0f, qk::ATTN_NORM);
 	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (cu_MSG_BROADCAST, cu_TE_TELEPORT);
-	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (cu_MSG_BROADCAST, self.origin_y);
@@ -194,10 +195,9 @@ void cu_teleport_enter_limbo (Ent cu_client, Ent cu_dst, float cu_tfog, float cu
 	// cu_TintScreen(cu_client, 255);
 	qc::cu_TintScreen (cu_client, 255.0f);
 	// cu_client.flags |= cu_FL_NOTARGET;
-	cu_client.set (&qfields::flags, (float)((int)E (cu_client)->flags | (int)G->VR_HANDGUARD_MAIN_));
+	cu_client.set (&qfields::flags, (float)((int)E (cu_client)->flags | (int)qk::FL_NOTARGET));
 	// cu_client.cu_customflags |= cu_CFL_LIMBO;
-	cu_client.set (&qfields::cu_customflags,
-	               (float)((int)E (cu_client)->cu_customflags | (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
+	cu_client.set (&qfields::cu_customflags, (float)((int)E (cu_client)->cu_customflags | (int)qk::cu_CFL_LIMBO));
 	// cu_client.takedamage = cu_DAMAGE_NO;
 	cu_client.set (&qfields::takedamage, 0.0f);
 	// cu_client.solid = cu_SOLID_NOT;
@@ -209,7 +209,7 @@ void cu_teleport_enter_limbo (Ent cu_client, Ent cu_dst, float cu_tfog, float cu
 	// cu_client.dest = cu_Vector(cu_tfog, cu_nofwd, 0); // z is for the 'force' flag
 	cu_client.set (&qfields::dest, qc::cu_Vector (cu_tfog, cu_nofwd, 0.0f));
 	// cu_client.velocity = cu_VEC_ORIGIN;
-	cu_client.set (&qfields::velocity, G->VEC_ORIGIN_);
+	cu_client.set (&qfields::velocity, qk::VEC_ORIGIN);
 	// cu_client.model = cu_string_null;
 	cu_client.set (&qfields::model, G->cu_string_null);
 	// cu_client.cu_attack_finished = time + 1; // allow forcing a telefrag after 1000ms
@@ -232,12 +232,11 @@ void cu_teleport_exit_limbo (Ent self, Ent cu_client)
 	// cu_RestoreItemEffects(cu_client);
 	qc::cu_RestoreItemEffects (cu_client);
 	// cu_client.flags = cu_not(cu_client.flags, cu_FL_NOTARGET);
-	cu_client.set (&qfields::flags, qc::cu_not (E (cu_client)->flags, G->VR_HANDGUARD_MAIN_));
+	cu_client.set (&qfields::flags, qc::cu_not (E (cu_client)->flags, qk::FL_NOTARGET));
 	// cu_client.cu_customflags = cu_not(cu_client.cu_customflags, cu_CFL_LIMBO);
-	cu_client.set (&qfields::cu_customflags,
-	               qc::cu_not (E (cu_client)->cu_customflags, G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_));
+	cu_client.set (&qfields::cu_customflags, qc::cu_not (E (cu_client)->cu_customflags, qk::cu_CFL_LIMBO));
 	// cu_client.takedamage = cu_DAMAGE_AIM;
-	cu_client.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	cu_client.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// cu_client.solid = cu_SOLID_SLIDEBOX;
 	cu_client.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// cu_client.movetype = cu_MOVETYPE_WALK;
@@ -245,7 +244,7 @@ void cu_teleport_exit_limbo (Ent self, Ent cu_client)
 	// self.cu_attack_finished = time + 0.1; // don't shoot on the first frame
 	self.set (&qfields::cu_attack_finished, G->time + 0.100000001f);
 	// cu_client.dest = cu_VEC_ORIGIN;
-	cu_client.set (&qfields::dest, G->VEC_ORIGIN_);
+	cu_client.set (&qfields::dest, qk::VEC_ORIGIN);
 	// if (cu_has_invis(cu_client))
 	t0 = QI (qc::cu_has_invis (cu_client) != 0.0f);
 	if (t0)
@@ -286,7 +285,7 @@ void cu_teleport_limbo_think ()
 		if (t0 || t1)
 		{
 			// self.dest_z = cu_TRUE;
-			QSETF (G->self, fld::dest_z, 803555, G->TRUE_);
+			QSETF (G->self, fld::dest_z, 803555, 1.0f);
 		}
 		// if (time >= self.cu_search_time)
 	}
@@ -344,7 +343,7 @@ float cu_teleport_check_for_client (Ent self, Ent cu_spot)
 			if (QI (t0))
 			{
 				// return cu_TRUE;
-				return G->TRUE_;
+				return 1.0f;
 			}
 			// cu_cl++;
 		}
@@ -370,7 +369,7 @@ float cu_teleport_check_for_client (Ent self, Ent cu_spot)
 				if (QI (t0))
 				{
 					// return cu_TRUE;
-					return G->TRUE_;
+					return 1.0f;
 				}
 				// } while (cu_pl);
 			}
@@ -404,7 +403,7 @@ void cu_teleport (Ent cu_traveler, Ent cu_dst, float cu_tfog, float cu_nofwd)
 		if (QI (t1))
 		{
 			// if (!(cu_traveler.cu_customflags & cu_CFL_LIMBO))
-			if (!QI ((float)((int)E (cu_traveler)->cu_customflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_)))
+			if (!QI ((float)((int)E (cu_traveler)->cu_customflags & (int)qk::cu_CFL_LIMBO)))
 			{
 				// cu_teleport_enter_limbo(cu_traveler, cu_dst, cu_tfog, cu_nofwd);
 				qc::cu_teleport_enter_limbo (cu_traveler, cu_dst, cu_tfog, cu_nofwd);
@@ -425,7 +424,7 @@ void cu_teleport (Ent cu_traveler, Ent cu_dst, float cu_tfog, float cu_nofwd)
 			return;
 		}
 		// else if (cu_traveler.cu_customflags & cu_CFL_LIMBO)
-		if ((float)((int)E (cu_traveler)->cu_customflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
+		if ((float)((int)E (cu_traveler)->cu_customflags & (int)qk::cu_CFL_LIMBO) != 0.0f)
 		{
 			// cu_teleport_exit_limbo(cu_traveler);
 			qc::cu_teleport_exit_limbo (game::self (), cu_traveler);
@@ -438,7 +437,7 @@ s803660:
 	if (QCPP_SEQ (E (cu_dst)->classname, qstr::misc_teleporttrain))
 	{
 		// if ((cu_traveler.flags & cu_FL_MONSTER) && cu_traveler.enemy)
-		t1 = (float)((int)E (cu_traveler)->flags & (int)G->FL_MONSTER_);
+		t1 = (float)((int)E (cu_traveler)->flags & (int)qk::FL_MONSTER);
 		t2 = E (cu_traveler)->enemy.bits ();
 		if (t1 && t2)
 		{
@@ -451,14 +450,14 @@ s803660:
 			t1 = E (cu_dst)->cu_buddy.bits ();
 			if (QI (t1))
 			{
-				t2 = qveq (E (E (cu_dst)->cu_buddy)->velocity, G->VEC_ORIGIN_);
+				t2 = qveq (E (E (cu_dst)->cu_buddy)->velocity, qk::VEC_ORIGIN);
 			}
 			if (t1 && t2)
 			{
 				// cu_vdir = vectoangles(cu_dst.origin - cu_traveler.origin);
 				cu_vdir = bi::vectoangles (E (cu_dst)->origin - E (cu_traveler)->origin);
 				// cu_nofwd = cu_TRUE;
-				cu_nofwd = G->TRUE_;
+				cu_nofwd = 1.0f;
 				// else
 				// cu_vdir = vectoangles(cu_dst.velocity);
 			}
@@ -512,7 +511,7 @@ s803660:
 		}
 		// if (cu_traveler.cu_customflags & cu_CFL_LIMBO)
 	}
-	if ((float)((int)E (cu_traveler)->cu_customflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
+	if ((float)((int)E (cu_traveler)->cu_customflags & (int)qk::cu_CFL_LIMBO) != 0.0f)
 	{
 		// return;
 		return;
@@ -524,7 +523,7 @@ s803660:
 	// cu_traveler.angles = cu_vdir;
 	cu_traveler.set (&qfields::angles, cu_vdir);
 	// if (cu_traveler.flags & cu_FL_MONSTER)
-	if ((float)((int)E (cu_traveler)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (cu_traveler)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		// cu_traveler.ideal_yaw = cu_traveler.angles_y;
 		t2 = QF (QCPP_ADDRESS (cu_traveler, fld::ideal_yaw, 803747));
@@ -575,7 +574,7 @@ s803660:
 		if (cu_nofwd != 0.0f)
 		{
 			// cu_traveler.velocity = cu_VEC_ORIGIN;
-			cu_traveler.set (&qfields::velocity, G->VEC_ORIGIN_);
+			cu_traveler.set (&qfields::velocity, qk::VEC_ORIGIN);
 			// else
 			// cu_traveler.teleport_time = time + 0.7;
 		}
@@ -590,10 +589,10 @@ s803660:
 	}
 	else
 	{
-		cu_traveler.set (&qfields::velocity, G->VEC_ORIGIN_);
+		cu_traveler.set (&qfields::velocity, qk::VEC_ORIGIN);
 		// cu_traveler.flags = cu_not(cu_traveler.flags, cu_FL_ONGROUND);
 	}
-	cu_traveler.set (&qfields::flags, qc::cu_not (E (cu_traveler)->flags, G->FL_ONGROUND_));
+	cu_traveler.set (&qfields::flags, qc::cu_not (E (cu_traveler)->flags, qk::FL_ONGROUND));
 	// }
 }
 
@@ -650,7 +649,7 @@ void cu_spawn_tpush (Ent cu_spot, Ent cu_pusher)
 	// cu_p.movetype = cu_MOVETYPE_NONE;
 	Ent (cu_p).set (&qfields::movetype, 0.0f);
 	// cu_p.solid = cu_SOLID_TRIGGER;
-	Ent (cu_p).set (&qfields::solid, G->TRUE_);
+	Ent (cu_p).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// setsize (cu_p, cu_pusher.mins - '1 1 1', cu_pusher.maxs + '1 1 1');
 	bi::setsize (Ent (cu_p),
 	             E (cu_pusher)->mins - glm::vec3 (1.0f, 1.0f, 1.0f),
@@ -658,7 +657,7 @@ void cu_spawn_tpush (Ent cu_spot, Ent cu_pusher)
 	// setorigin (cu_p, cu_spot.origin);
 	bi::setorigin (Ent (cu_p), E (cu_spot)->origin);
 	// if (cu_spot.mangle != cu_VEC_ORIGIN)
-	if (qvne (E (cu_spot)->mangle, G->VEC_ORIGIN_))
+	if (qvne (E (cu_spot)->mangle, qk::VEC_ORIGIN))
 	{
 		// cu_dir = cu_spot.mangle;
 		cu_dir = E (cu_spot)->mangle;
@@ -725,7 +724,7 @@ void cu_tdeath_touch ()
 		if (QI (QCPP_SNE (E (E (G->self)->owner)->classname, qstr::player)))
 		{
 			// cu_T_Damage (self.owner, self, self, 50000, cu_DMGTYPE_TELEFRAG);
-			qc::cu_T_Damage (Ent (QI (E (G->self)->owner.bits ())), G->self, G->self, 50000.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+			qc::cu_T_Damage (Ent (QI (E (G->self)->owner.bits ())), G->self, G->self, 50000.0f, qk::cu_DMGTYPE_TELEFRAG);
 			// remove(self); // our purpose is served
 			bi::remove (G->self);
 			// return;
@@ -736,7 +735,7 @@ void cu_tdeath_touch ()
 	if (E (G->other)->health != 0.0f)
 	{
 		// cu_T_Damage (other, self, self, 50000, cu_DMGTYPE_TELEFRAG);
-		qc::cu_T_Damage (G->other, G->self, G->self, 50000.0f, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		qc::cu_T_Damage (G->other, G->self, G->self, 50000.0f, qk::cu_DMGTYPE_TELEFRAG);
 	}
 	// }
 }
@@ -754,7 +753,7 @@ Ent cu_spawn_tdeath (glm::vec3 cu_org, Ent cu_death_owner)
 	// cu_death.movetype = cu_MOVETYPE_NONE;
 	Ent (cu_death).set (&qfields::movetype, 0.0f);
 	// cu_death.solid = cu_SOLID_TRIGGER;
-	Ent (cu_death).set (&qfields::solid, G->TRUE_);
+	Ent (cu_death).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// setsize (cu_death, cu_death_owner.mins - '0.1 0.1 0.1', cu_death_owner.maxs + '0.1 0.1 0.1');
 	bi::setsize (Ent (cu_death),
 	             E (cu_death_owner)->mins - glm::vec3 (0.100000001f, 0.100000001f, 0.100000001f),
@@ -786,7 +785,7 @@ void cu_teleport_touch ()
 	float t0;
 	int cu_t;
 	// if (self.cu_customflags & cu_CFL_LOCKED) return;
-	if ((float)((int)E (G->self)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
 		return;
 	}
@@ -796,12 +795,12 @@ void cu_teleport_touch ()
 		return;
 	}
 	// if (other.movetype == cu_MOVETYPE_NOCLIP) return;
-	if (E (G->other)->movetype == G->FL_CLIENT_)
+	if (E (G->other)->movetype == qk::MOVETYPE_NOCLIP)
 	{
 		return;
 	}
 	// if ((self.spawnflags & cu_TELEPORT_PLAYER_ONLY) && (other.classname != "player")) return;
-	t0 = (float)((int)E (G->self)->spawnflags & (int)G->TRUE_);
+	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::cu_TELEPORT_PLAYER_ONLY);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -812,24 +811,24 @@ void cu_teleport_touch ()
 		return;
 	}
 	// if ((self.spawnflags & cu_TELEPORT_MONSTER_ONLY) && !(other.flags & cu_FL_MONSTER)) return;
-	t0 = (float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::cu_TELEPORT_MONSTER_ONLY);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = !(float)((int)E (G->other)->flags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
 	}
 	if (t0 && t1)
 	{
 		return;
 	}
 	// if ((self.spawnflags & cu_TELEPORT_NOTRIGGER) == 0)
-	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_CLIENT_) == 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_TELEPORT_NOTRIGGER) == 0.0f)
 	{
 		// if (self.targetname != cu_string_null)
 		if (QI (QCPP_SNE (E (G->self)->targetname, G->cu_string_null)))
 		{
 			// if ((self.spawnflags & cu_TELEPORT_TRIGGER_FIRST) == 0) // not trigger first
-			if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) == 0.0f)
+			if ((float)((int)E (G->self)->spawnflags & (int)qk::cu_TELEPORT_TRIGGER_FIRST) == 0.0f)
 			{
 				// if (self.nextthink < time)
 				if (E (G->self)->nextthink < G->time)
@@ -869,7 +868,7 @@ void cu_teleport_touch ()
 	// cu_teleport( other, cu_t, ((self.spawnflags & cu_TELEPORT_NOFLASH) == 0), 0 );
 	qc::cu_teleport (G->other,
 	                 Ent (cu_t),
-	                 float ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) == 0.0f),
+	                 float ((float)((int)E (G->self)->spawnflags & (int)qk::cu_TELEPORT_NOFLASH) == 0.0f),
 	                 0.0f);
 	// if (cu_t.classname == "misc_teleporttrain")
 	if (QCPP_SEQ (E (cu_t)->classname, qstr::misc_teleporttrain))
@@ -919,7 +918,7 @@ void cu_info_teleport_destination (Ent self)
 	// self.origin = self.origin + '0 0 27';
 	self.set (&qfields::origin, self->origin + glm::vec3 (0.0f, 0.0f, 27.0f));
 	// setsize(self,cu_VEC_HULL_MIN,cu_VEC_HULL_MAX);
-	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// cu_fog_fixKeys();
 	qc::cu_fog_fixKeys (self);
 	// }
@@ -955,12 +954,12 @@ float cu_teleport_target_acton (int cu_fld)
 			// cu_teleport( cu_t, self, !(self.spawnflags & cu_TELEPORT_NOFLASH), !(self.spawnflags & cu_TELEPORT_PUSH) );
 			qc::cu_teleport (Ent (cu_t),
 			                 G->self,
-			                 float (!(float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)),
-			                 float (!(float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_)));
+			                 float (!(float)((int)E (G->self)->spawnflags & (int)qk::cu_TELEPORT_NOFLASH)),
+			                 float (!(float)((int)E (G->self)->spawnflags & (int)qk::cu_TELEPORT_PUSH)));
 			// cu_t.cu_jump_flag = 0;
 			Ent (cu_t).set (&qfields::cu_jump_flag, 0.0f);
 			// cu_did = cu_TRUE;
-			cu_did = G->TRUE_;
+			cu_did = 1.0f;
 		}
 		// cu_t = find(cu_t, targetname, self.cu_fld);
 		cu_t = bi::find (Ent (cu_t), fld::targetname, Str (QI (QCPP_LOADF (G->self, cu_fld)))).ofs ();
@@ -979,7 +978,7 @@ float cu_teleport_target_check (Ent self, Ent cu_e)
 	float t2 = F (87873); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.spawnflags & cu_TELEPORT_PLAYER_ONLY)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_TELEPORT_PLAYER_ONLY) != 0.0f)
 	{
 		// if (cu_e.classname != "player")
 		if (QI (QCPP_SNE (E (cu_e)->classname, qstr::player)))
@@ -989,17 +988,17 @@ float cu_teleport_target_check (Ent self, Ent cu_e)
 		}
 		// if (self.spawnflags & cu_TELEPORT_MONSTER_ONLY)
 	}
-	if ((float)((int)self->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_TELEPORT_MONSTER_ONLY) != 0.0f)
 	{
 		// if (!(cu_e.flags & cu_FL_MONSTER))
-		if (!QI ((float)((int)E (cu_e)->flags & (int)G->FL_MONSTER_)))
+		if (!QI ((float)((int)E (cu_e)->flags & (int)qk::FL_MONSTER)))
 		{
 			// return cu_FALSE;
 			return 0.0f;
 		}
 		// if (cu_e.movetype == cu_MOVETYPE_NOCLIP &&
 	}
-	t0 = E (cu_e)->movetype == G->FL_CLIENT_;
+	t0 = E (cu_e)->movetype == qk::MOVETYPE_NOCLIP;
 	if (QI (t0))
 	{
 		// !(cu_e.impulse == 100 || (cu_e.impulse >= 20 && cu_e.impulse <= 40))) // force if using dev cheats
@@ -1022,7 +1021,7 @@ float cu_teleport_target_check (Ent self, Ent cu_e)
 		return 0.0f;
 	}
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_t_tele.qc:552
@@ -1032,7 +1031,7 @@ void cu_teleport_target_use ()
 	const FnFrame frame (fnum::cu_teleport_target_use);
 	float t0;
 	// if (self.cu_customflags & cu_CFL_LOCKED)
-	if ((float)((int)E (G->self)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
 		// dprint("  teleport_target is locked: not teleporting\n");
 		bi::dprint (qstr::teleport_target_is_locked_not);
@@ -1108,8 +1107,8 @@ void cu_teleport_target_use ()
 		// cu_teleport( cu_activator, self, !(self.spawnflags & cu_TELEPORT_NOFLASH), !(self.spawnflags & cu_TELEPORT_PUSH) );
 		qc::cu_teleport (G->cu_activator,
 		                 G->self,
-		                 float (!(float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)),
-		                 float (!(float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_)));
+		                 float (!(float)((int)E (G->self)->spawnflags & (int)qk::cu_TELEPORT_NOFLASH)),
+		                 float (!(float)((int)E (G->self)->spawnflags & (int)qk::cu_TELEPORT_PUSH)));
 		// cu_activator.cu_jump_flag = 0;
 		G->cu_activator.set (&qfields::cu_jump_flag, 0.0f);
 		// if (!self.count)
@@ -1193,7 +1192,7 @@ void cu_info_teleport_target (Ent self)
 	// setorigin(self, self.origin + '0 0 16'); //
 	bi::setorigin (self, self->origin + glm::vec3 (0.0f, 0.0f, 16.0f));
 	// setsize(self,cu_VEC_HULL_MIN,cu_VEC_HULL_MAX);
-	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// self.count = cu_zeroconvertdefault(self.count, -1);
 	self.set (&qfields::count, qc::cu_zeroconvertdefault (self->count, -1.0f));
 	// self.use = cu_teleport_target_use;
@@ -1249,11 +1248,11 @@ void cu_teleport_reactivate (Ent self)
 	// cu_trigger_reactivate();
 	qc::cu_trigger_reactivate (self);
 	// if ( self.spawnflags & cu_TELEPORT_TRIGGER_FIRST && !(self.spawnflags & cu_TELEPORT_SILENT) )
-	t0 = (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	t0 = (float)((int)self->spawnflags & (int)qk::cu_TELEPORT_TRIGGER_FIRST);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = !(float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
+		t1 = !(float)((int)self->spawnflags & (int)qk::cu_TELEPORT_SILENT);
 	}
 	if (t0 && t1)
 	{
@@ -1283,12 +1282,12 @@ void cu_trigger_teleport_setup (Ent self)
 	// self.count = cu_zeroconvertdefault(self.count, -1);
 	self.set (&qfields::count, qc::cu_zeroconvertdefault (self->count, -1.0f));
 	// if (!(self.spawnflags & cu_TELEPORT_SILENT))
-	if (!QI ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::cu_TELEPORT_SILENT)))
 	{
 		// cu_precache_sound_safe ("ambience/hum1.wav");
 		qc::cu_precache_sound_safe (qstr::ambience_hum1_wav);
 		// if (!(self.spawnflags & cu_TELEPORT_TRIGGER_FIRST))
-		if (!QI ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)))
+		if (!QI ((float)((int)self->spawnflags & (int)qk::cu_TELEPORT_TRIGGER_FIRST)))
 		{
 			// cu_teleport_hum();
 			qc::cu_teleport_hum (self);
@@ -1333,7 +1332,7 @@ void cu_trigger_teleport (Ent self)
 	// cu_trigger_teleport_setup(); // after inittrigger, so that size/model is set, so the telehum hums in the right place
 	qc::cu_trigger_teleport_setup (self);
 	// if (self.spawnflags & cu_TELEPORT_TRIGGER_FIRST)
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_TELEPORT_TRIGGER_FIRST) != 0.0f)
 	{
 		// self.use = cu_teleport_reactivate;
 		self.set (&qfields::use, G->cu_teleport_reactivate);
@@ -1376,7 +1375,7 @@ void cu_trigger_teleport_box (Ent self)
 	// cu_trigger_teleport_setup();
 	qc::cu_trigger_teleport_setup (self);
 	// if (self.spawnflags & cu_TELEPORT_TRIGGER_FIRST)
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_TELEPORT_TRIGGER_FIRST) != 0.0f)
 	{
 		// self.use = cu_teleport_reactivate;
 		self.set (&qfields::use, G->cu_teleport_reactivate);

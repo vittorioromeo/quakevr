@@ -15,54 +15,16 @@ struct qgv_ad_ad_mon_golem
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[2];
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[8];
-	float AID_PLASMA_; // 636
-	int _637[35];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[41];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[22];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[3500];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[3970];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[2859];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[8681];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4146];
+	int _68[23830];
 	float ad_skill; // 23898
 	int _23899[125];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[723];
-	float ad_CG_PROJGRENADES; // 24748
-	int _24749[62];
-	glm::vec3 ad_MONAI_STOMPIMPACT; // 24811
-	int _24814[52];
+	int _24025[841];
 	int ad_MODEL_PROJ_RINGSHOCK; // 24866
 	int _24867[78];
 	int ad_MODEL_PROJ_GROCK1; // 24945
 	int ad_MODEL_PROJ_GROCK2; // 24946
-	int _24947[146];
-	float ad_CG_STONE; // 25093
-	int _25094[72];
-	float ad_CT_MONGOLEM; // 25166
-	int _25167[42];
-	float ad_CT_PROJ_GROCK; // 25209
-	int _25210[589];
+	int _24947[852];
 	int ad_SOUND_IMP_ROCK1; // 25799
 	int ad_SOUND_IMP_ROCK2; // 25800
 	int ad_SOUND_IMP_ROCK3; // 25801

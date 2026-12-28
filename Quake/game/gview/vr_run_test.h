@@ -13,15 +13,7 @@ struct qgv_vr_run_test
 	game::Str mapname; // 34
 	int _35[5];
 	float total_monsters; // 40
-	int _41[575];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[1];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[2169];
 	float cvarh_vr_ironman_refused; // 2803
@@ -67,8 +59,7 @@ struct qgv_vr_run_test
 	int _13456[4596];
 	float vr_rt_load; // 18052
 	float vr_rt_frames; // 18053
-	float VR_RT_GIVEUP_; // 18054
-	int _18055[5];
+	int _18054[6];
 	float vr_rt_swapped; // 18060
 	float vr_rt_broken; // 18061
 	float vr_rt_crossed; // 18062

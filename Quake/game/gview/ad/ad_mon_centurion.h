@@ -11,21 +11,9 @@ struct qgv_ad_ad_mon_centurion
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[5];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[66];
-	float IID_EARTHQUAKE_; // 705
-	int _706[24118];
+	int _634[24190];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[18];
 	int ad_SOUND_REXP3; // 24843
@@ -35,11 +23,7 @@ struct qgv_ad_ad_mon_centurion
 	int _24847[73];
 	int ad_MODEL_PROJ_PLASMA; // 24920
 	int ad_MODEL_PROJ_PLASMAGRN; // 24921
-	int _24922[164];
-	float ad_CG_ENFORCER; // 25086
-	int _25087[109];
-	float ad_CT_MONCENTURION; // 25196
-	int _25197[1179];
+	int _24922[1454];
 	int ad_GIB_SOUND_WOOD; // 26376
 	int _26377[256];
 	game::Fn ad_CenturionCheckAttack; // 26633

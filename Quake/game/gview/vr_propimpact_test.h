@@ -20,35 +20,9 @@ struct qgv_vr_propimpact_test
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[5];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[10];
-	float CONTENT_SOLID_; // 649
-	int _650[22];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[14];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	int _688[7];
-	float IID_NAILS_; // 695
-	float IID_ROCKETS_; // 696
-	int _697[3];
-	float IID_LAVA_NAILS_; // 700
-	int _701[3];
-	float IID_ANTIGRAV_; // 704
-	int _705[806];
+	int _634[877];
 	float cvarh_vr_adgun_tank_mass; // 1511
 	float cvarh_vr_adgun_tank_rope; // 1512
 	int _1513[7];
@@ -95,15 +69,7 @@ struct qgv_vr_propimpact_test
 	float vr_test_fail; // 4010
 	int _4011[1261];
 	float vr_melee_blowhand; // 5272
-	int _5273[11325];
-	float VR_ARC_SETTLE_; // 16598
-	int _16599[8483];
-	float ad_CG_BREAKABLE; // 25082
-	int _25083[135];
-	float ad_CT_PROJ_PLASMA; // 25218
-	int _25219[123];
-	float ad_CT_FUNCBREAKMDL; // 25342
-	int _25343[10677];
+	int _5273[30747];
 	float vr_fueltank_bursts; // 36020
 	int _36021[168];
 	float vr_flailhead_spared; // 36189
@@ -141,8 +107,7 @@ struct qgv_vr_propimpact_test
 	game::Ent vr_propimp_ft_prop; // 36499
 	game::Ent vr_propimp_ft_at; // 36500
 	float vr_propimp_ft_rope; // 36501
-	float VR_PROPIMP_FT_GIVEUP_; // 36502
-	int _36503[3];
+	int _36502[4];
 	float vr_propimp_fh_on; // 36506
 	float vr_propimp_fh_case; // 36507
 	float vr_propimp_fh_phase; // 36508

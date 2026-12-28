@@ -19,10 +19,7 @@ struct qgv_vr_armedgrunt_ragfire
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[980];
+	int _79[1519];
 	float cvarh_vr_agrunt_debug; // 1598
 	int _1599[90];
 	float cvarh_vr_agrunt_ragfire; // 1689
@@ -37,11 +34,7 @@ struct qgv_vr_armedgrunt_ragfire
 	float cvarh_vr_agrunt_ragfire_wrist; // 1698
 	int _1699[2979];
 	glm::vec3 vr_ag_rf_dir; // 4678
-	int _4681[1799];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[3];
-	float VR_MELEE_POMMEL_SWORD_; // 6484
-	int _6485[16702];
+	int _4681[18506];
 	game::Fn VR_Knockdown_Think; // 23187
 	int _23188[13545];
 	float vr_ag_shots_fired; // 36733

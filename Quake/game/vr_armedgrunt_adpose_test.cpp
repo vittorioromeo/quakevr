@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt_pose.h"
@@ -137,7 +138,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 	if (i < 3.0f)
 	{
 		G->vr_agap_pose = i;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// i = i - 3;
 	i = i - 3.0f;
@@ -148,7 +149,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 		if (i == 0.0f)
 		{
 			G->vr_agap_pose = 3.0f;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// i = i - 1;
 		i = i - 1.0f;
@@ -199,7 +200,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 		}
 		G->vr_agap_pose = ternary;
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(s == n)
 	if (s == n)
@@ -207,7 +208,7 @@ float VR_AGAP_Key (float cls_, float armed, float i)
 		// vr_agap_pose = VR_AGK_SHOVE;
 		G->vr_agap_pose = 20.0f;
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -239,8 +240,7 @@ void VR_AGAP_End ()
 	// cvar_set("vr_agrunt_test_kind", "0");
 	bi::cvar_set (qstr::vr_agrunt_test_kind, qstr::n0);
 	// vr_agt_player.flags = vr_agt_player.flags - (vr_agt_player.flags & FL_GODMODE);
-	t0 = QI (E (G->vr_agt_player)->flags -
-	         (float)((int)E (G->vr_agt_player)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	t0 = QI (E (G->vr_agt_player)->flags - (float)((int)E (G->vr_agt_player)->flags & (int)qk::FL_GODMODE));
 	G->vr_agt_player.set (&qfields::flags, QF (t0));
 	// VR_AGT_Print(sprintf("adpose: %g keys held on AD's knights", vr_agap_keys));
 	qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::adpose_g_keys_held_on_ad, G->vr_agap_keys).bits ())));
@@ -259,7 +259,7 @@ void VR_AGAP_Fail (Str what)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAP_Fail);
 	// VR_Test_Check(FALSE, what);
-	qc::VR_Test_Check (G->cVR_OffHand, what);
+	qc::VR_Test_Check (0.0f, what);
 	// };
 }
 
@@ -276,9 +276,7 @@ void VR_AGAP_Frame ()
 	pl = G->vr_agt_player.ofs ();
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
 	t1 = QCPP_ADDRESS (pl, fld::flags, 769768);
-	QCPP_STOREP (t1,
-	             QI ((float)((int)(float)((int)E (pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) |
-	                         (int)G->VR_HANDGUARD_MAIN_)));
+	QCPP_STOREP (t1, QI ((float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET)));
 	// if(vr_agap_step == 0)
 	if (G->vr_agap_step == 0.0f)
 	{
@@ -292,7 +290,7 @@ void VR_AGAP_Frame ()
 		}
 		else
 		{
-			ternary = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			ternary = qk::VR_AM_DGUARD;
 		}
 		G->vr_agap_first = ternary;
 		// vr_agap_last = cvar_hget(cvarh_scratch1) > 0 ? vr_agap_first : VR_AM_DCROSSBOW;
@@ -303,7 +301,7 @@ void VR_AGAP_Frame ()
 		}
 		else
 		{
-			ternary_77501 = G->AID_LAVA_NAILS_;
+			ternary_77501 = qk::VR_AM_DCROSSBOW;
 		}
 		G->vr_agap_last = ternary_77501;
 		// vr_agap_set = 0;
@@ -313,7 +311,7 @@ void VR_AGAP_Frame ()
 		// vr_agap_keys = 0;
 		G->vr_agap_keys = 0.0f;
 		// if(vr_agap_last >= VR_AM_DGUARD && !cvar_hget(cvarh_vr_ad_mounted))
-		t0 = G->vr_agap_last >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		t0 = G->vr_agap_last >= qk::VR_AM_DGUARD;
 		if (QI (t0))
 		{
 			t1 = QI (!qbi::cvar_hget (G->cvarh_vr_ad_mounted));
@@ -401,7 +399,7 @@ void VR_AGAP_Frame ()
 		// vr_agap_set = vr_agap_set + 1;
 		G->vr_agap_set = G->vr_agap_set + 1.0f;
 		// if(vr_agap_set >= VR_AGAP_SETS)
-		if (G->vr_agap_set >= G->MOVETYPE_BOUNCE_)
+		if (G->vr_agap_set >= qk::VR_AGAP_SETS)
 		{
 			// vr_agap_set = 0;
 			G->vr_agap_set = 0.0f;
@@ -445,11 +443,11 @@ void VR_AGAP_Frame ()
 			// float tol = take ? VR_AGAP_TOL_TAKE : VR_AGAP_TOL;
 			if (take != 0.0f)
 			{
-				ternary_77511 = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+				ternary_77511 = qk::VR_AGAP_TOL_TAKE;
 			}
 			else
 			{
-				ternary_77511 = G->VR_MELEE_WRIST_POMMEL_;
+				ternary_77511 = qk::VR_AGAP_TOL;
 			}
 			tol = ternary_77511;
 			// float ok = m_x >= 0 && m_x <= tol && (m_y <= tol || (take && vr_agap_w2)) && m_z <= VR_AGAP_TOL_SECOND;
@@ -469,7 +467,7 @@ void VR_AGAP_Frame ()
 				t1 = QI (QF (t1) || t5);
 			}
 			t0 = t0 && QF (t1);
-			ok = t0 && (m.z <= G->VR_AGIT_IMPACT_);
+			ok = t0 && (m.z <= 4.5f);
 			// string what = sprintf("tag %g: row %g %s class %g pose %g phase %g", tag, vr_agap_first + vr_agap_row,
 			t0 = G->vr_agap_first + G->vr_agap_row;
 			// VR_AGT_Name(VR_AGAP_Set(vr_agap_set)), cls, vr_agap_pose, vr_agap_phase);

@@ -22,22 +22,9 @@ struct qgv_vr_ad_shots_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[5];
-	float FL_FORCEGRABBABLE_; // 632
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[47];
+	int _634[51];
 	float skill; // 685
 	int _686[755];
 	float cvarh_scratch1; // 1441
@@ -49,11 +36,7 @@ struct qgv_vr_ad_shots_test
 	int _1463[6];
 	float cvarh_vr_ad_pellet_speed; // 1469
 	float cvarh_vr_ad_pellet_spread; // 1470
-	int _1471[3316];
-	float VR_LEAN_RANGE_; // 4787
-	int _4788[385];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[340];
+	int _1471[4043];
 	game::Fn SUB_Null; // 5514
 	int _5515[1];
 	game::Fn SUB_Remove; // 5516
@@ -79,15 +62,7 @@ struct qgv_vr_ad_shots_test
 	game::Ent ad_newmis; // 23894
 	int _23895[182];
 	float ad_playerprojsize; // 24077
-	int _24078[600];
-	float ad_DEF_GRAVITY; // 24678
-	int _24679[522];
-	float ad_CT_PROJ_SG; // 25201
-	int _25202[24];
-	float ad_CT_PROJ_GLMON; // 25226
-	int _25227[12];
-	float ad_CT_PROJ_ARMY; // 25239
-	int _25240[367];
+	int _24078[1529];
 	game::Fn ad_monster_army; // 25607
 	int _25608[10311];
 	game::Fn VR_AD_RocketBoom; // 35919

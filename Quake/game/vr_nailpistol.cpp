@@ -1,6 +1,7 @@
 // vr_nailpistol.cpp -- the game code of QuakeC's vr_nailpistol.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -136,7 +137,7 @@ void VR_NailPistol_Rack (Ent e, float xHand)
 	const FnFrame frame (fnum::VR_NailPistol_Rack);
 	bool t0;
 	// sound(e, CHAN_AUTO, "vr/nailpistol_rack.wav", 1, ATTN_NORM);
-	qc::sound (e, G->cVR_OffHand, qstr::vr_nailpistol_rack_wav, 1.0f, G->TRUE_);
+	qc::sound (e, qk::CHAN_AUTO, qstr::vr_nailpistol_rack_wav, 1.0f, qk::ATTN_NORM);
 	// vr_np_racks++;
 	G->vr_np_racks = G->vr_np_racks + 1.0f;
 	// if(cvar_hget(cvarh_vr_debug_shots))
@@ -187,7 +188,7 @@ void VR_NailPistol_PropFrame (Ent self)
 	if ((self->vr_np_lock == 2.0f) && (!empty))
 	{
 		// VR_NailPistol_Rack(self, cVR_MainHand);
-		qc::VR_NailPistol_Rack (self, G->TRUE_);
+		qc::VR_NailPistol_Rack (self, qk::cVR_MainHand);
 	}
 	// self.vr_np_lock = empty ? 2 : 1;
 	if (empty != 0.0f)
@@ -281,7 +282,7 @@ void VR_NailPistol_SpikeTouch ()
 		return;
 	}
 	// if(other.solid == SOLID_TRIGGER)
-	if (E (G->other)->solid == G->TRUE_)
+	if (E (G->other)->solid == qk::SOLID_TRIGGER)
 	{
 		// return;
 		return;
@@ -297,7 +298,7 @@ void VR_NailPistol_SpikeTouch ()
 		G->vr_np_lasthitat = G->time;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	if (bi::pointcontents (E (G->self)->origin) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_SKY)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -313,7 +314,7 @@ void VR_NailPistol_SpikeTouch ()
 		dmg = dmg * qc::VR_NailPistol_LavaFactor (Ent (QI (E (G->self)->owner.bits ())), G->other);
 	}
 	// VR_Proj_Begin(QVR_PROJ_BOLT, dmg);
-	qc::VR_Proj_Begin (game::self (), G->TRUE_, dmg);
+	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BOLT, dmg);
 	// makeforward_mdl(self.angles);
 	qc::makeforward_mdl (E (G->self)->angles);
 	// float bleed = FALSE;
@@ -379,7 +380,7 @@ void VR_NailPistol_SpikeTouch ()
 			// spawn_touchblood(adjDmg);
 			qc::spawn_touchblood (game::self (), adjDmg);
 			// bleed = TRUE;
-			bleed = G->TRUE_;
+			bleed = 1.0f;
 		}
 		// AD_NailPierce(other); // AD support: AD's Nail Piercer (vr_ad_items.qc)
 		qc::AD_NailPierce (G->other);
@@ -390,9 +391,9 @@ void VR_NailPistol_SpikeTouch ()
 		// spike_bullethole();
 		qc::spike_bullethole (game::self ());
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_SPIKE);
-		qc::WriteByte (to::everyoneLossy (), G->cVR_OffHand);
+		qc::WriteByte (to::everyoneLossy (), 0.0f);
 		// WriteVec3(MSG_BROADCAST, self.origin);
 		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	}
@@ -441,37 +442,37 @@ void W_FireNailPistol (float xHand)
 	// float vol = max(0, min(4, cvar_hget(cvarh_vr_nailpistol_volume)));
 	vol = qbi::max_ (0.0f, qbi::min_ (4.0f, qbi::cvar_hget (G->cvarh_vr_nailpistol_volume)));
 	// float lava = (VRGetWeaponFlags(xHand) & QVR_WPNFLAG_USE_SECONDARY_AMMO) && vr_have_lava;
-	t4 = (float)((int)((self->weaponflags * (xHand != G->cVR_OffHand)) + (self->weaponflags2 * (xHand == G->cVR_OffHand))) &
-	             (int)G->TRUE_);
+	t4 = (float)((int)((self->weaponflags * (xHand != qk::cVR_OffHand)) + (self->weaponflags2 * (xHand == qk::cVR_OffHand))) &
+	             (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
 	lava = t4 && G->vr_have_lava;
 	// sound(self, VRGetGunChannel(xHand), "vr/nailpistol_shot.wav", vol, ATTN_NORM);
 	qc::sound (G->self,
-	           (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)),
+	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
 	           qstr::vr_nailpistol_shot_wav,
 	           vol,
-	           G->TRUE_);
+	           qk::ATTN_NORM);
 	// if(lava) { sound_pitch(self, CHAN_AUTO, "weapons/rocket1i.wav", vol * 0.6, ATTN_NORM, 125 + crandom() * 4); }
 	if (lava != 0.0f)
 	{
 		t6 = vol * 0.600000024f;
 		t7 = qc::crandom () * 4.0f;
-		qc::sound_pitch (G->self, G->cVR_OffHand, qstr::weapons_rocket1i_wav, t6, G->TRUE_, 125.0f + t7);
+		qc::sound_pitch (G->self, qk::CHAN_AUTO, qstr::weapons_rocket1i_wav, t6, qk::ATTN_NORM, 125.0f + t7);
 		// else     { sound_pitch(self, CHAN_AUTO, "weapons/spike2.wav", vol * 0.7, ATTN_NORM, 135 + crandom() * 4); }
 	}
 	else
 	{
 		t6 = vol * 0.699999988f;
 		t7 = qc::crandom () * 4.0f;
-		qc::sound_pitch (G->self, G->cVR_OffHand, qstr::weapons_spike2_wav, t6, G->TRUE_, 135.0f + t7);
+		qc::sound_pitch (G->self, qk::CHAN_AUTO, qstr::weapons_spike2_wav, t6, qk::ATTN_NORM, 135.0f + t7);
 		// delAmmoOrClipAndUpdateCounter(xHand, lava ? AID_LAVA_NAILS : AID_NAILS, 1);
 	}
 	if (lava != 0.0f)
 	{
-		ternary = G->AID_LAVA_NAILS_;
+		ternary = qk::AID_LAVA_NAILS;
 	}
 	else
 	{
-		ternary = G->VR_ATT_DAGGER_;
+		ternary = qk::AID_NAILS;
 	}
 	qc::delAmmoOrClipAndUpdateCounter (self, xHand, ternary, 1.0f);
 	// float k = max(0, cvar_hget(cvarh_vr_nailpistol_spread)) * 0.0174533; // (radians: small, its tangent)
@@ -485,16 +486,16 @@ void W_FireNailPistol (float xHand)
 	if (lava != 0.0f)
 	{
 		t7 = qc::launch_lava_spike (self,
-		                            (self->muzzlepos * float (xHand != G->cVR_OffHand)) +
-		                                (self->offmuzzlepos * float (xHand == G->cVR_OffHand)),
+		                            (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
+		                                (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
 		                            dir)
 		         .bits ();
 		ternary_77508 = QI (t7);
 	}
 	else
 	{
-		ternary_77508 = qc::launch_spike ((self->muzzlepos * float (xHand != G->cVR_OffHand)) +
-		                                      (self->offmuzzlepos * float (xHand == G->cVR_OffHand)),
+		ternary_77508 = qc::launch_spike ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
+		                                      (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
 		                                  dir)
 		                    .ofs ();
 	}
@@ -512,7 +513,7 @@ void W_FireNailPistol (float xHand)
 	v6 = dir * qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_nailpistol_speed));
 	Ent (newmis).set (&qfields::velocity, v6);
 	// vector carried = vrProjectileVelocity(xHand, VR_PROJK_FAST); // (the hand's and yours, as the other projectiles')
-	carried = qc::vrProjectileVelocity (self, xHand, G->cVR_OffHand);
+	carried = qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_FAST);
 	// newmis.velocity += carried;
 	Ent (newmis).set (&qfields::velocity, E (newmis)->velocity + carried);
 	// if(!lava)
@@ -522,7 +523,7 @@ void W_FireNailPistol (float xHand)
 		qc::VR_Burn_NailLaunched (Ent (newmis));
 	}
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.punchangle_x = -1;
 	QSETF (G->self, fld::punchangle_x, 243274, -1.0f);
 	// VR_WeaponFired(xHand); // VR: its drawn kick and muzzle flash (vr_weaponfx.cpp; slot 36's Recoil, Flash)
@@ -530,27 +531,27 @@ void W_FireNailPistol (float xHand)
 	// VRGunHaptic(xHand, 0.06, 160, 0.85);
 	qc::VRGunHaptic (self, xHand, 0.0599999987f, 160.0f, 0.850000024f);
 	// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
-	bi::particle2 ((self->muzzlepos * float (xHand != G->cVR_OffHand)) +
-	                   (self->offmuzzlepos * float (xHand == G->cVR_OffHand)),
+	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
+	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
 	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               G->QVR_HS_RIGHT_HIP_HOLSTER_,
+	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
 	               1.0f);
 	// if(self.flags & FL_CLIENT)
-	if ((float)((int)self->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)self->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// float heat = VR_IMPL_SELECT(xHand, self.vr_np_heat2, self.vr_np_heat);
-		t9 = QI (self->vr_np_heat * (xHand != G->cVR_OffHand));
-		heat = QF (t9) + (self->vr_np_heat2 * (xHand == G->cVR_OffHand));
+		t9 = QI (self->vr_np_heat * (xHand != qk::cVR_OffHand));
+		heat = QF (t9) + (self->vr_np_heat2 * (xHand == qk::cVR_OffHand));
 		// float since = time - VR_IMPL_SELECT(xHand, self.vr_np_heat_at2, self.vr_np_heat_at);
-		t9 = QI (self->vr_np_heat_at * (xHand != G->cVR_OffHand));
-		since = G->time - (QF (t9) + (self->vr_np_heat_at2 * (xHand == G->cVR_OffHand)));
+		t9 = QI (self->vr_np_heat_at * (xHand != qk::cVR_OffHand));
+		since = G->time - (QF (t9) + (self->vr_np_heat_at2 * (xHand == qk::cVR_OffHand)));
 		// heat = max(0, heat - since * 4) + 1;
 		heat = qbi::max_ (0.0f, heat - (since * 4.0f)) + 1.0f;
 		// float until = time + VR_NailPistol_SlideBack();
 		F (OFS_RETURN) = qc::VR_NailPistol_SlideBack ();
 		until = G->time + F (OFS_RETURN);
 		// if(xHand == cVR_OffHand)
-		if (xHand == G->cVR_OffHand)
+		if (xHand == qk::cVR_OffHand)
 		{
 			// self.vr_np_slide2 = until;
 			self.set (&qfields::vr_np_slide2, until);
@@ -591,7 +592,8 @@ void W_FireNailPistol (float xHand)
 	if (t9)
 	{
 		// dprint(sprintf("nailpistol: hand %g fired from %v at %v, %g left\n", xHand, VRGetMuzzlePos(xHand),
-		v13 = (self->muzzlepos * float (xHand != G->cVR_OffHand)) + (self->offmuzzlepos * float (xHand == G->cVR_OffHand));
+		v13 = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
+		      (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
 		// newmis.velocity, getCurrentAmmoOrClip(xHand)));
 		F (OFS_RETURN) = qc::getCurrentAmmoOrClip (self, xHand);
 		bi::dprint (bi::sprintf (qstr::nailpistol_hand_g_fired_from_v, xHand, v13, E (newmis)->velocity, F (OFS_RETURN)));
@@ -605,8 +607,8 @@ void W_FireNailPistol (float xHand)
 		                         t10,
 		                         t12,
 		                         carried,
-		                         (self->handvel * float (xHand != G->cVR_OffHand)) +
-		                             (self->offhandvel * float (xHand == G->cVR_OffHand)),
+		                         (self->handvel * float (xHand != qk::cVR_OffHand)) +
+		                             (self->offhandvel * float (xHand == qk::cVR_OffHand)),
 		                         self->velocity));
 	}
 	// };
@@ -620,8 +622,8 @@ void VR_NailPistol_Attack (float xHand, float, int xOutAttackFinished)
 	const Ent self = game::self ();
 	float rearm, cool, t0, t1, t3;
 	// float rearm = VR_IMPL_SELECT(xHand, self.vr_np_rearm2, self.vr_np_rearm);
-	t0 = self->vr_np_rearm * (xHand != G->cVR_OffHand);
-	t1 = self->vr_np_rearm2 * (xHand == G->cVR_OffHand);
+	t0 = self->vr_np_rearm * (xHand != qk::cVR_OffHand);
+	t1 = self->vr_np_rearm2 * (xHand == qk::cVR_OffHand);
 	rearm = t0 + t1;
 	// if(cvar_hget(cvarh_vr_debug_shots) >= 2)
 	t0 = qbi::cvar_hget (G->cvarh_vr_debug_shots) >= 2.0f;
@@ -648,20 +650,20 @@ void VR_NailPistol_Attack (float xHand, float, int xOutAttackFinished)
 		return;
 	}
 	// if(xHand == cVR_OffHand) { self.vr_np_rearm2 = TRUE; } else { self.vr_np_rearm = TRUE; }
-	if (xHand == G->cVR_OffHand)
+	if (xHand == qk::cVR_OffHand)
 	{
-		self.set (&qfields::vr_np_rearm2, G->TRUE_);
+		self.set (&qfields::vr_np_rearm2, 1.0f);
 	}
 	else
 	{
-		self.set (&qfields::vr_np_rearm, G->TRUE_);
+		self.set (&qfields::vr_np_rearm, 1.0f);
 		// if(cvar_hget(cvarh_vr_nailpistol_slide_delay) > 0 && VR_IMPL_SELECT(xHand, self.vr_np_lock2, self.vr_np_lock) == 2 &&
 	}
 	t0 = qbi::cvar_hget (G->cvarh_vr_nailpistol_slide_delay) > 0.0f;
 	if (QI (t0))
 	{
-		t1 = self->vr_np_lock * (xHand != G->cVR_OffHand);
-		t1 = (t1 + (self->vr_np_lock2 * (xHand == G->cVR_OffHand))) == 2.0f;
+		t1 = self->vr_np_lock * (xHand != qk::cVR_OffHand);
+		t1 = (t1 + (self->vr_np_lock2 * (xHand == qk::cVR_OffHand))) == 2.0f;
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -682,11 +684,10 @@ void VR_NailPistol_Attack (float xHand, float, int xOutAttackFinished)
 	{
 		// sound(self, VRGetHandChannel(xHand), "gunclick.wav", 1, ATTN_NORM);
 		qc::sound (G->self,
-		           (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) +
-		               (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)),
+		           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
 		           qstr::gunclick_wav,
 		           1.0f,
-		           G->TRUE_);
+		           qk::ATTN_NORM);
 		// VRGunHaptic(xHand, 0.02, 200, 0.3);
 		qc::VRGunHaptic (self, xHand, 0.0199999996f, 200.0f, 0.300000012f);
 		// *xOutAttackFinished = time + cool;
@@ -741,9 +742,9 @@ float VR_NailPistol_Empty (Ent self, float xHand)
 			if (QI (t1))
 			{
 				// (VRGetWeaponFlags(xHand) & QVR_WPNFLAG_NOMAG));
-				t6 = (float)((int)((self->weaponflags * (xHand != G->cVR_OffHand)) +
-				                   (self->weaponflags2 * (xHand == G->cVR_OffHand))) &
-				             (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+				t6 = (float)((int)((self->weaponflags * (xHand != qk::cVR_OffHand)) +
+				                   (self->weaponflags2 * (xHand == qk::cVR_OffHand))) &
+				             (int)qk::QVR_WPNFLAG_NOMAG);
 			}
 			t1 = t1 && t6;
 		}
@@ -761,10 +762,10 @@ void VR_NailPistol_HandFrame (Ent self, float xHand)
 	const FnFrame frame (fnum::VR_NailPistol_HandFrame);
 	float empty, waiting, seat, ternary, ternary_77504, back, ternary_77506, at, t8;
 	// if(VRGetWeapon(xHand) != WID_NAILPISTOL)
-	if (((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) != 29.0f)
+	if (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != 29.0f)
 	{
 		// if(xHand == cVR_OffHand) { self.vr_np_rearm2 = FALSE; self.vr_np_smoke2 = 0; self.vr_np_lock2 = 0; }
-		if (xHand == G->cVR_OffHand)
+		if (xHand == qk::cVR_OffHand)
 		{
 			self.set (&qfields::vr_np_rearm2, 0.0f);
 			self.set (&qfields::vr_np_smoke2, 0.0f);
@@ -780,10 +781,10 @@ void VR_NailPistol_HandFrame (Ent self, float xHand)
 		return;
 	}
 	// if(!VRGetFireButtonPressed(xHand))
-	if (!QI ((self->button0 * (xHand != G->cVR_OffHand)) + (self->button3 * (xHand == G->cVR_OffHand))))
+	if (!QI ((self->button0 * (xHand != qk::cVR_OffHand)) + (self->button3 * (xHand == qk::cVR_OffHand))))
 	{
 		// if(xHand == cVR_OffHand) { self.vr_np_rearm2 = FALSE; } else { self.vr_np_rearm = FALSE; }
-		if (xHand == G->cVR_OffHand)
+		if (xHand == qk::cVR_OffHand)
 		{
 			self.set (&qfields::vr_np_rearm2, 0.0f);
 		}
@@ -797,20 +798,20 @@ void VR_NailPistol_HandFrame (Ent self, float xHand)
 	// float waiting = FALSE;
 	waiting = 0.0f;
 	// if(VR_IMPL_SELECT(xHand, self.vr_np_lock2, self.vr_np_lock) == 2 && !empty)
-	t8 = self->vr_np_lock * (xHand != G->cVR_OffHand);
-	t8 = (t8 + (self->vr_np_lock2 * (xHand == G->cVR_OffHand))) == 2.0f;
+	t8 = self->vr_np_lock * (xHand != qk::cVR_OffHand);
+	t8 = (t8 + (self->vr_np_lock2 * (xHand == qk::cVR_OffHand))) == 2.0f;
 	if (t8 && (!empty))
 	{
 		// float seat = VR_IMPL_SELECT(xHand, self.vr_np_seat2, self.vr_np_seat);
-		t8 = self->vr_np_seat * (xHand != G->cVR_OffHand);
-		seat = t8 + (self->vr_np_seat2 * (xHand == G->cVR_OffHand));
+		t8 = self->vr_np_seat * (xHand != qk::cVR_OffHand);
+		seat = t8 + (self->vr_np_seat2 * (xHand == qk::cVR_OffHand));
 		// if(seat <= 0)
 		if (seat <= 0.0f)
 		{
 			// seat = time + max(0, cvar_hget(cvarh_vr_nailpistol_slide_delay));
 			seat = G->time + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_nailpistol_slide_delay));
 			// if(xHand == cVR_OffHand) { self.vr_np_seat2 = seat; } else { self.vr_np_seat = seat; }
-			if (xHand == G->cVR_OffHand)
+			if (xHand == qk::cVR_OffHand)
 			{
 				self.set (&qfields::vr_np_seat2, seat);
 			}
@@ -825,7 +826,7 @@ void VR_NailPistol_HandFrame (Ent self, float xHand)
 			// VR_NailPistol_Rack(self, xHand);
 			qc::VR_NailPistol_Rack (self, xHand);
 			// if(xHand == cVR_OffHand) { self.vr_np_seat2 = 0; } else { self.vr_np_seat = 0; }
-			if (xHand == G->cVR_OffHand)
+			if (xHand == qk::cVR_OffHand)
 			{
 				self.set (&qfields::vr_np_seat2, 0.0f);
 			}
@@ -838,14 +839,14 @@ void VR_NailPistol_HandFrame (Ent self, float xHand)
 		}
 		else
 		{
-			waiting = G->TRUE_;
+			waiting = 1.0f;
 			// else if(empty)
 		}
 	}
 	else if (empty != 0.0f)
 	{
 		// if(xHand == cVR_OffHand) { self.vr_np_seat2 = 0; } else { self.vr_np_seat = 0; }
-		if (xHand == G->cVR_OffHand)
+		if (xHand == qk::cVR_OffHand)
 		{
 			self.set (&qfields::vr_np_seat2, 0.0f);
 		}
@@ -855,7 +856,7 @@ void VR_NailPistol_HandFrame (Ent self, float xHand)
 			// if(xHand == cVR_OffHand) { self.vr_np_lock2 = (empty || waiting) ? 2 : 1; } else { self.vr_np_lock = (empty || waiting) ? 2 : 1; }
 		}
 	}
-	if (xHand == G->cVR_OffHand)
+	if (xHand == qk::cVR_OffHand)
 	{
 		if (empty || waiting)
 		{
@@ -880,8 +881,8 @@ void VR_NailPistol_HandFrame (Ent self, float xHand)
 		self.set (&qfields::vr_np_lock, ternary_77504);
 		// float back = (time < VR_IMPL_SELECT(xHand, self.vr_np_slide2, self.vr_np_slide) || empty || waiting);
 	}
-	t8 = self->vr_np_slide * (xHand != G->cVR_OffHand);
-	back = ((G->time < (t8 + (self->vr_np_slide2 * (xHand == G->cVR_OffHand)))) || empty) || waiting;
+	t8 = self->vr_np_slide * (xHand != qk::cVR_OffHand);
+	back = ((G->time < (t8 + (self->vr_np_slide2 * (xHand == qk::cVR_OffHand)))) || empty) || waiting;
 	// VRSetWeaponFrame(xHand, back ? 1 : 0);
 	if (back != 0.0f)
 	{
@@ -893,13 +894,13 @@ void VR_NailPistol_HandFrame (Ent self, float xHand)
 	}
 	qc::VRSetWeaponFrame (self, xHand, ternary_77506);
 	// float at = VR_IMPL_SELECT(xHand, self.vr_np_smoke2, self.vr_np_smoke);
-	t8 = self->vr_np_smoke * (xHand != G->cVR_OffHand);
-	at = t8 + (self->vr_np_smoke2 * (xHand == G->cVR_OffHand));
+	t8 = self->vr_np_smoke * (xHand != qk::cVR_OffHand);
+	at = t8 + (self->vr_np_smoke2 * (xHand == qk::cVR_OffHand));
 	// if(at > 0 && time >= at)
 	if ((at > 0.0f) && (G->time >= at))
 	{
 		// if(xHand == cVR_OffHand) { self.vr_np_smoke2 = 0; } else { self.vr_np_smoke = 0; }
-		if (xHand == G->cVR_OffHand)
+		if (xHand == qk::cVR_OffHand)
 		{
 			self.set (&qfields::vr_np_smoke2, 0.0f);
 			// };
@@ -917,9 +918,9 @@ void VR_NailPistol_PlayerFrame (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NailPistol_PlayerFrame);
 	// VR_NailPistol_HandFrame(cVR_MainHand);
-	qc::VR_NailPistol_HandFrame (self, G->TRUE_);
+	qc::VR_NailPistol_HandFrame (self, qk::cVR_MainHand);
 	// VR_NailPistol_HandFrame(cVR_OffHand);
-	qc::VR_NailPistol_HandFrame (self, G->cVR_OffHand);
+	qc::VR_NailPistol_HandFrame (self, qk::cVR_OffHand);
 	// };
 }
 

@@ -21,24 +21,9 @@ struct qgv_vr_run_startgun
 	float parm27; // 106
 	int _107[8];
 	float parm36; // 115
-	int _116[500];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[6];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _116[517];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[11];
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	int _646[1];
-	float IT_LASER_CANNON_; // 647
-	int _648[28];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[2720];
+	int _634[2764];
 	float cvarh_vr_run_meleeonly; // 3398
 	int _3399[3];
 	float cvarh_vr_run_startgun; // 3402

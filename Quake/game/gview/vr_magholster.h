@@ -15,27 +15,9 @@ struct qgv_vr_magholster
 	float trace_fraction; // 70
 	int _71[81];
 	float parm73; // 152
-	int _153[463];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[5];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _153[480];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[12];
-	float CONTENT_WATER_; // 650
-	int _651[1];
-	float CONTENT_LAVA_; // 652
-	int _653[23];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[2280];
 	float cvarh_vr_magholster; // 2961

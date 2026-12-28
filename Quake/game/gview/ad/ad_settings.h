@@ -17,46 +17,9 @@ struct qgv_ad_ad_settings
 	float coop; // 36
 	int _37[1];
 	float serverflags; // 38
-	int _39[577];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _39[594];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[6];
-	float SPAWNFLAG_SF_SILENT_WAKEUP_; // 640
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[1];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[23];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[15];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[48];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[5565];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[4766];
-	float GH_TAG_MAX_; // 11070
-	int _11071[12827];
+	int _634[23264];
 	float ad_skill; // 23898
 	int _23899[1];
 	float ad_developer; // 23900
@@ -118,18 +81,8 @@ struct qgv_ad_ad_settings
 	game::Ent ad_skyfog_control; // 24189
 	int _24190[6];
 	float ad_cinematic_running; // 24196
-	int _24197[481];
-	float ad_DEF_GRAVITY; // 24678
-	float ad_DEF_JUMPHEIGHT; // 24679
-	int _24680[9];
+	int _24197[492];
 	float ad_part_debug; // 24689
-	float ad_SVR_RUNEFLAG; // 24690
-	float ad_SVR_WORLDFLAG; // 24691
-	float ad_SVR_HIGHFLAG; // 24692
-	int _24693[1];
-	float ad_IT_CKEYALL; // 24694
-	int _24695[24];
-	float ad_ART_JUMPHEIGHT; // 24719
 };
 
 #endif

@@ -14,31 +14,9 @@ struct qgv_ad_ad_mon_dog
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[7];
-	float FL_ONGROUND_; // 626
-	int _627[11];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[53];
-	float VR_MELEE_JUMP_; // 692
-	int _693[3];
-	float IID_ROCKETS_; // 696
-	int _697[3541];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[934];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[12421];
-	float VR_TD_FROM_; // 17595
-	int _17596[6428];
+	int _62[23962];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[1063];
-	float ad_CT_STORYBOOK; // 25088
-	int _25089[24];
-	float ad_CT_MONDOG; // 25113
-	int _25114[1539];
+	int _24025[2628];
 	game::Fn ad_DogCheckAttack; // 26653
 	int _26654[1427];
 	game::Fn ad_dog_walkb1; // 28081

@@ -10,16 +10,7 @@ struct qgv_vr_armedgrunt_blade_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[3];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[51];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[857];
+	int _32[1502];
 	float cvarh_vr_agarmor_rule; // 1534
 	int _1535[105];
 	float cvarh_vr_agrunt_parry; // 1640

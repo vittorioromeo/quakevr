@@ -11,32 +11,13 @@ struct qgv_ad_ad_mon_dguardquoth
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[14];
-	float AID_LAVA_NAILS_; // 634
-	int _635[69];
-	float IID_ANTIGRAV_; // 704
-	int _705[32];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[23155];
+	int _32[23861];
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898
-	int _23899[848];
-	float ad_SPEED_DGQFB; // 24747
-	int _24748[128];
+	int _23899[977];
 	int ad_MODEL_PROJ_DGUARDQ; // 24876
-	int _24877[215];
-	float ad_CG_DKNIGHT; // 25092
-	int _25093[91];
-	float ad_CT_MONDGUARDQ; // 25184
-	int _25185[59];
-	float ad_CT_PROJ_DGUARDQ; // 25244
-	int _25245[1396];
+	int _24877[1764];
 	game::Fn ad_DGuardQCheckAttack; // 26641
 	int _26642[3990];
 	game::Fn ad_dguardq_stand1; // 30632

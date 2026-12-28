@@ -10,14 +10,9 @@ struct qgv_vr_armedgrunt_ammo_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[67];
+	int _32[653];
 	float skill; // 685
-	int _686[14];
-	float IID_LAVA_NAILS_; // 700
-	int _701[741];
+	int _686[756];
 	float cvarh_scratch2; // 1442
 	float cvarh_scratch3; // 1443
 	int _1444[137];
@@ -36,11 +31,7 @@ struct qgv_vr_armedgrunt_ammo_test
 	int _15155[21493];
 	float vr_am_loot_aid; // 36648
 	float vr_am_loot_n; // 36649
-	int _36650[132];
-	float VR_AG_CODE_SHADOWAXE_; // 36782
-	float VR_AG_CODE_WIDOWMAKER_; // 36783
-	float VR_AG_CODE_PLASMAGUN_; // 36784
-	int _36785[2614];
+	int _36650[2749];
 	game::Ent vr_agt_player; // 39399
 	int _39400[5];
 	float vr_agt_weapon2; // 39405

@@ -180,12 +180,12 @@ Ent VR_HUMT_Spawn (float v, glm::vec3 at)
 	// self = e;
 	G->self = Ent (e);
 	// if(v == VR_HUM_V_ROCKET)          { ad_monster_army_rocket(); }
-	if (v == G->TRUE_)
+	if (v == qk::VR_HUM_V_ROCKET)
 	{
 		qc::ad_monster_army_rocket ();
 		// else if(v == VR_HUM_V_GRENADE)    { ad_monster_army_grenade(); }
 	}
-	else if (v == G->VR_ATT_DAGGER_)
+	else if (v == qk::VR_HUM_V_GRENADE)
 	{
 		qc::ad_monster_army_grenade ();
 		// else if(v == VR_HUM_V_PLASMA)     { ad_monster_army_plasma(); }
@@ -195,27 +195,27 @@ Ent VR_HUMT_Spawn (float v, glm::vec3 at)
 		qc::ad_monster_army_plasma ();
 		// else if(v == VR_HUM_V_DEFENDER)   { ad_monster_defender(); }
 	}
-	else if (v == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	else if (v == qk::VR_HUM_V_DEFENDER)
 	{
 		qc::ad_monster_defender ();
 		// else if(v == VR_HUM_V_ELIMINATOR) { ad_monster_eliminator(); }
 	}
-	else if (v == G->AID_LAVA_NAILS_)
+	else if (v == qk::VR_HUM_V_ELIMINATOR)
 	{
 		qc::ad_monster_eliminator ();
 		// else if(v == VR_HUM_V_PYRO)       { ad_monster_pyro(); }
 	}
-	else if (v == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	else if (v == qk::VR_HUM_V_PYRO)
 	{
 		qc::ad_monster_pyro ();
 		// else if(v == VR_HUM_V_FUMIGATOR)  { ad_monster_fumigator(); }
 	}
-	else if (v == G->AID_PLASMA_)
+	else if (v == qk::VR_HUM_V_FUMIGATOR)
 	{
 		qc::ad_monster_fumigator ();
 		// else if(v == VR_HUM_V_DGUARD)     { ad_monster_dguard(); }
 	}
-	else if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	else if (v == qk::VR_HUM_V_DGUARD)
 	{
 		qc::ad_monster_dguard ();
 		// else                              { ad_monster_dcrossbow(); }
@@ -236,32 +236,32 @@ float VR_HUMT_Cat (float v)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HUMT_Cat);
 	// if(v == VR_HUM_V_DGUARD) { return VR_HUM_CAT_MELEE; } // (the Death Guard's Sword; its look counts since texstudio)
-	if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	if (v == qk::VR_HUM_V_DGUARD)
 	{
-		return G->AID_PLASMA_;
+		return qk::VR_HUM_CAT_MELEE;
 	}
 	// if(v == VR_HUM_V_ROCKET || v == VR_HUM_V_GRENADE) { return VR_HUM_CAT_EXPLOSIVE; }
-	if ((v == G->TRUE_) || (v == G->VR_ATT_DAGGER_))
+	if ((v == qk::VR_HUM_V_ROCKET) || (v == qk::VR_HUM_V_GRENADE))
 	{
-		return G->TRUE_;
+		return qk::VR_HUM_CAT_EXPLOSIVE;
 	}
 	// if(v == VR_HUM_V_PLASMA || v == VR_HUM_V_ELIMINATOR) { return VR_HUM_CAT_ENERGY; }
-	if ((v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (v == G->AID_LAVA_NAILS_))
+	if ((v == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (v == qk::VR_HUM_V_ELIMINATOR))
 	{
-		return G->VR_ATT_DAGGER_;
+		return qk::VR_HUM_CAT_ENERGY;
 	}
 	// if(v == VR_HUM_V_PYRO) { return VR_HUM_CAT_FLAME; }
-	if (v == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (v == qk::VR_HUM_V_PYRO)
 	{
 		return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 	}
 	// if(v == VR_HUM_V_FUMIGATOR) { return VR_HUM_CAT_POISON; }
-	if (v == G->AID_PLASMA_)
+	if (v == qk::VR_HUM_V_FUMIGATOR)
 	{
-		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		return qk::VR_HUM_CAT_POISON;
 	}
 	// return VR_HUM_CAT_SHELLS; // (the defender's shotgun, the crossbow)
-	return G->AID_LAVA_NAILS_;
+	return qk::VR_HUM_CAT_SHELLS;
 }
 
 // vr_humrepl_test.qc:48
@@ -321,7 +321,7 @@ void VR_HUMT_ClientThink ()
 	{
 		// if(r.takedamage == DAMAGE_NO && !timedOut)
 		t1 = !timedOut;
-		if ((E (r)->takedamage == G->cVR_OffHand) && t1)
+		if ((E (r)->takedamage == qk::DAMAGE_NO) && t1)
 		{
 			// self.nextthink = time;
 			game::self ().set (&qfields::nextthink, G->time);
@@ -426,7 +426,7 @@ void VR_HUM_HeadPair (Ent p)
 	bi::makevectors (glm::vec3 (0.0f, yaw, 0.0f));
 	const glm::vec3 fwd = G->v_forward, right = G->v_right;
 	const glm::vec3 at = E (p)->origin + fwd * 110.0f;
-	const float vs[2] = {G->QVR_HS_RIGHT_UPPER_HOLSTER_, G->FL_CLIENT_}; // (VR_HUM_V_DGUARD, VR_HUM_V_CROSSBOW)
+	const float vs[2] = {9.0f, 8.0f}; // (VR_HUM_V_DGUARD, VR_HUM_V_CROSSBOW)
 	for (int i = 0; i < 2; i++)
 	{
 		const Ent e = qc::VR_HUMT_Spawn (vs[i], at + right * (i == 0 ? -36.0f : 36.0f));
@@ -484,13 +484,13 @@ void VR_HUM_Test (Ent p)
 	int keep, e, relay, r, off, dg, xb, os, g1, g2, g4, g3, pk, it, w;
 	glm::vec3 hf, hr, at;
 	// VR_Test_BeginFlags("humrepl", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::humrepl, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::humrepl, qk::VR_TEST_LOUD);
 	// if(!AD_Rules())
 	t0 = qc::AD_Rules ();
 	if (!QI (t0))
 	{
 		// VR_Test_Check(FALSE, "AD's rules (run in an AD map, or e1m1 in the AD campaign)");
-		qc::VR_Test_Check (G->cVR_OffHand, qstr::ad_s_rules_run_in_an);
+		qc::VR_Test_Check (0.0f, qstr::ad_s_rules_run_in_an);
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict ();
 		// return;
@@ -529,7 +529,7 @@ void VR_HUM_Test (Ent p)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(v < G->MOVETYPE_BOUNCE_))
+		if (!(v < qk::VR_HUM_V_COUNT))
 			break;
 		// float before = total_monsters;
 		before = G->total_monsters;
@@ -581,14 +581,14 @@ void VR_HUM_Test (Ent p)
 		bi::sprintf (qstr::s_model_s_want_s, F (OFS_RETURN), E (e)->model.bits (), G->vr_am_model);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// if(v == VR_HUM_V_DGUARD)
-		if (v == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+		if (v == qk::VR_HUM_V_DGUARD)
 		{
 			// VR_Test_Check(VR_ADMelee_Kind(e.vr_ag_wflags) == VR_ADMELEE_DGUARD, sprintf("monster_dguard: its sword's kind %g (want %g)",
 			F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (e)->vr_ag_wflags);
-			t0 = F (OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			t0 = F (OFS_RETURN) == qk::VR_ADMELEE_DGUARD;
 			// VR_ADMelee_Kind(e.vr_ag_wflags), VR_ADMELEE_DGUARD));
 			F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (e)->vr_ag_wflags);
-			bi::sprintf (qstr::monster_dguard_its_sword_s_kind, F (OFS_RETURN), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			bi::sprintf (qstr::monster_dguard_its_sword_s_kind, F (OFS_RETURN), qk::VR_ADMELEE_DGUARD);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		}
 		// VR_Test_Check(total_monsters == before + 1, sprintf("%s: counted once (%g -> %g)", VR_HUM_ClassName(v), before, total_monsters));
@@ -607,7 +607,7 @@ void VR_HUM_Test (Ent p)
 	// relay.use = VR_HUMT_Used;
 	Ent (relay).set (&qfields::use, G->VR_HUMT_Used);
 	// entity r = VR_HUMT_Spawn(VR_HUM_V_ROCKET, at + hf * 96);
-	r = qc::VR_HUMT_Spawn (G->TRUE_, at + (hf * 96.0f)).ofs ();
+	r = qc::VR_HUMT_Spawn (qk::VR_HUM_V_ROCKET, at + (hf * 96.0f)).ofs ();
 	// r.target = "vr_humt_relay";
 	Ent (r).set (&qfields::target, qstr::vr_humt_relay);
 	// cvar_set("vr_agrunt_repl_variants", "0");
@@ -629,7 +629,7 @@ void VR_HUM_Test (Ent p)
 	// cvar_set("vr_agrunt_repl_dguard", "0");
 	bi::cvar_set (qstr::vr_agrunt_repl_dguard, qstr::n0);
 	// entity dg = VR_HUMT_Spawn(VR_HUM_V_DGUARD, at + hf * 160 - hr * 64);
-	dg = qc::VR_HUMT_Spawn (G->QVR_HS_RIGHT_UPPER_HOLSTER_, (at + (hf * 160.0f)) - (hr * 64.0f)).ofs ();
+	dg = qc::VR_HUMT_Spawn (qk::VR_HUM_V_DGUARD, (at + (hf * 160.0f)) - (hr * 64.0f)).ofs ();
 	// cvar_set("vr_agrunt_repl_dguard", "1");
 	bi::cvar_set (qstr::vr_agrunt_repl_dguard, qstr::n1);
 	// VR_Test_Check(!dg.vr_ag && dg.classname == "monster_dguard", sprintf("dguard off: the death guard AD's (%s, armed %g)",
@@ -645,7 +645,7 @@ void VR_HUM_Test (Ent p)
 	// cvar_set("vr_agrunt_repl_crossbow", "0");
 	bi::cvar_set (qstr::vr_agrunt_repl_crossbow, qstr::n0);
 	// entity xb = VR_HUMT_Spawn(VR_HUM_V_CROSSBOW, at + hf * 160 + hr * 64);
-	xb = qc::VR_HUMT_Spawn (G->FL_CLIENT_, (at + (hf * 160.0f)) + (hr * 64.0f)).ofs ();
+	xb = qc::VR_HUMT_Spawn (qk::VR_HUM_V_CROSSBOW, (at + (hf * 160.0f)) + (hr * 64.0f)).ofs ();
 	// cvar_set("vr_agrunt_repl_crossbow", "1");
 	bi::cvar_set (qstr::vr_agrunt_repl_crossbow, qstr::n1);
 	// VR_Test_Check(!xb.vr_ag && xb.classname == "monster_dcrossbow", sprintf("crossbow off: the crossbow knight AD's (%s, armed %g)",
@@ -1177,7 +1177,7 @@ void VR_HUM_CensusNow ()
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+			t1 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		}
 		if (t0 && t1)
 		{
@@ -1193,7 +1193,7 @@ void VR_HUM_CensusNow ()
 		for (;;)
 		{
 			frame.loop ();
-			if (!(v < G->MOVETYPE_BOUNCE_))
+			if (!(v < qk::VR_HUM_V_COUNT))
 				break;
 			// left = left + (e.classname == VR_HUM_ClassName(v) ? 1 : 0);
 			t0 = E (e)->classname.bits ();
@@ -1418,7 +1418,7 @@ void VR_HUM_Overlay (Ent p)
 	// float k = rint(cvar_hget(cvarh_scratch1));
 	k = qbi::rint (qbi::cvar_hget (G->cvarh_scratch1));
 	// if(k < 0 || k >= VR_HUMO_COUNT)
-	if ((k < 0.0f) || (k >= G->IID_EMPATHY_SHIELDS_))
+	if ((k < 0.0f) || (k >= qk::VR_HUMO_COUNT))
 	{
 		// bprint(sprintf("humoverlay: no pair %g (0..%g)\n", k, VR_HUMO_COUNT - 1));
 		bi::bprint (bi::sprintf (qstr::humoverlay_no_pair_g_0_g, k, 11.0f));

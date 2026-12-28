@@ -12,18 +12,9 @@ struct qgv_copper_cu_buttons
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[1];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[11];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[47088];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	game::Ent cu_activator; // 47726
 	game::Ent cu_damage_attacker; // 47727
@@ -32,9 +23,7 @@ struct qgv_copper_cu_buttons
 	int _47732[2];
 	float cu_skill; // 47734
 	game::Str cu_skill_str; // 47735
-	int _47736[122];
-	float cu_A_SHITLOAD; // 47858
-	int _47859[573];
+	int _47736[696];
 	game::Fn cu_button_wait; // 48432
 	game::Fn cu_button_done; // 48433
 	game::Fn cu_button_return; // 48434

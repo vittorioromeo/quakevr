@@ -1,6 +1,7 @@
 // rogue_combat.cpp -- the game code of QuakeC's rogue_combat.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/combat.h"
 #include "gview/rogue_combat.h"
@@ -87,7 +88,7 @@ void T_EELZap (game::Ent inflictor, game::Ent attacker, float damage)
 					if (QI (t0))
 					{
 						// (head.flags & FL_INWATER))
-						t1 = (float)((int)E (head)->flags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+						t1 = (float)((int)E (head)->flags & (int)qk::FL_INWATER);
 					}
 					if (t0 && t1)
 					{

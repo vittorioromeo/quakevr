@@ -1,6 +1,7 @@
 // vr_fog.cpp -- the game code of QuakeC's vr_fog.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -64,7 +65,7 @@ void VR_Fog_Set (Ent client, float density, glm::vec3 color, float transitionTim
 	const FnFrame frame (fnum::VR_Fog_Set);
 	int t0;
 	// client.MG_fog_valid = TRUE;
-	client.set (&qfields::MG_fog_valid, G->TRUE_);
+	client.set (&qfields::MG_fog_valid, 1.0f);
 	// client.fog_density = density;
 	client.set (&qfields::fog_density, density);
 	// client.fog_color = color;
@@ -139,14 +140,14 @@ float VR_Fog_PushFrom (Ent client, Ent source, float transitionTime)
 	t0 = QI (QF (t0) || t1);
 	if (!t0)
 	{
-		t1 = (float)((int)E (source)->spawnflags & (int)G->TRUE_);
+		t1 = (float)((int)E (source)->spawnflags & (int)qk::MG_FORCE_SET_FOG);
 	}
 	if (QF (t0) || t1)
 	{
 		// VR_Fog_Set(client, source.fog_density, source.fog_color, transitionTime);
 		qc::VR_Fog_Set (client, E (source)->fog_density, E (source)->fog_color, transitionTime);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -262,7 +263,7 @@ void trigger_fog (Ent self)
 	// self.use = MG_trigger_fog_use;
 	self.set (&qfields::use, G->MG_trigger_fog_use);
 	// if ( !(self.spawnflags & MG_SPAWNFLAG_NOTOUCH) )
-	if (!QI ((float)((int)self->spawnflags & (int)G->TRUE_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::MG_SPAWNFLAG_NOTOUCH)))
 	{
 		// self.touch = MG_trigger_fog_activate;
 		self.set (&qfields::touch, G->MG_trigger_fog_activate);

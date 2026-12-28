@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_embed.h"
 #include "decls/vr_util.h"
@@ -76,7 +77,7 @@ void VR_ED_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ED_Begin);
 	// VR_Test_BeginFlags("embeddual", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::embeddual, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::embeddual, qk::VR_TEST_LOUD);
 	// vr_eh_home = VR_Player().origin;
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, qstr::player).ofs ())->origin;
 	// vr_et_on = 52;
@@ -112,7 +113,7 @@ game::Str VR_ED_HandName (float xHand)
 	const FnFrame frame (fnum::VR_ED_HandName);
 	int ternary;
 	// return xHand == cVR_MainHand ? "main" : "off";
-	if (xHand == G->TRUE_)
+	if (xHand == qk::cVR_MainHand)
 	{
 		ternary = qstr::main.id ();
 		return game::Str (ternary);
@@ -129,7 +130,7 @@ Ent VR_ED_Blade (Ent self)
 	float ternary;
 	int ternary_77500, ternary_77501;
 	// return VR_Hand_Kind(self, vr_ed_hand) == VR_HOLD_EMBED ? VR_Hand_BusyEnt(self, vr_ed_hand) : world;
-	if (G->vr_ed_hand == G->cVR_OffHand)
+	if (G->vr_ed_hand == 0.0f)
 	{
 		ternary = self->vr_hold_kind_off;
 	}
@@ -137,9 +138,9 @@ Ent VR_ED_Blade (Ent self)
 	{
 		ternary = self->vr_hold_kind_main;
 	}
-	if (ternary == G->IID_WETSUIT_)
+	if (ternary == qk::VR_HOLD_EMBED)
 	{
-		if (G->vr_ed_hand == G->cVR_OffHand)
+		if (G->vr_ed_hand == 0.0f)
 		{
 			ternary_77500 = self->vr_hold_ent_off.ofs ();
 		}
@@ -200,7 +201,7 @@ void VR_ED_Step ()
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// float gun = VRGetOtherHand(vr_ed_hand);
-	gun = (G->cVR_OffHand * (G->vr_ed_hand != G->cVR_OffHand)) + (G->vr_ed_hand == G->cVR_OffHand);
+	gun = (0.0f * (G->vr_ed_hand != 0.0f)) + (G->vr_ed_hand == 0.0f);
 	// if(vr_et_case > 1)
 	if (G->vr_et_case > 1.0f)
 	{
@@ -215,7 +216,7 @@ void VR_ED_Step ()
 	if (G->vr_et_s == 0.0f && !qc::VR_FlatPlay (Ent (p)))
 	{
 		// VR_Test_Check(FALSE, "flat play off: run with -flatscreenmode (Misc/quakevr/embeddual_test.sh)");
-		qc::VR_Test_Check (G->cVR_OffHand, qstr::flat_play_off_run_with_flatscreenmode);
+		qc::VR_Test_Check (0.0f, qstr::flat_play_off_run_with_flatscreenmode);
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict ();
 		// vr_et_on = 0;
@@ -229,15 +230,15 @@ void VR_ED_Step ()
 		// vr_ed_hand = vr_et_case == 0 ? cVR_MainHand : cVR_OffHand;
 		if (G->vr_et_case == 0.0f)
 		{
-			ternary = G->TRUE_;
+			ternary = qk::cVR_MainHand;
 		}
 		else
 		{
-			ternary = G->cVR_OffHand;
+			ternary = qk::cVR_OffHand;
 		}
 		G->vr_ed_hand = ternary;
 		// gun = VRGetOtherHand(vr_ed_hand);
-		gun = (G->cVR_OffHand * (G->vr_ed_hand != G->cVR_OffHand)) + (G->vr_ed_hand == G->cVR_OffHand);
+		gun = (0.0f * (G->vr_ed_hand != 0.0f)) + (G->vr_ed_hand == 0.0f);
 		// vr_ed_swings = 0;
 		G->vr_ed_swings = 0.0f;
 		// setorigin(p, vr_eh_home);
@@ -316,7 +317,7 @@ void VR_ED_Step ()
 			{
 				// VR_Test_Check(FALSE, sprintf("case %g: the axe's swing stays in the grunt, held (%g swings)", vr_et_case, vr_ed_swings));
 				bi::sprintf (qstr::case_g_the_axe_s_swing, G->vr_et_case, G->vr_ed_swings);
-				qc::VR_Test_Check (G->cVR_OffHand, game::Str (QI (F (OFS_RETURN))));
+				qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
 				// VR_ED_Next();
 				qc::VR_ED_Next ();
 				// return;
@@ -379,7 +380,7 @@ void VR_ED_Step ()
 		// vr_ed_bits = cvar_hget(cvarh_vr_flat_route_seen);
 		G->vr_ed_bits = qbi::cvar_hget (G->cvarh_vr_flat_route_seen);
 		// float onBlade = VR_ED_Bit(vr_ed_hand == cVR_MainHand ? 512 : 1024);
-		if (G->vr_ed_hand == G->TRUE_)
+		if (G->vr_ed_hand == qk::cVR_MainHand)
 		{
 			ternary_77505 = 512.0f;
 		}
@@ -395,8 +396,8 @@ void VR_ED_Step ()
 		bi::sprintf (qstr::case_g_embedded_the_s_hand, G->vr_et_case, F (OFS_RETURN), float (w != G->world.ofs ()), onBlade);
 		qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(!VR_ED_Bit(256) && !VRGet2HAiming(p), sprintf("case %g, embedded: the gun stays one-handed, no hand on it (bits %g, 2H aiming %g)", vr_et_case, vr
-		t4 = !qc::VR_ED_Bit (256.0f) && !(!(!(float)((int)E (p)->vrbits0 & (int)G->FL_MONSTER_)));
-		t11 = !(!(float)((int)E (p)->vrbits0 & (int)G->FL_MONSTER_));
+		t4 = !qc::VR_ED_Bit (256.0f) && !(!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING)));
+		t11 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
 		bi::sprintf (qstr::case_g_embedded_the_gun_stays, G->vr_et_case, G->vr_ed_bits, t11);
 		qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(!VR_ED_Bit(32) && !VR_ED_Bit(16), sprintf("case %g, embedded: the ironsight refused though asked for, RMB not its (bits %g)", vr_et_case, vr_ed_bi
@@ -454,12 +455,11 @@ void VR_ED_Step ()
 		if (G->vr_et_case == 0.0f)
 		{
 			// VR_Test_Check(VRGetEntWeapon(p, vr_ed_hand) == WID_AXE && w == world, sprintf("case 0, pulled out: the axe is in the main hand again (weapon %g)", VRGetEntWeapo
-			t14 = ((E (p)->weapon * (G->vr_ed_hand != G->cVR_OffHand)) +
-			       (E (p)->weapon2 * (G->vr_ed_hand == G->cVR_OffHand))) == 2.0f;
+			t14 = ((E (p)->weapon * (G->vr_ed_hand != 0.0f)) + (E (p)->weapon2 * (G->vr_ed_hand == 0.0f))) == 2.0f;
 			t14 = t14 && (w == G->world.ofs ());
-			t19 = G->vr_ed_hand == G->cVR_OffHand;
+			t19 = G->vr_ed_hand == 0.0f;
 			bi::sprintf (qstr::case_0_pulled_out_the_axe,
-			             (E (p)->weapon * (G->vr_ed_hand != G->cVR_OffHand)) + (E (p)->weapon2 * t19));
+			             (E (p)->weapon * (G->vr_ed_hand != 0.0f)) + (E (p)->weapon2 * t19));
 			qc::VR_Test_Check (t14, game::Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(!VR_ED_Bit(256) && !VR_ED_Bit(32) && !VR_ED_Bit(16), sprintf("case 0, pulled out: dual wielding again, no hand on the gun, no ironsight (bits %g)"
 			t14 = !qc::VR_ED_Bit (256.0f);
@@ -478,8 +478,8 @@ void VR_ED_Step ()
 			t14 = w == G->world.ofs ();
 			if (QI (t14))
 			{
-				t25 = E (p)->weapon2 * (G->vr_ed_hand == G->cVR_OffHand);
-				t26 = ((E (p)->weapon * (G->vr_ed_hand != G->cVR_OffHand)) + t25) == 0.0f;
+				t25 = E (p)->weapon2 * (G->vr_ed_hand == 0.0f);
+				t26 = ((E (p)->weapon * (G->vr_ed_hand != 0.0f)) + t25) == 0.0f;
 			}
 			t24 = G->vr_et_w != G->world;
 			t14 = ((t14 && t26) && t24) && E (G->vr_et_w)->vr_stick_kind != 0.0f;

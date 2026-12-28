@@ -1,6 +1,7 @@
 // cu_meat.cpp -- the game code of QuakeC's copper/cu_meat.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_meat.h"
@@ -119,7 +120,7 @@ Ent cu_ThrowGib (Ent self, Str cu_gibname, glm::vec3 cu_vel)
 	// setmodel(cu_gib, cu_gibname);
 	bi::setmodel (Ent (cu_gib), cu_gibname);
 	// setsize (cu_gib, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
-	bi::setsize (Ent (cu_gib), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (cu_gib), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// setorigin (cu_gib, self.origin);
 	bi::setorigin (Ent (cu_gib), self->origin);
 	// cu_gib.velocity = cu_gib.cu_oldvelocity = cu_vel;
@@ -132,7 +133,7 @@ Ent cu_ThrowGib (Ent self, Str cu_gibname, glm::vec3 cu_vel)
 	v0 = qc::cu_Vector (QF (t0), t1, F (OFS_RETURN)) * 600.0f;
 	Ent (cu_gib).set (&qfields::avelocity, v0);
 	// cu_gib.movetype = cu_MOVETYPE_BOUNCE;
-	Ent (cu_gib).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	Ent (cu_gib).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// cu_gib.cu_type = "gib";
 	Ent (cu_gib).set (&qfields::cu_type, qstr::gib);
 	// return cu_gib;
@@ -155,7 +156,7 @@ void cu_ThrowHead (Ent self, Str cu_gibname, float cu_dm)
 	// self.nextthink = 0;
 	self.set (&qfields::nextthink, 0.0f);
 	// self.movetype = cu_MOVETYPE_BOUNCE;
-	self.set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// self.takedamage = cu_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.solid = cu_SOLID_NOT;
@@ -170,7 +171,7 @@ void cu_ThrowHead (Ent self, Str cu_gibname, float cu_dm)
 	// self.origin_z = self.origin_z - 24;
 	QSETF (self, fld::origin_z, 786927, self->origin.z - 24.0f);
 	// self.flags = self.flags - (self.flags & cu_FL_ONGROUND);
-	t0 = QI (self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_));
+	t0 = QI (self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	self.set (&qfields::flags, QF (t0));
 	// self.cu_type = "head";
 	self.set (&qfields::cu_type, qstr::head);
@@ -217,7 +218,7 @@ void cu_Gib (Ent self, Str cu_headmdl, float cu_dm)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Gib);
 	// sound (self, cu_CHAN_VOICE, "player/udeath.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 	// cu_GibSpray(cu_headmdl, cu_dm);
 	qc::cu_GibSpray (self, cu_headmdl, cu_dm);
 	// }
@@ -271,7 +272,7 @@ void cu_meat_noise (Ent self)
 	if (cu_r < 0.25f)
 	{
 		// sound (self, cu_CHAN_BODY, "player/teledth1.wav", 1, cu_ATTN_NORM);
-		qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_teledth1_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_BODY, qstr::player_teledth1_wav, 1.0f, qk::ATTN_NORM);
 		// }
 		return;
 	}
@@ -279,7 +280,7 @@ void cu_meat_noise (Ent self)
 	if (cu_r < 0.5f)
 	{
 		// sound (self, cu_CHAN_BODY, "player/tornoff2.wav", 1, cu_ATTN_NORM);
-		qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_tornoff2_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_BODY, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_NORM);
 		// }
 		return;
 	}
@@ -287,12 +288,12 @@ void cu_meat_noise (Ent self)
 	if (cu_r < 0.75f)
 	{
 		// sound (self, cu_CHAN_BODY, "player/udeath.wav", 1, cu_ATTN_NORM);
-		qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_udeath_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_BODY, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
 		// }
 		return;
 	}
 	// sound (self, cu_CHAN_BODY, "player/gib.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::player_gib_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_BODY, qstr::player_gib_wav, 1.0f, qk::ATTN_NORM);
 	// }
 }
 
@@ -491,10 +492,10 @@ void cu_target_meat_fireworks (Ent self)
 		self.set (&qfields::wait, 1.0f);
 	}
 	// if (self.mangle == cu_VEC_ORIGIN)
-	if (qveq (self->mangle, G->VEC_ORIGIN_))
+	if (qveq (self->mangle, qk::VEC_ORIGIN))
 	{
 		// self.mangle = cu_VEC_UP;
-		self.set (&qfields::mangle, G->cu_VEC_UP);
+		self.set (&qfields::mangle, qk::cu_VEC_UP);
 		// else
 		// self.mangle = normalize(self.mangle);
 	}

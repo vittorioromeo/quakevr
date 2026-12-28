@@ -18,14 +18,9 @@ struct qgv_vr_armedgrunt_dazzle
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[14];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[824];
+	int _634[825];
 	float cvarh_vr_2h_spread_reduction; // 1459
 	int _1460[122];
 	float cvarh_vr_agrunt_dazzle; // 1582
@@ -82,9 +77,6 @@ struct qgv_vr_armedgrunt_dazzle
 	glm::vec3 vr_agp_shpole; // 37293
 	glm::vec3 vr_agp_shturn; // 37296
 	float vr_agp_shstretch; // 37299
-	int _37300[75];
-	float VR_AG_DAZZLE_FACE_COS_; // 37375
-	glm::vec3 VR_AG_SHIELD_POLE_; // 37376
 };
 
 #endif

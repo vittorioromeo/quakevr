@@ -19,18 +19,7 @@ struct qgv_vr_flaregun_test
 	int _68[2];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[3];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[8];
-	float AID_LAVA_NAILS_; // 634
-	int _635[814];
+	int _74[1375];
 	float cvarh_sv_gravity; // 1449
 	int _1450[3];
 	float cvarh_temp1; // 1453
@@ -50,9 +39,7 @@ struct qgv_vr_flaregun_test
 	float cvarh_vr_flaregun_speed; // 2518
 	int _2519[1206];
 	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
-	int _3726[2749];
-	float VR_MELEE_WRIST_SWING_; // 6475
-	int _6476[9627];
+	int _3726[12377];
 	float vr_fg_shots; // 16103
 	float vr_fg_dry; // 16104
 	float vr_fg_ignited; // 16105

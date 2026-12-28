@@ -1,6 +1,7 @@
 // dw_items.cpp -- the game code of QuakeC's dwell/dw_items.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/dwell.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -177,7 +178,7 @@ void dw_powerup_touch ()
 		return;
 	}
 	// item_taken = TRUE; // (itemTouch: its targets fire)
-	G->item_taken = G->TRUE_;
+	G->item_taken = 1.0f;
 	// VRItemPickupHaptic(other);
 	qc::VRItemPickupHaptic (G->other);
 	// sprint(other, "You got the ");
@@ -187,16 +188,16 @@ void dw_powerup_touch ()
 	// sprint(other, "\n");
 	qc::sprint (G->other, qstr::nl);
 	// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound (G->other, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->noise.bits ())), 1.0f, G->TRUE_);
+	qc::sound (G->other, qk::CHAN_VOICE, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// if(self.cnt == DW_PW_HASTE) { other.dw_haste_finished = time + 20; }
-	if (E (G->self)->cnt == G->TRUE_)
+	if (E (G->self)->cnt == qk::DW_PW_HASTE)
 	{
 		G->other.set (&qfields::dw_haste_finished, G->time + 20.0f);
 		// else if(self.cnt == DW_PW_BERSERK)
 	}
-	else if (E (G->self)->cnt == G->VR_ATT_DAGGER_)
+	else if (E (G->self)->cnt == qk::DW_PW_BERSERK)
 	{
 		// other.dw_berserk_finished = time + 30;
 		G->other.set (&qfields::dw_berserk_finished, G->time + 30.0f);
@@ -275,7 +276,7 @@ void dw_item_artifact_haste (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_item_artifact_haste);
 	// void() dw_item_artifact_haste = { dw_powerup("progs/e2/item_haste.mdl", "Haste", "items/haste1.wav", DW_PW_HASTE); };
-	qc::dw_powerup (self, qstr::progs_e2_item_haste_mdl, qstr::haste, qstr::items_haste1_wav, G->TRUE_);
+	qc::dw_powerup (self, qstr::progs_e2_item_haste_mdl, qstr::haste, qstr::items_haste1_wav, qk::DW_PW_HASTE);
 }
 
 /*dw:QUAKED item_artifact_berserk (0 .5 .8) (-16 -16 -24) (16 16 32)
@@ -287,7 +288,7 @@ void dw_item_artifact_berserk (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_item_artifact_berserk);
 	// void() dw_item_artifact_berserk = { dw_powerup("progs/item_berserk.mdl", "Berserk", "items/axe_powerup.wav", DW_PW_BERSERK); };
-	qc::dw_powerup (self, qstr::progs_item_berserk_mdl, qstr::berserk, qstr::items_axe_powerup_wav, G->VR_ATT_DAGGER_);
+	qc::dw_powerup (self, qstr::progs_item_berserk_mdl, qstr::berserk, qstr::items_axe_powerup_wav, qk::DW_PW_BERSERK);
 }
 
 // dwell/dw_items.qc:75
@@ -296,7 +297,7 @@ void dw_item_artifact_wetsuit (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_item_artifact_wetsuit);
 	// void() dw_item_artifact_wetsuit = { dw_powerup("progs/item_diving.mdl", "Wetsuit", "items/wetsuit.wav", DW_PW_WETSUIT); };
-	qc::dw_powerup (self, qstr::progs_item_diving_mdl, qstr::wetsuit, qstr::items_wetsuit_wav, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::dw_powerup (self, qstr::progs_item_diving_mdl, qstr::wetsuit, qstr::items_wetsuit_wav, qk::DW_PW_WETSUIT);
 }
 
 // dwell/dw_items.qc:79
@@ -350,20 +351,20 @@ void dw_powerup_tint (Ent self)
 		// if(h && b)  { VR_AD_Tint(self, '255 128 0', 20, FALSE); }
 		if (h && b)
 		{
-			qc::VR_AD_Tint (self, glm::vec3 (255.0f, 128.0f, 0.0f), 20.0f, G->cVR_OffHand);
+			qc::VR_AD_Tint (self, glm::vec3 (255.0f, 128.0f, 0.0f), 20.0f, 0.0f);
 			// else if(b)  { VR_AD_Tint(self, '255 0 0', 20, FALSE); }
 		}
 		else if (b != 0.0f)
 		{
-			qc::VR_AD_Tint (self, glm::vec3 (255.0f, 0.0f, 0.0f), 20.0f, G->cVR_OffHand);
+			qc::VR_AD_Tint (self, glm::vec3 (255.0f, 0.0f, 0.0f), 20.0f, 0.0f);
 			// else        { VR_AD_Tint(self, '255 255 0', 10, FALSE); }
 		}
 		else
 		{
-			qc::VR_AD_Tint (self, glm::vec3 (255.0f, 255.0f, 0.0f), 10.0f, G->cVR_OffHand);
+			qc::VR_AD_Tint (self, glm::vec3 (255.0f, 255.0f, 0.0f), 10.0f, 0.0f);
 			// self.vr_dw_tinted = TRUE;
 		}
-		self.set (&qfields::vr_dw_tinted, G->TRUE_);
+		self.set (&qfields::vr_dw_tinted, 1.0f);
 		// };
 		return;
 	}
@@ -371,7 +372,7 @@ void dw_powerup_tint (Ent self)
 	if (self->vr_dw_tinted != 0.0f)
 	{
 		// VR_AD_Tint(self, '0 0 0', 0, FALSE);
-		qc::VR_AD_Tint (self, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f, G->cVR_OffHand);
+		qc::VR_AD_Tint (self, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f, 0.0f);
 		// self.vr_dw_tinted = FALSE;
 		self.set (&qfields::vr_dw_tinted, 0.0f);
 	}
@@ -410,11 +411,11 @@ void DW_PowerupFrame (Ent self)
 		return;
 	}
 	// dw_powerup_end(self.dw_haste_finished, DW_PW_HASTE, "Haste");
-	qc::dw_powerup_end (self, self->dw_haste_finished, G->TRUE_, qstr::haste);
+	qc::dw_powerup_end (self, self->dw_haste_finished, qk::DW_PW_HASTE, qstr::haste);
 	// dw_powerup_end(self.dw_berserk_finished, DW_PW_BERSERK, "Berserk");
-	qc::dw_powerup_end (self, self->dw_berserk_finished, G->VR_ATT_DAGGER_, qstr::berserk);
+	qc::dw_powerup_end (self, self->dw_berserk_finished, qk::DW_PW_BERSERK, qstr::berserk);
 	// dw_powerup_end(self.dw_wetsuit_finished, DW_PW_WETSUIT, "The Wetsuit");
-	qc::dw_powerup_end (self, self->dw_wetsuit_finished, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::the_wetsuit);
+	qc::dw_powerup_end (self, self->dw_wetsuit_finished, qk::DW_PW_WETSUIT, qstr::the_wetsuit);
 	// if(self.dw_haste_finished < time) { self.dw_haste_finished = 0; }
 	if (self->dw_haste_finished < G->time)
 	{
@@ -470,19 +471,19 @@ void DW_PowerupFrame (Ent self)
 	t1 = self->dw_berserk_finished;
 	if (t0 || t1)
 	{
-		self.set (&qfields::effects, (float)((int)self->effects | (int)G->FL_CLIENT_));
+		self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_DIMLIGHT));
 		// else if(!(self.items & IT_QUAD) && !(self.items & IT_INVULNERABILITY)) { self.effects = self.effects - (self.effects & EF_DIMLIGHT); }
 	}
 	else
 	{
-		t0 = !(float)((int)self->items & (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_);
+		t0 = !(float)((int)self->items & (int)qk::IT_QUAD);
 		if (QI (t0))
 		{
-			t1 = !(float)((int)self->items & (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_);
+			t1 = !(float)((int)self->items & (int)qk::IT_INVULNERABILITY);
 		}
 		if (t0 && t1)
 		{
-			t0 = self->effects - (float)((int)self->effects & (int)G->FL_CLIENT_);
+			t0 = self->effects - (float)((int)self->effects & (int)qk::EF_DIMLIGHT);
 			self.set (&qfields::effects, t0);
 		}
 		// if(self.dw_wetsuit_finished && self.waterlevel >= 3)
@@ -498,7 +499,7 @@ void DW_PowerupFrame (Ent self)
 		// self.air_finished = time + 12;
 		self.set (&qfields::air_finished, G->time + 12.0f);
 		// if(!(self.flags & FL_ONGROUND)) { self.velocity = self.velocity * 1.03; } // (a gentle push: 1.3 at its cap)
-		if (!QI ((float)((int)self->flags & (int)G->FL_ONGROUND_)))
+		if (!QI ((float)((int)self->flags & (int)qk::FL_ONGROUND)))
 		{
 			self.set (&qfields::velocity, self->velocity * 1.02999997f);
 		}
@@ -559,7 +560,7 @@ void dw_weapon_quad_shotgun (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_weapon_quad_shotgun);
 	// void() dw_weapon_quad_shotgun = { dw_weapon("progs/g_shot3.mdl", WID_SUPER_SHOTGUN, DW_VAR_ROTARY, "Rotary Shotgun"); };
-	qc::dw_weapon (self, qstr::progs_g_shot3_mdl, 5.0f, G->TRUE_, qstr::rotary_shotgun);
+	qc::dw_weapon (self, qstr::progs_g_shot3_mdl, 5.0f, qk::DW_VAR_ROTARY, qstr::rotary_shotgun);
 }
 
 /*dw:QUAKED weapon_railgun (0 .5 .8) (-16 -16 0) (16 16 32)
@@ -571,7 +572,7 @@ void dw_weapon_railgun (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dw_weapon_railgun);
 	// void() dw_weapon_railgun = { dw_weapon("progs/g_rail.mdl", WID_LIGHTNING, DW_VAR_LANCE, "Crystal Lance"); };
-	qc::dw_weapon (self, qstr::progs_g_rail_mdl, 11.0f, G->VR_ATT_DAGGER_, qstr::crystal_lance);
+	qc::dw_weapon (self, qstr::progs_g_rail_mdl, 11.0f, qk::DW_VAR_LANCE, qstr::crystal_lance);
 }
 
 // dwell/dw_items.qc:167
@@ -604,7 +605,7 @@ void toolgun_dw_rotary (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_dw_rotary);
 	// void() toolgun_dw_rotary = { DW_WeaponProp(WID_SUPER_SHOTGUN, DW_VAR_ROTARY); };
-	qc::DW_WeaponProp (self, 5.0f, G->TRUE_);
+	qc::DW_WeaponProp (self, 5.0f, qk::DW_VAR_ROTARY);
 }
 
 // dwell/dw_items.qc:178
@@ -613,7 +614,7 @@ void toolgun_dw_lance (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::toolgun_dw_lance);
 	// void() toolgun_dw_lance = { DW_WeaponProp(WID_LIGHTNING, DW_VAR_LANCE); };
-	qc::DW_WeaponProp (self, 11.0f, G->VR_ATT_DAGGER_);
+	qc::DW_WeaponProp (self, 11.0f, qk::DW_VAR_LANCE);
 }
 
 // dwell/dw_items.qc:183
@@ -625,7 +626,7 @@ void DW_PickupOwned (Ent xPickup, Ent p)
 	// float v = xPickup.vr_dw_var;
 	v = E (xPickup)->vr_dw_var;
 	// if(!v || !(p.flags & FL_CLIENT)) { return; }
-	if (!v || !(float)((int)E (p)->flags & (int)G->FL_CLIENT_))
+	if (!v || !(float)((int)E (p)->flags & (int)qk::FL_CLIENT))
 	{
 		return;
 	}
@@ -659,7 +660,7 @@ float DW_PickupNewVariant (Ent xPickup, Ent p)
 	t0 = v != 0.0f;
 	if (QI (t0))
 	{
-		t0 = (float)((int)E (p)->flags & (int)G->FL_CLIENT_);
+		t0 = (float)((int)E (p)->flags & (int)qk::FL_CLIENT);
 	}
 	t0 = v && t0;
 	if (QI (t0))
@@ -695,7 +696,7 @@ void DW_VariantGiven (Ent xPickup, Ent p, float xHand)
 	Ent (inst).set (&qfields::wi_dwvar, E (xPickup)->vr_dw_var);
 	// WeaponInst_Owned(p, VRGetEntWeapon(p, xHand), inst); (a player's: remembered as the last of its kind)
 	qc::WeaponInst_Owned (p,
-	                      (E (p)->weapon * (xHand != G->cVR_OffHand)) + (E (p)->weapon2 * (xHand == G->cVR_OffHand)),
+	                      (E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand)),
 	                      Ent (inst));
 	qc::WeaponInst_IdentChanged (p.ofs (), inst);
 	// if(inst.wi_dwvar) { inst.wi_adup = 0; }
@@ -704,7 +705,8 @@ void DW_VariantGiven (Ent xPickup, Ent p, float xHand)
 		Ent (inst).set (&qfields::wi_adup, 0.0f);
 	}
 	// if(inst.wi_dwvar == DW_VAR_ROTARY && p.ishuman && VRIsWeaponReloadingEnabledForInst(p, WID_SUPER_SHOTGUN, inst))
-	if (((E (inst)->wi_dwvar == G->TRUE_) && E (p)->ishuman) && qc::VRIsWeaponReloadingEnabledForInst (p, 5.0f, Ent (inst)))
+	if (((E (inst)->wi_dwvar == qk::DW_VAR_ROTARY) && E (p)->ishuman) &&
+	    qc::VRIsWeaponReloadingEnabledForInst (p, 5.0f, Ent (inst)))
 	{
 		// VRSetEntWeaponClip(p, xHand, VR_ClipSizeOf(WID_SUPER_SHOTGUN, inst));
 		qc::VRSetEntWeaponClip (p, xHand, qc::VR_ClipSizeOf (game::self (), 5.0f, Ent (inst)));
@@ -718,12 +720,12 @@ Str DW_VariantName (float xVar)
 	QCPP_VM ();
 	const FnFrame frame (fnum::DW_VariantName);
 	// if(xVar == DW_VAR_ROTARY) { return "Rotary Shotgun"; }
-	if (xVar == G->TRUE_)
+	if (xVar == qk::DW_VAR_ROTARY)
 	{
 		return qstr::rotary_shotgun;
 	}
 	// if(xVar == DW_VAR_LANCE) { return "Crystal Lance"; }
-	if (xVar == G->VR_ATT_DAGGER_)
+	if (xVar == qk::DW_VAR_LANCE)
 	{
 		return qstr::crystal_lance;
 	}
@@ -795,7 +797,7 @@ float DW_LanceFedFromPouch (Ent xInst)
 	const FnFrame frame (fnum::DW_LanceFedFromPouch);
 	float t0;
 	// return xInst.wi_dwvar == DW_VAR_LANCE && DW_LancePole();
-	t0 = E (xInst)->wi_dwvar == G->VR_ATT_DAGGER_;
+	t0 = E (xInst)->wi_dwvar == qk::DW_VAR_LANCE;
 	if (QI (t0))
 	{
 		F (OFS_RETURN) = qc::DW_LancePole ();
@@ -815,7 +817,7 @@ float DW_LanceHeld (Ent self, float xHand)
 	t4 = !qc::DW_LancePole ();
 	if (!QI (t4))
 	{
-		t5 = ((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) != 11.0f;
+		t5 = ((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != 11.0f;
 	}
 	if (t4 || t5)
 	{
@@ -827,7 +829,7 @@ float DW_LanceHeld (Ent self, float xHand)
 	t4 = inst != G->world.ofs ();
 	if (QI (t4))
 	{
-		t5 = E (inst)->wi_dwvar == G->VR_ATT_DAGGER_;
+		t5 = E (inst)->wi_dwvar == qk::DW_VAR_LANCE;
 	}
 	return t4 && t5;
 }
@@ -861,12 +863,12 @@ Str DW_WeaponModel (float xWid, Ent xInst)
 	// float bit = pow(2, xInst.wi_dwvar - 1);
 	bit = bi::pow (2.0f, E (xInst)->wi_dwvar - 1.0f);
 	// if(xInst.wi_dwvar == DW_VAR_LANCE && DW_LancePole()) { bit = 8; } // (its own model: either may be drawn this server)
-	if (E (xInst)->wi_dwvar == G->VR_ATT_DAGGER_ && qc::DW_LancePole ())
+	if (E (xInst)->wi_dwvar == qk::DW_VAR_LANCE && qc::DW_LancePole ())
 	{
 		bit = 8.0f;
 	}
 	// if(xInst.wi_dwvar == DW_VAR_ROTARY && DW_RotaryGauntlet()) { bit = 16; } // (the same)
-	if (E (xInst)->wi_dwvar == G->TRUE_ && qc::DW_RotaryGauntlet ())
+	if (E (xInst)->wi_dwvar == qk::DW_VAR_ROTARY && qc::DW_RotaryGauntlet ())
 	{
 		bit = 16.0f;
 	}
@@ -894,12 +896,12 @@ float DW_VariantFor (float xWid)
 	// if(xWid == WID_SUPER_SHOTGUN) { return DW_VAR_ROTARY; }
 	if (xWid == 5.0f)
 	{
-		return G->TRUE_;
+		return qk::DW_VAR_ROTARY;
 	}
 	// if(xWid == WID_LIGHTNING) { return DW_VAR_LANCE; }
 	if (xWid == 11.0f)
 	{
-		return G->VR_ATT_DAGGER_;
+		return qk::DW_VAR_LANCE;
 	}
 	// return 0;
 	return 0.0f;
@@ -1051,8 +1053,8 @@ void dw_fire_lance (float xHand)
 	}
 	else
 	{
-		ternary = (E (G->self)->muzzlepos * float (xHand != G->cVR_OffHand)) +
-		          (E (G->self)->offmuzzlepos * float (xHand == G->cVR_OffHand));
+		ternary = (E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +
+		          (E (G->self)->offmuzzlepos * float (xHand == qk::cVR_OffHand));
 	}
 	src = ternary;
 	// vector dir = dw_lance_aim_test ? normalize(dw_lance_aim_dir) : VRGetWeaponFireRotFwd(xHand);
@@ -1083,9 +1085,9 @@ void dw_fire_lance (float xHand)
 	// float wasDecap = vr_decap_weapon;
 	wasDecap = G->vr_decap_weapon;
 	// if(self.flags & FL_CLIENT) { vr_decap_weapon = QVR_DECAP_LIGHTNING; } // (its heads and limbs pop as a bolt's)
-	if ((float)((int)E (G->self)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (G->self)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
-		G->vr_decap_weapon = G->QVR_HS_RIGHT_HIP_HOLSTER_;
+		G->vr_decap_weapon = qk::QVR_DECAP_LIGHTNING;
 	}
 	// VR_Stealth_Graze(src, src + dir * 8192, self, world);
 	qc::VR_Stealth_Graze (src, src + (dir * 8192.0f), G->self, G->world);
@@ -1101,8 +1103,7 @@ void dw_fire_lance (float xHand)
 		// traceline(src, src + dir * 8192, MOVE_HITGIBS | MOVE_HITMODEL, ignore);
 		bi::traceline (src, src + (dir * 8192.0f), 768.0f, Ent (ignore));
 		// if(VR_ShotPush(trace_ent, src, trace_endpos, dir, QVR_SHOTPUSH_LIGHTNING, push) != world) { dw_lance_pushes++; }
-		I (OFS_RETURN) = qc::VR_ShotPush (G->trace_ent, src, G->trace_endpos, dir, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, push)
-		                     .ofs ();
+		I (OFS_RETURN) = qc::VR_ShotPush (G->trace_ent, src, G->trace_endpos, dir, qk::QVR_SHOTPUSH_LIGHTNING, push).ofs ();
 		if (I (OFS_RETURN) != G->world.ofs ())
 		{
 			G->dw_lance_pushes = G->dw_lance_pushes + 1.0f;
@@ -1179,14 +1180,14 @@ void dw_fire_lance (float xHand)
 		{
 			v3 = stop - (dir * 2.0f);
 			v4 = dir * -1.0f;
-			bi::particle2 (v3, v4, G->AID_LAVA_NAILS_, qbi::rint (sparks));
+			bi::particle2 (v3, v4, qk::QVR_PARTICLE_PRESET_SPARKS, qbi::rint (sparks));
 		}
 		// if(smoke > 0) { particle2(stop - dir * 3, dir * -1, QVR_PARTICLE_PRESET_SMOKE, rint(smoke)); }
 		if (smoke > 0.0f)
 		{
 			v3 = stop - (dir * 3.0f);
 			v4 = dir * -1.0f;
-			bi::particle2 (v3, v4, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qbi::rint (smoke));
+			bi::particle2 (v3, v4, qk::QVR_PARTICLE_PRESET_SMOKE, qbi::rint (smoke));
 		}
 		// VR_Lightning_Burn(start, stop);
 		qc::VR_Lightning_Burn (game::self (), start, stop);
@@ -1196,9 +1197,9 @@ void dw_fire_lance (float xHand)
 	// trace_endpos = stop;
 	G->trace_endpos = stop;
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING2);
 	// WriteEntity(MSG_BROADCAST, vr_fire_prop ? vr_fire_prop : self); // (a prop's: from it; an armed grunt's gun, as its lightning)
 	if (G->vr_fire_prop)
 	{
@@ -1247,30 +1248,30 @@ float DW_FireVariant (float xHand, int xOutAttackFinished)
 	}
 	v = ternary;
 	// if(v != DW_VAR_ROTARY && v != DW_VAR_LANCE) { return FALSE; } // (an older save's retired Rifle, 3: a plain shotgun)
-	if ((v != G->TRUE_) && (v != G->VR_ATT_DAGGER_))
+	if ((v != qk::DW_VAR_ROTARY) && (v != qk::DW_VAR_LANCE))
 	{
 		return 0.0f;
 	}
 	// vector dir = VRGetWeaponFireRotFwd(xHand);
 	dir = qc::VRGetWeaponFireRotFwd (game::self (), xHand);
 	// if(v == DW_VAR_LANCE)
-	if (v == G->VR_ATT_DAGGER_)
+	if (v == qk::DW_VAR_LANCE)
 	{
 		// if(!delAmmoOrClipAndUpdateCounter(xHand, AID_CELLS, 6))
-		t0 = qc::delAmmoOrClipAndUpdateCounter (game::self (), xHand, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 6.0f);
+		t0 = qc::delAmmoOrClipAndUpdateCounter (game::self (), xHand, qk::AID_CELLS, 6.0f);
 		if (!QI (t0))
 		{
 			// *xOutAttackFinished = time + 0.3;
 			QCPP_STOREP (xOutAttackFinished, QI (G->time + 0.300000012f));
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// sound(self, VRGetGunChannel(xHand), "weapons/lhit.wav", 1, ATTN_NORM);
 		qc::sound (G->self,
-		           (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)),
+		           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
 		           qstr::weapons_lhit_wav,
 		           1.0f,
-		           G->TRUE_);
+		           qk::ATTN_NORM);
 		// dw_fire_lance(xHand);
 		qc::dw_fire_lance (xHand);
 		// dw_variant_shots++;
@@ -1285,36 +1286,35 @@ float DW_FireVariant (float xHand, int xOutAttackFinished)
 		F (OFS_RETURN) = qc::RuneApplyHell (1.39999998f, G->self);
 		QCPP_STOREP (xOutAttackFinished, QI (G->time + F (OFS_RETURN)));
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(!delAmmoOrClipAndUpdateCounter(xHand, AID_SHELLS, 1))
-	t2 = qc::delAmmoOrClipAndUpdateCounter (game::self (), xHand, G->TRUE_, 1.0f);
+	t2 = qc::delAmmoOrClipAndUpdateCounter (game::self (), xHand, qk::AID_SHELLS, 1.0f);
 	if (!QI (t2))
 	{
 		// sound(self, VRGetHandChannel(xHand), "gunclick.wav", 1, ATTN_NORM);
 		qc::sound (G->self,
-		           (G->FL_CLIENT_ * (xHand != G->cVR_OffHand)) +
-		               (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * (xHand == G->cVR_OffHand)),
+		           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
 		           qstr::gunclick_wav,
 		           1.0f,
-		           G->TRUE_);
+		           qk::ATTN_NORM);
 		// *xOutAttackFinished = time + 0.3;
 		QCPP_STOREP (xOutAttackFinished, QI (G->time + 0.300000012f));
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// sound(self, VRGetGunChannel(xHand), "weapons/shotgn2.wav", 1, ATTN_NORM);
 	qc::sound (G->self,
-	           (xHand != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (xHand == G->cVR_OffHand)),
+	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
 	           qstr::weapons_shotgn2_wav,
 	           1.0f,
-	           G->TRUE_);
+	           qk::ATTN_NORM);
 	// self.punchangle_x = -2;
 	QSETF (G->self, fld::punchangle_x, 828977, -2.0f);
 	// vr_pellet_damage = 2;
 	G->vr_pellet_damage = 2.0f;
 	// vr_decap_weapon = QVR_DECAP_SSG;
-	G->vr_decap_weapon = G->AID_LAVA_NAILS_;
+	G->vr_decap_weapon = qk::QVR_DECAP_SSG;
 	// FireBullets(xHand, 20, dir, '0.1 0.02 0');
 	qc::FireBullets (xHand, 20.0f, dir, glm::vec3 (0.100000001f, 0.0199999996f, 0.0f));
 	// *xOutAttackFinished = time + RuneApplyHell(0.2, self);
@@ -1331,9 +1331,9 @@ float DW_FireVariant (float xHand, int xOutAttackFinished)
 	// VRGunHaptic(xHand, 0.4, 70, 0.8);
 	qc::VRGunHaptic (game::self (), xHand, 0.400000006f, 70.0f, 0.800000012f);
 	// ejectcasings(xHand, QVR_CASING_SHOTGUNSHELL, 1, 0.3, 0);
-	bi::ejectcasings (xHand, G->cVR_OffHand, 1.0f, 0.300000012f, 0.0f);
+	bi::ejectcasings (xHand, qk::QVR_CASING_SHOTGUNSHELL, 1.0f, 0.300000012f, 0.0f);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // dwell/dw_items.qc:453
@@ -1345,12 +1345,12 @@ float DW_LanceInHand (Ent self, float xHand)
 	float t8;
 	int inst;
 	// if(VRGetWeapon(xHand) != WID_LIGHTNING || (VRGetWeaponFlags(xHand) & QVR_WPNFLAG_USE_SECONDARY_AMMO)) { return FALSE; }
-	t8 = ((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) != 11.0f;
+	t8 = ((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != 11.0f;
 	if (!QI (t8))
 	{
-		t9 = (float)((int)((self->weaponflags * (xHand != G->cVR_OffHand)) +
-		                   (self->weaponflags2 * (xHand == G->cVR_OffHand))) &
-		             (int)G->TRUE_);
+		t9 = (float)((int)((self->weaponflags * (xHand != qk::cVR_OffHand)) +
+		                   (self->weaponflags2 * (xHand == qk::cVR_OffHand))) &
+		             (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
 	}
 	if (t8 || t9)
 	{
@@ -1362,7 +1362,7 @@ float DW_LanceInHand (Ent self, float xHand)
 	t8 = inst != G->world.ofs ();
 	if (QI (t8))
 	{
-		t9 = E (inst)->wi_dwvar == G->VR_ATT_DAGGER_;
+		t9 = E (inst)->wi_dwvar == qk::DW_VAR_LANCE;
 	}
 	return t8 && t9;
 }
@@ -1397,7 +1397,7 @@ float DW_LanceCanPay (Ent self, float xHand)
 	}
 	else
 	{
-		ternary = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		ternary = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (self, qk::AID_CELLS);
 	}
 	have = ternary;
 	// return have >= 6;
@@ -1435,7 +1435,7 @@ float DW_LanceChargeFrame (Ent self, float xHand, float xPressed)
 	const FnFrame frame (fnum::DW_LanceChargeFrame);
 	float off, charge, ternary, last, ternary_77505, began, ternary_77507, dt, full, fire, t0;
 	// float off = xHand == cVR_OffHand;
-	off = xHand == G->cVR_OffHand;
+	off = xHand == qk::cVR_OffHand;
 	// float charge = off ? self.dw_lc0 : self.dw_lc1;
 	if (off != 0.0f)
 	{
@@ -1536,7 +1536,7 @@ float DW_LanceChargeFrame (Ent self, float xHand, float xPressed)
 			// dw_lc_fires++;
 			G->dw_lc_fires = G->dw_lc_fires + 1.0f;
 			// fire = TRUE;
-			fire = G->TRUE_;
+			fire = 1.0f;
 			// dprint(sprintf("dwlance: let go charged (hand %g): the shot\n", xHand));
 			bi::dprint (bi::sprintf (qstr::dwlance_let_go_charged_hand_g, xHand));
 			// else
@@ -1731,7 +1731,7 @@ void dw_func_fade (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_NOCLIP;
-	self.set (&qfields::movetype, G->FL_CLIENT_);
+	self.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// self.dw_f0 = self.alpha ? self.alpha : 1;
@@ -1764,11 +1764,11 @@ void dw_func_fade (Ent self)
 	// self.state = self.spawnflags & 2 ? TRUE : FALSE;
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
-		ternary_77501 = G->TRUE_;
+		ternary_77501 = 1.0f;
 	}
 	else
 	{
-		ternary_77501 = G->cVR_OffHand;
+		ternary_77501 = 0.0f;
 	}
 	self.set (&qfields::state, ternary_77501);
 	// self.use = dw_fade_use;

@@ -62,33 +62,11 @@ struct qgv_vr_mg3_defs
 	float parm54; // 133
 	float parm55; // 134
 	float parm56; // 135
-	int _136[481];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[5];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _136[497];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[3];
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	int _643[42];
+	int _634[51];
 	float skill; // 685
-	int _686[6];
-	float VR_MELEE_JUMP_; // 692
-	int _693[21];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[22];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[1290];
+	int _686[1342];
 	float cvarh_vr_campaign; // 2028
 	int _2029[979];
 	float cvarh_vr_mg3_bn_start; // 3008

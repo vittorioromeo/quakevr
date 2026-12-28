@@ -1,6 +1,7 @@
 // ad_mon_drole.cpp -- the game code of QuakeC's ad/ad_mon_drole.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon_drole.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -275,10 +276,10 @@ static void ad_drole_standC30_act (Ent)
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
 	// if (random() < ad_MON_IDLE_ANIMATION) {
 	F (OFS_RETURN) = qbi::random ();
-	if (F (OFS_RETURN) < G->VR_CARRY_GRIP_WINDOW_)
+	if (F (OFS_RETURN) < qk::ad_MON_IDLE_ANIMATION)
 	{
 		// self.ad_idlebusy = ad_TRUE;
-		game::self ().set (&qfields::ad_idlebusy, G->TRUE_);
+		game::self ().set (&qfields::ad_idlebusy, 1.0f);
 		// self.lefty = random();
 		F (OFS_RETURN) = qbi::random ();
 		game::self ().set (&qfields::lefty, F (OFS_RETURN));
@@ -308,7 +309,7 @@ static void ad_drole_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_drole_walk1 =[ $walk1, ad_drole_walk2 ] {ad_monster_footstep(ad_FALSE);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (game::self (), 0.0f);
 	// ad_monster_idle_sound(); ad_ai_walk(10);};
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_walk (10.0f);
@@ -356,8 +357,8 @@ void ad_drole_claw (float ad_side)
 	// ad_ai_damagebreakable(50);   // Damage any breakables
 	qc::ad_ai_damagebreakable (50.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEDROLE1,ad_MONAI_MELEEZTALL), ad_side != 0, ad_FALSE) // AD support: reach and melee arc (fight.qc VR_MeleeBlow)
-	F (OFS_RETURN) = qc::ad_ai_checkmelee (game::self (), G->VR_GREN_BOUNCE_, G->QVR_VRBITS0_OFFHAND_RELOADING_);
-	t0 = QI (!qc::VR_MeleeBlow (game::self (), F (OFS_RETURN), float (ad_side != 0.0f), G->cVR_OffHand));
+	F (OFS_RETURN) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEDROLE1, qk::ad_MONAI_MELEEZTALL);
+	t0 = QI (!qc::VR_MeleeBlow (game::self (), F (OFS_RETURN), float (ad_side != 0.0f), 0.0f));
 	// || !self.enemy.takedamage) {
 	if (!t0)
 	{
@@ -366,7 +367,7 @@ void ad_drole_claw (float ad_side)
 	if (QF (t0) || QF (t1))
 	{
 		// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->TRUE_, qstr::drole_swipe_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::drole_swipe_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
@@ -374,18 +375,18 @@ void ad_drole_claw (float ad_side)
 	t0 = QI (qbi::random () < 0.5f);
 	if (t0)
 	{
-		qc::sound (G->self, G->TRUE_, qstr::drole_strike1_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::drole_strike1_wav, 1.0f, qk::ATTN_NORM);
 		// else sound (self, ad_CHAN_WEAPON, "drole/strike2.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (G->self, G->TRUE_, qstr::drole_strike2_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::drole_strike2_wav, 1.0f, qk::ATTN_NORM);
 		// ad_ldmg = 12 + 6*random();
 	}
 	t0 = QI (6.0f * qbi::random ());
 	ad_ldmg = 12.0f + QF (t0);
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
 	qc::ad_SpawnMeatSpray (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_side);
 	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
@@ -419,7 +420,7 @@ static void ad_drole_clawR2_act (Ent self)
 	// void() ad_drole_clawR2 = [ $clawR2, ad_drole_clawR3 ] {ad_drole_charge(26);
 	qc::ad_drole_charge (self, 26.0f);
 	// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, qstr::drole_swipe_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::drole_swipe_wav, 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_drole.qc:276
@@ -427,7 +428,7 @@ static void ad_drole_clawR11_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_drole_clawR11 = [ $clawR11, ad_drole_clawR12 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (game::self (), 0.0f);
 	qc::ad_drole_charge (game::self (), 30.0f);
 	// ad_drole_claw(-250);};
 	qc::ad_drole_claw (-250.0f);
@@ -440,7 +441,7 @@ static void ad_drole_clawR14_act (Ent self)
 	// void() ad_drole_clawR14 = [ $clawR14, ad_drole_clawR15 ] {ad_drole_charge(26);
 	qc::ad_drole_charge (self, 26.0f);
 	// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, qstr::drole_swipe_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::drole_swipe_wav, 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_drole.qc:283
@@ -452,7 +453,7 @@ static void ad_drole_clawR16_act (Ent self)
 	bool t0;
 	qc::ad_drole_charge (self, 28.0f);
 	// if (random() < 0.5 && ad_ai_checkmelee(ad_MONAI_MELEEDROLE2, ad_MONAI_MELEEZTALL) &&
-	t0 = qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, G->MIN_CHARMER_DISTANCE_, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEDROLE2, qk::ad_MONAI_MELEEZTALL);
 	if (t0)
 	{
 		// self.enemy.health > 0 && ad_visible(self.enemy)) ad_drole_clawL1();
@@ -472,7 +473,7 @@ static void ad_drole_clawL2_act (Ent self)
 	// void() ad_drole_clawL2 = [ $clawL2, ad_drole_clawL3 ] {ad_drole_charge(26);
 	qc::ad_drole_charge (self, 26.0f);
 	// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, qstr::drole_swipe_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::drole_swipe_wav, 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_drole.qc:301
@@ -480,7 +481,7 @@ static void ad_drole_clawL11_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_drole_clawL11 = [ $clawL11, ad_drole_clawL12 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);
-	qc::ad_monster_footstep (game::self (), G->cVR_OffHand);
+	qc::ad_monster_footstep (game::self (), 0.0f);
 	qc::ad_drole_charge (game::self (), 30.0f);
 	// ad_drole_claw(250);};
 	qc::ad_drole_claw (250.0f);
@@ -493,7 +494,7 @@ static void ad_drole_clawL14_act (Ent self)
 	// void() ad_drole_clawL14 = [ $clawL14, ad_drole_clawL15 ] {ad_drole_charge(26);
 	qc::ad_drole_charge (self, 26.0f);
 	// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);};
-	qc::sound (self, G->TRUE_, qstr::drole_swipe_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::drole_swipe_wav, 1.0f, qk::ATTN_NORM);
 }
 
 // ad/ad_mon_drole.qc:308
@@ -505,7 +506,7 @@ static void ad_drole_clawL16_act (Ent self)
 	bool t0;
 	qc::ad_drole_charge (self, 28.0f);
 	// if (random() < 0.5 && ad_ai_checkmelee(ad_MONAI_MELEEDROLE2, ad_MONAI_MELEEZTALL) &&
-	t0 = qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, G->MIN_CHARMER_DISTANCE_, G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEDROLE2, qk::ad_MONAI_MELEEZTALL);
 	if (t0)
 	{
 		// self.enemy.health > 0 && ad_visible(self.enemy)) ad_drole_clawR1();
@@ -545,7 +546,7 @@ static void ad_drole_rocket4_act (Ent self)
 	// self.nextthink = time + 5;
 	self.set (&qfields::nextthink, G->time + 5.0f);
 	// if (ad_skill == ad_SKILL_EASY) self.velocity = self.velocity * 3.5;
-	if (G->ad_skill == G->cVR_OffHand)
+	if (G->ad_skill == qk::ad_SKILL_EASY)
 	{
 		self.set (&qfields::velocity, self->velocity * 3.5f);
 		// };
@@ -564,7 +565,7 @@ void ad_drole_fire (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, ad_avel, v0;
 	// if (VR_AimCone_Wait(ad_drole_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_drole_fire, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->ad_drole_fire, qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -589,11 +590,11 @@ void ad_drole_fire (Ent self)
 	// ad_dir = normalize((self.ad_attack_track + '0 0 -8') - ad_org);
 	ad_dir = qbi::normalize ((self->ad_attack_track + glm::vec3 (0.0f, 0.0f, -8.0f)) - ad_org);
 	// ad_avel = ad_avel = ad_vecrand(100,200,ad_FALSE);
-	QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand));
+	QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, 200.0f, 0.0f));
 	ad_avel = QV (OFS_RETURN);
 	ad_avel = QV (OFS_RETURN);
 	// ad_Launch_Missile (ad_org, ad_dir, ad_avel, ad_CT_PROJ_DROLE, self.ad_attack_speed);
-	qc::ad_Launch_Missile (self, ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_DROLE, self->ad_attack_speed);
+	qc::ad_Launch_Missile (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_DROLE, self->ad_attack_speed);
 	// };
 }
 
@@ -607,7 +608,7 @@ static void ad_drole_magic1_act (Ent self)
 	v0 = E (self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
 	// sound(self, ad_CHAN_WEAPON, "drole/fire.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::drole_fire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::drole_fire_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -624,12 +625,12 @@ void ad_drole_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		// if (self.ad_attack_rage) sound (self, ad_CHAN_VOICE, "drole/enrage.wav", 0.5, ad_ATTN_NORM);
 		if (self->ad_attack_rage != 0.0f)
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, qstr::drole_enrage_wav, 0.5f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, qstr::drole_enrage_wav, 0.5f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 			// if (self.ad_pain_check == 1) ad_drole_pain1 ();
 		}
 		if (self->ad_pain_check == 1.0f)
@@ -663,7 +664,7 @@ void ad_drole_die ()
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "drole/death.wav", 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::drole_death_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::drole_death_wav, 1.0f, qk::ATTN_NORM);
 		// ad_drole_death1 ();
 		game::playFrame (G->ad_drole_death1);
 	}
@@ -678,7 +679,7 @@ void ad_monster_drole ()
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -736,7 +737,7 @@ void ad_monster_drole ()
 		// ad_precache_poisongibs();   // precache gibs
 		qc::ad_precache_poisongibs ();
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
-		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
+		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// precache_model (ad_MODEL_PROJ_DROLEGRN); // growing poisonball
 		bi::precache_model (Str (G->ad_MODEL_PROJ_DROLEGRN));
 	}
@@ -747,7 +748,7 @@ void ad_monster_drole ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_GIANT;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, G->FL_CLIENT_);
+		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_GIANT);
 	}
 	// if (self.health < 1) self.health = 500;
 	if (self->health < 1.0f)
@@ -761,15 +762,15 @@ void ad_monster_drole ()
 	// self.ad_pain_flinch = 200;    // takes alot to pain
 	self.set (&qfields::ad_pain_flinch, 200.0f);
 	// self.ad_pain_longanim = ad_TRUE;   // can be chopped with shadow axe
-	self.set (&qfields::ad_pain_longanim, G->TRUE_);
+	self.set (&qfields::ad_pain_longanim, 1.0f);
 	// self.ad_pain_timeout = 2;    // High pain threshold
 	self.set (&qfields::ad_pain_timeout, 2.0f);
 	// self.ad_steptype = ad_FS_TYPEHEAVY;  // heavy feet
-	self.set (&qfields::ad_steptype, G->AID_LAVA_NAILS_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_TYPEHEAVY);
 	// self.ad_attack_explosive = ad_TRUE;   // Has explosive attack
-	self.set (&qfields::ad_attack_explosive, G->TRUE_);
+	self.set (&qfields::ad_attack_explosive, 1.0f);
 	// self.ad_blockudeath = ad_TRUE;   // no humanoid death sound
-	self.set (&qfields::ad_blockudeath, G->TRUE_);
+	self.set (&qfields::ad_blockudeath, 1.0f);
 	// self.ad_attack_offset = '0 0 34';  // Middle of chest
 	self.set (&qfields::ad_attack_offset, glm::vec3 (0.0f, 0.0f, 34.0f));
 	// self.ad_deathstring = " was decimated by a Drole\n";
@@ -799,11 +800,11 @@ void ad_monster_drole ()
 	// self.ad_th_die = ad_drole_die;
 	self.set (&qfields::ad_th_die, G->ad_drole_die);
 	// self.ad_classtype = ad_CT_MONDROLE;
-	self.set (&qfields::ad_classtype, G->ad_CT_MONDROLE);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MONDROLE);
 	// self.ad_classgroup = ad_CG_DEMON;
-	self.set (&qfields::ad_classgroup, G->ad_CG_DEMON);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_DEMON);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	self.set (&qfields::ad_classmove, G->TRUE_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// ad_monster_start();
 	qc::ad_monster_start ();
 	// };
@@ -923,7 +924,7 @@ static constexpr game::Frame frames_ad_mon_drole[] = {
 	{fnum::ad_drole_walk2, 110, fnum::ad_drole_walk3, [] (Ent) { qc::ad_ai_walk (9.0f); }}, // $walk2
 	{fnum::ad_drole_walk3, 111, fnum::ad_drole_walk4, [] (Ent) { qc::ad_ai_walk (9.0f); }}, // $walk3
 	{fnum::ad_drole_walk4, 112, fnum::ad_drole_walk5, [] (Ent) { qc::ad_ai_walk (5.0f); }}, // $walk4
-	{fnum::ad_drole_walk5, 113, fnum::ad_drole_walk6, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (6.0f); }}, // $walk5
+	{fnum::ad_drole_walk5, 113, fnum::ad_drole_walk6, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (6.0f); }}, // $walk5
 	{fnum::ad_drole_walk6, 114, fnum::ad_drole_walk7, [] (Ent) { qc::ad_ai_walk (12.0f); }}, // $walk6
 	{fnum::ad_drole_walk7, 115, fnum::ad_drole_walk8, [] (Ent) { qc::ad_ai_walk (8.0f); }}, // $walk7
 	{fnum::ad_drole_walk8, 116, fnum::ad_drole_walk1, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk8
@@ -932,18 +933,18 @@ static constexpr game::Frame frames_ad_mon_drole[] = {
 	{fnum::ad_drole_rage1, 123, fnum::ad_drole_rage2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_run (27.0f); }}, // $run1
 	{fnum::ad_drole_rage2, 124, fnum::ad_drole_rage3, [] (Ent) { qc::ad_ai_run (26.0f); }}, // $run2
 	{fnum::ad_drole_rage3, 125, fnum::ad_drole_rage4, [] (Ent) { qc::ad_ai_run (30.0f); }}, // $run3
-	{fnum::ad_drole_rage4, 126, fnum::ad_drole_rage5, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_run (28.0f); }}, // $run4
+	{fnum::ad_drole_rage4, 126, fnum::ad_drole_rage5, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_run (28.0f); }}, // $run4
 	{fnum::ad_drole_rage5, 127, fnum::ad_drole_rage6, [] (Ent) { qc::ad_ai_run (27.0f); }}, // $run5
 	{fnum::ad_drole_rage6, 128, fnum::ad_drole_rage7, [] (Ent) { qc::ad_ai_run (26.0f); }}, // $run6
 	{fnum::ad_drole_rage7, 129, fnum::ad_drole_rage8, [] (Ent) { qc::ad_ai_run (30.0f); }}, // $run7
-	{fnum::ad_drole_rage8, 130, fnum::ad_drole_run, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_run (28.0f); }}, // $run8
+	{fnum::ad_drole_rage8, 130, fnum::ad_drole_run, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_run (28.0f); }}, // $run8
 
 	// ad/ad_mon_drole.qc:208
-	{fnum::ad_drole_run1, 109, fnum::ad_drole_run2, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_run (15.0f); }}, // $walk1
+	{fnum::ad_drole_run1, 109, fnum::ad_drole_run2, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_run (15.0f); }}, // $walk1
 	{fnum::ad_drole_run2, 110, fnum::ad_drole_run3, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_run (14.0f); }}, // $walk2
 	{fnum::ad_drole_run3, 111, fnum::ad_drole_run4, [] (Ent) { qc::ad_ai_run (14.0f); }}, // $walk3
 	{fnum::ad_drole_run4, 112, fnum::ad_drole_run5, [] (Ent) { qc::ad_ai_run (10.0f); }}, // $walk4
-	{fnum::ad_drole_run5, 113, fnum::ad_drole_run6, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_run (11.0f); }}, // $walk5
+	{fnum::ad_drole_run5, 113, fnum::ad_drole_run6, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_run (11.0f); }}, // $walk5
 	{fnum::ad_drole_run6, 114, fnum::ad_drole_run7, [] (Ent) { qc::ad_ai_run (17.0f); }}, // $walk6
 	{fnum::ad_drole_run7, 115, fnum::ad_drole_run8, [] (Ent) { qc::ad_ai_run (13.0f); }}, // $walk7
 	{fnum::ad_drole_run8, 116, fnum::ad_drole_run, [] (Ent) { qc::ad_ai_run (8.0f); }}, // $walk8
@@ -951,11 +952,11 @@ static constexpr game::Frame frames_ad_mon_drole[] = {
 	// ad/ad_mon_drole.qc:264
 	{fnum::ad_drole_clawR1, 137, fnum::ad_drole_clawR2, [] (Ent self) { qc::ad_drole_charge (self, 27.0f); }}, // $clawR1
 	{fnum::ad_drole_clawR2, 138, fnum::ad_drole_clawR3, ad_drole_clawR2_act}, // $clawR2
-	{fnum::ad_drole_clawR3, 139, fnum::ad_drole_clawR4, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_drole_charge (self, 30.0f); }}, // $clawR3
+	{fnum::ad_drole_clawR3, 139, fnum::ad_drole_clawR4, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_drole_charge (self, 30.0f); }}, // $clawR3
 	{fnum::ad_drole_clawR4, 140, fnum::ad_drole_clawR5, [] (Ent self) { qc::ad_drole_charge (self, 28.0f); }}, // $clawR4
 	{fnum::ad_drole_clawR5, 141, fnum::ad_drole_clawR6, [] (Ent self) { qc::ad_drole_charge (self, 27.0f); qc::ad_drole_claw (-250.0f); }}, // $clawR5
 	{fnum::ad_drole_clawR6, 142, fnum::ad_drole_clawR7, [] (Ent self) { qc::ad_drole_charge (self, 26.0f); }}, // $clawR6
-	{fnum::ad_drole_clawR7, 143, fnum::ad_drole_clawR8, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_drole_charge (self, 30.0f); }}, // $clawR7
+	{fnum::ad_drole_clawR7, 143, fnum::ad_drole_clawR8, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_drole_charge (self, 30.0f); }}, // $clawR7
 	{fnum::ad_drole_clawR8, 144, fnum::ad_drole_clawR9, [] (Ent self) { qc::ad_drole_charge (self, 28.0f); }}, // $clawR8
 	{fnum::ad_drole_clawR9, 145, fnum::ad_drole_clawR10, [] (Ent self) { qc::ad_drole_charge (self, 27.0f); }}, // $clawR9
 	{fnum::ad_drole_clawR10, 146, fnum::ad_drole_clawR11, [] (Ent self) { qc::ad_drole_charge (self, 26.0f); }}, // $clawR10
@@ -963,17 +964,17 @@ static constexpr game::Frame frames_ad_mon_drole[] = {
 	{fnum::ad_drole_clawR12, 148, fnum::ad_drole_clawR13, [] (Ent self) { qc::ad_drole_charge (self, 28.0f); }}, // $clawR12
 	{fnum::ad_drole_clawR13, 149, fnum::ad_drole_clawR14, [] (Ent self) { qc::ad_drole_charge (self, 27.0f); }}, // $clawR13
 	{fnum::ad_drole_clawR14, 150, fnum::ad_drole_clawR15, ad_drole_clawR14_act}, // $clawR14
-	{fnum::ad_drole_clawR15, 151, fnum::ad_drole_clawR16, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_drole_charge (self, 30.0f); }}, // $clawR15
+	{fnum::ad_drole_clawR15, 151, fnum::ad_drole_clawR16, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_drole_charge (self, 30.0f); }}, // $clawR15
 	{fnum::ad_drole_clawR16, 152, fnum::ad_drole_run, ad_drole_clawR16_act}, // $clawR16
 
 	// ad/ad_mon_drole.qc:289
 	{fnum::ad_drole_clawL1, 153, fnum::ad_drole_clawL2, [] (Ent self) { qc::ad_drole_charge (self, 27.0f); }}, // $clawL1
 	{fnum::ad_drole_clawL2, 154, fnum::ad_drole_clawL3, ad_drole_clawL2_act}, // $clawL2
-	{fnum::ad_drole_clawL3, 155, fnum::ad_drole_clawL4, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_drole_charge (self, 30.0f); }}, // $clawL3
+	{fnum::ad_drole_clawL3, 155, fnum::ad_drole_clawL4, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_drole_charge (self, 30.0f); }}, // $clawL3
 	{fnum::ad_drole_clawL4, 156, fnum::ad_drole_clawL5, [] (Ent self) { qc::ad_drole_charge (self, 28.0f); }}, // $clawL4
 	{fnum::ad_drole_clawL5, 157, fnum::ad_drole_clawL6, [] (Ent self) { qc::ad_drole_charge (self, 27.0f); qc::ad_drole_claw (250.0f); }}, // $clawL5
 	{fnum::ad_drole_clawL6, 158, fnum::ad_drole_clawL7, [] (Ent self) { qc::ad_drole_charge (self, 26.0f); }}, // $clawL6
-	{fnum::ad_drole_clawL7, 159, fnum::ad_drole_clawL8, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_drole_charge (self, 30.0f); }}, // $clawL7
+	{fnum::ad_drole_clawL7, 159, fnum::ad_drole_clawL8, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_drole_charge (self, 30.0f); }}, // $clawL7
 	{fnum::ad_drole_clawL8, 160, fnum::ad_drole_clawL9, [] (Ent self) { qc::ad_drole_charge (self, 28.0f); }}, // $clawL8
 	{fnum::ad_drole_clawL9, 161, fnum::ad_drole_clawL10, [] (Ent self) { qc::ad_drole_charge (self, 27.0f); }}, // $clawL9
 	{fnum::ad_drole_clawL10, 162, fnum::ad_drole_clawL11, [] (Ent self) { qc::ad_drole_charge (self, 26.0f); }}, // $clawL10
@@ -981,7 +982,7 @@ static constexpr game::Frame frames_ad_mon_drole[] = {
 	{fnum::ad_drole_clawL12, 164, fnum::ad_drole_clawL13, [] (Ent self) { qc::ad_drole_charge (self, 28.0f); }}, // $clawL12
 	{fnum::ad_drole_clawL13, 165, fnum::ad_drole_clawL14, [] (Ent self) { qc::ad_drole_charge (self, 27.0f); }}, // $clawL13
 	{fnum::ad_drole_clawL14, 166, fnum::ad_drole_clawL15, ad_drole_clawL14_act}, // $clawL14
-	{fnum::ad_drole_clawL15, 167, fnum::ad_drole_clawL16, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_drole_charge (self, 30.0f); }}, // $clawL15
+	{fnum::ad_drole_clawL15, 167, fnum::ad_drole_clawL16, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_drole_charge (self, 30.0f); }}, // $clawL15
 	{fnum::ad_drole_clawL16, 168, fnum::ad_drole_run, ad_drole_clawL16_act}, // $clawL16
 
 	// ad/ad_mon_drole.qc:328

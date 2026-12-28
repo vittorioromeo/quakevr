@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "projectile_speeds.h"
 #include "decls/vr_ad.h"
 #include "decls/ad_ai.h"
@@ -308,7 +309,7 @@ void AD_ShotsFire ()
 							// dir = flight;
 							dir = flight;
 							// found = TRUE;
-							found = G->TRUE_;
+							found = 1.0f;
 						}
 						// }
 					}
@@ -348,7 +349,7 @@ void AD_ShotsFire ()
 		if (QI (t0))
 		{
 			// p.ad_classtype = ad_CT_PLAYER;
-			Ent (p).set (&qfields::ad_classtype, G->AID_PLASMA_);
+			Ent (p).set (&qfields::ad_classtype, qk::ad_CT_PLAYER);
 			// ad_playerprojsize = 1;
 			G->ad_playerprojsize = 1.0f;
 		}
@@ -366,13 +367,13 @@ void AD_ShotsFire ()
 			{
 				ternary_77546 = 4.0f;
 			}
-			qc::VRGiveEntWeapon (Ent (p), G->TRUE_, ternary_77546, 0.0f, 30.0f);
+			qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, ternary_77546, 0.0f, 30.0f);
 			// float spread = cvar_hget(cvarh_vr_ad_pellet_spread);
 			spread = qbi::cvar_hget (G->cvarh_vr_ad_pellet_spread);
 			// cvar_set("vr_ad_pellet_spread", "0");
 			bi::cvar_set (qstr::vr_ad_pellet_spread, qstr::n0);
 			// AD_FirePellets(cVR_MainHand, count, dir, '0 0 0', from);
-			qc::AD_FirePellets (game::self (), G->TRUE_, count, dir, glm::vec3 (0.0f, 0.0f, 0.0f), from);
+			qc::AD_FirePellets (game::self (), qk::cVR_MainHand, count, dir, glm::vec3 (0.0f, 0.0f, 0.0f), from);
 			// cvar_set("vr_ad_pellet_spread", ftos(spread));
 			bi::cvar_set (qstr::vr_ad_pellet_spread, Str (QI (bi::ftos (spread).bits ())));
 			// else
@@ -380,17 +381,17 @@ void AD_ShotsFire ()
 		}
 		else
 		{
-			qc::ad_Launch_Bullet (game::self (), from, dir, G->ad_CT_PROJ_SG, 1000.0f);
+			qc::ad_Launch_Bullet (game::self (), from, dir, qk::ad_CT_PROJ_SG, 1000.0f);
 			// ad_newmis.vr_ad_shotserial = vr_sgib_blastserial;
 			G->ad_newmis.set (&qfields::vr_ad_shotserial, G->vr_sgib_blastserial);
 			// ad_newmis.vr_ad_shotweapon = QVR_DECAP_SHOTGUN;
-			G->ad_newmis.set (&qfields::vr_ad_shotweapon, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			G->ad_newmis.set (&qfields::vr_ad_shotweapon, qk::QVR_DECAP_SHOTGUN);
 			// ad_newmis.vr_ad_shotpellets = 1;
 			G->ad_newmis.set (&qfields::vr_ad_shotpellets, 1.0f);
 			// ad_newmis.vr_ad_shotfrom = from;
 			G->ad_newmis.set (&qfields::vr_ad_shotfrom, from);
 			// ad_newmis.vr_ad_shothand = cVR_MainHand;
-			G->ad_newmis.set (&qfields::vr_ad_shothand, G->TRUE_);
+			G->ad_newmis.set (&qfields::vr_ad_shothand, qk::cVR_MainHand);
 			// p.ad_classtype = oldclass;
 		}
 		Ent (p).set (&qfields::ad_classtype, oldclass);
@@ -412,9 +413,9 @@ void AD_ShotsFire ()
 		// laser.classname = "rifle_laser";
 		Ent (laser).set (&qfields::classname, qstr::rifle_laser);
 		// laser.movetype = MOVETYPE_FLYMISSILE;
-		Ent (laser).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+		Ent (laser).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 		// laser.solid = SOLID_BBOX;
-		Ent (laser).set (&qfields::solid, G->VR_ATT_DAGGER_);
+		Ent (laser).set (&qfields::solid, qk::SOLID_BBOX);
 		// laser.velocity = dir * 1000;
 		Ent (laser).set (&qfields::velocity, dir * 1000.0f);
 		// laser.angles = vectoangles(dir);
@@ -499,7 +500,7 @@ void AD_ShotsTest (float request, Ent p)
 		bi::setsize (Ent (g_), glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 		// g.flags = g.flags | FL_MONSTER | FL_ONGROUND;
 		Ent (g_).set (&qfields::flags,
-		              (float)((int)(float)((int)E (g_)->flags | (int)G->FL_MONSTER_) | (int)G->FL_ONGROUND_));
+		              (float)((int)(float)((int)E (g_)->flags | (int)qk::FL_MONSTER) | (int)qk::FL_ONGROUND));
 		// g.angles = '0 0 0';
 		Ent (g_).set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// g.frame = 0;
@@ -507,7 +508,7 @@ void AD_ShotsTest (float request, Ent p)
 		// g.solid = SOLID_SLIDEBOX;
 		Ent (g_).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// g.movetype = MOVETYPE_STEP;
-		Ent (g_).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		Ent (g_).set (&qfields::movetype, qk::MOVETYPE_STEP);
 		// g.think = SUB_Null;
 		Ent (g_).set (&qfields::think, G->SUB_Null);
 		// g.nextthink = -1;
@@ -524,7 +525,7 @@ void AD_ShotsTest (float request, Ent p)
 		// g.think2 = SUB_Null;
 		Ent (g_).set (&qfields::think2, G->SUB_Null);
 		// g.takedamage = DAMAGE_AIM;
-		Ent (g_).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		Ent (g_).set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// g.health = cvar_hget(cvarh_scratch2) ? 10000 : 1;
 		t0 = qbi::cvar_hget (G->cvarh_scratch2) != 0.0f;
 		if (QI (t0))
@@ -573,10 +574,10 @@ void AD_ShotsTest (float request, Ent p)
 	else if (request == 58.0f)
 	{
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 6);
-		qc::VRGiveEntWeapon (p, G->TRUE_, 4.0f, 0.0f, 6.0f);
+		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 4.0f, 0.0f, 6.0f);
 		// AD_FirePellets(cVR_MainHand, 1, '1 0 0', '0 0 0', p.origin + '40 0 80');
 		qc::AD_FirePellets (game::self (),
-		                    G->TRUE_,
+		                    1.0f,
 		                    1.0f,
 		                    glm::vec3 (1.0f, 0.0f, 0.0f),
 		                    glm::vec3 (0.0f, 0.0f, 0.0f),
@@ -586,7 +587,7 @@ void AD_ShotsTest (float request, Ent p)
 		// entity shooter = spawn();
 		shooter = bi::spawn ().ofs ();
 		// shooter.flags = FL_MONSTER;
-		Ent (shooter).set (&qfields::flags, G->FL_MONSTER_);
+		Ent (shooter).set (&qfields::flags, qk::FL_MONSTER);
 		// self = shooter;
 		G->self = Ent (shooter);
 		// AD_EnemyPellets(1, '1 0 0', '0 0 0', p.origin + '40 0 120');
@@ -604,9 +605,9 @@ void AD_ShotsTest (float request, Ent p)
 		// float emul = VR_AD_SHELL_FASTER * max(0.1, cvar_hget(cvarh_vr_ad_enemy_pellet_speed));
 		emul = qc::projectile::pelletScale * qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_enemy_pellet_speed));
 		// float pok = fabs(playerSpeed - ad_SPEED_PLAYERSG * pmul) <= 10 * pmul + 1;
-		pok = qbi::fabs (playerSpeed - (G->VR_LEAN_RANGE_ * pmul)) <= ((10.0f * pmul) + 1.0f);
+		pok = qbi::fabs (playerSpeed - (qk::ad_SPEED_PLAYERSG * pmul)) <= ((10.0f * pmul) + 1.0f);
 		// float eok = fabs(enemySpeed - (ad_SPEED_MONSG + skill * ad_SPEED_MONSGMULT) * emul) <= 10 * emul + 1;
-		eok = qbi::fabs (enemySpeed - ((G->ad_DEF_GRAVITY + (G->skill * G->MIN_CHARMER_DISTANCE_)) * emul)) <=
+		eok = qbi::fabs (enemySpeed - ((qk::ad_SPEED_MONSG + (G->skill * qk::ad_SPEED_MONSGMULT)) * emul)) <=
 		      ((10.0f * emul) + 1.0f);
 		// (pok && eok) ? "PASS" : "FAIL", playerSpeed, ad_SPEED_PLAYERSG, pmul, enemySpeed,
 		if (pok && eok)
@@ -621,10 +622,10 @@ void AD_ShotsTest (float request, Ent p)
 		bi::bprint (bi::sprintf (qstr::adshots_test_speed_s_player_0f,
 		                         ternary_77522,
 		                         playerSpeed,
-		                         G->VR_LEAN_RANGE_,
+		                         2000.0f,
 		                         pmul,
 		                         enemySpeed,
-		                         G->ad_DEF_GRAVITY + (G->skill * G->MIN_CHARMER_DISTANCE_),
+		                         qk::ad_SPEED_MONSG + (G->skill * qk::ad_SPEED_MONSGMULT),
 		                         emul));
 		// remove(shooter);
 		bi::remove (Ent (shooter));
@@ -635,7 +636,7 @@ void AD_ShotsTest (float request, Ent p)
 	{
 		shooter_77523 = bi::spawn ().ofs ();
 		// shooter.flags = FL_MONSTER;
-		Ent (shooter_77523).set (&qfields::flags, G->FL_MONSTER_);
+		Ent (shooter_77523).set (&qfields::flags, qk::FL_MONSTER);
 		// shooter.enemy = p;
 		Ent (shooter_77523).set (&qfields::enemy, p);
 		// shooter.health = 100;
@@ -650,11 +651,11 @@ void AD_ShotsTest (float request, Ent p)
 			                       E (p)->origin + glm::vec3 (100.0f, 0.0f, 80.0f),
 			                       glm::vec3 (0.0f, 0.0f, 100.0f),
 			                       glm::vec3 (100.0f, 100.0f, 100.0f),
-			                       G->ad_CT_PROJ_GLMON);
+			                       qk::ad_CT_PROJ_GLMON);
 			// entity g = ad_newmis;
 			g__77524 = G->ad_newmis.ofs ();
 			// g.model, g.vr_grenade, (g.flags & FL_FORCEGRABBABLE) != 0, g.vr_rigid, g.vr_shootnade,
-			t0 = (float)((int)E (g__77524)->flags & (int)G->FL_FORCEGRABBABLE_) != 0.0f;
+			t0 = (float)((int)E (g__77524)->flags & (int)qk::FL_FORCEGRABBABLE) != 0.0f;
 			// drawnbounds(g, 1) - drawnbounds(g, 0)));
 			v0 = bi::drawnbounds (Ent (g__77524), 1.0f);
 			v0 = v0 - bi::drawnbounds (Ent (g__77524), 0.0f);
@@ -670,14 +671,14 @@ void AD_ShotsTest (float request, Ent p)
 			// self = p;
 			G->self = p;
 			// float bat = VR_GrenShot_Damage(g, p, p, 10, TRUE);
-			bat = qc::VR_GrenShot_Damage (game::self (), Ent (g__77524), p, p, 10.0f, G->TRUE_);
+			bat = qc::VR_GrenShot_Damage (game::self (), Ent (g__77524), p, p, 10.0f, 1.0f);
 			// bprint(sprintf("adshots-test: grenade bat %g speed %.1f spent %g\n", bat, vlen(g.velocity), g.vr_shot_off));
 			bi::bprint (bi::sprintf (qstr::adshots_test_grenade_bat_g_speed,
 			                         bat,
 			                         qbi::vlen (E (g__77524)->velocity),
 			                         E (g__77524)->vr_shot_off));
 			// VR_Carry_Start(p, cVR_MainHand, g);
-			qc::VR_Carry_Start (p, G->TRUE_, Ent (g__77524));
+			qc::VR_Carry_Start (p, qk::cVR_MainHand, Ent (g__77524));
 			// bprint(sprintf("adshots-test: grenade grabbed %g\n", g.carry_player == p));
 			bi::bprint (bi::sprintf (qstr::adshots_test_grenade_grabbed_g_nl, float (E (g__77524)->carry_player == p)));
 			// else
@@ -689,7 +690,7 @@ void AD_ShotsTest (float request, Ent p)
 			                       E (p)->origin + glm::vec3 (200.0f, 0.0f, 100.0f),
 			                       glm::vec3 (0.0f, 1.0f, 0.0f),
 			                       glm::vec3 (0.0f, 0.0f, 0.0f),
-			                       G->ad_CT_PROJ_ARMY,
+			                       qk::ad_CT_PROJ_ARMY,
 			                       200.0f);
 			// entity rocket = ad_newmis;
 			rocket = G->ad_newmis.ofs ();
@@ -833,7 +834,7 @@ void AD_PelletMat_Step ()
 		// bprint(sprintf("adpellets: target %g missing: FAIL\n", k));
 		bi::bprint (bi::sprintf (qstr::adpellets_target_g_missing_fail_nl, k));
 		// VR_Test_Count(FALSE);
-		qc::VR_Test_Count (G->cVR_OffHand);
+		qc::VR_Test_Count (0.0f);
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict ();
 		// remove(self);
@@ -866,13 +867,13 @@ void AD_PelletMat_Step ()
 		// cvar_set("vr_ad_pellet_spread", "0");
 		bi::cvar_set (qstr::vr_ad_pellet_spread, qstr::n0);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SHOTGUN, 0, 6);
-		qc::VRGiveEntWeapon (Ent (p), G->TRUE_, 4.0f, 0.0f, 6.0f);
+		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 4.0f, 0.0f, 6.0f);
 		// AD_FirePellets(cVR_MainHand, 1, dir, '0 0 0', eye);
-		qc::AD_FirePellets (game::self (), G->TRUE_, 1.0f, dir, glm::vec3 (0.0f, 0.0f, 0.0f), eye);
+		qc::AD_FirePellets (game::self (), qk::cVR_MainHand, 1.0f, dir, glm::vec3 (0.0f, 0.0f, 0.0f), eye);
 		// VRGiveEntWeapon(p, cVR_MainHand, WID_SUPER_SHOTGUN, 0, 6);
-		qc::VRGiveEntWeapon (Ent (p), G->TRUE_, 5.0f, 0.0f, 6.0f);
+		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, 5.0f, 0.0f, 6.0f);
 		// AD_FirePellets(cVR_MainHand, 7, dir, '0 0 0', eye);
-		qc::AD_FirePellets (game::self (), G->TRUE_, 7.0f, dir, glm::vec3 (0.0f, 0.0f, 0.0f), eye);
+		qc::AD_FirePellets (game::self (), qk::cVR_MainHand, 7.0f, dir, glm::vec3 (0.0f, 0.0f, 0.0f), eye);
 		// cvar_set("vr_ad_pellet_spread", ftos(spread));
 		bi::cvar_set (qstr::vr_ad_pellet_spread, Str (QI (bi::ftos (spread).bits ())));
 		// self = os;
@@ -892,7 +893,7 @@ void AD_PelletMatTest (Ent p)
 	int r;
 	glm::vec3 fw, rt, v0;
 	// VR_Test_BeginFlags("adpellets", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::adpellets, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::adpellets, qk::VR_TEST_LOUD);
 	// makevectors('0 1 0' * p.angles_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
 	// vector fw = v_forward, rt = v_right;
@@ -910,18 +911,18 @@ void AD_PelletMatTest (Ent p)
 	bi::setsize (G->adpellets_grunt, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// adpellets_grunt.flags = adpellets_grunt.flags | FL_MONSTER | FL_ONGROUND;
 	G->adpellets_grunt.set (&qfields::flags,
-	                        (float)((int)(float)((int)E (G->adpellets_grunt)->flags | (int)G->FL_MONSTER_) |
-	                                (int)G->FL_ONGROUND_));
+	                        (float)((int)(float)((int)E (G->adpellets_grunt)->flags | (int)qk::FL_MONSTER) |
+	                                (int)qk::FL_ONGROUND));
 	// adpellets_grunt.solid = SOLID_SLIDEBOX;
 	G->adpellets_grunt.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// adpellets_grunt.movetype = MOVETYPE_STEP;
-	G->adpellets_grunt.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	G->adpellets_grunt.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// adpellets_grunt.think = SUB_Null;
 	G->adpellets_grunt.set (&qfields::think, G->SUB_Null);
 	// adpellets_grunt.nextthink = -1;
 	G->adpellets_grunt.set (&qfields::nextthink, -1.0f);
 	// adpellets_grunt.takedamage = DAMAGE_AIM;
-	G->adpellets_grunt.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	G->adpellets_grunt.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// adpellets_grunt.health = 10000;
 	G->adpellets_grunt.set (&qfields::health, 10000.0f);
 	// setorigin(adpellets_grunt, adpellets_grunt.origin);

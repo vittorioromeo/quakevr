@@ -12,34 +12,7 @@ struct qgv_ad_ad_client_debuff
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[10];
-	float AID_LAVA_NAILS_; // 634
-	int _635[1];
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[1];
-	float SPAWNFLAG_SF_SILENT_WAKEUP_; // 640
-	int _641[1];
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642
-	int _643[2];
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	int _646[10703];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[2669];
-	float ad_SPEED_ROCSTEERDIS; // 14019
-	int _14020[3575];
-	float VR_TD_FROM_; // 17595
-	int _17596[6302];
+	int _32[23866];
 	float ad_skill; // 23898
 	int _23899[97];
 	float ad_intermission_running; // 23996
@@ -47,16 +20,8 @@ struct qgv_ad_ad_client_debuff
 	glm::vec3 ad_map_bleedingdmg; // 24103
 	int _24106[90];
 	float ad_cinematic_running; // 24196
-	int _24197[489];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[349];
+	int _24197[839];
 	int ad_SOUND_HEARTBEAT; // 25036
-	int _25037[1695];
-	float ad_ALL_ITARTIFACTS; // 26732
-	glm::vec3 ad_DEBUFF_BLEED_COL; // 26733
-	glm::vec3 ad_DEBUFF_START_BLEED_COL; // 26736
-	glm::vec3 ad_DEBUFF_BURN_COL; // 26739
-	glm::vec3 ad_DEBUFF_POISON_COL; // 26742
 };
 
 #endif

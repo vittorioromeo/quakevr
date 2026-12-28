@@ -1,6 +1,7 @@
 // vr_mg3_chthon.cpp -- the game code of QuakeC's vr_mg3_chthon.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3_chthon.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -469,7 +470,7 @@ void boss_final_upgrade ()
 		// self.mg3_chthon_immune = 1;
 		self.set (&qfields::mg3_chthon_immune, 1.0f);
 		// MG3_Chthon_Teleport(FALSE);
-		qc::MG3_Chthon_Teleport (G->cVR_OffHand);
+		qc::MG3_Chthon_Teleport (0.0f);
 		// };
 		return;
 	}
@@ -498,7 +499,7 @@ static void boss_final_death1_act (Ent self)
 	QCPP_VM ();
 	// void() boss_final_death1 = [$death1, boss_final_death2]
 	// sound(self, CHAN_VOICE, "boss1/death.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss1_death_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::boss1_death_wav, 1.0f, qk::ATTN_NORM);
 	// MG3_Chthon_CircleLater(1);
 	qc::MG3_Chthon_CircleLater (self, 1.0f);
 	// MG3_Chthon_CircleLater(3);
@@ -514,11 +515,11 @@ static void boss_final_death9_act (Ent self)
 	QCPP_VM ();
 	// void() boss_final_death9 = [$death9, boss_final_death10]
 	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::boss1_out1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_BODY, qstr::boss1_out1_wav, 1.0f, qk::ATTN_NORM);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
-	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// };
@@ -693,7 +694,7 @@ void boss_final_missile_line_b (glm::vec3 p)
 	// vec = normalize(vec);
 	vec = qbi::normalize (vec);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, org);
@@ -811,7 +812,7 @@ void boss_final_missile_blast (glm::vec3 p, float spread, float fx)
 	if (fx != 0.0f)
 	{
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// WriteVec3(MSG_BROADCAST, org);
@@ -848,7 +849,7 @@ void boss_final_missile (glm::vec3 p)
 	int m;
 	glm::vec3 org, vec, v0;
 	// if(self.spawnflags & MG3_CHTHON_KILLABLE)
-	if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::MG3_CHTHON_KILLABLE) != 0.0f)
 	{
 		// boss_final_missile_line_b(p);
 		qc::boss_final_missile_line_b (p);
@@ -877,7 +878,7 @@ void boss_final_missile (glm::vec3 p)
 	// m.avelocity = '200 100 300';
 	Ent (m).set (&qfields::avelocity, glm::vec3 (200.0f, 100.0f, 300.0f));
 	// setsize(m, VEC_ORIGIN, VEC_ORIGIN);
-	bi::setsize (Ent (m), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (m), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// m.velocity = vec * 300;
 	Ent (m).set (&qfields::velocity, vec * 300.0f);
 	// m.touch = T_MissileTouch; // (a rocket's blast)
@@ -885,7 +886,7 @@ void boss_final_missile (glm::vec3 p)
 	// mg3_chthon_lavaballs = mg3_chthon_lavaballs + 1;
 	G->mg3_chthon_lavaballs = G->mg3_chthon_lavaballs + 1.0f;
 	// sound(self, CHAN_WEAPON, "boss1/throw.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::boss1_throw_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::boss1_throw_wav, 1.0f, qk::ATTN_NORM);
 	// if(self.enemy.health <= 0)
 	if (E (E (G->self)->enemy)->health <= 0.0f)
 	{
@@ -1038,7 +1039,7 @@ void MG3_Chthon_Circle ()
 		if (QI (t0))
 		{
 			// m.effects = m.effects | EF_DIMLIGHT;
-			Ent (m).set (&qfields::effects, (float)((int)E (m)->effects | (int)G->FL_CLIENT_));
+			Ent (m).set (&qfields::effects, (float)((int)E (m)->effects | (int)qk::EF_DIMLIGHT));
 		}
 		// tang = tang + '0 5 0';
 		tang = tang + glm::vec3 (0.0f, 5.0f, 0.0f);
@@ -1080,7 +1081,7 @@ void MG3_Chthon_Body (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/boss.mdl");
 	bi::setmodel (self, qstr::progs_boss_mdl);
 	// setsize(self, '-128 -128 -24', '128 128 256');
@@ -1096,7 +1097,7 @@ void boss_final_awake (Ent self)
 	// MG3_Chthon_Body();
 	qc::MG3_Chthon_Body (self);
 	// self.takedamage = DAMAGE_AIM;
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.attack_finished = time + 3;
 	self.set (&qfields::attack_finished, G->time + 3.0f);
 	// self.enemy = activator;
@@ -1112,9 +1113,9 @@ void boss_final_awake (Ent self)
 	// self.th_pain = boss_final_pain;
 	self.set (&qfields::th_pain, G->boss_final_pain);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
-	qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
+	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// self.yaw_speed = 20;
@@ -1192,7 +1193,7 @@ void boss_final_pain (Ent self, Ent, float)
 	// self.mg3_chthon_immune = 1;
 	self.set (&qfields::mg3_chthon_immune, 1.0f);
 	// sound(self, CHAN_WEAPON, "boss1/pain.wav", 1, ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::boss1_pain_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::boss1_pain_wav, 1.0f, qk::ATTN_NORM);
 	// self.pain_finished = time + 3;
 	self.set (&qfields::pain_finished, G->time + 3.0f);
 	// if(fit == 2)
@@ -1216,7 +1217,7 @@ float MG3_ChthonDamage (Ent targ, Ent inflictor, Ent attacker, float damage)
 	float t5 = F (86387); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!(targ.spawnflags & MG3_CHTHON_KILLABLE))
-	if (!QI ((float)((int)E (targ)->spawnflags & (int)G->VR_ATT_DAGGER_)))
+	if (!QI ((float)((int)E (targ)->spawnflags & (int)qk::MG3_CHTHON_KILLABLE)))
 	{
 		// return damage;
 		return damage;
@@ -1240,13 +1241,12 @@ float MG3_ChthonDamage (Ent targ, Ent inflictor, Ent attacker, float damage)
 		return damage;
 	}
 	// if(attacker.classname == "player" && hit_kind == QVR_HITKIND_SHOT && hit_hand >= 0 &&
-	t0 = QCPP_SEQ (E (attacker)->classname, qstr::player) && (G->hit_kind == G->AID_LAVA_NAILS_);
+	t0 = QCPP_SEQ (E (attacker)->classname, qstr::player) && (G->hit_kind == qk::QVR_HITKIND_SHOT);
 	t0 = t0 && (G->hit_hand >= 0.0f);
 	if (QI (t0))
 	{
 		// VRGetEntWeapon(attacker, hit_hand) == WID_LIGHTNING)
-		t5 = ((E (attacker)->weapon * (G->hit_hand != G->cVR_OffHand)) +
-		      (E (attacker)->weapon2 * (G->hit_hand == G->cVR_OffHand))) == 11.0f;
+		t5 = ((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) == 11.0f;
 	}
 	if (t0 && t5)
 	{
@@ -1322,9 +1322,9 @@ void MG3_Chthon_Teleport (float variant)
 			// setorigin(e, pt.origin);
 			bi::setorigin (Ent (e), E (pt)->origin);
 			// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-			qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+			qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 			// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
-			qc::WriteByte (to::everyoneLossy (), G->MOVETYPE_BOUNCE_);
+			qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
 			// WriteVec3(MSG_BROADCAST, e.origin);
 			qc::WriteVec3 (to::everyoneLossy (), E (e)->origin);
 			// e.think = boss_final_rise1;
@@ -1390,10 +1390,10 @@ void MG3_Chthon_Teleport (float variant)
 		// p.angles = pt.mangle;
 		Ent (p).set (&qfields::angles, E (pt)->mangle);
 		// p.flags = p.flags - (p.flags & FL_ONGROUND);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->FL_ONGROUND_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND);
 		Ent (p).set (&qfields::flags, t0);
 		// p.fixangle = TRUE;
-		Ent (p).set (&qfields::fixangle, G->TRUE_);
+		Ent (p).set (&qfields::fixangle, 1.0f);
 		// p.velocity = '0 0 300';
 		t0 = QF (QCPP_ADDRESS (p, fld::velocity, 408155));
 		QCPP_STOREPV3 (QI (t0), glm::vec3 (0.0f, 0.0f, 300.0f));
@@ -1527,7 +1527,7 @@ void MG3_Chthon_Gib (glm::vec3 org, glm::vec3 dir)
 	t0 = QI (qc::crandom () * 200.0f);
 	Ent (g_).set (&qfields::velocity, qc::VR_Gore_Fling (dir * (800.0f + QF (t0))));
 	// g.movetype = MOVETYPE_BOUNCE;
-	Ent (g_).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// g.solid = SOLID_NOT;
 	Ent (g_).set (&qfields::solid, 0.0f);
 	// g.avelocity_x = random() * 600;
@@ -1559,7 +1559,7 @@ void MG3_Chthon_Gib (glm::vec3 org, glm::vec3 dir)
 	// VR_Gore_WatchFling(g);
 	qc::VR_Gore_WatchFling (Ent (g_));
 	// particle2(org, g.velocity, QVR_PARTICLE_PRESET_BLOOD, 40);
-	bi::particle2 (org, E (g_)->velocity, G->TRUE_, 40.0f);
+	bi::particle2 (org, E (g_)->velocity, qk::QVR_PARTICLE_PRESET_BLOOD, 40.0f);
 	// mg3_chthon_gibs = mg3_chthon_gibs + 1;
 	G->mg3_chthon_gibs = G->mg3_chthon_gibs + 1.0f;
 	// };
@@ -1588,7 +1588,7 @@ void MG3_Chthon_Finale (Ent self)
 	int t;
 	glm::vec3 dir;
 	// sound(self, CHAN_VOICE, "boss2/pop2.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss2_pop2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::boss2_pop2_wav, 1.0f, qk::ATTN_NORM);
 	// float i = 1;
 	i = 1.0f;
 	// while(i < 51)
@@ -1715,7 +1715,7 @@ void monster_boss_final (Ent self)
 	// self.mg3_chthon_immune = 1;
 	self.set (&qfields::mg3_chthon_immune, 1.0f);
 	// self.flags = FL_MONSTER;
-	self.set (&qfields::flags, G->FL_MONSTER_);
+	self.set (&qfields::flags, qk::FL_MONSTER);
 	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
 	// self.th_run = boss_final_missile1; // (HuntTarget's, upstream)
@@ -1763,7 +1763,7 @@ void MG3_Chthon_FromSpawner (Ent self, Ent user)
 	// self.mg3_chthon = 2;
 	self.set (&qfields::mg3_chthon, 2.0f);
 	// self.spawnflags = MG3_CHTHON_KILLABLE;
-	self.set (&qfields::spawnflags, G->VR_ATT_DAGGER_);
+	self.set (&qfields::spawnflags, qk::MG3_CHTHON_KILLABLE);
 	// self.enemy = user;
 	self.set (&qfields::enemy, user);
 	// self.think = MG3_Chthon_SpawnerWake;
@@ -1777,8 +1777,8 @@ void MG3_Chthon_FromSpawner (Ent self, Ent user)
 // clang-format off
 static constexpr game::Frame frames_vr_mg3_chthon[] = {
 	// vr_mg3_chthon.qc:92
-	{fnum::boss_final_rise1, 0, fnum::boss_final_rise2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->TRUE_, qstr::boss1_out1_wav, 1.0f, G->TRUE_); }}, // $rise1
-	{fnum::boss_final_rise2, 1, fnum::boss_final_rise3, [] (Ent self) { QCPP_VM (); qc::sound (self, G->VR_ATT_DAGGER_, qstr::boss1_sight1_wav, 1.0f, G->TRUE_); }}, // $rise2
+	{fnum::boss_final_rise1, 0, fnum::boss_final_rise2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, qstr::boss1_out1_wav, 1.0f, qk::ATTN_NORM); }}, // $rise1
+	{fnum::boss_final_rise2, 1, fnum::boss_final_rise3, [] (Ent self) { qc::sound (self, qk::CHAN_VOICE, qstr::boss1_sight1_wav, 1.0f, qk::ATTN_NORM); }}, // $rise2
 	{fnum::boss_final_rise3, 2, fnum::boss_final_rise4}, // $rise3
 	{fnum::boss_final_rise4, 3, fnum::boss_final_rise5}, // $rise4
 	{fnum::boss_final_rise5, 4, fnum::boss_final_rise6}, // $rise5

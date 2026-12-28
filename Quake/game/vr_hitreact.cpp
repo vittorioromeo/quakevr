@@ -1,6 +1,7 @@
 // vr_hitreact.cpp -- the game code of QuakeC's vr_hitreact.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_armedgrunt.h"
@@ -185,7 +186,7 @@ void VR_HitReact_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	t0 = take <= 0.0f;
 	if (!t0)
 	{
-		t1 = !(float)((int)E (targ)->flags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (targ)->flags & (int)qk::FL_MONSTER);
 	}
 	t0 = (t0 || t1) || E (targ)->health <= 0.0f;
 	t1 = E (targ)->vr_knockdown;
@@ -333,7 +334,7 @@ void VR_HitReact_Where (Ent targ, Ent inflictor, Ent attacker)
 	if (t0)
 	{
 		// part = VR_Hit_PelletPart(TRUE);
-		part = qc::VR_Hit_PelletPart (G->TRUE_);
+		part = qc::VR_Hit_PelletPart (1.0f);
 		// vector pelAt = VR_Hit_PelletAt(targ);
 		pelAt = qc::VR_Hit_PelletAt (targ);
 		// if(pelAt != '0 0 0')
@@ -406,14 +407,14 @@ void VR_Guard_Raise (Ent m, glm::vec3 at, glm::vec3 dir)
 	if (QI (t0))
 	{
 		// if(!ragdollguard(m, at, VR_GUARD_HOLD))
-		t0 = bi::ragdollguard (m, at, G->VR_MELEE_POMMEL_SWORD_);
+		t0 = bi::ragdollguard (m, at, qk::VR_GUARD_HOLD);
 		if (QI (t0))
 			goto s262206;
 		// return;
 		return;
 	}
 	// hitreact(m, at, dir, VR_GUARD_PART, VR_GUARD_HOLD * 100, 1);
-	bi::hitreact (m, at, dir, G->QVR_HS_RIGHT_UPPER_HOLSTER_, 60.0000038f, 1.0f);
+	bi::hitreact (m, at, dir, qk::VR_GUARD_PART, 60.0000038f, 1.0f);
 	// if(cvar_hget(cvarh_vr_hit_react_debug))
 s262206:
 	t0 = qbi::cvar_hget (G->cvarh_vr_hit_react_debug) != 0.0f;
@@ -457,7 +458,7 @@ float VR_Guard_Aware (Ent m, Ent pl)
 	if (t2)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// vector f = m.angles;
 	f = E (m)->angles;
@@ -479,7 +480,7 @@ void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 	int m;
 	glm::vec3 hv, hp, ahead, head, seg;
 	// vector hv = VRGetHandVel(xHand);
-	hv = (self->handvel * float (xHand != G->cVR_OffHand)) + (self->offhandvel * float (xHand == G->cVR_OffHand));
+	hv = (self->handvel * float (xHand != qk::cVR_OffHand)) + (self->offhandvel * float (xHand == qk::cVR_OffHand));
 	// float speed = vlen(hv);
 	speed = qbi::vlen (hv);
 	// if(speed < VR_Melee_MinSpeed() || VR_Melee_Thing(pl, xHand) == VR_MTHING_NONE)
@@ -487,7 +488,7 @@ void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 	if (!QI (t1))
 	{
 		F (OFS_RETURN) = qc::VR_Melee_Thing (pl, xHand);
-		t2 = F (OFS_RETURN) == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		t2 = F (OFS_RETURN) == qk::VR_MTHING_NONE;
 	}
 	if (t1 || t2)
 	{
@@ -495,13 +496,13 @@ void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 		return;
 	}
 	// vector hp = VRGetHandPos(xHand);
-	hp = (self->handpos * float (xHand != G->cVR_OffHand)) + (self->offhandpos * float (xHand == G->cVR_OffHand));
+	hp = (self->handpos * float (xHand != qk::cVR_OffHand)) + (self->offhandpos * float (xHand == qk::cVR_OffHand));
 	// vector ahead = hp + hv * (VR_GUARD_UPM * VR_GUARD_AHEAD);
 	ahead = hp + (hv * 6.4000001f);
 	// float chance = cvar_hget(cvarh_vr_ragdoll_active_guard);
 	chance = qbi::cvar_hget (G->cvarh_vr_ragdoll_active_guard);
 	// entity m = findradius(hp, VR_GUARD_NEAR + speed * VR_GUARD_UPM * VR_GUARD_AHEAD + 48);
-	RadiusList inRange (hp, (G->VR_GUARD_NEAR_ + ((speed * G->FL_MONSTER_) * G->VR_CARRY_GRIP_WINDOW_)) + 48.0f);
+	RadiusList inRange (hp, (qk::VR_GUARD_NEAR + ((speed * qk::VR_GUARD_UPM) * qk::VR_GUARD_AHEAD)) + 48.0f);
 	m = inRange.next ();
 	// while(m)
 	for (;;)
@@ -510,7 +511,7 @@ void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 		if (!m)
 			break;
 		// if((m.flags & FL_MONSTER) && m.health > 0 && time >= m.vr_guard_next && !VR_IsDummy(m) && canragdoll(m) &&
-		t2 = (float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+		t2 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 		t3 = t2 != 0.0f;
 		if (QI (t3))
 		{
@@ -563,7 +564,7 @@ void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 			f = ternary;
 			// if(vlen(head - (hp + seg * f)) < VR_GUARD_NEAR && (head - hp) * hv > 0)
 			F (OFS_RETURN) = qbi::vlen (head - (hp + (seg * f)));
-			t2 = F (OFS_RETURN) < G->VR_GUARD_NEAR_;
+			t2 = F (OFS_RETURN) < qk::VR_GUARD_NEAR;
 			if (QI (t2))
 			{
 				t3 = qdot (head - hp, hv) > 0.0f;
@@ -571,7 +572,7 @@ void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 			if (t2 && t3)
 			{
 				// m.vr_guard_next = time + VR_GUARD_HOLD;
-				Ent (m).set (&qfields::vr_guard_next, G->time + G->VR_MELEE_POMMEL_SWORD_);
+				Ent (m).set (&qfields::vr_guard_next, G->time + qk::VR_GUARD_HOLD);
 				// if(random() < chance)
 				t2 = qbi::random () < chance;
 				if (QI (t2))
@@ -623,7 +624,7 @@ void VR_Guard_Frame ()
 			if (!e)
 				break;
 			// if((e.flags & FL_MONSTER) && e.health > 0 && !VR_IsDummy(e) && !VR_TestSkips(e) && vlen(e.origin - pl1.origin) < bestD)
-			t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+			t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 			t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
@@ -687,16 +688,16 @@ void VR_Guard_Frame ()
 		t0 = E (pl)->health > 0.0f;
 		if (QI (t0))
 		{
-			t4 = !(!(float)((int)E (pl)->vrbits0 & (int)G->QVR_VRBITS0_HANDSTRACKED_));
+			t4 = !(!(float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
 		}
 		if (t0 && t4)
 		{
 			// self = pl;
 			G->self = Ent (pl);
 			// VR_Guard_Hand(pl, cVR_MainHand);
-			qc::VR_Guard_Hand (game::self (), Ent (pl), G->TRUE_);
+			qc::VR_Guard_Hand (game::self (), Ent (pl), qk::cVR_MainHand);
 			// VR_Guard_Hand(pl, cVR_OffHand);
-			qc::VR_Guard_Hand (game::self (), Ent (pl), G->cVR_OffHand);
+			qc::VR_Guard_Hand (game::self (), Ent (pl), qk::cVR_OffHand);
 		}
 		// pl = VR_NextPlayer(pl);
 		pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ();

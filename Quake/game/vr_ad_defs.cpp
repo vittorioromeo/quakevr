@@ -1,6 +1,7 @@
 // vr_ad_defs.cpp -- the game code of QuakeC's vr_ad_defs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_ad.h"
 #include "decls/vr.h"
 #include "gview/vr_ad_defs.h"
@@ -51,7 +52,7 @@ float AD_Rules ()
 	const FnFrame frame (fnum::AD_Rules);
 	// float() AD_Rules = { return VR_Ruleset() == VR_RULES_AD; };
 	F (OFS_RETURN) = qc::VR_Ruleset ();
-	return F (OFS_RETURN) == G->VR_ATT_DAGGER_;
+	return F (OFS_RETURN) == qk::VR_RULES_AD;
 }
 
 // vr_ad_defs.qc:18

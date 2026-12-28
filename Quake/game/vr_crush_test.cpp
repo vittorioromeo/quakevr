@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -283,7 +284,7 @@ float VR_CST_Clear (Ent g_, glm::vec3 xLo, glm::vec3 xHi, float xAllowed)
 		b = b + 1.0f;
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_crush_test.qc:122
@@ -348,7 +349,7 @@ float VR_CST_Forearm (Ent g_)
 			v1 = (at + half) + glm::vec3 (0.0f, 0.0f, 48.0f);
 			t0 = qc::VR_Limb_Bit (j);
 			t0 = (float)((int)t0 | (int)qc::VR_Limb_Bit (j + 1.0f));
-			t0 = (float)((int)t0 | (int)qc::VR_Limb_Bit (G->ad_OGREFISH_FISHING));
+			t0 = (float)((int)t0 | (int)qc::VR_Limb_Bit (qk::VR_CST_WEAPON));
 			t0 = qc::VR_CST_Clear (g_, v0, v1, t0) != 0.0f;
 			if (QI (t0))
 			{
@@ -395,7 +396,7 @@ void VR_CST_Next ()
 	// vr_cst_tries = 0;
 	G->vr_cst_tries = 0.0f;
 	// VR_CST_Spawn(FALSE);
-	qc::VR_CST_Spawn (G->cVR_OffHand);
+	qc::VR_CST_Spawn (0.0f);
 	// };
 }
 
@@ -442,7 +443,7 @@ void VR_CST_Spawn (float xAgain)
 		// VR_Test_Check(FALSE, sprintf("%s: a grunt spawned", VR_CST_Name(vr_cst_case)));
 		I (OFS_RETURN) = qc::VR_CST_Name (G->vr_cst_case).id ();
 		bi::sprintf (qstr::s_a_grunt_spawned, F (OFS_RETURN));
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// VR_CST_Next();
 		qc::VR_CST_Next ();
 	}
@@ -460,7 +461,7 @@ void VR_CST_Begin (Ent, float xFirst, float xLast)
 	if (QCPP_ENOT (qc::VR_CST_Mover (qstr::crush_small)) || QCPP_ENOT (qc::VR_CST_Mover (qstr::crush_lift)))
 	{
 		// VR_Test_Check(FALSE, "the map's movers (map vrcrush)");
-		qc::VR_Test_Check (G->cVR_OffHand, qstr::the_map_s_movers_map_vrcrush);
+		qc::VR_Test_Check (0.0f, qstr::the_map_s_movers_map_vrcrush);
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict ();
 		// return;
@@ -491,14 +492,14 @@ void VR_CST_Again ()
 		// VR_Test_Check(FALSE, sprintf("%s: a grunt lying with the piece clear of the rest of it (12 tries)", VR_CST_Name(vr_cst_case)));
 		I (OFS_RETURN) = qc::VR_CST_Name (G->vr_cst_case).id ();
 		bi::sprintf (qstr::s_a_grunt_lying_with_the, F (OFS_RETURN));
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// VR_CST_Next();
 		qc::VR_CST_Next ();
 		// return;
 		return;
 	}
 	// VR_CST_Spawn(TRUE);
-	qc::VR_CST_Spawn (G->TRUE_);
+	qc::VR_CST_Spawn (1.0f);
 	// };
 }
 
@@ -777,12 +778,12 @@ void VR_CrushTest_Frame ()
 	// vr_cst_frames = vr_cst_frames + 1;
 	G->vr_cst_frames = G->vr_cst_frames + 1.0f;
 	// if(vr_cst_frames > VR_CST_GIVEUP)
-	if (G->vr_cst_frames > G->VR_SLT_GIVEUP_)
+	if (G->vr_cst_frames > qk::VR_CST_GIVEUP)
 	{
 		// VR_Test_Check(FALSE, sprintf("%s: timed out in state %g", VR_CST_Name(vr_cst_case), vr_cst_state));
 		I (OFS_RETURN) = qc::VR_CST_Name (G->vr_cst_case).id ();
 		bi::sprintf (qstr::s_timed_out_in_state_g, F (OFS_RETURN), G->vr_cst_state);
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// VR_CST_Next();
 		qc::VR_CST_Next ();
 		// return;
@@ -862,7 +863,7 @@ void VR_CrushTest_Frame ()
 			if (qvne (E (e)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 			{
 				// moving = TRUE;
-				moving = G->TRUE_;
+				moving = 1.0f;
 			}
 			// }
 			e = bi::find (Ent (e), fld::classname, qstr::func_wall).ofs ();

@@ -18,29 +18,9 @@ struct qgv_ad_ad_mon_bossfiretop
 	float killed_monsters; // 42
 	int _43[16];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[3];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[34];
-	float SVC_KILLEDMONSTER_; // 673
-	int _674[1];
-	float SVC_TEMPENTITY_; // 675
-	int _676[38];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[5588];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[17591];
+	int _634[23261];
 	game::Ent ad_activator; // 23895
 	int _23896[2];
 	float ad_skill; // 23898
@@ -52,19 +32,9 @@ struct qgv_ad_ad_mon_bossfiretop
 	float ad_ext_dppart; // 24065
 	int _24066[130];
 	float ad_cinematic_running; // 24196
-	int _24197[490];
-	float ad_MEGADEATH; // 24687
-	int _24688[224];
+	int _24197[715];
 	int ad_MODEL_PROJ_LAVA; // 24912
-	int _24913[187];
-	float ad_CG_BOSS; // 25100
-	int _25101[26];
-	float ad_CT_MONFIRETOP; // 25127
-	int _25128[127];
-	float ad_CT_PROJ_FIRETOP; // 25255
-	int _25256[1677];
-	float ad_BBOX_CUSTOM; // 26933
-	int _26934[8428];
+	int _24913[10449];
 	game::Fn ad_ftop_idleframe; // 35362
 	game::Fn ad_ftop_attackframe; // 35363
 	int _35364[1];

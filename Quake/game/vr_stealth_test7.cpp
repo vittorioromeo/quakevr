@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_stealth.h"
 #include "decls/base.h"
 #include "decls/honey.h"
@@ -255,7 +256,7 @@ glm::vec3 VR_STT7_TopSpot ()
 			// at_z = stt7_plat.pos1_z + stt7_plat.maxs_z + 40;
 			at.z = (E (G->stt7_plat)->pos1.z + E (G->stt7_plat)->maxs.z) + 40.0f;
 			// traceline(at, at - '0 0 60', TRUE, world);
-			bi::traceline (at, at - glm::vec3 (0.0f, 0.0f, 60.0f), G->TRUE_, G->world);
+			bi::traceline (at, at - glm::vec3 (0.0f, 0.0f, 60.0f), 1.0f, G->world);
 			// at_z = trace_endpos_z + 25;
 			at.z = G->trace_endpos.z + 25.0f;
 			// if(trace_fraction < 1 && !trace_startsolid && VR_STT2_Room(at))
@@ -285,9 +286,9 @@ void VR_STT7_Release ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT7_Release);
 	// stt7_held = FALSE;
-	G->stt7_held = G->cVR_OffHand;
+	G->stt7_held = 0.0f;
 	// if(stt7_plat.state == STATE_TOP)
-	if (E (G->stt7_plat)->state == G->cVR_OffHand)
+	if (E (G->stt7_plat)->state == qk::STATE_TOP)
 	{
 		// stt7_plat.think = plat_go_down;
 		G->stt7_plat.set (&qfields::think, G->plat_go_down);
@@ -347,7 +348,7 @@ Ent VR_STT7_Bot ()
 		t0 = !E (b)->ishuman;
 		if (QI (t0))
 		{
-			t1 = (float)((int)E (b)->flags & (int)G->FL_CLIENT_);
+			t1 = (float)((int)E (b)->flags & (int)qk::FL_CLIENT);
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -383,7 +384,7 @@ void VR_STT7_Next ()
 	// VR_STT7_Release();
 	qc::VR_STT7_Release ();
 	// stt2_p.flags = stt2_p.flags | FL_NOTARGET;
-	G->stt2_p.set (&qfields::flags, (float)((int)E (G->stt2_p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+	G->stt2_p.set (&qfields::flags, (float)((int)E (G->stt2_p)->flags | (int)qk::FL_NOTARGET));
 	// setorigin(stt2_p, stt2_phome);
 	bi::setorigin (G->stt2_p, G->stt2_phome);
 	// stt2_p.velocity = '0 0 0';
@@ -428,7 +429,7 @@ void VR_STT7_Fail (game::Str xWhy)
 	// VR_Test_Check(FALSE, sprintf("%s_%s", VR_STT7_Name(), xWhy));
 	I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 	bi::sprintf (qstr::s_s, F (OFS_RETURN), xWhy);
-	qc::VR_Test_Check (G->cVR_OffHand, game::Str (QI (F (OFS_RETURN))));
+	qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
 	// VR_STT7_Next();
 	qc::VR_STT7_Next ();
 	// };
@@ -456,7 +457,7 @@ void VR_STT7_Frame ()
 		t0 = G->stt7_held != 0.0f;
 		if (QI (t0))
 		{
-			t0 = E (G->stt7_plat)->state == G->cVR_OffHand;
+			t0 = E (G->stt7_plat)->state == 0.0f;
 		}
 		if (G->stt7_held && t0)
 		{
@@ -468,7 +469,7 @@ void VR_STT7_Frame ()
 		t0 = G->stt7_prev == G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 		if (QI (t0))
 		{
-			t1 = QI (E (G->stt7_plat)->state == G->VR_ATT_DAGGER_);
+			t1 = QI (E (G->stt7_plat)->state == qk::STATE_UP);
 		}
 		if (t0 && QF (t1))
 		{
@@ -486,7 +487,7 @@ void VR_STT7_Frame ()
 		if (t0 && QF (t1))
 		{
 			// stt7_out = TRUE;
-			G->stt7_out = G->TRUE_;
+			G->stt7_out = 1.0f;
 		}
 		// if(stt7_m != world && stt7_stage >= 2 && VR_STT7_InLive(stt7_m) && (stt7_case != 3 || stt7_out))
 		t1 = QI (G->stt7_stage >= 2.0f);
@@ -544,7 +545,7 @@ void VR_STT7_Frame ()
 			return;
 		}
 		// if(stt7_plat.state != STATE_BOTTOM || stt7_plat.velocity != '0 0 0')
-		t0 = E (G->stt7_plat)->state != G->TRUE_;
+		t0 = E (G->stt7_plat)->state != qk::STATE_BOTTOM;
 		if (!QI (t0))
 		{
 			t1 = QI (qvne (E (G->stt7_plat)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)));
@@ -570,7 +571,7 @@ void VR_STT7_Frame ()
 		// self = os;
 		G->self = Ent (os);
 		// stt7_held = TRUE;
-		G->stt7_held = G->TRUE_;
+		G->stt7_held = 1.0f;
 		// stt7_bounces = 0;
 		G->stt7_bounces = 0.0f;
 		// stt7_entered = 0;
@@ -586,7 +587,7 @@ void VR_STT7_Frame ()
 	if (G->stt7_stage == 1.0f)
 	{
 		// if(stt7_plat.state != STATE_TOP)
-		if (E (G->stt7_plat)->state != G->cVR_OffHand)
+		if (E (G->stt7_plat)->state != qk::STATE_TOP)
 		{
 			// if(t > 15) { VR_STT7_Fail("timed out: the lift never at its top"); }
 			if (t > 15.0f)
@@ -622,7 +623,7 @@ void VR_STT7_Frame ()
 			// stt7_m.takedamage = DAMAGE_NO;
 			G->stt7_m.set (&qfields::takedamage, 0.0f);
 			// p.flags = p.flags | FL_NOTARGET;
-			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 			// VR_STT7_Stage(2);
 			qc::VR_STT7_Stage (2.0f);
 			// return;
@@ -678,7 +679,7 @@ void VR_STT7_Frame ()
 			}
 			bi::setorigin (Ent (p), at);
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// stt7_m = VR_STT2_Spawn(spot, vectoyaw(stt7_mid - spot), 5);
 			G->stt7_m = qc::VR_STT2_Spawn (spot, bi::vectoyaw (G->stt7_mid - spot), 5.0f);
@@ -713,7 +714,7 @@ void VR_STT7_Frame ()
 			// VR_STT2_Calm(stt7_m, stt7_m.angles_y);
 			qc::VR_STT2_Calm (G->stt7_m, E (G->stt7_m)->angles.y);
 			// VR_Stealth_Alert(stt7_m, stt7_mid, STL_N_PROP, 1, FALSE);
-			qc::VR_Stealth_Alert (G->stt7_m, G->stt7_mid, G->VR_ATT_DAGGER_, 1.0f, G->cVR_OffHand);
+			qc::VR_Stealth_Alert (G->stt7_m, G->stt7_mid, qk::STL_N_PROP, 1.0f, 0.0f);
 			// else if(stt7_case == 0)
 		}
 		else if (G->stt7_case == 0.0f)
@@ -726,7 +727,7 @@ void VR_STT7_Frame ()
 			// far_z = stt7_mid_z;
 			far_.z = G->stt7_mid.z;
 			// VR_Stealth_Alert(stt7_m, far, STL_N_PROP, 1, FALSE);
-			qc::VR_Stealth_Alert (G->stt7_m, far_, G->VR_ATT_DAGGER_, 1.0f, G->cVR_OffHand);
+			qc::VR_Stealth_Alert (G->stt7_m, far_, qk::STL_N_PROP, 1.0f, 0.0f);
 			// bprint(sprintf("shafttest:   investigate: the noise at %v, its walk to %v\n", far, navshaftclear(stt7_m, far)));
 			bi::bprint (bi::sprintf (qstr::shafttest_investigate_the_noise_at_v, far_, bi::navshaftclear (G->stt7_m, far_)));
 			// else
@@ -789,7 +790,7 @@ void VR_STT7_Frame ()
 			t0 = F (OFS_RETURN);
 			bi::sprintf (qstr::walked_out_1f_s, t);
 			bi::sprintf (qstr::s_s, t0, F (OFS_RETURN));
-			qc::VR_Test_Check (G->TRUE_, game::Str (QI (F (OFS_RETURN))));
+			qc::VR_Test_Check (1.0f, game::Str (QI (F (OFS_RETURN))));
 			// vector from = VR_STT7_Spot();
 			from = qc::VR_STT7_Spot ();
 			// setorigin(stt7_m, from);
@@ -841,7 +842,7 @@ void VR_STT7_Frame ()
 		else if (G->stt7_case == 0.0f)
 		{
 			// if(stt7_m.stl_state == STL_ALERT && stt7_m.stl_phase == STL_SEARCH) { stt7_wait = stt7_wait + 1; }
-			t0 = E (G->stt7_m)->stl_state == G->TRUE_;
+			t0 = E (G->stt7_m)->stl_state == qk::STL_ALERT;
 			if (QI (t0))
 			{
 				t1 = QI (E (G->stt7_m)->stl_phase == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -892,9 +893,9 @@ void VR_STT7_Frame ()
 				t0 = F (OFS_RETURN);
 				bi::sprintf (qstr::went_in_after_him_1f_s, t);
 				bi::sprintf (qstr::s_s, t0, F (OFS_RETURN));
-				qc::VR_Test_Check (G->TRUE_, game::Str (QI (F (OFS_RETURN))));
+				qc::VR_Test_Check (1.0f, game::Str (QI (F (OFS_RETURN))));
 				// p.flags = p.flags | FL_NOTARGET;
-				Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+				Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 				// setorigin(p, stt2_phome);
 				bi::setorigin (Ent (p), G->stt2_phome);
 				// p.velocity = '0 0 0';
@@ -912,7 +913,7 @@ void VR_STT7_Frame ()
 			t0 = qbi::vlen (d) < 160.0f;
 			if (QI (t0))
 			{
-				t1 = QI ((float)((int)E (G->stt7_m)->flags & (int)G->FL_ONGROUND_));
+				t1 = QI ((float)((int)E (G->stt7_m)->flags & (int)qk::FL_ONGROUND));
 			}
 			if (t0 && QF (t1))
 			{
@@ -1002,7 +1003,7 @@ void VR_STT7_Frame ()
 		t0 = F (OFS_RETURN);
 		bi::sprintf (qstr::walked_out_1f_s, t);
 		bi::sprintf (qstr::s_s, t0, F (OFS_RETURN));
-		qc::VR_Test_Check (G->TRUE_, game::Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (1.0f, game::Str (QI (F (OFS_RETURN))));
 		// VR_STT7_Release();
 		qc::VR_STT7_Release ();
 		// VR_STT7_Stage(4);
@@ -1034,7 +1035,7 @@ void VR_STT7_Frame ()
 		if (G->stt7_wait == 0.0f)
 		{
 			// if(stt7_plat.state != STATE_BOTTOM)
-			if (E (G->stt7_plat)->state != G->TRUE_)
+			if (E (G->stt7_plat)->state != qk::STATE_BOTTOM)
 			{
 				// if(t > 20) { VR_STT7_Fail(sprintf("timed out: never at its bottom (%g bounces)", stt7_bounces)); }
 				if (t > 20.0f)
@@ -1120,7 +1121,7 @@ void VR_STT7_Start ()
 	// stt7_m = world;
 	G->stt7_m = G->world;
 	// VR_Test_BeginFlags("shafttest", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::shafttest, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::shafttest, qk::VR_TEST_LOUD);
 	// VR_STT7_Stage(0);
 	qc::VR_STT7_Stage (0.0f);
 	// };

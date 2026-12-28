@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/rogue.h"
 #include "decls/vr_ad.h"
@@ -219,7 +220,7 @@ float VR_DCTest_Flags (float i)
 	// float(float i) VR_DCTest_Flags = { return (i >= 9 && i <= 13) ? QVR_WPNFLAG_USE_SECONDARY_AMMO : 0; };
 	if ((i >= 9.0f) && (i <= 13.0f))
 	{
-		ternary = G->TRUE_;
+		ternary = qk::QVR_WPNFLAG_USE_SECONDARY_AMMO;
 		return ternary;
 	}
 	ternary = 0.0f;
@@ -352,46 +353,46 @@ float VR_DCTest_Expect (float i)
 	// if(wid == WID_SHOTGUN || wid == WID_GRUNTGUN)                         { return IT_SHOTGUN; }
 	if ((wid == 4.0f) || (wid == 15.0f))
 	{
-		return G->TRUE_;
+		return qk::IT_SHOTGUN;
 	}
 	// if(wid == WID_SUPER_SHOTGUN || wid == WID_ADDEFENDER)                 { return IT_SUPER_SHOTGUN; }
 	if ((wid == 5.0f) || (wid == 23.0f))
 	{
-		return G->VR_ATT_DAGGER_;
+		return qk::IT_SUPER_SHOTGUN;
 	}
 	// if(wid == WID_NAILGUN)                                                { return IT_NAILGUN; }
 	if (wid == 6.0f)
 	{
-		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		return qk::IT_NAILGUN;
 	}
 	// if(wid == WID_SUPER_NAILGUN)                                          { return IT_SUPER_NAILGUN; }
 	if (wid == 7.0f)
 	{
-		return G->FL_CLIENT_;
+		return qk::IT_SUPER_NAILGUN;
 	}
 	// if(wid == WID_GRENADE_LAUNCHER || wid == WID_PROXIMITY_GUN || wid == WID_ADGRENADE) { return IT_GRENADE_LAUNCHER; }
 	t0 = (wid == 8.0f) || (wid == 9.0f);
 	if (t0 || (wid == 21.0f))
 	{
-		return G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
+		return qk::IT_GRENADE_LAUNCHER;
 	}
 	// if(wid == WID_ROCKET_LAUNCHER || wid == WID_ADROCKET)                 { return IT_ROCKET_LAUNCHER; }
 	if ((wid == 10.0f) || (wid == 20.0f))
 	{
-		return G->FL_MONSTER_;
+		return qk::IT_ROCKET_LAUNCHER;
 	}
 	// if(wid == WID_LIGHTNING || wid == WID_ADPLASMA)                       { return IT_LIGHTNING; }
 	if ((wid == 11.0f) || (wid == 22.0f))
 	{
-		return G->QVR_VRBITS0_OFFHAND_RELOADING_;
+		return qk::IT_LIGHTNING;
 	}
 	// if(wid == WID_LASER_CANNON || wid == WID_ENFRIFLE)                    { return IT_LASER_CANNON; }
 	if ((wid == 12.0f) || (wid == 16.0f))
 	{
-		return G->IT_LASER_CANNON_;
+		return qk::IT_LASER_CANNON;
 	}
 	// return IT_AXE;
-	return G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
+	return qk::IT_AXE;
 }
 
 // vr_dmgcredit_test.qc:99
@@ -402,12 +403,12 @@ float VR_DCTest_Last (float i)
 	float ternary;
 	// float(float i) VR_DCTest_Last = { return VR_DCTest_Expect(i) == IT_AXE ? IT_SHOTGUN : IT_AXE; };
 	F (OFS_RETURN) = qc::VR_DCTest_Expect (i);
-	if (F (OFS_RETURN) == G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_)
+	if (F (OFS_RETURN) == qk::IT_AXE)
 	{
-		ternary = G->TRUE_;
+		ternary = qk::IT_SHOTGUN;
 		return ternary;
 	}
-	ternary = G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_;
+	ternary = qk::IT_AXE;
 	return ternary;
 }
 
@@ -446,7 +447,7 @@ void VR_DCTest_TargetPain (Ent, float)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DCTest_TargetPain);
 	// vr_dctest_hit = TRUE;
-	G->vr_dctest_hit = G->TRUE_;
+	G->vr_dctest_hit = 1.0f;
 	// vr_dctest_by = damage_inflictor.classname;
 	G->vr_dctest_by = E (G->damage_inflictor)->classname;
 	// };
@@ -487,32 +488,32 @@ void VR_DCTest_ClearShots (Ent p)
 		t0 = QI (QF (t0) && QF (t1));
 		if (t0)
 		{
-			t1 = QI (!(float)((int)E (e)->flags & (int)G->FL_CLIENT_));
+			t1 = QI (!(float)((int)E (e)->flags & (int)qk::FL_CLIENT));
 		}
 		t0 = QI (QF (t0) && QF (t1));
 		if (t0)
 		{
 			// (e.movetype == MOVETYPE_FLYMISSILE || e.movetype == MOVETYPE_BOUNCE || e.movetype == MOVETYPE_FLY ||
-			t1 = QI (E (e)->movetype == G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+			t1 = QI (E (e)->movetype == qk::MOVETYPE_FLYMISSILE);
 			if (!t1)
 			{
-				t2 = E (e)->movetype == G->MOVETYPE_BOUNCE_;
+				t2 = E (e)->movetype == qk::MOVETYPE_BOUNCE;
 			}
 			t1 = QI (QF (t1) || t2);
 			if (!t1)
 			{
-				t2 = E (e)->movetype == G->AID_LAVA_NAILS_;
+				t2 = E (e)->movetype == qk::MOVETYPE_FLY;
 			}
 			t1 = QI (QF (t1) || t2);
 			if (!t1)
 			{
 				// e.movetype == MOVETYPE_TOSS || e.movetype == MOVETYPE_BOUNCEMISSILE))
-				t2 = E (e)->movetype == G->QVR_HS_RIGHT_HIP_HOLSTER_;
+				t2 = E (e)->movetype == qk::MOVETYPE_TOSS;
 			}
 			t1 = QI (QF (t1) || t2);
 			if (!t1)
 			{
-				t2 = E (e)->movetype == G->IID_WETSUIT_;
+				t2 = E (e)->movetype == qk::MOVETYPE_BOUNCEMISSILE;
 			}
 			t1 = QI (QF (t1) || t2);
 		}
@@ -549,7 +550,7 @@ void VR_DCTest_Place (Ent self, float xDist, float xItems)
 		// t.movetype = MOVETYPE_NONE;
 		Ent (t).set (&qfields::movetype, 0.0f);
 		// t.takedamage = DAMAGE_AIM;
-		Ent (t).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+		Ent (t).set (&qfields::takedamage, qk::DAMAGE_AIM);
 		// t.th_pain = VR_DCTest_TargetPain;
 		Ent (t).set (&qfields::th_pain, G->VR_DCTest_TargetPain);
 		// t.th_die = VR_DCTest_TargetDie;
@@ -564,15 +565,15 @@ void VR_DCTest_Place (Ent self, float xDist, float xItems)
 	// t.health = 100000;
 	Ent (t).set (&qfields::health, 100000.0f);
 	// t.flags = FL_SPECIFICDAMAGE; // (not a monster: the monsters' hooks would want its AI)
-	Ent (t).set (&qfields::flags, G->QVR_VRBITS0_HANDSTRACKED_);
+	Ent (t).set (&qfields::flags, qk::FL_SPECIFICDAMAGE);
 	// t.items = xItems;
 	Ent (t).set (&qfields::items, xItems);
 	// vector from = VRGetMuzzlePos(cVR_MainHand);
 	from = (self->muzzlepos * 1.0f) + (self->offmuzzlepos * 0.0f);
 	// vector dir = VRGetWeaponFireRotFwd(cVR_MainHand);
-	dir = qc::VRGetWeaponFireRotFwd (self, G->TRUE_);
+	dir = qc::VRGetWeaponFireRotFwd (self, qk::cVR_MainHand);
 	// traceline(from, from + dir * (xDist + 40), TRUE, self); // (no monsters; short of the wall or floor it points at)
-	bi::traceline (from, from + (dir * (xDist + 40.0f)), G->TRUE_, self);
+	bi::traceline (from, from + (dir * (xDist + 40.0f)), 1.0f, self);
 	// setorigin(t, from + dir * max(48, (xDist + 40) * trace_fraction - 40) - '0 0 4');
 	v3 = dir * qbi::max_ (48.0f, ((xDist + 40.0f) * G->trace_fraction) - 40.0f);
 	bi::setorigin (Ent (t), (from + v3) - glm::vec3 (0.0f, 0.0f, 4.0f));
@@ -587,7 +588,7 @@ void VR_DCTest_Fire (float i)
 	float h, wid, trigger, t0;
 	glm::vec3 dir, v3, v4, v5;
 	// float h = cVR_MainHand;
-	h = G->TRUE_;
+	h = qk::cVR_MainHand;
 	// float wid = VR_DCTest_Wid(i);
 	wid = qc::VR_DCTest_Wid (i);
 	// if(i >= 20)
@@ -597,15 +598,15 @@ void VR_DCTest_Fire (float i)
 		dir = qc::VRGetWeaponFireRotFwd (game::self (), h);
 		// CreateThrownWeapon(self, wid, 0, WeaponInst_New(WeaponIdToBaseClipSize(wid)), VRGetMuzzlePos(h),
 		t0 = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (wid)).bits ();
-		v4 = (E (G->self)->muzzlepos * float (h != G->cVR_OffHand)) +
-		     (E (G->self)->offmuzzlepos * float (h == G->cVR_OffHand));
+		v4 = (E (G->self)->muzzlepos * float (h != qk::cVR_OffHand)) +
+		     (E (G->self)->offmuzzlepos * float (h == qk::cVR_OffHand));
 		// vectoangles(dir), dir * 700, '0 0 0', FALSE, TRUE, WeaponIdToThrowDamage(wid));
 		bi::vectoangles (dir);
 		v3 = dir * 700.0f;
 		v5 = QV (OFS_RETURN);
 		F (OFS_RETURN) = qc::WeaponIdToThrowDamage (wid);
-		F (54559) = G->cVR_OffHand;
-		F (54562) = G->TRUE_;
+		F (54559) = 0.0f;
+		F (54562) = 1.0f;
 		F (54605) = F (OFS_RETURN);
 		QCALL (qc::CreateThrownWeapon, G->self, wid, 0.0f, t0, v4, v5, v3, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// return;
@@ -834,14 +835,14 @@ void VR_DCTest_Think ()
 		// p.damage_weapon = VR_DCTest_Last(i); // (the last blow another weapon's)
 		Ent (p).set (&qfields::damage_weapon, qc::VR_DCTest_Last (i));
 		// vr_dctest_hit = FALSE;
-		G->vr_dctest_hit = G->cVR_OffHand;
+		G->vr_dctest_hit = 0.0f;
 		// if(!vr_dctest_pass) { vr_dctest_by = ""; } // (what struck it in either pass)
 		if (!QI (G->vr_dctest_pass))
 		{
 			G->vr_dctest_by = qstr::empty;
 		}
 		// float clip = VRGetEntWeaponClip(p, cVR_MainHand);
-		clip = qc::VRGetEntWeaponClip (Ent (p), G->TRUE_);
+		clip = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_MainHand);
 		// VR_DCTest_Fire(i);
 		qc::VR_DCTest_Fire (i);
 		// if(cvar_hget(cvarh_developer))
@@ -853,8 +854,8 @@ void VR_DCTest_Think ()
 			t0 = qc::VR_DCTest_Name (i).bits ();
 			v4 = (E (G->self)->muzzlepos * 1.0f) + (E (G->self)->offmuzzlepos * 0.0f);
 			// vr_dctest_target.origin, clip, VRGetEntWeaponClip(p, cVR_MainHand)));
-			v3 = qc::VRGetWeaponFireRotFwd (game::self (), G->TRUE_);
-			F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), G->TRUE_);
+			v3 = qc::VRGetWeaponFireRotFwd (game::self (), 1.0f);
+			F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), 1.0f);
 			bi::dprint (bi::sprintf (qstr::dmgcredit_s_pass_g_muzzle_v,
 			                         t0,
 			                         G->vr_dctest_pass,
@@ -956,7 +957,7 @@ void VR_DCTest_Think ()
 		// VR_DCTest_ClearShots(p);
 		qc::VR_DCTest_ClearShots (Ent (p));
 		// p.flags = p.flags - (p.flags & FL_GODMODE) + vr_dctest_godmode;
-		t0 = (E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)) + G->vr_dctest_godmode;
+		t0 = (E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE)) + G->vr_dctest_godmode;
 		Ent (p).set (&qfields::flags, t0);
 		// cvar_set("vr_weapon_grip_mode", ftos(vr_dctest_grip));
 		bi::cvar_set (qstr::vr_weapon_grip_mode, Str (QI (bi::ftos (G->vr_dctest_grip).bits ())));
@@ -1001,11 +1002,11 @@ void VR_DCTest_Frame ()
 	G->vr_dctest_ticks = 0.0f;
 	G->vr_dctest_pass = 0.0f;
 	// VR_Test_BeginFlags("dmgcredit", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::dmgcredit, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::dmgcredit, qk::VR_TEST_LOUD);
 	// vr_dctest_index = 0;
 	G->vr_dctest_index = 0.0f;
 	// vr_dctest_end = VR_DCTEST_COUNT;
-	G->vr_dctest_end = G->VR_GUARD_NEAR_;
+	G->vr_dctest_end = qk::VR_DCTEST_COUNT;
 	// if(ask >= 100 && ask < 100 + VR_DCTEST_COUNT) // (one weapon's)
 	if ((ask >= 100.0f) && (ask < 122.0f))
 	{
@@ -1026,13 +1027,13 @@ void VR_DCTest_Frame ()
 	// vr_dctest_home = p.origin;
 	G->vr_dctest_home = E (p)->origin;
 	// vr_dctest_godmode = p.flags & FL_GODMODE;
-	G->vr_dctest_godmode = (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	G->vr_dctest_godmode = (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 	// vr_dctest_grip = cvar_hget(cvarh_vr_weapon_grip_mode);
 	G->vr_dctest_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
 	// cvar_set("vr_weapon_grip_mode", "1");
 	bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 	// p.flags = p.flags | FL_GODMODE; // (the blasts at the target: the player unhurt)
-	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 	// entity d = spawn();
 	d = bi::spawn ().ofs ();
 	// d.classname = "vr_dmgcredit_test";

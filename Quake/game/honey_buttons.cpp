@@ -1,6 +1,7 @@
 // honey_buttons.cpp -- the game code of QuakeC's honey_buttons.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/honey.h"
 #include "gview/honey_buttons.h"
 #include "game_fields.h"
@@ -42,7 +43,7 @@ void button_disable (Ent but)
 	QCPP_VM ();
 	const FnFrame frame (fnum::button_disable);
 	// but.state = STATE_DISABLED;
-	but.set (&qfields::state, G->AID_LAVA_NAILS_);
+	but.set (&qfields::state, qk::STATE_DISABLED);
 	// but.nextthink = -1;
 	but.set (&qfields::nextthink, -1.0f);
 	// but.think = SUB_Null;
@@ -64,7 +65,7 @@ void button_enable (Ent but)
 	QCPP_VM ();
 	const FnFrame frame (fnum::button_enable);
 	// but.state = STATE_BOTTOM;
-	but.set (&qfields::state, G->TRUE_);
+	but.set (&qfields::state, qk::STATE_BOTTOM);
 	// but.nextthink = -1;
 	but.set (&qfields::nextthink, -1.0f);
 	// but.think = SUB_Null;
@@ -77,7 +78,7 @@ void button_enable (Ent but)
 	if (E (but)->max_health != 0.0f)
 	{
 		// but.takedamage = DAMAGE_YES;
-		but.set (&qfields::takedamage, G->TRUE_);
+		but.set (&qfields::takedamage, qk::DAMAGE_YES);
 		// but.health = but.max_health;
 		but.set (&qfields::health, E (but)->max_health);
 	}
@@ -93,10 +94,10 @@ void trigger_buttonenabler_enable (Ent self)
 	const FnFrame frame (fnum::trigger_buttonenabler_enable);
 	int butt;
 	// if(self.spawnflags & START_DISABLED){
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::START_DISABLED) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - START_DISABLED;
-		self.set (&qfields::spawnflags, self->spawnflags - G->VR_ATT_DAGGER_);
+		self.set (&qfields::spawnflags, self->spawnflags - qk::START_DISABLED);
 		// butt = find(world, targetname, self.target);
 		butt = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// while(butt){
@@ -122,10 +123,10 @@ void trigger_buttonenabler_disable (Ent self)
 	const FnFrame frame (fnum::trigger_buttonenabler_disable);
 	int butt;
 	// if((self.spawnflags & START_DISABLED) == 0){
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) == 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::START_DISABLED) == 0.0f)
 	{
 		// self.spawnflags = self.spawnflags | START_DISABLED;
-		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
+		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::START_DISABLED));
 		// butt = find(world, targetname, self.target);
 		butt = bi::find (G->world, fld::targetname, self->target).ofs ();
 		// while(butt){
@@ -150,7 +151,7 @@ void trigger_buttonenabler_toggle (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_buttonenabler_toggle);
 	// if(self.spawnflags & START_DISABLED){
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::START_DISABLED) != 0.0f)
 	{
 		// trigger_buttonenabler_enable();
 		qc::trigger_buttonenabler_enable (self);

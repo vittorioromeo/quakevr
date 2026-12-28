@@ -14,9 +14,7 @@ struct qgv_vr_arena_coop_test
 	float coop; // 36
 	int _37[34];
 	glm::vec3 trace_endpos; // 71
-	int _74[543];
-	float TRUE_; // 617
-	int _618[1276];
+	int _74[1820];
 	float cvarh_vr_arena_alive_cap; // 1894
 	int _1895[15318];
 	float vr_at_n; // 17213

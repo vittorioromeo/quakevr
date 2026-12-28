@@ -23,29 +23,9 @@ struct qgv_vr_ad_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[11];
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[6];
-	float CONTENT_SKY_; // 653
-	int _654[26];
+	int _634[46];
 	game::Str string_null; // 680
 	int _681[4];
 	float skill; // 685
@@ -81,11 +61,7 @@ struct qgv_vr_ad_test
 	game::Fn SUB_Null; // 5514
 	int _5515[626];
 	float forcegrabCatching; // 6141
-	int _6142[9062];
-	glm::vec3 VR_BURST_SPREAD_; // 15204
-	int _15207[2992];
-	float VR_DUMMY_HEALTH_; // 18199
-	int _18200[945];
+	int _6142[13003];
 	game::Fn monster_hell_knight; // 19145
 	int _19146[591];
 	game::Fn monster_army; // 19737
@@ -93,11 +69,7 @@ struct qgv_vr_ad_test
 	float ad_skill; // 23898
 	int _23899[162];
 	game::Str ad_trig_skybox; // 24061
-	int _24062[1070];
-	float ad_CT_MONDKNIGHT; // 25132
-	int _25133[152];
-	float ad_CT_ARTJUMPBOOTS; // 25285
-	int _25286[321];
+	int _24062[1545];
 	game::Fn ad_monster_army; // 25607
 	game::Fn ad_monster_army_rocket; // 25608
 	int _25609[1368];

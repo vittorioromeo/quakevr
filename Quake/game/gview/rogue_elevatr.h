@@ -9,16 +9,9 @@ struct qgv_rogue_elevatr
 {
 	int _0[29];
 	game::Ent other; // 29
-	int _30[586];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[13];
+	int _30[603];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[45];
+	int _634[48];
 	game::Ent activator; // 682
 	game::Ent damage_attacker; // 683
 	int _684[20294];

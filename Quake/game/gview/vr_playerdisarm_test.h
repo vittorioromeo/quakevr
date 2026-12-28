@@ -17,18 +17,7 @@ struct qgv_vr_playerdisarm_test
 	int _62[8];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[11];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[1182];
+	int _74[1747];
 	float cvarh_vr_agrunt_vol_blow; // 1821
 	int _1822[1290];
 	float cvarh_vr_pd_test; // 3112

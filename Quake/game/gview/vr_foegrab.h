@@ -11,9 +11,7 @@ struct qgv_vr_foegrab
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[661];
-	float VR_MELEE_JUMP_; // 692
-	int _693[1930];
+	int _31[2592];
 	float cvarh_vr_foegrab_by_mass; // 2623
 	int _2624[4];
 	float cvarh_vr_foegrab_mass_heavy; // 2628

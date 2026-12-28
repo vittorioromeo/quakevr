@@ -1,6 +1,7 @@
 // vr_mg3_ghost.cpp -- the game code of QuakeC's vr_mg3_ghost.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3.h"
 #include "decls/base.h"
 #include "decls/player.h"
@@ -315,15 +316,15 @@ void monster_ghost ()
 	// mg3_ghost_alpha();
 	qc::mg3_ghost_alpha (game::self ());
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	bi::setsize (G->self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// self.takedamage = DAMAGE_YES;
-	game::self ().set (&qfields::takedamage, G->TRUE_);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.touch = mg3_ghost_touch;
 	game::self ().set (&qfields::touch, G->mg3_ghost_touch);
 	// self.handtouch = mg3_ghost_touch;
 	game::self ().set (&qfields::handtouch, G->mg3_ghost_touch);
 	// self.movetype = MOVETYPE_FLY;
-	game::self ().set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// self.dest1 = self.origin; // home
 	game::self ().set (&qfields::dest1, E (G->self)->origin);
 	// makevectors(random() * 360 * '0 1 0');

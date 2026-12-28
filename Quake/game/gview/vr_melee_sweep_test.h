@@ -19,26 +19,9 @@ struct qgv_vr_melee_sweep_test
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[539];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[8];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _77[556];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[36];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[753];
+	int _634[796];
 	float cvarh_developer; // 1430
 	int _1431[1562];
 	float cvarh_vr_melee_range_multiplier; // 2993
@@ -80,9 +63,7 @@ struct qgv_vr_melee_sweep_test
 	float vr_msw_edge_i; // 8043
 	glm::vec3 vr_msw_wall_at; // 8044
 	float vr_msw_wall_i; // 8047
-	int _8048[150];
-	float VR_GREN_BOUNCE_; // 8198
-	int _8199[6537];
+	int _8048[6688];
 	game::Str vr_decap_no; // 14736
 	float vr_decap_quiet; // 14737
 	int _14738[3360];

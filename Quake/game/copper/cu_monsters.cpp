@@ -1,6 +1,7 @@
 // cu_monsters.cpp -- the game code of QuakeC's copper/cu_monsters.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/copper_cu_t.h"
 #include "decls/frikbot.h"
@@ -121,7 +122,7 @@ void cu_TallyHitpoints (Ent self)
 	// cu_num = 1;
 	cu_num = 1.0f;
 	// if (self.spawnflags & cu_SPAWN_TRIGGERED)
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_TRIGGERED) != 0.0f)
 	{
 		// if (self.count > 1)
 		if (self->count > 1.0f)
@@ -134,7 +135,7 @@ void cu_TallyHitpoints (Ent self)
 	if (QCPP_SEQ (self->cu_type, qstr::zombie))
 	{
 		// if ( !( self.spawnflags & cu_SPAWN_CRUCIFIED ) )
-		if (!QI ((float)((int)self->spawnflags & (int)G->FL_FORCEGRABBABLE_)))
+		if (!QI ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_CRUCIFIED)))
 		{
 			// cu_num_zombies += cu_num;
 			G->cu_num_zombies = G->cu_num_zombies + cu_num;
@@ -200,7 +201,7 @@ void cu_monster_spawnsetup_go (Ent self)
 		}
 		// self.cu_customflags |= cu_CFL_SPAWNER;
 	}
-	self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)G->VR_HANDGUARD_MAIN_));
+	self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)qk::cu_CFL_SPAWNER));
 	// self.use = self.cu_think1;
 	self.set (&qfields::use, self->cu_think1);
 	// self.cu_think1 = cu_SUB_Null;  // just to tidy up after ourselves
@@ -236,7 +237,7 @@ float cu_monster_spawnsetup (Ent self, game::Fn cu_spawnthink)
 	// cu_TallyHitpoints();
 	qc::cu_TallyHitpoints (self);
 	// if (!(self.spawnflags & cu_SPAWN_TRIGGERED))
-	if (!QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_TRIGGERED)))
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -257,7 +258,7 @@ float cu_monster_spawnsetup (Ent self, game::Fn cu_spawnthink)
 	t0 = t0 + t1;
 	self.set (&qfields::nextthink, t0);
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_monsters.qc:169
@@ -281,7 +282,7 @@ void cu_addmonster (Ent self, float cu_num)
 	// WriteByte (cu_MSG_ALL, cu_SVC_UPDATESTAT);
 	qc::WriteByte (to::everyone (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteByte (cu_MSG_ALL, cu_STAT_TOTALMONSTERS);
-	qc::WriteByte (to::everyone (), G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyone (), qk::STAT_TOTALMONSTERS);
 	// WriteLong (cu_MSG_ALL, total_monsters);
 	qc::WriteLong (to::everyone (), G->total_monsters);
 	// }
@@ -307,7 +308,7 @@ float cu_monster_check_enemy_activator (Ent)
 		return 0.0f;
 	}
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_monsters.qc:189
@@ -318,7 +319,7 @@ float cu_monster_check_enemy_inheritance (Ent)
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (!(cu_activator.flags & cu_FL_MONSTER))
-	if (!QI ((float)((int)E (G->cu_activator)->flags & (int)G->FL_MONSTER_)))
+	if (!QI ((float)((int)E (G->cu_activator)->flags & (int)qk::FL_MONSTER)))
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -346,7 +347,7 @@ float cu_monster_check_enemy_inheritance (Ent)
 		return 0.0f;
 	}
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_monsters.qc:201
@@ -374,7 +375,7 @@ Ent cu_find_touching (Ent self, float cu_onlymonsters)
 		if (!QI (t0))
 		{
 			// (cu_head.solid == cu_SOLID_NOT || cu_head.solid == cu_SOLID_TRIGGER) ||
-			t1 = E (cu_head)->solid == G->cVR_OffHand || E (cu_head)->solid == G->TRUE_;
+			t1 = E (cu_head)->solid == qk::SOLID_NOT || E (cu_head)->solid == qk::SOLID_TRIGGER;
 		}
 		t0 = t0 || t1;
 		if (!QI (t0))
@@ -389,7 +390,7 @@ Ent cu_find_touching (Ent self, float cu_onlymonsters)
 			t1 = cu_onlymonsters != 0.0f;
 			if (QI (t1))
 			{
-				t1 = !(float)((int)E (cu_head)->flags & (int)G->FL_MONSTER_);
+				t1 = !(float)((int)E (cu_head)->flags & (int)qk::FL_MONSTER);
 			}
 			t1 = cu_onlymonsters && t1;
 		}
@@ -411,7 +412,7 @@ void cu_mon_spawner_tryspawn ()
 	const FnFrame frame (fnum::cu_mon_spawner_tryspawn);
 	float t0;
 	// if (cu_find_touching(cu_TRUE))
-	t0 = qc::cu_find_touching (game::self (), G->TRUE_).bits ();
+	t0 = qc::cu_find_touching (game::self (), 1.0f).bits ();
 	if (QI (t0))
 	{
 		// self.nextthink = time + 0.25;
@@ -420,7 +421,7 @@ void cu_mon_spawner_tryspawn ()
 		return;
 	}
 	// if (!(self.spawnflags & cu_SPAWN_NO_TFOG))
-	if (!QI ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_)))
+	if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_NO_TFOG)))
 	{
 		// cu_teleport_flash();
 		qc::cu_teleport_flash (game::self ());
@@ -449,7 +450,7 @@ Ent cu_mon_spawner_use (game::Fn cu_spawnthink)
 	// cu_mon = spawn();
 	cu_mon = bi::spawn ().ofs ();
 	// cu_mon.flags |= cu_FL_MONSTER;
-	Ent (cu_mon).set (&qfields::flags, (float)((int)E (cu_mon)->flags | (int)G->FL_MONSTER_));
+	Ent (cu_mon).set (&qfields::flags, (float)((int)E (cu_mon)->flags | (int)qk::FL_MONSTER));
 	// setorigin(cu_mon, self.origin);
 	bi::setorigin (Ent (cu_mon), self->origin);
 	// cu_mon.angles = self.angles;
@@ -506,7 +507,7 @@ Ent cu_mon_spawner_use (game::Fn cu_spawnthink)
 	t1 = QCPP_ADDRESS (cu_mon, fld::targetname, 799194);
 	QCPP_STOREP (t1, self->netname);
 	// if ( (self.spawnflags & cu_SPAWN_NO_TFRAG) )
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_NO_TFRAG) != 0.0f)
 	{
 		// setsize(cu_mon,self.mins,self.maxs);
 		bi::setsize (Ent (cu_mon), self->mins, self->maxs);
@@ -516,7 +517,7 @@ Ent cu_mon_spawner_use (game::Fn cu_spawnthink)
 		Ent (cu_mon).set (&qfields::cu_think1, cu_spawnthink);
 		// cu_mon.spawnflags |= cu_SPAWN_NO_TFRAG;
 		t1 = QCPP_ADDRESS (cu_mon, fld::spawnflags, 799210);
-		QCPP_STOREP (t1, QI ((float)((int)E (cu_mon)->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
+		QCPP_STOREP (t1, QI ((float)((int)E (cu_mon)->spawnflags | (int)qk::cu_SPAWN_NO_TFRAG)));
 		// else
 		// cu_mon.think = cu_spawnthink;
 	}
@@ -524,7 +525,7 @@ Ent cu_mon_spawner_use (game::Fn cu_spawnthink)
 	{
 		Ent (cu_mon).set (&qfields::think, cu_spawnthink);
 		// if (!(self.spawnflags & cu_SPAWN_NO_TFOG))
-		if (!QI ((float)((int)self->spawnflags & (int)G->FL_MONSTER_)))
+		if (!QI ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_NO_TFOG)))
 		{
 			// cu_teleport_flash_delay(cu_pause);
 			qc::cu_teleport_flash_delay (self, cu_pause);
@@ -534,7 +535,7 @@ Ent cu_mon_spawner_use (game::Fn cu_spawnthink)
 	t0 = QCPP_ENOT (self->enemy);
 	if (QI (t0))
 	{
-		t1 = QI ((float)((int)self->spawnflags & (int)G->VR_HANDGUARD_MAIN_));
+		t1 = QI ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_INSTAWAKE));
 	}
 	t0 = t0 && QF (t1);
 	if (QI (t0))
@@ -623,7 +624,7 @@ void cu_monster_use (Ent self)
 		return;
 	}
 	// if (cu_activator.flags & cu_FL_NOTARGET)
-	if ((float)((int)E (G->cu_activator)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)E (G->cu_activator)->flags & (int)qk::FL_NOTARGET) != 0.0f)
 	{
 		// return;
 		return;
@@ -664,7 +665,7 @@ float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float c
 	const Ent self = game::self ();
 	int cu_t, cu_oact;
 	// if (!(self.spawnflags & cu_SPAWN_ALT_TARG))
-	if (!QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_ALT_TARG)))
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -778,7 +779,7 @@ float cu_monster_alt_use (float cu_wake, float cu_hurt, float cu_bloody, float c
 	}
 	G->cu_activator = Ent (cu_oact);
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_monsters.qc:481
@@ -837,8 +838,7 @@ void cu_monster_death_use ()
 		G->cu_activator = self->enemy;
 		// if (cu_monster_alt_use((self.enemy.flags & cu_FL_CLIENT), cu_TRUE, cu_TRUE, cu_TRUE))
 	}
-	t0 = QI (qc::cu_monster_alt_use ((float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_), G->TRUE_, G->TRUE_, G->TRUE_) !=
-	         0.0f);
+	t0 = QI (qc::cu_monster_alt_use ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT), 1.0f, 1.0f, 1.0f) != 0.0f);
 	if (t0)
 	{
 		// return;
@@ -859,7 +859,7 @@ void cu_monster_start (Ent self)
 	int cu_tdeath;
 	glm::vec3 v0;
 	// if (self.cu_rmovedir != cu_VEC_ORIGIN)
-	if (qvne (self->cu_finaldest, G->VEC_ORIGIN_))
+	if (qvne (self->cu_finaldest, qk::VEC_ORIGIN))
 	{
 		// makevectors(self.angles);
 		bi::makevectors (self->angles);
@@ -876,7 +876,7 @@ void cu_monster_start (Ent self)
 		t0 = QCPP_SNE (self->cu_type, qstr::zombie);
 		if (!QI (t0))
 		{
-			t1 = !(float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_);
+			t1 = !(float)((int)self->spawnflags & (int)qk::SPAWN_LYING);
 		}
 		t0 = t0 || t1;
 		if (QI (t0))
@@ -886,7 +886,7 @@ void cu_monster_start (Ent self)
 			// if (cu_tdeath && self.spawnflags & cu_SPAWN_NO_TFRAG)
 			if (cu_tdeath)
 			{
-				t0 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+				t0 = (float)((int)self->spawnflags & (int)qk::cu_SPAWN_NO_TFRAG);
 			}
 			if (QF (cu_tdeath) && t0)
 			{
@@ -916,13 +916,13 @@ void cu_monster_start_go ()
 	int cu_pathgoal, t2, t3;
 	glm::vec3 cu_wtt;
 	// self.takedamage = cu_DAMAGE_AIM;
-	game::self ().set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.ideal_yaw = self.angles * '0 1 0';
 	QSETF (G->self, fld::ideal_yaw, 799515, qdot (E (G->self)->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
 	// self.use = cu_monster_use;
 	game::self ().set (&qfields::use, G->cu_monster_use);
 	// self.flags = self.flags | cu_FL_MONSTER;
-	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)G->FL_MONSTER_));
+	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_MONSTER));
 	// if (!self.cu_walkframe)
 	if (!QI (E (G->self)->cu_walkframe))
 	{
@@ -943,18 +943,19 @@ void cu_monster_start_go ()
 	if (cu_wtt.x != 0.0f)
 	{
 		// if (cu_wtt_y == cu_CONTENT_LAVA || cu_wtt_y == cu_CONTENT_SLIME)
-		if ((cu_wtt.y == G->CONTENT_LAVA_) || (cu_wtt.y == G->CONTENT_SLIME_))
+		if ((cu_wtt.y == qk::CONTENT_LAVA) || (cu_wtt.y == qk::CONTENT_SLIME))
 		{
 			// self.cu_customflags |= cu_CFL_LIQUID_IMMUNE;
-			game::self ().set (&qfields::cu_customflags, (float)((int)E (G->self)->cu_customflags | (int)G->FL_ONGROUND_));
+			game::self ().set (&qfields::cu_customflags,
+			                   (float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_LIQUID_IMMUNE));
 		}
 		// if (self.enemy.flags & cu_FL_NOTARGET || self.enemy.movetype == cu_MOVETYPE_NOCLIP)
 	}
-	t2 = QI ((float)((int)E (E (G->self)->enemy)->flags & (int)G->VR_HANDGUARD_MAIN_));
+	t2 = QI ((float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_NOTARGET));
 	t3 = QI (QF (t2) != 0.0f);
 	if (!t3)
 	{
-		t3 = QI (E (E (G->self)->enemy)->movetype == G->FL_CLIENT_);
+		t3 = QI (E (E (G->self)->enemy)->movetype == qk::MOVETYPE_NOCLIP);
 	}
 	if (QF (t2) || QF (t3))
 	{
@@ -998,7 +999,7 @@ void cu_monster_start_go ()
 		}
 		else
 		{
-			game::self ().set (&qfields::pausetime, G->time + G->cu_A_SHITLOAD);
+			game::self ().set (&qfields::pausetime, G->time + qk::cu_A_SHITLOAD);
 			// self.cu_th_stand ();
 			QCALLD (E (G->self)->cu_th_stand);
 			// else
@@ -1007,7 +1008,7 @@ void cu_monster_start_go ()
 	}
 	else
 	{
-		game::self ().set (&qfields::pausetime, G->time + G->cu_A_SHITLOAD);
+		game::self ().set (&qfields::pausetime, G->time + qk::cu_A_SHITLOAD);
 		// self.cu_th_stand ();
 		QCALLD (E (G->self)->cu_th_stand);
 		// self.nextthink = time + random()*0.1 + 0.05;
@@ -1026,9 +1027,9 @@ void cu_walkmonster_start_go ()
 	int t0;
 	glm::vec3 v0;
 	// self.movetype = cu_MOVETYPE_STEP;
-	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// if (self.cu_rmovedir != cu_VEC_ORIGIN)
-	if (qvne (E (G->self)->cu_finaldest, G->VEC_ORIGIN_))
+	if (qvne (E (G->self)->cu_finaldest, qk::VEC_ORIGIN))
 	{
 		// makevectors(self.angles);
 		bi::makevectors (E (G->self)->angles);
@@ -1038,13 +1039,13 @@ void cu_walkmonster_start_go ()
 		v0 = v0 + (G->v_up * E (G->self)->cu_finaldest.z);
 		game::self ().set (&qfields::movedir, v0);
 		// self.cu_rmovedir = cu_VEC_ORIGIN;
-		QSETV3 (G->self, fld::cu_rmovedir, 799631, G->VEC_ORIGIN_);
+		QSETV3 (G->self, fld::cu_rmovedir, 799631, qk::VEC_ORIGIN);
 	}
 	// if (self.movedir == cu_VEC_ORIGIN && !(self.spawnflags & cu_SPAWN_TRIGGERED) ) // always put telespawned monsters where the mapper wants
-	t0 = QI (qveq (E (G->self)->movedir, G->VEC_ORIGIN_));
+	t0 = QI (qveq (E (G->self)->movedir, qk::VEC_ORIGIN));
 	if (t0)
 	{
-		t1 = !(float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		t1 = !(float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TRIGGERED);
 	}
 	if (QF (t0) && t1)
 	{
@@ -1073,18 +1074,18 @@ void cu_walkmonster_start_go ()
 	// self.view_ofs = '0 0 25';
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// if (self.spawnflags & cu_SPAWN_TRIGGERED && self.movedir != cu_VEC_ORIGIN)
-	t0 = QI ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	t0 = QI ((float)((int)E (G->self)->spawnflags & (int)qk::cu_SPAWN_TRIGGERED));
 	t1 = QF (t0) != 0.0f;
 	if (QI (t1))
 	{
-		t1 = qvne (E (G->self)->movedir, G->VEC_ORIGIN_);
+		t1 = qvne (E (G->self)->movedir, qk::VEC_ORIGIN);
 	}
 	if (QF (t0) && t1)
 	{
 		// self.velocity = self.movedir;
 		game::self ().set (&qfields::velocity, E (G->self)->movedir);
 		// self.movedir = cu_VEC_ORIGIN;
-		game::self ().set (&qfields::movedir, G->VEC_ORIGIN_);
+		game::self ().set (&qfields::movedir, qk::VEC_ORIGIN);
 	}
 	// cu_monster_start_go();
 	qc::cu_monster_start_go ();
@@ -1118,9 +1119,9 @@ void cu_flymonster_start_go ()
 	const FnFrame frame (fnum::cu_flymonster_start_go);
 	int t0;
 	// self.movetype = cu_MOVETYPE_FLY;
-	game::self ().set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// if (self.oldorigin != cu_VEC_ORIGIN)
-	if (qvne (E (G->self)->oldorigin, G->VEC_ORIGIN_))
+	if (qvne (E (G->self)->oldorigin, qk::VEC_ORIGIN))
 	{
 		// setorigin(self,self.oldorigin);
 		bi::setorigin (G->self, E (G->self)->oldorigin);
@@ -1155,7 +1156,7 @@ void cu_flymonster_start ()
 	// cu_monster_start();
 	qc::cu_monster_start (game::self ());
 	// self.flags = self.flags | cu_FL_FLY;
-	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)G->TRUE_));
+	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_FLY));
 	// if (self.nextthink <= time)
 	if (E (G->self)->nextthink <= G->time)
 	{
@@ -1175,9 +1176,9 @@ void cu_swimmonster_start_go ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_swimmonster_start_go);
 	// self.movetype = cu_MOVETYPE_FLY;
-	game::self ().set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// if (self.oldorigin != cu_VEC_ORIGIN)
-	if (qvne (E (G->self)->oldorigin, G->VEC_ORIGIN_))
+	if (qvne (E (G->self)->oldorigin, qk::VEC_ORIGIN))
 	{
 		// setorigin(self,self.oldorigin);
 		bi::setorigin (G->self, E (G->self)->oldorigin);
@@ -1203,7 +1204,7 @@ void cu_swimmonster_start ()
 	// cu_monster_start();
 	qc::cu_monster_start (game::self ());
 	// self.flags = self.flags | cu_FL_SWIM;
-	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_SWIM));
 	// if (self.nextthink <= time)
 	if (E (G->self)->nextthink <= G->time)
 	{
@@ -1229,7 +1230,7 @@ float cu_nomonster_findtarget (Ent self)
 	t0 = G->cu_sight_entity_time >= (G->time - 0.100000001f);
 	if (QI (t0))
 	{
-		t1 = !(float)((int)self->spawnflags & (int)G->TRUE_);
+		t1 = !(float)((int)self->spawnflags & (int)qk::cu_SPAWN_AMBUSH);
 	}
 	if (t0 && t1)
 	{
@@ -1267,13 +1268,13 @@ s799779:
 	// cu_r = cu_range(cu_client);
 	cu_r = qc::cu_range (self, Ent (cu_client));
 	// if (cu_r == cu_RANGE_TOOFAR)
-	if (cu_r == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (cu_r == qk::cu_RANGE_TOOFAR)
 	{
 		// return cu_FALSE;
 		return 0.0f;
 	}
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_monsters.qc:811
@@ -1415,9 +1416,9 @@ void cu_nomonster_go (Ent self)
 	// self.solid = cu_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = cu_MOVETYPE_FLY;
-	self.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// setsize(self, cu_VEC_HULL_MIN, cu_VEC_HULL_MAX);
-	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// self.think = cu_nomonster_find;
 	self.set (&qfields::think, G->cu_nomonster_find);
 	// self.view_ofs = '0 0 25';
@@ -1473,30 +1474,30 @@ float cu_nomonster (Ent self)
 		// remove(self);
 		bi::remove (self);
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// self.health = 1;
 	self.set (&qfields::health, 1.0f);
 	// self.flags += cu_FL_MONSTER;
 	t1 = QCPP_ADDRESS (self, fld::flags, 799944);
-	QCPP_STOREP (t1, QI (self->flags + G->FL_MONSTER_));
+	QCPP_STOREP (t1, QI (self->flags + qk::FL_MONSTER));
 	// if (self.targetname != cu_string_null && self.spawnflags & cu_SPAWN_TRIGGERED)
 	t0 = QCPP_SNE (self->targetname, G->cu_string_null);
 	if (QI (t0))
 	{
-		t1 = QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+		t1 = QI ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_TRIGGERED));
 	}
 	if (t0 && QF (t1))
 	{
 		// self.use = cu_nomonster_go;
 		self.set (&qfields::use, G->cu_nomonster_go);
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// cu_nomonster_go();
 	qc::cu_nomonster_go (self);
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 } // namespace qc
 

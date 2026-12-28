@@ -12,30 +12,7 @@ struct qgv_vr_agarmor
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[580];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[3];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[8];
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[1];
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[49];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[538];
-	float QVR_ARMOR_PIECE_AT_; // 1227
-	float QVR_ARMOR_SHOT_; // 1228
-	float QVR_ARMOR_HALF_; // 1229
-	float QVR_ARMOR_BEAST_; // 1230
-	float QVR_ARMOR_BEAST_MODEL_; // 1231
-	int _1232[3];
-	float QVR_ARMOR_PIECE_BONES_; // 1235
-	int _1236[209];
+	int _36[1409];
 	float cvarh_skill; // 1445
 	int _1446[78];
 	float cvarh_vr_agarmor_beasts; // 1524

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/orig_mon_ogre.h"
@@ -138,7 +139,7 @@ void VR_FW_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FW_Begin);
 	// VR_Test_BeginFlags("flatembedwalk", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::flatembedwalk, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::flatembedwalk, qk::VR_TEST_LOUD);
 	// vr_fw_saved_kd = cvar_hget(cvarh_vr_knockdown);
 	F (OFS_PARM0) = G->cvarh_vr_knockdown;
 	QCPP_BUILTIN (307538, 1, 241); // cvar_hget
@@ -181,7 +182,7 @@ void VR_FW_Next (Ent self)
 	// localcmd("-back\n");
 	bi::localcmd (qstr::back_nl);
 	// VRSetHandEmpty(self, cVR_OffHand);
-	qc::VRSetHandEmpty (self, G->cVR_OffHand);
+	qc::VRSetHandEmpty (self, qk::cVR_OffHand);
 	// VR_EH_NextCase();
 	qc::VR_EH_NextCase (self);
 	// };
@@ -203,12 +204,12 @@ void VR_FW_Setup ()
 	// float flags = 0;
 	flags = 0.0f;
 	// VRSetHandEmpty(p, cVR_OffHand);
-	qc::VRSetHandEmpty (Ent (p), G->cVR_OffHand);
+	qc::VRSetHandEmpty (Ent (p), qk::cVR_OffHand);
 	// if(c == 4)
 	if (c == 4.0f)
 	{
 		// flags = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR);
-		flags = qc::VR_ADMelee_Flags (G->IID_HORN_OF_CONJURING_);
+		flags = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
 		// ahead = 42;
 		ahead = 42.0f;
 	}
@@ -356,7 +357,7 @@ void VR_FW_Frame ()
 	if (!QI (t0))
 	{
 		// VR_Test_Check(FALSE, "flat-screen play only (-flatscreenmode)");
-		qc::VR_Test_Check (G->cVR_OffHand, qstr::flat_screen_play_only_flatscreenmode);
+		qc::VR_Test_Check (0.0f, qstr::flat_screen_play_only_flatscreenmode);
 		// VR_FW_Finish();
 		qc::VR_FW_Finish ();
 		// return;
@@ -364,7 +365,7 @@ void VR_FW_Frame ()
 		return;
 	}
 	// if(vr_et_case > VR_FW_LAST)
-	if (G->vr_et_case > G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (G->vr_et_case > qk::VR_FW_LAST)
 	{
 		// VR_FW_Finish();
 		qc::VR_FW_Finish ();
@@ -373,11 +374,11 @@ void VR_FW_Frame ()
 		return;
 	}
 	// if(t > VR_ET_GIVEUP)
-	if (t > G->MOVETYPE_BOUNCE_)
+	if (t > qk::VR_ET_GIVEUP)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: case %s state %g", vr_fw_name, vr_et_s));
 		bi::sprintf (qstr::timed_out_case_s_state_g, G->vr_fw_name, G->vr_et_s);
-		qc::VR_Test_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
 		// VR_FW_Next();
 		qc::VR_FW_Next (game::self ());
 		// return;
@@ -437,7 +438,7 @@ void VR_FW_Frame ()
 	t0 = G->vr_et_m != G->world;
 	if (QI (t0))
 	{
-		t1 = (float)((int)E (G->vr_et_m)->flags & (int)G->FL_MONSTER_);
+		t1 = (float)((int)E (G->vr_et_m)->flags & (int)qk::FL_MONSTER);
 	}
 	t0 = (t0 && t1) && E (G->vr_et_m)->health > 0.0f;
 	t1 = E (G->vr_et_m)->takedamage;
@@ -610,7 +611,7 @@ void VR_FW_Frame ()
 		// vr_fw_w = w;
 		G->vr_fw_w = Ent (w);
 		// VR_Test_Print(sprintf("%s: the blade is %s in (%.1f units of the %.1f it was going to)\n", vr_test_tag, w.vr_stick_embed == AXESTICK_POINT ? "point first" : "by
-		if (E (w)->vr_stick_embed == G->TRUE_)
+		if (E (w)->vr_stick_embed == qk::AXESTICK_POINT)
 		{
 			ternary_77507 = qstr::point_first.id ();
 		}
@@ -633,7 +634,7 @@ void VR_FW_Frame ()
 			qc::VR_Test_Print (Str (QI (
 			    bi::sprintf (qstr::s_its_swing_did_g_damage, G->vr_test_tag, G->vr_fw_hp - E (G->vr_et_m)->health).bits ())));
 			// VR_Test_Check(w.vr_stick_embed == AXESTICK_EDGE, sprintf("%s: its V went in by its edge, not its point (how %g)", vr_fw_name, w.vr_stick_embed));
-			t0 = E (w)->vr_stick_embed == G->VR_ATT_DAGGER_;
+			t0 = E (w)->vr_stick_embed == qk::AXESTICK_EDGE;
 			bi::sprintf (qstr::s_its_v_went_in_by, G->vr_fw_name, E (w)->vr_stick_embed);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		}
@@ -669,7 +670,7 @@ void VR_FW_Frame ()
 			{
 				ternary_77508 = E (p)->vr_hold_kind_main;
 			}
-			t3 = ternary_77508 == G->IID_WETSUIT_;
+			t3 = ternary_77508 == qk::VR_HOLD_EMBED;
 		}
 		t0 = t0 && t3;
 		if (QI (t0))
@@ -779,12 +780,12 @@ void VR_FW_Frame ()
 		bi::sprintf (qstr::the_blade_1f_units_in_back, G->vr_fw_dmax6, G->vr_fw_dcut, ternary_77511);
 		qc::VR_Test_Print (Str (QI (bi::strcat (Str (QI (t3)), Str (QI (F (OFS_RETURN)))).bits ())));
 		// VR_Test_Check(vr_fw_dcut <= VR_FW_CREEPTOL, sprintf("%s: standing still, the blade stays in (came back out by %.1f units on its own, %g allowed)", vr_fw_name, v
-		t0 = G->vr_fw_dcut <= G->VR_ATT_DAGGER_;
-		bi::sprintf (qstr::s_standing_still_the_blade_stays, G->vr_fw_name, G->vr_fw_dcut, G->VR_ATT_DAGGER_);
+		t0 = G->vr_fw_dcut <= qk::VR_FW_CREEPTOL;
+		bi::sprintf (qstr::s_standing_still_the_blade_stays, G->vr_fw_name, G->vr_fw_dcut, qk::VR_FW_CREEPTOL);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(vr_et_case == 1 || vr_fw_dcut3 <= VR_FW_CREEPTOL, sprintf("%s: the stab's own half second, the blade stays in (came back out by %.1f units, %g all
-		t0 = (G->vr_et_case == 1.0f) || (G->vr_fw_dcut3 <= G->VR_ATT_DAGGER_);
-		bi::sprintf (qstr::s_the_stab_s_own_half, G->vr_fw_name, G->vr_fw_dcut3, G->VR_ATT_DAGGER_);
+		t0 = (G->vr_et_case == 1.0f) || (G->vr_fw_dcut3 <= qk::VR_FW_CREEPTOL);
+		bi::sprintf (qstr::s_the_stab_s_own_half, G->vr_fw_name, G->vr_fw_dcut3, qk::VR_FW_CREEPTOL);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// VR_Test_Check(vr_fw_stillgapm <= VR_FW_TOL && vr_fw_stillgapo <= VR_FW_TOL,
 		t0 = (G->vr_fw_stillgapm <= G->QVR_HS_LEFT_SHOULDER_HOLSTER_) &&
@@ -896,9 +897,9 @@ void VR_FW_Frame ()
 			easedN = qbi::cvar_hget (G->cvarh_vr_embed_probe_eased);
 			// VR_Test_Check(easedN > 0 && easeGrip >= 0 && easeGrip <= VR_FW_EASEGRIPTOL,
 			t0 = (easedN > 0.0f) && (easeGrip >= 0.0f);
-			t0 = t0 && (easeGrip <= G->cVR_Forcegrab_AfterFoe);
+			t0 = t0 && (easeGrip <= qk::VR_FW_EASEGRIPTOL);
 			// sprintf("%s: release ease keeps weapon and hand locked together (%.2f cm off over %g frames, %g allowed)", vr_fw_name, easeGrip, easedN, VR_FW_EASEGRIPTOL));
-			bi::sprintf (qstr::s_release_ease_keeps_weapon_and, G->vr_fw_name, easeGrip, easedN, G->cVR_Forcegrab_AfterFoe);
+			bi::sprintf (qstr::s_release_ease_keeps_weapon_and, G->vr_fw_name, easeGrip, easedN, qk::VR_FW_EASEGRIPTOL);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		}
 		// if(vr_et_case == 6)

@@ -1,6 +1,7 @@
 // vr_trailer.cpp -- the game code of QuakeC's vr_trailer.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/orig_mon_soldier.h"
@@ -78,7 +79,7 @@ float VR_Trailer_Take (Ent targ, Ent attacker, float take)
 	float t1 = F (86274); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(!targ.vr_oblivious || !(attacker.flags & FL_CLIENT) || vr_decap_ent != targ || vr_decap_time != time ||
-	t0 = !E (targ)->vr_oblivious || !(float)((int)E (attacker)->flags & (int)G->FL_CLIENT_);
+	t0 = !E (targ)->vr_oblivious || !(float)((int)E (attacker)->flags & (int)qk::FL_CLIENT);
 	t0 = t0 || (G->vr_decap_ent != targ);
 	t0 = t0 || (G->vr_decap_time != G->time);
 	// vr_decap_limb >= 0 || (vr_decap_how != QVR_DECAP_SWING && vr_decap_how != QVR_DECAP_SAW) || take >= targ.health)
@@ -86,7 +87,7 @@ float VR_Trailer_Take (Ent targ, Ent attacker, float take)
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		t1 = (G->vr_decap_how != G->TRUE_) && (G->vr_decap_how != G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+		t1 = (G->vr_decap_how != qk::QVR_DECAP_SWING) && (G->vr_decap_how != G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	}
 	if ((t0 || t1) || take >= E (targ)->health)
 	{
@@ -173,9 +174,9 @@ void info_vr_trailer (Ent self)
 	// vr_trailer = self;
 	G->vr_trailer = self;
 	// vr_trailer_ready = FALSE;
-	G->vr_trailer_ready = G->cVR_OffHand;
+	G->vr_trailer_ready = 0.0f;
 	// cvar_set("vr_recording_clean_map", (self.spawnflags & VR_TRAILER_NO_RECORDING) ? "0" : "1");
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::VR_TRAILER_NO_RECORDING) != 0.0f)
 	{
 		ternary = qstr::n0.id ();
 	}
@@ -196,7 +197,7 @@ void VR_Trailer_Setup ()
 	int e;
 	bool t0;
 	// vr_trailer_ready = TRUE;
-	G->vr_trailer_ready = G->TRUE_;
+	G->vr_trailer_ready = 1.0f;
 	// vr_trailer_grunt = world;
 	G->vr_trailer_grunt = G->world;
 	// vr_trailer_axe = world;
@@ -210,7 +211,7 @@ void VR_Trailer_Setup ()
 		if (!(e != G->world.ofs ()))
 			break;
 		// if(vr_trailer_grunt == world && (e.flags & FL_MONSTER) && e.vr_oblivious)
-		t0 = G->vr_trailer_grunt == G->world && (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t0 = G->vr_trailer_grunt == G->world && (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		t1 = E (e)->vr_oblivious;
 		if (t0 && t1)
 		{
@@ -226,7 +227,7 @@ void VR_Trailer_Setup ()
 		t0 = t0 && t1;
 		if (t0)
 		{
-			t1 = (float)((int)E (e)->spawnflags & (int)G->TRUE_);
+			t1 = (float)((int)E (e)->spawnflags & (int)qk::WEAPON_GRABBABLE_AS_PLACED);
 		}
 		if (t0 && t1)
 		{
@@ -269,13 +270,13 @@ void VR_Trailer_TakeWeapon (Ent p, float xWid)
 	t0 = E (p)->weapon;
 	if ((t0 + (E (p)->weapon2 * 0.0f)) == xWid)
 	{
-		qc::VRGiveEntWeapon (p, G->TRUE_, 0.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 	}
 	// if(VRGetEntWeapon(p, cVR_OffHand) == xWid) { VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0); }
 	t4 = E (p)->weapon2;
 	if (((E (p)->weapon * 0.0f) + t4) == xWid)
 	{
-		qc::VRGiveEntWeapon (p, G->cVR_OffHand, 0.0f, 0.0f, 0.0f);
+		qc::VRGiveEntWeapon (p, 0.0f, 0.0f, 0.0f, 0.0f);
 	}
 	// string m = WeaponIdToModel(WID_FIST, 0);
 	m = qc::WeaponIdToModel (0.0f, 0.0f).id ();
@@ -369,7 +370,7 @@ void VR_Trailer_Reset ()
 		// entity nx = nextent(e);
 		nx = bi::nextent (Ent (e)).ofs ();
 		// if(!(e.flags & FL_CLIENT) && e != vr_trailer && e != vr_trailer_axe &&
-		t0 = (!(float)((int)E (e)->flags & (int)G->FL_CLIENT_)) && (e != G->vr_trailer.ofs ());
+		t0 = (!(float)((int)E (e)->flags & (int)qk::FL_CLIENT)) && (e != G->vr_trailer.ofs ());
 		t1 = e != G->vr_trailer_axe.ofs ();
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -392,7 +393,7 @@ void VR_Trailer_Reset ()
 				t2 = QCPP_SEQ (E (e)->classname, qstr::gib);
 				if (!QI (t2))
 				{
-					t3 = QI ((float)((int)E (e)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_));
+					t3 = QI ((float)((int)E (e)->flags & (int)qk::FL_ITEM));
 				}
 				t2 = t2 || QF (t3);
 				if (!QI (t2))
@@ -409,7 +410,7 @@ void VR_Trailer_Reset ()
 				if (QI (t2))
 				{
 					// vlen(e.origin - vr_trailer_grunt_org) < VR_TRAILER_CLEAN_RADIUS)))
-					t3 = QI (qbi::vlen (E (e)->origin - G->vr_trailer_grunt_org) < G->VR_TRAILER_CLEAN_RADIUS_);
+					t3 = QI (qbi::vlen (E (e)->origin - G->vr_trailer_grunt_org) < qk::VR_TRAILER_CLEAN_RADIUS);
 				}
 				t2 = t2 && QF (t3);
 			}
@@ -513,9 +514,9 @@ void VR_Trailer_Reset ()
 		// p.v_angle = vr_trailer.angles;
 		Ent (p).set (&qfields::v_angle, E (G->vr_trailer)->angles);
 		// p.fixangle = TRUE;
-		Ent (p).set (&qfields::fixangle, G->TRUE_);
+		Ent (p).set (&qfields::fixangle, 1.0f);
 		// p.flags = p.flags - (p.flags & FL_ONGROUND);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->FL_ONGROUND_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND);
 		t1 = QF (QCPP_ADDRESS (p, fld::flags, 363160));
 		QCPP_STOREP (QI (t1), QI (t0));
 		// if(p.health > 0 && p.health < 100) { p.health = 100; }

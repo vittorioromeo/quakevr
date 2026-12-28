@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_embed.h"
@@ -65,7 +66,7 @@ void VR_AS_Begin ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AS_Begin);
 	// VR_Test_BeginFlags("airskewer", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::airskewer, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::airskewer, qk::VR_TEST_LOUD);
 	// cvar_set("vr_embed", "1");
 	bi::cvar_set (qstr::vr_embed, qstr::n1);
 	// localcmd("tune vr_embed_skewer_most 3\n");
@@ -120,9 +121,9 @@ Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 		qc::VR_Carry_Loose (Ent (g_));
 		// VR_Carry_Throw(g, '0 0 1' * (VR_AS_THROW * VRMetersToUnits()));
 		F (OFS_RETURN) = qc::VRMetersToUnits ();
-		qc::VR_Carry_Throw (self, Ent (g_), glm::vec3 (0.0f, 0.0f, 1.0f) * (G->QVR_HS_RIGHT_UPPER_HOLSTER_ * F (OFS_RETURN)));
+		qc::VR_Carry_Throw (self, Ent (g_), glm::vec3 (0.0f, 0.0f, 1.0f) * (qk::VR_AS_THROW * F (OFS_RETURN)));
 		// VR_Gib_Released(g, vlen(g.velocity), cVR_OffHand);
-		qc::VR_Gib_Released (Ent (g_), qbi::vlen (E (g_)->velocity), G->cVR_OffHand);
+		qc::VR_Gib_Released (Ent (g_), qbi::vlen (E (g_)->velocity), qk::cVR_OffHand);
 		// float gs = (g.gravity > 0) ? g.gravity : 1;
 		if (E (g_)->gravity > 0.0f)
 		{
@@ -137,7 +138,7 @@ Ent VR_AS_Gib (Ent self, Ent p, glm::vec3 xAt, float xThrown)
 		bi::setorigin (Ent (g_), E (g_)->origin - glm::vec3 (0.0f, 0.0f, 20.0f));
 		// g.velocity = '0 0 1' * sqrt(2 * cvar_hget(cvarh_sv_gravity) * gs * VR_AS_RISE);
 		t0 = QI (2.0f * qbi::cvar_hget (G->cvarh_sv_gravity));
-		v0 = glm::vec3 (0.0f, 0.0f, 1.0f) * qbi::sqrt ((QF (t0) * gs) * G->VR_MELEE_JUMP_);
+		v0 = glm::vec3 (0.0f, 0.0f, 1.0f) * qbi::sqrt ((QF (t0) * gs) * qk::VR_AS_RISE);
 		Ent (g_).set (&qfields::velocity, v0);
 		// vr_as_owned = (g.owner == p);
 		G->vr_as_owned = E (g_)->owner == p;
@@ -162,17 +163,17 @@ void VR_AS_Frame (Ent self)
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow (self, G->TRUE_).ofs ();
+	b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	// float cm = VRMetersToUnits();
 	cm = qc::VRMetersToUnits ();
 	// if(vr_et_s == 0 && VR_HandGrabUtil_IsHandGrabbing(p, cVR_MainHand))
 	t0 = G->vr_et_s == 0.0f;
 	if (QI (t0))
 	{
-		t2 = (float)((int)E (p)->vrbits0 & (int)G->FL_CLIENT_);
+		t2 = (float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING);
 		t3 = !t2;
 		t4 = !t3;
-		t10 = t4 + ((!(!(float)((int)E (p)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * 0.0f);
+		t10 = t4 + ((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * 0.0f);
 	}
 	if (t0 && t10)
 	{
@@ -361,7 +362,7 @@ void VR_AS_Frame (Ent self)
 		// vr_as_case = vr_as_case + 1;
 		G->vr_as_case = G->vr_as_case + 1.0f;
 		// VR_ET_To((vr_as_case >= VR_AS_CASES) ? 5 : 1);
-		if (G->vr_as_case >= G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		if (G->vr_as_case >= qk::VR_AS_CASES)
 		{
 			ternary_77525 = 5.0f;
 		}

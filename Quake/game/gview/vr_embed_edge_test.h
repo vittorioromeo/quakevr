@@ -18,24 +18,7 @@ struct qgv_vr_embed_edge_test
 	glm::vec3 v_right; // 65
 	int _68[26];
 	float vr_hand_time_scale; // 94
-	int _95[521];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[8];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[8];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[16128];
+	int _95[16682];
 	float vr_et_on; // 16777
 	float vr_et_case; // 16778
 	float vr_et_s; // 16779

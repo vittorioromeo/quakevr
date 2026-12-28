@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/combat.h"
 #include "decls/orig_mon_ogre.h"
@@ -179,7 +180,7 @@ float VR_AGPT2_Blow (Ent g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along, glm::v
 		// p.weapon = WID_SWORD;
 		Ent (p).set (&qfields::weapon, 13.0f);
 		// entity b = VR_Blow(cVR_MainHand);
-		b = qc::VR_Blow (game::self (), G->TRUE_).ofs ();
+		b = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
 		// b.mh_n = 2;
 		Ent (b).set (&qfields::mh_n, 2.0f);
 		// b.mh_pp[0] = c0 - along * 26;
@@ -199,7 +200,7 @@ float VR_AGPT2_Blow (Ent g_, glm::vec3 c0, glm::vec3 c1, glm::vec3 along, glm::v
 		// float h0 = g.health;
 		h0 = E (g_)->health;
 		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
-		qc::VR_Hit_Begin (G->TRUE_, G->TRUE_, at, dir);
+		qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, at, dir);
 		// T_Damage_VRMelee(g, p, p, 20);
 		qc::T_Damage_VRMelee (g_, Ent (p), Ent (p), 20.0f);
 		// VR_Hit_End();
@@ -294,7 +295,7 @@ void VR_AGPT2_End ()
 	// vr_test_tag = tag;
 	G->vr_test_tag = game::Str (tag);
 	// p.flags = p.flags - (p.flags & FL_NOTARGET);
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 	Ent (p).set (&qfields::flags, t0);
 	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
@@ -322,7 +323,7 @@ void VR_AGPar_Test ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// vr_agpt2_chance = cvar_hget(cvarh_vr_agrunt_parry_chance);
 		G->vr_agpt2_chance = qbi::cvar_hget (G->cvarh_vr_agrunt_parry_chance);
 		// vr_agpt2_parry = cvar_hget(cvarh_vr_agrunt_parry);

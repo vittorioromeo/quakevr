@@ -55,17 +55,7 @@ struct qgv_vr_trailer
 	float parm46; // 125
 	float parm47; // 126
 	float parm48; // 127
-	int _128[488];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[2];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _128[505];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[3072];
 	float cvarh_vr_trailer_log; // 3706
@@ -97,7 +87,6 @@ struct qgv_vr_trailer
 	float vr_trailer_ready; // 19748
 	float vr_trailer_next_log; // 19749
 	float vr_trailer_resets; // 19750
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
 };
 
 #endif

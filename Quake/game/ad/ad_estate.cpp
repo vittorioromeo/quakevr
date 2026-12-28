@@ -1,6 +1,7 @@
 // ad_estate.cpp -- the game code of QuakeC's ad/ad_estate.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/ad_triggers.h"
 #include "decls/frikbot.h"
@@ -66,7 +67,7 @@ void ad_entity_state_on ()
 		return;
 	}
 	// else self.ad_estate = ad_ESTATE_ON;
-	game::self ().set (&qfields::ad_estate, G->TRUE_);
+	game::self ().set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -84,7 +85,7 @@ void ad_entity_state_off ()
 		return;
 	}
 	// else self.ad_estate = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// };
 }
 
@@ -100,7 +101,7 @@ void ad_entity_state_disable ()
 		QCALLD (self->ad_estate_disable);
 	}
 	// self.ad_estate = ad_ESTATE_DISABLE;
-	self.set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_DISABLE);
 	// };
 }
 
@@ -147,31 +148,31 @@ void ad_entity_state_use ()
 	if (E (G->other)->ad_estate_trigger != 0.0f)
 	{
 		// if (other.ad_estate_trigger & ad_ESTATE_ON) ad_entity_state_on();
-		if ((float)((int)E (G->other)->ad_estate_trigger & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)E (G->other)->ad_estate_trigger & (int)qk::ad_ESTATE_ON) != 0.0f)
 		{
 			qc::ad_entity_state_on ();
 			// else if (other.ad_estate_trigger & ad_ESTATE_OFF) ad_entity_state_off();
 			return;
 		}
-		if ((float)((int)E (G->other)->ad_estate_trigger & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)E (G->other)->ad_estate_trigger & (int)qk::ad_ESTATE_OFF) != 0.0f)
 		{
 			qc::ad_entity_state_off ();
 			// else if (other.ad_estate_trigger & ad_ESTATE_DISABLE) ad_entity_state_disable();
 			return;
 		}
-		if ((float)((int)E (G->other)->ad_estate_trigger & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		if ((float)((int)E (G->other)->ad_estate_trigger & (int)qk::ad_ESTATE_DISABLE) != 0.0f)
 		{
 			qc::ad_entity_state_disable ();
 			// else if (other.ad_estate_trigger & ad_ESTATE_RESET) ad_entity_state_reset();
 			return;
 		}
-		if ((float)((int)E (G->other)->ad_estate_trigger & (int)G->FL_CLIENT_) != 0.0f)
+		if ((float)((int)E (G->other)->ad_estate_trigger & (int)qk::ad_ESTATE_RESET) != 0.0f)
 		{
 			qc::ad_entity_state_reset ();
 			// else if (other.ad_estate_trigger & ad_ESTATE_AFRAME) ad_entity_state_aframe();
 			return;
 		}
-		if (!((float)((int)E (G->other)->ad_estate_trigger & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f))
+		if (!((float)((int)E (G->other)->ad_estate_trigger & (int)qk::ad_ESTATE_AFRAME) != 0.0f))
 		{
 			return;
 		}
@@ -180,7 +181,7 @@ void ad_entity_state_use ()
 		return;
 	}
 	// if (self.ad_estate == ad_ESTATE_DISABLE) return;
-	if (E (G->self)->ad_estate == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (E (G->self)->ad_estate == qk::ad_ESTATE_DISABLE)
 	{
 		return;
 	}
@@ -192,7 +193,7 @@ void ad_entity_state_use ()
 		return;
 	}
 	// else if (self.ad_estate == ad_ESTATE_OFF) ad_entity_state_on();
-	if (E (G->self)->ad_estate == G->VR_ATT_DAGGER_)
+	if (E (G->self)->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		qc::ad_entity_state_on ();
 		// };
@@ -223,10 +224,10 @@ void ad_trigger_entitystate_target (Str ad_targstr)
 		if (!ad_t)
 			break;
 		// if ( !(ad_t.flags & ad_FL_CLIENT) && !(ad_t.flags & ad_FL_MONSTER)) {
-		t0 = !(float)((int)E (ad_t)->flags & (int)G->FL_CLIENT_);
+		t0 = !(float)((int)E (ad_t)->flags & (int)qk::FL_CLIENT);
 		if (QI (t0))
 		{
-			t1 = !(float)((int)E (ad_t)->flags & (int)G->FL_MONSTER_);
+			t1 = !(float)((int)E (ad_t)->flags & (int)qk::FL_MONSTER);
 		}
 		if (t0 && t1)
 		{
@@ -264,7 +265,7 @@ void ad_trigger_entitystate_fire ()
 	if (QI (QCPP_SNE (self->noise, qstr::empty)))
 	{
 		// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
 	}
 	// if (self.target != "") ad_trigger_entitystate_target(self.target);
 	if (QI (QCPP_SNE (self->target, qstr::empty)))
@@ -279,7 +280,7 @@ void ad_trigger_entitystate_fire ()
 	// if (self.wait < 0) self.ad_attack_finished = time + ad_LARGE_TIMER;
 	if (self->wait < 0.0f)
 	{
-		self.set (&qfields::ad_attack_finished, G->time + G->ad_LARGE_TIMER);
+		self.set (&qfields::ad_attack_finished, G->time + qk::ad_LARGE_TIMER);
 	}
 	// };
 }
@@ -325,7 +326,7 @@ void ad_trigger_entitystate_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_entitystate_off);
 	// self.ad_classtype = ad_CT_ESTATE;
-	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
+	self.set (&qfields::ad_classtype, qk::ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds (self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
@@ -339,7 +340,7 @@ void ad_trigger_entitystate_off (Ent self)
 		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
 	// self.ad_estate_trigger = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate_trigger, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate_trigger, qk::ad_ESTATE_OFF);
 	// };
 }
 
@@ -349,7 +350,7 @@ void ad_trigger_entitystate_on (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_entitystate_on);
 	// self.ad_classtype = ad_CT_ESTATE;
-	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
+	self.set (&qfields::ad_classtype, qk::ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds (self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
@@ -363,7 +364,7 @@ void ad_trigger_entitystate_on (Ent self)
 		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
 	// self.ad_estate_trigger = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate_trigger, G->TRUE_);
+	self.set (&qfields::ad_estate_trigger, qk::ad_ESTATE_ON);
 	// };
 }
 
@@ -373,7 +374,7 @@ void ad_trigger_entitystate_disable (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_entitystate_disable);
 	// self.ad_classtype = ad_CT_ESTATE;
-	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
+	self.set (&qfields::ad_classtype, qk::ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds (self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
@@ -387,7 +388,7 @@ void ad_trigger_entitystate_disable (Ent self)
 		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
 	// self.ad_estate_trigger = ad_ESTATE_DISABLE;
-	self.set (&qfields::ad_estate_trigger, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_estate_trigger, qk::ad_ESTATE_DISABLE);
 	// };
 }
 
@@ -397,7 +398,7 @@ void ad_trigger_entitystate_reset (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_entitystate_reset);
 	// self.ad_classtype = ad_CT_ESTATE;
-	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
+	self.set (&qfields::ad_classtype, qk::ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds (self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
@@ -411,7 +412,7 @@ void ad_trigger_entitystate_reset (Ent self)
 		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
 	// self.ad_estate_trigger = ad_ESTATE_RESET;
-	self.set (&qfields::ad_estate_trigger, G->FL_CLIENT_);
+	self.set (&qfields::ad_estate_trigger, qk::ad_ESTATE_RESET);
 	// };
 }
 
@@ -421,7 +422,7 @@ void ad_trigger_entitystate_aframe (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_entitystate_aframe);
 	// self.ad_classtype = ad_CT_ESTATE;
-	self.set (&qfields::ad_classtype, G->ad_CT_ESTATE);
+	self.set (&qfields::ad_classtype, qk::ad_CT_ESTATE);
 	// ad_trigger_bmodel_sounds();   // Precache any sounds
 	qc::ad_trigger_bmodel_sounds (self);
 	// if (self.target == "") dprint("\b[ENTSTATE]\b Missing target!\n");
@@ -435,7 +436,7 @@ void ad_trigger_entitystate_aframe (Ent self)
 		self.set (&qfields::use, G->ad_trigger_entitystate_use);
 	}
 	// self.ad_estate_trigger = ad_ESTATE_AFRAME;
-	self.set (&qfields::ad_estate_trigger, G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+	self.set (&qfields::ad_estate_trigger, qk::ad_ESTATE_AFRAME);
 	// };
 }
 } // namespace qc

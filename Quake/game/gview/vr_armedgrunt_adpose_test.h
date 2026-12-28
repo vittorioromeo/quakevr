@@ -10,25 +10,11 @@ struct qgv_vr_armedgrunt_adpose_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[3];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[9];
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[802];
+	int _32[1409];
 	float cvarh_scratch1; // 1441
 	int _1442[24];
 	float cvarh_vr_ad_mounted; // 1466
-	int _1467[5009];
-	float VR_MELEE_WRIST_POMMEL_; // 6476
-	int _6477[30845];
+	int _1467[35855];
 	float vr_agk_test_hold; // 37322
 	float vr_agk_test_phase; // 37323
 	int _37324[2074];
@@ -36,9 +22,7 @@ struct qgv_vr_armedgrunt_adpose_test
 	game::Ent vr_agt_player; // 39399
 	int _39400[5];
 	float vr_agt_weapon2; // 39405
-	int _39406[1190];
-	float VR_AGIT_IMPACT_; // 40596
-	int _40597[5995];
+	int _39406[7186];
 	float vr_agap_step; // 46592
 	float vr_agap_row; // 46593
 	float vr_agap_first; // 46594

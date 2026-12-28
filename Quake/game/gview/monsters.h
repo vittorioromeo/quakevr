@@ -16,25 +16,9 @@ struct qgv_monsters
 	float deathmatch; // 35
 	int _36[4];
 	float total_monsters; // 40
-	int _41[576];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[3];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _41[592];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[6];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[38];
+	int _634[48];
 	game::Ent activator; // 682
 	int _683[4134];
 	game::Fn FoundTarget; // 4817

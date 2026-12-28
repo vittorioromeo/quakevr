@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/weapons.h"
@@ -98,7 +99,7 @@ void VR_CrouchTest_Run ()
 	// vector from = player.origin + '0 0 16';
 	from = E (player)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// traceline(from, from + fwd * 280, TRUE, player);
-	bi::traceline (from, from + (fwd * 280.0f), G->TRUE_, Ent (player));
+	bi::traceline (from, from + (fwd * 280.0f), 1.0f, Ent (player));
 	// vector at = trace_endpos - fwd * 32 - '0 0 16';
 	at = (G->trace_endpos - (fwd * 32.0f)) - glm::vec3 (0.0f, 0.0f, 16.0f);
 	// entity oldself = self;
@@ -242,7 +243,7 @@ void VR_SphitTest_Run ()
 	// vector from = player.origin + '0 0 16';
 	from = E (player)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
 	// traceline(from, from + fwd * 280, TRUE, player);
-	bi::traceline (from, from + (fwd * 280.0f), G->TRUE_, Ent (player));
+	bi::traceline (from, from + (fwd * 280.0f), 1.0f, Ent (player));
 	// vector at = trace_endpos - fwd * 32 - '0 0 16';
 	at = (G->trace_endpos - (fwd * 32.0f)) - glm::vec3 (0.0f, 0.0f, 16.0f);
 	// entity oldself = self;
@@ -383,9 +384,9 @@ void VR_SphitTest_Lean (float edge)
 		// setmodel(wall, "*1");
 		bi::setmodel (Ent (wall), qstr::n1);
 		// wall.solid = SOLID_BSP;
-		Ent (wall).set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		Ent (wall).set (&qfields::solid, qk::SOLID_BSP);
 		// wall.movetype = MOVETYPE_PUSH;
-		Ent (wall).set (&qfields::movetype, G->AID_PLASMA_);
+		Ent (wall).set (&qfields::movetype, qk::MOVETYPE_PUSH);
 		// vector o = player.origin;
 		o = E (player)->origin;
 		// o_x = player.origin_x + edge - wall.maxs_x - 48 * k;
@@ -515,9 +516,9 @@ void VR_SphitTest_Wall (Ent player, float edge, float ahead)
 		// setmodel(wall, "*1");
 		bi::setmodel (Ent (wall), qstr::n1);
 		// wall.solid = SOLID_BSP;
-		Ent (wall).set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		Ent (wall).set (&qfields::solid, qk::SOLID_BSP);
 		// wall.movetype = MOVETYPE_PUSH;
-		Ent (wall).set (&qfields::movetype, G->AID_PLASMA_);
+		Ent (wall).set (&qfields::movetype, qk::MOVETYPE_PUSH);
 		// vector o = player.origin;
 		o = E (player)->origin;
 		// o_x = player.origin_x + edge - wall.maxs_x - 48 * k;
@@ -552,13 +553,13 @@ void VR_SphitDps_End (Ent)
 	// VR_SphitTest_RemoveWall();
 	qc::VR_SphitTest_RemoveWall ();
 	// float dps = vr_sphitdps_dmg / VR_SPHITDPS_SECS;
-	dps = G->vr_sphitdps_dmg / G->VR_GREN_BOUNCE_;
+	dps = G->vr_sphitdps_dmg / qk::VR_SPHITDPS_SECS;
 	// vr_sphitdps_dmg, VR_SPHITDPS_SECS, vr_lean_reaims - vr_sphitdps_reaims0));
 	bi::bprint (bi::sprintf (qstr::sphitlean_case_g_dps_2f_damage,
 	                         G->vr_sphitdps_case,
 	                         dps,
 	                         G->vr_sphitdps_dmg,
-	                         G->VR_GREN_BOUNCE_,
+	                         qk::VR_SPHITDPS_SECS,
 	                         G->vr_lean_reaims - G->vr_sphitdps_reaims0));
 	// if(vr_sphitdps_case == 1) { vr_sphitdps_open = dps; }
 	if (G->vr_sphitdps_case == 1.0f)
@@ -601,7 +602,7 @@ void VR_SphitDps_End (Ent)
 	bi::bprint (
 	    bi::sprintf (qstr::sphitlean_dps_open_2f_lean_2f, G->vr_sphitdps_open, G->vr_sphitdps_lean, G->vr_sphitdps_hidden, ternary));
 	// VR_Test_BeginFlags("sphitlean", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::sphitlean, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::sphitlean, qk::VR_TEST_LOUD);
 	// VR_Test_Check(vr_sphitdps_open > vr_sphitdps_lean, "leaning from cover takes less than standing in the open");
 	qc::VR_Test_Check (float (G->vr_sphitdps_open > G->vr_sphitdps_lean), qstr::leaning_from_cover_takes_less_than);
 	// VR_Test_Check(vr_sphitdps_lean > 0, "leaning from cover is shot at");
@@ -647,19 +648,19 @@ void VR_SphitDps_Frame ()
 	// vr_sphitdps_frame = vr_sphitdps_frame + 1;
 	G->vr_sphitdps_frame = G->vr_sphitdps_frame + 1.0f;
 	// if(vr_sphitdps_frame < VR_SPHITDPS_SETTLE)
-	if (G->vr_sphitdps_frame < G->IID_EMPATHY_SHIELDS_)
+	if (G->vr_sphitdps_frame < qk::VR_SPHITDPS_SETTLE)
 	{
 		// return;
 		return;
 	}
 	// if(vr_sphitdps_frame == VR_SPHITDPS_SETTLE)
-	if (G->vr_sphitdps_frame == G->IID_EMPATHY_SHIELDS_)
+	if (G->vr_sphitdps_frame == qk::VR_SPHITDPS_SETTLE)
 	{
 		// if(vr_sphitdps_case >= 2)
 		if (G->vr_sphitdps_case >= 2.0f)
 		{
 			// VR_SphitTest_Wall(player, VR_SPHITDPS_EDGE, 20);
-			qc::VR_SphitTest_Wall (Ent (player), G->QVR_HS_RIGHT_UPPER_HOLSTER_, 20.0f);
+			qc::VR_SphitTest_Wall (Ent (player), qk::VR_SPHITDPS_EDGE, 20.0f);
 		}
 		// vr_sphitdps_spot = player.origin + '0 280 0';
 		G->vr_sphitdps_spot = E (player)->origin + glm::vec3 (0.0f, 280.0f, 0.0f);
@@ -732,7 +733,7 @@ void VR_SphitDps_Frame ()
 	}
 	// if(time - vr_sphitdps_t0 >= VR_SPHITDPS_SECS ||!vr_sphitdps_grunt || vr_sphitdps_grunt.health <= 0)
 	t1 = QCPP_ENOT (G->vr_sphitdps_grunt);
-	if ((((G->time - G->vr_sphitdps_t0) >= G->VR_GREN_BOUNCE_) || t1) || E (G->vr_sphitdps_grunt)->health <= 0.0f)
+	if ((((G->time - G->vr_sphitdps_t0) >= qk::VR_SPHITDPS_SECS) || t1) || E (G->vr_sphitdps_grunt)->health <= 0.0f)
 	{
 		// VR_SphitDps_End(player);
 		qc::VR_SphitDps_End (Ent (player));

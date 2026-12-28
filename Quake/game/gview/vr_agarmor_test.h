@@ -20,20 +20,9 @@ struct qgv_vr_agarmor_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[8];
-	float FL_ONGROUND_; // 626
-	int _627[5];
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[5];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[46];
+	int _79[606];
 	float skill; // 685
-	int _686[541];
-	float QVR_ARMOR_PIECE_AT_; // 1227
-	int _1228[225];
+	int _686[767];
 	float cvarh_temp1; // 1453
 	int _1454[71];
 	float cvarh_vr_agarmor_block_cuts; // 1525

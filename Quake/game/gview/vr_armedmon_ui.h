@@ -23,11 +23,7 @@ struct qgv_vr_armedmon_ui
 	float vr_am_f_stand; // 36628
 	int _36629[21];
 	float vr_am_classes; // 36650
-	int _36651[131];
-	float VR_AG_CODE_SHADOWAXE_; // 36782
-	float VR_AG_CODE_WIDOWMAKER_; // 36783
-	float VR_AG_CODE_PLASMAGUN_; // 36784
-	int _36785[1];
+	int _36651[135];
 	float vr_ag_dec_wid; // 36786
 	float vr_ag_dec_flags; // 36787
 	float vr_ag_dec_up; // 36788

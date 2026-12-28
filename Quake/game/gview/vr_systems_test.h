@@ -16,13 +16,7 @@ struct qgv_vr_systems_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[7];
-	float FL_ONGROUND_; // 626
-	int _627[1399];
+	int _68[1958];
 	float cvarh_vr_button_throw_speed; // 2026
 	int _2027[1575];
 	float cvarh_vr_systems_test; // 3602

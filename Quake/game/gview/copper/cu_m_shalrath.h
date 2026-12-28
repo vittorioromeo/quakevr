@@ -16,25 +16,9 @@ struct qgv_copper_cu_m_shalrath
 	float deathmatch; // 35
 	int _36[23];
 	glm::vec3 v_forward; // 59
-	int _62[555];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[4];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[9];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[15];
-	float CONTENT_SOLID_; // 649
-	int _650[4];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[6];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	glm::vec3 VEC_HULL2_MAX_; // 666
-	int _669[5809];
-	float VR_MELEE_RELOAD_FROM_; // 6478
-	int _6479[1730];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[39515];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	int _47726[8];
 	float cu_skill; // 47734
@@ -42,8 +26,7 @@ struct qgv_copper_cu_m_shalrath
 	float cu_enemy_vis; // 47742
 	int _47743[251];
 	game::Fn cu_CheckAttack; // 47994
-	int _47995[2184];
-	float cu_SHAL_BALL_TURN_RATE; // 50179
+	int _47995[2185];
 	game::Fn cu_shal_stand; // 50180
 	game::Fn cu_shal_walk1; // 50181
 	int _50182[11];

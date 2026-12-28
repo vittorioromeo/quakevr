@@ -17,23 +17,9 @@ struct qgv_orig_mon_oldone
 	float total_monsters; // 40
 	int _41[1];
 	float killed_monsters; // 42
-	int _43[574];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _43[590];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[5];
-	float IID_WETSUIT_; // 639
-	int _640[30];
-	float IID_LAVA_SUPER_NAILGUN_; // 670
-	int _671[2];
-	float SVC_KILLEDMONSTER_; // 673
-	int _674[1];
-	float SVC_TEMPENTITY_; // 675
-	int _676[10999];
+	int _634[11041];
 	float intermission_running; // 11675
 	float intermission_exittime; // 11676
 	int _11677[7712];

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_embed.h"
@@ -86,7 +87,7 @@ float VR_DG_Flags ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DG_Flags);
 	// float() VR_DG_Flags = { return VR_ADMelee_Flags(VR_SWORDKIND_DAGGER); };
-	return qc::VR_ADMelee_Flags (G->IID_EMPATHY_SHIELDS_);
+	return qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
 }
 
 // vr_dagger_test.qc:23
@@ -97,7 +98,7 @@ void VR_DG_Begin ()
 	float ternary;
 	bool t0;
 	// VR_Test_BeginFlags("embeddagger", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::embeddagger, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::embeddagger, qk::VR_TEST_LOUD);
 	// cvar_set("vr_knockdown", "0"); // (as test 7: a blow's chance of one takes the body from the hand)
 	bi::cvar_set (qstr::vr_knockdown, qstr::n0);
 	// cvar_set("vr_hit_stagger", "0"); // (as test 11: a blow's own chance of a stagger moves the body off the stab)
@@ -141,15 +142,15 @@ void VR_DG_Frame ()
 	// float t = time - vr_et_t0;
 	t = G->time - G->vr_et_t0;
 	// float h = cVR_MainHand;
-	h = G->TRUE_;
+	h = qk::cVR_MainHand;
 	// entity w = VR_EH_Blade();
 	w = qc::VR_EH_Blade (game::self ()).ofs ();
 	// if(t > VR_ET_GIVEUP)
-	if (t > G->MOVETYPE_BOUNCE_)
+	if (t > qk::VR_ET_GIVEUP)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: case %g state %g", vr_et_case, vr_et_s));
 		bi::sprintf (qstr::timed_out_case_g_state_g, G->vr_et_case, G->vr_et_s);
-		qc::VR_Test_Check (G->cVR_OffHand, game::Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
 		// VR_EH_NextCase();
 		qc::VR_EH_NextCase (game::self ());
 		// return;
@@ -183,12 +184,12 @@ void VR_DG_Frame ()
 	if (G->vr_et_case == 0.0f)
 	{
 		// if(VR_EH_Blow(WID_SWORD, 6, 0, TRUE, t))
-		t0 = qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, G->TRUE_, t) != 0.0f;
+		t0 = qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, 1.0f, t) != 0.0f;
 		if (QI (t0))
 		{
 			// float kind = VR_ADMelee_Kind(VRGetEntWeaponFlags(p, h));
 			kind = qc::VR_ADMelee_Kind (
-			    (E (p)->weaponflags * (h != G->cVR_OffHand)) + (E (p)->weaponflags2 * (h == G->cVR_OffHand)));
+			    (E (p)->weaponflags * (h != qk::cVR_OffHand)) + (E (p)->weaponflags2 * (h == qk::cVR_OffHand)));
 			// VR_Test_Check(vr_et_m.health < vr_et_m.max_health, sprintf("a dagger's swing at 6 m/s hurts a grunt (%g damage)",
 			t4 = E (G->vr_et_m)->health < E (G->vr_et_m)->max_health;
 			// vr_et_m.max_health - vr_et_m.health));
@@ -198,13 +199,13 @@ void VR_DG_Frame ()
 			t4 = w != G->world.ofs ();
 			if (!QI (t4))
 			{
-				t9 = ((E (p)->weapon * (h != G->cVR_OffHand)) + (E (p)->weapon2 * (h == G->cVR_OffHand))) == 13.0f;
-				t9 = t9 && (kind == G->IID_EMPATHY_SHIELDS_);
+				t9 = ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 13.0f;
+				t9 = t9 && (kind == qk::VR_SWORDKIND_DAGGER);
 			}
 			t4 = t4 || t9;
 			// sprintf("the dagger is still in the hand (holds %g, kind %g)", VRGetEntWeapon(p, h), kind));
 			bi::sprintf (qstr::the_dagger_is_still_in_the,
-			             (E (p)->weapon * (h != G->cVR_OffHand)) + (E (p)->weapon2 * (h == G->cVR_OffHand)),
+			             (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)),
 			             kind);
 			qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
 			// VR_EH_NextCase();
@@ -218,7 +219,7 @@ void VR_DG_Frame ()
 	if ((G->vr_et_case == 1.0f) || t13)
 	{
 		// if(VR_EH_Blow(WID_SWORD, 6, 0, FALSE, t))
-		t4 = qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, G->cVR_OffHand, t) != 0.0f;
+		t4 = qc::VR_EH_Blow (13.0f, 6.0f, 0.0f, 0.0f, t) != 0.0f;
 		if (QI (t4))
 		{
 			// string name = vr_et_case == 1 ? "dagger" : "knight's sword";
@@ -232,7 +233,8 @@ void VR_DG_Frame ()
 			}
 			name = ternary_77506;
 			// float stuck = w != world && VR_AxeStick_InMonster(w) && w.vr_stick_embed == AXESTICK_POINT;
-			stuck = (w != G->world.ofs () && qc::VR_AxeStick_InMonster (Ent (w))) && E (w)->vr_stick_embed == G->TRUE_;
+			stuck = (w != G->world.ofs () && qc::VR_AxeStick_InMonster (Ent (w))) &&
+			        E (w)->vr_stick_embed == qk::AXESTICK_POINT;
 			// float depth = w != world ? w.vr_stick_depth : 0;
 			if (w != G->world.ofs ())
 			{
@@ -309,7 +311,7 @@ void VR_DG_Frame ()
 			                                   G->vr_et_at - (G->v_forward * 90.0f),
 			                                   G->v_forward,
 			                                   G->v_forward,
-			                                   G->cVR_OffHand);
+			                                   0.0f);
 			// vr_et_flags = 0;
 			G->vr_et_flags = 0.0f;
 			// VR_ET_To(1);
@@ -322,7 +324,8 @@ void VR_DG_Frame ()
 		if (QI (t4))
 		{
 			// VR_Test_Check(vr_et_w.vr_stick_kind == AXESTICK_LEVEL && vr_et_w.model == "progs/v_dagger.mdl",
-			t4 = E (G->vr_et_w)->vr_stick_kind == G->TRUE_ && QCPP_SEQ (E (G->vr_et_w)->model, qstr::progs_v_dagger_mdl);
+			t4 = E (G->vr_et_w)->vr_stick_kind == qk::AXESTICK_LEVEL &&
+			     QCPP_SEQ (E (G->vr_et_w)->model, qstr::progs_v_dagger_mdl);
 			// vr_et_w.vr_stick_embed, vr_et_w.vr_stick_depth, vr_et_w.model));
 			bi::sprintf (qstr::a_thrown_dagger_sticks_in_the,
 			             E (G->vr_et_w)->vr_stick_kind,
@@ -331,7 +334,7 @@ void VR_DG_Frame ()
 			             E (G->vr_et_w)->model.bits ());
 			qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
 			// if(vr_et_w.vr_stick_embed == AXESTICK_POINT)
-			if (E (G->vr_et_w)->vr_stick_embed == G->TRUE_)
+			if (E (G->vr_et_w)->vr_stick_embed == qk::AXESTICK_POINT)
 			{
 				// VR_ET_CheckTip(vr_et_w);
 				qc::VR_ET_CheckTip (G->vr_et_w);
@@ -357,7 +360,7 @@ void VR_DG_Frame ()
 			// vr_et_w = VR_ET_SwordAt(VR_ET_Chest(vr_et_m), 80, TRUE);
 			QSETV (OFS_PARM0, qc::VR_ET_Chest (G->vr_et_m));
 			F (OFS_PARM1) = 80.0f;
-			F (OFS_PARM2) = G->TRUE_;
+			F (OFS_PARM2) = 1.0f;
 			QCPP_CALL (305284, 3, qct::VR_ET_SwordAt);
 			G->vr_et_w = Ent (I (OFS_RETURN));
 			// vr_et_flags = 0;
@@ -415,13 +418,13 @@ void VR_DG_Frame ()
 		{
 			// float k = VR_ADMelee_Kind(VRGetEntWeaponFlags(p, h));
 			k = qc::VR_ADMelee_Kind (
-			    (E (p)->weaponflags * (h != G->cVR_OffHand)) + (E (p)->weaponflags2 * (h == G->cVR_OffHand)));
+			    (E (p)->weaponflags * (h != qk::cVR_OffHand)) + (E (p)->weaponflags2 * (h == qk::cVR_OffHand)));
 			// VR_Test_Check(VRGetEntWeapon(p, h) == WID_SWORD && k == VR_SWORDKIND_DAGGER, sprintf("flat screen: the dagger held in "
-			t20 = ((E (p)->weapon * (h != G->cVR_OffHand)) + (E (p)->weapon2 * (h == G->cVR_OffHand))) == 13.0f;
-			t20 = t20 && (k == G->IID_EMPATHY_SHIELDS_);
+			t20 = ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 13.0f;
+			t20 = t20 && (k == qk::VR_SWORDKIND_DAGGER);
 			// "the main hand (holds %g, kind %g)", VRGetEntWeapon(p, h), k));
 			bi::sprintf (qstr::flat_screen_the_dagger_held_in,
-			             (E (p)->weapon * (h != G->cVR_OffHand)) + (E (p)->weapon2 * (h == G->cVR_OffHand)),
+			             (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)),
 			             k);
 			qc::VR_Test_Check (t20, game::Str (QI (F (OFS_RETURN))));
 			// vr_dg_hp = vr_et_m.health;
@@ -447,9 +450,9 @@ void VR_DG_Frame ()
 			bi::sprintf (qstr::flat_screen_its_swing_hurts_a, G->vr_dg_hp - E (G->vr_et_m)->health);
 			qc::VR_Test_Check (t20, game::Str (QI (F (OFS_RETURN))));
 			// VR_Test_Check(VRGetEntWeapon(p, h) == WID_SWORD, sprintf("the dagger still in the hand (holds %g)", VRGetEntWeapon(p, h)));
-			t28 = ((E (p)->weapon * (h != G->cVR_OffHand)) + (E (p)->weapon2 * (h == G->cVR_OffHand))) == 13.0f;
+			t28 = ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 13.0f;
 			bi::sprintf (qstr::the_dagger_still_in_the_hand,
-			             (E (p)->weapon * (h != G->cVR_OffHand)) + (E (p)->weapon2 * (h == G->cVR_OffHand)));
+			             (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)));
 			qc::VR_Test_Check (t28, game::Str (QI (F (OFS_RETURN))));
 			// VR_ET_NextCase();
 			qc::VR_ET_NextCase ();
@@ -502,8 +505,8 @@ void VR_DG_Frame ()
 		if (QI (t28))
 		{
 			t33 = E (p)->vrbits0;
-			t45 = ((!(!(float)((int)t33 & (int)G->FL_CLIENT_))) * (h != G->cVR_OffHand)) +
-			      ((!(!(float)((int)E (p)->vrbits0 & (int)G->VR_ATT_DAGGER_))) * (h == G->cVR_OffHand));
+			t45 = ((!(!(float)((int)t33 & 8))) * (h != qk::cVR_OffHand)) +
+			      ((!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_GRABBING))) * (h == qk::cVR_OffHand));
 		}
 		if (t28 && t45)
 		{
@@ -563,7 +566,7 @@ void VR_DG_Frame ()
 			// VR_ETS_PutOn(g, 0);
 			qc::VR_ETS_PutOn (Ent (g_), 0.0f);
 			// VR_ETS_Blow(p, g, VR_MKIND_STAB, 6);
-			qc::VR_ETS_Blow (Ent (p), Ent (g_), G->TRUE_, 6.0f);
+			qc::VR_ETS_Blow (Ent (p), Ent (g_), qk::VR_MKIND_STAB, 6.0f);
 			// float len = VR_Skewer_Line(g);
 			len = qc::VR_Skewer_Line (Ent (g_));
 			// float back = VR_Skewer_Back(g, len);
@@ -602,7 +605,7 @@ void VR_DG_Frame ()
 			// VR_ETS_PutOn(g, 0);
 			qc::VR_ETS_PutOn (Ent (g_), 0.0f);
 			// VR_ETS_Blow(p, g, VR_MKIND_STAB, 6);
-			qc::VR_ETS_Blow (Ent (p), Ent (g_), G->TRUE_, 6.0f);
+			qc::VR_ETS_Blow (Ent (p), Ent (g_), qk::VR_MKIND_STAB, 6.0f);
 			// if(dag)
 			if (dag != 0.0f)
 			{
@@ -656,7 +659,7 @@ void VR_DG_Frame ()
 				// g.vr_prop_mass = 12.4;
 				Ent (g__77522).set (&qfields::vr_prop_mass, 12.3999996f);
 				// VR_ETS_Blow(p, g, VR_MKIND_STAB, 6);
-				qc::VR_ETS_Blow (Ent (p), Ent (g__77522), G->TRUE_, 6.0f);
+				qc::VR_ETS_Blow (Ent (p), Ent (g__77522), qk::VR_MKIND_STAB, 6.0f);
 			}
 			// float len2 = VR_Skewer_Line(g);
 			len2 = qc::VR_Skewer_Line (Ent (g__77522));

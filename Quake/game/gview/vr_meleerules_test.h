@@ -18,17 +18,9 @@ struct qgv_vr_meleerules_test
 	glm::vec3 v_right; // 65
 	int _68[2];
 	float trace_fraction; // 70
-	int _71[545];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _71[562];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1832];
+	int _634[1834];
 	float cvarh_vr_enemy_melee_arc_show; // 2468
 	int _2469[633];
 	float cvarh_vr_parry_test_guard; // 3102
@@ -37,9 +29,7 @@ struct qgv_vr_meleerules_test
 	int _3726[1487];
 	float vr_parry_count; // 5213
 	game::Ent vr_parry_count_by; // 5214
-	int _5215[2994];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[28524];
+	int _5215[31519];
 	float vr_ag_player_dmg; // 36734
 	int _36735[1403];
 	float vr_meleearc_swing_sent; // 38138

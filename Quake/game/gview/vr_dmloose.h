@@ -12,9 +12,7 @@ struct qgv_vr_dmloose
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[584];
-	float FL_CLIENT_; // 620
-	int _621[809];
+	int _36[1394];
 	float cvarh_developer; // 1430
 	int _1431[809];
 	float cvarh_vr_dm_gibs_max; // 2240

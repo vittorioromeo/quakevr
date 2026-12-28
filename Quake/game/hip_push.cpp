@@ -1,6 +1,7 @@
 // hip_push.cpp -- the game code of QuakeC's hip_push.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "gview/hip_push.h"
 #include "game_fields.h"
@@ -117,9 +118,9 @@ void func_pushable (Ent self)
 	// self.classname = "pushablewall";
 	self.set (&qfields::classname, qstr::pushablewall);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
 	// setorigin(self, self.origin);
@@ -139,9 +140,9 @@ void func_pushable (Ent self)
 	// new.classname = "pushablewallproxy";
 	Ent (new_).set (&qfields::classname, qstr::pushablewallproxy);
 	// new.solid = SOLID_BBOX;
-	Ent (new_).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (new_).set (&qfields::solid, qk::SOLID_BBOX);
 	// new.movetype = MOVETYPE_STEP;
-	Ent (new_).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// new.origin = (self.mins + self.maxs) * 0.5 + '0 0 1';
 	Ent (new_).set (&qfields::origin, ((self->mins + self->maxs) * 0.5f) + glm::vec3 (0.0f, 0.0f, 1.0f));
 	// newsize = (self.maxs - self.mins) * 0.5;

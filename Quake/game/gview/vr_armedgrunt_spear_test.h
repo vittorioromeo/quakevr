@@ -12,19 +12,9 @@ struct qgv_vr_armedgrunt_spear_test
 	float time; // 31
 	int _32[33];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[58];
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[18];
-	float IID_ROCKETS_; // 696
-	int _697[4817];
+	int _68[5446];
 	game::Fn SUB_Null; // 5514
-	int _5515[10704];
-	float VR_BMT_FRAME_STOP_; // 16219
-	int _16220[20514];
+	int _5515[31219];
 	float vr_ag_player_dmg; // 36734
 	int _36735[2658];
 	float vr_agt_step; // 39393

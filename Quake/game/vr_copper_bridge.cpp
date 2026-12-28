@@ -1,6 +1,7 @@
 // vr_copper_bridge.cpp -- the game code of QuakeC's vr_copper_bridge.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "vr/vr_server_counter.hpp"
 #include "decls/vr.h"
 #include "decls/combat.h"
@@ -62,7 +63,7 @@ float CU_Run (Ent e)
 	float t0;
 	int t1 = I (87872); // (read before written on a path: the VM's slot)
 	// return !(e.flags & FL_CLIENT) && (e.cu_th_die || e.cu_th_pain);
-	t0 = !(float)((int)E (e)->flags & (int)G->FL_CLIENT_);
+	t0 = !(float)((int)E (e)->flags & (int)qk::FL_CLIENT);
 	if (QI (t0))
 	{
 		t1 = QI (E (e)->cu_th_die.bits () || E (e)->cu_th_pain.bits ());
@@ -91,7 +92,7 @@ float VR_CU_DamageOurs (Ent targ, Ent inflictor, Ent attacker, float damage)
 		qc::T_Damage (targ, inflictor, attacker, damage);
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_copper_bridge.qc:36
@@ -106,14 +107,14 @@ float CU_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 		return 0.0f;
 	}
 	// (sysdmg: a player's hit on a Copper monster scaled as on ours and AD's: vr_damage_to_enemies, the sneak attack)
-	if (((int)E (attacker)->flags & (int)G->FL_CLIENT_) && ((int)E (targ)->flags & (int)G->FL_MONSTER_))
+	if (((int)E (attacker)->flags & (int)qk::FL_CLIENT) && ((int)E (targ)->flags & (int)qk::FL_MONSTER))
 	{
 		damage = damage * qbi::cvar_hget (G->cvarh_vr_damage_to_enemies) * qc::VR_Stealth_SneakMult (targ, attacker);
 	}
 	// cu_T_Damage(targ, inflictor, attacker, damage, 0);
 	qc::cu_T_Damage (targ, inflictor, attacker, damage, 0.0f);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // sysdmg (systems audit A top 2 / A Damage 2): the VR damage hooks after Copper's damage took `take` off its monster
@@ -122,7 +123,7 @@ float CU_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 void VR_CU_PostHit (Ent targ, Ent inflictor, Ent attacker, float take)
 {
 	QCPP_VM ();
-	if (take <= 0.0f || !((int)E (targ)->flags & (int)G->FL_MONSTER_))
+	if (take <= 0.0f || !((int)E (targ)->flags & (int)qk::FL_MONSTER))
 	{
 		return;
 	}

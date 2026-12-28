@@ -22,74 +22,16 @@ struct qgv_ad_ad_ai_combat
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[3];
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[4];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[4];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641
-	int _642[1];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	int _645[1];
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[4];
-	float CONTENT_SLIME_; // 651
-	float CONTENT_LAVA_; // 652
-	int _653[20];
-	float SVC_KILLEDMONSTER_; // 673
-	int _674[3];
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[7531];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[3139];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[12480];
-	float VR_SLT_GIVEUP_; // 23830
-	int _23831[65];
+	int _634[23262];
 	game::Ent ad_damage_attacker; // 23896
 	int _23897[1];
 	float ad_skill; // 23898
 	int _23899[125];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[723];
-	float ad_CG_PROJGRENADES; // 24748
-	int _24749[2];
-	float ad_PARTICLE_STYLE_SRING; // 24751
-	int _24752[91];
+	int _24025[818];
 	int ad_SOUND_REXP3; // 24843
-	int _24844[229];
-	float ad_PARTICLE_STYLE_PENT; // 25073
-	float ad_CG_PROJNAILS; // 25074
-	float ad_PARTICLE_STYLE_QUAD; // 25075
-	int _25076[6];
-	float ad_CG_BREAKABLE; // 25082
-	int _25083[16];
-	float ad_CG_ZOMBIE; // 25099
-	int _25100[28];
-	float ad_CT_MONIDSHUB; // 25128
-	int _25129[20];
-	float ad_CT_MONBOIL; // 25149
-	int _25150[52];
-	float ad_CT_PROJ_SSG; // 25202
-	int _25203[15];
-	float ad_CT_PROJ_PLASMA; // 25218
-	int _25219[79];
-	float ad_CT_EXPLO_BOX; // 25298
-	int _25299[46];
-	float ad_CT_FUNCPUSHABLE; // 25345
 };
 
 #endif

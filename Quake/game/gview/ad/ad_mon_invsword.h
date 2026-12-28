@@ -11,25 +11,9 @@ struct qgv_ad_ad_mon_invsword
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[14];
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[65];
-	float IID_ANTIGRAV_; // 704
-	int _705[23975];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[143];
+	int _32[24792];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[290];
-	float ad_CT_MONKNIGHT; // 25115
-	int _25116[59];
-	float ad_CT_MONINVSWORD; // 25175
-	int _25176[620];
+	int _24825[971];
 	int ad_SOUND_BRK_METAL; // 25796
 	int _25797[15];
 	int ad_SOUND_IMP_METAL2; // 25812

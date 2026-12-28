@@ -1,6 +1,7 @@
 // rogue_eel.cpp -- the game code of QuakeC's rogue_eel.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -119,7 +120,7 @@ void eel_pitch_change ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_pitch_change);
 	// if(pointcontents(self.origin) != CONTENT_WATER)
-	if (bi::pointcontents (E (G->self)->origin) != G->CONTENT_WATER_)
+	if (bi::pointcontents (E (G->self)->origin) != qk::CONTENT_WATER)
 	{
 		// droptofloor();
 		bi::droptofloor ();
@@ -168,7 +169,7 @@ static void eel_walk1_act (Ent)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "eel/eactive1.wav", 1, ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::eel_eactive1_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::eel_eactive1_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// ai_walk(6);
 	qc::ai_walk (6.0f);
@@ -188,7 +189,7 @@ static void eel_run1_act (Ent)
 	if (t0)
 	{
 		// sound(self, CHAN_VOICE, "eel/eactive1.wav", 1, ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::eel_eactive1_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::eel_eactive1_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// ai_run(10);
 	qc::ai_run (10.0f);
@@ -206,18 +207,18 @@ void eel_melee ()
 	// attackOK = 1;
 	attackOK = 1.0f;
 	// traceline (self.origin, self.enemy.origin, FALSE, self);
-	bi::traceline (E (G->self)->origin, E (E (G->self)->enemy)->origin, G->cVR_OffHand, G->self);
+	bi::traceline (E (G->self)->origin, E (E (G->self)->enemy)->origin, 0.0f, G->self);
 	// if(trace_ent != self.enemy)
 	if (G->trace_ent != E (G->self)->enemy)
 	{
 		// attackOK = FALSE;       // don't have a clear shot
-		attackOK = G->cVR_OffHand;
+		attackOK = 0.0f;
 	}
 	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{
 		// attackOK = FALSE;           // sight line crossed contents
-		attackOK = G->cVR_OffHand;
+		attackOK = 0.0f;
 	}
 	// if(attackOK)
 	if (attackOK != 0.0f)
@@ -238,7 +239,7 @@ static void eel_attack8_act (Ent)
 	QCPP_VM ();
 	// void() eel_attack8 =[ $eelswim2, eel_attack9 ]
 	// self.effects = EF_DIMLIGHT;
-	game::self ().set (&qfields::effects, G->FL_CLIENT_);
+	game::self ().set (&qfields::effects, qk::EF_DIMLIGHT);
 	// self.skin=1;
 	game::self ().set (&qfields::skin, 1.0f);
 	// ai_charge(8);
@@ -246,7 +247,7 @@ static void eel_attack8_act (Ent)
 	// eel_pitch_change();
 	qc::eel_pitch_change ();
 	// sound(self, CHAN_WEAPON, "eel/eatt1.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::eel_eatt1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::eel_eatt1_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -256,7 +257,7 @@ static void eel_attack11_act (Ent)
 	QCPP_VM ();
 	// void() eel_attack11=[ $eelswim5, eel_attack12 ]
 	// { self.effects = EF_BRIGHTLIGHT; self.skin=4;ai_charge(8);eel_pitch_change();};
-	game::self ().set (&qfields::effects, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::effects, qk::EF_BRIGHTLIGHT);
 	game::self ().set (&qfields::skin, 4.0f);
 	qc::ai_charge (game::self (), 8.0f);
 	qc::eel_pitch_change ();
@@ -272,7 +273,7 @@ static void eel_death1_act (Ent self)
 	// self.effects = 0;
 	self.set (&qfields::effects, 0.0f);
 	// sound(self, CHAN_VOICE, "eel/edie3r.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::eel_edie3r_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::eel_edie3r_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -282,7 +283,7 @@ void eel_death (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_death);
 	// self.flags = self.flags + FL_SWIM;
-	self.set (&qfields::flags, self->flags + G->VR_ATT_DAGGER_);
+	self.set (&qfields::flags, self->flags + qk::FL_SWIM);
 	// setsize(self, '0 0 0', '0 0 0');
 	bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	// if(self.health < -12)
@@ -332,7 +333,7 @@ static void eel_pain1_act (Ent self)
 	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
 	// sound(self, CHAN_VOICE, "eel/epain3.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::eel_epain3_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::eel_epain3_wav, 1.0f, qk::ATTN_NORM);
 	// self.skin=0;
 	self.set (&qfields::skin, 0.0f);
 	// };
@@ -389,11 +390,11 @@ void monster_eel (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/eel2.mdl");
 	bi::setmodel (self, qstr::progs_eel2_mdl);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
 	// self.th_stand = eel_stand1;
@@ -470,7 +471,7 @@ static constexpr game::Frame frames_rogue_eel[] = {
 	{fnum::eel_death8, 7, fnum::eel_death9}, // $eeldth2
 	{fnum::eel_death9, 8, fnum::eel_death10}, // $eeldth3
 	{fnum::eel_death10, 9, fnum::eel_death11}, // $eeldth4
-	{fnum::eel_death11, 10, fnum::eel_death12, [] (Ent self) { QCPP_VM (); self.set (&qfields::flags, self->flags - G->VR_ATT_DAGGER_); }}, // $eeldth5
+	{fnum::eel_death11, 10, fnum::eel_death12, [] (Ent self) { self.set (&qfields::flags, self->flags - qk::FL_SWIM); }}, // $eeldth5
 	{fnum::eel_death12, 11, fnum::eel_death13}, // $eeldth6
 	{fnum::eel_death13, 12, fnum::eel_death14}, // $eeldth7
 	{fnum::eel_death14, 13, fnum::eel_death15}, // $eeldth8

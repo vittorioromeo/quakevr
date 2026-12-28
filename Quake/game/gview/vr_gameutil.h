@@ -9,9 +9,7 @@ struct qgv_vr_gameutil
 {
 	int _0[34];
 	game::Str mapname; // 34
-	int _35[582];
-	float TRUE_; // 617
-	int _618[2170];
+	int _35[2753];
 	float cvarh_vr_honey_context; // 2788
 };
 

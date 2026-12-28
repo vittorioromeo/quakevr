@@ -11,10 +11,7 @@ struct qgv_vr_sysitems_vr_test
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[62];
+	int _31[649];
 	game::Str string_null; // 680
 };
 

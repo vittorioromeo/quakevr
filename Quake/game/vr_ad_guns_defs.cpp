@@ -1,6 +1,7 @@
 // vr_ad_guns_defs.cpp -- the game code of QuakeC's vr_ad_guns_defs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_ad.h"
 #include "decls/vr.h"
 #include "gview/vr_ad_guns_defs.h"
@@ -287,7 +288,7 @@ float VR_SwordKind_DamageMult (float xFlags)
 	float ternary, t0;
 	// return VR_ADMelee_Kind(xFlags) == VR_SWORDKIND_DAGGER ? cvar_hget(cvarh_vr_dagger_damage) : 1;
 	F (OFS_RETURN) = qc::VR_ADMelee_Kind (xFlags);
-	if (F (OFS_RETURN) == G->IID_EMPATHY_SHIELDS_)
+	if (F (OFS_RETURN) == qk::VR_SWORDKIND_DAGGER)
 	{
 		t0 = qbi::cvar_hget (G->cvarh_vr_dagger_damage);
 		ternary = t0;
@@ -303,7 +304,7 @@ float VR_ADMelee_Kind (float xFlags)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Kind);
 	// return floor((xFlags & QVR_WPNFLAG_SWORD_KIND) / QVR_WPNFLAG_SWORD_KIND_UNIT);
-	return qbi::floor ((float)((int)xFlags & (int)G->QVR_WPNFLAG_SWORD_KIND_) / G->QVR_VRBITS0_MAINHAND_RELOADING_);
+	return qbi::floor ((float)((int)xFlags & (int)qk::QVR_WPNFLAG_SWORD_KIND) / qk::QVR_WPNFLAG_SWORD_KIND_UNIT);
 }
 
 // vr_ad_guns_defs.qc:133
@@ -312,7 +313,7 @@ float VR_ADMelee_Flags (float xKind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Flags);
 	// return xKind * QVR_WPNFLAG_SWORD_KIND_UNIT;
-	return xKind * G->QVR_VRBITS0_MAINHAND_RELOADING_;
+	return xKind * qk::QVR_WPNFLAG_SWORD_KIND_UNIT;
 }
 
 // vr_ad_guns_defs.qc:139
@@ -321,7 +322,7 @@ float VR_ADMelee_Flail (float xKind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Flail);
 	// return xKind == VR_ADMELEE_FLAIL;
-	return xKind == G->IID_WETSUIT_;
+	return xKind == qk::VR_ADMELEE_FLAIL;
 }
 
 // vr_ad_guns_defs.qc:146
@@ -331,8 +332,8 @@ float VR_ADMelee_Heavy (float xKind)
 	const FnFrame frame (fnum::VR_ADMelee_Heavy);
 	float t0;
 	// return xKind == VR_ADMELEE_HAMMER || xKind == VR_ADMELEE_MACE || xKind == VR_ADMELEE_PHANTOM;
-	t0 = (xKind == G->AID_LAVA_NAILS_) || (xKind == G->QVR_HS_RIGHT_HIP_HOLSTER_);
-	return t0 || (xKind == G->AID_PLASMA_);
+	t0 = (xKind == qk::VR_ADMELEE_HAMMER) || (xKind == qk::VR_ADMELEE_MACE);
+	return t0 || (xKind == qk::VR_ADMELEE_PHANTOM);
 }
 
 // vr_ad_guns_defs.qc:153
@@ -341,7 +342,7 @@ float VR_ADMelee_Blunt (float xKind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Blunt);
 	// return xKind == VR_ADMELEE_HAMMER || xKind == VR_ADMELEE_MACE;
-	return (xKind == G->AID_LAVA_NAILS_) || (xKind == G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	return (xKind == qk::VR_ADMELEE_HAMMER) || (xKind == qk::VR_ADMELEE_MACE);
 }
 
 // vr_ad_guns_defs.qc:161
@@ -351,11 +352,11 @@ float VR_ADMelee_Holsterable (float xKind)
 	const FnFrame frame (fnum::VR_ADMelee_Holsterable);
 	float t0;
 	// return xKind != VR_ADMELEE_HAMMER && xKind != VR_ADMELEE_MACE && xKind != VR_ADMELEE_PHANTOM &&
-	t0 = (xKind != G->AID_LAVA_NAILS_) && (xKind != G->QVR_HS_RIGHT_HIP_HOLSTER_);
-	t0 = t0 && (xKind != G->AID_PLASMA_);
+	t0 = (xKind != qk::VR_ADMELEE_HAMMER) && (xKind != qk::VR_ADMELEE_MACE);
+	t0 = t0 && (xKind != qk::VR_ADMELEE_PHANTOM);
 	// xKind != VR_ADMELEE_JUDGE && xKind != VR_ADMELEE_FLAIL;
-	t0 = t0 && (xKind != G->MOVETYPE_BOUNCE_);
-	return t0 && (xKind != G->IID_WETSUIT_);
+	t0 = t0 && (xKind != qk::VR_ADMELEE_JUDGE);
+	return t0 && (xKind != qk::VR_ADMELEE_FLAIL);
 }
 
 // vr_ad_guns_defs.qc:169
@@ -366,19 +367,19 @@ game::Str VR_ADMelee_Model (float xKind)
 	float t0;
 	int ternary;
 	// if(xKind == VR_SWORDKIND_DAGGER)
-	if (xKind == G->IID_EMPATHY_SHIELDS_)
+	if (xKind == qk::VR_SWORDKIND_DAGGER)
 	{
 		// return "progs/v_dagger.mdl"; // (Quake VR's own: every campaign)
 		return qstr::progs_v_dagger_mdl;
 	}
 	// if(xKind == VR_SWORDKIND_SPEAR)
-	if (xKind == G->IID_HORN_OF_CONJURING_)
+	if (xKind == qk::VR_SWORDKIND_SPEAR)
 	{
 		// return "progs/v_spear.mdl"; // (Quake VR's own: every campaign)
 		return qstr::progs_v_spear_mdl;
 	}
 	// if(xKind == VR_ADMELEE_PHANTOM)
-	if (xKind == G->AID_PLASMA_)
+	if (xKind == qk::VR_ADMELEE_PHANTOM)
 	{
 		// return VR_Has("progs/sword.mdl") ? "progs/sword.mdl#melee" : "progs/v_ksword.mdl";
 		t0 = qc::VR_Has (qstr::progs_sword_mdl) != 0.0f;
@@ -398,12 +399,12 @@ game::Str VR_ADMelee_Model (float xKind)
 		return qstr::progs_v_ksword_mdl;
 	}
 	// if(xKind == VR_ADMELEE_FURY)     { return "progs/w_dfurysword1.mdl#melee"; }
-	if (xKind == G->TRUE_)
+	if (xKind == qk::VR_ADMELEE_FURY)
 	{
 		return qstr::progs_w_dfurysword1_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_DKNIGHT)  { return "progs/w_dknightsword.mdl#melee"; }
-	if (xKind == G->VR_ATT_DAGGER_)
+	if (xKind == qk::VR_ADMELEE_DKNIGHT)
 	{
 		return qstr::progs_w_dknightsword_mdl_melee;
 	}
@@ -413,32 +414,32 @@ game::Str VR_ADMelee_Model (float xKind)
 		return qstr::progs_w_zombiesword_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_DGUARD)   { return "progs/w_dguardsword.mdl#melee"; }
-	if (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (xKind == qk::VR_ADMELEE_DGUARD)
 	{
 		return qstr::progs_w_dguardsword_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_HAMMER)   { return "progs/w_ogreham.mdl#melee"; }
-	if (xKind == G->AID_LAVA_NAILS_)
+	if (xKind == qk::VR_ADMELEE_HAMMER)
 	{
 		return qstr::progs_w_ogreham_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_DPRINCE)  { return "progs/w_dprincesword.mdl#melee"; }
-	if (xKind == G->FL_CLIENT_)
+	if (xKind == qk::VR_ADMELEE_DPRINCE)
 	{
 		return qstr::progs_w_dprincesword_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_JUSTICE)  { return "progs/w_justicesword.mdl#melee"; }
-	if (xKind == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	if (xKind == qk::VR_ADMELEE_JUSTICE)
 	{
 		return qstr::progs_w_justicesword_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_JUDGE)    { return "progs/w_judgesword.mdl#melee"; }
-	if (xKind == G->MOVETYPE_BOUNCE_)
+	if (xKind == qk::VR_ADMELEE_JUDGE)
 	{
 		return qstr::progs_w_judgesword_mdl_melee;
 	}
 	// if(xKind == VR_ADMELEE_FLAIL)    { return "progs/w_blueflail.mdl#melee"; }
-	if (xKind == G->IID_WETSUIT_)
+	if (xKind == qk::VR_ADMELEE_FLAIL)
 	{
 		return qstr::progs_w_blueflail_mdl_melee;
 	}
@@ -452,22 +453,22 @@ game::Str VR_ADMelee_Name (float xKind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Name);
 	// if(xKind == VR_SWORDKIND_DAGGER) { return "Dagger"; }
-	if (xKind == G->IID_EMPATHY_SHIELDS_)
+	if (xKind == qk::VR_SWORDKIND_DAGGER)
 	{
 		return qstr::dagger;
 	}
 	// if(xKind == VR_SWORDKIND_SPEAR)  { return "Spear"; }
-	if (xKind == G->IID_HORN_OF_CONJURING_)
+	if (xKind == qk::VR_SWORDKIND_SPEAR)
 	{
 		return qstr::spear;
 	}
 	// if(xKind == VR_ADMELEE_FURY)     { return "Death Fury's Sword"; }
-	if (xKind == G->TRUE_)
+	if (xKind == qk::VR_ADMELEE_FURY)
 	{
 		return qstr::death_fury_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_DKNIGHT)  { return "Death Knight's Sword"; }
-	if (xKind == G->VR_ATT_DAGGER_)
+	if (xKind == qk::VR_ADMELEE_DKNIGHT)
 	{
 		return qstr::death_knight_s_sword;
 	}
@@ -477,37 +478,37 @@ game::Str VR_ADMelee_Name (float xKind)
 		return qstr::zombie_knight_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_DGUARD)   { return "Death Guard's Sword"; }
-	if (xKind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (xKind == qk::VR_ADMELEE_DGUARD)
 	{
 		return qstr::death_guard_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_HAMMER)   { return "Hunter Ogre's Hammer"; }
-	if (xKind == G->AID_LAVA_NAILS_)
+	if (xKind == qk::VR_ADMELEE_HAMMER)
 	{
 		return qstr::hunter_ogre_s_hammer;
 	}
 	// if(xKind == VR_ADMELEE_PHANTOM)  { return "Phantom Sword"; }
-	if (xKind == G->AID_PLASMA_)
+	if (xKind == qk::VR_ADMELEE_PHANTOM)
 	{
 		return qstr::phantom_sword;
 	}
 	// if(xKind == VR_ADMELEE_DPRINCE)  { return "Dark Prince's Sword"; }
-	if (xKind == G->FL_CLIENT_)
+	if (xKind == qk::VR_ADMELEE_DPRINCE)
 	{
 		return qstr::dark_prince_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_JUSTICE)  { return "Justice Knight's Sword"; }
-	if (xKind == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	if (xKind == qk::VR_ADMELEE_JUSTICE)
 	{
 		return qstr::justice_knight_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_JUDGE)    { return "Judicator's Sword"; }
-	if (xKind == G->MOVETYPE_BOUNCE_)
+	if (xKind == qk::VR_ADMELEE_JUDGE)
 	{
 		return qstr::judicator_s_sword;
 	}
 	// if(xKind == VR_ADMELEE_FLAIL)    { return "Death Sergeant's Flail"; }
-	if (xKind == G->IID_WETSUIT_)
+	if (xKind == qk::VR_ADMELEE_FLAIL)
 	{
 		return qstr::death_sergeant_s_flail;
 	}

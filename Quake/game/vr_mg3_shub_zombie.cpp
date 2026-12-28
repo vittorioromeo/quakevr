@@ -1,6 +1,7 @@
 // vr_mg3_shub_zombie.cpp -- the game code of QuakeC's vr_mg3_shub_zombie.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3_shub.h"
 #include "decls/orig_mon_zombie.h"
 #include "decls/vr.h"
@@ -82,9 +83,9 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	// self.classname = "monster_zombie";
 	self.set (&qfields::classname, qstr::monster_zombie);
 	// self.mg3_szombie = TRUE;
-	self.set (&qfields::mg3_szombie, G->TRUE_);
+	self.set (&qfields::mg3_szombie, 1.0f);
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, MG3_ZOMBIE_PAINE12, zombie_paine13);
-	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, G->MG3_ZOMBIE_PAINE12_, G->zombie_paine13);
+	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, qk::MG3_ZOMBIE_PAINE12, G->zombie_paine13);
 	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
 	// self.max_health = 60;
@@ -110,7 +111,7 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/zombie.mdl");
 	bi::setmodel (self, qstr::progs_zombie_mdl);
 	// setsize(self, '-12 -12 -24', '12 12 24'); // (monster_zombie's; standing up gives it the hull's)
@@ -118,13 +119,13 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 	// setorigin(self, org);
 	bi::setorigin (self, org);
 	// self.takedamage = DAMAGE_AIM;
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.ideal_yaw = self.angles_y;
 	self.set (&qfields::ideal_yaw, self->angles.y);
 	// self.view_ofs = '0 0 25';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// self.flags = self.flags | FL_MONSTER;
-	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
 	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
 	// self.noise = "zombie/z_idle.wav";
@@ -317,15 +318,15 @@ void func_breakable (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_breakable);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.health = 10000;
 	self.set (&qfields::health, 10000.0f);
 	// self.max_health = 10000;
 	self.set (&qfields::max_health, 10000.0f);
 	// self.takedamage = DAMAGE_YES;
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.th_pain = breakable_pain;
 	self.set (&qfields::th_pain, G->breakable_pain);
 	// self.th_die = SUB_Remove;

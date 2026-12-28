@@ -9,12 +9,7 @@ struct qgv_vr_armedmon
 {
 	int _0[31];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[13];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[832];
 	float cvarh_vr_ad_mounted; // 1466
@@ -38,8 +33,7 @@ struct qgv_vr_armedmon
 	game::Fn monster_knight; // 19245
 	int _19246[491];
 	game::Fn monster_army; // 19737
-	int _19738[16871];
-	float VR_AM_CLASSES_ALL_; // 36609
+	int _19738[16872];
 	float vr_am_kind; // 36610
 	game::Str vr_am_name; // 36611
 	game::Str vr_am_spawnname; // 36612

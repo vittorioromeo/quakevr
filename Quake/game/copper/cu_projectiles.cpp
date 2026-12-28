@@ -1,6 +1,7 @@
 // cu_projectiles.cpp -- the game code of QuakeC's copper/cu_projectiles.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "gview/copper/cu_projectiles.h"
 #include "game_fields.h"
@@ -101,9 +102,9 @@ void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, Ent cu_ignore, float c
 	// float cu_nomonsters = 0;
 	cu_nomonsters = 0.0f;
 	// if (cu_traceflags & cu_TRACE_NOMONSTERS) cu_nomonsters = cu_TRUE;
-	if ((float)((int)cu_traceflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)cu_traceflags & (int)qk::cu_TRACE_NOMONSTERS) != 0.0f)
 	{
-		cu_nomonsters = G->TRUE_;
+		cu_nomonsters = 1.0f;
 	}
 	// float cu_t_allsolid = 2;
 	cu_t_allsolid = 2.0f;
@@ -150,7 +151,7 @@ void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, Ent cu_ignore, float c
 		if (cu_traces == 0.0f)
 		{
 			// if ((cu_traceflags & cu_TRACE_WATER) == 0 && (trace_fraction == 1.0 || trace_ent == world))
-			t0 = (float)((int)cu_traceflags & (int)G->VR_ATT_DAGGER_) == 0.0f;
+			t0 = (float)((int)cu_traceflags & (int)qk::cu_TRACE_WATER) == 0.0f;
 			if (QI (t0))
 			{
 				t1 = (G->trace_fraction == 1.0f) || (G->trace_ent == G->world);
@@ -178,11 +179,11 @@ void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, Ent cu_ignore, float c
 			// if ( trace_ent.deadflag == cu_DEAD_DYING ||  // don't let guys in death frames who aren't nonsolid yet act like solid walls to bullets
 			// trace_ent == cu_ignore ||      // always ignore the original ignore ent on future loops
 			t1 = G->trace_ent == cu_ignore;
-			t0 = (E (G->trace_ent)->deadflag == G->TRUE_) || t1;
+			t0 = (E (G->trace_ent)->deadflag == qk::DEAD_DYING) || t1;
 			if (!QI (t0))
 			{
 				// trace_ent.movetype == cu_MOVETYPE_NOCLIP || // don't shoot noclipping players
-				t1 = E (G->trace_ent)->movetype == G->FL_CLIENT_;
+				t1 = E (G->trace_ent)->movetype == qk::MOVETYPE_NOCLIP;
 			}
 			t0 = t0 || t1;
 			if (!QI (t0))
@@ -241,10 +242,10 @@ void cu_traceline2 (glm::vec3 cu_start, glm::vec3 cu_end, Ent cu_ignore, float c
 	// entity cu_lastent = trace_ent;
 	cu_lastent = G->trace_ent.ofs ();
 	// if ((cu_traceflags & (cu_TRACE_NOMONSTERS|cu_TRACE_WATER)) == cu_TRACE_WATER)
-	if ((float)((int)cu_traceflags & (int)3.0f) == G->VR_ATT_DAGGER_)
+	if ((float)((int)cu_traceflags & (int)3.0f) == qk::cu_TRACE_WATER)
 	{
 		// cu_traceline2(cu_start, trace_endpos, cu_ignore, cu_TRACE_NOMONSTERS);
-		qc::cu_traceline2 (cu_start, G->trace_endpos, cu_ignore, G->TRUE_);
+		qc::cu_traceline2 (cu_start, G->trace_endpos, cu_ignore, qk::cu_TRACE_NOMONSTERS);
 		// else
 		// trace_startsolid = cu_t_startsolid;
 	}
@@ -294,7 +295,7 @@ void cu_projectile_passthru_think (Ent self)
 	const FnFrame frame (fnum::cu_projectile_passthru_think);
 	glm::vec3 v0, v1;
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	self.set (&qfields::flags, qc::cu_not (self->flags, G->FL_ONGROUND_));
+	self.set (&qfields::flags, qc::cu_not (self->flags, qk::FL_ONGROUND));
 	// self.velocity = self.cu_oldvelocity;
 	self.set (&qfields::velocity, self->cu_oldvelocity);
 	// self.think = self.cu_think1;
@@ -322,7 +323,7 @@ void cu_projectile_toss_think ()
 		return;
 	}
 	// if (self.velocity == cu_VEC_ORIGIN) // stopped on the ground
-	if (qveq (E (G->self)->velocity, G->VEC_ORIGIN_))
+	if (qveq (E (G->self)->velocity, qk::VEC_ORIGIN))
 	{
 		// self.think = self.cu_th_die;
 		game::self ().set (&qfields::think, E (G->self)->cu_th_die);
@@ -338,7 +339,7 @@ void cu_projectile_toss_think ()
 		return;
 	}
 	// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-	F (OFS_RETURN) = qc::cu_not (E (G->self)->flags, G->FL_ONGROUND_);
+	F (OFS_RETURN) = qc::cu_not (E (G->self)->flags, qk::FL_ONGROUND);
 	game::self ().set (&qfields::flags, F (OFS_RETURN));
 	// self.cu_oldvelocity = self.velocity;
 	game::self ().set (&qfields::cu_oldvelocity, E (G->self)->velocity);
@@ -358,10 +359,10 @@ float cu_projectile_valid_passthru (Ent self)
 	if (QCPP_SEQ (self->cu_type, qstr::gib))
 	{
 		// if (other.movetype == cu_MOVETYPE_PUSH || other.solid == cu_SOLID_BSP)
-		t0 = QI (E (G->other)->movetype == G->AID_PLASMA_);
+		t0 = QI (E (G->other)->movetype == qk::MOVETYPE_PUSH);
 		if (!t0)
 		{
-			t1 = E (G->other)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			t1 = E (G->other)->solid == qk::SOLID_BSP;
 		}
 		if (QF (t0) || t1)
 		{
@@ -369,12 +370,12 @@ float cu_projectile_valid_passthru (Ent self)
 			return E (G->other)->cu_notrace;
 		}
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if (other.deadflag == cu_DEAD_DYING || // corpses not yet on the ground
 	// other.cu_notrace  ||     // specially marked (monsterclip)
 	t1 = E (G->other)->cu_notrace;
-	t0 = QI ((E (G->other)->deadflag == G->TRUE_) || t1);
+	t0 = QI ((E (G->other)->deadflag == qk::DEAD_DYING) || t1);
 	if (!t0)
 	{
 		// cu_invis_miss_check(other,self.origin,self.velocity) ||
@@ -384,7 +385,7 @@ float cu_projectile_valid_passthru (Ent self)
 	if (!t0)
 	{
 		// other.movetype == cu_MOVETYPE_NOCLIP || // ignore noclipping players
-		t1 = E (G->other)->movetype == G->FL_CLIENT_;
+		t1 = E (G->other)->movetype == qk::MOVETYPE_NOCLIP;
 	}
 	t0 = QI (QF (t0) || t1);
 	if (!t0)
@@ -395,7 +396,7 @@ float cu_projectile_valid_passthru (Ent self)
 	if (QF (t0) || t1)
 	{
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return cu_FALSE;
 	return 0.0f;
@@ -441,7 +442,7 @@ float cu_CheckProjectilePassthru (Ent self)
 		// cu_SUB_RemoveSoon();
 		qc::cu_SUB_RemoveSoon (self);
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if (cu_projectile_valid_passthru())
 	t0 = QI (qc::cu_projectile_valid_passthru (self) != 0.0f);
@@ -450,7 +451,7 @@ float cu_CheckProjectilePassthru (Ent self)
 		// cu_projectile_passthru();
 		qc::cu_projectile_passthru (self);
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return cu_FALSE;
 	return 0.0f;
@@ -500,9 +501,9 @@ Ent cu_launch_projectile (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel, game::St
 	Ent (cu_prj).set (&qfields::cu_trueowner, self);
 	Ent (cu_prj).set (&qfields::owner, self);
 	// cu_prj.movetype = cu_MOVETYPE_FLYMISSILE;
-	Ent (cu_prj).set (&qfields::movetype, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	Ent (cu_prj).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	// cu_prj.solid = cu_SOLID_BBOX;
-	Ent (cu_prj).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (cu_prj).set (&qfields::solid, qk::SOLID_BBOX);
 	// cu_prj.angles = vectoangles(cu_vel);
 	Ent (cu_prj).set (&qfields::angles, bi::vectoangles (cu_vel));
 	// cu_prj.cu_type = "spike";
@@ -516,7 +517,7 @@ Ent cu_launch_projectile (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel, game::St
 	// cu_prj.nextthink = time + 6;
 	Ent (cu_prj).set (&qfields::nextthink, G->time + 6.0f);
 	// setsize (cu_prj, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
-	bi::setsize (Ent (cu_prj), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (cu_prj), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// setorigin (cu_prj, cu_org);
 	bi::setorigin (Ent (cu_prj), cu_org);
 	// cu_prj.velocity = cu_prj.cu_oldvelocity = cu_vel;
@@ -537,7 +538,7 @@ Ent cu_toss_projectile (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel, game::Str 
 	// cu_g = cu_launch_projectile(cu_org, cu_vel, cu_cname);
 	cu_g = qc::cu_launch_projectile (self, cu_org, cu_vel, cu_cname).ofs ();
 	// cu_g.movetype = cu_MOVETYPE_BOUNCE;
-	Ent (cu_g).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	Ent (cu_g).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// cu_g.cu_type = "grenade";
 	Ent (cu_g).set (&qfields::cu_type, qstr::grenade);
 	// cu_g.think = cu_projectile_toss_think;
@@ -583,9 +584,9 @@ Ent cu_launch_laser (Ent self, glm::vec3 cu_org, glm::vec3 cu_vel)
 	// cu_spike.touch = cu_spike_touch;
 	Ent (cu_spike).set (&qfields::touch, G->cu_spike_touch);
 	// cu_spike.effects = cu_EF_DIMLIGHT;
-	Ent (cu_spike).set (&qfields::effects, G->FL_CLIENT_);
+	Ent (cu_spike).set (&qfields::effects, qk::EF_DIMLIGHT);
 	// cu_spike.movetype = cu_MOVETYPE_FLY; // enforcer lasers aren't FLYMISSILE in id106
-	Ent (cu_spike).set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	Ent (cu_spike).set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// cu_SUB_ChangeModel (cu_spike, "progs/laser.mdl");
 	qc::cu_SUB_ChangeModel (Ent (cu_spike), qstr::progs_laser_mdl);
 	// cu_spike.dmg = 12;

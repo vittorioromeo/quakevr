@@ -1,6 +1,7 @@
 // vr_mg_func_toss.cpp -- the game code of QuakeC's vr_mg_func_toss.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/frikbot.h"
 #include "decls/weapons.h"
@@ -60,10 +61,10 @@ void MG_func_toss_think (Ent self)
 	if (QI (t0))
 	{
 		// if(self.spawnflags & TOSS_REMOVE_ON_STOP)
-		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::TOSS_REMOVE_ON_STOP) != 0.0f)
 		{
 			// if(self.spawnflags & TOSS_ONLY_REMOVE_IF_FAR_FALL)
-			if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+			if ((float)((int)self->spawnflags & (int)qk::TOSS_ONLY_REMOVE_IF_FAR_FALL) != 0.0f)
 			{
 				// if(vlen(self.oldorigin - self.origin) > 64)
 				t0 = qbi::vlen (self->oldorigin - self->origin) > 64.0f;
@@ -83,9 +84,9 @@ void MG_func_toss_think (Ent self)
 	s148838:
 		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// self.solid = SOLID_BSP;
-		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::solid, qk::SOLID_BSP);
 		// self.movetype = MOVETYPE_PUSH;
-		self.set (&qfields::movetype, G->AID_PLASMA_);
+		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 		// return;
 		return;
 	}
@@ -105,18 +106,18 @@ void MG_func_toss_toss (Ent self)
 	// vector max = self.maxs - '4 4 0' - self.dest2;
 	max_ = (self->maxs - glm::vec3 (4.0f, 4.0f, 0.0f)) - self->dest2;
 	// self.solid = SOLID_BBOX;
-	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// if(self.spawnflags & TOSS_NO_BOUNCE)
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::TOSS_NO_BOUNCE) != 0.0f)
 	{
 		// self.movetype = MOVETYPE_TOSS;
-		self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 		// else
 		// self.movetype = MOVETYPE_BOUNCE;
 	}
 	else
 	{
-		self.set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+		self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 		// setsize(self, min, max);
 	}
 	bi::setsize (self, min_, max_);
@@ -126,7 +127,7 @@ void MG_func_toss_toss (Ent self)
 	if (QI (QCPP_SNE (self->noise, qstr::empty)))
 	{
 		// sound (self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// self.think = MG_func_toss_think;
 	self.set (&qfields::think, G->MG_func_toss_think);
@@ -218,9 +219,9 @@ void func_toss (Ent self)
 		return;
 	}
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// setorigin (self, self.origin);
@@ -252,7 +253,7 @@ void func_toss (Ent self)
 		QSETF (self, fld::movedir_z, 148987, t0);
 	}
 	// if(self.spawnflags & TOSS_WAVE_ORIGIN)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::TOSS_WAVE_ORIGIN) != 0.0f)
 	{
 		// self.netname = TOSS_WAVE_NETNAME;
 		self.set (&qfields::netname, game::Str (G->TOSS_WAVE_NETNAME_));
@@ -289,7 +290,7 @@ void MG_func_shatter_use (Ent self)
 	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, 0.0f);
 	// self.movetype = MOVETYPE_TOSS;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// self.velocity = self.movedir;
 	self.set (&qfields::velocity, self->movedir);
 	// };
@@ -309,9 +310,9 @@ void func_shatter (Ent self)
 		return;
 	}
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setmodel (self, self.model);
 	bi::setmodel (self, self->model);
 	// setorigin (self, self.origin);

@@ -87,13 +87,13 @@ void powerupCase ()
 		float respawn;
 	};
 	const Want wants[] = {
-	    {G->FL_CLIENT_, "item_artifact_invulnerability", &qfields::invincible_time, &qfields::invincible_finished, 300.0f},
-	    {G->AID_PLASMA_, "item_artifact_invisibility", &qfields::invisible_time, &qfields::invisible_finished, 300.0f},
-	    {G->MOVETYPE_BOUNCE_, "item_artifact_super_damage", &qfields::super_time, &qfields::super_damage_finished, 60.0f},
-	    {G->QVR_HS_RIGHT_UPPER_HOLSTER_, "item_artifact_envirosuit", &qfields::rad_time, &qfields::radsuit_finished, 60.0f},
-	    {G->QVR_HS_RIGHT_UPPER_HOLSTER_, "item_artifact_lavasuit", &qfields::lavasuit_time, &qfields::lavasuit_finished, 60.0f},
-	    {G->IID_WETSUIT_, "item_artifact_wetsuit", &qfields::wetsuit_time, &qfields::wetsuit_finished, 60.0f},
-	    {G->IID_EMPATHY_SHIELDS_, "item_artifact_empathy_shields", &qfields::empathy_time, &qfields::empathy_finished, 60.0f},
+	    {8.0f, "item_artifact_invulnerability", &qfields::invincible_time, &qfields::invincible_finished, 300.0f},
+	    {7.0f, "item_artifact_invisibility", &qfields::invisible_time, &qfields::invisible_finished, 300.0f},
+	    {10.0f, "item_artifact_super_damage", &qfields::super_time, &qfields::super_damage_finished, 60.0f},
+	    {9.0f, "item_artifact_envirosuit", &qfields::rad_time, &qfields::radsuit_finished, 60.0f},
+	    {9.0f, "item_artifact_lavasuit", &qfields::lavasuit_time, &qfields::lavasuit_finished, 60.0f},
+	    {11.0f, "item_artifact_wetsuit", &qfields::wetsuit_time, &qfields::wetsuit_finished, 60.0f},
+	    {12.0f, "item_artifact_empathy_shields", &qfields::empathy_time, &qfields::empathy_finished, 60.0f},
 	};
 	const Ent item = bi::spawn ();
 	int wrong = 0;
@@ -150,15 +150,15 @@ void walkOverCase (Ent p)
 	QCPP_VM ();
 	const float savedTouch = E (p)->touchinghand;
 	const float w1 = E (p)->weapon, f1 = E (p)->weaponflags, w2 = E (p)->weapon2, f2 = E (p)->weaponflags2;
-	const Ent i1 = qc::VRGetEntWeaponInst (p, G->TRUE_);
-	const Ent i2 = qc::VRGetEntWeaponInst (p, G->cVR_OffHand);
+	const Ent i1 = qc::VRGetEntWeaponInst (p, 1.0f);
+	const Ent i2 = qc::VRGetEntWeaponInst (p, 0.0f);
 	const bool pHad = qc::VR_WeaponUtil_EntHasWeapon (p, widNailgun) != 0.0f;
 	const float ammoId = qc::WeaponIdToAmmoId (widNailgun, 0.0f);
 	const float savedAmmo = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (p, ammoId);
 
-	qc::VRGiveEntWeapon (p, G->TRUE_, widShotgun, 0.0f, 0.0f);
-	qc::VRGiveEntWeapon (p, G->cVR_OffHand, widShotgun, 0.0f, 0.0f);
-	p.set (&qfields::touchinghand, G->VR_ATT_DAGGER_); // cVR_FakeHand: the body
+	qc::VRGiveEntWeapon (p, 1.0f, widShotgun, 0.0f, 0.0f);
+	qc::VRGiveEntWeapon (p, 0.0f, widShotgun, 0.0f, 0.0f);
+	p.set (&qfields::touchinghand, 2.0f); // cVR_FakeHand: the body
 	qc::VR_WeaponUtil_EntDelWeapon (p, widNailgun);
 
 	// 1. Body overlap (walk-over) leaves a floating weapon pickup untouched (neither taken nor vanished).
@@ -179,8 +179,8 @@ void walkOverCase (Ent p)
 
 	// 3. Explicit hand grab (as force-grab / hand touch delivers) takes it into that free hand.
 	const float savedBits = p->vrbits0;
-	p.set (&qfields::touchinghand, G->TRUE_);
-	p.set (&qfields::vrbits0, float (static_cast<int> (savedBits) | static_cast<int> (G->FL_CLIENT_)));
+	p.set (&qfields::touchinghand, 1.0f);
+	p.set (&qfields::vrbits0, float (static_cast<int> (savedBits) | static_cast<int> (8.0f)));
 	{
 		const Ent oself = G->self;
 		const Ent oother = G->other;
@@ -205,8 +205,8 @@ void walkOverCase (Ent p)
 	p.set (&qfields::weaponflags, f1);
 	p.set (&qfields::weapon2, w2);
 	p.set (&qfields::weaponflags2, f2);
-	qc::VRSetEntWeaponInst (p, G->TRUE_, i1);
-	qc::VRSetEntWeaponInst (p, G->cVR_OffHand, i2);
+	qc::VRSetEntWeaponInst (p, 1.0f, i1);
+	qc::VRSetEntWeaponInst (p, 0.0f, i2);
 	p.set (&qfields::touchinghand, savedTouch);
 }
 
@@ -232,21 +232,21 @@ void flatStowCase (Ent p)
 		return;
 	}
 	const float w2 = E (p)->weapon2, f2 = E (p)->weaponflags2;
-	const Ent i2 = qc::VRGetEntWeaponInst (p, G->cVR_OffHand);
+	const Ent i2 = qc::VRGetEntWeaponInst (p, 0.0f);
 	p.set (&qfields::weapon2, 0.0f);
-	qc::VRSetEntWeaponInst (p, G->cVR_OffHand, G->world);
-	qc::VR_Carry_Start (p, G->cVR_OffHand, box);
-	const bool carried = qc::VR_Carry_Held (p, G->cVR_OffHand) == box;
+	qc::VRSetEntWeaponInst (p, 0.0f, G->world);
+	qc::VR_Carry_Start (p, 0.0f, box);
+	const bool carried = qc::VR_Carry_Held (p, 0.0f) == box;
 	const Ent oself = G->self;
 	G->self = p;
-	qc::VR_FlatHolster_Swap (qc::VR_FlatHolster_Hotspot (0.0f), G->cVR_OffHand);
+	qc::VR_FlatHolster_Swap (qc::VR_FlatHolster_Hotspot (0.0f), 0.0f);
 	G->self = oself;
-	const bool stowed = qc::VR_Carry_Held (p, G->cVR_OffHand) == G->world;
+	const bool stowed = qc::VR_Carry_Held (p, 0.0f) == G->world;
 	Con_Printf ("sysitems_test: flat stow: carried %d, stowed %d (%s)\n", carried, stowed, E (box)->classname.c_str ());
 	check (carried && stowed, "flat stow: the holster key stows the carried item (into the pack or let go there)");
 	p.set (&qfields::weapon2, w2);
 	p.set (&qfields::weaponflags2, f2);
-	qc::VRSetEntWeaponInst (p, G->cVR_OffHand, i2);
+	qc::VRSetEntWeaponInst (p, 0.0f, i2);
 }
 } // namespace
 

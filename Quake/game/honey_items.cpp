@@ -1,6 +1,7 @@
 // honey_items.cpp -- the game code of QuakeC's honey_items.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/honey.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -78,7 +79,7 @@ void itemTouch ()
 		return;
 	}
 	// item_taken = FALSE;
-	G->item_taken = G->cVR_OffHand;
+	G->item_taken = 0.0f;
 	// self.th_die();
 	QCALLD (E (G->self)->th_die);
 	// if(!item_taken)
@@ -92,25 +93,25 @@ void itemTouch ()
 	if (QI (t0))
 	{
 		// if(self.spawnflags & HONEY_SPAWNFLAG_ITEM_SECRET)
-		if ((float)((int)E (G->self)->spawnflags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+		if ((float)((int)E (G->self)->spawnflags & (int)qk::HONEY_SPAWNFLAG_ITEM_SECRET) != 0.0f)
 		{
 			// found_secrets = found_secrets + 1;
 			G->found_secrets = G->found_secrets + 1.0f;
 			// WriteByte(MSG_ALL, SVC_FOUNDSECRET);
-			qc::WriteByte (to::everyone (), G->SVC_FOUNDSECRET_);
+			qc::WriteByte (to::everyone (), qk::SVC_FOUNDSECRET);
 			// self.spawnflags = self.spawnflags - (self.spawnflags & HONEY_SPAWNFLAG_ITEM_SECRET);
-			t0 = E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::HONEY_SPAWNFLAG_ITEM_SECRET);
 			t1 = QF (QCPP_ADDRESS (G->self, fld::spawnflags, 395717));
 			QCPP_STOREP (QI (t1), QI (t0));
 			// sound(self, CHAN_ITEM, "misc/secret.wav", 1, ATTN_NORM);
-			qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::misc_secret_wav, 1.0f, G->TRUE_);
+			qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::misc_secret_wav, 1.0f, qk::ATTN_NORM);
 			// centerprint(other, self.message);
 			qc::centerprint (G->other, game::Str (QI (E (G->self)->message.bits ())));
 			// self.message = string_null;
 			game::self ().set (&qfields::message, G->string_null);
 			// if(self.classname == "item_health" && self.spawnflags & H_MEGA) // Do nothing
 			if (QCPP_SEQ (E (G->self)->classname, qstr::item_health) &&
-			    (float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_))
+			    (float)((int)E (G->self)->spawnflags & (int)qk::H_MEGA))
 			{
 				// SUB_Null();
 				qc::SUB_Null ();
@@ -128,7 +129,7 @@ void itemTouch ()
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = E (G->self)->solid == G->cVR_OffHand;
+		t1 = E (G->self)->solid == qk::SOLID_NOT;
 	}
 	if (t0 && t1)
 	{
@@ -138,7 +139,7 @@ void itemTouch ()
 		game::self ().set (&qfields::think2, G->SUB_regen);
 	}
 	// if(item_taken == ITEM_TAKEN_FIRED)
-	if (G->item_taken == G->VR_ATT_DAGGER_)
+	if (G->item_taken == qk::ITEM_TAKEN_FIRED)
 	{
 		// return; // (its pickup fired them: the horn's)
 		return;
@@ -168,7 +169,7 @@ void item_spawn (Ent self)
 	}
 	else
 	{
-		ternary = G->TRUE_;
+		ternary = qk::SOLID_TRIGGER;
 	}
 	self.set (&qfields::solid, ternary);
 	// vector lo = self.mins, hi = self.maxs;
@@ -185,10 +186,10 @@ void item_spawn (Ent self)
 	// force_retouch = 2;
 	G->force_retouch = 2.0f;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_TFOG){
-	if ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_TFOG) != 0.0f)
 	{
 		// self.spawnflags = self.spawnflags - SPAWNFLAG_TRIGGER_SPAWN_TFOG;
-		self.set (&qfields::spawnflags, self->spawnflags - G->QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_);
+		self.set (&qfields::spawnflags, self->spawnflags - qk::SPAWNFLAG_TRIGGER_SPAWN_TFOG);
 		// spawn_tfog(self.origin);
 		qc::spawn_tfog (self->origin);
 	}

@@ -1,6 +1,7 @@
 // rogue_shield.cpp -- the game code of QuakeC's rogue_shield.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/frikbot.h"
 #include "gview/rogue_shield.h"
@@ -160,7 +161,7 @@ float shield_hit (Ent targ, Ent inflictor, Ent, float damage)
 	if (E (targ)->shieldSoundTime < G->time)
 	{
 		// sound(targ, CHAN_ITEM, "shield/hit.wav", 1, ATTN_NORM);
-		qc::sound (targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::shield_hit_wav, 1.0f, G->TRUE_);
+		qc::sound (targ, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::shield_hit_wav, 1.0f, qk::ATTN_NORM);
 		// targ.shieldSoundTime = time + 0.5;
 		targ.set (&qfields::shieldSoundTime, G->time + 0.5f);
 	}

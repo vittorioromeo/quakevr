@@ -11,28 +11,9 @@ struct qgv_ad_ad_mon_dcrossbow
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[17];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[53];
-	float VR_MELEE_JUMP_; // 692
-	int _693[824];
+	int _32[1485];
 	float cvarh_vr_adknight_bolt_scale; // 1517
-	int _1518[2720];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[933];
-	float VR_SHOVE_FRICTION_; // 5172
-	int _5173[4190];
-	float ad_PARTICLE_STYLE_FLAMES; // 9363
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[8230];
-	float VR_TD_FROM_; // 17595
-	int _17596[6297];
+	int _1518[22375];
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898
@@ -41,13 +22,7 @@ struct qgv_ad_ad_mon_dcrossbow
 	int _24825[100];
 	int ad_MODEL_PROJ_BOLT1; // 24925
 	int ad_MODEL_PROJ_BOLT2; // 24926
-	int _24927[164];
-	float ad_CG_KNIGHT; // 25091
-	int _25092[38];
-	float ad_CT_MONDCROSS; // 25130
-	int _25131[92];
-	float ad_CT_PROJ_BOLT1; // 25223
-	int _25224[1152];
+	int _24927[1449];
 	int ad_GIB_SOUND_WOOD; // 26376
 	int _26377[270];
 	game::Fn ad_DCrossCheckAttack; // 26647

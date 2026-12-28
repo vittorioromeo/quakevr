@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/honey.h"
 #include "decls/vr.h"
@@ -129,7 +130,7 @@ void VR_AGL_Step (Ent self)
 	const FnFrame frame (fnum::VR_AGL_Step);
 	glm::vec3 v0, v1;
 	// VR_AM_Anim(VR_AM_A_RUN, vr_agl_i, VR_AGL_Step);
-	qc::VR_AM_Anim (self, G->cVR_OffHand, G->vr_agl_i, G->VR_AGL_Step);
+	qc::VR_AM_Anim (self, qk::VR_AM_A_RUN, G->vr_agl_i, G->VR_AGL_Step);
 	// vr_agl_i = (vr_agl_i + 1) % 8;
 	G->vr_agl_i = qc::mod (G->vr_agl_i + 1.0f, 8.0f);
 	// setorigin(self, self.origin + VR_AGL_Way(vr_agl_phase) * (VR_AGL_SPEED * 0.1));
@@ -137,7 +138,7 @@ void VR_AGL_Step (Ent self)
 	v1 = qc::VR_AGL_Way (G->vr_agl_phase) * 12.0f;
 	bi::setorigin (self, v0 + v1);
 	// self.flags = self.flags | FL_ONGROUND;
-	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_ONGROUND_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_ONGROUND));
 	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// };
@@ -207,7 +208,7 @@ void VR_AGL_Frame ()
 		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
 		// p.flags = p.flags | FL_NOTARGET;
-		QSETF (p, fld::flags, 743225, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		QSETF (p, fld::flags, 743225, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// vr_agl_kind = 0;
 		G->vr_agl_kind = 0.0f;
 		// vr_agl_prey = spawn();
@@ -246,7 +247,7 @@ void VR_AGL_Frame ()
 		// vr_agl_phase = 0;
 		G->vr_agl_phase = 0.0f;
 		// vr_agl_shot = FALSE;
-		G->vr_agl_shot = G->cVR_OffHand;
+		G->vr_agl_shot = 0.0f;
 		// vr_agl_t0 = time;
 		G->vr_agl_t0 = G->time;
 		// vr_agl_n = 0;
@@ -279,12 +280,12 @@ void VR_AGL_Frame ()
 	if (t0 && (!G->vr_agl_shot))
 	{
 		// vr_agl_shot = TRUE; // (its side at its place, as it crosses it)
-		G->vr_agl_shot = G->TRUE_;
+		G->vr_agl_shot = 1.0f;
 		// localcmd("screenshot\n");
 		bi::localcmd (qstr::screenshot_nl);
 	}
 	// if(t >= VR_AGL_SETTLE)
-	if (t >= G->cVR_Forcegrab_AfterFoe)
+	if (t >= qk::VR_AGL_SETTLE)
 	{
 		// vector rel = weapondrawnpose(g, 0, 29);
 		rel = bi::weapondrawnpose (Ent (g_), 0.0f, 29.0f);
@@ -306,7 +307,7 @@ void VR_AGL_Frame ()
 		}
 		// if(t < VR_AGL_PHASE_SECS)
 	}
-	if (t < G->VR_AGL_PHASE_SECS_)
+	if (t < qk::VR_AGL_PHASE_SECS)
 	{
 		// return;
 		QCPP_LEAVE ();
@@ -389,7 +390,7 @@ void VR_AGL_Frame ()
 	}
 	G->vr_agl_phase = G->vr_agl_phase + 1.0f;
 	// vr_agl_shot = FALSE;
-	G->vr_agl_shot = G->cVR_OffHand;
+	G->vr_agl_shot = 0.0f;
 	// vr_agl_t0 = time;
 	G->vr_agl_t0 = G->time;
 	// vr_agl_n = 0;
@@ -399,7 +400,7 @@ void VR_AGL_Frame ()
 	// vr_agl_jump = 0;
 	G->vr_agl_jump = 0.0f;
 	// if(vr_agl_phase < VR_AGL_PHASES)
-	if (G->vr_agl_phase < G->AID_LAVA_NAILS_)
+	if (G->vr_agl_phase < qk::VR_AGL_PHASES)
 	{
 		// setorigin(g, vr_agl_home - VR_AGL_Way(vr_agl_phase) * (VR_AGL_SPEED * VR_AGL_PHASE_SECS * 0.5));
 		v0 = qc::VR_AGL_Way (G->vr_agl_phase) * 96.0f;
@@ -413,7 +414,7 @@ void VR_AGL_Frame ()
 	// vr_agl_kind = vr_agl_kind + 1;
 	G->vr_agl_kind = G->vr_agl_kind + 1.0f;
 	// if(vr_agl_kind < VR_AM_COUNT)
-	if (G->vr_agl_kind < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (G->vr_agl_kind < qk::VR_AM_COUNT)
 	{
 		// VR_AGL_Spawn();
 		qc::VR_AGL_Spawn ();

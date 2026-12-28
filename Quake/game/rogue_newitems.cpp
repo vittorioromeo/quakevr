@@ -1,6 +1,7 @@
 // rogue_newitems.cpp -- the game code of QuakeC's rogue_newitems.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/frikbot.h"
 #include "decls/items.h"
@@ -86,7 +87,7 @@ void newitems_touch (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::item_sphere))
 	{
 		// if(VR_ItemUtil_EntHasItem(other, IID_V_SPHERE))
-		t0 = QI (qc::VR_ItemUtil_EntHasItem (G->other, G->IID_V_SPHERE_) != 0.0f);
+		t0 = QI (qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_V_SPHERE) != 0.0f);
 		if (t0)
 		{
 			// return;
@@ -94,7 +95,7 @@ void newitems_touch (Ent self)
 		}
 		// item_taken = TRUE; // (itemTouch fires its targets: Rogue's own call here fired them a second time)
 	}
-	G->item_taken = G->TRUE_;
+	G->item_taken = 1.0f;
 	// sprint(other, "You got the ");
 	qc::sprint (G->other, qstr::you_got_the);
 	// sprint(other, self.netname);
@@ -134,7 +135,7 @@ void newitems_touch (Ent self)
 			// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		}
 	}
-	qc::sound (G->other, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (G->other, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// self.solid = SOLID_NOT;
@@ -173,7 +174,7 @@ void newitems_touch (Ent self)
 	if (QCPP_SEQ (self->classname, qstr::item_sphere))
 	{
 		// VR_ItemUtil_EntAddItem(other, IID_V_SPHERE);
-		qc::VR_ItemUtil_EntAddItem (G->other, G->IID_V_SPHERE_);
+		qc::VR_ItemUtil_EntAddItem (G->other, qk::IID_V_SPHERE);
 		// sphere_spawn();
 		qc::sphere_spawn (self);
 	}
@@ -219,7 +220,7 @@ void item_powerup_shield (Ent self)
 	// self.netname = "Power Shield";
 	self.set (&qfields::netname, qstr::power_shield);
 	// self.vr_itemId = IID_SHIELD;
-	self.set (&qfields::vr_itemId, G->IID_SHIELD_);
+	self.set (&qfields::vr_itemId, qk::IID_SHIELD);
 	// setsize(self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// StartItem();
@@ -264,7 +265,7 @@ void item_powerup_belt (Ent self)
 	// self.netname = "Anti-Grav Belt";
 	self.set (&qfields::netname, qstr::anti_grav_belt);
 	// self.vr_itemId = IID_ANTIGRAV;
-	self.set (&qfields::vr_itemId, G->IID_ANTIGRAV_);
+	self.set (&qfields::vr_itemId, qk::IID_ANTIGRAV);
 	// setsize(self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// StartItem();

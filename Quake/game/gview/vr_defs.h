@@ -7,8 +7,6 @@
 
 struct qgv_vr_defs
 {
-	int _0[622];
-	float FL_MONSTER_; // 622
 };
 
 #endif

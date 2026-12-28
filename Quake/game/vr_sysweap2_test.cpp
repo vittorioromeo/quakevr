@@ -13,6 +13,7 @@
 // Ends on its verdict line ("sysweap2: N passed, M failed"). Written on game_ent.h. A test file: built only with the tests
 // (QVR_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_reload.h"
 #include "decls/vr_carry.h"
@@ -42,7 +43,7 @@ constexpr float pullBack = 24.0f; // units a gripping hand draws back from the g
 int noMag () // QVR_WPNFLAG_NOMAG
 {
 	QCPP_VM ();
-	return (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
+	return 16;
 }
 
 void check (bool ok, const char* what)
@@ -220,7 +221,7 @@ void pull (const Ent p)
 	p.set (&qfields::handpos, base);
 	p.set (&qfields::mainhand_lastreleasetime, G->time - 1.0f);
 	p.set (&qfields::mainhand_lastgrabtime, G->time);
-	p.set (&qfields::vrbits0, (float)((int)p->vrbits0 | (int)G->FL_CLIENT_)); // (the main hand gripping)
+	p.set (&qfields::vrbits0, (float)((int)p->vrbits0 | (int)qk::QVR_VRBITS0_MAINHAND_GRABBING)); // (the main hand gripping)
 	const bool started = qc::reloadFreePullFrame (handMain);
 	const bool gripped = ((int)p->vr_mag_pull & 2) != 0;
 	const glm::vec3 out = -qbi::normalize (box[1]);

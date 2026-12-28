@@ -19,17 +19,7 @@ struct qgv_vr_impulse_test
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
 	glm::vec3 trace_plane_normal; // 74
-	int _77[539];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[13];
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[123];
+	int _77[685];
 	int ITEM_NAME_ARMOR1_; // 762
 	int ITEM_NAME_ARMOR2_; // 763
 	int ITEM_NAME_ARMORINV_; // 764
@@ -57,9 +47,7 @@ struct qgv_vr_impulse_test
 	game::Fn SUB_Remove; // 5516
 	int _5517[859];
 	game::Fn VR_Carry_Handtouch; // 6376
-	int _6377[1823];
-	float VR_LOB_SPEED_; // 8200
-	int _8201[4227];
+	int _6377[6051];
 	float vr_test_armor_kind; // 12428
 	float vr_test_held_kind; // 12429
 	game::Ent vr_test_armor_last; // 12430

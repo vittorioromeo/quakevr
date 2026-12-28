@@ -12,11 +12,7 @@ struct qgv_vr_aimcone_test
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	int _617[5];
-	float FL_MONSTER_; // 622
-	int _623[1828];
+	int _32[2419];
 	float cvarh_vr_enemy_aim_angle; // 2451
 	float cvarh_vr_enemy_aim_cone; // 2452
 	float cvarh_vr_enemy_aim_debug; // 2453

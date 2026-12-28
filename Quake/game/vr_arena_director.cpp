@@ -1,6 +1,7 @@
 // vr_arena_director.cpp -- the game code of QuakeC's vr_arena_director.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_arena.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
@@ -121,7 +122,7 @@ void VR_ARENA_DirStart ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->IID_PLASMA_GUN_))
+		if (!(i < qk::AR_GUN_N))
 			break;
 		// if(i == 17) { bit = 1; }
 		if (i == 17.0f)
@@ -265,9 +266,9 @@ void VR_ARENA_DirPlan (float xWave)
 		if (!((i < n) && (G->ar_plan_n < 40.0f)))
 			break;
 		// float kind = arenadirget(0, i, AR_DF_KIND);
-		kind = bi::arenadirget (0.0f, i, G->cVR_OffHand);
+		kind = bi::arenadirget (0.0f, i, qk::AR_DF_KIND);
 		// float row = arenadirget(0, i, AR_DF_ROW);
-		row = bi::arenadirget (0.0f, i, G->TRUE_);
+		row = bi::arenadirget (0.0f, i, qk::AR_DF_ROW);
 		// float gun = 0;
 		gun = 0.0f;
 		// if(row >= 0) { gun = VR_ARENA_GunDeal(row); }
@@ -278,14 +279,14 @@ void VR_ARENA_DirPlan (float xWave)
 		}
 		else if (row == -1.0f)
 		{
-			gun = G->MGH_HORDE_SQUAD_CAT_ERROR_;
+			gun = -1.0f;
 		}
 		// float j = ar_plan_n;
 		j = G->ar_plan_n;
 		// VR_ARENA_PlanAdd(kind, gun, arenadirget(0, i, AR_DF_BOSS));
-		qc::VR_ARENA_PlanAdd (kind, gun, bi::arenadirget (0.0f, i, G->QVR_HS_RIGHT_HIP_HOLSTER_));
+		qc::VR_ARENA_PlanAdd (kind, gun, bi::arenadirget (0.0f, i, qk::AR_DF_BOSS));
 		// float row2 = arenadirget(0, i, AR_DF_ROW2);
-		row2 = bi::arenadirget (0.0f, i, G->VR_ATT_DAGGER_);
+		row2 = bi::arenadirget (0.0f, i, qk::AR_DF_ROW2);
 		// float am = VR_ARENA_ArmedRow(kind);
 		am = qc::VR_ARENA_ArmedRow (kind);
 		// if(row2 >= 0 && gun > 0 && am >= 0)
@@ -316,14 +317,13 @@ void VR_ARENA_DirPlan (float xWave)
 			// ar_plan_armour[j] = arm;
 			game::ref (G->ar_plan_armour, j) = arm;
 			// ar_plan_amask[j] = VR_ARENA_DirMask(arenadirget(0, i, AR_DF_PLATES));
-			game::ref (G->ar_plan_amask,
-			           j) = qc::VR_ARENA_DirMask (bi::arenadirget (0.0f, i, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+			game::ref (G->ar_plan_amask, j) = qc::VR_ARENA_DirMask (bi::arenadirget (0.0f, i, qk::AR_DF_PLATES));
 		}
 		// }
 		i = i + 1.0f;
 	}
 	// ar_dir_threat = max(1, arenadirget(1, 0, AR_DW_SPENT));
-	G->ar_dir_threat = qbi::max_ (1.0f, bi::arenadirget (1.0f, 0.0f, G->VR_ATT_DAGGER_));
+	G->ar_dir_threat = qbi::max_ (1.0f, bi::arenadirget (1.0f, 0.0f, qk::AR_DW_SPENT));
 	// }
 }
 
@@ -418,10 +418,10 @@ float VR_ARENA_DirStretch ()
 	t0 = qc::VR_ARENA_DirThreatUp ();
 	share = t0 / qbi::max_ (1.0f, G->ar_dir_threat);
 	// float s = 1 + arenadirget(1, 0, AR_DW_STRETCH) * share;
-	t0 = bi::arenadirget (1.0f, 0.0f, G->AID_PLASMA_) * share;
+	t0 = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_STRETCH) * share;
 	s = 1.0f + t0;
 	// if(share > arenadirget(1, 0, AR_DW_SOFT)) { s = s * 2; }
-	t0 = share > bi::arenadirget (1.0f, 0.0f, G->FL_CLIENT_);
+	t0 = share > bi::arenadirget (1.0f, 0.0f, qk::AR_DW_SOFT);
 	if (QI (t0))
 	{
 		s = s * 2.0f;
@@ -439,14 +439,14 @@ void VR_ARENA_DirGroupDone (float xN)
 	// ar_dir_last = time;
 	G->ar_dir_last = G->time;
 	// ar_dir_gap = VR_ARENA_SkillTime(arenadirget(1, 0, AR_DW_GAP), AR_TICK) * (0.8 + 0.4 * VR_ARENA_Rand()) *
-	F (OFS_PARM0) = bi::arenadirget (1.0f, 0.0f, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	F (OFS_PARM1) = G->cVR_Forcegrab_AfterFoe;
+	F (OFS_PARM0) = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_GAP);
+	F (OFS_PARM1) = qk::AR_TICK;
 	QCPP_CALL (695390, 2, qct::VR_ARENA_SkillTime);
 	t0 = F (OFS_RETURN);
 	t1 = 0.400000006f * qc::VR_ARENA_Rand ();
 	t0 = t0 * (0.800000012f + t1);
 	// max(1, ar_dir_group_cost / max(1, arenadirget(1, 0, AR_DW_GAPREF)));
-	bi::arenadirget (1.0f, 0.0f, G->VR_GRAB_AMMO_POUCH_);
+	bi::arenadirget (1.0f, 0.0f, qk::AR_DW_GAPREF);
 	G->ar_dir_gap = t0 * qbi::max_ (1.0f, G->ar_dir_group_cost / qbi::max_ (1.0f, F (OFS_RETURN)));
 	// ar_dir_group_cost = 0;
 	G->ar_dir_group_cost = 0.0f;
@@ -474,14 +474,14 @@ float VR_ARENA_DirSector (glm::vec3 xAt)
 	// if(!ar_dir_spread) { return TRUE; }
 	if (!QI (G->ar_dir_spread))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// (the group's own target)
 	p = qc::VR_ARENA_Target ().ofs ();
 	// if(p == world) { return TRUE; }
 	if (p == G->world.ofs ())
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// float yaw = anglemod(vectoyaw(xAt - p.origin) - p.v_angle_y + 30);
 	yaw = bi::anglemod ((bi::vectoyaw (xAt - E (p)->origin) - E (p)->v_angle.y) + 30.0f);
@@ -517,7 +517,7 @@ float VR_ARENA_DirSector (glm::vec3 xAt)
 	// ar_dir_sectors = ar_dir_sectors | bit;
 	G->ar_dir_sectors = (float)((int)G->ar_dir_sectors | (int)bit);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_arena_director.qc:242
@@ -533,7 +533,7 @@ float VR_ARENA_DirSameGroup (float i, float xBoss, float xSurge)
 		return t0;
 	}
 	// return arenadirget(0, i, AR_DF_SURGE) == xSurge;
-	t0 = bi::arenadirget (0.0f, i, G->AID_PLASMA_) == xSurge;
+	t0 = bi::arenadirget (0.0f, i, qk::AR_DF_SURGE) == xSurge;
 	return t0;
 }
 
@@ -557,7 +557,7 @@ float VR_ARENA_DirCadence (float xAlive)
 	// float boss = (ar_plan_boss[i] > 0);
 	boss = game::at (G->ar_plan_boss, i) > 0.0f;
 	// float surge = arenadirget(0, i, AR_DF_SURGE);
-	surge = bi::arenadirget (0.0f, i, G->AID_PLASMA_);
+	surge = bi::arenadirget (0.0f, i, qk::AR_DF_SURGE);
 	// float n = 0;
 	n = 0.0f;
 	// if(ar_dir_warn_at > 0)
@@ -576,7 +576,7 @@ float VR_ARENA_DirCadence (float xAlive)
 		t0 = boss == 0.0f;
 		if (QI (t0))
 		{
-			t1 = bi::arenadirget (1.0f, 0.0f, G->VR_GRAB_GRENADE_POUCH_) != 0.0f;
+			t1 = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_AMBUSH) != 0.0f;
 		}
 		G->ar_dir_ambush = t0 && t1;
 		// while(ar_plan_left > 0 && xAlive < cap)
@@ -600,7 +600,7 @@ float VR_ARENA_DirCadence (float xAlive)
 				break;
 			}
 			// ar_dir_group_cost = ar_dir_group_cost + arenadirget(0, i, AR_DF_COST);
-			bi::arenadirget (0.0f, i, G->FL_CLIENT_);
+			bi::arenadirget (0.0f, i, qk::AR_DF_COST);
 			G->ar_dir_group_cost = G->ar_dir_group_cost + F (OFS_RETURN);
 			// xAlive = xAlive + 1;
 			xAlive = xAlive + 1.0f;
@@ -628,7 +628,7 @@ float VR_ARENA_DirCadence (float xAlive)
 		if (t0 && F (OFS_RETURN))
 		{
 			// ar_dir_warn_at = time + AR_TICK; // (the rest of it a beat later: the cap, a place not free)
-			G->ar_dir_warn_at = G->time + G->cVR_Forcegrab_AfterFoe;
+			G->ar_dir_warn_at = G->time + qk::AR_TICK;
 		}
 		// if(n > 0) { VR_ARENA_DirGroupDone(n); }
 		if (n > 0.0f)
@@ -652,7 +652,7 @@ float VR_ARENA_DirCadence (float xAlive)
 		// if(!boss) { warn = arenadirget(1, 0, AR_DW_WARN); }
 		if (!QI (boss))
 		{
-			warn = bi::arenadirget (1.0f, 0.0f, G->IID_HORN_OF_CONJURING_);
+			warn = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_WARN);
 		}
 		// if(boss) { VR_ARENA_ShowAll(sprintf("A BOSS IS COMING\n\n%s\n", VR_ARENA_BossName(ar_wave)), AR_BOSS_WARN); }
 		if (boss != 0.0f)
@@ -666,7 +666,7 @@ float VR_ARENA_DirCadence (float xAlive)
 		}
 		else
 		{
-			ambush = bi::arenadirget (1.0f, 0.0f, G->VR_GRAB_GRENADE_POUCH_) != 0.0f;
+			ambush = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_AMBUSH) != 0.0f;
 			// string say = "SURGE!\n\nthey come from all sides\n";
 			say = qstr::surge_nl_nl_they_come_from.id ();
 			// if(ambush) { say = "AMBUSH!\n\nbehind you\n"; } (vr_arena_coop.cpp: behind whom)
@@ -687,24 +687,24 @@ float VR_ARENA_DirCadence (float xAlive)
 				frame.loop ();
 				if (!p)
 					break;
-				qc::sound_pitch (Ent (p), G->cVR_OffHand, game::Str (G->AR_BEEP_GO_), 1.0f, G->cVR_OffHand, 60.0f);
+				qc::sound_pitch (Ent (p), qk::CHAN_AUTO, game::Str (G->AR_BEEP_GO_), 1.0f, qk::ATTN_NONE, 60.0f);
 				p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 			}
 			// ar_dir_warn_at = time + max(AR_TICK, warn);
 		}
-		G->ar_dir_warn_at = G->time + qbi::max_ (G->cVR_Forcegrab_AfterFoe, warn);
+		G->ar_dir_warn_at = G->time + qbi::max_ (qk::AR_TICK, warn);
 		// return xAlive;
 		return xAlive;
 	}
 	// float gmin = arenadirget(1, 0, AR_DW_GMIN);
-	gmin = bi::arenadirget (1.0f, 0.0f, G->AID_LAVA_NAILS_);
+	gmin = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_GMIN);
 	// float g = gmin + floor(VR_ARENA_Rand() * (arenadirget(1, 0, AR_DW_GMAX) - gmin + 1));
 	F (OFS_RETURN) = qc::VR_ARENA_Rand ();
 	t0 = F (OFS_RETURN);
-	t1 = bi::arenadirget (1.0f, 0.0f, G->QVR_HS_RIGHT_HIP_HOLSTER_) - gmin;
+	t1 = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_GMAX) - gmin;
 	g_ = gmin + qbi::floor (t0 * (t1 + 1.0f));
 	// ar_dir_spread = ((arenadirget(1, 0, AR_DW_SPREAD) != 0) && (g > 1));
-	t0 = bi::arenadirget (1.0f, 0.0f, G->QVR_HS_RIGHT_UPPER_HOLSTER_) != 0.0f;
+	t0 = bi::arenadirget (1.0f, 0.0f, qk::AR_DW_SPREAD) != 0.0f;
 	G->ar_dir_spread = t0 && (g_ > 1.0f);
 	// while(n < g && ar_plan_left > 0 && xAlive < cap)
 	for (;;)
@@ -720,7 +720,7 @@ float VR_ARENA_DirCadence (float xAlive)
 		t1 = t0 != 0.0f;
 		if (!QI (t1))
 		{
-			t1 = bi::arenadirget (0.0f, i, G->AID_PLASMA_) > 0.0f;
+			t1 = bi::arenadirget (0.0f, i, qk::AR_DF_SURGE) > 0.0f;
 		}
 		if (t0 || t1)
 		{
@@ -733,7 +733,7 @@ float VR_ARENA_DirCadence (float xAlive)
 			break;
 		}
 		// ar_dir_group_cost = ar_dir_group_cost + arenadirget(0, i, AR_DF_COST);
-		bi::arenadirget (0.0f, i, G->FL_CLIENT_);
+		bi::arenadirget (0.0f, i, qk::AR_DF_COST);
 		G->ar_dir_group_cost = G->ar_dir_group_cost + F (OFS_RETURN);
 		// xAlive = xAlive + 1;
 		xAlive = xAlive + 1.0f;
@@ -767,12 +767,12 @@ float VR_ARENA_DirWorth (Ent xFoe)
 	if (QI (t0))
 	{
 		t1 = G->time - E (xFoe)->ar_born;
-		t1 = t1 <= bi::arenadirget (1.0f, 0.0f, G->IID_WETSUIT_);
+		t1 = t1 <= bi::arenadirget (1.0f, 0.0f, qk::AR_DW_QTIME);
 	}
 	if (t0 && t1)
 	{
 		// float more = VR_ARENA_SkillWhole(worth * arenadirget(1, 0, AR_DW_QPAY));
-		more = qc::VR_ARENA_SkillWhole (worth * bi::arenadirget (1.0f, 0.0f, G->IID_EMPATHY_SHIELDS_));
+		more = qc::VR_ARENA_SkillWhole (worth * bi::arenadirget (1.0f, 0.0f, qk::AR_DW_QPAY));
 		// ar_dir_quick = ar_dir_quick + 1;
 		G->ar_dir_quick = G->ar_dir_quick + 1.0f;
 		// ar_dir_quick_pts = ar_dir_quick_pts + more;

@@ -1,6 +1,7 @@
 // vr_flatdualreload.cpp -- the game code of QuakeC's vr_flatdualreload.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/vr_carry.h"
@@ -170,7 +171,7 @@ float VR_FlatDual_Hs (Ent self, float xHand)
 	const FnFrame frame (fnum::VR_FlatDual_Hs);
 	float ternary;
 	// float(float xHand) VR_FlatDual_Hs = { return xHand == cVR_MainHand ? self.vr_fdrl_hs1 : self.vr_fdrl_hs0; };
-	if (xHand == G->TRUE_)
+	if (xHand == qk::cVR_MainHand)
 	{
 		ternary = self->vr_fdrl_hs1;
 		return ternary;
@@ -186,7 +187,7 @@ float VR_FlatDual_Wid (Ent self, float xHand)
 	const FnFrame frame (fnum::VR_FlatDual_Wid);
 	float ternary;
 	// float(float xHand) VR_FlatDual_Wid = { return xHand == cVR_MainHand ? self.vr_fdrl_wid1 : self.vr_fdrl_wid0; };
-	if (xHand == G->TRUE_)
+	if (xHand == qk::cVR_MainHand)
 	{
 		ternary = self->vr_fdrl_wid1;
 		return ternary;
@@ -202,7 +203,7 @@ Ent VR_FlatDual_Inst (Ent self, float xHand)
 	const FnFrame frame (fnum::VR_FlatDual_Inst);
 	int ternary;
 	// entity(float xHand) VR_FlatDual_Inst = { return xHand == cVR_MainHand ? self.vr_fdrl_inst1 : self.vr_fdrl_inst0; };
-	if (xHand == G->TRUE_)
+	if (xHand == qk::cVR_MainHand)
 	{
 		ternary = self->vr_fdrl_inst1.ofs ();
 		return Ent (ternary);
@@ -218,7 +219,7 @@ float VR_FlatDual_Need (Ent self, float xHand)
 	const FnFrame frame (fnum::VR_FlatDual_Need);
 	float ternary;
 	// float(float xHand) VR_FlatDual_Need = { return xHand == cVR_MainHand ? self.vr_fdrl_need1 : self.vr_fdrl_need0; };
-	if (xHand == G->TRUE_)
+	if (xHand == qk::cVR_MainHand)
 	{
 		ternary = self->vr_fdrl_need1;
 		return ternary;
@@ -233,7 +234,7 @@ void VR_FlatDual_SetHs (Ent self, float xHand, float xHs)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FlatDual_SetHs);
 	// if(xHand == cVR_MainHand) { self.vr_fdrl_hs1 = xHs; } else { self.vr_fdrl_hs0 = xHs; }
-	if (xHand == G->TRUE_)
+	if (xHand == qk::cVR_MainHand)
 	{
 		self.set (&qfields::vr_fdrl_hs1, xHs);
 		// };
@@ -252,10 +253,10 @@ float VR_FlatDual_HoldsOwn (Ent self, float xHand)
 	float t10 = F (77510); // (read before written on a path: the VM's slot)
 	float t4, t11;
 	// return !VRIsHandWeaponless(self, xHand) && VRGetEntWeapon(self, xHand) == VR_FlatDual_Wid(xHand) &&
-	t4 = !(((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 0.0f);
+	t4 = !(((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == 0.0f);
 	if (QI (t4))
 	{
-		t11 = (self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand));
+		t11 = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
 		t10 = t11 == qc::VR_FlatDual_Wid (self, xHand);
 	}
 	t4 = t4 && t10;
@@ -303,7 +304,7 @@ float VR_FlatDual_HandFree (Ent self, float xHand)
 	const FnFrame frame (fnum::VR_FlatDual_HandFree);
 	float t4, t6;
 	// return VRIsHandWeaponless(self, xHand) && VR_Carry_Held(self, xHand) == world && VR_HandGrenade_PouchHandEmpty(self, xHand);
-	t6 = ((self->weapon * (xHand != G->cVR_OffHand)) + (self->weapon2 * (xHand == G->cVR_OffHand))) == 0.0f;
+	t6 = ((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == 0.0f;
 	t4 = t6 != 0.0f;
 	if (QI (t4))
 	{
@@ -356,16 +357,16 @@ float VR_FlatDual_Total (Ent self)
 	// float a1 = WeaponIdToAmmoId(self.vr_fdrl_wid1, 0);
 	a1 = qc::WeaponIdToAmmoId (self->vr_fdrl_wid1, 0.0f);
 	// float n = VR_FlatDual_ClipOf(cVR_OffHand) + VR_FlatDual_ClipOf(cVR_MainHand);
-	t0 = qc::VR_FlatDual_ClipOf (self, G->cVR_OffHand);
-	n = t0 + qc::VR_FlatDual_ClipOf (self, G->TRUE_);
+	t0 = qc::VR_FlatDual_ClipOf (self, qk::cVR_OffHand);
+	n = t0 + qc::VR_FlatDual_ClipOf (self, qk::cVR_MainHand);
 	// if(a1 != AID_NONE)
-	if (a1 != G->cVR_OffHand)
+	if (a1 != qk::AID_NONE)
 	{
 		// n += VR_AmmoUtil_GetAmmoCountByAmmoId(self, a1);
 		n = n + qc::VR_AmmoUtil_GetAmmoCountByAmmoId (self, a1);
 	}
 	// if(a0 != AID_NONE && a0 != a1)
-	if ((a0 != G->cVR_OffHand) && (a0 != a1))
+	if ((a0 != qk::AID_NONE) && (a0 != a1))
 	{
 		// n += VR_AmmoUtil_GetAmmoCountByAmmoId(self, a0);
 		n = n + qc::VR_AmmoUtil_GetAmmoCountByAmmoId (self, a0);
@@ -397,7 +398,7 @@ void VR_FlatDual_SendBits (Ent self)
 		bits = bits + (256.0f + t0);
 	}
 	// self.vr_flatrl = self.vr_flatrl - (self.vr_flatrl & VR_FDRL_BITS) + bits;
-	t0 = (self->vr_flatrl - (float)((int)self->vr_flatrl & (int)G->VR_FDRL_BITS_)) + bits;
+	t0 = (self->vr_flatrl - (float)((int)self->vr_flatrl & (int)qk::VR_FDRL_BITS)) + bits;
 	self.set (&qfields::vr_flatrl, t0);
 	// };
 }
@@ -449,12 +450,12 @@ Str VR_FlatDual_Where (Ent self, float xHand)
 		}
 		else
 		{
-			o = (G->cVR_OffHand * (xHand != G->cVR_OffHand)) + (xHand == G->cVR_OffHand);
+			o = (0.0f * (xHand != qk::cVR_OffHand)) + (xHand == qk::cVR_OffHand);
 			// if(!VRIsHandWeaponless(self, o) && VRGetEntWeapon(self, o) == VR_FlatDual_Wid(xHand) &&
-			t6 = !(((self->weapon * (o != G->cVR_OffHand)) + (self->weapon2 * (o == G->cVR_OffHand))) == 0.0f);
+			t6 = !(((self->weapon * (o != 0.0f)) + (self->weapon2 * (o == 0.0f))) == 0.0f);
 			if (QI (t6))
 			{
-				t13 = (self->weapon * (o != G->cVR_OffHand)) + (self->weapon2 * (o == G->cVR_OffHand));
+				t13 = (self->weapon * (o != 0.0f)) + (self->weapon2 * (o == 0.0f));
 				t12 = t13 == qc::VR_FlatDual_Wid (self, xHand);
 			}
 			t6 = t6 && t12;
@@ -489,8 +490,8 @@ void VR_FlatDual_End (Ent self, Str xWhy)
 	// dprint(sprintf("flat dual reload: end (%s; %.2f s in all): %s; %s; rounds %g of %g", xWhy, time - self.vr_fdrl_t0,
 	t0 = G->time - self->vr_fdrl_t0;
 	// VR_FlatDual_Where(cVR_MainHand), VR_FlatDual_Where(cVR_OffHand), VR_FlatDual_Total(), self.vr_fdrl_total));
-	t1 = qc::VR_FlatDual_Where (self, G->TRUE_).bits ();
-	t2 = qc::VR_FlatDual_Where (self, G->cVR_OffHand).bits ();
+	t1 = qc::VR_FlatDual_Where (self, qk::cVR_MainHand).bits ();
+	t2 = qc::VR_FlatDual_Where (self, qk::cVR_OffHand).bits ();
 	F (OFS_RETURN) = qc::VR_FlatDual_Total (self);
 	bi::dprint (bi::sprintf (qstr::flat_dual_reload_end_s_2f, xWhy, t0, t1, t2, F (OFS_RETURN), self->vr_fdrl_total));
 	// vr_fdrl_ends));
@@ -528,7 +529,7 @@ void VR_FlatDual_Clear (Ent self)
 	self.set (&qfields::vr_fdrl_hs1, 0.0f);
 	self.set (&qfields::vr_fdrl_hs0, 0.0f);
 	// self.vr_flatrl = self.vr_flatrl - (self.vr_flatrl & VR_FDRL_BITS);
-	t0 = self->vr_flatrl - (float)((int)self->vr_flatrl & (int)G->VR_FDRL_BITS_);
+	t0 = self->vr_flatrl - (float)((int)self->vr_flatrl & (int)qk::VR_FDRL_BITS);
 	self.set (&qfields::vr_flatrl, t0);
 	// };
 }
@@ -550,8 +551,8 @@ void VR_FlatDual_Die ()
 	// VR_FlatReload_ProcCancelAll("dual reload: death");
 	qc::VR_FlatReload_ProcCancelAll (qstr::dual_reload_death);
 	// dprint(sprintf("flat dual reload: dropped (death): %s; %s\n", VR_FlatDual_Where(cVR_MainHand), VR_FlatDual_Where(cVR_OffHand)));
-	t0 = qc::VR_FlatDual_Where (self, G->TRUE_).bits ();
-	I (OFS_RETURN) = qc::VR_FlatDual_Where (self, G->cVR_OffHand).id ();
+	t0 = qc::VR_FlatDual_Where (self, qk::cVR_MainHand).bits ();
+	I (OFS_RETURN) = qc::VR_FlatDual_Where (self, qk::cVR_OffHand).id ();
 	bi::dprint (bi::sprintf (qstr::flat_dual_reload_dropped_death_s, t0, F (OFS_RETURN)));
 	// self.vr_fdrl_step = 0; // (said above)
 	self.set (&qfields::vr_fdrl_step, 0.0f);
@@ -589,7 +590,7 @@ float VR_FlatDual_Put (float xHand)
 	// VR_FlatReload_EjectNow(xHand, "dual reload: holstered");
 	qc::VR_FlatReload_EjectNow (xHand, qstr::dual_reload_holstered);
 	// VR_FlatReload_RvEjectFrame(xHand, TRUE);
-	qc::VR_FlatReload_RvEjectFrame (xHand, G->TRUE_);
+	qc::VR_FlatReload_RvEjectFrame (xHand, 1.0f);
 	// VR_FlatReload_ProcCloseHand(xHand, "dual reload: holstered");
 	qc::VR_FlatReload_ProcCloseHand (xHand, qstr::dual_reload_holstered);
 	// VRHandStopFiring(self, xHand);
@@ -603,7 +604,7 @@ float VR_FlatDual_Put (float xHand)
 	// time - self.vr_fdrl_at));
 	bi::dprint (bi::sprintf (qstr::flat_dual_reload_s_hand_put, F (OFS_RETURN), hs - 1.0f, G->time - self->vr_fdrl_at));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_flatdualreload.qc:251
@@ -637,7 +638,7 @@ float VR_FlatDual_Draw (float xHand)
 	F (OFS_RETURN) = qc::VR_ClipSizeIn (G->self, xHand);
 	bi::dprint (bi::sprintf (qstr::flat_dual_reload_s_hand_drew, t0, t1, t2, t3, F (OFS_RETURN)));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_flatdualreload.qc:268
@@ -672,7 +673,7 @@ float VR_FlatDual_Load (Ent self, float xHand)
 	// VR_FlatReload_ProcStart(xHand, "dual reload");
 	qc::VR_FlatReload_ProcStart (self, xHand, qstr::dual_reload);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_flatdualreload.qc:297
@@ -731,7 +732,7 @@ void VR_FlatDual_Interrupt (Str xWhy)
 		return;
 	}
 	// VR_FlatDual_Step(VR_FDRL_RESTORE, trip);
-	qc::VR_FlatDual_Step (self, G->QVR_HS_RIGHT_UPPER_HOLSTER_, trip);
+	qc::VR_FlatDual_Step (self, qk::VR_FDRL_RESTORE, trip);
 	// };
 }
 
@@ -751,7 +752,7 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 	if (QI (t0))
 	{
 		// return TRUE; // (it drives the reloads itself)
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(!VR_FlatPlay(self) || !self.ishuman || self.health <= 0 || !cvar_hget(cvarh_vr_flat_dual_reload) ||
 	t0 = !qc::VR_FlatPlay (self);
@@ -793,11 +794,11 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 		if (!(h < 2.0f))
 			break;
 		// if(VRIsHandWeaponless(self, h) || (VRGetEntWeaponFlags(self, h) & QVR_WPNFLAG_FOREGRIP_CARRIED) ||
-		t7 = ((self->weapon * (h != G->cVR_OffHand)) + (self->weapon2 * (h == G->cVR_OffHand))) == 0.0f;
+		t7 = ((self->weapon * (h != qk::cVR_OffHand)) + (self->weapon2 * (h == qk::cVR_OffHand))) == 0.0f;
 		if (!(t7 != 0.0f))
 		{
-			t10 = (float)((int)((self->weaponflags * (h != G->cVR_OffHand)) + (self->weaponflags2 * (h == G->cVR_OffHand))) &
-			              (int)G->VR_ATT_DAGGER_);
+			t10 = (float)((int)((self->weaponflags * (h != qk::cVR_OffHand)) + (self->weaponflags2 * (h == qk::cVR_OffHand))) &
+			              (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED);
 		}
 		t7 = t7 || t10;
 		if (!QI (t7))
@@ -827,9 +828,9 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 		h = h + 1.0f;
 	}
 	// float needM = VR_FlatReload_Can(cVR_MainHand);
-	needM = qc::VR_FlatReload_Can (self, G->TRUE_);
+	needM = qc::VR_FlatReload_Can (self, qk::cVR_MainHand);
 	// float needO = VR_FlatReload_Can(cVR_OffHand);
-	needO = qc::VR_FlatReload_Can (self, G->cVR_OffHand);
+	needO = qc::VR_FlatReload_Can (self, qk::cVR_OffHand);
 	// if((!needM && !needO) || (needM && !VR_FlatReload_ProcKind(cVR_MainHand)) || (needO && !VR_FlatReload_ProcKind(cVR_OffHand)))
 	t10 = !needO;
 	t7 = (!needM) && t10;
@@ -838,7 +839,7 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 		t10 = needM != 0.0f;
 		if (QI (t10))
 		{
-			t10 = !qc::VR_FlatReload_ProcKind (self, G->TRUE_);
+			t10 = !qc::VR_FlatReload_ProcKind (self, qk::cVR_MainHand);
 		}
 		t10 = needM && t10;
 	}
@@ -848,7 +849,7 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 		t10 = needO != 0.0f;
 		if (QI (t10))
 		{
-			t10 = !qc::VR_FlatReload_ProcKind (self, G->cVR_OffHand);
+			t10 = !qc::VR_FlatReload_ProcKind (self, 0.0f);
 		}
 		t10 = needO && t10;
 	}
@@ -878,25 +879,25 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 	if (xAuto && t7)
 	{
 		// return TRUE; // (an empty clip while firing, or just after an interruption: not yet; R starts it)
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// float first = needM ? cVR_MainHand : cVR_OffHand;
 	if (needM != 0.0f)
 	{
-		ternary = G->TRUE_;
+		ternary = qk::cVR_MainHand;
 	}
 	else
 	{
-		ternary = G->cVR_OffHand;
+		ternary = qk::cVR_OffHand;
 	}
 	first = ternary;
 	// float other = VRGetOtherHand(first);
-	other = (G->cVR_OffHand * (first != G->cVR_OffHand)) + (first == G->cVR_OffHand);
+	other = (0.0f * (first != 0.0f)) + (first == 0.0f);
 	// float ow = VRGetEntWeapon(self, other);
-	ow = (self->weapon * (other != G->cVR_OffHand)) + (self->weapon2 * (other == G->cVR_OffHand));
+	ow = (self->weapon * (other != 0.0f)) + (self->weapon2 * (other == 0.0f));
 	// float ofl = VRGetEntWeaponFlags(self, other);
-	t25 = self->weaponflags2 * (other == G->cVR_OffHand);
-	ofl = (self->weaponflags * (other != G->cVR_OffHand)) + t25;
+	t25 = self->weaponflags2 * (other == 0.0f);
+	ofl = (self->weaponflags * (other != 0.0f)) + t25;
 	// if(!WeaponIdToHolsterable(ow, ofl) || VR_FlatHolster_FreeFor(other, -1, -1) < 0)
 	t24 = !qc::WeaponIdToHolsterable (ow, ofl);
 	if (!QI (t24))
@@ -933,16 +934,13 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 				qc::sprint (self, qstr::can_t_reload_two_guns_no);
 				// VR_Reload_Sound(self, VRGetGunChannel(other), "vr/reload_empty.wav", 1);
 			}
-			qc::VR_Reload_Sound (self,
-			                     (other != G->cVR_OffHand) + (G->AID_LAVA_NAILS_ * (other == G->cVR_OffHand)),
-			                     qstr::vr_reload_empty_wav,
-			                     1.0f);
+			qc::VR_Reload_Sound (self, (other != 0.0f) + (qk::CHAN_WEAPON2 * (other == 0.0f)), qstr::vr_reload_empty_wav, 1.0f);
 			// VR_FlatReload_HandName(other), ow));
 			I (OFS_RETURN) = qc::VR_FlatReload_HandName (other).id ();
 			bi::dprint (bi::sprintf (qstr::flat_dual_reload_refused_s_no, xWhy, F (OFS_RETURN), ow));
 		}
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// for(h = 0; h < 2; h++)
 	h = 0.0f;
@@ -952,11 +950,11 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 		if (!(h < 2.0f))
 			break;
 		// float wid = VRGetEntWeapon(self, h);
-		wid = (self->weapon * (h != G->cVR_OffHand)) + (self->weapon2 * (h == G->cVR_OffHand));
+		wid = (self->weapon * (h != qk::cVR_OffHand)) + (self->weapon2 * (h == qk::cVR_OffHand));
 		// entity inst = VRGetEntWeaponInst(self, h);
 		inst = qc::VRGetEntWeaponInst (self, h).ofs ();
 		// float need = h == cVR_MainHand ? needM : needO;
-		if (h == G->TRUE_)
+		if (h == qk::cVR_MainHand)
 		{
 			ternary_77512 = needM;
 		}
@@ -966,7 +964,7 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 		}
 		need = ternary_77512;
 		// if(h == cVR_MainHand)
-		if (h == G->TRUE_)
+		if (h == qk::cVR_MainHand)
 		{
 			// self.vr_fdrl_wid1 = wid; self.vr_fdrl_inst1 = inst; self.vr_fdrl_need1 = need;
 			self.set (&qfields::vr_fdrl_wid1, wid);
@@ -999,15 +997,15 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 	// vr_fdrl_starts++;
 	G->vr_fdrl_starts = G->vr_fdrl_starts + 1.0f;
 	// VRGetEntWeaponClip(self, cVR_MainHand), VR_ClipSizeIn(self, cVR_MainHand)));
-	F (OFS_RETURN) = qc::VRGetEntWeaponClip (self, G->TRUE_);
+	F (OFS_RETURN) = qc::VRGetEntWeaponClip (self, qk::cVR_MainHand);
 	t30 = F (OFS_RETURN);
-	F (OFS_RETURN) = qc::VR_ClipSizeIn (self, G->TRUE_);
+	F (OFS_RETURN) = qc::VR_ClipSizeIn (self, qk::cVR_MainHand);
 	bi::dprint (bi::sprintf (qstr::flat_dual_reload_start_s_main, xWhy, self->vr_fdrl_wid1, t30, F (OFS_RETURN)));
 	// dprint(sprintf("off weapon %g clip %g of %g; the %s hand's gun first, ", self.vr_fdrl_wid0, VRGetEntWeaponClip(self, cVR_OffHand),
-	F (OFS_RETURN) = qc::VRGetEntWeaponClip (self, G->cVR_OffHand);
+	F (OFS_RETURN) = qc::VRGetEntWeaponClip (self, qk::cVR_OffHand);
 	// VR_ClipSizeIn(self, cVR_OffHand), VR_FlatReload_HandName(first)));
 	t30 = F (OFS_RETURN);
-	F (OFS_RETURN) = qc::VR_ClipSizeIn (self, G->cVR_OffHand);
+	F (OFS_RETURN) = qc::VR_ClipSizeIn (self, qk::cVR_OffHand);
 	t31 = F (OFS_RETURN);
 	I (OFS_RETURN) = qc::VR_FlatReload_HandName (first).id ();
 	bi::dprint (bi::sprintf (qstr::off_weapon_g_clip_g_of, self->vr_fdrl_wid0, t30, t31, F (OFS_RETURN)));
@@ -1019,9 +1017,9 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 	bi::dprint (bi::sprintf (qstr::the_s_hand_s_to_holster, t30, t31, self->vr_fdrl_total));
 	// VR_FlatDual_Step(VR_FDRL_PUT, VR_FlatReload_Bit(other));
 	F (OFS_RETURN) = qc::VR_FlatReload_Bit (other);
-	qc::VR_FlatDual_Step (self, G->TRUE_, F (OFS_RETURN));
+	qc::VR_FlatDual_Step (self, qk::VR_FDRL_PUT, F (OFS_RETURN));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_flatdualreload.qc:408
@@ -1097,7 +1095,7 @@ void VR_FlatDual_Frame ()
 	// float first = self.vr_fdrl_first;
 	first = self->vr_fdrl_first;
 	// float other = VRGetOtherHand(first);
-	other = (G->cVR_OffHand * (first != G->cVR_OffHand)) + (first == G->cVR_OffHand);
+	other = (0.0f * (first != 0.0f)) + (first == 0.0f);
 	// float step = self.vr_fdrl_step;
 	step = self->vr_fdrl_step;
 	// for(h = 0; h < 2; h++)
@@ -1116,7 +1114,7 @@ void VR_FlatDual_Frame ()
 		if (t2 && t3)
 		{
 			// if(step == VR_FDRL_RESTORE)
-			if (step == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+			if (step == qk::VR_FDRL_RESTORE)
 			{
 				// VR_FlatDual_End("a gun moved");
 				qc::VR_FlatDual_End (self, qstr::a_gun_moved);
@@ -1143,7 +1141,7 @@ void VR_FlatDual_Frame ()
 		// cvar_set("vr_flat_dual_reload_test_cut", "0");
 		bi::cvar_set (qstr::vr_flat_dual_reload_test_cut, qstr::n0);
 		// if(step == VR_FDRL_LOAD1 || step == VR_FDRL_LOAD2)
-		if ((step == G->VR_ATT_DAGGER_) || (step == G->AID_LAVA_NAILS_))
+		if ((step == qk::VR_FDRL_LOAD1) || (step == qk::VR_FDRL_LOAD2))
 		{
 			// VR_FlatReload_ProcCancelAll("the test's cut");
 			qc::VR_FlatReload_ProcCancelAll (qstr::the_test_s_cut);
@@ -1160,10 +1158,10 @@ void VR_FlatDual_Frame ()
 	t2 = t2 + qc::VR_FlatDual_Down ();
 	arrived = G->time >= (t2 - 0.00100000005f);
 	// if(step != VR_FDRL_DRAWF && step != VR_FDRL_DRAWX && step != VR_FDRL_RESTORE && step != VR_FDRL_LOAD1 && step != VR_FDRL_LOAD2 &&
-	t2 = (step != G->AID_PLASMA_) && (step != G->FL_CLIENT_);
-	t2 = t2 && (step != G->QVR_HS_RIGHT_UPPER_HOLSTER_);
-	t2 = t2 && (step != G->VR_ATT_DAGGER_);
-	t2 = t2 && (step != G->AID_LAVA_NAILS_);
+	t2 = (step != qk::VR_FDRL_DRAWF) && (step != qk::VR_FDRL_DRAWX);
+	t2 = t2 && (step != qk::VR_FDRL_RESTORE);
+	t2 = t2 && (step != qk::VR_FDRL_LOAD1);
+	t2 = t2 && (step != qk::VR_FDRL_LOAD2);
 	if (QI (t2))
 	{
 		// VR_FlatDual_FirePressed())
@@ -1177,7 +1175,7 @@ void VR_FlatDual_Frame ()
 		return;
 	}
 	// if(step == VR_FDRL_PUT)
-	if (step == G->TRUE_)
+	if (step == qk::VR_FDRL_PUT)
 	{
 		// if(!arrived)
 		if (!QI (arrived))
@@ -1200,20 +1198,20 @@ void VR_FlatDual_Frame ()
 		{
 			// VR_FlatDual_Step(VR_FDRL_DRAWX, VR_FlatReload_Bit(other));
 			F (OFS_RETURN) = qc::VR_FlatReload_Bit (other);
-			qc::VR_FlatDual_Step (self, G->FL_CLIENT_, F (OFS_RETURN));
+			qc::VR_FlatDual_Step (self, qk::VR_FDRL_DRAWX, F (OFS_RETURN));
 			// return;
 			return;
 		}
 		// VR_FlatDual_Step(VR_FDRL_LOAD1, 0);
-		qc::VR_FlatDual_Step (self, G->VR_ATT_DAGGER_, 0.0f);
+		qc::VR_FlatDual_Step (self, qk::VR_FDRL_LOAD1, 0.0f);
 		// return;
 		return;
 	}
 	// if(step == VR_FDRL_LOAD1 || step == VR_FDRL_LOAD2)
-	if ((step == G->VR_ATT_DAGGER_) || (step == G->AID_LAVA_NAILS_))
+	if ((step == qk::VR_FDRL_LOAD1) || (step == qk::VR_FDRL_LOAD2))
 	{
 		// float gun = step == VR_FDRL_LOAD1 ? first : other;
-		if (step == G->VR_ATT_DAGGER_)
+		if (step == qk::VR_FDRL_LOAD1)
 		{
 			ternary = first;
 		}
@@ -1238,20 +1236,20 @@ void VR_FlatDual_Frame ()
 			return;
 		}
 		// VR_FlatDual_Step(step == VR_FDRL_LOAD1 ? VR_FDRL_PAUSE1 : VR_FDRL_PAUSE2, 0);
-		if (step == G->VR_ATT_DAGGER_)
+		if (step == qk::VR_FDRL_LOAD1)
 		{
 			ternary_77506 = G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 		}
 		else
 		{
-			ternary_77506 = G->QVR_HS_RIGHT_HIP_HOLSTER_;
+			ternary_77506 = qk::VR_FDRL_PAUSE2;
 		}
 		qc::VR_FlatDual_Step (self, ternary_77506, 0.0f);
 		// return;
 		return;
 	}
 	// if(step == VR_FDRL_PAUSE1 || step == VR_FDRL_PAUSE2)
-	if ((step == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (step == G->QVR_HS_RIGHT_HIP_HOLSTER_))
+	if ((step == G->QVR_HS_LEFT_SHOULDER_HOLSTER_) || (step == qk::VR_FDRL_PAUSE2))
 	{
 		// if(time < self.vr_fdrl_at + VR_FlatDual_Pause() - 0.001)
 		t2 = self->vr_fdrl_at;
@@ -1262,11 +1260,11 @@ void VR_FlatDual_Frame ()
 			return;
 		}
 		// if(step == VR_FDRL_PAUSE2)
-		if (step == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+		if (step == qk::VR_FDRL_PAUSE2)
 		{
 			// VR_FlatDual_Step(VR_FDRL_DRAWF, VR_FlatReload_Bit(first));
 			F (OFS_RETURN) = qc::VR_FlatReload_Bit (first);
-			qc::VR_FlatDual_Step (self, G->AID_PLASMA_, F (OFS_RETURN));
+			qc::VR_FlatDual_Step (self, qk::VR_FDRL_DRAWF, F (OFS_RETURN));
 			// return;
 			return;
 		}
@@ -1274,7 +1272,7 @@ void VR_FlatDual_Frame ()
 		aid = qc::WeaponIdToAmmoId (qc::VR_FlatDual_Wid (self, other), 0.0f);
 		// float wantOther = VR_FlatDual_Need(other) && aid != AID_NONE && VR_AmmoUtil_GetAmmoCountByAmmoId(self, aid) > 0;
 		t2 = qc::VR_FlatDual_Need (self, other);
-		t3 = aid != G->cVR_OffHand;
+		t3 = aid != qk::AID_NONE;
 		t2 = t2 && t3;
 		if (QI (t2))
 		{
@@ -1292,18 +1290,18 @@ void VR_FlatDual_Frame ()
 			// VR_FlatDual_Step(VR_FDRL_SWAP, VR_FlatReload_Bit(first) | VR_FlatReload_Bit(other));
 			t2 = qc::VR_FlatReload_Bit (first);
 			t2 = (float)((int)t2 | (int)qc::VR_FlatReload_Bit (other));
-			qc::VR_FlatDual_Step (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, t2);
+			qc::VR_FlatDual_Step (self, qk::VR_FDRL_SWAP, t2);
 			// return;
 			return;
 		}
 		// VR_FlatDual_Step(VR_FDRL_DRAWX, VR_FlatReload_Bit(other));
 		F (OFS_RETURN) = qc::VR_FlatReload_Bit (other);
-		qc::VR_FlatDual_Step (self, G->FL_CLIENT_, F (OFS_RETURN));
+		qc::VR_FlatDual_Step (self, qk::VR_FDRL_DRAWX, F (OFS_RETURN));
 		// return;
 		return;
 	}
 	// if(step == VR_FDRL_SWAP)
-	if (step == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (step == qk::VR_FDRL_SWAP)
 	{
 		// if(!arrived)
 		if (!QI (arrived))
@@ -1335,18 +1333,18 @@ void VR_FlatDual_Frame ()
 		{
 			// VR_FlatDual_Step(VR_FDRL_DRAWF, VR_FlatReload_Bit(first));
 			F (OFS_RETURN) = qc::VR_FlatReload_Bit (first);
-			qc::VR_FlatDual_Step (self, G->AID_PLASMA_, F (OFS_RETURN));
+			qc::VR_FlatDual_Step (self, qk::VR_FDRL_DRAWF, F (OFS_RETURN));
 			// return;
 			return;
 		}
 		// VR_FlatDual_Step(VR_FDRL_LOAD2, 0);
-		qc::VR_FlatDual_Step (self, G->AID_LAVA_NAILS_, 0.0f);
+		qc::VR_FlatDual_Step (self, qk::VR_FDRL_LOAD2, 0.0f);
 		// return;
 		return;
 	}
 	// if(step == VR_FDRL_DRAWF || step == VR_FDRL_DRAWX || step == VR_FDRL_RESTORE)
-	t2 = (step == G->AID_PLASMA_) || (step == G->FL_CLIENT_);
-	if (t2 || (step == G->QVR_HS_RIGHT_UPPER_HOLSTER_))
+	t2 = (step == qk::VR_FDRL_DRAWF) || (step == qk::VR_FDRL_DRAWX);
+	if (t2 || (step == qk::VR_FDRL_RESTORE))
 	{
 		// if(!arrived)
 		if (!QI (arrived))
@@ -1355,7 +1353,7 @@ void VR_FlatDual_Frame ()
 			return;
 		}
 		// float ok = TRUE;
-		ok = G->TRUE_;
+		ok = 1.0f;
 		// for(h = 0; h < 2; h++)
 		h = 0.0f;
 		for (;;)
@@ -1374,13 +1372,13 @@ void VR_FlatDual_Frame ()
 			if (t2 && t3)
 			{
 				// ok = FALSE;
-				ok = G->cVR_OffHand;
+				ok = 0.0f;
 			}
 			// }
 			h = h + 1.0f;
 		}
 		// VR_FlatDual_End(step == VR_FDRL_RESTORE ? "interrupted: drawn back" : (ok ? "done" : "a draw failed"));
-		if (step == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+		if (step == qk::VR_FDRL_RESTORE)
 		{
 			ternary_77510 = qstr::interrupted_drawn_back.id ();
 		}

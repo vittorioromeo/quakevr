@@ -19,44 +19,9 @@ struct qgv_ad_ad_mon_bossicegolem
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[1];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[6];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[7];
-	float CONTENT_SLIME_; // 651
-	int _652[2];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[15];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[64];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[7471];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[1154];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[1704];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[8681];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4143];
+	int _634[23261];
 	game::Ent ad_activator; // 23895
 	int _23896[2];
 	float ad_skill; // 23898
@@ -70,15 +35,7 @@ struct qgv_ad_ad_mon_bossicegolem
 	float ad_ext_dppart; // 24065
 	int _24066[130];
 	float ad_cinematic_running; // 24196
-	int _24197[489];
-	float ad_LARGE_TIMER; // 24686
-	float ad_MEGADEATH; // 24687
-	float ad_FADEMODEL_TIME; // 24688
-	int _24689[122];
-	glm::vec3 ad_MONAI_STOMPIMPACT; // 24811
-	int _24814[9];
-	float ad_CG_DCAPTAIN; // 24823
-	int _24824[42];
+	int _24197[669];
 	int ad_MODEL_PROJ_RINGSHOCK; // 24866
 	int ad_MODEL_PROJ_RINGBLAST; // 24867
 	int _24868[77];
@@ -88,20 +45,7 @@ struct qgv_ad_ad_mon_bossicegolem
 	int ad_MODEL_PROJ_GSHARD; // 24948
 	int _24949[14];
 	int ad_SEXP_ICE_BIG; // 24963
-	int _24964[118];
-	float ad_CG_BREAKABLE; // 25082
-	int _25083[10];
-	float ad_CG_STONE; // 25093
-	int _25094[8];
-	float ad_PARTICLE_STYLE_BLASTBELT; // 25102
-	int _25103[64];
-	float ad_CT_MONICEGOLEM; // 25167
-	float ad_CT_MONICEGOLEMWAVE; // 25168
-	int _25169[88];
-	float ad_CT_PROJ_ICEG1; // 25257
-	int _25258[85];
-	float ad_CT_FUNCBREAKSPN; // 25343
-	int _25344[99];
+	int _24964[479];
 	game::Fn ad_SUB_Null_pain; // 25443
 	int _25444[349];
 	int ad_SOUND_BRK_ROCK; // 25793
@@ -115,9 +59,7 @@ struct qgv_ad_ad_mon_bossicegolem
 	game::Fn ad_funcbreakable_use; // 25969
 	int _25970[169];
 	int ad_DPP_TRPLASMA; // 26139
-	int _26140[793];
-	float ad_BBOX_CUSTOM; // 26933
-	int _26934[8497];
+	int _26140[9291];
 	game::Fn ad_IcegCheckAttack; // 35431
 	game::Fn ad_iceg_idleframe; // 35432
 	game::Fn ad_iceg_stand1; // 35433

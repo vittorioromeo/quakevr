@@ -20,67 +20,9 @@ struct qgv_ad_ad_monsters
 	float killed_monsters; // 42
 	int _43[28];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[3];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[2];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[4];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	int _645[1];
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[1];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[2];
-	float CONTENT_SLIME_; // 651
-	float CONTENT_LAVA_; // 652
-	int _653[1];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[12];
-	float IID_PLASMA_GUN_; // 669
-	int _670[2];
-	float IID_LAVA_NAILGUN_; // 672
-	float SVC_KILLEDMONSTER_; // 673
-	int _674[2];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[15];
-	float VR_MELEE_JUMP_; // 692
-	int _693[2];
-	float IID_NAILS_; // 695
-	int _696[4];
-	float IID_LAVA_NAILS_; // 700
-	int _701[3];
-	float IID_ANTIGRAV_; // 704
-	int _705[9];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[9];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[3513];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[933];
-	float VR_SHOVE_FRICTION_; // 5172
-	int _5173[1299];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[4782];
-	float VR_ESHOVE_DECEL_; // 11255
-	int _11256[12637];
+	int _634[23259];
 	game::Str ad_string_null; // 23893
 	int _23894[1];
 	game::Ent ad_activator; // 23895
@@ -103,9 +45,7 @@ struct qgv_ad_ad_monsters
 	float ad_map_bodyfadeaway; // 24089
 	int _24090[106];
 	float ad_cinematic_running; // 24196
-	int _24197[489];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[41];
+	int _24197[531];
 	int ad_MON_ONFLR; // 24728
 	int _24729[308];
 	int ad_SOUND_FS_SLOW1; // 25037
@@ -143,40 +83,13 @@ struct qgv_ad_ad_monsters
 	int ad_SOUND_FS_GIANT3; // 25069
 	int ad_SOUND_FS_GIANT4; // 25070
 	int ad_SOUND_FS_GIANT5; // 25071
-	int _25072[27];
-	float ad_CG_ZOMBIE; // 25099
-	int _25100[2];
-	float ad_PARTICLE_STYLE_BLASTBELT; // 25102
-	int _25103[10];
-	float ad_CT_MONDOG; // 25113
-	int _25114[26];
-	float ad_CT_MONZOMBIEK; // 25140
-	int _25141[9];
-	float ad_CT_MONSEEKER; // 25150
-	float ad_CT_MONSWEEPER; // 25151
-	int _25152[3];
-	float ad_CT_MONSPIDER; // 25155
-	int _25156[3];
-	float ad_CT_MONSCORPION; // 25159
-	int _25160[2];
-	float ad_CT_MONSKULLW; // 25162
-	float ad_CT_MONGARGOYLE; // 25163
-	int _25164[16];
-	float ad_CT_MONVORELING; // 25180
-	int _25181[2];
-	float ad_CT_MONSWAMPLING; // 25183
-	int _25184[4];
-	float ad_CT_MONGAUNT; // 25188
-	int _25189[8];
-	float ad_CT_MONFLOYD; // 25197
-	int _25198[286];
+	int _25072[412];
 	game::Fn ad_model_fade; // 25484
 	int _25485[1009];
 	game::Fn ad_FoundTarget; // 26494
 	int _26495[113];
 	game::Fn ad_CheckAttack; // 26608
-	int _26609[324];
-	float ad_BBOX_CUSTOM; // 26933
+	int _26609[325];
 	game::Fn ad_monster_use; // 26934
 	int _26935[5];
 	game::Fn ad_monster_deadbody_check; // 26940

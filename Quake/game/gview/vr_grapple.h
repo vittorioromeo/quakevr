@@ -26,47 +26,11 @@ struct qgv_vr_grapple
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[1];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[4];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[6];
-	float CONTENT_SKY_; // 653
-	int _654[21];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[2];
+	int _634[46];
 	game::Str string_null; // 680
-	int _681[14];
-	float IID_NAILS_; // 695
-	int _696[212];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[16];
+	int _681[244];
 	float vr_grip_sticky_test; // 925
 	int _926[523];
 	float cvarh_sv_gravity; // 1449
@@ -107,20 +71,10 @@ struct qgv_vr_grapple
 	float cvarh_vr_grapple_unreel_speed; // 2730
 	int _2731[994];
 	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
-	int _3726[1515];
-	float VR_PARRY_ROCK_; // 5241
-	int _5242[272];
+	int _3726[1788];
 	game::Fn SUB_Null; // 5514
 	game::Fn SUB_NullPain; // 5515
-	int _5516[854];
-	float VR_RAGDOLL_LETGO_SPARE_; // 6370
-	int _6371[4697];
-	float GH_BRAKE_; // 11068
-	float GH_HOLD_SPEED_; // 11069
-	float GH_TAG_MAX_; // 11070
-	float GH_HOOK_BACK_; // 11071
-	glm::vec3 GH_GUN_MUZZLE_; // 11072
-	int _11075[51];
+	int _5516[5610];
 	float gg_where; // 11126
 	game::Ent gg_player; // 11127
 	float gg_hand; // 11128

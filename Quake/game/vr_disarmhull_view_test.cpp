@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
 #include "gview/vr_disarmhull_view_test.h"
@@ -68,9 +69,7 @@ void VR_DHV_Frame ()
 	t = G->time - G->vr_dhv_t0;
 	// pl.flags = pl.flags | FL_GODMODE | FL_NOTARGET;
 	t1 = QCPP_ADDRESS (pl, fld::flags, 742774);
-	QCPP_STOREP (t1,
-	             QI ((float)((int)(float)((int)E (pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) |
-	                         (int)G->VR_HANDGUARD_MAIN_)));
+	QCPP_STOREP (t1, QI ((float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET)));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -166,7 +165,7 @@ void VR_DHV_Frame ()
 			{
 				// VR_AGT_Check(sprintf("disarmhullview %s: timed out (its weapon never drawn and still)", wn), FALSE);
 				F (OFS_PARM0) = bi::sprintf (qstr::disarmhullview_s_timed_out_its_weapon, wn).bits ();
-				F (OFS_PARM1) = G->cVR_OffHand;
+				F (OFS_PARM1) = 0.0f;
 				QCPP_CALL (742848, 2, qct::VR_AGT_Check);
 				// vr_agt_step = 4;
 				G->vr_agt_step = 4.0f;

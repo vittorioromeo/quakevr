@@ -1,6 +1,7 @@
 // cu_t_level.cpp -- the game code of QuakeC's copper/cu_t_level.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "vr/vr_levelexit.h" // (VR_LevelExitFade)
 #include "decls/copper_cu_t.h"
 #include "decls/copper_cu.h"
@@ -97,7 +98,7 @@ void cu_GotoNextMap ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!((float)((int)E (cu_e)->flags & (int)G->FL_CLIENT_) != 0.0f))
+		if (!((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 			break;
 		// cu_e.cu_clientdata = -1;
 		Ent (cu_e).set (&qfields::cu_clientdata, -1.0f);
@@ -146,7 +147,7 @@ void cu_ExitIntermission ()
 	if (G->cu_intermission == 2.0f)
 	{
 		// WriteByte (cu_MSG_ALL, cu_SVC_CDTRACK);
-		qc::WriteByte (to::everyone (), G->FL_MONSTER_);
+		qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 		// WriteByte (cu_MSG_ALL, 2);
 		qc::WriteByte (to::everyone (), 2.0f);
 		// WriteByte (cu_MSG_ALL, 3);
@@ -155,7 +156,7 @@ void cu_ExitIntermission ()
 		if (QI (QCPP_SNE (G->cu_inter_text, G->cu_string_null)))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, cu_inter_text);
 			qc::WriteString (to::everyone (), G->cu_inter_text);
 			// return;
@@ -169,14 +170,14 @@ void cu_ExitIntermission ()
 			if (!QI (t0))
 			{
 				// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-				qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
+				qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 				// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
 				qc::WriteString (to::everyone (), qstr::as_the_corpse_of_the_monstrous);
 				// return;
 				return;
 			}
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
 			qc::WriteString (to::everyone (), qstr::as_the_corpse_of_the_monstrous_2);
 			// return;
@@ -186,7 +187,7 @@ void cu_ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e2m6_bsp))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hel
 			qc::WriteString (to::everyone (), qstr::the_rune_of_black_magic_throbs);
 			// return;
@@ -196,7 +197,7 @@ void cu_ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e3m6_bsp))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its
 			qc::WriteString (to::everyone (), qstr::the_charred_viscera_of_diabolic_horrors);
 			// return;
@@ -206,7 +207,7 @@ void cu_ExitIntermission ()
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e4m7_bsp))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyo
 			qc::WriteString (to::everyone (), qstr::despite_the_awful_might_of_the);
 			// return;
@@ -223,15 +224,15 @@ void cu_ExitIntermission ()
 		if (!QI (t0))
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_SELLSCREEN);
-			qc::WriteByte (to::everyone (), G->IID_MULTI_ROCKET_);
+			qc::WriteByte (to::everyone (), qk::SVC_SELLSCREEN);
 			// return;
 			return;
 		}
 		// if ( (serverflags & cu_SVFL_ALLEPISODES) == cu_SVFL_ALLEPISODES)
-		if ((float)((int)G->serverflags & (int)G->VR_GRAB_AMMO_POUCH_) == G->VR_GRAB_AMMO_POUCH_)
+		if ((float)((int)G->serverflags & (int)qk::cu_SVFL_ALLEPISODES) == qk::cu_SVFL_ALLEPISODES)
 		{
 			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
-			qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
+			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to
 			qc::WriteString (to::everyone (), qstr::now_you_have_all_four_runes);
 			// return;
@@ -306,7 +307,7 @@ void cu_RestoreItemEffects (Ent cu_who)
 		// cu_who.cu_radsuit_finished += time;
 		cu_who.set (&qfields::cu_radsuit_finished, E (cu_who)->cu_radsuit_finished + G->time);
 		// cu_who.items += cu_IT_SUIT;
-		cu_who.set (&qfields::items, E (cu_who)->items + G->QVR_VRBITS0_OFFHAND_PRIMARY_);
+		cu_who.set (&qfields::items, E (cu_who)->items + qk::IT_SUIT);
 	}
 	// if ( cu_who.cu_invincible_finished > 0 )
 	if (E (cu_who)->cu_invincible_finished > 0.0f)
@@ -314,7 +315,7 @@ void cu_RestoreItemEffects (Ent cu_who)
 		// cu_who.cu_invincible_finished += time;
 		cu_who.set (&qfields::cu_invincible_finished, E (cu_who)->cu_invincible_finished + G->time);
 		// cu_who.items += cu_IT_INVULNERABILITY;
-		cu_who.set (&qfields::items, E (cu_who)->items + G->QVR_VRBITS0_MAINHAND_SECONDARY_);
+		cu_who.set (&qfields::items, E (cu_who)->items + qk::IT_INVULNERABILITY);
 	}
 	// if ( cu_who.cu_invisible_finished > 0 )
 	if (E (cu_who)->cu_invisible_finished > 0.0f)
@@ -322,7 +323,7 @@ void cu_RestoreItemEffects (Ent cu_who)
 		// cu_who.cu_invisible_finished += time;
 		cu_who.set (&qfields::cu_invisible_finished, E (cu_who)->cu_invisible_finished + G->time);
 		// cu_who.items += cu_IT_INVISIBILITY;
-		cu_who.set (&qfields::items, E (cu_who)->items + G->QVR_VRBITS0_OFFHAND_SECONDARY_);
+		cu_who.set (&qfields::items, E (cu_who)->items + qk::IT_INVISIBILITY);
 	}
 	// if ( cu_who.cu_super_damage_finished > 0 )
 	if (E (cu_who)->cu_super_damage_finished > 0.0f)
@@ -330,7 +331,7 @@ void cu_RestoreItemEffects (Ent cu_who)
 		// cu_who.cu_super_damage_finished += time;
 		cu_who.set (&qfields::cu_super_damage_finished, E (cu_who)->cu_super_damage_finished + G->time);
 		// cu_who.items += cu_IT_QUAD;
-		cu_who.set (&qfields::items, E (cu_who)->items + G->QVR_VRBITS0_MAINHAND_PRIMARY_);
+		cu_who.set (&qfields::items, E (cu_who)->items + qk::IT_QUAD);
 	}
 	// }
 }
@@ -505,20 +506,20 @@ void cu_move_player_to_intermission (Ent cu_client, Ent cu_spot)
 	// cu_ClearItemEffects(cu_client); // remove powerups to clear glows/tints
 	qc::cu_ClearItemEffects (cu_client);
 	// cu_client.flags |= cu_FL_NOTARGET;
-	cu_client.set (&qfields::flags, (float)((int)E (cu_client)->flags | (int)G->VR_HANDGUARD_MAIN_));
+	cu_client.set (&qfields::flags, (float)((int)E (cu_client)->flags | (int)qk::FL_NOTARGET));
 	// cu_client.flags = cu_not(cu_client.flags, cu_FL_ONGROUND);
-	cu_client.set (&qfields::flags, qc::cu_not (E (cu_client)->flags, G->FL_ONGROUND_));
+	cu_client.set (&qfields::flags, qc::cu_not (E (cu_client)->flags, qk::FL_ONGROUND));
 	// cu_client.view_ofs = cu_VEC_ORIGIN;
-	cu_client.set (&qfields::view_ofs, G->VEC_ORIGIN_);
+	cu_client.set (&qfields::view_ofs, qk::VEC_ORIGIN);
 	// cu_client.velocity = cu_VEC_ORIGIN;
-	cu_client.set (&qfields::velocity, G->VEC_ORIGIN_);
+	cu_client.set (&qfields::velocity, qk::VEC_ORIGIN);
 	// cu_client.angles = cu_client.v_angle = cu_client.mangle = cu_spot.mangle;
 	v0 = E (cu_spot)->mangle;
 	cu_client.set (&qfields::mangle, v0);
 	cu_client.set (&qfields::v_angle, v0);
 	cu_client.set (&qfields::angles, v0);
 	// cu_client.fixangle = cu_TRUE;  // turn this way immediately
-	cu_client.set (&qfields::fixangle, G->TRUE_);
+	cu_client.set (&qfields::fixangle, 1.0f);
 	// cu_client.nextthink = time + 0.5;
 	cu_client.set (&qfields::nextthink, G->time + 0.5f);
 	// cu_client.takedamage = cu_DAMAGE_NO;
@@ -617,7 +618,7 @@ void cu_execute_changelevel ()
 		G->cu_intermission_exittime = G->time + 2.0f;
 		// WriteByte (cu_MSG_ALL, cu_SVC_CDTRACK);
 	}
-	qc::WriteByte (to::everyone (), G->FL_MONSTER_);
+	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 	// WriteByte (cu_MSG_ALL, 3);
 	qc::WriteByte (to::everyone (), 3.0f);
 	// WriteByte (cu_MSG_ALL, 3);
@@ -625,7 +626,7 @@ void cu_execute_changelevel ()
 	// cu_move_players_to_intermission();
 	qc::cu_move_players_to_intermission ();
 	// WriteByte (cu_MSG_ALL, cu_SVC_INTERMISSION);
-	qc::WriteByte (to::everyone (), G->IID_LAVA_NAILGUN_);
+	qc::WriteByte (to::everyone (), qk::SVC_INTERMISSION);
 	// }
 }
 
@@ -639,20 +640,20 @@ float cu_changelevel_check_coop ()
 	// if (!coop) return cu_TRUE;
 	if (!QI (G->coop))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// float cu_timelimit = cvar("timelimit");
 	cu_timelimit = bi::cvar (qstr::timelimit);
 	// if (cu_timelimit <= 0) return cu_TRUE;
 	if (cu_timelimit <= 0.0f)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if (!cu_gameover)
 	if (!QI (G->cu_gameover))
 	{
 		// cu_gameover = cu_TRUE;
-		G->cu_gameover = G->TRUE_;
+		G->cu_gameover = 1.0f;
 		// cu_coop_time = time + cu_timelimit;
 		G->cu_coop_time = G->time + cu_timelimit;
 		// bprint("Level will end in ");
@@ -670,7 +671,7 @@ float cu_changelevel_check_coop ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!((float)((int)E (cu_pl)->flags & (int)G->FL_CLIENT_) != 0.0f))
+		if (!((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 			break;
 		// if (cu_pl == cu_activator || cu_pl.deadflag)
 		if ((cu_pl == G->cu_activator.ofs ()) || E (cu_pl)->deadflag)
@@ -686,7 +687,7 @@ float cu_changelevel_check_coop ()
 	if (cu_exited == G->cu_clients)
 	{
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// cu_activator.deadflag = cu_DEAD_SPECTATING; // never coming back
 	G->cu_activator.set (&qfields::deadflag, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -755,7 +756,7 @@ void cu_changelevel_touch ()
 		return;
 	}
 	// if (self.cu_customflags & cu_CFL_LOCKED) return;
-	if ((float)((int)E (G->self)->cu_customflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	if ((float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
 		return;
 	}
@@ -876,7 +877,7 @@ void cu_info_intermission (Ent self)
 		return;
 	}
 	// if (self.mangle == cu_VEC_ORIGIN)
-	if (qveq (self->mangle, G->VEC_ORIGIN_))
+	if (qveq (self->mangle, qk::VEC_ORIGIN))
 	{
 		// self.mangle = self.angles;
 		self.set (&qfields::mangle, self->angles);

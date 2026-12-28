@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/rogue.h"
@@ -287,7 +288,7 @@ void VR_Burn_TestCrate (Ent p, float xAsk)
 		// VR_Burn_Ignite(best, p, VR_Burn_OnBody(best, mid + normalize(p.origin - mid) * 64), mid - p.origin, VR_BURN_BLOW);
 		v0 = qbi::normalize (E (p)->origin - mid) * 64.0f;
 		QSETV (OFS_RETURN, qc::VR_Burn_OnBody (Ent (best), mid + v0));
-		qc::VR_Burn_Ignite (Ent (best), p, QV (OFS_RETURN), mid - E (p)->origin, G->cVR_OffHand);
+		qc::VR_Burn_Ignite (Ent (best), p, QV (OFS_RETURN), mid - E (p)->origin, qk::VR_BURN_BLOW);
 	}
 	// if(best.burn_fire != world)
 	if (E (best)->burn_fire != G->world)
@@ -415,7 +416,7 @@ void VR_Burn_TestFrame ()
 		// dprint(sprintf("burning: test 13: you set on fire at %v\n", hit));
 		bi::dprint (bi::sprintf (qstr::burning_test_13_you_set_on, hit));
 		// VR_Burn_Ignite(p, world, hit, v_forward * -1, VR_BURN_NAIL); // (not by you: your own fire never lights you)
-		qc::VR_Burn_Ignite (Ent (p), G->world, hit, G->v_forward * -1.0f, G->VR_ATT_DAGGER_);
+		qc::VR_Burn_Ignite (Ent (p), G->world, hit, G->v_forward * -1.0f, qk::VR_BURN_NAIL);
 		// return;
 		return;
 	}
@@ -427,7 +428,7 @@ void VR_Burn_TestFrame ()
 		// mo.classname = "vr_burn_test_shooter";
 		Ent (mo).set (&qfields::classname, qstr::vr_burn_test_shooter);
 		// mo.flags = FL_MONSTER;
-		Ent (mo).set (&qfields::flags, G->FL_MONSTER_);
+		Ent (mo).set (&qfields::flags, qk::FL_MONSTER);
 		// makevectors(p.angles);
 		bi::makevectors (E (p)->angles);
 		// vector from16 = p.origin + v_forward * 48 + '0 0 12';
@@ -527,16 +528,16 @@ void VR_Burn_TestFrame ()
 		Ent (p).set (&qfields::ammo_lava_nails, F (OFS_RETURN));
 		// VRSetEntWeaponFlags(p, cVR_MainHand, VRGetEntWeaponFlags(p, cVR_MainHand) | QVR_WPNFLAG_USE_SECONDARY_AMMO);
 		t2 = E (p)->weaponflags;
-		qc::VRSetEntWeaponFlags (Ent (p), G->TRUE_, (float)((int)(t2 + (E (p)->weaponflags2 * 0.0f)) | (int)G->TRUE_));
+		qc::VRSetEntWeaponFlags (Ent (p), 1.0f, (float)((int)(t2 + (E (p)->weaponflags2 * 0.0f)) | 1));
 		// VRSetEntWeaponClip(p, cVR_MainHand, WeaponIdToBaseClipSize(wid));
 		F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (wid);
-		qc::VRSetEntWeaponClip (Ent (p), G->TRUE_, F (OFS_RETURN));
+		qc::VRSetEntWeaponClip (Ent (p), qk::cVR_MainHand, F (OFS_RETURN));
 		// entity oself = self;
 		// self = p;
 		{
 			const SelfScope selfScope {Ent (p)};
 			// W_SetCurrentAmmoFor(cVR_MainHand);
-			qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+			qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 			// self = oself;
 		}
 		// dprint("burning: test 5: lava nails loaded in the main hand\n");
@@ -685,7 +686,7 @@ void VR_Burn_TestFrame ()
 		// fway = normalize(fway);
 		fway = qbi::normalize (fway);
 		// traceline(fm, fm - fway * 64, TRUE, p);
-		bi::traceline (fm, fm - (fway * 64.0f), G->TRUE_, Ent (p));
+		bi::traceline (fm, fm - (fway * 64.0f), 1.0f, Ent (p));
 		// float back = max(8, vlen(trace_endpos - fm) - 4);
 		t4 = qbi::vlen (G->trace_endpos - fm) - 4.0f;
 		back = qbi::max_ (8.0f, t4);
@@ -710,7 +711,7 @@ void VR_Burn_TestFrame ()
 		// float d13 = 100000;
 		d13 = 100000.0f;
 		// for(entity e13 = findflags(world, flags, FL_MONSTER); e13; e13 = findflags(e13, flags, FL_MONSTER))
-		e13 = bi::findflags (G->world, fld::flags, G->FL_MONSTER_).ofs ();
+		e13 = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -736,7 +737,7 @@ void VR_Burn_TestFrame ()
 				m13 = e13;
 			}
 			// }
-			e13 = bi::findflags (Ent (e13), fld::flags, G->FL_MONSTER_).ofs ();
+			e13 = bi::findflags (Ent (e13), fld::flags, qk::FL_MONSTER).ofs ();
 		}
 		// vector f13 = '0 0 0';
 		f13 = glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -930,7 +931,7 @@ void VR_Burn_TestFrame ()
 		// setmodel(nl, "progs/lspike.mdl");
 		bi::setmodel (Ent (nl), qstr::progs_lspike_mdl);
 		// setsize(nl, VEC_ORIGIN, VEC_ORIGIN);
-		bi::setsize (Ent (nl), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (Ent (nl), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// dprint(sprintf("burning: test 11: a lava nail at the piece at %v (charred %g)\n", pm, np.vr_charred));
 		bi::dprint (bi::sprintf (qstr::burning_test_11_a_lava_nail, pm, E (np)->vr_charred));
 		// return;
@@ -950,7 +951,7 @@ void VR_Burn_TestFrame ()
 		if (!e)
 			break;
 		// float cand = (e.flags & FL_MONSTER) || VR_Burn_Wood(e) || VR_Prop_Metal(e);
-		t4 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t4 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		if (!(t4 != 0.0f))
 		{
 			F (OFS_RETURN) = qc::VR_Burn_Wood (Ent (e));
@@ -1053,17 +1054,17 @@ void VR_Burn_TestFrame ()
 	v0 = mid - E (p)->origin;
 	if (ask == 2.0f)
 	{
-		ternary_77598 = G->VR_ATT_DAGGER_;
+		ternary_77598 = 2.0f;
 	}
 	else
 	{
 		if (ask == 3.0f)
 		{
-			ternary_77599 = G->TRUE_;
+			ternary_77599 = qk::VR_BURN_TOUCH;
 		}
 		else
 		{
-			ternary_77599 = G->cVR_OffHand;
+			ternary_77599 = qk::VR_BURN_BLOW;
 		}
 		ternary_77598 = ternary_77599;
 	}

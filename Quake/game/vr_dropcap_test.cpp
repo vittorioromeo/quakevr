@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -122,14 +123,14 @@ void VR_DropCapTest_Think ()
 	t1 = QCPP_ADDRESS (G->self, fld::nextthink, 277637);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
 	// vr_dct_maxseen = max(vr_dct_maxseen, VR_DropCapTest_Count(FALSE));
-	F (OFS_RETURN) = qc::VR_DropCapTest_Count (G->cVR_OffHand);
+	F (OFS_RETURN) = qc::VR_DropCapTest_Count (0.0f);
 	G->vr_dct_maxseen = qbi::max_ (G->vr_dct_maxseen, F (OFS_RETURN));
 	// if(vr_dct_flyer)
 	if (G->vr_dct_flyer)
 	{
 		// if(vr_dct_flyer.vr_drop_fade && vr_dct_lastspeed > VR_DROPCAP_FLYING && vr_dct_flyer.vr_drop_fade > time - 0.1)
 		t0 = E (G->vr_dct_flyer)->vr_drop_fade;
-		t1 = QI (G->vr_dct_lastspeed > G->IID_ANTIGRAV_);
+		t1 = QI (G->vr_dct_lastspeed > qk::VR_DROPCAP_FLYING);
 		t0 = t0 && QF (t1);
 		if (QI (t0))
 		{
@@ -168,7 +169,7 @@ void VR_DropCapTest_Think ()
 		t0 = (E (m)->health > 0.0f) && QF (t1);
 		if (QI (t0))
 		{
-			t1 = QI ((float)((int)E (m)->flags & (int)G->FL_MONSTER_));
+			t1 = QI ((float)((int)E (m)->flags & (int)qk::FL_MONSTER));
 		}
 		if (t0 && QF (t1))
 		{
@@ -292,7 +293,7 @@ void VR_DropCapTest_Think ()
 	// dprint(sprintf("the thrown chainsaw went in flight %g\n", vr_dct_flyfaded));
 	bi::dprint (bi::sprintf (qstr::the_thrown_chainsaw_went_in_flight, G->vr_dct_flyfaded));
 	// VR_DropCapTest_Count(TRUE);
-	qc::VR_DropCapTest_Count (G->TRUE_);
+	qc::VR_DropCapTest_Count (1.0f);
 	// dprint(sprintf("dctest: %s\n", ((most <= 0 || vr_dct_maxseen <= most) && others == 3 && held && !vr_dct_flyfaded) ?
 	t10 = (most <= 0.0f) || (G->vr_dct_maxseen <= most);
 	t10 = (t10 && (others == 3.0f)) && held;
@@ -335,7 +336,7 @@ void VR_DropCapTest_Frame ()
 	if (request == 2.0f)
 	{
 		// VR_DropCapTest_Count(TRUE);
-		qc::VR_DropCapTest_Count (G->TRUE_);
+		qc::VR_DropCapTest_Count (1.0f);
 		// return;
 		return;
 	}
@@ -356,8 +357,8 @@ void VR_DropCapTest_Frame ()
 	// vr_dct_other1 = CreateThrownWeapon(p, WID_SHOTGUN, 0, WeaponInst_New(0), ahead + v_right * 30, '0 0 0', '0 0 0',
 	I (OFS_RETURN) = qc::WeaponInst_New (0.0f).ofs ();
 	// '0 0 0', FALSE, FALSE, 0);
-	F (54559) = G->cVR_OffHand;
-	F (54562) = G->cVR_OffHand;
+	F (54559) = 0.0f;
+	F (54562) = 0.0f;
 	F (54605) = 0.0f;
 	G->vr_dct_other1 = Ent (
 	    QCALLI (qc::CreateThrownWeapon,
@@ -372,8 +373,8 @@ void VR_DropCapTest_Frame ()
 	// vr_dct_other2 = CreateThrownWeapon(p, WID_NAILGUN, 0, WeaponInst_New(0), ahead, '0 0 0', '0 0 0', '0 0 0', FALSE,
 	I (OFS_RETURN) = qc::WeaponInst_New (0.0f).ofs ();
 	// FALSE, 0);
-	F (54559) = G->cVR_OffHand;
-	F (54562) = G->cVR_OffHand;
+	F (54559) = 0.0f;
+	F (54562) = 0.0f;
 	F (54605) = 0.0f;
 	G->vr_dct_other2 = Ent (
 	    QCALLI (qc::CreateThrownWeapon,
@@ -388,8 +389,8 @@ void VR_DropCapTest_Frame ()
 	// vr_dct_other3 = CreateThrownWeapon(p, WID_LASER_CANNON, 0, WeaponInst_New(0), ahead - v_right * 30, '0 0 0', '0 0 0',
 	I (OFS_RETURN) = qc::WeaponInst_New (0.0f).ofs ();
 	// '0 0 0', FALSE, FALSE, 0);
-	F (54559) = G->cVR_OffHand;
-	F (54562) = G->cVR_OffHand;
+	F (54559) = 0.0f;
+	F (54562) = 0.0f;
 	F (54605) = 0.0f;
 	G->vr_dct_other3 = Ent (
 	    QCALLI (qc::CreateThrownWeapon,
@@ -404,8 +405,8 @@ void VR_DropCapTest_Frame ()
 	// vr_dct_flyer = CreateThrownWeapon(p, WID_CHAINSAW, 0, WeaponInst_New(50), ahead + '0 0 40', '0 0 0', '0 0 900',
 	I (OFS_RETURN) = qc::WeaponInst_New (50.0f).ofs ();
 	// '0 0 0', FALSE, FALSE, 0);
-	F (54559) = G->cVR_OffHand;
-	F (54562) = G->cVR_OffHand;
+	F (54559) = 0.0f;
+	F (54562) = 0.0f;
 	F (54605) = 0.0f;
 	G->vr_dct_flyer = Ent (
 	    QCALLI (qc::CreateThrownWeapon,

@@ -1,6 +1,7 @@
 // vr_leanaim.cpp -- the game code of QuakeC's vr_leanaim.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/weapons.h"
@@ -89,7 +90,7 @@ float VR_Lean_Scan (Ent m, Ent t, glm::vec3 eye)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->AID_PLASMA_))
+		if (!(i < qk::VR_LEAN_POINTS))
 			break;
 		// vector p = playerbodypoint(t, (i > 0 && share) ? i + 16 : i);
 		if ((i > 0.0f) && (share != 0.0f))
@@ -112,7 +113,7 @@ float VR_Lean_Scan (Ent m, Ent t, glm::vec3 eye)
 		// total = total + w;
 		total = total + w;
 		// traceline(eye, p, TRUE, m);
-		bi::traceline (eye, p, G->TRUE_, m);
+		bi::traceline (eye, p, 1.0f, m);
 		// if(trace_fraction == 1 && !trace_startsolid)
 		if ((G->trace_fraction == 1.0f) && (!G->trace_startsolid))
 		{
@@ -151,7 +152,7 @@ float VR_Lean_Sight (Ent self, Ent client, glm::vec3 spot1)
 	t0 = !qbi::cvar_hget (G->cvarh_vr_monster_lean);
 	if (!QI (t0))
 	{
-		t1 = !(float)((int)self->flags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)self->flags & (int)qk::FL_MONSTER);
 	}
 	t0 = t0 || t1;
 	if (!QI (t0))
@@ -164,7 +165,7 @@ float VR_Lean_Sight (Ent self, Ent client, glm::vec3 spot1)
 		// client.health <= 0 || vlen(client.origin - self.origin) > VR_LEAN_RANGE)
 		t1 = E (client)->health <= 0.0f;
 	}
-	if ((t0 || t1) || qbi::vlen (E (client)->origin - self->origin) > G->VR_LEAN_RANGE_)
+	if ((t0 || t1) || qbi::vlen (E (client)->origin - self->origin) > qk::VR_LEAN_RANGE)
 	{
 		// return FALSE;
 		return 0.0f;
@@ -178,7 +179,7 @@ float VR_Lean_Sight (Ent self, Ent client, glm::vec3 spot1)
 		return 0.0f;
 	}
 	// if(time - self.vr_lean_seen > VR_LEAN_GAP)
-	if ((G->time - self->vr_lean_seen) > G->TRUE_)
+	if ((G->time - self->vr_lean_seen) > qk::VR_LEAN_GAP)
 	{
 		// self.vr_lean_since = time; // (a new exposure)
 		self.set (&qfields::vr_lean_since, G->time);
@@ -221,7 +222,7 @@ float VR_Lean_Spread (Ent m)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Lean_Spread);
 	// if(!cvar_hget(cvarh_vr_monster_lean) || time - m.vr_lean_seen > VR_LEAN_GAP)
-	if (!qbi::cvar_hget (G->cvarh_vr_monster_lean) || (G->time - E (m)->vr_lean_seen) > G->TRUE_)
+	if (!qbi::cvar_hget (G->cvarh_vr_monster_lean) || (G->time - E (m)->vr_lean_seen) > qk::VR_LEAN_GAP)
 	{
 		// return 0;
 		return 0.0f;
@@ -253,7 +254,7 @@ glm::vec3 VR_Lean_Aim (Ent m, glm::vec3 dir, float lobbed)
 	t9 = t9 || t10;
 	if (!QI (t9))
 	{
-		t10 = (G->time - E (m)->vr_lean_seen) > G->TRUE_;
+		t10 = (G->time - E (m)->vr_lean_seen) > qk::VR_LEAN_GAP;
 	}
 	t9 = t9 || t10;
 	if (!QI (t9))
@@ -269,7 +270,7 @@ glm::vec3 VR_Lean_Aim (Ent m, glm::vec3 dir, float lobbed)
 	// vector eye = m.origin + m.view_ofs;
 	eye = E (m)->origin + E (m)->view_ofs;
 	// traceline(eye, t.origin + t.view_ofs, TRUE, m);
-	bi::traceline (eye, E (t)->origin + E (t)->view_ofs, G->TRUE_, m);
+	bi::traceline (eye, E (t)->origin + E (t)->view_ofs, 1.0f, m);
 	// if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{

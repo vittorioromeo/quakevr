@@ -1,6 +1,7 @@
 // ad_mon_tarbaby.cpp -- the game code of QuakeC's ad/ad_mon_tarbaby.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -80,7 +81,7 @@ void ad_tbaby_standframe ()
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (self.deadflag > ad_DEAD_NO) { ad_tbaby_finaldeath(); return; }
-	if (E (G->self)->deadflag > G->cVR_OffHand)
+	if (E (G->self)->deadflag > qk::DEAD_NO)
 	{
 		qc::ad_tbaby_finaldeath ();
 		return;
@@ -141,7 +142,7 @@ void ad_tbaby_walkframe ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_tbaby_walkframe);
 	// if (self.deadflag > ad_DEAD_NO) { ad_tbaby_finaldeath(); return; }
-	if (E (G->self)->deadflag > G->cVR_OffHand)
+	if (E (G->self)->deadflag > qk::DEAD_NO)
 	{
 		qc::ad_tbaby_finaldeath ();
 		return;
@@ -192,7 +193,7 @@ void ad_tbaby_runframe ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_tbaby_runframe);
 	// if (self.deadflag > ad_DEAD_NO) { ad_tbaby_finaldeath(); return; }
-	if (E (G->self)->deadflag > G->cVR_OffHand)
+	if (E (G->self)->deadflag > qk::DEAD_NO)
 	{
 		qc::ad_tbaby_finaldeath ();
 		return;
@@ -239,7 +240,7 @@ void ad_Tar_JumpTouch ()
 	const FnFrame frame (fnum::ad_Tar_JumpTouch);
 	float ad_ldmg, t0, t1;
 	// if (self.deadflag > ad_DEAD_NO) { ad_tbaby_finaldeath(); return; }
-	if (E (G->self)->deadflag > G->cVR_OffHand)
+	if (E (G->self)->deadflag > qk::DEAD_NO)
 	{
 		qc::ad_tbaby_finaldeath ();
 		return;
@@ -263,13 +264,13 @@ void ad_Tar_JumpTouch ()
 			t0 = 10.0f * qbi::random ();
 			ad_ldmg = 10.0f + t0;
 			// if (other.flags & ad_FL_CLIENT && self.ad_poisonous) {
-			t0 = (float)((int)E (G->other)->flags & (int)G->FL_CLIENT_);
+			t0 = (float)((int)E (G->other)->flags & (int)qk::FL_CLIENT);
 			if (t0 && E (G->self)->ad_poisonous)
 			{
 				// if (other.ad_poisoned) ad_T_Damage (other, self, self, ad_ldmg * 0.25, ad_DAMARMOR);
 				if (E (G->other)->ad_poisoned != 0.0f)
 				{
-					qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg * 0.25f, G->TRUE_);
+					qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg * 0.25f, qk::ad_DAMARMOR);
 					// else ad_PoisonDeBuff(other);
 				}
 				else
@@ -280,16 +281,16 @@ void ad_Tar_JumpTouch ()
 			}
 			else
 			{
-				qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, G->TRUE_);
+				qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 				// sound (self, ad_CHAN_WEAPON, "blob/hit1.wav", 1, ad_ATTN_NORM);
 			}
-			qc::sound (G->self, G->TRUE_, qstr::blob_hit1_wav, 1.0f, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_WEAPON, qstr::blob_hit1_wav, 1.0f, qk::ATTN_NORM);
 		}
 		// else sound (self, ad_CHAN_WEAPON, "blob/land1.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (G->self, G->TRUE_, qstr::blob_land1_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::blob_land1_wav, 1.0f, qk::ATTN_NORM);
 		// if (self.health < 1) return; // QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
 	}
 	if (E (G->self)->health < 1.0f)
@@ -301,14 +302,14 @@ void ad_Tar_JumpTouch ()
 	if (!QI (t0))
 	{
 		// if (self.flags & ad_FL_ONGROUND) {
-		if ((float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_) != 0.0f)
+		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.touch = ad_SUB_Null;
 			game::self ().set (&qfields::touch, G->ad_SUB_Null);
 			// self.think = self.ad_th_run;
 			game::self ().set (&qfields::think, E (G->self)->ad_th_run);
 			// self.movetype = ad_MOVETYPE_STEP;
-			game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+			game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 			// self.nextthink = time + 0.1;
 			game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		}
@@ -318,7 +319,7 @@ void ad_Tar_JumpTouch ()
 	// self.touch = ad_SUB_Null;
 	game::self ().set (&qfields::touch, G->ad_SUB_Null);
 	// if (self.spawnflags & ad_MON_TARBYLESSJUMP) {
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_TARBYLESSJUMP) != 0.0f)
 	{
 		// if (random() > ad_skill / 5) self.think =  self.ad_th_run;
 		F (OFS_RETURN) = qbi::random ();
@@ -364,7 +365,7 @@ static void ad_tbaby_jump5_act (Ent self)
 	// void() ad_tbaby_jump5 =[$jump5, ad_tbaby_jump6]
 	int t0, t1;
 	// self.movetype = ad_MOVETYPE_BOUNCE;
-	self.set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// self.touch = ad_Tar_JumpTouch;
 	self.set (&qfields::touch, G->ad_Tar_JumpTouch);
 	// makevectors (self.angles);
@@ -379,7 +380,7 @@ static void ad_tbaby_jump5_act (Ent self)
 	t0 = QI (QF (t0) + QF (t1));
 	QSETF (self, fld::velocity_z, 547807, QF (t0));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = QI (self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_));
+	t0 = QI (self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	self.set (&qfields::flags, QF (t0));
 	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
@@ -392,7 +393,7 @@ void ad_tbaby_pain (Ent, Ent ad_attacker, float ad_damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_tbaby_pain);
 	// if (self.deadflag > ad_DEAD_NO) { ad_tbaby_finaldeath(); return; }
-	if (E (G->self)->deadflag > G->cVR_OffHand)
+	if (E (G->self)->deadflag > qk::DEAD_NO)
 	{
 		qc::ad_tbaby_finaldeath ();
 		return;
@@ -403,7 +404,7 @@ void ad_tbaby_pain (Ent, Ent ad_attacker, float ad_damage)
 	if (E (G->self)->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, game::Str (QI (E (G->self)->ad_pain_sound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->ad_pain_sound.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// };
 }
@@ -430,19 +431,19 @@ void ad_tbaby_explode ()
 	const FnFrame frame (fnum::ad_tbaby_explode);
 	glm::vec3 v0, v1;
 	// self.deadflag = ad_DEAD_FINISHED;
-	game::self ().set (&qfields::deadflag, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	game::self ().set (&qfields::deadflag, qk::ad_DEAD_FINISHED);
 	// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-	qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
+	qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, qk::ad_DAMAGEALL);
 	// sound (self, ad_CHAN_BODY, self.ad_death_sound, 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, game::Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_BODY, game::Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 	// self.origin = self.origin - 8*normalize(self.velocity);
 	v0 = E (G->self)->origin;
 	v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_TAREXPLOSION); // Hard coded explosion
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_TAREXPLOSION);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -452,12 +453,12 @@ void ad_tbaby_explode ()
 	// if (!ad_ext_dppart) ad_SpawnExplosion(ad_EXPLODE_SMALL, self.origin, ad_SOUND_REXP3);
 	if (!QI (G->ad_ext_dppart))
 	{
-		qc::ad_SpawnExplosion (G->TRUE_, E (G->self)->origin, game::Str (G->ad_SOUND_REXP3));
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (G->self)->origin, game::Str (G->ad_SOUND_REXP3));
 		// else sound(self, ad_CHAN_WEAPON, ad_SOUND_REXP3, 1, ad_ATTN_NORM);
 	}
 	else
 	{
-		qc::sound (G->self, G->TRUE_, game::Str (G->ad_SOUND_REXP3), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, game::Str (G->ad_SOUND_REXP3), 1.0f, qk::ATTN_NORM);
 		// ad_tbaby_finished();
 	}
 	qc::ad_tbaby_finished (game::self ());
@@ -470,7 +471,7 @@ void ad_tbaby_die1 (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_tbaby_die1);
 	// self.deadflag = ad_DEAD_EXPLODE;
-	self.set (&qfields::deadflag, G->AID_LAVA_NAILS_);
+	self.set (&qfields::deadflag, qk::ad_DEAD_EXPLODE);
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.frame = $exp;
@@ -488,14 +489,14 @@ void ad_tbaby_finaldeath ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_tbaby_finaldeath);
 	// if (self.deadflag == ad_DEAD_DEAD) ad_tbaby_die1();
-	if (E (G->self)->deadflag == G->VR_ATT_DAGGER_)
+	if (E (G->self)->deadflag == qk::DEAD_DEAD)
 	{
 		qc::ad_tbaby_die1 (game::self ());
 		// };
 		return;
 	}
 	// else if (self.deadflag == ad_DEAD_EXPLODE) ad_tbaby_explode();
-	if (E (G->self)->deadflag == G->AID_LAVA_NAILS_)
+	if (E (G->self)->deadflag == qk::ad_DEAD_EXPLODE)
 	{
 		qc::ad_tbaby_explode ();
 		// };
@@ -527,13 +528,13 @@ void ad_monster_tarbaby ()
 	int t1;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -571,15 +572,15 @@ void ad_monster_tarbaby ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{
-		game::self ().set (&qfields::ad_bboxtype, G->AID_LAVA_NAILS_);
+		game::self ().set (&qfields::ad_bboxtype, qk::ad_BBOX_TALL);
 	}
 	// if (self.health < 1) self.health = ad_HP_MONTARBABY;
 	if (E (G->self)->health < 1.0f)
 	{
-		game::self ().set (&qfields::health, G->VR_TD_FROM_);
+		game::self ().set (&qfields::health, qk::ad_HP_MONTARBABY);
 	}
 	// self.ad_gibhealth = ad_MON_NEVERGIB;  // Cannot be gibbed by weapons
-	game::self ().set (&qfields::ad_gibhealth, G->ad_MON_NEVERGIB);
+	game::self ().set (&qfields::ad_gibhealth, qk::ad_MON_NEVERGIB);
 	// self.ad_gibbed = ad_FALSE;
 	game::self ().set (&qfields::ad_gibbed, 0.0f);
 	// self.ad_pain_flinch = 20;
@@ -589,7 +590,7 @@ void ad_monster_tarbaby ()
 	// if (self.ad_death_dmg < 1) self.ad_death_dmg = ad_DAMAGE_TARBABY;
 	if (E (G->self)->ad_death_dmg < 1.0f)
 	{
-		game::self ().set (&qfields::ad_death_dmg, G->TOOCLOSE_CHARMER_DISTANCE_);
+		game::self ().set (&qfields::ad_death_dmg, qk::ad_DAMAGE_TARBABY);
 	}
 	// if (self.ad_poisonous < 1) self.ad_poisonous = ad_FALSE;
 	if (E (G->self)->ad_poisonous < 1.0f)
@@ -599,7 +600,7 @@ void ad_monster_tarbaby ()
 	}
 	else
 	{
-		game::self ().set (&qfields::ad_poisonous, G->TRUE_);
+		game::self ().set (&qfields::ad_poisonous, 1.0f);
 		game::self ().set (&qfields::ad_exactskin, 2.0f);
 		// self.ad_resist_shells = self.ad_resist_nails = 0;
 	}
@@ -627,11 +628,11 @@ void ad_monster_tarbaby ()
 	// self.ad_th_die = ad_tbaby_die;
 	game::self ().set (&qfields::ad_th_die, G->ad_tbaby_die);
 	// self.ad_classtype = ad_CT_MONSPAWN;
-	game::self ().set (&qfields::ad_classtype, G->CHARMED_RADIUS_);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONSPAWN);
 	// self.ad_classgroup = ad_CG_SPAWN;
-	game::self ().set (&qfields::ad_classgroup, G->ad_CG_SPAWN);
+	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_SPAWN);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	game::self ().set (&qfields::ad_classmove, G->TRUE_);
+	game::self ().set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// if (self.ad_randomized > 0) {
 	if (E (G->self)->ad_randomized > 0.0f)
 	{

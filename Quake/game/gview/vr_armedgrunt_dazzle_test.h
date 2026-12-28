@@ -12,17 +12,7 @@ struct qgv_vr_armedgrunt_dazzle_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[4];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[9];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[805];
+	int _62[1379];
 	float cvarh_scratch1; // 1441
 	int _1442[24];
 	float cvarh_vr_ad_mounted; // 1466

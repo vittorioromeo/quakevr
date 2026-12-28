@@ -1,6 +1,7 @@
 // vr_mg_model.cpp -- the game code of QuakeC's vr_mg_model.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/base.h"
 #include "gview/vr_mg_model.h"
@@ -71,11 +72,11 @@ void MG_misc_model_use_loop (Ent self)
 	const FnFrame frame (fnum::MG_misc_model_use_loop);
 	float t0;
 	// if(self.spawnflags & MISC_MODEL_ANIMATED_START_OFF)
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::MISC_MODEL_ANIMATED_START_OFF) != 0.0f)
 	{
 		// self.spawnflags (-) MISC_MODEL_ANIMATED_START_OFF;
 		t0 = self->spawnflags;
-		t0 = t0 - (float)((int)t0 & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t0 = t0 - (float)((int)t0 & (int)qk::MISC_MODEL_ANIMATED_START_OFF);
 		self.set (&qfields::spawnflags, t0);
 		// self.think = MG_misc_model_think_loop;
 		self.set (&qfields::think, G->MG_misc_model_think_loop);
@@ -85,7 +86,7 @@ void MG_misc_model_use_loop (Ent self)
 		return;
 	}
 	// self.spawnflags (+) MISC_MODEL_ANIMATED_START_OFF;
-	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_));
+	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::MISC_MODEL_ANIMATED_START_OFF));
 	// self.think = SUB_Null;
 	self.set (&qfields::think, G->SUB_Null);
 	// self.nextthink = -1;
@@ -170,7 +171,7 @@ void misc_model (Ent self)
 	// self.count = self.frame;
 	QSETF (self, fld::count, 149889, E (self)->frame);
 	// if(self.spawnflags & MISC_MODEL_ANIMATED_ONCE)
-	if ((float)((int)E (self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (self)->spawnflags & (int)qk::MISC_MODEL_ANIMATED_ONCE) != 0.0f)
 	{
 		// self.use = MG_misc_model_use_once;
 		QSETI (self, fld::use, 149895, G->MG_misc_model_use_once);
@@ -186,7 +187,7 @@ void misc_model (Ent self)
 		// self.spawnflags ^= MISC_MODEL_ANIMATED_START_OFF;
 		t0 = E (self)->spawnflags;
 		t1 = (float)((int)t0 & (int)-5.0f);
-		t0 = (float)((int)t1 | (int)(float)((int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_ & (int)(-1.0f - t0)));
+		t0 = (float)((int)t1 | (int)(float)((int)qk::MISC_MODEL_ANIMATED_START_OFF & (int)(-1.0f - t0)));
 		QSETF (self, fld::spawnflags, 149909, t0);
 		// MG_misc_model_use_loop();
 		qc::MG_misc_model_use_loop (self);

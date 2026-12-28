@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_run.h"
 #include "decls/combat.h"
 #include "decls/vr.h"
@@ -176,7 +177,7 @@ float VR_RAT_Owned (float code)
 	if (t0 || (code == 29.0f))
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return VR_AGR_Owned(vr_ag_dec_wid);
 	return qc::VR_AGR_Owned (G->vr_ag_dec_wid);
@@ -272,7 +273,7 @@ void VR_RAT_Knights (float ww)
 			break;
 		// VR_AKN_Pick(VR_AM_KNIGHT, VR_RAT_Seed(i));
 		QSETV (OFS_RETURN, qc::VR_RAT_Seed (i));
-		qc::VR_AKN_Pick (G->VR_ATT_DAGGER_, QV (OFS_RETURN));
+		qc::VR_AKN_Pick (qk::VR_AM_KNIGHT, QV (OFS_RETURN));
 		// if(vr_agr_tier == 0) { sword = sword + 1; if(vr_agr_code2 == WID_SWORD) { dual = dual + 1; } }
 		if (G->vr_agr_tier == 0.0f)
 		{
@@ -436,7 +437,7 @@ void VR_RAT_Grunts (float ww)
 			break;
 		// VR_AGR_Pick(VR_AM_GRUNT, VR_RAT_Seed(i));
 		QSETV (OFS_RETURN, qc::VR_RAT_Seed (i));
-		qc::VR_AGR_Pick (G->cVR_OffHand, QV (OFS_RETURN));
+		qc::VR_AGR_Pick (qk::VR_AM_GRUNT, QV (OFS_RETURN));
 		// if(vr_agr_tier >= 2 && !VR_RAT_Owned(vr_agr_code))
 		if (G->vr_agr_tier >= 2.0f && !qc::VR_RAT_Owned (G->vr_agr_code))
 		{
@@ -754,7 +755,7 @@ float VR_Run_ElitesCheck (float ae, float, float)
 		if (!e)
 			break;
 		// if(!(e.flags & FL_MONSTER) || e.health <= 0)
-		t0 = !(float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t0 = !(float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		if (!QI (t0))
 		{
 			t1 = E (e)->health <= 0.0f;
@@ -769,7 +770,7 @@ float VR_Run_ElitesCheck (float ae, float, float)
 			// armed = armed + 1;
 			armed = armed + 1.0f;
 			// elites = elites + ((e.vr_attrs & VR_ATTR_ELITE) != 0);
-			elites = elites + ((float)((int)E (e)->vr_attrs & (int)G->VR_ATT_DAGGER_) != 0.0f);
+			elites = elites + ((float)((int)E (e)->vr_attrs & (int)qk::VR_ATTR_ELITE) != 0.0f);
 			// pending = pending + (e.vr_agr_pending != 0);
 			pending = pending + (E (e)->vr_agr_pending != 0.0f);
 			// probe = probe ? probe : e;
@@ -789,7 +790,7 @@ float VR_Run_ElitesCheck (float ae, float, float)
 		{
 			others = others + 1.0f;
 			// otherElites = otherElites + ((e.vr_attrs & VR_ATTR_ELITE) != 0);
-			otherElites = otherElites + ((float)((int)E (e)->vr_attrs & (int)G->VR_ATT_DAGGER_) != 0.0f);
+			otherElites = otherElites + ((float)((int)E (e)->vr_attrs & (int)qk::VR_ATTR_ELITE) != 0.0f);
 			// }
 		}
 		e = bi::nextent (Ent (e)).ofs ();
@@ -1075,7 +1076,7 @@ float VR_Classic_DropCheck (float, float, float)
 				t0 = t0 && t1;
 				if (QI (t0))
 				{
-					t1 = !(float)((int)E (e)->flags & (int)G->FL_FORCEGRABBABLE_);
+					t1 = !(float)((int)E (e)->flags & (int)qk::FL_FORCEGRABBABLE);
 				}
 				if (t0 && t1)
 				{
@@ -1134,22 +1135,22 @@ float VR_Classic_DropCheck (float, float, float)
 	G->self = game::Ent (pl);
 	// VRGiveEntWeapon(self, cVR_MainHand, WID_GRUNTGUN, 0, WeaponIdToBaseClipSize(WID_GRUNTGUN));
 	F (OFS_RETURN) = qc::WeaponIdToBaseClipSize (15.0f);
-	qc::VRGiveEntWeapon (G->self, G->TRUE_, 15.0f, 0.0f, F (OFS_RETURN));
+	qc::VRGiveEntWeapon (G->self, qk::cVR_MainHand, 15.0f, 0.0f, F (OFS_RETURN));
 	// W_SetCurrentAmmoFor(cVR_MainHand);
-	qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+	qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 	// float clip = VRGetEntWeaponClip(pl, cVR_MainHand);
-	clip = qc::VRGetEntWeaponClip (Ent (pl), G->TRUE_);
+	clip = qc::VRGetEntWeaponClip (Ent (pl), qk::cVR_MainHand);
 	// self.attack_finished = 0;
 	game::self ().set (&qfields::attack_finished, 0.0f);
 	// VR_EnemyGun_Attack(cVR_MainHand, WID_GRUNTGUN, 0, &self.attack_finished);
 	t0 = QF (QCPP_ADDRESS (G->self, fld::attack_finished, 751641));
-	qc::VR_EnemyGun_Attack (G->TRUE_, 15.0f, 0.0f, QI (t0));
+	qc::VR_EnemyGun_Attack (qk::cVR_MainHand, 15.0f, 0.0f, QI (t0));
 	// float left = VR_GetBurstLeft(cVR_MainHand);
-	left = qc::VR_GetBurstLeft (game::self (), G->TRUE_);
+	left = qc::VR_GetBurstLeft (game::self (), qk::cVR_MainHand);
 	// float after = VRGetEntWeaponClip(pl, cVR_MainHand);
-	after = qc::VRGetEntWeaponClip (Ent (pl), G->TRUE_);
+	after = qc::VRGetEntWeaponClip (Ent (pl), qk::cVR_MainHand);
 	// VR_SetBurst(cVR_MainHand, 0, 0);
-	qc::VR_SetBurst (game::self (), G->TRUE_, 0.0f, 0.0f);
+	qc::VR_SetBurst (game::self (), qk::cVR_MainHand, 0.0f, 0.0f);
 	// self = oldSelf;
 	G->self = game::Ent (oldSelf);
 	// cvar_set("vr_grunt_burst", ftos(burst));

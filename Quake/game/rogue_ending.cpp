@@ -1,6 +1,7 @@
 // rogue_ending.cpp -- the game code of QuakeC's rogue_ending.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -119,7 +120,7 @@ void ending_for_coop (Ent self)
 	// setorigin(self, self.origin + '0 0 48');
 	bi::setorigin (self, self->origin + glm::vec3 (0.0f, 0.0f, 48.0f));
 	// WriteByte(MSG_ALL, SVC_FINALE);
-	qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
+	qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 	// WriteString (MSG_ALL, "You have destroyed Quake's\nTemporal Teleporter. His assault\non Time has been defeated.");
 	qc::WriteString (to::everyone (), qstr::you_have_destroyed_quake_s_nl);
 	// ending_remove_stuff();
@@ -150,7 +151,7 @@ void xpackEnding (Ent self)
 	// intermission_running = 1;
 	G->intermission_running = 1.0f;
 	// WriteByte(MSG_ALL, SVC_CUTSCENE);
-	qc::WriteByte (to::everyone (), G->IID_PLASMA_GUN_);
+	qc::WriteByte (to::everyone (), qk::SVC_CUTSCENE);
 	// WriteString (MSG_ALL, "");
 	qc::WriteString (to::everyone (), qstr::empty);
 	// cameraview = find(world, targetname, "cameraview");
@@ -262,9 +263,9 @@ void ending_remove_stuff ()
 	// curEnt = find(world, classname, "item_time_core");
 	curEnt = bi::find (G->world, fld::classname, qstr::item_time_core).ofs ();
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
 	// WriteVec3(MSG_BROADCAST, curEnt.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (curEnt)->origin);
 	// WriteByte(MSG_BROADCAST, 230);
@@ -286,7 +287,7 @@ void actor_run (Ent self)
 	int pointOne;
 	[[maybe_unused]] glm::vec3 dist;
 	// if(pointcontents(self.origin) == CONTENT_LAVA)
-	if (bi::pointcontents (self->origin) == G->CONTENT_LAVA_)
+	if (bi::pointcontents (self->origin) == qk::CONTENT_LAVA)
 	{
 		// pointOne = find(world, targetname, "point1");
 		pointOne = bi::find (G->world, fld::targetname, qstr::point1).ofs ();
@@ -301,7 +302,7 @@ void actor_run (Ent self)
 	if (QCPP_SEQ (E (self->goalentity)->targetname, qstr::endpoint1))
 	{
 		// actorStage = STAGE_AT_POINT1;
-		G->actorStage = G->VR_ATT_DAGGER_;
+		G->actorStage = qk::STAGE_AT_POINT1;
 		// self.think = actor_control;
 		self.set (&qfields::think, G->actor_control);
 		// self.nextthink = time + 0.1;
@@ -313,7 +314,7 @@ void actor_run (Ent self)
 	if (QCPP_SEQ (E (self->goalentity)->targetname, qstr::endpoint2))
 	{
 		// actorStage = STAGE_AT_POINT2;
-		G->actorStage = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		G->actorStage = qk::STAGE_AT_POINT2;
 		// self.think = actor_control;
 		self.set (&qfields::think, G->actor_control);
 		// self.nextthink = time + 0.1;
@@ -360,15 +361,15 @@ static void actor_fire1_act (Ent self)
 	// self.v_angle_x = 0 - self.angles_x;
 	QSETF (self, fld::v_angle, 381967, 0.0f - self->angles.x);
 	// self.effects = EF_MUZZLEFLASH;
-	self.set (&qfields::effects, G->VR_ATT_DAGGER_);
+	self.set (&qfields::effects, qk::EF_MUZZLEFLASH);
 	// sound(self, CHAN_WEAPON, "weapons/sgun1.wav", 1, ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::weapons_sgun1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sgun1_wav, 1.0f, qk::ATTN_NORM);
 	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
 	// VR_LaunchRocket(self, self.origin + v_forward * 8 + '0 0 16', v_forward);
 	qc::VR_LaunchRocket (self, (self->origin + (G->v_forward * 8.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f), G->v_forward);
 	// WriteByte(MSG_ALL, SVC_FINALE);
-	qc::WriteByte (to::everyone (), G->IID_LAVA_SUPER_NAILGUN_);
+	qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 	// WriteString (MSG_ALL, "\nFinally, Quake's Temporal Teleporter\nyields to your assault. A high\npitched scream emits from the\ndevastated device as stressed stee
 	qc::WriteString (to::everyone (), qstr::nl_finally_quake_s_temporal_teleporter);
 	achieve::finale ("r2m8", "ACH_COMPLETE_R2M8", "ACH_COMPLETE_R2M8_NIGHTMARE");
@@ -441,7 +442,7 @@ void actor_control ()
 	const FnFrame frame (fnum::actor_control);
 	const Ent self = game::self ();
 	// if(actorStage == STAGE_START)
-	if (G->actorStage == G->cVR_OffHand)
+	if (G->actorStage == qk::STAGE_START)
 	{
 		// self.target = "point1";
 		self.set (&qfields::target, qstr::point1);
@@ -462,12 +463,12 @@ void actor_control ()
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 		// actorStage = STAGE_TO_POINT1;
-		G->actorStage = G->TRUE_;
+		G->actorStage = qk::STAGE_TO_POINT1;
 		// };
 		return;
 	}
 	// else if(actorStage == STAGE_AT_POINT1)
-	if (G->actorStage == G->VR_ATT_DAGGER_)
+	if (G->actorStage == qk::STAGE_AT_POINT1)
 	{
 		// self.target = "machine";
 		self.set (&qfields::target, qstr::machine);
@@ -482,7 +483,7 @@ void actor_control ()
 			bi::objerror (qstr::end_sequence_machine_placing_screwed_up);
 		}
 		// actorStage = STAGE_FIRING;
-		G->actorStage = G->AID_LAVA_NAILS_;
+		G->actorStage = qk::STAGE_FIRING;
 		// self.think = actor_fire1;
 		self.set (&qfields::think, G->actor_fire1);
 		// self.nextthink = time + 0.1;
@@ -491,7 +492,7 @@ void actor_control ()
 		return;
 	}
 	// else if(actorStage == STAGE_AT_POINT2)
-	if (G->actorStage == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (G->actorStage == qk::STAGE_AT_POINT2)
 	{
 		// self.frame = $stand1;
 		self.set (&qfields::frame, 12.0f);
@@ -548,7 +549,7 @@ void spawn_actor (Ent self, Ent)
 	// theActor.solid = SOLID_SLIDEBOX;
 	G->theActor.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// theActor.movetype = MOVETYPE_STEP;
-	G->theActor.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	G->theActor.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// theActor.frame = self.frame;
 	G->theActor.set (&qfields::frame, self->frame);
 	// setmodel(theActor, "progs/player.mdl");
@@ -556,7 +557,7 @@ void spawn_actor (Ent self, Ent)
 	// setorigin(theActor, self.origin);
 	bi::setorigin (G->theActor, self->origin);
 	// setsize(theActor, VEC_HULL_MIN, VEC_HULL_MAX);
-	bi::setsize (G->theActor, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (G->theActor, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// theActor.view_ofs = '0 0 22';
 	G->theActor.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 22.0f));
 	// theActor.angles = self.angles;
@@ -572,11 +573,11 @@ void spawn_actor (Ent self, Ent)
 	// theActor.view_ofs = '0 0 25';
 	G->theActor.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// theActor.flags = theActor.flags | FL_MONSTER;
-	G->theActor.set (&qfields::flags, (float)((int)E (G->theActor)->flags | (int)G->FL_MONSTER_));
+	G->theActor.set (&qfields::flags, (float)((int)E (G->theActor)->flags | (int)qk::FL_MONSTER));
 	// actorStage = STAGE_START;
-	G->actorStage = G->cVR_OffHand;
+	G->actorStage = qk::STAGE_START;
 	// if(pointcontents(theActor.origin) == CONTENT_LAVA)
-	if (bi::pointcontents (E (G->theActor)->origin) == G->CONTENT_LAVA_)
+	if (bi::pointcontents (E (G->theActor)->origin) == qk::CONTENT_LAVA)
 	{
 		// pointOne = find(world, targetname, "point1");
 		pointOne = bi::find (G->world, fld::targetname, qstr::point1).ofs ();

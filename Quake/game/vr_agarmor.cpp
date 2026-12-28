@@ -1,6 +1,7 @@
 // vr_agarmor.cpp -- the game code of QuakeC's vr_agarmor.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_agarmor.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -314,7 +315,7 @@ float VR_AgArmor_ShareOf (Ent e, float i)
 	float slots, owner, ternary, t0;
 	glm::vec3 v0;
 	// float slots = ragdollbone(e, '0 0 0', QVR_ARMOR_BEAST);
-	slots = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_ARMOR_BEAST_);
+	slots = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_ARMOR_BEAST);
 	// if(slots <= 0)
 	if (slots <= 0.0f)
 	{
@@ -325,7 +326,7 @@ float VR_AgArmor_ShareOf (Ent e, float i)
 	v0.x = 4.0f;
 	v0.y = i;
 	v0.z = 0.0f;
-	owner = bi::ragdollbone (e, v0, G->QVR_ARMOR_BEAST_);
+	owner = bi::ragdollbone (e, v0, qk::QVR_ARMOR_BEAST);
 	// owner = owner >= 0 ? owner : i;
 	if (owner >= 0.0f)
 	{
@@ -342,7 +343,7 @@ float VR_AgArmor_ShareOf (Ent e, float i)
 	v0.y = i;
 	v0.z = 0.0f;
 	t0 = F (OFS_RETURN);
-	t0 = t0 / qbi::max_ (1.0f, bi::ragdollbone (e, v0, G->QVR_ARMOR_BEAST_));
+	t0 = t0 / qbi::max_ (1.0f, bi::ragdollbone (e, v0, qk::QVR_ARMOR_BEAST));
 	return t0;
 }
 
@@ -406,7 +407,7 @@ float VR_AgArmor_FullOf (Ent e, float i)
 	const FnFrame frame (fnum::VR_AgArmor_FullOf);
 	float scale, ternary, t0;
 	// float scale = ragdollbone(e, '0 0 0', QVR_ARMOR_BEAST) > 0 ? VR_AgArmor_PoolScale(e) : 1;
-	t0 = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_ARMOR_BEAST_) > 0.0f;
+	t0 = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_ARMOR_BEAST) > 0.0f;
 	if (QI (t0))
 	{
 		t0 = qc::VR_AgArmor_PoolScale (e);
@@ -468,7 +469,7 @@ void VR_AgArmor_Give (Ent e, float type, float mask)
 	float i, beast, owner, ternary, on, ternary_77507, t0, t1;
 	glm::vec3 v0;
 	// float beast = ragdollbone(e, '0 0 0', QVR_ARMOR_BEAST);
-	beast = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_ARMOR_BEAST_);
+	beast = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_ARMOR_BEAST);
 	// if(beast > 0)
 	if (beast > 0.0f)
 	{
@@ -477,20 +478,20 @@ void VR_AgArmor_Give (Ent e, float type, float mask)
 		if (t0 && (!G->vr_ar_give_exact))
 		{
 			// mask = mask | ragdollbone(e, '1 0 0', QVR_ARMOR_BEAST);
-			mask = (float)((int)mask | (int)bi::ragdollbone (e, glm::vec3 (1.0f, 0.0f, 0.0f), G->QVR_ARMOR_BEAST_));
+			mask = (float)((int)mask | (int)bi::ragdollbone (e, glm::vec3 (1.0f, 0.0f, 0.0f), qk::QVR_ARMOR_BEAST));
 		}
 		// for(i = VR_AR_PIECES; i < VR_AR_SLOTS; i++)
 		i = plateCount;
 		for (;;)
 		{
 			frame.loop ();
-			if (!(i < G->VR_GRAB_AMMO_POUCH_))
+			if (!(i < qk::VR_AR_SLOTS))
 				break;
 			// float owner = ragdollbone(e, [4, i, 0], QVR_ARMOR_BEAST);
 			v0.x = 4.0f;
 			v0.y = i;
 			v0.z = 0.0f;
-			owner = bi::ragdollbone (e, v0, G->QVR_ARMOR_BEAST_);
+			owner = bi::ragdollbone (e, v0, qk::QVR_ARMOR_BEAST);
 			// if(owner >= 0 && owner < VR_AR_PIECES && (mask & VR_AgArmor_Bit(owner)))
 			t1 = owner < plateCount;
 			t0 = (owner >= 0.0f) && t1;
@@ -530,7 +531,7 @@ void VR_AgArmor_Give (Ent e, float type, float mask)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->VR_GRAB_AMMO_POUCH_))
+		if (!(i < qk::VR_AR_SLOTS))
 			break;
 		// float on = (e.vr_ar_type > 0) && VR_AgArmor_On(e, i);
 		t0 = E (e)->vr_ar_type > 0.0f;
@@ -574,7 +575,7 @@ float VR_AgArmor_SetCmd (Ent e, float type, float pieces)
 	float t1 = F (82832); // (read before written on a path: the VM's slot)
 	float ternary, t0;
 	// if(!(e.flags & FL_MONSTER) && !e.vr_corpse)
-	t0 = !(float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+	t0 = !(float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 	if (QI (t0))
 	{
 		t1 = !E (e)->vr_corpse;
@@ -585,7 +586,7 @@ float VR_AgArmor_SetCmd (Ent e, float type, float pieces)
 		return 0.0f;
 	}
 	// vr_ar_give_exact = (pieces & VR_AR_EXACT) ? 1 : 0;
-	if ((float)((int)pieces & (int)G->FL_FORCEGRABBABLE_) != 0.0f)
+	if ((float)((int)pieces & (int)qk::VR_AR_EXACT) != 0.0f)
 	{
 		ternary = 1.0f;
 	}
@@ -597,7 +598,7 @@ float VR_AgArmor_SetCmd (Ent e, float type, float pieces)
 	// VR_AgArmor_Give(e, max(0, min(3, type)), pieces - (pieces & VR_AR_EXACT));
 	F (OFS_RETURN) = qbi::min_ (3.0f, type);
 	F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
-	qc::VR_AgArmor_Give (e, F (OFS_RETURN), pieces - (float)((int)pieces & (int)G->FL_FORCEGRABBABLE_));
+	qc::VR_AgArmor_Give (e, F (OFS_RETURN), pieces - (float)((int)pieces & (int)qk::VR_AR_EXACT));
 	// vr_ar_give_exact = 0;
 	G->vr_ar_give_exact = 0.0f;
 	// dprint(sprintf("agarmor: %s (kind %g) wears type %g, pieces %g\n", e.classname, e.vr_ag_kind, e.vr_ar_type, e.vr_ar_mask));
@@ -607,7 +608,7 @@ float VR_AgArmor_SetCmd (Ent e, float type, float pieces)
 	                         E (e)->vr_ar_type,
 	                         E (e)->vr_ar_mask));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_agarmor.qc:178
@@ -1374,11 +1375,11 @@ Str VR_AgArmor_Model (Ent e, float i)
 	const FnFrame frame (fnum::VR_AgArmor_Model);
 	float t0;
 	// if(ragdollbone(e, '0 0 0', QVR_ARMOR_BEAST) > 0)
-	t0 = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_ARMOR_BEAST_) > 0.0f;
+	t0 = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_ARMOR_BEAST) > 0.0f;
 	if (QI (t0))
 	{
 		// return limbmodel(e, QVR_ARMOR_BEAST_MODEL - i); // (a beast's piece: its own model, vr_beastarmour.cpp)
-		return bi::limbmodel (e, G->QVR_ARMOR_BEAST_MODEL_ - i);
+		return bi::limbmodel (e, qk::QVR_ARMOR_BEAST_MODEL - i);
 	}
 	// return VR_AgArmor_ModelOf(e.model, i);
 	return qc::VR_AgArmor_ModelOf (E (e)->model, i);
@@ -1432,7 +1433,7 @@ void VR_AgArmor_PrecacheOf (Str base)
 			if (!(i < 20.0f))
 				break;
 			// string hm = limbmodel(t, QVR_ARMOR_HALF - i);
-			hm = bi::limbmodel (Ent (t), G->QVR_ARMOR_HALF_ - i).id ();
+			hm = bi::limbmodel (Ent (t), qk::QVR_ARMOR_HALF - i).id ();
 			// if(hm != "")
 			if (QI (QCPP_SNE (hm, qstr::empty)))
 			{
@@ -1462,7 +1463,7 @@ float VR_BeastArmour_Precache (Ent e)
 	float slots, i, j, n, ternary, t0;
 	glm::vec3 v0;
 	// float slots = ragdollbone(e, '0 0 0', QVR_ARMOR_BEAST);
-	slots = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_ARMOR_BEAST_);
+	slots = bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_ARMOR_BEAST);
 	// if(slots <= 0 || deathmatch)
 	if ((slots <= 0.0f) || G->deathmatch)
 	{
@@ -1474,7 +1475,7 @@ float VR_BeastArmour_Precache (Ent e)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->VR_GRAB_AMMO_POUCH_))
+		if (!(i < qk::VR_AR_SLOTS))
 			break;
 		// float n = (slots & VR_AgArmor_Bit(i)) ? ragdollbone(e, [3, i, 0], QVR_ARMOR_BEAST) : 0;
 		t0 = (float)((int)slots & (int)qc::VR_AgArmor_Bit (i));
@@ -1483,7 +1484,7 @@ float VR_BeastArmour_Precache (Ent e)
 			v0.x = 3.0f;
 			v0.y = i;
 			v0.z = 0.0f;
-			t0 = bi::ragdollbone (e, v0, G->QVR_ARMOR_BEAST_);
+			t0 = bi::ragdollbone (e, v0, qk::QVR_ARMOR_BEAST);
 			ternary = t0;
 		}
 		else
@@ -1499,8 +1500,7 @@ float VR_BeastArmour_Precache (Ent e)
 			if (!(j < n))
 				break;
 			// precache_model(limbmodel(e, QVR_ARMOR_BEAST_MODEL - (i + VR_AR_STRIDE * j)));
-			bi::precache_model (
-			    bi::limbmodel (e, G->QVR_ARMOR_BEAST_MODEL_ - (i + (G->QVR_VRBITS0_MAINHAND_PREVGRABBING_ * j))));
+			bi::precache_model (bi::limbmodel (e, qk::QVR_ARMOR_BEAST_MODEL - (i + (qk::VR_AR_STRIDE * j))));
 			// vr_ar_precached = vr_ar_precached + 1;
 			G->vr_ar_precached = G->vr_ar_precached + 1.0f;
 			// }
@@ -1514,7 +1514,7 @@ float VR_BeastArmour_Precache (Ent e)
 	// precache_sound(VR_AR_BREAK_SOUND);
 	bi::precache_sound (Str (G->VR_AR_BREAK_SOUND_));
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_agarmor.qc:495
@@ -1665,7 +1665,7 @@ Ent VR_AgArmor_DebrisOf (Str m, float type, float i, glm::vec3 at, glm::vec3 ang
 	// h.angles = ang;
 	Ent (h).set (&qfields::angles, ang);
 	// h.movetype = MOVETYPE_BOUNCE;
-	Ent (h).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	Ent (h).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// h.takedamage = DAMAGE_NO;
 	Ent (h).set (&qfields::takedamage, 0.0f);
 	// h.flags = 0; // (never FL_FORCEGRABBABLE, never an item)
@@ -1676,17 +1676,17 @@ Ent VR_AgArmor_DebrisOf (Str m, float type, float i, glm::vec3 at, glm::vec3 ang
 	v0 = bi::modelbounds (Ent (h), 0.0f);
 	bi::setsize (Ent (h), v0, bi::modelbounds (Ent (h), 1.0f));
 	// h.solid = SOLID_NOT_BUT_TOUCHABLE;
-	Ent (h).set (&qfields::solid, G->AID_LAVA_NAILS_);
+	Ent (h).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// h.handtouch = SUB_Null;
 	Ent (h).set (&qfields::handtouch, G->SUB_Null);
 	// h.touch = forcegrabbable_touch;
 	Ent (h).set (&qfields::touch, G->forcegrabbable_touch);
 	// h.throwhit = QVR_THROWHIT_HIT;
-	Ent (h).set (&qfields::throwhit, G->TRUE_);
+	Ent (h).set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	// SetThrownWeaponDealDamage(h, FALSE);
-	qc::SetThrownWeaponDealDamage (Ent (h), G->cVR_OffHand);
+	qc::SetThrownWeaponDealDamage (Ent (h), 0.0f);
 	// SetThrownWeaponDisappearOnHit(h, FALSE);
-	qc::SetThrownWeaponDisappearOnHit (Ent (h), G->cVR_OffHand);
+	qc::SetThrownWeaponDisappearOnHit (Ent (h), 0.0f);
 	// VR_Carry_Setup(h);
 	qc::VR_Carry_Setup (Ent (h));
 	// h.vr_rigid = 1;
@@ -1731,7 +1731,7 @@ Ent VR_AgArmor_DebrisAt (Ent e, float i, glm::vec3 at, glm::vec3 ang, glm::vec3 
 	I (OFS_RETURN) = qc::VR_AgArmor_Model (e, i).id ();
 	h = qc::VR_AgArmor_DebrisOf (Str (QI (F (OFS_RETURN))), E (e)->vr_ar_type, i, at, ang, vel).ofs ();
 	// if(h != world && ragdollbone(e, '0 0 0', QVR_ARMOR_BEAST) > 0)
-	if (h != G->world.ofs () && bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), G->QVR_ARMOR_BEAST_) > 0.0f)
+	if (h != G->world.ofs () && bi::ragdollbone (e, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_ARMOR_BEAST) > 0.0f)
 	{
 		// vector worn = limbpiece(e, i, 18);
 		worn = bi::limbpiece (e, i, 18.0f);
@@ -1760,13 +1760,13 @@ float VR_AgArmor_DebrisBroken (Ent e, Str whole, float type, float i, glm::vec3 
 	glm::vec3 a0, a1, apart, v0;
 	// if(cvar_hget(cvarh_vr_agarmor_split) && i != VR_AR_HELMET && i < VR_AR_PIECES)
 	t0 = qbi::cvar_hget (G->cvarh_vr_agarmor_split);
-	t0 = t0 && (i != G->TRUE_);
+	t0 = t0 && (i != qk::VR_AR_HELMET);
 	if (t0 && (i < plateCount))
 	{
 		// string m0 = limbmodel(e, QVR_ARMOR_HALF - 2 * i);
-		m0 = bi::limbmodel (e, G->QVR_ARMOR_HALF_ - (2.0f * i)).id ();
+		m0 = bi::limbmodel (e, qk::QVR_ARMOR_HALF - (2.0f * i)).id ();
 		// string m1 = limbmodel(e, QVR_ARMOR_HALF - 2 * i - 1);
-		m1 = bi::limbmodel (e, (G->QVR_ARMOR_HALF_ - (2.0f * i)) - 1.0f).id ();
+		m1 = bi::limbmodel (e, (qk::QVR_ARMOR_HALF - (2.0f * i)) - 1.0f).id ();
 		// vector a0 = limbpiece(e, i, 16);
 		a0 = bi::limbpiece (e, i, 16.0f);
 		// vector a1 = limbpiece(e, i, 17);
@@ -1836,7 +1836,7 @@ float VR_AgArmor_Debris (Ent e, float i)
 	v0.x = 3.0f;
 	v0.y = i;
 	v0.z = 0.0f;
-	n = bi::ragdollbone (e, v0, G->QVR_ARMOR_BEAST_);
+	n = bi::ragdollbone (e, v0, qk::QVR_ARMOR_BEAST);
 	// if(n > 1)
 	if (n > 1.0f)
 	{
@@ -1850,7 +1850,7 @@ float VR_AgArmor_Debris (Ent e, float i)
 			if (!(j < n))
 				break;
 			// float code = i + VR_AR_STRIDE * j;
-			code = i + (G->QVR_VRBITS0_MAINHAND_PREVGRABBING_ * j);
+			code = i + (qk::VR_AR_STRIDE * j);
 			// vector pa = limbpiece(e, code, 10);
 			pa = bi::limbpiece (e, code, 10.0f);
 			// vector po = pa - (e.absmin + e.absmax) * 0.5;
@@ -1922,7 +1922,7 @@ void VR_AgArmor_Break (Ent e, float i)
 	t0 = QI (F (OFS_RETURN));
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_armor_crack_attn);
 	F (OFS_RETURN) = qbi::max_ (0.0f, F (OFS_RETURN));
-	qc::sound (e, G->cVR_OffHand, Str (G->VR_AR_BREAK_SOUND_), QF (t0), F (OFS_RETURN));
+	qc::sound (e, 0.0f, Str (G->VR_AR_BREAK_SOUND_), QF (t0), F (OFS_RETURN));
 	// vr_ar_break_sound_last = VR_AR_BREAK_SOUND;
 	G->vr_ar_break_sound_last = game::Str (G->VR_AR_BREAK_SOUND_);
 	// VR_AgArmor_Debris(e, i);
@@ -1948,7 +1948,7 @@ void VR_AgArmor_Shed (Ent self, Ent e, float dm)
 	for (;;)
 	{
 		frame.loop ();
-		t0 = i < G->VR_GRAB_AMMO_POUCH_;
+		t0 = i < qk::VR_AR_SLOTS;
 		if (QI (t0))
 		{
 			t1 = E (e)->vr_ar_type > 0.0f;
@@ -1962,7 +1962,7 @@ void VR_AgArmor_Shed (Ent self, Ent e, float dm)
 			v0.x = 3.0f;
 			v0.y = i;
 			v0.z = 0.0f;
-			t0 = qbi::max_ (1.0f, bi::ragdollbone (e, v0, G->QVR_ARMOR_BEAST_));
+			t0 = qbi::max_ (1.0f, bi::ragdollbone (e, v0, qk::QVR_ARMOR_BEAST));
 			ternary = t0;
 		}
 		else
@@ -1978,7 +1978,7 @@ void VR_AgArmor_Shed (Ent self, Ent e, float dm)
 			if (!(j < m))
 				break;
 			// float code = i + VR_AR_STRIDE * j;
-			code = i + (G->QVR_VRBITS0_MAINHAND_PREVGRABBING_ * j);
+			code = i + (qk::VR_AR_STRIDE * j);
 			// vector at = limbpiece(e, code, 10);
 			at = bi::limbpiece (e, code, 10.0f);
 			// vector out = normalize(at - (e.absmin + e.absmax) * 0.5);
@@ -2042,14 +2042,14 @@ void VR_AgArmor_CutPrepare (Ent e, float takes)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->VR_GRAB_AMMO_POUCH_))
+		if (!(i < qk::VR_AR_SLOTS))
 			break;
 		// if(VR_AgArmor_On(e, i) && (ragdollbone(e, [i, 0, 0], QVR_ARMOR_PIECE_BONES) & takes))
 		t0 = qc::VR_AgArmor_On (e, i);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = (float)((int)bi::ragdollbone (e, glm::vec3 (1.0f, 0.0f, 0.0f) * i, G->QVR_ARMOR_PIECE_BONES_) & (int)takes);
+			t1 = (float)((int)bi::ragdollbone (e, glm::vec3 (1.0f, 0.0f, 0.0f) * i, qk::QVR_ARMOR_PIECE_BONES) & (int)takes);
 		}
 		if (t0 && t1)
 		{
@@ -2230,7 +2230,7 @@ float VR_AgArmor_Holds (Ent e, float joint)
 	if (t0 && F (OFS_RETURN))
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(e.vr_ar_type <= 0 || !e.vr_ar_mask)
 	t0 = E (e)->vr_ar_type <= 0.0f;
@@ -2250,7 +2250,7 @@ float VR_AgArmor_Holds (Ent e, float joint)
 		t0 = qbi::cvar_hget (G->cvarh_vr_agarmor_helmet_head);
 		if (t0 != 0.0f)
 		{
-			F (OFS_RETURN) = qc::VR_AgArmor_On (e, G->TRUE_);
+			F (OFS_RETURN) = qc::VR_AgArmor_On (e, qk::VR_AR_HELMET);
 		}
 		return t0 && F (OFS_RETURN);
 	}
@@ -2268,19 +2268,19 @@ float VR_AgArmor_Holds (Ent e, float joint)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->VR_GRAB_AMMO_POUCH_))
+		if (!(i < qk::VR_AR_SLOTS))
 			break;
 		// if(VR_AgArmor_On(e, i) && (ragdollbone(e, [i, 0, 0], QVR_ARMOR_PIECE_BONES) & takes))
 		t0 = qc::VR_AgArmor_On (e, i);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = (float)((int)bi::ragdollbone (e, glm::vec3 (1.0f, 0.0f, 0.0f) * i, G->QVR_ARMOR_PIECE_BONES_) & (int)takes);
+			t1 = (float)((int)bi::ragdollbone (e, glm::vec3 (1.0f, 0.0f, 0.0f) * i, qk::QVR_ARMOR_PIECE_BONES) & (int)takes);
 		}
 		if (t0 && t1)
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// }
 		i = i + 1.0f;
@@ -2335,20 +2335,20 @@ void VR_AgArmor_Shot (Ent targ, glm::vec3 at, glm::vec3 dir)
 	// if(vr_ar_fly_ent == targ && vr_ar_fly_time == time && along >= 0 && along <= VR_AR_SHOT_BACK &&
 	t0 = (G->vr_ar_fly_ent == targ) && (G->vr_ar_fly_time == G->time);
 	t0 = t0 && (along >= 0.0f);
-	t1 = along <= G->QVR_VRBITS0_OFFHAND_RELOADING_;
+	t1 = along <= qk::VR_AR_SHOT_BACK;
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
 		// vlen(at - (vr_ar_fly_from + way * along)) <= VR_AR_SHOT_NEAR)
-		t1 = qbi::vlen (at - (G->vr_ar_fly_from + (way * along))) <= G->QVR_VRBITS0_MAINHAND_PREVGRABBING_;
+		t1 = qbi::vlen (at - (G->vr_ar_fly_from + (way * along))) <= qk::VR_AR_SHOT_NEAR;
 	}
 	if (t0 && t1)
 	{
 		// from = vr_ar_fly_from + way * VR_AR_SHOT_BACK;
-		from = G->vr_ar_fly_from + (way * G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		from = G->vr_ar_fly_from + (way * qk::VR_AR_SHOT_BACK);
 	}
 	// vr_ar_shot_piece = ragdollbone(targ, from, QVR_ARMOR_SHOT, dir);
-	G->vr_ar_shot_piece = bi::ragdollbone (targ, from, G->QVR_ARMOR_SHOT_, dir);
+	G->vr_ar_shot_piece = bi::ragdollbone (targ, from, qk::QVR_ARMOR_SHOT, dir);
 	// vr_ar_shots = vr_ar_shots + 1;
 	G->vr_ar_shots = G->vr_ar_shots + 1.0f;
 	// };
@@ -2369,9 +2369,9 @@ float VR_AgArmor_PushScale (Ent targ, glm::vec3 at, glm::vec3 dir)
 		return 1.0f;
 	}
 	// float p = ragdollbone(targ, at, QVR_ARMOR_SHOT, normalize(dir));
-	p = bi::ragdollbone (targ, at, G->QVR_ARMOR_SHOT_, qbi::normalize (dir));
+	p = bi::ragdollbone (targ, at, qk::QVR_ARMOR_SHOT, qbi::normalize (dir));
 	// if(p < 0 || p >= VR_AR_SLOTS || !VR_AgArmor_On(targ, p))
-	t1 = p >= G->VR_GRAB_AMMO_POUCH_;
+	t1 = p >= qk::VR_AR_SLOTS;
 	if (((p < 0.0f) || t1) || !qc::VR_AgArmor_On (targ, p))
 	{
 		// return 1;
@@ -2389,13 +2389,13 @@ float VR_AgArmor_PieceAt (Ent targ, glm::vec3 at)
 	bool t1;
 	// if(vr_ar_shot_ent == targ && vr_ar_shot_time == time && vlen(at - vr_ar_shot_at) <= VR_AR_SHOT_NEAR)
 	t1 = G->vr_ar_shot_time == G->time;
-	if (((G->vr_ar_shot_ent == targ) && t1) && qbi::vlen (at - G->vr_ar_shot_at) <= G->QVR_VRBITS0_MAINHAND_PREVGRABBING_)
+	if (((G->vr_ar_shot_ent == targ) && t1) && qbi::vlen (at - G->vr_ar_shot_at) <= qk::VR_AR_SHOT_NEAR)
 	{
 		// return vr_ar_shot_piece;
 		return G->vr_ar_shot_piece;
 	}
 	// return ragdollbone(targ, at, QVR_ARMOR_PIECE_AT);
-	return bi::ragdollbone (targ, at, G->QVR_ARMOR_PIECE_AT_);
+	return bi::ragdollbone (targ, at, qk::QVR_ARMOR_PIECE_AT);
 }
 
 // vr_agarmor.qc:901
@@ -2435,7 +2435,7 @@ float VR_AgArmor_HitFx (Ent targ, glm::vec3 org, glm::vec3 vel, float damage)
 	// float p = VR_AgArmor_PieceAt(targ, org);
 	p = qc::VR_AgArmor_PieceAt (targ, org);
 	// if(p < 0 || p >= VR_AR_SLOTS || !VR_AgArmor_On(targ, p))
-	t1 = p >= G->VR_GRAB_AMMO_POUCH_;
+	t1 = p >= qk::VR_AR_SLOTS;
 	if (((p < 0.0f) || t1) || !qc::VR_AgArmor_On (targ, p))
 	{
 		// return 1;
@@ -2459,7 +2459,7 @@ float VR_AgArmor_HitFx (Ent targ, glm::vec3 org, glm::vec3 vel, float damage)
 	v0 = (out + glm::vec3 (0.0f, 0.0f, 0.300000012f)) * 60.0f;
 	F (OFS_RETURN) = qbi::min_ (16.0f, 4.0f + damage);
 	F (OFS_RETURN) = qbi::max_ (6.0f, F (OFS_RETURN));
-	bi::particle2 (org, v0, G->AID_LAVA_NAILS_, F (OFS_RETURN));
+	bi::particle2 (org, v0, qk::QVR_PARTICLE_PRESET_SPARKS, F (OFS_RETURN));
 	// vr_ar_fx_sparks = vr_ar_fx_sparks + 1;
 	G->vr_ar_fx_sparks = G->vr_ar_fx_sparks + 1.0f;
 	// vr_ar_fx_bled = vr_ar_fx_bled + (through > 0);
@@ -2487,7 +2487,7 @@ void VR_AgArmor_PelletsClear ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->VR_GRAB_AMMO_POUCH_))
+		if (!(i < qk::VR_AR_SLOTS))
 			break;
 		// vr_ar_pel[i] = 0;
 		game::ref (G->vr_ar_pel, i) = 0.0f;
@@ -2527,7 +2527,7 @@ void VR_AgArmor_PelletAdd (Ent hit, float damage)
 	// float p = VR_AgArmor_PieceAt(hit, hit_at);
 	p = qc::VR_AgArmor_PieceAt (hit, G->hit_at);
 	// if(p >= 0 && p < VR_AR_SLOTS)
-	if ((p >= 0.0f) && (p < G->VR_GRAB_AMMO_POUCH_))
+	if ((p >= 0.0f) && (p < qk::VR_AR_SLOTS))
 	{
 		// vr_ar_pel[p] = vr_ar_pel[p] + damage;
 		t0 = game::at (G->vr_ar_pel, p) + damage;
@@ -2557,7 +2557,7 @@ void VR_AgArmor_Guard (Ent targ)
 		t0 = qbi::cvar_hget (G->cvarh_vr_agarmor_helmet_head);
 		if (t0 != 0.0f)
 		{
-			F (OFS_RETURN) = qc::VR_AgArmor_On (targ, G->TRUE_);
+			F (OFS_RETURN) = qc::VR_AgArmor_On (targ, qk::VR_AR_HELMET);
 		}
 		if (t0 && F (OFS_RETURN))
 		{
@@ -2579,7 +2579,7 @@ void VR_AgArmor_Guard (Ent targ)
 	// float p = VR_AgArmor_PieceAt(targ, vr_decap_at);
 	p = qc::VR_AgArmor_PieceAt (targ, G->vr_decap_at);
 	// if(p >= 2 && p < VR_AR_SLOTS && VR_AgArmor_On(targ, p))
-	if (((p >= 2.0f) && (p < G->VR_GRAB_AMMO_POUCH_)) && qc::VR_AgArmor_On (targ, p))
+	if (((p >= 2.0f) && (p < qk::VR_AR_SLOTS)) && qc::VR_AgArmor_On (targ, p))
 	{
 		// vr_decap_ent = world;
 		G->vr_decap_ent = G->world;
@@ -2640,7 +2640,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->VR_GRAB_AMMO_POUCH_))
+		if (!(i < qk::VR_AR_SLOTS))
 			break;
 		// vr_ar_share[i] = 0;
 		game::ref (G->vr_ar_share, i) = 0.0f;
@@ -2658,7 +2658,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 		for (;;)
 		{
 			frame.loop ();
-			if (!(i < G->VR_GRAB_AMMO_POUCH_))
+			if (!(i < qk::VR_AR_SLOTS))
 				break;
 			// vr_ar_share[i] = vr_ar_pel[i] / vr_ar_pel_sum;
 			F (OFS_RETURN) = game::at (G->vr_ar_pel, i);
@@ -2682,7 +2682,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 			// at = hit_at;
 			at = G->hit_at;
 			// if(p >= 0 && p < VR_AR_SLOTS)
-			t1 = p < G->VR_GRAB_AMMO_POUCH_;
+			t1 = p < qk::VR_AR_SLOTS;
 			if ((p >= 0.0f) && t1)
 			{
 				// vr_ar_share[p] = 1;
@@ -2691,7 +2691,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 			// float head = cvar_hget(cvarh_vr_headshot_mult);
 			head = qbi::cvar_hget (G->cvarh_vr_headshot_mult);
 			// if(p == VR_AR_HELMET && VR_Hit_Zone(targ) == VR_REGION_HEAD && VR_AgArmor_On(targ, p) && cvar_hget(cvarh_vr_agarmor_helmet_head) &&
-			t0 = ((p == G->TRUE_ && qc::VR_Hit_Zone (targ) == 1.0f) && qc::VR_AgArmor_On (targ, p)) &&
+			t0 = ((p == 1.0f && qc::VR_Hit_Zone (targ) == 1.0f) && qc::VR_AgArmor_On (targ, p)) &&
 			     qbi::cvar_hget (G->cvarh_vr_agarmor_helmet_head);
 			if (QI (t0))
 			{
@@ -2715,7 +2715,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 			// at = vr_limb_wear_at;
 			at = G->vr_limb_wear_at;
 			// if(p >= 0 && p < VR_AR_SLOTS)
-			t1 = p < G->VR_GRAB_AMMO_POUCH_;
+			t1 = p < qk::VR_AR_SLOTS;
 			if ((p >= 0.0f) && t1)
 			{
 				// vr_ar_share[p] = 1;
@@ -2743,7 +2743,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 			for (;;)
 			{
 				frame.loop ();
-				if (!(i < G->VR_GRAB_AMMO_POUCH_))
+				if (!(i < qk::VR_AR_SLOTS))
 					break;
 				// vector pos = limbpiece(targ, i, 10);
 				pos = bi::limbpiece (targ, i, 10.0f);
@@ -2786,7 +2786,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 			for (;;)
 			{
 				frame.loop ();
-				if (!(i < G->VR_GRAB_AMMO_POUCH_))
+				if (!(i < qk::VR_AR_SLOTS))
 					break;
 				// vr_ar_share[i] = vr_ar_share[i] / max(1, facing);
 				F (OFS_RETURN) = game::at (G->vr_ar_share, i);
@@ -2824,7 +2824,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->VR_GRAB_AMMO_POUCH_))
+		if (!(i < qk::VR_AR_SLOTS))
 			break;
 		// if(vr_ar_share[i] > 0 && VR_AgArmor_On(targ, i))
 		t0 = (F (OFS_RETURN) = game::at (G->vr_ar_share, i)) > 0.0f;
@@ -2893,7 +2893,7 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 			// particle2(at, '0 0 40', QVR_PARTICLE_PRESET_SPARKS, max(6, min(16, 4 + saved)));
 			F (OFS_RETURN) = qbi::min_ (16.0f, 4.0f + saved);
 			F (OFS_RETURN) = qbi::max_ (6.0f, F (OFS_RETURN));
-			bi::particle2 (at, glm::vec3 (0.0f, 0.0f, 40.0f), G->AID_LAVA_NAILS_, F (OFS_RETURN));
+			bi::particle2 (at, glm::vec3 (0.0f, 0.0f, 40.0f), qk::QVR_PARTICLE_PRESET_SPARKS, F (OFS_RETURN));
 			// vr_ar_fx_sparks = vr_ar_fx_sparks + 1;
 			G->vr_ar_fx_sparks = G->vr_ar_fx_sparks + 1.0f;
 			// vr_ar_fx_bled = vr_ar_fx_bled + (saved < damage);
@@ -2904,17 +2904,17 @@ float VR_AgArmor_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, fl
 		// if(r < 0.33) sound(targ, CHAN_AUTO, "weapons/ric1.wav", 0.8, ATTN_NORM);
 		if (r < 0.330000013f)
 		{
-			qc::sound (targ, G->cVR_OffHand, qstr::weapons_ric1_wav, 0.800000012f, G->TRUE_);
+			qc::sound (targ, qk::CHAN_AUTO, qstr::weapons_ric1_wav, 0.800000012f, qk::ATTN_NORM);
 			// else if(r < 0.66) sound(targ, CHAN_AUTO, "weapons/ric2.wav", 0.8, ATTN_NORM);
 		}
 		else if (r < 0.660000026f)
 		{
-			qc::sound (targ, G->cVR_OffHand, qstr::weapons_ric2_wav, 0.800000012f, G->TRUE_);
+			qc::sound (targ, qk::CHAN_AUTO, qstr::weapons_ric2_wav, 0.800000012f, qk::ATTN_NORM);
 			// else sound(targ, CHAN_AUTO, "weapons/ric3.wav", 0.8, ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (targ, G->cVR_OffHand, qstr::weapons_ric3_wav, 0.800000012f, G->TRUE_);
+			qc::sound (targ, qk::CHAN_AUTO, qstr::weapons_ric3_wav, 0.800000012f, qk::ATTN_NORM);
 			// vr_ar_last_save = saved;
 		}
 	}

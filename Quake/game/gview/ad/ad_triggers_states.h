@@ -16,29 +16,7 @@ struct qgv_ad_ad_triggers_states
 	float found_secrets; // 41
 	int _42[17];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[5];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[1];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
-	int _633[2];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[18];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[14];
-	float SVC_FOUNDSECRET_; // 671
-	int _672[8690];
-	float VR_WALLTORCH_KNOCK_SPEED_; // 9362
-	int _9363[14532];
+	int _62[23833];
 	game::Ent ad_activator; // 23895
 	game::Ent ad_damage_attacker; // 23896
 	int _23897[3];
@@ -49,22 +27,13 @@ struct qgv_ad_ad_triggers_states
 	float ad_mod_version; // 24109
 	float ad_mod_patch; // 24110
 	float ad_mod_beta; // 24111
-	int _24112[574];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[137];
+	int _24112[712];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[1];
 	int ad_MODEL_BROKEN; // 24826
 	int _24827[14];
 	int ad_SOUND_TALK; // 24841
-	int _24842[241];
-	float ad_CG_TRIGGERS; // 25083
-	int _25084[265];
-	float ad_CT_TRIGONCE; // 25349
-	float ad_CT_TRIGMULTI; // 25350
-	int _25351[15];
-	float ad_CT_TRIGSECRET; // 25366
-	int _25367[125];
+	int _24842[650];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[1797];
 	game::Fn ad_trigger_bmodel_inview; // 27290

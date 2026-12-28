@@ -12,14 +12,7 @@ struct qgv_vr_hitstagger_test
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[2151];
+	int _32[2746];
 	float cvarh_vr_hit_stagger_head; // 2778
 	float cvarh_vr_hit_stagger_melee_ref; // 2779
 	int _2780[3];

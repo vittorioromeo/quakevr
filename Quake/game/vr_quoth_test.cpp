@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/ad.h"
 #include "decls/base.h"
@@ -152,7 +153,7 @@ float VR_QT_Grunts ()
 		if (!e)
 			break;
 		// if (e.flags & FL_MONSTER && e.health > 0 && e.target == "vr_qt_wave")
-		t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -231,7 +232,7 @@ void VR_Quoth_Test (Ent p)
 	const FnFrame frame (fnum::VR_Quoth_Test);
 	int t, u, oself, w, s, t0, t1;
 	// VR_Test_BeginFlags("quothkeys", VR_TEST_LOUD); // (not ECHO: its localcmd would queue after a script's quit)
-	qc::VR_Test_BeginFlags (qstr::quothkeys, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::quothkeys, qk::VR_TEST_LOUD);
 	// t = spawn();
 	t = bi::spawn ().ofs ();
 	// t.classname = "vr_qt_target";
@@ -475,7 +476,7 @@ void VR_QP_Round ()
 		// vr_qp_player.flags = vr_qp_player.flags | FL_GODMODE;
 	}
 	t2 = QCPP_ADDRESS (G->vr_qp_player, fld::flags, 838366);
-	QCPP_STOREP (t2, QI ((float)((int)E (G->vr_qp_player)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
+	QCPP_STOREP (t2, QI ((float)((int)E (G->vr_qp_player)->flags | (int)qk::FL_GODMODE)));
 	// vr_qp_round = vr_qp_round + 1;
 	G->vr_qp_round = G->vr_qp_round + 1.0f;
 	// for (e = nextent(world); e; e = nextent(e))
@@ -486,7 +487,7 @@ void VR_QP_Round ()
 		if (!e)
 			break;
 		// if (e.flags & FL_MONSTER && !e.vr_qp_mark)
-		t0 = QI ((float)((int)E (e)->flags & (int)G->FL_MONSTER_));
+		t0 = QI ((float)((int)E (e)->flags & (int)qk::FL_MONSTER));
 		t2 = QI (QF (t0) != 0.0f);
 		if (t2)
 		{
@@ -526,7 +527,7 @@ void VR_QP_Round ()
 		t0 = QI (QF (t0) && QF (t2));
 		if (t0)
 		{
-			t2 = QI (E (e)->solid == G->TRUE_);
+			t2 = QI (E (e)->solid == qk::SOLID_TRIGGER);
 		}
 		t0 = QI (QF (t0) && QF (t2));
 		if (t0)
@@ -598,7 +599,7 @@ void VR_QP_Round ()
 		t0 = QI (E (e)->vr_qp_mark != 3.0f);
 		if (t0)
 		{
-			t2 = QI (E (e)->state == G->TRUE_);
+			t2 = QI (E (e)->state == qk::STATE_BOTTOM);
 		}
 		t0 = QI (QF (t0) && QF (t2));
 		if (t0)
@@ -638,7 +639,7 @@ void VR_QP_Round ()
 					// if (e.state == STATE_UP)
 				}
 			}
-			if (E (e)->state == G->VR_ATT_DAGGER_)
+			if (E (e)->state == qk::STATE_UP)
 			{
 				// e.vr_qp_mark = 3;
 				Ent (e).set (&qfields::vr_qp_mark, 3.0f);
@@ -661,7 +662,7 @@ void VR_QP_Round ()
 		if (!e)
 			break;
 		// if (e.flags & FL_MONSTER && e.health > 0 && e.takedamage && e.solid != SOLID_NOT && e.modelindex)
-		t0 = QI ((float)((int)E (e)->flags & (int)G->FL_MONSTER_));
+		t0 = QI ((float)((int)E (e)->flags & (int)qk::FL_MONSTER));
 		t2 = QI (QF (t0) != 0.0f);
 		if (t2)
 		{
@@ -672,7 +673,7 @@ void VR_QP_Round ()
 		t0 = QI (QF (t0) && QF (t2));
 		if (t0)
 		{
-			t2 = QI (E (e)->solid != G->cVR_OffHand);
+			t2 = QI (E (e)->solid != qk::SOLID_NOT);
 		}
 		t0 = QI (QF (t0) && QF (t2));
 		if (QF (t0) && E (e)->modelindex)
@@ -809,7 +810,7 @@ void VR_Quoth_Play (Ent p)
 	float t0;
 	int s, w;
 	// VR_Test_BeginFlags("quothplay", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::quothplay, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::quothplay, qk::VR_TEST_LOUD);
 	// vr_qp_player = p;
 	G->vr_qp_player = p;
 	// vr_qp_round = vr_qp_killed = vr_qp_touched = vr_qp_pressed = vr_qp_goalused = vr_qp_after = vr_qp_made = 0;
@@ -850,7 +851,7 @@ glm::vec3 VR_QF_Floor (glm::vec3 at)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_QF_Floor);
 	// traceline(at, at - '0 0 256', TRUE, world);
-	bi::traceline (at, at - glm::vec3 (0.0f, 0.0f, 256.0f), G->TRUE_, G->world);
+	bi::traceline (at, at - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, G->world);
 	// return trace_endpos + '0 0 24.03';
 	return G->trace_endpos + glm::vec3 (0.0f, 0.0f, 24.0300007f);
 }
@@ -941,7 +942,7 @@ void VR_Quoth_FieldTest (Ent p)
 	int e, w;
 	glm::vec3 c, sz, n;
 	// VR_Test_BeginFlags("quothfield", VR_TEST_LOUD);
-	qc::VR_Test_BeginFlags (qstr::quothfield, G->TRUE_);
+	qc::VR_Test_BeginFlags (qstr::quothfield, qk::VR_TEST_LOUD);
 	// vr_qf_player = p;
 	G->vr_qf_player = p;
 	// vr_qf_wall = world;
@@ -954,7 +955,7 @@ void VR_Quoth_FieldTest (Ent p)
 		if (!e)
 			break;
 		// if (e.ad_classtype == ad_CT_FUNCTOGWALL && e.dmg > 0 && e.ad_estate == ad_ESTATE_ON)
-		t3 = E (e)->ad_classtype == G->ad_CT_FUNCTOGWALL;
+		t3 = E (e)->ad_classtype == qk::ad_CT_FUNCTOGWALL;
 		if (QI (t3))
 		{
 			t4 = E (e)->dmg > 0.0f;
@@ -962,7 +963,7 @@ void VR_Quoth_FieldTest (Ent p)
 		t3 = t3 && t4;
 		if (QI (t3))
 		{
-			t4 = E (e)->ad_estate == G->TRUE_;
+			t4 = E (e)->ad_estate == qk::ad_ESTATE_ON;
 		}
 		if (t3 && t4)
 		{
@@ -975,7 +976,7 @@ void VR_Quoth_FieldTest (Ent p)
 	if (!G->vr_qf_wall)
 	{
 		// VR_Test_Check(FALSE, "a hurting togglewall on this map (kellbase1)");
-		qc::VR_Test_Check (G->cVR_OffHand, qstr::a_hurting_togglewall_on_this_map);
+		qc::VR_Test_Check (0.0f, qstr::a_hurting_togglewall_on_this_map);
 		// VR_Test_Verdict();
 		qc::VR_Test_Verdict ();
 		// return;
@@ -1005,7 +1006,7 @@ void VR_Quoth_FieldTest (Ent p)
 	p.set (&qfields::v_angle, bi::vectoangles (glm::vec3 (0.0f, 0.0f, 0.0f) - n));
 	p.set (&qfields::angles, QV (OFS_RETURN));
 	// p.fixangle = TRUE;
-	p.set (&qfields::fixangle, G->TRUE_);
+	p.set (&qfields::fixangle, 1.0f);
 	// e = spawn();
 	e = bi::spawn ().ofs ();
 	// setorigin(e, VR_QF_Floor(c - n * 96));
@@ -1020,7 +1021,7 @@ void VR_Quoth_FieldTest (Ent p)
 	// self = e;
 	G->self = Ent (e);
 	// VR_AM_Spawn(VR_AM_ENFORCER);
-	qc::VR_AM_Spawn (G->TRUE_);
+	qc::VR_AM_Spawn (qk::VR_AM_ENFORCER);
 	// self = w;
 	G->self = Ent (w);
 	// e.health = 1000;

@@ -1,6 +1,7 @@
 // ad_mon_enforcer.cpp -- the game code of QuakeC's ad/ad_mon_enforcer.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "projectile_speeds.h"
 #include "decls/ad_mon_enforcer.h"
 #include "decls/ad.h"
@@ -221,7 +222,7 @@ void ad_enforcer_fire (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_enforcer_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_enforcer_fire, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->ad_enforcer_fire, qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -237,9 +238,9 @@ void ad_enforcer_fire (Ent self)
 		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, Str (G->ad_SOUND_LASER_FIRE), 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -248,7 +249,7 @@ void ad_enforcer_fire (Ent self)
 	// ad_vec = normalize(self.enemy.origin - self.origin);
 	ad_vec = qbi::normalize (E (self->enemy)->origin - self->origin);
 	// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_LASER, ad_SPEED_LASER);
-	qc::ad_launch_projectile (self, ad_org, ad_vec, G->ad_CT_PROJ_LASER, projectile::rifleSpeed);
+	qc::ad_launch_projectile (self, ad_org, ad_vec, qk::ad_CT_PROJ_LASER, projectile::rifleSpeed);
 	// };
 }
 
@@ -259,7 +260,7 @@ void ad_defender_ssg ()
 	const FnFrame frame (fnum::ad_defender_ssg);
 	float t0;
 	// if (VR_AimCone_Wait(ad_defender_ssg, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->ad_defender_ssg, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), G->ad_defender_ssg, qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -275,20 +276,20 @@ void ad_defender_ssg ()
 		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, ad_CHAN_WEAPON, "enforcer/def_ssg_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::enforcer_def_ssg_fire_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_def_ssg_fire_wav, 1.0f, qk::ATTN_NORM);
 	// if (ad_query_configflag(ad_SVR_SHOTGPROJ))
-	t0 = qc::ad_query_configflag (G->SPAWNFLAG_SF_AI_BBOX_CHECK_) != 0.0f;
+	t0 = qc::ad_query_configflag (qk::ad_SVR_SHOTGPROJ) != 0.0f;
 	if (QI (t0))
 	{
 		// ad_FireBullets (ad_QUANTITY_DEFENDER, ad_SPREAD_DEF);
-		qc::ad_FireBullets (G->MOVETYPE_BOUNCE_, G->ad_SPREAD_DEF);
+		qc::ad_FireBullets (qk::ad_QUANTITY_DEFENDER, qk::ad_SPREAD_DEF);
 		// };
 		return;
 	}
 	// ad_Launch_Shells(ad_QUANTITY_DEFENDER, ad_SPREAD_DEF, ad_CT_PROJ_SG);
-	qc::ad_Launch_Shells (game::self (), G->MOVETYPE_BOUNCE_, G->ad_SPREAD_DEF, G->ad_CT_PROJ_SG);
+	qc::ad_Launch_Shells (game::self (), qk::ad_QUANTITY_DEFENDER, qk::ad_SPREAD_DEF, qk::ad_CT_PROJ_SG);
 	// ad_Launch_ShellCasing(2);
 	qc::ad_Launch_ShellCasing (game::self (), 2.0f);
 	// };
@@ -305,7 +306,7 @@ static void ad_def_atkgl3_act (Ent self)
 	self.set (&qfields::ad_attack_speed, qc::ad_MonsterGrenadeSpeed ());
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, self.ad_attack_speed); };
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, G->IID_LAVA_NAILGUN_, self->origin, E (self->enemy)->origin, self->ad_attack_speed));
+	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, E (self->enemy)->origin, self->ad_attack_speed));
 }
 
 // ad/ad_mon_enforcer.qc:155
@@ -336,7 +337,7 @@ static void ad_def_atkgl6_act (Ent self)
 	float t0;
 	glm::vec3 v0;
 	// if (VR_AimCone_Wait(ad_def_atkgl6, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_def_atkgl6, G->VR_ATT_DAGGER_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->ad_def_atkgl6, qk::VR_AIM_WIDE) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -362,7 +363,7 @@ void ad_eliminator_fire (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_vec, v0;
 	// if (VR_AimCone_Wait(ad_eliminator_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_eliminator_fire, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->ad_eliminator_fire, qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -378,9 +379,9 @@ void ad_eliminator_fire (Ent self)
 		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, ad_CHAN_WEAPON, ad_SOUND_PLASMA_FIRE, 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, qk::ATTN_NORM);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -389,7 +390,7 @@ void ad_eliminator_fire (Ent self)
 	// ad_vec = normalize(self.enemy.origin - self.origin);
 	ad_vec = qbi::normalize (E (self->enemy)->origin - self->origin);
 	// ad_launch_plasma(ad_org, ad_vec, ad_CT_MONELIMATOR, ad_SPEED_PLASMA);
-	qc::ad_launch_plasma (self, ad_org, ad_vec, G->ad_CT_MONELIMATOR, projectile::rifleSpeed);
+	qc::ad_launch_plasma (self, ad_org, ad_vec, qk::ad_CT_MONELIMATOR, projectile::rifleSpeed);
 	// };
 }
 
@@ -408,12 +409,12 @@ void ad_enf_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 		// if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (self->lip < 0.5f)
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
-			qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound2, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
 			// if (self.ad_pain_check == 1) {
 		}
 		if (self->ad_pain_check == 1.0f)
@@ -498,7 +499,7 @@ void ad_enf_die ()
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, "enforcer/death1.wav", 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::enforcer_death1_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_death1_wav, 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_enf_die1 ();
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
@@ -532,7 +533,7 @@ void ad_monster_base_enforcer ()
 	// precache_model (self.ad_gib1mdl);
 	bi::precache_model (self->ad_gib1mdl);
 	// self.ad_gib1sound = ad_GIB_IMPACT_WOOD;
-	self.set (&qfields::ad_gib1sound, G->VR_MELEE_JUMP_);
+	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_WOOD);
 	// precache_sound ("enforcer/death1.wav");
 	bi::precache_sound (qstr::enforcer_death1_wav);
 	// self.ad_pain_sound = "enforcer/pain1.wav";
@@ -550,7 +551,7 @@ void ad_monster_base_enforcer ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, G->AID_LAVA_NAILS_);
+		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_TALL);
 	}
 	// self.ad_gibhealth = -35;
 	self.set (&qfields::ad_gibhealth, -35.0f);
@@ -559,9 +560,9 @@ void ad_monster_base_enforcer ()
 	// self.ad_pain_flinch = 20;    // low pain threshold
 	self.set (&qfields::ad_pain_flinch, 20.0f);
 	// self.ad_pain_longanim = ad_TRUE;   // Long pain animation for axe
-	self.set (&qfields::ad_pain_longanim, G->TRUE_);
+	self.set (&qfields::ad_pain_longanim, 1.0f);
 	// self.ad_steptype = ad_FS_TYPEHEAVY;  // heavy player
-	self.set (&qfields::ad_steptype, G->AID_LAVA_NAILS_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_TYPEHEAVY);
 	// self.ad_attack_offset = '28 8.5 16'; // End of Gun
 	self.set (&qfields::ad_attack_offset, glm::vec3 (28.0f, 8.5f, 16.0f));
 	// if (self.ad_deathstring == "")
@@ -577,12 +578,12 @@ void ad_monster_base_enforcer ()
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
 	// if (self.ad_classtype == ad_CT_MONELIMATOR) self.ad_resist_cells = 0.5;
-	if (self->ad_classtype == G->ad_CT_MONELIMATOR)
+	if (self->ad_classtype == qk::ad_CT_MONELIMATOR)
 	{
 		self.set (&qfields::ad_resist_cells, 0.5f);
 		// else if (self.ad_classtype == ad_CT_MONDEFENDER) self.ad_resist_rockets = 0.5;
 	}
-	else if (self->ad_classtype == G->ad_CT_MONDEFENDER)
+	else if (self->ad_classtype == qk::ad_CT_MONDEFENDER)
 	{
 		self.set (&qfields::ad_resist_rockets, 0.5f);
 	}
@@ -597,9 +598,9 @@ void ad_monster_base_enforcer ()
 	// self.ad_th_die = ad_enf_die;
 	self.set (&qfields::ad_th_die, G->ad_enf_die);
 	// self.ad_classgroup = ad_CG_ENFORCER;
-	self.set (&qfields::ad_classgroup, G->ad_CG_ENFORCER);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_ENFORCER);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	self.set (&qfields::ad_classmove, G->TRUE_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// ad_monster_start();
 	qc::ad_monster_start ();
 	// };
@@ -613,18 +614,18 @@ void ad_monster_enforcer ()
 	float t0;
 	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkrandomizer ();
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// self.ad_classtype = ad_CT_MONENFORCER;
-	game::self ().set (&qfields::ad_classtype, G->ad_CT_MONENFORCER);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONENFORCER);
 	// precache_model (ad_MODEL_PROJ_LASER); // Originally - progs/laser.mdl
 	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
 	// if (self.ad_poisonous) {
@@ -633,14 +634,14 @@ void ad_monster_enforcer ()
 		// ad_precache_poisongibs();   // precache gibs
 		qc::ad_precache_poisongibs ();
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
-		game::self ().set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
+		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// precache_model (ad_MODEL_PROJ_LASERGRN);
 		bi::precache_model (Str (G->ad_MODEL_PROJ_LASERGRN));
 	}
 	// if (self.health < 1) self.health = ad_HP_MONENFORCER;
 	if (E (G->self)->health < 1.0f)
 	{
-		game::self ().set (&qfields::health, G->VR_TD_FROM_);
+		game::self ().set (&qfields::health, qk::ad_HP_MONENFORCER);
 	}
 	// if (self.ammo_cells < 0) self.ammo_cells = 0;
 	if (E (G->self)->ammo_cells < 0.0f)
@@ -698,18 +699,18 @@ void ad_monster_defender ()
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_DEFENDER)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
-	t0 = qc::VR_HUM_Replace (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f;
+	t0 = qc::VR_HUM_Replace (qk::VR_HUM_V_DEFENDER) != 0.0f;
 	if (QI (t0))
 	{
 		return;
 	}
 	// self.ad_classtype = ad_CT_MONDEFENDER;
-	game::self ().set (&qfields::ad_classtype, G->ad_CT_MONDEFENDER);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONDEFENDER);
 	// precache_model (ad_MODEL_PROJ_GRENADE);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
 	// if (self.ad_poisonous) {
@@ -718,7 +719,7 @@ void ad_monster_defender ()
 		// ad_precache_poisongibs();   // precache gibs
 		qc::ad_precache_poisongibs ();
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
-		game::self ().set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
+		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// precache_model (ad_MODEL_PROJ_GRENADEGRN);
 		bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADEGRN));
 	}
@@ -766,7 +767,7 @@ void ad_monster_defender ()
 	// self.ad_th_checkattack = ad_DefenderCheckAttack;
 	game::self ().set (&qfields::ad_th_checkattack, G->ad_DefenderCheckAttack);
 	// self.ad_bouncegrenade = ad_TRUE;
-	game::self ().set (&qfields::ad_bouncegrenade, G->TRUE_);
+	game::self ().set (&qfields::ad_bouncegrenade, 1.0f);
 	// self.ad_deathstring = " was destroyed by a Defender\n";
 	game::self ().set (&qfields::ad_deathstring, qstr::was_destroyed_by_a_defender_nl);
 	// ad_monster_base_enforcer();
@@ -782,18 +783,18 @@ void ad_monster_eliminator ()
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
 	// if (VR_HUM_Replace(VR_HUM_V_ELIMINATOR)) return; // AD support: an armed humanoid with its gun (vr_humrepl.qc; vr_agrunt_repl_variants)
-	t0 = qc::VR_HUM_Replace (G->AID_LAVA_NAILS_) != 0.0f;
+	t0 = qc::VR_HUM_Replace (qk::VR_HUM_V_ELIMINATOR) != 0.0f;
 	if (QI (t0))
 	{
 		return;
 	}
 	// self.ad_classtype = ad_CT_MONELIMATOR;
-	game::self ().set (&qfields::ad_classtype, G->ad_CT_MONELIMATOR);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONELIMATOR);
 	// precache_model (ad_MODEL_PROJ_PLASMA);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
 	// if (self.ad_poisonous) {
@@ -802,7 +803,7 @@ void ad_monster_eliminator ()
 		// ad_precache_poisongibs();   // precache gibs
 		qc::ad_precache_poisongibs ();
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
-		game::self ().set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
+		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// precache_model (ad_MODEL_PROJ_PLASMAGRN);
 		bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMAGRN));
 	}
@@ -870,7 +871,7 @@ static constexpr game::Frame frames_ad_mon_enforcer[] = {
 
 	// ad/ad_mon_enforcer.qc:49
 	{fnum::ad_enf_walk1, 7, fnum::ad_enf_walk2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_walk (2.0f); }}, // $walk1
-	{fnum::ad_enf_walk2, 8, fnum::ad_enf_walk3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (4.0f); }}, // $walk2
+	{fnum::ad_enf_walk2, 8, fnum::ad_enf_walk3, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (4.0f); }}, // $walk2
 	{fnum::ad_enf_walk3, 9, fnum::ad_enf_walk4, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk3
 	{fnum::ad_enf_walk4, 10, fnum::ad_enf_walk5, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk4
 	{fnum::ad_enf_walk5, 11, fnum::ad_enf_walk6, [] (Ent) { qc::ad_ai_walk (1.0f); }}, // $walk5
@@ -878,7 +879,7 @@ static constexpr game::Frame frames_ad_mon_enforcer[] = {
 	{fnum::ad_enf_walk7, 13, fnum::ad_enf_walk8, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk7
 	{fnum::ad_enf_walk8, 14, fnum::ad_enf_walk9, [] (Ent) { qc::ad_ai_walk (1.0f); }}, // $walk8
 	{fnum::ad_enf_walk9, 15, fnum::ad_enf_walk10, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk9
-	{fnum::ad_enf_walk10, 16, fnum::ad_enf_walk11, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (4.0f); }}, // $walk10
+	{fnum::ad_enf_walk10, 16, fnum::ad_enf_walk11, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (4.0f); }}, // $walk10
 	{fnum::ad_enf_walk11, 17, fnum::ad_enf_walk12, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk11
 	{fnum::ad_enf_walk12, 18, fnum::ad_enf_walk13, [] (Ent) { qc::ad_ai_walk (1.0f); }}, // $walk12
 	{fnum::ad_enf_walk13, 19, fnum::ad_enf_walk14, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk13
@@ -889,16 +890,16 @@ static constexpr game::Frame frames_ad_mon_enforcer[] = {
 	// ad/ad_mon_enforcer.qc:67
 	{fnum::ad_enf_run1, 23, fnum::ad_enf_run2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_run (18.0f); }}, // $run1
 	{fnum::ad_enf_run2, 24, fnum::ad_enf_run3, [] (Ent) { qc::ad_ai_run (14.0f); }}, // $run2
-	{fnum::ad_enf_run3, 25, fnum::ad_enf_run4, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_run (7.0f); }}, // $run3
+	{fnum::ad_enf_run3, 25, fnum::ad_enf_run4, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_run (7.0f); }}, // $run3
 	{fnum::ad_enf_run4, 26, fnum::ad_enf_run5, [] (Ent) { qc::ad_ai_run (12.0f); }}, // $run4
 	{fnum::ad_enf_run5, 27, fnum::ad_enf_run6, [] (Ent) { qc::ad_ai_run (14.0f); }}, // $run5
 	{fnum::ad_enf_run6, 28, fnum::ad_enf_run7, [] (Ent) { qc::ad_ai_run (14.0f); }}, // $run6
-	{fnum::ad_enf_run7, 29, fnum::ad_enf_run8, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_run (7.0f); }}, // $run7
+	{fnum::ad_enf_run7, 29, fnum::ad_enf_run8, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_run (7.0f); }}, // $run7
 	{fnum::ad_enf_run8, 30, fnum::ad_enf_run1, [] (Ent) { qc::ad_ai_run (11.0f); }}, // $run8
 
 	// ad/ad_mon_enforcer.qc:99
 	{fnum::ad_enf_atk1, 31, fnum::ad_enf_atk2}, // $attack1
-	{fnum::ad_enf_atk2, 32, fnum::ad_enf_atk3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_face (self); }}, // $attack2
+	{fnum::ad_enf_atk2, 32, fnum::ad_enf_atk3, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_face (self); }}, // $attack2
 	{fnum::ad_enf_atk3, 33, fnum::ad_enf_atk4, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack3
 	{fnum::ad_enf_atk4, 34, fnum::ad_enf_atk5, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack4
 	{fnum::ad_enf_atk5, 35, fnum::ad_enf_atk6, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack5
@@ -913,8 +914,8 @@ static constexpr game::Frame frames_ad_mon_enforcer[] = {
 	{fnum::ad_enf_atk14, 40, fnum::ad_enf_run1, [] (Ent self) { QCPP_VM (); qc::ad_ai_face (self); qc::ad_SUB_CheckRefire (self, G->ad_enf_atk1); }}, // $attack10
 
 	// ad/ad_mon_enforcer.qc:137
-	{fnum::ad_def_atkssg1, 31, fnum::ad_def_atkssg2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->TRUE_, qstr::enforcer_def_ssg_load_wav, 1.0f, G->TRUE_); }}, // $attack1
-	{fnum::ad_def_atkssg2, 32, fnum::ad_def_atkssg3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_face (self); }}, // $attack2
+	{fnum::ad_def_atkssg1, 31, fnum::ad_def_atkssg2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, qstr::enforcer_def_ssg_load_wav, 1.0f, qk::ATTN_NORM); }}, // $attack1
+	{fnum::ad_def_atkssg2, 32, fnum::ad_def_atkssg3, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_face (self); }}, // $attack2
 	{fnum::ad_def_atkssg3, 33, fnum::ad_def_atkssg4, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack3
 	{fnum::ad_def_atkssg4, 34, fnum::ad_def_atkssg5, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack4
 	{fnum::ad_def_atkssg5, 35, fnum::ad_def_atkssg6, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack5
@@ -926,7 +927,7 @@ static constexpr game::Frame frames_ad_mon_enforcer[] = {
 
 	// ad/ad_mon_enforcer.qc:150
 	{fnum::ad_def_atkgl1, 31, fnum::ad_def_atkgl2, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack1
-	{fnum::ad_def_atkgl2, 32, fnum::ad_def_atkgl3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_face (self); }}, // $attack2
+	{fnum::ad_def_atkgl2, 32, fnum::ad_def_atkgl3, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_face (self); }}, // $attack2
 	{fnum::ad_def_atkgl3, 33, fnum::ad_def_atkgl4, ad_def_atkgl3_act}, // $attack3
 	{fnum::ad_def_atkgl4, 34, fnum::ad_def_atkgl5, ad_def_atkgl4_act}, // $attack4
 	{fnum::ad_def_atkgl5, 35, fnum::ad_def_atkgl6, ad_def_atkgl5_act}, // $attack5
@@ -937,8 +938,8 @@ static constexpr game::Frame frames_ad_mon_enforcer[] = {
 	{fnum::ad_def_atkgl10, 40, fnum::ad_enf_run1, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack10
 
 	// ad/ad_mon_enforcer.qc:195
-	{fnum::ad_elim_atk1, 31, fnum::ad_elim_atk2, [] (Ent self) { QCPP_VM (); qc::sound (self, G->TRUE_, qstr::enforcer_elim_pg_load_wav, 1.0f, G->TRUE_); }}, // $attack1
-	{fnum::ad_elim_atk2, 32, fnum::ad_elim_atk3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_face (self); }}, // $attack2
+	{fnum::ad_elim_atk1, 31, fnum::ad_elim_atk2, [] (Ent self) { qc::sound (self, qk::CHAN_WEAPON, qstr::enforcer_elim_pg_load_wav, 1.0f, qk::ATTN_NORM); }}, // $attack1
+	{fnum::ad_elim_atk2, 32, fnum::ad_elim_atk3, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_face (self); }}, // $attack2
 	{fnum::ad_elim_atk3, 33, fnum::ad_elim_atk4, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack3
 	{fnum::ad_elim_atk4, 34, fnum::ad_elim_atk5, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack4
 	{fnum::ad_elim_atk5, 35, fnum::ad_elim_atk6, [] (Ent self) { qc::ad_ai_face (self); }}, // $attack5
@@ -967,7 +968,7 @@ static constexpr game::Frame frames_ad_mon_enforcer[] = {
 
 	// ad/ad_mon_enforcer.qc:225
 	{fnum::ad_enf_painc1, 75, fnum::ad_enf_painc2}, // $painc1
-	{fnum::ad_enf_painc2, 76, fnum::ad_enf_painc3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $painc2
+	{fnum::ad_enf_painc2, 76, fnum::ad_enf_painc3, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); }}, // $painc2
 	{fnum::ad_enf_painc3, 77, fnum::ad_enf_painc4}, // $painc3
 	{fnum::ad_enf_painc4, 78, fnum::ad_enf_painc5}, // $painc4
 	{fnum::ad_enf_painc5, 79, fnum::ad_enf_painc6}, // $painc5
@@ -978,7 +979,7 @@ static constexpr game::Frame frames_ad_mon_enforcer[] = {
 	// ad/ad_mon_enforcer.qc:235
 	{fnum::ad_enf_paind1, 83, fnum::ad_enf_paind2}, // $paind1
 	{fnum::ad_enf_paind2, 84, fnum::ad_enf_paind3}, // $paind2
-	{fnum::ad_enf_paind3, 85, fnum::ad_enf_paind4, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); }}, // $paind3
+	{fnum::ad_enf_paind3, 85, fnum::ad_enf_paind4, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); }}, // $paind3
 	{fnum::ad_enf_paind4, 86, fnum::ad_enf_paind5, [] (Ent self) { qc::ad_ai_painforward (self, 2.0f); }}, // $paind4
 	{fnum::ad_enf_paind5, 87, fnum::ad_enf_paind6, [] (Ent self) { qc::ad_ai_painforward (self, 1.0f); }}, // $paind5
 	{fnum::ad_enf_paind6, 88, fnum::ad_enf_paind7}, // $paind6

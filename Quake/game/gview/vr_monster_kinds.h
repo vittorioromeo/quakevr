@@ -7,8 +7,6 @@
 
 struct qgv_vr_monster_kinds
 {
-	int _0[617];
-	float TRUE_; // 617
 };
 
 #endif

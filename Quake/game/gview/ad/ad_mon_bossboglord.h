@@ -15,39 +15,13 @@ struct qgv_ad_ad_mon_bossboglord
 	int _32[30];
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[10];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[15];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	int _676[18];
-	float VR_GUARD_NEAR_; // 694
-	int _695[10374];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[5126];
-	float VR_WZ_REACH_; // 16196
-	int _16197[3554];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4146];
+	int _634[23264];
 	float ad_skill; // 23898
 	int _23899[127];
 	game::Fn ad_SUB_Remove; // 24026
-	int _24027[721];
-	float ad_CG_PROJGRENADES; // 24748
-	int _24749[94];
+	int _24027[816];
 	int ad_SOUND_REXP3; // 24843
 	int _24844[46];
 	int ad_MODEL_PROJ_BLORD1B; // 24890
@@ -57,19 +31,9 @@ struct qgv_ad_ad_mon_bossboglord
 	int ad_MODEL_PROJ_BLORD2B; // 24894
 	int ad_MODEL_PROJ_BLORDBOLT2; // 24895
 	int ad_MODEL_PROJ_BLORDBEAM2; // 24896
-	int _24897[190];
-	float ad_CG_DEMON; // 25087
-	int _25088[32];
-	float ad_CT_MONBOGLORD; // 25120
-	int _25121[103];
-	float ad_CT_PROJ_BLBOLT; // 25224
-	int _25225[33];
-	float ad_CT_PROJ_BLORD; // 25258
-	int _25259[1353];
+	int _24897[1715];
 	game::Fn ad_BogLordCheckAttack; // 26612
-	int _26613[320];
-	float ad_BBOX_CUSTOM; // 26933
-	int _26934[8296];
+	int _26613[8617];
 	game::Fn ad_bogl_stand1; // 35230
 	int _35231[16];
 	game::Fn ad_bogl_walk1; // 35247

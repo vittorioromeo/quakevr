@@ -25,33 +25,13 @@ struct qgv_dwell_dw_bosses
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[15];
-	float CONTENT_SKY_; // 653
-	int _654[17];
-	float SVC_FOUNDSECRET_; // 671
-	int _672[10];
+	int _634[48];
 	game::Ent activator; // 682
 	int _683[2];
 	float skill; // 685
-	int _686[1];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	int _688[4601];
+	int _686[4603];
 	float enemy_vis; // 5289
 	int _5290[226];
 	game::Fn SUB_Remove; // 5516

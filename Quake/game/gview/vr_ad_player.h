@@ -12,21 +12,9 @@ struct qgv_vr_ad_player
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[581];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[10];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[1];
+	int _36[597];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[46];
+	int _634[51];
 	float skill; // 685
 	int _686[744];
 	float cvarh_developer; // 1430

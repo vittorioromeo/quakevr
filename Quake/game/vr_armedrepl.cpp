@@ -1,6 +1,7 @@
 // vr_armedrepl.cpp -- the game code of QuakeC's vr_armedrepl.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_weapon_ids.h"
 #include "game_consts.h"
 #include "vr_armedkinds.h"
 #include "vr_ogrevariants.h"
@@ -406,7 +407,7 @@ void VR_AGR_MaybeBayonet (Ent g_)
 	}
 	// vector fits = attachinfo(AD_WeaponModel(p.weapon, p.weaponflags, p.weaponinst), VR_ATT_BAYONET, 0);
 	F (OFS_PARM0) = qc::AD_WeaponModel (E (p)->weapon, E (p)->weaponflags, E (p)->weaponinst).bits ();
-	F (OFS_PARM1) = G->TRUE_;
+	F (OFS_PARM1) = qk::VR_ATT_BAYONET;
 	F (OFS_PARM2) = 0.0f;
 	QCPP_BUILTIN (686469, 3, 126); // attachinfo
 	fits = QV (OFS_RETURN);
@@ -439,7 +440,7 @@ void VR_AGR_MaybeBayonet (Ent g_)
 		return;
 	}
 	// p.weaponinst.wi_attach = VR_ATT_BAYONET;
-	E (p)->weaponinst.set (&qfields::wi_attach, G->TRUE_);
+	E (p)->weaponinst.set (&qfields::wi_attach, qk::VR_ATT_BAYONET);
 	// vr_agr_bayonets = vr_agr_bayonets + 1;
 	G->vr_agr_bayonets = G->vr_agr_bayonets + 1.0f;
 	// VR_AG_Log(sprintf("spawned with a bayonet on its %s (chance %.2f at skill %g)", p.netname, chance, skill));
@@ -571,7 +572,7 @@ float VR_AGR_NativeOf (float kind)
 	const FnFrame frame (fnum::VR_AGR_NativeOf);
 	float ternary;
 	// float(float kind) VR_AGR_NativeOf = { return kind == VR_AM_ENFORCER ? WID_ENFRIFLE : WID_GRUNTGUN; };
-	if (kind == G->TRUE_)
+	if (kind == qk::VR_AM_ENFORCER)
 	{
 		ternary = 16.0f;
 		return ternary;
@@ -608,7 +609,7 @@ float VR_AGR_Owned (float wid)
 		if (t0)
 		{
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
@@ -777,7 +778,7 @@ float VR_AGR_Eligible (float t, float code)
 	if (t == 1.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(VR_IsADGun(code))
 	t0 = qc::VR_IsADGun (code) != 0.0f;
@@ -1044,7 +1045,7 @@ float VR_AGR_SideBlade (float r)
 		ternary = 2.0f;
 		return ternary;
 	}
-	ternary = G->ad_PARTICLE_STYLE_MEGAH;
+	ternary = qk::VR_AG_CODE_DAGGER;
 	return ternary;
 }
 
@@ -1291,9 +1292,9 @@ float VR_AKN_IsKnight (float kind)
 	const FnFrame frame (fnum::VR_AKN_IsKnight);
 	float t0;
 	// float(float kind) VR_AKN_IsKnight = { return kind == VR_AM_KNIGHT || kind == VR_AM_DKNIGHT || kind == VR_AM_DGUARD || kind == VR_AM_DCROSSBOW; };
-	t0 = (kind == G->VR_ATT_DAGGER_) || (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	t0 = t0 || (kind == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
-	return t0 || (kind == G->AID_LAVA_NAILS_);
+	t0 = (kind == qk::VR_AM_KNIGHT) || (kind == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
+	t0 = t0 || (kind == qk::VR_AM_DGUARD);
+	return t0 || (kind == qk::VR_AM_DCROSSBOW);
 }
 
 // What the settings give one of `kind`, no loadout rule asked (vr_agr_code, vr_agr_code2, vr_agr_gunaxe, vr_agr_tier).
@@ -1690,7 +1691,7 @@ float VR_AGR_Replace (float kind)
 	}
 	// if(self.classname != (kind == VR_AM_ENFORCER ? "monster_enforcer" : "monster_army") || self.vr_mg3_infected ||
 	t0 = E (G->self)->classname.bits ();
-	if (kind == G->TRUE_)
+	if (kind == qk::VR_AM_ENFORCER)
 	{
 		ternary = qstr::monster_enforcer.id ();
 	}
@@ -1773,7 +1774,7 @@ float VR_AGR_Replace (float kind)
 		G->vr_agr_made = G->vr_agr_made + 1.0f;
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // `self` spawned as id's own ogre, never its armed version (a test's).
@@ -1795,7 +1796,7 @@ float VR_AKN_Replace ()
 	// float kind = self.classname == "monster_knight" ? VR_AM_KNIGHT : self.classname == "monster_hell_knight" ? VR_AM_DKNIGHT : -1;
 	if (QCPP_SEQ (E (G->self)->classname, qstr::monster_knight))
 	{
-		ternary = G->VR_ATT_DAGGER_;
+		ternary = qk::VR_AM_KNIGHT;
 	}
 	else
 	{
@@ -1821,7 +1822,7 @@ float VR_AKN_Replace ()
 	if (!t0)
 	{
 		// !cvar_hget(kind == VR_AM_KNIGHT ? cvarh_vr_agknight : cvarh_vr_agdknight))
-		if (kind == G->VR_ATT_DAGGER_)
+		if (kind == qk::VR_AM_KNIGHT)
 		{
 			ternary_77502 = G->cvarh_vr_agknight;
 		}
@@ -1872,7 +1873,7 @@ float VR_AKN_Replace ()
 		{
 			qc::VR_AGR_MarkNative (me);
 		}
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// (runpreset2: one Promote Humanoids made of a grunt or an enforcer holds its old kind's gun, rolled as
 	// VR_AGR_Replace rolls it for that kind; of a knight, the knight's roll)
@@ -1939,7 +1940,7 @@ float VR_AKN_Replace ()
 	}
 	qc::VR_AM_Spawn (kind);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_armedrepl.qc:654
@@ -2199,7 +2200,7 @@ void VR_AGR_PrecacheArmour ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(k < G->QVR_HS_RIGHT_SHOULDER_HOLSTER_))
+		if (!(k < qk::VR_AM_COUNT))
 			break;
 		// VR_AM_Row(k);
 		qc::VR_AM_Row (k);
@@ -2306,7 +2307,7 @@ void VR_AGR_Precache ()
 	for (;;)
 	{
 		frame.loop ();
-		if (!(k < G->VR_ATT_DAGGER_))
+		if (!(k < qk::VR_AM_GUN_KINDS))
 			break;
 		// VR_AM_Row(k);
 		qc::VR_AM_Row (k);
@@ -2366,7 +2367,7 @@ void VR_AGR_Precache ()
 	// VR_AGR_PrecacheCode(WID_AXE);           // (a gun and a melee weapon's blades: VR_AGR_SideBlade)
 	qc::VR_AGR_PrecacheCode (2.0f);
 	// VR_AGR_PrecacheCode(VR_AG_CODE_DAGGER);
-	qc::VR_AGR_PrecacheCode (G->ad_PARTICLE_STYLE_MEGAH);
+	qc::VR_AGR_PrecacheCode (qk::VR_AG_CODE_DAGGER);
 	// };
 }
 
@@ -2402,21 +2403,21 @@ float VR_AGR_NativeChance (Ent self, float r)
 	const FnFrame frame (fnum::VR_AGR_NativeChance);
 	float ternary, ternary_77501, ternary_77502, ternary_77503, ternary_77504, ternary_77505;
 	// if(self.vr_ag_kind == VR_AM_ENFORCER)
-	if (self->vr_ag_kind == G->TRUE_)
+	if (self->vr_ag_kind == qk::VR_AM_ENFORCER)
 	{
 		// return r == RANGE_MELEE ? 0.9 : r == RANGE_NEAR ? 0.4 : r == RANGE_MID ? 0.1 : 0;
-		if (r == G->cVR_OffHand)
+		if (r == qk::RANGE_MELEE)
 		{
 			ternary = 0.899999976f;
 			return ternary;
 		}
-		if (r == G->TRUE_)
+		if (r == qk::RANGE_NEAR)
 		{
 			ternary_77501 = 0.400000006f;
 		}
 		else
 		{
-			if (r == G->VR_ATT_DAGGER_)
+			if (r == qk::RANGE_MID)
 			{
 				ternary_77502 = 0.100000001f;
 			}
@@ -2430,18 +2431,18 @@ float VR_AGR_NativeChance (Ent self, float r)
 		return ternary;
 	}
 	// return r == RANGE_MELEE ? 0.9 : r == RANGE_NEAR ? 0.4 : r == RANGE_MID ? 0.05 : 0;
-	if (r == G->cVR_OffHand)
+	if (r == qk::RANGE_MELEE)
 	{
 		ternary_77503 = 0.899999976f;
 		return ternary_77503;
 	}
-	if (r == G->TRUE_)
+	if (r == qk::RANGE_NEAR)
 	{
 		ternary_77504 = 0.400000006f;
 	}
 	else
 	{
-		if (r == G->VR_ATT_DAGGER_)
+		if (r == qk::RANGE_MID)
 		{
 			ternary_77505 = 0.0500000007f;
 		}
@@ -2461,7 +2462,7 @@ void VR_AGR_NativeFinished (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGR_NativeFinished);
 	// if(self.vr_ag_kind == VR_AM_ENFORCER)
-	if (self->vr_ag_kind == G->TRUE_)
+	if (self->vr_ag_kind == qk::VR_AM_ENFORCER)
 	{
 		// VR_AGAI_AttackFinished(2 * random()); // (vr_agrunt_ai_firerate: vr_armedgrunt_ai.qc)
 		qc::VR_AGAI_AttackFinished (self, 2.0f * qbi::random ());
@@ -2480,7 +2481,7 @@ float VR_AGR_NatFrame (float kind, float s)
 	const FnFrame frame (fnum::VR_AGR_NatFrame);
 	float ternary;
 	// if(kind == VR_AM_ENFORCER)
-	if (kind == G->TRUE_)
+	if (kind == qk::VR_AM_ENFORCER)
 	{
 		// if(s > 14) { return -1; }
 		if (s > 14.0f)
@@ -2513,7 +2514,7 @@ float VR_AGR_NatFires (float kind, float s)
 	float t1 = F (77502); // (read before written on a path: the VM's slot)
 	float t0;
 	// if(kind == VR_AM_ENFORCER)
-	if (kind == G->TRUE_)
+	if (kind == qk::VR_AM_ENFORCER)
 	{
 		// return s == 6 || s == 10;
 		return (s == 6.0f) || (s == 10.0f);
@@ -2534,7 +2535,7 @@ float VR_AGR_NatRefire (float kind, float s)
 	const FnFrame frame (fnum::VR_AGR_NatRefire);
 	int ternary;
 	// float(float kind, float s) VR_AGR_NatRefire = { return kind == VR_AM_ENFORCER ? s == 14 : s == 7; };
-	if (kind == G->TRUE_)
+	if (kind == qk::VR_AM_ENFORCER)
 	{
 		ternary = QI (s == 14.0f);
 		return QF (ternary);
@@ -2578,7 +2579,7 @@ void VR_AGR_NatStep ()
 		return;
 	}
 	// VR_AM_Anim(VR_AM_A_ATK, idx, VR_AGR_NatStep);
-	qc::VR_AM_Anim (game::self (), G->TRUE_, idx, G->VR_AGR_NatStep);
+	qc::VR_AM_Anim (game::self (), qk::VR_AM_A_ATK, idx, G->VR_AGR_NatStep);
 	// ai_face();
 	qc::ai_face (game::self ());
 	// if(!self.enemy)
@@ -2588,7 +2589,7 @@ void VR_AGR_NatStep ()
 		return;
 	}
 	// VR_AG_WalkFire(0.1, TRUE); // (walking as it fires: its fighting distance, vr_armedgrunt.qc)
-	qc::VR_AG_WalkFire (game::self (), 0.100000001f, G->TRUE_);
+	qc::VR_AG_WalkFire (game::self (), 0.100000001f, 1.0f);
 	// if(s >= 3)
 	if (s >= 3.0f)
 	{
@@ -2605,8 +2606,8 @@ void VR_AGR_NatStep ()
 	if (QI (t0))
 	{
 		// if((self.vr_ag_kind == VR_AM_ENFORCER || s == 5) && VR_AimCone_Wait(VR_AGR_NatRetry, VR_AIM_NARROW))
-		if (((E (G->self)->vr_ag_kind == G->TRUE_) || (s == 5.0f)) &&
-		    qc::VR_AimCone_Wait (game::self (), G->VR_AGR_NatRetry, G->TRUE_))
+		if (((E (G->self)->vr_ag_kind == qk::VR_AM_ENFORCER) || (s == 5.0f)) &&
+		    qc::VR_AimCone_Wait (game::self (), G->VR_AGR_NatRetry, qk::VR_AIM_NARROW))
 		{
 			// return;
 			return;
@@ -2700,7 +2701,7 @@ void VR_AGR_NativeShot (Ent p)
 		{
 			// vector aimAt = VR_AI_Origin(self.enemy) + ((self.enemy.flags & FL_CLIENT) ? '0 0 6' : '0 0 0');
 			v0 = qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
-			if ((float)((int)E (E (G->self)->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
+			if ((float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 			{
 				ternary_77515 = glm::vec3 (0.0f, 0.0f, 6.0f);
 			}
@@ -2714,7 +2715,7 @@ void VR_AGR_NativeShot (Ent p)
 			if (t0)
 			{
 				// VR_AG_Expose(FALSE);
-				qc::VR_AG_Expose (game::self (), G->cVR_OffHand);
+				qc::VR_AG_Expose (game::self (), 0.0f);
 				// aimAt = VR_AI_Origin(self.enemy) + self.vr_ag_xofs; // (the part of you it can hit: vr_agrunt_aim_exposed)
 				QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))));
 				aimAt = QV (OFS_RETURN) + E (G->self)->vr_ag_xofs;
@@ -2776,7 +2777,7 @@ void VR_AGR_NativeShot (Ent p)
 	// weaponfired(p, -1); // its muzzle flash on the held weapon (vr_weaponfx.cpp)
 	bi::weaponfired (p, -1.0f);
 	// self.effects = self.effects | EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// p.vr_ag_kick_at = time;
 	p.set (&qfields::vr_ag_kick_at, G->time);
 	// self.vr_ag_kick_at = time;
@@ -2801,7 +2802,7 @@ static float BladeFrom (Ent g_)
 	const Ent a = g_->vr_ag_prop, b = g_->vr_ag_prop2;
 	const float fire = qbi::max_ (a ? qc::VR_AG_FireMin (g_, E (a)->weapon) : 0.0f,
 	                              b ? qc::VR_AG_FireMin (g_, E (b)->weapon) : 0.0f);
-	return qbi::max_ (G->VR_AGR_AXE_NEAR_ * qc::VR_AM_Rush (g_->vr_ag_kind), fire);
+	return qbi::max_ (qk::VR_AGR_AXE_NEAR * qc::VR_AM_Rush (g_->vr_ag_kind), fire);
 }
 
 float VR_AGR_BladeFrom (Ent g_)
@@ -2813,8 +2814,7 @@ float VR_AGR_BladeFrom (Ent g_)
 float VR_AGR_GunFrom (Ent g_)
 {
 	QCPP_VM ();
-	return qbi::max_ (G->MIN_CHARMER_DISTANCE_ * qc::VR_AM_Rush (g_->vr_ag_kind),
-	                  BladeFrom (g_) + (G->MIN_CHARMER_DISTANCE_ - G->VR_AGR_AXE_NEAR_));
+	return qbi::max_ (150.0f * qc::VR_AM_Rush (g_->vr_ag_kind), BladeFrom (g_) + (150.0f - qk::VR_AGR_AXE_NEAR));
 }
 
 float VR_AGR_AxeNear (Ent g_, float d)

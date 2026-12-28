@@ -12,13 +12,7 @@ struct qgv_vr_playerdisarm_grab
 	float time; // 31
 	int _32[62];
 	float vr_hand_time_scale; // 94
-	int _95[521];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1004];
+	int _95[1530];
 	float cvarh_vr_agrunt_grab_speed; // 1625
 	int _1626[1495];
 	float cvarh_vr_player_disarm_grab; // 3121

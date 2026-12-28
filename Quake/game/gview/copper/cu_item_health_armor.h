@@ -12,22 +12,9 @@ struct qgv_copper_cu_item_health_armor
 	int _30[5];
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[579];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[11];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _37[596];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[274];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[5571];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[4];
-	float VR_SLAP_RADIAL_; // 6485
-	int _6486[41595];
+	int _634[47447];
 	game::Fn cu_health_touch; // 48081
 	int _48082[3];
 	game::Fn cu_armor_touch; // 48085

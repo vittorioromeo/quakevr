@@ -14,11 +14,7 @@ struct qgv_vr_meleeonly_bot_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[555];
-	float TRUE_; // 617
-	int _618[58];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _62[618];
 	game::Str string_null; // 680
 	int _681[2717];
 	float cvarh_vr_run_meleeonly; // 3398

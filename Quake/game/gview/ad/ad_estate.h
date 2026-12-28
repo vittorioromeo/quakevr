@@ -12,20 +12,9 @@ struct qgv_ad_ad_estate
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[23401];
+	int _32[23992];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[661];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[417];
-	float ad_CT_ESTATE; // 25104
-	int _25105[389];
+	int _24025[1469];
 	game::Fn ad_trigger_entitystate_fire; // 25494
 	game::Fn ad_trigger_entitystate_use; // 25495
 };

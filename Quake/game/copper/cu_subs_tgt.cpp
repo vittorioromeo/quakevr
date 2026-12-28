@@ -1,6 +1,7 @@
 // cu_subs_tgt.cpp -- the game code of QuakeC's copper/cu_subs_tgt.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_subs_tgt.h"
@@ -363,10 +364,10 @@ void cu_SUB_PrintMessage (Ent self)
 		t0 = QI (QCPP_SEQ (self->noise, G->cu_string_null));
 		if (t0)
 		{
-			t1 = self->solid == G->TRUE_;
+			t1 = self->solid == qk::SOLID_TRIGGER;
 			if (!QI (t1))
 			{
-				t2 = self->solid == G->cVR_OffHand;
+				t2 = self->solid == qk::SOLID_NOT;
 			}
 			t1 = t1 || t2;
 		}
@@ -380,7 +381,7 @@ void cu_SUB_PrintMessage (Ent self)
 			return;
 		}
 		// sound (cu_activator, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_NORM);
-		qc::sound (G->cu_activator, G->VR_ATT_DAGGER_, qstr::misc_talk_wav, 1.0f, G->TRUE_);
+		qc::sound (G->cu_activator, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
 		// }
 		return;
 	}
@@ -390,7 +391,7 @@ void cu_SUB_PrintMessage (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		if (!((float)((int)E (cu_client)->flags & (int)G->FL_CLIENT_) != 0.0f))
+		if (!((float)((int)E (cu_client)->flags & (int)qk::FL_CLIENT) != 0.0f))
 			break;
 		// centerprint (cu_client, self.message);
 		qc::centerprint (Ent (cu_client), self->message);
@@ -398,17 +399,17 @@ void cu_SUB_PrintMessage (Ent self)
 		t0 = QI (QCPP_SEQ (self->noise, G->cu_string_null));
 		if (t0)
 		{
-			t1 = self->solid == G->TRUE_;
+			t1 = self->solid == qk::SOLID_TRIGGER;
 			if (!QI (t1))
 			{
-				t2 = self->solid == G->cVR_OffHand;
+				t2 = self->solid == qk::SOLID_NOT;
 			}
 			t1 = t1 || t2;
 		}
 		if (QF (t0) && t1)
 		{
 			// sound (cu_client, cu_CHAN_VOICE, "misc/talk.wav", 1, cu_ATTN_NORM);
-			qc::sound (Ent (cu_client), G->VR_ATT_DAGGER_, qstr::misc_talk_wav, 1.0f, G->TRUE_);
+			qc::sound (Ent (cu_client), qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
 		}
 		// if (!coop) break;
 		if (!QI (G->coop))
@@ -488,7 +489,7 @@ float cu_SUB_UseTargetsAlt (int cu_fld)
 	const Ent self = game::self ();
 	int cu_t;
 	// if (!(self.spawnflags & cu_SPAWN_ALT_TARG))
-	if (!QI ((float)((int)self->spawnflags & (int)G->QVR_VRBITS0_HANDSTRACKED_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_ALT_TARG)))
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -497,7 +498,7 @@ float cu_SUB_UseTargetsAlt (int cu_fld)
 	if (QCPP_SEQ (QCPP_LOAD (G->self, cu_fld), G->cu_string_null))
 	{
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if (!self.delay)
 	if (!QI (self->delay))
@@ -505,7 +506,7 @@ float cu_SUB_UseTargetsAlt (int cu_fld)
 		// cu_SUB_UseTargetsByField(cu_fld);
 		qc::cu_SUB_UseTargetsByField (cu_fld);
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// cu_t = spawn();
 	cu_t = bi::spawn ().ofs ();
@@ -522,7 +523,7 @@ float cu_SUB_UseTargetsAlt (int cu_fld)
 	// cu_t.target = self.cu_fld;
 	Ent (cu_t).set (&qfields::target, game::Str (QCPP_LOAD (G->self, cu_fld)));
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_subs_tgt.qc:275
@@ -742,7 +743,7 @@ Ent cu_SUB_UseTargets ()
 	const FnFrame frame (fnum::cu_SUB_UseTargets);
 	int cu_dly;
 	// entity cu_dly = cu_SUB_UseCheck(cu_FALSE);
-	cu_dly = qc::cu_SUB_UseCheck (game::self (), G->cVR_OffHand).ofs ();
+	cu_dly = qc::cu_SUB_UseCheck (game::self (), 0.0f).ofs ();
 	// if (cu_dly)
 	if (cu_dly)
 	{
@@ -764,7 +765,7 @@ void cu_SUB_UseTargetsSilent ()
 	const FnFrame frame (fnum::cu_SUB_UseTargetsSilent);
 	float t0;
 	// if (!cu_SUB_UseCheck(cu_TRUE))
-	t0 = qc::cu_SUB_UseCheck (game::self (), G->TRUE_).bits ();
+	t0 = qc::cu_SUB_UseCheck (game::self (), 1.0f).bits ();
 	if (!QI (t0))
 	{
 		// cu_SUB_UseTargetsGo();
@@ -785,7 +786,7 @@ Ent cu_SUB_PlayerizeActivator ()
 		return G->cu_activator;
 	}
 	// if (cu_activator.flags & cu_FL_MONSTER)
-	if ((float)((int)E (G->cu_activator)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->cu_activator)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		// if (cu_activator.enemy.classname == "player")
 		if (QCPP_SEQ (E (E (G->cu_activator)->enemy)->classname, qstr::player))
@@ -1135,7 +1136,7 @@ float cu_SUB_VerifyTrigger (Ent self, Ent cu_tg)
 		return 0.0f;
 	}
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_subs_tgt.qc:590
@@ -1162,7 +1163,7 @@ float cu_SUB_VerifyTriggerable (Ent self)
 		return 0.0f;
 	}
 	// cu_validTriggerers = cu_FALSE;
-	cu_validTriggerers = G->cVR_OffHand;
+	cu_validTriggerers = 0.0f;
 	// cu_tg = world;
 	cu_tg = G->world.ofs ();
 	// cu_tg = find(cu_tg, target, self.targetname);

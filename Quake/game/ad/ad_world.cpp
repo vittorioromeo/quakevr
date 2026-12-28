@@ -1,6 +1,7 @@
 // ad_world.cpp -- the game code of QuakeC's ad/ad_world.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/ad_client.h"
 #include "decls/ad_triggers.h"
@@ -469,7 +470,7 @@ void ad_worldspawn (Ent self)
 	// ad_developer = cvar("developer");
 	G->ad_developer = bi::cvar (qstr::developer);
 	// self.ad_classtype = ad_CT_WORLD;
-	self.set (&qfields::ad_classtype, G->TRUE_);
+	self.set (&qfields::ad_classtype, qk::ad_CT_WORLD);
 	// ad_mod_version = 1.80;
 	G->ad_mod_version = 1.79999995f;
 	// ad_mod_patch = 1;
@@ -876,14 +877,14 @@ void ad_worldspawn (Ent self)
 	// precache_sound (ad_SOUND_FS_GIANT5);
 	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT5));
 	// ad_engine = ad_ENG_FITZ;      // Default engine type (no extensions)
-	G->ad_engine = G->TRUE_;
+	G->ad_engine = qk::ad_ENG_FITZ;
 	// ad_ext_active = VR_AD_Extensions(); // Check for extra extensions
 	G->ad_ext_active = qc::VR_AD_Extensions ();
 	// if (ad_ext_active) {
 	if (G->ad_ext_active != 0.0f)
 	{
 		// ad_engine = ad_ENG_DPEXT;
-		G->ad_engine = G->VR_ATT_DAGGER_;
+		G->ad_engine = qk::ad_ENG_DPEXT;
 		// ad_ext_dppart = ad_checkextension("DP_SV_POINTPARTICLES");
 		G->ad_ext_dppart = bi::ad_checkextension (qstr::dp_sv_pointparticles.id ());
 		// ad_ext_ftepart = ad_checkextension("FTE_SV_POINTPARTICLES");
@@ -899,7 +900,7 @@ void ad_worldspawn (Ent self)
 		// if (ad_ext_dprain || ad_ext_dpsnow) ad_weathersys = ad_TRUE;
 		if (G->ad_ext_dprain || G->ad_ext_dpsnow)
 		{
-			G->ad_weathersys = G->TRUE_;
+			G->ad_weathersys = 1.0f;
 		}
 		// ad_ext_dprot = ad_checkextension("DP_SV_ROTATINGBMODEL");
 		G->ad_ext_dprot = bi::ad_checkextension (qstr::dp_sv_rotatingbmodel.id ());
@@ -918,33 +919,33 @@ void ad_worldspawn (Ent self)
 			bi::cvar_set (qstr::cl_nocsqc, qstr::n1);
 		}
 		// addstat(ad_CLIENT_MODITEMS, ad_EV_FLOAT, ad_moditems);
-		bi::addstat (G->IID_ANTIGRAV_, G->VR_ATT_DAGGER_, fld::ad_moditems);
+		bi::addstat (qk::ad_CLIENT_MODITEMS, qk::ad_EV_FLOAT, fld::ad_moditems);
 		// addstat(ad_CLIENT_CKEYNAME1, ad_EV_STRING, ad_ckeyname1);
-		bi::addstat (G->MG3_BASE_HEALTH_, G->TRUE_, fld::ad_ckeyname1);
+		bi::addstat (qk::ad_CLIENT_CKEYNAME1, qk::ad_EV_STRING, fld::ad_ckeyname1);
 		// addstat(ad_CLIENT_CKEYNAME2, ad_EV_STRING, ad_ckeyname2);
-		bi::addstat (G->ad_BMODTYPE_BRICK2, G->TRUE_, fld::ad_ckeyname2);
+		bi::addstat (qk::ad_CLIENT_CKEYNAME2, qk::ad_EV_STRING, fld::ad_ckeyname2);
 		// addstat(ad_CLIENT_CKEYNAME3, ad_EV_STRING, ad_ckeyname3);
-		bi::addstat (G->VR_DUMMY_TYPES_, G->TRUE_, fld::ad_ckeyname3);
+		bi::addstat (qk::ad_CLIENT_CKEYNAME3, qk::ad_EV_STRING, fld::ad_ckeyname3);
 		// addstat(ad_CLIENT_CKEYNAME4, ad_EV_STRING, ad_ckeyname4);
-		bi::addstat (G->MG3_DEMON_DEATH9_, G->TRUE_, fld::ad_ckeyname4);
+		bi::addstat (qk::ad_CLIENT_CKEYNAME4, qk::ad_EV_STRING, fld::ad_ckeyname4);
 		// addstat(ad_CLIENT_CKEYSKIN1, ad_EV_FLOAT, ad_ckeyskin1);
-		bi::addstat (G->ad_BMODTYPE_BRICK6, G->VR_ATT_DAGGER_, fld::ad_ckeyskin1);
+		bi::addstat (qk::ad_CLIENT_CKEYSKIN1, qk::ad_EV_FLOAT, fld::ad_ckeyskin1);
 		// addstat(ad_CLIENT_CKEYSKIN2, ad_EV_FLOAT, ad_ckeyskin2);
-		bi::addstat (G->AR_NAV_NEAR_, G->VR_ATT_DAGGER_, fld::ad_ckeyskin2);
+		bi::addstat (qk::ad_CLIENT_CKEYSKIN2, qk::ad_EV_FLOAT, fld::ad_ckeyskin2);
 		// addstat(ad_CLIENT_CKEYSKIN3, ad_EV_FLOAT, ad_ckeyskin3);
-		bi::addstat (G->ad_BMODTYPE_BRICK8, G->VR_ATT_DAGGER_, fld::ad_ckeyskin3);
+		bi::addstat (qk::ad_CLIENT_CKEYSKIN3, qk::ad_EV_FLOAT, fld::ad_ckeyskin3);
 		// addstat(ad_CLIENT_CKEYSKIN4, ad_EV_FLOAT, ad_ckeyskin4);
-		bi::addstat (G->ad_CLIENT_CKEYSKIN4, G->VR_ATT_DAGGER_, fld::ad_ckeyskin4);
+		bi::addstat (qk::ad_CLIENT_CKEYSKIN4, qk::ad_EV_FLOAT, fld::ad_ckeyskin4);
 	}
 	// dprint("\n\b[ENGINE]\b ");
 	bi::dprint (qstr::nl);
 	// if (ad_engine == ad_ENG_FITZ) dprint("Fitz Compatible\n");
-	if (G->ad_engine == G->TRUE_)
+	if (G->ad_engine == qk::ad_ENG_FITZ)
 	{
 		bi::dprint (qstr::fitz_compatible_nl);
 		// else if (ad_engine == ad_ENG_DPEXT) dprint("Advanced Engine\n");
 	}
-	else if (G->ad_engine == G->VR_ATT_DAGGER_)
+	else if (G->ad_engine == qk::ad_ENG_DPEXT)
 	{
 		bi::dprint (qstr::advanced_engine_nl);
 		// else dprint("Unknown\n");
@@ -954,7 +955,7 @@ void ad_worldspawn (Ent self)
 		bi::dprint (qstr::unknown_nl);
 		// if (self.ad_no_surfacecheck == ad_TRUE) ad_ext_dpsurf = 0;
 	}
-	if (self->ad_no_surfacecheck == G->TRUE_)
+	if (self->ad_no_surfacecheck == 1.0f)
 	{
 		G->ad_ext_dpsurf = 0.0f;
 	}
@@ -971,19 +972,19 @@ void ad_worldspawn (Ent self)
 	// ad_playerprojsize = world.ad_no_bigprojectiles;
 	G->ad_playerprojsize = E (G->world)->ad_no_bigprojectiles;
 	// if (self.ad_no_trackondeath == ad_TRUE) ad_map_notrackondeath = ad_TRUE;
-	if (self->ad_no_trackondeath == G->TRUE_)
+	if (self->ad_no_trackondeath == 1.0f)
 	{
-		G->ad_map_notrackondeath = G->TRUE_;
+		G->ad_map_notrackondeath = 1.0f;
 		// else ad_map_notrackondeath = ad_FALSE;
 	}
 	else
 	{
-		G->ad_map_notrackondeath = G->cVR_OffHand;
+		G->ad_map_notrackondeath = 0.0f;
 		// if (self.ad_hazard_dmg_x <= 0) ad_map_hazarddmg_x = ad_WATER_DAMAGE;
 	}
 	if (self->ad_hazard_dmg.x <= 0.0f)
 	{
-		G->ad_map_hazarddmg_x = G->VR_ATT_DAGGER_;
+		G->ad_map_hazarddmg_x = qk::ad_WATER_DAMAGE;
 		// else ad_map_hazarddmg_x = self.ad_hazard_dmg_x;
 	}
 	else
@@ -993,7 +994,7 @@ void ad_worldspawn (Ent self)
 	}
 	if (self->ad_hazard_dmg.y <= 0.0f)
 	{
-		G->ad_map_hazarddmg_y = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		G->ad_map_hazarddmg_y = qk::ad_SLIME_DAMAGE;
 		// else ad_map_hazarddmg_y = self.ad_hazard_dmg_y;
 	}
 	else
@@ -1003,7 +1004,7 @@ void ad_worldspawn (Ent self)
 	}
 	if (self->ad_hazard_dmg.z <= 0.0f)
 	{
-		G->ad_map_hazarddmg_z = G->MOVETYPE_BOUNCE_;
+		G->ad_map_hazarddmg_z = qk::ad_LAVA_DAMAGE;
 		// else ad_map_hazarddmg_z = self.ad_hazard_dmg_z;
 	}
 	else
@@ -1013,7 +1014,7 @@ void ad_worldspawn (Ent self)
 	}
 	if (!QI (self->gravity))
 	{
-		G->ad_map_gravity = G->ad_DEF_GRAVITY;
+		G->ad_map_gravity = qk::ad_DEF_GRAVITY;
 		// else ad_map_gravity = self.gravity;
 	}
 	else
@@ -1040,7 +1041,7 @@ void ad_worldspawn (Ent self)
 	}
 	else
 	{
-		G->ad_map_plasmagundmg = G->ad_DAMAGE_PGPLAYER;
+		G->ad_map_plasmagundmg = qk::ad_DAMAGE_PGPLAYER;
 		// if (!ad_CheckZeroVector(world.ad_bleeding_dmg)) ad_map_bleedingdmg = world.ad_bleeding_dmg;
 	}
 	t0 = QI (qc::ad_CheckZeroVector (E (G->world)->ad_bleeding_dmg));
@@ -1051,7 +1052,7 @@ void ad_worldspawn (Ent self)
 	}
 	else
 	{
-		G->ad_map_bleedingdmg = G->ad_DAMAGE_BLEEDING;
+		G->ad_map_bleedingdmg = qk::ad_DAMAGE_BLEEDING;
 		// if (ad_map_bleedingdmg_x <= 0.05) ad_map_bleedingdmg_x = 0.05;
 	}
 	if (G->ad_map_bleedingdmg.x <= 0.0500000007f)
@@ -1086,12 +1087,12 @@ void ad_worldspawn (Ent self)
 	// if (self.ad_bodyflrcheck == 1) ad_map_bodyflrcheck = ad_TRUE;
 	if (self->ad_bodyflrcheck == 1.0f)
 	{
-		G->ad_map_bodyflrcheck = G->TRUE_;
+		G->ad_map_bodyflrcheck = 1.0f;
 		// else ad_map_bodyflrcheck = ad_FALSE;
 	}
 	else
 	{
-		G->ad_map_bodyflrcheck = G->cVR_OffHand;
+		G->ad_map_bodyflrcheck = 0.0f;
 		// if (self.ad_bodyfadeaway > 0) ad_map_bodyfadeaway = self.ad_bodyfadeaway;
 	}
 	if (self->ad_bodyfadeaway > 0.0f)
@@ -1101,17 +1102,17 @@ void ad_worldspawn (Ent self)
 	}
 	else
 	{
-		G->ad_map_bodyfadeaway = G->cVR_OffHand;
+		G->ad_map_bodyfadeaway = 0.0f;
 		// if (self.ad_passive_state == 1) ad_map_passivestate = ad_TRUE;
 	}
 	if (self->ad_passive_state == 1.0f)
 	{
-		G->ad_map_passivestate = G->TRUE_;
+		G->ad_map_passivestate = 1.0f;
 		// else ad_map_passivestate = ad_FALSE;
 	}
 	else
 	{
-		G->ad_map_passivestate = G->cVR_OffHand;
+		G->ad_map_passivestate = 0.0f;
 		// ad_configflag = cvar("temp1");
 	}
 	G->ad_configflag = bi::cvar (qstr::temp1);
@@ -1125,31 +1126,31 @@ void ad_worldspawn (Ent self)
 	bi::dprint (bi::ftos (G->ad_temp1flag));
 	bi::dprint (qstr::nl_2);
 	// if (ad_query_configflag(ad_SVR_PARTICLES) == ad_SVR_PARTICLES) {
-	F (OFS_RETURN) = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (F (OFS_RETURN) == G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_PARTICLES);
+	if (F (OFS_RETURN) == qk::ad_SVR_PARTICLES)
 	{
 		// if (self.ad_particlemax > ad_PARTICLE_MAXENTS) ad_part_max = self.ad_particlemax;
-		if (self->ad_particlemax > G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+		if (self->ad_particlemax > qk::ad_PARTICLE_MAXENTS)
 		{
 			G->ad_part_max = self->ad_particlemax;
 			// else ad_part_max = ad_PARTICLE_MAXENTS;
 		}
 		else
 		{
-			G->ad_part_max = G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_;
+			G->ad_part_max = qk::ad_PARTICLE_MAXENTS;
 			// if (ad_engine == ad_ENG_DPEXT && ad_query_configflag(ad_SVR_SPRPARTON) == ad_FALSE
 		}
-		t0 = QI (G->ad_engine == G->VR_ATT_DAGGER_);
+		t0 = QI (G->ad_engine == qk::ad_ENG_DPEXT);
 		if (t0)
 		{
-			F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
-			t1 = F (OFS_RETURN) == G->cVR_OffHand;
+			F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
+			t1 = F (OFS_RETURN) == 0.0f;
 		}
 		t0 = QI (QF (t0) && t1);
 		// && self.ad_sprite_particles == ad_FALSE)
 		if (t0)
 		{
-			t1 = self->ad_sprite_particles == G->cVR_OffHand;
+			t1 = self->ad_sprite_particles == 0.0f;
 		}
 		if (QF (t0) && t1)
 		{
@@ -1172,26 +1173,26 @@ void ad_worldspawn (Ent self)
 		qc::ad_setup_particlechain ();
 	}
 	// if (ad_ext_ftepart == ad_TRUE) {
-	if (G->ad_ext_ftepart == G->TRUE_)
+	if (G->ad_ext_ftepart == 1.0f)
 	{
 		// if (ad_query_configflag(ad_SVR_SPRPARTON) == ad_SVR_SPRPARTON) {
-		F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
-		if (F (OFS_RETURN) == G->FL_ONGROUND_)
+		F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
+		if (F (OFS_RETURN) == qk::ad_SVR_SPRPARTON)
 		{
 			// particleeffectnum("effectvanilla.txt");
 			bi::particleeffectnum (qstr::effectvanilla_txt);
 			// ad_ext_dppart = ad_ext_ftepart = ad_FALSE;
-			G->ad_ext_ftepart = G->cVR_OffHand;
-			G->ad_ext_dppart = G->cVR_OffHand;
+			G->ad_ext_ftepart = 0.0f;
+			G->ad_ext_dppart = 0.0f;
 			// ad_weathersys = ad_FALSE;
-			G->ad_weathersys = G->cVR_OffHand;
+			G->ad_weathersys = 0.0f;
 			// else {
 			// ad_ext_dppart = ad_ext_ftepart = ad_TRUE;
 		}
 		else
 		{
-			G->ad_ext_ftepart = G->TRUE_;
-			G->ad_ext_dppart = G->TRUE_;
+			G->ad_ext_ftepart = 1.0f;
+			G->ad_ext_dppart = 1.0f;
 			// if (ad_checkextension("FTE_PART_NAMESPACE_EFFECTINFO")) {
 			t0 = QI (bi::ad_checkextension (qstr::fte_part_namespace_effectinfo.id ()) != 0.0f);
 			if (t0)
@@ -1419,7 +1420,7 @@ void ad_trigger_onlyregistered_touch ()
 	const Ent self = game::self ();
 	float t0;
 	// if ( !(other.flags & ad_FL_CLIENT) ) return;
-	if (!QI ((float)((int)E (G->other)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
 	}
@@ -1449,7 +1450,7 @@ void ad_trigger_onlyregistered_touch ()
 		// ad_centerprint (other, self.message);
 		qc::ad_centerprint (G->other, self->message);
 		// sound (other, ad_CHAN_BODY, ad_SOUND_TALK, 1, ad_ATTN_NORM);
-		qc::sound (G->other, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_TALK), 1.0f, G->TRUE_);
+		qc::sound (G->other, qk::CHAN_BODY, Str (G->ad_SOUND_TALK), 1.0f, qk::ATTN_NORM);
 	}
 	// };
 }

@@ -12,9 +12,7 @@ struct qgv_vr_ad_monsters_test
 	float time; // 31
 	int _32[10];
 	float killed_monsters; // 42
-	int _43[579];
-	float FL_MONSTER_; // 622
-	int _623[844];
+	int _43[1424];
 	float cvarh_vr_ad_mtest; // 1467
 };
 

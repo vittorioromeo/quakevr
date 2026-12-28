@@ -1,6 +1,7 @@
 // ad_part_generate.cpp -- the game code of QuakeC's ad/ad_part_generate.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "gview/ad/ad_part_generate.h"
@@ -88,24 +89,24 @@ float ad_emit_checksource (Ent self)
 		self.set (&qfields::ad_part_style, 0.0f);
 	}
 	// if (self.ad_part_style == ad_PARTICLE_STYLE_EMPTY) self.state = ad_STATE_OFF;
-	if (self->ad_part_style == G->cVR_OffHand)
+	if (self->ad_part_style == qk::ad_PARTICLE_STYLE_EMPTY)
 	{
-		self.set (&qfields::state, G->VR_ATT_DAGGER_);
+		self.set (&qfields::state, qk::ad_STATE_OFF);
 		// else if (self.ad_part_style != ad_PARTICLE_STYLE_RESPAWN) {
 	}
-	else if (self->ad_part_style != G->VR_SHOVE_MINSPEED_)
+	else if (self->ad_part_style != qk::ad_PARTICLE_STYLE_RESPAWN)
 	{
 		// if (self.ad_pemit_source.ad_estate & ad_ESTATE_BLOCK) self.state = ad_STATE_OFF;
-		if ((float)((int)E (self->ad_pemit_source)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+		if ((float)((int)E (self->ad_pemit_source)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 		{
-			self.set (&qfields::state, G->VR_ATT_DAGGER_);
+			self.set (&qfields::state, qk::ad_STATE_OFF);
 		}
 		// if (self.state == ad_STATE_OFF) { self.ad_estate = ad_ESTATE_OFF; return ad_TRUE; }
 	}
-	if (self->state == G->VR_ATT_DAGGER_)
+	if (self->state == qk::ad_STATE_OFF)
 	{
-		self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
-		return G->TRUE_;
+		self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -309,7 +310,7 @@ void ad_emitepp_weather (Ent self)
 	QSETF (self, fld::ad_pos3_z, 460110, t0);
 	// if (ad_query_weathersystem() == ad_FALSE) {
 	F (OFS_RETURN) = qc::ad_query_weathersystem ();
-	if (F (OFS_RETURN) == G->cVR_OffHand)
+	if (F (OFS_RETURN) == 0.0f)
 	{
 		// self.think = ad_emitepp_weather;
 		self.set (&qfields::think, G->ad_emitepp_weather);
@@ -319,7 +320,7 @@ void ad_emitepp_weather (Ent self)
 		return;
 	}
 	// if (self.spawnflags & ad_PARTICLE_WEATHER_SNOW)
-	if ((float)((int)self->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_PARTICLE_WEATHER_SNOW) != 0.0f)
 	{
 		// te_particlesnow(self.ad_bbmins, self.ad_bbmaxs, self.ad_pos3, self.t_length, self.t_width);
 		bi::te_particlesnow (self->ad_bbmins, self->ad_bbmaxs, self->ad_pos3, self->t_length, self->t_width);
@@ -389,7 +390,7 @@ void ad_emit_weather (Ent self)
 		self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 	}
 	// if ( !(self.enemy.flags & ad_FL_CLIENT) ) {
-	if (!QI ((float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT)))
 	{
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -397,7 +398,7 @@ void ad_emit_weather (Ent self)
 		return;
 	}
 	// if (ad_range_distance(self.enemy, ad_TRUE) < self.ad_wakeup_dist) {
-	F (OFS_RETURN) = qc::ad_range_distance (self, self->enemy, G->TRUE_);
+	F (OFS_RETURN) = qc::ad_range_distance (self, self->enemy, 1.0f);
 	if (F (OFS_RETURN) < self->ad_wakeup_dist)
 	{
 		// self.nextthink = time + self.ad_spawn_base + (random()*self.ad_spawn_rand);
@@ -413,7 +414,7 @@ void ad_emit_weather (Ent self)
 		// ad_part = ad_fetch_particle();
 		G->ad_part = qc::ad_fetch_particle ();
 		// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
-		if (!(E (G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_))
+		if (!(E (G->ad_part)->ad_classtype == qk::ad_CT_PARTICLE))
 		{
 			return;
 		}
@@ -428,7 +429,7 @@ void ad_emit_weather (Ent self)
 		// ad_part.ad_headmdl = self.ad_spr_name2;
 		G->ad_part.set (&qfields::ad_headmdl, self->ad_spr_name2);
 		// setsize(ad_part, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		bi::setsize (G->ad_part, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_part, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// ad_part.velocity_x = self.ad_part_velrand_x * random();
 		t0 = self->ad_part_velrand.x;
 		t0 = t0 * qbi::random ();
@@ -460,7 +461,7 @@ void ad_emit_weather (Ent self)
 		// setorigin(ad_part, ad_part.pos1);
 		bi::setorigin (G->ad_part, E (G->ad_part)->pos1);
 		// traceline (ad_part.pos1, ad_part.pos1 + '0 0 -4096', ad_TRUE, self);
-		bi::traceline (E (G->ad_part)->pos1, E (G->ad_part)->pos1 + glm::vec3 (0.0f, 0.0f, -4096.0f), G->TRUE_, self);
+		bi::traceline (E (G->ad_part)->pos1, E (G->ad_part)->pos1 + glm::vec3 (0.0f, 0.0f, -4096.0f), 1.0f, self);
 		// ad_part.pos2 = trace_endpos;
 		G->ad_part.set (&qfields::pos2, G->trace_endpos);
 		// if (trace_inwater) self.height = 8;
@@ -491,7 +492,7 @@ void ad_emit_weather (Ent self)
 			t0 = E (G->ad_part)->pos1.z + ((E (G->ad_part)->pos2.z - E (G->ad_part)->pos1.z) * 0.5f);
 			QSETF (G->ad_part, fld::ad_pos3_z, 460315, t0);
 			// traceline (ad_part.pos1, ad_part.ad_pos3, ad_TRUE, self);
-			bi::traceline (E (G->ad_part)->pos1, E (G->ad_part)->ad_pos3, G->TRUE_, self);
+			bi::traceline (E (G->ad_part)->pos1, E (G->ad_part)->ad_pos3, 1.0f, self);
 			// if (trace_inwater) ad_part.pos2 = ad_part.ad_pos3;
 			if (G->trace_inwater != 0.0f)
 			{
@@ -543,7 +544,7 @@ void ad_emit_particle (Ent self)
 		self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 	}
 	// if ( !(self.enemy.flags & ad_FL_CLIENT) ) {
-	if (!QI ((float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT)))
 	{
 		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -551,7 +552,7 @@ void ad_emit_particle (Ent self)
 		return;
 	}
 	// if (ad_range_distance(self.enemy, ad_TRUE) < self.ad_wakeup_dist) {
-	F (OFS_RETURN) = qc::ad_range_distance (self, self->enemy, G->TRUE_);
+	F (OFS_RETURN) = qc::ad_range_distance (self, self->enemy, 1.0f);
 	if (F (OFS_RETURN) < self->ad_wakeup_dist)
 	{
 		// self.nextthink = time + self.ad_spawn_base + (random()*self.ad_spawn_rand);
@@ -567,7 +568,7 @@ void ad_emit_particle (Ent self)
 		// ad_part = ad_fetch_particle();
 		G->ad_part = qc::ad_fetch_particle ();
 		// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
-		if (!(E (G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_))
+		if (!(E (G->ad_part)->ad_classtype == qk::ad_CT_PARTICLE))
 		{
 			return;
 		}
@@ -613,9 +614,9 @@ void ad_emit_particle (Ent self)
 			G->ad_part.set (&qfields::frame, F (OFS_RETURN));
 			// setsize (ad_part, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		}
-		bi::setsize (G->ad_part, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_part, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// if (self.ad_part_veltype == ad_PARTICLE_ORIGIN_CIRCLE) {
-		if (self->ad_part_veltype == G->TRUE_)
+		if (self->ad_part_veltype == qk::ad_PARTICLE_ORIGIN_CIRCLE)
 		{
 			// ad_angle_vec = '0 0 0';
 			ad_angle_vec = glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -632,7 +633,7 @@ void ad_emit_particle (Ent self)
 			self.set (&qfields::ad_circular_angle, qc::ad_anglemod (self->ad_circular_angle + self->ad_part_vol.y));
 			// else if (self.ad_part_veltype == ad_PARTICLE_ORIGIN_RANDCIRCLE) {
 		}
-		else if (self->ad_part_veltype == G->VR_ATT_DAGGER_)
+		else if (self->ad_part_veltype == qk::ad_PARTICLE_ORIGIN_RANDCIRCLE)
 		{
 			// ad_angle_vec = '0 0 0';
 			ad_angle_vec = glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -682,7 +683,7 @@ void ad_emit_particle (Ent self)
 			self.set (&qfields::ad_circular_angle, qc::ad_anglemod (self->ad_circular_angle + self->ad_part_vol.y));
 			// else if (self.ad_part_veltype == ad_PARTICLE_ORIGIN_CENTER) {
 		}
-		else if (self->ad_part_veltype == G->AID_LAVA_NAILS_)
+		else if (self->ad_part_veltype == qk::ad_PARTICLE_ORIGIN_CENTER)
 		{
 			// ad_part.origin = self.ad_pemit_source.origin + self.ad_part_ofs;
 			v0 = E (self->ad_pemit_source)->origin + self->ad_part_ofs;
@@ -794,7 +795,7 @@ void ad_emit_particle (Ent self)
 			}
 			// else if (self.ad_part_veltype == ad_PARTICLE_ORIGIN_CENTER) {
 		}
-		else if (self->ad_part_veltype == G->AID_LAVA_NAILS_)
+		else if (self->ad_part_veltype == qk::ad_PARTICLE_ORIGIN_CENTER)
 		{
 			// ad_part.velocity = '0 0 0';
 			G->ad_part.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -915,32 +916,32 @@ void ad_particle_style (Ent ad_part_ent, float ad_part_style)
 	if (ad_ring_rand < 0.400000006f)
 	{
 		// if (ad_part_style & ad_PARTICLE_BURST_YELLOW) setmodel (ad_part_ent, ad_PART_DOTSML_GOLD);
-		if ((float)((int)ad_part_style & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
 			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GOLD));
 			// else if (ad_part_style & ad_PARTICLE_BURST_GREEN) setmodel (ad_part_ent, ad_PART_DOTSML_LGREEN);
 		}
-		else if ((float)((int)ad_part_style & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
 			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_LGREEN));
 			// else if (ad_part_style & ad_PARTICLE_BURST_RED) setmodel (ad_part_ent, ad_PART_DOTSML_GREY);
 		}
-		else if ((float)((int)ad_part_style & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
 			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GREY));
 			// else if (ad_part_style & ad_PARTICLE_BURST_BLUE) setmodel (ad_part_ent, ad_PART_DOTSML_BLUE);
 		}
-		else if ((float)((int)ad_part_style & (int)G->FL_CLIENT_) != 0.0f)
+		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
 			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_BLUE));
 			// else if (ad_part_style & ad_PARTICLE_BURST_PURPLE) setmodel (ad_part_ent, ad_PART_DOTSML_PURP);
 		}
-		else if ((float)((int)ad_part_style & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
 			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_PURP));
 			// else if (ad_part_style & ad_PARTICLE_BURST_FIRE) setmodel (ad_part_ent, ad_PART_TORCH1);
 		}
-		else if ((float)((int)ad_part_style & (int)G->FL_MONSTER_) != 0.0f)
+		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_FIRE) != 0.0f)
 		{
 			bi::setmodel (ad_part_ent, Str (G->ad_PART_TORCH1));
 			// else setmodel (ad_part_ent, ad_PART_DOTSML_WHITE);
@@ -954,32 +955,32 @@ void ad_particle_style (Ent ad_part_ent, float ad_part_style)
 	else if (ad_ring_rand < 0.800000012f)
 	{
 		// if (ad_part_style & ad_PARTICLE_BURST_YELLOW) setmodel (ad_part_ent, ad_PART_DOTSML_YELLOW);
-		if ((float)((int)ad_part_style & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
 			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_YELLOW));
 			// else if (ad_part_style & ad_PARTICLE_BURST_GREEN) setmodel (ad_part_ent, ad_PART_DOTSML_GREEN);
 		}
-		else if ((float)((int)ad_part_style & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
 			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GREEN));
 			// else if (ad_part_style & ad_PARTICLE_BURST_RED) setmodel (ad_part_ent, ad_PART_DOTSML_RED);
 		}
-		else if ((float)((int)ad_part_style & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
 			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_RED));
 			// else if (ad_part_style & ad_PARTICLE_BURST_BLUE) setmodel (ad_part_ent, ad_PART_DOTSML_GREY);
 		}
-		else if ((float)((int)ad_part_style & (int)G->FL_CLIENT_) != 0.0f)
+		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
 			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GREY));
 			// else if (ad_part_style & ad_PARTICLE_BURST_PURPLE) setmodel (ad_part_ent, ad_PART_DOTSML_GREY);
 		}
-		else if ((float)((int)ad_part_style & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
 			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GREY));
 			// else if (ad_part_style & ad_PARTICLE_BURST_FIRE) setmodel (ad_part_ent, ad_PART_DOTSML_GOLD);
 		}
-		else if ((float)((int)ad_part_style & (int)G->FL_MONSTER_) != 0.0f)
+		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_FIRE) != 0.0f)
 		{
 			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GOLD));
 			// else setmodel (ad_part_ent, ad_PART_DOTSML_GREY);
@@ -991,32 +992,32 @@ void ad_particle_style (Ent ad_part_ent, float ad_part_style)
 			// if (ad_part_style & ad_PARTICLE_BURST_YELLOW) setmodel (ad_part_ent, ad_PART_DOTMED_YELLOW);
 		}
 	}
-	else if ((float)((int)ad_part_style & (int)G->TRUE_) != 0.0f)
+	else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 	{
 		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_YELLOW));
 		// else if (ad_part_style & ad_PARTICLE_BURST_GREEN) setmodel (ad_part_ent, ad_PART_DOTMED_GREEN);
 	}
-	else if ((float)((int)ad_part_style & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 	{
 		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_GREEN));
 		// else if (ad_part_style & ad_PARTICLE_BURST_RED) setmodel (ad_part_ent, ad_PART_DOTMED_RED);
 	}
-	else if ((float)((int)ad_part_style & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 	{
 		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_RED));
 		// else if (ad_part_style & ad_PARTICLE_BURST_BLUE) setmodel (ad_part_ent, ad_PART_DOTMED_BLUE);
 	}
-	else if ((float)((int)ad_part_style & (int)G->FL_CLIENT_) != 0.0f)
+	else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 	{
 		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_BLUE));
 		// else if (ad_part_style & ad_PARTICLE_BURST_PURPLE) setmodel (ad_part_ent, ad_PART_DOTMED_PURP);
 	}
-	else if ((float)((int)ad_part_style & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+	else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 	{
 		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_PURP));
 		// else if (ad_part_style & ad_PARTICLE_BURST_FIRE) setmodel (ad_part_ent, ad_PART_DOTMED_GREY);
 	}
-	else if ((float)((int)ad_part_style & (int)G->FL_MONSTER_) != 0.0f)
+	else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_FIRE) != 0.0f)
 	{
 		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_GREY));
 		// else setmodel (ad_part_ent, ad_PART_DOTMED_GREY);
@@ -1048,8 +1049,8 @@ void ad_particle_ring (Ent self,
 	int ad_dpp_string = I (77177); // (read before written on a path: the VM's slot)
 	glm::vec3 ad_circle_vec, ad_circle_org;
 	// if (ad_query_configflag(ad_SVR_PARTICLES) != ad_SVR_PARTICLES) return;
-	F (OFS_RETURN) = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (F (OFS_RETURN) != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_PARTICLES);
+	if (F (OFS_RETURN) != qk::ad_SVR_PARTICLES)
 	{
 		return;
 	}
@@ -1057,38 +1058,38 @@ void ad_particle_ring (Ent self,
 	t1 = G->ad_ext_dppart != 0.0f;
 	if (QI (t1))
 	{
-		F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
-		t1 = F (OFS_RETURN) == G->cVR_OffHand;
+		F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
+		t1 = F (OFS_RETURN) == 0.0f;
 	}
 	t1 = G->ad_ext_dppart && t1;
 	if (QI (t1))
 	{
-		t2 = E (G->world)->ad_sprite_particles == G->cVR_OffHand;
+		t2 = E (G->world)->ad_sprite_particles == 0.0f;
 	}
 	if (t1 && t2)
 	{
 		// if (ad_ring_style & ad_PARTICLE_BURST_YELLOW) ad_dpp_string = ad_DPP_RINGPARTY;
-		if ((float)((int)ad_ring_style & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)ad_ring_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTY;
 			// else if (ad_ring_style & ad_PARTICLE_BURST_GREEN) ad_dpp_string = ad_DPP_RINGPARTG;
 		}
-		else if ((float)((int)ad_ring_style & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		else if ((float)((int)ad_ring_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTG;
 			// else if (ad_ring_style & ad_PARTICLE_BURST_RED) ad_dpp_string = ad_DPP_RINGPARTR;
 		}
-		else if ((float)((int)ad_ring_style & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		else if ((float)((int)ad_ring_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTR;
 			// else if (ad_ring_style & ad_PARTICLE_BURST_BLUE) ad_dpp_string = ad_DPP_RINGPARTB;
 		}
-		else if ((float)((int)ad_ring_style & (int)G->FL_CLIENT_) != 0.0f)
+		else if ((float)((int)ad_ring_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTB;
 			// else if (ad_ring_style & ad_PARTICLE_BURST_PURPLE) ad_dpp_string = ad_DPP_RINGPARTP;
 		}
-		else if ((float)((int)ad_ring_style & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+		else if ((float)((int)ad_ring_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTP;
 			// else ad_dpp_string = ad_DPP_RINGPARTW;
@@ -1122,13 +1123,13 @@ void ad_particle_ring (Ent self,
 		t1 = G->ad_ext_dppart != 0.0f;
 		if (QI (t1))
 		{
-			F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
-			t1 = F (OFS_RETURN) == G->cVR_OffHand;
+			F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
+			t1 = F (OFS_RETURN) == 0.0f;
 		}
 		t1 = G->ad_ext_dppart && t1;
 		if (QI (t1))
 		{
-			t2 = E (G->world)->ad_sprite_particles == G->cVR_OffHand;
+			t2 = E (G->world)->ad_sprite_particles == 0.0f;
 		}
 		if (t1 && t2)
 		{
@@ -1149,12 +1150,12 @@ void ad_particle_ring (Ent self,
 		{
 			G->ad_part = qc::ad_fetch_particle ();
 			// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
-			if (E (G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_)
+			if (E (G->ad_part)->ad_classtype == qk::ad_CT_PARTICLE)
 			{
 				// ad_part.owner = self;
 				G->ad_part.set (&qfields::owner, self);
 				// ad_part.movetype = ad_MOVETYPE_NOCLIP;
-				G->ad_part.set (&qfields::movetype, G->FL_CLIENT_);
+				G->ad_part.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 				// ad_particle_style(ad_part, ad_ring_style);
 				qc::ad_particle_style (G->ad_part, ad_ring_style);
 				// ad_circle_vec = '0 0 0';
@@ -1168,7 +1169,7 @@ void ad_particle_ring (Ent self,
 				// setorigin (ad_part, ad_part.origin);
 				bi::setorigin (G->ad_part, E (G->ad_part)->origin);
 				// setsize (ad_part, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-				bi::setsize (G->ad_part, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+				bi::setsize (G->ad_part, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 				// ad_part.velocity_x = ad_ring_dir_x + ( (random()*(ad_ring_rdir_x*2)) - ad_ring_rdir_x);
 				F (OFS_RETURN) = qbi::random ();
 				QSETF (G->ad_part,
@@ -1207,7 +1208,7 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 	float t5;
 	glm::vec3 ad_org_volume, ad_expl_vel;
 	// if (ad_expl_style & ad_PARTICLE_BURST_SHOCKWAVE) {
-	if ((float)((int)ad_expl_style & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
+	if ((float)((int)ad_expl_style & (int)qk::ad_PARTICLE_BURST_SHOCKWAVE) != 0.0f)
 	{
 		// ad_org_volume = '0 0 0';
 		ad_org_volume = glm::vec3 (0.0f, 0.0f, 0.0f);
@@ -1251,9 +1252,9 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 		// ad_part_ent.velocity = ad_expl_vel;
 		ad_part_ent.set (&qfields::velocity, ad_expl_vel);
 		// ad_part_ent.avelocity = ad_vecrand(100,200,ad_FALSE);
-		ad_part_ent.set (&qfields::avelocity, qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand));
+		ad_part_ent.set (&qfields::avelocity, qc::ad_vecrand (100.0f, 200.0f, 0.0f));
 		// ad_part_ent.movetype = ad_MOVETYPE_TOSS;
-		ad_part_ent.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		ad_part_ent.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 		// ad_part_ent.gravity = 0.75;
 		ad_part_ent.set (&qfields::gravity, 0.75f);
 		// ad_part_ent.flags = 0;
@@ -1262,7 +1263,7 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 		return;
 	}
 	// else if (ad_expl_style & ad_PARTICLE_BURST_SKULLUP) {
-	if ((float)((int)ad_expl_style & (int)G->QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_) != 0.0f)
+	if ((float)((int)ad_expl_style & (int)qk::ad_PARTICLE_BURST_SKULLUP) != 0.0f)
 	{
 		// ad_part_ent.origin_x = ad_part_org_x + ad_crandom()*8;
 		t5 = qc::ad_crandom () * 8.0f;
@@ -1273,13 +1274,13 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 		// if (self.health < 0) ad_part_ent.origin_z = ad_part_org_z - ad_MON_VIEWOFS;
 		if (self->health < 0.0f)
 		{
-			QSETF (ad_part_ent, fld::origin_z, 461194, ad_part_org.z - G->IID_NAILS_);
+			QSETF (ad_part_ent, fld::origin_z, 461194, ad_part_org.z - qk::ad_MON_VIEWOFS);
 			// else ad_part_ent.origin_z = ad_part_org_z - ad_crandom()*ad_MON_VIEWOFS;
 		}
 		else
 		{
 			F (OFS_RETURN) = qc::ad_crandom ();
-			QSETF (ad_part_ent, fld::origin_z, 461200, ad_part_org.z - (F (OFS_RETURN) * G->IID_NAILS_));
+			QSETF (ad_part_ent, fld::origin_z, 461200, ad_part_org.z - (F (OFS_RETURN) * qk::ad_MON_VIEWOFS));
 			// setorigin (ad_part_ent, ad_part_ent.origin);
 		}
 		bi::setorigin (ad_part_ent, E (ad_part_ent)->origin);
@@ -1293,16 +1294,16 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 		t5 = qbi::random () * 25.0f;
 		QSETF (ad_part_ent, fld::velocity_z, 461215, t5);
 		// ad_part_ent.avelocity = ad_vecrand(100,200,ad_FALSE);
-		ad_part_ent.set (&qfields::avelocity, qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand));
+		ad_part_ent.set (&qfields::avelocity, qc::ad_vecrand (100.0f, 200.0f, 0.0f));
 		// ad_part_ent.movetype = ad_MOVETYPE_FLY;
-		ad_part_ent.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+		ad_part_ent.set (&qfields::movetype, qk::MOVETYPE_FLY);
 		// ad_part_ent.flags = 0;
 		ad_part_ent.set (&qfields::flags, 0.0f);
 		// };
 		return;
 	}
 	// else if (ad_expl_style & ad_PARTICLE_BURST_LOSTUP) {
-	if ((float)((int)ad_expl_style & (int)G->QVR_VRBITS0_HANDSTRACKED_) != 0.0f)
+	if ((float)((int)ad_expl_style & (int)qk::ad_PARTICLE_BURST_LOSTUP) != 0.0f)
 	{
 		// ad_part_ent.origin_x = ad_part_org_x + ad_crandom()*4;
 		t5 = qc::ad_crandom () * 4.0f;
@@ -1324,16 +1325,16 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 		t5 = qbi::random () * 10.0f;
 		QSETF (ad_part_ent, fld::velocity_z, 461256, t5);
 		// ad_part_ent.avelocity = ad_vecrand(100,200,ad_FALSE);
-		ad_part_ent.set (&qfields::avelocity, qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand));
+		ad_part_ent.set (&qfields::avelocity, qc::ad_vecrand (100.0f, 200.0f, 0.0f));
 		// ad_part_ent.movetype = ad_MOVETYPE_FLY;
-		ad_part_ent.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+		ad_part_ent.set (&qfields::movetype, qk::MOVETYPE_FLY);
 		// ad_part_ent.flags = 0;
 		ad_part_ent.set (&qfields::flags, 0.0f);
 		// };
 		return;
 	}
 	// else if (ad_expl_style & ad_PARTICLE_BURST_MINOTAUR) {
-	if ((float)((int)ad_expl_style & (int)G->FL_FORCEGRABBABLE_) != 0.0f)
+	if ((float)((int)ad_expl_style & (int)qk::ad_PARTICLE_BURST_MINOTAUR) != 0.0f)
 	{
 		// ad_part_ent.origin_x = ad_part_org_x + ad_crandom()*8;
 		t5 = qc::ad_crandom () * 8.0f;
@@ -1343,7 +1344,7 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 		QSETF (ad_part_ent, fld::origin_y, 461280, ad_part_org.y + t5);
 		// ad_part_ent.origin_z = ad_part_org_z - ad_crandom()*ad_MON_VIEWOFS;
 		F (OFS_RETURN) = qc::ad_crandom ();
-		QSETF (ad_part_ent, fld::origin_z, 461285, ad_part_org.z - (F (OFS_RETURN) * G->IID_NAILS_));
+		QSETF (ad_part_ent, fld::origin_z, 461285, ad_part_org.z - (F (OFS_RETURN) * qk::ad_MON_VIEWOFS));
 		// setorigin (ad_part_ent, ad_part_ent.origin);
 		bi::setorigin (ad_part_ent, E (ad_part_ent)->origin);
 		// ad_part_ent.velocity_x = ad_crandom()*8;
@@ -1356,16 +1357,16 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 		t5 = qbi::random () * 35.0f;
 		QSETF (ad_part_ent, fld::velocity_z, 461300, t5);
 		// ad_part_ent.avelocity = ad_vecrand(100,200,ad_FALSE);
-		ad_part_ent.set (&qfields::avelocity, qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand));
+		ad_part_ent.set (&qfields::avelocity, qc::ad_vecrand (100.0f, 200.0f, 0.0f));
 		// ad_part_ent.movetype = ad_MOVETYPE_FLY;
-		ad_part_ent.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+		ad_part_ent.set (&qfields::movetype, qk::MOVETYPE_FLY);
 		// ad_part_ent.flags = 0;
 		ad_part_ent.set (&qfields::flags, 0.0f);
 		// };
 		return;
 	}
 	// else if (ad_expl_style & ad_PARTICLE_BURST_UPWARD) {
-	if ((float)((int)ad_expl_style & (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_) != 0.0f)
+	if ((float)((int)ad_expl_style & (int)qk::ad_PARTICLE_BURST_UPWARD) != 0.0f)
 	{
 		// ad_part_ent.origin_x = ad_part_org_x + ad_crandom()*24;
 		t5 = qc::ad_crandom () * 24.0f;
@@ -1388,7 +1389,7 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 		t5 = qbi::random () * 16.0f;
 		QSETF (ad_part_ent, fld::velocity_z, 461345, 8.0f + t5);
 		// ad_part_ent.movetype = ad_MOVETYPE_FLY;
-		ad_part_ent.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+		ad_part_ent.set (&qfields::movetype, qk::MOVETYPE_FLY);
 		// ad_part_ent.flags = 0;
 		ad_part_ent.set (&qfields::flags, 0.0f);
 		// };
@@ -1399,11 +1400,11 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 	// setorigin (ad_part_ent, ad_part_ent.origin);
 	bi::setorigin (ad_part_ent, E (ad_part_ent)->origin);
 	// ad_part_ent.velocity = ad_vecrand(0,16,ad_TRUE);
-	ad_part_ent.set (&qfields::velocity, qc::ad_vecrand (0.0f, 16.0f, G->TRUE_));
+	ad_part_ent.set (&qfields::velocity, qc::ad_vecrand (0.0f, 16.0f, 1.0f));
 	// ad_part_ent.avelocity = ad_vecrand(100,200,ad_FALSE);
-	ad_part_ent.set (&qfields::avelocity, qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand));
+	ad_part_ent.set (&qfields::avelocity, qc::ad_vecrand (100.0f, 200.0f, 0.0f));
 	// ad_part_ent.movetype = ad_MOVETYPE_FLY;
-	ad_part_ent.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	ad_part_ent.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// ad_part_ent.flags = 0;
 	ad_part_ent.set (&qfields::flags, 0.0f);
 	// };
@@ -1418,8 +1419,8 @@ void ad_particle_implode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 	[[maybe_unused]] int ad_dpp_string;
 	glm::vec3 ad_e_dir, ad_e_vdestdelta, ad_e_finaldest, v0;
 	// if (ad_query_configflag(ad_SVR_PARTICLES) != ad_SVR_PARTICLES) return;
-	F (OFS_RETURN) = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (F (OFS_RETURN) != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_PARTICLES);
+	if (F (OFS_RETURN) != qk::ad_SVR_PARTICLES)
 	{
 		return;
 	}
@@ -1433,38 +1434,38 @@ void ad_particle_implode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 	t0 = G->ad_ext_dppart != 0.0f;
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
-		t0 = F (OFS_RETURN) == G->cVR_OffHand;
+		F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
+		t0 = F (OFS_RETURN) == 0.0f;
 	}
 	t0 = G->ad_ext_dppart && t0;
 	if (QI (t0))
 	{
-		t1 = E (G->world)->ad_sprite_particles == G->cVR_OffHand;
+		t1 = E (G->world)->ad_sprite_particles == 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// if (ad_p_style & ad_PARTICLE_BURST_YELLOW) ad_dpp_string = ad_DPP_BURSTPARTY;
-		if ((float)((int)ad_p_style & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTY;
 			// else if (ad_p_style & ad_PARTICLE_BURST_GREEN) ad_dpp_string = ad_DPP_BURSTPARTG;
 		}
-		else if ((float)((int)ad_p_style & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTG;
 			// else if (ad_p_style & ad_PARTICLE_BURST_RED) ad_dpp_string = ad_DPP_BURSTPARTR;
 		}
-		else if ((float)((int)ad_p_style & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTR;
 			// else if (ad_p_style & ad_PARTICLE_BURST_BLUE) ad_dpp_string = ad_DPP_BURSTPARTB;
 		}
-		else if ((float)((int)ad_p_style & (int)G->FL_CLIENT_) != 0.0f)
+		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTB;
 			// else if (ad_p_style & ad_PARTICLE_BURST_PURPLE) ad_dpp_string = ad_DPP_BURSTPARTP;
 		}
-		else if ((float)((int)ad_p_style & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTP;
 			// else ad_dpp_string = ad_DPP_BURSTPARTW;
@@ -1487,14 +1488,14 @@ void ad_particle_implode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 		// ad_part = ad_fetch_particle();
 		G->ad_part = qc::ad_fetch_particle ();
 		// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
-		if (!(E (G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_))
+		if (!(E (G->ad_part)->ad_classtype == qk::ad_CT_PARTICLE))
 			continue;
 		// ad_part.owner = self;
 		G->ad_part.set (&qfields::owner, self);
 		// ad_particle_style(ad_part, ad_p_style);
 		qc::ad_particle_style (G->ad_part, ad_p_style);
 		// ad_e_dir = normalize(ad_vecrand(0,50,ad_TRUE));
-		ad_e_dir = qbi::normalize (qc::ad_vecrand (0.0f, 50.0f, G->TRUE_));
+		ad_e_dir = qbi::normalize (qc::ad_vecrand (0.0f, 50.0f, 1.0f));
 		// ad_e_finaldest = ad_e_org + ad_e_dir * (ad_e_dist + random()*50);
 		t0 = qbi::random () * 50.0f;
 		ad_e_finaldest = ad_e_org + (ad_e_dir * (ad_e_dist + t0));
@@ -1508,9 +1509,9 @@ void ad_particle_implode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 		// setorigin(ad_part, ad_e_finaldest);
 		bi::setorigin (G->ad_part, ad_e_finaldest);
 		// setsize (ad_part, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		bi::setsize (G->ad_part, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_part, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// ad_part.movetype = ad_MOVETYPE_NOCLIP;
-		G->ad_part.set (&qfields::movetype, G->FL_CLIENT_);
+		G->ad_part.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 		// ad_part.velocity = ad_e_vdestdelta * (1/ad_e_traveltime);
 		v0 = ad_e_vdestdelta * (1.0f / ad_e_traveltime);
 		G->ad_part.set (&qfields::velocity, v0);
@@ -1532,8 +1533,8 @@ void ad_particle_explode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 	float ad_e_loop, t0;
 	int ad_dpp_string;
 	// if (ad_query_configflag(ad_SVR_PARTICLES) != ad_SVR_PARTICLES) return;
-	F (OFS_RETURN) = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (F (OFS_RETURN) != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_PARTICLES);
+	if (F (OFS_RETURN) != qk::ad_SVR_PARTICLES)
 	{
 		return;
 	}
@@ -1543,18 +1544,18 @@ void ad_particle_explode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 	t0 = G->ad_ext_dppart != 0.0f;
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
-		t0 = F (OFS_RETURN) == G->cVR_OffHand;
+		F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
+		t0 = F (OFS_RETURN) == 0.0f;
 	}
 	t0 = G->ad_ext_dppart && t0;
 	if (QI (t0))
 	{
-		t1 = E (G->world)->ad_sprite_particles == G->cVR_OffHand;
+		t1 = E (G->world)->ad_sprite_particles == 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// if (ad_e_style & ad_PARTICLE_BURST_SHOCKWAVE) {
-		if ((float)((int)ad_e_style & (int)G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_) != 0.0f)
+		if ((float)((int)ad_e_style & (int)qk::ad_PARTICLE_BURST_SHOCKWAVE) != 0.0f)
 		{
 			// if (ad_e_style & 1) pointparticles(particleeffectnum(ad_DPP_BURSTSHOCKWAVE1), ad_e_org, '0 0 0', 1);
 			if ((float)((int)ad_e_style & (int)1.0f) != 0.0f)
@@ -1574,27 +1575,27 @@ void ad_particle_explode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 			return;
 		}
 		// if (ad_p_style & ad_PARTICLE_BURST_YELLOW) ad_dpp_string = ad_DPP_BURSTPARTY;
-		if ((float)((int)ad_p_style & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTY;
 			// else if (ad_p_style & ad_PARTICLE_BURST_GREEN) ad_dpp_string = ad_DPP_BURSTPARTG;
 		}
-		else if ((float)((int)ad_p_style & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTG;
 			// else if (ad_p_style & ad_PARTICLE_BURST_RED) ad_dpp_string = ad_DPP_BURSTPARTR;
 		}
-		else if ((float)((int)ad_p_style & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTR;
 			// else if (ad_p_style & ad_PARTICLE_BURST_BLUE) ad_dpp_string = ad_DPP_BURSTPARTB;
 		}
-		else if ((float)((int)ad_p_style & (int)G->FL_CLIENT_) != 0.0f)
+		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTB;
 			// else if (ad_p_style & ad_PARTICLE_BURST_PURPLE) ad_dpp_string = ad_DPP_BURSTPARTP;
 		}
-		else if ((float)((int)ad_p_style & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTP;
 			// else ad_dpp_string = ad_DPP_BURSTPARTW;
@@ -1626,7 +1627,7 @@ void ad_particle_explode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 		// ad_part = ad_fetch_particle();
 		G->ad_part = qc::ad_fetch_particle ();
 		// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
-		if (!(E (G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_))
+		if (!(E (G->ad_part)->ad_classtype == qk::ad_CT_PARTICLE))
 			continue;
 		// ad_part.owner = self;
 		G->ad_part.set (&qfields::owner, self);
@@ -1635,7 +1636,7 @@ void ad_particle_explode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 		// ad_explosion_style(ad_part, ad_e_org, ad_e_style);
 		qc::ad_explosion_style (self, G->ad_part, ad_e_org, ad_e_style);
 		// setsize (ad_part, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		bi::setsize (G->ad_part, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_part, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// ad_part.nextthink = ((time + (random() * ad_e_time)) + ad_e_time);
 		t0 = qbi::random () * ad_e_time;
 		G->ad_part.set (&qfields::nextthink, (G->time + t0) + ad_e_time);
@@ -1656,8 +1657,8 @@ void ad_particle_DPsmoke (glm::vec3 ad_e_org, glm::vec3 ad_e_dest, float ad_e_qt
 	glm::vec3 ad_e_vel, ad_rnd_vec;
 	bool t0;
 	// if (ad_query_configflag(ad_SVR_PARTICLES) != ad_SVR_PARTICLES) return;
-	F (OFS_RETURN) = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (F (OFS_RETURN) != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_PARTICLES);
+	if (F (OFS_RETURN) != qk::ad_SVR_PARTICLES)
 	{
 		return;
 	}
@@ -1667,10 +1668,10 @@ void ad_particle_DPsmoke (glm::vec3 ad_e_org, glm::vec3 ad_e_dest, float ad_e_qt
 	t0 = G->ad_ext_dppart != 0.0f;
 	if (t0)
 	{
-		F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
-		t0 = F (OFS_RETURN) == G->cVR_OffHand;
+		F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
+		t0 = F (OFS_RETURN) == 0.0f;
 	}
-	if ((G->ad_ext_dppart && t0) && E (G->world)->ad_sprite_particles == G->cVR_OffHand)
+	if ((G->ad_ext_dppart && t0) && E (G->world)->ad_sprite_particles == 0.0f)
 	{
 		// if (ad_e_colour == 1) ad_dpp_string = ad_DPP_VELSMOKEGREY2;
 		switch (qcpp_case (ad_e_colour))
@@ -1708,7 +1709,7 @@ void ad_particle_DPsmoke (glm::vec3 ad_e_org, glm::vec3 ad_e_dest, float ad_e_qt
 				// ad_rnd_vec = ad_vecrand(0, ad_e_volume, ad_TRUE);
 				break;
 		}
-		ad_rnd_vec = qc::ad_vecrand (0.0f, ad_e_volume, G->TRUE_);
+		ad_rnd_vec = qc::ad_vecrand (0.0f, ad_e_volume, 1.0f);
 		// ad_e_org = ad_e_org + ad_rnd_vec;
 		ad_e_org = ad_e_org + ad_rnd_vec;
 		// ad_e_dest = ad_e_dest + ad_rnd_vec;
@@ -1740,8 +1741,8 @@ void ad_particle_stream (Ent self,
 	int ad_dpp_string;
 	glm::vec3 ad_e_vel, ad_rnd_vec;
 	// if (ad_query_configflag(ad_SVR_PARTICLES) != ad_SVR_PARTICLES) return;
-	F (OFS_RETURN) = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (F (OFS_RETURN) != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_PARTICLES);
+	if (F (OFS_RETURN) != qk::ad_SVR_PARTICLES)
 	{
 		return;
 	}
@@ -1751,38 +1752,38 @@ void ad_particle_stream (Ent self,
 	t0 = G->ad_ext_dppart != 0.0f;
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
-		t0 = F (OFS_RETURN) == G->cVR_OffHand;
+		F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
+		t0 = F (OFS_RETURN) == 0.0f;
 	}
 	t0 = G->ad_ext_dppart && t0;
 	if (QI (t0))
 	{
-		t1 = E (G->world)->ad_sprite_particles == G->cVR_OffHand;
+		t1 = E (G->world)->ad_sprite_particles == 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// if (ad_p_style & ad_PARTICLE_BURST_YELLOW) ad_dpp_string = ad_DPP_BURSTPARTY;
-		if ((float)((int)ad_p_style & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTY;
 			// else if (ad_p_style & ad_PARTICLE_BURST_GREEN) ad_dpp_string = ad_DPP_BURSTPARTG;
 		}
-		else if ((float)((int)ad_p_style & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTG;
 			// else if (ad_p_style & ad_PARTICLE_BURST_RED) ad_dpp_string = ad_DPP_BURSTPARTR;
 		}
-		else if ((float)((int)ad_p_style & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTR;
 			// else if (ad_p_style & ad_PARTICLE_BURST_BLUE) ad_dpp_string = ad_DPP_BURSTPARTB;
 		}
-		else if ((float)((int)ad_p_style & (int)G->FL_CLIENT_) != 0.0f)
+		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTB;
 			// else if (ad_p_style & ad_PARTICLE_BURST_PURPLE) ad_dpp_string = ad_DPP_BURSTPARTP;
 		}
-		else if ((float)((int)ad_p_style & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_BURSTPARTP;
 			// else ad_dpp_string = ad_DPP_BURSTPARTW;
@@ -1792,7 +1793,7 @@ void ad_particle_stream (Ent self,
 			ad_dpp_string = G->ad_DPP_BURSTPARTW;
 			// ad_rnd_vec = ad_vecrand(0, ad_e_volume, ad_TRUE);
 		}
-		ad_rnd_vec = qc::ad_vecrand (0.0f, ad_e_volume, G->TRUE_);
+		ad_rnd_vec = qc::ad_vecrand (0.0f, ad_e_volume, 1.0f);
 		// ad_e_org = ad_e_org + ad_rnd_vec;
 		ad_e_org = ad_e_org + ad_rnd_vec;
 		// ad_e_dest = ad_e_dest + ad_rnd_vec;
@@ -1822,13 +1823,13 @@ void ad_particle_stream (Ent self,
 		// ad_e_loop = ad_e_loop + 1; // Keep on loopin!
 		ad_e_loop = ad_e_loop + 1.0f;
 		// ad_rnd_vec = ad_vecrand(0, ad_e_volume, ad_TRUE);
-		ad_rnd_vec = qc::ad_vecrand (0.0f, ad_e_volume, G->TRUE_);
+		ad_rnd_vec = qc::ad_vecrand (0.0f, ad_e_volume, 1.0f);
 		// ad_e_speed = random() * ad_e_speedqty;
 		ad_e_speed = qbi::random () * ad_e_speedqty;
 		// ad_part = ad_fetch_particle();
 		G->ad_part = qc::ad_fetch_particle ();
 		// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
-		if (!(E (G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_))
+		if (!(E (G->ad_part)->ad_classtype == qk::ad_CT_PARTICLE))
 			continue;
 		// ad_part.owner = self;
 		G->ad_part.set (&qfields::owner, self);
@@ -1841,14 +1842,14 @@ void ad_particle_stream (Ent self,
 		// ad_part.velocity = ((ad_e_dest + ad_rnd_vec) - ad_e_org) * ad_e_speed;
 		G->ad_part.set (&qfields::velocity, ((ad_e_dest + ad_rnd_vec) - ad_e_org) * ad_e_speed);
 		// ad_part.avelocity = ad_vecrand(100,200,ad_FALSE);
-		QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand));
+		QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, 200.0f, 0.0f));
 		QSETV3 (G->ad_part, fld::avelocity, 461762, QV (OFS_RETURN));
 		// ad_part.movetype = ad_MOVETYPE_FLY;
-		G->ad_part.set (&qfields::movetype, G->AID_LAVA_NAILS_);
+		G->ad_part.set (&qfields::movetype, qk::MOVETYPE_FLY);
 		// ad_part.flags = 0;
 		G->ad_part.set (&qfields::flags, 0.0f);
 		// setsize (ad_part, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		bi::setsize (G->ad_part, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (G->ad_part, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// ad_part.nextthink = ((time + (random() * ad_e_time)) + ad_e_time);
 		t0 = qbi::random () * ad_e_time;
 		G->ad_part.set (&qfields::nextthink, (G->time + t0) + ad_e_time);
@@ -1869,8 +1870,8 @@ void ad_particle_debuff (Ent self, glm::vec3 ad_debuff_center, float ad_debuff_v
 	int ad_dpp_string = I (77192); // (read before written on a path: the VM's slot)
 	glm::vec3 ad_debuff_org, ad_debuff_vol;
 	// if (ad_query_configflag(ad_SVR_PARTICLES) != ad_SVR_PARTICLES) return;
-	F (OFS_RETURN) = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (F (OFS_RETURN) != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_PARTICLES);
+	if (F (OFS_RETURN) != qk::ad_SVR_PARTICLES)
 	{
 		return;
 	}
@@ -1878,38 +1879,38 @@ void ad_particle_debuff (Ent self, glm::vec3 ad_debuff_center, float ad_debuff_v
 	t0 = G->ad_ext_dppart != 0.0f;
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
-		t0 = F (OFS_RETURN) == G->cVR_OffHand;
+		F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
+		t0 = F (OFS_RETURN) == 0.0f;
 	}
 	t0 = G->ad_ext_dppart && t0;
 	if (QI (t0))
 	{
-		t1 = E (G->world)->ad_sprite_particles == G->cVR_OffHand;
+		t1 = E (G->world)->ad_sprite_particles == 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// if (ad_debuff_style & ad_PARTICLE_BURST_YELLOW) ad_dpp_string = ad_DPP_RINGPARTY;
-		if ((float)((int)ad_debuff_style & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)ad_debuff_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTY;
 			// else if (ad_debuff_style & ad_PARTICLE_BURST_GREEN) ad_dpp_string = ad_DPP_RINGPARTG;
 		}
-		else if ((float)((int)ad_debuff_style & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		else if ((float)((int)ad_debuff_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTG;
 			// else if (ad_debuff_style & ad_PARTICLE_BURST_RED) ad_dpp_string = ad_DPP_RINGPARTR;
 		}
-		else if ((float)((int)ad_debuff_style & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		else if ((float)((int)ad_debuff_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTR;
 			// else if (ad_debuff_style & ad_PARTICLE_BURST_BLUE) ad_dpp_string = ad_DPP_RINGPARTB;
 		}
-		else if ((float)((int)ad_debuff_style & (int)G->FL_CLIENT_) != 0.0f)
+		else if ((float)((int)ad_debuff_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTB;
 			// else if (ad_debuff_style & ad_PARTICLE_BURST_PURPLE) ad_dpp_string = ad_DPP_RINGPARTP;
 		}
-		else if ((float)((int)ad_debuff_style & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+		else if ((float)((int)ad_debuff_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTP;
 			// else ad_dpp_string = ad_DPP_RINGPARTW;
@@ -1940,20 +1941,20 @@ void ad_particle_debuff (Ent self, glm::vec3 ad_debuff_center, float ad_debuff_v
 		if (!(ad_debuff_loop < ad_debuff_qty))
 			break;
 		// ad_debuff_vol = ad_vecrand(0,ad_debuff_volsize,ad_TRUE);
-		ad_debuff_vol = qc::ad_vecrand (0.0f, ad_debuff_volsize, G->TRUE_);
+		ad_debuff_vol = qc::ad_vecrand (0.0f, ad_debuff_volsize, 1.0f);
 		// ad_debuff_org = ad_debuff_center + ad_debuff_vol;
 		ad_debuff_org = ad_debuff_center + ad_debuff_vol;
 		// if (ad_ext_dppart && ad_query_configflag(ad_SVR_SPRPARTON) == ad_FALSE && world.ad_sprite_particles == ad_FALSE)
 		t0 = G->ad_ext_dppart != 0.0f;
 		if (QI (t0))
 		{
-			F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
-			t0 = F (OFS_RETURN) == G->cVR_OffHand;
+			F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
+			t0 = F (OFS_RETURN) == 0.0f;
 		}
 		t0 = G->ad_ext_dppart && t0;
 		if (QI (t0))
 		{
-			t1 = E (G->world)->ad_sprite_particles == G->cVR_OffHand;
+			t1 = E (G->world)->ad_sprite_particles == 0.0f;
 		}
 		if (t0 && t1)
 		{
@@ -1966,20 +1967,20 @@ void ad_particle_debuff (Ent self, glm::vec3 ad_debuff_center, float ad_debuff_v
 		{
 			G->ad_part = qc::ad_fetch_particle ();
 			// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
-			if (E (G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_)
+			if (E (G->ad_part)->ad_classtype == qk::ad_CT_PARTICLE)
 			{
 				// ad_part.owner = self;
 				G->ad_part.set (&qfields::owner, self);
 				// ad_part.movetype = ad_MOVETYPE_NOCLIP;
-				G->ad_part.set (&qfields::movetype, G->FL_CLIENT_);
+				G->ad_part.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 				// ad_particle_style(ad_part, ad_debuff_style);
 				qc::ad_particle_style (G->ad_part, ad_debuff_style);
 				// setorigin (ad_part, ad_debuff_org);
 				bi::setorigin (G->ad_part, ad_debuff_org);
 				// setsize (ad_part, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-				bi::setsize (G->ad_part, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+				bi::setsize (G->ad_part, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 				// ad_part.velocity = ad_vecrand(0,2,ad_TRUE);
-				QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, 2.0f, G->TRUE_));
+				QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, 2.0f, 1.0f));
 				QSETV3 (G->ad_part, fld::velocity, 461882, QV (OFS_RETURN));
 				// ad_part.velocity_z = 8 + random()*24;
 				t0 = qbi::random () * 24.0f;
@@ -2009,8 +2010,8 @@ void ad_particle_dust (Ent self, glm::vec3 ad_dust_center, float ad_dust_qty, fl
 	int ad_dpp_string = I (77207); // (read before written on a path: the VM's slot)
 	glm::vec3 ad_dust_org, ad_dust_vol;
 	// if (ad_query_configflag(ad_SVR_PARTICLES) != ad_SVR_PARTICLES) return;
-	F (OFS_RETURN) = qc::ad_query_configflag (G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
-	if (F (OFS_RETURN) != G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)
+	F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_PARTICLES);
+	if (F (OFS_RETURN) != qk::ad_SVR_PARTICLES)
 	{
 		return;
 	}
@@ -2018,38 +2019,38 @@ void ad_particle_dust (Ent self, glm::vec3 ad_dust_center, float ad_dust_qty, fl
 	t0 = G->ad_ext_dppart != 0.0f;
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
-		t0 = F (OFS_RETURN) == G->cVR_OffHand;
+		F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
+		t0 = F (OFS_RETURN) == 0.0f;
 	}
 	t0 = G->ad_ext_dppart && t0;
 	if (QI (t0))
 	{
-		t1 = E (G->world)->ad_sprite_particles == G->cVR_OffHand;
+		t1 = E (G->world)->ad_sprite_particles == 0.0f;
 	}
 	if (t0 && t1)
 	{
 		// if (ad_dust_style & ad_PARTICLE_BURST_YELLOW) ad_dpp_string = ad_DPP_RINGPARTY;
-		if ((float)((int)ad_dust_style & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)ad_dust_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTY;
 			// else if (ad_dust_style & ad_PARTICLE_BURST_GREEN) ad_dpp_string = ad_DPP_RINGPARTG;
 		}
-		else if ((float)((int)ad_dust_style & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		else if ((float)((int)ad_dust_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTG;
 			// else if (ad_dust_style & ad_PARTICLE_BURST_RED) ad_dpp_string = ad_DPP_RINGPARTR;
 		}
-		else if ((float)((int)ad_dust_style & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+		else if ((float)((int)ad_dust_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTR;
 			// else if (ad_dust_style & ad_PARTICLE_BURST_BLUE) ad_dpp_string = ad_DPP_RINGPARTB;
 		}
-		else if ((float)((int)ad_dust_style & (int)G->FL_CLIENT_) != 0.0f)
+		else if ((float)((int)ad_dust_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTB;
 			// else if (ad_dust_style & ad_PARTICLE_BURST_PURPLE) ad_dpp_string = ad_DPP_RINGPARTP;
 		}
-		else if ((float)((int)ad_dust_style & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_) != 0.0f)
+		else if ((float)((int)ad_dust_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
 			ad_dpp_string = G->ad_DPP_RINGPARTP;
 			// else ad_dpp_string = ad_DPP_RINGPARTW;
@@ -2080,20 +2081,20 @@ void ad_particle_dust (Ent self, glm::vec3 ad_dust_center, float ad_dust_qty, fl
 		if (!(ad_dust_loop < ad_dust_qty))
 			break;
 		// ad_dust_vol = ad_vecrand(0,ad_dust_volsize,ad_TRUE);
-		ad_dust_vol = qc::ad_vecrand (0.0f, ad_dust_volsize, G->TRUE_);
+		ad_dust_vol = qc::ad_vecrand (0.0f, ad_dust_volsize, 1.0f);
 		// ad_dust_org = ad_dust_center + ad_dust_vol;
 		ad_dust_org = ad_dust_center + ad_dust_vol;
 		// if (ad_ext_dppart && ad_query_configflag(ad_SVR_SPRPARTON) == ad_FALSE && world.ad_sprite_particles == ad_FALSE)
 		t0 = G->ad_ext_dppart != 0.0f;
 		if (QI (t0))
 		{
-			F (OFS_RETURN) = qc::ad_query_configflag (G->FL_ONGROUND_);
-			t0 = F (OFS_RETURN) == G->cVR_OffHand;
+			F (OFS_RETURN) = qc::ad_query_configflag (qk::ad_SVR_SPRPARTON);
+			t0 = F (OFS_RETURN) == 0.0f;
 		}
 		t0 = G->ad_ext_dppart && t0;
 		if (QI (t0))
 		{
-			t1 = E (G->world)->ad_sprite_particles == G->cVR_OffHand;
+			t1 = E (G->world)->ad_sprite_particles == 0.0f;
 		}
 		if (t0 && t1)
 		{
@@ -2106,12 +2107,12 @@ void ad_particle_dust (Ent self, glm::vec3 ad_dust_center, float ad_dust_qty, fl
 		{
 			G->ad_part = qc::ad_fetch_particle ();
 			// if (ad_part.ad_classtype == ad_CT_PARTICLE) {
-			if (E (G->ad_part)->ad_classtype == G->GH_HOLD_SPEED_)
+			if (E (G->ad_part)->ad_classtype == qk::ad_CT_PARTICLE)
 			{
 				// ad_part.owner = self;
 				G->ad_part.set (&qfields::owner, self);
 				// ad_part.movetype = ad_MOVETYPE_NOCLIP;
-				G->ad_part.set (&qfields::movetype, G->FL_CLIENT_);
+				G->ad_part.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 				// ad_part.solid = ad_SOLID_NOT;
 				G->ad_part.set (&qfields::solid, 0.0f);
 				// ad_particle_style(ad_part, ad_dust_style);
@@ -2119,9 +2120,9 @@ void ad_particle_dust (Ent self, glm::vec3 ad_dust_center, float ad_dust_qty, fl
 				// setorigin (ad_part, ad_dust_org);
 				bi::setorigin (G->ad_part, ad_dust_org);
 				// setsize (ad_part, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-				bi::setsize (G->ad_part, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+				bi::setsize (G->ad_part, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 				// ad_part.velocity = ad_vecrand(0,35,ad_TRUE);
-				QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, 35.0f, G->TRUE_));
+				QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, 35.0f, 1.0f));
 				QSETV3 (G->ad_part, fld::velocity, 462002, QV (OFS_RETURN));
 				// ad_part.velocity_z = -100 - random()*100;
 				t0 = qbi::random () * 100.0f;

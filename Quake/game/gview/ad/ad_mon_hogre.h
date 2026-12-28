@@ -11,35 +11,14 @@ struct qgv_ad_ad_mon_hogre
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[16];
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[33];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[19];
-	float VR_MELEE_JUMP_; // 692
-	int _693[21];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[22];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[4567];
+	int _32[5273];
 	float vr_melee_ahead; // 5305
 	int _5306[18592];
 	float ad_skill; // 23898
-	int _23899[850];
-	float ad_CG_OGRE; // 24749
-	int _24750[114];
+	int _23899[965];
 	int ad_MODEL_PROJ_GRENADE; // 24864
 	int ad_MODEL_PROJ_GRENADEGRN; // 24865
-	int _24866[272];
-	float ad_CT_MONHOGRE; // 25138
-	int _25139[1237];
+	int _24866[1510];
 	int ad_GIB_SOUND_WOOD; // 26376
 	int _26377[246];
 	game::Fn ad_OgreCheckAttack; // 26623

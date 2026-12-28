@@ -14,18 +14,9 @@ struct qgv_rogue_sphere
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[581];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[14];
+	int _36[597];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[3];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[37];
-	float SVC_TEMPENTITY_; // 675
-	int _676[30];
-	float IID_V_SPHERE_; // 706
-	int _707[3159];
+	int _634[3232];
 	float vr_spawn_live; // 3866
 	int _3867[17728];
 	game::Fn newitems_touch; // 21595

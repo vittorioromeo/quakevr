@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_util.h"
 #include "gview/vr_flatgate_test.h"
@@ -163,7 +164,7 @@ void VR_FGT_Walk (game::Ent p)
 		}
 		else
 		{
-			ternary = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			ternary = qk::VR_FGT_CASES;
 		}
 		if (G->vr_fgt_case >= ternary)
 		{
@@ -192,7 +193,7 @@ void VR_FGT_Walk (game::Ent p)
 		t0 = E (p)->movetype != G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
 		if (!QI (t0))
 		{
-			t9 = !(float)((int)E (p)->flags & (int)G->FL_ONGROUND_);
+			t9 = !(float)((int)E (p)->flags & (int)qk::FL_ONGROUND);
 		}
 		t0 = t0 || t9;
 		if (!QI (t0))
@@ -360,11 +361,11 @@ void VR_FlatGateTest_Frame ()
 		return;
 	}
 	// if(time - vr_fgt_t0 > VR_FGT_GIVEUP)
-	if ((G->time - G->vr_fgt_t0) > G->FL_CLIENT_)
+	if ((G->time - G->vr_fgt_t0) > qk::VR_FGT_GIVEUP)
 	{
 		// VR_Test_Check(FALSE, sprintf("timed out: test %g, case %g, state %g", ask, vr_fgt_case, vr_fgt_s));
 		bi::sprintf (qstr::timed_out_test_g_case_g, ask, G->vr_fgt_case, G->vr_fgt_s);
-		qc::VR_Test_Check (G->cVR_OffHand, game::Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
 		// VR_FGT_End();
 		qc::VR_FGT_End ();
 		// return;

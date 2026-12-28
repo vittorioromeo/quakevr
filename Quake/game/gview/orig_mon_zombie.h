@@ -20,31 +20,9 @@ struct qgv_orig_mon_zombie
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[549];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[6];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[8];
-	float IT_LASER_CANNON_; // 647
-	int _648[9];
-	glm::vec3 VEC_HULL_MIN_; // 657
-	glm::vec3 VEC_HULL_MAX_; // 660
-	int _663[33];
-	float IID_ROCKETS_; // 696
-	int _697[27];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[1411];
+	int _634[1502];
 	float cvarh_vr_damage_to_enemies; // 2136
 	int _2137[7];
 	float cvarh_vr_debug_chainsaw; // 2144
@@ -54,9 +32,7 @@ struct qgv_orig_mon_zombie
 	game::Fn SUB_Null; // 5514
 	int _5515[1];
 	game::Fn SUB_Remove; // 5516
-	int _5517[963];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[13410];
+	int _5517[14374];
 	game::Fn zombie_stand1; // 19891
 	int _19892[15];
 	game::Fn zombie_cruc1; // 19907

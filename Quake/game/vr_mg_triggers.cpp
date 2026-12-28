@@ -1,6 +1,7 @@
 // vr_mg_triggers.cpp -- the game code of QuakeC's vr_mg_triggers.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -526,7 +527,7 @@ void MG_cleanup_corpses_use (Ent self)
 		// entity n = nextent(e);
 		n = bi::nextent (Ent (e)).ofs ();
 		// if((e.flags & FL_MONSTER) && e.health <= 0) remove(e);
-		t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -590,10 +591,10 @@ void MG_T_Shake ()
 	if (G->time > E (G->self)->MG_storednextthink)
 	{
 		// if (!(self.spawnflags & MG_SILENT_SHAKE))
-		if (!QI ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_)))
+		if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::MG_SILENT_SHAKE)))
 		{
 			// sound (self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
-			qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->noise1.bits ())), 1.0f, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->noise1.bits ())), 1.0f, qk::ATTN_NORM);
 		}
 		// return;
 		return;
@@ -629,9 +630,9 @@ void MG_T_Shake ()
 			// float intensity = min(1, max(0, hit / 10));
 			intensity = qbi::min_ (1.0f, qbi::max_ (0.0f, hit / 10.0f));
 			// haptic(cVR_MainHand, 0, 0.055, 35, intensity);
-			bi::haptic (G->TRUE_, 0.0f, 0.0549999997f, 35.0f, intensity);
+			bi::haptic (qk::cVR_MainHand, 0.0f, 0.0549999997f, 35.0f, intensity);
 			// haptic(cVR_OffHand, 0, 0.055, 35, intensity);
-			bi::haptic (G->cVR_OffHand, 0.0f, 0.0549999997f, 35.0f, intensity);
+			bi::haptic (qk::cVR_OffHand, 0.0f, 0.0549999997f, 35.0f, intensity);
 			// self = shaker;
 		}
 		// t = VR_NextPlayer(t);
@@ -653,10 +654,10 @@ void MG_screenshake_use (Ent self)
 	// self.delay = time + (self.wait / 3); // how long to ramp up
 	self.set (&qfields::delay, G->time + (self->wait / 3.0f));
 	// if (!(self.spawnflags & MG_SILENT_SHAKE))
-	if (!QI ((float)((int)self->spawnflags & (int)G->TRUE_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::MG_SILENT_SHAKE)))
 	{
 		// sound (self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
 	// self.think = MG_T_Shake;
 	self.set (&qfields::think, G->MG_T_Shake);
@@ -683,7 +684,7 @@ void trigger_screenshake (Ent self)
 		return;
 	}
 	// if (!(self.spawnflags & MG_SILENT_SHAKE))
-	if (!QI ((float)((int)self->spawnflags & (int)G->TRUE_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::MG_SILENT_SHAKE)))
 	{
 		// self.noise = "misc/quake.wav";
 		self.set (&qfields::noise, qstr::misc_quake_wav);
@@ -723,7 +724,7 @@ void MG_trigger_sound_play (Ent self)
 		return;
 	}
 	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -800,7 +801,7 @@ void MG_play_lightning ()
 	// float rt = 0;
 	rt = 0.0f;
 	// if(self.spawnflags & MG_LIGHTNING_RANDOM_TARGET)
-	if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::MG_LIGHTNING_RANDOM_TARGET) != 0.0f)
 	{
 		// float cnt = MG_CountTargets(self);
 		cnt = qc::MG_CountTargets (G->self);
@@ -813,23 +814,23 @@ void MG_play_lightning ()
 		rt = qbi::floor (cnt * qbi::random ());
 	}
 	// float triggertwice = (self.spawnflags & MG_LIGHTNING_TRIGGER_TARGETS_ONCE) ? FALSE : TRUE; //Note boolean reversal
-	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::MG_LIGHTNING_TRIGGER_TARGETS_ONCE) != 0.0f)
 	{
-		ternary = G->cVR_OffHand;
+		ternary = 0.0f;
 	}
 	else
 	{
-		ternary = G->TRUE_;
+		ternary = 1.0f;
 	}
 	triggertwice = ternary;
 	// float activatetargets = (self.spawnflags & MG_LIGHTNING_NO_ACTIVATE_TARGET) ? FALSE : TRUE; //Note boolean reversal
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::MG_LIGHTNING_NO_ACTIVATE_TARGET) != 0.0f)
 	{
-		ternary_77504 = G->cVR_OffHand;
+		ternary_77504 = 0.0f;
 	}
 	else
 	{
-		ternary_77504 = G->TRUE_;
+		ternary_77504 = 1.0f;
 	}
 	activatetargets = ternary_77504;
 	// entity lightning_actor = activator;
@@ -845,7 +846,7 @@ void MG_play_lightning ()
 		if (!t)
 			break;
 		// if(self.spawnflags & MG_LIGHTNING_RANDOM_TARGET)
-		if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)E (G->self)->spawnflags & (int)qk::MG_LIGHTNING_RANDOM_TARGET) != 0.0f)
 		{
 			// if (i < rt){
 			if (i < rt)
@@ -866,10 +867,10 @@ void MG_play_lightning ()
 			i = i + 1.0f;
 		}
 		// if(self.spawnflags & MG_LIGHTNING_TRACE_BACKWARDS)
-		if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)E (G->self)->spawnflags & (int)qk::MG_LIGHTNING_TRACE_BACKWARDS) != 0.0f)
 		{
 			// traceline(t.origin, self.origin, TRUE, self);
-			bi::traceline (E (t)->origin, E (G->self)->origin, G->TRUE_, G->self);
+			bi::traceline (E (t)->origin, E (G->self)->origin, 1.0f, G->self);
 			// endpos = trace_endpos;
 			endpos = G->trace_endpos;
 			// startpos = t.origin;
@@ -879,7 +880,7 @@ void MG_play_lightning ()
 		}
 		else
 		{
-			bi::traceline (E (G->self)->origin, E (t)->origin, G->TRUE_, G->self);
+			bi::traceline (E (G->self)->origin, E (t)->origin, 1.0f, G->self);
 			// endpos = trace_endpos;
 			endpos = G->trace_endpos;
 			// startpos = self.origin;
@@ -889,15 +890,15 @@ void MG_play_lightning ()
 		t6 = QI (!qc::MG3_Campaign ());
 		if (!t6)
 		{
-			t7 = !(float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+			t7 = !(float)((int)E (G->self)->spawnflags & (int)qk::MG_LIGHTNING_SILENT);
 		}
 		if (QF (t6) || t7)
 		{
 			// sound (t, CHAN_AUTO, self.noise, self.volume, ATTN_NORM); //Changed to CHAN_AUTO to allow more overlapping sounds
-			qc::sound (Ent (t), G->cVR_OffHand, Str (QI (E (G->self)->noise.bits ())), E (G->self)->volume, G->TRUE_);
+			qc::sound (Ent (t), qk::CHAN_AUTO, Str (QI (E (G->self)->noise.bits ())), E (G->self)->volume, qk::ATTN_NORM);
 		}
 		// WriteByte (MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte (MSG_BROADCAST, self.style);
 		qc::WriteByte (to::everyoneLossy (), E (G->self)->style);
 		// WriteEntity (MSG_BROADCAST, t);
@@ -986,19 +987,19 @@ void trigger_lightning (Ent self)
 	for (;;)
 	{
 		frame.loop ();
-		self.set (&qfields::style, G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+		self.set (&qfields::style, TE_LIGHTNING3);
 		// break;
 		break;
 		// self.style = TE_LIGHTNING1;
 	s151079:
 		frame.loop ();
-		self.set (&qfields::style, G->AID_LAVA_NAILS_);
+		self.set (&qfields::style, TE_LIGHTNING1);
 		// break;
 		break;
 		// self.style = TE_LIGHTNING2;
 	s151082:
 		frame.loop ();
-		self.set (&qfields::style, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		self.set (&qfields::style, TE_LIGHTNING2);
 		// break;
 		break;
 		// switch(self.style)
@@ -1021,7 +1022,7 @@ void trigger_lightning (Ent self)
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_);
+		t1 = (float)((int)self->spawnflags & (int)qk::MG_LIGHTNING_SILENT);
 	}
 	if (t0 && t1)
 	{
@@ -1254,7 +1255,7 @@ float MG_ButtonCanTouch (Ent self, Ent player)
 	}
 	if (t0 || t1)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(player.classname != "player" || (self.items & player.items) != self.items) {
 	t0 = QCPP_SNE (E (player)->classname, qstr::player);
@@ -1271,12 +1272,12 @@ float MG_ButtonCanTouch (Ent self, Ent player)
 			// self.attack_finished = time + 2;
 			self.set (&qfields::attack_finished, G->time + 2.0f);
 			// sound(self, CHAN_VOICE, self.noise3, 1, ATTN_NORM);
-			qc::sound (self, G->VR_ATT_DAGGER_, self->noise3, 1.0f, G->TRUE_);
+			qc::sound (self, qk::CHAN_VOICE, self->noise3, 1.0f, qk::ATTN_NORM);
 			// if(player.classname == "player") {
 			if (QCPP_SEQ (E (player)->classname, qstr::player))
 			{
 				// string text = self.items == IT_KEY1 ? "$qc_need_silver_key" : "$qc_need_gold_key";
-				if (self->items == G->SPAWNFLAG_SF_AI_BBOX_CHECK_)
+				if (self->items == qk::IT_KEY1)
 				{
 					ternary = qstr::qc_need_silver_key.id ();
 				}
@@ -1288,7 +1289,7 @@ float MG_ButtonCanTouch (Ent self, Ent player)
 				// if(self.worldtype == 2) text = self.items == IT_KEY1 ? "$qc_need_silver_keycard" : "$qc_need_gold_keycard";
 				if (self->worldtype == 2.0f)
 				{
-					if (self->items == G->SPAWNFLAG_SF_AI_BBOX_CHECK_)
+					if (self->items == qk::IT_KEY1)
 					{
 						ternary_77502 = qstr::qc_need_silver_keycard.id ();
 					}
@@ -1301,7 +1302,7 @@ float MG_ButtonCanTouch (Ent self, Ent player)
 				}
 				else if (self->worldtype == 1.0f)
 				{
-					if (self->items == G->SPAWNFLAG_SF_AI_BBOX_CHECK_)
+					if (self->items == qk::IT_KEY1)
 					{
 						ternary_77503 = qstr::qc_need_silver_runekey.id ();
 					}
@@ -1326,7 +1327,7 @@ float MG_ButtonCanTouch (Ent self, Ent player)
 		player.set (&qfields::items, t0);
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_mg_triggers.qc:577
@@ -1337,12 +1338,12 @@ void MG_ButtonInit (Ent self)
 	// if(self.spawnflags & 16) self.items = IT_KEY1;
 	if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
 	{
-		self.set (&qfields::items, G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
+		self.set (&qfields::items, qk::IT_KEY1);
 	}
 	// if(self.spawnflags & 8) self.items = IT_KEY2;
 	if ((float)((int)self->spawnflags & (int)8.0f) != 0.0f)
 	{
-		self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_BUSY_);
+		self.set (&qfields::items, qk::IT_KEY2);
 	}
 	// self.worldtype = world.worldtype;
 	self.set (&qfields::worldtype, E (G->world)->worldtype);
@@ -1387,7 +1388,7 @@ void MG_trigger_explosion_activate ()
 		qc::T_RadiusDamage (G->self, G->world, 120.0f, G->self);
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);

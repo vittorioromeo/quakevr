@@ -16,20 +16,11 @@ struct qgv_vr_knockdown_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[3042];
+	int _68[3597];
 	float cvarh_vr_test_shove_run; // 3665
 	int _3666[1848];
 	game::Fn SUB_Null; // 5514
-	int _5515[969];
-	float VR_MELEE_POMMEL_SWORD_; // 6484
-	int _6485[630];
+	int _5515[1600];
 	float vr_bash_exhaust_dmg; // 7115
 	float vr_bash_exhaust_push; // 7116
 	int _7117[1005];

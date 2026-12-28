@@ -9,12 +9,7 @@ struct qgv_honey_buttons
 {
 	int _0[30];
 	game::Ent world; // 30
-	int _31[586];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[15];
-	float AID_LAVA_NAILS_; // 634
-	int _635[4879];
+	int _31[5483];
 	game::Fn SUB_Null; // 5514
 	int _5515[16446];
 	game::Fn trigger_buttonenabler_toggle; // 21961

@@ -1,6 +1,7 @@
 // rogue_lightnin.cpp -- the game code of QuakeC's rogue_lightnin.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -75,13 +76,13 @@ void ltrail_fire ()
 	if (QI (QCPP_SNE (E (G->self)->classname, qstr::ltrail_end)))
 	{
 		// sound(self, CHAN_VOICE, "weapons/lhit.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::weapons_lhit_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_lhit_wav, 1.0f, qk::ATTN_NORM);
 		// myTarget = find(world, targetname, self.target);
 		myTarget = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
 		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
-		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING2);
 		// WriteEntity (MSG_BROADCAST, self);
 		qc::WriteEntity (to::everyoneLossy (), G->self);
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
@@ -116,24 +117,24 @@ void ltrail_start_fire ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_start_fire);
 	// if(self.spawnflags & LT_TOGGLE)
-	if ((float)((int)E (G->self)->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::LT_TOGGLE) != 0.0f)
 	{
 		// if(other.classname != "ltrail_end")
 		if (QI (QCPP_SNE (E (G->other)->classname, qstr::ltrail_end)))
 		{
 			// if(self.spawnflags & LT_ACTIVE)
-			if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+			if ((float)((int)E (G->self)->spawnflags & (int)qk::LT_ACTIVE) != 0.0f)
 			{
 				// self.spawnflags = self.spawnflags - LT_ACTIVE;
-				game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - G->VR_ATT_DAGGER_);
+				game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - qk::LT_ACTIVE);
 				// return;
 				return;
 			}
 			// self.spawnflags = self.spawnflags + LT_ACTIVE;
-			game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags + G->VR_ATT_DAGGER_);
+			game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags + qk::LT_ACTIVE);
 			// else if(!(self.spawnflags & LT_ACTIVE))
 		}
-		else if (!QI ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_)))
+		else if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::LT_ACTIVE)))
 		{
 			// return;
 			return;
@@ -202,7 +203,7 @@ void ltrail_start (Ent self)
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = SOLID_BBOX;
-	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.use = ltrail_start_fire;
 	self.set (&qfields::use, G->ltrail_start_fire);
 	// if(self.currentammo == 0)
@@ -224,7 +225,7 @@ void ltrail_start (Ent self)
 		self.set (&qfields::frags, 0.300000012f);
 	}
 	// if(self.spawnflags & LT_ACTIVE)
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::LT_ACTIVE) != 0.0f)
 	{
 		// self.items = time + 99999999;
 		self.set (&qfields::items, G->time + 100000000.0f);
@@ -266,7 +267,7 @@ void ltrail_relay (Ent self)
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = SOLID_BBOX;
-	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.use = ltrail_start_fire;
 	self.set (&qfields::use, G->ltrail_start_fire);
 	// if(self.currentammo == 0)
@@ -316,7 +317,7 @@ void ltrail_end (Ent self)
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = SOLID_BBOX;
-	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.use = ltrail_start_fire;
 	self.set (&qfields::use, G->ltrail_start_fire);
 	// if(self.currentammo == 0)

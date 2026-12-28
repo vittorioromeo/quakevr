@@ -71,7 +71,8 @@ struct Box
 [[nodiscard]] Box hullAt (const glm::vec3& at, float grow)
 {
 	QCPP_VM ();
-	return Box {at + G->VEC_HULL_MIN_ - glm::vec3 (grow), at + G->VEC_HULL_MAX_ + glm::vec3 (grow)};
+	return Box {at + glm::vec3 (-16.0f, -16.0f, -24.0f) - glm::vec3 (grow),
+	            at + glm::vec3 (16.0f, 16.0f, 32.0f) + glm::vec3 (grow)};
 }
 
 [[nodiscard]] bool traceClear ()
@@ -106,8 +107,8 @@ struct Box
 [[nodiscard]] bool freeAt (game::Ent self, const glm::vec3& from, float floorZ, const glm::vec3& along, glm::vec3& out)
 {
 	QCPP_VM ();
-	const glm::vec3 lo = G->VEC_HULL_MIN_;
-	const glm::vec3 hi = G->VEC_HULL_MAX_;
+	const glm::vec3 lo = glm::vec3 (-16.0f, -16.0f, -24.0f);
+	const glm::vec3 hi = glm::vec3 (16.0f, 16.0f, 32.0f);
 	const glm::vec3 up (0.0f, 0.0f, stepUp);
 	glm::vec3 to = from + along;
 	bi::tracebox (from, lo, hi, to, 1.0f, self); // (the level alone: a player in the spot is no wall)
@@ -184,7 +185,12 @@ float VR_SpawnPlace_Beside (game::Ent self, game::Ent spot)
 {
 	QCPP_VM ();
 	const glm::vec3 from = spot->origin + glm::vec3 (0.0f, 0.0f, 1.0f);
-	bi::tracebox (from, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_, from - glm::vec3 (0.0f, 0.0f, place::floorReach), 1.0f, self);
+	bi::tracebox (from,
+	              glm::vec3 (-16.0f, -16.0f, -24.0f),
+	              glm::vec3 (16.0f, 16.0f, 32.0f),
+	              from - glm::vec3 (0.0f, 0.0f, place::floorReach),
+	              1.0f,
+	              self);
 	// Without a floor under the start, the end of the search is no reference for a safe step down.
 	const float floorZ = place::referenceFloor (from.z, G->trace_endpos.z, G->trace_fraction, G->trace_startsolid || G->trace_allsolid);
 	bi::makevectors (glm::vec3 (0.0f, spot->angles.y, 0.0f));

@@ -1,6 +1,7 @@
 // ad_ai_subs.cpp -- the game code of QuakeC's ad/ad_ai_subs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
@@ -120,12 +121,12 @@ float ad_check_liquidblock (Ent self, glm::vec3 ad_org_source, glm::vec3 ad_org_
 		// if (ad_pc_source != ad_pc_targ) return ad_TRUE;
 		if (ad_pc_source != ad_pc_targ)
 		{
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// if (trace_inopen && trace_inwater) return ad_TRUE;
 		if (G->trace_inopen && G->trace_inwater)
 		{
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// return ad_FALSE;
 	}
@@ -144,7 +145,7 @@ float ad_visible (Ent self, Ent ad_targ)
 	v0 = E (ad_targ)->origin;
 	ad_spot2 = v0 + qc::VR_AD_ViewOfs (ad_targ);
 	// traceline (ad_spot1, ad_spot2, ad_TRUE, self); // see through other monsters
-	bi::traceline (ad_spot1, ad_spot2, G->TRUE_, self);
+	bi::traceline (ad_spot1, ad_spot2, 1.0f, self);
 	// if (self.ad_debuglvl) {
 	if (self->ad_debuglvl != 0.0f)
 	{
@@ -166,14 +167,14 @@ float ad_visible (Ent self, Ent ad_targ)
 	}
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
 	F (OFS_RETURN) = qc::ad_check_liquidblock (self, ad_spot1, ad_spot2);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return 0.0f;
 	}
 	// if (trace_fraction == 1) return ad_TRUE;
 	if (G->trace_fraction == 1.0f)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return ad_FALSE;
 	return 0.0f;
@@ -201,7 +202,7 @@ float ad_visxray (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_t_o
 	bi::traceline (ad_spot1, ad_spot2, ad_nomonsters, self);
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
 	F (OFS_RETURN) = qc::ad_check_liquidblock (self, ad_spot1, ad_spot2);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return 0.0f;
 	}
@@ -211,7 +212,7 @@ float ad_visxray (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_t_o
 		// if (trace_fraction == 1) return ad_TRUE;
 		if (G->trace_fraction == 1.0f)
 		{
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// return ad_FALSE;
 		return 0.0f;
@@ -219,7 +220,7 @@ float ad_visxray (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_t_o
 	// if (trace_ent == ad_targ) return ad_TRUE;
 	if (G->trace_ent == ad_targ)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return ad_FALSE;
 	return 0.0f;
@@ -249,7 +250,7 @@ float ad_visang (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_targ
 	bi::traceline (ad_spot1, ad_spot2, ad_nomonsters, self);
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
 	F (OFS_RETURN) = qc::ad_check_liquidblock (self, ad_spot1, ad_spot2);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return 0.0f;
 	}
@@ -259,7 +260,7 @@ float ad_visang (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_targ
 		// if (trace_fraction == 1) return ad_TRUE;
 		if (G->trace_fraction == 1.0f)
 		{
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// return ad_FALSE;
 		return 0.0f;
@@ -267,7 +268,7 @@ float ad_visang (Ent self, Ent ad_targ, glm::vec3 ad_s_offset, glm::vec3 ad_targ
 	// if (trace_ent == ad_targ) return ad_TRUE;
 	if (G->trace_ent == ad_targ)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return ad_FALSE;
 	return 0.0f;
@@ -285,10 +286,10 @@ float ad_visblocked (Ent self, Ent ad_targ)
 	v0 = E (ad_targ)->origin;
 	ad_spot2 = v0 + qc::VR_AD_ViewOfs (ad_targ);
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self); // blocked by monsters
-	bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, self);
+	bi::traceline (ad_spot1, ad_spot2, 0.0f, self);
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) return ad_FALSE;
 	F (OFS_RETURN) = qc::ad_check_liquidblock (self, ad_spot1, ad_spot2);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return 0.0f;
 	}
@@ -298,7 +299,7 @@ float ad_visblocked (Ent self, Ent ad_targ)
 		return 0.0f;
 	}
 	// return ad_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // ad/ad_ai_subs.qc:169
@@ -322,7 +323,7 @@ float ad_visblocked_wide (Ent self, Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3
 	// ad_spot2 = ad_targ.origin + ad_t_ofset;
 	ad_spot2 = E (ad_targ)->origin + ad_t_ofset;
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self);
-	bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, self);
+	bi::traceline (ad_spot1, ad_spot2, 0.0f, self);
 	// if (trace_ent == ad_targ) ad_tr_line_x = 1;
 	if (G->trace_ent == ad_targ)
 	{
@@ -330,14 +331,14 @@ float ad_visblocked_wide (Ent self, Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3
 	}
 	// if (ad_check_liquidblock(ad_spot1, ad_spot2) == ad_TRUE) ad_tr_line_x = 0;
 	F (OFS_RETURN) = qc::ad_check_liquidblock (self, ad_spot1, ad_spot2);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		ad_tr_line.x = 0.0f;
 	}
 	// ad_spot3 = ad_spot1 - (v_right * 16);
 	ad_spot3 = ad_spot1 - (G->v_right * 16.0f);
 	// traceline (ad_spot3, ad_spot2, ad_FALSE, self);
-	bi::traceline (ad_spot3, ad_spot2, G->cVR_OffHand, self);
+	bi::traceline (ad_spot3, ad_spot2, 0.0f, self);
 	// if (trace_ent == ad_targ) ad_tr_line_y = 1;
 	if (G->trace_ent == ad_targ)
 	{
@@ -362,7 +363,7 @@ float ad_visblocked_wide (Ent self, Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3
 	// ad_spot3 = ad_spot1 + (v_right * 16);
 	ad_spot3 = ad_spot1 + (G->v_right * 16.0f);
 	// traceline (ad_spot3, ad_spot2, ad_FALSE, self);
-	bi::traceline (ad_spot3, ad_spot2, G->cVR_OffHand, self);
+	bi::traceline (ad_spot3, ad_spot2, 0.0f, self);
 	// if (trace_ent == ad_targ) ad_tr_line_z = 1;
 	if (G->trace_ent == ad_targ)
 	{
@@ -385,11 +386,11 @@ float ad_visblocked_wide (Ent self, Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3
 		bi::setorigin (G->ad_debugent3, G->trace_endpos);
 	}
 	// ad_tr_result = ad_TRUE;
-	ad_tr_result = G->TRUE_;
+	ad_tr_result = 1.0f;
 	// if (ad_tr_line_x + ad_tr_line_y + ad_tr_line_z == 3) ad_tr_result = ad_FALSE;
 	if (((ad_tr_line.x + ad_tr_line.y) + ad_tr_line.z) == 3.0f)
 	{
-		ad_tr_result = G->cVR_OffHand;
+		ad_tr_result = 0.0f;
 		// else if (ad_tr_line_x) {
 	}
 	else if (ad_tr_line.x != 0.0f)
@@ -397,21 +398,21 @@ float ad_visblocked_wide (Ent self, Ent ad_targ, glm::vec3 ad_s_ofset, glm::vec3
 		// if (ad_tr_leftmon || ad_tr_rightmon) ad_tr_result = ad_TRUE;
 		if (ad_tr_leftmon || ad_tr_rightmon)
 		{
-			ad_tr_result = G->TRUE_;
+			ad_tr_result = 1.0f;
 			// else if (self.ad_classtype == ad_CT_MONDCROSS) {
 		}
-		else if (self->ad_classtype == G->ad_CT_MONDCROSS)
+		else if (self->ad_classtype == qk::ad_CT_MONDCROSS)
 		{
 			// if (ad_tr_line_y == 0 && ad_tr_line_z == 1) ad_tr_result = ad_FALSE;
 			if ((ad_tr_line.y == 0.0f) && (ad_tr_line.z == 1.0f))
 			{
-				ad_tr_result = G->cVR_OffHand;
+				ad_tr_result = 0.0f;
 			}
 			// else if (ad_tr_line_y + ad_tr_line_z == 1) ad_tr_result = ad_FALSE;
 		}
 		else if ((ad_tr_line.y + ad_tr_line.z) == 1.0f)
 		{
-			ad_tr_result = G->cVR_OffHand;
+			ad_tr_result = 0.0f;
 		}
 		// if (self.ad_debuglvl) {
 	}
@@ -458,7 +459,7 @@ float ad_infront (Ent self, Ent ad_targ)
 	// if ( ad_dot > 0.3) return ad_TRUE;
 	if (ad_dot > 0.300000012f)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -479,19 +480,19 @@ float ad_range (Ent self, Ent ad_targ)
 	// ad_r = vlen (ad_spot1 - ad_spot2);
 	ad_r = qbi::vlen (ad_spot1 - ad_spot2);
 	// if (ad_r < ad_MON_RANGE_MELEE) return ad_RANGE_MELEE;  // <120 = MELEE
-	if (ad_r < G->TOOCLOSE_CHARMER_DISTANCE_)
+	if (ad_r < 120.0f)
 	{
 		return 0.0f;
 	}
 	// else if (ad_r < ad_MON_RANGE_NEAR) return ad_RANGE_NEAR;  // <500 = NEAR
-	if (ad_r < G->VR_SHOVE_FRICTION_)
+	if (ad_r < 500.0f)
 	{
-		return G->TRUE_;
+		return qk::RANGE_NEAR;
 	}
 	// else if (ad_r < ad_MON_RANGE_MID) return ad_RANGE_MID;  // <1000 = MID
-	if (ad_r < G->VR_DUMMY_HEALTH_)
+	if (ad_r < 1000.0f)
 	{
-		return G->VR_ATT_DAGGER_;
+		return qk::RANGE_MID;
 	}
 	// return ad_RANGE_FAR;                 // >1000 = FAR
 	return G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -535,17 +536,17 @@ float ad_rangeattack_check (Ent ad_source, Ent ad_targ)
 	// ad_r = vlen(ad_spot1 - ad_spot2);
 	ad_r = qbi::vlen (ad_spot1 - ad_spot2);
 	// if (ad_r > ad_MON_RANGE_MID) return ad_FALSE;
-	if (ad_r > G->VR_DUMMY_HEALTH_)
+	if (ad_r > qk::ad_MON_RANGE_MID)
 	{
 		return 0.0f;
 	}
 	// if (!ad_source.ad_th_melee && ad_r < ad_MON_RANGE_MELEE) return ad_TRUE;
-	if ((!(E (ad_source)->ad_th_melee)) && (ad_r < G->TOOCLOSE_CHARMER_DISTANCE_))
+	if ((!(E (ad_source)->ad_th_melee)) && (ad_r < qk::ad_MON_RANGE_MELEE))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, ad_source); // trace hits monsters (infighting)
-	bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, ad_source);
+	bi::traceline (ad_spot1, ad_spot2, 0.0f, ad_source);
 	// if (trace_ent != ad_targ) return ad_FALSE;  // don't have a clear shot
 	if (G->trace_ent != ad_targ)
 	{
@@ -561,7 +562,7 @@ float ad_rangeattack_check (Ent ad_source, Ent ad_targ)
 		}
 		// return ad_TRUE;
 	}
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // ad/ad_ai_subs.qc:343
@@ -615,7 +616,7 @@ float ad_targzone (Ent ad_source, Ent ad_targ)
 	const FnFrame frame (fnum::ad_targzone);
 	float ad_target_ang;
 	// ad_target_ang = ad_targangle(ad_source, ad_targ, 45, ad_TRUE);
-	ad_target_ang = qc::ad_targangle (ad_source, ad_targ, 45.0f, G->TRUE_);
+	ad_target_ang = qc::ad_targangle (ad_source, ad_targ, 45.0f, 1.0f);
 	// if (ad_target_ang > 270) return ad_TARGET_RIGHT;
 	if (ad_target_ang > 270.0f)
 	{
@@ -624,12 +625,12 @@ float ad_targzone (Ent ad_source, Ent ad_targ)
 	// else if (ad_target_ang > 180) return ad_TARGET_FRONT;
 	if (ad_target_ang > 180.0f)
 	{
-		return G->VR_ATT_DAGGER_;
+		return qk::ad_TARGET_FRONT;
 	}
 	// else if (ad_target_ang > 90) return ad_TARGET_LEFT;
 	if (ad_target_ang > 90.0f)
 	{
-		return G->TRUE_;
+		return qk::ad_TARGET_LEFT;
 	}
 	// else return ad_TARGET_BACK;
 	return 0.0f;
@@ -680,7 +681,7 @@ void ad_FoundTarget (Ent self)
 	qc::VR_AD_StealthHostile (self);
 	// if (self.ad_liquidblock == ad_TRUE && self.ad_th_missile)
 	t1 = self->ad_th_missile.num ();
-	if ((self->ad_liquidblock == G->TRUE_) && QF (t1))
+	if ((self->ad_liquidblock == 1.0f) && QF (t1))
 	{
 		// self.ad_liquidblock = ad_FALSE;
 		self.set (&qfields::ad_liquidblock, 0.0f);
@@ -692,7 +693,7 @@ void ad_FoundTarget (Ent self)
 		t0 = E (self->enemy)->health > 0.0f;
 		if (QI (t0))
 		{
-			t1 = QI (E (self->enemy)->takedamage > G->cVR_OffHand);
+			t1 = QI (E (self->enemy)->takedamage > 0.0f);
 		}
 		if (!(t0 && QF (t1)))
 			goto s470535;
@@ -701,7 +702,7 @@ void ad_FoundTarget (Ent self)
 		// ad_sightgroup_entity_time = time; // reset wakeup timer
 		G->ad_sightgroup_entity_time = G->time;
 		// if (self.enemy.flags & ad_FL_CLIENT) ad_monster_sightsound();
-		if ((float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
+		if ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
 			qc::ad_monster_sightsound (self);
 		}
@@ -712,7 +713,7 @@ void ad_FoundTarget (Ent self)
 		return;
 	}
 	// if (self.enemy.flags & ad_FL_CLIENT) {
-	if ((float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// ad_sight_entity = self;   // angry monster for others
 		G->ad_sight_entity = self;
@@ -732,7 +733,7 @@ s470535:
 			if (E (self->ad_oldenemy)->health > 0.0f)
 			{
 				// if (self.ad_oldenemy.takedamage > ad_DAMAGE_NO) {
-				if (E (self->ad_oldenemy)->takedamage > G->cVR_OffHand)
+				if (E (self->ad_oldenemy)->takedamage > qk::DAMAGE_NO)
 				{
 					// ad_sight_entity = self.enemy;  // Highlight target for others
 					G->ad_sight_entity = self->enemy;
@@ -749,7 +750,7 @@ s470535:
 	}
 	self.set (&qfields::ad_show_hostile, G->time + 1.0f);
 	// if (self.enemy.flags & ad_FL_CLIENT) ad_monster_sightsound();
-	if ((float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		qc::ad_monster_sightsound (self);
 	}
@@ -785,14 +786,14 @@ void ad_FoundHuntTarget (Ent self, float ad_wakeupothers)
 	// VR_AD_StealthHostile();
 	qc::VR_AD_StealthHostile (self);
 	// if (self.ad_liquidblock == ad_TRUE && self.ad_th_missile)
-	if ((self->ad_liquidblock == G->TRUE_) && self->ad_th_missile.bits ())
+	if ((self->ad_liquidblock == 1.0f) && self->ad_th_missile.bits ())
 	{
 		// self.ad_liquidblock = ad_FALSE;
 		self.set (&qfields::ad_liquidblock, 0.0f);
 	}
 	// if (self.enemy.flags & ad_FL_CLIENT && ad_wakeupothers == ad_TRUE) {
-	t0 = (float)((int)E (self->enemy)->flags & (int)G->FL_CLIENT_);
-	if (t0 && (ad_wakeupothers == G->TRUE_))
+	t0 = (float)((int)E (self->enemy)->flags & (int)qk::FL_CLIENT);
+	if (t0 && (ad_wakeupothers == 1.0f))
 	{
 		// if (self.ad_sightgroup != "") {
 		if (QI (QCPP_SNE (self->ad_sightgroup, qstr::empty)))
@@ -855,7 +856,7 @@ float ad_FindTarget ()
 	t0 = qc::VR_AD_StealthTick () != 0.0f;
 	if (QI (t0))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if (self.ad_sighttarget != "") {
 	if (QI (QCPP_SNE (self->ad_sighttarget, qstr::empty)))
@@ -873,7 +874,7 @@ float ad_FindTarget ()
 			}
 			else
 			{
-				if (E (self->enemy)->ad_classtype == G->VR_GRENSHOT_KNOCK_MIN_)
+				if (E (self->enemy)->ad_classtype == qk::ad_CT_ENEMYTARGET)
 				{
 					qc::ad_SUB_switchEnemyTarget (self);
 				}
@@ -884,7 +885,7 @@ float ad_FindTarget ()
 				// ad_FoundTarget ();    // Run+turn towards new enemy
 				qc::ad_FoundTarget (self);
 				// return ad_TRUE;
-				return G->TRUE_;
+				return 1.0f;
 				// if (self.ad_sightgroup != "") {
 			}
 		}
@@ -905,7 +906,7 @@ float ad_FindTarget ()
 				// ad_FoundTarget ();       // Run+turn at new enemy
 				qc::ad_FoundTarget (self);
 				// return ad_TRUE;
-				return G->TRUE_;
+				return 1.0f;
 			}
 			// if (ad_check_passivestate_switch(self)) return ad_FALSE;
 		}
@@ -919,7 +920,7 @@ float ad_FindTarget ()
 	t0 = G->ad_sight_entity_time >= (G->time - 0.100000001f);
 	if (QI (t0))
 	{
-		t1 = QI (!(float)((int)self->spawnflags & (int)G->TRUE_));
+		t1 = QI (!(float)((int)self->spawnflags & (int)qk::ad_MON_AMBUSH));
 	}
 	if (t0 && QF (t1))
 	{
@@ -928,7 +929,7 @@ float ad_FindTarget ()
 		// if (ad_client.enemy == self.enemy) return ad_TRUE;
 		if (!(E (ad_client)->enemy == self->enemy))
 			goto s470708;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// ad_client = checkclient (); // Find a client in current PVS
 	ad_client = bi::checkclient ().ofs ();
@@ -939,7 +940,7 @@ float ad_FindTarget ()
 	}
 	// if (ad_client.flags & ad_FL_CLIENT) ad_playtarg = ad_client;
 s470708:
-	if ((float)((int)E (ad_client)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (ad_client)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		ad_playtarg = ad_client;
 		// else {
@@ -960,16 +961,16 @@ s470708:
 		return 0.0f;
 	}
 	// if (ad_playtarg.flags & ad_FL_NOTARGET) return ad_FALSE;
-	if ((float)((int)E (ad_playtarg)->flags & (int)G->VR_HANDGUARD_MAIN_) != 0.0f)
+	if ((float)((int)E (ad_playtarg)->flags & (int)qk::FL_NOTARGET) != 0.0f)
 	{
 		return 0.0f;
 	}
 	// if (ad_playtarg.items & ad_IT_INVISIBILITY && self.ad_bossflag == ad_FALSE) return ad_FALSE;
-	t0 = (float)((int)E (ad_playtarg)->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_);
+	t0 = (float)((int)E (ad_playtarg)->items & (int)qk::IT_INVISIBILITY);
 	t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
-		t1 = QI (self->ad_bossflag == G->cVR_OffHand);
+		t1 = QI (self->ad_bossflag == 0.0f);
 	}
 	if (t0 && QF (t1))
 	{
@@ -1001,13 +1002,13 @@ s470708:
 		return 0.0f;
 	}
 	// if (ad_enemy_range == ad_RANGE_NEAR) {
-	if (G->ad_enemy_range == G->TRUE_)
+	if (G->ad_enemy_range == qk::RANGE_NEAR)
 	{
 		// if (ad_client.ad_show_hostile < time) {
 		if (!(E (ad_client)->ad_show_hostile < G->time))
 			goto s470789;
 		// if (self.ad_sight_nofront == ad_FALSE && !ad_infront (ad_client))
-		t0 = self->ad_sight_nofront == G->cVR_OffHand;
+		t0 = self->ad_sight_nofront == 0.0f;
 		if (QI (t0))
 		{
 			t1 = QI (!qc::ad_infront (self, Ent (ad_client)));
@@ -1018,10 +1019,10 @@ s470708:
 		return 0.0f;
 	}
 	// else if (ad_enemy_range > ad_RANGE_NEAR) {
-	if (G->ad_enemy_range > G->TRUE_)
+	if (G->ad_enemy_range > qk::RANGE_NEAR)
 	{
 		// if (self.ad_sight_nofront == ad_FALSE && !ad_infront (ad_client))
-		t0 = self->ad_sight_nofront == G->cVR_OffHand;
+		t0 = self->ad_sight_nofront == 0.0f;
 		if (QI (t0))
 		{
 			t1 = QI (!qc::ad_infront (self, Ent (ad_client)));
@@ -1036,12 +1037,12 @@ s470708:
 s470789:
 	self.set (&qfields::enemy, Ent (ad_client));
 	// if ( !(ad_client.flags & ad_FL_CLIENT) ) {
-	if (!QI ((float)((int)E (ad_client)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (ad_client)->flags & (int)qk::FL_CLIENT)))
 	{
 		// self.enemy = self.enemy.enemy;
 		self.set (&qfields::enemy, E (self->enemy)->enemy);
 		// if ( !(ad_client.enemy.flags & ad_FL_CLIENT) ) {
-		if (!QI ((float)((int)E (E (ad_client)->enemy)->flags & (int)G->FL_CLIENT_)))
+		if (!QI ((float)((int)E (E (ad_client)->enemy)->flags & (int)qk::FL_CLIENT)))
 		{
 			// self.enemy = world;
 			self.set (&qfields::enemy, G->world);
@@ -1052,7 +1053,7 @@ s470789:
 	}
 	qc::ad_FoundTarget (self);
 	// return ad_TRUE;   // stop previous routine got a target
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // ad/ad_ai_subs.qc:676
@@ -1171,7 +1172,7 @@ float ad_FacingIdeal (Ent self)
 		return 0.0f;
 	}
 	// else return ad_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // ad/ad_ai_subs.qc:759
@@ -1189,7 +1190,7 @@ float ad_ai_trackenemy (Ent self)
 		// ad_ai_face();
 		qc::ad_ai_face (self);
 		// return ad_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -1323,7 +1324,7 @@ void ad_ai_run_melee ()
 		// self.ad_th_melee ();
 		QCALLD (E (G->self)->ad_th_melee);
 		// self.ad_attack_state = ad_AS_STRAIGHT;
-		game::self ().set (&qfields::ad_attack_state, G->TRUE_);
+		game::self ().set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
 	}
 	// };
 }
@@ -1345,7 +1346,7 @@ void ad_ai_run_missile ()
 		// self.ad_th_missile ();
 		QCALLD (E (G->self)->ad_th_missile);
 		// self.ad_attack_state = ad_AS_STRAIGHT;
-		game::self ().set (&qfields::ad_attack_state, G->TRUE_);
+		game::self ().set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
 	}
 	// };
 }
@@ -1367,7 +1368,7 @@ void ad_ai_run_jump ()
 		// self.ad_th_jump ();
 		QCALLD (E (G->self)->ad_th_jump);
 		// self.ad_attack_state = ad_AS_STRAIGHT;
-		game::self ().set (&qfields::ad_attack_state, G->TRUE_);
+		game::self ().set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
 	}
 	// };
 }
@@ -1473,7 +1474,7 @@ void ad_ai_run_backward (Ent self, float ad_dist)
 		return;
 	}
 	// self.ad_attack_state = ad_AS_SIDESTEP;
-	self.set (&qfields::ad_attack_state, G->AID_PLASMA_);
+	self.set (&qfields::ad_attack_state, qk::ad_AS_SIDESTEP);
 	// };
 }
 
@@ -1485,42 +1486,42 @@ float ad_ai_foundbreakable (Ent ad_source, Ent ad_targ, float ad_ignorenoshoot)
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_targ.ad_classtype == ad_CT_FUNCBREAK || ad_targ.ad_classtype == ad_CT_FUNCBREAKMDL) {
-	t0 = E (ad_targ)->ad_classtype == G->ad_CT_FUNCBREAK;
+	t0 = E (ad_targ)->ad_classtype == qk::ad_CT_FUNCBREAK;
 	if (!QI (t0))
 	{
-		t1 = E (ad_targ)->ad_classtype == G->ad_CT_FUNCBREAKMDL;
+		t1 = E (ad_targ)->ad_classtype == qk::ad_CT_FUNCBREAKMDL;
 	}
 	if (t0 || t1)
 	{
 		// if (ad_source.flags & ad_FL_MONSTER && ad_targ.spawnflags & ad_BREAK_NOMONSTER) return ad_FALSE;
-		t0 = (float)((int)E (ad_source)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (ad_source)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = (float)((int)E (ad_targ)->spawnflags & (int)G->FL_MONSTER_);
+			t1 = (float)((int)E (ad_targ)->spawnflags & (int)qk::ad_BREAK_NOMONSTER);
 		}
 		if (t0 && t1)
 		{
 			return 0.0f;
 		}
 		// else if (ad_ignorenoshoot == ad_TRUE) return ad_TRUE;
-		if (ad_ignorenoshoot == G->TRUE_)
+		if (ad_ignorenoshoot == 1.0f)
 		{
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// else if (ad_targ.ad_brktrigmissile && ad_source.ad_attack_explosive) return ad_TRUE;
 		t0 = E (ad_targ)->ad_brktrigmissile;
 		if (t0 && E (ad_source)->ad_attack_explosive)
 		{
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// else if (ad_targ.spawnflags & ad_BREAK_NOSHOOT) return ad_FALSE;
-		if ((float)((int)E (ad_targ)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)E (ad_targ)->spawnflags & (int)qk::ad_BREAK_NOSHOOT) != 0.0f)
 		{
 			return 0.0f;
 		}
 		// else return ad_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return ad_FALSE;
 	return 0.0f;
@@ -1542,32 +1543,32 @@ float ad_ai_tracebreakable (Ent self, float ad_tracedist, float ad_traceang)
 	// ad_spot2 = ad_spot1 + (v_forward * ad_tracedist);
 	ad_spot2 = ad_spot1 + (G->v_forward * ad_tracedist);
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self);
-	bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, self);
+	bi::traceline (ad_spot1, ad_spot2, 0.0f, self);
 	// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) return ad_TRUE;
-	t0 = qc::ad_ai_foundbreakable (self, G->trace_ent, G->cVR_OffHand) != 0.0f;
+	t0 = qc::ad_ai_foundbreakable (self, G->trace_ent, 0.0f) != 0.0f;
 	if (QI (t0))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// ad_spot2 = ad_spot1 + (v_forward * ad_tracedist) + (v_up * ad_mon_height);
 	ad_spot2 = (ad_spot1 + (G->v_forward * ad_tracedist)) + (G->v_up * ad_mon_height);
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self);
-	bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, self);
+	bi::traceline (ad_spot1, ad_spot2, 0.0f, self);
 	// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) return ad_TRUE;
-	t0 = qc::ad_ai_foundbreakable (self, G->trace_ent, G->cVR_OffHand) != 0.0f;
+	t0 = qc::ad_ai_foundbreakable (self, G->trace_ent, 0.0f) != 0.0f;
 	if (QI (t0))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// ad_spot2 = ad_spot1 + (v_forward * ad_tracedist) - (v_up * ad_mon_height);
 	ad_spot2 = (ad_spot1 + (G->v_forward * ad_tracedist)) - (G->v_up * ad_mon_height);
 	// traceline (ad_spot1, ad_spot2, ad_FALSE, self);
-	bi::traceline (ad_spot1, ad_spot2, G->cVR_OffHand, self);
+	bi::traceline (ad_spot1, ad_spot2, 0.0f, self);
 	// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) return ad_TRUE;
-	t0 = qc::ad_ai_foundbreakable (self, G->trace_ent, G->cVR_OffHand) != 0.0f;
+	t0 = qc::ad_ai_foundbreakable (self, G->trace_ent, 0.0f) != 0.0f;
 	if (QI (t0))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return ad_FALSE;
 	return 0.0f;
@@ -1581,41 +1582,41 @@ float ad_ai_immunebreakable (Ent ad_source, Ent ad_targ)
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (ad_targ.ad_classtype == ad_CT_FUNCBREAK || ad_targ.ad_classtype == ad_CT_FUNCBREAKMDL) {
-	t0 = E (ad_targ)->ad_classtype == G->ad_CT_FUNCBREAK;
+	t0 = E (ad_targ)->ad_classtype == qk::ad_CT_FUNCBREAK;
 	if (!QI (t0))
 	{
-		t1 = E (ad_targ)->ad_classtype == G->ad_CT_FUNCBREAKMDL;
+		t1 = E (ad_targ)->ad_classtype == qk::ad_CT_FUNCBREAKMDL;
 	}
 	if (t0 || t1)
 	{
 		// if (ad_source.flags & ad_FL_MONSTER && ad_targ.spawnflags & ad_BREAK_NOMONSTER)
-		t0 = (float)((int)E (ad_source)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (ad_source)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = (float)((int)E (ad_targ)->spawnflags & (int)G->FL_MONSTER_);
+			t1 = (float)((int)E (ad_targ)->spawnflags & (int)qk::ad_BREAK_NOMONSTER);
 		}
 		if (!(t0 && t1))
 		{
 			return 0.0f;
 		}
 		// return ad_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else if (ad_targ.ad_classtype == ad_CT_FUNCPUSHABLE) {
-	if (E (ad_targ)->ad_classtype == G->ad_CT_FUNCPUSHABLE)
+	if (E (ad_targ)->ad_classtype == qk::ad_CT_FUNCPUSHABLE)
 	{
 		// if (ad_source.flags & ad_FL_MONSTER && ad_targ.spawnflags & ad_PUSH_NOMONSTER)
-		t0 = (float)((int)E (ad_source)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (ad_source)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
-			t1 = (float)((int)E (ad_targ)->spawnflags & (int)G->FL_MONSTER_);
+			t1 = (float)((int)E (ad_targ)->spawnflags & (int)qk::ad_PUSH_NOMONSTER);
 		}
 		if (t0 && t1)
 		{
 			// return ad_TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// return ad_FALSE;
 	}
@@ -1634,11 +1635,11 @@ void ad_ai_damagebreakable (float ad_brkdmg)
 	t0 = t0 + qbi::random ();
 	ad_ldmg = t0 * ad_brkdmg;
 	// if (ad_ai_tracebreakable(ad_BRKTRACE_DIST, ad_BRKTRACE_ANG)) {
-	t0 = qc::ad_ai_tracebreakable (game::self (), G->VR_HANDGUARD_MAIN_, G->VR_MELEE_POMMEL_RUN_) != 0.0f;
+	t0 = qc::ad_ai_tracebreakable (game::self (), qk::ad_BRKTRACE_DIST, qk::ad_BRKTRACE_ANG) != 0.0f;
 	if (QI (t0))
 	{
 		// if (self.flags & ad_FL_MONSTER && trace_ent.ad_brkmondmg > 0)
-		t0 = (float)((int)E (G->self)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (G->self)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -1650,7 +1651,7 @@ void ad_ai_damagebreakable (float ad_brkdmg)
 			ad_ldmg = ad_ldmg * E (G->trace_ent)->ad_brkmondmg;
 		}
 		// ad_T_Damage (trace_ent, self, self, ad_ldmg, ad_DAMARMOR);
-		qc::ad_T_Damage (G->trace_ent, G->self, G->self, ad_ldmg, G->TRUE_);
+		qc::ad_T_Damage (G->trace_ent, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	}
 	// };
 }
@@ -1662,7 +1663,7 @@ void ad_ai_jumpbreakable (float ad_brkdmg)
 	const FnFrame frame (fnum::ad_ai_jumpbreakable);
 	float t0, t1;
 	// if (ad_ai_foundbreakable(self, other, ad_TRUE) && other.ad_brktrigjump != 0) {
-	t0 = qc::ad_ai_foundbreakable (G->self, G->other, G->TRUE_);
+	t0 = qc::ad_ai_foundbreakable (G->self, G->other, 1.0f);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -1701,14 +1702,14 @@ void ad_CheckBlockedBreakable (Ent self)
 	if (t0 && t1)
 	{
 		// self.ad_meleerange = ad_MONAI_MELEEKNIGHT;
-		self.set (&qfields::ad_meleerange, G->VR_TD_FROM_);
+		self.set (&qfields::ad_meleerange, qk::ad_MONAI_MELEEKNIGHT);
 	}
 	// if (ad_ai_tracebreakable(ad_BRKTRACE_DIST, ad_BRKTRACE_ANG)) {
-	t0 = qc::ad_ai_tracebreakable (self, G->VR_HANDGUARD_MAIN_, G->VR_MELEE_POMMEL_RUN_) != 0.0f;
+	t0 = qc::ad_ai_tracebreakable (self, qk::ad_BRKTRACE_DIST, qk::ad_BRKTRACE_ANG) != 0.0f;
 	if (QI (t0))
 	{
 		// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) {
-		t0 = qc::ad_ai_foundbreakable (self, G->trace_ent, G->cVR_OffHand) != 0.0f;
+		t0 = qc::ad_ai_foundbreakable (self, G->trace_ent, 0.0f) != 0.0f;
 		if (QI (t0))
 		{
 			// ad_brklen = fabs(vlen(self.origin - trace_endpos));
@@ -1720,7 +1721,7 @@ void ad_CheckBlockedBreakable (Ent self)
 				// ad_SUB_AttackFinished (1+random());
 				qc::ad_SUB_AttackFinished (self, 1.0f + qbi::random ());
 				// self.ad_attack_state = ad_AS_MISSILE;
-				self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				self.set (&qfields::ad_attack_state, qk::AS_MISSILE);
 				// };
 				return;
 			}
@@ -1740,7 +1741,7 @@ void ad_CheckBlockedBreakable (Ent self)
 				// ad_SUB_AttackFinished (1+random());
 				qc::ad_SUB_AttackFinished (self, 1.0f + qbi::random ());
 				// self.ad_attack_state = ad_AS_MISSILE;
-				self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				self.set (&qfields::ad_attack_state, qk::AS_MISSILE);
 			}
 			// };
 		}
@@ -1758,7 +1759,7 @@ float ad_ai_checkmelee (Ent self, float ad_attackdist, float ad_attackzaxis)
 	// if (ad_attackzaxis <= 0) ad_attackzaxis = ad_MONAI_MELEEZAXIS;
 	if (ad_attackzaxis <= 0.0f)
 	{
-		ad_attackzaxis = G->VR_MELEE_RIBS_;
+		ad_attackzaxis = qk::ad_MONAI_MELEEZAXIS;
 	}
 	// ad_spot1 = ad_SUB_orgEnemyTarget();
 	ad_spot1 = qc::ad_SUB_orgEnemyTarget (self);
@@ -1773,9 +1774,9 @@ float ad_ai_checkmelee (Ent self, float ad_attackdist, float ad_attackzaxis)
 	ad_delta = qbi::vlen (ad_spot1 - ad_spot2);
 	// if (ad_delta <= VR_MeleeReach(ad_attackdist) && ad_zdiff <= ad_MONAI_MELEEZAXIS) return ad_TRUE;
 	t2 = ad_delta <= qc::VR_MeleeReach (self, ad_attackdist);
-	if (t2 && (ad_zdiff <= G->VR_MELEE_RIBS_))
+	if (t2 && (ad_zdiff <= qk::ad_MONAI_MELEEZAXIS))
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// else return ad_FALSE;
 	return 0.0f;
@@ -1798,9 +1799,9 @@ void ad_ai_melee ()
 	// ad_ai_damagebreakable(10);    // Damage any breakables
 	qc::ad_ai_damagebreakable (10.0f);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE), ad_FALSE, ad_FALSE)) return; // Too far away // AD support: reach and melee arc (fight.qc VR_M
-	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), G->ad_PARTICLE_STYLE_FLAMES, G->cVR_OffHand);
-	F (OFS_PARM1) = G->cVR_OffHand;
-	F (OFS_PARM2) = G->cVR_OffHand;
+	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEFRONT, 0.0f);
+	F (OFS_PARM1) = 0.0f;
+	F (OFS_PARM2) = 0.0f;
 	QCPP_CALL (471340, 3, qct::VR_MeleeBlow);
 	if (!QI (F (OFS_RETURN)))
 	{
@@ -1823,7 +1824,7 @@ void ad_ai_melee ()
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	// if (self.ad_meleetimer < time) {
 	if (E (G->self)->ad_meleetimer < G->time)
 	{
@@ -1844,7 +1845,7 @@ void ad_ai_melee ()
 		// self.ad_meleecontact = ad_FALSE;
 		game::self ().set (&qfields::ad_meleecontact, 0.0f);
 		// sound (self, ad_CHAN_WEAPON, self.ad_meleehitsound, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->TRUE_, game::Str (QI (E (G->self)->ad_meleehitsound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, game::Str (QI (E (G->self)->ad_meleehitsound.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// };
 }
@@ -1866,9 +1867,9 @@ void ad_ai_meleesmash (float ad_dmg_multiplier)
 	// ad_ai_damagebreakable(3*ad_dmg_multiplier);   // Damage any breakables
 	qc::ad_ai_damagebreakable (3.0f * ad_dmg_multiplier);
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(self.ad_meleerange, ad_MONAI_MELEEZTALL), ad_FALSE, ad_FALSE)) return; // AD support: reach and melee arc (fight.qc VR_MeleeB
-	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, G->QVR_VRBITS0_OFFHAND_RELOADING_);
-	F (OFS_PARM1) = G->cVR_OffHand;
-	F (OFS_PARM2) = G->cVR_OffHand;
+	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, qk::ad_MONAI_MELEEZTALL);
+	F (OFS_PARM1) = 0.0f;
+	F (OFS_PARM2) = 0.0f;
 	QCPP_CALL (471408, 3, qct::VR_MeleeBlow);
 	if (!QI (F (OFS_RETURN)))
 	{
@@ -1881,7 +1882,7 @@ void ad_ai_meleesmash (float ad_dmg_multiplier)
 		return;
 	}
 	// if (self.enemy.flags & ad_FL_MONSTER) ad_dmg_multiplier = ad_dmg_multiplier * 2;
-	if ((float)((int)E (E (G->self)->enemy)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (E (G->self)->enemy)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		ad_dmg_multiplier = ad_dmg_multiplier * 2.0f;
 	}
@@ -1901,7 +1902,7 @@ void ad_ai_meleesmash (float ad_dmg_multiplier)
 		ad_ldmg = ad_ldmg * 3.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	// ad_SpawnMeatSpray (self, self.enemy, ad_crandom() * 100);
 	t0 = QI (qc::ad_crandom () * 100.0f);
 	qc::ad_SpawnMeatSpray (G->self, Ent (QI (E (G->self)->enemy.bits ())), QF (t0));
@@ -1921,7 +1922,7 @@ void ad_ai_meleesmash (float ad_dmg_multiplier)
 		// if (self.ad_meleehitsound) sound (self, ad_CHAN_WEAPON, self.ad_meleehitsound, 1, ad_ATTN_NORM);
 		if (E (G->self)->ad_meleehitsound.id ())
 		{
-			qc::sound (G->self, G->TRUE_, game::Str (QI (E (G->self)->ad_meleehitsound.bits ())), 1.0f, G->TRUE_);
+			qc::sound (G->self, qk::CHAN_WEAPON, game::Str (QI (E (G->self)->ad_meleehitsound.bits ())), 1.0f, qk::ATTN_NORM);
 		}
 		// };
 	}
@@ -1944,9 +1945,9 @@ void ad_ai_melee_side ()
 	// ad_ai_charge_side();   // move (20 units) to the side of enemy
 	qc::ad_ai_charge_side (game::self ());
 	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEESIDE,ad_FALSE), ad_FALSE, ad_FALSE)) return; // Too far away // AD support: reach and melee arc (fight.qc VR_Me
-	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), G->VR_MELEE_TIPJUMP_, G->cVR_OffHand);
-	F (OFS_PARM1) = G->cVR_OffHand;
-	F (OFS_PARM2) = G->cVR_OffHand;
+	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESIDE, 0.0f);
+	F (OFS_PARM1) = 0.0f;
+	F (OFS_PARM2) = 0.0f;
 	QCPP_CALL (471488, 3, qct::VR_MeleeBlow);
 	if (!QI (F (OFS_RETURN)))
 	{
@@ -1969,7 +1970,7 @@ void ad_ai_melee_side ()
 		ad_ldmg = 1.0f;
 	}
 	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
-	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, G->TRUE_);
+	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
 	// ad_SpawnMeatSpray (self, self.enemy, random() * 50);
 	t0 = QI (qbi::random () * 50.0f);
 	qc::ad_SpawnMeatSpray (G->self, Ent (QI (E (G->self)->enemy.bits ())), QF (t0));
@@ -1984,7 +1985,7 @@ void ad_ai_melee_side ()
 		// self.ad_meleecontact = ad_FALSE;
 		game::self ().set (&qfields::ad_meleecontact, 0.0f);
 		// sound (self, ad_CHAN_WEAPON, self.ad_meleehitsound, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->TRUE_, game::Str (QI (E (G->self)->ad_meleehitsound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, game::Str (QI (E (G->self)->ad_meleehitsound.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// };
 }
@@ -2022,7 +2023,7 @@ void ad_ai_shockwave_think (Ent self)
 	F (OFS_RETURN) = qc::ad_anglemod (t0 + qbi::rint (qbi::random () * 20.0f));
 	QSETF (self, fld::angles_y, 471570, F (OFS_RETURN));
 	// self.nextthink = time + ad_TIME_MINTICK;
-	self.set (&qfields::nextthink, G->time + G->ad_FADEMODEL_TIME);
+	self.set (&qfields::nextthink, G->time + 0.00999999978f);
 	// };
 }
 
@@ -2035,9 +2036,9 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 	int ad_swave, ad_sjump, t2;
 	glm::vec3 ad_impact, ad_fvel, v0;
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, ad_CHAN_WEAPON, self.ad_meleehitsound, 1, ad_ATTN_IDLE);
-	qc::sound (G->self, G->TRUE_, game::Str (QI (E (G->self)->ad_meleehitsound.bits ())), 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound (G->self, qk::CHAN_WEAPON, game::Str (QI (E (G->self)->ad_meleehitsound.bits ())), 1.0f, qk::ATTN_IDLE);
 	// makevectors (self.angles);
 	bi::makevectors (E (G->self)->angles);
 	// ad_impact = self.origin + ad_attack_vector(ad_imp_vec);
@@ -2057,11 +2058,11 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 		if (ad_sjump != G->self.ofs ())
 		{
 			// if (ad_sjump.flags & ad_FL_CLIENT && ad_sjump.ad_moditems & ad_IT_ARTBLASTBELT)
-			t1 = (float)((int)E (ad_sjump)->flags & (int)G->FL_CLIENT_);
+			t1 = (float)((int)E (ad_sjump)->flags & (int)qk::FL_CLIENT);
 			t2 = QI (t1 != 0.0f);
 			if (t2)
 			{
-				t2 = QI ((float)((int)E (ad_sjump)->ad_moditems & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
+				t2 = QI ((float)((int)E (ad_sjump)->ad_moditems & (int)qk::ad_IT_ARTBLASTBELT));
 			}
 			if (t1 && QF (t2))
 			{
@@ -2071,16 +2072,16 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 			}
 			else
 			{
-				t1 = (float)((int)E (ad_sjump)->flags & (int)G->FL_CLIENT_);
+				t1 = (float)((int)E (ad_sjump)->flags & (int)qk::FL_CLIENT);
 				t2 = QI (t1 != 0.0f);
 				if (!t2)
 				{
-					t2 = QI ((float)((int)E (ad_sjump)->flags & (int)G->FL_MONSTER_));
+					t2 = QI ((float)((int)E (ad_sjump)->flags & (int)qk::FL_MONSTER));
 				}
 				t1 = t1 || QF (t2);
 				if (!QI (t1))
 				{
-					t2 = QI (E (ad_sjump)->ad_classgroup == G->ad_CG_BREAKABLE);
+					t2 = QI (E (ad_sjump)->ad_classgroup == qk::ad_CG_BREAKABLE);
 				}
 				if (t1 || QF (t2))
 				{
@@ -2101,26 +2102,26 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 					}
 					else
 					{
-						t1 = E (ad_sjump)->ad_classgroup != G->ad_CG_STONE;
+						t1 = E (ad_sjump)->ad_classgroup != qk::ad_CG_STONE;
 						if (QI (t1))
 						{
-							t2 = QI (E (ad_sjump)->ad_bossflag == G->cVR_OffHand);
+							t2 = QI (E (ad_sjump)->ad_bossflag == 0.0f);
 						}
 						if (t1 && QF (t2))
 						{
 							// if (ad_sjump.flags & ad_FL_ONGROUND || ad_sjump.ad_classgroup == ad_CG_BREAKABLE) {
-							t1 = (float)((int)E (ad_sjump)->flags & (int)G->FL_ONGROUND_);
+							t1 = (float)((int)E (ad_sjump)->flags & (int)qk::FL_ONGROUND);
 							t2 = QI (t1 != 0.0f);
 							if (!t2)
 							{
-								t2 = QI (E (ad_sjump)->ad_classgroup == G->ad_CG_BREAKABLE);
+								t2 = QI (E (ad_sjump)->ad_classgroup == qk::ad_CG_BREAKABLE);
 							}
 							if (t1 || QF (t2))
 							{
 								// ad_impzdiff = fabs(ad_sjump.origin_z - ad_impact_z);
 								ad_impzdiff = qbi::fabs (E (ad_sjump)->origin.z - ad_impact.z);
 								// if (ad_impzdiff < ad_MONAI_IMPACTZAXIS) {
-								if (ad_impzdiff < G->VR_HANDGUARD_MAIN_)
+								if (ad_impzdiff < qk::ad_MONAI_IMPACTZAXIS)
 								{
 									// ad_vdist = vlen(ad_sjump.origin - ad_impact);
 									ad_vdist = qbi::vlen (E (ad_sjump)->origin - ad_impact);
@@ -2129,7 +2130,7 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 									// ad_vdamage = rint(ad_imp_damage * ad_vpercent);
 									ad_vdamage = qbi::rint (ad_imp_damage * ad_vpercent);
 									// if (ad_sjump.ad_classgroup == ad_CG_BREAKABLE) {
-									if (E (ad_sjump)->ad_classgroup == G->ad_CG_BREAKABLE)
+									if (E (ad_sjump)->ad_classgroup == qk::ad_CG_BREAKABLE)
 									{
 										// if (ad_vdist > (ad_imp_radius * 0.5)) ad_vdamage = 0;
 										if (ad_vdist > (ad_imp_radius * 0.5f))
@@ -2141,14 +2142,14 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 									if (ad_vdamage > 0.0f)
 									{
 										// if (ad_sjump.ad_classgroup == ad_CG_BREAKABLE)
-										if (E (ad_sjump)->ad_classgroup == G->ad_CG_BREAKABLE)
+										if (E (ad_sjump)->ad_classgroup == qk::ad_CG_BREAKABLE)
 										{
 											// ad_T_Damage (ad_sjump, self, self, ad_imp_damage*ad_vpercent, ad_DAMARMOR);
 											qc::ad_T_Damage (Ent (ad_sjump),
 											                 G->self,
 											                 G->self,
 											                 ad_imp_damage * ad_vpercent,
-											                 G->TRUE_);
+											                 qk::ad_DAMARMOR);
 											// else
 											// ad_T_Damage (ad_sjump, world, world, ad_imp_damage*ad_vpercent, ad_DAMARMOR);
 										}
@@ -2158,11 +2159,11 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 											                 G->world,
 											                 G->world,
 											                 ad_imp_damage * ad_vpercent,
-											                 G->TRUE_);
+											                 qk::ad_DAMARMOR);
 											// if (ad_sjump.flags & ad_FL_MONSTER) ad_vpercent = ad_vpercent * 0.75;
 										}
 									}
-									if ((float)((int)E (ad_sjump)->flags & (int)G->FL_MONSTER_) != 0.0f)
+									if ((float)((int)E (ad_sjump)->flags & (int)qk::FL_MONSTER) != 0.0f)
 									{
 										ad_vpercent = ad_vpercent * 0.75f;
 									}
@@ -2174,7 +2175,7 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 									// ad_sjump.velocity = ad_sjump.velocity + ad_fvel;
 									Ent (ad_sjump).set (&qfields::velocity, E (ad_sjump)->velocity + ad_fvel);
 									// ad_sjump.flags = ad_sjump.flags - (ad_sjump.flags & ad_FL_ONGROUND);
-									t1 = E (ad_sjump)->flags - (float)((int)E (ad_sjump)->flags & (int)G->FL_ONGROUND_);
+									t1 = E (ad_sjump)->flags - (float)((int)E (ad_sjump)->flags & (int)qk::FL_ONGROUND);
 									Ent (ad_sjump).set (&qfields::flags, t1);
 								}
 								// ad_sjump = ad_sjump.chain;
@@ -2194,7 +2195,7 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 	// setmodel(ad_swave,ad_swave.mdl);
 	bi::setmodel (Ent (ad_swave), E (ad_swave)->mdl);
 	// setsize(ad_swave, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (Ent (ad_swave), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (Ent (ad_swave), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// setorigin(ad_swave, ad_impact);  // on floor, slight up (2 pixels)
 	bi::setorigin (Ent (ad_swave), ad_impact);
 	// ad_swave.solid = ad_SOLID_NOT;  // No interaction with world
@@ -2204,13 +2205,13 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 	// ad_swave.think = ad_ai_shockwave_think;
 	Ent (ad_swave).set (&qfields::think, G->ad_ai_shockwave_think);
 	// ad_swave.nextthink = time + ad_TIME_MINTICK; // High time loop
-	Ent (ad_swave).set (&qfields::nextthink, G->time + G->ad_FADEMODEL_TIME);
+	Ent (ad_swave).set (&qfields::nextthink, G->time + 0.00999999978f);
 	// ad_swave.ltime = ad_swave.nextthink;
 	Ent (ad_swave).set (&qfields::ltime, E (ad_swave)->nextthink);
 	// ad_vpart = 64 + rint(random()*64);
 	ad_vpart = 64.0f + qbi::rint (qbi::random () * 64.0f);
 	// ad_particle_explode(ad_impact, ad_vpart, 0.5, ad_PARTICLE_BURST_FIRE, ad_PARTICLE_BURST_SHOCKWAVE);
-	qc::ad_particle_explode (game::self (), ad_impact, ad_vpart, 0.5f, G->FL_MONSTER_, G->QVR_VRBITS0_MAINHAND_RELOADFLICKING_);
+	qc::ad_particle_explode (game::self (), ad_impact, ad_vpart, 0.5f, qk::ad_PARTICLE_BURST_FIRE, qk::ad_PARTICLE_BURST_SHOCKWAVE);
 	// };
 }
 } // namespace qc

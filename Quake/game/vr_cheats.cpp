@@ -1,6 +1,7 @@
 // vr_cheats.cpp -- the game code of QuakeC's vr_cheats.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -127,9 +128,9 @@ void VR_Cheat_HealthArmor (Ent self)
 	// self.armorvalue = 200;
 	self.set (&qfields::armorvalue, 200.0f);
 	// VR_ItemUtil_EntDelItem(self, IID_ARMOR1);
-	qc::VR_ItemUtil_EntDelItem (self, G->TRUE_);
+	qc::VR_ItemUtil_EntDelItem (self, qk::IID_ARMOR1);
 	// VR_ItemUtil_EntDelItem(self, IID_ARMOR2);
-	qc::VR_ItemUtil_EntDelItem (self, G->VR_ATT_DAGGER_);
+	qc::VR_ItemUtil_EntDelItem (self, qk::IID_ARMOR2);
 	// VR_ItemUtil_EntAddItem(self, IID_ARMOR3);
 	qc::VR_ItemUtil_EntAddItem (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// sprint(self, "Full health and red armour\n");
@@ -160,7 +161,7 @@ void VR_Cheat_Die (float xHow)
 	// self.invincible_finished = 0;
 	game::self ().set (&qfields::invincible_finished, 0.0f);
 	// self.flags = self.flags - (self.flags & FL_GODMODE);
-	t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_GODMODE);
 	game::self ().set (&qfields::flags, t0);
 	// if(xHow == 1)
 	if (xHow == 1.0f)
@@ -247,7 +248,7 @@ void VR_Cheat_AmmoFrame (Ent self)
 	// self.ammo_cells = max(self.ammo_cells, 200);
 	self.set (&qfields::ammo_cells, qbi::max_ (self->ammo_cells, 200.0f));
 	// if(VR_Pack_AmmoAvailable(AID_LAVA_NAILS)) { self.ammo_lava_nails = max(self.ammo_lava_nails, 200); }
-	t0 = qc::VR_Pack_AmmoAvailable (G->AID_LAVA_NAILS_) != 0.0f;
+	t0 = qc::VR_Pack_AmmoAvailable (qk::AID_LAVA_NAILS) != 0.0f;
 	if (QI (t0))
 	{
 		self.set (&qfields::ammo_lava_nails, qbi::max_ (self->ammo_lava_nails, 200.0f));
@@ -255,15 +256,15 @@ void VR_Cheat_AmmoFrame (Ent self)
 	// self.ammo_multi_rockets = max(self.ammo_multi_rockets, 100);
 	self.set (&qfields::ammo_multi_rockets, qbi::max_ (self->ammo_multi_rockets, 100.0f));
 	// if(VR_Pack_AmmoAvailable(AID_PLASMA)) { self.ammo_plasma = max(self.ammo_plasma, 100); }
-	t0 = qc::VR_Pack_AmmoAvailable (G->AID_PLASMA_) != 0.0f;
+	t0 = qc::VR_Pack_AmmoAvailable (qk::AID_PLASMA) != 0.0f;
 	if (QI (t0))
 	{
 		self.set (&qfields::ammo_plasma, qbi::max_ (self->ammo_plasma, 100.0f));
 	}
 	// VR_Cheat_FillClip(cVR_MainHand);
-	qc::VR_Cheat_FillClip (self, G->TRUE_);
+	qc::VR_Cheat_FillClip (self, qk::cVR_MainHand);
 	// VR_Cheat_FillClip(cVR_OffHand);
-	qc::VR_Cheat_FillClip (self, G->cVR_OffHand);
+	qc::VR_Cheat_FillClip (self, qk::cVR_OffHand);
 	// if(self.ammo_shells + self.ammo_nails + self.ammo_rockets + self.ammo_cells != before)
 	t0 = self->ammo_shells + self->ammo_nails;
 	t0 = t0 + self->ammo_rockets;
@@ -291,15 +292,15 @@ float VR_Scene_IsRuntimeProp (Ent e)
 	t0 = QI (QF (t0) || QF (t1));
 	if (t0)
 	{
-		t1 = QI (E (e)->vr_born > G->VR_MELEE_GUN_LAND_);
+		t1 = QI (E (e)->vr_born > qk::VR_SCENE_LOADED);
 	}
 	if (QF (t0) && QF (t1))
 	{
 		// return TRUE; // (a climbable rope the toolgun made: no model, drawn by the engine; vr_ropes.qc)
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(e.vr_born <= VR_SCENE_LOADED || !e.model)
-	t0 = QI (E (e)->vr_born <= G->VR_MELEE_GUN_LAND_);
+	t0 = QI (E (e)->vr_born <= qk::VR_SCENE_LOADED);
 	if (!t0)
 	{
 		t1 = QI (QCPP_SNOT (E (e)->model));
@@ -314,7 +315,7 @@ float VR_Scene_IsRuntimeProp (Ent e)
 	t1 = QI (QF (t0) != 0.0f);
 	if (!t1)
 	{
-		t1 = QI (E (e)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t1 = QI (E (e)->solid == qk::SOLID_BSP);
 	}
 	if (QF (t0) || QF (t1))
 	{
@@ -322,15 +323,15 @@ float VR_Scene_IsRuntimeProp (Ent e)
 		return 0.0f;
 	}
 	// if(e.movetype == MOVETYPE_FLYMISSILE || e.movetype == MOVETYPE_PUSH || e.movetype == MOVETYPE_NOCLIP)
-	t0 = QI (E (e)->movetype == G->QVR_HS_RIGHT_UPPER_HOLSTER_);
+	t0 = QI (E (e)->movetype == qk::MOVETYPE_FLYMISSILE);
 	if (!t0)
 	{
-		t1 = QI (E (e)->movetype == G->AID_PLASMA_);
+		t1 = QI (E (e)->movetype == qk::MOVETYPE_PUSH);
 	}
 	t0 = QI (QF (t0) || QF (t1));
 	if (!t0)
 	{
-		t1 = QI (E (e)->movetype == G->FL_CLIENT_);
+		t1 = QI (E (e)->movetype == qk::MOVETYPE_NOCLIP);
 	}
 	if (QF (t0) || QF (t1))
 	{
@@ -368,13 +369,13 @@ float VR_Scene_IsRuntimeProp (Ent e)
 	if (QF (t0) || QF (t1))
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return e.movetype == MOVETYPE_TOSS || e.movetype == MOVETYPE_BOUNCE;
-	t0 = QI (E (e)->movetype == G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	t0 = QI (E (e)->movetype == qk::MOVETYPE_TOSS);
 	if (!t0)
 	{
-		t1 = QI (E (e)->movetype == G->MOVETYPE_BOUNCE_);
+		t1 = QI (E (e)->movetype == qk::MOVETYPE_BOUNCE);
 	}
 	return QF (t0) || QF (t1);
 }
@@ -387,7 +388,7 @@ float VR_Scene_Kind (Ent e)
 	float t0;
 	int t1 = I (83987); // (read before written on a path: the VM's slot)
 	// if(e.flags & FL_CLIENT)
-	if ((float)((int)E (e)->flags & (int)G->FL_CLIENT_) != 0.0f)
+	if ((float)((int)E (e)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		// return 0;
 		return 0.0f;
@@ -396,7 +397,7 @@ float VR_Scene_Kind (Ent e)
 	if (QCPP_SEQ (E (e)->classname, qstr::vr_burn))
 	{
 		// return VR_SCENE_FIRES;
-		return G->FL_CLIENT_;
+		return qk::VR_SCENE_FIRES;
 	}
 	// if(e.classname == "vr_limb_fountain" || e.classname == "vr_decap_fountain")
 	t0 = QCPP_SEQ (E (e)->classname, qstr::vr_limb_fountain);
@@ -407,7 +408,7 @@ float VR_Scene_Kind (Ent e)
 	if (t0 || QF (t1))
 	{
 		// if((e.owner.flags & FL_MONSTER) && e.owner.health <= 0)
-		t0 = (float)((int)E (E (e)->owner)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (E (e)->owner)->flags & (int)qk::FL_MONSTER);
 		t1 = QI (t0 != 0.0f);
 		if (t1)
 		{
@@ -419,7 +420,7 @@ float VR_Scene_Kind (Ent e)
 			return 3.0f;
 		}
 		// return VR_SCENE_GIBS;
-		return G->TRUE_;
+		return qk::VR_SCENE_GIBS;
 	}
 	// if(e.vr_gib || e.classname == "vr_smallgib" || e.classname == "vr_limb")
 	t0 = E (e)->vr_gib;
@@ -436,10 +437,10 @@ float VR_Scene_Kind (Ent e)
 	if (t0 || QF (t1))
 	{
 		// return VR_SCENE_GIBS;
-		return G->TRUE_;
+		return qk::VR_SCENE_GIBS;
 	}
 	// if((e.flags & FL_MONSTER) && e.health <= 0)
-	t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 	t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
@@ -448,20 +449,20 @@ float VR_Scene_Kind (Ent e)
 	if (t0 && QF (t1))
 	{
 		// return VR_SCENE_CORPSES;
-		return G->VR_ATT_DAGGER_;
+		return qk::VR_SCENE_CORPSES;
 	}
 	// if(e.classname == "bodyque" && e.modelindex)
 	if (QCPP_SEQ (E (e)->classname, qstr::bodyque) && E (e)->modelindex)
 	{
 		// return VR_SCENE_CORPSES;
-		return G->VR_ATT_DAGGER_;
+		return qk::VR_SCENE_CORPSES;
 	}
 	// if(VR_Scene_IsRuntimeProp(e))
 	t0 = qc::VR_Scene_IsRuntimeProp (e) != 0.0f;
 	if (QI (t0))
 	{
 		// return VR_SCENE_PROPS;
-		return G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		return qk::VR_SCENE_PROPS;
 	}
 	// return 0;
 	return 0.0f;
@@ -553,18 +554,18 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 		if (kind != 0.0f)
 		{
 			// if(kind & VR_SCENE_FIRES)        { fires++; }
-			if ((float)((int)kind & (int)G->FL_CLIENT_) != 0.0f)
+			if ((float)((int)kind & (int)qk::VR_SCENE_FIRES) != 0.0f)
 			{
 				fires = fires + 1.0f;
 				// else if((kind & VR_SCENE_CORPSES) && !(kind & VR_SCENE_GIBS)) { corpses++; }
 			}
 			else
 			{
-				t0 = (float)((int)kind & (int)G->VR_ATT_DAGGER_);
+				t0 = (float)((int)kind & (int)qk::VR_SCENE_CORPSES);
 				t1 = t0 != 0.0f;
 				if (QI (t1))
 				{
-					t1 = !(float)((int)kind & (int)G->TRUE_);
+					t1 = !(float)((int)kind & 1);
 				}
 				if (t0 && t1)
 				{
@@ -587,7 +588,7 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 				}
 				else
 				{
-					t0 = (float)((int)kind & (int)G->TRUE_);
+					t0 = (float)((int)kind & (int)qk::VR_SCENE_GIBS);
 					t1 = t0 != 0.0f;
 					if (QI (t1))
 					{
@@ -610,7 +611,7 @@ void VR_Scene_Clean (Ent self, float xWhat, float xCountOnly)
 						}
 						// else if(kind & VR_SCENE_GIBS) { fountains++; }
 					}
-					else if ((float)((int)kind & (int)G->TRUE_) != 0.0f)
+					else if ((float)((int)kind & 1) != 0.0f)
 					{
 						fountains = fountains + 1.0f;
 						// else                             { props++; }

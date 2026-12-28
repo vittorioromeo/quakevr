@@ -11,18 +11,7 @@ struct qgv_vr_portal_ai
 	game::Ent self; // 28
 	int _29[42];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[11];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[5];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[18];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	int _676[2476];
+	int _74[3078];
 	float cvarh_vr_prone_height; // 3152
 };
 

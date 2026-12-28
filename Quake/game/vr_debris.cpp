@@ -325,7 +325,7 @@ void VR_Debris_Precache ()
 	bi::precache_sound (Str::engine (dynamite::stickSound));
 	bi::precache_sound (Str::engine (dynamite::bundleSound));
 	// vr_debris_done = FALSE;
-	G->vr_debris_done = G->cVR_OffHand;
+	G->vr_debris_done = 0.0f;
 	// precache_model("progs/vr_rock1.mdl");
 	bi::precache_model (qstr::progs_vr_rock1_mdl);
 	// precache_model("progs/vr_rock2.mdl");
@@ -504,7 +504,7 @@ void vr_debris_piece (Ent self)
 		return;
 	}
 	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
-	bi::traceline (self->origin + glm::vec3 (0.0f, 0.0f, 1.0f), self->origin - glm::vec3 (0.0f, 0.0f, 128.0f), G->TRUE_, self);
+	bi::traceline (self->origin + glm::vec3 (0.0f, 0.0f, 1.0f), self->origin - glm::vec3 (0.0f, 0.0f, 128.0f), 1.0f, self);
 	// setorigin(self, trace_endpos);
 	bi::setorigin (self, G->trace_endpos);
 	// float kind = debrisplace(self);
@@ -539,7 +539,7 @@ void VR_Debris_Frame ()
 		return;
 	}
 	// vr_debris_done = TRUE;
-	G->vr_debris_done = G->TRUE_;
+	G->vr_debris_done = 1.0f;
 	// if(spawnServerFromSaveFile)
 	if (G->spawnServerFromSaveFile != 0.0f)
 	{

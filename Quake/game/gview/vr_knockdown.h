@@ -18,31 +18,9 @@ struct qgv_vr_knockdown
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[35];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[18];
-	float IID_NAILS_; // 695
-	float IID_ROCKETS_; // 696
-	int _697[40];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[711];
+	int _634[815];
 	float cvarh_sv_gravity; // 1449
 	int _1450[658];
 	float cvarh_vr_corpse_placed_wake; // 2108
@@ -94,11 +72,7 @@ struct qgv_vr_knockdown
 	float cvarh_vr_ragdoll_max; // 3188
 	int _3189[2325];
 	game::Fn SUB_Null; // 5514
-	int _5515[961];
-	float VR_MELEE_WRIST_POMMEL_; // 6476
-	int _6477[7];
-	float VR_MELEE_POMMEL_SWORD_; // 6484
-	int _6485[1633];
+	int _5515[2603];
 	float vr_kd_surprise; // 8118
 	float vr_kd_stagger_recover; // 8119
 	float vr_kd_stagger_sure; // 8120

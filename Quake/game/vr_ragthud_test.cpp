@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
@@ -110,12 +111,12 @@ void VR_RTH_Frame ()
 	if (G->rth_step == 0.0f)
 	{
 		// if(rth_trial >= RTH_TRIALS)
-		if (G->rth_trial >= G->QVR_HS_RIGHT_HIP_HOLSTER_)
+		if (G->rth_trial >= qk::RTH_TRIALS)
 		{
 			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear ();
 			// p.flags = p.flags - (p.flags & FL_NOTARGET);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->VR_HANDGUARD_MAIN_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 			Ent (p).set (&qfields::flags, t0);
 			// cvar_set("vr_knockdown_chance", ftos(rth_keep_chance));
 			bi::cvar_set (qstr::vr_knockdown_chance, Str (QI (bi::ftos (G->rth_keep_chance).bits ())));
@@ -149,7 +150,7 @@ void VR_RTH_Frame ()
 		}
 		bi::localcmd (bi::sprintf (qstr::tune_vr_physsound_living_g_nl, ternary));
 		// p.flags = p.flags | FL_NOTARGET;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->VR_HANDGUARD_MAIN_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		// VR_AGPT_Clear();
@@ -165,7 +166,7 @@ void VR_RTH_Frame ()
 		{
 			ternary_77509 = 128.0f;
 		}
-		at.x = G->HIT_NEAR_ + ternary_77509;
+		at.x = qk::RTH_LIP + ternary_77509;
 		// at_y = 240 + 60 * rth_trial; // (along the ledge)
 		at.y = 240.0f + (60.0f * G->rth_trial);
 		// at_z = RTH_TOP + 24;
@@ -241,11 +242,11 @@ void VR_RTH_Frame ()
 			if (ledge != 0.0f)
 			{
 				// VR_Bash_Hit(g, g.origin, '-1 0 0', QVR_HITKIND_SHOVE, -1, 1, VR_Shove_HandsPush(TRUE));
-				F (OFS_RETURN) = qc::VR_Shove_HandsPush (G->TRUE_);
+				F (OFS_RETURN) = qc::VR_Shove_HandsPush (1.0f);
 				qc::VR_Bash_Hit (Ent (g_),
 				                 E (g_)->origin,
 				                 glm::vec3 (-1.0f, 0.0f, 0.0f),
-				                 G->QVR_HS_RIGHT_SHOULDER_HOLSTER_,
+				                 qk::QVR_HITKIND_SHOVE,
 				                 -1.0f,
 				                 1.0f,
 				                 F (OFS_RETURN));
@@ -253,7 +254,7 @@ void VR_RTH_Frame ()
 			}
 			else
 			{
-				t0 = qc::VR_Knockdown_Try (Ent (g_), glm::vec3 (1.0f, 0.0f, 0.0f), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f);
+				t0 = qc::VR_Knockdown_Try (Ent (g_), glm::vec3 (1.0f, 0.0f, 0.0f), qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f);
 				if (!QI (t0))
 				{
 					// VR_Knockdown_Start(g);
@@ -492,8 +493,8 @@ void VR_RTH_Frame ()
 		bi::sprintf (qstr::off_the_ledge_it_knocked_as, ternary_77531, G->rth_n);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rth_land > 0.0f));
 		// VR_AGT_Check(sprintf("off the ledge: no rattle (%g in a second, at most %g)", rth_burst, RTH_MOST), rth_burst <= RTH_MOST);
-		bi::sprintf (qstr::off_the_ledge_no_rattle_g, G->rth_burst, G->AID_LAVA_NAILS_);
-		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rth_burst <= G->AID_LAVA_NAILS_));
+		bi::sprintf (qstr::off_the_ledge_no_rattle_g, G->rth_burst, qk::RTH_MOST);
+		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rth_burst <= qk::RTH_MOST));
 		// else
 		// VR_AGT_Check(sprintf("the flat knockdown: it knocked (%g)", rth_n), rth_n > 0);
 	}
@@ -502,8 +503,8 @@ void VR_RTH_Frame ()
 		bi::sprintf (qstr::the_flat_knockdown_it_knocked_g, G->rth_n);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rth_n > 0.0f));
 		// VR_AGT_Check(sprintf("the flat knockdown: no rattle (%g in a second, at most %g)", rth_burst, RTH_MOST), rth_burst <= RTH_MOST);
-		bi::sprintf (qstr::the_flat_knockdown_no_rattle_g, G->rth_burst, G->AID_LAVA_NAILS_);
-		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rth_burst <= G->AID_LAVA_NAILS_));
+		bi::sprintf (qstr::the_flat_knockdown_no_rattle_g, G->rth_burst, qk::RTH_MOST);
+		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rth_burst <= qk::RTH_MOST));
 		// float i2 = 0;
 	}
 	i2 = 0.0f;

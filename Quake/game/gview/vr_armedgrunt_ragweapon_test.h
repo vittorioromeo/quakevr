@@ -12,11 +12,7 @@ struct qgv_vr_armedgrunt_ragweapon_test
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	int _617[7];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[928];
+	int _62[1491];
 	float cvarh_vr_agknight; // 1553
 	int _1554[63];
 	float cvarh_vr_agrunt_fall_keep_impact; // 1617

@@ -16,14 +16,7 @@ struct qgv_vr_shock_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[538];
-	float TRUE_; // 617
-	int _618[4];
-	float FL_MONSTER_; // 622
-	int _623[11];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2785];
+	int _79[3342];
 	float cvarh_vr_shock_death_time; // 3421
 	float cvarh_vr_shock_hit_test; // 3422
 	int _3423[1661];

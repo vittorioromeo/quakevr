@@ -18,9 +18,7 @@ struct qgv_vr_bayothrow_test
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[543];
-	float TRUE_; // 617
-	int _618[13636];
+	int _74[14180];
 	game::Ent vr_wpn_dropped; // 14254
 	int _14255[2528];
 	game::Ent vr_et_m; // 16783

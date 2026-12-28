@@ -1,6 +1,7 @@
 // rogue_motd.cpp -- the game code of QuakeC's rogue_motd.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue.h"
 #include "decls/frikbot.h"
 #include "gview/rogue_motd.h"
@@ -80,10 +81,10 @@ void MOTD_ (Ent self)
 			return;
 		}
 		// else if(teamplay == TEAM_CTF)
-		if (G->teamplay == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		if (G->teamplay == qk::TEAM_CTF)
 		{
 			// if(self.steam == TEAM1)
-			if (self->steam == G->AID_LAVA_NAILS_)
+			if (self->steam == qk::TEAM1)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n\nYou are ......... team!\n");
 				qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_2);
@@ -96,10 +97,10 @@ void MOTD_ (Ent self)
 			return;
 		}
 		// else if(teamplay == TEAM_CTF_ONEFLAG)
-		if (G->teamplay == G->AID_LAVA_NAILS_)
+		if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 		{
 			// if(self.steam == TEAM1)
-			if (self->steam == G->AID_LAVA_NAILS_)
+			if (self->steam == qk::TEAM1)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(One Flag Mode)\n\nYou are ......... team!\n");
 				qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_4);
@@ -112,10 +113,10 @@ void MOTD_ (Ent self)
 			return;
 		}
 		// else if(teamplay == TEAM_CTF_ALT)
-		if (G->teamplay == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+		if (G->teamplay == qk::TEAM_CTF_ALT)
 		{
 			// if(self.steam == TEAM1)
-			if (self->steam == G->AID_LAVA_NAILS_)
+			if (self->steam == qk::TEAM1)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are ......... team!\n");
 				qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_6);
@@ -123,7 +124,7 @@ void MOTD_ (Ent self)
 				return;
 			}
 			// else if(self.steam == TEAM2)
-			if (self->steam == G->VR_GRAB_GRENADE_POUCH_)
+			if (self->steam == qk::TEAM2)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are ............ team!\n");
 				qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_7);

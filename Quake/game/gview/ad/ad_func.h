@@ -12,29 +12,9 @@ struct qgv_ad_ad_func
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[9];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[11];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[39];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[7];
-	float IID_ROCKETS_; // 696
-	int _697[5606];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[17589];
+	int _634[23259];
 	game::Str ad_string_null; // 23893
 	int _23894[1];
 	game::Ent ad_activator; // 23895
@@ -43,29 +23,11 @@ struct qgv_ad_ad_func
 	float ad_skill; // 23898
 	int _23899[125];
 	game::Fn ad_SUB_Null; // 24024
-	int _24025[661];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[1];
-	float ad_FADEMODEL_TIME; // 24688
-	int _24689[137];
+	int _24025[801];
 	int ad_MODEL_BROKEN; // 24826
 	int _24827[14];
 	int ad_SOUND_TALK; // 24841
-	int _24842[238];
-	float ad_CT_PARTICLEEMIT; // 25080
-	int _25081[249];
-	float ad_CT_FUNCBOB; // 25330
-	int _25331[2];
-	float ad_CT_FUNCWALL; // 25333
-	float ad_CT_FUNCTOGWALL; // 25334
-	float ad_CT_FUNCILLUSIONARY; // 25335
-	float ad_CT_FUNCLASER; // 25336
-	float ad_CT_FUNCSKILL; // 25337
-	float ad_CT_FUNCCHAOS; // 25338
-	int _25339[7];
-	float ad_CT_FUNCEPISODEGATE; // 25346
-	float ad_CT_FUNCBOSSGATE; // 25347
-	int _25348[144];
+	int _24842[650];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[1895];
 	game::Fn ad_func_bmodelfade_think; // 27388

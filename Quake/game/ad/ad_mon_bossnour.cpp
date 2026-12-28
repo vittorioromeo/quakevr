@@ -1,6 +1,7 @@
 // ad_mon_bossnour.cpp -- the game code of QuakeC's ad/ad_mon_bossnour.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon_bossnour.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -298,7 +299,7 @@ float ad_nour_WaveCheck ()
 		// self.style = ad_NOUR_PHASE3; // Summon mode
 		self.set (&qfields::style, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return ad_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return ad_FALSE;
 	return 0.0f;
@@ -311,7 +312,7 @@ float ad_nour_CheckTether (Ent self)
 	const FnFrame frame (fnum::ad_nour_CheckTether);
 	float ad_currentdist, t0;
 	// if (!(self.spawnflags & ad_MON_NOUR_BOSS)) return ad_FALSE;
-	if (!QI ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_MON_NOUR_BOSS)))
 	{
 		return 0.0f;
 	}
@@ -334,7 +335,7 @@ float ad_nour_CheckTether (Ent self)
 		return 0.0f;
 	}
 	// else return ad_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // ad/ad_mon_bossnour.qc:171
@@ -345,10 +346,10 @@ void ad_NourCheckAttack (Ent self)
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
 	int t0;
 	// if (self.enemy.ad_classtype != ad_CT_ENEMYTARGET) {
-	if (E (self->enemy)->ad_classtype != G->VR_GRENSHOT_KNOCK_MIN_)
+	if (E (self->enemy)->ad_classtype != qk::ad_CT_ENEMYTARGET)
 	{
 		// if (ad_SUB_setupEnemyTarget(self.enemy, self.height, ad_MONAI_ABOVETIMER)) {
-		t0 = QI (qc::ad_SUB_setupEnemyTarget (self, self->enemy, self->height, G->VR_ATT_DAGGER_) != 0.0f);
+		t0 = QI (qc::ad_SUB_setupEnemyTarget (self, self->enemy, self->height, qk::ad_MONAI_ABOVETIMER) != 0.0f);
 		if (t0)
 		{
 			// self.enemy = self.ad_enemytarget;
@@ -357,7 +358,7 @@ void ad_NourCheckAttack (Ent self)
 		}
 		// if (self.ad_enemydist < ad_MONAI_MELEENOUR) {
 	}
-	if (self->ad_enemydist < G->QVR_WPNFLAG_SSG_SPENT_)
+	if (self->ad_enemydist < qk::ad_MONAI_MELEENOUR)
 	{
 		// self.ad_attack_state = ad_AS_MELEE;
 		self.set (&qfields::ad_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -368,7 +369,7 @@ void ad_NourCheckAttack (Ent self)
 	if (G->time > self->ad_attack_finished)
 	{
 		// if (self.ad_enemydist < ad_MONAI_CLOSENOUR || self.ad_attack_chance > random()) {
-		t0 = QI (self->ad_enemydist < G->GH_HOLD_SPEED_);
+		t0 = QI (self->ad_enemydist < qk::ad_MONAI_CLOSENOUR);
 		if (!t0)
 		{
 			t1 = QI (self->ad_attack_chance);
@@ -394,24 +395,24 @@ void ad_NourCheckAttack (Ent self)
 		t0 = QI (QF (t0) + qbi::random ());
 		self.set (&qfields::ad_attack_finished, QF (t0));
 		// self.ad_attack_state = ad_AS_MISSILE;
-		self.set (&qfields::ad_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::ad_attack_state, qk::AS_MISSILE);
 		// return;
 		return;
 	}
 	// if (ad_enemy_range >= ad_RANGE_MID || !ad_enemy_vis) {
-	if ((G->ad_enemy_range >= G->VR_ATT_DAGGER_) || (!G->ad_enemy_vis))
+	if ((G->ad_enemy_range >= qk::RANGE_MID) || (!G->ad_enemy_vis))
 	{
 		// if (self.ad_attack_state != ad_AS_STRAIGHT) self.ad_attack_state = ad_AS_STRAIGHT;
-		if (!(self->ad_attack_state != G->TRUE_))
+		if (!(self->ad_attack_state != qk::AS_STRAIGHT))
 		{
 			return;
 		}
-		self.set (&qfields::ad_attack_state, G->TRUE_);
+		self.set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
 		// };
 		return;
 	}
 	// else self.ad_attack_state = ad_AS_SLIDING;
-	self.set (&qfields::ad_attack_state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_attack_state, qk::AS_SLIDING);
 	// };
 }
 
@@ -422,16 +423,16 @@ void ad_nour_slideframe ()
 	const FnFrame frame (fnum::ad_nour_slideframe);
 	float t0;
 	// if (self.spawnflags & ad_MON_NOUR_BOSS) {
-	if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOUR_BOSS) != 0.0f)
 	{
 		// if (self.style != ad_NOUR_PHASE2) return;
-		if (E (G->self)->style != G->VR_ATT_DAGGER_)
+		if (E (G->self)->style != qk::ad_NOUR_PHASE2)
 		{
 			return;
 		}
 		// if (ad_nour_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
 		F (OFS_RETURN) = qc::ad_nour_WaveCheck ();
-		if (F (OFS_RETURN) == G->TRUE_)
+		if (F (OFS_RETURN) == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -492,16 +493,16 @@ void ad_nour_runframe ()
 	const FnFrame frame (fnum::ad_nour_runframe);
 	float t0;
 	// if (self.spawnflags & ad_MON_NOUR_BOSS) {
-	if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOUR_BOSS) != 0.0f)
 	{
 		// if (self.style != ad_NOUR_PHASE2) return;
-		if (E (G->self)->style != G->VR_ATT_DAGGER_)
+		if (E (G->self)->style != qk::ad_NOUR_PHASE2)
 		{
 			return;
 		}
 		// if (ad_nour_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
 		F (OFS_RETURN) = qc::ad_nour_WaveCheck ();
-		if (F (OFS_RETURN) == G->TRUE_)
+		if (F (OFS_RETURN) == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -568,7 +569,7 @@ void ad_nour_create_attachment (Ent self)
 		// self.ad_attachment.owner = self;
 		self->ad_attachment.set (&qfields::owner, self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
-		self->ad_attachment.set (&qfields::ad_classtype, G->VR_WZ_REACH_);
+		self->ad_attachment.set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
 		// self.ad_attachment.mdl = ad_MODEL_PROJ_NOUR2B;
 		self->ad_attachment.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_NOUR2B));
 		// self.ad_attachment.alpha = 0.85;
@@ -588,7 +589,7 @@ void ad_nour_finish_attachment (Ent self)
 		// setmodel(self.ad_attachment, "");
 		bi::setmodel (self->ad_attachment, qstr::empty);
 		// self.ad_attachment.state = ad_STATE_OFF;
-		self->ad_attachment.set (&qfields::state, G->VR_ATT_DAGGER_);
+		self->ad_attachment.set (&qfields::state, qk::ad_STATE_OFF);
 	}
 	// };
 }
@@ -626,9 +627,9 @@ void ad_nour_spike (Ent self, glm::vec3 ad_offset)
 		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// self.ad_attack_speed = ad_SPEED_NOURSPIKE + (ad_skill * ad_SPEED_NOURSKILL);
-	self.set (&qfields::ad_attack_speed, G->VR_TRAILER_CLEAN_RADIUS_ + (G->ad_skill * G->MAX_CHARMER_DISTANCE_));
+	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_NOURSPIKE + (G->ad_skill * qk::ad_SPEED_NOURSKILL));
 	// ad_ai_face();
 	qc::ad_ai_face (self);
 	// ad_dtarget = ad_SUB_orgEnemyTarget() - self.origin;
@@ -650,7 +651,7 @@ void ad_nour_spike (Ent self, glm::vec3 ad_offset)
 	// ad_dir = normalize(ad_forg - ad_sorg);
 	ad_dir = qbi::normalize (ad_forg - ad_sorg);
 	// ad_launch_projectile (ad_sorg, ad_dir, ad_CT_PROJ_NOUR1, self.ad_attack_speed);
-	qc::ad_launch_projectile (self, ad_sorg, ad_dir, G->ad_CT_PROJ_NOUR1, self->ad_attack_speed);
+	qc::ad_launch_projectile (self, ad_sorg, ad_dir, qk::ad_CT_PROJ_NOUR1, self->ad_attack_speed);
 	// ad_sorg = ad_starget - v_right * ad_offset_x;
 	ad_sorg = ad_starget - (G->v_right * ad_offset.x);
 	// ad_forg = ad_ftarget - v_right * ad_offset_x;
@@ -658,7 +659,7 @@ void ad_nour_spike (Ent self, glm::vec3 ad_offset)
 	// ad_dir = normalize(ad_forg - ad_sorg);
 	ad_dir = qbi::normalize (ad_forg - ad_sorg);
 	// ad_launch_projectile (ad_sorg, ad_dir, ad_CT_PROJ_NOUR1, self.ad_attack_speed);
-	qc::ad_launch_projectile (self, ad_sorg, ad_dir, G->ad_CT_PROJ_NOUR1, self->ad_attack_speed);
+	qc::ad_launch_projectile (self, ad_sorg, ad_dir, qk::ad_CT_PROJ_NOUR1, self->ad_attack_speed);
 	// };
 }
 
@@ -671,7 +672,7 @@ static void ad_nour_atta1_act (Ent self)
 	// self.ad_pain_finished = time + 1;
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
 	// sound (self, ad_CHAN_WEAPON, "nour/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::nour_attack1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::nour_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -694,9 +695,9 @@ void ad_Fire_NourBomb (Ent self, glm::vec3 ad_bombofs)
 		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, ad_CHAN_WEAPON, "nour/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::nour_attack1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::nour_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// ad_ai_face();
 	qc::ad_ai_face (self);
 	// makevectors(self.angles);
@@ -707,10 +708,10 @@ void ad_Fire_NourBomb (Ent self, glm::vec3 ad_bombofs)
 	// ad_torg = ad_SUB_orgEnemyTarget();
 	ad_torg = qc::ad_SUB_orgEnemyTarget (self);
 	// self.ad_attack_speed = ad_SPEED_NOURBOMB;
-	self.set (&qfields::ad_attack_speed, G->VR_TRAILER_CLEAN_RADIUS_);
+	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_NOURBOMB);
 	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, ad_org, ad_torg, self.ad_attack_speed);
 	self.set (&qfields::ad_attack_elev,
-	          qc::ad_SUB_Elevation (self, G->IID_LAVA_NAILGUN_, ad_org, ad_torg, self->ad_attack_speed));
+	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, ad_org, ad_torg, self->ad_attack_speed));
 	// ad_ang = vectoangles(ad_torg - ad_org);
 	ad_ang = bi::vectoangles (ad_torg - ad_org);
 	// ad_ang_x = -self.ad_attack_elev;
@@ -720,9 +721,9 @@ void ad_Fire_NourBomb (Ent self, glm::vec3 ad_bombofs)
 	// ad_dir = v_forward * self.ad_attack_speed;
 	ad_dir = G->v_forward * self->ad_attack_speed;
 	// ad_avel = ad_vecrand(100,200,ad_FALSE);
-	ad_avel = qc::ad_vecrand (100.0f, 200.0f, G->cVR_OffHand);
+	ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
 	// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_NOUR2);
-	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, G->ad_CT_PROJ_NOUR2);
+	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_NOUR2);
 	// };
 }
 
@@ -748,13 +749,13 @@ void ad_Setup_NourBomb (Ent self, glm::vec3 ad_bombofs, float ad_bombframe)
 	if (ad_bombframe == 0.0f)
 	{
 		// self.ad_attachment.state = ad_STATE_ON;
-		self->ad_attachment.set (&qfields::state, G->TRUE_);
+		self->ad_attachment.set (&qfields::state, qk::ad_STATE_ON);
 		// setorigin(self.ad_attachment, self.origin);
 		bi::setorigin (self->ad_attachment, self->origin);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
 		bi::setmodel (self->ad_attachment, E (self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		self->ad_attachment.set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
@@ -762,7 +763,7 @@ void ad_Setup_NourBomb (Ent self, glm::vec3 ad_bombofs, float ad_bombframe)
 		// self.ad_attachment.skin = 0;
 		self->ad_attachment.set (&qfields::skin, 0.0f);
 		// sound (self, ad_CHAN_WEAPON, "nour/attack2.wav", 1, ad_ATTN_NORM);
-		qc::sound (self, G->TRUE_, qstr::nour_attack2_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::nour_attack2_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// ad_ai_face();
 	qc::ad_ai_face (self);
@@ -786,7 +787,7 @@ void ad_Setup_NourBomb (Ent self, glm::vec3 ad_bombofs, float ad_bombframe)
 	t1 = QI (qbi::random () * 10.0f);
 	t1 = QI (10.0f + QF (t1));
 	t2 = QI (0.5f + qbi::random ());
-	qc::ad_particle_explode (self, E (QI (t0))->origin, QF (t1), QF (t2), G->TRUE_, 0.0f);
+	qc::ad_particle_explode (self, E (QI (t0))->origin, QF (t1), QF (t2), qk::ad_PARTICLE_BURST_YELLOW, 0.0f);
 	// };
 }
 
@@ -825,11 +826,11 @@ void ad_Spawn_NourFog (Ent self)
 		self.set (&qfields::noise, qstr::misc_r_tele5_wav);
 		// sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
-	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_TELEPORT);
-	qc::WriteByte (to::everyoneLossy (), G->IID_WETSUIT_);
+	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), self->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -851,11 +852,11 @@ void ad_Fire_NourPlasma (Ent self, glm::vec3 ad_minofs)
 	v0 = self->origin;
 	ad_org = v0 + qc::ad_attack_vector (ad_minofs);
 	// self.pos2 = ad_vecrand(0,50,ad_TRUE);
-	self.set (&qfields::pos2, qc::ad_vecrand (0.0f, 50.0f, G->TRUE_));
+	self.set (&qfields::pos2, qc::ad_vecrand (0.0f, 50.0f, 1.0f));
 	// self.ad_pos3 = normalize(self.pos2);
 	self.set (&qfields::ad_pos3, qbi::normalize (self->pos2));
 	// ad_launch_plasma(ad_org, self.ad_pos3, ad_CT_SUMMONLIGHT, ad_SPEED_REFLECTION);
-	qc::ad_launch_plasma (self, ad_org, self->ad_pos3, G->ad_CT_SUMMONLIGHT, G->VR_TRAILER_CLEAN_RADIUS_);
+	qc::ad_launch_plasma (self, ad_org, self->ad_pos3, qk::ad_CT_SUMMONLIGHT, qk::ad_SPEED_REFLECTION);
 	// };
 }
 
@@ -894,14 +895,14 @@ void ad_Spawn_NourMin (glm::vec3 ad_minofs)
 		// self.aflag = ad_find_minionspace(self.pos1);
 		self.set (&qfields::aflag, qc::ad_find_minionspace (self->pos1));
 		// if (self.aflag == ad_TRUE) {
-		if (self->aflag == G->TRUE_)
+		if (self->aflag == 1.0f)
 		{
 			// if (random() < 0.5)
 			t0 = qbi::random () < 0.5f;
 			if (QI (t0))
 			{
 				// ad_minion_wizard(self.pos1, self.enemy, ad_MON_WIZARD_ABOVE);
-				qc::ad_minion_wizard (self->pos1, self->enemy, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				qc::ad_minion_wizard (self->pos1, self->enemy, qk::ad_MON_WIZARD_ABOVE);
 				// else ad_minion_wizard(self.pos1, self.enemy, 0);
 			}
 			else
@@ -934,13 +935,13 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 	if (ad_minframe == 0.0f)
 	{
 		// self.ad_attachment.state = ad_STATE_ON;
-		self->ad_attachment.set (&qfields::state, G->TRUE_);
+		self->ad_attachment.set (&qfields::state, qk::ad_STATE_ON);
 		// setorigin(self.ad_attachment, self.origin);
 		bi::setorigin (self->ad_attachment, self->origin);
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
 		bi::setmodel (self->ad_attachment, E (self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		self->ad_attachment.set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
@@ -948,7 +949,7 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 		// self.ad_attachment.skin = 1;
 		self->ad_attachment.set (&qfields::skin, 1.0f);
 		// sound (self, ad_CHAN_WEAPON, "nour/attack2.wav", 1, ad_ATTN_NORM);
-		qc::sound (self, G->TRUE_, qstr::nour_attack2_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::nour_attack2_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// makevectors(self.angles);
 	bi::makevectors (self->angles);
@@ -967,7 +968,7 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 	self->ad_attachment.set (&qfields::frame, ad_minframe);
 	// ad_particle_implode(ad_org, 20+random()*20, 75, 75, ad_PARTICLE_BURST_BLUE);
 	t3 = QI (qbi::random () * 20.0f);
-	qc::ad_particle_implode (self, ad_org, 20.0f + QF (t3), 75.0f, 75.0f, G->FL_CLIENT_);
+	qc::ad_particle_implode (self, ad_org, 20.0f + QF (t3), 75.0f, 75.0f, qk::ad_PARTICLE_BURST_BLUE);
 	// self.lip = self.ad_attack_summon;
 	self.set (&qfields::lip, self->ad_attack_summon);
 	// while(self.lip > 0) {
@@ -980,15 +981,15 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 		v0 = E (self->ad_bossminchain)->origin - ad_org;
 		self.set (&qfields::pos1, v0);
 		// self.pos2 = ad_vecrand(0,50,ad_TRUE);
-		self.set (&qfields::pos2, qc::ad_vecrand (0.0f, 50.0f, G->TRUE_));
+		self.set (&qfields::pos2, qc::ad_vecrand (0.0f, 50.0f, 1.0f));
 		// self.ad_pos3 = normalize(self.pos1 + self.pos2);
 		self.set (&qfields::ad_pos3, qbi::normalize (self->pos1 + self->pos2));
 		// traceline(ad_org, ad_org + self.ad_pos3 * 600, ad_FALSE, self);
-		bi::traceline (ad_org, ad_org + (self->ad_pos3 * 600.0f), G->cVR_OffHand, self);
+		bi::traceline (ad_org, ad_org + (self->ad_pos3 * 600.0f), 0.0f, self);
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
-		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING2);
 		// WriteEntity (ad_MSG_BROADCAST, self.ad_bossminchain); WriteByte (ad_MSG_BROADCAST, 0);
 		qc::WriteEntity (to::everyoneLossy (), self->ad_bossminchain);
 		qc::WriteByte (to::everyoneLossy (), 0.0f);
@@ -1012,12 +1013,12 @@ void ad_Setup_NourMin (Ent self, glm::vec3 ad_minofs, float ad_minframe)
 			t3 = QI (qbi::random () < 0.5f);
 			if (t3)
 			{
-				qc::sound (self->ad_bossminchain, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::nour_elec_arch1_wav, 1.0f, G->TRUE_);
+				qc::sound (self->ad_bossminchain, qk::CHAN_BODY, qstr::nour_elec_arch1_wav, 1.0f, qk::ATTN_NORM);
 				// else sound (self.ad_bossminchain, ad_CHAN_BODY, "nour/elec_arch2.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound (self->ad_bossminchain, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::nour_elec_arch2_wav, 1.0f, G->TRUE_);
+				qc::sound (self->ad_bossminchain, qk::CHAN_BODY, qstr::nour_elec_arch2_wav, 1.0f, qk::ATTN_NORM);
 				// self.ad_bossminchain = self.ad_bossminchain.ad_entchain;
 			}
 		}
@@ -1038,15 +1039,15 @@ static void ad_nour_attc1_act (Ent self)
 	// void() ad_nour_attc1 =[ $shotc1, ad_nour_attc2] {ad_ai_face();
 	qc::ad_ai_face (self);
 	// if (!(self.spawnflags & ad_MON_NOUR_BOSS)) { self.think = self.ad_th_run; return; }
-	if (!QI ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_MON_NOUR_BOSS)))
 	{
 		self.set (&qfields::think, self->ad_th_run);
 		return;
 	}
 	// ad_Resist_ChangeType(self, ad_TRUE);
-	qc::ad_Resist_ChangeType (self, G->TRUE_);
+	qc::ad_Resist_ChangeType (self, 1.0f);
 	// self.ad_attack_state = ad_AS_STRAIGHT;
-	self.set (&qfields::ad_attack_state, G->TRUE_);
+	self.set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
 	// self.lip = self.ad_attack_summon;
 	self.set (&qfields::lip, self->ad_attack_summon);
 	// while (self.lip > 0) {
@@ -1064,7 +1065,7 @@ static void ad_nour_attc1_act (Ent self)
 			if (!(self->cnt > 0.0f))
 				break;
 			// self.pos2 = ad_vecrand(self.ad_bossminbase, self.ad_bossminrnd, ad_TRUE);
-			self.set (&qfields::pos2, qc::ad_vecrand (self->ad_bossminbase, self->ad_bossminrnd, G->TRUE_));
+			self.set (&qfields::pos2, qc::ad_vecrand (self->ad_bossminbase, self->ad_bossminrnd, 1.0f));
 			// if (self.pos2_z < self.maxs_z) self.pos2_z = self.maxs_z;
 			if (self->pos2.z < self->maxs.z)
 			{
@@ -1077,7 +1078,7 @@ static void ad_nour_attc1_act (Ent self)
 			// self.cnt = self.cnt - 1;
 			self.set (&qfields::cnt, self->cnt - 1.0f);
 			// if (self.aflag == ad_TRUE) self.cnt = -10;
-			if (!(self->aflag == G->TRUE_))
+			if (!(self->aflag == 1.0f))
 				continue;
 			self.set (&qfields::cnt, -10.0f);
 		}
@@ -1108,9 +1109,9 @@ static void ad_nour_attc23_act (Ent self)
 	// void() ad_nour_attc23 =[ $shotc23, ad_nour_run1] {ad_ai_face();
 	qc::ad_ai_face (self);
 	// ad_Resist_ChangeType(self, ad_FALSE);
-	qc::ad_Resist_ChangeType (self, G->cVR_OffHand);
+	qc::ad_Resist_ChangeType (self, 0.0f);
 	// self.style = ad_NOUR_PHASE2; // Fight mode
-	self.set (&qfields::style, G->VR_ATT_DAGGER_);
+	self.set (&qfields::style, qk::ad_NOUR_PHASE2);
 	// };
 }
 
@@ -1124,11 +1125,11 @@ void ad_nour_pain (Ent, Ent ad_attacker, float ad_damage)
 	// ad_nour_finish_attachment();
 	qc::ad_nour_finish_attachment (game::self ());
 	// if (self.spawnflags & ad_MON_NOUR_BOSS) {
-	if ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOUR_BOSS) != 0.0f)
 	{
 		// if (ad_nour_WaveCheck() == ad_TRUE) {self.ad_th_summon(); return;}
 		F (OFS_RETURN) = qc::ad_nour_WaveCheck ();
-		if (F (OFS_RETURN) == G->TRUE_)
+		if (F (OFS_RETURN) == 1.0f)
 		{
 			QCALLD (E (G->self)->ad_th_summon);
 			return;
@@ -1140,7 +1141,7 @@ void ad_nour_pain (Ent, Ent ad_attacker, float ad_damage)
 	if (E (G->self)->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_pain_sound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_pain_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		t0 = E (G->self)->ad_pain_check == 1.0f;
 		if (!QI (t0))
@@ -1180,9 +1181,9 @@ void ad_nour_explode ()
 	// ad_entity_hide(self);
 	qc::ad_entity_hide (G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION2);
-	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
@@ -1197,12 +1198,12 @@ void ad_nour_explode ()
 	if (E (G->self)->ad_death_dmg > 0.0f)
 	{
 		// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
-		qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, G->FL_CLIENT_);
+		qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, qk::ad_DAMAGEALL);
 	}
 	// ad_SpawnExplosion(ad_EXPLODE_PLASMA_BIG, self.origin, "nour/explode_death.wav");
-	qc::ad_SpawnExplosion (G->IID_HORN_OF_CONJURING_, E (G->self)->origin, qstr::nour_explode_death_wav);
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_PLASMA_BIG, E (G->self)->origin, qstr::nour_explode_death_wav);
 	// self.max_health = ad_MON_GIBEXPLOSION;
-	game::self ().set (&qfields::max_health, G->CONTENT_SLIME_);
+	game::self ().set (&qfields::max_health, qk::ad_MON_GIBEXPLOSION);
 	// ad_ThrowGib(11, 2); // Left Arm
 	qc::ad_ThrowGib (game::self (), 11.0f, 2.0f);
 	// ad_ThrowGib(12, 2); // Right Arm
@@ -1230,7 +1231,7 @@ static void ad_nour_die9_act (Ent)
 	{
 		// ad_particle_implode(self.origin, 20+random()*20, 100, 100, ad_PARTICLE_BURST_BLUE);
 		t0 = qbi::random () * 20.0f;
-		qc::ad_particle_implode (game::self (), E (G->self)->origin, 20.0f + t0, 100.0f, 100.0f, G->FL_CLIENT_);
+		qc::ad_particle_implode (game::self (), E (G->self)->origin, 20.0f + t0, 100.0f, 100.0f, qk::ad_PARTICLE_BURST_BLUE);
 		// else {
 		// ad_SpawnProjectileSmoke(self.origin, 150, 100, 300);
 	}
@@ -1239,7 +1240,7 @@ static void ad_nour_die9_act (Ent)
 		qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 150.0f, 100.0f, 300.0f);
 		// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_BLUE);
 		t0 = qbi::random () * 10.0f;
-		qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + t0, 16.0f, G->FL_CLIENT_);
+		qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + t0, 16.0f, qk::ad_PARTICLE_BURST_BLUE);
 		// if (random() < 0.5) {
 	}
 	t0 = qbi::random () < 0.5f;
@@ -1248,7 +1249,7 @@ static void ad_nour_die9_act (Ent)
 		// self.pos1 = self.origin - '0 0 16';
 		game::self ().set (&qfields::pos1, E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 16.0f));
 		// self.pos2 = ad_vecrand(0,50,ad_TRUE);
-		QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, 50.0f, G->TRUE_));
+		QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, 50.0f, 1.0f));
 		QSETV3 (G->self, fld::pos2, 615013, QV (OFS_RETURN));
 		// self.pos2_z = 25 + random()*25; // Always up!
 		t0 = qbi::random () * 25.0f;
@@ -1257,11 +1258,11 @@ static void ad_nour_die9_act (Ent)
 		QSETV (OFS_RETURN, qbi::normalize (E (G->self)->pos2));
 		QSETV3 (G->self, fld::ad_pos3, 615022, QV (OFS_RETURN));
 		// traceline(self.pos1, self.pos1 + self.ad_pos3 * 600, ad_FALSE, self);
-		bi::traceline (E (G->self)->pos1, E (G->self)->pos1 + (E (G->self)->ad_pos3 * 600.0f), G->cVR_OffHand, G->self);
+		bi::traceline (E (G->self)->pos1, E (G->self)->pos1 + (E (G->self)->ad_pos3 * 600.0f), 0.0f, G->self);
 		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING2);
-		qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING2);
 		// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
 		qc::WriteEntity (to::everyoneLossy (), G->self);
 		qc::WriteByte (to::everyoneLossy (), 0.0f);
@@ -1285,12 +1286,12 @@ static void ad_nour_die9_act (Ent)
 			t0 = qbi::random () < 0.5f;
 			if (QI (t0))
 			{
-				qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::nour_elec_arch1_wav, 1.0f, G->TRUE_);
+				qc::sound (G->self, qk::CHAN_BODY, qstr::nour_elec_arch1_wav, 1.0f, qk::ATTN_NORM);
 				// else sound (self, ad_CHAN_BODY, "nour/elec_arch2.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
-				qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::nour_elec_arch2_wav, 1.0f, G->TRUE_);
+				qc::sound (G->self, qk::CHAN_BODY, qstr::nour_elec_arch2_wav, 1.0f, qk::ATTN_NORM);
 				// if (random() < 0.2) ad_Fire_NourPlasma('0 0 -16');
 			}
 		}
@@ -1305,7 +1306,7 @@ static void ad_nour_die9_act (Ent)
 	// if (self.lip == 26) sound (self, ad_CHAN_AUTO, "nour/implode_death.wav", 1, ad_ATTN_NONE);
 	if (E (G->self)->lip == 26.0f)
 	{
-		qc::sound (G->self, G->cVR_OffHand, qstr::nour_implode_death_wav, 1.0f, G->cVR_OffHand);
+		qc::sound (G->self, qk::CHAN_AUTO, qstr::nour_implode_death_wav, 1.0f, qk::ATTN_NONE);
 	}
 	// if (self.lip == 40) ad_nour_explode();
 	if (E (G->self)->lip == 40.0f)
@@ -1326,7 +1327,7 @@ void ad_nour_die (Ent self)
 	// dprint(")\n");
 	game::dprint (qstr::nour_dying_state, self->style, qstr::hp, self->health, qstr::nl);
 	// self.deadflag = ad_DEAD_DEAD; // Nour bites the dust
-	self.set (&qfields::deadflag, G->VR_ATT_DAGGER_);
+	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	// self.effects = 0;   // Remove effects on death
 	self.set (&qfields::effects, 0.0f);
 	// ad_nour_finish_attachment(); // Remove any attachments
@@ -1334,7 +1335,7 @@ void ad_nour_die (Ent self)
 	// ad_nour_remove_attachment();
 	qc::ad_nour_remove_attachment (self);
 	// sound (self, ad_CHAN_VOICE, "nour/death.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::nour_death_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::nour_death_wav, 1.0f, qk::ATTN_NORM);
 	// self.velocity_x = -200 + 400*random();
 	t0 = QI (400.0f * qbi::random ());
 	QSETF (self, fld::velocity_x, 615134, -200.0f + QF (t0));
@@ -1345,7 +1346,7 @@ void ad_nour_die (Ent self)
 	t0 = QI (100.0f * qbi::random ());
 	QSETF (self, fld::velocity_z, 615144, 100.0f + QF (t0));
 	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
-	t0 = QI (self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_));
+	t0 = QI (self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
 	self.set (&qfields::flags, QF (t0));
 	// ad_nour_die1 ();
 	game::playFrame (G->ad_nour_die1);
@@ -1408,7 +1409,7 @@ float ad_nour_minionsetup (Ent self)
 		return 0.0f;
 	}
 	// else return ad_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // ad/ad_mon_bossnour.qc:881
@@ -1421,7 +1422,7 @@ void ad_nour_spawntether (Ent self)
 	// self.ad_movelast.owner = self;
 	self->ad_movelast.set (&qfields::owner, self);
 	// self.ad_movelast.ad_classtype = ad_CT_TETHERENT;
-	self->ad_movelast.set (&qfields::ad_classtype, G->ad_CT_TETHERENT);
+	self->ad_movelast.set (&qfields::ad_classtype, qk::ad_CT_TETHERENT);
 	// self.ad_movelast.movetype = ad_MOVETYPE_NONE;
 	self->ad_movelast.set (&qfields::movetype, 0.0f);
 	// self.ad_movelast.solid = ad_SOLID_NOT;
@@ -1429,7 +1430,7 @@ void ad_nour_spawntether (Ent self)
 	// self.ad_movelast.origin = self.origin;
 	self->ad_movelast.set (&qfields::origin, self->origin);
 	// setsize (self.ad_movelast, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-	bi::setsize (self->ad_movelast, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+	bi::setsize (self->ad_movelast, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// };
 }
 
@@ -1441,15 +1442,15 @@ void ad_nour_readyframe ()
 	// self.ad_walkframe = 0;    // Reset just in case
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	// self.height = ad_MONAI_ABOVEDIST; // Enemytarget distance above
-	game::self ().set (&qfields::height, G->VR_HANDGUARD_MAIN_);
+	game::self ().set (&qfields::height, qk::ad_MONAI_ABOVEDIST);
 	// self.movetype = ad_MOVETYPE_STEP; // back to regular movement
-	game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.takedamage = ad_DAMAGE_AIM; // Can take damage
-	game::self ().set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.style = ad_NOUR_PHASE2;  // Time to fight!
-	game::self ().set (&qfields::style, G->VR_ATT_DAGGER_);
+	game::self ().set (&qfields::style, qk::ad_NOUR_PHASE2);
 	// ad_Resist_ChangeType(self,ad_FALSE); // restore resistance
-	qc::ad_Resist_ChangeType (G->self, G->cVR_OffHand);
+	qc::ad_Resist_ChangeType (G->self, 0.0f);
 	// if (self.enemy) self.ad_th_run(); // Hunt the player
 	if (E (G->self)->enemy)
 	{
@@ -1474,13 +1475,13 @@ void ad_nour_revealframe ()
 	if (E (G->self)->ad_walkframe == 3.0f)
 	{
 		// sound (self, ad_CHAN_BODY, "nour/reveal.wav", 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, qstr::nour_reveal_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_BODY, qstr::nour_reveal_wav, 1.0f, qk::ATTN_NORM);
 		// else if (self.ad_walkframe == 23)
 	}
 	else if (E (G->self)->ad_walkframe == 23.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_idle_sound, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_idle_sound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_idle_sound.bits ())), 1.0f, qk::ATTN_NORM);
 	}
 	// if (self.ad_movetarget2 != world) {
 	if (E (G->self)->ad_movetarget2 != G->world)
@@ -1543,14 +1544,14 @@ void ad_nour_awake ()
 	const FnFrame frame (fnum::ad_nour_awake);
 	float t0;
 	// if (!(self.spawnflags & ad_MON_NOUR_BOSS)) return;
-	if (!QI ((float)((int)E (G->self)->spawnflags & (int)G->VR_ATT_DAGGER_)))
+	if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOUR_BOSS)))
 	{
 		return;
 	}
 	// self.use = ad_SUB_Null;   // No more triggers
 	game::self ().set (&qfields::use, G->ad_SUB_Null);
 	// self.style = ad_NOUR_PHASE1;  // Bursting intro sequence
-	game::self ().set (&qfields::style, G->TRUE_);
+	game::self ().set (&qfields::style, qk::ad_NOUR_PHASE1);
 	// self.flags = ad_FL_MONSTER | ad_FL_FLY; // Reset flag (no user settings)
 	game::self ().set (&qfields::flags, 33.0f);
 	// self.frame = $idle1; self.skin = self.ad_exactskin;
@@ -1559,7 +1560,7 @@ void ad_nour_awake ()
 	// ad_monster_bbox();     // Setup bounding box
 	qc::ad_monster_bbox (game::self ());
 	// self.ad_noinfighting = ad_TRUE;  // No infighting
-	game::self ().set (&qfields::ad_noinfighting, G->TRUE_);
+	game::self ().set (&qfields::ad_noinfighting, 1.0f);
 	// self.takedamage = ad_DAMAGE_NO; // Still immune to damage
 	game::self ().set (&qfields::takedamage, 0.0f);
 	// self.yaw_speed = 20;   // Average Speed
@@ -1573,17 +1574,17 @@ void ad_nour_awake ()
 	// if (self.ad_tetherrange < 32) self.ad_tetherrange = ad_MONAI_MAXNOUR;
 	if (E (G->self)->ad_tetherrange < 32.0f)
 	{
-		game::self ().set (&qfields::ad_tetherrange, G->ad_MONAI_MAXNOUR);
+		game::self ().set (&qfields::ad_tetherrange, qk::ad_MONAI_MAXNOUR);
 	}
 	// if (self.ad_bossminbase <= 64) self.ad_bossminbase = ad_MONAI_BOSS_SUMDIST;
 	if (E (G->self)->ad_bossminbase <= 64.0f)
 	{
-		game::self ().set (&qfields::ad_bossminbase, G->VR_HANDGUARD_MAIN_);
+		game::self ().set (&qfields::ad_bossminbase, qk::ad_MONAI_BOSS_SUMDIST);
 	}
 	// if (self.ad_bossminrnd <= 64) self.ad_bossminrnd = ad_MONAI_BOSS_SUMRND;
 	if (E (G->self)->ad_bossminrnd <= 64.0f)
 	{
-		game::self ().set (&qfields::ad_bossminrnd, G->VR_HANDGUARD_MAIN_);
+		game::self ().set (&qfields::ad_bossminrnd, qk::ad_MONAI_BOSS_SUMRND);
 	}
 	// if (self.ad_attack_summon > 3) self.ad_attack_summon = 3;
 	if (E (G->self)->ad_attack_summon > 3.0f)
@@ -1597,7 +1598,7 @@ void ad_nour_awake ()
 		// dprint("\b[NOUR]\b Cannot create minion chain!\n");
 		bi::dprint (qstr::cannot_create_minion_chain_nl);
 		// ad_spawn_marker(self.origin+'0 0 32', ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 32.0f), G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 32.0f), 0.0f);
 		// ad_entity_hide(self);
 		qc::ad_entity_hide (G->self);
 		// return;
@@ -1622,7 +1623,7 @@ void ad_nour_awake ()
 		// dprint("\b[NOUR]\b Tether target not found!\n");
 		bi::dprint (qstr::tether_target_not_found_nl);
 		// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (E (G->self)->origin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 		// ad_entity_hide(self);
 		qc::ad_entity_hide (G->self);
 		// return;
@@ -1649,7 +1650,7 @@ void ad_nour_awake ()
 			qc::ad_spawn_tdeath (E (G->self)->origin, G->self);
 		}
 		// if (!(self.spawnflags & ad_MON_SPAWN_NOGFX))
-		if (!QI ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_)))
+		if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_SPAWN_NOGFX)))
 		{
 			// ad_spawn_tfog(self.origin);
 			qc::ad_spawn_tfog (E (G->self)->origin);
@@ -1666,14 +1667,14 @@ void ad_nour_awake ()
 			// dprint("\b[NOUR]\b Missing spawn destination!\n");
 			bi::dprint (qstr::missing_spawn_destination_nl);
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-			qc::ad_spawn_marker (E (G->self)->origin, G->cVR_OffHand);
+			qc::ad_spawn_marker (E (G->self)->origin, qk::ad_SPNMARK_YELLOW);
 			// ad_entity_hide(self);
 			qc::ad_entity_hide (G->self);
 			// return;
 			return;
 		}
 		// if (ad_activator.flags & ad_FL_CLIENT) {
-		if ((float)((int)E (G->ad_activator)->flags & (int)G->FL_CLIENT_) != 0.0f)
+		if ((float)((int)E (G->ad_activator)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
 			// self.goalentity = self.enemy = ad_activator; }
 			game::self ().set (&qfields::enemy, G->ad_activator);
@@ -1688,7 +1689,7 @@ void ad_nour_awake ()
 	}
 	game::self ().set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = ad_MOVETYPE_FLY;    // Alway fly
-	game::self ().set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// setmodel(self, self.mdl);     // Setup model
 	bi::setmodel (G->self, E (G->self)->mdl);
 	// setsize (self, self.ad_bbmins, self.ad_bbmaxs); // Restore BB size
@@ -1702,12 +1703,12 @@ void ad_nour_awake ()
 		// total_monsters = total_monsters + 1;
 		G->total_monsters = G->total_monsters + 1.0f;
 		// ad_update_hud_totals(ad_HUD_MONSTERS);
-		qc::ad_update_hud_totals (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		qc::ad_update_hud_totals (qk::ad_HUD_MONSTERS);
 	}
 	// ad_Resist_Save(self);    // Save for Later
 	qc::ad_Resist_Save (G->self);
 	// ad_Resist_ChangeType(self,ad_TRUE); // resist everything
-	qc::ad_Resist_ChangeType (G->self, G->TRUE_);
+	qc::ad_Resist_ChangeType (G->self, 1.0f);
 	// self.deadflag = ad_DEAD_NO;
 	game::self ().set (&qfields::deadflag, 0.0f);
 	// self.ad_liquidbase = self.ad_liquidcheck = 0;
@@ -1771,7 +1772,7 @@ void ad_monster_nour ()
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -1844,14 +1845,14 @@ void ad_monster_nour ()
 	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
 	self.set (&qfields::movetype, 0.0f);
 	// self.ad_bboxtype = ad_BBOX_WIDE;  // Wraith Body
-	self.set (&qfields::ad_bboxtype, G->AID_PLASMA_);
+	self.set (&qfields::ad_bboxtype, qk::ad_BBOX_WIDE);
 	// if (self.health < 1) self.health = 1200;
 	if (self->health < 1.0f)
 	{
 		self.set (&qfields::health, 1200.0f);
 	}
 	// self.ad_gibhealth = ad_MON_NEVERGIB; // Cannot be gibbed by weapons
-	self.set (&qfields::ad_gibhealth, G->ad_MON_NEVERGIB);
+	self.set (&qfields::ad_gibhealth, qk::ad_MON_NEVERGIB);
 	// self.ad_gibbed = ad_FALSE;   // Starts complete
 	self.set (&qfields::ad_gibbed, 0.0f);
 	// self.ad_pain_flinch = 200;   // Strong Wizard level
@@ -1864,27 +1865,27 @@ void ad_monster_nour ()
 		self.set (&qfields::ad_infightextra, 8.0f);
 	}
 	// self.ad_steptype = ad_FS_FLYING;  // No foot sound
-	self.set (&qfields::ad_steptype, G->MOVETYPE_BOUNCE_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_FLYING);
 	// self.ad_blockudeath = ad_TRUE;  // No player gib sound
-	self.set (&qfields::ad_blockudeath, G->TRUE_);
+	self.set (&qfields::ad_blockudeath, 1.0f);
 	// self.ad_pain_longanim = ad_FALSE;  // No axe advantage
 	self.set (&qfields::ad_pain_longanim, 0.0f);
 	// self.ad_no_liquiddmg = ad_TRUE;  // no slime/lava damage
-	self.set (&qfields::ad_no_liquiddmg, G->TRUE_);
+	self.set (&qfields::ad_no_liquiddmg, 1.0f);
 	// if (self.height < 1) self.height = ad_MONAI_ABOVEDIST; // Custom height
 	if (self->height < 1.0f)
 	{
-		self.set (&qfields::height, G->VR_HANDGUARD_MAIN_);
+		self.set (&qfields::height, qk::ad_MONAI_ABOVEDIST);
 	}
 	// if (self.ad_death_dmg < 1) self.ad_death_dmg = ad_DAMAGE_NOUR;
 	if (self->ad_death_dmg < 1.0f)
 	{
-		self.set (&qfields::ad_death_dmg, G->MG3_BASE_HEALTH_);
+		self.set (&qfields::ad_death_dmg, qk::ad_DAMAGE_NOUR);
 	}
 	// self.ad_poisonous = ad_FALSE;   // Cannot be poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
 	// self.style = ad_NOUR_PHASE0;  // No waves setup
-	self.set (&qfields::style, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+	self.set (&qfields::style, qk::ad_NOUR_PHASE0);
 	// self.ad_deathstring = " was picked apart by the Scragmother\n";
 	self.set (&qfields::ad_deathstring, qstr::was_picked_apart_by_the_scragmother);
 	// if (self.ad_attack_chance <= 0) self.ad_attack_chance = 0;
@@ -1911,7 +1912,7 @@ void ad_monster_nour ()
 	}
 	else
 	{
-		if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::ad_MON_NOUR_BOSS) != 0.0f)
 		{
 			self.set (&qfields::ad_resist_cells, 1.0f);
 			// else self.ad_resist_cells = 0.75;
@@ -1926,9 +1927,9 @@ void ad_monster_nour ()
 		// self.ad_resist_rockets = 0;
 		self.set (&qfields::ad_resist_rockets, 0.0f);
 		// self.ad_reflectlightning = ad_TRUE; // Reflect lightning strikes
-		self.set (&qfields::ad_reflectlightning, G->TRUE_);
+		self.set (&qfields::ad_reflectlightning, 1.0f);
 		// self.ad_reflectplasma = ad_TRUE;  // Reflect plasma projectiles
-		self.set (&qfields::ad_reflectplasma, G->TRUE_);
+		self.set (&qfields::ad_reflectplasma, 1.0f);
 		// self.ad_th_checkattack = ad_NourCheckAttack;
 	}
 	self.set (&qfields::ad_th_checkattack, G->ad_NourCheckAttack);
@@ -1951,27 +1952,27 @@ void ad_monster_nour ()
 	// self.ad_th_die = ad_nour_die;
 	self.set (&qfields::ad_th_die, G->ad_nour_die);
 	// self.ad_classtype = ad_CT_MONNOUR;
-	self.set (&qfields::ad_classtype, G->ad_CT_MONNOUR);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MONNOUR);
 	// self.ad_classgroup = ad_CG_WIZARD;
-	self.set (&qfields::ad_classgroup, G->ad_CG_WIZARD);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_WIZARD);
 	// self.ad_classmove = ad_MON_MOVEFLY;
-	self.set (&qfields::ad_classmove, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEFLY);
 	// if (self.spawnflags & ad_MON_NOUR_BOSS) {
-	if ((float)((int)self->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_NOUR_BOSS) != 0.0f)
 	{
 		// self.health = self.max_health = ad_MEGADEATH;
-		self.set (&qfields::max_health, G->ad_MEGADEATH);
-		self.set (&qfields::health, G->ad_MEGADEATH);
+		self.set (&qfields::max_health, qk::ad_MEGADEATH);
+		self.set (&qfields::health, qk::ad_MEGADEATH);
 		// self.ad_pain_finished = ad_LARGE_TIMER;
-		self.set (&qfields::ad_pain_finished, G->ad_LARGE_TIMER);
+		self.set (&qfields::ad_pain_finished, qk::ad_LARGE_TIMER);
 		// self.takedamage = ad_DAMAGE_NO; // Immune to damage
 		self.set (&qfields::takedamage, 0.0f);
 		// self.flags = ad_FL_MONSTER;  // Reset flag (no user settings)
-		self.set (&qfields::flags, G->FL_MONSTER_);
+		self.set (&qfields::flags, qk::FL_MONSTER);
 		// self.ad_bossflag = ad_TRUE;   // Boss flag (like FL_MONSTER)
-		self.set (&qfields::ad_bossflag, G->TRUE_);
+		self.set (&qfields::ad_bossflag, 1.0f);
 		// self.ad_reflectaxe = ad_TRUE;   // Prevent axe damage
-		self.set (&qfields::ad_reflectaxe, G->TRUE_);
+		self.set (&qfields::ad_reflectaxe, 1.0f);
 		// ad_setup_passivestate_boss(self);
 		qc::ad_setup_passivestate_boss (G->self);
 		// if (self.targetname == "") {
@@ -1980,7 +1981,7 @@ void ad_monster_nour ()
 			// dprint("\b[NOUR]\b Missing targetname name!\n");
 			bi::dprint (qstr::missing_targetname_name_nl);
 			// ad_spawn_marker(self.origin, ad_SPNMARK_YELLOW);
-			qc::ad_spawn_marker (self->origin, G->cVR_OffHand);
+			qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 			// return;
 			return;
 		}
@@ -2028,7 +2029,7 @@ void ad_monster_vermis ()
 	const FnFrame frame (fnum::ad_monster_vermis);
 	const Ent self = game::self ();
 	// self.spawnflags = self.spawnflags | ad_MON_NOUR_BOSS;
-	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_NOUR_BOSS));
 	// self.message = ""; self.ad_message2 = "";
 	self.set (&qfields::message, qstr::empty);
 	self.set (&qfields::ad_message2, qstr::empty);

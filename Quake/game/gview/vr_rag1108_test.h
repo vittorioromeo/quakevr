@@ -14,20 +14,9 @@ struct qgv_vr_rag1108_test
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[598];
-	float QVR_WORNPACK_AT_; // 1234
-	int _1235[1944];
+	int _634[2545];
 	float cvarh_vr_rag1108_test; // 3179
 	int _3180[4];
 	float cvarh_vr_ragdoll_active_getup; // 3184

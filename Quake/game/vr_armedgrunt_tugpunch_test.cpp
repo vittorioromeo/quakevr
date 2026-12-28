@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr_armedgrunt_play.h"
 #include "decls/vr_armedgrunt_pose.h"
@@ -82,9 +83,7 @@ void VR_AGTP_Frame ()
 	// entity g = vr_agt_grunt;
 	g_ = G->vr_agt_grunt.ofs ();
 	// p.flags = p.flags | FL_GODMODE | FL_NOTARGET;
-	Ent (p).set (&qfields::flags,
-	             (float)((int)(float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) |
-	                     (int)G->VR_HANDGUARD_MAIN_));
+	Ent (p).set (&qfields::flags, (float)((int)(float)((int)E (p)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET));
 	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -154,7 +153,7 @@ void VR_AGTP_Frame ()
 		// cvar_set("vr_agrunt_disarm_yank", "1");
 		bi::cvar_set (qstr::vr_agrunt_disarm_yank, qstr::n1);
 		// VR_AG_GrabBy(g, p, cVR_MainHand);
-		qc::VR_AG_GrabBy (Ent (g_), Ent (p), G->TRUE_);
+		qc::VR_AG_GrabBy (Ent (g_), Ent (p), qk::cVR_MainHand);
 		// VR_AGT_Check(sprintf("tugpunch: your main hand holds its gun: tug %g", g.vr_ag_tug_pl == p), g.vr_ag_tug_pl == p);
 		bi::sprintf (qstr::tugpunch_your_main_hand_holds_its, float (E (g_)->vr_ag_tug_pl.ofs () == p));
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (E (g_)->vr_ag_tug_pl.ofs () == p));
@@ -206,7 +205,7 @@ void VR_AGTP_Frame ()
 		bi::sprintf (qstr::tugpunch_no_tug_ik_stretch_before, G->vr_agtp_s0);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->vr_agtp_s0 == 1.0f));
 		// vector ds = weapondrawnpose(g, cVR_MainHand, 39);
-		ds = bi::weapondrawnpose (Ent (g_), G->TRUE_, 39.0f);
+		ds = bi::weapondrawnpose (Ent (g_), qk::cVR_MainHand, 39.0f);
 		// "the held point %.2f units from your hand (%.2f without)", g.vr_agk_tugw, vr_agk_tugs, ds_x, ds_y, ds_z),
 		bi::sprintf (qstr::tugpunch_the_tug_s_arm_stretch, E (g_)->vr_agk_tugw, G->vr_agk_tugs, ds.x, ds.y, ds.z);
 		// g.vr_agk_tugw > 0.99 && ds_x > 1 && ds_y < ds_z);

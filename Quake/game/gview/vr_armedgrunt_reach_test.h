@@ -18,18 +18,7 @@ struct qgv_vr_armedgrunt_reach_test
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[538];
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[14];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[59];
-	float IID_NAILS_; // 695
-	int _696[565];
-	float MOVE_HITMODEL_MELEE_; // 1261
-	int _1262[35349];
+	int _79[36532];
 	game::Str vr_am_name; // 36611
 	int _36612[122];
 	float vr_ag_player_dmg; // 36734

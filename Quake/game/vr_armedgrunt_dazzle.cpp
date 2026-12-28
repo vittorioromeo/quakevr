@@ -141,7 +141,7 @@ float VR_AG_DazzleFrom (Ent g_, Ent pl)
 	// makevectors([0, g.angles_y, 0]);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
 	// if((n * -1) * v_forward < VR_AG_DAZZLE_FACE_COS)
-	if (qdot (n * -1.0f, G->v_forward) < G->VR_AG_DAZZLE_FACE_COS_)
+	if (qdot (n * -1.0f, G->v_forward) < qk::VR_AG_DAZZLE_FACE_COS)
 	{
 		// return 0; // (its back or its side to the lens)
 		return 0.0f;
@@ -160,7 +160,7 @@ float VR_AG_DazzleFrom (Ent g_, Ent pl)
 	}
 	dk = ternary;
 	// VR_Stealth_Line(lens, eye, FALSE, pl);
-	qc::VR_Stealth_Line (lens, eye, G->cVR_OffHand, pl);
+	qc::VR_Stealth_Line (lens, eye, 0.0f, pl);
 	// if(trace_fraction < 1 && trace_ent != g)
 	if ((G->trace_fraction < 1.0f) && (G->trace_ent != g_))
 	{
@@ -546,8 +546,8 @@ glm::vec3 VR_AG_ShieldPole (Ent g_, glm::vec3 face)
 	float r, c;
 	glm::vec3 pole, tw, a, v0, v1;
 	// vector pole = normalize(VR_AG_SHIELD_POLE + VR_AG_DazzleTweak(g, VR_AG_DZT_ELBOW));
-	QSETV (OFS_RETURN, qc::VR_AG_DazzleTweak (g_, G->VR_ATT_DAGGER_));
-	pole = qbi::normalize (G->VR_AG_SHIELD_POLE_ + QV (OFS_RETURN));
+	QSETV (OFS_RETURN, qc::VR_AG_DazzleTweak (g_, qk::VR_AG_DZT_ELBOW));
+	pole = qbi::normalize (qk::VR_AG_SHIELD_POLE + QV (OFS_RETURN));
 	// vector tw = VR_AG_DazzleTweak(g, VR_AG_DZT_TWIST);
 	tw = qc::VR_AG_DazzleTweak (g_, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if(tw_x != 0)
@@ -653,7 +653,7 @@ void VR_AGP_Shield (Ent g_, Ent p)
 			t1 = c == 0.0f;
 			if (!QI (t1))
 			{
-				t2 = E (g_)->vr_ag_act == G->AID_LAVA_NAILS_;
+				t2 = E (g_)->vr_ag_act == qk::VR_AGP_CAST;
 			}
 			t1 = (t1 || t2) || (c == 1.0f && qc::VR_AGP_TwoHanded (p));
 		}
@@ -690,7 +690,7 @@ void VR_AGP_Shield (Ent g_, Ent p)
 	qc::VR_AGP_Body (g_);
 	// vector face = VR_AGP_ShieldAt(g) + VR_AG_DazzleTweak(g, VR_AG_DZT_HAND);
 	v0 = qc::VR_AGP_ShieldAt (g_);
-	face = v0 + qc::VR_AG_DazzleTweak (g_, G->cVR_OffHand);
+	face = v0 + qc::VR_AG_DazzleTweak (g_, qk::VR_AG_DZT_HAND);
 	// vr_agp_shpole = VR_AG_ShieldPole(g, face) * (w * min(1, max(0, cvar_hget(cvarh_vr_agrunt_dazzle_elbow))));
 	v0 = qc::VR_AG_ShieldPole (g_, face);
 	t0 = w * qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_dazzle_elbow)));
@@ -835,7 +835,7 @@ void VR_AGP_Shield (Ent g_, Ent p)
 	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
 	// vr_agp_flags =(vr_agp_flags - (vr_agp_flags & (VR_AGP_TWO | VR_AGP_LEFTWPN))) | VR_AGP_LEFT;
-	G->vr_agp_flags = (float)((int)(G->vr_agp_flags - (float)((int)G->vr_agp_flags & (int)24.0f)) | (int)G->VR_ATT_DAGGER_);
+	G->vr_agp_flags = (float)((int)(G->vr_agp_flags - (float)((int)G->vr_agp_flags & (int)24.0f)) | (int)qk::VR_AGP_LEFT);
 	// vr_agp_wl = 1;
 	G->vr_agp_wl = 1.0f;
 	// vr_agp_vl = VR_Lerp(from, face, w) - vr_am_anchor_at;
@@ -952,7 +952,7 @@ float VR_DazzleStudio_Bayonet (float on)
 	}
 	// vector fits = attachinfo(AD_WeaponModel(p.weapon, p.weaponflags, p.weaponinst), VR_ATT_BAYONET, 0);
 	F (OFS_PARM0) = qc::AD_WeaponModel (E (p)->weapon, E (p)->weaponflags, E (p)->weaponinst).bits ();
-	F (OFS_PARM1) = G->TRUE_;
+	F (OFS_PARM1) = qk::VR_ATT_BAYONET;
 	F (OFS_PARM2) = 0.0f;
 	QCPP_BUILTIN (665523, 3, 126); // attachinfo
 	fits = QV (OFS_RETURN);
@@ -962,7 +962,7 @@ float VR_DazzleStudio_Bayonet (float on)
 		// p.weaponinst.wi_attach = VR_ATT_BAYONET;
 		E (p)->weaponinst.set (&qfields::wi_attach, qk::VR_ATT_BAYONET);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(p.weaponinst.wi_attach == VR_ATT_BAYONET)
 	if (E (E (p)->weaponinst)->wi_attach == qk::VR_ATT_BAYONET)
@@ -1001,7 +1001,7 @@ glm::vec3 VR_DazzleStudio_Held ()
 		t3 = E (E (g_)->vr_ag_prop)->weaponinst.ofs ();
 		if (t3)
 		{
-			t4 = QI (E (E (E (g_)->vr_ag_prop)->weaponinst)->wi_attach == G->TRUE_);
+			t4 = QI (E (E (E (g_)->vr_ag_prop)->weaponinst)->wi_attach == qk::VR_ATT_BAYONET);
 		}
 		if (QF (t3) && QF (t4))
 		{

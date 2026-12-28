@@ -9,23 +9,11 @@ struct qgv_copper_cu_meat
 {
 	int _0[31];
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[6];
-	float FL_ONGROUND_; // 626
-	int _627[11];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[15];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[47068];
+	int _32[47693];
 	game::Str cu_string_null; // 47725
 	int _47726[1];
 	game::Ent cu_damage_attacker; // 47727
-	int _47728[124];
-	glm::vec3 cu_VEC_UP; // 47852
-	int _47855[82];
+	int _47728[209];
 	game::Fn cu_SUB_Null; // 47937
 	game::Fn cu_SUB_Remove; // 47938
 	int _47939[101];

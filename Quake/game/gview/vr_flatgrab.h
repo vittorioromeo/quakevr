@@ -23,16 +23,7 @@ struct qgv_vr_flatgrab
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[53];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[3];
+	int _79[601];
 	game::Str string_null; // 680
 	int _681[1862];
 	float cvarh_vr_flat_grab_carry_dist; // 2543

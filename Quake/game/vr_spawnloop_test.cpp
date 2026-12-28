@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -80,7 +81,7 @@ void VR_SpawnLoopTest_Frame ()
 		if (G->vr_slt_n == 0.0f)
 		{
 			// VR_Test_BeginFlags("spawnloop", VR_TEST_LOUD);
-			qc::VR_Test_BeginFlags (qstr::spawnloop, G->TRUE_);
+			qc::VR_Test_BeginFlags (qstr::spawnloop, qk::VR_TEST_LOUD);
 		}
 		// vr_slt_n++;
 		G->vr_slt_n = G->vr_slt_n + 1.0f;
@@ -100,7 +101,7 @@ void VR_SpawnLoopTest_Frame ()
 			t0 = E (p)->health > 0.0f;
 			if (QI (t0))
 			{
-				t1 = E (p)->deadflag == G->cVR_OffHand;
+				t1 = E (p)->deadflag == qk::DEAD_NO;
 			}
 			if (t0 && t1)
 			{
@@ -113,7 +114,7 @@ void VR_SpawnLoopTest_Frame ()
 		}
 		// }
 		// if(spawned < 2 && vr_slt_n < VR_SLT_GIVEUP)
-		if ((spawned < 2.0f) && (G->vr_slt_n < G->VR_SLT_GIVEUP_))
+		if ((spawned < 2.0f) && (G->vr_slt_n < qk::VR_SLT_GIVEUP))
 		{
 			// if(!vr_slt_bot && vr_slt_n >= 30 && ClientNextAvailable() != -1)
 			t1 = G->vr_slt_n >= 30.0f;
@@ -160,7 +161,7 @@ void VR_SpawnLoopTest_Frame ()
 		}
 		// VR_Test_Check(vr_slt_n < VR_SLT_GIVEUP && alive >= 2, sprintf("two players spawned and alive on %s (%g of %g; the bot "
 		t1 = alive >= 2.0f;
-		t0 = (G->vr_slt_n < G->VR_SLT_GIVEUP_) && t1;
+		t0 = (G->vr_slt_n < qk::VR_SLT_GIVEUP) && t1;
 		// "connected by the test %g; timed out if not)", mapname, alive, spawned, vr_slt_bot));
 		bi::sprintf (qstr::two_players_spawned_and_alive_on, G->mapname, alive, spawned, G->vr_slt_bot);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));

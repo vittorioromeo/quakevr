@@ -41,7 +41,7 @@ float point_visible (Ent self, glm::vec3 spot1, glm::vec3 spot2)
 	QCPP_VM ();
 	const FnFrame frame (fnum::point_visible);
 	// VR_Stealth_Line(spot1, spot2, TRUE, self); // QVR: and grates, fences, glass under the stealth rules (vr_stealth.qc)
-	qc::VR_Stealth_Line (spot1, spot2, G->TRUE_, self);
+	qc::VR_Stealth_Line (spot1, spot2, 1.0f, self);
 	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{
@@ -54,7 +54,7 @@ float point_visible (Ent self, glm::vec3 spot1, glm::vec3 spot2)
 		// visible_distance = vlen(spot2 - spot1);
 		G->visible_distance = qbi::vlen (spot2 - spot1);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -143,7 +143,7 @@ float infront_v (Ent self, glm::vec3 targ)
 	if (dot > 0.400000006f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -160,7 +160,7 @@ float canSee (Ent src, Ent targ)
 	// oself = self;
 	oself = G->self.ofs ();
 	// res = FALSE;
-	res = G->cVR_OffHand;
+	res = 0.0f;
 	// self = src;
 	G->self = src;
 	// if(infront(targ))
@@ -172,7 +172,7 @@ float canSee (Ent src, Ent targ)
 		if (t0)
 		{
 			// res = TRUE;
-			res = G->TRUE_;
+			res = 1.0f;
 		}
 		// self = oself;
 	}

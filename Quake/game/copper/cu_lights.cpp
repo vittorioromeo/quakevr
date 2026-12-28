@@ -1,6 +1,7 @@
 // cu_lights.cpp -- the game code of QuakeC's copper/cu_lights.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/honey.h"
 #include "gview/copper/cu_lights.h"
@@ -213,7 +214,7 @@ void cu_light_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_use);
 	// if (self.spawnflags & cu_START_OFF)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
 		// if (self.message != cu_string_null)
 		if (QI (QCPP_SNE (self->message, G->cu_string_null)))
@@ -229,14 +230,14 @@ void cu_light_use (Ent self)
 			bi::lightstyle (self->style, Str (QI (F (OFS_RETURN))));
 			// self.spawnflags = self.spawnflags - cu_START_OFF;
 		}
-		self.set (&qfields::spawnflags, self->spawnflags - G->TRUE_);
+		self.set (&qfields::spawnflags, self->spawnflags - qk::START_OFF);
 		// }
 		return;
 	}
 	// lightstyle(self.style, cu_light_off);
 	bi::lightstyle (self->style, Str (G->cu_light_off));
 	// self.spawnflags = self.spawnflags | cu_START_OFF;
-	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->TRUE_));
+	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::START_OFF));
 	// }
 }
 
@@ -270,7 +271,7 @@ void cu_bmodel_lightstyle (Ent cu_b, float cu_opacity)
 		cu_b.set (&qfields::cu_alpha2, cu_opacity);
 		// if (cu_b.cu_customflags & cu_CFL_INVLIGHT)
 	}
-	if ((float)((int)E (cu_b)->cu_customflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)E (cu_b)->cu_customflags & (int)qk::cu_CFL_INVLIGHT) != 0.0f)
 	{
 		// cu_opacity = 1 - cu_opacity;
 		cu_opacity = 1.0f - cu_opacity;
@@ -377,7 +378,7 @@ void cu_light_inc_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_light_inc_use);
 	// if (self.spawnflags & cu_START_OFF)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
 		// if (self.cu_cnt == self.count) return;
 		if (self->cu_cnt == self->count)
@@ -452,7 +453,7 @@ void cu_light_oldstyle (Ent self)
 			// self.use = cu_light_inc_use;
 			self.set (&qfields::use, G->cu_light_inc_use);
 			// if (self.spawnflags & cu_START_OFF)
-			if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+			if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 			{
 				// lightstyle(self.style, cu_light_off);
 				bi::lightstyle (self->style, Str (G->cu_light_off));
@@ -472,7 +473,7 @@ void cu_light_oldstyle (Ent self)
 		// self.use = cu_light_use;
 		self.set (&qfields::use, G->cu_light_use);
 		// if (self.spawnflags & cu_START_OFF)
-		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 		{
 			// lightstyle(self.style, cu_light_off);
 			bi::lightstyle (self->style, Str (G->cu_light_off));
@@ -597,7 +598,7 @@ void cu_light_fluoro (Ent self)
 		// self.use = cu_light_use;
 		self.set (&qfields::use, G->cu_light_use);
 		// if (self.spawnflags & cu_START_OFF)
-		if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+		if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 		{
 			// lightstyle(self.style, "a");
 			bi::lightstyle (self->style, qstr::a);
@@ -1003,7 +1004,7 @@ float cu_light_candle_check_bob (Ent self)
 	F (OFS_RETURN) = qc::cu_min (0.100000001f, self->wait / 6.0f);
 	self.set (&qfields::cu_length, F (OFS_RETURN));
 	// self.movetype = cu_MOVETYPE_NOCLIP;
-	self.set (&qfields::movetype, G->FL_CLIENT_);
+	self.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// self.think = cu_light_candle_bob;
 	self.set (&qfields::think, G->cu_light_candle_bob);
 	// self.nextthink = time + 0.1;
@@ -1012,7 +1013,7 @@ float cu_light_candle_check_bob (Ent self)
 	QSETV (OFS_RETURN, qc::cu_func_bobbing_pos (self, (G->time / self->speed) + self->delay));
 	bi::setorigin (self, QV (OFS_RETURN));
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_lights.qc:705
@@ -1064,7 +1065,7 @@ void cu_light_candle_use (Ent self)
 	// cu_light_use();
 	qc::cu_light_use (self);
 	// if (self.spawnflags & cu_START_OFF)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
 		// cu_light_candle_group_off();
 		qc::cu_light_candle_group_off (self);
@@ -1159,7 +1160,7 @@ void cu_light_candle (Ent self)
 		QCPP_STOREP (QI (t1), QI (t0));
 	}
 	// if (self.angles == cu_VEC_ORIGIN)
-	if (qveq (self->angles, G->VEC_ORIGIN_))
+	if (qveq (self->angles, qk::VEC_ORIGIN))
 	{
 		// self.angles_y = floor(fabs((self.origin_x % 17) + (self.origin_y % 23) - self.origin_z) % 10) * 36;
 		F (OFS_RETURN) = qc::mod (self->origin.x, 17.0f);
@@ -1210,7 +1211,7 @@ void cu_light_candle (Ent self)
 			break;
 	}
 	// if (!(self.spawnflags & cu_START_OFF))
-	if (!QI ((float)((int)self->spawnflags & (int)G->TRUE_)))
+	if (!QI ((float)((int)self->spawnflags & (int)qk::START_OFF)))
 	{
 		// self.frame += 1;
 		t1 = QF (QCPP_ADDRESS (self, fld::frame, 808175));

@@ -20,27 +20,14 @@ struct qgv_honey_sknight
 	glm::vec3 v_forward; // 59
 	int _62[3];
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[2];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[8];
-	float FL_FORCEGRABBABLE_; // 632
+	int _68[565];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[56];
-	float QVR_PARTICLE_PRESET_BATTERYSMOKE_; // 690
-	int _691[4414];
+	int _634[4471];
 	game::Fn hknight_die; // 5105
 	int _5106[408];
 	game::Fn SUB_Null; // 5514
 	game::Fn SUB_NullPain; // 5515
-	int _5516[787];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[5634];
+	int _5516[6422];
 	game::Fn flymonster_start; // 11938
 	int _11939[7036];
 	game::Fn hknight_stand1; // 18975

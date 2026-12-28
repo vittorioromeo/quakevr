@@ -25,32 +25,9 @@ struct qgv_vr_melee
 	int _79[14];
 	float vr_player_time_offset; // 93
 	float vr_hand_time_scale; // 94
-	int _95[521];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[10];
+	int _95[538];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[55];
-	float VR_MELEE_JUMP_; // 692
-	int _693[19];
-	float VR_MELEE_RIBS_; // 712
-	int _713[11];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[183];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[352];
-	float MOVE_HITMODEL_MELEE_; // 1261
-	int _1262[1];
-	float HIT_NEAR_; // 1263
-	int _1264[166];
+	int _634[796];
 	float cvarh_developer; // 1430
 	int _1431[655];
 	float cvarh_vr_corpse_gib; // 2086
@@ -83,39 +60,11 @@ struct qgv_vr_melee
 	int _3005[60];
 	game::PrefHandle cvarh_vr_offhandpitch; // 3065
 	game::PrefHandle cvarh_vr_offhandyaw; // 3066
-	int _3067[853];
-	float VR_MELEE_RELOAD_DOWN_; // 3920
-	int _3921[317];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[65];
-	float VR_MELEE_GUN_BUTT_; // 4304
-	int _4305[542];
+	int _3067[1780];
 	float vr_melee_slap; // 4847
 	int _4848[317];
 	float vr_melee_blunt; // 5165
-	int _5166[75];
-	float VR_PARRY_ROCK_; // 5241
-	int _5242[1128];
-	float VR_RAGDOLL_LETGO_SPARE_; // 6370
-	int _6371[99];
-	float VR_MELEE_ARM_; // 6470
-	float VR_BLADE_FROM_AXE_; // 6471
-	float VR_MELEE_GUN_LAND_; // 6472
-	float VR_MELEE_PUNCH_LAND_; // 6473
-	float VR_MELEE_PULLBACK_; // 6474
-	float VR_MELEE_WRIST_SWING_; // 6475
-	float VR_MELEE_WRIST_POMMEL_; // 6476
-	float VR_MELEE_POMMEL_RUN_; // 6477
-	float VR_MELEE_RELOAD_FROM_; // 6478
-	int _6479[3];
-	float VR_MELEE_STRONGEST_; // 6482
-	float VR_MELEE_REARM_TURN_; // 6483
-	float VR_MELEE_POMMEL_SWORD_; // 6484
-	float VR_SLAP_RADIAL_; // 6485
-	int _6486[1];
-	float VR_MELEE_CROWBAR_HOOK_; // 6487
-	float VR_CROWBAR_HOOK_F_; // 6488
-	int _6489[458];
+	int _5166[1781];
 	int mh_hdt[24]; // 6947
 	int _6971[146];
 	float vr_mpt_f[9]; // 7117
@@ -138,10 +87,7 @@ struct qgv_vr_melee
 	float vr_mline_tip; // 7206
 	float vr_mline_gw; // 7207
 	float vr_mline_back; // 7208
-	int _7209[45];
-	float VR_MELEE_STRENGTH_SPEED_; // 7254
-	float VR_MELEE_VEL_SPAN_; // 7255
-	int _7256[14];
+	int _7209[61];
 	glm::vec3 vr_mbody_hit; // 7270
 	glm::vec3 vr_mbody_dmg; // 7273
 	float vr_mclose_blade; // 7276

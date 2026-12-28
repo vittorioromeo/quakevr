@@ -1,6 +1,7 @@
 // vr_armedgrunt_ai.cpp -- the game code of QuakeC's vr_armedgrunt_ai.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/base.h"
 #include "decls/vr.h"
@@ -104,7 +105,7 @@ float VR_AGAI_Accuracy (Ent self)
 	// float() VR_AGAI_Accuracy = { return max(0.05, max(0, cvar_hget(cvarh_vr_agrunt_ai_accuracy)) * VR_AGAI_Skill(0.8, 1.25, 1.5) * VR_Attr_Mult(self, VR_ATTR_ST_ACC
 	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_ai_accuracy));
 	t0 = t0 * qc::VR_AGAI_Skill (0.800000012f, 1.25f, 1.5f);
-	t0 = t0 * qc::VR_Attr_Mult (self, G->VR_ATT_DAGGER_);
+	t0 = t0 * qc::VR_Attr_Mult (self, 2.0f);
 	t0 = qbi::max_ (0.0500000007f, t0);
 	t0 = t0 / qc::VR_AG_DazzleAim (self);
 	return t0;
@@ -119,7 +120,7 @@ float VR_AGAI_Reaction (Ent self)
 	// float() VR_AGAI_Reaction = { return max(0, cvar_hget(cvarh_vr_agrunt_ai_reaction)) * VR_AGAI_Skill(1.3, 0.7, 0) * VR_Attr_Mult(self, VR_ATTR_ST_REACTION); };
 	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_ai_reaction));
 	t0 = t0 * qc::VR_AGAI_Skill (1.29999995f, 0.699999988f, 0.0f);
-	t0 = t0 * qc::VR_Attr_Mult (self, G->TRUE_);
+	t0 = t0 * qc::VR_Attr_Mult (self, qk::VR_ATTR_ST_REACTION);
 	return t0;
 }
 
@@ -144,7 +145,7 @@ float VR_AGAI_FireRate (Ent self)
 	// float() VR_AGAI_FireRate = { return max(0.05, max(0, cvar_hget(cvarh_vr_agrunt_ai_firerate)) * VR_AGAI_Skill(0.9, 1.15, 1.15) * VR_Attr_Mult(self, VR_ATTR_ST_FI
 	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_ai_firerate));
 	t0 = t0 * qc::VR_AGAI_Skill (0.899999976f, 1.14999998f, 1.14999998f);
-	t0 = t0 * qc::VR_Attr_Mult (self, G->cVR_OffHand);
+	t0 = t0 * qc::VR_Attr_Mult (self, 0.0f);
 	return qbi::max_ (0.0500000007f, t0);
 }
 
@@ -156,7 +157,7 @@ float VR_AG_Speed (Ent self)
 	float t0;
 	// float() VR_AG_Speed = { return max(0, cvar_hget(cvarh_vr_agrunt_speed)) * VR_Attr_Mult(self, VR_ATTR_ST_SPEED); }; // (an elite's 1.25x: vr_elite_speed)
 	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_speed));
-	t0 = t0 * qc::VR_Attr_Mult (self, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	t0 = t0 * qc::VR_Attr_Mult (self, qk::VR_ATTR_ST_SPEED);
 	return t0;
 }
 

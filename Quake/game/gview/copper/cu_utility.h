@@ -14,21 +14,7 @@ struct qgv_copper_cu_utility
 	float coop; // 36
 	int _37[41];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[14];
-	float AID_PLASMA_; // 636
-	int _637[6];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	float QVR_VRBITS0_MAINHAND_PRIMARY_; // 646
-	int _647[47078];
+	int _79[47646];
 	game::Str cu_string_null; // 47725
 	int _47726[2];
 	float cu_framecount; // 47728

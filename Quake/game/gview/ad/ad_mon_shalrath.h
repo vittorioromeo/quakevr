@@ -12,38 +12,13 @@ struct qgv_ad_ad_mon_shalrath
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[12];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[2];
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[15];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[6];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	glm::vec3 VEC_HULL2_MAX_; // 666
-	int _669[27];
-	float IID_ROCKETS_; // 696
-	int _697[10372];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[279];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[4846];
-	float VR_WZ_REACH_; // 16196
-	int _16197[7701];
+	int _634[23264];
 	float ad_skill; // 23898
 	int _23899[127];
 	game::Fn ad_SUB_Remove; // 24026
-	int _24027[721];
-	float ad_CG_PROJGRENADES; // 24748
-	int _24749[76];
+	int _24027[798];
 	int ad_MODEL_EMPTY; // 24825
 	int _24826[79];
 	int ad_MODEL_PROJ_SHAL; // 24905
@@ -53,15 +28,7 @@ struct qgv_ad_ad_mon_shalrath
 	int ad_MODEL_PROJ_SBALL; // 24909
 	int ad_MODEL_PROJ_SEGG; // 24910
 	int ad_MODEL_PROJ_SSHELL; // 24911
-	int _24912[182];
-	float ad_CG_SPIDER; // 25094
-	int _25095[23];
-	float ad_CT_MONSHAL; // 25118
-	int _25119[62];
-	float ad_CT_CACHEVORELING; // 25181
-	int _25182[79];
-	float ad_CT_PROJ_SHAL; // 25261
-	int _25262[1356];
+	int _24912[1706];
 	game::Fn ad_ShalCheckAttack; // 26618
 	int _26619[2295];
 	game::Fn ad_shal_stand; // 28914

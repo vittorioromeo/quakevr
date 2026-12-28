@@ -12,14 +12,7 @@ struct qgv_rogue_lightnin
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[585];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[16];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[39];
-	float SVC_TEMPENTITY_; // 675
-	int _676[4838];
+	int _32[5482];
 	game::Fn SUB_Null; // 5514
 	int _5515[15694];
 	game::Fn ltrail_chain; // 21209

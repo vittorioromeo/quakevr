@@ -1,6 +1,7 @@
 // cu_item_powerups.cpp -- the game code of QuakeC's copper/cu_item_powerups.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
 #include "gview/copper/cu_item_powerups.h"
@@ -83,7 +84,7 @@ void cu_powerup_envirosuit (Ent cu_h, float cu_t)
 	// sprint (cu_h, "It's stuffy in this thing ...\n");
 	qc::sprint (cu_h, qstr::it_s_stuffy_in_this_thing);
 	// cu_h.items |= cu_IT_SUIT;
-	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)G->QVR_VRBITS0_OFFHAND_PRIMARY_));
+	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)qk::IT_SUIT));
 	// cu_h.cu_rad_time = 1;
 	cu_h.set (&qfields::cu_rad_time, 1.0f);
 	// cu_h.cu_radsuit_finished = time + cu_t;
@@ -99,7 +100,7 @@ void cu_powerup_invulnerability (Ent cu_h, float cu_t)
 	// sprint (cu_h, "An unholy ward surrounds you ...\n");
 	qc::sprint (cu_h, qstr::an_unholy_ward_surrounds_you_nl);
 	// cu_h.items |= cu_IT_INVULNERABILITY;
-	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_));
+	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)qk::IT_INVULNERABILITY));
 	// cu_h.cu_invincible_time = 1;
 	cu_h.set (&qfields::cu_invincible_time, 1.0f);
 	// cu_h.cu_invincible_finished = time + cu_t;
@@ -115,7 +116,7 @@ void cu_powerup_invisibility (Ent cu_h, float cu_t)
 	// sprint (cu_h, "Others' eyes deceive them, but yours give you away ...\n");
 	qc::sprint (cu_h, qstr::others_eyes_deceive_them_but_yours);
 	// cu_h.items |= cu_IT_INVISIBILITY;
-	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_));
+	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)qk::IT_INVISIBILITY));
 	// cu_h.cu_invisible_time = 1;
 	cu_h.set (&qfields::cu_invisible_time, 1.0f);
 	// cu_h.cu_invisible_finished = time + cu_t;
@@ -133,7 +134,7 @@ void cu_powerup_super_damage (Ent cu_h, float cu_t)
 	// sprint (cu_h, "You begin to channel unstoppable power ...\n");
 	qc::sprint (cu_h, qstr::you_begin_to_channel_unstoppable_power);
 	// cu_h.items |= cu_IT_QUAD;
-	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)G->QVR_VRBITS0_MAINHAND_PRIMARY_));
+	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)qk::IT_QUAD));
 	// cu_h.cu_super_damage_finished = time + cu_t;
 	cu_h.set (&qfields::cu_super_damage_finished, G->time + cu_t);
 	// cu_h.cu_super_time = 1;
@@ -155,7 +156,7 @@ void cu_powerup_touch ()
 		return;
 	}
 	// sound (other, cu_CHAN_POWERUP, self.noise, 1, cu_ATTN_NORM);
-	qc::sound (G->other, G->AID_LAVA_NAILS_, self->noise, 1.0f, G->TRUE_);
+	qc::sound (G->other, qk::cu_CHAN_POWERUP, self->noise, 1.0f, qk::ATTN_NORM);
 	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
 	// other.items = other.items | self.items;
@@ -238,7 +239,7 @@ void cu_item_artifact_invulnerability (Ent self)
 	// self.netname = "Pentagram of Protection";
 	self.set (&qfields::netname, qstr::pentagram_of_protection);
 	// self.items = cu_IT_INVULNERABILITY;
-	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_SECONDARY_);
+	self.set (&qfields::items, qk::IT_INVULNERABILITY);
 	// setsize (self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// if (deathmatch)
@@ -298,7 +299,7 @@ void cu_item_artifact_envirosuit (Ent self)
 	// self.netname = "Biosuit";
 	self.set (&qfields::netname, qstr::biosuit);
 	// self.items = cu_IT_SUIT;
-	self.set (&qfields::items, G->QVR_VRBITS0_OFFHAND_PRIMARY_);
+	self.set (&qfields::items, qk::IT_SUIT);
 	// setsize (self, '-16 -16 -8', '16 16 48');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -8.0f), glm::vec3 (16.0f, 16.0f, 48.0f));
 	// if (deathmatch)
@@ -361,7 +362,7 @@ void cu_item_artifact_invisibility (Ent self)
 	// self.netname = "Ring of Shadows";
 	self.set (&qfields::netname, qstr::ring_of_shadows);
 	// self.items = cu_IT_INVISIBILITY;
-	self.set (&qfields::items, G->QVR_VRBITS0_OFFHAND_SECONDARY_);
+	self.set (&qfields::items, qk::IT_INVISIBILITY);
 	// setsize (self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// if (deathmatch)
@@ -423,7 +424,7 @@ void cu_item_artifact_super_damage (Ent self)
 	// self.noise = "items/damage.wav";
 	self.set (&qfields::noise, qstr::items_damage_wav);
 	// self.items = cu_IT_QUAD;
-	self.set (&qfields::items, G->QVR_VRBITS0_MAINHAND_PRIMARY_);
+	self.set (&qfields::items, qk::IT_QUAD);
 	// setsize (self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
 	// if (deathmatch)

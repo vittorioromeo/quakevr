@@ -20,73 +20,9 @@ struct qgv_ad_ad_mon_bossjudicator
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[3];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[4];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[5];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[12];
-	float IID_PLASMA_GUN_; // 669
-	int _670[2];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[2];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[11];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[3];
-	float VR_MELEE_JUMP_; // 692
-	int _693[3];
-	float IID_ROCKETS_; // 696
-	int _697[3];
-	float IID_LAVA_NAILS_; // 700
-	int _701[3];
-	float IID_ANTIGRAV_; // 704
-	float IID_EARTHQUAKE_; // 705
-	float IID_V_SPHERE_; // 706
-	int _707[30];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[3500];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[933];
-	float VR_SHOVE_FRICTION_; // 5172
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[1129];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[1905];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[1154];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[1704];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[5126];
-	float VR_WZ_REACH_; // 16196
-	int _16197[3554];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[1008];
-	float VR_BUZZ_FLING_; // 20760
-	int _20761[3133];
+	int _634[23260];
 	game::Ent ad_newmis; // 23894
 	int _23895[3];
 	float ad_skill; // 23898
@@ -96,40 +32,17 @@ struct qgv_ad_ad_mon_bossjudicator
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[1];
 	game::Fn ad_SUB_Remove; // 24026
-	int _24027[659];
-	float ad_LARGE_TIMER; // 24686
-	float ad_MEGADEATH; // 24687
-	int _24688[60];
-	float ad_CG_PROJGRENADES; // 24748
-	float ad_CG_OGRE; // 24749
-	int _24750[67];
-	glm::vec3 ad_MONAI_JUDGEIMPACT; // 24817
-	int _24820[3];
-	float ad_CG_DCAPTAIN; // 24823
-	int _24824[26];
+	int _24027[823];
 	int ad_SOUND_RESIST_ROCKET; // 24850
 	int _24851[15];
 	int ad_MODEL_PROJ_RINGSHOCK; // 24866
 	int _24867[13];
 	int ad_MODEL_PROJ_JUDGER; // 24880
-	int _24881[222];
-	float ad_CT_TETHERENT; // 25103
-	int _25104[5];
-	float ad_CT_SUMMONLIGHT; // 25109
-	int _25110[43];
-	float ad_CT_MONJUDGE; // 25153
-	float ad_CT_MONJUSTICE; // 25154
-	int _25155[96];
-	float ad_CT_PROJ_JUDGER; // 25251
-	float ad_CT_PROJ_JUSTICER; // 25252
-	int _25253[1120];
+	int _24881[1492];
 	int ad_GIB_SOUND_METALA; // 26373
 	int _26374[272];
 	game::Fn ad_JusticeCheckAttack; // 26646
-	int _26647[8957];
-	float ad_JUDGESPD_WALK; // 35604
-	float ad_JUSTICESPD_WALK; // 35605
-	int _35606[5];
+	int _26647[8964];
 	game::Fn ad_JudgeCheckAttack; // 35611
 	int _35612[5];
 	game::Fn ad_judge_standframe; // 35617

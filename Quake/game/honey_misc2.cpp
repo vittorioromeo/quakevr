@@ -1,6 +1,7 @@
 // honey_misc2.cpp -- the game code of QuakeC's honey_misc2.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/honey.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -371,7 +372,7 @@ void func_refwall (Ent self)
 	}
 	self.set (&qfields::origin, self->origin - refOrigin);
 	// if(self.spawnflags & REFWALL_NOSOLID)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::REFWALL_NOSOLID) != 0.0f)
 	{
 		// self.movetype = MOVETYPE_NONE;
 		self.set (&qfields::movetype, 0.0f);
@@ -382,9 +383,9 @@ void func_refwall (Ent self)
 	}
 	else
 	{
-		self.set (&qfields::movetype, G->AID_PLASMA_);
+		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 		// self.solid = SOLID_BSP;
-		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::solid, qk::SOLID_BSP);
 		// self.use = func_wall_use;
 	}
 	self.set (&qfields::use, G->func_wall_use);
@@ -430,7 +431,7 @@ glm::vec3 missile_check_aimhelp (Ent client, glm::vec3 morg, glm::vec3 defaultve
 		if (t0 && t1)
 		{
 			// traceline (morg, aimhelp.origin, FALSE, client);
-			bi::traceline (morg, E (aimhelp)->origin, G->cVR_OffHand, client);
+			bi::traceline (morg, E (aimhelp)->origin, 0.0f, client);
 			// if(trace_fraction == 1)
 			if (G->trace_fraction == 1.0f)
 			{
@@ -500,9 +501,9 @@ void PlayerHitPitBottom (Ent self)
 	const FnFrame frame (fnum::PlayerHitPitBottom);
 	float t0;
 	// sound(self, CHAN_VOICE, "player/land2.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_land2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::player_land2_wav, 1.0f, qk::ATTN_NORM);
 	// self.items = self.items - (self.items & IT_INVISIBILITY);
-	t0 = self->items - (float)((int)self->items & (int)G->QVR_VRBITS0_OFFHAND_SECONDARY_);
+	t0 = self->items - (float)((int)self->items & (int)qk::IT_INVISIBILITY);
 	self.set (&qfields::items, t0);
 	// self.invisible_finished = 0;    // don't die as eyes
 	self.set (&qfields::invisible_finished, 0.0f);
@@ -531,7 +532,7 @@ void PlayerHitPitBottom (Ent self)
 	// ClientObituary(self, self.enemy);
 	qc::ClientObituary (self, self, self->enemy);
 	// self.deadflag = DEAD_DEAD;
-	self.set (&qfields::deadflag, G->VR_ATT_DAGGER_);
+	self.set (&qfields::deadflag, qk::DEAD_DEAD);
 	// self.health = -45 - (30*random());
 	t0 = 30.0f * qbi::random ();
 	self.set (&qfields::health, -45.0f - t0);
@@ -549,14 +550,14 @@ void PlayerStartFallInPit (Ent client)
 	const FnFrame frame (fnum::PlayerStartFallInPit);
 	float t0;
 	// if(client.state == STATE_FALLING) return;
-	if (E (client)->state == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (E (client)->state == qk::STATE_FALLING)
 	{
 		return;
 	}
 	// client.state = STATE_FALLING;
-	client.set (&qfields::state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	client.set (&qfields::state, qk::STATE_FALLING);
 	// sound(other, CHAN_VOICE, "ambience/windfly.wav", 1, ATTN_NORM);
-	qc::sound (G->other, G->VR_ATT_DAGGER_, qstr::ambience_windfly_wav, 1.0f, G->TRUE_);
+	qc::sound (G->other, qk::CHAN_VOICE, qstr::ambience_windfly_wav, 1.0f, qk::ATTN_NORM);
 	// centerprint(client, "\nOh no!\n");
 	qc::centerprint (client, qstr::nl_oh_no_nl);
 	// client.weaponmodel="";
@@ -564,12 +565,12 @@ void PlayerStartFallInPit (Ent client)
 	// client.nextthink = -1;
 	client.set (&qfields::nextthink, -1.0f);
 	// client.deadflag = DEAD_DYING;
-	client.set (&qfields::deadflag, G->TRUE_);
+	client.set (&qfields::deadflag, qk::DEAD_DYING);
 	// client.flags = client.flags - (client.flags & FL_ONGROUND);
-	t0 = E (client)->flags - (float)((int)E (client)->flags & (int)G->FL_ONGROUND_);
+	t0 = E (client)->flags - (float)((int)E (client)->flags & (int)qk::FL_ONGROUND);
 	client.set (&qfields::flags, t0);
 	// client.movetype = MOVETYPE_TOSS;
-	client.set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	client.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	// client.enemy = self.owner;
 	client.set (&qfields::enemy, E (G->self)->owner);
 	// oself = self;
@@ -641,7 +642,7 @@ void deathpit_checkplayer_think ()
 	if (depth <= 0.649999976f)
 	{
 		// if(self.enemy.flags & FL_GODMODE) {
-		if ((float)((int)E (self->enemy)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+		if ((float)((int)E (self->enemy)->flags & (int)qk::FL_GODMODE) != 0.0f)
 		{
 			// o = self.enemy.origin;
 			o = E (self->enemy)->origin;
@@ -840,7 +841,7 @@ void deathpit_touch ()
 		return;
 	}
 	// }else if(other.flags & FL_MONSTER){
-	if ((float)((int)E (G->other)->flags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		// if(other.trigger_field) return;
 		if (E (G->other)->trigger_field)
@@ -940,7 +941,7 @@ void door_temp_trigger_check ()
 	// oself = self;
 	oself = G->self.ofs ();
 	// if(self.state == DTT_STATE_CLOSED)
-	if (E (G->self)->state == G->cVR_OffHand)
+	if (E (G->self)->state == qk::DTT_STATE_CLOSED)
 	{
 		// return;
 		return;
@@ -952,16 +953,16 @@ void door_temp_trigger_check ()
 	// if(activator.health <= 0) player_inside = FALSE;
 	if (E (G->activator)->health <= 0.0f)
 	{
-		player_inside = G->cVR_OffHand;
+		player_inside = 0.0f;
 	}
 	// if(player_inside){
 	if (player_inside != 0.0f)
 	{
 		// if(self.state == DTT_STATE_ENTERED){
-		if (E (G->self)->state == G->TRUE_)
+		if (E (G->self)->state == qk::DTT_STATE_ENTERED)
 		{
 			// self.state = DTT_STATE_OPENING;
-			game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
+			game::self ().set (&qfields::state, qk::DTT_STATE_OPENING);
 			// self = self.owner;
 			G->self = E (G->self)->owner;
 			// if(self.message != "")
@@ -970,7 +971,7 @@ void door_temp_trigger_check ()
 				// centerprint(activator, self.message);
 				qc::centerprint (G->activator, Str (QI (E (G->self)->message.bits ())));
 				// sound(activator, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-				qc::sound (G->activator, G->VR_ATT_DAGGER_, qstr::misc_talk_wav, 1.0f, G->TRUE_);
+				qc::sound (G->activator, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
 			}
 			// door_do(door_go_up);
 			qc::door_do (G->door_go_up);
@@ -978,10 +979,10 @@ void door_temp_trigger_check ()
 		}
 		else
 		{
-			if (E (G->self)->state == G->VR_ATT_DAGGER_)
+			if (E (G->self)->state == qk::DTT_STATE_OPENING)
 			{
 				// if(self.owner.state == STATE_TOP){ // Hit the top
-				if (!(E (E (G->self)->owner)->state == G->cVR_OffHand))
+				if (!(E (E (G->self)->owner)->state == qk::STATE_TOP))
 					goto s396791;
 				// SUB_Remove(); //Bye bye
 				qc::SUB_Remove (game::self ());
@@ -992,7 +993,7 @@ void door_temp_trigger_check ()
 			if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 			{
 				// self.state = DTT_STATE_OPENING;
-				game::self ().set (&qfields::state, G->VR_ATT_DAGGER_);
+				game::self ().set (&qfields::state, qk::DTT_STATE_OPENING);
 				// self = self.owner;
 				G->self = E (G->self)->owner;
 				// door_do(door_go_up);
@@ -1004,7 +1005,7 @@ void door_temp_trigger_check ()
 	}
 	else
 	{
-		if (E (G->self)->state == G->TRUE_)
+		if (E (G->self)->state == qk::DTT_STATE_ENTERED)
 		{
 			// self.state = DTT_STATE_CLOSED;
 			game::self ().set (&qfields::state, 0.0f);
@@ -1012,7 +1013,7 @@ void door_temp_trigger_check ()
 			return;
 		}
 		// }else if(self.state == DTT_STATE_OPENING){
-		if (E (G->self)->state == G->VR_ATT_DAGGER_)
+		if (E (G->self)->state == qk::DTT_STATE_OPENING)
 		{
 			// self.state = DTT_STATE_CLOSING;
 			game::self ().set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1025,7 +1026,7 @@ void door_temp_trigger_check ()
 		else if (E (G->self)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_)
 		{
 			// if(self.owner.state == STATE_BOTTOM){ // Hit the bottom
-			if (E (E (G->self)->owner)->state == G->TRUE_)
+			if (E (E (G->self)->owner)->state == qk::STATE_BOTTOM)
 			{
 				// self.state = DTT_STATE_CLOSED;
 				game::self ().set (&qfields::state, 0.0f);
@@ -1048,7 +1049,7 @@ void door_temp_trigger_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::door_temp_trigger_touch);
 	// if(self.state != DTT_STATE_CLOSED) //Already started opening it
-	if (E (G->self)->state != G->cVR_OffHand)
+	if (E (G->self)->state != qk::DTT_STATE_CLOSED)
 	{
 		// return;
 		return;
@@ -1060,7 +1061,7 @@ void door_temp_trigger_touch ()
 		return;
 	}
 	// self.state = DTT_STATE_ENTERED;
-	game::self ().set (&qfields::state, G->TRUE_);
+	game::self ().set (&qfields::state, qk::DTT_STATE_ENTERED);
 	// self.think = door_temp_trigger_check;
 	game::self ().set (&qfields::think, G->door_temp_trigger_check);
 	// self.enemy = other; // Activator
@@ -1159,9 +1160,9 @@ void func_door_temp (Ent self)
 		qc::SetMovedir (self);
 	}
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
 	// setmodel(self, self.model);
@@ -1169,9 +1170,9 @@ void func_door_temp (Ent self)
 	// self.classname = "door_temp";
 	self.set (&qfields::classname, qstr::door_temp);
 	// self.spawnflags = self.spawnflags & DOOR_START_OPEN; //Clear all but this one
-	self.set (&qfields::spawnflags, (float)((int)self->spawnflags & (int)G->TRUE_));
+	self.set (&qfields::spawnflags, (float)((int)self->spawnflags & (int)qk::DOOR_START_OPEN));
 	// self.spawnflags = self.spawnflags | DOOR_TRIGGER_ON_END; //Add this one
-	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::DOOR_TRIGGER_ON_END));
 	// self.blocked = door_blocked;
 	self.set (&qfields::blocked, G->door_blocked);
 	// if(!self.speed)
@@ -1218,7 +1219,7 @@ void func_door_temp (Ent self)
 		self.set (&qfields::pos2, self->pos1 + self->pos2);
 		// if(self.spawnflags & DOOR_START_OPEN)
 	}
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::DOOR_START_OPEN) != 0.0f)
 	{
 		// setorigin(self, self.pos2);
 		bi::setorigin (self, self->pos2);
@@ -1228,7 +1229,7 @@ void func_door_temp (Ent self)
 		self.set (&qfields::pos1, self->origin);
 	}
 	// self.state = STATE_BOTTOM;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// self.think = LinkDoors;
 	self.set (&qfields::think, G->LinkDoors);
 	// self.nextthink = self.ltime + 0.1;
@@ -1282,13 +1283,13 @@ void hublevel_touch ()
 		G->nextmap = qstr::h_end;
 		// }else if(serverflags & LEVEL_1){
 	}
-	else if ((float)((int)G->serverflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	else if ((float)((int)G->serverflags & (int)qk::LEVEL_1) != 0.0f)
 	{
 		// nextmap = "h_hub1";
 		G->nextmap = qstr::h_hub1;
 		// }else if(serverflags & LEVEL_2){
 	}
-	else if ((float)((int)G->serverflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	else if ((float)((int)G->serverflags & (int)qk::LEVEL_2) != 0.0f)
 	{
 		// nextmap = "h_hub2";
 		G->nextmap = qstr::h_hub2;
@@ -1489,7 +1490,7 @@ void ghost_touch ()
 	// centerprint(other, self.message);
 	qc::centerprint (G->other, Str (QI (E (G->self)->message.bits ())));
 	// sound(other, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
-	qc::sound (G->other, G->VR_ATT_DAGGER_, qstr::misc_talk_wav, 1.0f, G->TRUE_);
+	qc::sound (G->other, qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
 	// }
 }
 
@@ -1544,9 +1545,9 @@ void ghost (Ent self)
 	// self.angles = '0 0 0';
 	QSETV3 (self, fld::angles_x, 397210, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.movetype = MOVETYPE_NOCLIP;
-	self.set (&qfields::movetype, G->FL_CLIENT_);
+	self.set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// self.solid = SOLID_TRIGGER;
-	self.set (&qfields::solid, G->TRUE_);
+	self.set (&qfields::solid, qk::SOLID_TRIGGER);
 	// self.touch = ghost_touch;
 	self.set (&qfields::touch, G->ghost_touch);
 	// self.takedamage = DAMAGE_NO;
@@ -1582,9 +1583,9 @@ void func_pump_use (Ent self)
 	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
 	// sound(self, CHAN_VOICE, self.noise3, 0.8, 1.8);
-	qc::sound (self, G->VR_ATT_DAGGER_, self->noise3, 0.800000012f, 1.79999995f);
+	qc::sound (self, qk::CHAN_VOICE, self->noise3, 0.800000012f, 1.79999995f);
 	// sound(self, CHAN_WEAPON, "misc/null.wav", 0.8, 1.8);
-	qc::sound (self, G->TRUE_, qstr::misc_null_wav, 0.800000012f, 1.79999995f);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::misc_null_wav, 0.800000012f, 1.79999995f);
 	// }
 }
 
@@ -1636,13 +1637,13 @@ void func_pump_think (Ent self)
 		if (self->state != 0.0f)
 		{
 			// sound(self, CHAN_VOICE, self.noise1, 0.6, 1.8);
-			qc::sound (self, G->VR_ATT_DAGGER_, self->noise1, 0.600000024f, 1.79999995f);
+			qc::sound (self, qk::CHAN_VOICE, self->noise1, 0.600000024f, 1.79999995f);
 			// }else{
 			// sound(self, CHAN_WEAPON, self.noise2, 0.6 , 1.8);
 		}
 		else
 		{
-			qc::sound (self, G->TRUE_, self->noise2, 0.600000024f, 1.79999995f);
+			qc::sound (self, qk::CHAN_WEAPON, self->noise2, 0.600000024f, 1.79999995f);
 			// self.nextthink = self.ltime + 0.05;
 		}
 	}
@@ -1658,9 +1659,9 @@ void func_pump (Ent self)
 	// self.angles = '0 0 0';
 	QSETV3 (self, fld::angles_x, 397335, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// self.movetype = MOVETYPE_PUSH;    // so it doesn't get pushed by anything
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.solid = SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// self.think = func_pump_think;
 	self.set (&qfields::think, G->func_pump_think);
 	// self.blocked = func_pump_blocked;

@@ -9,16 +9,7 @@ struct qgv_vr_armedgrunt_posecat_test
 {
 	int _0[30];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	int _617[1];
-	float VR_ATT_DAGGER_; // 618
-	int _619[53];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[36110];
-	float VR_AG_CODE_WIDOWMAKER_; // 36783
-	float VR_AG_CODE_PLASMAGUN_; // 36784
-	int _36785[325];
+	int _31[37079];
 	glm::vec3 vr_agk_rp; // 37110
 	int _37113[9163];
 	game::Ent vr_agpc_g; // 46276

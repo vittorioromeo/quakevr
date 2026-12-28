@@ -23,39 +23,9 @@ struct qgv_ad_ad_subs_soc
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[2];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	float FL_ONGROUND_; // 626
-	int _627[1];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[5];
-	float IID_WETSUIT_; // 639
-	int _640[8];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	float CONTENT_SOLID_; // 649
-	int _650[3];
-	float CONTENT_SKY_; // 653
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[15];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[3];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[8685];
-	float VR_WALLTORCH_KNOCK_SPEED_; // 9362
-	int _9363[1];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[14528];
+	int _634[23259];
 	game::Str ad_string_null; // 23893
 	int _23894[1];
 	game::Ent ad_activator; // 23895
@@ -78,23 +48,10 @@ struct qgv_ad_ad_subs_soc
 	float ad_ext_dpsurf; // 24067
 	int _24068[16];
 	float ad_map_gravity; // 24084
-	int _24085[601];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[1];
-	float ad_FADEMODEL_TIME; // 24688
-	int _24689[63];
-	glm::vec3 ad_ELEV_VIEW_OFS; // 24752
-	glm::vec3 ad_ELEV_SPID_OFS; // 24755
-	int _24758[68];
+	int _24085[741];
 	int ad_MODEL_BROKEN; // 24826
 	int _24827[1];
 	int ad_MODEL_CORNER1; // 24828
-	int _24829[270];
-	float ad_CG_ZOMBIE; // 25099
-	int _25100[20];
-	float ad_CT_MONBOGLORD; // 25120
-	int _25121[34];
-	float ad_CT_MONSPIDER; // 25155
 };
 
 #endif

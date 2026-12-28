@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/vr.h"
 #include "gview/vr_armedgrunt_muzzle_test.h"
@@ -81,13 +82,13 @@ float VR_AGMZ_Case (float c)
 	{
 		if (c >= 17.0f)
 		{
-			ternary_77501 = G->VR_ATT_DAGGER_;
+			ternary_77501 = qk::VR_AM_KNIGHT;
 		}
 		else
 		{
 			if (c >= 10.0f)
 			{
-				ternary_77502 = G->TRUE_;
+				ternary_77502 = qk::VR_AM_ENFORCER;
 			}
 			else
 			{
@@ -329,7 +330,7 @@ void VR_AGMZ_Frame ()
 	// entity pl = vr_agt_player;
 	pl = G->vr_agt_player.ofs ();
 	// pl.flags = pl.flags | FL_GODMODE;
-	Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (pl).set (&qfields::flags, (float)((int)E (pl)->flags | (int)qk::FL_GODMODE));
 	// float c = vr_agt_index;
 	c = G->vr_agt_index;
 	// entity g = vr_agt_grunt;
@@ -343,14 +344,14 @@ void VR_AGMZ_Frame ()
 	}
 	else
 	{
-		if (G->vr_agmz_kind == G->VR_ATT_DAGGER_)
+		if (G->vr_agmz_kind == qk::VR_AM_KNIGHT)
 		{
 			ternary_77505 = qstr::knight.id ();
 			// : vr_agmz_kind == VR_AM_ENFORCER ? "enforcer" : "grunt";
 		}
 		else
 		{
-			if (G->vr_agmz_kind == G->TRUE_)
+			if (G->vr_agmz_kind == qk::VR_AM_ENFORCER)
 			{
 				ternary_77506 = qstr::enforcer.id ();
 			}
@@ -376,14 +377,14 @@ void VR_AGMZ_Frame ()
 	}
 	name = bi::sprintf (qstr::s_two_s_s, kn, t1, ternary_77508).id ();
 	// if(c >= VR_AGMZ_N)
-	if (c >= G->MGP_POISE_)
+	if (c >= qk::VR_AGMZ_N)
 	{
 		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons ();
 		// cvar_set("vr_agrunt_test_kind", "0");
 		bi::cvar_set (qstr::vr_agrunt_test_kind, qstr::n0);
 		// pl.flags = pl.flags - (pl.flags & FL_GODMODE);
-		t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		t0 = E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_GODMODE);
 		Ent (pl).set (&qfields::flags, t0);
 		// cvar_set("vr_agrunt_shotdisarm", ftos(vr_agmz_keep_sd));
 		bi::cvar_set (qstr::vr_agrunt_shotdisarm, Str (QI (bi::ftos (G->vr_agmz_keep_sd).bits ())));
@@ -517,10 +518,10 @@ void VR_AGMZ_Frame ()
 		bi::sprintf (qstr::barrel_s_drawn_off_its_pose, name, G->vr_agmz_restR, G->vr_agmz_restL, aR, aL);
 		// max(aR, vr_agmz_restR) <= VR_AGMZ_BARREL && max(aL, vr_agmz_restL) <= VR_AGMZ_BARREL);
 		t0 = F (OFS_RETURN);
-		t1 = QI (qbi::max_ (aR, G->vr_agmz_restR) <= G->IID_EMPATHY_SHIELDS_);
+		t1 = QI (qbi::max_ (aR, G->vr_agmz_restR) <= qk::VR_AGMZ_BARREL);
 		if (t1)
 		{
-			t2 = qbi::max_ (aL, G->vr_agmz_restL) <= G->IID_EMPATHY_SHIELDS_;
+			t2 = qbi::max_ (aL, G->vr_agmz_restL) <= qk::VR_AGMZ_BARREL;
 		}
 		t1 = QI (QF (t1) && t2);
 		qc::VR_AGT_Check (Str (QI (t0)), QF (t1));

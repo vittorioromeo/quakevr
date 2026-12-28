@@ -20,15 +20,7 @@ struct qgv_vr_projhit_test
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[538];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
 	int _634[807];
 	float cvarh_scratch1; // 1441
@@ -44,15 +36,7 @@ struct qgv_vr_projhit_test
 	game::Fn monster_army; // 19737
 	int _19738[4156];
 	game::Ent ad_newmis; // 23894
-	int _23895[1249];
-	float ad_CT_MONARMYPLASMA; // 25144
-	int _25145[58];
-	float ad_CT_PROJ_NG; // 25203
-	int _25204[16];
-	float ad_CT_PROJ_LASER; // 25220
-	int _25221[2];
-	float ad_CT_PROJ_BOLT1; // 25223
-	int _25224[10831];
+	int _23895[12160];
 	game::Fn VR_ADGun_PlasmaTouch; // 36055
 	int _36056[1];
 	game::Fn VR_ADGun_BoltTouch; // 36057

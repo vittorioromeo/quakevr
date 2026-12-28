@@ -14,17 +14,7 @@ struct qgv_vr_flipgate_test
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[15];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[7867];
+	int _68[8438];
 	float vr_revgrip_flips; // 8506
 	float vr_revgrip_refused; // 8507
 	int _8508[8269];

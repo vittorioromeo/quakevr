@@ -1,6 +1,7 @@
 // vr_mg_particles.cpp -- the game code of QuakeC's vr_mg_particles.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/weapons.h"
 #include "gview/vr_mg_particles.h"
@@ -311,7 +312,7 @@ void particle_tele_fountain (Ent self)
 		self.set (&qfields::velocity, glm::vec3 (1.0f, 1.0f, 6.0f));
 	}
 	// if (self.spawnflags & START_OFF)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
 		// self.use = MG_particle_tele_fountain_use;
 		self.set (&qfields::use, G->MG_particle_tele_fountain_use);

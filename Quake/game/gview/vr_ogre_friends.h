@@ -10,11 +10,7 @@ struct qgv_vr_ogre_friends
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[2449];
+	int _32[3036];
 	float cvarh_vr_ogre_friendly_care; // 3068
 	float cvarh_vr_ogre_friendly_giveup; // 3069
 	float cvarh_vr_ogre_friendly_spread; // 3070

@@ -1,6 +1,7 @@
 // ad_mon_gaunt.cpp -- the game code of QuakeC's ad/ad_mon_gaunt.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon_gaunt.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -208,7 +209,7 @@ void ad_gauntwings (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_gauntwings);
 	// { sound(self, ad_CHAN_ITEM, "gaunt/wings1.wav", 1, ad_ATTN_IDLE); };
-	qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::gaunt_wings1_wav, 1.0f, G->VR_ATT_DAGGER_);
+	qc::sound (self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, qstr::gaunt_wings1_wav, 1.0f, qk::ATTN_IDLE);
 }
 
 // ad/ad_mon_gaunt.qc:56
@@ -224,7 +225,7 @@ void ad_gaunt_create_attachment (Ent self)
 		// self.ad_attachment.owner = self;
 		self->ad_attachment.set (&qfields::owner, self);
 		// self.ad_attachment.ad_classtype = ad_CT_ATTACHMENT;
-		self->ad_attachment.set (&qfields::ad_classtype, G->VR_WZ_REACH_);
+		self->ad_attachment.set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
 		// self.ad_attachment.mdl = self.ad_weaponglow;
 		self->ad_attachment.set (&qfields::mdl, self->ad_weaponglow);
 		// if (self.ad_poisonous) self.ad_attachment.skin = 1;
@@ -247,7 +248,7 @@ void ad_gaunt_finish_attachment (Ent self)
 		// setmodel(self.ad_attachment, "");
 		bi::setmodel (self->ad_attachment, qstr::empty);
 		// self.ad_attachment.state = ad_STATE_OFF;
-		self->ad_attachment.set (&qfields::state, G->VR_ATT_DAGGER_);
+		self->ad_attachment.set (&qfields::state, qk::ad_STATE_OFF);
 	}
 	// };
 }
@@ -287,7 +288,7 @@ void ad_gaunt_update_attachment (Ent self, float ad_elecframe)
 	if (ad_elecframe == 0.0f)
 	{
 		// self.ad_attachment.state = ad_STATE_ON;
-		self->ad_attachment.set (&qfields::state, G->TRUE_);
+		self->ad_attachment.set (&qfields::state, qk::ad_STATE_ON);
 		// self.ad_pain_finished = time + 1.2;  //don't go into pain whilst firing
 		self.set (&qfields::ad_pain_finished, G->time + 1.20000005f);
 		// setorigin(self.ad_attachment, self.origin);
@@ -295,13 +296,13 @@ void ad_gaunt_update_attachment (Ent self, float ad_elecframe)
 		// setmodel(self.ad_attachment, self.ad_attachment.mdl);
 		bi::setmodel (self->ad_attachment, E (self->ad_attachment)->mdl);
 		// setsize (self.ad_attachment, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
-		bi::setsize (self->ad_attachment, G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// self.ad_attachment.movetype = ad_MOVETYPE_NONE;
 		self->ad_attachment.set (&qfields::movetype, 0.0f);
 		// self.ad_attachment.solid = ad_SOLID_NOT;
 		self->ad_attachment.set (&qfields::solid, 0.0f);
 		// sound (self, ad_CHAN_WEAPON, "gaunt/plasma_start.wav", 1, ad_ATTN_NORM);
-		qc::sound (self, G->TRUE_, qstr::gaunt_plasma_start_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::gaunt_plasma_start_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// ad_ai_face();     // Turn towards enemy
 	qc::ad_ai_face (self);
@@ -351,15 +352,15 @@ void ad_gaunt_plasma (Ent self)
 	float t0;
 	glm::vec3 ad_org, ad_dir, v0;
 	// if (VR_AimCone_Wait(ad_gaunt_plasma, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_gaunt_plasma, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->ad_gaunt_plasma, qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
 	}
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, ad_CHAN_WEAPON, "gaunt/plasma_fire.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::gaunt_plasma_fire_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::gaunt_plasma_fire_wav, 1.0f, qk::ATTN_NORM);
 	// makevectors (self.angles);
 	bi::makevectors (self->angles);
 	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
@@ -369,9 +370,9 @@ void ad_gaunt_plasma (Ent self)
 	QSETV (OFS_RETURN, qc::ad_SUB_orgEnemyTarget (self));
 	ad_dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
 	// self.ad_attack_speed = ad_SPEED_GAUNTBOLT + (ad_skill * ad_SPEED_GAUNTSKILL);
-	self.set (&qfields::ad_attack_speed, G->VR_SHOVE_FRICTION_ + (G->ad_skill * G->MIN_CHARMER_DISTANCE_));
+	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_GAUNTBOLT + (G->ad_skill * qk::ad_SPEED_GAUNTSKILL));
 	// ad_launch_plasma(ad_org, ad_dir, ad_CT_MONGAUNT, self.ad_attack_speed);
-	qc::ad_launch_plasma (self, ad_org, ad_dir, G->ad_CT_MONGAUNT, self->ad_attack_speed);
+	qc::ad_launch_plasma (self, ad_org, ad_dir, qk::ad_CT_MONGAUNT, self->ad_attack_speed);
 	// };
 }
 
@@ -382,7 +383,7 @@ static void ad_gaunt_fire10_act (Ent self)
 	// void() ad_gaunt_fire10 = [ $attack10, ad_gaunt_fire11 ] {ad_ai_face();
 	qc::ad_ai_face (self);
 	// if (ad_skill > ad_SKILL_NORMAL) ad_gaunt_plasma();
-	if (G->ad_skill > G->TRUE_)
+	if (G->ad_skill > qk::ad_SKILL_NORMAL)
 	{
 		qc::ad_gaunt_plasma (self);
 	}
@@ -402,12 +403,12 @@ void ad_gaunt_wakeup (Ent self)
 		return;
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_GAUNT_PERCH);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_GAUNT_PERCH);
 	self.set (&qfields::spawnflags, t0);
 	// self.ad_spawnstatue = ad_FALSE;  // No longer stationary
 	self.set (&qfields::ad_spawnstatue, 0.0f);
 	// self.takedamage = ad_DAMAGE_AIM;  // Can receive damage
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.use = ad_SUB_Null;    // no re-trigger
 	self.set (&qfields::use, G->ad_SUB_Null);
 	// self.ad_th_stand = ad_gaunt_idle1;
@@ -419,9 +420,9 @@ void ad_gaunt_wakeup (Ent self)
 	// self.ad_th_missile = ad_gaunt_fire1;
 	self.set (&qfields::ad_th_missile, G->ad_gaunt_fire1);
 	// self.flags = self.flags | ad_FL_FLY;
-	self.set (&qfields::flags, (float)((int)self->flags | (int)G->TRUE_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_FLY));
 	// self.movetype = ad_MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// self.ad_pain_finished = time + 1.5;  // No pain
 	self.set (&qfields::ad_pain_finished, G->time + 1.5f);
 	// self.ad_attack_finished = 1.5 + random(); // No skill adjustment
@@ -438,7 +439,7 @@ static void ad_gaunt_minwake_act (Ent self)
 	QCPP_VM ();
 	// void() ad_gaunt_minwake =[ $hover1, ad_gaunt_run1 ] {
 	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
-	if (bi::pointcontents (self->origin) == G->CONTENT_SOLID_)
+	if (bi::pointcontents (self->origin) == qk::CONTENT_SOLID)
 	{
 		// self.health = self.ad_gibhealth;
 		self.set (&qfields::health, self->ad_gibhealth);
@@ -450,7 +451,7 @@ static void ad_gaunt_minwake_act (Ent self)
 	// ad_monster_sightsound();
 	qc::ad_monster_sightsound (self);
 	// ad_FoundHuntTarget(ad_TRUE);
-	qc::ad_FoundHuntTarget (self, G->TRUE_);
+	qc::ad_FoundHuntTarget (self, 1.0f);
 	// self.ad_th_stand = ad_gaunt_idle1;
 	self.set (&qfields::ad_th_stand, G->ad_gaunt_idle1);
 	// self.ad_th_walk = ad_gaunt_walk1;
@@ -468,7 +469,7 @@ void ad_gaunt_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_gaunt_pain);
 	// if (self.spawnflags & ad_MON_GARGOYLE_PERCH) ad_gaunt_wakeup();
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GARGOYLE_PERCH) != 0.0f)
 	{
 		qc::ad_gaunt_wakeup (self);
 		// };
@@ -485,7 +486,7 @@ void ad_gaunt_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		if (self->ad_pain_check == 1.0f || self->ad_pain_check == 2.0f)
 		{
@@ -511,20 +512,20 @@ void ad_gaunt_die ()
 	float t0;
 	glm::vec3 v0;
 	// if (self.spawnflags & ad_MON_GAUNT_PERCH) self.ad_gibondeath = ad_TRUE;
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GAUNT_PERCH) != 0.0f)
 	{
-		game::self ().set (&qfields::ad_gibondeath, G->TRUE_);
+		game::self ().set (&qfields::ad_gibondeath, 1.0f);
 	}
 	// sound (self, ad_CHAN_ITEM, ad_SOUND_EMPTY, 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, G->TRUE_);
+	qc::sound (G->self, G->QVR_HS_LEFT_SHOULDER_HOLSTER_, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// if (self.ad_attachment) {
 	if (E (G->self)->ad_attachment)
 	{
 		// if (self.ad_attachment.state == ad_STATE_ON) {
-		if (E (E (G->self)->ad_attachment)->state == G->TRUE_)
+		if (E (E (G->self)->ad_attachment)->state == qk::ad_STATE_ON)
 		{
 			// self.ad_gibondeath = ad_TRUE;
-			game::self ().set (&qfields::ad_gibondeath, G->TRUE_);
+			game::self ().set (&qfields::ad_gibondeath, 1.0f);
 			// ad_SpawnProjectileSmoke(self.origin, 200, 50, 150);
 			qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 200.0f, 50.0f, 150.0f);
 			// ad_SpawnProjectileSmoke(self.origin, 200, 50, 150);
@@ -532,17 +533,17 @@ void ad_gaunt_die ()
 			// if (self.ad_poisonous) self.lip = ad_PARTICLE_BURST_GREEN;
 			if (E (G->self)->ad_poisonous != 0.0f)
 			{
-				game::self ().set (&qfields::lip, G->VR_ATT_DAGGER_);
+				game::self ().set (&qfields::lip, qk::ad_PARTICLE_BURST_GREEN);
 				// else self.lip = ad_PARTICLE_BURST_BLUE;
 			}
 			else
 			{
-				game::self ().set (&qfields::lip, G->FL_CLIENT_);
+				game::self ().set (&qfields::lip, qk::ad_PARTICLE_BURST_BLUE);
 				// ad_particle_explode(self.origin-'0 0 16', 50+random()*50, 2, self.lip, ad_PARTICLE_BURST_UPWARD);
 			}
 			v0 = E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 16.0f);
 			t0 = qbi::random () * 50.0f;
-			qc::ad_particle_explode (game::self (), v0, 50.0f + t0, 2.0f, E (G->self)->lip, G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_);
+			qc::ad_particle_explode (game::self (), v0, 50.0f + t0, 2.0f, E (G->self)->lip, qk::ad_PARTICLE_BURST_UPWARD);
 			// makevectors(self.angles);
 			bi::makevectors (E (G->self)->angles);
 			// self.oldorigin = self.origin + v_forward*8;
@@ -550,12 +551,12 @@ void ad_gaunt_die ()
 			// if (self.ad_poisonous) self.lip = ad_EXPLODE_POISON_BIG;
 			if (E (G->self)->ad_poisonous != 0.0f)
 			{
-				game::self ().set (&qfields::lip, G->SVC_TEMPENTITY_);
+				game::self ().set (&qfields::lip, qk::ad_EXPLODE_POISON_BIG);
 				// else self.lip = ad_EXPLODE_PLASMA_BIG;
 			}
 			else
 			{
-				game::self ().set (&qfields::lip, G->IID_HORN_OF_CONJURING_);
+				game::self ().set (&qfields::lip, qk::ad_EXPLODE_PLASMA_BIG);
 				// ad_SpawnExplosion(self.lip, self.oldorigin, ad_SOUND_REXP3);
 			}
 			qc::ad_SpawnExplosion (E (G->self)->lip, E (G->self)->oldorigin, Str (G->ad_SOUND_REXP3));
@@ -569,11 +570,11 @@ void ad_gaunt_die ()
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// self.flags = ad_FL_MONSTER;    // reset all flag conditions
-		game::self ().set (&qfields::flags, G->FL_MONSTER_);
+		game::self ().set (&qfields::flags, qk::FL_MONSTER);
 		// self.movetype = ad_MOVETYPE_TOSS;   // Affected by gravity
-		game::self ().set (&qfields::movetype, G->QVR_HS_RIGHT_HIP_HOLSTER_);
+		game::self ().set (&qfields::movetype, qk::MOVETYPE_TOSS);
 		// self.velocity_x = -200 + 400*random();
 		t0 = 400.0f * qbi::random ();
 		QSETF (G->self, fld::velocity_x, 568959, -200.0f + t0);
@@ -605,7 +606,7 @@ void ad_monster_gaunt ()
 	const Ent self = game::self ();
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -659,12 +660,12 @@ void ad_monster_gaunt ()
 		// ad_precache_poisongibs();   // precache gibs
 		qc::ad_precache_poisongibs ();
 		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
-		self.set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
+		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// precache_model (ad_MODEL_PROJ_GAPLASMAGRN);
 		bi::precache_model (Str (G->ad_MODEL_PROJ_GAPLASMAGRN));
 	}
 	// if (self.ad_classtype != ad_CT_CACHEGAUNT) ad_setup_gaunt();
-	if (self->ad_classtype != G->ad_CT_CACHEGAUNT)
+	if (self->ad_classtype != qk::ad_CT_CACHEGAUNT)
 	{
 		qc::ad_setup_gaunt ();
 	}
@@ -678,9 +679,9 @@ void ad_monster_judgeminion ()
 	const FnFrame frame (fnum::ad_monster_judgeminion);
 	const Ent self = game::self ();
 	// self.ad_classtype = ad_CT_CACHEGAUNT;
-	self.set (&qfields::ad_classtype, G->ad_CT_CACHEGAUNT);
+	self.set (&qfields::ad_classtype, qk::ad_CT_CACHEGAUNT);
 	// self.ad_poisonous = ad_TRUE; // Cache poison stuff (just in case)
-	self.set (&qfields::ad_poisonous, G->TRUE_);
+	self.set (&qfields::ad_poisonous, 1.0f);
 	// ad_monster_gaunt();
 	qc::ad_monster_gaunt ();
 	// };
@@ -699,7 +700,7 @@ void ad_setup_gaunt ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, G->AID_LAVA_NAILS_);
+		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_TALL);
 	}
 	// if (self.health < 1) self.health = 120;
 	if (self->health < 1.0f)
@@ -713,11 +714,11 @@ void ad_setup_gaunt ()
 	// self.ad_pain_flinch = 70;    // High pain threshold
 	self.set (&qfields::ad_pain_flinch, 70.0f);
 	// self.ad_blockudeath = ad_TRUE;   // no humanoid death sound
-	self.set (&qfields::ad_blockudeath, G->TRUE_);
+	self.set (&qfields::ad_blockudeath, 1.0f);
 	// if (self.height < 1) self.height = ad_MONAI_ABOVEDIST; // Custom height
 	if (self->height < 1.0f)
 	{
-		self.set (&qfields::height, G->VR_HANDGUARD_MAIN_);
+		self.set (&qfields::height, qk::ad_MONAI_ABOVEDIST);
 	}
 	// self.ad_attack_offset = '8 0 -4';  // Plasma start location
 	self.set (&qfields::ad_attack_offset, glm::vec3 (8.0f, 0.0f, -4.0f));
@@ -736,7 +737,7 @@ void ad_setup_gaunt ()
 	// self.ad_th_die = ad_gaunt_die;
 	self.set (&qfields::ad_th_die, G->ad_gaunt_die);
 	// if (self.spawnflags & ad_MON_GAUNT_PERCH) {
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GAUNT_PERCH) != 0.0f)
 	{
 		// self.ad_th_stand = self.ad_th_walk = ad_gaunt_perch1;
 		self.set (&qfields::ad_th_walk, G->ad_gaunt_perch1);
@@ -746,7 +747,7 @@ void ad_setup_gaunt ()
 		self.set (&qfields::ad_th_run, G->ad_gaunt_wakeup);
 		// else if (self.ad_classtype == ad_CT_MINIONGAUNT) {
 	}
-	else if (self->ad_classtype == G->ad_CT_MINIONGAUNT)
+	else if (self->ad_classtype == qk::ad_CT_MINIONGAUNT)
 	{
 		// self.ad_th_stand = self.ad_th_walk = ad_gaunt_minwake;
 		self.set (&qfields::ad_th_walk, G->ad_gaunt_minwake);
@@ -770,15 +771,15 @@ void ad_setup_gaunt ()
 	}
 	if (!QI (self->ad_classtype))
 	{
-		self.set (&qfields::ad_classtype, G->ad_CT_MONGAUNT);
+		self.set (&qfields::ad_classtype, qk::ad_CT_MONGAUNT);
 	}
 	// if (!self.ad_classgroup) self.ad_classgroup = ad_CG_WIZARD;
 	if (!QI (self->ad_classgroup))
 	{
-		self.set (&qfields::ad_classgroup, G->ad_CG_WIZARD);
+		self.set (&qfields::ad_classgroup, qk::ad_CG_WIZARD);
 	}
 	// self.ad_classmove = ad_MON_MOVEFLY;
-	self.set (&qfields::ad_classmove, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEFLY);
 	// ad_monster_start();
 	qc::ad_monster_start ();
 	// };
@@ -814,29 +815,29 @@ void ad_minion_gaunt (glm::vec3 ad_minion_org, Ent ad_minion_targ, float ad_mini
 	// ad_minion.ad_gibondeath = 1;     // Always gib on death
 	Ent (ad_minion).set (&qfields::ad_gibondeath, 1.0f);
 	// ad_minion.ad_classtype = ad_CT_MINIONGAUNT;  // Special minion class
-	Ent (ad_minion).set (&qfields::ad_classtype, G->ad_CT_MINIONGAUNT);
+	Ent (ad_minion).set (&qfields::ad_classtype, qk::ad_CT_MINIONGAUNT);
 	// ad_minion.enemy = ad_minion_targ;    // Target to attack
 	Ent (ad_minion).set (&qfields::enemy, ad_minion_targ);
 	// ad_minion.spawnflags = ad_minion_sflag;  // Spawnflags
 	Ent (ad_minion).set (&qfields::spawnflags, ad_minion_sflag);
 	// ad_minion.ad_classgroup = ad_CG_DCAPTAIN;  // Don't turn on master
-	Ent (ad_minion).set (&qfields::ad_classgroup, G->ad_CG_DCAPTAIN);
+	Ent (ad_minion).set (&qfields::ad_classgroup, qk::ad_CG_DCAPTAIN);
 	// ad_minion.ad_minion_active = ad_TRUE;   // Minion flag
-	Ent (ad_minion).set (&qfields::ad_minion_active, G->TRUE_);
+	Ent (ad_minion).set (&qfields::ad_minion_active, 1.0f);
 	// ad_minion.ad_bodyfadeaway = ad_TRUE;    // Get rid of body
-	Ent (ad_minion).set (&qfields::ad_bodyfadeaway, G->TRUE_);
+	Ent (ad_minion).set (&qfields::ad_bodyfadeaway, 1.0f);
 	// if (ad_gibpoison && self.ad_poisonous == ad_TRUE) {
 	t0 = G->ad_gibpoison != 0.0f;
 	if (QI (t0))
 	{
-		t0 = self->ad_poisonous == G->TRUE_;
+		t0 = self->ad_poisonous == 1.0f;
 	}
 	if (G->ad_gibpoison && t0)
 	{
 		// ad_minion.ad_poisonous = self.ad_poisonous; // carry over from host spawner
 		Ent (ad_minion).set (&qfields::ad_poisonous, self->ad_poisonous);
 		// ad_minion.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
-		Ent (ad_minion).set (&qfields::ad_gibtype, G->MOVETYPE_BOUNCE_);
+		Ent (ad_minion).set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 	}
 	// ad_minion.mdl = "progs/mon_gaunt.mdl";
 	Ent (ad_minion).set (&qfields::mdl, qstr::progs_mon_gaunt_mdl);
@@ -875,9 +876,9 @@ void ad_monster_polyp ()
 		self.set (&qfields::health, 200.0f);
 	}
 	// self.ad_poisonous = ad_TRUE;   // Green elec/projectile
-	self.set (&qfields::ad_poisonous, G->TRUE_);
+	self.set (&qfields::ad_poisonous, 1.0f);
 	// self.ad_no_liquiddmg = ad_TRUE;  // no slime/lava damage
-	self.set (&qfields::ad_no_liquiddmg, G->TRUE_);
+	self.set (&qfields::ad_no_liquiddmg, 1.0f);
 	// ad_monster_gaunt();
 	qc::ad_monster_gaunt ();
 	// }
@@ -1001,7 +1002,7 @@ static constexpr game::Frame frames_ad_mon_gaunt[] = {
 	{fnum::ad_gaunt_wakeup6, 21, fnum::ad_gaunt_wakeup7, [] (Ent self) { qc::ad_gauntwings (self); qc::ad_ai_forward (self, 4.0f); }}, // $launch6
 	{fnum::ad_gaunt_wakeup7, 22, fnum::ad_gaunt_wakeup8, [] (Ent self) { qc::ad_ai_forward (self, 4.0f); }}, // $launch7
 	// Setup goals and warn other monsters
-	{fnum::ad_gaunt_wakeup8, 23, fnum::ad_gaunt_run1, [] (Ent self) { QCPP_VM (); qc::ad_FoundHuntTarget (self, G->TRUE_); }}, // $launch8
+	{fnum::ad_gaunt_wakeup8, 23, fnum::ad_gaunt_run1, [] (Ent self) { qc::ad_FoundHuntTarget (self, 1.0f); }}, // $launch8
 
 	// ad/ad_mon_gaunt.qc:291
 	{fnum::ad_gaunt_minwake, 24, fnum::ad_gaunt_run1, ad_gaunt_minwake_act}, // $hover1

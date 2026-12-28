@@ -12,19 +12,7 @@ struct qgv_vr_stalepose_test
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[3];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[12];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[38];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[922];
+	int _32[1567];
 	float cvarh_vr_agrunt_disarm; // 1599
 	int _1600[181];
 	float cvarh_vr_agrunt_test_kind; // 1781

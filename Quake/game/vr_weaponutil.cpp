@@ -1,6 +1,7 @@
 // vr_weaponutil.cpp -- the game code of QuakeC's vr_weaponutil.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/dwell.h"
 #include "decls/vr_ad.h"
@@ -148,7 +149,7 @@ float VR_WeaponUtil_EntHasWeapon (game::Ent xEnt, float xWeaponId)
 	if (xWeaponId == 0.0f)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return VR_ItemUtil_EntHasItem(xEnt, WeaponIdToItemId(xWeaponId));
 	return qc::VR_ItemUtil_EntHasItem (xEnt, qc::WeaponIdToItemId (xWeaponId));
@@ -163,17 +164,17 @@ float VR_WeaponUtil_EntIsEligibleForWeapon (game::Ent xEnt, float xWeaponId)
 	// if(xWeaponId == WID_FIST)    { return TRUE; }
 	if (xWeaponId == 0.0f)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(xWeaponId == WID_AXE)     { return TRUE; }
 	if (xWeaponId == 2.0f)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(xWeaponId == WID_SHOTGUN) { return TRUE; }
 	if (xWeaponId == 4.0f)
 	{
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(VR_ARK_Running()) { return VR_Pack_WeaponAvailable(xWeaponId); }
 	t0 = qc::VR_ARK_Running () != 0.0f;
@@ -212,7 +213,7 @@ game::Ent FindEntPlayerForDrop ()
 	const FnFrame frame (fnum::FindEntPlayerForDrop);
 	// if(VR_WeaponUtil_Impl_GetEnemyDrops() == QVR_ENEMYDROPS_DISABLE)
 	F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetEnemyDrops ();
-	if (F (OFS_RETURN) == G->VR_ATT_DAGGER_)
+	if (F (OFS_RETURN) == qk::QVR_ENEMYDROPS_DISABLE)
 	{
 		// return world;
 		return G->world;
@@ -288,14 +289,14 @@ float TryEnemyDrop (game::Ent entEnemy, game::Ent entPlayer, float xWeapon, floa
 	}
 	// if(VR_WeaponUtil_Impl_GetEnemyDrops() == QVR_ENEMYDROPS_DISABLE)
 	F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetEnemyDrops ();
-	if (F (OFS_RETURN) == G->VR_ATT_DAGGER_)
+	if (F (OFS_RETURN) == qk::QVR_ENEMYDROPS_DISABLE)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// float eligible = (VR_WeaponUtil_Impl_GetEnemyDrops() == QVR_ENEMYDROPS_ALWAYS) |
 	F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetEnemyDrops ();
-	t0 = F (OFS_RETURN) == G->TRUE_;
+	t0 = F (OFS_RETURN) == qk::QVR_ENEMYDROPS_ALWAYS;
 	// (party-aware: the killer when entPlayer killed, else any connected player; VR_Loot_Eligible)
 	eligible = (float)((int)t0 |
 	                   (int)qc::VR_Loot_Eligible (entPlayer == qc::VR_Loot_Killer () ? entPlayer : G->world, xWeapon, false));
@@ -307,7 +308,7 @@ float TryEnemyDrop (game::Ent entEnemy, game::Ent entPlayer, float xWeapon, floa
 		// CreateWeaponDrop(entEnemy, xWeapon, entEnemy.origin);
 		qc::CreateWeaponDrop (entEnemy, xWeapon, E (entEnemy)->origin);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -329,14 +330,14 @@ float TryAmmoBoxDropRule (game::Ent entAmmoBox, game::Ent entPlayer, float xWeap
 	}
 	// if(VR_WeaponUtil_Impl_GetAmmoBoxDrops() == QVR_AMMOBOXDROPS_DISABLE)
 	F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetAmmoBoxDrops ();
-	if (F (OFS_RETURN) == G->VR_ATT_DAGGER_)
+	if (F (OFS_RETURN) == qk::QVR_AMMOBOXDROPS_DISABLE)
 	{
 		// return FALSE;
 		return 0.0f;
 	}
 	// float eligible = (VR_WeaponUtil_Impl_GetAmmoBoxDrops() == QVR_AMMOBOXDROPS_ALWAYS) |
 	F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetAmmoBoxDrops ();
-	t0 = F (OFS_RETURN) == G->TRUE_;
+	t0 = F (OFS_RETURN) == qk::QVR_AMMOBOXDROPS_ALWAYS;
 	// (party-aware: a box has no opener when it rolls, so any connected player; VR_Loot_Eligible)
 	eligible = (float)((int)t0 | (int)qc::VR_Loot_Eligible (G->world, xWeapon, false));
 	// if(!VR_ARK_Running())
@@ -346,14 +347,14 @@ float TryAmmoBoxDropRule (game::Ent entAmmoBox, game::Ent entPlayer, float xWeap
 		// if(xRule == AMMOBOX_RULE_ANYONE) { eligible = TRUE; }
 		if (xRule == 1.0f)
 		{
-			eligible = G->TRUE_;
+			eligible = 1.0f;
 		}
 		// if(xRule == AMMOBOX_RULE_SSG_OR_SELF && VR_WeaponUtil_Impl_GetAmmoBoxDrops() != QVR_AMMOBOXDROPS_ALWAYS)
 		t0 = xRule == 2.0f;
 		if (QI (t0))
 		{
 			F (OFS_RETURN) = qc::VR_WeaponUtil_Impl_GetAmmoBoxDrops ();
-			t2 = F (OFS_RETURN) != G->TRUE_;
+			t2 = F (OFS_RETURN) != qk::QVR_AMMOBOXDROPS_ALWAYS;
 		}
 		if (t0 && t2)
 		{
@@ -376,7 +377,7 @@ float TryAmmoBoxDropRule (game::Ent entAmmoBox, game::Ent entPlayer, float xWeap
 		// CreateAmmoBoxWeaponDrop(entPlayer, xWeapon, at);
 		qc::CreateAmmoBoxWeaponDrop (entPlayer, xWeapon, at);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return FALSE;
 	return 0.0f;
@@ -486,10 +487,10 @@ float PlayerHasAmmoForWeapon (game::Ent xPlayer, float wid, float xWeaponFlags)
 	// ammoId = WeaponIdToAmmoId(wid, xWeaponFlags);
 	ammoId = qc::WeaponIdToAmmoId (wid, xWeaponFlags);
 	// if(ammoId == AID_NONE)
-	if (ammoId == G->cVR_OffHand)
+	if (ammoId == qk::AID_NONE)
 	{
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return VR_AmmoUtil_GetAmmoCountByAmmoId(xPlayer, ammoId) > 0;
 	t0 = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (xPlayer, ammoId) > 0.0f;
@@ -628,7 +629,7 @@ game::Str WeaponNameOf (float wid, float xWeaponFlags)
 		return qc::VR_ADMelee_Name (qc::VR_ADMelee_Kind (xWeaponFlags));
 	}
 	// if(wid == WID_SWORD && (xWeaponFlags & QVR_WPNFLAG_USE_SECONDARY_AMMO))
-	if ((wid == 13.0f) && (float)((int)xWeaponFlags & (int)G->TRUE_))
+	if ((wid == 13.0f) && (float)((int)xWeaponFlags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO))
 	{
 		// return "Hell Knight's Sword";
 		return qstr::hell_knight_s_sword;
@@ -699,10 +700,10 @@ float WeaponIdToSupportsReload (float wid)
 	t0 = (float)((int)F (g::VR_WEAPONS_ + game::arrayIndex ((wid * 13.0f) + 12.0f, 416)) & (int)2.0f);
 	if (t0 != 0.0f)
 	{
-		ternary = G->TRUE_;
+		ternary = 1.0f;
 		return ternary;
 	}
-	ternary = G->cVR_OffHand;
+	ternary = 0.0f;
 	return ternary;
 }
 
@@ -860,10 +861,10 @@ float WeaponIdToSupportsReloadFlicking (float wid)
 	t0 = (float)((int)F (g::VR_WEAPONS_ + game::arrayIndex ((wid * 13.0f) + 12.0f, 416)) & (int)4.0f);
 	if (t0 != 0.0f)
 	{
-		ternary = G->TRUE_;
+		ternary = 1.0f;
 		return ternary;
 	}
-	ternary = G->cVR_OffHand;
+	ternary = 0.0f;
 	return ternary;
 }
 
@@ -943,7 +944,7 @@ float VR_ClipSizeIn (game::Ent p, float xHand)
 	const FnFrame frame (fnum::VR_ClipSizeIn);
 	float t4;
 	// return VR_ClipSizeOf(VRGetEntWeapon(p, xHand), VRGetEntWeaponInst(p, xHand));
-	t4 = (E (p)->weapon * (xHand != G->cVR_OffHand)) + (E (p)->weapon2 * (xHand == G->cVR_OffHand));
+	t4 = (E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand));
 	return qc::VR_ClipSizeOf (game::self (), t4, game::Ent (QI (qc::VRGetEntWeaponInst (p, xHand).bits ())));
 }
 
@@ -959,7 +960,7 @@ float WeaponIdToHolsterable (float wid, float xFlags)
 		return qc::VR_ADMelee_Holsterable (qc::VR_ADMelee_Kind (xFlags));
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 } // namespace qc
 

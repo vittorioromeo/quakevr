@@ -18,21 +18,7 @@ struct qgv_vr_nail_test
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[7];
-	float AID_LAVA_NAILS_; // 634
-	int _635[19];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[773];
+	int _74[1356];
 	float cvarh_developer; // 1430
 	int _1431[711];
 	float cvarh_vr_debug_box3d; // 2142

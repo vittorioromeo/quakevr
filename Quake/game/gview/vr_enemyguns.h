@@ -19,32 +19,11 @@ struct qgv_vr_enemyguns
 	int _68[2];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[11];
-	float FL_FORCEGRABBABLE_; // 632
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[15];
-	float CONTENT_SKY_; // 653
-	int _654[21];
-	float SVC_TEMPENTITY_; // 675
-	int _676[14];
-	float QVR_PARTICLE_PRESET_BATTERYSMOKE_; // 690
-	int _691[13];
-	float IID_ANTIGRAV_; // 704
-	int _705[21];
+	int _634[92];
 	float vr_pellet_damage; // 726
-	int _727[181];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[521];
+	int _727[703];
 	float cvarh_developer; // 1430
 	int _1431[728];
 	float cvarh_vr_debug_shots; // 2159
@@ -68,15 +47,9 @@ struct qgv_vr_enemyguns
 	game::Fn SUB_Null; // 5514
 	int _5515[626];
 	float forcegrabCatching; // 6141
-	int _6142[228];
-	float VR_RAGDOLL_LETGO_SPARE_; // 6370
-	int _6371[120];
-	float VR_BASH_GAP_; // 6491
-	int _6492[5844];
+	int _6142[6194];
 	float vr_proj_factor; // 12336
-	int _12337[2867];
-	glm::vec3 VR_BURST_SPREAD_; // 15204
-	int _15207[10];
+	int _12337[2880];
 	game::Fn VR_EnemyWeapons_FadeThink; // 15217
 	int _15218[1];
 	float vr_held_scenery_n; // 15219

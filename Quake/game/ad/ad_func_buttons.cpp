@@ -1,6 +1,7 @@
 // ad_func_buttons.cpp -- the game code of QuakeC's ad/ad_func_buttons.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_func.h"
 #include "decls/ad.h"
 #include "decls/ad_triggers.h"
@@ -68,7 +69,7 @@ void ad_func_button_angletarget (Ent self)
 	const FnFrame frame (fnum::ad_func_button_angletarget);
 	glm::vec3 v0;
 	// ad_TargetMovedir(self, ad_TRUE);
-	qc::ad_TargetMovedir (self, self, G->TRUE_);
+	qc::ad_TargetMovedir (self, self, 1.0f);
 	// self.dest2 = self.oldorigin;
 	self.set (&qfields::dest2, self->oldorigin);
 	// if (self.height) {
@@ -102,14 +103,14 @@ void ad_func_button_final_setup ()
 		qc::ad_func_door_angletarget (game::self ());
 	}
 	// if (self.spawnflags & ad_BUTTON_STARTDIS) self.ad_estate_disable();
-	if ((float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_BUTTON_STARTDIS) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_disable);
 		// };
 		return;
 	}
 	// else if (self.ad_estate & ad_ESTATE_LOWER) {
-	if ((float)((int)E (G->self)->ad_estate & (int)G->AID_PLASMA_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_LOWER) != 0.0f)
 	{
 		// if (self.ad_estate == 1) self.ad_estate_on();
 		if (E (G->self)->ad_estate == 1.0f)
@@ -121,7 +122,7 @@ void ad_func_button_final_setup ()
 		if (E (G->self)->ad_estate == 2.0f)
 		{
 			// self.ad_estate = ad_ESTATE_ON;
-			game::self ().set (&qfields::ad_estate, G->TRUE_);
+			game::self ().set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 			// self.ad_estate_off();
 			QCALLD (E (G->self)->ad_estate_off);
 			// else if (self.ad_estate == 4) self.ad_estate_disable();
@@ -136,7 +137,7 @@ void ad_func_button_final_setup ()
 		return;
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_off);
 		// };
@@ -155,11 +156,11 @@ void ad_func_button_done (Ent self)
 	// self.frame = 0;     // use normal textures
 	self.set (&qfields::frame, 0.0f);
 	// self.state = ad_STATE_BOTTOM;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// if (self.health) self.takedamage = ad_DAMAGE_YES;
 	if (self->health != 0.0f)
 	{
-		self.set (&qfields::takedamage, G->TRUE_);
+		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	}
 	// };
 }
@@ -172,14 +173,14 @@ void ad_func_button_return (Ent self)
 	// self.state = ad_STATE_DOWN;
 	self.set (&qfields::state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if (self.noise1) sound (self, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
 	if (self->noise1.id ())
 	{
-		qc::sound (self, G->VR_ATT_DAGGER_, self->noise1, self->volume, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->noise1, self->volume, qk::ATTN_NORM);
 	}
 	// ad_SUB_CalcMove (self.pos1, self.yaw_speed, ad_func_button_done);
 	qc::ad_SUB_CalcMove (self, self->pos1, self->yaw_speed, G->ad_func_button_done);
@@ -196,7 +197,7 @@ void ad_func_button_wait ()
 	// self.state = ad_STATE_TOP;
 	self.set (&qfields::state, 0.0f);
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -221,12 +222,12 @@ void ad_func_button_fire (Ent self)
 	const FnFrame frame (fnum::ad_func_button_fire);
 	glm::vec3 v0;
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)self->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
 	// if (self.state == ad_STATE_UP || self.state == ad_STATE_TOP) return;
-	if (self->state == G->VR_ATT_DAGGER_ || self->state == G->cVR_OffHand)
+	if (self->state == qk::STATE_UP || self->state == qk::STATE_TOP)
 	{
 		return;
 	}
@@ -253,9 +254,9 @@ void ad_func_button_fire (Ent self)
 		self.set (&qfields::pos2, v0 + (self->size * 0.5f));
 	}
 	// self.state = ad_STATE_UP;
-	self.set (&qfields::state, G->VR_ATT_DAGGER_);
+	self.set (&qfields::state, qk::STATE_UP);
 	// sound (self, ad_CHAN_VOICE, self.noise, self.volume, ad_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, self->noise, self->volume, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
 	// ad_SUB_CalcMove (self.pos2, self.speed, ad_func_button_wait);
 	qc::ad_SUB_CalcMove (self, self->pos2, self->speed, G->ad_func_button_wait);
 	// };
@@ -267,14 +268,14 @@ void ad_func_button_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_button_use);
 	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_on();
-	if ((float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) != 0.0f)
+	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_on);
 		// };
 		return;
 	}
 	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
-	if ((float)((int)E (G->self)->ad_estate & (int)G->QVR_HS_RIGHT_HIP_HOLSTER_) != 0.0f)
+	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
@@ -291,7 +292,7 @@ void ad_func_button_touch (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_button_touch);
 	// if ( !(other.flags & ad_FL_CLIENT) ) return;
-	if (!QI ((float)((int)E (G->other)->flags & (int)G->FL_CLIENT_)))
+	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
 	}
@@ -332,25 +333,25 @@ void ad_func_button_on (Ent self)
 	const FnFrame frame (fnum::ad_func_button_on);
 	float t0;
 	// if (self.ad_estate == ad_ESTATE_ON) return;
-	if (self->ad_estate == G->TRUE_)
+	if (self->ad_estate == qk::ad_ESTATE_ON)
 	{
 		return;
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
-	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF);
 	self.set (&qfields::spawnflags, t0);
 	// self.ad_estate = ad_ESTATE_ON;
-	self.set (&qfields::ad_estate, G->TRUE_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
 	// self.movetype = ad_MOVETYPE_PUSH;
-	self.set (&qfields::movetype, G->AID_PLASMA_);
+	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// self.solid = ad_SOLID_BSP;
-	self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::solid, qk::SOLID_BSP);
 	// setmodel (self, self.mdl);
 	bi::setmodel (self, self->mdl);
 	// setorigin(self, self.pos1);
 	bi::setorigin (self, self->pos1);
 	// self.state = ad_STATE_BOTTOM;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// self.think = ad_SUB_Null;
 	self.set (&qfields::think, G->ad_SUB_Null);
 	// self.frame = 0;
@@ -363,7 +364,7 @@ void ad_func_button_on (Ent self)
 		// self.ad_th_die = ad_func_button_killed;
 		self.set (&qfields::ad_th_die, G->ad_func_button_killed);
 		// self.takedamage = ad_DAMAGE_YES;
-		self.set (&qfields::takedamage, G->TRUE_);
+		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	}
 	// };
 }
@@ -374,12 +375,12 @@ void ad_func_button_off (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_button_off);
 	// if (self.ad_estate == ad_ESTATE_OFF) return;
-	if (self->ad_estate == G->VR_ATT_DAGGER_)
+	if (self->ad_estate == qk::ad_ESTATE_OFF)
 	{
 		return;
 	}
 	// self.ad_estate = ad_ESTATE_OFF;
-	self.set (&qfields::ad_estate, G->VR_ATT_DAGGER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
 	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.solid = ad_SOLID_NOT;
@@ -387,13 +388,13 @@ void ad_func_button_off (Ent self)
 	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
 	// sound (self, ad_CHAN_VOICE, ad_SOUND_EMPTY, self.volume, ad_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, game::Str (G->ad_SOUND_EMPTY), self->volume, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), self->volume, qk::ATTN_NORM);
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// setorigin(self, self.pos1);
 	bi::setorigin (self, self->pos1);
 	// self.state = ad_STATE_BOTTOM;
-	self.set (&qfields::state, G->TRUE_);
+	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// self.think = ad_SUB_Null;
 	self.set (&qfields::think, G->ad_SUB_Null);
 	// self.frame = 0;
@@ -407,7 +408,7 @@ void ad_func_button_disable (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_button_disable);
 	// self.ad_estate = ad_ESTATE_DISABLE;
-	self.set (&qfields::ad_estate, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::ad_estate, qk::ad_ESTATE_DISABLE);
 	// self.takedamage = ad_DAMAGE_NO;
 	self.set (&qfields::takedamage, 0.0f);
 	// self.frame = 1;
@@ -469,11 +470,11 @@ void ad_func_button ()
 	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume (game::self (), 1.0f);
 	// self.ad_classtype = ad_CT_FUNCBUTTON;
-	game::self ().set (&qfields::ad_classtype, G->ad_CT_FUNCBUTTON);
+	game::self ().set (&qfields::ad_classtype, qk::ad_CT_FUNCBUTTON);
 	// self.ad_classgroup = ad_CG_FUNCMOVER;
-	game::self ().set (&qfields::ad_classgroup, G->VR_BAT_MIN_SPEED_);
+	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_FUNCMOVER);
 	// self.ad_bsporigin = ad_TRUE;
-	game::self ().set (&qfields::ad_bsporigin, G->TRUE_);
+	game::self ().set (&qfields::ad_bsporigin, 1.0f);
 	// self.mdl = self.model;
 	game::self ().set (&qfields::mdl, E (G->self)->model);
 	// if (self.angles_y == 0) self.angles_y = 360;
@@ -504,11 +505,11 @@ void ad_func_button ()
 		game::self ().set (&qfields::lip, 4.0f);
 	}
 	// self.state = ad_STATE_BOTTOM;
-	game::self ().set (&qfields::state, G->TRUE_);
+	game::self ().set (&qfields::state, qk::STATE_BOTTOM);
 	// self.solid = ad_SOLID_BSP;
-	game::self ().set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	game::self ().set (&qfields::solid, qk::SOLID_BSP);
 	// self.movetype = ad_MOVETYPE_PUSH;
-	game::self ().set (&qfields::movetype, G->AID_PLASMA_);
+	game::self ().set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	// setmodel (self, self.mdl);
 	bi::setmodel (G->self, E (G->self)->mdl);
 	// setorigin (self, self.origin);
@@ -522,14 +523,14 @@ void ad_func_button ()
 	QSETV3 (G->self, fld::oldorigin, 522913, QV (OFS_RETURN));
 	// if (ad_check_nightmare() == ad_TRUE) { ad_entity_hide(self); return; }
 	F (OFS_RETURN) = qc::ad_check_nightmare (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		qc::ad_entity_hide (G->self);
 		return;
 	}
 	// if (ad_check_coop() == ad_TRUE) { ad_entity_hide(self); return; }
 	F (OFS_RETURN) = qc::ad_check_coop (game::self ());
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		qc::ad_entity_hide (G->self);
 		return;
@@ -550,7 +551,7 @@ void ad_func_button ()
 		game::self ().set (&qfields::pos2, v0);
 		// if (self.spawnflags & ad_BUTTON_STARTDIS && self.targetname == "") {
 	}
-	t0 = (float)((int)E (G->self)->spawnflags & (int)G->FL_MONSTER_);
+	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_BUTTON_STARTDIS);
 	t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
@@ -561,14 +562,14 @@ void ad_func_button ()
 		// dprint("\b[BUTTON]\b Starting DISABLED with no targetname!\n");
 		bi::dprint (qstr::starting_disabled_with_no_targetname_nl);
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (E (G->self)->oldorigin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->oldorigin, qk::ad_SPNMARK_YELLOW);
 		// ad_entity_hide(self);
 		qc::ad_entity_hide (G->self);
 		// return;
 		return;
 	}
 	// if (self.spawnflags & ad_ENT_STARTOFF && self.targetname == "") {
-	t0 = (float)((int)E (G->self)->spawnflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF);
 	t1 = QI (t0 != 0.0f);
 	if (t1)
 	{
@@ -579,7 +580,7 @@ void ad_func_button ()
 		// dprint("\b[BUTTON]\b Starting OFF with no targetname!\n");
 		bi::dprint (qstr::starting_off_with_no_targetname_nl);
 		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
-		qc::ad_spawn_marker (E (G->self)->oldorigin, G->cVR_OffHand);
+		qc::ad_spawn_marker (E (G->self)->oldorigin, qk::ad_SPNMARK_YELLOW);
 		// ad_entity_hide(self);
 		qc::ad_entity_hide (G->self);
 		// return;
@@ -593,7 +594,7 @@ void ad_func_button ()
 		// self.ad_th_die = ad_func_button_killed;
 		game::self ().set (&qfields::ad_th_die, G->ad_func_button_killed);
 		// self.takedamage = ad_DAMAGE_YES;
-		game::self ().set (&qfields::takedamage, G->TRUE_);
+		game::self ().set (&qfields::takedamage, qk::DAMAGE_YES);
 		// else { self.touch = ad_func_button_touch; VR_AD_ButtonSpawned(); }
 	}
 	else

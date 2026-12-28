@@ -20,53 +20,9 @@ struct qgv_ad_ad_mon_bossnour
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[6];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	int _640[8];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[2];
-	float CONTENT_SLIME_; // 651
-	int _652[2];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[15];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[2];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[8];
-	float QVR_WPNFLAG_SSG_SPENT_; // 686
-	int _687[27];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[7494];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[1154];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[1704];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[5126];
-	float VR_WZ_REACH_; // 16196
-	int _16197[3554];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4142];
+	int _634[23260];
 	game::Ent ad_newmis; // 23894
 	game::Ent ad_activator; // 23895
 	int _23896[2];
@@ -79,14 +35,7 @@ struct qgv_ad_ad_mon_bossnour
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[1];
 	game::Fn ad_SUB_Remove; // 24026
-	int _24027[653];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[5];
-	float ad_LARGE_TIMER; // 24686
-	float ad_MEGADEATH; // 24687
-	int _24688[132];
-	float ad_MONAI_MAXNOUR; // 24820
-	int _24821[65];
+	int _24027[859];
 	int ad_MODEL_PROJ_NOUR1; // 24886
 	int ad_MODEL_PROJ_NOUR2B; // 24887
 	int ad_MODEL_PROJ_NOUR2P; // 24888
@@ -95,19 +44,7 @@ struct qgv_ad_ad_mon_bossnour
 	int ad_MODEL_PROJ_WIZ; // 24901
 	int _24902[64];
 	int ad_SBURST_POISON; // 24966
-	int _24967[130];
-	float ad_CG_WIZARD; // 25097
-	int _25098[5];
-	float ad_CT_TETHERENT; // 25103
-	int _25104[5];
-	float ad_CT_SUMMONLIGHT; // 25109
-	int _25110[31];
-	float ad_CT_MONNOUR; // 25141
-	int _25142[72];
-	float ad_CT_PROJ_NOUR1; // 25214
-	int _25215[15];
-	float ad_CT_PROJ_NOUR2; // 25230
-	int _25231[10459];
+	int _24967[10723];
 	game::Fn ad_NourCheckAttack; // 35690
 	game::Fn ad_nour_stand1; // 35691
 	int _35692[10];

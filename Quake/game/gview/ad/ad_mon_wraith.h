@@ -20,47 +20,9 @@ struct qgv_ad_ad_mon_wraith
 	float trace_fraction; // 70
 	int _71[7];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[2];
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[1];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[1];
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[10];
-	float CONTENT_SOLID_; // 649
-	int _650[3];
-	float CONTENT_SKY_; // 653
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[18];
-	float SVC_TEMPENTITY_; // 675
-	int _676[16];
-	float VR_MELEE_JUMP_; // 692
-	int _693[44];
-	float VR_SHOVE_MINSPEED_; // 737
-	int _738[5747];
-	float VR_SLAP_RADIAL_; // 6485
-	int _6486[4583];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[279];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[4846];
-	float VR_WZ_REACH_; // 16196
-	int _16197[7697];
+	int _634[23260];
 	game::Ent ad_newmis; // 23894
 	int _23895[3];
 	float ad_skill; // 23898
@@ -72,13 +34,7 @@ struct qgv_ad_ad_mon_wraith
 	float ad_engine; // 24062
 	int _24063[2];
 	float ad_ext_dppart; // 24065
-	int _24066[614];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[5];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[1];
-	float ad_FADEMODEL_TIME; // 24688
-	int _24689[154];
+	int _24066[777];
 	int ad_SOUND_REXP3; // 24843
 	int _24844[90];
 	int ad_MODEL_PROJ_WTRAIL; // 24934
@@ -89,21 +45,7 @@ struct qgv_ad_ad_mon_wraith
 	int ad_MODEL_PROJ_WSHELL; // 24939
 	int _24940[24];
 	int ad_SBURST_FLAME; // 24964
-	int _24965[129];
-	float ad_CG_SPIDER; // 25094
-	int _25095[11];
-	float ad_CT_TEMPSTREAM; // 25106
-	int _25107[49];
-	float ad_CT_CACHESPIDER; // 25156
-	int _25157[3];
-	float ad_CT_CACHESCORPION; // 25160
-	int _25161[11];
-	float ad_CT_MONWRAITH; // 25172
-	int _25173[35];
-	float ad_CT_PROJ_WBONE; // 25208
-	int _25209[13];
-	float ad_CT_PROJ_WBOLT; // 25222
-	int _25223[980];
+	int _24965[1238];
 	int ad_DPP_WRAITHEXPLODE; // 26203
 	int _26204[434];
 	game::Fn ad_WraithCheckAttack; // 26638

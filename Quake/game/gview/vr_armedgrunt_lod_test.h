@@ -19,16 +19,7 @@ struct qgv_vr_armedgrunt_lod_test
 	glm::vec3 v_forward; // 59
 	int _62[8];
 	float trace_fraction; // 70
-	int _71[545];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1049];
+	int _71[1603];
 	float cvarh_vr_agrunt_pose_lod; // 1674
 	float cvarh_vr_agrunt_pose_lod_frames; // 1675
 	float cvarh_vr_agrunt_pose_lod_near; // 1676
@@ -36,13 +27,7 @@ struct qgv_vr_armedgrunt_lod_test
 	float cvarh_vr_agrunt_think_lod_frames; // 1783
 	int _1784[1970];
 	float cvarh_vr_worn_backpack_lod_near; // 3754
-	int _3755[7314];
-	float GH_HOLD_SPEED_; // 11069
-	int _11070[6984];
-	float VR_RT_GIVEUP_; // 18054
-	int _18055[6664];
-	float ad_ART_JUMPHEIGHT; // 24719
-	int _24720[13003];
+	int _3755[33968];
 	float vr_aglod_skips; // 37723
 	int _37724[1674];
 	game::Ent vr_agt_grunt; // 39398

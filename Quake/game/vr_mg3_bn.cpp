@@ -1,6 +1,7 @@
 // vr_mg3_bn.cpp -- the game code of QuakeC's vr_mg3_bn.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "projectile_speeds.h"
 #include "decls/vr_mg3.h"
 #include "decls/combat.h"
@@ -77,7 +78,7 @@ float MG3_NoBackpack (Ent e)
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t1 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 	}
 	return t0 && t1;
 }
@@ -228,7 +229,7 @@ float MG3_ShalSteer (Ent self, glm::vec3 dir)
 	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_mg3_bn.qc:98
@@ -244,7 +245,7 @@ void MG3_LaserAltTouch ()
 		return;
 	}
 	// if(pointcontents(self.origin) == CONTENT_SKY)
-	if (bi::pointcontents (E (G->self)->origin) == G->CONTENT_SKY_)
+	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_SKY)
 	{
 		// remove(self);
 		bi::remove (G->self);
@@ -261,7 +262,7 @@ void MG3_LaserAltTouch ()
 		// SpawnBlood(org, self.velocity * 0.2, 15);
 		qc::SpawnBlood (org, E (G->self)->velocity * 0.200000003f, 15.0f);
 		// VR_Proj_Begin(QVR_PROJ_LASER, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
-		qc::VR_Proj_Begin (game::self (), G->VR_ATT_DAGGER_, 0.0f);
+		qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_LASER, 0.0f);
 		// T_Damage(other, self, self.owner, 15);
 		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), 15.0f);
 		// else
@@ -269,9 +270,9 @@ void MG3_LaserAltTouch ()
 	}
 	else
 	{
-		qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 		// WriteByte(MSG_BROADCAST, TE_GUNSHOT);
-		qc::WriteByte (to::everyoneLossy (), G->VR_ATT_DAGGER_);
+		qc::WriteByte (to::everyoneLossy (), TE_GUNSHOT);
 		// WriteVec3(MSG_BROADCAST, org);
 		qc::WriteVec3 (to::everyoneLossy (), org);
 		// VR_Proj_End();
@@ -323,11 +324,11 @@ void MG3_EnforcerAltLaser (Ent self, glm::vec3 org)
 	// m.classname = "laser";
 	Ent (m).set (&qfields::classname, qstr::laser);
 	// m.movetype = MOVETYPE_FLY;
-	Ent (m).set (&qfields::movetype, G->AID_LAVA_NAILS_);
+	Ent (m).set (&qfields::movetype, qk::MOVETYPE_FLY);
 	// VR_Proj_Mark(m); // (a projectile: it meets corpses, gibs, knocked-down bodies: weapons.qc)
 	qc::VR_Proj_Mark (Ent (m));
 	// m.solid = SOLID_BBOX;
-	Ent (m).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (m).set (&qfields::solid, qk::SOLID_BBOX);
 	// setmodel(m, "progs/laser.mdl");
 	bi::setmodel (Ent (m), qstr::progs_laser_mdl);
 	// setsize(m, '0 0 0', '0 0 0');
@@ -435,7 +436,7 @@ void MG3_WizardExtraSpikes (glm::vec3 vec)
 		}
 		bi::setmodel (Ent (m), Str (ternary));
 		// setsize(m, VEC_ORIGIN, VEC_ORIGIN);
-		bi::setsize (Ent (m), G->VEC_ORIGIN_, G->VEC_ORIGIN_);
+		bi::setsize (Ent (m), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// mg3_bn_extra = mg3_bn_extra + 1;
 		G->mg3_bn_extra = G->mg3_bn_extra + 1.0f;
 		// t--;
@@ -501,7 +502,7 @@ void MG3_OgreBurstThink ()
 		t1 = QCPP_ADDRESS (G->self, fld::mg3_burst, 408768);
 		QCPP_STOREP (t1, QI (E (G->self)->mg3_burst - 1.0f));
 		// self.mg3_bursting = TRUE;
-		game::self ().set (&qfields::mg3_bursting, G->TRUE_);
+		game::self ().set (&qfields::mg3_bursting, 1.0f);
 		// if(cvar_hget(cvarh_vr_ogre_friendly_care) <= 0 || !VR_Ogre_FriendInWay()) // (a friend come in the way: this one not thrown)
 		t0 = qbi::cvar_hget (G->cvarh_vr_ogre_friendly_care) <= 0.0f;
 		if (!QI (t0))

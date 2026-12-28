@@ -12,49 +12,12 @@ struct qgv_ad_ad_mon_dknight
 	int _29[1];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[3];
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[1];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[2];
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[15];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[47];
-	float IID_ANTIGRAV_; // 704
-	int _705[3533];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[20441];
-	float ad_MON_NEVERGIB; // 24680
-	int _24681[5];
-	float ad_LARGE_TIMER; // 24686
-	int _24687[1];
-	float ad_FADEMODEL_TIME; // 24688
-	int _24689[135];
+	int _32[24792];
 	int ad_SOUND_EMPTY; // 24824
 	int _24825[49];
 	int ad_MODEL_PROJ_HKN; // 24874
 	int ad_MODEL_PROJ_HKNGRN; // 24875
-	int _24876[216];
-	float ad_CG_DKNIGHT; // 25092
-	int _25093[9];
-	float ad_PARTICLE_STYLE_BLASTBELT; // 25102
-	int _25103[29];
-	float ad_CT_MONDKNIGHT; // 25132
-	int _25133[359];
+	int _24876[616];
 	game::Fn ad_entity_state_use; // 25492
 	int _25493[880];
 	int ad_GIB_SOUND_METALA; // 26373

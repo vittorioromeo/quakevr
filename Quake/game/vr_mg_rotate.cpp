@@ -1,6 +1,7 @@
 // vr_mg_rotate.cpp -- the game code of QuakeC's vr_mg_rotate.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/vr_util.h"
 #include "gview/vr_mg_rotate.h"
@@ -264,12 +265,12 @@ void rotate_object_continuously (Ent self)
 		self.set (&qfields::distance, 1.0f / self->delay);
 	}
 	// if(self.spawnflags & SOLID_BSP)
-	if ((float)((int)self->spawnflags & (int)G->QVR_HS_RIGHT_SHOULDER_HOLSTER_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::SOLID_BSP) != 0.0f)
 	{
 		// self.movetype = MOVETYPE_PUSH;
-		self.set (&qfields::movetype, G->AID_PLASMA_);
+		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 		// self.solid = SOLID_BSP;
-		self.set (&qfields::solid, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::solid, qk::SOLID_BSP);
 		// else
 		// self.movetype = MOVETYPE_NONE;
 	}
@@ -296,7 +297,7 @@ void rotate_object_continuously (Ent self)
 	// self.MG_tick = MG_rotate_object_continuously_tick;
 	self.set (&qfields::MG_tick, G->MG_rotate_object_continuously_tick);
 	// if(self.spawnflags & START_OFF)
-	if ((float)((int)self->spawnflags & (int)G->TRUE_) != 0.0f)
+	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
 		// self.state = RotateStateOff;
 		self.set (&qfields::state, 0.0f);

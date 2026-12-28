@@ -7,20 +7,7 @@
 
 struct qgv_vr_revgrip
 {
-	int _0[616];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[9];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	int _631[6];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[5];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	int _645[785];
+	int _0[1430];
 	float cvarh_developer; // 1430
 	int _1431[1908];
 	float cvarh_vr_revgrip_blocked_pulse; // 3339

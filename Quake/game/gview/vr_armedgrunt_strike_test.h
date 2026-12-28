@@ -12,20 +12,9 @@ struct qgv_vr_armedgrunt_strike_test
 	float time; // 31
 	int _32[62];
 	float vr_hand_time_scale; // 94
-	int _95[521];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[3];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[7];
-	float FL_FORCEGRABBABLE_; // 632
+	int _95[538];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[53];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[845];
+	int _634[900];
 	float cvarh_vr_agarmor_rule; // 1534
 	int _1535[105];
 	float cvarh_vr_agrunt_parry; // 1640

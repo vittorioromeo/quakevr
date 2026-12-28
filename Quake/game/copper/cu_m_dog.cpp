@@ -1,6 +1,7 @@
 // cu_m_dog.cpp -- the game code of QuakeC's copper/cu_m_dog.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu_m_dog.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -183,7 +184,7 @@ void cu_dog_bite ()
 	}
 	// cu_T_Damage(self.enemy, self, self, 8 + random() * 8, cu_DMGTYPE_MELEE);
 	t0 = QI (qbi::random () * 8.0f);
-	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, 8.0f + QF (t0), G->FL_CLIENT_);
+	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, 8.0f + QF (t0), 8.0f);
 	// }
 }
 
@@ -198,7 +199,7 @@ void cu_Dog_JumpTouchGround (Ent self)
 	if (!QI (t0))
 	{
 		// if (self.flags & cu_FL_ONGROUND)
-		if ((float)((int)self->flags & (int)G->FL_ONGROUND_) != 0.0f)
+		if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
 			// self.touch = cu_SUB_Null;
 			self.set (&qfields::touch, G->cu_SUB_Null);
@@ -256,7 +257,7 @@ void cu_Dog_JumpTouch ()
 				}
 				// cu_T_Damage(other, self, self, 10 + 10*random(), cu_DMGTYPE_MELEE);
 				t0 = 10.0f * qbi::random ();
-				qc::cu_T_Damage (G->other, G->self, G->self, 10.0f + t0, G->FL_CLIENT_);
+				qc::cu_T_Damage (G->other, G->self, G->self, 10.0f + t0, qk::cu_DMGTYPE_MELEE);
 			}
 			// cu_Dog_JumpTouchGround();
 		}
@@ -288,7 +289,7 @@ void cu_dog_airthink ()
 	t0 = QI (qveq (E (G->self)->origin, E (G->self)->oldorigin));
 	if (t0)
 	{
-		t1 = QI ((float)((int)E (G->self)->flags & (int)G->FL_ONGROUND_));
+		t1 = QI ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
 	}
 	if (QF (t0) && QF (t1))
 	{
@@ -313,7 +314,7 @@ static void cu_dog_walk1_act (Ent)
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "dog/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::dog_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::dog_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// cu_ai_walk(8);}
 	qc::cu_ai_walk (8.0f);
@@ -330,7 +331,7 @@ static void cu_dog_run1_act (Ent)
 	if (qbi::random () < 0.200000003f && G->time > E (G->self)->cu_show_hostile)
 	{
 		// sound (self, cu_CHAN_VOICE, "dog/idle.wav", 1, cu_ATTN_IDLE);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::dog_idle_wav, 1.0f, G->VR_ATT_DAGGER_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::dog_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 	// }
 }
@@ -342,7 +343,7 @@ static void cu_dog_atta4_act (Ent)
 	// void() cu_dog_atta4 =[ $attack4, cu_dog_atta5 ] {cu_nmfast();
 	qc::cu_nmfast (game::self ());
 	// sound (self, cu_CHAN_VOICE, "dog/dattack1.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::dog_dattack1_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::dog_dattack1_wav, 1.0f, qk::ATTN_NORM);
 	// cu_dog_bite();}
 	qc::cu_dog_bite ();
 }
@@ -360,7 +361,7 @@ static void cu_dog_leap2_act (Ent self)
 	// cu_ai_attack_finished(0.2);
 	qc::cu_ai_attack_finished (self, 0.200000003f);
 	// if (self.flags & cu_FL_ONGROUND || self.velocity_z == 0)
-	t0 = (float)((int)self->flags & (int)G->FL_ONGROUND_);
+	t0 = (float)((int)self->flags & (int)qk::FL_ONGROUND);
 	t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
@@ -371,7 +372,7 @@ static void cu_dog_leap2_act (Ent self)
 		// makevectors (self.angles);
 		bi::makevectors (self->angles);
 		// self.flags = cu_not(self.flags, cu_FL_ONGROUND);
-		self.set (&qfields::flags, qc::cu_not (self->flags, G->FL_ONGROUND_));
+		self.set (&qfields::flags, qc::cu_not (self->flags, qk::FL_ONGROUND));
 		// self.velocity = v_forward * 300 + '0 0 200';
 		self.set (&qfields::velocity, (G->v_forward * 300.0f) + glm::vec3 (0.0f, 0.0f, 200.0f));
 		// self.touch = cu_Dog_JumpTouch;
@@ -404,7 +405,7 @@ void cu_dog_pain (Ent self, Ent, float)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "dog/dpain1.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::dog_dpain1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::dog_dpain1_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() > 0.5)
 	t0 = qbi::random () > 0.5f;
 	if (QI (t0))
@@ -438,7 +439,7 @@ void cu_dog_die (Ent self)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "dog/ddeath.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::dog_ddeath_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::dog_ddeath_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() > 0.5)
 	t0 = qbi::random () > 0.5f;
 	if (QI (t0))
@@ -459,12 +460,12 @@ float cu_CheckDogMelee (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CheckDogMelee);
 	// if (cu_enemy_range == cu_RANGE_MELEE && cu_z_overlap(self.enemy))
-	if (G->cu_enemy_range == G->cVR_OffHand && qc::cu_z_overlap (self, self->enemy))
+	if (G->cu_enemy_range == qk::RANGE_MELEE && qc::cu_z_overlap (self, self->enemy))
 	{
 		// self.cu_attack_state = cu_AS_MELEE;
 		self.set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return cu_FALSE;
 	return 0.0f;
@@ -514,7 +515,7 @@ float cu_CheckDogJump (Ent self)
 		return 0.0f;
 	}
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_m_dog.qc:331
@@ -530,16 +531,16 @@ float cu_DogCheckAttack (Ent self)
 		// self.cu_attack_state = cu_AS_MELEE;
 		self.set (&qfields::cu_attack_state, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if (cu_CheckDogJump ())
 	t0 = qc::cu_CheckDogJump (self) != 0.0f;
 	if (QI (t0))
 	{
 		// self.cu_attack_state = cu_AS_MISSILE;
-		self.set (&qfields::cu_attack_state, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		self.set (&qfields::cu_attack_state, qk::AS_MISSILE);
 		// return cu_TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// return cu_FALSE;
 	return 0.0f;
@@ -561,8 +562,7 @@ void cu_monster_dog_spawn ()
 	// self.health = 35;
 	game::self ().set (&qfields::health, 35.0f);
 	// self.cu_customflags |= cu_CFL_MELEEONLY;
-	game::self ().set (&qfields::cu_customflags,
-	                   (float)((int)E (G->self)->cu_customflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_));
+	game::self ().set (&qfields::cu_customflags, (float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_MELEEONLY));
 	// self.cu_th_stand = cu_dog_stand1;
 	game::self ().set (&qfields::cu_th_stand, G->cu_dog_stand1);
 	// self.cu_th_walk = cu_dog_walk1;

@@ -181,7 +181,7 @@ void cu_worldspawn (Ent self)
 	// if (mapname == "e4m5") cu_sandyMadeThis = cu_TRUE;
 	if (QCPP_SEQ (G->mapname, qstr::e4m5))
 	{
-		G->cu_sandyMadeThis = G->TRUE_;
+		G->cu_sandyMadeThis = 1.0f;
 	}
 	// teamplay = cvar("teamplay");
 	G->teamplay = bi::cvar (qstr::teamplay);
@@ -202,7 +202,7 @@ void cu_worldspawn (Ent self)
 		if (QI (t0))
 		{
 			// cu_isKex = cu_TRUE;
-			G->cu_isKex = G->TRUE_;
+			G->cu_isKex = 1.0f;
 		}
 		// cu_cdtrack = &world.sounds; // absolute madness. see void() target_music_use
 	}

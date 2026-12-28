@@ -1,6 +1,7 @@
 // ad_mon_dlord.cpp -- the game code of QuakeC's ad/ad_mon_dlord.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/ad_mon_dlord.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -182,17 +183,17 @@ void ad_dlord_shieldon (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dlord_shieldon);
 	// self.effects = ad_EF_BRIGHTFIELD; // Glowing yellow particle effect
-	self.set (&qfields::effects, G->TRUE_);
+	self.set (&qfields::effects, qk::EF_BRIGHTFIELD);
 	// self.takedamage = ad_DAMAGE_YES; // Grenades bounce off
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.ad_bouncegrenade = ad_TRUE;  // Warning to other monsters
-	self.set (&qfields::ad_bouncegrenade, G->TRUE_);
+	self.set (&qfields::ad_bouncegrenade, 1.0f);
 	// self.ad_reflectlightning = ad_TRUE; // Reflect lightning strikes
-	self.set (&qfields::ad_reflectlightning, G->TRUE_);
+	self.set (&qfields::ad_reflectlightning, 1.0f);
 	// self.ad_reflectplasma = ad_TRUE;  // Reflect plasma projectiles
-	self.set (&qfields::ad_reflectplasma, G->TRUE_);
+	self.set (&qfields::ad_reflectplasma, 1.0f);
 	// self.ad_reflectnails = ad_TRUE;  // Reflect nail projectiles
-	self.set (&qfields::ad_reflectnails, G->TRUE_);
+	self.set (&qfields::ad_reflectnails, 1.0f);
 	// self.ad_resist_shells = self.ad_resist_nails = 0.5;
 	self.set (&qfields::ad_resist_nails, 0.5f);
 	self.set (&qfields::ad_resist_shells, 0.5f);
@@ -210,7 +211,7 @@ void ad_dlord_shieldoff (Ent self)
 	// self.effects = ad_FALSE;   // No engine particle effects active
 	self.set (&qfields::effects, 0.0f);
 	// self.takedamage = ad_DAMAGE_AIM; // Grenades make contact
-	self.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// self.ad_bouncegrenade = ad_FALSE;  // Reset to default
 	self.set (&qfields::ad_bouncegrenade, 0.0f);
 	// self.ad_reflectlightning = ad_FALSE; // Reflect lightning strikes
@@ -308,7 +309,7 @@ void ad_dlord_lightning (float ad_zoffset)
 	// ad_ai_face();
 	qc::ad_ai_face (game::self ());
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)G->VR_ATT_DAGGER_));
+	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// makevectors(self.angles);
 	bi::makevectors (E (G->self)->angles);
 	// ad_sword_offset = self.ad_attack_offset; ad_sword_offset_z = ad_zoffset;
@@ -322,14 +323,14 @@ void ad_dlord_lightning (float ad_zoffset)
 	// ad_dir = normalize (ad_dir);
 	ad_dir = qbi::normalize (ad_dir);
 	// self.ad_enemydist = ad_range_distance(self.enemy, ad_FALSE);
-	F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->cVR_OffHand);
+	F (OFS_RETURN) = qc::ad_range_distance (game::self (), Ent (QI (E (G->self)->enemy.bits ())), 0.0f);
 	game::self ().set (&qfields::ad_enemydist, F (OFS_RETURN));
 	// traceline (ad_org, self.origin + ad_dir*self.ad_enemydist, ad_TRUE, self);
-	bi::traceline (ad_org, E (G->self)->origin + (ad_dir * E (G->self)->ad_enemydist), G->TRUE_, G->self);
+	bi::traceline (ad_org, E (G->self)->origin + (ad_dir * E (G->self)->ad_enemydist), 1.0f, G->self);
 	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte (ad_MSG_BROADCAST, ad_TE_LIGHTNING1);
-	qc::WriteByte (to::everyoneLossy (), G->AID_LAVA_NAILS_);
+	qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING1);
 	// WriteEntity (ad_MSG_BROADCAST, self); WriteByte (ad_MSG_BROADCAST, 0);
 	qc::WriteEntity (to::everyoneLossy (), G->self);
 	qc::WriteByte (to::everyoneLossy (), 0.0f);
@@ -346,11 +347,11 @@ void ad_dlord_lightning (float ad_zoffset)
 	// WriteCoord (ad_MSG_BROADCAST, trace_endpos_z);
 	qc::WriteCoord (to::everyoneLossy (), G->trace_endpos.z);
 	// if (ad_ai_foundbreakable(self, trace_ent, ad_FALSE)) {
-	t4 = qc::ad_ai_foundbreakable (G->self, G->trace_ent, G->cVR_OffHand) != 0.0f;
+	t4 = qc::ad_ai_foundbreakable (G->self, G->trace_ent, 0.0f) != 0.0f;
 	if (QI (t4))
 	{
 		// ad_T_Damage (trace_ent, self, self, 80, ad_DAMARMOR);
-		qc::ad_T_Damage (G->trace_ent, G->self, G->self, 80.0f, G->TRUE_);
+		qc::ad_T_Damage (G->trace_ent, G->self, G->self, 80.0f, qk::ad_DAMARMOR);
 		// };
 		return;
 	}
@@ -366,13 +367,13 @@ static void ad_dlord_magica7_act (Ent)
 	// void() ad_dlord_magica7 =[ $magica7, ad_dlord_magica8 ] {
 	bool t0;
 	// if (VR_AimCone_Wait(ad_dlord_magica7, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (game::self (), G->ad_dlord_magica7, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (game::self (), G->ad_dlord_magica7, qk::VR_AIM_NARROW) != 0.0f;
 	if (t0)
 	{
 		return;
 	}
 	// sound(self, ad_CHAN_AUTO, "weapons/lstart.wav", 1, ad_ATTN_NORM);
-	qc::sound (G->self, G->cVR_OffHand, qstr::weapons_lstart_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_AUTO, qstr::weapons_lstart_wav, 1.0f, qk::ATTN_NORM);
 	// ad_dlord_lightning(40);};
 	qc::ad_dlord_lightning (40.0f);
 }
@@ -420,7 +421,7 @@ void ad_dlord_spike_think (Ent self)
 		return;
 	}
 	// self.nextthink = time + ad_LIFE_PROJECTILE;
-	self.set (&qfields::nextthink, G->time + G->QVR_HS_RIGHT_HIP_HOLSTER_);
+	self.set (&qfields::nextthink, G->time + qk::ad_LIFE_PROJECTILE);
 	// self.think = ad_SUB_Remove;
 	self.set (&qfields::think, G->ad_SUB_Remove);
 	// };
@@ -437,9 +438,9 @@ void ad_dlord_attackb (Ent self)
 	// self.ad_attack_chance = self.ad_attack_chance + 1;
 	self.set (&qfields::ad_attack_chance, self->ad_attack_chance + 1.0f);
 	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
-	self.set (&qfields::effects, (float)((int)self->effects | (int)G->VR_ATT_DAGGER_));
+	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// sound (self, ad_CHAN_WEAPON, "hknight/attack1.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::hknight_attack1_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::hknight_attack1_wav, 1.0f, qk::ATTN_NORM);
 	// if (random() < 0.4) self.ad_weaponstate = 0;
 	t2 = qbi::random () < 0.400000006f;
 	if (QI (t2))
@@ -479,9 +480,9 @@ void ad_dlord_attackb (Ent self)
 	t3 = QI (qbi::random () - 0.5f);
 	ad_dir.z = t2 + (QF (t3) * 0.200000003f);
 	// self.ad_attack_speed = ad_SPEED_DLORDMISSILE + (ad_skill * ad_SPEED_DLORDSKILL);
-	self.set (&qfields::ad_attack_speed, G->ad_CG_OGRE + (G->ad_skill * G->VR_SHOVE_MINSPEED_));
+	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_DLORDMISSILE + (G->ad_skill * qk::ad_SPEED_DLORDSKILL));
 	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_DLORD, self.ad_attack_speed);
-	qc::ad_launch_projectile (self, ad_org, ad_dir, G->ad_CT_PROJ_DLORD, self->ad_attack_speed);
+	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_DLORD, self->ad_attack_speed);
 	// }
 }
 
@@ -509,7 +510,7 @@ static void ad_dlord_magicb9_act (Ent self)
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
 	float t0;
 	// if (VR_AimCone_Wait(ad_dlord_magicb9, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
-	t0 = qc::VR_AimCone_Wait (self, G->ad_dlord_magicb9, G->TRUE_) != 0.0f;
+	t0 = qc::VR_AimCone_Wait (self, G->ad_dlord_magicb9, qk::VR_AIM_NARROW) != 0.0f;
 	if (QI (t0))
 	{
 		return;
@@ -525,11 +526,10 @@ static void ad_dlord_magicb9_act (Ent self)
 		// ad_dlord_attackb(); // Fire projectile
 		qc::ad_dlord_attackb (self);
 		// if (self.ad_attack_chance < ad_MONAI_DLORDMAX) {
-		if (self->ad_attack_chance < G->IID_LAVA_NAILGUN_)
+		if (self->ad_attack_chance < qk::ad_MONAI_DLORDMAX)
 		{
 			// if ( ad_visxray(self.enemy, self.ad_attack_offset, '0 0 0', ad_FALSE) ) {
-			t0 = qc::ad_visxray (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f), G->cVR_OffHand) !=
-			     0.0f;
+			t0 = qc::ad_visxray (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f) != 0.0f;
 			if (QI (t0))
 			{
 				// self.ad_attack_timer = time + 0.8;
@@ -556,7 +556,7 @@ void ad_dlord_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 	if (self->ad_pain_check > 0.0f)
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, self->ad_pain_sound, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 		// if (self.ad_pain_check == 1) ad_dlord_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
@@ -590,7 +590,7 @@ void ad_dlord_die ()
 	if (!QI (E (G->self)->ad_gibbed))
 	{
 		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
 		// if (random() > 0.5) ad_dlord_die1 (); // Forward - standard
 		t0 = qbi::random () > 0.5f;
 		if (QI (t0))
@@ -615,26 +615,26 @@ void ad_dlord_sword_sound (Ent self)
 	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{
-		qc::sound (self, G->TRUE_, qstr::weapons_sword1a_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword1a_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword2a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.5f)
 	{
-		qc::sound (self, G->TRUE_, qstr::weapons_sword2a_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword2a_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
 	// else if (self.lip < 0.75) sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.75f)
 	{
-		qc::sound (self, G->TRUE_, qstr::weapons_sword1b_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword1b_wav, 1.0f, qk::ATTN_NORM);
 		// };
 		return;
 	}
 	// else sound (self, ad_CHAN_WEAPON, "weapons/sword2b.wav", 1, ad_ATTN_NORM);
-	qc::sound (self, G->TRUE_, qstr::weapons_sword2b_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword2b_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -647,7 +647,7 @@ void ad_monster_death_lord ()
 	float t0;
 	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	F (OFS_RETURN) = qc::ad_monster_checkspawn (self);
-	if (F (OFS_RETURN) == G->TRUE_)
+	if (F (OFS_RETURN) == 1.0f)
 	{
 		return;
 	}
@@ -674,7 +674,7 @@ void ad_monster_death_lord ()
 	// precache_model (self.ad_gib4mdl);
 	bi::precache_model (self->ad_gib4mdl);
 	// self.ad_gib2sound = ad_GIB_IMPACT_METALA;
-	self.set (&qfields::ad_gib2sound, G->IID_ANTIGRAV_);
+	self.set (&qfields::ad_gib2sound, qk::ad_GIB_IMPACT_METALA);
 	// if (random() < 0.5) self.ad_gib3mdl = ad_string_null;
 	t0 = qbi::random () < 0.5f;
 	if (QI (t0))
@@ -722,7 +722,7 @@ void ad_monster_death_lord ()
 	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (self->ad_bboxtype < 1.0f)
 	{
-		self.set (&qfields::ad_bboxtype, G->AID_LAVA_NAILS_);
+		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_TALL);
 	}
 	// if (self.health < 1) self.health = 400;
 	if (self->health < 1.0f)
@@ -738,9 +738,9 @@ void ad_monster_death_lord ()
 	// self.ad_pain_timeout = 2;     // High pain threshold
 	self.set (&qfields::ad_pain_timeout, 2.0f);
 	// self.ad_pain_longanim = ad_TRUE;    // can be chopped with shadow axe
-	self.set (&qfields::ad_pain_longanim, G->TRUE_);
+	self.set (&qfields::ad_pain_longanim, 1.0f);
 	// self.ad_steptype = ad_FS_TYPEHEAVY;   // Heavy Hell Knight
-	self.set (&qfields::ad_steptype, G->AID_LAVA_NAILS_);
+	self.set (&qfields::ad_steptype, qk::ad_FS_TYPEHEAVY);
 	// self.ad_attack_offset = '20 0 24';   // End of sword
 	self.set (&qfields::ad_attack_offset, glm::vec3 (20.0f, 0.0f, 24.0f));
 	// self.ad_exactskin = 1;      // Rotting Lord skin
@@ -770,11 +770,11 @@ void ad_monster_death_lord ()
 	// self.ad_th_die = ad_dlord_die;   // Face meets floor
 	self.set (&qfields::ad_th_die, G->ad_dlord_die);
 	// self.ad_classtype = ad_CT_MONDLORD;
-	self.set (&qfields::ad_classtype, G->ad_CT_MONDLORD);
+	self.set (&qfields::ad_classtype, qk::ad_CT_MONDLORD);
 	// self.ad_classgroup = ad_CG_DCAPTAIN;  // Classic tincan!
-	self.set (&qfields::ad_classgroup, G->ad_CG_DCAPTAIN);
+	self.set (&qfields::ad_classgroup, qk::ad_CG_DCAPTAIN);
 	// self.ad_classmove = ad_MON_MOVEWALK;
-	self.set (&qfields::ad_classmove, G->TRUE_);
+	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
 	// ad_monster_start();
 	qc::ad_monster_start ();
 	// };
@@ -796,7 +796,7 @@ static constexpr game::Frame frames_ad_mon_dlord[] = {
 
 	// ad/ad_mon_dlord.qc:120
 	{fnum::ad_dlord_walk1, 9, fnum::ad_dlord_walk2, [] (Ent self) { qc::ad_monster_idle_sound (self); qc::ad_ai_walk (2.0f); }}, // $walk1
-	{fnum::ad_dlord_walk2, 10, fnum::ad_dlord_walk3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (5.0f); }}, // $walk2
+	{fnum::ad_dlord_walk2, 10, fnum::ad_dlord_walk3, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (5.0f); }}, // $walk2
 	{fnum::ad_dlord_walk3, 11, fnum::ad_dlord_walk4, [] (Ent) { qc::ad_ai_walk (5.0f); }}, // $walk3
 	{fnum::ad_dlord_walk4, 12, fnum::ad_dlord_walk5, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk4
 	{fnum::ad_dlord_walk5, 13, fnum::ad_dlord_walk6, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk5
@@ -805,7 +805,7 @@ static constexpr game::Frame frames_ad_mon_dlord[] = {
 	{fnum::ad_dlord_walk8, 16, fnum::ad_dlord_walk9, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk8
 	{fnum::ad_dlord_walk9, 17, fnum::ad_dlord_walk10, [] (Ent) { qc::ad_ai_walk (3.0f); }}, // $walk9
 	{fnum::ad_dlord_walk10, 18, fnum::ad_dlord_walk11, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk10
-	{fnum::ad_dlord_walk11, 19, fnum::ad_dlord_walk12, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_ai_walk (3.0f); }}, // $walk11
+	{fnum::ad_dlord_walk11, 19, fnum::ad_dlord_walk12, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_ai_walk (3.0f); }}, // $walk11
 	{fnum::ad_dlord_walk12, 20, fnum::ad_dlord_walk13, [] (Ent) { qc::ad_ai_walk (4.0f); }}, // $walk12
 	{fnum::ad_dlord_walk13, 21, fnum::ad_dlord_walk14, [] (Ent) { qc::ad_ai_walk (6.0f); }}, // $walk13
 	{fnum::ad_dlord_walk14, 22, fnum::ad_dlord_walk15, [] (Ent) { qc::ad_ai_walk (2.0f); }}, // $walk14
@@ -818,7 +818,7 @@ static constexpr game::Frame frames_ad_mon_dlord[] = {
 
 	// ad/ad_mon_dlord.qc:177
 	{fnum::ad_dlord_slow1, 9, fnum::ad_dlord_slow2, [] (Ent self) { self.set (&qfields::ad_walkframe, 0.0f); qc::ad_dlord_run (3.0f); }}, // $walk1
-	{fnum::ad_dlord_slow2, 10, fnum::ad_dlord_slow3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_dlord_run (7.5f); }}, // $walk2
+	{fnum::ad_dlord_slow2, 10, fnum::ad_dlord_slow3, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_dlord_run (7.5f); }}, // $walk2
 	{fnum::ad_dlord_slow3, 11, fnum::ad_dlord_slow4, [] (Ent) { qc::ad_dlord_run (7.5f); }}, // $walk3
 	{fnum::ad_dlord_slow4, 12, fnum::ad_dlord_slow5, [] (Ent) { qc::ad_dlord_run (6.0f); }}, // $walk4
 	{fnum::ad_dlord_slow5, 13, fnum::ad_dlord_slow6, [] (Ent) { qc::ad_dlord_run (6.0f); }}, // $walk5
@@ -827,7 +827,7 @@ static constexpr game::Frame frames_ad_mon_dlord[] = {
 	{fnum::ad_dlord_slow8, 16, fnum::ad_dlord_slow9, [] (Ent) { qc::ad_dlord_run (4.5999999f); }}, // $walk8
 	{fnum::ad_dlord_slow9, 17, fnum::ad_dlord_slow10, [] (Ent) { qc::ad_dlord_run (4.5f); }}, // $walk9
 	{fnum::ad_dlord_slow10, 18, fnum::ad_dlord_slow11, [] (Ent) { qc::ad_dlord_run (6.0f); }}, // $walk10
-	{fnum::ad_dlord_slow11, 19, fnum::ad_dlord_slow12, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_dlord_run (4.5f); }}, // $walk11
+	{fnum::ad_dlord_slow11, 19, fnum::ad_dlord_slow12, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_dlord_run (4.5f); }}, // $walk11
 	{fnum::ad_dlord_slow12, 20, fnum::ad_dlord_slow13, [] (Ent) { qc::ad_dlord_run (6.0f); }}, // $walk12
 	{fnum::ad_dlord_slow13, 21, fnum::ad_dlord_slow14, [] (Ent) { qc::ad_dlord_run (9.0f); }}, // $walk13
 	{fnum::ad_dlord_slow14, 22, fnum::ad_dlord_slow15, [] (Ent) { qc::ad_dlord_run (3.0f); }}, // $walk14
@@ -840,11 +840,11 @@ static constexpr game::Frame frames_ad_mon_dlord[] = {
 
 	// ad/ad_mon_dlord.qc:200
 	{fnum::ad_dlord_fast1, 29, fnum::ad_dlord_fast2, [] (Ent self) { self.set (&qfields::ad_walkframe, 0.0f); qc::ad_dlord_run (20.0f); }}, // $run1
-	{fnum::ad_dlord_fast2, 30, fnum::ad_dlord_fast3, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_dlord_run (25.0f); }}, // $run2
+	{fnum::ad_dlord_fast2, 30, fnum::ad_dlord_fast3, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_dlord_run (25.0f); }}, // $run2
 	{fnum::ad_dlord_fast3, 31, fnum::ad_dlord_fast4, [] (Ent) { qc::ad_dlord_run (18.0f); }}, // $run3
 	{fnum::ad_dlord_fast4, 32, fnum::ad_dlord_fast5, [] (Ent) { qc::ad_dlord_run (16.0f); }}, // $run4
 	{fnum::ad_dlord_fast5, 33, fnum::ad_dlord_fast6, [] (Ent) { qc::ad_dlord_run (14.0f); }}, // $run5
-	{fnum::ad_dlord_fast6, 34, fnum::ad_dlord_fast7, [] (Ent self) { QCPP_VM (); qc::ad_monster_footstep (self, G->cVR_OffHand); qc::ad_dlord_run (25.0f); }}, // $run6
+	{fnum::ad_dlord_fast6, 34, fnum::ad_dlord_fast7, [] (Ent self) { qc::ad_monster_footstep (self, 0.0f); qc::ad_dlord_run (25.0f); }}, // $run6
 	{fnum::ad_dlord_fast7, 35, fnum::ad_dlord_fast8, [] (Ent) { qc::ad_dlord_run (21.0f); }}, // $run7
 	{fnum::ad_dlord_fast8, 36, fnum::ad_dlord_fast1, [] (Ent) { qc::ad_dlord_run (13.0f); }}, // $run8
 

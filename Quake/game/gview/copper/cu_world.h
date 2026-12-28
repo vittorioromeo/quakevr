@@ -14,9 +14,7 @@ struct qgv_copper_cu_world
 	int _35[2];
 	float teamplay; // 37
 	float serverflags; // 38
-	int _39[578];
-	float TRUE_; // 617
-	int _618[47112];
+	int _39[47691];
 	float cu_startingserverflags; // 47730
 	int _47731[3];
 	float cu_skill; // 47734

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3_shub.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -320,7 +321,7 @@ Ent MG3_ST_Shub (Ent p)
 			// p.angles = dest.angles;
 			p.set (&qfields::angles, E (dest)->angles);
 			// p.fixangle = TRUE;
-			p.set (&qfields::fixangle, G->TRUE_);
+			p.set (&qfields::fixangle, 1.0f);
 		}
 		// return m;
 		return Ent (m);
@@ -379,7 +380,7 @@ float MG3_ST_KillChildren (Ent p, float spend)
 			if (spend != 0.0f)
 			{
 				Ent (e).set (&qfields::count, 72.0f);
-				spend = G->cVR_OffHand;
+				spend = 0.0f;
 				// else { T_Damage(e, p, p, 500); n++; }
 			}
 			else
@@ -521,7 +522,7 @@ void MG3_ST_PhaseStep ()
 		qc::VR_Test_Begin (qstr::mg3shubtest);
 		// p.flags = p.flags | FL_GODMODE;
 		t1 = QCPP_ADDRESS (p, fld::flags, 412034);
-		QCPP_STOREP (t1, QI ((float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
+		QCPP_STOREP (t1, QI ((float)((int)E (p)->flags | (int)qk::FL_GODMODE)));
 		// mg3st_t = total_monsters;
 		G->mg3st_t = G->total_monsters;
 		// m = mg3st_m = MG3_ST_Shub(p);
@@ -553,7 +554,7 @@ void MG3_ST_PhaseStep ()
 		t0 = t0 && QF (t1);
 		if (QI (t0))
 		{
-			t1 = QI ((float)((int)E (m)->flags & (int)G->FL_MONSTER_));
+			t1 = QI ((float)((int)E (m)->flags & (int)qk::FL_MONSTER));
 		}
 		t0 = t0 && QF (t1);
 		// sprintf("Shub: her model, 12000 health, the prelude (%s %s %g, free %g)", m.classname, m.model, m.health, m.mg3_shub_free));
@@ -802,7 +803,7 @@ void MG3_ST_PhaseStep ()
 		// mg3st_k = killed_monsters;
 		G->mg3st_k = G->killed_monsters;
 		// mg3st_n = MG3_ST_KillChildren(p, FALSE);
-		G->mg3st_n = qc::MG3_ST_KillChildren (Ent (p), G->cVR_OffHand);
+		G->mg3st_n = qc::MG3_ST_KillChildren (Ent (p), 0.0f);
 		// VR_Test_Check(mg3st_n == 7 && killed_monsters - mg3st_k == 5,
 		t0 = G->mg3st_n == 7.0f;
 		if (QI (t0))
@@ -877,7 +878,7 @@ void MG3_ST_PhaseStep ()
 		// mg3st_k = killed_monsters;
 		G->mg3st_k = G->killed_monsters;
 		// mg3st_n = MG3_ST_KillChildren(p, TRUE);
-		G->mg3st_n = qc::MG3_ST_KillChildren (Ent (p), G->TRUE_);
+		G->mg3st_n = qc::MG3_ST_KillChildren (Ent (p), 1.0f);
 		// mg3st_step = 8; mg3st_next = time + 1.5;
 		G->mg3st_step = 8.0f;
 		G->mg3st_next = G->time + 1.5f;
@@ -910,7 +911,7 @@ void MG3_ST_PhaseStep ()
 		// m.mg3_shub_immune = 0;
 		Ent (m).set (&qfields::mg3_shub_immune, 0.0f);
 		// p.flags = p.flags - (p.flags & FL_GODMODE);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 		Ent (p).set (&qfields::flags, t0);
 		// MG3_ST_Total();
 		qc::MG3_ST_Total ();
@@ -939,7 +940,7 @@ void MG3_ST_EndStep ()
 		// VR_Test_Begin("mg3shubtest");
 		qc::VR_Test_Begin (qstr::mg3shubtest);
 		// p.flags = p.flags | FL_GODMODE;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 		// m = mg3st_m = MG3_ST_Shub(p);
 		I (OFS_RETURN) = qc::MG3_ST_Shub (Ent (p)).ofs ();
 		G->mg3st_m = Ent (I (OFS_RETURN));
@@ -974,7 +975,7 @@ void MG3_ST_EndStep ()
 		qc::T_Damage (Ent (m), Ent (p), Ent (p), 200.0f);
 		// VR_Test_Check(m.takedamage == DAMAGE_NO && m.mg3_shub_immune && killed_monsters == mg3st_k + 1,
 		t2 = QI (E (m)->mg3_shub_immune);
-		t0 = (E (m)->takedamage == G->cVR_OffHand) && QF (t2);
+		t0 = (E (m)->takedamage == qk::DAMAGE_NO) && QF (t2);
 		if (QI (t0))
 		{
 			t2 = QI (G->killed_monsters == (G->mg3st_k + 1.0f));
@@ -1083,7 +1084,7 @@ void MG3_ST_EndStep ()
 			// VR_Test_Check(intermission_running == 0, "a free Shub ends nothing");
 			qc::VR_Test_Check (float (G->intermission_running == 0.0f), qstr::a_free_shub_ends_nothing);
 			// p.flags = p.flags - (p.flags & FL_GODMODE);
-			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+			t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 			Ent (p).set (&qfields::flags, t0);
 			// MG3_ST_Total();
 			qc::MG3_ST_Total ();
@@ -1192,7 +1193,7 @@ void MG3_ST_ZombieStep ()
 		// VR_Test_Begin("mg3shubtest");
 		qc::VR_Test_Begin (qstr::mg3shubtest);
 		// p.flags = p.flags | FL_GODMODE;
-		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 		// m = mg3st_m = MG3_ST_Shub(p);
 		I (OFS_RETURN) = qc::MG3_ST_Shub (Ent (p)).ofs ();
 		G->mg3st_m = Ent (I (OFS_RETURN));
@@ -1234,10 +1235,10 @@ void MG3_ST_ZombieStep ()
 			// pillars++;
 			pillars = pillars + 1.0f;
 			// if(e.solid == SOLID_BSP && e.movetype == MOVETYPE_PUSH && e.health == 10000 && e.takedamage) good++;
-			t0 = E (e)->solid == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+			t0 = E (e)->solid == qk::SOLID_BSP;
 			if (QI (t0))
 			{
-				t1 = QI (E (e)->movetype == G->AID_PLASMA_);
+				t1 = QI (E (e)->movetype == qk::MOVETYPE_PUSH);
 			}
 			t0 = t0 && QF (t1);
 			if (QI (t0))
@@ -1301,7 +1302,7 @@ void MG3_ST_ZombieStep ()
 			}
 			if (t0 && QF (t1))
 			{
-				at = G->TRUE_;
+				at = 1.0f;
 			}
 			e = bi::find (Ent (e), fld::classname, qstr::info_szombie_spawn).ofs ();
 		}
@@ -1309,7 +1310,7 @@ void MG3_ST_ZombieStep ()
 		t0 = QF (z) && at;
 		if (QI (t0))
 		{
-			t1 = QI (E (z)->solid == G->cVR_OffHand);
+			t1 = QI (E (z)->solid == qk::SOLID_NOT);
 		}
 		t0 = t0 && QF (t1);
 		if (QI (t0))
@@ -1365,7 +1366,7 @@ void MG3_ST_ZombieStep ()
 		// self = oldself;
 		G->self = Ent (oldself);
 		// mg3st_n = MG3_ST_SZombies(TRUE);
-		G->mg3st_n = qc::MG3_ST_SZombies (G->TRUE_);
+		G->mg3st_n = qc::MG3_ST_SZombies (1.0f);
 		// VR_Test_Check(mg3st_n == 33 && total_monsters == mg3st_t + 33, sprintf("at most 33 alive (%g; counted %g)", mg3st_n, total_monsters - mg3st_t));
 		t0 = G->mg3st_n == 33.0f;
 		if (QI (t0))
@@ -1490,7 +1491,7 @@ void MG3_ST_ZombieStep ()
 			t1 = QI (E (G->mg3st_z)->solid == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		}
 		t0 = t0 && QF (t1);
-		F (OFS_RETURN) = qc::MG3_ST_SZombies (G->TRUE_);
+		F (OFS_RETURN) = qc::MG3_ST_SZombies (1.0f);
 		bi::sprintf (qstr::up_7_s_later_g_of, up, F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// mg3st_k = killed_monsters;
@@ -1524,7 +1525,7 @@ void MG3_ST_ZombieStep ()
 			e2 = nx;
 		}
 		// VR_Test_Check(MG3_ST_SZombies(TRUE) == 0 && killed_monsters == mg3st_k + 1 + n, sprintf("all %g more killed, counted", n));
-		t0 = qc::MG3_ST_SZombies (G->TRUE_) == 0.0f;
+		t0 = qc::MG3_ST_SZombies (1.0f) == 0.0f;
 		if (QI (t0))
 		{
 			t1 = QI (G->killed_monsters == ((G->mg3st_k + 1.0f) + n));
@@ -1598,7 +1599,7 @@ void MG3_ST_ZombieStep ()
 		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		// traceline('2700 -496 64', '2700 -496 -64', TRUE, p); // (the floor beside it)
-		bi::traceline (glm::vec3 (2700.0f, -496.0f, 64.0f), glm::vec3 (2700.0f, -496.0f, -64.0f), G->TRUE_, Ent (p));
+		bi::traceline (glm::vec3 (2700.0f, -496.0f, 64.0f), glm::vec3 (2700.0f, -496.0f, -64.0f), 1.0f, Ent (p));
 		// mg3st_floor = trace_endpos_z;
 		G->mg3st_floor = G->trace_endpos.z;
 		// mg3st_n = 0;
@@ -1635,7 +1636,7 @@ void MG3_ST_ZombieStep ()
 		// float feet = p.origin_z + p.mins_z;
 		feet = E (p)->origin.z + E (p)->mins.z;
 		// float onground = (p.flags & FL_ONGROUND) != 0;
-		onground = (float)((int)E (p)->flags & (int)G->FL_ONGROUND_) != 0.0f;
+		onground = (float)((int)E (p)->flags & (int)qk::FL_ONGROUND) != 0.0f;
 		// VR_Test_Check(mg3st_b.absmax_z < mg3st_floor + 2 && feet >= mg3st_floor - 1 && pointcontents(p.origin) != CONTENT_SOLID &&
 		t1 = QI (G->mg3st_floor + 2.0f);
 		t0 = E (G->mg3st_b)->absmax.z < QF (t1);
@@ -1646,7 +1647,7 @@ void MG3_ST_ZombieStep ()
 		t0 = t0 && QF (t1);
 		if (QI (t0))
 		{
-			t1 = QI (bi::pointcontents (E (p)->origin) != G->CONTENT_SOLID_);
+			t1 = QI (bi::pointcontents (E (p)->origin) != qk::CONTENT_SOLID);
 		}
 		// onground, sprintf("you rode it down %g hits, the floor took you as it sank on: its top %g, the floor %g, your feet %g, on the ground %g",
 		t0 = (t0 && QF (t1)) && onground;
@@ -1654,7 +1655,7 @@ void MG3_ST_ZombieStep ()
 		bi::sprintf (qstr::you_rode_it_down_g_hits, G->mg3st_n, E (G->mg3st_b)->absmax.z, G->mg3st_floor, feet, onground);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		// p.flags = p.flags - (p.flags & FL_GODMODE);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 		Ent (p).set (&qfields::flags, t0);
 		// MG3_ST_Total();
 		qc::MG3_ST_Total ();

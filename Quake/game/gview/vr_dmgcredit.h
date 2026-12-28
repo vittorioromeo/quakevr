@@ -7,11 +7,6 @@
 
 struct qgv_vr_dmgcredit
 {
-	int _0[616];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[13];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
 };
 
 #endif

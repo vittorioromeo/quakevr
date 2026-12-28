@@ -14,18 +14,9 @@ struct qgv_hip_misc
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[581];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[14];
+	int _36[597];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[5];
-	float IID_WETSUIT_; // 639
-	int _640[29];
-	float IID_PLASMA_GUN_; // 669
-	int _670[5];
-	float SVC_TEMPENTITY_; // 675
-	int _676[10999];
+	int _634[11041];
 	float intermission_running; // 11675
 	int _11676[8565];
 	game::Fn play_sound_use; // 20241

@@ -1,6 +1,7 @@
 // vr_ropes.cpp -- the game code of QuakeC's vr_ropes.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "gview/vr_ropes.h"
 #include "game_fields.h"
@@ -58,7 +59,7 @@ void VR_Rope_Setup (Ent self, float chain)
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// self.takedamage = DAMAGE_YES;
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// (sysprefs2, A Loco 9) The climbing capability (a rope; vr_pole's spawn makes it a pole), unless the caller's.
 	if (self->vr_climbable == 0.0f)
 	{
@@ -131,11 +132,11 @@ void vr_pole_solid (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_pole_solid);
 	// self.solid = SOLID_BBOX;
-	self.set (&qfields::solid, G->VR_ATT_DAGGER_);
+	self.set (&qfields::solid, qk::SOLID_BBOX);
 	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, 0.0f);
 	// self.takedamage = DAMAGE_YES; // (not DAMAGE_AIM: nothing aims at it)
-	self.set (&qfields::takedamage, G->TRUE_);
+	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
 	// setorigin(self, self.origin);

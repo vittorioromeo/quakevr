@@ -18,24 +18,13 @@ struct qgv_vr_crouch_test
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[543];
-	float TRUE_; // 617
-	int _618[1];
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[16];
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[38];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[1454];
+	int _74[2057];
 	float cvarh_vr_crouch_test; // 2131
 	int _2132[1407];
 	float cvarh_vr_sphit_test; // 3539
 	int _3540[1254];
 	float vr_lean_reaims; // 4794
-	int _4795[3403];
-	float VR_GREN_BOUNCE_; // 8198
-	int _8199[9541];
+	int _4795[12945];
 	float vr_sphitdps_case; // 17740
 	float vr_sphitdps_frame; // 17741
 	float vr_sphitdps_dmg; // 17742

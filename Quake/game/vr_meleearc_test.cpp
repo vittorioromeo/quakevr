@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/vr_ad.h"
@@ -111,7 +112,7 @@ void VR_MeleeArcTest_Start (Ent p, float request)
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && e.deadflag == DEAD_NO && vlen(e.origin - p.origin) < bestd)
-		t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -120,7 +121,7 @@ void VR_MeleeArcTest_Start (Ent p, float request)
 		t0 = t0 && t1;
 		if (QI (t0))
 		{
-			t1 = E (e)->deadflag == G->cVR_OffHand;
+			t1 = E (e)->deadflag == qk::DEAD_NO;
 		}
 		t0 = t0 && t1;
 		if (QI (t0))

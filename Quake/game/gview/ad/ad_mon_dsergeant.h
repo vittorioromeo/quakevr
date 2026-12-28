@@ -11,38 +11,15 @@ struct qgv_ad_ad_mon_dsergeant
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[14];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[3];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[53];
-	float VR_MELEE_JUMP_; // 692
-	int _693[13];
-	float IID_V_SPHERE_; // 706
-	int _707[3531];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[5124];
-	float ad_PARTICLE_STYLE_FLAMES; // 9363
-	int _9364[14534];
+	int _634[23264];
 	float ad_skill; // 23898
-	int _23899[852];
-	float ad_PARTICLE_STYLE_SRING; // 24751
-	int _24752[71];
-	float ad_CG_DCAPTAIN; // 24823
-	int _24824[53];
+	int _23899[978];
 	int ad_MODEL_PROJ_SERG; // 24877
 	int _24878[28];
 	int ad_MODEL_PROJ_SHALGRN; // 24906
-	int _24907[227];
-	float ad_CT_MONDSERG; // 25134
-	int _25135[127];
-	float ad_CT_PROJ_SERG; // 25262
-	int _25263[1109];
+	int _24907[1465];
 	int ad_GIB_SOUND_HEAVY2; // 26372
 	int _26373[2];
 	int ad_GIB_SOUND_CHAIN; // 26375

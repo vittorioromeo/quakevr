@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/vr_carry.h"
@@ -86,7 +87,7 @@ glm::vec3 VR_HotBlade_TestTip (Ent self)
 	int b;
 	glm::vec3 v0;
 	// entity b = VR_Blow(cVR_MainHand);
-	b = qc::VR_Blow (self, G->TRUE_).ofs ();
+	b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 	// if(b.mh_n <= 0 || self.weapon == WID_FIST)
 	if (E (b)->mh_n <= 0.0f || self->weapon == 0.0f)
 	{
@@ -332,7 +333,7 @@ void VR_HotBlade_TestFrame ()
 			if (!QI (t0))
 			{
 				t5 = !qc::VR_HotBlade_Heatable (
-				    (E (G->self)->weapon * (h != G->cVR_OffHand)) + (E (G->self)->weapon2 * (h == G->cVR_OffHand)));
+				    (E (G->self)->weapon * (h != qk::cVR_OffHand)) + (E (G->self)->weapon2 * (h == qk::cVR_OffHand)));
 			}
 			if (t0 || t5)
 			{
@@ -369,10 +370,10 @@ void VR_HotBlade_TestFrame ()
 						// dprint(sprintf("hotblade: test %g: hand %g %s\n", ask, h, VR_HotBlade_Desc(r, VRGetEntWeapon(self, h))));
 						break;
 				}
-				t5 = h != G->cVR_OffHand;
+				t5 = h != qk::cVR_OffHand;
 				I (OFS_RETURN) = qc::VR_HotBlade_Desc (Ent (r),
 				                                       (E (G->self)->weapon * t5) +
-				                                           (E (G->self)->weapon2 * (h == G->cVR_OffHand)))
+				                                           (E (G->self)->weapon2 * (h == qk::cVR_OffHand)))
 				                     .id ();
 				bi::dprint (bi::sprintf (qstr::hotblade_test_g_hand_g_s, ask, h, F (OFS_RETURN)));
 				// }
@@ -424,7 +425,7 @@ void VR_HotBlade_TestFrame ()
 			if (!m)
 				break;
 			// if((m.flags & FL_MONSTER) && m.takedamage && vlen(m.origin - self.origin) < nearD)
-			t8 = (float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+			t8 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 			t9 = E (m)->takedamage;
 			t8 = t8 && t9;
 			if (QI (t8))
@@ -445,7 +446,7 @@ void VR_HotBlade_TestFrame ()
 		if (near_ != G->world.ofs ())
 		{
 			// float dmg = (20 + VR_HotBlade_Extra(self, cVR_MainHand));
-			dmg = 20.0f + qc::VR_HotBlade_Extra (G->self, G->TRUE_);
+			dmg = 20.0f + qc::VR_HotBlade_Extra (G->self, qk::cVR_MainHand);
 			// vector mid = (near.absmin + near.absmax) * 0.5;
 			mid = (E (near_)->absmin + E (near_)->absmax) * 0.5f;
 			// near.vr_corpse, dmg));
@@ -456,7 +457,7 @@ void VR_HotBlade_TestFrame ()
 			                         dmg));
 			// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, mid, normalize(mid - self.origin));
 			QSETV (OFS_RETURN, qbi::normalize (mid - E (G->self)->origin));
-			qc::VR_Hit_Begin (G->TRUE_, G->TRUE_, mid, QV (OFS_RETURN));
+			qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, mid, QV (OFS_RETURN));
 			// T_Damage_VRMelee(near, self, self, dmg);
 			qc::T_Damage_VRMelee (Ent (near_), G->self, G->self, dmg);
 			// VR_Hit_End();
@@ -490,18 +491,18 @@ void VR_HotBlade_TestFrame ()
 			// vector l = VR_HotBlade_TestFind(ask == 8 ? CONTENT_LAVA : CONTENT_SLIME);
 			if (ask == 8.0f)
 			{
-				ternary = G->CONTENT_LAVA_;
+				ternary = qk::CONTENT_LAVA;
 			}
 			else
 			{
-				ternary = G->CONTENT_SLIME_;
+				ternary = qk::CONTENT_SLIME;
 			}
 			l = qc::VR_HotBlade_TestFind (game::self (), ternary);
 			// if(l == '0 0 0' && ask == 11)
 			if (qveq (l, glm::vec3 (0.0f, 0.0f, 0.0f)) && (ask == 11.0f))
 			{
 				// l = VR_HotBlade_TestFind(CONTENT_WATER);
-				l = qc::VR_HotBlade_TestFind (game::self (), G->CONTENT_WATER_);
+				l = qc::VR_HotBlade_TestFind (game::self (), qk::CONTENT_WATER);
 			}
 			// if(l != '0 0 0')
 			if (qvne (l, glm::vec3 (0.0f, 0.0f, 0.0f)))
@@ -592,14 +593,14 @@ void VR_HotBlade_TestFrame ()
 			if (best != G->world.ofs ())
 			{
 				// VR_WallTorch_Grip(best, self, cVR_OffHand, "hotblade test");
-				qc::VR_WallTorch_Grip (Ent (best), G->self, G->cVR_OffHand, qstr::hotblade_test);
+				qc::VR_WallTorch_Grip (Ent (best), G->self, qk::cVR_OffHand, qstr::hotblade_test);
 			}
 			// else if(ask == 10)
 		}
 		else if (ask == 10.0f)
 		{
 			// entity c = VR_Carry_Held(self, cVR_OffHand);
-			c = qc::VR_Carry_Held (G->self, G->cVR_OffHand).ofs ();
+			c = qc::VR_Carry_Held (G->self, qk::cVR_OffHand).ofs ();
 			// vector tip = VR_HotBlade_TestTip();
 			tip = qc::VR_HotBlade_TestTip (game::self ());
 			// if(c != world && VR_WallTorch_IsTorch(c) && c.wt_state == 1 && c.wt_fire > 0 && tip != '0 0 0')
@@ -705,7 +706,7 @@ void VR_HotBlade_TestFrame ()
 						if (!mon)
 							break;
 						// if((mon.flags & FL_MONSTER) && mon.takedamage && vlen(mon.origin - self.origin) < aimD)
-						t8 = (float)((int)E (mon)->flags & (int)G->FL_MONSTER_);
+						t8 = (float)((int)E (mon)->flags & (int)qk::FL_MONSTER);
 						t9 = E (mon)->takedamage;
 						t8 = t8 && t9;
 						if (QI (t8))
@@ -736,7 +737,7 @@ void VR_HotBlade_TestFrame ()
 						t8 = qbi::vlen (E (aim)->size) * 0.25f;
 						from = mid_77541 - (v3 * (24.0f + t8));
 						// traceline(from, mid, FALSE, self);
-						bi::traceline (from, mid_77541, G->cVR_OffHand, G->self);
+						bi::traceline (from, mid_77541, 0.0f, G->self);
 						// from, vlen(mid - from), trace_ent.classname, trace_fraction));
 						F (OFS_RETURN) = qbi::vlen (mid_77541 - from);
 						bi::dprint (bi::sprintf (qstr::hotblade_test_aimed_at_s_from,
@@ -752,7 +753,7 @@ void VR_HotBlade_TestFrame ()
 				// vel, '0 0 0', FALSE, ask == 13, WeaponIdToThrowDamage(wid));
 				t8 = ask == 13.0f;
 				F (OFS_RETURN) = qc::WeaponIdToThrowDamage (wid);
-				F (54559) = G->cVR_OffHand;
+				F (54559) = 0.0f;
 				F (54562) = t8;
 				F (54605) = F (OFS_RETURN);
 				thrown = QCALLI (qc::CreateThrownWeapon,
@@ -798,9 +799,9 @@ void VR_HotBlade_TestFrame ()
 					bi::dprint (bi::sprintf (qstr::hotblade_test_weapon_g_s_at, wid, ternary_77546, t8, F (OFS_RETURN)));
 				}
 				// VRSetHandEmpty(self, cVR_MainHand);
-				qc::VRSetHandEmpty (G->self, G->TRUE_);
+				qc::VRSetHandEmpty (G->self, qk::cVR_MainHand);
 				// W_SetCurrentAmmoFor(cVR_MainHand);
-				qc::W_SetCurrentAmmoFor (game::self (), G->TRUE_);
+				qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 				// self = oldSelf;
 			}
 		}

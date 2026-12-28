@@ -9,9 +9,7 @@ struct qgv_vr_mg_corpses
 {
 	int _0[31];
 	float time; // 31
-	int _32[590];
-	float FL_MONSTER_; // 622
-	int _623[1484];
+	int _32[2075];
 	float cvarh_vr_corpse_placed; // 2107
 	int _2108[1758];
 	float vr_spawn_live; // 3866

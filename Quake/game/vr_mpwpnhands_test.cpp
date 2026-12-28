@@ -17,6 +17,7 @@
 // Ends on its verdict line "mpwpnhands: N passed, M failed"; a step's give-up after giveUp seconds is a FAIL "timed out".
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_embed.h"
@@ -140,11 +141,11 @@ void handB (const glm::vec3& at, const glm::vec3& vel, bool grip, bool grabNow, 
 	b.set (&qfields::handpos, at);
 	b.set (&qfields::handvel, vel);
 	b.set (&qfields::handrot, E (Ent (mt.a))->handrot);
-	int bits = (int)E (b)->vrbits0 & ~((int)G->FL_CLIENT_ | (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_);
+	int bits = (int)E (b)->vrbits0 & ~((int)qk::FL_CLIENT | 1048576);
 	if (grip)
-		bits |= (int)G->FL_CLIENT_;
+		bits |= (int)qk::FL_CLIENT;
 	if (secondary)
-		bits |= (int)G->QVR_VRBITS0_MAINHAND_SECONDARY_;
+		bits |= 1048576;
 	b.set (&qfields::vrbits0, (float)bits);
 	if (grabNow)
 	{
@@ -165,7 +166,7 @@ void asB (void (*xFn) ())
 	const Ent b (mt.b);
 	const Ent was = G->self;
 	G->self = b;
-	b.set (&qfields::ishuman, G->TRUE_);
+	b.set (&qfields::ishuman, 1.0f);
 	placeA ();
 	xFn ();
 	b.set (&qfields::ishuman, mt.ishuman0);
@@ -222,7 +223,7 @@ float seatB (Ent r)
 	const Ent b (mt.b);
 	const Ent was = G->self;
 	G->self = b;
-	b.set (&qfields::ishuman, G->TRUE_);
+	b.set (&qfields::ishuman, 1.0f);
 	const float gone = qc::VR_Reload_HeldFrame (handMain, r);
 	b.set (&qfields::ishuman, mt.ishuman0);
 	G->self = was;

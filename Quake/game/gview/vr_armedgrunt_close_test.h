@@ -13,18 +13,7 @@ struct qgv_vr_armedgrunt_close_test
 	float frametime; // 32
 	int _33[26];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[6];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[7];
-	float AID_LAVA_NAILS_; // 634
-	int _635[1];
-	float AID_PLASMA_; // 636
-	int _637[804];
+	int _62[1379];
 	float cvarh_scratch1; // 1441
 	int _1442[156];
 	float cvarh_vr_agrunt_debug; // 1598

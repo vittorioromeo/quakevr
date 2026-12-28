@@ -13,35 +13,9 @@ struct qgv_ad_ad_mon_zombie
 	float time; // 31
 	int _32[27];
 	glm::vec3 v_forward; // 59
-	int _62[554];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[9];
+	int _62[571];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	int _635[2];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[4];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[27];
-	float SVC_FOUNDSECRET_; // 671
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[23];
-	float IID_ROCKETS_; // 696
-	int _697[27];
-	float VR_MELEE_TIPJUMP_; // 724
-	int _725[7484];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[1154];
-	float MAX_CHARMER_DISTANCE_; // 9364
-	int _9365[14528];
+	int _634[23259];
 	game::Str ad_string_null; // 23893
 	int _23894[4];
 	float ad_skill; // 23898
@@ -49,20 +23,10 @@ struct qgv_ad_ad_mon_zombie
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[703];
 	int ad_MON_ONFLR; // 24728
-	int _24729[16];
-	float ad_CT_REFLECTLIGHT; // 24745
-	int _24746[126];
+	int _24729[143];
 	int ad_MODEL_PROJ_FLESH; // 24872
 	int ad_MODEL_PROJ_FLESHP; // 24873
-	int _24874[225];
-	float ad_CG_ZOMBIE; // 25099
-	int _25100[24];
-	float ad_CT_MONZOMBIE; // 25124
-	int _25125[48];
-	float ad_CT_MONMUMMY; // 25173
-	int _25174[57];
-	float ad_CT_PROJ_FLESH; // 25231
-	int _25232[1702];
+	int _24874[2060];
 	game::Fn ad_monster_use; // 26934
 	int _26935[2394];
 	game::Fn ad_zombie_stand1; // 29329

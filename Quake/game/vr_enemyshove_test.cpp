@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -70,7 +71,7 @@ void VR_EnemyShove_TestShoveNearest ()
 		if (!e)
 			break;
 		// if((e.flags & FL_MONSTER) && e.health > 0 && vlen(e.origin - self.origin) < bestDist)
-		t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		t2 = t0 != 0.0f;
 		if (QI (t2))
 		{
@@ -112,7 +113,7 @@ void VR_EnemyShove_TestShoveNearest ()
 	// dprint(sprintf("enemy shove: test: shoving %s %.0f units away (frame %g)\n", best.classname, bestDist, best.frame));
 	bi::dprint (bi::sprintf (qstr::enemy_shove_test_shoving_s_0f, E (best)->classname.bits (), bestDist, E (best)->frame));
 	// VR_Bash_Hit(best, best.origin, normalize(dir), QVR_HITKIND_SHOVE, -1, 1, 1);
-	qc::VR_Bash_Hit (Ent (best), E (best)->origin, qbi::normalize (dir), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, -1.0f, 1.0f, 1.0f);
+	qc::VR_Bash_Hit (Ent (best), E (best)->origin, qbi::normalize (dir), qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f, 1.0f);
 	// };
 	QCPP_LEAVE ();
 	return;
@@ -135,7 +136,7 @@ void VR_Climb_TestBlastGo ()
 	// T_RadiusDamage(self, world, 60, world);
 	qc::T_RadiusDamage (G->self, G->world, 60.0f, G->world);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// WriteVec3(MSG_BROADCAST, self.origin);

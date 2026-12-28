@@ -15,22 +15,9 @@ struct qgv_vr_run
 	game::Str mapname; // 34
 	float deathmatch; // 35
 	float coop; // 36
-	int _37[579];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[10];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[3];
+	int _37[596];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[11];
-	float QVR_VRBITS0_OFFHAND_PRIMARY_; // 645
-	int _646[1];
-	float IT_LASER_CANNON_; // 647
-	int _648[28];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[2718];
+	int _634[2762];
 	float cvarh_vr_run_hubgo; // 3396
 	int _3397[14];
 	float cvarh_vr_runsetup_ask; // 3411

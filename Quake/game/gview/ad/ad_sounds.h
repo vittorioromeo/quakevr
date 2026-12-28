@@ -11,22 +11,9 @@ struct qgv_ad_ad_sounds
 	game::Ent self; // 28
 	int _29[2];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[3];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	int _624[9];
+	int _32[601];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[1];
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[5667];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[17586];
-	float ad_ATTN_QUIET; // 23890
-	int _23891[133];
+	int _634[23390];
 	game::Fn ad_SUB_Null; // 24024
 	int _24025[799];
 	int ad_SOUND_EMPTY; // 24824

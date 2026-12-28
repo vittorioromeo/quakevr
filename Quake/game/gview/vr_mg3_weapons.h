@@ -21,23 +21,11 @@ struct qgv_vr_mg3_weapons
 	glm::vec3 trace_endpos; // 71
 	int _74[4];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[5];
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625
-	int _626[7];
+	int _79[554];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	int _637[43];
+	int _634[46];
 	game::Str string_null; // 680
-	int _681[7];
-	float VR_GRAB_AMMO_POUCH_; // 688
-	int _689[724];
+	int _681[732];
 	game::Ent vr_grab_made; // 1413
 	int _1414[16];
 	float cvarh_developer; // 1430

@@ -13,17 +13,9 @@ struct qgv_rogue_newitems
 	float time; // 31
 	int _32[3];
 	float deathmatch; // 35
-	int _36[581];
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[61];
+	int _36[644];
 	game::Str string_null; // 680
-	int _681[22];
-	float IID_SHIELD_; // 703
-	float IID_ANTIGRAV_; // 704
-	int _705[1];
-	float IID_V_SPHERE_; // 706
-	int _707[36];
+	int _681[62];
 	float item_taken; // 743
 	int _744[4672];
 	game::Fn SUB_regen; // 5416

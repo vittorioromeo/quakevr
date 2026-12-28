@@ -2,6 +2,8 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "world.h" // (MOVE_)
+#include "game_consts.h"
 #include "decls/vr_agarmor.h"
 #include "decls/combat.h"
 #include "decls/rogue.h"
@@ -155,9 +157,9 @@ void VR_ARS_Still (Ent e)
 	// e.health = 1000;
 	e.set (&qfields::health, 1000.0f);
 	// e.takedamage = DAMAGE_AIM;
-	e.set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+	e.set (&qfields::takedamage, qk::DAMAGE_AIM);
 	// e.flags = e.flags | FL_MONSTER;
-	e.set (&qfields::flags, (float)((int)E (e)->flags | (int)G->FL_MONSTER_));
+	e.set (&qfields::flags, (float)((int)E (e)->flags | (int)qk::FL_MONSTER));
 	// };
 }
 
@@ -174,7 +176,7 @@ float VR_ARS_Pool (Ent e)
 	for (;;)
 	{
 		frame.loop ();
-		if (!(i < G->MOVETYPE_BOUNCE_))
+		if (!(i < qk::VR_AR_PIECES))
 			break;
 		// s = s + e.vr_ar_hp[i];
 		t0 = QCPP_LOADF (e, game::at (G->vr_ar_hp, i));
@@ -260,7 +262,7 @@ float VR_ARS_Meets (Ent e, float i, glm::vec3 at, glm::vec3 dir)
 		}
 		off = ternary_77520;
 		// if(ragdollbone(e, at + off, QVR_ARMOR_SHOT, dir) != i)
-		t3 = bi::ragdollbone (e, at + off, G->QVR_ARMOR_SHOT_, dir) != i;
+		t3 = bi::ragdollbone (e, at + off, qk::QVR_ARMOR_SHOT, dir) != i;
 		if (QI (t3))
 		{
 			// return FALSE;
@@ -270,7 +272,7 @@ float VR_ARS_Meets (Ent e, float i, glm::vec3 at, glm::vec3 dir)
 		j = j + 1.0f;
 	}
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // vr_agarmor_shot_test.qc:105
@@ -465,12 +467,12 @@ glm::vec3 VR_ARS_Line (Ent e, float i)
 		}
 		else
 		{
-			bi::traceline (at + (out * 56.0f), at, G->TRUE_, Ent (pl));
+			bi::traceline (at + (out * 56.0f), at, 1.0f, Ent (pl));
 			// float wayClear = (!trace_startsolid && (trace_fraction == 1));
 			t8 = G->trace_fraction == 1.0f;
 			wayClear = (!G->trace_startsolid) && t8;
 			// traceline(at + out * 56, at - out * 8, MOVE_HITMODEL, pl);
-			bi::traceline (at + (out * 56.0f), at - (out * 8.0f), G->FL_ONGROUND_, Ent (pl));
+			bi::traceline (at + (out * 56.0f), at - (out * 8.0f), MOVE_HITMODEL, Ent (pl));
 			// if(wayClear && (trace_ent == e) && (vlen(trace_endpos - at) < 3.5) && VR_ARS_Meets(e, i, at, -out))
 			t0 = wayClear && (G->trace_ent == e);
 			if (QI (t0))
@@ -618,7 +620,7 @@ void VR_ARS_Judge ()
 		// vr_ars_fails = vr_ars_fails + 1;
 		G->vr_ars_fails = G->vr_ars_fails + 1.0f;
 		// VR_Test_Count(FALSE);
-		qc::VR_Test_Count (G->cVR_OffHand);
+		qc::VR_Test_Count (0.0f);
 		// b, i, VR_ARS_WeaponName(w), took, plates, vr_ars_m0, e.vr_ar_mask);
 		I (OFS_RETURN) = qc::VR_ARS_WeaponName (w).id ();
 		head = bi::sprintf (qstr::agarmor_shot_test_fail_kind_g, b, i, F (OFS_RETURN), took, plates, G->vr_ars_m0, E (e)->vr_ar_mask)
@@ -648,8 +650,8 @@ void VR_ARS_Judge ()
 		        .bits ())));
 		// ragdollbone(e, vr_proj_at, QVR_ARMOR_SHOT, vr_proj_dir),
 		// ragdollbone(e, vr_ars_at, QVR_ARMOR_SHOT, vr_ars_dir), e.origin - vr_ars_org, vr_ars_pre - vr_ars_org,
-		t0 = bi::ragdollbone (Ent (e), G->vr_proj_at, G->QVR_ARMOR_SHOT_, G->vr_proj_dir);
-		bi::ragdollbone (Ent (e), G->vr_ars_at, G->QVR_ARMOR_SHOT_, G->vr_ars_dir);
+		t0 = bi::ragdollbone (Ent (e), G->vr_proj_at, qk::QVR_ARMOR_SHOT, G->vr_proj_dir);
+		bi::ragdollbone (Ent (e), G->vr_ars_at, qk::QVR_ARMOR_SHOT, G->vr_ars_dir);
 		// e.velocity, e.movetype, e.flags));
 		qc::VR_Test_Print (Str (QI (
 		    bi::sprintf (qstr::agarmor_shot_test_asked_now_g,
@@ -671,7 +673,7 @@ void VR_ARS_Judge ()
 		return;
 	}
 	// VR_Test_Count(TRUE);
-	qc::VR_Test_Count (G->TRUE_);
+	qc::VR_Test_Count (1.0f);
 	// };
 	QCPP_LEAVE ();
 	return;
@@ -738,7 +740,7 @@ float VR_ARS_Fire ()
 			// vr_ars_proj = world; // (the last kind's last projectile, gone, is not this shot's)
 			G->vr_ars_proj = G->world;
 			// return TRUE; // (no projectile: the next frame fires)
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// entity e = vr_ars_e0;
 		e = G->vr_ars_e0.ofs ();
@@ -753,7 +755,7 @@ float VR_ARS_Fire ()
 			// self = oldself0;
 		}
 		// e.flags = e.flags | FL_ONGROUND;
-		Ent (e).set (&qfields::flags, (float)((int)E (e)->flags | (int)G->FL_ONGROUND_));
+		Ent (e).set (&qfields::flags, (float)((int)E (e)->flags | (int)qk::FL_ONGROUND));
 		// vr_ars_org = vr_ars_pre = e.origin;
 		G->vr_ars_pre = E (e)->origin;
 		G->vr_ars_org = G->vr_ars_pre;
@@ -789,7 +791,7 @@ float VR_ARS_Fire ()
 			// vr_ars_fc = fc;
 			G->vr_ars_fc = fc;
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// if((vlen(fc - vr_ars_fc) > 0.01) && (time < vr_ars_settle))
 		t0 = qbi::vlen (fc - G->vr_ars_fc) > 0.00999999978f;
@@ -799,7 +801,7 @@ float VR_ARS_Fire ()
 			// vr_ars_fc = fc;
 			G->vr_ars_fc = fc;
 			// return TRUE;
-			return G->TRUE_;
+			return 1.0f;
 		}
 		// vector out = VR_ARS_Line(e, i);
 		out = qc::VR_ARS_Line (Ent (e), i);
@@ -910,7 +912,7 @@ float VR_ARS_Fire ()
 	}
 	// continue; // (hitscan: judged at once; the next shot this frame too)
 	// return TRUE;
-	return G->TRUE_;
+	return 1.0f;
 	// return FALSE;
 	return 0.0f;
 }
@@ -947,7 +949,7 @@ void VR_ARS_End ()
 		// entity pl = VR_Player();
 		pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
 		// pl.flags = pl.flags - (pl.flags & FL_GODMODE) + vr_ars_god;
-		t0 = (E (pl)->flags - (float)((int)E (pl)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)) + G->vr_ars_god;
+		t0 = (E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_GODMODE)) + G->vr_ars_god;
 		t1 = QF (QCPP_ADDRESS (pl, fld::flags, 322834));
 		QCPP_STOREP (QI (t1), QI (t0));
 	}
@@ -1026,7 +1028,7 @@ void VR_ARS_Frame (float request)
 	if (request != 0.0f)
 	{
 		// VR_Test_BeginFlags("agarmor shot test", VR_TEST_LOUD);
-		qc::VR_Test_BeginFlags (qstr::agarmor_shot_test, G->TRUE_);
+		qc::VR_Test_BeginFlags (qstr::agarmor_shot_test, qk::VR_TEST_LOUD);
 		// vr_ars_rule = cvar_hget(cvarh_vr_agarmor_rule);
 		G->vr_ars_rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
 		// vr_ars_dtime = cvar_hget(cvarh_vr_agarmor_debris_time);
@@ -1063,9 +1065,9 @@ void VR_ARS_Frame (float request)
 			// cvar_set("vr_hit_react", "0");
 			bi::cvar_set (qstr::vr_hit_react, qstr::n0);
 			// vr_ars_god = p.flags & FL_GODMODE;
-			G->vr_ars_god = (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+			G->vr_ars_god = (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 			// p.flags = p.flags | FL_GODMODE;
-			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 			// vr_ars_t0 = time;
 			G->vr_ars_t0 = G->time;
 			// return; // (their poses first drawn)
@@ -1243,7 +1245,7 @@ void VR_ARS_Frame (float request)
 			{
 				// VR_ART_Check(FALSE, sprintf("timed out: the ragdoll at rest (shot %g)", vr_ars_n));
 				bi::sprintf (qstr::timed_out_the_ragdoll_at_rest, G->vr_ars_n);
-				qc::VR_ART_Check (G->cVR_OffHand, Str (QI (F (OFS_RETURN))));
+				qc::VR_ART_Check (0.0f, Str (QI (F (OFS_RETURN))));
 				// VR_ARS_End();
 				qc::VR_ARS_End ();
 				// return;
@@ -1390,7 +1392,7 @@ void VR_ARS_Frame (float request)
 		if (G->vr_ars_proj == G->world)
 		{
 			// VR_ART_Check(FALSE, "a plate's debris made");
-			qc::VR_ART_Check (G->cVR_OffHand, qstr::a_plate_s_debris_made);
+			qc::VR_ART_Check (0.0f, qstr::a_plate_s_debris_made);
 			// VR_ARS_End();
 			qc::VR_ARS_End ();
 			// return;

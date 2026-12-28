@@ -196,7 +196,7 @@ void VR_AM_OgreRow ()
 	G->vr_am_pain2 = game::Str::engine ("ogre/ogpain1.wav");
 	G->vr_am_loot_aid = armed::aidRockets; // (id's two rockets)
 	G->vr_am_loot_n = 2.0f;
-	G->vr_am_classes = G->VR_AM_CLASSES_ALL_;
+	G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
 	G->vr_am_takes_ranged = 1.0f;
 	G->vr_am_back_lo = glm::vec3 (343.0f, 148.0f, 0.0f);
 	G->vr_am_back_hi = glm::vec3 (134.0f, 338.0f, 0.0f);
@@ -235,7 +235,7 @@ void VR_AM_Row (float k)
 	if (adKnight (k) && !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
 	{
 		// k = VR_AM_KNIGHT; // (AD's armed knights without AD's data: the knight; VR_AM_Resolve)
-		k = G->VR_ATT_DAGGER_;
+		k = qk::VR_AM_KNIGHT;
 	}
 	// if(vr_am_filled && k == vr_am_kind)
 	// (rigauto3: filled with vr_agpose_rigbase's generation, 1 at first: a change of it fills the row again)
@@ -297,13 +297,13 @@ void VR_AM_Row (float k)
 		// vr_am_pain2 = "knight/khurt.wav";
 		G->vr_am_pain2 = qstr::knight_khurt_wav;
 		// vr_am_loot_aid = AID_SHELLS;
-		G->vr_am_loot_aid = G->TRUE_;
+		G->vr_am_loot_aid = qk::AID_SHELLS;
 		// vr_am_loot_n = 5;
 		G->vr_am_loot_n = 5.0f;
 		// vr_am_classes = VR_AM_CLASSES_ALL;
-		G->vr_am_classes = G->VR_AM_CLASSES_ALL_;
+		G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
 		// vr_am_takes_ranged = VR_AM_TAKES_KNIGHTS;
-		G->vr_am_takes_ranged = G->VR_ATT_DAGGER_;
+		G->vr_am_takes_ranged = qk::VR_AM_TAKES_KNIGHTS;
 		// vr_am_back_lo = '133 300 0'; // (the back at the belt, x -3.7, z 7)
 		G->vr_am_back_lo = glm::vec3 (133.0f, 300.0f, 0.0f);
 		// vr_am_back_hi = '284 179 0'; // (... at the shoulder blades, x -2.4, z 17)
@@ -315,7 +315,7 @@ void VR_AM_Row (float k)
 		// vr_am_range_threat = 1.2;
 		G->vr_am_range_threat = 1.20000005f;
 		// if(k == VR_AM_DGUARD)
-		if (k == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+		if (k == qk::VR_AM_DGUARD)
 		{
 			// vr_am_name = "Death Guard";
 			G->vr_am_name = qstr::death_guard;
@@ -452,13 +452,13 @@ void VR_AM_Row (float k)
 		// vr_am_pain2 = "hknight/pain1.wav";
 		G->vr_am_pain2 = qstr::hknight_pain1_wav;
 		// vr_am_loot_aid = AID_SHELLS;
-		G->vr_am_loot_aid = G->TRUE_;
+		G->vr_am_loot_aid = qk::AID_SHELLS;
 		// vr_am_loot_n = 5; // (a grunt's: its worn pack's when its gun's spare rounds are spent)
 		G->vr_am_loot_n = 5.0f;
 		// vr_am_classes = VR_AM_CLASSES_ALL;
-		G->vr_am_classes = G->VR_AM_CLASSES_ALL_;
+		G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
 		// vr_am_takes_ranged = VR_AM_TAKES_KNIGHTS; // (the knights' setting, Ranged Knights: 0, a blade)
-		G->vr_am_takes_ranged = G->VR_ATT_DAGGER_;
+		G->vr_am_takes_ranged = qk::VR_AM_TAKES_KNIGHTS;
 		// vr_am_back_lo = '105 106 0'; // (his back at the belt, x -5.3, z 11.8)
 		G->vr_am_back_lo = glm::vec3 (105.0f, 106.0f, 0.0f);
 		// vr_am_back_hi = '327 330 0'; // (... at the shoulder blades, x -4, z 20)
@@ -495,7 +495,7 @@ void VR_AM_Row (float k)
 		return;
 	}
 	// if(k == VR_AM_KNIGHT)
-	if (k == G->VR_ATT_DAGGER_)
+	if (k == qk::VR_AM_KNIGHT)
 	{
 		// vr_am_name = "Knight";
 		G->vr_am_name = qstr::knight;
@@ -549,13 +549,13 @@ void VR_AM_Row (float k)
 		// vr_am_pain2 = "knight/khurt.wav";
 		G->vr_am_pain2 = qstr::knight_khurt_wav;
 		// vr_am_loot_aid = AID_SHELLS;
-		G->vr_am_loot_aid = G->TRUE_;
+		G->vr_am_loot_aid = qk::AID_SHELLS;
 		// vr_am_loot_n = 5; // (a grunt's: its worn pack's when its gun's spare rounds are spent)
 		G->vr_am_loot_n = 5.0f;
 		// vr_am_classes = VR_AM_CLASSES_ALL;
-		G->vr_am_classes = G->VR_AM_CLASSES_ALL_;
+		G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
 		// vr_am_takes_ranged = VR_AM_TAKES_KNIGHTS; // (0, the game's: a knight's a blade; Ranged Knights: 1)
-		G->vr_am_takes_ranged = G->VR_ATT_DAGGER_;
+		G->vr_am_takes_ranged = qk::VR_AM_TAKES_KNIGHTS;
 		// vr_am_back_lo = '145 172 0'; // (his back at the belt, x -2, z 1.9)
 		G->vr_am_back_lo = glm::vec3 (145.0f, 172.0f, 0.0f);
 		// vr_am_back_hi = '180 320 0'; // (... at the shoulder blades, x -1.4, z 13.5)
@@ -590,7 +590,7 @@ void VR_AM_Row (float k)
 		return;
 	}
 	// if(k == VR_AM_ENFORCER)
-	if (k == G->TRUE_)
+	if (k == qk::VR_AM_ENFORCER)
 	{
 		// vr_am_name = "Enforcer";
 		G->vr_am_name = qstr::enforcer;
@@ -644,11 +644,11 @@ void VR_AM_Row (float k)
 		// vr_am_pain2 = "enforcer/pain2.wav";
 		G->vr_am_pain2 = qstr::enforcer_pain2_wav;
 		// vr_am_loot_aid = AID_CELLS;
-		G->vr_am_loot_aid = G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		G->vr_am_loot_aid = qk::AID_CELLS;
 		// vr_am_loot_n = 5;
 		G->vr_am_loot_n = 5.0f;
 		// vr_am_classes = VR_AM_CLASSES_ALL;
-		G->vr_am_classes = G->VR_AM_CLASSES_ALL_;
+		G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
 		// vr_am_takes_ranged = 1;
 		G->vr_am_takes_ranged = 1.0f;
 		// (enftank: its closed back, drawn since its pack was cut out (enfpack); the old pair, 328 332 / 343 351, were
@@ -687,7 +687,7 @@ void VR_AM_Row (float k)
 		return;
 	}
 	// vr_am_kind = VR_AM_GRUNT;
-	G->vr_am_kind = G->cVR_OffHand;
+	G->vr_am_kind = qk::VR_AM_GRUNT;
 	// vr_am_name = "Grunt";
 	G->vr_am_name = qstr::grunt;
 	// vr_am_spawnname = "monster_vr_grunt";
@@ -740,11 +740,11 @@ void VR_AM_Row (float k)
 	// vr_am_pain2 = "soldier/pain2.wav";
 	G->vr_am_pain2 = qstr::soldier_pain2_wav;
 	// vr_am_loot_aid = AID_SHELLS;
-	G->vr_am_loot_aid = G->TRUE_;
+	G->vr_am_loot_aid = qk::AID_SHELLS;
 	// vr_am_loot_n = 5;
 	G->vr_am_loot_n = 5.0f;
 	// vr_am_classes = VR_AM_CLASSES_ALL;
-	G->vr_am_classes = G->VR_AM_CLASSES_ALL_;
+	G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
 	// vr_am_takes_ranged = 1;
 	G->vr_am_takes_ranged = 1.0f;
 	// vr_am_fit_scale = '1 1 1';
@@ -781,7 +781,7 @@ float VR_AM_Resolve (float k)
 	// return ((k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW) && !cvar_hget(cvarh_vr_ad_mounted)) ? VR_AM_KNIGHT : k;
 	if (adKnight (k) && !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
 	{
-		ternary = G->VR_ATT_DAGGER_;
+		ternary = qk::VR_AM_KNIGHT;
 		return ternary;
 	}
 	ternary = k;
@@ -825,7 +825,7 @@ float VR_AM_KnightBody (float k)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_KnightBody);
 	// return k == VR_AM_KNIGHT || k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW;
-	return (k == G->VR_ATT_DAGGER_) || adKnight (k);
+	return (k == qk::VR_AM_KNIGHT) || adKnight (k);
 }
 
 // vr_armedmon.qc:424
@@ -926,12 +926,12 @@ void VR_AM_Anim (Ent self, float a, float i, game::Fn next)
 	// float f = vr_am_f_take + i;
 	f = G->vr_am_f_take + i;
 	// if(a == VR_AM_A_RUN)         { f = vr_am_f_run + i; }
-	if (a == G->cVR_OffHand)
+	if (a == qk::VR_AM_A_RUN)
 	{
 		f = G->vr_am_f_run + i;
 		// else if(a == VR_AM_A_ATK)
 	}
-	else if (a == G->TRUE_)
+	else if (a == qk::VR_AM_A_ATK)
 	{
 		// f = vr_am_f_atk + i;
 		f = G->vr_am_f_atk + i;
@@ -947,7 +947,7 @@ void VR_AM_Anim (Ent self, float a, float i, game::Fn next)
 		}
 		// else if(a == VR_AM_A_SHOVE)  { f = vr_am_f_shove + i; }
 	}
-	else if (a == G->VR_ATT_DAGGER_)
+	else if (a == qk::VR_AM_A_SHOVE)
 	{
 		f = G->vr_am_f_shove + i;
 		// else if(a == VR_AM_A_RELOAD) { f = vr_am_f_reload + i - floor(i / vr_am_n_reload) * vr_am_n_reload; }
@@ -1019,7 +1019,7 @@ float VR_AM_Takes (Ent g_, float wid)
 	}
 	// float ranged = vr_am_takes_ranged == VR_AM_TAKES_KNIGHTS
 	// ? (cvar_hget(cvarh_vr_agknight_ranged_pickup) || cvar_hget(cvarh_vr_run_rangedknights)) : vr_am_takes_ranged;
-	if (G->vr_am_takes_ranged == G->VR_ATT_DAGGER_)
+	if (G->vr_am_takes_ranged == qk::VR_AM_TAKES_KNIGHTS)
 	{
 		t0 = qbi::cvar_hget (G->cvarh_vr_agknight_ranged_pickup);
 		if (!(t0 != 0.0f))

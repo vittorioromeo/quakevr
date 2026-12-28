@@ -282,13 +282,13 @@ glm::vec3 aimPoint (int i)
 		case Target::Wall:
 		{
 			const glm::vec3 eye = p->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
-			bi::traceline (eye, eye + G->v_forward * 400.0f, G->TRUE_, p);
+			bi::traceline (eye, eye + G->v_forward * 400.0f, 1.0f, p);
 			return G->trace_endpos + side;
 		}
 		default:
 		{
 			const glm::vec3 ahead = p->origin + G->v_forward * 72.0f + side;
-			bi::traceline (ahead, ahead - glm::vec3 (0.0f, 0.0f, 200.0f), G->TRUE_, p);
+			bi::traceline (ahead, ahead - glm::vec3 (0.0f, 0.0f, 200.0f), 1.0f, p);
 			return G->trace_endpos;
 		}
 	}

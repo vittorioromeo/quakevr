@@ -1,6 +1,7 @@
 // vr_weaponinst.cpp -- the game code of QuakeC's vr_weaponinst.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "vr/vr_server_counter.hpp"
 #include "vr/vr_connection.hpp"
 #include "decls/vr.h"
@@ -222,7 +223,7 @@ Ent WeaponInst_Owned (Ent p, float xWid, Ent xInst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WeaponInst_Owned);
-	if (xInst == G->world || !(float)((int)E (p)->flags & (int)G->FL_CLIENT_))
+	if (xInst == G->world || !(float)((int)E (p)->flags & (int)qk::FL_CLIENT))
 	{
 		return xInst;
 	}
@@ -517,7 +518,7 @@ Ent VRGetEntWeaponInst (Ent e, float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRGetEntWeaponInst);
 	// if(xHand == cVR_OffHand) return e.weaponinst2;
-	if (xHand == G->cVR_OffHand)
+	if (xHand == qk::cVR_OffHand)
 	{
 		return E (e)->weaponinst2;
 	}
@@ -556,7 +557,7 @@ float VR_Attach_Strikes (float xKind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Attach_Strikes);
 	// float(float xKind) VR_Attach_Strikes = { return xKind == VR_ATT_BAYONET || xKind == VR_ATT_DAGGER; };
-	return (xKind == G->TRUE_) || (xKind == G->VR_ATT_DAGGER_);
+	return (xKind == qk::VR_ATT_BAYONET) || (xKind == qk::VR_ATT_DAGGER);
 }
 
 // vr_weaponinst.qc:230
@@ -566,7 +567,7 @@ Str VR_Attach_OkKey (float xKind)
 	const FnFrame frame (fnum::VR_Attach_OkKey);
 	int ternary;
 	// string(float xKind) VR_Attach_OkKey = { return xKind == VR_ATT_DAGGER ? "att2_ok" : "att1_ok"; };
-	if (xKind == G->VR_ATT_DAGGER_)
+	if (xKind == qk::VR_ATT_DAGGER)
 	{
 		ternary = qstr::att2_ok.id ();
 		return Str (ternary);
@@ -637,7 +638,7 @@ void VRSetEntWeaponInst (Ent e, float xHand, Ent xInst)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRSetEntWeaponInst);
 	// if(xHand == cVR_OffHand) e.weaponinst2 = xInst;
-	if (xHand == G->cVR_OffHand)
+	if (xHand == qk::cVR_OffHand)
 	{
 		e.set (&qfields::weaponinst2, xInst);
 		// };
@@ -654,7 +655,7 @@ float VRGetEntWeaponClip (Ent e, float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VRGetEntWeaponClip);
 	// if(xHand == cVR_OffHand) return e.weaponinst2.wi_clip;
-	if (xHand == G->cVR_OffHand)
+	if (xHand == qk::cVR_OffHand)
 	{
 		return E (E (e)->weaponinst2)->wi_clip;
 	}
@@ -675,7 +676,7 @@ void VRSetEntWeaponClip (Ent e, float xHand, float xClip)
 	if (!r)
 	{
 		// if((xHand == cVR_OffHand ? e.weapon2 : e.weapon) == WID_FIST)
-		if (xHand == G->cVR_OffHand)
+		if (xHand == qk::cVR_OffHand)
 		{
 			ternary = E (e)->weapon2;
 		}
@@ -689,7 +690,7 @@ void VRSetEntWeaponClip (Ent e, float xHand, float xClip)
 			return;
 		}
 		// r = WeaponInst_Owned(e, xHand == cVR_OffHand ? e.weapon2 : e.weapon, WeaponInst_New(0));
-		if (xHand == G->cVR_OffHand)
+		if (xHand == qk::cVR_OffHand)
 		{
 			ternary_77504 = E (e)->weapon2;
 		}
@@ -734,7 +735,7 @@ void VRGiveEntWeapon (Ent e, float xHand, float xWid, float xFlags, float xClip)
 	// VR_ADGun_Placed(xWid); // (an AD soldier's gun: its model made and precached first, the hands' models are sent by index)
 	qc::VR_ADGun_Placed (xWid);
 	// if(xHand == cVR_OffHand) { e.weapon2 = xWid; e.weaponflags2 = xFlags; }
-	if (xHand == G->cVR_OffHand)
+	if (xHand == qk::cVR_OffHand)
 	{
 		e.set (&qfields::weapon2, xWid);
 		e.set (&qfields::weaponflags2, xFlags);
@@ -804,27 +805,27 @@ Ent VRGetEntHolsterWeaponInst (Ent e, float xHolster)
 		return E (e)->holsterweaponinst0;
 	}
 	// if(xHolster == QVR_HS_RIGHT_SHOULDER_HOLSTER) { return e.holsterweaponinst1; }
-	if (xHolster == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (xHolster == qk::QVR_HS_RIGHT_SHOULDER_HOLSTER)
 	{
 		return E (e)->holsterweaponinst1;
 	}
 	// if(xHolster == QVR_HS_LEFT_HIP_HOLSTER)       { return e.holsterweaponinst2; }
-	if (xHolster == G->AID_LAVA_NAILS_)
+	if (xHolster == qk::QVR_HS_LEFT_HIP_HOLSTER)
 	{
 		return E (e)->holsterweaponinst2;
 	}
 	// if(xHolster == QVR_HS_RIGHT_HIP_HOLSTER)      { return e.holsterweaponinst3; }
-	if (xHolster == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (xHolster == qk::QVR_HS_RIGHT_HIP_HOLSTER)
 	{
 		return E (e)->holsterweaponinst3;
 	}
 	// if(xHolster == QVR_HS_LEFT_UPPER_HOLSTER)     { return e.holsterweaponinst4; }
-	if (xHolster == G->FL_CLIENT_)
+	if (xHolster == qk::QVR_HS_LEFT_UPPER_HOLSTER)
 	{
 		return E (e)->holsterweaponinst4;
 	}
 	// if(xHolster == QVR_HS_RIGHT_UPPER_HOLSTER)    { return e.holsterweaponinst5; }
-	if (xHolster == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	if (xHolster == qk::QVR_HS_RIGHT_UPPER_HOLSTER)
 	{
 		return E (e)->holsterweaponinst5;
 	}
@@ -844,31 +845,31 @@ void VRSetEntHolsterWeaponInst (Ent e, float xHolster, Ent xInst)
 		return;
 	}
 	// if(xHolster == QVR_HS_RIGHT_SHOULDER_HOLSTER) { e.holsterweaponinst1 = xInst; return; }
-	if (xHolster == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)
+	if (xHolster == qk::QVR_HS_RIGHT_SHOULDER_HOLSTER)
 	{
 		e.set (&qfields::holsterweaponinst1, xInst);
 		return;
 	}
 	// if(xHolster == QVR_HS_LEFT_HIP_HOLSTER)       { e.holsterweaponinst2 = xInst; return; }
-	if (xHolster == G->AID_LAVA_NAILS_)
+	if (xHolster == qk::QVR_HS_LEFT_HIP_HOLSTER)
 	{
 		e.set (&qfields::holsterweaponinst2, xInst);
 		return;
 	}
 	// if(xHolster == QVR_HS_RIGHT_HIP_HOLSTER)      { e.holsterweaponinst3 = xInst; return; }
-	if (xHolster == G->QVR_HS_RIGHT_HIP_HOLSTER_)
+	if (xHolster == qk::QVR_HS_RIGHT_HIP_HOLSTER)
 	{
 		e.set (&qfields::holsterweaponinst3, xInst);
 		return;
 	}
 	// if(xHolster == QVR_HS_LEFT_UPPER_HOLSTER)     { e.holsterweaponinst4 = xInst; return; }
-	if (xHolster == G->FL_CLIENT_)
+	if (xHolster == qk::QVR_HS_LEFT_UPPER_HOLSTER)
 	{
 		e.set (&qfields::holsterweaponinst4, xInst);
 		return;
 	}
 	// if(xHolster == QVR_HS_RIGHT_UPPER_HOLSTER)    { e.holsterweaponinst5 = xInst; return; }
-	if (xHolster == G->QVR_HS_RIGHT_UPPER_HOLSTER_)
+	if (xHolster == qk::QVR_HS_RIGHT_UPPER_HOLSTER)
 	{
 		e.set (&qfields::holsterweaponinst5, xInst);
 		return;
@@ -1065,7 +1066,7 @@ Str VRWeaponInstDesc (Ent e, float xHand)
 	// entity r = VRGetEntWeaponInst(e, xHand);
 	r = qc::VRGetEntWeaponInst (e, xHand).ofs ();
 	// return sprintf("weapon %g #%g clip %g", xHand == cVR_OffHand ? e.weapon2 : e.weapon, r.wi_uid, r.wi_clip);
-	if (xHand == G->cVR_OffHand)
+	if (xHand == qk::cVR_OffHand)
 	{
 		ternary = E (e)->weapon2;
 	}

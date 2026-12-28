@@ -14,46 +14,11 @@ struct qgv_ad_ad_mon_hogreham
 	int _32[27];
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
-	int _65[551];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[4];
-	float AID_LAVA_NAILS_; // 634
-	int _635[1];
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[33];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[19];
-	float VR_MELEE_JUMP_; // 692
-	int _693[21];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[4457];
-	float VR_SHOVE_FRICTION_; // 5172
-	int _5173[3036];
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
-	int _8210[3139];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[13399];
-	float ad_CG_OGRE; // 24749
-	int _24750[64];
-	glm::vec3 ad_MONAI_HAMMERIMPACT; // 24814
-	int _24817[47];
+	int _65[24799];
 	int ad_MODEL_PROJ_GRENADE; // 24864
 	int ad_MODEL_PROJ_GRENADEGRN; // 24865
 	int ad_MODEL_PROJ_RINGSHOCK; // 24866
-	int _24867[272];
-	float ad_CT_MONHOGREHAM; // 25139
-	int _25140[1231];
+	int _24867[1504];
 	int ad_GIB_SOUND_HEAVY; // 26371
 	int _26372[4];
 	int ad_GIB_SOUND_WOOD; // 26376

@@ -11,17 +11,9 @@ struct qgv_vr_ammomags_test
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[2];
-	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621
-	int _622[11];
+	int _31[602];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[2611];
+	int _634[2613];
 	game::PrefHandle cvarh_vr_reload_front; // 3247
 	int _3248[23];
 	float cvarh_vr_reload_mode; // 3271

@@ -14,32 +14,7 @@ struct qgv_ad_ad_mon_hogremac
 	int _32[27];
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
-	int _65[551];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[2];
-	float FL_MONSTER_; // 622
-	int _623[6];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629
-	int _630[6];
-	float AID_PLASMA_; // 636
-	int _637[1];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[33];
-	float IID_LAVA_NAILGUN_; // 672
-	int _673[19];
-	float VR_MELEE_JUMP_; // 692
-	int _693[21];
-	float MG3_BASE_HEALTH_; // 714
-	int _715[10634];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[6704];
-	float VR_RT_GIVEUP_; // 18054
-	int _18055[6694];
-	float ad_CG_OGRE; // 24749
-	int _24750[114];
+	int _65[24799];
 	int ad_MODEL_PROJ_GRENADE; // 24864
 	int ad_MODEL_PROJ_GRENADEGRN; // 24865
 	int _24866[1505];

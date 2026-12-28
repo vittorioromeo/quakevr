@@ -13,30 +13,7 @@ struct qgv_vr_dirparry
 	game::Ent world; // 30
 	float time; // 31
 	float frametime; // 32
-	int _33[583];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[4];
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	int _632[6];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[37];
-	float IID_EMPATHY_SHIELDS_; // 676
-	float IID_HORN_OF_CONJURING_; // 677
-	int _678[9];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	int _688[16];
-	float IID_ANTIGRAV_; // 704
-	int _705[7];
-	float VR_MELEE_RIBS_; // 712
-	int _713[575];
+	int _33[1255];
 	glm::vec3 vr_blow_a; // 1288
 	glm::vec3 vr_blow_b; // 1291
 	float vr_blow_more_x; // 1294
@@ -80,13 +57,9 @@ struct qgv_vr_dirparry
 	float vr_parry_test_force; // 5256
 	int _5257[17];
 	float vr_dmg_dealonly; // 5274
-	int _5275[1203];
-	float VR_MELEE_RELOAD_FROM_; // 6478
-	int _6479[719];
+	int _5275[1923];
 	glm::vec3 vr_mline_grip; // 7198
-	int _7201[7371];
-	float VR_THROWARC_STEP_; // 14572
-	int _14573[22587];
+	int _7201[29959];
 	float vr_agp_tw; // 37160
 	float vr_agp_ts; // 37161
 	int _37162[248];

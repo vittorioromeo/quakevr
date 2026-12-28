@@ -10,24 +10,7 @@ struct qgv_ad_ad_globalfog
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	int _620[28];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	int _649[5];
-	glm::vec3 VEC_ORIGIN_; // 654
-	int _657[251];
-	float cVR_Forcegrab_AfterFoe; // 908
-	int _909[4264];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[1304];
-	float VR_MELEE_RELOAD_FROM_; // 6478
-	int _6479[737];
-	float VR_MELEE_FREE_GRIP_; // 7216
-	int _7217[16847];
+	int _32[24032];
 	float ad_ext_dpfog; // 24064
 	int _24065[103];
 	float ad_fog_active; // 24168
@@ -35,8 +18,7 @@ struct qgv_ad_ad_globalfog
 	int _24170[18];
 	float ad_skyfog_active; // 24188
 	game::Ent ad_skyfog_control; // 24189
-	int _24190[492];
-	glm::vec3 ad_DEF_FOGCOL; // 24682
+	int _24190[495];
 	int ad_DEF_FOGEXT; // 24685
 	int _24686[862];
 	game::Fn ad_fog_controller_think; // 25548

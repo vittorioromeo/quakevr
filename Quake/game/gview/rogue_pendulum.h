@@ -12,13 +12,7 @@ struct qgv_rogue_pendulum
 	game::Ent other; // 29
 	int _30[1];
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[21005];
+	int _32[21594];
 	float impactVelocity; // 21626
 	game::Fn pend_swing1; // 21627
 	int _21628[25];

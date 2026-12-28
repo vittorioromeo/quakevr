@@ -17,27 +17,7 @@ struct qgv_vr_revolver
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
 	glm::vec3 v_right; // 65
-	int _68[548];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[7];
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	int _636[1];
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	int _638[5];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	int _645[31];
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[49];
+	int _68[658];
 	float vr_pellet_damage; // 726
 	float vr_pellet_heavy_mult; // 727
 	float vr_pellet_heavy_health; // 728
@@ -47,9 +27,7 @@ struct qgv_vr_revolver
 	game::Ent vr_pellet_last_ent; // 732
 	float vr_tracer_hand; // 733
 	glm::vec3 vr_tracer_from; // 734
-	int _737[2];
-	float QVR_CFX_INTO_CHAMBER_; // 739
-	int _740[1419];
+	int _737[1422];
 	float cvarh_vr_debug_shots; // 2159
 	int _2160[108];
 	float cvarh_vr_dmg_revolver; // 2268
@@ -106,9 +84,7 @@ struct qgv_vr_revolver
 	float vr_decap_weapon; // 5084
 	int _5085[9231];
 	float vr_rv_keep_live; // 14316
-	int _14317[990];
-	float RV_SWING_; // 15307
-	int _15308[44];
+	int _14317[1035];
 	float vr_rv_shots; // 15352
 	float vr_rv_bot_slugs; // 15353
 	float vr_rv_dry; // 15354

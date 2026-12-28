@@ -1,6 +1,7 @@
 // vr_dummy_types.cpp -- the game code of QuakeC's vr_dummy_types.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/hip.h"
 #include "decls/orig_mon.h"
@@ -845,7 +846,7 @@ void VR_Dummy_TypeSpawn (float xType)
 	if (xType == 50.0f)
 	{
 		qc::monster_oldone_new (game::self ());
-		game::self ().set (&qfields::mg3_shub_free, G->TRUE_);
+		game::self ().set (&qfields::mg3_shub_free, 1.0f);
 		return;
 	}
 	// if(xType == 51) { monster_shub_eye(); return; }
@@ -931,7 +932,7 @@ float VR_Dummy_Available (float xType)
 	float pair, bit, tried, ternary, ternary_77504, available, ternary_77508, ternary_77509, t0;
 	int oldSelf, probe;
 	// if(xType < 1 || xType >= VR_DUMMY_TYPES)
-	if ((xType < 1.0f) || (xType >= G->VR_DUMMY_TYPES_))
+	if ((xType < 1.0f) || (xType >= qk::VR_DUMMY_TYPES))
 	{
 		// return xType == 0;
 		return xType == 0.0f;

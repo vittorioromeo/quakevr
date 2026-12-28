@@ -16,10 +16,7 @@ struct qgv_honey_ai
 	int _71[8];
 	float trace_inopen; // 79
 	float trace_inwater; // 80
-	int _81[535];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[19528];
+	int _81[20065];
 	float visible_distance; // 20146
 };
 

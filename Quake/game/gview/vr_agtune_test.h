@@ -19,15 +19,7 @@ struct qgv_vr_agtune_test
 	glm::vec3 v_up; // 62
 	int _65[6];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[5];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[818];
+	int _74[1371];
 	float cvarh_skill; // 1445
 	int _1446[105];
 	float cvarh_vr_agdknight; // 1551
@@ -38,15 +30,9 @@ struct qgv_vr_agtune_test
 	float cvarh_vr_agrunt_reload_ssg; // 1708
 	int _1709[168];
 	float cvarh_vr_agtune_test; // 1877
-	int _1878[2360];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[1275];
+	int _1878[3636];
 	game::Fn SUB_Null; // 5514
-	int _5515[5834];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[25434];
-	float VR_AG_CODE_PLASMAGUN_; // 36784
-	int _36785[193];
+	int _5515[31463];
 	float vr_am_gun_rolls; // 36978
 	float vr_am_gun_casts; // 36979
 	int _36980[191];

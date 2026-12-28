@@ -1,6 +1,7 @@
 // cu_m_fish.cpp -- the game code of QuakeC's copper/cu_m_fish.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/copper_cu_m_fish.h"
 #include "decls/copper_cu.h"
 #include "decls/frikbot.h"
@@ -180,7 +181,7 @@ static void cu_f_run1_act (Ent)
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "fish/idle.wav", 1, cu_ATTN_NORM);
-		qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::fish_idle_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_idle_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// cu_fish_check_attack(); // calling this after ai_run is such a hack
 	qc::cu_fish_check_attack ();
@@ -218,12 +219,12 @@ void cu_fish_melee ()
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "fish/bite.wav", 1, cu_ATTN_NORM);
-	qc::sound (G->self, G->VR_ATT_DAGGER_, qstr::fish_bite_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_bite_wav, 1.0f, qk::ATTN_NORM);
 	// cu_ldmg = 6 + random() * 6;
 	t0 = QI (qbi::random () * 6.0f);
 	cu_ldmg = 6.0f + QF (t0);
 	// cu_T_Damage (self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
-	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, G->FL_CLIENT_);
+	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, qk::cu_DMGTYPE_MELEE);
 	// }
 }
 
@@ -240,7 +241,7 @@ float cu_fish_checkdash (Ent self)
 		return 0.0f;
 	}
 	// if (cu_enemy_range != cu_RANGE_NEAR || !cu_infront(self.enemy))
-	if (G->cu_enemy_range != G->TRUE_ || !qc::cu_infront (self, self->enemy))
+	if (G->cu_enemy_range != qk::RANGE_NEAR || !qc::cu_infront (self, self->enemy))
 	{
 		// return cu_FALSE;
 		return 0.0f;
@@ -253,7 +254,7 @@ float cu_fish_checkdash (Ent self)
 		return 0.0f;
 	}
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_m_fish.qc:127
@@ -329,7 +330,7 @@ static void cu_f_dash1_act (Ent self)
 	if (t0)
 	{
 		// sound (self, cu_CHAN_VOICE, "fish/idle.wav", 1, cu_ATTN_NORM);
-		qc::sound (self, G->VR_ATT_DAGGER_, qstr::fish_idle_wav, 1.0f, G->TRUE_);
+		qc::sound (self, qk::CHAN_VOICE, qstr::fish_idle_wav, 1.0f, qk::ATTN_NORM);
 	}
 	// }
 }
@@ -428,7 +429,7 @@ void cu_fish_gib (Ent self)
 	// particle(cu_org + '12 -12 -12', '24 -24 -24', 73, 24);
 	bi::particle (cu_org + glm::vec3 (12.0f, -12.0f, -12.0f), glm::vec3 (24.0f, -24.0f, -24.0f), 73.0f, 24.0f);
 	// sound (self, cu_CHAN_VOICE, "player/tornoff2.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::player_tornoff2_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_NORM);
 	// cu_fish_throwgib();
 	qc::cu_fish_throwgib (self);
 	// cu_fish_throwgib();
@@ -458,7 +459,7 @@ void cu_fish_die (Ent self)
 		return;
 	}
 	// sound (self, cu_CHAN_VOICE, "fish/death.wav", 1, cu_ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::fish_death_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::fish_death_wav, 1.0f, qk::ATTN_NORM);
 	// cu_f_death1();
 	game::playFrame (G->cu_f_death1);
 	// }
@@ -485,7 +486,7 @@ float cu_fish_check_attack ()
 		return 0.0f;
 	}
 	// if (pointcontents(self.origin) == cu_CONTENT_EMPTY) // airfish
-	if (bi::pointcontents (E (G->self)->origin) == G->MGH_HORDE_SQUAD_CAT_ERROR_)
+	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_EMPTY)
 	{
 		// if (self.enemy.waterlevel >= cu_WL_EYES) return cu_FALSE; // enemy is in a liquid and i'm not
 		if (!(E (E (G->self)->enemy)->waterlevel >= G->QVR_HS_LEFT_SHOULDER_HOLSTER_))
@@ -493,13 +494,13 @@ float cu_fish_check_attack ()
 		return 0.0f;
 	}
 	// if (self.enemy.waterlevel <= cu_WL_FEET) return cu_FALSE; // enemy is out of liquid
-	if (E (E (G->self)->enemy)->waterlevel <= G->TRUE_)
+	if (E (E (G->self)->enemy)->waterlevel <= qk::cu_WL_FEET)
 	{
 		return 0.0f;
 	}
 	// if (cu_enemy_range > cu_RANGE_MELEE) return cu_FALSE;
 s825080:
-	if (G->cu_enemy_range > G->cVR_OffHand)
+	if (G->cu_enemy_range > qk::RANGE_MELEE)
 	{
 		return 0.0f;
 	}
@@ -516,7 +517,7 @@ s825080:
 	// self.cu_th_melee();
 	QCALLD (E (G->self)->cu_th_melee);
 	// return cu_TRUE;
-	return G->TRUE_;
+	return 1.0f;
 }
 
 // copper/cu_m_fish.qc:322
@@ -537,7 +538,7 @@ void cu_monster_fish_spawn ()
 	game::self ().set (&qfields::health, 35.0f);
 	// self.cu_customflags |= cu_CFL_MELEEONLY;
 	t1 = QCPP_ADDRESS (G->self, fld::cu_customflags, 825111);
-	QCPP_STOREP (t1, QI ((float)((int)E (G->self)->cu_customflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADFLICKING_)));
+	QCPP_STOREP (t1, QI ((float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_MELEEONLY)));
 	// self.cu_th_stand = cu_f_stand1;
 	game::self ().set (&qfields::cu_th_stand, G->cu_f_stand1);
 	// self.cu_th_walk = cu_f_walk1;

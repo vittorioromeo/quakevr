@@ -12,19 +12,7 @@ struct qgv_honey_endcam
 	game::Ent other; // 29
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[1];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[13];
-	float AID_PLASMA_; // 636
-	int _637[32];
-	float IID_PLASMA_GUN_; // 669
-	int _670[785];
+	int _32[1423];
 	float cvarh_v_ipitch_level; // 1455
 	float cvarh_v_iroll_level; // 1456
 	float cvarh_v_iyaw_level; // 1457

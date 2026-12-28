@@ -1,6 +1,7 @@
 // honey_mon_ogre.cpp -- the game code of QuakeC's honey_mon_ogre.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/honey.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -58,7 +59,7 @@ void ogre_start ()
 	float t0, t1;
 	int n;
 	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && self.cnt != 0)
-	t0 = (float)((int)E (G->self)->spawnflags & (int)G->FL_FORCEGRABBABLE_);
+	t0 = (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -122,11 +123,11 @@ void ogre_start ()
 	}
 	Ent (n).set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// n.movetype = MOVETYPE_STEP;
-	Ent (n).set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	Ent (n).set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(n, n.wad);
 	bi::setmodel (Ent (n), E (n)->wad);
 	// setsize(n, VEC_HULL2_MIN, VEC_HULL2_MAX);
-	bi::setsize (Ent (n), G->VEC_HULL2_MIN_, G->VEC_HULL2_MAX_);
+	bi::setsize (Ent (n), qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
 	// self = n;
 	G->self = Ent (n);
 	// ogre_spawncrown();
@@ -243,7 +244,7 @@ void ogre_crown_update (Ent self)
 		ogr_ang.y = (QF (t8) + (t9 - 10.0f)) + 180.0f;
 		// ogr_org = self.owner.origin + ogre_crownheight;
 	}
-	ogr_org = E (self->owner)->origin + G->ogre_crownheight;
+	ogr_org = E (self->owner)->origin + qk::ogre_crownheight;
 	// ogr_org_x = ogr_org_x + (random() * offs_x) - (offs_x / 2);
 	t8 = QI (qbi::random () * offs.x);
 	ogr_org.x = (ogr_org.x + QF (t8)) - (offs.x / 2.0f);
@@ -283,7 +284,7 @@ void ogre_spawncrown (Ent self)
 	// tf.alpha = 0.6;
 	Ent (tf).set (&qfields::alpha, 0.600000024f);
 	// tf.movetype = MOVETYPE_NOCLIP;
-	Ent (tf).set (&qfields::movetype, G->FL_CLIENT_);
+	Ent (tf).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// setmodel(tf,"progs/s_light2.spr");
 	bi::setmodel (Ent (tf), qstr::progs_s_light2_spr);
 	// setorigin(tf, self.origin);
@@ -314,9 +315,9 @@ void ogre_crown_die (Ent self)
 		return;
 	}
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_TAREXPLOSION);
-	qc::WriteByte (to::everyoneLossy (), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	qc::WriteByte (to::everyoneLossy (), TE_TAREXPLOSION);
 	// WriteVec3(MSG_BROADCAST, tf.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (tf)->origin);
 	// self.trigger_field = world;

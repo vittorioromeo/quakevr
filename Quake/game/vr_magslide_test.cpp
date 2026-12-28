@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_carry.h"
 #include "decls/vr_reload.h"
@@ -103,7 +104,7 @@ game::Str VR_MST_Name (float xHand)
 	const FnFrame frame (fnum::VR_MST_Name);
 	int ternary;
 	// return xHand == cVR_MainHand ? "main" : "off";
-	if (xHand == G->TRUE_)
+	if (xHand == qk::cVR_MainHand)
 	{
 		ternary = qstr::main.id ();
 		return game::Str (ternary);
@@ -119,7 +120,7 @@ void VR_MST_Pose (float xTurn)
 	const FnFrame frame (fnum::VR_MST_Pose);
 	float side, ternary, t0, t1;
 	// float side = vr_mst_hand == cVR_MainHand ? 0.25 : -0.25;
-	if (G->vr_mst_hand == G->TRUE_)
+	if (G->vr_mst_hand == qk::cVR_MainHand)
 	{
 		ternary = 0.25f;
 	}
@@ -155,15 +156,11 @@ void VR_MST_Give (float xWid, float xClip)
 	// W_SetCurrentAmmoFor(vr_mst_hand);
 	qc::W_SetCurrentAmmoFor (game::self (), G->vr_mst_hand);
 	// if(VRGetEntWeapon(p, VRGetOtherHand(vr_mst_hand)) != WID_FIST)
-	t3 = (G->cVR_OffHand * (G->vr_mst_hand != G->cVR_OffHand)) + (G->vr_mst_hand == G->cVR_OffHand);
-	if (((E (p)->weapon * (t3 != G->cVR_OffHand)) + (E (p)->weapon2 * (t3 == G->cVR_OffHand))) != 0.0f)
+	t3 = (0.0f * (G->vr_mst_hand != 0.0f)) + (G->vr_mst_hand == 0.0f);
+	if (((E (p)->weapon * (t3 != 0.0f)) + (E (p)->weapon2 * (t3 == 0.0f))) != 0.0f)
 	{
 		// VRGiveEntWeapon(p, VRGetOtherHand(vr_mst_hand), WID_FIST, 0, 0);
-		qc::VRGiveEntWeapon (Ent (p),
-		                     (G->cVR_OffHand * (G->vr_mst_hand != G->cVR_OffHand)) + (G->vr_mst_hand == G->cVR_OffHand),
-		                     0.0f,
-		                     0.0f,
-		                     0.0f);
+		qc::VRGiveEntWeapon (Ent (p), (0.0f * (G->vr_mst_hand != 0.0f)) + (G->vr_mst_hand == 0.0f), 0.0f, 0.0f, 0.0f);
 	}
 	// p.ammo_nails = 200;
 	Ent (p).set (&qfields::ammo_nails, 200.0f);
@@ -184,7 +181,7 @@ void VR_MST_Seat ()
 	// self = p;
 	const SelfScope selfScope {Ent (p)};
 	// float other = VRGetOtherHand(vr_mst_hand);
-	other = (G->cVR_OffHand * (G->vr_mst_hand != G->cVR_OffHand)) + (G->vr_mst_hand == G->cVR_OffHand);
+	other = (0.0f * (G->vr_mst_hand != 0.0f)) + (G->vr_mst_hand == 0.0f);
 	// VR_Reload_Take(other);
 	qc::VR_Reload_Take (other);
 	// entity r = VR_Carry_Held(p, other);
@@ -299,7 +296,7 @@ void VR_MagSlide_TestFrame ()
 		if (req == 2.0f)
 		{
 			// vr_mst_hand = cVR_MainHand;
-			G->vr_mst_hand = G->TRUE_;
+			G->vr_mst_hand = qk::cVR_MainHand;
 			// VR_MST_Seat();
 			qc::VR_MST_Seat ();
 			// return;
@@ -324,7 +321,7 @@ void VR_MagSlide_TestFrame ()
 		// cvar_set("vr_weapon_grip_mode", "1");
 		bi::cvar_set (qstr::vr_weapon_grip_mode, qstr::n1);
 		// vr_mst_hand = cVR_MainHand;
-		G->vr_mst_hand = G->TRUE_;
+		G->vr_mst_hand = qk::cVR_MainHand;
 		// vr_mst_step = 1;
 		G->vr_mst_step = 1.0f;
 		// vr_mst_frames = 0;
@@ -344,7 +341,7 @@ void VR_MagSlide_TestFrame ()
 	// entity p = vr_mst_player;
 	p = G->vr_mst_player.ofs ();
 	// float bit = vr_mst_hand == cVR_MainHand ? 2 : 1;
-	if (G->vr_mst_hand == G->TRUE_)
+	if (G->vr_mst_hand == qk::cVR_MainHand)
 	{
 		ternary = 2.0f;
 	}
@@ -370,7 +367,7 @@ void VR_MagSlide_TestFrame ()
 		t2 = F (OFS_RETURN);
 		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_test_magslide_mode);
 		bi::sprintf (qstr::step_g_timed_out_hand_s, s, t0, t1, t2, E (p)->vr_mag_out, F (OFS_RETURN));
-		qc::VR_Test_Check (G->cVR_OffHand, game::Str (QI (F (OFS_RETURN))));
+		qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
 		// VR_MST_End();
 		qc::VR_MST_End ();
 		// return;
@@ -408,7 +405,7 @@ void VR_MagSlide_TestFrame ()
 			// VR_MST_Give(WID_NAILPISTOL, 12);
 			qc::VR_MST_Give (29.0f, 12.0f);
 			// localcmd(sprintf("vr_test_magslide %g\n", vr_mst_hand == cVR_MainHand ? 1 : 2));
-			if (G->vr_mst_hand == G->TRUE_)
+			if (G->vr_mst_hand == qk::cVR_MainHand)
 			{
 				ternary_77513 = 1.0f;
 			}
@@ -713,14 +710,14 @@ void VR_MagSlide_TestFrame ()
 			return;
 		}
 		// if(vr_mst_hand == cVR_MainHand)
-		if (G->vr_mst_hand == G->TRUE_)
+		if (G->vr_mst_hand == qk::cVR_MainHand)
 		{
 			// VRGiveEntWeapon(p, vr_mst_hand, WID_FIST, 0, 0);
 			qc::VRGiveEntWeapon (Ent (p), G->vr_mst_hand, 0.0f, 0.0f, 0.0f);
 			// localcmd("vr_mock_hand main\n");
 			bi::localcmd (qstr::vr_mock_hand_main_nl);
 			// vr_mst_hand = cVR_OffHand;
-			G->vr_mst_hand = G->cVR_OffHand;
+			G->vr_mst_hand = qk::cVR_OffHand;
 			// vr_mst_step = 1;
 			G->vr_mst_step = 1.0f;
 			// vr_mst_frames = 0;
@@ -733,7 +730,7 @@ void VR_MagSlide_TestFrame ()
 		// localcmd("vr_mock_hand off\n");
 		bi::localcmd (qstr::vr_mock_hand_off_nl);
 		// vr_mst_hand = cVR_MainHand;
-		G->vr_mst_hand = G->TRUE_;
+		G->vr_mst_hand = qk::cVR_MainHand;
 		// entity os9 = self;
 		os9 = G->self.ofs ();
 		// vector hv = p.handvel;
@@ -743,20 +740,19 @@ void VR_MagSlide_TestFrame ()
 		// p.handvel = '0 0 40';
 		Ent (p).set (&qfields::handvel, glm::vec3 (0.0f, 0.0f, 40.0f));
 		// vector v9 = VR_Reload_MagOutVel(p, cVR_MainHand, w9);
-		v9 = qc::VR_Reload_MagOutVel (Ent (p), G->TRUE_, w9);
+		v9 = qc::VR_Reload_MagOutVel (Ent (p), qk::cVR_MainHand, w9);
 		// VR_Test_Check(v9 * w9 > vlen(v9 - w9 * pop) && vlen(v9 - w9 * pop) <= pop * vr_reload_out_hand_most + 0.01, sprintf(
 		t0 = qdot (v9, w9);
-		t0 = t0 > qbi::vlen (v9 - (w9 * pop)) &&
-		     qbi::vlen (v9 - (w9 * pop)) <= ((pop * G->vr_reload_out_hand_most) + 0.00999999978f);
+		t0 = t0 > qbi::vlen (v9 - (w9 * pop)) && qbi::vlen (v9 - (w9 * pop)) <= ((pop * 0.449999988f) + 0.00999999978f);
 		// "the hand fast against it: %.0f u/s still along the grip, the hand's %.0f (at most %.2f of the pop)", v9 * w9, vlen(v9 - w9 * pop), vr_reload_out_hand_most));
 		t1 = qdot (v9, w9);
 		F (OFS_RETURN) = qbi::vlen (v9 - (w9 * pop));
-		bi::sprintf (qstr::the_hand_fast_against_it_0f, t1, F (OFS_RETURN), G->vr_reload_out_hand_most);
+		bi::sprintf (qstr::the_hand_fast_against_it_0f, t1, F (OFS_RETURN), 0.449999988f);
 		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
 		// p.handvel = '0 0 -40';
 		Ent (p).set (&qfields::handvel, glm::vec3 (0.0f, 0.0f, -40.0f));
 		// v9 = VR_Reload_MagOutVel(p, cVR_MainHand, w9);
-		v9 = qc::VR_Reload_MagOutVel (Ent (p), G->TRUE_, w9);
+		v9 = qc::VR_Reload_MagOutVel (Ent (p), qk::cVR_MainHand, w9);
 		// VR_Test_Check(v9 * w9 > pop, sprintf("the hand fast with it: %.0f u/s along the grip", v9 * w9));
 		t0 = qdot (v9, w9) > pop;
 		bi::sprintf (qstr::the_hand_fast_with_it_0f, qdot (v9, w9));
@@ -972,9 +968,9 @@ void VR_MagSlide_TestFrame ()
 			// VRSetEntWeaponFlags(p, vr_mst_hand, VRGetEntWeaponFlags(p, vr_mst_hand) | QVR_WPNFLAG_NOMAG);
 			qc::VRSetEntWeaponFlags (Ent (p),
 			                         G->vr_mst_hand,
-			                         (float)((int)((E (p)->weaponflags * (G->vr_mst_hand != G->cVR_OffHand)) +
-			                                       (E (p)->weaponflags2 * (G->vr_mst_hand == G->cVR_OffHand))) |
-			                                 (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+			                         (float)((int)((E (p)->weaponflags * (G->vr_mst_hand != 0.0f)) +
+			                                       (E (p)->weaponflags2 * (G->vr_mst_hand == 0.0f))) |
+			                                 (int)qk::QVR_WPNFLAG_NOMAG));
 			// VR_MST_Pose(0);
 			qc::VR_MST_Pose (0.0f);
 			// return;
@@ -990,19 +986,13 @@ void VR_MagSlide_TestFrame ()
 		{
 			const SelfScope selfScope2 {Ent (p)};
 			// VR_Reload_Take(VRGetOtherHand(vr_mst_hand));
-			qc::VR_Reload_Take (
-			    (G->cVR_OffHand * (G->vr_mst_hand != G->cVR_OffHand)) + float (G->vr_mst_hand == G->cVR_OffHand));
+			qc::VR_Reload_Take ((0.0f * (G->vr_mst_hand != 0.0f)) + float (G->vr_mst_hand == 0.0f));
 			// entity m15 = VR_Carry_Held(p, VRGetOtherHand(vr_mst_hand));
-			m15 = qc::VR_Carry_Held (Ent (p),
-			                         (G->cVR_OffHand * (G->vr_mst_hand != G->cVR_OffHand)) +
-			                             (G->vr_mst_hand == G->cVR_OffHand))
-			          .ofs ();
+			m15 = qc::VR_Carry_Held (Ent (p), (0.0f * (G->vr_mst_hand != 0.0f)) + (G->vr_mst_hand == 0.0f)).ofs ();
 			// if(m15) { VR_Reload_MagAtWell(VRGetOtherHand(vr_mst_hand), m15); }
 			if (m15)
 			{
-				qc::VR_Reload_MagAtWell ((G->cVR_OffHand * (G->vr_mst_hand != G->cVR_OffHand)) +
-				                             float (G->vr_mst_hand == G->cVR_OffHand),
-				                         Ent (m15));
+				qc::VR_Reload_MagAtWell ((0.0f * (G->vr_mst_hand != 0.0f)) + float (G->vr_mst_hand == 0.0f), Ent (m15));
 			}
 			// self = os15;
 		}

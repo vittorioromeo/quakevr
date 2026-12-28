@@ -22,34 +22,9 @@ struct qgv_vr_grenade
 	int _68[2];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[3];
-	float FL_ONGROUND_; // 626
-	int _627[3];
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630
-	float QVR_VRBITS0_HANDSTRACKED_; // 631
-	float FL_FORCEGRABBABLE_; // 632
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	float AID_LAVA_NAILS_; // 634
-	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635
-	float AID_PLASMA_; // 636
-	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637
-	float MOVETYPE_BOUNCE_; // 638
-	float IID_WETSUIT_; // 639
-	float SPAWNFLAG_SF_SILENT_WAKEUP_; // 640
-	int _641[2];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	float QVR_VRBITS0_MAINHAND_SECONDARY_; // 644
-	int _645[42];
-	float VR_GRAB_GRENADE_POUCH_; // 687
-	int _688[761];
+	int _634[815];
 	float cvarh_sv_gravity; // 1449
 	int _1450[521];
 	float cvarh_vr_box3d_player_radius; // 1971
@@ -75,37 +50,20 @@ struct qgv_vr_grenade
 	game::PrefHandle cvarh_vr_handgrenade_arm; // 2755
 	int _2756[311];
 	float cvarh_vr_ogre_aim_height; // 3067
-	int _3068[1170];
-	float VR_CARRY_GRIP_WINDOW_; // 4238
-	int _4239[609];
+	int _3068[1780];
 	float hit_kind; // 4848
 	int _4849[2];
 	float hit_hand; // 4851
 	int _4852[5];
 	glm::vec3 hit_dir; // 4857
-	int _4860[313];
-	float MIN_CHARMER_DISTANCE_; // 5173
-	int _5174[67];
-	float VR_PARRY_ROCK_; // 5241
-	int _5242[272];
+	int _4860[654];
 	game::Fn SUB_Null; // 5514
 	int _5515[775];
 	float vr_carry_quiet; // 6290
 	int _6291[85];
 	game::Fn VR_Carry_Handtouch; // 6376
 	game::Fn VR_Carry_Weapontouch; // 6377
-	int _6378[94];
-	float VR_MELEE_GUN_LAND_; // 6472
-	int _6473[7];
-	float VR_BLADE_FROM_CLUB_; // 6480
-	int _6481[5];
-	float VR_COUNTER_PULSE_EVERY_; // 6486
-	float VR_MELEE_CROWBAR_HOOK_; // 6487
-	int _6488[3];
-	float VR_BASH_GAP_; // 6491
-	int _6492[1653];
-	float CHARMED_RADIUS_; // 8145
-	int _8146[43];
+	int _6378[1811];
 	game::Fn ProximityGrenadeTouch; // 8189
 	game::Fn ProximityBomb; // 8190
 	game::Fn ProximityGrenadeExplode; // 8191
@@ -114,15 +72,11 @@ struct qgv_vr_grenade
 	float vr_gren_fuse_last; // 8195
 	float vr_gren_rearms; // 8196
 	float vr_gren_ticks; // 8197
-	float VR_GREN_BOUNCE_; // 8198
-	int _8199[1];
-	float VR_LOB_SPEED_; // 8200
-	float VR_GRENSHOT_CHAIN_; // 8201
-	int _8202[4];
+	int _8198[8];
 	game::Fn VR_GrenShot_Boom; // 8206
 	int _8207[1];
 	float vr_grenshot_saw; // 8208
-	float VR_GRENSHOT_KNOCK_MIN_; // 8209
+	int _8209[1];
 	game::Str vr_grenshot_why; // 8210
 	int _8211[13];
 	game::Fn VR_Grenade_Touch; // 8224

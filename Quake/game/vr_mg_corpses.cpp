@@ -1,6 +1,7 @@
 // vr_mg_corpses.cpp -- the game code of QuakeC's vr_mg_corpses.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg.h"
 #include "decls/combat.h"
 #include "decls/vr_mg3.h"
@@ -192,7 +193,7 @@ void VR_MG_PlacedBody (Ent self)
 		return;
 	}
 	// self.flags = self.flags | FL_MONSTER;
-	self.set (&qfields::flags, (float)((int)self->flags | (int)G->FL_MONSTER_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
 	// self.health = -1;
 	self.set (&qfields::health, -1.0f);
 	// self.vr_corpse_placed = 1;

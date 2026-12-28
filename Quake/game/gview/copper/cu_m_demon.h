@@ -22,29 +22,9 @@ struct qgv_copper_cu_m_demon
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[5];
-	float FL_ONGROUND_; // 626
-	float QVR_VRBITS0_OFFHAND_RELOADFLICKING_; // 627
-	int _628[5];
+	int _74[559];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[14];
-	float MGH_HORDE_SQUAD_CAT_ERROR_; // 648
-	float CONTENT_SOLID_; // 649
-	int _650[13];
-	glm::vec3 VEC_HULL2_MIN_; // 663
-	int _666[5637];
-	float VR_THROW_MISSILE_SPEED_; // 6303
-	int _6304[13447];
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751
-	int _19752[4997];
-	float ad_CG_OGRE; // 24749
-	int _24750[22975];
+	int _634[47091];
 	game::Str cu_string_null; // 47725
 	int _47726[17];
 	float cu_enemy_range; // 47743

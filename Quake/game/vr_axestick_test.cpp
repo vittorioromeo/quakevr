@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -131,7 +132,7 @@ Ent VR_AxeStick_TestTarget (Ent self, float xKind)
 		{
 			case 1:
 				// ok = ((e.flags & FL_MONSTER) && e.health > 0);
-				t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+				t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 				t1 = t0 != 0.0f;
 				if (QI (t1))
 				{
@@ -156,7 +157,7 @@ Ent VR_AxeStick_TestTarget (Ent self, float xKind)
 				t1 = t0 != 0.0f;
 				if (QI (t1))
 				{
-					t1 = E (e)->movetype == G->QVR_HS_RIGHT_HIP_HOLSTER_ || E (e)->movetype == G->MOVETYPE_BOUNCE_;
+					t1 = E (e)->movetype == qk::MOVETYPE_TOSS || E (e)->movetype == qk::MOVETYPE_BOUNCE;
 				}
 				t0 = t0 && t1;
 				if (QI (t0))
@@ -484,7 +485,7 @@ void VR_AxeStick_TestThrow ()
 		// traceline(self.origin + '0 0 22', self.origin + '0 0 22' + F * 4000, TRUE, self);
 		bi::traceline (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 22.0f),
 		               (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 22.0f)) + (F_ * 4000.0f),
-		               G->TRUE_,
+		               1.0f,
 		               G->self);
 		// if(trace_fraction < 1)
 		if (G->trace_fraction < 1.0f)
@@ -521,7 +522,7 @@ void VR_AxeStick_TestThrow ()
 	v0 = v0 - v1;
 	// FALSE, hurt, WeaponIdToThrowDamage(wid));
 	F (OFS_RETURN) = qc::WeaponIdToThrowDamage (wid);
-	F (54559) = G->cVR_OffHand;
+	F (54559) = 0.0f;
 	F (54562) = hurt;
 	F (54605) = F (OFS_RETURN);
 	axe = QCALLI (qc::CreateThrownWeapon, G->self, wid, 0.0f, t0, from, a, v0, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -542,7 +543,7 @@ void VR_AxeStick_TestThrow ()
 	if ((t0 && F (OFS_RETURN)) && (speed > 0.0f))
 	{
 		// traceline(from, from + F * 4000, TRUE, self);
-		bi::traceline (from, from + (F_ * 4000.0f), G->TRUE_, G->self);
+		bi::traceline (from, from + (F_ * 4000.0f), 1.0f, G->self);
 		// float g = (axe.gravity ? axe.gravity : 1) * cvar_hget(cvarh_sv_gravity);
 		if (E (axe)->gravity != 0.0f)
 		{
@@ -592,7 +593,7 @@ void VR_AxeStick_TestThrow ()
 			// setsize(thing, '0 0 0', '0 0 0');
 			bi::setsize (Ent (thing), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 			// thing.movetype = MOVETYPE_BOUNCE;
-			Ent (thing).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+			Ent (thing).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 			// thing.solid = SOLID_NOT;
 			Ent (thing).set (&qfields::solid, 0.0f);
 			// thing.vr_rigid = 1;
@@ -620,7 +621,7 @@ void VR_AxeStick_TestThrow ()
 			// setorigin(thing, from - '16 16 32');
 			bi::setorigin (Ent (thing), from - glm::vec3 (16.0f, 16.0f, 32.0f));
 			// thing.flags = thing.flags - (thing.flags & FL_ONGROUND);
-			t0 = E (thing)->flags - (float)((int)E (thing)->flags & (int)G->FL_ONGROUND_);
+			t0 = E (thing)->flags - (float)((int)E (thing)->flags & (int)qk::FL_ONGROUND);
 			Ent (thing).set (&qfields::flags, t0);
 			// thing.angles = axe.angles;
 		}
@@ -637,7 +638,7 @@ void VR_AxeStick_TestThrow ()
 		axe = thing;
 	}
 	// traceline(from, from + F * 2000, FALSE, self);
-	bi::traceline (from, from + (F_ * 2000.0f), G->cVR_OffHand, G->self);
+	bi::traceline (from, from + (F_ * 2000.0f), 0.0f, G->self);
 	// mode == 1 ? "flat" : mode == 2 ? "handle first" : mode == 3 ? "spinning" : "blade first",
 	if (mode == 1.0f)
 	{
@@ -704,25 +705,25 @@ void VR_AxeStick_TestReach (Ent self)
 		return;
 	}
 	// float hand = VRIsHandEmpty(self, cVR_MainHand) ? cVR_MainHand : cVR_OffHand; // (an empty one takes it)
-	t0 = qc::VRIsHandEmpty (self, G->TRUE_) != 0.0f;
+	t0 = qc::VRIsHandEmpty (self, qk::cVR_MainHand) != 0.0f;
 	if (QI (t0))
 	{
-		ternary = G->TRUE_;
+		ternary = qk::cVR_MainHand;
 	}
 	else
 	{
-		ternary = G->cVR_OffHand;
+		ternary = 0.0f;
 	}
 	hand = ternary;
 	// vector d = forcegrabpoint(e) - VRGetHandPos(hand);
 	v3 = bi::forcegrabpoint (Ent (e));
-	d = v3 - ((self->handpos * float (hand != G->cVR_OffHand)) + (self->offhandpos * float (hand == G->cVR_OffHand)));
+	d = v3 - ((self->handpos * float (hand != qk::cVR_OffHand)) + (self->offhandpos * float (hand == qk::cVR_OffHand)));
 	// float up = d_z;
 	up = d.z;
 	// d_z = 0;
 	d.z = 0.0f;
 	// tracebox(self.origin, self.mins, self.maxs, self.origin + d, FALSE, self);
-	bi::tracebox (self->origin, self->mins, self->maxs, self->origin + d, G->cVR_OffHand, self);
+	bi::tracebox (self->origin, self->mins, self->maxs, self->origin + d, 0.0f, self);
 	// d_z = up;
 	d.z = up;
 	// setorigin(self, trace_endpos);
@@ -731,7 +732,7 @@ void VR_AxeStick_TestReach (Ent self)
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	// trace_fraction * 100, hand == cVR_MainHand ? "main" : "off", e.netname, e.vr_stick_ent == world ? "the level" : e.vr_stick_ent.classname, forcegrabpoint(e)));
 	t1 = G->trace_fraction * 100.0f;
-	if (hand == G->TRUE_)
+	if (hand == qk::cVR_MainHand)
 	{
 		ternary_77506 = qstr::main.id ();
 	}
@@ -778,7 +779,7 @@ void VR_AxeStick_TestHost ()
 		// entity h = e.vr_stick_ent;
 		h = E (e)->vr_stick_ent.ofs ();
 		// if(e.weapon != WID_AXE || e.vr_stick_kind != AXESTICK_PROP || h == world)
-		t0 = E (e)->weapon != 2.0f || E (e)->vr_stick_kind != G->VR_ATT_DAGGER_;
+		t0 = E (e)->weapon != 2.0f || E (e)->vr_stick_kind != qk::AXESTICK_PROP;
 		t1 = h == G->world.ofs ();
 		if (t0 || t1)
 		{
@@ -905,7 +906,7 @@ void VR_SlotTest_Run ()
 	// VR_Test_Check(VR_Hand_Free(self, h, 0), "the off hand may take to start");
 	qc::VR_Test_Check (qc::VR_Hand_Free (G->self, h, 0.0f), qstr::the_off_hand_may_take_to);
 	// VR_Hand_Busy(self, h, VR_HOLD_SSGGRIP, world, "test");
-	qc::VR_Hand_Busy (G->self, h, G->FL_CLIENT_, G->world, qstr::test);
+	qc::VR_Hand_Busy (G->self, h, qk::VR_HOLD_SSGGRIP, G->world, qstr::test);
 	// VR_Test_Check(VRIsHandEmpty(self, h), "a busy hand is empty");
 	qc::VR_Test_Check (qc::VRIsHandEmpty (G->self, h), qstr::a_busy_hand_is_empty);
 	// VR_Test_Check(!VR_Hand_Free(self, h, 0), "a busy hand takes nothing");
@@ -913,7 +914,7 @@ void VR_SlotTest_Run ()
 	// VR_Hand_Release(self, h, "test");
 	qc::VR_Hand_Release (G->self, h, qstr::test);
 	// VR_Test_Check(VR_Hand_Kind(self, h) == VR_HOLD_SSGGRIP, "a carry's release keeps the busy kind");
-	if (h == G->cVR_OffHand)
+	if (h == qk::cVR_OffHand)
 	{
 		ternary = E (G->self)->vr_hold_kind_off;
 	}
@@ -921,11 +922,11 @@ void VR_SlotTest_Run ()
 	{
 		ternary = E (G->self)->vr_hold_kind_main;
 	}
-	qc::VR_Test_Check (float (ternary == G->FL_CLIENT_), qstr::a_carry_s_release_keeps_the);
+	qc::VR_Test_Check (float (ternary == qk::VR_HOLD_SSGGRIP), qstr::a_carry_s_release_keeps_the);
 	// VR_Hand_Unbusy(self, h, VR_HOLD_MAGREHOLD, "test");
-	qc::VR_Hand_Unbusy (G->self, h, G->QVR_HS_RIGHT_UPPER_HOLSTER_, qstr::test);
+	qc::VR_Hand_Unbusy (G->self, h, qk::VR_HOLD_MAGREHOLD, qstr::test);
 	// VR_Test_Check(VR_Hand_Kind(self, h) == VR_HOLD_SSGGRIP, "another kind's unbusy keeps it");
-	if (h == G->cVR_OffHand)
+	if (h == qk::cVR_OffHand)
 	{
 		ternary_77501 = E (G->self)->vr_hold_kind_off;
 	}
@@ -933,11 +934,11 @@ void VR_SlotTest_Run ()
 	{
 		ternary_77501 = E (G->self)->vr_hold_kind_main;
 	}
-	qc::VR_Test_Check (float (ternary_77501 == G->FL_CLIENT_), qstr::another_kind_s_unbusy_keeps_it);
+	qc::VR_Test_Check (float (ternary_77501 == qk::VR_HOLD_SSGGRIP), qstr::another_kind_s_unbusy_keeps_it);
 	// VR_Hand_Unbusy(self, h, VR_HOLD_SSGGRIP, "test");
-	qc::VR_Hand_Unbusy (G->self, h, G->FL_CLIENT_, qstr::test);
+	qc::VR_Hand_Unbusy (G->self, h, qk::VR_HOLD_SSGGRIP, qstr::test);
 	// VR_Test_Check(VR_Hand_Kind(self, h) == VR_HOLD_NONE && VR_Hand_Free(self, h, 0), "its unbusy frees it");
-	if (h == G->cVR_OffHand)
+	if (h == qk::cVR_OffHand)
 	{
 		ternary_77502 = E (G->self)->vr_hold_kind_off;
 	}
@@ -945,22 +946,22 @@ void VR_SlotTest_Run ()
 	{
 		ternary_77502 = E (G->self)->vr_hold_kind_main;
 	}
-	t0 = ternary_77502 == G->cVR_OffHand;
+	t0 = ternary_77502 == 0.0f;
 	if (QI (t0))
 	{
 		F (OFS_RETURN) = qc::VR_Hand_Free (G->self, h, 0.0f);
 	}
 	qc::VR_Test_Check (float (t0 && F (OFS_RETURN)), qstr::its_unbusy_frees_it);
 	// if(!VR_Reload_SsgBreaks(self, cVR_MainHand))
-	t0 = qc::VR_Reload_SsgBreaks (G->self, G->TRUE_);
+	t0 = qc::VR_Reload_SsgBreaks (G->self, qk::cVR_MainHand);
 	if (!QI (t0))
 	{
 		// VR_Hand_Busy(self, h, VR_HOLD_SSGGRIP, world, "test");
-		qc::VR_Hand_Busy (G->self, h, G->FL_CLIENT_, G->world, qstr::test);
+		qc::VR_Hand_Busy (G->self, h, qk::VR_HOLD_SSGGRIP, G->world, qstr::test);
 		// VR_Hand_Check(self, h);
 		qc::VR_Hand_Check (G->self, h);
 		// VR_Test_Check(VR_Hand_Kind(self, h) == VR_HOLD_NONE, "a stale fore-end grip ends");
-		if (h == G->cVR_OffHand)
+		if (h == qk::cVR_OffHand)
 		{
 			ternary_77503 = E (G->self)->vr_hold_kind_off;
 		}
@@ -968,7 +969,7 @@ void VR_SlotTest_Run ()
 		{
 			ternary_77503 = E (G->self)->vr_hold_kind_main;
 		}
-		qc::VR_Test_Check (float (ternary_77503 == G->cVR_OffHand), qstr::a_stale_fore_end_grip_ends);
+		qc::VR_Test_Check (float (ternary_77503 == 0.0f), qstr::a_stale_fore_end_grip_ends);
 	}
 	// float foeWas = self.vr_foegrab_hands;
 	foeWas = E (G->self)->vr_foegrab_hands;
@@ -983,7 +984,7 @@ void VR_SlotTest_Run ()
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = !qc::VR_FoeGrab_HandHolds (G->self, G->TRUE_);
+		t1 = !qc::VR_FoeGrab_HandHolds (G->self, qk::cVR_MainHand);
 	}
 	// "the foe grab's bit 1: the off hand holds an enemy");
 	qc::VR_Test_Check (float (t0 && t1), qstr::the_foe_grab_s_bit_1);
@@ -991,14 +992,14 @@ void VR_SlotTest_Run ()
 	t0 = !qc::VR_Hand_Free (G->self, h, 0.0f);
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qc::VR_Hand_Free (G->self, h, G->VR_ATT_DAGGER_);
+		F (OFS_RETURN) = qc::VR_Hand_Free (G->self, h, qk::VR_HANDFREE_FOE);
 	}
 	// "a hand holding an enemy takes only its hand-over");
 	qc::VR_Test_Check (float (t0 && F (OFS_RETURN)), qstr::a_hand_holding_an_enemy_takes);
 	// self.vr_foegrab_hands = 0;
 	QSETF (G->self, fld::vr_foegrab_hands, 259423, 0.0f);
 	// self.vrbits0 = self.vrbits0 | QVR_VRBITS0_OFFHAND_BUSY;
-	QSETF (G->self, fld::vrbits0, 259427, (float)((int)E (G->self)->vrbits0 | (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_));
+	QSETF (G->self, fld::vrbits0, 259427, (float)((int)E (G->self)->vrbits0 | (int)qk::QVR_VRBITS0_OFFHAND_BUSY));
 	// VR_Hand_Derive(self);
 	qc::VR_Hand_Derive (G->self);
 	// VR_Test_Check(VR_Melee_HoldsTorch(self, h) && !VR_FoeGrab_HandHolds(self, h), "the flashlight's bit");
@@ -1012,13 +1013,13 @@ void VR_SlotTest_Run ()
 	// VR_Test_Check(!VR_Hand_Free(self, h, 0), "a hand holding the flashlight takes nothing");
 	qc::VR_Test_Check (float (!qc::VR_Hand_Free (G->self, h, 0.0f)), qstr::a_hand_holding_the_flashlight_takes);
 	// self.vrbits0 = self.vrbits0 - (self.vrbits0 & QVR_VRBITS0_OFFHAND_BUSY);
-	t0 = E (G->self)->vrbits0 - (float)((int)E (G->self)->vrbits0 & (int)G->SPAWNFLAG_SF_AI_BBOX_CHECK_);
+	t0 = E (G->self)->vrbits0 - (float)((int)E (G->self)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_BUSY);
 	t1 = QF (QCPP_ADDRESS (G->self, fld::vrbits0, 259455));
 	QCPP_STOREP (QI (t1), QI (t0));
 	// VR_Hand_Derive(self);
 	qc::VR_Hand_Derive (G->self);
 	// VR_Test_Check(VR_Hand_Kind(self, h) == VR_HOLD_NONE, "the bits gone: free again");
-	if (h == G->cVR_OffHand)
+	if (h == qk::cVR_OffHand)
 	{
 		ternary_77506 = E (G->self)->vr_hold_kind_off;
 	}
@@ -1026,7 +1027,7 @@ void VR_SlotTest_Run ()
 	{
 		ternary_77506 = E (G->self)->vr_hold_kind_main;
 	}
-	qc::VR_Test_Check (float (ternary_77506 == G->cVR_OffHand), qstr::the_bits_gone_free_again);
+	qc::VR_Test_Check (float (ternary_77506 == 0.0f), qstr::the_bits_gone_free_again);
 	// self.vr_foegrab_hands = foeWas;
 	QSETF (G->self, fld::vr_foegrab_hands, 259467, foeWas);
 	// self.vrbits0 = bitsWas;
@@ -1038,11 +1039,11 @@ void VR_SlotTest_Run ()
 	// e.classname = "slottest_axe";
 	QSETI (e, fld::classname, 259475, qstr::slottest_axe.id ());
 	// e.vr_stick_kind = AXESTICK_LEVEL;
-	QSETF (e, fld::vr_stick_kind, 259477, G->TRUE_);
+	QSETF (e, fld::vr_stick_kind, 259477, qk::AXESTICK_LEVEL);
 	// VR_AxeStick_Tug(e, self, h);
 	qc::VR_AxeStick_Tug (Ent (e), G->self, h);
 	// VR_Test_Check(VR_Hand_Kind(self, h) == VR_HOLD_TUG && VR_Hand_BusyEnt(self, h) == e, "a tug makes the hand busy");
-	if (h == G->cVR_OffHand)
+	if (h == qk::cVR_OffHand)
 	{
 		ternary_77508 = E (G->self)->vr_hold_kind_off;
 	}
@@ -1050,10 +1051,10 @@ void VR_SlotTest_Run ()
 	{
 		ternary_77508 = E (G->self)->vr_hold_kind_main;
 	}
-	t0 = ternary_77508 == G->MOVETYPE_BOUNCE_;
+	t0 = ternary_77508 == qk::VR_HOLD_TUG;
 	if (QI (t0))
 	{
-		if (h == G->cVR_OffHand)
+		if (h == qk::cVR_OffHand)
 		{
 			ternary_77509 = E (G->self)->vr_hold_ent_off.ofs ();
 		}
@@ -1067,7 +1068,7 @@ void VR_SlotTest_Run ()
 	// VR_Hand_Check(self, h);
 	qc::VR_Hand_Check (G->self, h);
 	// VR_Test_Check(VR_Hand_Kind(self, h) == VR_HOLD_TUG, "the tug holds through the frame's check");
-	if (h == G->cVR_OffHand)
+	if (h == qk::cVR_OffHand)
 	{
 		ternary_77510 = E (G->self)->vr_hold_kind_off;
 	}
@@ -1075,11 +1076,11 @@ void VR_SlotTest_Run ()
 	{
 		ternary_77510 = E (G->self)->vr_hold_kind_main;
 	}
-	qc::VR_Test_Check (float (ternary_77510 == G->MOVETYPE_BOUNCE_), qstr::the_tug_holds_through_the_frame);
+	qc::VR_Test_Check (float (ternary_77510 == qk::VR_HOLD_TUG), qstr::the_tug_holds_through_the_frame);
 	// VR_AxeStick_EndTug(e);
 	qc::VR_AxeStick_EndTug (Ent (e));
 	// VR_Test_Check(VR_Hand_Kind(self, h) == VR_HOLD_NONE && VR_Hand_BusyEnt(self, h) == world, "the tug over: the hand free");
-	if (h == G->cVR_OffHand)
+	if (h == qk::cVR_OffHand)
 	{
 		ternary_77511 = E (G->self)->vr_hold_kind_off;
 	}
@@ -1087,10 +1088,10 @@ void VR_SlotTest_Run ()
 	{
 		ternary_77511 = E (G->self)->vr_hold_kind_main;
 	}
-	t0 = ternary_77511 == G->cVR_OffHand;
+	t0 = ternary_77511 == 0.0f;
 	if (QI (t0))
 	{
-		if (h == G->cVR_OffHand)
+		if (h == qk::cVR_OffHand)
 		{
 			ternary_77512 = E (G->self)->vr_hold_ent_off.ofs ();
 		}
@@ -1102,11 +1103,11 @@ void VR_SlotTest_Run ()
 	}
 	qc::VR_Test_Check (float (t0 && t1), qstr::the_tug_over_the_hand_free);
 	// VR_Hand_Busy(self, h, VR_HOLD_TUG, e, "test");
-	qc::VR_Hand_Busy (G->self, h, G->MOVETYPE_BOUNCE_, Ent (e), qstr::test);
+	qc::VR_Hand_Busy (G->self, h, qk::VR_HOLD_TUG, Ent (e), qstr::test);
 	// VR_Hand_Check(self, h);
 	qc::VR_Hand_Check (G->self, h);
 	// VR_Test_Check(VR_Hand_Kind(self, h) == VR_HOLD_NONE, "a stale tug ends");
-	if (h == G->cVR_OffHand)
+	if (h == qk::cVR_OffHand)
 	{
 		ternary_77513 = E (G->self)->vr_hold_kind_off;
 	}
@@ -1114,26 +1115,26 @@ void VR_SlotTest_Run ()
 	{
 		ternary_77513 = E (G->self)->vr_hold_kind_main;
 	}
-	qc::VR_Test_Check (float (ternary_77513 == G->cVR_OffHand), qstr::a_stale_tug_ends);
+	qc::VR_Test_Check (float (ternary_77513 == 0.0f), qstr::a_stale_tug_ends);
 	// remove(e);
 	bi::remove (Ent (e));
 	// entity g = VR_HandGrenade_Make(self, WID_GRENADE_LAUNCHER, AID_ROCKETS, VRGetEntHandPos(self, h), VRGetEntHandRot(self, h));
-	v6 = (E (G->self)->handpos * float (h != G->cVR_OffHand)) + (E (G->self)->offhandpos * float (h == G->cVR_OffHand));
+	v6 = (E (G->self)->handpos * float (h != qk::cVR_OffHand)) + (E (G->self)->offhandpos * float (h == qk::cVR_OffHand));
 	g_ = qc::VR_HandGrenade_Make (G->self,
 	                              8.0f,
 	                              G->QVR_HS_LEFT_SHOULDER_HOLSTER_,
 	                              v6,
-	                              (E (G->self)->handrot * float (h != G->cVR_OffHand)) +
-	                                  (E (G->self)->offhandrot * float (h == G->cVR_OffHand)))
+	                              (E (G->self)->handrot * float (h != qk::cVR_OffHand)) +
+	                                  (E (G->self)->offhandrot * float (h == qk::cVR_OffHand)))
 	         .ofs ();
 	// vr_carry_quiet = TRUE;
-	G->vr_carry_quiet = G->TRUE_;
+	G->vr_carry_quiet = 1.0f;
 	// VR_Carry_Start(self, h, g);
 	qc::VR_Carry_Start (G->self, h, Ent (g_));
 	// vr_carry_quiet = FALSE;
-	G->vr_carry_quiet = G->cVR_OffHand;
+	G->vr_carry_quiet = 0.0f;
 	// VR_Test_Check(VR_Hand_Thing(self, h) == g && VR_Hand_Kind(self, h) == VR_HOLD_ROUND, "an unarmed pouch grenade held: a round");
-	if (h == G->cVR_OffHand)
+	if (h == qk::cVR_OffHand)
 	{
 		ternary_77515 = E (G->self)->offhand_held.ofs ();
 	}
@@ -1144,7 +1145,7 @@ void VR_SlotTest_Run ()
 	t2 = ternary_77515 == g_;
 	if (QI (t2))
 	{
-		if (h == G->cVR_OffHand)
+		if (h == qk::cVR_OffHand)
 		{
 			ternary_77516 = E (G->self)->vr_hold_kind_off;
 		}
@@ -1152,13 +1153,13 @@ void VR_SlotTest_Run ()
 		{
 			ternary_77516 = E (G->self)->vr_hold_kind_main;
 		}
-		t3 = ternary_77516 == G->QVR_HS_RIGHT_SHOULDER_HOLSTER_;
+		t3 = ternary_77516 == qk::VR_HOLD_ROUND;
 	}
 	qc::VR_Test_Check (float (t2 && t3), qstr::an_unarmed_pouch_grenade_held_a);
 	// VR_HandGrenade_Arm(g, h, "slot test");
 	qc::VR_HandGrenade_Arm (G->self, Ent (g_), h, qstr::slot_test);
 	// VR_Test_Check(VR_Hand_Thing(self, h) == g && VR_Hand_Kind(self, h) == VR_HOLD_GRENADE, "armed: the hand's kind a grenade's at once");
-	if (h == G->cVR_OffHand)
+	if (h == qk::cVR_OffHand)
 	{
 		ternary_77517 = E (G->self)->offhand_held.ofs ();
 	}
@@ -1169,7 +1170,7 @@ void VR_SlotTest_Run ()
 	t2 = ternary_77517 == g_;
 	if (QI (t2))
 	{
-		if (h == G->cVR_OffHand)
+		if (h == qk::cVR_OffHand)
 		{
 			ternary_77518 = E (G->self)->vr_hold_kind_off;
 		}
@@ -1177,13 +1178,13 @@ void VR_SlotTest_Run ()
 		{
 			ternary_77518 = E (G->self)->vr_hold_kind_main;
 		}
-		t3 = ternary_77518 == G->AID_LAVA_NAILS_;
+		t3 = ternary_77518 == qk::VR_HOLD_GRENADE;
 	}
 	qc::VR_Test_Check (float (t2 && t3), qstr::armed_the_hand_s_kind_a);
 	// VR_Hand_Check(self, h);
 	qc::VR_Hand_Check (G->self, h);
 	// VR_Test_Check(VR_Hand_Kind(self, h) == VR_HOLD_GRENADE, "the frame's check agrees");
-	if (h == G->cVR_OffHand)
+	if (h == qk::cVR_OffHand)
 	{
 		ternary_77519 = E (G->self)->vr_hold_kind_off;
 	}
@@ -1191,13 +1192,13 @@ void VR_SlotTest_Run ()
 	{
 		ternary_77519 = E (G->self)->vr_hold_kind_main;
 	}
-	qc::VR_Test_Check (float (ternary_77519 == G->AID_LAVA_NAILS_), qstr::the_frame_s_check_agrees);
+	qc::VR_Test_Check (float (ternary_77519 == qk::VR_HOLD_GRENADE), qstr::the_frame_s_check_agrees);
 	// VR_Hand_Release(self, h, "test");
 	qc::VR_Hand_Release (G->self, h, qstr::test);
 	// g.carry_player = world;
 	QSETI (g_, fld::carry_player, 259625, G->world);
 	// VR_Test_Check(VR_Hand_Thing(self, h) == world && VR_Hand_Kind(self, h) == VR_HOLD_NONE && VR_Hand_Free(self, h, 0),
-	if (h == G->cVR_OffHand)
+	if (h == qk::cVR_OffHand)
 	{
 		ternary_77520 = E (G->self)->offhand_held.ofs ();
 	}
@@ -1208,7 +1209,7 @@ void VR_SlotTest_Run ()
 	t2 = ternary_77520 == G->world.ofs ();
 	if (QI (t2))
 	{
-		if (h == G->cVR_OffHand)
+		if (h == qk::cVR_OffHand)
 		{
 			ternary_77521 = E (G->self)->vr_hold_kind_off;
 		}
@@ -1216,7 +1217,7 @@ void VR_SlotTest_Run ()
 		{
 			ternary_77521 = E (G->self)->vr_hold_kind_main;
 		}
-		t3 = ternary_77521 == G->cVR_OffHand;
+		t3 = ternary_77521 == 0.0f;
 	}
 	t2 = t2 && t3;
 	if (QI (t2))

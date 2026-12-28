@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -126,7 +127,7 @@ float VR_TestImpulse ()
 		// self.impulse = 0;
 		game::self ().set (&qfields::impulse, 0.0f);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(self.impulse == 125) // QVR test: immersive reloading's steps (vr_reload_test.qc)
 	if (E (G->self)->impulse == 125.0f)
@@ -136,7 +137,7 @@ float VR_TestImpulse ()
 		// self.impulse = 0;
 		game::self ().set (&qfields::impulse, 0.0f);
 		// return TRUE;
-		return G->TRUE_;
+		return 1.0f;
 	}
 	// if(self.impulse == 243) // QVR: a backpack of your ammo ahead (physics tests)
 	if (E (G->self)->impulse == 243.0f)
@@ -201,13 +202,13 @@ float VR_TestImpulse ()
 	if (E (G->self)->impulse == 237.0f)
 	{
 		// VR_Test_Missiles(FALSE);
-		qc::VR_Test_Missiles (G->cVR_OffHand);
+		qc::VR_Test_Missiles (0.0f);
 	}
 	// if(self.impulse == 236) // rockets,
 	if (E (G->self)->impulse == 236.0f)
 	{
 		// VR_Test_Missiles(TRUE);
-		qc::VR_Test_Missiles (G->TRUE_);
+		qc::VR_Test_Missiles (1.0f);
 	}
 	// if(self.impulse == 234) // a nail with the grappling hook's class,
 	if (E (G->self)->impulse == 234.0f)
@@ -225,7 +226,7 @@ float VR_TestImpulse ()
 	if (E (G->self)->impulse == 227.0f)
 	{
 		// VR_Chainsaw_Impulse(TRUE);
-		qc::VR_Chainsaw_Impulse (game::self (), G->TRUE_);
+		qc::VR_Chainsaw_Impulse (game::self (), 1.0f);
 	}
 	// if(self.impulse == 229) // QVR test: the chainsaw lying nearest you into an empty hand
 	if (E (G->self)->impulse == 229.0f)
@@ -246,15 +247,15 @@ float VR_TestImpulse ()
 		// vector eye = self.origin + self.view_ofs;
 		eye = E (G->self)->origin + E (G->self)->view_ofs;
 		// entity b = VR_Blow(cVR_MainHand);
-		b = qc::VR_Blow (game::self (), G->TRUE_).ofs ();
+		b = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
 		// b.mh_thing = self.impulse == 126 ? VR_MTHING_SWORD : VR_MTHING_CROWBAR;
 		if (E (G->self)->impulse == 126.0f)
 		{
-			ternary = G->TRUE_;
+			ternary = qk::VR_MTHING_SWORD;
 		}
 		else
 		{
-			ternary = G->AID_PLASMA_;
+			ternary = qk::VR_MTHING_CROWBAR;
 		}
 		Ent (b).set (&qfields::mh_thing, ternary);
 		// b.mh_kind = VR_MKIND_SLASH;
@@ -264,13 +265,13 @@ float VR_TestImpulse ()
 		// vector across = v_right;
 		across = G->v_right;
 		// traceline(eye, eye + v_forward * 512, TRUE, self);
-		bi::traceline (eye, eye + (G->v_forward * 512.0f), G->TRUE_, G->self);
+		bi::traceline (eye, eye + (G->v_forward * 512.0f), 1.0f, G->self);
 		// v_forward = across;
 		G->v_forward = across;
 		// VRSetMeleeHitSoundPlayed(cVR_MainHand, FALSE);
-		qc::VRSetMeleeHitSoundPlayed (game::self (), G->TRUE_, G->cVR_OffHand);
+		qc::VRSetMeleeHitSoundPlayed (game::self (), qk::cVR_MainHand, 0.0f);
 		// VR_Melee_WallMark(cVR_MainHand, 20, FALSE);
-		qc::VR_Melee_WallMark (game::self (), G->TRUE_, 20.0f, G->cVR_OffHand);
+		qc::VR_Melee_WallMark (game::self (), qk::cVR_MainHand, 20.0f, 0.0f);
 		// bprint(sprintf("melee mark test: the main hand's thing %g struck %v (normal %v)\n", b.mh_thing, trace_endpos, trace_plane_normal));
 		bi::bprint (
 		    bi::sprintf (qstr::melee_mark_test_the_main_hand, E (b)->mh_thing, G->trace_endpos, G->trace_plane_normal));
@@ -297,7 +298,7 @@ float VR_TestImpulse ()
 	if (E (G->self)->impulse == 214.0f)
 	{
 		// VR_EnemyGuns_Impulse(TRUE);
-		qc::VR_EnemyGuns_Impulse (game::self (), G->TRUE_);
+		qc::VR_EnemyGuns_Impulse (game::self (), 1.0f);
 	}
 	// if(self.impulse == 215) // QVR test: Mjolnir in the main hand strikes its lightning now
 	if (E (G->self)->impulse == 215.0f)
@@ -313,7 +314,8 @@ float VR_TestImpulse ()
 		if (t2 && t3)
 		{
 			// HIP_FireMjolnirLightning(cVR_MainHand, VRGetMuzzlePos(cVR_MainHand));
-			qc::HIP_FireMjolnirLightning (G->TRUE_, (E (G->self)->muzzlepos * 1.0f) + (E (G->self)->offmuzzlepos * 0.0f));
+			qc::HIP_FireMjolnirLightning (qk::cVR_MainHand,
+			                              (E (G->self)->muzzlepos * 1.0f) + (E (G->self)->offmuzzlepos * 0.0f));
 			// else
 			// VRGetEntWeapon(self, cVR_MainHand), self.ammo_cells));
 		}
@@ -408,7 +410,7 @@ float VR_TestImpulse ()
 		if ((spawnKind == 105.0f) || (spawnKind == 106.0f))
 		{
 			// traceline(spawnAt, spawnAt - '0 0 256', TRUE, self); // (on the floor)
-			bi::traceline (spawnAt, spawnAt - glm::vec3 (0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
+			bi::traceline (spawnAt, spawnAt - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, G->self);
 			// spawnAt = trace_endpos;
 			spawnAt = G->trace_endpos;
 		}
@@ -421,7 +423,7 @@ float VR_TestImpulse ()
 			if (spawned)
 			{
 				// spawned.takedamage = DAMAGE_AIM;
-				Ent (spawned).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+				Ent (spawned).set (&qfields::takedamage, qk::DAMAGE_AIM);
 				// T_Damage(spawned, world, world, spawned.health + 200);
 				qc::T_Damage (Ent (spawned), G->world, G->world, E (spawned)->health + 200.0f);
 				// setorigin(spawned, spawnAt + '0 0 1');
@@ -498,7 +500,7 @@ float VR_TestImpulse ()
 		else if ((spawnKind >= 107.0f) && (spawnKind <= 109.0f))
 		{
 			// traceline(spawnAt + '0 0 8', spawnAt - '0 0 256', TRUE, self); // (on the floor)
-			bi::traceline (spawnAt + glm::vec3 (0.0f, 0.0f, 8.0f), spawnAt - glm::vec3 (0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
+			bi::traceline (spawnAt + glm::vec3 (0.0f, 0.0f, 8.0f), spawnAt - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, G->self);
 			// spawned = VR_Crate_TestSpawn(trace_endpos, spawnKind == 107 ? 1 : 2, spawnPlayer.v_viewangle_y + 30, spawnKind == 109);
 			if (spawnKind == 107.0f)
 			{
@@ -518,7 +520,7 @@ float VR_TestImpulse ()
 		else if ((spawnKind >= 120.0f) && (spawnKind <= 124.0f))
 		{
 			// traceline(spawnAt + '0 0 8', spawnAt - '0 0 256', TRUE, self); // (on the floor)
-			bi::traceline (spawnAt + glm::vec3 (0.0f, 0.0f, 8.0f), spawnAt - glm::vec3 (0.0f, 0.0f, 256.0f), G->TRUE_, G->self);
+			bi::traceline (spawnAt + glm::vec3 (0.0f, 0.0f, 8.0f), spawnAt - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, G->self);
 			// spawned = VR_Crate_ClimbTestSpawn(trace_endpos, spawnPlayer.v_viewangle_y, spawnKind - 119);
 			spawned = qc::VR_Crate_ClimbTestSpawn (G->trace_endpos, E (spawnPlayer)->v_viewangle.y, spawnKind - 119.0f).ofs ();
 			// else if(spawnKind == 111 || spawnKind == 112)
@@ -528,7 +530,7 @@ float VR_TestImpulse ()
 			// traceline(spawnAt + '0 0 8', spawnAt - '0 0 256', TRUE, spawnPlayer); // (on the floor)
 			bi::traceline (spawnAt + glm::vec3 (0.0f, 0.0f, 8.0f),
 			               spawnAt - glm::vec3 (0.0f, 0.0f, 256.0f),
-			               G->TRUE_,
+			               1.0f,
 			               Ent (spawnPlayer));
 			// self = spawn();
 			G->self = Ent (bi::spawn ().ofs ());
@@ -588,7 +590,7 @@ float VR_TestImpulse ()
 			// traceline(spawnAt + '0 0 8', spawnAt - '0 0 256', TRUE, spawnPlayer); // (on the floor)
 			bi::traceline (spawnAt + glm::vec3 (0.0f, 0.0f, 8.0f),
 			               spawnAt - glm::vec3 (0.0f, 0.0f, 256.0f),
-			               G->TRUE_,
+			               1.0f,
 			               Ent (spawnPlayer));
 			// self = spawn();
 			G->self = Ent (bi::spawn ().ofs ());
@@ -835,7 +837,7 @@ float VR_TestImpulse ()
 		if (t4 && F (OFS_RETURN))
 		{
 			// spawned.takedamage = DAMAGE_AIM; // (walkmonster_start gives it a moment later)
-			Ent (spawned).set (&qfields::takedamage, G->VR_ATT_DAGGER_);
+			Ent (spawned).set (&qfields::takedamage, qk::DAMAGE_AIM);
 			// if(cvar_hget(cvarh_vr_test_spawn_dead) == 3 && !cvar_hget(cvarh_vr_ragdoll))
 			if (qbi::cvar_hget (G->cvarh_vr_test_spawn_dead) == 3.0f && !qbi::cvar_hget (G->cvarh_vr_ragdoll))
 			{
@@ -875,7 +877,7 @@ float VR_TestImpulse ()
 			t4 = t4 && t5;
 			if (QI (t4))
 			{
-				F (OFS_RETURN) = qc::VRIsHandEmpty (G->self, G->TRUE_);
+				F (OFS_RETURN) = qc::VRIsHandEmpty (G->self, qk::cVR_MainHand);
 			}
 			if (t4 && F (OFS_RETURN))
 			{
@@ -883,7 +885,7 @@ float VR_TestImpulse ()
 				v7 = (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f);
 				bi::setorigin (Ent (spawned), v7 - ((E (spawned)->mins + E (spawned)->maxs) * 0.5f));
 				// VR_Carry_Start(self, cVR_MainHand, spawned);
-				qc::VR_Carry_Start (G->self, G->TRUE_, Ent (spawned));
+				qc::VR_Carry_Start (G->self, qk::cVR_MainHand, Ent (spawned));
 				// else
 				// bprint(sprintf("test spawn: %s not put in the main hand (not a carried prop, or the hand is full)\n", spawned.classname));
 			}
@@ -935,23 +937,23 @@ float VR_TestImpulse ()
 		}
 		// }
 		// if(newest != world && VRIsHandEmpty(self, cVR_OffHand))
-		if (newest != G->world.ofs () && qc::VRIsHandEmpty (G->self, G->cVR_OffHand))
+		if (newest != G->world.ofs () && qc::VRIsHandEmpty (G->self, qk::cVR_OffHand))
 		{
 			// setorigin(newest, VRGetHandPos(cVR_OffHand));
 			bi::setorigin (Ent (newest), (E (G->self)->handpos * 0.0f) + (E (G->self)->offhandpos * 1.0f));
 			// VR_Carry_Start(self, cVR_OffHand, newest);
-			qc::VR_Carry_Start (G->self, G->cVR_OffHand, Ent (newest));
+			qc::VR_Carry_Start (G->self, qk::cVR_OffHand, Ent (newest));
 		}
 		// float testHeldHand = cvar_hget(cvarh_vr_test_held_hand) ? cVR_MainHand : cVR_OffHand;
 	}
 	t4 = qbi::cvar_hget (G->cvarh_vr_test_held_hand) != 0.0f;
 	if (QI (t4))
 	{
-		ternary_77554 = G->TRUE_;
+		ternary_77554 = qk::cVR_MainHand;
 	}
 	else
 	{
-		ternary_77554 = G->cVR_OffHand;
+		ternary_77554 = 0.0f;
 	}
 	testHeldHand = ternary_77554;
 	// if(self.impulse == 252 && VRIsHandEmpty(self, testHeldHand) && cvar_hget(cvarh_vr_test_held_pick) >= 9)
@@ -1034,7 +1036,7 @@ float VR_TestImpulse ()
 			// setmodel(testGib, testModel);
 			bi::setmodel (Ent (testGib), Str (testModel));
 			// testGib.movetype = MOVETYPE_BOUNCE;
-			Ent (testGib).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+			Ent (testGib).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 			// testGib.solid = SOLID_NOT;
 			Ent (testGib).set (&qfields::solid, 0.0f);
 			// testGib.think = SUB_Remove;
@@ -1061,14 +1063,14 @@ float VR_TestImpulse ()
 			}
 			// setorigin(testGib, VRGetHandPos(testHeldHand));
 			bi::setorigin (Ent (testGib),
-			               (E (G->self)->handpos * float (testHeldHand != G->cVR_OffHand)) +
-			                   (E (G->self)->offhandpos * float (testHeldHand == G->cVR_OffHand)));
+			               (E (G->self)->handpos * float (testHeldHand != 0.0f)) +
+			                   (E (G->self)->offhandpos * float (testHeldHand == 0.0f)));
 			// VR_Carry_Start(self, testHeldHand, testGib);
 			qc::VR_Carry_Start (G->self, testHeldHand, Ent (testGib));
 			// dprint("test: "); dprint(testModel); dprint(testHeldHand == cVR_MainHand ? " in the main hand\n" : " in the off hand\n");
 			bi::dprint (qstr::test);
 			bi::dprint (Str (testModel));
-			if (testHeldHand == G->TRUE_)
+			if (testHeldHand == qk::cVR_MainHand)
 			{
 				ternary_77559 = qstr::in_the_main_hand_nl.id ();
 			}
@@ -1102,7 +1104,7 @@ float VR_TestImpulse ()
 		// shooter.classname = "monster_test_shooter";
 		Ent (shooter).set (&qfields::classname, qstr::monster_test_shooter);
 		// shooter.flags = FL_MONSTER;
-		Ent (shooter).set (&qfields::flags, G->FL_MONSTER_);
+		Ent (shooter).set (&qfields::flags, qk::FL_MONSTER);
 		// shooter.enemy = self;
 		Ent (shooter).set (&qfields::enemy, G->self);
 		// setorigin(shooter, aim + away * 300);
@@ -1186,7 +1188,7 @@ float VR_TestImpulse ()
 						{
 							// shot.velocity = VR_Lob_Velocity(shot.origin, aim, VR_LOB_SPEED, shooter); // (at your face)
 							QSETV (OFS_RETURN,
-							       qc::VR_Lob_Velocity (E (shot)->origin, aim, G->VR_LOB_SPEED_, Ent (shooter)));
+							       qc::VR_Lob_Velocity (E (shot)->origin, aim, qk::VR_LOB_SPEED, Ent (shooter)));
 							Ent (shot).set (&qfields::velocity, QV (OFS_RETURN));
 							// shot.vr_gren_lastvel = shot.velocity;
 							Ent (shot).set (&qfields::vr_gren_lastvel, E (shot)->velocity);
@@ -1247,7 +1249,7 @@ float VR_TestImpulse ()
 			if (!near_)
 				break;
 			// if((near.flags & FL_MONSTER) && near.health > 0 && vlen(near.origin - self.origin) < lobberDist &&
-			t5 = (float)((int)E (near_)->flags & (int)G->FL_MONSTER_);
+			t5 = (float)((int)E (near_)->flags & (int)qk::FL_MONSTER);
 			t10 = t5 != 0.0f;
 			if (QI (t10))
 			{
@@ -1314,7 +1316,7 @@ float VR_TestImpulse ()
 				if (QI (t5))
 				{
 					// self.spawnflags = self.spawnflags | OGRE_BOSS; // (a multi-grenade)
-					game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)G->VR_ATT_DAGGER_));
+					game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::OGRE_BOSS));
 				}
 				// OgreFireGrenade();
 				qc::OgreFireGrenade (game::self ());

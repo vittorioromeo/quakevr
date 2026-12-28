@@ -10,14 +10,7 @@ struct qgv_vr_saveload_test
 	int _0[30];
 	game::Ent world; // 30
 	float time; // 31
-	int _32[584];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[72];
-	float QVR_PARTICLE_PRESET_BATTERYSMOKE_; // 690
-	int _691[9];
-	float IID_LAVA_NAILS_; // 700
-	int _701[38842];
+	int _32[39511];
 	float vr_slt_phase; // 39543
 	float vr_slt_until; // 39544
 	float vr_slt_frames; // 39545

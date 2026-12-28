@@ -15,34 +15,9 @@ struct qgv_ad_ad_mon_boil
 	int _32[27];
 	glm::vec3 v_forward; // 59
 	glm::vec3 v_up; // 62
-	int _65[551];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	float QVR_HS_RIGHT_SHOULDER_HOLSTER_; // 619
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[1];
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[8];
+	int _65[568];
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633
-	int _634[4];
-	float MOVETYPE_BOUNCE_; // 638
-	int _639[4];
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643
-	int _644[6];
-	float CONTENT_WATER_; // 650
-	int _651[24];
-	float SVC_TEMPENTITY_; // 675
-	float IID_EMPATHY_SHIELDS_; // 676
-	int _677[5729];
-	float VR_PROP_BREAK_HEALTH_; // 6406
-	int _6407[4942];
-	float TOOCLOSE_CHARMER_DISTANCE_; // 11349
-	int _11350[6245];
-	float VR_TD_FROM_; // 17595
-	int _17596[6400];
+	int _634[23362];
 	float ad_intermission_running; // 23996
 	int _23997[14];
 	float ad_enemy_vis; // 24011
@@ -52,11 +27,7 @@ struct qgv_ad_ad_mon_boil
 	float ad_cinematic_running; // 24196
 	int _24197[627];
 	int ad_SOUND_EMPTY; // 24824
-	int _24825[271];
-	float ad_CG_SPAWN; // 25096
-	int _25097[52];
-	float ad_CT_MONBOIL; // 25149
-	int _25150[1499];
+	int _24825[1824];
 	game::Fn ad_BoilCheckAttack; // 26649
 	int _26650[298];
 	game::Fn ad_monster_start; // 26948

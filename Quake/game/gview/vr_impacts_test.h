@@ -16,10 +16,7 @@ struct qgv_vr_impacts_test
 	glm::vec3 trace_plane_normal; // 74
 	int _77[1];
 	game::Ent trace_ent; // 78
-	int _79[537];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[17647];
+	int _79[18186];
 	float vr_imptest_calls; // 18265
 };
 

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr_mg3.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -387,10 +388,10 @@ void MG3_T_Caps ()
 	mh = qc::VR_MaxHealth (Ent (p));
 	mega = qc::VR_MegaHealthCap (Ent (p));
 	// float s = VR_MaxAmmo(p, AID_SHELLS), n = VR_MaxAmmo(p, AID_NAILS), r = VR_MaxAmmo(p, AID_ROCKETS), c = VR_MaxAmmo(p, AID_CELLS);
-	s = qc::VR_MaxAmmo (Ent (p), G->TRUE_);
-	n = qc::VR_MaxAmmo (Ent (p), G->VR_ATT_DAGGER_);
+	s = qc::VR_MaxAmmo (Ent (p), qk::AID_SHELLS);
+	n = qc::VR_MaxAmmo (Ent (p), qk::AID_NAILS);
 	r = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	c = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	c = qc::VR_MaxAmmo (Ent (p), qk::AID_CELLS);
 	// dprint(sprintf("mg3test: caps campaign %g skill %g dm %g health %g max_health %g mega %g", cvar_hget(cvarh_vr_campaign), skill, deathmatch, mh, p.max_health, me
 	bi::dprint (bi::sprintf (qstr::mg3test_caps_campaign_g_skill_g,
 	                         qbi::cvar_hget (G->cvarh_vr_campaign),
@@ -402,9 +403,9 @@ void MG3_T_Caps ()
 	// dprint(sprintf(" shells %g nails %g rockets %g cells %g", s, n, r, c));
 	bi::dprint (bi::sprintf (qstr::shells_g_nails_g_rockets_g, s, n, r, c));
 	// dprint(sprintf(" lava %g multi %g plasma %g\n", VR_MaxAmmo(p, AID_LAVA_NAILS), VR_MaxAmmo(p, AID_MULTI_ROCKETS), VR_MaxAmmo(p, AID_PLASMA)));
-	t0 = qc::VR_MaxAmmo (Ent (p), G->AID_LAVA_NAILS_);
-	t1 = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_RIGHT_HIP_HOLSTER_);
-	bi::dprint (bi::sprintf (qstr::lava_g_multi_g_plasma_g, t0, t1, qc::VR_MaxAmmo (Ent (p), G->AID_PLASMA_)));
+	t0 = qc::VR_MaxAmmo (Ent (p), qk::AID_LAVA_NAILS);
+	t1 = qc::VR_MaxAmmo (Ent (p), qk::AID_MULTI_ROCKETS);
+	bi::dprint (bi::sprintf (qstr::lava_g_multi_g_plasma_g, t0, t1, qc::VR_MaxAmmo (Ent (p), qk::AID_PLASMA)));
 	// VR_Test_Begin("mg3test");
 	qc::VR_Test_Begin (qstr::mg3test);
 	// VR_Test_Check(p.max_health == mh, "the player's max_health is its capacity");
@@ -450,11 +451,11 @@ void MG3_T_Caps ()
 	// p.health = 1; other = p; T_Heal(p, 1000, FALSE);
 	Ent (p).set (&qfields::health, 1.0f);
 	G->other = Ent (p);
-	qc::T_Heal (Ent (p), 1000.0f, G->cVR_OffHand);
+	qc::T_Heal (Ent (p), 1000.0f, 0.0f);
 	// float healed = p.health;
 	healed = E (p)->health;
 	// T_Heal(p, 1000, TRUE);
-	qc::T_Heal (Ent (p), 1000.0f, G->TRUE_);
+	qc::T_Heal (Ent (p), 1000.0f, 1.0f);
 	// dprint(sprintf("mg3test: healed %g mega %g\n", healed, p.health));
 	bi::dprint (bi::sprintf (qstr::mg3test_healed_g_mega_g_nl, healed, E (p)->health));
 	// VR_Test_Check(healed == mh, "ordinary healing stops at the capacity");
@@ -499,10 +500,10 @@ void MG3_T_Collect ()
 	flag = qc::MG3_UpgradeFlag ();
 	// float h0 = VR_MaxHealth(p), s0 = VR_MaxAmmo(p, AID_SHELLS), n0 = VR_MaxAmmo(p, AID_NAILS), r0 = VR_MaxAmmo(p, AID_ROCKETS), c0 = VR_MaxAmmo(p, AID_CELLS);
 	h0 = qc::VR_MaxHealth (Ent (p));
-	s0 = qc::VR_MaxAmmo (Ent (p), G->TRUE_);
-	n0 = qc::VR_MaxAmmo (Ent (p), G->VR_ATT_DAGGER_);
+	s0 = qc::VR_MaxAmmo (Ent (p), qk::AID_SHELLS);
+	n0 = qc::VR_MaxAmmo (Ent (p), qk::AID_NAILS);
 	r0 = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	c0 = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	c0 = qc::VR_MaxAmmo (Ent (p), qk::AID_CELLS);
 	// float hadH = MG3_upgrade_health & flag, hadS = MG3_upgrade_shells & flag, hadN = MG3_upgrade_nails & flag;
 	hadH = (float)((int)G->MG3_upgrade_health & (int)flag);
 	hadS = (float)((int)G->MG3_upgrade_shells & (int)flag);
@@ -589,12 +590,12 @@ void MG3_T_Collect ()
 	qc::MG3_T_Report ();
 	// dprint(sprintf("mg3test: caps health %g shells %g nails %g rockets %g", VR_MaxHealth(p), VR_MaxAmmo(p, AID_SHELLS), VR_MaxAmmo(p, AID_NAILS), VR_MaxAmmo(p, AID_
 	t0 = QI (qc::VR_MaxHealth (Ent (p)));
-	t1 = qc::VR_MaxAmmo (Ent (p), G->TRUE_);
-	t2 = qc::VR_MaxAmmo (Ent (p), G->VR_ATT_DAGGER_);
+	t1 = qc::VR_MaxAmmo (Ent (p), qk::AID_SHELLS);
+	t2 = qc::VR_MaxAmmo (Ent (p), qk::AID_NAILS);
 	bi::dprint (
 	    bi::sprintf (qstr::mg3test_caps_health_g_shells_g, t0, t1, t2, qc::VR_MaxAmmo (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_)));
 	// dprint(sprintf(" cells %g (before %g %g %g %g %g)\n", VR_MaxAmmo(p, AID_CELLS), h0, s0, n0, r0, c0));
-	F (OFS_RETURN) = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	F (OFS_RETURN) = qc::VR_MaxAmmo (Ent (p), qk::AID_CELLS);
 	bi::dprint (bi::sprintf (qstr::cells_g_before_g_g_g, F (OFS_RETURN), h0, s0, n0, r0, c0));
 	// VR_Test_Begin("mg3test");
 	qc::VR_Test_Begin (qstr::mg3test);
@@ -636,7 +637,7 @@ void MG3_T_Collect ()
 	// if(kinds & 2) VR_Test_Check(VR_MaxAmmo(p, AID_SHELLS) == s0 + (hadS ? 0 : 10) && p.ammo_shells == (hadS ? 0 : VR_MaxAmmo(p, AID_SHELLS)), "shells +10 once, fill
 	if ((float)((int)kinds & (int)2.0f) != 0.0f)
 	{
-		t1 = qc::VR_MaxAmmo (Ent (p), G->TRUE_);
+		t1 = qc::VR_MaxAmmo (Ent (p), qk::AID_SHELLS);
 		if (hadS != 0.0f)
 		{
 			ternary_77521 = 0.0f;
@@ -655,7 +656,7 @@ void MG3_T_Collect ()
 			}
 			else
 			{
-				ternary_77522 = qc::VR_MaxAmmo (Ent (p), G->TRUE_);
+				ternary_77522 = qc::VR_MaxAmmo (Ent (p), qk::AID_SHELLS);
 			}
 			t1 = t1 == ternary_77522;
 		}
@@ -664,7 +665,7 @@ void MG3_T_Collect ()
 	// if(kinds & 4) VR_Test_Check(VR_MaxAmmo(p, AID_NAILS) == n0 + (hadN ? 0 : 10) && p.ammo_nails == (hadN ? 0 : VR_MaxAmmo(p, AID_NAILS)), "nails +10 once, filled")
 	if ((float)((int)kinds & (int)4.0f) != 0.0f)
 	{
-		t1 = qc::VR_MaxAmmo (Ent (p), G->VR_ATT_DAGGER_);
+		t1 = qc::VR_MaxAmmo (Ent (p), qk::AID_NAILS);
 		if (hadN != 0.0f)
 		{
 			ternary_77523 = 0.0f;
@@ -683,7 +684,7 @@ void MG3_T_Collect ()
 			}
 			else
 			{
-				ternary_77524 = qc::VR_MaxAmmo (Ent (p), G->VR_ATT_DAGGER_);
+				ternary_77524 = qc::VR_MaxAmmo (Ent (p), qk::AID_NAILS);
 			}
 			t1 = t1 == ternary_77524;
 		}
@@ -720,7 +721,7 @@ void MG3_T_Collect ()
 	// if(kinds & 16) VR_Test_Check(VR_MaxAmmo(p, AID_CELLS) == c0 + (hadC ? 0 : 10) && p.ammo_cells == (hadC ? 0 : VR_MaxAmmo(p, AID_CELLS)), "cells +10 once, filled"
 	if ((float)((int)kinds & (int)16.0f) != 0.0f)
 	{
-		t1 = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+		t1 = qc::VR_MaxAmmo (Ent (p), qk::AID_CELLS);
 		if (hadC != 0.0f)
 		{
 			ternary_77527 = 0.0f;
@@ -739,7 +740,7 @@ void MG3_T_Collect ()
 			}
 			else
 			{
-				ternary_77528 = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+				ternary_77528 = qc::VR_MaxAmmo (Ent (p), qk::AID_CELLS);
 			}
 			t1 = t1 == ternary_77528;
 		}
@@ -849,7 +850,7 @@ void MG3_T_TriggersLate (Ent self)
 	// VR_Test_Check(p.super_damage_finished <= time, "the quad of trigger_quad ends after leaving it");
 	qc::VR_Test_Check (float (E (p)->super_damage_finished <= G->time), qstr::the_quad_of_trigger_quad_ends);
 	// p.flags = p.flags - (p.flags & FL_GODMODE); p.health = MG3_T_health0;
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 	Ent (p).set (&qfields::flags, t0);
 	Ent (p).set (&qfields::health, G->MG3_T_health0);
 	// VR_Test_VerdictPart("triggers");
@@ -878,7 +879,7 @@ void MG3_T_Triggers ()
 	qc::VR_Test_Begin (qstr::mg3test);
 	// p.flags = p.flags | FL_GODMODE; MG3_T_health0 = p.health;
 	t4 = QCPP_ADDRESS (p, fld::flags, 348545);
-	QCPP_STOREP (t4, QI ((float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)));
+	QCPP_STOREP (t4, QI ((float)((int)E (p)->flags | (int)qk::FL_GODMODE)));
 	G->MG3_T_health0 = E (p)->health;
 	// vector keep = p.origin;
 	keep = E (p)->origin;
@@ -924,7 +925,7 @@ void MG3_T_Triggers ()
 			moved = moved + 1.0f;
 		}
 		// if(pointcontents(p.origin) != CONTENT_SOLID) open++;
-		if (bi::pointcontents (E (p)->origin) != G->CONTENT_SOLID_)
+		if (bi::pointcontents (E (p)->origin) != qk::CONTENT_SOLID)
 		{
 			open = open + 1.0f;
 			// else dprint(sprintf("mg3test: silent teleport at %v lands in solid at %v\n", c, p.origin));
@@ -984,10 +985,10 @@ void MG3_T_Triggers ()
 			if (t0 || QF (t4))
 			{
 				// if((t.state == STATE_TOP || t.state == STATE_UP) && !(e.spawnflags & 1)) t.MG3_T_want = 1;
-				t0 = E (t)->state == G->cVR_OffHand;
+				t0 = E (t)->state == qk::STATE_TOP;
 				if (!QI (t0))
 				{
-					t4 = QI (E (t)->state == G->VR_ATT_DAGGER_);
+					t4 = QI (E (t)->state == qk::STATE_UP);
 				}
 				t0 = t0 || QF (t4);
 				if (QI (t0))
@@ -999,7 +1000,7 @@ void MG3_T_Triggers ()
 					Ent (t).set (&qfields::MG3_T_want, 1.0f);
 				}
 				// if((t.state == STATE_BOTTOM || t.state == STATE_DOWN) && !(e.spawnflags & 2)) t.MG3_T_want = 2;
-				t0 = E (t)->state == G->TRUE_;
+				t0 = E (t)->state == qk::STATE_BOTTOM;
 				if (!QI (t0))
 				{
 					t4 = QI (E (t)->state == G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
@@ -1021,7 +1022,7 @@ void MG3_T_Triggers ()
 		// MG3_T_Use(e);
 		qc::MG3_T_Use (Ent (e));
 		// float good = TRUE;
-		good = G->TRUE_;
+		good = 1.0f;
 		// t = find(world, targetname, e.target);
 		t = bi::find (G->world, fld::targetname, E (e)->target).ofs ();
 		// while(t) {
@@ -1039,26 +1040,26 @@ void MG3_T_Triggers ()
 			t0 = t0 && QF (t4);
 			if (QI (t0))
 			{
-				t4 = QI (E (t)->state != G->TRUE_);
+				t4 = QI (E (t)->state != 1.0f);
 			}
 			if (t0 && QF (t4))
 			{
-				good = G->cVR_OffHand;
+				good = 0.0f;
 			}
 			// if(t.MG3_T_want == 2 && t.state != STATE_UP && t.state != STATE_TOP) good = FALSE;
 			t0 = E (t)->MG3_T_want == 2.0f;
 			if (QI (t0))
 			{
-				t4 = QI (E (t)->state != G->VR_ATT_DAGGER_);
+				t4 = QI (E (t)->state != 2.0f);
 			}
 			t0 = t0 && QF (t4);
 			if (QI (t0))
 			{
-				t4 = QI (E (t)->state != G->cVR_OffHand);
+				t4 = QI (E (t)->state != qk::STATE_TOP);
 			}
 			if (t0 && QF (t4))
 			{
-				good = G->cVR_OffHand;
+				good = 0.0f;
 			}
 			// if(t.MG3_T_want >= 10 && t.state != t.MG3_T_want - 10) good = FALSE;
 			t0 = E (t)->MG3_T_want >= 10.0f;
@@ -1068,7 +1069,7 @@ void MG3_T_Triggers ()
 			}
 			if (t0 && QF (t4))
 			{
-				good = G->cVR_OffHand;
+				good = 0.0f;
 			}
 			// if(t.MG3_T_want == 1 || t.MG3_T_want == 2) toggles++;
 			t0 = E (t)->MG3_T_want == 1.0f;
@@ -1146,7 +1147,7 @@ void MG3_T_Triggers ()
 	qc::MG3_T_Touch (Ent (e));
 	// float pf = p.flags; p.flags = p.flags - (p.flags & FL_ONGROUND);
 	pf = E (p)->flags;
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->FL_ONGROUND_);
+	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND);
 	t4 = QCPP_ADDRESS (p, fld::flags, 348824);
 	QCPP_STOREP (t4, QI (t0));
 	// e = MG3_T_Spawn("mg3tt"); e.target = "mg3tt_multi64"; e.spawnflags = 64 | 16; self = e; trigger_multitouch(); self = os;
@@ -1210,7 +1211,7 @@ void MG3_T_Triggers ()
 	// MG3_T_Touch(e);
 	qc::MG3_T_Touch (Ent (e));
 	// VR_Test_Check(VR_ItemUtil_EntHasItem(p, IID_QUAD) && p.super_damage_finished > time, "trigger_quad gives quad inside");
-	t0 = qc::VR_ItemUtil_EntHasItem (Ent (p), G->MOVETYPE_BOUNCE_);
+	t0 = qc::VR_ItemUtil_EntHasItem (Ent (p), qk::IID_QUAD);
 	t4 = QI (t0 != 0.0f);
 	if (t4)
 	{
@@ -1226,7 +1227,7 @@ void MG3_T_Triggers ()
 	Ent (d2).set (&qfields::category, qstr::mg3tt_cat);
 	Ent (d1).set (&qfields::category, qstr::mg3tt_cat);
 	Ent (d1).set (&qfields::state, 0.0f);
-	Ent (d2).set (&qfields::state, G->TRUE_);
+	Ent (d2).set (&qfields::state, qk::STATE_BOTTOM);
 	// d1.goal_state = STATE_TOP; d2.goal_state = STATE_TOP;
 	Ent (d1).set (&qfields::goal_state, 0.0f);
 	Ent (d2).set (&qfields::goal_state, 0.0f);
@@ -1241,7 +1242,7 @@ void MG3_T_Triggers ()
 	qc::MG3_T_Use (Ent (e));
 	g1 = qc::MG3_T_SinkCount (qstr::mg3tt_group);
 	// d2.state = STATE_UP; MG3_T_Use(e);
-	Ent (d2).set (&qfields::state, G->VR_ATT_DAGGER_);
+	Ent (d2).set (&qfields::state, qk::STATE_UP);
 	qc::MG3_T_Use (Ent (e));
 	// VR_Test_Check(g1 == 0 && MG3_T_SinkCount("mg3tt_group") == 1, "doorgroup relay fires only with every door at its goal");
 	t0 = g1 == 0.0f;
@@ -1273,7 +1274,7 @@ void MG3_T_Triggers ()
 		frame.loop ();
 		if (m)
 		{
-			t0 = (float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+			t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 			t4 = QI (t0 != 0.0f);
 			if (t4)
 			{
@@ -1366,7 +1367,7 @@ void MG3_T_RepeatersLate (Ent self)
 	}
 	qc::VR_Test_Check (float (t0 || t1), qstr::counted_repeaters_blasted_their_counts);
 	// MG3_T_player.flags = MG3_T_player.flags - (MG3_T_player.flags & FL_GODMODE);
-	t0 = E (G->MG3_T_player)->flags - (float)((int)E (G->MG3_T_player)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = E (G->MG3_T_player)->flags - (float)((int)E (G->MG3_T_player)->flags & (int)qk::FL_GODMODE);
 	G->MG3_T_player.set (&qfields::flags, t0);
 	// VR_Test_VerdictPart("repeaters");
 	qc::VR_Test_VerdictPart (qstr::repeaters);
@@ -1389,7 +1390,7 @@ void MG3_T_Repeaters ()
 	}
 	// MG3_T_player = p; p.flags = p.flags | FL_GODMODE;
 	G->MG3_T_player = Ent (p);
-	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
 	// MG3_T_blasts0 = MG3_explosion_blasts; MG3_T_reps = MG3_T_repcount = 0;
 	G->MG3_T_blasts0 = G->MG3_explosion_blasts;
 	G->MG3_T_repcount = 0.0f;
@@ -1482,7 +1483,7 @@ void MG3_T_KeysLate (Ent self)
 		qc::VR_Test_Check (float (E (p)->MG3_lore_clear == 0.0f), qstr::the_lore_text_is_cleared_after);
 	}
 	// p.flags = p.flags - (p.flags & FL_GODMODE); p.health = MG3_T_health0;
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 	Ent (p).set (&qfields::flags, t0);
 	Ent (p).set (&qfields::health, G->MG3_T_health0);
 	// VR_Test_VerdictPart("keys");
@@ -1509,7 +1510,7 @@ void MG3_T_Keys ()
 	G->MG3_T_player = Ent (p);
 	qc::VR_Test_Begin (qstr::mg3test);
 	// p.flags = p.flags | FL_GODMODE; MG3_T_health0 = p.health;
-	t0 = (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = (float)((int)E (p)->flags | (int)qk::FL_GODMODE);
 	t1 = QCPP_ADDRESS (p, fld::flags, 349209);
 	QCPP_STOREP (t1, QI (t0));
 	G->MG3_T_health0 = E (p)->health;
@@ -1522,7 +1523,7 @@ void MG3_T_Keys ()
 		if (!m)
 			break;
 		// if((m.flags & FL_MONSTER) && m.health > 0 && m.health_target != string_null) {
-		t0 = (float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 		t1 = QI (t0 != 0.0f);
 		if (t1)
 		{
@@ -1671,7 +1672,7 @@ void MG3_T_Keys ()
 		frame.loop ();
 		if (m)
 		{
-			t0 = (float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+			t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 			t1 = QI (t0 != 0.0f);
 			if (t1)
 			{
@@ -1723,7 +1724,7 @@ void MG3_T_Keys ()
 			t1 = E (b)->use.num ();
 			if (t0 && QF (t1))
 			{
-				Ent (b).set (&qfields::MG3_T_mark, G->TRUE_);
+				Ent (b).set (&qfields::MG3_T_mark, 1.0f);
 				G->MG3_T_aggro_n = G->MG3_T_aggro_n + 1.0f;
 			}
 			b = bi::find (Ent (b), fld::targetname, E (m)->aggro_target).ofs ();
@@ -1802,20 +1803,20 @@ float MG3_T_LavaHurts (Ent p)
 	// p.health = 100; p.dmgtime = 0; p.watertype = CONTENT_LAVA; p.waterlevel = 3; p.flags = p.flags | FL_INWATER;
 	p.set (&qfields::health, 100.0f);
 	p.set (&qfields::dmgtime, 0.0f);
-	p.set (&qfields::watertype, G->CONTENT_LAVA_);
+	p.set (&qfields::watertype, qk::CONTENT_LAVA);
 	p.set (&qfields::waterlevel, 3.0f);
-	p.set (&qfields::flags, (float)((int)E (p)->flags | (int)G->QVR_VRBITS0_MAINHAND_PREVGRABBING_));
+	p.set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_INWATER));
 	// self = p; WaterMove(); float h = p.health;
 	G->self = p;
 	qc::WaterMove ();
 	h = E (p)->health;
 	// p.dmgtime = 0; p.watertype = CONTENT_SLIME; WaterMove(); float h2 = p.health;
 	p.set (&qfields::dmgtime, 0.0f);
-	p.set (&qfields::watertype, G->CONTENT_SLIME_);
+	p.set (&qfields::watertype, qk::CONTENT_SLIME);
 	qc::WaterMove ();
 	h2 = E (p)->health;
 	// p.watertype = CONTENT_EMPTY; p.waterlevel = 0; p.dmgtime = 0; self = os;
-	p.set (&qfields::watertype, G->MGH_HORDE_SQUAD_CAT_ERROR_);
+	p.set (&qfields::watertype, qk::CONTENT_EMPTY);
 	p.set (&qfields::waterlevel, 0.0f);
 	p.set (&qfields::dmgtime, 0.0f);
 	G->self = Ent (os);
@@ -1852,8 +1853,8 @@ void MG3_T_Items ()
 	if (e)
 	{
 		// VR_ItemUtil_EntDelItem(p, IID_ARMOR1); VR_ItemUtil_EntDelItem(p, IID_ARMOR2); VR_ItemUtil_EntDelItem(p, IID_ARMOR3);
-		qc::VR_ItemUtil_EntDelItem (Ent (p), G->TRUE_);
-		qc::VR_ItemUtil_EntDelItem (Ent (p), G->VR_ATT_DAGGER_);
+		qc::VR_ItemUtil_EntDelItem (Ent (p), qk::IID_ARMOR1);
+		qc::VR_ItemUtil_EntDelItem (Ent (p), qk::IID_ARMOR2);
 		qc::VR_ItemUtil_EntDelItem (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 		// p.armortype = 0; p.armorvalue = 0;
 		Ent (p).set (&qfields::armortype, 0.0f);
@@ -1864,10 +1865,10 @@ void MG3_T_Items ()
 		{
 			// VR_Test_Check(e.vr_pickup_obj == QVR_PICKUPOBJ_ARMOUR && e.vr_wearable && (e.flags & FL_FORCEGRABBABLE) && e.handtouch == VR_PickupObj_Handtouch,
 			t2 = E (e)->vr_wearable;
-			t0 = QI ((E (e)->vr_pickup_obj == G->TRUE_) && t2);
+			t0 = QI ((E (e)->vr_pickup_obj == qk::QVR_PICKUPOBJ_ARMOUR) && t2);
 			if (t0)
 			{
-				t2 = (float)((int)E (e)->flags & (int)G->FL_FORCEGRABBABLE_);
+				t2 = (float)((int)E (e)->flags & (int)qk::FL_FORCEGRABBABLE);
 			}
 			t0 = QI (QF (t0) && t2);
 			if (t0)
@@ -1889,7 +1890,7 @@ void MG3_T_Items ()
 		t0 = QI (QF (t0) && t2);
 		if (t0)
 		{
-			F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (Ent (p), G->TRUE_);
+			F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (Ent (p), qk::IID_ARMOR1);
 		}
 		t0 = QI (QF (t0) && F (OFS_RETURN));
 		if (t0)
@@ -1923,8 +1924,8 @@ void MG3_T_Items ()
 		t2 = 5.0f * n;
 		qc::VR_Test_Check (float (QF (t0) == qbi::min_ (200.0f, t2)), qstr::shards_add_5_each_up_to);
 		// VR_ItemUtil_EntDelItem(p, IID_ARMOR1); VR_ItemUtil_EntAddItem(p, IID_ARMOR2); p.armortype = 0.6; p.armorvalue = 150;
-		qc::VR_ItemUtil_EntDelItem (Ent (p), G->TRUE_);
-		qc::VR_ItemUtil_EntAddItem (Ent (p), G->VR_ATT_DAGGER_);
+		qc::VR_ItemUtil_EntDelItem (Ent (p), qk::IID_ARMOR1);
+		qc::VR_ItemUtil_EntAddItem (Ent (p), qk::IID_ARMOR2);
 		Ent (p).set (&qfields::armortype, 0.600000024f);
 		Ent (p).set (&qfields::armorvalue, 150.0f);
 		// e = spawn(); setorigin(e, p.origin); self = e; item_armor_shard(); self = p;
@@ -1950,7 +1951,7 @@ void MG3_T_Items ()
 		t0 = QI (QF (t0) && t2);
 		if (t0)
 		{
-			F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (Ent (p), G->VR_ATT_DAGGER_);
+			F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (Ent (p), qk::IID_ARMOR2);
 		}
 		qc::VR_Test_Check (float (QF (t0) && F (OFS_RETURN)), qstr::a_shard_on_yellow_armour_adds);
 	}
@@ -2017,7 +2018,7 @@ void MG3_T_Items ()
 				t0 = QI (E (p)->origin.z == wantz);
 				if (t0)
 				{
-					t2 = bi::pointcontents (E (p)->origin) != G->CONTENT_SOLID_;
+					t2 = bi::pointcontents (E (p)->origin) != qk::CONTENT_SOLID;
 				}
 				good = QF (t0) && t2;
 				// dprint(sprintf("mg3test: %s height %g%s: %v -> %v %s\n", e.classname, e.height, dest ? " (to its target)" : "", from, p.origin, good ? "ok" : "WRONG"));
@@ -2168,7 +2169,7 @@ void MG3_T_Items ()
 			frame.loop ();
 			if (!e)
 				break;
-			if ((float)((int)E (e)->spawnflags & (int)G->VR_ATT_DAGGER_) != 0.0f)
+			if ((float)((int)E (e)->spawnflags & (int)qk::H_MEGA) != 0.0f)
 			{
 				megas = megas + 1.0f;
 			}
@@ -2217,7 +2218,7 @@ void MG3_T_Items ()
 		t0 = QI (QCPP_SNE (E (first)->model, G->string_null));
 		if (t0)
 		{
-			t2 = E (first)->solid == G->TRUE_;
+			t2 = E (first)->solid == qk::SOLID_TRIGGER;
 		}
 		qc::VR_Test_Check (float (QF (t0) && t2), qstr::a_trigger_brought_item_appears_when);
 	}
@@ -2314,10 +2315,10 @@ float MG3_T_DoorOpen (Str door)
 		if (QCPP_SEQ (E (d)->classname, qstr::door))
 		{
 			all = all + 1.0f;
-			t0 = QI (E (d)->state == G->cVR_OffHand);
+			t0 = QI (E (d)->state == qk::STATE_TOP);
 			if (!t0)
 			{
-				t1 = E (d)->state == G->VR_ATT_DAGGER_;
+				t1 = E (d)->state == qk::STATE_UP;
 			}
 			if (QF (t0) || t1)
 			{
@@ -2425,7 +2426,7 @@ void MG3_T_RuneReport ()
 		if (!e)
 			break;
 		// if(((e.flags & FL_MONSTER) && !e.vr_corpse_placed) || e.MG_deferred) mon++;
-		t0 = (float)((int)E (e)->flags & (int)G->FL_MONSTER_);
+		t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		t1 = t0 != 0.0f;
 		if (QI (t1))
 		{
@@ -2437,7 +2438,7 @@ void MG3_T_RuneReport ()
 			mon = mon + 1.0f;
 			// else if(e.flags & FL_ITEM) items++;
 		}
-		else if ((float)((int)E (e)->flags & (int)G->QVR_VRBITS0_MAINHAND_RELOADING_) != 0.0f)
+		else if ((float)((int)E (e)->flags & (int)qk::FL_ITEM) != 0.0f)
 		{
 			items = items + 1.0f;
 		}
@@ -2551,8 +2552,8 @@ void MG3_T_SkillButtons ()
 	// MG3_T_Skill("1");
 	qc::MG3_T_Skill (qstr::n1);
 	// VR_Test_Check(!(serverflags & MG3_SF_BN_ACTIVE) && (serverflags & MG3_SF_BN_DISCOVERED) && cvar_hget(cvarh_skill) == 1, "skill 1: Bloody Nightmare off, skill 1"
-	t1 = (float)((int)G->serverflags & (int)G->VR_HANDGUARD_MAIN_);
-	t0 = (!(float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)) && t1;
+	t1 = (float)((int)G->serverflags & (int)qk::MG3_SF_BN_DISCOVERED);
+	t0 = (!(float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE)) && t1;
 	if (QI (t0))
 	{
 		t1 = qbi::cvar_hget (G->cvarh_skill) == 1.0f;
@@ -2561,7 +2562,7 @@ void MG3_T_SkillButtons ()
 	// MG3_T_Skill("4");
 	qc::MG3_T_Skill (qstr::n4);
 	// VR_Test_Check((serverflags & MG3_SF_BN_ACTIVE) && cvar_hget(cvarh_skill) == 3, "skill 4 again: on");
-	t0 = (float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -2654,7 +2655,7 @@ void MG3_T_SeedLoadout ()
 	qc::MG3_T_Holster (Ent (p), 4.0f, 4.0f);
 	qc::MG3_T_Holster (Ent (p), 5.0f, 3.0f);
 	// p.items = p.items | IT_ARMOR2; p.armortype = 0.6; p.armorvalue = 120;
-	Ent (p).set (&qfields::items, (float)((int)E (p)->items | (int)G->QVR_VRBITS0_HANDSTRACKED_));
+	Ent (p).set (&qfields::items, (float)((int)E (p)->items | (int)qk::IT_ARMOR2));
 	Ent (p).set (&qfields::armortype, 0.600000024f);
 	Ent (p).set (&qfields::armorvalue, 120.0f);
 	// p.ammo_shells = 40; p.ammo_nails = 50; p.ammo_rockets = 10; p.ammo_cells = 30;
@@ -2704,13 +2705,13 @@ void MG3_T_CheckLoadout ()
 	bi::dprint (
 	    bi::sprintf (qstr::ammo_g_g_g_g_nl, E (p)->ammo_shells, E (p)->ammo_nails, E (p)->ammo_rockets, E (p)->ammo_cells));
 	// if(!(serverflags & MG3_SF_BN_ACTIVE)) { dprint("mg3test: not a Bloody Nightmare game: nothing stripped\n"); return; }
-	if (!QI ((float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_)))
+	if (!QI ((float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE)))
 	{
 		bi::dprint (qstr::mg3test_not_a_bloody_nightmare_game);
 		return;
 	}
 	// float ssg = (MG3_bloody & MG3_BLOODY_SSG) ? WID_SUPER_SHOTGUN : WID_FIST;
-	if ((float)((int)G->MG3_bloody & (int)G->VR_ATT_DAGGER_) != 0.0f)
+	if ((float)((int)G->MG3_bloody & (int)qk::MG3_BLOODY_SSG) != 0.0f)
 	{
 		ternary = 5.0f;
 	}
@@ -2748,7 +2749,7 @@ void MG3_T_CheckLoadout ()
 	}
 	qc::VR_Test_Check (float (t0 && t1), qstr::holsters_guns_and_sword_gone_the);
 	// VR_Test_Check((p.items & IT_ARMOR2) && p.armorvalue == 120 && p.ammo_nails == 50 && p.ammo_rockets == 10, "armour and ammunition kept");
-	t0 = (float)((int)E (p)->items & (int)G->QVR_VRBITS0_HANDSTRACKED_);
+	t0 = (float)((int)E (p)->items & (int)qk::IT_ARMOR2);
 	t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -2794,7 +2795,7 @@ void MG3_T_BNDamage ()
 		frame.loop ();
 		if (m)
 		{
-			t0 = (float)((int)E (m)->flags & (int)G->FL_MONSTER_);
+			t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 			t1 = t0 != 0.0f;
 			if (QI (t1))
 			{
@@ -2819,7 +2820,7 @@ void MG3_T_BNDamage ()
 	qc::T_Damage (Ent (m), Ent (p), Ent (p), 50.0f);
 	dealt = mh - E (m)->health;
 	// p.flags = p.flags - (p.flags & FL_GODMODE); p.health = 100; p.armorvalue = 0; p.armortype = 0;
-	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 	t1 = QF (QCPP_ADDRESS (p, fld::flags, 350533));
 	QCPP_STOREP (QI (t1), QI (t0));
 	Ent (p).set (&qfields::health, 100.0f);
@@ -2831,7 +2832,7 @@ void MG3_T_BNDamage ()
 	// p.health = 100;
 	Ent (p).set (&qfields::health, 100.0f);
 	// float bn = !!(serverflags & MG3_SF_BN_ACTIVE);
-	bn = !(!(float)((int)G->serverflags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_));
+	bn = !(!(float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE));
 	// dprint(sprintf("mg3test: Bloody Nightmare %g: 50 on a %s deals %g; 10 from it takes %g\n", bn, m.classname, dealt, taken));
 	bi::dprint (bi::sprintf (qstr::mg3test_bloody_nightmare_g_50_on, bn, E (m)->classname.bits (), dealt, taken));
 	// VR_Test_Check(dealt == (bn ? 40 : 50) && taken == (bn ? 12 : 10), "Bloody Nightmare: 80% dealt, 120% taken (else 100%)");
@@ -2898,11 +2899,10 @@ void MG3_T_RouteReport ()
 	                         G->MG3_bloody));
 	// dprint(sprintf(" caps %g %g %g %g %g\n", VR_MaxHealth(p), VR_MaxAmmo(p, AID_SHELLS), VR_MaxAmmo(p, AID_NAILS), VR_MaxAmmo(p, AID_ROCKETS), VR_MaxAmmo(p, AID_CEL
 	t0 = qc::VR_MaxHealth (Ent (p));
-	t1 = qc::VR_MaxAmmo (Ent (p), G->TRUE_);
-	t2 = qc::VR_MaxAmmo (Ent (p), G->VR_ATT_DAGGER_);
+	t1 = qc::VR_MaxAmmo (Ent (p), qk::AID_SHELLS);
+	t2 = qc::VR_MaxAmmo (Ent (p), qk::AID_NAILS);
 	t3 = qc::VR_MaxAmmo (Ent (p), G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
-	bi::dprint (
-	    bi::sprintf (qstr::caps_g_g_g_g_g, t0, t1, t2, t3, qc::VR_MaxAmmo (Ent (p), G->QVR_HS_RIGHT_SHOULDER_HOLSTER_)));
+	bi::dprint (bi::sprintf (qstr::caps_g_g_g_g_g, t0, t1, t2, t3, qc::VR_MaxAmmo (Ent (p), 4.0f)));
 	// dprint(sprintf("mg3route: hands %g/%g clips %g/%g ids %g/%g\n", p.weapon, p.weapon2, p.weaponinst.wi_clip, p.weaponinst2.wi_clip,
 	// p.weaponinst.wi_uid, p.weaponinst2.wi_uid));
 	bi::dprint (bi::sprintf (qstr::mg3route_hands_g_g_clips_g,
@@ -3095,7 +3095,7 @@ void MG3_T_RouteWalk (float m, float nth)
 	// if(!MG1_H_spotfound) p.movetype = MOVETYPE_NOCLIP;
 	if (!QI (G->MG1_H_spotfound))
 	{
-		Ent (p).set (&qfields::movetype, G->FL_CLIENT_);
+		Ent (p).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	}
 	// p.velocity = '0 0 0';
 	Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -3137,12 +3137,12 @@ void MG3_T_RouteFrame ()
 		// MG1_H_Route(20); // (vr_mg_hub_test.qc: hands' magazines 3/7, holsters' 1..6, health 73, shells 42)
 		qc::MG1_H_Route (20.0f);
 		// MG3_SetUpgradeMask(MG3_UPGRADE_HEALTH, 5); MG3_SetUpgradeMask(AID_SHELLS, 2); MG3_SetUpgradeMask(AID_NAILS, 8192);
-		qc::MG3_SetUpgradeMask (G->cVR_OffHand, 5.0f);
-		qc::MG3_SetUpgradeMask (G->TRUE_, 2.0f);
-		qc::MG3_SetUpgradeMask (G->VR_ATT_DAGGER_, 8192.0f);
+		qc::MG3_SetUpgradeMask (qk::MG3_UPGRADE_HEALTH, 5.0f);
+		qc::MG3_SetUpgradeMask (qk::AID_SHELLS, 2.0f);
+		qc::MG3_SetUpgradeMask (qk::AID_NAILS, 8192.0f);
 		// MG3_SetUpgradeMask(AID_ROCKETS, 16384); MG3_SetUpgradeMask(AID_CELLS, 1);
 		qc::MG3_SetUpgradeMask (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 16384.0f);
-		qc::MG3_SetUpgradeMask (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 1.0f);
+		qc::MG3_SetUpgradeMask (qk::AID_CELLS, 1.0f);
 		// if(p) p.max_health = VR_MaxHealth(p);
 		if (p)
 		{
@@ -3189,7 +3189,7 @@ void MG3_T_RouteFrame ()
 	if ((request == 35.0f) && QF (p))
 	{
 		// p.flags = p.flags - (p.flags & FL_GODMODE);
-		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)G->QVR_VRBITS0_OFFHAND_RELOADING_);
+		t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 		Ent (p).set (&qfields::flags, t0);
 		// T_Damage(p, world, world, p.health + 1000);
 		qc::T_Damage (Ent (p), G->world, G->world, E (p)->health + 1000.0f);
@@ -3203,7 +3203,7 @@ void MG3_T_RouteFrame ()
 	// else if(request == 36) { serverflags = serverflags | MG3_SF_RUNES; dprint(sprintf("mg3route: four runes given: serverflags %g\n", serverflags)); }
 	if (request == 36.0f)
 	{
-		G->serverflags = (float)((int)G->serverflags | (int)G->VR_GRAB_AMMO_POUCH_);
+		G->serverflags = (float)((int)G->serverflags | (int)qk::MG3_SF_RUNES);
 		bi::dprint (bi::sprintf (qstr::mg3route_four_runes_given_serverflags_g, G->serverflags));
 		// };
 		return;
@@ -3355,7 +3355,7 @@ void MG3_T_KillMonster (float k)
 	// remove(bomb);
 	bi::remove (Ent (bomb));
 	// traceline(p.origin, kmid, TRUE, p);
-	bi::traceline (E (p)->origin, kmid, G->TRUE_, Ent (p));
+	bi::traceline (E (p)->origin, kmid, 1.0f, Ent (p));
 	// dprint(sprintf("mg3kill: killed %g health %g trace %g\n", k, m.health, trace_fraction));
 	bi::dprint (bi::sprintf (qstr::mg3kill_killed_g_health_g_trace, k, E (m)->health, G->trace_fraction));
 	// };
@@ -3573,12 +3573,12 @@ void MG3_TestFrame ()
 	else if (request == 2.0f)
 	{
 		// MG3_SetUpgradeMask(MG3_UPGRADE_HEALTH, 5); MG3_SetUpgradeMask(AID_SHELLS, 2); MG3_SetUpgradeMask(AID_NAILS, 8192);
-		qc::MG3_SetUpgradeMask (G->cVR_OffHand, 5.0f);
-		qc::MG3_SetUpgradeMask (G->TRUE_, 2.0f);
-		qc::MG3_SetUpgradeMask (G->VR_ATT_DAGGER_, 8192.0f);
+		qc::MG3_SetUpgradeMask (qk::MG3_UPGRADE_HEALTH, 5.0f);
+		qc::MG3_SetUpgradeMask (qk::AID_SHELLS, 2.0f);
+		qc::MG3_SetUpgradeMask (qk::AID_NAILS, 8192.0f);
 		// MG3_SetUpgradeMask(AID_ROCKETS, 16384); MG3_SetUpgradeMask(AID_CELLS, 1); MG3_SetBloodyBits(MG3_BLOODY_SG | MG3_BLOODY_SSG);
 		qc::MG3_SetUpgradeMask (G->QVR_HS_LEFT_SHOULDER_HOLSTER_, 16384.0f);
-		qc::MG3_SetUpgradeMask (G->QVR_HS_RIGHT_SHOULDER_HOLSTER_, 1.0f);
+		qc::MG3_SetUpgradeMask (qk::AID_CELLS, 1.0f);
 		qc::MG3_SetBloodyBits (3.0f);
 		// dprint("mg3test: seeded masks 5 2 8192 16384 1 bloody 3\n"); MG3_T_Report();
 		bi::dprint (qstr::mg3test_seeded_masks_5_2_8192);
@@ -3588,8 +3588,8 @@ void MG3_TestFrame ()
 	else if (request == 3.0f)
 	{
 		// MG3_SetUpgradeMask(MG3_UPGRADE_HEALTH, MG3_UpgradeMask(MG3_UPGRADE_HEALTH) | 64);
-		t0 = (float)((int)qc::MG3_UpgradeMask (G->cVR_OffHand) | (int)64.0f);
-		qc::MG3_SetUpgradeMask (G->cVR_OffHand, t0);
+		t0 = (float)((int)qc::MG3_UpgradeMask (qk::MG3_UPGRADE_HEALTH) | (int)64.0f);
+		qc::MG3_SetUpgradeMask (qk::MG3_UPGRADE_HEALTH, t0);
 		// dprint("mg3test: added health bit 64\n"); MG3_T_Report();
 		bi::dprint (qstr::mg3test_added_health_bit_64_nl);
 		qc::MG3_T_Report ();
@@ -3663,9 +3663,9 @@ void MG3_TestFrame ()
 	else if (request == 19.0f)
 	{
 		// serverflags = serverflags | MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED | MG3_SF_BN_NEWGAME;
-		G->serverflags = (float)((int)(float)((int)(float)((int)G->serverflags | (int)G->QVR_VRBITS0_OFFHAND_RELOADING_) |
-		                                      (int)G->VR_HANDGUARD_MAIN_) |
-		                         (int)G->QVR_VRBITS0_MAINHAND_RELOADING_);
+		G->serverflags = (float)((int)(float)((int)(float)((int)G->serverflags | (int)qk::MG3_SF_BN_ACTIVE) |
+		                                      (int)qk::MG3_SF_BN_DISCOVERED) |
+		                         (int)qk::MG3_SF_BN_NEWGAME);
 		// cvar_set("skill", "3"); skill = 3;
 		bi::cvar_set (qstr::skill, qstr::n3);
 		G->skill = 3.0f;

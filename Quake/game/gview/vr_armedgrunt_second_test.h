@@ -14,19 +14,11 @@ struct qgv_vr_armedgrunt_second_test
 	glm::vec3 v_right; // 65
 	int _68[3];
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[5];
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[984];
+	int _74[1535];
 	float cvarh_vr_agrunt_dual_pickup; // 1609
 	int _1610[122];
 	float cvarh_vr_agrunt_second_combat_time; // 1732
-	int _1733[2571];
-	float VR_MELEE_GUN_BUTT_; // 4304
-	int _4305[35088];
+	int _1733[37660];
 	float vr_agt_step; // 39393
 	int _39394[1];
 	float vr_agt_until; // 39395

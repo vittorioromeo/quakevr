@@ -1,6 +1,7 @@
 // hip_rubbl.cpp -- the game code of QuakeC's hip_rubbl.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/hip.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -87,9 +88,9 @@ void hipRubbleTouch ()
 		// T_Damage(other, self, self.owner, self.dmg);
 		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg);
 		// sound(self, CHAN_WEAPON, "zombie/z_hit.wav", 1, ATTN_NORM);
-		qc::sound (G->self, G->TRUE_, qstr::zombie_z_hit_wav, 1.0f, G->TRUE_);
+		qc::sound (G->self, qk::CHAN_WEAPON, qstr::zombie_z_hit_wav, 1.0f, qk::ATTN_NORM);
 		// self.lip = TRUE;
-		game::self ().set (&qfields::lip, G->TRUE_);
+		game::self ().set (&qfields::lip, 1.0f);
 	}
 	// }
 }
@@ -118,9 +119,9 @@ void hipThrowRubble (Ent self, Str rubblename)
 	t0 = QI (70.0f * qbi::random ());
 	QSETF (newent, fld::velocity_z, 376817, 140.0f + QF (t0));
 	// newent.movetype = MOVETYPE_BOUNCE;
-	Ent (newent).set (&qfields::movetype, G->MOVETYPE_BOUNCE_);
+	Ent (newent).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
 	// newent.solid = SOLID_BBOX;
-	Ent (newent).set (&qfields::solid, G->VR_ATT_DAGGER_);
+	Ent (newent).set (&qfields::solid, qk::SOLID_BBOX);
 	// newent.avelocity_x = random()*600;
 	t0 = QI (qbi::random () * 600.0f);
 	QSETF (newent, fld::avelocity_x, 376825, QF (t0));

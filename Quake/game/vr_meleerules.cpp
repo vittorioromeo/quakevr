@@ -1,6 +1,7 @@
 // vr_meleerules.cpp -- the game code of QuakeC's vr_meleerules.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
 #include "decls/vr_ad.h"
@@ -56,7 +57,7 @@ float VR_MeleeRule_Of (Ent m)
 	if (QCPP_SEQ (E (m)->classname, qstr::monster_dragon))
 	{
 		// return VR_MELEE_RULE_ROUND; // (its tail all round it: rogue_dragon.qc dragon_tail, dragon_tail_touch)
-		return G->VR_ATT_DAGGER_;
+		return qk::VR_MELEE_RULE_ROUND;
 	}
 	// if(m.vr_ag)
 	if (E (m)->vr_ag != 0.0f)
@@ -68,7 +69,7 @@ float VR_MeleeRule_Of (Ent m)
 	if (E (m)->th_melee == G->tbaby_jump1)
 	{
 		// return VR_MELEE_RULE_LEAP; // (the spawn's, the MG3 slime's)
-		return G->TRUE_;
+		return qk::VR_MELEE_RULE_LEAP;
 	}
 	// if(m.th_melee == zombie_missile || m.th_melee == armagon_stop1 || m.th_melee == spikemine_Home ||
 	t0 = QI (E (m)->th_melee == G->zombie_missile);
@@ -277,7 +278,7 @@ void VR_MeleeArc_ShowSwings (Ent g_)
 	float t1 = F (87638); // (read before written on a path: the VM's slot)
 	float t0;
 	// if((g.vr_ag_act != VR_AGP_SWING && g.vr_ag_act != VR_AGP_SAW) || g.health <= 0 || !(g.enemy.flags & FL_CLIENT))
-	t0 = E (g_)->vr_ag_act != G->VR_ATT_DAGGER_;
+	t0 = E (g_)->vr_ag_act != qk::VR_AGP_SWING;
 	if (QI (t0))
 	{
 		t1 = E (g_)->vr_ag_act != G->QVR_HS_LEFT_SHOULDER_HOLSTER_;
@@ -287,7 +288,7 @@ void VR_MeleeArc_ShowSwings (Ent g_)
 	{
 		t1 = E (g_)->health <= 0.0f;
 	}
-	if ((t0 || t1) || !(float)((int)E (E (g_)->enemy)->flags & (int)G->FL_CLIENT_))
+	if ((t0 || t1) || !(float)((int)E (E (g_)->enemy)->flags & (int)qk::FL_CLIENT))
 	{
 		// return;
 		return;

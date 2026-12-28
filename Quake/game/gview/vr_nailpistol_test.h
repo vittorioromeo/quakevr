@@ -20,19 +20,7 @@ struct qgv_vr_nailpistol_test
 	int _68[2];
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[542];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	float VR_ATT_DAGGER_; // 618
-	int _619[3];
-	float FL_MONSTER_; // 622
-	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623
-	float VR_HANDGUARD_MAIN_; // 624
-	int _625[1];
-	float FL_ONGROUND_; // 626
-	int _627[9];
-	float AID_PLASMA_; // 636
-	int _637[2398];
+	int _74[2961];
 	float cvarh_vr_nailpistol_cooldown; // 3035
 	int _3036[4];
 	game::PrefHandle cvarh_vr_nailpistol_mag_pull; // 3040

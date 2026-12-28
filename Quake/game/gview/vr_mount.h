@@ -11,14 +11,7 @@ struct qgv_vr_mount
 	game::Ent self; // 28
 	int _29[1];
 	game::Ent world; // 30
-	int _31[585];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2];
-	float FL_CLIENT_; // 620
-	int _621[1];
-	float FL_MONSTER_; // 622
-	int _623[807];
+	int _31[1399];
 	float cvarh_developer; // 1430
 	int _1431[1734];
 	float cvarh_vr_prop_impact_min_mass; // 3165

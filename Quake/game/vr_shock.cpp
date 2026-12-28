@@ -1,6 +1,7 @@
 // vr_shock.cpp -- the game code of QuakeC's vr_shock.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "gview/vr_shock.h"
@@ -119,7 +120,7 @@ void VR_Shock_Burns (Ent t, float n)
 			// woundevent(t, at, dir, QVR_WOUND_ZAP, 30 + 30 * random(), 0);
 		}
 		t0 = 30.0f * qbi::random ();
-		bi::woundevent (t, at, dir, G->QVR_HS_RIGHT_HIP_HOLSTER_, 30.0f + t0, 0.0f);
+		bi::woundevent (t, at, dir, qk::QVR_WOUND_ZAP, 30.0f + t0, 0.0f);
 		// vr_shock_burnt++;
 		G->vr_shock_burnt = G->vr_shock_burnt + 1.0f;
 		// i++;
@@ -146,7 +147,7 @@ void VR_Shock_Crackle (Ent t)
 	// t.vr_shock_crackle = time;
 	t.set (&qfields::vr_shock_crackle, G->time);
 	// sound(t, CHAN_AUTO, "misc/power.wav", min(1, vol), ATTN_NORM);
-	qc::sound (t, G->cVR_OffHand, qstr::misc_power_wav, qbi::min_ (1.0f, vol), G->TRUE_);
+	qc::sound (t, qk::CHAN_AUTO, qstr::misc_power_wav, qbi::min_ (1.0f, vol), qk::ATTN_NORM);
 	// dprint("shock: "); dprint(t.classname); dprint(" crackles, volume "); dprint(ftos(min(1, vol))); dprint("\n");
 	game::dprint (qstr::shock, E (t)->classname, qstr::crackles_volume, qbi::min_ (1.0f, vol), qstr::nl);
 	// };
@@ -160,7 +161,7 @@ void VR_Shock_Hit (Ent t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 	float len, t0, t1;
 	// if(!(t.flags & FL_MONSTER) || t.vr_gib || !cvar_hget(cvarh_vr_shock_death) || (t.health > 0 && !cvar_hget(cvarh_vr_shock_living)))
 	t1 = E (t)->vr_gib;
-	t0 = (!(float)((int)E (t)->flags & (int)G->FL_MONSTER_)) || t1;
+	t0 = (!(float)((int)E (t)->flags & (int)qk::FL_MONSTER)) || t1;
 	if (!QI (t0))
 	{
 		t1 = !qbi::cvar_hget (G->cvarh_vr_shock_death);
@@ -203,7 +204,7 @@ void VR_Shock_Hit (Ent t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 			// xDir = normalize(xDir);
 			xDir = qbi::normalize (xDir);
 			// woundevent(t, xAt - xDir * 8, xDir, QVR_WOUND_ZAP, 30, 0);
-			bi::woundevent (t, xAt - (xDir * 8.0f), xDir, G->QVR_HS_RIGHT_HIP_HOLSTER_, 30.0f, 0.0f);
+			bi::woundevent (t, xAt - (xDir * 8.0f), xDir, qk::QVR_WOUND_ZAP, 30.0f, 0.0f);
 			// vr_shock_burnt++;
 			G->vr_shock_burnt = G->vr_shock_burnt + 1.0f;
 		}
@@ -250,7 +251,7 @@ void VR_Shock_Killed (Ent t)
 	t0 = E (t)->vr_shock_until <= G->time;
 	if (!QI (t0))
 	{
-		t1 = !(float)((int)E (t)->flags & (int)G->FL_MONSTER_);
+		t1 = !(float)((int)E (t)->flags & (int)qk::FL_MONSTER);
 	}
 	if ((t0 || t1) || !qbi::cvar_hget (G->cvarh_vr_shock_death))
 	{

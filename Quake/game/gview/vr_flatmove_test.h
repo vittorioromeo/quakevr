@@ -14,15 +14,7 @@ struct qgv_vr_flatmove_test
 	float trace_startsolid; // 69
 	float trace_fraction; // 70
 	glm::vec3 trace_endpos; // 71
-	int _74[543];
-	float TRUE_; // 617
-	int _618[8];
-	float FL_ONGROUND_; // 626
-	int _627[1];
-	float QVR_VRBITS0_OFFHAND_PREVRELOADFLICKING_; // 628
-	int _629[21];
-	float CONTENT_WATER_; // 650
-	int _651[1969];
+	int _74[2546];
 	float cvarh_vr_flatmove_test; // 2620
 	int _2621[15320];
 	float vr_fmt_on; // 17941
@@ -32,7 +24,6 @@ struct qgv_vr_flatmove_test
 	glm::vec3 vr_fmt_from; // 17945
 	float vr_fmt_jumped; // 17948
 	float vr_fmt_found; // 17949
-	float VR_FMT_GIVEUP_; // 17950
 };
 
 #endif

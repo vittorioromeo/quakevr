@@ -13,10 +13,7 @@ struct qgv_vr_debris
 	glm::vec3 trace_endpos; // 71
 	int _74[21];
 	float spawnServerFromSaveFile; // 95
-	int _96[520];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[812];
+	int _96[1334];
 	float cvarh_developer; // 1430
 	int _1431[7137];
 	float vr_debris_done; // 8568

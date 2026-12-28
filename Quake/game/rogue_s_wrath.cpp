@@ -1,6 +1,7 @@
 // rogue_s_wrath.cpp -- the game code of QuakeC's rogue_s_wrath.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_consts.h"
 #include "decls/rogue_s.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -220,7 +221,7 @@ s389665:
 		if (neighbors != thePoint.ofs ())
 		{
 			// if(neighbors.flags & FL_MONSTER)
-			if ((float)((int)E (neighbors)->flags & (int)G->FL_MONSTER_) != 0.0f)
+			if ((float)((int)E (neighbors)->flags & (int)qk::FL_MONSTER) != 0.0f)
 			{
 				// return 0;
 				return 0.0f;
@@ -420,7 +421,7 @@ void overlord_teleport (Ent self)
 	// setorigin(self, theDest.origin);
 	bi::setorigin (self, E (theDest)->origin);
 	// self.flags = self.flags - (self.flags & FL_ONGROUND);
-	t0 = self->flags - (float)((int)self->flags & (int)G->FL_ONGROUND_);
+	t0 = self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND);
 	self.set (&qfields::flags, t0);
 	// };
 }
@@ -451,7 +452,7 @@ void overlord_smash ()
 	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
 	// if(!VR_MeleeBlow_Near(100, FALSE, FALSE))
-	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, G->cVR_OffHand, G->cVR_OffHand));
+	t0 = QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 0.0f));
 	if (!t0)
 	{
 		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
@@ -461,7 +462,7 @@ void overlord_smash ()
 	t0 = QI (qbi::random () * 10.0f);
 	smashDmg = 20.0f + QF (t0);
 	// sound(self, CHAN_WEAPON, "s_wrath/smash.wav", 1, ATTN_NORM);
-	qc::sound (G->self, G->TRUE_, qstr::s_wrath_smash_wav, 1.0f, G->TRUE_);
+	qc::sound (G->self, qk::CHAN_WEAPON, qstr::s_wrath_smash_wav, 1.0f, qk::ATTN_NORM);
 	// T_Damage(self.enemy, self, self, smashDmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, smashDmg);
 	// delta = normalize(self.enemy.origin - self.origin + self.enemy.view_ofs);
@@ -550,7 +551,7 @@ void overlord_pain (Ent self, Ent, float)
 	}
 	self.set (&qfields::pain_finished, G->time + 2.0f);
 	// sound(self, CHAN_VOICE, "wrath/wpain.wav", 1, ATTN_NORM);
-	qc::sound (self, G->VR_ATT_DAGGER_, qstr::wrath_wpain_wav, 1.0f, G->TRUE_);
+	qc::sound (self, qk::CHAN_VOICE, qstr::wrath_wpain_wav, 1.0f, qk::ATTN_NORM);
 	// };
 }
 
@@ -585,7 +586,7 @@ static void overlord_die02_act (Ent self)
 	QCPP_VM ();
 	// void()    overlord_die02 =[ $s_wtdt02, overlord_die03 ]
 	// { self.flags = self.flags | FL_FLY; self.nextthink = time +0.05;};
-	self.set (&qfields::flags, (float)((int)self->flags | (int)G->TRUE_));
+	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_FLY));
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
@@ -597,9 +598,9 @@ static void overlord_die17_act (Ent self)
 	// self.model = "";
 	self.set (&qfields::model, qstr::empty);
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// WriteByte(MSG_BROADCAST, 0);
@@ -630,9 +631,9 @@ static void overlord_die18_act (Ent self)
 	// counter = 2;
 	counter = 2.0f;
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// WriteByte(MSG_BROADCAST, 0);
@@ -669,9 +670,9 @@ static void overlord_die19_act (Ent self)
 	// counter = 2;
 	counter = 2.0f;
 	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
-	qc::WriteByte (to::everyoneLossy (), G->SVC_TEMPENTITY_);
+	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
-	qc::WriteByte (to::everyoneLossy (), G->IID_EMPATHY_SHIELDS_);
+	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
 	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
 	// WriteByte(MSG_BROADCAST, 0);
@@ -772,11 +773,11 @@ void monster_super_wrath (Ent self)
 	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, G->QVR_HS_LEFT_SHOULDER_HOLSTER_);
 	// self.movetype = MOVETYPE_STEP;
-	self.set (&qfields::movetype, G->QVR_HS_RIGHT_SHOULDER_HOLSTER_);
+	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, "progs/s_wrath.mdl");
 	bi::setmodel (self, qstr::progs_s_wrath_mdl);
 	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
-	bi::setsize (self, G->VEC_HULL_MIN_, G->VEC_HULL_MAX_);
+	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
 	// self.health = 1000;
 	self.set (&qfields::health, 1000.0f);
 	// self.pain_finished = 0;

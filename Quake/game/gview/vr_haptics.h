@@ -7,10 +7,7 @@
 
 struct qgv_vr_haptics
 {
-	int _0[616];
-	float cVR_OffHand; // 616
-	float TRUE_; // 617
-	int _618[2167];
+	int _0[2785];
 	float cvarh_vr_holster_haptic_time; // 2785
 };
 

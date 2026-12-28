@@ -339,7 +339,7 @@ void stuffcmd_float (Ent client, float f)
 	const FnFrame frame (fnum::stuffcmd_float);
 	float intpart, decpart, isNegative;
 	// isNegative = FALSE;
-	isNegative = G->cVR_OffHand;
+	isNegative = 0.0f;
 	// if(f == 0){
 	if (f == 0.0f)
 	{
@@ -352,7 +352,7 @@ void stuffcmd_float (Ent client, float f)
 	if (f < 0.0f)
 	{
 		// isNegative = TRUE;
-		isNegative = G->TRUE_;
+		isNegative = 1.0f;
 		// f = fabs(f);
 		f = qbi::fabs (f);
 	}
@@ -533,7 +533,7 @@ void dprint_float (float f)
 	const FnFrame frame (fnum::dprint_float);
 	float intpart, decpart, isNegative;
 	// isNegative = FALSE;
-	isNegative = G->cVR_OffHand;
+	isNegative = 0.0f;
 	// if(f == 0){
 	if (f == 0.0f)
 	{
@@ -546,7 +546,7 @@ void dprint_float (float f)
 	if (f < 0.0f)
 	{
 		// isNegative = TRUE;
-		isNegative = G->TRUE_;
+		isNegative = 1.0f;
 		// f = fabs(f);
 		f = qbi::fabs (f);
 	}
