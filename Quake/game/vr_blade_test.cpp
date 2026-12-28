@@ -13,12 +13,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_BladeDump_Local = 4629;
-constexpr int VR_BladeDump = 4630;
-} // namespace fnum
 namespace bi = game::bi;
 } // namespace
 

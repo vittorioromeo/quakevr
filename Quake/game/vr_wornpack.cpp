@@ -20,44 +20,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_WP_Log = 20490;
-constexpr int VR_WP_Scale = 20491;
-constexpr int VR_WP_Size = 20492;
-constexpr int VR_WP_Place = 20493;
-constexpr int VR_WP_Stock = 20494;
-constexpr int VR_WP_Lose = 20495;
-constexpr int VR_WP_Free = 20496;
-constexpr int VR_WP_Off = 20497;
-constexpr int VR_WP_Rip = 20498;
-constexpr int VR_WP_HandPull = 20499;
-constexpr int VR_WP_Lift = 20500;
-constexpr int VR_WP_Pull = 20501;
-constexpr int VR_WP_Pulls = 20502;
-constexpr int VR_WP_Tug = 20503;
-constexpr int VR_WP_Dead = 20504;
-constexpr int VR_AG_RemoveWith = 20505;
-constexpr int VR_WP_Think = 20506;
-constexpr int VR_WP_Ranged = 20507;
-constexpr int VR_WP_CarriesRanged = 20508;
-constexpr int VR_WP_Packless = 20509;
-constexpr int VR_WP_Spawn = 20510;
-constexpr int VR_WP_Refit = 20511;
-constexpr int VR_WP_Hit = 20512;
-constexpr int VR_WP_Impact = 20513;
-constexpr int VR_WP_Taken = 20514;
-constexpr int VR_WP_HandOnPack = 20515;
-constexpr int VR_WP_DeathLoot = 20516;
-constexpr int item_vr_enfpack = 25218;
-constexpr int backpack_think = 876;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

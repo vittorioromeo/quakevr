@@ -15,29 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int nextthink = 46;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_STT7_Name = 2220;
-constexpr int VR_STT7_Stage = 2221;
-constexpr int VR_STT7_InLiveBy = 2222;
-constexpr int VR_STT7_InLive = 2223;
-constexpr int VR_STT7_Spot = 2224;
-constexpr int VR_STT7_TopSpot = 2225;
-constexpr int VR_STT7_Release = 2226;
-constexpr int VR_STT7_Shaft = 2227;
-constexpr int VR_STT7_Bot = 2228;
-constexpr int VR_STT7_Next = 2229;
-constexpr int VR_STT7_Fail = 2230;
-constexpr int VR_STT7_Frame = 2231;
-constexpr int VR_STT7_Start = 2232;
-constexpr int plat_go_down = 2462;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

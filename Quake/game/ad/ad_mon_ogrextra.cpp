@@ -12,28 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int pos1 = 530;
-constexpr int pos1_y = 531;
-constexpr int pos1_z = 532;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_ogre_flappyfish = 12225;
-constexpr int ad_ogre_catchfish = 12226;
-constexpr int ad_ogre_fishing = 12227;
-constexpr int ad_ogre_fishpain = 12228;
-constexpr int ad_ogre_fishdie = 12229;
-constexpr int ad_ogre_fishsetup = 12230;
-constexpr int ad_monster_ogre_fishing = 12231;
-constexpr int ad_monster_ogre_fishing_ghost = 12232;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_SUB_Null_pain = 9732;
-constexpr int ad_OgreCheckAttack = 10277;
-constexpr int ad_ogre_fishwakeup = 12220;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

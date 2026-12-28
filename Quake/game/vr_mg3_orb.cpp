@@ -17,49 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity_x = 16;
-constexpr int velocity_y = 17;
-constexpr int velocity_z = 18;
-constexpr int avelocity = 22;
-constexpr int avelocity_y = 23;
-constexpr int avelocity_z = 24;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_Orb_Available = 8678;
-constexpr int MG3_PainLightning = 8679;
-constexpr int OrbCheckAttack = 8680;
-constexpr int OrbAttackFinished = 8681;
-constexpr int Orb_idlesound = 8682;
-constexpr int orb_stand1 = 8683;
-constexpr int orb_walk1 = 8684;
-constexpr int orb_side1 = 8685;
-constexpr int orb_run1 = 8686;
-constexpr int orb_fast1 = 8687;
-constexpr int orb_fast2 = 8688;
-constexpr int orb_fast3 = 8689;
-constexpr int orb_fast4 = 8690;
-constexpr int orb_fast5 = 8691;
-constexpr int orb_pain1 = 8692;
-constexpr int orb_pain2 = 8693;
-constexpr int orb_pain3 = 8694;
-constexpr int orb_pain4 = 8695;
-constexpr int orb_death1 = 8696;
-constexpr int orb_death2 = 8697;
-constexpr int orb_death3 = 8698;
-constexpr int orb_death4 = 8699;
-constexpr int orb_death_touch = 8700;
-constexpr int orb_die = 8701;
-constexpr int Orb_Pain = 8702;
-constexpr int Orb_Missile = 8703;
-constexpr int orb_blast = 8704;
-constexpr int T_OrbTouch = 8705;
-constexpr int monster_orb_precache = 8706;
-constexpr int monster_orb = 8707;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

@@ -13,44 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ad_attack_finished = 3034;
-constexpr int targetname = 91;
-constexpr int nextthink = 46;
-constexpr int angles = 19;
-constexpr int weaponframe = 52;
-constexpr int ad_movetarget3 = 3314;
-constexpr int lip = 528;
-constexpr int angles_z = 21;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_camera_controller_cshift = 11236;
-constexpr int ad_camera_tracking_finish = 11237;
-constexpr int ad_camera_reset_buttons = 11238;
-constexpr int ad_camera_check_buttons = 11239;
-constexpr int ad_camera_check_skip = 11240;
-constexpr int ad_camera_check_anglezero = 11241;
-constexpr int ad_bezier_axis = 11242;
-constexpr int ad_bezier_curve = 11243;
-constexpr int ad_misc_camera_bezier_debug = 11244;
-constexpr int ad_camera_controller_think = 11245;
-constexpr int ad_camera_player_animate = 11246;
-constexpr int ad_camera_controller_setup = 11247;
-constexpr int ad_misc_camera_use = 11248;
-constexpr int ad_misc_camera_colrange = 11249;
-constexpr int ad_misc_camera_colcheck = 11250;
-constexpr int ad_misc_camera = 11251;
-constexpr int ad_misc_camera_str = 11252;
-constexpr int ad_misc_camera_float = 11253;
-constexpr int ad_misc_camera_vec = 11254;
-constexpr int ad_misc_camera_filewrite = 11255;
-constexpr int ad_entity_state_use = 9790;
-constexpr int ad_player_stand1 = 10647;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

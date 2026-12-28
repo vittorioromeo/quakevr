@@ -157,8 +157,8 @@ set_source_files_properties("${CMAKE_CURRENT_LIST_DIR}/vr_qccpp.cpp" PROPERTIES 
 get_filename_component(QVR_GAME_DIR "${CMAKE_CURRENT_LIST_DIR}/../game" ABSOLUTE)
 file(GLOB_RECURSE QVR_GAME_SRC CONFIGURE_DEPENDS "${QVR_GAME_DIR}/*.cpp")
 target_include_directories(ironwail PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../game")
-# Each game file's view of the globals (gview/<file>.h: the ones it names; docs/vr-port/BUILD_SPEED.md, "globsplit"), made
-# by Misc/quakevr/game_gview.py before the game compiles. All are outputs of the step: a view rewritten during a build
+# Each game file's view of the globals (gview/<file>.h: the ones it names, and the functions' and fields' numbers;
+# docs/vr-port/BUILD_SPEED.md, "globsplit"), made by Misc/quakevr/game_gview.py before the game compiles. All are outputs of the step: a view rewritten during a build
 # rebuilds its file in that build, one whose text stays rebuilds nothing.
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(QVR_GAME_VIEWS "${CMAKE_BINARY_DIR}/gameviews")
@@ -174,7 +174,7 @@ endforeach()
 add_custom_command(OUTPUT "${QVR_GAME_VIEWS}/views.stamp"
 	COMMAND "${Python3_EXECUTABLE}" "${QVR_GV_SCRIPT}" --out "${QVR_GAME_VIEWS}"
 	COMMAND "${CMAKE_COMMAND}" -E touch "${QVR_GAME_VIEWS}/views.stamp"
-	DEPENDS ${QVR_GAME_SRC} "${QVR_GAME_DIR}/game_globals.h" "${QVR_GV_SCRIPT}"
+	DEPENDS ${QVR_GAME_SRC} "${QVR_GAME_DIR}/game_globals.h" "${QVR_GAME_DIR}/game_fields.h" "${QVR_GV_SCRIPT}"
 	BYPRODUCTS ${QVR_GV_OUT}
 	COMMENT "Quake VR game views of the globals"
 	VERBATIM)

@@ -10,14 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Probe_DispenserKind = 9658;
-constexpr int VR_Probe_ClassKind = 9659;
-constexpr int VR_Probe_Make = 9660;
-constexpr int VR_Probe_Kinds = 9661;
-} // namespace fnum
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;

@@ -18,35 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int flags = 76;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGST_Print = 20966;
-constexpr int VR_AGST_Check = 20967;
-constexpr int VR_AGST_Setup = 20968;
-constexpr int VR_AGST_Target = 20969;
-constexpr int VR_AGST_AimAt = 20970;
-constexpr int VR_AGST_Fire = 20971;
-constexpr int VR_AGST_Report = 20972;
-constexpr int VR_AGS_TestFrame = 20973;
-constexpr int VR_AGPJ_KindName = 20974;
-constexpr int VR_AGPJ_WhereName = 20975;
-constexpr int VR_AGPJ_Expect = 20976;
-constexpr int VR_AGPJ_Damage = 20977;
-constexpr int VR_AGPJ_AimAt = 20978;
-constexpr int VR_AGPJ_Fire = 20979;
-constexpr int VR_AGPJ_Report = 20980;
-constexpr int VR_AGS_ProjTestFrame = 20981;
-constexpr int SUB_Remove = 881;
-constexpr int T_MissileTouch = 2856;
-constexpr int superspike_touch = 2889;
-constexpr int VR_NailPistol_SpikeTouch = 3582;
-constexpr int lavaspike_touch = 7397;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

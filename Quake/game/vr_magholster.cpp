@@ -17,39 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_z = 21;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_MagHolster_Bound = 3827;
-constexpr int VR_MagHolster_SetBound = 3828;
-constexpr int VR_MagHolster_Hotspot = 3829;
-constexpr int VR_MagHolster_SlotOf = 3830;
-constexpr int VR_MagHolster_DrawSound = 3831;
-constexpr int VR_MagHolster_Bit = 3832;
-constexpr int VR_MagHolster_Home = 3833;
-constexpr int VR_MagHolster_Carried = 3834;
-constexpr int VR_MagHolster_Prop = 3835;
-constexpr int VR_MagHolster_FlyThink = 3836;
-constexpr int VR_MagHolster_Resting = 3837;
-constexpr int VR_MagHolster_Drop = 3838;
-constexpr int VR_MagHolster_Arrive = 3839;
-constexpr int VR_MagHolster_Launch = 3840;
-constexpr int VR_MagHolster_FlyPoint = 3841;
-constexpr int VR_MagHolster_Fly = 3842;
-constexpr int VR_MagHolster_Press = 3843;
-constexpr int VR_MagHolster_Watch = 3844;
-constexpr int VR_MagHolster_Frame = 3845;
-constexpr int VR_MagHolster_EncodeParms = 3846;
-constexpr int VR_MagHolster_DecodeParms = 3847;
-constexpr int SUB_Null = 879;
-constexpr int wpnthrow_think = 3015;
-constexpr int wpnthrow_touch = 3017;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -9,38 +9,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int CheckLinked = 9494;
-constexpr int LinkWays = 9495;
-constexpr int TeleLinkWays = 9496;
-constexpr int UnlinkWays = 9497;
-constexpr int FindWayPoint = 9498;
-constexpr int make_waypoint = 9499;
-constexpr int DynamicWaypoint = 9500;
-constexpr int ClearAllWays = 9501;
-constexpr int WaypointForNum = 9502;
-constexpr int FixThisWaypoint = 9503;
-constexpr int FixWaypoints = 9504;
-constexpr int delete_waypoint = 9505;
-constexpr int FindThing = 9506;
-constexpr int FindRoute = 9507;
-constexpr int ClearRouteTable = 9508;
-constexpr int ClearMyRoute = 9509;
-constexpr int mark_path = 9510;
-constexpr int FollowLink = 9511;
-constexpr int WaypointThink = 9512;
-constexpr int begin_route = 9513;
-constexpr int bot_get_path = 9514;
-constexpr int waypoint = 9515;
-constexpr int make_way = 9516;
-constexpr int SpawnTempWaypoint = 9517;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

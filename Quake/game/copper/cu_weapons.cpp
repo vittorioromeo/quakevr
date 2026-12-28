@@ -12,39 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int items = 58;
-constexpr int cu_show_hostile = 4307;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_W_Precache = 22064;
-constexpr int cu_SuperDamageSound = 22065;
-constexpr int cu_W_RankForWeapon = 22066;
-constexpr int cu_W_BetterWeapon = 22067;
-constexpr int cu_W_HasAmmo = 22068;
-constexpr int cu_W_BestWeapon = 22069;
-constexpr int cu_W_SelectBestWeapon = 22070;
-constexpr int cu_W_SelectBestShotgun = 22071;
-constexpr int cu_W_SelectBestNailgun = 22072;
-constexpr int cu_W_ChangeWeapon = 22073;
-constexpr int cu_W_Next = 22074;
-constexpr int cu_W_Prev = 22075;
-constexpr int cu_CycleWeaponCommand = 22076;
-constexpr int cu_CycleWeaponReverseCommand = 22077;
-constexpr int cu_W_SetIdleWeaponFrame = 22078;
-constexpr int cu_W_SetCurrentAmmo = 22079;
-constexpr int cu_W_ResetWeaponState = 22080;
-constexpr int cu_W_SelectLastWeapon = 22081;
-constexpr int cu_W_Select = 22082;
-constexpr int cu_W_Attack = 22083;
-constexpr int cu_player_run = 22185;
-constexpr int cu_player_shot1 = 22186;
-constexpr int cu_player_light1 = 22227;
-constexpr int cu_player_rocket1 = 22229;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

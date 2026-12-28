@@ -19,54 +19,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int targetname = 91;
-constexpr int target = 90;
-constexpr int MG1_H_origin = 2726;
-constexpr int holsterweapon0 = 141;
-constexpr int holsterweaponflags0 = 153;
-constexpr int holsterweaponinst0 = 131;
-constexpr int holsterweapon1 = 142;
-constexpr int holsterweaponflags1 = 154;
-constexpr int holsterweaponinst1 = 132;
-constexpr int holsterweapon2 = 143;
-constexpr int holsterweaponflags2 = 155;
-constexpr int holsterweaponinst2 = 133;
-constexpr int holsterweapon3 = 144;
-constexpr int holsterweaponflags3 = 156;
-constexpr int holsterweaponinst3 = 134;
-constexpr int holsterweapon4 = 145;
-constexpr int holsterweaponflags4 = 157;
-constexpr int holsterweaponinst4 = 135;
-constexpr int holsterweapon5 = 146;
-constexpr int holsterweaponflags5 = 158;
-constexpr int holsterweaponinst5 = 136;
-constexpr int movetype = 8;
-constexpr int velocity = 16;
-constexpr int flags = 76;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG1_H_Sink = 4728;
-constexpr int MG1_H_Report = 4729;
-constexpr int MG1_H_Unit = 4730;
-constexpr int MG1_H_PuzzleDone = 4731;
-constexpr int MG1_H_PuzzleOpen = 4732;
-constexpr int MG1_H_Puzzle = 4733;
-constexpr int MG1_H_NextExit = 4734;
-constexpr int MG1_H_RouteAutorun = 4735;
-constexpr int MG1_H_PresserThink = 4736;
-constexpr int MG1_H_Presser = 4737;
-constexpr int MG1_H_GridFrac = 4738;
-constexpr int MG1_H_SpotIn = 4739;
-constexpr int MG1_H_After = 4740;
-constexpr int MG1_H_TestFrame = 4742;
-constexpr int door_use = 2382;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

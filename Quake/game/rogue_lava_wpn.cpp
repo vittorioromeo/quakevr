@@ -16,20 +16,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int punchangle_x = 25;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int launch_lava_spike = 7394;
-constexpr int W_FireSuperLavaSpikes = 7395;
-constexpr int W_FireLavaSpikes = 7396;
-constexpr int lavaspike_touch = 7397;
-constexpr int superlavaspike_touch = 7398;
-constexpr int SUB_Remove = 881;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

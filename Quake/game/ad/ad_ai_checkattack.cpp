@@ -12,66 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int enemy = 75;
-constexpr int ad_finaldest = 3068;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_CheckAttack = 10261;
-constexpr int ad_SoldierCheckAttack = 10262;
-constexpr int ad_PyroCheckAttack = 10263;
-constexpr int ad_ShamCheckAttack = 10264;
-constexpr int ad_BogLordCheckAttack = 10266;
-constexpr int ad_SeekerCheckAttack = 10267;
-constexpr int ad_SantaCheckAttack = 10268;
-constexpr int ad_RaindeerCheckAttack = 10269;
-constexpr int ad_SnowmanCheckAttack = 10270;
-constexpr int ad_GolemCheckAttack = 10271;
-constexpr int ad_ShalCheckAttack = 10272;
-constexpr int ad_EliminatorCheckAttack = 10273;
-constexpr int ad_DeflectorCheckAttack = 10274;
-constexpr int ad_DefenderCheckAttack = 10275;
-constexpr int ad_FloydCheckAttack = 10276;
-constexpr int ad_OgreCheckAttack = 10277;
-constexpr int ad_OgreHamCheckAttack = 10278;
-constexpr int ad_FreddieCheckAttack = 10279;
-constexpr int ad_WizardCheckAttack = 10280;
-constexpr int ad_SkullWizCheckAttack = 10281;
-constexpr int ad_LostCheckAttack = 10282;
-constexpr int ad_JimCheckAttack = 10283;
-constexpr int ad_SweeperCheckAttack = 10284;
-constexpr int ad_SentinelCheckAttack = 10285;
-constexpr int ad_TurretbCheckAttack = 10286;
-constexpr int ad_CenturionCheckAttack = 10287;
-constexpr int ad_GargoyleCheckAttack = 10288;
-constexpr int ad_GauntCheckAttack = 10289;
-constexpr int ad_FishCheckAttack = 10290;
-constexpr int ad_EelCheckAttack = 10291;
-constexpr int ad_WraithCheckAttack = 10292;
-constexpr int ad_MinotaurCheckAttack = 10293;
-constexpr int ad_DroleCheckAttack = 10294;
-constexpr int ad_DGuardQCheckAttack = 10295;
-constexpr int ad_DSergeantCheckAttack = 10296;
-constexpr int ad_DLordCheckAttack = 10297;
-constexpr int ad_DPrinceCheckAttack = 10298;
-constexpr int ad_DFuryCheckAttack = 10299;
-constexpr int ad_JusticeCheckAttack = 10300;
-constexpr int ad_DCrossCheckAttack = 10302;
-constexpr int ad_ZombiekCheckAttack = 10303;
-constexpr int ad_BoilCheckAttack = 10304;
-constexpr int ad_SpawnCheckAttack = 10305;
-constexpr int ad_DemonCheckAttack = 10306;
-constexpr int ad_ScorpionCheckAttack = 10307;
-constexpr int ad_DogCheckAttack = 10308;
-constexpr int ad_SpiderCheckAttack = 10309;
-constexpr int ad_SteelclawCheckAttack = 10310;
-constexpr int ad_ElfCheckAttack = 10311;
-constexpr int ad_VorelingCheckAttack = 10312;
-constexpr int ad_SwamplingCheckAttack = 10313;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

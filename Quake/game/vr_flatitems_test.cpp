@@ -22,61 +22,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int ammo_rockets = 56;
-constexpr int angles_y = 20;
-constexpr int model = 29;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_FFX_To = 4446;
-constexpr int VR_FFX_Forget = 4447;
-constexpr int VR_FFX_SpawnKind = 4448;
-constexpr int VR_FFX_KindName = 4449;
-constexpr int VR_FFX_Placed = 4450;
-constexpr int VR_FFX_MakeFull = 4451;
-constexpr int VR_FFX_LookAt = 4452;
-constexpr int VR_FFX_Ahead = 4453;
-constexpr int VR_FFX_Rounds = 4454;
-constexpr int VR_FFX_Hold = 4455;
-constexpr int VR_FFX_WalkGot = 4456;
-constexpr int VR_FFX_MakeBare = 4457;
-constexpr int VR_FFX_Walk = 4458;
-constexpr int VR_FFX_Better = 4459;
-constexpr int VR_FFX_InHand = 4460;
-constexpr int VR_FFX_PalmFirst = 4461;
-constexpr int VR_FFX_Pictures = 4462;
-constexpr int VR_FFX_TorchOff = 4463;
-constexpr int VR_FFX_Blow = 4464;
-constexpr int VR_FFX_PropFist = 4465;
-constexpr int VR_FFX_Packs = 4466;
-constexpr int VR_FFX_2HActionName = 4467;
-constexpr int VR_FFX_2HWeaponName = 4468;
-constexpr int VR_FFX_RouteHolds = 4470;
-constexpr int VR_FFX_HoldName = 4471;
-constexpr int VR_FFX_Bit = 4472;
-constexpr int VR_FFX_RouteSetup = 4473;
-constexpr int VR_FFX_RouteDrop = 4474;
-constexpr int VR_FFX_RouteCheck = 4475;
-constexpr int VR_FFX_Route = 4476;
-constexpr int VR_FFX_Grenade = 4477;
-constexpr int VR_FFX_GuideGrenade = 4478;
-constexpr int VR_FFX_GuideMet = 4479;
-constexpr int VR_FFX_GuideTouch = 4480;
-constexpr int VR_FFX_GuideThrowAt = 4481;
-constexpr int VR_FFX_GuideDrop = 4482;
-constexpr int VR_FFX_GuideNext = 4483;
-constexpr int VR_FFX_Guide = 4484;
-constexpr int VR_FlatItemsTest_Frame = 4485;
-constexpr int PlaceItem = 803;
-constexpr int BackpackTouch = 875;
-constexpr int SUB_Null = 879;
-constexpr int OgreGrenadeExplode = 5605;
-constexpr int OgreGrenadeTouch = 5606;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

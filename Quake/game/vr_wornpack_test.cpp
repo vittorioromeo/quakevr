@@ -19,45 +19,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_WPT_FitNow = 20821;
-constexpr int VR_WPT_FitCvar = 20822;
-constexpr int VR_WPT_SpawnKind = 20823;
-constexpr int VR_WPT_Spawn = 20824;
-constexpr int VR_WPT_Loose = 20825;
-constexpr int VR_WPT_Hit = 20826;
-constexpr int VR_WPT_End = 20827;
-constexpr int VR_WPT_KnockDown = 20828;
-constexpr int VR_WPT_Begin = 20829;
-constexpr int VR_WPT_Shot = 20830;
-constexpr int VR_WPT_Standing = 20831;
-constexpr int VR_WPT_Down = 20832;
-constexpr int VR_WPT_Deaths = 20833;
-constexpr int VR_WPT_Gibbed = 20834;
-constexpr int VR_WPT_HandsOnPack = 20835;
-constexpr int VR_WPT_HandsBack = 20836;
-constexpr int VR_WPL_End = 20837;
-constexpr int VR_WPL_Begin = 20838;
-constexpr int VR_WPL_Track = 20839;
-constexpr int VR_WPL_Standing = 20840;
-constexpr int VR_WPL_Down = 20841;
-constexpr int VR_WPL_Others = 20842;
-constexpr int VR_WPB_Begin = 20843;
-constexpr int VR_WPB_Frame = 20844;
-constexpr int VR_WPR_Run = 20845;
-constexpr int VR_WPT_Eyeshot = 20846;
-constexpr int VR_WPP_Begin = 20847;
-constexpr int VR_WPP_Frame = 20848;
-constexpr int VR_WornPack_TestFrame = 20849;
-constexpr int VR_Carry_Handtouch = 1073;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

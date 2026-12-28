@@ -16,27 +16,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int nextthink = 46;
-constexpr int flags = 76;
-constexpr int origin_z = 12;
-constexpr int ideal_yaw = 85;
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int monster_use = 2451;
-constexpr int monster_death_use = 2452;
-constexpr int walkmonster_start_go = 2453;
-constexpr int walkmonster_start = 2454;
-constexpr int flymonster_start_go = 2455;
-constexpr int flymonster_start = 2456;
-constexpr int swimmonster_start_go = 2457;
-constexpr int swimmonster_start = 2458;
-constexpr int FoundTarget = 629;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

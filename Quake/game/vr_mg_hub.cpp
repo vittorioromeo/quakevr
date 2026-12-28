@@ -12,38 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int netname = 74;
-constexpr int classname = 28;
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG1_Campaign = 1819;
-constexpr int MG1_Hub = 1820;
-constexpr int MG1_LastRune = 1821;
-constexpr int MG1_ClearLastRune = 1822;
-constexpr int MG1_ReturnSpawn = 1823;
-constexpr int info_player_start_hub = 1824;
-constexpr int hub_trigger_changelevel = 1825;
-constexpr int MG1_sigil_touch = 1826;
-constexpr int MG1_item_sigil = 1827;
-constexpr int MG1_ElectrodePressed = 1828;
-constexpr int mge2m2_electrode_target = 1829;
-constexpr int mge2m2_electrode_button = 1830;
-constexpr int mge2m2_rune_egg_opener_use = 1831;
-constexpr int mge2m2_rune_egg_opener = 1832;
-constexpr int mge2m2_rune_pickup_fixer_use = 1833;
-constexpr int mge2m2_rune_pickup_fixer = 1834;
-constexpr int misc_rune_indicator_use = 1835;
-constexpr int misc_rune_indicator = 1836;
-constexpr int SUB_Null = 879;
-constexpr int SUB_Remove = 881;
-constexpr int SUB_UseTargets = 893;
-constexpr int door_use = 2382;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

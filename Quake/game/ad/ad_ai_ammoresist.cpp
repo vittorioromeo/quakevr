@@ -12,25 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ad_pain_finished = 3035;
-constexpr int ad_lightning_timer = 3625;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_Resist_Damage = 10139;
-constexpr int ad_Resist_CheckRange = 10140;
-constexpr int ad_Resist_Save = 10141;
-constexpr int ad_Resist_ChangeType = 10142;
-constexpr int ad_Resist_Axe = 10143;
-constexpr int ad_Resist_Shells = 10144;
-constexpr int ad_Resist_Nails = 10145;
-constexpr int ad_Resist_Rockets = 10146;
-constexpr int ad_Resist_Lightning = 10147;
-constexpr int ad_Resist_Plasma = 10148;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -13,20 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int vr_rigseq_on = 3993;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_RST_HoldThink = 21589;
-constexpr int VR_RST_KeysFrame = 21590;
-constexpr int VR_AG_SeqEvent = 19991;
-constexpr int vr_ag_taunt_wait = 19992;
-constexpr int VR_RST_Event = 21585;
-constexpr int VR_RST_TauntEvent = 21587;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

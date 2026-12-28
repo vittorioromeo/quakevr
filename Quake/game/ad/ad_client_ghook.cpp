@@ -14,48 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity = 16;
-constexpr int mdl = 496;
-constexpr int ad_gh_dmg_x = 3606;
-constexpr int ad_gh_dmg_y = 3607;
-constexpr int ad_gh_dmg_z = 3608;
-constexpr int ad_pain_finished = 3035;
-constexpr int punchangle_x = 25;
-constexpr int ad_gh_searchstr = 3582;
-constexpr int targetname = 91;
-constexpr int oldorigin = 13;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_GrappleHook_Distance = 10374;
-constexpr int ad_GrappleHook_MisFire = 10375;
-constexpr int ad_GrappleHook_Beam = 10376;
-constexpr int ad_GrappleHook_Reset = 10377;
-constexpr int ad_GrappleHook_ResetNoParm = 10378;
-constexpr int ad_GrappleHook_DebugCreate = 10379;
-constexpr int ad_GrappleHook_DebugUpdate = 10380;
-constexpr int ad_GrappleHook_Display = 10381;
-constexpr int ad_GrappleHook_Setup = 10382;
-constexpr int ad_GrappleHook_Thinking = 10383;
-constexpr int ad_GrappleHook_Touch = 10384;
-constexpr int ad_W_FireGrapple = 10385;
-constexpr int ad_GrappleHook_Client = 10386;
-constexpr int ad_func_ghook_impact = 10387;
-constexpr int ad_func_ghook_count = 10388;
-constexpr int ad_func_ghook_bbox = 10389;
-constexpr int ad_func_ghook_trigger = 10390;
-constexpr int ad_func_ghook_touch = 10391;
-constexpr int ad_func_ghook_think = 10392;
-constexpr int ad_func_ghook_setup = 10393;
-constexpr int ad_func_ghook_on = 10394;
-constexpr int ad_func_ghook_off = 10395;
-constexpr int ad_func_grapplehook = 10396;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

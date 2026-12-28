@@ -9,21 +9,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int button_disable = 8296;
-constexpr int button_enable = 8297;
-constexpr int trigger_buttonenabler_enable = 8298;
-constexpr int trigger_buttonenabler_disable = 8299;
-constexpr int trigger_buttonenabler_toggle = 8300;
-constexpr int trigger_buttontoggle = 8301;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

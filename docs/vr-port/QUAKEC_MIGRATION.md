@@ -84,8 +84,8 @@ Keep the **type** (float / entity / string / vector / function): saves write by 
 ### 3.3 A function (spawn function, think, touch)
 Define `void name ()` in `namespace qc` in your file; declare it (`void name ();`) in the file's `decls/<group>.h`;
 add `{"name", &game::entry<qc::name>}` (`entrySelf` when its first parameter is self) at the end of `qcpp_functions` in game_table.cpp (its number is its index:
-append, never insert). To store it in a field, name its number: `constexpr int name = <index>;` in the file's `namespace
-fnum`, then `self.set (&qfields::think, Fn (fnum::name))`. A function only C++ calls needs only the declaration. Test functions use
+append, never insert). To store it in a field: `self.set (&qfields::think, Fn (fnum::name))` (its number:
+the build's view gives it to the file). A function only C++ calls needs only the declaration. Test functions use
 `QVR_TEST_FN` in the table (a release blanks the name).
 
 ### 3.4 An entity class
@@ -283,11 +283,9 @@ mechanical form (`QCPP_ENTERF`, `QSETF (e, fld::x, ...)`, `QBUILTIN (qb::x, ...)
    `qcpp_functions` (3.1-3.3; append only, never renumber; prefixed names). Then `python Misc/quakevr/game_types.py`
    (the new members typed Str / Ent / Fn from their rows).
    `python Misc/quakevr/game_gview.py` gives new files their view.
-2. **The file-local numbers:** the generated `namespace fnum` constants become the functions' current game_table.cpp
-   indices (`qvr_checks game_fnum` names a wrong one); `qb::` constants the builtins' current numbers (game_bi.txt
-   lists them); `fld::` and `g::` constants stop mattering once 10.3's passes have turned them into members by name
-   (check none is left that is an offset; a field argument such as find's keeps its `fld::` constant: make it the
-   member's current offset, `offsetof (qfields, x) / 4`).
+2. **The file-local numbers:** delete the generated `namespace fnum`, `fld` and `g` blocks (that tree's numbers): the
+   file's view gives the current ones by name. `qb::` constants become the builtins' current numbers (game_bi.txt
+   lists them).
 3. **The passes**, 10.3, then the checks.
 
 This route has not been run end to end since the switch (2026-11-29): expect to fix the old tree's scripts first.
@@ -306,9 +304,7 @@ void() xx_follow_think = {                   // xx_follow.qc
 };
 ```
 
-becomes, in `Quake/game/xx_follow.cpp` (the head of 3.6; its anonymous namespace holds `namespace fnum { constexpr
-int xx_follow_think = <its game_table.cpp index>; }`, `namespace fld { constexpr int targetname = <offsetof (qfields,
-targetname) / 4>; }`, `using game::FnFrame; using game::Ent;` and `namespace bi = game::bi;`):
+becomes, in `Quake/game/xx_follow.cpp` (the head of 3.6; its anonymous namespace holds `using game::FnFrame; using game::Ent;` and `namespace bi = game::bi;`):
 
 ```cpp
 namespace qc
@@ -423,7 +419,7 @@ identical).
 
 ### 10.4 The checks before it ships
 
-- The build: 0 warnings and the source checks (`game_types`, `game_gview`, `game_frames`, `game_fnum`, `game_bi`,
+- The build: 0 warnings and the source checks (`game_types`, `game_gview`, `game_frames`, `game_bi`,
   `test_numbers`, `fgd`, `statics`, `std_uses`).
 - A spawn census of the mod's map and a verdict-line test per feature (section 7; a test number in
   `Quake/game/test_numbers.txt`); `tests_for.py` for the existing tests the change reaches.

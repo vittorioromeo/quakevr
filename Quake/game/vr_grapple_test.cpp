@@ -14,16 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Grapple_TestTake = 2028;
-constexpr int VR_Grapple_TestTouch = 2029;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

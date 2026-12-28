@@ -9,23 +9,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int nextthink = 46;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_SetMovedir = 21835;
-constexpr int cu_SUB_CalcMoveDone = 21836;
-constexpr int cu_SUB_CalcMove = 21837;
-constexpr int cu_shadowmonitor_think = 21839;
-constexpr int cu_SUB_CalcMoveLight = 21840;
-constexpr int cu_SUB_CalcMoveCurveSeg = 21841;
-constexpr int cu_SUB_CalcMoveCurve = 21842;
-constexpr int cu_SUB_CalcAngleMoveDone = 21843;
-constexpr int cu_SUB_CalcAngleMove = 21844;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

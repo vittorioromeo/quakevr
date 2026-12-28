@@ -12,15 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int newitems_touch = 7929;
-constexpr int item_powerup_shield = 7930;
-constexpr int item_powerup_belt = 7931;
-constexpr int SUB_regen = 792;
-constexpr int random_regen = 7996;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

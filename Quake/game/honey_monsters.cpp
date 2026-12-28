@@ -13,18 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int teleport_glitter = 8402;
-constexpr int monster_add_to_counter = 8403;
-constexpr int monster_SPAWNFLAG_REMOVE_CORPSE = 8404;
-constexpr int monster_check_remove_corpse = 8405;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

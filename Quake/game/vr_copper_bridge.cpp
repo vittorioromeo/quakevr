@@ -13,24 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int CU_Run = 24480;
-constexpr int VR_CU_DamageOurs = 24481;
-constexpr int CU_Damage = 24482;
-constexpr int CU_WorldSpawn = 24483;
-constexpr int CU_Frame = 24484;
-constexpr int CU_SpawnTargets_Think = 24485;
-constexpr int CU_PlayerSpawnedAt = 24486;
-constexpr int VR_CU_Autosave = 24487;
-constexpr int VR_CU_ShaftBlocked = 24488;
-constexpr int cu_lock_targets = 22501;
-} // namespace fnum
 using game::Ent;
 qvr::mem::ServerCounter cuPostHits {}; // sysdmg: Copper monsters' hits our hooks ran on (VR_CU_PostHits: the systems test reads it)
 using game::FnFrame;

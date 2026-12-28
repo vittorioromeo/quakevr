@@ -16,20 +16,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_DemoDog_Available = 8527;
-constexpr int MG3_DemoDog_Precache = 8528;
-constexpr int MG3_DemoGrenadeExplode = 8529;
-constexpr int MG3_DemoGrenadeTouch = 8530;
-constexpr int MG3_DemoDog_Grenade = 8531;
-constexpr int MG3_DemoDog_Die = 8532;
-constexpr int MG3_DemoDog_LeapHit = 8533;
-constexpr int monster_demodog = 8534;
-constexpr int SUB_Null = 879;
-constexpr int s_explode1 = 2849;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

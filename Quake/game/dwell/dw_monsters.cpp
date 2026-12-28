@@ -18,59 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int cnt = 519;
-constexpr int rad_time = 487;
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int dw_kami_stand = 24553;
-constexpr int dw_kami_explode = 24554;
-constexpr int dw_kami_die = 24555;
-constexpr int dw_kami_reached = 24556;
-constexpr int dw_kami_runev = 24557;
-constexpr int dw_kami_run = 24558;
-constexpr int dw_kami_pain = 24559;
-constexpr int dw_kami_walk = 24560;
-constexpr int dw_monster_kamikaze = 24561;
-constexpr int dw_brute_standev = 24562;
-constexpr int dw_brute_stand = 24563;
-constexpr int dw_brute_walk = 24564;
-constexpr int dw_brute_run = 24565;
-constexpr int dw_brute_punch = 24566;
-constexpr int dw_brute_grenade = 24567;
-constexpr int dw_brute_grenaev = 24568;
-constexpr int dw_brute_grenbev = 24569;
-constexpr int dw_brute_missile = 24570;
-constexpr int dw_brute_meleeev = 24571;
-constexpr int dw_brute_melee = 24572;
-constexpr int dw_brute_pain = 24573;
-constexpr int dw_brute_dieev = 24574;
-constexpr int dw_brute_die = 24575;
-constexpr int dw_monster_brute = 24576;
-constexpr int dw_exca_stand = 24577;
-constexpr int dw_exca_walk = 24578;
-constexpr int dw_exca_run = 24579;
-constexpr int dw_exca_fireev = 24580;
-constexpr int dw_exca_missile = 24581;
-constexpr int dw_exca_die = 24582;
-constexpr int dw_exca_divetouch = 24583;
-constexpr int dw_exca_diveev = 24584;
-constexpr int dw_exca_diveloop = 24585;
-constexpr int dw_exca_dive = 24586;
-constexpr int dw_exca_pain = 24587;
-constexpr int dw_monster_excavator = 24588;
-constexpr int SUB_Null = 879;
-constexpr int OgreGrenadeExplode = 5605;
-constexpr int OgreGrenadeTouch = 5606;
-constexpr int DW_Lie = 24493;
-constexpr int DW_Run = 24494;
-constexpr int DW_BruteCheckAttack = 24502;
-constexpr int DW_ConstructCheckAttack = 24503;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

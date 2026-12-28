@@ -16,52 +16,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int targetname = 91;
-constexpr int nextthink = 46;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Quoth_AliasUse = 24693;
-constexpr int VR_Quoth_Alias = 24694;
-constexpr int VR_Quoth_RelayUse = 24695;
-constexpr int VR_Quoth_Relay = 24696;
-constexpr int VR_Quoth_MoreTargets = 24697;
-constexpr int VR_Quoth_KellInCorridor = 24698;
-constexpr int VR_Quoth_KellDoorsShut = 24699;
-constexpr int VR_Quoth_KellThink = 24700;
-constexpr int VR_Quoth_Frame = 24701;
-constexpr int VR_Quoth_PointTrigger = 24702;
-constexpr int ad_trigger_once_point = 24703;
-constexpr int ad_trigger_secret_point = 24704;
-constexpr int ad_trigger_monsterjump_point = 24705;
-constexpr int ad_trigger_drolejump_point = 24706;
-constexpr int VR_Quoth_SpawnOne = 24707;
-constexpr int VR_Quoth_SpawnerThink = 24708;
-constexpr int VR_Quoth_SpawnerUse = 24709;
-constexpr int info_multispawn = 24710;
-constexpr int func_hordespawn = 24711;
-constexpr int ad_monster_deathguard = 24712;
-constexpr int ad_mapobject_grill64 = 24713;
-constexpr int ad_mapobject_grill128 = 24714;
-constexpr int ad_ambient_driveshaft = 24715;
-constexpr int ad_ambient_thrum = 24716;
-constexpr int ad_misc_biobox_l = 24717;
-constexpr int ad_misc_biobox_s = 24718;
-constexpr int ad_misc_plasmabox_l = 24719;
-constexpr int ad_misc_plasmabox_s = 24720;
-constexpr int ad_info_rubble = 24721;
-constexpr int ad_info_command_spawn = 24722;
-constexpr int ad_trigger_command_contact = 24723;
-constexpr int ad_item_flashlight = 24724;
-constexpr int ad_trigger_once = 10855;
-constexpr int ad_trigger_secret = 10856;
-constexpr int ad_trigger_monsterjump = 10908;
-constexpr int ad_trigger_drolejump = 10909;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

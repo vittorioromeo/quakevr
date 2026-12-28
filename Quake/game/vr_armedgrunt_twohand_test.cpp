@@ -18,15 +18,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AG2_Print = 20987;
-constexpr int VR_AG2_Pull = 20988;
-constexpr int VR_AG2_Fresh = 20989;
-constexpr int VR_AG2_OffStrike = 20990;
-constexpr int VR_AG2_Frame = 20991;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

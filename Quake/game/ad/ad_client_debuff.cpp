@@ -13,27 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ad_burning_qty = 3896;
-constexpr int ad_burning_time = 3895;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_ResetDebuffScreen = 10346;
-constexpr int ad_ResetDebuffBurning = 10347;
-constexpr int ad_ResetDebuffRotting = 10348;
-constexpr int ad_ResetDebuffPoisoned = 10349;
-constexpr int ad_ResetDebuffBleeding = 10350;
-constexpr int ad_ResetDebuffSystem = 10351;
-constexpr int ad_ClientDeBuff = 10352;
-constexpr int ad_BleedDeBuff = 10353;
-constexpr int ad_RotDeBuff = 10354;
-constexpr int ad_BurnDeBuff = 10355;
-constexpr int ad_PoisonDeBuff = 10356;
-constexpr int ad_ApplyFireDmg = 10357;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

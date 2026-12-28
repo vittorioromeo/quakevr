@@ -5,15 +5,7 @@
 #include "decls/frikbot.h"
 #include "game_fields.h"
 #include "game_ent.h"
-
-namespace
-{
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int map_dm2 = 9649;
-} // namespace fnum
-} // namespace
+#include "gview/waypoints/map_dm2.h"
 
 namespace qc
 {

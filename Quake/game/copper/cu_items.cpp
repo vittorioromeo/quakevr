@@ -11,46 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int count = 527;
-constexpr int angles_y = 20;
-constexpr int origin_z = 12;
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_ItemFall = 21955;
-constexpr int cu_ItemUse = 21956;
-constexpr int cu_ItemPiff = 21957;
-constexpr int cu_ItemSpawn = 21958;
-constexpr int cu_SUB_regen = 21959;
-constexpr int cu_ItemDespawnBlink = 21960;
-constexpr int cu_ItemPrespawnFlicker = 21961;
-constexpr int cu_ItemPrespawn = 21962;
-constexpr int cu_ItemTouched = 21963;
-constexpr int cu_ItemRotateAndSize = 21964;
-constexpr int cu_ItemDrop = 21965;
-constexpr int cu_ItemPlace = 21966;
-constexpr int cu_StartItem = 21968;
-constexpr int cu_target_drop_do = 21969;
-constexpr int cu_target_drop_use = 21970;
-constexpr int cu_target_drop = 21971;
-constexpr int cu_target_items_setweapon = 21972;
-constexpr int cu_target_items_giveinv_min = 21973;
-constexpr int cu_target_items_giveinv = 21974;
-constexpr int cu_target_items_testinv = 21975;
-constexpr int cu_target_items_takeinv = 21976;
-constexpr int cu_target_items_setinv = 21977;
-constexpr int cu_target_items_use = 21978;
-constexpr int cu_target_items = 21979;
-constexpr int cu_target_give = 21980;
-constexpr int cu_trigger_inventory = 21981;
-constexpr int cu_SUB_Remove = 21829;
-constexpr int cu_W_ResetWeaponState = 22080;
-constexpr int cu_trigger_multiple = 22421;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

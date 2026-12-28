@@ -19,25 +19,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ad_plasma_burn = 3461;
-constexpr int items = 58;
-constexpr int armorvalue = 82;
-constexpr int dmg_save = 93;
-constexpr int ad_pain_finished = 3035;
-constexpr int ad_switchtimer = 3527;
-constexpr int ad_pain_finstate = 3491;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_CanDamage = 10202;
-constexpr int ad_Killed = 10203;
-constexpr int ad_T_Damage = 10204;
-constexpr int ad_T_RadiusDamage = 10205;
-constexpr int ad_SUB_Null = 9730;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

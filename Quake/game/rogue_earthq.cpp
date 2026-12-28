@@ -12,26 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity_x = 16;
-constexpr int velocity_y = 17;
-constexpr int velocity_z = 18;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int earthquake_rumble = 7244;
-constexpr int start_earthquake = 7245;
-constexpr int stop_earthquake = 7246;
-constexpr int earthquake = 7247;
-constexpr int earthquake_touch = 7248;
-constexpr int rogue_earthquake_use = 7249;
-constexpr int trigger_earthquake = 7250;
-constexpr int kill_earthquake = 7251;
-constexpr int trigger_earthquake_kill = 7252;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

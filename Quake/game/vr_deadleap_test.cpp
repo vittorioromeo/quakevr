@@ -17,25 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-constexpr int enemy = 75;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_DL_Name = 19750;
-constexpr int VR_DL_PreyDie = 19751;
-constexpr int VR_DL_Kill = 19752;
-constexpr int VR_DL_Next = 19753;
-constexpr int VR_DL_DoKill = 19754;
-constexpr int VR_DL_Poke = 19755;
-[[maybe_unused]] constexpr int VR_DeadLeap_Frame = 19756; // (its function keeps QCPP_ENTERF: unused unless a release build)
-constexpr int VR_DeadLeap_Start = 19757;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;
@@ -478,11 +459,6 @@ void VR_DeadLeap_Start (float xAsk)
 
 namespace // (the tests' fnum and FnFrame above are inside QVR_TESTS: the stubs' own, the same numbers)
 {
-namespace fnum
-{
-constexpr int VR_DeadLeap_Frame = 19756;
-constexpr int VR_DeadLeap_Start = 19757;
-} // namespace fnum
 using game::FnFrame;
 } // namespace
 

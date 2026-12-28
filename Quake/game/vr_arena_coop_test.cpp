@@ -19,11 +19,6 @@
 #include "../vr/vr_api_content.h"
 #include "vr/vr_host_status.h"
 
-// the functions' numbers (their game_table.cpp lines)
-namespace fnum
-{
-constexpr int VR_ARENA_ManagerThink = 20670;
-} // namespace fnum
 
 #ifdef QVR_TESTS
 
@@ -33,11 +28,6 @@ using game::Str;
 
 namespace
 {
-namespace fld
-{
-constexpr int ar_slot = 4240;
-constexpr int classname = 28;
-} // namespace fld
 namespace arenacooptest
 {
 constexpr float godMode = 64.0f; // FL_GODMODE

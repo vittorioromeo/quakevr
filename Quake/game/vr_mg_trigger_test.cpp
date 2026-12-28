@@ -15,31 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG_T_Sink = 4715;
-constexpr int MG_T_NewSink = 4716;
-constexpr int MG_T_NewRelay = 4717;
-constexpr int MG_T_Fire = 4718;
-constexpr int MG_T_Finish = 4719;
-constexpr int MG_T_Interactions = 4720;
-constexpr int MG_T_Start = 4721;
-constexpr int MG_T_MapFinish = 4722;
-constexpr int MG_T_MapSecond = 4723;
-constexpr int MG_T_MapStart = 4724;
-constexpr int MG_T_LightningDamage = 4725;
-constexpr int MG_T_RetargetGate = 4726;
-constexpr int MG_TriggerTestFrame = 4727;
-constexpr int SUB_Null = 879;
-constexpr int SUB_NullPain = 880;
-constexpr int SUB_UseTargets = 893;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

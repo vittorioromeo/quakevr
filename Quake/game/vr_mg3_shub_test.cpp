@@ -17,40 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int targetname = 91;
-constexpr int enemy = 75;
-constexpr int flags = 76;
-constexpr int nextthink = 46;
-constexpr int origin_z = 12;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_ST_Total = 9277;
-constexpr int MG3_ST_TargetUse = 9278;
-constexpr int MG3_ST_Count = 9279;
-constexpr int MG3_ST_Report = 9280;
-constexpr int MG3_ST_Shub = 9281;
-constexpr int MG3_ST_Wake = 9282;
-constexpr int MG3_ST_KillChildren = 9283;
-constexpr int MG3_ST_Attacks = 9284;
-constexpr int MG3_ST_Mark = 9285;
-constexpr int MG3_ST_Made = 9286;
-constexpr int MG3_ST_MadeStr = 9287;
-constexpr int MG3_ST_PhaseStep = 9288;
-constexpr int MG3_ST_EndStep = 9289;
-constexpr int MG3_ST_SZombies = 9290;
-constexpr int MG3_ST_ZombieStep = 9291;
-constexpr int MG3_ST_DummyStep = 9292;
-constexpr int MG3_ShubTestFrame = 9293;
-constexpr int oldnew_idle1 = 9098;
-constexpr int spammer_think = 9241;
-constexpr int oldnew_swipe = 9243;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

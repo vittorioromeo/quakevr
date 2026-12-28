@@ -11,25 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ad_pos3 = 3075;
-constexpr int ad_targetnumber = 3328;
-constexpr int pos2 = 533;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_func_insvolume_check = 11084;
-constexpr int ad_func_insvolume_add = 11085;
-constexpr int ad_func_insvolume_touch = 11086;
-constexpr int ad_func_insvolume_on = 11087;
-constexpr int ad_func_insvolume_off = 11088;
-constexpr int ad_func_insvolume_controller_think = 11089;
-constexpr int ad_func_insvolume_controller_setup = 11090;
-constexpr int ad_func_insidevolume = 11091;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

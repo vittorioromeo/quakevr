@@ -9,32 +9,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_traceline2 = 22046;
-constexpr int cu_projectile_passthru_think = 22047;
-constexpr int cu_projectile_toss_think = 22048;
-constexpr int cu_projectile_valid_passthru = 22049;
-constexpr int cu_projectile_passthru = 22050;
-constexpr int cu_CheckProjectilePassthru = 22051;
-constexpr int cu_projectile_touch_null = 22052;
-constexpr int cu_invis_miss_check = 22053;
-constexpr int cu_launch_projectile = 22054;
-constexpr int cu_toss_projectile = 22055;
-constexpr int cu_launch_nail = 22056;
-constexpr int cu_launch_laser = 22057;
-constexpr int cu_launch_rocket = 22058;
-constexpr int cu_launch_lavamissile = 22059;
-constexpr int cu_launch_grenade = 22060;
-constexpr int cu_GrenadeHandlePhysics = 22061;
-constexpr int cu_GrenadeForceBounceThink = 22062;
-constexpr int cu_GrenadeForceBounce = 22063;
-constexpr int cu_SUB_Null = 21828;
-constexpr int cu_SUB_Remove = 21829;
-constexpr int cu_T_MissileTouch = 22104;
-constexpr int cu_spike_touch = 22117;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

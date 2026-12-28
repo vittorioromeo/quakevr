@@ -9,11 +9,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_func_spawn = 9832;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

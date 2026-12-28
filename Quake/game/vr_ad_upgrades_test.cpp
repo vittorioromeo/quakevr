@@ -27,62 +27,17 @@ namespace
 {
 namespace g
 {
-constexpr int self = 28;
-constexpr int parm0 = 4;
-constexpr int parm1 = 7;
 constexpr int VR_TEST_LOUD_ = 617;
 constexpr int FALSE_ = 616;
-constexpr int parm2 = 10;
-constexpr int vr_adsa_z1 = 36370;
-constexpr int parm3 = 13;
 constexpr int return_ = 1;
-constexpr int vr_adsa_z2 = 36371;
-constexpr int vr_adsa_k = 36373;
-constexpr int time = 31;
-constexpr int vr_adsa_z3 = 36372;
 constexpr int ad_MONAI_ZOMBIEUPB = 618;
-constexpr int ad_MON_ONFLR = 24728;
-constexpr int world = 30;
 constexpr int ad_IT_UPGRADE_AXE = 629;
 } // namespace g
 namespace fld
 {
-constexpr int wi_adup = 716;
-constexpr int owner = 95;
-constexpr int ad_inpain = 3065;
-constexpr int ad_axhitme = 3046;
-constexpr int health = 48;
-constexpr int deadflag = 61;
-constexpr int ad_pain_longanim = 3490;
-constexpr int ad_pain_finstate = 3491;
-constexpr int ad_pain_check = 3492;
-constexpr int ad_bodyonflr = 3569;
-constexpr int mh_n = 1183;
 constexpr int mh_pp = 1184;
 constexpr int mh_cp = 1211;
-constexpr int origin = 10;
-constexpr int nextthink = 46;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int AD_ShadowAxeCheck = 19769;
-constexpr int AD_PlasmaCheck = 19770;
-constexpr int AD_ShadowAxeGive = 19771;
-constexpr int AD_ShadowAxeBlow = 19772;
-constexpr int AD_ShadowAxeGone = 19773;
-constexpr int AD_PlasmaBoltTestRun = 19775;
-constexpr int AD_PlasmaCellTestRun = 19776;
-constexpr int AD_WidowCheck = 19777;
-constexpr int AD_WidowFireRun = 19778;
-constexpr int AD_WidowTubeTestRun = 19779;
-constexpr int AD_PlasmaHitRun = 19780;
-constexpr int AD_PlasmaHitStart = 19781;
-constexpr int AD_UpgradesTest = 19782;
-constexpr int ad_monster_knight = 12050;
-constexpr int ad_monster_zombie = 13015;
-constexpr int AD_ShadowAxeTestRun = 19774;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

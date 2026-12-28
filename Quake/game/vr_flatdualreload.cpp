@@ -15,40 +15,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_FlatDual_On = 3166;
-constexpr int VR_FlatDual_Speed = 3167;
-constexpr int VR_FlatDual_Down = 3168;
-constexpr int VR_FlatDual_Pause = 3169;
-constexpr int VR_FlatDual_Hs = 3170;
-constexpr int VR_FlatDual_Wid = 3171;
-constexpr int VR_FlatDual_Inst = 3172;
-constexpr int VR_FlatDual_Need = 3173;
-constexpr int VR_FlatDual_SetHs = 3174;
-constexpr int VR_FlatDual_HoldsOwn = 3175;
-constexpr int VR_FlatDual_InHolster = 3176;
-constexpr int VR_FlatDual_HandFree = 3177;
-constexpr int VR_FlatDual_ClipOf = 3178;
-constexpr int VR_FlatDual_Total = 3179;
-constexpr int VR_FlatDual_SendBits = 3180;
-constexpr int VR_FlatDual_Step = 3181;
-constexpr int VR_FlatDual_Where = 3182;
-constexpr int VR_FlatDual_End = 3183;
-constexpr int VR_FlatDual_Clear = 3184;
-constexpr int VR_FlatDual_Die = 3185;
-constexpr int VR_FlatDual_Put = 3186;
-constexpr int VR_FlatDual_Draw = 3187;
-constexpr int VR_FlatDual_ChooseHs = 3188;
-constexpr int VR_FlatDual_Load = 3190;
-constexpr int VR_FlatDual_Interrupt = 3191;
-constexpr int VR_FlatDual_Try = 3192;
-constexpr int VR_FlatDual_FirePressed = 3193;
-constexpr int VR_FlatDual_TripWithGun = 3194;
-constexpr int VR_FlatDual_Frame = 3195;
-constexpr int VR_FlatDual_LevelEnd = 3196;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

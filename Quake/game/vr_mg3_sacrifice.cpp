@@ -14,28 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int count = 527;
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_Sacrifice_Available = 8777;
-constexpr int MG3_Sacrifice_Gib = 8778;
-constexpr int sacrifice_gib = 8779;
-constexpr int sacrifice_die = 8780;
-constexpr int sacrifice_animate = 8781;
-constexpr int sacrifice_think = 8782;
-constexpr int misc_sacrifice = 8783;
-constexpr int get_sacrifice_count = 8784;
-constexpr int sacrifice_counter_use = 8785;
-constexpr int trigger_sacrifice_counter = 8786;
-constexpr int check_sacrifices_think = 8787;
-constexpr int check_sacrifices_touch = 8788;
-constexpr int trigger_check_sacrifices = 8789;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

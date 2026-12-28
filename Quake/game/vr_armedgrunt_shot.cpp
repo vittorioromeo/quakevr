@@ -18,57 +18,10 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
 // agregress: the shooter of the shot VR_AGS_Shot is weighing (its entity offset; 0 none), whose own weapons VR_AGS_Meet
 // skips. Since sysdmg (A Armed 3) a monster's shot counts on others' guns (infighting); its shot from its own muzzle met
 // its own gun and hand (near) and loosened them: armed humanoids disarmed themselves within a few shots.
 qvr::seat::SharedWorld<int, qvr::seat::Replication::Authoritative> agsShotFrom {"current shooter"};
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGS_Log = 20235;
-constexpr int VR_AGS_KindName = 20236;
-constexpr int VR_AGS_KindWeight = 20237;
-constexpr int VR_AGS_Closest = 20238;
-constexpr int VR_AGS_HandLine = 20239;
-constexpr int VR_Disarm_Add = 20240;
-constexpr int VR_Disarm_Roll = 20241;
-constexpr int VR_Disarm_ProjChance = 20242;
-constexpr int VR_AGS_MeetOne = 20244;
-constexpr int VR_AGS_Held = 20245;
-constexpr int VR_AGS_Meet = 20246;
-constexpr int VR_AGS_Add = 20247;
-constexpr int VR_AGS_Blocks = 20248;
-constexpr int VR_AGS_Stopped = 20249;
-constexpr int VR_AGS_Shot = 20250;
-constexpr int VR_AGS_Hit = 20251;
-constexpr int VR_AGS_ProjKind = 20252;
-constexpr int VR_AGS_ProjDamage = 20253;
-constexpr int VR_AGS_ProjRoll = 20254;
-constexpr int VR_AGS_Projectiles = 20255;
-constexpr int VR_AGS_Show = 20256;
-constexpr int VR_AGS_ShotOut = 20257;
-constexpr int VR_AGS_Frame = 20258;
-constexpr int HIP_LaserTouch = 2794;
-constexpr int T_MissileTouch = 2856;
-constexpr int GrenadeTouch = 2873;
-constexpr int ProximityGrenadeTouch = 2878;
-constexpr int spike_touch = 2888;
-constexpr int superspike_touch = 2889;
-constexpr int VR_RifleLaser_Touch = 3545;
-constexpr int VR_NailPistol_SpikeTouch = 3582;
-constexpr int lavaspike_touch = 7397;
-constexpr int superlavaspike_touch = 7398;
-constexpr int MultiGrenadeTouch = 7708;
-constexpr int MultiRocketTouch = 7711;
-constexpr int PlasmaTouch = 7719;
-constexpr int ad_Touch_PlasmaProjectile = 10235;
-constexpr int VR_ADGun_PlasmaTouch = 19626;
-constexpr int VR_ADGun_BoltTouch = 19628;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

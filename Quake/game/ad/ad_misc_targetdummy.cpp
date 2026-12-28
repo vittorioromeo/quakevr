@@ -12,27 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int pos1 = 530;
-constexpr int count = 527;
-constexpr int pos1_y = 531;
-constexpr int pos1_z = 532;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_misc_targetdummy_trigger = 11358;
-constexpr int ad_misc_targetdummy_stand = 11359;
-constexpr int ad_misc_targetdummy_pain = 11360;
-constexpr int ad_misc_targetdummy = 11361;
-constexpr int ad_misc_targetnumber_dispno = 11362;
-constexpr int ad_misc_targetnumber_use = 11363;
-constexpr int ad_misc_targetnumber_spawn = 11364;
-constexpr int ad_misc_targetnumber = 11365;
-constexpr int ad_SUB_Remove = 9731;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

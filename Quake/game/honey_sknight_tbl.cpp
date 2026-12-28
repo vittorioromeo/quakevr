@@ -8,11 +8,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int sknight_spearpos_init = 8406;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

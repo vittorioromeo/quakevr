@@ -17,33 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int targetname = 91;
-constexpr int target = 90;
-constexpr int flags = 76;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_QT_CountUse = 24725;
-constexpr int VR_QT_CountMore = 24726;
-constexpr int VR_QT_Grunts = 24727;
-constexpr int VR_QT_SpawnersDone = 24728;
-constexpr int VR_QT_Use = 24729;
-constexpr int VR_Quoth_Test = 24730;
-constexpr int VR_QP_GoalUse = 24731;
-constexpr int VR_QP_Goal = 24732;
-constexpr int VR_QP_Round = 24733;
-constexpr int VR_Quoth_Play = 24734;
-constexpr int VR_QF_Floor = 24735;
-constexpr int VR_QF_Think = 24736;
-constexpr int VR_Quoth_FieldTest = 24737;
-constexpr int SUB_Null = 879;
-constexpr int monster_army = 6104;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

@@ -18,31 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int vr_att_fresh = 1914;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Attach_PropKind = 1541;
-constexpr int VR_Attach_HeldDagger = 1542;
-constexpr int VR_Attach_MuzzleOf = 1543;
-constexpr int VR_Attach_Ammo = 1544;
-constexpr int VR_Attach_HandModel = 1545;
-constexpr int VR_Attach_CanTake = 1546;
-constexpr int VR_Attach_HandPoint = 1547;
-constexpr int VR_Attach_Way = 1548;
-constexpr int VR_Attach_TipOf = 1549;
-constexpr int VR_Attach_Put = 1550;
-constexpr int VR_Attach_PutDagger = 1551;
-constexpr int VR_Attach_TakeOff = 1552;
-constexpr int VR_Attach_Frame = 1553;
-constexpr int VR_Attach_Key = 1554;
-constexpr int VR_Attach_Carried = 1555;
-constexpr int VR_Attach_Pack = 1556;
-constexpr int VR_Attach_Unpack = 1557;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

@@ -13,30 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles_x = 19;
-constexpr int avelocity_x = 22;
-constexpr int velocity_z = 18;
-constexpr int classname = 28;
-constexpr int targetname = 91;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int buzzsaw_stand1 = 7117;
-constexpr int buzzsaw_fly = 7118;
-constexpr int buzzsaw_fly1 = 7119;
-constexpr int buzzsaw_touch = 7120;
-constexpr int VR_Buzzsaw_Hit = 7121;
-constexpr int VR_Buzzsaw_Ragdolls = 7122;
-constexpr int VR_Buzzsaw_Frame = 7123;
-constexpr int buzzsaw_use = 7124;
-constexpr int buzzsaw = 7125;
-constexpr int VR_Buzzsaw_Test = 7126;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

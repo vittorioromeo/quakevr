@@ -13,48 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int angles = 19;
-constexpr int group = 2782;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int info_rotate = 7054;
-constexpr int RotateTargets = 7055;
-constexpr int RotateTargetsFinal = 7056;
-constexpr int SetTargetOrigin = 7057;
-constexpr int LinkRotateTargets = 7058;
-constexpr int SetDamageOnTargets = 7059;
-constexpr int rotate_entity_think = 7060;
-constexpr int rotate_entity_use = 7061;
-constexpr int rotate_entity_firstthink = 7062;
-constexpr int func_rotate_entity = 7063;
-constexpr int path_rotate = 7064;
-constexpr int rotate_train_think = 7065;
-constexpr int rotate_train_use = 7066;
-constexpr int rotate_train_wait = 7067;
-constexpr int rotate_train_stop = 7068;
-constexpr int rotate_train_next = 7069;
-constexpr int rotate_train_find = 7070;
-constexpr int rotate_train = 7071;
-constexpr int func_rotate_train = 7072;
-constexpr int movewall_touch = 7073;
-constexpr int movewall_blocked = 7074;
-constexpr int movewall_think = 7075;
-constexpr int func_movewall = 7076;
-constexpr int rotate_object = 7077;
-constexpr int rotate_door_think2 = 7078;
-constexpr int rotate_door_think = 7079;
-constexpr int rotate_door_reversedirection = 7080;
-constexpr int rotate_door_group_reversedirection = 7081;
-constexpr int rotate_door_use = 7082;
-constexpr int func_rotate_door = 7083;
-constexpr int SUB_Null = 879;
-constexpr int SUB_Remove = 881;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

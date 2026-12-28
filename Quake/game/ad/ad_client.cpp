@@ -15,48 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int ad_air_finished = 3049;
-constexpr int origin = 10;
-constexpr int targetname = 91;
-constexpr int velocity_z = 18;
-constexpr int angles_z = 21;
-constexpr int ad_jumptimer = 3534;
-constexpr int pos2_z = 535;
-constexpr int pos1_z = 532;
-constexpr int ad_pain_finished = 3035;
-constexpr int frags = 49;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_SetNewParms = 10409;
-constexpr int ad_DecodeWorldParms = 10411;
-constexpr int ad_SyncModInventory = 10412;
-constexpr int ad_DecodeLevelParms = 10413;
-constexpr int ad_GotoNextMap = 10414;
-constexpr int ad_NextLevel = 10415;
-constexpr int ad_CheckRules = 10416;
-constexpr int ad_SetupSpawnCoopLocations = 10417;
-constexpr int ad_SelectSpawnPoint = 10418;
-constexpr int ad_PutClientInServer = 10419;
-constexpr int ad_Client_LadderSounds = 10420;
-constexpr int ad_PlayerPreThink = 10421;
-constexpr int ad_PlayerPostThink = 10422;
-constexpr int ad_PlayerJump = 10423;
-constexpr int ad_WaterMove = 10424;
-constexpr int ad_CheckWaterJump = 10425;
-constexpr int ad_ClientRespawn = 10426;
-constexpr int ad_ClientDeath = 10427;
-constexpr int ad_ClientObituary = 10431;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_player_stand1 = 10647;
-constexpr int ad_player_pain = 10721;
-constexpr int ad_player_death = 10787;
-constexpr int ad_trigger_changelevel_finish = 10865;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

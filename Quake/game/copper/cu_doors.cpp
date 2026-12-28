@@ -13,71 +13,9 @@ namespace
 {
 namespace fld
 {
-constexpr int cu_target2 = 4275;
-constexpr int nextthink = 46;
-constexpr int cu_target4 = 4277;
-constexpr int health = 48;
-constexpr int cu_target3 = 4276;
-constexpr int target = 90;
-constexpr int message = 99;
-constexpr int cu_attack_finished = 4290;
-constexpr int cu_customflags = 4335;
-constexpr int targetname = 91;
-constexpr int noise3 = 104;
-constexpr int noise4 = 514;
-constexpr int classname = 28;
-constexpr int noise1 = 102;
-constexpr int noise2 = 103;
-constexpr int speed2 = 1983;
 constexpr int cu_t_width = 4331;
 constexpr int cu_t_length = 4330;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_door_blocked = 22344;
-constexpr int cu_door_hit_top = 22345;
-constexpr int cu_door_hit_bottom = 22346;
-constexpr int cu_door_go_down = 22347;
-constexpr int cu_door_go_up = 22348;
-constexpr int cu_door_fire = 22349;
-constexpr int cu_door_use = 22350;
-constexpr int cu_door_trigger_touch = 22351;
-constexpr int cu_door_killed = 22352;
-constexpr int cu_door_force = 22353;
-constexpr int cu_door_touch = 22354;
-constexpr int cu_door_lock = 22355;
-constexpr int cu_door_lock_do = 22356;
-constexpr int cu_door_unlock_do = 22357;
-constexpr int cu_door_getslocked = 22358;
-constexpr int cu_door_spawn_field = 22359;
-constexpr int cu_door_finalize = 22360;
-constexpr int cu_door_can_link = 22361;
-constexpr int cu_door_link = 22362;
-constexpr int cu_door_key_init = 22364;
-constexpr int cu_door_set_sound = 22365;
-constexpr int cu_door_sounds_init = 22366;
-constexpr int cu_func_door = 22367;
-constexpr int cu_func_door_spawn = 22368;
-constexpr int cu_secretdoor_use = 22369;
-constexpr int cu_secret_door_force = 22370;
-constexpr int cu_secretdoor_pain = 22371;
-constexpr int cu_secret_shadowmonitor_go = 22372;
-constexpr int cu_secretdoor_move0 = 22373;
-constexpr int cu_secretdoor_move1 = 22374;
-constexpr int cu_secretdoor_move2 = 22375;
-constexpr int cu_secretdoor_move3 = 22376;
-constexpr int cu_secretdoor_move4 = 22377;
-constexpr int cu_secretdoor_move5 = 22378;
-constexpr int cu_secretdoor_move6 = 22379;
-constexpr int cu_secretdoor_done = 22380;
-constexpr int cu_secret_blocked = 22381;
-constexpr int cu_secret_touch = 22382;
-constexpr int cu_secret_door_moves = 22383;
-constexpr int cu_secret_door_find = 22384;
-constexpr int cu_func_door_secret = 22385;
-constexpr int cu_SUB_Null = 21828;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

@@ -27,71 +27,8 @@ namespace
 {
 namespace g
 {
-constexpr int vr_agt_player = 39399;
-constexpr int parm0 = 4;
-constexpr int cvarh_vr_agrunt_test_kind = 1781;
-constexpr int parm1 = 7;
-constexpr int v_right = 65;
 constexpr int return_ = 1;
-constexpr int parm2 = 10;
 } // namespace g
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int enemy = 75;
-constexpr int classname = 28;
-constexpr int flags = 76;
-constexpr int vr_ag_act = 4037;
-constexpr int vr_ag_act_kind = 4038;
-constexpr int vr_ag_act_hand = 903;
-constexpr int vr_ag_act_at = 4039;
-constexpr int nextthink = 46;
-constexpr int frame = 30;
-constexpr int angles = 19;
-constexpr int origin = 10;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGT_Kind = 20778;
-constexpr int VR_AGT_Classname = 20779;
-constexpr int VR_AGT_Wid = 20780;
-constexpr int VR_AGT_Class = 20781;
-constexpr int VR_AGT_Name = 20782;
-constexpr int VR_AGT_Spawn = 20783;
-constexpr int VR_AGT_Hunt = 20784;
-constexpr int VR_AGT_NeedsDrawn = 20785;
-constexpr int VR_AGT_Remove = 20786;
-constexpr int VR_AGT_ClearWeapons = 20787;
-constexpr int VR_AGT_ClearGibs = 20788;
-constexpr int VR_AGT_HoldStart = 20789;
-constexpr int VR_AGT_ClearShots = 20790;
-constexpr int VR_AGT_Print = 20791;
-constexpr int VR_AGT_Check = 20792;
-constexpr int VR_AGT_LyingNear = 20793;
-constexpr int VR_AGTest_Weapons = 20794;
-constexpr int VR_AGT_HandToHeight = 20796;
-constexpr int VR_AGTest_Yank = 20797;
-constexpr int VR_AGTest_State = 20798;
-constexpr int VR_AGTest_Blast = 20799;
-constexpr int VR_AGTest_IdleRearm = 20800;
-constexpr int VR_AGT_PoseRow = 20801;
-constexpr int VR_AGTest_Dual = 20802;
-constexpr int VR_AGT_SweepSwing = 20803;
-constexpr int VR_AGT_SpawnPair = 20805;
-constexpr int VR_AGTest_DualSpawns = 20806;
-constexpr int VR_AGT_RemovePair = 20807;
-constexpr int VR_AGT_PairCheck = 20808;
-constexpr int VR_AGT_Volley = 20809;
-constexpr int VR_AGTest_DualGuns = 20810;
-constexpr int VR_AGT_SheetSet = 20811;
-constexpr int VR_AGT_SheetPoseName = 20812;
-constexpr int VR_AGT_SheetPose = 20813;
-constexpr int VR_AGTest_Sheet = 20814;
-constexpr int VR_AGTest_Frame = 20816;
-constexpr int walkmonster_start_go = 2453;
-constexpr int vr_ag_takestep = 20029;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

@@ -23,73 +23,8 @@ namespace
 {
 namespace g
 {
-constexpr int parm0 = 4;
-constexpr int parm1 = 7;
-constexpr int world = 30;
 constexpr int FALSE_ = 616;
 } // namespace g
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int weapon = 50;
-constexpr int vr_owned_vars = 718;
-constexpr int wi_dwvar = 717;
-constexpr int wi_adup = 716;
-constexpr int weapon2 = 125;
-constexpr int holsterweapon0 = 141;
-constexpr int holsterweapon1 = 142;
-constexpr int holsterweapon2 = 143;
-constexpr int holsterweapon3 = 144;
-constexpr int holsterweapon4 = 145;
-constexpr int holsterweapon5 = 146;
-constexpr int punchangle_x = 25;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int DW_Yaw = 24511;
-constexpr int dw_powerup_touch = 24512;
-constexpr int dw_powerup = 24513;
-constexpr int dw_item_artifact_haste = 24514;
-constexpr int dw_item_artifact_berserk = 24515;
-constexpr int dw_item_artifact_wetsuit = 24516;
-constexpr int dw_powerup_end = 24517;
-constexpr int dw_powerup_tint = 24518;
-constexpr int DW_PowerupFrame = 24519;
-constexpr int dw_weapon = 24520;
-constexpr int dw_weapon_quad_shotgun = 24521;
-constexpr int dw_weapon_railgun = 24522;
-constexpr int DW_WeaponProp = 24523;
-constexpr int toolgun_dw_rotary = 24524;
-constexpr int toolgun_dw_lance = 24525;
-constexpr int DW_PickupOwned = 24526;
-constexpr int DW_PickupNewVariant = 24527;
-constexpr int DW_VariantGiven = 24528;
-constexpr int DW_VariantName = 24529;
-constexpr int DW_VRModelOf = 24530;
-constexpr int DW_LancePole = 24531;
-constexpr int DW_RotaryGauntlet = 24532;
-constexpr int DW_LanceFedFromPouch = 24533;
-constexpr int DW_LanceHeld = 24534;
-constexpr int DW_WeaponModel = 24535;
-constexpr int DW_VariantFor = 24536;
-constexpr int DW_PackWeaponVariants = 24537;
-constexpr int dw_fire_lance = 24539;
-constexpr int DW_FireVariant = 24540;
-constexpr int DW_LanceInHand = 24541;
-constexpr int DW_LanceCharged = 24542;
-constexpr int DW_LanceCanPay = 24543;
-constexpr int DW_LanceChargeSend = 24544;
-constexpr int DW_LanceChargeFrame = 24545;
-constexpr int dw_misc_crystal = 24546;
-constexpr int dw_fade_think = 24547;
-constexpr int dw_fade_use = 24548;
-constexpr int dw_func_fade = 24549;
-constexpr int dw_storycam_page = 24550;
-constexpr int dw_storycam_use = 24551;
-constexpr int dw_info_storycamera = 24552;
-constexpr int SUB_regen = 792;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

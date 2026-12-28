@@ -19,44 +19,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int vr_mag_seated0 = 1856;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Reload_Check = 1490;
-constexpr int VR_Reload_TestHeld = 1491;
-constexpr int VR_Reload_TestReport = 1492;
-constexpr int VR_Reload_TestSetup = 1493;
-constexpr int VR_Reload_TestTakeMag = 1494;
-constexpr int VR_Reload_TestTake = 1495;
-constexpr int VR_Reload_TestLoose = 1496;
-constexpr int VR_Reload_SsgSelfTest = 1497;
-constexpr int VR_Reload_MagSelfTest = 1498;
-constexpr int VR_Reload_SelfTest = 1499;
-constexpr int VR_Reload_TestLoosePlace = 1500;
-constexpr int VR_Reload_TestLooseReport = 1501;
-constexpr int VR_Reload_TestLyingGun = 1502;
-constexpr int VR_Reload_TestLying = 1503;
-constexpr int VR_Reload_TestBoxNearest = 1504;
-constexpr int VR_Reload_TestSegDist = 1505;
-constexpr int VR_Reload_TestHeldShape = 1506;
-constexpr int VR_Reload_TestHeldAt = 1507;
-constexpr int VR_Reload_TestReinsert = 1508;
-constexpr int VR_Reload_TestMagNailsLayout = 1511;
-constexpr int VR_Reload_MagNailsLayout = 1512;
-constexpr int VR_Reload_TestMagForceGrab = 1514;
-constexpr int VR_Reload_TestPouchCatchWatch = 1515;
-constexpr int VR_Reload_TestPouchCatchNext = 1516;
-constexpr int VR_Reload_TestPouchCatchEject = 1517;
-constexpr int VR_Reload_TestPouchCatch = 1518;
-constexpr int VR_Reload_TestStartGun = 1519;
-constexpr int VR_Reload_Test = 1520;
-constexpr int SUB_Remove = 881;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

@@ -14,20 +14,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int mh_cp = 6534;
-} // namespace g
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Motion_Event = 4695;
-constexpr int VR_Anim_Event = 4696;
-constexpr int VR_Motion_HandSub = 4697;
-constexpr int VR_Motion_Hit = 4698;
-constexpr int VR_Motion_Sample = 4699;
-constexpr int VR_Motion_Equip = 4700;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

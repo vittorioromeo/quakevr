@@ -14,64 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int targetname = 91;
-constexpr int angles_x = 19;
-constexpr int angles_z = 21;
-constexpr int velocity_z = 18;
-constexpr int dest_z = 504;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int misc_tree = 8348;
-constexpr int info_stuffcmd_do = 8349;
-constexpr int info_stuffcmd = 8350;
-constexpr int trigger_settarget_use = 8351;
-constexpr int trigger_settarget = 8352;
-constexpr int trigger_setmessage_use = 8353;
-constexpr int trigger_setmessage = 8354;
-constexpr int func_refwall = 8355;
-constexpr int missile_check_aimhelp = 8356;
-constexpr int info_aimhelp_rocket = 8357;
-constexpr int PlayerLingerInPit = 8358;
-constexpr int PlayerHitPitBottom = 8359;
-constexpr int PlayerStartFallInPit = 8360;
-constexpr int deathpit_getDepthFraction = 8361;
-constexpr int deathpit_checkplayer_think = 8362;
-constexpr int deathpit_checkmonster_think = 8363;
-constexpr int deathpit_MissileTouch = 8364;
-constexpr int deathpit_GrenadeTouch = 8365;
-constexpr int deathpit_ZombieGrenadeTouch = 8366;
-constexpr int deathpit_touch = 8367;
-constexpr int trigger_deathpit = 8368;
-constexpr int door_do = 8369;
-constexpr int door_temp_trigger_check = 8370;
-constexpr int door_temp_trigger_touch = 8371;
-constexpr int func_door_temp = 8372;
-constexpr int hublevel_touch = 8373;
-constexpr int trigger_backtohub = 8374;
-constexpr int ghost_func = 8375;
-constexpr int ghost_think = 8376;
-constexpr int ghost_think_OLD = 8377;
-constexpr int ghost_touch = 8378;
-constexpr int ghost = 8379;
-constexpr int func_pump_use = 8380;
-constexpr int func_pump_blocked = 8381;
-constexpr int func_pump_think = 8382;
-constexpr int func_pump = 8383;
-constexpr int SUB_Null = 879;
-constexpr int SUB_NullPain = 880;
-constexpr int SUB_Remove = 881;
-constexpr int execute_changelevel = 2318;
-constexpr int door_blocked = 2376;
-constexpr int door_go_down = 2379;
-constexpr int door_go_up = 2380;
-constexpr int LinkDoors = 2388;
-constexpr int func_wall_use = 2435;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

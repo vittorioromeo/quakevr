@@ -14,24 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int flags = 76;
-constexpr int vr_wound_liquid_next = 2596;
-constexpr int modelindex = 0;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Wound_Level = 3865;
-constexpr int VR_Wound_Takes = 3866;
-constexpr int VR_Wound_TakesHit = 3867;
-constexpr int VR_Wound_CleanFlag = 3868;
-constexpr int VR_Wound_Pellet = 3870;
-constexpr int VR_Wound_Hit = 3871;
-constexpr int VR_Wound_Slam = 3872;
-constexpr int VR_Wounds_Frame = 3873;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

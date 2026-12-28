@@ -13,27 +13,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AD_StealthKind = 19574;
-constexpr int VR_AD_StealthPassive = 19575;
-constexpr int VR_AD_StealthAnim = 19576;
-constexpr int VR_AD_StealthPath = 19577;
-constexpr int VR_AD_StealthSetPath = 19578;
-constexpr int VR_AD_StealthOnPath = 19579;
-constexpr int VR_AD_StealthFound = 19580;
-constexpr int VR_AD_StealthVoice = 19581;
-constexpr int VR_AD_StealthTestReset = 19582;
-constexpr int VR_AD_StealthTestUse = 19583;
-constexpr int VR_AD_StealthTick = 19584;
-constexpr int VR_AD_StealthSight = 19585;
-constexpr int VR_AD_StealthSee = 19586;
-constexpr int VR_AD_StealthHostile = 19587;
-constexpr int VR_AD_StealthStand = 19588;
-constexpr int VR_AD_StealthWalk = 19589;
-constexpr int VR_AD_StealthLose = 19590;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 } // namespace

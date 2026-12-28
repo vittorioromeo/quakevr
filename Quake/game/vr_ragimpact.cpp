@@ -18,30 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Manhandle_Shaken = 9419;
-constexpr int VR_FoeGrab_Manhandle = 9420;
-constexpr int VR_RagImpact_By = 9421;
-constexpr int VR_RagImpact_Piece = 9422;
-constexpr int VR_RagImpact_Amount = 9423;
-constexpr int VR_RagImpact_Scale = 9424;
-constexpr int VR_RagImpact_Deal = 9425;
-constexpr int VR_RagSmash = 9426;
-constexpr int VR_RagImpact_Hit = 9427;
-constexpr int VR_RagImpact_StandingAt = 9428;
-constexpr int VR_RagImpact_Underfoot = 9429;
-constexpr int VR_RagImpact_Stomp = 9430;
-constexpr int VR_RagImpact_CrushPush = 9431;
-constexpr int VR_RagImpact_CrushSound = 9432;
-constexpr int VR_RagImpact_Crush = 9433;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

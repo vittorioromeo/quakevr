@@ -16,23 +16,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int health = 48;
-constexpr int velocity = 16;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_BN_End = 20424;
-constexpr int VR_BN_Reset = 20425;
-constexpr int VR_BN_Hold = 20426;
-constexpr int VR_BN_Noticed = 20427;
-constexpr int VR_BN_Items = 20429;
-constexpr int VR_BN_Run = 20430;
-constexpr int VR_BotNavTest_Frame = 20431;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

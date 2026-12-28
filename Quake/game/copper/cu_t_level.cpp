@@ -13,35 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_GotoNextMap = 22474;
-constexpr int cu_ExitIntermission = 22475;
-constexpr int cu_ClearItemEffects = 22476;
-constexpr int cu_RestoreItemEffects = 22477;
-constexpr int cu_LoopIntermissions = 22478;
-constexpr int cu_FindIntermission = 22479;
-constexpr int cu_FindNextIntermission = 22480;
-constexpr int cu_FindPreviousIntermission = 22481;
-constexpr int cu_move_player_to_intermission = 22482;
-constexpr int cu_move_player_to_next_intermission = 22483;
-constexpr int cu_move_player_to_previous_intermission = 22484;
-constexpr int cu_move_players_to_intermission = 22485;
-constexpr int cu_execute_changelevel = 22486;
-constexpr int cu_changelevel_check_coop = 22487;
-constexpr int cu_changelevel_do = 22488;
-constexpr int cu_changelevel_touch = 22489;
-constexpr int cu_trigger_changelevel = 22490;
-constexpr int cu_target_changelevel = 22491;
-constexpr int cu_info_intermission = 22492;
-constexpr int cu_SUB_Null = 21828;
-constexpr int cu_player_run = 22185;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

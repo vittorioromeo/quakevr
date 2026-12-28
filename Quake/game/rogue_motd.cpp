@@ -10,13 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MOTD = 7702;
-constexpr int CheckMOTD = 7703;
-constexpr int SetMOTD = 7704;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

@@ -12,16 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_SF_MonsterRunStart = 19479;
-constexpr int VR_SF_MonsterActivate = 19480;
-constexpr int VR_Rules_MonsterThCheck = 19481;
-constexpr int VR_Rules_PathCornerTouch = 19482;
-constexpr int VR_SF_MonsterPrepare = 19483;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

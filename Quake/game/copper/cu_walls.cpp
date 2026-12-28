@@ -10,27 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_bmodel_appear = 22646;
-constexpr int cu_bmodel_vanish = 22647;
-constexpr int cu_wall_tdrop_think = 22648;
-constexpr int cu_bmodel_vanish_think = 22649;
-constexpr int cu_bmodel_vanish_do = 22650;
-constexpr int cu_func_wall_use = 22651;
-constexpr int cu_func_wall_flip = 22652;
-constexpr int cu_wall_touch = 22653;
-constexpr int cu_func_wall = 22654;
-constexpr int cu_func_wall_point = 22655;
-constexpr int cu_func_static = 22656;
-constexpr int cu_func_static_point = 22657;
-constexpr int cu_func_illusionary = 22658;
-constexpr int cu_gate_use = 22659;
-constexpr int cu_func_episodegate = 22660;
-constexpr int cu_func_bossgate = 22661;
-constexpr int cu_SUB_Null = 21828;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

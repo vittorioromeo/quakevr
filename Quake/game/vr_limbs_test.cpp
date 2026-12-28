@@ -21,35 +21,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int movetype = 8;
-constexpr int velocity = 16;
-constexpr int vr_rigid = 348;
-constexpr int vr_spin = 351;
-constexpr int nextthink = 46;
-constexpr int vr_gib = 554;
-constexpr int frame = 30;
-constexpr int think = 44;
-constexpr int health = 48;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Limb_TestCount = 3513;
-constexpr int VR_Limb_TestSmallGibs = 3514;
-constexpr int VR_Limb_TestFountains = 3515;
-constexpr int VR_Limb_TestTarget = 3516;
-constexpr int VR_Limb_TestBone = 3517;
-constexpr int VR_Limb_TestLookAtCut = 3518;
-constexpr int VR_Limb_TestReport = 3519;
-constexpr int VR_TestCut_Frame = 3521;
-constexpr int VR_TestCut = 3522;
-constexpr int VR_Limb_TestFrame = 3523;
-constexpr int VR_Gore_TestCrowd = 3524;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

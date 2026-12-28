@@ -24,46 +24,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int nextthink = 46;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_KD_Scale = 9337;
-constexpr int VR_KD_DownScale = 9338;
-constexpr int VR_KD_SureRoll = 9339;
-constexpr int VR_Knockdown_Keep = 9340;
-constexpr int VR_Knockdown_Held = 9341;
-constexpr int VR_Knockdown_SetupOwn = 9342;
-constexpr int VR_Knockdown_SetupReverse = 9343;
-constexpr int VR_Knockdown_Interval = 9344;
-constexpr int VR_Knockdown_RemoveBody = 9345;
-constexpr int VR_PlacedCorpse_Near = 9346;
-constexpr int VR_Knockdown_MakeRoom = 9347;
-constexpr int VR_Knockdown_FastForwardDeath = 9348;
-constexpr int VR_Knockdown_EaseDummy = 9349;
-constexpr int VR_Knockdown_Reverse = 9350;
-constexpr int VR_Knockdown_Step = 9351;
-constexpr int VR_Knockdown_Upright = 9352;
-constexpr int VR_Knockdown_Afoot = 9353;
-constexpr int VR_Knockdown_Stand = 9354;
-constexpr int VR_Knockdown_Think = 9355;
-constexpr int VR_Knockdown_Start = 9356;
-constexpr int VR_Knockdown_ZombieFall = 9357;
-constexpr int VR_Knockdown_Drown = 9358;
-constexpr int VR_Shove_Reach = 9359;
-constexpr int VR_Knockdown_Ledge = 9360;
-constexpr int VR_Knockdown_Stagger = 9361;
-constexpr int VR_Knockdown_LedgeBackpedal = 9362;
-constexpr int VR_Knockdown_Try = 9363;
-constexpr int VR_Knockdown_GetUpShove = 9364;
-constexpr int VR_Knockdown_WhyNot = 9365;
-constexpr int SUB_Null = 879;
-constexpr int vr_dummy_think = 4668;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

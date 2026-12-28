@@ -15,94 +15,10 @@ namespace
 {
 namespace fld
 {
-constexpr int velocity = 16;
-constexpr int targetname = 91;
-constexpr int punchangle_x = 25;
-constexpr int punchangle_y = 26;
-constexpr int punchangle_z = 27;
-constexpr int view_ofs_z = 64;
-constexpr int v_angle_z = 72;
-constexpr int count = 527;
-constexpr int velocity_y = 17;
-constexpr int velocity_z = 18;
 constexpr int cu_rand = 1085;
 constexpr int cu_model2 = 456;
 constexpr int cu_model3 = 457;
-constexpr int cu_target4 = 4277;
-constexpr int cu_target3 = 4276;
-constexpr int cu_target2 = 4275;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_gunshot = 22712;
-constexpr int cu_fx_beam = 22713;
-constexpr int cu_s_explode1 = 22714;
-constexpr int cu_s_explode2 = 22715;
-constexpr int cu_s_explode3 = 22716;
-constexpr int cu_s_explode4 = 22717;
-constexpr int cu_s_explode5 = 22718;
-constexpr int cu_s_explode6 = 22719;
-constexpr int cu_BecomeBlast = 22720;
-constexpr int cu_BecomeExplosion = 22721;
-constexpr int cu_BecomeTarExplosion = 22722;
-constexpr int cu_BecomeWeakExplosion = 22723;
-constexpr int cu_fx_explode = 22724;
-constexpr int cu_kaboom = 22725;
-constexpr int cu_fx_trail = 22726;
-constexpr int cu_fx_ring = 22727;
-constexpr int cu_particlefield_should_sleep = 22728;
-constexpr int cu_particlefield_dir = 22729;
-constexpr int cu_particlefield_sweep = 22730;
-constexpr int cu_particlefield_burst = 22731;
-constexpr int cu_particlefield_think = 22732;
-constexpr int cu_particlefield_get_spot = 22733;
-constexpr int cu_particlefield_use = 22734;
-constexpr int cu_misc_particlefield_box = 22735;
-constexpr int cu_misc_particlefield = 22736;
-constexpr int cu_screenshake_go = 22737;
-constexpr int cu_screenshake_think = 22738;
-constexpr int cu_screenshake_use = 22739;
-constexpr int cu_target_screenshake = 22740;
-constexpr int cu_screenshake_oneshot = 22741;
-constexpr int cu_target_explosion_go = 22742;
-constexpr int cu_target_explosion_use = 22743;
-constexpr int cu_target_explosion = 22744;
-constexpr int cu_target_telefog_use = 22745;
-constexpr int cu_target_telefog = 22746;
-constexpr int cu_bubble_split = 22747;
-constexpr int cu_bubble_remove = 22748;
-constexpr int cu_bubble_bob = 22749;
-constexpr int cu_bubble_spawn = 22750;
-constexpr int cu_make_bubbles = 22751;
-constexpr int cu_air_bubbles_make = 22752;
-constexpr int cu_air_bubbles_think = 22753;
-constexpr int cu_air_bubbles_use = 22754;
-constexpr int cu_air_bubbles = 22755;
-constexpr int cu_target_debris_use = 22756;
-constexpr int cu_target_debris = 22757;
-constexpr int cu_target_fade_add = 22758;
-constexpr int cu_target_fade_find = 22759;
-constexpr int cu_target_fade_cleanup = 22760;
-constexpr int cu_target_fade_set = 22761;
-constexpr int cu_target_fade_lerp = 22762;
-constexpr int cu_target_fade_think = 22763;
-constexpr int cu_target_fade_to = 22764;
-constexpr int cu_target_fade_time_done = 22765;
-constexpr int cu_target_fade_time = 22766;
-constexpr int cu_target_fade_dist_done = 22767;
-constexpr int cu_target_fade_dist = 22768;
-constexpr int cu_target_fade_hold_bottom = 22769;
-constexpr int cu_target_fade_down = 22770;
-constexpr int cu_target_fade_hold_top = 22771;
-constexpr int cu_target_fade_hold = 22772;
-constexpr int cu_target_fade_init = 22773;
-constexpr int cu_target_fade = 22774;
-constexpr int cu_SUB_Remove = 21829;
-constexpr int cu_SUB_Null = 21828;
-constexpr int cu_SUB_RemoveSoon = 21830;
-constexpr int cu_teleport_flasher = 22451;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

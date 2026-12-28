@@ -13,23 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int oldorigin = 13;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_func_pswitch_ready = 11077;
-constexpr int ad_func_pswitch_return = 11078;
-constexpr int ad_func_pswitch_finished = 11079;
-constexpr int ad_func_pswitch_use = 11080;
-constexpr int ad_func_pswitch_on = 11081;
-constexpr int ad_func_pswitch_off = 11082;
-constexpr int ad_func_pressureswitch = 11083;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

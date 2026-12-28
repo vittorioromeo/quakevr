@@ -12,22 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int light_fade_in = 8337;
-constexpr int light_fade_out = 8338;
-constexpr int model_candle_think = 8339;
-constexpr int model_candle = 8340;
-constexpr int air_bubbles_use = 8341;
-constexpr int wow_whoa_plopp = 8342;
-constexpr int ambient_use = 8343;
-constexpr int ambient_machine = 8344;
-constexpr int ambient_teleport = 8345;
-constexpr int ambient_secret_think = 8346;
-constexpr int ambient_secret_spawn = 8347;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

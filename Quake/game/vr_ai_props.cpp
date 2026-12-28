@@ -14,23 +14,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AI_IsSolidProp = 2144;
-constexpr int VR_AI_Detour = 2145;
-constexpr int VR_AI_Beside = 2146;
-constexpr int VR_AI_PropBlocked = 2147;
-constexpr int VR_AI_MoveRound = 2148;
-constexpr int VR_NAV_Melee = 2149;
-constexpr int VR_NAV_MeleeOff = 2150;
-constexpr int VR_NAV_Step = 2151;
-constexpr int VR_Shaft_Leave = 2152;
-constexpr int VR_Shaft_Stand = 2153;
-constexpr int VR_Shaft_Blocked = 2154;
-constexpr int VR_AI_MoveToGoal = 2155;
-constexpr int dog_leap1 = 5055;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

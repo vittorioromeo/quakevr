@@ -20,12 +20,6 @@
 #include "console.h"
 #include "../vr/cvars/vr_cvars_misc_c.hpp"
 
-// the functions' numbers (their game_table.cpp lines)
-namespace fnum
-{
-constexpr int monster_use = 2451;
-constexpr int zombie_pain = 6458;
-} // namespace fnum
 
 namespace
 {

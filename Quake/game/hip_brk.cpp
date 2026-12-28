@@ -12,20 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int damagethreshold_killed = 6485;
-constexpr int damagethreshold_pain = 6486;
-constexpr int trigger_damagethreshold = 6487;
-constexpr int func_breakawaywall = 6488;
-constexpr int breakablewallwithrubble_killed = 6489;
-constexpr int func_breakablewallwithrubble_think = 6490;
-constexpr int func_breakablewallwithrubble = 6491;
-constexpr int SUB_Null = 879;
-constexpr int SUB_NullPain = 880;
-constexpr int SUB_Remove = 881;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

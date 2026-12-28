@@ -14,34 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int mdl = 496;
-constexpr int oldorigin = 13;
-constexpr int origin_z = 12;
-constexpr int mins_z = 35;
-constexpr int maxs_z = 38;
-constexpr int pos2_z = 535;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_func_plat_hit_bottom = 11092;
-constexpr int ad_func_plat_go_down = 11093;
-constexpr int ad_func_plat_hit_top = 11094;
-constexpr int ad_func_plat_go_up = 11095;
-constexpr int ad_func_plat_trigger_touch = 11096;
-constexpr int ad_func_plat_trigger_spawn = 11097;
-constexpr int ad_func_plat_use = 11098;
-constexpr int ad_func_plat_on = 11099;
-constexpr int ad_func_plat_off = 11100;
-constexpr int ad_func_plat_disable = 11101;
-constexpr int ad_func_plat_blocked = 11102;
-constexpr int ad_func_plat = 11103;
-constexpr int ad_plat_hit_bottom = 11104;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

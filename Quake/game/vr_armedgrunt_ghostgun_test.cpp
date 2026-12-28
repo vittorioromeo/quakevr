@@ -20,11 +20,6 @@
 #include "game_ent.h"
 #include "../vr/tunables/vr_tunables_agrunt.hpp"
 
-// the functions' numbers (their game_table.cpp lines)
-namespace fnum
-{
-constexpr int VR_Knockdown_Think = 9355;
-} // namespace fnum
 
 #ifdef QVR_TESTS
 

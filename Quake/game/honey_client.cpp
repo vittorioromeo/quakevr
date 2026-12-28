@@ -9,15 +9,6 @@
 #include "game_ent.h"
 #include "vr_to.h"
 
-namespace
-{
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int Honey_UpdateSecrets = 8302;
-} // namespace fnum
-} // namespace
-
 namespace qc
 {
 

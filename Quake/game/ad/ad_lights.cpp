@@ -11,51 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int height = 536;
-constexpr int origin_z = 12;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_light_style_boundary = 10789;
-constexpr int ad_light_style_setuparray = 10790;
-constexpr int ad_play_light_sound = 10791;
-constexpr int ad_setup_light_sound = 10792;
-constexpr int ad_setup_light_static = 10793;
-constexpr int ad_setup_vanilla_nostatic = 10794;
-constexpr int ad_setup_quoth_nostatic = 10795;
-constexpr int ad_setup_light_particle = 10796;
-constexpr int ad_light_part_emitter_on = 10797;
-constexpr int ad_light_on = 10798;
-constexpr int ad_light_off = 10799;
-constexpr int ad_light_customstyle_finish = 10800;
-constexpr int ad_light_customstyle_start = 10801;
-constexpr int ad_light = 10802;
-constexpr int ad_light_fluoro = 10803;
-constexpr int ad_light_fluorospark = 10804;
-constexpr int ad_light_globe = 10805;
-constexpr int ad_light_torch_on = 10806;
-constexpr int ad_light_torch_off = 10807;
-constexpr int ad_light_torch_small_walltorch = 10808;
-constexpr int ad_light_flame_large_yellow = 10809;
-constexpr int ad_light_flame_small_yellow = 10810;
-constexpr int ad_light_flame_small_white = 10811;
-constexpr int ad_light_postlight = 10812;
-constexpr int ad_light_tubelight = 10813;
-constexpr int ad_light_flame_pyre = 10814;
-constexpr int ad_light_flame_brazier_short = 10815;
-constexpr int ad_light_flame_brazier_tall = 10816;
-constexpr int ad_light_torch_long_walltorch = 10817;
-constexpr int ad_light_fixture1 = 10818;
-constexpr int ad_light_candle_on = 10819;
-constexpr int ad_light_candle_off = 10820;
-constexpr int ad_light_candle_setup = 10821;
-constexpr int ad_light_candle = 10822;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

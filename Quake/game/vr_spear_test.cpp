@@ -20,26 +20,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int nextthink = 46;
-constexpr int velocity = 16;
-constexpr int max_health = 79;
-constexpr int health = 48;
-constexpr int wi_dwvar = 717;
-constexpr int frame = 30;
-constexpr int think = 44;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_SP_Flags = 4263;
-constexpr int VR_SP_InHand = 4264;
-constexpr int VR_SP_Begin = 4265;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 namespace bi = game::bi;
 using game::Ent;
 } // namespace

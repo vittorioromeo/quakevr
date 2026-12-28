@@ -20,11 +20,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int classname = 28;
-} // namespace fld
 // The grab table's try (VR_AGGT_Run). A press is a player's when the feet stood still while the hand settled on the
 // weapon: the step in is a setorigin, the mock hand jumped with it (3 to 8 m/s read on a gun at rest, "too fast"), and
 // its jolts were blows that knocked the weapon loose. And the hand doesn't ride a swung blade (glued to it a frame behind
@@ -51,26 +46,6 @@ struct GrabTry
 	char ranMsg[200];
 };
 GrabTry tr;
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGGT_Wid = 21126;
-constexpr int VR_AGGT_Dual = 21127;
-constexpr int VR_AGGT_Name = 21128;
-constexpr int VR_AGGT_StateName = 21129;
-constexpr int VR_AGGT_Target = 21130;
-constexpr int VR_AGGT_Wanted = 21131;
-constexpr int VR_AGGT_GroupEnd = 21132;
-constexpr int VR_AGGT_Next = 21133;
-constexpr int VR_AGGT_InState = 21134;
-constexpr int VR_AGGT_StepIn = 21135;
-constexpr int VR_AGGT_Run = 21136;
-constexpr int VR_AGGT_Dual68 = 21137;
-constexpr int VR_AGGT_Saw69 = 21138;
-constexpr int VR_AGGT_Name69 = 21139;
-constexpr int VR_AGGT_Hold69 = 21140;
-constexpr int VR_AGGT_Frame = 21141;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

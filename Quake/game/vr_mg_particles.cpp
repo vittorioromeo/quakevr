@@ -10,18 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG_particle_embers_think = 1758;
-constexpr int particle_embers = 1759;
-constexpr int particle_embers_tall = 1760;
-constexpr int MG_particle_tele_think = 1761;
-constexpr int particle_tele = 1762;
-constexpr int MG_particle_tele_fountain_think = 1763;
-constexpr int MG_particle_tele_fountain_use = 1764;
-constexpr int particle_tele_fountain = 1765;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

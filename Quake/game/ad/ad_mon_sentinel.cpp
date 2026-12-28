@@ -13,25 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int nextthink = 46;
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_sent_update = 17055;
-constexpr int ad_sent_stand = 17056;
-constexpr int ad_sent_walk = 17057;
-constexpr int ad_sent_run = 17058;
-constexpr int ad_sent_attack = 17059;
-constexpr int ad_sent_inpain = 17060;
-constexpr int ad_sent_pain = 17061;
-constexpr int ad_sent_die = 17062;
-constexpr int ad_monster_sentinel = 17063;
-constexpr int ad_SentinelCheckAttack = 10285;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

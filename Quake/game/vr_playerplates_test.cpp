@@ -18,35 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int flags = 76;
-constexpr int invincible_finished = 477;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_PPT_To = 4199;
-constexpr int VR_PPT_Client = 4200;
-constexpr int VR_PPT_Set = 4201;
-constexpr int VR_PPT_CleanDebris = 4202;
-constexpr int VR_PPT_Hit = 4203;
-constexpr int VR_PPT_Counts = 4204;
-constexpr int VR_PPT_Hits = 4205;
-constexpr int VR_PPT_Absorb = 4206;
-constexpr int VR_PPT_Pick = 4207;
-constexpr int VR_PPT_Crooked = 4209;
-constexpr int VR_PPT_Shots = 4210;
-constexpr int VR_PPT_LookClean = 4211;
-constexpr int VR_PPT_Halves = 4212;
-constexpr int VR_PPT_LookWearer = 4213;
-constexpr int VR_PPT_Look = 4214;
-constexpr int VR_PPT_Live = 4215;
-constexpr int VR_PP_TestFrame = 4216;
-constexpr int VR_Test_Check = 543;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

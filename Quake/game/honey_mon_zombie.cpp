@@ -12,17 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int zombie_start2 = 8401;
-constexpr int zombie_stand1 = 6252;
-constexpr int zombie_walk1 = 6274;
-constexpr int zombie_run1 = 6293;
-constexpr int zombie_missile = 6352;
-constexpr int zombie_die = 6456;
-constexpr int zombie_pain = 6458;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

@@ -10,16 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_finish_particle = 10024;
-constexpr int ad_fetch_particle = 10025;
-constexpr int ad_generate_particlechain = 10026;
-constexpr int ad_setup_particlechain = 10027;
-constexpr int ad_extend_particlechain = 10028;
-constexpr int ad_setup_particleprecache = 10029;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

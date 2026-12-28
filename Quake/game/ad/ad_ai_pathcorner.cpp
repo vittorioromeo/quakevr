@@ -12,30 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles = 19;
-constexpr int targetname = 91;
-constexpr int spawnflags = 89;
-constexpr int target = 90;
-constexpr int ad_target2 = 3220;
-constexpr int ad_corner_pause = 3308;
-constexpr int ad_corner_switch = 3307;
-constexpr int speed = 470;
-constexpr int lip = 528;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_path_corner_spawnarrow = 10115;
-constexpr int ad_path_corner_updatearrow = 10116;
-constexpr int ad_path_corner_setuparrow = 10117;
-constexpr int ad_path_corner_setuptargets = 10118;
-constexpr int ad_path_corner_use = 10119;
-constexpr int ad_path_corner_stop = 10120;
-constexpr int ad_path_corner_touch = 10121;
-constexpr int ad_path_corner = 10122;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

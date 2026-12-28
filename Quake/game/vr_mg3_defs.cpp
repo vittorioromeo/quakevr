@@ -12,34 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_Campaign = 1901;
-constexpr int MG3_UpgradeMask = 1902;
-constexpr int MG3_SetUpgradeMask = 1903;
-constexpr int MG3_BloodyBits = 1904;
-constexpr int MG3_SetBloodyBits = 1905;
-constexpr int MG3_EncodeParms = 1906;
-constexpr int MG3_DecodeParms = 1907;
-constexpr int MG3_BitCount = 1908;
-constexpr int MG3_Capacity = 1909;
-constexpr int MG3_RuneCount = 1910;
-constexpr int MG3_RuneRemoved = 1911;
-constexpr int MG3_BloodyNightmare = 1912;
-constexpr int MG3_BloodyNightmareDamage = 1913;
-constexpr int MG3_DamageFilter = 1914;
-constexpr int MG3_BNKeeps = 1915;
-constexpr int MG3_BNHas = 1916;
-constexpr int MG3_BNPutBack = 1917;
-constexpr int MG3_BloodyNightmareStrip = 1918;
-constexpr int MG3_BloodyNightmareLevel = 1919;
-constexpr int MG3_Frame = 1920;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

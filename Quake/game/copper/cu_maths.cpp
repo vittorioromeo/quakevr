@@ -9,43 +9,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_Vector = 21737;
-constexpr int cu_vdist = 21738;
-constexpr int cu_hdist = 21739;
-constexpr int cu_vlensqr = 21740;
-constexpr int cu_SinCos = 21741;
-constexpr int cu_tan = 21744;
-constexpr int cu_atan2 = 21745;
-constexpr int cu_CrossProduct = 21746;
-constexpr int cu_lerp = 21748;
-constexpr int cu_lerpVector = 21749;
-constexpr int cu_lerpHermite = 21750;
-constexpr int cu_lerpVectorHermite = 21751;
-constexpr int cu_bez = 21754;
-constexpr int cu_bez_lenApprox = 21755;
-constexpr int cu_rotateVectorAround = 21756;
-constexpr int cu_crandom = 21757;
-constexpr int cu_vabs = 21758;
-constexpr int cu_vec_scale = 21759;
-constexpr int cu_is_angular = 21760;
-constexpr int cu_min = 21761;
-constexpr int cu_max = 21762;
-constexpr int cu_clamp = 21763;
-constexpr int cu_saturate = 21764;
-constexpr int cu_xor = 21765;
-constexpr int cu_not = 21766;
-constexpr int cu_cycle = 21767;
-constexpr int cu_BallisticTheta = 21768;
-constexpr int cu_ipow = 21769;
-constexpr int cu_mod = 21770;
-constexpr int cu_anglemod = 21771;
-constexpr int cu_angledif = 21772;
-constexpr int cu_sqrt = 21773;
-constexpr int cu_reflect = 21774;
-} // namespace fnum
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace

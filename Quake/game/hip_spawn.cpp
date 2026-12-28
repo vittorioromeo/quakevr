@@ -12,19 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int spawn_think = 7091;
-constexpr int spawn_use = 7092;
-constexpr int func_spawn = 7093;
-constexpr int func_spawn_small = 7094;
-constexpr int monster_demon1 = 5010;
-constexpr int monster_dog = 5109;
-constexpr int monster_ogre = 5753;
-constexpr int monster_shambler = 5987;
-constexpr int monster_zombie = 6484;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

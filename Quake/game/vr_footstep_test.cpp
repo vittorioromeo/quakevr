@@ -20,21 +20,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_FST_Way = 21245;
-constexpr int VR_FST_Spawn = 21246;
-constexpr int VR_FST_Class = 21247;
-constexpr int VR_FST_At = 21248;
-constexpr int VR_FST_Next = 21249;
-constexpr int VR_Footstep_TestFrame = 21250;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
@@ -324,10 +309,6 @@ void VR_Footstep_TestFrame ()
 
 namespace // (the tests' fnum and FnFrame above are inside QVR_TESTS: the stubs' own, the same numbers)
 {
-namespace fnum
-{
-constexpr int VR_Footstep_TestFrame = 21250;
-} // namespace fnum
 using game::FnFrame;
 } // namespace
 

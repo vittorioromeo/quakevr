@@ -10,18 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_display_tethersystem = 10111;
-constexpr int ad_setup_tethersystem = 10112;
-constexpr int ad_check_tethersystem = 10113;
-constexpr int ad_check_tethertimer = 10114;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

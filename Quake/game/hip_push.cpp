@@ -9,12 +9,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int push_use = 7046;
-constexpr int func_pushable = 7047;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

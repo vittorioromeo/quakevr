@@ -28,25 +28,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Test_Begin = 540;
-constexpr int VR_Test_BeginFlags = 541;
-constexpr int VR_Test_Print = 542;
-constexpr int VR_Test_Check = 543;
-constexpr int VR_Test_Count = 544;
-constexpr int VR_Test_Verdict = 545;
-constexpr int VR_Test_VerdictPart = 546;
-constexpr int VR_Test_Nest = 547;
-constexpr int VR_Test_Unnest = 548;
-constexpr int VR_Test_Spawn = 549;
-constexpr int VR_TestsFrame = 550;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

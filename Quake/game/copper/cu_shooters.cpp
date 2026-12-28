@@ -12,30 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int cu_nextmovesound = 4306;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_spikeshooter_fire = 22633;
-constexpr int cu_shooter_proxy_think = 22634;
-constexpr int cu_shooter_once_think = 22635;
-constexpr int cu_shooter_think = 22636;
-constexpr int cu_spikeshooter_use = 22637;
-constexpr int cu_shooter_use = 22638;
-constexpr int cu_trap_spikeshooter = 22639;
-constexpr int cu_trap_shooter = 22640;
-constexpr int cu_trap_lightning_effect = 22641;
-constexpr int cu_trap_lightning_fire = 22642;
-constexpr int cu_trap_lightning_proxy = 22643;
-constexpr int cu_trap_lightning_use = 22644;
-constexpr int cu_trap_lightning = 22645;
-constexpr int cu_OgreGrenadeExplode = 22775;
-constexpr int cu_OgreGrenadeTouch = 22776;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

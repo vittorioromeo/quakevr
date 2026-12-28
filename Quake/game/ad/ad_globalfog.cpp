@@ -11,29 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ad_fog_currcol = 3163;
-constexpr int ad_fog_diffcol = 3169;
-constexpr int ad_fog_diffcol_y = 3170;
-constexpr int ad_fog_diffcol_z = 3171;
-constexpr int ad_fog_currcol_y = 3164;
-constexpr int ad_fog_currcol_z = 3165;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_lftos = 9833;
-constexpr int ad_fog_check_range = 9834;
-constexpr int ad_change_fog = 9835;
-constexpr int ad_fog_controller_think = 9836;
-constexpr int ad_fade_fog = 9837;
-constexpr int ad_setup_fog_controller = 9838;
-constexpr int ad_change_skyfog = 9839;
-constexpr int ad_skyfog_controller_think = 9840;
-constexpr int ad_fade_skyfog = 9841;
-constexpr int ad_setup_skyfog_controller = 9842;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

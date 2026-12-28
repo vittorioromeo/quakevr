@@ -4,18 +4,10 @@
 #include "decls/base.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "gview/builtins.h"
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ragdolltug = 156;
-constexpr int ragdollgrabreach = 157;
-constexpr int ragdollthrow = 158;
-constexpr int ragdollaim = 168;
-constexpr int ragdollpace = 171;
-} // namespace fnum
 namespace bi = game::bi;
 using game::Ent;
 } // namespace

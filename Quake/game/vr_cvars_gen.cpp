@@ -10,11 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_CVars_InitGenerated = 336;
-} // namespace fnum
 
 // VR_CVars_InitGenerated's handles in the order it makes them. A table and a loop instead of 2333 unrolled calls
 // (BUILD_SPEED.md, "The heaviest TUs' backend"). A new handle: a row here.

@@ -10,13 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG_misc_rope_spawn_models = 1771;
-constexpr int MG_misc_rope_tick = 1772;
-constexpr int misc_rope = 1773;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

@@ -9,23 +9,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int classname = 28;
-constexpr int tip_targetname = 654;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Tip_FollowTarget = 2294;
-constexpr int VR_Tip_Retry = 2295;
-constexpr int VR_Tip_Flags = 2296;
-constexpr int VR_Tip_Use = 2297;
-constexpr int VR_Tips_Grabbed = 2298;
-constexpr int VR_Tips_Reapply = 2299;
-constexpr int func_vr_tip = 2300;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

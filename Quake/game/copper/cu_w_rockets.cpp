@@ -12,23 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int cu_type = 4339;
-constexpr int punchangle_x = 25;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_T_GibDownedZombies = 22101;
-constexpr int cu_T_ExplosiveTouch = 22102;
-constexpr int cu_T_MissileExplode = 22103;
-constexpr int cu_T_MissileTouch = 22104;
-constexpr int cu_W_FireRocket = 22105;
-constexpr int cu_GrenadeExplode = 22106;
-constexpr int cu_GrenadeTouch = 22107;
-constexpr int cu_W_FireGrenade = 22108;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

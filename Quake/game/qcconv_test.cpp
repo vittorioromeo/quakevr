@@ -11,20 +11,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int qcconv_bench_id = 1521;
-constexpr int qcconv_bench_empty = 1522;
-constexpr int qcconv_bench_builtin = 1523;
-constexpr int qcconv_bench_vbuiltin = 1524;
-constexpr int qcconv_bench_qccall = 1525;
-constexpr int qcconv_bench_field = 1526;
-constexpr int qcconv_bench_add2 = 1527;
-constexpr int qcconv_bench_add3 = 1528;
-constexpr int qcconv_fuse_check = 1529;
-constexpr int qcconv_bench_keep = 1530;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

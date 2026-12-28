@@ -16,50 +16,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int targetname = 91;
-constexpr int delay = 512;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG_TriggerGuard = 1784;
-constexpr int MG_MessageAll = 1785;
-constexpr int MG_PrintAll = 1786;
-constexpr int MG_CountTargets = 1787;
-constexpr int MG_CounterMessage = 1788;
-constexpr int MG_counter_use = 1789;
-constexpr int MG_counter_timed_think = 1790;
-constexpr int MG_counter_timed_use = 1791;
-constexpr int trigger_counter_timed = 1792;
-constexpr int MG_repeater_think = 1793;
-constexpr int MG_repeater_use = 1794;
-constexpr int trigger_repeater = 1795;
-constexpr int MG_changetarget_use = 1796;
-constexpr int trigger_changetarget = 1797;
-constexpr int MG_cleanup_corpses_use = 1798;
-constexpr int trigger_cleanup_corpses = 1799;
-constexpr int MG_T_Shake = 1800;
-constexpr int MG_screenshake_use = 1801;
-constexpr int trigger_screenshake = 1802;
-constexpr int MG_trigger_sound_play = 1803;
-constexpr int trigger_sound = 1804;
-constexpr int MG_NextLightningTarget = 1805;
-constexpr int MG_play_lightning = 1806;
-constexpr int trigger_lightning = 1807;
-constexpr int MG_SUB_FadeTargets = 1808;
-constexpr int MG_spawn_fade_manager = 1809;
-constexpr int trigger_fade = 1810;
-constexpr int MG_SUB_FreezeTargets = 1813;
-constexpr int trigger_freeze = 1814;
-constexpr int MG_ButtonCanTouch = 1815;
-constexpr int MG_ButtonInit = 1816;
-constexpr int MG_trigger_explosion_activate = 1817;
-constexpr int MG_trigger_explosion_use = 1818;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

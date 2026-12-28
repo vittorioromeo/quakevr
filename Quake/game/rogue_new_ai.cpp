@@ -9,22 +9,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int avelocity_x = 22;
-constexpr int avelocity_y = 23;
-constexpr int avelocity_z = 24;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ai_orbit = 7924;
-constexpr int ai_track = 7925;
-constexpr int AccelerateGib = 7926;
-constexpr int ViolentDeath = 7927;
-constexpr int StartGib = 7928;
-constexpr int SUB_Remove = 881;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

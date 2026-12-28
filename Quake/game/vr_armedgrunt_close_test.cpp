@@ -17,25 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity = 16;
-constexpr int angles_y = 20;
-constexpr int velocity_y = 17;
-constexpr int v_angle_y = 71;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGCT_Share = 21119;
-constexpr int VR_AGCT_Speed = 21120;
-constexpr int VR_AGCT_Name = 21121;
-constexpr int VR_AGCT_Point = 21122;
-constexpr int VR_AGCT_Grab = 21123;
-constexpr int VR_AGCT_Lying = 21124;
-constexpr int VR_AGCT_Frame = 21125;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

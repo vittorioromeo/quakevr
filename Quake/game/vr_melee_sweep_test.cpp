@@ -18,60 +18,11 @@
 
 namespace
 {
-namespace g
-{
-constexpr int mh_pp = 6507;
-constexpr int mh_cp = 6534;
-} // namespace g
 namespace fld
 {
-constexpr int mh_n = 1183;
-constexpr int mh_pgrip = 1268;
-constexpr int mh_grip = 1265;
-constexpr int mh_far = 1271;
-constexpr int mh_hd_pg = 1244;
-constexpr int mh_hd_pf = 1247;
-constexpr int mh_hd_py = 1250;
-constexpr int mh_hd_cg = 1253;
-constexpr int mh_hd_cf = 1256;
-constexpr int mh_hd_cy = 1259;
-constexpr int classname = 28;
 constexpr int mh_pp = 1184;
 constexpr int mh_cp = 1211;
-constexpr int mh_near = 1262;
-constexpr int mh_vgrip = 1289;
-constexpr int mh_vfar = 1292;
-constexpr int mh_vnear = 1286;
-constexpr int mh_vgrip_last = 1298;
-constexpr int mh_vfar_last = 1301;
-constexpr int mh_vnear_last = 1295;
-constexpr int mh_dt = 1180;
-constexpr int mh_c_ent = 1365;
-constexpr int mh_c_pos = 1366;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_MSWT_Probe = 4607;
-constexpr int VR_MSWT_Case = 4608;
-constexpr int VR_Melee_SweepTest = 4609;
-constexpr int VR_MSWT_LineProbe = 4610;
-constexpr int VR_Melee_BladeShapeTest = 4611;
-constexpr int VR_MSWT_FistProbe = 4612;
-constexpr int VR_Melee_FistLineTest = 4613;
-constexpr int VR_MMT_Start = 4615;
-constexpr int VR_MMT_Report = 4616;
-constexpr int VR_MMT_Two = 4618;
-constexpr int VR_Melee_MultiTest = 4620;
-constexpr int VR_MSWT_EndsProbe = 4621;
-constexpr int VR_Melee_LineEndsTest = 4622;
-constexpr int VR_B1_Pick = 4623;
-constexpr int VR_B1_Give = 4624;
-constexpr int VR_B1_DecapShapeNo = 4625;
-constexpr int VR_B1_Check = 4626;
-constexpr int VR_B1_Frame = 4627;
-constexpr int VR_Melee_SweepTestFrame = 4628;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

@@ -14,24 +14,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int mh_cp = 6534;
-constexpr int mh_pp = 6507;
-} // namespace g
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Clash_MatOf = 20259;
-constexpr int VR_Clash_MatOfWid = 20260;
-constexpr int VR_Clash_MatName = 20261;
-constexpr int VR_Clash_Row = 20262;
-constexpr int VR_Clash_Fx = 20263;
-constexpr int VR_Clash_On = 20264;
-constexpr int VR_Clash_Radius = 20265;
-constexpr int VR_Clash_Lines = 20266;
-constexpr int VR_Clash_Frame = 20267;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

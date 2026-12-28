@@ -10,46 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int volume = 540;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_ambient_sound_setup = 11430;
-constexpr int ad_ambient_custom_loop = 11431;
-constexpr int ad_ambient_comp_hum = 11432;
-constexpr int ad_ambient_drip = 11433;
-constexpr int ad_ambient_drone = 11434;
-constexpr int ad_ambient_flouro_buzz = 11435;
-constexpr int ad_ambient_light_buzz = 11436;
-constexpr int ad_ambient_hum1 = 11437;
-constexpr int ad_ambient_suck_wind = 11438;
-constexpr int ad_ambient_swamp1 = 11439;
-constexpr int ad_ambient_swamp2 = 11440;
-constexpr int ad_ambient_thunder = 11441;
-constexpr int ad_ambient_generalpurpose = 11442;
-constexpr int ad_ambient_lavagurg = 11443;
-constexpr int ad_ambient_hevifals = 11444;
-constexpr int ad_ambient_bublfals = 11445;
-constexpr int ad_ambient_custom_stop = 11446;
-constexpr int ad_ambient_custom_play = 11447;
-constexpr int ad_ambient_custom_use = 11448;
-constexpr int ad_ambient_custom_on = 11449;
-constexpr int ad_ambient_custom_off = 11450;
-constexpr int ad_ambient_custom_disable = 11451;
-constexpr int ad_ambient_custom_sound = 11452;
-constexpr int ad_play_sound_triggered = 11453;
-constexpr int ad_ambient_custom_water = 11454;
-constexpr int ad_ambient_custom_rain = 11455;
-constexpr int ad_ambient_custom_rumble = 11456;
-constexpr int ad_ambient_custom_wind = 11457;
-constexpr int ad_ambient_custom_wood = 11458;
-constexpr int ad_ambient_custom_chime = 11459;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

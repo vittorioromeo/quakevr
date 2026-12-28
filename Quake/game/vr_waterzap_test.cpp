@@ -15,20 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_WZ_WaterAt = 4021;
-constexpr int VR_WZ_Stretch = 4022;
-constexpr int VR_WZ_Dir = 4023;
-constexpr int VR_WZ_FindWater = 4024;
-constexpr int VR_WZ_Pitch = 4025;
-constexpr int VR_WaterZap_TestFrame = 4026;
-} // namespace fnum
 // Mjolnir's blow in the mock headset: the hand drawn back, then driven forward into the knight as an arm does it, the
 // hammer upright, its head leading (vr_mock_swing's quick wave round the shoulder comes too short a way for a blow:
 // VR_Melee_CameFar, VR_Melee_WristMoved).

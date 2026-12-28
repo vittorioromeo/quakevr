@@ -20,51 +20,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int flags = 76;
-constexpr int holsterweapon3 = 144;
-constexpr int holsterweaponflags3 = 156;
-constexpr int holsterweaponinst3 = 134;
-constexpr int holsterweaponmodel3 = 150;
-constexpr int holsterweapon5 = 146;
-constexpr int holsterweaponflags5 = 158;
-constexpr int holsterweaponinst5 = 136;
-constexpr int holsterweaponmodel5 = 152;
-constexpr int wi_clip = 138;
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-constexpr int velocity = 16;
-constexpr int ammo_nails = 55;
-constexpr int velocity_y = 17;
-constexpr int offhandpos = 242;
-constexpr int vrbits0 = 343;
-constexpr int vr_mag_pull = 1852;
-constexpr int vr_mag_pull_apart0 = 1854;
-constexpr int enemy = 75;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_NPT_ScreenRides = 21627;
-constexpr int VR_NPT_Freeze = 21628;
-constexpr int VR_NPT_End = 21629;
-constexpr int VR_NPT_Next = 21630;
-constexpr int VR_NPT_EmptyShow = 21631;
-constexpr int VR_NPT_Trigger = 21632;
-constexpr int VR_NPT_Target = 21633;
-constexpr int VR_NPT_Grunt = 21634;
-constexpr int VR_NPT_NailAt = 21635;
-constexpr int VR_NPT_Spikes = 21636;
-constexpr int VR_NPA_Pose = 21637;
-constexpr int VR_NPA_End = 21638;
-constexpr int VR_NPA_Frame = 21639;
-constexpr int VR_NPH_Wid = 21640;
-constexpr int VR_NPH_Count = 21641;
-constexpr int VR_NPH_End = 21642;
-constexpr int VR_NPH_Frame = 21643;
-constexpr int VR_NailPistol_SpikeTouch = 3582;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

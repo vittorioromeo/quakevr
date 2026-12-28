@@ -10,22 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int spawnflags = 89;
-constexpr int solid = 9;
-constexpr int count = 527;
-constexpr int use = 43;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG_misc_model_think_loop = 1766;
-constexpr int MG_misc_model_use_loop = 1767;
-constexpr int MG_misc_model_think_once = 1768;
-constexpr int MG_misc_model_use_once = 1769;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

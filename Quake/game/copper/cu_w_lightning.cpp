@@ -12,19 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int cu_customflags = 4335;
-constexpr int velocity_z = 18;
-constexpr int punchangle_x = 25;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_W_ChainLightning = 22092;
-constexpr int cu_LightningBeam = 22093;
-constexpr int cu_W_FireLightning = 22094;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

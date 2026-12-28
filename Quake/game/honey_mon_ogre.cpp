@@ -16,23 +16,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ogre_start = 8390;
-constexpr int VR_IsHoneyMarksman = 8391;
-constexpr int monster_ogre_marksman = 8392;
-constexpr int ogre_crown_update = 8393;
-constexpr int ogre_spawncrown = 8394;
-constexpr int ogre_crown_die = 8395;
-constexpr int ogre_stand1 = 5610;
-constexpr int ogre_walk1 = 5619;
-constexpr int ogre_run1 = 5635;
-constexpr int ogre_nail1 = 5671;
-constexpr int ogre_pain = 5723;
-constexpr int ogre_die = 5749;
-constexpr int ogre_melee = 5750;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

@@ -12,58 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int nextthink = 46;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_invsword_sword_sound = 16549;
-constexpr int ad_invsword_stand1 = 16550;
-constexpr int ad_invsword_stand = 16551;
-constexpr int ad_invsword_runframe = 16552;
-constexpr int ad_invsword_walk = 16553;
-constexpr int ad_invsword_run = 16554;
-constexpr int ad_invsword_atk1 = 16555;
-constexpr int ad_invsword_atk2 = 16556;
-constexpr int ad_invsword_atk3 = 16557;
-constexpr int ad_invsword_atk4 = 16558;
-constexpr int ad_invsword_atk5 = 16559;
-constexpr int ad_invsword_atk6 = 16560;
-constexpr int ad_invsword_atk7 = 16561;
-constexpr int ad_invsword_atk8 = 16562;
-constexpr int ad_invsword_atk9 = 16563;
-constexpr int ad_invsword_atk10 = 16564;
-constexpr int ad_invsword_pain1 = 16565;
-constexpr int ad_invsword_pain2 = 16566;
-constexpr int ad_invsword_pain3 = 16567;
-constexpr int ad_invsword_pain4 = 16568;
-constexpr int ad_invsword_pain = 16569;
-constexpr int ad_invsword_die1 = 16570;
-constexpr int ad_invsword_die2 = 16571;
-constexpr int ad_invsword_die3 = 16572;
-constexpr int ad_invsword_die4 = 16573;
-constexpr int ad_invsword_die5 = 16574;
-constexpr int ad_invsword_die6 = 16575;
-constexpr int ad_invsword_die7 = 16576;
-constexpr int ad_invsword_die8 = 16577;
-constexpr int ad_invsword_die9 = 16578;
-constexpr int ad_invsword_die10 = 16579;
-constexpr int ad_invsword_dieb1 = 16580;
-constexpr int ad_invsword_dieb2 = 16581;
-constexpr int ad_invsword_dieb3 = 16582;
-constexpr int ad_invsword_dieb4 = 16583;
-constexpr int ad_invsword_dieb5 = 16584;
-constexpr int ad_invsword_dieb6 = 16585;
-constexpr int ad_invsword_dieb7 = 16586;
-constexpr int ad_invsword_dieb8 = 16587;
-constexpr int ad_invsword_dieb9 = 16588;
-constexpr int ad_invsword_dieb10 = 16589;
-constexpr int ad_invsword_dieb11 = 16590;
-constexpr int ad_invsword_die = 16591;
-constexpr int ad_monster_sword = 16592;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

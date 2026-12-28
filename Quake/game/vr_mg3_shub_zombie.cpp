@@ -11,32 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int info_szombie_spawn = 9269;
-constexpr int MG3_SZombie_Precache = 9270;
-constexpr int MG3_SZombie_Setup = 9271;
-constexpr int MG3_SZombie_Raise = 9272;
-constexpr int monster_szombie = 9273;
-constexpr int breakable_stop = 9274;
-constexpr int breakable_pain = 9275;
-constexpr int func_breakable = 9276;
-constexpr int SUB_Null = 879;
-constexpr int SUB_Remove = 881;
-constexpr int monster_use = 2451;
-constexpr int zombie_stand1 = 6252;
-constexpr int zombie_walk1 = 6274;
-constexpr int zombie_run1 = 6293;
-constexpr int zombie_missile = 6352;
-constexpr int zombie_paine11 = 6436;
-constexpr int zombie_die = 6456;
-constexpr int zombie_pain = 6458;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

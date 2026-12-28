@@ -11,26 +11,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_IsADGun = 580;
-constexpr int VR_ADGun_Available = 581;
-constexpr int VR_ADGun_Key = 582;
-constexpr int VR_ADGun_Value = 583;
-constexpr int VR_ADGun_Name = 584;
-constexpr int VR_ADGun_Model = 585;
-constexpr int VR_ADGun_ClipSize = 586;
-constexpr int VR_SwordKind_DamageMult = 587;
-constexpr int VR_ADMelee_Kind = 588;
-constexpr int VR_ADMelee_Flags = 589;
-constexpr int VR_ADMelee_Flail = 590;
-constexpr int VR_ADMelee_Heavy = 591;
-constexpr int VR_ADMelee_Blunt = 592;
-constexpr int VR_ADMelee_Holsterable = 593;
-constexpr int VR_ADMelee_Model = 594;
-constexpr int VR_ADMelee_Name = 595;
-} // namespace fnum
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace

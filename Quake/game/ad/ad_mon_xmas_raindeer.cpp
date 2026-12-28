@@ -16,65 +16,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_raind_idlefeet1 = 18190;
-constexpr int ad_raind_idlefeet2 = 18191;
-constexpr int ad_raind_idlefeet3 = 18192;
-constexpr int ad_raind_idlefeet4 = 18193;
-constexpr int ad_raind_idlefeet5 = 18194;
-constexpr int ad_raind_idlefeet6 = 18195;
-constexpr int ad_raind_idlefeet7 = 18196;
-constexpr int ad_raind_stand1 = 18197;
-constexpr int ad_raind_stand2 = 18198;
-constexpr int ad_raind_stand3 = 18199;
-constexpr int ad_raind_stand4 = 18200;
-constexpr int ad_raind_stand5 = 18201;
-constexpr int ad_raind_stand6 = 18202;
-constexpr int ad_raind_stand7 = 18203;
-constexpr int ad_raind_stand8 = 18204;
-constexpr int ad_raind_walk1 = 18205;
-constexpr int ad_raind_walk2 = 18206;
-constexpr int ad_raind_walk3 = 18207;
-constexpr int ad_raind_walk4 = 18208;
-constexpr int ad_raind_walk5 = 18209;
-constexpr int ad_raind_walk6 = 18210;
-constexpr int ad_raind_walk7 = 18211;
-constexpr int ad_raind_walk8 = 18212;
-constexpr int ad_raind_run1 = 18213;
-constexpr int ad_raind_run2 = 18214;
-constexpr int ad_raind_run3 = 18215;
-constexpr int ad_raind_run4 = 18216;
-constexpr int ad_raind_run5 = 18217;
-constexpr int ad_raind_run6 = 18218;
-constexpr int ad_raind_run7 = 18219;
-constexpr int ad_raind_run8 = 18220;
-constexpr int ad_raind_melee = 18221;
-constexpr int ad_raind_ram1 = 18222;
-constexpr int ad_raind_ram2 = 18223;
-constexpr int ad_raind_ram3 = 18224;
-constexpr int ad_raind_ram4 = 18225;
-constexpr int ad_raind_attack = 18226;
-constexpr int ad_raind_shoot1 = 18227;
-constexpr int ad_raind_shoot2 = 18228;
-constexpr int ad_raind_shoot3 = 18229;
-constexpr int ad_raind_shoot4 = 18230;
-constexpr int ad_raind_shoot5 = 18231;
-constexpr int ad_raind_shoot6 = 18232;
-constexpr int ad_raind_shoot7 = 18233;
-constexpr int ad_raind_shoot8 = 18234;
-constexpr int ad_raind_pain1 = 18235;
-constexpr int ad_raind_pain2 = 18236;
-constexpr int ad_raind_pain3 = 18237;
-constexpr int ad_raind_pain4 = 18238;
-constexpr int ad_raind_pain = 18239;
-constexpr int ad_raind_explode = 18240;
-constexpr int ad_raind_die = 18241;
-constexpr int ad_raind_deadbody = 18242;
-constexpr int ad_monster_xmas_raindeer = 18243;
-constexpr int ad_RaindeerCheckAttack = 10269;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

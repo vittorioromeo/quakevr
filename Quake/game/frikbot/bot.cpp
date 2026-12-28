@@ -12,45 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int bot_map_load = 9435;
-constexpr int stuffcmd = 9452;
-constexpr int setspawnparms = 9453;
-constexpr int sprint = 9454;
-constexpr int centerprint = 9455;
-constexpr int aim = 9456;
-constexpr int bot_heard = 9457;
-constexpr int sound = 9458;
-constexpr int sound_pitch = 9459;
-constexpr int botcam = 9468;
-constexpr int botcam_u = 9469;
-constexpr int ClientFixRankings = 9470;
-constexpr int ClientInRankings = 9471;
-constexpr int ClientDisconnected = 9472;
-constexpr int BotPreFrame = 9473;
-constexpr int BotPostFrame = 9474;
-constexpr int BotSay = 9475;
-constexpr int BotSayInit = 9476;
-constexpr int BotSay2 = 9477;
-constexpr int BotSayTeam = 9478;
-constexpr int BotInit = 9479;
-constexpr int UpdateClient = 9480;
-constexpr int ClientBitFlag = 9481;
-constexpr int ClientNextAvailable = 9482;
-constexpr int DeveloperLightning = 9483;
-constexpr int FindAnotherColor = 9484;
-constexpr int GetClientEntity = 9485;
-constexpr int BotConnect = 9486;
-constexpr int BotDisconnect = 9487;
-constexpr int BotInvalidClientNo = 9488;
-constexpr int LoadWaypoint = 9489;
-constexpr int bot_return = 9490;
-constexpr int WaypointWatch = 9491;
-constexpr int BotFrame = 9492;
-constexpr int BotImpulses = 9493;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

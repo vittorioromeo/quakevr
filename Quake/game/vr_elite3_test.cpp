@@ -16,17 +16,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_E3_Spawn = 21064;
-constexpr int VR_E3_Clear = 21065;
-constexpr int VR_E3_Thresholds = 21066;
-constexpr int VR_E3_Watch = 21067;
-constexpr int VR_E3_Begin = 21068;
-constexpr int VR_E3_Over = 21069;
-constexpr int VR_E3_Frame = 21070;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

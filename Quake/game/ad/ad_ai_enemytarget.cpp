@@ -11,26 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int view_ofs_z = 64;
-constexpr int ad_classtype = 3226;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_SUB_takedEnemyTarget = 10091;
-constexpr int ad_SUB_flagsEnemyTarget = 10092;
-constexpr int ad_SUB_angEnemyTarget = 10093;
-constexpr int ad_SUB_healthEnemyTarget = 10094;
-constexpr int ad_SUB_orgEnemyTarget = 10095;
-constexpr int ad_SUB_entEnemyTarget = 10096;
-constexpr int ad_SUB_switchEnemyTarget = 10098;
-constexpr int ad_SUB_removeEnemyTarget = 10099;
-constexpr int ad_SUB_updateEnemyTarget = 10100;
-constexpr int ad_SUB_setupEnemyTarget = 10101;
-constexpr int ad_SUB_Remove = 9731;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

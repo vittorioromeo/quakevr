@@ -4,15 +4,10 @@
 #include "decls/vr.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "gview/vr_scaleutil.h"
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_ScaleUtil_SetScale = 920;
-constexpr int VR_ScaleUtil_GetUniformScaleVector = 921;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 } // namespace

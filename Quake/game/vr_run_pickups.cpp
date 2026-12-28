@@ -13,39 +13,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int VR_WEAPONS_ = 5704;
-constexpr int VR_RPK_ITEMS_ = 13457;
-} // namespace g
-namespace fld
-{
-constexpr int vr_rpk_mask = 2118;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_RPK_Add = 2967;
-constexpr int VR_RPK_WeaponTier = 2968;
-constexpr int VR_RPK_Build = 2969;
-constexpr int VR_RPK_Load = 2970;
-constexpr int VR_RPK_Spawn = 2971;
-constexpr int VR_RPK_RowOf = 2972;
-constexpr int VR_RPK_Unclassified = 2973;
-constexpr int VR_RPK_AmmoBit = 2974;
-constexpr int VR_RPK_HeldMask = 2975;
-constexpr int VR_RPK_Protected = 2976;
-constexpr int VR_RunPickups_ItemSpawned = 2977;
-constexpr int VR_RPK_Roll = 2978;
-constexpr int VR_RPK_Allowed = 2979;
-constexpr int VR_RPK_Candidates = 2980;
-constexpr int VR_RPK_Corner = 2981;
-constexpr int VR_RPK_Make = 2982;
-constexpr int VR_RPK_NearMask = 2983;
-constexpr int VR_RPK_One = 2984;
-constexpr int VR_RunPickups_MapSpawned = 2985;
-constexpr int PlaceItem = 803;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

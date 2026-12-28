@@ -14,26 +14,6 @@ namespace fld
 {
 constexpr int cu_svflags = 4308;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_key_count_silver = 22025;
-constexpr int cu_key_count_gold = 22026;
-constexpr int cu_key_sprint_name = 22027;
-constexpr int cu_key_give_silver = 22028;
-constexpr int cu_key_take_silver = 22029;
-constexpr int cu_key_take_silvers = 22030;
-constexpr int cu_key_give_gold = 22031;
-constexpr int cu_key_take_gold = 22032;
-constexpr int cu_key_take_golds = 22033;
-constexpr int cu_key_touch = 22034;
-constexpr int cu_key_sound = 22035;
-constexpr int cu_key_setsounds = 22036;
-constexpr int cu_item_key1 = 22037;
-constexpr int cu_item_key2 = 22038;
-constexpr int cu_sigil_touch = 22039;
-constexpr int cu_item_sigil = 22040;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

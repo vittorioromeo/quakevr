@@ -16,13 +16,6 @@
 #include "console.h"
 #include <glm/geometric.hpp>
 
-// the functions' numbers (their game_table.cpp lines)
-namespace fnum
-{
-constexpr int ogre_run1 = 5635;
-constexpr int ogre_swing1 = 5643;
-constexpr int ogre_smash1 = 5657;
-} // namespace fnum
 
 #ifdef QVR_TESTS
 

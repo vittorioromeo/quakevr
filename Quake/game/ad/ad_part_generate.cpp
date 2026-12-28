@@ -10,53 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int nextthink = 46;
-constexpr int pos1 = 530;
-constexpr int pos1_y = 531;
-constexpr int pos1_z = 532;
-constexpr int ad_pos3_x = 3075;
-constexpr int ad_pos3_y = 3076;
-constexpr int ad_pos3_z = 3077;
-constexpr int velocity = 16;
-constexpr int classname = 28;
-constexpr int velocity_y = 17;
-constexpr int velocity_z = 18;
-constexpr int origin = 10;
-constexpr int ad_part_vol_z = 3767;
-constexpr int origin_y = 11;
-constexpr int origin_z = 12;
-constexpr int avelocity = 22;
-constexpr int avelocity_y = 23;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_emit_checksource = 10030;
-constexpr int ad_emitdpp_particle = 10031;
-constexpr int ad_emitdpp_fcircle = 10032;
-constexpr int ad_pe_splash1 = 10033;
-constexpr int ad_pe_splash2 = 10034;
-constexpr int ad_pe_splash3 = 10035;
-constexpr int ad_pe_splash4 = 10036;
-constexpr int ad_pe_splash5 = 10037;
-constexpr int ad_pe_splash6 = 10038;
-constexpr int ad_emitepp_weather = 10039;
-constexpr int ad_emit_weather_think = 10040;
-constexpr int ad_emit_weather = 10041;
-constexpr int ad_emit_particle = 10042;
-constexpr int ad_particle_style = 10043;
-constexpr int ad_particle_ring = 10044;
-constexpr int ad_explosion_style = 10045;
-constexpr int ad_particle_implode = 10046;
-constexpr int ad_particle_explode = 10047;
-constexpr int ad_particle_DPsmoke = 10048;
-constexpr int ad_particle_stream = 10049;
-constexpr int ad_particle_debuff = 10050;
-constexpr int ad_particle_dust = 10051;
-constexpr int ad_finish_particle = 10024;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

@@ -16,18 +16,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_LavaMan_Available = 8796;
-constexpr int lavaman_force_death = 8797;
-constexpr int MG3_LavaManDamage = 8798;
-constexpr int MG3_LavaMan_Spawn = 8799;
-constexpr int monster_lava_man_mg3 = 8800;
-constexpr int SUB_Null = 879;
-constexpr int lavaman_death1 = 7527;
-constexpr int lavaman_awake = 7539;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

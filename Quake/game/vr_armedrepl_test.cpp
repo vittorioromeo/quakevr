@@ -21,36 +21,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGRT_CvarName = 21317;
-constexpr int VR_AGRT_Save = 21318;
-constexpr int VR_AGRT_Restore = 21319;
-constexpr int VR_AGRT_Set = 21320;
-constexpr int VR_AGRT_Roll = 21321;
-constexpr int VR_AGRT_Share = 21322;
-constexpr int VR_AGRT_Own = 21323;
-constexpr int VR_AGRT_Make = 21324;
-constexpr int VR_AGRT_Ahead = 21325;
-constexpr int VR_AGRT_Remove = 21326;
-constexpr int VR_AGRT_Stats = 21327;
-constexpr int VR_AGRT_Clear = 21328;
-constexpr int VR_AGRT_Shots = 21329;
-constexpr int VR_AGRT_CountDrops = 21330;
-constexpr int VR_AGRT_Balance = 21331;
-constexpr int VR_AGRT_StepCheck = 21332;
-constexpr int VR_AGRT_OnAxe = 21333;
-constexpr int VR_AGRT_GunAxe = 21334;
-constexpr int VR_AGRT_Census = 21335;
-constexpr int VR_AGRT_Frame = 21336;
-constexpr int VR_AGRT_Begin = 21337;
-constexpr int vr_ag_takestep = 20029;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -16,20 +16,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGCD_Clients = 20982;
-constexpr int VR_AGCD_MapGrunt = 20983;
-constexpr int VR_AGCD_Gap = 20984;
-constexpr int VR_AGCD_Blast = 20985;
-constexpr int VR_AGCD_Frame = 20986;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

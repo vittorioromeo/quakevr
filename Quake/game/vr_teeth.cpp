@@ -16,20 +16,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Teeth_Humanoid = 3503;
-constexpr int VR_Teeth_Mouth = 3504;
-constexpr int VR_Teeth_OnFace = 3505;
-constexpr int VR_Teeth_Knock = 3506;
-constexpr int VR_Teeth_Hard = 3507;
-constexpr int VR_Teeth_Blow = 3508;
-constexpr int VR_GoreSnd_FaceBlow = 3509;
-constexpr int VR_Teeth_CorpseBlow = 3510;
-constexpr int VR_Teeth_Test = 3511;
-constexpr int VR_Tooth_Touch = 3512;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

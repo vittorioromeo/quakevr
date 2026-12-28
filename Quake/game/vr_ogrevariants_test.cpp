@@ -30,11 +30,6 @@
 #include "../vr/cvars/vr_cvars_misc_a.hpp"
 #include "../vr/vr_loadouts.hpp"
 
-// the functions' numbers (their game_table.cpp lines)
-namespace fnum
-{
-constexpr int VR_HUMT_Used = 24738;
-} // namespace fnum
 
 #ifdef QVR_TESTS
 

@@ -11,24 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int dest1 = 505;
-constexpr int dest1_z = 507;
-constexpr int dest1_y = 506;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int particlefield_XZ = 7038;
-constexpr int particlefield_YZ = 7039;
-constexpr int particlefield_XY = 7040;
-constexpr int particlefield_touch = 7041;
-constexpr int func_particlefield = 7042;
-constexpr int blocker_touch = 7043;
-constexpr int blocker_use = 7044;
-constexpr int func_togglewall = 7045;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

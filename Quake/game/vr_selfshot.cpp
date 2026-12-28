@@ -10,20 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_SelfShot_On = 527;
-constexpr int VR_SelfShot_Skip = 528;
-constexpr int VR_SelfShot_Live = 529;
-constexpr int VR_SelfShot_Note = 530;
-constexpr int VR_SelfShot_Segment = 531;
-constexpr int VR_SelfShot_Pellet = 532;
-constexpr int VR_SelfShot_Launched = 533;
-constexpr int VR_SelfShot_MissileStruck = 534;
-constexpr int VR_SelfShot_Head = 535;
-constexpr int VR_SelfShot_Felt = 536;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

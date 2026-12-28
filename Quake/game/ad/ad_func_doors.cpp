@@ -14,49 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int nextthink = 46;
-constexpr int health = 48;
-constexpr int targetname = 91;
-constexpr int message = 99;
-constexpr int classname = 28;
-constexpr int spawnflags = 89;
-constexpr int ad_trigger_field = 3060;
-constexpr int frame = 30;
-constexpr int max_health = 79;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_EntitiesTouching = 11023;
-constexpr int ad_func_door_trigger_touch = 11024;
-constexpr int ad_func_door_spawn_field = 11025;
-constexpr int ad_func_door_angletarget = 11026;
-constexpr int ad_func_door_final_setup = 11027;
-constexpr int ad_func_door_link = 11028;
-constexpr int ad_func_door_hit_bottom = 11029;
-constexpr int ad_func_door_go_down = 11030;
-constexpr int ad_func_door_hit_top = 11031;
-constexpr int ad_func_door_go_up = 11032;
-constexpr int ad_func_door_fire = 11033;
-constexpr int ad_func_door_use = 11034;
-constexpr int ad_func_door_killed = 11035;
-constexpr int ad_func_door_touch = 11036;
-constexpr int ad_func_door_on = 11037;
-constexpr int ad_func_door_off = 11038;
-constexpr int ad_func_door_disable = 11039;
-constexpr int ad_func_door_reset = 11040;
-constexpr int ad_func_door_blocked = 11041;
-constexpr int ad_func_door = 11042;
-constexpr int ad_trigger_doorstate_use = 11043;
-constexpr int ad_trigger_doorstate_delay = 11044;
-constexpr int ad_trigger_doorstate_setup = 11045;
-constexpr int ad_trigger_doorstate = 11046;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_entity_state_use = 9790;
-constexpr int ad_trigger_counter_use = 10935;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

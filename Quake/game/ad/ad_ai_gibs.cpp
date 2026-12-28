@@ -13,36 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int oldorigin = 13;
-constexpr int velocity_x = 16;
-constexpr int velocity_y = 17;
-constexpr int velocity_z = 18;
-constexpr int avelocity = 22;
-constexpr int avelocity_y = 23;
-constexpr int angles_y = 20;
-constexpr int oldorigin_y = 14;
-constexpr int oldorigin_z = 15;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_precache_stonegibs = 10078;
-constexpr int ad_precache_poisongibs = 10079;
-constexpr int ad_precache_bloodgibs = 10080;
-constexpr int ad_check_gibsound = 10081;
-constexpr int ad_DPP_blood_trail = 10082;
-constexpr int ad_DirectionForDamage = 10083;
-constexpr int ad_RemoveGib = 10084;
-constexpr int ad_CheckFloorGib = 10085;
-constexpr int ad_TouchGib = 10086;
-constexpr int ad_ThrowGib = 10087;
-constexpr int ad_monster_ThrowGib = 10088;
-constexpr int ad_monster_check_gib = 10089;
-constexpr int ad_monster_flrbody_gib = 10090;
-constexpr int ad_model_fade = 9780;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

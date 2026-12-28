@@ -15,50 +15,8 @@ namespace
 {
 namespace fld
 {
-constexpr int items = 58;
-constexpr int cu_lifetime_finished = 4342;
-constexpr int classname = 28;
-constexpr int frags = 49;
 constexpr int cu_svflags = 4308;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_SetChangeParms = 22148;
-constexpr int cu_SetNewParms = 22149;
-constexpr int cu_SetCoopParms = 22150;
-constexpr int cu_DecodeLevelParms = 22151;
-constexpr int cu_autosave = 22152;
-constexpr int cu_get_closest_client = 22153;
-constexpr int cu_get_next_client = 22154;
-constexpr int cu_TransferKeys = 22155;
-constexpr int cu_set_respawn_delay = 22156;
-constexpr int cu_clear_respawning_flag_do = 22157;
-constexpr int cu_clear_respawning_flag = 22158;
-constexpr int cu_restart = 22159;
-constexpr int cu_respawn = 22160;
-constexpr int cu_NextCoopStart = 22161;
-constexpr int cu_SelectSpawnPoint = 22162;
-constexpr int cu_PutClientInServer = 22163;
-constexpr int cu_NextLevel = 22164;
-constexpr int cu_IntermissionThink = 22167;
-constexpr int cu_PlayerDeathThink = 22168;
-constexpr int cu_WaterTest = 22170;
-constexpr int cu_ClientObituary = 22175;
-constexpr int cu_info_player_start = 22176;
-constexpr int cu_info_player_start2 = 22177;
-constexpr int cu_info_player_start_test = 22178;
-constexpr int cu_testplayerstart = 22179;
-constexpr int cu_info_player_deathmatch = 22180;
-constexpr int cu_coop_lock = 22181;
-constexpr int cu_coop_enable = 22182;
-constexpr int cu_info_player_coop = 22183;
-constexpr int cu_SUB_Null = 21828;
-constexpr int cu_player_stand1 = 22184;
-constexpr int cu_player_pain = 22248;
-constexpr int cu_PlayerDie = 22254;
-constexpr int cu_execute_changelevel = 22486;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

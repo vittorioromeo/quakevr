@@ -11,46 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int targetname = 91;
-constexpr int cu_strength = 4341;
-constexpr int cu_cnt = 4334;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_info_null = 22606;
-constexpr int cu_info_notnull = 22607;
-constexpr int cu_misc_model_animate = 22608;
-constexpr int cu_misc_model_use = 22609;
-constexpr int cu_misc_model = 22610;
-constexpr int cu_target_heal_setmax = 22611;
-constexpr int cu_target_heal_do = 22612;
-constexpr int cu_target_heal_use = 22613;
-constexpr int cu_target_heal = 22614;
-constexpr int cu_target_kill_remove = 22615;
-constexpr int cu_target_kill_rando = 22616;
-constexpr int cu_target_kill_go = 22617;
-constexpr int cu_target_kill_use = 22618;
-constexpr int cu_target_kill = 22619;
-constexpr int cu_toggle_autosave = 22620;
-constexpr int cu_target_autosave_use = 22621;
-constexpr int cu_target_autosave = 22622;
-constexpr int cu_lavaball_touch = 22623;
-constexpr int cu_lavaball_fly = 22624;
-constexpr int cu_lavaball_toggle = 22625;
-constexpr int cu_lavaball_use = 22626;
-constexpr int cu_lavaball_idle = 22627;
-constexpr int cu_misc_fireball = 22628;
-constexpr int cu_target_multiprint_use = 22629;
-constexpr int cu_target_multiprint = 22630;
-constexpr int cu_viewthing = 22631;
-constexpr int cu_noclass = 22632;
-constexpr int cu_SUB_Null = 21828;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

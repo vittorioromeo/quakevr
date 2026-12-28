@@ -10,20 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int avelocity_x = 22;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG_func_bob_GetPositionForAngle = 1728;
-constexpr int MG_func_bob_blocked = 1729;
-constexpr int MG_func_bob_tick = 1730;
-constexpr int MG_func_bob_think = 1731;
-constexpr int MG_func_bob_use = 1732;
-constexpr int func_bob = 1733;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

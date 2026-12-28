@@ -21,30 +21,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int punchangle_x = 25;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_NailPistol_Precache = 3574;
-constexpr int VR_NailPistol_MagSize = 3575;
-constexpr int VR_NailPistol_SlideBack = 3576;
-constexpr int VR_NailPistol_Rack = 3577;
-constexpr int VR_NailPistol_PropShot = 3578;
-constexpr int VR_NailPistol_PropFrame = 3579;
-constexpr int VR_NailPistol_CycleStep = 3580;
-constexpr int VR_NailPistol_LavaFactor = 3581;
-constexpr int VR_NailPistol_SpikeTouch = 3582;
-constexpr int VR_DegreesBetween = 3583;
-constexpr int W_FireNailPistol = 3584;
-constexpr int VR_NailPistol_Attack = 3585;
-constexpr int VR_NailPistol_Empty = 3586;
-constexpr int VR_NailPistol_HandFrame = 3587;
-constexpr int VR_NailPistol_PlayerFrame = 3588;
-constexpr int weapon_nailpistol = 3589;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -15,52 +15,8 @@ namespace
 {
 namespace fld
 {
-constexpr int flags = 76;
-constexpr int spawnflags = 89;
 constexpr int cu_rmovedir = 4326;
-constexpr int targetname = 91;
-constexpr int target = 90;
-constexpr int cu_target2 = 4275;
-constexpr int cu_target3 = 4276;
-constexpr int cu_target4 = 4277;
-constexpr int ideal_yaw = 85;
-constexpr int origin_z = 12;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_TallyHitpoints = 22318;
-constexpr int cu_monster_spawnsetup_go = 22319;
-constexpr int cu_monster_spawnsetup = 22320;
-constexpr int cu_addmonster = 22321;
-constexpr int cu_monster_check_enemy_activator = 22322;
-constexpr int cu_monster_check_enemy_inheritance = 22323;
-constexpr int cu_find_touching = 22324;
-constexpr int cu_mon_spawner_tryspawn = 22325;
-constexpr int cu_mon_spawner_use = 22326;
-constexpr int cu_monster_kill = 22327;
-constexpr int cu_monster_use = 22328;
-constexpr int cu_monster_alt_use = 22329;
-constexpr int cu_monster_death_use = 22330;
-constexpr int cu_monster_start = 22331;
-constexpr int cu_monster_start_go = 22332;
-constexpr int cu_walkmonster_start_go = 22333;
-constexpr int cu_walkmonster_start = 22334;
-constexpr int cu_flymonster_start_go = 22335;
-constexpr int cu_flymonster_start = 22336;
-constexpr int cu_swimmonster_start_go = 22337;
-constexpr int cu_swimmonster_start = 22338;
-constexpr int cu_nomonster_findtarget = 22339;
-constexpr int cu_nomonster_sleep = 22340;
-constexpr int cu_nomonster_find = 22341;
-constexpr int cu_nomonster_go = 22342;
-constexpr int cu_nomonster = 22343;
-constexpr int cu_SUB_Null = 21828;
-constexpr int cu_SUB_Remove = 21829;
-constexpr int cu_SUB_UseTargetsGo = 21861;
-constexpr int cu_CheckAttack = 21888;
-constexpr int cu_FoundTarget = 21891;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

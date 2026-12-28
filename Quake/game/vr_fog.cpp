@@ -14,26 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int fog_info_entity = 1969;
-constexpr int target = 90;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Fog_Set = 1718;
-constexpr int VR_Fog_InfoEntity = 1719;
-constexpr int VR_Fog_PushFrom = 1720;
-constexpr int info_fog = 1721;
-constexpr int MG_trigger_fog_activate = 1722;
-constexpr int MG_trigger_fog_use = 1723;
-constexpr int trigger_fog = 1724;
-constexpr int MG_trigger_fog_transition_touch_get_tween = 1725;
-constexpr int MG_trigger_fog_transition_touch = 1726;
-constexpr int trigger_fog_transition = 1727;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

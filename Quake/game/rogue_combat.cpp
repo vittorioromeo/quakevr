@@ -11,11 +11,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int T_EELZap = 7127;
-} // namespace fnum
 namespace bi = game::bi;
 } // namespace
 

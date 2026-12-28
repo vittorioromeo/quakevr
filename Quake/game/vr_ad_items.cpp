@@ -20,63 +20,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity_z = 18;
-constexpr int ad_lavashield_finished = 3629;
-constexpr int ad_lavashield_time = 3630;
-constexpr int ad_airtank_sound = 3635;
-constexpr int ad_airtank_level = 3637;
-constexpr int ad_airtank_finished = 3633;
-constexpr int ad_airtank_time = 3634;
-constexpr int ad_blastbelt_finished = 3641;
-constexpr int ad_blastbelt_time = 3642;
-constexpr int ad_jumpboots_finished = 3645;
-constexpr int ad_jumpboots_time = 3646;
-constexpr int ad_sharpshoot_finished = 3654;
-constexpr int ad_sharpshoot_time = 3655;
-constexpr int ad_nailpiercer_finished = 3657;
-constexpr int ad_nailpiercer_time = 3658;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int AD_WorldDefaults = 19490;
-constexpr int VR_AD_WorldOnDemand = 19491;
-constexpr int item_healthvial = 19492;
-constexpr int item_healthgem = 19493;
-constexpr int VR_AD_ArtifactItems = 19494;
-constexpr int AD_SharpSpread = 19495;
-constexpr int AD_NailPierce = 19496;
-constexpr int AD_ArtifactDamage = 19497;
-constexpr int AD_LavaShieldOn = 19498;
-constexpr int AD_LavaShield = 19499;
-constexpr int AD_JumpBoots = 19500;
-constexpr int AD_ArtifactFade = 19501;
-constexpr int AD_HudSeconds = 19502;
-constexpr int AD_Burning = 19503;
-constexpr int AD_HudSoonest = 19504;
-constexpr int AD_HudUpdate = 19505;
-constexpr int AD_ArtifactsTick = 19506;
-constexpr int VR_AD_ButtonEnabled = 19507;
-constexpr int VR_AD_ButtonFire = 19508;
-constexpr int VR_AD_ButtonTouch = 19509;
-constexpr int VR_AD_ButtonSpawned = 19510;
-constexpr int VR_AD_BackpackSetup = 19511;
-constexpr int VR_AD_BackpackRestore = 19512;
-constexpr int AD_SpawnLive_Finish = 19513;
-constexpr int health_touch = 809;
-constexpr int AfterPlacementHealthBox = 853;
-constexpr int backpack_think = 876;
-constexpr int SUB_Remove = 881;
-constexpr int button_handtouch = 2254;
-constexpr int button_wpntouch = 2255;
-constexpr int button_touch_any = 2265;
-constexpr int forcegrabbable_touch = 3016;
-constexpr int ad_item_touch = 10506;
-constexpr int ad_BackpackTouch = 10578;
-constexpr int ad_item_backpack_setup = 10580;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

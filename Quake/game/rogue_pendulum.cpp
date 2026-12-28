@@ -13,45 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity_y = 17;
-constexpr int velocity_x = 16;
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int pend_swing1 = 7965;
-constexpr int pend_swing2 = 7966;
-constexpr int pend_swing3 = 7967;
-constexpr int pend_swing4 = 7968;
-constexpr int pend_swing5 = 7969;
-constexpr int pend_swing6 = 7970;
-constexpr int pend_swing7 = 7971;
-constexpr int pend_swing8 = 7972;
-constexpr int pend_swing9 = 7973;
-constexpr int pend_swing10 = 7974;
-constexpr int pend_swing11 = 7975;
-constexpr int pend_swing12 = 7976;
-constexpr int pend_swing13 = 7977;
-constexpr int pend_swing14 = 7978;
-constexpr int pend_swing15 = 7979;
-constexpr int pend_swing16 = 7980;
-constexpr int pend_swing17 = 7981;
-constexpr int pend_swing18 = 7982;
-constexpr int pend_swing19 = 7983;
-constexpr int pend_swing20 = 7984;
-constexpr int pend_swing21 = 7985;
-constexpr int pend_swing22 = 7986;
-constexpr int pend_swing23 = 7987;
-constexpr int pend_swing24 = 7988;
-constexpr int pend_swing25 = 7989;
-constexpr int pend_swing26 = 7990;
-constexpr int pend_touch = 7991;
-constexpr int pend_use = 7992;
-constexpr int pendulum = 7993;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

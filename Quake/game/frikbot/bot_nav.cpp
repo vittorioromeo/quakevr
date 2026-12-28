@@ -10,21 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int BotNav_StackGoal = 9611;
-constexpr int BotNav_Why = 9612;
-constexpr int BotNav_NoteSeen = 9613;
-constexpr int BotNav_Note = 9614;
-constexpr int BotNav_FoeOk = 9615;
-constexpr int BotNav_Needs = 9616;
-constexpr int BotNav_Stop = 9617;
-constexpr int BotNav_Take = 9618;
-constexpr int BotNav_Look = 9619;
-constexpr int BotNav_Step = 9620;
-constexpr int BotShaft = 9621;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

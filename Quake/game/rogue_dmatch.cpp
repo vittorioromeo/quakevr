@@ -13,22 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int tag_token_respawn = 7128;
-constexpr int tag_token_fall = 7129;
-constexpr int tag_token_drop = 7130;
-constexpr int tag_token_think = 7131;
-constexpr int tag_token_touch = 7132;
-constexpr int dmatch_tag_token = 7133;
-constexpr int dmatch_score = 7134;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

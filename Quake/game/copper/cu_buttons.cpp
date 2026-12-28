@@ -10,40 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int cu_target2 = 4275;
-constexpr int cu_target4 = 4277;
-constexpr int cu_target3 = 4276;
-constexpr int target = 90;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_button_wait = 22386;
-constexpr int cu_button_done = 22387;
-constexpr int cu_button_return = 22388;
-constexpr int cu_button_blocked = 22389;
-constexpr int cu_button_fire = 22390;
-constexpr int cu_button_use = 22391;
-constexpr int cu_button_touch = 22392;
-constexpr int cu_button_done_unlock = 22393;
-constexpr int cu_button_lock = 22394;
-constexpr int cu_button_killed = 22395;
-constexpr int cu_button_force = 22396;
-constexpr int cu_button_sounds = 22397;
-constexpr int cu_func_button = 22398;
-constexpr int cu_func_button_spawn = 22399;
-constexpr int cu_skillbutton_go_up = 22400;
-constexpr int cu_skillbutton_hit_top = 22401;
-constexpr int cu_skillbutton_go_down = 22402;
-constexpr int cu_skillbutton_hit_bottom = 22403;
-constexpr int cu_skillbutton_activate = 22404;
-constexpr int cu_skillbutton_touch = 22405;
-constexpr int cu_skillbutton_use = 22406;
-constexpr int cu_skillbutton_die = 22407;
-constexpr int cu_func_button_skill = 22408;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

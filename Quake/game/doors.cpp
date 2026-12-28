@@ -15,48 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int health = 48;
-constexpr int lefty = 471;
-constexpr int message = 99;
-constexpr int cnt = 519;
-constexpr int targetname = 91;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int door_blocked = 2376;
-constexpr int door_hit_top = 2377;
-constexpr int door_hit_bottom = 2378;
-constexpr int door_go_down = 2379;
-constexpr int door_go_up = 2380;
-constexpr int door_fire = 2381;
-constexpr int door_use = 2382;
-constexpr int door_trigger_touch = 2383;
-constexpr int door_killed = 2384;
-constexpr int door_touch = 2385;
-constexpr int spawn_field = 2386;
-constexpr int EntitiesTouching = 2387;
-constexpr int LinkDoors = 2388;
-constexpr int func_door = 2389;
-constexpr int fd_secret_use = 2390;
-constexpr int fd_secret_use_pain = 2391;
-constexpr int fd_secret_move1 = 2392;
-constexpr int fd_secret_move2 = 2393;
-constexpr int fd_secret_move3 = 2394;
-constexpr int fd_secret_move4 = 2395;
-constexpr int fd_secret_move5 = 2396;
-constexpr int fd_secret_move6 = 2397;
-constexpr int fd_secret_done = 2398;
-constexpr int secret_blocked = 2399;
-constexpr int secret_touch = 2400;
-constexpr int func_door_secret = 2401;
-constexpr int SUB_Null = 879;
-constexpr int SUB_NullPain = 880;
-constexpr int door_temp_trigger_touch = 8371;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

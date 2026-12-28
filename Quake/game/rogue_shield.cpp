@@ -10,13 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int shield_think = 8139;
-constexpr int shield_spawn = 8140;
-constexpr int shield_hit = 8141;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

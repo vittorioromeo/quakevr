@@ -13,25 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int light_lantern = 7932;
-constexpr int light_candle = 7933;
-constexpr int rubble_touch = 7934;
-constexpr int rubble_throw = 7935;
-constexpr int rogue_rubble_use = 7936;
-constexpr int rubble_generator = 7937;
-constexpr int trigEx_die = 7938;
-constexpr int trigger_explosion = 7939;
-constexpr int SUB_Null = 879;
-constexpr int SUB_Remove = 881;
-constexpr int MG_trigger_explosion_use = 1818;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

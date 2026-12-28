@@ -18,59 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int wt_hits = 1953;
-constexpr int angles_x = 19;
-constexpr int angles_z = 21;
-constexpr int nextthink = 46;
-constexpr int classname = 28;
-constexpr int vr_flameprop = 1959;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_WallTorch_IsTorch = 1657;
-constexpr int VR_WallTorch_OnWall = 1658;
-constexpr int VR_WallTorch_SetShootable = 1659;
-constexpr int VR_WallTorch_Head = 1660;
-constexpr int VR_WallTorch_Show = 1661;
-constexpr int VR_WallTorch_Crackle = 1662;
-constexpr int VR_WallTorch_Box = 1663;
-constexpr int VR_WallTorch_Take = 1664;
-constexpr int VR_WallTorch_HitDir = 1665;
-constexpr int VR_WallTorch_MountOff = 1666;
-constexpr int VR_WallTorch_KnockOff = 1667;
-constexpr int VR_WallTorch_Shot = 1668;
-constexpr int VR_WallTorch_GripFresh = 1669;
-constexpr int VR_WallTorch_CanGrip = 1670;
-constexpr int VR_WallTorch_Grip = 1671;
-constexpr int VR_WallTorch_Handtouch = 1672;
-constexpr int VR_WallTorch_StickDist = 1673;
-constexpr int VR_WallTorch_NearHand = 1674;
-constexpr int VR_WallTorch_GrabCandidate = 1675;
-constexpr int VR_WallTorch_HandFrame = 1676;
-constexpr int VR_WallTorch_ForceGrabbable = 1677;
-constexpr int VR_WallTorch_StartDying = 1678;
-constexpr int VR_WallTorch_GoOut = 1679;
-constexpr int VR_WallTorch_Relight = 1680;
-constexpr int VR_FireSpot = 1681;
-constexpr int VR_AD_FireSpot = 1682;
-constexpr int VR_FlameProp_Hot = 1683;
-constexpr int VR_WallTorch_FireAt = 1684;
-constexpr int VR_WallTorch_Think = 1685;
-constexpr int VR_WallTorch_Used = 1686;
-constexpr int VR_WallTorch_Touch = 1687;
-constexpr int VR_FlameProp_Centre = 1688;
-constexpr int VR_FlameProp_Think = 1689;
-constexpr int VR_FlameProp_Touch = 1690;
-constexpr int VR_WallTorch_LiveCrackle = 1691;
-constexpr int VR_FlameProp_Setup = 1692;
-constexpr int VR_WallTorch_Melee = 1693;
-constexpr int VR_WallTorch_Setup = 1694;
-constexpr int VR_Fire_SupportGone = 25223;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

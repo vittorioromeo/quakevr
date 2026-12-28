@@ -13,27 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_STT6_Mid = 2206;
-constexpr int VR_STT6_PlayerX = 2207;
-constexpr int VR_STT6_GruntX = 2208;
-constexpr int VR_STT6_Beside = 2209;
-constexpr int VR_STT6_Name = 2210;
-constexpr int VR_STT6_Stage = 2211;
-constexpr int VR_STT6_FindPlat = 2212;
-constexpr int VR_STT6_Put = 2214;
-constexpr int VR_STT6_Read = 2215;
-constexpr int VR_STT6_Fail = 2216;
-constexpr int VR_STT6_NextLift = 2217;
-constexpr int VR_STT6_Frame = 2218;
-constexpr int VR_STT6_Start = 2219;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

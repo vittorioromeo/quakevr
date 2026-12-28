@@ -18,30 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int attack_finished = 475;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_DCTest_Wid = 19792;
-constexpr int VR_DCTest_Flags = 19793;
-constexpr int VR_DCTest_Name = 19794;
-constexpr int VR_DCTest_Expect = 19795;
-constexpr int VR_DCTest_Last = 19796;
-constexpr int VR_DCTest_Available = 19797;
-constexpr int VR_DCTest_TargetPain = 19798;
-constexpr int VR_DCTest_TargetDie = 19799;
-constexpr int VR_DCTest_ClearShots = 19800;
-constexpr int VR_DCTest_Place = 19801;
-constexpr int VR_DCTest_Fire = 19802;
-constexpr int VR_DCTest_Hit = 19803;
-constexpr int VR_DCTest_Think = 19804;
-constexpr int VR_DCTest_Frame = 19805;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

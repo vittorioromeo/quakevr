@@ -10,24 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity_z = 18;
-constexpr int velocity_x = 16;
-constexpr int velocity_y = 17;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_print_quant = 22041;
-constexpr int cu_BackpackTouch = 22042;
-constexpr int cu_BackpackAutoTouch = 22043;
-constexpr int cu_item_backpack = 22044;
-constexpr int cu_DropBackpack = 22045;
-constexpr int cu_ItemDespawnBlink = 21960;
-constexpr int cu_W_SelectBestWeapon = 22070;
-constexpr int cu_W_SetCurrentAmmo = 22079;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

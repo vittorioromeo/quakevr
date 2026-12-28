@@ -19,50 +19,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int nextthink = 46;
-constexpr int targetname = 91;
-constexpr int attack_state = 473;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int HIP_powerup_touch = 6520;
-constexpr int item_artifact_wetsuit = 6521;
-constexpr int horn_touch = 6522;
-constexpr int item_hornofconjuring = 6523;
-constexpr int item_artifact_empathy_shields = 6524;
-constexpr int weapon_mjolnir = 6525;
-constexpr int weapon_laser_gun = 6526;
-constexpr int weapon_proximity_gun = 6527;
-constexpr int spikemine_Home = 6528;
-constexpr int spikemine_Touch = 6529;
-constexpr int spike_mine_first_think = 6530;
-constexpr int trap_spike_mine = 6531;
-constexpr int SpawnLightningThink = 6532;
-constexpr int trap_lightning_use = 6533;
-constexpr int lightning_think = 6534;
-constexpr int lightning_firstthink = 6535;
-constexpr int trap_lightning_triggered = 6536;
-constexpr int trap_lightning = 6537;
-constexpr int trap_lightning_switched_use = 6538;
-constexpr int trap_lightning_switched = 6539;
-constexpr int trap_tesla_scan = 6540;
-constexpr int TeslaLightningThink = 6541;
-constexpr int SpawnTeslaLightning = 6542;
-constexpr int trap_tesla_think = 6543;
-constexpr int trap_tesla_coil = 6544;
-constexpr int trap_gods_wrath_use = 6545;
-constexpr int trap_gods_wrath = 6546;
-constexpr int trap_gravity_touch = 6547;
-constexpr int trap_gravity_think = 6548;
-constexpr int trap_gravity_well = 6549;
-constexpr int SUB_regen = 792;
-constexpr int SUB_Null = 879;
-constexpr int monster_use = 2451;
-constexpr int s_explode1 = 2849;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -34,66 +34,6 @@ struct ImpactSoundFrame
 	int ents[8] = {};
 };
 qvr::seat::SharedWorld<ImpactSoundFrame, qvr::seat::Replication::Authoritative> impactSounds {"impact sounds"};
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_z = 21;
-constexpr int origin_z = 12;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Crates_Precache = 1562;
-constexpr int VR_Crate_Is = 1563;
-constexpr int VR_CratePiece_Is = 1564;
-constexpr int VR_Prop_Metal = 1565;
-constexpr int VR_Crate_Wooden = 1566;
-constexpr int VR_Hit_Metal = 1567;
-constexpr int VR_Hit_Armoured = 1568;
-constexpr int VR_MaterialOf = 1569;
-constexpr int VR_Material_Fleshy = 1570;
-constexpr int VR_ImpactFx = 1571;
-constexpr int VR_Melee_HitSoundOn = 1572;
-constexpr int VR_Blunt_HitLayer = 1573;
-constexpr int VR_HitBlood = 1574;
-constexpr int VR_HitNonFlesh = 1575;
-constexpr int VR_HitBloodSplash = 1576;
-constexpr int VR_Crate_HidesFrom = 1577;
-constexpr int VR_SolidProp_Impact = 1578;
-constexpr int VR_Crate_SlamFrame = 1579;
-constexpr int VR_Crate_SlamReleased = 1580;
-constexpr int VR_Crate_Impact = 1581;
-constexpr int VR_Crate_Volume = 1582;
-constexpr int VR_Crate_Pain = 1583;
-constexpr int VR_Crate_ShieldShot = 1584;
-constexpr int VR_Crate_MonsterShot = 1585;
-constexpr int VR_Crate_ShotAim = 1586;
-constexpr int VR_CratePiece_Gone = 1587;
-constexpr int VR_CratePiece_Burst = 1588;
-constexpr int VR_CratePiece_BurnAway = 1589;
-constexpr int VR_CratePiece_Damage = 1590;
-constexpr int VR_CratePiece_Die = 1591;
-constexpr int VR_CratePiece_Struck = 1592;
-constexpr int VR_CratePiece_Impact = 1593;
-constexpr int VR_CratePiece_Think = 1594;
-constexpr int VR_CratePiece_Touch = 1595;
-constexpr int VR_CratePiece_Setup = 1596;
-constexpr int VR_CratePiece_MakeRoom = 1597;
-constexpr int VR_Crate_Pieces = 1598;
-constexpr int VR_Crate_Item = 1599;
-constexpr int VR_Crate_Contents = 1600;
-constexpr int VR_Crate_Break = 1601;
-constexpr int VR_Crate_FullHealth = 1602;
-constexpr int VR_Crate_Setup = 1603;
-constexpr int vr_crate = 1604;
-constexpr int vr_barrel = 1605;
-constexpr int VR_Crates_Frame = 1606;
-constexpr int SUB_Null = 879;
-constexpr int SUB_Remove = 881;
-constexpr int MG_func_explode_die = 1777;
-constexpr int barrel_explode = 2417;
-constexpr int forcegrabbable_touch = 3016;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

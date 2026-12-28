@@ -13,34 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_STT4_Hide = 2180;
-constexpr int VR_STT4_Crates = 2181;
-constexpr int VR_STT4_Unhide = 2182;
-constexpr int VR_STT4_ClearAxis = 2183;
-constexpr int VR_STT4_End = 2184;
-constexpr int VR_STT4_Saw = 2185;
-constexpr int VR_STT4_Hidden = 2186;
-constexpr int VR_STT4_Beyond = 2187;
-constexpr int VR_STT4_TrailNav = 2188;
-constexpr int VR_STT4_Floor = 2189;
-constexpr int VR_STT4_Seed = 2190;
-constexpr int VR_STT4_CornerFind = 2191;
-constexpr int VR_STT4_CornerScene = 2192;
-constexpr int VR_STT4_CornerReady = 2193;
-constexpr int VR_STT4_Corner = 2194;
-constexpr int VR_STT4_NoiseTrial = 2195;
-constexpr int VR_STT4_Noises = 2196;
-constexpr int VR_STT4_Frame = 2197;
-constexpr int SUB_Remove = 881;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

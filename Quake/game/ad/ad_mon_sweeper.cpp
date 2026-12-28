@@ -13,46 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int nextthink = 46;
-constexpr int angles = 19;
-constexpr int frame = 30;
-constexpr int ad_walkframe = 3033;
-constexpr int ad_idlebusy = 3502;
-constexpr int velocity = 16;
-constexpr int velocity_z = 18;
-constexpr int velocity_y = 17;
-constexpr int angles_z = 21;
-constexpr int pos1_y = 531;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_sweeper_create_attachment = 18370;
-constexpr int ad_sweeper_finish_attachment = 18371;
-constexpr int ad_sweeper_remove_attachment = 18372;
-constexpr int ad_sweeper_setup_attachment = 18373;
-constexpr int ad_sweeper_update_attachment = 18374;
-constexpr int ad_sweeper_frame = 18375;
-constexpr int ad_sweeper_stand = 18376;
-constexpr int ad_sweeper_walk = 18377;
-constexpr int ad_sweeper_run = 18378;
-constexpr int ad_sweeper_fire = 18379;
-constexpr int ad_sweeper_fire_hazard = 18380;
-constexpr int ad_sweeper_fire_laser = 18381;
-constexpr int ad_sweeper_fire_mine = 18382;
-constexpr int ad_sweeper_pain = 18383;
-constexpr int ad_sweeper_die = 18384;
-constexpr int ad_sweeper_shieldon = 18385;
-constexpr int ad_sweeper_shieldoff = 18386;
-constexpr int ad_sweeper_shield = 18387;
-constexpr int ad_sweeper_wakeup = 18388;
-constexpr int ad_monster_sweeper = 18389;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_SUB_Remove = 9731;
-constexpr int ad_SweeperCheckAttack = 10284;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

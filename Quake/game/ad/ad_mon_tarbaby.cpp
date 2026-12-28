@@ -15,43 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int origin_z = 12;
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_tbaby_standframe = 12712;
-constexpr int ad_tbaby_stand1 = 12713;
-constexpr int ad_tbaby_hang1 = 12714;
-constexpr int ad_tbaby_walkframe = 12715;
-constexpr int ad_tbaby_walk1 = 12716;
-constexpr int ad_tbaby_runframe = 12717;
-constexpr int ad_tbaby_run1 = 12718;
-constexpr int ad_Tar_JumpTouch = 12719;
-constexpr int ad_tbaby_fly1 = 12720;
-constexpr int ad_tbaby_fly2 = 12721;
-constexpr int ad_tbaby_fly3 = 12722;
-constexpr int ad_tbaby_fly4 = 12723;
-constexpr int ad_tbaby_jump1 = 12724;
-constexpr int ad_tbaby_jump2 = 12725;
-constexpr int ad_tbaby_jump3 = 12726;
-constexpr int ad_tbaby_jump4 = 12727;
-constexpr int ad_tbaby_jump5 = 12728;
-constexpr int ad_tbaby_jump6 = 12729;
-constexpr int ad_tbaby_pain = 12730;
-constexpr int ad_tbaby_finished = 12731;
-constexpr int ad_tbaby_explode = 12732;
-constexpr int ad_tbaby_die1 = 12733;
-constexpr int ad_tbaby_finaldeath = 12734;
-constexpr int ad_tbaby_die = 12735;
-constexpr int ad_monster_tarbaby = 12736;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_SpawnCheckAttack = 10305;
-constexpr int ad_monster_start = 10490;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -9,14 +9,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_GameUtil_InTutorialMap = 907;
-constexpr int VR_GameUtil_InStartMap = 908;
-constexpr int VR_GameUtil_InHoneyMap = 909;
-constexpr int VR_GameUtil_EnableHoneyExtensions = 910;
-} // namespace fnum
 namespace bi = game::bi;
 } // namespace
 

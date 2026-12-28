@@ -10,46 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int mod = 8435;
-constexpr int modvec = 8436;
-constexpr int tween_f = 8437;
-constexpr int tween_v = 8438;
-constexpr int tween_f_sq = 8439;
-constexpr int tween_v_sq = 8440;
-constexpr int stuffcmd_digit = 8441;
-constexpr int stuffcmd_int = 8442;
-constexpr int stuffcmd_float = 8443;
-constexpr int dprint_digit = 8444;
-constexpr int dprint_int = 8445;
-constexpr int dprint_float = 8446;
-constexpr int dprint_str_f_str = 8447;
-constexpr int dprint_str_v_str = 8448;
-constexpr int SUB_CalcMoveRotate = 8452;
-constexpr int SUB_CalcMoveRotateTime = 8453;
-constexpr int SUB_CalcMoveRotateDone = 8455;
-constexpr int SUB_CalcMoveSpline = 8456;
-constexpr int SUB_CalcMoveSpline_norotate = 8457;
-constexpr int SUB_CalcMoveSplineTick = 8458;
-constexpr int SUB_CalcMoveSplineTick_norotate = 8459;
-constexpr int SUB_CalcMoveSplineDone = 8460;
-constexpr int SUB_CalcMoveSplineDone_norotate = 8461;
-constexpr int B1 = 8462;
-constexpr int B2 = 8463;
-constexpr int B3 = 8464;
-constexpr int B4 = 8465;
-constexpr int InterpolatePoint = 8466;
-constexpr int InterpolateAngle = 8467;
-constexpr int SUB_DoLater_think = 8468;
-constexpr int SUB_DoLater = 8469;
-constexpr int SUB_DoLaterSelf_think = 8470;
-constexpr int SUB_DoLaterSelf = 8471;
-constexpr int sin_tbl = 8472;
-constexpr int sin_interpolate = 8473;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

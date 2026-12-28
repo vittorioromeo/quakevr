@@ -10,17 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int StopEarthQuake = 7048;
-constexpr int EarthQuakeTime = 7049;
-constexpr int earthquake_prethink = 7050;
-constexpr int earthquake_postthink = 7051;
-constexpr int hip_earthquake_use = 7052;
-constexpr int func_earthquake = 7053;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

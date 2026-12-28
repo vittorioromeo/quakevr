@@ -10,43 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int target = 90;
-constexpr int cu_target2 = 4275;
-constexpr int cu_target3 = 4276;
-constexpr int cu_target4 = 4277;
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_tgtcmp = 21846;
-constexpr int cu_SUB_CopyTargets = 21847;
-constexpr int cu_SUB_AddTarget = 21848;
-constexpr int cu_SUB_MergeTargets = 21849;
-constexpr int cu_DelayThink = 21850;
-constexpr int cu_DelayThinkSilent = 21851;
-constexpr int cu_DelayThinkRandom = 21852;
-constexpr int cu_SUB_UseTargetsDelay = 21853;
-constexpr int cu_SUB_PrintMessage = 21854;
-constexpr int cu_SUB_UseNextTarget = 21855;
-constexpr int cu_SUB_UseEntTargets = 21856;
-constexpr int cu_SUB_UseTargetsAlt = 21857;
-constexpr int cu_SUB_UseTargetsByField = 21858;
-constexpr int cu_SUB_KillTargets = 21859;
-constexpr int cu_SUB_UseCheck = 21860;
-constexpr int cu_SUB_UseTargetsGo = 21861;
-constexpr int cu_SUB_UseTargets = 21862;
-constexpr int cu_SUB_UseTargetsSilent = 21863;
-constexpr int cu_SUB_PlayerizeActivator = 21864;
-constexpr int cu_SUB_UseRandomTarget = 21865;
-constexpr int cu_SUB_CountTargets = 21866;
-constexpr int cu_SUB_VerifyTrigger = 21867;
-constexpr int cu_SUB_VerifyTriggerable = 21868;
-constexpr int cu_SUB_Null = 21828;
-constexpr int cu_SUB_regen = 21959;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

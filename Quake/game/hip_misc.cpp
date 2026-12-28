@@ -13,35 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int play_sound_use = 6550;
-constexpr int PlaySoundThink = 6551;
-constexpr int play_sound_triggered = 6552;
-constexpr int play_sound = 6553;
-constexpr int random_thunder = 6554;
-constexpr int random_thunder_triggered = 6555;
-constexpr int ambient_humming = 6556;
-constexpr int ambient_rushing = 6557;
-constexpr int ambient_running_water = 6558;
-constexpr int ambient_fan_blowing = 6559;
-constexpr int ambient_waterfall = 6560;
-constexpr int ambient_riftpower = 6561;
-constexpr int info_command = 6562;
-constexpr int effect_teleport_use = 6563;
-constexpr int effect_teleport = 6564;
-constexpr int UpdateCamera = 6565;
-constexpr int effect_finale_use = 6566;
-constexpr int effect_finale = 6567;
-constexpr int info_startendtext_use = 6568;
-constexpr int info_startendtext = 6569;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

@@ -14,24 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_CrouchTest_Run = 4436;
-constexpr int VR_CrouchTest_Frame = 4437;
-constexpr int VR_SphitTest_Run = 4438;
-constexpr int VR_SphitTest_RemoveWall = 4439;
-constexpr int VR_SphitTest_Lean = 4440;
-constexpr int VR_SphitTest_Wall = 4441;
-constexpr int VR_SphitDps_End = 4442;
-constexpr int VR_SphitDps_Frame = 4443;
-constexpr int VR_SphitTest_Frame = 4444;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

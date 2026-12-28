@@ -17,25 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int items = 58;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_HolsterAmmo_What = 3197;
-constexpr int VR_HolsterAmmo_Setup = 3198;
-constexpr int VR_HolsterAmmo_SlotOf = 3199;
-constexpr int VR_HolsterAmmo_Expect = 3200;
-constexpr int VR_HolsterAmmo_Test = 3201;
-constexpr int VR_AmmoSwitch_ClearMags = 3202;
-constexpr int VR_AmmoSwitch_OnlyMag = 3203;
-constexpr int VR_AmmoSwitch_CheckMagGun = 3204;
-constexpr int VR_AmmoSwitch_CheckRefused = 3205;
-constexpr int VR_AmmoSwitch_Test = 3206;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

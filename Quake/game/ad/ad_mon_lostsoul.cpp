@@ -15,58 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int skin = 31;
-constexpr int velocity_z = 18;
-constexpr int velocity = 16;
-constexpr int velocity_y = 17;
-constexpr int avelocity_y = 23;
-constexpr int think = 44;
-constexpr int angles_z = 21;
-constexpr int angles_x = 19;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_lost_update = 16620;
-constexpr int ad_lost_flymode = 16621;
-constexpr int ad_lost_stepmode = 16622;
-constexpr int ad_lost_stand1 = 16623;
-constexpr int ad_lost_guard1 = 16624;
-constexpr int ad_lost_walk1 = 16625;
-constexpr int ad_lost_run1 = 16626;
-constexpr int ad_lost_charge_touch = 16627;
-constexpr int ad_lost_charge1 = 16628;
-constexpr int ad_lost_charge2 = 16629;
-constexpr int ad_lost_bite = 16630;
-constexpr int ad_lost_melee2 = 16631;
-constexpr int ad_lost_melee1 = 16632;
-constexpr int ad_lost_growangle = 16633;
-constexpr int ad_lost_grow1 = 16634;
-constexpr int ad_lost_grow2 = 16635;
-constexpr int ad_lost_grow3 = 16636;
-constexpr int ad_lost_grow4 = 16637;
-constexpr int ad_lost_grow5 = 16638;
-constexpr int ad_lost_grow6 = 16639;
-constexpr int ad_lost_grow7 = 16640;
-constexpr int ad_lost_grow8 = 16641;
-constexpr int ad_lost_grow9 = 16642;
-constexpr int ad_lost_grow10 = 16643;
-constexpr int ad_lost_grow = 16644;
-constexpr int ad_lost_inpain = 16645;
-constexpr int ad_lost_pain = 16646;
-constexpr int ad_lost_die1 = 16647;
-constexpr int ad_lost_die2 = 16648;
-constexpr int ad_lost_die = 16649;
-constexpr int ad_monster_lostsoul = 16650;
-constexpr int ad_monster_skullwizminion = 16651;
-constexpr int ad_setup_lostsoul = 16652;
-constexpr int ad_minion_lostsoul = 16653;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_LostCheckAttack = 10282;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

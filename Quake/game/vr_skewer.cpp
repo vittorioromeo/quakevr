@@ -17,55 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles = 19;
-constexpr int classname = 28;
-constexpr int vr_gib = 554; // (1 on every skewered gib: findflags () steps through the gibs by the edict index)
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Skewer_ToBasis = 3783;
-constexpr int VR_Skewer_FromBasis = 3784;
-constexpr int VR_Skewer_Bit = 3785;
-constexpr int VR_Skewer_HasBlade = 3786;
-constexpr int VR_Skewer_Most = 3787;
-constexpr int VR_Skewer_CutBlade = 3788;
-constexpr int VR_Skewer_Radius = 3789;
-constexpr int VR_Skewer_Mass = 3790;
-constexpr int VR_Skewer_Place0 = 3791;
-constexpr int VR_Skewer_Back = 3792;
-constexpr int VR_Skewer_Basis = 3793;
-constexpr int VR_Skewer_Line = 3794;
-constexpr int VR_Skewer_SetAt = 3795;
-constexpr int VR_Skewer_Place = 3796;
-constexpr int VR_Skewer_Clear = 3797;
-constexpr int VR_Skewer_Off = 3798;
-constexpr int VR_Skewer_Take = 3799;
-constexpr int VR_Skewer_Find = 3800;
-constexpr int VR_Skewer_Gripper = 3801;
-constexpr int VR_Skewer_ForGrip = 3802;
-constexpr int VR_Skewer_GripEnd = 3803;
-constexpr int VR_Skewer_Grip = 3804;
-constexpr int VR_Skewer_ThrownBounce = 3805;
-constexpr int VR_Skewer_Impact = 3806;
-constexpr int VR_Skewer_Tally = 3807;
-constexpr int VR_Skewer_Fling = 3808;
-constexpr int VR_Skewer_Think = 3809;
-constexpr int VR_Skewer_FreeSlot = 3810;
-constexpr int VR_Skewer_Thrust = 3811;
-constexpr int VR_Skewer_Through = 3812;
-constexpr int VR_Skewer_Can = 3813;
-constexpr int VR_Skewer_GoesBy = 3814;
-constexpr int VR_Skewer_SweepPasses = 3815;
-constexpr int VR_Skewer_AirTarget = 3816;
-constexpr int VR_Skewer_Blow = 3817;
-constexpr int VR_Skewer_SwingHit = 3818;
-constexpr int VR_Skewer_CutOn = 3819;
-constexpr int VR_Skewer_AllOff = 3820;
-constexpr int SUB_Remove = 881;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

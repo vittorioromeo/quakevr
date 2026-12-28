@@ -16,15 +16,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_SpearHeld = 24506;
-constexpr int VR_PoleWeapon = 24507;
-constexpr int VR_PoleHeld = 24508;
-constexpr int VR_PoleHeadFrom = 24509;
-constexpr int VR_PoleMelee = 24510;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

@@ -17,42 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int targetname = 91;
-constexpr int health = 48;
-constexpr int target = 90;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_CT_Total = 9314;
-constexpr int MG3_CT_Chthon = 9315;
-constexpr int MG3_CT_CountClass = 9316;
-constexpr int MG3_CT_CountWave = 9317;
-constexpr int MG3_CT_W1 = 9318;
-constexpr int MG3_CT_W2 = 9319;
-constexpr int MG3_CT_W3 = 9320;
-constexpr int MG3_CT_Tele = 9321;
-constexpr int MG3_CT_Used = 9322;
-constexpr int MG3_CT_Target = 9323;
-constexpr int MG3_CT_Hit = 9324;
-constexpr int MG3_CT_WaveReport = 9325;
-constexpr int MG3_CT_Report = 9326;
-constexpr int MG3_CT_Ready = 9327;
-constexpr int MG3_CT_Fraction = 9328;
-constexpr int MG3_CT_Zone = 9330;
-constexpr int MG3_CT_AfterFit = 9331;
-constexpr int MG3_CT_FightStep = 9332;
-constexpr int MG3_CT_Spawn = 9333;
-constexpr int MG3_CT_AnywhereStep = 9334;
-constexpr int MG3_CT_MapStep = 9335;
-constexpr int MG3_ChthonTestFrame = 9336;
-constexpr int SUB_Null = 879;
-constexpr int monster_use = 2451;
-constexpr int boss_final_awake = 9060;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

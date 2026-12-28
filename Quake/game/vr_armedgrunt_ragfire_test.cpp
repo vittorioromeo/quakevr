@@ -19,32 +19,6 @@
 namespace
 {
 float buried, longest, handPeak, gunPeak;
-namespace fld
-{
-constexpr int flags = 76;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGRF_Firing = 21204;
-constexpr int VR_AGRF_Count = 21205;
-constexpr int VR_AGRF_C = 21206;
-constexpr int VR_AGRF_Gun = 21207;
-constexpr int VR_AGRF_Pose = 21208;
-constexpr int VR_AGRF_Round = 21209;
-constexpr int VR_AGRF_Wid = 21210;
-constexpr int VR_AGRF_Kind = 21211;
-constexpr int VR_AGRF_Fires = 21212;
-constexpr int VR_AGRF_PoseName = 21213;
-constexpr int VR_AGRF_Name = 21214;
-constexpr int VR_AGRF_Clear = 21215;
-constexpr int VR_AGRF_Add = 21216;
-constexpr int VR_AGRF_Total = 21217;
-constexpr int VR_AGRF_Quantile = 21218;
-constexpr int VR_AGRF_FaceAngle = 21219;
-constexpr int VR_AGRF_Summary = 21220;
-constexpr int VR_AGRF_Frame = 21221;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

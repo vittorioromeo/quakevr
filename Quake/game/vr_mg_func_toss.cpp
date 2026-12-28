@@ -11,25 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int netname = 74;
-constexpr int movedir = 96;
-constexpr int movedir_y = 97;
-constexpr int movedir_z = 98;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG_func_toss_think = 1734;
-constexpr int MG_func_toss_toss = 1735;
-constexpr int MG_func_toss_use = 1736;
-constexpr int MG_func_toss_linkcascade = 1737;
-constexpr int func_toss = 1738;
-constexpr int MG_func_shatter_use = 1739;
-constexpr int func_shatter = 1740;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

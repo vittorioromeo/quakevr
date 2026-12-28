@@ -12,38 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int count = 527;
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_sound_setup = 22662;
-constexpr int cu_ambient_setup = 22663;
-constexpr int cu_ambient_sound = 22664;
-constexpr int cu_ambient_suck_wind = 22665;
-constexpr int cu_ambient_drone = 22666;
-constexpr int cu_ambient_flouro_buzz = 22667;
-constexpr int cu_ambient_drip = 22668;
-constexpr int cu_ambient_comp_hum = 22669;
-constexpr int cu_ambient_thunder = 22670;
-constexpr int cu_ambient_light_buzz = 22671;
-constexpr int cu_ambient_swamp1 = 22672;
-constexpr int cu_ambient_swamp2 = 22673;
-constexpr int cu_sound_delayed = 22674;
-constexpr int cu_target_sound_next = 22675;
-constexpr int cu_target_sound_find = 22676;
-constexpr int cu_target_sound_go = 22677;
-constexpr int cu_target_sound_think = 22678;
-constexpr int cu_target_sound_use = 22679;
-constexpr int cu_target_sound = 22680;
-constexpr int cu_target_music_use = 22681;
-constexpr int cu_target_music = 22682;
-constexpr int cu_noise_think = 22683;
-constexpr int cu_misc_noisemaker = 22684;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

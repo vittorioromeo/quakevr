@@ -10,20 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Highlight_Weapon = 4701;
-constexpr int VR_Highlight_Kill = 4702;
-constexpr int VR_Highlight_Killed = 4703;
-constexpr int VR_Highlight_CorpseGib = 4704;
-constexpr int VR_Highlight_Parry = 4705;
-constexpr int VR_Highlight_Counter = 4706;
-constexpr int VR_Highlight_GrenShot = 4707;
-constexpr int VR_Highlight_Blast = 4708;
-constexpr int VR_Highlight_AxeStick = 4709;
-constexpr int VR_Highlight_SwingFrame = 4710;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

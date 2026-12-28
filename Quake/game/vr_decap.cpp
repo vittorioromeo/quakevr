@@ -23,68 +23,6 @@
 
 namespace
 {
-namespace g
-{
-#ifdef QVR_TESTS
-#endif
-} // namespace g
-namespace qb
-{
-#ifdef QVR_TESTS
-#endif
-} // namespace qb
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Decap_HowName = 3344;
-constexpr int VR_Decap_IsZombie = 3345;
-constexpr int VR_Decap_HeadModel = 3346;
-constexpr int VR_Decap_Allowed = 3347;
-constexpr int VR_Decap_HowOn = 3348;
-constexpr int VR_Decap_IsPop = 3349;
-constexpr int VR_Decap_HeadZone = 3350;
-constexpr int VR_Decap_OnHead = 3351;
-constexpr int VR_Decap_MeleeZone = 3352;
-constexpr int VR_Decap_ZonePoint = 3353;
-constexpr int VR_Decap_OnMeleeHead = 3354;
-constexpr int VR_Decap_Slash = 3355;
-constexpr int VR_Decap_BluntName = 3356;
-constexpr int VR_Decap_BluntClass = 3357;
-constexpr int VR_Decap_BluntHardness = 3358;
-constexpr int VR_Decap_BluntChance = 3359;
-constexpr int VR_Decap_QuadPops = 3360;
-constexpr int VR_Decap_Arm = 3361;
-constexpr int VR_Decap_HeadBlow = 3362;
-constexpr int VR_Decap_Judged = 3363;
-constexpr int VR_Decap_Judge = 3364;
-constexpr int VR_Decap_Damage = 3365;
-constexpr int VR_Decap_After = 3366;
-constexpr int VR_Decap_ThrowHead = 3367;
-constexpr int VR_GoreSnd_Mouthed = 3368;
-constexpr int VR_GoreSnd_Choke = 3369;
-constexpr int VR_GoreSnd_Tear = 3370;
-constexpr int VR_Decap_FountainThink = 3371;
-constexpr int VR_Decap_PopEffects = 3372;
-constexpr int VR_Decap_Effects = 3373;
-constexpr int VR_Decap_Cut = 3374;
-constexpr int VR_Decap_Killed = 3375;
-constexpr int VR_Decap_ZombieDie = 3376;
-constexpr int VR_Decap_HeadCorpseBlow = 3377;
-constexpr int VR_Decap_HeadSaw = 3378;
-constexpr int VR_Decap_HeadThrown = 3379;
-constexpr int VR_Decap_HeadPellet = 3380;
-constexpr int VR_Decap_HeadBlastArm = 3381;
-constexpr int VR_Decap_HeadBoltArm = 3382;
-constexpr int VR_Decap_PopChance = 3383;
-constexpr int VR_Decap_Roll = 3384;
-constexpr int VR_Decap_HeadThrownArm = 3385;
-constexpr int VR_Decap_HeadQuadArm = 3386;
-constexpr int VR_Gore_Print = 3387;
-constexpr int VR_Decap_Sweep = 3388;
-constexpr int VR_Decap_DebugFrame = 3389;
-constexpr int SUB_Null = 879;
-constexpr int HeadThink = 2570;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

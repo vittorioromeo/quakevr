@@ -14,31 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-namespace qb
-{
-#ifdef QVR_TESTS // (VR_Guard_Frame's vr_test_guard)
-#endif
-} // namespace qb
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_HitReact_Pellet = 3874;
-constexpr int VR_Hit_PelletAt = 3875;
-constexpr int VR_HitReact_Scale = 3876;
-constexpr int VR_HitReact_Dist = 3877;
-constexpr int VR_HitReact_Hit = 3878;
-constexpr int VR_HitReact_Slow = 3879;
-constexpr int VR_HitReact_Where = 3880;
-constexpr int VR_Guard_Head = 3881;
-constexpr int VR_Guard_Raise = 3882;
-constexpr int VR_Guard_Aware = 3883;
-constexpr int VR_Guard_Hand = 3884;
-constexpr int VR_Guard_Frame = 3885;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

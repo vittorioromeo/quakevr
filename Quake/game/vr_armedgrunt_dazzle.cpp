@@ -18,31 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AG_DazzleEye = 20161;
-constexpr int VR_AG_DazzleFrom = 20162;
-constexpr int VR_AG_DazzleTick = 20163;
-constexpr int VR_AG_DazzleShare = 20164;
-constexpr int VR_AG_GunTwoHands = 20165;
-constexpr int VR_AG_DazzleAim = 20166;
-constexpr int VR_AG_ShieldDual = 20167;
-constexpr int VR_AG_ShieldingLeft = 20168;
-constexpr int VR_AGP_ShieldAt = 20169;
-constexpr int VR_AG_DazzleTweak = 20170;
-constexpr int VR_AG_DazzleTurn = 20171;
-constexpr int VR_AG_ShieldPole = 20172;
-constexpr int VR_AG_ShieldGunTurn = 20173;
-constexpr int VR_AGP_Shield = 20174;
-constexpr int VR_DazzleStudio_WeaponName = 20175;
-constexpr int VR_DazzleStudio_Bayonet = 20176;
-constexpr int VR_DazzleStudio_Held = 20177;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

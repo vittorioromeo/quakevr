@@ -9,12 +9,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AG_Still = 604;
-constexpr int VR_AG_Freed = 605;
-} // namespace fnum
 namespace bi = game::bi;
 } // namespace
 

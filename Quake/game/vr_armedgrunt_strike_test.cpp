@@ -22,28 +22,11 @@
 
 namespace
 {
-namespace g
-{
-constexpr int mh_pp = 6507;
-constexpr int mh_cp = 6534;
-} // namespace g
 namespace fld
 {
 constexpr int mh_pp = 1184;
 constexpr int mh_cp = 1211;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGST_Name = 21010;
-constexpr int VR_AGST_Hold = 21011;
-constexpr int VR_AGST_Blow = 21012;
-constexpr int VR_AGST_Melee = 21013;
-constexpr int VR_AGST_End = 21014;
-constexpr int VR_AGST_Strike = 21015;
-constexpr int VR_AGST_Frame = 21016;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

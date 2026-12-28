@@ -11,17 +11,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_SUB_Null = 21828;
-constexpr int cu_SUB_Remove = 21829;
-constexpr int cu_SUB_RemoveSoon = 21830;
-constexpr int cu_RemoveTarget = 21831;
-constexpr int cu_SUB_CallAsSelf = 21832;
-constexpr int cu_SUB_ChangeModel = 21833;
-constexpr int cu_SUB_ShouldSpawn = 21834;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

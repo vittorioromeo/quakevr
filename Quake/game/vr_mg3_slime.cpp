@@ -14,29 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_Slime_Explode = 8790;
-constexpr int MG3_Slime_StartCheck = 8791;
-constexpr int MG3_Slime_BlobTouch = 8792;
-constexpr int MG3_Slime_Blob = 8793;
-constexpr int MG3_Slime_Split = 8794;
-constexpr int monster_slime = 8795;
-constexpr int FoundTarget = 629;
-constexpr int SUB_NullPain = 880;
-constexpr int SUB_Remove = 881;
-constexpr int monster_use = 2451;
-constexpr int tbaby_walk1 = 6115;
-constexpr int tbaby_run1 = 6140;
-constexpr int tbaby_jump1 = 6170;
-constexpr int tbaby_die1 = 6176;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

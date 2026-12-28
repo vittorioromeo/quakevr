@@ -13,27 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity_x = 16;
-constexpr int velocity_y = 17;
-constexpr int velocity_z = 18;
-constexpr int avelocity_x = 22;
-constexpr int avelocity_y = 23;
-constexpr int avelocity_z = 24;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int hipRubbleTouch = 7084;
-constexpr int hipThrowRubble = 7085;
-constexpr int hip_rubble_use = 7086;
-constexpr int func_rubble = 7087;
-constexpr int func_rubble1 = 7088;
-constexpr int func_rubble2 = 7089;
-constexpr int func_rubble3 = 7090;
-constexpr int SUB_Remove = 881;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

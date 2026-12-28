@@ -13,28 +13,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int bat_a = 6972;
-constexpr int bat_b = 6996;
-constexpr int bat_va = 7030;
-constexpr int bat_vb = 7054;
-} // namespace g
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Deflect_IsProjectile = 1286;
-constexpr int VR_Deflect_Need = 1287;
-constexpr int VR_Deflect_SwingWhy = 1288;
-constexpr int VR_Deflect_WhyName = 1289;
-constexpr int VR_Deflect_Gravity = 1290;
-constexpr int VR_Deflect_Assist = 1291;
-constexpr int VR_Deflect_Send = 1292;
-constexpr int VR_Deflect_Pay = 1293;
-constexpr int VR_Deflect_Bat = 1294;
-constexpr int VR_Deflect = 1295;
-constexpr int VR_Heartbeat = 1296;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

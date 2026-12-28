@@ -21,38 +21,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Test_HitRay = 3303;
-constexpr int VR_Test_HitsMode = 3304;
-constexpr int VR_Test_Hits = 3305;
-constexpr int VR_Test_MissileTouch = 3306;
-constexpr int VR_Test_Missiles = 3307;
-constexpr int VR_Test_MissilesReport = 3308;
-constexpr int VR_Test_Fire = 3309;
-constexpr int VR_Test_FireFrom = 3310;
-constexpr int VR_GrenShot_TestShoot = 3311;
-constexpr int VR_Test_HeldProp = 3312;
-constexpr int VR_GrenShot_TestDud = 3313;
-constexpr int VR_Test_CrateCover = 3314;
-constexpr int VR_Test_CrateCoverReport = 3315;
-constexpr int VR_TestSpawn_FacingYaw = 3316;
-constexpr int VR_Test_Fling = 3317;
-constexpr int VR_Throw_Test2H_Print = 3318;
-constexpr int VR_Throw_Test2H = 3319;
-constexpr int VR_Throw_TestUp = 3320;
-constexpr int T_MissileTouch = 2856;
-constexpr int GrenadeExplode = 2872;
-constexpr int GrenadeTouch = 2873;
-constexpr int superspike_touch = 2889;
-constexpr int forcegrabbable_touch = 3016;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

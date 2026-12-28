@@ -12,17 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int army_start = 8398;
-constexpr int army_stand1 = 5988;
-constexpr int army_walk1 = 5996;
-constexpr int army_run1 = 6020;
-constexpr int army_atk1 = 6028;
-constexpr int army_pain = 6076;
-constexpr int army_die = 6102;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

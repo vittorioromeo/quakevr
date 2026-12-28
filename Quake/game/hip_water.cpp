@@ -9,16 +9,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int origin_z = 12;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int bobbingwater_think = 7115;
-constexpr int func_bobbingwater = 7116;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

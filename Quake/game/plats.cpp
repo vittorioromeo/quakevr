@@ -16,36 +16,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int pos1_z = 532;
-constexpr int pos2_z = 535;
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int plat_spawn_inside_trigger = 2459;
-constexpr int plat_hit_top = 2460;
-constexpr int plat_hit_bottom = 2461;
-constexpr int plat_go_down = 2462;
-constexpr int plat_go_up = 2463;
-constexpr int plat_center_touch = 2464;
-constexpr int VR_NAV_CallLift = 2465;
-constexpr int plat_outside_touch = 2466;
-constexpr int plat_trigger_use = 2467;
-constexpr int plat_crush = 2468;
-constexpr int plat_use = 2469;
-constexpr int func_plat = 2470;
-constexpr int train_blocked = 2471;
-constexpr int train_use = 2472;
-constexpr int train_wait = 2473;
-constexpr int train_next = 2474;
-constexpr int func_train_find = 2475;
-constexpr int func_train = 2476;
-constexpr int misc_teleporttrain = 2477;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

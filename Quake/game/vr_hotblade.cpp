@@ -14,37 +14,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int mh_cp = 6534;
-} // namespace g
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_HotBlade_Heatable = 3987;
-constexpr int VR_HotBlade_BuildUp = 3988;
-constexpr int VR_HotBlade_IsHot = 3989;
-constexpr int VR_HotBlade_Glow = 3990;
-constexpr int VR_HotBlade_HotIn = 3991;
-constexpr int VR_HotBlade_Extra = 3992;
-constexpr int VR_HotBlade_Struck = 3993;
-constexpr int VR_HotBlade_ThingHot = 3994;
-constexpr int VR_HotBlade_ThrownExtra = 3995;
-constexpr int VR_HotBlade_ThrownStruck = 3996;
-constexpr int VR_HotBlade_FireAt = 3997;
-constexpr int VR_HotBlade_Heat = 3998;
-constexpr int VR_HotBlade_Lying = 3999;
-constexpr int VR_HotBlade_Cool = 4000;
-constexpr int VR_HotBlade_HandTick = 4001;
-constexpr int VR_HotBlade_Level = 4002;
-constexpr int VR_HotBlade_Hud = 4003;
-constexpr int VR_HotBlade_Frame = 4004;
-constexpr int VR_HotBlade_Desc = 4005;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

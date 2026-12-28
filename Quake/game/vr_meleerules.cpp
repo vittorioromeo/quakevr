@@ -15,23 +15,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_MeleeRule_Of = 20432;
-constexpr int VR_MeleeRule_Reach = 20433;
-constexpr int VR_MeleeArc_Shown = 20434;
-constexpr int VR_MeleeArc_ShowSwing = 20435;
-constexpr int VR_MeleeArc_ShowSwings = 20436;
-constexpr int VR_MeleeArc_ShowLanded = 20437;
-constexpr int SUB_Null = 879;
-constexpr int tbaby_jump1 = 6170;
-constexpr int zombie_missile = 6352;
-constexpr int spikemine_Home = 6528;
-constexpr int armagon_stop1 = 6673;
-constexpr int eel_attack1 = 7273;
-constexpr int lavaman_fire1 = 7493;
-} // namespace fnum
 namespace bi = game::bi;
 using game::Ent;
 } // namespace

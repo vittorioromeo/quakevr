@@ -10,19 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_ItemUtil_Impl_PrintInvalidItemId = 911;
-constexpr int VR_ItemUtil_Impl_PrintInvalidItemCategory = 912;
-constexpr int VR_ItemUtil_Impl_ItemIdToFlag = 913;
-constexpr int VR_ItemUtil_ItemIdToItemCategory = 914;
-constexpr int VR_ItemUtil_EntHasItem = 915;
-constexpr int VR_ItemUtil_EntSetItem = 916;
-constexpr int VR_ItemUtil_EntAddItem = 917;
-constexpr int VR_ItemUtil_EntDelItem = 918;
-constexpr int VR_ItemUtil_EntClearItems = 919;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

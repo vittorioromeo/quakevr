@@ -22,39 +22,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AKNT_Dk = 21222;
-constexpr int VR_AKNT_Flag = 21223;
-constexpr int VR_AKNT_Name = 21224;
-constexpr int VR_AKNT_Spells = 21225;
-constexpr int VR_AKNT_Spawn = 21226;
-constexpr int VR_AKNT_Lying = 21227;
-constexpr int VR_AKNT_Disarm = 21228;
-constexpr int VR_AKNT_Frame = 21229;
-constexpr int VR_KMT_TargetUse = 21230;
-constexpr int VR_KMT_IsKnight = 21231;
-constexpr int VR_KMT_Armed = 21232;
-constexpr int VR_KMT_ExpectArmed = 21233;
-constexpr int VR_KMT_Census = 21234;
-constexpr int VR_KMT_SpawnArmed = 21235;
-constexpr int VR_KMT_TargetKnight = 21236;
-constexpr int VR_KMT_Deferred = 21237;
-constexpr int VR_KMT_Nearest = 21238;
-constexpr int VR_KMT_Lying = 21239;
-constexpr int VR_KMT_OnlyGuns = 21240;
-constexpr int VR_KMT_Rest = 21241;
-constexpr int VR_KMT_Infight = 21242;
-constexpr int VR_KMT_DisarmGun = 21243;
-constexpr int VR_KMT_Frame = 21244;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

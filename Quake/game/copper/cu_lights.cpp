@@ -11,49 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int frame = 30;
-constexpr int wait = 511;
-constexpr int targetname = 91;
-constexpr int cu_width = 4331;
-constexpr int height = 536;
-constexpr int angles_y = 20;
-constexpr int count = 527;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_GetLightStyle = 22563;
-constexpr int cu_InitLightStyles = 22564;
-constexpr int cu_light_use = 22565;
-constexpr int cu_bmodel_lightstyle = 22566;
-constexpr int cu_light_str = 22567;
-constexpr int cu_light_inc_use = 22568;
-constexpr int cu_light_message = 22569;
-constexpr int cu_light_oldstyle = 22570;
-constexpr int cu_light = 22571;
-constexpr int cu_light_fluoro = 22572;
-constexpr int cu_light_fluorospark = 22573;
-constexpr int cu_light_globe = 22574;
-constexpr int cu_FireAmbient = 22575;
-constexpr int cu_light_torch_small_walltorch = 22576;
-constexpr int cu_light_flame_large_yellow = 22577;
-constexpr int cu_light_flame_small_yellow = 22578;
-constexpr int cu_light_flame_small_white = 22579;
-constexpr int cu_light_candle_bob = 22580;
-constexpr int cu_light_candle_check_bob = 22581;
-constexpr int cu_light_candle_group_off = 22582;
-constexpr int cu_light_candle_group_on = 22583;
-constexpr int cu_light_candle_use = 22584;
-constexpr int cu_light_candle_group = 22585;
-constexpr int cu_light_candle = 22586;
-constexpr int cu_target_lightstyle_next = 22587;
-constexpr int cu_lightstyle_switch = 22588;
-constexpr int cu_target_lightstyle_go = 22589;
-constexpr int cu_target_lightstyle_use = 22590;
-constexpr int cu_target_lightstyle = 22591;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

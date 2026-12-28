@@ -18,37 +18,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int vr_ar_hp = 4711;
-} // namespace g
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_ART_Check = 4114;
-constexpr int VR_ART_PieceDebris = 4115;
-constexpr int VR_ART_Wear = 4116;
-constexpr int VR_ART_ClientWear = 4117;
-constexpr int VR_ART_SplitCheckBy = 4118;
-constexpr int VR_ART_SpawnKind = 4119;
-constexpr int VR_ART_Spawn = 4120;
-constexpr int VR_ART_Hit = 4121;
-constexpr int VR_ART_Count = 4122;
-constexpr int VR_ART_Run = 4123;
-constexpr int VR_ART_PlateShot = 4124;
-constexpr int VR_ART_RunEnforcer = 4125;
-constexpr int VR_ART_RunKnight = 4126;
-constexpr int VR_ART_Heard = 4127;
-constexpr int VR_ART_Kill = 4128;
-constexpr int VR_ART_CheckDead = 4129;
-constexpr int VR_ART_Deaths = 4130;
-constexpr int VR_AgArmor_TestFrame = 4131;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

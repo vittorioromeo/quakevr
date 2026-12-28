@@ -14,11 +14,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_RagImpact_Test = 9434;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

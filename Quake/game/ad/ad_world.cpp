@@ -13,40 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ad_moditems = 3188;
-constexpr int ad_ckeyname1 = 3266;
-constexpr int ad_ckeyname2 = 3267;
-constexpr int ad_ckeyname3 = 3268;
-constexpr int ad_ckeyname4 = 3269;
-constexpr int ad_ckeyskin1 = 3270;
-constexpr int ad_ckeyskin2 = 3271;
-constexpr int ad_ckeyskin3 = 3272;
-constexpr int ad_ckeyskin4 = 3273;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_main = 10314;
-constexpr int ad_worldspawn = 10315;
-constexpr int ad_StartFrame = 10316;
-constexpr int ad_bodyque = 10317;
-constexpr int ad_InitBodyQue = 10318;
-constexpr int ad_CopyToBodyQue = 10319;
-constexpr int ad_item_weapon = 10320;
-constexpr int ad_misc_noisemaker = 10321;
-constexpr int ad_noclass = 10322;
-constexpr int ad_test_fodder = 10323;
-constexpr int ad_test_goaway = 10324;
-constexpr int ad_test_spawn = 10325;
-constexpr int ad_test_teleport = 10326;
-constexpr int ad_testplayerstart = 10327;
-constexpr int ad_viewthing = 10328;
-constexpr int ad_trigger_onlyregistered_touch = 10329;
-constexpr int ad_trigger_onlyregistered = 10330;
-constexpr int ad_dpcompiler_errors = 10331;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

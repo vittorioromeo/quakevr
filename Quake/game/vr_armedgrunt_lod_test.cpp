@@ -18,25 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int enemy = 75;
-constexpr int flags = 76;
-constexpr int angles_y = 20;
-constexpr int classname = 28;
-constexpr int vr_aglodc_shots = 4263;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGLOD_Name = 21164;
-constexpr int VR_AGLOD_Grunt = 21165;
-constexpr int VR_AGLOD_State = 21166;
-constexpr int VR_AGLOD_Tally = 21167;
-constexpr int VR_AGLOD_PackEnd = 21170;
-constexpr int VR_AGLOD_PackAt = 21171;
-constexpr int VR_AGLOD_CensusFrame = 21173;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

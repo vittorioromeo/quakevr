@@ -10,18 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int counter_think = 6496;
-constexpr int counter_on_use = 6497;
-constexpr int counter_off_use = 6498;
-constexpr int counter_GetCount = 6499;
-constexpr int func_counter = 6500;
-constexpr int oncount_use = 6501;
-constexpr int func_oncount = 6502;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

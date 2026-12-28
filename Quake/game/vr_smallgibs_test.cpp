@@ -27,54 +27,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int vr_sgib_ring = 8719;
-} // namespace g
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-constexpr int vr_sgib_tstep = 1934;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_SmallGib_TestTarget = 4042;
-constexpr int VR_SmallGib_TestGoreMark = 4043;
-constexpr int VR_SmallGib_TestGorePrint = 4044;
-constexpr int VR_SmallGib_TestBlasts = 4045;
-constexpr int VR_SmallGib_TestBlows = 4046;
-constexpr int VR_SmallGib_TestSpeedSit = 4047;
-constexpr int VR_SmallGib_TestSpeedName = 4048;
-constexpr int VR_SmallGib_TestSpeedLaunch = 4049;
-constexpr int VR_SmallGib_TestSpeedLanded = 4050;
-constexpr int VR_SmallGib_TestNearHealth = 4051;
-constexpr int VR_SmallGib_StickName = 4052;
-constexpr int VR_SmallGib_StickThrow = 4053;
-constexpr int VR_SmallGib_StickRound = 4054;
-constexpr int VR_SmallGib_StickFrame = 4055;
-constexpr int VR_SmallGib_TestBloodless = 4056;
-constexpr int VR_SmallGib_TestHead = 4057;
-constexpr int VR_SmallGib_TestImpact = 4058;
-constexpr int VR_SmallGib_TestMultOne = 4059;
-constexpr int VR_SmallGib_TestMultName = 4060;
-constexpr int VR_SmallGib_TestMults = 4061;
-constexpr int VR_SmallGib_TestStrstrofsCheck = 4062;
-constexpr int VR_SmallGib_TestStrstrofs = 4063;
-constexpr int VR_SmallGib_TestStart = 4064;
-constexpr int VR_SmallGib_TraceAge = 4065;
-constexpr int VR_SmallGib_TraceFrame = 4066;
-constexpr int VR_SmallGib_TestUnderfoot = 4067;
-constexpr int VR_SmallGib_TestFrame = 4068;
-constexpr int SUB_Null = 879;
-constexpr int SUB_Remove = 881;
-constexpr int VR_Gib_Die = 1100;
-constexpr int enf_die = 5227;
-constexpr int ogre_die = 5749;
-constexpr int sham_die = 5985;
-constexpr int army_die = 6102;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

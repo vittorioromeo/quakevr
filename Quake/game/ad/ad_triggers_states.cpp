@@ -14,42 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int oldorigin = 13;
-constexpr int spawnflags = 89;
-constexpr int pos1_z = 532;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_trigger_bmodel_volume = 10823;
-constexpr int ad_trigger_bmodel_sounds = 10824;
-constexpr int ad_trigger_bmodel_inview = 10825;
-constexpr int ad_trigger_bmodel_fire = 10826;
-constexpr int ad_trigger_bmodel_use = 10827;
-constexpr int ad_trigger_bmodel_touch = 10828;
-constexpr int ad_trigger_bmodel_anytouch = 10829;
-constexpr int ad_trigger_bmodel_killed = 10830;
-constexpr int ad_trigger_bmodel_restore = 10831;
-constexpr int ad_trigger_bmodel_delay = 10832;
-constexpr int ad_trigger_bmodel_on = 10833;
-constexpr int ad_trigger_bmodel_off = 10834;
-constexpr int ad_trigger_bmodel_disable = 10835;
-constexpr int ad_trigger_bmodel_reset = 10836;
-constexpr int ad_trigger_bmodel_default = 10837;
-constexpr int ad_trigger_bmodel_setup = 10838;
-constexpr int ad_check_bmodel_keys = 10839;
-constexpr int ad_check_bmodel_notouch = 10840;
-constexpr int ad_check_bmodel_modver = 10841;
-constexpr int ad_multi_trigger = 10842;
-constexpr int ad_multi_killed = 10843;
-constexpr int ad_multi_use = 10844;
-constexpr int ad_multi_touch = 10845;
-constexpr int ad_multi_wait = 10846;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

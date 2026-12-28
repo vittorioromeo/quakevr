@@ -12,16 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_HitStagger_Head = 9367;
-constexpr int VR_HitStagger_Chance = 9368;
-constexpr int VR_HitStagger_Can = 9369;
-constexpr int VR_HitStagger_Try = 9370;
-constexpr int VR_HitStagger_Melee = 9371;
-constexpr int VR_HitStagger_Throw = 9372;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

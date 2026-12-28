@@ -44,21 +44,6 @@ struct Hand
 	char msg[200];
 };
 Hand hd;
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGDT_MName = 21190;
-constexpr int VR_AGDT_Point = 21191;
-constexpr int VR_AGDT_PullName = 21192;
-constexpr int VR_AGDT_Next = 21193;
-constexpr int VR_AGDT_TryEnd = 21194;
-constexpr int VR_AGDT_Down = 21195;
-constexpr int VR_AGWS_Wid = 21196;
-constexpr int VR_AGWS_SName = 21197;
-constexpr int VR_AGWS_Fire = 21198;
-constexpr int VR_AGWS_Frame = 21199;
-constexpr int VR_AGDT_Frame = 21200;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

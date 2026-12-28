@@ -17,26 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_PE_Finish = 4283;
-constexpr int VR_PE_Begin = 4284;
-constexpr int VR_PE_Next = 4285;
-constexpr int VR_PE_PoleCheck = 4286;
-constexpr int VR_PE_HoldStill = 4287;
-constexpr int VR_PE_Grunt = 4288;
-constexpr int VR_PE_PoleFrame = 4289;
-constexpr int VR_PE_JitterFrame = 4290;
-constexpr int VR_VS_To = 4291;
-constexpr int VR_VS_Begin = 4292;
-constexpr int VR_VS_Next = 4293;
-constexpr int VR_VS_Frame = 4294;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

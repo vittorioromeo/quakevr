@@ -11,26 +11,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int MG_poses = 10556;
-} // namespace g
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int misc_corpse = 1774;
-constexpr int VR_MG_PlacedBody = 1775;
-constexpr int demon_die = 5008;
-constexpr int dog_die = 5105;
-constexpr int enf_die = 5227;
-constexpr int hknight_die = 5392;
-constexpr int knight_die = 5601;
-constexpr int ogre_die = 5749;
-constexpr int shalrath_die = 5882;
-constexpr int sham_die = 5985;
-constexpr int army_die = 6102;
-constexpr int wiz_die = 6247;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

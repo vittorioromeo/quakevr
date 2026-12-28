@@ -18,56 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int dmg = 518;
-constexpr int velocity = 16;
-constexpr int angles = 19;
-constexpr int avelocity = 22;
-constexpr int pos1 = 530;
-constexpr int angles_y = 20;
-constexpr int volume = 540;
-constexpr int ad_pos3 = 3075;
-constexpr int pos1_z = 532;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_Particle_Bullet = 10230;
-constexpr int ad_Touch_Bullet = 10231;
-constexpr int ad_Launch_Bullet = 10232;
-constexpr int ad_Launch_Shells = 10233;
-constexpr int ad_Particle_Plasma = 10234;
-constexpr int ad_Touch_PlasmaProjectile = 10235;
-constexpr int ad_launch_plasma = 10236;
-constexpr int ad_Think_Projectile = 10237;
-constexpr int ad_Touch_Projectile = 10238;
-constexpr int ad_launch_projectile = 10239;
-constexpr int ad_Touch_HomingMissile = 10240;
-constexpr int ad_ShalMissileTouch = 10241;
-constexpr int ad_Steer_HomingMissile = 10242;
-constexpr int ad_Launch_HomingMissile = 10243;
-constexpr int ad_Touch_Missile = 10244;
-constexpr int ad_Puff_Missile = 10245;
-constexpr int ad_T_MissileTouch = 10246;
-constexpr int ad_Steer_LimitedMissile = 10247;
-constexpr int ad_Launch_Missile = 10248;
-constexpr int ad_Explode_Grenade = 10249;
-constexpr int ad_Touch_Grenade = 10250;
-constexpr int ad_maphack_grenade = 10251;
-constexpr int ad_GrenadeTouch = 10254;
-constexpr int ad_Launch_Grenade = 10255;
-constexpr int ad_MonsterGrenadeSound = 10256;
-constexpr int ad_MonsterGrenadeSpeed = 10257;
-constexpr int ad_MonsterFireGrenade = 10258;
-constexpr int ad_Touch_ShellCasing = 10259;
-constexpr int ad_Launch_ShellCasing = 10260;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_SUB_Remove = 9731;
-constexpr int ad_model_fade = 9780;
-constexpr int ad_Custom_ParticleTrail = 10072;
-constexpr int ad_Hatch_Egg = 10215;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

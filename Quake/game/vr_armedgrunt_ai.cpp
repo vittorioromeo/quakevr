@@ -12,24 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGAI_Skill = 19881;
-constexpr int VR_AGAI_Aggression = 19882;
-constexpr int VR_AGAI_Accuracy = 19883;
-constexpr int VR_AGAI_Reaction = 19884;
-constexpr int VR_AGAI_Retreat = 19885;
-constexpr int VR_AGAI_FireRate = 19886;
-constexpr int VR_AG_Speed = 19887;
-constexpr int VR_AG_StepDir = 19888;
-constexpr int VR_AG_Walk = 19889;
-constexpr int VR_AGAI_Press = 19890;
-constexpr int VR_AGAI_AttackFinished = 19891;
-constexpr int VR_AGAI_SpreadExtra = 19892;
-constexpr int VR_AGAI_React = 19893;
-constexpr int VR_AGAI_LaserError = 19894;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

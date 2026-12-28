@@ -12,34 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_info_null = 10437;
-constexpr int ad_info_target = 10438;
-constexpr int ad_info_skyroom = 10439;
-constexpr int ad_info_notnull = 10440;
-constexpr int ad_info_player_start = 10441;
-constexpr int ad_info_player_startdev = 10442;
-constexpr int ad_info_player_start2 = 10443;
-constexpr int ad_info_player_coop = 10444;
-constexpr int ad_info_player_deathmatch = 10445;
-constexpr int ad_info_teleport_angle = 10446;
-constexpr int ad_info_teleport_convert_updown = 10447;
-constexpr int ad_info_teleport_destination = 10448;
-constexpr int ad_info_teleportinstant_dest = 10449;
-constexpr int ad_info_camera_destination = 10450;
-constexpr int ad_info_intermission = 10451;
-constexpr int ad_info_command_use = 10452;
-constexpr int ad_info_command = 10453;
-constexpr int ad_info_multispawn = 10454;
-constexpr int ad_func_hordespawn = 10455;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

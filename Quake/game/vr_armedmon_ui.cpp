@@ -16,23 +16,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AM_UiCount = 20765;
-constexpr int VR_AM_UiKindName = 20766;
-constexpr int VR_AM_UiKindSpawn = 20767;
-constexpr int VR_AM_UiKindModel = 20768;
-constexpr int VR_AM_UiKindFrame = 20769;
-constexpr int VR_AM_UiPairs = 20770;
-constexpr int VR_AM_UiWeapon = 20771;
-constexpr int VR_AM_UiWeaponName = 20772;
-constexpr int VR_AM_UiProp = 20773;
-constexpr int VR_AM_UiGhost = 20774;
-constexpr int VR_AM_UiGhostModel = 20775;
-constexpr int VR_AM_UiGhostOrigin = 20776;
-constexpr int VR_AM_UiGhostAngles = 20777;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

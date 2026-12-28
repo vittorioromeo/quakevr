@@ -21,70 +21,9 @@ namespace
 constexpr float plateCount = 10.0f;
 namespace g
 {
-constexpr int vr_ar_cut_ent = 15010;
-constexpr int vr_ar_cut_mask = 15011;
-constexpr int world = 30;
-constexpr int parm0 = 4;
 constexpr int VR_AR_SLOTS_ = 688;
-constexpr int parm1 = 7;
 constexpr int return_ = 1;
-constexpr int parm2 = 10;
-constexpr int parm3 = 13;
-constexpr int parm4 = 16;
 } // namespace g
-namespace fld
-{
-constexpr int vr_ar_mask = 987;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AgArmor_Share = 3449;
-constexpr int VR_AgArmor_Bit = 3450;
-constexpr int VR_AgArmor_On = 3451;
-constexpr int VR_AgArmor_Frac = 3452;
-constexpr int VR_AgArmor_Full = 3453;
-constexpr int VR_AgArmor_ShareOf = 3454;
-constexpr int VR_AgArmor_PoolScale = 3455;
-constexpr int VR_AgArmor_FullOf = 3456;
-constexpr int VR_AgArmor_Wear = 3457;
-constexpr int VR_AgArmor_Give = 3458;
-constexpr int VR_AgArmor_SetCmd = 3459;
-constexpr int VR_AgArmor_Rand = 3460;
-constexpr int VR_AgArmor_SkillValue = 3461;
-constexpr int VR_AgArmor_Roll = 3462;
-constexpr int VR_AgArmor_Spawn = 3463;
-constexpr int VR_AgArmor_Toolgun = 3464;
-constexpr int VR_AgArmor_ModelOf = 3465;
-constexpr int VR_AgArmor_Model = 3466;
-constexpr int VR_AgArmor_PrecacheOf = 3467;
-constexpr int VR_BeastArmour_Precache = 3468;
-constexpr int VR_BeastArmour_Spawn = 3469;
-constexpr int VR_AgArmor_DebrisTime = 3470;
-constexpr int VR_AgArmor_DebrisFade = 3471;
-constexpr int VR_AgArmor_DebrisGrabbed = 3472;
-constexpr int VR_AgArmor_DebrisOf = 3473;
-constexpr int VR_AgArmor_DebrisAt = 3474;
-constexpr int VR_AgArmor_DebrisBroken = 3475;
-constexpr int VR_AgArmor_Debris = 3476;
-constexpr int VR_AgArmor_Break = 3477;
-constexpr int VR_AgArmor_Shed = 3478;
-constexpr int VR_AgArmor_CutPrepare = 3479;
-constexpr int VR_AgArmor_Holds = 3481;
-constexpr int VR_AgArmor_Flight = 3482;
-constexpr int VR_AgArmor_Shot = 3483;
-constexpr int VR_AgArmor_PushScale = 3484;
-constexpr int VR_AgArmor_PieceAt = 3485;
-constexpr int VR_AgArmor_Through = 3486;
-constexpr int VR_AgArmor_HitFx = 3487;
-constexpr int VR_AgArmor_PelletsClear = 3488;
-constexpr int VR_AgArmor_PelletAdd = 3489;
-constexpr int VR_AgArmor_Guard = 3490;
-constexpr int VR_AgArmor_Damage = 3491;
-constexpr int SUB_Null = 879;
-constexpr int forcegrabbable_touch = 3016;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

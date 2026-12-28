@@ -17,20 +17,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_RocketOgre_Available = 8518;
-constexpr int MG3_RocketOgre_Precache = 8519;
-constexpr int MG3_RocketOgre_Sound = 8520;
-constexpr int MG3_RocketOgre_Flinches = 8521;
-constexpr int MG3_OgreMissileTouch = 8522;
-constexpr int MG3_OgreFireRocket = 8523;
-constexpr int MG3_RocketOgre_Shoot = 8524;
-constexpr int MG3_PositionalHead = 8525;
-constexpr int monster_ogre_rocket = 8526;
-constexpr int SUB_Remove = 881;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

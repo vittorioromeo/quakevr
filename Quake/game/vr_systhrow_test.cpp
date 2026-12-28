@@ -25,11 +25,6 @@
 #include "game_ent.h"
 #include "console.h"
 
-// the functions' numbers (their game_table.cpp lines)
-namespace fnum
-{
-constexpr int barrel_explode = 2417;
-} // namespace fnum
 
 #ifdef QVR_TESTS
 

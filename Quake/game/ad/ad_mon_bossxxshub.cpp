@@ -13,35 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ad_walkframe = 3033;
-constexpr int ad_pos3_z = 3077;
-constexpr int angles_x = 19;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_xxshub_FindTarget = 18766;
-constexpr int ad_xxshub_WaveSetupHP = 18767;
-constexpr int ad_xxshub_WaveCheck = 18768;
-constexpr int ad_xxshub_idleframe = 18769;
-constexpr int ad_xxshub_idle = 18770;
-constexpr int ad_xxshub_attack1 = 18771;
-constexpr int ad_xxshub_shakeattack = 18772;
-constexpr int ad_xxshub_shakeframe = 18773;
-constexpr int ad_xxshub_attack2 = 18774;
-constexpr int ad_xxshub_pain = 18775;
-constexpr int ad_xxshub_explode = 18776;
-constexpr int ad_xxshub_deathframe = 18777;
-constexpr int ad_xxshub_die = 18778;
-constexpr int ad_xxshub_wakeup = 18779;
-constexpr int ad_xxshub_start = 18780;
-constexpr int ad_monster_shub = 18781;
-constexpr int ad_monster_shubupsd = 18782;
-constexpr int ad_SUB_Null = 9730;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -24,55 +24,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int vr_kdt_name = 23204;
-} // namespace g
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int classname = 28;
-constexpr int vr_kdt_trial_from_x = 2933;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_KdTrig_Def = 9374;
-constexpr int VR_AD_Splash = 9375;
-constexpr int VR_KdTrig_Init = 9376;
-constexpr int VR_KdTrig_Behind = 9377;
-constexpr int VR_KdTrig_Blunt = 9378;
-constexpr int VR_KdTrig_Match = 9379;
-constexpr int VR_KdTrig_Resist = 9380;
-constexpr int VR_KdTrig_Can = 9381;
-constexpr int VR_KdTrig_Down = 9382;
-constexpr int VR_Parry_Ragdoll = 9383;
-constexpr int VR_KdTrig_Hit = 9384;
-constexpr int VR_KdTrig_Class = 9385;
-constexpr int VR_KdTrig_Stagger = 9386;
-constexpr int VR_KdTrig_Stands = 9387;
-constexpr int VR_KdTrig_WhyNot = 9388;
-constexpr int VR_KdTrig_Bump = 9389;
-constexpr int VR_KdTrig_BodyHit = 9390;
-constexpr int VR_RagKnock_Stance = 9391;
-constexpr int VR_KdTrig_ChargeStrict = 9392;
-constexpr int VR_KdTrig_ChargeStand = 9393;
-constexpr int VR_KdTrig_ChargePose = 9394;
-constexpr int VR_KdTrig_ChargeSample = 9395;
-constexpr int VR_KdTrig_BoxGap = 9396;
-constexpr int VR_KdTrig_ChargeFind = 9397;
-constexpr int VR_KdTrig_SlideCharge = 9398;
-constexpr int VR_KdTrig_Tackle = 9399;
-constexpr int VR_KdTrig_ChargeStamina = 9400;
-constexpr int VR_KdTrig_ChargeHit = 9401;
-constexpr int VR_KdTrig_TestTarget = 9402;
-constexpr int VR_KdTrig_TestSpawn = 9403;
-constexpr int VR_KdTrig_TestHit = 9404;
-constexpr int VR_KdTrig_TestClear = 9405;
-constexpr int VR_KdTrig_TestFling = 9406;
-constexpr int VR_KdTrig_TrialThink = 9407;
-constexpr int VR_KdTrig_Frame = 9408;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

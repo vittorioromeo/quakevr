@@ -16,51 +16,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int VR_WEAPONS_ = 5704;
-} // namespace g
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_WeaponUtil_Impl_GetEnemyDrops = 922;
-constexpr int VR_WeaponUtil_Impl_GetAmmoBoxDrops = 923;
-constexpr int VR_WeaponUtil_IsValidWeaponId = 924;
-constexpr int VR_WeaponUtil_EntHasWeapon = 925;
-constexpr int VR_WeaponUtil_EntIsEligibleForWeapon = 926;
-constexpr int VR_WeaponUtil_EntAddWeapon = 927;
-constexpr int VR_WeaponUtil_EntDelWeapon = 928;
-constexpr int FindEntPlayerForDrop = 929;
-constexpr int TryEnemyDrop = 930;
-constexpr int TryAmmoBoxDropRule = 931;
-constexpr int TryAmmoBoxDrop = 932;
-constexpr int WeaponIdToItemId = 933;
-constexpr int WeaponIdToModel = 934;
-constexpr int WeaponIdToAmmoId = 935;
-constexpr int PlayerHasAmmoForWeapon = 936;
-constexpr int WeaponIdToThrowMult = 937;
-constexpr int WeaponIdToThrowStabilizeDim = 938;
-constexpr int WeaponIdToThrowDamage = 939;
-constexpr int WeaponIdToThrowBounds = 940;
-constexpr int WeaponClassNameToWeaponId = 941;
-constexpr int WeaponIdToInitialAmmoCount = 942;
-constexpr int WeaponNameOf = 943;
-constexpr int WeaponIdToWeaponName = 944;
-constexpr int WeaponSupportsSecondaryAmmoFlag = 945;
-constexpr int WeaponIdToSupportsReload = 946;
-constexpr int VR_Reload_ModeOf = 947;
-constexpr int VR_Reload_ModeOfInst = 948;
-constexpr int VR_Reload_BestMode = 949;
-constexpr int WeaponIdToSupportsReloadFlicking = 950;
-constexpr int WeaponIdToBaseClipSize = 951;
-constexpr int VR_ClipSizeOf = 952;
-constexpr int VR_ClipSizeIn = 953;
-constexpr int WeaponIdToHolsterable = 954;
-} // namespace fnum
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace

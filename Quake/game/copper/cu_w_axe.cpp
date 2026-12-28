@@ -12,24 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int cu_customflags = 4335;
-constexpr int origin_z = 12;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_W_AxeWhiffSound = 22085;
-constexpr int cu_W_AxeHitSound = 22086;
-constexpr int cu_W_AxeCycle = 22087;
-constexpr int cu_W_AxeThink = 22088;
-constexpr int cu_W_AxeThinkReverse = 22089;
-constexpr int cu_W_AxeSwing = 22090;
-constexpr int cu_W_FireAxe = 22091;
-constexpr int cu_player_run = 22185;
-constexpr int cu_player_axe = 22225;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

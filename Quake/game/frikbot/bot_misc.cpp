@@ -9,26 +9,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int netname = 74;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int BotName = 9566;
-constexpr int PickARandomName = 9567;
-constexpr int bot_start_topic = 9568;
-constexpr int bot_chat = 9569;
-constexpr int KickABot = 9570;
-constexpr int realorigin = 9571;
-constexpr int fisible = 9572;
-constexpr int wisible = 9573;
-constexpr int sisible = 9574;
-constexpr int angcomp = 9575;
-constexpr int fov = 9576;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

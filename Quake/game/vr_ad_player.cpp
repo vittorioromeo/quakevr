@@ -15,31 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int AD_DebuffsTick = 19514;
-constexpr int VR_AD_Tint = 19515;
-constexpr int VR_AD_BurnDebuff = 19516;
-constexpr int AD_BurnHurt = 19517;
-constexpr int AD_AmmoOf = 19518;
-constexpr int AD_Resists = 19519;
-constexpr int AD_ResistTellsPrecache = 19520;
-constexpr int AD_Resist = 19521;
-constexpr int VR_AD_LadderSpawned = 19522;
-constexpr int VR_AD_ViewOfs = 19523;
-constexpr int AD_Evil = 19524;
-constexpr int AD_EvilStart = 19525;
-constexpr int AD_EvilHealth = 19526;
-constexpr int AD_LoadedGame = 19527;
-constexpr int AD_EvilFrame = 19528;
-constexpr int VR_AD_SetSkill = 19529;
-constexpr int VR_AD_LadderManual = 19530;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

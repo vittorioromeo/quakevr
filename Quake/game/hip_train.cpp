@@ -11,20 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int HIP_train_use = 7097;
-constexpr int HIP_train_wait = 7098;
-constexpr int HIP_train_next = 7099;
-constexpr int HIP_func_train_find = 7100;
-constexpr int func_train2 = 7101;
-constexpr int train_blocked = 2471;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

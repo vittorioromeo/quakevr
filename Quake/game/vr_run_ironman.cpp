@@ -8,11 +8,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_RunIronman_Respawn = 2986;
-} // namespace fnum
 namespace bi = game::bi;
 } // namespace
 

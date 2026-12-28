@@ -16,29 +16,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int mg3_burst = 711;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_NoBackpack = 9077;
-constexpr int MG3_ShrugsOff = 9078;
-constexpr int MG3_NightmarePainRest = 9079;
-constexpr int MG3_ShamblerCasts = 9080;
-constexpr int MG3_ShalSteer = 9081;
-constexpr int MG3_LaserAltTouch = 9082;
-constexpr int MG3_EnforcerAltLaser = 9083;
-constexpr int MG3_HknightSpikeSpeed = 9084;
-constexpr int MG3_WizardExtraSpikes = 9085;
-constexpr int MG3_WizardPrecache = 9086;
-constexpr int MG3_OgreBurstThink = 9087;
-constexpr int MG3_OgreBurst = 9088;
-constexpr int MG3_OgreBurstVelocity = 9089;
-constexpr int SUB_Remove = 881;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

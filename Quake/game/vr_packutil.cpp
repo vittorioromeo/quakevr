@@ -11,25 +11,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Ruleset = 339;
-constexpr int VR_Pack_Hipnotic = 340;
-constexpr int VR_Pack_Rogue = 341;
-constexpr int VR_Has = 342;
-constexpr int VR_Has4 = 343;
-constexpr int VR_ModelOr = 344;
-constexpr int VR_StatueFile = 345;
-constexpr int VR_SoundOr = 346;
-constexpr int VR_Pack_Refresh = 347;
-constexpr int VR_Pack_WeaponAvailable = 348;
-constexpr int VR_Pack_AmmoAvailable = 349;
-constexpr int VR_Pack_WeaponFlags = 350;
-constexpr int VR_Pack_ItemAvailable = 351;
-constexpr int VR_Pack_KeepBit = 352;
-constexpr int VR_Pack_RequireSpawn = 353;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

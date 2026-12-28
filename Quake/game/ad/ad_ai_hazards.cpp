@@ -12,32 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int frame = 30;
-constexpr int volume = 540;
-constexpr int ad_pos3 = 3075;
-constexpr int ad_pos3_z = 3077;
-constexpr int ad_finaldest_z = 3070;
-constexpr int angles = 19;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_PreCache_Flame = 10217;
-constexpr int ad_HazardProjectile_CheckLimit = 10219;
-constexpr int ad_HazardProjectile_AddCounter = 10220;
-constexpr int ad_HazardProjectile_Finished = 10221;
-constexpr int ad_Animate_HazardProjectile = 10223;
-constexpr int ad_Touch_HazardProjectile = 10224;
-constexpr int ad_SpriteCount_Flame = 10225;
-constexpr int ad_Launch_Flame = 10226;
-constexpr int ad_Fire_Trail = 10227;
-constexpr int ad_Launch_Trail = 10228;
-constexpr int ad_Launch_Hazard = 10229;
-constexpr int ad_model_fade = 9780;
-constexpr int ad_Custom_ParticleTrail = 10072;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

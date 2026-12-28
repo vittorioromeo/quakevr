@@ -10,23 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_powerup_envirosuit = 22012;
-constexpr int cu_powerup_invulnerability = 22013;
-constexpr int cu_powerup_invisibility = 22014;
-constexpr int cu_powerup_super_damage = 22015;
-constexpr int cu_powerup_touch = 22016;
-constexpr int cu_precache_invulnerability = 22017;
-constexpr int cu_item_artifact_invulnerability = 22018;
-constexpr int cu_precache_envirosuit = 22019;
-constexpr int cu_item_artifact_envirosuit = 22020;
-constexpr int cu_precache_invisibility = 22021;
-constexpr int cu_item_artifact_invisibility = 22022;
-constexpr int cu_precache_super_damage = 22023;
-constexpr int cu_item_artifact_super_damage = 22024;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

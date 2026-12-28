@@ -17,23 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_SKL_Begin = 4240;
-constexpr int VR_SKL_StabInto = 4241;
-constexpr int VR_SKL_Stab = 4242;
-constexpr int VR_SKL_Shot = 4243;
-constexpr int VR_SKL_Gone = 4244;
-constexpr int VR_SKL_End = 4245;
-constexpr int VR_SKL_Step = 4246;
-constexpr int VR_SKL_AfterLoad = 4247;
-constexpr int SUB_Remove = 881;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

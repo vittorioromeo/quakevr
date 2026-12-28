@@ -13,40 +13,8 @@ namespace
 {
 namespace fld
 {
-constexpr int cu_target3 = 4276;
-constexpr int cu_target4 = 4277;
-constexpr int target = 90;
-constexpr int cu_target2 = 4275;
-constexpr int count = 527;
-constexpr int targetname = 91;
 constexpr int cu_rand = 1085;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_trigger_relay_msg = 22493;
-constexpr int cu_trigger_relay_release = 22494;
-constexpr int cu_trigger_relay_use = 22495;
-constexpr int cu_trigger_relay = 22496;
-constexpr int cu_target_state_compare = 22497;
-constexpr int cu_target_state_use = 22498;
-constexpr int cu_target_state = 22499;
-constexpr int cu_target_lock_do = 22500;
-constexpr int cu_lock_targets = 22501;
-constexpr int cu_unlock_targets = 22502;
-constexpr int cu_target_lock_use = 22503;
-constexpr int cu_target_lock = 22504;
-constexpr int cu_counter_reset = 22505;
-constexpr int cu_counter_use = 22506;
-constexpr int cu_trigger_counter = 22507;
-constexpr int cu_timer_think = 22508;
-constexpr int cu_timer_use = 22509;
-constexpr int cu_trigger_timer = 22510;
-constexpr int cu_target_playercount_go = 22511;
-constexpr int cu_target_playercount_go_delay = 22512;
-constexpr int cu_target_playercount_use = 22513;
-constexpr int cu_target_playercount = 22514;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

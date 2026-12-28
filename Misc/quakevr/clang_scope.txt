@@ -14,7 +14,7 @@
 
 # The game code (QuakeC turned C++), with its own Quake/game/.clang-format (tabs, `f (x)`, no column alignment, comments
 # kept whole). The tools that read it parse tokens, not spacing (Misc/quakevr/game_src.py; game_frames.py, game_gview.py,
-# game_types.py, tests_for.py, Misc/trenchbroom/fgdgen.py, qvr_checks game_fnum / test_numbers); game_globals.h and
+# game_types.py, tests_for.py, Misc/trenchbroom/fgdgen.py, qvr_checks test_numbers); game_globals.h and
 # game_fields.h are gated whole (tables: one member a line). Not in clang-tidy's scope (the converted code would flood
 # it; its baseline is the VR module's). Its generated views, declarations and tables stay out.
 + Quake/game/**
@@ -25,7 +25,7 @@
 - Quake/vr/vr_mdl_frames.inc
 - Quake/game/game_gview_check.cpp
 # The game's tables (hand-edited since vmimage, one entry a line: 93,000 and 30,000 lines; clang-format takes over a
-# minute on game_defs.cpp, and the game_fnum check reads game_table.cpp's lines).
+# minute on game_defs.cpp, and game_gview.py reads game_table.cpp's lines).
 - Quake/game/game_defs.cpp
 - Quake/game/game_table.cpp
 

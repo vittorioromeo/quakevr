@@ -16,31 +16,9 @@ namespace
 {
 namespace g
 {
-constexpr int parm0 = 4;
-constexpr int cvarh_vr_impact_qc_test = 2802;
-constexpr int parm1 = 7;
-constexpr int world = 30;
-constexpr int classname = 188;
-constexpr int parm2 = 10;
-constexpr int cvarh_vr_debug_impacts = 2153;
-constexpr int v_forward = 59;
-constexpr int v_right = 65;
 constexpr int VR_IMPTEST_TARGETS_ = 636;
 constexpr int return_ = 1;
-constexpr int vr_imptest_calls = 18265;
-constexpr int parm3 = 13;
 } // namespace g
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int origin = 10;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_ImpTest_Target = 4688;
-constexpr int VR_ImpTest_One = 4689;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

@@ -8,13 +8,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_CVar_Make = 335;
-constexpr int VR_CVars_InitAllHandles = 337;
-constexpr int VR_CVars_Frame = 338;
-} // namespace fnum
 namespace bi = game::bi;
 using game::Str;
 } // namespace

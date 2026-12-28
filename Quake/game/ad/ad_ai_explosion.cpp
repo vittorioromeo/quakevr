@@ -12,32 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity = 16;
-constexpr int velocity_z = 18;
-constexpr int avelocity = 22;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_s_explode1 = 10123;
-constexpr int ad_s_explode2 = 10124;
-constexpr int ad_s_explode3 = 10125;
-constexpr int ad_s_explode4 = 10126;
-constexpr int ad_s_explode5 = 10127;
-constexpr int ad_s_explode6 = 10128;
-constexpr int ad_SpawnExplosion_think = 10129;
-constexpr int ad_SpawnExplosion = 10130;
-constexpr int ad_SpawnProjectileSmoke = 10132;
-constexpr int ad_SpawnVelocitySmoke = 10133;
-constexpr int ad_ProjectileType = 10134;
-constexpr int ad_SpawnProjectileMeat = 10135;
-constexpr int ad_SpawnBlood = 10136;
-constexpr int ad_spawn_touchblood = 10137;
-constexpr int ad_SpawnMeatSpray = 10138;
-constexpr int ad_SUB_Remove = 9731;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

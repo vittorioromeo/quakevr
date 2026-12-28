@@ -11,29 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_ARENA_Opt_Scatter = 20736;
-constexpr int VR_ARENA_Opt_Shards = 20737;
-constexpr int VR_ARENA_DropSeed = 20738;
-constexpr int VR_ARENA_DropRand = 20739;
-constexpr int VR_ARENA_ShardCount = 20740;
-constexpr int VR_ARNAV_Frame = 20741;
-constexpr int VR_ARNAV_Ready = 20742;
-constexpr int VR_ARENA_ScatterBegin = 20743;
-constexpr int VR_ARENA_ScatterCrowded = 20744;
-constexpr int VR_ARENA_SupplyRoom = 20745;
-constexpr int VR_ARENA_ScatterPlace = 20746;
-constexpr int VR_ARENA_ListAdd = 20747;
-constexpr int VR_ARENA_SupplyLine = 20748;
-constexpr int VR_ARENA_SupplyFrame = 20749;
-constexpr int VR_ARENA_SupplyReset = 20750;
-} // namespace fnum
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace

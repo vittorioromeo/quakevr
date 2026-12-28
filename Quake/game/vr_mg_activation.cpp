@@ -14,25 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG_MonsterBeginWalking = 1706;
-constexpr int MG_MonsterStartPaused = 1707;
-constexpr int MG_MonsterRunStart = 1708;
-constexpr int MG_MonsterActivate = 1709;
-constexpr int MG_MonsterPrepare = 1710;
-constexpr int MG_KillTarget = 1711;
-constexpr int MG_MonsterKillDeferred = 1712;
-constexpr int MG_CoopActivate = 1713;
-constexpr int trigger_activate_coop_spawns = 1714;
-constexpr int SUB_Null = 879;
-constexpr int monster_use = 2451;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

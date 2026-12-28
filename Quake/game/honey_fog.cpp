@@ -13,30 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int setFog = 8319;
-constexpr int fog_updateAll = 8320;
-constexpr int fog_setLocal = 8321;
-constexpr int fog_releaseLocal = 8322;
-constexpr int fog_setOverride = 8323;
-constexpr int fog_releaseOverride = 8324;
-constexpr int fog_setOverrideConditional = 8325;
-constexpr int fog_setOverrideFraction = 8326;
-constexpr int fogcontroller_linkgroups = 8327;
-constexpr int trigger_touching = 8328;
-constexpr int trigger_touching_group = 8329;
-constexpr int fogcontroller_think = 8330;
-constexpr int fogcontroller_enable = 8331;
-constexpr int fogcontroller_touch = 8332;
-constexpr int trigger_fogcontroller = 8333;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

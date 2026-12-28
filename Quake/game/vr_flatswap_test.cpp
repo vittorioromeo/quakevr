@@ -18,46 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_FSW_To = 4542;
-constexpr int VR_FSW_Weapon = 4543;
-constexpr int VR_FSW_Holds = 4544;
-constexpr int VR_FSW_HoldName = 4545;
-constexpr int VR_FSW_StripWeapon = 4546;
-constexpr int VR_FSW_Brick = 4547;
-constexpr int VR_FSW_Give = 4548;
-constexpr int VR_FSW_SetHands = 4549;
-constexpr int VR_FSW_DropAll = 4550;
-constexpr int VR_FSW_Press = 4551;
-constexpr int VR_FSW_End = 4552;
-constexpr int VR_FSW_Weapons = 4553;
-constexpr int VR_FSW_MeleeWeapon = 4554;
-constexpr int VR_FSW_MeleeKind = 4555;
-constexpr int VR_FSW_PressWatched = 4556;
-constexpr int VR_FSW_Watched = 4557;
-constexpr int VR_FSW_Melee = 4558;
-constexpr int VR_FSW_Things = 4559;
-constexpr int VR_FSW_Strip = 4560;
-constexpr int VR_FSW_ClipCaseName = 4561;
-constexpr int VR_FSW_ReloadBusy = 4562;
-constexpr int VR_FSW_ClipStep = 4563;
-constexpr int VR_FSW_Clip = 4564;
-constexpr int VR_FNK_Hol = 4565;
-constexpr int VR_FNK_SetOne = 4566;
-constexpr int VR_FNK_SetHolsters = 4567;
-constexpr int VR_FNK_Expect = 4568;
-constexpr int VR_FNK_Press = 4569;
-constexpr int VR_FNK_Matches = 4570;
-constexpr int VR_FNK_Step = 4571;
-constexpr int VR_FSW_NumKeys = 4572;
-constexpr int VR_FlatSwapTest_Frame = 4573;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

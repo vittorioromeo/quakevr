@@ -22,48 +22,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int nextthink = 46;
-constexpr int classname = 28;
-constexpr int punchangle_x = 25;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_EnemyGuns_Precache = 3525;
-constexpr int VR_IsEnemyGun = 3526;
-constexpr int VR_EnemyGun_Name = 3527;
-constexpr int VR_BurstSound = 3528;
-constexpr int VR_GruntGun_ClipSize = 3529;
-constexpr int VR_GetBurstLeft = 3530;
-constexpr int VR_GetBurstNext = 3531;
-constexpr int VR_SetBurst = 3532;
-constexpr int VR_EnemyWeapons_Capped = 3533;
-constexpr int VR_EnemyWeapons_Counted = 3534;
-constexpr int VR_EnemyWeapons_Spared = 3535;
-constexpr int VR_EnemyWeapons_FadeThink = 3536;
-constexpr int VR_EnemyWeapons_Fade = 3537;
-constexpr int VR_EnemyHeld_Scenery = 3538;
-constexpr int VR_EnemyWeapons_MendFades = 3539;
-constexpr int VR_EnemyWeapons_CountedIn = 3540;
-constexpr int VR_EnemyWeapons_MakeRoom = 3541;
-constexpr int VR_DropEnemyGun = 3542;
-constexpr int VR_FireBurstRound = 3543;
-constexpr int VR_FireGruntGun = 3544;
-constexpr int VR_RifleLaser_Touch = 3545;
-constexpr int VR_FireEnforcerRifle = 3546;
-constexpr int VR_EnemyGun_SpentArcs = 3547;
-constexpr int VR_EnemyGun_SpentThink = 3548;
-constexpr int VR_EnemyGun_Spent = 3549;
-constexpr int VR_BurstRound = 3550;
-constexpr int VR_EnemyGuns_Frame = 3551;
-constexpr int VR_EnemyGun_Attack = 3552;
-constexpr int VR_EnemyGun_Counter = 3553;
-constexpr int VR_EnemyGuns_Impulse = 3554;
-constexpr int VR_EnemyGuns_TakeNearest = 3555;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

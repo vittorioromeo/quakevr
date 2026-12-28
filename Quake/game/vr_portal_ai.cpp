@@ -15,20 +15,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AI_PortalEligible = 565;
-constexpr int VR_AI_AimOrigin = 566;
-constexpr int VR_AI_Origin = 567;
-constexpr int VR_AI_Point = 568;
-constexpr int VR_AI_Vector = 569;
-constexpr int VR_AI_ShotReady = 570;
-constexpr int VR_AI_Beam = 571;
-constexpr int VR_AI_Lightning = 572;
-constexpr int VR_AI_HomePoint = 573;
-constexpr int VR_AI_Tag = 574;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -16,64 +16,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int vr_flatrl = 2126;
-constexpr int vr_flatrl_full = 2129;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_FlatReload_Bit = 3099;
-constexpr int VR_FlatReload_HandName = 3100;
-constexpr int VR_FlatReload_NewGameCycles = 3101;
-constexpr int VR_FlatReload_Busy = 3102;
-constexpr int VR_FlatReload_DownTime = 3103;
-constexpr int VR_FlatReload_HoldTime = 3104;
-constexpr int VR_FlatReload_UpTime = 3105;
-constexpr int VR_FlatReload_Storage = 3106;
-constexpr int VR_FlatReload_Can = 3107;
-constexpr int VR_FlatReload_SsgBreaks = 3108;
-constexpr int VR_FlatReload_MagEjects = 3109;
-constexpr int VR_FlatReload_RevolverOpens = 3110;
-constexpr int VR_FlatReload_EjectWanted = 3111;
-constexpr int VR_FlatReload_SetDue = 3112;
-constexpr int VR_FlatReload_RvOpen = 3113;
-constexpr int VR_FlatReload_RvEjectFrame = 3114;
-constexpr int VR_FlatReload_EjectNow = 3115;
-constexpr int VR_FlatReload_EjectFrame = 3116;
-constexpr int VR_FlatReload_Shut = 3117;
-constexpr int VR_FlatReload_Start = 3118;
-constexpr int VR_FlatReload_Stop = 3119;
-constexpr int VR_FlatReload_ProcBit = 3120;
-constexpr int VR_FlatReload_ProcIn = 3121;
-constexpr int VR_FlatReload_ProcHolds = 3122;
-constexpr int VR_FlatReload_ProcKind = 3123;
-constexpr int VR_FlatReload_ProcWanted = 3124;
-constexpr int VR_FlatReload_ProcPutBack = 3125;
-constexpr int VR_FlatReload_ProcStart = 3126;
-constexpr int VR_FlatReload_ProcStop = 3127;
-constexpr int VR_FlatReload_ProcCancelAll = 3128;
-constexpr int VR_FlatReload_ProcEjectHand = 3129;
-constexpr int VR_FlatReload_ProcTake = 3130;
-constexpr int VR_FlatReload_ProcGun = 3131;
-constexpr int VR_FlatReload_ProcEject = 3132;
-constexpr int VR_FlatReload_ProcOpen = 3133;
-constexpr int VR_FlatReload_ProcCloseHand = 3134;
-constexpr int VR_FlatReload_ProcClose = 3135;
-constexpr int VR_FlatReload_CloseDueFrame = 3136;
-constexpr int VR_FlatReload_ProcFrame = 3137;
-constexpr int VR_FlatReload_Begin = 3138;
-constexpr int VR_FlatReload_Key = 3139;
-constexpr int VR_FlatReload_CycleOut = 3140;
-constexpr int VR_FlatReload_Unloadable = 3141;
-constexpr int VR_FlatReload_UnloadFits = 3142;
-constexpr int VR_FlatReload_ClipBack = 3143;
-constexpr int VR_FlatReload_CycleIn = 3144;
-constexpr int VR_FlatReload_AmmoSwitch = 3145;
-constexpr int VR_FlatReload_HandFrame = 3146;
-constexpr int VR_FlatReload_HandFrameOn = 3147;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

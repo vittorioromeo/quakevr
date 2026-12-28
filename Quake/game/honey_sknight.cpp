@@ -12,41 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int sknight_spears_do = 8407;
-constexpr int sknight_spears_do_if = 8408;
-constexpr int sknight_spears_do_if_not = 8409;
-constexpr int IS_PARENTED = 8410;
-constexpr int getSpearOffset = 8411;
-constexpr int sknight_reset_spears_think2 = 8412;
-constexpr int sknight_reset_spears_think = 8413;
-constexpr int sknight_reset_spears = 8414;
-constexpr int sknight_move_spears_think = 8415;
-constexpr int sknight_move_spears = 8416;
-constexpr int sknight_getNextSpearPos = 8417;
-constexpr int sknight_spears_orbit = 8418;
-constexpr int sknight_star_attack_end_think = 8419;
-constexpr int sknight_star_attack_end = 8420;
-constexpr int sknight_star_attack_begin_think = 8421;
-constexpr int sknight_star_attack_begin = 8422;
-constexpr int sknight_setup_spears = 8423;
-constexpr int sknight_die = 8424;
-constexpr int monster_sknight = 8425;
-constexpr int SUB_Null = 879;
-constexpr int SUB_NullPain = 880;
-constexpr int flymonster_start = 2456;
-constexpr int hknight_stand1 = 5329;
-constexpr int hknight_run1 = 5358;
-constexpr int hknight_die = 5392;
-constexpr int hknight_magicc1 = 5420;
-constexpr int sknight_spearpos_init = 8406;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

@@ -13,31 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int vr_liquid_next = 2591;
-constexpr int vr_liquid_air = 2593;
-constexpr int flags = 76;
-constexpr int takedamage = 59;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Liquid_Is = 3851;
-constexpr int VR_Liquid_IsWet = 3852;
-constexpr int VR_Liquid_WetAt = 3853;
-constexpr int VR_Liquid_Touches = 3854;
-constexpr int VR_Liquid_AtFeet = 3855;
-constexpr int VR_Liquid_BurnDamage = 3856;
-constexpr int VR_Liquid_BurnEvery = 3857;
-constexpr int VR_Liquid_LandDamage = 3858;
-constexpr int VR_Liquid_Level = 3859;
-constexpr int VR_Liquid_Immune = 3860;
-constexpr int VR_Liquid_BurnEffect = 3861;
-constexpr int VR_Liquid_Monster = 3862;
-constexpr int VR_Liquids_Frame = 3863;
-constexpr int VR_AirSupply = 3864;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

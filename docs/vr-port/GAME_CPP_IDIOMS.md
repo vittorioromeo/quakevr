@@ -133,7 +133,7 @@ file: old and new files link together, because the table, the decls headers and 
 | 5 | Builtins: `QBUILTIN(qb::x, ...)` -> `bi::x (...)` typed wrappers generated from one signature table; then, hot builtins first (find, traceline, setorigin, sound, makevectors returning its vectors), the engine's PF_* split into a value core the wrapper calls, no OFS marshalling | generator for wrappers; the PF split by hand | 1 day + ~0.3 day per builtin split (~150; the 20 hottest first) | low for wrappers; medium for splits (tempstrings, OFS_RETURN readers) |
 | 6 | Typed calls: `QCPP_CALL` with OFS_PARM stores -> direct `qc::f (args)` where the callee is typed; untyped callees get typed signatures; thunks stay for the engine and dynamic calls | script (the generator already knows the signatures in the decls) | 2-3 days | low |
 | 7 | `self` as a parameter, bottom-up: a function whose callees all take `self` takes it too; the qc:: entry reads the global; `oself = self; self = e; ...; self = oself;` becomes a scoped swap (`SelfScope s (e);`) | call-graph script proposes, a human reviews | 1-2 weeks over the whole tree | medium: a callee that changes self |
-| 8 | Strings: `QSTR` -> named `Str` constants; prints through formatted C++ (Con_Printf/dprint helpers) instead of `sprintf`/`ftos` tempstrings | **done for the constants and the provable prints (qcidiom13)**: game_strs.py, game_prints.py | - | low: the hashes see string ids (the tempstring note below) |
+| 8 | Strings: `QSTR` -> `QS ("text")` where they are used; prints through formatted C++ (Con_Printf/dprint helpers) instead of `sprintf`/`ftos` tempstrings | **done for the constants and the provable prints (qcidiom13)**: game_strs.py, game_prints.py | - | low: the hashes see string ids (the tempstring note below) |
 | 9 | Control flow: the 936 `goto`s and the `qcpp_case` chains to structured code and `switch`; `QCPP_STATE` -> `self.state (frame, fn)` | **mostly done (qcidiom14)**: game_flow.py; left: 258 gotos, the OFS_RETURN temporaries | - | low with hashes |
 | 10 | **Done (qcprofile, 2026-12-01)** for the counts: no statement counts (`FnFrame (num)`, `QCPP_ENTERF(fn)`, no `QCPP_COUNT`, `instr_total`, `profile`, `vr_qcprofile`, `profile_qc`, `vr_qcexec_time`); a loop counts its iterations for the runaway check (`QCPP_LOOP()`, `frame.loop ()`: the same limit, never sooner); `thinkcost` became `thinkcount` (thinks run: the LOD census reports thinks a grunt a frame); profiling is Tracy zones (`QVR_TRACY_SCOPE` in the costly game functions, a named zone at each engine entry) and vr_profile. Left: the `qct::` thunks shrink when the engine calls typed functions | by hand | - | none: nothing decided by the counts, the state hashes unchanged |
 
@@ -141,8 +141,8 @@ Step 2's state (qcidiom4, 2026-11-30): `Misc/quakevr/game_idiom.py <files>` does
 evaluation-order rule for stores, the self analysis over the whole tree); done on ai, fight, combat, the armed grunts'
 files and orig_mon_soldier, each batch proven by `Misc/quakevr/game_idiom_hash.sh` (4 seeded scenes) identical. The
 self hoist reaches 79 of 692 functions there: T_Damage can reach real clobbers (VR_Embed_Free, wpnthrow_handtouch_impl),
-so most thinks keep `E(G->self)->f` until step 7 makes self a parameter. game_frames.py and `qvr_checks game_fnum` read
-the rewritten files (the tools list below).
+so most thinks keep `E(G->self)->f` until step 7 makes self a parameter. game_frames.py reads the rewritten files
+(the tools list below).
 
 Step 2 done over the whole tree (qcidiom5, 2026-11-30): every game file but hip_clock (by hand) and the tables, in 10
 batches, each proven by the hashes (5 scenes since: bench_crowd_ad for AD's monsters): 24,176 functions on `FnFrame`,
@@ -443,6 +443,12 @@ QuakeC line above each statement is gone where it only repeated the C++; what st
 a line naming a constant the C++ has only as a number (put the name in when you touch it: `qk::X`, `WID_X`). The
 `// file.qc:N` line above each function stays (fgdgen, tests_for). About 215,000 lines fewer.
 
+gametables (2026-12-28): **no hand-kept copies of the tables.** A text stands where it is used, `QS ("text")`: it takes its place
+in the progs' string table at its first use after a load, and equal texts share one (the `namespace qstr` blocks, their
+slots in the globals and their `initstrings` rows are gone; so is game_strs.py). A file's `fnum::`, `fld::` and `g::` numbers
+come with its view of the globals, which the build makes from game_table.cpp, game_fields.h and game_globals.h
+(Misc/quakevr/game_gview.py): name one and it is there, and it can't be wrong. About 120,000 lines fewer.
+
 ### Tools to update as files are rewritten
 
 (Since gamefmt the game files are clang-formatted: the tools that still run (game_frames, game_gview, game_types,
@@ -459,7 +465,6 @@ formatted files needs its regexes loosened the same way first.)
   `// <file>.qc:<line>` origin line; spawnflag names stay in the QUAKED comment (the body's `& NAME` scan needs the
   QuakeC form or a `spawnflags` read fgdgen learns).
 - `qvr_checks test_numbers` reads a dispatcher's C++ conditions (`request == 12.0f`, `>=`, a `switch`).
-- A new check (qvr_checks): each `namespace fnum` constant matches its game_table.cpp line's name and index.
 - `game_unity.py`: game_ent.h is a game header, `fnum` is renamed per member like g/fld/qb; other file-local names in a
   rewritten file must be its own (prefix them: `clockSetPos`), since an anonymous namespace is shared in a group.
 

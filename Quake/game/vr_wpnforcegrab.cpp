@@ -20,52 +20,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int movetype = 8;
-constexpr int avelocity = 22;
-constexpr int velocity_z = 18;
-constexpr int avelocity_y = 23;
-constexpr int avelocity_z = 24;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Forcegrab_GetTarget = 955;
-constexpr int VR_Forcegrab_Set = 956;
-constexpr int VR_Forcegrab_IsHandBusy = 957;
-constexpr int VR_Hand_Free = 958;
-constexpr int VR_Forcegrab_IsPulling = 959;
-constexpr int VR_Forcegrab_WaitsForRelease = 960;
-constexpr int VR_Forcegrab_SetPulled = 961;
-constexpr int VR_Forcegrab_Reset = 962;
-constexpr int VR_Forcegrab_Centre = 963;
-constexpr int VR_Forcegrab_GrabPoint = 964;
-constexpr int VR_Weapon_Spent = 965;
-constexpr int VR_EnemyGun_DepletedSkipped = 966;
-constexpr int VR_Forcegrab_IsEligible = 967;
-constexpr int VR_Forcegrab_FindTarget = 968;
-constexpr int VR_Forcegrab_FindTargetAlong = 969;
-constexpr int VR_Forcegrab_Flicked = 970;
-constexpr int VR_Forcegrab_Restore = 971;
-constexpr int VR_Forcegrab_FlatFree = 972;
-constexpr int VR_Forcegrab_FlatGrab = 973;
-constexpr int VR_Forcegrab_FlatPreview = 974;
-constexpr int VR_Forcegrab_FlatDropHand = 975;
-constexpr int VR_Forcegrab_FlatDrop = 976;
-constexpr int VR_Forcegrab_CanCatch = 977;
-constexpr int VR_Forcegrab_Distances = 978;
-constexpr int VR_Forcegrab_Catch = 979;
-constexpr int VR_Forcegrab_Miss = 980;
-constexpr int VR_Forcegrab_FlightThink = 981;
-constexpr int VR_Forcegrab_Launch = 982;
-constexpr int VR_Forcegrab_PortalTest = 983;
-constexpr int VR_Forcegrab_HandFrame = 984;
-constexpr int W_Frame_Forcegrab = 985;
-constexpr int VR_PickupObj_Handtouch = 826;
-constexpr int weapon_touch = 835;
-constexpr int VR_Carry_Handtouch = 1073;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 

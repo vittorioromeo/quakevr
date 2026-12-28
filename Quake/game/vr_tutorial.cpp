@@ -26,56 +26,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int nextthink = 46;
-constexpr int flags = 76;
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Tut_CornerOrigin = 2674;
-constexpr int VR_Tut_Make = 2675;
-constexpr int VR_Tut_Precache = 2676;
-constexpr int trigger_vr_health_gate_touch = 2677;
-constexpr int trigger_vr_health_gate = 2678;
-constexpr int VR_Spawner_Alive = 2679;
-constexpr int VR_Spawner_Rouse = 2680;
-constexpr int VR_Spawner_Unstrand = 2681;
-constexpr int VR_Spawner_Make = 2682;
-constexpr int func_vr_spawner_think = 2683;
-constexpr int func_vr_spawner_use = 2684;
-constexpr int func_vr_spawner = 2685;
-constexpr int func_vr_target_die = 2686;
-constexpr int func_vr_target = 2687;
-constexpr int trap_vr_shooter_use = 2688;
-constexpr int trap_vr_shooter = 2689;
-constexpr int VR_Restock_Near = 2690;
-constexpr int VR_Restock_Put = 2691;
-constexpr int func_vr_restock_think = 2692;
-constexpr int func_vr_restock_use = 2693;
-constexpr int func_vr_restock = 2694;
-constexpr int VR_Checkpoint_SaveName = 2695;
-constexpr int VR_Checkpoint_Take = 2696;
-constexpr int info_vr_checkpoint_think = 2697;
-constexpr int info_vr_checkpoint_use = 2698;
-constexpr int info_vr_checkpoint = 2699;
-constexpr int VR_Checkpoint_Latest = 2700;
-constexpr int VR_Checkpoint_Respawn = 2701;
-constexpr int target_vr_music_use = 2702;
-constexpr int target_vr_music = 2703;
-constexpr int target_vr_message_think = 2704;
-constexpr int target_vr_message_use = 2705;
-constexpr int target_vr_message = 2706;
-constexpr int VR_Tutorial_Frame = 2707;
-constexpr int SUB_Null = 879;
-constexpr int SUB_NullPain = 880;
-constexpr int SUB_Remove = 881;
-constexpr int OgreGrenadeExplode = 5605;
-constexpr int OgreGrenadeTouch = 5606;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

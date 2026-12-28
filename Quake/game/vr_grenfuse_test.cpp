@@ -15,25 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles = 19;
-constexpr int ammo_rockets = 56;
-constexpr int carry_player = 1096;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_GFT_To = 4520;
-constexpr int VR_GFT_End = 4521;
-constexpr int VR_GFT_Name = 4522;
-constexpr int VR_GFT_Ahead = 4523;
-constexpr int VR_GFT_Launch = 4524;
-constexpr int VR_GFT_Gone = 4525;
-constexpr int VR_GrenFuseTest_Frame = 4527;
-constexpr int VR_Grenade_Think = 1335;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

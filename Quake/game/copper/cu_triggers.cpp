@@ -11,61 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int count = 527;
-constexpr int target = 90;
-constexpr int velocity = 16;
-constexpr int targetname = 91;
-constexpr int velocity_y = 17;
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_trigger_reactivate = 22409;
-constexpr int cu_CheckValidTouch = 22410;
-constexpr int cu_InitTrigger = 22411;
-constexpr int cu_InitTriggerBounds = 22412;
-constexpr int cu_InitTriggerSounds = 22413;
-constexpr int cu_multi_wait = 22414;
-constexpr int cu_multi_trigger = 22415;
-constexpr int cu_multi_trigger_coop = 22416;
-constexpr int cu_multi_killed = 22417;
-constexpr int cu_multi_use = 22418;
-constexpr int cu_multi_touch = 22419;
-constexpr int cu_init_trigger_multiple = 22420;
-constexpr int cu_trigger_multiple = 22421;
-constexpr int cu_trigger_multiple_box = 22422;
-constexpr int cu_trigger_once = 22423;
-constexpr int cu_trigger_once_box = 22424;
-constexpr int cu_secret_use = 22425;
-constexpr int cu_trigger_secret_setup = 22426;
-constexpr int cu_target_secret_check = 22427;
-constexpr int cu_target_secret = 22428;
-constexpr int cu_trigger_secret = 22429;
-constexpr int cu_trigger_secret_box = 22430;
-constexpr int cu_skill_set = 22431;
-constexpr int cu_target_setskill_use = 22432;
-constexpr int cu_target_setskill = 22433;
-constexpr int cu_trigger_skill_touch = 22434;
-constexpr int cu_trigger_setskill = 22435;
-constexpr int cu_trigger_onlyregistered_touch = 22436;
-constexpr int cu_trigger_onlyregistered = 22437;
-constexpr int cu_hurt_on = 22438;
-constexpr int cu_hurt_retouch = 22439;
-constexpr int cu_hurt_touch = 22440;
-constexpr int cu_trigger_hurt = 22441;
-constexpr int cu_trigger_hurt_box = 22442;
-constexpr int cu_trigger_push_touch = 22443;
-constexpr int cu_trigger_push_find = 22444;
-constexpr int cu_trigger_push = 22445;
-constexpr int cu_trigger_monsterjump_touch = 22446;
-constexpr int cu_trigger_monsterjump_init = 22447;
-constexpr int cu_trigger_monsterjump = 22448;
-constexpr int cu_trigger_monsterjump_box = 22449;
-constexpr int cu_SUB_Null = 21828;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -11,41 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ad_invisible_time = 3041;
-constexpr int ad_invincible_time = 3039;
-constexpr int ad_rad_time = 3044;
-constexpr int super_time = 485;
-constexpr int ad_sharpshoot_time = 3655;
-constexpr int ad_nailpiercer_time = 3658;
-constexpr int ad_lavashield_time = 3630;
-constexpr int ad_airtank_time = 3634;
-constexpr int ad_blastbelt_time = 3642;
-constexpr int ad_jumpboots_time = 3646;
-constexpr int ad_airtank_sound = 3635;
-constexpr int ad_airtank_level = 3637;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_ResetPowerInvRing = 10358;
-constexpr int ad_ResetPowerPent = 10359;
-constexpr int ad_ResetPowerEnvSuit = 10360;
-constexpr int ad_ResetPowerQuad = 10361;
-constexpr int ad_ResetPowerQuadItem = 10362;
-constexpr int ad_ResetPowerSharp = 10363;
-constexpr int ad_ResetPowerPiercer = 10364;
-constexpr int ad_ResetPowerLavaShield = 10365;
-constexpr int ad_ResetPowerAirTank = 10366;
-constexpr int ad_ResetPowerBlastbelt = 10367;
-constexpr int ad_ResetPowerJumpBoots = 10368;
-constexpr int ad_ResetPowerSystem = 10369;
-constexpr int ad_PlayLavaShieldSound = 10370;
-constexpr int ad_PlayBlastBeltSound = 10371;
-constexpr int ad_PlayPentagramSound = 10372;
-constexpr int ad_ClientPowerups = 10373;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

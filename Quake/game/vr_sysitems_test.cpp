@@ -22,10 +22,6 @@ namespace
 using game::Ent;
 using game::Str;
 namespace bi = game::bi;
-namespace fld
-{
-constexpr int classname = 28; // (its field offset, as the generated files name it)
-} // namespace fld
 
 constexpr float widNailgun = 6.0f; // WID_NAILGUN
 constexpr float widShotgun = 4.0f; // WID_SHOTGUN

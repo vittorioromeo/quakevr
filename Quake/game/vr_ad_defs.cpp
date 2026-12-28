@@ -10,14 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Pack_AD = 576;
-constexpr int AD_Rules = 577;
-constexpr int VR_AD_FeatureScope = 578;
-constexpr int AD_UpgradeScope = 579;
-} // namespace fnum
 namespace bi = game::bi;
 } // namespace
 

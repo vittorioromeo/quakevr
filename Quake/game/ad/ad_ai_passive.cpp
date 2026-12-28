@@ -10,24 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_check_passivestate_exception = 10102;
-constexpr int ad_setup_passivestate_boss = 10103;
-constexpr int ad_setup_passivestate = 10104;
-constexpr int ad_trigger_passivestate_event = 10105;
-constexpr int ad_check_passivestate_switch = 10106;
-constexpr int ad_check_passivestate_system = 10107;
-constexpr int ad_change_passivestate = 10108;
-constexpr int ad_trigger_monsterpassivestate_use = 10109;
-constexpr int ad_trigger_monsterpassivestate = 10110;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

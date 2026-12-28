@@ -12,21 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AmmoUtil_AmmoIdToItemId = 896;
-constexpr int VR_AmmoUtil_GetAmmoCountByAmmoId = 897;
-constexpr int VR_AmmoUtil_SetAmmoCountByAmmoId = 898;
-constexpr int VR_AmmoUtil_AddAmmoCountByAmmoId = 899;
-constexpr int VR_AmmoUtil_AmmoIdToItemName = 900;
-constexpr int VR_AmmoUtil_AmmoIdToNetname = 901;
-constexpr int VR_AmmoUtil_DelAmmoCountByAmmoId = 902;
-constexpr int VR_MaxAmmo = 903;
-constexpr int VR_BaseHealth = 904;
-constexpr int VR_MaxHealth = 905;
-constexpr int VR_MegaHealthCap = 906;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

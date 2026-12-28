@@ -16,19 +16,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int flags = 76;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGAP_Set = 21622;
-constexpr int VR_AGAP_Key = 21623;
-constexpr int VR_AGAP_End = 21624;
-constexpr int VR_AGAP_Fail = 21625;
-constexpr int VR_AGAP_Frame = 21626;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

@@ -27,64 +27,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Limb_Bit = 3401;
-constexpr int VR_Limb_IsZombie = 3402;
-constexpr int VR_Limb_Allowed = 3403;
-constexpr int VR_Limb_WearAllowed = 3404;
-constexpr int VR_Limb_At = 3405;
-constexpr int VR_Limb_Arm = 3406;
-constexpr int VR_Limb_Throw = 3407;
-constexpr int VR_Limb_SetMass = 3408;
-constexpr int VR_Limb_EndFountainThink = 3409;
-constexpr int VR_Limb_EndFountain = 3410;
-constexpr int VR_Limb_MakeRoom = 3411;
-constexpr int VR_Limb_Stump = 3412;
-constexpr int VR_Limb_PopEffects = 3413;
-constexpr int VR_Limb_Cut = 3414;
-constexpr int VR_Limb_Killed = 3415;
-constexpr int VR_Limb_Blow = 3416;
-constexpr int VR_Limb_CorpseBlow = 3417;
-constexpr int VR_Limb_PieceAt = 3418;
-constexpr int VR_Limb_WearPiece = 3419;
-constexpr int VR_Limb_WearPellet = 3420;
-constexpr int VR_Limb_WearHow = 3421;
-constexpr int VR_Limb_WearInto = 3422;
-constexpr int VR_Limb_CorpseWear = 3423;
-constexpr int VR_Limb_Saw = 3424;
-constexpr int VR_Limb_RagdollPiece = 3425;
-constexpr int VR_Limb_RagdollHit = 3426;
-constexpr int VR_Limb_Thrown = 3427;
-constexpr int VR_Limb_Pellet = 3428;
-constexpr int VR_Limb_BlastArm = 3429;
-constexpr int VR_Limb_BoltArm = 3430;
-constexpr int VR_Limb_ThrownArm = 3431;
-constexpr int VR_Limb_QuadArm = 3432;
-constexpr int VR_Limb_TopJoints = 3433;
-constexpr int VR_Limb_BlastPops = 3434;
-constexpr int VR_Limb_BlastKilled = 3435;
-constexpr int VR_Limb_GibAll = 3436;
-constexpr int VR_Limb_GibsWanted = 3437;
-constexpr int VR_Decap_Blow = 3438;
-constexpr int VR_Decap_CorpseBlow = 3439;
-constexpr int VR_Decap_Saw = 3440;
-constexpr int VR_Dismember_Thrown = 3441;
-constexpr int VR_Decap_Pellet = 3442;
-constexpr int VR_Decap_BlastArm = 3443;
-constexpr int VR_Decap_BoltArm = 3444;
-constexpr int VR_Decap_ProjArm = 3445;
-constexpr int VR_Dismember_ThrownArm = 3446;
-constexpr int VR_Decap_QuadArm = 3447;
-constexpr int SUB_Remove = 881;
-constexpr int VR_Decap_FountainThink = 3371;
-constexpr int VR_Decap_ZombieDie = 3376;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

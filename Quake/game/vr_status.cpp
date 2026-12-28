@@ -9,15 +9,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Status_Soak = 4015;
-constexpr int VR_Status_Wet = 4016;
-constexpr int VR_Status = 4017;
-constexpr int VR_Status_Ignite = 4018;
-constexpr int VR_Status_Douse = 4019;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

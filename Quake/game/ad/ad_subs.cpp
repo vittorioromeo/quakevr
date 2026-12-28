@@ -12,36 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_SUB_Remove = 9731;
-constexpr int ad_SUB_Null_pain = 9732;
-constexpr int ad_TargetMovedir = 9733;
-constexpr int ad_TargetMovedirReturn = 9734;
-constexpr int ad_SetMovedir = 9735;
-constexpr int ad_InitTrigger = 9736;
-constexpr int ad_SUB_FacingAngle_Tick = 9737;
-constexpr int ad_SUB_FacingAngle_Setup = 9738;
-constexpr int ad_SUB_CalcMove = 9739;
-constexpr int ad_SUB_CalcMoveDone = 9740;
-constexpr int ad_SUB_MoveEntityDone = 9742;
-constexpr int ad_SUB_CalcAngleMove = 9744;
-constexpr int ad_SUB_CalcAngleMoveDone = 9745;
-constexpr int ad_DelayThink = 9747;
-constexpr int ad_SUB_UseTargets = 9748;
-constexpr int ad_SUB_AttackFinished = 9749;
-constexpr int ad_SUB_CheckRefire = 9750;
-constexpr int ad_play_teleport = 9751;
-constexpr int ad_spawn_tfog = 9752;
-constexpr int ad_tdeath_touch = 9753;
-constexpr int ad_spawn_tdeath = 9754;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

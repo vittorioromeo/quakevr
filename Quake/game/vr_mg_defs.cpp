@@ -10,24 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int MG_registered = 1961;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int Dopa_Campaign = 1696;
-constexpr int MG_WorldCampaign = 1697;
-constexpr int MG_ExplicitMoveDir = 1698;
-constexpr int MG_WorldGuard = 1699;
-constexpr int MG_RegisterFrameTickEntity = 1700;
-constexpr int MG_RemoveFrameTickEntity = 1701;
-constexpr int MG_WorldFrame = 1702;
-constexpr int MG_mod = 1703;
-constexpr int MG_sin = 1704;
-constexpr int MG_cos = 1705;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

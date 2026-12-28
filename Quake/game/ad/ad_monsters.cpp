@@ -15,52 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ad_liquidcheck = 3396;
-constexpr int ad_idletimer = 3504;
-constexpr int ad_gibhealth = 3231;
-constexpr int flags = 76;
-constexpr int targetname = 91;
-constexpr int ideal_yaw = 85;
-constexpr int ad_attack_finished = 3034;
-constexpr int view_ofs_z = 64;
-constexpr int angles = 19;
-constexpr int angles_z = 21;
-constexpr int origin_z = 12;
-constexpr int max_health = 79;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_monster_use = 10473;
-constexpr int ad_monster_liquid_check = 10474;
-constexpr int ad_monster_idle_sound = 10475;
-constexpr int ad_monster_sightsound = 10476;
-constexpr int ad_monster_footstep = 10477;
-constexpr int ad_monster_death_precheck = 10478;
-constexpr int ad_monster_fade = 10479;
-constexpr int ad_monster_death_postcheck = 10480;
-constexpr int ad_monster_deadbody_check = 10481;
-constexpr int ad_monster_death_use = 10482;
-constexpr int ad_monster_remove_kill = 10483;
-constexpr int ad_monster_pain_check = 10484;
-constexpr int ad_monster_targets = 10485;
-constexpr int ad_monster_spawn = 10486;
-constexpr int ad_monster_spawndelay = 10487;
-constexpr int ad_monster_bbox = 10488;
-constexpr int ad_monster_checkspawn = 10489;
-constexpr int ad_monster_start = 10490;
-constexpr int ad_walkmonster_start_go = 10491;
-constexpr int ad_flymonster_start_go = 10492;
-constexpr int ad_swimmonster_start_go = 10493;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_SUB_Remove = 9731;
-constexpr int ad_model_fade = 9780;
-constexpr int ad_monster_ThrowGib = 10088;
-constexpr int ad_FoundTarget = 10163;
-constexpr int ad_CheckAttack = 10261;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

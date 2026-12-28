@@ -7,15 +7,6 @@
 #include "game_fields.h"
 #include "game_ent.h"
 
-namespace
-{
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_PelletHeavy = 1;
-} // namespace fnum
-} // namespace
-
 namespace qc
 {
 

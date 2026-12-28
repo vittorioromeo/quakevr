@@ -24,63 +24,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int punchangle_x = 25;
-constexpr int rvh_shot_at = 2367;
-constexpr int rvh_ejframes = 2386;
-constexpr int rvh_ejpeak = 2385;
-constexpr int rvh_fot = 2373;
-constexpr int rvh_fct = 2374;
-constexpr int rvh_fc = 2371;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Revolver_Precache = 3590;
-constexpr int VR_Revolver_Chambers = 3591;
-constexpr int VR_Revolver_CycleStep = 3592;
-constexpr int VR_RV_Wrap = 3593;
-constexpr int VR_RV_Pow4 = 3594;
-constexpr int VR_Revolver_Chamber = 3595;
-constexpr int VR_Revolver_SetChamber = 3596;
-constexpr int VR_Revolver_Count = 3597;
-constexpr int VR_Revolver_Desc = 3598;
-constexpr int VR_Revolver_Sync = 3599;
-constexpr int VR_Revolver_CylAngle = 3600;
-constexpr int VR_Revolver_Advance = 3601;
-constexpr int VR_Revolver_Hand = 3602;
-constexpr int VR_RV_AngleNorm = 3603;
-constexpr int VR_Revolver_Frame = 3604;
-constexpr int VR_Revolver_ChamberFor = 3605;
-constexpr int VR_RV_Sound = 3606;
-constexpr int VR_Revolver_SlugBegin = 3607;
-constexpr int VR_Revolver_SlugEnd = 3608;
-constexpr int VR_Revolver_SlugFrom = 3609;
-constexpr int W_FireRevolver = 3610;
-constexpr int VR_Revolver_Fall = 3611;
-constexpr int VR_Revolver_Attack = 3612;
-constexpr int VR_Revolver_Open = 3613;
-constexpr int VR_Revolver_IsOut = 3614;
-constexpr int VR_Revolver_Home = 3615;
-constexpr int VR_Revolver_Close = 3616;
-constexpr int VR_Revolver_Eject = 3617;
-constexpr int VR_Revolver_EjectReady = 3618;
-constexpr int VR_Revolver_LoadInto = 3619;
-constexpr int VR_Revolver_FlickForce = 3620;
-constexpr int VR_Revolver_FlickRate = 3621;
-constexpr int VR_Revolver_ArmShare = 3622;
-constexpr int VR_Revolver_SwingGuard = 3623;
-constexpr int VR_Revolver_Flick = 3624;
-constexpr int VR_Revolver_PushStep = 3625;
-constexpr int VR_Revolver_Push = 3626;
-constexpr int VR_Revolver_OtherHand = 3627;
-constexpr int VR_Revolver_SpinStep = 3628;
-constexpr int VR_Revolver_ReloadFrame = 3629;
-constexpr int VR_Revolver_HandFrame = 3630;
-constexpr int VR_Revolver_PlayerFrame = 3631;
-constexpr int weapon_revolver = 3632;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -26,54 +26,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int targetname = 91;
-constexpr int flags = 76;
-constexpr int angles_y = 20;
-constexpr int pain_finished = 476;
-constexpr int weapon2 = 125;
-constexpr int weapon = 50;
-constexpr int model = 29;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_BT_Total = 9294;
-constexpr int MG3_BT_Spawn = 9295;
-constexpr int MG3_BT_Count = 9296;
-constexpr int MG3_BT_TargetUse = 9297;
-constexpr int MG3_BT_Target = 9298;
-constexpr int MG3_BT_KillSpawns = 9299;
-constexpr int MG3_BT_Report = 9300;
-constexpr int MG3_BT_Wake = 9301;
-constexpr int MG3_BT_GhostSlimeStep = 9303;
-constexpr int MG3_BT_MapSacrifices = 9304;
-constexpr int MG3_BT_LavaBalls = 9305;
-constexpr int MG3_BT_MapLavaStep = 9307;
-constexpr int MG3_BT_SuperShamblerStep = 9308;
-constexpr int MG3_BT_MapSuperShambler = 9309;
-constexpr int MG3_BT_Backpacks = 9310;
-constexpr int MG3_BT_Flinches = 9311;
-constexpr int MG3_BT_StockStep = 9312;
-constexpr int MG3_BestiaryTestFrame = 9313;
-constexpr int SUB_Null = 879;
-constexpr int SUB_NullPain = 880;
-constexpr int zombie_missile = 6352;
-constexpr int mg3_zombie_hang1 = 6424;
-constexpr int lavaman_awake = 7539;
-constexpr int orb_pain2 = 8693;
-constexpr int orb_death4 = 8699;
-constexpr int orb_death_touch = 8700;
-constexpr int mg3_ghost_touch = 8775;
-constexpr int sacrifice_counter_use = 8785;
-constexpr int lavaman_force_death = 8797;
-constexpr int supsham_smash1 = 8845;
-constexpr int supsham_swingl1 = 8858;
-constexpr int supsham_magic_b1 = 8893;
-constexpr int supsham_die = 8922;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

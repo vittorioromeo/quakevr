@@ -18,38 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int vr_drp_pend_at = 4202;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_DRP_PlayerSeg = 20315;
-constexpr int VR_DRP_Lunge = 20316;
-constexpr int VR_DRP_LungeLine = 20317;
-constexpr int VR_DRP_Baked = 20318;
-constexpr int VR_DRP_Applies = 20319;
-constexpr int VR_DRP_Done = 20320;
-constexpr int VR_DRP_Stretch = 20321;
-constexpr int VR_DRP_Marks = 20322;
-constexpr int VR_DRP_PvpApplies = 20323;
-constexpr int VR_DRP_PvpPair = 20324;
-constexpr int VR_DRP_Eval = 20325;
-constexpr int VR_DRP_Show = 20326;
-constexpr int VR_DRP_Debug = 20327;
-constexpr int VR_DRP_DebugLine = 20328;
-constexpr int VR_DRP_DropHeld = 20329;
-constexpr int VR_DRP_Frame = 20330;
-constexpr int VR_DRP_HandLines = 20331;
-constexpr int VR_DRP_TimingShare = 20332;
-constexpr int VR_DRP_BecameValid = 20333;
-constexpr int VR_DRP_Timing = 20334;
-constexpr int VR_DRP_HeldThink = 20335;
-constexpr int VR_DRP_Blow = 20336;
-constexpr int VR_DRP_Effects = 20337;
-constexpr int VR_DRP_ShowLines = 20338;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

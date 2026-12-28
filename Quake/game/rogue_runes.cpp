@@ -11,34 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int velocity_z = 18;
-constexpr int velocity_x = 16;
-constexpr int velocity_y = 17;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int RuneTouch = 7997;
-constexpr int RuneSpawnPoint = 7998;
-constexpr int RuneRespawn = 7999;
-constexpr int SpawnRune = 8000;
-constexpr int DropRune = 8001;
-constexpr int DoSpawnRunes = 8002;
-constexpr int SpawnRunes = 8003;
-constexpr int RuneApplyEarth = 8004;
-constexpr int RuneApplyBlackNoise = 8005;
-constexpr int RuneApplyBlack = 8006;
-constexpr int RuneApplyHell = 8007;
-constexpr int VR_HasteActive = 8008;
-constexpr int VR_Haste_FullAuto = 8009;
-constexpr int VR_Haste_FramePace = 8010;
-constexpr int RuneApplyElder = 8011;
-constexpr int RuneHasElder = 8012;
-constexpr int RunePrecache = 8013;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

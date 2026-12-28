@@ -23,17 +23,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int main = 4631;
-constexpr int VR_World_Precache = 4632;
-constexpr int worldspawn = 4633;
-constexpr int StartFrame = 4634;
-constexpr int bodyque = 4635;
-constexpr int InitBodyQue = 4636;
-constexpr int CopyToBodyQue = 4637;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

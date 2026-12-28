@@ -30,14 +30,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Dummy_Type = 9654;
-constexpr int VR_Dummy_TypeSpawn = 9655;
-constexpr int VR_Dummy_Make = 9656;
-constexpr int VR_Dummy_Available = 9657;
-} // namespace fnum
 namespace bi = game::bi;
 using game::Ent;
 } // namespace

@@ -17,23 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGAM_Print = 21308;
-constexpr int VR_AGAM_Check = 21309;
-constexpr int VR_AGAM_Code = 21310;
-constexpr int VR_AGAM_SpawnOk = 21311;
-constexpr int VR_AGAM_Expected = 21312;
-constexpr int VR_AGAM_Backpack = 21313;
-constexpr int VR_AGAM_ClearBackpacks = 21314;
-constexpr int VR_AGAM_Begin = 21315;
-constexpr int VR_AGAM_Frame = 21316;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

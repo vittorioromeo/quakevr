@@ -13,34 +13,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AM_AfterLoad = 19850;
-constexpr int VR_AM_Row = 19851;
-constexpr int VR_AM_Resolve = 19852;
-constexpr int VR_AM_PoseKind = 19853;
-constexpr int VR_AM_KnightBody = 19854;
-constexpr int VR_AM_HasSpell = 19855;
-constexpr int VR_AM_Hand = 19856;
-constexpr int VR_AM_GunRear = 19857;
-constexpr int VR_AM_GunMuzzle = 19858;
-constexpr int VR_AM_GunUp = 19859;
-constexpr int VR_AM_Fit = 19860;
-constexpr int VR_AM_Anim = 19861;
-constexpr int VR_AM_RunStep = 19862;
-constexpr int VR_AM_StandFrame = 19863;
-constexpr int VR_AM_Holds = 19864;
-constexpr int VR_AM_Takes = 19865;
-constexpr int VR_AM_Pain = 19866;
-constexpr int SUB_Null = 879;
-constexpr int monster_enforcer = 5228;
-constexpr int hknight_magicc1 = 5420;
-constexpr int monster_hell_knight = 5501;
-constexpr int monster_knight = 5604;
-constexpr int monster_ogre = 5753;
-constexpr int monster_army = 6104;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

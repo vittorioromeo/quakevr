@@ -10,30 +10,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int LightStyles = 10495;
-constexpr int LightStylesHalf = 10521;
-} // namespace g
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int dynamiclight = 1747;
-constexpr int MG_LightFractionToStyle = 1749;
-constexpr int MG_LightFractionToStyleHalf = 1750;
-constexpr int MG_target_lightramp_setlight = 1751;
-constexpr int MG_target_lightramp_tick = 1752;
-constexpr int MG_target_lightramp_use = 1753;
-constexpr int MG_target_lightramp_init = 1754;
-constexpr int target_lightramp = 1755;
-constexpr int VR_MG_FlameModel = 1756;
-constexpr int light_flame_gas = 1757;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

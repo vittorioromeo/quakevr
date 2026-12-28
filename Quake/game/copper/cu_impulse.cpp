@@ -10,22 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_Cheat_Keys = 22134;
-constexpr int cu_Cheat_Items = 22135;
-constexpr int cu_Cheat_Genocide = 22136;
-constexpr int cu_Cheat_Undying = 22137;
-constexpr int cu_Cheat_Quad = 22138;
-constexpr int cu_Cheat_Pent = 22139;
-constexpr int cu_Cheat_Ring = 22140;
-constexpr int cu_Cheat_Suit = 22141;
-constexpr int cu_ServerflagsCommand = 22142;
-constexpr int cu_ImpulseCommands = 22143;
-constexpr int cu_mon_spawner_tryspawn = 22325;
-constexpr int cu_trigger_relay_use = 22495;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

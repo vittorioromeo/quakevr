@@ -10,20 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles = 19;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG_ModAngles = 1741;
-constexpr int info_rotate_axis = 1742;
-constexpr int MG_rotate_object_continuously_tick = 1743;
-constexpr int MG_rotate_object_tween_tick = 1744;
-constexpr int MG_rotate_object_continuously_use = 1745;
-constexpr int rotate_object_continuously = 1746;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

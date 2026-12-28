@@ -8,23 +8,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_ARENA_BannerSeconds = 20751;
-constexpr int VR_ARENA_BannerShow = 20752;
-constexpr int VR_ARENA_BannerValue = 20753;
-constexpr int VR_ARENA_BannerText = 20754;
-constexpr int VR_ARENA_BannerFrame = 20755;
-constexpr int info_arena_banner = 20756;
-constexpr int VR_ARENA_CountThink = 20667;
-constexpr int VR_ARENA_CountStart = 20669;
-constexpr int VR_ARK_HoldThink = 20714;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

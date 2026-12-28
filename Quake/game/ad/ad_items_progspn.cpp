@@ -12,28 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int origin_z = 12;
-constexpr int angles_y = 20;
-constexpr int targetname = 91;
-constexpr int ad_sighttarget = 3095;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_item_proglist_setup = 10590;
-constexpr int ad_item_progspawn_animateskin = 10591;
-constexpr int ad_item_progspawn_fx = 10592;
-constexpr int ad_item_progspawn_off = 10593;
-constexpr int ad_item_progspawn_on = 10594;
-constexpr int ad_item_progspawn_touch = 10595;
-constexpr int ad_item_proglist_controller_setup = 10596;
-constexpr int ad_item_proglist_controller = 10597;
-constexpr int ad_item_progspawn_setup = 10598;
-constexpr int ad_item_progspawn = 10599;
-constexpr int ad_SUB_Null = 9730;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

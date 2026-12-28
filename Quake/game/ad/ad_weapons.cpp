@@ -19,63 +19,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ad_bodyonflr = 3569;
-constexpr int ad_attack_finished = 3034;
-constexpr int punchangle_x = 25;
-constexpr int velocity_z = 18;
-constexpr int ad_powerup_sound = 3653;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_forceweaponswitch = 10600;
-constexpr int ad_W_FireAxe = 10601;
-constexpr int ad_ClearMultiDamage = 10602;
-constexpr int ad_ApplyMultiDamage = 10603;
-constexpr int ad_AddMultiDamage = 10604;
-constexpr int ad_MarkAttack = 10605;
-constexpr int ad_TraceAttack = 10606;
-constexpr int ad_FireBullets = 10607;
-constexpr int ad_W_FireShotgun = 10608;
-constexpr int ad_W_FireSuperShotgun = 10609;
-constexpr int ad_W_FireSpikes = 10610;
-constexpr int ad_W_FireGrenade = 10611;
-constexpr int ad_W_FireRocket = 10612;
-constexpr int ad_W_FirePlasma = 10613;
-constexpr int ad_LightningDamage = 10614;
-constexpr int ad_LightningReflection = 10615;
-constexpr int ad_PlayerLightningDamage = 10616;
-constexpr int ad_W_FireLightning = 10617;
-constexpr int ad_W_SetCurrentAmmo = 10618;
-constexpr int ad_W_BestWeapon = 10619;
-constexpr int ad_W_CheckNoAmmo = 10620;
-constexpr int ad_W_Attack = 10621;
-constexpr int ad_W_ChangeWeapon = 10622;
-constexpr int ad_CycleWeaponCommand = 10623;
-constexpr int ad_CycleWeaponReverseCommand = 10624;
-constexpr int ad_W_WeaponFrame = 10625;
-constexpr int ad_SUB_Remove = 9731;
-constexpr int ad_player_axe1 = 10627;
-constexpr int ad_player_axeb1 = 10631;
-constexpr int ad_player_axec1 = 10635;
-constexpr int ad_player_axed1 = 10639;
-constexpr int ad_player_axee1 = 10643;
-constexpr int ad_player_grapple1 = 10652;
-constexpr int ad_player_sgreset = 10657;
-constexpr int ad_player_sg1 = 10658;
-constexpr int ad_player_ssgreset = 10663;
-constexpr int ad_player_supersg1 = 10664;
-constexpr int ad_player_nail1 = 10671;
-constexpr int ad_player_snail1 = 10680;
-constexpr int ad_player_plasma1 = 10688;
-constexpr int ad_player_light1 = 10690;
-constexpr int ad_player_rockreset = 10692;
-constexpr int ad_player_rocket1 = 10693;
-constexpr int ad_player_grenreset = 10699;
-constexpr int ad_player_grenade1 = 10700;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

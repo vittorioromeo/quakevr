@@ -14,82 +14,15 @@ namespace
 {
 namespace g
 {
-constexpr int self = 28;
-constexpr int ad_as_finalmonhp = 26919;
-constexpr int ad_as_monlist = 26891;
-constexpr int ad_as_monqty = 26890;
-constexpr int ad_as_backammo = 26909;
-constexpr int ad_as_cooponly = 26908;
-constexpr int ad_as_nightonly = 26907;
-constexpr int ad_as_monnocount = 26912;
-constexpr int ad_as_mondelay = 26911;
-constexpr int ad_as_zombiehp = 26918;
-constexpr int ad_as_monzombie = 26910;
 constexpr int ad_FALSE = 616;
-constexpr int parm0 = 4;
-constexpr int world = 30;
 constexpr int ad_FL_MONSTER = 622;
 constexpr int ad_TRUE = 617;
-constexpr int ad_skill = 23898;
 constexpr int ad_SKILL_NIGHTMARE = 633;
-constexpr int coop = 36;
-constexpr int ad_shellqty = 26848;
-constexpr int ad_nailqty = 26858;
-constexpr int ad_rockqty = 26868;
-constexpr int ad_cellqty = 26878;
-constexpr int ad_CG_ZOMBIE = 25099;
 constexpr int ad_MON_CRUCIFIED = 618;
 constexpr int ad_MON_SPAWN_DELAY = 623;
-constexpr int parm1 = 7;
 constexpr int ad_MAX_MONARRAY = 714;
-constexpr int parm2 = 10;
-constexpr int parm3 = 13;
-constexpr int parm4 = 16;
-constexpr int parm5 = 19;
-constexpr int parm6 = 22;
 constexpr int return_ = 1;
 } // namespace g
-namespace fld
-{
-constexpr int impulse = 68;
-constexpr int flags = 76;
-constexpr int ad_nightmare = 3193;
-constexpr int ad_cooponly = 3194;
-constexpr int ammo_shells = 54;
-constexpr int ammo_nails = 55;
-constexpr int ammo_rockets = 56;
-constexpr int ammo_cells = 57;
-constexpr int ad_classgroup = 3227;
-constexpr int spawnflags = 89;
-constexpr int max_health = 79;
-constexpr int ad_nomonstercount = 3531;
-constexpr int ad_delaymonstercount = 3532;
-constexpr int ad_bossflag = 3374;
-constexpr int ad_reset_health = 3124;
-constexpr int ad_classtype = 3226;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_zerofill_number = 10456;
-constexpr int ad_display_ammostats = 10457;
-constexpr int ad_ammostats_phase1 = 10458;
-constexpr int ad_ammostats_phase2 = 10459;
-constexpr int ad_ammostats_monsummary = 10460;
-constexpr int ad_ammostats_artsummary = 10461;
-constexpr int ad_ammostats_phase3 = 10462;
-constexpr int ad_ammostats_phase4 = 10463;
-constexpr int ad_ammostats_phase5 = 10464;
-constexpr int ad_display_monsleft = 10465;
-constexpr int ad_display_secrets = 10467;
-constexpr int ad_FinishSecretCamera = 10468;
-constexpr int ad_SaveSecretCamera = 10469;
-constexpr int ad_NextSecretCamera = 10470;
-constexpr int ad_CheckSecretCamera = 10471;
-constexpr int ad_display_secretlocs = 10472;
-constexpr int ad_SUB_regen = 10501;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

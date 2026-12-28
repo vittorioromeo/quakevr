@@ -8,49 +8,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_crandom = 9690;
-constexpr int ad_mathlib_bitvalue = 9691;
-constexpr int ad_mathlib_sqrt = 9692;
-constexpr int ad_mathlib_sin = 9693;
-constexpr int ad_mathlib_cos = 9694;
-constexpr int ad_mathlib_fast_pow = 9695;
-constexpr int ad_mathlib_pow = 9696;
-constexpr int ad_mathlib_bitshift = 9697;
-constexpr int ad_mathlib_powbit = 9698;
-constexpr int ad_mathlib_divisible = 9699;
-constexpr int ad_mathlib_truncate = 9700;
-constexpr int ad_mod = 9701;
-constexpr int ad_anglemod = 9702;
-constexpr int ad_vectormod = 9703;
-constexpr int ad_angcomp = 9704;
-constexpr int ad_mathlib_min = 9705;
-constexpr int ad_mathlib_min3 = 9706;
-constexpr int ad_mathlib_min4 = 9707;
-constexpr int ad_mathlib_min5 = 9708;
-constexpr int ad_mathlib_min6 = 9709;
-constexpr int ad_mathlib_min7 = 9710;
-constexpr int ad_mathlib_min8 = 9711;
-constexpr int ad_mathlib_max = 9712;
-constexpr int ad_mathlib_max3 = 9713;
-constexpr int ad_mathlib_max4 = 9714;
-constexpr int ad_mathlib_max5 = 9715;
-constexpr int ad_mathlib_max6 = 9716;
-constexpr int ad_mathlib_max7 = 9717;
-constexpr int ad_mathlib_max8 = 9718;
-constexpr int ad_mathlib_bound = 9719;
-constexpr int ad_mathlib_randomvec = 9720;
-constexpr int ad_rad2deg = 9721;
-constexpr int ad_deg2rad = 9722;
-constexpr int ad_mathlib_vectorotateY = 9724;
-constexpr int ad_mathlib_vectorotateZ = 9725;
-constexpr int ad_mathlib_tan = 9726;
-constexpr int ad_mathlib_atan2 = 9727;
-constexpr int ad_mathlib_vectoangles = 9728;
-constexpr int ad_mathlib_makevectors = 9729;
-} // namespace fnum
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace

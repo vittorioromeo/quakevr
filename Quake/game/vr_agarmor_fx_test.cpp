@@ -17,25 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int nextthink = 46;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AFT_HitUntilCut = 4416;
-constexpr int VR_AFT_DebrisCount = 4417;
-constexpr int VR_AFT_LimbPiece = 4418;
-constexpr int VR_AFT_PiecesAt = 4419;
-constexpr int VR_AFT_RightLegWear = 4420;
-constexpr int VR_AFT_Run = 4421;
-constexpr int VR_AgArmor_FxTestEnd = 4422;
-constexpr int VR_AgArmor_FxTestFrame = 4423;
-constexpr int SUB_Null = 879;
-constexpr int VR_Carry_Handtouch = 1073;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

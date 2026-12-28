@@ -10,25 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int origin_x = 10;
-constexpr int origin_y = 11;
-constexpr int origin_z = 12;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int bot_menu_display = 9622;
-constexpr int bot_way_edit = 9623;
-constexpr int PrintWaypoint = 9624;
-constexpr int DumpWaypoints = 9625;
-constexpr int PrintQCWaypoint = 9626;
-constexpr int QCDumpWaypoints = 9627;
-constexpr int PrintBSPWaypoint = 9628;
-constexpr int BSPDumpWaypoints = 9629;
-constexpr int SaveWaypoint = 9637;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

@@ -17,40 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int flags = 76;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_WT_Spawn = 4796;
-constexpr int MG3_WT_Strike = 4797;
-constexpr int MG3_WT_Report = 4798;
-constexpr int MG3_WT_GiveMain = 4799;
-constexpr int MG3_WT_BurstStep = 4800;
-constexpr int MG3_WT_Pickup = 4801;
-constexpr int MG3_WT_Map2 = 4802;
-constexpr int MG3_WT_Holster = 4803;
-constexpr int MG3_WT_HitButton = 4804;
-constexpr int MG3_WT_AxeButtons = 4805;
-constexpr int MG3_WT_NearestAxeButton = 4806;
-constexpr int MG3_WT_FaceAxeButton = 4807;
-constexpr int MG3_WT_AxeButtonState = 4808;
-constexpr int MG3_WT_Laser = 4809;
-constexpr int MG3_WT_LaserStep = 4810;
-constexpr int MG3_WT_LaserPickup = 4811;
-constexpr int MG3_WT_BloodyReport = 4812;
-constexpr int MG3_WT_NextBloody = 4813;
-constexpr int MG3_WT_BloodyTake = 4814;
-constexpr int MG3_WT_TestBolts = 4815;
-constexpr int MG3_WT_TestBolt = 4816;
-constexpr int MG3_WT_LaserBlood = 4817;
-constexpr int MG3_WT_LaserBloodStep = 4818;
-constexpr int MG3_WeaponsTestFrame = 4819;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

@@ -13,13 +13,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_RunStartGun_Choice = 2955;
-constexpr int VR_RunStartMelee_Choice = 2956;
-constexpr int VR_RunStartWeapon_NewParms = 2957;
-} // namespace fnum
 namespace bi = game::bi;
 } // namespace
 

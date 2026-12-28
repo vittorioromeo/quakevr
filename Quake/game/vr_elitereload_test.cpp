@@ -21,11 +21,6 @@
 #include "console.h"
 #include "cvar.h"
 
-// the functions' numbers (their game_table.cpp lines)
-namespace fnum
-{
-constexpr int vr_ag_reload6 = 20021;
-} // namespace fnum
 
 #ifdef QVR_TESTS
 

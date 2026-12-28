@@ -19,50 +19,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_ADMelee_ForClass = 19686;
-constexpr int VR_ADMelee_Ensure = 19687;
-constexpr int VR_ADMelee_Prepare = 19688;
-constexpr int VR_ADMelee_Placed = 19689;
-constexpr int VR_ADMelee_EnsureCarried = 19690;
-constexpr int VR_ADMelee_DropOne = 19691;
-constexpr int VR_ADMelee_KnightSwordOf = 19692;
-constexpr int VR_ADMelee_PhantomDrop = 19693;
-constexpr int VR_ADMelee_Drop = 19694;
-constexpr int VR_Flail_Rattle = 19695;
-constexpr int VR_Flail_Hit = 19696;
-constexpr int VR_FlailHead_IsFlail = 19697;
-constexpr int VR_FlailHead_Of = 19698;
-constexpr int VR_FlailHead_Handle = 19699;
-constexpr int VR_FlailHead_Think = 19700;
-constexpr int VR_FlailHead_Impact = 19701;
-constexpr int VR_FlailHead_Attach = 19702;
-constexpr int VR_FlailHead_Taken = 19703;
-constexpr int VR_FlailHead_Frame = 19704;
-constexpr int VR_ADMelee_Report = 19705;
-constexpr int VR_ADMelee_Take = 19706;
-constexpr int VR_ADMelee_Hand = 19707;
-constexpr int VR_ADMelee_Blow = 19708;
-constexpr int VR_ADMelee_Hold = 19709;
-constexpr int VR_ADMelee_ClassOf = 19710;
-constexpr int VR_ADMelee_Finish = 19711;
-constexpr int VR_ADMelee_Think = 19712;
-constexpr int VR_ADMelee_Carried = 19713;
-constexpr int VR_ADMelee_TakeNearest = 19714;
-constexpr int VR_ADMelee_ReportCarried = 19715;
-constexpr int VR_ADMelee_CurveTest = 19716;
-constexpr int VR_ADMelee_HolsterTest = 19717;
-constexpr int VR_FlailHead_Nearest = 19718;
-constexpr int VR_FlailHead_Test = 19719;
-constexpr int AD_MeleeTest = 19720;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

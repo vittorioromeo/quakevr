@@ -17,19 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_EQ_Begin = 4248;
-constexpr int VR_EQ_Across = 4249;
-constexpr int VR_EQ_Crate = 4250;
-constexpr int VR_EQ_Gib = 4251;
-constexpr int VR_EQ_Step = 4252;
-} // namespace fnum
 
 // The gib's pull off the blade (states 30-31): the other hand's path, along the blade's line as it was when the pull
 // began. Not along its line each frame: the hand on the gib turns the sword in the main hand as it pulls (5 units at the

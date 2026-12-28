@@ -10,14 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int point_visible = 8292;
-constexpr int bbox_visible = 8293;
-constexpr int infront_v = 8294;
-constexpr int canSee = 8295;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

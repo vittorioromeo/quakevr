@@ -22,29 +22,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int nextthink = 46;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGBY_ShotAt = 20954;
-constexpr int VR_AGBY_Chances = 20955;
-constexpr int VR_AGBY_ChancesBack = 20956;
-constexpr int VR_AGBY_Spawn = 20957;
-constexpr int VR_AGBY_Has = 20958;
-constexpr int VR_AGBY_End = 20959;
-constexpr int VR_AGBY_To = 20960;
-constexpr int VR_AGBY_Frame = 20961;
-constexpr int VR_AGBY_SpawnOne = 20962;
-constexpr int VR_AGBY_StripFrame = 20963;
-constexpr int VR_AGBY_LoopStop = 20964;
-constexpr int VR_AGBY_LoopFrame = 20965;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

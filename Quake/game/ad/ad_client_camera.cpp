@@ -12,20 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_SetupIntermissionCamera = 10432;
-constexpr int ad_FinishIntermissionCamera = 10433;
-constexpr int ad_NextIntermissionCamera = 10434;
-constexpr int ad_CycleIntermissionCamera = 10435;
-constexpr int ad_StartIntermissionCamera = 10436;
-constexpr int ad_SUB_Null = 9730;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

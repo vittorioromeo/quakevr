@@ -24,51 +24,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int goalentity = 88;
-constexpr int effects = 32;
-constexpr int search_time = 472;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int movetarget_f = 612;
-constexpr int path_corner = 613;
-constexpr int t_movetarget = 614;
-constexpr int t_followtarget = 615;
-constexpr int followtarget_f = 616;
-constexpr int path_follow = 617;
-constexpr int path_follow2 = 618;
-constexpr int range = 619;
-constexpr int VR_SightOfs = 620;
-constexpr int visible = 621;
-constexpr int infront = 622;
-constexpr int UpdateCharmerGoal = 623;
-constexpr int HuntCharmer = 624;
-constexpr int FleeCharmer = 625;
-constexpr int StopHuntingCharmer = 626;
-constexpr int HuntTarget = 627;
-constexpr int SightSound = 628;
-constexpr int FoundTarget = 629;
-constexpr int FindTarget = 630;
-constexpr int ai_forward = 631;
-constexpr int ai_back = 632;
-constexpr int ai_pain = 633;
-constexpr int ai_painforward = 634;
-constexpr int ai_walk = 635;
-constexpr int ai_stand = 636;
-constexpr int ai_turn = 637;
-constexpr int ai_turn_in_place = 638;
-constexpr int FacingIdeal = 640;
-constexpr int CheckAnyAttack = 641;
-constexpr int ai_run_melee = 642;
-constexpr int ai_run_missile = 643;
-constexpr int ai_run_slide = 644;
-constexpr int ai_run_dodge = 645;
-constexpr int ai_run = 646;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

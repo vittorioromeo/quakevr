@@ -17,67 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int angles_z = 21;
-constexpr int angles_x = 19;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_check_liquidblock = 10149;
-constexpr int ad_visible = 10150;
-constexpr int ad_visxray = 10151;
-constexpr int ad_visang = 10152;
-constexpr int ad_visblocked = 10153;
-constexpr int ad_visblocked_wide = 10154;
-constexpr int ad_infront = 10155;
-constexpr int ad_range = 10156;
-constexpr int ad_range_distance = 10157;
-constexpr int ad_rangeattack_check = 10158;
-constexpr int ad_targangle = 10159;
-constexpr int ad_viewangle = 10160;
-constexpr int ad_targzone = 10161;
-constexpr int ad_HuntTarget = 10162;
-constexpr int ad_FoundTarget = 10163;
-constexpr int ad_FoundHuntTarget = 10164;
-constexpr int ad_FindTarget = 10165;
-constexpr int ad_ai_face = 10166;
-constexpr int ad_ai_forward = 10167;
-constexpr int ad_ai_faceforward = 10168;
-constexpr int ad_ai_back = 10169;
-constexpr int ad_ai_backface = 10170;
-constexpr int ad_ai_pain = 10171;
-constexpr int ad_ai_painforward = 10172;
-constexpr int ad_ai_turn = 10173;
-constexpr int ad_FacingIdeal = 10174;
-constexpr int ad_ai_trackenemy = 10175;
-constexpr int ad_ai_resetangles = 10176;
-constexpr int ad_ai_charge = 10177;
-constexpr int ad_ai_chargenoturn = 10178;
-constexpr int ad_ai_charge_side = 10179;
-constexpr int ad_ai_charge_front = 10180;
-constexpr int ad_ai_run_melee = 10181;
-constexpr int ad_ai_run_missile = 10182;
-constexpr int ad_ai_run_jump = 10183;
-constexpr int ad_ai_run_slide = 10184;
-constexpr int ad_ai_run_sidestep = 10185;
-constexpr int ad_ai_run_backward = 10186;
-constexpr int ad_ai_foundbreakable = 10187;
-constexpr int ad_ai_tracebreakable = 10188;
-constexpr int ad_ai_immunebreakable = 10189;
-constexpr int ad_ai_damagebreakable = 10190;
-constexpr int ad_ai_jumpbreakable = 10191;
-constexpr int ad_CheckBlockedBreakable = 10192;
-constexpr int ad_ai_checkmelee = 10193;
-constexpr int ad_ai_melee = 10194;
-constexpr int ad_ai_meleesmash = 10195;
-constexpr int ad_ai_melee_side = 10196;
-constexpr int ad_ai_shockwave_think = 10197;
-constexpr int ad_ai_shockwave = 10198;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

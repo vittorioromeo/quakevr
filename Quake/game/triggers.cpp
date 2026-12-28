@@ -19,59 +19,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int max_health = 79;
-constexpr int count = 527;
-constexpr int targetname = 91;
-constexpr int velocity = 16;
-constexpr int velocity_y = 17;
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int trigger_reactivate = 2638;
-constexpr int multi_wait = 2639;
-constexpr int multi_trigger = 2640;
-constexpr int multi_killed = 2641;
-constexpr int multi_use = 2642;
-constexpr int multi_touch = 2643;
-constexpr int trigger_multiple = 2644;
-constexpr int trigger_once = 2645;
-constexpr int trigger_relay = 2646;
-constexpr int trigger_secret = 2647;
-constexpr int counter_use = 2648;
-constexpr int trigger_counter = 2649;
-constexpr int play_teleport = 2650;
-constexpr int spawn_tfog = 2651;
-constexpr int tdeath_touch = 2652;
-constexpr int spawn_tdeath = 2653;
-constexpr int VR_TeleportTakes = 2654;
-constexpr int teleport_touch = 2655;
-constexpr int VR_Portal_Crossed = 2656;
-constexpr int info_teleport_destination = 2657;
-constexpr int teleport_use = 2658;
-constexpr int MG3_teleport_activate = 2659;
-constexpr int trigger_teleport = 2660;
-constexpr int trigger_skill_touch = 2661;
-constexpr int trigger_setskill = 2662;
-constexpr int trigger_onlyregistered_touch = 2663;
-constexpr int trigger_onlyregistered = 2664;
-constexpr int hurt_setdamage = 2665;
-constexpr int hurt_on = 2666;
-constexpr int hurt_touch = 2667;
-constexpr int trigger_hurt = 2668;
-constexpr int trigger_push_touch = 2669;
-constexpr int trigger_push_use = 2670;
-constexpr int trigger_push = 2671;
-constexpr int trigger_monsterjump_touch = 2672;
-constexpr int trigger_monsterjump = 2673;
-constexpr int SUB_Null = 879;
-constexpr int SUB_Remove = 881;
-constexpr int SUB_UseTargets = 893;
-constexpr int MG_counter_use = 1789;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

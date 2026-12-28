@@ -14,18 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int v_angle_y = 71;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGSC_Wid = 21608;
-constexpr int VR_AGSC_Dist = 21609;
-constexpr int VR_AGSC_Frame = 21610;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -8,19 +8,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int VR_MONSTER_KINDS_ = 12481;
-} // namespace g
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_MonsterKind_Row = 2962;
-constexpr int VR_MonsterKind_DataHere = 2963;
-constexpr int VR_MonsterKinds_Helper = 2964;
-constexpr int VR_MonsterKinds_Unclassified = 2965;
-constexpr int VR_MonsterKinds_AllClassified = 2966;
-} // namespace fnum
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;

@@ -16,55 +16,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ar_slot = 4240;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_APK_CvarName = 21545;
-constexpr int VR_APK_Save = 21546;
-constexpr int VR_APK_Restore = 21547;
-constexpr int VR_APK_SetDefaults = 21548;
-constexpr int VR_APK_Check = 21549;
-constexpr int VR_APK_End = 21550;
-constexpr int VR_APK2_CardBits = 21551;
-constexpr int VR_APK_BadCard = 21552;
-constexpr int VR_APK2_OfferChecks = 21553;
-constexpr int VR_APK2_PickChecks = 21554;
-constexpr int VR_APK2_Begin = 21555;
-constexpr int VR_APK2_Frame = 21556;
-constexpr int VR_APK1_Pool = 21557;
-constexpr int VR_APK1_State = 21558;
-constexpr int VR_APK1_Run = 21559;
-constexpr int VR_APK3_Save = 21560;
-constexpr int VR_APK3_Restore = 21561;
-constexpr int VR_APK_Near = 21562;
-constexpr int VR_APK3_Kill = 21563;
-constexpr int VR_APK3_Off = 21564;
-constexpr int VR_APK3_Quad = 21565;
-constexpr int VR_APK3_QuadLate = 21566;
-constexpr int VR_APK3_Feed = 21567;
-constexpr int VR_APK3_Snap = 21568;
-constexpr int VR_APK3_Iron = 21569;
-constexpr int VR_APK3_Wind = 21570;
-constexpr int VR_APK3_Quart = 21571;
-constexpr int VR_APK3_Spoils = 21572;
-constexpr int VR_APK_CountEnts = 21573;
-constexpr int VR_APK3_NoField = 21574;
-constexpr int VR_APK3_Begin = 21575;
-constexpr int VR_APK3_Frame = 21576;
-constexpr int VR_APK4_KillOne = 21577;
-constexpr int VR_APK4_Begin = 21578;
-constexpr int VR_APK4_OfferChecks = 21579;
-constexpr int VR_APK4_Frame = 21580;
-constexpr int VR_APK5_Begin = 21581;
-constexpr int VR_APK5_Still = 21582;
-constexpr int VR_APK5_Frame = 21583;
-constexpr int VR_ARENA_PERKS_Test_Frame = 21584;
-constexpr int VR_ARK_HoldThink = 20714;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

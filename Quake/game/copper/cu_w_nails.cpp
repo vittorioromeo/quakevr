@@ -12,23 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int punchangle_x = 25;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_spawn_touchblood = 22109;
-constexpr int cu_W_SpikeOrigin = 22110;
-constexpr int cu_W_SpikeDir = 22111;
-constexpr int cu_W_FireNailgun = 22112;
-constexpr int cu_spike_unfatten = 22113;
-constexpr int cu_W_FirePerforator = 22114;
-constexpr int cu_W_FireSpikes = 22115;
-constexpr int cu_CheckValidSpikeTouch = 22116;
-constexpr int cu_spike_touch = 22117;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

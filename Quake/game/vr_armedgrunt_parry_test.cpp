@@ -21,31 +21,11 @@
 
 namespace
 {
-namespace g
-{
-constexpr int mh_pp = 6507;
-constexpr int mh_cp = 6534;
-} // namespace g
 namespace fld
 {
 constexpr int mh_pp = 1184;
 constexpr int mh_cp = 1211;
-constexpr int angles_y = 20;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGPT2_Print = 21001;
-constexpr int VR_AGPT2_Check = 21002;
-constexpr int VR_AGPT2_Hold = 21003;
-constexpr int VR_AGPT2_Miss = 21004;
-constexpr int VR_AGPT2_Blow = 21005;
-constexpr int VR_AGPT2_At = 21006;
-constexpr int VR_AGPT2_WeaponBlow = 21007;
-constexpr int VR_AGPT2_End = 21008;
-constexpr int VR_AGPar_Test = 21009;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

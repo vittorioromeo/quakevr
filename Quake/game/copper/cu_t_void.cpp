@@ -11,31 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_TintScreen = 22697;
-constexpr int cu_TintScreenColor = 22698;
-constexpr int cu_void_unplunge = 22700;
-constexpr int cu_void_salvation = 22701;
-constexpr int cu_void_func_touch = 22702;
-constexpr int cu_void_fall_hitbottom = 22703;
-constexpr int cu_void_fall_unplunge = 22704;
-constexpr int cu_void_fallthink = 22705;
-constexpr int cu_player_void_monitor_think = 22706;
-constexpr int cu_player_spawn_void_monitor = 22707;
-constexpr int cu_void_trigger_touch = 22708;
-constexpr int cu_void_find_teleport = 22709;
-constexpr int cu_void_lock = 22710;
-constexpr int cu_func_void = 22711;
-constexpr int cu_SUB_Null = 21828;
-constexpr int cu_SUB_Remove = 21829;
-constexpr int cu_W_ResetWeaponState = 22080;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

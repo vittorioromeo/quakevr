@@ -15,21 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int fog_info_entity = 1969;
-constexpr int target = 90;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG_TestCheck = 4711;
-constexpr int MG_TestTarget = 4712;
-constexpr int MG_TestFinish = 4713;
-constexpr int MG_TestFrame = 4714;
-constexpr int MG_rotate_object_continuously_tick = 1743;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

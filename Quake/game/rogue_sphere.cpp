@@ -15,21 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int sphere_impact = 8142;
-constexpr int sphere_remove = 8143;
-constexpr int sphere_attack = 8144;
-constexpr int sphere_think = 8145;
-constexpr int sphere_spawn = 8146;
-constexpr int item_sphere = 8147;
-constexpr int newitems_touch = 7929;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

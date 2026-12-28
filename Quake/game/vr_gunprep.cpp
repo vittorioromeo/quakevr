@@ -11,15 +11,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_GunPrep_Wid = 19733;
-constexpr int VR_GunPrep_ClassWid = 19734;
-constexpr int VR_GunPrep_MonsterWid = 19735;
-constexpr int VR_GunPrep_Collect = 19736;
-constexpr int VR_GunPrep_Model = 19737;
-} // namespace fnum
 namespace bi = game::bi;
 using game::Ent;
 using game::Str;

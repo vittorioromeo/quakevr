@@ -14,18 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int origin_z = 12;
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_ai_stand = 10199;
-constexpr int ad_ai_walk = 10200;
-constexpr int ad_ai_run = 10201;
-} // namespace fnum
 namespace bi = game::bi;
 } // namespace
 

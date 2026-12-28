@@ -24,18 +24,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Debris_Precache = 1531;
-constexpr int VR_Debris_Sound = 1532;
-constexpr int VR_Debris_Is = 1533;
-constexpr int VR_Debris_Impact = 1534;
-constexpr int VR_Debris_Touch = 1535;
-constexpr int VR_Debris_Setup = 1536;
-constexpr int vr_debris_piece = 1537;
-constexpr int VR_Debris_Frame = 1538;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

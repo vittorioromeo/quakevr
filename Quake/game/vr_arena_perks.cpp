@@ -14,60 +14,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int VR_ARK_PERKS_ = 39200;
-} // namespace g
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_ARK_PoolBit = 20694;
-constexpr int VR_ARK_IndexOf = 20695;
-constexpr int VR_ARK_Name = 20696;
-constexpr int VR_ARK_What = 20697;
-constexpr int VR_ARK_Model = 20698;
-constexpr int VR_ARK_Colour = 20699;
-constexpr int VR_ARK_Opt_On = 20700;
-constexpr int VR_ARK_Opt_Count = 20701;
-constexpr int VR_ARK_Running = 20702;
-constexpr int VR_ARK_Has = 20703;
-constexpr int VR_ARK_CountTaken = 20704;
-constexpr int VR_ARK_CountLeft = 20705;
-constexpr int VR_ARK_Take = 20706;
-constexpr int VR_ARK_Untaken = 20707;
-constexpr int VR_ARK_CanOffer = 20708;
-constexpr int VR_ARK_OfferTurn = 20709;
-constexpr int VR_ARK_Choose = 20710;
-constexpr int VR_ARK_Resume = 20711;
-constexpr int VR_ARK_CloseOffer = 20712;
-constexpr int VR_ARK_Hold = 20713;
-constexpr int VR_ARK_HoldThink = 20714;
-constexpr int VR_ARK_Offer = 20715;
-constexpr int VR_ARK_CardSerial = 20716;
-constexpr int VR_ARK_CardCount = 20717;
-constexpr int VR_ARK_CardBit = 20718;
-constexpr int VR_ARK_CardTitle = 20719;
-constexpr int VR_ARK_PoolSize = 20720;
-constexpr int VR_ARK_CardsSeen = 20721;
-constexpr int VR_ARK_CardPick = 20722;
-constexpr int VR_ARK_DebugOffer = 20723;
-constexpr int VR_ARK_Heal = 20724;
-constexpr int VR_ARK_GiveQuad = 20725;
-constexpr int VR_ARK_SecondWind = 20726;
-constexpr int VR_ARK_TopUp = 20727;
-constexpr int VR_ARK_Quartermaster = 20728;
-constexpr int VR_ARK_Frame = 20729;
-constexpr int VR_ARK_WaveDone = 20730;
-constexpr int VR_ARK_Kill = 20731;
-constexpr int VR_ARK_Decap = 20732;
-constexpr int VR_ARK_ArmorBonus = 20733;
-constexpr int VR_ARK_Kept = 20734;
-constexpr int VR_ARK_PlateCost = 20735;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

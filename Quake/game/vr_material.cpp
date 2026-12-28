@@ -4,16 +4,10 @@
 #include "decls/vr.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "gview/vr_material.h"
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Mat_Row = 1558;
-constexpr int VR_Mat_Is = 1559;
-constexpr int VR_Mat_Has = 1560;
-} // namespace fnum
 using game::FnFrame;
 } // namespace
 

@@ -24,58 +24,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int tipname = 653;
-constexpr int contents_name = 692;
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_PickupTest_Weapon = 3658;
-constexpr int VR_PickupTest_SpawnFunc = 3659;
-constexpr int VR_PickupTest_Print = 3660;
-constexpr int VR_PickupTest_Report = 3661;
-constexpr int VR_PickupTest_Row = 3662;
-constexpr int VR_PickupTest_EnemyGun = 3663;
-constexpr int VR_PickupTest_EnemyGuns = 3664;
-constexpr int VR_PickupTest_Take = 3665;
-constexpr int VR_PickupTest_View = 3666;
-constexpr int VR_PickupTest_Lying = 3667;
-constexpr int VR_PickupTest_Watch = 3668;
-constexpr int VR_PickupTest_Float = 3669;
-constexpr int VR_FgBusyTest_Busy = 3670;
-constexpr int VR_FgBusyTest_Offer = 3671;
-constexpr int VR_FgBusyTest_Weapons = 3672;
-constexpr int VR_FgBusyTest_Run = 3673;
-constexpr int VR_ClassTest_Name = 3674;
-constexpr int VR_ClassTest_Wid = 3675;
-constexpr int VR_ClassTest_Spawn = 3676;
-constexpr int VR_ClassTest_Take = 3677;
-constexpr int VR_ClassTest_Fire = 3678;
-constexpr int VR_ClassTest_Run = 3679;
-constexpr int VR_ClassTest_SaveSpawn = 3680;
-constexpr int VR_ClassTest_SaveTake = 3681;
-constexpr int VR_KeyTipTest_Start = 3682;
-constexpr int VR_KeyTipTest_Frame = 3683;
-constexpr int VR_TutPitTest_Start = 3684;
-constexpr int VR_TutPitTest_Frame = 3685;
-constexpr int VR_PalmRestTest_Start = 3686;
-constexpr int VR_PalmRestTest_To = 3687;
-constexpr int VR_PalmRestTest_Frame = 3688;
-constexpr int VR_PalmGrabTest_To = 3689;
-constexpr int VR_PalmGrabTest_Off = 3690;
-constexpr int VR_PalmGrabTest_Steer = 3691;
-constexpr int VR_PalmGrabTest_Gun = 3692;
-constexpr int VR_PalmGrabTest_Start = 3693;
-constexpr int VR_PalmGrabTest_End = 3694;
-constexpr int VR_PalmGrabTest_Frame = 3695;
-constexpr int VR_PickupTest_Frame = 3696;
-constexpr int weapon_item_think = 837;
-constexpr int VR_Carry_Handtouch = 1073;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

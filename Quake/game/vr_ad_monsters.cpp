@@ -62,57 +62,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int health = 48;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_PainCrySound = 19544;
-constexpr int VR_AD_Mon = 19545;
-constexpr int VR_AD_MonKd = 19546;
-constexpr int VR_AD_ZombiePain = 19547;
-constexpr int VR_AD_DeathPrecache = 19548;
-constexpr int VR_AD_MonsterSetup = 19549;
-constexpr int VR_AD_PositionalHead = 19550;
-constexpr int VR_AD_HeadModel = 19551;
-constexpr int VR_AD_CorpseParts = 19552;
-constexpr int VR_AD_Pain = 19553;
-constexpr int VR_AD_ZombieDie = 19554;
-constexpr int VR_AD_ZombieKilled = 19555;
-constexpr int VR_AD_NeckSnapKilled = 19556;
-constexpr int VR_AD_IsRunning = 19557;
-constexpr int VR_AD_RunNow = 19558;
-constexpr int VR_AD_KdSave = 19559;
-constexpr int VR_AD_PainDown = 19560;
-constexpr int VR_AD_DropChainsaw = 19561;
-constexpr int VR_AD_Dying = 19562;
-constexpr int VR_AD_Died = 19563;
-constexpr int VR_AD_BodySolid = 19564;
-constexpr int VR_AD_GibsOurs = 19565;
-constexpr int VR_AD_FleshGibs = 19566;
-constexpr int VR_AD_Gibbed = 19567;
-constexpr int VR_AD_GibThrown = 19568;
-constexpr int VR_AD_DispenserModel = 19569;
-constexpr int VR_AD_DispenserSpawn = 19570;
-constexpr int VR_AD_DispenserBossPrepare = 19571;
-constexpr int VR_AD_DispenserBossWake = 19572;
-constexpr int VR_AD_LiveBossStart = 19573;
-constexpr int SUB_Remove = 881;
-constexpr int HeadThink = 2570;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_zombie_painb2 = 12944;
-constexpr int ad_zombie_paine2 = 12972;
-constexpr int ad_zombie_paine13 = 12983;
-constexpr int ad_zombie_pain = 13001;
-constexpr int ad_zombiek_paind2 = 18027;
-constexpr int ad_zombiek_paine2 = 18062;
-constexpr int ad_zombiek_paine13 = 18073;
-constexpr int ad_zombiek_pain = 18092;
-constexpr int ad_iceg_wake1 = 19132;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

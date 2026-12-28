@@ -13,62 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int frame = 30;
-constexpr int angles = 19;
-constexpr int pos2_z = 535;
-constexpr int origin_z = 12;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_eidolon_angcheck = 18875;
-constexpr int ad_eidolon_FindTarget = 18876;
-constexpr int ad_eidolon_WaveSetupHP = 18877;
-constexpr int ad_eidolon_WaveCheck = 18878;
-constexpr int ad_EidolonCheckAttack = 18879;
-constexpr int ad_eidolon_idle = 18880;
-constexpr int ad_eidolon_stand1 = 18881;
-constexpr int ad_eidolon_move = 18882;
-constexpr int ad_eidolon_walk1 = 18883;
-constexpr int ad_eidolon_run1 = 18884;
-constexpr int ad_eidolon_create_attachment = 18885;
-constexpr int ad_eidolon_setup_attachment = 18886;
-constexpr int ad_eidolon_finish_attachment = 18887;
-constexpr int ad_eidolon_remove_attachment = 18888;
-constexpr int ad_Fire_attackA = 18889;
-constexpr int ad_Setup_attackA = 18890;
-constexpr int ad_eidolon_attackA2 = 18891;
-constexpr int ad_eidolon_attackA1 = 18892;
-constexpr int ad_Fire_attackC = 18894;
-constexpr int ad_eidolon_attackC2 = 18895;
-constexpr int ad_eidolon_attackC1 = 18896;
-constexpr int ad_Setup_attackE = 18898;
-constexpr int ad_eidolon_attackE_firing = 18899;
-constexpr int ad_eidolon_attackE2 = 18900;
-constexpr int ad_eidolon_attackE_turning = 18901;
-constexpr int ad_eidolon_attackE1 = 18902;
-constexpr int ad_eidolon_painA2 = 18903;
-constexpr int ad_eidolon_painB2 = 18904;
-constexpr int ad_eidolon_painA1 = 18905;
-constexpr int ad_eidolon_painB1 = 18906;
-constexpr int ad_eidolon_pain = 18907;
-constexpr int ad_eidolon_explode = 18908;
-constexpr int ad_eidolon_die2 = 18909;
-constexpr int ad_eidolon_die1 = 18910;
-constexpr int ad_eidolon_die = 18911;
-constexpr int ad_eidolon_free2 = 18912;
-constexpr int ad_eidolon_free1 = 18913;
-constexpr int ad_eidolon_wakeup = 18914;
-constexpr int ad_eidolon_start = 18915;
-constexpr int ad_monster_eidolon = 18916;
-constexpr int ad_monster_eidolon_wavetrig = 18917;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_SUB_Remove = 9731;
-constexpr int ad_SUB_Null_pain = 9732;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

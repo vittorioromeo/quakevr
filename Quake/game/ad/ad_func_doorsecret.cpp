@@ -13,33 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int mdl = 496;
-constexpr int yaw_speed = 86;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_func_door_secret_touch = 11047;
-constexpr int ad_func_door_secret_done = 11048;
-constexpr int ad_func_door_secret_move6 = 11049;
-constexpr int ad_func_door_secret_move5 = 11050;
-constexpr int ad_func_door_secret_move4 = 11051;
-constexpr int ad_func_door_secret_move3 = 11052;
-constexpr int ad_func_door_secret_move2 = 11053;
-constexpr int ad_func_door_secret_move1 = 11054;
-constexpr int ad_func_door_secret_use = 11055;
-constexpr int ad_func_door_secret_killed = 11056;
-constexpr int ad_func_door_secret_on = 11057;
-constexpr int ad_func_door_secret_off = 11058;
-constexpr int ad_func_door_secret_disable = 11059;
-constexpr int ad_func_door_secret_reset = 11060;
-constexpr int ad_func_door_secret_blocked = 11061;
-constexpr int ad_func_door_secret = 11062;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -16,31 +16,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int vr_ogft_ogre = 40822;
-constexpr int vr_ogft_friend = 40825;
-} // namespace g
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int nextthink = 46;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_OGFT_KindName = 21185;
-constexpr int VR_OGFT_Spawn = 21186;
-constexpr int VR_OGFT_Remove = 21187;
-constexpr int VR_OGFT_End = 21188;
-constexpr int VR_OGFT_Frame = 21189;
-constexpr int ogre_nail2 = 5672;
-constexpr int ogre_nail3 = 5673;
-constexpr int ogre_nail4 = 5674;
-constexpr int ogre_nail5 = 5675;
-constexpr int ogre_nail6 = 5676;
-constexpr int ogre_nail7 = 5677;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

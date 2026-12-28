@@ -29,65 +29,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int vr_ag_native = 976;
-constexpr int vr_agr_seed = 4227;
-constexpr int vr_agr_pending = 4230;
-constexpr int vr_ag_aim = 4003;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGR_Mod = 20443;
-constexpr int VR_AGR_Rand = 20444;
-constexpr int VR_AGR_SeedSet = 20445;
-constexpr int VR_AGR_SeedOf = 20446;
-constexpr int VR_AGR_MaybeBayonet = 20447;
-constexpr int VR_AGR_InScope = 20448;
-constexpr int VR_AGR_ADVariant = 20449;
-constexpr int VR_AGR_MapIndex = 20450;
-constexpr int VR_AGR_NativeOf = 20451;
-constexpr int VR_AGR_Owned = 20452;
-constexpr int VR_AGR_TierCode = 20453;
-constexpr int VR_AGR_Eligible = 20454;
-constexpr int VR_AGR_RareOk = 20455;
-constexpr int VR_AGR_TierCount = 20456;
-constexpr int VR_AGR_TierPick = 20457;
-constexpr int VR_AGR_Unit = 20458;
-constexpr int VR_AGR_SkillMult = 20459;
-constexpr int VR_AGR_Varied = 20460;
-constexpr int VR_AGR_TierAt = 20461;
-constexpr int VR_AGR_SideBlade = 20462;
-constexpr int VR_AKN_GunOk = 20463;
-constexpr int VR_AKN_GunAt = 20464;
-constexpr int VR_AKN_GunCount = 20465;
-constexpr int VR_AKN_Pick = 20466;
-constexpr int VR_AKN_IsKnight = 20467;
-constexpr int VR_AGR_Pick = 20468;
-constexpr int VR_AGR_MarkNative = 20469;
-constexpr int VR_AGR_Replace = 20470;
-constexpr int VR_AKN_Replace = 20471;
-constexpr int VR_AGR_Unmake = 20472;
-constexpr int VR_AGR_Resolve = 20473;
-constexpr int VR_AGR_Frame = 20474;
-constexpr int VR_AGR_PrecacheCode = 20475;
-constexpr int VR_AGR_PrecacheArmour = 20476;
-constexpr int VR_AGR_Precache = 20477;
-constexpr int VR_AGR_NativeAlone = 20478;
-constexpr int VR_AGR_NativeChance = 20479;
-constexpr int VR_AGR_NativeFinished = 20480;
-constexpr int VR_AGR_NatFrame = 20481;
-constexpr int VR_AGR_NatFires = 20482;
-constexpr int VR_AGR_NatRefire = 20483;
-constexpr int VR_AGR_NatRetry = 20484;
-constexpr int VR_AGR_NatStep = 20485;
-constexpr int VR_AGR_NativeAttack = 20486;
-constexpr int VR_AGR_NativeShot = 20487;
-constexpr int VR_AGR_AxeNear = 20488;
-constexpr int VR_AGR_GunAxe = 20489;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

@@ -24,61 +24,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int wi_rv_spin = 2361;
-constexpr int flags = 76;
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-constexpr int rvh_fcp = 2372;
-constexpr int rvh_fc = 2371;
-constexpr int rvh_fop = 2370;
-constexpr int rvh_fo = 2369;
-constexpr int rvh_fct = 2374;
-constexpr int rvh_fot = 2373;
-constexpr int rvh_swing = 2376;
-constexpr int rvh_arm = 2377;
-constexpr int rvh_wrist = 2378;
-constexpr int rvh_ejframes = 2386;
-constexpr int rvh_ejpeak = 2385;
-constexpr int rvh_ejrun = 2384;
-constexpr int enemy = 75;
-constexpr int th_pain = 467;
-constexpr int nextthink = 46;
-constexpr int wi_rv = 2358;
-constexpr int wi_rv_open = 2360;
-constexpr int ammo_shells = 54;
-constexpr int carry_player = 1096;
-constexpr int rvh_held_at = 2381;
-constexpr int rvh_loaded_at = 2382;
-constexpr int wi_clip = 138;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_RVT_Rec = 21704;
-constexpr int VR_RVT_Swipe = 21705;
-constexpr int VR_RVT_End = 21706;
-constexpr int VR_RVT_Next = 21707;
-constexpr int VR_RVT_HandMove = 21708;
-constexpr int VR_RVT_Target = 21709;
-constexpr int VR_RVT_SlugAt = 21710;
-constexpr int VR_RVT_ChamberPoint = 21711;
-constexpr int VR_RVT_Monster = 21712;
-constexpr int VR_RVT_Expect = 21713;
-constexpr int VR_RVT_LiveRounds = 21714;
-constexpr int VR_RVT_BlueRounds = 21715;
-constexpr int VR_RVP_Start = 21717;
-constexpr int VR_RVP_Fire = 21718;
-constexpr int VR_RVP_Frame = 21719;
-constexpr int VR_RVR_ClearRounds = 21720;
-constexpr int VR_RVR_CountClass = 21721;
-constexpr int VR_RVR_Set = 21722;
-constexpr int VR_RVR_End = 21723;
-constexpr int VR_RVR_Next = 21724;
-constexpr int VR_RVR_Frame = 21725;
-constexpr int SUB_NullPain = 880;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

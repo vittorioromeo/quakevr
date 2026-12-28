@@ -9,30 +9,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int SPAWNFLAG_TRIGGER_SPAWN_use = 8474;
-constexpr int trigger_once_spawn = 8475;
-constexpr int trigger_multiple_spawn = 8476;
-constexpr int trigger_monsterjump_spawn = 8477;
-constexpr int relay_many_think = 8478;
-constexpr int relay_many_use = 8479;
-constexpr int trigger_relay_many = 8480;
-constexpr int trigger_skill_use = 8481;
-constexpr int target_setskill = 8482;
-constexpr int trigger_babyhop_touch = 8483;
-constexpr int trigger_babyhop = 8484;
-constexpr int trigger_babyboost_touch = 8485;
-constexpr int trigger_babyboost = 8486;
-constexpr int trigger_multiple = 2644;
-constexpr int trigger_once = 2645;
-constexpr int trigger_monsterjump = 2673;
-} // namespace fnum
 using game::Ent;
 } // namespace
 

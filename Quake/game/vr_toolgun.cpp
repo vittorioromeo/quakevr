@@ -14,18 +14,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Toolgun_Precache = 3564;
-constexpr int VR_SpawnLive_Finish = 3565;
-constexpr int weapon_toolgun = 3566;
-constexpr int VR_Toolgun_SpawnInHolster = 3567;
-constexpr int VR_Toolgun_Remove = 3568;
-constexpr int VR_PickupObj_Place = 828;
-constexpr int SUB_Null = 879;
-constexpr int MG3_UpgradeStart = 1925;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

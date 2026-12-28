@@ -32,11 +32,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int flags = 76;
-constexpr int health = 48;
-} // namespace fld
 namespace bi = game::bi;
 using game::Str;
 

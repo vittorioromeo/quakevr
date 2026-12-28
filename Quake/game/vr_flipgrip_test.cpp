@@ -18,25 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int nextthink = 46;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_FG_Grip = 4360;
-constexpr int VR_FG_Spot = 4361;
-constexpr int VR_FG_Lying = 4362;
-constexpr int VR_FG_OffOnSpot = 4363;
-constexpr int VR_FG_MainTakes = 4364;
-constexpr int VR_FG_HelpCheck = 4365;
-constexpr int VR_FG_SpotCheck = 4366;
-constexpr int VR_FG_Begin = 4367;
-constexpr int VR_FG_Frame = 4368;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

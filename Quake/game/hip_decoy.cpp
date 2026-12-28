@@ -11,22 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int decoy_stand1 = 6503;
-constexpr int decoy_stand1_pain = 6504;
-constexpr int decoy_walk1 = 6505;
-constexpr int setup_decoy = 6506;
-constexpr int monster_decoy = 6507;
-constexpr int become_decoy = 6508;
-constexpr int monster_use = 2451;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

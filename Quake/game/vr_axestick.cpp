@@ -18,40 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int vr_stick_owed = 2413;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Blade_Jumped = 3697;
-constexpr int VR_AxeStick_IsStuck = 3698;
-constexpr int VR_AxeStick_Tugging = 3699;
-constexpr int VR_AxeStick_TuggedBy = 3700;
-constexpr int VR_AxeStick_EndTug = 3701;
-constexpr int VR_AxeStick_InMonster = 3702;
-constexpr int VR_AxeStick_Kept = 3703;
-constexpr int VR_AxeStick_On = 3704;
-constexpr int VR_AxeStick_LooseIn = 3705;
-constexpr int VR_Throw_PointFirst = 3706;
-constexpr int VR_AxeStick_Stuck = 3707;
-constexpr int VR_AxeStick_WoundRun = 3708;
-constexpr int VR_AxeStick_Free = 3709;
-constexpr int VR_AxeStick_PulledOut = 3710;
-constexpr int VR_AxeStick_Fall = 3711;
-constexpr int VR_AxeStick_Tug = 3712;
-constexpr int VR_AxeStick_BoneCut = 3713;
-constexpr int VR_AxeStick_Think = 3714;
-constexpr int VR_AxeStick_Plate = 3715;
-constexpr int VR_AxeStick_CutPrepare = 3716;
-constexpr int VR_AxeStick_CutDone = 3717;
-constexpr int VR_AxeStick_Turn = 3718;
-constexpr int VR_AxeStick_Angles = 3719;
-constexpr int VR_AxeStick_Nearest = 3720;
-constexpr int SUB_NullPain = 880;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::Str;

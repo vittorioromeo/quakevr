@@ -19,34 +19,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int classname = 28;
-constexpr int flags = 76;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_STT2_Report = 2156;
-constexpr int VR_STT2_Stage = 2157;
-constexpr int VR_STT2_End = 2158;
-constexpr int VR_STT2_Spawn = 2159;
-constexpr int VR_STT2_Calm = 2160;
-constexpr int VR_STT2_Remove = 2161;
-constexpr int VR_STT2_RemoveAll = 2162;
-constexpr int VR_STT2_Room = 2163;
-constexpr int VR_STT2_ClearWay = 2164;
-constexpr int VR_STT2_Walled = 2165;
-constexpr int VR_STT2_Way = 2166;
-constexpr int VR_STT2_Ways = 2167;
-constexpr int VR_STT2_Heard = 2168;
-constexpr int VR_STT2_NoMissiles = 2169;
-constexpr int VR_STT2_GunReach = 2170;
-constexpr int VR_STT2_Kind = 2171;
-constexpr int VR_STT2_Start = 2172;
-constexpr int VR_STT2_Frame = 2173;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

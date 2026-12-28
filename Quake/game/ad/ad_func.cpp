@@ -14,69 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int spawnflags = 89;
-constexpr int classname = 28;
-constexpr int height = 536;
-constexpr int origin = 10;
-constexpr int targetname = 91;
-constexpr int movedir = 96;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_func_bmodelfade_think = 10975;
-constexpr int ad_func_bmodelfade_use = 10976;
-constexpr int ad_func_bmodelfade_setup = 10977;
-constexpr int ad_func_wall_use = 10978;
-constexpr int ad_func_wall_on = 10979;
-constexpr int ad_func_wall_off = 10980;
-constexpr int ad_func_wall_aframe = 10981;
-constexpr int ad_func_wall = 10982;
-constexpr int ad_func_illusionary_on = 10983;
-constexpr int ad_func_illusionary_aframe = 10984;
-constexpr int ad_func_illusionary = 10985;
-constexpr int ad_func_togglewall_touch = 10986;
-constexpr int ad_func_togglewall_use = 10987;
-constexpr int ad_func_togglewall_on = 10988;
-constexpr int ad_func_togglewall_off = 10989;
-constexpr int vr_twall_fx_think = 10990;
-constexpr int vr_twall_fx = 10991;
-constexpr int ad_func_togglewall = 10992;
-constexpr int ad_func_episodegate_touch = 10993;
-constexpr int ad_func_episodegate_use = 10994;
-constexpr int ad_func_episodegate_aframe = 10995;
-constexpr int ad_func_episodegate = 10996;
-constexpr int ad_func_bossgate_use = 10997;
-constexpr int ad_func_bossgate_aframe = 10998;
-constexpr int ad_func_bossgate = 10999;
-constexpr int ad_func_laser_touch = 11000;
-constexpr int ad_func_laser_think = 11001;
-constexpr int ad_func_laser_on = 11002;
-constexpr int ad_func_laser_off = 11003;
-constexpr int ad_func_laser = 11004;
-constexpr int ad_func_pillar_particles = 11005;
-constexpr int ad_func_chaos_check = 11006;
-constexpr int ad_func_chaos_touch = 11007;
-constexpr int ad_func_skill_check = 11008;
-constexpr int ad_func_skill_touch = 11009;
-constexpr int ad_func_skill_killed = 11010;
-constexpr int ad_func_skill_on = 11011;
-constexpr int ad_func_skill_finishmove = 11012;
-constexpr int ad_func_skill_startmove = 11013;
-constexpr int ad_func_skill_disable = 11014;
-constexpr int ad_func_skill_off = 11015;
-constexpr int ad_func_skill = 11016;
-constexpr int ad_func_bob_use = 11017;
-constexpr int ad_func_bob_timer = 11018;
-constexpr int ad_func_bob_on = 11019;
-constexpr int ad_func_bob_off = 11020;
-constexpr int ad_func_bob = 11021;
-constexpr int ad_misc_bob = 11022;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

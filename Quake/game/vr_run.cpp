@@ -12,29 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Run_NewParms = 2940;
-constexpr int VR_Run_Damage = 2941;
-constexpr int VR_Run_RefusesPickup = 2942;
-constexpr int VR_Run_RefusesFire = 2943;
-constexpr int VR_Run_RefusesEnt = 2944;
-constexpr int VR_Run_ItemSpawned = 2945;
-constexpr int VR_Run_MapSpawned = 2946;
-constexpr int VR_Run_ForcesElite = 2947;
-constexpr int VR_Run_Respawn = 2948;
-constexpr int VR_Run_MonsterSpawning = 2949;
-constexpr int VR_Run_MonsterCopy = 2950;
-constexpr int VR_Run_EnemiesCheck = 2951;
-constexpr int VR_Run_EnemiesChains = 2952;
-constexpr int VR_Run_HubAsks = 2953;
-constexpr int VR_Run_TestCheck = 2954;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

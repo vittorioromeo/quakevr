@@ -24,50 +24,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int vr_flatgrab_hands = 2204;
-constexpr int carry_offset_x = 1097;
-constexpr int carry_offset_y = 1098;
-constexpr int carry_offset_z = 1099;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_FlatGrab_HandBit = 3271;
-constexpr int VR_FlatGrab_Held = 3272;
-constexpr int VR_FlatGrab_DragHeldBy = 3273;
-constexpr int VR_FlatGrab_UsesHoldPose = 3274;
-constexpr int VR_FlatGrab_Bits = 3275;
-constexpr int VR_FlatGrab_SyncStat = 3276;
-constexpr int VR_FlatGrab_NoteThrown = 3277;
-constexpr int VR_FlatGrab_CanHandGrab = 3278;
-constexpr int VR_FlatGrab_IsEligible = 3279;
-constexpr int VR_FlatGrab_Reach = 3280;
-constexpr int VR_FlatGrab_ReachDist = 3281;
-constexpr int VR_FlatGrab_RayEntry = 3282;
-constexpr int VR_FlatGrab_TargetPoint = 3283;
-constexpr int VR_FlatGrab_FindTarget = 3284;
-constexpr int VR_FlatGrab_PlaceClear = 3285;
-constexpr int VR_FlatGrab_TakeRagdoll = 3286;
-constexpr int VR_FlatGrab_Drags = 3287;
-constexpr int VR_FlatGrab_DragHold = 3288;
-constexpr int VR_FlatGrab_LetGoDrag = 3289;
-constexpr int VR_FlatGrab_TakeDrag = 3290;
-constexpr int VR_FlatGrab_TakeCarry = 3291;
-constexpr int VR_FlatGrab_TakeHandTouch = 3292;
-constexpr int VR_FlatGrab_TryGrab = 3293;
-constexpr int VR_FlatGrab_ReleaseHeld = 3294;
-constexpr int VR_FlatGrab_ReleaseAll = 3295;
-constexpr int VR_FlatGrab_CatchTry = 3296;
-constexpr int VR_FlatGrab_CatchOpen = 3297;
-constexpr int VR_FlatGrab_Toggle = 3298;
-constexpr int VR_FlatGrab_HoldStart = 3299;
-constexpr int VR_FlatGrab_HoldEnd = 3300;
-constexpr int VR_FlatGrab_Frame = 3301;
-constexpr int weapon_touch = 835;
-constexpr int VR_Carry_Handtouch = 1073;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

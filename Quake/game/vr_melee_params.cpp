@@ -17,60 +17,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Melee_HoldsWeapon = 1130;
-constexpr int VR_Melee_PommelWait = 1131;
-constexpr int VR_Melee_Strikes = 1132;
-constexpr int VR_Blow = 1133;
-constexpr int VR_Melee_MinSpeed = 1134;
-constexpr int VR_Weight_HeldMass = 1135;
-constexpr int VR_Melee_RagdollPush = 1136;
-constexpr int VR_Weight_MeleeMult = 1137;
-constexpr int VR_Weight_Leniency = 1138;
-constexpr int VR_Heavy_TwoHanded = 1139;
-constexpr int VR_Heavy_SpeedFactor = 1140;
-constexpr int VR_Weight_MeleeCurve = 1141;
-constexpr int VR_Melee_MinSpeedOf = 1142;
-constexpr int VR_Melee_Thing = 1143;
-constexpr int VR_Melee_ClubOf = 1144;
-constexpr int VR_Melee_HelpGrip = 1145;
-constexpr int VR_Melee_NearBack = 1146;
-constexpr int VR_Melee_ShapeOf = 1147;
-constexpr int VR_Melee_NearBackOf = 1148;
-constexpr int VR_Melee_HeadOf = 1149;
-constexpr int VR_Melee_FreeLine = 1150;
-constexpr int VR_Melee_BendLine = 1151;
-constexpr int VR_Melee_ModelY = 1152;
-constexpr int VR_Melee_Line = 1153;
-constexpr int VR_Melee_Layout = 1154;
-constexpr int VR_Blade_KindFrom = 1155;
-constexpr int VR_Blade_From = 1156;
-constexpr int VR_Blade_Along = 1157;
-constexpr int VR_Blade_OnEdge = 1158;
-constexpr int VR_Blade_EdgePoint = 1159;
-constexpr int VR_Melee_PartAt = 1160;
-constexpr int VR_Corpse_StrikeAlong = 1161;
-constexpr int VR_Corpse_StrikeLine = 1162;
-constexpr int VR_Melee_FreeLayout = 1163;
-constexpr int VR_Melee_LayoutFrom = 1164;
-constexpr int VR_Melee_PoleLayout = 1165;
-constexpr int VR_Melee_LayoutOf = 1166;
-constexpr int VR_Melee_At = 1167;
-constexpr int VR_Blow_ToPlaySpace = 1168;
-constexpr int VR_Blow_ToWorld = 1169;
-constexpr int VR_Blow_Facing = 1170;
-constexpr int VR_Melee_Palm = 1171;
-constexpr int VR_Melee_HoldsTorch = 1172;
-constexpr int VR_Melee_ClosedFist = 1173;
-constexpr int VR_Melee_BodyCarries = 1174;
-constexpr int VR_Melee_OpenHand = 1175;
-constexpr int VR_Melee_ArmOut = 1176;
-constexpr int VR_Melee_HandUnderwater = 1177;
-constexpr int VR_Melee_Slaps = 1178;
-constexpr int VR_Melee_Event = 1179;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

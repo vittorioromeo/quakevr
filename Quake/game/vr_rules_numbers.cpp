@@ -9,23 +9,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int VR_RN_ = 5355;
-} // namespace g
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_RN_Row = 782;
-constexpr int VR_RN_ArmorType = 783;
-constexpr int VR_RN_ArmorTake = 784;
-constexpr int VR_RN_MegaRot = 785;
-constexpr int VR_RN_PlayerFrame = 786;
-constexpr int VR_RN_KeyTake = 787;
-constexpr int VR_RN_KeyCount = 788;
-constexpr int VR_RN_MonsterNumbers = 789;
-constexpr int VR_RN_LaserDamage = 790;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

@@ -14,53 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int angles = 19;
-constexpr int v_angle = 70;
-constexpr int classname = 28;
-constexpr int ideal_yaw = 85;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ending_for_coop = 7320;
-constexpr int xpackEnding = 7321;
-constexpr int track_camera = 7322;
-constexpr int move_camera = 7323;
-constexpr int ending_remove_stuff = 7324;
-constexpr int actor_run = 7325;
-constexpr int actor_fire1 = 7326;
-constexpr int actor_fire2 = 7327;
-constexpr int actor_fire3 = 7328;
-constexpr int actor_fire4 = 7329;
-constexpr int actor_fire5 = 7330;
-constexpr int actor_fire6 = 7331;
-constexpr int actor_fire7 = 7332;
-constexpr int actor_fire8 = 7333;
-constexpr int actor_fire9 = 7334;
-constexpr int actor_fire10 = 7335;
-constexpr int actor_fire11 = 7336;
-constexpr int actor_fire12 = 7337;
-constexpr int actor_fire13 = 7338;
-constexpr int actor_fire14 = 7339;
-constexpr int actor_fire15 = 7340;
-constexpr int actor_fire16 = 7341;
-constexpr int actor_fire17 = 7342;
-constexpr int actor_fire18 = 7343;
-constexpr int actor_fire19 = 7344;
-constexpr int actor_fire20 = 7345;
-constexpr int actor_fire21 = 7346;
-constexpr int actor_teleport = 7347;
-constexpr int actor_control = 7348;
-constexpr int spawn_actor = 7349;
-constexpr int SUB_Null = 879;
-constexpr int SUB_Remove = 881;
-constexpr int time_crash_think = 8185;
-constexpr int time_crash_die = 8186;
-constexpr int time_crash_pain = 8187;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

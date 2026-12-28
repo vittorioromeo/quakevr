@@ -10,32 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_dev_test = 22118;
-constexpr int cu_dev_tracetest = 22119;
-constexpr int cu_dev_hitpoints = 22120;
-constexpr int cu_dev_warp = 22121;
-constexpr int cu_dev_serverflags = 22122;
-constexpr int cu_dev_invoke = 22123;
-constexpr int cu_dev_reveal = 22124;
-constexpr int cu_dev_trigger = 22125;
-constexpr int cu_dev_impulse = 22126;
-constexpr int cu_dev_impulse_list = 22127;
-constexpr int cu_dev_enemychain = 22128;
-constexpr int cu_dev_remaining_monsters = 22129;
-constexpr int cu_dev_i_cant_see = 22130;
-constexpr int cu_dev_whatami = 22131;
-constexpr int cu_dev_add_meatball = 22132;
-constexpr int cu_dev_remove_meatball = 22133;
-constexpr int cu_misc_model_animate = 22608;
-constexpr int cu_boss_death1 = 23844;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

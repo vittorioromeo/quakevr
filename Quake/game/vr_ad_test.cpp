@@ -27,39 +27,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int ad_moditems = 3188;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int AD_TestSpawn = 19532;
-constexpr int AD_TestTouch = 19533;
-constexpr int AD_TestPelletPain = 19534;
-constexpr int AD_TestPelletReport = 19535;
-constexpr int AD_MenuAmmoReport = 19536;
-constexpr int AD_HealthItemsTest = 19537;
-constexpr int AD_BuiltinsCheck = 19538;
-constexpr int AD_BuiltinsCheckF = 19539;
-constexpr int AD_BuiltinsSurface = 19540;
-constexpr int AD_BuiltinsShift = 19541;
-constexpr int AD_BuiltinsTest = 19542;
-constexpr int AD_RulesTest = 19543;
-constexpr int SUB_Null = 879;
-constexpr int monster_hell_knight = 5501;
-constexpr int monster_army = 6104;
-constexpr int ad_item_healthvial = 10517;
-constexpr int ad_item_artifact_sharp_shooter = 10570;
-constexpr int ad_item_artifact_nail_piercer = 10571;
-constexpr int ad_item_artifact_airtank = 10572;
-constexpr int ad_item_artifact_lavashield = 10574;
-constexpr int ad_item_artifact_blastbelt = 10575;
-constexpr int ad_item_artifact_jumpboots = 10576;
-constexpr int ad_monster_army = 12708;
-constexpr int ad_monster_army_rocket = 12709;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -20,33 +20,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int attack_finished = 475;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_RAT_Expect = 21338;
-constexpr int VR_RAT_Share = 21339;
-constexpr int VR_RAT_Seed = 21340;
-constexpr int VR_RAT_Owned = 21341;
-constexpr int VR_RAT_TierOf = 21342;
-constexpr int VR_RAT_RareEarly = 21343;
-constexpr int VR_RAT_Knights = 21344;
-constexpr int VR_RAT_Grunts = 21345;
-constexpr int VR_RAT_Armour = 21346;
-constexpr int VR_RAT_Map = 21347;
-constexpr int VR_Run_ArmedCheck1 = 21348;
-constexpr int VR_Run_ArmedCheck2 = 21349;
-constexpr int VR_Run_ArmedCheck3 = 21350;
-constexpr int VR_Run_ArmedCheck4 = 21351;
-constexpr int VR_Run_ElitesCheck = 21352;
-constexpr int VR_Classic_Check = 21353;
-constexpr int VR_Classic_DropCheck = 21354;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;

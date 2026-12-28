@@ -11,21 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int offhand_lastgrabtime = 567;
-constexpr int offhand_lastreleasetime = 569;
-constexpr int mainhand_lastgrabtime = 568;
-constexpr int mainhand_lastreleasetime = 570;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_HandGrabUtil_Impl_UpdateStateForHand = 551;
-constexpr int VR_HandGrabUtil_UpdateState = 554;
-constexpr int VR_HandGrabUtil_StartedHandGrabbing = 557;
-constexpr int VR_FoeGrab_HandHolds = 559;
-} // namespace fnum
 namespace bi = game::bi;
 
 // pouchtrigger (GitHub #85 item 2): the hands' bits the trigger take reads (QVR_VRBITS0_*: vr_client.cpp VrBits0) and

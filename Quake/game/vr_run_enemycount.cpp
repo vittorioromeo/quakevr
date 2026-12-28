@@ -11,28 +11,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int VR_MONSTER_KINDS_ = 12481;
-} // namespace g
-namespace fld
-{
-constexpr int target = 90;
-constexpr int targetname = 91;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_RunEnemyCount_Copies = 2999;
-constexpr int VR_RunEnemyCount_Crowded = 3000;
-constexpr int VR_RunEnemyCount_NewTrigger = 3001;
-constexpr int VR_RunEnemyCount_Fits = 3002;
-constexpr int VR_RunEnemyCount_Place = 3003;
-constexpr int VR_Run_MonsterCopied = 3004;
-constexpr int VR_RunEnemyCount_Check = 3005;
-constexpr int VR_RunEnemyCount_Chains = 3006;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

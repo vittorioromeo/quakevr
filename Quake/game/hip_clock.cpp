@@ -11,14 +11,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames, the think references
-namespace fnum
-{
-constexpr int clock_setpos = 6492;
-constexpr int clock_think = 6493;
-constexpr int clock_firstthink = 6494;
-constexpr int func_clock = 6495;
-} // namespace fnum
 
 using game::Ent;
 using game::FnFrame;

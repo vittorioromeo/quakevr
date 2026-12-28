@@ -11,14 +11,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int SUB_CalcMove_time = 8426;
-constexpr int SUB_Activate = 8427;
-constexpr int DelayCenterprint_think = 8432;
-constexpr int SUB_CalcMoveDone = 886;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

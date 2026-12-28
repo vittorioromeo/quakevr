@@ -14,20 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int vr_agmz_seen = 4268;
-constexpr int wi_clip = 138;
-constexpr int nextthink = 46;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGMZ_Case = 21604;
-constexpr int VR_AGMZ_Fire = 21605;
-constexpr int VR_AGMZ_Barrel = 21606;
-constexpr int VR_AGMZ_Frame = 21607;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

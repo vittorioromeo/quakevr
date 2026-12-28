@@ -10,13 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Grab_Query = 537;
-constexpr int VR_Grab_Name = 538;
-constexpr int VR_Grab_Answers = 539;
-} // namespace fnum
 namespace bi = game::bi;
 } // namespace
 

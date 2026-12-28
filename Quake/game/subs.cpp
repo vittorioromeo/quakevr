@@ -15,29 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int SUB_Null = 879;
-constexpr int SUB_NullPain = 880;
-constexpr int SUB_Remove = 881;
-constexpr int SetMovedir = 882;
-constexpr int InitTrigger = 883;
-constexpr int SUB_CalcMove = 885;
-constexpr int SUB_CalcMoveDone = 886;
-constexpr int SUB_CalcAngleMove = 888;
-constexpr int SUB_CalcAngleMoveDone = 889;
-constexpr int DelayThink = 890;
-constexpr int Honey_KillTarget = 891;
-constexpr int SUB_KillTarget = 892;
-constexpr int SUB_UseTargets = 893;
-constexpr int SUB_AttackFinished = 894;
-constexpr int SUB_CheckRefire = 895;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

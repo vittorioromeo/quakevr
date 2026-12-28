@@ -14,13 +14,6 @@
 
 #include "Zancle/Base/Strcmp.hpp"
 
-// the functions' numbers (their game_table.cpp lines)
-namespace fnum
-{
-constexpr int light_use = 2404;
-constexpr int clock_think = 6493;
-constexpr int clock_firstthink = 6494;
-} // namespace fnum
 
 #ifdef QVR_TESTS
 

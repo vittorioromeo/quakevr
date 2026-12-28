@@ -10,23 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int oldorigin = 13;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_switch_shadow_setuparray = 10016;
-constexpr int ad_switch_shadow_on = 10017;
-constexpr int ad_switch_shadow_off = 10018;
-constexpr int ad_func_shadow_controller = 10019;
-constexpr int ad_func_shadow_setup_controller = 10020;
-constexpr int ad_func_shadow_on = 10021;
-constexpr int ad_func_shadow_off = 10022;
-constexpr int ad_func_shadow = 10023;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

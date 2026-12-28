@@ -10,33 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_bound_ammo = 21992;
-constexpr int cu_weapon_touch_coop = 21993;
-constexpr int cu_weapon_give = 21994;
-constexpr int cu_weapon_touch = 21995;
-constexpr int cu_StartWeapon = 21996;
-constexpr int cu_weapon_shotgun = 21997;
-constexpr int cu_weapon_supershotgun = 21998;
-constexpr int cu_weapon_nailgun = 21999;
-constexpr int cu_weapon_supernailgun = 22000;
-constexpr int cu_weapon_grenadelauncher = 22001;
-constexpr int cu_weapon_rocketlauncher = 22002;
-constexpr int cu_weapon_lightning = 22003;
-constexpr int cu_weapon_axe = 22004;
-constexpr int cu_ammo_touch = 22005;
-constexpr int cu_StartAmmo = 22006;
-constexpr int cu_item_shells = 22007;
-constexpr int cu_item_spikes = 22008;
-constexpr int cu_item_rockets = 22009;
-constexpr int cu_item_cells = 22010;
-constexpr int cu_item_weapon = 22011;
-constexpr int cu_W_SelectBestWeapon = 22070;
-constexpr int cu_W_SetCurrentAmmo = 22079;
-constexpr int cu_W_ResetWeaponState = 22080;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

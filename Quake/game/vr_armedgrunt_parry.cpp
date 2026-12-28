@@ -21,50 +21,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int mh_cp = 6534;
-constexpr int mh_pp = 6507;
-} // namespace g
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int vr_agpar_ready = 912;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGPar_Chest = 20268;
-constexpr int VR_AGPar_SkillChance = 20269;
-constexpr int VR_AGPar_SkillReact = 20270;
-constexpr int VR_AGPar_Guards = 20271;
-constexpr int VR_AGPar_Able = 20272;
-constexpr int VR_AGPar_SweepMeets = 20273;
-constexpr int VR_AGPar_SweepHeld = 20274;
-constexpr int VR_AGPar_SweepAt = 20275;
-constexpr int VR_AGPar_PlayerMeets = 20276;
-constexpr int VR_AGPar_MonsterMeets = 20277;
-constexpr int VR_AGPar_Parried = 20278;
-constexpr int VR_AG_StrikeGap = 20279;
-constexpr int VR_AG_BoxAdd = 20280;
-constexpr int VR_AG_StrikeBroad = 20281;
-constexpr int VR_AG_StrikeMeets = 20282;
-constexpr int VR_AG_HandLineDist = 20283;
-constexpr int VR_AG_BlowGap = 20284;
-constexpr int VR_AG_BladeMarked = 20285;
-constexpr int VR_AG_BladeContact = 20286;
-constexpr int VR_AG_BladeMet = 20287;
-constexpr int VR_AG_BlowOnWeapon = 20288;
-constexpr int VR_AG_ThrowOnWeapon = 20289;
-constexpr int VR_AGPar_Blow = 20290;
-constexpr int VR_AGPar_HandParries = 20291;
-constexpr int VR_AGPar_Marked = 20292;
-constexpr int VR_AG_StrikeFrame = 20293;
-constexpr int VR_AGPar_Frame = 20294;
-constexpr int VR_AGPar_FrameQC = 20295;
-constexpr int VR_AGPar_Pose = 20296;
-constexpr int VR_AGPar_Meet = 20297;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

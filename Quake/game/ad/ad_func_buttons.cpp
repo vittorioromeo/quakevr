@@ -13,32 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int angles_y = 20;
-constexpr int oldorigin = 13;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_func_button_angletarget = 11063;
-constexpr int ad_func_button_final_setup = 11064;
-constexpr int ad_func_button_done = 11065;
-constexpr int ad_func_button_return = 11066;
-constexpr int ad_func_button_wait = 11067;
-constexpr int ad_func_button_fire = 11068;
-constexpr int ad_func_button_use = 11069;
-constexpr int ad_func_button_touch = 11070;
-constexpr int ad_func_button_killed = 11071;
-constexpr int ad_func_button_blocked = 11072;
-constexpr int ad_func_button_on = 11073;
-constexpr int ad_func_button_off = 11074;
-constexpr int ad_func_button_disable = 11075;
-constexpr int ad_func_button = 11076;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

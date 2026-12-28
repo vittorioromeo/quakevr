@@ -10,15 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int WeaponIdToDamageCredit = 560;
-constexpr int VR_DamageCredit_SetWeapon = 561;
-constexpr int VR_DamageCredit_FromHand = 562;
-constexpr int VR_DamageCredit_Inherit = 563;
-constexpr int VR_DamageCredit_Accepts = 564;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 } // namespace

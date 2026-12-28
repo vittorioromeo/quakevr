@@ -11,21 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_DeathDoll_Precache = 2301;
-constexpr int VR_DeathDoll_Avatar = 2302;
-constexpr int VR_DeathDoll_Has = 2303;
-constexpr int VR_DeathDoll_InUse = 2304;
-constexpr int VR_DeathDoll_Anim = 2305;
-constexpr int VR_DeathDoll_Make = 2306;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

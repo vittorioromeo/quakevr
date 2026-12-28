@@ -22,55 +22,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-constexpr int pain_finished = 476;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGPT_Print = 20906;
-constexpr int VR_AGPT_Clear = 20907;
-constexpr int VR_AGPT_Grunt = 20908;
-constexpr int VR_AGPT_Shoot = 20909;
-constexpr int VR_AGPT_Ragdoll = 20910;
-constexpr int VR_AGPT_EmptyHand = 20911;
-constexpr int VR_AGPT_ToHand = 20912;
-constexpr int VR_AGPT_Weapon = 20913;
-constexpr int VR_AGPT_TugSway = 20914;
-constexpr int VR_AGPT_Watch = 20915;
-constexpr int VR_AGPT_Active = 20916;
-constexpr int VR_AGPT_GrabRag = 20917;
-constexpr int VR_AGPT_RagTug = 20918;
-constexpr int VR_AGPT_PathName = 20919;
-constexpr int VR_AGPT_Paths = 20920;
-constexpr int VR_AGPT_MeleeWid = 20922;
-constexpr int VR_AGPT_KindBit = 20923;
-constexpr int VR_AGPT_KindLine = 20924;
-constexpr int VR_AGPT_KindKeep = 20925;
-constexpr int VR_AGPT_Parry = 20926;
-constexpr int VR_AGPT_Easy = 20927;
-constexpr int VR_AGPT_Blows = 20928;
-constexpr int VR_AGPT_Fall = 20929;
-constexpr int VR_AGPT_Reach = 20930;
-constexpr int VR_AGPT_GiveUp = 20931;
-constexpr int VR_AGPT_Loot = 20932;
-constexpr int VR_AGPT_WeaponBlow = 20933;
-constexpr int VR_AGPT_WeaponThrow = 20934;
-constexpr int VR_AGPT_Fresh = 20935;
-constexpr int VR_AGPT_Taken = 20936;
-constexpr int VR_AGPT_TugHand = 20937;
-constexpr int VR_AGPT_GrabOff = 20938;
-constexpr int VR_AGPT_GrabCase = 20939;
-constexpr int VR_AGPT_Grab = 20940;
-constexpr int VR_AGPT_PullCase = 20941;
-constexpr int VR_AGPT_Pull = 20942;
-constexpr int VR_AGPT_FallKeep = 20943;
-constexpr int VR_AGPT_Frame = 20944;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

@@ -16,32 +16,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int vr_agbt_row = 40479;
-} // namespace g
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int velocity_x = 16;
-constexpr int velocity_y = 17;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGBT_MeleeWid = 21107;
-constexpr int VR_AGBT_Source = 21108;
-constexpr int VR_AGBT_Decode = 21109;
-constexpr int VR_AGBT_PickupBegin = 21110;
-constexpr int VR_AGBT_Pickup = 21111;
-constexpr int VR_AGBT_WalkWid = 21112;
-constexpr int VR_AGBT_WalkIn = 21113;
-constexpr int VR_AGBT_GunWid = 21114;
-constexpr int VR_AGBT_RowRemove = 21115;
-constexpr int VR_AGBT_Friendly = 21116;
-constexpr int VR_AGBT_Crowd = 21117;
-constexpr int VR_AGBT_Frame = 21118;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

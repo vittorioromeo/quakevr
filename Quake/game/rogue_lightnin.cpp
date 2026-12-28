@@ -14,21 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ltrail_chain = 7541;
-constexpr int ltrail_fire = 7542;
-constexpr int ltrail_start_fire = 7543;
-constexpr int ltrail_start = 7544;
-constexpr int ltrail_relay = 7545;
-constexpr int ltrail_end = 7546;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

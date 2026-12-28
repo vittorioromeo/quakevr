@@ -14,28 +14,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Rules_PathCornerCase = 24754;
-constexpr int VR_Rules_PathCornerTest = 24755;
-constexpr int VR_RN_TestTouch = 24756;
-constexpr int VR_RN_TestItem = 24757;
-constexpr int VR_RN_TestArmor = 24758;
-constexpr int VR_RN_TestRot = 24759;
-constexpr int VR_RN_Test = 24760;
-constexpr int health_touch = 809;
-constexpr int armor_touch = 812;
-constexpr int key_touch = 862;
-constexpr int SUB_Null = 879;
-constexpr int barrel_explode = 2417;
-constexpr int wiz_stand1 = 6187;
-constexpr int wiz_walk1 = 6195;
-constexpr int wiz_run1 = 6211;
-constexpr int wiz_die = 6247;
-constexpr int ad_path_corner_touch = 10121;
-constexpr int cu_path_corner_touch = 21896;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

@@ -27,94 +27,13 @@ namespace
 {
 namespace g
 {
-constexpr int mh_hfar = 6728;
-constexpr int mh_hgrip = 6800;
-constexpr int mh_hwrist = 6872;
-constexpr int mh_cp = 6534;
-constexpr int mh_pp = 6507;
-constexpr int parm0 = 4;
-constexpr int parm1 = 7;
-constexpr int parm2 = 10;
-constexpr int parm3 = 13;
-constexpr int parm4 = 16;
-constexpr int vr_mpt_n = 7153;
 constexpr int return_ = 1;
-constexpr int vr_rib_n = 8021;
 } // namespace g
 namespace fld
 {
-constexpr int mh_lenient = 1333;
-constexpr int mh_near = 1262;
-constexpr int mh_grip = 1265;
-constexpr int mh_far = 1271;
-constexpr int mh_hi = 1646;
 constexpr int mh_pp = 1184;
 constexpr int mh_cp = 1211;
-constexpr int mh_hd_lo = 1238;
-constexpr int mh_hd_hi = 1241;
-constexpr int mh_hd_cg = 1253;
-constexpr int mh_hd_cf = 1256;
-constexpr int mh_hd_cy = 1259;
-constexpr int mh_pend_way = 1402;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Melee_Wrist = 1180;
-constexpr int VR_PlayerTime = 1181;
-constexpr int VR_Melee_TurnVel = 1182;
-constexpr int VR_Melee_Track = 1183;
-constexpr int VR_Melee_PointVel = 1184;
-constexpr int VR_Blow_Strikable = 1185;
-constexpr int VR_Blow_StrikesAsWall = 1186;
-constexpr int VR_Melee_Way = 1187;
-constexpr int VR_Melee_Wiggled = 1188;
-constexpr int VR_Melee_Reloading = 1189;
-constexpr int VR_Melee_WristMoved = 1190;
-constexpr int VR_Melee_CameFar = 1191;
-constexpr int VR_Melee_PulledBack = 1192;
-constexpr int VR_Melee_PommelWeight = 1193;
-constexpr int VR_Melee_Decide = 1194;
-constexpr int VR_Melee_DecideOn = 1195;
-constexpr int VR_Melee_SlapLands = 1196;
-constexpr int VR_Melee_Multi = 1197;
-constexpr int VR_Melee_HitHas = 1198;
-constexpr int VR_Melee_HitAdd = 1199;
-constexpr int VR_Melee_HitClear = 1200;
-constexpr int VR_Melee_MultiRoom = 1201;
-constexpr int VR_Melee_Armed = 1202;
-constexpr int VR_Melee_WallArmed = 1203;
-constexpr int VR_Melee_Rearm = 1204;
-constexpr int VR_Melee_WallTaken = 1205;
-constexpr int VR_Melee_WallInto = 1206;
-constexpr int VR_Melee_WallEntered = 1207;
-constexpr int VR_Melee_WallDecide = 1208;
-constexpr int VR_Melee_WallHeld = 1209;
-constexpr int VR_Melee_WallLeft = 1210;
-constexpr int VR_Melee_WallFresh = 1211;
-constexpr int VR_Melee_BoxTarget = 1212;
-constexpr int VR_Melee_CorpseTarget = 1213;
-constexpr int VR_Melee_StartsIn = 1214;
-constexpr int VR_Melee_PunchedIn = 1215;
-constexpr int VR_Melee_RibAdd = 1216;
-constexpr int VR_Melee_HeadLines = 1217;
-constexpr int VR_Melee_HeadAt = 1218;
-constexpr int VR_Melee_ArcRib = 1219;
-constexpr int VR_Melee_Ribs = 1220;
-constexpr int VR_Melee_RibScore = 1221;
-constexpr int VR_Melee_ShowFast = 1222;
-constexpr int VR_Melee_Sweep = 1224;
-constexpr int VR_Melee_SweepNow = 1225;
-constexpr int VR_Blow_Contact = 1226;
-constexpr int VR_Blow_Strength = 1227;
-constexpr int VR_Blow_Counter = 1228;
-constexpr int VR_Blow_Exhaust = 1229;
-constexpr int VR_Melee_KindName = 1230;
-constexpr int VR_Melee_HitSound = 1231;
-constexpr int VR_Melee_Category = 1232;
-constexpr int VR_Melee_SwingNeed = 1233;
-constexpr int VR_Melee_LandNeed = 1234;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

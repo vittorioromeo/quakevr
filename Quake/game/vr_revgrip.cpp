@@ -12,15 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_RevGrip_OnTake = 1485;
-constexpr int VR_RevGrip_Embed = 1486;
-constexpr int VR_RevGrip_TakeCarried = 1487;
-constexpr int VR_RevGrip_HandFrame = 1488;
-constexpr int VR_RevGrip_Flip = 1489;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

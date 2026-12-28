@@ -13,42 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int elevatorDestination_z = 2800;
-constexpr int pos2_z = 535;
-constexpr int pos1_z = 532;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int dn_and_wait_hit_top = 7940;
-constexpr int dn_and_wait_hit_bottom = 7941;
-constexpr int dn_and_wait_go_down = 7942;
-constexpr int dn_and_wait_go_up = 7943;
-constexpr int dn_and_wait_crush = 7944;
-constexpr int dn_and_wait_use = 7945;
-constexpr int toggle_hit_top = 7946;
-constexpr int toggle_hit_bottom = 7947;
-constexpr int toggle_go_down = 7948;
-constexpr int toggle_go_up = 7949;
-constexpr int toggle_crush = 7950;
-constexpr int toggle_use = 7951;
-constexpr int elvtr_stop = 7952;
-constexpr int elvtr_go = 7953;
-constexpr int elvtr_crush = 7954;
-constexpr int elvtr_use = 7955;
-constexpr int plat2_spawn_inside_trigger = 7956;
-constexpr int plat2_hit_top = 7957;
-constexpr int plat2_hit_bottom = 7958;
-constexpr int plat2_go_down = 7959;
-constexpr int plat2_go_up = 7960;
-constexpr int plat2_use = 7961;
-constexpr int plat2_center_touch = 7962;
-constexpr int plat2_crush = 7963;
-constexpr int func_new_plat = 7964;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

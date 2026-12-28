@@ -18,38 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-#ifdef QVR_TESTS // (VR_FlatHolster_TestPickup's)
-#endif
-} // namespace fld
-namespace qb
-{
-#ifdef QVR_TESTS // (VR_FlatHolster_TestPickup's)
-#endif
-} // namespace qb
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_FlatHolsters = 3148;
-constexpr int VR_FlatHolster_Hotspot = 3149;
-constexpr int VR_FlatHolster_Swap = 3150;
-constexpr int VR_FlatHolster_Drop = 3151;
-constexpr int VR_FlatHolster_Set = 3152;
-constexpr int VR_FlatHolster_SwapHolsters = 3153;
-constexpr int VR_FlatHolster_Pair = 3154;
-constexpr int VR_FlatHolster_Unload = 3155;
-constexpr int VR_FlatHolster_From = 3156;
-constexpr int VR_FlatHolster_Remember = 3157;
-constexpr int VR_FlatHolster_FreeFor = 3158;
-constexpr int VR_FlatHolster_KeyHandOk = 3159;
-constexpr int VR_FlatHolster_Cycle = 3160;
-constexpr int VR_FlatHolster_DrawInto = 3161;
-constexpr int VR_FlatHolster_Put = 3162;
-constexpr int VR_Wheel_Pick = 3163;
-constexpr int VR_FlatHolster_Impulses = 3164;
-constexpr int VR_FlatHolster_TestPickup = 3165;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

@@ -13,57 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_eel_swim = 15281;
-constexpr int ad_eel_stand = 15282;
-constexpr int ad_eel_walk = 15283;
-constexpr int ad_eel_run = 15284;
-constexpr int ad_eel_plasma = 15285;
-constexpr int ad_eel_attack1 = 15286;
-constexpr int ad_eel_attack2 = 15287;
-constexpr int ad_eel_attack3 = 15288;
-constexpr int ad_eel_attack4 = 15289;
-constexpr int ad_eel_attack5 = 15290;
-constexpr int ad_eel_attack6 = 15291;
-constexpr int ad_eel_attack7 = 15292;
-constexpr int ad_eel_attack8 = 15293;
-constexpr int ad_eel_attack9 = 15294;
-constexpr int ad_eel_attack10 = 15295;
-constexpr int ad_eel_attack11 = 15296;
-constexpr int ad_eel_attack12 = 15297;
-constexpr int ad_eel_pain1 = 15298;
-constexpr int ad_eel_pain2 = 15299;
-constexpr int ad_eel_pain3 = 15300;
-constexpr int ad_eel_pain4 = 15301;
-constexpr int ad_eel_pain5 = 15302;
-constexpr int ad_eel_pain6 = 15303;
-constexpr int ad_eel_pain7 = 15304;
-constexpr int ad_eel_pain = 15305;
-constexpr int ad_eel_die1 = 15306;
-constexpr int ad_eel_die2 = 15307;
-constexpr int ad_eel_die3 = 15308;
-constexpr int ad_eel_die4 = 15309;
-constexpr int ad_eel_die5 = 15310;
-constexpr int ad_eel_die6 = 15311;
-constexpr int ad_eel_die7 = 15312;
-constexpr int ad_eel_die8 = 15313;
-constexpr int ad_eel_die9 = 15314;
-constexpr int ad_eel_die10 = 15315;
-constexpr int ad_eel_die11 = 15316;
-constexpr int ad_eel_die12 = 15317;
-constexpr int ad_eel_die13 = 15318;
-constexpr int ad_eel_die14 = 15319;
-constexpr int ad_eel_die15 = 15320;
-constexpr int ad_eel_die = 15321;
-constexpr int ad_monster_eel = 15322;
-constexpr int ad_EelCheckAttack = 10291;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

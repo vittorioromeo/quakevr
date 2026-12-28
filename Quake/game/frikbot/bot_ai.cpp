@@ -15,32 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int b_aiflags = 2976;
-constexpr int target = 90;
-constexpr int b_angle_x = 2996;
-constexpr int v_angle_x = 70;
-constexpr int weapon = 50;
-constexpr int weaponflags = 124;
-constexpr int ai_time = 2970;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int target_onstack = 9554;
-constexpr int target_add = 9555;
-constexpr int target_drop = 9556;
-constexpr int bot_lost = 9557;
-constexpr int bot_check_lost = 9558;
-constexpr int bot_handle_ai = 9559;
-constexpr int bot_path = 9560;
-constexpr int get_weapon_priority = 9561;
-constexpr int priority_for_thing = 9562;
-constexpr int bot_look_for_crap = 9563;
-constexpr int bot_angle_set = 9564;
-constexpr int BotAI = 9565;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

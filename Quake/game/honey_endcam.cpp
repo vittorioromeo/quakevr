@@ -12,32 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int pos1_x = 530;
-constexpr int pos1_y = 531;
-constexpr int pos1_z = 532;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int info_endcam = 8303;
-constexpr int clear_idlescale = 8304;
-constexpr int reset_idlescale = 8305;
-constexpr int endcam_done = 8306;
-constexpr int endcam_cutscene = 8307;
-constexpr int execute_endcam = 8308;
-constexpr int endcam_muzak_start = 8309;
-constexpr int endcam_muzak = 8310;
-constexpr int func_slide_think = 8311;
-constexpr int func_slide_done = 8312;
-constexpr int func_slide = 8313;
-constexpr int func_slide_repeating_think_first = 8314;
-constexpr int func_slide_repeating_think = 8315;
-constexpr int func_slide_repeating_done = 8316;
-constexpr int func_slide_repeating = 8317;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

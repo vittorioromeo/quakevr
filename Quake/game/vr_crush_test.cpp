@@ -14,35 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_CST_Mover = 20878;
-constexpr int VR_CST_Put = 20879;
-constexpr int VR_CST_Move = 20880;
-constexpr int VR_CST_Park = 20881;
-constexpr int VR_CST_ParkAll = 20882;
-constexpr int VR_CST_Name = 20883;
-constexpr int VR_CST_Spot = 20884;
-constexpr int VR_CST_InBox = 20885;
-constexpr int VR_CST_Clear = 20886;
-constexpr int VR_CST_Across = 20887;
-constexpr int VR_CST_Forearm = 20888;
-constexpr int VR_CST_Finish = 20889;
-constexpr int VR_CST_Next = 20890;
-constexpr int VR_CST_Spawn = 20891;
-constexpr int VR_CST_Begin = 20892;
-constexpr int VR_CST_Again = 20893;
-constexpr int VR_CST_Doors = 20894;
-constexpr int VR_CST_Judge = 20895;
-constexpr int VR_CrushTest_Frame = 20896;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

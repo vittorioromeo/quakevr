@@ -14,30 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int time_chunk = 8180;
-constexpr int time_stop_shake = 8181;
-constexpr int time_boom = 8182;
-constexpr int time_fall = 8183;
-constexpr int time_crash_impl = 8184;
-constexpr int time_crash_think = 8185;
-constexpr int time_crash_die = 8186;
-constexpr int time_crash_pain = 8187;
-constexpr int time_pain_impl = 8188;
-constexpr int time_pain = 8189;
-constexpr int time_pain_die = 8190;
-constexpr int item_time_machine = 8191;
-constexpr int item_time_core = 8192;
-constexpr int SUB_Null = 879;
-constexpr int SUB_NullPain = 880;
-constexpr int SUB_Remove = 881;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

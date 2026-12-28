@@ -21,24 +21,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity_z = 18;
-constexpr int classname = 28;
-constexpr int vr_foegrab_hands = 725;
-constexpr int vrbits0 = 343;
-constexpr int vr_stick_kind = 355;
-constexpr int carry_player = 1096;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AxeStick_TestTarget = 3821;
-constexpr int VR_AxeStick_TestThrow = 3822;
-constexpr int VR_AxeStick_TestReach = 3823;
-constexpr int VR_AxeStick_TestHost = 3824;
-constexpr int VR_AxeStick_TestReport = 3825;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

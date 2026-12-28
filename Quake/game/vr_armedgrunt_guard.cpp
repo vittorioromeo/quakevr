@@ -18,30 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int vr_agg_until = 936;
-constexpr int classname = 28;
-constexpr int vr_agg_next = 938;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGG_Cat = 20298;
-constexpr int VR_AGG_ThreatHand = 20299;
-constexpr int VR_AGG_Mult = 20300;
-constexpr int VR_AGG_Odds = 20301;
-constexpr int VR_AGG_Rand = 20302;
-constexpr int VR_AGG_RaisedHand = 20303;
-constexpr int VR_AGG_Roll = 20304;
-constexpr int VR_AGG_Drop = 20305;
-constexpr int VR_AGG_ReadReach = 20306;
-constexpr int VR_AGG_Frame = 20307;
-constexpr int VR_AGG_HoldFire = 20308;
-constexpr int VR_AGG_Label = 20309;
-constexpr int VR_AG_ThinkLod = 20310;
-constexpr int VR_AG_ThinkLodKeep = 20311;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

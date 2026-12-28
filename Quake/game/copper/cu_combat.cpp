@@ -14,31 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int frags = 49;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_killed_monster = 21941;
-constexpr int cu_Killed = 21942;
-constexpr int cu_PainFinished = 21943;
-constexpr int cu_ClearMultiDamage = 21944;
-constexpr int cu_ApplyMultiDamage = 21945;
-constexpr int cu_AddMultiDamage = 21946;
-constexpr int cu_CanDamage = 21947;
-constexpr int cu_DamageCanKill = 21948;
-constexpr int cu_ArmorSave = 21949;
-constexpr int cu_T_ReactToDamage = 21950;
-constexpr int cu_T_Damage = 21951;
-constexpr int cu_T_DamageApply = 21952;
-constexpr int cu_T_RadiusDamage = 21953;
-constexpr int cu_T_Heal = 21954;
-constexpr int cu_SUB_Null = 21828;
-constexpr int cu_SUB_Remove = 21829;
-constexpr int cu_multi_killed = 22417;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

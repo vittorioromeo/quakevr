@@ -25,17 +25,6 @@ float geomodKeptForTest = 0.0f;
 constexpr float shotsPerCase = 32.0f;
 constexpr float secsPerCase = 40.0f;
 
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGX_Wid = 21280;
-constexpr int VR_AGX_PartName = 21282;
-constexpr int VR_AGX_Blocked = 21283;
-constexpr int VR_AGX_Box = 21284;
-constexpr int VR_AGX_InFlight = 21285;
-constexpr int VR_AGX_End = 21286;
-constexpr int VR_AGX_Frame = 21287;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

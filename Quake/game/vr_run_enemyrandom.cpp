@@ -11,26 +11,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int VR_MONSTER_KINDS_ = 12481;
-} // namespace g
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_RunEnemyRandom_Mins = 2987;
-constexpr int VR_RunEnemyRandom_Maxs = 2988;
-constexpr int VR_RunEnemyRandom_ADHere = 2989;
-constexpr int VR_RunEnemyRandom_Crucified = 2990;
-constexpr int VR_RunEnemyRandom_Seed = 2991;
-constexpr int VR_RunEnemyRandom_Roll = 2992;
-constexpr int VR_RunEnemyRandom_Headroom = 2993;
-constexpr int VR_RunEnemyRandom_Allowed = 2994;
-constexpr int VR_RunEnemyRandom_Swap = 2995;
-constexpr int VR_RunEnemyRandom_Become = 2996;
-constexpr int VR_RunEnemyRandom_Check = 2997;
-constexpr int VR_Run_KindRefused = 2998;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

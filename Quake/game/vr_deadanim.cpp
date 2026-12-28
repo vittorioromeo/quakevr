@@ -13,27 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int vr_da_warned = 3988;
-constexpr int vr_da_dead = 3984;
-constexpr int vr_da_frame = 3985;
-constexpr int vr_da_model = 3986;
-constexpr int vr_da_moved = 3987;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_DeadAnim_IsDead = 19742;
-constexpr int VR_DeadAnim_AiThink = 19743;
-constexpr int VR_DeadAnim_Name = 19744;
-constexpr int VR_DeadAnim_Nearest = 19747;
-constexpr int VR_DeadAnim_TestFrame = 19749;
-constexpr int SUB_Null = 879;
-constexpr int zombie_paine1 = 6426;
-constexpr int ad_zombie_paine1 = 12971;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

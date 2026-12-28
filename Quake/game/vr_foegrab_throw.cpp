@@ -18,25 +18,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_FoeGrab_ThrowMassTier = 9409;
-constexpr int VR_FoeGrab_Throw = 9410;
-constexpr int VR_FoeGrab_HandOver = 9411;
-constexpr int VR_FoeGrab_Lift = 9412;
-constexpr int VR_FoeGrab_BreakFree = 9413;
-constexpr int VR_FoeGrab_HeadZone = 9414;
-constexpr int VR_FoeGrab_HeadLeft = 9415;
-constexpr int VR_FoeGrab_Crack = 9416;
-constexpr int VR_FoeGrab_NeckSnap = 9417;
-constexpr int VR_Haptic_FoeHolds = 522;
-constexpr int VR_Haptic_FoeBreakFree = 523;
-constexpr int VR_Haptic_NeckSnap = 524;
-constexpr int VR_Haptic_NeckCrack = 525;
-constexpr int VR_Haptic_NeckBreak = 526;
-constexpr int VR_Decap_ZombieDie = 3376;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

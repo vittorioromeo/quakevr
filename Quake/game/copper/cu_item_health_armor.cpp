@@ -10,19 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_health_touch = 21982;
-constexpr int cu_item_health_go = 21983;
-constexpr int cu_item_health = 21984;
-constexpr int cu_armor_set_type = 21985;
-constexpr int cu_armor_give = 21986;
-constexpr int cu_armor_touch = 21987;
-constexpr int cu_StartArmor = 21988;
-constexpr int cu_item_armor1 = 21989;
-constexpr int cu_item_armor2 = 21990;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

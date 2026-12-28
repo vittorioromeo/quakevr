@@ -13,39 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int t_width = 501;
-constexpr int ad_finaldest_z = 3070;
-constexpr int finalangle = 524;
-constexpr int ad_pos3 = 3075;
-constexpr int nextthink = 46;
-constexpr int angles_z = 21;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_trap_shooter_fire = 11366;
-constexpr int ad_trap_shooter_use = 11367;
-constexpr int ad_spikeshooter_use = 11368;
-constexpr int ad_trap_shooter_reset = 11369;
-constexpr int ad_trap_spikeshooter = 11370;
-constexpr int ad_trap_grenadeshooter = 11371;
-constexpr int ad_trap_rocketshooter = 11372;
-constexpr int ad_trap_lightningshooter = 11373;
-constexpr int ad_trap_gasshooter_touch = 11374;
-constexpr int ad_trap_gasshooter_think = 11375;
-constexpr int ad_trap_gasshooter_spawn = 11376;
-constexpr int ad_trap_gasshooter_off = 11377;
-constexpr int ad_trap_gasshooter_reset = 11378;
-constexpr int ad_trap_gasshooter_on = 11379;
-constexpr int ad_trap_gasshooter_use = 11380;
-constexpr int ad_trap_gasshooter = 11381;
-constexpr int ad_SUB_Remove = 9731;
-constexpr int ad_TargetMovedirReturn = 9734;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

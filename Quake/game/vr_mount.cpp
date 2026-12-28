@@ -10,15 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Mount_Attach = 1652;
-constexpr int VR_Mount_Detach = 1653;
-constexpr int VR_Mount_Strong = 1654;
-constexpr int VR_Mount_Touch = 1655;
-constexpr int VR_Mount_BodyHit = 1656;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

@@ -12,28 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_mapvar_setuparray = 10333;
-constexpr int ad_mapvar_reset = 10334;
-constexpr int ad_query_mapvar = 10335;
-constexpr int ad_update_mapvar = 10336;
-constexpr int ad_mapvar_range = 10337;
-constexpr int ad_display_mapvar = 10338;
-constexpr int ad_trigger_mapvar_base_use = 10339;
-constexpr int ad_trigger_mapvar_base = 10340;
-constexpr int ad_trigger_mapvar_query = 10341;
-constexpr int ad_trigger_mapvar_update = 10342;
-constexpr int ad_trigger_mapvar_toggle = 10343;
-constexpr int ad_trigger_mapvar_multiple_fire = 10344;
-constexpr int ad_trigger_mapvar_multiple = 10345;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -23,15 +23,6 @@
 #include "game_ent.h"
 #include "console.h"
 
-// the functions' numbers (their game_table.cpp lines)
-namespace fnum
-{
-constexpr int VR_PickupObj_Handtouch = 826;
-constexpr int SUB_Null = 879;
-constexpr int VR_Carry_Handtouch = 1073;
-constexpr int itemTouch = 8334;
-constexpr int ad_item_touch = 10506;
-} // namespace fnum
 
 #ifdef QVR_TESTS
 

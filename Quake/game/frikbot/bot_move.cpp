@@ -9,24 +9,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int b_angle_y = 2997;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int bot_jump = 9601;
-constexpr int bot_can_rj = 9602;
-constexpr int frik_recognize_plat = 9603;
-constexpr int frik_KeysForDir = 9604;
-constexpr int frik_obstructed = 9605;
-constexpr int frik_obstacles = 9606;
-constexpr int frik_dodge_obstruction = 9607;
-constexpr int frik_movetogoal = 9608;
-constexpr int frik_walkmove = 9609;
-constexpr int frik_bot_roam = 9610;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

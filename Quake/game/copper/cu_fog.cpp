@@ -11,23 +11,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_fog_fixKeys = 22685;
-constexpr int cu_fog_sigdif = 22686;
-constexpr int cu_fog_lerpf = 22687;
-constexpr int cu_fog_lerpHermite = 22688;
-constexpr int cu_fog_save = 22689;
-constexpr int cu_fog_setFromEnt = 22690;
-constexpr int cu_fog_set = 22691;
-constexpr int cu_fog_blendTouch = 22692;
-constexpr int cu_trigger_fogblend = 22693;
-constexpr int cu_target_fogblend_use = 22694;
-constexpr int cu_fog_blendTimeThink = 22695;
-constexpr int cu_target_fogblend = 22696;
-constexpr int cu_SUB_Null = 21828;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

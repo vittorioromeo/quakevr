@@ -15,60 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int nextthink = 46;
-constexpr int pos1 = 530;
-constexpr int frame = 30;
-constexpr int ad_attack_speed = 3422;
-constexpr int pos1_y = 531;
-constexpr int pos1_z = 532;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_seek_sparks_fade1 = 17017;
-constexpr int ad_seek_sparks_fade2 = 17018;
-constexpr int ad_seek_sparks_fade3 = 17019;
-constexpr int ad_seek_sparks_fade4 = 17020;
-constexpr int ad_seek_spark = 17021;
-constexpr int ad_seek_create_attachment = 17022;
-constexpr int ad_seek_finish_attachment = 17023;
-constexpr int ad_seek_remove_attachment = 17024;
-constexpr int ad_seek_setup_attachment = 17025;
-constexpr int ad_seek_update_attachment = 17026;
-constexpr int ad_seek_standframe = 17027;
-constexpr int ad_seek_stand = 17028;
-constexpr int ad_seek_walkframe = 17029;
-constexpr int ad_seek_walk = 17030;
-constexpr int ad_seek_run = 17031;
-constexpr int ad_seek_punch = 17032;
-constexpr int ad_seek_melee1 = 17033;
-constexpr int ad_seek_melee2 = 17034;
-constexpr int ad_seek_melee3 = 17035;
-constexpr int ad_seek_melee4 = 17036;
-constexpr int ad_seek_melee5 = 17037;
-constexpr int ad_seek_melee6 = 17038;
-constexpr int ad_seek_melee7 = 17039;
-constexpr int ad_seek_melee8 = 17040;
-constexpr int ad_seek_melee9 = 17041;
-constexpr int ad_seek_melee10 = 17042;
-constexpr int ad_seek_attack = 17043;
-constexpr int ad_seek_fireframe = 17044;
-constexpr int ad_seek_fire = 17045;
-constexpr int ad_seek_arm_explode = 17046;
-constexpr int ad_seek_pain = 17047;
-constexpr int ad_seek_explode = 17048;
-constexpr int ad_seek_dieframe = 17049;
-constexpr int ad_seek_die = 17050;
-constexpr int ad_seek_shield = 17051;
-constexpr int ad_seek_wakeup = 17052;
-constexpr int ad_monster_seeker = 17053;
-constexpr int ad_monster_juggernaut = 17054;
-constexpr int ad_SUB_Remove = 9731;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_SeekerCheckAttack = 10267;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

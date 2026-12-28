@@ -17,33 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int ammo_shells = 54;
-constexpr int MGH_category = 1989;
-constexpr int attack_finished = 475;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MGH_Report = 4743;
-constexpr int MGH_Unit = 4744;
-constexpr int MGH_KillWave = 4745;
-constexpr int MGH_TestMonitor = 4746;
-constexpr int MGH_TestFrame = 4747;
-constexpr int FoundTarget = 629;
-constexpr int SUB_Null = 879;
-constexpr int MGH_horde_ammo_touch = 1852;
-constexpr int MGH_horde_health_touch = 1853;
-constexpr int MGH_horde_armor_touch = 1854;
-constexpr int MGH_horde_key_touch = 1862;
-constexpr int MGH_SpawnAmmo = 1863;
-constexpr int MGH_powerup_touch = 1898;
-constexpr int door_touch = 2385;
-constexpr int enf_atk1 = 5144;
-constexpr int sham_die = 5985;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

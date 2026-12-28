@@ -10,51 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ad_start_delay = 3712;
-constexpr int ad_part_vol = 3765;
-constexpr int ad_part_vol_y = 3766;
-constexpr int ad_part_vel_z = 3760;
-constexpr int targetname = 91;
-constexpr int pos1 = 530;
-constexpr int pos1_z = 532;
-constexpr int pos1_y = 531;
-constexpr int ad_pos3_x = 3075;
-constexpr int ad_pos3_y = 3076;
-constexpr int ad_pos3_z = 3077;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_misc_particle_style = 10052;
-constexpr int ad_misc_particle_off = 10053;
-constexpr int ad_misc_particle_use = 10054;
-constexpr int ad_misc_particle_on = 10055;
-constexpr int ad_misc_particle_update = 10056;
-constexpr int ad_misc_particle_switch_on = 10057;
-constexpr int ad_misc_particle_switch_off = 10058;
-constexpr int ad_misc_particle_switch_disable = 10059;
-constexpr int ad_misc_particle_finishsetup = 10060;
-constexpr int ad_misc_particle_delay = 10061;
-constexpr int ad_misc_particletemplate = 10062;
-constexpr int ad_misc_particle_copytemplate = 10063;
-constexpr int ad_misc_particle_setup = 10064;
-constexpr int ad_spawn_pemitter = 10065;
-constexpr int ad_misc_particle = 10066;
-constexpr int ad_misc_particle_burst_use = 10067;
-constexpr int ad_misc_particle_burst_setup = 10068;
-constexpr int ad_misc_particle_burst = 10069;
-constexpr int ad_misc_weather = 10070;
-constexpr int ad_Default_ParticleTrail = 10071;
-constexpr int ad_Custom_ParticleTrail = 10072;
-constexpr int ad_misc_particle_trail_on = 10073;
-constexpr int ad_misc_particle_trail_reset = 10074;
-constexpr int ad_misc_particle_trail_off = 10075;
-constexpr int ad_misc_particle_trail_disable = 10076;
-constexpr int ad_misc_particle_trail = 10077;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -16,55 +16,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_snowm_stand1 = 18244;
-constexpr int ad_snowm_stand2 = 18245;
-constexpr int ad_snowm_stand3 = 18246;
-constexpr int ad_snowm_stand4 = 18247;
-constexpr int ad_snowm_stand5 = 18248;
-constexpr int ad_snowm_stand6 = 18249;
-constexpr int ad_snowm_stand7 = 18250;
-constexpr int ad_snowm_stand8 = 18251;
-constexpr int ad_snowm_walk1 = 18252;
-constexpr int ad_snowm_walk2 = 18253;
-constexpr int ad_snowm_walk3 = 18254;
-constexpr int ad_snowm_walk4 = 18255;
-constexpr int ad_snowm_walk5 = 18256;
-constexpr int ad_snowm_walk6 = 18257;
-constexpr int ad_snowm_walk7 = 18258;
-constexpr int ad_snowm_walk8 = 18259;
-constexpr int ad_snowm_run1 = 18260;
-constexpr int ad_snowm_run2 = 18261;
-constexpr int ad_snowm_run3 = 18262;
-constexpr int ad_snowm_run4 = 18263;
-constexpr int ad_snowm_run5 = 18264;
-constexpr int ad_snowm_run6 = 18265;
-constexpr int ad_snowm_run7 = 18266;
-constexpr int ad_snowm_run8 = 18267;
-constexpr int ad_SnowmMelee = 18268;
-constexpr int ad_snowm_claw1 = 18269;
-constexpr int ad_snowm_claw2 = 18270;
-constexpr int ad_snowm_claw3 = 18271;
-constexpr int ad_snowm_claw4 = 18272;
-constexpr int ad_snowm_claw5 = 18273;
-constexpr int ad_SnowmFireNails = 18274;
-constexpr int ad_snowm_nail1 = 18275;
-constexpr int ad_snowm_nail2 = 18276;
-constexpr int ad_snowm_nail3 = 18277;
-constexpr int ad_snowm_nail4 = 18278;
-constexpr int ad_snowm_nail5 = 18279;
-constexpr int ad_snowm_pain1 = 18280;
-constexpr int ad_snowm_pain2 = 18281;
-constexpr int ad_snowm_pain3 = 18282;
-constexpr int ad_snowm_pain4 = 18283;
-constexpr int ad_snowm_pain = 18284;
-constexpr int ad_snowm_explode = 18285;
-constexpr int ad_snowm_die = 18286;
-constexpr int ad_monster_xmas_snowman = 18287;
-constexpr int ad_SnowmanCheckAttack = 10270;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

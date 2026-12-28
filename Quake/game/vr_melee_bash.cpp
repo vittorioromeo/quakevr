@@ -40,68 +40,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int mh_sw_h2 = 1790;
-constexpr int show_hostile = 490;
-constexpr int vr_stamina_used = 1796;
-constexpr int mh_exhaust = 1363;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Swish_Ease = 1235;
-constexpr int VR_Swish_Share = 1236;
-constexpr int VR_Swish_Mean = 1237;
-constexpr int VR_Swish_Sample = 1238;
-constexpr int VR_Swish_Play = 1239;
-constexpr int VR_Swish_Blow = 1240;
-constexpr int VR_Swish_Frame = 1241;
-constexpr int VR_Melee_Whoosh = 1242;
-constexpr int VR_Stamina_Max = 1243;
-constexpr int VR_Stamina_Climbing = 1244;
-constexpr int VR_Stamina_On = 1245;
-constexpr int VR_Stamina_LowAt = 1246;
-constexpr int VR_Stamina_Left = 1247;
-constexpr int VR_Stamina_Parry = 1248;
-constexpr int VR_Stamina_Mult = 1249;
-constexpr int VR_Stamina_Effort = 1250;
-constexpr int VR_ADMelee_VeryHeavy = 1251;
-constexpr int VR_HeavyMelee_Frame = 1252;
-constexpr int VR_Stamina_Strike = 1253;
-constexpr int VR_Stamina_Frame = 1254;
-constexpr int VR_Counter_Open = 1255;
-constexpr int VR_Counter_Ready = 1256;
-constexpr int VR_Counter_Use = 1257;
-constexpr int VR_Counter_Left = 1258;
-constexpr int VR_Counter_Frame = 1259;
-constexpr int VR_Melee_Hud = 1260;
-constexpr int VR_Parry_TestBlow = 1261;
-constexpr int VR_Bash_Stance = 1262;
-constexpr int VR_Bash_PushVel = 1263;
-constexpr int VR_Bash_Extends = 1264;
-constexpr int VR_Bash_TorchPushing = 1265;
-constexpr int VR_Bash_Pushing = 1266;
-constexpr int VR_Bash_Find = 1267;
-constexpr int VR_Bash_FindNow = 1268;
-constexpr int VR_Shove_HandsPush = 1269;
-constexpr int VR_Knockdown_Surprised = 1270;
-constexpr int VR_Bash_Hit = 1271;
-constexpr int VR_Bash_Pay = 1272;
-constexpr int VR_Bash_Direction = 1273;
-constexpr int VR_Bash_Deflect = 1274;
-constexpr int VR_Bash_DeflectStart = 1275;
-constexpr int VR_Bash_Land = 1276;
-constexpr int VR_Bash = 1277;
-constexpr int VR_FlatShove = 1278;
-constexpr int VR_FlatBash = 1279;
-constexpr int VR_Melee_Frame = 1280;
-constexpr int VR_Melee_Strike = 1281;
-constexpr int VR_Melee_StrikeAfter = 1282;
-constexpr int VR_Melee_StrikeMore = 1283;
-constexpr int VR_Melee_Landed = 1284;
-constexpr int VR_Melee_WallMark = 1285;
-} // namespace fnum
 // stomp3: VR_FlatStomp's foot hit under way (VR_FlatKick_Melee then leaves the sound to the stomp's material).
 qvr::seat::SharedWorld<bool, qvr::seat::Replication::Authoritative> flatStompHit {"stomp contact"};
 using game::Ent;

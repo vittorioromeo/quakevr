@@ -10,14 +10,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Shock_Burns = 4011;
-constexpr int VR_Shock_Crackle = 4012;
-constexpr int VR_Shock_Hit = 4013;
-constexpr int VR_Shock_Killed = 4014;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

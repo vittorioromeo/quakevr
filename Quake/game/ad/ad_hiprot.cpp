@@ -12,50 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int angles = 19;
-constexpr int ad_group = 3671;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_SUB_NormalizeAngles = 9799;
-constexpr int ad_hurt_setdamage = 9800;
-constexpr int ad_info_rotate = 9801;
-constexpr int ad_RotateTargets = 9802;
-constexpr int ad_RotateTargetsFinal = 9803;
-constexpr int ad_SetTargetOrigin = 9804;
-constexpr int ad_LinkRotateTargets = 9805;
-constexpr int ad_SetDamageOnTargets = 9806;
-constexpr int ad_rotate_entity_think = 9807;
-constexpr int ad_rotate_entity_use = 9808;
-constexpr int ad_rotate_entity_firstthink = 9809;
-constexpr int ad_func_rotate_entity = 9810;
-constexpr int ad_path_rotate = 9811;
-constexpr int ad_rotate_train_think = 9812;
-constexpr int ad_rotate_train_use = 9813;
-constexpr int ad_rotate_train_wait = 9814;
-constexpr int ad_rotate_train_stop = 9815;
-constexpr int ad_rotate_train_next = 9816;
-constexpr int ad_rotate_train_find = 9817;
-constexpr int ad_rotate_train = 9818;
-constexpr int ad_func_rotate_train = 9819;
-constexpr int ad_movewall_touch = 9820;
-constexpr int ad_movewall_blocked = 9821;
-constexpr int ad_movewall_think = 9822;
-constexpr int ad_func_movewall = 9823;
-constexpr int ad_rotate_object_move = 9824;
-constexpr int ad_rotate_object = 9825;
-constexpr int ad_rotate_door_think2 = 9826;
-constexpr int ad_rotate_door_think = 9827;
-constexpr int ad_rotate_door_reversedirection = 9828;
-constexpr int ad_rotate_door_group_reversedirection = 9829;
-constexpr int ad_rotate_door_use = 9830;
-constexpr int ad_func_rotate_door = 9831;
-constexpr int ad_SUB_Null = 9730;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

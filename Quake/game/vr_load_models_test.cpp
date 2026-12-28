@@ -16,30 +16,6 @@
 
 namespace
 {
-namespace g
-{
-constexpr int AD_UPGRADES_ = 35867;
-} // namespace g
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_LMTest_Installed = 19721;
-constexpr int VR_LMTest_Canon = 19722;
-constexpr int VR_LMTest_Count = 19723;
-constexpr int VR_LMTest_Item = 19724;
-constexpr int VR_LMTest_ItemName = 19725;
-constexpr int VR_LMTest_ItemModel = 19726;
-constexpr int VR_LMTest_Put = 19727;
-constexpr int VR_LMTest_Slot = 19728;
-constexpr int VR_LMTest_SetBatch = 19729;
-constexpr int VR_LMTest_CheckBatch = 19730;
-constexpr int VR_LMTest_Start = 19731;
-constexpr int VR_LMTest_Frame = 19732;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

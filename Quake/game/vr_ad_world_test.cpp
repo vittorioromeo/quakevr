@@ -20,21 +20,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int AD_WorldTest = 19531;
-constexpr int VR_Carry_Handtouch = 1073;
-constexpr int button_handtouch = 2254;
-constexpr int button_wpntouch = 2255;
-constexpr int button_touch_any = 2265;
-constexpr int forcegrabbable_touch = 3016;
-constexpr int ad_BackpackTouch = 10578;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

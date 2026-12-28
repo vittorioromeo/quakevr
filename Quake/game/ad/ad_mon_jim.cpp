@@ -13,54 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int waitmin = 537;
-constexpr int velocity_z = 18;
-constexpr int velocity = 16;
-constexpr int velocity_y = 17;
-constexpr int pos1 = 530;
-constexpr int pos1_z = 532;
-constexpr int angles_z = 21;
-constexpr int angles_x = 19;
-constexpr int angles_y = 20;
-constexpr int avelocity_x = 22;
-constexpr int avelocity_y = 23;
-constexpr int avelocity_z = 24;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_jim_update = 16593;
-constexpr int ad_jim_stand1 = 16594;
-constexpr int ad_jim_walk1 = 16595;
-constexpr int ad_jim_run1 = 16596;
-constexpr int ad_jim_laser = 16597;
-constexpr int ad_jim_rocket = 16598;
-constexpr int ad_jim_vel = 16599;
-constexpr int ad_jim_attack = 16600;
-constexpr int ad_jim_fire1 = 16601;
-constexpr int ad_jim_fire2 = 16602;
-constexpr int ad_jim_fire3 = 16603;
-constexpr int ad_jim_fire4 = 16604;
-constexpr int ad_jim_fire5 = 16605;
-constexpr int ad_jim_fire6 = 16606;
-constexpr int ad_jim_fire7 = 16607;
-constexpr int ad_jim_fire8 = 16608;
-constexpr int ad_jim_fire9 = 16609;
-constexpr int ad_jim_fire10 = 16610;
-constexpr int ad_jim_fire11 = 16611;
-constexpr int ad_jim_inpain = 16612;
-constexpr int ad_jim_pain = 16613;
-constexpr int ad_jim_dying1 = 16614;
-constexpr int ad_jim_dying2 = 16615;
-constexpr int ad_jim_is_dead = 16616;
-constexpr int ad_jim_die = 16617;
-constexpr int ad_monster_jim = 16618;
-constexpr int ad_monster_bob = 16619;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_JimCheckAttack = 10283;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

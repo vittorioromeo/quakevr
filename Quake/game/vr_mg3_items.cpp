@@ -17,26 +17,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_armor_shard_touch = 2747;
-constexpr int item_armor_shard = 2748;
-constexpr int MG3_ring_touch = 2749;
-constexpr int MG3_draught_fx = 2750;
-constexpr int MG3_DraughtSpawn = 2751;
-constexpr int item_draught_insight = 2752;
-constexpr int item_draught_stupor = 2753;
-constexpr int item_artifact_lavasuit = 2754;
-constexpr int MG3_hellknight_head_touch = 2755;
-constexpr int MG3_tette_touch = 2756;
-constexpr int item_head_hellknight = 2757;
-constexpr int MG3_ItemSpawn = 2758;
-constexpr int MG3_ItemUnspawn = 2759;
-constexpr int MG3_sigil_touch = 2760;
-constexpr int MG3_item_sigil = 2761;
-constexpr int powerup_touch = 869;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

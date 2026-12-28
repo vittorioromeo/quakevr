@@ -25,32 +25,6 @@ float keptGruntDisarm = -1.0f; // vr_agrunt_disarm before the melee test (-1: no
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_PDT_To = 20367;
-constexpr int VR_PDT_End = 20368;
-constexpr int VR_PDT_Arm = 20369;
-constexpr int VR_PDT_Shooter = 20370;
-constexpr int VR_PDT_Aim = 20371;
-constexpr int VR_PDT_Blast = 20372;
-constexpr int VR_PDT_Laser = 20373;
-constexpr int VR_PDT_Run = 20374;
-constexpr int VR_PDT_Grunt = 20375;
-constexpr int VR_PDT_Melee = 20376;
-constexpr int VR_PDT_RuleBlow = 20377;
-constexpr int VR_PDT_Rules = 20378;
-constexpr int VR_PDT_IsMelee = 20379;
-constexpr int VR_PlayerDisarmTest_Frame = 20380;
-constexpr int walkmonster_start_go = 2453;
-constexpr int wpnthrow_handtouch = 3022;
-constexpr int Laser_Touch = 5110;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

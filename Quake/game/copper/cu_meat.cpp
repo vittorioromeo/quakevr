@@ -12,35 +12,9 @@ namespace
 {
 namespace fld
 {
-constexpr int origin_z = 12;
-constexpr int pos1_x = 530;
-constexpr int pos1_y = 531;
-constexpr int pos1_z = 532;
-constexpr int count = 527;
 constexpr int cu_model2 = 456;
 constexpr int cu_model3 = 457;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_GibVelocityForHealth = 21928;
-constexpr int cu_ThrowGib = 21929;
-constexpr int cu_ThrowHead = 21930;
-constexpr int cu_GibSpray = 21931;
-constexpr int cu_Gib = 21932;
-constexpr int cu_SpawnMeatSpray = 21933;
-constexpr int cu_SpawnBlood = 21934;
-constexpr int cu_meat_noise = 21935;
-constexpr int cu_target_meat_fireworks_do = 21936;
-constexpr int cu_target_meat_fireworks_go = 21937;
-constexpr int cu_target_meat_fireworks_use = 21938;
-constexpr int cu_target_meat_fireworks = 21939;
-constexpr int cu_misc_meat_fireworks = 21940;
-constexpr int cu_SUB_Null = 21828;
-constexpr int cu_SUB_Remove = 21829;
-constexpr int cu_projectile_toss_think = 22048;
-constexpr int cu_projectile_touch_null = 22052;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

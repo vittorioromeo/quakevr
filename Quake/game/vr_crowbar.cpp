@@ -17,22 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Crowbar_Precache = 3556;
-constexpr int VR_Crowbar_Spawn = 3557;
-constexpr int VR_Crowbar_OnCrate = 3558;
-constexpr int weapon_crowbar = 3559;
-constexpr int W_CrowbarMelee = 3560;
-constexpr int VR_Crowbar_TakeNearest = 3561;
-constexpr int VR_Crowbar_Report = 3562;
-constexpr int VR_Crowbar_SpawnAhead = 3563;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

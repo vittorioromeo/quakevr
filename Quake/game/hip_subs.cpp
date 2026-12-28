@@ -4,15 +4,10 @@
 #include "decls/hip.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "gview/hip_subs.h"
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int SUB_CopyEntity = 7095;
-constexpr int SUB_NormalizeAngles = 7096;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 } // namespace

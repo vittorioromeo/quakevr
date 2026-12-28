@@ -18,6 +18,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import game_gview
 import game_src  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
@@ -113,23 +114,20 @@ def derive():
                 marked.add(k)
     # each function body: its number, its first QCPP_STATE, the texts (QS ("text")) and G->x it names
     bodies, gconst, states, order = [], {}, {}, {}
+    known = game_gview.numbers()  # (what the build's views give the files: fnum::, g::)
+    fnum = known['fnum']
     for p in sorted(glob.glob(os.path.join(GAME, '**', '*.cpp'), recursive=True)):
         if os.path.basename(p) in SKIP:
             continue
         text = open(p, encoding='latin1').read()
         lines = text.split('\n')
         where = os.path.relpath(p, ROOT)
-        gconst[where] = {}
+        gconst[where] = dict(known['g'])
         # (the text read as tokens, whatever its spacing and line breaks: game_src.py, the files are clang-formatted)
         k = game_src.ns_block(text, 'g')
-        if k:  # the file's offsets of globals (namespace g: arrays, a global without a qglobals member)
+        if k:  # the file's own offsets of globals (namespace g: a global without a qglobals member)
             for g in re.finditer(r'constexpr\s+int\s+(\w+)\s*=\s*(\d+)\s*;', k):
                 gconst[where][g.group(1)] = int(g.group(2))
-        fnum = {}
-        k = game_src.ns_block(text, 'fnum')
-        if k:  # a rewritten file's function numbers (game_ent.h's FnFrame (fnum::x): GAME_CPP_IDIOMS.md)
-            for g in re.finditer(r'constexpr\s+int\s+(\w+)\s*=\s*(\d+)\s*;', k):
-                fnum[g.group(1)] = int(g.group(2))
         i = 0
         actions = {}  # (a row's own function, `static void army_run1_act (Ent)`: its code is the row's)
         while i < len(lines):

@@ -15,19 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int spawnflags = 89;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int itemTouch = 8334;
-constexpr int item_spawn = 8335;
-constexpr int item_unspawn = 8336;
-constexpr int SUB_regen = 792;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

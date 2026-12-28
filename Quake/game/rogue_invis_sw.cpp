@@ -14,56 +14,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int sword_stand1 = 7350;
-constexpr int sword_run1 = 7351;
-constexpr int sword_run2 = 7352;
-constexpr int sword_run3 = 7353;
-constexpr int sword_run4 = 7354;
-constexpr int sword_run5 = 7355;
-constexpr int sword_run6 = 7356;
-constexpr int sword_run7 = 7357;
-constexpr int sword_run8 = 7358;
-constexpr int sword_atk1 = 7359;
-constexpr int sword_atk2 = 7360;
-constexpr int sword_atk3 = 7361;
-constexpr int sword_atk4 = 7362;
-constexpr int sword_atk5 = 7363;
-constexpr int sword_atk6 = 7364;
-constexpr int sword_atk7 = 7365;
-constexpr int sword_atk8 = 7366;
-constexpr int sword_atk9 = 7367;
-constexpr int sword_atk10 = 7368;
-constexpr int sword_die1 = 7369;
-constexpr int sword_die2 = 7370;
-constexpr int sword_die3 = 7371;
-constexpr int sword_die4 = 7372;
-constexpr int sword_die5 = 7373;
-constexpr int sword_die6 = 7374;
-constexpr int sword_die7 = 7375;
-constexpr int sword_die8 = 7376;
-constexpr int sword_die9 = 7377;
-constexpr int sword_die10 = 7378;
-constexpr int sword_dieb1 = 7379;
-constexpr int sword_dieb2 = 7380;
-constexpr int sword_dieb3 = 7381;
-constexpr int sword_dieb4 = 7382;
-constexpr int sword_dieb5 = 7383;
-constexpr int sword_dieb6 = 7384;
-constexpr int sword_dieb7 = 7385;
-constexpr int sword_dieb8 = 7386;
-constexpr int sword_dieb9 = 7387;
-constexpr int sword_dieb10 = 7388;
-constexpr int sword_dieb11 = 7389;
-constexpr int sword_die = 7390;
-constexpr int sword_pause = 7391;
-constexpr int sword_pain = 7392;
-constexpr int monster_sword = 7393;
-constexpr int SUB_NullPain = 880;
-constexpr int SUB_Remove = 881;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

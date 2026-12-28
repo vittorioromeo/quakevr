@@ -11,15 +11,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_SF_Ruleset = 596;
-constexpr int VR_SF_Bit = 597;
-constexpr int VR_SF_SpawnInhibited = 598;
-constexpr int VR_SF_Has = 599;
-constexpr int VR_OtherFlags = 600;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

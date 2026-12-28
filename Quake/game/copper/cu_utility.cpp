@@ -10,68 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int target = 90;
-constexpr int cu_target2 = 4275;
-constexpr int cu_target3 = 4276;
-constexpr int cu_target4 = 4277;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_bprint2 = 21775;
-constexpr int cu_bprint3 = 21776;
-constexpr int cu_bprint4 = 21777;
-constexpr int cu_bprint5 = 21778;
-constexpr int cu_dprint2 = 21779;
-constexpr int cu_dprint3 = 21780;
-constexpr int cu_dprint4 = 21781;
-constexpr int cu_dprint5 = 21782;
-constexpr int cu_centerprintlocal = 21783;
-constexpr int cu_centerprintall = 21784;
-constexpr int cu_centerprintothers = 21785;
-constexpr int cu_sprint_to_others = 21786;
-constexpr int cu_sprint2_to_others = 21787;
-constexpr int cu_sprint3_to_others = 21788;
-constexpr int cu_sprint4_to_others = 21789;
-constexpr int cu_sprint5_to_others = 21790;
-constexpr int cu_bprint_int = 21791;
-constexpr int cu_has_invis = 21792;
-constexpr int cu_has_quad = 21793;
-constexpr int cu_has_invuln = 21794;
-constexpr int cu_has_biosuit = 21795;
-constexpr int cu_findradiusplus = 21796;
-constexpr int cu_findalltargets = 21797;
-constexpr int cu_findalltargeters = 21798;
-constexpr int cu_findunlocked = 21799;
-constexpr int cu_findunlockedtarget = 21800;
-constexpr int cu_precache_sound_safe = 21801;
-constexpr int cu_precache_sound2_safe = 21802;
-constexpr int cu_precache_model_safe = 21803;
-constexpr int cu_precache_model2_safe = 21804;
-constexpr int cu_precache_model3 = 21805;
-constexpr int cu_precache_sound3 = 21806;
-constexpr int cu_localtime = 21807;
-constexpr int cu_zeroconvert = 21808;
-constexpr int cu_zeroconvertdefault = 21809;
-constexpr int cu_zeroconvertdefault_saturate = 21810;
-constexpr int cu_playercount_convert = 21811;
-constexpr int cu_BoundsCenter = 21812;
-constexpr int cu_BoundsAngleSize = 21814;
-constexpr int cu_BoundsTouching = 21815;
-constexpr int cu_EntitiesTouching = 21816;
-constexpr int cu_PlaneTest = 21818;
-constexpr int cu_BoxPlaneTest = 21819;
-constexpr int cu_stuffcmd_digit = 21821;
-constexpr int cu_stuffcmd_int = 21822;
-constexpr int cu_stuffcmd_float = 21823;
-constexpr int cu_dprint_digit = 21824;
-constexpr int cu_dprint_int = 21825;
-constexpr int cu_dprint_float = 21826;
-constexpr int cu_dprint_vector = 21827;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

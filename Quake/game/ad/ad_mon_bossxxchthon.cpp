@@ -14,61 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int oldorigin_z = 15;
-constexpr int ad_exactskin = 3383;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_xxchthon_FindTarget = 18721;
-constexpr int ad_xxchthon_WaveSetupHP = 18722;
-constexpr int ad_xxchthon_WaveCheck = 18723;
-constexpr int ad_xxchthon_WaveTrigger = 18724;
-constexpr int ad_xxchthon_idleframe = 18725;
-constexpr int ad_xxchthon_idle = 18726;
-constexpr int ad_xxchthon_missile = 18727;
-constexpr int ad_xxchthon_attackframe = 18728;
-constexpr int ad_xxchthon_attack = 18729;
-constexpr int ad_xxchthon_shakeattack = 18730;
-constexpr int ad_xxchthon_shakeframe = 18731;
-constexpr int ad_xxchthon_shake = 18732;
-constexpr int ad_xxchthon_pain = 18733;
-constexpr int ad_xxchthon_lavasplash = 18734;
-constexpr int ad_xxchthon_explode = 18735;
-constexpr int ad_xxchthon_explosion = 18736;
-constexpr int ad_xxchthon_death1 = 18737;
-constexpr int ad_xxchthon_death2 = 18738;
-constexpr int ad_xxchthon_death3 = 18739;
-constexpr int ad_xxchthon_death4 = 18740;
-constexpr int ad_xxchthon_death5 = 18741;
-constexpr int ad_xxchthon_death6 = 18742;
-constexpr int ad_xxchthon_death7 = 18743;
-constexpr int ad_xxchthon_death8 = 18744;
-constexpr int ad_xxchthon_death9 = 18745;
-constexpr int ad_xxchthon_die = 18746;
-constexpr int ad_xxchthon_rise1 = 18747;
-constexpr int ad_xxchthon_rise2 = 18748;
-constexpr int ad_xxchthon_rise3 = 18749;
-constexpr int ad_xxchthon_rise4 = 18750;
-constexpr int ad_xxchthon_rise5 = 18751;
-constexpr int ad_xxchthon_rise6 = 18752;
-constexpr int ad_xxchthon_rise7 = 18753;
-constexpr int ad_xxchthon_rise8 = 18754;
-constexpr int ad_xxchthon_rise9 = 18755;
-constexpr int ad_xxchthon_rise10 = 18756;
-constexpr int ad_xxchthon_rise11 = 18757;
-constexpr int ad_xxchthon_rise12 = 18758;
-constexpr int ad_xxchthon_rise13 = 18759;
-constexpr int ad_xxchthon_rise14 = 18760;
-constexpr int ad_xxchthon_rise15 = 18761;
-constexpr int ad_xxchthon_rise16 = 18762;
-constexpr int ad_xxchthon_rise17 = 18763;
-constexpr int ad_xxchthon_awake = 18764;
-constexpr int ad_monster_chthon = 18765;
-constexpr int ad_SUB_Null = 9730;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

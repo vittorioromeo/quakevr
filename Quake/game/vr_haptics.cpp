@@ -9,36 +9,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Haptic_Both = 501;
-constexpr int VR_Haptic_Pickup = 502;
-constexpr int VR_Haptic_Refuse = 503;
-constexpr int VR_Haptic_FaintTap = 504;
-constexpr int VR_Haptic_HolsterHover = 505;
-constexpr int VR_Haptic_GrabProp = 506;
-constexpr int VR_Haptic_SoftKnock = 507;
-constexpr int VR_Haptic_KnockOut = 508;
-constexpr int VR_Haptic_PackFull = 509;
-constexpr int VR_Haptic_RagdollTouch = 510;
-constexpr int VR_Haptic_LampDetach = 511;
-constexpr int VR_Haptic_LampAttach = 512;
-constexpr int VR_Haptic_GrenadeTrap = 513;
-constexpr int VR_Haptic_GrenadeTick = 514;
-constexpr int VR_Haptic_ForceCatch = 515;
-constexpr int VR_Haptic_ForceLaunch = 516;
-constexpr int VR_Haptic_ForceEligible = 517;
-constexpr int VR_Haptic_ForceTarget = 518;
-constexpr int VR_Haptic_GrabFoe = 519;
-constexpr int VR_Haptic_FoeTorn = 520;
-constexpr int VR_Haptic_FoeDown = 521;
-constexpr int VR_Haptic_FoeHolds = 522;
-constexpr int VR_Haptic_FoeBreakFree = 523;
-constexpr int VR_Haptic_NeckSnap = 524;
-constexpr int VR_Haptic_NeckCrack = 525;
-constexpr int VR_Haptic_NeckBreak = 526;
-} // namespace fnum
 namespace bi = game::bi;
 } // namespace
 

@@ -18,29 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_R18_Left = 20850;
-constexpr int VR_R18_Tank = 20851;
-constexpr int VR_R18_RemoveBegin = 20852;
-constexpr int VR_R18_RemoveFrame = 20853;
-constexpr int VR_R18_TankBegin = 20854;
-constexpr int VR_R18_TankCheck = 20855;
-constexpr int VR_R18_TankFrame = 20856;
-constexpr int VR_R18_Corpse = 20857;
-constexpr int VR_R18_Hit = 20858;
-constexpr int VR_R18_GibBegin = 20859;
-constexpr int VR_R18_GibFrame = 20860;
-constexpr int VR_R18_Shove = 20861;
-constexpr int VR_R18_ShoveBegin = 20862;
-constexpr int VR_R18_ShoveFrame = 20863;
-constexpr int VR_Rag1108_TestFrame = 20864;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

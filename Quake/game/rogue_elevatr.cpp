@@ -12,19 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int elvtr_button_wait = 7311;
-constexpr int elvtr_button_done = 7312;
-constexpr int elvtr_button_return = 7313;
-constexpr int elvtr_button_blocked = 7314;
-constexpr int elvtr_button_fire = 7315;
-constexpr int elvtr_button_use = 7316;
-constexpr int elvtr_button_touch = 7317;
-constexpr int elvtr_button_killed = 7318;
-constexpr int func_elvtr_button = 7319;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

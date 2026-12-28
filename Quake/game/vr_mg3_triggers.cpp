@@ -17,57 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int category = 2095;
-constexpr int classname = 28;
-constexpr int aggro_target = 703;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_CoopRemoved = 2708;
-constexpr int trigger_always = 2709;
-constexpr int MG3_door_relay_use = 2710;
-constexpr int trigger_door_relay = 2711;
-constexpr int MG3_doorgroup_relay_use = 2712;
-constexpr int trigger_doorgroup_relay = 2713;
-constexpr int MG3_teleport_silent_touch = 2714;
-constexpr int trigger_teleport_silent = 2715;
-constexpr int MG3_multitouch_think = 2716;
-constexpr int MG3_multitouch_touch = 2717;
-constexpr int trigger_multitouch = 2718;
-constexpr int MG3_explosion_child_activate = 2719;
-constexpr int MG3_explosion_repeater_use = 2720;
-constexpr int trigger_explosion_repeater = 2721;
-constexpr int MG3_music_use = 2722;
-constexpr int trigger_music = 2723;
-constexpr int MG3_heal_touch = 2724;
-constexpr int trigger_heal = 2725;
-constexpr int MG3_quad_touch = 2726;
-constexpr int trigger_quad = 2727;
-constexpr int MG3_killmonster_use = 2728;
-constexpr int trigger_relay_killmonster = 2729;
-constexpr int MG3_HealthTarget = 2730;
-constexpr int trigger_health_relay = 2731;
-constexpr int MG3_AggroDelayed = 2732;
-constexpr int MG3_AggroWake = 2733;
-constexpr int MG3_lore_touch = 2734;
-constexpr int MG3_LorePostThink = 2735;
-constexpr int trigger_lore = 2736;
-constexpr int MG3_rune_relay_use = 2737;
-constexpr int trigger_rune_relay = 2738;
-constexpr int MG3_rune_counter_use = 2739;
-constexpr int trigger_rune_counter = 2740;
-constexpr int MG3_setskill_use = 2741;
-constexpr int trigger_relay_setskill = 2742;
-constexpr int MG3_bn_relay_use = 2743;
-constexpr int trigger_bloodynightmare_relay = 2744;
-constexpr int MG3_BossEnding = 2745;
-constexpr int MG3_ShubEnding = 2746;
-constexpr int SUB_UseTargets = 893;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

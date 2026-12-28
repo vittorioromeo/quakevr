@@ -26,58 +26,8 @@ namespace
 {
 namespace g
 {
-constexpr int parm0 = 4;
-constexpr int world = 30;
-constexpr int parm1 = 7;
-constexpr int vr_humt_row = 51063;
-constexpr int parm2 = 10;
-constexpr int v_forward = 59;
-constexpr int v_right = 65;
-constexpr int self = 28;
-constexpr int parm3 = 13;
-constexpr int parm4 = 16;
-constexpr int parm5 = 19;
 constexpr int VR_HUM_CAT_EXPLOSIVE_ = 617;
 } // namespace g
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int weapon = 50;
-constexpr int vr_humt_row = 4385;
-constexpr int angles_y = 20;
-constexpr int vr_ag_prop = 867;
-constexpr int vr_ag_prop2 = 882;
-constexpr int vr_wp_pack = 1006;
-constexpr int origin = 10;
-constexpr int vr_humt_yaw = 4386;
-constexpr int vr_wp_worn = 1005;
-constexpr int alpha = 662;
-constexpr int vr_ag = 863;
-constexpr int vr_hum_look = 981;
-constexpr int vr_ag_kind = 864;
-constexpr int solid = 9;
-constexpr int movetype = 8;
-constexpr int vr_humo_prop = 4387;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_HUMT_Used = 24738;
-constexpr int VR_HUMT_Spawn = 24739;
-constexpr int VR_HUMT_Cat = 24740;
-constexpr int VR_HUMT_Looks = 24741;
-constexpr int VR_HUMT_ClientThink = 24742;
-constexpr int VR_HUM_Test = 24743;
-constexpr int VR_HUM_LineupTurn = 24744;
-constexpr int VR_HUM_Lineup = 24746;
-constexpr int VR_HUM_CensusNow = 24747;
-constexpr int VR_HUM_CensusThink = 24748;
-constexpr int VR_HUM_Census = 24749;
-constexpr int VR_HUMO_Ours = 24750;
-constexpr int VR_HUMO_Theirs = 24751;
-constexpr int VR_HUMO_Prop = 24752;
-constexpr int VR_HUM_Overlay = 24753;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

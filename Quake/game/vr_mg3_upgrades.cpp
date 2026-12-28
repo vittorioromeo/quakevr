@@ -13,25 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int origin_z = 12;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_UpgradeFlag = 1921;
-constexpr int MG3_ApplyUpgrade = 1923;
-constexpr int MG3_UpgradeTouch = 1924;
-constexpr int MG3_UpgradeStart = 1925;
-constexpr int MG3_UpgradeSpawn = 1926;
-constexpr int item_upgrade_health = 1927;
-constexpr int item_upgrade_shells = 1928;
-constexpr int item_upgrade_nails = 1929;
-constexpr int item_upgrade_rockets = 1930;
-constexpr int item_upgrade_cells = 1931;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

@@ -10,54 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int movevect = 3008;
-constexpr int movevect_y = 3009;
-constexpr int movevect_z = 3010;
-constexpr int v_angle_y = 71;
-constexpr int v_angle_x = 70;
-constexpr int v_angle_z = 72;
-constexpr int velocity_y = 17;
-constexpr int velocity_x = 16;
-constexpr int flags = 76;
-constexpr int angles_z = 21;
-constexpr int angles_x = 19;
-constexpr int angles_y = 20;
-constexpr int velocity_z = 18;
-constexpr int origin_z = 12;
-constexpr int dest1_z = 507;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int CL_KeyState = 9577;
-constexpr int CL_KeyMove = 9578;
-constexpr int SV_UserFriction = 9579;
-constexpr int SV_WaterJump = 9580;
-constexpr int DropPunchAngle = 9581;
-constexpr int SV_AirAccelerate = 9582;
-constexpr int SV_Accelerate = 9583;
-constexpr int SV_WaterMove = 9584;
-constexpr int SV_AirMove = 9585;
-constexpr int SV_ClientThink = 9586;
-constexpr int SV_RunThink = 9587;
-constexpr int SV_AddGravity = 9588;
-constexpr int SV_CheckWater = 9589;
-constexpr int RemoveThud = 9590;
-constexpr int SV_CheckOnGround = 9591;
-constexpr int botCheckForStep = 9592;
-constexpr int BruteForceStep = 9593;
-constexpr int PostPhysics = 9594;
-constexpr int SV_FlyMove = 9595;
-constexpr int bot_find_physobj = 9596;
-constexpr int PostPmoveWalk = 9597;
-constexpr int SV_PmoveWalk = 9598;
-constexpr int SV_Physics_Toss = 9599;
-constexpr int SV_Physics_Client = 9600;
-constexpr int SUB_Null = 879;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

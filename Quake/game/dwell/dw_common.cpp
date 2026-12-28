@@ -16,32 +16,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int nextthink = 46;
-constexpr int angles = 19;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int DW_Data = 24489;
-constexpr int DW_SpawnOk = 24490;
-constexpr int DW_Tick = 24491;
-constexpr int DW_Seq = 24492;
-constexpr int DW_Lie = 24493;
-constexpr int DW_Run = 24494;
-constexpr int DW_UseNamed = 24495;
-constexpr int DW_Boom = 24496;
-constexpr int DW_MissileTouch = 24497;
-constexpr int DW_MissileBurst = 24498;
-constexpr int DW_Missile = 24499;
-constexpr int DW_MissileHome = 24500;
-constexpr int DW_Blast = 24501;
-constexpr int DW_BruteCheckAttack = 24502;
-constexpr int DW_ConstructCheckAttack = 24503;
-constexpr int DW_DamageScale = 24504;
-constexpr int DW_MonsterRow = 24505;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

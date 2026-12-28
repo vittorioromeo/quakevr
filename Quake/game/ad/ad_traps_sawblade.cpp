@@ -13,28 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int spawnflags = 89;
-constexpr int v_angle = 70;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_trap_sawblade_touch = 11422;
-constexpr int ad_trap_sawblade_stopthink = 11423;
-constexpr int ad_trap_sawblade_stop = 11424;
-constexpr int ad_trap_sawblade_use = 11425;
-constexpr int ad_trap_sawblade_setup = 11426;
-constexpr int ad_trap_sawblade_on = 11427;
-constexpr int ad_trap_sawbladey = 11428;
-constexpr int ad_trap_sawbladex = 11429;
-constexpr int ad_entity_state_use = 9790;
-constexpr int ad_func_train_next = 11108;
-constexpr int ad_func_train_off = 11115;
-constexpr int ad_func_train_disable = 11116;
-constexpr int ad_func_train_reset = 11117;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

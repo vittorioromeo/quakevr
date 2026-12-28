@@ -17,30 +17,6 @@
 
 namespace
 {
-namespace fld
-{
-#ifdef QVR_TESTS
-constexpr int classname = 28;
-constexpr int wi_adup = 716;
-#endif
-} // namespace fld
-namespace qb
-{
-#ifdef QVR_TESTS
-#endif
-} // namespace qb
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int AD_Test = 19484;
-constexpr int AD_TestWaiting = 19485;
-constexpr int AD_HasMelee = 19486;
-constexpr int AD_HasMissile = 19487;
-constexpr int AD_IsBoss = 19488;
-constexpr int AD_TestWake = 19489;
-constexpr int ad_monster_spawn = 10486;
-constexpr int ad_monster_spawndelay = 10487;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

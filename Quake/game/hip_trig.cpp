@@ -12,31 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity = 16;
-constexpr int velocity_y = 17;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int keytrigger_use = 7102;
-constexpr int keytrigger_touch = 7103;
-constexpr int trigger_usekey = 7104;
-constexpr int remove_touch = 7105;
-constexpr int trigger_remove = 7106;
-constexpr int trigger_gravity_touch = 7107;
-constexpr int trigger_setgravity = 7108;
-constexpr int trigger_command_use = 7109;
-constexpr int trigger_command = 7110;
-constexpr int trigger_decoy_touch = 7111;
-constexpr int trigger_decoy_use = 7112;
-constexpr int trigger_waterfall_touch = 7113;
-constexpr int trigger_waterfall = 7114;
-constexpr int SUB_Null = 879;
-constexpr int SUB_Remove = 881;
-constexpr int oncount_use = 6501;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

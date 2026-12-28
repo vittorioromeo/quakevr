@@ -25,40 +25,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_DRPT_Name = 21071;
-constexpr int VR_DRPT_Knight = 21072;
-constexpr int VR_DRPT_Geo = 21073;
-constexpr int VR_DRPT_LineWid = 21074;
-constexpr int VR_DRPT_Kind = 21075;
-constexpr int VR_DRPT_Wants = 21076;
-constexpr int VR_DRPT_World = 21078;
-constexpr int VR_DRPT_Solve = 21079;
-constexpr int VR_DRPT_Apply = 21080;
-constexpr int VR_DRPT_TimingCurve = 21081;
-constexpr int VR_DRPT_End = 21082;
-constexpr int VR_DRPT_Judge = 21083;
-constexpr int VR_DRPT_BKind = 21084;
-constexpr int VR_DRPT_BRole = 21085;
-constexpr int VR_DRPT_BMark = 21086;
-constexpr int VR_DRPT_BName = 21087;
-constexpr int VR_DRPT_BStart = 21088;
-constexpr int VR_DRPT_BFrame = 21089;
-constexpr int VR_DRPT_Frame = 21090;
-constexpr int demon1_atta1 = 4977;
-constexpr int dog_atta1 = 5047;
-constexpr int knight_atk1 = 5545;
-constexpr int ogre_swing1 = 5643;
-constexpr int ogre_smash1 = 5657;
-constexpr int sham_smash1 = 5922;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

@@ -15,25 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_FuelTank_WornAlert = 20757;
-constexpr int VR_FuelTank_WornPain = 20758;
-constexpr int VR_FuelTank_WornThink = 20759;
-constexpr int VR_FuelTank_WornPlace = 20760;
-constexpr int VR_FuelTank_WornMake = 20761;
-constexpr int VR_FuelTank_Wear = 20762;
-constexpr int VR_FuelTank_TestWearer = 20763;
-constexpr int VR_FuelTank_TestWorn = 20764;
-constexpr int SUB_Null = 879;
-constexpr int VR_FuelTank_Burst = 19645;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

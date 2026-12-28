@@ -9,21 +9,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int targetname = 91;
-constexpr int ar_nav_until = 2084;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int info_arena_nav = 2139;
-constexpr int VR_ARENA_NavScan = 2140;
-constexpr int VR_ARENA_NavPick = 2141;
-constexpr int VR_ARENA_NavOn = 2142;
-constexpr int VR_ARENA_NavStep = 2143;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

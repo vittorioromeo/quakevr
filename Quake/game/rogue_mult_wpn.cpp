@@ -20,37 +20,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int v_angle = 70;
-constexpr int v_angle_y = 71;
-constexpr int velocity = 16;
-constexpr int punchangle_x = 25;
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MiniGrenadeExplode = 7705;
-constexpr int MiniGrenadeLaunch = 7706;
-constexpr int MultiGrenadeExplode = 7707;
-constexpr int MultiGrenadeTouch = 7708;
-constexpr int W_FireMultiGrenade = 7709;
-constexpr int MultiRocketExplode = 7710;
-constexpr int MultiRocketTouch = 7711;
-constexpr int HomingMissileThink = 7712;
-constexpr int HomingMissileAcquire = 7713;
-constexpr int MultiRocketLaunch = 7714;
-constexpr int W_FireMultiRocket = 7715;
-constexpr int PlasmaDamage = 7716;
-constexpr int PlasmaDischarge = 7717;
-constexpr int PlasmaGroundOut = 7718;
-constexpr int PlasmaTouch = 7719;
-constexpr int PlasmaThink = 7720;
-constexpr int PlasmaLaunch = 7721;
-constexpr int launch_plasma = 7722;
-constexpr int W_FirePlasma = 7723;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

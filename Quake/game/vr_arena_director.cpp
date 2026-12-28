@@ -15,31 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int ar_slot = 4240;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_ARENA_DirOn = 20678;
-constexpr int VR_ARENA_DirStart = 20679;
-constexpr int VR_ARENA_DirMask = 20680;
-constexpr int VR_ARENA_DirPlan = 20681;
-constexpr int VR_ARENA_DirTheme = 20682;
-constexpr int VR_ARENA_DirWaveStart = 20683;
-constexpr int VR_ARENA_DirThreatUp = 20684;
-constexpr int VR_ARENA_DirStretch = 20685;
-constexpr int VR_ARENA_DirGroupDone = 20686;
-constexpr int VR_ARENA_DirSector = 20687;
-constexpr int VR_ARENA_DirSameGroup = 20688;
-constexpr int VR_ARENA_DirCadence = 20689;
-constexpr int VR_ARENA_DirWorth = 20690;
-constexpr int VR_ARENA_DirClearLine = 20691;
-constexpr int VR_ARENA_DirDropWhat = 20692;
-constexpr int VR_ARENA_DirDrops = 20693;
-} // namespace fnum
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;

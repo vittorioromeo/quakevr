@@ -16,18 +16,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGPC_Want = 21591;
-constexpr int VR_AGPC_Code = 21592;
-constexpr int VR_AGPC_Name = 21593;
-constexpr int VR_AGPC_Class = 21594;
-constexpr int VR_AGPC_Rp = 21595;
-constexpr int VR_AGPC_KeyCmd = 21596;
-constexpr int VR_AGPC_PistolAim = 21597;
-constexpr int VR_AGPC_Frame = 21598;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

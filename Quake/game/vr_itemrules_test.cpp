@@ -21,46 +21,10 @@ namespace
 {
 namespace g
 {
-constexpr int parm0 = 4;
-constexpr int parm1 = 7;
 constexpr int VR_TEST_LOUD_ = 617;
-constexpr int self = 28;
 constexpr int FALSE_ = 616;
 constexpr int return_ = 1;
-constexpr int parm2 = 10;
-constexpr int vr_ammobox_rolled_map = 5422;
-constexpr int vr_ammobox_roller = 5424;
-constexpr int world = 30;
-constexpr int parm3 = 13;
-constexpr int v_forward = 59;
 } // namespace g
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int target = 90;
-constexpr int targetname = 91;
-constexpr int vr_ammobox_rolls = 1084;
-constexpr int origin = 10;
-constexpr int v_angle_y = 71;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_ITT_Use = 4593;
-constexpr int VR_ITT_Spawn = 4594;
-constexpr int VR_ITT_Touch = 4595;
-constexpr int VR_ITT_Set = 4596;
-constexpr int VR_ITT_Case = 4597;
-constexpr int VR_ItemTargetsTest_Run = 4598;
-constexpr int VR_CtfParmsTest_Run = 4600;
-constexpr int VR_RDT_Clip = 4601;
-constexpr int VR_ReadyTest_Start = 4602;
-constexpr int VR_ReadyTest_Frame = 4603;
-constexpr int VR_MjolnirModelTest_Run = 4604;
-constexpr int VR_CLTest_Wait = 4605;
-constexpr int VR_CrucialLiftTest_Run = 4606;
-constexpr int itemTouch = 8334;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

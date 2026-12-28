@@ -20,55 +20,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int vr_botreact_at = 179;
-constexpr int vr_botparry_until = 170;
-constexpr int vr_botparry_next = 171;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ent_is_holding = 9518;
-constexpr int bot_size_player = 9519;
-constexpr int bot_dodge_stuff = 9520;
-constexpr int weapon_range = 9521;
-constexpr int bot_has_usable = 9522;
-constexpr int bot_melee_weapon = 9523;
-constexpr int bot_pick_nth = 9524;
-constexpr int bot_clips_to_ammo = 9525;
-constexpr int bot_can_fire = 9526;
-constexpr int bot_pick_weapon = 9527;
-constexpr int bot_weapon_switch = 9528;
-constexpr int bot_by_skill = 9529;
-constexpr int bot_aim_err = 9530;
-constexpr int bot_aim_lag = 9531;
-constexpr int bot_react = 9532;
-constexpr int bot_burst = 9533;
-constexpr int bot_pause = 9534;
-constexpr int bot_turn = 9535;
-constexpr int bot_notice = 9536;
-constexpr int bot_aim_point = 9537;
-constexpr int bot_fire_ready = 9538;
-constexpr int bot_windup = 9539;
-constexpr int bot_blow_coming = 9540;
-constexpr int bot_parry_frame = 9541;
-constexpr int bot_reach_point = 9542;
-constexpr int bot_reach_end = 9543;
-constexpr int bot_reach_start = 9544;
-constexpr int bot_punch_start = 9545;
-constexpr int bot_reach_valid = 9546;
-constexpr int bot_reach_frame = 9547;
-constexpr int bot_punch_pose = 9548;
-constexpr int bot_setvrfields = 9549;
-constexpr int bot_shoot = 9550;
-constexpr int bot_dual_pick = 9551;
-constexpr int bot_offhand_ai = 9552;
-constexpr int bot_fight_style = 9553;
-constexpr int BackpackTouch = 875;
-constexpr int wpnthrow_handtouch = 3022;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

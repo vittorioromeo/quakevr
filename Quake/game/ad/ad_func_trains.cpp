@@ -14,44 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int ad_direction = 3305;
-constexpr int goalentity = 88;
-constexpr int target = 90;
-constexpr int targetname = 91;
-constexpr int ad_finaldest = 3068;
-constexpr int ad_movetarget = 3064;
-constexpr int movedir = 96;
-constexpr int movedir_y = 97;
-constexpr int movedir_z = 98;
-constexpr int finalangle = 524;
-constexpr int spawnflags = 89;
-constexpr int ad_dest0 = 3052;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_func_train_stop = 11105;
-constexpr int ad_func_train_origin = 11106;
-constexpr int ad_func_train_pause = 11107;
-constexpr int ad_func_train_next = 11108;
-constexpr int ad_func_train_resume = 11109;
-constexpr int ad_func_train_use = 11110;
-constexpr int ad_func_train_touch = 11111;
-constexpr int ad_func_train_startcorner = 11112;
-constexpr int ad_func_train_bmodel_on = 11113;
-constexpr int ad_func_train_on = 11114;
-constexpr int ad_func_train_off = 11115;
-constexpr int ad_func_train_disable = 11116;
-constexpr int ad_func_train_reset = 11117;
-constexpr int ad_func_train_blocked = 11118;
-constexpr int ad_func_train_setup = 11119;
-constexpr int ad_func_train = 11120;
-constexpr int ad_train_wait = 11121;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

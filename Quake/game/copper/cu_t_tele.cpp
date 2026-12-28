@@ -12,49 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int nextthink = 46;
-constexpr int dest_z = 504;
-constexpr int classname = 28;
-constexpr int ideal_yaw = 85;
-constexpr int count = 527;
-constexpr int targetname = 91;
-constexpr int target = 90;
-constexpr int cu_target2 = 4275;
-constexpr int cu_target3 = 4276;
-constexpr int cu_target4 = 4277;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_teleport_flash = 22450;
-constexpr int cu_teleport_flasher = 22451;
-constexpr int cu_teleport_flash_delay = 22452;
-constexpr int cu_teleport_enter_limbo = 22453;
-constexpr int cu_teleport_exit_limbo = 22454;
-constexpr int cu_teleport_limbo_think = 22455;
-constexpr int cu_teleport_check_for_client = 22456;
-constexpr int cu_teleport = 22457;
-constexpr int cu_tpush_touch = 22458;
-constexpr int cu_spawn_tpush = 22459;
-constexpr int cu_tdeath_touch = 22460;
-constexpr int cu_spawn_tdeath = 22461;
-constexpr int cu_teleport_touch = 22462;
-constexpr int cu_info_teleport_destination = 22463;
-constexpr int cu_teleport_target_acton = 22464;
-constexpr int cu_teleport_target_check = 22465;
-constexpr int cu_teleport_target_use = 22466;
-constexpr int cu_info_teleport_target = 22467;
-constexpr int cu_teleport_hum = 22468;
-constexpr int cu_teleport_use = 22469;
-constexpr int cu_teleport_reactivate = 22470;
-constexpr int cu_trigger_teleport_setup = 22471;
-constexpr int cu_trigger_teleport = 22472;
-constexpr int cu_trigger_teleport_box = 22473;
-constexpr int cu_SUB_Null = 21828;
-constexpr int cu_SUB_Remove = 21829;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

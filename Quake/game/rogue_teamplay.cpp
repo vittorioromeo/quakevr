@@ -14,47 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int frags = 49;
-constexpr int velocity = 16;
-constexpr int velocity_z = 18;
-constexpr int velocity_y = 17;
-constexpr int origin_z = 12;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int GetCTFTeam = 8149;
-constexpr int TeamArmorDam = 8150;
-constexpr int TeamHealthDam = 8151;
-constexpr int TeamResetCarrier = 8152;
-constexpr int TeamAssists = 8153;
-constexpr int TeamColorIsLegal = 8154;
-constexpr int TeamSetSkin = 8155;
-constexpr int TeamCheckTeam = 8156;
-constexpr int TeamCheckLock = 8157;
-constexpr int Team_weapon_touch = 8159;
-constexpr int RegenFlag = 8161;
-constexpr int TeamReturnFlag = 8162;
-constexpr int TeamRegenFlags = 8163;
-constexpr int TeamDropFlag = 8164;
-constexpr int TeamDropFlagOfPlayer = 8165;
-constexpr int TeamFlagTouch = 8166;
-constexpr int TeamFlagBaseTouch = 8167;
-constexpr int TeamFlagThink = 8168;
-constexpr int place_flag = 8170;
-constexpr int place_flagbase = 8171;
-constexpr int item_flag_team1 = 8172;
-constexpr int item_flag_team2 = 8173;
-constexpr int item_flag = 8174;
-constexpr int info_player_team1 = 8175;
-constexpr int info_player_team2 = 8176;
-constexpr int TeamSetUpdate = 8177;
-constexpr int TeamCheckUpdate = 8178;
-constexpr int func_ctf_wall = 8179;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

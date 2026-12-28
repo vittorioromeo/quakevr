@@ -10,32 +10,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int count = 527;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_explobox_respawn = 22592;
-constexpr int cu_explobox_flicker = 22593;
-constexpr int cu_explobox_prespawn = 22594;
-constexpr int cu_explobox_explode_go = 22595;
-constexpr int cu_explobox_explode = 22596;
-constexpr int cu_explobox_use = 22597;
-constexpr int cu_barrel_explode = 22598;
-constexpr int cu_explobox_appear = 22599;
-constexpr int cu_explobox_start_invis = 22600;
-constexpr int cu_explobox_setup = 22601;
-constexpr int cu_explobox_drop = 22602;
-constexpr int cu_misc_explobox = 22603;
-constexpr int cu_misc_explobox2 = 22604;
-constexpr int cu_func_explobox = 22605;
-constexpr int cu_SUB_Null = 21828;
-constexpr int cu_BecomeExplosion = 22721;
-constexpr int cu_BecomeTarExplosion = 22722;
-constexpr int cu_BecomeWeakExplosion = 22723;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

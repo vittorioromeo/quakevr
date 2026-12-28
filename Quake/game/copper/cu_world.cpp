@@ -12,16 +12,7 @@ namespace
 namespace fld
 {
 constexpr int cu_light_lev = 4310;
-constexpr int sounds = 100;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int cu_worldspawn = 22144;
-constexpr int cu_bodyqueue = 22145;
-constexpr int cu_InitBodyQueue = 22146;
-constexpr int cu_CopyToBodyQueue = 22147;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

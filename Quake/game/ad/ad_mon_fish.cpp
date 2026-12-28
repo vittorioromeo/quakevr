@@ -15,41 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int frame = 30;
-constexpr int think = 44;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_f_swim = 11679;
-constexpr int ad_f_stand1 = 11680;
-constexpr int ad_f_standS1 = 11681;
-constexpr int ad_f_stand = 11682;
-constexpr int ad_f_walk1 = 11683;
-constexpr int ad_f_walkS1 = 11684;
-constexpr int ad_f_walk = 11685;
-constexpr int ad_f_run1 = 11686;
-constexpr int ad_f_runS1 = 11687;
-constexpr int ad_f_run = 11688;
-constexpr int ad_fish_melee = 11689;
-constexpr int ad_f_attack2 = 11690;
-constexpr int ad_f_attack1 = 11691;
-constexpr int ad_f_attackS1 = 11692;
-constexpr int ad_f_attack = 11693;
-constexpr int ad_f_pain2 = 11694;
-constexpr int ad_f_pain1 = 11695;
-constexpr int ad_f_painS1 = 11696;
-constexpr int ad_fish_pain = 11697;
-constexpr int ad_f_deathend = 11698;
-constexpr int ad_f_death2 = 11699;
-constexpr int ad_f_death1 = 11700;
-constexpr int ad_f_deathS1 = 11701;
-constexpr int ad_fish_die = 11702;
-constexpr int ad_monster_fish = 11703;
-constexpr int ad_FishCheckAttack = 10290;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

@@ -12,22 +12,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_Client_SetEvilFlag = 10397;
-constexpr int ad_Client_ClearEvilFlag = 10398;
-constexpr int ad_Client_SetEvilSkill = 10399;
-constexpr int ad_Client_SyncEvilmode = 10400;
-constexpr int ad_Client_SyncPrevEvilmode = 10401;
-constexpr int ad_Client_QueryEvilmode = 10402;
-constexpr int ad_Client_QueryEvilskill = 10403;
-constexpr int ad_Client_CheckMaxHP = 10404;
-constexpr int ad_Client_CheckEvilInv = 10405;
-constexpr int ad_Client_SetupEvilmode = 10406;
-constexpr int ad_Client_ResetEvilmode = 10407;
-constexpr int ad_Client_DispEvilmsg = 10408;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

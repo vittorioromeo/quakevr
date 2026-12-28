@@ -15,41 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_PD_Log = 20339;
-constexpr int VR_PD_ByOn = 20340;
-constexpr int VR_PD_Can = 20341;
-constexpr int VR_PD_On = 20342;
-constexpr int VR_PD_Holder = 20343;
-constexpr int VR_PD_Meet = 20344;
-constexpr int VR_PD_Struck = 20345;
-constexpr int VR_PD_Add = 20346;
-constexpr int VR_PD_DisarmSound = 20347;
-constexpr int VR_Player_Disarm = 20348;
-constexpr int VR_PD_Disarm = 20349;
-constexpr int VR_PD_PvP = 20350;
-constexpr int VR_PD_Jolt = 20351;
-constexpr int VR_PD_ShotAdd = 20352;
-constexpr int VR_PD_Warn = 20353;
-constexpr int VR_PD_NearHand = 20354;
-constexpr int VR_PD_Shot = 20355;
-constexpr int VR_PD_ProjKind = 20356;
-constexpr int VR_PD_ProjDamage = 20357;
-constexpr int VR_PD_Projectiles = 20358;
-constexpr int VR_PD_Frame = 20359;
-constexpr int VR_PD_Blow = 20360;
-constexpr int superspike_touch = 2889;
-constexpr int Laser_Touch = 5110;
-constexpr int OgreGrenadeTouch = 5606;
-constexpr int ShalMissileTouch = 5885;
-constexpr int ZombieGrenadeTouch = 6311;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

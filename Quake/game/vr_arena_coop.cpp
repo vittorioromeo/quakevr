@@ -18,12 +18,6 @@
 #include "../vr/vr_fallencam.hpp"
 #include "../vr/vr_hull.hpp"
 
-// the functions' numbers (their game_table.cpp lines)
-namespace fnum
-{
-constexpr int SUB_Null = 879;
-constexpr int VR_ARENA_ManagerThink = 20670;
-} // namespace fnum
 
 namespace bi = game::bi;
 using game::Ent;

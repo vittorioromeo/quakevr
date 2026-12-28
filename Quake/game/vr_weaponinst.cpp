@@ -15,54 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int wi_dwvar = 717;
-constexpr int vr_owned_vars = 718;
-constexpr int wi_adup = 716;
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int WeaponInst_Owned = 354;
-constexpr int WeaponInst_Disown = 355;
-constexpr int WeaponInst_Find = 357;
-constexpr int WeaponInst_IdTop = 358;
-constexpr int WeaponInst_Taken = 359;
-constexpr int WeaponInst_FreeUid = 360;
-constexpr int WeaponInst_Make = 361;
-constexpr int WeaponInst_New = 362;
-constexpr int WeaponInst_Clone = 363;
-constexpr int WeaponInst_SetClip = 364;
-constexpr int VRGetEntWeaponInst = 365;
-constexpr int VR_Attach_Of = 366;
-constexpr int VR_Attach_Hand = 367;
-constexpr int VR_Attach_Strikes = 368;
-constexpr int VR_Attach_OkKey = 369;
-constexpr int VR_Attach_BladeOn = 370;
-constexpr int VR_Attach_Embed = 371;
-constexpr int VR_Attach_EmbedFire = 372;
-constexpr int VRSetEntWeaponInst = 373;
-constexpr int VRGetEntWeaponClip = 374;
-constexpr int VRSetEntWeaponClip = 375;
-constexpr int VRGetWeaponClip = 376;
-constexpr int VRSetWeaponClip = 377;
-constexpr int VRGiveEntWeapon = 378;
-constexpr int VRCycleEntWeaponInst = 379;
-constexpr int VRMoveEntWeaponInst = 380;
-constexpr int VRGetEntHolsterWeaponInst = 381;
-constexpr int VRSetEntHolsterWeaponInst = 382;
-constexpr int WeaponInst_Fixed = 383;
-constexpr int WeaponInst_RepairAll = 384;
-constexpr int WeaponInst_Ensure = 385;
-constexpr int WeaponInst_Carried = 386;
-constexpr int VRWeaponInstDesc = 387;
-constexpr int WeaponInst_HotParm = 388;
-constexpr int WeaponInst_PackHot = 389;
-constexpr int WeaponInst_UnpackHotOne = 390;
-constexpr int WeaponInst_UnpackHot = 391;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

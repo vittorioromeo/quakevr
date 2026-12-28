@@ -11,20 +11,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_PP_Tier = 3493;
-constexpr int VR_PP_Count = 3494;
-constexpr int VR_PP_Order = 3495;
-constexpr int VR_PP_CountOf = 3496;
-constexpr int VR_PP_Where = 3497;
-constexpr int VR_PP_NextOff = 3498;
-constexpr int VR_PP_Pulse = 3499;
-constexpr int VR_PP_Shed = 3500;
-constexpr int VR_PP_Frame = 3501;
-constexpr int VR_PP_Precache = 3502;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

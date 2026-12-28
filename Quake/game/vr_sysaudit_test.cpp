@@ -29,12 +29,6 @@
 #include "vr_dmgflags.h"
 #include "console.h"
 
-// the functions' numbers (their game_table.cpp lines)
-namespace fnum
-{
-constexpr int SUB_Null = 879;
-constexpr int knight_die = 5601;
-} // namespace fnum
 
 #ifdef QVR_TESTS
 

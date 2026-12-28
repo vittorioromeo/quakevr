@@ -18,20 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int classname = 28;
-constexpr int targetname = 91;
-constexpr int mangle_y = 498;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AI_TestFrame = 575;
-constexpr int SUB_Null = 879;
-constexpr int Wiz_FastFire = 6184;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

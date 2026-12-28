@@ -156,7 +156,7 @@ inline void doneReturn ()
 
 // A game function's VM frame for its duration (QCPP_ENTERF ... QCPP_LEAVE on every return): the call stack
 // PR_RunError traces and the nested-call depth check (no statement counts since qcprofile: profile with Tracy).
-// num is the function's number (its game_table.cpp index; a rewritten file's `fnum::` constants). Leaving restores
+// num is the function's number (its game_table.cpp index: `fnum::<name>`, which the build's view gives the file). Leaving restores
 // the depth it found (not depth - 1), so an unwind through it would leave the stack as the engine had it: a Host_Error's
 // longjmp runs no destructors in our build (exceptions off), as it ran no QCPP_LEAVE before.
 class FnFrame

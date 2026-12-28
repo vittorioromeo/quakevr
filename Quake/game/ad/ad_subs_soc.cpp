@@ -12,46 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int origin_z = 12;
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_gen_unique_no = 9755;
-constexpr int ad_attack_vector = 9756;
-constexpr int ad_CheckZeroVector = 9757;
-constexpr int ad_CheckRangeVector = 9758;
-constexpr int ad_bbox_volume = 9759;
-constexpr int ad_bmodel_origin = 9760;
-constexpr int ad_bmodel_bborigin = 9761;
-constexpr int ad_vecrand = 9762;
-constexpr int ad_trigger_strs = 9763;
-constexpr int ad_trigger_ent = 9764;
-constexpr int ad_ent_floorcheck = 9765;
-constexpr int ad_check_skycontent = 9766;
-constexpr int ad_check_skyvector = 9767;
-constexpr int ad_entity_pcontent = 9768;
-constexpr int ad_update_hud_totals = 9769;
-constexpr int ad_entity_stop = 9770;
-constexpr int ad_entity_hide = 9771;
-constexpr int ad_entity_remove = 9772;
-constexpr int ad_spawn_marker = 9773;
-constexpr int ad_spawn_arrow = 9774;
-constexpr int ad_spawn_devmarker = 9775;
-constexpr int ad_monster_devmarker = 9776;
-constexpr int ad_check_nightmare = 9777;
-constexpr int ad_check_coop = 9778;
-constexpr int ad_clear_trigstrs = 9779;
-constexpr int ad_model_fade = 9780;
-constexpr int ad_SUB_Tracking = 9783;
-constexpr int ad_SUB_Elevation = 9784;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_SUB_Remove = 9731;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

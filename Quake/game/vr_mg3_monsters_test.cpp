@@ -20,37 +20,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int classname = 28;
-constexpr int health = 48;
-constexpr int enemy = 75;
-constexpr int velocity = 16;
-constexpr int flags = 76;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_MT_Total = 8667;
-constexpr int MG3_MT_Spawn = 8668;
-constexpr int MG3_MT_Report = 8669;
-constexpr int MG3_MT_Hurt = 8670;
-constexpr int MG3_MT_CheckTurned = 8671;
-constexpr int MG3_MT_Drops = 8672;
-constexpr int MG3_MT_AllDrops = 8673;
-constexpr int MG3_MT_CheckDrop = 8674;
-constexpr int MG3_MT_KillInfected = 8676;
-constexpr int MG3_MonstersTestFrame = 8677;
-constexpr int wpnthrow_touch = 3017;
-constexpr int demon_die = 5008;
-constexpr int hknight_run1 = 5358;
-constexpr int hknight_pain = 5497;
-constexpr int ogre_nail1 = 5671;
-constexpr int zombie_die = 6456;
-constexpr int MG3_HKnight_Lie = 8514;
-constexpr int rknight_magicc1 = 8654;
-} // namespace fnum
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Ent;

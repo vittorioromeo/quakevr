@@ -14,27 +14,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int origin_z = 12;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_setup_minionsupport = 10206;
-constexpr int ad_update_minioncount = 10207;
-constexpr int ad_query_minionactive = 10208;
-constexpr int ad_delete_minionspace = 10209;
-constexpr int ad_touch_minionspace = 10210;
-constexpr int ad_setup_minionspace = 10211;
-constexpr int ad_test_minionspace = 10212;
-constexpr int ad_find_minionspace = 10213;
-constexpr int ad_Explode_Egg = 10214;
-constexpr int ad_Hatch_Egg = 10215;
-constexpr int ad_Create_Egg = 10216;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_SUB_Remove = 9731;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

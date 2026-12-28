@@ -11,11 +11,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int monster_spikemine = 7037;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

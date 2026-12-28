@@ -18,61 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int targetname = 91;
-constexpr int flags = 76;
-constexpr int MG3_T_want = 2732;
-constexpr int aggro_target = 703;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int MG3_T_Report = 4748;
-constexpr int MG3_T_Caps = 4749;
-constexpr int MG3_T_IsUpgrade = 4750;
-constexpr int MG3_T_Collect = 4751;
-constexpr int MG3_T_Sink = 4752;
-constexpr int MG3_T_SinkCount = 4753;
-constexpr int MG3_T_Spawn = 4754;
-constexpr int MG3_T_Touch = 4755;
-constexpr int MG3_T_Use = 4756;
-constexpr int MG3_T_TriggersLate = 4757;
-constexpr int MG3_T_Triggers = 4758;
-constexpr int MG3_T_RepeatersLate = 4759;
-constexpr int MG3_T_Repeaters = 4760;
-constexpr int MG3_T_KeysLate = 4761;
-constexpr int MG3_T_Keys = 4762;
-constexpr int MG3_T_Take = 4763;
-constexpr int MG3_T_LavaHurts = 4764;
-constexpr int MG3_T_Items = 4765;
-constexpr int MG3_T_Runes = 4766;
-constexpr int MG3_T_DoorOpen = 4767;
-constexpr int MG3_T_HubLate = 4768;
-constexpr int MG3_T_Hub = 4769;
-constexpr int MG3_T_RuneReport = 4770;
-constexpr int MG3_T_Named = 4771;
-constexpr int MG3_T_Skill = 4772;
-constexpr int MG3_T_SkillButtons = 4773;
-constexpr int MG3_T_Holster = 4774;
-constexpr int MG3_T_SeedLoadout = 4775;
-constexpr int MG3_T_CheckLoadout = 4776;
-constexpr int MG3_T_BNDamage = 4777;
-constexpr int MG3_T_RouteReport = 4778;
-constexpr int MG3_T_RouteMap = 4779;
-constexpr int MG3_T_RouteWalk = 4780;
-constexpr int MG3_T_RouteFrame = 4781;
-constexpr int MG3_T_PressButton = 4782;
-constexpr int MG3_T_KillMonster = 4783;
-constexpr int MG3_T_RuneState = 4784;
-constexpr int MG3_T_Sacrifices = 4785;
-constexpr int MG3_TestFrame = 4786;
-constexpr int VR_PickupObj_Handtouch = 826;
-constexpr int trigger_multiple = 2644;
-constexpr int MG3_armor_shard_touch = 2747;
-constexpr int MG3_ItemSpawn = 2758;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

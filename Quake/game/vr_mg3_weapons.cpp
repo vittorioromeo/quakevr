@@ -19,41 +19,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_MG3_Weapons_Precache = 3633;
-constexpr int MG3_SuperAxe_Glow = 3634;
-constexpr int MG3_SuperAxe_EndChain = 3635;
-constexpr int MG3_SuperAxe_Strike = 3636;
-constexpr int W_SuperAxeMelee = 3637;
-constexpr int MG3_SuperAxe_PlayerFrame = 3638;
-constexpr int MG3_SuperAxe_Touch = 3639;
-constexpr int weapon_superaxe = 3640;
-constexpr int MG3_SuperAxe_SpawnAhead = 3641;
-constexpr int VR_MG3_Weapons_Frame = 3642;
-constexpr int VR_IsMeleeBlow = 3643;
-constexpr int MG3_AxeButton_Struck = 3644;
-constexpr int MG3_AxeButton_Touch = 3645;
-constexpr int func_axe_button = 3646;
-constexpr int MG3_LaserScale = 3647;
-constexpr int MG3_BloodyShotgunRefire = 3648;
-constexpr int MG3_Bloody_Touch = 3649;
-constexpr int MG3_Bloody_Check = 3650;
-constexpr int MG3_Bloody_Spawn = 3651;
-constexpr int MG3_Bloody_Prop = 3652;
-constexpr int toolgun_bloody_sg = 3653;
-constexpr int toolgun_bloody_ssg = 3654;
-constexpr int MG3_Bloody_PropTaken = 3655;
-constexpr int weapon_bloody_sg = 3656;
-constexpr int weapon_bloody_ssg = 3657;
-constexpr int weapon_touch = 835;
-constexpr int button_killed = 2266;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

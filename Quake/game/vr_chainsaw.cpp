@@ -37,42 +37,6 @@ constexpr int drillBoreFlag = 16384; // QVR_WPNFLAG_DRILL_BORE (bit 14: vr_drill
 	const float f = xHand == 0.0f ? self->weaponflags2 : self->weaponflags;
 	return w == 14.0f && ((int)f & drillFlag) != 0;
 }
-// The drill's recorded set (drillsound, ROUND28 "drillsound"; Misc/quakevr/make_drill_recorded.py): the game plays its
-// one-shots (start, bind, stop) and the loop of the bit in a body; the client (Quake/vr/vr_drillsound.cpp) plays the
-// motor and the wall's layers, their rates following the bit.
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int vr_saw_smoke_due = 2229;
-constexpr int vr_saw_kick_next = 2231;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Chainsaw_Precache = 3321;
-constexpr int VR_Saw_Loop = 3322;
-constexpr int VR_Saw_SetLoop = 3323;
-constexpr int VR_Saw_SoundsLive = 3324;
-constexpr int VR_Saw_Silence = 3325;
-constexpr int VR_Chainsaw_Silence = 3326;
-constexpr int VR_Saw_Debug = 3327;
-constexpr int VR_Saw_HandName = 3328;
-constexpr int VR_Saw_PropRuns = 3329;
-constexpr int VR_Saw_PropSettle = 3330;
-constexpr int VR_Saw_PropStop = 3331;
-constexpr int VR_Saw_PropTaken = 3332;
-constexpr int VR_Saw_PropEngine = 3333;
-constexpr int VR_Saw_PropThink = 3334;
-constexpr int VR_DropOgreChainsaw = 3335;
-constexpr int VR_Saw_HitFx = 3336;
-constexpr int VR_Chainsaw_Cut = 3337;
-constexpr int VR_Saw_ForcedFail = 3338;
-constexpr int VR_Chainsaw_Frame = 3339;
-constexpr int VR_Chainsaw_Impulse = 3340;
-constexpr int VR_Chainsaw_StartAll = 3341;
-constexpr int VR_Chainsaw_DropAll = 3342;
-constexpr int VR_Chainsaw_TakeNearest = 3343;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

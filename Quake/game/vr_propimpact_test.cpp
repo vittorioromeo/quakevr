@@ -27,55 +27,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_PropImp_StandInDie = 19806;
-constexpr int VR_PropImp_Broken = 19807;
-constexpr int VR_PropImp_Spawn = 19808;
-constexpr int VR_PropImp_Name = 19809;
-constexpr int VR_PropImp_Done = 19810;
-constexpr int VR_PropImp_Blow = 19811;
-constexpr int VR_PropImp_Touch = 19812;
-constexpr int VR_PropImp_FindWall = 19813;
-constexpr int VR_PropImp_Smash = 19814;
-constexpr int VR_PropImp_Thrown = 19815;
-constexpr int VR_PropImp_ADStandIn = 19816;
-constexpr int VR_PropImp_ThrowMult = 19817;
-constexpr int VR_PropImp_Run = 19818;
-constexpr int VR_PropImp_LightName = 19819;
-constexpr int VR_PropImp_LightMake = 19820;
-constexpr int VR_PropImp_LightStep = 19821;
-constexpr int VR_PropImp_BlastStep = 19822;
-constexpr int VR_PropImp_FtSpeed = 19823;
-constexpr int VR_PropImp_FtClear = 19824;
-constexpr int VR_PropImp_FtStep = 19825;
-constexpr int VR_PropImp_FhSpeed = 19826;
-constexpr int VR_PropImp_FhFlail = 19827;
-constexpr int VR_PropImp_FhRemake = 19828;
-constexpr int VR_PropImp_FhClear = 19829;
-constexpr int VR_PropImp_FhStep = 19830;
-constexpr int VR_PropImp_MtClear = 19831;
-constexpr int VR_PropImp_MtStep = 19832;
-constexpr int VR_GT_PropName = 19833;
-constexpr int VR_GT_PropMass = 19834;
-constexpr int VR_GT_WeaponName = 19835;
-constexpr int VR_GT_WeaponDamage = 19836;
-constexpr int VR_GT_Row = 19837;
-constexpr int VR_GT_MakeProp = 19838;
-constexpr int VR_GT_Clear = 19839;
-constexpr int VR_GT_Deliver = 19840;
-constexpr int VR_GT_Step = 19841;
-constexpr int VR_PropImp_HpClear = 19842;
-constexpr int VR_PropImp_HpXyz = 19843;
-constexpr int VR_PropImp_HpStep = 19844;
-constexpr int VR_PropImp_TestFrame = 19845;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

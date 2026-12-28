@@ -11,29 +11,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_entity_state_on = 9785;
-constexpr int ad_entity_state_off = 9786;
-constexpr int ad_entity_state_disable = 9787;
-constexpr int ad_entity_state_reset = 9788;
-constexpr int ad_entity_state_aframe = 9789;
-constexpr int ad_entity_state_use = 9790;
-constexpr int ad_trigger_entitystate_target = 9791;
-constexpr int ad_trigger_entitystate_fire = 9792;
-constexpr int ad_trigger_entitystate_use = 9793;
-constexpr int ad_trigger_entitystate_off = 9794;
-constexpr int ad_trigger_entitystate_on = 9795;
-constexpr int ad_trigger_entitystate_disable = 9796;
-constexpr int ad_trigger_entitystate_reset = 9797;
-constexpr int ad_trigger_entitystate_aframe = 9798;
-constexpr int ad_SUB_Null = 9730;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

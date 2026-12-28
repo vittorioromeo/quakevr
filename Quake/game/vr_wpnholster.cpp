@@ -27,104 +27,11 @@
 
 namespace
 {
-namespace g
-{
-constexpr int holsterhover = 948;
-constexpr int holsterprevhover = 954;
-} // namespace g
 namespace fld
 {
 constexpr int holsterprevhover = 641;
 constexpr int holsterhover = 635;
-constexpr int angles = 19;
-constexpr int stickyarmed = 613;
-constexpr int stickypending = 614;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int getHolsterWeapon = 3007;
-constexpr int setHolsterWeapon = 3008;
-constexpr int setHolsterWeaponModel = 3009;
-constexpr int getHolsterWeaponFlags = 3010;
-constexpr int setHolsterWeaponFlags = 3011;
-constexpr int isReloadHolsterHotspot = 3012;
-constexpr int forcegrabbable_think_impl = 3013;
-constexpr int forcegrabbable_think = 3014;
-constexpr int wpnthrow_think = 3015;
-constexpr int forcegrabbable_touch = 3016;
-constexpr int wpnthrow_touch = 3017;
-constexpr int wpnthrow_handtouch_impl = 3018;
-constexpr int wpnthrow_midair_catch = 3019;
-constexpr int wpnthrow_handtouch_ent_hand = 3020;
-constexpr int wpnthrow_handtouch_ent = 3021;
-constexpr int wpnthrow_handtouch = 3022;
-constexpr int VRGetHolsterName = 3024;
-constexpr int VRIsHolsterHovered = 3025;
-constexpr int VRSetHolsterHovered = 3026;
-constexpr int VRIsHolsterPrevHovered = 3027;
-constexpr int UpdateHolsterHover = 3028;
-constexpr int VRHolsterHaptic = 3029;
-constexpr int VRHolsterHapticBuzz = 3030;
-constexpr int SetThrownWeaponMetalNoiseOnTouch = 3031;
-constexpr int GetThrownWeaponMetalNoiseOnTouch = 3032;
-constexpr int SetThrownWeaponDisappearOnHit = 3033;
-constexpr int GetThrownWeaponDisappearOnHit = 3034;
-constexpr int SetThrownWeaponDealDamage = 3035;
-constexpr int GetThrownWeaponDealDamage = 3036;
-constexpr int SetThrownWeaponBaseDamage = 3037;
-constexpr int GetThrownWeaponBaseDamage = 3038;
-constexpr int SetThrownWeaponTimeout = 3039;
-constexpr int GetThrownWeaponTimeout = 3040;
-constexpr int MakeGrabbable = 3041;
-constexpr int MakeThrown = 3042;
-constexpr int LegacyThrowVelocity = 3043;
-constexpr int LegacyThrowSpin = 3044;
-constexpr int VRMetersToUnits = 3045;
-constexpr int VR_Throw_Gravity = 3046;
-constexpr int VR_Throw_GravityScale = 3047;
-constexpr int VR_Throw_DmgSpeed = 3048;
-constexpr int CreateThrownWeapon = 3049;
-constexpr int randomVec = 3050;
-constexpr int CreateWeaponDrop = 3051;
-constexpr int VR_DeathDropOf = 3052;
-constexpr int VR_DeathDrops = 3053;
-constexpr int CreateAmmoBoxWeaponDrop = 3054;
-constexpr int VRAngleBetween = 3056;
-constexpr int VRThrowAssist = 3057;
-constexpr int VRThrowSpinCapped = 3058;
-constexpr int VR_Throw_WeaponVel = 3059;
-constexpr int DropWeaponInHandScaled = 3060;
-constexpr int DropWeaponInHand = 3061;
-constexpr int VRPutWeaponInHolster = 3062;
-constexpr int VRReloadWeapon = 3063;
-constexpr int VRUnloadWeapon = 3064;
-constexpr int VRTryReloadWeapon = 3065;
-constexpr int VRTryUnloadWeapon = 3066;
-constexpr int VRWeaponLoadProtected = 3067;
-constexpr int VRWeaponGivenHeld = 3068;
-constexpr int VR_Scene_HoldGiven = 3069;
-constexpr int VRWeaponLetGo = 3070;
-constexpr int VRLetGoDropsAt = 3071;
-constexpr int VRWeaponLeavingHand = 3072;
-constexpr int VRHandStopFiring = 3073;
-constexpr int VRHandOffWeapon = 3074;
-constexpr int VRTryHandOff = 3075;
-constexpr int VRTakeCarriedWeapon = 3076;
-constexpr int VRWeightWrenchFrame = 3077;
-constexpr int VRHolsterRefused = 3078;
-constexpr int VRHolsterHandWeapon = 3079;
-constexpr int VRSwitchWeaponHands = 3080;
-constexpr int VR_FlatSwap_Passable = 3081;
-constexpr int VR_FlatSwap_Give = 3082;
-constexpr int VR_FlatSwapHands = 3083;
-constexpr int VRDrawHolsterWeapon = 3084;
-constexpr int VRLetGoAtHolster = 3085;
-constexpr int VRWeaponLetGoDone = 3086;
-constexpr int DoHandImpl = 3087;
-constexpr int W_Frame = 3088;
-constexpr int SuperDamageSound = 3089;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

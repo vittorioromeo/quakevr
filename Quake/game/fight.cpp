@@ -15,49 +15,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int classname = 28;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int knight_attack = 739;
-constexpr int CheckAttack = 740;
-constexpr int ai_face = 741;
-constexpr int VR_MeleeSpace_Sq = 742;
-constexpr int VR_MeleeSpace_Gap = 743;
-constexpr int VR_MeleeSpace_Step = 744;
-constexpr int VR_MeleeArc_On = 745;
-constexpr int VR_MeleeArc_Kind = 746;
-constexpr int VR_MeleeArc_SizeMore = 747;
-constexpr int VR_MeleeArc_Angle = 748;
-constexpr int VR_MeleeArc_Reach = 749;
-constexpr int VR_MeleeReach = 750;
-constexpr int VR_MeleeArc_Off = 751;
-constexpr int VR_MeleeArc_Hits = 752;
-constexpr int VR_MeleeBlow = 753;
-constexpr int VR_MeleeBlow_Near = 754;
-constexpr int VR_MeleeBlow_Radius = 755;
-constexpr int VR_MeleeBlow_Leap = 756;
-constexpr int VR_MeleeArc_ShoveAngle = 757;
-constexpr int VR_MeleeArc_Launch = 758;
-constexpr int VR_MeleeArc_ShowFrame = 759;
-constexpr int VR_MeleeArc_TurnBegin = 760;
-constexpr int VR_MeleeArc_TurnEnd = 761;
-constexpr int VR_MeleeArc_Face = 762;
-constexpr int ai_charge = 763;
-constexpr int VR_MeleeArc_ChargeAhead = 764;
-constexpr int ai_charge_side = 765;
-constexpr int ai_melee = 766;
-constexpr int ai_melee_side = 767;
-constexpr int SoldierCheckAttack = 768;
-constexpr int ShamCheckAttack = 769;
-constexpr int OgreCheckAttack = 770;
-constexpr int knight_runatk1 = 5534;
-constexpr int knight_atk1 = 5545;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

@@ -18,45 +18,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity = 16;
-constexpr int angles_y = 20;
-constexpr int velocity_y = 17;
-constexpr int velocity_z = 18;
-constexpr int punchangle_x = 25;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_FlareGun_Precache = 3962;
-constexpr int VR_FlareGun_Barrels = 3963;
-constexpr int VR_FlareGun_Skin = 3964;
-constexpr int VR_FlareGun_Counter = 3965;
-constexpr int VR_FlareGun_Muzzle = 3966;
-constexpr int VR_Flare_Log = 3967;
-constexpr int VR_Flare_Out = 3968;
-constexpr int VR_Flare_Hiss = 3969;
-constexpr int VR_Flare_Stick = 3970;
-constexpr int VR_Flare_Drop = 3971;
-constexpr int VR_Flare_Ignite = 3972;
-constexpr int VR_Flare_Strike = 3973;
-constexpr int VR_Flare_Touch = 3974;
-constexpr int VR_Flare_Drift = 3975;
-constexpr int VR_Flare_RagdollHit = 3976;
-constexpr int VR_Flare_Think = 3977;
-constexpr int VR_Flare_Launch = 3978;
-constexpr int VR_Flare_Lit = 3979;
-constexpr int W_FireFlareGun = 3980;
-constexpr int VR_FlareGun_Attack = 3981;
-constexpr int VR_FlareGun_HandFrame = 3982;
-constexpr int VR_FlareGun_PlayerFrame = 3983;
-constexpr int VR_FlareGun_Spawn = 3984;
-constexpr int VR_FlareGun_OnCrate = 3985;
-constexpr int weapon_flaregun = 3986;
-constexpr int SUB_Null = 879;
-constexpr int barrel_explode = 2417;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

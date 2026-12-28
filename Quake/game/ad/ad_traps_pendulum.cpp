@@ -13,58 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int velocity_x = 16;
-constexpr int velocity_y = 17;
-constexpr int velocity_z = 18;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_pendulum_setuparray = 11382;
-constexpr int ad_trap_pendsize = 11383;
-constexpr int ad_pend_idle1 = 11384;
-constexpr int ad_pend_idle21 = 11385;
-constexpr int ad_pend_swing1 = 11386;
-constexpr int ad_pend_swing2 = 11387;
-constexpr int ad_pend_swing3 = 11388;
-constexpr int ad_pend_swing4 = 11389;
-constexpr int ad_pend_swing5 = 11390;
-constexpr int ad_pend_swing6 = 11391;
-constexpr int ad_pend_swing7 = 11392;
-constexpr int ad_pend_swing8 = 11393;
-constexpr int ad_pend_swing9 = 11394;
-constexpr int ad_pend_swing10 = 11395;
-constexpr int ad_pend_swing11 = 11396;
-constexpr int ad_pend_swing12 = 11397;
-constexpr int ad_pend_swing13 = 11398;
-constexpr int ad_pend_swing21 = 11399;
-constexpr int ad_pend_swing22 = 11400;
-constexpr int ad_pend_swing23 = 11401;
-constexpr int ad_pend_swing24 = 11402;
-constexpr int ad_pend_swing25 = 11403;
-constexpr int ad_pend_swing26 = 11404;
-constexpr int ad_pend_swing27 = 11405;
-constexpr int ad_pend_swing28 = 11406;
-constexpr int ad_pend_swing29 = 11407;
-constexpr int ad_pend_swing30 = 11408;
-constexpr int ad_pend_swing31 = 11409;
-constexpr int ad_pend_swing32 = 11410;
-constexpr int ad_pend_swing33 = 11411;
-constexpr int ad_trap_pendulum_touch = 11412;
-constexpr int ad_trap_pendulum_fire = 11413;
-constexpr int ad_trap_pendulum_use = 11414;
-constexpr int ad_trap_pendulum_on = 11415;
-constexpr int ad_trap_pendulum_off = 11416;
-constexpr int ad_trap_pendulum_disable = 11417;
-constexpr int ad_trap_pendlong = 11418;
-constexpr int ad_trap_pendlongx = 11419;
-constexpr int ad_trap_pendshort = 11420;
-constexpr int ad_trap_pendshortx = 11421;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

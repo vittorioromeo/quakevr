@@ -35,11 +35,6 @@
 
 #include <stdio.h>
 
-// the functions' numbers (their game_table.cpp lines)
-namespace fnum
-{
-constexpr int HeadThink = 2570;
-} // namespace fnum
 
 namespace
 {

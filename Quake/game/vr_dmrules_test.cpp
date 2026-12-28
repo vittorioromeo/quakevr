@@ -21,50 +21,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int takedamage = 59;
-constexpr int classname = 28;
-constexpr int attack_finished = 475;
-constexpr int health = 48;
-constexpr int angles_y = 20;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_DMT_To = 20381;
-constexpr int VR_DMT_End = 20382;
-constexpr int VR_DMT_Touch = 20383;
-constexpr int VR_DMT_ShotAcross = 20384;
-constexpr int VR_DMT_Arm = 20385;
-constexpr int VR_DMT_Run = 20386;
-constexpr int VR_DMT_Rel = 20387;
-constexpr int VR_DMT_HoldBot = 20388;
-constexpr int VR_DMT_HoldOffHands = 20389;
-constexpr int VR_DMT_HoldGuards = 20390;
-constexpr int VR_DMT_ArmWith = 20391;
-constexpr int VR_DMT_ArmCrowbar = 20392;
-constexpr int VR_DMT_Parry = 20393;
-constexpr int VR_DMT_HandsHold = 20394;
-constexpr int VR_DMT_Hands = 20395;
-constexpr int VR_DMT_LayLoose = 20396;
-constexpr int VR_DMT_GibsLeft = 20397;
-constexpr int VR_DMT_WeaponsLeft = 20398;
-constexpr int VR_DMT_Loose = 20399;
-constexpr int VR_DMT_PairFree = 20400;
-constexpr int VR_DMT_HoldPair = 20401;
-constexpr int VR_DMT_Bots = 20402;
-constexpr int VR_DMT_Coop = 20403;
-constexpr int VR_DMT_Rewind = 20404;
-constexpr int VR_DMRulesTest_Frame = 20405;
-constexpr int SUB_regen = 792;
-constexpr int VR_PickupObj_Regen = 820;
-constexpr int weapon_touch = 835;
-constexpr int BackpackTouch = 875;
-constexpr int SUB_Remove = 881;
-constexpr int wpnthrow_handtouch = 3022;
-constexpr int itemTouch = 8334;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 using game::SelfScope;

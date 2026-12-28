@@ -16,25 +16,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int flags = 76;
-constexpr int velocity = 16;
-constexpr int angles_y = 20;
-constexpr int classname = 28;
-constexpr int enemy = 75;
-constexpr int attack_finished = 475;
-constexpr int think = 44;
-constexpr int nextthink = 46;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGL_PhaseName = 21259;
-constexpr int VR_AGL_Way = 21260;
-constexpr int VR_AGL_Step = 21261;
-constexpr int VR_AGL_Spawn = 21262;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace

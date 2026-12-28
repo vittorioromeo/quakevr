@@ -12,47 +12,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int targetname = 91;
-constexpr int finalangle = 524;
-constexpr int angles_y = 20;
-constexpr int angles_x = 19;
-constexpr int ad_framestart = 3544;
-constexpr int skin = 31;
-constexpr int ad_skinstart = 3546;
-constexpr int waitmin = 537;
-constexpr int ad_waitmin2 = 3087;
-constexpr int ad_waitmin3 = 3088;
-constexpr int origin_z = 12;
-constexpr int pos1 = 530;
-constexpr int pos1_z = 532;
-constexpr int pos2 = 533;
-constexpr int pos2_z = 535;
-constexpr int pos1_y = 531;
-constexpr int pos2_y = 534;
-constexpr int finalangle_z = 526;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_misc_model_turning = 11222;
-constexpr int ad_misc_model_findtarget = 11223;
-constexpr int ad_misc_model_movetarget = 11224;
-constexpr int ad_misc_model_loop = 11225;
-constexpr int ad_misc_model_use = 11226;
-constexpr int ad_misc_model_fade = 11227;
-constexpr int ad_misc_model_loopreset = 11228;
-constexpr int ad_misc_model_on = 11229;
-constexpr int ad_misc_model_off = 11230;
-constexpr int ad_misc_model_CheckRange = 11231;
-constexpr int ad_misc_model_RandomRange = 11232;
-constexpr int ad_misc_model = 11233;
-constexpr int ad_misc_gtkmodel = 11234;
-constexpr int ad_mapobject_custom = 11235;
-constexpr int ad_SUB_Null = 9730;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

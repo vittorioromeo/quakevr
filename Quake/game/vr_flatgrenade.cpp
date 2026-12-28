@@ -23,66 +23,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_FlatThrow_ReleaseTime = 3215;
-constexpr int VR_FlatThrow_FollowTime = 3216;
-constexpr int VR_FlatThrow_Bits = 3217;
-constexpr int VR_FlatGrenade_HandName = 3218;
-constexpr int VR_FlatGrenade_SwapSlots = 3219;
-constexpr int VR_FlatGrenade_SlotBits = 3220;
-constexpr int VR_FlatGrenade_SlotIn = 3221;
-constexpr int VR_FlatGrenade_SlotOut = 3222;
-constexpr int VR_FlatGrenade_HandBusy = 3223;
-constexpr int VR_FlatGrenade_Set = 3224;
-constexpr int VR_FlatGrenade_Cancel = 3225;
-constexpr int VR_FlatGrenade_OnGrip = 3226;
-constexpr int VR_FlatGrenade_HandFree = 3227;
-constexpr int VR_FlatGrenade_Choose = 3228;
-constexpr int VR_FlatGrenade_PutBack = 3229;
-constexpr int VR_HandGrenade_StowSlot = 3230;
-constexpr int VR_HandGrenade_Stow = 3231;
-constexpr int VR_FlatGrenade_Key = 3232;
-constexpr int VR_Wheel_GrenadeSlot = 3233;
-constexpr int VR_Wheel_Grenade = 3234;
-constexpr int VR_Wheel_TestHeld = 3235;
-constexpr int VR_Wheel_TestStow = 3236;
-constexpr int VR_FlatThrow_FromShifted = 3237;
-constexpr int VR_FlatThrow_From = 3238;
-constexpr int VR_FlatGrenade_Speed = 3239;
-constexpr int VR_FlatGrenade_Up = 3240;
-constexpr int VR_FlatGrenade_Throw = 3241;
-constexpr int VR_FlatGrenade_LetGo = 3242;
-constexpr int VR_FlatGrenade_Adopt = 3243;
-constexpr int VR_FlatGrenade_Owns = 3244;
-constexpr int VR_FlatGrenade_SwapBusy = 3245;
-constexpr int VR_FlatGrenade_HandsSwapped = 3246;
-constexpr int VR_FlatGrenade_Frame = 3247;
-constexpr int VR_FlatGrenade_FrameSlot = 3248;
-constexpr int VR_FlatThrow_Rounds = 3249;
-constexpr int VR_FlatThrow_Set = 3250;
-constexpr int VR_FlatThrow_WindsUp = 3251;
-constexpr int VR_FlatThrow_WindsUpWeapon = 3252;
-constexpr int VR_FlatThrow_What = 3253;
-constexpr int VR_FlatThrow_Choose = 3254;
-constexpr int VR_FlatThrow_BeginWind = 3255;
-constexpr int VR_FlatThrow_Press = 3256;
-constexpr int VR_FlatThrow_SetHand = 3257;
-constexpr int VR_FlatThrow_Drop = 3258;
-constexpr int VR_FlatThrow_Speed = 3259;
-constexpr int VR_FlatThrow_Up = 3260;
-constexpr int VR_FlatThrow_RagVel = 3261;
-constexpr int VR_FlatThrow_Throw = 3262;
-constexpr int VR_FlatThrow_Release = 3263;
-constexpr int VR_FlatThrow_Cancel = 3264;
-constexpr int VR_FlatThrow_Guides = 3265;
-constexpr int VR_FlatThrow_StillHeld = 3266;
-constexpr int VR_Throw_ArcEnd = 3267;
-constexpr int VR_FlatThrow_Aim = 3268;
-constexpr int VR_FlatThrow_WatchHit = 3269;
-constexpr int VR_FlatThrow_Frame = 3270;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

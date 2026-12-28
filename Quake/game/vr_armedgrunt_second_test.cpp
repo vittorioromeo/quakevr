@@ -15,13 +15,6 @@
 
 namespace
 {
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_AGSN_Dist = 21182;
-constexpr int VR_AGSN_Combat = 21183;
-constexpr int VR_AGSN_Frame = 21184;
-} // namespace fnum
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;

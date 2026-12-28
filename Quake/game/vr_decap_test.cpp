@@ -23,82 +23,13 @@ namespace
 {
 namespace g
 {
-constexpr int VR_DECAP_TEST_SPEED_ = 14833;
-constexpr int VR_DECAP_TEST_STRENGTH_ = 14836;
 constexpr int QVR_DECAP_SHOTGUN_ = 619;
 constexpr int QVR_DECAP_SSG_ = 634;
 constexpr int QVR_DECAP_LIGHTNING_ = 635;
-constexpr int parm0 = 4;
-constexpr int parm1 = 7;
-constexpr int parm2 = 10;
 constexpr int return_ = 1;
 constexpr int VR_DECAP_PLAYER_LENGTH_ = 720;
-constexpr int TRUE_ = 617;
-constexpr int world = 30;
-constexpr int v_forward = 59;
-constexpr int xHeadForward = 12252;
-constexpr int xHeadUp = 12253;
-constexpr int cvarh_vr_decap_poptest_dist = 2202;
-constexpr int self = 28;
 constexpr int FALSE_ = 616;
-constexpr int parm3 = 13;
-constexpr int trace_startsolid = 69;
-constexpr int trace_ent = 78;
-constexpr int trace_fraction = 70;
-constexpr int cvarh_vr_decap_poptest_body = 2201;
-constexpr int cvarh_vr_decap_poptest_wid = 2204;
-constexpr int parm4 = 16;
-constexpr int parm5 = 19;
-constexpr int parm6 = 22;
-constexpr int parm7 = 25;
-constexpr int time = 31;
-constexpr int cvarh_vr_carry_throw_damage = 2040;
-constexpr int vr_decap_pops = 14711;
-constexpr int other = 29;
-constexpr int vr_decap_rolls = 14777;
-constexpr int cvarh_vr_decap_poptest_n = 2203;
-constexpr int vr_poptest_spread = 14786;
-constexpr int vr_decap_ent = 14695;
-constexpr int vr_decap_time = 14697;
-constexpr int vr_sgib_blastserial = 9241;
-constexpr int vr_decap_chance = 14698;
 } // namespace g
-namespace fld
-{
-constexpr int angles_y = 20;
-constexpr int origin = 10;
-constexpr int view_ofs = 62;
-constexpr int health = 48;
-constexpr int takedamage = 59;
-constexpr int velocity = 16;
-constexpr int owner = 95;
-constexpr int throwhit = 612;
-constexpr int carry_thrown = 1107;
-constexpr int throwdmgspeed = 617;
-constexpr int classname = 28;
-constexpr int netname = 74;
-constexpr int vr_headless = 1043;
-constexpr int vr_gib = 554;
-constexpr int angles = 19;
-constexpr int frame = 30;
-constexpr int vr_decap_bserial = 2239;
-constexpr int vr_decap_bn = 2245;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Decap_TestTarget = 3390;
-constexpr int VR_Decap_TestBlow = 3391;
-constexpr int VR_Decap_TestSweep = 3392;
-constexpr int VR_Decap_TestShot = 3393;
-constexpr int VR_Decap_TestBlastDamage = 3394;
-constexpr int VR_Decap_TestHeads = 3395;
-constexpr int VR_Decap_TestBluntBlow = 3397;
-constexpr int VR_Decap_BluntTest = 3398;
-constexpr int VR_Decap_Test = 3399;
-constexpr int VR_Decap_TestFrame = 3400;
-constexpr int gremlin_flip8 = 6929;
-} // namespace fnum
 using game::Ent;
 using game::SelfScope;
 namespace bi = game::bi;

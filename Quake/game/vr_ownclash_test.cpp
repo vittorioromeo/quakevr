@@ -16,28 +16,11 @@
 
 namespace
 {
-namespace g
-{
-constexpr int mh_pp = 6507;
-constexpr int mh_cp = 6534;
-} // namespace g
 namespace fld
 {
 constexpr int mh_pp = 1184;
 constexpr int mh_cp = 1211;
-constexpr int classname = 28;
 } // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int VR_Clash_TestLay = 21036;
-constexpr int VR_Clash_TestCase = 21037;
-constexpr int VR_Clash_TestAll = 21038;
-constexpr int VR_Clash_E2EPlace = 21039;
-constexpr int VR_Clash_E2EGap = 21040;
-constexpr int VR_Clash_E2EFrame = 21041;
-constexpr int VR_Clash_TestFrame = 21042;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 using game::Str;

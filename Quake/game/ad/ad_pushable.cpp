@@ -13,39 +13,6 @@
 
 namespace
 {
-namespace fld
-{
-constexpr int oldorigin = 13;
-constexpr int velocity_x = 16;
-constexpr int velocity_y = 17;
-constexpr int movedir_z = 98;
-constexpr int ad_move_state = 3402;
-constexpr int ad_move_state_y = 3403;
-constexpr int nextthink = 46;
-constexpr int ad_pain_finished = 3035;
-constexpr int ad_idletimer = 3504;
-constexpr int targetname = 91;
-constexpr int velocity_z = 18;
-constexpr int origin_z = 12;
-} // namespace fld
-// the functions' numbers (their game_table.cpp lines): their VM frames (game_ent.h's FnFrame)
-namespace fnum
-{
-constexpr int ad_func_pushable_push = 10003;
-constexpr int ad_func_pushable_solid = 10004;
-constexpr int ad_func_pushable_movement = 10005;
-constexpr int ad_func_pushable_touch = 10006;
-constexpr int ad_func_pushable_pain = 10007;
-constexpr int ad_func_pushable_death = 10008;
-constexpr int ad_pushable_controller_think = 10009;
-constexpr int ad_func_pushable_controller_setup = 10010;
-constexpr int ad_func_pushable_use = 10011;
-constexpr int ad_func_pushable_reset = 10012;
-constexpr int ad_func_pushable_off = 10013;
-constexpr int ad_func_pushable_on = 10014;
-constexpr int ad_func_pushable = 10015;
-constexpr int ad_entity_state_use = 9790;
-} // namespace fnum
 using game::Ent;
 namespace bi = game::bi;
 } // namespace
