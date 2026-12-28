@@ -84,6 +84,7 @@ static const extension_t extensions[] = {
 	{VK_KHR_GET_MEMORY_REQUIREMENTS_2_EXTENSION_NAME, 0, MAY, ON_PC},
 #ifdef _WIN32
 	{"VK_KHR_external_memory_win32", 0, MAY, ON_PC},
+	{"VK_KHR_win32_keyed_mutex", 0, MAY, ON_PC},
 	{"VK_KHR_external_semaphore_win32", 0, MAY, ON_PC},
 	{"VK_KHR_external_fence_win32", 0, MAY, ON_PC},
 #else
@@ -836,8 +837,10 @@ static const char *MakeInstance (const qvk_init_desc *d)
 		AddName (names, &count, countof (names), VK_EXT_DEBUG_UTILS_EXTENSION_NAME);
 	if (!vk_on11)
 	{
+		// SteamVR can start after the window. It asks for the NV capability name even alongside KHR.
 		static const char *sharing[] = {VK_KHR_GET_PHYSICAL_DEVICE_PROPERTIES_2_EXTENSION_NAME, VK_KHR_EXTERNAL_MEMORY_CAPABILITIES_EXTENSION_NAME,
-			VK_KHR_EXTERNAL_SEMAPHORE_CAPABILITIES_EXTENSION_NAME, VK_KHR_EXTERNAL_FENCE_CAPABILITIES_EXTENSION_NAME};
+			VK_KHR_EXTERNAL_SEMAPHORE_CAPABILITIES_EXTENSION_NAME, VK_KHR_EXTERNAL_FENCE_CAPABILITIES_EXTENSION_NAME,
+			VK_NV_EXTERNAL_MEMORY_CAPABILITIES_EXTENSION_NAME};
 		for (unsigned i = 0; i < countof (sharing); ++i)
 			if (Offers (&offered, sharing[i]))
 				AddName (names, &count, countof (names), sharing[i]);
