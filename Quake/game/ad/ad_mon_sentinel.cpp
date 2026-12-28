@@ -62,105 +62,72 @@ void ad_sent_update ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_update);
-	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
-	// if (self.ad_idletimer < time) ad_monster_idle_sound();
 	if (E (G->self)->ad_idletimer < G->time)
 	{
 		qc::ad_monster_idle_sound (game::self ());
 	}
 	// self.frame = $idle1 + self.ad_walkframe;
 	game::self ().set (&qfields::frame, E (G->self)->ad_walkframe);
-	// self.ad_walkframe = self.ad_walkframe + 1;
 	game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 1.0f);
-	// if (self.ad_walkframe > 9) self.ad_walkframe = 0;
 	if (E (G->self)->ad_walkframe > 9.0f)
 	{
 		game::self ().set (&qfields::ad_walkframe, 0.0f);
 	}
-	// self.nextthink = time + 0.1;
 	QSETF (G->self, fld::nextthink, 581579, G->time + 0.100000001f);
-	// self.think = ad_sent_update;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_sent_update));
-	// if (self.ad_attack_timer == ad_SENT_STAND) {
 	if (E (G->self)->ad_attack_timer == qk::ad_SENT_STAND)
 	{
-		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-		// self.movetype = ad_MOVETYPE_FLY;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
-		// if (self.velocity_x == 0 && self.velocity_y == 0) {
 		if ((E (G->self)->velocity.x == 0.0f) && (E (G->self)->velocity.y == 0.0f))
 		{
-			// if (self.ad_attack_finished < time) {
 			if (E (G->self)->ad_attack_finished < G->time)
 			{
-				// self.ad_attack_finished = time + 2;
 				game::self ().set (&qfields::ad_attack_finished, G->time + 2.0f);
-				// if (self.lip < 1) self.lip = 1;
 				if (E (G->self)->lip < 1.0f)
 				{
 					game::self ().set (&qfields::lip, 1.0f);
-					// else self.lip = -1;
 				}
 				else
 				{
 					game::self ().set (&qfields::lip, -1.0f);
-					// self.velocity_z = 2 * self.lip;
 				}
 				QSETF (G->self, fld::velocity_z, 581613, 2.0f * E (G->self)->lip);
 			}
-			// ad_ai_stand();
 		}
 		qc::ad_ai_stand ();
-		// };
 		return;
 	}
-	// else if (self.ad_attack_timer == ad_SENT_WALK) {
 	if (E (G->self)->ad_attack_timer == qk::ad_SENT_WALK)
 	{
-		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
-		// ad_ai_walk(8);
 		qc::ad_ai_walk (8.0f);
-		// };
 		return;
 	}
-	// else if (self.ad_attack_timer == ad_SENT_RUN) {
 	if (E (G->self)->ad_attack_timer == qk::ad_SENT_RUN)
 	{
-		// self.solid = ad_SOLID_SLIDEBOX;
 		game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-		// self.movetype = ad_MOVETYPE_STEP;
 		game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
-		// if (ad_visible(self.enemy)) {
 		if (qc::ad_visible (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 		{
-			// self.ad_movespeed = -1;
 			game::self ().set (&qfields::ad_movespeed, -1.0f);
-			// ad_ai_run(0);
 			qc::ad_ai_run (0.0f);
-			// };
 			return;
 		}
-		// self.ad_movespeed = 1;
 		game::self ().set (&qfields::ad_movespeed, 1.0f);
-		// ad_ai_run(8);
 		qc::ad_ai_run (8.0f);
 	}
-	// };
 }
 
 // ad/ad_mon_sentinel.qc:102
 void ad_sent_stand ()
 {
 	const FnFrame frame (fnum::ad_sent_stand);
-	// void() ad_sent_stand = { self.ad_attack_timer = ad_SENT_STAND; ad_sent_update(); };
 	game::self ().set (&qfields::ad_attack_timer, qk::ad_SENT_STAND);
 	qc::ad_sent_update ();
 }
@@ -170,7 +137,6 @@ void ad_sent_walk ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_walk);
-	// void() ad_sent_walk = { self.ad_attack_timer = ad_SENT_WALK; ad_sent_update(); };
 	game::self ().set (&qfields::ad_attack_timer, qk::ad_SENT_WALK);
 	qc::ad_sent_update ();
 }
@@ -180,7 +146,6 @@ void ad_sent_run ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_run);
-	// void() ad_sent_run = { self.ad_attack_timer = ad_SENT_RUN; ad_sent_update(); };
 	game::self ().set (&qfields::ad_attack_timer, qk::ad_SENT_RUN);
 	qc::ad_sent_update ();
 }
@@ -190,12 +155,9 @@ void ad_sent_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_attack);
-	// self.think = ad_sent_run;
 	self.set (&qfields::think, game::Fn (fnum::ad_sent_run));
-	// self.nextthink = time + 0.1;
 	int t1 = QCPP_ADDRESS (self, fld::nextthink, 581663);
 	QCPP_STOREP (t1, QI (G->time + 0.100000001f));
-	// if (self.enemy && self.health > 0) {
 	int t0 = self->enemy.ofs ();
 	if (t0)
 	{
@@ -203,57 +165,41 @@ void ad_sent_attack (Ent self)
 	}
 	if (QF (t0) && QF (t1))
 	{
-		// if ( !ad_visxray(ad_SUB_entEnemyTarget(), self.ad_attack_offset, '0 0 12', ad_FALSE) ) return;
 		int t90 = qc::ad_SUB_entEnemyTarget (self).ofs ();
 		if (!QI (qc::ad_visxray (self, Ent (t90), self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 12.0f), 0.0f)))
 		{
 			return;
 		}
-		// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 		self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-		// makevectors (self.angles);
 		bi::makevectors (self->angles);
-		// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 		glm::vec3 v0 = self->origin;
 		glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
-		// ad_dir = ad_SUB_orgEnemyTarget() + '0 0 12';
 		glm::vec3 ad_dir = qc::ad_SUB_orgEnemyTarget (self) + glm::vec3 (0.0f, 0.0f, 12.0f);
-		// ad_vec = normalize(ad_dir - ad_org);
 		glm::vec3 ad_vec = qbi::normalize (ad_dir - ad_org);
-		// self.ad_attack_speed = ad_SPEED_SENTPROJ + (ad_skill * ad_SPEED_SENTPROJSKILL);
 		self.set (&qfields::ad_attack_speed, qk::ad_SPEED_SENTPROJ + (G->ad_skill * qk::ad_SPEED_SENTPROJSKILL));
-		// if (self.spawnflags & ad_MON_SENTINEL_NAIL) {
 		if ((float)((int)self->spawnflags & (int)qk::ad_MON_SENTINEL_NAIL) != 0.0f)
 		{
-			// if (random() < 0.2) sound (self, ad_CHAN_WEAPON, "sentinel/nail.wav", 1, ad_ATTN_NORM);
 			if (qbi::random () < 0.200000003f)
 			{
 				qc::sound (self, qk::CHAN_WEAPON, qstr::sentinel_nail_wav, 1.0f, qk::ATTN_NORM);
-				// else sound (self, ad_CHAN_WEAPON, "weapons/rocket1i.wav", 1, ad_ATTN_NORM);
 			}
 			else
 			{
 				qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_rocket1i_wav, 1.0f, qk::ATTN_NORM);
-				// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_MONNG, self.ad_attack_speed);
 			}
 			qc::ad_launch_projectile (self, ad_org, ad_vec, qk::ad_CT_PROJ_MONNG, self->ad_attack_speed * projectile::nailScale);
-			// };
 			return;
 		}
-		// if (random() < 0.2) sound (self, ad_CHAN_WEAPON, "sentinel/laser.wav", 1, ad_ATTN_NORM);
 		if (qbi::random () < 0.200000003f)
 		{
 			qc::sound (self, qk::CHAN_WEAPON, qstr::sentinel_laser_wav, 1.0f, qk::ATTN_NORM);
-			// else sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
 		}
 		else
 		{
 			qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
-			// ad_launch_projectile(ad_org, ad_vec, ad_CT_PROJ_LASER, self.ad_attack_speed);
 		}
 		qc::ad_launch_projectile (self, ad_org, ad_vec, qk::ad_CT_PROJ_LASER, self->ad_attack_speed);
 	}
-	// };
 }
 
 // ad/ad_mon_sentinel.qc:152
@@ -263,27 +209,18 @@ void ad_sent_inpain (Ent self)
 	const FnFrame frame (fnum::ad_sent_inpain);
 	// self.frame = $pain1 + self.ad_inpain;
 	self.set (&qfields::frame, 10.0f + self->ad_inpain);
-	// ad_ai_backface(5-self.ad_inpain);
 	qc::ad_ai_backface (self, 5.0f - self->ad_inpain);
-	// self.think = ad_sent_inpain;
 	self.set (&qfields::think, game::Fn (fnum::ad_sent_inpain));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// if (self.ad_inpain ==  0) {
 	if (self->ad_inpain == 0.0f)
 	{
-		// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 		qc::ad_particle_dust (self, self->origin, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
-		// else if (self.ad_inpain >= 5) {
 	}
 	else if (self->ad_inpain >= 5.0f)
 	{
-		// self.think = self.ad_th_run;
 		self.set (&qfields::think, self->ad_th_run);
 	}
-	// self.ad_inpain = self.ad_inpain + 1;
 	self.set (&qfields::ad_inpain, self->ad_inpain + 1.0f);
-	// };
 }
 
 // ad/ad_mon_sentinel.qc:178
@@ -291,21 +228,13 @@ void ad_sent_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_pain);
-	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
-	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = ad_MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
-	// self.ad_inpain = 0;
 	self.set (&qfields::ad_inpain, 0.0f);
-	// ad_sent_inpain();
 	qc::ad_sent_inpain (self);
-	// };
 }
 
 // ad/ad_mon_sentinel.qc:194
@@ -313,33 +242,19 @@ void ad_sent_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_sent_die);
-	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
-	// ad_particle_dust(self.origin, 10+random()*10, 16, ad_PARTICLE_BURST_YELLOW);
 	qc::ad_particle_dust (game::self (), E (G->self)->origin, 10.0f + (qbi::random () * 10.0f), 16.0f, qk::ad_PARTICLE_BURST_YELLOW);
-	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 150.0f, 50.0f, 150.0f);
-	// ad_SpawnProjectileSmoke(self.origin, 150, 50, 150);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 150.0f, 50.0f, 150.0f);
-	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound);
 	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, E (G->self)->origin, Str (QI (E (G->self)->ad_death_sound.bits ())));
-	// ad_entity_hide (self);
 	qc::ad_entity_hide (G->self);
-	// self.max_health = ad_MON_GIBFOUNTAIN;
 	game::self ().set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);
-	// self.health = -100;
 	game::self ().set (&qfields::health, -100.0f);
-	// ad_ThrowGib(4, 2 + rint(random()*4));
 	qc::ad_ThrowGib (game::self (), 4.0f, 2.0f + qbi::rint (qbi::random () * 4.0f));
-	// ad_ThrowGib(5, 1);
 	qc::ad_ThrowGib (game::self (), 5.0f, 1.0f);
-	// self.ad_gibtype = ad_GIBTYPE_METAL;
 	game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_METAL);
-	// ad_ThrowGib(11, 2 + rint(random()*2));
 	qc::ad_ThrowGib (game::self (), 11.0f, 2.0f + qbi::rint (qbi::random () * 2.0f));
-	// ad_ThrowGib(12, 2 + rint(random()*2));
 	qc::ad_ThrowGib (game::self (), 12.0f, 2.0f + qbi::rint (qbi::random () * 2.0f));
-	// };
 }
 
 // ad/ad_mon_sentinel.qc:223
@@ -348,135 +263,101 @@ void ad_monster_sentinel ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_sentinel);
 	const Ent self = game::self ();
-	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
-	// self.mdl = "progs/mon_sentinel.mdl";  // AD naming
+	// AD naming
 	self.set (&qfields::mdl, qstr::progs_mon_sentinel_mdl);
-	// self.ad_gib1mdl = "progs/gib_metal1.mdl";  // Breakable metal
+	// Breakable metal
 	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_metal1_mdl);
-	// self.ad_gib2mdl = "progs/gib_metal3.mdl";  // Breakable metal
+	// Breakable metal
 	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_metal3_mdl);
-	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
-	// precache_model (self.ad_gib1mdl);    // Generic metal1_2
+	// Generic metal1_2
 	bi::precache_model (self->ad_gib1mdl);
-	// precache_model (self.ad_gib2mdl);    // Generic metal1_2
+	// Generic metal1_2
 	bi::precache_model (self->ad_gib2mdl);
-	// self.ad_idle_sound = "sentinel/widle1.wav";
 	self.set (&qfields::ad_idle_sound, qstr::sentinel_widle1_wav);
-	// self.ad_idle_sound2 = "sentinel/widle2.wav";
 	self.set (&qfields::ad_idle_sound2, qstr::sentinel_widle2_wav);
-	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
-	// precache_sound (self.ad_idle_sound2);
 	bi::precache_sound (self->ad_idle_sound2);
-	// precache_model (ad_MODEL_PROJ_LASER);   // Copy of enforcer laser
+	// Copy of enforcer laser
 	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
-	// precache_sound("sentinel/laser.wav");  // Unique laser fire
+	// Unique laser fire
 	bi::precache_sound (qstr::sentinel_laser_wav);
-	// precache_sound (ad_SOUND_LASER_FIRE);
 	bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
-	// precache_sound (ad_SOUND_LASER_HIT);
 	bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
-	// if (self.spawnflags & ad_MON_SENTINEL_NAIL) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SENTINEL_NAIL) != 0.0f)
 	{
-		// self.ad_exactskin = 1;      // Nail version
+		// Nail version
 		self.set (&qfields::ad_exactskin, 1.0f);
-		// precache_model (ad_MODEL_PROJ_NGRED);  // Copy of freddie nails
+		// Copy of freddie nails
 		bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
-		// precache_sound("weapons/rocket1i.wav");
 		bi::precache_sound (qstr::weapons_rocket1i_wav);
-		// precache_sound("sentinel/nail.wav"); // Unique nail fire
+		// Unique nail fire
 		bi::precache_sound (qstr::sentinel_nail_wav);
 	}
-	// self.ad_pain_sound = "sentinel/wpain.wav";
 	self.set (&qfields::ad_pain_sound, qstr::sentinel_wpain_wav);
-	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
-	// self.ad_death_sound = "jim/explode_major.wav";
 	self.set (&qfields::ad_death_sound, qstr::jim_explode_major_wav);
-	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
-	// self.ad_sight_sound = "sentinel/wsight.wav";
 	self.set (&qfields::ad_sight_sound, qstr::sentinel_wsight_wav);
-	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
-	// self.solid = ad_SOLID_NOT;    // No interaction with world
+	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
+	// Static item, no movement
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SHORT;
 	if (self->ad_bboxtype < 1.0f)
 	{
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_SHORT);
 	}
-	// if (self.health < 1) self.health = 75;
 	if (self->health < 1.0f)
 	{
 		self.set (&qfields::health, 75.0f);
 	}
-	// self.ad_gibhealth = ad_MON_NEVERGIB;  // Cannot be gibbed by weapons
+	// Cannot be gibbed by weapons
 	self.set (&qfields::ad_gibhealth, qk::ad_MON_NEVERGIB);
-	// self.ad_gibbed = ad_FALSE;
 	self.set (&qfields::ad_gibbed, 0.0f);
-	// self.ad_pain_flinch = 30;    // Sometimes flinch
+	// Sometimes flinch
 	self.set (&qfields::ad_pain_flinch, 30.0f);
-	// self.ad_steptype = ad_FS_FLYING;   // Silent feet
+	// Silent feet
 	self.set (&qfields::ad_steptype, qk::ad_FS_FLYING);
-	// self.ad_pain_longanim = ad_FALSE;   // No long pain animation
+	// No long pain animation
 	self.set (&qfields::ad_pain_longanim, 0.0f);
-	// self.ad_blockudeath = ad_TRUE;   // No humanoid death sound
+	// No humanoid death sound
 	self.set (&qfields::ad_blockudeath, 1.0f);
-	// self.ad_poisonous = ad_FALSE;    // Robots are not poisonous
+	// Robots are not poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
-	// if (self.height == 0) self.height = 32; // Custom height
+	// Custom height
 	if (self->height == 0.0f)
 	{
 		self.set (&qfields::height, 32.0f);
 	}
-	// self.ad_no_liquiddmg = ad_TRUE;   // Immune to slime/lava
+	// Immune to slime/lava
 	self.set (&qfields::ad_no_liquiddmg, 1.0f);
-	// self.ad_walkframe = 0;     // Reset frame counter
+	// Reset frame counter
 	self.set (&qfields::ad_walkframe, 0.0f);
-	// self.ad_attack_offset = '0 0 14';  // front/middle of body
+	// front/middle of body
 	self.set (&qfields::ad_attack_offset, glm::vec3 (0.0f, 0.0f, 14.0f));
-	// self.ad_sight_nofront = ad_TRUE;   // Has no front facing
+	// Has no front facing
 	self.set (&qfields::ad_sight_nofront, 1.0f);
-	// self.ad_deathstring = " was scorched by a Sentinel\n";
 	self.set (&qfields::ad_deathstring, qstr::was_scorched_by_a_sentinel_nl);
-	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
-	// self.ad_resist_rockets = self.ad_resist_cells = 0;
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
-	// self.ad_th_checkattack = ad_SentinelCheckAttack;
 	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_SentinelCheckAttack));
-	// self.ad_th_stand = ad_sent_stand;
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_sent_stand));
-	// self.ad_th_walk = ad_sent_walk;
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_sent_walk));
-	// self.ad_th_run = ad_sent_run;
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_sent_run));
-	// self.ad_th_missile = ad_sent_attack;
 	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_sent_attack));
-	// self.ad_th_pain = ad_sent_pain;
 	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_sent_pain));
-	// self.ad_th_die = ad_sent_die;
 	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_sent_die));
-	// self.ad_classtype = ad_CT_MONSENTINEL;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONSENTINEL);
-	// self.ad_classgroup = ad_CG_ROBOT;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_ROBOT);
-	// self.ad_classmove = ad_MON_MOVEFLY;
 	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEFLY);
-	// ad_monster_start();
 	qc::ad_monster_start ();
-	// };
 }
 } // namespace qc
 

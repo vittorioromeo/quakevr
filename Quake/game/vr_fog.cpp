@@ -57,32 +57,22 @@ void VR_Fog_Set (Ent client, float density, glm::vec3 color, float transitionTim
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Fog_Set);
-	// client.MG_fog_valid = TRUE;
 	client.set (&qfields::MG_fog_valid, 1.0f);
-	// client.fog_density = density;
 	client.set (&qfields::fog_density, density);
-	// client.fog_color = color;
 	client.set (&qfields::fog_color, color);
-	// msg_entity = client;
 	const to::Whom them = to::one (client);
-	// WriteByte(MSG_ONE, 41); // svc_fog: density/R/G/B bytes and hundredths-of-a-second short
+	// svc_fog: density/R/G/B bytes and hundredths-of-a-second short
 	qc::WriteByte (them, 41.0f);
-	// WriteByte(MSG_ONE, floor(clamp(density, 0, 1) * 255 + 0.5));
 	int t0 = QI (qc::clamp (density, 0.0f, 1.0f) * 255.0f);
 	qc::WriteByte (them, qbi::floor (QF (t0) + 0.5f));
-	// WriteByte(MSG_ONE, floor(clamp(color_x, 0, 1) * 255 + 0.5));
 	t0 = QI (qc::clamp (color.x, 0.0f, 1.0f) * 255.0f);
 	qc::WriteByte (them, qbi::floor (QF (t0) + 0.5f));
-	// WriteByte(MSG_ONE, floor(clamp(color_y, 0, 1) * 255 + 0.5));
 	t0 = QI (qc::clamp (color.y, 0.0f, 1.0f) * 255.0f);
 	qc::WriteByte (them, qbi::floor (QF (t0) + 0.5f));
-	// WriteByte(MSG_ONE, floor(clamp(color_z, 0, 1) * 255 + 0.5));
 	t0 = QI (qc::clamp (color.z, 0.0f, 1.0f) * 255.0f);
 	qc::WriteByte (them, qbi::floor (QF (t0) + 0.5f));
-	// WriteShort(MSG_ONE, floor(clamp(transitionTime, 0, 327.67) * 100 + 0.5));
 	t0 = QI (qc::clamp (transitionTime, 0.0f, 327.670013f) * 100.0f);
 	qc::WriteShort (them, qbi::floor (QF (t0) + 0.5f));
-	// }
 }
 
 // vr_fog.qc:43
@@ -90,18 +80,13 @@ Ent VR_Fog_InfoEntity (Ent e, int field)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Fog_InfoEntity);
-	// if(e.field != "")
 	if (QI (QCPP_SNE (QCPP_LOAD (e, field), qstr::empty)))
 	{
-		// e = find(world, targetname, e.field);
 		e = bi::find (G->world, fld::targetname, Str (QI (QCPP_LOADF (e, field))));
-		// if(e.classname == "info_fog")
 		if (QCPP_SEQ (E (e)->classname, qstr::info_fog))
 		{
-			// return e;
 			return e;
 		}
-		// return world;
 	}
 	return G->world;
 }
@@ -111,30 +96,23 @@ float VR_Fog_PushFrom (Ent client, Ent source, float transitionTime)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Fog_PushFrom);
-	// if(client.classname != "player") return FALSE;
 	if (QI (QCPP_SNE (E (client)->classname, qstr::player)))
 	{
 		return 0.0f;
 	}
-	// source = VR_Fog_InfoEntity(source);
 	source = qc::VR_Fog_InfoEntity (source, fld::fog_info_entity);
-	// if(!source) return FALSE;
 	if (!source)
 	{
 		return 0.0f;
 	}
-	// if(source.fog_density || source.fog_color || (source.spawnflags & MG_FORCE_SET_FOG))
 	int t0 = QI (E (source)->fog_density);
 	glm::vec3 v0 = E (source)->fog_color;
 	float t1 = qdot (v0, v0);
 	if (QF (t0) || t1 || (float)((int)E (source)->spawnflags & (int)qk::MG_FORCE_SET_FOG))
 	{
-		// VR_Fog_Set(client, source.fog_density, source.fog_color, transitionTime);
 		qc::VR_Fog_Set (client, E (source)->fog_density, E (source)->fog_color, transitionTime);
-		// return TRUE;
 		return 1.0f;
 	}
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -148,23 +126,19 @@ void info_fog (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_fog);
-	// if(!MG_WorldGuard()) return;
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
-	// if(!self.fog_density) self.fog_density = 0.05;
 	if (!QI (self->fog_density))
 	{
 		self.set (&qfields::fog_density, 0.0500000007f);
 	}
-	// if(self.fog_color_x > 1.0 || self.fog_color_y > 1.0 || self.fog_color_z > 1.0) //Not in 0..1 range?
+	// Not in 0..1 range?
 	if (((self->fog_color.x > 1.0f) || (self->fog_color.y > 1.0f)) || self->fog_color.z > 1.0f)
 	{
-		// self.fog_color = self.fog_color * (1.0 / 255);
 		self.set (&qfields::fog_color, self->fog_color * 0.00392156886f);
 	}
-	// }
 }
 
 // vr_fog.qc:86
@@ -172,22 +146,17 @@ void MG_trigger_fog_activate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_trigger_fog_activate);
-	// if(self == other.fog_active_fog_trigger) return;
 	if (self == E (G->other)->fog_active_fog_trigger)
 	{
 		return;
 	}
-	// if (other.classname != "player") // Yoder add, 27/09/2020 to fix crash
+	// Yoder add, 27/09/2020 to fix crash
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
-		// return;
 		return;
 	}
-	// other.fog_active_fog_trigger = self;
 	G->other.set (&qfields::fog_active_fog_trigger, self);
-	// VR_Fog_PushFrom(other, self, self.delay);
 	qc::VR_Fog_PushFrom (G->other, self, self->delay);
-	// }
 }
 
 // vr_fog.qc:99
@@ -195,15 +164,10 @@ void MG_trigger_fog_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_trigger_fog_use);
-	// entity oother = other;
 	int oother = G->other.ofs ();
-	// other = activator;
 	G->other = G->activator;
-	// MG_trigger_fog_activate();
 	qc::MG_trigger_fog_activate (self);
-	// other = oother;
 	G->other = Ent (oother);
-	// };
 }
 
 /*QUAKED trigger_fog (0.5 .5 .8) (? ? ?) (? ? ?)
@@ -216,85 +180,63 @@ void trigger_fog (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_fog);
-	// if(!MG_WorldGuard()) return;
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
-	// if(coop || deathmatch)
 	if (G->coop || G->deathmatch)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// if(!self.delay) self.delay = 0.5;
 	if (!QI (self->delay))
 	{
 		self.set (&qfields::delay, 0.5f);
 	}
-	// self.use = MG_trigger_fog_use;
 	self.set (&qfields::use, game::Fn (fnum::MG_trigger_fog_use));
-	// if ( !(self.spawnflags & MG_SPAWNFLAG_NOTOUCH) )
 	if (!QI ((float)((int)self->spawnflags & (int)qk::MG_SPAWNFLAG_NOTOUCH)))
 	{
-		// self.touch = MG_trigger_fog_activate;
 		self.set (&qfields::touch, game::Fn (fnum::MG_trigger_fog_activate));
 	}
-	// InitTrigger ();
 	qc::InitTrigger (self);
-	// }
 }
 
 // vr_fog.qc:128
 float MG_trigger_fog_transition_touch_get_tween (Ent self, Ent pl)
 {
 	const FnFrame frame (fnum::MG_trigger_fog_transition_touch_get_tween);
-	// vector t = pl.origin - (self.origin + self.mins);
 	glm::vec3 t = E (pl)->origin - (self->origin + self->mins);
-	// vector b = self.size;
 	glm::vec3 b = self->size;
-	// float tween = 0;
 	float tween = 0.0f;
-	// if(self.style == 0)
 	switch (qcpp_case (self->style))
 	{
 		case 0:
-        // if(b_x) tween = t_x / b_x;
 			if (b.x != 0.0f)
 			{
 				tween = t.x / b.x;
 			}
-        // else if(self.style == 1)
 			break;
 		case 1:
-        // if(b_y) tween = t_y / b_y;
 			if (b.y != 0.0f)
 			{
 				tween = t.y / b.y;
 			}
-        // else if(self.style == 2)
 			break;
 		case 2:
-        // if(b_z) tween = t_z / b_z;
 			if (b.z != 0.0f)
 			{
 				tween = t.z / b.z;
 			}
-        // if(tween < 0) tween = 0;
 			break;
 	}
 	if (tween < 0.0f)
 	{
 		tween = 0.0f;
 	}
-	// if(tween > 1) tween = 1;
 	if (tween > 1.0f)
 	{
 		tween = 1.0f;
 	}
-	// return tween;
 	return tween;
 }
 
@@ -303,24 +245,16 @@ void MG_trigger_fog_transition_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_trigger_fog_transition_touch);
-	// if(other.classname != "player") return;
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
 		return;
 	}
-	// float tween = MG_trigger_fog_transition_touch_get_tween(other);
 	float tween = qc::MG_trigger_fog_transition_touch_get_tween (self, G->other);
-	// entity fog1 = VR_Fog_InfoEntity(self);
 	int fog1 = qc::VR_Fog_InfoEntity (self, fld::fog_info_entity).ofs ();
-	// entity fog2 = VR_Fog_InfoEntity(self, target);
 	int fog2 = qc::VR_Fog_InfoEntity (self, fld::target).ofs ();
-	// float density = ((1 - tween) * fog1.fog_density) + (tween * fog2.fog_density);
 	float density = ((1.0f - tween) * E (fog1)->fog_density) + (tween * E (fog2)->fog_density);
-	// vector color = ((1 - tween) * fog1.fog_color) + (tween * fog2.fog_color);
 	glm::vec3 color = ((1.0f - tween) * E (fog1)->fog_color) + (tween * E (fog2)->fog_color);
-	// VR_Fog_Set(other, density, color);
 	qc::VR_Fog_Set (G->other, density, color, 0.0f);
-	// }
 }
 
 /*QUAKED trigger_fog_transition (0.5 .5 .8) (? ? ?) (? ? ?)
@@ -334,30 +268,21 @@ void trigger_fog_transition (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_fog_transition);
-	// if(!MG_WorldGuard()) return;
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
-	// if(coop || deathmatch)
 	if (G->coop || G->deathmatch)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// if(self.style < 0 || self.style > 2)
 	if (self->style < 0.0f || self->style > 2.0f)
 	{
-		// objerror("Invalid style for trigger_fog_transition. Needs to be 0, 1 or 2.");
 		bi::objerror (qstr::invalid_style_for_trigger_fog_transition);
 	}
-	// self.touch = MG_trigger_fog_transition_touch;
 	self.set (&qfields::touch, game::Fn (fnum::MG_trigger_fog_transition_touch));
-	// InitTrigger ();
 	qc::InitTrigger (self);
-	// }
 }
 } // namespace qc
 

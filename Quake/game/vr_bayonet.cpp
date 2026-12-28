@@ -39,11 +39,9 @@ void VR_Bayonet_Precache ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Bayonet_Precache);
-	// precache_model("progs/bayonet.mdl");
 	bi::precache_model (qstr::progs_bayonet_mdl);
-	// precache_model("progs/bayonet_mount.mdl"); // (bayomounts: drawn by the client on every gun a bayonet fits)
+	// (bayomounts: drawn by the client on every gun a bayonet fits)
 	bi::precache_model (qstr::progs_bayonet_mount_mdl);
-	// };
 }
 
 /*QUAKED vr_bayonet (0.5 0.5 0.6) (-1 -1 -1) (7 1 1)
@@ -55,43 +53,31 @@ void vr_bayonet (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_bayonet);
-	// setmodel(self, "progs/bayonet.mdl");
 	bi::setmodel (self, qstr::progs_bayonet_mdl);
-	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
 	bi::traceline (self->origin + glm::vec3 (0.0f, 0.0f, 1.0f), self->origin - glm::vec3 (0.0f, 0.0f, 128.0f), 1.0f, self);
-	// setorigin(self, trace_endpos + '0 0 0.5');
 	bi::setorigin (self, G->trace_endpos + glm::vec3 (0.0f, 0.0f, 0.5f));
-	// self.angles = '0 0 90' + self.angles_y * '0 1 0'; // on its side: the blade flat
+	// on its side: the blade flat
 	glm::vec3 v0 = glm::vec3 (0.0f, 0.0f, 90.0f) + (self->angles.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	self.set (&qfields::angles, v0);
-	// setsize(self, '-1 -1 -0.5', '6.5 1 0.5');
 	bi::setsize (self, glm::vec3 (-1.0f, -1.0f, -0.5f), glm::vec3 (6.5f, 1.0f, 0.5f));
-	// self.classname = "vr_bayonet";
 	self.set (&qfields::classname, qstr::vr_bayonet);
-	// self.movetype = MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
-	// self.solid = SOLID_NOT_BUT_TOUCHABLE;
 	self.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
-	// self.flags = self.flags | FL_FORCEGRABBABLE | FL_EASYHANDTOUCH;
 	self.set (&qfields::flags,
 	          (float)((int)(float)((int)self->flags | (int)qk::FL_FORCEGRABBABLE) | (int)qk::FL_EASYHANDTOUCH));
-	// self.touch = forcegrabbable_touch; // thrown hard, it hurts what it hits as a thrown prop does
+	// thrown hard, it hurts what it hits as a thrown prop does
 	self.set (&qfields::touch, game::Fn (fnum::forcegrabbable_touch));
-	// self.handtouch = SUB_Null;         // nothing to take (VR_Carry_Setup keeps it as carry_use)
+	// nothing to take (VR_Carry_Setup keeps it as carry_use)
 	self.set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
-	// self.throwhit = QVR_THROWHIT_HIT;
 	self.set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
-	// self.owner = world;
 	self.set (&qfields::owner, G->world);
-	// SetThrownWeaponDealDamage(self, FALSE);
 	// wpnany (his VR note vrtesthall_2026-12-03_01-24-15: "a very basic makeshift dagger that deals lower damage"): a
 	// thrown bayonet hurts as a thrown prop (VR_Carry_Throw, VR_Thrown_Damage: its props.txt throw_dmg, below the
 	// dagger's), point first and sticking as the dagger (the engine's point from its attachment kind: vr_axestick.cpp
 	// looseBlade)
 	qc::SetThrownWeaponDealDamage (self, 1.0f);
-	// SetThrownWeaponDisappearOnHit(self, FALSE);
 	qc::SetThrownWeaponDisappearOnHit (self, 0.0f);
-	// VR_Carry_Setup(self); // carried, nudged, thrown; a rigid body (vr_rigid 1)
+	// carried, nudged, thrown; a rigid body (vr_rigid 1)
 	qc::VR_Carry_Setup (self);
 	// sysbayonet (B Embed 9/12): its own record (.weaponinst, a weapon record of no weapon): its id keys its blood (the
 	// client's masks) and holds its heat (wi_heat); fitted on a gun it is kept there (.wi_attach_inst, vr_attach.cpp) and
@@ -100,7 +86,6 @@ void vr_bayonet (Ent self)
 	{
 		self.set (&qfields::weaponinst, qc::WeaponInst_New (0.0f));
 	}
-	// };
 }
 } // namespace qc
 

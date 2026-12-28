@@ -155,11 +155,8 @@ static void cu_old_thrash1_act (Ent)
 	QCPP_VM ();
 	// void() cu_old_thrash1 =[ $shake1,  cu_old_thrash2 ] {lightstyle(0, "m");
 	bi::lightstyle (0.0f, qstr::m);
-	// sound (self, cu_CHAN_VOICE, "boss2/death.wav", 1, cu_ATTN_NONE);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::boss2_death_wav, 1.0f, qk::ATTN_NONE);
-	// cu_screenshake_oneshot(0.2, 0.8, 0.8, 1.5);
 	qc::cu_screenshake_oneshot (0.200000003f, 0.800000012f, 0.800000012f, 1.5f);
-	// }
 }
 
 // copper/cu_m_oldone.qc:96
@@ -168,33 +165,22 @@ static void cu_old_thrash18_act (Ent self)
 	QCPP_VM ();
 	// void() cu_old_thrash18 =[ $shake18, cu_old_thrash19 ] {lightstyle(0, "j");
 	bi::lightstyle (0.0f, qstr::j);
-	// sound (self, cu_CHAN_VOICE, "misc/null.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
-	// if (!(self.spawnflags & 1) && self.health <= 0)
 	if (!(float)((int)self->spawnflags & (int)1.0f) && (self->health <= 0.0f))
 	{
-		// if (self.cu_strength > 0)
 		if (self->cu_strength > 0.0f)
 		{
-			// self.cu_strength -= 1;
 			self.set (&qfields::cu_strength, self->cu_strength - 1.0f);
-			// self.think = cu_old_thrash1;
 			self.set (&qfields::think, game::Fn (fnum::cu_old_thrash1));
 		}
-		// return;
 		return;
 	}
-	// if (self.cu_strength > 0)
 	if (self->cu_strength > 0.0f)
 	{
-		// lightstyle(0, "m");
 		bi::lightstyle (0.0f, qstr::m);
-		// self.think = cu_old_idle1;
 		self.set (&qfields::think, game::Fn (fnum::cu_old_idle1));
-		// return;
 		return;
 	}
-	// }
 }
 
 // copper/cu_m_oldone.qc:126
@@ -202,40 +188,27 @@ void cu_shub_set_viewpoints (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_set_viewpoints);
-	// cu_intermission_exittime = time + cu_A_SHITLOAD; // no exit yet
+	// no exit yet
 	G->cu_intermission_exittime = G->time + qk::cu_A_SHITLOAD;
-	// cu_intermission = 1;
 	G->cu_intermission = 1.0f;
-	// cu_pos = find (world, classname, "info_intermission");
 	int cu_pos = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
-	// if (!cu_pos)
 	if (!cu_pos)
 	{
-		// cu_pos = find (world, classname, "info_player_start");
 		cu_pos = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
 	}
-	// if (!cu_pos)
 	if (!cu_pos)
 	{
-		// error ("no info_intermission");
 		bi::error (qstr::no_info_intermission);
 	}
-	// self.cu_buddy = cu_pos;
 	self.set (&qfields::cu_buddy, Ent (cu_pos));
-	// cu_pl = find (world, classname, "misc_teleporttrain");
 	int cu_pl = bi::find (G->world, fld::classname, qstr::misc_teleporttrain).ofs ();
-	// if (cu_pl) remove (cu_pl);
 	if (cu_pl)
 	{
 		bi::remove (Ent (cu_pl));
 	}
-	// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 	qc::WriteByte (to::everyone (), qk::SVC_FINALE);
-	// WriteString (cu_MSG_ALL, cu_string_null);
 	qc::WriteString (to::everyone (), G->cu_string_null);
-	// cu_move_players_to_intermission();
 	qc::cu_move_players_to_intermission ();
-	// }
 }
 
 // copper/cu_m_oldone.qc:149
@@ -243,26 +216,19 @@ void cu_shub_dudecycle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_dudecycle);
-	// self.frame += 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
-	// if (cu_skill > 2)
 	if (G->cu_skill > 2.0f)
 	{
-		// if (self.frame > 28) self.frame = 17;
 		if (self->frame > 28.0f)
 		{
 			self.set (&qfields::frame, 17.0f);
 		}
-		// else
-		// if (self.frame > 16) self.frame = 12;
 	}
 	else if (self->frame > 16.0f)
 	{
 		self.set (&qfields::frame, 12.0f);
 	}
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// }
 }
 
 // copper/cu_m_oldone.qc:163
@@ -270,17 +236,11 @@ void cu_shub_finale_1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_finale_1);
-	// cu_shub_set_viewpoints();
 	qc::cu_shub_set_viewpoints (self);
-	// cu_timer = spawn();
 	int cu_timer = bi::spawn ().ofs ();
-	// cu_timer.nextthink = time + 1;
 	Ent (cu_timer).set (&qfields::nextthink, G->time + 1.0f);
-	// cu_timer.think = cu_shub_finale_2;
 	Ent (cu_timer).set (&qfields::think, game::Fn (fnum::cu_shub_finale_2));
-	// cu_timer.enemy = self;
 	Ent (cu_timer).set (&qfields::enemy, self);
-	// }
 }
 
 // copper/cu_m_oldone.qc:176
@@ -288,27 +248,16 @@ void cu_shub_finale_2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_finale_2);
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// cu_o = self.origin + 100 * v_forward;
 	glm::vec3 cu_o = self->origin + (100.0f * G->v_forward);
-	// WriteByte (cu_MSG_BROADCAST, cu_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte (cu_MSG_BROADCAST, cu_TE_TELEPORT);
 	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
-	// WriteCoord (cu_MSG_BROADCAST, cu_o_x);
 	qc::WriteCoord (to::everyoneLossy (), cu_o.x);
-	// WriteCoord (cu_MSG_BROADCAST, cu_o_y);
 	qc::WriteCoord (to::everyoneLossy (), cu_o.y);
-	// WriteCoord (cu_MSG_BROADCAST, cu_o_z);
 	qc::WriteCoord (to::everyoneLossy (), cu_o.z);
-	// sound (self.enemy, cu_CHAN_VOICE, "misc/r_tele1.wav", 1, cu_ATTN_NORM);
 	qc::sound (self->enemy, qk::CHAN_VOICE, qstr::misc_r_tele1_wav, 1.0f, qk::ATTN_NORM);
-	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
-	// self.think = cu_shub_finale_3;
 	self.set (&qfields::think, game::Fn (fnum::cu_shub_finale_3));
-	// }
 }
 
 // copper/cu_m_oldone.qc:196
@@ -316,11 +265,8 @@ void cu_shub_finale_3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_finale_3);
-	// self.enemy.cu_strength = 2;
 	self->enemy.set (&qfields::cu_strength, 2.0f);
-	// self.enemy.think = cu_old_thrash1;
 	self->enemy.set (&qfields::think, game::Fn (fnum::cu_old_thrash1));
-	// }
 }
 
 // copper/cu_m_oldone.qc:203
@@ -328,138 +274,88 @@ void cu_shub_finale_4 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_finale_4);
-	// sound (self, cu_CHAN_VOICE, "boss2/pop2.wav", 1, cu_ATTN_NONE);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::boss2_pop2_wav, 1.0f, qk::ATTN_NONE);
-	// cu_org = self.origin;
 	glm::vec3 cu_org = E (G->self)->origin;
-	// for (z = 16; z <= 144; z += 96)
 	float z = 16.0f;
 	while (frame.turn () && (z <= 144.0f))
 	{
-		// for (x = -64; x <= 64; x += 32)
 		float x = -64.0f;
 		while (frame.turn () && (x <= 64.0f))
 		{
-			// for (y = -64; y <= 64; y += 32)
 			float y = -64.0f;
 			while (frame.turn () && (y <= 64.0f))
 			{
-				// self.origin_x = cu_org_x + x;
 				QSETF (G->self, fld::origin_x, 826880, cu_org.x + x);
-				// self.origin_y = cu_org_y + y;
 				QSETF (G->self, fld::origin_y, 826883, cu_org.y + y);
-				// self.origin_z = cu_org_z + z;
 				QSETF (G->self, fld::origin_z, 826886, cu_org.z + z);
-				// cu_r = random();
 				float cu_r = qbi::random ();
-				// if (cu_r < 0.3)
 				if (cu_r < 0.300000012f)
 				{
-					// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
 					qc::cu_ThrowGib (game::self (),
 					                 qstr::progs_gib1_mdl,
 					                 qc::cu_GibVelocityForHealth (-150.0f - (qbi::random () * 180.0f)));
-					// else if (cu_r < 0.6)
 				}
 				else if (cu_r < 0.600000024f)
 				{
-					// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
 					qc::cu_ThrowGib (game::self (),
 					                 qstr::progs_gib2_mdl,
 					                 qc::cu_GibVelocityForHealth (-150.0f - (qbi::random () * 180.0f)));
-					// else
-					// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(-150 - random() * 180));
 				}
 				else
 				{
 					qc::cu_ThrowGib (game::self (),
 					                 qstr::progs_gib3_mdl,
 					                 qc::cu_GibVelocityForHealth (-150.0f - (qbi::random () * 180.0f)));
-					// }
 				}
 				y = y + 32.0f;
 			}
-			// }
 			x = x + 32.0f;
 		}
-		// }
 		z = z + 96.0f;
 	}
-	// lightstyle(0, "m");
 	bi::lightstyle (0.0f, qstr::m);
-	// self.origin = cu_org;
 	QSETV3 (G->self, fld::origin_x, 826926, cu_org);
-	// cu_killed_monster();
 	qc::cu_killed_monster ();
-	// cu_activator = self.enemy;
 	G->cu_activator = E (G->self)->enemy;
-	// cu_monster_death_use();
 	qc::cu_monster_death_use ();
-	// if (!(self.spawnflags & 1))
 	if (!QI ((float)((int)E (G->self)->spawnflags & (int)1.0f)))
 	{
-		// if (self.health >= 0)
 		if (E (G->self)->health >= 0.0f)
 		{
-			// cu_shub_set_viewpoints();
 			qc::cu_shub_set_viewpoints (game::self ());
 		}
-		// makevectors(self.angles);
 		bi::makevectors (E (G->self)->angles);
-		// cu_n = spawn();
 		int cu_n = bi::spawn ().ofs ();
-		// setmodel (cu_n, "progs/player.mdl");
 		bi::setmodel (Ent (cu_n), qstr::progs_player_mdl);
-		// cu_n.angles = self.angles;
 		Ent (cu_n).set (&qfields::angles, E (G->self)->angles);
-		// setorigin (cu_n, self.origin + v_forward * 128);
 		bi::setorigin (Ent (cu_n), E (G->self)->origin + (G->v_forward * 128.0f));
-		// if (cu_skill > 2) // axe on nightmare because you are very badass
+		// axe on nightmare because you are very badass
 		if (G->cu_skill > 2.0f)
 		{
-			// cu_n.angles_y -= 35;
 			QSETF (cu_n, fld::angles_y, 826958, E (cu_n)->angles.y - 35.0f);
-			// cu_n.frame = 17 + floor(random() * 9.9);
 			Ent (cu_n).set (&qfields::frame, 17.0f + qbi::floor (qbi::random () * 9.89999962f));
-			// else
-			// cu_n.angles_y += 25;
 		}
 		else
 		{
 			QSETF (cu_n, fld::angles_y, 826969, E (cu_n)->angles.y + 25.0f);
-			// cu_n.frame = 12 + floor(random() * 2.9);
 			Ent (cu_n).set (&qfields::frame, 12.0f + qbi::floor (qbi::random () * 2.9000001f));
-			// cu_n.think = cu_shub_dudecycle;
 		}
 		Ent (cu_n).set (&qfields::think, game::Fn (fnum::cu_shub_dudecycle));
-		// cu_n.nextthink = time + 0.1;
 		Ent (cu_n).set (&qfields::nextthink, G->time + 0.100000001f);
-		// cu_shub_gibnearby();
 		qc::cu_shub_gibnearby ();
-		// cu_Cheat_Genocide();
 		qc::cu_Cheat_Genocide ();
-		// cu_nextmap = self.map;
 		G->cu_nextmap = E (G->self)->map;
-		// cu_intermission_exittime = time + 3;
 		G->cu_intermission_exittime = G->time + 3.0f;
-		// cu_intermission = 2;
 		G->cu_intermission = 2.0f;
-		// serverflags = 0; // clear all the runes and stuff
+		// clear all the runes and stuff
 		G->serverflags = 0.0f;
-		// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 		qc::WriteByte (to::everyone (), qk::SVC_FINALE);
-		// WriteString (cu_MSG_ALL, self.noise4);
 		qc::WriteString (to::everyone (), game::Str (QI (E (G->self)->noise4.bits ())));
-		// WriteByte (cu_MSG_ALL, cu_SVC_CDTRACK);
 		qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
-		// WriteByte (cu_MSG_ALL, 2);
 		qc::WriteByte (to::everyone (), 2.0f);
-		// WriteByte (cu_MSG_ALL, 2);
 		qc::WriteByte (to::everyone (), 2.0f);
 	}
-	// remove (self);
 	bi::remove (G->self);
-	// }
 }
 
 // copper/cu_m_oldone.qc:334
@@ -467,11 +363,8 @@ void cu_shub_axefinale_1 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_axefinale_1);
-	// cu_shub_set_viewpoints();
 	qc::cu_shub_set_viewpoints (game::self ());
-	// cu_shub_finale_4();
 	qc::cu_shub_finale_4 ();
-	// }
 }
 
 // copper/cu_m_oldone.qc:344
@@ -479,36 +372,24 @@ void cu_shub_gibnearby ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_gibnearby);
-	// cu_head = findradius(self.origin, 272);
 	// (Copper's own walk of the shared chain: one that blows up in it cuts the rest off, as in Copper)
 	SharedChain inRange (E (G->self)->origin, 272.0f);
 	int cu_head = inRange.next ();
-	// while (cu_head)
 	while (frame.turn () && cu_head)
 	{
-		// if (cu_head.flags & cu_FL_MONSTER)
 		if ((float)((int)E (cu_head)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
-			// cu_monster_kill(cu_head);
 			qc::cu_monster_kill (Ent (cu_head));
 		}
-		// cu_head = cu_head.chain;
 		cu_head = inRange.next ();
 	}
-	// }
-	// cu_head = cu_findradiusplus(self.origin, 272, model, "progs/backpack.mdl");
 	SharedChain packs (qc::cu_findradiusplus (E (G->self)->origin, 272.0f, fld::model, qstr::progs_backpack_mdl));
 	cu_head = packs.next ();
-	// while (cu_head)
 	while (frame.turn () && cu_head)
 	{
-		// remove(cu_head);
 		bi::remove (Ent (cu_head));
-		// cu_head = cu_head.chain;
 		cu_head = packs.next ();
 	}
-	// }
-	// }
 }
 
 // copper/cu_m_oldone.qc:366
@@ -516,19 +397,13 @@ void cu_shub_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_die);
-	// self.deadflag = cu_DEAD_DYING;
 	game::self ().set (&qfields::deadflag, qk::DEAD_DYING);
-	// if (self.spawnflags & 1)
 	if ((float)((int)E (G->self)->spawnflags & (int)1.0f) != 0.0f)
 	{
-		// cu_shub_finale_4();
 		qc::cu_shub_finale_4 ();
-		// }
 		return;
 	}
-	// cu_shub_finale_1();
 	qc::cu_shub_finale_1 (game::self ());
-	// }
 }
 
 // copper/cu_m_oldone.qc:377
@@ -537,13 +412,9 @@ void cu_shub_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_shub_use);
 	const Ent self = game::self ();
-	// self.cu_strength -= 1;
 	self.set (&qfields::cu_strength, self->cu_strength - 1.0f);
-	// self.enemy = cu_activator;
 	self.set (&qfields::enemy, G->cu_activator);
-	// cu_old_thrash1();
 	game::playFrame (game::Fn (fnum::cu_old_thrash1));
-	// }
 }
 
 // copper/cu_m_oldone.qc:384
@@ -551,24 +422,19 @@ void cu_shub_pain (Ent, float cu_damage)
 {
 	const FnFrame frame (fnum::cu_shub_pain);
 	const Ent self = game::self ();
-	// if (self.deadflag) return;
 	if (self->deadflag != 0.0f)
 	{
 		return;
 	}
-	// if (cu_damage >= 10000)
 	if (cu_damage >= 10000.0f)
 	{
-		// cu_shub_use();
 		qc::cu_shub_use ();
 	}
-	// if (self.health > 0)
 	if (self->health > 0.0f)
 	{
-		// self.health = 49999; // stay dead
+		// stay dead
 		self.set (&qfields::health, 49999.0f);
 	}
-	// }
 }
 
 /*cu:QUAKED monster_oldone (1 0 0) (-128 -128 -24) (128 128 256) NO_EXIT
@@ -591,88 +457,56 @@ void cu_monster_oldone (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_oldone);
-	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
-	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// cu_precache_model2_safe ("progs/oldone.mdl");
 	qc::cu_precache_model2_safe (self, qstr::progs_oldone_mdl);
-	// cu_precache_sound2_safe ("boss2/death.wav");
 	qc::cu_precache_sound2_safe (qstr::boss2_death_wav);
-	// cu_precache_sound2_safe ("boss2/idle.wav");
 	qc::cu_precache_sound2_safe (qstr::boss2_idle_wav);
-	// cu_precache_sound2_safe ("boss2/sight.wav");
 	qc::cu_precache_sound2_safe (qstr::boss2_sight_wav);
-	// cu_precache_sound2_safe ("boss2/pop2.wav");
 	qc::cu_precache_sound2_safe (qstr::boss2_pop2_wav);
-	// cu_precache_sound_safe ("misc/null.wav");
 	qc::cu_precache_sound_safe (qstr::misc_null_wav);
-	// self.solid = cu_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.cu_type = "boss";
 	self.set (&qfields::cu_type, qstr::boss);
-	// setmodel (self, "progs/oldone.mdl");
 	bi::setmodel (self, qstr::progs_oldone_mdl);
-	// setsize (self, '-128 -128 -24', '128 128 256');
 	bi::setsize (self, glm::vec3 (-128.0f, -128.0f, -24.0f), glm::vec3 (128.0f, 128.0f, 256.0f));
-	// if (!self.cu_strength)
 	if (!QI (self->cu_strength))
 	{
-		// self.cu_strength = 3;
 		self.set (&qfields::cu_strength, 3.0f);
 	}
-	// if (!self.map)
 	if (QCPP_SNOT (self->map))
 	{
-		// self.map = "start";
 		self.set (&qfields::map, qstr::start);
 	}
-	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (self->deathtype, G->cu_string_null))
 	{
-		// self.deathtype = "became one with Shub-Niggurath";
 		self.set (&qfields::deathtype, qstr::became_one_with_shub_niggurath);
 	}
-	// self.health = 49999;  // kill by telefrag
+	// kill by telefrag
 	self.set (&qfields::health, 49999.0f);
-	// self.think = cu_old_idle1;
 	self.set (&qfields::think, game::Fn (fnum::cu_old_idle1));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.takedamage = cu_DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
-	// self.cu_th_pain = cu_shub_pain;
 	self.set (&qfields::cu_th_pain, game::Fn (fnum::cu_shub_pain));
-	// self.cu_th_die = cu_shub_die;
 	self.set (&qfields::cu_th_die, game::Fn (fnum::cu_shub_die));
-	// self.use = cu_shub_use;
 	self.set (&qfields::use, game::Fn (fnum::cu_shub_use));
-	// if (self.message != cu_string_null)
 	if (QI (QCPP_SNE (self->message, G->cu_string_null)))
 	{
-		// self.noise4 = self.message;
 		self.set (&qfields::noise4, self->message);
-		// self.message = cu_string_null;
 		self.set (&qfields::message, G->cu_string_null);
-		// else
 		// self.noise4 = "Congratulations, and well done! You have\nbeaten the hideous Shub-Niggurath and\nher hundreds of ugly changelings and\nmonsters. You have proven
 	}
 	else
 	{
 		self.set (&qfields::noise4, qstr::congratulations_and_well_done_you_have);
-		// total_monsters = total_monsters + 1;
 	}
 	G->total_monsters = G->total_monsters + 1.0f;
-	// }
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

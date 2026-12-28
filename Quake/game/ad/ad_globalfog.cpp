@@ -62,254 +62,188 @@ void ad_lftos (Ent ad_str_player, float ad_str_num, float ad_topbit, float ad_bo
 	const FnFrame frame (fnum::ad_lftos);
 	[[maybe_unused]] float ad_str_remain;
 	float ad_str_result;
-	// ad_str_counter = ad_topbit;  // Upper number length
+	// Upper number length
 	float ad_str_counter = ad_topbit;
-	// ad_str_pow = ad_mathlib_powbit(ad_topbit,10);// Setup initial base 10 power for checking
+	// Setup initial base 10 power for checking
 	float ad_str_pow = qc::ad_mathlib_powbit (ad_topbit, 10.0f);
-	// ad_str_remain = ad_FALSE;   // Decimal point been done yet
+	// Decimal point been done yet
 	ad_str_remain = 0.0f;
-	// ad_str_first = ad_FALSE;   // First non-zero digit printed
+	// First non-zero digit printed
 	float ad_str_first = 0.0f;
-	// if (ad_str_num < 0) {
 	if (ad_str_num < 0.0f)
 	{
-		// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, "-");
 		if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_STUFFCMD) != 0.0f)
 		{
 			qc::stuffcmd (ad_str_player, qstr::dash);
-			// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, "-");
 		}
 		else if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_SPRINT) != 0.0f)
 		{
 			qc::sprint (ad_str_player, qstr::dash);
-			// else if (ad_buffer & ad_BUFFER_DPRINT) dprint("-");
 		}
 		else if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_DPRINT) != 0.0f)
 		{
 			bi::dprint (qstr::dash);
 		}
-		// ad_str_num = fabs(ad_str_num);
 	}
 	ad_str_num = qbi::fabs (ad_str_num);
-	// if (ad_str_num > ad_str_pow)
 	if (ad_str_num > ad_str_pow)
 	{
-		// ad_str_num = ad_str_num - (floor(ad_str_num / ad_str_pow) * ad_str_pow);
 		ad_str_num = ad_str_num - (qbi::floor (ad_str_num / ad_str_pow) * ad_str_pow);
 	}
-	// while(ad_str_counter > 0) {
 	while (frame.turn () && (ad_str_counter > 0.0f))
 	{
-		// ad_str_pow = ad_str_pow / 10;
 		ad_str_pow = ad_str_pow / 10.0f;
-		// ad_str_result = floor((ad_str_num / ad_str_pow)+0.01);
 		ad_str_result = qbi::floor ((ad_str_num / ad_str_pow) + 0.00999999978f);
-		// if (ad_str_result > 9) ad_str_result = 9;
 		if (ad_str_result > 9.0f)
 		{
 			ad_str_result = 9.0f;
 		}
-		// if (ad_str_result < 1) ad_str_result = 0;
 		if (ad_str_result < 1.0f)
 		{
 			ad_str_result = 0.0f;
 		}
-		// if (ad_str_counter > 1 && ad_str_result == 0 && ad_str_first == ad_FALSE) {
 		if ((ad_str_counter > 1.0f) && (ad_str_result == 0.0f) && (ad_str_first == 0.0f))
 		{
-			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, " ");
 			if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_STUFFCMD) != 0.0f)
 			{
 				qc::stuffcmd (ad_str_player, qstr::space);
-				// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, " ");
 			}
 			else if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_SPRINT) != 0.0f)
 			{
 				qc::sprint (ad_str_player, qstr::space);
-				// else if (ad_buffer & ad_BUFFER_DPRINT) dprint(" ");
 			}
 			else if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_DPRINT) != 0.0f)
 			{
 				bi::dprint (qstr::space);
 			}
-			// else if (ad_str_result > 0 || ad_str_first) {
 		}
 		else if ((ad_str_result > 0.0f) || ad_str_first)
 		{
-			// ad_str_first = ad_TRUE;
 			ad_str_first = 1.0f;
-			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, ftos(ad_str_result));
 			if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_STUFFCMD) != 0.0f)
 			{
 				qc::stuffcmd (ad_str_player, game::Str (QI (bi::ftos (ad_str_result).bits ())));
-				// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_SPRINT) != 0.0f)
 			{
 				qc::sprint (ad_str_player, game::Str (QI (bi::ftos (ad_str_result).bits ())));
-				// else if (ad_buffer & ad_BUFFER_DPRINT) dprint(ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_DPRINT) != 0.0f)
 			{
 				game::dprint (ad_str_result);
 			}
-			// ad_str_num = ad_str_num - (ad_str_result * ad_str_pow);
 		}
 		ad_str_num = ad_str_num - (ad_str_result * ad_str_pow);
-		// ad_str_counter = ad_str_counter - 1;
 		ad_str_counter = ad_str_counter - 1.0f;
 	}
-	// }
-	// if (ad_botbit <= 0) {
 	if (ad_botbit <= 0.0f)
 	{
-		// if (!ad_str_first) {
 		if (!QI (ad_str_first))
 		{
-			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, "0");
 			if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_STUFFCMD) != 0.0f)
 			{
 				qc::stuffcmd (ad_str_player, qstr::n0);
-				// return;
 				return;
 			}
-			// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, "0");
 			if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_SPRINT) != 0.0f)
 			{
 				qc::sprint (ad_str_player, qstr::n0);
-				// return;
 				return;
 			}
-			// else if (ad_buffer & ad_BUFFER_DPRINT) dprint("0");
 			if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_DPRINT) != 0.0f)
 			{
 				bi::dprint (qstr::n0);
 			}
-			// return;
 		}
 		return;
 	}
-	// if (ad_str_counter < 1) {
 	if (ad_str_counter < 1.0f)
 	{
-		// if (!ad_str_first) {
 		if (!QI (ad_str_first))
 		{
-			// ad_str_first = ad_TRUE;
 			ad_str_first = 1.0f;
-			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, "0.");
 			if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_STUFFCMD) != 0.0f)
 			{
 				qc::stuffcmd (ad_str_player, qstr::n0_2);
-				// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, "0.");
 			}
 			else if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_SPRINT) != 0.0f)
 			{
 				qc::sprint (ad_str_player, qstr::n0_2);
-				// else if (ad_buffer & ad_BUFFER_DPRINT) dprint("0.");
 			}
 			else if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_DPRINT) != 0.0f)
 			{
 				bi::dprint (qstr::n0_2);
 			}
-			// else {
-			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, ".");
 		}
 		else if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_STUFFCMD) != 0.0f)
 		{
 			qc::stuffcmd (ad_str_player, qstr::dot);
-			// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, ".");
 		}
 		else if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_SPRINT) != 0.0f)
 		{
 			qc::sprint (ad_str_player, qstr::dot);
-			// else if (ad_buffer & ad_BUFFER_DPRINT) dprint(".");
 		}
 		else if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_DPRINT) != 0.0f)
 		{
 			bi::dprint (qstr::dot);
 		}
-		// if (ad_botbit <1) ad_botbit=1;
 		if (ad_botbit < 1.0f)
 		{
 			ad_botbit = 1.0f;
 		}
-		// ad_str_counter = ad_botbit;
 		ad_str_counter = ad_botbit;
-		// while (ad_botbit > 0) {
 		while (frame.turn () && (ad_botbit > 0.0f))
 		{
-			// ad_str_num = ad_str_num * 10;
 			ad_str_num = ad_str_num * 10.0f;
-			// ad_botbit = ad_botbit -1;
 			ad_botbit = ad_botbit + -1.0f;
 		}
-		// }
-		// ad_str_pow = ad_mathlib_powbit(ad_str_counter,10);
 		ad_str_pow = qc::ad_mathlib_powbit (ad_str_counter, 10.0f);
 	}
-	// while(ad_str_counter > 0) {
 	while (frame.turn () && (ad_str_counter > 0.0f))
 	{
-		// ad_str_pow = ad_str_pow / 10;
 		ad_str_pow = ad_str_pow / 10.0f;
-		// ad_str_result = floor((ad_str_num / ad_str_pow)+0.01);
 		ad_str_result = qbi::floor ((ad_str_num / ad_str_pow) + 0.00999999978f);
-		// if (ad_str_result > 9) ad_str_result = 9;
 		if (ad_str_result > 9.0f)
 		{
 			ad_str_result = 9.0f;
 		}
-		// if (ad_str_result < 1) ad_str_result = 0;
 		if (ad_str_result < 1.0f)
 		{
 			ad_str_result = 0.0f;
 		}
-		// if (ad_str_result > 0 || ad_str_first) {
 		if ((ad_str_result > 0.0f) || ad_str_first)
 		{
-			// ad_str_first = ad_TRUE;
 			ad_str_first = 1.0f;
-			// if (ad_buffer & ad_BUFFER_STUFFCMD) stuffcmd(ad_str_player, ftos(ad_str_result));
 			if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_STUFFCMD) != 0.0f)
 			{
 				qc::stuffcmd (ad_str_player, game::Str (QI (bi::ftos (ad_str_result).bits ())));
-				// else if (ad_buffer & ad_BUFFER_SPRINT) sprint(ad_str_player, ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_SPRINT) != 0.0f)
 			{
 				qc::sprint (ad_str_player, game::Str (QI (bi::ftos (ad_str_result).bits ())));
-				// else if (ad_buffer & ad_BUFFER_DPRINT) dprint(ftos(ad_str_result));
 			}
 			else if ((float)((int)ad_buffer & (int)qk::ad_BUFFER_DPRINT) != 0.0f)
 			{
 				game::dprint (ad_str_result);
 			}
-			// ad_str_num = ad_str_num - (ad_str_result * ad_str_pow);
 		}
 		ad_str_num = ad_str_num - (ad_str_result * ad_str_pow);
-		// ad_str_counter = ad_str_counter - 1;
 		ad_str_counter = ad_str_counter - 1.0f;
 	}
-	// }
-	// };
 }
 
 // ad/ad_globalfog.qc:149
 float ad_fog_check_range (float ad_fogrange)
 {
 	const FnFrame frame (fnum::ad_fog_check_range);
-	// if (ad_fogrange < 0.01) return 0.01;
 	if (ad_fogrange < 0.00999999978f)
 	{
 		return 0.00999999978f;
 	}
-	// if (ad_fogrange > 1) return 1;
 	if (ad_fogrange > 1.0f)
 	{
 		return 1.0f;
 	}
-	// return fabs(ad_fogrange);
 	return qbi::fabs (ad_fogrange);
 }
 
@@ -318,43 +252,28 @@ void ad_change_fog (Ent ad_client)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_change_fog);
-	// if (!ad_fog_control) return;
 	if (!G->ad_fog_control)
 	{
 		return;
 	}
-	// if (VR_AD_Fog(ad_client, ad_fog_control.ad_fog_currden, ad_fog_control.ad_fog_currcol)) return;
 	if (qc::VR_AD_Fog (ad_client, E (G->ad_fog_control)->ad_fog_currden, E (G->ad_fog_control)->ad_fog_currcol) != 0.0f)
 	{
 		return;
 	}
-	// stuffcmd(ad_client, "\n\n\nfog ");
 	qc::stuffcmd (ad_client, qstr::nl_nl_nl_fog);
-	// ad_lftos(ad_client, ad_fog_control.ad_fog_currden, 2,3, ad_BUFFER_STUFFCMD);
 	qc::ad_lftos (ad_client, E (G->ad_fog_control)->ad_fog_currden, 2.0f, 3.0f, qk::ad_BUFFER_STUFFCMD);
-	// stuffcmd(ad_client, " ");
 	qc::stuffcmd (ad_client, qstr::space);
-	// ad_lftos(ad_client, ad_fog_control.ad_fog_currcol_x, 1,3, ad_BUFFER_STUFFCMD);
 	qc::ad_lftos (ad_client, E (G->ad_fog_control)->ad_fog_currcol.x, 1.0f, 3.0f, qk::ad_BUFFER_STUFFCMD);
-	// stuffcmd(ad_client, " ");
 	qc::stuffcmd (ad_client, qstr::space);
-	// ad_lftos(ad_client, ad_fog_control.ad_fog_currcol_y, 1,3, ad_BUFFER_STUFFCMD);
 	qc::ad_lftos (ad_client, E (G->ad_fog_control)->ad_fog_currcol.y, 1.0f, 3.0f, qk::ad_BUFFER_STUFFCMD);
-	// stuffcmd(ad_client, " ");
 	qc::stuffcmd (ad_client, qstr::space);
-	// ad_lftos(ad_client, ad_fog_control.ad_fog_currcol_z, 1,3, ad_BUFFER_STUFFCMD);
 	qc::ad_lftos (ad_client, E (G->ad_fog_control)->ad_fog_currcol.z, 1.0f, 3.0f, qk::ad_BUFFER_STUFFCMD);
-	// if (ad_ext_dpfog) {
 	if (G->ad_ext_dpfog != 0.0f)
 	{
-		// stuffcmd(ad_client, " ");
 		qc::stuffcmd (ad_client, qstr::space);
-		// stuffcmd(ad_client, ad_fog_control.ad_fog_dpextra);
 		qc::stuffcmd (ad_client, game::Str (QI (E (G->ad_fog_control)->ad_fog_dpextra.bits ())));
 	}
-	// stuffcmd(ad_client, "\n");
 	qc::stuffcmd (ad_client, qstr::nl);
-	// };
 }
 
 // ad/ad_globalfog.qc:194
@@ -362,22 +281,15 @@ void ad_fog_controller_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fog_controller_think);
-	// if (self.state == ad_STATE_SETUP) {
 	if (self->state == qk::ad_STATE_SETUP)
 	{
 		// if (self.ad_fog_difftime <= ad_FADEFOG_TIME) {
 		if (self->ad_fog_difftime <= 0.0500000007f)
 		{
-			// self.state = ad_STATE_OFF;
 			self.set (&qfields::state, qk::ad_STATE_OFF);
-			// self.ad_fog_currden = self.ad_fog_targden;
 			self.set (&qfields::ad_fog_currden, self->ad_fog_targden);
-			// self.ad_fog_currcol = self.ad_fog_targcol;
 			self.set (&qfields::ad_fog_currcol, self->ad_fog_targcol);
-			// ad_change_fog(self.owner);
 			qc::ad_change_fog (self->owner);
-			// else {
-			// self.state = ad_STATE_ON;
 		}
 		else
 		{
@@ -386,68 +298,45 @@ void ad_fog_controller_think (Ent self)
 			self.set (&qfields::ad_fog_steptime, self->ad_fog_difftime / 0.0500000007f);
 			// self.ad_fog_difftime = self.ad_fog_steptime * ad_FADEFOG_TIME;
 			self.set (&qfields::ad_fog_difftime, self->ad_fog_steptime * 0.0500000007f);
-			// self.ad_fog_diffden = self.ad_fog_targden - self.ad_fog_currden;
 			self.set (&qfields::ad_fog_diffden, self->ad_fog_targden - self->ad_fog_currden);
-			// self.ad_fog_diffcol = self.ad_fog_targcol - self.ad_fog_currcol;
 			self.set (&qfields::ad_fog_diffcol, self->ad_fog_targcol - self->ad_fog_currcol);
-			// self.ad_fog_diffden = self.ad_fog_diffden / self.ad_fog_steptime;
 			self.set (&qfields::ad_fog_diffden, self->ad_fog_diffden / self->ad_fog_steptime);
-			// self.ad_fog_diffcol_x = self.ad_fog_diffcol_x / self.ad_fog_steptime;
 			QSETF (self, fld::ad_fog_diffcol, 448083, self->ad_fog_diffcol.x / self->ad_fog_steptime);
-			// self.ad_fog_diffcol_y = self.ad_fog_diffcol_y / self.ad_fog_steptime;
 			QSETF (self, fld::ad_fog_diffcol_y, 448088, self->ad_fog_diffcol.y / self->ad_fog_steptime);
-			// self.ad_fog_diffcol_z = self.ad_fog_diffcol_z / self.ad_fog_steptime;
 			QSETF (self, fld::ad_fog_diffcol_z, 448093, self->ad_fog_diffcol.z / self->ad_fog_steptime);
-			// else if (self.ad_fog_steptime < 0 && self.state != ad_STATE_OFF) {
 		}
 	}
 	else
 	{
 		if ((self->ad_fog_steptime < 0.0f) && (self->state != qk::ad_STATE_OFF))
 		{
-			// self.state = ad_STATE_OFF;
 			self.set (&qfields::state, qk::ad_STATE_OFF);
-			// self.ad_fog_currden = self.ad_fog_targden;
 			self.set (&qfields::ad_fog_currden, self->ad_fog_targden);
-			// self.ad_fog_currcol = self.ad_fog_targcol;
 			self.set (&qfields::ad_fog_currcol, self->ad_fog_targcol);
-			// if (self.ad_fog_currden < 0) self.ad_fog_currden = 0;
 			if (self->ad_fog_currden < 0.0f)
 			{
 				self.set (&qfields::ad_fog_currden, 0.0f);
 			}
-			// if (self.ad_fog_currden > 99) self.ad_fog_currden = 99;
 			if (self->ad_fog_currden > 99.0f)
 			{
 				self.set (&qfields::ad_fog_currden, 99.0f);
 			}
-			// self.ad_fog_currcol_x = ad_fog_check_range(self.ad_fog_currcol_x);
 			QSETF (self, fld::ad_fog_currcol, 448123, qc::ad_fog_check_range (self->ad_fog_currcol.x));
-			// self.ad_fog_currcol_y = ad_fog_check_range(self.ad_fog_currcol_y);
 			QSETF (self, fld::ad_fog_currcol_y, 448127, qc::ad_fog_check_range (self->ad_fog_currcol.y));
-			// self.ad_fog_currcol_z = ad_fog_check_range(self.ad_fog_currcol_z);
 			QSETF (self, fld::ad_fog_currcol_z, 448131, qc::ad_fog_check_range (self->ad_fog_currcol.z));
-			// ad_change_fog(self.owner);
 			qc::ad_change_fog (self->owner);
-			// else if (self.state == ad_STATE_ON) {
 		}
 		else if (self->state == qk::ad_STATE_ON)
 		{
-			// self.ad_fog_steptime = self.ad_fog_steptime - 1;
 			self.set (&qfields::ad_fog_steptime, self->ad_fog_steptime - 1.0f);
-			// self.ad_fog_currden = self.ad_fog_currden + self.ad_fog_diffden;
 			self.set (&qfields::ad_fog_currden, self->ad_fog_currden + self->ad_fog_diffden);
-			// self.ad_fog_currcol = self.ad_fog_currcol + self.ad_fog_diffcol;
 			self.set (&qfields::ad_fog_currcol, self->ad_fog_currcol + self->ad_fog_diffcol);
-			// ad_change_fog(self.owner);
 			qc::ad_change_fog (self->owner);
 		}
-		// self.think = ad_fog_controller_think;
 	}
 	self.set (&qfields::think, game::Fn (fnum::ad_fog_controller_think));
 	// self.nextthink = time + ad_FADEFOG_TIME;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-	// };
 }
 
 // ad/ad_globalfog.qc:277
@@ -455,36 +344,25 @@ void ad_fade_fog (float ad_gf_den, glm::vec3 ad_gf_col, float ad_gf_time)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fade_fog);
-	// if (!ad_fog_control) return;
 	if (!G->ad_fog_control)
 	{
 		return;
 	}
-	// if (ad_gf_den < 0) ad_gf_den = 0;
 	if (ad_gf_den < 0.0f)
 	{
 		ad_gf_den = 0.0f;
 	}
-	// if (ad_gf_den > 99) ad_gf_den = 99;
 	if (ad_gf_den > 99.0f)
 	{
 		ad_gf_den = 99.0f;
 	}
-	// ad_gf_col_x = ad_fog_check_range(ad_gf_col_x);
 	ad_gf_col.x = qc::ad_fog_check_range (ad_gf_col.x);
-	// ad_gf_col_y = ad_fog_check_range(ad_gf_col_y);
 	ad_gf_col.y = qc::ad_fog_check_range (ad_gf_col.y);
-	// ad_gf_col_z = ad_fog_check_range(ad_gf_col_z);
 	ad_gf_col.z = qc::ad_fog_check_range (ad_gf_col.z);
-	// ad_fog_control.ad_fog_targden = ad_gf_den;
 	G->ad_fog_control.set (&qfields::ad_fog_targden, ad_gf_den);
-	// ad_fog_control.ad_fog_targcol = ad_gf_col;
 	G->ad_fog_control.set (&qfields::ad_fog_targcol, ad_gf_col);
-	// ad_fog_control.ad_fog_difftime = ad_gf_time;
 	G->ad_fog_control.set (&qfields::ad_fog_difftime, ad_gf_time);
-	// ad_fog_control.state = ad_STATE_SETUP;
 	G->ad_fog_control.set (&qfields::state, qk::ad_STATE_SETUP);
-	// };
 }
 
 // ad/ad_globalfog.qc:303
@@ -492,95 +370,76 @@ void ad_setup_fog_controller (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_fog_controller);
-	// if (!ad_fog_control) {
 	if (!G->ad_fog_control)
 	{
-		// ad_fog_active = ad_FALSE;
 		G->ad_fog_active = 0.0f;
-		// ad_fog_control = spawn();
 		G->ad_fog_control = Ent (bi::spawn ().ofs ());
-		// ad_fog_control.owner = self;    // Link back to client
+		// Link back to client
 		G->ad_fog_control.set (&qfields::owner, self);
-		// ad_fog_control.ad_classtype = ad_CT_CONTROL;
 		G->ad_fog_control.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
-		// ad_fog_control.solid = ad_SOLID_NOT;   // No world interaction
+		// No world interaction
 		G->ad_fog_control.set (&qfields::solid, qk::SOLID_NOT);
-		// ad_fog_control.movetype = ad_MOVETYPE_NONE; // Static item, no movement
+		// Static item, no movement
 		G->ad_fog_control.set (&qfields::movetype, qk::MOVETYPE_NONE);
-		// setorigin(ad_fog_control, '0 0 0');
 		bi::setorigin (G->ad_fog_control, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// setsize(ad_fog_control, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (G->ad_fog_control, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-		// if (world.fog_density <= 0) {
 		if (E (G->world)->fog_density <= 0.0f)
 		{
-			// ad_fog_active = ad_FALSE;      // out of sync
+			// out of sync
 			G->ad_fog_active = 0.0f;
-			// ad_fog_control.ad_fog_currden = ad_DEF_FOGDEN; // Bad default
+			// Bad default
 			G->ad_fog_control.set (&qfields::ad_fog_currden, qk::ad_DEF_FOGDEN);
-			// ad_fog_control.ad_fog_targden = ad_DEF_FOGDEN; // Target
+			// Target
 			G->ad_fog_control.set (&qfields::ad_fog_targden, qk::ad_DEF_FOGDEN);
-			// else {
-			// ad_fog_active = ad_TRUE;     // engine and QC insync
+			// engine and QC insync
 		}
 		else
 		{
 			G->ad_fog_active = 1.0f;
-			// ad_fog_control.ad_fog_currden = world.fog_density;
 			G->ad_fog_control.set (&qfields::ad_fog_currden, E (G->world)->fog_density);
-			// ad_fog_control.ad_fog_targden = world.fog_density;
 			G->ad_fog_control.set (&qfields::ad_fog_targden, E (G->world)->fog_density);
-			// ad_fog_control.ad_fog_diffden = 0;   // Difference
+			// Difference
 		}
 		G->ad_fog_control.set (&qfields::ad_fog_diffden, 0.0f);
-		// if (ad_CheckZeroVector(world.ad_fog_colour)) {
 		if (qc::ad_CheckZeroVector (E (G->world)->ad_fog_colour) != 0.0f)
 		{
-			// ad_fog_active = ad_FALSE;      // out of sync
+			// out of sync
 			G->ad_fog_active = 0.0f;
-			// ad_fog_control.ad_fog_currcol = ad_DEF_FOGCOL; // Bad Default
+			// Bad Default
 			G->ad_fog_control.set (&qfields::ad_fog_currcol, qk::ad_DEF_FOGCOL);
-			// ad_fog_control.ad_fog_targcol = ad_DEF_FOGCOL; // Target
+			// Target
 			G->ad_fog_control.set (&qfields::ad_fog_targcol, qk::ad_DEF_FOGCOL);
-			// else {
-			// ad_fog_active = ad_TRUE;     // engine and QC insync
+			// engine and QC insync
 		}
 		else
 		{
 			G->ad_fog_active = 1.0f;
-			// ad_fog_control.ad_fog_currcol = world.ad_fog_colour;
 			G->ad_fog_control.set (&qfields::ad_fog_currcol, E (G->world)->ad_fog_colour);
-			// ad_fog_control.ad_fog_targcol = world.ad_fog_colour;
 			G->ad_fog_control.set (&qfields::ad_fog_targcol, E (G->world)->ad_fog_colour);
-			// ad_fog_control.ad_fog_diffcol = '0 0 0';  // Difference
+			// Difference
 		}
 		G->ad_fog_control.set (&qfields::ad_fog_diffcol, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// if (world.ad_fog_dpextra == "") ad_fog_control.ad_fog_dpextra = ad_DEF_FOGEXT;
 		if (QCPP_SEQ (E (G->world)->ad_fog_dpextra, qstr::empty))
 		{
 			G->ad_fog_control.set (&qfields::ad_fog_dpextra, game::Str (G->ad_DEF_FOGEXT));
-			// else ad_fog_control.ad_fog_dpextra = world.ad_fog_dpextra;
 		}
 		else
 		{
 			G->ad_fog_control.set (&qfields::ad_fog_dpextra, E (G->world)->ad_fog_dpextra);
-			// ad_fog_control.state = ad_STATE_OFF; // Not fading atm
+			// Not fading atm
 		}
 		G->ad_fog_control.set (&qfields::state, qk::ad_STATE_OFF);
-		// ad_fog_control.ad_fog_difftime = 0; // fading fog time (seconds)
+		// fading fog time (seconds)
 		G->ad_fog_control.set (&qfields::ad_fog_difftime, 0.0f);
-		// ad_fog_control.ad_fog_steptime = 0; // How many steps to fade
+		// How many steps to fade
 		G->ad_fog_control.set (&qfields::ad_fog_steptime, 0.0f);
-		// ad_fog_control.think = ad_fog_controller_think;
 		G->ad_fog_control.set (&qfields::think, game::Fn (fnum::ad_fog_controller_think));
 		// ad_fog_control.nextthink = time + ad_FADEFOG_TIME;
 		G->ad_fog_control.set (&qfields::nextthink, G->time + 0.0500000007f);
-		// if (ad_fog_active) ad_change_fog(self);
 		if (G->ad_fog_active != 0.0f)
 		{
 			qc::ad_change_fog (self);
 		}
-		// };
 	}
 }
 
@@ -589,23 +448,17 @@ void ad_change_skyfog (Ent ad_client)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_change_skyfog);
-	// if (!ad_skyfog_control) return;
 	if (!G->ad_skyfog_control)
 	{
 		return;
 	}
-	// if (VR_AD_SkyFog(ad_client, ad_skyfog_control.ad_skyfog_currden)) return;
 	if (qc::VR_AD_SkyFog (ad_client, E (G->ad_skyfog_control)->ad_skyfog_currden) != 0.0f)
 	{
 		return;
 	}
-	// stuffcmd(ad_client, "\n\n\nr_skyfog ");
 	qc::stuffcmd (ad_client, qstr::nl_nl_nl_r_skyfog);
-	// ad_lftos(ad_client, ad_skyfog_control.ad_skyfog_currden, 1,3, ad_BUFFER_STUFFCMD);
 	qc::ad_lftos (ad_client, E (G->ad_skyfog_control)->ad_skyfog_currden, 1.0f, 3.0f, qk::ad_BUFFER_STUFFCMD);
-	// stuffcmd(ad_client, "\n");
 	qc::stuffcmd (ad_client, qstr::nl);
-	// };
 }
 
 // ad/ad_globalfog.qc:384
@@ -613,20 +466,14 @@ void ad_skyfog_controller_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_skyfog_controller_think);
-	// if (self.state == ad_STATE_SETUP) {
 	if (self->state == qk::ad_STATE_SETUP)
 	{
 		// if (self.ad_skyfog_difftime <= ad_FADEFOG_TIME) {
 		if (self->ad_skyfog_difftime <= 0.0500000007f)
 		{
-			// self.state = ad_STATE_OFF;
 			self.set (&qfields::state, qk::ad_STATE_OFF);
-			// self.ad_skyfog_currden = self.ad_skyfog_targden;
 			self.set (&qfields::ad_skyfog_currden, self->ad_skyfog_targden);
-			// ad_change_skyfog(self.owner);
 			qc::ad_change_skyfog (self->owner);
-			// else {
-			// self.state = ad_STATE_ON;
 		}
 		else
 		{
@@ -635,42 +482,29 @@ void ad_skyfog_controller_think (Ent self)
 			self.set (&qfields::ad_skyfog_steptime, self->ad_skyfog_difftime / 0.0500000007f);
 			// self.ad_skyfog_difftime = self.ad_skyfog_steptime * ad_FADEFOG_TIME;
 			self.set (&qfields::ad_skyfog_difftime, self->ad_skyfog_steptime * 0.0500000007f);
-			// self.ad_skyfog_diffden = self.ad_skyfog_targden - self.ad_skyfog_currden;
 			self.set (&qfields::ad_skyfog_diffden, self->ad_skyfog_targden - self->ad_skyfog_currden);
-			// self.ad_skyfog_diffden = self.ad_skyfog_diffden / self.ad_skyfog_steptime;
 			self.set (&qfields::ad_skyfog_diffden, self->ad_skyfog_diffden / self->ad_skyfog_steptime);
-			// else if (self.ad_skyfog_steptime < 0 && self.state != ad_STATE_OFF) {
 		}
 	}
 	else
 	{
 		if ((self->ad_skyfog_steptime < 0.0f) && (self->state != qk::ad_STATE_OFF))
 		{
-			// self.state = ad_STATE_OFF;
 			self.set (&qfields::state, qk::ad_STATE_OFF);
-			// self.ad_skyfog_currden = self.ad_skyfog_targden;
 			self.set (&qfields::ad_skyfog_currden, self->ad_skyfog_targden);
-			// self.ad_skyfog_currden = ad_fog_check_range(self.ad_skyfog_currden);
 			self.set (&qfields::ad_skyfog_currden, qc::ad_fog_check_range (self->ad_skyfog_currden));
-			// ad_change_skyfog(self.owner);
 			qc::ad_change_skyfog (self->owner);
-			// else if (self.state == ad_STATE_ON) {
 		}
 		else if (self->state == qk::ad_STATE_ON)
 		{
-			// self.ad_skyfog_steptime = self.ad_skyfog_steptime - 1;
 			self.set (&qfields::ad_skyfog_steptime, self->ad_skyfog_steptime - 1.0f);
-			// self.ad_skyfog_currden = self.ad_skyfog_currden + self.ad_skyfog_diffden;
 			self.set (&qfields::ad_skyfog_currden, self->ad_skyfog_currden + self->ad_skyfog_diffden);
-			// ad_change_skyfog(self.owner);
 			qc::ad_change_skyfog (self->owner);
 		}
-		// self.think = ad_skyfog_controller_think;
 	}
 	self.set (&qfields::think, game::Fn (fnum::ad_skyfog_controller_think));
 	// self.nextthink = time + ad_FADEFOG_TIME;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-	// };
 }
 
 // ad/ad_globalfog.qc:433
@@ -678,20 +512,14 @@ void ad_fade_skyfog (float ad_gf_den, float ad_gf_time)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fade_skyfog);
-	// if (!ad_skyfog_control) return;
 	if (!G->ad_skyfog_control)
 	{
 		return;
 	}
-	// ad_gf_den = ad_fog_check_range(ad_gf_den);
 	ad_gf_den = qc::ad_fog_check_range (ad_gf_den);
-	// ad_skyfog_control.ad_skyfog_targden = ad_gf_den;
 	G->ad_skyfog_control.set (&qfields::ad_skyfog_targden, ad_gf_den);
-	// ad_skyfog_control.ad_skyfog_difftime = ad_gf_time;
 	G->ad_skyfog_control.set (&qfields::ad_skyfog_difftime, ad_gf_time);
-	// ad_skyfog_control.state = ad_STATE_SETUP;
 	G->ad_skyfog_control.set (&qfields::state, qk::ad_STATE_SETUP);
-	// };
 }
 
 // ad/ad_globalfog.qc:452
@@ -699,63 +527,50 @@ void ad_setup_skyfog_controller (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_skyfog_controller);
-	// if (!ad_skyfog_control) {
 	if (!G->ad_skyfog_control)
 	{
-		// ad_skyfog_active = ad_FALSE;
 		G->ad_skyfog_active = 0.0f;
-		// ad_skyfog_control = spawn();
 		G->ad_skyfog_control = Ent (bi::spawn ().ofs ());
-		// ad_skyfog_control.owner = self;    // Link back to client
+		// Link back to client
 		G->ad_skyfog_control.set (&qfields::owner, self);
-		// ad_skyfog_control.ad_classtype = ad_CT_CONTROL;
 		G->ad_skyfog_control.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
-		// ad_skyfog_control.solid = ad_SOLID_NOT;   // No world interaction
+		// No world interaction
 		G->ad_skyfog_control.set (&qfields::solid, qk::SOLID_NOT);
-		// ad_skyfog_control.movetype = ad_MOVETYPE_NONE; // Static item, no movement
+		// Static item, no movement
 		G->ad_skyfog_control.set (&qfields::movetype, qk::MOVETYPE_NONE);
-		// setorigin(ad_skyfog_control, '0 0 0');
 		bi::setorigin (G->ad_skyfog_control, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// setsize(ad_skyfog_control, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (G->ad_skyfog_control, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-		// if (world.ad_skyfog_density <= 0) {
 		if (E (G->world)->ad_skyfog_density <= 0.0f)
 		{
-			// ad_skyfog_active = ad_FALSE;      // out of sync
+			// out of sync
 			G->ad_skyfog_active = 0.0f;
-			// ad_skyfog_control.ad_skyfog_currden = ad_DEF_SKYFOGDEN; // Bad default
+			// Bad default
 			G->ad_skyfog_control.set (&qfields::ad_skyfog_currden, qk::ad_DEF_SKYFOGDEN);
-			// ad_skyfog_control.ad_skyfog_targden = ad_DEF_SKYFOGDEN; // Target
+			// Target
 			G->ad_skyfog_control.set (&qfields::ad_skyfog_targden, qk::ad_DEF_SKYFOGDEN);
-			// else {
-			// ad_skyfog_active = ad_TRUE;     // engine and QC insync
+			// engine and QC insync
 		}
 		else
 		{
 			G->ad_skyfog_active = 1.0f;
-			// ad_skyfog_control.ad_skyfog_currden = world.ad_skyfog_density;
 			G->ad_skyfog_control.set (&qfields::ad_skyfog_currden, E (G->world)->ad_skyfog_density);
-			// ad_skyfog_control.ad_skyfog_targden = world.ad_skyfog_density;
 			G->ad_skyfog_control.set (&qfields::ad_skyfog_targden, E (G->world)->ad_skyfog_density);
-			// ad_skyfog_control.ad_skyfog_diffden = 0;   // Difference
+			// Difference
 		}
 		G->ad_skyfog_control.set (&qfields::ad_skyfog_diffden, 0.0f);
-		// ad_skyfog_control.state = ad_STATE_OFF; // Not fading atm
+		// Not fading atm
 		G->ad_skyfog_control.set (&qfields::state, qk::ad_STATE_OFF);
-		// ad_skyfog_control.ad_skyfog_difftime = 0; // fading sky fog time (seconds)
+		// fading sky fog time (seconds)
 		G->ad_skyfog_control.set (&qfields::ad_skyfog_difftime, 0.0f);
-		// ad_skyfog_control.ad_skyfog_steptime = 0; // How many steps to fade
+		// How many steps to fade
 		G->ad_skyfog_control.set (&qfields::ad_skyfog_steptime, 0.0f);
-		// ad_skyfog_control.think = ad_skyfog_controller_think;
 		G->ad_skyfog_control.set (&qfields::think, game::Fn (fnum::ad_skyfog_controller_think));
 		// ad_skyfog_control.nextthink = time + ad_FADEFOG_TIME;
 		G->ad_skyfog_control.set (&qfields::nextthink, G->time + 0.0500000007f);
-		// if (ad_skyfog_active) ad_change_skyfog(self);
 		if (G->ad_skyfog_active != 0.0f)
 		{
 			qc::ad_change_skyfog (self);
 		}
-		// };
 	}
 }
 } // namespace qc

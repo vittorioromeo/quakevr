@@ -13,8 +13,8 @@ Three sources, merged in this order (a later one wins, key by key):
 
 1. The standard definitions: vendor/Quake.fgd (TrenchBroom's Quake.fgd, unchanged) for the id entities and its
    base classes (Appearflags, Targetname, Target, Item, Monster, Light...).
-2. The game code (Quake/game: the C++ converted from QuakeC at the source switch, docs/vr-port/QC_TO_CPP.md; each
-   function read as the QuakeC lines its statements keep as comments): every map entity's spawn function, with
+2. The game code (Quake/game: the C++ converted from QuakeC at the source switch, docs/vr-port/QC_TO_CPP.md; read in
+   a short form, cpp_view): every map entity's spawn function, with
    - its /*QUAKED name (r g b) (mins) (maxs) FLAG1 FLAG2 ... help */ comment when it has one (colour, size, point or
      brush, spawnflag names, help text);
    - the spawnflag bits its body tests (self.spawnflags & NAME, NAME resolved from spawnflag_consts.txt: the
@@ -365,31 +365,6 @@ class QcEntity:
         self.model = None             # model path it sets
 
 
-def strip_comments(text):
-    out = []
-    i = 0
-    n = len(text)
-    while i < n:
-        c = text[i]
-        if c == '"':
-            j = i + 1
-            while j < n and text[j] != '"':
-                j += 2 if text[j] == "\\" else 1
-            out.append(text[i:j + 1])
-            i = j + 1
-        elif text.startswith("//", i):
-            j = text.find("\n", i)
-            i = n if j < 0 else j
-        elif text.startswith("/*", i):
-            j = text.find("*/", i + 2)
-            out.append("\n" * text.count("\n", i, j))
-            i = n if j < 0 else j + 2
-        else:
-            out.append(c)
-            i += 1
-    return "".join(out)
-
-
 def game_code_files():
     """Quake/game's .cpp files (relative, forward slashes), in a fixed order: the top folder's first, then each
     subfolder's."""
@@ -408,28 +383,40 @@ def game_code_files():
 CPP_FUNC_RE = re.compile(r"^// \S+\.qc:\d+\n([^\n]*?)\b([A-Za-z_]\w*)[ \t]*\(([^()]*)\)[ \t]*\n\{\n(.*?)\n\}$", re.S | re.M)
 
 
-# A rewritten function's field reads and stores (game_ent.h, docs/vr-port/GAME_CPP_IDIOMS.md): self->field,
-# self.set (&qfields::field, ...), self.str/ent/fn (&qfields::field).
-CPP_SELF_FIELD_RE = re.compile(r"\bself(?:\s*->\s*(\w+)|\s*\.\s*(set|str|ent|fn)\s*\(\s*&\s*qfields::(\w+))")
+# What a spawn function's C++ says, in the short form the scans below read (QuakeC's: `self.field`, `self.field = v`,
+# `self.spawnflags & NAME`, `setmodel (self, "progs/x.mdl")`, a function's name where it is used as a value).
+SELF = r"(?:\bE \(G->self\)|\bE \(self\)|\bgame::self \(\)|\bG->self|\bself)"
+VIEW_RULES = [(re.compile(a), b) for a, b in (
+    (r"//[^\n]*", ""),
+    (r"\s+", " "),
+    (SELF + r" ?\. ?set \(&qfields::(\w+), ", r"self.\1 = ("),
+    (r"\bQSET(?:F|I|V3) \(" + SELF + r", fld::(\w+), \d+, ", r"self.\1 = ("),
+    (r"\bQCPP_ADDRESS \([^;]*;", ";"),
+    (SELF + r"(?:->| ?\. ?(?:str|ent|fn) \(&qfields::)(\w+)\)?(?:\.([xyz])\b)?", lambda m: "self." + m.group(1) + ("_" + m.group(2) if m.group(2) else "")),
+    (r"\bG->self\b", "self"),
+    (r"\(int\)", ""),
+    (r"\b(?:game::)?Fn \(fnum::(\w+)\)", r"@\1"),
+    (r"\b(?:bi|qc|qk|game|armed)::", ""),
+    (r"\b(\w+) \((?:self|G->self|game::self \(\)|self \(\)), (?=qstr::)(?<!setmodel \(self, )", r"\1 ("),
+)]
+QSTR_DEF_RE = re.compile(r"constexpr (?:game::)?StrImm (\w+)\s*\{\s*(\d+)\s*\}")
 
 
-def quakec_view(body):
-    """A C++ function body as QuakeC: the QuakeC line each statement keeps as a comment above it; in a function
-    rewritten on game_ent.h, the self fields its C++ reads (as `self.field;`) and stores (`self.field = 0;`)."""
-    out = []
-    for line in body.split("\n"):
-        s = line.strip()
-        if s.startswith("// "):
-            out.append(s[3:])
-        else:
-            for m in CPP_SELF_FIELD_RE.finditer(s):
-                out.append("self.%s = 0;" % m.group(3) if m.group(2) == "set" else "self.%s;" % (m.group(1) or m.group(3)))
-    return "\n".join(out)
+def cpp_view(body, strings):
+    """A game function's C++ body in the short form; strings: its file's qstr:: names -> their text."""
+    for rx, to in VIEW_RULES:
+        body = rx.sub(to, body)
+    return re.sub(r"\bqstr::(\w+)", lambda m: '"%s"' % strings.get(m.group(1), ""), body)
 
 
-FUNC_RE = re.compile(r"\b(?:void|float|string|entity|vector)\s*\(([^()]*)\)\s*([A-Za-z_]\w*)\s*(=\s*)?(\[[^\]]*\]\s*)?\{")
+def string_table():
+    """The string constants' texts by number (game_defs.cpp's initstrings)."""
+    with open(os.path.join(GAME_DIR, "game_defs.cpp"), encoding="utf-8") as fh:
+        text = fh.read()
+    return dict(re.findall(r'^\t\{(\d+), "((?:[^"\\]|\\.)*)"\},$', text[text.index("initstrings[]"):], re.M))
+
+
 QUAKED_RE = re.compile(r"/\*QUAKED\s+([A-Za-z_]\w*)\s*(.*?)\*/", re.S)
-CONST_RE = re.compile(r"\bfloat\s+([A-Za-z_]\w*)\s*=\s*(-?\d+(?:\.\d+)?|VRUTIL_POWER_OF_TWO\s*\(\s*(\d+)\s*\))\s*;")
 
 
 def parse_quaked(rest):
@@ -450,9 +437,10 @@ def parse_quaked(rest):
 
 
 def load_qc():
-    """The game code's spawn-function facts: (constants, {name: (file, args, QuakeC body, is_frame)}, names used as
-    values, {classname: (file, QUAKED)}). Each function's body is its QuakeC view (quakec_view)."""
+    """The game code's spawn-function facts: (constants, {name: (file, args, body, is_frame)}, names used as
+    values, {classname: (file, QUAKED)}). Each function's body is its cpp_view."""
     consts = {}
+    texts = string_table()
     funcs = {}                        # name -> (file, args, body, is_frame)
     assigned = set()
     quaked, copper_quaked, dwell_quaked = {}, {}, {}
@@ -473,13 +461,11 @@ def load_qc():
             for m in DWELL_QUAKED_RE.finditer(raw):
                 dwell_quaked.setdefault(m.group(1), (f, parse_quaked(m.group(2))))
         qc_part = raw.split("\nnamespace qct\n", 1)[0]  # (the table's thunks after it have the same names)
+        strings = {k: texts.get(v, "") for k, v in QSTR_DEF_RE.findall(raw)}
         for m in CPP_FUNC_RE.finditer(qc_part):
             name, cbody = m.group(2), m.group(4)
-            view = strip_comments(quakec_view(cbody))
-            for a in re.finditer(r"=\s*([A-Za-z_]\w*)\s*;", view):
-                assigned.add(a.group(1))
-            for a in re.finditer(r"[,(]\s*([A-Za-z_]\w*)\s*[,)]", view):
-                assigned.add(a.group(1))      # passed as a function value (SUB_CalcMove's callback...)
+            view = cpp_view(cbody, strings)
+            assigned.update(re.findall(r"@(\w+)", view))  # (a think, a touch, SUB_CalcMove's callback...)
             if name not in funcs:
                 # (self as a parameter, GAME_CPP_IDIOMS step 7: still the table's void() function)
                 params = re.sub(r"^Ent\s+self(?:\s*,\s*|$)", "", " ".join(m.group(3).split()))

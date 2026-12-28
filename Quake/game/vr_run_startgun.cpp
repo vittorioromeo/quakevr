@@ -32,12 +32,10 @@ float VR_RunStartGun_Choice ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunStartGun_Choice);
-	// if(cvar_hget(cvarh_vr_run_meleeonly)) return RUN_SG_NOTHING;
 	if (qbi::cvar_hget (G->cvarh_vr_run_meleeonly) != 0.0f)
 	{
 		return qk::RUN_SG_NOTHING;
 	}
-	// return cvar_hget(cvarh_vr_run_startgun);
 	return qbi::cvar_hget (G->cvarh_vr_run_startgun);
 }
 
@@ -46,7 +44,6 @@ float VR_RunStartMelee_Choice ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunStartMelee_Choice);
-	// return cvar_hget(cvarh_vr_run_startmelee);
 	F (OFS_PARM0) = G->cvarh_vr_run_startmelee;
 	QCPP_BUILTIN (203246, 1, 241); // cvar_hget
 	return F (OFS_RETURN);
@@ -57,109 +54,73 @@ void VR_RunStartWeapon_NewParms (game::Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunStartWeapon_NewParms);
-	// float g = VR_RunStartGun_Choice();
 	float g_ = qc::VR_RunStartGun_Choice ();
-	// float m = VR_RunStartMelee_Choice();
 	float m = qc::VR_RunStartMelee_Choice ();
-	// if(g == RUN_SG_SHOTGUN && m == RUN_SM_AXE) return;
 	if ((g_ == qk::RUN_SG_SHOTGUN) && (m == qk::RUN_SM_AXE))
 	{
 		return;
 	}
-	// if(g != RUN_SG_SHOTGUN)
 	if (g_ != qk::RUN_SG_SHOTGUN)
 	{
-		// parm4 = parm4 + parm36; // (the shotgun's loaded shells back with the rest)
+		// (the shotgun's loaded shells back with the rest)
 		G->parm4 = G->parm4 + G->parm36;
-		// parm36 = 0;
 		G->parm36 = 0.0f;
 	}
-	// float items = 0;
 	float items = 0.0f;
-	// if(g == RUN_SG_SHOTGUN) items = items | IT_SHOTGUN;
 	if (g_ == qk::RUN_SG_SHOTGUN)
 	{
 		items = (float)((int)items | (int)qk::IT_SHOTGUN);
 	}
-	// if(m == RUN_SM_AXE) items = items | IT_AXE;
 	if (m == qk::RUN_SM_AXE)
 	{
 		items = (float)((int)items | (int)qk::IT_AXE);
 	}
-	// parm1 = items;
 	G->parm1 = items;
-	// if(g == RUN_SG_NAILPISTOL)
 	if (g_ == qk::RUN_SG_NAILPISTOL)
 	{
-		// parm14 = WID_NAILPISTOL;
 		G->parm14 = WID_NAILPISTOL;
-		// parm17 = parm17 | HIP_IT_NAILPISTOL;
 		G->parm17 = (float)((int)G->parm17 | (int)qk::HIP_IT_NAILPISTOL);
-		// parm5 = max(parm5, 50);
 		G->parm5 = qbi::max_ (G->parm5, 50.0f);
-		// parm36 = VR_NailPistol_MagSize();
 		G->parm36 = qc::VR_NailPistol_MagSize ();
-		// else if(g == RUN_SG_REVOLVER)
 	}
 	else if (g_ == qk::RUN_SG_REVOLVER)
 	{
-		// parm14 = WID_REVOLVER;
 		G->parm14 = WID_REVOLVER;
-		// parm17 = parm17 | HIP_IT_REVOLVER;
 		G->parm17 = (float)((int)G->parm17 | (int)qk::HIP_IT_REVOLVER);
-		// if(VR_Reload_ManualFor(parm14) && !VR_FlatReload_NewGameCycles())
 		if (qc::VR_Reload_ManualFor (G->parm14) && !qc::VR_FlatReload_NewGameCycles (self))
 		{
-			// parm36 = min(WeaponIdToBaseClipSize(parm14), parm4);
 			F (OFS_PARM0) = qc::WeaponIdToBaseClipSize (G->parm14);
 			F (OFS_PARM1) = G->parm4;
 			QCPP_BUILTIN (203297, 2, 57); // min
 			G->parm36 = F (OFS_RETURN);
-			// parm4 = parm4 - parm36;
 			G->parm4 = G->parm4 - G->parm36;
 		}
-		// else if(g == RUN_SG_NOTHING)
 	}
 	else if (g_ == qk::RUN_SG_NOTHING)
 	{
-		// parm14 = WID_FIST;
 		G->parm14 = WID_FIST;
 	}
-	// if(m == RUN_SM_AXE)
 	if (m == qk::RUN_SM_AXE)
 	{
-		// parm13 = WID_AXE;
 		G->parm13 = WID_AXE;
-		// };
 		return;
 	}
-	// else if(m == RUN_SM_DAGGER)
 	if (m == qk::RUN_SM_DAGGER)
 	{
-		// parm13 = WID_SWORD;
 		G->parm13 = WID_SWORD;
-		// parm27 = VR_ADMelee_Flags(VR_SWORDKIND_DAGGER);
 		G->parm27 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER);
-		// parm17 = parm17 | HIP_IT_SWORD;
 		G->parm17 = (float)((int)G->parm17 | (int)qk::HIP_IT_SWORD);
-		// };
 		return;
 	}
-	// else if(m == RUN_SM_SPEAR)
 	if (m == qk::RUN_SM_SPEAR)
 	{
-		// parm13 = WID_SWORD;
 		G->parm13 = WID_SWORD;
-		// parm27 = VR_ADMelee_Flags(VR_SWORDKIND_SPEAR);
 		G->parm27 = qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_SPEAR);
-		// parm17 = parm17 | HIP_IT_SWORD;
 		G->parm17 = (float)((int)G->parm17 | (int)qk::HIP_IT_SWORD);
-		// };
 		return;
 	}
-	// parm13 = WID_FIST; // (nothing: bare fists)
+	// (nothing: bare fists)
 	G->parm13 = WID_FIST;
-	// };
 }
 } // namespace qc
 

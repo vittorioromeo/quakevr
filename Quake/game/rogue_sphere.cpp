@@ -59,29 +59,20 @@ void sphere_impact ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_impact);
-	// if(other.health)
 	if (E (G->other)->health != 0.0f)
 	{
-		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
+		// VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
-		// T_Damage(other, self, self, 1000);
 		qc::T_Damage (G->other, G->self, G->self, 1000.0f);
 	}
-	// T_RadiusDamage(self, self, 300, other);
 	qc::T_RadiusDamage (G->self, G->self, 300.0f, G->other);
-	// self.origin = self.origin - 8*normalize(self.velocity);
 	glm::vec3 v0 = E (G->self)->origin;
 	glm::vec3 v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
-	// BecomeExplosion ();
 	qc::BecomeExplosion (game::self ());
-	// };
 }
 
 // rogue_sphere.qc:29
@@ -89,29 +80,18 @@ void sphere_remove (Ent self, Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_remove);
-	// theSphere = find(world, classname, "Vengeance");
 	int theSphere = bi::find (G->world, fld::classname, qstr::vengeance).ofs ();
-	// while(theSphere != world)
 	while (frame.turn () && (theSphere != G->world.ofs ()))
 	{
-		// if(theSphere.owner == self)
 		if (E (theSphere)->owner == self)
 		{
-			// bprint(theSphere.owner.netname);
-			// bprint(" is denied Vengeance.\n");
 			game::bprint (E (E (theSphere)->owner)->netname, qstr::is_denied_vengeance_nl);
-			// remove(theSphere);
 			bi::remove (Ent (theSphere));
-			// theSphere = find(world, classname, "Vengeance");
 			theSphere = bi::find (G->world, fld::classname, qstr::vengeance).ofs ();
-			// else
 			continue;
 		}
-		// theSphere = find(theSphere, classname, "Vengeance");
 		theSphere = bi::find (Ent (theSphere), fld::classname, qstr::vengeance).ofs ();
 	}
-	// }
-	// };
 }
 
 // rogue_sphere.qc:51
@@ -119,27 +99,17 @@ void sphere_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_attack);
-	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
-	// self.touch = sphere_impact;
 	self.set (&qfields::touch, game::Fn (fnum::sphere_impact));
-	// if(self.enemy.health < 1)
 	if (E (self->enemy)->health < 1.0f)
 	{
-		// sprint(self.owner, "You are denied Vengeance");
 		qc::sprint (self->owner, qstr::you_are_denied_vengeance);
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// ai_track(self.enemy, 650);
 	qc::ai_track (self, self->enemy, 650.0f);
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.think = sphere_attack;
 	self.set (&qfields::think, game::Fn (fnum::sphere_attack));
-	// };
 }
 
 // rogue_sphere.qc:71
@@ -147,63 +117,39 @@ void sphere_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_think);
-	// if(self.shieldSoundTime < time)
 	if (self->shieldSoundTime < G->time)
 	{
-		// sound(self, CHAN_VOICE, "sphere/sphere.wav", 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::sphere_sphere_wav, 1.0f, qk::ATTN_NORM);
-		// self.shieldSoundTime = time + 4;
 		self.set (&qfields::shieldSoundTime, G->time + 4.0f);
 	}
-	// if(time > self.delay)
 	if (G->time > self->delay)
 	{
-		// VR_ItemUtil_EntDelItem(self.owner, IID_V_SPHERE);
 		qc::VR_ItemUtil_EntDelItem (self->owner, qk::IID_V_SPHERE);
-		// sprint(self.owner, "Vengeance Sphere Lost\n");
 		qc::sprint (self->owner, qstr::vengeance_sphere_lost_nl);
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// if(self.owner.health < 1)
 	if (E (self->owner)->health < 1.0f)
 	{
-		// VR_ItemUtil_EntDelItem(self.owner, IID_V_SPHERE);
 		qc::VR_ItemUtil_EntDelItem (self->owner, qk::IID_V_SPHERE);
-		// if(self.owner.enemy.classname == "player")
 		if (QCPP_SEQ (E (E (self->owner)->enemy)->classname, qstr::player))
 		{
-			// self.enemy = self.owner.enemy;
 			self.set (&qfields::enemy, E (self->owner)->enemy);
-			// sphere_attack();
 			qc::sphere_attack (self);
-			// return;
 			return;
 		}
-		// if(self.owner.enemy.owner.classname == "player")
 		if (QCPP_SEQ (E (E (E (self->owner)->enemy)->owner)->classname, qstr::player))
 		{
-			// self.enemy = self.owner.enemy.owner;
 			self.set (&qfields::enemy, E (E (self->owner)->enemy)->owner);
-			// sphere_attack();
 			qc::sphere_attack (self);
-			// return;
 			return;
 		}
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// ai_orbit(self.owner, 16, '0 0 48');
 	qc::ai_orbit (self, self->owner, 16.0f, glm::vec3 (0.0f, 0.0f, 48.0f));
-	// self.think = sphere_think;
 	self.set (&qfields::think, game::Fn (fnum::sphere_think));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // rogue_sphere.qc:117
@@ -211,33 +157,19 @@ void sphere_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sphere_spawn);
-	// missile = spawn();
 	int missile = bi::spawn ().ofs ();
-	// missile.movetype = MOVETYPE_FLYMISSILE;
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
-	// missile.solid = SOLID_NOT;
 	Ent (missile).set (&qfields::solid, qk::SOLID_NOT);
-	// missile.classname = "Vengeance";
 	Ent (missile).set (&qfields::classname, qstr::vengeance);
-	// missile.owner = other;
 	Ent (missile).set (&qfields::owner, G->other);
-	// missile.weapon = 0;
 	Ent (missile).set (&qfields::weapon, 0.0f);
-	// missile.delay = time + 30;
 	Ent (missile).set (&qfields::delay, G->time + 30.0f);
-	// setmodel(missile, "progs/sphere.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_sphere_mdl);
-	// setsize(missile, '0 0 0', '0 0 0');
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// setorigin(missile, self.origin);
 	bi::setorigin (Ent (missile), self->origin);
-	// missile.avelocity = '40 40 40';
 	Ent (missile).set (&qfields::avelocity, glm::vec3 (40.0f, 40.0f, 40.0f));
-	// missile.think = sphere_think;
 	Ent (missile).set (&qfields::think, game::Fn (fnum::sphere_think));
-	// missile.nextthink = time + 0.1;
 	Ent (missile).set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 /*QUAKED item_sphere (0 0 1) (-8 -8 -8) (8 8 8) ?
@@ -248,42 +180,28 @@ void item_sphere (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_sphere);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/sphere.mdl", "sound/sphere/sphere.wav", "", ""), "Rogue")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_sphere_mdl, qstr::sound_sphere_sphere_wav, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))
 	{
 		return;
 	}
-	// if(!deathmatch && !vr_spawn_live) // VR: a map's in deathmatch only; the toolgun's anywhere
+	// VR: a map's in deathmatch only; the toolgun's anywhere
 	if ((!G->deathmatch) && (!G->vr_spawn_live))
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model("progs/sphere.mdl");
 	bi::precache_model (qstr::progs_sphere_mdl);
-	// precache_sound("sphere/sphere.wav");
 	bi::precache_sound (qstr::sphere_sphere_wav);
-	// self.noise = "sphere/sphere.wav";
 	self.set (&qfields::noise, qstr::sphere_sphere_wav);
-	// self.netname = "Vengeance Sphere";
 	self.set (&qfields::netname, qstr::vengeance_sphere);
-	// self.classname = "item_sphere";
 	self.set (&qfields::classname, qstr::item_sphere);
-	// self.handtouch = newitems_touch;
 	self.set (&qfields::handtouch, game::Fn (fnum::newitems_touch));
-	// setmodel(self, "progs/sphere.mdl");
 	bi::setmodel (self, qstr::progs_sphere_mdl);
-	// setsize(self, '-8 -8 -8', '8 8 8');
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -8.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
-	// self.avelocity = '40 40 40';
 	self.set (&qfields::avelocity, glm::vec3 (40.0f, 40.0f, 40.0f));
-	// StartItem();
 	qc::StartItem (self);
-	// };
 }
 } // namespace qc
 

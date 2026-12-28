@@ -64,27 +64,19 @@ void VR_RagImpact_Test (float xMode)
 	const FnFrame frame (fnum::VR_RagImpact_Test);
 	float t0;
 	int ternary_77505;
-	// if(xMode == 56 || xMode == 57)
 	float t4 = xMode == 57.0f;
 	if ((xMode == 56.0f) || t4)
 	{
-		// vr_rimp_test = xMode == 56;
 		G->vr_rimp_test = xMode == 56.0f;
-		// dprint(sprintf("ragimpact test: prints %s\n", vr_rimp_test ? "on" : "off"));
 		bi::dprint (
 		    bi::sprintf (qstr::ragimpact_test_prints_s_nl, G->vr_rimp_test != 0.0f ? qstr::on.id () : qstr::off.id ()));
-		// return;
 		return;
 	}
-	// entity best = world;
 	int best = G->world.ofs ();
-	// float bestDist = 100000;
 	float bestDist = 100000.0f;
-	// for(entity m = nextent(world); m; m = nextent(m))
 	int m = bi::nextent (G->world).ofs ();
 	while (frame.turn () && m)
 	{
-		// if(!(m.flags & FL_MONSTER) || vlen(m.origin - self.origin) >= bestDist)
 		t0 = !(float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 		if (!QI (t0))
 		{
@@ -92,18 +84,14 @@ void VR_RagImpact_Test (float xMode)
 		}
 		if (t0 || t4)
 		{
-			// continue;
-			// float down = m.health > 0 && m.vr_knockdown == 1;
 		}
 		else
 		{
 			float down = E (m)->health > 0.0f && E (m)->vr_knockdown == 1.0f;
-			// if(xMode == 60 || xMode == 61 || xMode == 62 || xMode == 63 || xMode == 64)
 			t0 = (xMode == 60.0f) || (xMode == 61.0f) || (xMode == 62.0f) || (xMode == 63.0f);
 			t4 = xMode == 64.0f;
 			if (t0 || t4)
 			{
-				// down = ((xMode == 62) ? (m.health > 0) : (isragdoll(m) && !m.vr_gib));
 				if (xMode == 62.0f)
 				{
 					ternary_77505 = QI (E (m)->health > 0.0f);
@@ -115,7 +103,6 @@ void VR_RagImpact_Test (float xMode)
 					ternary_77505 = QI (t0 && t4);
 				}
 				down = QF (ternary_77505);
-				// else if(xMode == 54 || xMode == 55 || xMode == 58 || xMode == 59)
 			}
 			else
 			{
@@ -123,58 +110,43 @@ void VR_RagImpact_Test (float xMode)
 				t4 = xMode == 59.0f;
 				if (t0 || t4)
 				{
-					// down = ((m.health > 0) && !m.vr_knockdown);
 					t0 = E (m)->health > 0.0f;
 					if (QI (t0))
 					{
 						t4 = !E (m)->vr_knockdown;
 					}
 					down = t0 && t4;
-					// else if(xMode == 50)
 				}
 				else if (xMode == 50.0f)
 				{
-					// down = (isragdoll(m) || (m.health > 0));
 					t0 = bi::isragdoll (Ent (m));
 					t4 = (t0 != 0.0f) || (E (m)->health > 0.0f);
 					down = t0 || t4;
 				}
-				// if(down)
 			}
 			if (down != 0.0f)
 			{
-				// best = m;
 				best = m;
-				// bestDist = vlen(m.origin - self.origin);
 				bestDist = qbi::vlen (E (m)->origin - E (G->self)->origin);
 			}
-			// }
 		}
 		m = bi::nextent (Ent (m)).ofs ();
 	}
-	// if(best == world)
 	if (best == G->world.ofs ())
 	{
-		// dprint("ragimpact test: no monster\n");
 		bi::dprint (qstr::ragimpact_test_no_monster_nl);
-		// return;
 		return;
 	}
-	// if(xMode == 50)
 	if (xMode == 50.0f)
 	{
-		// float limbs = 0;
 		float limbs = 0.0f;
 		// for(float i = 1; i < VR_LIMB_JOINTS; i++)
 		float i = 1.0f;
 		while (frame.turn () && (i < 24.0f))
 		{
-			// limbs = max(limbs, best.vr_limb_corpse_dmg[i]);
 			limbs = qbi::max_ (limbs, QCPP_LOADF (best, game::at (G->vr_limb_corpse_dmg, i)));
-			// }
 			i = i + 1.0f;
 		}
-		// best.classname, best.health, best.vr_knockdown, best.vr_headless, best.vr_limb_corpse_dmg[0], limbs));
 		bi::dprint (bi::sprintf (qstr::ragimpact_state_s_health_g_knockdown,
 		                         E (best)->classname.bits (),
 		                         E (best)->health,
@@ -182,12 +154,9 @@ void VR_RagImpact_Test (float xMode)
 		                         E (best)->vr_headless,
 		                         E (best)->vr_limb_corpse_dmg_0_,
 		                         limbs));
-		// vr_decap_count, vr_limb_pops));
 		bi::dprint (
 		    bi::sprintf (qstr::strikes_g_1f_damage_decaps_g, G->vr_rimp_dealt, G->vr_rimp_total, G->vr_decap_count, G->vr_limb_pops));
-		// float head = ragdolllimbs(best, 3);
 		float head = bi::ragdolllimbs (Ent (best), 3.0f);
-		// vector at = (isragdoll(best) && head >= 0) ? ragdollpoint(best, head, '0 0 0', 1) : best.origin;
 		glm::vec3 at = bi::isragdoll (Ent (best)) && (head >= 0.0f)
 		                   ? bi::ragdollpoint (Ent (best), head, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f)
 		                   : E (best)->origin;
@@ -196,328 +165,207 @@ void VR_RagImpact_Test (float xMode)
 		                         at,
 		                         E (best)->absmin.z,
 		                         (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f)));
-		// dprint(sprintf("ragimpact you: health %g\n", self.health));
 		bi::dprint (bi::sprintf (qstr::ragimpact_you_health_g_nl, E (G->self)->health));
-		// dprint(sprintf("ragimpact doll: %s ragdoll %g knockdown %g health %g\n", best.classname, isragdoll(best),
 		bi::isragdoll (Ent (best));
-		// best.vr_knockdown, best.health));
 		bi::dprint (bi::sprintf (qstr::ragimpact_doll_s_ragdoll_g_knockdown,
 		                         E (best)->classname.bits (),
 		                         F (OFS_RETURN),
 		                         E (best)->vr_knockdown,
 		                         E (best)->health));
-		// return;
 		return;
 	}
-	// if(xMode == 51)
 	if (xMode == 51.0f)
 	{
-		// vector from = (best.absmin + best.absmax) * 0.5;
 		glm::vec3 from = (E (best)->absmin + E (best)->absmax) * 0.5f;
-		// vector dir = '0 0 0';
 		glm::vec3 dir = glm::vec3 (0.0f, 0.0f, 0.0f);
-		// float near = 2;
 		float near_ = 2.0f;
-		// for(float k = 0; k < 8; k++)
 		float k = 0.0f;
 		while (frame.turn () && (k < 8.0f))
 		{
-			// makevectors('0 1 0' * k * 45);
 			bi::makevectors ((glm::vec3 (0.0f, 1.0f, 0.0f) * k) * 45.0f);
-			// traceline(from, from + v_forward * 512, TRUE, best);
 			bi::traceline (from, from + (G->v_forward * 512.0f), 1.0f, Ent (best));
-			// if(trace_fraction < near)
 			if (G->trace_fraction < near_)
 			{
-				// near = trace_fraction;
 				near_ = G->trace_fraction;
-				// dir = v_forward;
 				dir = G->v_forward;
 			}
-			// }
 			k = k + 1.0f;
 		}
-		// if(dir == '0 0 0')
 		if (qveq (dir, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
-			// dir = best.origin - self.origin;
 			dir = E (best)->origin - E (G->self)->origin;
-			// dir_z = 0;
 			dir.z = 0.0f;
-			// dir = normalize(dir);
 			dir = qbi::normalize (dir);
 		}
-		// float speed = cvar_hget(cvarh_vr_test_throw_up_speed) * VRMetersToUnits();
 		t0 = qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
 		float speed = t0 * qc::VRMetersToUnits ();
-		// best.velocity = dir * speed + '0 0 1' * 3 * VRMetersToUnits();
 		glm::vec3 v3 = dir * speed;
 		Ent (best).set (&qfields::velocity, v3 + (glm::vec3 (0.0f, 0.0f, 3.0f) * qc::VRMetersToUnits ()));
-		// best.vr_rag_letgo = self;
 		Ent (best).set (&qfields::vr_rag_letgo, G->self);
-		// best.vr_rag_letgo_hand = 0;
 		Ent (best).set (&qfields::vr_rag_letgo_hand, 0.0f);
-		// best.vr_rag_letgo_time = time;
 		Ent (best).set (&qfields::vr_rag_letgo_time, G->time);
-		// cvar_hget(cvarh_vr_test_throw_up_speed), near * 512));
 		float t90 = qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
 		bi::dprint (bi::sprintf (qstr::ragimpact_test_s_flung_at_1f, E (best)->classname.bits (), t90, near_ * 512.0f));
-		// return;
 		return;
 	}
-	// if(xMode == 52 || xMode == 53)
 	if ((xMode == 52.0f) || (xMode == 53.0f))
 	{
-		// float up = xMode == 52 ? cvar_hget(cvarh_vr_test_drop_height) : 96;
 		float up = xMode == 52.0f ? qbi::cvar_hget (G->cvarh_vr_test_drop_height) : 96.0f;
-		// vector mid = (best.absmin + best.absmax) * 0.5;
 		glm::vec3 mid = (E (best)->absmin + E (best)->absmax) * 0.5f;
-		// setorigin(self, mid + '0 0 1' * (up - self.mins_z));
 		bi::setorigin (G->self, mid + (glm::vec3 (0.0f, 0.0f, 1.0f) * (up - E (G->self)->mins.z)));
-		// self.velocity = '0 0 0';
 		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// self.flags = self.flags - (self.flags & FL_ONGROUND);
 		game::self ().set (&qfields::flags, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
-		// dprint(sprintf("ragimpact test: you %g units over %s\n", up, best.classname));
 		bi::dprint (bi::sprintf (qstr::ragimpact_test_you_g_units_over, up, E (best)->classname.bits ()));
-		// return;
 		return;
 	}
-	// if(xMode == 60 || xMode == 61)
 	if ((xMode == 60.0f) || (xMode == 61.0f))
 	{
-		// float part = (xMode == 60) ? ragdolllimbs(best, 3) : ragdolllimbs(best, 6, 6);
 		float part = xMode == 60.0f ? bi::ragdolllimbs (Ent (best), 3.0f) : bi::ragdolllimbs (Ent (best), 6.0f, 6.0f);
-		// if(part < 0)
 		if (part < 0.0f)
 		{
-			// dprint(sprintf("ragimpact test: %s has no such part\n", best.classname));
 			bi::dprint (bi::sprintf (qstr::ragimpact_test_s_has_no_such, E (best)->classname.bits ()));
-			// return;
 			return;
 		}
-		// vector on = limbplace(best, part, (xMode == 60) ? 0 : 3); // (the head's middle; a point on the shin)
+		// (the head's middle; a point on the shin)
 		glm::vec3 on = bi::limbplace (Ent (best), part, xMode == 60.0f ? 0.0f : 3.0f);
-		// traceline(on, on - '0 0 256', TRUE, best);
 		bi::traceline (on, on - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, Ent (best));
-		// on_z = trace_endpos_z + cvar_hget(cvarh_vr_test_drop_height);
 		on.z = G->trace_endpos.z + qbi::cvar_hget (G->cvarh_vr_test_drop_height);
-		// setorigin(self, on - '0 0 1' * self.mins_z);
 		bi::setorigin (G->self, on - (glm::vec3 (0.0f, 0.0f, 1.0f) * E (G->self)->mins.z));
-		// self.velocity = '0 0 0';
 		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// self.flags = self.flags - (self.flags & FL_ONGROUND);
 		game::self ().set (&qfields::flags, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
-		// dprint(sprintf("ragimpact test: you %g units over %s's %s (health %g)\n", cvar_hget(cvarh_vr_test_drop_height),
-		// best.classname, (xMode == 60) ? "head" : "left shin", best.health));
 		t4 = qbi::cvar_hget (G->cvarh_vr_test_drop_height);
 		bi::dprint (bi::sprintf (qstr::ragimpact_test_you_g_units_over_2,
 		                         t4,
 		                         E (best)->classname.bits (),
 		                         xMode == 60.0f ? qstr::head.id () : qstr::left_shin.id (),
 		                         E (best)->health));
-		// return;
 		return;
 	}
-	// if(xMode == 63)
 	if (xMode == 63.0f)
 	{
-		// vector over = (best.absmin + best.absmax) * 0.5;
 		glm::vec3 over = (E (best)->absmin + E (best)->absmax) * 0.5f;
-		// traceline(over, over - '0 0 256', TRUE, best);
 		bi::traceline (over, over - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, Ent (best));
-		// over_z = trace_endpos_z + cvar_hget(cvarh_vr_test_drop_height);
 		over.z = G->trace_endpos.z + qbi::cvar_hget (G->cvarh_vr_test_drop_height);
-		// setorigin(self, over - '0 0 1' * self.mins_z);
 		bi::setorigin (G->self, over - (glm::vec3 (0.0f, 0.0f, 1.0f) * E (G->self)->mins.z));
-		// self.velocity = '0 0 0';
 		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// self.flags = self.flags - (self.flags & FL_ONGROUND);
 		game::self ().set (&qfields::flags, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
-		// dprint(sprintf("ragimpact test: you %g units over %s's middle (health %g)\n", cvar_hget(cvarh_vr_test_drop_height),
 		float t92 = qbi::cvar_hget (G->cvarh_vr_test_drop_height);
-		// best.classname, best.health));
 		bi::dprint (
 		    bi::sprintf (qstr::ragimpact_test_you_g_units_over_3, t92, E (best)->classname.bits (), E (best)->health));
-		// return;
 		return;
 	}
-	// if(xMode == 64)
 	if (xMode == 64.0f)
 	{
-		// float most = 0;
 		float most = 0.0f;
-		// float sum = 0;
 		float sum = 0.0f;
-		// float n = 0;
 		float n = 0.0f;
 		// for(float b = 0; b < VR_LIMB_JOINTS; b++)
 		float b = 0.0f;
 		while (frame.turn () && (b < 24.0f))
 		{
-			// vector at2 = ragdollpoint(best, b, '0 0 0', 1);
 			glm::vec3 at2 = bi::ragdollpoint (Ent (best), b, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
-			// if(at2 == '0 0 0')
 			if (qveq (at2, glm::vec3 (0.0f, 0.0f, 0.0f)))
 			{
-				// continue;
-				// if(vr_rimp_test_kept)
 			}
 			else if (G->vr_rimp_test_kept != 0.0f)
 			{
-				// float moved = vlen(at2 - vr_rimp_test_parts[b]);
 				float moved = qbi::vlen (at2 - game::at (G->vr_rimp_test_parts, (b * 3.0f) / 3.0f));
-				// most = max(most, moved);
 				most = qbi::max_ (most, moved);
-				// sum = sum + moved;
 				sum = sum + moved;
-				// n = n + 1;
 				n = n + 1.0f;
-				// else
-				// vr_rimp_test_parts[b] = at2;
 			}
 			else
 			{
 				game::ref (G->vr_rimp_test_parts, (b * 3.0f) / 3.0f) = at2;
-				// }
 			}
 			b = b + 1.0f;
 		}
-		// if(vr_rimp_test_kept)
 		if (G->vr_rimp_test_kept != 0.0f)
 		{
-			// most, n > 0 ? sum / n : 0));
 			bi::dprint (bi::sprintf (qstr::ragimpact_parts_s_g_parts_moved,
 			                         E (best)->classname.bits (),
 			                         n,
 			                         most,
 			                         n > 0.0f ? sum / n : 0.0f));
-			// else
-			// ragdollpoint(best, ragdolllimbs(best, 3), '0 0 0', 1)));
 		}
 		else
 		{
 			bi::ragdollpoint (Ent (best), bi::ragdolllimbs (Ent (best), 3.0f), glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 			bi::dprint (
 			    bi::sprintf (qstr::ragimpact_parts_s_its_parts_places, E (best)->classname.bits (), QV (OFS_RETURN)));
-			// vr_rimp_test_kept = 1;
 		}
 		G->vr_rimp_test_kept = 1.0f;
-		// return;
 		return;
 	}
-	// if(xMode == 65)
 	if (xMode == 65.0f)
 	{
-		// T_Damage(best, self, self, 1);
 		qc::T_Damage (Ent (best), G->self, G->self, 1.0f);
-		// best.health, time - best.vr_kd_since, best.vr_kd_until - best.vr_kd_since));
 		bi::dprint (bi::sprintf (qstr::ragimpact_test_s_hit_for_1,
 		                         E (best)->classname.bits (),
 		                         E (best)->health,
 		                         G->time - E (best)->vr_kd_since,
 		                         E (best)->vr_kd_until - E (best)->vr_kd_since));
-		// return;
 		return;
 	}
-	// if(xMode == 62)
 	if (xMode == 62.0f)
 	{
-		// T_Damage(best, world, self, best.health + 1);
 		qc::T_Damage (Ent (best), G->world, G->self, E (best)->health + 1.0f);
-		// dprint(sprintf("ragimpact test: %s killed, ragdoll %g\n", best.classname, isragdoll(best)));
 		bi::isragdoll (Ent (best));
 		bi::dprint (bi::sprintf (qstr::ragimpact_test_s_killed_ragdoll_g, E (best)->classname.bits (), F (OFS_RETURN)));
-		// return;
 		return;
 	}
-	// if(xMode == 59)
 	if (xMode == 59.0f)
 	{
-		// float drop = cvar_hget(cvarh_vr_test_drop_height);
 		float drop = qbi::cvar_hget (G->cvarh_vr_test_drop_height);
-		// setorigin(self, best.origin + '0 0 1' * (best.maxs_z + drop - self.mins_z));
 		bi::setorigin (G->self,
 		               E (best)->origin +
 		                   (glm::vec3 (0.0f, 0.0f, 1.0f) * ((E (best)->maxs.z + drop) - E (G->self)->mins.z)));
-		// self.velocity = '0 0 0';
 		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// self.flags = self.flags - (self.flags & FL_ONGROUND);
 		game::self ().set (&qfields::flags, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
-		// dprint(sprintf("ragimpact test: you %g units over standing %s (health %g)\n", drop, best.classname, best.health));
 		bi::dprint (
 		    bi::sprintf (qstr::ragimpact_test_you_g_units_over_4, drop, E (best)->classname.bits (), E (best)->health));
-		// return;
 		return;
 	}
-	// if(xMode == 58)
 	if (xMode == 58.0f)
 	{
-		// vector mid = (best.absmin + best.absmax) * 0.5;
 		glm::vec3 mid_77549 = (E (best)->absmin + E (best)->absmax) * 0.5f;
-		// float wall = 2;
 		float wall = 2.0f;
-		// vector way = '0 0 0';
 		glm::vec3 way = glm::vec3 (0.0f, 0.0f, 0.0f);
-		// for(float w = 0; w < 8; w++)
 		float w = 0.0f;
 		while (frame.turn () && (w < 8.0f))
 		{
-			// makevectors('0 1 0' * w * 45);
 			bi::makevectors ((glm::vec3 (0.0f, 1.0f, 0.0f) * w) * 45.0f);
-			// traceline(mid, mid + v_forward * 512, TRUE, best);
 			bi::traceline (mid_77549, mid_77549 + (G->v_forward * 512.0f), 1.0f, Ent (best));
-			// if(trace_fraction < wall)
 			if (G->trace_fraction < wall)
 			{
-				// wall = trace_fraction;
 				wall = G->trace_fraction;
-				// way = v_forward;
 				way = G->v_forward;
 			}
-			// }
 			w = w + 1.0f;
 		}
-		// if(way == '0 0 0')
 		if (qveq (way, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
-			// dprint("ragimpact test: no wall near\n");
 			bi::dprint (qstr::ragimpact_test_no_wall_near_nl);
-			// return;
 			return;
 		}
-		// float move = wall * 512 - 48 - best.maxs_x;
 		float move = ((wall * 512.0f) - 48.0f) - E (best)->maxs.x;
-		// setorigin(best, best.origin + way * move);
 		bi::setorigin (Ent (best), E (best)->origin + (way * move));
-		// dprint(sprintf("ragimpact test: %s moved %.0f units towards a wall, 48 off it\n", best.classname, move));
 		bi::dprint (bi::sprintf (qstr::ragimpact_test_s_moved_0f_units, E (best)->classname.bits (), move));
-		// return;
 		return;
 	}
-	// if(xMode == 54)
 	if (xMode == 54.0f)
 	{
-		// VR_Manhandle_Shaken(best);
 		qc::VR_Manhandle_Shaken (Ent (best));
-		// dprint(sprintf("ragimpact test: %s staggered now\n", best.classname));
 		bi::dprint (bi::sprintf (qstr::ragimpact_test_s_staggered_now_nl, E (best)->classname.bits ()));
-		// return;
 		return;
 	}
-	// if(xMode == 55)
 	if (xMode == 55.0f)
 	{
-		// float full = best.max_health > 0 ? best.max_health : best.health;
 		float full = E (best)->max_health > 0.0f ? E (best)->max_health : E (best)->health;
-		// best.health = max(1, rint(full * 0.2));
 		Ent (best).set (&qfields::health, qbi::max_ (1.0f, qbi::rint (full * 0.200000003f)));
-		// dprint(sprintf("ragimpact test: %s at %g of %g health\n", best.classname, best.health, full));
 		bi::dprint (bi::sprintf (qstr::ragimpact_test_s_at_g_of, E (best)->classname.bits (), E (best)->health, full));
-		// return;
 		return;
 	}
-	// };
 }
 } // namespace qc
 

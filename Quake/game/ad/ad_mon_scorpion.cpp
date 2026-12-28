@@ -178,21 +178,19 @@ void ad_pinch_melee (float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_melee);
-	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
 		return;
 	}
-	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
-	// ad_ai_charge(10);       // Get closer for extra bite
+	// Get closer for extra bite
 	qc::ad_ai_charge (game::self (), 10.0f);
-	// ad_ai_damagebreakable(10);     // Damage any breakables
+	// Damage any breakables
 	qc::ad_ai_damagebreakable (10.0f);
-	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEESCORPION,ad_FALSE), ad_FALSE, ad_FALSE)) return; // Too far away // AD support: reach and melee arc (fight.qc V
+	// Too far away // AD support: reach and melee arc (fight.qc V
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEESCORPION, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
@@ -201,37 +199,28 @@ void ad_pinch_melee (float ad_side)
 	{
 		return;
 	}
-	// if (!self.enemy.takedamage) return;
 	if (!QI (E (E (G->self)->enemy)->takedamage))
 	{
 		return;
 	}
-	// if (self.ad_meleeattack < 1) sound(self, ad_CHAN_WEAPON, "scorpion/clawattack1.wav", ad_TRUE, ad_TRUE);
 	if (E (G->self)->ad_meleeattack < 1.0f)
 	{
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::scorpion_clawattack1_wav, 1.0f, 1.0f);
-		// else sound(self, ad_CHAN_WEAPON, "scorpion/clawattack2.wav", ad_TRUE, ad_TRUE);
 	}
 	else
 	{
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::scorpion_clawattack2_wav, 1.0f, 1.0f);
-		// self.ad_meleeattack = 1 - self.ad_meleeattack;
 	}
 	game::self ().set (&qfields::ad_meleeattack, 1.0f - E (G->self)->ad_meleeattack);
-	// ad_ldmg = (random() + random() + random()) * 4;
 	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
 	float ad_ldmg = (QF (t0) + qbi::random ()) * 4.0f;
-	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
 		ad_ldmg = 1.0f;
 	}
-	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
 	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
-	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
 	qc::ad_SpawnMeatSpray (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_side);
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:126
@@ -243,15 +232,12 @@ void ad_pinch_tailsound (Ent self)
 	if (self->ad_meleeattack < 1.0f)
 	{
 		qc::sound (self, 1.0f, qstr::scorpion_tailfire1_wav, 1.0f, 1.0f);
-		// else sound(self, ad_CHAN_WEAPON, "scorpion/tailfire2.wav", ad_TRUE, ad_TRUE);
 	}
 	else
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::scorpion_tailfire2_wav, 1.0f, 1.0f);
-		// self.ad_meleeattack = 1 - self.ad_meleeattack;
 	}
 	self.set (&qfields::ad_meleeattack, 1.0f - self->ad_meleeattack);
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:134
@@ -259,46 +245,31 @@ void ad_pinch_tailspike (Ent self, glm::vec3 ad_tailofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_tailspike);
-	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
 		return;
 	}
-	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
-	// ad_ai_face();
 	qc::ad_ai_face (self);
-	// ad_pinch_tailsound();
 	qc::ad_pinch_tailsound (self);
-	// self.ad_attack_speed = ad_SPEED_SCORPTAIL + (ad_skill * ad_SPEED_SCORPSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_SCORPTAIL + (G->ad_skill * qk::ad_SPEED_SCORPSKILL));
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// ad_org = self.origin + ad_attack_vector(ad_tailofs);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_tailofs);
 	// ad_dir = self.enemy.origin + v_right*(ad_TAILOFFSET*3);
 	glm::vec3 ad_dir = E (self->enemy)->origin + (G->v_right * 24.0f);
-	// ad_dir = normalize(ad_dir - ad_org);
 	ad_dir = qbi::normalize (ad_dir - ad_org);
-	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_SCORP, self.ad_attack_speed+random()*25);
 	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_SCORP, self->ad_attack_speed + (qbi::random () * 25.0f));
-	// ad_dir = self.enemy.origin;
 	ad_dir = E (self->enemy)->origin;
-	// ad_dir = normalize(ad_dir - ad_org);
 	ad_dir = qbi::normalize (ad_dir - ad_org);
-	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_SCORP, self.ad_attack_speed+random()*25);
 	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_SCORP, self->ad_attack_speed + (qbi::random () * 25.0f));
 	// ad_dir = self.enemy.origin - v_right*(ad_TAILOFFSET*3);
 	ad_dir = E (self->enemy)->origin - (G->v_right * 24.0f);
-	// ad_dir = normalize(ad_dir - ad_org);
 	ad_dir = qbi::normalize (ad_dir - ad_org);
-	// ad_launch_projectile (ad_org, ad_dir, ad_CT_PROJ_SCORP, self.ad_attack_speed+random()*25);
 	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_SCORP, self->ad_attack_speed + (qbi::random () * 25.0f));
-	// }
 }
 
 // ad/ad_mon_scorpion.qc:161
@@ -311,15 +282,12 @@ static void ad_pinch_tail1_act (Ent self)
 	if (self->lefty < 1.0f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::scorpion_tailattack1_wav, 1.0f, 1.0f);
-		// else sound (self, ad_CHAN_VOICE, "scorpion/tailattack2.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::scorpion_tailattack2_wav, 1.0f, qk::ATTN_NORM);
-		// self.lefty = 1 - self.lefty;
 	}
 	self.set (&qfields::lefty, 1.0f - self->lefty);
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:171
@@ -327,12 +295,11 @@ static void ad_pinch_tail7_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_pinch_tail7 =[ $attackA14,  ad_pinch_tail8 ] {
-	// if (VR_AimCone_Wait(ad_pinch_tail7, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
+	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_pinch_tail7), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
-	// ad_pinch_tailspike('32 8 14');};
 	qc::ad_pinch_tailspike (self, glm::vec3 (32.0f, 8.0f, 14.0f));
 }
 
@@ -341,47 +308,37 @@ void ad_pinch_jumptouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_jumptouch);
-	// if (self.health <= 0) return;
 	if (E (G->self)->health <= 0.0f)
 	{
 		return;
 	}
-	// ad_ai_jumpbreakable(20);   // Damage any breakables
+	// Damage any breakables
 	qc::ad_ai_jumpbreakable (20.0f);
-	// self.touch = ad_SUB_Null;   // No more touching
+	// No more touching
 	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
-	// self.count = self.count + 1; //Total amount of touch jumps
+	// Total amount of touch jumps
 	game::self ().set (&qfields::count, E (G->self)->count + 1.0f);
-	// self.think = self.ad_th_jumpexit; // Exit frame
+	// Exit frame
 	game::self ().set (&qfields::think, E (G->self)->ad_th_jumpexit);
-	// self.ad_jumptouch = other;   // Keep track of touch target
+	// Keep track of touch target
 	game::self ().set (&qfields::ad_jumptouch, G->other);
-	// if (self.ad_classgroup != other.ad_classgroup && other.takedamage) {
 	if ((E (G->self)->ad_classgroup != E (G->other)->ad_classgroup) && E (G->other)->takedamage)
 	{
-		// sound (self, ad_CHAN_VOICE, "scorpion/jumphit.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::scorpion_jumphit_wav, 1.0f, qk::ATTN_NORM);
-		// ad_BleedDeBuff(other);
 		qc::ad_BleedDeBuff (G->other);
-		// ad_spawn_touchblood (self, self.enemy, 100);
 		qc::ad_spawn_touchblood (G->self, Ent (QI (E (G->self)->enemy.bits ())), 100.0f);
 	}
-	// if (!checkbottom(self)) {
 	if (!QI (bi::checkbottom (G->self)))
 	{
-		// if (self.flags & ad_FL_ONGROUND) {
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
-			// if (self.count < 2)  self.think = self.ad_th_jump;
 			if (E (G->self)->count < 2.0f)
 			{
 				game::self ().set (&qfields::think, E (G->self)->ad_th_jump);
 			}
-			// self.nextthink = time + 0.1;
 		}
 	}
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:213
@@ -390,21 +347,17 @@ static void ad_pinch_leap1_act (Ent self)
 	QCPP_VM ();
 	// void() ad_pinch_leap1 =[ $attackC1, ad_pinch_leap2 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	// self.jump_flag = time + ad_MONAI_JUMPSCORPTIME;
 	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPSCORPTIME);
 	// if (self.lefty < 1) sound (self, ad_CHAN_VOICE, "scorpion/jumpattack1.wav", 1, ad_ATTN_NORM);
 	if (self->lefty < 1.0f)
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::scorpion_jumpattack1_wav, 1.0f, 1.0f);
-		// else sound (self, ad_CHAN_VOICE, "scorpion/jumpattack2.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::scorpion_jumpattack2_wav, 1.0f, qk::ATTN_NORM);
-		// self.lefty = 1 - self.lefty;
 	}
 	self.set (&qfields::lefty, 1.0f - self->lefty);
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:220
@@ -413,30 +366,18 @@ static void ad_pinch_leap3_act (Ent self)
 	QCPP_VM ();
 	// void() ad_pinch_leap3 =[ $attackC5, ad_pinch_leap4 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	// self.ad_attack_speed = self.ad_jumpdist_x + (random()*self.ad_jumpdist_z);
 	self.set (&qfields::ad_attack_speed, self->ad_jumpdist.x + (qbi::random () * self->ad_jumpdist.z));
-	// self.pos2 = self.enemy.origin + '0 0 24';
 	self.set (&qfields::pos2, E (self->enemy)->origin + glm::vec3 (0.0f, 0.0f, 24.0f));
-	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.pos2, self.ad_attack_speed);
 	self.set (&qfields::ad_attack_elev,
 	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, self->pos2, self->ad_attack_speed));
-	// self.pos1 = vectoangles(self.pos2 - self.origin);
 	self.set (&qfields::pos1, bi::vectoangles (self->pos2 - self->origin));
-	// self.pos1_x = -self.ad_attack_elev;
 	QSETF (self, fld::pos1, 579440, 0.0f - self->ad_attack_elev);
-	// makevectors (self.pos1);
 	bi::makevectors (self->pos1);
-	// self.velocity = v_forward * self.ad_attack_speed;
 	self.set (&qfields::velocity, G->v_forward * self->ad_attack_speed);
-	// self.jump_flag = time + ad_MONAI_JUMPSCORPTIME;
 	self.set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPSCORPTIME);
-	// self.touch = ad_pinch_jumptouch;
 	self.set (&qfields::touch, game::Fn (fnum::ad_pinch_jumptouch));
-	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:241
@@ -444,17 +385,13 @@ static void ad_pinch_leap6_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_pinch_leap6 =[ $attackC9, ad_pinch_leap8 ] {
-	// if (ad_CheckZeroVector(self.velocity) || self.oldorigin == self.origin) {
 	if (qc::ad_CheckZeroVector (self->velocity) || qveq (self->oldorigin, self->origin))
 	{
-		// self.ideal_yaw = random() * 360; //random jump angle
+		// random jump angle
 		self.set (&qfields::ideal_yaw, qbi::random () * 360.0f);
-		// self.think = ad_pinch_leap3;
 		self.set (&qfields::think, game::Fn (fnum::ad_pinch_leap3));
 	}
-	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:256
@@ -462,13 +399,10 @@ static void ad_pinch_leap13_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_pinch_leap13 =[ $attackC18, ad_pinch_leap14] {
-	// if (ad_ai_checkmelee(ad_MONAI_MELEESCORPION,ad_FALSE) && self.enemy.health > 0)
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEESCORPION, 0.0f) && (E (self->enemy)->health > 0.0f))
 	{
-		// self.think = ad_pinch_claw2;
 		self.set (&qfields::think, game::Fn (fnum::ad_pinch_claw2));
 	}
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:265
@@ -476,7 +410,6 @@ void ad_pinch_growangle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_growangle);
-	// void() ad_pinch_growangle = {self.angles_y = self.angles_y + self.lefty;};
 	QSETF (self, fld::angles_y, 579530, self->angles.y + self->lefty);
 }
 
@@ -485,31 +418,19 @@ static void ad_pinch_grow10_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_pinch_grow10= [ $grow10, ad_pinch_run1 ] {
-	// if (pointcontents(self.origin) == ad_CONTENT_SOLID) {
 	if (bi::pointcontents (self->origin) == qk::CONTENT_SOLID)
 	{
-		// self.health = self.ad_gibhealth;
 		self.set (&qfields::health, self->ad_gibhealth);
-		// ad_Killed(self, self);
 		qc::ad_Killed (G->self, G->self);
-		// };
 		return;
 	}
-	// self.angles_y = self.angles_y + self.lefty;
 	QSETF (G->self, fld::angles_y, 579574, self->angles.y + self->lefty);
-	// ad_FoundHuntTarget(ad_TRUE);
 	qc::ad_FoundHuntTarget (self, 1.0f);
-	// self.ad_th_stand = ad_pinch_idle1;
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_pinch_idle1));
-	// self.ad_th_walk = ad_pinch_walk1;
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_pinch_walk1));
-	// self.ad_th_run = ad_pinch_run1;
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_pinch_run1));
-	// self.ad_th_melee = ad_pinch_claw1;
 	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_pinch_claw1));
-	// self.ad_th_missile = ad_pinch_tail1;
 	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_pinch_tail1));
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:299
@@ -517,25 +438,19 @@ void ad_pinch_grow (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_grow);
-	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run  = ad_SUB_Null;
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_SUB_Null));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_SUB_Null));
-	// if (random() < 0.5) self.lefty = 36;
 	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::lefty, 36.0f);
-		// else self.lefty = -36;
 	}
 	else
 	{
 		self.set (&qfields::lefty, -36.0f);
-		// ad_monster_sightsound();
 	}
 	qc::ad_monster_sightsound (self);
-	// ad_pinch_grow1();
 	game::playFrame (game::Fn (fnum::ad_pinch_grow1));
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:323
@@ -543,37 +458,27 @@ void ad_pinch_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_pain);
-	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
-	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
-		// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (qbi::random () < 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
-			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
-			// self.ad_pain_finished = time + 1;
 		}
 		QSETF (self, fld::ad_pain_finished, 579649, G->time + 1.0f);
-		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		if ((self->ad_pain_check == 1.0f) || (self->ad_pain_check == 2.0f))
 		{
-			// if (random() < 0.5) ad_pinch_painA1();
 			if (qbi::random () < 0.5f)
 			{
 				game::playFrame (game::Fn (fnum::ad_pinch_painA1));
-				// };
 				return;
 			}
-			// else ad_pinch_painB1();
 			game::playFrame (game::Fn (fnum::ad_pinch_painB1));
 		}
-		// };
 	}
 }
 
@@ -582,17 +487,12 @@ void ad_pinch_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_pinch_die);
-	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
-	// if (!self.ad_gibbed) {
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
-		// ad_pinch_die1();
 		game::playFrame (game::Fn (fnum::ad_pinch_die1));
 	}
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:373
@@ -601,36 +501,27 @@ void ad_monster_scorpion ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_scorpion);
 	const Ent self = game::self ();
-	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
-	// self.mdl = "progs/mon_scorpion.mdl";
 	self.set (&qfields::mdl, qstr::progs_mon_scorpion_mdl);
-	// self.ad_headmdl = "progs/h_scorpion.mdl";  // Front Jaws
+	// Front Jaws
 	self.set (&qfields::ad_headmdl, qstr::progs_h_scorpion_mdl);
-	// self.ad_gib1mdl = "progs/gib_scorpleg.mdl"; // Single Leg
+	// Single Leg
 	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_scorpleg_mdl);
-	// self.ad_gib2mdl = "progs/gib_scorptail.mdl"; // Tail + Sting
+	// Tail + Sting
 	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_scorptail_mdl);
-	// self.ad_gib3mdl = "progs/gib_scorpclaw.mdl"; // Claw
+	// Claw
 	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_scorpclaw_mdl);
-	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
-	// precache_model (self.ad_headmdl);
 	bi::precache_model (self->ad_headmdl);
-	// precache_model (self.ad_gib1mdl);
 	bi::precache_model (self->ad_gib1mdl);
-	// precache_model (self.ad_gib2mdl);
 	bi::precache_model (self->ad_gib2mdl);
-	// precache_model (self.ad_gib3mdl);
 	bi::precache_model (self->ad_gib3mdl);
-	// if (random() < 0.5) self.ad_gib2mdl = self.ad_gib3mdl;
 	if (qbi::random () < 0.5f)
 	{
 		self.set (&qfields::ad_gib2mdl, self->ad_gib3mdl);
-		// else if (random() < 0.5) self.ad_gib2mdl = self.ad_gib1mdl;
 	}
 	else
 	{
@@ -638,94 +529,61 @@ void ad_monster_scorpion ()
 		{
 			self.set (&qfields::ad_gib2mdl, self->ad_gib1mdl);
 		}
-		// if (self.spawnflags & ad_MON_SCORPION_STINGER) {
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SCORPION_STINGER) != 0.0f)
 	{
-		// self.ad_idle_sound = "scorpion/idle1.wav";
 		self.set (&qfields::ad_idle_sound, qstr::scorpion_idle1_wav);
-		// self.ad_idle_sound2 = "scorpion/idle2.wav";
 		self.set (&qfields::ad_idle_sound2, qstr::scorpion_idle2_wav);
-		// self.ad_sight_sound = "scorpion/sight1.wav";
 		self.set (&qfields::ad_sight_sound, qstr::scorpion_sight1_wav);
-		// precache_sound("scorpion/jumpattack1.wav");
 		bi::precache_sound (qstr::scorpion_jumpattack1_wav);
-		// precache_sound("scorpion/jumpattack2.wav");
 		bi::precache_sound (qstr::scorpion_jumpattack2_wav);
-		// precache_sound("scorpion/jumphit.wav");
 		bi::precache_sound (qstr::scorpion_jumphit_wav);
-		// if (self.health < 1) self.health = 120;
 		if (self->health < 1.0f)
 		{
 			self.set (&qfields::health, 120.0f);
 		}
-		// self.ad_gibhealth = -25;
 		self.set (&qfields::ad_gibhealth, -25.0f);
-		// self.ad_idlemoreoften = ad_TRUE;  // More creepy idle sounds
+		// More creepy idle sounds
 		self.set (&qfields::ad_idlemoreoften, 1.0f);
-		// self.ad_exactskin = 3;    // Black skin
+		// Black skin
 		self.set (&qfields::ad_exactskin, 3.0f);
-		// else {
-		// precache_model (ad_MODEL_PROJ_SCORP);  // Large green spike
+		// Large green spike
 	}
 	else
 	{
 		bi::precache_model (Str (G->ad_MODEL_PROJ_SCORP));
-		// self.ad_idle_sound = "scorpion/warning1.wav";
 		self.set (&qfields::ad_idle_sound, qstr::scorpion_warning1_wav);
-		// self.ad_idle_sound2 = "scorpion/warning2.wav";
 		self.set (&qfields::ad_idle_sound2, qstr::scorpion_warning2_wav);
-		// self.ad_sight_sound = "scorpion/hiss.wav";
 		self.set (&qfields::ad_sight_sound, qstr::scorpion_hiss_wav);
-		// precache_sound("scorpion/tailfire1.wav");
 		bi::precache_sound (qstr::scorpion_tailfire1_wav);
-		// precache_sound("scorpion/tailfire2.wav");
 		bi::precache_sound (qstr::scorpion_tailfire2_wav);
-		// precache_sound("scorpion/tailattack1.wav");
 		bi::precache_sound (qstr::scorpion_tailattack1_wav);
-		// precache_sound("scorpion/tailattack2.wav");
 		bi::precache_sound (qstr::scorpion_tailattack2_wav);
-		// if (self.health < 1) self.health = 80;
 		if (self->health < 1.0f)
 		{
 			self.set (&qfields::health, 80.0f);
 		}
-		// self.ad_gibhealth = -20;
 		self.set (&qfields::ad_gibhealth, -20.0f);
-		// if (!self.ad_exactskin) self.ad_exactskin = rint((random()*3)-0.5);
 		if (!QI (self->ad_exactskin))
 		{
 			self.set (&qfields::ad_exactskin, qbi::rint ((qbi::random () * 3.0f) + -0.5f));
 		}
-		// precache_sound (self.ad_idle_sound);
 	}
 	bi::precache_sound (self->ad_idle_sound);
-	// precache_sound (self.ad_idle_sound2);
 	bi::precache_sound (self->ad_idle_sound2);
-	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
-	// self.ad_pain_sound = "scorpion/pain1.wav";
 	self.set (&qfields::ad_pain_sound, qstr::scorpion_pain1_wav);
-	// self.ad_pain_sound2 = "scorpion/pain2.wav";
 	self.set (&qfields::ad_pain_sound2, qstr::scorpion_pain2_wav);
-	// precache_sound(self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
-	// precache_sound(self.ad_pain_sound2);
 	bi::precache_sound (self->ad_pain_sound2);
-	// self.ad_death_sound = "scorpion/death1.wav";
 	self.set (&qfields::ad_death_sound, qstr::scorpion_death1_wav);
-	// precache_sound(self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
-	// precache_sound("scorpion/clawattack1.wav");
 	bi::precache_sound (qstr::scorpion_clawattack1_wav);
-	// precache_sound("scorpion/clawattack2.wav");
 	bi::precache_sound (qstr::scorpion_clawattack2_wav);
-	// if (self.ad_classtype != ad_CT_CACHESCORPION) ad_setup_scorpion();
 	if (self->ad_classtype != qk::ad_CT_CACHESCORPION)
 	{
 		qc::ad_setup_scorpion ();
 	}
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:441
@@ -734,11 +592,8 @@ void ad_monster_wraithminion2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_wraithminion2);
 	const Ent self = game::self ();
-	// self.ad_classtype = ad_CT_CACHESCORPION;
 	self.set (&qfields::ad_classtype, qk::ad_CT_CACHESCORPION);
-	// ad_monster_scorpion();
 	qc::ad_monster_scorpion ();
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:448
@@ -747,115 +602,85 @@ void ad_setup_scorpion ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_setup_scorpion);
 	const Ent self = game::self ();
-	// self.solid = ad_SOLID_NOT;    // No interaction with world
+	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
+	// Static item, no movement
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TINY;
 	if (self->ad_bboxtype < 1.0f)
 	{
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_TINY);
 	}
-	// self.ad_gibbed = ad_FALSE;
 	self.set (&qfields::ad_gibbed, 0.0f);
-	// self.ad_pain_flinch = 10;    // Always flinch
+	// Always flinch
 	self.set (&qfields::ad_pain_flinch, 10.0f);
-	// self.yaw_speed = 30;    // Very fast turning (def=20)
+	// Very fast turning (def=20)
 	self.set (&qfields::yaw_speed, 30.0f);
-	// self.ad_steptype = ad_FS_TYPELIGHT;
 	self.set (&qfields::ad_steptype, qk::ad_FS_TYPELIGHT);
-	// self.ad_pain_longanim = ad_FALSE;   // No long pain animation
+	// No long pain animation
 	self.set (&qfields::ad_pain_longanim, 0.0f);
-	// self.ad_blockudeath = ad_TRUE;   // No humanoid death sound
+	// No humanoid death sound
 	self.set (&qfields::ad_blockudeath, 1.0f);
-	// self.ad_meleeoffset = '32 0 10';  // Claw attack offset
+	// Claw attack offset
 	self.set (&qfields::ad_meleeoffset, glm::vec3 (32.0f, 0.0f, 10.0f));
-	// self.ad_attack_offset = '32 8 14';  // Nail attack offset
+	// Nail attack offset
 	self.set (&qfields::ad_attack_offset, glm::vec3 (32.0f, 8.0f, 14.0f));
-	// self.ad_poisonous = ad_FALSE;    // Scorpions have bleeding debuff
+	// Scorpions have bleeding debuff
 	self.set (&qfields::ad_poisonous, 0.0f);
-	// self.ad_deathstring = " was stung by a Scorpion\n";
 	self.set (&qfields::ad_deathstring, qstr::was_stung_by_a_scorpion_nl);
-	// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '575 0 50';
 	if (qc::ad_CheckZeroVector (self->ad_jumpdist) != 0.0f)
 	{
 		self.set (&qfields::ad_jumpdist, glm::vec3 (575.0f, 0.0f, 50.0f));
 	}
-	// if (self.ad_jumprange_x <= 0) self.ad_jumprange_x = ad_MONAI_JUMPSCORPNEAR;
 	if (self->ad_jumprange.x <= 0.0f)
 	{
 		QSETF (G->self, fld::ad_jumprange_x, 579869, qk::ad_MONAI_JUMPSCORPNEAR);
 	}
-	// if (self.ad_jumprange_y <= self.ad_jumprange_x) self.ad_jumprange_y = ad_MONAI_JUMPSCORPFAR;
 	if (self->ad_jumprange.y <= self->ad_jumprange.x)
 	{
 		QSETF (G->self, fld::ad_jumprange_y, 579875, qk::ad_MONAI_JUMPSCORPFAR);
 	}
-	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
-	// self.ad_resist_rockets = self.ad_resist_cells = 0;
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
-	// self.ad_th_checkattack = ad_ScorpionCheckAttack;
 	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_ScorpionCheckAttack));
-	// self.ad_th_pain = ad_pinch_pain;
 	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_pinch_pain));
-	// self.ad_th_die = ad_pinch_die;
 	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_pinch_die));
-	// if (self.ad_classtype == ad_CT_MINIONSCORPION) {
 	if (self->ad_classtype == qk::ad_CT_MINIONSCORPION)
 	{
-		// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_pinch_grow;
 		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_pinch_grow));
 		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_pinch_grow));
 		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_pinch_grow));
-		// self.ad_th_melee = self.ad_th_missile = ad_SUB_Null;
 		self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_SUB_Null));
 		self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_SUB_Null));
-		// else {
-		// self.ad_th_stand = ad_pinch_idle1;
 	}
 	else
 	{
 		self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_pinch_idle1));
-		// self.ad_th_walk = ad_pinch_walk1;
 		self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_pinch_walk1));
-		// self.ad_th_run = ad_pinch_run1;
 		self.set (&qfields::ad_th_run, game::Fn (fnum::ad_pinch_run1));
-		// self.ad_th_melee = ad_pinch_claw1;
 		self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_pinch_claw1));
-		// if (self.spawnflags & ad_MON_SCORPION_STINGER) {
 		if ((float)((int)self->spawnflags & (int)qk::ad_MON_SCORPION_STINGER) != 0.0f)
 		{
-			// self.ad_th_jump = ad_pinch_leap1;
 			self.set (&qfields::ad_th_jump, game::Fn (fnum::ad_pinch_leap1));
-			// self.ad_th_jumpexit = ad_pinch_leap8;
 			self.set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_pinch_leap8));
-			// else self.ad_th_missile = ad_pinch_tail1;
 		}
 		else
 		{
 			self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_pinch_tail1));
-			// self.ad_gib1skin = self.ad_gib2skin = self.ad_gib3skin = self.ad_exactskin;
 		}
 	}
 	int t0 = QI (self->ad_exactskin);
 	self.set (&qfields::ad_gib3skin, QF (t0));
 	self.set (&qfields::ad_gib2skin, QF (t0));
 	self.set (&qfields::ad_gib1skin, QF (t0));
-	// if(!self.ad_classtype) self.ad_classtype = ad_CT_MONSCORPION;
 	if (!QI (self->ad_classtype))
 	{
 		self.set (&qfields::ad_classtype, qk::ad_CT_MONSCORPION);
 	}
-	// self.ad_classgroup = ad_CG_SPIDER;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_SPIDER);
-	// self.ad_classmove = ad_MON_MOVEWALK;
 	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
-	// ad_monster_start();
 	qc::ad_monster_start ();
-	// };
 }
 
 // ad/ad_mon_scorpion.qc:507
@@ -864,69 +689,54 @@ void ad_minion_scorpion (glm::vec3 ad_minion_org, Ent ad_minion_targ)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_minion_scorpion);
 	const Ent self = game::self ();
-	// if (ad_entity_pcontent(ad_minion_org)) return;
 	if (qc::ad_entity_pcontent (self, ad_minion_org) != 0.0f)
 	{
 		return;
 	}
-	// ad_update_minioncount(self.owner, 1);  // Update spawn counters
+	// Update spawn counters
 	qc::ad_update_minioncount (self->owner, 1.0f);
-	// ad_minion = spawn();
 	int ad_minion = bi::spawn ().ofs ();
-	// ad_minion.classname = "monster_scorpion"; // For function searching
+	// For function searching
 	Ent (ad_minion).set (&qfields::classname, qstr::monster_scorpion);
-	// setorigin(ad_minion, ad_minion_org);   // Move to new location
+	// Move to new location
 	bi::setorigin (Ent (ad_minion), ad_minion_org);
-	// ad_minion.owner = self.owner;    // Spawner Parent Link
+	// Spawner Parent Link
 	Ent (ad_minion).set (&qfields::owner, self->owner);
-	// self.owner = ad_minion;     // Stop gibs interacting with minion
+	// Stop gibs interacting with minion
 	self.set (&qfields::owner, Ent (ad_minion));
-	// ad_minion.effects = ad_minion.flags = 0;  // make sure are blank
+	// make sure are blank
 	Ent (ad_minion).set (&qfields::flags, 0.0f);
 	Ent (ad_minion).set (&qfields::effects, 0.0f);
-	// ad_minion.ad_gibondeath = 1;     // Always gib on death
+	// Always gib on death
 	Ent (ad_minion).set (&qfields::ad_gibondeath, 1.0f);
-	// ad_minion.ad_classtype = ad_CT_MINIONSCORPION; // Special minion class
+	// Special minion class
 	Ent (ad_minion).set (&qfields::ad_classtype, qk::ad_CT_MINIONSCORPION);
-	// ad_minion.enemy = ad_minion_targ;    // Target to attack
+	// Target to attack
 	Ent (ad_minion).set (&qfields::enemy, ad_minion_targ);
-	// ad_minion.ad_minion_active = ad_TRUE;   // Minion flag
+	// Minion flag
 	Ent (ad_minion).set (&qfields::ad_minion_active, 1.0f);
-	// ad_minion.ad_bodyfadeaway = ad_TRUE;    // Get rid of body
+	// Get rid of body
 	Ent (ad_minion).set (&qfields::ad_bodyfadeaway, 1.0f);
-	// ad_minion.spawnflags = 0;
 	Ent (ad_minion).set (&qfields::spawnflags, 0.0f);
-	// ad_minion.mdl = "progs/mon_scorpion.mdl";
 	Ent (ad_minion).set (&qfields::mdl, qstr::progs_mon_scorpion_mdl);
-	// ad_minion.ad_headmdl = "progs/h_scorpion.mdl"; // Front Jaws
+	// Front Jaws
 	Ent (ad_minion).set (&qfields::ad_headmdl, qstr::progs_h_scorpion_mdl);
-	// ad_minion.ad_gib1mdl = "progs/gib_scorpleg.mdl"; // Single Leg
+	// Single Leg
 	Ent (ad_minion).set (&qfields::ad_gib1mdl, qstr::progs_gib_scorpleg_mdl);
-	// ad_minion.ad_gib2mdl = "progs/gib_scorptail.mdl"; // Tail + Sting
+	// Tail + Sting
 	Ent (ad_minion).set (&qfields::ad_gib2mdl, qstr::progs_gib_scorptail_mdl);
-	// ad_minion.ad_gib3mdl = "progs/gib_scorpclaw.mdl"; // Claw
+	// Claw
 	Ent (ad_minion).set (&qfields::ad_gib3mdl, qstr::progs_gib_scorpclaw_mdl);
-	// ad_minion.ad_exactskin = rint((random()*3)-0.5);
 	Ent (ad_minion).set (&qfields::ad_exactskin, qbi::rint ((qbi::random () * 3.0f) + -0.5f));
-	// ad_minion.ad_gibhealth = -20;
 	Ent (ad_minion).set (&qfields::ad_gibhealth, -20.0f);
-	// ad_minion.health = 80;
 	Ent (ad_minion).set (&qfields::health, 80.0f);
-	// ad_minion.ad_idle_sound = "scorpion/warning1.wav";
 	Ent (ad_minion).set (&qfields::ad_idle_sound, qstr::scorpion_warning1_wav);
-	// ad_minion.ad_idle_sound2 = "scorpion/warning2.wav";
 	Ent (ad_minion).set (&qfields::ad_idle_sound2, qstr::scorpion_warning2_wav);
-	// ad_minion.ad_sight_sound = "scorpion/hiss.wav";
 	Ent (ad_minion).set (&qfields::ad_sight_sound, qstr::scorpion_hiss_wav);
-	// ad_minion.ad_pain_sound = "spider/pain1.wav";
 	Ent (ad_minion).set (&qfields::ad_pain_sound, qstr::spider_pain1_wav);
-	// ad_minion.ad_pain_sound2 = "spider/pain2.wav";
 	Ent (ad_minion).set (&qfields::ad_pain_sound2, qstr::spider_pain2_wav);
-	// ad_minion.nextthink = time + 0.01;
 	Ent (ad_minion).set (&qfields::nextthink, G->time + 0.00999999978f);
-	// ad_minion.think = ad_setup_scorpion;
 	Ent (ad_minion).set (&qfields::think, game::Fn (fnum::ad_setup_scorpion));
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

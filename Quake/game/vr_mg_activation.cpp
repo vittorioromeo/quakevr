@@ -52,18 +52,14 @@ void MG_MonsterBeginWalking ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterBeginWalking);
-	// if(self.health <= 0 || self.deadflag) return; // QVR: killed while it stood paused: its trigger never raises the body
+	// QVR: killed while it stood paused: its trigger never raises the body
 	if ((E (G->self)->health <= 0.0f) || E (G->self)->deadflag)
 	{
 		return;
 	}
-	// self.use = monster_use;
 	game::self ().set (&qfields::use, game::Fn (fnum::monster_use));
-	// self.pausetime = 0;
 	game::self ().set (&qfields::pausetime, 0.0f);
-	// self.th_walk();
 	QCALLD (E (G->self)->th_walk);
-	// };
 }
 
 // vr_mg_activation.qc:37
@@ -71,7 +67,6 @@ float MG_MonsterStartPaused ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterStartPaused);
-	// if(!(MG_WorldCampaign() && (self.spawnflags & 4096))) return FALSE;
 	float t0 = qc::MG_WorldCampaign ();
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -82,13 +77,9 @@ float MG_MonsterStartPaused ()
 	{
 		return 0.0f;
 	}
-	// self.pausetime = 99999999;
 	game::self ().set (&qfields::pausetime, 100000000.0f);
-	// self.th_stand();
 	QCALLD (E (G->self)->th_stand);
-	// self.use = MG_MonsterBeginWalking;
 	game::self ().set (&qfields::use, game::Fn (fnum::MG_MonsterBeginWalking));
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -97,18 +88,13 @@ void MG_MonsterRunStart ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterRunStart);
-	// entity oldact = activator;
 	int oldact = G->activator.ofs ();
-	// activator = self.MG_monster_activator;
 	G->activator = E (G->self)->MG_monster_activator;
-	// self.MG_monster_start();
 	QCALLD (E (G->self)->MG_monster_start);
-	// if(MGH_Active()) MGH_MarkMonster();
 	if (qc::MGH_Active () != 0.0f)
 	{
 		qc::MGH_MarkMonster (game::self ());
 	}
-	// if((self.spawnflags & 4) && (self.spawnflags & 8)) monster_use();
 	int t0 = QI ((float)((int)E (G->self)->spawnflags & (int)4.0f));
 	float t1 = QF (t0) != 0.0f;
 	if (QI (t1))
@@ -119,9 +105,7 @@ void MG_MonsterRunStart ()
 	{
 		qc::monster_use (game::self ());
 	}
-	// activator = oldact;
 	G->activator = Ent (oldact);
-	// };
 }
 
 // vr_mg_activation.qc:52
@@ -129,37 +113,24 @@ void MG_MonsterActivate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterActivate);
-	// if(!self.MG_deferred) return;
 	if (!QI (self->MG_deferred))
 	{
 		return;
 	}
-	// self.MG_deferred = FALSE;
 	self.set (&qfields::MG_deferred, 0.0f);
-	// self.solid = self.MG_monster_solid;
 	self.set (&qfields::solid, self->MG_monster_solid);
-	// self.movetype = self.MG_monster_move;
 	self.set (&qfields::movetype, self->MG_monster_move);
-	// setmodel(self, self.MG_monster_model);
 	bi::setmodel (self, self->MG_monster_model);
-	// setsize(self, self.MG_monster_mins, self.MG_monster_maxs);
 	bi::setsize (self, self->MG_monster_mins, self->MG_monster_maxs);
-	// self.flags = self.flags | FL_MONSTER;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
-	// self.MG_monster_activator = activator;
 	self.set (&qfields::MG_monster_activator, G->activator);
-	// spawn_tdeath(self.origin, self);
 	qc::spawn_tdeath (self->origin, self);
-	// if(self.spawnflags & 16) spawn_tfog(self.origin);
 	if ((float)((int)self->spawnflags & (int)16.0f) != 0.0f)
 	{
 		qc::spawn_tfog (self->origin);
 	}
-	// self.think = MG_MonsterRunStart;
 	self.set (&qfields::think, game::Fn (fnum::MG_MonsterRunStart));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // vr_mg_activation.qc:67
@@ -167,47 +138,31 @@ float MG_MonsterPrepare (Ent self, game::Fn start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterPrepare);
-	// if(MG3_RuneRemoved()) return TRUE; // Dawn of the Machine: not with this many runes (every monster's start)
+	// Dawn of the Machine: not with this many runes (every monster's start)
 	if (qc::MG3_RuneRemoved (self) != 0.0f)
 	{
 		return 1.0f;
 	}
-	// if(!MG_WorldCampaign() || !(self.spawnflags & 4)) return FALSE;
 	if (!qc::MG_WorldCampaign () || !(float)((int)self->spawnflags & (int)4.0f))
 	{
 		return 0.0f;
 	}
-	// self.MG_monster_start = start;
 	self.set (&qfields::MG_monster_start, start);
-	// self.MG_monster_model = self.model;
 	self.set (&qfields::MG_monster_model, self->model);
-	// self.MG_monster_mins = self.mins;
 	self.set (&qfields::MG_monster_mins, self->mins);
-	// self.MG_monster_maxs = self.maxs;
 	self.set (&qfields::MG_monster_maxs, self->maxs);
-	// self.MG_monster_solid = self.solid;
 	self.set (&qfields::MG_monster_solid, self->solid);
-	// self.MG_monster_move = self.movetype;
 	self.set (&qfields::MG_monster_move, self->movetype);
-	// self.MG_deferred = TRUE;
 	self.set (&qfields::MG_deferred, 1.0f);
-	// self.use = MG_MonsterActivate;
 	self.set (&qfields::use, game::Fn (fnum::MG_MonsterActivate));
-	// self.nextthink = 0;
 	self.set (&qfields::nextthink, 0.0f);
-	// self.think = SUB_Null;
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
-	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.flags = self.flags - (self.flags & FL_MONSTER); // Official FL_FUTUREMONSTER collides with VR FL_SPECIFICDAMAGE; MG_deferred owns it.
+	// Official FL_FUTUREMONSTER collides with VR FL_SPECIFICDAMAGE; MG_deferred owns it.
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_MONSTER));
-	// setmodel(self, "");
 	bi::setmodel (self, qstr::empty);
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -216,23 +171,17 @@ void MG_KillTarget (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_KillTarget);
-	// if(t.MG_deferred) MG_MonsterKillDeferred(t, activator);
 	if (E (t)->MG_deferred != 0.0f)
 	{
 		qc::MG_MonsterKillDeferred (t, G->activator);
-		// };
 		return;
 	}
-	// else if(t.flags & FL_MONSTER && t.health > 0) Killed(t, activator);
 	if ((float)((int)E (t)->flags & (int)qk::FL_MONSTER) && (E (t)->health > 0.0f))
 	{
 		qc::Killed (t, G->activator);
-		// };
 		return;
 	}
-	// else remove(t);
 	bi::remove (t);
-	// };
 }
 
 // vr_mg_activation.qc:94
@@ -240,20 +189,14 @@ void MG_MonsterKillDeferred (Ent m, Ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_MonsterKillDeferred);
-	// if(!m.MG_deferred) return;
 	if (!QI (E (m)->MG_deferred))
 	{
 		return;
 	}
-	// m.MG_deferred = FALSE;
 	m.set (&qfields::MG_deferred, 0.0f);
-	// killed_monsters++;
 	G->killed_monsters = G->killed_monsters + 1.0f;
-	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);
 	qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
-	// remove(m);
 	bi::remove (m);
-	// };
 }
 
 // vr_mg_activation.qc:102
@@ -262,9 +205,7 @@ void MG_CoopActivate (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_CoopActivate);
 	float ternary;
-	// entity s = find(world, classname, "info_player_coop");
 	int s = bi::find (G->world, fld::classname, qstr::info_player_coop).ofs ();
-	// while(s) { s.state = s.targetname == self.target ? 73 : 0; s = find(s, classname, "info_player_coop"); }
 	while (frame.turn () && s)
 	{
 		if (QCPP_SEQ (E (s)->targetname, self->target))
@@ -278,7 +219,6 @@ void MG_CoopActivate (Ent self)
 		Ent (s).set (&qfields::state, ternary);
 		s = bi::find (Ent (s), fld::classname, qstr::info_player_coop).ofs ();
 	}
-	// };
 }
 
 /*QUAKED trigger_activate_coop_spawns (1 0 1) (-8 -8 -8) (8 8 8)
@@ -289,20 +229,16 @@ void trigger_activate_coop_spawns (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_activate_coop_spawns);
-	// if(!MG_WorldGuard()) return;
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
-	// if(!coop) { remove(self); return; }
 	if (!QI (G->coop))
 	{
 		bi::remove (self);
 		return;
 	}
-	// self.use = MG_CoopActivate;
 	self.set (&qfields::use, game::Fn (fnum::MG_CoopActivate));
-	// };
 }
 } // namespace qc
 

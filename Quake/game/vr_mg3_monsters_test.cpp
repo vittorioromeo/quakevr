@@ -141,11 +141,8 @@ void MG3_MT_Total ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_MT_Total);
-	// VR_Test_VerdictPart("total");
 	qc::VR_Test_VerdictPart (qstr::total);
-	// VR_Test_Begin("mg3mtest");
 	qc::VR_Test_Begin (qstr::mg3mtest);
-	// };
 }
 
 // vr_mg3_monsters_test.qc:37
@@ -153,20 +150,14 @@ Ent MG3_MT_Spawn (Ent p, float xChoice, float xDist, float xSide)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_MT_Spawn);
-	// makevectors('0 1 0' * p.v_angle_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_angle.y);
-	// entity m = VR_Test_Spawn(p, xChoice, p.origin + v_forward * xDist + v_right * xSide, -1);
 	glm::vec3 v0 = E (p)->origin + (G->v_forward * xDist);
 	int m = qc::VR_Test_Spawn (p, xChoice, v0 + (G->v_right * xSide), -1.0f).ofs ();
-	// if(!m)
 	if (!m)
 	{
-		// return m;
 		return Ent (m);
 	}
-	// m.angles_y = p.v_angle_y + 180;
 	QSETF (m, fld::angles_y, 402624, E (p)->v_angle.y + 180.0f);
-	// return m;
 	return Ent (m);
 }
 
@@ -175,7 +166,6 @@ void MG3_MT_Report ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_MT_Report);
-	// float n1 = 0, n2 = 0, n3 = 0, n4 = 0, n5 = 0, n6 = 0, n7 = 0;
 	float n1 = 0.0f;
 	float n2 = 0.0f;
 	float n3 = 0.0f;
@@ -183,52 +173,40 @@ void MG3_MT_Report ()
 	float n5 = 0.0f;
 	float n6 = 0.0f;
 	float n7 = 0.0f;
-	// entity e = nextent(world);
 	int e = bi::nextent (G->world).ofs ();
-	// while(e)
 	while (frame.turn () && e)
 	{
-		// if(e.th_stand == MG3_HKnight_Lie && e.solid == SOLID_NOT) { n4 = n4 + 1; }
 		if ((E (e)->th_stand == game::Fn (fnum::MG3_HKnight_Lie)) && (E (e)->solid == qk::SOLID_NOT))
 		{
 			n4 = n4 + 1.0f;
 		}
-		// if(e.vr_mg3_mon == MG3_MON_ROCKET_OGRE && e.health > 0) { n5 = n5 + 1; }
 		if ((E (e)->vr_mg3_mon == qk::MG3_MON_ROCKET_OGRE) && (E (e)->health > 0.0f))
 		{
 			n5 = n5 + 1.0f;
 		}
-		// if(e.vr_mg3_mon == MG3_MON_DEMODOG && e.health > 0) { n6 = n6 + 1; }
 		if ((E (e)->vr_mg3_mon == qk::MG3_MON_DEMODOG) && (E (e)->health > 0.0f))
 		{
 			n6 = n6 + 1.0f;
 		}
-		// if(e.vr_mg3_mon == MG3_MON_RANGED_KNIGHT && e.health > 0) { n7 = n7 + 1; }
 		if ((E (e)->vr_mg3_mon == qk::MG3_MON_RANGED_KNIGHT) && (E (e)->health > 0.0f))
 		{
 			n7 = n7 + 1.0f;
 		}
-		// if(e.vr_mg3_infected == MG3_INFECTED_ZOMBIE) { n1 = n1 + 1; }
 		if (E (e)->vr_mg3_infected == qk::MG3_INFECTED_ZOMBIE)
 		{
 			n1 = n1 + 1.0f;
-			// else if(e.vr_mg3_infected == MG3_INFECTED_FIEND) { n2 = n2 + 1; }
 		}
 		else if (E (e)->vr_mg3_infected == qk::MG3_INFECTED_FIEND)
 		{
 			n2 = n2 + 1.0f;
 		}
-		// if((e.flags & FL_MONSTER) && e.health > 0) { n3 = n3 + 1; }
 		int t0 = QI ((float)((int)E (e)->flags & (int)qk::FL_MONSTER));
 		if (QF (t0) && (QF (t0) != 0.0f) && (E (e)->health > 0.0f))
 		{
 			n3 = n3 + 1.0f;
 		}
-		// e = nextent(e);
 		e = bi::nextent (Ent (e)).ofs ();
 	}
-	// }
-	// mapname, cvar_hget(cvarh_vr_campaign), n1, n2, n4, vr_mg3_infected_turned));
 	bi::dprint (bi::sprintf (qstr::mg3mtest_report_map_s_campaign_g,
 	                         G->mapname,
 	                         qbi::cvar_hget (G->cvarh_vr_campaign),
@@ -236,22 +214,16 @@ void MG3_MT_Report ()
 	                         n2,
 	                         n4,
 	                         G->vr_mg3_infected_turned));
-	// dprint(sprintf("mg3mtest: monsters alive %g, killed %g of %g\n", n3, killed_monsters, total_monsters));
 	bi::dprint (bi::sprintf (qstr::mg3mtest_monsters_alive_g_killed_g, n3, G->killed_monsters, G->total_monsters));
-	// dprint(sprintf("mg3mtest: the rising death knight's sound %s\n", MG3_Infected_RiseSound()));
 	bi::dprint (bi::sprintf (qstr::mg3mtest_the_rising_death_knight_s, qc::MG3_Infected_RiseSound ().bits ()));
-	// dprint(sprintf("mg3mtest: rocket ogres %g, demo dogs %g, ranged knights %g (alive)\n", n5, n6, n7));
 	bi::dprint (bi::sprintf (qstr::mg3mtest_rocket_ogres_g_demo_dogs, n5, n6, n7));
-	// };
 }
 
 // vr_mg3_monsters_test.qc:72
 void MG3_MT_Hurt (Ent p, Ent m, float xDamage)
 {
 	const FnFrame frame (fnum::MG3_MT_Hurt);
-	// T_Damage(m, p, p, xDamage);
 	qc::T_Damage (m, p, p, xDamage);
-	// };
 }
 
 // vr_mg3_monsters_test.qc:77
@@ -259,12 +231,9 @@ void MG3_MT_CheckTurned (Ent m, Str xFrom, Str xClass, Str xModel, float xHealth
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_MT_CheckTurned);
-	// VR_Test_Check(m.classname == xClass && m.model == xModel && m.health == xHealth && !m.vr_mg3_infected &&
-	// m.solid == SOLID_SLIDEBOX && m.takedamage == DAMAGE_AIM && !m.vr_headless,
 	int t0 = QI (QCPP_SEQ (E (m)->classname, xClass) && QCPP_SEQ (E (m)->model, xModel) && (E (m)->health == xHealth) &&
 	             !E (m)->vr_mg3_infected && (E (m)->solid == qk::SOLID_SLIDEBOX) &&
 	             (E (m)->takedamage == qk::DAMAGE_AIM) && !E (m)->vr_headless);
-	// sprintf("%s burst into a %s (%s %s health %g solid %g)", xFrom, xClass, m.classname, m.model, m.health, m.solid));
 	bi::sprintf (qstr::s_burst_into_a_s_s,
 	             xFrom,
 	             xClass,
@@ -273,7 +242,6 @@ void MG3_MT_CheckTurned (Ent m, Str xFrom, Str xClass, Str xModel, float xHealth
 	             E (m)->health,
 	             E (m)->solid);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
-	// };
 }
 
 // vr_mg3_monsters_test.qc:86
@@ -281,26 +249,18 @@ float MG3_MT_Drops (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_MT_Drops);
-	// float n = 0;
 	float n = 0.0f;
-	// mg3mt_drop = world;
 	G->mg3mt_drop = G->world;
-	// for(entity t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
 	int t = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	while (frame.turn () && t)
 	{
-		// if(t.owner == m)
 		if (E (t)->owner == m)
 		{
-			// n = n + 1;
 			n = n + 1.0f;
-			// mg3mt_drop = t;
 			G->mg3mt_drop = game::Ent (t);
 		}
-		// }
 		t = bi::find (Ent (t), fld::classname, qstr::thrown_weapon).ofs ();
 	}
-	// return n;
 	return n;
 }
 
@@ -309,18 +269,13 @@ float MG3_MT_AllDrops ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_MT_AllDrops);
-	// float n = 0;
 	float n = 0.0f;
-	// for(entity t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
 	int t = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	while (frame.turn () && t)
 	{
-		// n = n + 1;
 		n = n + 1.0f;
-		// }
 		t = bi::find (Ent (t), fld::classname, qstr::thrown_weapon).ofs ();
 	}
-	// return n;
 	return n;
 }
 
@@ -330,11 +285,8 @@ void MG3_MT_CheckDrop (Ent m, Str xFrom, float xWid, float xFlags)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_MT_CheckDrop);
 	float t1 = F (77508); // (read before written on a path: the VM's slot)
-	// float n = MG3_MT_Drops(m);
 	float n = qc::MG3_MT_Drops (m);
-	// entity w = mg3mt_drop;
 	int w = G->mg3mt_drop.ofs ();
-	// VR_Test_Check(n == 1 && w.weapon == xWid && w.weaponflags == xFlags && w.modelindex > 0 && w.touch == wpnthrow_touch &&
 	float t0 = n == 1.0f;
 	if (QI (t0))
 	{
@@ -358,14 +310,11 @@ void MG3_MT_CheckDrop (Ent m, Str xFrom, float xWid, float xFlags)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		// w.weaponinst.wi_clip == WeaponIdToBaseClipSize(xWid) && vlen(w.origin - m.origin) < 96 &&
 		t1 = E (E (w)->weaponinst)->wi_clip;
 		t1 = t1 == qc::WeaponIdToBaseClipSize (xWid);
 	}
-	// (m.model == "progs/zombie.mdl" || m.model == "progs/demon.mdl"),
 	t0 = t0 && t1 && (qbi::vlen (E (w)->origin - E (m)->origin) < 96.0f) &&
 	     (QCPP_SEQ (E (m)->model, qstr::progs_zombie_mdl) || QCPP_SEQ (E (m)->model, qstr::progs_demon_mdl));
-	// w ? w.model : "none", w.weaponflags, w.weaponinst.wi_clip, w ? vlen(w.origin - m.origin) : -1, m.model));
 	bi::sprintf (qstr::s_dropped_his_weapon_as_he,
 	             xFrom,
 	             n,
@@ -375,7 +324,6 @@ void MG3_MT_CheckDrop (Ent m, Str xFrom, float xWid, float xFlags)
 	             w ? qbi::vlen (E (w)->origin - E (m)->origin) : -1.0f,
 	             E (m)->model.bits ());
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-	// };
 }
 
 // vr_mg3_monsters_test.qc:124
@@ -384,37 +332,24 @@ void MG3_MT_Step ()
 	QCPP_ENTERF (8675);
 	float t1 = F (86367); // (read before written on a path: the VM's slot)
 	float t0;
-	// entity p = VR_Player();
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// if(!p) { mg3mt_step = 0; return; }
 	if (!p)
 	{
 		G->mg3mt_step = 0.0f;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 1)
 	if (G->mg3mt_step == 1.0f)
 	{
-		// mg3mt_total = total_monsters;
 		G->mg3mt_total = G->total_monsters;
-		// mg3mt_m1 = MG3_MT_Spawn(p, 30, 96, 0); // (in a line ahead: e1m1's start corridor, MG3's map rooms)
+		// (in a line ahead: e1m1's start corridor, MG3's map rooms)
 		G->mg3mt_m1 = qc::MG3_MT_Spawn (Ent (p), 30.0f, 96.0f, 0.0f);
-		// mg3mt_m2 = MG3_MT_Spawn(p, 31, 176, 0);
 		G->mg3mt_m2 = qc::MG3_MT_Spawn (Ent (p), 31.0f, 176.0f, 0.0f);
-		// mg3mt_m3 = MG3_MT_Spawn(p, 32, 256, 0);
 		G->mg3mt_m3 = qc::MG3_MT_Spawn (Ent (p), 32.0f, 256.0f, 0.0f);
-		// mg3mt_m4 = MG3_MT_Spawn(p, 33, 336, 0);
 		G->mg3mt_m4 = qc::MG3_MT_Spawn (Ent (p), 33.0f, 336.0f, 0.0f);
-		// VR_Test_Check(total_monsters == mg3mt_total + 4, sprintf("four infected counted among the monsters (%g -> %g)",
 		t0 = G->total_monsters == (G->mg3mt_total + 4.0f);
-		// mg3mt_total, total_monsters));
 		bi::sprintf (qstr::four_infected_counted_among_the_monsters, G->mg3mt_total, G->total_monsters);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(mg3mt_m1.classname == "monster_army" && mg3mt_m1.vr_mg3_infected == MG3_INFECTED_ZOMBIE &&
-		// mg3mt_m2.classname == "monster_knight" && mg3mt_m3.classname == "monster_enforcer" &&
-		// mg3mt_m4.classname == "monster_hell_knight" && mg3mt_m4.vr_mg3_infected == MG3_INFECTED_FIEND,
-		// "they are a grunt, a knight, an enforcer and a death knight, infected");
 		qc::VR_Test_Check (float (QCPP_SEQ (E (G->mg3mt_m1)->classname, qstr::monster_army) &&
 		                          (E (G->mg3mt_m1)->vr_mg3_infected == qk::MG3_INFECTED_ZOMBIE) &&
 		                          QCPP_SEQ (E (G->mg3mt_m2)->classname, qstr::monster_knight) &&
@@ -422,237 +357,155 @@ void MG3_MT_Step ()
 		                          QCPP_SEQ (E (G->mg3mt_m4)->classname, qstr::monster_hell_knight) &&
 		                          (E (G->mg3mt_m4)->vr_mg3_infected == qk::MG3_INFECTED_FIEND)),
 		                   qstr::they_are_a_grunt_a_knight);
-		// mg3mt_step = 5; mg3mt_next = time + 0.7; // (they start: walkmonster_start_go)
+		// (they start: walkmonster_start_go)
 		G->mg3mt_step = 5.0f;
 		G->mg3mt_next = G->time + 0.699999988f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 5)
 	if (G->mg3mt_step == 5.0f)
 	{
-		// mg3mt_kd = VR_Knockdown_Start(mg3mt_m1); // (vr_ragdoll 1: the grunt down as a ragdoll, killed down there)
+		// (vr_ragdoll 1: the grunt down as a ragdoll, killed down there)
 		G->mg3mt_kd = qc::VR_Knockdown_Start (G->mg3mt_m1);
-		// dprint(sprintf("mg3mtest: the infected grunt knocked down %g\n", mg3mt_kd));
 		bi::dprint (bi::sprintf (qstr::mg3mtest_the_infected_grunt_knocked_down, G->mg3mt_kd));
-		// mg3mt_step = 2; mg3mt_next = time + 1;
 		G->mg3mt_step = 2.0f;
 		G->mg3mt_next = G->time + 1.0f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 2)
 	if (G->mg3mt_step == 2.0f)
 	{
-		// mg3mt_killed = killed_monsters;
 		G->mg3mt_killed = G->killed_monsters;
-		// float turned = vr_mg3_infected_turned;
 		float turned = G->vr_mg3_infected_turned;
-		// MG3_MT_Hurt(p, mg3mt_m1, mg3mt_m1.health + 5);
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m1, E (G->mg3mt_m1)->health + 5.0f);
-		// makevectors('0 1 0' * p.v_angle_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_angle.y);
-		// float armed = VR_Decap_Arm(mg3mt_m2, p, mg3mt_m2.origin + '0 0 20', v_right * 400, QVR_DECAP_SWING);
 		float armed = qc::VR_Decap_Arm (G->mg3mt_m2,
 		                                Ent (p),
 		                                E (G->mg3mt_m2)->origin + glm::vec3 (0.0f, 0.0f, 20.0f),
 		                                G->v_right * 400.0f,
 		                                qk::QVR_DECAP_SWING);
-		// MG3_MT_Hurt(p, mg3mt_m2, mg3mt_m2.health + 5);
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m2, E (G->mg3mt_m2)->health + 5.0f);
-		// VR_Decap_After(mg3mt_m2);
 		qc::VR_Decap_After (G->mg3mt_m2);
-		// VR_Test_Check(armed && mg3mt_m2.health > 0 && !mg3mt_m2.vr_headless && mg3mt_m2.classname == "monster_zombie",
 		t0 = armed && (E (G->mg3mt_m2)->health > 0.0f) && !E (G->mg3mt_m2)->vr_headless &&
 		     QCPP_SEQ (E (G->mg3mt_m2)->classname, qstr::monster_zombie);
-		// mg3mt_m2.health, mg3mt_m2.vr_headless));
 		bi::sprintf (qstr::a_beheading_cut_bursts_the_knight, armed, E (G->mg3mt_m2)->health, E (G->mg3mt_m2)->vr_headless);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(mg3mt_m1.vr_knockdown == 0 && mg3mt_m1.solid == SOLID_SLIDEBOX && mg3mt_m1.movetype == MOVETYPE_STEP,
 		t0 = ((E (G->mg3mt_m1)->vr_knockdown == 0.0f) && (E (G->mg3mt_m1)->solid == qk::SOLID_SLIDEBOX)) &&
 		     E (G->mg3mt_m1)->movetype == qk::MOVETYPE_STEP;
-		// mg3mt_m1.vr_knockdown, mg3mt_m1.solid));
 		bi::sprintf (qstr::the_grunt_killed_down_knocked_down,
 		             G->mg3mt_kd,
 		             E (G->mg3mt_m1)->vr_knockdown,
 		             E (G->mg3mt_m1)->solid);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// MG3_MT_Hurt(p, mg3mt_m3, mg3mt_m3.health + 5);
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m3, E (G->mg3mt_m3)->health + 5.0f);
-		// MG3_MT_Hurt(p, mg3mt_m4, mg3mt_m4.health + 5);
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m4, E (G->mg3mt_m4)->health + 5.0f);
-		// VR_Test_Check(vr_mg3_infected_turned == turned + 4, sprintf("four turned (%g)", vr_mg3_infected_turned - turned));
 		t0 = G->vr_mg3_infected_turned == (turned + 4.0f);
 		bi::sprintf (qstr::four_turned_g, G->vr_mg3_infected_turned - turned);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(killed_monsters == mg3mt_killed, sprintf("no kill counted for the bursts (%g -> %g)", mg3mt_killed,
 		t0 = G->killed_monsters == G->mg3mt_killed;
-		// killed_monsters));
 		bi::sprintf (qstr::no_kill_counted_for_the_bursts, G->mg3mt_killed, G->killed_monsters);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// MG3_MT_CheckTurned(mg3mt_m1, "the grunt", "monster_zombie", "progs/zombie.mdl", 60);
 		qc::MG3_MT_CheckTurned (G->mg3mt_m1, qstr::the_grunt, qstr::monster_zombie, qstr::progs_zombie_mdl, 60.0f);
-		// MG3_MT_CheckTurned(mg3mt_m2, "the knight", "monster_zombie", "progs/zombie.mdl", 60);
 		qc::MG3_MT_CheckTurned (G->mg3mt_m2, qstr::the_knight, qstr::monster_zombie, qstr::progs_zombie_mdl, 60.0f);
-		// MG3_MT_CheckTurned(mg3mt_m3, "the enforcer", "monster_demon1", "progs/demon.mdl", 300);
 		qc::MG3_MT_CheckTurned (G->mg3mt_m3, qstr::the_enforcer, qstr::monster_demon1, qstr::progs_demon_mdl, 300.0f);
-		// MG3_MT_CheckTurned(mg3mt_m4, "the death knight", "monster_demon1", "progs/demon.mdl", 300);
 		qc::MG3_MT_CheckTurned (G->mg3mt_m4, qstr::the_death_knight, qstr::monster_demon1, qstr::progs_demon_mdl, 300.0f);
-		// MG3_MT_CheckDrop(mg3mt_m1, "the grunt", WID_GRUNTGUN, 0);
 		qc::MG3_MT_CheckDrop (G->mg3mt_m1, qstr::the_grunt, WID_GRUNTGUN, 0.0f);
-		// MG3_MT_CheckDrop(mg3mt_m2, "the knight", WID_SWORD, 0);
 		qc::MG3_MT_CheckDrop (G->mg3mt_m2, qstr::the_knight, WID_SWORD, 0.0f);
-		// MG3_MT_CheckDrop(mg3mt_m3, "the enforcer", WID_ENFRIFLE, 0);
 		qc::MG3_MT_CheckDrop (G->mg3mt_m3, qstr::the_enforcer, WID_ENFRIFLE, 0.0f);
-		// MG3_MT_CheckDrop(mg3mt_m4, "the death knight", WID_SWORD, QVR_WPNFLAG_USE_SECONDARY_AMMO);
 		qc::MG3_MT_CheckDrop (G->mg3mt_m4, qstr::the_death_knight, WID_SWORD, qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
-		// VR_Test_Check(mg3mt_m3.maxs_x == 16 && (mg3mt_m1.maxs_x == 12 || mg3mt_m1.maxs_x == 16), sprintf("their boxes the "
 		t0 = (E (G->mg3mt_m3)->maxs.x == 16.0f) && (E (G->mg3mt_m1)->maxs.x == 12.0f || E (G->mg3mt_m1)->maxs.x == 16.0f);
-		// mg3mt_m3.maxs, mg3mt_m1.maxs));
 		bi::sprintf (qstr::their_boxes_the_fiend_s_and, E (G->mg3mt_m3)->maxs, E (G->mg3mt_m1)->maxs);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// mg3mt_step = 3; mg3mt_next = time + 1.5;
 		G->mg3mt_step = 3.0f;
 		G->mg3mt_next = G->time + 1.5f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 3)
 	if (G->mg3mt_step == 3.0f)
 	{
-		// VR_Test_Check(mg3mt_m1.health > 0 && mg3mt_m3.health > 0 && mg3mt_m1.th_die == zombie_die && mg3mt_m3.th_die == demon_die,
 		t0 = (E (G->mg3mt_m1)->health > 0.0f) && (E (G->mg3mt_m3)->health > 0.0f) &&
 		     (E (G->mg3mt_m1)->th_die == game::Fn (fnum::zombie_die)) &&
 		     (E (G->mg3mt_m3)->th_die == game::Fn (fnum::demon_die));
-		// sprintf("alive a second later, a zombie's and a fiend's death (%g %g)", mg3mt_m1.health, mg3mt_m3.health));
 		bi::sprintf (qstr::alive_a_second_later_a_zombie, E (G->mg3mt_m1)->health, E (G->mg3mt_m3)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// float drops = MG3_MT_AllDrops();
 		float drops = qc::MG3_MT_AllDrops ();
-		// MG3_MT_Hurt(p, mg3mt_m1, 200);
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m1, 200.0f);
-		// MG3_MT_Hurt(p, mg3mt_m2, 200);
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m2, 200.0f);
-		// MG3_MT_Hurt(p, mg3mt_m3, 500);
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m3, 500.0f);
-		// MG3_MT_Hurt(p, mg3mt_m4, 500);
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m4, 500.0f);
-		// VR_Test_Check(MG3_MT_AllDrops() == drops, sprintf("the zombies and fiends killed drop no weapon (%g -> %g lying)",
 		t0 = qc::MG3_MT_AllDrops () == drops;
-		// drops, MG3_MT_AllDrops()));
 		F (OFS_RETURN) = qc::MG3_MT_AllDrops ();
 		bi::sprintf (qstr::the_zombies_and_fiends_killed_drop, drops, F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(killed_monsters == mg3mt_killed + 4, sprintf("killed again: four kills counted (%g -> %g)",
 		t0 = G->killed_monsters == (G->mg3mt_killed + 4.0f);
-		// mg3mt_killed, killed_monsters));
 		bi::sprintf (qstr::killed_again_four_kills_counted_g, G->mg3mt_killed, G->killed_monsters);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(mg3mt_total + 4 == total_monsters, sprintf("the monster total unchanged by the bursts (%g)", total_monsters));
 		t0 = (G->mg3mt_total + 4.0f) == G->total_monsters;
 		bi::sprintf (qstr::the_monster_total_unchanged_by_the, G->total_monsters);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// mg3mt_step = 0;
 		G->mg3mt_step = 0.0f;
-		// MG3_MT_Total();
 		qc::MG3_MT_Total ();
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 20)
 	if (G->mg3mt_step == 20.0f)
 	{
-		// if(!MG3_RocketOgre_Available())
 		if (!QI (qc::MG3_RocketOgre_Available ()))
 		{
-			// dprint("mg3mtest: the Dawn of the Machine data is not there (no rocket ogre)\n");
 			bi::dprint (qstr::mg3mtest_the_dawn_of_the_machine);
-			// mg3mt_step = 0;
 			G->mg3mt_step = 0.0f;
-			// return;
 			QCPP_LEAVE ();
 			return;
 		}
-		// mg3mt_m1 = MG3_MT_Spawn(p, 34, 256, 0);
 		G->mg3mt_m1 = qc::MG3_MT_Spawn (Ent (p), 34.0f, 256.0f, 0.0f);
-		// VR_Test_Check(mg3mt_m1.classname == "monster_ogre" && mg3mt_m1.vr_mg3_mon == MG3_MON_ROCKET_OGRE &&
 		// mg3mt_m1.model == MG3_OGRE_ROCKET_MDL && mg3mt_m1.health == 200, sprintf("a rocket ogre (%s %s health %g)",
 		t0 = QCPP_SEQ (E (G->mg3mt_m1)->classname, qstr::monster_ogre) &&
 		     (E (G->mg3mt_m1)->vr_mg3_mon == qk::MG3_MON_ROCKET_OGRE) &&
 		     QCPP_SEQ (E (G->mg3mt_m1)->model, G->MG3_OGRE_ROCKET_MDL_) && (E (G->mg3mt_m1)->health == 200.0f);
-		// mg3mt_m1.classname, mg3mt_m1.model, mg3mt_m1.health));
 		bi::sprintf (qstr::a_rocket_ogre_s_s_health,
 		             E (G->mg3mt_m1)->classname.bits (),
 		             E (G->mg3mt_m1)->model.bits (),
 		             E (G->mg3mt_m1)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(PositionalHead(mg3mt_m1) && xHeadUp == 33 && xHeadForward == 10, sprintf("its own head zone (%g up, %g "
 		t0 = qc::PositionalHead (G->mg3mt_m1) && (G->xHeadUp == 33.0f) && (G->xHeadForward == 10.0f);
-		// "forward, %g wide)", xHeadUp, xHeadForward, xHeadRadius));
 		bi::sprintf (qstr::its_own_head_zone_g_up, G->xHeadUp, G->xHeadForward, G->xHeadRadius);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// mg3mt_step = 21; mg3mt_next = time + 1;
 		G->mg3mt_step = 21.0f;
 		G->mg3mt_next = G->time + 1.0f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 21)
 	if (G->mg3mt_step == 21.0f)
 	{
-		// p.health = 500;
 		QSETF (p, fld::health, 403250, 500.0f);
-		// mg3mt_h = p.health;
 		G->mg3mt_h = E (p)->health;
-		// mg3mt_n = vr_mg3_rockets;
 		G->mg3mt_n = G->vr_mg3_rockets;
-		// mg3mt_m1.enemy = p;
 		QSETI (G->mg3mt_m1, fld::enemy, 403254, p);
-		// entity os2 = self;
 		int os2 = G->self.ofs ();
-		// self = mg3mt_m1;
 		G->self = G->mg3mt_m1;
-		// ai_face();
 		qc::ai_face (game::self ());
-		// ogre_nail1();
 		game::playFrame (game::Fn (fnum::ogre_nail1));
-		// self = os2;
 		G->self = game::Ent (os2);
-		// mg3mt_step = 22; mg3mt_next = time + 0.45;
 		G->mg3mt_step = 22.0f;
 		G->mg3mt_next = G->time + 0.449999988f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 22)
 	if (G->mg3mt_step == 22.0f)
 	{
-		// entity r = find(world, classname, "ogre_missile");
 		int r = bi::find (G->world, fld::classname, qstr::ogre_missile).ofs ();
-		// VR_Test_Check(r != world && VR_Deflect_IsProjectile(r) && r.owner == mg3mt_m1, sprintf("its rocket in flight, a "
 		t0 = r != G->world.ofs () && qc::VR_Deflect_IsProjectile (Ent (r)) && (E (r)->owner == G->mg3mt_m1);
-		// "monster's missile to bat (%g)", r != world));
 		bi::sprintf (qstr::its_rocket_in_flight_a_monster, float (r != G->world.ofs ()));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// mg3mt_step = 23; mg3mt_next = time + 1.5;
 		G->mg3mt_step = 23.0f;
 		G->mg3mt_next = G->time + 1.5f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 23)
 	if (G->mg3mt_step == 23.0f)
 	{
-		// float fired = vr_mg3_rockets - mg3mt_n; // (one volley made, more of its own may follow: it has an enemy now)
+		// (one volley made, more of its own may follow: it has an enemy now)
 		float fired = G->vr_mg3_rockets - G->mg3mt_n;
-		// VR_Test_Check(fired >= 2 && fired == floor(fired / 2) * 2, sprintf("volleys of two rockets (%g)", fired));
 		t0 = fired >= 2.0f;
 		if (QI (t0))
 		{
@@ -662,33 +515,24 @@ void MG3_MT_Step ()
 		t0 = t0 && t1;
 		bi::sprintf (qstr::volleys_of_two_rockets_g, fired);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(p.health < mg3mt_h, sprintf("the player hurt (%g -> %g)", mg3mt_h, p.health));
 		t0 = E (p)->health < G->mg3mt_h;
 		bi::sprintf (qstr::the_player_hurt_g_g, G->mg3mt_h, E (p)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// MG3_MT_Hurt(p, mg3mt_m1, mg3mt_m1.health + 5);
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m1, E (G->mg3mt_m1)->health + 5.0f);
-		// mg3mt_step = 24; mg3mt_next = time + 2;
 		G->mg3mt_step = 24.0f;
 		G->mg3mt_next = G->time + 2.0f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 24)
 	if (G->mg3mt_step == 24.0f)
 	{
 		// VR_Test_Check(mg3mt_m1.health <= 0 && mg3mt_m1.model == MG3_OGRE_ROCKET_MDL && mg3mt_m1.frame >= 112 &&
-		// mg3mt_m1.frame <= 135, sprintf("killed: a corpse in its death frames (frame %g)", mg3mt_m1.frame));
 		t0 = (E (G->mg3mt_m1)->health <= 0.0f) && QCPP_SEQ (E (G->mg3mt_m1)->model, G->MG3_OGRE_ROCKET_MDL_) &&
 		     (E (G->mg3mt_m1)->frame >= 112.0f) && (E (G->mg3mt_m1)->frame <= 135.0f);
 		bi::sprintf (qstr::killed_a_corpse_in_its_death, E (G->mg3mt_m1)->frame);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// float saws = 0;
 		float saws = 0.0f;
-		// entity w = find(world, classname, "thrown_weapon");
 		int w = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
-		// while(w) { if(w.weapon == WID_CHAINSAW) { saws = saws + 1; } w = find(w, classname, "thrown_weapon"); }
 		for (;;)
 		{
 			QCPP_LOOP ();
@@ -700,453 +544,299 @@ void MG3_MT_Step ()
 			}
 			w = bi::find (Ent (w), fld::classname, qstr::thrown_weapon).ofs ();
 		}
-		// VR_Test_Check(saws == 1, sprintf("its chainsaw dropped (%g)", saws));
 		t0 = saws == 1.0f;
 		bi::sprintf (qstr::its_chainsaw_dropped_g, saws);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// mg3mt_step = 0;
 		G->mg3mt_step = 0.0f;
-		// MG3_MT_Total();
 		qc::MG3_MT_Total ();
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 30)
 	if (G->mg3mt_step == 30.0f)
 	{
-		// if(!MG3_DemoDog_Available())
 		if (!QI (qc::MG3_DemoDog_Available ()))
 		{
-			// dprint("mg3mtest: the Dawn of the Machine data is not there (no demo dog)\n");
 			bi::dprint (qstr::mg3mtest_the_dawn_of_the_machine_2);
-			// mg3mt_step = 0;
 			G->mg3mt_step = 0.0f;
-			// return;
 			QCPP_LEAVE ();
 			return;
 		}
-		// mg3mt_m1 = MG3_MT_Spawn(p, 35, 192, 0);
 		G->mg3mt_m1 = qc::MG3_MT_Spawn (Ent (p), 35.0f, 192.0f, 0.0f);
-		// mg3mt_m2 = MG3_MT_Spawn(p, 0, 192, 40); // (a grunt beside it)
+		// (a grunt beside it)
 		G->mg3mt_m2 = qc::MG3_MT_Spawn (Ent (p), 0.0f, 192.0f, 40.0f);
-		// mg3mt_m2.health = 300; // (survives a grenade or two: hurt, not gone)
+		// (survives a grenade or two: hurt, not gone)
 		QSETF (G->mg3mt_m2, fld::health, 403394, 300.0f);
-		// VR_Test_Check(mg3mt_m1.classname == "monster_dog" && mg3mt_m1.vr_mg3_mon == MG3_MON_DEMODOG &&
 		// mg3mt_m1.model == MG3_DEMODOG_MDL && mg3mt_m1.health == 25, sprintf("a demo dog (%s %s health %g)",
 		t0 = QCPP_SEQ (E (G->mg3mt_m1)->classname, qstr::monster_dog) &&
 		     (E (G->mg3mt_m1)->vr_mg3_mon == qk::MG3_MON_DEMODOG) &&
 		     QCPP_SEQ (E (G->mg3mt_m1)->model, G->MG3_DEMODOG_MDL_) && (E (G->mg3mt_m1)->health == 25.0f);
-		// mg3mt_m1.classname, mg3mt_m1.model, mg3mt_m1.health));
 		bi::sprintf (qstr::a_demo_dog_s_s_health,
 		             E (G->mg3mt_m1)->classname.bits (),
 		             E (G->mg3mt_m1)->model.bits (),
 		             E (G->mg3mt_m1)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// mg3mt_step = 31; mg3mt_next = time + 0.7;
 		G->mg3mt_step = 31.0f;
 		G->mg3mt_next = G->time + 0.699999988f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 31)
 	if (G->mg3mt_step == 31.0f)
 	{
-		// mg3mt_n = vr_mg3_demo_grenades;
 		G->mg3mt_n = G->vr_mg3_demo_grenades;
-		// mg3mt_killed = killed_monsters;
 		G->mg3mt_killed = G->killed_monsters;
-		// mg3mt_h = mg3mt_m2.health;
 		G->mg3mt_h = E (G->mg3mt_m2)->health;
-		// mg3mt_total = vr_mg3_demo_blasts;
 		G->mg3mt_total = G->vr_mg3_demo_blasts;
-		// vr_mg3_demo_watch = mg3mt_m2;
 		G->vr_mg3_demo_watch = G->mg3mt_m2;
-		// vr_mg3_demo_nearest = 100000;
 		G->vr_mg3_demo_nearest = 100000.0f;
-		// MG3_MT_Hurt(p, mg3mt_m1, 30); // (a shotgun blast's worth: not a gib for a rottweiler)
+		// (a shotgun blast's worth: not a gib for a rottweiler)
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m1, 30.0f);
-		// VR_Test_Check(vr_mg3_demo_grenades - mg3mt_n >= 3, sprintf("shot dead: its grenades spill (%g)",
 		t0 = (G->vr_mg3_demo_grenades - G->mg3mt_n) >= 3.0f;
-		// vr_mg3_demo_grenades - mg3mt_n));
 		bi::sprintf (qstr::shot_dead_its_grenades_spill_g, G->vr_mg3_demo_grenades - G->mg3mt_n);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(mg3mt_m1.model == "progs/h_dog.mdl" && killed_monsters == mg3mt_killed + 1, sprintf("it burst (%s), "
 		t0 = QCPP_SEQ (E (G->mg3mt_m1)->model, qstr::progs_h_dog_mdl) && (G->killed_monsters == (G->mg3mt_killed + 1.0f));
-		// "counted (%g -> %g)", mg3mt_m1.model, mg3mt_killed, killed_monsters));
 		bi::sprintf (qstr::it_burst_s_counted_g_g, E (G->mg3mt_m1)->model.bits (), G->mg3mt_killed, G->killed_monsters);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// mg3mt_step = 32; mg3mt_next = time + 3.2;
 		G->mg3mt_step = 32.0f;
 		G->mg3mt_next = G->time + 3.20000005f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 32)
 	if (G->mg3mt_step == 32.0f)
 	{
-		// VR_Test_Check(vr_mg3_demo_blasts - mg3mt_total == vr_mg3_demo_grenades - mg3mt_n, sprintf("its grenades went off (%g)",
 		t0 = (G->vr_mg3_demo_blasts - G->mg3mt_total) == (G->vr_mg3_demo_grenades - G->mg3mt_n);
-		// vr_mg3_demo_blasts - mg3mt_total));
 		bi::sprintf (qstr::its_grenades_went_off_g, G->vr_mg3_demo_blasts - G->mg3mt_total);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(mg3mt_m2.health < mg3mt_h || vr_mg3_demo_nearest > 100, sprintf("the grunt beside it hurt by the "
 		t0 = (E (G->mg3mt_m2)->health < G->mg3mt_h) || (G->vr_mg3_demo_nearest > 100.0f);
-		// "nearest (%g units off): %g -> %g", vr_mg3_demo_nearest, mg3mt_h, mg3mt_m2.health));
 		bi::sprintf (qstr::the_grunt_beside_it_hurt_by, G->vr_mg3_demo_nearest, G->mg3mt_h, E (G->mg3mt_m2)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// vr_mg3_demo_watch = world;
 		G->vr_mg3_demo_watch = G->world;
-		// if(mg3mt_m2.health > 0) { MG3_MT_Hurt(p, mg3mt_m2, mg3mt_m2.health + 50); }
 		if (E (G->mg3mt_m2)->health > 0.0f)
 		{
 			qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m2, E (G->mg3mt_m2)->health + 50.0f);
 		}
-		// p.health = 500;
 		QSETF (p, fld::health, 403493, 500.0f);
-		// mg3mt_h = p.health;
 		G->mg3mt_h = E (p)->health;
-		// mg3mt_n = vr_mg3_demo_grenades;
 		G->mg3mt_n = G->vr_mg3_demo_grenades;
-		// mg3mt_m1 = MG3_MT_Spawn(p, 35, 128, 0);
 		G->mg3mt_m1 = qc::MG3_MT_Spawn (Ent (p), 35.0f, 128.0f, 0.0f);
-		// mg3mt_step = 33; mg3mt_next = time + 0.7;
 		G->mg3mt_step = 33.0f;
 		G->mg3mt_next = G->time + 0.699999988f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 33)
 	if (G->mg3mt_step == 33.0f)
 	{
-		// entity os3 = self, oo3 = other;
 		int os3 = G->self.ofs ();
 		int oo3 = G->other.ofs ();
-		// self = mg3mt_m1;
 		G->self = G->mg3mt_m1;
-		// self.enemy = p;
 		QSETI (G->self, fld::enemy, 403511, p);
-		// self.velocity = normalize(p.origin - self.origin) * 400;
 		QSETV3 (G->self, fld::velocity, 403518, qbi::normalize (E (p)->origin - E (G->self)->origin) * 400.0f);
-		// self.flags = self.flags - (self.flags & FL_ONGROUND);
 		QSETF (G->self, fld::flags, 403524, E (G->self)->flags - (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND));
-		// other = p;
 		G->other = game::Ent (p);
-		// Dog_JumpTouch();
 		qc::Dog_JumpTouch ();
-		// self = os3; other = oo3;
 		G->self = game::Ent (os3);
 		G->other = game::Ent (oo3);
-		// mg3mt_step = 34; mg3mt_next = time + 0.5;
 		G->mg3mt_step = 34.0f;
 		G->mg3mt_next = G->time + 0.5f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 34)
 	if (G->mg3mt_step == 34.0f)
 	{
-		// VR_Test_Check(mg3mt_m1.health <= 0 && vr_mg3_demo_grenades - mg3mt_n >= 3 && p.health < mg3mt_h,
 		t0 = (E (G->mg3mt_m1)->health <= 0.0f) && ((G->vr_mg3_demo_grenades - G->mg3mt_n) >= 3.0f) &&
 		     (E (p)->health < G->mg3mt_h);
-		// vr_mg3_demo_grenades - mg3mt_n, mg3mt_h, p.health));
 		bi::sprintf (qstr::its_leap_onto_the_player_killed,
 		             E (G->mg3mt_m1)->health,
 		             G->vr_mg3_demo_grenades - G->mg3mt_n,
 		             G->mg3mt_h,
 		             E (p)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// mg3mt_h = p.health;
 		G->mg3mt_h = E (p)->health;
-		// vr_mg3_demo_watch = p;
 		G->vr_mg3_demo_watch = game::Ent (p);
-		// vr_mg3_demo_nearest = 100000;
 		G->vr_mg3_demo_nearest = 100000.0f;
-		// mg3mt_step = 37; mg3mt_next = time + 3;
 		G->mg3mt_step = 37.0f;
 		G->mg3mt_next = G->time + 3.0f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 37)
 	if (G->mg3mt_step == 37.0f)
 	{
-		// vr_mg3_demo_nearest, mg3mt_h, p.health));
 		bi::dprint (
 		    bi::sprintf (qstr::mg3mtest_its_grenades_at_the_player, G->vr_mg3_demo_nearest, G->mg3mt_h, E (p)->health));
-		// vr_mg3_demo_watch = world;
 		G->vr_mg3_demo_watch = G->world;
-		// mg3mt_step = 35; mg3mt_next = time;
 		G->mg3mt_step = 35.0f;
 		G->mg3mt_next = G->time;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 35)
 	if (G->mg3mt_step == 35.0f)
 	{
-		// mg3mt_m1 = MG3_MT_Spawn(p, 35, 96, 0);
 		G->mg3mt_m1 = qc::MG3_MT_Spawn (Ent (p), 35.0f, 96.0f, 0.0f);
-		// mg3mt_step = 36; mg3mt_next = time + 0.7;
 		G->mg3mt_step = 36.0f;
 		G->mg3mt_next = G->time + 0.699999988f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 36)
 	if (G->mg3mt_step == 36.0f)
 	{
-		// mg3mt_n = vr_mg3_demo_grenades;
 		G->mg3mt_n = G->vr_mg3_demo_grenades;
-		// makevectors('0 1 0' * p.v_angle_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_angle.y);
-		// PositionalHead(mg3mt_m1);
 		qc::PositionalHead (G->mg3mt_m1);
-		// makevectors('0 1 0' * mg3mt_m1.angles_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->mg3mt_m1)->angles.y);
-		// vector head = mg3mt_m1.origin + v_forward * xHeadForward + '0 0 1' * xHeadUp;
 		glm::vec3 head = (E (G->mg3mt_m1)->origin + (G->v_forward * G->xHeadForward)) +
 		                 (glm::vec3 (0.0f, 0.0f, 1.0f) * G->xHeadUp);
-		// makevectors('0 1 0' * p.v_angle_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_angle.y);
-		// float armed = VR_Decap_Arm(mg3mt_m1, p, head, v_right * 400, QVR_DECAP_SWING);
 		float armed_77513 = qc::VR_Decap_Arm (G->mg3mt_m1, Ent (p), head, G->v_right * 400.0f, qk::QVR_DECAP_SWING);
-		// MG3_MT_Hurt(p, mg3mt_m1, 30);
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m1, 30.0f);
-		// VR_Decap_After(mg3mt_m1);
 		qc::VR_Decap_After (G->mg3mt_m1);
 		// VR_Test_Check(armed && mg3mt_m1.vr_headless && mg3mt_m1.model == MG3_DEMODOG_MDL && vr_mg3_demo_grenades - mg3mt_n >= 3,
 		t0 = armed_77513 && E (G->mg3mt_m1)->vr_headless && QCPP_SEQ (E (G->mg3mt_m1)->model, G->MG3_DEMODOG_MDL_) &&
 		     ((G->vr_mg3_demo_grenades - G->mg3mt_n) >= 3.0f);
-		// sprintf("beheaded: grenades %g, it lies headless (%s headless %g)", vr_mg3_demo_grenades - mg3mt_n,
-		// mg3mt_m1.model, mg3mt_m1.vr_headless));
 		bi::sprintf (qstr::beheaded_grenades_g_it_lies_headless,
 		             G->vr_mg3_demo_grenades - G->mg3mt_n,
 		             E (G->mg3mt_m1)->model.bits (),
 		             E (G->mg3mt_m1)->vr_headless);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// mg3mt_step = 0;
 		G->mg3mt_step = 0.0f;
-		// MG3_MT_Total();
 		qc::MG3_MT_Total ();
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 40)
 	if (G->mg3mt_step == 40.0f)
 	{
-		// if(!MG3_RKnight_Available())
 		if (!QI (qc::MG3_RKnight_Available ()))
 		{
-			// dprint("mg3mtest: the Dawn of the Machine data is not there (no ranged knight)\n");
 			bi::dprint (qstr::mg3mtest_the_dawn_of_the_machine_3);
-			// mg3mt_step = 0;
 			G->mg3mt_step = 0.0f;
-			// return;
 			QCPP_LEAVE ();
 			return;
 		}
-		// mg3mt_m1 = MG3_MT_Spawn(p, 36, 256, 0);
 		G->mg3mt_m1 = qc::MG3_MT_Spawn (Ent (p), 36.0f, 256.0f, 0.0f);
-		// VR_Test_Check(mg3mt_m1.classname == "monster_ranged_knight" && mg3mt_m1.vr_mg3_mon == MG3_MON_RANGED_KNIGHT &&
 		// mg3mt_m1.model == MG3_RKNIGHT_MDL && mg3mt_m1.health == 250 && !mg3mt_m1.th_melee, sprintf("a ranged knight "
 		t0 = (QCPP_SEQ (E (G->mg3mt_m1)->classname, qstr::monster_ranged_knight) &&
 		      (E (G->mg3mt_m1)->vr_mg3_mon == qk::MG3_MON_RANGED_KNIGHT) &&
 		      QCPP_SEQ (E (G->mg3mt_m1)->model, G->MG3_RKNIGHT_MDL_) && (E (G->mg3mt_m1)->health == 250.0f)) &&
 		     !(E (G->mg3mt_m1)->th_melee);
-		// "(%s %s health %g, no melee)", mg3mt_m1.classname, mg3mt_m1.model, mg3mt_m1.health));
 		bi::sprintf (qstr::a_ranged_knight_s_s_health,
 		             E (G->mg3mt_m1)->classname.bits (),
 		             E (G->mg3mt_m1)->model.bits (),
 		             E (G->mg3mt_m1)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(PositionalHead(mg3mt_m1) && xHeadUp == 33 && xHeadForward == 7 && VR_Decap_HeadModel(mg3mt_m1) ==
 		t0 = qc::PositionalHead (G->mg3mt_m1) && (G->xHeadUp == 33.0f);
 		t1 = G->xHeadForward == 7.0f;
-		// "progs/h_hellkn.mdl", sprintf("its own head zone (%g up, %g forward, %g wide), the death knight's head",
 		t0 = t0 && t1 && QCPP_SEQ (qc::VR_Decap_HeadModel (G->mg3mt_m1), qstr::progs_h_hellkn_mdl);
-		// xHeadUp, xHeadForward, xHeadRadius));
 		bi::sprintf (qstr::its_own_head_zone_g_up_2, G->xHeadUp, G->xHeadForward, G->xHeadRadius);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// mg3mt_step = 41; mg3mt_next = time + 1;
 		G->mg3mt_step = 41.0f;
 		G->mg3mt_next = G->time + 1.0f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 41)
 	if (G->mg3mt_step == 41.0f)
 	{
-		// p.health = 500;
 		QSETF (p, fld::health, 403708, 500.0f);
-		// mg3mt_h = p.health;
 		G->mg3mt_h = E (p)->health;
-		// mg3mt_n = vr_mg3_diamonds;
 		G->mg3mt_n = G->vr_mg3_diamonds;
-		// mg3mt_m1.enemy = p;
 		QSETI (G->mg3mt_m1, fld::enemy, 403712, p);
-		// entity os4 = self;
 		int os4 = G->self.ofs ();
-		// self = mg3mt_m1;
 		G->self = G->mg3mt_m1;
-		// ai_face();
 		qc::ai_face (game::self ());
-		// rknight_magicc1();
 		game::playFrame (game::Fn (fnum::rknight_magicc1));
-		// self = os4;
 		G->self = game::Ent (os4);
-		// mg3mt_step = 42; mg3mt_next = time + 0.8;
 		G->mg3mt_step = 42.0f;
 		G->mg3mt_next = G->time + 0.800000012f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 42)
 	if (G->mg3mt_step == 42.0f)
 	{
-		// entity d = find(world, classname, "knightspike");
 		int d = bi::find (G->world, fld::classname, qstr::knightspike).ofs ();
 		// VR_Test_Check(d != world && d.model == MG3_DIAMOND_MDL && d.owner == mg3mt_m1 && VR_Deflect_IsProjectile(d),
 		t0 = ((d != G->world.ofs ()) && QCPP_SEQ (E (d)->model, G->MG3_DIAMOND_MDL_) && (E (d)->owner == G->mg3mt_m1)) &&
 		     qc::VR_Deflect_IsProjectile (Ent (d));
-		// sprintf("a diamond in flight, a monster's missile to bat (%s)", d.model));
 		bi::sprintf (qstr::a_diamond_in_flight_a_monster, E (d)->model.bits ());
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// mg3mt_step = 43; mg3mt_next = time + 1.5;
 		G->mg3mt_step = 43.0f;
 		G->mg3mt_next = G->time + 1.5f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 43)
 	if (G->mg3mt_step == 43.0f)
 	{
-		// float fan = vr_mg3_diamonds - mg3mt_n;
 		float fan = G->vr_mg3_diamonds - G->mg3mt_n;
-		// VR_Test_Check(fan >= 6, sprintf("a fan of six diamonds (%g so far)", fan));
 		t0 = fan >= 6.0f;
 		bi::sprintf (qstr::a_fan_of_six_diamonds_g, fan);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(p.health < mg3mt_h, sprintf("the player hurt (%g -> %g)", mg3mt_h, p.health));
 		t0 = E (p)->health < G->mg3mt_h;
 		bi::sprintf (qstr::the_player_hurt_g_g, G->mg3mt_h, E (p)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// MG3_MT_Hurt(p, mg3mt_m1, mg3mt_m1.health + 5);
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m1, E (G->mg3mt_m1)->health + 5.0f);
-		// mg3mt_m2 = MG3_MT_Spawn(p, 36, 160, 48);
 		G->mg3mt_m2 = qc::MG3_MT_Spawn (Ent (p), 36.0f, 160.0f, 48.0f);
-		// mg3mt_step = 44; mg3mt_next = time + 2;
 		G->mg3mt_step = 44.0f;
 		G->mg3mt_next = G->time + 2.0f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 44)
 	if (G->mg3mt_step == 44.0f)
 	{
 		// VR_Test_Check(mg3mt_m1.health <= 0 && mg3mt_m1.model == MG3_RKNIGHT_MDL && mg3mt_m1.frame >= 42 && mg3mt_m1.frame <= 62,
 		t0 = (E (G->mg3mt_m1)->health <= 0.0f) && QCPP_SEQ (E (G->mg3mt_m1)->model, G->MG3_RKNIGHT_MDL_) &&
 		     (E (G->mg3mt_m1)->frame >= 42.0f) && (E (G->mg3mt_m1)->frame <= 62.0f);
-		// sprintf("killed: a corpse in its death frames (frame %g)", mg3mt_m1.frame));
 		bi::sprintf (qstr::killed_a_corpse_in_its_death, E (G->mg3mt_m1)->frame);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// MG3_MT_Hurt(p, mg3mt_m2, mg3mt_m2.health + 100);
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m2, E (G->mg3mt_m2)->health + 100.0f);
-		// VR_Test_Check(mg3mt_m2.model == "progs/h_hellkn.mdl", sprintf("another gibbed: the death knight's head (%s)",
 		t0 = QCPP_SEQ (E (G->mg3mt_m2)->model, qstr::progs_h_hellkn_mdl);
-		// mg3mt_m2.model));
 		bi::sprintf (qstr::another_gibbed_the_death_knight_s, E (G->mg3mt_m2)->model.bits ());
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// mg3mt_step = 0;
 		G->mg3mt_step = 0.0f;
-		// MG3_MT_Total();
 		qc::MG3_MT_Total ();
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 10)
 	if (G->mg3mt_step == 10.0f)
 	{
-		// cvar_set("vr_test_spawn_flags", ftos(MG3_CORPSE_A));
 		bi::cvar_set (qstr::vr_test_spawn_flags, Str (QI (bi::ftos (qk::MG3_CORPSE_A).bits ())));
-		// mg3mt_m1 = MG3_MT_Spawn(p, 33, 128, 0);
 		G->mg3mt_m1 = qc::MG3_MT_Spawn (Ent (p), 33.0f, 128.0f, 0.0f);
-		// cvar_set("vr_test_spawn_flags", "0");
 		bi::cvar_set (qstr::vr_test_spawn_flags, qstr::n0);
-		// mg3mt_step = 11; mg3mt_next = time + 1.5;
 		G->mg3mt_step = 11.0f;
 		G->mg3mt_next = G->time + 1.5f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 11)
 	if (G->mg3mt_step == 11.0f)
 	{
 		// VR_Test_Check(mg3mt_m1.solid == SOLID_NOT && mg3mt_m1.frame == MG3_HKNIGHT_DEATH1 + 11 && mg3mt_m1.health > 0,
 		t0 = (E (G->mg3mt_m1)->solid == qk::SOLID_NOT) && (E (G->mg3mt_m1)->frame == 53.0f) &&
 		     (E (G->mg3mt_m1)->health > 0.0f);
-		// mg3mt_m1.health));
 		bi::sprintf (qstr::the_death_knight_lies_as_a, E (G->mg3mt_m1)->solid, E (G->mg3mt_m1)->frame, E (G->mg3mt_m1)->health);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// entity os = self;
 		int os = G->self.ofs ();
-		// self = mg3mt_m1;
 		G->self = G->mg3mt_m1;
-		// activator = p;
 		G->activator = game::Ent (p);
-		// monster_use();
 		qc::monster_use (game::self ());
-		// self = os;
 		G->self = game::Ent (os);
-		// mg3mt_step = 12; mg3mt_next = time + 2.5;
 		G->mg3mt_step = 12.0f;
 		G->mg3mt_next = G->time + 2.5f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(mg3mt_step == 12)
 	if (G->mg3mt_step == 12.0f)
 	{
-		// VR_Test_Check(mg3mt_m1.solid == SOLID_SLIDEBOX && mg3mt_m1.th_pain == hknight_pain && mg3mt_m1.th_run == hknight_run1 &&
 		// (mg3mt_m1.frame < MG3_HKNIGHT_DEATH1 || mg3mt_m1.frame > MG3_HKNIGHT_DEATHB1 + 8),
 		t0 = (E (G->mg3mt_m1)->solid == qk::SOLID_SLIDEBOX) &&
 		     (E (G->mg3mt_m1)->th_pain == game::Fn (fnum::hknight_pain)) &&
 		     (E (G->mg3mt_m1)->th_run == game::Fn (fnum::hknight_run1)) &&
 		     (E (G->mg3mt_m1)->frame < qk::MG3_HKNIGHT_DEATH1 || E (G->mg3mt_m1)->frame > 62.0f);
-		// sprintf("woken, he rose and fights (solid %g frame %g)", mg3mt_m1.solid, mg3mt_m1.frame));
 		bi::sprintf (qstr::woken_he_rose_and_fights_solid, E (G->mg3mt_m1)->solid, E (G->mg3mt_m1)->frame);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		// MG3_MT_Hurt(p, mg3mt_m1, mg3mt_m1.health + 5);
 		qc::MG3_MT_Hurt (Ent (p), G->mg3mt_m1, E (G->mg3mt_m1)->health + 5.0f);
-		// VR_Test_Check(mg3mt_m1.classname == "monster_demon1", "killed, he bursts into a fiend");
 		qc::VR_Test_Check (float (QCPP_SEQ (E (G->mg3mt_m1)->classname, qstr::monster_demon1)),
 		                   qstr::killed_he_bursts_into_a_fiend);
-		// mg3mt_step = 0;
 		G->mg3mt_step = 0.0f;
-		// MG3_MT_Total();
 		qc::MG3_MT_Total ();
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// mg3mt_step = 0;
 	G->mg3mt_step = 0.0f;
-	// };
 	QCPP_LEAVE ();
 	return;
 }
@@ -1156,39 +846,25 @@ void MG3_MT_KillInfected ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_MT_KillInfected);
-	// entity p = VR_Player();
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// float killed = killed_monsters, n = 0, turned = vr_mg3_infected_turned;
 	float killed = G->killed_monsters;
 	float n = 0.0f;
 	float turned = G->vr_mg3_infected_turned;
-	// entity e = nextent(world);
 	int e = bi::nextent (G->world).ofs ();
-	// while(e)
 	while (frame.turn () && e)
 	{
-		// entity nx = nextent(e);
 		int nx = bi::nextent (Ent (e)).ofs ();
-		// if(e.vr_mg3_infected && e.health > 0 && e.takedamage)
 		if (E (e)->vr_mg3_infected && (E (e)->health > 0.0f) && E (e)->takedamage)
 		{
-			// n = n + 1;
 			n = n + 1.0f;
-			// MG3_MT_Hurt(p, e, e.health + 5);
 			qc::MG3_MT_Hurt (Ent (p), Ent (e), E (e)->health + 5.0f);
 		}
-		// e = nx;
 		e = nx;
 	}
-	// }
-	// VR_Test_Check(vr_mg3_infected_turned - turned == n && killed_monsters == killed, sprintf("the map's %g infected killed: "
 	float t0 = ((G->vr_mg3_infected_turned - turned) == n) && (G->killed_monsters == killed);
-	// "%g turned, kills %g -> %g", n, vr_mg3_infected_turned - turned, killed, killed_monsters));
 	bi::sprintf (qstr::the_map_s_g_infected_killed, n, G->vr_mg3_infected_turned - turned, killed, G->killed_monsters);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-	// MG3_MT_Total();
 	qc::MG3_MT_Total ();
-	// };
 }
 
 // vr_mg3_monsters_test.qc:493
@@ -1196,79 +872,61 @@ void MG3_MonstersTestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_MonstersTestFrame);
-	// if(mg3mt_step && time >= mg3mt_next)
 	if (G->mg3mt_step && (G->time >= G->mg3mt_next))
 	{
-		// entity os = self, oo = other, oa = activator;
 		int os = G->self.ofs ();
 		int oo = G->other.ofs ();
 		int oa = G->activator.ofs ();
-		// MG3_MT_Step();
 		qc::MG3_MT_Step ();
-		// self = os; other = oo; activator = oa;
 		G->self = game::Ent (os);
 		G->other = game::Ent (oo);
 		G->activator = game::Ent (oa);
 	}
-	// float request = cvar_hget(cvarh_vr_mg3_mtest);
 	float request = qbi::cvar_hget (G->cvarh_vr_mg3_mtest);
-	// if(!request) return;
 	if (!QI (request))
 	{
 		return;
 	}
-	// cvar_set("vr_mg3_mtest", "0");
 	bi::cvar_set (qstr::vr_mg3_mtest, qstr::n0);
-	// if(!VR_Player()) return;
 	if (!QI (bi::find (G->world, fld::classname, qstr::player).bits ()))
 	{
 		return;
 	}
-	// entity oldself = self, oldother = other, oldact = activator;
 	int oldself = G->self.ofs ();
 	int oldother = G->other.ofs ();
 	int oldact = G->activator.ofs ();
-	// if(request == 1) MG3_MT_Report();
 	switch (qcpp_case (request))
 	{
 		case 1:
 			qc::MG3_MT_Report ();
-			// else if(request == 2) { mg3mt_step = 1; mg3mt_next = time; }
 			break;
 		case 2:
 			G->mg3mt_step = 1.0f;
 			G->mg3mt_next = G->time;
-			// else if(request == 3) { mg3mt_step = 10; mg3mt_next = time; }
 			break;
 		case 3:
 			G->mg3mt_step = 10.0f;
 			G->mg3mt_next = G->time;
-			// else if(request == 4) MG3_MT_KillInfected();
 			break;
 		case 4:
 			qc::MG3_MT_KillInfected ();
-			// else if(request == 5) { mg3mt_step = 20; mg3mt_next = time; }
 			break;
 		case 5:
 			G->mg3mt_step = 20.0f;
 			G->mg3mt_next = G->time;
-			// else if(request == 6) { mg3mt_step = 30; mg3mt_next = time; }
 			break;
 		case 6:
 			G->mg3mt_step = 30.0f;
 			G->mg3mt_next = G->time;
-			// else if(request == 7) { mg3mt_step = 40; mg3mt_next = time; }
 			break;
 		case 7:
 			G->mg3mt_step = 40.0f;
 			G->mg3mt_next = G->time;
 			break;
 	}
-	// self = oldself; other = oldother; activator = oldact;
 	G->self = game::Ent (oldself);
 	G->other = game::Ent (oldother);
 	G->activator = game::Ent (oldact);
-	// };
 }
 } // namespace qc
 

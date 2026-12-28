@@ -45,54 +45,35 @@ namespace qc
 void VR_EnemyShove_TestShoveNearest ()
 {
 	QCPP_ENTERF (2038);
-	// entity best = world;
 	int best = G->world.ofs ();
-	// float bestDist = 200;
 	float bestDist = 200.0f;
-	// entity e = findradius(self.origin, 200);
 	RadiusList inRange (E (G->self)->origin, 200.0f);
 	int e = inRange.next ();
-	// while(e)
 	for (;;)
 	{
 		QCPP_LOOP ();
 		if (!e)
 			break;
-		// if((e.flags & FL_MONSTER) && e.health > 0 && vlen(e.origin - self.origin) < bestDist)
 		float t0 = (float)((int)E (e)->flags & (int)qk::FL_MONSTER);
 		if (t0 && (t0 != 0.0f) && (E (e)->health > 0.0f) && (qbi::vlen (E (e)->origin - E (G->self)->origin) < bestDist))
 		{
-			// best = e;
 			best = e;
-			// bestDist = vlen(e.origin - self.origin);
 			bestDist = qbi::vlen (E (e)->origin - E (G->self)->origin);
 		}
-		// e = e.chain;
 		e = inRange.next ();
 	}
-	// }
-	// if(best == world)
 	if (best == G->world.ofs ())
 	{
-		// dprint("enemy shove: no monster within 200 units to shove\n");
 		bi::dprint (qstr::enemy_shove_no_monster_within_200);
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// vector dir = best.origin - self.origin;
 	glm::vec3 dir = E (best)->origin - E (G->self)->origin;
-	// dir_z = 0;
 	dir.z = 0.0f;
-	// vr_bash_exhaust_dmg = 0;
 	G->vr_bash_exhaust_dmg = 0.0f;
-	// vr_bash_exhaust_push = 0;
 	G->vr_bash_exhaust_push = 0.0f;
-	// dprint(sprintf("enemy shove: test: shoving %s %.0f units away (frame %g)\n", best.classname, bestDist, best.frame));
 	bi::dprint (bi::sprintf (qstr::enemy_shove_test_shoving_s_0f, E (best)->classname.bits (), bestDist, E (best)->frame));
-	// VR_Bash_Hit(best, best.origin, normalize(dir), QVR_HITKIND_SHOVE, -1, 1, 1);
 	qc::VR_Bash_Hit (Ent (best), E (best)->origin, qbi::normalize (dir), qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f, 1.0f);
-	// };
 	QCPP_LEAVE ();
 	return;
 }
@@ -102,25 +83,15 @@ void VR_Climb_TestBlastGo ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Climb_TestBlastGo);
-	// entity p = self.owner;
 	int p = E (G->self)->owner.ofs ();
-	// makevectors('0 1 0' * p.v_viewangle_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_viewangle.y);
-	// setorigin(self, p.origin + v_forward * 12 - '0 0 20');
 	bi::setorigin (G->self, (E (p)->origin + (G->v_forward * 12.0f)) - glm::vec3 (0.0f, 0.0f, 20.0f));
-	// dprint(sprintf("climb test: a blast of 60 at %v, the player at %v\n", self.origin, p.origin));
 	bi::dprint (bi::sprintf (qstr::climb_test_a_blast_of_60, E (G->self)->origin, E (p)->origin));
-	// T_RadiusDamage(self, world, 60, world);
 	qc::T_RadiusDamage (G->self, G->world, 60.0f, G->world);
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
-	// BecomeExplosion();
 	qc::BecomeExplosion (game::self ());
-	// };
 }
 
 // vr_enemyshove_test.qc:51
@@ -128,19 +99,12 @@ void VR_Climb_TestBlast (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Climb_TestBlast);
-	// entity b = spawn();
 	int b = bi::spawn ().ofs ();
-	// b.classname = "vr_testblast";
 	Ent (b).set (&qfields::classname, qstr::vr_testblast);
-	// b.owner = self;
 	Ent (b).set (&qfields::owner, self);
-	// b.think = VR_Climb_TestBlastGo;
 	Ent (b).set (&qfields::think, game::Fn (fnum::VR_Climb_TestBlastGo));
-	// b.nextthink = time + 3;
 	Ent (b).set (&qfields::nextthink, G->time + 3.0f);
-	// dprint("climb test: a blast at your feet in 3 s\n");
 	bi::dprint (qstr::climb_test_a_blast_at_your);
-	// };
 }
 } // namespace qc
 

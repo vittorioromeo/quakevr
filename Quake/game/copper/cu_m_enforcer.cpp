@@ -163,12 +163,9 @@ glm::vec3 cu_enforcer_muzzle_org (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enforcer_muzzle_org);
-	// cu_vec = normalize(cu_enemy_vispos() - self.origin);
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
 	glm::vec3 cu_vec = qbi::normalize (QV (OFS_RETURN) - self->origin);
-	// cu_right = cu_CrossProduct(cu_vec, '0 0 1');
 	glm::vec3 cu_right = qc::cu_CrossProduct (cu_vec, glm::vec3 (0.0f, 0.0f, 1.0f));
-	// return (self.origin + cu_vec * 24 + cu_right * 6 + '0 0 16');
 	glm::vec3 v0 = self->origin + (cu_vec * 24.0f);
 	return (v0 + (cu_right * 6.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
 }
@@ -178,29 +175,25 @@ float cu_enforcer_clear_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enforcer_clear_attack);
-	// if (cu_has_invis(self.enemy)) return cu_TRUE; // blast away
+	// blast away
 	if (qc::cu_has_invis (self->enemy) != 0.0f)
 	{
 		return 1.0f;
 	}
-	// cu_spot1 = cu_enforcer_muzzle_org();
 	glm::vec3 cu_spot1 = qc::cu_enforcer_muzzle_org (self);
-	// cu_spot2 = cu_enemy_vispos() + self.enemy.view_ofs;
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
 	glm::vec3 cu_spot2 = QV (OFS_RETURN) + E (self->enemy)->view_ofs;
-	// cu_traceline2(cu_spot1, cu_spot2, self, cu_TRACE_WATER);
 	qc::cu_traceline2 (cu_spot1, cu_spot2, self, qk::cu_TRACE_WATER);
-	// if (trace_inopen && trace_inwater) return cu_FALSE; // sight line crossed contents
+	// sight line crossed contents
 	if (G->trace_inopen && G->trace_inwater)
 	{
 		return 0.0f;
 	}
-	// if (trace_ent != self.enemy) return cu_FALSE;   // don't have a clear shot
+	// don't have a clear shot
 	if (G->trace_ent != self->enemy)
 	{
 		return 0.0f;
 	}
-	// return cu_TRUE;
 	return 1.0f;
 }
 
@@ -210,58 +203,41 @@ float cu_enforcer_check_attack (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enforcer_check_attack);
 	float cu_chance;
-	// if (time < self.cu_attack_finished) return cu_FALSE;
 	if (G->time < self->cu_attack_finished)
 	{
 		return 0.0f;
 	}
-	// if (cu_enemy_range >= cu_RANGE_FAR) return cu_FALSE;
 	if (G->cu_enemy_range >= qk::RANGE_FAR)
 	{
 		return 0.0f;
 	}
-	// if (!cu_enforcer_clear_attack()) return cu_FALSE;
 	if (!QI (qc::cu_enforcer_clear_attack (self)))
 	{
 		return 0.0f;
 	}
-	// if (cu_enemy_range == cu_RANGE_MELEE)
 	if (G->cu_enemy_range == qk::RANGE_MELEE)
 	{
-		// cu_chance = 0.9;
 		cu_chance = 0.899999976f;
-		// self.cu_attack_finished = 0;
 		self.set (&qfields::cu_attack_finished, 0.0f);
-		// else if (cu_enemy_range == cu_RANGE_NEAR)
 	}
 	else if (G->cu_enemy_range == qk::RANGE_NEAR)
 	{
-		// cu_chance = 0.4;
 		cu_chance = 0.400000006f;
-		// else if (cu_enemy_range == cu_RANGE_MID)
 	}
 	else if (G->cu_enemy_range == qk::RANGE_MID)
 	{
-		// cu_chance = 0.2;
 		cu_chance = 0.200000003f;
-		// else
-		// cu_chance = 0;
 	}
 	else
 	{
 		cu_chance = 0.0f;
-		// if (random() < cu_chance)
 	}
 	if (qbi::random () < cu_chance)
 	{
-		// self.cu_attack_state = cu_AS_MISSILE;
 		self.set (&qfields::cu_attack_state, qk::AS_MISSILE);
-		// cu_ai_attack_finished (2*random());
 		qc::cu_ai_attack_finished (self, 2.0f * qbi::random ());
-		// return cu_TRUE;
 		return 1.0f;
 	}
-	// return cu_FALSE;
 	return 0.0f;
 }
 
@@ -270,30 +246,20 @@ void cu_enforcer_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enforcer_fire);
-	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// sound (self, cu_CHAN_WEAPON, "enforcer/enfire.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::enforcer_enfire_wav, 1.0f, qk::ATTN_NORM);
-	// cu_org = cu_enforcer_muzzle_org();
 	glm::vec3 cu_org = qc::cu_enforcer_muzzle_org (self);
-	// cu_vec = normalize(cu_enemy_vispos() - cu_org + cu_enemy_aim_vertical());
 	glm::vec3 v0 = qc::cu_enemy_vispos (self) - cu_org;
 	glm::vec3 cu_vec = qbi::normalize (v0 + qc::cu_enemy_aim_vertical (self));
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// if (cu_angledif(self.ideal_yaw, self.angles_y) > 80) // no ass lasers
+	// no ass lasers
 	if (qc::cu_angledif (self->ideal_yaw, self->angles.y) > 80.0f)
 	{
-		// cu_vec_x = v_forward_x;
 		cu_vec.x = G->v_forward.x;
-		// cu_vec_y = v_forward_y;
 		cu_vec.y = G->v_forward.y;
-		// cu_vec = normalize(cu_vec);
 		cu_vec = qbi::normalize (cu_vec);
 	}
-	// cu_launch_laser(cu_org, cu_vec * 600);
 	qc::cu_launch_laser (self, cu_org, cu_vec * projectile::rifleSpeed);
-	// }
 }
 
 // copper/cu_m_enforcer.qc:130
@@ -301,13 +267,10 @@ static void cu_enf_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_enf_walk1 =[ $walk1 , cu_enf_walk2 ] {
-	// if (random() < 0.2)
 	if (qbi::random () < 0.200000003f)
 	{
-		// sound (self, cu_CHAN_VOICE, "enforcer/idle1.wav", 1, cu_ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_idle1_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// cu_ai_walk(2);}
 	qc::cu_ai_walk (2.0f);
 }
 
@@ -316,17 +279,12 @@ static void cu_enf_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_enf_run1 =[ $run1  , cu_enf_run2 ] {
-	// if (random() < 0.2 && time > self.cu_show_hostile)
 	if (qbi::random () < 0.200000003f && G->time > E (G->self)->cu_show_hostile)
 	{
-		// sound (self, cu_CHAN_VOICE, "enforcer/idle1.wav", 1, cu_ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::enforcer_idle1_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// self.yaw_speed = 20;
 	game::self ().set (&qfields::yaw_speed, 20.0f);
-	// cu_ai_run(18);
 	qc::cu_ai_run (18.0f);
-	// }
 }
 
 // copper/cu_m_enforcer.qc:165
@@ -334,43 +292,30 @@ float cu_enf_shouldbreak (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enf_shouldbreak);
-	// if (!cu_alive(self.enemy) || self.enemy.cu_customflags & cu_CFL_LIMBO )
 	if (!qc::cu_alive (self->enemy) || (float)((int)E (self->enemy)->cu_customflags & (int)qk::cu_CFL_LIMBO))
 	{
-		// return cu_TRUE;
 		return 1.0f;
 	}
-	// cu_enemy_range = cu_range(self.enemy);
 	G->cu_enemy_range = qc::cu_range (self, self->enemy);
-	// if (cu_enemy_range >= cu_RANGE_TOOFAR)
 	if (G->cu_enemy_range >= qk::cu_RANGE_TOOFAR)
 	{
-		// return cu_TRUE;
 		return 1.0f;
 	}
-	// if (cu_angledif(self.ideal_yaw, self.angles_y) > 80) // player got behind us
+	// player got behind us
 	if (qc::cu_angledif (self->ideal_yaw, self->angles.y) > 80.0f)
 	{
-		// return cu_TRUE;
 		return 1.0f;
 	}
-	// if ((cu_has_invis(self.enemy) || cu_enemy_range >= cu_RANGE_FAR) && random() > 0.80)
 	if ((qc::cu_has_invis (self->enemy) || (G->cu_enemy_range >= qk::RANGE_FAR)) && (qbi::random () > 0.800000012f))
 	{
-		// cu_ai_attack_finished(0.25 + random());
 		qc::cu_ai_attack_finished (self, 0.25f + qbi::random ());
-		// return cu_TRUE;
 		return 1.0f;
 	}
-	// if (!cu_enforcer_clear_attack())
 	if (!QI (qc::cu_enforcer_clear_attack (self)))
 	{
-		// cu_ai_attack_finished(1 + random());
 		qc::cu_ai_attack_finished (self, 1.0f + qbi::random ());
-		// return cu_TRUE;
 		return 1.0f;
 	}
-	// return cu_FALSE;
 	return 0.0f;
 }
 
@@ -405,60 +350,41 @@ void cu_enf_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enf_pain);
-	// if (self.cu_pain_finished > time)
 	if (self->cu_pain_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
-	// cu_r = random();
 	float cu_r = qbi::random ();
-	// if (cu_skill == 3) cu_r *= 0.75; // nightmare: longest stun is very rare
+	// nightmare: longest stun is very rare
 	if (G->cu_skill == 3.0f)
 	{
 		cu_r = cu_r * 0.75f;
 	}
-	// if (cu_r < 0.5)
 	if (cu_r < 0.5f)
 	{
-		// sound (self, cu_CHAN_VOICE, "enforcer/pain1.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_pain1_wav, 1.0f, qk::ATTN_NORM);
-		// else
-		// sound (self, cu_CHAN_VOICE, "enforcer/pain2.wav", 1, cu_ATTN_NORM);
 	}
 	else
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_pain2_wav, 1.0f, qk::ATTN_NORM);
-		// if (cu_r < 0.2)
 	}
 	if (cu_r < 0.200000003f)
 	{
-		// cu_enf_paina1 ();
 		game::playFrame (game::Fn (fnum::cu_enf_paina1), self);
-		// }
 		return;
 	}
-	// else if (cu_r < 0.4)
 	if (cu_r < 0.400000006f)
 	{
-		// cu_enf_painb1 ();
 		game::playFrame (game::Fn (fnum::cu_enf_painb1), self);
-		// }
 		return;
 	}
-	// else if (cu_r < 0.7)
 	if (cu_r < 0.699999988f)
 	{
-		// cu_enf_painc1 ();
 		game::playFrame (game::Fn (fnum::cu_enf_painc1), self);
-		// }
 		return;
 	}
-	// cu_enf_paind1 ();
 	game::playFrame (game::Fn (fnum::cu_enf_paind1), self);
-	// }
 }
 
 // copper/cu_m_enforcer.qc:313
@@ -466,27 +392,18 @@ void cu_enf_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_enf_die);
-	// if (self.health < -35)
 	if (self->health < -35.0f)
 	{
-		// cu_Gib ("progs/h_mega.mdl", self.health);
 		qc::cu_Gib (self, qstr::progs_h_mega_mdl, self->health);
-		// return;
 		return;
 	}
-	// sound (self, cu_CHAN_VOICE, "enforcer/death1.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::enforcer_death1_wav, 1.0f, qk::ATTN_NORM);
-	// if (random() > 0.5)
 	if (qbi::random () > 0.5f)
 	{
-		// cu_enf_die1 ();
 		game::playFrame (game::Fn (fnum::cu_enf_die1));
-		// }
 		return;
 	}
-	// cu_enf_fdie1 ();
 	game::playFrame (game::Fn (fnum::cu_enf_fdie1));
-	// }
 }
 
 // copper/cu_m_enforcer.qc:331
@@ -494,39 +411,23 @@ void cu_monster_enforcer_spawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_enforcer_spawn);
-	// self.classname = "monster_enforcer";
 	game::self ().set (&qfields::classname, qstr::monster_enforcer);
-	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// setmodel (self, "progs/enforcer.mdl");
 	bi::setmodel (G->self, qstr::progs_enforcer_mdl);
-	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
-	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
-	// self.cu_th_stand = cu_enf_stand1;
 	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_enf_stand1));
-	// self.cu_th_walk = cu_enf_walk1;
 	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_enf_walk1));
-	// self.cu_th_run = cu_enf_run1;
 	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_enf_run1));
-	// self.cu_th_pain = cu_enf_pain;
 	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_enf_pain));
-	// self.cu_th_die = cu_enf_die;
 	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_enf_die));
-	// self.cu_th_missile = cu_enf_atk1;
 	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_enf_atk1));
-	// self.cu_th_checkattack = cu_enforcer_check_attack;
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_enforcer_check_attack));
-	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
-		// self.deathtype = "was blasted by an Enforcer";
 		game::self ().set (&qfields::deathtype, qstr::was_blasted_by_an_enforcer);
 	}
-	// cu_walkmonster_start();
 	qc::cu_walkmonster_start ();
-	// }
 }
 
 // copper/cu_m_enforcer.qc:356
@@ -534,7 +435,6 @@ void cu_monster_enforcer_spawner ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_enforcer_spawner);
-	// void() cu_monster_enforcer_spawner = {cu_mon_spawner_use(cu_monster_enforcer_spawn);}
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_enforcer_spawn));
 }
 
@@ -558,64 +458,40 @@ void cu_monster_enforcer ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_enforcer);
-	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
 	}
-	// if (cu_nomonster()) return;
 	if (qc::cu_nomonster (game::self ()) != 0.0f)
 	{
 		return;
 	}
-	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// precache_model2 ("progs/enforcer.mdl");
 	bi::precache_model2 (qstr::progs_enforcer_mdl);
-	// precache_model2 ("progs/h_mega.mdl");
 	bi::precache_model2 (qstr::progs_h_mega_mdl);
-	// precache_model2 ("progs/laser.mdl");
 	bi::precache_model2 (qstr::progs_laser_mdl);
-	// precache_sound2 ("enforcer/death1.wav");
 	bi::precache_sound2 (qstr::enforcer_death1_wav);
-	// precache_sound2 ("enforcer/enfire.wav");
 	bi::precache_sound2 (qstr::enforcer_enfire_wav);
-	// precache_sound2 ("enforcer/enfstop.wav");
 	bi::precache_sound2 (qstr::enforcer_enfstop_wav);
-	// precache_sound2 ("enforcer/idle1.wav");
 	bi::precache_sound2 (qstr::enforcer_idle1_wav);
-	// precache_sound2 ("enforcer/pain1.wav");
 	bi::precache_sound2 (qstr::enforcer_pain1_wav);
-	// precache_sound2 ("enforcer/pain2.wav");
 	bi::precache_sound2 (qstr::enforcer_pain2_wav);
-	// precache_sound2 ("enforcer/sight1.wav");
 	bi::precache_sound2 (qstr::enforcer_sight1_wav);
-	// precache_sound2 ("enforcer/sight2.wav");
 	bi::precache_sound2 (qstr::enforcer_sight2_wav);
-	// precache_sound2 ("enforcer/sight3.wav");
 	bi::precache_sound2 (qstr::enforcer_sight3_wav);
-	// precache_sound2 ("enforcer/sight4.wav");
 	bi::precache_sound2 (qstr::enforcer_sight4_wav);
-	// self.health = 80;
 	game::self ().set (&qfields::health, 80.0f);
-	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
-	// if ( cu_monster_spawnsetup( cu_monster_enforcer_spawner ) ) return;
 	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_enforcer_spawner)) != 0.0f)
 	{
 		return;
 	}
-	// cu_addmonster(1);
 	qc::cu_addmonster (game::self (), 1.0f);
-	// cu_monster_enforcer_spawn();
 	qc::cu_monster_enforcer_spawn ();
-	// }
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

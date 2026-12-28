@@ -89,13 +89,10 @@ Ent VR_AimCone_Shooter (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_Shooter);
 	int t1 = I (78200); // (read before written on a path: the VM's slot)
-	// if(self.flags & FL_MONSTER)
 	if ((float)((int)self->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
-		// return self;
 		return self;
 	}
-	// if(self.owner && (self.owner.flags & FL_MONSTER))
 	float t0 = self->owner.bits ();
 	if (QI (t0))
 	{
@@ -103,10 +100,8 @@ Ent VR_AimCone_Shooter (Ent self)
 	}
 	if (t0 && QF (t1))
 	{
-		// return self.owner;
 		return self->owner;
 	}
-	// return world;
 	return G->world;
 }
 
@@ -115,12 +110,7 @@ float VR_AimCone_Kind (Ent m, float site)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_Kind);
-	// string c = m.classname;
 	int c = E (m)->classname.id ();
-	// if(c == "monster_boss" || c == "monster_oldone" || c == "monster_armagon" || c == "monster_dragon" ||
-	// c == "monster_super_wrath" || c == "monster_lava_man" || c == "monster_shalrath" || c == "monster_wrath" ||
-	// c == "monster_super_shambler" || c == "monster_oldone_new" || c == "monster_shub_eye" ||
-	// c == "monster_shub_seeker" || AD_IsBoss(m))
 	float t0 = QCPP_SEQ (c, qstr::monster_boss) || QCPP_SEQ (c, qstr::monster_oldone) ||
 	           QCPP_SEQ (c, qstr::monster_armagon) || QCPP_SEQ (c, qstr::monster_dragon) ||
 	           QCPP_SEQ (c, qstr::monster_super_wrath) || QCPP_SEQ (c, qstr::monster_lava_man) ||
@@ -133,13 +123,10 @@ float VR_AimCone_Kind (Ent m, float site)
 	}
 	if (t0 || F (OFS_RETURN))
 	{
-		// return VR_AIM_NONE;
 		return qk::VR_AIM_NONE;
 	}
-	// if(c == "monster_ogre" || c == "monster_ogre_marksman")
 	if (QCPP_SEQ (c, qstr::monster_ogre) || QCPP_SEQ (c, qstr::monster_ogre_marksman))
 	{
-		// return (m.vr_mg3_mon || AD_Run(m)) ? site : VR_AIM_WIDE;
 		t0 = E (m)->vr_mg3_mon;
 		if (!(t0 != 0.0f))
 		{
@@ -151,29 +138,20 @@ float VR_AimCone_Kind (Ent m, float site)
 		}
 		return qk::VR_AIM_WIDE;
 	}
-	// if(c == "monster_zombie" || c == "monster_mummy" ||
-	// c == "monster_wizard" || c == "monster_hell_knight" || c == "monster_hell_pointknight" ||
-	// c == "monster_ranged_knight" || c == "monster_dknight" || c == "monster_death_knight" ||
-	// c == "monster_dknightghost" || c == "monster_golem" || c == "monster_skullwiz" || c == "monster_wraith")
 	if (QCPP_SEQ (c, qstr::monster_zombie) || QCPP_SEQ (c, qstr::monster_mummy) || QCPP_SEQ (c, qstr::monster_wizard) ||
 	    QCPP_SEQ (c, qstr::monster_hell_knight) || QCPP_SEQ (c, qstr::monster_hell_pointknight) ||
 	    QCPP_SEQ (c, qstr::monster_ranged_knight) || QCPP_SEQ (c, qstr::monster_dknight) ||
 	    QCPP_SEQ (c, qstr::monster_death_knight) || QCPP_SEQ (c, qstr::monster_dknightghost) ||
 	    QCPP_SEQ (c, qstr::monster_golem) || QCPP_SEQ (c, qstr::monster_skullwiz) || QCPP_SEQ (c, qstr::monster_wraith))
 	{
-		// return VR_AIM_WIDE;
 		return qk::VR_AIM_WIDE;
 	}
-	// if(c == "monster_army" || c == "monster_enforcer" || c == "monster_shambler" || c == "monster_gremlin" ||
-	// c == "monster_scourge" || c == "monster_morph" || c == "monster_ogre_rocket" || c == "monster_orb")
 	if (QCPP_SEQ (c, qstr::monster_army) || QCPP_SEQ (c, qstr::monster_enforcer) || QCPP_SEQ (c, qstr::monster_shambler) ||
 	    QCPP_SEQ (c, qstr::monster_gremlin) || QCPP_SEQ (c, qstr::monster_scourge) ||
 	    QCPP_SEQ (c, qstr::monster_morph) || QCPP_SEQ (c, qstr::monster_ogre_rocket) || QCPP_SEQ (c, qstr::monster_orb))
 	{
-		// return VR_AIM_NARROW;
 		return qk::VR_AIM_NARROW;
 	}
-	// return site;
 	return site;
 }
 
@@ -182,7 +160,6 @@ float VR_AimCone_On (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_On);
-	// return cvar_hget(cvarh_vr_enemy_aim_cone) && m && m.health > 0 && m.enemy && (m.enemy.flags & FL_CLIENT);
 	return (qbi::cvar_hget (G->cvarh_vr_enemy_aim_cone) && m.bits ()) && E (m)->health > 0.0f && E (m)->enemy.bits () &&
 	       (float)((int)E (E (m)->enemy)->flags & (int)qk::FL_CLIENT);
 }
@@ -192,10 +169,8 @@ float VR_AimCone_Angle (float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_Angle);
-	// float a = cvar_hget(cvarh_vr_enemy_aim_angle) * cvar_hget(kind == VR_AIM_WIDE ? cvarh_vr_enemy_aim_wide : cvarh_vr_enemy_aim_narrow);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_angle);
 	float a = t0 * qbi::cvar_hget (kind == qk::VR_AIM_WIDE ? G->cvarh_vr_enemy_aim_wide : G->cvarh_vr_enemy_aim_narrow);
-	// return a < 0 ? 0 : (a > 180 ? 180 : a);
 	if (a < 0.0f)
 	{
 		return 0.0f;
@@ -208,14 +183,10 @@ float VR_AimCone_Fire (float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_Fire);
-	// float a = cvar_hget(cvarh_vr_enemy_aim_fire) * cvar_hget(kind == VR_AIM_WIDE ? cvarh_vr_enemy_aim_wide : cvarh_vr_enemy_aim_narrow);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_enemy_aim_fire);
 	float a = t0 * qbi::cvar_hget (kind == qk::VR_AIM_WIDE ? G->cvarh_vr_enemy_aim_wide : G->cvarh_vr_enemy_aim_narrow);
-	// a = a > 180 ? 180 : a;
 	a = a > 180.0f ? 180.0f : a;
-	// float cone = VR_AimCone_Angle(kind);
 	float cone = qc::VR_AimCone_Angle (kind);
-	// return a < cone ? cone : a;
 	if (a < cone)
 	{
 		return cone;
@@ -229,10 +200,8 @@ float VR_AimCone_Yaw (Ent m, glm::vec3 dir)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_Yaw);
 	float ternary;
-	// float d = anglemod(atan2(dir_y, dir_x) * VR_AIMCONE_DEG - m.angles_y);
 	bi::atan2 (dir.y, dir.x);
 	float d = bi::anglemod ((F (OFS_RETURN) * qk::VR_AIMCONE_DEG) - E (m)->angles.y);
-	// return d > 180 ? d - 360 : d;
 	if (d > 180.0f)
 	{
 		ternary = d - 360.0f;
@@ -248,12 +217,9 @@ float VR_AimCone_Off (Ent self, Ent m)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_Off);
 	float ternary;
-	// vector d = VR_AI_Origin(m.enemy) - m.origin;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, E (m)->enemy));
 	glm::vec3 d = QV (OFS_RETURN) - E (m)->origin;
-	// d_z = 0;
 	d.z = 0.0f;
-	// return d == '0 0 0' ? 0 : fabs(VR_AimCone_Yaw(m, d));
 	if (qveq (d, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		ternary = 0.0f;
@@ -268,62 +234,40 @@ glm::vec3 VR_AimCone_Bend (Ent self, glm::vec3 dir, float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_Bend);
-	// entity m = VR_AimCone_Shooter();
 	int m = qc::VR_AimCone_Shooter (self).ofs ();
-	// if(m)
 	if (m)
 	{
-		// float lk = VR_AimCone_Kind(m, kind);
 		float lk = qc::VR_AimCone_Kind (Ent (m), kind);
-		// if(lk != VR_AIM_NONE)
 		if (lk != qk::VR_AIM_NONE)
 		{
-			// dir = VR_Lean_Aim(m, dir, lk == VR_AIM_WIDE); // QVR: at a leaning player's part showing (vr_leanaim.qc)
+			// QVR: at a leaning player's part showing (vr_leanaim.qc)
 			dir = qc::VR_Lean_Aim (Ent (m), dir, float (lk == qk::VR_AIM_WIDE));
 		}
-		// if(!VR_AimCone_On(m))
 	}
 	if (!QI (qc::VR_AimCone_On (Ent (m))))
 	{
-		// return dir;
 		return dir;
 	}
-	// kind = VR_AimCone_Kind(m, kind);
 	kind = qc::VR_AimCone_Kind (Ent (m), kind);
-	// float flat = sqrt(dir_x * dir_x + dir_y * dir_y);
 	float flat = qbi::sqrt ((dir.x * dir.x) + (dir.y * dir.y));
-	// if(kind == VR_AIM_NONE || flat < 0.0001)
 	if ((kind == qk::VR_AIM_NONE) || (flat < 9.99999975e-05f))
 	{
-		// return dir;
 		return dir;
 	}
-	// float cone = VR_AimCone_Angle(kind);
 	float cone = qc::VR_AimCone_Angle (kind);
-	// float d = VR_AimCone_Yaw(m, dir);
 	float d = qc::VR_AimCone_Yaw (Ent (m), dir);
-	// vr_aimcone_last_time = time;
 	G->vr_aimcone_last_time = G->time;
-	// vr_aimcone_last_off = fabs(d);
 	G->vr_aimcone_last_off = qbi::fabs (d);
-	// vr_aimcone_last_bent = 0;
 	G->vr_aimcone_last_bent = 0.0f;
-	// if(fabs(d) > cone)
 	if (qbi::fabs (d) > cone)
 	{
-		// vr_aimcone_last_bent = fabs(d) - cone;
 		G->vr_aimcone_last_bent = qbi::fabs (d) - cone;
-		// float yaw = (m.angles_y + (d > 0 ? cone : -cone)) / VR_AIMCONE_DEG;
 		float yaw = (E (m)->angles.y + (d > 0.0f ? cone : 0.0f - cone)) / qk::VR_AIMCONE_DEG;
-		// dir_x = cos(yaw) * flat;
 		dir.x = qbi::cos (yaw) * flat;
-		// dir_y = sin(yaw) * flat;
 		dir.y = qbi::sin (yaw) * flat;
 	}
-	// if(cvar_hget(cvarh_vr_enemy_aim_debug))
 	if (qbi::cvar_hget (G->cvarh_vr_enemy_aim_debug) != 0.0f)
 	{
-		// m.origin, vr_aimcone_last_off, cone, VR_AimCone_Fire(kind), VR_AimCone_Off(m), vr_aimcone_last_bent));
 		float t0 = qc::VR_AimCone_Fire (kind);
 		float t90 = qc::VR_AimCone_Off (self, Ent (m));
 		bi::bprint (bi::sprintf (qstr::aimcone_s_at_v_shot_0f,
@@ -335,7 +279,6 @@ glm::vec3 VR_AimCone_Bend (Ent self, glm::vec3 dir, float kind)
 		                         t90,
 		                         G->vr_aimcone_last_bent));
 	}
-	// return dir;
 	return dir;
 }
 
@@ -344,23 +287,18 @@ float VR_AimCone_Wait (Ent self, game::Fn fn, float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_Wait);
-	// if(self.vr_aim_go == time)
 	if (self->vr_aim_go == G->time)
 	{
-		// return FALSE; // (the wait just ended: the shot now)
+		// (the wait just ended: the shot now)
 		return 0.0f;
 	}
-	// if(self.think == VR_AimCone_HoldThink)
 	if (self->think == game::Fn (fnum::VR_AimCone_HoldThink))
 	{
-		// return TRUE; // (a second shot in a held frame: dropped, its wait's own shot made when it ends)
+		// (a second shot in a held frame: dropped, its wait's own shot made when it ends)
 		return 1.0f;
 	}
-	// entity m = VR_AimCone_Shooter();
 	int m = qc::VR_AimCone_Shooter (self).ofs ();
-	// float delay = cvar_hget(cvarh_vr_enemy_aim_delay);
 	float delay = qbi::cvar_hget (G->cvarh_vr_enemy_aim_delay);
-	// if(!VR_AimCone_On(m) || delay <= 0 || (self.vr_aim_ended && time < self.vr_aim_ended + 1))
 	float t0 = !qc::VR_AimCone_On (Ent (m));
 	float t1 = delay <= 0.0f;
 	t0 = t0 || t1;
@@ -370,12 +308,9 @@ float VR_AimCone_Wait (Ent self, game::Fn fn, float kind)
 	}
 	if (t0 || t1)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// kind = VR_AimCone_Kind(m, kind);
 	kind = qc::VR_AimCone_Kind (Ent (m), kind);
-	// if(kind == VR_AIM_NONE || VR_AimCone_Off(m) <= VR_AimCone_Fire(kind))
 	t0 = kind == qk::VR_AIM_NONE;
 	if (!QI (t0))
 	{
@@ -384,35 +319,22 @@ float VR_AimCone_Wait (Ent self, game::Fn fn, float kind)
 	}
 	if (t0 || t1)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// self.vr_aim_fn = fn;
 	self.set (&qfields::vr_aim_fn, fn);
-	// self.vr_aim_next = self.think;
 	self.set (&qfields::vr_aim_next, self->think);
-	// self.vr_aim_step = self.nextthink > time ? self.nextthink - time : 0.1;
 	self.set (&qfields::vr_aim_step, self->nextthink > G->time ? self->nextthink - G->time : 0.100000001f);
-	// self.vr_aim_kind = kind;
 	self.set (&qfields::vr_aim_kind, kind);
-	// self.vr_aim_holding = time;
 	self.set (&qfields::vr_aim_holding, G->time);
-	// self.think = VR_AimCone_HoldThink;
 	self.set (&qfields::think, game::Fn (fnum::VR_AimCone_HoldThink));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// vr_aimcone_waits++;
 	G->vr_aimcone_waits = G->vr_aimcone_waits + 1.0f;
-	// if(cvar_hget(cvarh_vr_enemy_aim_debug))
 	if (qbi::cvar_hget (G->cvarh_vr_enemy_aim_debug) != 0.0f)
 	{
-		// bprint(sprintf("aimcone: %s waits: him %.0f deg off (fire %.0f)\n", m.classname, VR_AimCone_Off(m),
-		// VR_AimCone_Fire(kind)));
 		t0 = qc::VR_AimCone_Off (self, Ent (m));
 		float t90 = qc::VR_AimCone_Fire (kind);
 		bi::bprint (bi::sprintf (qstr::aimcone_s_waits_him_0f_deg, E (m)->classname.bits (), t0, t90));
 	}
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -422,9 +344,7 @@ void VR_AimCone_HoldThink ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_HoldThink);
 	float t1 = F (77502); // (read before written on a path: the VM's slot)
-	// entity m = VR_AimCone_Shooter();
 	int m = qc::VR_AimCone_Shooter (game::self ()).ofs ();
-	// float go = !VR_AimCone_On(m) || time >= self.vr_aim_holding + cvar_hget(cvarh_vr_enemy_aim_delay) - 0.01;
 	float t0 = !qc::VR_AimCone_On (Ent (m));
 	if (!QI (t0))
 	{
@@ -433,54 +353,35 @@ void VR_AimCone_HoldThink ()
 		t1 = G->time >= (t1 - 0.00999999978f);
 	}
 	float go = t0 || t1;
-	// if(!go)
 	if (!QI (go))
 	{
-		// if(m == self)
 		if (m == G->self.ofs ())
 		{
-			// self.ideal_yaw = vectoyaw(VR_AI_Origin(self.enemy) - self.origin);
 			QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))));
 			game::self ().set (&qfields::ideal_yaw, bi::vectoyaw (QV (OFS_RETURN) - E (G->self)->origin));
-			// ChangeYaw();
 			bi::ChangeYaw ();
 		}
-		// go = VR_AimCone_Off(m) <= VR_AimCone_Fire(self.vr_aim_kind);
 		t0 = qc::VR_AimCone_Off (game::self (), Ent (m));
 		go = t0 <= qc::VR_AimCone_Fire (E (G->self)->vr_aim_kind);
 	}
-	// if(!go)
 	if (!QI (go))
 	{
-		// self.nextthink = time + 0.1;
 		game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
-		// return;
 		return;
 	}
-	// vr_aimcone_last_wait = time - self.vr_aim_holding;
 	G->vr_aimcone_last_wait = G->time - E (G->self)->vr_aim_holding;
-	// vr_aimcone_last_waited = time;
 	G->vr_aimcone_last_waited = G->time;
-	// if(cvar_hget(cvarh_vr_enemy_aim_debug) && m)
 	if (qbi::cvar_hget (G->cvarh_vr_enemy_aim_debug) && QF (m))
 	{
-		// VR_AimCone_Off(m)));
 		float t90 = qc::VR_AimCone_Off (game::self (), Ent (m));
 		bi::bprint (bi::sprintf (qstr::aimcone_s_waited_2f_s_him, E (m)->classname.bits (), G->vr_aimcone_last_wait, t90));
 	}
-	// self.vr_aim_holding = 0;
 	game::self ().set (&qfields::vr_aim_holding, 0.0f);
-	// self.vr_aim_ended = time;
 	game::self ().set (&qfields::vr_aim_ended, G->time);
-	// self.vr_aim_go = time;
 	game::self ().set (&qfields::vr_aim_go, G->time);
-	// self.think = self.vr_aim_next;
 	game::self ().set (&qfields::think, E (G->self)->vr_aim_next);
-	// self.nextthink = time + self.vr_aim_step;
 	game::self ().set (&qfields::nextthink, G->time + E (G->self)->vr_aim_step);
-	// self.vr_aim_fn();
 	QCALLD (E (G->self)->vr_aim_fn);
-	// };
 }
 
 // vr_aimcone.qc:237
@@ -488,32 +389,22 @@ void VR_AimCone_ShowFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AimCone_ShowFrame);
-	// if(!cvar_hget(cvarh_vr_enemy_aim_show))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_enemy_aim_show)))
 	{
-		// return;
 		return;
 	}
-	// float print = cvar_hget(cvarh_vr_enemy_aim_show) >= 2 && time >= vr_aimcone_show_print + 1;
 	float print = (qbi::cvar_hget (G->cvarh_vr_enemy_aim_show) >= 2.0f) && (G->time >= (G->vr_aimcone_show_print + 1.0f));
-	// if(print)
 	if (print != 0.0f)
 	{
-		// vr_aimcone_show_print = time;
 		G->vr_aimcone_show_print = G->time;
 	}
-	// entity p = VR_Player();
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// while(p)
 	while (frame.turn () && p)
 	{
-		// entity m = findradius(p.origin, 1000);
 		RadiusList inRange (E (p)->origin, 1000.0f);
 		int m = inRange.next ();
-		// while(m)
 		while (frame.turn () && m)
 		{
-			// if((m.flags & FL_MONSTER) && m.health > 0 && m.enemy == p && (m.th_missile || AD_HasMissile(m)))
 			float t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 			float t1 = (t0 != 0.0f) && (E (m)->health > 0.0f);
 			t0 = t0 && t1;
@@ -533,29 +424,20 @@ void VR_AimCone_ShowFrame ()
 			}
 			if (t0 && t1)
 			{
-				// float kind = VR_AimCone_Kind(m, VR_AIM_NARROW);
 				float kind = qc::VR_AimCone_Kind (Ent (m), qk::VR_AIM_NARROW);
-				// if(kind != VR_AIM_NONE)
 				if (kind != qk::VR_AIM_NONE)
 				{
-					// float on = cvar_hget(cvarh_vr_enemy_aim_cone);
 					float on = qbi::cvar_hget (G->cvarh_vr_enemy_aim_cone);
-					// m.vr_aim_cone = on ? VR_AimCone_Angle(kind) : 180;
 					Ent (m).set (&qfields::vr_aim_cone, on != 0.0f ? qc::VR_AimCone_Angle (kind) : 180.0f);
-					// m.vr_aim_fire = on ? VR_AimCone_Fire(kind) : 180;
 					Ent (m).set (&qfields::vr_aim_fire, on != 0.0f ? qc::VR_AimCone_Fire (kind) : 180.0f);
-					// m.vr_aim_shown = time;
 					Ent (m).set (&qfields::vr_aim_shown, G->time);
-					// if(m.think != VR_AimCone_HoldThink)
 					if (E (m)->think != game::Fn (fnum::VR_AimCone_HoldThink))
 					{
-						// m.vr_aim_holding = 0; // (a wait cut short: its pain, its death)
+						// (a wait cut short: its pain, its death)
 						Ent (m).set (&qfields::vr_aim_holding, 0.0f);
 					}
-					// if(print)
 					if (print != 0.0f)
 					{
-						// kind, m.vr_aim_cone, m.vr_aim_fire, VR_AimCone_Off(m), m.vr_aim_holding ? " (waiting)" : ""));
 						F (OFS_RETURN) = qc::VR_AimCone_Off (game::self (), Ent (m));
 						bi::bprint (bi::sprintf (qstr::aimcone_show_s_kind_g_aim,
 						                         E (m)->classname.bits (),
@@ -565,17 +447,12 @@ void VR_AimCone_ShowFrame ()
 						                         F (OFS_RETURN),
 						                         E (m)->vr_aim_holding != 0.0f ? qstr::waiting.id () : qstr::empty.id ()));
 					}
-					// m = m.chain;
 				}
 			}
 			m = inRange.next ();
 		}
-		// }
-		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
-	// }
-	// };
 }
 } // namespace qc
 

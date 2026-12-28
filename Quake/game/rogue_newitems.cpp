@@ -63,113 +63,72 @@ void newitems_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::newitems_touch);
-	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
-		// return;
 		return;
 	}
-	// if(other.health <= 0)
 	if (E (G->other)->health <= 0.0f)
 	{
-		// return;
 		return;
 	}
-	// if(self.classname == "item_sphere")
 	if (QCPP_SEQ (self->classname, qstr::item_sphere))
 	{
-		// if(VR_ItemUtil_EntHasItem(other, IID_V_SPHERE))
 		if (qc::VR_ItemUtil_EntHasItem (G->other, qk::IID_V_SPHERE) != 0.0f)
 		{
-			// return;
 			return;
 		}
-		// item_taken = TRUE; // (itemTouch fires its targets: Rogue's own call here fired them a second time)
+		// (itemTouch fires its targets: Rogue's own call here fired them a second time)
 	}
 	G->item_taken = 1.0f;
-	// sprint(other, "You got the ");
 	qc::sprint (G->other, qstr::you_got_the);
-	// sprint(other, self.netname);
 	qc::sprint (G->other, self->netname);
-	// sprint(other,"\n");
 	qc::sprint (G->other, qstr::nl);
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// if(self.classname == "item_random_powerup")
 		if (QCPP_SEQ (self->classname, qstr::item_random_powerup))
 		{
-			// self.nextthink = time + 60;
 			self.set (&qfields::nextthink, G->time + 60.0f);
-			// self.think = random_regen;
 			self.set (&qfields::think, game::Fn (fnum::random_regen));
-			// else if(self.classname == "item_sphere")
 		}
 		else if (QCPP_SEQ (self->classname, qstr::item_sphere))
 		{
-			// self.mdl = self.model;
 			self.set (&qfields::mdl, self->model);
-			// self.nextthink = time + 60*3;
 			self.set (&qfields::nextthink, G->time + 180.0f);
-			// self.think = SUB_regen;
 			self.set (&qfields::think, game::Fn (fnum::SUB_regen));
-			// else
-			// self.mdl = self.model;
 		}
 		else
 		{
 			self.set (&qfields::mdl, self->model);
-			// self.nextthink = time + 60;
 			self.set (&qfields::nextthink, G->time + 60.0f);
-			// self.think = SUB_regen;
 			self.set (&qfields::think, game::Fn (fnum::SUB_regen));
-			// sound(other, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		}
 	}
 	qc::sound (G->other, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
-	// stuffcmd(other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// if(self.classname != "item_sphere")
 	if (QI (QCPP_SNE (self->classname, qstr::item_sphere)))
 	{
-		// VR_ItemUtil_EntAddItem(other, self.vr_itemId);
 		qc::VR_ItemUtil_EntAddItem (G->other, self->vr_itemId);
 	}
-	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
-	// if(self.netname == "Power Shield")
 	if (QCPP_SEQ (self->netname, qstr::power_shield))
 	{
-		// other.shield_time = 1;
 		G->other.set (&qfields::shield_time, 1.0f);
-		// other.shield_finished = time + 30;
 		G->other.set (&qfields::shield_finished, G->time + 30.0f);
-		// };
 		return;
 	}
-	// else if(self.netname == "Anti-Grav Belt")
 	if (QCPP_SEQ (self->netname, qstr::anti_grav_belt))
 	{
-		// other.antigrav_time = 1;
 		G->other.set (&qfields::antigrav_time, 1.0f);
-		// other.antigrav_finished = time + 45;
 		G->other.set (&qfields::antigrav_finished, G->time + 45.0f);
-		// other.gravity = 0.25;
 		G->other.set (&qfields::gravity, 0.25f);
-		// };
 		return;
 	}
-	// else if(self.classname == "item_sphere")
 	if (QCPP_SEQ (self->classname, qstr::item_sphere))
 	{
-		// VR_ItemUtil_EntAddItem(other, IID_V_SPHERE);
 		qc::VR_ItemUtil_EntAddItem (G->other, qk::IID_V_SPHERE);
-		// sphere_spawn();
 		qc::sphere_spawn (self);
 	}
-	// };
 }
 
 /*QUAKED item_powerup_shield (0 .5 .8) (-16 -16 -24) (16 16 32)
@@ -193,31 +152,18 @@ void item_powerup_shield (Ent self)
 	{
 		return;
 	}
-	// self.handtouch = newitems_touch;
 	self.set (&qfields::handtouch, game::Fn (fnum::newitems_touch));
-	// precache_model("progs/shield.mdl");
 	bi::precache_model (qstr::progs_shield_mdl);
-	// precache_model("progs/p_shield.mdl");
 	bi::precache_model (qstr::progs_p_shield_mdl);
-	// precache_sound("shield/pickup.wav");
 	bi::precache_sound (qstr::shield_pickup_wav);
-	// precache_sound("shield/hit.wav");
 	bi::precache_sound (qstr::shield_hit_wav);
-	// precache_sound("shield/fadeout.wav");
 	bi::precache_sound (qstr::shield_fadeout_wav);
-	// self.noise = "shield/pickup.wav";
 	self.set (&qfields::noise, qstr::shield_pickup_wav);
-	// setmodel(self, "progs/shield.mdl");
 	bi::setmodel (self, qstr::progs_shield_mdl);
-	// self.netname = "Power Shield";
 	self.set (&qfields::netname, qstr::power_shield);
-	// self.vr_itemId = IID_SHIELD;
 	self.set (&qfields::vr_itemId, qk::IID_SHIELD);
-	// setsize(self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
-	// StartItem();
 	qc::StartItem (self);
-	// };
 }
 
 /*QUAKED item_powerup_belt (0 .5 .8) (-16 -16 -24) (16 16 32)
@@ -228,7 +174,6 @@ void item_powerup_belt (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_powerup_belt);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/beltup.mdl", "sound/belt/fadeout.wav", "sound/belt/pickup.wav", "sound/belt/use.wav"), "Rogue")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_beltup_mdl,
 	                                                qstr::sound_belt_fadeout_wav,
@@ -238,29 +183,17 @@ void item_powerup_belt (Ent self)
 	{
 		return;
 	}
-	// self.handtouch = newitems_touch;
 	self.set (&qfields::handtouch, game::Fn (fnum::newitems_touch));
-	// precache_model("progs/beltup.mdl");
 	bi::precache_model (qstr::progs_beltup_mdl);
-	// precache_sound("belt/pickup.wav");
 	bi::precache_sound (qstr::belt_pickup_wav);
-	// precache_sound("belt/use.wav");
 	bi::precache_sound (qstr::belt_use_wav);
-	// precache_sound("belt/fadeout.wav");
 	bi::precache_sound (qstr::belt_fadeout_wav);
-	// self.noise = "belt/pickup.wav";
 	self.set (&qfields::noise, qstr::belt_pickup_wav);
-	// setmodel(self, "progs/beltup.mdl");
 	bi::setmodel (self, qstr::progs_beltup_mdl);
-	// self.netname = "Anti-Grav Belt";
 	self.set (&qfields::netname, qstr::anti_grav_belt);
-	// self.vr_itemId = IID_ANTIGRAV;
 	self.set (&qfields::vr_itemId, qk::IID_ANTIGRAV);
-	// setsize(self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
-	// StartItem();
 	qc::StartItem (self);
-	// };
 }
 } // namespace qc
 

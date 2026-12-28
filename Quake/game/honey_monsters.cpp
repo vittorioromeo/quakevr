@@ -44,15 +44,11 @@ void teleport_glitter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::teleport_glitter);
-	// spawn_tdeath(self.origin, self);
 	qc::spawn_tdeath (self->origin, self);
-	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_TFOG)
 	if ((float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_TFOG) != 0.0f)
 	{
-		// spawn_tfog(self.origin);
 		qc::spawn_tfog (self->origin);
 	}
-	// };
 }
 
 // honey_monsters.qc:11
@@ -60,29 +56,21 @@ void monster_add_to_counter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_add_to_counter);
-	// if(MG_WorldCampaign() && self.classname == "monster_zombie" && (self.spawnflags & 1)) return;
 	float t0 = qc::MG_WorldCampaign ();
 	if (t0 && (t0 != 0.0f) && QCPP_SEQ (self->classname, qstr::monster_zombie) && (float)((int)self->spawnflags & (int)1.0f))
 	{
 		return;
 	}
-	// if(!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)){
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE))
 	{
-		// if(self.cnt != -1){
 		if (self->cnt != -1.0f)
 		{
-			// total_monsters = total_monsters + self.cnt + 1;
 			G->total_monsters = (G->total_monsters + self->cnt) + 1.0f;
-			// }else{
 			return;
 		}
-		// return;
 		return;
 	}
-	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
-	// }
 }
 
 // honey_monsters.qc:33
@@ -90,11 +78,9 @@ void monster_SPAWNFLAG_REMOVE_CORPSE (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_SPAWNFLAG_REMOVE_CORPSE);
-	// VR_Head_StopFlies(self); // QVR: a head's flies would loop on where it lay
+	// QVR: a head's flies would loop on where it lay
 	qc::VR_Head_StopFlies (self);
-	// SUB_Remove();
 	qc::SUB_Remove (self);
-	// }
 }
 
 // honey_monsters.qc:52
@@ -103,33 +89,22 @@ void monster_check_remove_corpse ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_check_remove_corpse);
 	const Ent self = game::self ();
-	// if(VR_OtherFlags() || !(self.spawnflags & SPAWNFLAG_REMOVE_CORPSE)) { return; }
 	if (qc::VR_OtherFlags () || !(float)((int)self->spawnflags & (int)qk::SPAWNFLAG_REMOVE_CORPSE))
 	{
 		return;
 	}
-	// player = VR_Player();
 	int player = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// while (player)
 	while (frame.turn () && player)
 	{
-		// if(canSee(player, self)) {
 		if (qc::canSee (Ent (player), G->self) != 0.0f)
 		{
-			// self.think = monster_check_remove_corpse;
 			self.set (&qfields::think, game::Fn (fnum::monster_check_remove_corpse));
-			// self.nextthink = time + 5;
 			self.set (&qfields::nextthink, G->time + 5.0f);
-			// return;
 			return;
 		}
-		// player = VR_NextPlayer(player);
 		player = bi::find (Ent (player), fld::classname, qstr::player).ofs ();
 	}
-	// }
-	// monster_SPAWNFLAG_REMOVE_CORPSE();
 	qc::monster_SPAWNFLAG_REMOVE_CORPSE (self);
-	// }
 }
 } // namespace qc
 

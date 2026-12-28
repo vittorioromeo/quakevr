@@ -43,12 +43,10 @@ float VR_RunMeleeOnly_IsGun (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunMeleeOnly_IsGun);
-	// if(wid == WID_MJOLNIR || wid == WID_CHAINSAW) return FALSE;
 	if ((wid == WID_MJOLNIR) || (wid == WID_CHAINSAW))
 	{
 		return 0.0f;
 	}
-	// return (WeaponIdToAmmoId(wid, 0) != AID_NONE) || VR_IsEnemyGun(wid) || wid == WID_FLAREGUN;
 	float t90 = qc::WeaponIdToAmmoId (wid, 0.0f);
 	return ((t90 != qk::AID_NONE) || qc::VR_IsEnemyGun (wid)) || (wid == WID_FLAREGUN);
 }
@@ -58,7 +56,6 @@ float VR_RunMeleeOnly_Refuses (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunMeleeOnly_Refuses);
-	// return cvar_hget(cvarh_vr_run_meleeonly) && VR_RunMeleeOnly_IsGun(wid);
 	float t0 = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
 	if (t0 != 0.0f)
 	{
@@ -72,28 +69,20 @@ float VR_RunMeleeOnly_RefusesEnt (game::Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunMeleeOnly_RefusesEnt);
-	// if(!cvar_hget(cvarh_vr_run_meleeonly) || e == world)
 	if (!qbi::cvar_hget (G->cvarh_vr_run_meleeonly) || (e == G->world))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(e.classname == "thrown_weapon" || e.classname == "vr_ag_weapon" || e.handtouch == weapon_touch ||
-	// e.th_die == weapon_touch)
 	if (QCPP_SEQ (E (e)->classname, qstr::thrown_weapon) || QCPP_SEQ (E (e)->classname, qstr::vr_ag_weapon) ||
 	    (E (e)->handtouch == game::Fn (fnum::weapon_touch)) || (E (e)->th_die == game::Fn (fnum::weapon_touch)))
 	{
-		// return VR_RunMeleeOnly_Refuses(e.weapon);
 		return qc::VR_RunMeleeOnly_Refuses (E (e)->weapon);
 	}
-	// if(e.handtouch == BackpackTouch || e.carry_use == BackpackTouch || e.ad_touch2 == ad_BackpackTouch)
 	if (((E (e)->handtouch == game::Fn (fnum::BackpackTouch)) || (E (e)->carry_use == game::Fn (fnum::BackpackTouch))) ||
 	    E (e)->ad_touch2 == game::Fn (fnum::ad_BackpackTouch))
 	{
-		// return Backpack_HasAmmo(e);
 		return qc::Backpack_HasAmmo (e);
 	}
-	// return VR_Reload_IsAmmoBox(e) || e.handtouch == ammo_touch || e.th_die == ammo_touch || e.ad_touch2 == ad_ammo_touch;
 	return qc::VR_Reload_IsAmmoBox (e) || (E (e)->handtouch == game::Fn (fnum::ammo_touch)) ||
 	       (E (e)->th_die == game::Fn (fnum::ammo_touch)) || (E (e)->ad_touch2 == game::Fn (fnum::ad_ammo_touch));
 }

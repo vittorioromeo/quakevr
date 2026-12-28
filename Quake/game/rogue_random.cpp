@@ -85,13 +85,9 @@ void random_pick_type (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::random_pick_type);
 	int ternary;
-	// randItem = random();
 	float randItem = qbi::random ();
-	// self.touch = powerup_touch;
 	self.set (&qfields::touch, game::Fn (fnum::powerup_touch));
-	// setsize(self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
-	// void() pickup = randItem < 0.4 ? newitems_touch : powerup_touch;
 	if (randItem < 0.400000006f)
 	{
 		ternary = game::Fn (fnum::newitems_touch).num ();
@@ -101,89 +97,53 @@ void random_pick_type (Ent self)
 		ternary = game::Fn (fnum::powerup_touch).num ();
 	}
 	int pickup = ternary;
-	// if(self.handtouch == itemTouch)
 	if (self->handtouch == game::Fn (fnum::itemTouch))
 	{
-		// self.th_die = pickup;
 		self.set (&qfields::th_die, game::Fn (pickup));
-		// else
-		// self.handtouch = pickup;
 	}
 	else
 	{
 		self.set (&qfields::handtouch, game::Fn (pickup));
-		// if(randItem < 0.2)
 	}
 	if (randItem < 0.200000003f)
 	{
-		// self.noise = "shield/pickup.wav";
 		self.set (&qfields::noise, qstr::shield_pickup_wav);
-		// setmodel(self, "progs/shield.mdl");
 		bi::setmodel (self, qstr::progs_shield_mdl);
-		// self.netname = "Power Shield";
 		self.set (&qfields::netname, qstr::power_shield);
-		// self.vr_itemId = IID_SHIELD;
 		self.set (&qfields::vr_itemId, qk::IID_SHIELD);
-		// };
 		return;
 	}
-	// else if(randItem < 0.4)
 	if (randItem < 0.400000006f)
 	{
-		// self.noise = "belt/pickup.wav";
 		self.set (&qfields::noise, qstr::belt_pickup_wav);
-		// setmodel(self, "progs/beltup.mdl");
 		bi::setmodel (self, qstr::progs_beltup_mdl);
-		// self.netname = "Anti-Grav Belt";
 		self.set (&qfields::netname, qstr::anti_grav_belt);
-		// self.vr_itemId = IID_ANTIGRAV;
 		self.set (&qfields::vr_itemId, qk::IID_ANTIGRAV);
-		// };
 		return;
 	}
-	// else if(randItem < 0.6)
 	if (randItem < 0.600000024f)
 	{
-		// self.noise = "items/protect.wav";
 		self.set (&qfields::noise, qstr::items_protect_wav);
-		// setmodel(self, "progs/invulner.mdl");
 		bi::setmodel (self, qstr::progs_invulner_mdl);
-		// self.classname = "item_artifact_invulnerability";
 		self.set (&qfields::classname, qstr::item_artifact_invulnerability);
-		// self.netname = "Pentagram of Protection";
 		self.set (&qfields::netname, qstr::pentagram_of_protection);
-		// self.vr_itemId = IID_INVULNERABILITY;
 		self.set (&qfields::vr_itemId, qk::IID_INVULNERABILITY);
-		// };
 		return;
 	}
-	// else if(randItem < 0.8)
 	if (randItem < 0.800000012f)
 	{
-		// self.noise = "items/inv1.wav";
 		self.set (&qfields::noise, qstr::items_inv1_wav);
-		// setmodel(self, "progs/invisibl.mdl");
 		bi::setmodel (self, qstr::progs_invisibl_mdl);
-		// self.classname = "item_artifact_invisibility";
 		self.set (&qfields::classname, qstr::item_artifact_invisibility);
-		// self.netname = "Ring of Shadows";
 		self.set (&qfields::netname, qstr::ring_of_shadows);
-		// self.vr_itemId = IID_INVISIBILITY;
 		self.set (&qfields::vr_itemId, qk::IID_INVISIBILITY);
-		// };
 		return;
 	}
-	// self.noise = "items/damage.wav";
 	self.set (&qfields::noise, qstr::items_damage_wav);
-	// setmodel(self, "progs/quaddama.mdl");
 	bi::setmodel (self, qstr::progs_quaddama_mdl);
-	// self.classname = "item_artifact_super_damage";
 	self.set (&qfields::classname, qstr::item_artifact_super_damage);
-	// self.netname = "Quad Damage";
 	self.set (&qfields::netname, qstr::quad_damage);
-	// self.vr_itemId = IID_QUAD;
 	self.set (&qfields::vr_itemId, qk::IID_QUAD);
-	// };
 }
 
 /*QUAKED item_random_powerup (0 .5 .8) (-16 -16 -24) (16 16 32)
@@ -223,61 +183,35 @@ void item_random_powerup (Ent self)
 	{
 		return;
 	}
-	// if(!deathmatch && !vr_spawn_live) // VR: a map's in deathmatch only; the toolgun's anywhere
+	// VR: a map's in deathmatch only; the toolgun's anywhere
 	if ((!G->deathmatch) && (!G->vr_spawn_live))
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model("progs/shield.mdl");
 	bi::precache_model (qstr::progs_shield_mdl);
-	// precache_model("progs/p_shield.mdl");
 	bi::precache_model (qstr::progs_p_shield_mdl);
-	// precache_model("progs/beltup.mdl");
 	bi::precache_model (qstr::progs_beltup_mdl);
-	// precache_model("progs/invulner.mdl");
 	bi::precache_model (qstr::progs_invulner_mdl);
-	// precache_model("progs/invisibl.mdl");
 	bi::precache_model (qstr::progs_invisibl_mdl);
-	// precache_model("progs/quaddama.mdl");
 	bi::precache_model (qstr::progs_quaddama_mdl);
-	// precache_sound("items/inv1.wav");
 	bi::precache_sound (qstr::items_inv1_wav);
-	// precache_sound("items/inv2.wav");
 	bi::precache_sound (qstr::items_inv2_wav);
-	// precache_sound("items/inv3.wav");
 	bi::precache_sound (qstr::items_inv3_wav);
-	// precache_sound("items/protect.wav");
 	bi::precache_sound (qstr::items_protect_wav);
-	// precache_sound("items/protect2.wav");
 	bi::precache_sound (qstr::items_protect2_wav);
-	// precache_sound("items/protect3.wav");
 	bi::precache_sound (qstr::items_protect3_wav);
-	// precache_sound("items/damage.wav");
 	bi::precache_sound (qstr::items_damage_wav);
-	// precache_sound("items/damage2.wav");
 	bi::precache_sound (qstr::items_damage2_wav);
-	// precache_sound("items/damage3.wav");
 	bi::precache_sound (qstr::items_damage3_wav);
-	// precache_sound("belt/pickup.wav");
 	bi::precache_sound (qstr::belt_pickup_wav);
-	// precache_sound("belt/use.wav");
 	bi::precache_sound (qstr::belt_use_wav);
-	// precache_sound("belt/fadeout.wav");
 	bi::precache_sound (qstr::belt_fadeout_wav);
-	// precache_sound("shield/pickup.wav");
 	bi::precache_sound (qstr::shield_pickup_wav);
-	// precache_sound("shield/hit.wav");
 	bi::precache_sound (qstr::shield_hit_wav);
-	// precache_sound("shield/fadeout.wav");
 	bi::precache_sound (qstr::shield_fadeout_wav);
-	// random_pick_type();
 	qc::random_pick_type (self);
-	// StartItem();
 	qc::StartItem (self);
-	// };
 }
 
 // rogue_random.qc:120
@@ -285,11 +219,8 @@ void random_regen (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::random_regen);
-	// random_pick_type();
 	qc::random_pick_type (self);
-	// SUB_regen();
 	qc::SUB_regen (self);
-	// };
 }
 } // namespace qc
 

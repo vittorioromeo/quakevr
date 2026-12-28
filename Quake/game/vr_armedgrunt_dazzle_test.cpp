@@ -249,61 +249,39 @@ float VR_AGDZ_Forearm (Ent g_, float side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDZ_Forearm);
-	// vector el = weapondrawnpose(g, side, 58);
 	glm::vec3 el = bi::weapondrawnpose (g_, side, 58.0f);
-	// vector hd = weapondrawnpose(g, side, 59);
 	glm::vec3 hd = bi::weapondrawnpose (g_, side, 59.0f);
-	// vr_agdz_fa_off = -1;
 	G->vr_agdz_fa_off = -1.0f;
-	// vr_agdz_fa_ang = 90;
 	G->vr_agdz_fa_ang = 90.0f;
-	// vr_agdz_fa_tilt = 90;
 	G->vr_agdz_fa_tilt = 90.0f;
-	// if(el == '0 0 0' || hd == el)
 	if (qveq (el, glm::vec3 (0.0f, 0.0f, 0.0f)) || qveq (hd, el))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// vector eye = VR_AG_DazzleEye(g);
 	glm::vec3 eye = qc::VR_AG_DazzleEye (g_);
-	// vector d = normalize(flashlightbeam(vr_agt_player, 0) - eye);
 	glm::vec3 d = qbi::normalize (bi::flashlightbeam (G->vr_agt_player, 0.0f) - eye);
-	// float best = 999;
 	float best = 999.0f;
-	// for(i = 0; i <= 10; i++)
 	float i = 0.0f;
 	while (frame.turn () && (i <= 10.0f))
 	{
-		// vector q = el + (hd - el) * (i / 10);
 		glm::vec3 q = el + ((hd - el) * (i / 10.0f));
-		// float a = (q - eye) * d;
 		float a = qdot (q - eye, d);
-		// if(a > 1)
 		if (a > 1.0f)
 		{
-			// best = min(best, vlen(q - eye - d * a));
 			best = qbi::min_ (best, qbi::vlen ((q - eye) - (d * a)));
 		}
-		// }
 		i = i + 1.0f;
 	}
-	// vector f = normalize(hd - el);
 	glm::vec3 f = qbi::normalize (hd - el);
-	// float along = fabs(f * d);
 	float along = qbi::fabs (qdot (f, d));
-	// vr_agdz_fa_off = best;
 	G->vr_agdz_fa_off = best;
-	// vr_agdz_fa_ang = atan2(along, sqrt(max(0, 1 - along * along))) * (180 / 3.14159265);
 	G->vr_agdz_fa_ang = bi::atan2 (along, qbi::sqrt (qbi::max_ (0.0f, 1.0f - (along * along)))) * 57.2957764f;
-	// vr_agdz_fa_tilt = atan2(fabs(f_z), sqrt(max(0, 1 - f_z * f_z))) * (180 / 3.14159265);
 	F (OFS_RETURN) = qbi::fabs (f.z);
 	F (OFS_PARM0) = 0.0f;
 	F (OFS_PARM1) = 1.0f - (f.z * f.z);
 	float t0 = F (OFS_RETURN);
 	QCPP_BUILTIN (722584, 2, 58); // max
 	G->vr_agdz_fa_tilt = bi::atan2 (t0, qbi::sqrt (F (OFS_RETURN))) * 57.2957764f;
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -312,15 +290,11 @@ void VR_AGDZ_CheckForearm (Ent g_, Str who, float most)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDZ_CheckForearm);
-	// float drawn = VR_AGDZ_Forearm(g, 1);
 	float drawn = qc::VR_AGDZ_Forearm (g_, 1.0f);
-	// who, vr_agdz_fa_off, vr_agdz_fa_ang, vr_agdz_fa_tilt),
-	// drawn && vr_agdz_fa_off >= 0 && vr_agdz_fa_off < most && vr_agdz_fa_ang < 50 && vr_agdz_fa_tilt < 50);
 	float t0 = bi::sprintf (qstr::dazzle_s_its_forearm_before_its, who, G->vr_agdz_fa_off, G->vr_agdz_fa_ang, G->vr_agdz_fa_tilt)
 	               .bits ();
 	float t1 = (drawn && (G->vr_agdz_fa_off >= 0.0f)) && (G->vr_agdz_fa_off < most) && (G->vr_agdz_fa_ang < 50.0f);
 	qc::VR_AGT_Check (Str (QI (t0)), float (t1 && (G->vr_agdz_fa_tilt < 50.0f)));
-	// };
 }
 
 // vr_armedgrunt_dazzle_test.qc:80
@@ -328,13 +302,8 @@ float VR_AGDZ_Acc (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDZ_Acc);
-	// entity oldself = self;
-	// self = g;
 	const SelfScope selfScope (g_);
-	// float a = VR_AGAI_Accuracy();
 	float a = qc::VR_AGAI_Accuracy (game::self ());
-	// self = oldself;
-	// return a;
 	return a;
 }
 
@@ -343,39 +312,24 @@ void VR_AGDZ_Hold (Ent g_, float ang, float dist, float away)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDZ_Hold);
-	// vector lens = flashlightbeam(vr_agt_player, 0);
 	glm::vec3 lens = bi::flashlightbeam (G->vr_agt_player, 0.0f);
-	// vector dir = flashlightbeam(vr_agt_player, 1);
 	glm::vec3 dir = bi::flashlightbeam (G->vr_agt_player, 1.0f);
-	// if(dir == '0 0 0')
 	if (qveq (dir, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
-		// return;
 		return;
 	}
-	// vector a = vectoangles(dir);
 	glm::vec3 a = bi::vectoangles (dir);
-	// a_x = -a_x;
 	a.x = 0.0f - a.x;
-	// a_y = a_y + ang;
 	a.y = a.y + ang;
-	// makevectors(a);
 	bi::makevectors (a);
-	// vector eye = lens + v_forward * dist;
 	glm::vec3 eye = lens + (G->v_forward * dist);
-	// setorigin(g, eye - VR_AG_DazzleEye(g) + g.origin);
 	glm::vec3 v0 = eye - qc::VR_AG_DazzleEye (g_);
 	bi::setorigin (g_, v0 + E (g_)->origin);
-	// g.angles_y = vectoyaw(lens - eye) + (away ? 180 : 0);
 	float t3 = bi::vectoyaw (lens - eye);
 	QSETF (g_, fld::angles_y, 722659, t3 + (away != 0.0f ? 180.0f : 0.0f));
-	// g.velocity = '0 0 0';
 	g_.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// g.enemy = world;
 	g_.set (&qfields::enemy, G->world);
-	// g.nextthink = time + 0.5;
 	g_.set (&qfields::nextthink, G->time + 0.5f);
-	// };
 }
 
 // vr_armedgrunt_dazzle_test.qc:111
@@ -393,10 +347,8 @@ float VR_AGDZ_Ready (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDZ_Ready);
-	// return g.takedamage && g.vr_ag_prop && g.vr_ag_prop.vr_ag_was_n >= 1 && weapondrawnpose(g.vr_ag_prop, 0, 31) != '0 0 0' &&
 	float t0 = E (g_)->takedamage;
 	float t1 = E (g_)->vr_ag_prop.bits ();
-	// VR_AGDZ_LampOn();
 	return (t0 && t1 && (E (E (g_)->vr_ag_prop)->vr_ag_was_n >= 1.0f)) &&
 	       qvne (bi::weapondrawnpose (E (g_)->vr_ag_prop, 0.0f, 31.0f), glm::vec3 (0.0f, 0.0f, 0.0f)) &&
 	       qc::VR_AGDZ_LampOn ();
@@ -407,11 +359,8 @@ float VR_AGDZ_HandUp (Ent g_, float most)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDZ_HandUp);
-	// vector eye = VR_AG_DazzleEye(g);
 	glm::vec3 eye = qc::VR_AG_DazzleEye (g_);
-	// vector toLens = normalize(flashlightbeam(vr_agt_player, 0) - eye);
 	glm::vec3 toLens = qbi::normalize (bi::flashlightbeam (G->vr_agt_player, 0.0f) - eye);
-	// return vlen(g.vr_ag_shield_at - eye) < most && (g.vr_ag_shield_at - eye) * toLens > 1;
 	return (qbi::vlen (E (g_)->vr_ag_shield_at - eye) < most) && (qdot (E (g_)->vr_ag_shield_at - eye, toLens) > 1.0f);
 }
 
@@ -431,22 +380,18 @@ float VR_AGDZ_KindWid (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGDZ_KindWid);
-	// if(k == VR_AM_ENFORCER) { return WID_NAILGUN; }
 	if (k == qk::VR_AM_ENFORCER)
 	{
 		return WID_NAILGUN;
 	}
-	// if(k == VR_AM_DCROSSBOW) { return WID_ADCROSSBOW; }
 	if (k == qk::VR_AM_DCROSSBOW)
 	{
 		return WID_ADCROSSBOW;
 	}
-	// if(k == VR_AM_GRUNT) { return WID_SHOTGUN; }
 	if (k == qk::VR_AM_GRUNT)
 	{
 		return WID_SHOTGUN;
 	}
-	// return WID_SWORD;
 	return WID_SWORD;
 }
 
@@ -460,53 +405,34 @@ void VR_AGDZ_Frame ()
 	int t1 = I (77520); // (read before written on a path: the VM's slot)
 	int p, g_, what, ternary_77509, ternary_77510;
 	glm::vec3 up, v0, v1;
-	// entity p = vr_agt_player;
 	p = G->vr_agt_player.ofs ();
-	// entity g = vr_agt_grunt;
 	g_ = G->vr_agt_grunt.ofs ();
-	// float t = time - vr_agdz_t0;
 	t = G->time - G->vr_agdz_t0;
-	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
-		// p.flags = p.flags | FL_NOTARGET;
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
-		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
-		// vr_agdz_keepkind = cvar_hget(cvarh_vr_agrunt_test_kind);
 		G->vr_agdz_keepkind = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
-		// vr_agdz_keepdual = cvar_hget(cvarh_vr_agrunt_dazzle_dual);
 		G->vr_agdz_keepdual = qbi::cvar_hget (G->cvarh_vr_agrunt_dazzle_dual);
-		// vr_agdz_shot = 0;
 		G->vr_agdz_shot = 0.0f;
-		// cvar_set("vr_agrunt_test_kind", "0");
 		bi::cvar_set (qstr::vr_agrunt_test_kind, qstr::n0);
-		// localcmd("tune vr_agrunt_dazzle_dual 0\n"); // (a tunable: set by `tune`)
+		// (a tunable: set by `tune`)
 		bi::localcmd (qstr::tune_vr_agrunt_dazzle_dual_0);
-		// vr_agt_grunt = VR_AGT_Spawn(WID_SHOTGUN, 120);
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SHOTGUN, 120.0f);
-		// if(!VR_AGDZ_LampOn())
 		t0 = qc::VR_AGDZ_LampOn ();
 		if (!QI (t0))
 		{
-			// localcmd("vr_flashlight 1;wait20;vr_flashlight_clip_head right;wait10;vr_flashlight_toggle\n");
 			bi::localcmd (qstr::vr_flashlight_1_wait20_vr_flashlight);
 		}
-		// VR_AGDZ_Step(1);
 		qc::VR_AGDZ_Step (1.0f);
-		// return;
 		return;
 	}
-	// if(vr_agt_step == 1)
 	if (G->vr_agt_step == 1.0f)
 	{
-		// if(g.takedamage)
 		if (E (g_)->takedamage != 0.0f)
 		{
-			// VR_AGDZ_Hold(g, 60, 120, FALSE);
 			qc::VR_AGDZ_Hold (Ent (g_), 60.0f, 120.0f, 0.0f);
 		}
-		// if(!VR_AGDZ_Ready(g) || g.vr_ag_dazzle > 0 || g.vr_ag_shieldw > 0)
 		t0 = !qc::VR_AGDZ_Ready (Ent (g_));
 		if (!QI (t0))
 		{
@@ -519,51 +445,35 @@ void VR_AGDZ_Frame ()
 		}
 		if (t0 || QF (t1))
 		{
-			// if(time > vr_agdz_until)
 			if (G->time > G->vr_agdz_until)
 			{
-				// VR_AGT_Check(sprintf("dazzle: timed out (weapon drawn %g, lamp %g, dazzle %g)", g.vr_ag_prop != world,
 				t0 = E (g_)->vr_ag_prop != G->world;
-				// VR_AGDZ_LampOn(), g.vr_ag_dazzle), FALSE);
 				F (OFS_RETURN) = qc::VR_AGDZ_LampOn ();
 				F (OFS_PARM0) = bi::sprintf (qstr::dazzle_timed_out_weapon_drawn_g, t0, F (OFS_RETURN), E (g_)->vr_ag_dazzle)
 				                    .bits ();
 				F (OFS_PARM1) = 0.0f;
 				QCPP_CALL (722797, 2, game::entry<qc::VR_AGT_Check>);
-				// VR_AGDZ_Step(9);
 				qc::VR_AGDZ_Step (9.0f);
 			}
-			// return;
 			return;
 		}
-		// vr_agdz_base = VR_AGDZ_Acc(g);
 		G->vr_agdz_base = qc::VR_AGDZ_Acc (Ent (g_));
-		// VR_AG_GunTwoHands(g, g.vr_ag_prop), vr_agdz_base), vr_agdz_base > 0);
 		F (OFS_RETURN) = qc::VR_AG_GunTwoHands (Ent (g_), E (g_)->vr_ag_prop);
 		bi::sprintf (qstr::dazzle_undazzled_off_the_beam_two, F (OFS_RETURN), G->vr_agdz_base);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->vr_agdz_base > 0.0f));
-		// VR_AGDZ_Step(2);
 		qc::VR_AGDZ_Step (2.0f);
-		// return;
 		return;
 	}
-	// if(vr_agt_step == 2)
 	if (G->vr_agt_step == 2.0f)
 	{
-		// VR_AGDZ_Hold(g, 0, VR_AGDZ_Dist(), FALSE);
 		F (OFS_RETURN) = qc::VR_AGDZ_Dist ();
 		qc::VR_AGDZ_Hold (Ent (g_), 0.0f, F (OFS_RETURN), 0.0f);
-		// if(t < 1.2)
 		if (t < 1.20000005f)
 		{
-			// return;
 			return;
 		}
-		// float acc = VR_AGDZ_Acc(g);
 		acc = qc::VR_AGDZ_Acc (Ent (g_));
-		// float spread = cvar_hget(cvarh_vr_agrunt_dazzle_spread);
 		spread = qbi::cvar_hget (G->cvarh_vr_agrunt_dazzle_spread);
-		// float want = 1 + spread * 0.95 + (VR_AG_GunTwoHands(g, g.vr_ag_prop) ? 0.9 : 0);
 		t0 = 1.0f + (spread * 0.949999988f);
 		t1 = QI (qc::VR_AG_GunTwoHands (Ent (g_), E (g_)->vr_ag_prop) != 0.0f);
 		if (t1)
@@ -575,7 +485,6 @@ void VR_AGDZ_Frame ()
 			ternary = 0.0f;
 		}
 		want = t0 + ternary;
-		// g.vr_ag_shieldw), g.vr_ag_dazzle > 0.95 && g.vr_ag_shieldw > 0.95);
 		bi::sprintf (qstr::dazzle_lit_on_its_face_dazzle, E (g_)->vr_ag_dazzle, E (g_)->vr_ag_dazzle_lit, E (g_)->vr_ag_shieldw);
 		t0 = E (g_)->vr_ag_dazzle > 0.949999988f;
 		t1 = QI (F (OFS_RETURN));
@@ -584,19 +493,14 @@ void VR_AGDZ_Frame ()
 			t3 = E (g_)->vr_ag_shieldw > 0.949999988f;
 		}
 		qc::VR_AGT_Check (Str (t1), float (t0 && t3));
-		// VR_AGT_Check(sprintf("dazzle: its hand before its eyes (%.1f from them)", vlen(g.vr_ag_shield_at - VR_AG_DazzleEye(g))),
 		v0 = E (g_)->vr_ag_shield_at;
 		F (OFS_RETURN) = qbi::vlen (v0 - qc::VR_AG_DazzleEye (Ent (g_)));
 		bi::sprintf (qstr::dazzle_its_hand_before_its_eyes, F (OFS_RETURN));
-		// VR_AGDZ_HandUp(g, 10));
 		t0 = F (OFS_RETURN);
 		F (OFS_RETURN) = qc::VR_AGDZ_HandUp (Ent (g_), 10.0f);
 		qc::VR_AGT_Check (Str (QI (t0)), F (OFS_RETURN));
-		// VR_AGT_Check(sprintf("dazzle: its aim error and spread x%.2f (at least x%.2f)", vr_agdz_base / acc, want),
 		bi::sprintf (qstr::dazzle_its_aim_error_and_spread, G->vr_agdz_base / acc, want);
-		// vr_agdz_base / acc >= want);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((G->vr_agdz_base / acc) >= want));
-		// VR_AGDZ_CheckForearm(g, "grunt", 4);
 		qc::VR_AGDZ_CheckForearm (Ent (g_), qstr::grunt, 4.0f);
 		// (dazzleup: then the grunt's pose classes, step 11, and these checks once more)
 		if (!dzUp.done)
@@ -605,61 +509,40 @@ void VR_AGDZ_Frame ()
 			return;
 		}
 		dzUp.done = false;
-		// if(cvar_hget(cvarh_scratch1) == 232)
 		t0 = qbi::cvar_hget (G->cvarh_scratch1) == 232.0f;
 		if (QI (t0))
 		{
-			// vr_agdz_kind = VR_AM_GRUNT;
 			G->vr_agdz_kind = qk::VR_AM_GRUNT;
-			// VR_AGDZ_Step(7);
 			qc::VR_AGDZ_Step (7.0f);
-			// return;
 			return;
 		}
-		// localcmd("vr_flashlight_toggle\n");
 		bi::localcmd (qstr::vr_flashlight_toggle_nl);
-		// VR_AGDZ_Step(3);
 		qc::VR_AGDZ_Step (3.0f);
-		// return;
 		return;
 	}
-	// if(vr_agt_step == 3)
 	if (G->vr_agt_step == 3.0f)
 	{
-		// VR_AGDZ_Hold(g, 0, 120, FALSE);
 		qc::VR_AGDZ_Hold (Ent (g_), 0.0f, 120.0f, 0.0f);
-		// if(VR_AGDZ_LampOn())
 		t0 = qc::VR_AGDZ_LampOn () != 0.0f;
 		if (QI (t0))
 		{
-			// vr_agdz_t0 = time;
 			G->vr_agdz_t0 = G->time;
-			// if(time > vr_agdz_until)
 			if (G->time > G->vr_agdz_until)
 			{
-				// VR_AGT_Check("dazzle: timed out (the lamp stayed on)", FALSE);
 				qc::VR_AGT_Check (qstr::dazzle_timed_out_the_lamp_stayed, 0.0f);
-				// VR_AGDZ_Step(9);
 				qc::VR_AGDZ_Step (9.0f);
 			}
-			// return;
 			return;
 		}
-		// if(t >= 0.4 && !vr_agdz_mid)
 		if ((t >= 0.400000006f) && (!G->vr_agdz_mid))
 		{
-			// vr_agdz_mid = g.vr_ag_dazzle + 0.001;
 			G->vr_agdz_mid = E (g_)->vr_ag_dazzle + 0.00100000005f;
 		}
-		// if(t < cvar_hget(cvarh_vr_agrunt_dazzle_fade) + 0.5)
 		t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_dazzle_fade) + 0.5f;
 		if (t < t0)
 		{
-			// return;
 			return;
 		}
-		// VR_AGT_Check(sprintf("dazzle: lamp off: fading (%.2f 0.4 s on), then gone (dazzle %g, hand %g)", vr_agdz_mid - 0.001,
-		// g.vr_ag_dazzle, g.vr_ag_shieldw), vr_agdz_mid > 0.3 && vr_agdz_mid < 0.9 && g.vr_ag_dazzle == 0 && g.vr_ag_shieldw == 0);
 		bi::sprintf (qstr::dazzle_lamp_off_fading_2f_0,
 		             G->vr_agdz_mid - 0.00100000005f,
 		             E (g_)->vr_ag_dazzle,
@@ -677,25 +560,18 @@ void VR_AGDZ_Frame ()
 			t3 = E (g_)->vr_ag_shieldw == 0.0f;
 		}
 		qc::VR_AGT_Check (Str (t1), float (t0 && t3));
-		// VR_AGT_Check(sprintf("dazzle: its aim as before (accuracy %g, was %g)", VR_AGDZ_Acc(g), vr_agdz_base),
 		F (OFS_RETURN) = qc::VR_AGDZ_Acc (Ent (g_));
 		bi::sprintf (qstr::dazzle_its_aim_as_before_accuracy, F (OFS_RETURN), G->vr_agdz_base);
-		// VR_AGDZ_Acc(g) == vr_agdz_base);
 		t0 = F (OFS_RETURN);
 		F (OFS_RETURN) = qc::VR_AGDZ_Acc (Ent (g_));
 		qc::VR_AGT_Check (Str (QI (t0)), float (F (OFS_RETURN) == G->vr_agdz_base));
-		// localcmd("vr_flashlight_toggle\n");
 		bi::localcmd (qstr::vr_flashlight_toggle_nl);
-		// VR_AGDZ_Step(4);
 		qc::VR_AGDZ_Step (4.0f);
-		// return;
 		return;
 	}
-	// if(vr_agt_step == 4 || vr_agt_step == 5 || vr_agt_step == 6)
 	t0 = (G->vr_agt_step == 4.0f) || (G->vr_agt_step == 5.0f);
 	if (t0 || (G->vr_agt_step == 6.0f))
 	{
-		// float off = vr_agt_step == 4 ? 25 : 0;
 		if (G->vr_agt_step == 4.0f)
 		{
 			ternary_77507 = 25.0f;
@@ -705,50 +581,33 @@ void VR_AGDZ_Frame ()
 			ternary_77507 = 0.0f;
 		}
 		off = ternary_77507;
-		// VR_AGDZ_Hold(g, off, 120, vr_agt_step == 6);
 		qc::VR_AGDZ_Hold (Ent (g_), off, 120.0f, float (G->vr_agt_step == 6.0f));
-		// if(!VR_AGDZ_LampOn())
 		t0 = qc::VR_AGDZ_LampOn ();
 		if (!QI (t0))
 		{
-			// vr_agdz_t0 = time;
 			G->vr_agdz_t0 = G->time;
-			// if(time > vr_agdz_until)
 			if (G->time > G->vr_agdz_until)
 			{
-				// VR_AGT_Check("dazzle: timed out (the lamp stayed off)", FALSE);
 				qc::VR_AGT_Check (qstr::dazzle_timed_out_the_lamp_stayed_2, 0.0f);
-				// VR_AGDZ_Step(9);
 				qc::VR_AGDZ_Step (9.0f);
 			}
-			// return;
 			return;
 		}
-		// if(vr_agt_step == 5 && !vr_agdz_box)
 		if ((G->vr_agt_step == 5.0f) && QCPP_ENOT (G->vr_agdz_box))
 		{
-			// vr_agdz_box = spawn();
 			G->vr_agdz_box = Ent (bi::spawn ().ofs ());
-			// vr_agdz_box.classname = "vr_agdz_box";
 			G->vr_agdz_box.set (&qfields::classname, qstr::vr_agdz_box);
-			// vr_agdz_box.solid = SOLID_BBOX;
 			G->vr_agdz_box.set (&qfields::solid, qk::SOLID_BBOX);
-			// vr_agdz_box.movetype = MOVETYPE_NONE;
 			G->vr_agdz_box.set (&qfields::movetype, qk::MOVETYPE_NONE);
-			// setorigin(vr_agdz_box, flashlightbeam(p, 0) + flashlightbeam(p, 1) * 60);
 			v0 = bi::flashlightbeam (Ent (p), 0.0f);
 			v1 = bi::flashlightbeam (Ent (p), 1.0f) * 60.0f;
 			bi::setorigin (G->vr_agdz_box, v0 + v1);
-			// setsize(vr_agdz_box, '-12 -12 -12', '12 12 12');
 			bi::setsize (G->vr_agdz_box, glm::vec3 (-12.0f, -12.0f, -12.0f), glm::vec3 (12.0f, 12.0f, 12.0f));
 		}
-		// if(t < 1)
 		if (t < 1.0f)
 		{
-			// return;
 			return;
 		}
-		// string what = vr_agt_step == 4 ? "25 degrees off the beam" : vr_agt_step == 5 ? "behind a solid box" : "its back to the lens";
 		if (G->vr_agt_step == 4.0f)
 		{
 			ternary_77509 = qstr::n25_degrees_off_the_beam.id ();
@@ -766,7 +625,6 @@ void VR_AGDZ_Frame ()
 			ternary_77509 = ternary_77510;
 		}
 		what = ternary_77509;
-		// g.vr_ag_shieldw), g.vr_ag_dazzle == 0 && g.vr_ag_dazzle_lit == 0 && g.vr_ag_shieldw == 0);
 		bi::sprintf (qstr::dazzle_s_nothing_dazzle_g_lamp, what, E (g_)->vr_ag_dazzle, E (g_)->vr_ag_dazzle_lit, E (g_)->vr_ag_shieldw);
 		t0 = E (g_)->vr_ag_dazzle == 0.0f;
 		t1 = QI (F (OFS_RETURN));
@@ -780,29 +638,19 @@ void VR_AGDZ_Frame ()
 			t3 = E (g_)->vr_ag_shieldw == 0.0f;
 		}
 		qc::VR_AGT_Check (Str (t1), float (t0 && t3));
-		// if(vr_agdz_box)
 		if (G->vr_agdz_box)
 		{
-			// remove(vr_agdz_box);
 			bi::remove (G->vr_agdz_box);
-			// vr_agdz_box = world;
 			G->vr_agdz_box = G->world;
 		}
-		// VR_AGDZ_Step(vr_agt_step + 1);
 		qc::VR_AGDZ_Step (G->vr_agt_step + 1.0f);
-		// if(vr_agt_step == 7)
 		if (G->vr_agt_step == 7.0f)
 		{
-			// vr_agdz_kind = VR_AM_ENFORCER;
 			G->vr_agdz_kind = qk::VR_AM_ENFORCER;
-			// VR_AGT_Remove(g);
 			qc::VR_AGT_Remove (Ent (g_));
-			// cvar_set("vr_agrunt_test_kind", ftos(vr_agdz_kind));
 			bi::cvar_set (qstr::vr_agrunt_test_kind, Str (QI (bi::ftos (G->vr_agdz_kind).bits ())));
-			// vr_agt_grunt = VR_AGT_Spawn(VR_AGDZ_KindWid(vr_agdz_kind), 120);
 			G->vr_agt_grunt = qc::VR_AGT_Spawn (qc::VR_AGDZ_KindWid (G->vr_agdz_kind), 120.0f);
 		}
-		// return;
 		return;
 	}
 	// (dazzleup: each kind lit, in its pose classes)
@@ -811,44 +659,32 @@ void VR_AGDZ_Frame ()
 		dzUpStep (Ent (g_), t);
 		return;
 	}
-	// if(vr_agt_step == 7)
 	if (G->vr_agt_step == 7.0f)
 	{
-		// if(!VR_AGDZ_Ready(g))
 		t0 = qc::VR_AGDZ_Ready (Ent (g_));
 		if (!QI (t0))
 		{
-			// vr_agdz_t0 = time;
 			G->vr_agdz_t0 = G->time;
-			// if(time > vr_agdz_until)
 			if (G->time > G->vr_agdz_until)
 			{
-				// VR_AGT_Check(sprintf("dazzle: kind %g: timed out (weapon drawn %g)", vr_agdz_kind, g.vr_ag_prop != world), FALSE);
 				F (OFS_PARM0) = bi::sprintf (qstr::dazzle_kind_g_timed_out_weapon,
 				                             G->vr_agdz_kind,
 				                             float (E (g_)->vr_ag_prop != G->world))
 				                    .bits ();
 				F (OFS_PARM1) = 0.0f;
 				QCPP_CALL (723105, 2, game::entry<qc::VR_AGT_Check>);
-				// VR_AGDZ_Step(9);
 				qc::VR_AGDZ_Step (9.0f);
 			}
-			// return;
 			return;
 		}
-		// VR_AGDZ_Hold(g, 0, VR_AGDZ_Dist(), FALSE);
 		F (OFS_RETURN) = qc::VR_AGDZ_Dist ();
 		qc::VR_AGDZ_Hold (Ent (g_), 0.0f, F (OFS_RETURN), 0.0f);
-		// if(t < 1.2)
 		if (t < 1.20000005f)
 		{
-			// return;
 			return;
 		}
-		// if(!vr_agdz_shot)
 		if (!QI (G->vr_agdz_shot))
 		{
-			// VR_AM_Row(vr_agdz_kind);
 			qc::VR_AM_Row (G->vr_agdz_kind);
 			// g.vr_ag_shieldw, vlen(g.vr_ag_shield_at - VR_AG_DazzleEye(g))), g.vr_ag_shieldw > 0.95 && VR_AGDZ_HandUp(g, 16)); // (16: the enforcer's shipped Dazzle Shield key 14.6, testfix2)
 			v0 = E (g_)->vr_ag_shield_at;
@@ -865,30 +701,22 @@ void VR_AGDZ_Frame ()
 				F (OFS_RETURN) = qc::VR_AGDZ_HandUp (Ent (g_), 16.0f);
 			}
 			qc::VR_AGT_Check (Str (t1), float (t0 && F (OFS_RETURN)));
-			// if(vr_agdz_kind != VR_AM_GRUNT)
 			if (G->vr_agdz_kind != qk::VR_AM_GRUNT)
 			{
-				// VR_AGDZ_CheckForearm(g, vr_am_spawnname, 4);
 				qc::VR_AGDZ_CheckForearm (Ent (g_), G->vr_am_spawnname, 4.0f);
 			}
-			// if(cvar_hget(cvarh_scratch1) == 232)
 			t0 = qbi::cvar_hget (G->cvarh_scratch1) == 232.0f;
 			if (!QI (t0))
 				goto s723162;
-			// localcmd("screenshot\n");
 			bi::localcmd (qstr::screenshot_nl);
-			// vr_agdz_shot = time;
 			G->vr_agdz_shot = G->time;
-			// return;
 			return;
 		}
-		// else if(time < vr_agdz_shot + 0.25)
 		if (G->time < (G->vr_agdz_shot + 0.25f))
 		{
-			// return; // (its picture taken before it goes)
+			// (its picture taken before it goes)
 			return;
 		}
-		// vr_agdz_shot = 0;
 	s723162:
 		// (dazzleup: then its pose classes, step 11, before the next kind)
 		if (!dzUp.done)
@@ -898,13 +726,9 @@ void VR_AGDZ_Frame ()
 		}
 		dzUp.done = false;
 		G->vr_agdz_shot = 0.0f;
-		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove (Ent (g_));
-		// vr_agt_grunt = world;
 		G->vr_agt_grunt = G->world;
-		// vr_agdz_kind = vr_agdz_kind + 1;
 		G->vr_agdz_kind = G->vr_agdz_kind + 1.0f;
-		// float last = cvar_hget(cvarh_vr_ad_mounted) ? VR_AM_ROWS : VR_AM_COUNT;
 		t0 = qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f;
 		if (QI (t0))
 		{
@@ -915,38 +739,24 @@ void VR_AGDZ_Frame ()
 			ternary_77512 = qk::VR_AM_COUNT;
 		}
 		last = ternary_77512;
-		// if(vr_agdz_kind >= last)
 		if (G->vr_agdz_kind >= last)
 		{
-			// localcmd("tune vr_agrunt_dazzle_dual 1\n");
 			bi::localcmd (qstr::tune_vr_agrunt_dazzle_dual_1);
-			// cvar_set("vr_agrunt_test_kind", "0");
 			bi::cvar_set (qstr::vr_agrunt_test_kind, qstr::n0);
-			// vr_agt_weapon2 = WID_REVOLVER;
 			G->vr_agt_weapon2 = WID_REVOLVER;
-			// vr_agt_grunt = VR_AGT_Spawn(WID_REVOLVER, 120);
 			G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_REVOLVER, 120.0f);
-			// vr_agt_weapon2 = 0;
 			G->vr_agt_weapon2 = 0.0f;
-			// VR_AGDZ_Step(8);
 			qc::VR_AGDZ_Step (8.0f);
-			// return;
 			return;
 		}
-		// cvar_set("vr_agrunt_test_kind", ftos(vr_agdz_kind));
 		bi::cvar_set (qstr::vr_agrunt_test_kind, Str (QI (bi::ftos (G->vr_agdz_kind).bits ())));
-		// vr_agt_grunt = VR_AGT_Spawn(VR_AGDZ_KindWid(vr_agdz_kind), 120);
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (qc::VR_AGDZ_KindWid (G->vr_agdz_kind), 120.0f);
-		// VR_AGDZ_Step(7);
 		qc::VR_AGDZ_Step (7.0f);
-		// return;
 		return;
 	}
-	// if(vr_agt_step == 8 || vr_agt_step == 10)
 	t1 = QI (G->vr_agt_step == 10.0f);
 	if ((G->vr_agt_step == 8.0f) || QF (t1))
 	{
-		// if(!VR_AGDZ_Ready(g) || !g.vr_ag_prop2 || weapondrawnpose(g.vr_ag_prop2, 0, 31) == '0 0 0')
 		t0 = !qc::VR_AGDZ_Ready (Ent (g_));
 		if (!QI (t0))
 		{
@@ -959,37 +769,27 @@ void VR_AGDZ_Frame ()
 		}
 		if (t0 || QF (t1))
 		{
-			// vr_agdz_t0 = time;
 			G->vr_agdz_t0 = G->time;
-			// if(time > vr_agdz_until)
 			if (G->time > G->vr_agdz_until)
 			{
-				// VR_AGT_Check(sprintf("dazzle: dual: timed out (weapons %g %g)", g.vr_ag_prop != world, g.vr_ag_prop2 != world), FALSE);
 				F (OFS_PARM0) = bi::sprintf (qstr::dazzle_dual_timed_out_weapons_g,
 				                             float (E (g_)->vr_ag_prop != G->world),
 				                             float (E (g_)->vr_ag_prop2 != G->world))
 				                    .bits ();
 				F (OFS_PARM1) = 0.0f;
 				QCPP_CALL (723237, 2, game::entry<qc::VR_AGT_Check>);
-				// VR_AGDZ_Step(9);
 				qc::VR_AGDZ_Step (9.0f);
 			}
-			// return;
 			return;
 		}
-		// VR_AGDZ_Hold(g, 0, VR_AGDZ_Dist(), FALSE);
 		F (OFS_RETURN) = qc::VR_AGDZ_Dist ();
 		qc::VR_AGDZ_Hold (Ent (g_), 0.0f, F (OFS_RETURN), 0.0f);
-		// if(t < 1.2)
 		if (t < 1.20000005f)
 		{
-			// return;
 			return;
 		}
-		// if(vr_agt_step == 10)
 		if (G->vr_agt_step == 10.0f)
 		{
-			// g.vr_ag_dazzle, g.vr_ag_shieldw, !VR_AG_ShieldingLeft(g)), g.vr_ag_dazzle > 0.95 && g.vr_ag_shieldw == 0 &&
 			t0 = !qc::VR_AG_ShieldingLeft (Ent (g_));
 			bi::sprintf (qstr::dazzle_dual_vr_agrunt_dazzle_dual, E (g_)->vr_ag_dazzle, E (g_)->vr_ag_shieldw, t0);
 			t0 = E (g_)->vr_ag_dazzle > 0.949999988f;
@@ -1001,24 +801,17 @@ void VR_AGDZ_Frame ()
 			t0 = t0 && t3;
 			if (QI (t0))
 			{
-				// !VR_AG_ShieldingLeft(g));
 				t3 = !qc::VR_AG_ShieldingLeft (Ent (g_));
 			}
 			qc::VR_AGT_Check (Str (t1), float (t0 && t3));
-			// VR_AGDZ_Step(9);
 			qc::VR_AGDZ_Step (9.0f);
-			// return;
 			return;
 		}
-		// if(!vr_agdz_shot)
 		if (!QI (G->vr_agdz_shot))
 		{
-			// vector up = weapondrawnpose(g.vr_ag_prop2, 0, 31);
 			up = bi::weapondrawnpose (E (g_)->vr_ag_prop2, 0.0f, 31.0f);
-			// "held (%g), drawn pointing up (%.2f), not fired (%g)", g.vr_ag_shieldw, vlen(g.vr_ag_shield_at - VR_AG_DazzleEye(g)),
 			v0 = E (g_)->vr_ag_shield_at;
 			F (OFS_RETURN) = qbi::vlen (v0 - qc::VR_AG_DazzleEye (Ent (g_)));
-			// g.vr_ag_prop2 != world, up_z, VR_AG_ShieldingLeft(g)), g.vr_ag_shieldw > 0.95 && VR_AGDZ_HandUp(g, 14) &&
 			t0 = E (g_)->vr_ag_prop2 != G->world;
 			t1 = QI (F (OFS_RETURN));
 			F (OFS_RETURN) = qc::VR_AG_ShieldingLeft (Ent (g_));
@@ -1042,61 +835,40 @@ void VR_AGDZ_Frame ()
 				F (OFS_RETURN) = qc::VR_AG_ShieldingLeft (Ent (g_));
 			}
 			qc::VR_AGT_Check (Str (t1), float (t0 && F (OFS_RETURN)));
-			// VR_AGDZ_CheckForearm(g, "dual wielder", 6.5); // (its hand round the gun's grip, its forearm below it: a little lower)
+			// (its hand round the gun's grip, its forearm below it: a little lower)
 			qc::VR_AGDZ_CheckForearm (Ent (g_), qstr::dual_wielder, 6.5f);
-			// if(cvar_hget(cvarh_scratch1) == 232)
 			t0 = qbi::cvar_hget (G->cvarh_scratch1) == 232.0f;
 			if (!QI (t0))
 				goto s723339;
-			// localcmd("screenshot\n");
 			bi::localcmd (qstr::screenshot_nl);
-			// vr_agdz_shot = time;
 			G->vr_agdz_shot = G->time;
-			// return;
 			return;
 		}
-		// else if(time < vr_agdz_shot + 0.25)
 		if (G->time < (G->vr_agdz_shot + 0.25f))
 		{
-			// return;
 			return;
 		}
-		// vr_agdz_shot = 0;
 	s723339:
 		G->vr_agdz_shot = 0.0f;
-		// localcmd("tune vr_agrunt_dazzle_dual 0\n");
 		bi::localcmd (qstr::tune_vr_agrunt_dazzle_dual_0);
-		// VR_AGDZ_Step(10);
 		qc::VR_AGDZ_Step (10.0f);
-		// return;
 		return;
 	}
-	// localcmd(sprintf("tune vr_agrunt_dazzle_dual %g\n", vr_agdz_keepdual));
 	bi::localcmd (bi::sprintf (qstr::tune_vr_agrunt_dazzle_dual_g, G->vr_agdz_keepdual));
-	// if(vr_agdz_box)
 	if (G->vr_agdz_box)
 	{
-		// remove(vr_agdz_box);
 		bi::remove (G->vr_agdz_box);
-		// vr_agdz_box = world;
 		G->vr_agdz_box = G->world;
 	}
-	// if(g)
 	if (g_)
 	{
-		// VR_AGT_Remove(g);
 		qc::VR_AGT_Remove (Ent (g_));
 	}
-	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
-	// cvar_set("vr_agrunt_test_kind", ftos(vr_agdz_keepkind));
 	bi::cvar_set (qstr::vr_agrunt_test_kind, Str (QI (bi::ftos (G->vr_agdz_keepkind).bits ())));
-	// p.flags = p.flags - (p.flags & FL_NOTARGET);
 	t0 = E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET);
 	Ent (p).set (&qfields::flags, t0);
-	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
-	// };
 }
 } // namespace qc
 

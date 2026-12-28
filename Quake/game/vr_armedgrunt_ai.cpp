@@ -44,7 +44,6 @@ float VR_AGAI_Skill (float easy, float hard, float nightmare)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAI_Skill);
 	float ternary, ternary_77504, ternary_77505;
-	// float m = skill < 1 ? easy : skill < 2 ? 1 : skill < 3 ? hard : nightmare;
 	if (G->skill < 1.0f)
 	{
 		ternary = easy;
@@ -70,7 +69,6 @@ float VR_AGAI_Skill (float easy, float hard, float nightmare)
 		ternary = ternary_77504;
 	}
 	float m = ternary;
-	// return max(0, 1 + cvar_hget(cvarh_vr_agrunt_ai_skill) * (m - 1));
 	return qbi::max_ (0.0f, 1.0f + (qbi::cvar_hget (G->cvarh_vr_agrunt_ai_skill) * (m - 1.0f)));
 }
 
@@ -145,25 +143,18 @@ float VR_AG_StepDir (Ent self, float yaw)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_StepDir);
-	// if(cvar_hget(cvarh_vr_agrunt_speed_back) == 1 && cvar_hget(cvarh_vr_agrunt_speed_strafe) == 1)
 	if (qbi::cvar_hget (G->cvarh_vr_agrunt_speed_back) == 1.0f && qbi::cvar_hget (G->cvarh_vr_agrunt_speed_strafe) == 1.0f)
 	{
-		// return 1; // (exactly: its steps as before)
+		// (exactly: its steps as before)
 		return 1.0f;
 	}
-	// float a = (yaw - self.angles_y) * 0.017453292;
 	float a = (yaw - self->angles.y) * 0.0174532924f;
-	// float f = cos(a);
 	float f = qbi::cos (a);
-	// float s = sin(a) * max(0, cvar_hget(cvarh_vr_agrunt_speed_strafe));
 	float s = qbi::sin (a) * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_speed_strafe));
-	// if(f < 0)
 	if (f < 0.0f)
 	{
-		// f = f * max(0, cvar_hget(cvarh_vr_agrunt_speed_back));
 		f = f * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_speed_back));
 	}
-	// return sqrt(f * f + s * s);
 	return qbi::sqrt ((f * f) + (s * s));
 }
 
@@ -198,9 +189,7 @@ float VR_AGAI_SpreadExtra (Ent self, float extra)
 {
 	const FnFrame frame (fnum::VR_AGAI_SpreadExtra);
 	float ternary;
-	// float acc = VR_AGAI_Accuracy();
 	float acc = qc::VR_AGAI_Accuracy (self);
-	// return acc == 1 ? extra : (1 + extra) / acc - 1;
 	if (acc == 1.0f)
 	{
 		ternary = extra;
@@ -215,23 +204,16 @@ void VR_AGAI_React (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAI_React);
-	// float r = VR_AGAI_Reaction();
 	float r = qc::VR_AGAI_Reaction (self);
-	// if(skill != 3)
 	if (G->skill != 3.0f)
 	{
-		// self.attack_finished = time + r;
 		self.set (&qfields::attack_finished, G->time + r);
-		// else if(r > 0)
 	}
 	else if (r > 0.0f)
 	{
-		// self.attack_finished = max(self.attack_finished, time + r);
 		self.set (&qfields::attack_finished, qbi::max_ (self->attack_finished, G->time + r));
 	}
-	// vr_agai_reacts = vr_agai_reacts + 1;
 	G->vr_agai_reacts = G->vr_agai_reacts + 1.0f;
-	// };
 }
 
 // vr_armedgrunt_ai.qc:101
@@ -239,25 +221,16 @@ glm::vec3 VR_AGAI_LaserError (Ent self, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGAI_LaserError);
-	// float acc = VR_AGAI_Accuracy();
 	float acc = qc::VR_AGAI_Accuracy (self);
-	// float err = cvar_hget(cvarh_vr_agrunt_aim_error) * (1 / acc - 1);
 	float err = qbi::cvar_hget (G->cvarh_vr_agrunt_aim_error) * ((1.0f / acc) - 1.0f);
-	// if(err <= 0)
 	if (err <= 0.0f)
 	{
-		// return dir;
 		return dir;
 	}
-	// vector a = vectoangles(dir);
 	glm::vec3 a = bi::vectoangles (dir);
-	// a_x = -a_x + crandom() * err;
 	a.x = (0.0f - a.x) + (qc::crandom () * err);
-	// a_y = a_y + crandom() * err;
 	a.y = a.y + (qc::crandom () * err);
-	// makevectors(a);
 	bi::makevectors (a);
-	// return v_forward * vlen(dir);
 	return G->v_forward * qbi::vlen (dir);
 }
 } // namespace qc

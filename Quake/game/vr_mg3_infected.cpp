@@ -179,7 +179,6 @@ Str MG3_Infected_RiseSound ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_RiseSound);
-	// return VR_SoundOr("owned/mg3/infected/death1_rev.wav", "hknight/sight1.wav", "sound/owned/mg3/infected/death1_rev.wav");
 	return qc::VR_SoundOr (qstr::owned_mg3_infected_death1_rev_wav,
 	                       qstr::hknight_sight1_wav,
 	                       qstr::sound_owned_mg3_infected_death1_rev);
@@ -190,35 +189,20 @@ void MG3_Infected_PrecacheZombie ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_PrecacheZombie);
-	// precache_model("progs/zombie.mdl");
 	bi::precache_model (qstr::progs_zombie_mdl);
-	// precache_model("progs/h_zombie.mdl");
 	bi::precache_model (qstr::progs_h_zombie_mdl);
-	// precache_model("progs/zom_gib.mdl");
 	bi::precache_model (qstr::progs_zom_gib_mdl);
-	// precache_sound("zombie/z_idle.wav");
 	bi::precache_sound (qstr::zombie_z_idle_wav);
-	// precache_sound("zombie/z_idle1.wav");
 	bi::precache_sound (qstr::zombie_z_idle1_wav);
-	// precache_sound("zombie/z_shot1.wav");
 	bi::precache_sound (qstr::zombie_z_shot1_wav);
-	// precache_sound("zombie/z_gib.wav");
 	bi::precache_sound (qstr::zombie_z_gib_wav);
-	// precache_sound("zombie/z_pain.wav");
 	bi::precache_sound (qstr::zombie_z_pain_wav);
-	// precache_sound("zombie/z_pain1.wav");
 	bi::precache_sound (qstr::zombie_z_pain1_wav);
-	// precache_sound("zombie/z_fall.wav");
 	bi::precache_sound (qstr::zombie_z_fall_wav);
-	// precache_sound("zombie/z_miss.wav");
 	bi::precache_sound (qstr::zombie_z_miss_wav);
-	// precache_sound("zombie/z_hit.wav");
 	bi::precache_sound (qstr::zombie_z_hit_wav);
-	// precache_sound("zombie/idle_w2.wav");
 	bi::precache_sound (qstr::zombie_idle_w2_wav);
-	// precache_sound("player/udeath.wav");
 	bi::precache_sound (qstr::player_udeath_wav);
-	// };
 }
 
 // vr_mg3_infected.qc:89
@@ -226,25 +210,15 @@ void MG3_Infected_PrecacheFiend ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_PrecacheFiend);
-	// precache_model("progs/demon.mdl");
 	bi::precache_model (qstr::progs_demon_mdl);
-	// precache_model("progs/h_demon.mdl");
 	bi::precache_model (qstr::progs_h_demon_mdl);
-	// precache_sound("demon/ddeath.wav");
 	bi::precache_sound (qstr::demon_ddeath_wav);
-	// precache_sound("demon/dhit2.wav");
 	bi::precache_sound (qstr::demon_dhit2_wav);
-	// precache_sound("demon/djump.wav");
 	bi::precache_sound (qstr::demon_djump_wav);
-	// precache_sound("demon/dpain1.wav");
 	bi::precache_sound (qstr::demon_dpain1_wav);
-	// precache_sound("demon/idle1.wav");
 	bi::precache_sound (qstr::demon_idle1_wav);
-	// precache_sound("demon/sight2.wav");
 	bi::precache_sound (qstr::demon_sight2_wav);
-	// precache_sound("player/udeath.wav");
 	bi::precache_sound (qstr::player_udeath_wav);
-	// };
 }
 
 // vr_mg3_infected.qc:102
@@ -252,21 +226,13 @@ void VR_Infect_PrecacheDog ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_PrecacheDog);
-	// precache_model("progs/h_dog.mdl");
 	bi::precache_model (qstr::progs_h_dog_mdl);
-	// precache_model("progs/dog.mdl");
 	bi::precache_model (qstr::progs_dog_mdl);
-	// precache_sound("dog/dattack1.wav");
 	bi::precache_sound (qstr::dog_dattack1_wav);
-	// precache_sound("dog/ddeath.wav");
 	bi::precache_sound (qstr::dog_ddeath_wav);
-	// precache_sound("dog/dpain1.wav");
 	bi::precache_sound (qstr::dog_dpain1_wav);
-	// precache_sound("dog/dsight.wav");
 	bi::precache_sound (qstr::dog_dsight_wav);
-	// precache_sound("dog/idle.wav");
 	bi::precache_sound (qstr::dog_idle_wav);
-	// };
 }
 
 // vr_mg3_infected.qc:113
@@ -274,23 +240,14 @@ void VR_Infect_PrecacheKnight ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_PrecacheKnight);
-	// precache_model("progs/knight.mdl");
 	bi::precache_model (qstr::progs_knight_mdl);
-	// precache_model("progs/h_knight.mdl");
 	bi::precache_model (qstr::progs_h_knight_mdl);
-	// precache_sound("knight/kdeath.wav");
 	bi::precache_sound (qstr::knight_kdeath_wav);
-	// precache_sound("knight/khurt.wav");
 	bi::precache_sound (qstr::knight_khurt_wav);
-	// precache_sound("knight/ksight.wav");
 	bi::precache_sound (qstr::knight_ksight_wav);
-	// precache_sound("knight/sword1.wav");
 	bi::precache_sound (qstr::knight_sword1_wav);
-	// precache_sound("knight/sword2.wav");
 	bi::precache_sound (qstr::knight_sword2_wav);
-	// precache_sound("knight/idle.wav");
 	bi::precache_sound (qstr::knight_idle_wav);
-	// };
 }
 
 // vr_mg3_infected.qc:125
@@ -298,33 +255,19 @@ void VR_Infect_PrecacheHKnight ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_PrecacheHKnight);
-	// precache_model("progs/hknight.mdl");
 	bi::precache_model (qstr::progs_hknight_mdl);
-	// precache_model("progs/k_spike.mdl");
 	bi::precache_model (qstr::progs_k_spike_mdl);
-	// precache_model("progs/h_hellkn.mdl");
 	bi::precache_model (qstr::progs_h_hellkn_mdl);
-	// precache_sound("hknight/attack1.wav");
 	bi::precache_sound (qstr::hknight_attack1_wav);
-	// precache_sound("hknight/death1.wav");
 	bi::precache_sound (qstr::hknight_death1_wav);
-	// precache_sound("hknight/pain1.wav");
 	bi::precache_sound (qstr::hknight_pain1_wav);
-	// precache_sound("hknight/sight1.wav");
 	bi::precache_sound (qstr::hknight_sight1_wav);
-	// precache_sound("hknight/hit.wav");
 	bi::precache_sound (qstr::hknight_hit_wav);
-	// precache_sound("hknight/slash1.wav");
 	bi::precache_sound (qstr::hknight_slash1_wav);
-	// precache_sound("hknight/idle.wav");
 	bi::precache_sound (qstr::hknight_idle_wav);
-	// precache_sound("hknight/grunt.wav");
 	bi::precache_sound (qstr::hknight_grunt_wav);
-	// precache_sound("knight/sword1.wav");
 	bi::precache_sound (qstr::knight_sword1_wav);
-	// precache_sound("knight/sword2.wav");
 	bi::precache_sound (qstr::knight_sword2_wav);
-	// };
 }
 
 // vr_mg3_infected.qc:142
@@ -332,25 +275,15 @@ void VR_Infect_PrecacheShalrath ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Infect_PrecacheShalrath);
-	// precache_model("progs/shalrath.mdl");
 	bi::precache_model (qstr::progs_shalrath_mdl);
-	// precache_model("progs/h_shal.mdl");
 	bi::precache_model (qstr::progs_h_shal_mdl);
-	// precache_model("progs/v_spike.mdl");
 	bi::precache_model (qstr::progs_v_spike_mdl);
-	// precache_sound("shalrath/attack.wav");
 	bi::precache_sound (qstr::shalrath_attack_wav);
-	// precache_sound("shalrath/attack2.wav");
 	bi::precache_sound (qstr::shalrath_attack2_wav);
-	// precache_sound("shalrath/death.wav");
 	bi::precache_sound (qstr::shalrath_death_wav);
-	// precache_sound("shalrath/idle.wav");
 	bi::precache_sound (qstr::shalrath_idle_wav);
-	// precache_sound("shalrath/pain.wav");
 	bi::precache_sound (qstr::shalrath_pain_wav);
-	// precache_sound("shalrath/sight.wav");
 	bi::precache_sound (qstr::shalrath_sight_wav);
-	// };
 }
 
 // vr_mg3_infected.qc:157
@@ -359,7 +292,6 @@ void MG3_Infected_SetEnemy (Ent self, Str xClass)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_SetEnemy);
 	int t1 = I (86367); // (read before written on a path: the VM's slot)
-	// if(!self.enemy || self.enemy.classname != xClass)
 	int t0 = QI (QCPP_ENOT (self->enemy));
 	if (!t0)
 	{
@@ -367,12 +299,9 @@ void MG3_Infected_SetEnemy (Ent self, Str xClass)
 	}
 	if (QF (t0) || QF (t1))
 	{
-		// return;
 		return;
 	}
-	// entity f = VR_Player();
 	int f = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// while(f != world && f.health <= 0)
 	while (frame.turn ())
 	{
 		t0 = QI (f != G->world.ofs ());
@@ -382,23 +311,16 @@ void MG3_Infected_SetEnemy (Ent self, Str xClass)
 		}
 		if (!(QF (t0) && QF (t1)))
 			break;
-		// f = VR_NextPlayer(f);
 		f = bi::find (Ent (f), fld::classname, qstr::player).ofs ();
 	}
-	// }
-	// if(f != world)
 	if (f != G->world.ofs ())
 	{
-		// if(self.enemy.enemy == self)
 		if (E (self->enemy)->enemy == self)
 		{
-			// self.enemy.enemy = f;
 			self->enemy.set (&qfields::enemy, Ent (f));
 		}
-		// self.enemy = f;
 		self.set (&qfields::enemy, Ent (f));
 	}
-	// };
 }
 
 // vr_mg3_infected.qc:182
@@ -406,61 +328,43 @@ float MG3_Infected_Room (Ent self, glm::vec3 xAt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_Room);
-	// float oldFlags = self.flags;
 	float oldFlags = self->flags;
-	// for(side = 0; side < 5; side = side + 1)
 	float side = 0.0f;
 	while (frame.turn () && (side < 5.0f))
 	{
-		// vector at = xAt;
 		glm::vec3 at = xAt;
-		// if(side == 1) { at_x = at_x + 24; }
 		switch (qcpp_case (side))
 		{
 			case 1:
 				at.x = at.x + 24.0f;
-				// else if(side == 2) { at_x = at_x - 24; }
 				break;
 			case 2:
 				at.x = at.x - 24.0f;
-				// else if(side == 3) { at_y = at_y + 24; }
 				break;
 			case 3:
 				at.y = at.y + 24.0f;
-				// else if(side == 4) { at_y = at_y - 24; }
 				break;
 			case 4:
 				at.y = at.y - 24.0f;
 				break;
 		}
-		// for(lift = 0; lift < 4; lift = lift + 1)
 		float lift = 0.0f;
 		while (frame.turn () && (lift < 4.0f))
 		{
-			// setorigin(self, at + '0 0 8' * lift);
 			bi::setorigin (self, at + (glm::vec3 (0.0f, 0.0f, 8.0f) * lift));
-			// self.flags = self.flags | FL_ONGROUND | FL_PARTIALGROUND;
 			self.set (&qfields::flags,
 			          (float)((int)(float)((int)self->flags | (int)qk::FL_ONGROUND) | (int)qk::FL_PARTIALGROUND));
-			// float room = walkmove(0, 0);
 			float room = bi::walkmove (0.0f, 0.0f);
-			// self.flags = oldFlags;
 			self.set (&qfields::flags, oldFlags);
-			// if(room)
 			if (room != 0.0f)
 			{
-				// return TRUE;
 				return 1.0f;
 			}
-			// }
 			lift = lift + 1.0f;
 		}
-		// }
 		side = side + 1.0f;
 	}
-	// setorigin(self, xAt);
 	bi::setorigin (self, xAt);
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -470,67 +374,46 @@ void MG3_Infected_DropWeapon ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_DropWeapon);
 	const Ent self = game::self ();
-	// float before = vr_mg3_infected_drops;
 	float before = G->vr_mg3_infected_drops;
-	// if(self.vr_ag)
 	if (self->vr_ag != 0.0f)
 	{
-		// VR_AG_Dying();
 		qc::VR_AG_Dying ();
-		// if(self.vr_ag_kind < 2 || self.vr_wp_had) { VR_AG_SoldierDrop(); } // (the gun holders: VR_AM_GUN_KINDS)
+		// (the gun holders: VR_AM_GUN_KINDS)
 		if ((self->vr_ag_kind < 2.0f) || self->vr_wp_had)
 		{
 			qc::VR_AG_SoldierDrop (self);
 		}
-		// VR_AgArmor_Shed(self, self.health);
 		qc::VR_AgArmor_Shed (self, G->self, self->health);
-		// self.vr_ag = 0;
 		self.set (&qfields::vr_ag, 0.0f);
-		// self.vr_agr = 0;
 		self.set (&qfields::vr_agr, 0.0f);
-		// self.vr_attrs = self.vr_attrs - (self.vr_attrs & VR_ATTR_ELITE);
 		self.set (&qfields::vr_attrs, self->vr_attrs - (float)((int)self->vr_attrs & (int)qk::VR_ATTR_ELITE));
-		// self.vr_hum_look = 0;
 		self.set (&qfields::vr_hum_look, 0.0f);
-		// vr_mg3_infected_drops++;
 		G->vr_mg3_infected_drops = G->vr_mg3_infected_drops + 1.0f;
-		// else if(self.classname == "monster_army")
 	}
 	else if (QCPP_SEQ (self->classname, qstr::monster_army))
 	{
-		// VR_DropEnemyGun(WID_GRUNTGUN);
 		qc::VR_DropEnemyGun (self, WID_GRUNTGUN);
-		// vr_mg3_infected_drops++;
 		G->vr_mg3_infected_drops = G->vr_mg3_infected_drops + 1.0f;
-		// else if(self.classname == "monster_enforcer")
 	}
 	else if (QCPP_SEQ (self->classname, qstr::monster_enforcer))
 	{
-		// VR_DropEnemyGun(WID_ENFRIFLE);
 		qc::VR_DropEnemyGun (self, WID_ENFRIFLE);
-		// vr_mg3_infected_drops++;
 		G->vr_mg3_infected_drops = G->vr_mg3_infected_drops + 1.0f;
-		// else if((self.classname == "monster_knight" || self.classname == "monster_hell_knight") &&
 	}
 	else
 	{
-		// !(!VR_OtherFlags() && (self.spawnflags & 2))) // (a statue has none: knight_die's test)
+		// (a statue has none: knight_die's test)
 		if ((QCPP_SEQ (self->classname, qstr::monster_knight) || QCPP_SEQ (self->classname, qstr::monster_hell_knight)) &&
 		    !(!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f)))
 		{
-			// VR_DropKnightSword(self.classname == "monster_hell_knight");
 			qc::VR_DropKnightSword (self, float (QCPP_SEQ (self->classname, qstr::monster_hell_knight)));
-			// vr_mg3_infected_drops++;
 			G->vr_mg3_infected_drops = G->vr_mg3_infected_drops + 1.0f;
 		}
-		// if(vr_mg3_infected_drops > before)
 	}
 	if (G->vr_mg3_infected_drops > before)
 	{
-		// dprint(sprintf("mg3: the infected %s drops his weapon as he turns\n", self.classname));
 		bi::dprint (bi::sprintf (qstr::mg3_the_infected_s_drops_his, self->classname.bits ()));
 	}
-	// };
 }
 
 // vr_mg3_infected.qc:255
@@ -538,33 +421,20 @@ void MG3_Infected_BecomeFiend (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_BecomeFiend);
-	// setmodel(self, "progs/demon.mdl");
 	bi::setmodel (self, qstr::progs_demon_mdl);
-	// setsize(self, '-16 -16 -24', '16 16 24'); // (monster_demon1's)
+	// (monster_demon1's)
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 24.0f));
-	// self.noise = "demon/sight2.wav";
 	self.set (&qfields::noise, qstr::demon_sight2_wav);
-	// self.health = 300;
 	self.set (&qfields::health, 300.0f);
-	// self.max_health = 300;
 	self.set (&qfields::max_health, 300.0f);
-	// self.th_stand = demon1_stand1;
 	self.set (&qfields::th_stand, game::Fn (fnum::demon1_stand1));
-	// self.th_walk = demon1_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::demon1_walk1));
-	// self.th_run = demon1_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::demon1_run1));
-	// self.th_die = demon_die;
 	self.set (&qfields::th_die, game::Fn (fnum::demon_die));
-	// self.th_melee = Demon_MeleeAttack;
 	self.set (&qfields::th_melee, game::Fn (fnum::Demon_MeleeAttack));
-	// self.th_missile = demon1_jump1;
 	self.set (&qfields::th_missile, game::Fn (fnum::demon1_jump1));
-	// self.th_pain = demon1_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::demon1_pain));
-	// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_demon, MG3_DEMON_DEATH9, MG3_DEMON_DEATH1, -1, -1);
 	qc::VR_Knockdown_SetupReverse (self, G->cvarh_vr_knockdown_chance_demon, qk::MG3_DEMON_DEATH9, qk::MG3_DEMON_DEATH1, -1.0f, -1.0f);
-	// };
 }
 
 // vr_mg3_infected.qc:272
@@ -572,33 +442,21 @@ void MG3_Infected_BecomeZombie (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_BecomeZombie);
-	// setmodel(self, "progs/zombie.mdl");
 	bi::setmodel (self, qstr::progs_zombie_mdl);
-	// setsize(self, '-12 -12 -24', '12 12 24'); // (monster_zombie's)
+	// (monster_zombie's)
 	bi::setsize (self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 24.0f));
-	// self.noise = "zombie/z_idle.wav";
 	self.set (&qfields::noise, qstr::zombie_z_idle_wav);
-	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
-	// self.max_health = 60;
 	self.set (&qfields::max_health, 60.0f);
-	// self.th_stand = zombie_stand1;
 	self.set (&qfields::th_stand, game::Fn (fnum::zombie_stand1));
-	// self.th_walk = zombie_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::zombie_walk1));
-	// self.th_run = zombie_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::zombie_run1));
-	// self.th_die = zombie_die;
 	self.set (&qfields::th_die, game::Fn (fnum::zombie_die));
-	// self.th_missile = zombie_missile;
 	self.set (&qfields::th_missile, game::Fn (fnum::zombie_missile));
-	// self.th_melee = world.th_melee; // (none: the zombie's flesh is its missile)
+	// (none: the zombie's flesh is its missile)
 	self.set (&qfields::th_melee, E (G->world)->th_melee);
-	// self.th_pain = zombie_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::zombie_pain));
-	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, MG3_ZOMBIE_PAINE12, zombie_paine13);
 	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, qk::MG3_ZOMBIE_PAINE12, G->zombie_paine13);
-	// };
 }
 
 // vr_mg3_infected.qc:317
@@ -615,10 +473,8 @@ float VR_Infect_ByName (Str xName)
 		{
 			return i;
 		}
-		// }
 		i = i + 1.0f;
 	}
-	// return -1;
 	return -1.0f;
 }
 
@@ -634,16 +490,13 @@ void VR_Infect_Precache (float xRow)
 	}
 	// void() f = VR_INFECT_ROWS[xRow].precache;
 	int f = I (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 2.0f, 60));
-	// f();
 	QCALLD (f);
 	// if(VR_INFECT_ROWS[xRow].fallback) { VR_Infect_Precache(VR_INFECT_ROWS[xRow].fallback); }
 	if (F (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 5.0f, 60)) != 0.0f)
 	{
 		qc::VR_Infect_Precache (F (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 5.0f, 60)));
 	}
-	// precache_sound("player/udeath.wav");
 	bi::precache_sound (qstr::player_udeath_wav);
-	// };
 }
 
 // vr_mg3_infected.qc:336
@@ -670,9 +523,7 @@ void VR_Infect_Toolgun (Ent e, float xRow)
 	const FnFrame frame (fnum::VR_Infect_Toolgun);
 	// xRow = max(0, min(VR_INFECT_N - 1, floor(xRow)));
 	xRow = qbi::max_ (0.0f, qbi::min_ (9.0f, qbi::floor (xRow)));
-	// e.vr_mg3_infected = xRow;
 	e.set (&qfields::vr_mg3_infected, xRow);
-	// VR_Infect_Precache(xRow);
 	qc::VR_Infect_Precache (xRow);
 	// if(xRow) { dprint(sprintf("infect: toolgun: %s infected with %s\n", e.classname, VR_INFECT_ROWS[xRow].name)); }
 	if (xRow != 0.0f)
@@ -680,7 +531,6 @@ void VR_Infect_Toolgun (Ent e, float xRow)
 		int t91 = I (g::VR_INFECT_ROWS_ + game::arrayIndex (xRow * 6.0f, 60));
 		bi::dprint (bi::sprintf (qstr::infect_toolgun_s_infected_with_s, E (e)->classname.bits (), QF (t91)));
 	}
-	// };
 }
 
 // vr_mg3_infected.qc:351
@@ -691,52 +541,33 @@ void VR_Infect_Become (float xRow)
 	// self.classname = VR_INFECT_ROWS[xRow].classname;
 	game::self ().set (&qfields::classname,
 	                   game::Str (I (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 1.0f, 60))));
-	// self.th_melee = world.th_melee;
 	game::self ().set (&qfields::th_melee, E (G->world)->th_melee);
-	// self.th_missile = world.th_missile;
 	game::self ().set (&qfields::th_missile, E (G->world)->th_missile);
-	// self.th_vrshove = world.th_vrshove; // (the grunt's and the enforcer's shove: vr_enemyshove.qc)
+	// (the grunt's and the enforcer's shove: vr_enemyshove.qc)
 	game::self ().set (&qfields::th_vrshove, E (G->world)->th_vrshove);
 	// void() f = VR_INFECT_ROWS[xRow].become;
 	int f = I (g::VR_INFECT_ROWS_ + game::arrayIndex ((xRow * 6.0f) + 3.0f, 60));
-	// if(xRow == MG3_INFECTED_ZOMBIE || xRow == MG3_INFECTED_FIEND)
 	if ((xRow == qk::MG3_INFECTED_ZOMBIE) || (xRow == qk::MG3_INFECTED_FIEND))
 	{
-		// f();
 		QCALLD (f);
-		// };
 		return;
 	}
-	// float monsters = total_monsters;
 	float monsters = G->total_monsters;
-	// vr_agr_hold = vr_agr_hold + 1;
 	G->vr_agr_hold = G->vr_agr_hold + 1.0f;
-	// f();
 	QCALLD (f);
-	// vr_agr_hold = vr_agr_hold - 1;
 	G->vr_agr_hold = G->vr_agr_hold - 1.0f;
-	// total_monsters = monsters;
 	G->total_monsters = monsters;
-	// self.think = SUB_Null;
 	game::self ().set (&qfields::think, game::Fn (fnum::SUB_Null));
-	// self.nextthink = 0;
 	game::self ().set (&qfields::nextthink, 0.0f);
-	// self.max_health = self.health;
 	game::self ().set (&qfields::max_health, E (G->self)->health);
-	// self.takedamage = DAMAGE_AIM;
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
-	// self.flags = self.flags | FL_MONSTER;
 	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_MONSTER));
-	// self.view_ofs = '0 0 25';
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
-	// self.use = monster_use;
 	game::self ().set (&qfields::use, game::Fn (fnum::monster_use));
-	// if(!self.yaw_speed) { self.yaw_speed = 20; }
 	if (!QI (E (G->self)->yaw_speed))
 	{
 		game::self ().set (&qfields::yaw_speed, 20.0f);
 	}
-	// };
 }
 
 // vr_mg3_infected.qc:383
@@ -744,126 +575,77 @@ void MG3_Infected_Turn (Ent attacker)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_Turn);
-	// float kind = self.vr_mg3_infected;
 	float kind = E (G->self)->vr_mg3_infected;
-	// float wasDown = self.vr_knockdown != 0; // (knocked down: his origin his ragdoll's pelvis, on the floor)
+	// (knocked down: his origin his ragdoll's pelvis, on the floor)
 	float wasDown = E (G->self)->vr_knockdown != 0.0f;
-	// vector oldMins = wasDown ? self.vr_kd_mins : self.mins; // (the box he stood in: knocked down, the one he had standing)
+	// (the box he stood in: knocked down, the one he had standing)
 	glm::vec3 oldMins = wasDown != 0.0f ? E (G->self)->vr_kd_mins : E (G->self)->mins;
-	// vector oldMaxs = wasDown ? self.vr_kd_maxs : self.maxs;
 	glm::vec3 oldMaxs = wasDown != 0.0f ? E (G->self)->vr_kd_maxs : E (G->self)->maxs;
-	// self.vr_mg3_infected = 0;
 	game::self ().set (&qfields::vr_mg3_infected, 0.0f);
-	// self.enemy = attacker;
 	game::self ().set (&qfields::enemy, attacker);
-	// vr_mg3_infected_turned = vr_mg3_infected_turned + 1;
 	G->vr_mg3_infected_turned = G->vr_mg3_infected_turned + 1.0f;
-	// MG3_Infected_DropWeapon(); // (before the new body: his class and spawnflags still the old monster's)
+	// (before the new body: his class and spawnflags still the old monster's)
 	qc::MG3_Infected_DropWeapon ();
-	// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-	// if(self.classname == "monster_army")
 	if (QCPP_SEQ (E (G->self)->classname, qstr::monster_army))
 	{
-		// ThrowGib("progs/h_guard.mdl", self.health);
 		qc::ThrowGib (game::self (), qstr::progs_h_guard_mdl, E (G->self)->health);
 	}
-	// ThrowGib("progs/gib1.mdl", self.health);
 	qc::ThrowGib (game::self (), qstr::progs_gib1_mdl, E (G->self)->health);
-	// ThrowGib("progs/gib2.mdl", self.health);
 	qc::ThrowGib (game::self (), qstr::progs_gib2_mdl, E (G->self)->health);
-	// ThrowGib("progs/gib3.mdl", self.health);
 	qc::ThrowGib (game::self (), qstr::progs_gib3_mdl, E (G->self)->health);
-	// if(vr_decap_ent == self)
 	if (G->vr_decap_ent == G->self)
 	{
-		// vr_decap_ent = world;
 		G->vr_decap_ent = G->world;
 	}
-	// self.vr_decap_died = 0;
 	game::self ().set (&qfields::vr_decap_died, 0.0f);
-	// self.vr_headless = 0;
 	game::self ().set (&qfields::vr_headless, 0.0f);
-	// self.vr_limbcut = 0;
 	game::self ().set (&qfields::vr_limbcut, 0.0f);
-	// self.vr_corpse = 0;
 	game::self ().set (&qfields::vr_corpse, 0.0f);
-	// self.vr_corpse_dying = 0;
 	game::self ().set (&qfields::vr_corpse_dying, 0.0f);
-	// self.vr_knockdown = 0;
 	game::self ().set (&qfields::vr_knockdown, 0.0f);
-	// self.deadflag = DEAD_NO;
 	game::self ().set (&qfields::deadflag, qk::DEAD_NO);
-	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.avelocity = '0 0 0';
 	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.solid = SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// self.takedamage = DAMAGE_AIM;
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
-	// self.spawnflags = 0;
 	game::self ().set (&qfields::spawnflags, 0.0f);
-	// self.frame = 0;
 	game::self ().set (&qfields::frame, 0.0f);
-	// self.skin = 0;
 	game::self ().set (&qfields::skin, 0.0f);
-	// self.angles_x = 0;
 	QSETF (G->self, fld::angles_x, 400903, 0.0f);
-	// self.angles_z = 0;
 	QSETF (G->self, fld::angles_z, 400905, 0.0f);
-	// self.pain_finished = time + 1;
 	game::self ().set (&qfields::pain_finished, G->time + 1.0f);
-	// self.attack_finished = 0;
 	game::self ().set (&qfields::attack_finished, 0.0f);
-	// vector at = self.origin;
 	glm::vec3 at = E (G->self)->origin;
-	// float row = kind;
 	float row = kind;
-	// float room = FALSE;
 	float room = 0.0f;
 	// while(row > 0 && row < VR_INFECT_N)
 	while (frame.turn () && (row > 0.0f) && (row < 10.0f))
 	{
-		// VR_Infect_Become(row);
 		qc::VR_Infect_Become (row);
-		// setorigin(self, at);
 		bi::setorigin (G->self, at);
-		// MG3_Infected_SetEnemy(self.classname);
 		qc::MG3_Infected_SetEnemy (game::self (), Str (QI (E (G->self)->classname.bits ())));
-		// if(wasDown)
 		if (wasDown != 0.0f)
 		{
-			// traceline(self.origin + '0 0 8', self.origin - '0 0 64', TRUE, self);
 			bi::traceline (E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 8.0f),
 			               E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 64.0f),
 			               1.0f,
 			               G->self);
-			// if(!trace_startsolid)
 			if (!QI (G->trace_startsolid))
 			{
-				// setorigin(self, trace_endpos + '0 0 1' * (1 - self.mins_z));
 				bi::setorigin (G->self, G->trace_endpos + (glm::vec3 (0.0f, 0.0f, 1.0f) * (1.0f - E (G->self)->mins.z)));
 			}
-			// room = MG3_Infected_Room(self.origin);
 		}
 		room = qc::MG3_Infected_Room (game::self (), E (G->self)->origin);
-		// if(!room && oldMaxs_x > 0 && (row == MG3_INFECTED_ZOMBIE || row == MG3_INFECTED_FIEND))
 		if ((!room) && (oldMaxs.x > 0.0f) && ((row == qk::MG3_INFECTED_ZOMBIE) || (row == qk::MG3_INFECTED_FIEND)))
 		{
-			// vector newMins = self.mins, newMaxs = self.maxs;
 			glm::vec3 newMins = E (G->self)->mins;
 			glm::vec3 newMaxs = E (G->self)->maxs;
-			// setsize(self, oldMins, oldMaxs);
 			bi::setsize (G->self, oldMins, oldMaxs);
-			// room = MG3_Infected_Room(self.origin);
 			room = qc::MG3_Infected_Room (game::self (), E (G->self)->origin);
-			// if(!room)
 			if (!QI (room))
 			{
-				// setsize(self, newMins, newMaxs);
 				bi::setsize (G->self, newMins, newMaxs);
 			}
 			// if(room || !VR_INFECT_ROWS[row].fallback)
@@ -871,13 +653,11 @@ void MG3_Infected_Turn (Ent attacker)
 		float t1 = (room != 0.0f) || !F (g::VR_INFECT_ROWS_ + game::arrayIndex ((row * 6.0f) + 5.0f, 60));
 		if (room || t1)
 		{
-			// break;
 			break;
 		}
 		// row = VR_INFECT_ROWS[row].fallback;
 		row = F (g::VR_INFECT_ROWS_ + game::arrayIndex ((row * 6.0f) + 5.0f, 60));
 	}
-	// }
 	// infectdog ghost guard: a second blast can kill the body inside the rise window (after
 	// VR_Infect_Become, before the arming below). Its death already ran there (dog_die ->
 	// ThrowHead: a head gib -- intangible, invincible, classname/th_run/FL_MONSTER left intact).
@@ -886,28 +666,19 @@ void MG3_Infected_Turn (Ent attacker)
 	{
 		return;
 	}
-	// if(!room)
 	if (!QI (room))
 	{
-		// self.health = -100;
 		game::self ().set (&qfields::health, -100.0f);
-		// Killed(self, attacker);
 		qc::Killed (G->self, attacker);
-		// return;
 		return;
 	}
-	// if(row == MG3_INFECTED_FIEND)
 	if (row == qk::MG3_INFECTED_FIEND)
 	{
-		// demon1_pain1();
 		game::playFrame (game::Fn (fnum::demon1_pain1));
-		// else if(row == MG3_INFECTED_ZOMBIE)
 	}
 	else if (row == qk::MG3_INFECTED_ZOMBIE)
 	{
-		// zombie_paina1();
 		game::playFrame (game::Fn (fnum::zombie_paina1));
-		// else
 		// if(VR_INFECT_ROWS[row].rise != "") { sound(self, CHAN_VOICE, VR_INFECT_ROWS[row].rise, 1, ATTN_NORM); }
 	}
 	else
@@ -920,12 +691,9 @@ void MG3_Infected_Turn (Ent attacker)
 			           1.0f,
 			           qk::ATTN_NORM);
 		}
-		// self.th_run();
 		QCALLD (E (G->self)->th_run);
-		// dprint(sprintf("infect: rose as %s (row %g of %g)\n", self.classname, row, kind));
 	}
 	bi::dprint (bi::sprintf (qstr::infect_rose_as_s_row_g, E (G->self)->classname.bits (), row, kind));
-	// };
 }
 
 // vr_mg3_infected.qc:492
@@ -933,9 +701,7 @@ void MG3_Infected_Mark ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Infected_Mark);
-	// VR_Infect_Precache(self.vr_mg3_infected);
 	qc::VR_Infect_Precache (E (G->self)->vr_mg3_infected);
-	// };
 }
 
 /*QUAKED monster_army_infected (1 0 0) (-16 -16 -24) (16 16 40) Ambush
@@ -947,15 +713,10 @@ void monster_army_infected ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_army_infected);
-	// self.vr_mg3_infected = MG3_INFECTED_ZOMBIE;
 	game::self ().set (&qfields::vr_mg3_infected, qk::MG3_INFECTED_ZOMBIE);
-	// MG3_Infected_Mark();
 	qc::MG3_Infected_Mark ();
-	// self.classname = "monster_army";
 	game::self ().set (&qfields::classname, qstr::monster_army);
-	// monster_army();
 	qc::monster_army ();
-	// };
 }
 
 /*QUAKED monster_knight_infected (1 0 0) (-16 -16 -24) (16 16 40) Ambush
@@ -967,15 +728,10 @@ void monster_knight_infected ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_knight_infected);
-	// self.vr_mg3_infected = MG3_INFECTED_ZOMBIE;
 	game::self ().set (&qfields::vr_mg3_infected, qk::MG3_INFECTED_ZOMBIE);
-	// MG3_Infected_Mark();
 	qc::MG3_Infected_Mark ();
-	// self.classname = "monster_knight";
 	game::self ().set (&qfields::classname, qstr::monster_knight);
-	// monster_knight();
 	qc::monster_knight ();
-	// };
 }
 
 /*QUAKED monster_enforcer_infected (1 0 0) (-16 -16 -24) (16 16 40) Ambush
@@ -987,15 +743,10 @@ void monster_enforcer_infected ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_enforcer_infected);
-	// self.vr_mg3_infected = MG3_INFECTED_FIEND;
 	game::self ().set (&qfields::vr_mg3_infected, qk::MG3_INFECTED_FIEND);
-	// MG3_Infected_Mark();
 	qc::MG3_Infected_Mark ();
-	// self.classname = "monster_enforcer";
 	game::self ().set (&qfields::classname, qstr::monster_enforcer);
-	// monster_enforcer();
 	qc::monster_enforcer ();
-	// };
 }
 
 // vr_mg3_infected.qc:535
@@ -1003,15 +754,10 @@ void MG3_HKnight_Resurrect ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_HKnight_Resurrect);
-	// self.th_pain = hknight_pain;
 	game::self ().set (&qfields::th_pain, game::Fn (fnum::hknight_pain));
-	// self.th_run = hknight_run1;
 	game::self ().set (&qfields::th_run, game::Fn (fnum::hknight_run1));
-	// self.th_stand = hknight_stand1;
 	game::self ().set (&qfields::th_stand, game::Fn (fnum::hknight_stand1));
-	// ai_stand();
 	qc::ai_stand ();
-	// };
 }
 
 // vr_mg3_infected.qc:544
@@ -1019,19 +765,13 @@ float MG3_HKnight_TestRise (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_HKnight_TestRise);
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// if(!walkmove(0, 0))
 	if (!QI (bi::walkmove (0.0f, 0.0f)))
 	{
-		// self.solid = SOLID_NOT;
 		self.set (&qfields::solid, qk::SOLID_NOT);
-		// return FALSE;
 		return 0.0f;
 	}
-	// sound(self, CHAN_VOICE, MG3_Infected_RiseSound(), 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qc::MG3_Infected_RiseSound (), 1.0f, qk::ATTN_NORM);
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -1051,13 +791,9 @@ void MG3_HKnight_Lie (Ent self)
 		ternary = 53.0f;
 	}
 	self.set (&qfields::frame, ternary);
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.think = MG3_HKnight_Lie;
 	self.set (&qfields::think, game::Fn (fnum::MG3_HKnight_Lie));
-	// self.nextthink = time + 9999;
 	self.set (&qfields::nextthink, G->time + 9999.0f);
-	// };
 }
 
 // vr_mg3_infected.qc:567
@@ -1065,78 +801,56 @@ void MG3_HKnight_RiseStep ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_HKnight_RiseStep);
-	// float first = (self.spawnflags & MG3_CORPSE_B) ? MG3_HKNIGHT_DEATHB1 : MG3_HKNIGHT_DEATH1;
 	float first = (float)((int)E (G->self)->spawnflags & (int)qk::MG3_CORPSE_B) != 0.0f
 	                  ? qk::MG3_HKNIGHT_DEATHB1
 	                  : qk::MG3_HKNIGHT_DEATH1;
-	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.think = MG3_HKnight_RiseStep;
 	game::self ().set (&qfields::think, game::Fn (fnum::MG3_HKnight_RiseStep));
-	// if(self.frame > first)
 	if (E (G->self)->frame > first)
 	{
-		// self.frame = self.frame - 1;
 		game::self ().set (&qfields::frame, E (G->self)->frame - 1.0f);
-		// if(!(self.spawnflags & MG3_CORPSE_B))
 		if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::MG3_CORPSE_B)))
 		{
-			// float d = self.frame - MG3_HKNIGHT_DEATH1 + 1;
 			float d = (E (G->self)->frame - qk::MG3_HKNIGHT_DEATH1) + 1.0f;
-			// if(d == 9) { ai_forward(-11); }
 			if (d == 9.0f)
 			{
 				qc::ai_forward (game::self (), -11.0f);
-				// return;
 				return;
 			}
-			// else if(d == 8) { ai_forward(-10); }
 			if (d == 8.0f)
 			{
 				qc::ai_forward (game::self (), -10.0f);
-				// return;
 				return;
 			}
-			// else if(d == 3) { ai_forward(-7); }
 			if (d == 3.0f)
 			{
 				qc::ai_forward (game::self (), -7.0f);
-				// return;
 				return;
 			}
-			// else if(d == 2) { ai_forward(-8); }
 			if (d == 2.0f)
 			{
 				qc::ai_forward (game::self (), -8.0f);
 			}
-			// return;
 		}
 		return;
 	}
-	// if(self.frame == first)
 	if (E (G->self)->frame == first)
 	{
-		// self.frame = 0; // $stand1
+		// $stand1
 		game::self ().set (&qfields::frame, 0.0f);
-		// return;
 		return;
 	}
-	// self.frame = 1; // $stand2
+	// $stand2
 	game::self ().set (&qfields::frame, 1.0f);
-	// if(!(self.spawnflags & MG3_CORPSE_B))
 	if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::MG3_CORPSE_B)))
 	{
-		// ai_forward(-10);
 		qc::ai_forward (game::self (), -10.0f);
 	}
 	// self.spawnflags = self.spawnflags - (self.spawnflags & (MG3_CORPSE_A | MG3_CORPSE_B));
 	game::self ().set (&qfields::spawnflags,
 	                   E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)8454144.0f));
-	// self.think = hknight_run1;
 	game::self ().set (&qfields::think, game::Fn (fnum::hknight_run1));
-	// MG3_HKnight_Resurrect();
 	qc::MG3_HKnight_Resurrect ();
-	// };
 }
 
 // vr_mg3_infected.qc:601
@@ -1144,25 +858,17 @@ void MG3_HKnight_Rise ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_HKnight_Rise);
-	// if(!MG3_HKnight_TestRise())
 	if (!QI (qc::MG3_HKnight_TestRise (game::self ())))
 	{
-		// self.think = MG3_HKnight_Rise;
 		game::self ().set (&qfields::think, game::Fn (fnum::MG3_HKnight_Rise));
-		// self.nextthink = time + 5;
 		game::self ().set (&qfields::nextthink, G->time + 5.0f);
-		// return;
 		return;
 	}
-	// self.th_run = MG3_HKnight_RiseStep; // (rising: woken again or hurt, it goes on rising: HuntTarget thinks th_run)
+	// (rising: woken again or hurt, it goes on rising: HuntTarget thinks th_run)
 	game::self ().set (&qfields::th_run, game::Fn (fnum::MG3_HKnight_RiseStep));
-	// self.th_stand = MG3_HKnight_RiseStep;
 	game::self ().set (&qfields::th_stand, game::Fn (fnum::MG3_HKnight_RiseStep));
-	// self.pain_finished = time + 1.5;
 	game::self ().set (&qfields::pain_finished, G->time + 1.5f);
-	// MG3_HKnight_RiseStep();
 	qc::MG3_HKnight_RiseStep ();
-	// };
 }
 
 /*QUAKED monster_hell_knight_infected (1 0 0) (-16 -16 -24) (16 16 40) Ambush
@@ -1175,33 +881,22 @@ void monster_hell_knight_infected ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_hell_knight_infected);
-	// self.vr_mg3_infected = MG3_INFECTED_FIEND;
 	game::self ().set (&qfields::vr_mg3_infected, qk::MG3_INFECTED_FIEND);
-	// MG3_Infected_Mark();
 	qc::MG3_Infected_Mark ();
-	// self.classname = "monster_hell_knight";
 	game::self ().set (&qfields::classname, qstr::monster_hell_knight);
 	// float corpse = self.spawnflags & (MG3_CORPSE_A | MG3_CORPSE_B);
 	float corpse = (float)((int)E (G->self)->spawnflags & (int)8454144.0f);
-	// monster_hell_knight();
 	qc::monster_hell_knight ();
-	// if(!self.model || !corpse)
 	if (QCPP_SNOT (E (G->self)->model) || (!corpse))
 	{
-		// return; // (removed, or an ordinary one)
+		// (removed, or an ordinary one)
 		return;
 	}
-	// precache_sound(MG3_Infected_RiseSound());
 	bi::precache_sound (Str (QI (qc::MG3_Infected_RiseSound ().bits ())));
-	// self.th_stand = MG3_HKnight_Lie;
 	game::self ().set (&qfields::th_stand, game::Fn (fnum::MG3_HKnight_Lie));
-	// self.th_run = MG3_HKnight_Rise;
 	game::self ().set (&qfields::th_run, game::Fn (fnum::MG3_HKnight_Rise));
-	// self.th_walk = MG3_HKnight_Lie;
 	game::self ().set (&qfields::th_walk, game::Fn (fnum::MG3_HKnight_Lie));
-	// self.th_pain = SUB_NullPain;
 	game::self ().set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
-	// };
 }
 } // namespace qc
 

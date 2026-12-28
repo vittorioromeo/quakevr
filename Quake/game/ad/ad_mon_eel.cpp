@@ -90,46 +90,35 @@ void ad_eel_swim ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_swim);
-	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
-	// self.skin = 0;  // Reset skin if come from combat
+	// Reset skin if come from combat
 	game::self ().set (&qfields::skin, 0.0f);
-	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
-	// if (self.ad_walkframe == 1) ad_monster_idle_sound();
 	if (E (G->self)->ad_walkframe == 1.0f)
 	{
 		qc::ad_monster_idle_sound (game::self ());
 	}
-	// self.ad_walkframe = self.ad_walkframe + 1;
 	game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 1.0f);
-	// if (self.ad_walkframe > 5) self.ad_walkframe = 0;
 	if (E (G->self)->ad_walkframe > 5.0f)
 	{
 		game::self ().set (&qfields::ad_walkframe, 0.0f);
 	}
 	// self.frame = $eswim1 + self.ad_walkframe;
 	game::self ().set (&qfields::frame, E (G->self)->ad_walkframe);
-	// if (self.state == ad_EEL_STAND) ad_ai_stand();
 	if (E (G->self)->state == qk::ad_EEL_STAND)
 	{
 		qc::ad_ai_stand ();
-		// };
 		return;
 	}
-	// else if (self.state == ad_EEL_WALK) ad_ai_walk(6);
 	if (E (G->self)->state == qk::ad_EEL_WALK)
 	{
 		qc::ad_ai_walk (6.0f);
-		// };
 		return;
 	}
-	// else ad_ai_run(10);
 	qc::ad_ai_run (10.0f);
-	// };
 }
 
 // ad/ad_mon_eel.qc:37
@@ -137,7 +126,6 @@ static void ad_eel_stand_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_eel_stand = [ $eswim1, ad_eel_swim ] {
-	// self.ad_walkframe = 0; self.state = ad_EEL_STAND; ad_eel_swim();};
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::state, qk::ad_EEL_STAND);
 	qc::ad_eel_swim ();
@@ -148,7 +136,6 @@ static void ad_eel_walk_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_eel_walk = [ $eswim1, ad_eel_swim ] {
-	// self.ad_walkframe = 0; self.state = ad_EEL_WALK; ad_eel_swim();};
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::state, qk::ad_EEL_WALK);
 	qc::ad_eel_swim ();
@@ -159,7 +146,6 @@ static void ad_eel_run_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_eel_run = [ $eswim1, ad_eel_swim ] {
-	// self.ad_walkframe = 0; self.state = ad_EEL_RUN; ad_eel_swim();};
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	game::self ().set (&qfields::state, qk::ad_EEL_RUN);
 	qc::ad_eel_swim ();
@@ -170,30 +156,22 @@ void ad_eel_plasma (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_plasma);
-	// if (VR_AimCone_Wait(ad_eel_plasma, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
+	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_eel_plasma), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
-	// if (ad_visblocked_wide(self.enemy, self.ad_attack_offset, '0 0 0')) return;
 	if (qc::ad_visblocked_wide (self, self->enemy, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f)) != 0.0f)
 	{
 		return;
 	}
-	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// self.ad_attack_speed = ad_SPEED_EELBOLT + (ad_skill * ad_SPEED_EELSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_EELBOLT + (G->ad_skill * qk::ad_SPEED_EELSKILL));
-	// makevectors (self.angles);
 	bi::makevectors (self->angles);
-	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
-	// ad_dir = normalize(self.enemy.origin - self.origin);
 	glm::vec3 ad_dir = qbi::normalize (E (self->enemy)->origin - self->origin);
-	// ad_launch_plasma(ad_org, ad_dir, ad_CT_MONEEL, self.ad_attack_speed);
 	qc::ad_launch_plasma (self, ad_org, ad_dir, qk::ad_CT_MONEEL, self->ad_attack_speed);
-	// };
 }
 
 // ad/ad_mon_eel.qc:67
@@ -203,7 +181,6 @@ static void ad_eel_attack1_act (Ent self)
 	// void() ad_eel_attack1 = [ $eswim1, ad_eel_attack2 ] {self.skin = 1;ad_ai_face();
 	self.set (&qfields::skin, 1.0f);
 	qc::ad_ai_face (self);
-	// sound (self, ad_CHAN_VOICE, "eel/attack1.wav", 1, ad_ATTN_NORM);};
 	qc::sound (self, qk::CHAN_VOICE, qstr::eel_attack1_wav, 1.0f, qk::ATTN_NORM);
 }
 
@@ -214,7 +191,6 @@ static void ad_eel_attack2_act (Ent self)
 	// void() ad_eel_attack2 = [ $eswim2, ad_eel_attack3 ] {self.skin = 2;ad_ai_face();
 	self.set (&qfields::skin, 2.0f);
 	qc::ad_ai_face (self);
-	// self.effects = self.effects | ad_EF_MUZZLEFLASH;};
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 }
 
@@ -225,7 +201,6 @@ static void ad_eel_attack4_act (Ent self)
 	// void() ad_eel_attack4 = [ $eswim4, ad_eel_attack5 ] {self.skin = 4;ad_ai_face();
 	self.set (&qfields::skin, 4.0f);
 	qc::ad_ai_face (self);
-	// self.effects = self.effects | ad_EF_MUZZLEFLASH;};
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 }
 
@@ -234,21 +209,15 @@ void ad_eel_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_pain);
-	// self.skin = 0;
 	self.set (&qfields::skin, 0.0f);
-	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
-	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
-		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
-		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) ad_eel_pain1();
 		if ((self->ad_pain_check == 1.0f) || (self->ad_pain_check == 2.0f))
 		{
 			game::playFrame (game::Fn (fnum::ad_eel_pain1));
 		}
-		// };
 	}
 }
 
@@ -257,13 +226,9 @@ static void ad_eel_die4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_eel_die4 = [ $edeath4, ad_eel_die5 ] {
-	// self.movetype = ad_MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
-	// self.velocity_z = 10 + random()*10;
 	QSETF (self, fld::velocity_z, 564826, 10.0f + (qbi::random () * 10.0f));
-	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	// };
 }
 
 // ad/ad_mon_eel.qc:135
@@ -271,34 +236,22 @@ void ad_eel_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_eel_die);
-	// self.skin = 0;
 	game::self ().set (&qfields::skin, 0.0f);
-	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
-	// if (!self.ad_gibbed) {
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		// if (pointcontents(self.origin) == ad_CONTENT_WATER) self.gravity = 0.25;
 		if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_WATER)
 		{
 			game::self ().set (&qfields::gravity, 0.25f);
 		}
-		// sound (self, ad_CHAN_BODY, "eel/death1.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_BODY, qstr::eel_death1_wav, 1.0f, qk::ATTN_NORM);
-		// self.ad_bbmins = '-12 -12 -1';
 		game::self ().set (&qfields::ad_bbmins, glm::vec3 (-12.0f, -12.0f, -1.0f));
-		// self.ad_bbmaxs = '12 12 12';
 		game::self ().set (&qfields::ad_bbmaxs, glm::vec3 (12.0f, 12.0f, 12.0f));
-		// setsize(self, self.ad_bbmins, self.ad_bbmaxs);
 		bi::setsize (G->self, E (G->self)->ad_bbmins, E (G->self)->ad_bbmaxs);
-		// self.max_health = ad_MON_GIBFOUNTAIN;
 		game::self ().set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);
-		// self.ad_gib_ofs = '0 0 32';
 		game::self ().set (&qfields::ad_gib_ofs, glm::vec3 (0.0f, 0.0f, 32.0f));
-		// ad_eel_die1 ();
 		game::playFrame (game::Fn (fnum::ad_eel_die1));
 	}
-	// };
 }
 
 // ad/ad_mon_eel.qc:167
@@ -307,109 +260,74 @@ void ad_monster_eel ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_eel);
 	const Ent self = game::self ();
-	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
-	// self.mdl = "progs/mon_eel.mdl";
 	self.set (&qfields::mdl, qstr::progs_mon_eel_mdl);
-	// self.ad_headmdl = "progs/h_eel.mdl";
 	self.set (&qfields::ad_headmdl, qstr::progs_h_eel_mdl);
-	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
-	// precache_model (self.ad_headmdl);
 	bi::precache_model (self->ad_headmdl);
-	// precache_model (ad_MODEL_PROJ_PLASMA);  // Plasma spike/bolt
+	// Plasma spike/bolt
 	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
-	// self.ad_idle_sound = "eel/idle1.wav";
 	self.set (&qfields::ad_idle_sound, qstr::eel_idle1_wav);
-	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
-	// precache_sound ("eel/attack1.wav");
 	bi::precache_sound (qstr::eel_attack1_wav);
-	// precache_sound ("eel/death1.wav");
 	bi::precache_sound (qstr::eel_death1_wav);
-	// self.ad_pain_sound = "eel/pain1.wav";
 	self.set (&qfields::ad_pain_sound, qstr::eel_pain1_wav);
-	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
-	// self.ad_sight_sound = "eel/sight1.wav";
 	self.set (&qfields::ad_sight_sound, qstr::eel_sight1_wav);
-	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
-	// if (self.ad_poisonous) {
 	if (self->ad_poisonous != 0.0f)
 	{
-		// ad_precache_poisongibs();   // precache gibs
+		// precache gibs
 		qc::ad_precache_poisongibs ();
-		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
+		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		// precache_model (ad_MODEL_PROJ_PLASMAGRN);
 		bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMAGRN));
 	}
-	// self.solid = ad_SOLID_NOT;    // No interaction with world
+	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
+	// Static item, no movement
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_EEL;
 	if (self->ad_bboxtype < 1.0f)
 	{
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_EEL);
 	}
-	// if (self.health < 1) self.health = 35;
 	if (self->health < 1.0f)
 	{
 		self.set (&qfields::health, 35.0f);
 	}
-	// self.ad_gibhealth = -25;
 	self.set (&qfields::ad_gibhealth, -25.0f);
-	// self.ad_gibbed = ad_FALSE;
 	self.set (&qfields::ad_gibbed, 0.0f);
-	// self.ad_pain_flinch = 10;   // Easy response to pain
+	// Easy response to pain
 	self.set (&qfields::ad_pain_flinch, 10.0f);
-	// self.ad_steptype = ad_FS_FLYING;  // It has no sea legs!
+	// It has no sea legs!
 	self.set (&qfields::ad_steptype, qk::ad_FS_FLYING);
-	// self.ad_blockudeath = ad_TRUE;  // No humanoid death sound
+	// No humanoid death sound
 	self.set (&qfields::ad_blockudeath, 1.0f);
-	// self.ad_attack_offset = '20 0 -2'; // Plasma start location
+	// Plasma start location
 	self.set (&qfields::ad_attack_offset, glm::vec3 (20.0f, 0.0f, -2.0f));
-	// self.ad_deathstring = " was electrified by an Eel\n";
 	self.set (&qfields::ad_deathstring, qstr::was_electrified_by_an_eel_nl);
-	// if (self.spawnflags & ad_MON_LIQUIDBLOCK) self.ad_liquidblock = ad_TRUE;
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_LIQUIDBLOCK) != 0.0f)
 	{
 		self.set (&qfields::ad_liquidblock, 1.0f);
 	}
-	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
-	// self.ad_resist_rockets = self.ad_resist_cells = 0;
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
-	// self.ad_th_checkattack = ad_EelCheckAttack;
 	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_EelCheckAttack));
-	// self.ad_th_stand = ad_eel_stand;
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_eel_stand));
-	// self.ad_th_walk = ad_eel_walk;
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_eel_walk));
-	// self.ad_th_run = ad_eel_run;
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_eel_run));
-	// self.ad_th_pain = ad_eel_pain;
 	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_eel_pain));
-	// self.ad_th_die = ad_eel_die;
 	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_eel_die));
-	// self.ad_th_missile = ad_eel_attack1;
 	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_eel_attack1));
-	// self.ad_classtype = ad_CT_MONEEL;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONEEL);
-	// self.ad_classgroup = ad_CG_FISH;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_FISH);
-	// self.ad_classmove = ad_MON_MOVESWIM;
 	self.set (&qfields::ad_classmove, qk::ad_MON_MOVESWIM);
-	// ad_monster_start();
 	qc::ad_monster_start ();
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

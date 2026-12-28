@@ -34,13 +34,9 @@ void VR_HostErrorTest_Raise ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HostErrorTest_Raise);
-	// entity e = world;
 	int e = G->world.ofs ();
-	// dprint("vr_hosterror_test: QuakeC writes a field of the world: a QuakeC error\n");
 	bi::dprint (qstr::vr_hosterror_test_quakec_writes_a);
-	// e.frags = e.frags + 1;
 	Ent (e).set (&qfields::frags, E (e)->frags + 1.0f);
-	// };
 }
 } // namespace qc
 

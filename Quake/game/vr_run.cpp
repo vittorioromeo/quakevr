@@ -62,21 +62,18 @@ namespace qc
 void VR_Run_NewParms ()
 {
 	const FnFrame frame (fnum::VR_Run_NewParms);
-	// if(VR_GameUtil_InTutorialMap()) return; // (the tutorial's own loadout)
+	// (the tutorial's own loadout)
 	if (qc::VR_GameUtil_InTutorialMap () != 0.0f)
 	{
 		return;
 	}
-	// VR_RunStartWeapon_NewParms();
 	qc::VR_RunStartWeapon_NewParms (game::self ());
-	// };
 }
 
 // vr_run.qc:23
 float VR_Run_Damage (Ent targ, Ent, float damage)
 {
 	const FnFrame frame (fnum::VR_Run_Damage);
-	// return VR_RunGlassCannon_Damage(targ, damage);
 	return qc::VR_RunGlassCannon_Damage (targ, damage);
 }
 
@@ -84,7 +81,6 @@ float VR_Run_Damage (Ent targ, Ent, float damage)
 float VR_Run_RefusesPickup (float wid)
 {
 	const FnFrame frame (fnum::VR_Run_RefusesPickup);
-	// return VR_RunMeleeOnly_Refuses(wid);
 	return qc::VR_RunMeleeOnly_Refuses (wid);
 }
 
@@ -92,7 +88,6 @@ float VR_Run_RefusesPickup (float wid)
 float VR_Run_RefusesFire (float wid)
 {
 	const FnFrame frame (fnum::VR_Run_RefusesFire);
-	// return VR_RunMeleeOnly_Refuses(wid);
 	return qc::VR_RunMeleeOnly_Refuses (wid);
 }
 
@@ -100,7 +95,6 @@ float VR_Run_RefusesFire (float wid)
 float VR_Run_RefusesEnt (Ent e)
 {
 	const FnFrame frame (fnum::VR_Run_RefusesEnt);
-	// return VR_RunMeleeOnly_RefusesEnt(e);
 	return qc::VR_RunMeleeOnly_RefusesEnt (e);
 }
 
@@ -109,25 +103,20 @@ void VR_Run_ItemSpawned (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_ItemSpawned);
-	// VR_RunPickups_ItemSpawned();
 	qc::VR_RunPickups_ItemSpawned (self);
-	// };
 }
 
 // vr_run.qc:52
 void VR_Run_MapSpawned (float held)
 {
 	const FnFrame frame (fnum::VR_Run_MapSpawned);
-	// VR_RunPickups_MapSpawned(held);
 	qc::VR_RunPickups_MapSpawned (held);
-	// };
 }
 
 // vr_run.qc:59
 float VR_Run_ForcesElite (Ent e)
 {
 	const FnFrame frame (fnum::VR_Run_ForcesElite);
-	// return VR_RunAllElites_Forces(e);
 	return qc::VR_RunAllElites_Forces (e);
 }
 
@@ -136,7 +125,6 @@ float VR_Run_Respawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_Respawn);
-	// return VR_RunIronman_Respawn();
 	return qc::VR_RunIronman_Respawn ();
 }
 
@@ -145,21 +133,15 @@ float VR_Run_MonsterSpawning (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_MonsterSpawning);
-	// if(VR_GameUtil_InTutorialMap()) return 0;
 	if (qc::VR_GameUtil_InTutorialMap () != 0.0f)
 	{
 		return 0.0f;
 	}
-	// self.vr_run_mapclass = self.classname;
 	self.set (&qfields::vr_run_mapclass, self->classname);
-	// VR_RunEnemyRandom_Swap();
 	qc::VR_RunEnemyRandom_Swap (self);
 	qc::VR_RunPromote_Roll (self); // (runpreset2: Promote Humanoids, of the swapped kind)
-	// self.vr_run_kind = self.classname;
 	self.set (&qfields::vr_run_kind, self->classname);
-	// self.vr_run_kindflags = self.spawnflags;
 	self.set (&qfields::vr_run_kindflags, self->spawnflags);
-	// return VR_RunEnemyCount_Copies();
 	return qc::VR_RunEnemyCount_Copies (self);
 }
 
@@ -168,25 +150,20 @@ float VR_Run_MonsterCopy (Ent self, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_MonsterCopy);
-	// entity orig = other;
 	int orig = G->other.ofs ();
-	// if(orig.vr_run_kind == "") return FALSE; // (gone: its edict another's now)
+	// (gone: its edict another's now)
 	if (QCPP_SEQ (E (orig)->vr_run_kind, qstr::empty))
 	{
 		return 0.0f;
 	}
-	// self.vr_run_mapclass = self.classname;
 	self.set (&qfields::vr_run_mapclass, self->classname);
-	// if(self.classname != orig.vr_run_kind)
 	if (QI (QCPP_SNE (self->classname, E (orig)->vr_run_kind)))
 	{
-		// VR_RunEnemyRandom_Become(orig.vr_run_kind, orig.vr_run_kindflags); // (its monster's swap, on the same keys)
+		// (its monster's swap, on the same keys)
 		qc::VR_RunEnemyRandom_Become (self, E (orig)->vr_run_kind, E (orig)->vr_run_kindflags);
 	}
 	self.set (&qfields::vr_run_promo, E (orig)->vr_run_promo); // (a promoted monster's copies keep its old kind's gun)
-	// self.vr_run_kind = self.classname;
 	self.set (&qfields::vr_run_kind, self->classname);
-	// return VR_RunEnemyCount_Place(k, orig);
 	return qc::VR_RunEnemyCount_Place (self, k, Ent (orig));
 }
 
@@ -194,9 +171,7 @@ float VR_Run_MonsterCopy (Ent self, float k)
 float VR_Run_EnemiesCheck (float count, float random)
 {
 	const FnFrame frame (fnum::VR_Run_EnemiesCheck);
-	// float ok = VR_RunEnemyRandom_Check(random);
 	float ok = qc::VR_RunEnemyRandom_Check (random);
-	// return VR_RunEnemyCount_Check(count) && ok;
 	return qc::VR_RunEnemyCount_Check (count) && ok;
 }
 
@@ -214,34 +189,25 @@ float VR_Run_HubAsks (Ent trig)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_HubAsks);
-	// if(mapname != "vrstart" || trig.map != "start" || deathmatch || coop) return FALSE;
 	if (((QCPP_SNE (G->mapname, qstr::vrstart) || QCPP_SNE (E (trig)->map, qstr::start)) || G->deathmatch) || G->coop)
 	{
 		return 0.0f;
 	}
-	// if(cvar_hget(cvarh_vr_run_hubgo))
 	if (qbi::cvar_hget (G->cvarh_vr_run_hubgo) != 0.0f)
 	{
-		// cvar_set("vr_run_hubgo", "0");
 		bi::cvar_set (qstr::vr_run_hubgo, qstr::n0);
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(!cvar_hget(cvarh_vr_runsetup_ask)) return FALSE;
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_runsetup_ask)))
 	{
 		return 0.0f;
 	}
-	// float inside = ((time - vr_run_hub_touched) < 0.5);
 	float inside = (G->time - G->vr_run_hub_touched) < 0.5f;
-	// vr_run_hub_touched = time;
 	G->vr_run_hub_touched = G->time;
-	// if(!inside) localcmd("vr_runsetup hub\n");
 	if (!QI (inside))
 	{
 		bi::localcmd (qstr::vr_runsetup_hub_nl);
 	}
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -251,86 +217,61 @@ float VR_Run_TestCheck (float w, float g_, float m)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Run_TestCheck);
 	float t1;
-	// entity p = VR_Player();
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// if(!p) { dprint("vr_run_check: no player\n"); return FALSE; }
 	if (!p)
 	{
 		bi::dprint (qstr::vr_run_check_no_player_nl);
 		return 0.0f;
 	}
-	// float ok = TRUE;
 	float ok = 1.0f;
-	// float sg = floor(w / 10);
 	float sg = qbi::floor (w / 10.0f);
-	// float sm = w - sg * 10;
 	float sm = w - (sg * 10.0f);
-	// float load = TRUE;
 	float load = 1.0f;
-	// float noShotgun = !(p.items & IT_SHOTGUN);
 	float noShotgun = !(float)((int)E (p)->items & (int)qk::IT_SHOTGUN);
-	// float noAxe = !(p.items & IT_AXE);
 	float noAxe = !(float)((int)E (p)->items & (int)qk::IT_AXE);
-	// float gunHolster = p.holsterweapon3;
 	float gunHolster = E (p)->holsterweapon3;
-	// float meleeHolster = p.holsterweapon2;
 	float meleeHolster = E (p)->holsterweapon2;
-	// if(sg == RUN_SG_SHOTGUN)
 	if (sg == qk::RUN_SG_SHOTGUN)
 	{
-		// load = ((!noShotgun) && (gunHolster == WID_SHOTGUN));
 		load = (!noShotgun) && (gunHolster == WID_SHOTGUN);
-		// else if(sg == RUN_SG_NAILPISTOL)
 	}
 	else if (sg == qk::RUN_SG_NAILPISTOL)
 	{
-		// load = (noShotgun && (gunHolster == WID_NAILPISTOL) && ((p.hipnotic_items & HIP_IT_NAILPISTOL) != 0));
 		load = noShotgun && (gunHolster == WID_NAILPISTOL) &&
 		       ((float)((int)E (p)->hipnotic_items & (int)qk::HIP_IT_NAILPISTOL) != 0.0f);
-		// if(p.holsterweaponinst3.wi_clip != VR_NailPistol_MagSize()) load = FALSE;
 		float t0 = E (E (p)->holsterweaponinst3)->wi_clip;
 		if (t0 != qc::VR_NailPistol_MagSize ())
 		{
 			load = 0.0f;
 		}
-		// if(p.ammo_nails < 50) load = FALSE;
 		if (E (p)->ammo_nails < 50.0f)
 		{
 			load = 0.0f;
 		}
-		// else if(sg == RUN_SG_REVOLVER)
 	}
 	else if (sg == qk::RUN_SG_REVOLVER)
 	{
-		// load = (noShotgun && (gunHolster == WID_REVOLVER) && ((p.hipnotic_items & HIP_IT_REVOLVER) != 0));
 		load = noShotgun && (gunHolster == WID_REVOLVER) &&
 		       ((float)((int)E (p)->hipnotic_items & (int)qk::HIP_IT_REVOLVER) != 0.0f);
-		// else
-		// load = (noShotgun && (gunHolster == WID_FIST));
 	}
 	else
 	{
 		load = noShotgun && (gunHolster == WID_FIST);
-		// if(sm == RUN_SM_AXE)
 	}
 	if (sm == qk::RUN_SM_AXE)
 	{
-		// if(noAxe || meleeHolster != WID_AXE) load = FALSE;
 		if (noAxe || (meleeHolster != WID_AXE))
 		{
 			load = 0.0f;
 		}
-		// else if(sm == RUN_SM_DAGGER)
 	}
 	else if (sm == qk::RUN_SM_DAGGER)
 	{
-		// if(!noAxe || meleeHolster != WID_SWORD || VR_ADMelee_Kind(p.holsterweaponflags2) != VR_SWORDKIND_DAGGER) load = FALSE;
 		t1 = meleeHolster != WID_SWORD;
 		if ((!noAxe) || t1 || (qc::VR_ADMelee_Kind (E (p)->holsterweaponflags2) != qk::VR_SWORDKIND_DAGGER))
 		{
 			load = 0.0f;
 		}
-		// else if(sm == RUN_SM_SPEAR)
 	}
 	else if (sm == qk::RUN_SM_SPEAR)
 	{
@@ -340,8 +281,6 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		{
 			load = 0.0f;
 		}
-		// else
-		// if(!noAxe || meleeHolster != WID_FIST) load = FALSE;
 	}
 	else if ((!noAxe) || (meleeHolster != WID_FIST))
 	{
@@ -354,16 +293,13 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		bi::bprint (
 		    bi::sprintf (qstr::vr_run_check_loadout_not_start, w, E (p)->items, E (p)->holsterweapon2, E (p)->holsterweapon3));
 	}
-	// if((VR_Run_Damage(p, world, 10) != (g ? 20 : 10)) || (VR_Run_Damage(world, p, 10) != 10))
 	t1 = qc::VR_Run_Damage (Ent (p), G->world, 10.0f);
 	float ternary = g_ != 0.0f ? 20.0f : 10.0f;
 	if (t1 != ternary || qc::VR_Run_Damage (G->world, Ent (p), 10.0f) != 10.0f)
 	{
-		// { ok = FALSE; bprint(sprintf("vr_run_check: a 10 hit does %g, glass cannon %g\n", VR_Run_Damage(p, world, 10), g)); }
 		ok = 0.0f;
 		bi::bprint (bi::sprintf (qstr::vr_run_check_a_10_hit, qc::VR_Run_Damage (Ent (p), G->world, 10.0f), g_));
 	}
-	// if((VR_Run_RefusesFire(WID_SHOTGUN) != m) || (VR_Run_RefusesPickup(WID_REVOLVER) != m) || VR_Run_RefusesFire(WID_AXE))
 	if ((qc::VR_Run_RefusesFire (WID_SHOTGUN) != m || qc::VR_Run_RefusesPickup (WID_REVOLVER) != m) ||
 	    qc::VR_Run_RefusesFire (WID_AXE))
 	{
@@ -371,7 +307,6 @@ float VR_Run_TestCheck (float w, float g_, float m)
 		ok = 0.0f;
 		bi::bprint (bi::sprintf (qstr::vr_run_check_guns_refused_g, qc::VR_Run_RefusesFire (4.0f), m));
 	}
-	// return ok;
 	return ok;
 }
 } // namespace qc

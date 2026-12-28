@@ -49,63 +49,41 @@ void particlefield_XZ (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_XZ);
-	// vector pos = '0 0 0';
 	glm::vec3 pos = glm::vec3 (0.0f, 0.0f, 0.0f);
-	// if((self.spawnflags & USE_COUNT) &&
 	float t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
 	float t9 = t0 != 0.0f;
 	if (QI (t9))
 	{
-		// (counter_GetCount(other) != self.cnt))
 		float t90 = qc::counter_GetCount (G->other);
 		t9 = t90 != self->cnt;
 	}
 	if (t0 && t9)
 	{
-		// return;
 		return;
 	}
-	// self.ltime = time + 0.25;
 	self.set (&qfields::ltime, G->time + 0.25f);
-	// if(self.noise != NULLSTR)
 	if (QI (QCPP_SNE (self->noise, I (616))))
 	{
-		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
-	// if(!checkclient())
 	if (!QI (bi::checkclient ().bits ()))
 	{
-		// return;
 		return;
 	}
-	// start = self.dest1 + self.origin;
 	glm::vec3 start = self->dest1 + self->origin;
-	// end   = self.dest2 + self.origin;
 	glm::vec3 end = self->dest2 + self->origin;
-	// pos_y = start_y;
 	pos.y = start.y;
-	// pos_z = start_z;
 	pos.z = start.z;
-	// while(pos_z <= end_z)
 	while (frame.turn () && (pos.z <= end.z))
 	{
-		// pos_x = start_x;
 		pos.x = start.x;
-		// while(pos_x <= end_x)
 		while (frame.turn () && (pos.x <= end.x))
 		{
-			// particle (pos, '0 0 0', self.color, self.count);
 			bi::particle (pos, glm::vec3 (0.0f, 0.0f, 0.0f), self->color, self->count);
-			// pos_x = pos_x + 16;
 			pos.x = pos.x + 16.0f;
 		}
-		// }
-		// pos_z = pos_z + 16;
 		pos.z = pos.z + 16.0f;
 	}
-	// }
-	// };
 }
 
 // hip_part.qc:52
@@ -113,63 +91,41 @@ void particlefield_YZ (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_YZ);
-	// vector pos = '0 0 0';
 	glm::vec3 pos = glm::vec3 (0.0f, 0.0f, 0.0f);
-	// if((self.spawnflags & USE_COUNT) &&
 	float t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
 	float t9 = t0 != 0.0f;
 	if (QI (t9))
 	{
-		// (counter_GetCount(other) != self.cnt))
 		float t90 = qc::counter_GetCount (G->other);
 		t9 = t90 != self->cnt;
 	}
 	if (t0 && t9)
 	{
-		// return;
 		return;
 	}
-	// self.ltime = time + 0.25;
 	self.set (&qfields::ltime, G->time + 0.25f);
-	// if(self.noise != NULLSTR)
 	if (QI (QCPP_SNE (self->noise, I (616))))
 	{
-		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
-	// if(!checkclient())
 	if (!QI (bi::checkclient ().bits ()))
 	{
-		// return;
 		return;
 	}
-	// start = self.dest1 + self.origin;
 	glm::vec3 start = self->dest1 + self->origin;
-	// end   = self.dest2 + self.origin;
 	glm::vec3 end = self->dest2 + self->origin;
-	// pos_x = start_x;
 	pos.x = start.x;
-	// pos_z = start_z;
 	pos.z = start.z;
-	// while(pos_z < end_z)
 	while (frame.turn () && (pos.z < end.z))
 	{
-		// pos_y = start_y;
 		pos.y = start.y;
-		// while(pos_y < end_y)
 		while (frame.turn () && (pos.y < end.y))
 		{
-			// particle (pos, '0 0 0', self.color, self.count);
 			bi::particle (pos, glm::vec3 (0.0f, 0.0f, 0.0f), self->color, self->count);
-			// pos_y = pos_y + 16;
 			pos.y = pos.y + 16.0f;
 		}
-		// }
-		// pos_z = pos_z + 16;
 		pos.z = pos.z + 16.0f;
 	}
-	// }
-	// };
 }
 
 // hip_part.qc:96
@@ -177,63 +133,41 @@ void particlefield_XY (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_XY);
-	// vector pos = '0 0 0';
 	glm::vec3 pos = glm::vec3 (0.0f, 0.0f, 0.0f);
-	// if((self.spawnflags & USE_COUNT) &&
 	float t0 = (float)((int)self->spawnflags & (int)qk::USE_COUNT);
 	float t9 = t0 != 0.0f;
 	if (QI (t9))
 	{
-		// (counter_GetCount(other) != self.cnt))
 		float t90 = qc::counter_GetCount (G->other);
 		t9 = t90 != self->cnt;
 	}
 	if (t0 && t9)
 	{
-		// return;
 		return;
 	}
-	// self.ltime = time + 0.25;
 	self.set (&qfields::ltime, G->time + 0.25f);
-	// if(self.noise != NULLSTR)
 	if (QI (QCPP_SNE (self->noise, I (616))))
 	{
-		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
-	// if(!checkclient())
 	if (!QI (bi::checkclient ().bits ()))
 	{
-		// return;
 		return;
 	}
-	// start = self.dest1 + self.origin;
 	glm::vec3 start = self->dest1 + self->origin;
-	// end   = self.dest2 + self.origin;
 	glm::vec3 end = self->dest2 + self->origin;
-	// pos_x = start_x;
 	pos.x = start.x;
-	// pos_z = start_z;
 	pos.z = start.z;
-	// while(pos_x < end_x)
 	while (frame.turn () && (pos.x < end.x))
 	{
-		// pos_y = start_y;
 		pos.y = start.y;
-		// while(pos_y < end_y)
 		while (frame.turn () && (pos.y < end.y))
 		{
-			// particle (pos, '0 0 0', self.color, self.count);
 			bi::particle (pos, glm::vec3 (0.0f, 0.0f, 0.0f), self->color, self->count);
-			// pos_y = pos_y + 16;
 			pos.y = pos.y + 16.0f;
 		}
-		// }
-		// pos_x = pos_x + 16;
 		pos.x = pos.x + 16.0f;
 	}
-	// }
-	// };
 }
 
 // hip_part.qc:137
@@ -241,29 +175,20 @@ void particlefield_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particlefield_touch);
-	// if(!self.dmg)
 	if (!QI (E (G->self)->dmg))
 	{
-		// return;
 		return;
 	}
-	// if(time > self.ltime)
 	if (G->time > E (G->self)->ltime)
 	{
-		// return;
 		return;
 	}
-	// if(time < self.attack_finished)
 	if (G->time < E (G->self)->attack_finished)
 	{
-		// return;
 		return;
 	}
-	// self.attack_finished = time + 0.5;
 	game::self ().set (&qfields::attack_finished, G->time + 0.5f);
-	// T_Damage(other, self, self, self.dmg);
 	qc::T_Damage (G->other, G->self, G->self, E (G->self)->dmg);
-	// };
 }
 
 /*QUAKED func_particlefield (0 .5 .8) ? USE_COUNT
@@ -285,88 +210,54 @@ void func_particlefield (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_particlefield);
-	// if(!self.color)
 	if (!QI (self->color))
 	{
-		// self.color = 192;
 		self.set (&qfields::color, 192.0f);
 	}
-	// if(self.count == 0)
 	if (self->count == 0.0f)
 	{
-		// self.count = 2;
 		self.set (&qfields::count, 2.0f);
 	}
-	// self.classname = "particlefield";
 	self.set (&qfields::classname, qstr::particlefield);
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
-	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
-	// self.origin = (self.mins + self.maxs) * 0.5;
 	self.set (&qfields::origin, (self->mins + self->maxs) * 0.5f);
-	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
-	// self.dest = self.maxs - self.mins - '16 16 16';
 	self.set (&qfields::dest, (self->maxs - self->mins) - glm::vec3 (16.0f, 16.0f, 16.0f));
-	// self.dest1 = self.mins + '8 8 8' - self.origin;
 	self.set (&qfields::dest1, (self->mins + glm::vec3 (8.0f, 8.0f, 8.0f)) - self->origin);
-	// self.dest2 = self.maxs + '7.9 7.9 7.9' - self.origin;
 	self.set (&qfields::dest2, (self->maxs + glm::vec3 (7.9000001f, 7.9000001f, 7.9000001f)) - self->origin);
-	// setsize(self, self.mins, self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
-	// self.touch = particlefield_touch;
 	self.set (&qfields::touch, game::Fn (fnum::particlefield_touch));
-	// if(self.dest_x > self.dest_z)
 	if (self->dest.x > self->dest.z)
 	{
-		// if(self.dest_y > self.dest_z)
 		if (self->dest.y > self->dest.z)
 		{
-			// self.use = particlefield_XY;
 			self.set (&qfields::use, game::Fn (fnum::particlefield_XY));
-			// self.dest1_z = (self.dest1_z + self.dest2_z) / 2;
 			QSETF (self, fld::dest1_z, 375060, (self->dest1.z + self->dest2.z) / 2.0f);
-			// else
-			// self.use = particlefield_XZ;
 		}
 		else
 		{
 			self.set (&qfields::use, game::Fn (fnum::particlefield_XZ));
-			// self.dest1_y = (self.dest1_y + self.dest2_y) / 2;
 			QSETF (self, fld::dest1_y, 375069, (self->dest1.y + self->dest2.y) / 2.0f);
-			// else
-			// if(self.dest_y > self.dest_x)
 		}
 	}
 	else if (self->dest.y > self->dest.x)
 	{
-		// self.use = particlefield_YZ;
 		self.set (&qfields::use, game::Fn (fnum::particlefield_YZ));
-		// self.dest1_x = (self.dest1_x + self.dest2_x) / 2;
 		QSETF (self, fld::dest1, 375082, (self->dest1.x + self->dest2.x) / 2.0f);
-		// else
-		// self.use = particlefield_XZ;
 	}
 	else
 	{
 		self.set (&qfields::use, game::Fn (fnum::particlefield_XZ));
-		// self.dest1_y = (self.dest1_y + self.dest2_y) / 2;
 		QSETF (self, fld::dest1_y, 375091, (self->dest1.y + self->dest2.y) / 2.0f);
-		// if(self.noise != NULLSTR)
 	}
 	if (QI (QCPP_SNE (self->noise, I (616))))
 	{
-		// precache_sound(self.noise);
 		bi::precache_sound (self->noise);
 	}
-	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
-	// };
 }
 
 // hip_part.qc:238
@@ -374,23 +265,16 @@ void blocker_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::blocker_touch);
-	// if(!self.dmg)
 	if (!QI (E (G->self)->dmg))
 	{
-		// return;
 		return;
 	}
-	// if(time < self.attack_finished)
 	if (G->time < E (G->self)->attack_finished)
 	{
-		// return;
 		return;
 	}
-	// self.attack_finished = time + 0.5;
 	game::self ().set (&qfields::attack_finished, G->time + 0.5f);
-	// T_Damage(other, self, self, self.dmg);
 	qc::T_Damage (G->other, G->self, G->self, E (G->self)->dmg);
-	// };
 }
 
 // hip_part.qc:249
@@ -398,25 +282,16 @@ void blocker_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::blocker_use);
-	// if(!self.state)
 	if (!QI (self->state))
 	{
-		// self.state = 1;
 		self.set (&qfields::state, 1.0f);
-		// setorigin(self, self.origin - '8000 8000 8000');
 		bi::setorigin (self, self->origin - glm::vec3 (8000.0f, 8000.0f, 8000.0f));
-		// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
-		// };
 		return;
 	}
-	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
-	// setorigin(self, self.origin + '8000 8000 8000');
 	bi::setorigin (self, self->origin + glm::vec3 (8000.0f, 8000.0f, 8000.0f));
-	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
-	// };
 }
 
 /*QUAKED func_togglewall (0 .5 .8) ? START_OFF
@@ -433,59 +308,36 @@ void func_togglewall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_togglewall);
-	// self.classname = "togglewall";
 	self.set (&qfields::classname, qstr::togglewall);
-	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
-	// self.mdl = self.model;
 	self.set (&qfields::mdl, self->model);
-	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
-	// setsize(self, self.mins, self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
-	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
-	// self.touch = blocker_touch;
 	self.set (&qfields::touch, game::Fn (fnum::blocker_touch));
-	// self.use = blocker_use;
 	self.set (&qfields::use, game::Fn (fnum::blocker_use));
-	// self.vr_monster_avoid = self.dmg > 0; // QVR: monsters keep off a hurting one (the engine's SV_movestep; defs.qc)
+	// QVR: monsters keep off a hurting one (the engine's SV_movestep; defs.qc)
 	self.set (&qfields::vr_monster_avoid, self->dmg > 0.0f);
-	// if(!self.noise)
 	if (QCPP_SNOT (self->noise))
 	{
-		// self.noise = ("misc/null.wav");
 		self.set (&qfields::noise, qstr::misc_null_wav);
 	}
-	// if(!self.noise1)
 	if (QCPP_SNOT (self->noise1))
 	{
-		// self.noise1 = ("misc/null.wav");
 		self.set (&qfields::noise1, qstr::misc_null_wav);
 	}
-	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);
-	// precache_sound(self.noise1);
 	bi::precache_sound (self->noise1);
-	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, qk::SOLID_BSP);
-	// self.model = string_null;
 	self.set (&qfields::model, G->string_null);
-	// if(self.spawnflags & START_OFF)
 	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
-		// self.state = 0;
 		self.set (&qfields::state, 0.0f);
-		// setorigin(self, self.origin + '8000 8000 8000');
 		bi::setorigin (self, self->origin + glm::vec3 (8000.0f, 8000.0f, 8000.0f));
-		// };
 		return;
 	}
-	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
-	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
-	// };
 }
 } // namespace qc
 

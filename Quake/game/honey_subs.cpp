@@ -39,36 +39,24 @@ void SUB_CalcMove_time (Ent self, glm::vec3 tdest, float traveltime, game::Fn fu
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_CalcMove_time);
-	// if(!traveltime)
 	if (!QI (traveltime))
 	{
-		// objerror("No time is defined!");
 		bi::objerror (qstr::no_time_is_defined);
 	}
-	// self.think1 = func;
 	self.set (&qfields::think1, func);
-	// self.finaldest = tdest;
 	self.set (&qfields::finaldest, tdest);
-	// self.think = SUB_CalcMoveDone;
 	self.set (&qfields::think, game::Fn (fnum::SUB_CalcMoveDone));
-	// if(tdest == self.origin)
 	if (qveq (tdest, self->origin))
 	{
-		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// self.nextthink = self.ltime + traveltime;
 		self.set (&qfields::nextthink, self->ltime + traveltime);
-		// return;
 		return;
 	}
-	// vdestdelta = tdest - self.origin;
 	glm::vec3 vdestdelta = tdest - self->origin;
-	// self.nextthink = self.ltime + traveltime;
 	self.set (&qfields::nextthink, self->ltime + traveltime);
-	// self.velocity = vdestdelta * (1/traveltime);    // qcc won't take vec/float
+	// qcc won't take vec/float
 	glm::vec3 v0 = vdestdelta * (1.0f / traveltime);
 	self.set (&qfields::velocity, v0);
-	// }
 }
 
 // honey_subs.qc:31
@@ -76,13 +64,8 @@ void SUB_Activate (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SUB_Activate);
-	// tmp = self;
-	// self = e;
 	const SelfScope selfScope (e);
-	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
-	// self = tmp;
-	// }
 }
 
 // honey_subs.qc:87
@@ -90,11 +73,8 @@ void DelayCenterprint_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DelayCenterprint_think);
-	// centerprint(self.enemy, self.message);
 	qc::centerprint (Ent (QI (self->enemy.bits ())), game::Str (QI (self->message.bits ())));
-	// sound(self.enemy, CHAN_VOICE, "misc/talk.wav", 1, ATTN_NORM);
 	qc::sound (Ent (QI (self->enemy.bits ())), qk::CHAN_VOICE, qstr::misc_talk_wav, 1.0f, qk::ATTN_NORM);
-	// }
 }
 
 } // namespace qc

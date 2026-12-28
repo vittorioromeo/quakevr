@@ -52,13 +52,9 @@ void SPAWNFLAG_TRIGGER_SPAWN_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SPAWNFLAG_TRIGGER_SPAWN_use);
-	// self.sounds = 0;
 	game::self ().set (&qfields::sounds, 0.0f);
-	// self.targetname = "";
 	game::self ().set (&qfields::targetname, qstr::empty);
-	// SUB_DoLater(self.think1, 0.1);
 	qc::SUB_DoLater (game::Fn (QI (E (G->self)->think1.bits ())), 0.100000001f);
-	// }
 }
 
 // honey_trigger.qc:9
@@ -66,11 +62,8 @@ void trigger_once_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_once_spawn);
-	// self.think1 = trigger_once;
 	self.set (&qfields::think1, game::Fn (fnum::trigger_once));
-	// self.use = SPAWNFLAG_TRIGGER_SPAWN_use;
 	self.set (&qfields::use, game::Fn (fnum::SPAWNFLAG_TRIGGER_SPAWN_use));
-	// }
 }
 
 // honey_trigger.qc:15
@@ -78,11 +71,8 @@ void trigger_multiple_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_multiple_spawn);
-	// self.think1 = trigger_multiple;
 	self.set (&qfields::think1, game::Fn (fnum::trigger_multiple));
-	// self.use = SPAWNFLAG_TRIGGER_SPAWN_use;
 	self.set (&qfields::use, game::Fn (fnum::SPAWNFLAG_TRIGGER_SPAWN_use));
-	// }
 }
 
 // honey_trigger.qc:21
@@ -90,11 +80,8 @@ void trigger_monsterjump_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_monsterjump_spawn);
-	// self.think1 = trigger_monsterjump;
 	self.set (&qfields::think1, game::Fn (fnum::trigger_monsterjump));
-	// self.use = SPAWNFLAG_TRIGGER_SPAWN_use;
 	self.set (&qfields::use, game::Fn (fnum::SPAWNFLAG_TRIGGER_SPAWN_use));
-	// }
 }
 
 // honey_trigger.qc:27
@@ -103,19 +90,13 @@ void relay_many_think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::relay_many_think);
 	const Ent self = game::self ();
-	// activator = self.enemy;
 	G->activator = self->enemy;
-	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
-	// self.cnt = self.cnt - 1;
 	self.set (&qfields::cnt, self->cnt - 1.0f);
-	// if(self.cnt > 0)
 	if (self->cnt > 0.0f)
 	{
-		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
 	}
-	// }
 }
 
 // honey_trigger.qc:38
@@ -124,18 +105,13 @@ void relay_many_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::relay_many_use);
 	const Ent self = game::self ();
-	// if(self.cnt > 0) return;
 	if (self->cnt > 0.0f)
 	{
 		return;
 	}
-	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
-	// self.cnt = self.count;
 	self.set (&qfields::cnt, self->count);
-	// relay_many_think();
 	qc::relay_many_think ();
-	// }
 }
 
 /*QUAKED trigger_relay_many (.5 .5 .5) (-8 -8 -8) (8 8 8)
@@ -146,21 +122,16 @@ void trigger_relay_many (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_relay_many);
-	// self.use = relay_many_use;
 	self.set (&qfields::use, game::Fn (fnum::relay_many_use));
-	// self.think = relay_many_think;
 	self.set (&qfields::think, game::Fn (fnum::relay_many_think));
-	// if(!self.count) self.count = 3;
 	if (!QI (self->count))
 	{
 		self.set (&qfields::count, 3.0f);
 	}
-	// if(!self.wait) self.wait = 1;
 	if (!QI (self->wait))
 	{
 		self.set (&qfields::wait, 1.0f);
 	}
-	// };
 }
 
 // honey_trigger.qc:57
@@ -168,11 +139,9 @@ void trigger_skill_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_skill_use);
-	// cvar_set ("skill", self.message);
 	F (OFS_PARM1) = self->message.bits ();
 	I (OFS_PARM0) = qstr::skill.id ();
 	QCPP_BUILTIN (400288, 2, 49); // cvar_set
-	// };
 }
 
 // honey_trigger.qc:62
@@ -180,9 +149,7 @@ void target_setskill (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::target_setskill);
-	// self.use = trigger_skill_use;
 	self.set (&qfields::use, game::Fn (fnum::trigger_skill_use));
-	// };
 }
 
 // honey_trigger.qc:67
@@ -190,15 +157,11 @@ void trigger_babyhop_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_babyhop_touch);
-	// if(other.classname != "monster_tarbaby")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_tarbaby)))
 	{
-		// return;
 		return;
 	}
-	// other.velocity_z = other.velocity_z * -1;
 	QSETF (G->other, fld::velocity_z, 400299, E (G->other)->velocity.z * -1.0f);
-	// }
 }
 
 // honey_trigger.qc:76
@@ -206,11 +169,8 @@ void trigger_babyhop (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_babyhop);
-	// self.touch = trigger_babyhop_touch;
 	self.set (&qfields::touch, game::Fn (fnum::trigger_babyhop_touch));
-	// InitTrigger();
 	qc::InitTrigger (self);
-	// }
 }
 
 // honey_trigger.qc:82
@@ -218,15 +178,11 @@ void trigger_babyboost_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_babyboost_touch);
-	// if(other.classname != "monster_tarbaby")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_tarbaby)))
 	{
-		// return;
 		return;
 	}
-	// other.distance = self.speed;
 	G->other.set (&qfields::distance, self->speed);
-	// }
 }
 
 // honey_trigger.qc:91
@@ -234,16 +190,12 @@ void trigger_babyboost (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_babyboost);
-	// if(!self.speed) self.speed = 500;
 	if (!QI (self->speed))
 	{
 		self.set (&qfields::speed, 500.0f);
 	}
-	// InitTrigger();
 	qc::InitTrigger (self);
-	// self.touch = trigger_babyboost_touch;
 	self.set (&qfields::touch, game::Fn (fnum::trigger_babyboost_touch));
-	// }
 }
 } // namespace qc
 

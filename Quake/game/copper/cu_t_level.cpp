@@ -86,28 +86,21 @@ void cu_GotoNextMap ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_GotoNextMap);
-	// entity cu_e = nextent(world);
 	int cu_e = bi::nextent (G->world).ofs ();
-	// while (cu_e.flags & cu_FL_CLIENT)
 	while (frame.turn () && ((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		// cu_e.cu_clientdata = -1;
 		Ent (cu_e).set (&qfields::cu_clientdata, -1.0f);
-		// cu_e = nextent(cu_e);
 		cu_e = bi::nextent (Ent (cu_e)).ofs ();
 	}
-	// }
-	// if (cvar("samelevel")) // if samelevel is set, stay on same level
+	// if samelevel is set, stay on same level
 	if (bi::cvar (qstr::samelevel) != 0.0f)
 	{
-		// changelevel (mapname); // name of current level
+		// name of current level
 		bi::changelevel (G->mapname);
-		// }
 		return;
 	}
-	// changelevel (cu_nextmap); // global set to next level
+	// global set to next level
 	bi::changelevel (G->cu_nextmap);
-	// }
 }
 
 // copper/cu_t_level.qc:32
@@ -115,136 +108,91 @@ void cu_ExitIntermission ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ExitIntermission);
-	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// cu_GotoNextMap ();
 		qc::cu_GotoNextMap ();
-		// return;
 		return;
 	}
-	// if (!cu_intermission) return;
 	if (!QI (G->cu_intermission))
 	{
 		return;
 	}
-	// cu_intermission_exittime = time + 1;
 	G->cu_intermission_exittime = G->time + 1.0f;
-	// cu_intermission = cu_intermission + 1;
 	G->cu_intermission = G->cu_intermission + 1.0f;
-	// if (cu_intermission == 2)
 	if (G->cu_intermission == 2.0f)
 	{
-		// WriteByte (cu_MSG_ALL, cu_SVC_CDTRACK);
 		qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
-		// WriteByte (cu_MSG_ALL, 2);
 		qc::WriteByte (to::everyone (), 2.0f);
-		// WriteByte (cu_MSG_ALL, 3);
 		qc::WriteByte (to::everyone (), 3.0f);
-		// if (cu_inter_text != cu_string_null)
 		if (QI (QCPP_SNE (G->cu_inter_text, G->cu_string_null)))
 		{
-			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
-			// WriteString (cu_MSG_ALL, cu_inter_text);
 			qc::WriteString (to::everyone (), G->cu_inter_text);
-			// return;
 			return;
 		}
-		// if (world.model == "maps/e1m7.bsp")
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e1m7_bsp))
 		{
-			// if (!cvar("registered"))
 			if (!QI (bi::cvar (qstr::registered)))
 			{
-				// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 				qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 				// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
 				qc::WriteString (to::everyone (), qstr::as_the_corpse_of_the_monstrous);
-				// return;
 				return;
 			}
-			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now
 			qc::WriteString (to::everyone (), qstr::as_the_corpse_of_the_monstrous_2);
-			// return;
 			return;
 		}
-		// else if (world.model == "maps/e2m6.bsp")
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e2m6_bsp))
 		{
-			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "The Rune of Black Magic throbs evilly in\nyour hand and whispers dark thoughts\ninto your brain. You learn the inmost\nlore of the Hel
 			qc::WriteString (to::everyone (), qstr::the_rune_of_black_magic_throbs);
-			// return;
 			return;
 		}
-		// else if (world.model == "maps/e3m6.bsp")
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e3m6_bsp))
 		{
-			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "The charred viscera of diabolic horrors\nbubble viscously as you seize the Rune\nof Hell Magic. Its heat scorches your\nhand, and its
 			qc::WriteString (to::everyone (), qstr::the_charred_viscera_of_diabolic_horrors);
-			// return;
 			return;
 		}
-		// else if (world.model == "maps/e4m7.bsp")
 		if (QCPP_SEQ (E (G->world)->model, qstr::maps_e4m7_bsp))
 		{
-			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "Despite the awful might of the Elder\nWorld, you have achieved the Rune of\nElder Magic, capstone of all types of\narcane wisdom. Beyo
 			qc::WriteString (to::everyone (), qstr::despite_the_awful_might_of_the);
-			// return;
 			return;
 		}
-		// cu_GotoNextMap();
 		qc::cu_GotoNextMap ();
 	}
-	// if (cu_intermission == 3)
 	if (G->cu_intermission == 3.0f)
 	{
-		// if (!cvar("registered"))
 		if (!QI (bi::cvar (qstr::registered)))
 		{
-			// WriteByte (cu_MSG_ALL, cu_SVC_SELLSCREEN);
 			qc::WriteByte (to::everyone (), qk::SVC_SELLSCREEN);
-			// return;
 			return;
 		}
-		// if ( (serverflags & cu_SVFL_ALLEPISODES) == cu_SVFL_ALLEPISODES)
 		if ((float)((int)G->serverflags & (int)qk::cu_SVFL_ALLEPISODES) == qk::cu_SVFL_ALLEPISODES)
 		{
-			// WriteByte (cu_MSG_ALL, cu_SVC_FINALE);
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			// WriteString (cu_MSG_ALL, "Now, you have all four Runes. You sense\ntremendous invisible forces moving to\nunseal ancient barriers. Shub-Niggurath\nhad hoped to
 			qc::WriteString (to::everyone (), qstr::now_you_have_all_four_runes);
-			// return;
 			return;
 		}
-		// cu_GotoNextMap();
 		qc::cu_GotoNextMap ();
 	}
-	// if (cu_intermission == 4)
 	if (G->cu_intermission == 4.0f)
 	{
-		// cu_GotoNextMap();
 		qc::cu_GotoNextMap ();
 	}
-	// if (cu_intermission >= 5)
 	if (G->cu_intermission >= 5.0f)
 	{
-		// cu_GotoNextMap();
 		qc::cu_GotoNextMap ();
-		// return;
 		return;
 	}
-	// dprint("fell off the end of exitintermission\n");
 	bi::dprint (qstr::fell_off_the_end_of_exitintermission);
-	// return;
 }
 
 // copper/cu_t_level.qc:135
@@ -254,33 +202,23 @@ void cu_ClearItemEffects (Ent cu_who)
 	const FnFrame frame (fnum::cu_ClearItemEffects);
 	// cu_who.items = cu_not(cu_who.items, cu_IT_INVISIBILITY | cu_IT_INVULNERABILITY | cu_IT_SUIT | cu_IT_QUAD);
 	cu_who.set (&qfields::items, qc::cu_not (E (cu_who)->items, 7864320.0f));
-	// cu_who.effects = 0;
 	cu_who.set (&qfields::effects, 0.0f);
-	// if (cu_who.cu_radsuit_finished > time)
 	if (E (cu_who)->cu_radsuit_finished > G->time)
 	{
-		// cu_who.cu_radsuit_finished -= time;
 		cu_who.set (&qfields::cu_radsuit_finished, E (cu_who)->cu_radsuit_finished - G->time);
 	}
-	// if (cu_who.cu_invincible_finished > time)
 	if (E (cu_who)->cu_invincible_finished > G->time)
 	{
-		// cu_who.cu_invincible_finished -= time;
 		cu_who.set (&qfields::cu_invincible_finished, E (cu_who)->cu_invincible_finished - G->time);
 	}
-	// if (cu_who.cu_invisible_finished > time)
 	if (E (cu_who)->cu_invisible_finished > G->time)
 	{
-		// cu_who.cu_invisible_finished -= time;
 		cu_who.set (&qfields::cu_invisible_finished, E (cu_who)->cu_invisible_finished - G->time);
 	}
-	// if (cu_who.cu_super_damage_finished > time)
 	if (E (cu_who)->cu_super_damage_finished > G->time)
 	{
-		// cu_who.cu_super_damage_finished -= time;
 		cu_who.set (&qfields::cu_super_damage_finished, E (cu_who)->cu_super_damage_finished - G->time);
 	}
-	// }
 }
 
 // copper/cu_t_level.qc:163
@@ -288,39 +226,26 @@ void cu_RestoreItemEffects (Ent cu_who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_RestoreItemEffects);
-	// if ( cu_who.cu_radsuit_finished > 0 )
 	if (E (cu_who)->cu_radsuit_finished > 0.0f)
 	{
-		// cu_who.cu_radsuit_finished += time;
 		cu_who.set (&qfields::cu_radsuit_finished, E (cu_who)->cu_radsuit_finished + G->time);
-		// cu_who.items += cu_IT_SUIT;
 		cu_who.set (&qfields::items, E (cu_who)->items + qk::IT_SUIT);
 	}
-	// if ( cu_who.cu_invincible_finished > 0 )
 	if (E (cu_who)->cu_invincible_finished > 0.0f)
 	{
-		// cu_who.cu_invincible_finished += time;
 		cu_who.set (&qfields::cu_invincible_finished, E (cu_who)->cu_invincible_finished + G->time);
-		// cu_who.items += cu_IT_INVULNERABILITY;
 		cu_who.set (&qfields::items, E (cu_who)->items + qk::IT_INVULNERABILITY);
 	}
-	// if ( cu_who.cu_invisible_finished > 0 )
 	if (E (cu_who)->cu_invisible_finished > 0.0f)
 	{
-		// cu_who.cu_invisible_finished += time;
 		cu_who.set (&qfields::cu_invisible_finished, E (cu_who)->cu_invisible_finished + G->time);
-		// cu_who.items += cu_IT_INVISIBILITY;
 		cu_who.set (&qfields::items, E (cu_who)->items + qk::IT_INVISIBILITY);
 	}
-	// if ( cu_who.cu_super_damage_finished > 0 )
 	if (E (cu_who)->cu_super_damage_finished > 0.0f)
 	{
-		// cu_who.cu_super_damage_finished += time;
 		cu_who.set (&qfields::cu_super_damage_finished, E (cu_who)->cu_super_damage_finished + G->time);
-		// cu_who.items += cu_IT_QUAD;
 		cu_who.set (&qfields::items, E (cu_who)->items + qk::IT_QUAD);
 	}
-	// }
 }
 
 // copper/cu_t_level.qc:188
@@ -329,38 +254,25 @@ Ent cu_LoopIntermissions ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_LoopIntermissions);
 	int cu_last = I (77394); // (read before written on a path: the VM's slot)
-	// cu_spot = find (world, classname, "info_intermission");
 	int cu_spot = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
-	// if (!cu_spot) return world;
 	if (!cu_spot)
 	{
 		return G->world;
 	}
-	// if (cu_spot.enemy) return cu_spot;
 	if (E (cu_spot)->enemy)
 	{
 		return Ent (cu_spot);
 	}
-	// cu_first = cu_spot;
 	int cu_first = cu_spot;
-	// while(cu_spot)
 	while (frame.turn () && cu_spot)
 	{
-		// cu_spot.cu_oldenemy = cu_last;
 		Ent (cu_spot).set (&qfields::cu_oldenemy, Ent (cu_last));
-		// cu_last = cu_spot;
 		cu_last = cu_spot;
-		// cu_spot = find (cu_last, classname, "info_intermission");
 		cu_spot = bi::find (Ent (cu_last), fld::classname, qstr::info_intermission).ofs ();
-		// cu_last.enemy = cu_spot;
 		Ent (cu_last).set (&qfields::enemy, Ent (cu_spot));
 	}
-	// }
-	// cu_last.enemy = cu_first;
 	Ent (cu_last).set (&qfields::enemy, Ent (cu_first));
-	// cu_first.cu_oldenemy = cu_last;
 	Ent (cu_first).set (&qfields::cu_oldenemy, Ent (cu_last));
-	// return cu_first;
 	return Ent (cu_first);
 }
 
@@ -372,73 +284,51 @@ Ent cu_FindIntermission ()
 	float cu_cyc = F (77397); // (read before written on a path: the VM's slot)
 	float t0 = F (87861); // (read before written on a path: the VM's slot)
 	int cu_spot, cu_spot2;
-	// cu_spot = cu_LoopIntermissions();
 	cu_spot = qc::cu_LoopIntermissions ().ofs ();
-	// if (cu_spot)
 	if (cu_spot)
 	{
-		// cu_spot2 = cu_spot;
 		cu_spot2 = cu_spot;
-		// while (cu_cyc < 100)
 	s804609:
 		frame.loop ();
 		if (cu_cyc < 100.0f)
 		{
-			// if (cu_spot2.spawnflags & 1) return cu_spot2; // SPAWN_FIRST
+			// SPAWN_FIRST
 			if ((float)((int)E (cu_spot2)->spawnflags & (int)1.0f) != 0.0f)
 			{
 				return Ent (cu_spot2);
 			}
-			// cu_cyc += 1;
 			cu_cyc = cu_cyc + 1.0f;
-			// cu_spot2 = cu_spot2.enemy;
 			cu_spot2 = E (cu_spot2)->enemy.ofs ();
-			// if (cu_spot2 == cu_spot) break;
 			if (!(cu_spot2 == cu_spot))
 				goto s804609;
 		}
-		// cu_cyc = ceil(random() * cu_cyc);
 		cu_cyc = qbi::ceil (qbi::random () * cu_cyc);
-		// cu_spot2 = cu_spot;
 		cu_spot2 = cu_spot;
-		// while (cu_cyc)
 		for (;;)
 		{
 			frame.loop ();
 			if (!(cu_cyc != 0.0f))
 				break;
-			// cu_spot2 = cu_spot2.enemy;
 			cu_spot2 = E (cu_spot2)->enemy.ofs ();
-			// cu_cyc -= 1;
 			cu_cyc = cu_cyc - 1.0f;
 		}
-		// }
-		// return cu_spot2;
 		return Ent (cu_spot2);
 	}
-	// cu_spot = find (world, classname, "info_player_start");
 	cu_spot = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
-	// if (cu_spot)
 	if (cu_spot)
 	{
-		// return cu_spot;
 		return Ent (cu_spot);
 	}
-	// cu_spot = find (world, classname, "testplayerstart");
 	cu_spot = bi::find (G->world, fld::classname, qstr::testplayerstart).ofs ();
-	// if ( cu_spot && ( cu_spot.spawnflags & 1 ) )
 	if (cu_spot)
 	{
 		t0 = (float)((int)E (cu_spot)->spawnflags & (int)1.0f);
 	}
 	if (QF (cu_spot) && t0)
 	{
-		// return cu_spot;
 		return Ent (cu_spot);
 	}
-	// objerror ("FindIntermission: no spot");
 	bi::objerror (qstr::findintermission_no_spot);
-	// return world;
 	return G->world;
 }
 
@@ -447,17 +337,14 @@ Ent cu_FindNextIntermission (Ent cu_start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_FindNextIntermission);
-	// if (!cu_start) return world;
 	if (!cu_start)
 	{
 		return G->world;
 	}
-	// if (cu_start.classname != "info_intermission") return cu_start;
 	if (QI (QCPP_SNE (E (cu_start)->classname, qstr::info_intermission)))
 	{
 		return cu_start;
 	}
-	// return cu_start.enemy;
 	return E (cu_start)->enemy;
 }
 
@@ -466,17 +353,14 @@ Ent cu_FindPreviousIntermission (Ent cu_start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_FindPreviousIntermission);
-	// if (!cu_start) return world;
 	if (!cu_start)
 	{
 		return G->world;
 	}
-	// if (cu_start.classname != "info_intermission") return cu_start;
 	if (QI (QCPP_SNE (E (cu_start)->classname, qstr::info_intermission)))
 	{
 		return cu_start;
 	}
-	// return cu_start.cu_oldenemy;
 	return E (cu_start)->cu_oldenemy;
 }
 
@@ -485,42 +369,28 @@ void cu_move_player_to_intermission (Ent cu_client, Ent cu_spot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_move_player_to_intermission);
-	// cu_ClearItemEffects(cu_client); // remove powerups to clear glows/tints
+	// remove powerups to clear glows/tints
 	qc::cu_ClearItemEffects (cu_client);
-	// cu_client.flags |= cu_FL_NOTARGET;
 	cu_client.set (&qfields::flags, (float)((int)E (cu_client)->flags | (int)qk::FL_NOTARGET));
-	// cu_client.flags = cu_not(cu_client.flags, cu_FL_ONGROUND);
 	cu_client.set (&qfields::flags, qc::cu_not (E (cu_client)->flags, qk::FL_ONGROUND));
-	// cu_client.view_ofs = cu_VEC_ORIGIN;
 	cu_client.set (&qfields::view_ofs, qk::VEC_ORIGIN);
-	// cu_client.velocity = cu_VEC_ORIGIN;
 	cu_client.set (&qfields::velocity, qk::VEC_ORIGIN);
-	// cu_client.angles = cu_client.v_angle = cu_client.mangle = cu_spot.mangle;
 	glm::vec3 v0 = E (cu_spot)->mangle;
 	cu_client.set (&qfields::mangle, v0);
 	cu_client.set (&qfields::v_angle, v0);
 	cu_client.set (&qfields::angles, v0);
-	// cu_client.fixangle = cu_TRUE;  // turn this way immediately
+	// turn this way immediately
 	cu_client.set (&qfields::fixangle, 1.0f);
-	// cu_client.nextthink = time + 0.5;
 	cu_client.set (&qfields::nextthink, G->time + 0.5f);
-	// cu_client.takedamage = cu_DAMAGE_NO;
 	cu_client.set (&qfields::takedamage, qk::DAMAGE_NO);
-	// cu_client.solid = cu_SOLID_NOT;
 	cu_client.set (&qfields::solid, qk::SOLID_NOT);
-	// cu_client.movetype = cu_MOVETYPE_NONE;
 	cu_client.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// cu_client.goalentity = cu_spot;
 	cu_client.set (&qfields::goalentity, cu_spot);
-	// setorigin (cu_client, cu_spot.origin);
 	bi::setorigin (cu_client, E (cu_spot)->origin);
-	// cu_client.model = cu_string_null;
 	cu_client.set (&qfields::model, G->cu_string_null);
-	// cu_client.weaponmodel = cu_string_null;
 	cu_client.set (&qfields::weaponmodel, G->cu_string_null);
-	// cu_fog_setFromEnt(cu_client, cu_spot); // need to get fog from any camera we jump to
+	// need to get fog from any camera we jump to
 	qc::cu_fog_setFromEnt (cu_client, cu_spot);
-	// }
 }
 
 // copper/cu_t_level.qc:303
@@ -528,11 +398,8 @@ void cu_move_player_to_next_intermission (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_move_player_to_next_intermission);
-	// cu_spot = cu_FindNextIntermission(self.goalentity);
 	int cu_spot = qc::cu_FindNextIntermission (self->goalentity).ofs ();
-	// cu_move_player_to_intermission(self,cu_spot);
 	qc::cu_move_player_to_intermission (self, Ent (cu_spot));
-	// }
 }
 
 // copper/cu_t_level.qc:310
@@ -540,11 +407,8 @@ void cu_move_player_to_previous_intermission (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_move_player_to_previous_intermission);
-	// cu_spot = cu_FindPreviousIntermission(self.goalentity);
 	int cu_spot = qc::cu_FindPreviousIntermission (self->goalentity).ofs ();
-	// cu_move_player_to_intermission(self,cu_spot);
 	qc::cu_move_player_to_intermission (self, Ent (cu_spot));
-	// }
 }
 
 // copper/cu_t_level.qc:317
@@ -552,26 +416,17 @@ void cu_move_players_to_intermission ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_move_players_to_intermission);
-	// cu_spot = cu_FindIntermission();
 	int cu_spot = qc::cu_FindIntermission ().ofs ();
-	// other = find (world, classname, "player");
 	G->other = Ent (bi::find (G->world, fld::classname, qstr::player).ofs ());
-	// while (other != world)
 	while (frame.turn () && (G->other != G->world))
 	{
-		// other.think = cu_player_run; // properly end all weapon firing states
+		// properly end all weapon firing states
 		G->other.set (&qfields::think, game::Fn (fnum::cu_player_run));
-		// other.nextthink = time;
 		G->other.set (&qfields::nextthink, G->time);
-		// cu_move_player_to_intermission(other,cu_spot);
 		qc::cu_move_player_to_intermission (G->other, Ent (cu_spot));
-		// other.cu_lifetime_finished = time + 6;
 		G->other.set (&qfields::cu_lifetime_finished, G->time + 6.0f);
-		// other = find (other, classname, "player");
 		G->other = Ent (bi::find (G->other, fld::classname, qstr::player).ofs ());
 	}
-	// }
-	// }
 }
 
 // copper/cu_t_level.qc:338
@@ -579,31 +434,20 @@ void cu_execute_changelevel ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_execute_changelevel);
-	// cu_intermission = 1;
 	G->cu_intermission = 1.0f;
-	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// cu_intermission_exittime = time + 5;
 		G->cu_intermission_exittime = G->time + 5.0f;
-		// else
-		// cu_intermission_exittime = time + 2;
 	}
 	else
 	{
 		G->cu_intermission_exittime = G->time + 2.0f;
-		// WriteByte (cu_MSG_ALL, cu_SVC_CDTRACK);
 	}
 	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
-	// WriteByte (cu_MSG_ALL, 3);
 	qc::WriteByte (to::everyone (), 3.0f);
-	// WriteByte (cu_MSG_ALL, 3);
 	qc::WriteByte (to::everyone (), 3.0f);
-	// cu_move_players_to_intermission();
 	qc::cu_move_players_to_intermission ();
-	// WriteByte (cu_MSG_ALL, cu_SVC_INTERMISSION);
 	qc::WriteByte (to::everyone (), qk::SVC_INTERMISSION);
-	// }
 }
 
 // copper/cu_t_level.qc:360
@@ -611,61 +455,42 @@ float cu_changelevel_check_coop ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_changelevel_check_coop);
-	// if (!coop) return cu_TRUE;
 	if (!QI (G->coop))
 	{
 		return 1.0f;
 	}
-	// float cu_timelimit = cvar("timelimit");
 	float cu_timelimit = bi::cvar (qstr::timelimit);
-	// if (cu_timelimit <= 0) return cu_TRUE;
 	if (cu_timelimit <= 0.0f)
 	{
 		return 1.0f;
 	}
-	// if (!cu_gameover)
 	if (!QI (G->cu_gameover))
 	{
-		// cu_gameover = cu_TRUE;
 		G->cu_gameover = 1.0f;
-		// cu_coop_time = time + cu_timelimit;
 		G->cu_coop_time = G->time + cu_timelimit;
-		// bprint("Level will end in ");
 		bi::bprint (qstr::level_will_end_in);
-		// cu_bprint_int(cu_timelimit);
 		qc::cu_bprint_int (cu_timelimit);
-		// bprint(" seconds\n");
 		bi::bprint (qstr::seconds_nl);
 	}
-	// entity cu_pl = nextent(world); //player1
+	// player1
 	int cu_pl = bi::nextent (G->world).ofs ();
-	// float cu_exited = 0;
 	float cu_exited = 0.0f;
-	// while (cu_pl.flags & cu_FL_CLIENT)
 	while (frame.turn () && ((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		// if (cu_pl == cu_activator || cu_pl.deadflag)
 		if ((cu_pl == G->cu_activator.ofs ()) || E (cu_pl)->deadflag)
 		{
-			// cu_exited++;
 			cu_exited = cu_exited + 1.0f;
 		}
-		// cu_pl = nextent(cu_pl);
 		cu_pl = bi::nextent (Ent (cu_pl)).ofs ();
 	}
-	// }
-	// if (cu_exited == cu_clients)
 	if (cu_exited == G->cu_clients)
 	{
-		// return cu_TRUE;
 		return 1.0f;
 	}
-	// cu_activator.deadflag = cu_DEAD_SPECTATING; // never coming back
+	// never coming back
 	G->cu_activator.set (&qfields::deadflag, qk::cu_DEAD_SPECTATING);
-	// cu_move_player_to_intermission(cu_activator, cu_FindIntermission());
 	int t90 = qc::cu_FindIntermission ().ofs ();
 	qc::cu_move_player_to_intermission (G->cu_activator, Ent (t90));
-	// return cu_FALSE;
 	return 0.0f;
 }
 
@@ -674,40 +499,26 @@ void cu_changelevel_do (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_changelevel_do);
-	// if (coop || deathmatch)
 	if (G->coop || G->deathmatch)
 	{
-		// bprint (other.netname);
-		// bprint (" exited the level\n");
 		game::bprint (E (G->other)->netname, qstr::exited_the_level_nl);
 	}
-	// cu_nextmap = self.map;
 	G->cu_nextmap = self->map;
-	// if (self.message != cu_string_null)
 	if (QI (QCPP_SNE (self->message, G->cu_string_null)))
 	{
-		// cu_inter_text = self.message;
 		G->cu_inter_text = self->message;
 	}
-	// if ( (self.spawnflags & 1) && (deathmatch == 0) )
 	if ((float)((int)self->spawnflags & (int)1.0f) && (G->deathmatch == 0.0f))
 	{
-		// cu_GotoNextMap();
 		qc::cu_GotoNextMap ();
-		// return;
 		return;
 	}
-	// if (cu_changelevel_check_coop())
 	if (qc::cu_changelevel_check_coop () != 0.0f)
 	{
-		// self.think = cu_execute_changelevel;
 		self.set (&qfields::think, game::Fn (fnum::cu_execute_changelevel));
-		// self.touch = cu_SUB_Null;
 		self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
-		// self.nextthink = time;
 		self.set (&qfields::nextthink, G->time + VR_LevelExitFade ()); // (the view covered first)
 	}
-	// }
 }
 
 // copper/cu_t_level.qc:424
@@ -715,35 +526,25 @@ void cu_changelevel_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_changelevel_touch);
-	// if (!cu_CheckValidTouch()) return;
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
 	}
-	// if (self.cu_customflags & cu_CFL_LOCKED) return;
 	if ((float)((int)E (G->self)->cu_customflags & (int)qk::cu_CFL_LOCKED) != 0.0f)
 	{
 		return;
 	}
-	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// if ((cvar("noexit") == 1) || ((cvar("noexit") == 2) && (mapname != "start")))
 		if ((bi::cvar (qstr::noexit) == 1.0f) || ((bi::cvar (qstr::noexit) == 2.0f) && QCPP_SNE (G->mapname, qstr::start)))
 		{
-			// cu_T_Damage (other, self, self, 50000);
 			qc::cu_T_Damage (G->other, G->self, G->self, 50000.0f, 0.0f);
-			// return;
 			return;
 		}
-		// cu_activator = other;
 	}
 	G->cu_activator = G->other;
-	// cu_SUB_UseTargetsSilent();
 	qc::cu_SUB_UseTargetsSilent ();
-	// cu_changelevel_do();
 	qc::cu_changelevel_do (game::self ());
-	// }
 }
 
 /*cu:QUAKED trigger_changelevel (.5 0 .5) ? no_intermission ? TRIGGER_FIRST
@@ -762,22 +563,16 @@ void cu_trigger_changelevel (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_trigger_changelevel);
-	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
-	// if (!self.map)
 	if (QCPP_SNOT (self->map))
 	{
-		// objerror ("trigger_changelevel doesn't have map");
 		bi::objerror (qstr::trigger_changelevel_doesn_t_have_map);
 	}
-	// cu_InitTrigger ();
 	qc::cu_InitTrigger (self);
-	// self.touch = cu_changelevel_touch;
 	self.set (&qfields::touch, game::Fn (fnum::cu_changelevel_touch));
-	// }
 }
 
 /*cu:QUAKED target_changelevel (0.65 0 0.65) (-16 -16 -16) (16 16 16) NO_INTERMISSION
@@ -793,20 +588,15 @@ void cu_target_changelevel (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_changelevel);
-	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
-	// if (!self.map)
 	if (QCPP_SNOT (self->map))
 	{
-		// objerror ("target_changelevel doesn't have map");
 		bi::objerror (qstr::target_changelevel_doesn_t_have_map);
 	}
-	// self.use = cu_changelevel_do;
 	self.set (&qfields::use, game::Fn (fnum::cu_changelevel_do));
-	// }
 }
 
 /*cu:QUAKED info_intermission (.75 .25 .25) (-8 -8 -8) (8 8 8) FIRST
@@ -824,20 +614,15 @@ void cu_info_intermission (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_info_intermission);
-	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
-	// if (self.mangle == cu_VEC_ORIGIN)
 	if (qveq (self->mangle, qk::VEC_ORIGIN))
 	{
-		// self.mangle = self.angles;
 		self.set (&qfields::mangle, self->angles);
 	}
-	// cu_fog_fixKeys();
 	qc::cu_fog_fixKeys (self);
-	// }
 }
 } // namespace qc
 

@@ -81,23 +81,17 @@ void AD_Test (float request)
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_Test);
 	float t2, t3;
-	// entity p = VR_Player();
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// if(request >= 10)
 	if (request >= 10.0f)
 	{
-		// AD_RulesTest(request, p); // (the follow-ups' tests, any map: vr_ad_player.qc)
+		// (the follow-ups' tests, any map: vr_ad_player.qc)
 		qc::AD_RulesTest (request, Ent (p));
-		// return;
 		return;
 	}
-	// if(request == 1)
 	float t0 = request == 1.0f;
 	if (QI (t0))
 	{
-		// entity cam = find(world, classname, "misc_camera");
 		int cam = bi::find (G->world, fld::classname, qstr::misc_camera).ofs ();
-		// while(cam && cam.targetname == "") cam = find(cam, classname, "misc_camera");
 		while (frame.turn ())
 		{
 			if (cam)
@@ -109,60 +103,37 @@ void AD_Test (float request)
 				break;
 			cam = bi::find (Ent (cam), fld::classname, qstr::misc_camera).ofs ();
 		}
-		// if(!cam || !p)
 		if (QCPP_ENOT (cam) || QCPP_ENOT (p))
 		{
-			// bprint("adtest: no misc_camera with a targetname here\n");
 			bi::bprint (qstr::adtest_no_misc_camera_with_a);
-			// return;
 			return;
 		}
-		// entity oself = self, oother = other;
 		int oself = G->self.ofs ();
 		int oother = G->other.ofs ();
-		// self = cam;
 		G->self = Ent (cam);
-		// other = p;
 		G->other = Ent (p);
-		// ad_activator = p;
 		G->ad_activator = Ent (p);
-		// ad_misc_camera_use();
 		qc::ad_misc_camera_use (game::self ());
-		// self = oself;
 		G->self = Ent (oself);
-		// other = oother;
 		G->other = Ent (oother);
-		// bprint(sprintf("adtest: camera %s started at %v\n", cam.targetname, cam.origin));
 		bi::bprint (bi::sprintf (qstr::adtest_camera_s_started_at_v, E (cam)->targetname.bits (), E (cam)->origin));
-		// return;
 		return;
 	}
-	// if(request == 5)
 	if (request == 5.0f)
 	{
-		// entity oself5 = self;
 		int oself5 = G->self.ofs ();
-		// makevectors(p.angles);
 		bi::makevectors (E (p)->angles);
-		// self = spawn();
 		G->self = Ent (bi::spawn ().ofs ());
-		// self.classname = "weapon_upgrade_ssg";
 		game::self ().set (&qfields::classname, qstr::weapon_upgrade_ssg);
-		// setorigin(self, p.origin + v_forward * 48);
 		bi::setorigin (G->self, E (p)->origin + (G->v_forward * 48.0f));
-		// weapon_upgrade_ssg();
 		qc::weapon_upgrade_ssg (game::self ());
-		// bprint(sprintf("adtest: %s (%s) put at %v\n", self.classname, self.netname, self.origin));
 		bi::bprint (bi::sprintf (qstr::adtest_s_s_put_at_v,
 		                         E (G->self)->classname.bits (),
 		                         E (G->self)->netname.bits (),
 		                         E (G->self)->origin));
-		// self = oself5;
 		G->self = Ent (oself5);
-		// return;
 		return;
 	}
-	// if(request == 6)
 	if (request == 6.0f)
 	{
 		// bprint(sprintf("adtest: upgrades: main hand %s (%g), off hand %s (%g), ", WeaponIdToWeaponName(VRGetEntWeapon(p, cVR_MainHand)),
@@ -171,97 +142,66 @@ void AD_Test (float request)
 		t3 = qc::AD_UpgradeCode (E (p)->weaponinst);
 		int t7 = QI (qc::WeaponIdToWeaponName ((E (p)->weapon * 0.0f) + E (p)->weapon2).bits ());
 		bi::bprint (bi::sprintf (qstr::adtest_upgrades_main_hand_s_g, t2, t3, t7, qc::AD_UpgradeCode (E (p)->weaponinst2)));
-		// bprint(sprintf("packed with the holsters' %g; player's own %g\n", AD_PackWeaponUpgrades(p),
 		float t91 = qc::AD_PackWeaponUpgrades (Ent (p));
 		// p.ad_moditems & (ad_IT_UPGRADE_AXE | ad_IT_UPGRADE_SSG | ad_IT_UPGRADE_LG)));
 		bi::bprint (
 		    bi::sprintf (qstr::packed_with_the_holsters_g_player, t91, (float)((int)E (p)->ad_moditems & (int)4162.0f)));
-		// return;
 		return;
 	}
-	// if(request == 8 || request == 9)
 	if ((request == 8.0f) || (request == 9.0f))
 	{
-		// entity os8 = self;
-		// self = p;
 		{
 			const SelfScope selfScope {Ent (p)};
-			// SetChangeParms();
 			qc::SetChangeParms ();
-			// self = os8;
 		}
-		// bprint(sprintf("adtest: slots before %g %g | %g %g %g ", parm8, parm10, parm11, parm12, parm13));
 		bi::bprint (bi::sprintf (qstr::adtest_slots_before_g_g_g, G->parm8, G->parm10, G->parm11, G->parm12, G->parm13));
-		// bprint(sprintf("%g %g %g\n", parm14, parm15, parm16));
 		bi::bprint (bi::sprintf (qstr::g_g_g_nl, G->parm14, G->parm15, G->parm16));
 		// if(request == 8) AD_WorldWeaponKeysWith(ad_IT_NAILGUN | ad_IT_ROCKET_LAUNCHER, ad_IT_SHOTGUN, FALSE);
 		if (request == 8.0f)
 		{
 			qc::AD_WorldWeaponKeysWith (36.0f, qk::IT_SHOTGUN, 0.0f);
-			// else AD_WorldWeaponKeysWith(0, 0, TRUE);
 		}
 		else
 		{
 			qc::AD_WorldWeaponKeysWith (0.0f, 0.0f, 1.0f);
-			// bprint(sprintf("adtest: slots after %g %g | %g %g %g ", parm8, parm10, parm11, parm12, parm13));
 		}
 		bi::bprint (bi::sprintf (qstr::adtest_slots_after_g_g_g, G->parm8, G->parm10, G->parm11, G->parm12, G->parm13));
-		// bprint(sprintf("%g %g %g\n", parm14, parm15, parm16));
 		bi::bprint (bi::sprintf (qstr::g_g_g_nl, G->parm14, G->parm15, G->parm16));
-		// bprint(sprintf("adtest: owned shotgun %g nailgun %g rocket launcher %g axe %g\n", (parm1 & IT_SHOTGUN) != 0,
-		// (parm1 & IT_NAILGUN) != 0, (parm1 & IT_ROCKET_LAUNCHER) != 0, (parm1 & IT_AXE) != 0));
 		bi::bprint (bi::sprintf (qstr::adtest_owned_shotgun_g_nailgun_g,
 		                         float ((float)((int)G->parm1 & (int)qk::IT_SHOTGUN) != 0.0f),
 		                         float ((float)((int)G->parm1 & (int)qk::IT_NAILGUN) != 0.0f),
 		                         float ((float)((int)G->parm1 & (int)qk::IT_ROCKET_LAUNCHER) != 0.0f),
 		                         float ((float)((int)G->parm1 & (int)qk::IT_AXE) != 0.0f)));
-		// return;
 		return;
 	}
-	// if(request == 7)
 	if (request == 7.0f)
 	{
-		// p.ad_moditems = p.ad_moditems | ad_IT_UPGRADE_AXE | ad_IT_UPGRADE_SSG | ad_IT_UPGRADE_LG;
 		Ent (p).set (&qfields::ad_moditems,
 		             (float)((int)(float)((int)(float)((int)E (p)->ad_moditems | (int)qk::ad_IT_UPGRADE_AXE) |
 		                                  (int)qk::ad_IT_UPGRADE_SSG) |
 		                     (int)qk::ad_IT_UPGRADE_LG));
-		// AD_UpgradesToWeapons(p);
 		qc::AD_UpgradesToWeapons (Ent (p));
-		// AD_Test(6);
 		qc::AD_Test (6.0f);
-		// return;
 		return;
 	}
-	// if(request == 3 || request == 4)
 	if ((request == 3.0f) || (request == 4.0f))
 	{
-		// entity oself = self;
 		int oself_77506 = G->self.ofs ();
-		// self = p;
 		G->self = Ent (p);
-		// float wid = request == 3 ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
 		float wid = request == 3.0f ? WID_SUPER_SHOTGUN : WID_LIGHTNING;
-		// p.ammo_shells = 50;
 		Ent (p).set (&qfields::ammo_shells, 50.0f);
-		// p.ammo_cells = 50;
 		Ent (p).set (&qfields::ammo_cells, 50.0f);
-		// VRGiveEntWeapon(p, cVR_MainHand, wid, 0, WeaponIdToBaseClipSize(wid));
 		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, wid, 0.0f, qc::WeaponIdToBaseClipSize (wid));
-		// p.weaponinst.wi_adup = AD_UpgradeFor(wid); // (that weapon upgraded)
+		// (that weapon upgraded)
 		t2 = E (p)->weaponinst.bits ();
 		F (OFS_RETURN) = qc::AD_UpgradeFor (wid);
 		t3 = QF (QCPP_ADDRESS (QI (t2), fld::wi_adup, 619433));
 		QCPP_STOREP (QI (t3), I (OFS_RETURN));
-		// W_SetCurrentAmmoFor(cVR_MainHand);
 		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
-		// float shells = p.ammo_shells, cells = p.ammo_cells;
 		float shells = E (p)->ammo_shells;
 		float cells = E (p)->ammo_cells;
-		// float before = 0, after = 0;
 		float before = 0.0f;
 		float after = 0.0f;
-		// for(e = nextent(world); e; e = nextent(e)) if(e.classname == "proj_bullet" || e.ad_classtype == ad_CT_PROJ_PLASMA) before++;
 		int e = bi::nextent (G->world).ofs ();
 		while (frame.turn () && e)
 		{
@@ -276,16 +216,13 @@ void AD_Test (float request)
 			}
 			e = bi::nextent (Ent (e)).ofs ();
 		}
-		// if(request == 3) W_FireSuperShotgun(cVR_MainHand);
 		if (request == 3.0f)
 		{
 			qc::W_FireSuperShotgun (qk::cVR_MainHand);
-			// else AD_FirePlasma(cVR_MainHand);
 		}
 		else
 		{
 			qc::AD_FirePlasma (game::self (), qk::cVR_MainHand);
-			// for(e = nextent(world); e; e = nextent(e)) if(e.classname == "proj_bullet" || e.ad_classtype == ad_CT_PROJ_PLASMA) after++;
 		}
 		e = bi::nextent (G->world).ofs ();
 		while (frame.turn () && e)
@@ -301,10 +238,8 @@ void AD_Test (float request)
 			}
 			e = bi::nextent (Ent (e)).ofs ();
 		}
-		// request == 3 ? "Widowmaker" : "Plasma Gun", after - before, shells, p.ammo_shells, cells, p.ammo_cells,
 		int ternary_77514 = request == 3.0f ? qstr::widowmaker.id () : qstr::plasma_gun.id ();
 		t2 = after - before;
-		// VRGetEntWeaponClip(p, cVR_MainHand)));
 		float t93 = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_MainHand);
 		bi::bprint (bi::sprintf (qstr::adtest_s_fired_g_projectiles_reserve,
 		                         ternary_77514,
@@ -314,23 +249,16 @@ void AD_Test (float request)
 		                         cells,
 		                         E (p)->ammo_cells,
 		                         t93));
-		// bprint(sprintf("adtest: AD's pellets %g, Shadow Axe x%g\n", AD_Pellets(p), AD_AxeScale(cVR_MainHand)));
 		t2 = qc::AD_Pellets (Ent (p));
 		bi::bprint (bi::sprintf (qstr::adtest_ad_s_pellets_g_shadow, t2, qc::AD_AxeScale (qk::cVR_MainHand)));
-		// if(request == 4)
 		if (request == 4.0f)
 		{
-			// bprint(sprintf("adtest: Plasma Gun's shot sound %s (AD's data mounted %g)\n", AD_PlasmaFireSound(),
-			// cvar_hget(cvarh_vr_ad_mounted)));
 			t2 = qc::AD_PlasmaFireSound ().bits ();
 			bi::bprint (bi::sprintf (qstr::adtest_plasma_gun_s_shot_sound, t2, qbi::cvar_hget (G->cvarh_vr_ad_mounted)));
 		}
-		// self = oself;
 		G->self = Ent (oself_77506);
-		// return;
 		return;
 	}
-	// ad_cinematic_running, ad_cam_active, p.movetype, p.solid, p.takedamage, p.origin, p.health));
 	bi::bprint (bi::sprintf (qstr::adtest_cinematic_g_active_g_player,
 	                         G->ad_cinematic_running,
 	                         G->ad_cam_active,
@@ -339,7 +267,6 @@ void AD_Test (float request)
 	                         E (p)->takedamage,
 	                         E (p)->origin,
 	                         E (p)->health));
-	// };
 }
 #endif
 
@@ -362,7 +289,6 @@ float AD_HasMelee (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_HasMelee);
-	// return AD_Run(e) && e.ad_th_melee;
 	return qc::AD_Run (e) && E (e)->ad_th_melee.bits ();
 }
 
@@ -371,7 +297,6 @@ float AD_HasMissile (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_HasMissile);
-	// return AD_Run(e) && e.ad_th_missile;
 	return qc::AD_Run (e) && E (e)->ad_th_missile.bits ();
 }
 
@@ -379,7 +304,6 @@ float AD_HasMissile (Ent e)
 float AD_IsBoss (Ent e)
 {
 	const FnFrame frame (fnum::AD_IsBoss);
-	// return AD_Run(e) && e.ad_bossflag;
 	return qc::AD_Run (e) && E (e)->ad_bossflag;
 }
 
@@ -389,21 +313,16 @@ float AD_TestWake (Ent self, Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_TestWake);
-	// if(!AD_Run(self) || !self.ad_th_run)
 	if (!qc::AD_Run (self) || !(self->ad_th_run))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
 	// A spawn delayed by sight, space or the opening of the map still owns its think.
 	// Starting the AI now would cancel that spawn and animate the developer marker.
 	if (self->think == game::Fn (fnum::ad_monster_spawn))
 		return 0.0f;
-	// self.enemy = p;
 	self.set (&qfields::enemy, p);
-	// ad_FoundTarget();
 	qc::ad_FoundTarget (self);
-	// return TRUE;
 	return 1.0f;
 }
 #endif

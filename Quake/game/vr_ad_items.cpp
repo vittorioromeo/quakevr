@@ -109,31 +109,22 @@ void AD_WorldDefaults ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_WorldDefaults);
-	// ad_skill = skill;
 	G->ad_skill = G->skill;
-	// ad_developer = cvar_hget(cvarh_developer);
 	F (OFS_PARM0) = G->cvarh_developer;
 	QCPP_BUILTIN (619591, 1, 241); // cvar_hget
 	G->ad_developer = F (OFS_RETURN);
-	// ad_engine = ad_ENG_FITZ;
 	G->ad_engine = qk::ad_ENG_FITZ;
-	// ad_player_fallspeed_reset(); // (the jump speed the boots start from; the fall rules stay Quake VR's here)
+	// (the jump speed the boots start from; the fall rules stay Quake VR's here)
 	qc::ad_player_fallspeed_reset ();
-	// ad_map_bleedingdmg = ad_DAMAGE_BLEEDING;
 	G->ad_map_bleedingdmg = qk::ad_DAMAGE_BLEEDING;
-	// ad_map_hazarddmg_x = ad_WATER_DAMAGE;
 	G->ad_map_hazarddmg_x = qk::ad_WATER_DAMAGE;
-	// ad_map_hazarddmg_y = ad_SLIME_DAMAGE;
 	G->ad_map_hazarddmg_y = qk::ad_SLIME_DAMAGE;
-	// ad_map_hazarddmg_z = ad_LAVA_DAMAGE;
 	G->ad_map_hazarddmg_z = qk::ad_LAVA_DAMAGE;
-	// ad_map_gravity = cvar_hget(cvarh_sv_gravity);
 	F (OFS_PARM0) = G->cvarh_sv_gravity;
 	QCPP_BUILTIN (619600, 1, 241); // cvar_hget
 	G->ad_map_gravity = F (OFS_RETURN);
-	// ad_configflag = 0; // (AD's sprite particles off: its emitters, bursts and respawn rings)
+	// (AD's sprite particles off: its emitters, bursts and respawn rings)
 	G->ad_configflag = 0.0f;
-	// };
 }
 
 // vr_ad_items.qc:47
@@ -141,19 +132,12 @@ void VR_AD_WorldOnDemand ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_WorldOnDemand);
-	// AD_WorldDefaults();
 	qc::AD_WorldDefaults ();
-	// precache_sound(ad_SOUND_HEARTBEAT);
 	bi::precache_sound (Str (G->ad_SOUND_HEARTBEAT));
-	// precache_sound(ad_SOUND_ARTJUMPBOOTS3A);
 	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3A));
-	// precache_sound(ad_SOUND_ARTJUMPBOOTS3B);
 	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3B));
-	// precache_sound(ad_SOUND_ARTJUMPBOOTS3C);
 	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3C));
-	// dprint("VR: Arcane Dimensions' entities in this map: AD's reduced world setup\n");
 	bi::dprint (qstr::vr_arcane_dimensions_entities_in_this);
-	// };
 }
 
 /*QUAKED item_healthvial (0.3 0.3 1) (-8 -8 0) (8 8 32)
@@ -164,52 +148,36 @@ void item_healthvial (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_healthvial);
-	// if(!AD_Rules() && cvar_hget(cvarh_vr_ad_everywhere) == 0)
 	if (!qc::AD_Rules () && qbi::cvar_hget (G->cvarh_vr_ad_everywhere) == 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// if(!VR_Pack_RequireSpawn(VR_Has(ad_MODEL_HEAL5), "Arcane Dimensions")) return;
 	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::VR_Has (Str (G->ad_MODEL_HEAL5)), qstr::arcane_dimensions)))
 	{
 		return;
 	}
-	// self.noise = VR_Has("sound/items/health0.wav") ? ad_SOUND_HEAL05 : "items/r_item1.wav"; // (AD's own sound)
+	// (AD's own sound)
 	self.set (&qfields::noise,
 	          game::Str (qc::VR_Has (qstr::sound_items_health0_wav) != 0.0f ? G->ad_SOUND_HEAL05
 	                                                                        : qstr::items_r_item1_wav.id ()));
-	// precache_model(ad_MODEL_HEAL5);
 	bi::precache_model (Str (G->ad_MODEL_HEAL5));
-	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);
-	// setmodel(self, ad_MODEL_HEAL5);
 	bi::setmodel (self, Str (G->ad_MODEL_HEAL5));
-	// if(self.healamount < 1) self.healamount = rint(2 + random() * 3);
 	if (self->healamount < 1.0f)
 	{
 		self.set (&qfields::healamount, qbi::rint (2.0f + (qbi::random () * 3.0f)));
 	}
-	// self.healtype = 0; // (not a megahealth: up to the maximum)
+	// (not a megahealth: up to the maximum)
 	self.set (&qfields::healtype, 0.0f);
-	// self.handtouch = health_touch;
 	self.set (&qfields::handtouch, game::Fn (fnum::health_touch));
-	// self.vr_pickup_scale = max(0.1, cvar_hget(cvarh_vr_ad_healthvial_scale));
 	self.set (&qfields::vr_pickup_scale, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_healthvial_scale)));
-	// VR_ScaleUtil_SetScale(self, VR_ScaleUtil_GetUniformScaleVector(self.vr_pickup_scale));
 	QSETV (OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector (self->vr_pickup_scale));
 	qc::VR_ScaleUtil_SetScale (self, QV (OFS_RETURN));
-	// setsize(self, '-8 -8 0', '8 8 32');
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, 0.0f), glm::vec3 (8.0f, 8.0f, 32.0f));
-	// StartItem();
 	qc::StartItem (self);
-	// self.think2 = AfterPlacementHealthBox;
 	self.set (&qfields::think2, game::Fn (fnum::AfterPlacementHealthBox));
-	// self.nextthink2 = time + 0.75;
 	self.set (&qfields::nextthink2, G->time + 0.75f);
-	// };
 }
 
 /*QUAKED item_healthgem (0.3 0.3 1) (-8 -8 0) (8 8 32)
@@ -220,7 +188,6 @@ void item_healthgem (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::item_healthgem);
-	// void() item_healthgem = { item_healthvial(); };
 	qc::item_healthvial (self);
 }
 
@@ -229,13 +196,10 @@ float VR_AD_ArtifactItems (Ent xItem)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_ArtifactItems);
-	// if(xItem.ad_classtype == ad_CT_ARTSHARP || xItem.ad_classtype == ad_CT_ARTPIERCE)
 	if (E (xItem)->ad_classtype == qk::ad_CT_ARTSHARP || E (xItem)->ad_classtype == qk::ad_CT_ARTPIERCE)
 	{
-		// return xItem.items - (xItem.items & IT_QUAD);
 		return E (xItem)->items - (float)((int)E (xItem)->items & (int)qk::IT_QUAD);
 	}
-	// return xItem.items;
 	return E (xItem)->items;
 }
 
@@ -244,23 +208,16 @@ glm::vec3 AD_SharpSpread (Ent self, glm::vec3 spread)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_SharpSpread);
-	// if(!(self.ad_moditems & ad_IT_ARTSHARP))
 	if (!QI ((float)((int)self->ad_moditems & (int)qk::ad_IT_ARTSHARP)))
 	{
-		// return spread;
 		return spread;
 	}
-	// if(spread_x >= 0.1)
 	if (spread.x >= 0.100000001f)
 	{
-		// spread_x = spread_x * (ad_SPREAD_SSG2_x / ad_SPREAD_SSG_x);
 		spread.x = spread.x * 0.285714269f;
-		// spread_y = spread_y * (ad_SPREAD_SSG2_y / ad_SPREAD_SSG_y);
 		spread.y = spread.y * 0.5f;
-		// return spread;
 		return spread;
 	}
-	// return spread * (ad_SPREAD_SG2_x / ad_SPREAD_SG_x);
 	return spread * 0.25f;
 }
 
@@ -269,13 +226,11 @@ void AD_NailPierce (Ent xBody)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_NailPierce);
-	// entity p = self.owner;
 	int p = E (G->self)->owner.ofs ();
 	// if(!(p.flags & FL_CLIENT) || !(p.ad_moditems & ad_IT_ARTPIERCE) || !(xBody.flags & (FL_MONSTER | FL_CLIENT)) ||
 	float t0 = (!(float)((int)E (p)->flags & (int)qk::FL_CLIENT) ||
 	            !(float)((int)E (p)->ad_moditems & (int)qk::ad_IT_ARTPIERCE)) ||
 	           !(float)((int)E (xBody)->flags & (int)40.0f);
-	// xBody == p || xBody.solid == SOLID_BSP)
 	float t1 = xBody.ofs () == p;
 	t0 = t0 || t1;
 	if (!QI (t0))
@@ -284,10 +239,8 @@ void AD_NailPierce (Ent xBody)
 	}
 	if (t0 || t1)
 	{
-		// return;
 		return;
 	}
-	// if(xBody.ad_resist_nails > 0 && (AD_Rules() || AD_Run(xBody)))
 	t0 = E (xBody)->ad_resist_nails > 0.0f;
 	if (QI (t0))
 	{
@@ -300,79 +253,48 @@ void AD_NailPierce (Ent xBody)
 	}
 	if (t0 && t1)
 	{
-		// return; // (a body that resists nails stops them, as AD's)
+		// (a body that resists nails stops them, as AD's)
 		return;
 	}
-	// vector dir = normalize(self.velocity);
 	glm::vec3 dir = qbi::normalize (E (G->self)->velocity);
-	// if(dir == '0 0 0')
 	if (qveq (dir, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
-		// return;
 		return;
 	}
-	// vector at = self.origin;
 	glm::vec3 at = E (G->self)->origin;
-	// float steps = 0;
 	float steps = 0.0f;
-	// while(steps < 8)
 	while (frame.turn () && (steps < 8.0f))
 	{
-		// traceline(at, at + dir * 512, FALSE, self);
 		bi::traceline (at, at + (dir * 512.0f), 0.0f, G->self);
-		// if(trace_ent != xBody)
 		if (G->trace_ent != xBody)
 		{
-			// break;
 			break;
 		}
-		// at = at + dir * 16;
 		at = at + (dir * 16.0f);
-		// steps = steps + 1;
 		steps = steps + 1.0f;
 	}
-	// }
-	// if(steps >= 8 || pointcontents(at) != CONTENT_EMPTY)
 	if ((steps >= 8.0f) || (bi::pointcontents (at) != qk::CONTENT_EMPTY))
 	{
-		// return;
 		return;
 	}
-	// entity nail = self;
 	int nail = G->self.ofs ();
-	// self = p;
 	G->self = Ent (p);
-	// entity n = launch_spike(at, dir);
 	int n = qc::launch_spike (at, dir).ofs ();
-	// self = nail;
 	G->self = Ent (nail);
-	// n.classname = nail.classname;
 	Ent (n).set (&qfields::classname, E (nail)->classname);
-	// n.touch = nail.touch;
 	Ent (n).set (&qfields::touch, E (nail)->touch);
-	// setmodel(n, nail.model);
 	bi::setmodel (Ent (n), E (nail)->model);
-	// setsize(n, VEC_ORIGIN, VEC_ORIGIN);
 	bi::setsize (Ent (n), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-	// n.skin = nail.skin;
 	Ent (n).set (&qfields::skin, E (nail)->skin);
-	// n.effects = nail.effects;
 	Ent (n).set (&qfields::effects, E (nail)->effects);
-	// n.velocity = nail.velocity;
 	Ent (n).set (&qfields::velocity, E (nail)->velocity);
-	// n.angles = nail.angles;
 	Ent (n).set (&qfields::angles, E (nail)->angles);
-	// n.nextthink = nail.nextthink;
 	Ent (n).set (&qfields::nextthink, E (nail)->nextthink);
-	// n.vr_ad_pierced = nail.vr_ad_pierced + 1;
 	Ent (n).set (&qfields::vr_ad_pierced, E (nail)->vr_ad_pierced + 1.0f);
-	// if(random() < 0.2)
 	if (qbi::random () < 0.200000003f)
 	{
-		// SpawnMeatSpray(nail.origin, dir * 100);
 		qc::SpawnMeatSpray (game::self (), E (nail)->origin, dir * 100.0f);
 	}
-	// };
 }
 
 // vr_ad_items.qc:189
@@ -380,36 +302,25 @@ float AD_ArtifactDamage (Ent targ, Ent inflictor, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ArtifactDamage);
-	// if(!(targ.flags & FL_CLIENT) || !(targ.ad_moditems & ad_IT_ARTBLASTBELT))
 	if (!(float)((int)E (targ)->flags & (int)qk::FL_CLIENT) ||
 	    !(float)((int)E (targ)->ad_moditems & (int)qk::ad_IT_ARTBLASTBELT))
 	{
-		// return damage;
 		return damage;
 	}
-	// if(hit_kind == QVR_HITKIND_SPLASH)
 	if (G->hit_kind == qk::QVR_HITKIND_SPLASH)
 	{
-		// if(inflictor != world && targ.movetype == MOVETYPE_WALK)
 		if (inflictor != G->world && E (targ)->movetype == qk::MOVETYPE_WALK)
 		{
-			// vector dir = normalize(targ.origin - (inflictor.absmin + inflictor.absmax) * 0.5);
 			glm::vec3 dir = qbi::normalize (E (targ)->origin - ((E (inflictor)->absmin + E (inflictor)->absmax) * 0.5f));
-			// targ.velocity = targ.velocity + dir * damage * 8;
 			targ.set (&qfields::velocity, E (targ)->velocity + ((dir * damage) * 8.0f));
 		}
-		// ad_PlayBlastBeltSound(targ);
 		qc::ad_PlayBlastBeltSound (targ);
-		// return -1;
 		return -1.0f;
 	}
-	// if(targ.super_damage_finished > time)
 	if (E (targ)->super_damage_finished > G->time)
 	{
-		// return ceil(damage * 0.5);
 		return qbi::ceil (damage * 0.5f);
 	}
-	// return damage;
 	return damage;
 }
 
@@ -418,7 +329,6 @@ float AD_LavaShieldOn (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_LavaShieldOn);
-	// return (p.ad_moditems & ad_IT_ARTLAVASHIELD) != 0;
 	return (float)((int)E (p)->ad_moditems & (int)qk::ad_IT_ARTLAVASHIELD) != 0.0f;
 }
 
@@ -427,15 +337,11 @@ float AD_LavaShield (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_LavaShield);
-	// if(!AD_LavaShieldOn(p))
 	if (!QI (qc::AD_LavaShieldOn (p)))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// ad_PlayLavaShieldSound(p);
 	qc::ad_PlayLavaShieldSound (p);
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -444,101 +350,66 @@ float AD_JumpBoots (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_JumpBoots);
-	// if(!(self.ad_moditems & ad_IT_ARTJUMPBOOTS))
 	if (!QI ((float)((int)self->ad_moditems & (int)qk::ad_IT_ARTJUMPBOOTS)))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(!(self.flags & FL_JUMPRELEASED))
 	if (!QI ((float)((int)self->flags & (int)qk::FL_JUMPRELEASED)))
 	{
-		// return TRUE; // (a press a jump)
+		// (a press a jump)
 		return 1.0f;
 	}
-	// if(self.flags & FL_ONGROUND)
 	if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
-		// self.flags = self.flags - (self.flags & FL_JUMPRELEASED);
 		self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_JUMPRELEASED));
-		// self.flags = self.flags - FL_ONGROUND;
 		self.set (&qfields::flags, self->flags - qk::FL_ONGROUND);
-		// self.button2 = 0;
 		self.set (&qfields::button2, 0.0f);
-		// self.ad_jumpboots_sound = FALSE;
 		self.set (&qfields::ad_jumpboots_sound, 0.0f);
-		// self.ad_jumpboots_onground = FALSE;
 		self.set (&qfields::ad_jumpboots_onground, 0.0f);
-		// self.ad_jumpboots_airlvl = self.ad_jumpboots_airmax;
 		self.set (&qfields::ad_jumpboots_airlvl, self->ad_jumpboots_airmax);
-		// sound(self, CHAN_BODY, ad_SOUND_ARTJUMPBOOTS3A, 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTJUMPBOOTS3A), 1.0f, qk::ATTN_NORM);
-		// self.velocity_z = self.velocity_z + (ad_map_jumpheight > 0 ? ad_map_jumpheight : 270);
 		QSETF (self, fld::velocity_z, 619926, self->velocity.z + (G->ad_map_jumpheight > 0.0f ? G->ad_map_jumpheight : 270.0f));
-		// else if(self.ad_jumpboots_airmax == -1 || self.ad_jumpboots_airlvl >= 1 || self.ad_jumpboots_onground)
 	}
 	else
 	{
 		if (self->ad_jumpboots_airmax == -1.0f || self->ad_jumpboots_airlvl >= 1.0f || self->ad_jumpboots_onground)
 		{
-			// self.flags = self.flags - (self.flags & FL_JUMPRELEASED);
 			self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_JUMPRELEASED));
-			// self.button2 = 0;
 			self.set (&qfields::button2, 0.0f);
-			// self.ad_jumpboots_sound = time + 0.4;
 			self.set (&qfields::ad_jumpboots_sound, G->time + 0.400000006f);
-			// if(self.ad_jumpboots_onground)
 			if (self->ad_jumpboots_onground != 0.0f)
 			{
-				// self.ad_jumpboots_airlvl = self.ad_jumpboots_airmax;
 				self.set (&qfields::ad_jumpboots_airlvl, self->ad_jumpboots_airmax);
 			}
-			// self.ad_jumpboots_onground = FALSE;
 			self.set (&qfields::ad_jumpboots_onground, 0.0f);
-			// self.ad_jumpboots_airlvl = self.ad_jumpboots_airlvl - 1;
 			self.set (&qfields::ad_jumpboots_airlvl, self->ad_jumpboots_airlvl - 1.0f);
-			// sound(self, CHAN_BODY, ad_SOUND_ARTJUMPBOOTS3B, 1, ATTN_NORM);
 			qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTJUMPBOOTS3B), 1.0f, qk::ATTN_NORM);
-			// self.velocity_z = self.ad_jumpboots_height > 0 ? self.ad_jumpboots_height : ad_ART_JUMPHEIGHT;
 			QSETF (self,
 			       fld::velocity_z,
 			       619973,
 			       self->ad_jumpboots_height > 0.0f ? self->ad_jumpboots_height : qk::ad_ART_JUMPHEIGHT);
-			// else
-			// if(self.ad_jumpboots_sound < time)
 		}
 		else
 		{
 			if (self->ad_jumpboots_sound < G->time)
 			{
-				// self.ad_jumpboots_sound = time + 0.2;
 				self.set (&qfields::ad_jumpboots_sound, G->time + 0.200000003f);
-				// sound(self, CHAN_BODY, ad_SOUND_ARTJUMPBOOTS3C, 1, ATTN_NORM);
 				qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTJUMPBOOTS3C), 1.0f, qk::ATTN_NORM);
 			}
-			// return TRUE;
 			return 1.0f;
-			// if(self.ad_jumpboots_forward > 0)
 		}
 	}
 	if (self->ad_jumpboots_forward > 0.0f)
 	{
-		// vector flat = self.velocity;
 		glm::vec3 flat = self->velocity;
-		// flat_z = 0;
 		flat.z = 0.0f;
-		// float speed = vlen(flat);
 		float speed = qbi::vlen (flat);
-		// if(speed < self.ad_jumpboots_forward)
 		if (speed < self->ad_jumpboots_forward)
 		{
-			// makevectors(self.v_angle);
 			bi::makevectors (self->v_angle);
-			// self.velocity = self.velocity + normalize(v_forward) * (self.ad_jumpboots_forward - speed);
 			self.set (&qfields::velocity,
 			          self->velocity + (qbi::normalize (G->v_forward) * (self->ad_jumpboots_forward - speed)));
 		}
-		// return TRUE;
 	}
 	return 1.0f;
 }
@@ -548,36 +419,24 @@ float AD_ArtifactFade (Ent p, int xFinished, int xTime, Str xFade, Str xMessage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ArtifactFade);
-	// if(p.xFinished <= 0)
 	if (QCPP_LOADF (p, xFinished) <= 0.0f)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(p.xFinished < time + ad_PWR_FADING)
 	if (QCPP_LOADF (p, xFinished) < (G->time + qk::ad_PWR_FADING))
 	{
-		// if(p.xTime == 1)
 		if (QCPP_LOADF (p, xTime) == 1.0f)
 		{
-			// sprint(p, xMessage);
 			qc::sprint (p, xMessage);
-			// stuffcmd(p, "bf\n");
 			qc::stuffcmd (p, qstr::bf_nl);
-			// sound(p, CHAN_AUTO, xFade, 1, ATTN_NORM);
 			qc::sound (p, qk::CHAN_AUTO, xFade, 1.0f, qk::ATTN_NORM);
-			// p.xTime = time + 1;
 			QSETF (p, xTime, 620036, G->time + 1.0f);
 		}
-		// if(p.xTime < time)
 		if (QCPP_LOADF (p, xTime) < G->time)
 		{
-			// p.xTime = time + 1;
 			QSETF (p, xTime, 620042, G->time + 1.0f);
-			// stuffcmd(p, "bf\n");
 			qc::stuffcmd (p, qstr::bf_nl);
 		}
-		// return p.xFinished < time;
 	}
 	return QCPP_LOADF (p, xFinished) < G->time;
 }
@@ -587,13 +446,10 @@ float AD_HudSeconds (float xFinished)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_HudSeconds);
-	// if(xFinished == -1)
 	if (xFinished == -1.0f)
 	{
-		// return 255;
 		return 255.0f;
 	}
-	// return xFinished > time ? min(254, ceil(xFinished - time)) : 0;
 	if (xFinished > G->time)
 	{
 		return qbi::min_ (254.0f, qbi::ceil (xFinished - G->time));
@@ -606,7 +462,6 @@ float AD_Burning (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_Burning);
-	// return p.burn_fire != world && p.burn_fire.enemy == p && p.burn_fire.burn_end > time;
 	return (E (p)->burn_fire != G->world) && (E (E (p)->burn_fire)->enemy == p) &&
 	       (E (E (p)->burn_fire)->burn_end > G->time);
 }
@@ -616,13 +471,10 @@ void AD_HudSoonest (float xFinished)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_HudSoonest);
-	// if(xFinished > time && (vr_ad_soonest == 0 || xFinished < vr_ad_soonest))
 	if (xFinished > G->time && ((G->vr_ad_soonest == 0.0f) || (xFinished < G->vr_ad_soonest)))
 	{
-		// vr_ad_soonest = xFinished;
 		G->vr_ad_soonest = xFinished;
 	}
-	// };
 }
 
 // vr_ad_items.qc:359
@@ -630,109 +482,81 @@ void AD_HudUpdate (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_HudUpdate);
-	// float m = p.ad_moditems;
 	float m = E (p)->ad_moditems;
-	// float bits = 0;
 	float bits = 0.0f;
-	// if(m & ad_IT_ARTLAVASHIELD) bits = bits | 1;
 	if ((float)((int)m & (int)qk::ad_IT_ARTLAVASHIELD) != 0.0f)
 	{
 		bits = (float)((int)bits | (int)1.0f);
 	}
-	// if(m & ad_IT_ARTAIRTANK) bits = bits | 2;
 	if ((float)((int)m & (int)qk::ad_IT_ARTAIRTANK) != 0.0f)
 	{
 		bits = (float)((int)bits | (int)2.0f);
 	}
-	// if(m & ad_IT_ARTBLASTBELT) bits = bits | 4;
 	if ((float)((int)m & (int)qk::ad_IT_ARTBLASTBELT) != 0.0f)
 	{
 		bits = (float)((int)bits | (int)4.0f);
 	}
-	// if(m & ad_IT_ARTJUMPBOOTS) bits = bits | 8;
 	if ((float)((int)m & (int)qk::ad_IT_ARTJUMPBOOTS) != 0.0f)
 	{
 		bits = (float)((int)bits | (int)8.0f);
 	}
-	// if(m & ad_IT_ARTSHARP) bits = bits | 16;
 	if ((float)((int)m & (int)qk::ad_IT_ARTSHARP) != 0.0f)
 	{
 		bits = (float)((int)bits | (int)16.0f);
 	}
-	// if(m & ad_IT_ARTPIERCE) bits = bits | 32;
 	if ((float)((int)m & (int)qk::ad_IT_ARTPIERCE) != 0.0f)
 	{
 		bits = (float)((int)bits | (int)32.0f);
 	}
-	// if(AD_Burning(p)) bits = bits | 64;
 	if (qc::AD_Burning (p) != 0.0f)
 	{
 		bits = (float)((int)bits | (int)64.0f);
 	}
-	// if(p.ad_poisoned) bits = bits | 128;
 	if (E (p)->ad_poisoned != 0.0f)
 	{
 		bits = (float)((int)bits | (int)128.0f);
 	}
-	// if(p.ad_bleeding) bits = bits | 256;
 	if (E (p)->ad_bleeding != 0.0f)
 	{
 		bits = (float)((int)bits | (int)256.0f);
 	}
-	// float keys = 0;
 	float keys = 0.0f;
-	// if(m & ad_IT_CKEY1) { bits = bits | 512; keys = keys + (p.ad_ckeyskin1 & 15); }
 	if ((float)((int)m & (int)qk::ad_IT_CKEY1) != 0.0f)
 	{
 		bits = (float)((int)bits | (int)512.0f);
 		keys = keys + (float)((int)E (p)->ad_ckeyskin1 & (int)15.0f);
 	}
-	// if(m & ad_IT_CKEY2) { bits = bits | 1024; keys = keys + (p.ad_ckeyskin2 & 15) * 16; }
 	if ((float)((int)m & (int)qk::ad_IT_CKEY2) != 0.0f)
 	{
 		bits = (float)((int)bits | (int)1024.0f);
 		keys = keys + ((float)((int)E (p)->ad_ckeyskin2 & (int)15.0f) * 16.0f);
 	}
-	// if(m & ad_IT_CKEY3) { bits = bits | 2048; keys = keys + (p.ad_ckeyskin3 & 15) * 256; }
 	if ((float)((int)m & (int)qk::ad_IT_CKEY3) != 0.0f)
 	{
 		bits = (float)((int)bits | (int)2048.0f);
 		keys = keys + ((float)((int)E (p)->ad_ckeyskin3 & (int)15.0f) * 256.0f);
 	}
-	// if(m & ad_IT_CKEY4) { bits = bits | 4096; keys = keys + (p.ad_ckeyskin4 & 15) * 4096; }
 	if ((float)((int)m & (int)qk::ad_IT_CKEY4) != 0.0f)
 	{
 		bits = (float)((int)bits | (int)4096.0f);
 		keys = keys + ((float)((int)E (p)->ad_ckeyskin4 & (int)15.0f) * 4096.0f);
 	}
-	// p.vr_ad_hud = bits;
 	p.set (&qfields::vr_ad_hud, bits);
-	// p.vr_ad_hudkeys = keys;
 	p.set (&qfields::vr_ad_hudkeys, keys);
-	// p.vr_ad_hudtime = vr_ad_soonest > time ? ceil(vr_ad_soonest - time) : 0;
 	p.set (&qfields::vr_ad_hudtime, G->vr_ad_soonest > G->time ? qbi::ceil (G->vr_ad_soonest - G->time) : 0.0f);
-	// p.vr_ad_hudart1 = ((bits & 1) ? AD_HudSeconds(p.ad_lavashield_finished) : 0) +
-	// ((bits & 2) ? AD_HudSeconds(p.ad_airtank_finished) : 0) * 256 +
 	float ternary_77504 = (float)((int)bits & (int)1.0f) != 0.0f ? qc::AD_HudSeconds (E (p)->ad_lavashield_finished) : 0.0f;
 	float t0 = ternary_77504 +
 	           (((float)((int)bits & (int)2.0f) != 0.0f ? qc::AD_HudSeconds (E (p)->ad_airtank_finished) : 0.0f) * 256.0f);
-	// ((bits & 4) ? AD_HudSeconds(p.ad_blastbelt_finished) : 0) * 65536;
 	p.set (&qfields::vr_ad_hudart1,
 	       t0 + (((float)((int)bits & (int)4.0f) != 0.0f ? qc::AD_HudSeconds (E (p)->ad_blastbelt_finished) : 0.0f) *
 	             65536.0f));
-	// p.vr_ad_hudart2 = ((bits & 8) ? AD_HudSeconds(p.ad_jumpboots_finished) : 0) +
-	// ((bits & 16) ? AD_HudSeconds(p.ad_sharpshoot_finished) : 0) * 256 +
 	float ternary_77507 = (float)((int)bits & (int)8.0f) != 0.0f ? qc::AD_HudSeconds (E (p)->ad_jumpboots_finished) : 0.0f;
 	t0 = ternary_77507 +
 	     (((float)((int)bits & (int)16.0f) != 0.0f ? qc::AD_HudSeconds (E (p)->ad_sharpshoot_finished) : 0.0f) * 256.0f);
-	// ((bits & 32) ? AD_HudSeconds(p.ad_nailpiercer_finished) : 0) * 65536;
 	p.set (&qfields::vr_ad_hudart2,
 	       t0 + (((float)((int)bits & (int)32.0f) != 0.0f ? qc::AD_HudSeconds (E (p)->ad_nailpiercer_finished) : 0.0f) *
 	             65536.0f));
-	// float burn = AD_Burning(p) ? min(255, ceil(p.burn_fire.burn_end - time)) : 0;
 	float burn = qc::AD_Burning (p) != 0.0f ? qbi::min_ (255.0f, qbi::ceil (E (E (p)->burn_fire)->burn_end - G->time)) : 0.0f;
-	// p.vr_ad_huddebuff = (p.ad_poisoned ? min(255, max(1, ceil(p.ad_poisoned_qty))) : 0) +
-	// (p.ad_bleeding ? min(255, max(1, ceil(p.ad_bleeding_qty))) : 0) * 256 + burn * 65536;
 	float ternary_77512 = E (p)->ad_poisoned != 0.0f
 	                          ? qbi::min_ (255.0f, qbi::max_ (1.0f, qbi::ceil (E (p)->ad_poisoned_qty)))
 	                          : 0.0f;
@@ -741,10 +565,8 @@ void AD_HudUpdate (Ent p)
 	       256.0f)) +
 	     (burn * 65536.0f);
 	p.set (&qfields::vr_ad_huddebuff, t0);
-	// p.vr_ad_hudup = VR_AD_FeatureScope(AD_UpgradeScope()) ? AD_PackWeaponUpgrades(p) : 0;
 	p.set (&qfields::vr_ad_hudup,
 	       qc::VR_AD_FeatureScope (qc::AD_UpgradeScope ()) != 0.0f ? qc::AD_PackWeaponUpgrades (p) : 0.0f);
-	// };
 }
 
 // vr_ad_items.qc:396
@@ -752,85 +574,64 @@ void AD_ArtifactsTick (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_ArtifactsTick);
-	// vr_ad_soonest = 0;
 	G->vr_ad_soonest = 0.0f;
-	// if(self.health > 0 && !intermission_running && ad_cinematic_running <= 0)
 	if ((self->health > 0.0f) && (!G->intermission_running) && (G->ad_cinematic_running <= 0.0f))
 	{
-		// if(AD_ArtifactFade(self, ad_lavashield_finished, ad_lavashield_time, ad_SOUND_ARTLSHIELD2, "Aegis is falling apart!\n"))
 		if (qc::AD_ArtifactFade (self,
 		                         fld::ad_lavashield_finished,
 		                         fld::ad_lavashield_time,
 		                         Str (G->ad_SOUND_ARTLSHIELD2),
 		                         qstr::aegis_is_falling_apart_nl) != 0.0f)
 		{
-			// ad_ResetPowerLavaShield(self, 0);
 			qc::ad_ResetPowerLavaShield (self, 0.0f);
 		}
-		// if(self.ad_airtank_finished > 0 || self.ad_airtank_finished == -1)
 		if ((self->ad_airtank_finished > 0.0f) || (self->ad_airtank_finished == -1.0f))
 		{
-			// self.air_finished = time + VR_AirSupply(); // (no drowning)
+			// (no drowning)
 			float t90 = qc::VR_AirSupply ();
 			self.set (&qfields::air_finished, G->time + t90);
-			// if(self.ad_airtank_level != self.waterlevel)
 			if (self->ad_airtank_level != self->waterlevel)
 			{
-				// if((self.ad_airtank_level > 2) != (self.waterlevel > 2)) self.ad_airtank_sound = 0;
 				if ((self->ad_airtank_level > 2.0f) != (self->waterlevel > 2.0f))
 				{
 					self.set (&qfields::ad_airtank_sound, 0.0f);
 				}
-				// self.ad_airtank_level = self.waterlevel;
 				QSETF (self, fld::ad_airtank_level, 620347, self->waterlevel);
 			}
-			// if(self.ad_airtank_sound < time && !self.ad_airtank_silent && self.ad_airtank_volume > 0)
 			if ((self->ad_airtank_sound < G->time) && !self->ad_airtank_silent && (self->ad_airtank_volume > 0.0f))
 			{
-				// if(self.waterlevel == 3)
 				if (self->waterlevel == 3.0f)
 				{
-					// sound(self, CHAN_ITEM, ad_SOUND_ARTAIRTANK3, min(1, (0.5 + random() * 0.5) * self.ad_airtank_volume), ATTN_IDLE);
 					qc::sound (self,
 					           qk::CHAN_ITEM,
 					           Str (G->ad_SOUND_ARTAIRTANK3),
 					           qbi::min_ (1.0f, (0.5f + (qbi::random () * 0.5f)) * self->ad_airtank_volume),
 					           qk::ATTN_IDLE);
-					// self.ad_airtank_sound = time + 4;
 					QSETF (self, fld::ad_airtank_sound, 620378, G->time + 4.0f);
-					// else if(!self.ad_airtank_outwater)
 				}
 				else if (!QI (self->ad_airtank_outwater))
 				{
-					// sound(self, CHAN_ITEM, ad_SOUND_ARTAIRTANK3B, min(1, (0.3 + random() * 0.3) * self.ad_airtank_volume), ATTN_IDLE);
 					qc::sound (self,
 					           qk::CHAN_ITEM,
 					           Str (G->ad_SOUND_ARTAIRTANK3B),
 					           qbi::min_ (1.0f, (0.300000012f + (qbi::random () * 0.300000012f)) * self->ad_airtank_volume),
 					           qk::ATTN_IDLE);
-					// self.ad_airtank_sound = time + 3 + random();
 					QSETF (self, fld::ad_airtank_sound, 620400, (G->time + 3.0f) + qbi::random ());
 				}
-				// if(self.ad_airtank_finished > 0 && self.ad_airtank_finished < time + ad_PWR_FADING)
 			}
 			if (self->ad_airtank_finished > 0.0f && self->ad_airtank_finished < (G->time + qk::ad_PWR_FADING))
 			{
-				// self.ad_airtank_sound = time + 4;
 				self.set (&qfields::ad_airtank_sound, G->time + 4.0f);
-				// self.ad_airtank_silent = FALSE;
 				self.set (&qfields::ad_airtank_silent, 0.0f);
 			}
-			// if(AD_ArtifactFade(self, ad_airtank_finished, ad_airtank_time, ad_SOUND_ARTAIRTANK2, "Air supply in Tanks is expiring\n"))
 			if (qc::AD_ArtifactFade (self,
 			                         fld::ad_airtank_finished,
 			                         fld::ad_airtank_time,
 			                         Str (G->ad_SOUND_ARTAIRTANK2),
 			                         qstr::air_supply_in_tanks_is_expiring) != 0.0f)
 			{
-				// ad_ResetPowerAirTank(self, 0);
 				qc::ad_ResetPowerAirTank (self, 0.0f);
 			}
-			// if(AD_ArtifactFade(self, ad_blastbelt_finished, ad_blastbelt_time, ad_SOUND_ARTBLASTBELT2, "Blast belt is failing\n"))
 		}
 		if (qc::AD_ArtifactFade (self,
 		                         fld::ad_blastbelt_finished,
@@ -838,40 +639,32 @@ void AD_ArtifactsTick (Ent self)
 		                         Str (G->ad_SOUND_ARTBLASTBELT2),
 		                         qstr::blast_belt_is_failing_nl) != 0.0f)
 		{
-			// ad_ResetPowerBlastbelt(self, 0);
 			qc::ad_ResetPowerBlastbelt (self, 0.0f);
 		}
-		// if(AD_ArtifactFade(self, ad_jumpboots_finished, ad_jumpboots_time, ad_SOUND_ARTJUMPBOOTS2, "Jump Boots are wearing off\n"))
 		if (qc::AD_ArtifactFade (self,
 		                         fld::ad_jumpboots_finished,
 		                         fld::ad_jumpboots_time,
 		                         Str (G->ad_SOUND_ARTJUMPBOOTS2),
 		                         qstr::jump_boots_are_wearing_off_nl) != 0.0f)
 		{
-			// ad_ResetPowerJumpBoots(self, 0);
 			qc::ad_ResetPowerJumpBoots (self, 0.0f);
 		}
-		// if(AD_ArtifactFade(self, ad_sharpshoot_finished, ad_sharpshoot_time, ad_SOUND_ARTSHARP2, "Sharpshooter has almost gone\n"))
 		if (qc::AD_ArtifactFade (self,
 		                         fld::ad_sharpshoot_finished,
 		                         fld::ad_sharpshoot_time,
 		                         Str (G->ad_SOUND_ARTSHARP2),
 		                         qstr::sharpshooter_has_almost_gone_nl) != 0.0f)
 		{
-			// ad_ResetPowerSharp(self, 0);
 			qc::ad_ResetPowerSharp (self, 0.0f);
 		}
-		// if(AD_ArtifactFade(self, ad_nailpiercer_finished, ad_nailpiercer_time, ad_SOUND_ARTNAILP2, "Nail Piercer is wearing off\n"))
 		if (qc::AD_ArtifactFade (self,
 		                         fld::ad_nailpiercer_finished,
 		                         fld::ad_nailpiercer_time,
 		                         Str (G->ad_SOUND_ARTNAILP2),
 		                         qstr::nail_piercer_is_wearing_off_nl) != 0.0f)
 		{
-			// ad_ResetPowerPiercer(self, 0);
 			qc::ad_ResetPowerPiercer (self, 0.0f);
 		}
-		// if((self.ad_moditems & ad_IT_ARTJUMPBOOTS) && (self.flags & FL_ONGROUND))
 		float t0 = (float)((int)self->ad_moditems & (int)qk::ad_IT_ARTJUMPBOOTS);
 		float t1 = t0 != 0.0f;
 		if (QI (t1))
@@ -880,25 +673,16 @@ void AD_ArtifactsTick (Ent self)
 		}
 		if (t0 && t1)
 		{
-			// self.ad_jumpboots_onground = TRUE;
 			self.set (&qfields::ad_jumpboots_onground, 1.0f);
 		}
-		// AD_HudSoonest(self.ad_lavashield_finished);
 	}
 	qc::AD_HudSoonest (self->ad_lavashield_finished);
-	// AD_HudSoonest(self.ad_airtank_finished);
 	qc::AD_HudSoonest (self->ad_airtank_finished);
-	// AD_HudSoonest(self.ad_blastbelt_finished);
 	qc::AD_HudSoonest (self->ad_blastbelt_finished);
-	// AD_HudSoonest(self.ad_jumpboots_finished);
 	qc::AD_HudSoonest (self->ad_jumpboots_finished);
-	// AD_HudSoonest(self.ad_sharpshoot_finished);
 	qc::AD_HudSoonest (self->ad_sharpshoot_finished);
-	// AD_HudSoonest(self.ad_nailpiercer_finished);
 	qc::AD_HudSoonest (self->ad_nailpiercer_finished);
-	// AD_HudUpdate(self);
 	qc::AD_HudUpdate (self);
-	// };
 }
 
 // vr_ad_items.qc:456
@@ -906,7 +690,6 @@ float VR_AD_ButtonEnabled (Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_ButtonEnabled);
-	// return b.ad_classtype != ad_CT_FUNCBUTTON || !(b.ad_estate & ad_ESTATE_BLOCK);
 	return (E (b)->ad_classtype != qk::ad_CT_FUNCBUTTON) || !(float)((int)E (b)->ad_estate & (int)qk::ad_ESTATE_BLOCK);
 }
 
@@ -915,16 +698,12 @@ float VR_AD_ButtonFire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_ButtonFire);
-	// if(self.ad_classtype != ad_CT_FUNCBUTTON) return FALSE;
 	if (self->ad_classtype != qk::ad_CT_FUNCBUTTON)
 	{
 		return 0.0f;
 	}
-	// ad_func_button_fire();
 	qc::ad_func_button_fire (self);
-	// vr_button_how = NULLSTR;
 	G->vr_button_how = game::Str (QI (0.0f));
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -934,25 +713,19 @@ float VR_AD_ButtonTouch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_ButtonTouch);
 	const Ent self = game::self ();
-	// if(self.ad_classtype != ad_CT_FUNCBUTTON) return FALSE;
 	if (self->ad_classtype != qk::ad_CT_FUNCBUTTON)
 	{
 		return 0.0f;
 	}
-	// if(other.classname != "player" || !VR_AD_ButtonEnabled(self) || self.state == STATE_UP || self.state == STATE_TOP) return TRUE;
 	if ((QCPP_SNE (E (G->other)->classname, qstr::player) || !qc::VR_AD_ButtonEnabled (G->self) ||
 	     (self->state == qk::STATE_UP)) ||
 	    self->state == qk::STATE_TOP)
 	{
 		return 1.0f;
 	}
-	// VRButtonPressHaptic(other);
 	qc::VRButtonPressHaptic (G->other);
-	// self.enemy = other;
 	self.set (&qfields::enemy, G->other);
-	// VR_AD_ButtonFire();
 	qc::VR_AD_ButtonFire (self);
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -961,13 +734,9 @@ void VR_AD_ButtonSpawned (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_ButtonSpawned);
-	// self.handtouch = button_handtouch;
 	self.set (&qfields::handtouch, game::Fn (fnum::button_handtouch));
-	// self.vr_wpntouch = button_wpntouch;
 	self.set (&qfields::vr_wpntouch, game::Fn (fnum::button_wpntouch));
-	// self.touch = button_touch_any;
 	self.set (&qfields::touch, game::Fn (fnum::button_touch_any));
-	// };
 }
 
 // vr_ad_items.qc:484
@@ -976,76 +745,43 @@ void VR_AD_BackpackSetup (Ent bag)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_BackpackSetup);
 	glm::vec3 scale;
-	// entity os = self;
-	// self = bag;
 	const SelfScope selfScope (bag);
-	// vector lo = modelbounds(bag, 0), hi = modelbounds(bag, 1);
 	glm::vec3 lo = bi::modelbounds (bag, 0.0f);
 	glm::vec3 hi = bi::modelbounds (bag, 1.0f);
-	// entity ref = spawn();
 	int ref = bi::spawn ().ofs ();
-	// setmodel(ref, "progs/backpack.mdl");
 	bi::setmodel (Ent (ref), qstr::progs_backpack_mdl);
-	// vector target = (modelbounds(ref, 1) - modelbounds(ref, 0)) * 0.75;
 	glm::vec3 v0 = bi::modelbounds (Ent (ref), 1.0f);
 	v0 = v0 - bi::modelbounds (Ent (ref), 0.0f);
 	glm::vec3 target = v0 * 0.75f;
-	// remove(ref);
 	bi::remove (Ent (ref));
-	// vector size = hi - lo;
 	glm::vec3 size = hi - lo;
-	// scale_x = target_x / max(1, size_x);
 	scale.x = target.x / qbi::max_ (1.0f, size.x);
-	// scale_y = target_y / max(1, size_y);
 	scale.y = target.y / qbi::max_ (1.0f, size.y);
-	// scale_z = target_z / max(1, size_z);
 	scale.z = target.z / qbi::max_ (1.0f, size.z);
-	// VR_ScaleUtil_SetScale(bag, scale);
 	qc::VR_ScaleUtil_SetScale (bag, scale);
-	// bag.model_scale_origin = '0 0 0';
 	bag.set (&qfields::model_scale_origin, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// bag.model_offset = -(hi + lo) * 0.5;
 	bag.set (&qfields::model_offset, (glm::vec3 (0.0f, 0.0f, 0.0f) - (hi + lo)) * 0.5f);
-	// setsize(bag, -target * 0.5, target * 0.5);
 	bi::setsize (bag, (glm::vec3 (0.0f, 0.0f, 0.0f) - target) * 0.5f, target * 0.5f);
-	// bag.handtouch = ad_item_touch;
 	bag.set (&qfields::handtouch, game::Fn (fnum::ad_item_touch));
-	// MakeGrabbable(bag);
 	qc::MakeGrabbable (bag);
-	// bag.flags |= FL_FORCEGRABBABLE;
 	bag.set (&qfields::flags, (float)((int)E (bag)->flags | (int)qk::FL_FORCEGRABBABLE));
-	// bag.solid = SOLID_NOT_BUT_TOUCHABLE;
 	bag.set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
-	// bag.touch = forcegrabbable_touch;
 	bag.set (&qfields::touch, game::Fn (fnum::forcegrabbable_touch));
-	// bag.owner = world;
 	bag.set (&qfields::owner, G->world);
-	// bag.vr_pickup_obj = QVR_PICKUPOBJ_HOLSTER;
 	bag.set (&qfields::vr_pickup_obj, qk::QVR_PICKUPOBJ_HOLSTER);
-	// SetThrownWeaponDealDamage(bag, FALSE);
 	qc::SetThrownWeaponDealDamage (bag, 0.0f);
-	// SetThrownWeaponDisappearOnHit(bag, FALSE);
 	qc::SetThrownWeaponDisappearOnHit (bag, 0.0f);
-	// VR_Carry_Setup(bag);
 	qc::VR_Carry_Setup (bag);
-	// bag.throwhit = QVR_THROWHIT_HIT;
 	bag.set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
-	// bag.ad_item_flrcheck = 0; // physics owns movement; AD's broad floor checks must not teleport a held bag
+	// physics owns movement; AD's broad floor checks must not teleport a held bag
 	bag.set (&qfields::ad_item_flrcheck, 0.0f);
-	// bag.think = backpack_think;
 	bag.set (&qfields::think, game::Fn (fnum::backpack_think));
-	// bag.nextthink = time + 0.02;
 	bag.set (&qfields::nextthink, G->time + 0.0199999996f);
-	// if(bag.ad_item_expired > 0)
 	if (E (bag)->ad_item_expired > 0.0f)
 	{
-		// bag.think2 = SUB_Remove;
 		bag.set (&qfields::think2, game::Fn (fnum::SUB_Remove));
-		// bag.nextthink2 = bag.ad_item_expired;
 		bag.set (&qfields::nextthink2, E (bag)->ad_item_expired);
 	}
-	// self = os;
-	// };
 }
 
 // vr_ad_items.qc:527
@@ -1054,14 +790,11 @@ float VR_AD_BackpackRestore ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_BackpackRestore);
 	const Ent self = game::self ();
-	// if(self.ad_touch2 != ad_BackpackTouch)
 	if (self->ad_touch2 != game::Fn (fnum::ad_BackpackTouch))
 	{
-		// if((self.flags & ad_FL_ITEM) && self.ad_classgroup != ad_CG_WEAPON && self.ad_touch2)
 		if ((float)((int)self->flags & (int)qk::FL_ITEM) && (self->ad_classgroup != qk::ad_CG_WEAPON) &&
 		    self->ad_touch2.bits ())
 		{
-			// self.handtouch = ad_item_touch;
 			self.set (&qfields::handtouch, game::Fn (fnum::ad_item_touch));
 			// sysitems2 (sysaudit A Items 2): AD's artifacts (the Tome too), custom keys and item_custom (AD's key group)
 			// and AD's armour are hand pickups like ours (VR_PickupObj_Mark: held, holstered, handed over, armour worn at
@@ -1079,12 +812,9 @@ float VR_AD_BackpackRestore ()
 				qc::VR_PickupObj_Mark (self, pickupArmour);
 			}
 		}
-		// return FALSE;
 		return 0.0f;
 	}
-	// VR_AD_BackpackSetup(self);
 	qc::VR_AD_BackpackSetup (G->self);
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -1093,18 +823,15 @@ void AD_SpawnLive_Finish ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_SpawnLive_Finish);
-	// VR_AD_LiveBossStart(); // (a scripted boss, the judicator's or the ice golem's: named and woken, vr_ad_monsters.qc)
+	// (a scripted boss, the judicator's or the ice golem's: named and woken, vr_ad_monsters.qc)
 	qc::VR_AD_LiveBossStart ();
-	// float n = 0;
 	float n = 0.0f;
-	// while(n < 3) // (a removed one: its think is cleared)
+	// (a removed one: its think is cleared)
 	while (frame.turn () && (n < 3.0f))
 	{
-		// if(self.think == ad_item_backpack_setup) { ad_item_backpack_setup(); }
 		if (E (G->self)->think == game::Fn (fnum::ad_item_backpack_setup))
 		{
 			qc::ad_item_backpack_setup ();
-			// else if((self.flags & ad_FL_ITEM) && self.ad_estate_use && self.think == self.ad_estate_use) { self.think(); }
 		}
 		else
 		{
@@ -1112,18 +839,14 @@ void AD_SpawnLive_Finish ()
 			    (E (G->self)->think == E (G->self)->ad_estate_use))
 			{
 				QCALLD (E (G->self)->think);
-				// else { return; }
 			}
 			else
 			{
 				return;
-				// n = n + 1;
 			}
 		}
 		n = n + 1.0f;
 	}
-	// }
-	// };
 }
 } // namespace qc
 

@@ -41,9 +41,7 @@ void StopEarthQuake ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::StopEarthQuake);
-	// hip_earthquake = 0;
 	G->hip_earthquake = 0.0f;
-	// };
 }
 
 // hip_quake.qc:17
@@ -51,22 +49,17 @@ void EarthQuakeTime (float value)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::EarthQuakeTime);
-	// value = value + time;
 	value = value + G->time;
-	// if(value > hip_earthquake)
 	if (value > G->hip_earthquake)
 	{
-		// hip_earthquake = value;
 		G->hip_earthquake = value;
 	}
-	// };
 }
 
 // hip_quake.qc:26
 void earthquake_prethink ()
 {
 	const FnFrame frame (fnum::earthquake_prethink);
-	// };
 }
 
 // hip_quake.qc:35
@@ -74,38 +67,27 @@ void earthquake_postthink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::earthquake_postthink);
-	// if(hip_earthquake > time)
 	if (G->hip_earthquake > G->time)
 	{
-		// if(quakeactive == 0)
 		if (G->quakeactive == 0.0f)
 		{
-			// sound(self, CHAN_VOICE, "misc/quake.wav", 1, ATTN_NONE);
 			qc::sound (self, qk::CHAN_VOICE, qstr::misc_quake_wav, 1.0f, qk::ATTN_NONE);
-			// quakeactive = 1;
 			G->quakeactive = 1.0f;
 		}
-		// if(self.flags & FL_ONGROUND)
 		if (!((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f))
 		{
 			return;
 		}
-		// self.velocity = self.velocity + (random() * '0 0 150');
 		glm::vec3 v0 = self->velocity;
 		glm::vec3 v1 = qbi::random () * glm::vec3 (0.0f, 0.0f, 150.0f);
 		self.set (&qfields::velocity, v0 + v1);
-		// };
 		return;
 	}
-	// if(quakeactive == 1)
 	if (G->quakeactive == 1.0f)
 	{
-		// sound(self, CHAN_VOICE, "misc/quakeend.wav", 1, ATTN_NONE);
 		qc::sound (self, qk::CHAN_VOICE, qstr::misc_quakeend_wav, 1.0f, qk::ATTN_NONE);
-		// quakeactive = 0;
 		G->quakeactive = 0.0f;
 	}
-	// };
 }
 
 // hip_quake.qc:62
@@ -113,9 +95,7 @@ void hip_earthquake_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hip_earthquake_use);
-	// EarthQuakeTime(self.dmg);
 	qc::EarthQuakeTime (self->dmg);
-	// };
 }
 
 /*QUAKED func_earthquake (0 0 0.5) (0 0 0) (32 32 32)
@@ -128,25 +108,16 @@ void func_earthquake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_earthquake);
-	// quakeactive = 0;
 	G->quakeactive = 0.0f;
-	// precache_sound("misc/quake.wav");
 	bi::precache_sound (qstr::misc_quake_wav);
-	// precache_sound("misc/quakeend.wav");
 	bi::precache_sound (qstr::misc_quakeend_wav);
-	// self.classname = "earthquake";
 	self.set (&qfields::classname, qstr::earthquake);
-	// self.use = hip_earthquake_use;
 	self.set (&qfields::use, game::Fn (fnum::hip_earthquake_use));
-	// self.think = SUB_Null;
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
-	// if(!self.dmg)
 	if (!QI (self->dmg))
 	{
-		// self.dmg = 0.8;
 		self.set (&qfields::dmg, 0.800000012f);
 	}
-	// };
 }
 } // namespace qc
 

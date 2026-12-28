@@ -161,22 +161,18 @@ static void cu_f_run1_act (Ent)
 	// void() cu_f_run1 =[ $swim1, cu_f_run2 ] {cu_nmfast(); cu_ai_run(12);
 	qc::cu_nmfast (game::self ());
 	qc::cu_ai_run (12.0f);
-	// float cu_r = 0.33;
 	float cu_r = 0.330000013f;
-	// if (cu_skill == 3) cu_r = 0.2; // lots of fast fish on nightmare makes a racket
+	// lots of fast fish on nightmare makes a racket
 	if (G->cu_skill == 3.0f)
 	{
 		cu_r = 0.200000003f;
 	}
-	// if (random() < cu_r)
 	if (qbi::random () < cu_r)
 	{
-		// sound (self, cu_CHAN_VOICE, "fish/idle.wav", 1, cu_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_idle_wav, 1.0f, qk::ATTN_NORM);
 	}
-	// cu_fish_check_attack(); // calling this after ai_run is such a hack
+	// calling this after ai_run is such a hack
 	qc::cu_fish_check_attack ();
-	// }
 }
 
 // copper/cu_m_fish.qc:92
@@ -184,29 +180,20 @@ void cu_fish_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_melee);
-	// if (!self.enemy || !cu_alive(self.enemy))
 	if (QCPP_ENOT (E (G->self)->enemy) || !qc::cu_alive (Ent (QI (E (G->self)->enemy.bits ()))))
 	{
-		// return;  // removed before stroke
+		// removed before stroke
 		return;
 	}
-	// if (vlen(self.enemy.origin - self.origin) > 60)
 	if (qbi::vlen (E (E (G->self)->enemy)->origin - E (G->self)->origin) > 60.0f)
 	{
-		// self.think = cu_f_run1;
 		game::self ().set (&qfields::think, game::Fn (fnum::cu_f_run1));
-		// cu_ai_attack_finished(1);
 		qc::cu_ai_attack_finished (game::self (), 1.0f);
-		// return;
 		return;
 	}
-	// sound (self, cu_CHAN_VOICE, "fish/bite.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_bite_wav, 1.0f, qk::ATTN_NORM);
-	// cu_ldmg = 6 + random() * 6;
 	float cu_ldmg = 6.0f + (qbi::random () * 6.0f);
-	// cu_T_Damage (self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
 	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, qk::cu_DMGTYPE_MELEE);
-	// }
 }
 
 // copper/cu_m_fish.qc:116
@@ -214,25 +201,18 @@ float cu_fish_checkdash (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_checkdash);
-	// if (cu_skill != 3)
 	if (G->cu_skill != 3.0f)
 	{
-		// return cu_FALSE;
 		return 0.0f;
 	}
-	// if (cu_enemy_range != cu_RANGE_NEAR || !cu_infront(self.enemy))
 	if (G->cu_enemy_range != qk::RANGE_NEAR || !qc::cu_infront (self, self->enemy))
 	{
-		// return cu_FALSE;
 		return 0.0f;
 	}
-	// if (random() < 0.3)
 	if (qbi::random () < 0.300000012f)
 	{
-		// return cu_FALSE;
 		return 0.0f;
 	}
-	// return cu_TRUE;
 	return 1.0f;
 }
 
@@ -241,31 +221,21 @@ void cu_fish_checkcontinuedash ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_checkcontinuedash);
-	// if (vlen(self.origin - self.enemy.origin) < 60)
 	if (qbi::vlen (E (G->self)->origin - E (E (G->self)->enemy)->origin) < 60.0f)
 	{
-		// if(cu_infront(self.enemy))
 		if (qc::cu_infront (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f)
 		{
-			// cu_f_attack3();
 			game::playFrame (game::Fn (fnum::cu_f_attack3));
-			// return;
 			return;
 		}
-		// cu_f_run1();
 		game::playFrame (game::Fn (fnum::cu_f_run1));
-		// return;
 		return;
 	}
-	// if (!cu_ai_fishmovecheck() || self.velocity != self.cu_oldvelocity)
 	if (!qc::cu_ai_fishmovecheck (game::self ()) || qvne (E (G->self)->velocity, E (G->self)->cu_oldvelocity))
 	{
-		// cu_f_run1();
 		game::playFrame (game::Fn (fnum::cu_f_run1));
-		// return;
 		return;
 	}
-	// }
 }
 
 // copper/cu_m_fish.qc:144
@@ -273,19 +243,13 @@ void cu_f_dash (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_f_dash);
-	// cu_ai_face();
 	qc::cu_ai_face (self);
-	// cu_ai_face();
 	qc::cu_ai_face (self);
-	// self.velocity = normalize(cu_enemy_vispos() - self.origin) * 300;
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
 	glm::vec3 v0 = qbi::normalize (QV (OFS_RETURN) - self->origin) * 300.0f;
 	self.set (&qfields::velocity, v0);
-	// self.cu_oldvelocity = self.velocity;
 	self.set (&qfields::cu_oldvelocity, self->velocity);
-	// cu_f_dash1();
 	game::playFrame (game::Fn (fnum::cu_f_dash1), self);
-	// }
 }
 
 // copper/cu_m_fish.qc:153
@@ -293,13 +257,10 @@ static void cu_f_dash1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_f_dash1 =[ $swim1, cu_f_dash2 ] {
-	// if (random() < 0.1)
 	if (qbi::random () < 0.100000001f)
 	{
-		// sound (self, cu_CHAN_VOICE, "fish/idle.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::fish_idle_wav, 1.0f, qk::ATTN_NORM);
 	}
-	// }
 }
 
 // copper/cu_m_fish.qc:166
@@ -307,27 +268,18 @@ void cu_f_attack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_f_attack);
-	// cu_r = random();
 	float cu_r = qbi::random ();
-	// if (cu_r<0.33)
 	if (cu_r < 0.330000013f)
 	{
-		// cu_f_attack1();
 		game::playFrame (game::Fn (fnum::cu_f_attack1));
-		// }
 		return;
 	}
-	// else if (cu_r<0.66)
 	if (cu_r < 0.660000026f)
 	{
-		// cu_f_attack7();
 		game::playFrame (game::Fn (fnum::cu_f_attack7));
-		// }
 		return;
 	}
-	// cu_f_attack13();
 	game::playFrame (game::Fn (fnum::cu_f_attack13));
-	// }
 }
 
 // copper/cu_m_fish.qc:229
@@ -335,16 +287,12 @@ void cu_fish_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_pain);
-	// if (time < self.cu_pain_finished) return;
 	if (G->time < self->cu_pain_finished)
 	{
 		return;
 	}
-	// cu_f_pain1 ();
 	game::playFrame (game::Fn (fnum::cu_f_pain1), self);
-	// cu_PainFinished(1);
 	qc::cu_PainFinished (self, 1.0f);
-	// }
 }
 
 // copper/cu_m_fish.qc:236
@@ -353,17 +301,11 @@ void cu_fish_throwgib (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_throwgib);
 	glm::vec3 cu_mvel;
-	// cu_mvel_x = random() * 256 - 128;
 	cu_mvel.x = (qbi::random () * 256.0f) - 128.0f;
-	// cu_mvel_y = random() * 256 - 128;
 	cu_mvel.y = (qbi::random () * 256.0f) - 128.0f;
-	// cu_mvel_z = random() * 256;
 	cu_mvel.z = qbi::random () * 256.0f;
-	// cu_meat = cu_ThrowGib("progs/zom_gib.mdl", cu_mvel);
 	int cu_meat = qc::cu_ThrowGib (self, qstr::progs_zom_gib_mdl, cu_mvel).ofs ();
-	// cu_meat.cu_lifetime_finished = time + 1;
 	Ent (cu_meat).set (&qfields::cu_lifetime_finished, G->time + 1.0f);
-	// }
 }
 
 // copper/cu_m_fish.qc:249
@@ -371,35 +313,20 @@ void cu_fish_gib (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_gib);
-	// cu_org = self.origin - '0 0 8';
 	glm::vec3 cu_org = self->origin - glm::vec3 (0.0f, 0.0f, 8.0f);
-	// particle(cu_org + '-12 12 12', '-24 24 24', 73, 24);
 	bi::particle (cu_org + glm::vec3 (-12.0f, 12.0f, 12.0f), glm::vec3 (-24.0f, 24.0f, 24.0f), 73.0f, 24.0f);
-	// particle(cu_org + '12 12 12',  '24 24 24', 73, 24);
 	bi::particle (cu_org + glm::vec3 (12.0f, 12.0f, 12.0f), glm::vec3 (24.0f, 24.0f, 24.0f), 73.0f, 24.0f);
-	// particle(cu_org + '-12 -12 12', '-24 -24 24', 73, 24);
 	bi::particle (cu_org + glm::vec3 (-12.0f, -12.0f, 12.0f), glm::vec3 (-24.0f, -24.0f, 24.0f), 73.0f, 24.0f);
-	// particle(cu_org + '12 -12 12', '24 -24 24', 73, 24);
 	bi::particle (cu_org + glm::vec3 (12.0f, -12.0f, 12.0f), glm::vec3 (24.0f, -24.0f, 24.0f), 73.0f, 24.0f);
-	// particle(cu_org + '-12 12 -12', '-24 24 -24', 73, 24);
 	bi::particle (cu_org + glm::vec3 (-12.0f, 12.0f, -12.0f), glm::vec3 (-24.0f, 24.0f, -24.0f), 73.0f, 24.0f);
-	// particle(cu_org + '12 12 -12', '24 24 -24', 73, 24);
 	bi::particle (cu_org + glm::vec3 (12.0f, 12.0f, -12.0f), glm::vec3 (24.0f, 24.0f, -24.0f), 73.0f, 24.0f);
-	// particle(cu_org + '-12 -12 -12', '-24 -24 -24', 73, 24);
 	bi::particle (cu_org + glm::vec3 (-12.0f, -12.0f, -12.0f), glm::vec3 (-24.0f, -24.0f, -24.0f), 73.0f, 24.0f);
-	// particle(cu_org + '12 -12 -12', '24 -24 -24', 73, 24);
 	bi::particle (cu_org + glm::vec3 (12.0f, -12.0f, -12.0f), glm::vec3 (24.0f, -24.0f, -24.0f), 73.0f, 24.0f);
-	// sound (self, cu_CHAN_VOICE, "player/tornoff2.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_NORM);
-	// cu_fish_throwgib();
 	qc::cu_fish_throwgib (self);
-	// cu_fish_throwgib();
 	qc::cu_fish_throwgib (self);
-	// cu_fish_throwgib();
 	qc::cu_fish_throwgib (self);
-	// remove(self);
 	bi::remove (self);
-	// }
 }
 
 // copper/cu_m_fish.qc:272
@@ -407,23 +334,15 @@ void cu_fish_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_fish_die);
-	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// if (self.health < -30)
 	if (self->health < -30.0f)
 	{
-		// self.think = cu_fish_gib;
 		self.set (&qfields::think, game::Fn (fnum::cu_fish_gib));
-		// self.nextthink = time;
 		self.set (&qfields::nextthink, G->time);
-		// return;
 		return;
 	}
-	// sound (self, cu_CHAN_VOICE, "fish/death.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::fish_death_wav, 1.0f, qk::ATTN_NORM);
-	// cu_f_death1();
 	game::playFrame (game::Fn (fnum::cu_f_death1));
-	// }
 }
 
 // copper/cu_m_fish.qc:291
@@ -443,41 +362,35 @@ float cu_fish_check_attack ()
 	}
 	if (QF (t1) || t2)
 	{
-		// return cu_FALSE;
 		return 0.0f;
 	}
-	// if (pointcontents(self.origin) == cu_CONTENT_EMPTY) // airfish
+	// airfish
 	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_EMPTY)
 	{
-		// if (self.enemy.waterlevel >= cu_WL_EYES) return cu_FALSE; // enemy is in a liquid and i'm not
+		// enemy is in a liquid and i'm not
 		if (!(E (E (G->self)->enemy)->waterlevel >= qk::cu_WL_EYES))
 			goto s825080;
 		return 0.0f;
 	}
-	// if (self.enemy.waterlevel <= cu_WL_FEET) return cu_FALSE; // enemy is out of liquid
+	// enemy is out of liquid
 	if (E (E (G->self)->enemy)->waterlevel <= qk::cu_WL_FEET)
 	{
 		return 0.0f;
 	}
-	// if (cu_enemy_range > cu_RANGE_MELEE) return cu_FALSE;
 s825080:
 	if (G->cu_enemy_range > qk::RANGE_MELEE)
 	{
 		return 0.0f;
 	}
-	// vector cu_tgt = self.enemy.origin - self.origin;
 	cu_tgt = E (E (G->self)->enemy)->origin - E (G->self)->origin;
-	// cu_tgt_z *= 0.75; // fish can bite from above or below
+	// fish can bite from above or below
 	cu_tgt.z = cu_tgt.z * 0.75f;
-	// if (vlen((cu_tgt)) > 60) return cu_FALSE;
 	t1 = QI (qbi::vlen (cu_tgt) > 60.0f);
 	if (t1)
 	{
 		return 0.0f;
 	}
-	// self.cu_th_melee();
 	QCALLD (E (G->self)->cu_th_melee);
-	// return cu_TRUE;
 	return 1.0f;
 }
 
@@ -486,53 +399,33 @@ void cu_monster_fish_spawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_fish_spawn);
-	// self.classname = "monster_fish";
 	game::self ().set (&qfields::classname, qstr::monster_fish);
-	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// setmodel (self, "progs/fish.mdl");
 	bi::setmodel (G->self, qstr::progs_fish_mdl);
-	// setsize (self, '-16 -16 -16', '16 16 16');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 16.0f));
-	// self.health = 35;
 	game::self ().set (&qfields::health, 35.0f);
-	// self.cu_customflags |= cu_CFL_MELEEONLY;
 	QSETF (G->self, fld::cu_customflags, 825111, (float)((int)E (G->self)->cu_customflags | (int)qk::cu_CFL_MELEEONLY));
-	// self.cu_th_stand = cu_f_stand1;
 	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_f_stand1));
-	// self.cu_th_walk = cu_f_walk1;
 	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_f_walk1));
-	// self.cu_th_run = cu_f_run1;
 	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_f_run1));
-	// self.cu_th_die = cu_fish_die;
 	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_fish_die));
-	// self.cu_th_pain = cu_fish_pain;
 	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_fish_pain));
-	// self.cu_th_melee = cu_f_attack;
 	game::self ().set (&qfields::cu_th_melee, game::Fn (fnum::cu_f_attack));
-	// self.cu_th_checkattack = cu_fish_check_attack;
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_fish_check_attack));
-	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
-		// if (cu_skill == 3 && random() < 0.5)
 		if ((G->cu_skill == 3.0f) && (qbi::random () < 0.5f))
 		{
-			// self.deathtype = "died from fish damage";
 			game::self ().set (&qfields::deathtype, qstr::died_from_fish_damage);
-			// else
-			// self.deathtype = "was fed to the Rotfish";
 		}
 		else
 		{
 			game::self ().set (&qfields::deathtype, qstr::was_fed_to_the_rotfish);
-			// cu_nmspeed(0.055); // look at 'em go
+			// look at 'em go
 		}
 	}
 	qc::cu_nmspeed (game::self (), 0.0549999997f);
-	// cu_swimmonster_start ();
 	qc::cu_swimmonster_start ();
-	// }
 }
 
 // copper/cu_m_fish.qc:357
@@ -540,7 +433,6 @@ void cu_monster_fish_spawner ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_fish_spawner);
-	// void() cu_monster_fish_spawner = {cu_mon_spawner_use(cu_monster_fish_spawn);}
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_fish_spawn));
 }
 
@@ -563,50 +455,33 @@ void cu_monster_fish ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_fish);
-	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
 	}
-	// if (cu_nomonster()) return;
 	if (qc::cu_nomonster (game::self ()) != 0.0f)
 	{
 		return;
 	}
-	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// precache_model2 ("progs/fish.mdl");
 	bi::precache_model2 (qstr::progs_fish_mdl);
-	// precache_model ("progs/zom_gib.mdl");
 	bi::precache_model (qstr::progs_zom_gib_mdl);
-	// precache_sound2 ("fish/death.wav");
 	bi::precache_sound2 (qstr::fish_death_wav);
-	// precache_sound2 ("fish/bite.wav");
 	bi::precache_sound2 (qstr::fish_bite_wav);
-	// precache_sound2 ("fish/idle.wav");
 	bi::precache_sound2 (qstr::fish_idle_wav);
-	// self.health = 35;
 	game::self ().set (&qfields::health, 35.0f);
-	// setsize (self, '-16 -16 -16', '16 16 16');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 16.0f));
-	// setorigin(self,self.origin - '0 0 8');
 	bi::setorigin (G->self, E (G->self)->origin - glm::vec3 (0.0f, 0.0f, 8.0f));
-	// if ( cu_monster_spawnsetup( cu_monster_fish_spawner ) ) return;
 	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_fish_spawner)) != 0.0f)
 	{
 		return;
 	}
-	// cu_addmonster(1);
 	qc::cu_addmonster (game::self (), 1.0f);
-	// cu_monster_fish_spawn();
 	qc::cu_monster_fish_spawn ();
-	// }
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

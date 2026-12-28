@@ -52,43 +52,27 @@ void exploder_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::exploder_fire);
-	// temp = self;
 	int t0 = G->self.ofs ();
-	// activator = other;
 	G->activator = G->other;
-	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
-	// self = temp;
 	G->self = Ent (t0);
-	// other = self;
 	G->other = G->self;
-	// if(self.dmg<120)
 	if (E (G->self)->dmg < 120.0f)
 	{
-		// sound(self , CHAN_AUTO, "misc/shortexp.wav", self.volume, self.speed);
 		qc::sound (G->self, qk::CHAN_AUTO, qstr::misc_shortexp_wav, E (G->self)->volume, E (G->self)->speed);
-		// else
-		// sound(self , CHAN_AUTO, "misc/longexpl.wav", self.volume, self.speed);
 	}
 	else
 	{
 		qc::sound (G->self, qk::CHAN_AUTO, qstr::misc_longexpl_wav, E (G->self)->volume, E (G->self)->speed);
-		// T_RadiusDamage(self, self.owner, self.dmg, other);
 	}
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg, G->other);
-	// if(self.spawnflags & USE_PARTICLES)
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::USE_PARTICLES) != 0.0f)
 	{
-		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 		qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
-		// WriteVec3(MSG_BROADCAST, self.origin);
 		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	}
-	// BecomeExplosion();
 	qc::BecomeExplosion (game::self ());
-	// };
 }
 
 // hip_expl.qc:38
@@ -96,21 +80,14 @@ void exploder_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::exploder_use);
-	// if(self.delay)
 	if (E (G->self)->delay != 0.0f)
 	{
-		// self.nextthink = time + self.delay;
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
-		// self.delay = 0;
 		game::self ().set (&qfields::delay, 0.0f);
-		// self.think = exploder_fire;
 		game::self ().set (&qfields::think, game::Fn (fnum::exploder_fire));
-		// };
 		return;
 	}
-	// exploder_fire();
 	qc::exploder_fire ();
-	// };
 }
 
 /*QUAKED func_exploder (0.4 0 0) (0 0 0) (8 8 8) particles
@@ -126,39 +103,26 @@ void func_exploder (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_exploder);
-	// precache_sound("misc/shortexp.wav");
 	bi::precache_sound (qstr::misc_shortexp_wav);
-	// precache_sound("misc/longexpl.wav");
 	bi::precache_sound (qstr::misc_longexpl_wav);
-	// self.classname = "exploder";
 	self.set (&qfields::classname, qstr::exploder);
-	// self.use = exploder_use;
 	self.set (&qfields::use, game::Fn (fnum::exploder_use));
-	// if(self.dmg == 0)
 	if (self->dmg == 0.0f)
 	{
-		// self.dmg = 120;
 		self.set (&qfields::dmg, 120.0f);
 	}
-	// if(self.dmg < 0)
 	if (self->dmg < 0.0f)
 	{
-		// self.dmg = 0;
 		self.set (&qfields::dmg, 0.0f);
 	}
-	// if(self.speed == 0)
 	if (self->speed == 0.0f)
 	{
-		// self.speed = 1;
 		self.set (&qfields::speed, 1.0f);
 	}
-	// if(self.volume == 0)
 	if (self->volume == 0.0f)
 	{
-		// self.volume = 1.0;
 		self.set (&qfields::volume, 1.0f);
 	}
-	// };
 }
 
 // hip_expl.qc:85
@@ -167,78 +131,49 @@ void multi_exploder_fire ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::multi_exploder_fire);
 	int t0;
-	// self.nextthink = time + self.wait;
 	game::self ().set (&qfields::nextthink, G->time + E (G->self)->wait);
-	// if(self.state == 0)
 	if (E (G->self)->state == 0.0f)
 	{
-		// self.state = 1;
 		game::self ().set (&qfields::state, 1.0f);
-		// self.duration = time + self.duration;
 		game::self ().set (&qfields::duration, G->time + E (G->self)->duration);
-		// temp = self;
 		t0 = G->self.ofs ();
-		// activator = other;
 		G->activator = G->other;
-		// SUB_UseTargets();
 		qc::SUB_UseTargets ();
-		// self = temp;
 		G->self = Ent (t0);
-		// other = self;
 		G->other = G->self;
 	}
-	// if(time > self.duration)
 	if (G->time > E (G->self)->duration)
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// expl = spawn();
 	int expl = bi::spawn ().ofs ();
-	// expl.owner = self.owner;
 	Ent (expl).set (&qfields::owner, E (G->self)->owner);
-	// expl.dmg = self.dmg;
 	Ent (expl).set (&qfields::dmg, E (G->self)->dmg);
-	// expl.origin_x = self.absmin_x + (random() * (self.absmax_x - self.absmin_x));
 	QSETF (expl,
 	       fld::origin_x,
 	       366950,
 	       E (G->self)->absmin.x + (qbi::random () * (E (G->self)->absmax.x - E (G->self)->absmin.x)));
-	// expl.origin_y = self.absmin_y + (random() * (self.absmax_y - self.absmin_y));
 	QSETF (expl,
 	       fld::origin_y,
 	       366959,
 	       E (G->self)->absmin.y + (qbi::random () * (E (G->self)->absmax.y - E (G->self)->absmin.y)));
-	// expl.origin_z = self.absmin_z + (random() * (self.absmax_z - self.absmin_z));
 	QSETF (expl,
 	       fld::origin_z,
 	       366968,
 	       E (G->self)->absmin.z + (qbi::random () * (E (G->self)->absmax.z - E (G->self)->absmin.z)));
-	// sound(expl , CHAN_VOICE, "misc/shortexp.wav", self.volume, self.speed);
 	qc::sound (Ent (expl), qk::CHAN_VOICE, qstr::misc_shortexp_wav, E (G->self)->volume, E (G->self)->speed);
-	// T_RadiusDamage(expl, self.owner, self.dmg, other);
 	qc::T_RadiusDamage (Ent (expl), Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg, G->other);
-	// if(self.spawnflags & USE_PARTICLES)
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::USE_PARTICLES) != 0.0f)
 	{
-		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 		qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
-		// WriteVec3(MSG_BROADCAST, expl.origin);
 		qc::WriteVec3 (to::everyoneLossy (), E (expl)->origin);
 	}
-	// temp = self;
 	t0 = G->self.ofs ();
-	// self = expl;
 	G->self = Ent (expl);
-	// BecomeExplosion();
 	qc::BecomeExplosion (game::self ());
-	// self = temp;
 	G->self = Ent (t0);
-	// };
 }
 
 // hip_expl.qc:126
@@ -246,33 +181,19 @@ void multi_explosion (glm::vec3 loc, float rad, float damage, float dur, float p
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::multi_explosion);
-	// temp = self;
 	int t0 = G->self.ofs ();
-	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
-	// self.origin = loc;
 	QSETV3 (G->self, fld::origin_x, 367002, loc);
-	// self.dmg = damage;
 	game::self ().set (&qfields::dmg, damage);
-	// self.duration = dur;
 	game::self ().set (&qfields::duration, dur);
-	// self.wait = pause;
 	game::self ().set (&qfields::wait, pause);
-	// self.owner = world;
 	game::self ().set (&qfields::owner, G->world);
-	// self.absmin = self.origin - (rad * '1 1 1');
 	game::self ().set (&qfields::absmin, E (G->self)->origin - (rad * glm::vec3 (1.0f, 1.0f, 1.0f)));
-	// self.absmax = self.origin + (rad * '1 1 1');
 	game::self ().set (&qfields::absmax, E (G->self)->origin + (rad * glm::vec3 (1.0f, 1.0f, 1.0f)));
-	// self.think = multi_exploder_fire;
 	game::self ().set (&qfields::think, game::Fn (fnum::multi_exploder_fire));
-	// self.volume = vol;
 	game::self ().set (&qfields::volume, vol);
-	// multi_exploder_fire();
 	qc::multi_exploder_fire ();
-	// self = temp;
 	G->self = Ent (t0);
-	// };
 }
 
 // hip_expl.qc:145
@@ -280,23 +201,15 @@ void multi_exploder_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::multi_exploder_use);
-	// if(self.delay)
 	if (E (G->self)->delay != 0.0f)
 	{
-		// self.nextthink = time + self.delay;
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->delay);
-		// self.delay = 0;
 		game::self ().set (&qfields::delay, 0.0f);
-		// self.think = multi_exploder_fire;
 		game::self ().set (&qfields::think, game::Fn (fnum::multi_exploder_fire));
-		// };
 		return;
 	}
-	// self.think = multi_exploder_fire;
 	game::self ().set (&qfields::think, game::Fn (fnum::multi_exploder_fire));
-	// multi_exploder_fire();
 	qc::multi_exploder_fire ();
-	// };
 }
 
 /*QUAKED func_multi_exploder (0.4 0 0) ?
@@ -317,61 +230,39 @@ void func_multi_exploder (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_multi_exploder);
-	// precache_sound("misc/shortexp.wav");
 	bi::precache_sound (qstr::misc_shortexp_wav);
-	// precache_sound("misc/longexpl.wav");
 	bi::precache_sound (qstr::misc_longexpl_wav);
-	// self.classname = "exploder";
 	self.set (&qfields::classname, qstr::exploder);
-	// self.use = multi_exploder_use;
 	self.set (&qfields::use, game::Fn (fnum::multi_exploder_use));
-	// setmodel(self,self.model);
 	bi::setmodel (self, self->model);
-	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
-	// self.model = "";
 	self.set (&qfields::model, qstr::empty);
-	// if(self.dmg == 0)
 	if (self->dmg == 0.0f)
 	{
-		// self.dmg = 120;
 		self.set (&qfields::dmg, 120.0f);
 	}
-	// if(self.dmg < 0)
 	if (self->dmg < 0.0f)
 	{
-		// self.dmg = 0;
 		self.set (&qfields::dmg, 0.0f);
 	}
-	// if(self.duration == 0)
 	if (self->duration == 0.0f)
 	{
-		// self.duration = 1.0;
 		self.set (&qfields::duration, 1.0f);
 	}
-	// if(self.speed == 0)
 	if (self->speed == 0.0f)
 	{
-		// self.speed = 1.0;
 		self.set (&qfields::speed, 1.0f);
 	}
-	// if(self.volume == 0)
 	if (self->volume == 0.0f)
 	{
-		// self.volume = 0.5;
 		self.set (&qfields::volume, 0.5f);
 	}
-	// if(self.wait == 0)
 	if (self->wait == 0.0f)
 	{
-		// self.wait = 0.25;
 		self.set (&qfields::wait, 0.25f);
 	}
-	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
-	// };
 }
 } // namespace qc
 

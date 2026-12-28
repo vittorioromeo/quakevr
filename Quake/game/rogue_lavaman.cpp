@@ -214,15 +214,10 @@ float LavaManCheckAttack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::LavaManCheckAttack);
 	float ternary;
-	// ai_face();
 	qc::ai_face (game::self ());
-	// targ = self.enemy;
 	int targ = E (G->self)->enemy.ofs ();
-	// spot1 = self.origin + '0 0 64';
 	glm::vec3 spot1 = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 64.0f);
-	// visible(targ);
 	qc::visible (game::self (), Ent (targ));
-	// traceline(spot1, VR_AI_Origin(targ), self.vr_ai_gate > 0 ? MOVE_PORTALS : FALSE, self);
 	glm::vec3 v0 = qc::VR_AI_Origin (game::self (), Ent (targ));
 	if (E (G->self)->vr_ai_gate > 0.0f)
 	{
@@ -233,29 +228,22 @@ float LavaManCheckAttack ()
 		ternary = 0.0f;
 	}
 	bi::traceline (spot1, v0, ternary, G->self);
-	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{
-		// return FALSE;            // sight line crossed contents
+		// sight line crossed contents
 		return 0.0f;
 	}
-	// if(trace_ent != targ)
 	if (G->trace_ent.ofs () != targ)
 	{
-		// return FALSE;            // don't have a clear shot
+		// don't have a clear shot
 		return 0.0f;
 	}
-	// if(time < self.attack_finished)
 	if (G->time < E (G->self)->attack_finished)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// self.th_missile ();
 	QCALLD (E (G->self)->th_missile);
-	// SUB_AttackFinished (1 + random());
 	qc::SUB_AttackFinished (game::self (), 1.0f + qbi::random ());
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -264,33 +252,22 @@ void lavaman_hunt (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_hunt);
-	// if(self.enemy.health <= 0)
 	if (E (self->enemy)->health <= 0.0f)
 	{
-		// viewPoint = self.origin + '0 0 96';
 		glm::vec3 viewPoint = self->origin + glm::vec3 (0.0f, 0.0f, 96.0f);
-		// possibleEnemy = VR_NextPlayer(self.enemy);
 		int possibleEnemy = bi::find (self->enemy, fld::classname, qstr::player).ofs ();
-		// traceline (viewPoint, possibleEnemy.origin, TRUE, world);
 		bi::traceline (viewPoint, E (possibleEnemy)->origin, 1.0f, G->world);
-		// if(trace_fraction == 1)
 		if (G->trace_fraction == 1.0f)
 		{
-			// self.enemy = possibleEnemy;
 			self.set (&qfields::enemy, Ent (possibleEnemy));
 		}
-		// if(self.enemy)
 	}
 	if (self->enemy)
 	{
-		// ai_face();
 		qc::ai_face (self);
-		// self.movetarget = self.enemy;
 		self.set (&qfields::movetarget, self->enemy);
-		// self.goalentity = self.enemy;
 		self.set (&qfields::goalentity, self->enemy);
 	}
-	// };
 }
 
 // rogue_lavaman.qc:127
@@ -298,21 +275,15 @@ void lavaman_stand ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_stand);
-	// if(self.enemy)
 	if (E (G->self)->enemy)
 	{
-		// LavaManCheckAttack();
 		qc::LavaManCheckAttack ();
-		// else
-		// lavaman_hunt();
 	}
 	else
 	{
 		qc::lavaman_hunt (game::self ());
-		// ai_stand ();
 	}
 	qc::ai_stand ();
-	// };
 }
 
 // rogue_lavaman.qc:136
@@ -320,13 +291,10 @@ static void lavaman_idle1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() lavaman_idle1    =[    $walk1, lavaman_idle2 ]
-	// if(random() < 0.2)
 	if (qbi::random () < 0.200000003f)
 	{
-		// sound(self, CHAN_VOICE, "boss1/sight1.wav", 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::boss1_sight1_wav, 1.0f, qk::ATTN_NORM);
 	}
-	// };
 }
 
 // rogue_lavaman.qc:154
@@ -334,21 +302,15 @@ void lavaman_walk ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_walk);
-	// if(self.enemy)
 	if (E (G->self)->enemy)
 	{
-		// LavaManCheckAttack();
 		qc::LavaManCheckAttack ();
-		// else
-		// lavaman_hunt();
 	}
 	else
 	{
 		qc::lavaman_hunt (game::self ());
-		// ai_walk (2);
 	}
 	qc::ai_walk (2.0f);
-	// };
 }
 
 // rogue_lavaman.qc:195
@@ -356,21 +318,15 @@ void lavaman_run ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_run);
-	// if(self.enemy)
 	if (E (G->self)->enemy)
 	{
-		// LavaManCheckAttack();
 		qc::LavaManCheckAttack ();
-		// else
-		// lavaman_hunt();
 	}
 	else
 	{
 		qc::lavaman_hunt (game::self ());
-		// ai_run (2);
 	}
 	qc::ai_run (2.0f);
-	// };
 }
 
 // rogue_lavaman.qc:235
@@ -378,7 +334,7 @@ void lavaman_charge (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_charge);
-	// void() lavaman_charge = { if(!self.mg3_lavaman) ai_charge(1); }; // (MG3's stands still as it throws)
+	// (MG3's stands still as it throws)
 	if (!QI (self->mg3_lavaman))
 	{
 		qc::ai_charge (self, 1.0f);
@@ -401,33 +357,22 @@ void lavaman_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_pain);
-	// if(self.mg3_lavaman && self.count == 0)
 	if (self->mg3_lavaman && (self->count == 0.0f))
 	{
-		// self.count = self.count + 1;
 		self.set (&qfields::count, self->count + 1.0f);
-		// self.pain_finished = time + 2;
 		self.set (&qfields::pain_finished, G->time + 2.0f);
-		// lavaman_shocka1();
 		game::playFrame (game::Fn (fnum::lavaman_shocka1), self);
-		// return;
 		return;
 	}
-	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// if(random() < 0.05)
 	if (qbi::random () < 0.0500000007f)
 	{
-		// self.pain_finished = time + 2;
 		self.set (&qfields::pain_finished, G->time + 2.0f);
-		// lavaman_shocka1();
 		game::playFrame (game::Fn (fnum::lavaman_shocka1), self);
 	}
-	// };
 }
 
 // rogue_lavaman.qc:303
@@ -436,13 +381,10 @@ static void lavaman_death9_act (Ent self)
 	QCPP_VM ();
 	// void() lavaman_death9 = [$death9, lavaman_death10]
 	glm::vec3 ternary;
-	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_BODY, qstr::boss1_out1_wav, 1.0f, qk::ATTN_NORM);
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
 	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
-	// WriteVec3(MSG_BROADCAST, self.mg3_lavaman ? self.origin - '0 0 50' : self.origin); // (MG3's in the lava below it)
+	// (MG3's in the lava below it)
 	if (self->mg3_lavaman != 0.0f)
 	{
 		ternary = self->origin - glm::vec3 (0.0f, 0.0f, 50.0f);
@@ -452,24 +394,19 @@ static void lavaman_death9_act (Ent self)
 		ternary = self->origin;
 	}
 	qc::WriteVec3 (to::everyoneLossy (), ternary);
-	// };
 }
 
 // rogue_lavaman.qc:311
 static void lavaman_death10_act (Ent self)
 {
 	// void() lavaman_death10 = [$death9, lavaman_death10]
-	// if(self.mg3_lavaman)
 	if (self->mg3_lavaman != 0.0f)
 	{
-		// remove(self); // (MG3's sinks without a blast)
+		// (MG3's sinks without a blast)
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// remove(self);
 	bi::remove (self);
-	// };
 }
 
 // rogue_lavaman.qc:322
@@ -477,51 +414,36 @@ void lavaman_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_touch);
-	// if(other == self.owner)
 	if (G->other == E (G->self)->owner)
 	{
-		// return;        // don't explode on owner
+		// don't explode on owner
 		return;
 	}
-	// if(pointcontents(self.origin) == CONTENT_SKY)
 	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_SKY)
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// damg = 40;
 	float damg = 40.0f;
-	// if(other.health)
 	if (E (G->other)->health != 0.0f)
 	{
-		// if(other.classname == "monster_shambler")
 		if (QCPP_SEQ (E (G->other)->classname, qstr::monster_shambler))
 		{
-			// damg = damg * 0.5;    // mostly immune
+			// mostly immune
 			damg = damg * 0.5f;
 		}
-		// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
+		// VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
-		// T_Damage(other, self, self.owner, damg);
 		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), damg);
 	}
-	// T_RadiusDamage(self, self.owner, 40, other);
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), 40.0f, G->other);
-	// self.origin = self.origin - 8*normalize(self.velocity);
 	glm::vec3 v0 = E (G->self)->origin;
 	glm::vec3 v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
-	// BecomeExplosion ();
 	qc::BecomeExplosion (game::self ());
-	// };
 }
 
 // rogue_lavaman.qc:359
@@ -530,22 +452,16 @@ void lavaman_missile (Ent self, float AttackNumber)
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_missile);
 	glm::vec3 org;
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// if(self.mg3_lavaman)
 	if (self->mg3_lavaman != 0.0f)
 	{
-		// org = self.origin + v_forward*40 + v_right*65 * (AttackNumber == 1 ? 1 : -1) + v_up*90; // (MG3's hands)
+		// (MG3's hands)
 		org = ((self->origin + (G->v_forward * 40.0f)) + ((G->v_right * 65.0f) * (AttackNumber == 1.0f ? 1.0f : -1.0f))) +
 		      (G->v_up * 90.0f);
-		// else if(AttackNumber == 1)
 	}
 	else if (AttackNumber == 1.0f)
 	{
-		// org = self.origin + v_forward*40 + v_right*65 + v_up*130;
 		org = ((self->origin + (G->v_forward * 40.0f)) + (G->v_right * 65.0f)) + (G->v_up * 130.0f);
-		// else
-		// ASSERT(AttackNumber == 2);
 	}
 	else
 	{
@@ -553,75 +469,45 @@ void lavaman_missile (Ent self, float AttackNumber)
 		{
 			bi::bprint (qstr::assertion_failure_nl_lavaman_missile_at);
 		}
-		// org = self.origin + v_forward*40 - v_right*75 + v_up*125;
 		org = ((self->origin + (G->v_forward * 40.0f)) - (G->v_right * 75.0f)) + (G->v_up * 125.0f);
-		// if(!VR_AI_ShotReady(org)) { return; }
 	}
 	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
 		return;
 	}
-	// d = VR_AI_Origin(self.enemy);
 	glm::vec3 d = qc::VR_AI_Origin (self, self->enemy);
-	// t = vlen(d - org);
 	float t = qbi::vlen (d - org);
-	// t = t / 380;
 	t = t / 380.0f;
-	// if(t > 1.75)
 	if (t > 1.75f)
 	{
-		// t = 1.75;
 		t = 1.75f;
 	}
-	// if(t < 1)
 	if (t < 1.0f)
 	{
-		// t = 1;
 		t = 1.0f;
 	}
-	// vec = normalize(d - org);
 	glm::vec3 vec = qbi::normalize (d - org);
-	// fireball = spawn();
 	int fireball = bi::spawn ().ofs ();
-	// fireball.owner = self;
 	Ent (fireball).set (&qfields::owner, self);
-	// VR_AI_Tag(fireball);
 	qc::VR_AI_Tag (self, Ent (fireball));
-	// fireball.movetype = MOVETYPE_BOUNCE;
 	Ent (fireball).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
-	// fireball.solid = SOLID_BBOX;
 	Ent (fireball).set (&qfields::solid, qk::SOLID_BBOX);
-	// fireball.angles = vectoangles(vec);
 	Ent (fireball).set (&qfields::angles, bi::vectoangles (vec));
-	// fireball.touch = lavaman_touch;
 	Ent (fireball).set (&qfields::touch, game::Fn (fnum::lavaman_touch));
-	// fireball.classname = "lavaman_ball";
 	Ent (fireball).set (&qfields::classname, qstr::lavaman_ball);
-	// setmodel(fireball, "progs/lavaball.mdl");
 	bi::setmodel (Ent (fireball), qstr::progs_lavaball_mdl);
-	// setsize(fireball, '0 0 0', '0 0 0');
 	bi::setsize (Ent (fireball), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// setorigin(fireball, org);
 	bi::setorigin (Ent (fireball), org);
-	// fireball.velocity = vec * 600 * t;
 	Ent (fireball).set (&qfields::velocity, (vec * 600.0f) * t);
-	// fireball.velocity_z = fireball.velocity_z + (200 * t);
 	QSETF (fireball, fld::velocity_z, 383582, E (fireball)->velocity.z + (200.0f * t));
-	// fireball.avelocity = '200 100 300';
 	Ent (fireball).set (&qfields::avelocity, glm::vec3 (200.0f, 100.0f, 300.0f));
-	// fireball.think = SUB_Remove;
 	Ent (fireball).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	// fireball.nextthink = time + 6;
 	Ent (fireball).set (&qfields::nextthink, G->time + 6.0f);
-	// sound(self, CHAN_WEAPON, "boss1/throw.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::boss1_throw_wav, 1.0f, qk::ATTN_NORM);
-	// if(self.enemy.health <= 0)
 	if (E (self->enemy)->health <= 0.0f)
 	{
-		// lavaman_idle1();
 		game::playFrame (game::Fn (fnum::lavaman_idle1), self);
 	}
-	// };
 }
 
 // rogue_lavaman.qc:422
@@ -629,81 +515,52 @@ void lavaman_awake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::lavaman_awake);
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = self.mg3_lavaman ? MOVETYPE_FLY : MOVETYPE_STEP; // (MG3's stays at the lava's surface)
+	// (MG3's stays at the lava's surface)
 	self.set (&qfields::movetype, self->mg3_lavaman != 0.0f ? qk::MOVETYPE_FLY : qk::MOVETYPE_STEP);
-	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
-	// self.flags = self.flags | FL_MONSTER;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
-	// self.ideal_yaw = self.angles * '0 1 0';
 	self.set (&qfields::ideal_yaw, qdot (self->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
-	// if(!self.yaw_speed)
 	if (!QI (self->yaw_speed))
 	{
-		// self.yaw_speed = 20;
 		self.set (&qfields::yaw_speed, 20.0f);
 	}
-	// setmodel(self, self.mg3_lavaman ? "owned/mg3/progs/lavaman.mdl" : "progs/lavaman.mdl");
 	bi::setmodel (self,
 	              Str (self->mg3_lavaman != 0.0f ? qstr::owned_mg3_progs_lavaman_mdl.id () : qstr::progs_lavaman_mdl.id ()));
-	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	bi::setsize (self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
-	// self.view_ofs = '0 0 48';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 48.0f));
-	// self.health = 1250 + (250 * cvar_hget(cvarh_skill));
 	self.set (&qfields::health, 1250.0f + (250.0f * qbi::cvar_hget (G->cvarh_skill)));
-	// self.th_stand = lavaman_idle1;
 	self.set (&qfields::th_stand, game::Fn (fnum::lavaman_idle1));
-	// self.th_walk = lavaman_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::lavaman_walk1));
-	// self.th_run = lavaman_walk1;
 	self.set (&qfields::th_run, game::Fn (fnum::lavaman_walk1));
-	// self.th_missile = lavaman_fire1;
 	self.set (&qfields::th_missile, game::Fn (fnum::lavaman_fire1));
-	// self.th_pain = lavaman_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::lavaman_pain));
-	// self.th_die = lavaman_death1;
 	self.set (&qfields::th_die, game::Fn (fnum::lavaman_death1));
-	// self.th_melee = lavaman_fire1;
 	self.set (&qfields::th_melee, game::Fn (fnum::lavaman_fire1));
-	// if(self.mg3_lavaman)
 	if (self->mg3_lavaman != 0.0f)
 	{
-		// self.use = lavaman_force_death; // (MG3's: used again, it dies, counted, its targets fired)
+		// (MG3's: used again, it dies, counted, its targets fired)
 		self.set (&qfields::use, game::Fn (fnum::lavaman_force_death));
 	}
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
 	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
-	// WriteVec3(MSG_BROADCAST, self.mg3_lavaman ? self.origin - '0 0 50' : self.origin);
 	glm::vec3 ternary_77501 = self->mg3_lavaman != 0.0f ? self->origin - glm::vec3 (0.0f, 0.0f, 50.0f) : self->origin;
 	qc::WriteVec3 (to::everyoneLossy (), ternary_77501);
-	// if(!VR_ItemUtil_EntHasItem(activator, IID_INVISIBILITY))
 	if (!QI (qc::VR_ItemUtil_EntHasItem (G->activator, qk::IID_INVISIBILITY)))
 	{
-		// if(!(activator.flags & FL_NOTARGET))
 		if (!QI ((float)((int)E (G->activator)->flags & (int)qk::FL_NOTARGET)))
 		{
-			// if(activator.classname == "player")
 			if (QCPP_SEQ (E (G->activator)->classname, qstr::player))
 			{
-				// self.enemy = activator;
 				self.set (&qfields::enemy, G->activator);
 			}
-			// if(!self.mg3_lavaman)
 		}
 	}
 	if (!QI (self->mg3_lavaman))
 	{
-		// droptofloor();
 		bi::droptofloor ();
 	}
-	// lavaman_rise1();
 	game::playFrame (game::Fn (fnum::lavaman_rise1), self);
-	// };
 }
 
 /*QUAKED monster_lava_man (1 0 0) (-32 -32 -24) (32 32 64) Ambush Sleeping
@@ -714,18 +571,14 @@ void monster_lava_man (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_lava_man);
 	float t90;
-	// if(MG3_Campaign())
 	if (qc::MG3_Campaign () != 0.0f)
 	{
-		// self.mg3_lavaman = TRUE; // (Dawn of the Machine's maps' lava men are MG3's: vr_mg3_lavaman.qc)
+		// (Dawn of the Machine's maps' lava men are MG3's: vr_mg3_lavaman.qc)
 		self.set (&qfields::mg3_lavaman, 1.0f);
 	}
-	// if(self.mg3_lavaman)
 	if (self->mg3_lavaman != 0.0f)
 	{
-		// MG3_LavaMan_Spawn();
 		qc::MG3_LavaMan_Spawn (self);
-		// return;
 		return;
 	}
 	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/lavaball.mdl", "progs/lavaman.mdl", "sound/boss1/death.wav", "sound/boss1/out1.wav") && VR_Has4("sound/boss1/pain.wav",
@@ -749,45 +602,27 @@ void monster_lava_man (Ent self)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model("progs/lavaman.mdl");
 	bi::precache_model (qstr::progs_lavaman_mdl);
-	// precache_model("progs/lavaball.mdl");
 	bi::precache_model (qstr::progs_lavaball_mdl);
-	// precache_sound("weapons/rocket1i.wav");
 	bi::precache_sound (qstr::weapons_rocket1i_wav);
-	// precache_sound("boss1/out1.wav");
 	bi::precache_sound (qstr::boss1_out1_wav);
-	// precache_sound("boss1/sight1.wav");
 	bi::precache_sound (qstr::boss1_sight1_wav);
-	// precache_sound("misc/power.wav");
 	bi::precache_sound (qstr::misc_power_wav);
-	// precache_sound("boss1/throw.wav");
 	bi::precache_sound (qstr::boss1_throw_wav);
-	// precache_sound("boss1/pain.wav");
 	bi::precache_sound (qstr::boss1_pain_wav);
-	// precache_sound("boss1/death.wav");
 	bi::precache_sound (qstr::boss1_death_wav);
-	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
-	// if(self.spawnflags & 2)
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
-		// self.use = lavaman_awake;
 		self.set (&qfields::use, game::Fn (fnum::lavaman_awake));
-		// return;
 		return;
 	}
-	// lavaman_awake();
 	qc::lavaman_awake (self);
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

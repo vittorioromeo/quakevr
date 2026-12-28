@@ -31,23 +31,17 @@ float VR_RunIronman_Respawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunIronman_Respawn);
-	// if(!cvar_hget(cvarh_vr_run_ironman) || coop || deathmatch)
 	if ((!qbi::cvar_hget (G->cvarh_vr_run_ironman) || G->coop) || G->deathmatch)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(!vr_restart_queued) // (once: PlayerDeathThink asks every frame the button is held)
+	// (once: PlayerDeathThink asks every frame the button is held)
 	if (!QI (G->vr_restart_queued))
 	{
-		// vr_restart_queued = TRUE;
 		G->vr_restart_queued = 1.0f;
-		// dprint(sprintf("Ironman: %s from its start\n", mapname));
 		bi::dprint (bi::sprintf (qstr::ironman_s_from_its_start_nl, G->mapname));
-		// localcmd("restart fresh\n");
 		bi::localcmd (qstr::restart_fresh_nl);
 	}
-	// return TRUE;
 	return 1.0f;
 }
 } // namespace qc

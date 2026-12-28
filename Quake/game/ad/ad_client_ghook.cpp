@@ -117,14 +117,11 @@ void ad_GrappleHook_Distance (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_Distance);
-	// if (!self.ad_hookent) return;
 	if (!self->ad_hookent)
 	{
 		return;
 	}
-	// self.ad_gh_hookdist = vlen(self.ad_hookent.origin - self.origin);
 	self.set (&qfields::ad_gh_hookdist, qbi::vlen (E (self->ad_hookent)->origin - self->origin));
-	// };
 }
 
 // ad/ad_client_ghook.qc:103
@@ -132,15 +129,11 @@ void ad_GrappleHook_MisFire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_MisFire);
-	// if (self.ad_gh_misfire < time) {
 	if (self->ad_gh_misfire < G->time)
 	{
-		// sound (self, ad_CHAN_WEAPON, ad_SOUND_MISFIRE, 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_MISFIRE), 1.0f, qk::ATTN_NORM);
-		// self.ad_gh_misfire = time + ad_GHC_TIMEMISFIRE;
 		self.set (&qfields::ad_gh_misfire, G->time + qk::ad_GHC_TIMEMISFIRE);
 	}
-	// };
 }
 
 // ad/ad_client_ghook.qc:115
@@ -148,26 +141,16 @@ void ad_GrappleHook_Beam (Ent ad_beamhook, Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_Beam);
-	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte (ad_MSG_BROADCAST, ad_TE_BEAM);
 	qc::WriteByte (to::everyoneLossy (), TE_BEAM);
-	// WriteEntity (ad_MSG_BROADCAST, ad_beamhook); WriteByte (ad_MSG_BROADCAST, 0);
 	qc::WriteEntity (to::everyoneLossy (), ad_beamhook);
 	qc::WriteByte (to::everyoneLossy (), 0.0f);
-	// WriteCoord (ad_MSG_BROADCAST, ad_beamhook.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), E (ad_beamhook)->origin.x);
-	// WriteCoord (ad_MSG_BROADCAST, ad_beamhook.origin_y);
 	qc::WriteCoord (to::everyoneLossy (), E (ad_beamhook)->origin.y);
-	// WriteCoord (ad_MSG_BROADCAST, ad_beamhook.origin_z);
 	qc::WriteCoord (to::everyoneLossy (), E (ad_beamhook)->origin.z);
-	// WriteCoord (ad_MSG_BROADCAST, ad_targ.origin_x + ad_beamhook.ad_meleeoffset_x);
 	qc::WriteCoord (to::everyoneLossy (), E (ad_targ)->origin.x + E (ad_beamhook)->ad_meleeoffset.x);
-	// WriteCoord (ad_MSG_BROADCAST, ad_targ.origin_y + ad_beamhook.ad_meleeoffset_y);
 	qc::WriteCoord (to::everyoneLossy (), E (ad_targ)->origin.y + E (ad_beamhook)->ad_meleeoffset.y);
-	// WriteCoord (ad_MSG_BROADCAST, ad_targ.origin_z + ad_beamhook.ad_meleeoffset_z);
 	qc::WriteCoord (to::everyoneLossy (), E (ad_targ)->origin.z + E (ad_beamhook)->ad_meleeoffset.z);
-	// };
 }
 
 // ad/ad_client_ghook.qc:133
@@ -175,47 +158,31 @@ void ad_GrappleHook_Reset (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_Reset);
-	// if (ad_targ.ad_classtype != ad_CT_GHOOKPROJ) return;
 	if (E (ad_targ)->ad_classtype != qk::ad_CT_GHOOKPROJ)
 	{
 		return;
 	}
-	// ad_targ.owner.ad_gh_onhook = ad_FALSE;
 	E (ad_targ)->owner.set (&qfields::ad_gh_onhook, 0.0f);
-	// ad_targ.owner.ad_gh_hookout = ad_FALSE;
 	E (ad_targ)->owner.set (&qfields::ad_gh_hookout, 0.0f);
-	// ad_targ.owner.ad_gh_pullchain = ad_FALSE;
 	E (ad_targ)->owner.set (&qfields::ad_gh_pullchain, 0.0f);
-	// if (ad_targ.owner.ad_gh_blockhook < time)
 	if (E (E (ad_targ)->owner)->ad_gh_blockhook < G->time)
 	{
-		// ad_targ.owner.ad_gh_blockhook = time + ad_GHC_TIMERESET;
 		E (ad_targ)->owner.set (&qfields::ad_gh_blockhook, G->time + qk::ad_GHC_TIMERESET);
 	}
-	// ad_targ.owner.ad_gh_debugafter = ad_GHC_DEBUGAFTER;
 	E (ad_targ)->owner.set (&qfields::ad_gh_debugafter, qk::ad_GHC_DEBUGAFTER);
-	// setmodel(ad_targ, "");
 	bi::setmodel (ad_targ, qstr::empty);
-	// setsize(ad_targ, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (ad_targ, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-	// setorigin(ad_targ, ad_targ.owner.origin);
 	bi::setorigin (ad_targ, E (E (ad_targ)->owner)->origin);
-	// ad_targ.movetype = ad_MOVETYPE_NONE;
 	ad_targ.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// ad_targ.solid = ad_SOLID_NOT;
 	ad_targ.set (&qfields::solid, qk::SOLID_NOT);
 	// ad_targ.frame = ad_GH_PROJOPEN; ad_targ.skin = 0;
 	ad_targ.set (&qfields::frame, 0.0f);
 	ad_targ.set (&qfields::skin, 0.0f);
-	// ad_targ.velocity = ad_targ.avelocity = 0;
 	ad_targ.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	ad_targ.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// ad_targ.flags = 0; ad_targ.effects = 0;
 	ad_targ.set (&qfields::flags, 0.0f);
 	ad_targ.set (&qfields::effects, 0.0f);
-	// ad_targ.ad_attack_finished = 0;
 	ad_targ.set (&qfields::ad_attack_finished, 0.0f);
-	// };
 }
 
 // ad/ad_client_ghook.qc:159
@@ -223,7 +190,6 @@ void ad_GrappleHook_ResetNoParm (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_ResetNoParm);
-	// void() ad_GrappleHook_ResetNoParm = { ad_GrappleHook_Reset(self); };
 	qc::ad_GrappleHook_Reset (self);
 }
 
@@ -232,85 +198,60 @@ void ad_GrappleHook_DebugCreate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_DebugCreate);
-	// if (ad_query_configflag(ad_SVR_DEVHELPER)) return;
 	if (qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f)
 	{
 		return;
 	}
-	// if (ad_developer == 0) return;
 	if (G->ad_developer == 0.0f)
 	{
 		return;
 	}
-	// if (self.ad_gh_debugmove < 1) return;
 	if (self->ad_gh_debugmove < 1.0f)
 	{
 		return;
 	}
-	// if (self.ad_hookchain) return;
 	if (self->ad_hookchain)
 	{
 		return;
 	}
-	// ad_debugloop = 0;
 	float ad_debugloop = 0.0f;
-	// ad_hookdiam = ad_hook_first = ad_hook_prev = world;
 	int ad_hook_prev = G->world.ofs ();
 	int ad_hook_first = G->world.ofs ();
 	int ad_hookdiam = G->world.ofs ();
-	// while (ad_debugloop < self.ad_gh_debugmove) {
 	while (frame.turn () && (ad_debugloop < self->ad_gh_debugmove))
 	{
-		// ad_hookdiam = spawn();
 		ad_hookdiam = bi::spawn ().ofs ();
-		// ad_hookdiam.ad_classtype = ad_CT_DEVMARKER;
 		Ent (ad_hookdiam).set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
-		// ad_hookdiam.movetype = ad_MOVETYPE_NONE;
 		Ent (ad_hookdiam).set (&qfields::movetype, qk::MOVETYPE_NONE);
-		// ad_hookdiam.solid = ad_SOLID_NOT;
 		Ent (ad_hookdiam).set (&qfields::solid, qk::SOLID_NOT);
-		// setmodel(ad_hookdiam, ad_MODEL_BROKEN);
 		bi::setmodel (Ent (ad_hookdiam), Str (G->ad_MODEL_BROKEN));
-		// setorigin(ad_hookdiam, self.origin + ad_vecrand(8,8,ad_TRUE));
 		glm::vec3 v0 = self->origin;
 		v0 = v0 + qc::ad_vecrand (8.0f, 8.0f, 1.0f);
 		bi::setorigin (Ent (ad_hookdiam), v0);
-		// setsize (ad_hookdiam, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 		bi::setsize (Ent (ad_hookdiam), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-		// ad_hookdiam.skin = ad_SPNMARK_RED; // Just setup
+		// Just setup
 		Ent (ad_hookdiam).set (&qfields::skin, qk::ad_SPNMARK_RED);
-		// ad_hookdiam.frame = 0;
 		Ent (ad_hookdiam).set (&qfields::frame, 0.0f);
-		// ad_hookdiam.count = ad_debugloop;  // Sanity check for debug
+		// Sanity check for debug
 		Ent (ad_hookdiam).set (&qfields::count, ad_debugloop);
-		// if (ad_engine == ad_ENG_DPEXT) ad_hookdiam.effects = ad_hookdiam.effects + ad_EF_NOSHADOW;
 		if (G->ad_engine == qk::ad_ENG_DPEXT)
 		{
 			Ent (ad_hookdiam).set (&qfields::effects, E (ad_hookdiam)->effects + qk::ad_EF_NOSHADOW);
 		}
-		// if (ad_hook_first == world) ad_hook_first = ad_hookdiam;
 		if (ad_hook_first == G->world.ofs ())
 		{
 			ad_hook_first = ad_hookdiam;
 		}
-		// if (ad_hook_prev == world) ad_hook_prev = ad_hookdiam;
 		if (ad_hook_prev == G->world.ofs ())
 		{
 			ad_hook_prev = ad_hookdiam;
 		}
-		// ad_hook_prev.ad_hookchain = ad_hookdiam;
 		Ent (ad_hook_prev).set (&qfields::ad_hookchain, Ent (ad_hookdiam));
-		// ad_hook_prev = ad_hookdiam;
 		ad_hook_prev = ad_hookdiam;
-		// ad_debugloop = ad_debugloop + 1;
 		ad_debugloop = ad_debugloop + 1.0f;
 	}
-	// }
-	// ad_hookdiam.ad_hookchain = ad_hook_first;
 	Ent (ad_hookdiam).set (&qfields::ad_hookchain, Ent (ad_hook_first));
-	// self.ad_hookchain = ad_hook_first;
 	self.set (&qfields::ad_hookchain, Ent (ad_hook_first));
-	// };
 }
 
 // ad/ad_client_ghook.qc:215
@@ -318,38 +259,29 @@ void ad_GrappleHook_DebugUpdate (Ent self, float ad_markskin)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_DebugUpdate);
-	// if (ad_query_configflag(ad_SVR_DEVHELPER)) return;
 	if (qc::ad_query_configflag (qk::ad_SVR_DEVHELPER) != 0.0f)
 	{
 		return;
 	}
-	// if (ad_developer == 0) return;
 	if (G->ad_developer == 0.0f)
 	{
 		return;
 	}
-	// if (!self.ad_hookchain) return;
 	if (!self->ad_hookchain)
 	{
 		return;
 	}
-	// if (ad_markskin < ad_SPNMARK_YELLOW) ad_markskin = ad_SPNMARK_YELLOW;
 	if (ad_markskin < qk::ad_SPNMARK_YELLOW)
 	{
 		ad_markskin = qk::ad_SPNMARK_YELLOW;
 	}
-	// if (ad_markskin > ad_SPNMARK_WHITE) ad_markskin = ad_SPNMARK_WHITE;
 	if (ad_markskin > qk::ad_SPNMARK_WHITE)
 	{
 		ad_markskin = qk::ad_SPNMARK_WHITE;
 	}
-	// self.ad_hookchain.skin = ad_markskin;
 	self->ad_hookchain.set (&qfields::skin, ad_markskin);
-	// setorigin(self.ad_hookchain, self.origin);
 	bi::setorigin (self->ad_hookchain, self->origin);
-	// self.ad_hookchain = self.ad_hookchain.ad_hookchain;
 	self.set (&qfields::ad_hookchain, E (self->ad_hookchain)->ad_hookchain);
-	// };
 }
 
 // ad/ad_client_ghook.qc:235
@@ -357,35 +289,26 @@ void ad_GrappleHook_Display (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_Display);
-	// if (!self.ad_hookent) return;
 	if (!self->ad_hookent)
 	{
 		return;
 	}
-	// dprint("\n\b  [-- Grapple Hook Statistics --]\b\n");
-	// dprint(    "-----------------------------------\n");
-	// dprint(  "\bT Description   Value   Def  Time\b\n");
 	game::dprint (qstr::nl_nl, qstr::nl, qstr::nl_2);
-	// if (self.ad_gh_hookstyle == ad_GHC_HOOKSTYLE) dprint("D Move Style    ");
 	if (self->ad_gh_hookstyle == qk::ad_GHC_HOOKSTYLE)
 	{
 		bi::dprint (qstr::d_move_style);
-		// else dprint("W Move Style    ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_move_style);
-		// if (self.ad_gh_hookstyle == ad_GNC_HOOKLINE) dprint(" LINE");
 	}
 	if (self->ad_gh_hookstyle == qk::ad_GNC_HOOKLINE)
 	{
 		bi::dprint (qstr::line);
-		// else if (self.ad_gh_hookstyle == ad_GNC_HOOKBOOST) dprint("BOOST");
 	}
 	else if (self->ad_gh_hookstyle == qk::ad_GNC_HOOKBOOST)
 	{
 		bi::dprint (qstr::boost);
-		// else if (self.ad_gh_hookstyle == ad_GNC_HOOKTRICK) dprint("TRICK");
 	}
 	else if (self->ad_gh_hookstyle == qk::ad_GNC_HOOKTRICK)
 	{
@@ -393,220 +316,163 @@ void ad_GrappleHook_Display (Ent self)
 	}
 	// if (ad_GHC_HOOKSTYLE == ad_GNC_HOOKLINE) dprint("  LINE\n");
 	bi::dprint (qstr::line_nl);
-	// if (self.ad_gh_funchookonly == ad_TRUE) dprint("W Func GH Only    YES    --\n");
 	if (self->ad_gh_funchookonly == 1.0f)
 	{
 		bi::dprint (qstr::w_func_gh_only_yes_nl);
 	}
-	// if (self.ad_gh_hookearly == ad_GHC_HOOKEARLY) dprint("D Early Pull    ");
 	if (self->ad_gh_hookearly == qk::ad_GHC_HOOKEARLY)
 	{
 		bi::dprint (qstr::d_early_pull);
-		// else dprint("W Early Pull    ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_early_pull);
-		// ad_lftos(self, self.ad_gh_hookearly, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos (self, self->ad_gh_hookearly, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::space);
-	// ad_lftos(self, ad_GHC_HOOKEARLY, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos (self, qk::ad_GHC_HOOKEARLY, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::nl_3);
-	// if (self.ad_hookent.ad_gh_maxdist == ad_GHC_MAXDIST) dprint("D Max Distance  ");
 	if (E (self->ad_hookent)->ad_gh_maxdist == qk::ad_GHC_MAXDIST)
 	{
 		bi::dprint (qstr::d_max_distance);
-		// else dprint("W Max Distance  ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_max_distance);
-		// ad_lftos(self, self.ad_hookent.ad_gh_maxdist, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos (self, E (self->ad_hookent)->ad_gh_maxdist, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::space);
-	// ad_lftos(self, ad_GHC_MAXDIST, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos (self, qk::ad_GHC_MAXDIST, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::nl_3);
-	// if (self.ad_hookent.ad_gh_hookspeed == ad_GHC_HOOKSPEED) dprint("D Hook Speed    ");
 	if (E (self->ad_hookent)->ad_gh_hookspeed == qk::ad_GHC_HOOKSPEED)
 	{
 		bi::dprint (qstr::d_hook_speed);
-		// else dprint("W Hook Speed    ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_hook_speed);
-		// ad_lftos(self, self.ad_hookent.ad_gh_hookspeed, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos (self, E (self->ad_hookent)->ad_gh_hookspeed, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::space);
-	// ad_lftos(self, ad_GHC_HOOKSPEED, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	qc::ad_lftos (self, qk::ad_GHC_HOOKSPEED, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::space);
-	// self.ad_hookent.ad_gh_timetravel = self.ad_hookent.ad_gh_maxdist / self.ad_hookent.ad_gh_hookspeed;
 	self->ad_hookent.set (&qfields::ad_gh_timetravel,
 	                      E (self->ad_hookent)->ad_gh_maxdist / E (self->ad_hookent)->ad_gh_hookspeed);
-	// ad_lftos(self, self.ad_hookent.ad_gh_timetravel, 2, 2, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos (self, E (self->ad_hookent)->ad_gh_timetravel, 2.0f, 2.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::nl_3);
-	// if (self.ad_hookent.ad_gh_pullspeed == ad_GHC_PULLSPEED) dprint("D Pull Speed    ");
 	if (E (self->ad_hookent)->ad_gh_pullspeed == qk::ad_GHC_PULLSPEED)
 	{
 		bi::dprint (qstr::d_pull_speed);
-		// else dprint("W Pull Speed    ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_pull_speed);
-		// ad_lftos(self, self.ad_hookent.ad_gh_pullspeed, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos (self, E (self->ad_hookent)->ad_gh_pullspeed, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::space);
-	// ad_lftos(self, ad_GHC_PULLSPEED, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos (self, qk::ad_GHC_PULLSPEED, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::nl_3);
-	// if (self.ad_hookent.ad_gh_mindist == ad_GHC_MINDIST) dprint("D Min Distance  ");
 	if (E (self->ad_hookent)->ad_gh_mindist == qk::ad_GHC_MINDIST)
 	{
 		bi::dprint (qstr::d_min_distance);
-		// else dprint("W Min Distance  ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_min_distance);
-		// ad_lftos(self, self.ad_hookent.ad_gh_mindist, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos (self, E (self->ad_hookent)->ad_gh_mindist, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::space);
-	// ad_lftos(self, ad_GHC_MINDIST, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos (self, qk::ad_GHC_MINDIST, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::nl_3);
-	// if (self.ad_hookent.ad_gh_minbeam == ad_GHC_MINBEAM) dprint("D Min Beam      ");
 	if (E (self->ad_hookent)->ad_gh_minbeam == qk::ad_GHC_MINBEAM)
 	{
 		bi::dprint (qstr::d_min_beam);
-		// else dprint("W Min Beam      ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_min_beam);
-		// ad_lftos(self, self.ad_hookent.ad_gh_minbeam, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos (self, E (self->ad_hookent)->ad_gh_minbeam, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::space);
-	// ad_lftos(self, ad_GHC_MINBEAM, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos (self, qk::ad_GHC_MINBEAM, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::nl_3);
-	// if (self.ad_hookent.ad_gh_dmg_x == ad_GHC_DMGPLAYER) dprint("D Player Dmg    ");
 	if (E (self->ad_hookent)->ad_gh_dmg.x == qk::ad_GHC_DMGPLAYER)
 	{
 		bi::dprint (qstr::d_player_dmg);
-		// else dprint("W Player Dmg    ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_player_dmg);
-		// ad_lftos(self, self.ad_hookent.ad_gh_dmg_x, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos (self, E (self->ad_hookent)->ad_gh_dmg.x, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::space);
-	// ad_lftos(self, ad_GHC_DMGPLAYER, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos (self, qk::ad_GHC_DMGPLAYER, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::nl_3);
-	// if (self.ad_hookent.ad_gh_dmg_y == ad_GHC_DMGMONSTER) dprint("D Monster Dmg   ");
 	if (E (self->ad_hookent)->ad_gh_dmg.y == qk::ad_GHC_DMGMONSTER)
 	{
 		bi::dprint (qstr::d_monster_dmg);
-		// else dprint("W Monster Dmg   ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_monster_dmg);
-		// ad_lftos(self, self.ad_hookent.ad_gh_dmg_y, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos (self, E (self->ad_hookent)->ad_gh_dmg.y, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::space);
-	// ad_lftos(self, ad_GHC_DMGMONSTER, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos (self, qk::ad_GHC_DMGMONSTER, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::nl_3);
-	// if (self.ad_hookent.ad_gh_dmg_z == ad_GHC_DMGWORLD) dprint("D World Dmg     ");
 	if (E (self->ad_hookent)->ad_gh_dmg.z == qk::ad_GHC_DMGWORLD)
 	{
 		bi::dprint (qstr::d_world_dmg);
-		// else dprint("W World Dmg     ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_world_dmg);
-		// ad_lftos(self, self.ad_hookent.ad_gh_dmg_z, 5, 0, ad_BUFFER_DPRINT); dprint(" ");
 	}
 	qc::ad_lftos (self, E (self->ad_hookent)->ad_gh_dmg.z, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::space);
-	// ad_lftos(self, ad_GHC_DMGWORLD, 5, 0, ad_BUFFER_DPRINT); dprint("\n");
 	qc::ad_lftos (self, qk::ad_GHC_DMGWORLD, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
-	// dprint("- Func Hooks    "); ad_trigtotal = ad_func_ghook_count();
 	game::dprint (qstr::nl_3, qstr::func_hooks);
 	float ad_trigtotal = qc::ad_func_ghook_count ();
-	// ad_lftos(self, ad_trigtotal, 5, 0, ad_BUFFER_DPRINT); dprint("     -\n");
 	qc::ad_lftos (self, ad_trigtotal, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
-	// dprint("- Debug Markers ");
 	game::dprint (qstr::nl_4, qstr::debug_markers);
-	// ad_lftos(self, self.ad_gh_debugmove, 5, 0, ad_BUFFER_DPRINT); dprint("     -\n");
 	qc::ad_lftos (self, self->ad_gh_debugmove, 5.0f, 0.0f, qk::ad_BUFFER_DPRINT);
 	bi::dprint (qstr::nl_4);
-	// if (self.ad_hookent.ad_gh_linechain == ad_GHC_LINECHAIN) dprint("D Linear chain  ");
 	if (qveq (E (self->ad_hookent)->ad_gh_linechain, qk::ad_GHC_LINECHAIN))
 	{
 		bi::dprint (qstr::d_linear_chain);
-		// else dprint("W Linear chain  ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_linear_chain);
-		// dprint(vtos(self.ad_hookent.ad_gh_linechain));dprint("\n");
 	}
 	game::dprint (E (self->ad_hookent)->ad_gh_linechain, qstr::nl_3);
-	// if (self.ad_hookent.ad_gh_jumpchain == ad_GHC_JUMPCHAIN) dprint("D Jump chain    ");
 	if (qveq (E (self->ad_hookent)->ad_gh_jumpchain, qk::ad_GHC_JUMPCHAIN))
 	{
 		bi::dprint (qstr::d_jump_chain);
-		// else dprint("W Jump chain    ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_jump_chain);
-		// dprint(vtos(self.ad_hookent.ad_gh_jumpchain)); dprint("\n");
 	}
 	game::dprint (E (self->ad_hookent)->ad_gh_jumpchain, qstr::nl_3);
-	// if (self.ad_hookent.ad_gh_boostchain == ad_GHC_BOOSTCHAIN) dprint("D Boost chain   ");
 	if (qveq (E (self->ad_hookent)->ad_gh_boostchain, qk::ad_GHC_BOOSTCHAIN))
 	{
 		bi::dprint (qstr::d_boost_chain);
-		// else dprint("W Boost chain   ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_boost_chain);
-		// dprint(vtos(self.ad_hookent.ad_gh_boostchain)); dprint("\n");
 	}
 	game::dprint (E (self->ad_hookent)->ad_gh_boostchain, qstr::nl_3);
-	// if (self.ad_hookent.ad_gh_movemonster == ad_GNC_MOVEMONS) dprint("D Move monster  ");
 	if (qveq (E (self->ad_hookent)->ad_gh_movemonster, qk::ad_GNC_MOVEMONS))
 	{
 		bi::dprint (qstr::d_move_monster);
-		// else dprint("W Move monster  ");
 	}
 	else
 	{
 		bi::dprint (qstr::w_move_monster);
-		// dprint(vtos(self.ad_hookent.ad_gh_movemonster)); dprint("\n");
 	}
-	// dprint("-----------------------------------\n");
 	game::dprint (E (self->ad_hookent)->ad_gh_movemonster, qstr::nl_3, qstr::nl);
-	// };
 }
 
 // ad/ad_client_ghook.qc:348
@@ -614,256 +480,197 @@ void ad_GrappleHook_Setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_Setup);
-	// self.ad_hookent = spawn();
 	self.set (&qfields::ad_hookent, bi::spawn ());
-	// self.ad_hookent.owner = self;
 	self->ad_hookent.set (&qfields::owner, self);
-	// self.ad_hookent.classname = "ghookproj";
 	self->ad_hookent.set (&qfields::classname, qstr::ghookproj);
-	// self.ad_hookent.ad_classtype = ad_CT_GHOOKPROJ;
 	self->ad_hookent.set (&qfields::ad_classtype, qk::ad_CT_GHOOKPROJ);
-	// self.ad_hookent.mdl = ad_MODEL_PROJ_GHOOK;
 	self->ad_hookent.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GHOOK));
-	// self.ad_hookent.ad_meleeoffset = '0 0 8';
 	self->ad_hookent.set (&qfields::ad_meleeoffset, glm::vec3 (0.0f, 0.0f, 8.0f));
-	// if (world.ad_gh_hookstyle == ad_GNC_HOOKBOOST) self.ad_gh_hookstyle = ad_GNC_HOOKBOOST;
 	if (E (G->world)->ad_gh_hookstyle == qk::ad_GNC_HOOKBOOST)
 	{
 		self.set (&qfields::ad_gh_hookstyle, qk::ad_GNC_HOOKBOOST);
-		// else if (world.ad_gh_hookstyle == ad_GNC_HOOKTRICK) self.ad_gh_hookstyle = ad_GNC_HOOKTRICK;
 	}
 	else if (E (G->world)->ad_gh_hookstyle == qk::ad_GNC_HOOKTRICK)
 	{
 		self.set (&qfields::ad_gh_hookstyle, qk::ad_GNC_HOOKTRICK);
-		// else self.ad_gh_hookstyle = ad_GHC_HOOKSTYLE;
 	}
 	else
 	{
 		self.set (&qfields::ad_gh_hookstyle, qk::ad_GHC_HOOKSTYLE);
-		// if (world.ad_gh_hookearly > 0) self.ad_gh_hookearly = world.ad_gh_hookearly;
 	}
 	if (E (G->world)->ad_gh_hookearly > 0.0f)
 	{
 		self.set (&qfields::ad_gh_hookearly, E (G->world)->ad_gh_hookearly);
-		// else self.ad_gh_hookearly = ad_GHC_HOOKEARLY;
 	}
 	else
 	{
 		self.set (&qfields::ad_gh_hookearly, qk::ad_GHC_HOOKEARLY);
-		// if (self.ad_gh_hookearly < 0) self.ad_gh_hookearly = 0;
 	}
 	if (self->ad_gh_hookearly < 0.0f)
 	{
 		self.set (&qfields::ad_gh_hookearly, 0.0f);
-		// else if (self.ad_gh_hookearly > ad_GHC_MAXSPEED) self.ad_gh_hookearly = ad_GHC_MAXSPEED;
 	}
 	else if (self->ad_gh_hookearly > qk::ad_GHC_MAXSPEED)
 	{
 		self.set (&qfields::ad_gh_hookearly, qk::ad_GHC_MAXSPEED);
 	}
-	// if (world.ad_gh_funchookonly > 0) self.ad_gh_funchookonly = ad_TRUE;
 	if (E (G->world)->ad_gh_funchookonly > 0.0f)
 	{
 		self.set (&qfields::ad_gh_funchookonly, 1.0f);
-		// else self.ad_gh_funchookonly = ad_FALSE;
 	}
 	else
 	{
 		self.set (&qfields::ad_gh_funchookonly, 0.0f);
-		// if (world.ad_gh_maxdist > 0) self.ad_hookent.ad_gh_maxdist = world.ad_gh_maxdist;
 	}
 	if (E (G->world)->ad_gh_maxdist > 0.0f)
 	{
 		self->ad_hookent.set (&qfields::ad_gh_maxdist, E (G->world)->ad_gh_maxdist);
-		// else self.ad_hookent.ad_gh_maxdist = ad_GHC_MAXDIST;
 	}
 	else
 	{
 		self->ad_hookent.set (&qfields::ad_gh_maxdist, qk::ad_GHC_MAXDIST);
-		// if (world.ad_gh_hookspeed > 0) self.ad_hookent.ad_gh_hookspeed = world.ad_gh_hookspeed;
 	}
 	if (E (G->world)->ad_gh_hookspeed > 0.0f)
 	{
 		self->ad_hookent.set (&qfields::ad_gh_hookspeed, E (G->world)->ad_gh_hookspeed);
-		// else self.ad_hookent.ad_gh_hookspeed = ad_GHC_HOOKSPEED;
 	}
 	else
 	{
 		self->ad_hookent.set (&qfields::ad_gh_hookspeed, qk::ad_GHC_HOOKSPEED);
-		// if (self.ad_hookent.ad_gh_hookspeed < 0) self.ad_hookent.ad_gh_hookspeed = 0;
 	}
 	if (E (self->ad_hookent)->ad_gh_hookspeed < 0.0f)
 	{
 		self->ad_hookent.set (&qfields::ad_gh_hookspeed, 0.0f);
-		// else if (self.ad_hookent.ad_gh_hookspeed > ad_GHC_MAXSPEED) self.ad_hookent.ad_gh_hookspeed = ad_GHC_MAXSPEED;
 	}
 	else if (E (self->ad_hookent)->ad_gh_hookspeed > qk::ad_GHC_MAXSPEED)
 	{
 		self->ad_hookent.set (&qfields::ad_gh_hookspeed, qk::ad_GHC_MAXSPEED);
 	}
-	// self.ad_hookent.ad_gh_timetravel = self.ad_hookent.ad_gh_maxdist / self.ad_hookent.ad_gh_hookspeed;
 	self->ad_hookent.set (&qfields::ad_gh_timetravel,
 	                      E (self->ad_hookent)->ad_gh_maxdist / E (self->ad_hookent)->ad_gh_hookspeed);
-	// if (world.ad_gh_pullspeed > 0) self.ad_hookent.ad_gh_pullspeed = world.ad_gh_pullspeed;
 	if (E (G->world)->ad_gh_pullspeed > 0.0f)
 	{
 		self->ad_hookent.set (&qfields::ad_gh_pullspeed, E (G->world)->ad_gh_pullspeed);
-		// else self.ad_hookent.ad_gh_pullspeed = ad_GHC_PULLSPEED;
 	}
 	else
 	{
 		self->ad_hookent.set (&qfields::ad_gh_pullspeed, qk::ad_GHC_PULLSPEED);
-		// if (self.ad_hookent.ad_gh_pullspeed < 0) self.ad_hookent.ad_gh_pullspeed = 0;
 	}
 	if (E (self->ad_hookent)->ad_gh_pullspeed < 0.0f)
 	{
 		self->ad_hookent.set (&qfields::ad_gh_pullspeed, 0.0f);
-		// else if (self.ad_hookent.ad_gh_pullspeed > ad_GHC_MAXSPEED) self.ad_hookent.ad_gh_pullspeed = ad_GHC_MAXSPEED;
 	}
 	else if (E (self->ad_hookent)->ad_gh_pullspeed > qk::ad_GHC_MAXSPEED)
 	{
 		self->ad_hookent.set (&qfields::ad_gh_pullspeed, qk::ad_GHC_MAXSPEED);
 	}
-	// if (world.ad_gh_mindist > 0) self.ad_hookent.ad_gh_mindist = world.ad_gh_mindist;
 	if (E (G->world)->ad_gh_mindist > 0.0f)
 	{
 		self->ad_hookent.set (&qfields::ad_gh_mindist, E (G->world)->ad_gh_mindist);
-		// else self.ad_hookent.ad_gh_mindist = ad_GHC_MINDIST;
 	}
 	else
 	{
 		self->ad_hookent.set (&qfields::ad_gh_mindist, qk::ad_GHC_MINDIST);
-		// if (self.ad_hookent.ad_gh_mindist > self.ad_hookent.ad_gh_pullspeed)
 	}
 	if (E (self->ad_hookent)->ad_gh_mindist > E (self->ad_hookent)->ad_gh_pullspeed)
 	{
-		// self.ad_hookent.ad_gh_mindist = self.ad_hookent.ad_gh_pullspeed;
 		self->ad_hookent.set (&qfields::ad_gh_mindist, E (self->ad_hookent)->ad_gh_pullspeed);
 	}
-	// if (world.ad_gh_minbeam > 0) self.ad_hookent.ad_gh_minbeam = world.ad_gh_minbeam;
 	if (E (G->world)->ad_gh_minbeam > 0.0f)
 	{
 		self->ad_hookent.set (&qfields::ad_gh_minbeam, E (G->world)->ad_gh_minbeam);
-		// else self.ad_hookent.ad_gh_minbeam = ad_GHC_MINBEAM;
 	}
 	else
 	{
 		self->ad_hookent.set (&qfields::ad_gh_minbeam, qk::ad_GHC_MINBEAM);
-		// if (self.ad_hookent.ad_gh_minbeam < 20) self.ad_hookent.ad_gh_minbeam = 20;
 	}
 	if (E (self->ad_hookent)->ad_gh_minbeam < 20.0f)
 	{
 		self->ad_hookent.set (&qfields::ad_gh_minbeam, 20.0f);
 	}
-	// if (world.ad_gh_dmg_x > 0) self.ad_hookent.ad_gh_dmg_x = world.ad_gh_dmg_x;
 	if (E (G->world)->ad_gh_dmg.x > 0.0f)
 	{
 		QSETF (self->ad_hookent, fld::ad_gh_dmg_x, 486731, E (G->world)->ad_gh_dmg.x);
-		// else self.ad_hookent.ad_gh_dmg_x = ad_GHC_DMGPLAYER;
 	}
 	else
 	{
 		QSETF (self->ad_hookent, fld::ad_gh_dmg_x, 486735, qk::ad_GHC_DMGPLAYER);
-		// if (self.ad_hookent.ad_gh_dmg_x < 0) self.ad_hookent.ad_gh_dmg_x = 0;
 	}
 	if (E (self->ad_hookent)->ad_gh_dmg.x < 0.0f)
 	{
 		QSETF (self->ad_hookent, fld::ad_gh_dmg_x, 486742, 0.0f);
 	}
-	// if (world.ad_gh_dmg_y > 0) self.ad_hookent.ad_gh_dmg_y = world.ad_gh_dmg_y;
 	if (E (G->world)->ad_gh_dmg.y > 0.0f)
 	{
 		QSETF (self->ad_hookent, fld::ad_gh_dmg_y, 486749, E (G->world)->ad_gh_dmg.y);
-		// else self.ad_hookent.ad_gh_dmg_y = ad_GHC_DMGMONSTER;
 	}
 	else
 	{
 		QSETF (self->ad_hookent, fld::ad_gh_dmg_y, 486753, qk::ad_GHC_DMGMONSTER);
-		// if (self.ad_hookent.ad_gh_dmg_y < 0) self.ad_hookent.ad_gh_dmg_y = 0;
 	}
 	if (E (self->ad_hookent)->ad_gh_dmg.y < 0.0f)
 	{
 		QSETF (self->ad_hookent, fld::ad_gh_dmg_y, 486760, 0.0f);
 	}
-	// if (world.ad_gh_dmg_z > 0) self.ad_hookent.ad_gh_dmg_z = world.ad_gh_dmg_z;
 	if (E (G->world)->ad_gh_dmg.z > 0.0f)
 	{
 		QSETF (self->ad_hookent, fld::ad_gh_dmg_z, 486767, E (G->world)->ad_gh_dmg.z);
-		// else self.ad_hookent.ad_gh_dmg_z = ad_GHC_DMGWORLD;
 	}
 	else
 	{
 		QSETF (self->ad_hookent, fld::ad_gh_dmg_z, 486771, qk::ad_GHC_DMGWORLD);
-		// if (self.ad_hookent.ad_gh_dmg_z < 0) self.ad_hookent.ad_gh_dmg_z = 0;
 	}
 	if (E (self->ad_hookent)->ad_gh_dmg.z < 0.0f)
 	{
 		QSETF (self->ad_hookent, fld::ad_gh_dmg_z, 486778, 0.0f);
 	}
-	// if (world.ad_gh_debugmove > 0) self.ad_gh_debugmove = world.ad_gh_debugmove;
 	if (E (G->world)->ad_gh_debugmove > 0.0f)
 	{
 		self.set (&qfields::ad_gh_debugmove, E (G->world)->ad_gh_debugmove);
-		// else if (world.ad_gh_debugmove < 0) self.ad_gh_debugmove = ad_GHC_DEBUGMARKS;
 	}
 	else if (E (G->world)->ad_gh_debugmove < 0.0f)
 	{
 		self.set (&qfields::ad_gh_debugmove, qk::ad_GHC_DEBUGMARKS);
-		// else self.ad_gh_debugmove = 0;  // Default = OFF
+		// Default = OFF
 	}
 	else
 	{
 		self.set (&qfields::ad_gh_debugmove, 0.0f);
-		// if (self.ad_gh_debugmove > ad_GHC_DEBUGMARKS) self.ad_gh_debugmove = ad_GHC_DEBUGMARKS;
 	}
 	if (self->ad_gh_debugmove > qk::ad_GHC_DEBUGMARKS)
 	{
 		self.set (&qfields::ad_gh_debugmove, qk::ad_GHC_DEBUGMARKS);
 	}
-	// if (!ad_CheckZeroVector(world.ad_hookent.ad_gh_linechain))
 	if (!QI (qc::ad_CheckZeroVector (E (E (G->world)->ad_hookent)->ad_gh_linechain)))
 	{
-		// self.ad_hookent.ad_gh_linechain = world.ad_hookent.ad_gh_linechain;
 		self->ad_hookent.set (&qfields::ad_gh_linechain, E (E (G->world)->ad_hookent)->ad_gh_linechain);
-		// else self.ad_hookent.ad_gh_linechain = ad_GHC_LINECHAIN;
 	}
 	else
 	{
 		self->ad_hookent.set (&qfields::ad_gh_linechain, qk::ad_GHC_LINECHAIN);
-		// if (!ad_CheckZeroVector(world.ad_hookent.ad_gh_jumpchain))
 	}
 	if (!QI (qc::ad_CheckZeroVector (E (E (G->world)->ad_hookent)->ad_gh_jumpchain)))
 	{
-		// self.ad_hookent.ad_gh_jumpchain = world.ad_hookent.ad_gh_jumpchain;
 		self->ad_hookent.set (&qfields::ad_gh_jumpchain, E (E (G->world)->ad_hookent)->ad_gh_jumpchain);
-		// else self.ad_hookent.ad_gh_jumpchain = ad_GHC_JUMPCHAIN;
 	}
 	else
 	{
 		self->ad_hookent.set (&qfields::ad_gh_jumpchain, qk::ad_GHC_JUMPCHAIN);
-		// if (!ad_CheckZeroVector(world.ad_hookent.ad_gh_boostchain))
 	}
 	if (!QI (qc::ad_CheckZeroVector (E (E (G->world)->ad_hookent)->ad_gh_boostchain)))
 	{
-		// self.ad_hookent.ad_gh_boostchain = world.ad_hookent.ad_gh_boostchain;
 		self->ad_hookent.set (&qfields::ad_gh_boostchain, E (E (G->world)->ad_hookent)->ad_gh_boostchain);
-		// else self.ad_hookent.ad_gh_boostchain = ad_GHC_BOOSTCHAIN;
 	}
 	else
 	{
 		self->ad_hookent.set (&qfields::ad_gh_boostchain, qk::ad_GHC_BOOSTCHAIN);
-		// if (!ad_CheckZeroVector(world.ad_hookent.ad_gh_movemonster))
 	}
 	if (!QI (qc::ad_CheckZeroVector (E (E (G->world)->ad_hookent)->ad_gh_movemonster)))
 	{
-		// self.ad_hookent.ad_gh_movemonster = world.ad_hookent.ad_gh_movemonster;
 		self->ad_hookent.set (&qfields::ad_gh_movemonster, E (E (G->world)->ad_hookent)->ad_gh_movemonster);
-		// };
 		return;
 	}
-	// else self.ad_hookent.ad_gh_movemonster = ad_GNC_MOVEMONS;
 	self->ad_hookent.set (&qfields::ad_gh_movemonster, qk::ad_GNC_MOVEMONS);
-	// };
 }
 
 // ad/ad_client_ghook.qc:452
@@ -872,35 +679,25 @@ void ad_GrappleHook_Thinking (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_Thinking);
 	glm::vec3 v0;
-	// if (self.enemy != world && self.enemy.ad_estate & ad_ESTATE_BLOCK) {
 	if ((self->enemy != G->world) && (float)((int)E (self->enemy)->ad_estate & (int)qk::ad_ESTATE_BLOCK))
 	{
-		// ad_GrappleHook_Reset(self); return; }
 		qc::ad_GrappleHook_Reset (self);
 		return;
 	}
-	// if (self.enemy.solid == ad_SOLID_SLIDEBOX) {
 	if (E (self->enemy)->solid == qk::SOLID_SLIDEBOX)
 	{
-		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// setorigin(self, self.enemy.origin + self.enemy.mins +
 		v0 = E (self->enemy)->origin;
 		v0 = v0 + E (self->enemy)->mins;
-		// self.enemy.size * 0.5);
 		bi::setorigin (self, v0 + (E (self->enemy)->size * 0.5f));
-		// else self.velocity = self.enemy.velocity;
 	}
 	else
 	{
 		v0 = E (self->enemy)->velocity;
 		self.set (&qfields::velocity, v0);
-		// self.think = ad_GrappleHook_Thinking;
 	}
 	self.set (&qfields::think, game::Fn (fnum::ad_GrappleHook_Thinking));
-	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-	// };
 }
 
 // ad/ad_client_ghook.qc:475
@@ -908,155 +705,101 @@ void ad_GrappleHook_Touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_GrappleHook_Touch);
-	// if (ad_check_skycontent(self.origin)) { ad_GrappleHook_Reset(self); return; }
 	if (qc::ad_check_skycontent (game::self (), E (G->self)->origin) != 0.0f)
 	{
 		qc::ad_GrappleHook_Reset (G->self);
 		return;
 	}
-	// if (other == self.owner) return;   // Touching self, do nothing
+	// Touching self, do nothing
 	if (G->other == E (G->self)->owner)
 	{
 		return;
 	}
-	// if (other.solid == ad_SOLID_TRIGGER) return; // trigger field, do nothing
+	// trigger field, do nothing
 	if (E (G->other)->solid == qk::SOLID_TRIGGER)
 	{
 		return;
 	}
-	// if (self.ad_attack_finished > time) return;
 	if (E (G->self)->ad_attack_finished > G->time)
 	{
 		return;
 	}
-	// self.ad_attack_finished = time + ad_LARGE_TIMER;
 	game::self ().set (&qfields::ad_attack_finished, G->time + qk::ad_LARGE_TIMER);
-	// self.touch = ad_SUB_Null;
 	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
-	// self.solid = ad_SOLID_NOT;
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	// self.velocity = self.avelocity = '0 0 0';
 	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// if (other.ad_classtype == ad_CT_PLAYER) {
 	if (E (G->other)->ad_classtype == qk::ad_CT_PLAYER)
 	{
-		// self.owner.ad_gh_blockhook = time + ad_GHC_TIMEOUT;
 		Ent (E (G->self)->owner).set (&qfields::ad_gh_blockhook, G->time + qk::ad_GHC_TIMEOUT);
-		// if (coop == ad_FALSE) {
 		if (G->coop == 0.0f)
 		{
-			// sound (self.owner, ad_CHAN_WEAPON, ad_SOUND_AXE_FLESH, 1, ad_ATTN_NORM);
 			qc::sound (Ent (QI (E (G->self)->owner.bits ())), qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_FLESH), 1.0f, qk::ATTN_NORM);
-			// ad_T_Damage (other, self, self.owner, self.ad_gh_dmg_x, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->ad_gh_dmg.x, qk::ad_DAMARMOR);
-			// ad_spawn_touchblood (self, other, self.ad_gh_dmg_x);
 			qc::ad_spawn_touchblood (G->self, G->other, E (G->self)->ad_gh_dmg.x);
 		}
-		// ad_GrappleHook_Reset(self); return;
 		qc::ad_GrappleHook_Reset (G->self);
 		return;
 	}
-	// else if (other.flags & ad_FL_MONSTER) {
 	if ((float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
-		// self.owner.ad_gh_blockhook = time + ad_GHC_TIMEOUT;
 		Ent (E (G->self)->owner).set (&qfields::ad_gh_blockhook, G->time + qk::ad_GHC_TIMEOUT);
-		// if (other.ad_bossflag == ad_TRUE || other.health < 1 || !other.takedamage) {
 		if ((E (G->other)->ad_bossflag == 1.0f) || (E (G->other)->health < 1.0f) || !E (G->other)->takedamage)
 		{
-			// ad_GrappleHook_Reset(self); return;
 			qc::ad_GrappleHook_Reset (G->self);
 			return;
 		}
-		// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-		// WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
 		qc::WriteByte (to::everyoneLossy (), TE_GUNSHOT);
-		// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
-		// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
-		// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
-		// if (other.ad_classgroup == ad_CG_STONE) {
 		if (E (G->other)->ad_classgroup == qk::ad_CG_STONE)
 		{
-			// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_STONE, 1, ad_ATTN_NORM);
 			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
-			// ad_GrappleHook_Reset(self); return;
 			qc::ad_GrappleHook_Reset (G->self);
 			return;
 		}
-		// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_FLESH, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_FLESH), 1.0f, qk::ATTN_NORM);
-		// ad_T_Damage (other, self, self.owner, self.ad_gh_dmg_y, ad_DAMARMOR);
 		qc::ad_T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->ad_gh_dmg.y, qk::ad_DAMARMOR);
-		// ad_spawn_touchblood (self, other, self.ad_gh_dmg_x*2);
 		qc::ad_spawn_touchblood (G->self, G->other, E (G->self)->ad_gh_dmg.x * 2.0f);
-		// if (other.ad_attack_state == ad_AS_TURRET || other.ad_movespeed < 0
-		// || other.ad_tetherlock == ad_TRUE) {
 		if ((E (G->other)->ad_attack_state == qk::ad_AS_TURRET) || (E (G->other)->ad_movespeed < 0.0f) ||
 		    (E (G->other)->ad_tetherlock == 1.0f))
 		{
-			// ad_GrappleHook_Reset(self); return;
 			qc::ad_GrappleHook_Reset (G->self);
 			return;
 		}
-		// if (other.ad_classmove == ad_MON_MOVEWALK) {
 		if (E (G->other)->ad_classmove == qk::ad_MON_MOVEWALK)
 		{
-			// makevectors(self.angles);
 			bi::makevectors (E (G->self)->angles);
-			// ad_pushmonster = self.ad_gh_movemonster * (1 + (random()*0.2));
 			glm::vec3 ad_pushmonster = E (G->self)->ad_gh_movemonster * (1.0f + (qbi::random () * 0.200000003f));
-			// other.velocity = ad_attack_vector(ad_pushmonster);
 			QSETV (OFS_RETURN, qc::ad_attack_vector (ad_pushmonster));
 			QSETV3 (G->other, fld::velocity, 487048, QV (OFS_RETURN));
-			// other.flags = other.flags - (other.flags & ad_FL_ONGROUND);
 			G->other.set (&qfields::flags, E (G->other)->flags - (float)((int)E (G->other)->flags & (int)qk::FL_ONGROUND));
 		}
-		// ad_GrappleHook_Reset(self); return;
 		qc::ad_GrappleHook_Reset (G->self);
 		return;
 	}
-	// sound (self, ad_CHAN_WEAPON, ad_SOUND_AXE_STONE, 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
-	// if (other.takedamage) {
 	if (E (G->other)->takedamage != 0.0f)
 	{
-		// ad_T_Damage (other, self, self.owner, self.ad_gh_dmg_z, ad_DAMARMOR);
 		qc::ad_T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->ad_gh_dmg.z, qk::ad_DAMARMOR);
 	}
-	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte (ad_MSG_BROADCAST, ad_TE_GUNSHOT);
 	qc::WriteByte (to::everyoneLossy (), TE_GUNSHOT);
-	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
-	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
-	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
-	// self.owner.ad_gh_onhook = ad_TRUE;
 	Ent (E (G->self)->owner).set (&qfields::ad_gh_onhook, 1.0f);
-	// self.owner.flags = self.owner.flags - (self.owner.flags & ad_FL_ONGROUND);
 	Ent (E (G->self)->owner)
 	    .set (&qfields::flags,
 	          E (E (G->self)->owner)->flags - (float)((int)E (E (G->self)->owner)->flags & (int)qk::FL_ONGROUND));
-	// self.dest1 = self.owner.origin;
 	game::self ().set (&qfields::dest1, E (E (G->self)->owner)->origin);
-	// self.dest2 = self.origin;
 	game::self ().set (&qfields::dest2, E (G->self)->origin);
-	// self.enemy = other;
 	game::self ().set (&qfields::enemy, G->other);
-	// self.frame = ad_GH_PROJCLOSED;
 	game::self ().set (&qfields::frame, qk::ad_GH_PROJCLOSED);
-	// self.think = ad_GrappleHook_Thinking;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_GrappleHook_Thinking));
-	// self.nextthink = time + 0.05;
 	game::self ().set (&qfields::nextthink, G->time + 0.0500000007f);
-	// };
 }
 
 // ad/ad_client_ghook.qc:604
@@ -1065,166 +808,104 @@ void ad_W_FireGrapple (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_W_FireGrapple);
 	glm::vec3 ad_dir, ad_dirangles;
-	// if (!(self.flags & ad_FL_CLIENT)) return;
 	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
 	}
-	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
-	// if (self.ad_gh_hookout == ad_TRUE) return;
 	if (self->ad_gh_hookout == 1.0f)
 	{
 		return;
 	}
-	// if (self.ad_gh_blockhook > time) return;
 	if (self->ad_gh_blockhook > G->time)
 	{
 		return;
 	}
-	// if (!self.ad_hookent) {
 	if (!self->ad_hookent)
 	{
-		// ad_GrappleHook_Setup();
 		qc::ad_GrappleHook_Setup (self);
-		// ad_GrappleHook_Display();
 		qc::ad_GrappleHook_Display (self);
-		// ad_GrappleHook_DebugCreate();
 		qc::ad_GrappleHook_DebugCreate (self);
 	}
-	// makevectors(self.v_angle);
 	bi::makevectors (self->v_angle);
-	// ad_org = self.origin + ad_attack_vector(self.ad_hookent.ad_meleeoffset);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (E (self->ad_hookent)->ad_meleeoffset);
-	// ad_dest = ad_org + (v_forward * (self.ad_hookent.ad_gh_maxdist+128));
 	glm::vec3 ad_dest = ad_org + (G->v_forward * (E (self->ad_hookent)->ad_gh_maxdist + 128.0f));
-	// ad_func_ghook_bbox(ad_TRUE);
 	qc::ad_func_ghook_bbox (1.0f);
-	// traceline(ad_org, ad_dest, ad_FALSE, self);
 	bi::traceline (ad_org, ad_dest, 0.0f, self);
-	// ad_func_ghook_bbox(ad_FALSE);
 	qc::ad_func_ghook_bbox (0.0f);
-	// ad_dist = vlen(trace_endpos - ad_org);
 	float ad_dist = qbi::vlen (G->trace_endpos - ad_org);
-	// if (ad_check_skycontent(trace_endpos) || ad_dist > self.ad_hookent.ad_gh_maxdist) {
 	if (qc::ad_check_skycontent (self, G->trace_endpos) || (ad_dist > E (self->ad_hookent)->ad_gh_maxdist))
 	{
-		// ad_GrappleHook_MisFire();
 		qc::ad_GrappleHook_MisFire (self);
-		// return;
 		return;
 	}
-	// if (trace_ent.ad_classtype == ad_CT_FUNCHOOK) {
 	if (E (G->trace_ent)->ad_classtype == qk::ad_CT_FUNCHOOK)
 	{
-		// if (trace_ent.spawnflags & ad_FUNC_GHOOKBLOCK) {
 		if ((float)((int)E (G->trace_ent)->spawnflags & (int)qk::ad_FUNC_GHOOKBLOCK) != 0.0f)
 		{
-			// ad_func_ghook_impact(trace_endpos, -v_forward, 1);
 			qc::ad_func_ghook_impact (G->trace_endpos, glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_forward, 1.0f);
-			// ad_func_ghook_trigger(trace_ent, self, ad_GH_FUNCBLOCK);
 			qc::ad_func_ghook_trigger (G->trace_ent, self, qk::ad_GH_FUNCBLOCK);
-			// ad_GrappleHook_MisFire();
 			qc::ad_GrappleHook_MisFire (self);
-			// return;
 			return;
 		}
-		// ad_func_ghook_trigger(trace_ent, self, ad_GH_FUNCUSED);
 		qc::ad_func_ghook_trigger (G->trace_ent, self, qk::ad_GH_FUNCUSED);
-		// self.ad_gh_funchook = ad_TRUE;
 		self.set (&qfields::ad_gh_funchook, 1.0f);
-		// ad_dest = trace_ent.oldorigin;
 		ad_dest = E (G->trace_ent)->oldorigin;
-		// ad_dirangles = vectoangles(ad_dest - self.origin);
 		ad_dirangles = bi::vectoangles (ad_dest - self->origin);
-		// ad_dirangles_x = -ad_dirangles_x;
 		ad_dirangles.x = 0.0f - ad_dirangles.x;
-		// makevectors(ad_dirangles);
 		bi::makevectors (ad_dirangles);
-		// ad_dir = v_forward * self.ad_hookent.ad_gh_hookspeed;
 		ad_dir = G->v_forward * E (self->ad_hookent)->ad_gh_hookspeed;
-		// else {
-		// if (self.ad_gh_funchookonly == ad_TRUE) {
 	}
 	else
 	{
 		if (self->ad_gh_funchookonly == 1.0f)
 		{
-			// ad_func_ghook_impact(trace_endpos, -v_forward, 1);
 			qc::ad_func_ghook_impact (G->trace_endpos, glm::vec3 (0.0f, 0.0f, 0.0f) - G->v_forward, 1.0f);
-			// ad_func_ghook_trigger(trace_ent, self, ad_GH_FUNCBLOCK);
 			qc::ad_func_ghook_trigger (G->trace_ent, self, qk::ad_GH_FUNCBLOCK);
-			// ad_GrappleHook_MisFire();
 			qc::ad_GrappleHook_MisFire (self);
-			// return;
 			return;
 		}
-		// self.ad_gh_funchook = ad_FALSE;
 		self.set (&qfields::ad_gh_funchook, 0.0f);
-		// makevectors(self.v_angle);
 		bi::makevectors (self->v_angle);
-		// ad_dest = ad_org + (v_forward * self.ad_hookent.ad_gh_maxdist);
 		ad_dest = ad_org + (G->v_forward * E (self->ad_hookent)->ad_gh_maxdist);
-		// ad_dir = v_forward * self.ad_hookent.ad_gh_hookspeed;
 		ad_dir = G->v_forward * E (self->ad_hookent)->ad_gh_hookspeed;
-		// ad_dirangles = vectoangles(v_forward);
 		ad_dirangles = bi::vectoangles (G->v_forward);
-		// traceline(ad_org, ad_dest, ad_TRUE, self);
 	}
 	bi::traceline (ad_org, ad_dest, 1.0f, self);
-	// self.ad_hookent.dest1 = self.origin;
 	self->ad_hookent.set (&qfields::dest1, self->origin);
-	// self.ad_hookent.dest2 = trace_endpos;
 	self->ad_hookent.set (&qfields::dest2, G->trace_endpos);
-	// if (trace_ent.flags & ad_FL_MONSTER) self.ad_gh_hookearly = ad_FALSE;
 	if ((float)((int)E (G->trace_ent)->flags & (int)qk::FL_MONSTER) != 0.0f)
 	{
 		self.set (&qfields::ad_gh_hookearly, 0.0f);
 	}
-	// self.ad_gh_hookout = ad_TRUE;    // Grapple is firing
+	// Grapple is firing
 	self.set (&qfields::ad_gh_hookout, 1.0f);
-	// self.ad_gh_onhook = ad_FALSE;    // Still firing forward
+	// Still firing forward
 	self.set (&qfields::ad_gh_onhook, 0.0f);
-	// self.ad_gh_pullchain = ad_TRUE;   // Pull on client system
+	// Pull on client system
 	self.set (&qfields::ad_gh_pullchain, 1.0f);
-	// self.ad_hookent.ad_pain_finished = -1; // First marker active
+	// First marker active
 	self->ad_hookent.set (&qfields::ad_pain_finished, -1.0f);
-	// self.punchangle_x = -2;
 	QSETF (self, fld::punchangle_x, 487266, -2.0f);
-	// self.ad_hookent.volume = 0.5 + (random() * 0.5);
 	float t1 = self->ad_hookent.bits ();
 	Ent (QI (t1)).set (&qfields::volume, 0.5f + (qbi::random () * 0.5f));
-	// sound (self, ad_CHAN_WEAPON, ad_SOUND_GHOOKFIRE, self.ad_hookent.volume, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_GHOOKFIRE), E (self->ad_hookent)->volume, qk::ATTN_NORM);
-	// self.ad_hookent.movetype = ad_MOVETYPE_FLYMISSILE;
 	self->ad_hookent.set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
-	// self.ad_hookent.solid = ad_SOLID_BBOX;
 	self->ad_hookent.set (&qfields::solid, qk::SOLID_BBOX);
-	// setmodel(self.ad_hookent, self.ad_hookent.mdl);
 	bi::setmodel (self->ad_hookent, E (self->ad_hookent)->mdl);
-	// setsize (self.ad_hookent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self->ad_hookent, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-	// self.ad_hookent.frame = ad_GH_PROJFLYING;
 	self->ad_hookent.set (&qfields::frame, qk::ad_GH_PROJFLYING);
-	// setorigin(self.ad_hookent, ad_org);
 	bi::setorigin (self->ad_hookent, ad_org);
-	// self.ad_hookent.velocity = ad_dir;
 	self->ad_hookent.set (&qfields::velocity, ad_dir);
-	// self.ad_hookent.angles = ad_dirangles;
 	self->ad_hookent.set (&qfields::angles, ad_dirangles);
-	// self.ad_hookent.flags = 0;
 	self->ad_hookent.set (&qfields::flags, 0.0f);
-	// self.ad_hookent.touch = ad_GrappleHook_Touch;
 	self->ad_hookent.set (&qfields::touch, game::Fn (fnum::ad_GrappleHook_Touch));
-	// self.ad_hookent.nextthink = time + self.ad_hookent.ad_gh_timetravel;
 	self->ad_hookent.set (&qfields::nextthink, G->time + E (self->ad_hookent)->ad_gh_timetravel);
-	// self.ad_hookent.think = ad_GrappleHook_ResetNoParm;
 	self->ad_hookent.set (&qfields::think, game::Fn (fnum::ad_GrappleHook_ResetNoParm));
-	// };
 }
 
 // ad/ad_client_ghook.qc:762
@@ -1234,51 +915,40 @@ void ad_GrappleHook_Client (Ent self)
 	const FnFrame frame (fnum::ad_GrappleHook_Client);
 	float ad_chainlen, ad_f1;
 	glm::vec3 ad_playervec, ad_chainvec, ad_chainnorm, ad_newvel, ad_boostsidevec, v0;
-	// if (!(self.ad_moditems & ad_IT_UPGRADE_GHOOK)) return;
 	if (!QI ((float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_GHOOK)))
 	{
 		return;
 	}
-	// if (self.ad_hookent.ad_classtype != ad_CT_GHOOKPROJ) return;
 	if (E (self->ad_hookent)->ad_classtype != qk::ad_CT_GHOOKPROJ)
 	{
 		return;
 	}
-	// if (self.health < 1) { ad_GrappleHook_Reset(self.ad_hookent); return;}
 	if (self->health < 1.0f)
 	{
 		qc::ad_GrappleHook_Reset (self->ad_hookent);
 		return;
 	}
-	// if (self.weapon != ad_IT_AXE) { ad_GrappleHook_Reset(self.ad_hookent); return; }
 	if (self->weapon != qk::IT_AXE)
 	{
 		qc::ad_GrappleHook_Reset (self->ad_hookent);
 		return;
 	}
-	// ad_GrappleHook_Distance();
 	qc::ad_GrappleHook_Distance (self);
-	// if(self.ad_gh_debugmove > 0 && self.ad_hookent.ad_pain_finished < time) {
 	if ((self->ad_gh_debugmove > 0.0f) && (E (self->ad_hookent)->ad_pain_finished < G->time))
 	{
-		// if (self.ad_gh_hookout == ad_TRUE || self.ad_gh_debugafter > 0) {
 		if ((self->ad_gh_hookout == 1.0f) || (self->ad_gh_debugafter > 0.0f))
 		{
-			// if (self.ad_hookent.ad_pain_finished < 0) ad_GrappleHook_DebugUpdate(ad_GHC_DEBUGSTART);
 			if (E (self->ad_hookent)->ad_pain_finished < 0.0f)
 			{
 				qc::ad_GrappleHook_DebugUpdate (self, qk::ad_GHC_DEBUGSTART);
-				// else if (self.ad_gh_debugafter > 0) ad_GrappleHook_DebugUpdate(ad_GHC_DEBUGLETGO);
 			}
 			else if (self->ad_gh_debugafter > 0.0f)
 			{
 				qc::ad_GrappleHook_DebugUpdate (self, qk::ad_GHC_DEBUGLETGO);
-				// else if (self.ad_gh_hookdist <= self.ad_hookent.ad_gh_mindist) ad_GrappleHook_DebugUpdate(ad_GHC_DEBUGCLOSE);
 			}
 			else if (self->ad_gh_hookdist <= E (self->ad_hookent)->ad_gh_mindist)
 			{
 				qc::ad_GrappleHook_DebugUpdate (self, qk::ad_GHC_DEBUGCLOSE);
-				// else ad_GrappleHook_DebugUpdate(ad_GHC_DEBUGCHAIN);
 			}
 			else
 			{
@@ -1286,239 +956,167 @@ void ad_GrappleHook_Client (Ent self)
 				// self.ad_hookent.ad_pain_finished = time + ad_GHC_DEBUGTIMER;
 			}
 			QSETF (self->ad_hookent, fld::ad_pain_finished, 487385, G->time + 0.0500000007f);
-			// if (self.ad_gh_debugafter > 0) self.ad_gh_debugafter = self.ad_gh_debugafter - 1;
 			if (self->ad_gh_debugafter > 0.0f)
 			{
 				self.set (&qfields::ad_gh_debugafter, self->ad_gh_debugafter - 1.0f);
 			}
-			// if ( (self.ad_gh_onhook == ad_TRUE && self.button2) ||
 		}
 	}
-	// (self.ad_gh_onhook == ad_FALSE && self.ad_gh_hookearly > 0 && self.button2) ) {
 	if (((self->ad_gh_onhook == 1.0f) && self->button2) ||
 	    ((self->ad_gh_onhook == 0.0f) && (self->ad_gh_hookearly > 0.0f) && self->button2))
 	{
-		// makevectors(self.angles);
 		bi::makevectors (self->angles);
-		// self.velocity = self.velocity + ad_attack_vector(self.ad_hookent.ad_gh_jumpchain);
 		v0 = self->velocity;
 		self.set (&qfields::velocity, v0 + qc::ad_attack_vector (E (self->ad_hookent)->ad_gh_jumpchain));
-		// self.button2 = 0;
 		self.set (&qfields::button2, 0.0f);
-		// sound (self, ad_CHAN_BODY, ad_SOUND_PLAYER_JUMP, 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_PLAYER_JUMP), 1.0f, qk::ATTN_NORM);
-		// self.ad_gh_blockhook = time + ad_GHC_TIMEOUT;
 		self.set (&qfields::ad_gh_blockhook, G->time + qk::ad_GHC_TIMEOUT);
-		// if (self.ad_moditems & ad_IT_ARTJUMPBOOTS) self.ad_jumpboots_onground = ad_TRUE;
 		if ((float)((int)self->ad_moditems & (int)qk::ad_IT_ARTJUMPBOOTS) != 0.0f)
 		{
 			self.set (&qfields::ad_jumpboots_onground, 1.0f);
 		}
-		// ad_GrappleHook_Reset(self.ad_hookent); return;
 		qc::ad_GrappleHook_Reset (self->ad_hookent);
 		return;
 	}
-	// if (self.ad_gh_hookout == ad_FALSE) return;
 	if (self->ad_gh_hookout == 0.0f)
 	{
 		return;
 	}
-	// if ( (self.ad_gh_onhook == ad_FALSE && self.ad_gh_hookearly == ad_FALSE) ||
-	// (self.ad_gh_onhook == ad_FALSE && self.ad_gh_hookearly > 0 && self.ad_gh_hookdist < self.ad_gh_hookearly) ) {
 	if (((self->ad_gh_onhook == 0.0f) && (self->ad_gh_hookearly == 0.0f)) ||
 	    ((self->ad_gh_onhook == 0.0f) && (self->ad_gh_hookearly > 0.0f) && (self->ad_gh_hookdist < self->ad_gh_hookearly)))
 	{
-		// ad_GrappleHook_Beam(self.ad_hookent, self);
 		qc::ad_GrappleHook_Beam (self->ad_hookent, self);
-		// return;
 		return;
 	}
-	// if (self.ad_gh_onhook == ad_TRUE) {
 	if (self->ad_gh_onhook == 1.0f)
 	{
-		// if (!self.button0 && self.ad_gh_hookstyle == ad_GNC_HOOKTRICK) {
 		if (!self->button0 && (self->ad_gh_hookstyle == qk::ad_GNC_HOOKTRICK))
 		{
-			// ad_GrappleHook_Reset(self.ad_hookent);
 			qc::ad_GrappleHook_Reset (self->ad_hookent);
-			// return;
 			return;
 		}
-		// else if (!self.button0 || self.teleport_time > time) {
 		if (!self->button0 || (self->teleport_time > G->time))
 		{
-			// ad_GrappleHook_Reset(self.ad_hookent);
 			qc::ad_GrappleHook_Reset (self->ad_hookent);
-			// return;
 			return;
 		}
-		// if (self.ad_gh_pullchain == ad_TRUE) {
 	}
 	if (self->ad_gh_pullchain == 1.0f)
 	{
-		// if (self.ad_gh_hookstyle == ad_GNC_HOOKLINE) {
 		if (self->ad_gh_hookstyle == qk::ad_GNC_HOOKLINE)
 		{
-			// makevectors(self.v_angle);
 			bi::makevectors (self->v_angle);
-			// ad_playervec = self.origin + ad_attack_vector(self.ad_hookent.ad_gh_linechain);
 			v0 = self->origin;
 			ad_playervec = v0 + qc::ad_attack_vector (E (self->ad_hookent)->ad_gh_linechain);
-			// ad_chainvec = self.ad_hookent.origin - ad_playervec;
 			ad_chainvec = E (self->ad_hookent)->origin - ad_playervec;
-			// ad_chainlen = vlen(ad_chainvec);
 			ad_chainlen = qbi::vlen (ad_chainvec);
-			// ad_chainnorm = normalize(ad_chainvec);
 			ad_chainnorm = qbi::normalize (ad_chainvec);
-			// if (ad_chainlen <= self.ad_hookent.ad_gh_mindist) {
 			if (ad_chainlen <= E (self->ad_hookent)->ad_gh_mindist)
 			{
-				// if (self.ad_gh_funchook == ad_TRUE) ad_newvel = self.velocity;
 				if (self->ad_gh_funchook == 1.0f)
 				{
 					ad_newvel = self->velocity;
-					// else ad_newvel = ad_chainnorm * (ad_chainlen * (self.ad_hookent.ad_gh_mindist*0.1));
 				}
 				else
 				{
 					ad_newvel = ad_chainnorm * (ad_chainlen * (E (self->ad_hookent)->ad_gh_mindist * 0.100000001f));
-					// else ad_newvel = ad_chainnorm * self.ad_hookent.ad_gh_pullspeed;
 				}
 			}
 			else
 			{
 				ad_newvel = ad_chainnorm * E (self->ad_hookent)->ad_gh_pullspeed;
-				// self.velocity = ad_newvel;
 			}
 			self.set (&qfields::velocity, ad_newvel);
-			// else if (self.ad_gh_hookstyle == ad_GNC_HOOKBOOST) {
 		}
 		else if (self->ad_gh_hookstyle == qk::ad_GNC_HOOKBOOST)
 		{
-			// ad_chainlen = vlen(self.ad_hookent.dest1 - self.ad_hookent.dest2);
 			ad_chainlen = qbi::vlen (E (self->ad_hookent)->dest1 - E (self->ad_hookent)->dest2);
-			// ad_boostlen = vlen(self.ad_hookent.dest1 - self.origin);
 			float ad_boostlen = qbi::vlen (E (self->ad_hookent)->dest1 - self->origin);
-			// ad_chainnorm = normalize(self.ad_hookent.origin - self.origin);
 			ad_chainnorm = qbi::normalize (E (self->ad_hookent)->origin - self->origin);
-			// ad_boostperc = ad_boostlen / ad_chainlen;
 			float ad_boostperc = ad_boostlen / ad_chainlen;
-			// makevectors(self.angles);
 			bi::makevectors (self->angles);
-			// ad_boostforvec = v_forward * ( (1-ad_boostperc) * self.ad_hookent.ad_gh_boostchain_x);
 			glm::vec3 ad_boostforvec = G->v_forward * ((1.0f - ad_boostperc) * E (self->ad_hookent)->ad_gh_boostchain.x);
-			// ad_boostupvec = v_up * (ad_boostperc * self.ad_hookent.ad_gh_boostchain_z);
 			glm::vec3 ad_boostupvec = G->v_up * (ad_boostperc * E (self->ad_hookent)->ad_gh_boostchain.z);
-			// if (self.v_angle_x > 0) ad_boostupvec = -ad_boostupvec;
 			if (self->v_angle.x > 0.0f)
 			{
 				ad_boostupvec = glm::vec3 (0.0f, 0.0f, 0.0f) - ad_boostupvec;
 			}
-			// ad_newvel = ad_chainnorm * self.ad_hookent.ad_gh_pullspeed;
 			ad_newvel = ad_chainnorm * E (self->ad_hookent)->ad_gh_pullspeed;
-			// ad_rightang = ad_targangle(self, self.ad_hookent, 180, ad_FALSE);
 			float ad_rightang = qc::ad_targangle (self, self->ad_hookent, 180.0f, 0.0f);
 			// if (ad_rightang < (180-ad_GHC_SIDEANGLE) || ad_rightang > (180+ad_GHC_SIDEANGLE) ) {
 			if ((ad_rightang < 160.0f) || (ad_rightang > 200.0f))
 			{
-				// ad_boostsidevec = v_right * ((1-ad_boostperc) * self.ad_hookent.ad_gh_boostchain_y);
 				ad_boostsidevec = G->v_right * ((1.0f - ad_boostperc) * E (self->ad_hookent)->ad_gh_boostchain.y);
-				// if (ad_rightang > 180) ad_boostsidevec = -ad_boostsidevec; // reversed
+				// reversed
 				if (ad_rightang > 180.0f)
 				{
 					ad_boostsidevec = glm::vec3 (0.0f, 0.0f, 0.0f) - ad_boostsidevec;
 				}
-				// ad_newvel = ad_chainnorm * (self.ad_hookent.ad_gh_pullspeed * (0.25 + (ad_boostperc*0.75)));
 				ad_newvel = ad_chainnorm * (E (self->ad_hookent)->ad_gh_pullspeed * (0.25f + (ad_boostperc * 0.75f)));
-				// else ad_boostsidevec = '0 0 0';
 			}
 			else
 			{
 				ad_boostsidevec = glm::vec3 (0.0f, 0.0f, 0.0f);
-				// if (self.ad_gh_hookdist <= self.ad_hookent.ad_gh_mindist) {
 			}
 			if (self->ad_gh_hookdist <= E (self->ad_hookent)->ad_gh_mindist)
 			{
-				// if (self.ad_gh_funchook == ad_TRUE) ad_newvel = self.velocity;
 				if (self->ad_gh_funchook == 1.0f)
 				{
 					ad_newvel = self->velocity;
-					// else ad_newvel = ad_newvel + ad_boostupvec*0.5;
 				}
 				else
 				{
 					ad_newvel = ad_newvel + (ad_boostupvec * 0.5f);
-					// else ad_newvel = ad_newvel + ad_boostforvec + ad_boostupvec + ad_boostsidevec;
 				}
 			}
 			else
 			{
 				ad_newvel = ((ad_newvel + ad_boostforvec) + ad_boostupvec) + ad_boostsidevec;
-				// self.velocity = ad_newvel;
 			}
 			self.set (&qfields::velocity, ad_newvel);
-			// else if (self.ad_gh_hookstyle == ad_GNC_HOOKTRICK) {
 		}
 		else if (self->ad_gh_hookstyle == qk::ad_GNC_HOOKTRICK)
 		{
-			// ad_chainvec = self.ad_hookent.origin - self.origin;
 			ad_chainvec = E (self->ad_hookent)->origin - self->origin;
-			// ad_chainlen = vlen(ad_chainvec);
 			ad_chainlen = qbi::vlen (ad_chainvec);
-			// ad_chainnorm = normalize(ad_chainvec);
 			ad_chainnorm = qbi::normalize (ad_chainvec);
-			// ad_fixedlen = ad_chainlen;
 			float ad_fixedlen = ad_chainlen;
-			// if (ad_chainlen == ad_fixedlen) {
 			if (ad_chainlen == ad_fixedlen)
 			{
-				// ad_playervec = ad_chainvec * ((self.velocity * ad_chainvec) / (ad_chainvec * ad_chainvec));
 				ad_playervec = ad_chainvec * (qdot (self->velocity, ad_chainvec) / qdot (ad_chainvec, ad_chainvec));
-				// ad_f2 = (ad_chainlen - ad_fixedlen) * 5;
 				float ad_f2 = (ad_chainlen - ad_fixedlen) * 5.0f;
-				// if ((self.velocity * ad_chainvec) < 0) {
 				if (qdot (self->velocity, ad_chainvec) < 0.0f)
 				{
-					// if (ad_chainlen > ad_fixedlen + 25) {
 					if (ad_chainlen > (ad_fixedlen + 25.0f))
 					{
-						// self.velocity = self.velocity - ad_playervec;
 						self.set (&qfields::velocity, self->velocity - ad_playervec);
 					}
-					// ad_f1 = ad_f2;
 					ad_f1 = ad_f2;
-					// else { // if player's velocity heading is towards the hook
-					// if (vlen(ad_playervec) < ad_f2) ad_f1 = ad_f2 - vlen(ad_playervec);
+					// if player's velocity heading is towards the hook
 				}
 				else
 				{
 					if (qbi::vlen (ad_playervec) < ad_f2)
 					{
 						ad_f1 = ad_f2 - qbi::vlen (ad_playervec);
-						// else ad_f1 = 0;
 					}
 					else
 					{
 						ad_f1 = 0.0f;
-						// else ad_f1 = 0;
 					}
 				}
 			}
 			else
 			{
 				ad_f1 = 0.0f;
-				// self.velocity = self.velocity + normalize(ad_chainvec) * ad_f1;
 			}
 			self.set (&qfields::velocity, self->velocity + (qbi::normalize (ad_chainvec) * ad_f1));
 		}
-		// if (self.ad_gh_hookdist > self.ad_hookent.ad_gh_minbeam)
 	}
 	if (self->ad_gh_hookdist > E (self->ad_hookent)->ad_gh_minbeam)
 	{
-		// ad_GrappleHook_Beam(self.ad_hookent, self);
 		qc::ad_GrappleHook_Beam (self->ad_hookent, self);
 	}
-	// };
 }
 
 // ad/ad_client_ghook.qc:1002
@@ -1526,19 +1124,13 @@ void ad_func_ghook_impact (glm::vec3 ad_org, glm::vec3 ad_dir, float ad_part_qty
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_ghook_impact);
-	// ad_loop_count = 0; ad_part_col = 4;
 	float ad_loop_count = 0.0f;
 	float ad_part_col = 4.0f;
-	// while(ad_loop_count < 4) {
 	while (frame.turn () && (ad_loop_count < 4.0f))
 	{
-		// particle (ad_org, ad_dir, ad_part_col + rint(random()*7), ad_part_qty);
 		bi::particle (ad_org, ad_dir, ad_part_col + qbi::rint (qbi::random () * 7.0f), ad_part_qty);
-		// ad_loop_count = ad_loop_count + 1;
 		ad_loop_count = ad_loop_count + 1.0f;
 	}
-	// }
-	// };
 }
 
 // ad/ad_client_ghook.qc:1014
@@ -1546,24 +1138,16 @@ float ad_func_ghook_count ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_ghook_count);
-	// ad_hookcount = 0;
 	float ad_hookcount = 0.0f;
-	// ad_funcent = find(world, ad_gh_searchstr, ad_GHC_SEARCHSTR);
 	int ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
-	// while (ad_funcent) {
 	while (frame.turn () && ad_funcent)
 	{
-		// if (ad_funcent.ad_classtype == ad_CT_FUNCHOOK)
 		if (E (ad_funcent)->ad_classtype == qk::ad_CT_FUNCHOOK)
 		{
-			// ad_hookcount = ad_hookcount + 1;
 			ad_hookcount = ad_hookcount + 1.0f;
 		}
-		// ad_funcent = find(ad_funcent, ad_gh_searchstr, ad_GHC_SEARCHSTR);
 		ad_funcent = bi::find (Ent (ad_funcent), fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
 	}
-	// }
-	// return ad_hookcount;
 	return ad_hookcount;
 }
 
@@ -1572,48 +1156,33 @@ void ad_func_ghook_bbox (float ad_switchbbox)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_ghook_bbox);
-	// ad_funcent = find(world, ad_gh_searchstr, ad_GHC_SEARCHSTR);
 	int ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
-	// while (ad_funcent) {
 	while (frame.turn () && ad_funcent)
 	{
-		// if (ad_funcent.ad_classtype == ad_CT_FUNCHOOK) {
 		if (E (ad_funcent)->ad_classtype == qk::ad_CT_FUNCHOOK)
 		{
-			// if (ad_funcent.ad_estate & ad_ESTATE_ON) {
 			if ((float)((int)E (ad_funcent)->ad_estate & (int)qk::ad_ESTATE_ON) != 0.0f)
 			{
-				// if (!(ad_funcent.spawnflags & ad_FUNC_GHOOKSOLID)) {
 				if (!QI ((float)((int)E (ad_funcent)->spawnflags & (int)qk::ad_FUNC_GHOOKSOLID)))
 				{
-					// if (ad_switchbbox) {
 					if (ad_switchbbox != 0.0f)
 					{
-						// ad_funcent.solid = ad_SOLID_BBOX;
 						Ent (ad_funcent).set (&qfields::solid, qk::SOLID_BBOX);
-						// setsize (ad_funcent, ad_funcent.ad_bbmins, ad_funcent.ad_bbmaxs);
 						bi::setsize (Ent (ad_funcent), E (ad_funcent)->ad_bbmins, E (ad_funcent)->ad_bbmaxs);
-						// else {
-						// ad_funcent.solid = ad_SOLID_NOT;
 					}
 					else
 					{
 						Ent (ad_funcent).set (&qfields::solid, qk::SOLID_NOT);
-						// if (!(ad_funcent.spawnflags & ad_FUNC_GHOOKDISPLAY))
 						if (!QI ((float)((int)E (ad_funcent)->spawnflags & (int)qk::ad_FUNC_GHOOKDISPLAY)))
 						{
-							// setsize (ad_funcent, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 							bi::setsize (Ent (ad_funcent), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 						}
-						// ad_funcent = find(ad_funcent, ad_gh_searchstr, ad_GHC_SEARCHSTR);
 					}
 				}
 			}
 		}
 		ad_funcent = bi::find (Ent (ad_funcent), fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
 	}
-	// }
-	// };
 }
 
 // ad/ad_client_ghook.qc:1065
@@ -1621,66 +1190,50 @@ void ad_func_ghook_trigger (Ent ad_targ, Ent ad_cltarg, float ad_trigtype)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_ghook_trigger);
-	// if (ad_targ.ad_classtype != ad_CT_FUNCHOOK) return;
 	if (E (ad_targ)->ad_classtype != qk::ad_CT_FUNCHOOK)
 	{
 		return;
 	}
-	// if (ad_targ.ad_attack_finished > time) return;
 	if (E (ad_targ)->ad_attack_finished > G->time)
 	{
 		return;
 	}
-	// if (!(ad_cltarg.flags & ad_FL_CLIENT)) return;
 	if (!QI ((float)((int)E (ad_cltarg)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
 	}
-	// if (ad_trigtype == ad_GH_FUNCUSED) {
 	if (ad_trigtype == qk::ad_GH_FUNCUSED)
 	{
-		// if (ad_targ.noise != "" && ad_targ.ad_sound_emitter)
 		if (QCPP_SNE (E (ad_targ)->noise, qstr::empty) && E (ad_targ)->ad_sound_emitter.bits ())
 		{
-			// sound(ad_targ.ad_sound_emitter, ad_CHAN_VOICE, ad_targ.noise, ad_targ.volume, ad_ATTN_NORM);
 			qc::sound (E (ad_targ)->ad_sound_emitter, qk::CHAN_VOICE, E (ad_targ)->noise, E (ad_targ)->volume, qk::ATTN_NORM);
 		}
-		// if (ad_targ.message != "") ad_centerprint(ad_cltarg, ad_targ.message);
 		if (QI (QCPP_SNE (E (ad_targ)->message, qstr::empty)))
 		{
 			qc::ad_centerprint (ad_cltarg, E (ad_targ)->message);
 		}
-		// else if (ad_trigtype == ad_GH_FUNCBLOCK) {
 	}
 	else if (ad_trigtype == qk::ad_GH_FUNCBLOCK)
 	{
-		// if (ad_targ.noise2 != "" && ad_targ.ad_sound_emitter)
 		if (QCPP_SNE (E (ad_targ)->noise2, qstr::empty) && E (ad_targ)->ad_sound_emitter.bits ())
 		{
-			// sound(ad_targ.ad_sound_emitter, ad_CHAN_VOICE, ad_targ.noise2, ad_targ.volume, ad_ATTN_NORM);
 			qc::sound (E (ad_targ)->ad_sound_emitter, qk::CHAN_VOICE, E (ad_targ)->noise2, E (ad_targ)->volume, qk::ATTN_NORM);
 		}
-		// if (ad_targ.ad_message2 != "") ad_centerprint(ad_cltarg, ad_targ.ad_message2);
 		if (QI (QCPP_SNE (E (ad_targ)->ad_message2, qstr::empty)))
 		{
 			qc::ad_centerprint (ad_cltarg, E (ad_targ)->ad_message2);
 		}
-		// else return;
 	}
 	else
 	{
 		return;
-		// if (ad_targ.wait < 0) ad_targ.ad_attack_finished = ad_LARGE_TIMER;
 	}
 	if (E (ad_targ)->wait < 0.0f)
 	{
 		ad_targ.set (&qfields::ad_attack_finished, qk::ad_LARGE_TIMER);
-		// };
 		return;
 	}
-	// else ad_targ.ad_attack_finished = time + ad_targ.wait;
 	ad_targ.set (&qfields::ad_attack_finished, G->time + E (ad_targ)->wait);
-	// };
 }
 
 // ad/ad_client_ghook.qc:1095
@@ -1688,38 +1241,29 @@ void ad_func_ghook_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_ghook_touch);
-	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)E (G->self)->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
-	// if (other.takedamage == ad_DAMAGE_NO) return;
 	if (E (G->other)->takedamage == qk::DAMAGE_NO)
 	{
 		return;
 	}
-	// if (self.ad_pain_finished < time) {
 	if (E (G->self)->ad_pain_finished < G->time)
 	{
-		// if (self.noise1 != "" && self.ad_invincible_finished < time && self.ad_sound_emitter) {
 		if (QCPP_SNE (E (G->self)->noise1, qstr::empty) && (E (G->self)->ad_invincible_finished < G->time) &&
 		    E (G->self)->ad_sound_emitter.bits ())
 		{
-			// sound(self.ad_sound_emitter, ad_CHAN_VOICE, self.noise1, self.volume, ad_ATTN_NORM);
 			qc::sound (Ent (QI (E (G->self)->ad_sound_emitter.bits ())),
 			           qk::CHAN_VOICE,
 			           Str (QI (E (G->self)->noise1.bits ())),
 			           E (G->self)->volume,
 			           qk::ATTN_NORM);
-			// self.ad_invincible_finished = time + self.waitmin;
 			game::self ().set (&qfields::ad_invincible_finished, G->time + E (G->self)->waitmin);
 		}
-		// ad_T_Damage (other, self, self, self.dmg, ad_DAMARMOR);
 		qc::ad_T_Damage (G->other, G->self, G->self, E (G->self)->dmg, qk::ad_DAMARMOR);
-		// self.ad_pain_finished = time + 0.1;
 		game::self ().set (&qfields::ad_pain_finished, G->time + 0.100000001f);
 	}
-	// };
 }
 
 // ad/ad_client_ghook.qc:1111
@@ -1727,23 +1271,17 @@ void ad_func_ghook_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_ghook_think);
-	// if (self.ad_estate == ad_ESTATE_BLOCK) return;
 	if (self->ad_estate == qk::ad_ESTATE_BLOCK)
 	{
 		return;
 	}
-	// self.alpha = self.height*0.8 + (self.alpha * (random()*0.4));
 	self.set (&qfields::alpha, (self->height * 0.800000012f) + (self->alpha * (qbi::random () * 0.400000006f)));
-	// if (self.spawnflags & ad_FUNC_GHOOKSOLID) self.nextthink = self.ltime + 0.05;
 	if ((float)((int)self->spawnflags & (int)qk::ad_FUNC_GHOOKSOLID) != 0.0f)
 	{
 		self.set (&qfields::nextthink, self->ltime + 0.0500000007f);
-		// };
 		return;
 	}
-	// else self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-	// };
 }
 
 // ad/ad_client_ghook.qc:1122
@@ -1751,51 +1289,38 @@ void ad_func_ghook_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_ghook_setup);
-	// if (ad_check_nightmare() == ad_TRUE) return;
 	if (qc::ad_check_nightmare (self) == 1.0f)
 	{
 		return;
 	}
-	// if (ad_check_coop() == ad_TRUE) return;
 	if (qc::ad_check_coop (self) == 1.0f)
 	{
 		return;
 	}
-	// if (self.ad_target2 != "")
 	if (QI (QCPP_SNE (self->ad_target2, qstr::empty)))
 	{
-		// self.ad_movetarget = find(world, targetname, self.ad_target2);
 		self.set (&qfields::ad_movetarget, bi::find (G->world, fld::targetname, self->ad_target2));
 	}
-	// if (!self.ad_movetarget) self.ad_movetarget = self;
 	if (!self->ad_movetarget)
 	{
 		self.set (&qfields::ad_movetarget, self);
 	}
-	// if (self.ad_movetarget.ad_classtype != ad_CT_FUNCHOOK) {
 	if (E (self->ad_movetarget)->ad_classtype != qk::ad_CT_FUNCHOOK)
 	{
-		// if (self.ad_movetarget.ad_bsporigin)
 		if (E (self->ad_movetarget)->ad_bsporigin != 0.0f)
 		{
-			// self.oldorigin = ad_bmodel_origin(self.ad_movetarget);
 			self.set (&qfields::oldorigin, qc::ad_bmodel_origin (self->ad_movetarget));
-			// else self.oldorigin = self.ad_movetarget.origin;
 		}
 		else
 		{
 			self.set (&qfields::oldorigin, E (self->ad_movetarget)->origin);
-			// if (self.spawnflags & ad_FUNC_GHOOKALPHA) {
 		}
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_FUNC_GHOOKALPHA) != 0.0f)
 	{
-		// self.think = ad_func_ghook_think;
 		self.set (&qfields::think, game::Fn (fnum::ad_func_ghook_think));
-		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
-	// }
 }
 
 // ad/ad_client_ghook.qc:1149
@@ -1803,48 +1328,31 @@ void ad_func_ghook_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_ghook_on);
-	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
 	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
-	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
-	// if (self.spawnflags & ad_FUNC_GHOOKSOLID) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_FUNC_GHOOKSOLID) != 0.0f)
 	{
-		// self.movetype = ad_MOVETYPE_PUSH;
 		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
-		// self.solid = ad_SOLID_BSP;
 		self.set (&qfields::solid, qk::SOLID_BSP);
-		// else {
-		// self.movetype = ad_MOVETYPE_NONE;
 	}
 	else
 	{
 		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-		// self.solid = ad_SOLID_NOT;
 		self.set (&qfields::solid, qk::SOLID_NOT);
-		// if (self.spawnflags & ad_FUNC_GHOOKDISPLAY) {
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_FUNC_GHOOKDISPLAY) != 0.0f)
 	{
-		// setmodel (self, self.mdl);
 		bi::setmodel (self, self->mdl);
-		// if (self.spawnflags & ad_FUNC_GHOOKSOLID)
 		if ((float)((int)self->spawnflags & (int)qk::ad_FUNC_GHOOKSOLID) != 0.0f)
 		{
-			// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 			bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 		}
-		// if (self.spawnflags & ad_FUNC_GHOOKALPHA) {
 		if ((float)((int)self->spawnflags & (int)qk::ad_FUNC_GHOOKALPHA) != 0.0f)
 		{
-			// self.think = ad_func_ghook_think;
 			self.set (&qfields::think, game::Fn (fnum::ad_func_ghook_think));
-			// self.nextthink = time + 0.1;
 			self.set (&qfields::nextthink, G->time + 0.100000001f);
-			// self.ltime = time;
 			self.set (&qfields::ltime, G->time);
 		}
-		// };
 	}
 }
 
@@ -1853,15 +1361,10 @@ void ad_func_ghook_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_ghook_off);
-	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
-	// self.movetype = ad_MOVETYPE_NONE;
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.solid = ad_SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// setmodel (self, "");
 	bi::setmodel (self, qstr::empty);
-	// };
 }
 
 // ad/ad_client_ghook.qc:1197
@@ -1869,126 +1372,93 @@ void ad_func_grapplehook ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_grapplehook);
-	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
+	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
 		return;
 	}
-	// self.ad_classtype = ad_CT_FUNCHOOK;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_FUNCHOOK);
-	// self.ad_gh_searchstr = ad_GHC_SEARCHSTR;
 	game::self ().set (&qfields::ad_gh_searchstr, game::Str (G->ad_GHC_SEARCHSTR));
-	// self.ad_bsporigin = ad_TRUE;  // bmodel origin 0,0,0
+	// bmodel origin 0,0,0
 	game::self ().set (&qfields::ad_bsporigin, 1.0f);
-	// self.movetype = ad_MOVETYPE_NONE;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.solid = ad_SOLID_NOT;
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	// self.mdl = self.model;  // Save model for later
+	// Save model for later
 	int t1 = QCPP_ADDRESS (G->self, fld::mdl, 488008);
 	QCPP_STOREP (t1, E (G->self)->model);
-	// setmodel (self, self.mdl); // set size and link into world
+	// set size and link into world
 	bi::setmodel (G->self, E (G->self)->mdl);
-	// self.ad_bbmins = self.mins; // Save bmodel bounds for later
+	// Save bmodel bounds for later
 	game::self ().set (&qfields::ad_bbmins, E (G->self)->mins);
-	// self.ad_bbmaxs = self.maxs;
 	game::self ().set (&qfields::ad_bbmaxs, E (G->self)->maxs);
-	// self.modelindex = 0;
 	game::self ().set (&qfields::modelindex, 0.0f);
-	// self.model = "";   // hide bmodel surface
+	// hide bmodel surface
 	game::self ().set (&qfields::model, qstr::empty);
-	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (G->self, E (G->self)->ad_bbmins, E (G->self)->ad_bbmaxs);
-	// self.oldorigin = ad_bmodel_origin(self);
 	QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
 	QSETV3 (G->self, fld::oldorigin, 488029, QV (OFS_RETURN));
-	// self.takedamage = ad_DAMAGE_NO;
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
-	// if (self.wait == 0) self.wait = 1;
 	if (E (G->self)->wait == 0.0f)
 	{
 		game::self ().set (&qfields::wait, 1.0f);
 	}
-	// if (self.waitmin <= 0) self.waitmin = 1;
 	if (E (G->self)->waitmin <= 0.0f)
 	{
 		game::self ().set (&qfields::waitmin, 1.0f);
 	}
-	// ad_trigger_bmodel_sounds();
 	qc::ad_trigger_bmodel_sounds (game::self ());
-	// ad_trigger_bmodel_volume(1);
 	qc::ad_trigger_bmodel_volume (game::self (), 1.0f);
-	// if (self.noise != "") precache_sound(self.noise);
 	if (QI (QCPP_SNE (E (G->self)->noise, qstr::empty)))
 	{
 		bi::precache_sound (E (G->self)->noise);
 	}
-	// if (self.noise1 != "") precache_sound(self.noise1);
 	if (QI (QCPP_SNE (E (G->self)->noise1, qstr::empty)))
 	{
 		bi::precache_sound (E (G->self)->noise1);
 	}
-	// if (self.noise2 != "") precache_sound(self.noise2);
 	if (QI (QCPP_SNE (E (G->self)->noise2, qstr::empty)))
 	{
 		bi::precache_sound (E (G->self)->noise2);
 	}
-	// if (self.noise != "" || self.noise1 != "" || self.noise2 != "") {
 	if (QCPP_SNE (E (G->self)->noise, qstr::empty) || QCPP_SNE (E (G->self)->noise1, qstr::empty) ||
 	    QCPP_SNE (E (G->self)->noise2, qstr::empty))
 	{
-		// self.ad_sound_emitter = spawn();
 		game::self ().set (&qfields::ad_sound_emitter, bi::spawn ());
-		// setorigin(self.ad_sound_emitter, self.oldorigin);
 		bi::setorigin (E (G->self)->ad_sound_emitter, E (G->self)->oldorigin);
-		// self.ad_sound_emitter.ad_classtype = ad_CT_SOUNDEMITTER;
 		Ent (E (G->self)->ad_sound_emitter).set (&qfields::ad_classtype, qk::ad_CT_SOUNDEMITTER);
 	}
-	// if (self.spawnflags & ad_FUNC_GHOOKALPHA) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_FUNC_GHOOKALPHA) != 0.0f)
 	{
-		// if (!self.alpha) self.alpha = 0.5; // Default transparent
+		// Default transparent
 		if (!QI (E (G->self)->alpha))
 		{
 			game::self ().set (&qfields::alpha, 0.5f);
 		}
-		// self.height = self.alpha;   // Used for think function
+		// Used for think function
 		game::self ().set (&qfields::height, E (G->self)->alpha);
-		// self.spawnflags = self.spawnflags | ad_FUNC_GHOOKDISPLAY;
 		game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_FUNC_GHOOKDISPLAY));
 	}
-	// if (self.dmg > 0) {
 	if (E (G->self)->dmg > 0.0f)
 	{
-		// self.touch = ad_func_ghook_touch;
 		game::self ().set (&qfields::touch, game::Fn (fnum::ad_func_ghook_touch));
-		// self.spawnflags = self.spawnflags | ad_FUNC_GHOOKSOLID;
 		game::self ().set (&qfields::spawnflags, (float)((int)E (G->self)->spawnflags | (int)qk::ad_FUNC_GHOOKSOLID));
 	}
-	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
-	// self.ad_estate_on = ad_func_ghook_on;
 	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_ghook_on));
-	// self.ad_estate_off = ad_func_ghook_off;
 	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_ghook_off));
-	// if (self.spawnflags & ad_ENT_STARTOFF) ad_entity_state_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		qc::ad_entity_state_off ();
-		// else ad_entity_state_on();
 	}
 	else
 	{
 		qc::ad_entity_state_on ();
-		// self.think = ad_func_ghook_setup;
 	}
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_func_ghook_setup));
-	// self.nextthink = time + 0.2 + (random()*0.3);
 	game::self ().set (&qfields::nextthink, (G->time + 0.200000003f) + (qbi::random () * 0.300000012f));
-	// };
 }
 } // namespace qc
 

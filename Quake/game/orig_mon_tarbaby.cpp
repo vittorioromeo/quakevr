@@ -125,7 +125,6 @@ void Tar_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Tar_JumpTouch);
-	// if(other.takedamage && other.classname != self.classname)
 	float t0 = E (G->other)->takedamage;
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
@@ -134,56 +133,39 @@ void Tar_JumpTouch ()
 	}
 	if (t0 && t1)
 	{
-		// if(vlen(self.velocity) > 400)
 		if (qbi::vlen (E (G->self)->velocity) > 400.0f)
 		{
-			// ldmg = 10 + 10*random();
 			float ldmg = 10.0f + (10.0f * qbi::random ());
-			// VR_MeleeBlow_Leap(); // QVR: (printed: vr_enemy_melee_arc_debug)
+			// QVR: (printed: vr_enemy_melee_arc_debug)
 			qc::VR_MeleeBlow_Leap (game::self ());
-			// T_Damage(other, self, self, ldmg);
 			qc::T_Damage (G->other, G->self, G->self, ldmg);
-			// if(VR_Leap_BlowEnded())
 			if (qc::VR_Leap_BlowEnded (game::self ()) != 0.0f)
 			{
-				// return; // a parry owns the recovery think, its death its dying (VR_Leap_BlowEnded)
+				// a parry owns the recovery think, its death its dying (VR_Leap_BlowEnded)
 				return;
 			}
-			// sound(self, CHAN_WEAPON, "blob/hit1.wav", 1, ATTN_NORM);
 			qc::sound (G->self, qk::CHAN_WEAPON, qstr::blob_hit1_wav, 1.0f, qk::ATTN_NORM);
 		}
-		// else
-		// sound(self, CHAN_WEAPON, "blob/land1.wav", 1, ATTN_NORM);
 	}
 	else
 	{
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::blob_land1_wav, 1.0f, qk::ATTN_NORM);
-		// if(!checkbottom(self))
 	}
 	if (!QI (bi::checkbottom (G->self)))
 	{
-		// if(self.flags & FL_ONGROUND)
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
-			// self.touch = SUB_Null;
 			game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
-			// self.think = tbaby_run1;
 			game::self ().set (&qfields::think, game::Fn (fnum::tbaby_run1));
-			// self.movetype = MOVETYPE_STEP;
 			game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
-			// self.nextthink = time + 0.1;
 			game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		}
-		// return;    // not on ground yet
+		// not on ground yet
 		return;
 	}
-	// self.touch = SUB_Null;
 	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
-	// self.think = tbaby_jump1;
 	game::self ().set (&qfields::think, game::Fn (fnum::tbaby_jump1));
-	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // orig_mon_tarbaby.qc:139
@@ -191,15 +173,11 @@ static void tbaby_fly4_act (Ent self)
 {
 	QCPP_VM ();
 	// void()    tbaby_fly4        =[    $fly4,    tbaby_fly1    ] {
-	// self.cnt = self.cnt + 1;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
-	// if(self.cnt == 4)
 	if (self->cnt == 4.0f)
 	{
-		// tbaby_jump5();
 		game::playFrame (game::Fn (fnum::tbaby_jump5), self);
 	}
-	// };
 }
 
 // orig_mon_tarbaby.qc:152
@@ -207,55 +185,36 @@ static void tbaby_jump5_act (Ent self)
 {
 	QCPP_VM ();
 	// void()    tbaby_jump5        =[    $jump5,    tbaby_jump6        ]
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TBABY_LIVID))){
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TBABY_LIVID))
 	{
-		// self.th_missile = tbaby_jump1; //Reset
+		// Reset
 		self.set (&qfields::th_missile, game::Fn (fnum::tbaby_jump1));
-		// self.spawnflags = self.spawnflags - SPAWNFLAG_TBABY_LIVID;
 		self.set (&qfields::spawnflags, self->spawnflags - qk::SPAWNFLAG_TBABY_LIVID);
 	}
-	// self.movetype = MOVETYPE_BOUNCE;
 	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
-	// self.touch = Tar_JumpTouch;
 	self.set (&qfields::touch, game::Fn (fnum::Tar_JumpTouch));
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// self.origin_z = self.origin_z + 1;
 	QSETF (self, fld::origin_z, 363628, self->origin.z + 1.0f);
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TBABY_HIPHOP))){// Makes it start off by jumping really high the first time
+	// Makes it start off by jumping really high the first time
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TBABY_HIPHOP))
 	{
-		// self.velocity = v_forward * 150 + '0 0 700';
 		self.set (&qfields::velocity, (G->v_forward * 150.0f) + glm::vec3 (0.0f, 0.0f, 700.0f));
-		// self.spawnflags = self.spawnflags - SPAWNFLAG_TBABY_HIPHOP;
 		self.set (&qfields::spawnflags, self->spawnflags - qk::SPAWNFLAG_TBABY_HIPHOP);
-		// }else{
-		// power = '0 0 0' ;
 	}
 	else
 	{
 		glm::vec3 power = glm::vec3 (0.0f, 0.0f, 0.0f);
-		// power_z = self.distance;
 		power.z = self->distance;
-		// self.velocity = v_forward * 600 + power;
 		self.set (&qfields::velocity, (G->v_forward * 600.0f) + power);
-		// self.velocity_z = self.velocity_z + random()*150;
 		QSETF (self, fld::velocity_z, 363656, self->velocity.z + (qbi::random () * 150.0f));
-		// self.distance = 200;
 		self.set (&qfields::distance, 200.0f);
-		// self.velocity_z = self.velocity_z + random()*150;
 	}
 	QSETF (self, fld::velocity_z, 363664, self->velocity.z + (qbi::random () * 150.0f));
-	// if(self.flags & FL_ONGROUND)
 	if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
-		// self.flags = self.flags - FL_ONGROUND;
 		self.set (&qfields::flags, self->flags - qk::FL_ONGROUND);
 	}
-	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
-	// };
 }
 
 // orig_mon_tarbaby.qc:192
@@ -263,25 +222,17 @@ static void tbaby_die2_act (Ent)
 {
 	QCPP_VM ();
 	// void()    tbaby_die2    =[    $exp,        tbaby_run1    ]
-	// T_RadiusDamage(self, self, 120, world);
 	qc::T_RadiusDamage (G->self, G->self, 120.0f, G->world);
-	// sound(self, CHAN_VOICE, "blob/death1.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::blob_death1_wav, 1.0f, qk::ATTN_NORM);
-	// self.origin = self.origin - 8*normalize(self.velocity);
 	glm::vec3 v0 = E (G->self)->origin;
 	glm::vec3 v1 = 8.0f * qbi::normalize (E (G->self)->velocity);
 	game::self ().set (&qfields::origin, v0 - v1);
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_TAREXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), TE_TAREXPLOSION);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
-	// MG3_Slime_Split(); // QVR: Dawn of the Machine's slime throws its next generation (vr_mg3_slime.qc)
+	// QVR: Dawn of the Machine's slime throws its next generation (vr_mg3_slime.qc)
 	qc::MG3_Slime_Split (game::self ());
-	// BecomeExplosion();
 	qc::BecomeExplosion (game::self ());
-	// };
 }
 
 // orig_mon_tarbaby.qc:211
@@ -289,73 +240,43 @@ void tbaby_checknew ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_checknew);
-	// if(!walkmove(0,0))
 	if (!QI (bi::walkmove (0.0f, 0.0f)))
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// self.enemy = self.enemy;
 	game::self ().set (&qfields::enemy, E (G->self)->enemy);
-	// self.th_stand = tbaby_stand1;
 	game::self ().set (&qfields::th_stand, G->tbaby_stand1);
-	// self.th_walk = tbaby_walk1;
 	game::self ().set (&qfields::th_walk, game::Fn (fnum::tbaby_walk1));
-	// self.th_run = tbaby_run1;
 	game::self ().set (&qfields::th_run, game::Fn (fnum::tbaby_run1));
-	// self.th_missile = tbaby_jump1;
 	game::self ().set (&qfields::th_missile, game::Fn (fnum::tbaby_jump1));
-	// self.th_melee = tbaby_jump1;
 	game::self ().set (&qfields::th_melee, game::Fn (fnum::tbaby_jump1));
-	// self.th_die = tbaby_die1;
 	game::self ().set (&qfields::th_die, game::Fn (fnum::tbaby_die1));
-	// self.origin_z = self.origin_z + 1;      // raise off floor a bit
+	// raise off floor a bit
 	QSETF (G->self, fld::origin_z, 363739, E (G->self)->origin.z + 1.0f);
-	// droptofloor();
 	bi::droptofloor ();
-	// if(!walkmove(0,0))
 	if (!QI (bi::walkmove (0.0f, 0.0f)))
 	{
-		// self.owner.th_pain = tbaby_mitosis;
 		Ent (E (G->self)->owner).set (&qfields::th_pain, game::Fn (fnum::tbaby_mitosis));
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// self.takedamage = DAMAGE_AIM;
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_AIM);
-	// self.ideal_yaw = self.angles * '0 1 0';
 	QSETF (G->self, fld::ideal_yaw, 363757, qdot (E (G->self)->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
-	// if(!self.yaw_speed)
 	if (!QI (E (G->self)->yaw_speed))
 	{
-		// self.yaw_speed = 20;
 		game::self ().set (&qfields::yaw_speed, 20.0f);
 	}
-	// self.view_ofs = '0 0 25';
 	game::self ().set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
-	// self.use = monster_use;
 	game::self ().set (&qfields::use, game::Fn (fnum::monster_use));
-	// self.flags = self.flags | FL_MONSTER;
 	game::self ().set (&qfields::flags, (float)((int)E (G->self)->flags | (int)qk::FL_MONSTER));
-	// self.pausetime = 99999999;
 	game::self ().set (&qfields::pausetime, 100000000.0f);
-	// self.th_stand ();
 	QCALLD (E (G->self)->th_stand);
-	// self.nextthink = self.nextthink + random()*0.5;
 	game::self ().set (&qfields::nextthink, E (G->self)->nextthink + (qbi::random () * 0.5f));
-	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
-	// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_UPDATESTAT);
-	// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
 	qc::WriteByte (to::everyoneLossy (), qk::STAT_TOTALMONSTERS);
-	// WriteLong (MSG_BROADCAST, total_monsters);
 	qc::WriteLong (to::everyoneLossy (), G->total_monsters);
-	// };
 }
 
 // orig_mon_tarbaby.qc:254
@@ -363,52 +284,32 @@ void tbaby_mitosis (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::tbaby_mitosis);
-	// if(random() < 0.35)
 	if (qbi::random () < 0.349999994f)
 	{
-		// newSpawn = spawn();
 		int newSpawn = bi::spawn ().ofs ();
-		// newSpawn.classname = self.classname;
 		Ent (newSpawn).set (&qfields::classname, self->classname);
-		// newSpawn.movetype = MOVETYPE_STEP;
 		Ent (newSpawn).set (&qfields::movetype, qk::MOVETYPE_STEP);
-		// setsize(newSpawn, '-16 -16 -24', '16 16 40');
 		bi::setsize (Ent (newSpawn), glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
-		// newSpawn.health = 80;
 		Ent (newSpawn).set (&qfields::health, 80.0f);
-		// if(self.skin == 1)
 		if (self->skin == 1.0f)
 		{
-			// newSpawn.health = 60;
 			Ent (newSpawn).set (&qfields::health, 60.0f);
-			// else if(self.skin == 2)
 		}
 		else if (self->skin == 2.0f)
 		{
-			// newSpawn.health = 100;
 			Ent (newSpawn).set (&qfields::health, 100.0f);
 		}
-		// newSpawn.owner = self;
 		Ent (newSpawn).set (&qfields::owner, self);
-		// self.th_pain = SUB_NullPain;
 		self.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
-		// setmodel(newSpawn, "progs/tarbaby.mdl");
 		bi::setmodel (Ent (newSpawn), qstr::progs_tarbaby_mdl);
-		// newSpawn.solid = SOLID_SLIDEBOX;
 		Ent (newSpawn).set (&qfields::solid, qk::SOLID_SLIDEBOX);
-		// newSpawn.skin = self.skin;
 		Ent (newSpawn).set (&qfields::skin, self->skin);
-		// setorigin(newSpawn, self.origin);
 		bi::setorigin (Ent (newSpawn), self->origin);
-		// newSpawn.think = tbaby_checknew;
 		Ent (newSpawn).set (&qfields::think, game::Fn (fnum::tbaby_checknew));
-		// newSpawn.nextthink = time + 0.5;
 		Ent (newSpawn).set (&qfields::nextthink, G->time + 0.5f);
-		// sound(newSpawn, CHAN_VOICE, VR_SoundOr("blob/mytosis.wav", "blob/sight1.wav", "sound/blob/mytosis.wav"), 1, ATTN_NORM);
 		int t90 = qc::VR_SoundOr (qstr::blob_mytosis_wav, qstr::blob_sight1_wav, qstr::sound_blob_mytosis_wav).id ();
 		qc::sound (Ent (newSpawn), qk::CHAN_VOICE, Str (t90), 1.0f, qk::ATTN_NORM);
 	}
-	// };
 }
 
 /*QUAKED monster_tarbaby (1 0 0) (-16 -16 -24) (16 16 24) Ambush Blue Green Spots
@@ -422,158 +323,104 @@ void monster_tarbaby (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_tarbaby);
-	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model2("progs/tarbaby.mdl");
 	bi::precache_model2 (qstr::progs_tarbaby_mdl);
-	// precache_sound2("blob/death1.wav");
 	bi::precache_sound2 (qstr::blob_death1_wav);
-	// precache_sound2("blob/hit1.wav");
 	bi::precache_sound2 (qstr::blob_hit1_wav);
-	// precache_sound2("blob/land1.wav");
 	bi::precache_sound2 (qstr::blob_land1_wav);
-	// precache_sound2("blob/sight1.wav");
 	bi::precache_sound2 (qstr::blob_sight1_wav);
-	// precache_sound2(VR_SoundOr("blob/mytosis.wav", "blob/sight1.wav", "sound/blob/mytosis.wav")); // (Rogue's, else the spawn's own)
+	// (Rogue's, else the spawn's own)
 	bi::precache_sound2 (
 	    Str (QI (qc::VR_SoundOr (qstr::blob_mytosis_wav, qstr::blob_sight1_wav, qstr::sound_blob_mytosis_wav).bits ())));
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt){
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && !self->cnt)
 	{
-		// self.cnt = -1;
 		self.set (&qfields::cnt, -1.0f);
 	}
-	// self.health = 80;
 	self.set (&qfields::health, 80.0f);
-	// self.th_stand = tbaby_stand1;
 	self.set (&qfields::th_stand, G->tbaby_stand1);
-	// self.th_walk = tbaby_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::tbaby_walk1));
-	// self.th_run = tbaby_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::tbaby_run1));
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TBABY_LIVID))) { self.th_missile = tbaby_jump5; } // Really go flying
+	// Really go flying
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TBABY_LIVID))
 	{
 		self.set (&qfields::th_missile, game::Fn (fnum::tbaby_jump5));
-		// else                                        { self.th_missile = tbaby_jump1; }
 	}
 	else
 	{
 		self.set (&qfields::th_missile, game::Fn (fnum::tbaby_jump1));
-		// self.th_melee = tbaby_jump1;
 	}
 	self.set (&qfields::th_melee, game::Fn (fnum::tbaby_jump1));
-	// self.th_die = tbaby_die1;
 	self.set (&qfields::th_die, game::Fn (fnum::tbaby_die1));
-	// if(MG_WorldCampaign())
 	if (qc::MG_WorldCampaign () != 0.0f)
 	{
-		// self.skin = 0;
 		self.set (&qfields::skin, 0.0f);
-		// else if(!VR_OtherFlags() && (self.spawnflags & 8))
 	}
 	else
 	{
 		if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)8.0f))
 		{
-			// self.th_pain = tbaby_mitosis;
 			self.set (&qfields::th_pain, game::Fn (fnum::tbaby_mitosis));
-			// self.skin = 2;
 			self.set (&qfields::skin, 2.0f);
-			// self.health = 100;
 			self.set (&qfields::health, 100.0f);
-			// else if(!VR_OtherFlags() && (self.spawnflags & 4))
 		}
 		else
 		{
 			if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)4.0f))
 			{
-				// self.th_pain = tbaby_mitosis;
 				self.set (&qfields::th_pain, game::Fn (fnum::tbaby_mitosis));
-				// self.skin = 1;
 				self.set (&qfields::skin, 1.0f);
-				// self.health = 60;
 				self.set (&qfields::health, 60.0f);
-				// else if(!VR_OtherFlags() && (self.spawnflags & 2))
 			}
 			else
 			{
 				if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 				{
-					// self.skin = 0;
 					self.set (&qfields::skin, 0.0f);
-					// else
-					// skillLevel = cvar_hget(cvarh_skill);
 				}
 				else
 				{
 					float skillLevel = qbi::cvar_hget (G->cvarh_skill);
-					// myRand = skillLevel * 0.2;
 					float myRand = skillLevel * 0.200000003f;
-					// myRand = myRand + random();
 					myRand = myRand + qbi::random ();
-					// if(myRand > 0.8 && skillLevel > 1)
 					if ((myRand > 0.800000012f) && (skillLevel > 1.0f))
 					{
-						// self.th_pain = tbaby_mitosis;
 						self.set (&qfields::th_pain, game::Fn (fnum::tbaby_mitosis));
-						// self.skin = 2;
 						self.set (&qfields::skin, 2.0f);
-						// self.health = 100;
 						self.set (&qfields::health, 100.0f);
-						// else if(myRand > 0.5)
 					}
 					else if (myRand > 0.5f)
 					{
-						// self.th_pain = tbaby_mitosis;
 						self.set (&qfields::th_pain, game::Fn (fnum::tbaby_mitosis));
-						// self.skin = 1;
 						self.set (&qfields::skin, 1.0f);
-						// self.health = 60;
 						self.set (&qfields::health, 60.0f);
-						// else
-						// self.skin = 0;
 					}
 					else
 					{
 						self.set (&qfields::skin, 0.0f);
-						// monster_add_to_counter();
 					}
 				}
 			}
 		}
 	}
 	qc::monster_add_to_counter (self);
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
-		// self.use = tarbaby_start;
 		self.set (&qfields::use, game::Fn (fnum::tarbaby_start));
-		// return;
 		return;
 	}
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/tarbaby.mdl");
 	bi::setmodel (self, qstr::progs_tarbaby_mdl);
-	// setsize(self, '-12 -12 -24', '12 12 24');
 	bi::setsize (self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 24.0f));
-	// walkmonster_start();
 	qc::walkmonster_start (self);
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

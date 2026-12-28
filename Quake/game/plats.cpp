@@ -78,47 +78,29 @@ void plat_spawn_inside_trigger (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_spawn_inside_trigger);
-	// trigger = spawn();
 	int trigger = bi::spawn ().ofs ();
-	// trigger.touch = plat_center_touch;
 	Ent (trigger).set (&qfields::touch, game::Fn (fnum::plat_center_touch));
-	// trigger.movetype = MOVETYPE_NONE;
 	Ent (trigger).set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// trigger.solid = SOLID_TRIGGER;
 	Ent (trigger).set (&qfields::solid, qk::SOLID_TRIGGER);
-	// trigger.enemy = self;
 	Ent (trigger).set (&qfields::enemy, self);
-	// tmin = self.mins + '25 25 0';
 	glm::vec3 tmin = self->mins + glm::vec3 (25.0f, 25.0f, 0.0f);
-	// tmax = self.maxs - '25 25 -8';
 	glm::vec3 tmax = self->maxs - glm::vec3 (25.0f, 25.0f, -8.0f);
-	// tmin_z = tmax_z - (self.pos1_z - self.pos2_z + 8);
 	tmin.z = tmax.z - ((self->pos1.z - self->pos2.z) + 8.0f);
-	// if(self.spawnflags & PLAT_LOW_TRIGGER)
 	if ((float)((int)self->spawnflags & (int)qk::PLAT_LOW_TRIGGER) != 0.0f)
 	{
-		// tmax_z = tmin_z + 8;
 		tmax.z = tmin.z + 8.0f;
 	}
-	// if(self.size_x <= 50)
 	if (self->size.x <= 50.0f)
 	{
-		// tmin_x = (self.mins_x + self.maxs_x) / 2;
 		tmin.x = (self->mins.x + self->maxs.x) / 2.0f;
-		// tmax_x = tmin_x + 1;
 		tmax.x = tmin.x + 1.0f;
 	}
-	// if(self.size_y <= 50)
 	if (self->size.y <= 50.0f)
 	{
-		// tmin_y = (self.mins_y + self.maxs_y) / 2;
 		tmin.y = (self->mins.y + self->maxs.y) / 2.0f;
-		// tmax_y = tmin_y + 1;
 		tmax.y = tmin.y + 1.0f;
 	}
-	// setsize(trigger, tmin, tmax);
 	bi::setsize (Ent (trigger), tmin, tmax);
-	// };
 }
 
 // plats.qc:38
@@ -126,15 +108,10 @@ void plat_hit_top (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_hit_top);
-	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
-	// self.state = STATE_TOP;
 	self.set (&qfields::state, qk::STATE_TOP);
-	// self.think = plat_go_down;
 	self.set (&qfields::think, game::Fn (fnum::plat_go_down));
-	// self.nextthink = self.ltime + 3;
 	self.set (&qfields::nextthink, self->ltime + 3.0f);
-	// };
 }
 
 // plats.qc:46
@@ -142,15 +119,12 @@ void plat_hit_bottom (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_hit_bottom);
-	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
-	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, qk::STATE_BOTTOM);
 	// QVR: resting below till then (vr_nav_lift_rest): a monster on it (plat_center_touch) sends it up no sooner, so one
 	// that rode it down steps off first (his VR note e1m1_2026-11-30_17-11-03: it went straight back up with them on it).
 	// (A plat's attack_finished is free: Quake's plats never use it.)
 	self.set (&qfields::attack_finished, G->time + qbi::max_ (0.0f, qvr::vr_nav_lift_rest.value));
-	// };
 }
 
 // plats.qc:52
@@ -178,13 +152,9 @@ void plat_go_down (Ent self)
 		}
 	}
 	self.set (&qfields::pain_finished, 0.0f);
-	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
-	// self.state = STATE_DOWN;
 	self.set (&qfields::state, qk::STATE_DOWN);
-	// SUB_CalcMove (self.pos2, self.speed, plat_hit_bottom);
 	qc::SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::plat_hit_bottom));
-	// };
 }
 
 // plats.qc:59
@@ -192,13 +162,9 @@ void plat_go_up (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_go_up);
-	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
-	// self.state = STATE_UP;
 	self.set (&qfields::state, qk::STATE_UP);
-	// SUB_CalcMove (self.pos1, self.speed, plat_hit_top);
 	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::plat_hit_top));
-	// };
 }
 
 // plats.qc:66
@@ -206,26 +172,19 @@ void plat_center_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_center_touch);
-	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
-		// if(!(other.flags & FL_MONSTER) || !cvar_hget(cvarh_vr_nav) || !cvar_hget(cvarh_vr_nav_plat_monsters))
 		if (!(float)((int)E (G->other)->flags & (int)qk::FL_MONSTER) || !qbi::cvar_hget (G->cvarh_vr_nav) ||
 		    !qbi::cvar_hget (G->cvarh_vr_nav_plat_monsters))
 		{
-			// return;
 			return;
 		}
-		// if(other.health <= 0)
 	}
 	if (E (G->other)->health <= 0.0f)
 	{
-		// return;
 		return;
 	}
-	// self = self.enemy;
 	G->self = E (G->self)->enemy;
-	// if(self.state == STATE_BOTTOM)
 	if (E (G->self)->state == qk::STATE_BOTTOM)
 	{
 		// QVR: a monster only when its path means to ride it up from here (not one that rode it down and stays on it,
@@ -237,18 +196,14 @@ void plat_center_touch ()
 		{
 			return;
 		}
-		// plat_go_up();
 		qc::plat_go_up (game::self ());
-		// };
 		return;
 	}
-	// else if(self.state == STATE_TOP && other.classname == "player")
 	if ((E (G->self)->state == qk::STATE_TOP) && QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
-		// self.nextthink = self.ltime + 1;    // delay going down (QVR: a player's stand only: a monster on it rides it down,
+		// delay going down (QVR: a player's stand only: a monster on it rides it down,
 		game::self ().set (&qfields::nextthink, E (G->self)->ltime + 1.0f);
 	}
-	// };
 }
 
 // plats.qc:88
@@ -256,19 +211,15 @@ void VR_NAV_CallLift (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_NAV_CallLift);
-	// if(!cvar_hget(cvarh_vr_nav) || !cvar_hget(cvarh_vr_nav_plat_monsters))
 	if (!qbi::cvar_hget (G->cvarh_vr_nav) || !qbi::cvar_hget (G->cvarh_vr_nav_plat_monsters))
 	{
-		// return;
 		return;
 	}
 	// if(self.state == STATE_BOTTOM)   (QVR: once it has rested below: plat_hit_bottom, vr_nav_lift_rest)
 	if (self->state == qk::STATE_BOTTOM && G->time >= self->attack_finished)
 	{
-		// plat_go_up();
 		qc::plat_go_up (self);
 	}
-	// };
 }
 
 // plats.qc:96
@@ -276,42 +227,31 @@ void plat_outside_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_outside_touch);
-	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
-		// return;
 		return;
 	}
-	// if(other.health <= 0)
 	if (E (G->other)->health <= 0.0f)
 	{
-		// return;
 		return;
 	}
-	// self = self.enemy;
 	G->self = E (G->self)->enemy;
-	// if(self.state == STATE_TOP)
 	if (E (G->self)->state == qk::STATE_TOP)
 	{
-		// plat_go_down();
 		qc::plat_go_down (game::self ());
 	}
-	// };
 }
 
 // plats.qc:110
 void plat_trigger_use (Ent self)
 {
 	const FnFrame frame (fnum::plat_trigger_use);
-	// if(self.think)
 	if (self->think)
 	{
-		// return;        // allready activated
+		// allready activated
 		return;
 	}
-	// plat_go_down();
 	qc::plat_go_down (self);
-	// };
 }
 
 // plats.qc:118
@@ -319,34 +259,25 @@ void plat_crush ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_crush);
-	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Quake's
+	// QVR: a monster in the way walks out of the shaft (vr_ai_props.qc); the bounce is Quake's
 	qc::VR_Shaft_Blocked (G->other);
-	// T_Damage(other, self, self, 1);
 	// QVR (lifts2): a live monster in the way is sent back from, not hurt (vr_shaft_lift_wait; 0: Quake's 1 damage)
 	if (!(qvr::vr_shaft_lift_wait.value > 0.0f && qvr::vr_shaft.value != 0.0f &&
 	      ((int)E (G->other)->flags & (int)qk::FL_MONSTER) && E (G->other)->health > 0.0f))
 	{
 		qc::T_Damage (G->other, G->self, G->self, 1.0f);
 	}
-	// if(self.state == STATE_UP)
 	if (E (G->self)->state == qk::STATE_UP)
 	{
-		// plat_go_down();
 		qc::plat_go_down (game::self ());
-		// };
 		return;
 	}
-	// else if(self.state == STATE_DOWN)
 	if (E (G->self)->state == qk::STATE_DOWN)
 	{
-		// plat_go_up();
 		qc::plat_go_up (game::self ());
-		// };
 		return;
 	}
-	// objerror ("plat_crush: bad self.state\n");
 	bi::objerror (qstr::plat_crush_bad_self_state_nl);
-	// };
 }
 
 // plats.qc:133
@@ -354,17 +285,12 @@ void plat_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::plat_use);
-	// self.use = SUB_Null;
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
-	// if(self.state != STATE_UP)
 	if (self->state != qk::STATE_UP)
 	{
-		// objerror ("plat_use: not in up state");
 		bi::objerror (qstr::plat_use_not_in_up_state);
 	}
-	// plat_go_down();
 	qc::plat_go_down (self);
-	// };
 }
 
 /*QUAKED func_plat (0 .5 .8) ? PLAT_LOW_TRIGGER
@@ -384,113 +310,70 @@ void func_plat (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_plat);
-	// if(!self.t_length)
 	if (!QI (self->t_length))
 	{
-		// self.t_length = 80;
 		self.set (&qfields::t_length, 80.0f);
 	}
-	// if(!self.t_width)
 	if (!QI (self->t_width))
 	{
-		// self.t_width = 10;
 		self.set (&qfields::t_width, 10.0f);
 	}
-	// if(self.sounds == 0)
 	if (self->sounds == 0.0f)
 	{
-		// self.sounds = 2;
 		self.set (&qfields::sounds, 2.0f);
 	}
-	// if(self.sounds == 1)
 	if (self->sounds == 1.0f)
 	{
-		// precache_sound("plats/plat1.wav");
 		bi::precache_sound (qstr::plats_plat1_wav);
-		// precache_sound("plats/plat2.wav");
 		bi::precache_sound (qstr::plats_plat2_wav);
-		// self.noise = "plats/plat1.wav";
 		self.set (&qfields::noise, qstr::plats_plat1_wav);
-		// self.noise1 = "plats/plat2.wav";
 		self.set (&qfields::noise1, qstr::plats_plat2_wav);
 	}
-	// if(self.sounds == 2)
 	if (self->sounds == 2.0f)
 	{
-		// precache_sound("plats/medplat1.wav");
 		bi::precache_sound (qstr::plats_medplat1_wav);
-		// precache_sound("plats/medplat2.wav");
 		bi::precache_sound (qstr::plats_medplat2_wav);
-		// self.noise = "plats/medplat1.wav";
 		self.set (&qfields::noise, qstr::plats_medplat1_wav);
-		// self.noise1 = "plats/medplat2.wav";
 		self.set (&qfields::noise1, qstr::plats_medplat2_wav);
 	}
-	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
-	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.classname = "plat";
 	self.set (&qfields::classname, qstr::plat);
-	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, qk::SOLID_BSP);
-	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
-	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
-	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
-	// setsize(self, self.mins , self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
-	// self.blocked = plat_crush;
 	self.set (&qfields::blocked, game::Fn (fnum::plat_crush));
-	// if(!self.speed)
 	if (!QI (self->speed))
 	{
-		// self.speed = 150;
 		self.set (&qfields::speed, 150.0f);
 	}
-	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
-	// if(self.distance)
 	if (self->distance != 0.0f)
 	{
-		// self.pos1_z = self.origin_z + self.distance;
 		QSETF (self, fld::pos1_z, 187439, self->origin.z + self->distance);
 	}
-	// self.pos2 = self.origin;
 	self.set (&qfields::pos2, self->origin);
-	// if(self.height)
 	if (self->height != 0.0f)
 	{
-		// self.pos2_z = self.origin_z - self.height;
 		QSETF (self, fld::pos2_z, 187450, self->origin.z - self->height);
-		// else
-		// self.pos2_z = self.origin_z - self.size_z + 8;
 	}
 	else
 	{
 		QSETF (self, fld::pos2_z, 187457, (self->origin.z - self->size.z) + 8.0f);
-		// self.use = plat_trigger_use;
 	}
 	self.set (&qfields::use, game::Fn (fnum::plat_trigger_use));
-	// plat_spawn_inside_trigger();    // the "start moving" trigger
+	// the "start moving" trigger
 	qc::plat_spawn_inside_trigger (self);
-	// if(self.targetname != NULLSTR)
 	if (QI (QCPP_SNE (self->targetname, I (616))))
 	{
-		// self.state = STATE_UP;
 		self.set (&qfields::state, qk::STATE_UP);
-		// self.use = plat_use;
 		self.set (&qfields::use, game::Fn (fnum::plat_use));
-		// };
 		return;
 	}
-	// setorigin(self, self.pos2);
 	bi::setorigin (self, self->pos2);
-	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, qk::STATE_BOTTOM);
-	// };
 }
 
 // plats.qc:231
@@ -498,19 +381,14 @@ void train_blocked ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::train_blocked);
-	// if(time < self.attack_finished)
 	if (G->time < E (G->self)->attack_finished)
 	{
-		// return;
 		return;
 	}
-	// self.attack_finished = time + 0.5;
 	game::self ().set (&qfields::attack_finished, G->time + 0.5f);
-	// VR_Shaft_Blocked(other); // QVR: a monster in the way walks out of the shaft (vr_ai_props.qc)
+	// QVR: a monster in the way walks out of the shaft (vr_ai_props.qc)
 	qc::VR_Shaft_Blocked (G->other);
-	// T_Damage(other, self, self, self.dmg);
 	qc::T_Damage (G->other, G->self, G->self, E (G->self)->dmg);
-	// };
 }
 
 // plats.qc:239
@@ -518,15 +396,12 @@ void train_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::train_use);
-	// if(self.think != func_train_find)
 	if (self->think != game::Fn (fnum::func_train_find))
 	{
-		// return;        // already activated
+		// already activated
 		return;
 	}
-	// train_next();
 	qc::train_next (self);
-	// };
 }
 
 // plats.qc:246
@@ -534,23 +409,16 @@ void train_wait (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::train_wait);
-	// if(self.wait)
 	if (self->wait != 0.0f)
 	{
-		// self.nextthink = self.ltime + self.wait;
 		self.set (&qfields::nextthink, self->ltime + self->wait);
-		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
-		// else
-		// self.nextthink = self.ltime + 0.1;
 	}
 	else
 	{
 		self.set (&qfields::nextthink, self->ltime + 0.100000001f);
-		// self.think = train_next;
 	}
 	self.set (&qfields::think, game::Fn (fnum::train_next));
-	// };
 }
 
 // plats.qc:259
@@ -558,33 +426,22 @@ void train_next (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::train_next);
-	// targ = find(world, targetname, self.target);
 	int targ = bi::find (G->world, fld::targetname, self->target).ofs ();
-	// self.target = targ.target;
 	self.set (&qfields::target, E (targ)->target);
-	// if(!self.target)
 	if (QCPP_SNOT (self->target))
 	{
-		// objerror ("train_next: no next target");
 		bi::objerror (qstr::train_next_no_next_target);
 	}
-	// if(targ.wait)
 	if (E (targ)->wait != 0.0f)
 	{
-		// self.wait = targ.wait;
 		self.set (&qfields::wait, E (targ)->wait);
-		// else
-		// self.wait = 0;
 	}
 	else
 	{
 		self.set (&qfields::wait, 0.0f);
-		// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	}
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
-	// SUB_CalcMove (targ.origin - self.mins, self.speed, train_wait);
 	qc::SUB_CalcMove (self, E (targ)->origin - self->mins, self->speed, game::Fn (fnum::train_wait));
-	// };
 }
 
 // plats.qc:276
@@ -592,21 +449,14 @@ void func_train_find (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_train_find);
-	// targ = find(world, targetname, self.target);
 	int targ = bi::find (G->world, fld::targetname, self->target).ofs ();
-	// self.target = targ.target;
 	self.set (&qfields::target, E (targ)->target);
-	// setorigin(self, targ.origin - self.mins);
 	bi::setorigin (self, E (targ)->origin - self->mins);
-	// if(!self.targetname)
 	if (QCPP_SNOT (self->targetname))
 	{
-		// self.nextthink = self.ltime + 0.1;
 		self.set (&qfields::nextthink, self->ltime + 0.100000001f);
-		// self.think = train_next;
 		self.set (&qfields::think, game::Fn (fnum::train_next));
 	}
-	// };
 }
 
 /*QUAKED func_train (0 .5 .8) ?
@@ -625,71 +475,43 @@ void func_train (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_train);
-	// if(!self.speed)
 	if (!QI (self->speed))
 	{
-		// self.speed = 100;
 		self.set (&qfields::speed, 100.0f);
 	}
-	// if(!self.target)
 	if (QCPP_SNOT (self->target))
 	{
-		// objerror ("func_train without a target");
 		bi::objerror (qstr::func_train_without_a_target);
 	}
-	// if(!self.dmg)
 	if (!QI (self->dmg))
 	{
-		// self.dmg = 2;
 		self.set (&qfields::dmg, 2.0f);
 	}
-	// if(self.sounds == 0)
 	if (self->sounds == 0.0f)
 	{
-		// self.noise = ("misc/null.wav");
 		self.set (&qfields::noise, qstr::misc_null_wav);
-		// precache_sound("misc/null.wav");
 		bi::precache_sound (qstr::misc_null_wav);
-		// self.noise1 = ("misc/null.wav");
 		self.set (&qfields::noise1, qstr::misc_null_wav);
-		// precache_sound("misc/null.wav");
 		bi::precache_sound (qstr::misc_null_wav);
 	}
-	// if(self.sounds == 1)
 	if (self->sounds == 1.0f)
 	{
-		// self.noise = ("plats/train2.wav");
 		self.set (&qfields::noise, qstr::plats_train2_wav);
-		// precache_sound("plats/train2.wav");
 		bi::precache_sound (qstr::plats_train2_wav);
-		// self.noise1 = ("plats/train1.wav");
 		self.set (&qfields::noise1, qstr::plats_train1_wav);
-		// precache_sound("plats/train1.wav");
 		bi::precache_sound (qstr::plats_train1_wav);
 	}
-	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
-	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, qk::SOLID_BSP);
-	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
-	// self.blocked = train_blocked;
 	self.set (&qfields::blocked, game::Fn (fnum::train_blocked));
-	// self.use = train_use;
 	self.set (&qfields::use, game::Fn (fnum::train_use));
-	// self.classname = "train";
 	self.set (&qfields::classname, qstr::train);
-	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
-	// setsize(self, self.mins , self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
-	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
-	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
-	// self.think = func_train_find;
 	self.set (&qfields::think, game::Fn (fnum::func_train_find));
-	// };
 }
 
 /*QUAKED misc_teleporttrain (0 .5 .8) (-8 -8 -8) (8 8 8)
@@ -700,51 +522,30 @@ void misc_teleporttrain (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::misc_teleporttrain);
-	// if(!self.speed)
 	if (!QI (self->speed))
 	{
-		// self.speed = 100;
 		self.set (&qfields::speed, 100.0f);
 	}
-	// if(!self.target)
 	if (QCPP_SNOT (self->target))
 	{
-		// objerror ("func_train without a target");
 		bi::objerror (qstr::func_train_without_a_target);
 	}
-	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
-	// self.blocked = train_blocked;
 	self.set (&qfields::blocked, game::Fn (fnum::train_blocked));
-	// self.use = train_use;
 	self.set (&qfields::use, game::Fn (fnum::train_use));
-	// self.avelocity = '100 200 300';
 	self.set (&qfields::avelocity, glm::vec3 (100.0f, 200.0f, 300.0f));
-	// self.noise = ("misc/null.wav");
 	self.set (&qfields::noise, qstr::misc_null_wav);
-	// precache_sound("misc/null.wav");
 	bi::precache_sound (qstr::misc_null_wav);
-	// self.noise1 = ("misc/null.wav");
 	self.set (&qfields::noise1, qstr::misc_null_wav);
-	// precache_sound("misc/null.wav");
 	bi::precache_sound (qstr::misc_null_wav);
-	// precache_model2("progs/teleport.mdl");
 	bi::precache_model2 (qstr::progs_teleport_mdl);
-	// setmodel(self, "progs/teleport.mdl");
 	bi::setmodel (self, qstr::progs_teleport_mdl);
-	// setsize(self, self.mins , self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
-	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
-	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
-	// self.think = func_train_find;
 	self.set (&qfields::think, game::Fn (fnum::func_train_find));
-	// };
 }
 } // namespace qc
 

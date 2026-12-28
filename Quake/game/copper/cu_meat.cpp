@@ -73,15 +73,10 @@ glm::vec3 cu_GibVelocityForHealth (float cu_dm)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_GibVelocityForHealth);
 	glm::vec3 cu_v;
-	// cu_v_x = 150 * cu_crandom();
 	cu_v.x = 150.0f * qc::cu_crandom ();
-	// cu_v_y = 150 * cu_crandom();
 	cu_v.y = 150.0f * qc::cu_crandom ();
-	// cu_v_z = 150 + 150 * random();
 	cu_v.z = 150.0f + (150.0f * qbi::random ());
-	// cu_voom = cu_max(1, cu_min(10, cu_dm * cu_dm / 5000));
 	float cu_voom = qc::cu_max (1.0f, qc::cu_min (10.0f, (cu_dm * cu_dm) / 5000.0f));
-	// return cu_v * cu_voom;
 	return cu_v * cu_voom;
 }
 
@@ -90,41 +85,25 @@ Ent cu_ThrowGib (Ent self, Str cu_gibname, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ThrowGib);
-	// cu_gib = spawn();
 	int cu_gib = bi::spawn ().ofs ();
-	// cu_gib.owner = cu_gib.cu_trueowner = self;
 	Ent (cu_gib).set (&qfields::cu_trueowner, self);
 	Ent (cu_gib).set (&qfields::owner, self);
-	// cu_gib.touch = cu_projectile_touch_null;
 	Ent (cu_gib).set (&qfields::touch, game::Fn (fnum::cu_projectile_touch_null));
-	// cu_gib.cu_th_die = cu_SUB_Remove;
 	Ent (cu_gib).set (&qfields::cu_th_die, game::Fn (fnum::cu_SUB_Remove));
-	// cu_gib.think = cu_projectile_toss_think;
 	Ent (cu_gib).set (&qfields::think, game::Fn (fnum::cu_projectile_toss_think));
-	// cu_gib.nextthink = time;
 	Ent (cu_gib).set (&qfields::nextthink, G->time);
-	// cu_gib.touch = cu_projectile_touch_null;
 	Ent (cu_gib).set (&qfields::touch, game::Fn (fnum::cu_projectile_touch_null));
-	// cu_gib.cu_lifetime_finished = time + 6 + random() * 6;
 	Ent (cu_gib).set (&qfields::cu_lifetime_finished, (G->time + 6.0f) + (qbi::random () * 6.0f));
-	// setmodel(cu_gib, cu_gibname);
 	bi::setmodel (Ent (cu_gib), cu_gibname);
-	// setsize (cu_gib, cu_VEC_ORIGIN, cu_VEC_ORIGIN);
 	bi::setsize (Ent (cu_gib), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-	// setorigin (cu_gib, self.origin);
 	bi::setorigin (Ent (cu_gib), self->origin);
-	// cu_gib.velocity = cu_gib.cu_oldvelocity = cu_vel;
 	Ent (cu_gib).set (&qfields::cu_oldvelocity, cu_vel);
 	Ent (cu_gib).set (&qfields::velocity, cu_vel);
-	// cu_gib.avelocity = cu_Vector(random(),random(),random()) * 600;
 	int t0 = QI (qbi::random ());
 	float t1 = qbi::random ();
 	Ent (cu_gib).set (&qfields::avelocity, qc::cu_Vector (QF (t0), t1, qbi::random ()) * 600.0f);
-	// cu_gib.movetype = cu_MOVETYPE_BOUNCE;
 	Ent (cu_gib).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
-	// cu_gib.cu_type = "gib";
 	Ent (cu_gib).set (&qfields::cu_type, qstr::gib);
-	// return cu_gib;
 	return Ent (cu_gib);
 }
 
@@ -133,37 +112,22 @@ void cu_ThrowHead (Ent self, Str cu_gibname, float cu_dm)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ThrowHead);
-	// setmodel (self, cu_gibname);
 	bi::setmodel (self, cu_gibname);
-	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
-	// self.think = cu_SUB_Null;
 	self.set (&qfields::think, game::Fn (fnum::cu_SUB_Null));
-	// self.nextthink = 0;
 	self.set (&qfields::nextthink, 0.0f);
-	// self.movetype = cu_MOVETYPE_BOUNCE;
 	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
-	// self.takedamage = cu_DAMAGE_NO;
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
-	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.view_ofs = '0 0 8';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 8.0f));
-	// setsize (self, '-16 -16 0', '16 16 56');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, 0.0f), glm::vec3 (16.0f, 16.0f, 56.0f));
-	// self.velocity += cu_GibVelocityForHealth(cu_dm);
 	QSETV (OFS_RETURN, qc::cu_GibVelocityForHealth (cu_dm));
 	self.set (&qfields::velocity, self->velocity + QV (OFS_RETURN));
-	// self.origin_z = self.origin_z - 24;
 	QSETF (self, fld::origin_z, 786927, self->origin.z - 24.0f);
-	// self.flags = self.flags - (self.flags & cu_FL_ONGROUND);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	// self.cu_type = "head";
 	self.set (&qfields::cu_type, qstr::head);
-	// self.avelocity = cu_crandom() * '0 600 0';
 	glm::vec3 v0 = qc::cu_crandom () * glm::vec3 (0.0f, 600.0f, 0.0f);
 	self.set (&qfields::avelocity, v0);
-	// }
 }
 
 // copper/cu_meat.qc:83
@@ -171,23 +135,15 @@ void cu_GibSpray (Ent self, Str cu_headmdl, float cu_dm)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_GibSpray);
-	// cu_ThrowGib ("progs/gib1.mdl", cu_GibVelocityForHealth(cu_dm));
 	qc::cu_ThrowGib (self, qstr::progs_gib1_mdl, qc::cu_GibVelocityForHealth (cu_dm));
-	// cu_ThrowGib ("progs/gib2.mdl", cu_GibVelocityForHealth(cu_dm));
 	qc::cu_ThrowGib (self, qstr::progs_gib2_mdl, qc::cu_GibVelocityForHealth (cu_dm));
-	// cu_ThrowGib ("progs/gib3.mdl", cu_GibVelocityForHealth(cu_dm));
 	qc::cu_ThrowGib (self, qstr::progs_gib3_mdl, qc::cu_GibVelocityForHealth (cu_dm));
-	// if (self.classname != "player" && cu_damage_attacker.classname == "func_void" )
 	if (QCPP_SNE (self->classname, qstr::player) && QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::func_void))
 	{
-		// cu_SUB_Remove();
 		qc::cu_SUB_Remove (self);
-		// return;
 		return;
 	}
-	// cu_ThrowHead (cu_headmdl, cu_dm);
 	qc::cu_ThrowHead (self, cu_headmdl, cu_dm);
-	// }
 }
 
 // copper/cu_meat.qc:98
@@ -195,11 +151,8 @@ void cu_Gib (Ent self, Str cu_headmdl, float cu_dm)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Gib);
-	// sound (self, cu_CHAN_VOICE, "player/udeath.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-	// cu_GibSpray(cu_headmdl, cu_dm);
 	qc::cu_GibSpray (self, cu_headmdl, cu_dm);
-	// }
 }
 
 // copper/cu_meat.qc:111
@@ -207,21 +160,13 @@ void cu_SpawnMeatSpray (glm::vec3 cu_org, glm::vec3 cu_vel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SpawnMeatSpray);
-	// cu_mvel = cu_vel;
 	glm::vec3 cu_mvel = cu_vel;
-	// cu_mvel_z += 250 + 50 * random();
 	cu_mvel.z = cu_mvel.z + (250.0f + (50.0f * qbi::random ()));
-	// cu_meat = cu_toss_projectile(cu_org, cu_mvel, "gib");
 	int cu_meat = qc::cu_toss_projectile (game::self (), cu_org, cu_mvel, qstr::gib).ofs ();
-	// cu_meat.cu_type = "gib";
 	Ent (cu_meat).set (&qfields::cu_type, qstr::gib);
-	// cu_meat.avelocity = '3000 1000 2000';
 	Ent (cu_meat).set (&qfields::avelocity, glm::vec3 (3000.0f, 1000.0f, 2000.0f));
-	// cu_meat.cu_lifetime_finished = time + 1;
 	Ent (cu_meat).set (&qfields::cu_lifetime_finished, G->time + 1.0f);
-	// cu_SUB_ChangeModel(cu_meat, "progs/zom_gib.mdl");
 	qc::cu_SUB_ChangeModel (Ent (cu_meat), qstr::progs_zom_gib_mdl);
-	// }
 }
 
 // copper/cu_meat.qc:133
@@ -229,9 +174,7 @@ void cu_SpawnBlood (glm::vec3 cu_org, glm::vec3 cu_vel, float cu_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_SpawnBlood);
-	// particle (cu_org, cu_vel*0.1, 73, cu_damage*2);
 	bi::particle (cu_org, cu_vel * 0.100000001f, 73.0f, cu_damage * 2.0f);
-	// }
 }
 
 // copper/cu_meat.qc:143
@@ -239,35 +182,23 @@ void cu_meat_noise (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_meat_noise);
-	// float cu_r = random();
 	float cu_r = qbi::random ();
-	// if (cu_r < 0.25)
 	if (cu_r < 0.25f)
 	{
-		// sound (self, cu_CHAN_BODY, "player/teledth1.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_BODY, qstr::player_teledth1_wav, 1.0f, qk::ATTN_NORM);
-		// }
 		return;
 	}
-	// else if (cu_r < 0.5)
 	if (cu_r < 0.5f)
 	{
-		// sound (self, cu_CHAN_BODY, "player/tornoff2.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_BODY, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_NORM);
-		// }
 		return;
 	}
-	// else if (cu_r < 0.75)
 	if (cu_r < 0.75f)
 	{
-		// sound (self, cu_CHAN_BODY, "player/udeath.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_BODY, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-		// }
 		return;
 	}
-	// sound (self, cu_CHAN_BODY, "player/gib.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_BODY, qstr::player_gib_wav, 1.0f, qk::ATTN_NORM);
-	// }
 }
 
 // copper/cu_meat.qc:156
@@ -275,24 +206,16 @@ void cu_target_meat_fireworks_do (Ent self, Str cu_gibname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_meat_fireworks_do);
-	// cu_spray = '1 1 1' - self.owner.mangle;
 	glm::vec3 cu_spray = glm::vec3 (1.0f, 1.0f, 1.0f) - E (self->owner)->mangle;
-	// cu_spray_x = cu_spray_x * cu_crandom() + self.owner.mangle_x * 4;
 	int t3 = QI (cu_spray.x * qc::cu_crandom ());
 	cu_spray.x = QF (t3) + (E (self->owner)->mangle.x * 4.0f);
-	// cu_spray_y = cu_spray_y * cu_crandom() + self.owner.mangle_y * 4;
 	t3 = QI (cu_spray.y * qc::cu_crandom ());
 	cu_spray.y = QF (t3) + (E (self->owner)->mangle.y * 4.0f);
-	// cu_spray_z = cu_spray_z * cu_crandom() + self.owner.mangle_z * 4;
 	t3 = QI (cu_spray.z * qc::cu_crandom ());
 	cu_spray.z = QF (t3) + (E (self->owner)->mangle.z * 4.0f);
-	// cu_spray *= self.owner.speed * 2;
 	cu_spray = cu_spray * (E (self->owner)->speed * 2.0f);
-	// cu_gib = cu_ThrowGib(cu_gibname, cu_spray);
 	int cu_gib = qc::cu_ThrowGib (self, cu_gibname, cu_spray).ofs ();
-	// setorigin(cu_gib, self.origin + self.pos1);
 	bi::setorigin (Ent (cu_gib), self->origin + self->pos1);
-	// }
 }
 
 // copper/cu_meat.qc:170
@@ -300,58 +223,36 @@ void cu_target_meat_fireworks_go (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_meat_fireworks_go);
-	// cu_meat_noise();
 	qc::cu_meat_noise (self);
-	// self.pos1_x = (random()-0.5) * self.owner.size_x;
 	QSETF (self, fld::pos1_x, 787087, (qbi::random () + -0.5f) * E (self->owner)->size.x);
-	// self.pos1_y = (random()-0.5) * self.owner.size_y;
 	QSETF (self, fld::pos1_y, 787094, (qbi::random () + -0.5f) * E (self->owner)->size.y);
-	// self.pos1_z = (random()-0.5) * self.owner.size_z;
 	QSETF (self, fld::pos1_z, 787101, (qbi::random () + -0.5f) * E (self->owner)->size.z);
-	// for (cu_i = 0; cu_i < 3; cu_i++)
 	float cu_i = 0.0f;
 	while (frame.turn () && (cu_i < 3.0f))
 	{
-		// cu_spray = '1 1 1' - self.owner.mangle;
 		glm::vec3 cu_spray = glm::vec3 (1.0f, 1.0f, 1.0f) - E (self->owner)->mangle;
-		// cu_spray_x *= cu_crandom();
 		cu_spray.x = cu_spray.x * qc::cu_crandom ();
-		// cu_spray_y *= cu_crandom();
 		cu_spray.y = cu_spray.y * qc::cu_crandom ();
-		// cu_spray_z *= cu_crandom();
 		cu_spray.z = cu_spray.z * qc::cu_crandom ();
-		// cu_spray += self.owner.mangle;
 		cu_spray = cu_spray + E (self->owner)->mangle;
-		// cu_SpawnMeatSpray(self.origin + self.pos1, cu_spray * self.owner.speed * 4);
 		qc::cu_SpawnMeatSpray (self->origin + self->pos1, (cu_spray * E (self->owner)->speed) * 4.0f);
-		// }
 		cu_i = cu_i + 1.0f;
 	}
-	// cu_target_meat_fireworks_do(self.owner.model);
 	qc::cu_target_meat_fireworks_do (self, Str (QI (E (self->owner)->model.bits ())));
-	// if (self.owner.cu_cnt == 2)
 	if (E (self->owner)->cu_cnt == 2.0f)
 	{
-		// cu_target_meat_fireworks_do(self.owner.cu_model2);
 		qc::cu_target_meat_fireworks_do (self, Str (QI (E (self->owner)->wad.bits ())));
-		// else
-		// cu_target_meat_fireworks_do(self.owner.model);
 	}
 	else
 	{
 		qc::cu_target_meat_fireworks_do (self, Str (QI (E (self->owner)->model.bits ())));
-		// if (self.owner.cu_cnt == 3)
 	}
 	if (E (self->owner)->cu_cnt == 3.0f)
 	{
-		// cu_target_meat_fireworks_do(self.owner.cu_model3);
 		qc::cu_target_meat_fireworks_do (self, Str (QI (E (self->owner)->map.bits ())));
-		// }
 		return;
 	}
-	// cu_target_meat_fireworks_do(self.owner.model);
 	qc::cu_target_meat_fireworks_do (self, Str (QI (E (self->owner)->model.bits ())));
-	// }
 }
 
 // copper/cu_meat.qc:203
@@ -359,38 +260,24 @@ void cu_target_meat_fireworks_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_meat_fireworks_use);
-	// cu_playercount_convert(count);
 	qc::cu_playercount_convert (self, fld::count);
-	// if (self.count == 1 && self.delay == 0 && self.cu_rand == 0)
 	if (((self->count == 1.0f) && (self->delay == 0.0f)) && self->healamount == 0.0f)
 	{
-		// cu_target_meat_fireworks_go();
 		qc::cu_target_meat_fireworks_go (self);
-		// return;
 		return;
 	}
-	// cu_tnext = self.delay + self.cu_rand * random();
 	float cu_tnext = self->delay + (self->healamount * qbi::random ());
-	// for (cu_i = 0; cu_i < self.count; cu_i++)
 	float cu_i = 0.0f;
 	while (frame.turn () && (cu_i < self->count))
 	{
-		// cu_meats = spawn();
 		int cu_meats = bi::spawn ().ofs ();
-		// cu_meats.owner = self;
 		Ent (cu_meats).set (&qfields::owner, self);
-		// setorigin(cu_meats, self.origin);
 		bi::setorigin (Ent (cu_meats), self->origin);
-		// cu_meats.think = cu_target_meat_fireworks_go;
 		Ent (cu_meats).set (&qfields::think, game::Fn (fnum::cu_target_meat_fireworks_go));
-		// cu_meats.nextthink = time + cu_tnext;
 		Ent (cu_meats).set (&qfields::nextthink, G->time + cu_tnext);
-		// cu_tnext += self.wait + self.cu_rand * random();
 		cu_tnext = cu_tnext + (self->wait + (self->healamount * qbi::random ()));
-		// }
 		cu_i = cu_i + 1.0f;
 	}
-	// }
 }
 
 /*cu:QUAKED target_meat_fireworks (0.7 .0 .2) (-16 -16 -16) (16 16 16)
@@ -410,76 +297,50 @@ void cu_target_meat_fireworks (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_target_meat_fireworks);
-	// dprint("target_meat_fireworks\n");
 	bi::dprint (qstr::target_meat_fireworks_nl);
-	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
-	// self.owner = self; // delayed emitters have owner as this also
+	// delayed emitters have owner as this also
 	self.set (&qfields::owner, self);
-	// self.speed = cu_zeroconvertdefault(self.speed, 128);
 	self.set (&qfields::speed, qc::cu_zeroconvertdefault (self->speed, 128.0f));
-	// self.count = cu_zeroconvertdefault(self.count, 1);
 	self.set (&qfields::count, qc::cu_zeroconvertdefault (self->count, 1.0f));
-	// self.use = cu_target_meat_fireworks_use;
 	self.set (&qfields::use, game::Fn (fnum::cu_target_meat_fireworks_use));
-	// if (!self.wait)
 	if (!QI (self->wait))
 	{
-		// self.wait = 1;
 		self.set (&qfields::wait, 1.0f);
 	}
-	// if (self.mangle == cu_VEC_ORIGIN)
 	if (qveq (self->mangle, qk::VEC_ORIGIN))
 	{
-		// self.mangle = cu_VEC_UP;
 		self.set (&qfields::mangle, qk::cu_VEC_UP);
-		// else
-		// self.mangle = normalize(self.mangle);
 	}
 	else
 	{
 		self.set (&qfields::mangle, qbi::normalize (self->mangle));
-		// if (self.model != cu_string_null)
 	}
 	if (QI (QCPP_SNE (self->model, G->cu_string_null)))
 	{
-		// precache_model(self.model);
 		bi::precache_model (self->model);
-		// self.cu_cnt = 1;
 		self.set (&qfields::cu_cnt, 1.0f);
-		// if (self.cu_model2 != cu_string_null)
 		if (!QI (QCPP_SNE (self->wad, G->cu_string_null)))
 		{
 			return;
 		}
-		// precache_model(self.cu_model2);
 		bi::precache_model (self->wad);
-		// self.cu_cnt = 2;
 		self.set (&qfields::cu_cnt, 2.0f);
-		// if (self.cu_model3 != cu_string_null)
 		if (!QI (QCPP_SNE (self->map, G->cu_string_null)))
 		{
 			return;
 		}
-		// precache_model(self.cu_model3);
 		bi::precache_model (self->map);
-		// self.cu_cnt = 3;
 		self.set (&qfields::cu_cnt, 3.0f);
-		// }
 		return;
 	}
-	// self.cu_cnt = 3;
 	self.set (&qfields::cu_cnt, 3.0f);
-	// self.model = "progs/gib1.mdl";
 	self.set (&qfields::model, qstr::progs_gib1_mdl);
-	// self.cu_model2 = "progs/gib2.mdl";
 	QSETI (self, fld::cu_model2, 787261, qstr::progs_gib2_mdl.id ());
-	// self.cu_model3 = "progs/gib3.mdl";
 	QSETI (self, fld::cu_model3, 787263, qstr::progs_gib3_mdl.id ());
-	// }
 }
 
 // copper/cu_meat.qc:298
@@ -487,7 +348,6 @@ void cu_misc_meat_fireworks (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_misc_meat_fireworks);
-	// void() cu_misc_meat_fireworks = {cu_target_meat_fireworks();}
 	qc::cu_target_meat_fireworks (self);
 }
 } // namespace qc

@@ -33,13 +33,10 @@ float VR_SF_Ruleset (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_Ruleset);
-	// if(AD_Run(e))
 	if (qc::AD_Run (e) != 0.0f)
 	{
-		// return VR_RULES_AD;
 		return qk::VR_RULES_AD;
 	}
-	// return VR_Ruleset();
 	return qc::VR_Ruleset ();
 }
 
@@ -48,90 +45,75 @@ float VR_SF_Bit (float r, float m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_Bit);
-	// if(r == VR_RULES_AD) // (QC/ad/ad_defscustom.qc: MON_SPAWN_*, ENT_STARTOFF, ITEM_RESPAWN; ad_triggers.qc TRIG_CMAPRESETINV)
+	// (QC/ad/ad_defscustom.qc: MON_SPAWN_*, ENT_STARTOFF, ITEM_RESPAWN; ad_triggers.qc TRIG_CMAPRESETINV)
 	if (r == qk::VR_RULES_AD)
 	{
-		// if(m == VR_SF_MON_DELAYED) return 64;
 		if (m == qk::VR_SF_MON_DELAYED)
 		{
 			return 64.0f;
 		}
-		// if(m == VR_SF_MON_ANGRY) return 128;
 		if (m == qk::VR_SF_MON_ANGRY)
 		{
 			return 128.0f;
 		}
-		// if(m == VR_SF_MON_NOSPAWNFX) return 32;
 		if (m == qk::VR_SF_MON_NOSPAWNFX)
 		{
 			return 32.0f;
 		}
-		// if(m == VR_SF_STARTOFF) return 64;
 		if (m == qk::VR_SF_STARTOFF)
 		{
 			return 64.0f;
 		}
-		// if(m == VR_SF_ITEM_RESPAWN) return 16;
 		if (m == qk::VR_SF_ITEM_RESPAWN)
 		{
 			return 16.0f;
 		}
-		// if(m == VR_SF_EXIT_RESETINV) return 2;
 		if (!(m == qk::VR_SF_EXIT_RESETINV))
 		{
 			return 0.0f;
 		}
 		return 2.0f;
 	}
-	// else if(r == VR_RULES_MG) // (the re-release's monsters.qc/subs.qc: not in single player, not in coop)
+	// (the re-release's monsters.qc/subs.qc: not in single player, not in coop)
 	if (r == qk::VR_RULES_MG)
 	{
-		// if(m == VR_SF_COOP_ONLY) return 32768;
 		if (m == qk::VR_SF_COOP_ONLY)
 		{
 			return 32768.0f;
 		}
-		// if(m == VR_SF_NOT_COOP) return 131072;
 		if (!(m == qk::VR_SF_NOT_COOP))
 		{
 			return 0.0f;
 		}
 		return 131072.0f;
 	}
-	// else if(r == VR_RULES_COPPER) // (Copper's constants.qc SPAWN_*; inert until Copper's maps are detected: DWELL.md P1b)
+	// (Copper's constants.qc SPAWN_*; inert until Copper's maps are detected: DWELL.md P1b)
 	if (r == qk::VR_RULES_COPPER)
 	{
-		// if(m == VR_SF_MON_DELAYED) return 16;
 		if (m == qk::VR_SF_MON_DELAYED)
 		{
 			return 16.0f;
 		}
-		// if(m == VR_SF_MON_ANGRY) return 128;
 		if (m == qk::VR_SF_MON_ANGRY)
 		{
 			return 128.0f;
 		}
-		// if(m == VR_SF_MON_NOSPAWNFX) return 32;
 		if (m == qk::VR_SF_MON_NOSPAWNFX)
 		{
 			return 32.0f;
 		}
-		// if(m == VR_SF_MON_NOTELEFRAG) return 64;
 		if (m == qk::VR_SF_MON_NOTELEFRAG)
 		{
 			return 64.0f;
 		}
-		// if(m == VR_SF_COOP_ONLY) return 4096;
 		if (m == qk::VR_SF_COOP_ONLY)
 		{
 			return 4096.0f;
 		}
-		// if(m == VR_SF_NOT_COOP) return 8192;
 		if (m == qk::VR_SF_NOT_COOP)
 		{
 			return 8192.0f;
 		}
-		// return 0;
 	}
 	return 0.0f;
 }
@@ -142,14 +124,12 @@ float VR_SF_SpawnInhibited (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_SpawnInhibited);
 	float t1 = F (77501); // (read before written on a path: the VM's slot)
-	// if(MG3_RuneRemoved()) return TRUE; // (MG3's campaign only)
+	// (MG3's campaign only)
 	if (qc::MG3_RuneRemoved (self) != 0.0f)
 	{
 		return 1.0f;
 	}
-	// float r = VR_Ruleset();
 	float r = qc::VR_Ruleset ();
-	// if((!coop && (self.spawnflags & VR_SF_Bit(r, VR_SF_COOP_ONLY))) || (coop && (self.spawnflags & VR_SF_Bit(r, VR_SF_NOT_COOP))))
 	bool t0 = !G->coop;
 	if (t0)
 	{
@@ -169,12 +149,9 @@ float VR_SF_SpawnInhibited (Ent self)
 	}
 	if (t0 || t1)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return TRUE;
 		return 1.0f;
 	}
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -183,9 +160,7 @@ float VR_SF_Has (Ent e, float m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_Has);
-	// float b = VR_SF_Bit(VR_SF_Ruleset(e), m);
 	float b = qc::VR_SF_Bit (qc::VR_SF_Ruleset (e), m);
-	// return b != 0 && (e.spawnflags & b) != 0;
 	return (b != 0.0f) && ((float)((int)E (e)->spawnflags & (int)b) != 0.0f);
 }
 
@@ -194,7 +169,6 @@ float VR_OtherFlags ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_OtherFlags);
-	// return VR_Ruleset() != VR_RULES_ID;
 	return qc::VR_Ruleset () != qk::VR_RULES_ID;
 }
 } // namespace qc

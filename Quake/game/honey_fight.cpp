@@ -30,61 +30,43 @@ float OgreMarksmanCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::OgreMarksmanCheckAttack);
-	// if(enemy_range == RANGE_MELEE)
 	if (G->enemy_range == qk::RANGE_MELEE)
 	{
-		// if(CanDamage(self.enemy, self))
 		if (qc::CanDamage (self, self->enemy, self) != 0.0f)
 		{
-			// self.attack_state = AS_MELEE;
 			self.set (&qfields::attack_state, qk::AS_MELEE);
-			// return TRUE;
 			return 1.0f;
 		}
-		// if(time < self.attack_finished)
 	}
 	if (G->time < self->attack_finished)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(!enemy_vis)
 	if (!QI (G->enemy_vis))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// targ = self.enemy;
 	int targ = self->enemy.ofs ();
-	// spot1 = self.origin + self.view_ofs;
 	glm::vec3 spot1 = self->origin + self->view_ofs;
-	// spot2 = targ.origin + targ.view_ofs;
 	glm::vec3 spot2 = E (targ)->origin + E (targ)->view_ofs;
-	// traceline (spot1, spot2, FALSE, self);
 	bi::traceline (spot1, spot2, 0.0f, self);
-	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{
-		// return FALSE;            // sight line crossed contents
+		// sight line crossed contents
 		return 0.0f;
 	}
-	// if(trace_ent != targ && !VR_Lean_Clear(targ)) // (QVR: or seen leaning from cover: vr_leanaim.qc)
+	// (QVR: or seen leaning from cover: vr_leanaim.qc)
 	if (G->trace_ent.ofs () != targ && !qc::VR_Lean_Clear (self, Ent (targ)))
 	{
-		// return FALSE;    // don't have a clear shot
+		// don't have a clear shot
 		return 0.0f;
 	}
-	// if(time < self.attack_finished)
 	if (G->time < self->attack_finished)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// self.attack_state = AS_MISSILE;
 	self.set (&qfields::attack_state, qk::AS_MISSILE);
-	// SUB_AttackFinished (2 + 2*random());
 	qc::SUB_AttackFinished (self, 2.0f + (2.0f * qbi::random ()));
-	// return TRUE;
 	return 1.0f;
 }
 } // namespace qc

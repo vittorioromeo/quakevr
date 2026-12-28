@@ -62,11 +62,8 @@ A spot where Dawn of the Machine's Shub-Niggurath (monster_oldone_new) raises a 
 void info_szombie_spawn (Ent self)
 {
 	const FnFrame frame (fnum::info_szombie_spawn);
-	// MG3_SZombie_Precache();
 	qc::MG3_SZombie_Precache ();
-	// self.wait = -1;
 	self.set (&qfields::wait, -1.0f);
-	// };
 }
 
 // vr_mg3_shub_zombie.qc:47
@@ -74,9 +71,7 @@ void MG3_SZombie_Precache ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_SZombie_Precache);
-	// monster_zombie_precache();
 	qc::monster_zombie_precache ();
-	// };
 }
 
 // vr_mg3_shub_zombie.qc:53
@@ -84,69 +79,42 @@ void MG3_SZombie_Setup (Ent self, glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_SZombie_Setup);
-	// self.classname = "monster_zombie";
 	self.set (&qfields::classname, qstr::monster_zombie);
-	// self.mg3_szombie = TRUE;
 	self.set (&qfields::mg3_szombie, 1.0f);
-	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_zombie, MG3_ZOMBIE_PAINE12, zombie_paine13);
 	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_zombie, qk::MG3_ZOMBIE_PAINE12, G->zombie_paine13);
-	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
-	// self.max_health = 60;
 	self.set (&qfields::max_health, 60.0f);
-	// self.inpain = 2;
 	self.set (&qfields::inpain, 2.0f);
-	// self.th_stand = zombie_stand1;
 	self.set (&qfields::th_stand, game::Fn (fnum::zombie_stand1));
-	// self.th_walk = zombie_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::zombie_walk1));
-	// self.th_run = zombie_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::zombie_run1));
-	// self.th_pain = zombie_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::zombie_pain));
-	// self.th_die = zombie_die;
 	self.set (&qfields::th_die, game::Fn (fnum::zombie_die));
-	// self.th_missile = SUB_Null;
 	self.set (&qfields::th_missile, game::Fn (fnum::SUB_Null));
-	// self.th_melee = zombie_missile; // (upstream: "unlike normal zombie, get close range first!")
+	// (upstream: "unlike normal zombie, get close range first!")
 	self.set (&qfields::th_melee, game::Fn (fnum::zombie_missile));
-	// self.use = monster_use;
 	self.set (&qfields::use, game::Fn (fnum::monster_use));
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/zombie.mdl");
 	bi::setmodel (self, qstr::progs_zombie_mdl);
-	// setsize(self, '-12 -12 -24', '12 12 24'); // (monster_zombie's; standing up gives it the hull's)
+	// (monster_zombie's; standing up gives it the hull's)
 	bi::setsize (self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 24.0f));
-	// setorigin(self, org);
 	bi::setorigin (self, org);
-	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
-	// self.ideal_yaw = self.angles_y;
 	self.set (&qfields::ideal_yaw, self->angles.y);
-	// self.view_ofs = '0 0 25';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
-	// self.flags = self.flags | FL_MONSTER;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
-	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
-	// self.noise = "zombie/z_idle.wav";
 	self.set (&qfields::noise, qstr::zombie_z_idle_wav);
 	// self.wad = ZOMBIE_ONGROUND;
 	self.set (&qfields::wad, game::Str (G->ZOMBIE_ONGROUND_));
-	// MG3_Shub_CountMonster();
 	qc::MG3_Shub_CountMonster ();
-	// self.enemy = VR_Player();
 	self.set (&qfields::enemy, bi::find (G->world, fld::classname, qstr::player));
 	// self.frame = MG3_ZOMBIE_PAINE12 + 1; // ($paine13: lying)
 	self.set (&qfields::frame, 174.0f);
-	// self.think = zombie_paine11; // (5 s more, then up if there is room)
+	// (5 s more, then up if there is room)
 	self.set (&qfields::think, game::Fn (fnum::zombie_paine11));
-	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
-	// };
 }
 
 // vr_mg3_shub_zombie.qc:89
@@ -154,90 +122,57 @@ void MG3_SZombie_Raise ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_SZombie_Raise);
-	// float count = 0;
 	float count = 0.0f;
-	// entity e = find(world, classname, "monster_zombie");
 	int e = bi::find (G->world, fld::classname, qstr::monster_zombie).ofs ();
-	// while(e)
 	while (frame.turn () && e)
 	{
-		// if(MG3_SZombie_Is(e)) count++;
 		if (qc::MG3_SZombie_Is (Ent (e)) != 0.0f)
 		{
 			count = count + 1.0f;
 		}
-		// e = find(e, classname, "monster_zombie");
 		e = bi::find (Ent (e), fld::classname, qstr::monster_zombie).ofs ();
 	}
-	// }
-	// if(count > 32)
 	if (count > 32.0f)
 	{
-		// return;
 		return;
 	}
-	// count = 0;
 	count = 0.0f;
-	// e = find(world, classname, "info_szombie_spawn");
 	e = bi::find (G->world, fld::classname, qstr::info_szombie_spawn).ofs ();
-	// if(!e)
 	if (!e)
 	{
-		// return; // (no spawn points: none raised)
+		// (no spawn points: none raised)
 		return;
 	}
-	// while(e)
 	while (frame.turn () && e)
 	{
-		// if(e.wait && (e.wait < time)) count++;
 		if (E (e)->wait && (E (e)->wait < G->time))
 		{
 			count = count + 1.0f;
 		}
-		// e = find(e, classname, "info_szombie_spawn");
 		e = bi::find (Ent (e), fld::classname, qstr::info_szombie_spawn).ofs ();
 	}
-	// }
-	// if(count == 0)
 	if (count == 0.0f)
 	{
-		// dprint("MG3 Shub: every info_szombie_spawn resting\n");
 		bi::dprint (qstr::mg3_shub_every_info_szombie_spawn);
-		// return;
 		return;
 	}
-	// float pick = floor(random() * (count - 1) + 0.5);
 	float pick = qbi::floor ((qbi::random () * (count - 1.0f)) + 0.5f);
-	// e = find(world, classname, "info_szombie_spawn");
 	e = bi::find (G->world, fld::classname, qstr::info_szombie_spawn).ofs ();
-	// count = 0;
 	count = 0.0f;
-	// while(count != pick)
 	while (frame.turn () && (count != pick))
 	{
-		// count++;
 		count = count + 1.0f;
-		// e = find(e, classname, "info_szombie_spawn");
 		e = bi::find (Ent (e), fld::classname, qstr::info_szombie_spawn).ofs ();
 	}
-	// }
-	// if(!e)
 	if (!e)
 	{
-		// return;
 		return;
 	}
-	// e.wait = time + 8;
 	Ent (e).set (&qfields::wait, G->time + 8.0f);
-	// entity oldself = self;
 	int oldself = G->self.ofs ();
-	// self = spawn();
 	G->self = Ent (bi::spawn ().ofs ());
-	// MG3_SZombie_Setup(e.origin);
 	qc::MG3_SZombie_Setup (game::self (), E (e)->origin);
-	// self = oldself;
 	G->self = Ent (oldself);
-	// };
 }
 
 /*QUAKED monster_szombie (1 0 0) (-16 -16 -24) (16 16 32)
@@ -248,33 +183,24 @@ void monster_szombie (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_szombie);
-	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// MG3_SZombie_Precache();
 	qc::MG3_SZombie_Precache ();
-	// MG3_SZombie_Setup(self.origin);
 	qc::MG3_SZombie_Setup (self, self->origin);
-	// };
 }
 
 // vr_mg3_shub_zombie.qc:153
 void breakable_stop (Ent self)
 {
 	const FnFrame frame (fnum::breakable_stop);
-	// self.velocity = '0 0 0';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// };
 }
 
 // vr_mg3_shub_zombie.qc:158
@@ -282,15 +208,10 @@ void breakable_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::breakable_pain);
-	// self.health = 10000;
 	self.set (&qfields::health, 10000.0f);
-	// self.velocity = '0 0 -20';
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, -20.0f));
-	// self.think = breakable_stop;
 	self.set (&qfields::think, game::Fn (fnum::breakable_stop));
-	// self.nextthink = self.ltime + 1;
 	self.set (&qfields::nextthink, self->ltime + 1.0f);
-	// };
 }
 
 /*QUAKED func_breakable (0 .5 .8) ?
@@ -301,25 +222,15 @@ void func_breakable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_breakable);
-	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, qk::SOLID_BSP);
-	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
-	// self.health = 10000;
 	self.set (&qfields::health, 10000.0f);
-	// self.max_health = 10000;
 	self.set (&qfields::max_health, 10000.0f);
-	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
-	// self.th_pain = breakable_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::breakable_pain));
-	// self.th_die = SUB_Remove;
 	self.set (&qfields::th_die, game::Fn (fnum::SUB_Remove));
-	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
-	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
-	// };
 }
 } // namespace qc
 

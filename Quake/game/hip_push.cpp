@@ -37,57 +37,36 @@ void push_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::push_use);
-	// makevectors(other.angles);
 	bi::makevectors (E (G->other)->angles);
-	// x = fabs(other.velocity_x);
 	float x = qbi::fabs (E (G->other)->velocity.x);
-	// y = fabs(other.velocity_y);
 	float y = qbi::fabs (E (G->other)->velocity.y);
-	// dprint(ftos(x));
-	// dprint(", ");
-	// dprint(ftos(y));
 	game::dprint (x, qstr::comma_space, y);
-	// if(x > y)
 	if (x > y)
 	{
-		// dprint(" x move\n\n\n\n");
 		bi::dprint (qstr::x_move_nl_nl_nl_nl);
-		// if(other.velocity_x > 0)
 		if (E (G->other)->velocity.x > 0.0f)
 		{
-			// walkmove(0, 16 * frametime);
 			bi::walkmove (0.0f, 16.0f * G->frametime);
-			// else
-			// walkmove(180, 16 * frametime);
 		}
 		else
 		{
 			bi::walkmove (180.0f, 16.0f * G->frametime);
-			// else
-			// dprint(" y move\n\n\n\n");
 		}
 	}
 	else
 	{
 		bi::dprint (qstr::y_move_nl_nl_nl_nl);
-		// if(other.velocity_y > 0)
 		if (E (G->other)->velocity.y > 0.0f)
 		{
-			// walkmove(90, 16 * frametime);
 			bi::walkmove (90.0f, 16.0f * G->frametime);
-			// else
-			// walkmove(270, 16 * frametime);
 		}
 		else
 		{
 			bi::walkmove (270.0f, 16.0f * G->frametime);
-			// delta = self.origin - self.oldorigin;
 		}
 	}
 	glm::vec3 delta = self->origin - self->oldorigin;
-	// setorigin(self.owner, self.owner.oldorigin + delta);
 	bi::setorigin (self->owner, E (self->owner)->oldorigin + delta);
-	// };
 }
 
 /*QUAKED func_pushable (0 .5 .8) ?
@@ -98,55 +77,30 @@ void func_pushable (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_pushable);
-	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
-	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.classname = "pushablewall";
 	self.set (&qfields::classname, qstr::pushablewall);
-	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, qk::SOLID_BSP);
-	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
-	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
-	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
-	// setsize(self, self.mins, self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
-	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
-	// new = spawn();
 	int new_ = bi::spawn ().ofs ();
-	// new.owner = self;
 	Ent (new_).set (&qfields::owner, self);
-	// new.mangle = self.mangle;
 	Ent (new_).set (&qfields::mangle, self->mangle);
-	// new.angles = self.angles;
 	Ent (new_).set (&qfields::angles, self->angles);
-	// new.classname = "pushablewallproxy";
 	Ent (new_).set (&qfields::classname, qstr::pushablewallproxy);
-	// new.solid = SOLID_BBOX;
 	Ent (new_).set (&qfields::solid, qk::SOLID_BBOX);
-	// new.movetype = MOVETYPE_STEP;
 	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// new.origin = (self.mins + self.maxs) * 0.5 + '0 0 1';
 	Ent (new_).set (&qfields::origin, ((self->mins + self->maxs) * 0.5f) + glm::vec3 (0.0f, 0.0f, 1.0f));
-	// newsize = (self.maxs - self.mins) * 0.5;
 	glm::vec3 newsize = (self->maxs - self->mins) * 0.5f;
-	// new.mins = '-1 -1 0' - newsize;
 	Ent (new_).set (&qfields::mins, glm::vec3 (-1.0f, -1.0f, 0.0f) - newsize);
-	// new.maxs = '1 1 -2' + newsize;
 	Ent (new_).set (&qfields::maxs, glm::vec3 (1.0f, 1.0f, -2.0f) + newsize);
-	// setsize(new, new.mins, new.maxs);
 	bi::setsize (Ent (new_), E (new_)->mins, E (new_)->maxs);
-	// setorigin(new, new.origin);
 	bi::setorigin (Ent (new_), E (new_)->origin);
-	// new.oldorigin = new.origin;
 	Ent (new_).set (&qfields::oldorigin, E (new_)->origin);
-	// new.touch = push_use;
 	Ent (new_).set (&qfields::touch, game::Fn (fnum::push_use));
-	// };
 }
 } // namespace qc
 

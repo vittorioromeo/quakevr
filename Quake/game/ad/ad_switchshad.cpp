@@ -59,22 +59,19 @@ void ad_switch_shadow_setuparray ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_switch_shadow_setuparray);
-	// ad_shad_str[0] = "a";  ad_shad_str[1] = "c"; // Missing B
+	// Missing B
 	G->ad_shad_str[0] = qstr::a.id ();
 	G->ad_shad_str[1] = qstr::c.id ();
-	// ad_shad_str[2] = "d";  ad_shad_str[3] = "e";
 	G->ad_shad_str[2] = qstr::d.id ();
 	G->ad_shad_str[3] = qstr::e.id ();
-	// ad_shad_str[4] = "f";  ad_shad_str[5] = "h"; // Missing G
+	// Missing G
 	G->ad_shad_str[4] = qstr::f.id ();
 	G->ad_shad_str[5] = qstr::h.id ();
-	// ad_shad_str[6] = "i";  ad_shad_str[7] = "j";
 	G->ad_shad_str[6] = qstr::i.id ();
 	G->ad_shad_str[7] = qstr::j.id ();
-	// ad_shad_str[8] = "k";  ad_shad_str[9] = "m"; // Missing L
+	// Missing L
 	G->ad_shad_str[8] = qstr::k.id ();
 	G->ad_shad_str[9] = qstr::m.id ();
-	// };
 }
 
 // ad/ad_switchshad.qc:45
@@ -82,14 +79,12 @@ void ad_switch_shadow_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_switch_shadow_on);
-	// if (self.ad_switchshadstyle < 1) return;
 	if (self->ad_switchshadstyle < 1.0f)
 	{
 		return;
 	}
 	// lightstyle(self.ad_switchshadstyle, ad_shad_str[ad_SWITCH_ARRAY_OFF]);
 	bi::lightstyle (self->ad_switchshadstyle, Str (G->ad_shad_str[0]));
-	// };
 }
 
 // ad/ad_switchshad.qc:54
@@ -97,14 +92,12 @@ void ad_switch_shadow_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_switch_shadow_off);
-	// if (self.ad_switchshadstyle < 1) return;
 	if (self->ad_switchshadstyle < 1.0f)
 	{
 		return;
 	}
 	// lightstyle(self.ad_switchshadstyle, ad_shad_str[ad_SWITCH_ARRAY_ON]);
 	bi::lightstyle (self->ad_switchshadstyle, Str (G->ad_shad_str[9]));
-	// };
 }
 
 // ad/ad_switchshad.qc:86
@@ -112,46 +105,29 @@ void ad_func_shadow_controller ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow_controller);
-	// self.think = ad_func_shadow_controller;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_func_shadow_controller));
-	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
-	// if (self.ad_estate != self.owner.ad_estate) {
 	if (E (G->self)->ad_estate != E (E (G->self)->owner)->ad_estate)
 	{
-		// self.ad_estate = self.owner.ad_estate;
 		game::self ().set (&qfields::ad_estate, E (E (G->self)->owner)->ad_estate);
 	}
-	// if (self.state != 0) {
 	if (E (G->self)->state != 0.0f)
 	{
-		// self.owner.count = self.owner.count + self.lip;
 		Ent (E (G->self)->owner).set (&qfields::count, E (E (G->self)->owner)->count + E (G->self)->lip);
-		// if (self.owner.count <= ad_SWITCH_ARRAY_OFF) {
 		if (E (E (G->self)->owner)->count <= qk::ad_SWITCH_ARRAY_OFF)
 		{
-			// self.owner.count = ad_SWITCH_ARRAY_OFF;
 			Ent (E (G->self)->owner).set (&qfields::count, qk::ad_SWITCH_ARRAY_OFF);
-			// self.state = 0;
 			game::self ().set (&qfields::state, 0.0f);
-			// else if (self.owner.count >= ad_SWITCH_ARRAY_ON) {
 		}
 		else if (E (E (G->self)->owner)->count >= qk::ad_SWITCH_ARRAY_ON)
 		{
-			// self.owner.count = ad_SWITCH_ARRAY_ON;
 			Ent (E (G->self)->owner).set (&qfields::count, qk::ad_SWITCH_ARRAY_ON);
-			// self.state = 0;
 			game::self ().set (&qfields::state, 0.0f);
 		}
-		// ad_tself = self;
-		// self = self.owner;
 		const SelfScope selfScope (E (G->self)->owner);
-		// lightstyle(self.ad_switchshadstyle, ad_shad_str[self.count]);
 		int t90 = game::at (G->ad_shad_str, E (G->self)->count);
 		bi::lightstyle (E (G->self)->ad_switchshadstyle, Str (t90));
-		// self = ad_tself;
 	}
-	// };
 }
 
 // ad/ad_switchshad.qc:120
@@ -159,27 +135,16 @@ void ad_func_shadow_setup_controller (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow_setup_controller);
-	// self.ad_switchfader = spawn();
 	self.set (&qfields::ad_switchfader, bi::spawn ());
-	// self.ad_switchfader.ad_classtype = ad_CT_CONTROL;
 	self->ad_switchfader.set (&qfields::ad_classtype, qk::ad_CT_CONTROL);
-	// self.ad_switchfader.owner = self;
 	self->ad_switchfader.set (&qfields::owner, self);
-	// self.ad_switchfader.movetype = ad_MOVETYPE_NONE;
 	self->ad_switchfader.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.ad_switchfader.solid = ad_SOLID_NOT;
 	self->ad_switchfader.set (&qfields::solid, qk::SOLID_NOT);
-	// setorigin(self.ad_switchfader, self.oldorigin);
 	bi::setorigin (self->ad_switchfader, self->oldorigin);
-	// setsize (self.ad_switchfader, ad_VEC_ORIGIN, ad_VEC_ORIGIN);
 	bi::setsize (self->ad_switchfader, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-	// self.ad_switchfader.state = 0;
 	self->ad_switchfader.set (&qfields::state, 0.0f);
-	// self.ad_switchfader.think = ad_func_shadow_controller;
 	self->ad_switchfader.set (&qfields::think, game::Fn (fnum::ad_func_shadow_controller));
-	// self.ad_switchfader.nextthink = time + 0.1;
 	self->ad_switchfader.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // ad/ad_switchshad.qc:138
@@ -187,16 +152,12 @@ void ad_func_shadow_on (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow_on);
-	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_ENT_STARTOFF);
 	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_ENT_STARTOFF));
-	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
-	// if (self.speed == ad_FALSE) ad_switch_shadow_on();
 	if (self->speed == 0.0f)
 	{
 		qc::ad_switch_shadow_on (self);
 	}
-	// };
 }
 
 // ad/ad_switchshad.qc:150
@@ -204,14 +165,11 @@ void ad_func_shadow_off (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow_off);
-	// self.ad_estate = ad_ESTATE_OFF;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_OFF);
-	// if (self.speed == ad_FALSE) ad_switch_shadow_off();
 	if (self->speed == 0.0f)
 	{
 		qc::ad_switch_shadow_off (self);
 	}
-	// };
 }
 
 // ad/ad_switchshad.qc:159
@@ -219,77 +177,52 @@ void ad_func_shadow ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_shadow);
-	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
+	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
 		return;
 	}
-	// self.ad_classtype = ad_CT_FUNCSHADOW;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_FUNCSHADOW);
-	// self.ad_bsporigin = ad_TRUE;
 	game::self ().set (&qfields::ad_bsporigin, 1.0f);
-	// self.angles = '0 0 0';
 	game::self ().set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.mdl = self.model;
 	game::self ().set (&qfields::mdl, E (G->self)->model);
-	// setmodel (self, self.mdl);
 	bi::setmodel (G->self, E (G->self)->mdl);
-	// self.oldorigin = ad_bmodel_origin(self);
 	QSETV (OFS_RETURN, qc::ad_bmodel_origin (G->self));
 	QSETV3 (G->self, fld::oldorigin, 459410, QV (OFS_RETURN));
-	// if (self.ad_switchshadstyle == 0) {
 	if (E (G->self)->ad_switchshadstyle == 0.0f)
 	{
-		// dprint("\b[FUNC_SHADOW]\b Missing _switchableshadow entity key!!!\n");
 		bi::dprint (qstr::missing_switchableshadow_entity_key_nl);
-		// ad_spawn_marker(self.oldorigin, ad_SPNMARK_YELLOW);
 		qc::ad_spawn_marker (E (G->self)->oldorigin, qk::ad_SPNMARK_YELLOW);
-		// setmodel (self, "");
 		bi::setmodel (G->self, qstr::empty);
-		// return;
 		return;
 	}
-	// self.movetype = ad_MOVETYPE_NONE;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.solid = ad_SOLID_NOT;
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	// setmodel (self, "");
 	bi::setmodel (G->self, qstr::empty);
-	// if (self.spawnflags & ad_FUNC_SHADOW_FADING) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_FUNC_SHADOW_FADING) != 0.0f)
 	{
-		// if (self.speed <= 0) self.speed = 1;
 		if (E (G->self)->speed <= 0.0f)
 		{
 			game::self ().set (&qfields::speed, 1.0f);
 		}
-		// ad_func_shadow_setup_controller();
 		qc::ad_func_shadow_setup_controller (game::self ());
-		// else self.speed = 0;
 	}
 	else
 	{
 		game::self ().set (&qfields::speed, 0.0f);
-		// if (self.targetname != "") self.use = ad_entity_state_use;
 	}
 	if (QI (QCPP_SNE (E (G->self)->targetname, qstr::empty)))
 	{
 		game::self ().set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
-	// self.ad_estate_on = ad_func_shadow_on;
 	game::self ().set (&qfields::ad_estate_on, game::Fn (fnum::ad_func_shadow_on));
-	// self.ad_estate_off = ad_func_shadow_off;
 	game::self ().set (&qfields::ad_estate_off, game::Fn (fnum::ad_func_shadow_off));
-	// if (self.spawnflags & ad_ENT_STARTOFF) self.ad_estate_off();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		QCALLD (E (G->self)->ad_estate_off);
-		// };
 		return;
 	}
-	// else self.ad_estate_on();
 	QCALLD (E (G->self)->ad_estate_on);
-	// };
 }
 } // namespace qc
 

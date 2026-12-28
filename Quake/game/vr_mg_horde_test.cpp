@@ -141,7 +141,6 @@ void MGH_Report ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_Report);
-	// entity p=VR_Player();
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	// dprint(sprintf("mghordetest: map %s active %g wave %g waiting %g live %g\n",mapname,MGH_Active(),MGH_horde_ent.wave,MGH_horde_ent.wait,MGH_HordeGetMonstersAlive
 	float t0 = qc::MGH_Active ();
@@ -193,7 +192,6 @@ void MGH_Report ()
 	                         E (E (p)->holsterweaponinst3)->wi_uid,
 	                         E (E (p)->holsterweaponinst4)->wi_uid,
 	                         E (E (p)->holsterweaponinst5)->wi_uid));
-	// };
 }
 
 // vr_mg_horde_test.qc:13
@@ -202,30 +200,22 @@ void MGH_Unit ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_Unit);
 	float t1;
-	// entity caller=self, p=VR_Player(), manager=MGH_horde_ent;
 	int caller = G->self.ofs ();
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
 	int manager = G->MGH_horde_ent.ofs ();
-	// VR_Test_Begin("mghordetest");
 	qc::VR_Test_Begin (qstr::mghordetest);
-	// manager.nextthink=0; manager.think=SUB_Null;
 	Ent (manager).set (&qfields::nextthink, 0.0f);
 	Ent (manager).set (&qfields::think, game::Fn (fnum::SUB_Null));
-	// vector pos=p.origin; float savedflags=serverflags;
 	glm::vec3 pos = E (p)->origin;
 	float savedflags = G->serverflags;
-	// entity point=spawn(); self=point; point.classname="info_monster_start"; setorigin(point,p.origin); info_monster_start();
 	int point = bi::spawn ().ofs ();
 	G->self = Ent (point);
 	Ent (point).set (&qfields::classname, qstr::info_monster_start);
 	bi::setorigin (Ent (point), E (p)->origin);
 	qc::info_monster_start (game::self ());
-	// VR_Test_Check(MGH_CheckBlockedSpawn(point),"living player blocks overlapping normal spawn");
 	qc::VR_Test_Check (qc::MGH_CheckBlockedSpawn (Ent (point)), qstr::living_player_blocks_overlapping_normal);
-	// setorigin(point,p.origin+'0 0 1024'); VR_Test_Check(!MGH_CheckBlockedSpawn(point),"vertical separation permits spawn");
 	bi::setorigin (Ent (point), E (p)->origin + glm::vec3 (0.0f, 0.0f, 1024.0f));
 	qc::VR_Test_Check (float (!qc::MGH_CheckBlockedSpawn (Ent (point))), qstr::vertical_separation_permits_spawn);
-	// point.spawnflags=2; setorigin(point,p.origin); VR_Test_Check(!MGH_CheckBlockedSpawn(point),"authored bypass permits occupied spawn");
 	Ent (point).set (&qfields::spawnflags, 2.0f);
 	bi::setorigin (Ent (point), E (p)->origin);
 	qc::VR_Test_Check (float (!qc::MGH_CheckBlockedSpawn (Ent (point))), qstr::authored_bypass_permits_occupied_spawn);
@@ -236,75 +226,58 @@ void MGH_Unit ()
 	qc::MGH_monster_start_use (game::self ());
 	qc::VR_Test_Check (float (!(float)((int)E (point)->spawnflags & (int)1.0f)), qstr::target_toggles_spawn_enabled);
 	bi::remove (Ent (point));
-	// float before=total_monsters;
 	float before = G->total_monsters;
-	// self=manager; entity m=MGH_SpawnMonster("wizard",p.origin+'256 0 160','0 0 0'); self=m; MGH_MonsterStart();
 	G->self = Ent (manager);
 	int m = qc::MGH_SpawnMonster (qstr::wizard, E (p)->origin + glm::vec3 (256.0f, 0.0f, 160.0f), glm::vec3 (0.0f, 0.0f, 0.0f))
 	            .ofs ();
 	G->self = Ent (m);
 	qc::MGH_MonsterStart ();
-	// VR_Test_Check(m.classname=="monster_wizard" && (m.flags & FL_FLY) && m.max_health==80,"flying squad uses native VR scrag constructor");
 	qc::VR_Test_Check (float (QCPP_SEQ (E (m)->classname, qstr::monster_wizard) &&
 	                          (float)((int)E (m)->flags & (int)qk::FL_FLY) && (E (m)->max_health == 80.0f)),
 	                   qstr::flying_squad_uses_native_vr_scrag);
-	// VR_Test_Check(m.enemy==p && m.think==FoundTarget,"spawned scrag targets living player"); remove(m);
 	qc::VR_Test_Check (float ((E (m)->enemy.ofs () == p) && (E (m)->think == game::Fn (fnum::FoundTarget))),
 	                   qstr::spawned_scrag_targets_living_player);
 	bi::remove (Ent (m));
-	// self=manager; m=MGH_SpawnMonster("shambler",p.origin+'256 0 0','0 0 0'); self=m; MGH_MonsterStart();
 	G->self = Ent (manager);
 	m = qc::MGH_SpawnMonster (qstr::shambler, E (p)->origin + glm::vec3 (256.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f))
 	        .ofs ();
 	G->self = Ent (m);
 	qc::MGH_MonsterStart ();
-	// VR_Test_Check(m.classname=="monster_shambler" && m.max_health==600 && m.th_die==sham_die,"boss uses native VR shambler constructor"); remove(m);
 	qc::VR_Test_Check (float (QCPP_SEQ (E (m)->classname, qstr::monster_shambler) && (E (m)->max_health == 600.0f) &&
 	                          (E (m)->th_die == game::Fn (fnum::sham_die))),
 	                   qstr::boss_uses_native_vr_shambler_constructor);
 	bi::remove (Ent (m));
-	// self=manager; m=MGH_SpawnMonster("enforcer",p.origin+'256 0 0','0 0 0'); self=m; MGH_MonsterStart();
 	G->self = Ent (manager);
 	m = qc::MGH_SpawnMonster (qstr::enforcer, E (p)->origin + glm::vec3 (256.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f))
 	        .ofs ();
 	G->self = Ent (m);
 	qc::MGH_MonsterStart ();
-	// VR_Test_Check(m.classname=="monster_enforcer" && m.max_health==80 && m.th_missile==enf_atk1,"ranged squad uses native VR enforcer constructor"); remove(m);
 	qc::VR_Test_Check (float (QCPP_SEQ (E (m)->classname, qstr::monster_enforcer) && (E (m)->max_health == 80.0f) &&
 	                          (E (m)->th_missile == game::Fn (fnum::enf_atk1))),
 	                   qstr::ranged_squad_uses_native_vr_enforcer);
 	bi::remove (Ent (m));
-	// VR_Test_Check(total_monsters==before+3,"native spawns count once each");
 	qc::VR_Test_Check (float (G->total_monsters == (before + 3.0f)), qstr::native_spawns_count_once_each);
-	// MGH_keys_silver=0; MGH_keys_gold=0;
 	G->MGH_keys_silver = 0.0f;
 	G->MGH_keys_gold = 0.0f;
-	// MGH_horde_key_give(IT_KEY1); MGH_horde_key_give(IT_KEY1);
 	qc::MGH_horde_key_give (qk::IT_KEY1);
 	qc::MGH_horde_key_give (qk::IT_KEY1);
-	// VR_Test_Check(MGH_keys_silver==2 && VR_ItemUtil_EntHasItem(p,IID_KEY1),"two shared silver currency pickups");
 	qc::VR_Test_Check (float ((G->MGH_keys_silver == 2.0f) && qc::VR_ItemUtil_EntHasItem (Ent (p), qk::IID_KEY1)),
 	                   qstr::two_shared_silver_currency_pickups);
-	// MGH_horde_key_spend(IT_KEY1); VR_Test_Check(MGH_keys_silver==1 && VR_ItemUtil_EntHasItem(p,IID_KEY1),"spending retains last available key bit");
 	qc::MGH_horde_key_spend (qk::IT_KEY1);
 	qc::VR_Test_Check (float ((G->MGH_keys_silver == 1.0f) && qc::VR_ItemUtil_EntHasItem (Ent (p), qk::IID_KEY1)),
 	                   qstr::spending_retains_last_available_key_bit);
-	// MGH_horde_key_spend(IT_KEY1); MGH_horde_key_spend(IT_KEY1);
 	qc::MGH_horde_key_spend (qk::IT_KEY1);
 	qc::MGH_horde_key_spend (qk::IT_KEY1);
-	// VR_Test_Check(MGH_keys_silver==0 && !VR_ItemUtil_EntHasItem(p,IID_KEY1),"last key clears shared bit without underflow");
 	int t0 = QI (G->MGH_keys_silver == 0.0f);
 	if (t0)
 	{
 		t1 = !qc::VR_ItemUtil_EntHasItem (Ent (p), qk::IID_KEY1);
 	}
 	qc::VR_Test_Check (float (QF (t0) && t1), qstr::last_key_clears_shared_bit_without);
-	// entity sp=spawn(); self=sp; setorigin(sp,p.origin+'64 0 0'); MGH_SpawnAmmo();
 	int sp = bi::spawn ().ofs ();
 	G->self = Ent (sp);
 	bi::setorigin (Ent (sp), E (p)->origin + glm::vec3 (64.0f, 0.0f, 0.0f));
 	qc::MGH_SpawnAmmo ();
-	// entity item=nextent(world); while(item && item.MGH_pickup_spawn!=sp) item=nextent(item);
 	int item = bi::nextent (G->world).ofs ();
 	while (frame.turn ())
 	{
@@ -317,25 +290,21 @@ void MGH_Unit ()
 			break;
 		item = bi::nextent (Ent (item)).ofs ();
 	}
-	// float w=p.weapon,w2=p.weapon2,id=p.weaponinst.wi_uid,id2=p.weaponinst2.wi_uid;
 	float w = E (p)->weapon;
 	float w2 = E (p)->weapon2;
 	float id = E (E (p)->weaponinst)->wi_uid;
 	float id2 = E (E (p)->weaponinst2)->wi_uid;
-	// p.ammo_shells=p.ammo_nails=p.ammo_rockets=p.ammo_cells=0;
 	Ent (p).set (&qfields::ammo_cells, 0.0f);
 	Ent (p).set (&qfields::ammo_rockets, 0.0f);
 	Ent (p).set (&qfields::ammo_nails, 0.0f);
 	t0 = QCPP_ADDRESS (p, fld::ammo_shells, 347057);
 	QCPP_STOREP (t0, I (616));
-	// VR_Test_Check(item && item.carry_use==MGH_horde_ammo_touch && (item.flags & FL_FORCEGRABBABLE),"spawned ammunition has physical VR box interface");
 	if (item)
 	{
 		t0 = QI (E (item)->carry_use == game::Fn (fnum::MGH_horde_ammo_touch));
 	}
 	qc::VR_Test_Check (float (QF (item) && QF (t0) && (float)((int)E (item)->flags & (int)qk::FL_FORCEGRABBABLE)),
 	                   qstr::spawned_ammunition_has_physical_vr_box);
-	// self=item; other=p; item.carry_use();
 	G->self = Ent (item);
 	G->other = Ent (p);
 	QCALLD (E (item)->carry_use);
@@ -351,14 +320,11 @@ void MGH_Unit ()
 	}
 	qc::VR_Test_Check (float (QF (t0) && t1), qstr::shared_ammo_preserves_both_hand_weapons);
 	bi::remove (Ent (sp));
-	// entity rewardspawn=spawn(); setorigin(rewardspawn,p.origin+'64 64 0');
 	int rewardspawn = bi::spawn ().ofs ();
 	bi::setorigin (Ent (rewardspawn), E (p)->origin + glm::vec3 (64.0f, 64.0f, 0.0f));
-	// self=rewardspawn; MGH_SpawnItem(); entity reward=nextent(world);
 	G->self = Ent (rewardspawn);
 	qc::MGH_SpawnItem ();
 	int reward = bi::nextent (G->world).ofs ();
-	// while(reward && reward.MGH_pickup_spawn!=rewardspawn) reward=nextent(reward);
 	while (frame.turn ())
 	{
 		if (reward)
@@ -378,12 +344,10 @@ void MGH_Unit ()
 		         (E (reward)->handtouch == game::Fn (fnum::MGH_horde_armor_touch)));
 	}
 	qc::VR_Test_Check (float (QF (reward) && QF (t0)), qstr::wave_reward_exposes_physical_health_or);
-	// p.health=10; p.armorvalue=0; self=reward; other=p;
 	Ent (p).set (&qfields::health, 10.0f);
 	Ent (p).set (&qfields::armorvalue, 0.0f);
 	G->self = Ent (reward);
 	G->other = Ent (p);
-	// if(reward.carry_use) reward.carry_use(); else reward.handtouch();
 	if (E (reward)->carry_use)
 	{
 		QCALLD (E (reward)->carry_use);
@@ -391,7 +355,6 @@ void MGH_Unit ()
 	else
 	{
 		QCALLD (E (reward)->handtouch);
-		// VR_Test_Check(!rewardspawn.wait && (p.health>10 || p.armorvalue==100),"wave reward heals or grants source armor and frees spawn"); remove(rewardspawn);
 	}
 	t0 = QI (!E (rewardspawn)->wait);
 	if (t0)
@@ -400,11 +363,9 @@ void MGH_Unit ()
 	}
 	qc::VR_Test_Check (float (QF (t0) && t1), qstr::wave_reward_heals_or_grants_source);
 	bi::remove (Ent (rewardspawn));
-	// self=manager; MGH_powerup_chance=1; MGH_horde_spawn_powerup();
 	G->self = Ent (manager);
 	G->MGH_powerup_chance = 1.0f;
 	qc::MGH_horde_spawn_powerup ();
-	// entity power=nextent(world); while(power && !power.MGH_powerup_expire) power=nextent(power);
 	int power = bi::nextent (G->world).ofs ();
 	while (frame.turn ())
 	{
@@ -424,51 +385,37 @@ void MGH_Unit ()
 	}
 	qc::VR_Test_Check (float (QF (power) && QF (t0) && (E (power)->carry_use == game::Fn (fnum::MGH_powerup_touch))),
 	                   qstr::chance_drop_exposes_native_physical);
-	// self=power; other=p; MGH_powerup_touch();
 	G->self = Ent (power);
 	G->other = Ent (p);
 	qc::MGH_powerup_touch ();
-	// VR_Test_Check(p.super_damage_finished==time+30 || p.invincible_finished==time+30,"actual powerup grants source thirty-second effect");
 	qc::VR_Test_Check (float ((E (p)->super_damage_finished == (G->time + 30.0f)) ||
 	                          (E (p)->invincible_finished == (G->time + 30.0f))),
 	                   qstr::actual_powerup_grants_source_thirty);
-	// entity runetest=spawn(); self=runetest; runetest.spawnflags=2;
 	int runetest = bi::spawn ().ofs ();
 	G->self = Ent (runetest);
 	Ent (runetest).set (&qfields::spawnflags, 2.0f);
-	// serverflags=savedflags-(savedflags & 2); p.MGH_hunger_time=0;
 	G->serverflags = savedflags - (float)((int)savedflags & (int)2.0f);
 	Ent (p).set (&qfields::MGH_hunger_time, 0.0f);
-	// MGH_RuneHunger(); VR_Test_Check(p.MGH_hunger_time==time+10,"first Hunger rune sets timer before server rune bit is recorded"); remove(runetest);
 	qc::MGH_RuneHunger (game::self ());
 	qc::VR_Test_Check (float (E (p)->MGH_hunger_time == (G->time + 10.0f)), qstr::first_hunger_rune_sets_timer_before);
 	bi::remove (Ent (runetest));
-	// serverflags=serverflags|2; p.health=40; other=p;
 	G->serverflags = (float)((int)G->serverflags | (int)2.0f);
 	Ent (p).set (&qfields::health, 40.0f);
 	G->other = Ent (p);
-	// MGH_ResetHunger(p); VR_Test_Check(p.MGH_hunger_time==time+10,"Hunger rune schedules source ten-second timer");
 	qc::MGH_ResetHunger (Ent (p));
 	qc::VR_Test_Check (float (E (p)->MGH_hunger_time == (G->time + 10.0f)), qstr::hunger_rune_schedules_source_ten_second);
-	// p.MGH_hunger_time=0; T_Heal(p,5,0);
 	Ent (p).set (&qfields::MGH_hunger_time, 0.0f);
 	qc::T_Heal (Ent (p), 5.0f, 0.0f);
-	// VR_Test_Check(p.MGH_hunger_time==time+10 && p.health==45,"successful healing resets Hunger timer");
 	qc::VR_Test_Check (float ((E (p)->MGH_hunger_time == (G->time + 10.0f)) && (E (p)->health == 45.0f)),
 	                   qstr::successful_healing_resets_hunger_timer);
-	// p.health=p.max_health; p.MGH_hunger_time=123; T_Heal(p,5,0);
 	Ent (p).set (&qfields::health, E (p)->max_health);
 	Ent (p).set (&qfields::MGH_hunger_time, 123.0f);
 	qc::T_Heal (Ent (p), 5.0f, 0.0f);
-	// VR_Test_Check(p.MGH_hunger_time==123,"rejected healing does not reset Hunger timer");
 	qc::VR_Test_Check (float (E (p)->MGH_hunger_time == 123.0f), qstr::rejected_healing_does_not_reset_hunger);
-	// serverflags=savedflags; setorigin(p,pos); self=caller;
 	G->serverflags = savedflags;
 	bi::setorigin (Ent (p), pos);
 	G->self = Ent (caller);
-	// VR_Test_Verdict();
 	qc::VR_Test_Verdict ();
-	// };
 }
 
 // vr_mg_horde_test.qc:76
@@ -498,10 +445,8 @@ void MGH_KillWave ()
 		}
 		e = next;
 	}
-	// dprint(sprintf("mghordetest: actual killed %g wave %g live %g\n",count,MGH_horde_ent.wave,MGH_HordeGetMonstersAlive()));
 	float t90 = qc::MGH_HordeGetMonstersAlive ();
 	bi::dprint (bi::sprintf (qstr::mghordetest_actual_killed_g_wave_g, count, E (G->MGH_horde_ent)->wave, t90));
-	// };
 }
 
 // vr_mg_horde_test.qc:85
@@ -509,16 +454,13 @@ void MGH_TestMonitor ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MGH_TestMonitor);
-	// entity manager=MGH_horde_ent; if(!manager) return;
 	int manager = G->MGH_horde_ent.ofs ();
 	if (!manager)
 	{
 		return;
 	}
-	// if(manager.wave!=MGH_test_wave) {
 	if (E (manager)->wave != G->MGH_test_wave)
 	{
-		// MGH_test_wave=manager.wave;
 		G->MGH_test_wave = E (manager)->wave;
 		// dprint(sprintf("mghordewave: wave %g skill %g players %g army %g squads %g/%g/%g\n",manager.wave,skill,MGH_HordeGetPlayersAlive(),manager.army,manager.fodder,ma
 		float t90 = qc::MGH_HordeGetPlayersAlive ();
@@ -531,9 +473,7 @@ void MGH_TestMonitor ()
 		                         E (manager)->elites,
 		                         E (manager)->bosses));
 	}
-	// string cat="other";
 	int cat = qstr::other.id ();
-	// if(manager.fodder<MGH_test_fodder) cat="fodder"; else if(manager.elites<MGH_test_elites) cat="elite"; else if(manager.bosses<MGH_test_bosses) cat="boss";
 	if (E (manager)->fodder < G->MGH_test_fodder)
 	{
 		cat = qstr::fodder.id ();
@@ -549,21 +489,16 @@ void MGH_TestMonitor ()
 	// float fresh=FALSE; entity e=find(world,MGH_category,MGH_CATEGORY_MONSTER);
 	float fresh = 0.0f;
 	int e = bi::find (G->world, fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
-	// while(e) {
 	while (frame.turn () && e)
 	{
-		// if(!e.MGH_test_seen) {
 		if (!QI (E (e)->MGH_test_seen))
 		{
-			// if(!fresh) { fresh=TRUE; MGH_test_squad++; }
 			if (!QI (fresh))
 			{
 				fresh = 1.0f;
 				G->MGH_test_squad = G->MGH_test_squad + 1.0f;
 			}
-			// e.MGH_test_seen=TRUE;
 			Ent (e).set (&qfields::MGH_test_seen, 1.0f);
-			// dprint(sprintf("mghordesquad: wave %g squad %g cat %s army %g class %s\n",manager.wave,MGH_test_squad,cat,manager.army,e.classname));
 			bi::dprint (bi::sprintf (qstr::mghordesquad_wave_g_squad_g_cat,
 			                         E (manager)->wave,
 			                         G->MGH_test_squad,
@@ -574,12 +509,9 @@ void MGH_TestMonitor ()
 		// e=find(e,MGH_category,MGH_CATEGORY_MONSTER);
 		e = bi::find (Ent (e), fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
 	}
-	// }
-	// MGH_test_fodder=manager.fodder; MGH_test_elites=manager.elites; MGH_test_bosses=manager.bosses;
 	G->MGH_test_fodder = E (manager)->fodder;
 	G->MGH_test_elites = E (manager)->elites;
 	G->MGH_test_bosses = E (manager)->bosses;
-	// };
 }
 
 // vr_mg_horde_test.qc:104
@@ -593,27 +525,22 @@ void MGH_TestFrame ()
 	int t2 = I (86275); // (read before written on a path: the VM's slot)
 	int caller, prevother, prevact, key, p, p_77505, p_77512, button, p_77519, exit, p_77521, m, p_77523, seen, pl,
 	    victim, p_77527, door, p_77533;
-	// if(MGH_test_monitor) MGH_TestMonitor();
 	if (G->MGH_test_monitor != 0.0f)
 	{
 		qc::MGH_TestMonitor ();
 	}
-	// float request=cvar_hget(cvarh_vr_mg_horde_test); if(!request) return; cvar_set("vr_mg_horde_test","0");
 	request = qbi::cvar_hget (G->cvarh_vr_mg_horde_test);
 	if (!QI (request))
 	{
 		return;
 	}
 	bi::cvar_set (qstr::vr_mg_horde_test, qstr::n0);
-	// entity caller=self,prevother=other,prevact=activator;
 	caller = G->self.ofs ();
 	prevother = G->other.ofs ();
 	prevact = G->activator.ofs ();
-	// if(request==2) MGH_Report();
 	if (request == 2.0f)
 	{
 		qc::MGH_Report ();
-		// else if(!MGH_Active()) dprint("mghordetest: owned Machine Horde arena required\n");
 	}
 	else
 	{
@@ -621,17 +548,14 @@ void MGH_TestFrame ()
 		if (!QI (t0))
 		{
 			bi::dprint (qstr::mghordetest_owned_machine_horde_arena);
-			// else if(request==1) MGH_Unit();
 		}
 		else if (request == 1.0f)
 		{
 			qc::MGH_Unit ();
-			// else if(request==3) MGH_KillWave();
 		}
 		else if (request == 3.0f)
 		{
 			qc::MGH_KillWave ();
-			// else if(request==4) { self=MGH_horde_ent; self.wave=2; self.wait=1; self.fodder=self.elites=self.bosses=0; MGH_Countdown(); }
 		}
 		else if (request == 4.0f)
 		{
@@ -642,7 +566,6 @@ void MGH_TestFrame ()
 			game::self ().set (&qfields::elites, 0.0f);
 			game::self ().set (&qfields::fodder, 0.0f);
 			qc::MGH_Countdown ();
-			// else if(request==5) {
 		}
 		else if (request == 5.0f)
 		{
@@ -668,46 +591,36 @@ void MGH_TestFrame ()
 				}
 				key = bi::nextent (Ent (key)).ofs ();
 			}
-			// dprint(sprintf("mghordetest: key collected %g silver %g gold %g\n",!!key,MGH_keys_silver,MGH_keys_gold));
 			bi::dprint (bi::sprintf (qstr::mghordetest_key_collected_g_silver_g,
 			                         float (!QCPP_ENOT (key)),
 			                         G->MGH_keys_silver,
 			                         G->MGH_keys_gold));
-			// } else if(request==6) {
 		}
 		else if (request == 6.0f)
 		{
-			// entity p=VR_Player(); self=p; float mainid=p.weaponinst.wi_uid,offid=p.weaponinst2.wi_uid,clip=p.weaponinst.wi_clip,offclip=p.weaponinst2.wi_clip;
 			p_77505 = bi::find (G->world, fld::classname, qstr::player).ofs ();
 			G->self = Ent (p_77505);
 			mainid = E (E (p_77505)->weaponinst)->wi_uid;
 			offid = E (E (p_77505)->weaponinst2)->wi_uid;
 			clip = E (E (p_77505)->weaponinst)->wi_clip;
 			offclip = E (E (p_77505)->weaponinst2)->wi_clip;
-			// float h0=p.holsterweaponinst0.wi_uid,h5=p.holsterweaponinst5.wi_uid;
 			h0 = E (E (p_77505)->holsterweaponinst0)->wi_uid;
 			h5 = E (E (p_77505)->holsterweaponinst5)->wi_uid;
-			// p.health=0; PlayerDie();
 			Ent (p_77505).set (&qfields::health, 0.0f);
 			qc::PlayerDie ();
-			// self=MGH_horde_ent;
 			G->self = G->MGH_horde_ent;
-			// if(MGH_HordeGetMonstersAlive()==0) { self.wave=1; self.wait=0; MGH_Wavecheck(); }
 			t0 = qc::MGH_HordeGetMonstersAlive () == 0.0f;
 			if (QI (t0))
 			{
 				game::self ().set (&qfields::wave, 1.0f);
 				game::self ().set (&qfields::wait, 0.0f);
 				qc::MGH_Wavecheck ();
-				// else MGH_RespawnAllPlayers();
 			}
 			else
 			{
 				qc::MGH_RespawnAllPlayers ();
-				// self=p;
 			}
 			G->self = Ent (p_77505);
-			// VR_Test_Check(p.health==p.max_health && p.deadflag==DEAD_NO,"native Horde revival restores live player");
 			t1 = QI (E (p_77505)->max_health);
 			t0 = E (p_77505)->health == QF (t1);
 			if (QI (t0))
@@ -732,7 +645,6 @@ void MGH_TestFrame ()
 				t1 = QI (E (E (p_77505)->weaponinst2)->wi_clip == offclip);
 			}
 			qc::VR_Test_Check (float (t0 && QF (t1)), qstr::revival_preserves_hand_instance_ids_and);
-			// VR_Test_Check(p.holsterweaponinst0.wi_uid==h0 && p.holsterweaponinst5.wi_uid==h5,"revival preserves independent holster instance IDs"); MGH_Report();
 			t0 = E (E (p_77505)->holsterweaponinst0)->wi_uid == h0;
 			if (QI (t0))
 			{
@@ -740,17 +652,14 @@ void MGH_TestFrame ()
 			}
 			qc::VR_Test_Check (float (t0 && QF (t1)), qstr::revival_preserves_independent_holster);
 			qc::MGH_Report ();
-			// } else if(request==8) {
 		}
 		else
 		{
 			t0 = request == 8.0f;
 			if (QI (t0))
 			{
-				// entity p=VR_Player(), button=find(world,classname,"func_button");
 				p_77512 = bi::find (G->world, fld::classname, qstr::player).ofs ();
 				button = bi::find (G->world, fld::classname, qstr::func_button).ofs ();
-				// while(button && !button.items) button=find(button,classname,"func_button");
 				for (;;)
 				{
 					frame.loop ();
@@ -763,10 +672,8 @@ void MGH_TestFrame ()
 						break;
 					button = bi::find (Ent (button), fld::classname, qstr::func_button).ofs ();
 				}
-				// if(button) {
 				if (button)
 				{
-					// float keybit=button.items, expected=keybit==IT_KEY1 ? MGH_keys_silver : MGH_keys_gold;
 					keybit = E (button)->items;
 					if (keybit == qk::IT_KEY1)
 					{
@@ -777,14 +684,11 @@ void MGH_TestFrame ()
 						ternary = G->MGH_keys_gold;
 					}
 					expected = ternary;
-					// MGH_horde_key_give(keybit); self=button; activator=other=p;
 					qc::MGH_horde_key_give (keybit);
 					G->self = Ent (button);
 					G->other = Ent (p_77512);
 					G->activator = Ent (p_77512);
-					// button_touch();
 					qc::button_touch ();
-					// VR_Test_Check((keybit==IT_KEY1 ? MGH_keys_silver : MGH_keys_gold)==expected,"actual keyed physical button spends shared currency once");
 					if (keybit == qk::IT_KEY1)
 					{
 						ternary_77517 = G->MGH_keys_silver;
@@ -794,9 +698,7 @@ void MGH_TestFrame ()
 						ternary_77517 = G->MGH_keys_gold;
 					}
 					qc::VR_Test_Check (float (ternary_77517 == expected), qstr::actual_keyed_physical_button_spends);
-					// button_touch();
 					qc::button_touch ();
-					// VR_Test_Check((keybit==IT_KEY1 ? MGH_keys_silver : MGH_keys_gold)==expected,"held button contact does not spend again");
 					if (keybit == qk::IT_KEY1)
 					{
 						ternary_77518 = G->MGH_keys_silver;
@@ -806,20 +708,16 @@ void MGH_TestFrame ()
 						ternary_77518 = G->MGH_keys_gold;
 					}
 					qc::VR_Test_Check (float (ternary_77518 == expected), qstr::held_button_contact_does_not_spend);
-					// } else dprint("mghordetest: no authored keyed button in this arena\n");
 				}
 				else
 				{
 					bi::dprint (qstr::mghordetest_no_authored_keyed_button_in);
-					// } else if(request==11) {
 				}
 			}
 			else if (request == 11.0f)
 			{
-				// entity p=VR_Player(),exit=find(world,classname,"trigger_changelevel");
 				p_77519 = bi::find (G->world, fld::classname, qstr::player).ofs ();
 				exit = bi::find (G->world, fld::classname, qstr::trigger_changelevel).ofs ();
-				// if(exit) { self=exit; other=activator=p; changelevel_touch(); dprint(sprintf("mghordetest: actual authored arena exit next %s\n",nextmap)); }
 				if (exit)
 				{
 					G->self = Ent (exit);
@@ -828,24 +726,20 @@ void MGH_TestFrame ()
 					qc::changelevel_touch ();
 					bi::dprint (bi::sprintf (qstr::mghordetest_actual_authored_arena_exit, G->nextmap));
 				}
-				// } else if(request==12) {
 			}
 			else if (request == 12.0f)
 			{
-				// if(intermission_running) { ExitIntermission(); localcmd("exec mghorde_after.cfg\n"); }
 				if (G->intermission_running != 0.0f)
 				{
 					qc::ExitIntermission ();
 					bi::localcmd (qstr::exec_mghorde_after_cfg_nl);
 				}
-				// } else if(request==10) {
 			}
 			else
 			{
 				t0 = request == 10.0f;
 				if (QI (t0))
 				{
-					// entity p=VR_Player(),m=nextent(world); while(m && !m.MG_deferred) m=nextent(m);
 					p_77521 = bi::find (G->world, fld::classname, qstr::player).ofs ();
 					m = bi::nextent (G->world).ofs ();
 					for (;;)
@@ -860,10 +754,8 @@ void MGH_TestFrame ()
 							break;
 						m = bi::nextent (Ent (m)).ofs ();
 					}
-					// if(m) {
 					if (m)
 					{
-						// self=m; activator=p; MG_MonsterActivate(); MG_MonsterRunStart();
 						G->self = Ent (m);
 						G->activator = Ent (p_77521);
 						qc::MG_MonsterActivate (game::self ());
@@ -875,26 +767,21 @@ void MGH_TestFrame ()
 							t1 = QI (E (m)->health > 0.0f);
 						}
 						qc::VR_Test_Check (float (t0 && QF (t1)), qstr::authored_deferred_arena_monster_joins);
-						// } else dprint("mghordetest: no authored deferred monster in this arena\n");
 					}
 					else
 					{
 						bi::dprint (qstr::mghordetest_no_authored_deferred_monster);
-						// } else if(request==9) {
 					}
 				}
 				else if (request == 9.0f)
 				{
-					// entity p=VR_Player(); p.MGH_hunger_time=time+10; serverflags=serverflags|2; dprint("mghordetest: save Hunger timer set\n");
 					p_77523 = bi::find (G->world, fld::classname, qstr::player).ofs ();
 					Ent (p_77523).set (&qfields::MGH_hunger_time, G->time + 10.0f);
 					G->serverflags = (float)((int)G->serverflags | (int)2.0f);
 					bi::dprint (qstr::mghordetest_save_hunger_timer_set_nl);
-					// } else if(request==13) {
 				}
 				else if (request == 13.0f)
 				{
-					// MGH_test_monitor=TRUE; MGH_test_wave=-1; MGH_test_fodder=MGH_test_elites=MGH_test_bosses=0;
 					G->MGH_test_monitor = 1.0f;
 					G->MGH_test_wave = -1.0f;
 					G->MGH_test_bosses = 0.0f;
@@ -910,9 +797,7 @@ void MGH_TestFrame ()
 						Ent (seen).set (&qfields::MGH_test_seen, 1.0f);
 						seen = bi::find (Ent (seen), fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
 					}
-					// dprint("mghordetest: wave monitor on\n");
 					bi::dprint (qstr::mghordetest_wave_monitor_on_nl);
-					// } else if(request==15) {
 				}
 				else
 				{
@@ -929,15 +814,12 @@ void MGH_TestFrame ()
 						                         G->coop,
 						                         G->MGH_keys_silver,
 						                         G->MGH_keys_gold));
-						// entity pl=VR_Player();
 						pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
-						// while(pl) {
 						for (;;)
 						{
 							frame.loop ();
 							if (!pl)
 								goto s347920;
-							// dprint(sprintf("mghordeplayer: %s client %g health %g dead %g ",pl.netname,!!(pl.flags & FL_CLIENT),pl.health,pl.deadflag));
 							bi::dprint (bi::sprintf (qstr::mghordeplayer_s_client_g_health_g,
 							                         E (pl)->netname.bits (),
 							                         float (!(!(float)((int)E (pl)->flags & (int)qk::FL_CLIENT))),
@@ -952,17 +834,12 @@ void MGH_TestFrame ()
 							                         E (pl)->frags,
 							                         E (E (pl)->weaponinst)->wi_uid,
 							                         E (E (pl)->weaponinst2)->wi_uid));
-							// pl=VR_NextPlayer(pl);
 							pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ();
 						}
-						// }
 					}
-					// } else if(request==17) {
 					if (request == 17.0f)
 					{
-						// entity victim=VR_Player();
 						victim = bi::find (G->world, fld::classname, qstr::player).ofs ();
-						// while(victim) { if(victim.health>0 && (victim.flags & FL_CLIENT)) { self=victim; self.health=0; PlayerDie(); } victim=VR_NextPlayer(victim); }
 						for (;;)
 						{
 							frame.loop ();
@@ -981,19 +858,15 @@ void MGH_TestFrame ()
 							}
 							victim = bi::find (Ent (victim), fld::classname, qstr::player).ofs ();
 						}
-						// dprint(sprintf("mghordetest: team wiped, alive %g\n",MGH_HordeGetPlayersAlive()));
 						bi::dprint (bi::sprintf (qstr::mghordetest_team_wiped_alive_g_nl, qc::MGH_HordeGetPlayersAlive ()));
-						// } else if(request==18) {
 					}
 					else
 					{
 						t0 = request == 18.0f;
 						if (QI (t0))
 						{
-							// entity p=VR_Player(), door=find(world,classname,"door");
 							p_77527 = bi::find (G->world, fld::classname, qstr::player).ofs ();
 							door = bi::find (G->world, fld::classname, qstr::door).ofs ();
-							// while(door && !(door.touch==door_touch && (door.vr_itemId==IID_KEY1 || door.vr_itemId==IID_KEY2))) door=find(door,classname,"door");
 							for (;;)
 							{
 								frame.loop ();
@@ -1016,10 +889,8 @@ void MGH_TestFrame ()
 									break;
 								door = bi::find (Ent (door), fld::classname, qstr::door).ofs ();
 							}
-							// if(door) {
 							if (door)
 							{
-								// VR_Test_Begin("mghordetest"); float silver=door.vr_itemId==IID_KEY1, keybit=silver ? IT_KEY1 : IT_KEY2;
 								qc::VR_Test_Begin (qstr::mghordetest);
 								silver = E (door)->vr_itemId == qk::IID_KEY1;
 								if (silver != 0.0f)
@@ -1031,32 +902,27 @@ void MGH_TestFrame ()
 									ternary_77531 = qk::IT_KEY2;
 								}
 								keybit_77530 = ternary_77531;
-								// MGH_keys_silver=MGH_keys_gold=0; MGH_horde_key_remove_all(IT_KEY1); MGH_horde_key_remove_all(IT_KEY2);
 								G->MGH_keys_gold = 0.0f;
 								G->MGH_keys_silver = 0.0f;
 								qc::MGH_horde_key_remove_all (qk::IT_KEY1);
 								qc::MGH_horde_key_remove_all (qk::IT_KEY2);
-								// self=door; other=activator=p; door.owner.attack_finished=0; door_touch();
 								G->self = Ent (door);
 								G->activator = Ent (p_77527);
 								G->other = Ent (p_77527);
 								t1 = QCPP_ADDRESS (E (door)->owner, fld::attack_finished, 347849);
 								QCPP_STOREP (t1, I (616));
 								qc::door_touch ();
-								// VR_Test_Check(door.touch==door_touch && door.owner.state==STATE_BOTTOM,"keyed door stays shut without shared currency");
 								t0 = E (door)->touch == game::Fn (fnum::door_touch);
 								if (QI (t0))
 								{
 									t1 = QI (E (E (door)->owner)->state == qk::STATE_BOTTOM);
 								}
 								qc::VR_Test_Check (float (t0 && QF (t1)), qstr::keyed_door_stays_shut_without_shared);
-								// MGH_horde_key_give(keybit); MGH_horde_key_give(keybit); door.owner.attack_finished=0; door_touch();
 								qc::MGH_horde_key_give (keybit_77530);
 								qc::MGH_horde_key_give (keybit_77530);
 								t1 = QCPP_ADDRESS (E (door)->owner, fld::attack_finished, 347866);
 								QCPP_STOREP (t1, I (616));
 								qc::door_touch ();
-								// VR_Test_Check((silver ? MGH_keys_silver : MGH_keys_gold)==1 && door.touch==SUB_Null && door.owner.state==STATE_UP,"keyed door spends one shared key and opens");
 								if (silver != 0.0f)
 								{
 									ternary_77532 = G->MGH_keys_silver;
@@ -1076,17 +942,13 @@ void MGH_TestFrame ()
 									t1 = QI (E (E (door)->owner)->state == qk::STATE_UP);
 								}
 								qc::VR_Test_Check (float (t0 && QF (t1)), qstr::keyed_door_spends_one_shared_key);
-								// VR_Test_Check(VR_ItemUtil_EntHasItem(p,door.vr_itemId),"a second shared key stays available after the spend");
 								qc::VR_Test_Check (qc::VR_ItemUtil_EntHasItem (Ent (p_77527), E (door)->vr_itemId),
 								                   qstr::a_second_shared_key_stays_available);
-								// VR_Test_Verdict();
 								qc::VR_Test_Verdict ();
-								// } else dprint("mghordetest: no authored keyed door in this arena\n");
 							}
 							else
 							{
 								bi::dprint (qstr::mghordetest_no_authored_keyed_door_in);
-								// } else if(request==16) {
 							}
 						}
 						else
@@ -1094,18 +956,13 @@ void MGH_TestFrame ()
 							switch (qcpp_case (request))
 							{
 								case 16:
-									// localcmd("exec mghorde_after.cfg\n");
 									bi::localcmd (qstr::exec_mghorde_after_cfg_nl);
-									// } else if(request==14) {
 									break;
 								case 14:
-									// MGH_test_monitor=FALSE; dprint("mghordetest: wave monitor off\n");
 									G->MGH_test_monitor = 0.0f;
 									bi::dprint (qstr::mghordetest_wave_monitor_off_nl);
-									// } else if(request==7) {
 									break;
 								case 7:
-									// entity p=VR_Player(); self=p; MGH_powerup_chance=1; MGH_horde_spawn_powerup(); dprint("mghordetest: forced production powerup drop\n");
 									p_77533 = bi::find (G->world, fld::classname, qstr::player).ofs ();
 									G->self = Ent (p_77533);
 									G->MGH_powerup_chance = 1.0f;
@@ -1114,7 +971,6 @@ void MGH_TestFrame ()
 									break;
 							}
 						}
-						// self=caller; other=prevother; activator=prevact;
 					}
 				}
 			}
@@ -1124,7 +980,6 @@ s347920:
 	G->self = Ent (caller);
 	G->other = Ent (prevother);
 	G->activator = Ent (prevact);
-	// };
 }
 } // namespace qc
 

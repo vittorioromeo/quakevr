@@ -36,47 +36,30 @@ void ad_func_spawn ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_func_spawn);
 	const Ent self = game::self ();
-	// if (deathmatch) { remove(self); return; }
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (G->self);
 		return;
 	}
-	// if (self.targetname == "") {
 	if (QCPP_SEQ (self->targetname, qstr::empty))
 	{
-		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
-		// dprint(") - Missing targetname!\n");
 		game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->ad_spawnclassname, qstr::missing_targetname_nl);
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// if (!self.ad_spawnfunction) {
 	if (!self->ad_spawnfunction)
 	{
-		// dprint("\b[FUNC_SPAWN]\b ("); dprint(self.ad_spawnclassname);
-		// dprint(") - Random monster not supported!\n");
 		game::dprint (qstr::dot_dot_dot_dot_dot_dot, self->ad_spawnclassname, qstr::random_monster_not_supported_nl);
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// self.spawnflags = self.spawnflags | ad_MON_SPAWN_DELAY;
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_SPAWN_DELAY));
-	// if (self.ad_spawnsilent)
 	if (self->ad_spawnsilent != 0.0f)
 	{
-		// self.spawnflags = self.spawnflags | ad_MON_SPAWN_NOIDLE;
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_SPAWN_NOIDLE));
 	}
-	// self.classname = self.ad_spawnclassname;
 	self.set (&qfields::classname, self->ad_spawnclassname);
-	// self.ad_spawnfunction();
 	QCALLD (self->ad_spawnfunction);
-	// }
 }
 } // namespace qc
 

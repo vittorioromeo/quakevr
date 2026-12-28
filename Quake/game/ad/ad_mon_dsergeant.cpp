@@ -305,7 +305,6 @@ static void ad_dsergeant_standD1_act (Ent)
 	QCPP_VM ();
 	// void() ad_dsergeant_standD1 =[ $standD1, ad_dsergeant_standD2 ] {ad_ai_stand();
 	qc::ad_ai_stand ();
-	// sound (self, ad_CHAN_VOICE, "dknight/dserg_hbreath.wav", 1,  ad_ATTN_IDLE);};
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::dknight_dserg_hbreath_wav, 1.0f, qk::ATTN_IDLE);
 }
 
@@ -314,16 +313,11 @@ static void ad_dsergeant_stand12_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_dsergeant_stand12 =[ $stand12, ad_dsergeant_stand1 ] {
-	// self.ad_idlebusy = ad_FALSE;
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
-	// if (random() < ad_MON_IDLE_ANIMATION) {
 	if (qbi::random () < qk::ad_MON_IDLE_ANIMATION)
 	{
-		// self.ad_idlebusy = ad_TRUE;
 		game::self ().set (&qfields::ad_idlebusy, 1.0f);
-		// self.lefty = self.lip;
 		game::self ().set (&qfields::lefty, E (G->self)->lip);
-		// while (self.lefty == self.lip) { self.lefty = rint(random()*4);}
 		for (;;)
 		{
 			QCPP_LOOP ();
@@ -331,28 +325,26 @@ static void ad_dsergeant_stand12_act (Ent)
 				break;
 			game::self ().set (&qfields::lefty, qbi::rint (qbi::random () * 4.0f));
 		}
-		// self.lip = self.lefty;
 		game::self ().set (&qfields::lip, E (G->self)->lefty);
-		// if (self.lip < 1) self.think = ad_dsergeant_standD1;    // Big Sigh
+		// Big Sigh
 		if (E (G->self)->lip < 1.0f)
 		{
 			game::self ().set (&qfields::think, game::Fn (fnum::ad_dsergeant_standD1));
-			// else if (self.lip < 2) self.think = ad_dsergeant_standC1; // Look at weapon
+			// Look at weapon
 		}
 		else if (E (G->self)->lip < 2.0f)
 		{
 			game::self ().set (&qfields::think, game::Fn (fnum::ad_dsergeant_standC1));
-			// else if (self.lip < 3) self.think = ad_dsergeant_standA1; // Shoulder hunch
+			// Shoulder hunch
 		}
 		else if (E (G->self)->lip < 3.0f)
 		{
 			game::self ().set (&qfields::think, game::Fn (fnum::ad_dsergeant_standA1));
-			// else self.think = ad_dsergeant_standB1;           // Look around
+			// Look around
 		}
 		else
 		{
 			game::self ().set (&qfields::think, game::Fn (fnum::ad_dsergeant_standB1));
-			// ad_ai_stand();};
 		}
 	}
 	qc::ad_ai_stand ();
@@ -363,7 +355,6 @@ static void ad_dsergeant_walk1_act (Ent)
 {
 	// void() ad_dsergeant_walk1 =[ $walk1,  ad_dsergeant_walk2 ] {ad_monster_idle_sound();
 	qc::ad_monster_idle_sound (game::self ());
-	// self.ad_idlebusy = ad_FALSE; ad_ai_walk(2);};
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
 	qc::ad_ai_walk (2.0f);
 }
@@ -373,7 +364,6 @@ static void ad_dsergeant_run1_act (Ent)
 {
 	// void() ad_dsergeant_run1 =[ $run1, ad_dsergeant_run2 ] {ad_monster_idle_sound();
 	qc::ad_monster_idle_sound (game::self ());
-	// self.ad_idlebusy = ad_FALSE; ad_ai_run (20); ad_CheckForCharge(); };
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
 	qc::ad_ai_run (20.0f);
 	qc::ad_CheckForCharge ();
@@ -384,29 +374,19 @@ void ad_CheckForSergeantCharge (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CheckForSergeantCharge);
-	// self.ad_attack_timer = time + 0.3;
 	self.set (&qfields::ad_attack_timer, G->time + 0.300000012f);
-	// self.height = fabs(self.origin_z - self.enemy.origin_z);
 	self.set (&qfields::height, qbi::fabs (self->origin.z - E (self->enemy)->origin.z));
-	// if (ad_ai_checkmelee(ad_MONAI_MELEEFRONT,ad_FALSE)) {
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEFRONT, 0.0f) != 0.0f)
 	{
-		// self.ad_attack_state = ad_AS_MELEE;
 		self.set (&qfields::ad_attack_state, qk::AS_MELEE);
-		// self.think = self.ad_th_melee;
 		self.set (&qfields::think, self->ad_th_melee);
-		// };
 		return;
 	}
-	// else if (ad_visblocked(self.enemy) || self.height > ad_MONAI_CHARGEZAXIS) {
 	if (qc::ad_visblocked (self, self->enemy) || (self->height > qk::ad_MONAI_CHARGEZAXIS))
 	{
-		// self.ad_attack_state = ad_AS_STRAIGHT;
 		self.set (&qfields::ad_attack_state, qk::AS_STRAIGHT);
-		// self.think = ad_dsergeant_run1;
 		self.set (&qfields::think, game::Fn (fnum::ad_dsergeant_run1));
 	}
-	// };
 }
 
 // ad/ad_mon_dsergeant.qc:257
@@ -414,7 +394,6 @@ static void ad_dsergeant_char_b1_act (Ent self)
 {
 	// void() ad_dsergeant_char_b1 =[ $char_b1, ad_dsergeant_char_b2 ] {ad_ai_charge(23);
 	qc::ad_ai_charge (self, 23.0f);
-	// ad_dsergeant_sword_sound();ad_CheckForSergeantCharge();};
 	qc::ad_dsergeant_sword_sound (self);
 	qc::ad_CheckForSergeantCharge (self);
 }
@@ -425,7 +404,6 @@ static void ad_dsergeant_char_b2_act (Ent self)
 	QCPP_VM ();
 	// void() ad_dsergeant_char_b2 =[ $char_b2, ad_dsergeant_char_b3 ] {ad_ai_charge(17);
 	qc::ad_ai_charge (self, 17.0f);
-	// ad_monster_footstep(ad_FALSE);ad_CheckForSergeantCharge();};
 	qc::ad_monster_footstep (self, 0.0f);
 	qc::ad_CheckForSergeantCharge (self);
 }
@@ -436,7 +414,6 @@ static void ad_dsergeant_char_b4_act (Ent)
 	QCPP_VM ();
 	// void() ad_dsergeant_char_b4 =[ $char_b4, ad_dsergeant_char_b5 ] {ad_ai_charge(22);
 	qc::ad_ai_charge (game::self (), 22.0f);
-	// self.ad_meleecontact = ad_TRUE;ad_ai_meleesmash(20);ad_CheckForSergeantCharge();};
 	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (20.0f);
 	qc::ad_CheckForSergeantCharge (game::self ());
@@ -448,7 +425,6 @@ static void ad_dsergeant_char_b5_act (Ent self)
 	QCPP_VM ();
 	// void() ad_dsergeant_char_b5 =[ $char_b5, ad_dsergeant_char_b6 ] {ad_ai_charge(18);
 	qc::ad_ai_charge (self, 18.0f);
-	// ad_monster_footstep(ad_FALSE);ad_CheckForSergeantCharge();};
 	qc::ad_monster_footstep (self, 0.0f);
 	qc::ad_CheckForSergeantCharge (self);
 }
@@ -458,7 +434,6 @@ static void ad_dsergeant_char_a1_act (Ent self)
 {
 	// void() ad_dsergeant_char_a1 =[ $char_a1, ad_dsergeant_char_a2 ] {ad_ai_charge(20);
 	qc::ad_ai_charge (self, 20.0f);
-	// ad_dsergeant_sword_sound();ad_CheckForSergeantCharge();};
 	qc::ad_dsergeant_sword_sound (self);
 	qc::ad_CheckForSergeantCharge (self);
 }
@@ -469,7 +444,6 @@ static void ad_dsergeant_char_a2_act (Ent self)
 	QCPP_VM ();
 	// void() ad_dsergeant_char_a2 =[ $char_a2, ad_dsergeant_char_a3 ] {ad_ai_charge(25);
 	qc::ad_ai_charge (self, 25.0f);
-	// ad_monster_footstep(ad_FALSE);ad_CheckForSergeantCharge();};
 	qc::ad_monster_footstep (self, 0.0f);
 	qc::ad_CheckForSergeantCharge (self);
 }
@@ -480,7 +454,6 @@ static void ad_dsergeant_char_a3_act (Ent)
 	QCPP_VM ();
 	// void() ad_dsergeant_char_a3 =[ $char_a3, ad_dsergeant_char_a4 ] {ad_ai_charge(18);
 	qc::ad_ai_charge (game::self (), 18.0f);
-	// self.ad_meleecontact = ad_TRUE;ad_ai_meleesmash(20);ad_CheckForSergeantCharge();};
 	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (20.0f);
 	qc::ad_CheckForSergeantCharge (game::self ());
@@ -492,7 +465,6 @@ static void ad_dsergeant_char_a5_act (Ent self)
 	QCPP_VM ();
 	// void() ad_dsergeant_char_a5 =[ $char_a5, ad_dsergeant_char_a6 ] {ad_ai_charge(14);
 	qc::ad_ai_charge (self, 14.0f);
-	// ad_monster_footstep(ad_FALSE);ad_CheckForSergeantCharge();};
 	qc::ad_monster_footstep (self, 0.0f);
 	qc::ad_CheckForSergeantCharge (self);
 }
@@ -502,7 +474,6 @@ static void ad_dsergeant_char_a7_act (Ent self)
 {
 	// void() ad_dsergeant_char_a7 =[ $char_a7, ad_dsergeant_char_a8 ] {ad_ai_charge(21);
 	qc::ad_ai_charge (self, 21.0f);
-	// ad_dsergeant_sword_sound();ad_CheckForSergeantCharge();};
 	qc::ad_dsergeant_sword_sound (self);
 	qc::ad_CheckForSergeantCharge (self);
 }
@@ -513,7 +484,6 @@ static void ad_dsergeant_char_a8_act (Ent self)
 	QCPP_VM ();
 	// void() ad_dsergeant_char_a8 =[ $char_a8, ad_dsergeant_char_a9 ] {ad_ai_charge(13);
 	qc::ad_ai_charge (self, 13.0f);
-	// ad_monster_footstep(ad_FALSE);ad_CheckForSergeantCharge();};
 	qc::ad_monster_footstep (self, 0.0f);
 	qc::ad_CheckForSergeantCharge (self);
 }
@@ -524,7 +494,6 @@ static void ad_dsergeant_char_a9_act (Ent)
 	QCPP_VM ();
 	// void() ad_dsergeant_char_a9 =[ $char_a9, ad_dsergeant_char_a10] { ad_ai_charge(20);
 	qc::ad_ai_charge (game::self (), 20.0f);
-	// self.ad_meleecontact = ad_TRUE;ad_ai_meleesmash(20);ad_CheckForSergeantCharge();};
 	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (20.0f);
 	qc::ad_CheckForSergeantCharge (game::self ());
@@ -536,7 +505,6 @@ static void ad_dsergeant_char_a11_act (Ent self)
 	QCPP_VM ();
 	// void() ad_dsergeant_char_a11=[ $char_a11,ad_dsergeant_char_a12] {ad_ai_charge(18);
 	qc::ad_ai_charge (self, 18.0f);
-	// ad_monster_footstep(ad_FALSE);ad_CheckForSergeantCharge();};
 	qc::ad_monster_footstep (self, 0.0f);
 	qc::ad_CheckForSergeantCharge (self);
 }
@@ -546,16 +514,14 @@ void ad_dsergeant_charging ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dsergeant_charging);
-	// if (random() < 0.35) ad_dsergeant_char_a1 (); // Slow left+right swing
+	// Slow left+right swing
 	if (qbi::random () < 0.349999994f)
 	{
 		game::playFrame (game::Fn (fnum::ad_dsergeant_char_a1));
-		// };
 		return;
 	}
-	// else ad_dsergeant_char_b1 ();         // fast spin around head
+	// fast spin around head
 	game::playFrame (game::Fn (fnum::ad_dsergeant_char_b1));
-	// };
 }
 
 // ad/ad_mon_dsergeant.qc:313
@@ -564,7 +530,6 @@ static void ad_dsergeant_slice7_act (Ent)
 	QCPP_VM ();
 	// void() ad_dsergeant_slice7 =[ $slice9, ad_dsergeant_slice8 ] {ad_ai_charge(8);
 	qc::ad_ai_charge (game::self (), 8.0f);
-	// self.ad_meleecontact = ad_TRUE;ad_ai_meleesmash(30);};
 	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (30.0f);
 }
@@ -575,7 +540,6 @@ static void ad_dsergeant_smash5_act (Ent self)
 	QCPP_VM ();
 	// void() ad_dsergeant_smash5 =[ $smash5, ad_dsergeant_smash6 ] {ad_ai_charge(11);
 	qc::ad_ai_charge (self, 11.0f);
-	// ad_dsergeant_grunt_sound(ad_DSERG_SOUND_OVERSMASH);};
 	qc::ad_dsergeant_grunt_sound (self, qk::ad_DSERG_SOUND_OVERSMASH);
 }
 
@@ -585,7 +549,6 @@ static void ad_dsergeant_smash8_act (Ent)
 	QCPP_VM ();
 	// void() ad_dsergeant_smash8 =[ $smash8, ad_dsergeant_smash9 ] {ad_ai_charge(12);
 	qc::ad_ai_charge (game::self (), 12.0f);
-	// self.ad_meleecontact = ad_TRUE;ad_ai_meleesmash(30);ad_monster_footstep(ad_FALSE);};
 	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (30.0f);
 	qc::ad_monster_footstep (game::self (), 0.0f);
@@ -597,7 +560,6 @@ static void ad_dsergeant_watk5_act (Ent self)
 	QCPP_VM ();
 	// void() ad_dsergeant_watk5 =[ $w_attack5, ad_dsergeant_watk6 ] {ad_ai_charge(0);
 	qc::ad_ai_charge (self, 0.0f);
-	// ad_dsergeant_grunt_sound(ad_DSERG_SOUND_RUNSWING);};
 	qc::ad_dsergeant_grunt_sound (self, qk::ad_DSERG_SOUND_RUNSWING);
 }
 
@@ -607,7 +569,6 @@ static void ad_dsergeant_watk7_act (Ent)
 	QCPP_VM ();
 	// void() ad_dsergeant_watk7 =[ $w_attack7, ad_dsergeant_watk8 ] {ad_ai_charge(1);
 	qc::ad_ai_charge (game::self (), 1.0f);
-	// self.ad_meleecontact = ad_TRUE;ad_ai_meleesmash(20);ad_monster_footstep(ad_FALSE);};
 	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (20.0f);
 	qc::ad_monster_footstep (game::self (), 0.0f);
@@ -619,7 +580,6 @@ static void ad_dsergeant_watk14_act (Ent self)
 	QCPP_VM ();
 	// void() ad_dsergeant_watk14=[ $w_attack14,ad_dsergeant_watk15] {ad_ai_charge(0);
 	qc::ad_ai_charge (self, 0.0f);
-	// ad_dsergeant_grunt_sound(ad_DSERG_SOUND_RUNSWING);};
 	qc::ad_dsergeant_grunt_sound (self, qk::ad_DSERG_SOUND_RUNSWING);
 }
 
@@ -629,7 +589,6 @@ static void ad_dsergeant_watk17_act (Ent)
 	QCPP_VM ();
 	// void() ad_dsergeant_watk17=[ $w_attack17,ad_dsergeant_watk18] {ad_ai_charge(1);
 	qc::ad_ai_charge (game::self (), 1.0f);
-	// self.ad_meleecontact = ad_TRUE;ad_ai_meleesmash(20);};
 	game::self ().set (&qfields::ad_meleecontact, 1.0f);
 	qc::ad_ai_meleesmash (20.0f);
 }
@@ -639,25 +598,18 @@ void ad_dsergeant_melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dsergeant_melee);
-	// self.ad_meleeattack = random();
 	self.set (&qfields::ad_meleeattack, qbi::random ());
-	// if (self.ad_meleeattack < 0.4) ad_dsergeant_slice1 ();
 	if (self->ad_meleeattack < 0.400000006f)
 	{
 		game::playFrame (game::Fn (fnum::ad_dsergeant_slice1), self);
-		// };
 		return;
 	}
-	// else if (self.ad_meleeattack < 0.9) ad_dsergeant_smash1 ();
 	if (self->ad_meleeattack < 0.899999976f)
 	{
 		game::playFrame (game::Fn (fnum::ad_dsergeant_smash1), self);
-		// };
 		return;
 	}
-	// else ad_dsergeant_watk1 ();
 	game::playFrame (game::Fn (fnum::ad_dsergeant_watk1), self);
-	// };
 }
 
 // ad/ad_mon_dsergeant.qc:380
@@ -665,25 +617,18 @@ void ad_SergMissile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_SergMissile);
-	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
 		return;
 	}
-	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
-	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// sound (self, ad_CHAN_WEAPON, "dknight/dserg_magic.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::dknight_dserg_magic_wav, 1.0f, qk::ATTN_NORM);
-	// self.ad_attack_speed = ad_SPEED_SERGMISSILE + (ad_skill * ad_SPEED_SERGSKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_SERGMISSILE + (G->ad_skill * qk::ad_SPEED_SERGSKILL));
-	// ad_Launch_HomingMissile (self.ad_attack_offset, '0 0 10', ad_CT_PROJ_SERG, self.ad_attack_speed);
 	qc::ad_Launch_HomingMissile (self, self->ad_attack_offset, glm::vec3 (0.0f, 0.0f, 10.0f), qk::ad_CT_PROJ_SERG, self->ad_attack_speed);
-	// };
 }
 
 // ad/ad_mon_dsergeant.qc:396
@@ -692,11 +637,8 @@ static void ad_dsergeant_magicc1_act (Ent self)
 	QCPP_VM ();
 	// void() ad_dsergeant_magicc1 =[ $magicc2, ad_dsergeant_magicc2 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	// ad_SUB_AttackFinished (2 + random()*2);
 	qc::ad_SUB_AttackFinished (self, 2.0f + (qbi::random () * 2.0f));
-	// self.ad_pain_finished = time + 1;
 	self.set (&qfields::ad_pain_finished, G->time + 1.0f);
-	// };
 }
 
 // ad/ad_mon_dsergeant.qc:433
@@ -704,41 +646,30 @@ void ad_dsergeant_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dsergeant_pain);
-	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
-	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
-		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
-		// if (self.ad_pain_check == 1) {
 		if (self->ad_pain_check == 1.0f)
 		{
-			// if (random() < 0.85) ad_dsergeant_painA1 (); // classic, body recoil
+			// classic, body recoil
 			if (qbi::random () < 0.850000024f)
 			{
 				game::playFrame (game::Fn (fnum::ad_dsergeant_painA1));
-				// else {
 				return;
 			}
-			// ad_dsergeant_painD1 ();     // Cool stumble
+			// Cool stumble
 			game::playFrame (game::Fn (fnum::ad_dsergeant_painD1));
-			// self.ad_pain_finished = time + 2;   // long animation
+			// long animation
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
-			// };
 			return;
 		}
-		// else if (self.ad_pain_check == 2) {
 		if (self->ad_pain_check == 2.0f)
 		{
-			// self.ad_pain_finished = time + 1.1;
 			self.set (&qfields::ad_pain_finished, G->time + 1.10000002f);
-			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
-			// ad_dsergeant_painD1 ();
 			game::playFrame (game::Fn (fnum::ad_dsergeant_painD1));
 		}
-		// };
 	}
 }
 
@@ -747,7 +678,6 @@ static void ad_dsergeant_die3_act (Ent)
 {
 	// void() ad_dsergeant_die3 =[ $death3, ad_dsergeant_die4 ] {ad_monster_check_gib();
 	qc::ad_monster_check_gib ();
-	// self.solid = ad_SOLID_NOT; ad_ai_forward(7);};
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	qc::ad_ai_forward (game::self (), 7.0f);
 }
@@ -757,24 +687,17 @@ void ad_dsergeant_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dsergeant_die);
-	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
-	// if (!self.ad_gibbed) {
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		// sound (self, ad_CHAN_VOICE, "hknight/death1.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::hknight_death1_wav, 1.0f, qk::ATTN_NORM);
-		// if (random() > 0.5) ad_dsergeant_die1 ();
 		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_dsergeant_die1));
-			// };
 			return;
 		}
-		// else ad_dsergeant_dieb1 ();
 		game::playFrame (game::Fn (fnum::ad_dsergeant_dieb1));
 	}
-	// };
 }
 
 // ad/ad_mon_dsergeant.qc:512
@@ -782,34 +705,24 @@ void ad_dsergeant_sword_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dsergeant_sword_sound);
-	// self.ad_meleecontact = ad_TRUE;
 	self.set (&qfields::ad_meleecontact, 1.0f);
-	// self.lip = random();
 	self.set (&qfields::lip, qbi::random ());
-	// if (self.lip < 0.25) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.25f)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword1a_wav, 1.0f, qk::ATTN_NORM);
-		// };
 		return;
 	}
-	// else if (self.lip < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword2a.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.5f)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword2a_wav, 1.0f, qk::ATTN_NORM);
-		// };
 		return;
 	}
-	// else if (self.lip < 0.75) sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
 	if (self->lip < 0.75f)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword1b_wav, 1.0f, qk::ATTN_NORM);
-		// };
 		return;
 	}
-	// else sound (self, ad_CHAN_WEAPON, "weapons/sword2b.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_sword2b_wav, 1.0f, qk::ATTN_NORM);
-	// };
 }
 
 // ad/ad_mon_dsergeant.qc:523
@@ -817,34 +730,23 @@ void ad_dsergeant_grunt_sound (Ent self, float ad_soundtype)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dsergeant_grunt_sound);
-	// if (ad_soundtype == ad_DSERG_SOUND_SIDESWING)
 	if (ad_soundtype == qk::ad_DSERG_SOUND_SIDESWING)
 	{
-		// sound (self, ad_CHAN_WEAPON, "dknight/dfury_grunt2.wav", 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_WEAPON, qstr::dknight_dfury_grunt2_wav, 1.0f, qk::ATTN_NORM);
-		// };
 		return;
 	}
-	// else if (ad_soundtype == ad_DSERG_SOUND_OVERSMASH)
 	if (ad_soundtype == qk::ad_DSERG_SOUND_OVERSMASH)
 	{
-		// sound (self, ad_CHAN_WEAPON, "dknight/dfury_leap.wav", 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_WEAPON, qstr::dknight_dfury_leap_wav, 1.0f, qk::ATTN_NORM);
-		// };
 		return;
 	}
-	// self.ad_weaponswitch = 0.6 + random()*0.4;
 	self.set (&qfields::ad_weaponswitch, 0.600000024f + (qbi::random () * 0.400000006f));
-	// if (random() < 0.5) sound (self, ad_CHAN_WEAPON, "dknight/dfury_grunt3.wav", self.ad_weaponswitch, ad_ATTN_NORM);
 	if (qbi::random () < 0.5f)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::dknight_dfury_grunt3_wav, self->ad_weaponswitch, qk::ATTN_NORM);
-		// };
 		return;
 	}
-	// else sound (self, ad_CHAN_WEAPON, "dknight/dfury_grunt4.wav", self.ad_weaponswitch, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::dknight_dfury_grunt4_wav, self->ad_weaponswitch, qk::ATTN_NORM);
-	// };
 }
 
 // ad/ad_mon_dsergeant.qc:539
@@ -853,160 +755,112 @@ void ad_monster_dsergeant ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_dsergeant);
 	const Ent self = game::self ();
-	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
-	// self.mdl = "progs/mon_dsergeant.mdl";   // Blue badass!
+	// Blue badass!
 	self.set (&qfields::mdl, qstr::progs_mon_dsergeant_mdl);
-	// self.ad_headmdl = "progs/h_dknight.mdl";
 	self.set (&qfields::ad_headmdl, qstr::progs_h_dknight_mdl);
-	// self.ad_gib1mdl = "progs/w_blueflail.mdl";   // Unique weapon
+	// Unique weapon
 	self.set (&qfields::ad_gib1mdl, qstr::progs_w_blueflail_mdl);
-	// self.ad_gib2mdl = "progs/gib_knfoot_l.mdl";  // left foot
+	// left foot
 	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_knfoot_l_mdl);
-	// self.ad_gib3mdl = "progs/gib_knfoot_r.mdl";  // right foot
+	// right foot
 	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_knfoot_r_mdl);
-	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
-	// precache_model (self.ad_headmdl);
 	bi::precache_model (self->ad_headmdl);
-	// precache_model (ad_MODEL_PROJ_SERG);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SERG));
-	// precache_model (self.ad_gib1mdl);
 	bi::precache_model (self->ad_gib1mdl);
-	// precache_model (self.ad_gib2mdl);
 	bi::precache_model (self->ad_gib2mdl);
-	// precache_model (self.ad_gib3mdl);
 	bi::precache_model (self->ad_gib3mdl);
-	// self.ad_gib2skin = self.ad_gib3skin = 3;    // Sergeant skin
+	// Sergeant skin
 	self.set (&qfields::ad_gib3skin, 3.0f);
 	self.set (&qfields::ad_gib2skin, 3.0f);
-	// self.ad_gib1sound = ad_GIB_IMPACT_CHAIN;
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_CHAIN);
-	// self.ad_idle_sound = "hknight/idle.wav";
 	self.set (&qfields::ad_idle_sound, qstr::hknight_idle_wav);
-	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
-	// precache_sound ("dknight/dserg_hbreath.wav"); // Special long sigh (idle animation)
+	// Special long sigh (idle animation)
 	bi::precache_sound (qstr::dknight_dserg_hbreath_wav);
-	// precache_sound ("dknight/dserg_magic.wav");  // New Spike ball launch sound
+	// New Spike ball launch sound
 	bi::precache_sound (qstr::dknight_dserg_magic_wav);
-	// precache_sound ("hknight/death1.wav");
 	bi::precache_sound (qstr::hknight_death1_wav);
-	// self.ad_pain_sound = "hknight/pain1.wav";
 	self.set (&qfields::ad_pain_sound, qstr::hknight_pain1_wav);
-	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
-	// self.ad_sight_sound = "dknight/dserg_sight.wav";
 	self.set (&qfields::ad_sight_sound, qstr::dknight_dserg_sight_wav);
-	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
-	// self.ad_meleehitsound = ad_GIB_SOUND_HEAVY2;
 	self.set (&qfields::ad_meleehitsound, game::Str (G->ad_GIB_SOUND_HEAVY2));
-	// precache_sound (self.ad_meleehitsound);
 	bi::precache_sound (self->ad_meleehitsound);
-	// precache_sound ("weapons/sword1a.wav");
 	bi::precache_sound (qstr::weapons_sword1a_wav);
-	// precache_sound ("weapons/sword1b.wav");
 	bi::precache_sound (qstr::weapons_sword1b_wav);
-	// precache_sound ("weapons/sword2a.wav");
 	bi::precache_sound (qstr::weapons_sword2a_wav);
-	// precache_sound ("weapons/sword2b.wav");
 	bi::precache_sound (qstr::weapons_sword2b_wav);
-	// precache_sound ("dknight/dfury_grunt2.wav");
 	bi::precache_sound (qstr::dknight_dfury_grunt2_wav);
-	// precache_sound ("dknight/dfury_grunt3.wav");
 	bi::precache_sound (qstr::dknight_dfury_grunt3_wav);
-	// precache_sound ("dknight/dfury_grunt4.wav");
 	bi::precache_sound (qstr::dknight_dfury_grunt4_wav);
-	// precache_sound ("dknight/dfury_leap.wav");
 	bi::precache_sound (qstr::dknight_dfury_leap_wav);
-	// if (self.ad_poisonous) {
 	if (self->ad_poisonous != 0.0f)
 	{
-		// ad_precache_poisongibs();   // precache gibs
+		// precache gibs
 		qc::ad_precache_poisongibs ();
-		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
+		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		// precache_model (ad_MODEL_PROJ_SHALGRN); // Green voreball
+		// Green voreball
 		bi::precache_model (Str (G->ad_MODEL_PROJ_SHALGRN));
 	}
-	// self.solid = ad_SOLID_NOT;    // No interaction with world
+	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
+	// Static item, no movement
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_TALL;
 	if (self->ad_bboxtype < 1.0f)
 	{
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_TALL);
 	}
-	// if (self.health < 1) self.health = 400;  // Shalrath level
+	// Shalrath level
 	if (self->health < 1.0f)
 	{
 		self.set (&qfields::health, 400.0f);
 	}
-	// self.ad_gibhealth = -60;
 	self.set (&qfields::ad_gibhealth, -60.0f);
-	// self.ad_gibbed = ad_FALSE;
 	self.set (&qfields::ad_gibbed, 0.0f);
-	// self.ad_pain_flinch = 80;    // Take a lot to go into pain
+	// Take a lot to go into pain
 	self.set (&qfields::ad_pain_flinch, 80.0f);
-	// self.ad_pain_longanim = ad_TRUE;   // can be chopped with shadow axe
+	// can be chopped with shadow axe
 	self.set (&qfields::ad_pain_longanim, 1.0f);
-	// self.ad_pain_timeout = 2;    // Shambler like pain level
+	// Shambler like pain level
 	self.set (&qfields::ad_pain_timeout, 2.0f);
-	// if (self.ad_infightextra <= 0) self.ad_infightextra = 2; // Double damage to other monsters
+	// Double damage to other monsters
 	if (self->ad_infightextra <= 0.0f)
 	{
 		self.set (&qfields::ad_infightextra, 2.0f);
 	}
-	// self.ad_steptype = ad_FS_TYPEHEAVY;  // Heavy Player feet
+	// Heavy Player feet
 	self.set (&qfields::ad_steptype, qk::ad_FS_TYPEHEAVY);
-	// self.ad_meleecontact = ad_FALSE;   // Smash contact
+	// Smash contact
 	self.set (&qfields::ad_meleecontact, 0.0f);
-	// self.ad_meleerange = ad_MONAI_MELEEFRONT; // Smash attack
+	// Smash attack
 	self.set (&qfields::ad_meleerange, qk::ad_MONAI_MELEEFRONT);
-	// self.ad_attack_offset = '0 0 10';
 	self.set (&qfields::ad_attack_offset, glm::vec3 (0.0f, 0.0f, 10.0f));
-	// self.ad_deathstring = " was crushed by a Blue Flail Knight\n";
 	self.set (&qfields::ad_deathstring, qstr::was_crushed_by_a_blue_flail);
-	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
-	// self.ad_resist_rockets = self.ad_resist_cells = 0;
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
-	// self.ad_th_checkattack = ad_DSergeantCheckAttack;
 	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_DSergeantCheckAttack));
-	// self.ad_th_stand = ad_dsergeant_stand1;
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_dsergeant_stand1));
-	// self.ad_th_walk = ad_dsergeant_walk1;
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_dsergeant_walk1));
-	// self.ad_th_run = ad_dsergeant_run1;
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_dsergeant_run1));
-	// self.ad_th_melee = ad_dsergeant_melee;
 	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_dsergeant_melee));
-	// self.ad_th_missile = ad_dsergeant_magicc1;
 	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_dsergeant_magicc1));
-	// self.ad_th_pain = ad_dsergeant_pain;
 	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_dsergeant_pain));
-	// self.ad_th_die = ad_dsergeant_die;
 	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_dsergeant_die));
-	// self.ad_th_charge = ad_dsergeant_charging;
 	self.set (&qfields::ad_th_charge, game::Fn (fnum::ad_dsergeant_charging));
-	// self.ad_meleeattack = rint(random()*3); // randomize last melee attack
+	// randomize last melee attack
 	self.set (&qfields::ad_meleeattack, qbi::rint (qbi::random () * 3.0f));
-	// self.ad_classtype = ad_CT_MONDSERG;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONDSERG);
-	// self.ad_classgroup = ad_CG_DCAPTAIN;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_DCAPTAIN);
-	// self.ad_classmove = ad_MON_MOVEWALK;
 	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
-	// ad_monster_start();
 	qc::ad_monster_start ();
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

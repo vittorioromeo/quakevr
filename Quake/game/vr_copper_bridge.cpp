@@ -55,7 +55,6 @@ float CU_Run (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_Run);
-	// return !(e.flags & FL_CLIENT) && (e.cu_th_die || e.cu_th_pain);
 	return !(float)((int)E (e)->flags & (int)qk::FL_CLIENT) && (E (e)->cu_th_die.bits () || E (e)->cu_th_pain.bits ());
 }
 
@@ -64,19 +63,14 @@ float VR_CU_DamageOurs (Ent targ, Ent inflictor, Ent attacker, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CU_DamageOurs);
-	// if(CU_Run(targ))
 	if (qc::CU_Run (targ) != 0.0f)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(targ.takedamage && damage > 0)
 	if (E (targ)->takedamage && (damage > 0.0f))
 	{
-		// T_Damage(targ, inflictor, attacker, damage);
 		qc::T_Damage (targ, inflictor, attacker, damage);
 	}
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -85,10 +79,8 @@ float CU_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_Damage);
-	// if(!targ.takedamage)
 	if (!QI (E (targ)->takedamage))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
 	// (sysdmg: a player's hit on a Copper monster scaled as on ours and AD's: vr_damage_to_enemies, the sneak attack)
@@ -96,9 +88,7 @@ float CU_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 	{
 		damage = damage * qbi::cvar_hget (G->cvarh_vr_damage_to_enemies) * qc::VR_Stealth_SneakMult (targ, attacker);
 	}
-	// cu_T_Damage(targ, inflictor, attacker, damage, 0);
 	qc::cu_T_Damage (targ, inflictor, attacker, damage, 0.0f);
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -126,15 +116,12 @@ void CU_WorldSpawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_WorldSpawn);
-	// if(!CU_Rules())
 	if (!QI (qc::CU_Rules ()))
 	{
-		// return;
 		return;
 	}
-	// cu_worldspawn(); // (self is the world)
+	// (self is the world)
 	qc::cu_worldspawn (self);
-	// };
 }
 
 // vr_copper_bridge.qc:55
@@ -142,44 +129,29 @@ void CU_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_Frame);
-	// if(!CU_Rules())
 	if (!QI (qc::CU_Rules ()))
 	{
-		// return;
 		return;
 	}
-	// if(cu_initCleanup)
 	if (G->cu_initCleanup != 0.0f)
 	{
-		// cu_initCleanup = cu_initCleanup - 1; // (a loaded game's settling frames: Copper's skill buttons wait for them)
+		// (a loaded game's settling frames: Copper's skill buttons wait for them)
 		G->cu_initCleanup = G->cu_initCleanup - 1.0f;
 	}
-	// if(cu_skill != skill)
 	if (G->cu_skill != G->skill)
 	{
-		// cu_skill = skill;
 		G->cu_skill = G->skill;
-		// entity oself = self;
 		int oself = G->self.ofs ();
-		// entity b = cu_skill_head;
 		int b = G->cu_skill_head.ofs ();
-		// while(b)
 		while (frame.turn () && b)
 		{
-			// self = b;
 			G->self = Ent (b);
-			// cu_skillbutton_activate();
 			qc::cu_skillbutton_activate ();
-			// b = b.owner;
 			b = E (b)->owner.ofs ();
 		}
-		// }
-		// self = oself;
 		G->self = Ent (oself);
 	}
-	// cu_framecount = cu_framecount + 1;
 	G->cu_framecount = G->cu_framecount + 1.0f;
-	// };
 }
 
 // vr_copper_bridge.qc:87
@@ -188,17 +160,12 @@ void CU_SpawnTargets_Think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_SpawnTargets_Think);
 	const Ent self = game::self ();
-	// if(self.enemy.classname == "player")
 	if (QCPP_SEQ (E (self->enemy)->classname, qstr::player))
 	{
-		// cu_activator = self.enemy;
 		G->cu_activator = self->enemy;
-		// cu_SUB_UseEntTargets(self.owner);
 		qc::cu_SUB_UseEntTargets (self->owner);
 	}
-	// remove(self);
 	bi::remove (G->self);
-	// };
 }
 
 // vr_copper_bridge.qc:97
@@ -206,7 +173,6 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_PlayerSpawnedAt);
-	// if(!CU_Rules() || xSpot == world || xSpot.target == "" ||
 	float t0 = !qc::CU_Rules ();
 	float t1 = xSpot == G->world;
 	t0 = t0 || t1;
@@ -217,25 +183,19 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 	t0 = t0 || t1;
 	if (!QI (t0))
 	{
-		// substring(xSpot.classname, 0, 12) != "info_player_")
 		t1 = QCPP_SNE (bi::substring (E (xSpot)->classname, 0.0f, 12.0f).id (), qstr::info_player);
 	}
 	if (t0 || t1)
 	{
-		// return;
 		return;
 	}
-	// float after = 0;
 	float after = 0.0f;
-	// entity l = world;
 	int l = G->world.ofs ();
-	// while((l = find(l, classname, "target_lock")))
 	while (frame.turn ())
 	{
 		l = bi::find (Ent (l), fld::classname, qstr::target_lock).ofs ();
 		if (!QI (F (OFS_RETURN)))
 			break;
-		// if(l.think == cu_lock_targets && l.nextthink > time) { after = max(after, l.nextthink); }
 		t0 = E (l)->think == game::Fn (fnum::cu_lock_targets);
 		if (QI (t0))
 		{
@@ -245,20 +205,12 @@ void CU_PlayerSpawnedAt (Ent self, Ent xSpot)
 			continue;
 		after = qbi::max_ (after, E (l)->nextthink);
 	}
-	// }
-	// entity t = spawn();
 	int t = bi::spawn ().ofs ();
-	// t.classname = "cu_spawntargets";
 	Ent (t).set (&qfields::classname, qstr::cu_spawntargets);
-	// t.owner = xSpot;
 	Ent (t).set (&qfields::owner, xSpot);
-	// t.enemy = self;
 	Ent (t).set (&qfields::enemy, self);
-	// t.think = CU_SpawnTargets_Think;
 	Ent (t).set (&qfields::think, game::Fn (fnum::CU_SpawnTargets_Think));
-	// t.nextthink = after > 0 ? after + 0.05 : time;
 	Ent (t).set (&qfields::nextthink, after > 0.0f ? after + 0.0500000007f : G->time);
-	// };
 }
 
 // vr_copper_bridge.qc:118
@@ -266,22 +218,17 @@ void VR_CU_Autosave ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CU_Autosave);
-	// if(!deathmatch && !coop)
 	if ((!G->deathmatch) && (!G->coop))
 	{
-		// localcmd("vr_autosave_now\n");
 		bi::localcmd (qstr::vr_autosave_now_nl);
 	}
-	// };
 }
 
 // vr_copper_bridge.qc:128
 void VR_CU_ShaftBlocked (Ent xBlocker)
 {
 	const FnFrame frame (fnum::VR_CU_ShaftBlocked);
-	// VR_Shaft_Blocked(xBlocker);
 	qc::VR_Shaft_Blocked (xBlocker);
-	// };
 }
 } // namespace qc
 

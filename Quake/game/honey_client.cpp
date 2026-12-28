@@ -27,13 +27,10 @@ void Honey_UpdateSecrets ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Honey_UpdateSecrets);
-	// WriteByte(MSG_ALL, SVC_UPDATESTAT);
 	qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
-	// WriteByte(MSG_ALL, 11); // STAT_SECRETS
+	// STAT_SECRETS
 	qc::WriteByte (to::everyone (), 11.0f);
-	// WriteLong(MSG_ALL, total_secrets);
 	qc::WriteLong (to::everyone (), G->total_secrets);
-	// }
 }
 } // namespace qc
 

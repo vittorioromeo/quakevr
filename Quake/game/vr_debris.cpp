@@ -315,41 +315,26 @@ void VR_Debris_Precache ()
 	bi::precache_model (Str::engine (dynamite::bundleModel));
 	bi::precache_sound (Str::engine (dynamite::stickSound));
 	bi::precache_sound (Str::engine (dynamite::bundleSound));
-	// vr_debris_done = FALSE;
 	G->vr_debris_done = 0.0f;
-	// precache_model("progs/vr_rock1.mdl");
 	bi::precache_model (qstr::progs_vr_rock1_mdl);
-	// precache_model("progs/vr_rock2.mdl");
 	bi::precache_model (qstr::progs_vr_rock2_mdl);
-	// precache_model("progs/vr_rock3.mdl");
 	bi::precache_model (qstr::progs_vr_rock3_mdl);
-	// precache_model("progs/vr_rock4.mdl");
 	bi::precache_model (qstr::progs_vr_rock4_mdl);
-	// precache_model("progs/vr_rock5.mdl");
 	bi::precache_model (qstr::progs_vr_rock5_mdl);
-	// precache_model("progs/vr_brick1.mdl");
 	bi::precache_model (qstr::progs_vr_brick1_mdl);
-	// precache_model("progs/vr_brick2.mdl");
 	bi::precache_model (qstr::progs_vr_brick2_mdl);
-	// precache_model("progs/vr_brick3.mdl");
 	bi::precache_model (qstr::progs_vr_brick3_mdl);
-	// precache_model("progs/vr_brick4.mdl");
 	bi::precache_model (qstr::progs_vr_brick4_mdl);
-	// precache_model("progs/vr_explosion_debris.mdl"); // an explosion's chunks (the engine's: vr_explosiondebris.cpp)
+	// an explosion's chunks (the engine's: vr_explosiondebris.cpp)
 	bi::precache_model (qstr::progs_vr_explosion_debris_mdl);
-	// precache_sound("vr/rock1.wav"); // a stone's thud (Misc/quakevr/make_sounds.py)
+	// a stone's thud (Misc/quakevr/make_sounds.py)
 	bi::precache_sound (qstr::vr_rock1_wav);
-	// precache_sound("vr/rock2.wav");
 	bi::precache_sound (qstr::vr_rock2_wav);
-	// precache_sound("vr/rock3.wav");
 	bi::precache_sound (qstr::vr_rock3_wav);
-	// precache_sound("vr/brick1.wav"); // a brick's clack
+	// a brick's clack
 	bi::precache_sound (qstr::vr_brick1_wav);
-	// precache_sound("vr/brick2.wav");
 	bi::precache_sound (qstr::vr_brick2_wav);
-	// precache_sound("vr/brick3.wav");
 	bi::precache_sound (qstr::vr_brick3_wav);
-	// };
 }
 
 // vr_debris.qc:38
@@ -358,12 +343,9 @@ Str VR_Debris_Sound (Ent e)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Debris_Sound);
 	int ternary, ternary_77502, ternary_77503, ternary_77504;
-	// float k = floor(random() * 3);
 	float k = qbi::floor (qbi::random () * 3.0f);
-	// if(e.vr_debris == 2)
 	if (E (e)->vr_debris == 2.0f)
 	{
-		// return k < 1 ? "vr/brick1.wav" : (k < 2 ? "vr/brick2.wav" : "vr/brick3.wav");
 		if (k < 1.0f)
 		{
 			ternary = qstr::vr_brick1_wav.id ();
@@ -380,7 +362,6 @@ Str VR_Debris_Sound (Ent e)
 		ternary = ternary_77502;
 		return Str (ternary);
 	}
-	// return k < 1 ? "vr/rock1.wav" : (k < 2 ? "vr/rock2.wav" : "vr/rock3.wav");
 	if (k < 1.0f)
 	{
 		ternary_77503 = qstr::vr_rock1_wav.id ();
@@ -411,20 +392,15 @@ void VR_Debris_Impact (Ent self, float xSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Debris_Impact);
-	// if(xSpeed < 1.5 || time < self.vr_debris_sound + 0.1)
 	if (xSpeed < 1.5f || G->time < (self->vr_debris_sound + 0.100000001f))
 	{
-		// return;
 		return;
 	}
-	// self.vr_debris_sound = time;
 	self.set (&qfields::vr_debris_sound, G->time);
-	// if(cvar_hget(cvarh_developer)) dprint(sprintf("debris: %s knocks at %.1f m/s\n", self.classname, xSpeed));
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
 		bi::dprint (bi::sprintf (qstr::debris_s_knocks_at_1f_m, self->classname.bits (), xSpeed));
 	}
-	// };
 }
 
 // vr_debris.qc:69
@@ -432,9 +408,7 @@ void VR_Debris_Touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Debris_Touch);
-	// forcegrabbable_touch();
 	qc::forcegrabbable_touch ();
-	// };
 }
 
 // vr_debris.qc:74
@@ -443,7 +417,6 @@ void VR_Debris_Setup (Ent e, float kind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Debris_Setup);
 	int ternary;
-	// e.classname = kind == 2 ? "vr_brick" : "vr_rock";
 	if (kind == 2.0f)
 	{
 		ternary = qstr::vr_brick.id ();
@@ -453,16 +426,12 @@ void VR_Debris_Setup (Ent e, float kind)
 		ternary = qstr::vr_rock.id ();
 	}
 	e.set (&qfields::classname, game::Str (ternary));
-	// e.vr_debris = kind;
 	e.set (&qfields::vr_debris, kind);
 	// (MOVETYPE_TOSS, SOLID_NOT_BUT_TOUCHABLE, FL_FORCEGRABBABLE | FL_EASYHANDTOUCH, handtouch, throwhit, owner, a thrown
 	// thing that deals no damage of its own and stays, VR_Carry_Setup: the light props' one, vr_crates.cpp)
 	qc::VR_LightProp_Setup (e);
-	// e.touch = VR_Debris_Touch;
 	e.set (&qfields::touch, game::Fn (fnum::VR_Debris_Touch));
-	// e.vr_impact = VR_Debris_Impact;
 	e.set (&qfields::vr_impact, game::Fn (fnum::VR_Debris_Impact));
-	// };
 }
 
 /*QUAKED vr_debris_piece (0.6 0.5 0.4) (-6 -6 0) (6 6 8)
@@ -477,38 +446,27 @@ void vr_debris_piece (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_debris_piece);
-	// if(self.model == "")
 	if (QCPP_SEQ (self->model, qstr::empty))
 	{
-		// self.model = "progs/vr_rock1.mdl";
 		self.set (&qfields::model, qstr::progs_vr_rock1_mdl);
 	}
-	// setmodel(self, self.model); // (precached: VR_Debris_Precache)
+	// (precached: VR_Debris_Precache)
 	bi::setmodel (self, self->model);
 	if (self->model == Str::engine (dynamite::stickModel) || self->model == Str::engine (dynamite::bundleModel))
 	{
 		dynamite::setup (self, self->model == Str::engine (dynamite::bundleModel));
 		return;
 	}
-	// traceline(self.origin + '0 0 1', self.origin - '0 0 128', TRUE, self);
 	bi::traceline (self->origin + glm::vec3 (0.0f, 0.0f, 1.0f), self->origin - glm::vec3 (0.0f, 0.0f, 128.0f), 1.0f, self);
-	// setorigin(self, trace_endpos);
 	bi::setorigin (self, G->trace_endpos);
-	// float kind = debrisplace(self);
 	float kind = bi::debrisplace (self);
-	// if(!kind)
 	if (!QI (kind))
 	{
-		// dprint(sprintf("vr_debris_piece at %v: %s is not a rock or a brick\n", self.origin, self.model));
 		bi::dprint (bi::sprintf (qstr::vr_debris_piece_at_v_s, self->origin, self->model.bits ()));
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// VR_Debris_Setup(self, kind);
 	qc::VR_Debris_Setup (self, kind);
-	// };
 }
 
 // vr_debris.qc:118
@@ -517,49 +475,35 @@ void VR_Debris_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Debris_Frame);
 	dynamite::frame (qvr::ServerCtx {});
-	// if(vr_debris_done)
 	if (G->vr_debris_done != 0.0f)
 	{
-		// return;
 		return;
 	}
-	// vr_debris_done = TRUE;
 	G->vr_debris_done = 1.0f;
-	// if(spawnServerFromSaveFile)
 	if (G->spawnServerFromSaveFile != 0.0f)
 	{
-		// return; // a saved game: its entities replace these
+		// a saved game: its entities replace these
 		return;
 	}
-	// float n = debrisplan();
 	float n = bi::debrisplan ();
-	// for(float i = 0; i < n; i++)
 	float i = 0.0f;
 	while (frame.turn () && (i < n))
 	{
-		// entity e = spawn();
 		int e = bi::spawn ().ofs ();
-		// setmodel(e, debrismodel(i));
 		bi::debrismodel (i);
 		bi::setmodel (Ent (e), Str (QI (F (OFS_RETURN))));
-		// float kind = debrisput(e, i); // its skin, size, turn, place and box
+		// its skin, size, turn, place and box
 		float kind = bi::debrisput (Ent (e), i);
-		// if(!kind)
 		if (!QI (kind))
 		{
-			// remove(e);
 			bi::remove (Ent (e));
-			// continue;
-			// VR_Debris_Setup(e, kind);
 		}
 		else
 		{
 			qc::VR_Debris_Setup (Ent (e), kind);
-			// }
 		}
 		i = i + 1.0f;
 	}
-	// };
 }
 } // namespace qc
 

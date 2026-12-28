@@ -90,33 +90,21 @@ void sword_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_die);
-	// self.effects=0;
 	self.set (&qfields::effects, 0.0f);
-	// if(VR_ADMelee_PhantomDrop())
 	if (qc::VR_ADMelee_PhantomDrop (self) != 0.0f)
 	{
-		// self.solid = SOLID_NOT;
 		self.set (&qfields::solid, qk::SOLID_NOT);
-		// setmodel(self, "");
 		bi::setmodel (self, qstr::empty);
-		// self.think = SUB_Remove;
 		self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
-		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
-		// return;
 		return;
 	}
-	// if(random() < 0.5)
 	if (qbi::random () < 0.5f)
 	{
-		// sword_die1();
 		game::playFrame (game::Fn (fnum::sword_die1));
-		// };
 		return;
 	}
-	// sword_dieb1();
 	game::playFrame (game::Fn (fnum::sword_dieb1));
-	// };
 }
 
 // rogue_invis_sw.qc:138
@@ -124,15 +112,10 @@ void sword_pause (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_pause);
-	// self.th_run = sword_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::sword_run1));
-	// self.think = sword_run1;
 	self.set (&qfields::think, game::Fn (fnum::sword_run1));
-	// self.nextthink = time + self.delay;
 	self.set (&qfields::nextthink, G->time + self->delay);
-	// self.delay = 0;
 	self.set (&qfields::delay, 0.0f);
-	// };
 }
 
 // rogue_invis_sw.qc:146
@@ -140,17 +123,11 @@ void sword_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sword_pain);
-	// self.th_run = sword_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::sword_run1));
-	// self.think = sword_run1;
 	self.set (&qfields::think, game::Fn (fnum::sword_run1));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.delay = 0;
 	self.set (&qfields::delay, 0.0f);
-	// self.th_pain = SUB_NullPain;
 	self.set (&qfields::th_pain, game::Fn (fnum::SUB_NullPain));
-	// };
 }
 
 /*QUAKED monster_sword (1 0 0) (-16 -16 -24) (16 16 40) Ambush
@@ -163,7 +140,6 @@ void monster_sword (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_sword);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/sword.mdl", "sound/knight/ksight.wav", "sound/knight/sword1.wav", "sound/player/axhit2.wav"), "Rogue")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_sword_mdl,
 	                                                qstr::sound_knight_ksight_wav,
@@ -173,61 +149,38 @@ void monster_sword (Ent self)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model("progs/sword.mdl");
 	bi::precache_model (qstr::progs_sword_mdl);
-	// precache_sound("knight/sword1.wav");
 	bi::precache_sound (qstr::knight_sword1_wav);
-	// precache_sound("knight/ksight.wav");
 	bi::precache_sound (qstr::knight_ksight_wav);
-	// precache_sound("player/axhit2.wav");
 	bi::precache_sound (qstr::player_axhit2_wav);
-	// if(cvar_hget(cvarh_vr_admelee_drops))
 	if (qbi::cvar_hget (G->cvarh_vr_admelee_drops) != 0.0f)
 	{
-		// VR_ADMelee_Ensure(VR_ADMELEE_PHANTOM); // (the sword it falls as: made and precached now)
+		// (the sword it falls as: made and precached now)
 		qc::VR_ADMelee_Ensure (qk::VR_ADMELEE_PHANTOM);
 	}
-	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/sword.mdl");
 	bi::setmodel (self, qstr::progs_sword_mdl);
-	// setsize(self, '-16 -16 -24', '16 16 40');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
-	// self.health = 150;  // 75;
+	// 75;
 	self.set (&qfields::health, 150.0f);
-	// if(!self.delay)
 	if (!QI (self->delay))
 	{
-		// self.delay = 10;
 		self.set (&qfields::delay, 10.0f);
 	}
-	// self.th_stand = sword_stand1;
 	self.set (&qfields::th_stand, game::Fn (fnum::sword_stand1));
-	// self.th_walk = sword_stand1;
 	self.set (&qfields::th_walk, game::Fn (fnum::sword_stand1));
-	// self.th_run = sword_pause;
 	self.set (&qfields::th_run, game::Fn (fnum::sword_pause));
-	// self.th_melee = sword_atk1;
 	self.set (&qfields::th_melee, game::Fn (fnum::sword_atk1));
-	// self.th_die = sword_die;
 	self.set (&qfields::th_die, game::Fn (fnum::sword_die));
-	// self.th_pain = sword_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::sword_pain));
-	// walkmonster_start();
 	qc::walkmonster_start (self);
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

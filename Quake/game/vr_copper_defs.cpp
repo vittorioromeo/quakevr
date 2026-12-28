@@ -25,7 +25,6 @@ float CU_Rules ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CU_Rules);
-	// return VR_Ruleset() == VR_RULES_COPPER;
 	return qc::VR_Ruleset () == qk::VR_RULES_COPPER;
 }
 } // namespace qc

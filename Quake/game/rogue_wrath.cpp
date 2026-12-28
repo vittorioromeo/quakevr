@@ -162,29 +162,20 @@ void wrath_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_attack);
-	// r = random();
 	float r = qbi::random ();
-	// if(r < 0.25)
 	if (r < 0.25f)
 	{
-		// wrath_at_a01();
 		game::playFrame (game::Fn (fnum::wrath_at_a01), self);
-		// else if(r < 0.65)
 	}
 	else if (r < 0.649999976f)
 	{
-		// wrath_at_b01();
 		game::playFrame (game::Fn (fnum::wrath_at_b01), self);
-		// else
-		// wrath_at_c01();
 	}
 	else
 	{
 		game::playFrame (game::Fn (fnum::wrath_at_c01), self);
-		// sound(self, CHAN_VOICE, "wrath/watt.wav", 1, ATTN_NORM);
 	}
 	qc::sound (self, qk::CHAN_VOICE, qstr::wrath_watt_wav, 1.0f, qk::ATTN_NORM);
-	// };
 }
 
 // rogue_wrath.qc:144
@@ -192,39 +183,26 @@ void wrath_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wrath_pain);
-	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// r = random();
 	float r = qbi::random ();
-	// if(r > 0.1)
 	if (r > 0.100000001f)
 	{
-		// self.pain_finished = time + 0.5;
 		self.set (&qfields::pain_finished, G->time + 0.5f);
-		// return;
 		return;
 	}
-	// if(r < 0.07)
 	if (r < 0.0700000003f)
 	{
-		// wrath_pn_a01();
 		game::playFrame (game::Fn (fnum::wrath_pn_a01));
-		// else
-		// wrath_pn_b01();
 	}
 	else
 	{
 		game::playFrame (game::Fn (fnum::wrath_pn_b01));
-		// self.pain_finished = time + 3;
 	}
 	self.set (&qfields::pain_finished, G->time + 3.0f);
-	// sound(self, CHAN_VOICE, "wrath/wpain.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::wrath_wpain_wav, 1.0f, qk::ATTN_NORM);
-	// };
 }
 
 // rogue_wrath.qc:176
@@ -232,29 +210,17 @@ static void wrath_die15_act (Ent)
 {
 	QCPP_VM ();
 	// void()    wrath_die15 =[ $wrthdt15, wrath_die15 ]
-	// ThrowGib("progs/wrthgib1.mdl", self.health);
 	qc::ThrowGib (game::self (), qstr::progs_wrthgib1_mdl, E (G->self)->health);
-	// ThrowGib("progs/wrthgib2.mdl", self.health);
 	qc::ThrowGib (game::self (), qstr::progs_wrthgib2_mdl, E (G->self)->health);
-	// ThrowGib("progs/wrthgib3.mdl", self.health);
 	qc::ThrowGib (game::self (), qstr::progs_wrthgib3_mdl, E (G->self)->health);
-	// T_RadiusDamage(self, self, 80, world);
 	qc::T_RadiusDamage (G->self, G->self, 80.0f, G->world);
-	// self.origin = self.origin + '0 0 24';
 	game::self ().set (&qfields::origin, E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 24.0f));
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
-	// WriteByte(MSG_BROADCAST, 0);
 	qc::WriteByte (to::everyoneLossy (), 0.0f);
-	// WriteByte(MSG_BROADCAST, 4);
 	qc::WriteByte (to::everyoneLossy (), 4.0f);
-	// remove(self);
 	bi::remove (G->self);
-	// };
 }
 
 /*QUAKED monster_wrath (1 0 0) (-16 -16 -24) (16 16 32) Ambush
@@ -283,61 +249,34 @@ void monster_wrath (Ent self)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model("progs/wrath.mdl");
 	bi::precache_model (qstr::progs_wrath_mdl);
-	// precache_model("progs/w_ball.mdl");
 	bi::precache_model (qstr::progs_w_ball_mdl);
-	// precache_model("progs/wrthgib1.mdl");
 	bi::precache_model (qstr::progs_wrthgib1_mdl);
-	// precache_model("progs/wrthgib2.mdl");
 	bi::precache_model (qstr::progs_wrthgib2_mdl);
-	// precache_model("progs/wrthgib3.mdl");
 	bi::precache_model (qstr::progs_wrthgib3_mdl);
-	// precache_sound("wrath/wsee.wav");
 	bi::precache_sound (qstr::wrath_wsee_wav);
-	// precache_sound("wrath/watt.wav");
 	bi::precache_sound (qstr::wrath_watt_wav);
-	// precache_sound("wrath/wpain.wav");
 	bi::precache_sound (qstr::wrath_wpain_wav);
-	// precache_sound("wrath/wdthc.wav");
 	bi::precache_sound (qstr::wrath_wdthc_wav);
-	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/wrath.mdl");
 	bi::setmodel (self, qstr::progs_wrath_mdl);
-	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
-	// self.health = 400;
 	self.set (&qfields::health, 400.0f);
-	// self.yaw_speed = 35;
 	self.set (&qfields::yaw_speed, 35.0f);
-	// self.th_stand = wrath_stand1;
 	self.set (&qfields::th_stand, game::Fn (fnum::wrath_stand1));
-	// self.th_walk = wrath_walk01;
 	self.set (&qfields::th_walk, game::Fn (fnum::wrath_walk01));
-	// self.th_run = wrath_run01;
 	self.set (&qfields::th_run, game::Fn (fnum::wrath_run01));
-	// self.th_missile = wrath_attack;
 	self.set (&qfields::th_missile, game::Fn (fnum::wrath_attack));
-	// self.th_pain = wrath_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::wrath_pain));
-	// self.th_die = wrath_die02;
 	self.set (&qfields::th_die, game::Fn (fnum::wrath_die02));
-	// flymonster_start();
 	qc::flymonster_start (self);
-	// };
 }
 
 // rogue_wrath.qc:245
@@ -346,75 +285,52 @@ void WrathMissile (Ent self, float AttackNumber)
 	QCPP_VM ();
 	const FnFrame frame (fnum::WrathMissile);
 	glm::vec3 org;
-	// if(!VR_AI_ShotReady(self.origin + self.view_ofs)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + self->view_ofs)))
 	{
 		return;
 	}
-	// dir = normalize((VR_AI_Origin(self.enemy) + '0 0 10') - self.origin);
 	glm::vec3 v0 = qc::VR_AI_Origin (self, self->enemy) + glm::vec3 (0.0f, 0.0f, 10.0f);
 	glm::vec3 dir = qbi::normalize (v0 - self->origin);
-	// dist = vlen(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 	float dist = qbi::vlen (QV (OFS_RETURN) - self->origin);
-	// flytime = dist * 0.002;
 	float flytime = dist * 0.00200000009f;
-	// if(flytime < 0.1)
 	if (flytime < 0.100000001f)
 	{
-		// flytime = 0.1;
 		flytime = 0.100000001f;
 	}
-	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// missile = spawn();
 	int missile = bi::spawn ().ofs ();
-	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
-	// VR_AI_Tag(missile);
 	qc::VR_AI_Tag (self, Ent (missile));
-	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, qk::SOLID_BBOX);
-	// missile.movetype = MOVETYPE_FLYMISSILE;
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
-	// setmodel(missile, "progs/w_ball.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_w_ball_mdl);
-	// setsize(missile, '0 0 0', '0 0 0');
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// if(AttackNumber == 1)
 	switch (qcpp_case (AttackNumber))
 	{
 		case 1:
-			// org = self.origin + v_forward*20 + v_up*12; // 20 // 44;
+			// 20 // 44;
 			v0 = self->origin + (G->v_forward * 20.0f);
 			org = v0 + (G->v_up * 12.0f);
-			// else if(AttackNumber == 2)
 			break;
 		case 2:
-			// org = self.origin + v_forward*18 + v_up*10; // 18 // 42;
+			// 18 // 42;
 			v0 = self->origin + (G->v_forward * 18.0f);
 			org = v0 + (G->v_up * 10.0f);
-			// else if(AttackNumber == 3)
 			break;
 		case 3:
-			// org = self.origin + v_forward*12 + v_up*12 + v_right*20;
 			v0 = self->origin + (G->v_forward * 12.0f);
 			v0 = v0 + (G->v_up * 12.0f);
 			org = v0 + (G->v_right * 20.0f);
-			// else
-			// ASSERT(AttackNumber == 4);
 			break;
 		default:
 			if (!(AttackNumber == 4.0f))
 			{
 				bi::bprint (qstr::assertion_failure_nl_wrathmissile_at_285);
 			}
-			// org = self.origin + v_forward*20 + v_up*16;
 			v0 = self->origin + (G->v_forward * 20.0f);
 			org = v0 + (G->v_up * 16.0f);
-			// if(!VR_AI_ShotReady(org)) { remove(missile); return; }
 			break;
 	}
 	if (!QI (qc::VR_AI_ShotReady (self, org)))
@@ -422,23 +338,14 @@ void WrathMissile (Ent self, float AttackNumber)
 		bi::remove (Ent (missile));
 		return;
 	}
-	// setorigin(missile, org);
 	bi::setorigin (Ent (missile), org);
-	// missile.velocity = dir * 400;
 	Ent (missile).set (&qfields::velocity, dir * 400.0f);
-	// missile.avelocity = '300 300 300';
 	Ent (missile).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));
-	// missile.enemy = self.enemy;
 	Ent (missile).set (&qfields::enemy, self->enemy);
-	// missile.touch = WrathMissileTouch;
 	Ent (missile).set (&qfields::touch, game::Fn (fnum::WrathMissileTouch));
-	// missile.nextthink = time + 0.1;
 	Ent (missile).set (&qfields::nextthink, G->time + 0.100000001f);
-	// missile.think = WrathHome;
 	Ent (missile).set (&qfields::think, game::Fn (fnum::WrathHome));
-	// self.attack_finished = time + 2;
 	self.set (&qfields::attack_finished, G->time + 2.0f);
-	// };
 }
 
 // rogue_wrath.qc:302
@@ -447,20 +354,14 @@ void WrathHome (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::WrathHome);
 	float ternary;
-	// if(self.enemy.health < 1)
 	if (E (self->enemy)->health < 1.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// vector aim = VR_AI_HomePoint(self.enemy.origin);
 	glm::vec3 aim = qc::VR_AI_HomePoint (self, E (self->enemy)->origin);
-	// if(self.vr_ai_gate > 0)
 	if (self->vr_ai_gate > 0.0f)
 	{
-		// self.velocity = normalize(aim - self.origin) * (skill == 3 ? 550 : 400);
 		glm::vec3 v0 = qbi::normalize (aim - self->origin);
 		if (G->skill == 3.0f)
 		{
@@ -471,24 +372,17 @@ void WrathHome (Ent self)
 			ternary = 400.0f;
 		}
 		self.set (&qfields::velocity, v0 * ternary);
-		// else if(skill == 3)
 	}
 	else if (G->skill == 3.0f)
 	{
-		// ai_track(self.enemy, 550);
 		qc::ai_track (self, self->enemy, 550.0f);
-		// else
-		// ai_track(self.enemy, 400);
 	}
 	else
 	{
 		qc::ai_track (self, self->enemy, 400.0f);
-		// self.nextthink = time + 0.1;
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.think = WrathHome;
 	self.set (&qfields::think, game::Fn (fnum::WrathHome));
-	// };
 }
 
 // rogue_wrath.qc:322
@@ -496,46 +390,29 @@ void WrathMissileTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::WrathMissileTouch);
-	// if(other == self.owner ||
-	// other.classname == "monster_wrath" ||
-	// other.classname == "monster_super_wrath")
 	if ((G->other == E (G->self)->owner) || QCPP_SEQ (E (G->other)->classname, qstr::monster_wrath) ||
 	    QCPP_SEQ (E (G->other)->classname, qstr::monster_super_wrath))
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;        // don't explode on any wraths
+		// don't explode on any wraths
 		return;
 	}
-	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
+	// VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
-	// if(other.classname == "monster_zombie")
 	if (QCPP_SEQ (E (G->other)->classname, qstr::monster_zombie))
 	{
-		// T_Damage(other, self, self, 110);
 		qc::T_Damage (G->other, G->self, G->self, 110.0f);
 	}
-	// T_RadiusDamage(self, self.owner, 20, world);
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), 20.0f, G->world);
-	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NORM);
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
-	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.touch = SUB_Null;
 	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
-	// setmodel(self, "progs/s_explod.spr");
 	bi::setmodel (G->self, qstr::progs_s_explod_spr);
-	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	// s_explode1();
 	game::playFrame (game::Fn (fnum::s_explode1));
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

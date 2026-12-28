@@ -54,13 +54,10 @@ void VR_WallTorch_TestShot ()
 	int t6 = I (80526); // (read before written on a path: the VM's slot)
 	int t9;
 	glm::vec3 dir;
-	// if(vr_wt_test_until && time >= vr_wt_test_until)
 	if (G->vr_wt_test_until && (G->time >= G->vr_wt_test_until))
 	{
-		// vr_wt_test_target.wt_state != 0, vr_wt_test_target.carry_player == self,
 		t0 = E (G->vr_wt_test_target)->wt_state != 0.0f;
 		t6 = QI (E (G->vr_wt_test_target)->carry_player == G->self);
-		// vr_blood_sent - vr_wt_test_blood, vr_wt_test_missile != world && vr_wt_test_missile.model != string_null));
 		float t7 = G->vr_blood_sent - G->vr_wt_test_blood;
 		float t8 = G->vr_wt_test_missile != G->world;
 		if (QI (t8))
@@ -69,36 +66,25 @@ void VR_WallTorch_TestShot ()
 		}
 		bi::dprint (
 		    bi::sprintf (qstr::walltorch_result_kind_g_detached_g, G->vr_wt_test_kind, t0, t6, t7, float (t8 && QF (t9))));
-		// vr_wt_test_until = 0;
 		G->vr_wt_test_until = 0.0f;
 	}
-	// float kind = cvar_hget(cvarh_vr_test_walltorch_shot);
 	float kind = qbi::cvar_hget (G->cvarh_vr_test_walltorch_shot);
-	// if(kind < 0)
 	if (kind < 0.0f)
 	{
-		// return;
 		return;
 	}
-	// cvar_set("vr_test_walltorch_shot", "-1");
 	bi::cvar_set (qstr::vr_test_walltorch_shot, qstr::n1);
-	// if(self.health <= 0)
 	if (E (G->self)->health <= 0.0f)
 	{
-		// return;
 		return;
 	}
-	// entity t = world;
 	int t = G->world.ofs ();
-	// float best = VR_WALLTORCH_TEST_REACH;
 	float best = qk::VR_WALLTORCH_TEST_REACH;
-	// float all = 0; // (how many this map has at all: so that no wall torch within reach says the map has none)
+	// (how many this map has at all: so that no wall torch within reach says the map has none)
 	float all = 0.0f;
-	// for(entity e = nextent(world); e != world; e = nextent(e))
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && (e != G->world.ofs ()))
 	{
-		// if(e.classname != "light_torch_small_walltorch" || e.wt_state != 0)
 		t0 = QCPP_SNE (E (e)->classname, qstr::light_torch_small_walltorch);
 		if (!QI (t0))
 		{
@@ -106,201 +92,128 @@ void VR_WallTorch_TestShot ()
 		}
 		if (t0 || QF (t6))
 		{
-			// continue;
-			// all = all + 1;
 		}
 		else
 		{
 			all = all + 1.0f;
-			// float d = vlen(e.origin - self.origin);
 			float d = qbi::vlen (E (e)->origin - E (G->self)->origin);
-			// if(d < best)
 			if (d < best)
 			{
-				// best = d;
 				best = d;
-				// t = e;
 				t = e;
 			}
-			// }
 		}
 		e = bi::nextent (Ent (e)).ofs ();
 	}
-	// if(t == world)
 	if (t == G->world.ofs ())
 	{
-		// dprint(sprintf("walltorch test: no wall torch on a wall within reach (%g in this map)\n", all));
 		bi::dprint (bi::sprintf (qstr::walltorch_test_no_wall_torch_on, all));
-		// return;
 		return;
 	}
-	// vector mid = 0.5 * (t.absmin + t.absmax);
 	glm::vec3 mid = 0.5f * (E (t)->absmin + E (t)->absmax);
-	// dprint(sprintf("walltorch test: kind %g at the wall torch at %v\n", kind, t.origin));
 	bi::dprint (bi::sprintf (qstr::walltorch_test_kind_g_at_the, kind, E (t)->origin));
-	// vr_wt_test_target = t;
 	G->vr_wt_test_target = Ent (t);
-	// vr_wt_test_missile = world;
 	G->vr_wt_test_missile = G->world;
-	// vr_wt_test_kind = kind;
 	G->vr_wt_test_kind = kind;
-	// vr_wt_test_blood = vr_blood_sent;
 	G->vr_wt_test_blood = G->vr_blood_sent;
-	// vr_wt_test_until = time + 1;
 	G->vr_wt_test_until = G->time + 1.0f;
-	// if(kind == 23)
 	if (kind == 23.0f)
 	{
-		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, mid, normalize(mid - self.origin));
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, mid, qbi::normalize (mid - E (G->self)->origin));
-		// T_Damage(t, self, self, 20);
 		qc::T_Damage (Ent (t), G->self, G->self, 20.0f);
-		// VR_HitBloodSplash(t, mid, 20);
 		qc::VR_HitBloodSplash (Ent (t), mid, 20.0f);
-		// VR_HitBlood(t, mid, '0 0 0', 20);
 		qc::VR_HitBlood (Ent (t), mid, glm::vec3 (0.0f, 0.0f, 0.0f), 20.0f);
-		// VR_Hit_End();
 		qc::VR_Hit_End ();
-		// return;
 		return;
 	}
-	// if(kind == 24)
 	if (kind == 24.0f)
 	{
-		// VR_WallTorch_Grip(t, self, cVR_MainHand, "test immediate grip");
 		qc::VR_WallTorch_Grip (Ent (t), G->self, qk::cVR_MainHand, qstr::test_immediate_grip);
-		// dprint(sprintf("walltorch grip result: detached=%g held=%g\n", t.wt_state != 0, t.carry_player == self));
 		bi::dprint (bi::sprintf (qstr::walltorch_grip_result_detached_g_held,
 		                         float (E (t)->wt_state != 0.0f),
 		                         float (E (t)->carry_player == G->self)));
-		// return;
 		return;
 	}
-	// if(kind >= VR_WALLTORCH_TEST_BOLT && kind != 25 && kind != 26) // (25, 26: a prop flung, below)
+	// (25, 26: a prop flung, below)
 	if ((kind >= qk::VR_WALLTORCH_TEST_BOLT) && (kind != 25.0f) && (kind != 26.0f))
 	{
-		// if(kind == VR_WALLTORCH_TEST_BOLT)
 		if (kind == qk::VR_WALLTORCH_TEST_BOLT)
 		{
-			// dprint("walltorch test: a lightning bolt at it\n");
 			bi::dprint (qstr::walltorch_test_a_lightning_bolt_at);
-			// LightningDamage(self.origin + self.view_ofs, mid, self, cvar_hget(cvarh_vr_dmg_lightning));
 			qc::LightningDamage (E (G->self)->origin + E (G->self)->view_ofs,
 			                     mid,
 			                     G->self,
 			                     qbi::cvar_hget (G->cvarh_vr_dmg_lightning));
-			// return;
 			return;
 		}
-		// entity blast = spawn();
 		int blast = bi::spawn ().ofs ();
-		// setorigin(blast, t.origin);
 		bi::setorigin (Ent (blast), E (t)->origin);
-		// dprint("walltorch test: a blast at it\n");
 		bi::dprint (qstr::walltorch_test_a_blast_at_it);
-		// T_RadiusDamage(blast, self, VR_WALLTORCH_TEST_BLAST_RADIUS, world);
 		qc::T_RadiusDamage (Ent (blast), G->self, qk::VR_WALLTORCH_TEST_BLAST_RADIUS, G->world);
-		// remove(blast);
 		bi::remove (Ent (blast));
-		// return;
 		return;
 	}
-	// if(kind >= VR_WALLTORCH_TEST_THROW)
 	if (kind >= qk::VR_WALLTORCH_TEST_THROW)
 	{
-		// entity p = world;
 		int p = G->world.ofs ();
-		// best = VR_WALLTORCH_TEST_PROPS;
 		best = qk::VR_WALLTORCH_TEST_PROPS;
-		// for(entity e = nextent(world); e != world; e = nextent(e))
 		int e_77510 = bi::nextent (G->world).ofs ();
 		while (frame.turn () && (e_77510 != G->world.ofs ()))
 		{
-			// if(!e.vr_rigid || e.carry_player != world || e == t ||
-			// !(e.touch == forcegrabbable_touch || e.vr_impact))
 			if (!E (e_77510)->vr_rigid || (E (e_77510)->carry_player != G->world) || (e_77510 == t) ||
 			    !((E (e_77510)->touch == game::Fn (fnum::forcegrabbable_touch)) || E (e_77510)->vr_impact.bits ()))
 			{
-				// continue;
-				// float d = vlen(e.origin - self.origin);
 			}
 			else
 			{
 				float d_77511 = qbi::vlen (E (e_77510)->origin - E (G->self)->origin);
-				// if(d < best)
 				if (d_77511 < best)
 				{
-					// best = d;
 					best = d_77511;
-					// p = e;
 					p = e_77510;
 				}
-				// }
 			}
 			e_77510 = bi::nextent (Ent (e_77510)).ofs ();
 		}
-		// if(p == world)
 		if (p == G->world.ofs ())
 		{
-			// dprint("walltorch test: no loose prop to throw\n");
 			bi::dprint (qstr::walltorch_test_no_loose_prop_to);
-			// return;
 			return;
 		}
-		// vector to = normalize(mid - (self.origin + self.view_ofs)); // (the line from your eyes to it)
+		// (the line from your eyes to it)
 		glm::vec3 to = qbi::normalize (mid - (E (G->self)->origin + E (G->self)->view_ofs));
-		// dir_x = -to_y;
 		dir.x = 0.0f - to.y;
-		// dir_y = to_x;
 		dir.y = to.x;
-		// dir_z = 0;
 		dir.z = 0.0f;
-		// float speed = cvar_hget(cvarh_vr_test_fling_speed) * VRMetersToUnits() * (kind == 26 ? 0.2 : 1);
 		t0 = qbi::cvar_hget (G->cvarh_vr_test_fling_speed);
 		t0 = t0 * qc::VRMetersToUnits ();
 		float speed = t0 * (kind == 26.0f ? 0.200000003f : 1.0f);
-		// p.owner = world;
 		Ent (p).set (&qfields::owner, G->world);
-		// p.carry_player = world;
 		Ent (p).set (&qfields::carry_player, G->world);
-		// p.carry_letgo = world;
 		Ent (p).set (&qfields::carry_letgo, G->world);
-		// p.throwhit = (kind == 25 || kind == 26) ? QVR_THROWHIT_HIT : QVR_THROWHIT_NEVER_HIT; // (20: a throw, not a prop resting where it fell)
+		// (20: a throw, not a prop resting where it fell)
 		Ent (p).set (&qfields::throwhit,
 		             (kind == 25.0f) || (kind == 26.0f) ? qk::QVR_THROWHIT_HIT : qk::QVR_THROWHIT_NEVER_HIT);
-		// p.vr_fling_hit = 0;
 		Ent (p).set (&qfields::vr_fling_hit, 0.0f);
-		// p.fg_state = 0;
 		Ent (p).set (&qfields::fg_state, 0.0f);
-		// p.flags = p.flags - (p.flags & FL_ONGROUND);
 		Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND));
-		// setorigin(p, mid - dir * (0.5 * max(t.size_x, t.size_y) + 40) - 0.5 * (p.mins + p.maxs));
 		bi::setorigin (Ent (p),
 		               (mid - (dir * ((0.5f * qbi::max_ (E (t)->size.x, E (t)->size.y)) + 40.0f))) -
 		                   (0.5f * (E (p)->mins + E (p)->maxs)));
-		// p.velocity = dir * speed;
 		Ent (p).set (&qfields::velocity, dir * speed);
-		// cvar_hget(cvarh_vr_test_fling_speed)));
 		bi::dprint (bi::sprintf (qstr::walltorch_test_s_sent_at_it,
 		                         E (p)->classname.bits (),
 		                         dir,
 		                         qbi::cvar_hget (G->cvarh_vr_test_fling_speed)));
-		// return;
 		return;
 	}
-	// vr_wt_test_missile = VR_Test_Fire(kind, mid);
 	G->vr_wt_test_missile = qc::VR_Test_Fire (kind, mid);
-	// if(kind == 2 && vr_wt_test_missile != world)
 	if ((kind == 2.0f) && (G->vr_wt_test_missile != G->world))
 	{
-		// vector dir = normalize(mid - (self.origin + self.view_ofs));
 		glm::vec3 dir_77521 = qbi::normalize (mid - (E (G->self)->origin + E (G->self)->view_ofs));
-		// setorigin(vr_wt_test_missile, mid - dir * 40);
 		bi::setorigin (G->vr_wt_test_missile, mid - (dir_77521 * 40.0f));
-		// vr_wt_test_missile.velocity = dir * 800;
 		G->vr_wt_test_missile.set (&qfields::velocity, dir_77521 * 800.0f);
 	}
-	// };
 }
 } // namespace qc
 

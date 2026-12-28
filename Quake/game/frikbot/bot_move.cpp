@@ -45,9 +45,7 @@ void bot_jump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_jump);
-	// self.button2 = TRUE;
 	self.set (&qfields::button2, 1.0f);
-	// };
 }
 
 // frikbot/bot_move.qc:52
@@ -55,37 +53,26 @@ float bot_can_rj (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::bot_can_rj);
-	// if(e.b_skill == 0)
 	if (E (e)->b_skill == 0.0f)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(e.items & 4194304)
 	if ((float)((int)E (e)->items & (int)4194304.0f) != 0.0f)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(!((e.items & 32) && (e.ammo_rockets > 0)))
 	if (!((float)((int)E (e)->items & (int)32.0f) && (E (e)->ammo_rockets > 0.0f)))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(e.items & 1048576)
 	if ((float)((int)E (e)->items & (int)1048576.0f) != 0.0f)
 	{
-		// return TRUE;
 		return 1.0f;
 	}
-	// if(e.health > 50)
 	if (E (e)->health > 50.0f)
 	{
-		// return TRUE;
 		return 1.0f;
 	}
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -94,48 +81,36 @@ float frik_recognize_plat (Ent self, float flag)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::frik_recognize_plat);
-	// if((self.classname != "waypoint") && !(self.flags & FL_ONGROUND))
 	if (QCPP_SNE (self->classname, qstr::waypoint) && !(float)((int)self->flags & (int)qk::FL_ONGROUND))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// traceline(self.origin, self.origin - '0 0 64', TRUE, self);
 	bi::traceline (self->origin, self->origin - glm::vec3 (0.0f, 0.0f, 64.0f), 1.0f, self);
-	// if(trace_ent != world)
 	if (G->trace_ent != G->world)
 	{
-		// if(flag) // afect bot movement too
+		// afect bot movement too
 		if (flag != 0.0f)
 		{
-			// if(self.keys & KEY_MOVEUP)
 			if ((float)((int)self->keys & (int)qk::KEY_MOVEUP) != 0.0f)
 			{
-				// if(trace_ent.velocity_z > 0)
 				if (!(E (G->trace_ent)->velocity.z > 0.0f))
 				{
 					return 1.0f;
 				}
-				// self.keys = self.keys & 960; // 960 is all view keys
+				// 960 is all view keys
 				self.set (&qfields::keys, (float)((int)self->keys & (int)960.0f));
-				// return TRUE;
 				return 1.0f;
 			}
-			// else if(self.keys & KEY_MOVEDOWN)
 			if ((float)((int)self->keys & (int)qk::KEY_MOVEDOWN) != 0.0f)
 			{
-				// if(trace_ent.velocity_z < 0)
 				if (E (G->trace_ent)->velocity.z < 0.0f)
 				{
-					// self.keys = self.keys & 960;
 					self.set (&qfields::keys, (float)((int)self->keys & (int)960.0f));
 				}
-				// return TRUE;
 			}
 		}
 		return 1.0f;
 	}
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -144,58 +119,40 @@ float frik_KeysForDir (Ent self, glm::vec3 sdir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::frik_KeysForDir);
-	// outkeys = 0;
 	float outkeys = 0.0f;
-	// if(sdir_x || sdir_y)
 	if (sdir.x || sdir.y)
 	{
-		// keydir = vectoangles(sdir);
 		glm::vec3 keydir = bi::vectoangles (sdir);
-		// tang = angcomp(keydir_y, self.v_angle_y);
 		float tang = qc::angcomp (keydir.y, self->v_angle.y);
-		// if((tang <= 150) && (tang >= 30))
 		if ((tang <= 150.0f) && (tang >= 30.0f))
 		{
-			// outkeys = outkeys + KEY_MOVELEFT;
 			outkeys = outkeys + qk::KEY_MOVELEFT;
-			// else if((tang >= -150) && (tang <= -30))
 		}
 		else if ((tang >= -150.0f) && (tang <= -30.0f))
 		{
-			// outkeys = outkeys + KEY_MOVERIGHT;
 			outkeys = outkeys + qk::KEY_MOVERIGHT;
 		}
-		// if(fabs(tang) <= 60)
 		if (qbi::fabs (tang) <= 60.0f)
 		{
-			// outkeys = outkeys + KEY_MOVEFORWARD;
 			outkeys = outkeys + qk::KEY_MOVEFORWARD;
-			// else if(fabs(tang) >= 120)
 		}
 		else
 		{
 			if (qbi::fabs (tang) >= 120.0f)
 			{
-				// outkeys = outkeys + KEY_MOVEBACK;
 				outkeys = outkeys + qk::KEY_MOVEBACK;
 			}
-			// if(sdir_z > 0)
 		}
 	}
 	if (sdir.z > 0.0f)
 	{
-		// outkeys = outkeys + KEY_MOVEUP;
 		outkeys = outkeys + qk::KEY_MOVEUP;
-		// return outkeys;
 		return outkeys;
 	}
-	// else if(sdir_z < 0)
 	if (sdir.z < 0.0f)
 	{
-		// outkeys = outkeys + KEY_MOVEDOWN;
 		outkeys = outkeys + qk::KEY_MOVEDOWN;
 	}
-	// return outkeys;
 	return outkeys;
 }
 
@@ -205,87 +162,53 @@ void frik_obstructed (Ent self, glm::vec3 whichway, float danger)
 	QCPP_VM ();
 	const FnFrame frame (fnum::frik_obstructed);
 	float dist;
-	// vector disway = '0 0 0';
 	glm::vec3 disway = glm::vec3 (0.0f, 0.0f, 0.0f);
-	// if(self.b_aiflags & AI_BLIND)
 	if ((float)((int)self->b_aiflags & (int)qk::AI_BLIND) != 0.0f)
 	{
-		// return;
 		return;
 	}
-	// vector org = realorigin(self.target1);
 	glm::vec3 org = qc::realorigin (self->target1);
-	// if(danger)
 	if (danger != 0.0f)
 	{
-		// self.b_aiflags = self.b_aiflags | AI_DANGER;
 		self.set (&qfields::b_aiflags, (float)((int)self->b_aiflags | (int)qk::AI_DANGER));
-		// self.keys = frik_KeysForDir('0 0 0' - whichway);
 		self.set (&qfields::keys, qc::frik_KeysForDir (self, glm::vec3 (0.0f, 0.0f, 0.0f) - whichway));
 	}
-	// if(self.b_aiflags & AI_PRECISION)
 	if ((float)((int)self->b_aiflags & (int)qk::AI_PRECISION) != 0.0f)
 	{
-		// return;
 		return;
 	}
-	// if(self.target1)
 	if (self->target1)
 	{
-		// if(self.b_aiflags & AI_OBSTRUCTED)
 		if ((float)((int)self->b_aiflags & (int)qk::AI_OBSTRUCTED) != 0.0f)
 		{
-			// if(!(self.b_aiflags & AI_DANGER))
 			if (!QI ((float)((int)self->b_aiflags & (int)qk::AI_DANGER)))
 			{
-				// self.b_aiflags = self.b_aiflags - AI_OBSTRUCTED;
 				self.set (&qfields::b_aiflags, self->b_aiflags - qk::AI_OBSTRUCTED);
-				// return;
 				return;
 			}
-			// else if(!danger)
 			if (!QI (danger))
 			{
-				// return;
 				return;
 			}
-			// self.obs_dir = whichway;
 		}
 		self.set (&qfields::obs_dir, whichway);
-		// disway_x = whichway_y * -1;
 		disway.x = whichway.y * -1.0f;
-		// disway_y = whichway_x;
 		disway.y = whichway.x;
-		// dist = vlen(org - (self.origin + disway));
 		dist = qbi::vlen (org - (self->origin + disway));
-		// disway_x = whichway_y;
 		disway.x = whichway.y;
-		// disway_y = whichway_x * -1;
 		disway.y = whichway.x * -1.0f;
-		// self.wallhug = vlen(org - (self.origin + disway)) > dist;
 		self.set (&qfields::wallhug, float (qbi::vlen (org - (self->origin + disway)) > dist));
-		// self.b_aiflags = self.b_aiflags | AI_OBSTRUCTED;
 		self.set (&qfields::b_aiflags, (float)((int)self->b_aiflags | (int)qk::AI_OBSTRUCTED));
-		// };
 		return;
 	}
-	// disway_x = whichway_y * -1;
 	disway.x = whichway.y * -1.0f;
-	// disway_y = whichway_x;
 	disway.y = whichway.x;
-	// dist = vlen(disway - self.obs_dir);
 	dist = qbi::vlen (disway - self->obs_dir);
-	// disway_x = whichway_y;
 	disway.x = whichway.y;
-	// disway_y = whichway_x * -1;
 	disway.y = whichway.x * -1.0f;
-	// self.wallhug = vlen(disway - self.obs_dir) < dist;
 	self.set (&qfields::wallhug, float (qbi::vlen (disway - self->obs_dir) < dist));
-	// self.obs_dir = whichway;
 	self.set (&qfields::obs_dir, whichway);
-	// self.b_aiflags = self.b_aiflags | AI_OBSTRUCTED;
 	self.set (&qfields::b_aiflags, (float)((int)self->b_aiflags | (int)qk::AI_OBSTRUCTED));
-	// };
 }
 
 // frikbot/bot_move.qc:218
@@ -294,223 +217,151 @@ void frik_obstacles (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::frik_obstacles);
 	float conts;
-	// if(!(self.flags & FL_ONGROUND))
 	if (!QI ((float)((int)self->flags & (int)qk::FL_ONGROUND)))
 	{
-		// return;
 		return;
 	}
-	// ang = normalize(self.velocity);
 	glm::vec3 ang = qbi::normalize (self->velocity);
-	// ang_z = 0;
 	ang.z = 0.0f;
-	// start = self.origin + ang * 32; // ahem
+	// ahem
 	glm::vec3 start = self->origin + (ang * 32.0f);
-	// start_z = self.origin_z + self.maxs_z;
 	start.z = self->origin.z + self->maxs.z;
-	// stop = start;
 	glm::vec3 stop = start;
-	// stop_z = self.origin_z + self.mins_z;
 	stop.z = self->origin.z + self->mins.z;
-	// traceline(start, stop - '0 0 256', TRUE, self);
 	bi::traceline (start, stop - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, self);
-	// if(trace_allsolid || trace_startsolid)
 	if (G->trace_allsolid || G->trace_startsolid)
 	{
-		// return;
 		return;
 	}
-	// hgt = trace_endpos_z - stop_z;
 	float hgt = G->trace_endpos.z - stop.z;
-	// if(hgt < 0)
 	if (hgt < 0.0f)
 	{
-		// conts = pointcontents(trace_endpos + '0 0 4');
 		conts = bi::pointcontents (G->trace_endpos + glm::vec3 (0.0f, 0.0f, 4.0f));
-		// if(trace_fraction == 1 && conts == CONTENT_EMPTY)
 		if ((G->trace_fraction == 1.0f) && (conts == qk::CONTENT_EMPTY))
 		{
-			// traceline(trace_endpos, trace_endpos - '0 0 1024', TRUE, self);
 			bi::traceline (G->trace_endpos, G->trace_endpos - glm::vec3 (0.0f, 0.0f, 1024.0f), 1.0f, self);
-			// conts = pointcontents(trace_endpos + '0 0 4');
 			conts = bi::pointcontents (G->trace_endpos + glm::vec3 (0.0f, 0.0f, 4.0f));
 		}
-		// if(conts < CONTENT_WATER)
 		if (conts < qk::CONTENT_WATER)
 		{
-			// self.b_aiflags = self.b_aiflags - (self.b_aiflags & AI_BLIND);
 			self.set (&qfields::b_aiflags, self->b_aiflags - (float)((int)self->b_aiflags & (int)qk::AI_BLIND));
-			// frik_obstructed(ang, TRUE);
 			qc::frik_obstructed (self, ang, 1.0f);
-			// return;
 			return;
 		}
-		// if(self.b_aiflags & AI_BLIND)
 	}
 	if ((float)((int)self->b_aiflags & (int)qk::AI_BLIND) != 0.0f)
 	{
-		// return;
 		return;
 	}
-	// if(hgt > 18)
 	if (hgt > 18.0f)
 	{
-		// bot_jump();
 		qc::bot_jump (self);
-		// return;
 		return;
 	}
-	// if(hgt >= 0)
 	if (hgt >= 0.0f)
 	{
-		// return;
 		return;
 	}
-	// conts = pointcontents(trace_endpos + '0 0 4');
 	conts = bi::pointcontents (G->trace_endpos + glm::vec3 (0.0f, 0.0f, 4.0f));
-	// start = stop - '0 0 8';
 	start = stop - glm::vec3 (0.0f, 0.0f, 8.0f);
-	// stop = start + ang *  256;
 	stop = start + (ang * 256.0f);
-	// traceline(start, stop, TRUE, self);
 	bi::traceline (start, stop, 1.0f, self);
-	// test = vlen(trace_endpos - start);
 	float test = qbi::vlen (G->trace_endpos - start);
-	// if(test <= 20)
 	if (test <= 20.0f)
 	{
-		// return; // it's a walkable gap, do nothing
+		// it's a walkable gap, do nothing
 		return;
 	}
-	// ang_x = self.velocity_y * -1;
 	ang.x = self->velocity.y * -1.0f;
-	// ang_y = self.velocity_x;
 	ang.y = self->velocity.x;
-	// ang = normalize(ang);
 	ang = qbi::normalize (ang);
-	// traceline(start - (ang * 10), start + (ang * 10), TRUE, self);
 	bi::traceline (start - (ang * 10.0f), start + (ang * 10.0f), 1.0f, self);
-	// if((trace_fraction != 1) || trace_startsolid)
 	if ((G->trace_fraction != 1.0f) || G->trace_startsolid)
 	{
-		// return; // gap is only 20 wide, walkable
+		// gap is only 20 wide, walkable
 		return;
 	}
-	// ang = self.velocity;
 	ang = self->velocity;
-	// ang_z = 0;
 	ang.z = 0.0f;
 	// dist = ((540 / sv_gravity) * vlen(ang))/* + 32./;
 	float dist = (540.0f / G->sv_gravity) * qbi::vlen (ang);
-	// if(test > dist) // I can't make it
+	// I can't make it
 	if (test > dist)
 	{
-		// if(conts < -3) // bad stuff down dare
+		// bad stuff down dare
 		if (conts < -3.0f)
 		{
-			// frik_obstructed(ang, TRUE);
 			qc::frik_obstructed (self, ang, 1.0f);
-			// return;
 			return;
 		}
-		// if(self.target1)
 		if (self->target1)
 		{
-			// stop = realorigin(self.target1);
 			stop = qc::realorigin (self->target1);
-			// if((stop_z - self.origin_z) < -32)
 			if ((stop.z - self->origin.z) < -32.0f)
 			{
-				// return; // safe to fall
+				// safe to fall
 				return;
 			}
-			// frik_obstructed(ang, FALSE);
 		}
 		qc::frik_obstructed (self, ang, 0.0f);
-		// return;
 		return;
 	}
-	// ang = normalize(ang);
 	ang = qbi::normalize (ang);
-	// traceline(self.origin, self.origin + (ang * (test + 20)), TRUE, self);
 	bi::traceline (self->origin, self->origin + (ang * (test + 20.0f)), 1.0f, self);
-	// if(trace_fraction != 1)
 	if (G->trace_fraction != 1.0f)
 	{
-		// if(conts < -3) // bad stuff down dare
+		// bad stuff down dare
 		if (conts < -3.0f)
 		{
-			// frik_obstructed(ang, TRUE);
 			qc::frik_obstructed (self, ang, 1.0f);
-			// return;
 			return;
 		}
-		// if(self.target1)
 		if (self->target1)
 		{
-			// stop = realorigin(self.target1);
 			stop = qc::realorigin (self->target1);
-			// if((stop_z - self.origin_z) < -32)
 			if ((stop.z - self->origin.z) < -32.0f)
 			{
-				// return; // safe to fall
+				// safe to fall
 				return;
 			}
-			// frik_obstructed(ang, FALSE);
 		}
 		qc::frik_obstructed (self, ang, 0.0f);
-		// return;
 		return;
 	}
-	// if(self.target1)
 	if (self->target1)
 	{
-		// test = vlen(self.target1.origin - (ang + self.origin));
 		test = qbi::vlen (E (self->target1)->origin - (ang + self->origin));
-		// if(test > vlen(self.target1.origin - self.origin))
 		if (test > qbi::vlen (E (self->target1)->origin - self->origin))
 		{
-			// if(conts < -3) // bad stuff down dare
+			// bad stuff down dare
 			if (conts < -3.0f)
 			{
-				// frik_obstructed(ang, TRUE);
 				qc::frik_obstructed (self, ang, 1.0f);
-				// return;
 				return;
 			}
-			// frik_obstructed(ang, FALSE);
 			qc::frik_obstructed (self, ang, 0.0f);
-			// return;
 			return;
 		}
-		// if(hgt < -18)
 	}
 	if (hgt < -18.0f)
 	{
-		// if(conts < -3) // bad stuff down dare
+		// bad stuff down dare
 		if (conts < -3.0f)
 		{
-			// frik_obstructed(ang, TRUE);
 			qc::frik_obstructed (self, ang, 1.0f);
-			// return;
 			return;
 		}
-		// if(self.target1)
 		if (self->target1)
 		{
-			// stop = realorigin(self.target1);
 			stop = qc::realorigin (self->target1);
-			// if((stop_z - self.origin_z) < -32)
 			if ((stop.z - self->origin.z) < -32.0f)
 			{
-				// return; // safe to fall
+				// safe to fall
 				return;
 			}
-			// bot_jump();
 		}
 		qc::bot_jump (self);
 	}
-	// };
 }
 
 // frikbot/bot_move.qc:379
@@ -519,66 +370,44 @@ void frik_dodge_obstruction (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::frik_dodge_obstruction);
 	glm::vec3 way = QV (77499); // (read before written on a path: the VM's slot)
-	// if(!(self.b_aiflags & AI_OBSTRUCTED))
 	if (!QI ((float)((int)self->b_aiflags & (int)qk::AI_OBSTRUCTED)))
 	{
-		// return;
 		return;
 	}
 	// if((self.b_aiflags & (AI_BLIND | AI_PRECISION)) || !(self.flags & FL_ONGROUND))
 	if ((float)((int)self->b_aiflags & (int)160.0f) || !(float)((int)self->flags & (int)qk::FL_ONGROUND))
 	{
-		// self.b_aiflags = self.b_aiflags - AI_OBSTRUCTED;
 		self.set (&qfields::b_aiflags, self->b_aiflags - qk::AI_OBSTRUCTED);
-		// return;
 		return;
 	}
-	// oflags = self.flags;
 	float oflags = self->flags;
-	// org = self.origin;
 	glm::vec3 org = self->origin;
-	// yaw = vectoyaw(self.obs_dir);
 	float yaw = bi::vectoyaw (self->obs_dir);
-	// if(walkmove(yaw, 32))
 	if (bi::walkmove (yaw, 32.0f) != 0.0f)
 	{
-		// self.b_aiflags = self.b_aiflags - AI_OBSTRUCTED;
 		self.set (&qfields::b_aiflags, self->b_aiflags - qk::AI_OBSTRUCTED);
-		// else
-		// if(self.b_aiflags & AI_DANGER)
 	}
 	else
 	{
 		if ((float)((int)self->b_aiflags & (int)qk::AI_DANGER) != 0.0f)
 		{
-			// way = '0 0 0' - self.obs_dir;
 			way = glm::vec3 (0.0f, 0.0f, 0.0f) - self->obs_dir;
-			// else if(self.wallhug)
 		}
 		else if (self->wallhug != 0.0f)
 		{
-			// way_x = self.obs_dir_y * -1;
 			way.x = self->obs_dir.y * -1.0f;
-			// way_y = self.obs_dir_x;
 			way.y = self->obs_dir.x;
-			// else
-			// way_x = self.obs_dir_y;
 		}
 		else
 		{
 			way.x = self->obs_dir.y;
-			// way_y = self.obs_dir_x * -1;
 			way.y = self->obs_dir.x * -1.0f;
-			// self.keys = (self.keys & 960) + frik_KeysForDir(way);
 		}
 		float t0 = (float)((int)self->keys & (int)960.0f);
 		self.set (&qfields::keys, t0 + qc::frik_KeysForDir (self, way));
-		// self.origin = org;
 	}
 	bi::setorigin (self, org); // (player11: its box too: walkmove left it up to 32 units off, and others walked into it)
-	// self.flags = oflags;
 	self.set (&qfields::flags, oflags);
-	// };
 }
 
 // frikbot/bot_move.qc:437
@@ -586,57 +415,37 @@ void frik_movetogoal (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::frik_movetogoal);
-	// if(self.target1 == world)
 	if (self->target1 == G->world)
 	{
-		// makeforward(self.v_angle);
 		bi::makeforward (self->v_angle);
-		// frik_walkmove(v_forward);
 		qc::frik_walkmove (self, G->v_forward);
-		// return;
 		return;
 	}
-	// way = realorigin(self.target1) - self.origin;
 	QSETV (OFS_RETURN, qc::realorigin (self->target1));
 	glm::vec3 way = QV (OFS_RETURN) - self->origin;
-	// if(vlen(way) < 25)
 	if (qbi::vlen (way) < 25.0f)
 	{
-		// self.keys = self.keys & 960;
 		self.set (&qfields::keys, (float)((int)self->keys & (int)960.0f));
-		// return;
 		return;
 	}
-	// way = normalize(way);
 	way = qbi::normalize (way);
-	// self.keys = (self.keys & 960) + frik_KeysForDir(way);
 	int t0 = QI ((float)((int)self->keys & (int)960.0f));
 	t0 = QI (QF (t0) + qc::frik_KeysForDir (self, way));
 	self.set (&qfields::keys, QF (t0));
-	// frik_dodge_obstruction();
 	qc::frik_dodge_obstruction (self);
-	// frik_recognize_plat(TRUE);
 	qc::frik_recognize_plat (self, 1.0f);
-	// if(self.b_aiflags & AI_PRECISION)
 	if ((float)((int)self->b_aiflags & (int)qk::AI_PRECISION) != 0.0f)
 	{
-		// g = angcomp(self.v_angle_x, self.b_angle_x);
 		float g_ = qc::angcomp (self->v_angle.x, self->b_angle.x);
-		// if(fabs(g) > 10)
 		if (qbi::fabs (g_) > 10.0f)
 		{
-			// self.keys = self.keys & 960;
 			self.set (&qfields::keys, (float)((int)self->keys & (int)960.0f));
 		}
-		// g = angcomp(self.v_angle_y, self.b_angle_y);
 		g_ = qc::angcomp (self->v_angle.y, self->b_angle.y);
-		// if(fabs(g) > 10)
 		if (qbi::fabs (g_) > 10.0f)
 		{
-			// self.keys = self.keys & 960;
 			self.set (&qfields::keys, (float)((int)self->keys & (int)960.0f));
 		}
-		// };
 	}
 }
 
@@ -645,20 +454,14 @@ float frik_walkmove (Ent self, glm::vec3 weird)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::frik_walkmove);
-	// self.keys = (self.keys & 960) + frik_KeysForDir(weird);
 	float t0 = (float)((int)self->keys & (int)960.0f);
 	self.set (&qfields::keys, t0 + qc::frik_KeysForDir (self, weird));
-	// frik_dodge_obstruction();
 	qc::frik_dodge_obstruction (self);
-	// frik_recognize_plat(TRUE);
 	qc::frik_recognize_plat (self, 1.0f);
-	// if(self.b_aiflags & AI_OBSTRUCTED)
 	if ((float)((int)self->b_aiflags & (int)qk::AI_OBSTRUCTED) != 0.0f)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -667,41 +470,27 @@ void frik_bot_roam (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::frik_bot_roam);
-	// loopcount = 26;
 	float loopcount = 26.0f;
-	// flag = FALSE;
 	float flag = 0.0f;
-	// while((loopcount > 0) && !flag)
 	while (frame.turn () && (loopcount > 0.0f) && (!flag))
 	{
-		// loopcount = loopcount - 1;
 		loopcount = loopcount - 1.0f;
-		// org = self.origin + self.view_ofs;
 		glm::vec3 org = self->origin + self->view_ofs;
-		// ang = self.angles;
 		glm::vec3 ang = self->angles;
-		// ang_y = anglemod(ang_y - 90 + (random() * 180));
 		float t0 = ang.y - 90.0f;
 		float t4 = qbi::random () * 180.0f;
 		ang.y = bi::anglemod (t0 + t4);
-		// ang_x = 0; // avoid upward sloping
+		// avoid upward sloping
 		ang.x = 0.0f;
-		// makeforward(ang);
 		bi::makeforward (ang);
-		// traceline(org, org + v_forward * 2300, TRUE, self);
 		bi::traceline (org, org + (G->v_forward * 2300.0f), 1.0f, self);
-		// if(trace_fraction != 1)
 		if (!(G->trace_fraction != 1.0f))
 			continue;
-		// org1 = trace_endpos;
 		glm::vec3 org1 = G->trace_endpos;
-		// ang = normalize(trace_plane_normal);
 		ang = qbi::normalize (G->trace_plane_normal);
-		// ang_z = 0; // avoid upward sloping
+		// avoid upward sloping
 		ang.z = 0.0f;
-		// traceline(org1, org1 + (ang * 2300), TRUE, self);
 		bi::traceline (org1, org1 + (ang * 2300.0f), 1.0f, self);
-		// if((trace_fraction != 1) && (vlen(trace_endpos - org1) >= 64))
 		t0 = G->trace_fraction != 1.0f;
 		if (QI (t0))
 		{
@@ -709,33 +498,20 @@ void frik_bot_roam (Ent self)
 		}
 		if (!(t0 && t4))
 			continue;
-		// org = trace_endpos;
 		org = G->trace_endpos;
-		// traceline(org, self.origin + self.view_ofs, TRUE, self);
 		bi::traceline (org, self->origin + self->view_ofs, 1.0f, self);
-		// if(trace_fraction != 1)
 		if (!(G->trace_fraction != 1.0f))
 			continue;
-		// dist = vlen(org1 - org) /2;
 		float dist = qbi::vlen (org1 - org) / 2.0f;
-		// org = org1 + (ang * dist);
 		org = org1 + (ang * dist);
-		// traceline(org, org - '0 0 48', TRUE, self);
 		bi::traceline (org, org - glm::vec3 (0.0f, 0.0f, 48.0f), 1.0f, self);
-		// if(trace_fraction != 1)
 		if (!(G->trace_fraction != 1.0f))
 			continue;
-		// SpawnTempWaypoint(org);
 		qc::SpawnTempWaypoint (self, org);
-		// flag = TRUE;
 		flag = 1.0f;
 	}
-	// }
-	// self.b_angle_y = self.v_angle_y + 10;
 	QSETF (self, fld::b_angle_y, 436638, self->v_angle.y + 10.0f);
-	// frik_walkmove(v_forward);
 	qc::frik_walkmove (self, G->v_forward);
-	// };
 }
 } // namespace qc
 

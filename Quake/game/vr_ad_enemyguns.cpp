@@ -219,77 +219,59 @@ float VR_ADGun_ForClass (float t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_ForClass);
-	// float wid = -1;
 	float wid = -1.0f;
-	// if(t == ad_CT_MONARMYROCKET)       { wid = WID_ADROCKET; }
 	if (t == qk::ad_CT_MONARMYROCKET)
 	{
 		wid = WID_ADROCKET;
-		// return wid;
 		return wid;
 	}
-	// else if(t == ad_CT_MONARMYGRENADE) { wid = WID_ADGRENADE; }
 	if (t == qk::ad_CT_MONARMYGRENADE)
 	{
 		wid = WID_ADGRENADE;
-		// return wid;
 		return wid;
 	}
-	// else if(t == ad_CT_MONARMYPLASMA)  { wid = WID_ADPLASMA; }
 	if (t == qk::ad_CT_MONARMYPLASMA)
 	{
 		wid = WID_ADPLASMA;
-		// return wid;
 		return wid;
 	}
-	// else if(t == ad_CT_MONDEFENDER)    { wid = WID_ADDEFENDER; }
 	if (t == qk::ad_CT_MONDEFENDER)
 	{
 		wid = WID_ADDEFENDER;
-		// return wid;
 		return wid;
 	}
-	// else if(t == ad_CT_MONELIMATOR || t == ad_CT_MONCENTURION) { wid = WID_ADCENTURION; }
 	if ((t == qk::ad_CT_MONELIMATOR) || (t == qk::ad_CT_MONCENTURION))
 	{
 		wid = WID_ADCENTURION;
-		// return wid;
 		return wid;
 	}
-	// else if(t == ad_CT_MONPYRO)        { wid = WID_ADPYRO; }
 	if (t == qk::ad_CT_MONPYRO)
 	{
 		wid = WID_ADPYRO;
-		// return wid;
 		return wid;
 	}
-	// else if(t == ad_CT_MONFUMIGATOR)   { wid = WID_ADFUMIGATOR; }
 	if (t == qk::ad_CT_MONFUMIGATOR)
 	{
 		wid = WID_ADFUMIGATOR;
-		// return wid;
 		return wid;
 	}
-	// else if(t == ad_CT_MONDCROSS)      { wid = WID_ADCROSSBOW; }   // (the crossbow knight: AD's w_dcrossbow.mdl)
+	// (the crossbow knight: AD's w_dcrossbow.mdl)
 	if (t == qk::ad_CT_MONDCROSS)
 	{
 		wid = WID_ADCROSSBOW;
-		// return wid;
 		return wid;
 	}
-	// else if(t == ad_CT_MONARMY)        { wid = WID_GRUNTGUN; }  // (AD's plain soldier: the grunt's own kind of gun)
+	// (AD's plain soldier: the grunt's own kind of gun)
 	if (t == qk::ad_CT_MONARMY)
 	{
 		wid = WID_GRUNTGUN;
-		// return wid;
 		return wid;
 	}
-	// else if(t == ad_CT_MONENFORCER)    { wid = WID_ENFRIFLE; }  // (AD's plain enforcer: the enforcer's laser rifle)
+	// (AD's plain enforcer: the enforcer's laser rifle)
 	if (t == qk::ad_CT_MONENFORCER)
 	{
 		wid = WID_ENFRIFLE;
 	}
-	// return wid;
 	return wid;
 }
 
@@ -298,19 +280,13 @@ void VR_ADGun_Ensure (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Ensure);
-	// if(!VR_IsADGun(wid))
 	if (!QI (qc::VR_IsADGun (wid)))
 	{
-		// return;
 		return;
 	}
-	// entity e = spawn();
 	int e = bi::spawn ().ofs ();
-	// setmodel(e, WeaponIdToModel(wid, 0));
 	bi::setmodel (Ent (e), Str (QI (qc::WeaponIdToModel (wid, 0.0f).bits ())));
-	// remove(e);
 	bi::remove (Ent (e));
-	// };
 }
 
 // vr_ad_enemyguns.qc:77
@@ -318,13 +294,10 @@ void VR_ADGun_Prepare (float xClass)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Prepare);
-	// if(cvar_hget(cvarh_vr_adgun_drops))
 	if (qbi::cvar_hget (G->cvarh_vr_adgun_drops) != 0.0f)
 	{
-		// VR_ADGun_Ensure(VR_ADGun_ForClass(xClass));
 		qc::VR_ADGun_Ensure (qc::VR_ADGun_ForClass (xClass));
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:88
@@ -332,78 +305,49 @@ void AD_WeaponsOnDemand ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AD_WeaponsOnDemand);
-	// if(!cvar_hget(cvarh_vr_ad_mounted))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_ad_mounted)))
 	{
-		// return; // (Quake VR's stand-ins without AD's data: their own sounds)
+		// (Quake VR's stand-ins without AD's data: their own sounds)
 		return;
 	}
-	// precache_sound("soldier/rocket_fire.wav");
 	bi::precache_sound (qstr::soldier_rocket_fire_wav);
-	// precache_sound("soldier/rocket_hit.wav");
 	bi::precache_sound (qstr::soldier_rocket_hit_wav);
-	// precache_sound(ad_SOUND_PLASMA_FIRE);
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
-	// precache_sound(ad_SOUND_PLASMA_HIT);
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
-	// precache_sound(ad_SOUND_MISFIRE);
 	bi::precache_sound (Str (G->ad_SOUND_MISFIRE));
-	// precache_sound("enforcer/def_ssg_fire.wav");
 	bi::precache_sound (qstr::enforcer_def_ssg_fire_wav);
-	// precache_sound("traps/steam_loop.wav"); // (a poison tank's burst's cloud: VR_TankField_Loop)
+	// (a poison tank's burst's cloud: VR_TankField_Loop)
 	bi::precache_sound (qstr::traps_steam_loop_wav);
-	// precache_sound("enforcer/pyro_flameon.wav");
 	bi::precache_sound (qstr::enforcer_pyro_flameon_wav);
-	// precache_sound("enforcer/pyro_flameoff.wav");
 	bi::precache_sound (qstr::enforcer_pyro_flameoff_wav);
-	// precache_sound("enforcer/fum_poisonon.wav");
 	bi::precache_sound (qstr::enforcer_fum_poisonon_wav);
-	// precache_sound("enforcer/fum_poisonoff.wav");
 	bi::precache_sound (qstr::enforcer_fum_poisonoff_wav);
-	// precache_sound("weapons/crossbow_fire.wav"); // (the crossbow knight's crossbow: its shot and its bolts' hits)
+	// (the crossbow knight's crossbow: its shot and its bolts' hits)
 	bi::precache_sound (qstr::weapons_crossbow_fire_wav);
-	// precache_sound("weapons/bolt_hit1.wav");
 	bi::precache_sound (qstr::weapons_bolt_hit1_wav);
-	// precache_sound("weapons/bolt_hit4.wav");
 	bi::precache_sound (qstr::weapons_bolt_hit4_wav);
-	// precache_model(ad_MODEL_PROJ_BOLT1);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_BOLT1));
-	// precache_model(ad_MODEL_PROJ_PGPLASMA);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_PGPLASMA));
-	// precache_model(ad_MODEL_PROJ_PLASMA);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
-	// precache_model(ad_MODEL_PROJ_PLASMAGRN);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMAGRN));
-	// precache_model(ad_SEXP_ELECTRIC);
 	bi::precache_model (Str (G->ad_SEXP_ELECTRIC));
-	// precache_model(ad_SEXP_PLASMA_SMALL);
 	bi::precache_model (Str (G->ad_SEXP_PLASMA_SMALL));
-	// precache_model(ad_SEXP_POISON_SMALL);
 	bi::precache_model (Str (G->ad_SEXP_POISON_SMALL));
-	// precache_model(ad_SBURST_SMOKE);
 	bi::precache_model (Str (G->ad_SBURST_SMOKE));
-	// precache_model(ad_MODEL_PROJ_SMOKE);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SMOKE));
-	// precache_model(ad_MODEL_PROJ_FLESH);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESH));
-	// precache_model(ad_MODEL_PROJ_FLESHP);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESHP));
-	// };
 }
 
 // vr_ad_enemyguns.qc:126
 void VR_ADGun_Placed (float wid)
 {
 	const FnFrame frame (fnum::VR_ADGun_Placed);
-	// if(VR_IsADGun(wid))
 	if (qc::VR_IsADGun (wid) != 0.0f)
 	{
-		// VR_ADGun_Ensure(wid);
 		qc::VR_ADGun_Ensure (wid);
-		// AD_WeaponsOnDemand();
 		qc::AD_WeaponsOnDemand ();
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:140
@@ -411,13 +355,10 @@ Str VR_ADGun_LegacyModel (float xWid, Str xModel)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_LegacyModel);
-	// if(xWid != WID_ADELIMINATOR || xModel == "")
 	if ((xWid != WID_ADELIMINATOR) || QCPP_SEQ (xModel, qstr::empty))
 	{
-		// return xModel;
 		return xModel;
 	}
-	// return VR_ADGun_Model(WID_ADCENTURION);
 	return qc::VR_ADGun_Model (WID_ADCENTURION);
 }
 
@@ -441,39 +382,22 @@ void VR_ADGun_LegacyIds (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_LegacyIds);
-	// p.weaponmodel = VR_ADGun_LegacyModel(p.weapon, p.weaponmodel);
 	p.set (&qfields::weaponmodel, qc::VR_ADGun_LegacyModel (E (p)->weapon, E (p)->weaponmodel));
-	// p.weapon = VR_ADGun_LegacyId(p.weapon);
 	p.set (&qfields::weapon, qc::VR_ADGun_LegacyId (E (p)->weapon));
-	// p.weaponmodel2 = VR_ADGun_LegacyModel(p.weapon2, p.weaponmodel2);
 	p.set (&qfields::weaponmodel2, qc::VR_ADGun_LegacyModel (E (p)->weapon2, E (p)->weaponmodel2));
-	// p.weapon2 = VR_ADGun_LegacyId(p.weapon2);
 	p.set (&qfields::weapon2, qc::VR_ADGun_LegacyId (E (p)->weapon2));
-	// p.holsterweaponmodel0 = VR_ADGun_LegacyModel(p.holsterweapon0, p.holsterweaponmodel0);
 	p.set (&qfields::holsterweaponmodel0, qc::VR_ADGun_LegacyModel (E (p)->holsterweapon0, E (p)->holsterweaponmodel0));
-	// p.holsterweapon0 = VR_ADGun_LegacyId(p.holsterweapon0);
 	p.set (&qfields::holsterweapon0, qc::VR_ADGun_LegacyId (E (p)->holsterweapon0));
-	// p.holsterweaponmodel1 = VR_ADGun_LegacyModel(p.holsterweapon1, p.holsterweaponmodel1);
 	p.set (&qfields::holsterweaponmodel1, qc::VR_ADGun_LegacyModel (E (p)->holsterweapon1, E (p)->holsterweaponmodel1));
-	// p.holsterweapon1 = VR_ADGun_LegacyId(p.holsterweapon1);
 	p.set (&qfields::holsterweapon1, qc::VR_ADGun_LegacyId (E (p)->holsterweapon1));
-	// p.holsterweaponmodel2 = VR_ADGun_LegacyModel(p.holsterweapon2, p.holsterweaponmodel2);
 	p.set (&qfields::holsterweaponmodel2, qc::VR_ADGun_LegacyModel (E (p)->holsterweapon2, E (p)->holsterweaponmodel2));
-	// p.holsterweapon2 = VR_ADGun_LegacyId(p.holsterweapon2);
 	p.set (&qfields::holsterweapon2, qc::VR_ADGun_LegacyId (E (p)->holsterweapon2));
-	// p.holsterweaponmodel3 = VR_ADGun_LegacyModel(p.holsterweapon3, p.holsterweaponmodel3);
 	p.set (&qfields::holsterweaponmodel3, qc::VR_ADGun_LegacyModel (E (p)->holsterweapon3, E (p)->holsterweaponmodel3));
-	// p.holsterweapon3 = VR_ADGun_LegacyId(p.holsterweapon3);
 	p.set (&qfields::holsterweapon3, qc::VR_ADGun_LegacyId (E (p)->holsterweapon3));
-	// p.holsterweaponmodel4 = VR_ADGun_LegacyModel(p.holsterweapon4, p.holsterweaponmodel4);
 	p.set (&qfields::holsterweaponmodel4, qc::VR_ADGun_LegacyModel (E (p)->holsterweapon4, E (p)->holsterweaponmodel4));
-	// p.holsterweapon4 = VR_ADGun_LegacyId(p.holsterweapon4);
 	p.set (&qfields::holsterweapon4, qc::VR_ADGun_LegacyId (E (p)->holsterweapon4));
-	// p.holsterweaponmodel5 = VR_ADGun_LegacyModel(p.holsterweapon5, p.holsterweaponmodel5);
 	p.set (&qfields::holsterweaponmodel5, qc::VR_ADGun_LegacyModel (E (p)->holsterweapon5, E (p)->holsterweaponmodel5));
-	// p.holsterweapon5 = VR_ADGun_LegacyId(p.holsterweapon5);
 	p.set (&qfields::holsterweapon5, qc::VR_ADGun_LegacyId (E (p)->holsterweapon5));
-	// };
 }
 
 // vr_ad_enemyguns.qc:177
@@ -482,21 +406,15 @@ float VR_ADGun_LegacyWorld ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_LegacyWorld);
 	float t1 = F (86632); // (read before written on a path: the VM's slot)
-	// float n = 0;
 	float n = 0.0f;
-	// for(entity e = nextent(world); e; e = nextent(e))
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
-		// if(e.classname == "player")
 		if (QCPP_SEQ (E (e)->classname, qstr::player))
 		{
-			// float before = (e.weapon == WID_ADELIMINATOR) + (e.weapon2 == WID_ADELIMINATOR);
 			t1 = E (e)->weapon2 == WID_ADELIMINATOR;
 			float before = (E (e)->weapon == WID_ADELIMINATOR) + t1;
-			// VR_ADGun_LegacyIds(e);
 			qc::VR_ADGun_LegacyIds (Ent (e));
-			// n += before;
 			n = n + before;
 			// else if(e.weapon == WID_ADELIMINATOR && (e.classname == "thrown_weapon" || e.classname == "func_weapon_grabbable"))
 		}
@@ -510,29 +428,21 @@ float VR_ADGun_LegacyWorld ()
 			}
 			if (QF (t0) && t1)
 			{
-				// e.weapon = WID_ADCENTURION;
 				Ent (e).set (&qfields::weapon, WID_ADCENTURION);
-				// if(e.model != "")
 				if (QI (QCPP_SNE (E (e)->model, qstr::empty)))
 				{
-					// vector mn = e.mins, mx = e.maxs;
 					glm::vec3 mn = E (e)->mins;
 					glm::vec3 mx = E (e)->maxs;
-					// VR_ADGun_Ensure(WID_ADCENTURION);
 					qc::VR_ADGun_Ensure (WID_ADCENTURION);
 					// setmodel(e, VR_ADGun_Model(WID_ADCENTURION));
 					bi::setmodel (Ent (e), Str (QI (qc::VR_ADGun_Model (25.0f).bits ())));
-					// setsize(e, mn, mx);
 					bi::setsize (Ent (e), mn, mx);
 				}
-				// n++;
 				n = n + 1.0f;
 			}
-			// }
 		}
 		e = bi::nextent (Ent (e)).ofs ();
 	}
-	// return n;
 	return n;
 }
 
@@ -540,25 +450,16 @@ float VR_ADGun_LegacyWorld ()
 void VR_ADGun_EnsureCarried (Ent p)
 {
 	const FnFrame frame (fnum::VR_ADGun_EnsureCarried);
-	// VR_ADGun_LegacyIds(p); // (an older save's eliminator's gun)
+	// (an older save's eliminator's gun)
 	qc::VR_ADGun_LegacyIds (p);
-	// VR_ADGun_Placed(p.weapon);
 	qc::VR_ADGun_Placed (E (p)->weapon);
-	// VR_ADGun_Placed(p.weapon2);
 	qc::VR_ADGun_Placed (E (p)->weapon2);
-	// VR_ADGun_Placed(p.holsterweapon0);
 	qc::VR_ADGun_Placed (E (p)->holsterweapon0);
-	// VR_ADGun_Placed(p.holsterweapon1);
 	qc::VR_ADGun_Placed (E (p)->holsterweapon1);
-	// VR_ADGun_Placed(p.holsterweapon2);
 	qc::VR_ADGun_Placed (E (p)->holsterweapon2);
-	// VR_ADGun_Placed(p.holsterweapon3);
 	qc::VR_ADGun_Placed (E (p)->holsterweapon3);
-	// VR_ADGun_Placed(p.holsterweapon4);
 	qc::VR_ADGun_Placed (E (p)->holsterweapon4);
-	// VR_ADGun_Placed(p.holsterweapon5);
 	qc::VR_ADGun_Placed (E (p)->holsterweapon5);
-	// };
 }
 
 // vr_ad_enemyguns.qc:218
@@ -567,32 +468,23 @@ void VR_ADGun_Drop (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Drop);
 	int ternary;
-	// if(!cvar_hget(cvarh_vr_adgun_drops))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_adgun_drops)))
 	{
-		// return;
 		return;
 	}
-	// float wid = VR_ADGun_ForClass(self.ad_classtype);
 	float wid = qc::VR_ADGun_ForClass (self->ad_classtype);
-	// if(wid < 0)
 	if (wid < 0.0f)
 	{
-		// return;
 		return;
 	}
-	// VR_DropEnemyGun(wid);
 	qc::VR_DropEnemyGun (self, wid);
-	// if(wid == WID_ADCROSSBOW)
 	if (wid == WID_ADCROSSBOW)
 	{
-		// self.ad_gib1mdl = ad_string_null; // (its crossbow fell as ours: AD's gibs throw no second one)
+		// (its crossbow fell as ours: AD's gibs throw no second one)
 		self.set (&qfields::ad_gib1mdl, G->ad_string_null);
 	}
-	// if(cvar_hget(cvarh_developer))
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
-		// VR_IsADGun(wid) ? VR_EnemyGun_Name(wid) : WeaponIdToWeaponName(wid), WeaponIdToBaseClipSize(wid)));
 		if (qc::VR_IsADGun (wid) != 0.0f)
 		{
 			float t0 = qc::VR_EnemyGun_Name (wid).bits ();
@@ -605,7 +497,6 @@ void VR_ADGun_Drop (Ent self)
 		float t90 = qc::WeaponIdToBaseClipSize (wid);
 		bi::dprint (bi::sprintf (qstr::adgun_s_drops_its_s_g, self->classname.bits (), ternary, t90));
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:271
@@ -630,11 +521,8 @@ void VR_FuelTank_Hush (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_Hush);
-	// sound(t, CHAN_WEAPON, "misc/null.wav", 0.1, ATTN_NORM);
 	qc::sound (t, qk::CHAN_WEAPON, qstr::misc_null_wav, 0.100000001f, qk::ATTN_NORM);
-	// sound(t, CHAN_BURN, "misc/null.wav", 0.1, ATTN_NORM);
 	qc::sound (t, qk::CHAN_BURN, qstr::misc_null_wav, 0.100000001f, qk::ATTN_NORM);
-	// };
 }
 
 // vr_ad_enemyguns.qc:295
@@ -642,15 +530,11 @@ Ent VR_FuelTank_Of (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_Of);
-	// entity t = g.vr_fuellink;
 	int t = E (g_)->vr_fuellink.ofs ();
-	// if(!t || !t.modelindex || t.classname != "vr_fueltank" || t.vr_fuellink != g)
 	if ((QCPP_ENOT (t) || !E (t)->modelindex || QCPP_SNE (E (t)->classname, qstr::vr_fueltank)) || E (t)->vr_fuellink != g_)
 	{
-		// return world;
 		return G->world;
 	}
-	// return t;
 	return Ent (t);
 }
 
@@ -659,17 +543,13 @@ Ent VR_FuelTank_Gun (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_Gun);
-	// entity g = t.vr_fuellink;
 	int g_ = E (t)->vr_fuellink.ofs ();
-	// if(!g || !g.modelindex || g.vr_fuellink != t || g.classname != "thrown_weapon" || !VR_FuelTank_Fuelled(g.weapon))
 	if ((QCPP_ENOT (g_) || !E (g_)->modelindex || (E (g_)->vr_fuellink != t) ||
 	     QCPP_SNE (E (g_)->classname, qstr::thrown_weapon)) ||
 	    !qc::VR_FuelTank_Fuelled (E (g_)->weapon))
 	{
-		// return world;
 		return G->world;
 	}
-	// return g;
 	return Ent (g_);
 }
 
@@ -678,21 +558,15 @@ Ent VR_FuelTank_WornGun (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_WornGun);
-	// entity m = t.owner;
 	int m = E (t)->owner.ofs ();
-	// entity p = t.vr_fuellink;
 	int p = E (t)->vr_fuellink.ofs ();
-	// if(!p || !m || p.classname != "vr_ag_weapon" || p.owner != m || m.vr_ag_prop != p || !VR_FuelTank_Fuelled(p.weapon) ||
 	float t1 = QCPP_ENOT (m);
-	// (p.weaponflags & QVR_WPNFLAG_TANK_BURST))
 	if (QCPP_ENOT (p) || t1 || QCPP_SNE (E (p)->classname, qstr::vr_ag_weapon) || (E (p)->owner.ofs () != m) ||
 	    (E (m)->vr_ag_prop.ofs () != p) || !qc::VR_FuelTank_Fuelled (E (p)->weapon) ||
 	    (float)((int)E (p)->weaponflags & (int)qk::QVR_WPNFLAG_TANK_BURST))
 	{
-		// return world;
 		return G->world;
 	}
-	// return p;
 	return Ent (p);
 }
 
@@ -701,15 +575,11 @@ void VR_FuelTank_ImpactFix (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_ImpactFix);
-	// if(t.vr_impact != VR_FuelTank_Impact)
 	if (E (t)->vr_impact != game::Fn (fnum::VR_FuelTank_Impact))
 	{
-		// t.vr_impact = VR_FuelTank_Impact;
 		t.set (&qfields::vr_impact, game::Fn (fnum::VR_FuelTank_Impact));
-		// t.throwhit = QVR_THROWHIT_HIT;
 		t.set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:342
@@ -717,51 +587,35 @@ void VR_FuelTank_Think ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_Think);
-	// VR_FuelTank_ImpactFix(self);
 	qc::VR_FuelTank_ImpactFix (G->self);
-	// entity g = VR_FuelTank_Gun(self);
 	int g_ = qc::VR_FuelTank_Gun (G->self).ofs ();
-	// if(!g || !cvar_hget(cvarh_vr_adgun_tank_world))
 	if (QCPP_ENOT (g_) || !qbi::cvar_hget (G->cvarh_vr_adgun_tank_world))
 	{
-		// if(g)
 		if (g_)
 		{
-			// g.vr_fuellink = world;
 			Ent (g_).set (&qfields::vr_fuellink, G->world);
 		}
-		// if(cvar_hget(cvarh_developer))
 		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
-			// dprint(sprintf("adgun: a tank at %v goes with its gun\n", self.origin));
 			bi::dprint (bi::sprintf (qstr::adgun_a_tank_at_v_goes, E (G->self)->origin));
 		}
-		// VR_FuelTank_Hush(self);
 		qc::VR_FuelTank_Hush (G->self);
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// if(self.vr_fueltank_grace && time >= self.vr_fueltank_grace)
 	if (E (G->self)->vr_fueltank_grace && (G->time >= E (G->self)->vr_fueltank_grace))
 	{
-		// self.vr_fueltank_grace = 0;
 		game::self ().set (&qfields::vr_fueltank_grace, 0.0f);
-		// self.owner = g; // (it meets its dropper again; never its own gun: the rope holds them)
+		// (it meets its dropper again; never its own gun: the rope holds them)
 		game::self ().set (&qfields::owner, Ent (g_));
 	}
-	// if(self.vr_fueltank_burstat && time >= self.vr_fueltank_burstat)
 	if (E (G->self)->vr_fueltank_burstat && (G->time >= E (G->self)->vr_fueltank_burstat))
 	{
-		// VR_FuelTank_BurstNow(self, self.enemy); // (set off by a neighbour's burst)
+		// (set off by a neighbour's burst)
 		qc::VR_FuelTank_BurstNow (G->self, Ent (QI (E (G->self)->enemy.bits ())));
-		// return;
 		return;
 	}
-	// self.nextthink = time + 0.01;
 	game::self ().set (&qfields::nextthink, G->time + 0.00999999978f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:374
@@ -769,9 +623,7 @@ void VR_FuelTank_Pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_Pain);
-	// particle2(self.origin, '0 0 0', QVR_PARTICLE_PRESET_CONTACTSPARKS, 2);
 	bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_CONTACTSPARKS, 2.0f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:386
@@ -779,19 +631,13 @@ void VR_FuelTank_Impact (float xSpeed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_Impact);
-	// entity was = self.owner;
 	int was = E (G->self)->owner.ofs ();
-	// float spare = self.vr_fueltank_grace > 0 && self.throwhit != QVR_THROWHIT_NEVER_HIT;
 	float spare = E (G->self)->vr_fueltank_grace > 0.0f && E (G->self)->throwhit != qk::QVR_THROWHIT_NEVER_HIT;
-	// VR_SolidProp_Impact(xSpeed);
 	qc::VR_SolidProp_Impact (xSpeed);
-	// if(spare && self.owner != was)
 	if (spare && (E (G->self)->owner.ofs () != was))
 	{
-		// self.owner = was;
 		game::self ().set (&qfields::owner, Ent (was));
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:399
@@ -801,135 +647,92 @@ void VR_FuelTank_Attach (Ent xGun, Ent xFrom)
 	const FnFrame frame (fnum::VR_FuelTank_Attach);
 	int t90;
 	glm::vec3 at;
-	// if(!xGun || xGun.classname != "thrown_weapon" || !VR_FuelTank_Fuelled(xGun.weapon) || !cvar_hget(cvarh_vr_adgun_tank_world) ||
 	float t0 = QCPP_ENOT (xGun) || QCPP_SNE (E (xGun)->classname, qstr::thrown_weapon) ||
 	           !qc::VR_FuelTank_Fuelled (E (xGun)->weapon) || !qbi::cvar_hget (G->cvarh_vr_adgun_tank_world);
 	if (!QI (t0))
 	{
-		// VR_FuelTank_Of(xGun) || (xGun.weaponflags & QVR_WPNFLAG_TANK_BURST))
 		t90 = qc::VR_FuelTank_Of (xGun).ofs ();
 	}
 	if (t0 || QF (t90) || (float)((int)E (xGun)->weaponflags & (int)qk::QVR_WPNFLAG_TANK_BURST))
 	{
-		// return; // (a gun whose tank burst never has one again)
+		// (a gun whose tank burst never has one again)
 		return;
 	}
-	// entity t = spawn();
 	int t = bi::spawn ().ofs ();
-	// t.classname = "vr_fueltank";
 	Ent (t).set (&qfields::classname, qstr::vr_fueltank);
-	// t.netname = "fuel tank";
 	Ent (t).set (&qfields::netname, qstr::fuel_tank);
-	// t.movetype = MOVETYPE_TOSS;
 	Ent (t).set (&qfields::movetype, qk::MOVETYPE_TOSS);
-	// t.solid = SOLID_NOT_BUT_TOUCHABLE;
 	Ent (t).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
-	// setmodel(t, xGun.weapon == WID_ADPYRO ? "progs/vr_fueltank.mdl#6" : "progs/vr_fueltank.mdl#7");
 	bi::setmodel (Ent (t),
 	              Str (E (xGun)->weapon == WID_ADPYRO ? qstr::progs_vr_fueltank_mdl_6.id ()
 	                                                  : qstr::progs_vr_fueltank_mdl_7.id ()));
-	// setsize(t, modelbounds(t, 0), modelbounds(t, 1));
 	glm::vec3 v0 = bi::modelbounds (Ent (t), 0.0f);
 	bi::setsize (Ent (t), v0, bi::modelbounds (Ent (t), 1.0f));
-	// vector from = xGun.origin, at;
 	glm::vec3 from = E (xGun)->origin;
-	// t.owner = xGun;
 	Ent (t).set (&qfields::owner, xGun);
 	// if(xFrom && xFrom != xGun && (xFrom.flags & (FL_CLIENT | FL_MONSTER)))
 	if (xFrom.bits () && (xFrom != xGun) && (float)((int)E (xFrom)->flags & (int)40.0f))
 	{
-		// makevectors('0 1 0' * xFrom.angles_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (xFrom)->angles.y);
-		// from = xFrom.origin;
 		from = E (xFrom)->origin;
-		// at = from - v_forward * ((xFrom.flags & FL_CLIENT) ? 10 : 14) + '0 0 6';
 		at = (from - (G->v_forward * ((float)((int)E (xFrom)->flags & (int)qk::FL_CLIENT) != 0.0f ? 10.0f : 14.0f))) +
 		     glm::vec3 (0.0f, 0.0f, 6.0f);
-		// t.velocity = xFrom.velocity * ((xFrom.flags & FL_CLIENT) ? 1 : 0.5);
 		Ent (t).set (&qfields::velocity,
 		             E (xFrom)->velocity * ((float)((int)E (xFrom)->flags & (int)qk::FL_CLIENT) != 0.0f ? 1.0f : 0.5f));
-		// t.angles = '0 1 0' * xFrom.angles_y;
 		Ent (t).set (&qfields::angles, glm::vec3 (0.0f, 1.0f, 0.0f) * E (xFrom)->angles.y);
-		// if(xFrom.flags & FL_CLIENT)
 		if ((float)((int)E (xFrom)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
-			// t.owner = xFrom; // (out of his body before it meets it)
+			// (out of his body before it meets it)
 			Ent (t).set (&qfields::owner, xFrom);
-			// t.vr_fueltank_grace = time + 1;
 			Ent (t).set (&qfields::vr_fueltank_grace, G->time + 1.0f);
 		}
-		// else
-		// makevectors('0 1 0' * xGun.angles_y);
 	}
 	else
 	{
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (xGun)->angles.y);
-		// at = xGun.origin + v_right * 14 + '0 0 4';
 		at = (E (xGun)->origin + (G->v_right * 14.0f)) + glm::vec3 (0.0f, 0.0f, 4.0f);
-		// t.velocity = xGun.velocity;
 		Ent (t).set (&qfields::velocity, E (xGun)->velocity);
-		// t.angles = '90 0 0' + '0 1 0' * xGun.angles_y; // (lying on its side)
+		// (lying on its side)
 		Ent (t).set (&qfields::angles, glm::vec3 (90.0f, 0.0f, 0.0f) + (glm::vec3 (0.0f, 1.0f, 0.0f) * E (xGun)->angles.y));
-		// traceline(from, at, TRUE, xGun);
 	}
 	bi::traceline (from, at, 1.0f, xGun);
-	// if(trace_fraction < 1)
 	if (G->trace_fraction < 1.0f)
 	{
-		// at = from + (trace_endpos - from) * 0.7; // (short of a wall)
+		// (short of a wall)
 		at = from + ((G->trace_endpos - from) * 0.699999988f);
 	}
-	// setorigin(t, at);
 	bi::setorigin (Ent (t), at);
-	// t.vr_fuellink = xGun;
 	Ent (t).set (&qfields::vr_fuellink, xGun);
-	// xGun.vr_fuellink = t;
 	xGun.set (&qfields::vr_fuellink, Ent (t));
-	// t.vr_prop_mass = max(0.2, cvar_hget(cvarh_vr_adgun_tank_mass));
 	Ent (t).set (&qfields::vr_prop_mass, qbi::max_ (0.200000003f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_mass)));
-	// t.touch = SUB_Null;
 	Ent (t).set (&qfields::touch, game::Fn (fnum::SUB_Null));
-	// t.vr_impact = VR_FuelTank_Impact;
 	Ent (t).set (&qfields::vr_impact, game::Fn (fnum::VR_FuelTank_Impact));
-	// t.throwhit = QVR_THROWHIT_HIT; // (not thrown yet: QVR_THROWHIT_NEVER_HIT, 0, is a throw in flight)
+	// (not thrown yet: QVR_THROWHIT_NEVER_HIT, 0, is a throw in flight)
 	Ent (t).set (&qfields::throwhit, qk::QVR_THROWHIT_HIT);
-	// t.handtouch = SUB_Null; // (nothing to take: a hand carries it, VR_Carry_Setup)
+	// (nothing to take: a hand carries it, VR_Carry_Setup)
 	Ent (t).set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
-	// VR_Carry_Setup(t);
 	qc::VR_Carry_Setup (Ent (t));
-	// t.think = VR_FuelTank_Think;
 	Ent (t).set (&qfields::think, game::Fn (fnum::VR_FuelTank_Think));
-	// t.nextthink = time + 0.01;
 	Ent (t).set (&qfields::nextthink, G->time + 0.00999999978f);
-	// float hp = cvar_hget(cvarh_vr_adgun_tank_health);
 	float hp = qbi::cvar_hget (G->cvarh_vr_adgun_tank_health);
-	// if(hp > 0)
 	if (hp > 0.0f)
 	{
-		// t.takedamage = DAMAGE_YES; // (shots and missiles stop at it: a touchable that takes damage, the engine's MOVE_HITGIBS)
+		// (shots and missiles stop at it: a touchable that takes damage, the engine's MOVE_HITGIBS)
 		Ent (t).set (&qfields::takedamage, qk::DAMAGE_YES);
-		// t.health = hp;
 		Ent (t).set (&qfields::health, hp);
-		// t.max_health = hp;
 		Ent (t).set (&qfields::max_health, hp);
-		// t.th_die = VR_FuelTank_Burst;
 		Ent (t).set (&qfields::th_die, game::Fn (fnum::VR_FuelTank_Burst));
-		// t.th_pain = VR_FuelTank_Pain;
 		Ent (t).set (&qfields::th_pain, game::Fn (fnum::VR_FuelTank_Pain));
 	}
-	// vr_fueltank_made++;
 	G->vr_fueltank_made = G->vr_fueltank_made + 1.0f;
-	// if(cvar_hget(cvarh_developer))
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
-		// xFrom.classname != "" ? xFrom.classname : "beside it"));
 		bi::dprint (bi::sprintf (qstr::adgun_s_s_tank_made_at,
 		                         E (xGun)->netname.bits (),
 		                         E (t)->origin,
 		                         QI (QCPP_SNE (E (xFrom)->classname, qstr::empty)) ? E (xFrom)->classname.id ()
 		                                                                           : qstr::beside_it.id ()));
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:468
@@ -937,34 +740,24 @@ void VR_FuelTank_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_Frame);
-	// if(time < vr_fueltank_next)
 	if (G->time < G->vr_fueltank_next)
 	{
-		// return;
 		return;
 	}
-	// vr_fueltank_next = time + 0.5;
 	G->vr_fueltank_next = G->time + 0.5f;
-	// if(!cvar_hget(cvarh_vr_adgun_tank_world))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_adgun_tank_world)))
 	{
-		// return;
 		return;
 	}
-	// for(entity g = find(world, classname, "thrown_weapon"); g; g = find(g, classname, "thrown_weapon"))
 	int g_ = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	while (frame.turn () && g_)
 	{
-		// if(VR_FuelTank_Fuelled(g.weapon) && !VR_FuelTank_Of(g))
 		if (qc::VR_FuelTank_Fuelled (E (g_)->weapon) && QCPP_ENOT (qc::VR_FuelTank_Of (Ent (g_))))
 		{
-			// VR_FuelTank_Attach(g, world);
 			qc::VR_FuelTank_Attach (Ent (g_), G->world);
 		}
-		// }
 		g_ = bi::find (Ent (g_), fld::classname, qstr::thrown_weapon).ofs ();
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:511
@@ -972,19 +765,13 @@ void VR_FuelTank_FreeThink ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_FreeThink);
-	// VR_FuelTank_ImpactFix(self);
 	qc::VR_FuelTank_ImpactFix (G->self);
-	// if(self.vr_fueltank_burstat && time >= self.vr_fueltank_burstat)
 	if (E (G->self)->vr_fueltank_burstat && (G->time >= E (G->self)->vr_fueltank_burstat))
 	{
-		// VR_FuelTank_BurstNow(self, self.enemy);
 		qc::VR_FuelTank_BurstNow (G->self, Ent (QI (E (G->self)->enemy.bits ())));
-		// return;
 		return;
 	}
-	// self.nextthink = time + 0.05;
 	game::self ().set (&qfields::nextthink, G->time + 0.0500000007f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:523
@@ -993,13 +780,9 @@ void VR_HoseCut_Cut (Ent g_, Ent t, glm::vec3 xAt, Ent xBy)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HoseCut_Cut);
 	float ternary_77509;
-	// float full = WeaponIdToBaseClipSize(g.weapon);
 	float full = qc::WeaponIdToBaseClipSize (E (g_)->weapon);
-	// float fuel = g.weaponinst ? g.weaponinst.wi_clip : 0;
 	float fuel = E (g_)->weaponinst ? E (E (g_)->weaponinst)->wi_clip : 0.0f;
-	// float poison = g.weapon == WID_ADFUMIGATOR;
 	float poison = E (g_)->weapon == WID_ADFUMIGATOR;
-	// t.vr_fueltank_fuel = full > 0 ? clamp(fuel / full, 0, 1) : 0;
 	if (full > 0.0f)
 	{
 		int t0 = QI (qc::clamp (fuel / full, 0.0f, 1.0f));
@@ -1010,73 +793,47 @@ void VR_HoseCut_Cut (Ent g_, Ent t, glm::vec3 xAt, Ent xBy)
 		ternary_77509 = 0.0f;
 	}
 	t.set (&qfields::vr_fueltank_fuel, ternary_77509);
-	// g.weaponflags = g.weaponflags | QVR_WPNFLAG_TANK_BURST;
 	g_.set (&qfields::weaponflags, (float)((int)E (g_)->weaponflags | (int)qk::QVR_WPNFLAG_TANK_BURST));
-	// if(g.weaponinst)
 	if (E (g_)->weaponinst)
 	{
-		// g.weaponinst.wi_clip = 0;
 		E (g_)->weaponinst.set (&qfields::wi_clip, 0.0f);
 	}
-	// g.vr_depleted = TRUE;
 	g_.set (&qfields::vr_depleted, 1.0f);
-	// g.vr_fuellink = world;
 	g_.set (&qfields::vr_fuellink, G->world);
-	// g.vr_hosecut = time;
 	g_.set (&qfields::vr_hosecut, G->time);
-	// t.vr_fuellink = world;
 	t.set (&qfields::vr_fuellink, G->world);
-	// t.owner = world;
 	t.set (&qfields::owner, G->world);
-	// t.vr_fueltank_grace = 0;
 	t.set (&qfields::vr_fueltank_grace, 0.0f);
-	// t.vr_hosecut = time;
 	t.set (&qfields::vr_hosecut, G->time);
-	// t.flags = t.flags | FL_FORCEGRABBABLE;
 	t.set (&qfields::flags, (float)((int)E (t)->flags | (int)qk::FL_FORCEGRABBABLE));
-	// t.think = VR_FuelTank_FreeThink;
 	t.set (&qfields::think, game::Fn (fnum::VR_FuelTank_FreeThink));
-	// t.nextthink = time + 0.05;
 	t.set (&qfields::nextthink, G->time + 0.0500000007f);
-	// sound(t, CHAN_WEAPON, poison ? "enforcer/fum_poisonoff.wav" : "enforcer/pyro_flameoff.wav", 0.7, ATTN_NORM);
 	qc::sound (t,
 	           qk::CHAN_WEAPON,
 	           Str (poison != 0.0f ? qstr::enforcer_fum_poisonoff_wav.id () : qstr::enforcer_pyro_flameoff_wav.id ()),
 	           0.699999988f,
 	           qk::ATTN_NORM);
-	// sound(g, CHAN_AUTO, "weapons/tink1.wav", 0.6, ATTN_NORM);
 	qc::sound (g_, qk::CHAN_AUTO, qstr::weapons_tink1_wav, 0.600000024f, qk::ATTN_NORM);
-	// particle2(xAt, '0 0 0', QVR_PARTICLE_PRESET_CONTACTSPARKS, 3);
 	bi::particle2 (xAt, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_CONTACTSPARKS, 3.0f);
-	// if(poison)
 	if (poison != 0.0f)
 	{
-		// particle2(xAt, '0 0 0', QVR_PARTICLE_PRESET_POISONPUFF, 1);
 		bi::particle2 (xAt, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_POISONPUFF, 1.0f);
-		// else
-		// particle2(xAt, '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 3);
 	}
 	else
 	{
 		bi::particle2 (xAt, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_GUNSMOKE, 3.0f);
-		// vr_hosecut_count++;
 	}
 	G->vr_hosecut_count = G->vr_hosecut_count + 1.0f;
-	// vr_hosecut_tank = t;
 	G->vr_hosecut_tank = t;
-	// vr_hosecut_gun = g;
 	G->vr_hosecut_gun = g_;
-	// if(cvar_hget(cvarh_developer))
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
-		// xBy.classname, t.vr_fueltank_fuel));
 		bi::dprint (bi::sprintf (qstr::adgun_s_s_hose_cut_at,
 		                         E (g_)->netname.bits (),
 		                         xAt,
 		                         E (xBy)->classname.bits (),
 		                         E (t)->vr_fueltank_fuel));
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:570
@@ -1084,82 +841,55 @@ float VR_HoseCut_Ribs (Ent self, Ent b, Ent t, Ent g_, float xFrom)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HoseCut_Ribs);
-	// vector line = b.mh_far - b.mh_grip;
 	glm::vec3 line = E (b)->mh_far - E (b)->mh_grip;
-	// float len2 = line * line;
 	float len2 = qdot (line, line);
-	// float least = max(0, cvar_hget(cvarh_vr_adgun_hosecut_speed));
 	float least = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_hosecut_speed));
-	// for(float k = 0; k < vr_rib_n; ++k)
 	float k = 0.0f;
 	while (frame.turn () && (k < G->vr_rib_n))
 	{
-		// float i = vr_rib_i[k];
 		float i = game::at (G->vr_rib_i, k);
-		// vector p0 = vr_rib_p0[k];
 		glm::vec3 p0 = game::at (G->vr_rib_p0, (k * 3.0f) / 3.0f);
-		// vector p1 = vr_rib_p1[k];
 		glm::vec3 p1 = game::at (G->vr_rib_p1, (k * 3.0f) / 3.0f);
-		// float f = ((p1 - b.mh_grip) * line) / len2; // (the grip 0, the tip 1)
+		// (the grip 0, the tip 1)
 		float f = qdot (p1 - E (b)->mh_grip, line) / len2;
-		// if(vr_mpt_kind[i] != VR_MPT_EDGE || p0 == p1 || f < xFrom)
 		float t91 = game::at (G->vr_mpt_kind, i);
 		if ((t91 != qk::VR_MPT_EDGE) || qveq (p0, p1) || (f < xFrom))
 		{
-			// continue; // (the blade proper, an axe's head, the saw's bar)
-			// if(hitmodel_segment(t, p0, p1, vr_rib_r[k], -1) < 0)
+			// (the blade proper, an axe's head, the saw's bar)
 		}
 		else
 		{
 			float t92 = game::at (G->vr_rib_r, k);
 			if (bi::hitmodel_segment (t, p0, p1, t92, -1.0f) < 0.0f)
 			{
-				// continue;
-				// vector at = trace_endpos;
 			}
 			else
 			{
 				glm::vec3 at = G->trace_endpos;
-				// vector vp = VR_Melee_PointVel(b, min(1, f));
 				glm::vec3 vp = qc::VR_Melee_PointVel (b, qbi::min_ (1.0f, f));
-				// float speed = vlen(vp);
 				float speed = qbi::vlen (vp);
-				// vector axis = normalize(b.mh_rfar - b.mh_rgrip);
 				glm::vec3 axis = qbi::normalize (E (b)->mh_rfar - E (b)->mh_rgrip);
-				// float along = speed > 0 ? fabs(vp * axis) / speed : 0;
 				float along = speed > 0.0f ? qbi::fabs (qdot (vp, axis)) / speed : 0.0f;
-				// if(vr_hosecut_speed_test > 0)
 				if (G->vr_hosecut_speed_test > 0.0f)
 				{
-					// speed = vr_hosecut_speed_test;
 					speed = G->vr_hosecut_speed_test;
-					// along = 0;
 					along = 0.0f;
 				}
-				// if(speed < least || along > VR_HOSECUT_ALONG)
 				if ((speed < least) || (along > qk::VR_HOSECUT_ALONG))
 				{
-					// vr_hosecut_refused++;
 					G->vr_hosecut_refused = G->vr_hosecut_refused + 1.0f;
-					// if(cvar_hget(cvarh_developer))
 					if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 					{
-						// dprint(sprintf("adgun: %s's hose not cut: %.1f m/s, %.2f along the blade\n", g.netname, speed, along));
 						bi::dprint (bi::sprintf (qstr::adgun_s_s_hose_not_cut, E (g_)->netname.bits (), speed, along));
 					}
-					// return TRUE;
 					return 1.0f;
 				}
-				// VR_HoseCut_Cut(g, t, at, self);
 				qc::VR_HoseCut_Cut (g_, t, at, self);
-				// return TRUE;
 				return 1.0f;
-				// }
 			}
 		}
 		k = k + 1.0f;
 	}
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -1168,87 +898,58 @@ void VR_HoseCut_Melee (Ent self, float, Ent b)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_HoseCut_Melee);
-	// float thing = b.mh_thing;
 	float thing = E (b)->mh_thing;
-	// if(b.mh_free || b.mh_n <= 0 || vr_rib_n <= 0 || (thing != VR_MTHING_SWORD && thing != VR_MTHING_AXE && thing != VR_MTHING_SAW) ||
 	// (thing == VR_MTHING_AXE && b.mh_wid != WID_AXE && b.mh_wid != WID_SUPERAXE))
 	if (E (b)->mh_free || (E (b)->mh_n <= 0.0f) || (G->vr_rib_n <= 0.0f) ||
 	    ((thing != qk::VR_MTHING_SWORD) && (thing != qk::VR_MTHING_AXE) && (thing != qk::VR_MTHING_SAW)) ||
 	    ((thing == qk::VR_MTHING_AXE) && (E (b)->mh_wid != WID_AXE) && (E (b)->mh_wid != 18.0f)))
 	{
-		// return; // (not a blade: a fist, a club, a gun, the crowbar, Mjolnir, the hammer, the mace; one held off its handle)
+		// (not a blade: a fist, a club, a gun, the crowbar, Mjolnir, the hammer, the mace; one held off its handle)
 		return;
 	}
-	// if(!cvar_hget(cvarh_vr_adgun_hosecut))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_adgun_hosecut)))
 	{
-		// return;
 		return;
 	}
-	// vector line = b.mh_far - b.mh_grip;
 	glm::vec3 line = E (b)->mh_far - E (b)->mh_grip;
-	// float len2 = line * line;
 	float len2 = qdot (line, line);
-	// if(len2 < 1)
 	if (len2 < 1.0f)
 	{
-		// return;
 		return;
 	}
-	// vector lo = vr_rib_lo - '1 1 1' * (vr_rib_rmax + 2);
 	glm::vec3 lo = G->vr_rib_lo - (glm::vec3 (1.0f, 1.0f, 1.0f) * (G->vr_rib_rmax + 2.0f));
-	// vector hi = vr_rib_hi + '1 1 1' * (vr_rib_rmax + 2);
 	glm::vec3 hi = G->vr_rib_hi + (glm::vec3 (1.0f, 1.0f, 1.0f) * (G->vr_rib_rmax + 2.0f));
-	// float slack = max(0.4, cvar_hget(cvarh_vr_adgun_tank_rope)) * VRMetersToUnits() * 0.6;
 	float t0 = qbi::max_ (0.400000006f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_rope));
 	float slack = (t0 * qc::VRMetersToUnits ()) * 0.600000024f;
-	// float from = VR_Blade_From(thing, b.mh_bfrom);
 	float from = qc::VR_Blade_From (thing, E (b)->mh_bfrom);
-	// for(entity e = find(world, classname, "vr_fueltank"); e; e = find(e, classname, "vr_fueltank"))
 	int e = bi::find (G->world, fld::classname, qstr::vr_fueltank).ofs ();
 	while (frame.turn () && e)
 	{
-		// entity eg = VR_FuelTank_Gun(e);
 		int eg = qc::VR_FuelTank_Gun (Ent (e)).ofs ();
-		// if(!eg)
 		if (!eg)
 		{
-			// continue;
-			// vector plo = '0 0 0';
 		}
 		else
 		{
 			glm::vec3 plo = glm::vec3 (0.0f, 0.0f, 0.0f);
-			// vector phi = '0 0 0';
 			glm::vec3 phi = glm::vec3 (0.0f, 0.0f, 0.0f);
-			// plo_x = min(e.origin_x, eg.origin_x) - slack;
 			plo.x = qbi::min_ (E (e)->origin.x, E (eg)->origin.x) - slack;
-			// plo_y = min(e.origin_y, eg.origin_y) - slack;
 			plo.y = qbi::min_ (E (e)->origin.y, E (eg)->origin.y) - slack;
-			// plo_z = min(e.origin_z, eg.origin_z) - slack;
 			plo.z = qbi::min_ (E (e)->origin.z, E (eg)->origin.z) - slack;
-			// phi_x = max(e.origin_x, eg.origin_x) + slack;
 			phi.x = qbi::max_ (E (e)->origin.x, E (eg)->origin.x) + slack;
-			// phi_y = max(e.origin_y, eg.origin_y) + slack;
 			phi.y = qbi::max_ (E (e)->origin.y, E (eg)->origin.y) + slack;
-			// phi_z = max(e.origin_z, eg.origin_z) + slack;
 			phi.z = qbi::max_ (E (e)->origin.z, E (eg)->origin.z) + slack;
-			// if(plo_x <= hi_x && plo_y <= hi_y && plo_z <= hi_z && phi_x >= lo_x && phi_y >= lo_y && phi_z >= lo_z)
 			if ((plo.x <= hi.x) && (plo.y <= hi.y) && (plo.z <= hi.z) && (phi.x >= lo.x) && (phi.y >= lo.y) &&
 			    (phi.z >= lo.z))
 			{
-				// if(VR_HoseCut_Ribs(b, e, eg, from))
 				if (qc::VR_HoseCut_Ribs (self, b, Ent (e), Ent (eg), from) != 0.0f)
 				{
-					// return;
 					return;
 				}
-				// }
 			}
 		}
 		e = bi::find (Ent (e), fld::classname, qstr::vr_fueltank).ofs ();
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:673
@@ -1256,27 +957,19 @@ void VR_ADGun_LimbCut (Ent e, float xTakes)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_LimbCut);
-	// if(e.ad_classtype != ad_CT_MONFREDDIE || !(xTakes & VR_Limb_Bit(VR_AD_FREDDIE_GUNBONE)) || e.vr_adgun_freddie_off)
 	if ((E (e)->ad_classtype != qk::ad_CT_MONFREDDIE) ||
 	    !((float)((int)xTakes & (int)qc::VR_Limb_Bit (qk::VR_AD_FREDDIE_GUNBONE))) || E (e)->vr_adgun_freddie_off)
 	{
-		// return;
 		return;
 	}
-	// e.vr_adgun_freddie_off = TRUE;
 	e.set (&qfields::vr_adgun_freddie_off, 1.0f);
-	// if(!cvar_hget(cvarh_vr_adgun_drops))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_adgun_drops)))
 	{
-		// return;
 		return;
 	}
-	// vector at = ragdollcut(e, 0);
 	glm::vec3 at = bi::ragdollcut (e, 0.0f);
-	// vector vel = ragdollcut(e, 2);
 	glm::vec3 vel = bi::ragdollcut (e, 2.0f);
 	// entity g = CreateThrownWeapon(e, WID_SUPER_NAILGUN, 0, WeaponInst_New(WeaponIdToBaseClipSize(WID_SUPER_NAILGUN)),
-	// at, ragdollcut(e, 1), vel, randomVec(60),
 	float t0 = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (7.0f)).bits ();
 	glm::vec3 v0 = bi::ragdollcut (e, 1.0f);
 	// WeaponIdToThrowDamage(WID_SUPER_NAILGUN));
@@ -1286,18 +979,14 @@ void VR_ADGun_LimbCut (Ent e, float xTakes)
 	F (54562) = 0.0f;
 	F (54605) = t90;
 	int g_ = QCALLI (qc::CreateThrownWeapon, e, 7.0f, 0.0f, t0, at, v0, vel, v1);
-	// VR_EnemyHeld_Scenery(g); // (vr_enemy_held_drops 0)
+	// (vr_enemy_held_drops 0)
 	qc::VR_EnemyHeld_Scenery (Ent (g_));
-	// if(g != world)
 	if (g_ != G->world.ofs ())
 	{
-		// vr_adgun_freddie_drops++;
 		G->vr_adgun_freddie_drops = G->vr_adgun_freddie_drops + 1.0f;
 	}
-	// WeaponIdToBaseClipSize(WID_SUPER_NAILGUN), at));
 	float t91 = qc::WeaponIdToBaseClipSize (WID_SUPER_NAILGUN);
 	bi::dprint (bi::sprintf (qstr::adgun_s_s_gun_arm_off, E (e)->classname.bits (), t91, at));
-	// };
 }
 
 // vr_ad_enemyguns.qc:703
@@ -1305,36 +994,24 @@ void VR_ADGun_FreddieGibbed (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_FreddieGibbed);
-	// if(self.ad_classtype != ad_CT_MONFREDDIE || self.vr_adgun_freddie_off)
 	if ((self->ad_classtype != qk::ad_CT_MONFREDDIE) || self->vr_adgun_freddie_off)
 	{
-		// return;
 		return;
 	}
-	// self.vr_adgun_freddie_off = TRUE;
 	self.set (&qfields::vr_adgun_freddie_off, 1.0f);
-	// if(!cvar_hget(cvarh_vr_adgun_drops))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_adgun_drops)))
 	{
-		// return;
 		return;
 	}
-	// makevectors('0 1 0' * self.angles_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * self->angles.y);
-	// vector from = self.origin + '0 0 24';
 	glm::vec3 from = self->origin + glm::vec3 (0.0f, 0.0f, 24.0f);
-	// vector at = from + v_forward * 16 - v_right * 24;
 	glm::vec3 at = (from + (G->v_forward * 16.0f)) - (G->v_right * 24.0f);
-	// traceline(from, at, TRUE, self);
 	bi::traceline (from, at, 1.0f, self);
-	// at = trace_endpos + (from - trace_endpos) * 0.2 * (trace_fraction < 1);
 	at = G->trace_endpos + (((from - G->trace_endpos) * 0.200000003f) * float (G->trace_fraction < 1.0f));
-	// vector vel = v_forward * 40 - v_right * 120 + randomVec(40) + '0 0 200';
 	glm::vec3 v0 = (G->v_forward * 40.0f) - (G->v_right * 120.0f);
 	glm::vec3 vel = (v0 + qc::randomVec (40.0f)) + glm::vec3 (0.0f, 0.0f, 200.0f);
 	// entity g = CreateThrownWeapon(self, WID_SUPER_NAILGUN, 0, WeaponInst_New(WeaponIdToBaseClipSize(WID_SUPER_NAILGUN)),
 	int t90 = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (7.0f)).ofs ();
-	// at, '0 1 0' * self.angles_y, vel, randomVec(120),
 	v0 = glm::vec3 (0.0f, 1.0f, 0.0f) * self->angles.y;
 	float t0 = QF (t90);
 	// WeaponIdToThrowDamage(WID_SUPER_NAILGUN));
@@ -1344,18 +1021,14 @@ void VR_ADGun_FreddieGibbed (Ent self)
 	F (54562) = 0.0f;
 	F (54605) = t91;
 	int g_ = QCALLI (qc::CreateThrownWeapon, self, 7.0f, 0.0f, t0, at, v0, vel, v1);
-	// VR_EnemyHeld_Scenery(g); // (vr_enemy_held_drops 0)
+	// (vr_enemy_held_drops 0)
 	qc::VR_EnemyHeld_Scenery (Ent (g_));
-	// if(g != world)
 	if (g_ != G->world.ofs ())
 	{
-		// vr_adgun_freddie_drops++;
 		G->vr_adgun_freddie_drops = G->vr_adgun_freddie_drops + 1.0f;
 	}
-	// WeaponIdToBaseClipSize(WID_SUPER_NAILGUN), at));
 	float t92 = qc::WeaponIdToBaseClipSize (WID_SUPER_NAILGUN);
 	bi::dprint (bi::sprintf (qstr::adgun_s_gibbed_a_super_nailgun, self->classname.bits (), t92, at));
-	// };
 }
 
 // vr_ad_enemyguns.qc:739
@@ -1364,25 +1037,19 @@ void VR_ADGun_FireRocket (float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_FireRocket);
 	const Ent self = game::self ();
-	// sound(self, VRGetGunChannel(xHand), "soldier/rocket_fire.wav", 1, ATTN_NORM);
 	qc::sound (G->self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
 	           qstr::soldier_rocket_fire_wav,
 	           1.0f,
 	           qk::ATTN_NORM);
-	// self.punchangle_x = -2;
 	QSETF (G->self, fld::punchangle_x, 627586, -2.0f);
-	// VR_FireRocketMissile(xHand);
 	qc::VR_FireRocketMissile (xHand);
-	// VRGunHaptic(xHand, 0.45, 75, 0.9);
 	qc::VRGunHaptic (self, xHand, 0.449999988f, 75.0f, 0.899999976f);
-	// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 3);
 	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
 	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
 	               glm::vec3 (0.0f, 0.0f, 0.0f),
 	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
 	               3.0f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:750
@@ -1391,25 +1058,19 @@ void VR_ADGun_FireGrenade (float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_FireGrenade);
 	const Ent self = game::self ();
-	// sound(self, VRGetGunChannel(xHand), "weapons/grenade.wav", 1, ATTN_NORM);
 	qc::sound (G->self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
 	           qstr::weapons_grenade_wav,
 	           1.0f,
 	           qk::ATTN_NORM);
-	// self.punchangle_x = -2;
 	QSETF (G->self, fld::punchangle_x, 627617, -2.0f);
-	// VR_FireGrenadeMissile(xHand);
 	qc::VR_FireGrenadeMissile (xHand);
-	// VRGunHaptic(xHand, 0.4, 75, 0.9);
 	qc::VRGunHaptic (self, xHand, 0.400000006f, 75.0f, 0.899999976f);
-	// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 2);
 	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
 	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
 	               glm::vec3 (0.0f, 0.0f, 0.0f),
 	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
 	               2.0f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:764
@@ -1417,9 +1078,7 @@ float VR_ADGun_IsElectric (Ent bolt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_IsElectric);
-	// float k = bolt.ad_classproj;
 	float k = E (bolt)->ad_classproj;
-	// return !bolt.ad_poisonous && (k == ad_CT_MONARMYPLASMA || k == ad_CT_MONELIMATOR || k == ad_CT_MONCENTURION);
 	return !E (bolt)->ad_poisonous &&
 	       ((k == qk::ad_CT_MONARMYPLASMA) || (k == qk::ad_CT_MONELIMATOR) || (k == qk::ad_CT_MONCENTURION));
 }
@@ -1429,13 +1088,10 @@ float VR_ADGun_BlastPush (Ent xInflictor, float xDamage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_BlastPush);
-	// if(xInflictor.ad_classtype == ad_CT_PROJ_PLASMA)
 	if (E (xInflictor)->ad_classtype == qk::ad_CT_PROJ_PLASMA)
 	{
-		// return max(xDamage, cvar_hget(cvarh_vr_ad_plasma_push));
 		return qbi::max_ (xDamage, qbi::cvar_hget (G->cvarh_vr_ad_plasma_push));
 	}
-	// return xDamage;
 	return xDamage;
 }
 
@@ -1446,12 +1102,9 @@ void VR_ADGun_BoltFx (glm::vec3 org, glm::vec3 dir, float xHit)
 	const FnFrame frame (fnum::VR_ADGun_BoltFx);
 	float ternary_77512;
 	glm::vec3 ternary, ternary_77509;
-	// if(cvar_hget(cvarh_vr_adgun_bolt_fx))
 	if (qbi::cvar_hget (G->cvarh_vr_adgun_bolt_fx) != 0.0f)
 	{
-		// dir = normalize(dir);
 		dir = qbi::normalize (dir);
-		// particle2(xHit ? org - dir * 4 : org, xHit ? dir * -1 : dir, QVR_PARTICLE_PRESET_ELECTRICSPARKS, xHit ? 10 : 8);
 		if (xHit != 0.0f)
 		{
 			ternary = org - (dir * 4.0f);
@@ -1478,7 +1131,6 @@ void VR_ADGun_BoltFx (glm::vec3 org, glm::vec3 dir, float xHit)
 		}
 		bi::particle2 (ternary, ternary_77509, qk::QVR_PARTICLE_PRESET_ELECTRICSPARKS, ternary_77512);
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:797
@@ -1486,24 +1138,18 @@ void VR_ADGun_BoltShock (Ent t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_BoltShock);
-	// if(!(t.flags & FL_MONSTER) && !t.vr_corpse)
 	if (!(float)((int)E (t)->flags & (int)qk::FL_MONSTER) && !E (t)->vr_corpse)
 	{
-		// return;
 		return;
 	}
-	// bodyshock(t, 0.75);
 	bi::bodyshock (t, 0.75f);
-	// VR_Shock_Hit(t, xAlive, xAt, xDir);
 	qc::VR_Shock_Hit (t, xAlive, xAt, xDir);
-	// t.health, t.vr_corpse, max(0, t.vr_shock_until - time)));
 	bi::dprint (bi::sprintf (qstr::adgun_bolt_shock_s_alive_before,
 	                         E (t)->classname.bits (),
 	                         xAlive,
 	                         E (t)->health,
 	                         E (t)->vr_corpse,
 	                         qbi::max_ (0.0f, E (t)->vr_shock_until - G->time)));
-	// };
 }
 
 // vr_ad_enemyguns.qc:811
@@ -1512,60 +1158,38 @@ void VR_ADGun_PlasmaTouch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_PlasmaTouch);
 	float ternary;
-	// if(self.ad_touchedvoid || other == self.owner || other.solid == SOLID_TRIGGER || VR_OwnerSpared(other))
 	if (((E (G->self)->ad_touchedvoid || (G->other == E (G->self)->owner)) || E (G->other)->solid == qk::SOLID_TRIGGER) ||
 	    qc::VR_OwnerSpared (game::self (), G->other))
 	{
-		// return;
 		return;
 	}
-	// if(pointcontents(self.origin) == CONTENT_SKY)
 	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_SKY)
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// vector dir = normalize(self.velocity);
 	glm::vec3 dir = qbi::normalize (E (G->self)->velocity);
-	// VR_Proj_Begin(QVR_PROJ_LASER, self.vr_adgun_dmg); // (every projectile's hit: weapons.qc)
+	// (every projectile's hit: weapons.qc)
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_LASER, E (G->self)->vr_adgun_dmg);
-	// vr_ad_ammo = AD_AMMO_CELLS;
 	G->vr_ad_ammo = qk::AD_AMMO_CELLS;
-	// if(self.vr_adgun_splash > 0)
 	if (E (G->self)->vr_adgun_splash > 0.0f)
 	{
-		// T_RadiusDamage(self, self.owner, self.vr_adgun_splash, other);
 		qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->vr_adgun_splash, G->other);
 	}
-	// if(other.takedamage)
 	if (E (G->other)->takedamage != 0.0f)
 	{
-		// float before = other.health;
 		float before = E (G->other)->health;
-		// float dmg = self.vr_adgun_dmg * vr_proj_factor;
 		float dmg = E (G->self)->vr_adgun_dmg * G->vr_proj_factor;
-		// spawn_touchblood(dmg);
 		qc::spawn_touchblood (game::self (), dmg);
-		// vector at = vr_proj_at;
 		glm::vec3 at = G->vr_proj_at;
-		// T_Damage(other, self, self.owner, dmg);
 		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), dmg);
-		// vr_adgun_hits = vr_adgun_hits + max(0, before - other.health);
 		G->vr_adgun_hits = G->vr_adgun_hits + qbi::max_ (0.0f, before - E (G->other)->health);
-		// VR_ADGun_BoltShock(other, before > 0, at, dir);
 		qc::VR_ADGun_BoltShock (G->other, float (before > 0.0f), at, dir);
 	}
-	// vr_ad_ammo = 0;
 	G->vr_ad_ammo = 0.0f;
-	// VR_Proj_End();
 	qc::VR_Proj_End ();
-	// particle2(self.origin, '0 0 0', QVR_PARTICLE_PRESET_SPARKS, 8);
 	bi::particle2 (E (G->self)->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 8.0f);
-	// VR_ADGun_BoltFx(self.origin, dir, TRUE);
 	qc::VR_ADGun_BoltFx (E (G->self)->origin, dir, 1.0f);
-	// ad_SpawnExplosion(random() < 0.3 ? ad_EXPLODE_PLASMA_SMALL : ad_EXPLODE_ELECT_SMALL, self.origin, ad_SOUND_PLASMA_HIT);
 	if (qbi::random () < 0.300000012f)
 	{
 		ternary = qk::ad_EXPLODE_PLASMA_SMALL;
@@ -1575,9 +1199,7 @@ void VR_ADGun_PlasmaTouch ()
 		ternary = qk::ad_EXPLODE_ELECT_SMALL;
 	}
 	qc::ad_SpawnExplosion (ternary, E (G->self)->origin, Str (G->ad_SOUND_PLASMA_HIT));
-	// ad_entity_remove(self, 1);
 	qc::ad_entity_remove (G->self, 1.0f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:849
@@ -1594,46 +1216,31 @@ void VR_ADGun_FirePlasma (Ent self, float xHand, float xWid)
 	                                                                : qstr::vr_derived_plasma_fire_wav.id ()),
 	           1.0f,
 	           1.0f);
-	// self.punchangle_x = -1;
 	QSETF (self, fld::punchangle_x, 627826, -1.0f);
-	// float kind = ad_CT_MONARMYPLASMA;
 	float kind = qk::ad_CT_MONARMYPLASMA;
-	// if(xWid == WID_ADCENTURION || xWid == WID_ADELIMINATOR) { kind = ad_CT_MONCENTURION; }
 	if ((xWid == WID_ADCENTURION) || (xWid == WID_ADELIMINATOR))
 	{
 		kind = qk::ad_CT_MONCENTURION;
 	}
-	// vector dir = VRGetWeaponFireRotFwd(xHand);
 	glm::vec3 dir = qc::VRGetWeaponFireRotFwd (self, xHand);
-	// float speed = max(100, VR_ADGun_Value(xWid, "speed"));
 	float speed = qbi::max_ (100.0f, qc::VR_ADGun_Value (xWid, qstr::speed));
-	// ad_launch_plasma(VRGetMuzzlePos(xHand), dir, kind, speed);
 	qc::ad_launch_plasma (self,
 	                      (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
 	                          (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
 	                      dir,
 	                      kind,
 	                      speed);
-	// entity m = ad_newmis;
 	int m = G->ad_newmis.ofs ();
-	// m.touch = VR_ADGun_PlasmaTouch;
 	Ent (m).set (&qfields::touch, game::Fn (fnum::VR_ADGun_PlasmaTouch));
-	// m.velocity = dir * speed + vrProjectileVelocity(xHand, VR_PROJK_FAST);
 	glm::vec3 v3 = dir * speed;
 	Ent (m).set (&qfields::velocity, v3 + qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_FAST));
-	// m.angles = vectoangles(m.velocity);
 	Ent (m).set (&qfields::angles, bi::vectoangles (E (m)->velocity));
-	// m.vr_adgun_wid = xWid;
 	Ent (m).set (&qfields::vr_adgun_wid, xWid);
-	// m.vr_adgun_dmg = VR_ADGun_Value(xWid, "damage");
 	Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value (xWid, qstr::damage));
-	// m.vr_adgun_splash = VR_ADGun_Value(xWid, "splash");
 	Ent (m).set (&qfields::vr_adgun_splash, qc::VR_ADGun_Value (xWid, qstr::splash));
-	// VR_ShotLaunched(m, xHand); // (its muzzle's crackle: ad_launch_plasma's VR_ADGun_BoltFx, as the monsters')
+	// (its muzzle's crackle: ad_launch_plasma's VR_ADGun_BoltFx, as the monsters')
 	qc::VR_ShotLaunched (self, Ent (m), xHand);
-	// VRGunHaptic(xHand, 0.3, 60, 0.7);
 	qc::VRGunHaptic (self, xHand, 0.300000012f, 60.0f, 0.699999988f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:881
@@ -1642,24 +1249,17 @@ void VR_ADGun_BoltTouch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_BoltTouch);
 	int ternary, ternary_77502;
-	// if(self.ad_touchedvoid || other == self.owner || other.solid == SOLID_TRIGGER || VR_OwnerSpared(other))
 	if (((E (G->self)->ad_touchedvoid || (G->other == E (G->self)->owner)) || E (G->other)->solid == qk::SOLID_TRIGGER) ||
 	    qc::VR_OwnerSpared (game::self (), G->other))
 	{
-		// return;
 		return;
 	}
-	// if(pointcontents(self.origin) == CONTENT_SKY)
 	if (bi::pointcontents (E (G->self)->origin) == qk::CONTENT_SKY)
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// VR_Proj_Begin(QVR_PROJ_BOLT, self.vr_adgun_dmg);
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BOLT, E (G->self)->vr_adgun_dmg);
-	// sound(self, CHAN_WEAPON, random() < 0.3 ? "weapons/bolt_hit1.wav" : "weapons/bolt_hit4.wav", 1, ATTN_NORM);
 	if (qbi::random () < 0.300000012f)
 	{
 		ternary = qstr::weapons_bolt_hit1_wav.id ();
@@ -1669,43 +1269,29 @@ void VR_ADGun_BoltTouch ()
 		ternary = qstr::weapons_bolt_hit4_wav.id ();
 	}
 	qc::sound (G->self, qk::CHAN_WEAPON, Str (ternary), 1.0f, qk::ATTN_NORM);
-	// if(other.takedamage)
 	if (E (G->other)->takedamage != 0.0f)
 	{
-		// float before = other.health;
 		float before = E (G->other)->health;
-		// float dmg = self.vr_adgun_dmg * vr_proj_factor;
 		float dmg = E (G->self)->vr_adgun_dmg * G->vr_proj_factor;
-		// spawn_touchblood(dmg);
 		qc::spawn_touchblood (game::self (), dmg);
-		// vr_ad_ammo = AD_AMMO_NAILS;
 		G->vr_ad_ammo = qk::AD_AMMO_NAILS;
-		// T_Damage(other, self, self.owner, dmg);
 		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), dmg);
-		// vr_ad_ammo = 0;
 		G->vr_ad_ammo = 0.0f;
-		// vr_adgun_hits = vr_adgun_hits + max(0, before - other.health);
 		G->vr_adgun_hits = G->vr_adgun_hits + qbi::max_ (0.0f, before - E (G->other)->health);
-		// if(cvar_hget(cvarh_vr_debug_shots))
 		if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 		{
-			// other.health));
 			bi::dprint (bi::sprintf (qstr::adgun_crossbow_bolt_hit_s_for,
 			                         E (G->other)->classname.bits (),
 			                         dmg,
 			                         before,
 			                         E (G->other)->health));
 		}
-		// else
-		// particle2(self.origin, '0 0 0', QVR_PARTICLE_PRESET_SPARKS, 4);
 	}
 	else
 	{
 		bi::particle2 (E (G->self)->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 4.0f);
-		// if(cvar_hget(cvarh_vr_debug_shots))
 		if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 		{
-			// dprint(sprintf("adgun: crossbow bolt struck %s at %v\n", other == world ? "the world" : other.classname, self.origin));
 			if (G->other == G->world)
 			{
 				ternary_77502 = qstr::the_world.id ();
@@ -1716,12 +1302,9 @@ void VR_ADGun_BoltTouch ()
 			}
 			bi::dprint (bi::sprintf (qstr::adgun_crossbow_bolt_struck_s_at, ternary_77502, E (G->self)->origin));
 		}
-		// VR_Proj_End();
 	}
 	qc::VR_Proj_End ();
-	// ad_entity_remove(self, 1);
 	qc::ad_entity_remove (G->self, 1.0f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:923
@@ -1729,74 +1312,48 @@ void VR_ADGun_FireCrossbow (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_FireCrossbow);
-	// sound(self, VRGetGunChannel(xHand), "weapons/crossbow_fire.wav", 1, ATTN_NORM);
 	qc::sound (self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
 	           qstr::weapons_crossbow_fire_wav,
 	           1.0f,
 	           qk::ATTN_NORM);
-	// self.punchangle_x = -1;
 	QSETF (self, fld::punchangle_x, 627997, -1.0f);
-	// vector dir = VRGetWeaponFireRotFwd(xHand);
 	glm::vec3 dir = qc::VRGetWeaponFireRotFwd (self, xHand);
-	// float speed = max(100, VR_ADGun_Value(WID_ADCROSSBOW, "speed"));
 	float speed = qbi::max_ (100.0f, qc::VR_ADGun_Value (WID_ADCROSSBOW, qstr::speed));
-	// vector org = VRGetMuzzlePos(xHand);
 	glm::vec3 org = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
 	                (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
-	// vector ofs = VR_IMPL_SELECT(xHand, self.offlaunchofs, self.launchofs);
 	glm::vec3 v3 = self->launchofs * float (xHand != qk::cVR_OffHand);
 	glm::vec3 ofs = v3 + (self->offlaunchofs * float (xHand == qk::cVR_OffHand));
-	// float drawn = 1;
 	float drawn = 1.0f;
-	// if(cvar_hget(cvarh_vr_adgun_crossbow_anim) && ofs != '0 0 0')
 	if (qbi::cvar_hget (G->cvarh_vr_adgun_crossbow_anim) && qvne (ofs, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
-		// makevectors(VRGetWeaponFireRot(xHand));
 		bi::makevectors (qc::VRGetWeaponFireRot (self, xHand));
-		// vector groove = org + v_forward * ofs_x + v_right * ofs_y + v_up * ofs_z;
 		v3 = (org + (G->v_forward * ofs.x)) + (G->v_right * ofs.y);
 		glm::vec3 groove = v3 + (G->v_up * ofs.z);
-		// traceline(org, groove, TRUE, self);
 		bi::traceline (org, groove, 1.0f, self);
-		// if(trace_fraction == 1 && !trace_startsolid)
 		if ((G->trace_fraction == 1.0f) && (!G->trace_startsolid))
 		{
-			// org = groove;
 			org = groove;
 		}
 		// drawn = VR_ADXBOW_BOLT_SCALE;
 		drawn = 0.75f;
 	}
-	// ad_launch_projectile(org, dir, ad_CT_PROJ_BOLT1, speed);
 	qc::ad_launch_projectile (self, org, dir, qk::ad_CT_PROJ_BOLT1, speed);
-	// entity m = ad_newmis;
 	int m = G->ad_newmis.ofs ();
-	// m.scale = drawn;
 	Ent (m).set (&qfields::scale, drawn);
-	// if(cvar_hget(cvarh_vr_debug_shots))
 	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
-		// dprint(sprintf("adgun: crossbow bolt launched at %v way %v (from the muzzle %v)\n", org, dir, ofs));
 		bi::dprint (bi::sprintf (qstr::adgun_crossbow_bolt_launched_at_v, org, dir, ofs));
 	}
-	// m.touch = VR_ADGun_BoltTouch;
 	Ent (m).set (&qfields::touch, game::Fn (fnum::VR_ADGun_BoltTouch));
-	// m.velocity = dir * speed + vrProjectileVelocity(xHand, VR_PROJK_FAST);
 	v3 = dir * speed;
 	v3 = v3 + qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_FAST);
 	Ent (m).set (&qfields::velocity, v3);
-	// m.angles = vectoangles(m.velocity);
 	Ent (m).set (&qfields::angles, bi::vectoangles (E (m)->velocity));
-	// m.vr_adgun_wid = WID_ADCROSSBOW;
 	Ent (m).set (&qfields::vr_adgun_wid, WID_ADCROSSBOW);
-	// m.vr_adgun_dmg = VR_ADGun_Value(WID_ADCROSSBOW, "damage");
 	Ent (m).set (&qfields::vr_adgun_dmg, qc::VR_ADGun_Value (WID_ADCROSSBOW, qstr::damage));
-	// VR_ShotLaunched(m, xHand);
 	qc::VR_ShotLaunched (self, Ent (m), xHand);
-	// VRGunHaptic(xHand, 0.3, 60, 0.7);
 	qc::VRGunHaptic (self, xHand, 0.300000012f, 60.0f, 0.699999988f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:965
@@ -1805,37 +1362,28 @@ void VR_ADGun_FireDefender (float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_FireDefender);
 	glm::vec3 v0;
-	// sound(self, VRGetGunChannel(xHand), "enforcer/def_ssg_fire.wav", 1, ATTN_NORM);
 	qc::sound (G->self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
 	           qstr::enforcer_def_ssg_fire_wav,
 	           1.0f,
 	           qk::ATTN_NORM);
-	// self.punchangle_x = -3;
 	QSETF (G->self, fld::punchangle_x, 628110, -3.0f);
-	// float pellets = max(1, rint(VR_ADGun_Value(WID_ADDEFENDER, "pellets")));
 	float pellets = qbi::max_ (1.0f, qbi::rint (qc::VR_ADGun_Value (WID_ADDEFENDER, qstr::pellets)));
-	// float spread = max(0, VR_ADGun_Value(WID_ADDEFENDER, "spread"));
 	float spread = qbi::max_ (0.0f, qc::VR_ADGun_Value (WID_ADDEFENDER, qstr::spread));
-	// vr_pellet_damage = VR_ADGun_Value(WID_ADDEFENDER, "damage");
 	G->vr_pellet_damage = qc::VR_ADGun_Value (WID_ADDEFENDER, qstr::damage);
-	// FireBullets(xHand, pellets, VRGetWeaponFireRotFwd(xHand), [spread, spread * 0.55, 0]); // (AD's: 0.18 by 0.1)
+	// (AD's: 0.18 by 0.1)
 	QSETV (OFS_RETURN, qc::VRGetWeaponFireRotFwd (game::self (), xHand));
 	v0.x = spread;
 	v0.y = spread * 0.550000012f;
 	v0.z = 0.0f;
 	qc::FireBullets (xHand, pellets, QV (OFS_RETURN), v0);
-	// vr_pellet_damage = 0;
 	G->vr_pellet_damage = 0.0f;
-	// VRGunHaptic(xHand, 0.4, 70, 0.9);
 	qc::VRGunHaptic (game::self (), xHand, 0.400000006f, 70.0f, 0.899999976f);
-	// particle2(VRGetMuzzlePos(xHand), '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 2);
 	bi::particle2 ((E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +
 	                   (E (G->self)->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
 	               glm::vec3 (0.0f, 0.0f, 0.0f),
 	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
 	               2.0f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:982
@@ -1844,67 +1392,46 @@ void VR_ADGun_PoisonThink ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_PoisonThink);
 	glm::vec3 v0;
-	// entity v = self.enemy;
 	int v = E (G->self)->enemy.ofs ();
-	// if(v == world || v.vr_adpoison != self || v.health <= 0 || !v.takedamage || time >= self.attack_finished)
 	if ((v == G->world.ofs ()) || (E (v)->vr_adpoison != G->self) || (E (v)->health <= 0.0f) || !E (v)->takedamage ||
 	    (G->time >= E (G->self)->attack_finished))
 	{
-		// if(v != world && v.vr_adpoison == self)
 		if ((v != G->world.ofs ()) && (E (v)->vr_adpoison == G->self))
 		{
-			// v.vr_adpoison = world;
 			Ent (v).set (&qfields::vr_adpoison, G->world);
 		}
-		// max(0, self.attack_finished - time)));
 		float t90 = qbi::max_ (0.0f, E (G->self)->attack_finished - G->time);
 		bi::dprint (
 		    bi::sprintf (qstr::adpoison_s_s_poison_ends_puffs, E (v)->classname.bits (), E (G->self)->frags, E (v)->health, t90));
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// if(cvar_hget(cvarh_vr_adgun_stream_fire) > 0)
 	if (qbi::cvar_hget (G->cvarh_vr_adgun_stream_fire) > 0.0f)
 	{
-		// particle2(v.origin + (v.mins + v.maxs) * 0.5, (v.maxs - v.mins) * (0.5 / 16), QVR_PARTICLE_PRESET_POISONPUFF, 2);
 		v0 = E (v)->origin + ((E (v)->mins + E (v)->maxs) * 0.5f);
 		bi::particle2 (v0, (E (v)->maxs - E (v)->mins) * 0.03125f, qk::QVR_PARTICLE_PRESET_POISONPUFF, 2.0f);
-		// self.frags = self.frags + 1; // (puffs sent: the tests)
+		// (puffs sent: the tests)
 		game::self ().set (&qfields::frags, E (G->self)->frags + 1.0f);
-		// else if(!self.cnt)
 	}
 	else if (!QI (E (G->self)->cnt))
 	{
-		// particle(v.origin + (v.mins + v.maxs) * 0.5 + randomVec(8), '0 0 10', 56 + rint(random() * 7), 6);
 		v0 = E (v)->origin + ((E (v)->mins + E (v)->maxs) * 0.5f);
 		v0 = v0 + qc::randomVec (8.0f);
 		bi::particle (v0, glm::vec3 (0.0f, 0.0f, 10.0f), 56.0f + qbi::rint (qbi::random () * 7.0f), 6.0f);
 	}
-	// self.cnt = !self.cnt;
 	game::self ().set (&qfields::cnt, !E (G->self)->cnt);
-	// if(self.cnt)
 	if (E (G->self)->cnt != 0.0f)
 	{
-		// vr_ad_ammo = AD_AMMO_CELLS;
 		G->vr_ad_ammo = qk::AD_AMMO_CELLS;
-		// float before = v.health;
 		float before = E (v)->health;
-		// VR_Hit_BeginAs(-1, TRUE); // (poison: no blood, no wound)
+		// (poison: no blood, no wound)
 		qc::VR_Hit_BeginAs (-1.0f, 1.0f);
-		// T_Damage(v, self, self.owner, self.dmg * 0.5);
 		qc::T_Damage (Ent (v), G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg * 0.5f);
-		// VR_Hit_End();
 		qc::VR_Hit_End ();
-		// vr_adgun_hits = vr_adgun_hits + max(0, before - v.health);
 		G->vr_adgun_hits = G->vr_adgun_hits + qbi::max_ (0.0f, before - E (v)->health);
-		// vr_ad_ammo = 0;
 		G->vr_ad_ammo = 0.0f;
 	}
-	// self.nextthink = time + 0.25;
 	game::self ().set (&qfields::nextthink, G->time + 0.25f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:1023
@@ -1912,57 +1439,35 @@ void VR_ADGun_Poison (Ent xVictim, Ent xFrom, Ent xBy, float xDps, float xTime)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Poison);
-	// if(xDps <= 0 || xTime <= 0 || !xVictim.takedamage || xVictim.health <= 0)
 	if ((xDps <= 0.0f) || (xTime <= 0.0f) || !E (xVictim)->takedamage || (E (xVictim)->health <= 0.0f))
 	{
-		// return;
 		return;
 	}
-	// entity p = xVictim.vr_adpoison;
 	int p = E (xVictim)->vr_adpoison.ofs ();
-	// if(p == world || p.classname != "vr_adpoison" || p.enemy != xVictim)
 	if ((p == G->world.ofs ()) || QCPP_SNE (E (p)->classname, qstr::vr_adpoison) || (E (p)->enemy != xVictim))
 	{
-		// p = spawn();
 		p = bi::spawn ().ofs ();
-		// p.classname = "vr_adpoison";
 		Ent (p).set (&qfields::classname, qstr::vr_adpoison);
-		// p.enemy = xVictim;
 		Ent (p).set (&qfields::enemy, xVictim);
-		// p.movetype = MOVETYPE_NONE;
 		Ent (p).set (&qfields::movetype, qk::MOVETYPE_NONE);
-		// p.solid = SOLID_NOT;
 		Ent (p).set (&qfields::solid, qk::SOLID_NOT);
-		// p.think = VR_ADGun_PoisonThink;
 		Ent (p).set (&qfields::think, game::Fn (fnum::VR_ADGun_PoisonThink));
-		// p.nextthink = time + 0.5;
 		Ent (p).set (&qfields::nextthink, G->time + 0.5f);
-		// setorigin(p, xVictim.origin);
 		bi::setorigin (Ent (p), E (xVictim)->origin);
-		// xVictim.vr_adpoison = p;
 		xVictim.set (&qfields::vr_adpoison, Ent (p));
-		// p.dmg = 0;
 		Ent (p).set (&qfields::dmg, 0.0f);
-		// p.cnt = 0;
 		Ent (p).set (&qfields::cnt, 0.0f);
-		// if(cvar_hget(cvarh_vr_adgun_stream_fire) > 0) // (green smoke puffing off it from the first: VR_ADGun_PoisonThink)
+		// (green smoke puffing off it from the first: VR_ADGun_PoisonThink)
 		if (qbi::cvar_hget (G->cvarh_vr_adgun_stream_fire) > 0.0f)
 		{
-			// particle2(xVictim.origin + (xVictim.mins + xVictim.maxs) * 0.5, (xVictim.maxs - xVictim.mins) * (0.5 / 16),
 			glm::vec3 v0 = E (xVictim)->origin + ((E (xVictim)->mins + E (xVictim)->maxs) * 0.5f);
-			// QVR_PARTICLE_PRESET_POISONPUFF, 3);
 			bi::particle2 (v0, (E (xVictim)->maxs - E (xVictim)->mins) * 0.03125f, qk::QVR_PARTICLE_PRESET_POISONPUFF, 3.0f);
 		}
-		// p.owner = xBy;
 	}
 	Ent (p).set (&qfields::owner, xBy);
-	// VR_DamageCredit_Inherit(p, xFrom);
 	qc::VR_DamageCredit_Inherit (Ent (p), xFrom);
-	// p.dmg = max(p.dmg, xDps);
 	Ent (p).set (&qfields::dmg, qbi::max_ (E (p)->dmg, xDps));
-	// p.attack_finished = max(p.attack_finished, time + xTime);
 	Ent (p).set (&qfields::attack_finished, qbi::max_ (E (p)->attack_finished, G->time + xTime));
-	// };
 }
 
 // vr_ad_enemyguns.qc:1083
@@ -1970,9 +1475,7 @@ float VR_TankField_Strength (Ent f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TankField_Strength);
-	// float life = max(0.01, f.vr_tf_end - f.vr_tf_start);
 	float life = qbi::max_ (0.00999999978f, E (f)->vr_tf_end - E (f)->vr_tf_start);
-	// return clamp((f.vr_tf_end - time) / (life * 0.5), 0, 1);
 	return qc::clamp ((E (f)->vr_tf_end - G->time) / (life * 0.5f), 0.0f, 1.0f);
 }
 
@@ -1981,15 +1484,11 @@ float VR_TankField_Reach (Ent f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TankField_Reach);
-	// if(f.vr_tf_spread <= 0)
 	if (E (f)->vr_tf_spread <= 0.0f)
 	{
-		// return f.vr_tf_radius;
 		return E (f)->vr_tf_radius;
 	}
-	// float k = clamp((time - f.vr_tf_start) / f.vr_tf_spread, 0, 1);
 	float k = qc::clamp ((G->time - E (f)->vr_tf_start) / E (f)->vr_tf_spread, 0.0f, 1.0f);
-	// return max(8, f.vr_tf_radius * (1 - (1 - k) * (1 - k)));
 	return qbi::max_ (8.0f, E (f)->vr_tf_radius * (1.0f - ((1.0f - k) * (1.0f - k))));
 }
 
@@ -2000,13 +1499,10 @@ void VR_TankField_Loop (Ent f, float xLevel)
 	const FnFrame frame (fnum::VR_TankField_Loop);
 	float ternary_77504, ternary_77505;
 	int ternary, ternary_77503;
-	// if(xLevel == f.vr_tf_level)
 	if (xLevel == E (f)->vr_tf_level)
 	{
-		// return;
 		return;
 	}
-	// string loop = f.vr_tf_kind == 1 ? "ambience/fire1.wav" : (cvar_hget(cvarh_vr_ad_mounted) ? "traps/steam_loop.wav" : "");
 	if (E (f)->vr_tf_kind == 1.0f)
 	{
 		ternary = qstr::ambience_fire1_wav.id ();
@@ -2024,10 +1520,8 @@ void VR_TankField_Loop (Ent f, float xLevel)
 		ternary = ternary_77503;
 	}
 	int loop = ternary;
-	// if(xLevel > 0 && loop != "")
 	if ((xLevel > 0.0f) && QCPP_SNE (loop, qstr::empty))
 	{
-		// sound(f, CHAN_BURN, loop, (f.vr_tf_kind == 1 ? 0.9 : 0.6) * xLevel / 4, ATTN_NORM);
 		if (E (f)->vr_tf_kind == 1.0f)
 		{
 			ternary_77504 = 0.899999976f;
@@ -2037,18 +1531,13 @@ void VR_TankField_Loop (Ent f, float xLevel)
 			ternary_77504 = 0.600000024f;
 		}
 		qc::sound (f, qk::CHAN_BURN, Str (loop), (ternary_77504 * xLevel) / 4.0f, qk::ATTN_NORM);
-		// vr_tankfield_loops += (f.vr_tf_level <= 0);
 		G->vr_tankfield_loops = G->vr_tankfield_loops + (E (f)->vr_tf_level <= 0.0f);
-		// else if(f.vr_tf_level > 0)
 	}
 	else if (E (f)->vr_tf_level > 0.0f)
 	{
-		// sound(f, CHAN_BURN, "misc/null.wav", 0.1, ATTN_NORM);
 		qc::sound (f, qk::CHAN_BURN, qstr::misc_null_wav, 0.100000001f, qk::ATTN_NORM);
-		// vr_tankfield_loops = max(0, vr_tankfield_loops - 1);
 		G->vr_tankfield_loops = qbi::max_ (0.0f, G->vr_tankfield_loops - 1.0f);
 	}
-	// f.vr_tf_level = loop != "" ? xLevel : 0;
 	if (QI (QCPP_SNE (loop, qstr::empty)))
 	{
 		ternary_77505 = xLevel;
@@ -2058,7 +1547,6 @@ void VR_TankField_Loop (Ent f, float xLevel)
 		ternary_77505 = 0.0f;
 	}
 	f.set (&qfields::vr_tf_level, ternary_77505);
-	// };
 }
 
 // vr_ad_enemyguns.qc:1123
@@ -2067,18 +1555,13 @@ void VR_TankField_Unwhoosh (Ent f)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TankField_Unwhoosh);
 	int ternary;
-	// if(!f.vr_tf_hush)
 	if (!QI (E (f)->vr_tf_hush))
 	{
-		// return;
 		return;
 	}
-	// f.vr_tf_hush = 0;
 	f.set (&qfields::vr_tf_hush, 0.0f);
-	// if(cvar_hget(cvarh_vr_ad_mounted))
 	if (qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f)
 	{
-		// sound(f, CHAN_WEAPON, f.vr_tf_kind == 2 ? "enforcer/fum_poisonoff.wav" : "enforcer/pyro_flameoff.wav", 0.6, ATTN_NORM);
 		if (E (f)->vr_tf_kind == 2.0f)
 		{
 			ternary = qstr::enforcer_fum_poisonoff_wav.id ();
@@ -2089,9 +1572,7 @@ void VR_TankField_Unwhoosh (Ent f)
 		}
 		qc::sound (f, qk::CHAN_WEAPON, Str (ternary), 0.600000024f, qk::ATTN_NORM);
 	}
-	// vr_tankfield_whoosh = max(0, vr_tankfield_whoosh - 1);
 	G->vr_tankfield_whoosh = qbi::max_ (0.0f, G->vr_tankfield_whoosh - 1.0f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:1138
@@ -2100,31 +1581,21 @@ void VR_TankField_Damage (Ent f)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TankField_Damage);
 	float t4 = F (86693); // (read before written on a path: the VM's slot)
-	// float fire = f.vr_tf_kind == 1;
 	float fire = E (f)->vr_tf_kind == 1.0f;
-	// float scale = max(0, cvar_hget(cvarh_vr_adgun_tank_field_damage));
 	float scale = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_field_damage));
-	// float top = f.origin_z + (fire ? 48 : 72);
 	float t0 = E (f)->origin.z;
 	float t1 = fire != 0.0f;
 	float top = t0 + (QI (t1) ? 48.0f : 72.0f);
-	// float burn = max(0, cvar_hget(cvarh_vr_adgun_tank_burst_burn)) * f.vr_tf_s;
 	float burn = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_burst_burn)) * E (f)->vr_tf_s;
-	// float dps = max(0, cvar_hget(cvarh_vr_adgun_tank_burst_poison)) * f.vr_tf_s * scale;
 	float dps = (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_burst_poison)) * E (f)->vr_tf_s) * scale;
-	// float ptime = max(0, cvar_hget(cvarh_vr_adgun_tank_burst_poisontime)) * f.vr_tf_s;
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_adgun_tank_burst_poisontime);
 	float ptime = qbi::max_ (0.0f, F (OFS_RETURN)) * E (f)->vr_tf_s;
-	// vector eye = f.origin + '0 0 16';
 	glm::vec3 eye = E (f)->origin + glm::vec3 (0.0f, 0.0f, 16.0f);
-	// float reach = VR_TankField_Reach(f);
 	float reach = qc::VR_TankField_Reach (f);
-	// for(entity e = findradius(f.origin, reach + 24); e; e = e.chain)
 	RadiusList victims (E (f)->origin, reach + 24.0f); // (listed first: a victim's own blast links .chain anew)
 	int e = victims.next ();
 	while (frame.turn () && e)
 	{
-		// if(e == f || (!e.takedamage && !(fire && VR_Burn_Can(e))) || e.absmin_z > top || e.absmax_z < f.origin_z - 12)
 		t0 = e == f.ofs ();
 		if (!QI (t0))
 		{
@@ -2152,28 +1623,21 @@ void VR_TankField_Damage (Ent f)
 		}
 		if (t0 || t1)
 		{
-			// continue;
-			// vector mid = e.origin + (e.mins + e.maxs) * 0.5;
 		}
 		else
 		{
 			glm::vec3 mid = E (e)->origin + ((E (e)->mins + E (e)->maxs) * 0.5f);
-			// vector flat = mid - f.origin;
 			glm::vec3 flat = mid - E (f)->origin;
-			// flat_z = 0;
 			flat.z = 0.0f;
-			// if(vlen(flat) > reach + max(e.maxs_x, 8))
 			t0 = qbi::vlen (flat);
 			t1 = reach + qbi::max_ (E (e)->maxs.x, 8.0f);
 			if (t0 > t1)
 			{
-				// continue; // (outside its circle: findradius's ball is wider)
-				// traceline(eye, mid, TRUE, f);
+				// (outside its circle: findradius's ball is wider)
 			}
 			else
 			{
 				bi::traceline (eye, mid, 1.0f, f);
-				// if(trace_fraction < 1 && vlen(trace_endpos - mid) > 24)
 				t0 = G->trace_fraction < 1.0f;
 				if (QI (t0))
 				{
@@ -2181,62 +1645,48 @@ void VR_TankField_Damage (Ent f)
 				}
 				if (t0 && t1)
 				{
-					// continue; // (behind a wall)
-					// entity by = e == f.owner ? world : f.owner; // (the one who burst it: as anyone, not by himself)
+					// (behind a wall)
+					// (the one who burst it: as anyone, not by himself)
 				}
 				else
 				{
 					int by = e == E (f)->owner.ofs () ? G->world.ofs () : E (f)->owner.ofs ();
-					// if(VR_FuelTank_Is(e))
 					if (qc::VR_FuelTank_Is (Ent (e)) != 0.0f)
 					{
-						// if(fire && !e.vr_fueltank_burstat && e.takedamage)
 						t0 = (fire != 0.0f) && !E (e)->vr_fueltank_burstat;
 						t1 = E (e)->takedamage;
 						if ((fire && t0) && t1)
 						{
-							// e.vr_fueltank_burstat = time + 0.15 + random() * 0.15; // (another tank in the flames: it bursts too)
+							// (another tank in the flames: it bursts too)
 							t0 = G->time + 0.150000006f;
 							t0 = t0 + (qbi::random () * 0.150000006f);
 							t1 = QF (QCPP_ADDRESS (e, fld::vr_fueltank_burstat, 628618));
 							QCPP_STOREP (QI (t1), QI (t0));
-							// e.enemy = by;
 							Ent (e).set (&qfields::enemy, Ent (by));
 						}
-						// continue;
-						// vr_tankfield_hits++;
 					}
 					else
 					{
 						G->vr_tankfield_hits = G->vr_tankfield_hits + 1.0f;
-						// vector at = mid;
 						glm::vec3 at = mid;
-						// at_z = max(e.absmin_z + 4, f.origin_z + 4); // (its feet in the flames)
+						// (its feet in the flames)
 						t1 = E (f)->origin.z + 4.0f;
 						at.z = qbi::max_ (E (e)->absmin.z + 4.0f, t1);
-						// if(!fire)
 						if (!QI (fire))
 						{
-							// VR_ADGun_Poison(e, f, by, dps, ptime);
 							qc::VR_ADGun_Poison (Ent (e), f, Ent (by), dps, ptime);
-							// continue;
-							// if(pointcontents(at) <= CONTENT_WATER)
 						}
 						else
 						{
 							if (bi::pointcontents (at) <= qk::CONTENT_WATER)
 							{
-								// continue;
-								// vr_burn_len = burn;
 							}
 							else
 							{
 								G->vr_burn_len = burn;
 								// VR_Burn_Ignite(e, by, at, '0 0 1', VR_BURN_TOUCH);
 								qc::VR_Burn_Ignite (Ent (e), Ent (by), at, glm::vec3 (0.0f, 0.0f, 1.0f), 1.0f);
-								// vr_burn_len = 0;
 								G->vr_burn_len = 0.0f;
-								// float d = cvar_hget(cvarh_vr_burn_damage) * VR_TANKFIELD_TICK * scale;
 								float d = (qbi::cvar_hget (G->cvarh_vr_burn_damage) * qk::VR_TANKFIELD_TICK) * scale;
 								// if(d > 0 && e.takedamage && e.health > 0 && (e.flags & (FL_CLIENT | FL_MONSTER)))
 								t1 = E (e)->takedamage;
@@ -2254,12 +1704,9 @@ void VR_TankField_Damage (Ent f)
 								{
 									// VR_Hit_Begin(QVR_HITKIND_NONE, -1, at, '0 0 1');
 									qc::VR_Hit_Begin (0.0f, -1.0f, at, glm::vec3 (0.0f, 0.0f, 1.0f));
-									// T_Damage(e, f, by, d);
 									qc::T_Damage (Ent (e), f, Ent (by), d);
-									// VR_Hit_End();
 									qc::VR_Hit_End ();
 								}
-								// }
 							}
 						}
 					}
@@ -2268,7 +1715,6 @@ void VR_TankField_Damage (Ent f)
 		}
 		e = victims.next ();
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:1208
@@ -2276,34 +1722,24 @@ float VR_TankField_Spot (Ent f, float xReach)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TankField_Spot);
-	// float a = random() * 6.2831853;
 	float a = qbi::random () * 6.28318548f;
-	// vr_tankfield_out = sqrt(random());
 	G->vr_tankfield_out = qbi::sqrt (qbi::random ());
-	// float r = vr_tankfield_out * xReach;
 	float r = G->vr_tankfield_out * xReach;
-	// vector p = f.origin + '1 0 0' * (cos(a) * r) + '0 1 0' * (sin(a) * r);
 	glm::vec3 p = (E (f)->origin + (glm::vec3 (1.0f, 0.0f, 0.0f) * (qbi::cos (a) * r))) +
 	              (glm::vec3 (0.0f, 1.0f, 0.0f) * (qbi::sin (a) * r));
-	// traceline(f.origin + '0 0 16', p + '0 0 16', TRUE, f);
 	bi::traceline (E (f)->origin + glm::vec3 (0.0f, 0.0f, 16.0f), p + glm::vec3 (0.0f, 0.0f, 16.0f), 1.0f, f);
-	// if(trace_fraction < 1)
 	if (G->trace_fraction < 1.0f)
 	{
-		// return FALSE; // (a wall in the way: not through it)
+		// (a wall in the way: not through it)
 		return 0.0f;
 	}
-	// traceline(p + '0 0 16', p - '0 0 48', TRUE, f);
 	bi::traceline (p + glm::vec3 (0.0f, 0.0f, 16.0f), p - glm::vec3 (0.0f, 0.0f, 48.0f), 1.0f, f);
-	// if(trace_fraction >= 1)
 	if (G->trace_fraction >= 1.0f)
 	{
-		// return FALSE; // (no ground there: a ledge)
+		// (no ground there: a ledge)
 		return 0.0f;
 	}
-	// vr_tankfield_spot = trace_endpos + '0 0 1';
 	G->vr_tankfield_spot = G->trace_endpos + glm::vec3 (0.0f, 0.0f, 1.0f);
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -2321,116 +1757,85 @@ void VR_TankField_Look (Ent f, float xStrength, float xDt)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TankField_Look);
 	float t0;
-	// float reach = VR_TankField_Reach(f);
 	float reach = qc::VR_TankField_Reach (f);
-	// float area = clamp(reach * reach / 1600, 0.25, 9); // (a full tank's 96: 5.8)
+	// (a full tank's 96: 5.8)
 	float area = qc::clamp ((reach * reach) / 1600.0f, 0.25f, 9.0f);
-	// float per = xDt / 0.1;
 	float per = xDt / 0.100000001f;
-	// float i = 0, n = 0;
 	float i = 0.0f;
 	float n = 0.0f;
-	// vector look = '1 0 0' + '0 1 0' * (0.55 + 0.45 * xStrength) + '0 0 1' * (0.3 + 0.7 * xStrength);
 	glm::vec3 v0 = glm::vec3 (1.0f, 0.0f, 0.0f) +
 	               (glm::vec3 (0.0f, 1.0f, 0.0f) * (0.550000012f + (0.449999988f * xStrength)));
 	glm::vec3 look = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * (0.300000012f + (0.699999988f * xStrength)));
-	// if(f.vr_tf_kind == 1)
 	if (E (f)->vr_tf_kind == 1.0f)
 	{
-		// n = VR_TankField_SomeOf(max(0, cvar_hget(cvarh_vr_adgun_tank_field_flames)) * area * 3 * per * (0.25 + 0.75 * xStrength));
 		t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_field_flames)) * area;
 		n = qc::VR_TankField_SomeOf (((t0 * 3.0f) * per) * (0.25f + (0.75f * xStrength)));
-		// for(i = 0; i < n; i++)
 		i = 0.0f;
 		while (frame.turn () && (i < n))
 		{
-			// if(VR_TankField_Spot(f, reach) && (pointcontents(vr_tankfield_spot + '0 0 4') > CONTENT_WATER))
 			if (qc::VR_TankField_Spot (f, reach) &&
 			    (bi::pointcontents (G->vr_tankfield_spot + glm::vec3 (0.0f, 0.0f, 4.0f)) > qk::CONTENT_WATER))
 			{
-				// particle2(vr_tankfield_spot, look, QVR_PARTICLE_PRESET_TANKFIRE, 2 + floor(2 * xStrength * random() + 0.5));
 				bi::particle2 (G->vr_tankfield_spot,
 				               look,
 				               qk::QVR_PARTICLE_PRESET_TANKFIRE,
 				               2.0f + qbi::floor (((2.0f * xStrength) * qbi::random ()) + 0.5f));
-				// vr_tankfield_fx_fire++;
 				G->vr_tankfield_fx_fire = G->vr_tankfield_fx_fire + 1.0f;
 			}
-			// }
 			i = i + 1.0f;
 		}
-		// n = VR_TankField_SomeOf(max(0, cvar_hget(cvarh_vr_adgun_tank_field_smoke)) * clamp(area * 0.45, 0.5, 4) * per * xStrength);
 		t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_field_smoke));
 		n = qc::VR_TankField_SomeOf (((t0 * qc::clamp (area * 0.449999988f, 0.5f, 4.0f)) * per) * xStrength);
-		// for(i = 0; i < n; i++)
 		i = 0.0f;
 		while (frame.turn () && (i < n))
 		{
-			// if(VR_TankField_Spot(f, reach) && (pointcontents(vr_tankfield_spot + '0 0 4') > CONTENT_WATER))
 			if (qc::VR_TankField_Spot (f, reach) &&
 			    (bi::pointcontents (G->vr_tankfield_spot + glm::vec3 (0.0f, 0.0f, 4.0f)) > qk::CONTENT_WATER))
 			{
-				// particle2(vr_tankfield_spot, look, QVR_PARTICLE_PRESET_TANKSMOKE, 1);
 				bi::particle2 (G->vr_tankfield_spot, look, qk::QVR_PARTICLE_PRESET_TANKSMOKE, 1.0f);
-				// vr_tankfield_fx_smoke++;
 				G->vr_tankfield_fx_smoke = G->vr_tankfield_fx_smoke + 1.0f;
 			}
-			// }
 			i = i + 1.0f;
 		}
-		// return;
 		return;
 	}
-	// float burst = (time - f.vr_tf_start < f.vr_tf_spread + 0.3) ? 4 : 1; // (thick at once: a smoke bomb going off)
+	// (thick at once: a smoke bomb going off)
 	float burst = (G->time - E (f)->vr_tf_start) < (E (f)->vr_tf_spread + 0.300000012f) ? 4.0f : 1.0f;
-	// n = VR_TankField_SomeOf(max(0, cvar_hget(cvarh_vr_adgun_tank_field_cloud)) * clamp(area, 0.5, 9) * per * burst);
 	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_field_cloud));
 	n = qc::VR_TankField_SomeOf (((t0 * qc::clamp (area, 0.5f, 9.0f)) * per) * burst);
-	// for(i = 0; i < n; i++)
 	i = 0.0f;
 	while (frame.turn () && (i < n))
 	{
-		// if(VR_TankField_Spot(f, reach))
 		if (qc::VR_TankField_Spot (f, reach) != 0.0f)
 		{
-			// float edge = clamp((1 - vr_tankfield_out) * 3, 0.3, 1); // (thinner toward its edge)
+			// (thinner toward its edge)
 			float edge = qc::clamp ((1.0f - G->vr_tankfield_out) * 3.0f, 0.300000012f, 1.0f);
-			// particle2(vr_tankfield_spot, '1.5 0 0' + '0 1 0' * (0.7 + 0.3 * reach / max(1, f.vr_tf_radius)) +
 			v0 = glm::vec3 (1.5f, 0.0f, 0.0f) +
 			     (glm::vec3 (0.0f, 1.0f, 0.0f) *
 			      (0.699999988f + ((0.300000012f * reach) / qbi::max_ (1.0f, E (f)->vr_tf_radius))));
-			// '0 0 1' * (edge * xStrength), QVR_PARTICLE_PRESET_TANKCLOUD, 1);
 			bi::particle2 (G->vr_tankfield_spot,
 			               v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * (edge * xStrength)),
 			               qk::QVR_PARTICLE_PRESET_TANKCLOUD,
 			               1.0f);
-			// vr_tankfield_fx_cloud++;
 			G->vr_tankfield_fx_cloud = G->vr_tankfield_fx_cloud + 1.0f;
 		}
-		// }
 		i = i + 1.0f;
 	}
-	// n = VR_TankField_SomeOf(max(0, cvar_hget(cvarh_vr_adgun_tank_field_flames)) * area * 0.5 * per * xStrength);
 	n = qc::VR_TankField_SomeOf (
 	    (((qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_field_flames)) * area) * 0.5f) * per) * xStrength);
-	// for(i = 0; i < n; i++)
 	i = 0.0f;
 	while (frame.turn () && (i < n))
 	{
-		// if(VR_TankField_Spot(f, reach))
 		if (qc::VR_TankField_Spot (f, reach) != 0.0f)
 		{
-			// particle2(vr_tankfield_spot + '0 0 4', '0 0 0.15' + randomVec(0.08), QVR_PARTICLE_PRESET_ADPOISON, 1);
 			v0 = G->vr_tankfield_spot + glm::vec3 (0.0f, 0.0f, 4.0f);
 			bi::particle2 (v0,
 			               glm::vec3 (0.0f, 0.0f, 0.150000006f) + qc::randomVec (0.0799999982f),
 			               qk::QVR_PARTICLE_PRESET_ADPOISON,
 			               1.0f);
 		}
-		// }
 		i = i + 1.0f;
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:1301
@@ -2438,52 +1843,36 @@ void VR_TankFlame_Think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TankFlame_Think);
-	// if(time >= self.vr_tfm_end)
 	if (G->time >= self->vr_tfm_end)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// float s = self.vr_tfm_size;
 	float s = self->vr_tfm_size;
-	// if(time < self.vr_tfm_arrive)
 	if (G->time < self->vr_tfm_arrive)
 	{
-		// float u = clamp((time - self.vr_tfm_born) / max(0.01, self.vr_tfm_arrive - self.vr_tfm_born), 0, 1);
 		float u = qc::clamp ((G->time - self->vr_tfm_born) /
 		                         qbi::max_ (0.00999999978f, self->vr_tfm_arrive - self->vr_tfm_born),
 		                     0.0f,
 		                     1.0f);
-		// s = s * (1.6 - 0.6 * u * u); // (large on its way out)
+		// (large on its way out)
 		s = s * (1.60000002f - ((0.600000024f * u) * u));
-		// else if(self.velocity != '0 0 0')
 	}
 	else if (qvne (self->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
-		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// setorigin(self, self.vr_tfm_spot);
 		bi::setorigin (self, self->vr_tfm_spot);
 	}
-	// if(time > self.vr_tfm_fade)
 	if (G->time > self->vr_tfm_fade)
 	{
-		// float v = clamp((self.vr_tfm_end - time) / max(0.01, self.vr_tfm_end - self.vr_tfm_fade), 0, 1);
 		float v = qc::clamp ((self->vr_tfm_end - G->time) / qbi::max_ (0.00999999978f, self->vr_tfm_end - self->vr_tfm_fade),
 		                     0.0f,
 		                     1.0f);
-		// self.alpha = max(0.03, v);
 		self.set (&qfields::alpha, qbi::max_ (0.0299999993f, v));
-		// s = s * (0.45 + 0.55 * v);
 		s = s * (0.449999988f + (0.550000012f * v));
 	}
-	// self.scale = s;
 	self.set (&qfields::scale, s);
-	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:1330
@@ -2491,91 +1880,56 @@ void VR_TankField_Flames (Ent f, float s, float xLife)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TankField_Flames);
-	// float n = floor(max(0, cvar_hget(cvarh_vr_adgun_tank_field_models)) * s + 0.5);
 	float n = qbi::floor ((qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_field_models)) * s) + 0.5f);
-	// float spread = max(0.05, f.vr_tf_spread);
 	float spread = qbi::max_ (0.0500000007f, E (f)->vr_tf_spread);
-	// float lit = FALSE;
 	float lit = 0.0f;
-	// for(float i = 0; i < n; i++)
 	float i = 0.0f;
 	while (frame.turn () && (i < n))
 	{
-		// float tries = 0;
 		float tries = 0.0f;
-		// float ok = FALSE;
 		float ok = 0.0f;
-		// while(!ok && tries < 4)
 		while (frame.turn () && (!ok) && (tries < 4.0f))
 		{
-			// ok = (VR_TankField_Spot(f, f.vr_tf_radius * 0.9) && (pointcontents(vr_tankfield_spot + '0 0 4') > CONTENT_WATER));
 			ok = qc::VR_TankField_Spot (f, E (f)->vr_tf_radius * 0.899999976f) &&
 			     (bi::pointcontents (G->vr_tankfield_spot + glm::vec3 (0.0f, 0.0f, 4.0f)) > qk::CONTENT_WATER);
-			// tries++;
 			tries = tries + 1.0f;
 		}
-		// }
-		// if(!ok)
 		if (!QI (ok))
 		{
-			// continue;
-			// entity m = spawn();
 		}
 		else
 		{
 			int m = bi::spawn ().ofs ();
-			// m.classname = "vr_tankflame";
 			Ent (m).set (&qfields::classname, qstr::vr_tankflame);
-			// m.owner = f;
 			Ent (m).set (&qfields::owner, f);
-			// m.movetype = MOVETYPE_NOCLIP;
 			Ent (m).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
-			// m.solid = SOLID_NOT;
 			Ent (m).set (&qfields::solid, qk::SOLID_NOT);
-			// setmodel(m, "progs/flame2.mdl");
 			bi::setmodel (Ent (m), qstr::progs_flame2_mdl);
-			// setsize(m, '0 0 0', '0 0 0');
 			bi::setsize (Ent (m), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-			// m.frame = 1; // (the large flame)
+			// (the large flame)
 			Ent (m).set (&qfields::frame, 1.0f);
-			// m.angles_y = random() * 360;
 			QSETF (m, fld::angles_y, 629050, qbi::random () * 360.0f);
-			// setorigin(m, f.origin);
 			bi::setorigin (Ent (m), E (f)->origin);
-			// m.vr_tfm_spot = vr_tankfield_spot;
 			Ent (m).set (&qfields::vr_tfm_spot, G->vr_tankfield_spot);
-			// m.vr_tfm_born = time;
 			Ent (m).set (&qfields::vr_tfm_born, G->time);
-			// m.vr_tfm_arrive = time + spread * (0.6 + 0.4 * vr_tankfield_out);
 			Ent (m).set (&qfields::vr_tfm_arrive,
 			             G->time + (spread * (0.600000024f + (0.400000006f * G->vr_tankfield_out))));
-			// m.velocity = (m.vr_tfm_spot - f.origin) * (1 / (m.vr_tfm_arrive - time));
 			Ent (m).set (&qfields::velocity,
 			             (E (m)->vr_tfm_spot - E (f)->origin) * (1.0f / (E (m)->vr_tfm_arrive - G->time)));
-			// m.vr_tfm_end = time + xLife * (0.55 + 0.4 * random());
 			Ent (m).set (&qfields::vr_tfm_end, G->time + (xLife * (0.550000012f + (0.400000006f * qbi::random ()))));
-			// m.vr_tfm_fade = m.vr_tfm_end - min(1.2, xLife * 0.25);
 			Ent (m).set (&qfields::vr_tfm_fade, E (m)->vr_tfm_end - qbi::min_ (1.20000005f, xLife * 0.25f));
-			// m.vr_tfm_size = (0.75 + 0.45 * random()) * (0.7 + 0.3 * s);
 			Ent (m).set (&qfields::vr_tfm_size,
 			             (0.75f + (0.449999988f * qbi::random ())) * (0.699999988f + (0.300000012f * s)));
-			// m.scale = m.vr_tfm_size * 1.6;
 			Ent (m).set (&qfields::scale, E (m)->vr_tfm_size * 1.60000002f);
-			// m.alpha = lit ? 1 : 0; // (the first lights its place)
+			// (the first lights its place)
 			Ent (m).set (&qfields::alpha, lit != 0.0f ? 1.0f : 0.0f);
-			// lit = TRUE;
 			lit = 1.0f;
-			// m.think = VR_TankFlame_Think;
 			Ent (m).set (&qfields::think, game::Fn (fnum::VR_TankFlame_Think));
-			// m.nextthink = time + 0.05;
 			Ent (m).set (&qfields::nextthink, G->time + 0.0500000007f);
-			// vr_tankflame_made++;
 			G->vr_tankflame_made = G->vr_tankflame_made + 1.0f;
-			// }
 		}
 		i = i + 1.0f;
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:1374
@@ -2583,62 +1937,42 @@ void VR_TankField_Think ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TankField_Think);
-	// if(self.vr_tf_hush && time >= self.vr_tf_hush)
 	if (E (G->self)->vr_tf_hush && (G->time >= E (G->self)->vr_tf_hush))
 	{
-		// VR_TankField_Unwhoosh(self);
 		qc::VR_TankField_Unwhoosh (G->self);
 	}
-	// if(time >= self.vr_tf_end)
 	if (G->time >= E (G->self)->vr_tf_end)
 	{
-		// VR_TankField_Loop(self, 0);
 		qc::VR_TankField_Loop (G->self, 0.0f);
-		// if(!self.vr_tf_hush)
 		if (!QI (E (G->self)->vr_tf_hush))
 		{
-			// if(cvar_hget(cvarh_developer))
 			if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 			{
-				// dprint(sprintf("adgun: a tank's %s field at %v gone after %.1f s\n", self.vr_tf_kind == 1 ? "fire" : "poison",
-				// self.origin, time - self.vr_tf_start));
 				bi::dprint (bi::sprintf (qstr::adgun_a_tank_s_s_field,
 				                         E (G->self)->vr_tf_kind == 1.0f ? qstr::fire.id () : qstr::poison.id (),
 				                         E (G->self)->origin,
 				                         G->time - E (G->self)->vr_tf_start));
 			}
-			// remove(self);
 			bi::remove (G->self);
-			// return;
 			return;
 		}
-		// self.nextthink = self.vr_tf_hush;
 		game::self ().set (&qfields::nextthink, E (G->self)->vr_tf_hush);
-		// return;
 		return;
 	}
-	// float k = VR_TankField_Strength(self);
 	float k = qc::VR_TankField_Strength (G->self);
-	// VR_TankField_Loop(self, ceil(k * 4));
 	qc::VR_TankField_Loop (G->self, qbi::ceil (k * 4.0f));
-	// VR_TankField_Look(self, k, clamp(time - self.vr_tf_looked, 0.01, 0.2));
 	float t90 = qc::clamp (G->time - E (G->self)->vr_tf_looked, 0.00999999978f, 0.200000003f);
 	qc::VR_TankField_Look (G->self, k, t90);
-	// self.vr_tf_looked = time;
 	game::self ().set (&qfields::vr_tf_looked, G->time);
-	// if(time >= self.vr_tf_tick)
 	if (G->time >= E (G->self)->vr_tf_tick)
 	{
-		// self.vr_tf_tick = time + VR_TANKFIELD_TICK;
 		game::self ().set (&qfields::vr_tf_tick, G->time + qk::VR_TANKFIELD_TICK);
-		// VR_TankField_Damage(self);
 		qc::VR_TankField_Damage (G->self);
 	}
-	// self.nextthink = time + (time - self.vr_tf_start < self.vr_tf_spread ? 0.05 : 0.1); // (spreading: smoothly)
+	// (spreading: smoothly)
 	game::self ().set (&qfields::nextthink,
 	                   G->time + ((G->time - E (G->self)->vr_tf_start) < E (G->self)->vr_tf_spread ? 0.0500000007f
 	                                                                                               : 0.100000001f));
-	// };
 }
 
 // vr_ad_enemyguns.qc:1410
@@ -2646,105 +1980,72 @@ Ent VR_TankField_Make (glm::vec3 at, float poison, float s, float xFuel, Ent xBy
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_TankField_Make);
-	// entity f = spawn();
 	int f = bi::spawn ().ofs ();
-	// f.classname = "vr_tankfield";
 	Ent (f).set (&qfields::classname, qstr::vr_tankfield);
-	// f.movetype = MOVETYPE_NONE;
 	Ent (f).set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// f.solid = SOLID_NOT;
 	Ent (f).set (&qfields::solid, qk::SOLID_NOT);
-	// traceline(at, at - '0 0 1024', TRUE, world);
 	bi::traceline (at, at - glm::vec3 (0.0f, 0.0f, 1024.0f), 1.0f, G->world);
-	// setorigin(f, trace_endpos + '0 0 1'); // (on the ground under it: a tank thrown up by another's blast too)
+	// (on the ground under it: a tank thrown up by another's blast too)
 	bi::setorigin (Ent (f), G->trace_endpos + glm::vec3 (0.0f, 0.0f, 1.0f));
-	// f.owner = xBy;
 	Ent (f).set (&qfields::owner, xBy);
-	// f.vr_tf_kind = poison ? 2 : 1;
 	Ent (f).set (&qfields::vr_tf_kind, poison != 0.0f ? 2.0f : 1.0f);
-	// f.vr_tf_s = s;
 	Ent (f).set (&qfields::vr_tf_s, s);
-	// f.vr_tf_start = time;
 	Ent (f).set (&qfields::vr_tf_start, G->time);
-	// float life = xFuel > 0 ? max(0, cvar_hget(cvarh_vr_adgun_tank_field_time)) * s : 0;
 	float life = xFuel > 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_field_time)) * s : 0.0f;
-	// f.vr_tf_end = time + life;
 	Ent (f).set (&qfields::vr_tf_end, G->time + life);
-	// f.vr_tf_radius = max(16, cvar_hget(cvarh_vr_adgun_tank_field_radius)) * s;
 	Ent (f).set (&qfields::vr_tf_radius, qbi::max_ (16.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_field_radius)) * s);
-	// f.vr_tf_tick = time + 0.2; // (the burst's own reach first)
+	// (the burst's own reach first)
 	Ent (f).set (&qfields::vr_tf_tick, G->time + 0.200000003f);
-	// f.vr_tf_spread = max(0, cvar_hget(cvarh_vr_adgun_tank_field_spread));
 	Ent (f).set (&qfields::vr_tf_spread, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_field_spread)));
-	// f.vr_tf_looked = time;
 	Ent (f).set (&qfields::vr_tf_looked, G->time);
-	// f.think = VR_TankField_Think;
 	Ent (f).set (&qfields::think, game::Fn (fnum::VR_TankField_Think));
-	// f.nextthink = time + (f.vr_tf_spread > 0 ? 0.05 : 0.1);
 	Ent (f).set (&qfields::nextthink, G->time + (E (f)->vr_tf_spread > 0.0f ? 0.0500000007f : 0.100000001f));
-	// if(xFuel > 0)
 	if (xFuel > 0.0f)
 	{
-		// if(cvar_hget(cvarh_vr_ad_mounted))
 		if (qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f)
 		{
-			// AD_WeaponsOnDemand(); // (the whoosh, its end, the hiss: precached as a burst comes, any map)
+			// (the whoosh, its end, the hiss: precached as a burst comes, any map)
 			qc::AD_WeaponsOnDemand ();
-			// sound(f, CHAN_WEAPON, poison ? "enforcer/fum_poisonon.wav" : "enforcer/pyro_flameon.wav", 1, ATTN_NORM);
 			qc::sound (Ent (f),
 			           qk::CHAN_WEAPON,
 			           Str (poison != 0.0f ? qstr::enforcer_fum_poisonon_wav.id () : qstr::enforcer_pyro_flameon_wav.id ()),
 			           1.0f,
 			           qk::ATTN_NORM);
-			// f.vr_tf_hush = time + VR_TANKFIELD_HUSH;
 			Ent (f).set (&qfields::vr_tf_hush, G->time + qk::VR_TANKFIELD_HUSH);
-			// vr_tankfield_whoosh++;
 			G->vr_tankfield_whoosh = G->vr_tankfield_whoosh + 1.0f;
 		}
-		// sound(f, CHAN_BODY, "weapons/r_exp3.wav", 0.4 + 0.6 * (s - 0.4) / 0.6, ATTN_NORM);
 		qc::sound (Ent (f),
 		           qk::CHAN_BODY,
 		           qstr::weapons_r_exp3_wav,
 		           0.400000006f + ((0.600000024f * (s - 0.400000006f)) / 0.600000024f),
 		           qk::ATTN_NORM);
 	}
-	// if(life > 0)
 	if (life > 0.0f)
 	{
-		// vr_tankfield_made++;
 		G->vr_tankfield_made = G->vr_tankfield_made + 1.0f;
-		// VR_TankField_Loop(f, 4);
 		qc::VR_TankField_Loop (Ent (f), 4.0f);
-		// VR_TankField_Look(f, 1, 0.05); // (its first flames or puffs at the tank at once)
+		// (its first flames or puffs at the tank at once)
 		qc::VR_TankField_Look (Ent (f), 1.0f, 0.0500000007f);
-		// if(!poison)
 		if (!QI (poison))
 		{
-			// VR_TankField_Flames(f, s, life);
 			qc::VR_TankField_Flames (Ent (f), s, life);
 		}
-		// if(cvar_hget(cvarh_developer))
 		if (!(qbi::cvar_hget (G->cvarh_developer) != 0.0f))
 		{
 			return Ent (f);
 		}
-		// dprint(sprintf("adgun: a tank's %s field at %v: %.1f s, reach %.0f\n", poison ? "poison" : "fire", f.origin, life,
-		// f.vr_tf_radius));
 		bi::dprint (bi::sprintf (qstr::adgun_a_tank_s_s_field_2,
 		                         poison != 0.0f ? qstr::poison.id () : qstr::fire.id (),
 		                         E (f)->origin,
 		                         life,
 		                         E (f)->vr_tf_radius));
-		// return f;
 		return Ent (f);
 	}
-	// else if(!f.vr_tf_hush)
 	if (!QI (E (f)->vr_tf_hush))
 	{
-		// f.nextthink = time + 0.1; // (nothing to play: gone at its first think)
+		// (nothing to play: gone at its first think)
 		Ent (f).set (&qfields::nextthink, G->time + 0.100000001f);
 	}
-	// return f;
 	return Ent (f);
 }
 
@@ -2753,11 +2054,9 @@ void VR_FuelTank_Burst ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_FuelTank_Burst);
-	// VR_FuelTank_BurstNow(self, self.enemy);
 	F (OFS_PARM1) = E (G->self)->enemy.bits ();
 	I (OFS_PARM0) = G->self.ofs ();
 	QCPP_CALL (629349, 2, game::entry<qc::VR_FuelTank_BurstNow>);
-	// };
 }
 
 // vr_ad_enemyguns.qc:1470
@@ -2767,17 +2066,13 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 	const FnFrame frame (fnum::VR_FuelTank_BurstNow);
 	float t0;
 	int ternary_77505, ternary_77543, ternary_77544;
-	// if(!VR_FuelTank_Is(t) || !t.modelindex)
 	if (!qc::VR_FuelTank_Is (t) || !E (t)->modelindex)
 	{
-		// return;
 		return;
 	}
-	// float worn = t.classname == "vr_fueltank_worn";
 	float worn = QCPP_SEQ (E (t)->classname, qstr::vr_fueltank_worn);
-	// entity m = worn ? t.owner : world; // (its wearer)
+	// (its wearer)
 	int m = worn != 0.0f ? E (t)->owner.ofs () : G->world.ofs ();
-	// entity g = worn ? VR_FuelTank_WornGun(t) : VR_FuelTank_Gun(t);
 	if (worn != 0.0f)
 	{
 		t0 = qc::VR_FuelTank_WornGun (t).bits ();
@@ -2791,254 +2086,167 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 	// float poison = g ? (g.weapon == WID_ADFUMIGATOR) : (t.model == "progs/vr_fueltank.mdl#7");
 	int ternary_77507 = g_ ? QI (E (g_)->weapon == 27.0f) : QI (QCPP_SEQ (E (t)->model, qstr::progs_vr_fueltank_mdl_7));
 	float poison = QF (ternary_77507);
-	// float full = g ? WeaponIdToBaseClipSize(g.weapon) : 0;
 	float full = g_ ? qc::WeaponIdToBaseClipSize (E (g_)->weapon) : 0.0f;
-	// float fuel = (g && g.weaponinst) ? g.weaponinst.wi_clip : 0;
 	float fuel = QF (g_) && E (g_)->weaponinst.bits () ? E (E (g_)->weaponinst)->wi_clip : 0.0f;
-	// float f = full > 0 ? clamp(fuel / full, 0, 1) : 0;
 	float f = full > 0.0f ? qc::clamp (fuel / full, 0.0f, 1.0f) : 0.0f;
-	// if(!g && t.vr_hosecut)
 	if (QCPP_ENOT (g_) && E (t)->vr_hosecut)
 	{
-		// f = clamp(t.vr_fueltank_fuel, 0, 1); // (cut free of its gun: the fuel it kept; "Cutting the hose")
+		// (cut free of its gun: the fuel it kept; "Cutting the hose")
 		f = qc::clamp (E (t)->vr_fueltank_fuel, 0.0f, 1.0f);
-		// fuel = f;
 		fuel = f;
 	}
-	// vector at = t.origin + (t.mins + t.maxs) * 0.5;
 	glm::vec3 at = E (t)->origin + ((E (t)->mins + E (t)->maxs) * 0.5f);
-	// if(!worn)
 	if (!QI (worn))
 	{
-		// VR_Carry_Forget(t); // (a hand holding it lets go)
+		// (a hand holding it lets go)
 		qc::VR_Carry_Forget (t);
 	}
-	// if(g)
 	if (g_)
 	{
-		// g.weaponflags = g.weaponflags | QVR_WPNFLAG_TANK_BURST;
 		Ent (g_).set (&qfields::weaponflags, (float)((int)E (g_)->weaponflags | (int)qk::QVR_WPNFLAG_TANK_BURST));
-		// if(g.weaponinst)
 		if (E (g_)->weaponinst)
 		{
-			// g.weaponinst.wi_clip = 0;
 			E (g_)->weaponinst.set (&qfields::wi_clip, 0.0f);
 		}
-		// g.vr_depleted = TRUE;
 		Ent (g_).set (&qfields::vr_depleted, 1.0f);
-		// g.vr_fuellink = world;
 		Ent (g_).set (&qfields::vr_fuellink, G->world);
 	}
-	// if(worn && g)
 	if (worn && QF (g_))
 	{
-		// m.vr_ag_wflags = m.vr_ag_wflags | QVR_WPNFLAG_TANK_BURST;
 		Ent (m).set (&qfields::vr_ag_wflags, (float)((int)E (m)->vr_ag_wflags | (int)qk::QVR_WPNFLAG_TANK_BURST));
-		// m.vr_ag_reserve = 0;
 		Ent (m).set (&qfields::vr_ag_reserve, 0.0f);
-		// makevectors('0 1 0' * m.angles_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (m)->angles.y);
-		// entity dropped = VR_AG_DropHeld(m, v_forward * 120 + v_right * crandom() * 60 + '0 0 140');
 		int dropped = qc::VR_AG_DropHeld (Ent (m),
 		                                  ((G->v_forward * 120.0f) + ((G->v_right * qc::crandom ()) * 60.0f)) +
 		                                      glm::vec3 (0.0f, 0.0f, 140.0f))
 		                  .ofs ();
-		// if(dropped)
 		if (dropped)
 		{
-			// dropped.vr_depleted = TRUE;
 			Ent (dropped).set (&qfields::vr_depleted, 1.0f);
 		}
-		// vr_fueltank_bursts++;
 	}
 	G->vr_fueltank_bursts = G->vr_fueltank_bursts + 1.0f;
-	// vr_fueltank_burst_hit = 0;
 	G->vr_fueltank_burst_hit = 0.0f;
-	// VR_FuelTank_Hush(t);
 	qc::VR_FuelTank_Hush (t);
-	// t.takedamage = DAMAGE_NO;
 	t.set (&qfields::takedamage, qk::DAMAGE_NO);
-	// t.th_die = SUB_Null;
 	t.set (&qfields::th_die, game::Fn (fnum::SUB_Null));
-	// t.solid = SOLID_NOT;
 	t.set (&qfields::solid, qk::SOLID_NOT);
-	// t.vr_fuellink = world;
 	t.set (&qfields::vr_fuellink, G->world);
-	// setmodel(t, "");
 	bi::setmodel (t, qstr::empty);
-	// t.think = SUB_Remove;
 	t.set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	// t.nextthink = time + 0.1;
 	t.set (&qfields::nextthink, G->time + 0.100000001f);
-	// if(f <= 0)
 	if (f <= 0.0f)
 	{
-		// particle2(at, '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 4);
 		bi::particle2 (at, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_GUNSMOKE, 4.0f);
-		// particle2(at, '0 0 0', QVR_PARTICLE_PRESET_SMOKE, 1);
 		bi::particle2 (at, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SMOKE, 1.0f);
-		// sound(t, CHAN_AUTO, "weapons/tink1.wav", 0.8, ATTN_NORM);
 		qc::sound (t, qk::CHAN_AUTO, qstr::weapons_tink1_wav, 0.800000012f, qk::ATTN_NORM);
-		// if(cvar_hget(cvarh_developer))
 		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 		{
-			// dprint(sprintf("adgun: a tank bursts empty at %v (%s)\n", at, xBy.classname));
 			bi::dprint (bi::sprintf (qstr::adgun_a_tank_bursts_empty_at, at, E (xBy)->classname.bits ()));
 		}
-		// return;
 		return;
 	}
-	// float s = 0.4 + 0.6 * f; // (its reach, burning and poison: 40% near empty, all of it full)
+	// (its reach, burning and poison: 40% near empty, all of it full)
 	float s = 0.400000006f + (0.600000024f * f);
-	// float radius = max(16, cvar_hget(cvarh_vr_adgun_tank_burst_radius)) * s;
 	float radius = qbi::max_ (16.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_burst_radius)) * s;
-	// float blast = max(0, cvar_hget(cvarh_vr_adgun_tank_burst_damage)) * f * (poison ? 0.5 : 1);
 	float blast = (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_burst_damage)) * f) *
 	              (poison != 0.0f ? 0.5f : 1.0f);
-	// float burn = max(0, cvar_hget(cvarh_vr_adgun_tank_burst_burn)) * s;
 	float burn = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_burst_burn)) * s;
-	// float dps = max(0, cvar_hget(cvarh_vr_adgun_tank_burst_poison)) * s;
 	float dps = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_burst_poison)) * s;
-	// float ptime = max(0, cvar_hget(cvarh_vr_adgun_tank_burst_poisontime)) * s;
 	float ptime = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_adgun_tank_burst_poisontime)) * s;
-	// float n = 4 + floor(14 * f);
 	float n = 4.0f + qbi::floor (14.0f * f);
-	// for(float i = 0; i < n; i++)
 	float i = 0.0f;
 	while (frame.turn () && (i < n))
 	{
-		// vector d = normalize(randomVec(1) + '0 0 0.4');
 		glm::vec3 d = qbi::normalize (qc::randomVec (1.0f) + glm::vec3 (0.0f, 0.0f, 0.400000006f));
-		// traceline(at, at + d * radius * random() * 0.8, TRUE, t);
 		bi::traceline (at, at + (((d * radius) * qbi::random ()) * 0.800000012f), 1.0f, t);
-		// particle2(trace_endpos, d * 2, poison ? QVR_PARTICLE_PRESET_ADPOISON : QVR_PARTICLE_PRESET_ADFLAME, 2 + floor(3 * f));
 		bi::particle2 (G->trace_endpos,
 		               d * 2.0f,
 		               poison != 0.0f ? qk::QVR_PARTICLE_PRESET_ADPOISON : qk::QVR_PARTICLE_PRESET_ADFLAME,
 		               2.0f + qbi::floor (3.0f * f));
-		// if(poison)
 		if (poison != 0.0f)
 		{
-			// particle2(trace_endpos, '0 0 0', QVR_PARTICLE_PRESET_POISONPUFF, 1);
 			bi::particle2 (G->trace_endpos, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_POISONPUFF, 1.0f);
 		}
-		// }
 		i = i + 1.0f;
 	}
-	// if(poison)
 	if (poison != 0.0f)
 	{
-		// particle2(at, '0 0 0', QVR_PARTICLE_PRESET_POISONPUFF, 3 + floor(5 * f));
 		bi::particle2 (at, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_POISONPUFF, 3.0f + qbi::floor (5.0f * f));
-		// else
-		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	}
 	else
 	{
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 		qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
-		// WriteCoord(MSG_BROADCAST, at_x);
 		qc::WriteCoord (to::everyoneLossy (), at.x);
-		// WriteCoord(MSG_BROADCAST, at_y);
 		qc::WriteCoord (to::everyoneLossy (), at.y);
-		// WriteCoord(MSG_BROADCAST, at_z);
 		qc::WriteCoord (to::everyoneLossy (), at.z);
-		// entity field = VR_TankField_Make(at, poison, s, fuel, xBy);
 	}
 	int field = qc::VR_TankField_Make (at, poison, s, fuel, xBy).ofs ();
-	// for(entity e = findradius(at, radius); e; e = e.chain)
 	RadiusList victims (at, radius); // (listed first: a victim's own blast links .chain anew)
 	int e = victims.next ();
 	while (frame.turn () && e)
 	{
-		// if(e == t || e == g || !e.takedamage)
 		if ((e == t.ofs ()) || (e == g_) || !E (e)->takedamage)
 		{
-			// continue;
-			// vector mid = e.origin + (e.mins + e.maxs) * 0.5;
 		}
 		else
 		{
 			glm::vec3 mid = E (e)->origin + ((E (e)->mins + E (e)->maxs) * 0.5f);
-			// traceline(at, mid, TRUE, t);
 			bi::traceline (at, mid, 1.0f, t);
-			// if(trace_fraction < 1 && vlen(trace_endpos - mid) > 24)
 			if ((G->trace_fraction < 1.0f) && (qbi::vlen (G->trace_endpos - mid) > 24.0f))
 			{
-				// continue; // (behind a wall)
-				// if(VR_FuelTank_Is(e))
+				// (behind a wall)
 			}
 			else
 			{
 				if (qc::VR_FuelTank_Is (Ent (e)) != 0.0f)
 				{
-					// if(!e.vr_fueltank_burstat)
 					if (!QI (E (e)->vr_fueltank_burstat))
 					{
-						// e.vr_fueltank_burstat = time + 0.15 + random() * 0.15;
 						Ent (e).set (&qfields::vr_fueltank_burstat,
 						             (G->time + 0.150000006f) + (qbi::random () * 0.150000006f));
-						// e.enemy = xBy;
 						Ent (e).set (&qfields::enemy, xBy);
 					}
-					// continue;
-					// float k = 1 - 0.6 * clamp(vlen(mid - at) / radius, 0, 1); // (weaker at the edge)
+					// (weaker at the edge)
 				}
 				else
 				{
 					float k = 1.0f - (0.600000024f * qc::clamp (qbi::vlen (mid - at) / radius, 0.0f, 1.0f));
-					// entity by = e == xBy ? world : xBy; // (the one who burst it is set on fire or poisoned as anyone: not by himself)
+					// (the one who burst it is set on fire or poisoned as anyone: not by himself)
 					int by = e == xBy.ofs () ? G->world.ofs () : xBy.ofs ();
-					// vector dir = normalize(mid - at);
 					glm::vec3 dir = qbi::normalize (mid - at);
-					// vr_fueltank_burst_hit++;
 					G->vr_fueltank_burst_hit = G->vr_fueltank_burst_hit + 1.0f;
-					// if(blast > 0)
 					if (blast > 0.0f)
 					{
-						// VR_Hit_Begin(QVR_HITKIND_NONE, -1, mid, dir);
 						qc::VR_Hit_Begin (qk::QVR_HITKIND_NONE, -1.0f, mid, dir);
-						// T_Damage(e, t, by, blast * k);
 						qc::T_Damage (Ent (e), t, Ent (by), blast * k);
-						// VR_Hit_End();
 						qc::VR_Hit_End ();
 					}
-					// if(!e.takedamage)
 					if (!QI (E (e)->takedamage))
 					{
-						// continue; // (gone: gibbed)
-						// if(poison)
+						// (gone: gibbed)
 					}
 					else if (poison != 0.0f)
 					{
-						// VR_ADGun_Poison(e, t, by, dps * k, ptime);
 						qc::VR_ADGun_Poison (Ent (e), t, Ent (by), dps * k, ptime);
-						// else if(burn > 0 && pointcontents(mid) > CONTENT_WATER)
 					}
 					else
 					{
 						if ((burn > 0.0f) && (bi::pointcontents (mid) > qk::CONTENT_WATER))
 						{
-							// vr_burn_len = burn;
 							G->vr_burn_len = burn;
-							// VR_Burn_Ignite(e, by, mid - dir * 8, dir, VR_BURN_TOUCH);
 							qc::VR_Burn_Ignite (Ent (e), Ent (by), mid - (dir * 8.0f), dir, qk::VR_BURN_TOUCH);
-							// vr_burn_len = 0;
 							G->vr_burn_len = 0.0f;
 						}
-						// }
 					}
 				}
 			}
 		}
 		e = victims.next ();
 	}
-	// if(cvar_hget(cvarh_developer))
 	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
 	{
-		// dprint(sprintf("adgun: a %s tank bursts at %v (%s): fuel %g of %g, reach %.0f, ", poison ? "poison" : "fuel", at,
-		// xBy.classname, fuel, full, radius));
 		bi::dprint (bi::sprintf (qstr::adgun_a_s_tank_bursts_at,
 		                         poison != 0.0f ? qstr::poison.id () : qstr::fuel.id (),
 		                         at,
@@ -3046,7 +2254,6 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 		                         fuel,
 		                         full,
 		                         radius));
-		// poison ? sprintf("poison %.1f/s for %.1f s", dps, ptime) : sprintf("burning %.1f s", burn), vr_fueltank_burst_hit));
 		if (poison != 0.0f)
 		{
 			t0 = bi::sprintf (qstr::poison_1f_s_for_1f_s, dps, ptime).bits ();
@@ -3057,9 +2264,7 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 			ternary_77543 = bi::sprintf (qstr::burning_1f_s, burn).id ();
 		}
 		bi::dprint (bi::sprintf (qstr::blast_0f_s_g_reached, blast, ternary_77543, G->vr_fueltank_burst_hit));
-		// dprint(sprintf("its field %.1f s, reach %.0f%s\n", field.vr_tf_end - time, field.vr_tf_radius,
 		t0 = E (field)->vr_tf_end - G->time;
-		// worn ? sprintf(" (worn by %s)", m.classname) : ""));
 		if (worn != 0.0f)
 		{
 			float t4 = bi::sprintf (qstr::worn_by_s, E (m)->classname.bits ()).bits ();
@@ -3071,7 +2276,6 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 		}
 		bi::dprint (bi::sprintf (qstr::its_field_1f_s_reach_0f, t0, E (field)->vr_tf_radius, ternary_77544));
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:1632
@@ -3079,35 +2283,27 @@ void VR_ADGun_StreamFx (Ent flame, float poison)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_StreamFx);
-	// float a = cvar_hget(cvarh_vr_adgun_stream_alpha);
 	float a = qbi::cvar_hget (G->cvarh_vr_adgun_stream_alpha);
-	// flame.alpha = (a > 0 && a < 1) ? max(0.1, a) : 0; // (0: opaque)
+	// (0: opaque)
 	flame.set (&qfields::alpha, (a > 0.0f) && (a < 1.0f) ? qbi::max_ (0.100000001f, a) : 0.0f);
-	// float n = cvar_hget(cvarh_vr_adgun_stream_fire) * (flame.classname == "vr_adflame" ? 0.5 : 1);
 	float n = qbi::cvar_hget (G->cvarh_vr_adgun_stream_fire) *
 	          (QCPP_SEQ (E (flame)->classname, qstr::vr_adflame) ? 0.5f : 1.0f);
-	// if(n <= 0 || (!poison && flame.model != ad_SBURST_FLAME))
 	if ((n <= 0.0f) || (!poison && QCPP_SNE (E (flame)->model, G->ad_SBURST_FLAME)))
 	{
-		// return;
 		return;
 	}
-	// n = floor(n + random()); // (a half: every other think on average)
+	// (a half: every other think on average)
 	n = qbi::floor (n + qbi::random ());
-	// if(n > 0)
 	if (n > 0.0f)
 	{
-		// float sp = vlen(flame.velocity);
 		float sp = qbi::vlen (E (flame)->velocity);
-		// vector v = sp > 750 ? flame.velocity * (750 / sp) : flame.velocity; // (as sent: under 8 a unit, by 1/16)
+		// (as sent: under 8 a unit, by 1/16)
 		glm::vec3 v = sp > 750.0f ? E (flame)->velocity * (750.0f / sp) : E (flame)->velocity;
-		// particle2(flame.origin, v * 0.01, poison ? QVR_PARTICLE_PRESET_ADPOISON : QVR_PARTICLE_PRESET_ADFLAME, n);
 		bi::particle2 (E (flame)->origin,
 		               v * 0.00999999978f,
 		               poison != 0.0f ? qk::QVR_PARTICLE_PRESET_ADPOISON : qk::QVR_PARTICLE_PRESET_ADFLAME,
 		               n);
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:1653
@@ -3116,13 +2312,10 @@ void VR_ADGun_StreamMuzzle (glm::vec3 org, glm::vec3 dir, float poison, float wa
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_StreamMuzzle);
 	float ternary;
-	// if(cvar_hget(cvarh_vr_adgun_stream_fire) <= 0 || water)
 	if ((qbi::cvar_hget (G->cvarh_vr_adgun_stream_fire) <= 0.0f) || water)
 	{
-		// return;
 		return;
 	}
-	// particle2(org, normalize(dir) * 0.6, poison ? QVR_PARTICLE_PRESET_ADPOISON : QVR_PARTICLE_PRESET_ADFLAME, 1);
 	glm::vec3 v0 = qbi::normalize (dir) * 0.600000024f;
 	if (poison != 0.0f)
 	{
@@ -3133,13 +2326,10 @@ void VR_ADGun_StreamMuzzle (glm::vec3 org, glm::vec3 dir, float poison, float wa
 		ternary = qk::QVR_PARTICLE_PRESET_ADFLAME;
 	}
 	bi::particle2 (org, v0, ternary, 1.0f);
-	// if(!poison && random() < 0.3)
 	if (!poison && qbi::random () < 0.300000012f)
 	{
-		// particle2(org, '0 0 0', QVR_PARTICLE_PRESET_GUNSMOKE, 1);
 		bi::particle2 (org, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_GUNSMOKE, 1.0f);
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:1674
@@ -3148,24 +2338,17 @@ float VR_ADGun_FlameDoused (Ent flame, float xStep)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_FlameDoused);
 	glm::vec3 ternary;
-	// vector before = flame.oldorigin;
 	glm::vec3 before = E (flame)->oldorigin;
-	// flame.oldorigin = flame.origin;
 	flame.set (&qfields::oldorigin, E (flame)->origin);
-	// if(flame.model != ad_SBURST_FLAME || !VR_Liquid_WetAt(flame.origin) || cvar_hget(cvarh_vr_burn_water_douse) <= 0)
 	if (QCPP_SNE (E (flame)->model, G->ad_SBURST_FLAME) || !qc::VR_Liquid_WetAt (E (flame)->origin) ||
 	    (qbi::cvar_hget (G->cvarh_vr_burn_water_douse) <= 0.0f))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(before == '0 0 0')
 	if (qveq (before, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
-		// before = flame.origin - flame.velocity * xStep;
 		before = E (flame)->origin - (E (flame)->velocity * xStep);
 	}
-	// vector at = VR_Liquid_WetAt(before) ? flame.origin : VR_Burn_WaterSurface(before, flame.origin);
 	if (qc::VR_Liquid_WetAt (before) != 0.0f)
 	{
 		ternary = E (flame)->origin;
@@ -3175,15 +2358,11 @@ float VR_ADGun_FlameDoused (Ent flame, float xStep)
 		ternary = qc::VR_Burn_WaterSurface (before, E (flame)->origin);
 	}
 	glm::vec3 at = ternary;
-	// VR_Burn_Doused(at, 2, flame);
 	qc::VR_Burn_Doused (at, 2.0f, flame);
-	// if(cvar_hget(cvarh_vr_debug_shots))
 	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
-		// dprint(sprintf("adgun: a flame (%s's) into water at %v: put out\n", flame.owner.classname, at));
 		bi::dprint (bi::sprintf (qstr::adgun_a_flame_s_s_into, E (E (flame)->owner)->classname.bits (), at));
 	}
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -3192,7 +2371,6 @@ void VR_ADGun_FlameScorch (Ent flame)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_FlameScorch);
-	// if(flame.vr_adgun_scorched || flame.model != ad_SBURST_FLAME || cvar_hget(cvarh_vr_adgun_fx_scorch) <= 0)
 	float t0 = E (flame)->vr_adgun_scorched;
 	float t1 = t0 != 0.0f;
 	if (!QI (t1))
@@ -3201,23 +2379,17 @@ void VR_ADGun_FlameScorch (Ent flame)
 	}
 	if ((t0 || t1) || qbi::cvar_hget (G->cvarh_vr_adgun_fx_scorch) <= 0.0f)
 	{
-		// return;
 		return;
 	}
-	// flame.vr_adgun_scorched = TRUE;
 	flame.set (&qfields::vr_adgun_scorched, 1.0f);
-	// if(cvar_hget(cvarh_vr_debug_shots))
 	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
-		// dprint(sprintf("adgun: a flame (%s's) scorches at %v\n", flame.owner.classname, flame.origin));
 		bi::dprint (
 		    bi::sprintf (qstr::adgun_a_flame_s_s_scorches, E (E (flame)->owner)->classname.bits (), E (flame)->origin));
 	}
 	// particle2(flame.origin, normalize(flame.velocity) * 2, QVR_PARTICLE_PRESET_ADFLAMEHIT,
 	glm::vec3 v0 = qbi::normalize (E (flame)->velocity) * 2.0f;
-	// cvar_hget(cvarh_vr_adgun_stream_fire) > 0 ? 1 : 0);
 	bi::particle2 (E (flame)->origin, v0, qk::SVC_TEMPENTITY, qbi::cvar_hget (G->cvarh_vr_adgun_stream_fire) > 0.0f ? 1.0f : 0.0f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:1713
@@ -3226,40 +2398,27 @@ void VR_ADGun_FlameThink (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_FlameThink);
 	int t1;
-	// if(VR_ADGun_FlameDoused(self, 0.05))
 	if (qc::VR_ADGun_FlameDoused (self, 0.0500000007f) != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// self.cnt = self.cnt + 1;
 	QSETF (self, fld::cnt, 630004, self->cnt + 1.0f);
-	// if(self.cnt > 13 || time >= self.attack_finished)
 	if ((self->cnt > 13.0f) || (G->time >= self->attack_finished))
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// self.frame = min(6, floor(self.cnt / 2));
 	self.set (&qfields::frame, qbi::min_ (6.0f, qbi::floor (self->cnt / 2.0f)));
-	// self.velocity_z = self.velocity_z + 5 + random() * 10;
 	QSETF (self, fld::velocity_z, 630029, (self->velocity.z + 5.0f) + (qbi::random () * 10.0f));
-	// self.velocity = self.velocity - self.movedir * 0.0625;
 	self.set (&qfields::velocity, self->velocity - (self->movedir * 0.0625f));
-	// self.nextthink = time + 0.05;
 	QSETF (self, fld::nextthink, 630038, G->time + 0.0500000007f);
-	// VR_ADGun_StreamFx(self, self.vr_adgun_poison > 0 || self.model == ad_SBURST_POISON);
 	float t0 = self->vr_adgun_poison > 0.0f;
 	if (!QI (t0))
 	{
 		t1 = QI (QCPP_SEQ (self->model, G->ad_SBURST_POISON));
 	}
 	qc::VR_ADGun_StreamFx (self, float (t0 || QF (t1)));
-	// };
 }
 
 // vr_ad_enemyguns.qc:1734
@@ -3267,74 +2426,51 @@ void VR_ADGun_FlameTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_FlameTouch);
-	// if(other == self.owner || VR_OwnerSpared(other) || other.solid == SOLID_TRIGGER)
 	if ((G->other == E (G->self)->owner) || qc::VR_OwnerSpared (game::self (), G->other) ||
 	    (E (G->other)->solid == qk::SOLID_TRIGGER))
 	{
-		// return;
 		return;
 	}
-	// if(other.solid == SOLID_BSP || other == world)
 	if ((E (G->other)->solid == qk::SOLID_BSP) || (G->other == G->world))
 	{
-		// VR_ADGun_FlameScorch(self); // (spent on a wall, the floor or a brush: a scorch where it struck)
+		// (spent on a wall, the floor or a brush: a scorch where it struck)
 		qc::VR_ADGun_FlameScorch (G->self);
-		// if(!other.takedamage)
 		if (!QI (E (G->other)->takedamage))
 		{
-			// remove(self);
 			bi::remove (G->self);
-			// return;
 			return;
 		}
-		// if(!other.takedamage)
 	}
 	if (!QI (E (G->other)->takedamage))
 	{
-		// return;
 		return;
 	}
-	// vector dir = normalize(self.velocity);
 	glm::vec3 dir = qbi::normalize (E (G->self)->velocity);
-	// vr_ad_ammo = self.vr_adgun_poison > 0 ? AD_AMMO_CELLS : AD_AMMO_ROCKETS;
 	G->vr_ad_ammo = E (G->self)->vr_adgun_poison > 0.0f ? qk::AD_AMMO_CELLS : qk::AD_AMMO_ROCKETS;
-	// float before = other.health;
 	float before = E (G->other)->health;
-	// VR_Hit_BeginBloodless(self.origin, dir); // (it burns or poisons: no blood, no wound, no gore: combat.qc VR_Hit_Bloodless)
+	// (it burns or poisons: no blood, no wound, no gore: combat.qc VR_Hit_Bloodless)
 	qc::VR_Hit_BeginBloodless (E (G->self)->origin, dir);
-	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
+	// VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
-	// T_Damage(other, self, self.owner, self.vr_adgun_dmg);
 	qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->vr_adgun_dmg);
-	// VR_Hit_End();
 	qc::VR_Hit_End ();
-	// vr_adgun_hits = vr_adgun_hits + max(0, before - other.health);
 	G->vr_adgun_hits = G->vr_adgun_hits + qbi::max_ (0.0f, before - E (G->other)->health);
-	// vr_ad_ammo = 0;
 	G->vr_ad_ammo = 0.0f;
-	// if(self.vr_adgun_burn > 0 && pointcontents(self.origin) > CONTENT_WATER)
 	if ((E (G->self)->vr_adgun_burn > 0.0f) && (bi::pointcontents (E (G->self)->origin) > qk::CONTENT_WATER))
 	{
-		// vr_burn_len = self.vr_adgun_burn;
 		G->vr_burn_len = E (G->self)->vr_adgun_burn;
-		// VR_Burn_Ignite(other, self.owner, self.origin, dir, VR_BURN_NAIL);
 		qc::VR_Burn_Ignite (G->other, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->origin, dir, qk::VR_BURN_NAIL);
-		// vr_burn_len = 0;
 		G->vr_burn_len = 0.0f;
 	}
-	// if(self.vr_adgun_poison > 0)
 	if (E (G->self)->vr_adgun_poison > 0.0f)
 	{
-		// VR_ADGun_Poison(other, self, self.owner, self.vr_adgun_poison, self.vr_adgun_ptime);
 		qc::VR_ADGun_Poison (G->other,
 		                     G->self,
 		                     Ent (QI (E (G->self)->owner.bits ())),
 		                     E (G->self)->vr_adgun_poison,
 		                     E (G->self)->vr_adgun_ptime);
 	}
-	// remove(self);
 	bi::remove (G->self);
-	// };
 }
 
 // vr_ad_enemyguns.qc:1774
@@ -3358,31 +2494,24 @@ void VR_ADGun_SetStream (Ent self, float xHand, float xTime)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_SetStream);
-	// if(xHand == cVR_OffHand) { self.vr_adgun_stream2 = xTime; }
 	if (xHand == qk::cVR_OffHand)
 	{
 		self.set (&qfields::vr_adgun_stream2, xTime);
-		// };
 		return;
 	}
-	// else { self.vr_adgun_stream = xTime; }
 	self.set (&qfields::vr_adgun_stream, xTime);
-	// };
 }
 
 // vr_ad_enemyguns.qc:1785
 float VR_ADGun_FlameLife (float xRange, float xSpeed)
 {
 	const FnFrame frame (fnum::VR_ADGun_FlameLife);
-	// float q = 1 - 2.5 * xRange / xSpeed;
 	float q = 1.0f - ((2.5f * xRange) / xSpeed);
-	// if(q <= 0.015625) // ((1 - 1.25 * 0.7)^2: farther than it flies in 0.7 s)
+	// ((1 - 1.25 * 0.7)^2: farther than it flies in 0.7 s)
 	if (q <= 0.015625f)
 	{
-		// return 0.7;
 		return 0.699999988f;
 	}
-	// return max(0.1, (1 - sqrt(q)) / 1.25);
 	return qbi::max_ (0.100000001f, (1.0f - qbi::sqrt (q)) / 1.25f);
 }
 
@@ -3391,14 +2520,10 @@ void VR_ADGun_FireFlame (Ent self, float xHand, float xWid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_FireFlame);
-	// float poison = (xWid == WID_ADFUMIGATOR);
 	float poison = xWid == WID_ADFUMIGATOR;
-	// if(!VR_ADGun_GetStream(xHand))
 	if (!QI (qc::VR_ADGun_GetStream (self, xHand)))
 	{
-		// AD_WeaponsOnDemand();
 		qc::AD_WeaponsOnDemand ();
-		// sound(self, VRGetGunChannel(xHand), poison ? "enforcer/fum_poisonon.wav" : "enforcer/pyro_flameon.wav", 1, ATTN_NORM);
 		float t3 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
 		qc::sound (self,
 		           t3,
@@ -3406,80 +2531,48 @@ void VR_ADGun_FireFlame (Ent self, float xHand, float xWid)
 		           1.0f,
 		           qk::ATTN_NORM);
 	}
-	// VR_ADGun_SetStream(xHand, time);
 	qc::VR_ADGun_SetStream (self, xHand, G->time);
-	// vector dir = VRGetWeaponFireRotFwd(xHand);
 	glm::vec3 dir = qc::VRGetWeaponFireRotFwd (self, xHand);
-	// vector org = VRGetMuzzlePos(xHand);
 	glm::vec3 org = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
 	                (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
-	// entity f = spawn();
 	int f = bi::spawn ().ofs ();
-	// f.classname = "vr_adflame";
 	Ent (f).set (&qfields::classname, qstr::vr_adflame);
 	Ent (f).set (&qfields::vr_dmgflags, (float)(dmgf::fire | dmgf::noImpulse | dmgf::bloodless)); // (sysdmg)
-	// VR_DamageCredit_FromHand(f, self, xHand);
 	qc::VR_DamageCredit_FromHand (Ent (f), self, xHand);
-	// f.owner = self;
 	Ent (f).set (&qfields::owner, self);
-	// f.movetype = MOVETYPE_FLYMISSILE;
 	Ent (f).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
-	// f.solid = SOLID_TRIGGER;
 	Ent (f).set (&qfields::solid, qk::SOLID_TRIGGER);
-	// float water = (pointcontents(org) <= CONTENT_WATER);
 	float water = bi::pointcontents (org) <= qk::CONTENT_WATER;
-	// setmodel(f, poison ? ad_SBURST_POISON : (water ? ad_SBURST_SMOKE : ad_SBURST_FLAME));
 	bi::setmodel (Ent (f),
 	              Str (poison != 0.0f ? G->ad_SBURST_POISON : (water != 0.0f ? G->ad_SBURST_SMOKE : G->ad_SBURST_FLAME)));
-	// setorigin(f, org);
 	bi::setorigin (Ent (f), org);
-	// f.oldorigin = org; // (where it was at its last think: VR_ADGun_FlameThink's surface, going into water)
+	// (where it was at its last think: VR_ADGun_FlameThink's surface, going into water)
 	Ent (f).set (&qfields::oldorigin, org);
-	// setsize(f, '0 0 0', '0 0 0');
 	bi::setsize (Ent (f), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// float speed = max(100, VR_ADGun_Value(xWid, "speed"));
 	float speed = qbi::max_ (100.0f, qc::VR_ADGun_Value (xWid, qstr::speed));
-	// f.movedir = dir * speed + randomVec(10);
 	glm::vec3 v3 = dir * speed;
 	Ent (f).set (&qfields::movedir, v3 + qc::randomVec (10.0f));
-	// f.velocity = f.movedir + vrProjectileVelocity(xHand, VR_PROJK_SPRAY);
 	v3 = E (f)->movedir;
 	Ent (f).set (&qfields::velocity, v3 + qc::vrProjectileVelocity (self, xHand, qk::VR_PROJK_SPRAY));
-	// f.angles_z = anglemod(350 + random() * 20);
 	bi::anglemod (350.0f + (qbi::random () * 20.0f));
 	QSETF (f, fld::angles_z, 630260, F (OFS_RETURN));
-	// f.cnt = 0;
 	Ent (f).set (&qfields::cnt, 0.0f);
-	// f.attack_finished = time + VR_ADGun_FlameLife(VR_ADGun_Value(xWid, "range"), speed);
 	float t90 = qc::VR_ADGun_FlameLife (qc::VR_ADGun_Value (xWid, qstr::range), speed);
 	Ent (f).set (&qfields::attack_finished, G->time + t90);
-	// f.vr_adgun_wid = xWid;
 	Ent (f).set (&qfields::vr_adgun_wid, xWid);
-	// f.vr_adgun_dmg = (water && !poison) ? 0 : VR_ADGun_Value(xWid, "damage");
 	Ent (f).set (&qfields::vr_adgun_dmg, water && (!poison) ? 0.0f : qc::VR_ADGun_Value (xWid, qstr::damage));
-	// f.vr_adgun_burn = (poison || water) ? 0 : VR_ADGun_Value(xWid, "burn");
 	Ent (f).set (&qfields::vr_adgun_burn, poison || water ? 0.0f : qc::VR_ADGun_Value (xWid, qstr::burn));
-	// f.vr_adgun_poison = poison ? VR_ADGun_Value(xWid, "poison") : 0;
 	Ent (f).set (&qfields::vr_adgun_poison, poison != 0.0f ? qc::VR_ADGun_Value (xWid, qstr::poison) : 0.0f);
-	// f.vr_adgun_ptime = poison ? VR_ADGun_Value(xWid, "poisontime") : 0;
 	Ent (f).set (&qfields::vr_adgun_ptime, poison != 0.0f ? qc::VR_ADGun_Value (xWid, qstr::poisontime) : 0.0f);
-	// f.think = VR_ADGun_FlameThink;
 	Ent (f).set (&qfields::think, game::Fn (fnum::VR_ADGun_FlameThink));
-	// f.nextthink = time + 0.05;
 	Ent (f).set (&qfields::nextthink, G->time + 0.0500000007f);
-	// f.touch = VR_ADGun_FlameTouch;
 	Ent (f).set (&qfields::touch, game::Fn (fnum::VR_ADGun_FlameTouch));
-	// VR_ADGun_StreamFx(f, poison);
 	qc::VR_ADGun_StreamFx (Ent (f), poison);
-	// VR_ADGun_StreamMuzzle(org, dir, poison, water);
 	qc::VR_ADGun_StreamMuzzle (org, dir, poison, water);
-	// if(self.ishuman)
 	if (self->ishuman != 0.0f)
 	{
-		// weaponfired(self, xHand + 2);
 		bi::weaponfired (self, xHand + 2.0f);
 	}
-	// };
 }
 
 // vr_ad_enemyguns.qc:1850
@@ -3488,19 +2581,13 @@ void VR_ADGun_MonsterStreamEnd (Ent m, float xWid, float xGone)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_MonsterStreamEnd);
 	int ternary;
-	// if(!m.vr_adgun_stream)
 	if (!QI (E (m)->vr_adgun_stream))
 	{
-		// return;
 		return;
 	}
-	// m.vr_adgun_stream = 0;
 	m.set (&qfields::vr_adgun_stream, 0.0f);
-	// vr_ag_stream_ends++;
 	G->vr_ag_stream_ends = G->vr_ag_stream_ends + 1.0f;
-	// vr_ag_stream_ends_gone += (xGone != 0);
 	G->vr_ag_stream_ends_gone = G->vr_ag_stream_ends_gone + (xGone != 0.0f);
-	// sound(m, CHAN_WEAPON, xWid == WID_ADFUMIGATOR ? "enforcer/fum_poisonoff.wav" : "enforcer/pyro_flameoff.wav", 1, ATTN_NORM);
 	if (xWid == WID_ADFUMIGATOR)
 	{
 		ternary = qstr::enforcer_fum_poisonoff_wav.id ();
@@ -3510,7 +2597,6 @@ void VR_ADGun_MonsterStreamEnd (Ent m, float xWid, float xGone)
 		ternary = qstr::enforcer_pyro_flameoff_wav.id ();
 	}
 	qc::sound (m, qk::CHAN_WEAPON, Str (ternary), 1.0f, qk::ATTN_NORM);
-	// };
 }
 
 // vr_ad_enemyguns.qc:1863
@@ -3518,31 +2604,21 @@ void VR_ADGun_Frame (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Frame);
-	// float last = VR_ADGun_GetStream(xHand);
 	float last = qc::VR_ADGun_GetStream (self, xHand);
-	// if(!last)
 	if (!QI (last))
 	{
-		// return;
 		return;
 	}
-	// float wid = VRGetWeapon(xHand);
 	float wid = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
-	// float gap = max(0.05, VR_ADGun_Value(WID_ADPYRO, "rate")) * 2 + 0.05;
 	float gap = (qbi::max_ (0.0500000007f, qc::VR_ADGun_Value (WID_ADPYRO, qstr::rate)) * 2.0f) + 0.0500000007f;
-	// if(wid == WID_ADPYRO || wid == WID_ADFUMIGATOR)
 	if ((wid == WID_ADPYRO) || (wid == WID_ADFUMIGATOR))
 	{
-		// gap = max(0.05, VR_ADGun_Value(wid, "rate")) * 2 + 0.05;
 		gap = (qbi::max_ (0.0500000007f, qc::VR_ADGun_Value (wid, qstr::rate)) * 2.0f) + 0.0500000007f;
 	}
-	// if(time - last < gap && (wid == WID_ADPYRO || wid == WID_ADFUMIGATOR))
 	if ((G->time - last) < gap && ((wid == WID_ADPYRO) || (wid == WID_ADFUMIGATOR)))
 	{
-		// return;
 		return;
 	}
-	// VR_ADGun_SetStream(xHand, 0);
 	qc::VR_ADGun_SetStream (self, xHand, 0.0f);
 	// sound(self, VRGetGunChannel(xHand), wid == WID_ADFUMIGATOR ? "enforcer/fum_poisonoff.wav" : "enforcer/pyro_flameoff.wav", 1,
 	float t7 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
@@ -3552,7 +2628,6 @@ void VR_ADGun_Frame (Ent self, float xHand)
 	           Str (wid == 27.0f ? qstr::enforcer_fum_poisonoff_wav.id () : qstr::enforcer_pyro_flameoff_wav.id ()),
 	           1.0f,
 	           1.0f);
-	// };
 }
 
 // vr_ad_enemyguns.qc:1890
@@ -3560,21 +2635,15 @@ float VR_ADGun_Attack (float xHand, float xWeapon, float, int xOutAttackFinished
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Attack);
-	// if(!VR_IsADGun(xWeapon) || VRGetWeaponClip(xHand) < 1)
 	if (!qc::VR_IsADGun (xWeapon) || qc::VRGetWeaponClip (game::self (), xHand) < 1.0f)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// RuneApplyBlackNoise(self);
 	qc::RuneApplyBlackNoise (G->self);
-	// SuperDamageSound();
 	qc::SuperDamageSound (game::self ());
-	// makevectors(VRGetWeaponFireRot(xHand));
 	bi::makevectors (qc::VRGetWeaponFireRot (game::self (), xHand));
-	// self.show_hostile = time + 1; // wake monsters up
+	// wake monsters up
 	game::self ().set (&qfields::show_hostile, G->time + 1.0f);
-	// float heardAs = WID_ROCKET_LAUNCHER;
 	float heardAs = WID_ROCKET_LAUNCHER;
 	// if(xWeapon == WID_ADDEFENDER)       { heardAs = WID_SUPER_SHOTGUN; }
 	switch (qcpp_case (xWeapon))
@@ -3591,17 +2660,13 @@ float VR_ADGun_Attack (float xHand, float xWeapon, float, int xOutAttackFinished
 			heardAs = WID_NAILGUN;
 			break;
 	}
-	// VR_Stealth_Shot(self, heardAs); // QVR: heard (vr_stealth.qc)
+	// QVR: heard (vr_stealth.qc)
 	qc::VR_Stealth_Shot (G->self, heardAs);
-	// VRSetWeaponClip(xHand, VRGetWeaponClip(xHand) - 1);
 	float t0 = qc::VRGetWeaponClip (game::self (), xHand) - 1.0f;
 	qc::VRSetWeaponClip (game::self (), xHand, t0);
-	// float stream = (xWeapon == WID_ADPYRO || xWeapon == WID_ADFUMIGATOR);
 	float stream = (xWeapon == WID_ADPYRO) || (xWeapon == WID_ADFUMIGATOR);
-	// if(!stream)
 	if (!QI (stream))
 	{
-		// player_shot1(xHand);
 		qc::player_shot1 (game::self (), xHand);
 	}
 	// if(xWeapon == WID_ADROCKET)          { VR_ADGun_FireRocket(xHand); }
@@ -3621,49 +2686,38 @@ float VR_ADGun_Attack (float xHand, float xWeapon, float, int xOutAttackFinished
 			break;
 		case 28:
 			qc::VR_ADGun_FireCrossbow (game::self (), xHand);
-			// else if(stream)                      { VR_ADGun_FireFlame(xHand, xWeapon); }
 			break;
 		default:
 			if (stream != 0.0f)
 			{
 				qc::VR_ADGun_FireFlame (game::self (), xHand, xWeapon);
-				// else                                 { VR_ADGun_FirePlasma(xHand, xWeapon); }
 			}
 			else
 			{
 				qc::VR_ADGun_FirePlasma (game::self (), xHand, xWeapon);
-				// if(!stream)
 			}
 			break;
 	}
 	if (!QI (stream))
 	{
-		// VR_WeaponFired(xHand); // VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
+		// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
 		qc::VR_WeaponFired (game::self (), xHand);
 	}
-	// float next = VR_ADGun_Value(xWeapon, stream ? "rate" : "refire");
 	float next = qc::VR_ADGun_Value (xWeapon, Str (stream != 0.0f ? qstr::rate.id () : qstr::refire.id ()));
-	// *xOutAttackFinished = time + RuneApplyHell(max(0.05, next), self);
 	F (OFS_PARM0) = qbi::max_ (0.0500000007f, next);
 	I (OFS_PARM1) = G->self.ofs ();
 	QCPP_CALL (630516, 2, game::entry<qc::RuneApplyHell>);
 	QCPP_STOREP (xOutAttackFinished, QI (G->time + F (OFS_RETURN)));
-	// updateAmmoCounters();
 	qc::updateAmmoCounters (game::self ());
-	// if(VRGetWeaponClip(xHand) < 1)
 	if (qc::VRGetWeaponClip (game::self (), xHand) < 1.0f)
 	{
-		// VR_EnemyGun_Spent(xHand);
 		qc::VR_EnemyGun_Spent (game::self (), xHand);
 	}
-	// if(cvar_hget(cvarh_vr_debug_shots))
 	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
 	{
-		// dprint(sprintf("adgun: %s fired (hand %g), %g left\n", VR_ADGun_Name(xWeapon), xHand, VRGetWeaponClip(xHand)));
 		t0 = qc::VR_ADGun_Name (xWeapon).bits ();
 		bi::dprint (bi::sprintf (qstr::adgun_s_fired_hand_g_g, t0, xHand, qc::VRGetWeaponClip (game::self (), xHand)));
 	}
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -3673,24 +2727,16 @@ Ent VR_ADWeapons_Make (Ent p, float choice, float xDist)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADWeapons_Make);
 	int ternary;
-	// makevectors(p.angles_y * '0 1 0');
 	bi::makevectors (E (p)->angles.y * glm::vec3 (0.0f, 1.0f, 0.0f));
-	// entity e = spawn();
 	int e = bi::spawn ().ofs ();
-	// setorigin(e, p.origin + v_forward * xDist + '0 0 8');
 	bi::setorigin (Ent (e), (E (p)->origin + (G->v_forward * xDist)) + glm::vec3 (0.0f, 0.0f, 8.0f));
-	// entity was = self;
-	// self = e;
 	{
 		const SelfScope selfScope {Ent (e)};
-		// VR_EnemyDispenser_Spawn(choice);
 		qc::VR_EnemyDispenser_Spawn (choice);
-		// self = was;
 	}
-	// if(choice < 312)
 	if (choice < 312.0f)
 	{
-		// return e.model != "" ? e : world; // (an upgrade's pickup: removed outside Weapon Upgrades' scope)
+		// (an upgrade's pickup: removed outside Weapon Upgrades' scope)
 		if (QI (QCPP_SNE (E (e)->model, qstr::empty)))
 		{
 			ternary = e;
@@ -3699,22 +2745,16 @@ Ent VR_ADWeapons_Make (Ent p, float choice, float xDist)
 		ternary = G->world.ofs ();
 		return Ent (ternary);
 	}
-	// float wid = WID_ADROCKET + choice - 312;
 	float wid = (WID_ADROCKET + choice) - 312.0f;
-	// for(entity t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
 	int t = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	while (frame.turn () && t)
 	{
-		// if(t.weapon == wid && t.vr_drop_born == time)
 		if (E (t)->weapon == wid && E (t)->vr_drop_born == G->time)
 		{
-			// return t;
 			return Ent (t);
 		}
-		// }
 		t = bi::find (Ent (t), fld::classname, qstr::thrown_weapon).ofs ();
 	}
-	// return world;
 	return G->world;
 }
 
@@ -3725,33 +2765,19 @@ void VR_ADWeapons_Take (Ent p, Ent w)
 	const FnFrame frame (fnum::VR_ADWeapons_Take);
 	// VRGiveEntWeapon(p, cVR_MainHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon (p, qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
-	// entity was = self;
 	int was = G->self.ofs ();
-	// entity wasOther = other;
 	int wasOther = G->other.ofs ();
-	// p.touchinghand = cVR_MainHand;
 	p.set (&qfields::touchinghand, qk::cVR_MainHand);
-	// w.handtouch_hand = cVR_MainHand;
 	w.set (&qfields::handtouch_hand, qk::cVR_MainHand);
-	// w.handtouch_ent = p;
 	w.set (&qfields::handtouch_ent, p);
-	// other = p;
 	G->other = p;
-	// self = w;
 	G->self = w;
-	// float catching = forcegrabCatching;
 	float catching = G->forcegrabCatching;
-	// forcegrabCatching = TRUE;
 	G->forcegrabCatching = 1.0f;
-	// w.handtouch();
 	QCALLD (E (w)->handtouch);
-	// forcegrabCatching = catching;
 	G->forcegrabCatching = catching;
-	// self = was;
 	G->self = Ent (was);
-	// other = wasOther;
 	G->other = Ent (wasOther);
-	// };
 }
 
 // vr_ad_enemyguns.qc:2014
@@ -3761,11 +2787,8 @@ float VR_ADWeapons_Rounds (Ent p)
 	const FnFrame frame (fnum::VR_ADWeapons_Rounds);
 	// float wid = VRGetEntWeapon(p, cVR_MainHand);
 	float wid = E (p)->weapon + (E (p)->weapon2 * 0.0f);
-	// float ammo = WeaponIdToAmmoId(wid, 0);
 	float ammo = qc::WeaponIdToAmmoId (wid, 0.0f);
-	// float reserve = (VR_IsADGun(wid) || ammo == AID_NONE) ? 0 : VR_AmmoUtil_GetAmmoCountByAmmoId(p, ammo);
 	float reserve = qc::VR_IsADGun (wid) || (ammo == qk::AID_NONE) ? 0.0f : qc::VR_AmmoUtil_GetAmmoCountByAmmoId (p, ammo);
-	// return VRGetEntWeaponClip(p, cVR_MainHand) + reserve;
 	return qc::VRGetEntWeaponClip (p, qk::cVR_MainHand) + reserve;
 }
 
@@ -3777,30 +2800,18 @@ float VR_ADWeapons_Fire (Ent p, Str xWhat)
 	float ok, t3;
 	// float wid = VRGetEntWeapon(p, cVR_MainHand);
 	float wid = E (p)->weapon + (E (p)->weapon2 * 0.0f);
-	// entity inst = VRGetEntWeaponInst(p, cVR_MainHand);
 	int inst = qc::VRGetEntWeaponInst (p, qk::cVR_MainHand).ofs ();
-	// float before = VR_ADWeapons_Rounds(p);
 	float before = qc::VR_ADWeapons_Rounds (p);
-	// float code = AD_UpgradeCode(inst);
 	float code = qc::AD_UpgradeCode (Ent (inst));
-	// entity was = self;
 	int was = G->self.ofs ();
-	// self = p;
 	G->self = p;
-	// W_SetCurrentAmmoFor(cVR_MainHand);
 	qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
-	// float spent = 0;
 	float spent = 0.0f;
-	// if(wid == WID_AXE)
 	if (wid == WID_AXE)
 	{
-		// float scale = AD_AxeScale(cVR_MainHand);
 		float scale = qc::AD_AxeScale (qk::cVR_MainHand);
-		// ok = scale > 1;
 		ok = scale > 1.0f;
-		// self = was;
 		G->self = Ent (was);
-		// WeaponIdToWeaponName(wid), code, scale, ok ? "PASS" : "FAIL"));
 		t3 = qc::WeaponIdToWeaponName (wid).bits ();
 		bi::bprint (bi::sprintf (qstr::adweapons_s_hand_weapon_g_s,
 		                         xWhat,
@@ -3809,41 +2820,31 @@ float VR_ADWeapons_Fire (Ent p, Str xWhat)
 		                         code,
 		                         scale,
 		                         ok != 0.0f ? qstr::pass.id () : qstr::fail.id ()));
-		// return ok;
 		return ok;
 	}
-	// self.attack_finished = 0;
 	game::self ().set (&qfields::attack_finished, 0.0f);
-	// W_AttackImpl(cVR_MainHand, wid, self.weaponflags, 0, &self.weapon, &self.attack_finished);
 	float t2 = QF (QCPP_ADDRESS (G->self, fld::weapon, 630692));
 	t3 = QF (QCPP_ADDRESS (G->self, fld::attack_finished, 630693));
 	qc::W_AttackImpl (qk::cVR_MainHand, wid, E (G->self)->weaponflags, 0.0f, QI (t2), QI (t3));
-	// self = was;
 	G->self = Ent (was);
-	// spent = before - VR_ADWeapons_Rounds(p);
 	spent = before - qc::VR_ADWeapons_Rounds (p);
-	// float want = 1;
 	float want = 1.0f;
-	// if(wid == WID_SUPER_SHOTGUN) { want = (code & 2) ? 3 : 2; } // (the Widowmaker: a third shell from the reserve)
+	// (the Widowmaker: a third shell from the reserve)
 	if (wid == WID_SUPER_SHOTGUN)
 	{
 		want = (float)((int)code & (int)2.0f) != 0.0f ? 3.0f : 2.0f;
 	}
 	// ok = ((spent == want) && (VRGetEntWeapon(p, cVR_MainHand) == wid));
 	ok = (spent == want) && ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == wid);
-	// bprint(sprintf("adweapons: %s: hand weapon %g (%s), upgrade %g, model %s, ", xWhat, wid, WeaponIdToWeaponName(wid), code,
-	// WeaponIdToModel(wid, 0)));
 	t2 = qc::WeaponIdToWeaponName (wid).bits ();
 	int t90 = qc::WeaponIdToModel (wid, 0.0f).id ();
 	bi::bprint (bi::sprintf (qstr::adweapons_s_hand_weapon_g_s_2, xWhat, wid, t2, code, QF (t90)));
-	// bprint(sprintf("fired: rounds %g -> %g (%g, want %g): %s\n", before, before - spent, spent, want, ok ? "PASS" : "FAIL"));
 	bi::bprint (bi::sprintf (qstr::fired_rounds_g_g_g_want,
 	                         before,
 	                         before - spent,
 	                         spent,
 	                         want,
 	                         ok != 0.0f ? qstr::pass.id () : qstr::fail.id ()));
-	// return ok;
 	return ok;
 }
 
@@ -3854,20 +2855,15 @@ void VR_ADWeapons_Report (Ent p)
 	const FnFrame frame (fnum::VR_ADWeapons_Report);
 	float t0;
 	int t1 = I (77507); // (read before written on a path: the VM's slot)
-	// float guns = 0, gunsOk = 0, pickups = 0;
 	float guns = 0.0f;
 	float gunsOk = 0.0f;
 	float pickups = 0.0f;
-	// for(entity t = find(world, classname, "thrown_weapon"); t; t = find(t, classname, "thrown_weapon"))
 	int t = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
 	while (frame.turn () && t)
 	{
-		// if(VR_IsADGun(t.weapon))
 		if (qc::VR_IsADGun (E (t)->weapon) != 0.0f)
 		{
-			// guns++;
 			guns = guns + 1.0f;
-			// gunsOk += (t.modelindex > 0 && t.model == WeaponIdToModel(t.weapon, 0) && t.weaponinst.wi_clip > 0);
 			t0 = E (t)->modelindex > 0.0f;
 			if (QI (t0))
 			{
@@ -3881,34 +2877,26 @@ void VR_ADWeapons_Report (Ent p)
 			}
 			gunsOk = gunsOk + (t0 && QF (t1));
 		}
-		// }
 		t = bi::find (Ent (t), fld::classname, qstr::thrown_weapon).ofs ();
 	}
-	// for(entity e = nextent(world); e; e = nextent(e))
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
-		// pickups += (e.vr_ad_upgrade != 0 && e.model != "" && e.modelindex > 0);
 		t0 = (E (e)->vr_ad_upgrade != 0.0f) && QCPP_SNE (E (e)->model, qstr::empty);
 		if (QI (t0))
 		{
 			t1 = QI (E (e)->modelindex > 0.0f);
 		}
 		pickups = pickups + (t0 && QF (t1));
-		// }
 		e = bi::nextent (Ent (e)).ofs ();
 	}
 	// float wid = VRGetEntWeapon(p, cVR_MainHand);
 	float wid = E (p)->weapon + (E (p)->weapon2 * 0.0f);
-	// pickups));
 	bi::bprint (bi::sprintf (qstr::adweapons_report_ad_guns_lying_g, guns, gunsOk, pickups));
-	// bprint(sprintf("main hand %g (%s) upgrade %g, magazine %g, rounds with the reserve %g\n", wid, WeaponIdToWeaponName(wid),
-	// AD_UpgradeCode(VRGetEntWeaponInst(p, cVR_MainHand)), VRGetEntWeaponClip(p, cVR_MainHand), VR_ADWeapons_Rounds(p)));
 	float t2 = qc::WeaponIdToWeaponName (wid).bits ();
 	float t3 = qc::AD_UpgradeCode (Ent (QI (qc::VRGetEntWeaponInst (p, qk::cVR_MainHand).bits ())));
 	float t4 = qc::VRGetEntWeaponClip (p, qk::cVR_MainHand);
 	bi::bprint (bi::sprintf (qstr::main_hand_g_s_upgrade_g, wid, t2, t3, t4, qc::VR_ADWeapons_Rounds (p)));
-	// };
 }
 } // namespace qc
 

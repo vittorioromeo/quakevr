@@ -238,214 +238,142 @@ void ad_main ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_main);
-	// dprint ("\b[MAIN]\b function started ...\n");
 	bi::dprint (qstr::function_started_nl);
-	// precache_file ("progs.dat");
 	I (OFS_PARM0) = qstr::progs_dat.id ();
 	QCPP_BUILTIN (482803, 1, 46); // precache_file
-	// precache_file ("gfx.wad");
 	I (OFS_PARM0) = qstr::gfx_wad.id ();
 	QCPP_BUILTIN (482805, 1, 46); // precache_file
-	// precache_file ("quake.rc");
 	I (OFS_PARM0) = qstr::quake_rc.id ();
 	QCPP_BUILTIN (482807, 1, 46); // precache_file
-	// precache_file ("default.cfg");
 	I (OFS_PARM0) = qstr::default_cfg.id ();
 	QCPP_BUILTIN (482809, 1, 46); // precache_file
-	// precache_file ("end1.bin");
 	I (OFS_PARM0) = qstr::end1_bin.id ();
 	QCPP_BUILTIN (482811, 1, 46); // precache_file
-	// precache_file2 ("end2.bin");
 	I (OFS_PARM0) = qstr::end2_bin.id ();
 	QCPP_BUILTIN (482813, 1, 53); // precache_file2
-	// precache_file ("gfx/palette.lmp");
 	I (OFS_PARM0) = qstr::gfx_palette_lmp.id ();
 	QCPP_BUILTIN (482815, 1, 46); // precache_file
-	// precache_file ("gfx/colormap.lmp");
 	I (OFS_PARM0) = qstr::gfx_colormap_lmp.id ();
 	QCPP_BUILTIN (482817, 1, 46); // precache_file
-	// precache_file2 ("gfx/pop.lmp");
 	I (OFS_PARM0) = qstr::gfx_pop_lmp.id ();
 	QCPP_BUILTIN (482819, 1, 53); // precache_file2
-	// precache_file ("gfx/complete.lmp");
 	I (OFS_PARM0) = qstr::gfx_complete_lmp.id ();
 	QCPP_BUILTIN (482821, 1, 46); // precache_file
-	// precache_file ("gfx/inter.lmp");
 	I (OFS_PARM0) = qstr::gfx_inter_lmp.id ();
 	QCPP_BUILTIN (482823, 1, 46); // precache_file
-	// precache_file ("gfx/ranking.lmp");
 	I (OFS_PARM0) = qstr::gfx_ranking_lmp.id ();
 	QCPP_BUILTIN (482825, 1, 46); // precache_file
-	// precache_file ("gfx/vidmodes.lmp");
 	I (OFS_PARM0) = qstr::gfx_vidmodes_lmp.id ();
 	QCPP_BUILTIN (482827, 1, 46); // precache_file
-	// precache_file ("gfx/finale.lmp");
 	I (OFS_PARM0) = qstr::gfx_finale_lmp.id ();
 	QCPP_BUILTIN (482829, 1, 46); // precache_file
-	// precache_file ("gfx/conback.lmp");
 	I (OFS_PARM0) = qstr::gfx_conback_lmp.id ();
 	QCPP_BUILTIN (482831, 1, 46); // precache_file
-	// precache_file ("gfx/qplaque.lmp");
 	I (OFS_PARM0) = qstr::gfx_qplaque_lmp.id ();
 	QCPP_BUILTIN (482833, 1, 46); // precache_file
-	// precache_file ("gfx/menudot1.lmp");
 	I (OFS_PARM0) = qstr::gfx_menudot1_lmp.id ();
 	QCPP_BUILTIN (482835, 1, 46); // precache_file
-	// precache_file ("gfx/menudot2.lmp");
 	I (OFS_PARM0) = qstr::gfx_menudot2_lmp.id ();
 	QCPP_BUILTIN (482837, 1, 46); // precache_file
-	// precache_file ("gfx/menudot3.lmp");
 	I (OFS_PARM0) = qstr::gfx_menudot3_lmp.id ();
 	QCPP_BUILTIN (482839, 1, 46); // precache_file
-	// precache_file ("gfx/menudot4.lmp");
 	I (OFS_PARM0) = qstr::gfx_menudot4_lmp.id ();
 	QCPP_BUILTIN (482841, 1, 46); // precache_file
-	// precache_file ("gfx/menudot5.lmp");
 	I (OFS_PARM0) = qstr::gfx_menudot5_lmp.id ();
 	QCPP_BUILTIN (482843, 1, 46); // precache_file
-	// precache_file ("gfx/menudot6.lmp");
 	I (OFS_PARM0) = qstr::gfx_menudot6_lmp.id ();
 	QCPP_BUILTIN (482845, 1, 46); // precache_file
-	// precache_file ("gfx/menuplyr.lmp");
 	I (OFS_PARM0) = qstr::gfx_menuplyr_lmp.id ();
 	QCPP_BUILTIN (482847, 1, 46); // precache_file
-	// precache_file ("gfx/bigbox.lmp");
 	I (OFS_PARM0) = qstr::gfx_bigbox_lmp.id ();
 	QCPP_BUILTIN (482849, 1, 46); // precache_file
-	// precache_file ("gfx/dim_modm.lmp");
 	I (OFS_PARM0) = qstr::gfx_dim_modm_lmp.id ();
 	QCPP_BUILTIN (482851, 1, 46); // precache_file
-	// precache_file ("gfx/dim_drct.lmp");
 	I (OFS_PARM0) = qstr::gfx_dim_drct_lmp.id ();
 	QCPP_BUILTIN (482853, 1, 46); // precache_file
-	// precache_file ("gfx/dim_ipx.lmp");
 	I (OFS_PARM0) = qstr::gfx_dim_ipx_lmp.id ();
 	QCPP_BUILTIN (482855, 1, 46); // precache_file
-	// precache_file ("gfx/dim_tcp.lmp");
 	I (OFS_PARM0) = qstr::gfx_dim_tcp_lmp.id ();
 	QCPP_BUILTIN (482857, 1, 46); // precache_file
-	// precache_file ("gfx/dim_mult.lmp");
 	I (OFS_PARM0) = qstr::gfx_dim_mult_lmp.id ();
 	QCPP_BUILTIN (482859, 1, 46); // precache_file
-	// precache_file ("gfx/mainmenu.lmp");
 	I (OFS_PARM0) = qstr::gfx_mainmenu_lmp.id ();
 	QCPP_BUILTIN (482861, 1, 46); // precache_file
-	// precache_file ("gfx/box_tl.lmp");
 	I (OFS_PARM0) = qstr::gfx_box_tl_lmp.id ();
 	QCPP_BUILTIN (482863, 1, 46); // precache_file
-	// precache_file ("gfx/box_tm.lmp");
 	I (OFS_PARM0) = qstr::gfx_box_tm_lmp.id ();
 	QCPP_BUILTIN (482865, 1, 46); // precache_file
-	// precache_file ("gfx/box_tr.lmp");
 	I (OFS_PARM0) = qstr::gfx_box_tr_lmp.id ();
 	QCPP_BUILTIN (482867, 1, 46); // precache_file
-	// precache_file ("gfx/box_ml.lmp");
 	I (OFS_PARM0) = qstr::gfx_box_ml_lmp.id ();
 	QCPP_BUILTIN (482869, 1, 46); // precache_file
-	// precache_file ("gfx/box_mm.lmp");
 	I (OFS_PARM0) = qstr::gfx_box_mm_lmp.id ();
 	QCPP_BUILTIN (482871, 1, 46); // precache_file
-	// precache_file ("gfx/box_mm2.lmp");
 	I (OFS_PARM0) = qstr::gfx_box_mm2_lmp.id ();
 	QCPP_BUILTIN (482873, 1, 46); // precache_file
-	// precache_file ("gfx/box_mr.lmp");
 	I (OFS_PARM0) = qstr::gfx_box_mr_lmp.id ();
 	QCPP_BUILTIN (482875, 1, 46); // precache_file
-	// precache_file ("gfx/box_bl.lmp");
 	I (OFS_PARM0) = qstr::gfx_box_bl_lmp.id ();
 	QCPP_BUILTIN (482877, 1, 46); // precache_file
-	// precache_file ("gfx/box_bm.lmp");
 	I (OFS_PARM0) = qstr::gfx_box_bm_lmp.id ();
 	QCPP_BUILTIN (482879, 1, 46); // precache_file
-	// precache_file ("gfx/box_br.lmp");
 	I (OFS_PARM0) = qstr::gfx_box_br_lmp.id ();
 	QCPP_BUILTIN (482881, 1, 46); // precache_file
-	// precache_file ("gfx/sp_menu.lmp");
 	I (OFS_PARM0) = qstr::gfx_sp_menu_lmp.id ();
 	QCPP_BUILTIN (482883, 1, 46); // precache_file
-	// precache_file ("gfx/ttl_sgl.lmp");
 	I (OFS_PARM0) = qstr::gfx_ttl_sgl_lmp.id ();
 	QCPP_BUILTIN (482885, 1, 46); // precache_file
-	// precache_file ("gfx/ttl_main.lmp");
 	I (OFS_PARM0) = qstr::gfx_ttl_main_lmp.id ();
 	QCPP_BUILTIN (482887, 1, 46); // precache_file
-	// precache_file ("gfx/ttl_cstm.lmp");
 	I (OFS_PARM0) = qstr::gfx_ttl_cstm_lmp.id ();
 	QCPP_BUILTIN (482889, 1, 46); // precache_file
-	// precache_file ("gfx/mp_menu.lmp");
 	I (OFS_PARM0) = qstr::gfx_mp_menu_lmp.id ();
 	QCPP_BUILTIN (482891, 1, 46); // precache_file
-	// precache_file ("gfx/netmen1.lmp");
 	I (OFS_PARM0) = qstr::gfx_netmen1_lmp.id ();
 	QCPP_BUILTIN (482893, 1, 46); // precache_file
-	// precache_file ("gfx/netmen2.lmp");
 	I (OFS_PARM0) = qstr::gfx_netmen2_lmp.id ();
 	QCPP_BUILTIN (482895, 1, 46); // precache_file
-	// precache_file ("gfx/netmen3.lmp");
 	I (OFS_PARM0) = qstr::gfx_netmen3_lmp.id ();
 	QCPP_BUILTIN (482897, 1, 46); // precache_file
-	// precache_file ("gfx/netmen4.lmp");
 	I (OFS_PARM0) = qstr::gfx_netmen4_lmp.id ();
 	QCPP_BUILTIN (482899, 1, 46); // precache_file
-	// precache_file ("gfx/netmen5.lmp");
 	I (OFS_PARM0) = qstr::gfx_netmen5_lmp.id ();
 	QCPP_BUILTIN (482901, 1, 46); // precache_file
-	// precache_file ("gfx/sell.lmp");
 	I (OFS_PARM0) = qstr::gfx_sell_lmp.id ();
 	QCPP_BUILTIN (482903, 1, 46); // precache_file
-	// precache_file ("gfx/help0.lmp");
 	I (OFS_PARM0) = qstr::gfx_help0_lmp.id ();
 	QCPP_BUILTIN (482905, 1, 46); // precache_file
-	// precache_file ("gfx/help1.lmp");
 	I (OFS_PARM0) = qstr::gfx_help1_lmp.id ();
 	QCPP_BUILTIN (482907, 1, 46); // precache_file
-	// precache_file ("gfx/help2.lmp");
 	I (OFS_PARM0) = qstr::gfx_help2_lmp.id ();
 	QCPP_BUILTIN (482909, 1, 46); // precache_file
-	// precache_file ("gfx/help3.lmp");
 	I (OFS_PARM0) = qstr::gfx_help3_lmp.id ();
 	QCPP_BUILTIN (482911, 1, 46); // precache_file
-	// precache_file ("gfx/help4.lmp");
 	I (OFS_PARM0) = qstr::gfx_help4_lmp.id ();
 	QCPP_BUILTIN (482913, 1, 46); // precache_file
-	// precache_file ("gfx/help5.lmp");
 	I (OFS_PARM0) = qstr::gfx_help5_lmp.id ();
 	QCPP_BUILTIN (482915, 1, 46); // precache_file
-	// precache_file ("gfx/pause.lmp");
 	I (OFS_PARM0) = qstr::gfx_pause_lmp.id ();
 	QCPP_BUILTIN (482917, 1, 46); // precache_file
-	// precache_file ("gfx/loading.lmp");
 	I (OFS_PARM0) = qstr::gfx_loading_lmp.id ();
 	QCPP_BUILTIN (482919, 1, 46); // precache_file
-	// precache_file ("gfx/p_option.lmp");
 	I (OFS_PARM0) = qstr::gfx_p_option_lmp.id ();
 	QCPP_BUILTIN (482921, 1, 46); // precache_file
-	// precache_file ("gfx/p_load.lmp");
 	I (OFS_PARM0) = qstr::gfx_p_load_lmp.id ();
 	QCPP_BUILTIN (482923, 1, 46); // precache_file
-	// precache_file ("gfx/p_save.lmp");
 	I (OFS_PARM0) = qstr::gfx_p_save_lmp.id ();
 	QCPP_BUILTIN (482925, 1, 46); // precache_file
-	// precache_file ("gfx/p_multi.lmp");
 	I (OFS_PARM0) = qstr::gfx_p_multi_lmp.id ();
 	QCPP_BUILTIN (482927, 1, 46); // precache_file
-	// precache_sound ("misc/menu1.wav");
 	bi::precache_sound (qstr::misc_menu1_wav);
-	// precache_sound ("misc/menu2.wav");
 	bi::precache_sound (qstr::misc_menu2_wav);
-	// precache_sound ("misc/menu3.wav");
 	bi::precache_sound (qstr::misc_menu3_wav);
-	// precache_sound ("ambience/water1.wav");
 	bi::precache_sound (qstr::ambience_water1_wav);
-	// precache_sound ("ambience/wind2.wav");
 	bi::precache_sound (qstr::ambience_wind2_wav);
-	// precache_file ("maps/start.bsp");
 	I (OFS_PARM0) = qstr::maps_start_bsp.id ();
 	QCPP_BUILTIN (482939, 1, 46); // precache_file
-	// precache_file2 ("gfx/pop.lmp");
 	I (OFS_PARM0) = qstr::gfx_pop_lmp.id ();
 	QCPP_BUILTIN (482941, 1, 53); // precache_file2
-	// };
 }
 
 // ad/ad_world.qc:292
@@ -453,757 +381,584 @@ void ad_worldspawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_worldspawn);
-	// dprint ("\b[WORLDSPAWN]\b function started ...\n");
 	bi::dprint (qstr::function_started_nl_2);
-	// ad_lastspawn = world;
 	G->ad_lastspawn = G->world;
-	// ad_InitBodyQue ();
 	qc::ad_InitBodyQue ();
-	// ad_developer = cvar("developer");
 	G->ad_developer = bi::cvar (qstr::developer);
-	// self.ad_classtype = ad_CT_WORLD;
 	self.set (&qfields::ad_classtype, qk::ad_CT_WORLD);
-	// ad_mod_version = 1.80;
 	G->ad_mod_version = 1.79999995f;
-	// ad_mod_patch = 1;
 	G->ad_mod_patch = 1.0f;
-	// ad_mod_beta = 0;
 	G->ad_mod_beta = 0.0f;
-	// if (self.angles_y != 0) self.angles = '0 0 0';
 	if (self->angles.y != 0.0f)
 	{
 		self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
-	// ad_Client_SyncEvilmode();
 	qc::ad_Client_SyncEvilmode ();
-	// precache_sound ("weapons/r_exp3.wav");  // Hardcoded Explosion (null)
+	// Hardcoded Explosion (null)
 	bi::precache_sound (qstr::weapons_r_exp3_wav);
-	// precache_sound ("weapons/rocket1i.wav"); // spike gun
+	// spike gun
 	bi::precache_sound (qstr::weapons_rocket1i_wav);
-	// precache_sound ("weapons/sgun1.wav");  // Rocket launcher!?!
+	// Rocket launcher!?!
 	bi::precache_sound (qstr::weapons_sgun1_wav);
-	// precache_sound ("weapons/sg1.wav");   // Original SG (reduced hiss/noise)
+	// Original SG (reduced hiss/noise)
 	bi::precache_sound (qstr::weapons_sg1_wav);
-	// precache_sound ("weapons/sg2.wav");   // New SG (with shell casing)
+	// New SG (with shell casing)
 	bi::precache_sound (qstr::weapons_sg2_wav);
-	// precache_sound ("weapons/ric1.wav");  // ricochet (used in c code)
+	// ricochet (used in c code)
 	bi::precache_sound (qstr::weapons_ric1_wav);
-	// precache_sound ("weapons/ric2.wav");  // ricochet (used in c code)
+	// ricochet (used in c code)
 	bi::precache_sound (qstr::weapons_ric2_wav);
-	// precache_sound ("weapons/ric3.wav");  // ricochet (used in c code)
+	// ricochet (used in c code)
 	bi::precache_sound (qstr::weapons_ric3_wav);
-	// precache_sound ("weapons/spike2.wav");  // super spikes
+	// super spikes
 	bi::precache_sound (qstr::weapons_spike2_wav);
-	// precache_sound ("weapons/tink1.wav");  // spikes tink (used in c code)
+	// spikes tink (used in c code)
 	bi::precache_sound (qstr::weapons_tink1_wav);
-	// precache_sound ("weapons/grenade.wav");  // grenade launcher
+	// grenade launcher
 	bi::precache_sound (qstr::weapons_grenade_wav);
-	// precache_sound ("weapons/gl_loadshort.wav");// MONSTER grenade launcher
+	// MONSTER grenade launcher
 	bi::precache_sound (qstr::weapons_gl_loadshort_wav);
-	// precache_sound ("weapons/bounce.wav");  // grenade bounce
+	// grenade bounce
 	bi::precache_sound (qstr::weapons_bounce_wav);
-	// precache_sound ("weapons/ssg1.wav");  // Original SSG (reduced hiss/noise)
+	// Original SSG (reduced hiss/noise)
 	bi::precache_sound (qstr::weapons_ssg1_wav);
-	// precache_sound ("weapons/ssg2.wav");  // Projectile shells or Shotgun upgrade
+	// Projectile shells or Shotgun upgrade
 	bi::precache_sound (qstr::weapons_ssg2_wav);
-	// precache_sound (ad_SOUND_PLASMA_LOAD);   // plasma load (eliminator)
+	// plasma load (eliminator)
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_LOAD));
-	// precache_sound (ad_SOUND_PLASMA_FIRE);   // Player PG (eliminator)
+	// Player PG (eliminator)
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
-	// precache_sound (ad_SOUND_PLASMA_HIT);   // New fire/impact sounds
+	// New fire/impact sounds
 	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
-	// precache_sound (ad_SOUND_MISFIRE);    // Weapon jams/noammo/broken
+	// Weapon jams/noammo/broken
 	bi::precache_sound (Str (G->ad_SOUND_MISFIRE));
-	// precache_sound (ad_SOUND_REXP3);    // Original explosion
+	// Original explosion
 	bi::precache_sound (Str (G->ad_SOUND_REXP3));
-	// precache_sound (ad_SOUND_RESIST_ROCKET);  // Resist Rockets
+	// Resist Rockets
 	bi::precache_sound (Str (G->ad_SOUND_RESIST_ROCKET));
-	// precache_sound ("demon/dland2.wav");  // landing thud
+	// landing thud
 	bi::precache_sound (qstr::demon_dland2_wav);
-	// precache_sound ("misc/h2ohit1.wav");  // landing splash
+	// landing splash
 	bi::precache_sound (qstr::misc_h2ohit1_wav);
-	// precache_sound (ad_SOUND_RESPAWN);    // item respawn sound
+	// item respawn sound
 	bi::precache_sound (Str (G->ad_SOUND_RESPAWN));
-	// precache_sound (ad_SOUND_PLAYER_JUMP);   // player jump
+	// player jump
 	bi::precache_sound (Str (G->ad_SOUND_PLAYER_JUMP));
-	// precache_sound ("player/land.wav");   // player landing
+	// player landing
 	bi::precache_sound (qstr::player_land_wav);
-	// precache_sound ("player/land2.wav");  // player hurt landing
+	// player hurt landing
 	bi::precache_sound (qstr::player_land2_wav);
-	// precache_sound ("player/drown1.wav");  // drowning pain
+	// drowning pain
 	bi::precache_sound (qstr::player_drown1_wav);
-	// precache_sound ("player/drown2.wav");  // drowning pain
+	// drowning pain
 	bi::precache_sound (qstr::player_drown2_wav);
-	// precache_sound ("player/gasp1.wav");  // gasping for air
+	// gasping for air
 	bi::precache_sound (qstr::player_gasp1_wav);
-	// precache_sound ("player/gasp2.wav");  // taking breath
+	// taking breath
 	bi::precache_sound (qstr::player_gasp2_wav);
-	// precache_sound ("player/h2odeath.wav");  // drowning death
+	// drowning death
 	bi::precache_sound (qstr::player_h2odeath_wav);
-	// precache_sound (ad_SOUND_EMPTY);    // Empty sound
+	// Empty sound
 	bi::precache_sound (Str (G->ad_SOUND_EMPTY));
-	// precache_sound (ad_SOUND_TALK);    // talk message/trigger
+	// talk message/trigger
 	bi::precache_sound (Str (G->ad_SOUND_TALK));
-	// precache_sound ("player/teledth1.wav");  // telefrag
+	// telefrag
 	bi::precache_sound (qstr::player_teledth1_wav);
-	// precache_sound ("misc/r_tele1.wav");  // teleport sounds
+	// teleport sounds
 	bi::precache_sound (qstr::misc_r_tele1_wav);
-	// precache_sound ("misc/r_tele2.wav");
 	bi::precache_sound (qstr::misc_r_tele2_wav);
-	// precache_sound ("misc/r_tele3.wav");
 	bi::precache_sound (qstr::misc_r_tele3_wav);
-	// precache_sound ("misc/r_tele4.wav");
 	bi::precache_sound (qstr::misc_r_tele4_wav);
-	// precache_sound ("misc/r_tele5.wav");
 	bi::precache_sound (qstr::misc_r_tele5_wav);
-	// precache_sound ("weapons/lock4.wav");  // ammo pick up
+	// ammo pick up
 	bi::precache_sound (qstr::weapons_lock4_wav);
-	// precache_sound ("weapons/pkup.wav");  // weapon up
+	// weapon up
 	bi::precache_sound (qstr::weapons_pkup_wav);
-	// precache_sound ("items/armor1.wav");  // armor up
+	// armor up
 	bi::precache_sound (qstr::items_armor1_wav);
-	// precache_sound ("weapons/lhit.wav");  // lightning
+	// lightning
 	bi::precache_sound (qstr::weapons_lhit_wav);
-	// precache_sound ("weapons/lstart.wav");  // lightning start
+	// lightning start
 	bi::precache_sound (qstr::weapons_lstart_wav);
-	// precache_sound ("weapons/shellc.wav");  // Shotgun shell falling to floor
+	// Shotgun shell falling to floor
 	bi::precache_sound (qstr::weapons_shellc_wav);
-	// precache_sound (ad_SOUND_ARTQUAD3);   // Quad firing
+	// Quad firing
 	bi::precache_sound (Str (G->ad_SOUND_ARTQUAD3));
-	// precache_sound (ad_SOUND_ARTPENT3);   // God mode on, taking damage
+	// God mode on, taking damage
 	bi::precache_sound (Str (G->ad_SOUND_ARTPENT3));
-	// precache_sound (ad_SOUND_ARTSHARP3);   // Sharp Shooter firing
+	// Sharp Shooter firing
 	bi::precache_sound (Str (G->ad_SOUND_ARTSHARP3));
-	// precache_sound (ad_SOUND_ARTNAILP3);   // Nail Piercer firing
+	// Nail Piercer firing
 	bi::precache_sound (Str (G->ad_SOUND_ARTNAILP3));
-	// precache_sound (ad_SOUND_ARTBLASTBELT3);  // Blast belt active
+	// Blast belt active
 	bi::precache_sound (Str (G->ad_SOUND_ARTBLASTBELT3));
-	// precache_sound (ad_SOUND_ARTLSHIELD3);   // Lava shield active
+	// Lava shield active
 	bi::precache_sound (Str (G->ad_SOUND_ARTLSHIELD3));
-	// precache_sound ("misc/power.wav");   //lightning for boss
+	// lightning for boss
 	bi::precache_sound (qstr::misc_power_wav);
-	// precache_sound ("player/gib.wav");   // Used for players only
+	// Used for players only
 	bi::precache_sound (qstr::player_gib_wav);
-	// precache_sound (ad_GIB_SOUND_UDEATH);   // Used for monsters and players (sounds player)
+	// Used for monsters and players (sounds player)
 	bi::precache_sound (Str (G->ad_GIB_SOUND_UDEATH));
-	// precache_sound ("player/tornoff2.wav");  // Exit sound for client disconnect
+	// Exit sound for client disconnect
 	bi::precache_sound (qstr::player_tornoff2_wav);
-	// precache_sound ("player/pain1.wav");
 	bi::precache_sound (qstr::player_pain1_wav);
-	// precache_sound ("player/pain2.wav");
 	bi::precache_sound (qstr::player_pain2_wav);
-	// precache_sound ("player/pain3.wav");
 	bi::precache_sound (qstr::player_pain3_wav);
-	// precache_sound ("player/pain4.wav");
 	bi::precache_sound (qstr::player_pain4_wav);
-	// precache_sound ("player/pain5.wav");
 	bi::precache_sound (qstr::player_pain5_wav);
-	// precache_sound ("player/pain6.wav");
 	bi::precache_sound (qstr::player_pain6_wav);
-	// precache_sound ("player/death1.wav");
 	bi::precache_sound (qstr::player_death1_wav);
-	// precache_sound ("player/death2.wav");
 	bi::precache_sound (qstr::player_death2_wav);
-	// precache_sound ("player/death3.wav");
 	bi::precache_sound (qstr::player_death3_wav);
-	// precache_sound ("player/death4.wav");
 	bi::precache_sound (qstr::player_death4_wav);
-	// precache_sound ("player/death5.wav");
 	bi::precache_sound (qstr::player_death5_wav);
-	// precache_sound(ad_SOUND_AXE_SWIPE1);   // Axe swipe 1
+	// Axe swipe 1
 	bi::precache_sound (Str (G->ad_SOUND_AXE_SWIPE1));
-	// precache_sound(ad_SOUND_AXE_SWIPE2);   // Axe swipe 2
+	// Axe swipe 2
 	bi::precache_sound (Str (G->ad_SOUND_AXE_SWIPE2));
-	// precache_sound(ad_SOUND_AXE_PLAYER);   // axe hit player
+	// axe hit player
 	bi::precache_sound (Str (G->ad_SOUND_AXE_PLAYER));
-	// precache_sound(ad_SOUND_AXE_STONE);   // stone impact
+	// stone impact
 	bi::precache_sound (Str (G->ad_SOUND_AXE_STONE));
-	// precache_sound(ad_SOUND_AXE_WOOD);    // wood impact
+	// wood impact
 	bi::precache_sound (Str (G->ad_SOUND_AXE_WOOD));
-	// precache_sound(ad_SOUND_AXE_GLASS);   // glass impact
+	// glass impact
 	bi::precache_sound (Str (G->ad_SOUND_AXE_GLASS));
-	// precache_sound(ad_SOUND_AXE_METAL);   // metal impact
+	// metal impact
 	bi::precache_sound (Str (G->ad_SOUND_AXE_METAL));
-	// precache_sound(ad_SOUND_AXE_FLESH);   // flesh impact
+	// flesh impact
 	bi::precache_sound (Str (G->ad_SOUND_AXE_FLESH));
-	// precache_sound(ad_SOUND_AXE_CERAMIC);   // Ceramic impact
+	// Ceramic impact
 	bi::precache_sound (Str (G->ad_SOUND_AXE_CERAMIC));
-	// precache_sound(ad_GIB_SOUND_HEAVY);   // fleshy
+	// fleshy
 	bi::precache_sound (Str (G->ad_GIB_SOUND_HEAVY));
-	// precache_sound(ad_GIB_SOUND_HEAVY2);   // harder flesh!
+	// harder flesh!
 	bi::precache_sound (Str (G->ad_GIB_SOUND_HEAVY2));
-	// precache_sound ("player/h2ojump.wav");  // player jumping into water
+	// player jumping into water
 	bi::precache_sound (qstr::player_h2ojump_wav);
-	// precache_sound ("player/slimbrn2.wav");  // player enter slime
+	// player enter slime
 	bi::precache_sound (qstr::player_slimbrn2_wav);
-	// precache_sound ("player/inh2o.wav");  // player enter water
+	// player enter water
 	bi::precache_sound (qstr::player_inh2o_wav);
-	// precache_sound ("player/inlava.wav");  // player enter lava
+	// player enter lava
 	bi::precache_sound (qstr::player_inlava_wav);
-	// precache_sound ("misc/outwater.wav");  // leaving water sound
+	// leaving water sound
 	bi::precache_sound (qstr::misc_outwater_wav);
-	// precache_sound ("player/lburn1.wav");  // lava burn
+	// lava burn
 	bi::precache_sound (qstr::player_lburn1_wav);
-	// precache_sound ("player/lburn2.wav");  // lava burn
+	// lava burn
 	bi::precache_sound (qstr::player_lburn2_wav);
-	// precache_sound ("misc/water1.wav");   // swimming
+	// swimming
 	bi::precache_sound (qstr::misc_water1_wav);
-	// precache_sound ("misc/water2.wav");   // swimming
+	// swimming
 	bi::precache_sound (qstr::misc_water2_wav);
-	// precache_sound (ad_SOUND_HEARTBEAT);   // Heartbeat (fast 1s)
+	// Heartbeat (fast 1s)
 	bi::precache_sound (Str (G->ad_SOUND_HEARTBEAT));
-	// precache_model (ad_MODEL_PLAYER);
 	bi::precache_model (Str (G->ad_MODEL_PLAYER));
-	// precache_model (ad_MODEL_PLAYER_EYES);
 	bi::precache_model (Str (G->ad_MODEL_PLAYER_EYES));
-	// precache_model (ad_MODEL_PLAYER_HEAD);
 	bi::precache_model (Str (G->ad_MODEL_PLAYER_HEAD));
-	// precache_model (ad_SBUBBLE_DROWN);   // player drowning bubbles
+	// player drowning bubbles
 	bi::precache_model (Str (G->ad_SBUBBLE_DROWN));
-	// precache_model (ad_SEXP_SMALL);   // Fire explosion (ID)
+	// Fire explosion (ID)
 	bi::precache_model (Str (G->ad_SEXP_SMALL));
-	// precache_model (ad_SEXP_MED);    // Fire explosion (Quoth)
+	// Fire explosion (Quoth)
 	bi::precache_model (Str (G->ad_SEXP_MED));
-	// precache_model (ad_SEXP_BIG);    // Fire explosion (Quoth)
+	// Fire explosion (Quoth)
 	bi::precache_model (Str (G->ad_SEXP_BIG));
-	// precache_model (ad_SEXP_PLASMA_SMALL);  // Plasma explosion (Marcher)
+	// Plasma explosion (Marcher)
 	bi::precache_model (Str (G->ad_SEXP_PLASMA_SMALL));
-	// precache_model (ad_SEXP_PLASMA_BIG);  // Plasma explosion (Marcher)
+	// Plasma explosion (Marcher)
 	bi::precache_model (Str (G->ad_SEXP_PLASMA_BIG));
-	// precache_model (ad_SEXP_POISON_SMALL);  // Poison explosion (Marcher)
+	// Poison explosion (Marcher)
 	bi::precache_model (Str (G->ad_SEXP_POISON_SMALL));
-	// precache_model (ad_SEXP_POISON_MED);  // Poison explosion (Quoth)
+	// Poison explosion (Quoth)
 	bi::precache_model (Str (G->ad_SEXP_POISON_MED));
-	// precache_model (ad_SEXP_ELECTRIC);   // Impact explosion (Quoth)
+	// Impact explosion (Quoth)
 	bi::precache_model (Str (G->ad_SEXP_ELECTRIC));
-	// precache_model (ad_SBURST_SMOKE);   // Small puff of smoke (Rubicon2)
+	// Small puff of smoke (Rubicon2)
 	bi::precache_model (Str (G->ad_SBURST_SMOKE));
-	// precache_model (ad_MODEL_PROJ_SMOKE);  // Empty model + smoke trail
+	// Empty model + smoke trail
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SMOKE));
-	// precache_model (ad_MODEL_PROJ_FLESH);  // SpawnMeatSpray - projectiles.qc
+	// SpawnMeatSpray - projectiles.qc
 	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESH));
-	// precache_model (ad_MODEL_PROJ_FLESHP);  // Poisonous version of meat
+	// Poisonous version of meat
 	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESHP));
-	// precache_model (ad_MODEL_VWEAP_AXE);  // regular
+	// regular
 	bi::precache_model (Str (G->ad_MODEL_VWEAP_AXE));
-	// precache_model (ad_MODEL_VWEAP_UPAXE);  // Upgrade - Shadow
+	// Upgrade - Shadow
 	bi::precache_model (Str (G->ad_MODEL_VWEAP_UPAXE));
-	// precache_model (ad_MODEL_VWEAP_GHOOK);  // Upgrade - Grapple Hook
+	// Upgrade - Grapple Hook
 	bi::precache_model (Str (G->ad_MODEL_VWEAP_GHOOK));
-	// precache_model (ad_MODEL_VWEAP_SG);
 	bi::precache_model (Str (G->ad_MODEL_VWEAP_SG));
-	// precache_model (ad_MODEL_VWEAP_SSG);
 	bi::precache_model (Str (G->ad_MODEL_VWEAP_SSG));
-	// precache_model (ad_MODEL_VWEAP_UPSSG);  // Upgrade - Widowmaker
+	// Upgrade - Widowmaker
 	bi::precache_model (Str (G->ad_MODEL_VWEAP_UPSSG));
-	// precache_model (ad_MODEL_VWEAP_NG);
 	bi::precache_model (Str (G->ad_MODEL_VWEAP_NG));
-	// precache_model (ad_MODEL_VWEAP_SNG);
 	bi::precache_model (Str (G->ad_MODEL_VWEAP_SNG));
-	// precache_model (ad_MODEL_VWEAP_GL);
 	bi::precache_model (Str (G->ad_MODEL_VWEAP_GL));
-	// precache_model (ad_MODEL_VWEAP_RL);
 	bi::precache_model (Str (G->ad_MODEL_VWEAP_RL));
-	// precache_model (ad_MODEL_VWEAP_LG);
 	bi::precache_model (Str (G->ad_MODEL_VWEAP_LG));
-	// precache_model (ad_MODEL_VWEAP_UPLG);  // Upgrade - Plasma Gun
+	// Upgrade - Plasma Gun
 	bi::precache_model (Str (G->ad_MODEL_VWEAP_UPLG));
-	// precache_model ("progs/bolt.mdl");  // for lightning gun
+	// for lightning gun
 	bi::precache_model (qstr::progs_bolt_mdl);
-	// precache_model ("progs/bolt2.mdl");  // for lightning gun
+	// for lightning gun
 	bi::precache_model (qstr::progs_bolt2_mdl);
-	// precache_model ("progs/bolt3.mdl");  // for boss shock
+	// for boss shock
 	bi::precache_model (qstr::progs_bolt3_mdl);
-	// precache_model (ad_MODEL_PROJ_PGPLASMA); // Plasma bolt for PG
+	// Plasma bolt for PG
 	bi::precache_model (Str (G->ad_MODEL_PROJ_PGPLASMA));
-	// precache_model (ad_MODEL_PROJ_LIGHTNING2); // reflected lightning
+	// reflected lightning
 	bi::precache_model (Str (G->ad_MODEL_PROJ_LIGHTNING2));
-	// precache_model (ad_MODEL_PROJ_BEAM);  // Hardcoded grapple beam
+	// Hardcoded grapple beam
 	bi::precache_model (Str (G->ad_MODEL_PROJ_BEAM));
-	// precache_model (ad_MODEL_PROJ_GHOOK);  // Grapple Hook projectile
+	// Grapple Hook projectile
 	bi::precache_model (Str (G->ad_MODEL_PROJ_GHOOK));
-	// precache_sound (ad_SOUND_GHOOKFIRE);  // Firing sound
+	// Firing sound
 	bi::precache_sound (Str (G->ad_SOUND_GHOOKFIRE));
-	// precache_model (ad_MODEL_PROJ_SHELLC);  // Launch_ShellCasing - projectiles.qc
+	// Launch_ShellCasing - projectiles.qc
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SHELLC));
-	// precache_model (ad_MODEL_PROJ_DIAM2);  // Projectile bullets
+	// Projectile bullets
 	bi::precache_model (Str (G->ad_MODEL_PROJ_DIAM2));
-	// precache_model (ad_MODEL_PROJ_NG);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_NG));
-	// precache_model (ad_MODEL_PROJ_NGRED);  // Reflected nails
+	// Reflected nails
 	bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
-	// precache_model (ad_MODEL_PROJ_SNG);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_SNG));
-	// precache_model (ad_MODEL_PROJ_GRENADE);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
-	// precache_model (ad_MODEL_PROJ_ROCKET);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKET));
-	// precache_model (ad_MODEL_BACKPACK);  // DropBackpack - items.qc
+	// DropBackpack - items.qc
 	bi::precache_model (Str (G->ad_MODEL_BACKPACK));
-	// precache_model (ad_MODEL_BROKEN);   // Broken model error
+	// Broken model error
 	bi::precache_model (Str (G->ad_MODEL_BROKEN));
-	// precache_model (ad_MODEL_EMPTY);   // Used for info_intermission cameras
+	// Used for info_intermission cameras
 	bi::precache_model (Str (G->ad_MODEL_EMPTY));
-	// precache_model (ad_MODEL_CORNER1);   // Dev spawn angle marker
+	// Dev spawn angle marker
 	bi::precache_model (Str (G->ad_MODEL_CORNER1));
-	// precache_model (ad_GIB1_BLOOD);   // New gib - arm/leg
+	// New gib - arm/leg
 	bi::precache_model (Str (G->ad_GIB1_BLOOD));
-	// precache_model (ad_GIB2_BLOOD);   // New gib - body
+	// New gib - body
 	bi::precache_model (Str (G->ad_GIB2_BLOOD));
-	// precache_model (ad_GIB3_BLOOD);   // New gib - slice
+	// New gib - slice
 	bi::precache_model (Str (G->ad_GIB3_BLOOD));
-	// precache_model (ad_GIB4_BLOOD);   // New gib - small chunk/ball
+	// New gib - small chunk/ball
 	bi::precache_model (Str (G->ad_GIB4_BLOOD));
-	// precache_model (ad_GIB5_BLOOD);   // New gib - large chunk/ball
+	// New gib - large chunk/ball
 	bi::precache_model (Str (G->ad_GIB5_BLOOD));
-	// precache_sound (ad_GIB1_SOUND);   // Monster Gib 1
+	// Monster Gib 1
 	bi::precache_sound (Str (G->ad_GIB1_SOUND));
-	// precache_sound (ad_GIB3_SOUND);   // Monster Gib 3
+	// Monster Gib 3
 	bi::precache_sound (Str (G->ad_GIB3_SOUND));
-	// precache_sound (ad_GIB5_SOUND);   // Monster Gib 5
+	// Monster Gib 5
 	bi::precache_sound (Str (G->ad_GIB5_SOUND));
-	// precache_sound (ad_GIBHIT1_SOUND);   // Gib Impact sound 1
+	// Gib Impact sound 1
 	bi::precache_sound (Str (G->ad_GIBHIT1_SOUND));
-	// precache_sound (ad_GIBHIT2_SOUND);   // Gib Impact sound 2
+	// Gib Impact sound 2
 	bi::precache_sound (Str (G->ad_GIBHIT2_SOUND));
-	// precache_sound (ad_GIBHIT3_SOUND);   // Gib Impact sound 3
+	// Gib Impact sound 3
 	bi::precache_sound (Str (G->ad_GIBHIT3_SOUND));
-	// precache_sound (ad_GIBHIT4_SOUND);   // Gib Impact sound 4
+	// Gib Impact sound 4
 	bi::precache_sound (Str (G->ad_GIBHIT4_SOUND));
-	// precache_sound (ad_GIBHIT5_SOUND);   // Gib Impact sound 5
+	// Gib Impact sound 5
 	bi::precache_sound (Str (G->ad_GIBHIT5_SOUND));
-	// precache_sound (ad_GIBHIT1_STONESOUND); // long roll
+	// long roll
 	bi::precache_sound (Str (G->ad_GIBHIT1_STONESOUND));
-	// precache_sound (ad_GIBHIT3_STONESOUND); // quick roll
+	// quick roll
 	bi::precache_sound (Str (G->ad_GIBHIT3_STONESOUND));
-	// precache_sound (ad_GIBHIT5_STONESOUND); // slow roll
+	// slow roll
 	bi::precache_sound (Str (G->ad_GIBHIT5_STONESOUND));
-	// precache_sound (ad_GIBHIT1_METALSOUND); // small clink
+	// small clink
 	bi::precache_sound (Str (G->ad_GIBHIT1_METALSOUND));
-	// precache_sound (ad_GIBHIT3_METALSOUND); // large clank
+	// large clank
 	bi::precache_sound (Str (G->ad_GIBHIT3_METALSOUND));
-	// precache_sound (ad_GIBHIT5_METALSOUND); // gigantic clonk
+	// gigantic clonk
 	bi::precache_sound (Str (G->ad_GIBHIT5_METALSOUND));
-	// precache_sound (ad_GIB_SOUND_HEAVY);  // Large gib
+	// Large gib
 	bi::precache_sound (Str (G->ad_GIB_SOUND_HEAVY));
-	// precache_sound (ad_GIB_SOUND_METALA);  // Sword impact
+	// Sword impact
 	bi::precache_sound (Str (G->ad_GIB_SOUND_METALA));
-	// precache_sound (ad_GIB_SOUND_METALB);  // Sword impact
+	// Sword impact
 	bi::precache_sound (Str (G->ad_GIB_SOUND_METALB));
-	// precache_sound (ad_GIB_SOUND_CHAIN);  // Chain impact
+	// Chain impact
 	bi::precache_sound (Str (G->ad_GIB_SOUND_CHAIN));
-	// precache_sound (ad_GIB_SOUND_WOOD);  // Wooden impact
+	// Wooden impact
 	bi::precache_sound (Str (G->ad_GIB_SOUND_WOOD));
-	// precache_sound (ad_GIB_SOUND_ACID);  // Acid burning
+	// Acid burning
 	bi::precache_sound (Str (G->ad_GIB_SOUND_ACID));
-	// precache_sound (ad_GIB_SOUND_SDEATH);  // Stone death
+	// Stone death
 	bi::precache_sound (Str (G->ad_GIB_SOUND_SDEATH));
-	// precache_sound (ad_SOUND_FS_SLOW1);
 	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW1));
-	// precache_sound (ad_SOUND_FS_SLOW2);
 	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW2));
-	// precache_sound (ad_SOUND_FS_SLOW3);
 	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW3));
-	// precache_sound (ad_SOUND_FS_SLOW4);
 	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW4));
-	// precache_sound (ad_SOUND_FS_SLOW5);
 	bi::precache_sound (Str (G->ad_SOUND_FS_SLOW5));
-	// precache_sound (ad_SOUND_FS_DRAG1);
 	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG1));
-	// precache_sound (ad_SOUND_FS_DRAG2);
 	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG2));
-	// precache_sound (ad_SOUND_FS_DRAG3);
 	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG3));
-	// precache_sound (ad_SOUND_FS_DRAG4);
 	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG4));
-	// precache_sound (ad_SOUND_FS_DRAG5);
 	bi::precache_sound (Str (G->ad_SOUND_FS_DRAG5));
-	// precache_sound (ad_SOUND_FS_LIGHT1);
 	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT1));
-	// precache_sound (ad_SOUND_FS_LIGHT2);
 	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT2));
-	// precache_sound (ad_SOUND_FS_LIGHT3);
 	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT3));
-	// precache_sound (ad_SOUND_FS_LIGHT4);
 	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT4));
-	// precache_sound (ad_SOUND_FS_LIGHT5);
 	bi::precache_sound (Str (G->ad_SOUND_FS_LIGHT5));
-	// precache_sound (ad_SOUND_FS_MEDIUM1);
 	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM1));
-	// precache_sound (ad_SOUND_FS_MEDIUM2);
 	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM2));
-	// precache_sound (ad_SOUND_FS_MEDIUM3);
 	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM3));
-	// precache_sound (ad_SOUND_FS_MEDIUM4);
 	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM4));
-	// precache_sound (ad_SOUND_FS_MEDIUM5);
 	bi::precache_sound (Str (G->ad_SOUND_FS_MEDIUM5));
-	// precache_sound (ad_SOUND_FS_HEAVY1);
 	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY1));
-	// precache_sound (ad_SOUND_FS_HEAVY2);
 	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY2));
-	// precache_sound (ad_SOUND_FS_HEAVY3);
 	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY3));
-	// precache_sound (ad_SOUND_FS_HEAVY4);
 	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY4));
-	// precache_sound (ad_SOUND_FS_HEAVY5);
 	bi::precache_sound (Str (G->ad_SOUND_FS_HEAVY5));
-	// precache_sound (ad_SOUND_FS_LARGE1);
 	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE1));
-	// precache_sound (ad_SOUND_FS_LARGE2);
 	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE2));
-	// precache_sound (ad_SOUND_FS_LARGE3);
 	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE3));
-	// precache_sound (ad_SOUND_FS_LARGE4);
 	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE4));
-	// precache_sound (ad_SOUND_FS_LARGE5);
 	bi::precache_sound (Str (G->ad_SOUND_FS_LARGE5));
-	// precache_sound (ad_SOUND_FS_GIANT1);
 	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT1));
-	// precache_sound (ad_SOUND_FS_GIANT2);
 	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT2));
-	// precache_sound (ad_SOUND_FS_GIANT3);
 	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT3));
-	// precache_sound (ad_SOUND_FS_GIANT4);
 	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT4));
-	// precache_sound (ad_SOUND_FS_GIANT5);
 	bi::precache_sound (Str (G->ad_SOUND_FS_GIANT5));
-	// ad_engine = ad_ENG_FITZ;      // Default engine type (no extensions)
+	// Default engine type (no extensions)
 	G->ad_engine = qk::ad_ENG_FITZ;
-	// ad_ext_active = VR_AD_Extensions(); // Check for extra extensions
+	// Check for extra extensions
 	G->ad_ext_active = qc::VR_AD_Extensions ();
-	// if (ad_ext_active) {
 	if (G->ad_ext_active != 0.0f)
 	{
-		// ad_engine = ad_ENG_DPEXT;
 		G->ad_engine = qk::ad_ENG_DPEXT;
-		// ad_ext_dppart = ad_checkextension("DP_SV_POINTPARTICLES");
 		G->ad_ext_dppart = bi::ad_checkextension (qstr::dp_sv_pointparticles.id ());
-		// ad_ext_ftepart = ad_checkextension("FTE_SV_POINTPARTICLES");
 		G->ad_ext_ftepart = bi::ad_checkextension (qstr::fte_sv_pointparticles.id ());
-		// ad_ext_dpfog = ad_checkextension("DP_GFX_FOG");
 		G->ad_ext_dpfog = bi::ad_checkextension (qstr::dp_gfx_fog.id ());
-		// ad_ext_dpsurf = ad_checkextension("DP_QC_GETSURFACE");
 		G->ad_ext_dpsurf = bi::ad_checkextension (qstr::dp_qc_getsurface.id ());
-		// ad_ext_dprain = ad_checkextension("DP_TE_PARTICLERAIN");
 		G->ad_ext_dprain = bi::ad_checkextension (qstr::dp_te_particlerain.id ());
-		// ad_ext_dpsnow = ad_checkextension("DP_TE_PARTICLESNOW");
 		G->ad_ext_dpsnow = bi::ad_checkextension (qstr::dp_te_particlesnow.id ());
-		// if (ad_ext_dprain || ad_ext_dpsnow) ad_weathersys = ad_TRUE;
 		if (G->ad_ext_dprain || G->ad_ext_dpsnow)
 		{
 			G->ad_weathersys = 1.0f;
 		}
-		// ad_ext_dprot = ad_checkextension("DP_SV_ROTATINGBMODEL");
 		G->ad_ext_dprot = bi::ad_checkextension (qstr::dp_sv_rotatingbmodel.id ());
-		// ad_ext_fteskin = ad_checkextension("FTE_ENT_SKIN_CONTENTS");
 		G->ad_ext_fteskin = bi::ad_checkextension (qstr::fte_ent_skin_contents.id ());
-		// ad_ext_frikfile = ad_checkextension("FRIK_FILE");
 		G->ad_ext_frikfile = bi::ad_checkextension (qstr::frik_file.id ());
-		// ad_ext_ftestrings = ad_checkextension("FTE_STRINGS");
 		G->ad_ext_ftestrings = bi::ad_checkextension (qstr::fte_strings.id ());
-		// ad_ext_sprintf = ad_checkextension("DP_QC_SPRINTF");
 		G->ad_ext_sprintf = bi::ad_checkextension (qstr::dp_qc_sprintf.id ());
-		// if (cvar("scratch1") < 0) cvar_set("cl_nocsqc", "1");
 		if (bi::cvar (qstr::scratch1) < 0.0f)
 		{
 			bi::cvar_set (qstr::cl_nocsqc, qstr::n1);
 		}
-		// addstat(ad_CLIENT_MODITEMS, ad_EV_FLOAT, ad_moditems);
 		bi::addstat (qk::ad_CLIENT_MODITEMS, qk::ad_EV_FLOAT, fld::ad_moditems);
-		// addstat(ad_CLIENT_CKEYNAME1, ad_EV_STRING, ad_ckeyname1);
 		bi::addstat (qk::ad_CLIENT_CKEYNAME1, qk::ad_EV_STRING, fld::ad_ckeyname1);
-		// addstat(ad_CLIENT_CKEYNAME2, ad_EV_STRING, ad_ckeyname2);
 		bi::addstat (qk::ad_CLIENT_CKEYNAME2, qk::ad_EV_STRING, fld::ad_ckeyname2);
-		// addstat(ad_CLIENT_CKEYNAME3, ad_EV_STRING, ad_ckeyname3);
 		bi::addstat (qk::ad_CLIENT_CKEYNAME3, qk::ad_EV_STRING, fld::ad_ckeyname3);
-		// addstat(ad_CLIENT_CKEYNAME4, ad_EV_STRING, ad_ckeyname4);
 		bi::addstat (qk::ad_CLIENT_CKEYNAME4, qk::ad_EV_STRING, fld::ad_ckeyname4);
-		// addstat(ad_CLIENT_CKEYSKIN1, ad_EV_FLOAT, ad_ckeyskin1);
 		bi::addstat (qk::ad_CLIENT_CKEYSKIN1, qk::ad_EV_FLOAT, fld::ad_ckeyskin1);
-		// addstat(ad_CLIENT_CKEYSKIN2, ad_EV_FLOAT, ad_ckeyskin2);
 		bi::addstat (qk::ad_CLIENT_CKEYSKIN2, qk::ad_EV_FLOAT, fld::ad_ckeyskin2);
-		// addstat(ad_CLIENT_CKEYSKIN3, ad_EV_FLOAT, ad_ckeyskin3);
 		bi::addstat (qk::ad_CLIENT_CKEYSKIN3, qk::ad_EV_FLOAT, fld::ad_ckeyskin3);
-		// addstat(ad_CLIENT_CKEYSKIN4, ad_EV_FLOAT, ad_ckeyskin4);
 		bi::addstat (qk::ad_CLIENT_CKEYSKIN4, qk::ad_EV_FLOAT, fld::ad_ckeyskin4);
 	}
-	// dprint("\n\b[ENGINE]\b ");
 	bi::dprint (qstr::nl);
-	// if (ad_engine == ad_ENG_FITZ) dprint("Fitz Compatible\n");
 	if (G->ad_engine == qk::ad_ENG_FITZ)
 	{
 		bi::dprint (qstr::fitz_compatible_nl);
-		// else if (ad_engine == ad_ENG_DPEXT) dprint("Advanced Engine\n");
 	}
 	else if (G->ad_engine == qk::ad_ENG_DPEXT)
 	{
 		bi::dprint (qstr::advanced_engine_nl);
-		// else dprint("Unknown\n");
 	}
 	else
 	{
 		bi::dprint (qstr::unknown_nl);
-		// if (self.ad_no_surfacecheck == ad_TRUE) ad_ext_dpsurf = 0;
 	}
 	if (self->ad_no_surfacecheck == 1.0f)
 	{
 		G->ad_ext_dpsurf = 0.0f;
 	}
-	// if (self.ad_water_alpha) {
 	if (self->ad_water_alpha != 0.0f)
 	{
-		// ad_liquid_alpha = self.ad_water_alpha;
 		G->ad_liquid_alpha = self->ad_water_alpha;
-		// VR_AD_WaterAlpha(ad_liquid_alpha);
 		qc::VR_AD_WaterAlpha (G->ad_liquid_alpha);
 	}
-	// ad_autoaim_cvar = 1;
 	G->ad_autoaim_cvar = 1.0f;
-	// ad_playerprojsize = world.ad_no_bigprojectiles;
 	G->ad_playerprojsize = E (G->world)->ad_no_bigprojectiles;
-	// if (self.ad_no_trackondeath == ad_TRUE) ad_map_notrackondeath = ad_TRUE;
 	if (self->ad_no_trackondeath == 1.0f)
 	{
 		G->ad_map_notrackondeath = 1.0f;
-		// else ad_map_notrackondeath = ad_FALSE;
 	}
 	else
 	{
 		G->ad_map_notrackondeath = 0.0f;
-		// if (self.ad_hazard_dmg_x <= 0) ad_map_hazarddmg_x = ad_WATER_DAMAGE;
 	}
 	if (self->ad_hazard_dmg.x <= 0.0f)
 	{
 		G->ad_map_hazarddmg_x = qk::ad_WATER_DAMAGE;
-		// else ad_map_hazarddmg_x = self.ad_hazard_dmg_x;
 	}
 	else
 	{
 		G->ad_map_hazarddmg_x = self->ad_hazard_dmg.x;
-		// if (self.ad_hazard_dmg_y <= 0) ad_map_hazarddmg_y = ad_SLIME_DAMAGE;
 	}
 	if (self->ad_hazard_dmg.y <= 0.0f)
 	{
 		G->ad_map_hazarddmg_y = qk::ad_SLIME_DAMAGE;
-		// else ad_map_hazarddmg_y = self.ad_hazard_dmg_y;
 	}
 	else
 	{
 		G->ad_map_hazarddmg_y = self->ad_hazard_dmg.y;
-		// if (self.ad_hazard_dmg_z <= 0) ad_map_hazarddmg_z = ad_LAVA_DAMAGE;
 	}
 	if (self->ad_hazard_dmg.z <= 0.0f)
 	{
 		G->ad_map_hazarddmg_z = qk::ad_LAVA_DAMAGE;
-		// else ad_map_hazarddmg_z = self.ad_hazard_dmg_z;
 	}
 	else
 	{
 		G->ad_map_hazarddmg_z = self->ad_hazard_dmg.z;
-		// if (!self.gravity) ad_map_gravity = ad_DEF_GRAVITY;
 	}
 	if (!QI (self->gravity))
 	{
 		G->ad_map_gravity = qk::ad_DEF_GRAVITY;
-		// else ad_map_gravity = self.gravity;
 	}
 	else
 	{
 		G->ad_map_gravity = self->gravity;
-		// if (self.model == "maps/e1m8.bsp") ad_map_gravity = 100; // Ziggy secret map
+		// Ziggy secret map
 	}
 	if (QCPP_SEQ (self->model, qstr::maps_e1m8_bsp))
 	{
 		G->ad_map_gravity = 100.0f;
 	}
-	// cvar_set ("sv_gravity", ftos(ad_map_gravity));
 	bi::cvar_set (qstr::sv_gravity, Str (QI (bi::ftos (G->ad_map_gravity).bits ())));
-	// ad_player_fallspeed_reset();
 	qc::ad_player_fallspeed_reset ();
-	// ad_player_fallspeed_setup();
 	qc::ad_player_fallspeed_setup (self);
-	// if (!ad_CheckZeroVector(world.ad_plasmagun_dmg)) ad_map_plasmagundmg = world.ad_plasmagun_dmg;
 	if (!QI (qc::ad_CheckZeroVector (E (G->world)->ad_plasmagun_dmg)))
 	{
 		G->ad_map_plasmagundmg = E (G->world)->ad_plasmagun_dmg;
-		// else ad_map_plasmagundmg = ad_DAMAGE_PGPLAYER;
 	}
 	else
 	{
 		G->ad_map_plasmagundmg = qk::ad_DAMAGE_PGPLAYER;
-		// if (!ad_CheckZeroVector(world.ad_bleeding_dmg)) ad_map_bleedingdmg = world.ad_bleeding_dmg;
 	}
 	if (!QI (qc::ad_CheckZeroVector (E (G->world)->ad_bleeding_dmg)))
 	{
 		G->ad_map_bleedingdmg = E (G->world)->ad_bleeding_dmg;
-		// else ad_map_bleedingdmg = ad_DAMAGE_BLEEDING;
 	}
 	else
 	{
 		G->ad_map_bleedingdmg = qk::ad_DAMAGE_BLEEDING;
-		// if (ad_map_bleedingdmg_x <= 0.05) ad_map_bleedingdmg_x = 0.05;
 	}
 	if (G->ad_map_bleedingdmg.x <= 0.0500000007f)
 	{
 		G->ad_map_bleedingdmg.x = 0.0500000007f;
-		// else if (ad_map_bleedingdmg_x >= 0.75) ad_map_bleedingdmg_x = 0.75;
 	}
 	else if (G->ad_map_bleedingdmg.x >= 0.75f)
 	{
 		G->ad_map_bleedingdmg.x = 0.75f;
 	}
-	// if (ad_map_bleedingdmg_y <= 1) ad_map_bleedingdmg_y = 1;
 	if (G->ad_map_bleedingdmg.y <= 1.0f)
 	{
 		G->ad_map_bleedingdmg.y = 1.0f;
-		// else if (ad_map_bleedingdmg_y >= 10) ad_map_bleedingdmg_y = 10;
 	}
 	else if (G->ad_map_bleedingdmg.y >= 10.0f)
 	{
 		G->ad_map_bleedingdmg.y = 10.0f;
 	}
-	// if (ad_map_bleedingdmg_z <= 0.1) ad_map_bleedingdmg_z = 0.1;
 	if (G->ad_map_bleedingdmg.z <= 0.100000001f)
 	{
 		G->ad_map_bleedingdmg.z = 0.100000001f;
-		// else if (ad_map_bleedingdmg_z >= 10) ad_map_bleedingdmg_z = 10;
 	}
 	else if (G->ad_map_bleedingdmg.z >= 10.0f)
 	{
 		G->ad_map_bleedingdmg.z = 10.0f;
 	}
-	// if (self.ad_bodyflrcheck == 1) ad_map_bodyflrcheck = ad_TRUE;
 	if (self->ad_bodyflrcheck == 1.0f)
 	{
 		G->ad_map_bodyflrcheck = 1.0f;
-		// else ad_map_bodyflrcheck = ad_FALSE;
 	}
 	else
 	{
 		G->ad_map_bodyflrcheck = 0.0f;
-		// if (self.ad_bodyfadeaway > 0) ad_map_bodyfadeaway = self.ad_bodyfadeaway;
 	}
 	if (self->ad_bodyfadeaway > 0.0f)
 	{
 		G->ad_map_bodyfadeaway = self->ad_bodyfadeaway;
-		// else ad_map_bodyfadeaway = ad_FALSE;
 	}
 	else
 	{
 		G->ad_map_bodyfadeaway = 0.0f;
-		// if (self.ad_passive_state == 1) ad_map_passivestate = ad_TRUE;
 	}
 	if (self->ad_passive_state == 1.0f)
 	{
 		G->ad_map_passivestate = 1.0f;
-		// else ad_map_passivestate = ad_FALSE;
 	}
 	else
 	{
 		G->ad_map_passivestate = 0.0f;
-		// ad_configflag = cvar("temp1");
 	}
 	G->ad_configflag = bi::cvar (qstr::temp1);
-	// ad_sycn_worldspawn();
 	qc::ad_sycn_worldspawn (self);
-	// ad_temp1flag = ad_configflag;
 	G->ad_temp1flag = G->ad_configflag;
-	// dprint("\b[WORLD]\b TEMP1 + Worldspawn (");
 	bi::dprint (qstr::temp1_worldspawn);
-	// dprint(ftos(ad_temp1flag)); dprint(")\n");
 	bi::dprint (bi::ftos (G->ad_temp1flag));
 	bi::dprint (qstr::nl_2);
-	// if (ad_query_configflag(ad_SVR_PARTICLES) == ad_SVR_PARTICLES) {
 	if (qc::ad_query_configflag (qk::ad_SVR_PARTICLES) == qk::ad_SVR_PARTICLES)
 	{
-		// if (self.ad_particlemax > ad_PARTICLE_MAXENTS) ad_part_max = self.ad_particlemax;
 		if (self->ad_particlemax > qk::ad_PARTICLE_MAXENTS)
 		{
 			G->ad_part_max = self->ad_particlemax;
-			// else ad_part_max = ad_PARTICLE_MAXENTS;
 		}
 		else
 		{
 			G->ad_part_max = qk::ad_PARTICLE_MAXENTS;
 			// if (ad_engine == ad_ENG_DPEXT && ad_query_configflag(ad_SVR_SPRPARTON) == ad_FALSE
 		}
-		// && self.ad_sprite_particles == ad_FALSE)
 		if ((G->ad_engine == qk::ad_ENG_DPEXT) && (qc::ad_query_configflag (qk::ad_SVR_SPRPARTON) == 0.0f) &&
 		    (self->ad_sprite_particles == 0.0f))
 		{
-			// ad_part_multiplier = 0.5;
 			G->ad_part_multiplier = 0.5f;
-			// else ad_part_multiplier = 1;
 		}
 		else
 		{
 			G->ad_part_multiplier = 1.0f;
-			// ad_part_max = ad_part_max * ad_part_multiplier;
 		}
 		G->ad_part_max = G->ad_part_max * G->ad_part_multiplier;
-		// dprint("\b[WORLD]\b Max particles (");
 		bi::dprint (qstr::max_particles);
-		// dprint(ftos(ad_part_max)); dprint(")\n");
 		bi::dprint (bi::ftos (G->ad_part_max));
 		bi::dprint (qstr::nl_2);
-		// ad_setup_particlechain();  // Setup intial particle chain
+		// Setup intial particle chain
 		qc::ad_setup_particlechain ();
 	}
-	// if (ad_ext_ftepart == ad_TRUE) {
 	if (G->ad_ext_ftepart == 1.0f)
 	{
-		// if (ad_query_configflag(ad_SVR_SPRPARTON) == ad_SVR_SPRPARTON) {
 		if (qc::ad_query_configflag (qk::ad_SVR_SPRPARTON) == qk::ad_SVR_SPRPARTON)
 		{
-			// particleeffectnum("effectvanilla.txt");
 			bi::particleeffectnum (qstr::effectvanilla_txt);
-			// ad_ext_dppart = ad_ext_ftepart = ad_FALSE;
 			G->ad_ext_ftepart = 0.0f;
 			G->ad_ext_dppart = 0.0f;
-			// ad_weathersys = ad_FALSE;
 			G->ad_weathersys = 0.0f;
-			// else {
-			// ad_ext_dppart = ad_ext_ftepart = ad_TRUE;
 		}
 		else
 		{
 			G->ad_ext_ftepart = 1.0f;
 			G->ad_ext_dppart = 1.0f;
-			// if (ad_checkextension("FTE_PART_NAMESPACE_EFFECTINFO")) {
 			if (bi::ad_checkextension (qstr::fte_part_namespace_effectinfo.id ()) != 0.0f)
 			{
-				// particleeffectnum("effectinfo.txt");
 				bi::particleeffectnum (qstr::effectinfo_txt);
-				// particleeffectnum("fte_weather.cfg");
 				bi::particleeffectnum (qstr::fte_weather_cfg);
 			}
-			// ad_light_style_boundary();
 		}
 	}
 	qc::ad_light_style_boundary ();
-	// dprint("\b[WORLD]\b Switchable lights start (");
 	bi::dprint (qstr::switchable_lights_start);
-	// dprint(ftos(ad_mapstyle_start)); dprint(")\n");
 	bi::dprint (bi::ftos (G->ad_mapstyle_start));
 	bi::dprint (qstr::nl_2);
-	// dprint("\b[WORLD]\b Setup Light style array\n");
 	bi::dprint (qstr::setup_light_style_array_nl);
-	// ad_light_style_setuparray();
 	qc::ad_light_style_setuparray ();
-	// dprint("\b[WORLD]\b Setup Pendulum vector array\n");
 	bi::dprint (qstr::setup_pendulum_vector_array_nl);
-	// ad_pendulum_setuparray();
 	qc::ad_pendulum_setuparray ();
-	// dprint("\b[WORLD]\b Setup Map Var bitflag array\n");
 	bi::dprint (qstr::setup_map_var_bitflag_array_nl);
-	// ad_mapvar_setuparray();
 	qc::ad_mapvar_setuparray ();
-	// dprint("\b[WORLD]\b Setup Shadow lightstyle array\n");
 	bi::dprint (qstr::setup_shadow_lightstyle_array_nl);
-	// ad_switch_shadow_setuparray();
 	qc::ad_switch_shadow_setuparray ();
-	// };
 }
 
 // ad/ad_world.qc:806
@@ -1211,24 +966,17 @@ void ad_StartFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_StartFrame);
-	// ad_skill = cvar("skill");
 	G->ad_skill = bi::cvar (qstr::skill);
-	// ad_developer = cvar("developer");
 	G->ad_developer = bi::cvar (qstr::developer);
-	// teamplay = cvar("teamplay");
 	G->teamplay = bi::cvar (qstr::teamplay);
-	// coop = cvar("coop");
 	G->coop = bi::cvar (qstr::coop);
-	// ad_framecount = ad_framecount + 1;
 	G->ad_framecount = G->ad_framecount + 1.0f;
-	// };
 }
 
 // ad/ad_world.qc:823
 void ad_bodyque ()
 {
 	const FnFrame frame (fnum::ad_bodyque);
-	// void() ad_bodyque = {};
 }
 
 // ad/ad_world.qc:829
@@ -1236,40 +984,26 @@ void ad_InitBodyQue ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_InitBodyQue);
-	// ad_num = 0;
 	float ad_num = 0.0f;
-	// ad_numBodies = 10;
 	float ad_numBodies = 10.0f;
-	// ad_prev = world;
 	int ad_prev = G->world.ofs ();
-	// ad_bodyque_head = world;
 	G->ad_bodyque_head = G->world;
-	// while(ad_num < ad_numBodies) {
 	while (frame.turn () && (ad_num < ad_numBodies))
 	{
-		// ad_e = spawn();
 		int ad_e = bi::spawn ().ofs ();
-		// ad_e.classname = "bodyque";
 		Ent (ad_e).set (&qfields::classname, qstr::bodyque);
-		// if(ad_bodyque_head == world) ad_bodyque_head = ad_e;
 		if (G->ad_bodyque_head == G->world)
 		{
 			G->ad_bodyque_head = Ent (ad_e);
 		}
-		// if(ad_prev != world) ad_e.owner = ad_prev;
 		if (ad_prev != G->world.ofs ())
 		{
 			Ent (ad_e).set (&qfields::owner, Ent (ad_prev));
 		}
-		// ad_prev = ad_e;
 		ad_prev = ad_e;
-		// ad_num = ad_num + 1;
 		ad_num = ad_num + 1.0f;
 	}
-	// }
-	// ad_bodyque_head.owner = ad_prev;
 	G->ad_bodyque_head.set (&qfields::owner, Ent (ad_prev));
-	// };
 }
 
 // ad/ad_world.qc:864
@@ -1277,29 +1011,17 @@ void ad_CopyToBodyQue (Ent ad_ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_CopyToBodyQue);
-	// ad_bodyque_head.angles = ad_ent.angles;
 	G->ad_bodyque_head.set (&qfields::angles, E (ad_ent)->angles);
-	// ad_bodyque_head.model = ad_ent.model;
 	G->ad_bodyque_head.set (&qfields::model, E (ad_ent)->model);
-	// ad_bodyque_head.modelindex = ad_ent.modelindex;
 	G->ad_bodyque_head.set (&qfields::modelindex, E (ad_ent)->modelindex);
-	// ad_bodyque_head.frame = ad_ent.frame;
 	G->ad_bodyque_head.set (&qfields::frame, E (ad_ent)->frame);
-	// ad_bodyque_head.colormap = ad_ent.colormap;
 	G->ad_bodyque_head.set (&qfields::colormap, E (ad_ent)->colormap);
-	// ad_bodyque_head.movetype = ad_ent.movetype;
 	G->ad_bodyque_head.set (&qfields::movetype, E (ad_ent)->movetype);
-	// ad_bodyque_head.velocity = ad_ent.velocity;
 	G->ad_bodyque_head.set (&qfields::velocity, E (ad_ent)->velocity);
-	// ad_bodyque_head.flags = 0;
 	G->ad_bodyque_head.set (&qfields::flags, 0.0f);
-	// setorigin (ad_bodyque_head, ad_ent.origin);
 	bi::setorigin (G->ad_bodyque_head, E (ad_ent)->origin);
-	// setsize (ad_bodyque_head, ad_ent.mins, ad_ent.maxs);
 	bi::setsize (G->ad_bodyque_head, E (ad_ent)->mins, E (ad_ent)->maxs);
-	// ad_bodyque_head = ad_bodyque_head.owner;
 	G->ad_bodyque_head = E (G->ad_bodyque_head)->owner;
-	// };
 }
 
 // ad/ad_world.qc:892
@@ -1307,7 +1029,6 @@ void ad_item_weapon (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_item_weapon);
-	// void() ad_item_weapon = { remove(self); };
 	bi::remove (self);
 }
 
@@ -1316,7 +1037,6 @@ void ad_misc_noisemaker (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_misc_noisemaker);
-	// void() ad_misc_noisemaker = { remove(self); };
 	bi::remove (self);
 }
 
@@ -1325,7 +1045,6 @@ void ad_noclass (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_noclass);
-	// void() ad_noclass = { remove(self); };
 	bi::remove (self);
 }
 
@@ -1334,7 +1053,6 @@ void ad_test_fodder (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_test_fodder);
-	// void() ad_test_fodder = { remove(self); };
 	bi::remove (self);
 }
 
@@ -1343,7 +1061,6 @@ void ad_test_goaway (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_test_goaway);
-	// void() ad_test_goaway = { remove(self); };
 	bi::remove (self);
 }
 
@@ -1352,7 +1069,6 @@ void ad_test_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_test_spawn);
-	// void() ad_test_spawn = { remove(self); };
 	bi::remove (self);
 }
 
@@ -1361,7 +1077,6 @@ void ad_test_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_test_teleport);
-	// void() ad_test_teleport = { remove(self); };
 	bi::remove (self);
 }
 
@@ -1370,7 +1085,6 @@ void ad_testplayerstart (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_testplayerstart);
-	// void() ad_testplayerstart = { remove(self); };
 	bi::remove (self);
 }
 
@@ -1379,7 +1093,6 @@ void ad_viewthing (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_viewthing);
-	// void() ad_viewthing = { remove(self); };
 	bi::remove (self);
 }
 
@@ -1389,39 +1102,27 @@ void ad_trigger_onlyregistered_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_onlyregistered_touch);
 	const Ent self = game::self ();
-	// if ( !(other.flags & ad_FL_CLIENT) ) return;
 	if (!QI ((float)((int)E (G->other)->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
 	}
-	// if (self.ad_attack_finished > time) return;
 	if (self->ad_attack_finished > G->time)
 	{
 		return;
 	}
-	// self.ad_attack_finished = time + 2;
 	self.set (&qfields::ad_attack_finished, G->time + 2.0f);
-	// if (cvar("registered")) {
 	if (bi::cvar (qstr::registered) != 0.0f)
 	{
-		// self.message = "";
 		self.set (&qfields::message, qstr::empty);
-		// ad_SUB_UseTargets ();
 		qc::ad_SUB_UseTargets ();
-		// remove (self);
 		bi::remove (G->self);
-		// };
 		return;
 	}
-	// if (self.message != "") {
 	if (QI (QCPP_SNE (self->message, qstr::empty)))
 	{
-		// ad_centerprint (other, self.message);
 		qc::ad_centerprint (G->other, self->message);
-		// sound (other, ad_CHAN_BODY, ad_SOUND_TALK, 1, ad_ATTN_NORM);
 		qc::sound (G->other, qk::CHAN_BODY, Str (G->ad_SOUND_TALK), 1.0f, qk::ATTN_NORM);
 	}
-	// };
 }
 
 // ad/ad_world.qc:929
@@ -1429,11 +1130,8 @@ void ad_trigger_onlyregistered (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_onlyregistered);
-	// ad_InitTrigger ();
 	qc::ad_InitTrigger (self);
-	// self.touch = ad_trigger_onlyregistered_touch;
 	self.set (&qfields::touch, game::Fn (fnum::ad_trigger_onlyregistered_touch));
-	// };
 }
 
 // ad/ad_world.qc:938
@@ -1441,29 +1139,17 @@ void ad_dpcompiler_errors ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dpcompiler_errors);
-	// ad_worldstatus = "";
 	G->ad_worldstatus = qstr::empty;
-	// ad_gettaginfo_parent = 0;
 	G->ad_gettaginfo_parent = 0.0f;
-	// ad_gettaginfo_name = "";
 	G->ad_gettaginfo_name = qstr::empty;
-	// ad_gettaginfo_offset = '0 0 0';
 	G->ad_gettaginfo_offset = glm::vec3 (0.0f, 0.0f, 0.0f);
-	// ad_gettaginfo_forward = '0 0 0';
 	G->ad_gettaginfo_forward = glm::vec3 (0.0f, 0.0f, 0.0f);
-	// ad_gettaginfo_right = '0 0 0';
 	G->ad_gettaginfo_right = glm::vec3 (0.0f, 0.0f, 0.0f);
-	// ad_gettaginfo_up = '0 0 0';
 	G->ad_gettaginfo_up = glm::vec3 (0.0f, 0.0f, 0.0f);
-	// ad_trace_dpstartcontents = 0;
 	G->ad_trace_dpstartcontents = 0.0f;
-	// ad_trace_dphitcontents = 0;
 	G->ad_trace_dphitcontents = 0.0f;
-	// ad_trace_dphitq3surfaceflags = 0;
 	G->ad_trace_dphitq3surfaceflags = 0.0f;
-	// ad_trace_dphittexturename = "";
 	G->ad_trace_dphittexturename = qstr::empty;
-	// };
 }
 } // namespace qc
 

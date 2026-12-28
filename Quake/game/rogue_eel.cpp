@@ -113,43 +113,29 @@ void eel_pitch_change ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_pitch_change);
-	// if(pointcontents(self.origin) != CONTENT_WATER)
 	if (bi::pointcontents (E (G->self)->origin) != qk::CONTENT_WATER)
 	{
-		// droptofloor();
 		bi::droptofloor ();
-		// T_Damage(self, world, world, 6);
 		qc::T_Damage (G->self, G->world, G->world, 6.0f);
-		// return;
 		return;
 	}
-	// if(time < self.delay)
 	if (G->time < E (G->self)->delay)
 	{
-		// return;
 		return;
 	}
-	// if(self.weapon > 10)
 	if (E (G->self)->weapon > 10.0f)
 	{
-		// self.weapon = -10;
 		game::self ().set (&qfields::weapon, -10.0f);
 	}
-	// if(self.weapon < 0)
 	if (E (G->self)->weapon < 0.0f)
 	{
-		// self.angles_x = self.angles_x - 1.5;
 		QSETF (G->self, fld::angles_x, 381144, E (G->self)->angles.x - 1.5f);
-		// else if(self.weapon > 0)
 	}
 	else if (E (G->self)->weapon > 0.0f)
 	{
-		// self.angles_x = self.angles_x + 1.5;
 		QSETF (G->self, fld::angles_x, 381152, E (G->self)->angles.x + 1.5f);
 	}
-	// self.weapon = self.weapon + 1;
 	game::self ().set (&qfields::weapon, E (G->self)->weapon + 1.0f);
-	// };
 }
 
 // rogue_eel.qc:46
@@ -157,17 +143,12 @@ static void eel_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() eel_walk1  =[ $eelswim1, eel_walk2 ]
-	// if(random() < 0.2)
 	if (qbi::random () < 0.200000003f)
 	{
-		// sound(self, CHAN_VOICE, "eel/eactive1.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::eel_eactive1_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// ai_walk(6);
 	qc::ai_walk (6.0f);
-	// eel_pitch_change();
 	qc::eel_pitch_change ();
-	// };
 }
 
 // rogue_eel.qc:59
@@ -175,17 +156,12 @@ static void eel_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void() eel_run1  =[      $eelswim1, eel_run2 ]
-	// if(random() < 0.4)
 	if (qbi::random () < 0.400000006f)
 	{
-		// sound(self, CHAN_VOICE, "eel/eactive1.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::eel_eactive1_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// ai_run(10);
 	qc::ai_run (10.0f);
-	// eel_pitch_change();
 	qc::eel_pitch_change ();
-	// };
 }
 
 // rogue_eel.qc:73
@@ -193,33 +169,24 @@ void eel_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_melee);
-	// attackOK = 1;
 	float attackOK = 1.0f;
-	// traceline (self.origin, self.enemy.origin, FALSE, self);
 	bi::traceline (E (G->self)->origin, E (E (G->self)->enemy)->origin, 0.0f, G->self);
-	// if(trace_ent != self.enemy)
 	if (G->trace_ent != E (G->self)->enemy)
 	{
-		// attackOK = FALSE;       // don't have a clear shot
+		// don't have a clear shot
 		attackOK = 0.0f;
 	}
-	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{
-		// attackOK = FALSE;           // sight line crossed contents
+		// sight line crossed contents
 		attackOK = 0.0f;
 	}
-	// if(attackOK)
 	if (attackOK != 0.0f)
 	{
-		// T_EELZap (self, self, 45);
 		qc::T_EELZap (G->self, G->self, 45.0f);
 	}
-	// self.skin=0;
 	game::self ().set (&qfields::skin, 0.0f);
-	// self.effects=0;
 	game::self ().set (&qfields::effects, 0.0f);
-	// };
 }
 
 // rogue_eel.qc:105
@@ -227,17 +194,11 @@ static void eel_attack8_act (Ent)
 {
 	QCPP_VM ();
 	// void() eel_attack8 =[ $eelswim2, eel_attack9 ]
-	// self.effects = EF_DIMLIGHT;
 	game::self ().set (&qfields::effects, qk::EF_DIMLIGHT);
-	// self.skin=1;
 	game::self ().set (&qfields::skin, 1.0f);
-	// ai_charge(8);
 	qc::ai_charge (game::self (), 8.0f);
-	// eel_pitch_change();
 	qc::eel_pitch_change ();
-	// sound(self, CHAN_WEAPON, "eel/eatt1.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::eel_eatt1_wav, 1.0f, qk::ATTN_NORM);
-	// };
 }
 
 // rogue_eel.qc:117
@@ -245,7 +206,6 @@ static void eel_attack11_act (Ent)
 {
 	QCPP_VM ();
 	// void() eel_attack11=[ $eelswim5, eel_attack12 ]
-	// { self.effects = EF_BRIGHTLIGHT; self.skin=4;ai_charge(8);eel_pitch_change();};
 	game::self ().set (&qfields::effects, qk::EF_BRIGHTLIGHT);
 	game::self ().set (&qfields::skin, 4.0f);
 	qc::ai_charge (game::self (), 8.0f);
@@ -257,13 +217,9 @@ static void eel_death1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() eel_death1 =[    $eeldth1,    eel_death2    ]
-	// self.skin = 0;
 	self.set (&qfields::skin, 0.0f);
-	// self.effects = 0;
 	self.set (&qfields::effects, 0.0f);
-	// sound(self, CHAN_VOICE, "eel/edie3r.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::eel_edie3r_wav, 1.0f, qk::ATTN_NORM);
-	// };
 }
 
 // rogue_eel.qc:145
@@ -271,31 +227,19 @@ void eel_death (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_death);
-	// self.flags = self.flags + FL_SWIM;
 	self.set (&qfields::flags, self->flags + qk::FL_SWIM);
-	// setsize(self, '0 0 0', '0 0 0');
 	bi::setsize (self, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// if(self.health < -12)
 	if (self->health < -12.0f)
 	{
-		// self.skin = 0;
 		self.set (&qfields::skin, 0.0f);
-		// self.effects = 0;
 		self.set (&qfields::effects, 0.0f);
-		// ThrowHead ("progs/eelgib.mdl", self.health);
 		qc::ThrowHead (self, qstr::progs_eelgib_mdl, self->health);
-		// ThrowGib("progs/gib1.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-		// ThrowGib("progs/gib1.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-		// ThrowGib("progs/gib1.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-		// return;
 		return;
 	}
-	// eel_death1();
 	game::playFrame (game::Fn (fnum::eel_death1), self);
-	// };
 }
 
 // rogue_eel.qc:167
@@ -303,9 +247,7 @@ void eel_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::eel_pain);
-	// eel_pain1();
 	game::playFrame (game::Fn (fnum::eel_pain1), self);
-	// }
 }
 
 // rogue_eel.qc:171
@@ -313,19 +255,13 @@ static void eel_pain1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() eel_pain1  =[    $eeldth1, eel_pain2 ]
-	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
-	// sound(self, CHAN_VOICE, "eel/epain3.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::eel_epain3_wav, 1.0f, qk::ATTN_NORM);
-	// self.skin=0;
 	self.set (&qfields::skin, 0.0f);
-	// };
 }
 
 /*QUAKED monster_eel (1 0 0) (-16 -16 -24) (16 16 32) Ambush
@@ -348,61 +284,34 @@ void monster_eel (Ent self)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model("progs/eel2.mdl");
 	bi::precache_model (qstr::progs_eel2_mdl);
-	// precache_model("progs/eelgib.mdl");
 	bi::precache_model (qstr::progs_eelgib_mdl);
-	// precache_model("progs/gib1.mdl");
 	bi::precache_model (qstr::progs_gib1_mdl);
-	// precache_sound("eel/edie3r.wav");
 	bi::precache_sound (qstr::eel_edie3r_wav);
-	// precache_sound("eel/epain3.wav");
 	bi::precache_sound (qstr::eel_epain3_wav);
-	// precache_sound("eel/eactive1.wav");
 	bi::precache_sound (qstr::eel_eactive1_wav);
-	// precache_sound("eel/eatt1.wav");
 	bi::precache_sound (qstr::eel_eatt1_wav);
-	// precache_sound("eel/eelc5.wav");
 	bi::precache_sound (qstr::eel_eelc5_wav);
-	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/eel2.mdl");
 	bi::setmodel (self, qstr::progs_eel2_mdl);
-	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
-	// self.health = 60;
 	self.set (&qfields::health, 60.0f);
-	// self.th_stand = eel_stand1;
 	self.set (&qfields::th_stand, game::Fn (fnum::eel_stand1));
-	// self.th_walk = eel_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::eel_walk1));
-	// self.th_run = eel_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::eel_run1));
-	// self.th_die = eel_death;
 	self.set (&qfields::th_die, game::Fn (fnum::eel_death));
-	// self.th_pain = eel_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::eel_pain));
-	// self.th_melee = eel_attack1;
 	self.set (&qfields::th_melee, game::Fn (fnum::eel_attack1));
-	// self.delay = time + random() * 6;
 	self.set (&qfields::delay, G->time + (qbi::random () * 6.0f));
-	// self.weapon = 0;
 	self.set (&qfields::weapon, 0.0f);
-	// swimmonster_start();
 	qc::swimmonster_start (self);
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

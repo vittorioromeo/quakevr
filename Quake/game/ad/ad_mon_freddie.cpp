@@ -207,65 +207,46 @@ void ad_fred_fireweapon (Ent self, glm::vec3 ad_weapofs)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fred_fireweapon);
 	glm::vec3 ad_dir;
-	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
-	// self.effects = self.effects | ad_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// self.ad_attack_speed = ad_SPEED_FREDDIEPROJ + (ad_skill * ad_SPEED_FREDDIESKILL);
 	const bool laser = ((int)self->spawnflags & 2) != 0;
 	const float baseSpeed = qk::ad_SPEED_FREDDIEPROJ + (G->ad_skill * qk::ad_SPEED_FREDDIESKILL);
 	self.set (&qfields::ad_attack_speed, baseSpeed * (laser ? 1.0f : projectile::nailScale));
-	// makevectors (self.angles);
 	bi::makevectors (self->angles);
-	// ad_org = self.origin + ad_attack_vector(ad_weapofs);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_weapofs);
-	// if (self.ad_attack_timer && ad_skill > ad_SKILL_NORMAL) {
 	if (self->ad_attack_timer && (G->ad_skill > qk::ad_SKILL_NORMAL))
 	{
-		// if (self.cnt == 1)
 		if (self->cnt == 1.0f)
 		{
-			// self.ad_attack_track = ad_SUB_Tracking(self.enemy.origin, ad_weapofs, self.enemy, self.ad_attack_speed);
 			self.set (&qfields::ad_attack_track,
 			          qc::ad_SUB_Tracking (self, E (self->enemy)->origin, ad_weapofs, self->enemy, self->ad_attack_speed));
-			// else self.ad_attack_track = ad_SUB_Tracking(self.ad_attack_track, ad_weapofs, self.enemy, self.ad_attack_speed);
 		}
 		else
 		{
 			self.set (&qfields::ad_attack_track,
 			          qc::ad_SUB_Tracking (self, self->ad_attack_track, ad_weapofs, self->enemy, self->ad_attack_speed));
-			// ad_dir = normalize(self.ad_attack_track - ad_org);
 		}
 		ad_dir = qbi::normalize (self->ad_attack_track - ad_org);
-		// else {
-		// ad_vec = v_right*(ad_crandom()*(20+random()*50));
 	}
 	else
 	{
 		float t0 = qc::ad_crandom ();
 		glm::vec3 ad_vec = G->v_right * (t0 * (20.0f + (qbi::random () * 50.0f)));
-		// ad_dir = normalize((self.enemy.origin + ad_vec) - ad_org);
 		ad_dir = qbi::normalize ((E (self->enemy)->origin + ad_vec) - ad_org);
 		// if (self.spawnflags & ad_MON_FREDDIE_LASER) {
 	}
 	if (laser)
 	{
-		// sound (self, ad_CHAN_WEAPON, ad_SOUND_LASER_FIRE, 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
-		// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_LASER, self.ad_attack_speed);
 		qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_LASER, self->ad_attack_speed);
-		// };
 		return;
 	}
-	// sound (self, ad_CHAN_WEAPON, "weapons/rocket1i.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::weapons_rocket1i_wav, 1.0f, qk::ATTN_NORM);
-	// ad_launch_projectile(ad_org, ad_dir, ad_CT_PROJ_MONNG, self.ad_attack_speed);
 	qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_MONNG, self->ad_attack_speed);
-	// };
 }
 
 // ad/ad_mon_freddie.qc:128
@@ -274,9 +255,7 @@ static void ad_fred_sfire1_act (Ent self)
 	QCPP_VM ();
 	// void() ad_fred_sfire1 = [ $sfire1, ad_fred_sfire2 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	// self.ad_pain_finished = time + 0.5 + (ad_skill*0.5);
 	self.set (&qfields::ad_pain_finished, (G->time + 0.5f) + (G->ad_skill * 0.5f));
-	// sound (self, ad_CHAN_WEAPON, "freddie/stfire.wav", 1, ad_ATTN_NORM);};
 	qc::sound (self, qk::CHAN_WEAPON, qstr::freddie_stfire_wav, 1.0f, qk::ATTN_NORM);
 }
 
@@ -286,11 +265,8 @@ static void ad_fred_sfire8_act (Ent self)
 	QCPP_VM ();
 	// void() ad_fred_sfire8 = [ $sfire8, ad_fred_sfire9 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
-	// self.ad_attack_chance = 4 + ad_skill*2;
 	self.set (&qfields::ad_attack_chance, 4.0f + (G->ad_skill * 2.0f));
-	// };
 }
 
 // ad/ad_mon_freddie.qc:146
@@ -298,42 +274,32 @@ void ad_fred_standfire (Ent self, glm::vec3 ad_weapofs)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fred_standfire);
-	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
-	// ad_ai_face();
 	qc::ad_ai_face (self);
-	// if (!self.enemy || self.enemy.health < 1) self.cnt = 10;
 	if (QCPP_ENOT (self->enemy) || (E (self->enemy)->health < 1.0f))
 	{
 		self.set (&qfields::cnt, 10.0f);
-		// else if (ad_visxray(self.enemy, ad_weapofs, '0 0 0', ad_FALSE))
 	}
 	else
 	{
 		if (qc::ad_visxray (self, self->enemy, ad_weapofs, glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f) != 0.0f)
 		{
-			// self.cnt = self.cnt + 1;
 			self.set (&qfields::cnt, self->cnt + 1.0f);
-			// else self.cnt = 0;
 		}
 		else
 		{
 			self.set (&qfields::cnt, 0.0f);
-			// if (self.cnt > self.ad_attack_chance) self.think = self.ad_th_charge;
 		}
 	}
 	if (self->cnt > self->ad_attack_chance)
 	{
 		self.set (&qfields::think, self->ad_th_charge);
-		// };
 		return;
 	}
-	// else ad_fred_fireweapon(ad_weapofs);
 	qc::ad_fred_fireweapon (self, ad_weapofs);
-	// };
 }
 
 // ad/ad_mon_freddie.qc:175
@@ -342,7 +308,6 @@ static void ad_fred_sfire15_act (Ent self)
 	QCPP_VM ();
 	// void() ad_fred_sfire15 = [ $sfire15, ad_fred_sfire16 ] {ad_fred_standfire('42 -14 23');
 	qc::ad_fred_standfire (self, glm::vec3 (42.0f, -14.0f, 23.0f));
-	// if (self.health > 0 && ad_skill == ad_SKILL_EASY) self.think = self.ad_th_charge;};
 	if ((self->health > 0.0f) && (G->ad_skill == qk::ad_SKILL_EASY))
 	{
 		self.set (&qfields::think, self->ad_th_charge);
@@ -355,7 +320,6 @@ static void ad_fred_sfire19_act (Ent self)
 	QCPP_VM ();
 	// void() ad_fred_sfire19 = [ $sfire19, ad_fred_sfire20 ] {ad_fred_standfire('36 -17 26');
 	qc::ad_fred_standfire (self, glm::vec3 (36.0f, -17.0f, 26.0f));
-	// if (self.health > 0 && ad_skill == ad_SKILL_NORMAL) self.think = self.ad_th_charge;};
 	if ((self->health > 0.0f) && (G->ad_skill == qk::ad_SKILL_NORMAL))
 	{
 		self.set (&qfields::think, self->ad_th_charge);
@@ -367,12 +331,10 @@ void ad_fred_runframe ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fred_runframe);
-	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
-	// if (!self.enemy || self.enemy.health < 1) self.ad_attack_timer = ad_FALSE;
 	if (QCPP_ENOT (E (G->self)->enemy) || (E (E (G->self)->enemy)->health < 1.0f))
 	{
 		game::self ().set (&qfields::ad_attack_timer, 0.0f);
@@ -386,144 +348,113 @@ void ad_fred_runframe ()
 	else
 	{
 		game::self ().set (&qfields::frame, E (G->self)->ad_walkframe);
-		// if (self.ad_walkframe == 0) ad_monster_idle_sound();
 	}
 	switch (qcpp_case (E (G->self)->ad_walkframe))
 	{
 		case 0:
 			qc::ad_monster_idle_sound (game::self ());
-			// else if (self.ad_walkframe == 1) ad_monster_footstep(ad_FALSE);
 			break;
 		case 1:
 			qc::ad_monster_footstep (game::self (), 0.0f);
-			// else if (self.ad_walkframe == 10) ad_monster_footstep(ad_FALSE);
 			break;
 		case 10:
 			qc::ad_monster_footstep (game::self (), 0.0f);
 			break;
 	}
-	// if (self.ad_walkframe == 0) {self.distance = 24;self.ad_attack_offset = '50 -20 32';}
 	switch (qcpp_case (E (G->self)->ad_walkframe))
 	{
 		case 0:
 			game::self ().set (&qfields::distance, 24.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (50.0f, -20.0f, 32.0f));
-			// else if (self.ad_walkframe == 1) {self.distance = 19;self.ad_attack_offset = '43 -18 33';}
 			break;
 		case 1:
 			game::self ().set (&qfields::distance, 19.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (43.0f, -18.0f, 33.0f));
-			// else if (self.ad_walkframe == 2) {self.distance = 1;self.ad_attack_offset = '53 -20 27';}
 			break;
 		case 2:
 			game::self ().set (&qfields::distance, 1.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (53.0f, -20.0f, 27.0f));
-			// else if (self.ad_walkframe == 3) {self.distance = 2;self.ad_attack_offset = '47 -19 31';}
 			break;
 		case 3:
 			game::self ().set (&qfields::distance, 2.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (47.0f, -19.0f, 31.0f));
-			// else if (self.ad_walkframe == 4) {self.distance = 5;self.ad_attack_offset = '54 -17 29';}
 			break;
 		case 4:
 			game::self ().set (&qfields::distance, 5.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (54.0f, -17.0f, 29.0f));
-			// else if (self.ad_walkframe == 5) {self.distance = 10;self.ad_attack_offset = '47 -17 35';}
 			break;
 		case 5:
 			game::self ().set (&qfields::distance, 10.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (47.0f, -17.0f, 35.0f));
-			// else if (self.ad_walkframe == 6) {self.distance = 5;self.ad_attack_offset = '53 -15 32';}
 			break;
 		case 6:
 			game::self ().set (&qfields::distance, 5.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (53.0f, -15.0f, 32.0f));
-			// else if (self.ad_walkframe == 7) {self.distance = 5;self.ad_attack_offset = '47 -15 36';}
 			break;
 		case 7:
 			game::self ().set (&qfields::distance, 5.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (47.0f, -15.0f, 36.0f));
-			// else if (self.ad_walkframe == 8) {self.distance = 24;self.ad_attack_offset = '50 -13 32';}
 			break;
 		case 8:
 			game::self ().set (&qfields::distance, 24.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (50.0f, -13.0f, 32.0f));
-			// else if (self.ad_walkframe == 9) {self.distance = 19;self.ad_attack_offset = '46 -15 33';}
 			break;
 		case 9:
 			game::self ().set (&qfields::distance, 19.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (46.0f, -15.0f, 33.0f));
-			// else if (self.ad_walkframe == 10) {self.distance = 1;self.ad_attack_offset = '51 -14 33';}
 			break;
 		case 10:
 			game::self ().set (&qfields::distance, 1.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (51.0f, -14.0f, 33.0f));
-			// else if (self.ad_walkframe == 11) {self.distance = 2;self.ad_attack_offset = '47 -14 32';}
 			break;
 		case 11:
 			game::self ().set (&qfields::distance, 2.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (47.0f, -14.0f, 32.0f));
-			// else if (self.ad_walkframe == 12) {self.distance = 5;self.ad_attack_offset = '52 -14 33';}
 			break;
 		case 12:
 			game::self ().set (&qfields::distance, 5.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (52.0f, -14.0f, 33.0f));
-			// else if (self.ad_walkframe == 13) {self.distance = 10;self.ad_attack_offset = '47 -14 36';}
 			break;
 		case 13:
 			game::self ().set (&qfields::distance, 10.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (47.0f, -14.0f, 36.0f));
-			// else if (self.ad_walkframe == 14) {self.distance = 5;self.ad_attack_offset = '49 -14 35';}
 			break;
 		case 14:
 			game::self ().set (&qfields::distance, 5.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (49.0f, -14.0f, 35.0f));
-			// else if (self.ad_walkframe == 15) {self.distance = 5;self.ad_attack_offset = '45 -15 34';}
 			break;
 		case 15:
 			game::self ().set (&qfields::distance, 5.0f);
 			game::self ().set (&qfields::ad_attack_offset, glm::vec3 (45.0f, -15.0f, 34.0f));
 			break;
 	}
-	// if (self.ad_attack_timer) {
 	if (E (G->self)->ad_attack_timer != 0.0f)
 	{
-		// ad_ai_face();
 		qc::ad_ai_face (game::self ());
-		// self.cnt = self.cnt + 1;
 		game::self ().set (&qfields::cnt, E (G->self)->cnt + 1.0f);
-		// if (self.cnt > 2) self.ad_attack_timer = ad_FALSE;
 		if (E (G->self)->cnt > 2.0f)
 		{
 			game::self ().set (&qfields::ad_attack_timer, 0.0f);
-			// else ad_fred_fireweapon(self.ad_attack_offset);
 		}
 		else
 		{
 			qc::ad_fred_fireweapon (game::self (), E (G->self)->ad_attack_offset);
-			// self.ad_walkframe = self.ad_walkframe + 1;
 		}
 	}
 	game::self ().set (&qfields::ad_walkframe, E (G->self)->ad_walkframe + 1.0f);
-	// if (self.ad_walkframe > 15) self.ad_walkframe = 0;
 	if (E (G->self)->ad_walkframe > 15.0f)
 	{
 		game::self ().set (&qfields::ad_walkframe, 0.0f);
 	}
-	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.think = ad_fred_runframe;
 	game::self ().set (&qfields::think, game::Fn (fnum::ad_fred_runframe));
-	// ad_ai_run(self.distance);
 	qc::ad_ai_run (E (G->self)->distance);
-	// };
 }
 
 // ad/ad_mon_freddie.qc:251
 void ad_fred_run ()
 {
 	const FnFrame frame (fnum::ad_fred_run);
-	// void() ad_fred_run = { self.ad_walkframe = 0; ad_fred_runframe(); };
 	game::self ().set (&qfields::ad_walkframe, 0.0f);
 	qc::ad_fred_runframe ();
 }
@@ -533,52 +464,41 @@ void ad_fred_blade (float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fred_blade);
-	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
 		return;
 	}
-	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
-	// ad_ai_damagebreakable(20);       // Damage any breakables
+	// Damage any breakables
 	qc::ad_ai_damagebreakable (20.0f);
-	// if (!VR_MeleeBlow(ad_ai_checkmelee(self.ad_meleerange, ad_MONAI_MELEEZTALL), ad_side != 0, ad_FALSE)) return; // Too far away // AD support: reach and melee arc
+	// Too far away // AD support: reach and melee arc
 	float t90 = qc::ad_ai_checkmelee (game::self (), E (G->self)->ad_meleerange, qk::ad_MONAI_MELEEZTALL);
 	if (!QI (qc::VR_MeleeBlow (game::self (), t90, float (ad_side != 0.0f), 0.0f)))
 	{
 		return;
 	}
-	// if (!ad_CanDamage (self.enemy, self)) return;
 	if (!QI (qc::ad_CanDamage (Ent (QI (E (G->self)->enemy.bits ())), G->self)))
 	{
 		return;
 	}
-	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
 		qc::ad_PoisonDeBuff (Ent (QI (E (G->self)->enemy.bits ())));
 	}
-	// sound (self, ad_CHAN_WEAPON, "freddie/mangle.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::freddie_mangle_wav, 1.0f, qk::ATTN_NORM);
-	// ad_ldmg = (random() + random() + random()) * 15;
 	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
 	float ad_ldmg = (QF (t0) + qbi::random ()) * 15.0f;
-	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
 		ad_ldmg = 1.0f;
 	}
-	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
 	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
-	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
 	qc::ad_SpawnMeatSpray (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_side);
-	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
 	qc::ad_SpawnMeatSpray (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_side);
-	// };
 }
 
 // ad/ad_mon_freddie.qc:283
@@ -587,7 +507,6 @@ static void ad_fred_bswing1_act (Ent self)
 	QCPP_VM ();
 	// void() ad_fred_bswing1 = [ $bswing1, ad_fred_bswing2 ] {ad_ai_faceforward(20);
 	qc::ad_ai_faceforward (self, 20.0f);
-	// sound (self, ad_CHAN_WEAPON, "freddie/sawstart.wav", 1, ad_ATTN_NORM);};
 	qc::sound (self, qk::CHAN_WEAPON, qstr::freddie_sawstart_wav, 1.0f, qk::ATTN_NORM);
 }
 
@@ -597,7 +516,6 @@ static void ad_fred_fswing1_act (Ent self)
 	QCPP_VM ();
 	// void() ad_fred_fswing1 = [ $fswing1, ad_fred_fswing2 ] {ad_ai_faceforward(8);
 	qc::ad_ai_faceforward (self, 8.0f);
-	// sound (self, ad_CHAN_WEAPON, "freddie/sawstart.wav", 1, ad_ATTN_NORM);};
 	qc::sound (self, qk::CHAN_WEAPON, qstr::freddie_sawstart_wav, 1.0f, qk::ATTN_NORM);
 }
 
@@ -607,7 +525,6 @@ static void ad_fred_fswing4_act (Ent self)
 	QCPP_VM ();
 	// void() ad_fred_fswing4 = [ $fswing4, ad_fred_fswing5 ] {ad_ai_faceforward(4);
 	qc::ad_ai_faceforward (self, 4.0f);
-	// self.nextthink = time + 0.08; ad_monster_footstep(ad_FALSE);};
 	self.set (&qfields::nextthink, G->time + 0.0799999982f);
 	qc::ad_monster_footstep (self, 0.0f);
 }
@@ -619,7 +536,6 @@ static void ad_fred_fswing8_act (Ent)
 	// void() ad_fred_fswing8 = [ $fswing8, ad_fred_fswing9 ] {ad_ai_faceforward(2);ad_fred_blade(-200);
 	qc::ad_ai_faceforward (game::self (), 2.0f);
 	qc::ad_fred_blade (-200.0f);
-	// self.nextthink = time + 0.05;};
 	game::self ().set (&qfields::nextthink, G->time + 0.0500000007f);
 }
 
@@ -629,7 +545,6 @@ static void ad_fred_fswing11_act (Ent self)
 	QCPP_VM ();
 	// void() ad_fred_fswing11 = [ $fswing11, ad_fred_fswinge1 ] {
 	int t1 = I (86474); // (read before written on a path: the VM's slot)
-	// if (self.enemy && self.enemy.health > 1 && self.health > 0) {
 	int t0 = self->enemy.ofs ();
 	if (t0)
 	{
@@ -637,12 +552,10 @@ static void ad_fred_fswing11_act (Ent self)
 	}
 	if (QF (t0) && QF (t1) && (self->health > 0.0f))
 	{
-		// if (ad_ai_checkmelee(self.ad_meleerange, ad_MONAI_MELEEZTALL)) self.think = ad_fred_bswing1;
 		if (qc::ad_ai_checkmelee (self, self->ad_meleerange, qk::ad_MONAI_MELEEZTALL) != 0.0f)
 		{
 			self.set (&qfields::think, game::Fn (fnum::ad_fred_bswing1));
 		}
-		// };
 	}
 }
 
@@ -651,42 +564,29 @@ void ad_fred_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fred_pain);
-	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
-	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
-		// if (random() < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (qbi::random () < 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
-			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 		}
 		else
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
-			// if (self.ad_pain_check == 1) {
 		}
 		if (self->ad_pain_check == 1.0f)
 		{
-			// self.ad_pain_finished = time + 2 + random()*2;
 			self.set (&qfields::ad_pain_finished, (G->time + 2.0f) + (qbi::random () * 2.0f));
-			// ad_fred_painb1();
 			game::playFrame (game::Fn (fnum::ad_fred_painb1));
-			// };
 			return;
 		}
-		// else if (self.ad_pain_check == 2) {
 		if (self->ad_pain_check == 2.0f)
 		{
-			// self.ad_pain_finished = time + 3 + random()*2;
 			self.set (&qfields::ad_pain_finished, (G->time + 3.0f) + (qbi::random () * 2.0f));
-			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
-			// ad_fred_pain1();
 			game::playFrame (game::Fn (fnum::ad_fred_pain1));
 		}
-		// };
 	}
 }
 
@@ -695,45 +595,25 @@ void ad_fred_explode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fred_explode);
-	// ad_entity_hide (self);
 	qc::ad_entity_hide (G->self);
-	// self.max_health = ad_MON_GIBFOUNTAIN;
 	game::self ().set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);
-	// self.health = -100;
 	game::self ().set (&qfields::health, -100.0f);
-	// WriteByte (ad_MSG_BROADCAST, ad_SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte (ad_MSG_BROADCAST, ad_TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
-	// WriteCoord (ad_MSG_BROADCAST, self.origin_x);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
-	// WriteCoord (ad_MSG_BROADCAST, self.origin_y);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
-	// WriteCoord (ad_MSG_BROADCAST, self.origin_z);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
-	// ad_T_RadiusDamage (self, self, self.ad_death_dmg, world, ad_DAMAGEALL);
 	qc::ad_T_RadiusDamage (G->self, G->self, E (G->self)->ad_death_dmg, G->world, qk::ad_DAMAGEALL);
-	// ad_SpawnExplosion(ad_EXPLODE_BIG, self.origin, self.ad_death_sound2);
 	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BIG, E (G->self)->origin, Str (QI (E (G->self)->ad_death_sound2.bits ())));
-	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 200.0f, 250.0f, 100.0f);
-	// ad_SpawnProjectileSmoke(self.origin, 200, 250, 100);
 	qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 200.0f, 250.0f, 100.0f);
-	// ad_ThrowGib(4, 2 + rint(random()*4));
 	qc::ad_ThrowGib (game::self (), 4.0f, 2.0f + qbi::rint (qbi::random () * 4.0f));
-	// ad_ThrowGib(5, 2 + rint(random()*4));
 	qc::ad_ThrowGib (game::self (), 5.0f, 2.0f + qbi::rint (qbi::random () * 4.0f));
-	// ad_ThrowGib(25, 1);
 	qc::ad_ThrowGib (game::self (), 25.0f, 1.0f);
-	// self.ad_gibtype = ad_GIBTYPE_METAL;
 	game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_METAL);
-	// ad_ThrowGib(11, 1 + rint(random()*2));
 	qc::ad_ThrowGib (game::self (), 11.0f, 1.0f + qbi::rint (qbi::random () * 2.0f));
-	// ad_ThrowGib(12, 2 + rint(random()*2));
 	qc::ad_ThrowGib (game::self (), 12.0f, 2.0f + qbi::rint (qbi::random () * 2.0f));
-	// ad_ThrowGib(13, 2 + rint(random()*2));
 	qc::ad_ThrowGib (game::self (), 13.0f, 2.0f + qbi::rint (qbi::random () * 2.0f));
-	// };
 }
 
 // ad/ad_mon_freddie.qc:459
@@ -741,17 +621,12 @@ void ad_fred_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_fred_die);
-	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
-	// if (!self.ad_gibbed) {
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
-		// ad_fred_death1 ();
 		game::playFrame (game::Fn (fnum::ad_fred_death1));
 	}
-	// };
 }
 
 // ad/ad_mon_freddie.qc:474
@@ -760,172 +635,122 @@ void ad_monster_freddie ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_freddie);
 	const Ent self = game::self ();
-	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
-	// self.mdl = "progs/mon_freddie.mdl";   // was edie.mdl
+	// was edie.mdl
 	self.set (&qfields::mdl, qstr::progs_mon_freddie_mdl);
-	// self.ad_headmdl = "progs/h_ogre.mdl";   // ID ogre
+	// ID ogre
 	self.set (&qfields::ad_headmdl, qstr::progs_h_ogre_mdl);
-	// self.ad_gib1mdl = "progs/gib_freddiejunk.mdl"; // wreckage.mdl
+	// wreckage.mdl
 	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_freddiejunk_mdl);
-	// self.ad_gib2mdl = "progs/gib_metal1.mdl";  // Breakable metal
+	// Breakable metal
 	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_metal1_mdl);
-	// self.ad_gib3mdl = "progs/gib_metal3.mdl";  // Breakable metal
+	// Breakable metal
 	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_metal3_mdl);
-	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
-	// precache_model (self.ad_headmdl);  // ID Ogre head
+	// ID Ogre head
 	bi::precache_model (self->ad_headmdl);
-	// precache_model (self.ad_gib1mdl);  // Multiple chunks of junk
+	// Multiple chunks of junk
 	bi::precache_model (self->ad_gib1mdl);
-	// self.ad_gib1frame = 3;     // 4 frames choose from
+	// 4 frames choose from
 	self.set (&qfields::ad_gib1frame, 3.0f);
-	// precache_model (self.ad_gib2mdl);  // Generic metal1_2
+	// Generic metal1_2
 	bi::precache_model (self->ad_gib2mdl);
-	// precache_model (self.ad_gib3mdl);  // Generic metal1_2
+	// Generic metal1_2
 	bi::precache_model (self->ad_gib3mdl);
-	// self.ad_idle_sound = "freddie/idle1.wav";
 	self.set (&qfields::ad_idle_sound, qstr::freddie_idle1_wav);
-	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
-	// precache_sound("freddie/sawstart.wav");
 	bi::precache_sound (qstr::freddie_sawstart_wav);
-	// precache_sound("freddie/mangle.wav");
 	bi::precache_sound (qstr::freddie_mangle_wav);
-	// precache_model (ad_MODEL_PROJ_NGRED);
 	bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
-	// precache_sound("freddie/stfire.wav");
 	bi::precache_sound (qstr::freddie_stfire_wav);
-	// if (self.spawnflags & ad_MON_FREDDIE_LASER) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_FREDDIE_LASER) != 0.0f)
 	{
-		// precache_model (ad_MODEL_PROJ_LASER);
 		bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
-		// precache_sound (ad_SOUND_LASER_FIRE);
 		bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
-		// precache_sound (ad_SOUND_LASER_HIT);
 		bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
 	}
-	// self.ad_death_sound = "freddie/death.wav";
 	self.set (&qfields::ad_death_sound, qstr::freddie_death_wav);
-	// self.ad_death_sound2 = "freddie/explode_major.wav";
 	self.set (&qfields::ad_death_sound2, qstr::freddie_explode_major_wav);
-	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (self->ad_death_sound);
-	// precache_sound (self.ad_death_sound2);
 	bi::precache_sound (self->ad_death_sound2);
-	// self.ad_pain_sound = "freddie/pain.wav";
 	self.set (&qfields::ad_pain_sound, qstr::freddie_pain_wav);
-	// self.ad_pain_sound2 = "freddie/painshrt.wav";
 	self.set (&qfields::ad_pain_sound2, qstr::freddie_painshrt_wav);
-	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
-	// precache_sound (self.ad_pain_sound2);
 	bi::precache_sound (self->ad_pain_sound2);
-	// self.ad_sight_sound = "freddie/sight.wav";
 	self.set (&qfields::ad_sight_sound, qstr::freddie_sight_wav);
-	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
-	// self.solid = ad_SOLID_NOT;    // No interaction with world
+	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
+	// Static item, no movement
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_GIANT;
 	if (self->ad_bboxtype < 1.0f)
 	{
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_GIANT);
 	}
-	// if (self.health < 1) self.health = 500;
 	if (self->health < 1.0f)
 	{
 		self.set (&qfields::health, 500.0f);
 	}
-	// self.ad_gibhealth = -80;    // Hard to gib
+	// Hard to gib
 	self.set (&qfields::ad_gibhealth, -80.0f);
-	// self.ad_gibbed = ad_FALSE;
 	self.set (&qfields::ad_gibbed, 0.0f);
-	// self.ad_pain_flinch = 200;    // takes alot to pain
+	// takes alot to pain
 	self.set (&qfields::ad_pain_flinch, 200.0f);
-	// self.ad_pain_longanim = ad_FALSE;   // cannot be chopped with shadow axe
+	// cannot be chopped with shadow axe
 	self.set (&qfields::ad_pain_longanim, 0.0f);
-	// if (!self.ad_infightextra) self.ad_infightextra = 2; // 2x infighting dmg
+	// 2x infighting dmg
 	if (!QI (self->ad_infightextra))
 	{
 		self.set (&qfields::ad_infightextra, 2.0f);
 	}
-	// self.ad_meleerange = ad_MONAI_MELEEFREDDIE; // Blade range
+	// Blade range
 	self.set (&qfields::ad_meleerange, qk::ad_MONAI_MELEEFREDDIE);
-	// if (self.ad_death_dmg < 1) self.ad_death_dmg = ad_DAMAGE_FREDDIE;
 	if (self->ad_death_dmg < 1.0f)
 	{
 		self.set (&qfields::ad_death_dmg, qk::ad_DAMAGE_FREDDIE);
 	}
-	// self.ad_pain_timeout = 2;    // High pain threshold
+	// High pain threshold
 	self.set (&qfields::ad_pain_timeout, 2.0f);
-	// self.ad_blockudeath = ad_TRUE;   // no humanoid death sound
+	// no humanoid death sound
 	self.set (&qfields::ad_blockudeath, 1.0f);
-	// self.ad_attack_offset = '0 0 0';  // Run + Gun vector
+	// Run + Gun vector
 	self.set (&qfields::ad_attack_offset, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.ad_poisonous = ad_FALSE;    // Robots are not poisonous
+	// Robots are not poisonous
 	self.set (&qfields::ad_poisonous, 0.0f);
-	// self.ad_deathstring = " was exterminated by Freddie\n";
 	self.set (&qfields::ad_deathstring, qstr::was_exterminated_by_freddie_nl);
-	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
-	// self.ad_resist_rockets = self.ad_resist_cells = 0;
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
-	// self.ad_stepc1 = "freddie/step.wav";
 	self.set (&qfields::ad_stepc1, qstr::freddie_step_wav);
-	// self.ad_stepc2 = "freddie/step2.wav";
 	self.set (&qfields::ad_stepc2, qstr::freddie_step2_wav);
-	// self.ad_stepc3 = "freddie/step.wav";
 	self.set (&qfields::ad_stepc3, qstr::freddie_step_wav);
-	// self.ad_stepc4 = "freddie/step2.wav";
 	self.set (&qfields::ad_stepc4, qstr::freddie_step2_wav);
-	// self.ad_stepc5 = "freddie/step3.wav";
 	self.set (&qfields::ad_stepc5, qstr::freddie_step3_wav);
-	// precache_sound (self.ad_stepc1);
 	bi::precache_sound (self->ad_stepc1);
-	// precache_sound (self.ad_stepc2);
 	bi::precache_sound (self->ad_stepc2);
-	// precache_sound (self.ad_stepc5);
 	bi::precache_sound (self->ad_stepc5);
-	// self.ad_steptype = ad_FS_TYPECUSTOM;
 	self.set (&qfields::ad_steptype, qk::ad_FS_TYPECUSTOM);
-	// self.ad_th_checkattack = ad_FreddieCheckAttack;
 	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_FreddieCheckAttack));
-	// self.ad_th_stand = ad_fred_stand1;
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_fred_stand1));
-	// self.ad_th_walk = ad_fred_walk1;
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_fred_walk1));
-	// self.ad_th_run = ad_fred_run;
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_fred_run));
-	// self.ad_th_melee = ad_fred_fswing1;  // Blade arm
+	// Blade arm
 	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_fred_fswing1));
-	// self.ad_th_missile = ad_fred_sfire1;  // Spike/Laser bolts
+	// Spike/Laser bolts
 	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_fred_sfire1));
-	// self.ad_th_charge = ad_fred_sfire24;  // End of barrel weapon
+	// End of barrel weapon
 	self.set (&qfields::ad_th_charge, game::Fn (fnum::ad_fred_sfire24));
-	// self.ad_th_pain = ad_fred_pain;
 	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_fred_pain));
-	// self.ad_th_die = ad_fred_die;
 	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_fred_die));
-	// self.ad_th_gibdie = ad_fred_explode;
 	self.set (&qfields::ad_th_gibdie, game::Fn (fnum::ad_fred_explode));
-	// self.ad_classtype = ad_CT_MONFREDDIE;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONFREDDIE);
-	// self.ad_classgroup = ad_CG_OGRE;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_OGRE);
-	// self.ad_classmove = ad_MON_MOVEWALK;
 	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
-	// ad_monster_start();
 	qc::ad_monster_start ();
-	// };
 }
 
 // ad/ad_mon_freddie.qc:573
@@ -933,7 +758,6 @@ void ad_monster_edie ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_edie);
-	// void() ad_monster_edie = { ad_monster_freddie(); }
 	qc::ad_monster_freddie ();
 }
 

@@ -272,15 +272,11 @@ static void mummy_walk19_act (Ent)
 {
 	QCPP_VM ();
 	// void() mummy_walk19    =[  $walk19,    mummy_walk1    ]
-	// ai_walk(0);
 	qc::ai_walk (0.0f);
-	// if(random() < 0.2)
 	if (qbi::random () < 0.200000003f)
 	{
-		// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::zombie_z_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// };
 }
 
 // rogue_mummy.qc:114
@@ -288,21 +284,15 @@ static void mummy_run18_act (Ent)
 {
 	QCPP_VM ();
 	// void() mummy_run18     =[  $run18,     mummy_run1 ]
-	// ai_run(16);
 	qc::ai_run (16.0f);
-	// if(random() < 0.2)
 	if (qbi::random () < 0.200000003f)
 	{
-		// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::zombie_z_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// if(random() > 0.8)
 	if (qbi::random () > 0.800000012f)
 	{
-		// sound(self, CHAN_VOICE, "zombie/z_idle1.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::zombie_z_idle1_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// };
 }
 
 // rogue_mummy.qc:132
@@ -310,39 +300,27 @@ void mummyGrenadeTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummyGrenadeTouch);
-	// if(other == self.owner)
 	if (G->other == E (G->self)->owner)
 	{
-		// return;     // don't explode on owner
+		// don't explode on owner
 		return;
 	}
-	// if(other.takedamage)
 	if (E (G->other)->takedamage != 0.0f)
 	{
-		// mummyDamage = 15 + random() * 15;
 		float mummyDamage = 15.0f + (qbi::random () * 15.0f);
-		// VR_Proj_Begin(QVR_PROJ_BOLT, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
+		// VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 		qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BOLT, 0.0f);
-		// T_Damage(other, self, self.owner, mummyDamage);
 		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), mummyDamage);
-		// sound(self, CHAN_WEAPON, "zombie/z_hit.wav", 1, ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::zombie_z_hit_wav, 1.0f, qk::ATTN_NORM);
-		// VR_Proj_End();
 		qc::VR_Proj_End ();
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// sound(self, CHAN_WEAPON, "zombie/z_miss.wav", 1, ATTN_NORM);   // bounce sound
+	// bounce sound
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::zombie_z_miss_wav, 1.0f, qk::ATTN_NORM);
-	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.avelocity = '0 0 0';
 	game::self ().set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.touch = SUB_Remove;
 	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Remove));
-	// };
 }
 
 // rogue_mummy.qc:160
@@ -350,53 +328,33 @@ void mummyFireGrenade (Ent self, glm::vec3 st)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummyFireGrenade);
-	// sound(self, CHAN_WEAPON, "zombie/z_shot1.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::zombie_z_shot1_wav, 1.0f, qk::ATTN_NORM);
-	// missile = spawn();
 	int missile = bi::spawn ().ofs ();
-	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
-	// VR_AI_Tag(missile);
 	qc::VR_AI_Tag (self, Ent (missile));
-	// missile.movetype = MOVETYPE_BOUNCE;
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
-	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, qk::SOLID_BBOX);
-	// org = self.origin + st_x * v_forward + st_y * v_right + (st_z - 24) * v_up;
 	glm::vec3 v0 = self->origin + (st.x * G->v_forward);
 	v0 = v0 + (st.y * G->v_right);
 	glm::vec3 org = v0 + ((st.z - 24.0f) * G->v_up);
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// if(!VR_AI_ShotReady(org)) { remove(missile); return; }
 	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
 		bi::remove (Ent (missile));
 		return;
 	}
-	// missile.velocity = normalize(VR_AI_Origin(self.enemy) - org);
 	Ent (missile).set (&qfields::velocity, qbi::normalize (qc::VR_AI_Origin (self, self->enemy) - org));
-	// missile.velocity = missile.velocity * 600;
 	Ent (missile).set (&qfields::velocity, E (missile)->velocity * 600.0f);
-	// missile.velocity_z = 200;
 	QSETF (missile, fld::velocity_z, 386314, 200.0f);
-	// missile.velocity = VR_AimCone_Bend(missile.velocity, VR_AIM_WIDE); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
+	// QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	Ent (missile).set (&qfields::velocity, qc::VR_AimCone_Bend (self, E (missile)->velocity, qk::VR_AIM_WIDE));
-	// missile.avelocity = '3000 1000 2000';
 	Ent (missile).set (&qfields::avelocity, glm::vec3 (3000.0f, 1000.0f, 2000.0f));
-	// missile.touch = mummyGrenadeTouch;
 	Ent (missile).set (&qfields::touch, game::Fn (fnum::mummyGrenadeTouch));
-	// missile.nextthink = time + 2.5;
 	Ent (missile).set (&qfields::nextthink, G->time + 2.5f);
-	// missile.think = SUB_Remove;
 	Ent (missile).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	// setmodel(missile, "progs/zom_gib.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_zom_gib_mdl);
-	// setsize(missile, '0 0 0', '0 0 0');
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// setorigin(missile, org);
 	bi::setorigin (Ent (missile), org);
-	// };
 }
 
 // rogue_mummy.qc:245
@@ -404,27 +362,18 @@ void mummy_missile ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_missile);
-	// r = random();
 	float r = qbi::random ();
-	// if(r < 0.3)
 	if (r < 0.300000012f)
 	{
-		// mummy_atta1();
 		game::playFrame (game::Fn (fnum::mummy_atta1));
-		// };
 		return;
 	}
-	// else if(r < 0.6)
 	if (r < 0.600000024f)
 	{
-		// mummy_attb1();
 		game::playFrame (game::Fn (fnum::mummy_attb1));
-		// };
 		return;
 	}
-	// mummy_attc1();
 	game::playFrame (game::Fn (fnum::mummy_attc1));
-	// };
 }
 
 // rogue_mummy.qc:357
@@ -432,11 +381,9 @@ static void mummy_paine10_act (Ent self)
 {
 	QCPP_VM ();
 	// void() mummy_paine10   =[  $paine10,   mummy_paine11  ]
-	// sound(self, CHAN_BODY, "zombie/z_fall.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_BODY, qstr::zombie_z_fall_wav, 1.0f, qk::ATTN_NORM);
-	// zombie_lie(); // QVR: lying in reach of shots (orig_mon_zombie.qc; stock: not solid)
+	// QVR: lying in reach of shots (orig_mon_zombie.qc; stock: not solid)
 	qc::zombie_lie (self);
-	// };
 }
 
 // rogue_mummy.qc:364
@@ -444,23 +391,16 @@ static void mummy_paine12_act (Ent self)
 {
 	QCPP_VM ();
 	// void() mummy_paine12   =[  $paine12,   mummy_paine13  ]
-	// sound(self, CHAN_VOICE, "zombie/z_idle.wav", 1, ATTN_IDLE);
 	qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle_wav, 1.0f, qk::ATTN_IDLE);
-	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// if(!walkmove(0, 0))
 	if (!QI (bi::walkmove (0.0f, 0.0f)))
 	{
-		// self.think = mummy_paine11;
 		self.set (&qfields::think, game::Fn (fnum::mummy_paine11));
-		// zombie_lie(); // QVR: waiting for room, solid (stock: not solid, out of reach for good if it never fit)
+		// QVR: waiting for room, solid (stock: not solid, out of reach for good if it never fit)
 		qc::zombie_lie (self);
-		// return;
 		return;
 	}
-	// };
 }
 
 // rogue_mummy.qc:398
@@ -468,19 +408,12 @@ void mummy_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_die);
-	// self.health = -35;
 	self.set (&qfields::health, -35.0f);
-	// sound(self, CHAN_VOICE, "zombie/z_gib.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_gib_wav, 1.0f, qk::ATTN_NORM);
-	// ThrowHead ("progs/h_zombie.mdl", self.health);
 	qc::ThrowHead (self, qstr::progs_h_zombie_mdl, self->health);
-	// ThrowGib("progs/gib1.mdl", self.health);
 	qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-	// ThrowGib("progs/gib2.mdl", self.health);
 	qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
-	// ThrowGib("progs/gib3.mdl", self.health);
 	qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
-	// };
 }
 
 // rogue_mummy.qc:413
@@ -488,49 +421,32 @@ void mummy_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_pain);
-	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// r = random();
 	float r = qbi::random ();
-	// if(r > 0.24)
 	if (r > 0.239999995f)
 	{
-		// return;
 		return;
 	}
-	// self.pain_finished = time + 2.5;
 	self.set (&qfields::pain_finished, G->time + 2.5f);
-	// if(r < 0.06)
 	if (r < 0.0599999987f)
 	{
-		// mummy_paina1();
 		game::playFrame (game::Fn (fnum::mummy_paina1), self);
-		// };
 		return;
 	}
-	// else if(r <  0.12)
 	if (r < 0.119999997f)
 	{
-		// mummy_painb1();
 		game::playFrame (game::Fn (fnum::mummy_painb1), self);
-		// };
 		return;
 	}
-	// else if(r <  0.18)
 	if (r < 0.180000007f)
 	{
-		// mummy_painc1();
 		game::playFrame (game::Fn (fnum::mummy_painc1), self);
-		// };
 		return;
 	}
-	// mummy_paind1();
 	game::playFrame (game::Fn (fnum::mummy_paind1), self);
-	// };
 }
 
 // rogue_mummy.qc:438
@@ -538,19 +454,12 @@ void mummy_wake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mummy_wake);
-	// self.th_stand = mummy_stand1;
 	self.set (&qfields::th_stand, game::Fn (fnum::mummy_stand1));
-	// self.th_walk = mummy_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::mummy_walk1));
-	// self.th_pain = mummy_pain;
 	self.set (&qfields::th_pain, G->mummy_pain);
-	// self.th_run = mummy_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::mummy_run1));
-	// self.th_missile = mummy_missile;
 	self.set (&qfields::th_missile, game::Fn (fnum::mummy_missile));
-	// mummy_paine12();
 	game::playFrame (game::Fn (fnum::mummy_paine12), self);
-	// };
 }
 
 /*QUAKED monster_mummy (1 0 0) (-16 -16 -24) (16 16 32) Ambush Lying Stronger
@@ -590,99 +499,56 @@ void monster_mummy (Ent self)
 	}
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_mummy, $paine12, mummy_paine13); // VR: knocked down (vr_knockdown.qc): lying: paine13 on rises
 	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_mummy, 173.0f, game::Fn (fnum::mummy_paine13));
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model("progs/mummy.mdl");
 	bi::precache_model (qstr::progs_mummy_mdl);
-	// precache_model("progs/h_zombie.mdl");
 	bi::precache_model (qstr::progs_h_zombie_mdl);
-	// precache_model("progs/zom_gib.mdl");
 	bi::precache_model (qstr::progs_zom_gib_mdl);
-	// precache_sound("zombie/z_idle.wav");
 	bi::precache_sound (qstr::zombie_z_idle_wav);
-	// precache_sound("zombie/z_idle1.wav");
 	bi::precache_sound (qstr::zombie_z_idle1_wav);
-	// precache_sound("zombie/z_shot1.wav");
 	bi::precache_sound (qstr::zombie_z_shot1_wav);
-	// precache_sound("zombie/z_gib.wav");
 	bi::precache_sound (qstr::zombie_z_gib_wav);
-	// precache_sound("zombie/z_pain.wav");
 	bi::precache_sound (qstr::zombie_z_pain_wav);
-	// precache_sound("zombie/z_pain1.wav");
 	bi::precache_sound (qstr::zombie_z_pain1_wav);
-	// precache_sound("zombie/z_fall.wav");
 	bi::precache_sound (qstr::zombie_z_fall_wav);
-	// precache_sound("zombie/z_miss.wav");
 	bi::precache_sound (qstr::zombie_z_miss_wav);
-	// precache_sound("zombie/z_hit.wav");
 	bi::precache_sound (qstr::zombie_z_hit_wav);
-	// precache_sound("zombie/idle_w2.wav");
 	bi::precache_sound (qstr::zombie_idle_w2_wav);
-	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/mummy.mdl");
 	bi::setmodel (self, qstr::progs_mummy_mdl);
-	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
-	// if(self.spawnflags & MUMMY_STRONG)
 	if ((float)((int)self->spawnflags & (int)qk::MUMMY_STRONG) != 0.0f)
 	{
-		// self.health = 1000;
 		self.set (&qfields::health, 1000.0f);
-		// else
-		// self.health = 500;
 	}
 	else
 	{
 		self.set (&qfields::health, 500.0f);
-		// self.th_stand = mummy_stand1;
 	}
 	self.set (&qfields::th_stand, game::Fn (fnum::mummy_stand1));
-	// self.th_walk = mummy_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::mummy_walk1));
-	// self.th_run = mummy_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::mummy_run1));
-	// self.th_pain = mummy_pain;
 	self.set (&qfields::th_pain, G->mummy_pain);
-	// self.th_die = mummy_die;
 	self.set (&qfields::th_die, G->mummy_die);
-	// self.th_missile = mummy_missile;
 	self.set (&qfields::th_missile, game::Fn (fnum::mummy_missile));
-	// if(self.spawnflags & SPAWN_LYING)
 	if ((float)((int)self->spawnflags & (int)qk::SPAWN_LYING) != 0.0f)
 	{
-		// setsize(self, '-16 -16 -24', '16 16 -16');
 		bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, -16.0f));
-		// self.solid = SOLID_NOT;
 		self.set (&qfields::solid, qk::SOLID_NOT);
-		// self.th_stand = mummy_sleep;
 		self.set (&qfields::th_stand, G->mummy_sleep);
-		// self.th_run = mummy_wake;
 		self.set (&qfields::th_run, G->mummy_wake);
-		// self.th_walk = mummy_wake;
 		self.set (&qfields::th_walk, G->mummy_wake);
-		// self.th_pain = asPainFn(mummy_wake);
 		self.set (&qfields::th_pain, game::Fn (qc::asPainFn (G->mummy_wake.num ())));
-		// self.th_missile = mummy_wake;
 		self.set (&qfields::th_missile, G->mummy_wake);
-		// walkmonster_start();
 		qc::walkmonster_start (self);
-		// };
 		return;
 	}
-	// walkmonster_start();
 	qc::walkmonster_start (self);
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

@@ -64,32 +64,26 @@ namespace qc
 glm::vec3 VR_STT5_Home (float i)
 {
 	const FnFrame frame (fnum::VR_STT5_Home);
-	// if(i == 0) { return '0 128 24'; }
 	if (i == 0.0f)
 	{
 		return glm::vec3 (0.0f, 128.0f, 24.0f);
 	}
-	// if(i == 1) { return '-176 128 24'; }
 	if (i == 1.0f)
 	{
 		return glm::vec3 (-176.0f, 128.0f, 24.0f);
 	}
-	// if(i == 2) { return '-640 128 24'; }
 	if (i == 2.0f)
 	{
 		return glm::vec3 (-640.0f, 128.0f, 24.0f);
 	}
-	// if(i == 3) { return '0 320 24'; }
 	if (i == 3.0f)
 	{
 		return glm::vec3 (0.0f, 320.0f, 24.0f);
 	}
-	// if(i == 4) { return '256 -96 24'; }
 	if (i == 4.0f)
 	{
 		return glm::vec3 (256.0f, -96.0f, 24.0f);
 	}
-	// return '1152 232 24';
 	return glm::vec3 (1152.0f, 232.0f, 24.0f);
 }
 
@@ -97,27 +91,22 @@ glm::vec3 VR_STT5_Home (float i)
 float VR_STT5_Yaw (float i)
 {
 	const FnFrame frame (fnum::VR_STT5_Yaw);
-	// if(i == 1) { return 180; }
 	if (i == 1.0f)
 	{
 		return 180.0f;
 	}
-	// if(i == 3) { return 270; }
 	if (i == 3.0f)
 	{
 		return 270.0f;
 	}
-	// if(i == 4) { return 90; }
 	if (i == 4.0f)
 	{
 		return 90.0f;
 	}
-	// if(i == 5) { return 180; }
 	if (i == 5.0f)
 	{
 		return 180.0f;
 	}
-	// return 0;
 	return 0.0f;
 }
 
@@ -126,32 +115,26 @@ Ent VR_STT5_Get (float i)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_Get);
-	// if(i == 0) { return stt5_v; }
 	if (i == 0.0f)
 	{
 		return G->stt5_v;
 	}
-	// if(i == 1) { return stt5_n; }
 	if (i == 1.0f)
 	{
 		return G->stt5_n;
 	}
-	// if(i == 2) { return stt5_s; }
 	if (i == 2.0f)
 	{
 		return G->stt5_s;
 	}
-	// if(i == 3) { return stt5_a; }
 	if (i == 3.0f)
 	{
 		return G->stt5_a;
 	}
-	// if(i == 4) { return stt5_w; }
 	if (i == 4.0f)
 	{
 		return G->stt5_w;
 	}
-	// return stt5_f;
 	return G->stt5_f;
 }
 
@@ -160,28 +143,19 @@ Ent VR_STT5_Find (glm::vec3 at)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_Find);
-	// entity best = world;
 	int best = G->world.ofs ();
-	// float bd = 64;
 	float bd = 64.0f;
-	// for(entity e = findflags(world, flags, FL_MONSTER); e; e = findflags(e, flags, FL_MONSTER))
 	int e = bi::findflags (G->world, fld::flags, qk::FL_MONSTER).ofs ();
 	while (frame.turn () && e)
 	{
-		// float d = vlen(e.origin - at);
 		float d = qbi::vlen (E (e)->origin - at);
-		// if(e.health > 0 && d < bd)
 		if ((E (e)->health > 0.0f) && (d < bd))
 		{
-			// bd = d;
 			bd = d;
-			// best = e;
 			best = e;
 		}
-		// }
 		e = bi::findflags (Ent (e), fld::flags, qk::FL_MONSTER).ofs ();
 	}
-	// return best;
 	return Ent (best);
 }
 
@@ -200,32 +174,20 @@ void VR_STT5_Reset ()
 			Ent (g).set (&qfields::enemy, G->world);
 		}
 	}
-	// for(float i = 0; i < 6; i++)
 	float i = 0.0f;
 	while (frame.turn () && (i < 6.0f))
 	{
-		// entity m = VR_STT5_Get(i);
 		int m = qc::VR_STT5_Get (i).ofs ();
-		// setorigin(m, VR_STT5_Home(i));
 		bi::setorigin (Ent (m), qc::VR_STT5_Home (i));
-		// VR_STT2_Calm(m, VR_STT5_Yaw(i));
 		qc::VR_STT2_Calm (Ent (m), qc::VR_STT5_Yaw (i));
-		// m.stl_heard = 0;
 		Ent (m).set (&qfields::stl_heard, 0.0f);
-		// m.stl_alert_time = -100;
 		Ent (m).set (&qfields::stl_alert_time, -100.0f);
-		// }
 		i = i + 1.0f;
 	}
-	// stt2_p.velocity = '0 0 0';
 	G->stt2_p.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// setorigin(stt2_p, stt5_booth);
 	bi::setorigin (G->stt2_p, qk::stt5_booth);
-	// sight_entity = world;
 	G->sight_entity = G->world;
-	// sight_entity_time = -100;
 	G->sight_entity_time = -100.0f;
-	// };
 }
 
 // vr_stealth_test5.qc:86
@@ -233,22 +195,19 @@ float VR_STT5_State (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_State);
-	// if(m.enemy == stt2_p) { return 2; }
 	if (E (m)->enemy == G->stt2_p)
 	{
 		return 2.0f;
 	}
-	// if(m.enemy == world && m.stl_state == STL_ALERT) { return 1; }
 	if ((E (m)->enemy == G->world) && (E (m)->stl_state == qk::STL_ALERT))
 	{
 		return 1.0f;
 	}
-	// if(m.enemy == world) { return 0; }
 	if (E (m)->enemy == G->world)
 	{
 		return 0.0f;
 	}
-	// return 3; // (after something else)
+	// (after something else)
 	return 3.0f;
 }
 
@@ -257,41 +216,28 @@ void VR_STT5_Check (game::Str xScene, game::Str xName, Ent m, float xWant)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_Check);
-	// float s = VR_STT5_State(m);
 	float s = qc::VR_STT5_State (m);
-	// vector cry = VR_STT5_Home(0) + '0 0 25';
 	glm::vec3 cry = qc::VR_STT5_Home (0.0f) + glm::vec3 (0.0f, 0.0f, 25.0f);
-	// m.stl_heard > 0, m.stl_heard_kind, vlen(m.origin - VR_STT5_Home(0)), VR_Stealth_NoisePath(cry, m, stt5_v));
 	float t0 = E (m)->stl_heard > 0.0f;
 	glm::vec3 v0 = E (m)->origin;
 	float t1 = qbi::vlen (v0 - qc::VR_STT5_Home (0.0f));
 	float t90 = qc::VR_Stealth_NoisePath (cry, m, G->stt5_v);
 	int info = bi::sprintf (qstr::state_g_0_idle_1_alert, s, t0, E (m)->stl_heard_kind, t1, t90).id ();
-	// if(xWant < 0)
 	if (xWant < 0.0f)
 	{
-		// bprint(sprintf("stealthtest:   alarm_%s_%s (info) %s\n", xScene, xName, info));
 		bi::bprint (bi::sprintf (qstr::stealthtest_alarm_s_s_info_s, xScene, xName, info));
-		// return;
 		return;
 	}
-	// float pass = (xWant == 4) ? (s == 1 || s == 2) : (s == xWant);
 	int ternary = xWant == 4.0f ? QI ((s == 1.0f) || (s == 2.0f)) : QI (s == xWant);
 	float pass = QF (ternary);
-	// if(xWant == 5)
 	if (xWant == 5.0f)
 	{
-		// float off = vlen(m.origin - VR_STT5_Home(3));
 		v0 = E (m)->origin;
 		float off = qbi::vlen (v0 - qc::VR_STT5_Home (3.0f));
-		// pass = ((s == 0 || s == 1) && (off < 24));
 		pass = ((s == 0.0f) || (s == 1.0f)) && (off < 24.0f);
-		// info = sprintf("%s, %.0f units off its post", info, off);
 		info = bi::sprintf (qstr::s_0f_units_off_its_post, info, off).id ();
 	}
-	// VR_STT2_Report(sprintf("alarm_%s_%s", xScene, xName), pass, info);
 	qc::VR_STT2_Report (game::Str (QI (bi::sprintf (qstr::alarm_s_s, xScene, xName).bits ())), pass, game::Str (info));
-	// };
 }
 
 // vr_stealth_test5.qc:117
@@ -300,79 +246,49 @@ void VR_STT5_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_STT5_Frame);
 	int ternary, ternary_77503;
-	// entity p = stt2_p;
 	int p = G->stt2_p.ofs ();
-	// float t = time - stt2_t0;
 	float t = G->time - G->stt2_t0;
-	// if(stt2_stage == 0)
 	if (G->stt2_stage == 0.0f)
 	{
-		// stt5_v = VR_STT5_Find(VR_STT5_Home(0));
 		G->stt5_v = qc::VR_STT5_Find (qc::VR_STT5_Home (0.0f));
-		// stt5_n = VR_STT5_Find(VR_STT5_Home(1));
 		G->stt5_n = qc::VR_STT5_Find (qc::VR_STT5_Home (1.0f));
-		// stt5_s = VR_STT5_Find(VR_STT5_Home(2));
 		G->stt5_s = qc::VR_STT5_Find (qc::VR_STT5_Home (2.0f));
-		// stt5_a = VR_STT5_Find(VR_STT5_Home(3));
 		G->stt5_a = qc::VR_STT5_Find (qc::VR_STT5_Home (3.0f));
-		// stt5_w = VR_STT5_Find(VR_STT5_Home(4));
 		G->stt5_w = qc::VR_STT5_Find (qc::VR_STT5_Home (4.0f));
-		// stt5_f = VR_STT5_Find(VR_STT5_Home(5));
 		G->stt5_f = qc::VR_STT5_Find (qc::VR_STT5_Home (5.0f));
-		// if(!stt5_v || !stt5_n || !stt5_s || !stt5_a || !stt5_w || !stt5_f)
 		if (QCPP_ENOT (G->stt5_v) || QCPP_ENOT (G->stt5_n) || QCPP_ENOT (G->stt5_s) || QCPP_ENOT (G->stt5_a) ||
 		    QCPP_ENOT (G->stt5_w) || QCPP_ENOT (G->stt5_f))
 		{
-			// VR_STT2_Report("alarm", FALSE, "not on vralert (a grunt missing from its mark)");
 			qc::VR_STT2_Report (qstr::alarm, 0.0f, qstr::not_on_vralert_a_grunt_missing);
-			// bprint("stealthtest: alarm done, 1 failed\n");
 			bi::bprint (qstr::stealthtest_alarm_done_1_failed_nl);
-			// VR_STT2_End();
 			qc::VR_STT2_End ();
-			// return;
 			return;
 		}
-		// cvar_set("vr_stealth_light_force", "0");
 		bi::cvar_set (qstr::vr_stealth_light_force, qstr::n0);
-		// stt5_scene = 0;
 		G->stt5_scene = 0.0f;
-		// VR_STT5_Reset();
 		qc::VR_STT5_Reset ();
-		// VR_STT2_Stage(1);
 		qc::VR_STT2_Stage (1.0f);
-		// return;
 		return;
 	}
-	// if(stt2_stage == 1 && t >= 0.5)
 	if ((G->stt2_stage == 1.0f) && (t >= 0.5f))
 	{
-		// if(stt5_scene == 0)
 		if (G->stt5_scene == 0.0f)
 		{
-			// T_Damage(stt5_v, p, p, 10);
 			qc::T_Damage (G->stt5_v, Ent (p), Ent (p), 10.0f);
-			// else if(stt5_scene == 1)
 		}
 		else if (G->stt5_scene == 1.0f)
 		{
-			// VR_Stealth_Alert(stt5_v, p.origin, STL_A_GLIMPSE, 0.5, TRUE);
 			qc::VR_Stealth_Alert (G->stt5_v, E (p)->origin, qk::STL_A_GLIMPSE, 0.5f, 1.0f);
-			// else
-			// T_Damage(stt5_v, p, p, stt5_v.health + 100);
 		}
 		else
 		{
 			qc::T_Damage (G->stt5_v, Ent (p), Ent (p), E (G->stt5_v)->health + 100.0f);
-			// VR_STT2_Stage(2);
 		}
 		qc::VR_STT2_Stage (2.0f);
-		// return;
 		return;
 	}
-	// if(stt2_stage == 2 && t >= 1.5)
 	if ((G->stt2_stage == 2.0f) && (t >= 1.5f))
 	{
-		// string sc = stt5_scene == 0 ? "hurt" : (stt5_scene == 1 ? "alerted" : "killed");
 		if (G->stt5_scene == 0.0f)
 		{
 			ternary = qstr::hurt.id ();
@@ -390,54 +306,33 @@ void VR_STT5_Frame ()
 			ternary = ternary_77503;
 		}
 		int sc = ternary;
-		// if(stt5_scene == 1)
 		if (G->stt5_scene == 1.0f)
 		{
-			// VR_STT5_Check(sc, "V", stt5_v, 1);
 			qc::VR_STT5_Check (game::Str (sc), qstr::v, G->stt5_v, 1.0f);
-			// VR_STT5_Check(sc, "N", stt5_n, 1);
 			qc::VR_STT5_Check (game::Str (sc), qstr::n, G->stt5_n, 1.0f);
-			// VR_STT5_Check(sc, "S", stt5_s, -1);
 			qc::VR_STT5_Check (game::Str (sc), qstr::s, G->stt5_s, -1.0f);
-			// VR_STT5_Check(sc, "A", stt5_a, 5);
 			qc::VR_STT5_Check (game::Str (sc), qstr::a, G->stt5_a, 5.0f);
-			// VR_STT5_Check(sc, "W", stt5_w, -1);
 			qc::VR_STT5_Check (game::Str (sc), qstr::w, G->stt5_w, -1.0f);
-			// VR_STT5_Check(sc, "F", stt5_f, 0);
 			qc::VR_STT5_Check (game::Str (sc), qstr::f, G->stt5_f, 0.0f);
-			// else
-			// VR_STT5_Check(sc, "N", stt5_n, 2);
 		}
 		else
 		{
 			qc::VR_STT5_Check (game::Str (sc), qstr::n, G->stt5_n, 2.0f);
-			// VR_STT5_Check(sc, "S", stt5_s, 2);
 			qc::VR_STT5_Check (game::Str (sc), qstr::s, G->stt5_s, 2.0f);
-			// VR_STT5_Check(sc, "A", stt5_a, 5);
 			qc::VR_STT5_Check (game::Str (sc), qstr::a, G->stt5_a, 5.0f);
-			// VR_STT5_Check(sc, "W", stt5_w, 4);
 			qc::VR_STT5_Check (game::Str (sc), qstr::w, G->stt5_w, 4.0f);
-			// VR_STT5_Check(sc, "F", stt5_f, 0);
 			qc::VR_STT5_Check (game::Str (sc), qstr::f, G->stt5_f, 0.0f);
-			// stt5_scene = stt5_scene + 1;
 		}
 		G->stt5_scene = G->stt5_scene + 1.0f;
-		// if(stt5_scene > 2)
 		if (G->stt5_scene > 2.0f)
 		{
-			// bprint(sprintf("stealthtest: alarm done, %g failed\n", stt2_fails));
 			bi::bprint (bi::sprintf (qstr::stealthtest_alarm_done_g_failed_nl, G->stt2_fails));
-			// VR_STT2_End();
 			qc::VR_STT2_End ();
-			// return;
 			return;
 		}
-		// VR_STT5_Reset();
 		qc::VR_STT5_Reset ();
-		// VR_STT2_Stage(1);
 		qc::VR_STT2_Stage (1.0f);
 	}
-	// };
 }
 } // namespace qc
 

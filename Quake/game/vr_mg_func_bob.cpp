@@ -37,23 +37,15 @@ glm::vec3 MG_func_bob_GetPositionForAngle (Ent self, float an)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_bob_GetPositionForAngle);
-	// self.count += (an);
 	self.set (&qfields::count, self->count + an);
-	// self.count = MG_mod(self.count, 360);
 	self.set (&qfields::count, qc::MG_mod (self->count, 360.0f));
-	// float dd = MG_sin(self.count);
 	float dd = qc::MG_sin (self->count);
-	// vector offs = self.dest * dd;
 	glm::vec3 offs = self->dest * dd;
-	// if(self.dest2)
 	if (!qvnot (self->dest2))
 	{
-		// float ddc = MG_cos(self.count);
 		float ddc = qc::MG_cos (self->count);
-		// offs+= (self.dest2 * ddc);
 		offs = offs + (self->dest2 * ddc);
 	}
-	// return offs;
 	return offs;
 }
 
@@ -62,16 +54,12 @@ void MG_func_bob_blocked ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_bob_blocked);
-	// if(self.attack_finished > time) return;
 	if (E (G->self)->attack_finished > G->time)
 	{
 		return;
 	}
-	// T_Damage(other, self, self, self.dmg);
 	qc::T_Damage (G->other, G->self, G->self, E (G->self)->dmg);
-	// self.attack_finished = time + 0.5;
 	game::self ().set (&qfields::attack_finished, G->time + 0.5f);
-	// }
 }
 
 // vr_mg_func_bob.qc:53
@@ -79,11 +67,8 @@ void MG_func_bob_tick (Ent self, float dt)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_bob_tick);
-	// vector offs = MG_func_bob_GetPositionForAngle(self.avelocity_x * dt);
 	glm::vec3 offs = qc::MG_func_bob_GetPositionForAngle (self, self->avelocity.x * dt);
-	// setorigin(self, offs);
 	bi::setorigin (self, offs);
-	// }
 }
 
 // vr_mg_func_bob.qc:59
@@ -93,13 +78,11 @@ void MG_func_bob_think (Ent self)
 	const FnFrame frame (fnum::MG_func_bob_think);
 	// vector offs = MG_func_bob_GetPositionForAngle(self.avelocity_x * FUNC_BOB_THINKINTERVAL);
 	glm::vec3 offs = qc::MG_func_bob_GetPositionForAngle (self, self->avelocity.x * 0.0500000007f);
-	// vector diff = offs - self.origin;
 	glm::vec3 diff = offs - self->origin;
 	// self.velocity = diff * (1/FUNC_BOB_THINKINTERVAL);
 	self.set (&qfields::velocity, diff * 20.0f);
 	// self.nextthink = self.ltime + FUNC_BOB_THINKINTERVAL;
 	self.set (&qfields::nextthink, self->ltime + 0.0500000007f);
-	// }
 }
 
 // vr_mg_func_bob.qc:68
@@ -107,40 +90,27 @@ void MG_func_bob_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_func_bob_use);
-	// if(self.state)
 	if (self->state != 0.0f)
 	{
-		// if(self.solid)
 		if (self->solid != 0.0f)
 		{
-			// self.velocity = '0 0 0';
 			self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-			// self.nextthink = -1;
 			self.set (&qfields::nextthink, -1.0f);
-			// else
-			// MG_RemoveFrameTickEntity(self);
 		}
 		else
 		{
 			qc::MG_RemoveFrameTickEntity (self);
-			// else
-			// if(self.solid)
 		}
 	}
 	else if (self->solid != 0.0f)
 	{
-		// MG_func_bob_think();
 		qc::MG_func_bob_think (self);
-		// else
-		// MG_RegisterFrameTickEntity(self);
 	}
 	else
 	{
 		qc::MG_RegisterFrameTickEntity (self);
-		// self.state = 1 - self.state;
 	}
 	self.set (&qfields::state, 1.0f - self->state);
-	// }
 }
 
 // vr_mg_func_bob.qc:96
@@ -148,67 +118,46 @@ void func_bob (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_bob);
-	// if(!MG_WorldGuard()) return;
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		return;
 	}
-	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
-	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
-	// if(!self.dest) self.dest = '0 0 64';
 	if (qvnot (self->dest))
 	{
 		self.set (&qfields::dest, glm::vec3 (0.0f, 0.0f, 64.0f));
 	}
-	// if(!self.wait) self.wait = 10;
 	if (!QI (self->wait))
 	{
 		self.set (&qfields::wait, 10.0f);
 	}
-	// if(!self.dmg) self.dmg = 1;
 	if (!QI (self->dmg))
 	{
 		self.set (&qfields::dmg, 1.0f);
 	}
-	// self.avelocity_x = 360 / self.wait;
 	QSETF (self, fld::avelocity_x, 148777, 360.0f / self->wait);
-	// self.count = 360 * self.delay;
 	self.set (&qfields::count, 360.0f * self->delay);
-	// self.use = MG_func_bob_use;
 	self.set (&qfields::use, game::Fn (fnum::MG_func_bob_use));
-	// self.MG_tick = MG_func_bob_tick;
 	self.set (&qfields::MG_tick, game::Fn (fnum::MG_func_bob_tick));
-	// self.think = MG_func_bob_think;
 	self.set (&qfields::think, game::Fn (fnum::MG_func_bob_think));
-	// self.blocked = MG_func_bob_blocked;
 	self.set (&qfields::blocked, game::Fn (fnum::MG_func_bob_blocked));
-	// if(self.spawnflags & FUNC_BOB_NONSOLID)
 	if ((float)((int)self->spawnflags & (int)qk::FUNC_BOB_NONSOLID) != 0.0f)
 	{
-		// self.movetype = MOVETYPE_NONE;
 		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-		// self.solid = SOLID_NOT;
 		self.set (&qfields::solid, qk::SOLID_NOT);
-		// else
-		// self.movetype = MOVETYPE_PUSH;
 	}
 	else
 	{
 		self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
-		// self.solid = SOLID_BSP;
 		self.set (&qfields::solid, qk::SOLID_BSP);
-		// setorigin(self, self.origin); // link after setting collision type, even while stopped
+		// link after setting collision type, even while stopped
 	}
 	bi::setorigin (self, self->origin);
-	// if(self.spawnflags & FUNC_BOB_START_ON)
 	if ((float)((int)self->spawnflags & (int)qk::FUNC_BOB_START_ON) != 0.0f)
 	{
-		// MG_func_bob_use();
 		qc::MG_func_bob_use (self);
 	}
-	// }
 }
 } // namespace qc
 

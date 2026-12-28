@@ -51,11 +51,8 @@ void VR_Haptic_Both (game::Fn xPreset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haptic_Both);
-	// xPreset(cVR_OffHand);
 	QCALLD (xPreset, qk::cVR_OffHand);
-	// xPreset(cVR_MainHand);
 	QCALLD (xPreset, qk::cVR_MainHand);
-	// };
 }
 
 // vr_haptics.qc:16
@@ -72,11 +69,8 @@ void VR_Haptic_Refuse (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haptic_Refuse);
-	// haptic(xHand, 0.0, 0.06, 40, 0.8);
 	bi::haptic (xHand, 0.0f, 0.0599999987f, 40.0f, 0.800000012f);
-	// haptic(xHand, 0.12, 0.06, 40, 0.8);
 	bi::haptic (xHand, 0.119999997f, 0.0599999987f, 40.0f, 0.800000012f);
-	// };
 }
 
 // vr_haptics.qc:27
@@ -84,11 +78,8 @@ void VR_Haptic_FaintTap (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haptic_FaintTap);
-	// haptic(xHand, 0.0, 0.03, 40, 0.3);
 	bi::haptic (xHand, 0.0f, 0.0299999993f, 40.0f, 0.300000012f);
-	// haptic(xHand, 0.08, 0.03, 40, 0.3);
 	bi::haptic (xHand, 0.0799999982f, 0.0299999993f, 40.0f, 0.300000012f);
-	// };
 }
 
 // vr_haptics.qc:35
@@ -96,15 +87,10 @@ void VR_Haptic_HolsterHover (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haptic_HolsterHover);
-	// float t = max(0.05, cvar_hget(cvarh_vr_holster_haptic_time));
 	float t = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_holster_haptic_time));
-	// haptic(xHand, 0.0, t * 0.45, 80, 0.65);
 	bi::haptic (xHand, 0.0f, t * 0.449999988f, 80.0f, 0.649999976f);
-	// haptic(xHand, t * 0.4, t * 0.35, 80, 0.4);
 	bi::haptic (xHand, t * 0.400000006f, t * 0.349999994f, 80.0f, 0.400000006f);
-	// haptic(xHand, t * 0.7, t * 0.3, 80, 0.2);
 	bi::haptic (xHand, t * 0.699999988f, t * 0.300000012f, 80.0f, 0.200000003f);
-	// };
 }
 
 // vr_haptics.qc:45
@@ -166,11 +152,8 @@ void VR_Haptic_LampAttach (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haptic_LampAttach);
-	// haptic(xHand, 0, 0.05, 120, 0.8);
 	bi::haptic (xHand, 0.0f, 0.0500000007f, 120.0f, 0.800000012f);
-	// haptic(xHand, 0.09, 0.05, 160, 0.5);
 	bi::haptic (xHand, 0.0900000036f, 0.0500000007f, 160.0f, 0.5f);
-	// };
 }
 
 // vr_haptics.qc:69
@@ -196,11 +179,8 @@ void VR_Haptic_ForceCatch (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Haptic_ForceCatch);
-	// haptic(xHand, 0.0, 0.07, 90, 0.85);
 	bi::haptic (xHand, 0.0f, 0.0700000003f, 90.0f, 0.850000024f);
-	// haptic(xHand, 0.06, 0.08, 70, 0.4);
 	bi::haptic (xHand, 0.0599999987f, 0.0799999982f, 70.0f, 0.400000006f);
-	// };
 }
 
 // vr_haptics.qc:80

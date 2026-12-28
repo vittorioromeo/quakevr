@@ -67,64 +67,48 @@ void light_fade_in (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_fade_in);
-	// if(self.cnt == 0)   lightstyle(self.style, "b");
 	switch (qcpp_case (self->cnt))
 	{
 		case 0:
 			bi::lightstyle (self->style, qstr::b);
-        // else if(self.cnt == 1)   lightstyle(self.style, "c");
 			break;
 		case 1:
 			bi::lightstyle (self->style, qstr::c);
-        // else if(self.cnt == 2)   lightstyle(self.style, "d");
 			break;
 		case 2:
 			bi::lightstyle (self->style, qstr::d);
-        // else if(self.cnt == 3)   lightstyle(self.style, "e");
 			break;
 		case 3:
 			bi::lightstyle (self->style, qstr::e);
-        // else if(self.cnt == 4)   lightstyle(self.style, "f");
 			break;
 		case 4:
 			bi::lightstyle (self->style, qstr::f);
-        // else if(self.cnt == 5)   lightstyle(self.style, "g");
 			break;
 		case 5:
 			bi::lightstyle (self->style, qstr::g);
-        // else if(self.cnt == 6)   lightstyle(self.style, "h");
 			break;
 		case 6:
 			bi::lightstyle (self->style, qstr::h);
-        // else if(self.cnt == 7)   lightstyle(self.style, "i");
 			break;
 		case 7:
 			bi::lightstyle (self->style, qstr::i);
-        // else if(self.cnt == 8)   lightstyle(self.style, "j");
 			break;
 		case 8:
 			bi::lightstyle (self->style, qstr::j);
-        // else if(self.cnt == 9)   lightstyle(self.style, "k");
 			break;
 		case 9:
 			bi::lightstyle (self->style, qstr::k);
-        // else if(self.cnt == 10)  lightstyle(self.style, "l");
 			break;
 		case 10:
 			bi::lightstyle (self->style, qstr::l);
-        // else if(self.cnt == 11){ lightstyle(self.style, "m");
 			break;
 		case 11:
 			bi::lightstyle (self->style, qstr::m);
-        // return;
 			return;
 			break;
 	}
-	// self.cnt = self.cnt + 1;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
-	// self.nextthink = time + self.waitmin;
 	self.set (&qfields::nextthink, G->time + self->waitmin);
-	// }
 }
 
 // honey_misc.qc:22
@@ -132,64 +116,48 @@ void light_fade_out (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_fade_out);
-	// if(self.cnt == 11)  lightstyle(self.style, "l");
 	switch (qcpp_case (self->cnt))
 	{
 		case 11:
 			bi::lightstyle (self->style, qstr::l);
-        // else if(self.cnt == 10)  lightstyle(self.style, "k");
 			break;
 		case 10:
 			bi::lightstyle (self->style, qstr::k);
-        // else if(self.cnt == 9)   lightstyle(self.style, "j");
 			break;
 		case 9:
 			bi::lightstyle (self->style, qstr::j);
-        // else if(self.cnt == 8)   lightstyle(self.style, "i");
 			break;
 		case 8:
 			bi::lightstyle (self->style, qstr::i);
-        // else if(self.cnt == 7)   lightstyle(self.style, "h");
 			break;
 		case 7:
 			bi::lightstyle (self->style, qstr::h);
-        // else if(self.cnt == 6)   lightstyle(self.style, "g");
 			break;
 		case 6:
 			bi::lightstyle (self->style, qstr::g);
-        // else if(self.cnt == 5)   lightstyle(self.style, "f");
 			break;
 		case 5:
 			bi::lightstyle (self->style, qstr::f);
-        // else if(self.cnt == 4)   lightstyle(self.style, "e");
 			break;
 		case 4:
 			bi::lightstyle (self->style, qstr::e);
-        // else if(self.cnt == 3)   lightstyle(self.style, "d");
 			break;
 		case 3:
 			bi::lightstyle (self->style, qstr::d);
-        // else if(self.cnt == 2)   lightstyle(self.style, "c");
 			break;
 		case 2:
 			bi::lightstyle (self->style, qstr::c);
-        // else if(self.cnt == 1)   lightstyle(self.style, "b");
 			break;
 		case 1:
 			bi::lightstyle (self->style, qstr::b);
-        // else if(self.cnt == 0) { lightstyle(self.style, "a");
 			break;
 		case 0:
 			bi::lightstyle (self->style, qstr::a);
-        // return;
 			return;
 			break;
 	}
-	// self.cnt = self.cnt - 1;
 	self.set (&qfields::cnt, self->cnt - 1.0f);
-	// self.nextthink = time + self.waitmin;
 	self.set (&qfields::nextthink, G->time + self->waitmin);
-	// }
 }
 
 // honey_misc.qc:42
@@ -197,17 +165,12 @@ void model_candle_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::model_candle_think);
-	// self.frame = self.frame + 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
-	// if(self.frame > 3)
 	if (self->frame > 3.0f)
 	{
-		// self.frame = 0;
 		self.set (&qfields::frame, 0.0f);
 	}
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // honey_misc.qc:50
@@ -215,36 +178,27 @@ void model_candle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::model_candle);
-	// if(!fileexists("progs/candle.mdl")) { remove(self); return; }
 	if (!QI (bi::fileexists (qstr::progs_candle_mdl)))
 	{
 		bi::remove (self);
 		return;
 	}
-	// precache_model("progs/candle.mdl");
 	bi::precache_model (qstr::progs_candle_mdl);
-	// setmodel(self, "progs/candle.mdl");
 	bi::setmodel (self, qstr::progs_candle_mdl);
-	// };
 }
 
 // honey_misc.qc:62
 void air_bubbles_use (Ent self)
 {
 	const FnFrame frame (fnum::air_bubbles_use);
-	// self.state = 1 - self.state;
 	self.set (&qfields::state, 1.0f - self->state);
-	// if(self.state){ //switch them on
+	// switch them on
 	if (self->state != 0.0f)
 	{
-		// make_bubbles();
 		qc::make_bubbles (self);
-		// }
 		return;
 	}
-	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
-	// }
 }
 
 // honey_misc.qc:73
@@ -252,13 +206,9 @@ void wow_whoa_plopp (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::wow_whoa_plopp);
-	// precache_sound("honey/blaahd.wav");
 	bi::precache_sound (qstr::honey_blaahd_wav);
-	// ambientsound(self.origin, "honey/blaahd.wav", 1, ATTN_STATIC);
 	bi::ambientsound (self->origin, qstr::honey_blaahd_wav, 1.0f, qk::ATTN_STATIC);
-	// SUB_Remove();
 	qc::SUB_Remove (self);
-	// }
 }
 
 // honey_misc.qc:90
@@ -266,11 +216,8 @@ void ambient_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_use);
-	// sound(self, CHAN_VOICE, self.noise, self.volume, self.delay);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, self->volume, self->delay);
-	// self.use = SUB_Null;
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
-	// }
 }
 
 // honey_misc.qc:96
@@ -278,23 +225,17 @@ void ambient_machine (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_machine);
-	// self.noise = "honey/machine.wav";
 	self.set (&qfields::noise, qstr::honey_machine_wav);
-	// if(!self.volume) self.volume = 0.7;
 	if (!QI (self->volume))
 	{
 		self.set (&qfields::volume, 0.699999988f);
 	}
-	// if(!self.delay) self.delay = ATTN_NORM;
 	if (!QI (self->delay))
 	{
 		self.set (&qfields::delay, qk::ATTN_NORM);
 	}
-	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);
-	// self.use = ambient_use;
 	self.set (&qfields::use, game::Fn (fnum::ambient_use));
-	// }
 }
 
 // honey_misc.qc:105
@@ -302,13 +243,9 @@ void ambient_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_teleport);
-	// precache_sound("ambience/hum1.wav");
 	bi::precache_sound (qstr::ambience_hum1_wav);
-	// ambientsound(self.origin, "ambience/hum1.wav",0.5 , ATTN_STATIC);
 	bi::ambientsound (self->origin, qstr::ambience_hum1_wav, 0.5f, qk::ATTN_STATIC);
-	// SUB_Remove();
 	qc::SUB_Remove (self);
-	// }
 }
 
 // honey_misc.qc:113
@@ -316,45 +253,30 @@ void ambient_secret_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_secret_think);
-	// rnd = random();
 	float rnd = qbi::random ();
-	// rnd2 = 0.5 + 0.5 * random();
 	float rnd2 = 0.5f + (0.5f * qbi::random ());
-	// if(VR_GameUtil_EnableHoneyExtensions())
 	if (qc::VR_GameUtil_EnableHoneyExtensions () != 0.0f)
 	{
-		// if(rnd < 0.25)
 		if (rnd < 0.25f)
 		{
-			// sound(self, CHAN_AUTO, "honey/ting1.wav",rnd2 , 1.2);
 			qc::sound (self, qk::CHAN_AUTO, qstr::honey_ting1_wav, rnd2, 1.20000005f);
-			// else if(rnd < 0.5)
 		}
 		else if (rnd < 0.5f)
 		{
-			// sound(self, CHAN_AUTO, "honey/ting2.wav",rnd2 , 1.2);
 			qc::sound (self, qk::CHAN_AUTO, qstr::honey_ting2_wav, rnd2, 1.20000005f);
-			// else if(rnd < 0.75)
 		}
 		else if (rnd < 0.75f)
 		{
-			// sound(self, CHAN_AUTO, "honey/ting3.wav",rnd2 , 1.2);
 			qc::sound (self, qk::CHAN_AUTO, qstr::honey_ting3_wav, rnd2, 1.20000005f);
-			// else
-			// sound(self, CHAN_AUTO, "honey/ting4.wav",rnd2 , 1.2);
 		}
 		else
 		{
 			qc::sound (self, qk::CHAN_AUTO, qstr::honey_ting4_wav, rnd2, 1.20000005f);
-			// rnd = 0.2 + 3 * random();
 		}
 	}
 	rnd = 0.200000003f + (3.0f * qbi::random ());
-	// self.think = ambient_secret_think;
 	self.set (&qfields::think, game::Fn (fnum::ambient_secret_think));
-	// self.nextthink = time + rnd;
 	self.set (&qfields::nextthink, G->time + rnd);
-	// }
 }
 
 // honey_misc.qc:146
@@ -362,19 +284,12 @@ Ent ambient_secret_spawn (glm::vec3 org)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_secret_spawn);
-	// ambi = spawn();
 	int ambi = bi::spawn ().ofs ();
-	// setorigin(ambi, org);
 	bi::setorigin (Ent (ambi), org);
-	// oself= self;
-	// self = ambi;
 	{
 		const SelfScope selfScope {Ent (ambi)};
-		// ambient_secret_think();
 		qc::ambient_secret_think (game::self ());
-		// self = oself;
 	}
-	// return ambi;
 	return Ent (ambi);
 }
 } // namespace qc

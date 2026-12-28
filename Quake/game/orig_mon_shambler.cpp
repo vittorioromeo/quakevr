@@ -161,10 +161,8 @@ static void sham_walk12_act (Ent)
 	QCPP_VM ();
 	// void() sham_walk12      =[      $walk12,       sham_walk1 ] {ai_walk(7);
 	qc::ai_walk (7.0f);
-	// if(random() > 0.8)
 	if (qbi::random () > 0.800000012f)
 	{
-		// sound(self, CHAN_VOICE, "shambler/sidle.wav", 1, ATTN_IDLE);};
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_sidle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 }
@@ -175,13 +173,10 @@ static void sham_run6_act (Ent)
 	QCPP_VM ();
 	// void() sham_run6       =[      $run6,        sham_run1      ] {ai_run(20);
 	qc::ai_run (20.0f);
-	// if(random() > 0.8)
 	if (qbi::random () > 0.800000012f)
 	{
-		// sound(self, CHAN_VOICE, "shambler/sidle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_sidle_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// };
 }
 
 // orig_mon_shambler.qc:82
@@ -189,9 +184,7 @@ static void sham_smash1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() sham_smash1     =[      $smash1,       sham_smash2    ] {
-	// sound(self, CHAN_VOICE, "shambler/melee1.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_melee1_wav, 1.0f, qk::ATTN_NORM);
-	// ai_charge(2);};
 	qc::ai_charge (self, 2.0f);
 }
 
@@ -201,35 +194,24 @@ static void sham_smash10_act (Ent)
 	QCPP_VM ();
 	// void() sham_smash10    =[      $smash10,      sham_smash11   ] {
 	[[maybe_unused]] glm::vec3 delta;
-	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{
-		// return;
 		return;
 	}
-	// ai_charge(0);
 	qc::ai_charge (game::self (), 0.0f);
-	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
-	// if(!VR_MeleeBlow_Near(100, FALSE, TRUE))
 	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 1.0f)))
 	{
-		// return; // QVR: (reach, melee arc, CanDamage: fight.qc VR_MeleeBlow)
+		// QVR: (reach, melee arc, CanDamage: fight.qc VR_MeleeBlow)
 		return;
 	}
-	// ldmg = (random() + random() + random()) * 40;
 	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
 	float ldmg = (QF (t0) + qbi::random ()) * 40.0f;
-	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
-	// sound(self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_smack_wav, 1.0f, qk::ATTN_NORM);
-	// SpawnMeatSpray (self.origin + v_forward*16, crandom() * 100 * v_right);
 	qc::SpawnMeatSpray (game::self (), E (G->self)->origin + (G->v_forward * 16.0f), (qc::crandom () * 100.0f) * G->v_right);
-	// SpawnMeatSpray (self.origin + v_forward*16, crandom() * 100 * v_right);
 	qc::SpawnMeatSpray (game::self (), E (G->self)->origin + (G->v_forward * 16.0f), (qc::crandom () * 100.0f) * G->v_right);
-	// };
 }
 
 // orig_mon_shambler.qc:114
@@ -250,39 +232,27 @@ void ShamClaw (float side)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShamClaw);
 	[[maybe_unused]] glm::vec3 delta;
-	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{
-		// return;
 		return;
 	}
-	// ai_charge(10);
 	qc::ai_charge (game::self (), 10.0f);
-	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
-	// if(!VR_MeleeBlow_Near(100, TRUE, FALSE))
 	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 1.0f, 0.0f)))
 	{
-		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
+		// QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
 		return;
 	}
-	// ldmg = (random() + random() + random()) * 20;
 	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
 	float ldmg = (QF (t0) + qbi::random ()) * 20.0f;
-	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
-	// sound(self, CHAN_VOICE, "shambler/smack.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_smack_wav, 1.0f, qk::ATTN_NORM);
-	// if(side)
 	if (side != 0.0f)
 	{
-		// makevectors(self.angles);
 		bi::makevectors (E (G->self)->angles);
-		// SpawnMeatSpray (self.origin + v_forward*16, side * v_right);
 		qc::SpawnMeatSpray (game::self (), E (G->self)->origin + (G->v_forward * 16.0f), side * G->v_right);
 	}
-	// };
 }
 
 // orig_mon_shambler.qc:143
@@ -290,9 +260,7 @@ static void sham_swingl1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() sham_swingl1    =[      $swingl1,      sham_swingl2   ] {
-	// sound(self, CHAN_VOICE, "shambler/melee2.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_melee2_wav, 1.0f, qk::ATTN_NORM);
-	// ai_charge(5);};
 	qc::ai_charge (self, 5.0f);
 }
 
@@ -301,23 +269,17 @@ static void sham_swingl9_act (Ent self)
 {
 	QCPP_VM ();
 	// void() sham_swingl9 =[      $swingl9,      sham_run1  ] {
-	// ai_charge(8);
 	qc::ai_charge (self, 8.0f);
-	// if(MG3_ShamblerCasts())
 	if (qc::MG3_ShamblerCasts (self) != 0.0f)
 	{
-		// self.think = sham_magic1; // QVR: Dawn of the Machine's skill 3: its lightning after 3-4 blows (vr_mg3_bn.qc)
+		// QVR: Dawn of the Machine's skill 3: its lightning after 3-4 blows (vr_mg3_bn.qc)
 		self.set (&qfields::think, game::Fn (fnum::sham_magic1));
-		// };
 		return;
 	}
-	// else if(random()<0.5)
 	if (qbi::random () < 0.5f)
 	{
-		// self.think = sham_swingr1;
 		self.set (&qfields::think, game::Fn (fnum::sham_swingr1));
 	}
-	// };
 }
 
 // orig_mon_shambler.qc:161
@@ -325,9 +287,7 @@ static void sham_swingr1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() sham_swingr1    =[      $swingr1,      sham_swingr2   ] {
-	// sound(self, CHAN_VOICE, "shambler/melee1.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_melee1_wav, 1.0f, qk::ATTN_NORM);
-	// ai_charge(1);};
 	qc::ai_charge (self, 1.0f);
 }
 
@@ -337,23 +297,17 @@ static void sham_swingr9_act (Ent self)
 	QCPP_VM ();
 	// void() sham_swingr9 =[      $swingr9,      sham_run1  ] {ai_charge(1);
 	qc::ai_charge (self, 1.0f);
-	// ai_charge(10);
 	qc::ai_charge (self, 10.0f);
-	// if(MG3_ShamblerCasts())
 	if (qc::MG3_ShamblerCasts (self) != 0.0f)
 	{
-		// self.think = sham_magic1; // QVR: Dawn of the Machine's skill 3 (vr_mg3_bn.qc)
+		// QVR: Dawn of the Machine's skill 3 (vr_mg3_bn.qc)
 		self.set (&qfields::think, game::Fn (fnum::sham_magic1));
-		// };
 		return;
 	}
-	// else if(random()<0.5)
 	if (qbi::random () < 0.5f)
 	{
-		// self.think = sham_swingl1;
 		self.set (&qfields::think, game::Fn (fnum::sham_swingl1));
 	}
-	// };
 }
 
 // orig_mon_shambler.qc:180
@@ -361,27 +315,18 @@ void sham_melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sham_melee);
-	// chance = random();
 	float chance = qbi::random ();
-	// if(chance > 0.6 || self.health == 600)
 	if (chance > 0.600000024f || self->health == 600.0f)
 	{
-		// sham_smash1();
 		game::playFrame (game::Fn (fnum::sham_smash1), self);
-		// };
 		return;
 	}
-	// else if(chance > 0.3)
 	if (chance > 0.300000012f)
 	{
-		// sham_swingr1();
 		game::playFrame (game::Fn (fnum::sham_swingr1), self);
-		// };
 		return;
 	}
-	// sham_swingl1();
 	game::playFrame (game::Fn (fnum::sham_swingl1), self);
-	// };
 }
 
 // orig_mon_shambler.qc:196
@@ -391,13 +336,10 @@ void CastLightning ()
 	const FnFrame frame (fnum::CastLightning);
 	achieve::bolt (game::self ());
 	glm::vec3 ternary;
-	// self.effects = self.effects | EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
-	// ai_face();
 	qc::ai_face (game::self ());
-	// org = self.origin + '0 0 40';
 	glm::vec3 org = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 40.0f);
-	// dir = VR_AI_Origin(self.enemy) + (self.enemy.vr_prone ? '0 0 0' : '0 0 16') - org; // QVR: lying down, his box's middle
+	// QVR: lying down, his box's middle
 	glm::vec3 v0 = qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ())));
 	if (E (E (G->self)->enemy)->vr_prone != 0.0f)
 	{
@@ -408,11 +350,9 @@ void CastLightning ()
 		ternary = glm::vec3 (0.0f, 0.0f, 16.0f);
 	}
 	glm::vec3 dir = (v0 + ternary) - org;
-	// dir = VR_AimCone_Bend(normalize(dir), VR_AIM_NARROW); // QVR: bent to its facing's aim cone (vr_aimcone.qc)
+	// QVR: bent to its facing's aim cone (vr_aimcone.qc)
 	dir = qc::VR_AimCone_Bend (game::self (), qbi::normalize (dir), qk::VR_AIM_NARROW);
-	// VR_AI_Lightning(org, dir, 600, TE_LIGHTNING1, 10);
 	qc::VR_AI_Lightning (org, dir, 600.0f, TE_LIGHTNING1, 10.0f);
-	// };
 }
 
 // orig_mon_shambler.qc:215
@@ -422,25 +362,15 @@ static void sham_magic3_act (Ent self)
 	// void() sham_magic3     =[      $magic3,       sham_magic4    ] {ai_face();self.nextthink = self.nextthink + 0.2;
 	qc::ai_face (self);
 	self.set (&qfields::nextthink, self->nextthink + 0.200000003f);
-	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// ai_face();
 	qc::ai_face (self);
-	// self.owner = spawn();
 	self.set (&qfields::owner, bi::spawn ());
-	// o = self.owner;
 	int o = self->owner.ofs ();
-	// setmodel(o, "progs/s_light.mdl");
 	bi::setmodel (Ent (o), qstr::progs_s_light_mdl);
-	// setorigin(o, self.origin);
 	bi::setorigin (Ent (o), self->origin);
-	// o.angles = self.angles;
 	Ent (o).set (&qfields::angles, self->angles);
-	// o.nextthink = time + 0.7;
 	Ent (o).set (&qfields::nextthink, G->time + 0.699999988f);
-	// o.think = SUB_Remove;
 	Ent (o).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	// };
 }
 
 // orig_mon_shambler.qc:228
@@ -448,11 +378,8 @@ static void sham_magic4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() sham_magic4     =[      $magic4,       sham_magic5    ]
-	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// self.owner.frame = 1;
 	self->owner.set (&qfields::frame, 1.0f);
-	// };
 }
 
 // orig_mon_shambler.qc:233
@@ -460,16 +387,13 @@ static void sham_magic5_act (Ent self)
 {
 	QCPP_VM ();
 	// void() sham_magic5     =[      $magic5,       sham_magic6    ]
-	// if(VR_AimCone_Wait(sham_magic5, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
+	// QVR: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::sham_magic5), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
-	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// self.owner.frame = 2;
 	self->owner.set (&qfields::frame, 2.0f);
-	// };
 }
 
 // orig_mon_shambler.qc:240
@@ -477,18 +401,14 @@ static void sham_magic6_act (Ent)
 {
 	QCPP_VM ();
 	// void() sham_magic6     =[      $magic6,       sham_magic9    ]
-	// remove(self.owner);
 	bi::remove (E (G->self)->owner);
-	// if(MG3_Campaign()) self.count = 0; // (Dawn of the Machine's blows before its lightning: MG3_ShamblerCasts)
+	// (Dawn of the Machine's blows before its lightning: MG3_ShamblerCasts)
 	if (qc::MG3_Campaign () != 0.0f)
 	{
 		game::self ().set (&qfields::count, 0.0f);
 	}
-	// CastLightning();
 	qc::CastLightning ();
-	// sound(self, CHAN_WEAPON, "shambler/sboom.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::shambler_sboom_wav, 1.0f, qk::ATTN_NORM);
-	// };
 }
 
 // orig_mon_shambler.qc:251
@@ -496,13 +416,10 @@ static void sham_magic11_act (Ent)
 {
 	QCPP_VM ();
 	// void() sham_magic11    =[      $magic11,      sham_magic12   ]
-	// if(skill == 3)
 	if (G->skill == 3.0f)
 	{
-		// CastLightning();
 		qc::CastLightning ();
 	}
-	// };
 }
 
 // orig_mon_shambler.qc:268
@@ -510,31 +427,23 @@ void sham_pain (Ent self, Ent, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::sham_pain);
-	// sound(self, CHAN_VOICE, "shambler/shurt2.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_shurt2_wav, 1.0f, qk::ATTN_NORM);
-	// if(self.health <= 0)
 	if (self->health <= 0.0f)
 	{
-		// return;        // allready dying, don't go into pain frame
+		// allready dying, don't go into pain frame
 		return;
 	}
-	// if(random()*400 > damage)
 	if ((qbi::random () * 400.0f) > damage)
 	{
-		// return;        // didn't flinch
+		// didn't flinch
 		return;
 	}
-	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// self.pain_finished = time + 2;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
-	// sham_pain1();
 	game::playFrame (game::Fn (fnum::sham_pain1));
-	// };
 }
 
 // orig_mon_shambler.qc:288
@@ -570,7 +479,6 @@ void ShamblerDropImpl (Ent entPlayer)
 									if (!QI (qc::TryEnemyDrop (G->self, entPlayer, 3.0f, 0.100000001f)))
 									{
 									}
-									// }
 								}
 							}
 						}
@@ -587,24 +495,18 @@ void ShamblerDrop ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShamblerDrop);
 	const Ent self = game::self ();
-	// entPlayer = FindEntPlayerForDrop();
 	int entPlayer = qc::FindEntPlayerForDrop ().ofs ();
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// if(entPlayer != world)
 	if (entPlayer != G->world.ofs ())
 	{
-		// if(ShouldDropEnemyWpn(0.45)) { ShamblerDropImpl(entPlayer); }
 		if (qc::ShouldDropEnemyWpn (0.449999988f) != 0.0f)
 		{
 			qc::ShamblerDropImpl (Ent (entPlayer));
 		}
-		// if(ShouldDropEnemyWpn(0.45)) { ShamblerDropImpl(entPlayer); }
 		if (qc::ShouldDropEnemyWpn (0.449999988f) != 0.0f)
 		{
 			qc::ShamblerDropImpl (Ent (entPlayer));
 		}
-		// }
 	}
 }
 
@@ -614,29 +516,18 @@ void sham_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::sham_die);
 	const Ent self = game::self ();
-	// if(self.health < -60)
 	if (self->health < -60.0f)
 	{
-		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-		// ThrowHead ("progs/h_shams.mdl", self.health);
 		qc::ThrowHead (self, qstr::progs_h_shams_mdl, self->health);
-		// ThrowGib("progs/gib1.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-		// ThrowGib("progs/gib2.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
-		// ThrowGib("progs/gib3.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
-		// ShamblerDrop();
 		qc::ShamblerDrop ();
-		// return;
 		return;
 	}
-	// sound(self, CHAN_VOICE, "shambler/sdeath.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_sdeath_wav, 1.0f, qk::ATTN_NORM);
-	// sham_death1();
 	game::playFrame (game::Fn (fnum::sham_death1));
-	// };
 }
 
 // orig_mon_shambler.qc:350
@@ -644,33 +535,19 @@ void monster_shambler_precache ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_shambler_precache);
-	// precache_model("progs/shambler.mdl");
 	bi::precache_model (qstr::progs_shambler_mdl);
-	// precache_model("progs/s_light.mdl");
 	bi::precache_model (qstr::progs_s_light_mdl);
-	// precache_model("progs/h_shams.mdl");
 	bi::precache_model (qstr::progs_h_shams_mdl);
-	// precache_model("progs/bolt.mdl");
 	bi::precache_model (qstr::progs_bolt_mdl);
-	// precache_sound("shambler/sattck1.wav");
 	bi::precache_sound (qstr::shambler_sattck1_wav);
-	// precache_sound("shambler/sboom.wav");
 	bi::precache_sound (qstr::shambler_sboom_wav);
-	// precache_sound("shambler/sdeath.wav");
 	bi::precache_sound (qstr::shambler_sdeath_wav);
-	// precache_sound("shambler/shurt2.wav");
 	bi::precache_sound (qstr::shambler_shurt2_wav);
-	// precache_sound("shambler/sidle.wav");
 	bi::precache_sound (qstr::shambler_sidle_wav);
-	// precache_sound("shambler/ssight.wav");
 	bi::precache_sound (qstr::shambler_ssight_wav);
-	// precache_sound("shambler/melee1.wav");
 	bi::precache_sound (qstr::shambler_melee1_wav);
-	// precache_sound("shambler/melee2.wav");
 	bi::precache_sound (qstr::shambler_melee2_wav);
-	// precache_sound("shambler/smack.wav");
 	bi::precache_sound (qstr::shambler_smack_wav);
-	// }
 }
 
 /*QUAKED monster_shambler (1 0 0) (-32 -32 -24) (32 32 64) Ambush
@@ -680,66 +557,41 @@ void monster_shambler (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_shambler);
-	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
 	// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_shambler, $death11, $death1, -1, -1); // VR: knocked down (vr_knockdown.qc): its death backwards
 	qc::VR_Knockdown_SetupReverse (self, G->cvarh_vr_knockdown_chance_shambler, 93.0f, 83.0f, -1.0f, -1.0f);
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// monster_shambler_precache();
 	qc::monster_shambler_precache ();
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt){
 	if ((!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self->cnt)
 	{
-		// self.cnt = -1;
 		self.set (&qfields::cnt, -1.0f);
 	}
-	// self.health = 600;
 	self.set (&qfields::health, 600.0f);
-	// self.th_stand = sham_stand1;
 	self.set (&qfields::th_stand, game::Fn (fnum::sham_stand1));
-	// self.th_walk = sham_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::sham_walk1));
-	// self.th_run = sham_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::sham_run1));
-	// self.th_die = sham_die;
 	self.set (&qfields::th_die, game::Fn (fnum::sham_die));
-	// self.th_melee = sham_melee;
 	self.set (&qfields::th_melee, game::Fn (fnum::sham_melee));
-	// self.th_missile = sham_magic1;
 	self.set (&qfields::th_missile, game::Fn (fnum::sham_magic1));
-	// self.th_pain = sham_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::sham_pain));
-	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
-		// self.use = shambler_start;
 		self.set (&qfields::use, game::Fn (fnum::shambler_start));
-		// return;
 		return;
 	}
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/shambler.mdl");
 	bi::setmodel (self, qstr::progs_shambler_mdl);
-	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	bi::setsize (self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
-	// walkmonster_start();
 	qc::walkmonster_start (self);
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

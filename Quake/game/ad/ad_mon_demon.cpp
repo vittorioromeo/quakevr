@@ -134,7 +134,6 @@ static void ad_demon1_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_demon1_walk1 =[ $walk1,  ad_demon1_walk2 ] {
-	// ad_monster_footstep(ad_FALSE); ad_monster_idle_sound(); ad_ai_walk(8);};
 	qc::ad_monster_footstep (game::self (), 0.0f);
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_walk (8.0f);
@@ -145,60 +144,48 @@ void ad_Demon_Claw (float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Demon_Claw);
-	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
 		return;
 	}
-	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
-	// VR_MeleeArc_TurnBegin(); ad_ai_face (); VR_MeleeArc_TurnEnd(); // AD support: melee arc: the swing's turn held (fight.qc)      // Turn towards enemy target
+	// AD support: melee arc: the swing's turn held (fight.qc)      // Turn towards enemy target
 	qc::VR_MeleeArc_TurnBegin (game::self ());
 	qc::ad_ai_face (game::self ());
 	qc::VR_MeleeArc_TurnEnd (game::self ());
-	// local vector ad_before = self.origin; // QVR: (VR_MeleeSpace_Step: fight.qc)
+	// QVR: (VR_MeleeSpace_Step: fight.qc)
 	glm::vec3 ad_before = E (G->self)->origin;
-	// ad_walkmove (self.ideal_yaw, 12);
 	qc::ad_walkmove (game::self (), E (G->self)->ideal_yaw, 12.0f);
-	// VR_MeleeSpace_Step(ad_before); // Get extra close to enemy target
+	// Get extra close to enemy target
 	qc::VR_MeleeSpace_Step (game::self (), ad_before);
-	// ad_ai_damagebreakable(20);   // Damage any breakables
+	// Damage any breakables
 	qc::ad_ai_damagebreakable (20.0f);
-	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEDEMON,ad_FALSE), ad_FALSE, ad_FALSE) || !self.enemy.takedamage) { // AD support: reach and melee arc (fight.qc
+	// AD support: reach and melee arc (fight.qc
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEDEMON, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
 	QCPP_CALL (537599, 3, game::entrySelf<qc::VR_MeleeBlow>);
 	if (!F (OFS_RETURN) || !E (E (G->self)->enemy)->takedamage)
 	{
-		// if (random() < 0.5) sound (self, ad_CHAN_WEAPON, "weapons/sword1a.wav", 1, ad_ATTN_NORM);
 		if (qbi::random () < 0.5f)
 		{
 			qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_sword1a_wav, 1.0f, qk::ATTN_NORM);
-			// else sound (self, ad_CHAN_WEAPON, "weapons/sword1b.wav", 1, ad_ATTN_NORM);
 			return;
 		}
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_sword1b_wav, 1.0f, qk::ATTN_NORM);
-		// };
 		return;
 	}
-	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
 		qc::ad_PoisonDeBuff (Ent (QI (E (G->self)->enemy.bits ())));
 	}
-	// sound (self, ad_CHAN_WEAPON, "demon/dhit2.wav", 1, ad_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::demon_dhit2_wav, 1.0f, qk::ATTN_NORM);
-	// ad_ldmg = 10 + 5*random();
 	float ad_ldmg = 10.0f + (5.0f * qbi::random ());
-	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
 	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
-	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
 	qc::ad_SpawnMeatSpray (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_side);
-	// };
 }
 
 // ad/ad_mon_demon.qc:128
@@ -206,70 +193,55 @@ void ad_Demon_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Demon_JumpTouch);
-	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
-	// ad_ai_jumpbreakable(50);    // Damage any breakables
+	// Damage any breakables
 	qc::ad_ai_jumpbreakable (50.0f);
-	// self.touch = ad_SUB_Null;    // No more touching
+	// No more touching
 	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
-	// self.count = self.count + 1;  // Total amount of touch jumps
+	// Total amount of touch jumps
 	game::self ().set (&qfields::count, E (G->self)->count + 1.0f);
-	// self.think = self.ad_th_jumpexit;  // Exit frame
+	// Exit frame
 	game::self ().set (&qfields::think, E (G->self)->ad_th_jumpexit);
-	// if (self.ad_jumptouch == other) self.jump_flag = time + ad_MONAI_JUMPTIMEOUT;
 	if (E (G->self)->ad_jumptouch == G->other)
 	{
 		game::self ().set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPTIMEOUT);
 	}
-	// self.ad_jumptouch = other;    // Keep track of touch target
+	// Keep track of touch target
 	game::self ().set (&qfields::ad_jumptouch, G->other);
-	// if (self.ad_classtype != other.ad_classtype && other.takedamage) {
 	if ((E (G->self)->ad_classtype != E (G->other)->ad_classtype) && E (G->other)->takedamage)
 	{
-		// if ( vlen(self.velocity) > 300 ) {
 		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
-			// ad_ldmg = 40 + 10*random();
 			float ad_ldmg = 40.0f + (10.0f * qbi::random ());
-			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
-			// ad_SpawnMeatSpray(self, other, ad_FALSE);
 			qc::ad_SpawnMeatSpray (G->self, G->other, 0.0f);
-			// ad_SpawnMeatSpray(self, other, ad_FALSE);
 			qc::ad_SpawnMeatSpray (G->self, G->other, 0.0f);
-			// ad_SpawnMeatSpray(self, other, ad_FALSE);
 			qc::ad_SpawnMeatSpray (G->self, G->other, 0.0f);
-			// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 			if (E (G->self)->ad_poisonous != 0.0f)
 			{
 				qc::ad_PoisonDeBuff (Ent (QI (E (G->self)->enemy.bits ())));
 			}
-			// if (self.health < 1) return; // QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
+			// QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
 		}
 	}
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
-	// if (!checkbottom(self)) {
 	if (!QI (bi::checkbottom (G->self)))
 	{
-		// if (self.flags & ad_FL_ONGROUND) {
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
-			// if (self.count < 2)  self.think = self.ad_th_jump;
 			if (E (G->self)->count < 2.0f)
 			{
 				game::self ().set (&qfields::think, E (G->self)->ad_th_jump);
 			}
-			// self.nextthink = time + 0.1;
 		}
 	}
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // ad/ad_mon_demon.qc:170
@@ -278,11 +250,9 @@ static void ad_demon1_jump1_act (Ent self)
 	QCPP_VM ();
 	// void() ad_demon1_jump1 =[ $leap1,  ad_demon1_jump2 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	// self.jump_flag = time; // No jump time limits
+	// No jump time limits
 	self.set (&qfields::jump_flag, G->time);
-	// sound (self, ad_CHAN_VOICE, "demon/djump.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::demon_djump_wav, 1.0f, qk::ATTN_NORM);
-	// };
 }
 
 // ad/ad_mon_demon.qc:176
@@ -290,22 +260,15 @@ static void ad_demon1_jump4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_demon1_jump4 =[ $leap4,  ad_demon1_jump5 ] {
-	// ad_ai_face();
 	qc::ad_ai_face (self);
-	// self.jump_flag = time; // No jump time limits
+	// No jump time limits
 	self.set (&qfields::jump_flag, G->time);
-	// self.touch = ad_Demon_JumpTouch;
 	self.set (&qfields::touch, game::Fn (fnum::ad_Demon_JumpTouch));
-	// makevectors (self.angles);
 	bi::makevectors (self->angles);
-	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
 	self.set (&qfields::velocity,
 	          (G->v_forward * self->ad_jumpdist.x) + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z));
-	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
-	// };
 }
 
 // ad/ad_mon_demon.qc:192
@@ -313,17 +276,13 @@ static void ad_demon1_jump10_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_demon1_jump10 =[  $leap10, ad_demon1_jump1 ] {
-	// if (ad_CheckZeroVector(self.velocity) || self.oldorigin == self.origin) {
 	if (qc::ad_CheckZeroVector (self->velocity) || qveq (self->oldorigin, self->origin))
 	{
-		// self.ideal_yaw = random() * 360; //random jump angle
+		// random jump angle
 		self.set (&qfields::ideal_yaw, qbi::random () * 360.0f);
-		// self.think = ad_demon1_jump3;
 		self.set (&qfields::think, game::Fn (fnum::ad_demon1_jump3));
 	}
-	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
-	// };
 }
 
 // ad/ad_mon_demon.qc:216
@@ -331,36 +290,25 @@ void ad_demon1_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_demon1_pain);
-	// if (self.touch == ad_Demon_JumpTouch) return;
 	if (self->touch == game::Fn (fnum::ad_Demon_JumpTouch))
 	{
 		return;
 	}
-	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
-	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
-		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
-		// if (self.ad_pain_check == 1) ad_demon1_pain1 ();
 		if (self->ad_pain_check == 1.0f)
 		{
 			game::playFrame (game::Fn (fnum::ad_demon1_pain1));
-			// };
 			return;
 		}
-		// else if (self.ad_pain_check == 2) {
 		if (self->ad_pain_check == 2.0f)
 		{
-			// self.ad_pain_finished = time + 0.6;
 			self.set (&qfields::ad_pain_finished, G->time + 0.600000024f);
-			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
-			// ad_demon1_pain1 ();
 			game::playFrame (game::Fn (fnum::ad_demon1_pain1));
 		}
-		// };
 	}
 }
 
@@ -369,17 +317,12 @@ void ad_demon1_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_demon1_die);
-	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
-	// if (!self.ad_gibbed) {
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		// sound (self, ad_CHAN_VOICE, "demon/ddeath.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::demon_ddeath_wav, 1.0f, qk::ATTN_NORM);
-		// ad_demon1_death1 ();
 		game::playFrame (game::Fn (fnum::ad_demon1_death1));
 	}
-	// };
 }
 
 // ad/ad_mon_demon.qc:264
@@ -387,183 +330,133 @@ void ad_monster_demon1 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_demon1);
-	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
-	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
-	// self.mdl = "progs/mon_demon.mdl";
 	game::self ().set (&qfields::mdl, qstr::progs_mon_demon_mdl);
-	// self.ad_headmdl = "progs/h_demon.mdl";
 	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_demon_mdl);
-	// self.ad_gib1mdl = "progs/gib_dmleg1.mdl";  // Left leg
+	// Left leg
 	game::self ().set (&qfields::ad_gib1mdl, qstr::progs_gib_dmleg1_mdl);
-	// self.ad_gib2mdl = "progs/gib_dmleg2.mdl";  // Right leg
+	// Right leg
 	game::self ().set (&qfields::ad_gib2mdl, qstr::progs_gib_dmleg2_mdl);
-	// self.ad_gib3mdl = "progs/gib_dmtail.mdl";  // Tail
+	// Tail
 	game::self ().set (&qfields::ad_gib3mdl, qstr::progs_gib_dmtail_mdl);
-	// self.ad_gib4mdl = "progs/gib_dmclaw1.mdl";  // Claw 1
+	// Claw 1
 	game::self ().set (&qfields::ad_gib4mdl, qstr::progs_gib_dmclaw1_mdl);
-	// self.ad_gib5mdl = "progs/gib_dmclaw2.mdl";  // Claw 2
+	// Claw 2
 	game::self ().set (&qfields::ad_gib5mdl, qstr::progs_gib_dmclaw2_mdl);
-	// precache_model (self.mdl);
 	bi::precache_model (E (G->self)->mdl);
-	// precache_model (self.ad_headmdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
-	// precache_model (self.ad_gib1mdl);
 	bi::precache_model (E (G->self)->ad_gib1mdl);
-	// precache_model (self.ad_gib2mdl);
 	bi::precache_model (E (G->self)->ad_gib2mdl);
-	// precache_model (self.ad_gib3mdl);
 	bi::precache_model (E (G->self)->ad_gib3mdl);
-	// precache_model (self.ad_gib4mdl);  // Always precache extra models
+	// Always precache extra models
 	bi::precache_model (E (G->self)->ad_gib4mdl);
-	// precache_model (self.ad_gib5mdl);  // regardless if picked or not
+	// regardless if picked or not
 	bi::precache_model (E (G->self)->ad_gib5mdl);
-	// if (random() < 0.5) self.ad_gib1mdl = self.ad_gib4mdl;
 	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib1mdl, E (G->self)->ad_gib4mdl);
 	}
-	// if (random() < 0.5) self.ad_gib2mdl = self.ad_gib5mdl;
 	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib2mdl, E (G->self)->ad_gib5mdl);
 	}
-	// self.ad_gib4mdl = ""; self.ad_gib5mdl = "";
 	game::self ().set (&qfields::ad_gib4mdl, qstr::empty);
 	game::self ().set (&qfields::ad_gib5mdl, qstr::empty);
-	// self.ad_idle_sound = "demon/idle1.wav";
 	game::self ().set (&qfields::ad_idle_sound, qstr::demon_idle1_wav);
-	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (E (G->self)->ad_idle_sound);
-	// self.ad_pain_sound = "demon/dpain1.wav";
 	game::self ().set (&qfields::ad_pain_sound, qstr::demon_dpain1_wav);
-	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (E (G->self)->ad_pain_sound);
-	// precache_sound ("demon/ddeath.wav");
 	bi::precache_sound (qstr::demon_ddeath_wav);
-	// precache_sound ("demon/dhit2.wav");
 	bi::precache_sound (qstr::demon_dhit2_wav);
-	// precache_sound ("demon/djump.wav");
 	bi::precache_sound (qstr::demon_djump_wav);
-	// precache_sound ("weapons/sword1a.wav");
 	bi::precache_sound (qstr::weapons_sword1a_wav);
-	// precache_sound ("weapons/sword1b.wav");
 	bi::precache_sound (qstr::weapons_sword1b_wav);
-	// self.ad_sight_sound = "demon/sight2.wav";
 	game::self ().set (&qfields::ad_sight_sound, qstr::demon_sight2_wav);
-	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (E (G->self)->ad_sight_sound);
-	// if (self.ad_poisonous) {
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
-		// ad_precache_poisongibs();   // precache gibs
+		// precache gibs
 		qc::ad_precache_poisongibs ();
-		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
+		// Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		// self.ad_exactskin = 1;
 		game::self ().set (&qfields::ad_exactskin, 1.0f);
-		// self.ad_gib1skin = self.ad_gib2skin = self.ad_gib3skin = 1;
 		game::self ().set (&qfields::ad_gib3skin, 1.0f);
 		game::self ().set (&qfields::ad_gib2skin, 1.0f);
 		game::self ().set (&qfields::ad_gib1skin, 1.0f);
 	}
-	// self.solid = ad_SOLID_NOT;    // No interaction with world
+	// No interaction with world
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
+	// Static item, no movement
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// if (ad_CheckZeroVector(self.ad_idmins)) self.ad_idmins = ad_VEC_HULL2_MIN;
 	if (qc::ad_CheckZeroVector (E (G->self)->ad_idmins) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_idmins, qk::VEC_HULL2_MIN);
 	}
-	// if (ad_CheckZeroVector(self.ad_idmaxs)) self.ad_idmaxs = ad_VEC_HULL2_MAX;
 	if (qc::ad_CheckZeroVector (E (G->self)->ad_idmaxs) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_idmaxs, qk::VEC_HULL2_MAX);
 	}
-	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_WIDE;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{
 		game::self ().set (&qfields::ad_bboxtype, qk::ad_BBOX_WIDE);
 	}
-	// if (self.health < 1) self.health = ad_HP_MONDEMON1;
 	if (E (G->self)->health < 1.0f)
 	{
 		game::self ().set (&qfields::health, qk::ad_HP_MONDEMON1);
 	}
-	// self.ad_gibhealth = -80;
 	game::self ().set (&qfields::ad_gibhealth, -80.0f);
-	// self.ad_gibbed = ad_FALSE;
 	game::self ().set (&qfields::ad_gibbed, 0.0f);
-	// self.ad_pain_flinch = 200;    // takes alot to pain
+	// takes alot to pain
 	game::self ().set (&qfields::ad_pain_flinch, 200.0f);
-	// self.ad_pain_longanim = ad_TRUE;   // can be chopped with shadow axe
+	// can be chopped with shadow axe
 	game::self ().set (&qfields::ad_pain_longanim, 1.0f);
-	// self.ad_pain_timeout = 2;    // High pain threshold
+	// High pain threshold
 	game::self ().set (&qfields::ad_pain_timeout, 2.0f);
-	// self.ad_steptype = ad_FS_TYPESLOW;  // Tiny feet/nails
+	// Tiny feet/nails
 	game::self ().set (&qfields::ad_steptype, qk::ad_FS_TYPESLOW);
-	// self.ad_blockudeath = ad_TRUE;   // no humanoid death sound
+	// no humanoid death sound
 	game::self ().set (&qfields::ad_blockudeath, 1.0f);
-	// self.ad_meleeoffset = '32 0 10';  // Claw attack offset
+	// Claw attack offset
 	game::self ().set (&qfields::ad_meleeoffset, glm::vec3 (32.0f, 0.0f, 10.0f));
-	// self.ad_deathstring = " was eviscerated by a Fiend\n";
 	game::self ().set (&qfields::ad_deathstring, qstr::was_eviscerated_by_a_fiend_nl);
-	// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '600 0 250';
 	if (qc::ad_CheckZeroVector (E (G->self)->ad_jumpdist) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_jumpdist, glm::vec3 (600.0f, 0.0f, 250.0f));
 	}
-	// if (self.ad_jumprange_x <= 0) self.ad_jumprange_x = ad_MONAI_JUMPDEMONNEAR;
 	if (E (G->self)->ad_jumprange.x <= 0.0f)
 	{
 		QSETF (G->self, fld::ad_jumprange_x, 538095, qk::ad_MONAI_JUMPDEMONNEAR);
 	}
-	// if (self.ad_jumprange_y <= self.ad_jumprange_x) self.ad_jumprange_y = ad_MONAI_JUMPDEMONFAR;
 	if (E (G->self)->ad_jumprange.y <= E (G->self)->ad_jumprange.x)
 	{
 		QSETF (G->self, fld::ad_jumprange_y, 538101, qk::ad_MONAI_JUMPDEMONFAR);
 	}
-	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);
-	// self.ad_resist_rockets = self.ad_resist_cells = 0;
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
-	// self.ad_th_checkattack = ad_DemonCheckAttack;
 	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_DemonCheckAttack));
-	// self.ad_th_stand = ad_demon1_stand1;
 	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_demon1_stand1));
-	// self.ad_th_walk = ad_demon1_walk1;
 	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_demon1_walk1));
-	// self.ad_th_run = ad_demon1_run1;
 	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_demon1_run1));
-	// self.ad_th_melee = ad_demon1_atta1;  // one of two attacks
+	// one of two attacks
 	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_demon1_atta1));
-	// self.ad_th_jump = ad_demon1_jump1;  // jump attack
+	// jump attack
 	game::self ().set (&qfields::ad_th_jump, game::Fn (fnum::ad_demon1_jump1));
-	// self.ad_th_jumpexit = ad_demon1_jump11;
 	game::self ().set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_demon1_jump11));
-	// self.ad_th_pain = ad_demon1_pain;
 	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_demon1_pain));
-	// self.ad_th_die = ad_demon1_die;
 	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_demon1_die));
-	// self.ad_classtype = ad_CT_MONDEMON;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONDEMON);
-	// self.ad_classgroup = ad_CG_DEMON;
 	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_DEMON);
-	// self.ad_classmove = ad_MON_MOVEWALK;
 	game::self ().set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
-	// ad_monster_start();
 	qc::ad_monster_start ();
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

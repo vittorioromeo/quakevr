@@ -120,13 +120,10 @@ static void shal_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() shal_walk1     =[      $walk2,       shal_walk2    ] {
-	// if(random() < 0.2)
 	if (qbi::random () < 0.200000003f)
 	{
-		// sound(self, CHAN_VOICE, "shalrath/idle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shalrath_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// ai_walk(6);};
 	qc::ai_walk (6.0f);
 }
 
@@ -135,13 +132,10 @@ static void shal_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void() shal_run1     =[      $walk2,       shal_run2    ] {
-	// if(random() < 0.2)
 	if (qbi::random () < 0.200000003f)
 	{
-		// sound(self, CHAN_VOICE, "shalrath/idle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shalrath_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// ai_run(6);};
 	qc::ai_run (6.0f);
 }
 
@@ -150,19 +144,13 @@ void shalrath_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shalrath_pain);
-	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// sound(self, CHAN_VOICE, "shalrath/pain.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shalrath_pain_wav, 1.0f, qk::ATTN_NORM);
-	// shal_pain1();
 	game::playFrame (game::Fn (fnum::shal_pain1));
-	// self.pain_finished = time + 3;
 	self.set (&qfields::pain_finished, G->time + 3.0f);
-	// };
 }
 
 // orig_mon_shalrath.qc:118
@@ -170,29 +158,18 @@ void shalrath_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::shalrath_die);
-	// if(self.health < -90)
 	if (self->health < -90.0f)
 	{
-		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-		// ThrowHead ("progs/h_shal.mdl", self.health);
 		qc::ThrowHead (self, qstr::progs_h_shal_mdl, self->health);
-		// ThrowGib("progs/gib1.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-		// ThrowGib("progs/gib2.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
-		// ThrowGib("progs/gib3.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
-		// return;
 		return;
 	}
-	// sound(self, CHAN_VOICE, "shalrath/death.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shalrath_death_wav, 1.0f, qk::ATTN_NORM);
-	// shal_death1();
 	game::playFrame (game::Fn (fnum::shal_death1));
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// };
 }
 
 // orig_mon_shalrath.qc:144
@@ -200,64 +177,40 @@ void ShalMissile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShalMissile);
-	// if(!VR_AI_ShotReady(self.origin + '0 0 10')) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, self->origin + glm::vec3 (0.0f, 0.0f, 10.0f))))
 	{
 		return;
 	}
-	// dir = normalize((VR_AI_Origin(self.enemy) + '0 0 10') - self.origin);
 	glm::vec3 v0 = qc::VR_AI_Origin (self, self->enemy) + glm::vec3 (0.0f, 0.0f, 10.0f);
 	glm::vec3 dir = qbi::normalize (v0 - self->origin);
-	// dist = vlen(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 	float dist = qbi::vlen (QV (OFS_RETURN) - self->origin);
-	// flytime = dist * 0.002;
 	float flytime = dist * 0.00200000009f;
-	// if(flytime < 0.1)
 	if (flytime < 0.100000001f)
 	{
-		// flytime = 0.1;
 		flytime = 0.100000001f;
 	}
-	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// sound(self, CHAN_WEAPON, "shalrath/attack2.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::shalrath_attack2_wav, 1.0f, qk::ATTN_NORM);
-	// missile = spawn();
 	int missile = bi::spawn ().ofs ();
-	// missile.owner = self;
 	Ent (missile).set (&qfields::owner, self);
-	// VR_AI_Tag(missile);
 	qc::VR_AI_Tag (self, Ent (missile));
-	// missile.solid = SOLID_BBOX;
 	Ent (missile).set (&qfields::solid, qk::SOLID_BBOX);
-	// missile.movetype = MOVETYPE_FLYMISSILE;
 	Ent (missile).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
-	// setmodel(missile, "progs/v_spike.mdl");
 	bi::setmodel (Ent (missile), qstr::progs_v_spike_mdl);
-	// setsize(missile, '0 0 0', '0 0 0');
 	bi::setsize (Ent (missile), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// missile.origin = self.origin + '0 0 10';
 	Ent (missile).set (&qfields::origin, self->origin + glm::vec3 (0.0f, 0.0f, 10.0f));
-	// missile.velocity = dir * 400;
 	Ent (missile).set (&qfields::velocity, dir * 400.0f);
-	// missile.avelocity = '300 300 300';
 	Ent (missile).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));
-	// missile.nextthink = flytime + time;
 	Ent (missile).set (&qfields::nextthink, flytime + G->time);
-	// missile.think = ShalHome;
 	Ent (missile).set (&qfields::think, game::Fn (fnum::ShalHome));
-	// if(MG3_Campaign())
 	if (qc::MG3_Campaign () != 0.0f)
 	{
-		// missile.classname = "shal_missile"; // (Dawn of the Machine's balls keep apart: MG3_ShalSteer)
+		// (Dawn of the Machine's balls keep apart: MG3_ShalSteer)
 		Ent (missile).set (&qfields::classname, qstr::shal_missile);
 	}
-	// missile.enemy = self.enemy;
 	Ent (missile).set (&qfields::enemy, self->enemy);
-	// missile.touch = ShalMissileTouch;
 	Ent (missile).set (&qfields::touch, game::Fn (fnum::ShalMissileTouch));
-	// };
 }
 
 // orig_mon_shalrath.qc:181
@@ -265,41 +218,28 @@ void ShalHome (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShalHome);
-	// vtemp = VR_AI_HomePoint(self.enemy.origin + '0 0 10');
 	glm::vec3 vtemp = qc::VR_AI_HomePoint (self, E (self->enemy)->origin + glm::vec3 (0.0f, 0.0f, 10.0f));
-	// if(self.enemy.health < 1)
 	if (E (self->enemy)->health < 1.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// dir = normalize(vtemp - self.origin);
 	glm::vec3 dir = qbi::normalize (vtemp - self->origin);
-	// if(MG3_ShalSteer(dir))
 	if (qc::MG3_ShalSteer (self, dir) != 0.0f)
 	{
-		// return; // QVR: Dawn of the Machine's (vr_mg3_bn.qc)
+		// QVR: Dawn of the Machine's (vr_mg3_bn.qc)
 		return;
 	}
-	// if(skill == 3)
 	if (G->skill == 3.0f)
 	{
-		// self.velocity = dir * 350;
 		self.set (&qfields::velocity, dir * 350.0f);
-		// else
-		// self.velocity = dir * 250;
 	}
 	else
 	{
 		self.set (&qfields::velocity, dir * 250.0f);
-		// self.nextthink = time + 0.2;
 	}
 	self.set (&qfields::nextthink, G->time + 0.200000003f);
-	// self.think = ShalHome;
 	self.set (&qfields::think, game::Fn (fnum::ShalHome));
-	// };
 }
 
 // orig_mon_shalrath.qc:201
@@ -307,41 +247,27 @@ void ShalMissileTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ShalMissileTouch);
-	// if(other == self.owner)
 	if (G->other == E (G->self)->owner)
 	{
-		// return;        // don't explode on owner
+		// don't explode on owner
 		return;
 	}
-	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
+	// VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
-	// if(other.classname == "monster_zombie")
 	if (QCPP_SEQ (E (G->other)->classname, qstr::monster_zombie))
 	{
-		// T_Damage(other, self, self, 110);
 		qc::T_Damage (G->other, G->self, G->self, 110.0f);
 	}
-	// T_RadiusDamage(self, self.owner, 40, world);
 	qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), 40.0f, G->world);
-	// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NORM);
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
-	// self.velocity = '0 0 0';
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.touch = SUB_Null;
 	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
-	// setmodel(self, "progs/s_explod.spr");
 	bi::setmodel (G->self, qstr::progs_s_explod_spr);
-	// self.solid = SOLID_NOT;
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	// s_explode1();
 	game::playFrame (game::Fn (fnum::s_explode1));
-	// };
 }
 
 /*QUAKED monster_shalrath (1 0 0) (-32 -32 -24) (32 32 48) Ambush
@@ -351,82 +277,50 @@ void monster_shalrath (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_shalrath);
-	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model2("progs/shalrath.mdl");
 	bi::precache_model2 (qstr::progs_shalrath_mdl);
-	// precache_model2("progs/h_shal.mdl");
 	bi::precache_model2 (qstr::progs_h_shal_mdl);
-	// precache_model2("progs/v_spike.mdl");
 	bi::precache_model2 (qstr::progs_v_spike_mdl);
-	// precache_sound2("shalrath/attack.wav");
 	bi::precache_sound2 (qstr::shalrath_attack_wav);
-	// precache_sound2("shalrath/attack2.wav");
 	bi::precache_sound2 (qstr::shalrath_attack2_wav);
-	// precache_sound2("shalrath/death.wav");
 	bi::precache_sound2 (qstr::shalrath_death_wav);
-	// precache_sound2("shalrath/idle.wav");
 	bi::precache_sound2 (qstr::shalrath_idle_wav);
-	// precache_sound2("shalrath/pain.wav");
 	bi::precache_sound2 (qstr::shalrath_pain_wav);
-	// precache_sound2("shalrath/sight.wav");
 	bi::precache_sound2 (qstr::shalrath_sight_wav);
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt){
 	if ((!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self->cnt)
 	{
-		// self.cnt = -1;
 		self.set (&qfields::cnt, -1.0f);
 	}
-	// self.health = 400;
 	self.set (&qfields::health, 400.0f);
-	// self.th_stand = shal_stand;
 	self.set (&qfields::th_stand, game::Fn (fnum::shal_stand));
-	// self.th_walk = shal_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::shal_walk1));
-	// self.th_run = shal_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::shal_run1));
-	// self.th_die = shalrath_die;
 	self.set (&qfields::th_die, game::Fn (fnum::shalrath_die));
-	// self.th_pain = shalrath_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::shalrath_pain));
-	// self.th_missile = shal_attack1;
 	self.set (&qfields::th_missile, game::Fn (fnum::shal_attack1));
-	// self.th_vrshove = shal_shove1; // (VR: up close, vr_enemyshove.qc)
+	// (VR: up close, vr_enemyshove.qc)
 	self.set (&qfields::th_vrshove, game::Fn (fnum::shal_shove1));
 	// self.vr_eshove_kind = VR_ESHOVE_VORE; // (syshands2: the vore's shove, vr_enemyshove.cpp; was its classname)
 	self.set (&qfields::vr_eshove_kind, 1.0f);
-	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
-		// self.use = shalrath_start;
 		self.set (&qfields::use, game::Fn (fnum::shalrath_start));
-		// return;
 		return;
 	}
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/shalrath.mdl");
 	bi::setmodel (self, qstr::progs_shalrath_mdl);
-	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	bi::setsize (self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
-	// walkmonster_start();
 	qc::walkmonster_start (self);
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

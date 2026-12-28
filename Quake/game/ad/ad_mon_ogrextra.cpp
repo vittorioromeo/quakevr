@@ -59,36 +59,25 @@ void ad_ogre_flappyfish (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ogre_flappyfish);
-	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
 	// self.frame = ad_OGREFISH_FISHY + self.ad_walkframe;
 	self.set (&qfields::frame, self->ad_walkframe);
-	// if (self.ad_walkframe == 0)
 	if (self->ad_walkframe == 0.0f)
 	{
-		// sound (self, ad_CHAN_VOICE, "ogre/ogrefish_flappy.wav", 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogrefish_flappy_wav, 1.0f, qk::ATTN_NORM);
 	}
-	// self.ad_walkframe = self.ad_walkframe + 1;
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
-	// if (self.ad_walkframe > ad_ANIMATION_OGREFLAP) {
 	if (self->ad_walkframe > qk::ad_ANIMATION_OGREFLAP)
 	{
-		// self.ad_walkframe = 0;
 		self.set (&qfields::ad_walkframe, 0.0f);
-		// self.think = self.ad_th_altstand;
 		self.set (&qfields::think, self->ad_th_altstand);
-		// };
 		return;
 	}
-	// else self.think = ad_ogre_flappyfish;
 	self.set (&qfields::think, game::Fn (fnum::ad_ogre_flappyfish));
-	// };
 }
 
 // ad/ad_mon_ogrextra.qc:43
@@ -96,42 +85,28 @@ void ad_ogre_catchfish (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ogre_catchfish);
-	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.frame = ad_OGREFISH_CATCH + self.ad_walkframe;
 	self.set (&qfields::frame, qk::ad_OGREFISH_CATCH + self->ad_walkframe);
-	// if (self.ad_walkframe == 6)
 	if (self->ad_walkframe == 6.0f)
 	{
-		// sound (self, ad_CHAN_VOICE, "ogre/ogrefish_out.wav", 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogrefish_out_wav, 1.0f, qk::ATTN_NORM);
 	}
-	// if (self.ad_walkframe == 24)
 	if (self->ad_walkframe == 24.0f)
 	{
-		// sound (self, ad_CHAN_VOICE, "ogre/ogrefish_in.wav", 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogrefish_in_wav, 1.0f, qk::ATTN_NORM);
 	}
-	// self.ad_walkframe = self.ad_walkframe + 1;
 	self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
-	// if (self.ad_walkframe > ad_ANIMATION_OGRECATCH) {
 	if (self->ad_walkframe > qk::ad_ANIMATION_OGRECATCH)
 	{
-		// self.ad_walkframe = 0;
 		self.set (&qfields::ad_walkframe, 0.0f);
-		// self.think = self.ad_th_altstand;
 		self.set (&qfields::think, self->ad_th_altstand);
-		// };
 		return;
 	}
-	// else self.think = ad_ogre_catchfish;
 	self.set (&qfields::think, game::Fn (fnum::ad_ogre_catchfish));
-	// };
 }
 
 // ad/ad_mon_ogrextra.qc:67
@@ -139,80 +114,53 @@ void ad_ogre_fishing (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ogre_fishing);
-	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
-	// self.ad_idlebusy = ad_FALSE;
 	self.set (&qfields::ad_idlebusy, 0.0f);
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.frame = ad_OGREFISH_FISHING + self.ad_walkframe;
 	self.set (&qfields::frame, qk::ad_OGREFISH_FISHING + self->ad_walkframe);
-	// if (self.ad_walkframe == 0) {
 	if (self->ad_walkframe == 0.0f)
 	{
-		// self.lip = random();
 		self.set (&qfields::lip, qbi::random ());
-		// if (self.lip < 0.1) {
 		if (self->lip < 0.100000001f)
 		{
-			// self.think = ad_ogre_catchfish;
 			self.set (&qfields::think, game::Fn (fnum::ad_ogre_catchfish));
-			// self.ad_idlebusy = ad_TRUE;
 			self.set (&qfields::ad_idlebusy, 1.0f);
-			// else if (self.lip < 0.2) {
 		}
 		else if (self->lip < 0.200000003f)
 		{
-			// self.think = ad_ogre_flappyfish;
 			self.set (&qfields::think, game::Fn (fnum::ad_ogre_flappyfish));
-			// self.ad_idlebusy = ad_TRUE;
 			self.set (&qfields::ad_idlebusy, 1.0f);
-			// else if (self.lip < 0.3)
 		}
 		else if (self->lip < 0.300000012f)
 		{
-			// sound (self, ad_CHAN_VOICE, "ogre/ogrefish_idle.wav", 1, ad_ATTN_NORM);
 			qc::sound (self, qk::CHAN_VOICE, qstr::ogre_ogrefish_idle_wav, 1.0f, qk::ATTN_NORM);
 		}
-		// if (self.spawnflags & ad_MON_GHOST_ONLY) {
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
-		// if (self.alpha < 1) {
 		if (self->alpha < 1.0f)
 		{
-			// if (self.ad_respawn_time < time) {
 			if (self->ad_respawn_time < G->time)
 			{
-				// self.alpha = self.alpha + self.lefty;
 				self.set (&qfields::alpha, self->alpha + self->lefty);
-				// self.lefty = self.lefty + self.lefty;
 				self.set (&qfields::lefty, self->lefty + self->lefty);
-				// if (self.alpha >= 1) self.alpha = 1;
 				if (self->alpha >= 1.0f)
 				{
 					self.set (&qfields::alpha, 1.0f);
 				}
-				// else {
-				// self.pos1 = '0 0 0';
 			}
 		}
 		else
 		{
 			self.set (&qfields::pos1, glm::vec3 (0.0f, 0.0f, 0.0f));
-			// self.pos1_x = ad_crandom()*16;
 			QSETF (self, fld::pos1, 543380, qc::ad_crandom () * 16.0f);
-			// self.pos1_y = ad_crandom()*16;
 			QSETF (self, fld::pos1_y, 543384, qc::ad_crandom () * 16.0f);
-			// self.pos1_z = ad_crandom()*24;
 			QSETF (self, fld::pos1_z, 543388, qc::ad_crandom () * 24.0f);
-			// if (random() < 0.5)
 			if (qbi::random () < 0.5f)
 			{
-				// ad_particle_explode(self.origin+self.pos1, 2, 1, ad_PARTICLE_BURST_WHITE, ad_PARTICLE_BURST_LOSTUP);
 				qc::ad_particle_explode (self,
 				                         self->origin + self->pos1,
 				                         2.0f,
@@ -220,29 +168,23 @@ void ad_ogre_fishing (Ent self)
 				                         qk::ad_PARTICLE_BURST_WHITE,
 				                         qk::ad_PARTICLE_BURST_LOSTUP);
 			}
-			// if (self.ad_idlebusy == ad_FALSE) {
 		}
 	}
 	if (self->ad_idlebusy == 0.0f)
 	{
-		// self.ad_walkframe = self.ad_walkframe + 1;
 		self.set (&qfields::ad_walkframe, self->ad_walkframe + 1.0f);
-		// if (self.ad_walkframe > ad_ANIMATION_OGREFISH) self.ad_walkframe = 0;
 		if (self->ad_walkframe > qk::ad_ANIMATION_OGREFISH)
 		{
 			self.set (&qfields::ad_walkframe, 0.0f);
 		}
-		// self.think = ad_ogre_fishing;
 		self.set (&qfields::think, game::Fn (fnum::ad_ogre_fishing));
 	}
-	// };
 }
 
 // ad/ad_mon_ogrextra.qc:127
 void ad_ogre_fishpain (Ent, Ent, float)
 {
 	const FnFrame frame (fnum::ad_ogre_fishpain);
-	// void(entity ad_inf, entity ad_att, float ad_dam) ad_ogre_fishpain = {ad_ogre_fishwakeup();};
 	qc::ad_ogre_fishwakeup ();
 }
 
@@ -250,7 +192,6 @@ void ad_ogre_fishpain (Ent, Ent, float)
 void ad_ogre_fishdie ()
 {
 	const FnFrame frame (fnum::ad_ogre_fishdie);
-	// void() ad_ogre_fishdie = {};
 }
 
 // ad/ad_mon_ogrextra.qc:132
@@ -258,80 +199,54 @@ void ad_ogre_fishsetup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ogre_fishsetup);
-	// if (self.spawnflags & ad_MON_GHOST_ONLY) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
-		// self.ad_respawn_time = time + 0.3; // Wait to get into position
+		// Wait to get into position
 		self.set (&qfields::ad_respawn_time, G->time + 0.300000012f);
-		// self.lefty = 0.01;    // Exponential increase
+		// Exponential increase
 		self.set (&qfields::lefty, 0.00999999978f);
-		// self.solid = ad_SOLID_NOT;   // No interaction with world
+		// No interaction with world
 		self.set (&qfields::solid, qk::SOLID_NOT);
-		// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
+		// Static item, no movement
 		self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-		// self.takedamage = ad_DAMAGE_NO;
 		self.set (&qfields::takedamage, qk::DAMAGE_NO);
-		// self.ad_noradiusdmg = ad_TRUE;
 		self.set (&qfields::ad_noradiusdmg, 1.0f);
-		// self.ad_gibhealth = ad_MON_NEVERGIB;
 		self.set (&qfields::ad_gibhealth, qk::ad_MON_NEVERGIB);
-		// self.health = ad_LARGE_TIMER;
 		self.set (&qfields::health, qk::ad_LARGE_TIMER);
-		// self.use = ad_SUB_Null;
 		self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
-		// else {
-		// self.takedamage = ad_DAMAGE_YES;
 	}
 	else
 	{
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
-		// self.ad_noradiusdmg = ad_TRUE;
 		self.set (&qfields::ad_noradiusdmg, 1.0f);
-		// self.health = ad_MEGADEATH;
 		self.set (&qfields::health, qk::ad_MEGADEATH);
-		// self.use = ad_ogre_fishwakeup;
 		self.set (&qfields::use, game::Fn (fnum::ad_ogre_fishwakeup));
-		// if (!self.ad_attachment) {
 		if (!self->ad_attachment)
 		{
-			// self.ad_attachment = spawn();
 			self.set (&qfields::ad_attachment, bi::spawn ());
-			// setmodel(self.ad_attachment, ad_MODEL_EMPTY);
 			bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_EMPTY));
-			// setorigin(self.ad_attachment, self.origin);
 			bi::setorigin (self->ad_attachment, self->origin);
-			// setsize (self.ad_attachment, self.ad_bbmins, self.ad_bbmaxs);
 			bi::setsize (self->ad_attachment, self->ad_bbmins, self->ad_bbmaxs);
-			// self.ad_attachment.solid = ad_SOLID_BBOX;
 			self->ad_attachment.set (&qfields::solid, qk::SOLID_BBOX);
-			// self.ad_attachment.movetype = ad_MOVETYPE_STEP;
 			self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_STEP);
 		}
-		// setmodel(self, self.ad_weaponglow); // Setup fishing model pose
+		// Setup fishing model pose
 	}
 	bi::setmodel (self, self->ad_weaponglow);
-	// self.pos1 = self.origin;   // Save current origin for later
+	// Save current origin for later
 	self.set (&qfields::pos1, self->origin);
-	// if (self.spawnflags & ad_MON_GHOST_ONLY) self.skin = 2;
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
 		self.set (&qfields::skin, 2.0f);
 	}
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// self.pos2 = self.origin + ad_attack_vector('36 0 -24');
 	glm::vec3 v0 = self->origin;
 	v0 = v0 + qc::ad_attack_vector (glm::vec3 (36.0f, 0.0f, -24.0f));
 	self.set (&qfields::pos2, v0);
-	// setorigin(self, self.pos2);
 	bi::setorigin (self, self->pos2);
-	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
-	// self.ad_walkframe = 0;
 	self.set (&qfields::ad_walkframe, 0.0f);
-	// ad_ogre_fishing();
 	qc::ad_ogre_fishing (self);
-	// };
 }
 
 // ad/ad_mon_ogrextra.qc:180
@@ -340,164 +255,123 @@ void ad_monster_ogre_fishing ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_ogre_fishing);
 	const Ent self = game::self ();
-	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
-	// ad_monster_ogre_precache();
 	qc::ad_monster_ogre_precache (self);
-	// self.ad_weaponglow = "progs/mon_ogrefish.mdl";
 	self.set (&qfields::ad_weaponglow, qstr::progs_mon_ogrefish_mdl);
-	// precache_model (self.ad_weaponglow);
 	bi::precache_model (self->ad_weaponglow);
-	// precache_sound ("ogre/ogrefish_out.wav");
 	bi::precache_sound (qstr::ogre_ogrefish_out_wav);
-	// precache_sound ("ogre/ogrefish_in.wav");
 	bi::precache_sound (qstr::ogre_ogrefish_in_wav);
-	// precache_sound ("ogre/ogrefish_idle.wav");
 	bi::precache_sound (qstr::ogre_ogrefish_idle_wav);
-	// precache_sound ("ogre/ogrefish_flappy.wav");
 	bi::precache_sound (qstr::ogre_ogrefish_flappy_wav);
-	// self.solid = ad_SOLID_NOT;   // No interaction with world
+	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = ad_MOVETYPE_NONE; // Static item, no movement
+	// Static item, no movement
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_WIDE;
 	if (self->ad_bboxtype < 1.0f)
 	{
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_WIDE);
 	}
-	// self.ad_gibhealth = -80;
 	self.set (&qfields::ad_gibhealth, -80.0f);
-	// self.ad_gibbed = ad_FALSE;
 	self.set (&qfields::ad_gibbed, 0.0f);
-	// self.ad_pain_flinch = 1;   // Pain is the wakeup trigger
+	// Pain is the wakeup trigger
 	self.set (&qfields::ad_pain_flinch, 1.0f);
-	// self.ad_pain_longanim = ad_FALSE;  // Cannot be chopped with shadow axe
+	// Cannot be chopped with shadow axe
 	self.set (&qfields::ad_pain_longanim, 0.0f);
-	// self.ad_steptype = ad_FS_TYPESLOW; // Small sounding feet
+	// Small sounding feet
 	self.set (&qfields::ad_steptype, qk::ad_FS_TYPESLOW);
-	// self.ad_no_zaware = ad_FALSE;   // Fishing ogre has perfect aim!
+	// Fishing ogre has perfect aim!
 	self.set (&qfields::ad_no_zaware, 0.0f);
-	// self.ad_bouncegrenade = ad_TRUE;  // Grenades bounce off!
+	// Grenades bounce off!
 	self.set (&qfields::ad_bouncegrenade, 1.0f);
-	// self.ad_meleerange = ad_MONAI_MELEEOGRE; // Chainsaw range
+	// Chainsaw range
 	self.set (&qfields::ad_meleerange, qk::ad_MONAI_MELEEOGRE);
-	// self.ad_exactskin = 0;    // Skin defined by spawnflag
+	// Skin defined by spawnflag
 	self.set (&qfields::ad_exactskin, 0.0f);
-	// self.ad_noinfighting = ad_TRUE;  // No infighting
+	// No infighting
 	self.set (&qfields::ad_noinfighting, 1.0f);
-	// self.ad_pain_ignore = ad_TRUE;  // Will not wake up from monsters
+	// Will not wake up from monsters
 	self.set (&qfields::ad_pain_ignore, 1.0f);
-	// self.ad_movespeed = 0;    // This is not a turret
+	// This is not a turret
 	self.set (&qfields::ad_movespeed, 0.0f);
-	// self.frame = ad_OGREFISH_FISHING; // Start in fishing frame
+	// Start in fishing frame
 	self.set (&qfields::frame, qk::ad_OGREFISH_FISHING);
-	// self.ad_deathstring = " was reeled in by a Fishing Ogre\n";
 	self.set (&qfields::ad_deathstring, qstr::was_reeled_in_by_a_fishing);
-	// self.lip = 0;
 	self.set (&qfields::lip, 0.0f);
-	// if (self.spawnflags & ad_MON_GHOST_ONLY) self.lip = self.lip | ad_MON_GHOST_ONLY;
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
 		self.set (&qfields::lip, (float)((int)self->lip | (int)qk::ad_MON_GHOST_ONLY));
-		// else if (self.spawnflags & ad_MON_OGRE_GREEN) self.lip = self.lip | ad_MON_OGRE_GREEN;
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::ad_MON_OGRE_GREEN) != 0.0f)
 	{
 		self.set (&qfields::lip, (float)((int)self->lip | (int)qk::ad_MON_OGRE_GREEN));
 	}
-	// if (self.spawnflags & ad_MON_SPAWN_NOGFX) self.lip = self.lip | ad_MON_SPAWN_NOGFX;
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_NOGFX) != 0.0f)
 	{
 		self.set (&qfields::lip, (float)((int)self->lip | (int)qk::ad_MON_SPAWN_NOGFX));
 	}
-	// if (self.spawnflags & ad_MON_SPAWN_DELAY) self.lip = self.lip | ad_MON_SPAWN_DELAY;
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 	{
 		self.set (&qfields::lip, (float)((int)self->lip | (int)qk::ad_MON_SPAWN_DELAY));
 	}
-	// self.spawnflags = self.lip;
 	self.set (&qfields::spawnflags, self->lip);
-	// if (self.spawnflags & ad_MON_OGRE_GREEN) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_OGRE_GREEN) != 0.0f)
 	{
-		// if (self.ammo_rockets < 0) self.ammo_rockets = 0;
 		if (self->ammo_rockets < 0.0f)
 		{
 			self.set (&qfields::ammo_rockets, 0.0f);
-			// else if (self.ammo_rockets == 0) self.ammo_rockets = 6;
 		}
 		else if (self->ammo_rockets == 0.0f)
 		{
 			self.set (&qfields::ammo_rockets, 6.0f);
 		}
-		// self.health = 350;  // Much stronger
+		// Much stronger
 		self.set (&qfields::health, 350.0f);
-		// self.skin = 1;   // Green (Rogue) skin
+		// Green (Rogue) skin
 		self.set (&qfields::skin, 1.0f);
-		// else {
-		// if (self.ammo_rockets < 0) self.ammo_rockets = 0;
 	}
 	else
 	{
 		if (self->ammo_rockets < 0.0f)
 		{
 			self.set (&qfields::ammo_rockets, 0.0f);
-			// else if (self.ammo_rockets == 0) self.ammo_rockets = 4;
 		}
 		else if (self->ammo_rockets == 0.0f)
 		{
 			self.set (&qfields::ammo_rockets, 4.0f);
 		}
-		// self.health = 150;  // Lower HP than regular
+		// Lower HP than regular
 		self.set (&qfields::health, 150.0f);
-		// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_OGRE_NAIL);
 	}
 	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_OGRE_NAIL));
-	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
-	// self.ad_resist_rockets = 1; // Rocket resistance
+	// Rocket resistance
 	self.set (&qfields::ad_resist_rockets, 1.0f);
-	// self.ad_resist_cells = 0;
 	self.set (&qfields::ad_resist_cells, 0.0f);
-	// self.ad_th_checkattack = ad_OgreCheckAttack;
 	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_OgreCheckAttack));
-	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_ogre_fishsetup;
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_ogre_fishsetup));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_ogre_fishsetup));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_ogre_fishsetup));
-	// self.ad_th_altstand = ad_ogre_fishing;
 	self.set (&qfields::ad_th_altstand, game::Fn (fnum::ad_ogre_fishing));
-	// if (self.spawnflags & ad_MON_GHOST_ONLY) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_GHOST_ONLY) != 0.0f)
 	{
-		// self.ad_th_pain = ad_SUB_Null_pain;
 		self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_SUB_Null_pain));
-		// self.ad_th_die = ad_SUB_Null;
 		self.set (&qfields::ad_th_die, game::Fn (fnum::ad_SUB_Null));
-		// self.ad_headmdl = "";
 		self.set (&qfields::ad_headmdl, qstr::empty);
-		// else {
-		// self.ad_th_pain = ad_ogre_fishpain;
 	}
 	else
 	{
 		self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_ogre_fishpain));
-		// self.ad_th_die = ad_ogre_fishdie;
 		self.set (&qfields::ad_th_die, game::Fn (fnum::ad_ogre_fishdie));
-		// self.ad_classtype = ad_CT_MONOGREFISH;
 	}
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONOGREFISH);
-	// self.ad_classgroup = ad_CG_OGRE;   // One big happy ogre family!
+	// One big happy ogre family!
 	self.set (&qfields::ad_classgroup, qk::ad_CG_OGRE);
-	// self.ad_classmove = ad_MON_MOVEWALK;
 	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
-	// ad_monster_start();
 	qc::ad_monster_start ();
-	// }
 }
 
 // ad/ad_mon_ogrextra.qc:269
@@ -506,15 +380,10 @@ void ad_monster_ogre_fishing_ghost ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_ogre_fishing_ghost);
 	const Ent self = game::self ();
-	// self.spawnflags = self.spawnflags | ad_MON_GHOST_ONLY;
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::ad_MON_GHOST_ONLY));
-	// self.ad_nomonstercount = ad_TRUE;
 	self.set (&qfields::ad_nomonstercount, 1.0f);
-	// self.alpha = 0.01;
 	self.set (&qfields::alpha, 0.00999999978f);
-	// ad_monster_ogre_fishing();
 	qc::ad_monster_ogre_fishing ();
-	// };
 }
 } // namespace qc
 

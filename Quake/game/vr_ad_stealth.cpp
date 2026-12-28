@@ -52,28 +52,21 @@ float VR_AD_StealthKind (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthKind);
-	// if(!m.ad_th_run && !m.ad_th_stand)
 	if (!(E (m)->ad_th_run) && !(E (m)->ad_th_stand))
 	{
-		// return 0;
 		return 0.0f;
 	}
-	// if(!m.ad_th_stand || !m.ad_th_walk || m.ad_bossflag || m.ad_classmove == ad_MON_MOVEFLY ||
-	// m.ad_classmove == ad_MON_MOVESWIM)
 	if (!(E (m)->ad_th_stand) || !(E (m)->ad_th_walk) || E (m)->ad_bossflag ||
 	    (E (m)->ad_classmove == qk::ad_MON_MOVEFLY) || (E (m)->ad_classmove == qk::ad_MON_MOVESWIM))
 	{
-		// return -1;
 		return -1.0f;
 	}
-	// if(m.ad_movespeed < 0 || m.ad_classmove == ad_MON_MOVESTATIC || m.ad_th_walk == m.ad_th_stand)
 	if ((E (m)->ad_movespeed < 0.0f) || (E (m)->ad_classmove == qk::ad_MON_MOVESTATIC) ||
 	    (E (m)->ad_th_walk == E (m)->ad_th_stand))
 	{
-		// return 2; // (a turret: it turns and searches where it stands)
+		// (a turret: it turns and searches where it stands)
 		return 2.0f;
 	}
-	// return 1;
 	return 1.0f;
 }
 
@@ -82,7 +75,6 @@ float VR_AD_StealthPassive (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthPassive);
-	// return m.ad_passive_state == ad_MON_PASSIVESTATE_ON;
 	return E (m)->ad_passive_state == qk::ad_MON_PASSIVESTATE_ON;
 }
 
@@ -91,26 +83,19 @@ void VR_AD_StealthAnim (float xWalking)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthAnim);
-	// if(xWalking)
 	if (xWalking != 0.0f)
 	{
-		// self.ad_th_walk();
 		QCALLD (E (G->self)->ad_th_walk);
-		// return;
 		return;
 	}
-	// self.ad_pausetime = 99999999;
 	game::self ().set (&qfields::ad_pausetime, 100000000.0f);
-	// self.ad_th_stand();
 	QCALLD (E (G->self)->ad_th_stand);
-	// };
 }
 
 // vr_ad_stealth.qc:42
 Ent VR_AD_StealthPath (Ent m)
 {
 	const FnFrame frame (fnum::VR_AD_StealthPath);
-	// return m.ad_movetarget;
 	return E (m)->ad_movetarget;
 }
 
@@ -118,9 +103,7 @@ Ent VR_AD_StealthPath (Ent m)
 void VR_AD_StealthSetPath (Ent m, Ent xPath)
 {
 	const FnFrame frame (fnum::VR_AD_StealthSetPath);
-	// m.ad_movetarget = xPath;
 	m.set (&qfields::ad_movetarget, xPath);
-	// };
 }
 
 // vr_ad_stealth.qc:52
@@ -128,7 +111,6 @@ float VR_AD_StealthOnPath (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthOnPath);
-	// return m.ad_movetarget.ad_classtype == ad_CT_PATHCORNER && m.ad_pausetime < 99999999;
 	return (E (E (m)->ad_movetarget)->ad_classtype == qk::ad_CT_PATHCORNER) && (E (m)->ad_pausetime < 100000000.0f);
 }
 
@@ -137,9 +119,7 @@ void VR_AD_StealthFound ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthFound);
-	// ad_FoundTarget();
 	QCPP_CALL (626267, 0, qct::ad_FoundTarget);
-	// };
 }
 
 // vr_ad_stealth.qc:62
@@ -147,13 +127,10 @@ void VR_AD_StealthVoice (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthVoice);
-	// if(m.ad_idle_sound != "")
 	if (QI (QCPP_SNE (E (m)->ad_idle_sound, qstr::empty)))
 	{
-		// sound(m, CHAN_VOICE, m.ad_idle_sound, 0.7, ATTN_NORM);
 		qc::sound (m, qk::CHAN_VOICE, E (m)->ad_idle_sound, 0.699999988f, qk::ATTN_NORM);
 	}
-	// };
 }
 
 // vr_ad_stealth.qc:70
@@ -161,18 +138,13 @@ void VR_AD_StealthTestReset (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthTestReset);
-	// m.ad_oldenemy = m.ad_movetarget = world;
 	m.set (&qfields::ad_movetarget, G->world);
 	m.set (&qfields::ad_oldenemy, G->world);
-	// m.ad_pausetime = 99999999;
 	m.set (&qfields::ad_pausetime, 100000000.0f);
-	// ad_sight_entity = ad_sightgroup_entity = world;
 	G->ad_sightgroup_entity = G->world;
 	G->ad_sight_entity = G->world;
-	// ad_sight_entity_time = ad_sightgroup_entity_time = -100;
 	G->ad_sightgroup_entity_time = -100.0f;
 	G->ad_sight_entity_time = -100.0f;
-	// };
 }
 
 // vr_ad_stealth.qc:78
@@ -180,11 +152,8 @@ void VR_AD_StealthTestUse ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthTestUse);
-	// ad_activator = activator;
 	G->ad_activator = G->activator;
-	// ad_monster_use();
 	qc::ad_monster_use ();
-	// };
 }
 
 // vr_ad_stealth.qc:86
@@ -193,11 +162,8 @@ float VR_AD_StealthTick ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthTick);
 	const Ent self = game::self ();
-	// entity was = self.enemy;
 	int was = self->enemy.ofs ();
-	// VR_Stealth_Tick();
 	qc::VR_Stealth_Tick ();
-	// return was == world && self.enemy != world;
 	return (was == G->world.ofs ()) && (self->enemy != G->world);
 }
 
@@ -206,13 +172,10 @@ float VR_AD_StealthSight (Ent self, Ent client)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthSight);
-	// if(client.classname != "player" || !VR_Stealth_MeterOn())
 	if (QCPP_SNE (E (client)->classname, qstr::player) || !qc::VR_Stealth_MeterOn (self))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// return !(client == ad_sight_entity && ad_sight_entity_time >= time - 0.1 && !(self.spawnflags & ad_MON_AMBUSH));
 	return !((client == G->ad_sight_entity) && (G->ad_sight_entity_time >= (G->time - 0.100000001f)) &&
 	         !(float)((int)self->spawnflags & (int)qk::ad_MON_AMBUSH));
 }
@@ -221,7 +184,6 @@ float VR_AD_StealthSight (Ent self, Ent client)
 float VR_AD_StealthSee (Ent client)
 {
 	const FnFrame frame (fnum::VR_AD_StealthSee);
-	// return VR_Stealth_See(client);
 	return qc::VR_Stealth_See (client);
 }
 
@@ -230,9 +192,7 @@ void VR_AD_StealthHostile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthHostile);
-	// VR_Stealth_Hostile();
 	qc::VR_Stealth_Hostile (self);
-	// };
 }
 
 // vr_ad_stealth.qc:114
@@ -240,7 +200,6 @@ float VR_AD_StealthStand ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthStand);
-	// return VR_Stealth_Stand();
 	return qc::VR_Stealth_Stand ();
 }
 
@@ -248,7 +207,6 @@ float VR_AD_StealthStand ()
 float VR_AD_StealthWalk (float dist)
 {
 	const FnFrame frame (fnum::VR_AD_StealthWalk);
-	// return VR_Stealth_Walk(dist);
 	return qc::VR_Stealth_Walk (dist);
 }
 
@@ -258,15 +216,11 @@ float VR_AD_StealthLose (float xVis)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_StealthLose);
 	const Ent self = game::self ();
-	// if(!VR_Stealth_Lose(xVis))
 	if (!QI (qc::VR_Stealth_Lose (xVis)))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// self.ad_oldenemy = world;
 	self.set (&qfields::ad_oldenemy, G->world);
-	// return TRUE;
 	return 1.0f;
 }
 } // namespace qc

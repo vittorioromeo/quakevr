@@ -96,9 +96,7 @@ void VR_AM_AfterLoad ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_AfterLoad);
-	// vr_am_filled = 0;
 	G->vr_am_filled = 0.0f;
-	// };
 }
 
 // The grunt's rest arms (its row's: its shoulders, arm, rest grips): VR_AM_Row's grunt, and vr_agpose_rigbase's
@@ -106,15 +104,11 @@ void VR_AM_AfterLoad ()
 void VR_AM_GruntArms ()
 {
 	QCPP_VM ();
-	// vr_am_sh_r = '-0.3 -9.4 15.2';
 	G->vr_am_sh_r = glm::vec3 (-0.300000012f, -9.39999962f, 15.1999998f);
-	// vr_am_sh_l = '0.9 9.0 15.2';
 	G->vr_am_sh_l = glm::vec3 (0.899999976f, 9.0f, 15.1999998f);
-	// vr_am_arm = 15.2; // (its right arm, shoulder to wrist: upper arm 8.2, forearm 7.0)
+	// (its right arm, shoulder to wrist: upper arm 8.2, forearm 7.0)
 	G->vr_am_arm = 15.1999998f;
-	// vr_am_grip_r = '5.7 -3.6 4.8';
 	G->vr_am_grip_r = glm::vec3 (5.69999981f, -3.5999999f, 4.80000019f);
-	// vr_am_grip_l = '11.8 5.5 1.9';
 	G->vr_am_grip_l = glm::vec3 (11.8000002f, 5.5f, 1.89999998f);
 }
 
@@ -231,22 +225,17 @@ void VR_AM_Row (float k)
 	// if((k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW) && !cvar_hget(cvarh_vr_ad_mounted))
 	if (adKnight (k) && !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
 	{
-		// k = VR_AM_KNIGHT; // (AD's armed knights without AD's data: the knight; VR_AM_Resolve)
+		// (AD's armed knights without AD's data: the knight; VR_AM_Resolve)
 		k = qk::VR_AM_KNIGHT;
 	}
-	// if(vr_am_filled && k == vr_am_kind)
 	// (rigauto3: filled with vr_agpose_rigbase's generation, 1 at first: a change of it fills the row again)
 	if ((G->vr_am_filled == VR_QC_AgRigBaseGen ()) && (k == G->vr_am_kind))
 	{
-		// return;
 		return;
 	}
-	// vr_am_filled = 1;
 	G->vr_am_filled = VR_QC_AgRigBaseGen ();
-	// vr_am_kind = k;
 	G->vr_am_kind = k;
 	const VR_AM_RigBaseAfter rigBase {k}; // (rigauto3)
-	// vr_am_spell = SUB_Null;
 	G->vr_am_spell = game::Fn (fnum::SUB_Null);
 	if (k == armed::ogre)
 	{
@@ -256,114 +245,71 @@ void VR_AM_Row (float k)
 	// if(k == VR_AM_DGUARD || k == VR_AM_DCROSSBOW)
 	if (adKnight (k))
 	{
-		// vr_am_classname = "monster_knight";
 		G->vr_am_classname = qstr::monster_knight;
-		// vr_am_spawn = monster_knight;
 		G->vr_am_spawn = game::Fn (fnum::monster_knight);
-		// vr_am_f_stand = 0; vr_am_n_stand = 9; // stand1..9 (AD's stand)
+		// stand1..9 (AD's stand)
 		G->vr_am_f_stand = 0.0f;
 		G->vr_am_n_stand = 9.0f;
-		// vr_am_f_run = 9; // runb1..8 (AD's run1..6, blended)
+		// runb1..8 (AD's run1..6, blended)
 		G->vr_am_f_run = 9.0f;
-		// vr_am_rund[0] = 16; vr_am_rund[1] = 20; vr_am_rund[2] = 13; vr_am_rund[3] = 7;
 		G->vr_am_rund[0] = 16.0f;
 		G->vr_am_rund[1] = 20.0f;
 		G->vr_am_rund[2] = 13.0f;
 		G->vr_am_rund[3] = 7.0f;
-		// vr_am_rund[4] = 16; vr_am_rund[5] = 20; vr_am_rund[6] = 14; vr_am_rund[7] = 6;
 		G->vr_am_rund[4] = 16.0f;
 		G->vr_am_rund[5] = 20.0f;
 		G->vr_am_rund[6] = 14.0f;
 		G->vr_am_rund[7] = 6.0f;
-		// vr_am_f_atk = 0;
 		G->vr_am_f_atk = 0.0f;
-		// vr_am_atk_stand = 1;
 		G->vr_am_atk_stand = 1.0f;
-		// vr_am_f_shove = 42;  // attackb1..6 (AD's slice)
+		// attackb1..6 (AD's slice)
 		G->vr_am_f_shove = 42.0f;
-		// vr_am_f_reload = 0;
 		G->vr_am_f_reload = 0.0f;
-		// vr_am_n_reload = 9;
 		G->vr_am_n_reload = 9.0f;
-		// vr_am_f_take = 66;   // kneel1..5 (AD's forward death's first frames: a stoop, the hand 11-15 units over the floor)
+		// kneel1..5 (AD's forward death's first frames: a stoop, the hand 11-15 units over the floor)
 		G->vr_am_f_take = 66.0f;
-		// vr_am_n_take = 5;
 		G->vr_am_n_take = 5.0f;
-		// vr_am_pain1 = "knight/khurt.wav";
 		G->vr_am_pain1 = qstr::knight_khurt_wav;
-		// vr_am_pain2 = "knight/khurt.wav";
 		G->vr_am_pain2 = qstr::knight_khurt_wav;
-		// vr_am_loot_aid = AID_SHELLS;
 		G->vr_am_loot_aid = qk::AID_SHELLS;
-		// vr_am_loot_n = 5;
 		G->vr_am_loot_n = 5.0f;
-		// vr_am_classes = VR_AM_CLASSES_ALL;
 		G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
-		// vr_am_takes_ranged = VR_AM_TAKES_KNIGHTS;
 		G->vr_am_takes_ranged = qk::VR_AM_TAKES_KNIGHTS;
-		// vr_am_back_lo = '133 300 0'; // (the back at the belt, x -3.7, z 7)
+		// (the back at the belt, x -3.7, z 7)
 		G->vr_am_back_lo = glm::vec3 (133.0f, 300.0f, 0.0f);
-		// vr_am_back_hi = '284 179 0'; // (... at the shoulder blades, x -2.4, z 17)
+		// (... at the shoulder blades, x -2.4, z 17)
 		G->vr_am_back_hi = glm::vec3 (284.0f, 179.0f, 0.0f);
-		// vr_am_anchor = 51;
 		G->vr_am_anchor = 51.0f;
-		// vr_am_range = 1;
 		G->vr_am_range = 1.0f;
-		// vr_am_range_threat = 1.2;
 		G->vr_am_range_threat = 1.20000005f;
-		// if(k == VR_AM_DGUARD)
 		if (k == qk::VR_AM_DGUARD)
 		{
-			// vr_am_name = "Death Guard";
 			G->vr_am_name = qstr::death_guard;
-			// vr_am_spawnname = "monster_vr_dguard";
 			G->vr_am_spawnname = qstr::monster_vr_dguard;
-			// vr_am_model = "progs/vrdguard.mdl";
 			G->vr_am_model = qstr::progs_vrdguard_mdl;
-			// vr_am_hand = '511 519 521';
 			G->vr_am_hand = glm::vec3 (511.0f, 519.0f, 521.0f);
-			// vr_am_gun_rear = '566 571 0';
 			G->vr_am_gun_rear = glm::vec3 (566.0f, 571.0f, 0.0f);
-			// vr_am_gun_muzzle = '554 565 0';
 			G->vr_am_gun_muzzle = glm::vec3 (554.0f, 565.0f, 0.0f);
-			// vr_am_gun_roll = '575 578 0';
 			G->vr_am_gun_roll = glm::vec3 (575.0f, 578.0f, 0.0f);
-			// vr_am_anchor_at = '8.4 -0.8 16.9';
 			G->vr_am_anchor_at = glm::vec3 (8.39999962f, -0.800000012f, 16.8999996f);
-			// vr_am_sh_r = '3.5 -9 17.5';
 			G->vr_am_sh_r = glm::vec3 (3.5f, -9.0f, 17.5f);
-			// vr_am_sh_l = '3.5 8.5 17';
 			G->vr_am_sh_l = glm::vec3 (3.5f, 8.5f, 17.0f);
-			// vr_am_arm = 17.6;
 			G->vr_am_arm = 17.6000004f;
-			// vr_am_eye = '6.3 -0.1 23.5'; // (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
+			// (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
 			G->vr_am_eye = glm::vec3 (6.30000019f, -0.100000001f, 23.5f);
-			// vr_am_fit_scale = '1 0.95 1';
 			G->vr_am_fit_scale = glm::vec3 (1.0f, 0.949999988f, 1.0f);
-			// vr_am_fit_shift = '3.2 -0.06 2.05';
 			G->vr_am_fit_shift = glm::vec3 (3.20000005f, -0.0599999987f, 2.04999995f);
-			// vr_am_grip_r = '9.4 -12.5 0.1';
 			G->vr_am_grip_r = glm::vec3 (9.39999962f, -12.5f, 0.100000001f);
-			// vr_am_grip_l = '6.3 12.5 1.2';
 			G->vr_am_grip_l = glm::vec3 (6.30000019f, 12.5f, 1.20000005f);
-			// vr_am_gun_fw = '0.698 -0.132 0.704';
 			G->vr_am_gun_fw = glm::vec3 (0.698000014f, -0.131999999f, 0.703999996f);
-			// return;
 			return;
 		}
-		// vr_am_name = "Crossbow Knight";
 		G->vr_am_name = qstr::crossbow_knight;
-		// vr_am_spawnname = "monster_vr_dcrossbow";
 		G->vr_am_spawnname = qstr::monster_vr_dcrossbow;
-		// vr_am_model = "progs/vrdcrossbow.mdl";
 		G->vr_am_model = qstr::progs_vrdcrossbow_mdl;
-		// vr_am_hand = '494 495 502';
 		G->vr_am_hand = glm::vec3 (494.0f, 495.0f, 502.0f);
-		// vr_am_gun_rear = '1008 1068 0';
 		G->vr_am_gun_rear = glm::vec3 (1008.0f, 1068.0f, 0.0f);
-		// vr_am_gun_muzzle = '917 817 0';
 		G->vr_am_gun_muzzle = glm::vec3 (917.0f, 817.0f, 0.0f);
-		// vr_am_gun_roll = '924 1007 0';
 		G->vr_am_gun_roll = glm::vec3 (924.0f, 1007.0f, 0.0f);
 		// (xbowneutral: his body squared by his waist, his stand's head forward and his arms kept, vr_monstermods.cpp: the
 		// chest's anchor turned with it (was '7.4 0.8 16.6'), the shoulders moved with their clavicles' pivots (were
@@ -374,279 +320,190 @@ void VR_AM_Row (float k)
 		G->vr_am_sh_r = glm::vec3 (2.0999999f, -8.10000038f, 17.2000008f);
 		// vr_am_sh_l = '3.4 9.2 16.7';
 		G->vr_am_sh_l = glm::vec3 (3.4000001f, 9.19999981f, 16.7000008f);
-		// vr_am_arm = 13.5;
 		// (rigauto1: his rig's arm is 17.0, shoulder to wrist (AD's mesh forearm 7.9, the rig's 11.1); the arms' IK uses the
 		// rig's. This is the procedural base pose's (its gun's reach clamp, the dazzle's scale): left at 13.5, as his
 		// keys are tuned on it; 17.0 would move every crossbow knight pose. archive/ROUND26.md "rigauto1".)
 		G->vr_am_arm = 13.5f;
 		// vr_am_eye = '6.7 1.1 23.1'; // (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
 		G->vr_am_eye = glm::vec3 (6.69999981f, 1.10000002f, 23.1000004f);
-		// vr_am_fit_scale = '1 0.95 1';
 		G->vr_am_fit_scale = glm::vec3 (1.0f, 0.949999988f, 1.0f);
-		// vr_am_fit_shift = '2.2 1.54 1.75';
 		G->vr_am_fit_shift = glm::vec3 (2.20000005f, 1.53999996f, 1.75f);
-		// vr_am_grip_r = '8.4 -10.9 -0.2'; // (the death guard's, moved: his own rest hold was the crossbow's, '7.1 -7.8 6.2')
+		// (the death guard's, moved: his own rest hold was the crossbow's, '7.1 -7.8 6.2')
 		G->vr_am_grip_r = glm::vec3 (8.39999962f, -10.8999996f, -0.200000003f);
-		// vr_am_grip_l = '11.1 1.5 3';
 		G->vr_am_grip_l = glm::vec3 (11.1000004f, 1.5f, 3.0f);
-		// vr_am_gun_fw = '0.698 -0.132 0.704'; // (the death guard's sword's: his crossbow's '0.452 0.686 -0.57')
+		// (the death guard's sword's: his crossbow's '0.452 0.686 -0.57')
 		G->vr_am_gun_fw = glm::vec3 (0.698000014f, -0.131999999f, 0.703999996f);
-		// return;
 		return;
 	}
-	// if(k == VR_AM_DKNIGHT)
 	if (k == qk::VR_AM_DKNIGHT)
 	{
-		// vr_am_name = "Death Knight";
 		G->vr_am_name = qstr::death_knight;
-		// vr_am_spawnname = "monster_vr_hknight";
 		G->vr_am_spawnname = qstr::monster_vr_hknight;
-		// vr_am_classname = "monster_hell_knight";
 		G->vr_am_classname = qstr::monster_hell_knight;
-		// vr_am_model = "progs/vrhknight.mdl";
 		G->vr_am_model = qstr::progs_vrhknight_mdl;
-		// vr_am_spawn = monster_hell_knight;
 		G->vr_am_spawn = game::Fn (fnum::monster_hell_knight);
-		// vr_am_hand = '79 67 75';
 		G->vr_am_hand = glm::vec3 (79.0f, 67.0f, 75.0f);
-		// vr_am_gun_rear = '55 56 0';
 		G->vr_am_gun_rear = glm::vec3 (55.0f, 56.0f, 0.0f);
-		// vr_am_gun_muzzle = '46 45 0';
 		G->vr_am_gun_muzzle = glm::vec3 (46.0f, 45.0f, 0.0f);
-		// vr_am_gun_roll = '351 342 0';
 		G->vr_am_gun_roll = glm::vec3 (351.0f, 342.0f, 0.0f);
-		// vr_am_f_stand = 0; vr_am_n_stand = 9; // stand1..9
+		// stand1..9
 		G->vr_am_f_stand = 0.0f;
 		G->vr_am_n_stand = 9.0f;
-		// vr_am_f_run = 29; // run1..8
+		// run1..8
 		G->vr_am_f_run = 29.0f;
-		// vr_am_rund[0] = 20; vr_am_rund[1] = 25; vr_am_rund[2] = 18; vr_am_rund[3] = 16;
 		G->vr_am_rund[0] = 20.0f;
 		G->vr_am_rund[1] = 25.0f;
 		G->vr_am_rund[2] = 18.0f;
 		G->vr_am_rund[3] = 16.0f;
-		// vr_am_rund[4] = 14; vr_am_rund[5] = 25; vr_am_rund[6] = 21; vr_am_rund[7] = 13;
 		G->vr_am_rund[4] = 14.0f;
 		G->vr_am_rund[5] = 25.0f;
 		G->vr_am_rund[6] = 21.0f;
 		G->vr_am_rund[7] = 13.0f;
-		// vr_am_f_atk = 0;     // (no aiming frames: its stand, its posed arms aim; the grunt's shot timing)
+		// (no aiming frames: its stand, its posed arms aim; the grunt's shot timing)
 		G->vr_am_f_atk = 0.0f;
-		// vr_am_atk_stand = 1;
 		G->vr_am_atk_stand = 1.0f;
-		// vr_am_f_shove = 112; // slice1..6 (a gun's butt: his slash's lunge under his posed arms)
+		// slice1..6 (a gun's butt: his slash's lunge under his posed arms)
 		G->vr_am_f_shove = 112.0f;
-		// vr_am_f_reload = 0;  // (no reloads: its stand)
+		// (no reloads: its stand)
 		G->vr_am_f_reload = 0.0f;
-		// vr_am_n_reload = 9;
 		G->vr_am_n_reload = 9.0f;
-		// vr_am_f_take = 43;   // death2..6: down on his knees (no kneel of his own: his top 36, 31, 26, 22, 20 units; his
+		// death2..6: down on his knees (no kneel of his own: his top 36, 31, 26, 22, 20 units; his
 		G->vr_am_f_take = 43.0f;
-		// vr_am_n_take = 5;    // hand 12 units over the floor at the last)
+		// hand 12 units over the floor at the last)
 		G->vr_am_n_take = 5.0f;
-		// vr_am_pain1 = "hknight/pain1.wav";
 		G->vr_am_pain1 = qstr::hknight_pain1_wav;
-		// vr_am_pain2 = "hknight/pain1.wav";
 		G->vr_am_pain2 = qstr::hknight_pain1_wav;
-		// vr_am_loot_aid = AID_SHELLS;
 		G->vr_am_loot_aid = qk::AID_SHELLS;
-		// vr_am_loot_n = 5; // (a grunt's: its worn pack's when its gun's spare rounds are spent)
+		// (a grunt's: its worn pack's when its gun's spare rounds are spent)
 		G->vr_am_loot_n = 5.0f;
-		// vr_am_classes = VR_AM_CLASSES_ALL;
 		G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
-		// vr_am_takes_ranged = VR_AM_TAKES_KNIGHTS; // (the knights' setting, Ranged Knights: 0, a blade)
+		// (the knights' setting, Ranged Knights: 0, a blade)
 		G->vr_am_takes_ranged = qk::VR_AM_TAKES_KNIGHTS;
-		// vr_am_back_lo = '105 106 0'; // (his back at the belt, x -5.3, z 11.8)
+		// (his back at the belt, x -5.3, z 11.8)
 		G->vr_am_back_lo = glm::vec3 (105.0f, 106.0f, 0.0f);
-		// vr_am_back_hi = '327 330 0'; // (... at the shoulder blades, x -4, z 20)
+		// (... at the shoulder blades, x -4, z 20)
 		G->vr_am_back_hi = glm::vec3 (327.0f, 330.0f, 0.0f);
-		// vr_am_anchor = 74;
 		G->vr_am_anchor = 74.0f;
-		// vr_am_anchor_at = '9 -0.4 20.6';
 		G->vr_am_anchor_at = glm::vec3 (9.0f, -0.400000006f, 20.6000004f);
-		// vr_am_sh_r = '0.5 -13.5 24';
 		G->vr_am_sh_r = glm::vec3 (0.5f, -13.5f, 24.0f);
-		// vr_am_sh_l = '0.5 13 24';
 		G->vr_am_sh_l = glm::vec3 (0.5f, 13.0f, 24.0f);
-		// vr_am_arm = 16.4;
 		G->vr_am_arm = 16.3999996f;
-		// vr_am_eye = '4.2 0 29.1'; // (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
+		// (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
 		G->vr_am_eye = glm::vec3 (4.19999981f, 0.0f, 29.1000004f);
-		// vr_am_fit_scale = '1 1.44 1';
 		G->vr_am_fit_scale = glm::vec3 (1.0f, 1.44000006f, 1.0f);
-		// vr_am_fit_shift = '0.2 0.04 8.8';
 		G->vr_am_fit_shift = glm::vec3 (0.200000003f, 0.0399999991f, 8.80000019f);
-		// vr_am_grip_r = '6.3 -20.3 9.3';
 		G->vr_am_grip_r = glm::vec3 (6.30000019f, -20.2999992f, 9.30000019f);
-		// vr_am_grip_l = '6.2 14.8 8';
 		G->vr_am_grip_l = glm::vec3 (6.19999981f, 14.8000002f, 8.0f);
-		// vr_am_gun_fw = '0.674 -0.376 0.636';
 		G->vr_am_gun_fw = glm::vec3 (0.674000025f, -0.375999987f, 0.635999978f);
-		// vr_am_range = 1; // (he holds his ground by VR_AM_Stand)
+		// (he holds his ground by VR_AM_Stand)
 		G->vr_am_range = 1.0f;
-		// vr_am_range_threat = 1.3;
 		G->vr_am_range_threat = 1.29999995f;
-		// vr_am_spell = hknight_magicc1;
 		G->vr_am_spell = game::Fn (fnum::hknight_magicc1);
-		// return;
 		return;
 	}
-	// if(k == VR_AM_KNIGHT)
 	if (k == qk::VR_AM_KNIGHT)
 	{
-		// vr_am_name = "Knight";
 		G->vr_am_name = qstr::knight;
-		// vr_am_spawnname = "monster_vr_knight";
 		G->vr_am_spawnname = qstr::monster_vr_knight;
-		// vr_am_classname = "monster_knight";
 		G->vr_am_classname = qstr::monster_knight;
-		// vr_am_model = "progs/vrknight.mdl";
 		G->vr_am_model = qstr::progs_vrknight_mdl;
-		// vr_am_spawn = monster_knight;
 		G->vr_am_spawn = game::Fn (fnum::monster_knight);
-		// vr_am_hand = '106 110 114';
 		G->vr_am_hand = glm::vec3 (106.0f, 110.0f, 114.0f);
-		// vr_am_gun_rear = '568 571 0';
 		G->vr_am_gun_rear = glm::vec3 (568.0f, 571.0f, 0.0f);
-		// vr_am_gun_muzzle = '561 564 0';
 		G->vr_am_gun_muzzle = glm::vec3 (561.0f, 564.0f, 0.0f);
-		// vr_am_gun_roll = '537 594 0';
 		G->vr_am_gun_roll = glm::vec3 (537.0f, 594.0f, 0.0f);
-		// vr_am_f_stand = 0; vr_am_n_stand = 9; // stand1..9
+		// stand1..9
 		G->vr_am_f_stand = 0.0f;
 		G->vr_am_n_stand = 9.0f;
-		// vr_am_f_run = 9; // runb1..8
+		// runb1..8
 		G->vr_am_f_run = 9.0f;
-		// vr_am_rund[0] = 16; vr_am_rund[1] = 20; vr_am_rund[2] = 13; vr_am_rund[3] = 7;
 		G->vr_am_rund[0] = 16.0f;
 		G->vr_am_rund[1] = 20.0f;
 		G->vr_am_rund[2] = 13.0f;
 		G->vr_am_rund[3] = 7.0f;
-		// vr_am_rund[4] = 16; vr_am_rund[5] = 20; vr_am_rund[6] = 14; vr_am_rund[7] = 6;
 		G->vr_am_rund[4] = 16.0f;
 		G->vr_am_rund[5] = 20.0f;
 		G->vr_am_rund[6] = 14.0f;
 		G->vr_am_rund[7] = 6.0f;
-		// vr_am_f_atk = 0;     // (no aiming frames: its stand, its posed arms aim; the grunt's shot timing)
+		// (no aiming frames: its stand, its posed arms aim; the grunt's shot timing)
 		G->vr_am_f_atk = 0.0f;
-		// vr_am_atk_stand = 1;
 		G->vr_am_atk_stand = 1.0f;
-		// vr_am_f_shove = 42;  // attackb1..6 (a gun's butt: his slash's lunge under his posed arms)
+		// attackb1..6 (a gun's butt: his slash's lunge under his posed arms)
 		G->vr_am_f_shove = 42.0f;
-		// vr_am_f_reload = 0;  // (no reloads: its stand)
+		// (no reloads: its stand)
 		G->vr_am_f_reload = 0.0f;
-		// vr_am_n_reload = 9;
 		G->vr_am_n_reload = 9.0f;
-		// vr_am_f_take = 66;   // kneel1..5: down on a knee
+		// kneel1..5: down on a knee
 		G->vr_am_f_take = 66.0f;
-		// vr_am_n_take = 5;
 		G->vr_am_n_take = 5.0f;
-		// vr_am_pain1 = "knight/khurt.wav";
 		G->vr_am_pain1 = qstr::knight_khurt_wav;
-		// vr_am_pain2 = "knight/khurt.wav";
 		G->vr_am_pain2 = qstr::knight_khurt_wav;
-		// vr_am_loot_aid = AID_SHELLS;
 		G->vr_am_loot_aid = qk::AID_SHELLS;
-		// vr_am_loot_n = 5; // (a grunt's: its worn pack's when its gun's spare rounds are spent)
+		// (a grunt's: its worn pack's when its gun's spare rounds are spent)
 		G->vr_am_loot_n = 5.0f;
-		// vr_am_classes = VR_AM_CLASSES_ALL;
 		G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
-		// vr_am_takes_ranged = VR_AM_TAKES_KNIGHTS; // (0, the game's: a knight's a blade; Ranged Knights: 1)
+		// (0, the game's: a knight's a blade; Ranged Knights: 1)
 		G->vr_am_takes_ranged = qk::VR_AM_TAKES_KNIGHTS;
-		// vr_am_back_lo = '145 172 0'; // (his back at the belt, x -2, z 1.9)
+		// (his back at the belt, x -2, z 1.9)
 		G->vr_am_back_lo = glm::vec3 (145.0f, 172.0f, 0.0f);
-		// vr_am_back_hi = '180 320 0'; // (... at the shoulder blades, x -1.4, z 13.5)
+		// (... at the shoulder blades, x -1.4, z 13.5)
 		G->vr_am_back_hi = glm::vec3 (180.0f, 320.0f, 0.0f);
-		// vr_am_anchor = 224;
 		G->vr_am_anchor = 224.0f;
-		// vr_am_anchor_at = '7.3 2 15.6';
 		G->vr_am_anchor_at = glm::vec3 (7.30000019f, 2.0f, 15.6000004f);
-		// vr_am_sh_r = '4 -8.5 13';
 		G->vr_am_sh_r = glm::vec3 (4.0f, -8.5f, 13.0f);
-		// vr_am_sh_l = '3 11 13';
 		G->vr_am_sh_l = glm::vec3 (3.0f, 11.0f, 13.0f);
-		// vr_am_arm = 16.7;
 		G->vr_am_arm = 16.7000008f;
-		// vr_am_eye = '5.4 1.8 21.5'; // (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
+		// (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
 		G->vr_am_eye = glm::vec3 (5.4000001f, 1.79999995f, 21.5f);
-		// vr_am_fit_scale = '1 1.06 1';
 		G->vr_am_fit_scale = glm::vec3 (1.0f, 1.05999994f, 1.0f);
-		// vr_am_fit_shift = '3.2 1.46 -2.2';
 		G->vr_am_fit_shift = glm::vec3 (3.20000005f, 1.46000004f, -2.20000005f);
-		// vr_am_grip_r = '12 -6.7 1.1';
 		G->vr_am_grip_r = glm::vec3 (12.0f, -6.69999981f, 1.10000002f);
-		// vr_am_grip_l = '-2.4 14.6 -1.1';
 		G->vr_am_grip_l = glm::vec3 (-2.4000001f, 14.6000004f, -1.10000002f);
-		// vr_am_gun_fw = '0.497 0.277 0.823';
 		G->vr_am_gun_fw = glm::vec3 (0.497000009f, 0.27700001f, 0.823000014f);
-		// vr_am_range = 1;
 		G->vr_am_range = 1.0f;
-		// vr_am_range_threat = 1.2;
 		G->vr_am_range_threat = 1.20000005f;
-		// return;
 		return;
 	}
-	// if(k == VR_AM_ENFORCER)
 	if (k == qk::VR_AM_ENFORCER)
 	{
-		// vr_am_name = "Enforcer";
 		G->vr_am_name = qstr::enforcer;
-		// vr_am_spawnname = "monster_vr_enforcer";
 		G->vr_am_spawnname = qstr::monster_vr_enforcer;
-		// vr_am_classname = "monster_enforcer";
 		G->vr_am_classname = qstr::monster_enforcer;
-		// vr_am_model = "progs/vrenforcer.mdl";
 		G->vr_am_model = qstr::progs_vrenforcer_mdl;
-		// vr_am_spawn = monster_enforcer;
 		G->vr_am_spawn = game::Fn (fnum::monster_enforcer);
-		// vr_am_hand = '41 364 365';
 		G->vr_am_hand = glm::vec3 (41.0f, 364.0f, 365.0f);
-		// vr_am_gun_rear = '425 420 0';
 		G->vr_am_gun_rear = glm::vec3 (425.0f, 420.0f, 0.0f);
-		// vr_am_gun_muzzle = '407 100 0';
 		G->vr_am_gun_muzzle = glm::vec3 (407.0f, 100.0f, 0.0f);
-		// vr_am_gun_roll = '409 412 0';
 		G->vr_am_gun_roll = glm::vec3 (409.0f, 412.0f, 0.0f);
-		// vr_am_f_stand = 0; vr_am_n_stand = 7;
 		G->vr_am_f_stand = 0.0f;
 		G->vr_am_n_stand = 7.0f;
-		// vr_am_f_run = 23; // run1..8
+		// run1..8
 		G->vr_am_f_run = 23.0f;
-		// vr_am_rund[0] = 18; vr_am_rund[1] = 14; vr_am_rund[2] = 7; vr_am_rund[3] = 12;
 		G->vr_am_rund[0] = 18.0f;
 		G->vr_am_rund[1] = 14.0f;
 		G->vr_am_rund[2] = 7.0f;
 		G->vr_am_rund[3] = 12.0f;
-		// vr_am_rund[4] = 14; vr_am_rund[5] = 14; vr_am_rund[6] = 7; vr_am_rund[7] = 11;
 		G->vr_am_rund[4] = 14.0f;
 		G->vr_am_rund[5] = 14.0f;
 		G->vr_am_rund[6] = 7.0f;
 		G->vr_am_rund[7] = 11.0f;
-		// vr_am_f_atk = 32;    // attack2..10 (its shot in attack6, as id's)
+		// attack2..10 (its shot in attack6, as id's)
 		G->vr_am_f_atk = 32.0f;
-		// vr_am_atk_stand = 1; // (vr_agrunt_atk_stand: its stand frames under its posed arms as it fires)
+		// (vr_agrunt_atk_stand: its stand frames under its posed arms as it fires)
 		G->vr_am_atk_stand = 1.0f;
-		// vr_am_f_shove = 102; // shove1..6
+		// shove1..6
 		G->vr_am_f_shove = 102.0f;
-		// vr_am_f_reload = 0;  // (no load frames: its stand)
+		// (no load frames: its stand)
 		G->vr_am_f_reload = 0.0f;
-		// vr_am_n_reload = 7;
 		G->vr_am_n_reload = 7.0f;
-		// vr_am_f_take = 85;   // paind3..7: down on a knee (its top 34, 34, 30, 22, 18 units; its hand 6 units over the floor)
+		// paind3..7: down on a knee (its top 34, 34, 30, 22, 18 units; its hand 6 units over the floor)
 		G->vr_am_f_take = 85.0f;
-		// vr_am_n_take = 5;
 		G->vr_am_n_take = 5.0f;
-		// vr_am_pain1 = "enforcer/pain1.wav";
 		G->vr_am_pain1 = qstr::enforcer_pain1_wav;
-		// vr_am_pain2 = "enforcer/pain2.wav";
 		G->vr_am_pain2 = qstr::enforcer_pain2_wav;
-		// vr_am_loot_aid = AID_CELLS;
 		G->vr_am_loot_aid = qk::AID_CELLS;
-		// vr_am_loot_n = 5;
 		G->vr_am_loot_n = 5.0f;
-		// vr_am_classes = VR_AM_CLASSES_ALL;
 		G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
-		// vr_am_takes_ranged = 1;
 		G->vr_am_takes_ranged = 1.0f;
 		// (enftank: its closed back, drawn since its pack was cut out (enfpack); the old pair, 328 332 / 343 351, were
 		// the cut pack's own vertices, still in the model but drawn by nothing)
@@ -654,119 +511,78 @@ void VR_AM_Row (float k)
 		G->vr_am_back_lo = glm::vec3 (62.0f, 76.0f, 0.0f);
 		// vr_am_back_hi = '36 82 0';  // (... at the shoulder blades, x -10.2, z 24.8)
 		G->vr_am_back_hi = glm::vec3 (36.0f, 82.0f, 0.0f);
-		// vr_am_anchor = 322;
 		G->vr_am_anchor = 322.0f;
-		// vr_am_anchor_at = '-9.9 -1.6 21.9';
 		G->vr_am_anchor_at = glm::vec3 (-9.89999962f, -1.60000002f, 21.8999996f);
-		// vr_am_sh_r = '-5.5 -12.5 21';
 		G->vr_am_sh_r = glm::vec3 (-5.5f, -12.5f, 21.0f);
-		// vr_am_sh_l = '-5.5 11.5 21';
 		G->vr_am_sh_l = glm::vec3 (-5.5f, 11.5f, 21.0f);
-		// vr_am_arm = 15;
 		G->vr_am_arm = 15.0f;
-		// vr_am_eye = '-4.1 -1.2 28.4'; // (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
+		// (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
 		G->vr_am_eye = glm::vec3 (-4.0999999f, -1.20000005f, 28.3999996f);
-		// vr_am_fit_scale = '0.85 1.3 0.9';
 		G->vr_am_fit_scale = glm::vec3 (0.850000024f, 1.29999995f, 0.899999976f);
-		// vr_am_fit_shift = '-5.75 0 7.3';
 		G->vr_am_fit_shift = glm::vec3 (-5.75f, 0.0f, 7.30000019f);
-		// vr_am_grip_r = '3.3 -5.5 11';
 		G->vr_am_grip_r = glm::vec3 (3.29999995f, -5.5f, 11.0f);
-		// vr_am_grip_l = '8.7 11.6 13.4';
 		G->vr_am_grip_l = glm::vec3 (8.69999981f, 11.6000004f, 13.3999996f);
-		// vr_am_gun_fw = '0 0.984 0.18';
 		G->vr_am_gun_fw = glm::vec3 (0.0f, 0.984000027f, 0.180000007f);
-		// vr_am_range = 0.85; // (armoured, it holds its ground more than a grunt)
+		// (armoured, it holds its ground more than a grunt)
 		G->vr_am_range = 0.850000024f;
-		// vr_am_range_threat = 1.3;
 		G->vr_am_range_threat = 1.29999995f;
-		// return;
 		return;
 	}
-	// vr_am_kind = VR_AM_GRUNT;
 	G->vr_am_kind = qk::VR_AM_GRUNT;
-	// vr_am_name = "Grunt";
 	G->vr_am_name = qstr::grunt;
-	// vr_am_spawnname = "monster_vr_grunt";
 	G->vr_am_spawnname = qstr::monster_vr_grunt;
-	// vr_am_classname = "monster_army";
 	G->vr_am_classname = qstr::monster_army;
-	// vr_am_model = "progs/vrgrunt.mdl";
 	G->vr_am_model = qstr::progs_vrgrunt_mdl;
-	// vr_am_spawn = monster_army;
 	G->vr_am_spawn = game::Fn (fnum::monster_army);
-	// vr_am_hand = '32 26 31';
 	G->vr_am_hand = glm::vec3 (32.0f, 26.0f, 31.0f);
-	// vr_am_gun_rear = '497 545 0';
 	G->vr_am_gun_rear = glm::vec3 (497.0f, 545.0f, 0.0f);
-	// vr_am_gun_muzzle = '498 514 0';
 	G->vr_am_gun_muzzle = glm::vec3 (498.0f, 514.0f, 0.0f);
-	// vr_am_gun_roll = '529 496 0';
 	G->vr_am_gun_roll = glm::vec3 (529.0f, 496.0f, 0.0f);
-	// vr_am_f_stand = 0; vr_am_n_stand = 8;
 	G->vr_am_f_stand = 0.0f;
 	G->vr_am_n_stand = 8.0f;
-	// vr_am_f_run = 73; // run1..8
+	// run1..8
 	G->vr_am_f_run = 73.0f;
-	// vr_am_rund[0] = 11; vr_am_rund[1] = 15; vr_am_rund[2] = 10; vr_am_rund[3] = 10;
 	G->vr_am_rund[0] = 11.0f;
 	G->vr_am_rund[1] = 15.0f;
 	G->vr_am_rund[2] = 10.0f;
 	G->vr_am_rund[3] = 10.0f;
-	// vr_am_rund[4] = 8; vr_am_rund[5] = 15; vr_am_rund[6] = 10; vr_am_rund[7] = 8;
 	G->vr_am_rund[4] = 8.0f;
 	G->vr_am_rund[5] = 15.0f;
 	G->vr_am_rund[6] = 10.0f;
 	G->vr_am_rund[7] = 8.0f;
-	// vr_am_f_atk = 81;    // shoot1..9
+	// shoot1..9
 	G->vr_am_f_atk = 81.0f;
-	// vr_am_atk_stand = 0;
 	G->vr_am_atk_stand = 0.0f;
-	// vr_am_f_shove = 114; // shove1..6
+	// shove1..6
 	G->vr_am_f_shove = 114.0f;
-	// vr_am_f_reload = 29; // load1..11 (unused by id's)
+	// load1..11 (unused by id's)
 	G->vr_am_f_reload = 29.0f;
-	// vr_am_n_reload = 11;
 	G->vr_am_n_reload = 11.0f;
-	// vr_am_f_take = 46;   // painb1..6: down on a knee, bent over (its top 28, 22, 18, 17, 10, 2 units; its hand 9 units over
+	// painb1..6: down on a knee, bent over (its top 28, 22, 18, 17, 10, 2 units; its hand 9 units over
 	G->vr_am_f_take = 46.0f;
-	// vr_am_n_take = 6;    // the floor. painc4..7, a crouch to 15 units, its hand 18 over it, was too shallow: note 2026-10-24 01:15:28)
+	// the floor. painc4..7, a crouch to 15 units, its hand 18 over it, was too shallow: note 2026-10-24 01:15:28)
 	G->vr_am_n_take = 6.0f;
-	// vr_am_pain1 = "soldier/pain1.wav";
 	G->vr_am_pain1 = qstr::soldier_pain1_wav;
-	// vr_am_pain2 = "soldier/pain2.wav";
 	G->vr_am_pain2 = qstr::soldier_pain2_wav;
-	// vr_am_loot_aid = AID_SHELLS;
 	G->vr_am_loot_aid = qk::AID_SHELLS;
-	// vr_am_loot_n = 5;
 	G->vr_am_loot_n = 5.0f;
-	// vr_am_classes = VR_AM_CLASSES_ALL;
 	G->vr_am_classes = qk::VR_AM_CLASSES_ALL;
-	// vr_am_takes_ranged = 1;
 	G->vr_am_takes_ranged = 1.0f;
-	// vr_am_fit_scale = '1 1 1';
 	G->vr_am_fit_scale = glm::vec3 (1.0f, 1.0f, 1.0f);
-	// vr_am_fit_shift = '0 0 0';
 	G->vr_am_fit_shift = glm::vec3 (0.0f, 0.0f, 0.0f);
-	// vr_am_back_lo = '93 95 0';   // (its back at the waist, x -8.9 / -8.0, z 5.3, standing)
+	// (its back at the waist, x -8.9 / -8.0, z 5.3, standing)
 	G->vr_am_back_lo = glm::vec3 (93.0f, 95.0f, 0.0f);
-	// vr_am_back_hi = '160 162 0'; // (... at the shoulder blades, x -6.2, z 14.8)
+	// (... at the shoulder blades, x -6.2, z 14.8)
 	G->vr_am_back_hi = glm::vec3 (160.0f, 162.0f, 0.0f);
-	// vr_am_anchor = 148;
 	G->vr_am_anchor = 148.0f;
-	// vr_am_anchor_at = '-0.1 0 19.3';
 	G->vr_am_anchor_at = glm::vec3 (-0.100000001f, 0.0f, 19.2999992f);
 	// (its shoulders, arm and rest grips: VR_AM_GruntArms)
 	VR_AM_GruntArms ();
-	// vr_am_eye = '3 0 22'; // (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
+	// (its rig's head bone, 0.41 up from its base: the dazzle's eyes, its shield's aim)
 	G->vr_am_eye = glm::vec3 (3.0f, 0.0f, 22.0f);
-	// vr_am_gun_fw = '0.394 0.888 -0.235';
 	G->vr_am_gun_fw = glm::vec3 (0.393999994f, 0.888000011f, -0.234999999f);
-	// vr_am_range = 1;
 	G->vr_am_range = 1.0f;
-	// vr_am_range_threat = 1.5;
 	G->vr_am_range_threat = 1.5f;
-	// };
 }
 
 // vr_armedmon.qc:401
@@ -830,9 +646,7 @@ float VR_AM_HasSpell (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_HasSpell);
-	// VR_AM_Row(m.vr_ag_kind);
 	qc::VR_AM_Row (E (m)->vr_ag_kind);
-	// return vr_am_spell != SUB_Null;
 	return G->vr_am_spell != game::Fn (fnum::SUB_Null);
 }
 
@@ -841,13 +655,10 @@ glm::vec3 VR_AM_Hand (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Hand);
-	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
-	// vector h = modelvertex(g, vr_am_hand_x) + modelvertex(g, vr_am_hand_y) + modelvertex(g, vr_am_hand_z);
 	glm::vec3 v0 = qc::modelvertex (g_, G->vr_am_hand.x);
 	v0 = v0 + qc::modelvertex (g_, G->vr_am_hand.y);
 	glm::vec3 h = v0 + qc::modelvertex (g_, G->vr_am_hand.z);
-	// return h * (1 / 3);
 	return h * 0.333333343f;
 }
 
@@ -856,9 +667,7 @@ glm::vec3 VR_AM_GunRear (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_GunRear);
-	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
-	// return (modelvertex(g, vr_am_gun_rear_x) + modelvertex(g, vr_am_gun_rear_y)) * 0.5;
 	glm::vec3 v0 = qc::modelvertex (g_, G->vr_am_gun_rear.x);
 	v0 = v0 + qc::modelvertex (g_, G->vr_am_gun_rear.y);
 	return v0 * 0.5f;
@@ -869,9 +678,7 @@ glm::vec3 VR_AM_GunMuzzle (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_GunMuzzle);
-	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
-	// return (modelvertex(g, vr_am_gun_muzzle_x) + modelvertex(g, vr_am_gun_muzzle_y)) * 0.5;
 	glm::vec3 v0 = qc::modelvertex (g_, G->vr_am_gun_muzzle.x);
 	v0 = v0 + qc::modelvertex (g_, G->vr_am_gun_muzzle.y);
 	return v0 * 0.5f;
@@ -882,9 +689,7 @@ glm::vec3 VR_AM_GunUp (Ent g_)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_GunUp);
-	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
-	// return modelvertex(g, vr_am_gun_roll_x) - modelvertex(g, vr_am_gun_roll_y);
 	glm::vec3 v0 = qc::modelvertex (g_, G->vr_am_gun_roll.x);
 	v0 = v0 - qc::modelvertex (g_, G->vr_am_gun_roll.y);
 	return v0;
@@ -896,15 +701,10 @@ glm::vec3 VR_AM_Fit (Ent g_, glm::vec3 l)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Fit);
 	glm::vec3 o;
-	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
-	// o_x = l_x * vr_am_fit_scale_x + vr_am_fit_shift_x;
 	o.x = (l.x * G->vr_am_fit_scale.x) + G->vr_am_fit_shift.x;
-	// o_y = l_y * vr_am_fit_scale_y + vr_am_fit_shift_y;
 	o.y = (l.y * G->vr_am_fit_scale.y) + G->vr_am_fit_shift.y;
-	// o_z = l_z * vr_am_fit_scale_z + vr_am_fit_shift_z;
 	o.z = (l.z * G->vr_am_fit_scale.z) + G->vr_am_fit_shift.z;
-	// return o;
 	return o;
 }
 
@@ -913,48 +713,36 @@ void VR_AM_Anim (Ent self, float a, float i, game::Fn next)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Anim);
-	// VR_AM_Row(self.vr_ag_kind);
 	qc::VR_AM_Row (self->vr_ag_kind);
-	// float f = vr_am_f_take + i;
 	float f = G->vr_am_f_take + i;
-	// if(a == VR_AM_A_RUN)         { f = vr_am_f_run + i; }
 	if (a == qk::VR_AM_A_RUN)
 	{
 		f = G->vr_am_f_run + i;
-		// else if(a == VR_AM_A_ATK)
 	}
 	else if (a == qk::VR_AM_A_ATK)
 	{
-		// f = vr_am_f_atk + i;
 		f = G->vr_am_f_atk + i;
-		// if(vr_am_atk_stand && cvar_hget(cvarh_vr_agrunt_atk_stand))
 		if (G->vr_am_atk_stand != 0.0f)
 		{
 			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_atk_stand);
 		}
 		if (G->vr_am_atk_stand && F (OFS_RETURN))
 		{
-			// f = VR_AM_StandFrame(self, i); // (vr_agrunt_atk_stand: its legs and hips stand, its posed arms aim and fire)
+			// (vr_agrunt_atk_stand: its legs and hips stand, its posed arms aim and fire)
 			f = qc::VR_AM_StandFrame (self, i);
 		}
-		// else if(a == VR_AM_A_SHOVE)  { f = vr_am_f_shove + i; }
 	}
 	else if (a == qk::VR_AM_A_SHOVE)
 	{
 		f = G->vr_am_f_shove + i;
-		// else if(a == VR_AM_A_RELOAD) { f = vr_am_f_reload + i - floor(i / vr_am_n_reload) * vr_am_n_reload; }
 	}
 	else if (a == qk::VR_AM_A_RELOAD)
 	{
 		f = (G->vr_am_f_reload + i) - (qbi::floor (i / G->vr_am_n_reload) * G->vr_am_n_reload);
 	}
-	// self.frame = f;
 	self.set (&qfields::frame, f);
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.think = next;
 	self.set (&qfields::think, next);
-	// };
 }
 
 // vr_armedmon.qc:494
@@ -972,9 +760,7 @@ float VR_AM_StandFrame (Ent g_, float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_StandFrame);
-	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
-	// return vr_am_f_stand + n - floor(n / vr_am_n_stand) * vr_am_n_stand;
 	return (G->vr_am_f_stand + n) - (qbi::floor (n / G->vr_am_n_stand) * G->vr_am_n_stand);
 }
 
@@ -983,9 +769,7 @@ float VR_AM_Holds (Ent g_, float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Holds);
-	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
-	// return (vr_am_classes & (1 << c)) != 0;
 	float t90 = qbi::floor (bi::pow (2.0f, c));
 	return (float)((int)G->vr_am_classes & (int)t90) != 0.0f;
 }
@@ -996,16 +780,11 @@ float VR_AM_Takes (Ent g_, float wid)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Takes);
 	int ternary;
-	// float c = VR_AG_Class(wid);
 	float c = qc::VR_AG_Class (wid);
-	// if(!VR_AM_Holds(g, c))
 	if (!QI (qc::VR_AM_Holds (g_, c)))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// float ranged = vr_am_takes_ranged == VR_AM_TAKES_KNIGHTS
-	// ? (cvar_hget(cvarh_vr_agknight_ranged_pickup) || cvar_hget(cvarh_vr_run_rangedknights)) : vr_am_takes_ranged;
 	if (G->vr_am_takes_ranged == qk::VR_AM_TAKES_KNIGHTS)
 	{
 		float t0 = qbi::cvar_hget (G->cvarh_vr_agknight_ranged_pickup);
@@ -1020,7 +799,6 @@ float VR_AM_Takes (Ent g_, float wid)
 		ternary = QI (G->vr_am_takes_ranged);
 	}
 	float ranged = QF (ternary);
-	// return c == VR_AG_CLASS_MELEE || ranged || g.vr_ag_born_ranged;
 	return ((c == VR_AG_CLASS_MELEE) || ranged) || E (g_)->vr_ag_born_ranged;
 }
 
@@ -1030,9 +808,7 @@ game::Str VR_AM_Pain (Ent g_)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_Pain);
 	int ternary;
-	// VR_AM_Row(g.vr_ag_kind);
 	qc::VR_AM_Row (E (g_)->vr_ag_kind);
-	// return random() < 0.5 ? vr_am_pain1 : vr_am_pain2;
 	if (qbi::random () < 0.5f)
 	{
 		ternary = G->vr_am_pain1.id ();

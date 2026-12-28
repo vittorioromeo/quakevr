@@ -42,7 +42,6 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	// if(VR_IsDummy(m) && cvar_hget(cvarh_vr_dummy_anchored))
 	if (qc::VR_IsDummy (m) != 0.0f && qbi::cvar_hget (G->cvarh_vr_dummy_anchored) != 0.0f)
 	{
-		// floattext(m.origin + '0 0 1' * (m.maxs_z + 8), "swept", '0.4 1 0.4', 0.6);
 		bi::floattext (E (m)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (m)->maxs.z + 8.0f)),
 		               qstr::swept,
 		               glm::vec3 (0.400000006f, 1.0f, 0.400000006f),
@@ -55,23 +54,18 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 			qc::T_Damage (m, G->self, G->self, xDamage);
 			qc::VR_Hit_End ();
 		}
-		// return 2;
 		return 2.0f;
 	}
-	// float staggering = m.vr_knockdown == 1 && m.vr_kd_stagger && isragdoll(m);
 	float t0 = (E (m)->vr_knockdown == 1.0f) && E (m)->vr_kd_stagger;
 	if (QI (t0))
 	{
 		bi::isragdoll (m);
 	}
 	float staggering = t0 && F (OFS_RETURN);
-	// if(staggering)
 	if (staggering != 0.0f)
 	{
-		// if(cvar_hget(cvarh_vr_knockdown_debug))
 		if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 		{
-			// dprint(sprintf("legsweep: %s swept while staggering (%.2f s in)\n", m.classname, time - m.vr_kd_since));
 			bi::dprint (bi::sprintf (qstr::legsweep_s_swept_while_staggering_2f,
 			                         E (m)->classname.bits (),
 			                         G->time - E (m)->vr_kd_since));
@@ -84,40 +78,28 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 		float t1 = E (m)->vr_knockdown;
 		if ((t0 || t1 || !E (m)->vr_kd_chance_h || !bi::canragdoll (m)) || !qc::VR_Knockdown_MakeRoom (m))
 		{
-			// return -2;
 			return -2.0f;
 		}
-		// vector was = m.velocity;
 		glm::vec3 was = E (m)->velocity;
-		// m.velocity = '0 0 0'; // (the engine's topple launches it: its feet along the sweep, its top over the other way)
+		// (the engine's topple launches it: its feet along the sweep, its top over the other way)
 		m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// if(!VR_Knockdown_Start(m))
 		if (!QI (qc::VR_Knockdown_Start (m)))
 		{
-			// m.velocity = was;
 			m.set (&qfields::velocity, was);
-			// return -2;
 			return -2.0f;
 		}
-		// m.vr_rag_letgo = self;
 	}
 	m.set (&qfields::vr_rag_letgo, G->self);
-	// m.vr_rag_letgo_hand = 0;
 	m.set (&qfields::vr_rag_letgo_hand, 0.0f);
-	// m.vr_rag_letgo_time = time;
 	m.set (&qfields::vr_rag_letgo_time, G->time);
-	// dprint(sprintf("legsweep: %s knocked down, to fall towards yaw %.0f, %.0f damage\n", m.classname, xYaw, xDamage));
 	bi::dprint (bi::sprintf (qstr::legsweep_s_knocked_down_to_fall, E (m)->classname.bits (), xYaw, xDamage));
-	// if(xDamage > 0)
 	if (xDamage > 0.0f)
 	{
-		// T_Damage(m, self, self, xDamage);
 		// (kicks: a blunt hit, bloodless: no wound, no blood)
 		qc::VR_Hit_BeginBloodless (E (m)->origin, qc::VRForwardOf (glm::vec3 (0.0f, xYaw, 0.0f)));
 		qc::T_Damage (m, G->self, G->self, xDamage);
 		qc::VR_Hit_End ();
 	}
-	// return 1;
 	return 1.0f;
 }
 } // namespace qc

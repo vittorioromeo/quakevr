@@ -84,17 +84,14 @@ namespace qc
 float VR_AGSH_Wid (float c)
 {
 	const FnFrame frame (fnum::VR_AGSH_Wid);
-	// if(c == 0) { return WID_SHOTGUN; }
 	if (c == 0.0f)
 	{
 		return WID_SHOTGUN;
 	}
-	// if((c == 1) || (c == 2)) { return WID_NAILPISTOL; }
 	if ((c == 1.0f) || (c == 2.0f))
 	{
 		return WID_NAILPISTOL;
 	}
-	// if(c == 3) { return WID_AXE; }
 	if (c == 3.0f)
 	{
 		return WID_AXE;
@@ -104,27 +101,22 @@ float VR_AGSH_Wid (float c)
 	{
 		return 18.0f;
 	}
-	// if(c == 6) { return WID_CHAINSAW; }
 	if (c == 6.0f)
 	{
 		return WID_CHAINSAW;
 	}
-	// if(c == 7) { return WID_CROWBAR; }
 	if (c == 7.0f)
 	{
 		return WID_CROWBAR;
 	}
-	// if(c == 8) { return -1; }
 	if (c == 8.0f)
 	{
 		return -1.0f;
 	}
-	// if(c == 9) { return WID_ROCKET_LAUNCHER; }
 	if (c == 9.0f)
 	{
 		return WID_ROCKET_LAUNCHER;
 	}
-	// return WID_ENFRIFLE;
 	return WID_ENFRIFLE;
 }
 
@@ -133,52 +125,42 @@ Str VR_AGSH_Name (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGSH_Name);
-	// if(c == 0) { return "grunt, shotgun"; }
 	if (c == 0.0f)
 	{
 		return qstr::grunt_shotgun;
 	}
-	// if(c == 1) { return "grunt, nail pistol"; }
 	if (c == 1.0f)
 	{
 		return qstr::grunt_nail_pistol;
 	}
-	// if(c == 2) { return "grunt, two nail pistols"; }
 	if (c == 2.0f)
 	{
 		return qstr::grunt_two_nail_pistols;
 	}
-	// if(c == 3) { return "grunt, axe"; }
 	if (c == 3.0f)
 	{
 		return qstr::grunt_axe;
 	}
-	// if(c == 5) { return "grunt, super axe"; }
 	if (c == 5.0f)
 	{
 		return qstr::grunt_super_axe;
 	}
-	// if(c == 6) { return "grunt, chainsaw"; }
 	if (c == 6.0f)
 	{
 		return qstr::grunt_chainsaw;
 	}
-	// if(c == 7) { return "grunt, two crowbars"; }
 	if (c == 7.0f)
 	{
 		return qstr::grunt_two_crowbars;
 	}
-	// if(c == 8) { return "grunt, fists"; }
 	if (c == 8.0f)
 	{
 		return qstr::grunt_fists;
 	}
-	// if(c == 9) { return "grunt, rocket launcher"; }
 	if (c == 9.0f)
 	{
 		return qstr::grunt_rocket_launcher;
 	}
-	// return "enforcer, laser rifle";
 	return qstr::enforcer_laser_rifle;
 }
 
@@ -188,11 +170,8 @@ void VR_AGSH_CheckKeys (Ent g_, float c)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGSH_CheckKeys);
 	float ok;
-	// entity p = g.vr_ag_prop;
 	int p = E (g_)->vr_ag_prop.ofs ();
-	// VR_AGK_Keys(g, p);
 	qc::VR_AGK_Keys (g_, Ent (p));
-	// VR_AGSH_Name(c), vr_agk_mode, vr_agk_rp, vr_agk_rr, vr_agk_lp, vr_agk_lr, vr_agk_t));
 	int t90 = qc::VR_AGSH_Name (c).id ();
 	qc::VR_AGT_Print (Str (QI (
 	    bi::sprintf (qstr::shove_s_push_keys_off_hand, QF (t90), G->vr_agk_mode, G->vr_agk_rp, G->vr_agk_rr, G->vr_agk_lp, G->vr_agk_lr, G->vr_agk_t)
@@ -201,47 +180,35 @@ void VR_AGSH_CheckKeys (Ent g_, float c)
 	float t0 = E (g_)->vr_ag_kind * 100000.0f;
 	float t2 = qc::VR_AGK_Class (g_, Ent (p)) * 1000.0f;
 	glm::vec3 own = bi::weapondrawnpose (G->world, (t0 + t2) + 201.0f, 11.0f);
-	// if((c == 0) || (c == 4))
 	if ((c == 0.0f) || (c == 4.0f))
 	{
-		// ok = ((vr_agk_mode == VR_AGK_OFF_GUN) && (vr_agk_rr_z > 60) && (own_x > 4));
 		ok = (G->vr_agk_mode == VR_AGK_OFF_GUN) && (G->vr_agk_rr.z > 60.0f) && (own.x > 4.0f);
-		// else if(c == 1)
 	}
 	else
 	{
 		switch (qcpp_case (c))
 		{
 			case 1:
-				// ok = ((vr_agk_mode == VR_AGK_OFF_FREE) && (vr_agk_lp_x > 10) && (vr_agk_lp_z > 10) && (own_x < 0));
 				ok = (G->vr_agk_mode == VR_AGK_OFF_FREE) && (G->vr_agk_lp.x > 10.0f) && (G->vr_agk_lp.z > 10.0f) &&
 				     (own.x < 0.0f);
-				// else if(c == 2)
 				break;
 			case 2:
-				// ok = ((vlen(vr_agk_rr) > 90) && (vlen(vr_agk_lr) > 90) && (vr_agk_rp_x > 4) && (vr_agk_lp_x > 4));
 				ok = qbi::vlen (G->vr_agk_rr) > 90.0f && qbi::vlen (G->vr_agk_lr) > 90.0f && (G->vr_agk_rp.x > 4.0f) &&
 				     (G->vr_agk_lp.x > 4.0f);
-				// else if(c == 3)
 				break;
 			case 3:
-				// ok = ((vr_agk_lp_x > 8) && (own_x < 0));
 				ok = (G->vr_agk_lp.x > 8.0f) && (own.x < 0.0f);
-				// else
-				// ok = TRUE; // (the other classes, scratch2 1: the eyeshots, and the torso's lean below)
+				// (the other classes, scratch2 1: the eyeshots, and the torso's lean below)
 				break;
 			default:
 				ok = 1.0f;
-				// VR_AGT_Check(sprintf("shove %s: push keys as specified:", VR_AGSH_Name(c)), ok && (vr_agk_t_y > 5));
 				break;
 		}
 	}
 	int t91 = qc::VR_AGSH_Name (c).id ();
 	t0 = bi::sprintf (qstr::shove_s_push_keys_as_specified, QF (t91)).bits ();
 	qc::VR_AGT_Check (Str (QI (t0)), float (ok && (G->vr_agk_t.y > 5.0f)));
-	// vr_agk_on = FALSE;
 	G->vr_agk_on = 0.0f;
-	// };
 }
 
 // vr_armedgrunt_shove_test.qc:96
@@ -249,31 +216,18 @@ void VR_AGSH_Hold (Ent g_, float yaw)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGSH_Hold);
-	// entity pl = vr_agt_player;
 	int pl = G->vr_agt_player.ofs ();
-	// g.nextthink = time + 1;
 	g_.set (&qfields::nextthink, G->time + 1.0f);
-	// g.velocity = '0 0 0';
 	g_.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// g.enemy = pl;
 	g_.set (&qfields::enemy, Ent (pl));
-	// g.vr_ag_act = VR_AGP_SHOVE;
 	g_.set (&qfields::vr_ag_act, qk::VR_AGP_SHOVE);
-	// VR_AGP_Times(g);
 	qc::VR_AGP_Times (g_);
-	// g.vr_ag_act_at = time - vr_agp_tw - vr_agp_ts - 0.0005;
 	g_.set (&qfields::vr_ag_act_at, ((G->time - G->vr_agp_tw) - G->vr_agp_ts) - 0.000500000024f);
-	// g.vr_ag_act_hit = 2;
 	g_.set (&qfields::vr_ag_act_hit, 2.0f);
-	// g.vr_ag_act_tick = time;
 	g_.set (&qfields::vr_ag_act_tick, G->time);
-	// g.frame = VR_AM_StandFrame(g, 0);
 	g_.set (&qfields::frame, qc::VR_AM_StandFrame (g_, 0.0f));
-	// g.angles_y = vectoyaw(pl.origin - g.origin) + yaw + 0.01;
 	QSETF (g_, fld::angles_y, 767478, (bi::vectoyaw (E (pl)->origin - E (g_)->origin) + yaw) + 0.00999999978f);
-	// VR_AGP_ShoveAim(g);
 	qc::VR_AGP_ShoveAim (g_);
-	// };
 }
 
 // vr_armedgrunt_shove_test.qc:112
@@ -283,52 +237,35 @@ void VR_AGSH_Frame ()
 	float t3 = F (87733); // (read before written on a path: the VM's slot)
 	float t1;
 	glm::vec3 v0;
-	// entity pl = vr_agt_player;
 	int pl = G->vr_agt_player.ofs ();
-	// entity g = vr_agt_grunt;
 	int g_ = G->vr_agt_grunt.ofs ();
-	// float c = vr_agsh_case;
 	float c = G->vr_agsh_case;
-	// if((vr_agsh_step == 0) && (c == 0) && cvar_hget(cvarh_scratch2))
 	if (((G->vr_agsh_step == 0.0f) && (c == 0.0f)) && qbi::cvar_hget (G->cvarh_scratch2))
 	{
-		// vr_agsh_case = VR_AGSH_N; // (scratch2 1: the other classes)
+		// (scratch2 1: the other classes)
 		G->vr_agsh_case = qk::VR_AGSH_N;
-		// c = vr_agsh_case;
 		c = G->vr_agsh_case;
-		// vr_agsh_home = pl.origin;
 		G->vr_agsh_home = E (pl)->origin;
-		// vr_agsh_yaw = pl.angles_y;
 		G->vr_agsh_yaw = E (pl)->angles.y;
-		// vr_agsh_keep = cvar_hget(cvarh_vr_agrunt_shove);
 		G->vr_agsh_keep = qbi::cvar_hget (G->cvarh_vr_agrunt_shove);
-		// cvar_set("vr_agrunt_shove", "2");
 		bi::cvar_set (qstr::vr_agrunt_shove, qstr::n2);
-		// else if((vr_agsh_step == 0) && (c == 0))
 	}
 	else
 	{
 		if ((G->vr_agsh_step == 0.0f) && (c == 0.0f))
 		{
-			// vr_agsh_home = pl.origin;
 			G->vr_agsh_home = E (pl)->origin;
-			// vr_agsh_yaw = pl.angles_y;
 			G->vr_agsh_yaw = E (pl)->angles.y;
-			// vr_agsh_keep = cvar_hget(cvarh_vr_agrunt_shove);
 			G->vr_agsh_keep = qbi::cvar_hget (G->cvarh_vr_agrunt_shove);
-			// cvar_set("vr_agrunt_shove", "2");
 			bi::cvar_set (qstr::vr_agrunt_shove, qstr::n2);
 		}
-		// makevectors([0, vr_agsh_yaw, 0]);
 	}
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * G->vr_agsh_yaw);
-	// vector fw = v_forward; // (the way you faced at the start)
+	// (the way you faced at the start)
 	glm::vec3 fw = G->v_forward;
-	// if(vr_agsh_step == 0)
 	float t0 = G->vr_agsh_step == 0.0f;
 	if (QI (t0))
 	{
-		// if(g && g.classname != "" && g.health > 0) { VR_AGT_Remove(g); }
 		if (g_)
 		{
 			t0 = QCPP_SNE (E (g_)->classname, qstr::empty);
@@ -337,125 +274,82 @@ void VR_AGSH_Frame ()
 		{
 			qc::VR_AGT_Remove (Ent (g_));
 		}
-		// VR_AGT_ClearWeapons();
 		qc::VR_AGT_ClearWeapons ();
-		// pl.angles_y = vr_agsh_yaw;
 		QSETF (pl, fld::angles_y, 767534, G->vr_agsh_yaw);
-		// pl.v_angle_y = vr_agsh_yaw;
 		QSETF (pl, fld::v_angle_y, 767536, G->vr_agsh_yaw);
-		// pl.fixangle = TRUE;
 		QSETF (pl, fld::fixangle, 767538, 1.0f);
-		// setorigin(pl, vr_agsh_home);
 		bi::setorigin (Ent (pl), G->vr_agsh_home);
-		// pl.velocity = '0 0 0';
 		QSETV3 (pl, fld::velocity, 767543, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// pl.vr_eshove_speed = 0;
 		QSETF (pl, fld::vr_eshove_speed, 767545, 0.0f);
-		// cvar_set("vr_agrunt_test_kind", c == 4 ? "1" : "0");
 		int ternary = c == 4.0f ? qstr::n1.id () : qstr::n0.id ();
 		// (vr_agrunt_test_kind asked for a kind past the ones this test goes through: that one alone)
 		if (qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind) <= 3.0f)
 		{
 			bi::cvar_set (qstr::vr_agrunt_test_kind, Str (ternary));
 		}
-		// vr_agt_weapon2 = (c == 2) ? WID_NAILPISTOL : ((c == 7) ? WID_CROWBAR : 0);
 		G->vr_agt_weapon2 = c == 2.0f ? WID_NAILPISTOL : (c == 7.0f ? WID_CROWBAR : 0.0f);
-		// vr_agt_grunt = VR_AGT_Spawn(VR_AGSH_Wid(c), 160);
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (qc::VR_AGSH_Wid (c), 160.0f);
-		// vr_agt_weapon2 = 0;
 		G->vr_agt_weapon2 = 0.0f;
-		// VR_AGT_Hunt(vr_agt_grunt);
 		qc::VR_AGT_Hunt (G->vr_agt_grunt);
-		// vr_agsh_at = time;
 		G->vr_agsh_at = G->time;
-		// vr_agsh_hitat = -1;
 		G->vr_agsh_hitat = -1.0f;
-		// vr_agsh_ph = 0;
 		G->vr_agsh_ph = 0.0f;
-		// vr_agsh_step = 1;
 		G->vr_agsh_step = 1.0f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(!g || (g.health <= 0))
 	if (QCPP_ENOT (g_) || (E (g_)->health <= 0.0f))
 	{
-		// VR_AGT_Check(sprintf("shove %s: its monster gone:", VR_AGSH_Name(c)), FALSE);
 		I (OFS_RETURN) = qc::VR_AGSH_Name (c).id ();
 		F (OFS_PARM0) = bi::sprintf (qstr::shove_s_its_monster_gone, F (OFS_RETURN)).bits ();
 		F (OFS_PARM1) = 0.0f;
 		QCPP_CALL (767593, 2, game::entry<qc::VR_AGT_Check>);
-		// vr_agsh_step = 9;
 		G->vr_agsh_step = 9.0f;
 	}
-	// vector to = g.origin - pl.origin;
 	glm::vec3 to = E (g_)->origin - E (pl)->origin;
-	// to_z = 0;
 	to.z = 0.0f;
-	// if((vr_agsh_step == 1) || (vr_agsh_step == 2))
 	if ((G->vr_agsh_step == 1.0f) || (G->vr_agsh_step == 2.0f))
 	{
-		// pl.angles_y = vectoyaw(to); // (you face it as you follow it: the eyeshot as the push lands sees it)
+		// (you face it as you follow it: the eyeshot as the push lands sees it)
 		bi::vectoyaw (to);
 		QSETF (pl, fld::angles_y, 767605, F (OFS_RETURN));
-		// pl.v_angle_y = pl.angles_y;
 		QSETF (pl, fld::v_angle_y, 767608, E (pl)->angles.y);
-		// pl.fixangle = TRUE;
 		QSETF (pl, fld::fixangle, 767610, 1.0f);
 	}
-	// if(vr_agsh_step == 1)
 	if (G->vr_agsh_step == 1.0f)
 	{
-		// if(vlen(to) > 36)
 		if (qbi::vlen (to) > 36.0f)
 		{
-			// setorigin(pl, pl.origin + normalize(to) * min(3, vlen(to) - 36));
 			bi::setorigin (Ent (pl), E (pl)->origin + (qbi::normalize (to) * qbi::min_ (3.0f, qbi::vlen (to) - 36.0f)));
-			// return;
 			QCPP_LEAVE ();
 			return;
 		}
-		// VR_AGT_Print(sprintf("shove %s: you stand %.0f units from it at %.2f s", VR_AGSH_Name(c), vlen(to), time - vr_agsh_at));
 		t0 = qc::VR_AGSH_Name (c).bits ();
 		qc::VR_AGT_Print (Str (
 		    QI (bi::sprintf (qstr::shove_s_you_stand_0f_units, t0, qbi::vlen (to), G->time - G->vr_agsh_at).bits ())));
-		// vr_agsh_step = 2;
 		G->vr_agsh_step = 2.0f;
-		// vr_agsh_at = time;
 		G->vr_agsh_at = G->time;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(vr_agsh_step == 2)
 	if (G->vr_agsh_step == 2.0f)
 	{
-		// if((vlen(to) > 36) && (g.vr_ag_act != VR_AGP_SHOVE))
 		if ((qbi::vlen (to) > 36.0f) && (E (g_)->vr_ag_act != qk::VR_AGP_SHOVE))
 		{
-			// setorigin(pl, pl.origin + normalize(to) * min(3, vlen(to) - 36)); // (it backs off to its fighting distance: you follow)
+			// (it backs off to its fighting distance: you follow)
 			v0 = E (pl)->origin;
 			bi::setorigin (Ent (pl), v0 + (qbi::normalize (to) * qbi::min_ (3.0f, qbi::vlen (to) - 36.0f)));
 		}
-		// if(g.vr_ag_act == VR_AGP_SHOVE)
 		if (E (g_)->vr_ag_act == qk::VR_AGP_SHOVE)
 		{
-			// VR_AGSH_Name(c), time - vr_agsh_at, vlen(to)));
 			int t91 = qc::VR_AGSH_Name (c).id ();
 			qc::VR_AGT_Print (Str (QI (
 			    bi::sprintf (qstr::shove_s_it_starts_its_shove, QF (t91), G->time - G->vr_agsh_at, qbi::vlen (to)).bits ())));
-			// VR_AGP_Times(g);
 			qc::VR_AGP_Times (Ent (g_));
-			// vr_agsh_due = vr_agp_tw + vr_agp_ts;
 			G->vr_agsh_due = G->vr_agp_tw + G->vr_agp_ts;
-			// vr_agsh_wind = vr_agp_tw;
 			G->vr_agsh_wind = G->vr_agp_tw;
-			// vr_agsh_len = vr_agp_tw + vr_agp_ts + vr_agp_th + vr_agp_tr;
 			G->vr_agsh_len = ((G->vr_agp_tw + G->vr_agp_ts) + G->vr_agp_th) + G->vr_agp_tr;
-			// vr_agsh_step = 3;
 			G->vr_agsh_step = 3.0f;
-			// else if(cvar_hget(cvarh_scratch1) && floor((time - vr_agsh_at) * 2) != floor((time - vr_agsh_at - frametime) * 2))
 		}
 		else
 		{
@@ -471,7 +365,6 @@ void VR_AGSH_Frame ()
 			}
 			if (t0 && t1)
 			{
-				// g.vr_eshove_near, g.vr_eshove_next, g.enemy.classname, time));
 				qc::VR_AGT_Print (Str (QI (
 				    bi::sprintf (qstr::shove_debug_act_g_frame_g,
 				                 E (g_)->vr_ag_act,
@@ -481,92 +374,66 @@ void VR_AGSH_Frame ()
 				                 E (E (g_)->enemy)->classname.bits (),
 				                 G->time)
 				        .bits ())));
-				// else if(time - vr_agsh_at > 10)
 			}
 			else
 			{
 				if ((G->time - G->vr_agsh_at) > 10.0f)
 				{
-					// VR_AGT_Check(sprintf("shove %s: timed out (no shove in 10 s; act %g):", VR_AGSH_Name(c), g.vr_ag_act), FALSE);
 					int t93 = qc::VR_AGSH_Name (c).id ();
 					F (OFS_PARM0) = bi::sprintf (qstr::shove_s_timed_out_no_shove, QF (t93), E (g_)->vr_ag_act).bits ();
 					F (OFS_PARM1) = 0.0f;
 					QCPP_CALL (767739, 2, game::entry<qc::VR_AGT_Check>);
-					// vr_agsh_step = 9;
 					G->vr_agsh_step = 9.0f;
-					// return;
 					QCPP_LEAVE ();
 					return;
 				}
-				// return;
 				QCPP_LEAVE ();
 				return;
-				// if(vr_agsh_step == 3)
 			}
 		}
 	}
 	if (G->vr_agsh_step == 3.0f)
 	{
-		// float s = time - g.vr_ag_act_at;
 		float s = G->time - E (g_)->vr_ag_act_at;
-		// float due = vr_agsh_due;
 		float due = G->vr_agsh_due;
-		// if(vr_agsh_ph < 1 && s >= vr_agsh_wind)
 		if ((G->vr_agsh_ph < 1.0f) && (s >= G->vr_agsh_wind))
 		{
-			// vr_agsh_ph = 1;
 			G->vr_agsh_ph = 1.0f;
-			// VR_AGT_Print(sprintf("shove %s: wind-up over at %.3f s (its %.2f), the push begins", VR_AGSH_Name(c), s, vr_agsh_wind));
 			int t94 = qc::VR_AGSH_Name (c).id ();
 			qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::shove_s_wind_up_over_at, QF (t94), s, G->vr_agsh_wind).bits ())));
 		}
-		// if(vr_agsh_hitat < 0 && pl.vr_eshove_speed > 0)
 		if (G->vr_agsh_hitat < 0.0f && E (pl)->vr_eshove_speed > 0.0f)
 		{
-			// vr_agsh_hitat = g.vr_ag_shove_s;
 			G->vr_agsh_hitat = E (g_)->vr_ag_shove_s;
-			// vr_agsh_ph = 2;
 			G->vr_agsh_ph = 2.0f;
-			// cvar_set("vr_eyeshot", "1"); // (your view as the push lands)
+			// (your view as the push lands)
 			bi::cvar_set (qstr::vr_eyeshot, qstr::n1);
-			// VR_AGSH_Name(c), vr_agsh_hitat, due, pl.vr_eshove_speed));
 			int t95 = qc::VR_AGSH_Name (c).id ();
 			qc::VR_AGT_Print (Str (QI (
 			    bi::sprintf (qstr::shove_s_the_push_landed_at, QF (t95), G->vr_agsh_hitat, due, E (pl)->vr_eshove_speed)
 			        .bits ())));
-			// return;
 			QCPP_LEAVE ();
 			return;
 		}
-		// if(vr_agsh_ph == 2)
 		if (G->vr_agsh_ph == 2.0f)
 		{
-			// vr_agsh_ph = 3;
 			G->vr_agsh_ph = 3.0f;
-			// vr_agsh_speed = vlen([pl.velocity_x, pl.velocity_y, 0]);
 			v0.x = E (pl)->velocity.x;
 			v0.y = E (pl)->velocity.y;
 			v0.z = 0.0f;
 			G->vr_agsh_speed = qbi::vlen (v0);
-			// VR_AGT_Print(sprintf("shove %s: your speed the frame after %.0f units/s", VR_AGSH_Name(c), vr_agsh_speed));
 			int t96 = qc::VR_AGSH_Name (c).id ();
 			qc::VR_AGT_Print (
 			    Str (QI (bi::sprintf (qstr::shove_s_your_speed_the_frame, QF (t96), G->vr_agsh_speed).bits ())));
 		}
-		// if(g.vr_ag_act == VR_AGP_SHOVE)
 		if (E (g_)->vr_ag_act == qk::VR_AGP_SHOVE)
 		{
-			// return;
 			QCPP_LEAVE ();
 			return;
 		}
-		// VR_AGT_Print(sprintf("shove %s: over at %.3f s (its %.2f s; its frames' think every 0.1 s)", VR_AGSH_Name(c), s,
 		int t97 = qc::VR_AGSH_Name (c).id ();
-		// vr_agsh_len));
 		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::shove_s_over_at_3f_s, QF (t97), s, G->vr_agsh_len).bits ())));
-		// VR_AGT_Check(sprintf("shove %s: the push at its push phase's end (%.3f s, due %.2f):", VR_AGSH_Name(c), vr_agsh_hitat,
 		I (OFS_RETURN) = qc::VR_AGSH_Name (c).id ();
-		// due), (vr_agsh_hitat >= due - 0.002) && (vr_agsh_hitat <= due + 1 / 72));
 		bi::sprintf (qstr::shove_s_the_push_at_its, F (OFS_RETURN), G->vr_agsh_hitat, due);
 		t0 = G->vr_agsh_hitat >= (due - 0.00200000009f);
 		t1 = F (OFS_RETURN);
@@ -575,7 +442,6 @@ void VR_AGSH_Frame ()
 			t3 = G->vr_agsh_hitat <= (due + 0.013888889f);
 		}
 		qc::VR_AGT_Check (Str (QI (t1)), float (t0 && t3));
-		// VR_AGT_Check(sprintf("shove %s: the push moved you (%.0f units/s):", VR_AGSH_Name(c), vr_agsh_speed), vr_agsh_speed > 100);
 		I (OFS_RETURN) = qc::VR_AGSH_Name (c).id ();
 		bi::sprintf (qstr::shove_s_the_push_moved_you, F (OFS_RETURN), G->vr_agsh_speed);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->vr_agsh_speed > 100.0f));
@@ -587,76 +453,49 @@ void VR_AGSH_Frame ()
 		                               s,
 		                               G->vr_agsh_len),
 		                  float (asPlanned));
-		// setorigin(pl, vr_agsh_home);
 		bi::setorigin (Ent (pl), G->vr_agsh_home);
-		// pl.velocity = '0 0 0';
 		QSETV3 (pl, fld::velocity, 767859, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// pl.vr_eshove_speed = 0;
 		QSETF (pl, fld::vr_eshove_speed, 767861, 0.0f);
-		// setorigin(g, vr_agsh_home + fw * 64);
 		bi::setorigin (Ent (g_), G->vr_agsh_home + (fw * 64.0f));
-		// pl.angles_y = vr_agsh_yaw;
 		QSETF (pl, fld::angles_y, 767868, G->vr_agsh_yaw);
-		// pl.v_angle_y = vr_agsh_yaw;
 		QSETF (pl, fld::v_angle_y, 767870, G->vr_agsh_yaw);
-		// pl.fixangle = TRUE;
 		QSETF (pl, fld::fixangle, 767872, 1.0f);
-		// vr_agsh_frames = 0;
 		G->vr_agsh_frames = 0.0f;
-		// vr_agsh_step = 4;
 		G->vr_agsh_step = 4.0f;
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if((vr_agsh_step == 4) || (vr_agsh_step == 5))
 	if ((G->vr_agsh_step == 4.0f) || (G->vr_agsh_step == 5.0f))
 	{
-		// VR_AGSH_Hold(g, vr_agsh_step == 5 ? 90 : 0);
 		qc::VR_AGSH_Hold (Ent (g_), G->vr_agsh_step == 5.0f ? 90.0f : 0.0f);
-		// vr_agsh_frames = vr_agsh_frames + 1;
 		G->vr_agsh_frames = G->vr_agsh_frames + 1.0f;
-		// if(vr_agsh_frames == 2 && vr_agsh_step == 4)
 		if ((G->vr_agsh_frames == 2.0f) && (G->vr_agsh_step == 4.0f))
 		{
-			// VR_AGSH_CheckKeys(g, c);
 			qc::VR_AGSH_CheckKeys (Ent (g_), c);
 		}
-		// if(vr_agsh_frames == 29)
 		if (G->vr_agsh_frames == 29.0f)
 		{
-			// cvar_set("vr_eyeshot", "1");
 			bi::cvar_set (qstr::vr_eyeshot, qstr::n1);
-			// dprint(sprintf("agtest: shove %s: eyeshot, held at its push key, %s\n", VR_AGSH_Name(c),
-			// vr_agsh_step == 5 ? "side" : "front"));
 			t1 = qc::VR_AGSH_Name (c).bits ();
 			bi::dprint (bi::sprintf (qstr::agtest_shove_s_eyeshot_held_at,
 			                         t1,
 			                         G->vr_agsh_step == 5.0f ? qstr::side.id () : qstr::front.id ()));
 		}
-		// if(vr_agsh_frames >= 31)
 		if (G->vr_agsh_frames >= 31.0f)
 		{
-			// vr_agsh_frames = 0;
 			G->vr_agsh_frames = 0.0f;
-			// vr_agsh_step = vr_agsh_step + 1;
 			G->vr_agsh_step = G->vr_agsh_step + 1.0f;
-			// if(vr_agsh_step == 6)
 			if (G->vr_agsh_step == 6.0f)
 			{
-				// vr_agsh_step = 9;
 				G->vr_agsh_step = 9.0f;
 			}
-			// return;
 		}
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(vr_agsh_step == 9)
 	t0 = G->vr_agsh_step == 9.0f;
 	if (QI (t0))
 	{
-		// if(g && g.classname != "" && g.health > 0) { VR_AGT_Remove(g); }
 		if (g_)
 		{
 			t0 = QCPP_SNE (E (g_)->classname, qstr::empty);
@@ -665,25 +504,16 @@ void VR_AGSH_Frame ()
 		{
 			qc::VR_AGT_Remove (Ent (g_));
 		}
-		// vr_agt_grunt = world;
 		G->vr_agt_grunt = G->world;
-		// vr_agsh_case = vr_agsh_case + 1;
 		G->vr_agsh_case = G->vr_agsh_case + 1.0f;
-		// vr_agsh_step = 0;
 		G->vr_agsh_step = 0.0f;
-		// if(vr_agsh_case >= VR_AGSH_N * (cvar_hget(cvarh_scratch2) ? 2 : 1))
 		if (G->vr_agsh_case >= (qk::VR_AGSH_N * (qbi::cvar_hget (G->cvarh_scratch2) != 0.0f ? 2.0f : 1.0f)))
 		{
-			// vr_agsh_case = 0;
 			G->vr_agsh_case = 0.0f;
-			// cvar_set("vr_agrunt_shove", ftos(vr_agsh_keep));
 			bi::cvar_set (qstr::vr_agrunt_shove, Str (QI (bi::ftos (G->vr_agsh_keep).bits ())));
-			// cvar_set("vr_agrunt_test_kind", "0");
 			bi::cvar_set (qstr::vr_agrunt_test_kind, qstr::n0);
-			// cvar_set("vr_agrunt_test", "0");
 			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
 		}
-		// };
 	}
 	QCPP_LEAVE ();
 	return;

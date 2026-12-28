@@ -198,7 +198,6 @@ static void ad_dog_idlea1_act (Ent)
 	QCPP_VM ();
 	// void() ad_dog_idlea1 =[ $idlea1, ad_dog_idlea2 ] {self.ad_idlebusy = ad_TRUE;
 	game::self ().set (&qfields::ad_idlebusy, 1.0f);
-	// ad_monster_idle_sound(); ad_ai_stand();};
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_stand ();
 }
@@ -209,7 +208,6 @@ static void ad_dog_idleb1_act (Ent)
 	QCPP_VM ();
 	// void() ad_dog_idleb1 =[ $idleb1, ad_dog_idleb2 ] {self.ad_idlebusy = ad_TRUE;
 	game::self ().set (&qfields::ad_idlebusy, 1.0f);
-	// ad_monster_idle_sound(); ad_ai_stand();};
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_stand ();
 }
@@ -220,7 +218,6 @@ static void ad_dog_idlec1_act (Ent)
 	QCPP_VM ();
 	// void() ad_dog_idlec1 =[ $idlec1, ad_dog_idlec2 ] {self.ad_idlebusy = ad_TRUE;
 	game::self ().set (&qfields::ad_idlebusy, 1.0f);
-	// ad_monster_idle_sound(); ad_ai_stand();};
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_stand ();
 }
@@ -230,30 +227,26 @@ static void ad_dog_stand9_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_dog_stand9 =[ $stand9, ad_dog_stand1 ] {
-	// if (random() < ad_MON_IDLE_ANIMATION) {
 	if (qbi::random () < qk::ad_MON_IDLE_ANIMATION)
 	{
-		// self.lip = random();
 		game::self ().set (&qfields::lip, qbi::random ());
-		// if (self.lip < 0.2) self.think = ad_dog_idlec1;   // Howling at moon
+		// Howling at moon
 		if (E (G->self)->lip < 0.200000003f)
 		{
 			game::self ().set (&qfields::think, game::Fn (fnum::ad_dog_idlec1));
-			// else if (self.lip < 0.4) self.think = ad_dog_idleb1; // sniff ground
+			// sniff ground
 		}
 		else if (E (G->self)->lip < 0.400000006f)
 		{
 			game::self ().set (&qfields::think, game::Fn (fnum::ad_dog_idleb1));
-			// else self.think = ad_dog_idlea1;           // Growling
+			// Growling
 		}
 		else
 		{
 			game::self ().set (&qfields::think, game::Fn (fnum::ad_dog_idlea1));
-			// ad_ai_stand();
 		}
 	}
 	qc::ad_ai_stand ();
-	// };
 }
 
 // ad/ad_mon_dog.qc:130
@@ -261,15 +254,12 @@ static void ad_dog_walk8_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_dog_walk8 =[ $walk8 , ad_dog_walk1 ] {
-	// if (random() < ad_MON_IDLE_ANIMATION) self.think = ad_dog_walkb1;
 	if (qbi::random () < qk::ad_MON_IDLE_ANIMATION)
 	{
 		game::self ().set (&qfields::think, game::Fn (fnum::ad_dog_walkb1));
 	}
-	// ad_monster_footstep(ad_FALSE); ad_ai_walk(8);
 	qc::ad_monster_footstep (game::self (), 0.0f);
 	qc::ad_ai_walk (8.0f);
-	// };
 }
 
 // ad/ad_mon_dog.qc:137
@@ -287,21 +277,19 @@ void ad_dog_bite ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dog_bite);
-	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
 		return;
 	}
-	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
-	// ad_ai_charge(10);        // Get closer for extra bite
+	// Get closer for extra bite
 	qc::ad_ai_charge (game::self (), 10.0f);
-	// ad_ai_damagebreakable(10);      // Damage any breakables
+	// Damage any breakables
 	qc::ad_ai_damagebreakable (10.0f);
-	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEDOG,ad_FALSE), ad_FALSE, ad_FALSE)) return; // Too far away // AD support: reach and melee arc (fight.qc VR_Mel
+	// Too far away // AD support: reach and melee arc (fight.qc VR_Mel
 	F (OFS_PARM0) = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEDOG, 0.0f);
 	F (OFS_PARM1) = 0.0f;
 	F (OFS_PARM2) = 0.0f;
@@ -310,30 +298,23 @@ void ad_dog_bite ()
 	{
 		return;
 	}
-	// if (!self.enemy.takedamage) return;
 	if (!QI (E (E (G->self)->enemy)->takedamage))
 	{
 		return;
 	}
-	// ad_ldmg = (random() + random() + random()) * 8;
 	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
 	float ad_ldmg = (QF (t0) + qbi::random ()) * 8.0f;
-	// if (ad_ldmg < 1) ad_ldmg = 1;
 	if (ad_ldmg < 1.0f)
 	{
 		ad_ldmg = 1.0f;
 	}
-	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
 	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
-	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
 		qc::ad_PoisonDeBuff (Ent (QI (E (G->self)->enemy.bits ())));
 	}
-	// ad_spawn_touchblood (self, self.enemy, ad_ldmg*3);
 	qc::ad_spawn_touchblood (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_ldmg * 3.0f);
-	// };
 }
 
 // ad/ad_mon_dog.qc:209
@@ -341,68 +322,55 @@ void ad_Dog_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Dog_JumpTouch);
-	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
-	// ad_ai_jumpbreakable(20);   // Damage any breakables
+	// Damage any breakables
 	qc::ad_ai_jumpbreakable (20.0f);
-	// self.touch = ad_SUB_Null;   // No more touching
+	// No more touching
 	game::self ().set (&qfields::touch, game::Fn (fnum::ad_SUB_Null));
-	// self.count = self.count + 1; // Total amount of touch jumps
+	// Total amount of touch jumps
 	game::self ().set (&qfields::count, E (G->self)->count + 1.0f);
-	// self.think = self.ad_th_jumpexit; // Exit frame
+	// Exit frame
 	game::self ().set (&qfields::think, E (G->self)->ad_th_jumpexit);
-	// if (self.ad_jumptouch == other) self.jump_flag = time + ad_MONAI_JUMPTIMEOUT;
 	if (E (G->self)->ad_jumptouch == G->other)
 	{
 		game::self ().set (&qfields::jump_flag, G->time + qk::ad_MONAI_JUMPTIMEOUT);
 	}
-	// self.ad_jumptouch = other;   // Keep track of touch target
+	// Keep track of touch target
 	game::self ().set (&qfields::ad_jumptouch, G->other);
-	// if (self.ad_classtype != other.ad_classtype && other.takedamage) {
 	if ((E (G->self)->ad_classtype != E (G->other)->ad_classtype) && E (G->other)->takedamage)
 	{
-		// if ( vlen(self.velocity) > 300 ) {
 		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
-			// ad_ldmg = 10 + 10*random();
 			float ad_ldmg = 10.0f + (10.0f * qbi::random ());
-			// ad_T_Damage (other, self, self, ad_ldmg, ad_DAMARMOR);
 			qc::ad_T_Damage (G->other, G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
-			// ad_spawn_touchblood (self.enemy, self.enemy, ad_ldmg*3);
 			qc::ad_spawn_touchblood (Ent (QI (E (G->self)->enemy.bits ())),
 			                         Ent (QI (E (G->self)->enemy.bits ())),
 			                         ad_ldmg * 3.0f);
-			// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 			if (E (G->self)->ad_poisonous != 0.0f)
 			{
 				qc::ad_PoisonDeBuff (Ent (QI (E (G->self)->enemy.bits ())));
 			}
-			// if (self.health < 1) return; // QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
+			// QVR: dead of its own blow (a barrel's blast): its death's frames stand (VR_Leap_BlowEnded)
 		}
 	}
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
-	// if (!checkbottom(self)) {
 	if (!QI (bi::checkbottom (G->self)))
 	{
-		// if (self.flags & ad_FL_ONGROUND) {
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
-			// if (self.count < 2)  self.think = self.ad_th_jump;
 			if (E (G->self)->count < 2.0f)
 			{
 				game::self ().set (&qfields::think, E (G->self)->ad_th_jump);
 			}
-			// self.nextthink = time + 0.1;
 		}
 	}
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // ad/ad_mon_dog.qc:252
@@ -410,24 +378,16 @@ static void ad_dog_leap2_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_dog_leap2 =[ $leap2,  ad_dog_leap3 ] {
-	// ad_ai_face();
 	qc::ad_ai_face (self);
-	// self.jump_flag = time; // No jump time limits
+	// No jump time limits
 	self.set (&qfields::jump_flag, G->time);
-	// self.touch = ad_Dog_JumpTouch;
 	self.set (&qfields::touch, game::Fn (fnum::ad_Dog_JumpTouch));
-	// makevectors (self.angles);
 	bi::makevectors (self->angles);
-	// self.velocity = (v_forward*self.ad_jumpdist_x) + ('0 0 1'*self.ad_jumpdist_z);
 	self.set (&qfields::velocity,
 	          (G->v_forward * self->ad_jumpdist.x) + (glm::vec3 (0.0f, 0.0f, 1.0f) * self->ad_jumpdist.z));
-	// self.origin_z = self.origin_z + 4;
 	QSETF (self, fld::origin_z, 538664, self->origin.z + 4.0f);
-	// self.flags = self.flags - (self.flags & ad_FL_ONGROUND);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
-	// };
 }
 
 // ad/ad_mon_dog.qc:267
@@ -435,17 +395,13 @@ static void ad_dog_leap6_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_dog_leap6 =[ $leap6,  ad_dog_leap6 ] {
-	// if (ad_CheckZeroVector(self.velocity) || self.oldorigin == self.origin) {
 	if (qc::ad_CheckZeroVector (self->velocity) || qveq (self->oldorigin, self->origin))
 	{
-		// self.ideal_yaw = random() * 360; //random jump angle
+		// random jump angle
 		self.set (&qfields::ideal_yaw, qbi::random () * 360.0f);
-		// self.think = ad_dog_leap2;
 		self.set (&qfields::think, game::Fn (fnum::ad_dog_leap2));
 	}
-	// self.oldorigin = self.origin;
 	self.set (&qfields::oldorigin, self->origin);
-	// };
 }
 
 // ad/ad_mon_dog.qc:309
@@ -453,29 +409,22 @@ void ad_dog_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dog_pain);
-	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
-	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
-		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
-		// if (self.ad_pain_check == 1 || self.ad_pain_check == 2) {
 		if ((self->ad_pain_check == 1.0f) || (self->ad_pain_check == 2.0f))
 		{
-			// if (random() > 0.5) ad_dog_pain1 ();
 			if (qbi::random () > 0.5f)
 			{
 				game::playFrame (game::Fn (fnum::ad_dog_pain1));
-				// };
 				return;
 			}
-			// ad_dog_painb1 ();      // roll over
+			// roll over
 			game::playFrame (game::Fn (fnum::ad_dog_painb1));
-			// self.ad_pain_finished = time + 2;  // long animation
+			// long animation
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
 		}
-		// };
 	}
 }
 
@@ -484,24 +433,17 @@ void ad_dog_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_dog_die);
-	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
-	// if (!self.ad_gibbed) {
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		// sound (self, ad_CHAN_VOICE, "dog/ddeath.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::dog_ddeath_wav, 1.0f, qk::ATTN_NORM);
-		// if (random() > 0.5) ad_dog_die1 ();
 		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_dog_die1));
-			// };
 			return;
 		}
-		// else ad_dog_dieb1 ();
 		game::playFrame (game::Fn (fnum::ad_dog_dieb1));
 	}
-	// };
 }
 
 // ad/ad_mon_dog.qc:370
@@ -509,128 +451,88 @@ void ad_monster_dog ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_dog);
-	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
-	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
-	// self.mdl = "progs/mon_dog.mdl";
 	game::self ().set (&qfields::mdl, qstr::progs_mon_dog_mdl);
-	// self.ad_headmdl = "progs/h_dog.mdl";
 	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_dog_mdl);
-	// precache_model (self.mdl);
 	bi::precache_model (E (G->self)->mdl);
-	// precache_model (self.ad_headmdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
-	// self.ad_idle_sound = "dog/idle.wav";
 	game::self ().set (&qfields::ad_idle_sound, qstr::dog_idle_wav);
-	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (E (G->self)->ad_idle_sound);
-	// precache_sound ("dog/dattack1.wav");
 	bi::precache_sound (qstr::dog_dattack1_wav);
-	// precache_sound ("dog/ddeath.wav");
 	bi::precache_sound (qstr::dog_ddeath_wav);
-	// self.ad_pain_sound = "dog/dpain1.wav";
 	game::self ().set (&qfields::ad_pain_sound, qstr::dog_dpain1_wav);
-	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (E (G->self)->ad_pain_sound);
-	// self.ad_sight_sound = "dog/dsight.wav";
 	game::self ().set (&qfields::ad_sight_sound, qstr::dog_dsight_wav);
-	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (E (G->self)->ad_sight_sound);
-	// if (self.ad_poisonous) {
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
-		// ad_precache_poisongibs();   // precache gibs
+		// precache gibs
 		qc::ad_precache_poisongibs ();
-		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
+		// Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 	}
-	// self.solid = ad_SOLID_NOT;    // No interaction with world
+	// No interaction with world
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
+	// Static item, no movement
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.ad_idmins = '-32 -32 -24';  // Original mega large bbox
+	// Original mega large bbox
 	game::self ().set (&qfields::ad_idmins, glm::vec3 (-32.0f, -32.0f, -24.0f));
-	// self.ad_idmaxs = '32 32 40';
 	game::self ().set (&qfields::ad_idmaxs, glm::vec3 (32.0f, 32.0f, 40.0f));
-	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_DOG;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{
 		game::self ().set (&qfields::ad_bboxtype, qk::ad_BBOX_DOG);
 	}
-	// if (self.health < 1) self.health = ad_HP_MONDOG;
 	if (E (G->self)->health < 1.0f)
 	{
 		game::self ().set (&qfields::health, qk::ad_HP_MONDOG);
 	}
-	// self.ad_gibhealth = -35;
 	game::self ().set (&qfields::ad_gibhealth, -35.0f);
-	// self.ad_gibbed = ad_FALSE;
 	game::self ().set (&qfields::ad_gibbed, 0.0f);
-	// self.ad_pain_flinch = 10;    // Easy response to pain
+	// Easy response to pain
 	game::self ().set (&qfields::ad_pain_flinch, 10.0f);
-	// self.ad_steptype = ad_FS_TYPESLOW;  // Tiny feet
+	// Tiny feet
 	game::self ().set (&qfields::ad_steptype, qk::ad_FS_TYPESLOW);
-	// self.ad_blockudeath = ad_TRUE;   // No humanoid death sound
+	// No humanoid death sound
 	game::self ().set (&qfields::ad_blockudeath, 1.0f);
-	// self.ad_meleeoffset = '24 0 10';  // Bite attack offset
+	// Bite attack offset
 	game::self ().set (&qfields::ad_meleeoffset, glm::vec3 (24.0f, 0.0f, 10.0f));
-	// self.ad_deathstring = " was mauled by a Rottweiler\n";
 	game::self ().set (&qfields::ad_deathstring, qstr::was_mauled_by_a_rottweiler_nl);
-	// if (ad_CheckZeroVector(self.ad_jumpdist)) self.ad_jumpdist = '300 0 200';
 	if (qc::ad_CheckZeroVector (E (G->self)->ad_jumpdist) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_jumpdist, glm::vec3 (300.0f, 0.0f, 200.0f));
 	}
-	// if (self.ad_jumprange_x <= 0) self.ad_jumprange_x = ad_MONAI_JUMPDOGNEAR;
 	if (E (G->self)->ad_jumprange.x <= 0.0f)
 	{
 		QSETF (G->self, fld::ad_jumprange_x, 538948, qk::ad_MONAI_JUMPDOGNEAR);
 	}
-	// if (self.ad_jumprange_y <= self.ad_jumprange_x) self.ad_jumprange_y = ad_MONAI_JUMPDOGFAR;
 	if (E (G->self)->ad_jumprange.y <= E (G->self)->ad_jumprange.x)
 	{
 		QSETF (G->self, fld::ad_jumprange_y, 538954, qk::ad_MONAI_JUMPDOGFAR);
 	}
-	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);
-	// self.ad_resist_rockets = self.ad_resist_cells = 0;
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
-	// self.ad_th_checkattack = ad_DogCheckAttack;
 	game::self ().set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_DogCheckAttack));
-	// self.ad_th_stand = ad_dog_stand1;
 	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_dog_stand1));
-	// self.ad_th_walk = ad_dog_walk1;
 	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_dog_walk1));
-	// self.ad_th_run = ad_dog_run1;
 	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_dog_run1));
-	// self.ad_th_pain = ad_dog_pain;
 	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_dog_pain));
-	// self.ad_th_die = ad_dog_die;
 	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_dog_die));
-	// self.ad_th_melee = ad_dog_atta1;
 	game::self ().set (&qfields::ad_th_melee, game::Fn (fnum::ad_dog_atta1));
-	// self.ad_th_jump = ad_dog_leap1;
 	game::self ().set (&qfields::ad_th_jump, game::Fn (fnum::ad_dog_leap1));
-	// self.ad_th_jumpexit = ad_dog_leap8;
 	game::self ().set (&qfields::ad_th_jumpexit, game::Fn (fnum::ad_dog_leap8));
-	// self.ad_classtype = ad_CT_MONDOG;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONDOG);
-	// self.ad_classgroup = ad_CG_DOG;
 	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_DOG);
-	// self.ad_classmove = ad_MON_MOVEWALK;
 	game::self ().set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
-	// ad_monster_start();
 	qc::ad_monster_start ();
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

@@ -54,7 +54,6 @@ float VR_SpearHeld (Ent self, float xHand)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SpearHeld);
 	float t9 = F (87880); // (read before written on a path: the VM's slot)
-	// return VRGetEntWeapon(self, xHand) == WID_SWORD && VR_ADMelee_Kind(VRGetEntWeaponFlags(self, xHand)) == VR_SWORDKIND_SPEAR;
 	float t4 = ((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) == WID_SWORD;
 	if (QI (t4))
 	{
@@ -70,7 +69,6 @@ float VR_PoleWeapon (float xWid, float xFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PoleWeapon);
-	// return weaponvalue(WeaponIdToModel(xWid, xFlags), "anygrip_mode") == 3;
 	return float (bi::weaponvalue (Str (QI (qc::WeaponIdToModel (xWid, xFlags).bits ())), qstr::anygrip_mode) == 3.0f);
 }
 
@@ -79,7 +77,6 @@ float VR_PoleHeld (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PoleHeld);
-	// return VR_SpearHeld(xHand) || DW_LanceHeld(xHand);
 	float t0 = qc::VR_SpearHeld (self, xHand);
 	if (!(t0 != 0.0f))
 	{
@@ -93,7 +90,6 @@ float VR_PoleHeadFrom (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PoleHeadFrom);
-	// if(VR_SpearHeld(xHand))
 	if (qc::VR_SpearHeld (self, xHand) != 0.0f)
 	{
 		// float from = weaponvalue(WeaponIdToModel(WID_SWORD, VRGetEntWeaponFlags(self, xHand)), "bl_from");
@@ -102,12 +98,10 @@ float VR_PoleHeadFrom (Ent self, float xHand)
 		                                                                (self->weaponflags2 * (xHand == qk::cVR_OffHand)))
 		                                           .bits ())),
 		                              qstr::bl_from);
-		// if(from > 0) { return from; }
 		if (from > 0.0f)
 		{
 			return from;
 		}
-		// return cvar_hget(cvarh_vr_dw_lance_head);
 	}
 	return qbi::cvar_hget (G->cvarh_vr_dw_lance_head);
 }
@@ -117,34 +111,23 @@ void VR_PoleMelee (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_PoleMelee);
-	// entity b = VR_Blow(xHand);
 	int b = qc::VR_Blow (game::self (), xHand).ofs ();
-	// float shaft = b.mh_kind == VR_MKIND_POMMEL;
 	float shaft = E (b)->mh_kind == qk::VR_MKIND_POMMEL;
-	// float xdmg = VRMeleeDmg(xHand, cvar_hget(shaft ? cvarh_vr_dmg_gun_bash : cvarh_vr_dmg_axe));
 	float xdmg = qc::VRMeleeDmg (game::self (),
 	                             xHand,
 	                             qbi::cvar_hget (shaft != 0.0f ? G->cvarh_vr_dmg_gun_bash : G->cvarh_vr_dmg_axe));
-	// if(shaft)
 	if (shaft != 0.0f)
 	{
-		// dprint(sprintf("%s: %s, a blunt blow (%.2f of the line, %.1f m/s): %.0f damage\n", VR_SpearHeld(xHand) ? "spear" : "dwlance",
-		// b.mh_part, b.mh_c_f, b.mh_speed, xdmg));
 		int ternary_77504 = qc::VR_SpearHeld (game::self (), xHand) != 0.0f ? qstr::spear.id () : qstr::dwlance.id ();
 		bi::dprint (
 		    bi::sprintf (qstr::s_s_a_blunt_blow_2f, ternary_77504, E (b)->mh_part.bits (), E (b)->mh_c_f, E (b)->mh_speed, xdmg));
 	}
-	// if(b.mh_kind == VR_MKIND_STAB)
 	if (E (b)->mh_kind == qk::VR_MKIND_STAB)
 	{
-		// float head = (b.mh_c_f >= VR_PoleHeadFrom(xHand));
 		float t0 = E (b)->mh_c_f;
 		float head = t0 >= qc::VR_PoleHeadFrom (game::self (), xHand);
-		// xdmg = xdmg * (head ? cvar_hget(cvarh_vr_dw_lance_thrust) : cvar_hget(cvarh_vr_dw_lance_poke));
 		xdmg = xdmg *
 		       (head != 0.0f ? qbi::cvar_hget (G->cvarh_vr_dw_lance_thrust) : qbi::cvar_hget (G->cvarh_vr_dw_lance_poke));
-		// dprint(sprintf("%s: a thrust, %s (%.2f of the line, %.1f m/s): %.0f damage\n", VR_SpearHeld(xHand) ? "spear" : "dwlance",
-		// head ? "the head" : "the shaft, a poke", b.mh_c_f, b.mh_speed, xdmg));
 		int ternary_77507 = qc::VR_SpearHeld (game::self (), xHand) != 0.0f ? qstr::spear.id () : qstr::dwlance.id ();
 		bi::dprint (bi::sprintf (qstr::s_a_thrust_s_2f_of,
 		                         ternary_77507,
@@ -153,70 +136,53 @@ void VR_PoleMelee (float xHand)
 		                         E (b)->mh_speed,
 		                         xdmg));
 	}
-	// if(!VRDoMeleeAttackTracelineFor(xHand, 22, 13)) { return; }
 	if (!QI (qc::VRDoMeleeAttackTracelineFor (game::self (), xHand, 22.0f, 13.0f)))
 	{
 		return;
 	}
-	// vector org = trace_endpos - v_forward * 4;
 	glm::vec3 org = G->trace_endpos - (G->v_forward * 4.0f);
-	// if(trace_ent.takedamage)
 	if (E (G->trace_ent)->takedamage != 0.0f)
 	{
-		// trace_ent.axhitme = 1;
 		G->trace_ent.set (&qfields::axhitme, 1.0f);
-		// entity victim = trace_ent; // (T_Damage may trace: an explosive box blowing up)
+		// (T_Damage may trace: an explosive box blowing up)
 		int victim = G->trace_ent.ofs ();
-		// if(T_Damage_VRMelee(trace_ent, self, self, xdmg)) { VR_HitBloodSplash(victim, org, xdmg); }
 		if (qc::T_Damage_VRMelee (G->trace_ent, G->self, G->self, xdmg) != 0.0f)
 		{
 			qc::VR_HitBloodSplash (Ent (victim), org, xdmg);
 		}
-		// if(VRGetMeleeHitSoundPlayed(xHand) == FALSE)
 		if (((E (G->self)->melee_hit_sound_played * (xHand != qk::cVR_OffHand)) +
 		     (E (G->self)->offhand_melee_hit_sound_played * (xHand == qk::cVR_OffHand))) == 0.0f)
 		{
-			// VRMeleeHapticByHand(xHand);
 			qc::VRMeleeHapticByHand (game::self (), xHand);
-			// VR_SoundVaried(self, VRGetHandChannel(xHand), VR_Melee_HitSoundOn(victim, "fisthit.wav", !shaft), 1.0, ATTN_NORM);
 			float t8 = (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand));
 			int t90 = qc::VR_Melee_HitSoundOn (game::self (), Ent (victim), qstr::fisthit_wav, float (!shaft)).id ();
 			qc::VR_SoundVaried (G->self, t8, Str (t90), 1.0f, qk::ATTN_NORM);
-			// if(shaft)
 			if (shaft != 0.0f)
 			{
-				// VR_Blunt_HitLayer(self, VRGetHandChannel(xHand), victim); // (a gun's butt's, a club's: of what it struck)
+				// (a gun's butt's, a club's: of what it struck)
 				qc::VR_Blunt_HitLayer (G->self,
 				                       (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) +
 				                           (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
 				                       Ent (victim));
 			}
-			// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 			qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
 		}
-		// return;
 		return;
 	}
-	// VR_Melee_WallMark(xHand, xdmg, shaft); // its head's chop, its shaft's round dent (vr_decal_melee)
+	// its head's chop, its shaft's round dent (vr_decal_melee)
 	qc::VR_Melee_WallMark (game::self (), xHand, xdmg, shaft);
-	// if(VRGetMeleeHitSoundPlayed(xHand) == FALSE)
 	if (((E (G->self)->melee_hit_sound_played * (xHand != qk::cVR_OffHand)) +
 	     (E (G->self)->offhand_melee_hit_sound_played * (xHand == qk::cVR_OffHand))) == 0.0f)
 	{
-		// VRMeleeHapticByHand(xHand);
 		qc::VRMeleeHapticByHand (game::self (), xHand);
-		// VR_SoundVaried(self, VRGetHandChannel(xHand), "player/axhit2.wav", 1, ATTN_NORM);
 		qc::VR_SoundVaried (G->self,
 		                    (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
 		                    qstr::player_axhit2_wav,
 		                    1.0f,
 		                    qk::ATTN_NORM);
-		// VRSetMeleeHitSoundPlayed(xHand, TRUE);
 		qc::VRSetMeleeHitSoundPlayed (game::self (), xHand, 1.0f);
 	}
-	// BroadcastGunshotEffect(org);
 	qc::BroadcastGunshotEffect (org);
-	// };
 }
 } // namespace qc
 

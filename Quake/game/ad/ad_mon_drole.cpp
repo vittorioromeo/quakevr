@@ -264,34 +264,25 @@ static void ad_drole_standC30_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_drole_standC30 =[ $standC30, ad_drole_standC1 ] {
-	// self.ad_idlebusy = ad_FALSE;
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
-	// if (random() < ad_MON_IDLE_ANIMATION) {
 	if (qbi::random () < qk::ad_MON_IDLE_ANIMATION)
 	{
-		// self.ad_idlebusy = ad_TRUE;
 		game::self ().set (&qfields::ad_idlebusy, 1.0f);
-		// self.lefty = random();
 		game::self ().set (&qfields::lefty, qbi::random ());
-		// if (self.lefty < 0.3) self.think = ad_drole_standA1;
 		if (E (G->self)->lefty < 0.300000012f)
 		{
 			game::self ().set (&qfields::think, game::Fn (fnum::ad_drole_standA1));
-			// else if (self.lefty < 0.6) self.think = ad_drole_standB1;
 		}
 		else if (E (G->self)->lefty < 0.600000024f)
 		{
 			game::self ().set (&qfields::think, game::Fn (fnum::ad_drole_standB1));
-			// else self.think = ad_drole_standC1;
 		}
 		else
 		{
 			game::self ().set (&qfields::think, game::Fn (fnum::ad_drole_standC1));
-			// ad_ai_stand();
 		}
 	}
 	qc::ad_ai_stand ();
-	// };
 }
 
 // ad/ad_mon_drole.qc:180
@@ -300,7 +291,6 @@ static void ad_drole_walk1_act (Ent)
 	QCPP_VM ();
 	// void() ad_drole_walk1 =[ $walk1, ad_drole_walk2 ] {ad_monster_footstep(ad_FALSE);
 	qc::ad_monster_footstep (game::self (), 0.0f);
-	// ad_monster_idle_sound(); ad_ai_walk(10);};
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_walk (10.0f);
 }
@@ -310,16 +300,12 @@ void ad_drole_run ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_run);
-	// if (self.ad_attack_rage) ad_drole_rage1();
 	if (E (G->self)->ad_attack_rage != 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::ad_drole_rage1));
-		// };
 		return;
 	}
-	// else ad_drole_run1();
 	game::playFrame (game::Fn (fnum::ad_drole_run1));
-	// };
 }
 
 // ad/ad_mon_drole.qc:228
@@ -327,70 +313,54 @@ void ad_drole_claw (float ad_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_claw);
-	// if (!self.enemy) return;
 	if (!E (G->self)->enemy)
 	{
 		return;
 	}
-	// if (self.health < 1) return;
 	if (E (G->self)->health < 1.0f)
 	{
 		return;
 	}
-	// VR_MeleeArc_TurnBegin(); ad_ai_face (); VR_MeleeArc_TurnEnd(); // AD support: melee arc: the swing's turn held (fight.qc)      // Turn towards enemy target
+	// AD support: melee arc: the swing's turn held (fight.qc)      // Turn towards enemy target
 	qc::VR_MeleeArc_TurnBegin (game::self ());
 	qc::ad_ai_face (game::self ());
 	qc::VR_MeleeArc_TurnEnd (game::self ());
-	// ad_ai_damagebreakable(50);   // Damage any breakables
+	// Damage any breakables
 	qc::ad_ai_damagebreakable (50.0f);
-	// if (!VR_MeleeBlow(ad_ai_checkmelee(ad_MONAI_MELEEDROLE1,ad_MONAI_MELEEZTALL), ad_side != 0, ad_FALSE) // AD support: reach and melee arc (fight.qc VR_MeleeBlow)
+	// AD support: reach and melee arc (fight.qc VR_MeleeBlow)
 	float t90 = qc::ad_ai_checkmelee (game::self (), qk::ad_MONAI_MELEEDROLE1, qk::ad_MONAI_MELEEZTALL);
-	// || !self.enemy.takedamage) {
 	if (!qc::VR_MeleeBlow (game::self (), t90, float (ad_side != 0.0f), 0.0f) || !E (E (G->self)->enemy)->takedamage)
 	{
-		// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::drole_swipe_wav, 1.0f, qk::ATTN_NORM);
-		// };
 		return;
 	}
-	// if (random() < 0.5) sound (self, ad_CHAN_WEAPON, "drole/strike1.wav", 1, ad_ATTN_NORM);
 	if (qbi::random () < 0.5f)
 	{
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::drole_strike1_wav, 1.0f, qk::ATTN_NORM);
-		// else sound (self, ad_CHAN_WEAPON, "drole/strike2.wav", 1, ad_ATTN_NORM);
 	}
 	else
 	{
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::drole_strike2_wav, 1.0f, qk::ATTN_NORM);
-		// ad_ldmg = 12 + 6*random();
 	}
 	float ad_ldmg = 12.0f + (6.0f * qbi::random ());
-	// ad_T_Damage (self.enemy, self, self, ad_ldmg, ad_DAMARMOR);
 	qc::ad_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ad_ldmg, qk::ad_DAMARMOR);
-	// ad_SpawnMeatSpray (self, self.enemy, ad_side);
 	qc::ad_SpawnMeatSpray (G->self, Ent (QI (E (G->self)->enemy.bits ())), ad_side);
-	// if (self.ad_poisonous) ad_PoisonDeBuff(self.enemy);
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
 		qc::ad_PoisonDeBuff (Ent (QI (E (G->self)->enemy.bits ())));
 	}
-	// };
 }
 
 // ad/ad_mon_drole.qc:256
 void ad_drole_charge (Ent self, float ad_ragespd)
 {
 	const FnFrame frame (fnum::ad_drole_charge);
-	// if (self.ad_attack_rage) ad_ai_charge(ad_ragespd);
 	if (self->ad_attack_rage != 0.0f)
 	{
 		qc::ad_ai_charge (self, ad_ragespd);
-		// }
 		return;
 	}
-	// else ad_ai_charge(rint(ad_ragespd*0.7));
 	qc::ad_ai_charge (self, qbi::rint (ad_ragespd * 0.699999988f));
-	// }
 }
 
 // ad/ad_mon_drole.qc:265
@@ -399,7 +369,6 @@ static void ad_drole_clawR2_act (Ent self)
 	QCPP_VM ();
 	// void() ad_drole_clawR2 = [ $clawR2, ad_drole_clawR3 ] {ad_drole_charge(26);
 	qc::ad_drole_charge (self, 26.0f);
-	// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);};
 	qc::sound (self, qk::CHAN_WEAPON, qstr::drole_swipe_wav, 1.0f, qk::ATTN_NORM);
 }
 
@@ -410,7 +379,6 @@ static void ad_drole_clawR11_act (Ent)
 	// void() ad_drole_clawR11 = [ $clawR11, ad_drole_clawR12 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);
 	qc::ad_monster_footstep (game::self (), 0.0f);
 	qc::ad_drole_charge (game::self (), 30.0f);
-	// ad_drole_claw(-250);};
 	qc::ad_drole_claw (-250.0f);
 }
 
@@ -420,7 +388,6 @@ static void ad_drole_clawR14_act (Ent self)
 	QCPP_VM ();
 	// void() ad_drole_clawR14 = [ $clawR14, ad_drole_clawR15 ] {ad_drole_charge(26);
 	qc::ad_drole_charge (self, 26.0f);
-	// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);};
 	qc::sound (self, qk::CHAN_WEAPON, qstr::drole_swipe_wav, 1.0f, qk::ATTN_NORM);
 }
 
@@ -430,15 +397,12 @@ static void ad_drole_clawR16_act (Ent self)
 	QCPP_VM ();
 	// void() ad_drole_clawR16 = [ $clawR16, ad_drole_run ] {ad_drole_charge(28);
 	qc::ad_drole_charge (self, 28.0f);
-	// if (random() < 0.5 && ad_ai_checkmelee(ad_MONAI_MELEEDROLE2, ad_MONAI_MELEEZTALL) &&
-	// self.enemy.health > 0 && ad_visible(self.enemy)) ad_drole_clawL1();
 	if ((qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEDROLE2, qk::ad_MONAI_MELEEZTALL) &&
 	     (E (self->enemy)->health > 0.0f)) &&
 	    qc::ad_visible (self, self->enemy))
 	{
 		game::playFrame (game::Fn (fnum::ad_drole_clawL1), self);
 	}
-	// };
 }
 
 // ad/ad_mon_drole.qc:290
@@ -447,7 +411,6 @@ static void ad_drole_clawL2_act (Ent self)
 	QCPP_VM ();
 	// void() ad_drole_clawL2 = [ $clawL2, ad_drole_clawL3 ] {ad_drole_charge(26);
 	qc::ad_drole_charge (self, 26.0f);
-	// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);};
 	qc::sound (self, qk::CHAN_WEAPON, qstr::drole_swipe_wav, 1.0f, qk::ATTN_NORM);
 }
 
@@ -458,7 +421,6 @@ static void ad_drole_clawL11_act (Ent)
 	// void() ad_drole_clawL11 = [ $clawL11, ad_drole_clawL12 ] {ad_monster_footstep(ad_FALSE);ad_drole_charge(30);
 	qc::ad_monster_footstep (game::self (), 0.0f);
 	qc::ad_drole_charge (game::self (), 30.0f);
-	// ad_drole_claw(250);};
 	qc::ad_drole_claw (250.0f);
 }
 
@@ -468,7 +430,6 @@ static void ad_drole_clawL14_act (Ent self)
 	QCPP_VM ();
 	// void() ad_drole_clawL14 = [ $clawL14, ad_drole_clawL15 ] {ad_drole_charge(26);
 	qc::ad_drole_charge (self, 26.0f);
-	// sound (self, ad_CHAN_WEAPON, "drole/swipe.wav", 1, ad_ATTN_NORM);};
 	qc::sound (self, qk::CHAN_WEAPON, qstr::drole_swipe_wav, 1.0f, qk::ATTN_NORM);
 }
 
@@ -478,15 +439,12 @@ static void ad_drole_clawL16_act (Ent self)
 	QCPP_VM ();
 	// void() ad_drole_clawL16 = [ $clawL16, ad_drole_run ] {ad_drole_charge(28);
 	qc::ad_drole_charge (self, 28.0f);
-	// if (random() < 0.5 && ad_ai_checkmelee(ad_MONAI_MELEEDROLE2, ad_MONAI_MELEEZTALL) &&
-	// self.enemy.health > 0 && ad_visible(self.enemy)) ad_drole_clawR1();
 	if ((qbi::random () < 0.5f && qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEDROLE2, qk::ad_MONAI_MELEEZTALL) &&
 	     (E (self->enemy)->health > 0.0f)) &&
 	    qc::ad_visible (self, self->enemy))
 	{
 		game::playFrame (game::Fn (fnum::ad_drole_clawR1), self);
 	}
-	// };
 }
 
 // ad/ad_mon_drole.qc:315
@@ -494,35 +452,25 @@ void ad_drole_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_melee);
-	// if (random() < 0.5) ad_drole_clawR1();
 	if (qbi::random () < 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::ad_drole_clawR1));
-		// };
 		return;
 	}
-	// else ad_drole_clawL1();
 	game::playFrame (game::Fn (fnum::ad_drole_clawL1));
-	// };
 }
 
 // ad/ad_mon_drole.qc:331
 static void ad_drole_rocket4_act (Ent self)
 {
 	QCPP_VM ();
-	// void() ad_drole_rocket4 = [ 3, ad_SUB_Remove ] {
-	// self.nextthink = time + 5;
 	self.set (&qfields::nextthink, G->time + 5.0f);
-	// if (ad_skill == ad_SKILL_EASY) self.velocity = self.velocity * 3.5;
 	if (G->ad_skill == qk::ad_SKILL_EASY)
 	{
 		self.set (&qfields::velocity, self->velocity * 3.5f);
-		// };
 		return;
 	}
-	// else self.velocity = self.velocity * 4.5;
 	self.set (&qfields::velocity, self->velocity * 4.5f);
-	// };
 }
 
 // ad/ad_mon_drole.qc:339
@@ -530,37 +478,28 @@ void ad_drole_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_fire);
-	// if (VR_AimCone_Wait(ad_drole_fire, VR_AIM_NARROW)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
+	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_drole_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
-	// if (!self.enemy) return;
 	if (!self->enemy)
 	{
 		return;
 	}
-	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
-	// self.ad_attack_speed = 80;
 	self.set (&qfields::ad_attack_speed, 80.0f);
-	// makevectors (self.angles);
 	bi::makevectors (self->angles);
-	// ad_org = self.origin + ad_attack_vector(self.ad_attack_offset);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
-	// ad_dir = normalize((self.ad_attack_track + '0 0 -8') - ad_org);
 	glm::vec3 ad_dir = qbi::normalize ((self->ad_attack_track + glm::vec3 (0.0f, 0.0f, -8.0f)) - ad_org);
-	// ad_avel = ad_avel = ad_vecrand(100,200,ad_FALSE);
 	QSETV (OFS_RETURN, qc::ad_vecrand (100.0f, 200.0f, 0.0f));
 	glm::vec3 ad_avel = QV (OFS_RETURN);
 	ad_avel = QV (OFS_RETURN);
-	// ad_Launch_Missile (ad_org, ad_dir, ad_avel, ad_CT_PROJ_DROLE, self.ad_attack_speed);
 	qc::ad_Launch_Missile (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_DROLE, self->ad_attack_speed);
-	// };
 }
 
 // ad/ad_mon_drole.qc:356
@@ -568,12 +507,9 @@ static void ad_drole_magic1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_drole_magic1 = [ $magic1, ad_drole_magic2 ] {
-	// self.ad_attack_track = self.enemy.origin;
 	glm::vec3 v0 = E (self->enemy)->origin;
 	self.set (&qfields::ad_attack_track, v0);
-	// sound(self, ad_CHAN_WEAPON, "drole/fire.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::drole_fire_wav, 1.0f, qk::ATTN_NORM);
-	// };
 }
 
 // ad/ad_mon_drole.qc:379
@@ -581,39 +517,28 @@ void ad_drole_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_pain);
-	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
-	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
-		// if (self.ad_attack_rage) sound (self, ad_CHAN_VOICE, "drole/enrage.wav", 0.5, ad_ATTN_NORM);
 		if (self->ad_attack_rage != 0.0f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, qstr::drole_enrage_wav, 0.5f, qk::ATTN_NORM);
-			// else sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		}
 		else
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
-			// if (self.ad_pain_check == 1) ad_drole_pain1 ();
 		}
 		if (self->ad_pain_check == 1.0f)
 		{
 			game::playFrame (game::Fn (fnum::ad_drole_pain1), self);
-			// };
 			return;
 		}
-		// else if (self.ad_pain_check == 2) {
 		if (self->ad_pain_check == 2.0f)
 		{
-			// self.ad_pain_finished = time + 0.6;
 			self.set (&qfields::ad_pain_finished, G->time + 0.600000024f);
-			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
-			// ad_drole_pain1 ();
 			game::playFrame (game::Fn (fnum::ad_drole_pain1), self);
 		}
-		// };
 	}
 }
 
@@ -622,17 +547,12 @@ void ad_drole_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_drole_die);
-	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
-	// if (!self.ad_gibbed) {
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		// sound (self, ad_CHAN_VOICE, "drole/death.wav", 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::drole_death_wav, 1.0f, qk::ATTN_NORM);
-		// ad_drole_death1 ();
 		game::playFrame (game::Fn (fnum::ad_drole_death1));
 	}
-	// };
 }
 
 // ad/ad_mon_drole.qc:444
@@ -641,136 +561,102 @@ void ad_monster_drole ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_drole);
 	const Ent self = game::self ();
-	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (self) == 1.0f)
 	{
 		return;
 	}
-	// self.mdl = "progs/mon_drole.mdl";
 	self.set (&qfields::mdl, qstr::progs_mon_drole_mdl);
-	// self.ad_headmdl = "progs/h_drole.mdl";
 	self.set (&qfields::ad_headmdl, qstr::progs_h_drole_mdl);
-	// self.ad_gib1mdl = "progs/gib_drolearm1.mdl"; // Top arm (pose 1)
+	// Top arm (pose 1)
 	self.set (&qfields::ad_gib1mdl, qstr::progs_gib_drolearm1_mdl);
-	// self.ad_gib2mdl = "progs/gib_drolearm2.mdl"; // Top arm (pose 2)
+	// Top arm (pose 2)
 	self.set (&qfields::ad_gib2mdl, qstr::progs_gib_drolearm2_mdl);
-	// self.ad_gib3mdl = "progs/gib_droleleg1.mdl"; // stretched out leg
+	// stretched out leg
 	self.set (&qfields::ad_gib3mdl, qstr::progs_gib_droleleg1_mdl);
-	// precache_model (self.mdl);
 	bi::precache_model (self->mdl);
-	// precache_model (self.ad_headmdl);
 	bi::precache_model (self->ad_headmdl);
-	// precache_model (self.ad_gib1mdl);
 	bi::precache_model (self->ad_gib1mdl);
-	// precache_model (self.ad_gib2mdl);
 	bi::precache_model (self->ad_gib2mdl);
-	// precache_model (self.ad_gib3mdl);
 	bi::precache_model (self->ad_gib3mdl);
-	// precache_model (ad_MODEL_PROJ_DROLE);  // growing fireball
+	// growing fireball
 	bi::precache_model (Str (G->ad_MODEL_PROJ_DROLE));
-	// self.ad_idle_sound = "drole/idle.wav";
 	self.set (&qfields::ad_idle_sound, qstr::drole_idle_wav);
-	// precache_sound (self.ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound);
-	// precache_sound ("drole/enrage.wav"); // sight2.wav
+	// sight2.wav
 	bi::precache_sound (qstr::drole_enrage_wav);
-	// precache_sound ("drole/death.wav");
 	bi::precache_sound (qstr::drole_death_wav);
-	// self.ad_pain_sound = "drole/pain.wav";
 	self.set (&qfields::ad_pain_sound, qstr::drole_pain_wav);
-	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (self->ad_pain_sound);
-	// precache_sound ("drole/fire.wav");  // Launch rockets
+	// Launch rockets
 	bi::precache_sound (qstr::drole_fire_wav);
-	// precache_sound ("drole/r_explode.wav"); // unique explosion sound
+	// unique explosion sound
 	bi::precache_sound (qstr::drole_r_explode_wav);
-	// precache_sound ("drole/strike1.wav"); // melee impacts
+	// melee impacts
 	bi::precache_sound (qstr::drole_strike1_wav);
-	// precache_sound ("drole/strike2.wav");
 	bi::precache_sound (qstr::drole_strike2_wav);
-	// precache_sound ("drole/swipe.wav");  // Missed melee
+	// Missed melee
 	bi::precache_sound (qstr::drole_swipe_wav);
-	// self.ad_sight_sound = "drole/sight.wav";
 	self.set (&qfields::ad_sight_sound, qstr::drole_sight_wav);
-	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (self->ad_sight_sound);
-	// if (self.ad_poisonous) {
 	if (self->ad_poisonous != 0.0f)
 	{
-		// ad_precache_poisongibs();   // precache gibs
+		// precache gibs
 		qc::ad_precache_poisongibs ();
-		// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
+		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		// precache_model (ad_MODEL_PROJ_DROLEGRN); // growing poisonball
+		// growing poisonball
 		bi::precache_model (Str (G->ad_MODEL_PROJ_DROLEGRN));
 	}
-	// self.solid = ad_SOLID_NOT;    // No interaction with world
+	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
+	// Static item, no movement
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_GIANT;
 	if (self->ad_bboxtype < 1.0f)
 	{
 		self.set (&qfields::ad_bboxtype, qk::ad_BBOX_GIANT);
 	}
-	// if (self.health < 1) self.health = 500;
 	if (self->health < 1.0f)
 	{
 		self.set (&qfields::health, 500.0f);
 	}
-	// self.ad_gibhealth = -60;    // Hard to gib
+	// Hard to gib
 	self.set (&qfields::ad_gibhealth, -60.0f);
-	// self.ad_gibbed = ad_FALSE;
 	self.set (&qfields::ad_gibbed, 0.0f);
-	// self.ad_pain_flinch = 200;    // takes alot to pain
+	// takes alot to pain
 	self.set (&qfields::ad_pain_flinch, 200.0f);
-	// self.ad_pain_longanim = ad_TRUE;   // can be chopped with shadow axe
+	// can be chopped with shadow axe
 	self.set (&qfields::ad_pain_longanim, 1.0f);
-	// self.ad_pain_timeout = 2;    // High pain threshold
+	// High pain threshold
 	self.set (&qfields::ad_pain_timeout, 2.0f);
-	// self.ad_steptype = ad_FS_TYPEHEAVY;  // heavy feet
+	// heavy feet
 	self.set (&qfields::ad_steptype, qk::ad_FS_TYPEHEAVY);
-	// self.ad_attack_explosive = ad_TRUE;   // Has explosive attack
+	// Has explosive attack
 	self.set (&qfields::ad_attack_explosive, 1.0f);
-	// self.ad_blockudeath = ad_TRUE;   // no humanoid death sound
+	// no humanoid death sound
 	self.set (&qfields::ad_blockudeath, 1.0f);
-	// self.ad_attack_offset = '0 0 34';  // Middle of chest
+	// Middle of chest
 	self.set (&qfields::ad_attack_offset, glm::vec3 (0.0f, 0.0f, 34.0f));
-	// self.ad_deathstring = " was decimated by a Drole\n";
 	self.set (&qfields::ad_deathstring, qstr::was_decimated_by_a_drole_nl);
-	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);
-	// self.ad_resist_rockets = self.ad_resist_cells = 0;
 	self.set (&qfields::ad_resist_cells, 0.0f);
 	self.set (&qfields::ad_resist_rockets, 0.0f);
-	// self.ad_th_checkattack = ad_DroleCheckAttack;
 	self.set (&qfields::ad_th_checkattack, game::Fn (fnum::ad_DroleCheckAttack));
-	// self.ad_th_stand = ad_drole_standC1;
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_drole_standC1));
-	// self.ad_th_walk = ad_drole_walk1;
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_drole_walk1));
-	// self.ad_th_run = ad_drole_run;
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_drole_run));
-	// self.ad_th_melee = ad_drole_melee;  // Claw attack
+	// Claw attack
 	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_drole_melee));
-	// self.ad_th_missile = ad_drole_magic1;  // Fireball incoming!
+	// Fireball incoming!
 	self.set (&qfields::ad_th_missile, game::Fn (fnum::ad_drole_magic1));
-	// self.ad_th_updmissile = ad_drole_rocket1; // Update flying rocket
+	// Update flying rocket
 	self.set (&qfields::ad_th_updmissile, game::Fn (fnum::ad_drole_rocket1));
-	// self.ad_th_pain = ad_drole_pain;
 	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_drole_pain));
-	// self.ad_th_die = ad_drole_die;
 	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_drole_die));
-	// self.ad_classtype = ad_CT_MONDROLE;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MONDROLE);
-	// self.ad_classgroup = ad_CG_DEMON;
 	self.set (&qfields::ad_classgroup, qk::ad_CG_DEMON);
-	// self.ad_classmove = ad_MON_MOVEWALK;
 	self.set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
-	// ad_monster_start();
 	qc::ad_monster_start ();
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

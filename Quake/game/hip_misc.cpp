@@ -80,29 +80,19 @@ void play_sound_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::play_sound_use);
-	// if(self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
-		// if(self.state == 0)
 		if (self->state == 0.0f)
 		{
-			// self.state = 1;
 			self.set (&qfields::state, 1.0f);
-			// sound(self, self.impulse, self.noise, self.volume, self.speed);
 			qc::sound (self, self->impulse, self->noise, self->volume, self->speed);
-			// else
 			return;
 		}
-		// self.state = 0;
 		self.set (&qfields::state, 0.0f);
-		// sound(self, self.impulse, "misc/null.wav", self.volume, self.speed);
 		qc::sound (self, self->impulse, qstr::misc_null_wav, self->volume, self->speed);
-		// };
 		return;
 	}
-	// sound(self, self.impulse, self.noise, self.volume, self.speed);
 	qc::sound (self, self->impulse, self->noise, self->volume, self->speed);
-	// };
 }
 
 // hip_misc.qc:29
@@ -110,19 +100,13 @@ void PlaySoundThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlaySoundThink);
-	// t = self.wait * random();
 	float t = self->wait * qbi::random ();
-	// if(t < self.delay)
 	if (t < self->delay)
 	{
-		// t = self.delay;
 		t = self->delay;
 	}
-	// self.nextthink = time + t;
 	self.set (&qfields::nextthink, G->time + t);
-	// play_sound_use();
 	qc::play_sound_use (self);
-	// };
 }
 
 /*QUAKED play_sound_triggered (0.3 0.1 0.6) (-8 -8 -8) (8 8 8) toggle
@@ -142,48 +126,34 @@ void play_sound_triggered (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::play_sound_triggered);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_misc_null_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
 	{
 		return;
 	}
-	// precache_sound(self.noise);
 	bi::precache_sound (self->noise);
-	// precache_sound("misc/null.wav");
 	bi::precache_sound (qstr::misc_null_wav);
-	// if(self.volume == 0)
 	if (self->volume == 0.0f)
 	{
-		// self.volume = 1;
 		self.set (&qfields::volume, 1.0f);
 	}
-	// if(self.speed == 0)
 	if (self->speed == 0.0f)
 	{
-		// self.speed = 1;
 		self.set (&qfields::speed, 1.0f);
 	}
-	// if(self.speed == -1)
 	if (self->speed == -1.0f)
 	{
-		// self.speed = 0;
 		self.set (&qfields::speed, 0.0f);
 	}
-	// if(self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
-		// if(self.impulse == 0)
 		if (self->impulse == 0.0f)
 		{
-			// self.impulse = 7;
 			self.set (&qfields::impulse, 7.0f);
 		}
-		// self.use = play_sound_use;
 	}
 	self.set (&qfields::use, game::Fn (fnum::play_sound_use));
-	// };
 }
 
 /*QUAKED play_sound(0.3 0.1 0.6) (-8 -8 -8) (8 8 8)
@@ -204,40 +174,28 @@ void play_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::play_sound);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_misc_null_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
 	{
 		return;
 	}
-	// play_sound_triggered();
 	qc::play_sound_triggered (self);
-	// if(self.wait == 0)
 	if (self->wait == 0.0f)
 	{
-		// self.wait = 20;
 		self.set (&qfields::wait, 20.0f);
 	}
-	// if(self.delay == 0)
 	if (self->delay == 0.0f)
 	{
-		// self.delay = 2;
 		self.set (&qfields::delay, 2.0f);
 	}
-	// self.think = PlaySoundThink;
 	self.set (&qfields::think, game::Fn (fnum::PlaySoundThink));
-	// t = self.wait * random();
 	float t = self->wait * qbi::random ();
-	// if(t < self.delay)
 	if (t < self->delay)
 	{
-		// t = self.delay;
 		t = self->delay;
 	}
-	// self.nextthink = time + t;
 	self.set (&qfields::nextthink, G->time + t);
-	// };
 }
 
 /*QUAKED random_thunder (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -255,20 +213,15 @@ void random_thunder (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::random_thunder);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_misc_null_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
 	{
 		return;
 	}
-	// self.noise = "ambience/thunder1.wav";
 	self.set (&qfields::noise, qstr::ambience_thunder1_wav);
-	// play_sound();
 	qc::play_sound (self);
-	// self.impulse = 6;
 	self.set (&qfields::impulse, 6.0f);
-	// };
 }
 
 /*QUAKED random_thunder_triggered (0.3 0.1 0.6) (-10 -10 -8) (10 10 8) toggle
@@ -285,20 +238,15 @@ void random_thunder_triggered (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::random_thunder_triggered);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/null.wav", "", "", ""), "Hipnotic")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_misc_null_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
 	{
 		return;
 	}
-	// self.noise = "ambience/thunder1.wav";
 	self.set (&qfields::noise, qstr::ambience_thunder1_wav);
-	// play_sound_triggered();
 	qc::play_sound_triggered (self);
-	// self.impulse = 6;
 	self.set (&qfields::impulse, 6.0f);
-	// };
 }
 
 /*QUAKED ambient_humming (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -309,24 +257,18 @@ void ambient_humming (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_humming);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/humming.wav", "", "", ""), "Hipnotic")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_ambient_humming_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
 	{
 		return;
 	}
-	// if(self.volume==0)
 	if (self->volume == 0.0f)
 	{
-		// self.volume = 0.5;
 		self.set (&qfields::volume, 0.5f);
 	}
-	// precache_sound("ambient/humming.wav");
 	bi::precache_sound (qstr::ambient_humming_wav);
-	// ambientsound(self.origin, "ambient/humming.wav", self.volume, ATTN_STATIC);
 	bi::ambientsound (self->origin, qstr::ambient_humming_wav, self->volume, qk::ATTN_STATIC);
-	// };
 }
 
 /*QUAKED ambient_rushing (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -337,24 +279,18 @@ void ambient_rushing (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_rushing);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/rushing.wav", "", "", ""), "Hipnotic")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_ambient_rushing_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
 	{
 		return;
 	}
-	// if(self.volume==0)
 	if (self->volume == 0.0f)
 	{
-		// self.volume = 0.5;
 		self.set (&qfields::volume, 0.5f);
 	}
-	// precache_sound("ambient/rushing.wav");
 	bi::precache_sound (qstr::ambient_rushing_wav);
-	// ambientsound(self.origin, "ambient/rushing.wav", self.volume, ATTN_STATIC);
 	bi::ambientsound (self->origin, qstr::ambient_rushing_wav, self->volume, qk::ATTN_STATIC);
-	// };
 }
 
 /*QUAKED ambient_running_water (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -365,24 +301,18 @@ void ambient_running_water (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_running_water);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/runwater.wav", "", "", ""), "Hipnotic")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_ambient_runwater_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
 	{
 		return;
 	}
-	// if(self.volume==0)
 	if (self->volume == 0.0f)
 	{
-		// self.volume = 0.5;
 		self.set (&qfields::volume, 0.5f);
 	}
-	// precache_sound("ambient/runwater.wav");
 	bi::precache_sound (qstr::ambient_runwater_wav);
-	// ambientsound(self.origin, "ambient/runwater.wav", self.volume, ATTN_STATIC);
 	bi::ambientsound (self->origin, qstr::ambient_runwater_wav, self->volume, qk::ATTN_STATIC);
-	// };
 }
 
 /*QUAKED ambient_fan_blowing (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -393,24 +323,18 @@ void ambient_fan_blowing (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_fan_blowing);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/fanblow.wav", "", "", ""), "Hipnotic")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_ambient_fanblow_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
 	{
 		return;
 	}
-	// if(self.volume==0)
 	if (self->volume == 0.0f)
 	{
-		// self.volume = 0.5;
 		self.set (&qfields::volume, 0.5f);
 	}
-	// precache_sound("ambient/fanblow.wav");
 	bi::precache_sound (qstr::ambient_fanblow_wav);
-	// ambientsound(self.origin, "ambient/fanblow.wav", self.volume, ATTN_STATIC);
 	bi::ambientsound (self->origin, qstr::ambient_fanblow_wav, self->volume, qk::ATTN_STATIC);
-	// };
 }
 
 /*QUAKED ambient_waterfall (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -421,24 +345,18 @@ void ambient_waterfall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_waterfall);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/waterfal.wav", "", "", ""), "Hipnotic")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_ambient_waterfal_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
 	{
 		return;
 	}
-	// if(self.volume==0)
 	if (self->volume == 0.0f)
 	{
-		// self.volume = 0.5;
 		self.set (&qfields::volume, 0.5f);
 	}
-	// precache_sound("ambient/waterfal.wav");
 	bi::precache_sound (qstr::ambient_waterfal_wav);
-	// ambientsound(self.origin, "ambient/waterfal.wav", self.volume, ATTN_STATIC);
 	bi::ambientsound (self->origin, qstr::ambient_waterfal_wav, self->volume, qk::ATTN_STATIC);
-	// };
 }
 
 /*QUAKED ambient_riftpower (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -449,24 +367,18 @@ void ambient_riftpower (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ambient_riftpower);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/ambient/riftpowr.wav", "", "", ""), "Hipnotic")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_ambient_riftpowr_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
 	{
 		return;
 	}
-	// if(self.volume==0)
 	if (self->volume == 0.0f)
 	{
-		// self.volume = 0.5;
 		self.set (&qfields::volume, 0.5f);
 	}
-	// precache_sound("ambient/riftpowr.wav");
 	bi::precache_sound (qstr::ambient_riftpowr_wav);
-	// ambientsound(self.origin, "ambient/riftpowr.wav", self.volume, ATTN_STATIC);
 	bi::ambientsound (self->origin, qstr::ambient_riftpowr_wav, self->volume, qk::ATTN_STATIC);
-	// };
 }
 
 /*QUAKED info_command (0.3 0.1 0.6) (-10 -10 -8) (10 10 8)
@@ -480,13 +392,10 @@ void info_command (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_command);
-	// if(self.message != NULLSTR)
 	if (QI (QCPP_SNE (self->message, I (616))))
 	{
-		// localcmd(self.message);
 		bi::localcmd (self->message);
 	}
-	// };
 }
 
 // hip_misc.qc:230
@@ -494,15 +403,10 @@ void effect_teleport_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::effect_teleport_use);
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
 	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
-	// sound(self, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::misc_r_tele1_wav, 1.0f, qk::ATTN_NORM);
-	// };
 }
 
 /*QUAKED effect_teleport (0.3 0.1 0.6) (-8 -8 -8) (8 8 8)
@@ -513,18 +417,14 @@ void effect_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::effect_teleport);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/misc/r_tele1.wav", "", "", ""), "Hipnotic")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_misc_r_tele1_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::hipnotic)))
 	{
 		return;
 	}
-	// precache_sound("misc/r_tele1.wav");
 	bi::precache_sound (qstr::misc_r_tele1_wav);
-	// self.use = effect_teleport_use;
 	self.set (&qfields::use, game::Fn (fnum::effect_teleport_use));
-	// };
 }
 
 // hip_misc.qc:432
@@ -532,17 +432,14 @@ void UpdateCamera (Ent me, Ent camera)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::UpdateCamera);
-	// msg_entity = me;                         // target of message
+	// target of message
 	const to::Whom them = to::one (me);
 	// WriteByte(MSG_ONE, SVC_UPDATEENTITY|15); // 0x80|1|2|4|8
 	qc::WriteByte (them, 143.0f);
-	// WriteByte(MSG_ONE, 64); // 0x40
+	// 0x40
 	qc::WriteByte (them, 64.0f);
-	// WriteEntity(MSG_ONE, camera);
 	qc::WriteEntity (them, camera);
-	// WriteVec3(MSG_ONE, camera.origin);
 	qc::WriteVec3 (them, E (camera)->origin);
-	// };
 }
 
 // hip_misc.qc:456
@@ -552,98 +449,60 @@ void effect_finale_use ()
 	const FnFrame frame (fnum::effect_finale_use);
 	const Ent self = game::self ();
 	int pl, targ;
-	// if(self.state == 1)
 	if (self->state == 1.0f)
 	{
-		// return;
 		return;
 	}
-	// self.state = 1;
 	self.set (&qfields::state, 1.0f);
-	// pos = find(world, targetname, self.target);
 	int pos = bi::find (G->world, fld::targetname, self->target).ofs ();
-	// if(!pos)
 	if (!pos)
 	{
-		// error ("no target in finale");
 		bi::error (qstr::no_target_in_finale);
 	}
-	// WriteByte(MSG_ALL, SVC_CUTSCENE);
 	qc::WriteByte (to::everyone (), qk::SVC_CUTSCENE);
-	// WriteString (MSG_ALL, "");
 	qc::WriteString (to::everyone (), qstr::empty);
-	// if(!(self.spawnflags & 2))
 	if (!QI ((float)((int)self->spawnflags & (int)2.0f)))
 	{
-		// if(self.spawnflags & 1)
 		if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 		{
-			// pl = VR_Player();
 			pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
-			// targ = find(world, targetname, self.mdl);
 			targ = bi::find (G->world, fld::targetname, self->mdl).ofs ();
-			// become_decoy(targ.target, pl.origin);
 			qc::become_decoy (E (targ)->target, E (pl)->origin);
-			// else
-			// targ = find(world, targetname, self.mdl);
 		}
 		else
 		{
 			targ = bi::find (G->world, fld::targetname, self->mdl).ofs ();
-			// become_decoy(targ.target, targ.origin);
 			qc::become_decoy (E (targ)->target, E (targ)->origin);
-			// pl = VR_Player();
 		}
 	}
 	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// while(pl != world)
 	while (frame.turn () && (pl != G->world.ofs ()))
 	{
-		// pl.view_ofs = '0 0 0';
 		Ent (pl).set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// pl.angles = other.v_angle = pos.mangle;
 		glm::vec3 v0 = E (pos)->mangle;
 		G->other.set (&qfields::v_angle, v0);
 		Ent (pl).set (&qfields::angles, v0);
-		// pl.mangle = pos.mangle;
 		Ent (pl).set (&qfields::mangle, E (pos)->mangle);
-		// pl.fixangle = TRUE;     // turn this way immediately
+		// turn this way immediately
 		Ent (pl).set (&qfields::fixangle, 1.0f);
-		// pl.trigger_field = self;
 		Ent (pl).set (&qfields::trigger_field, G->self);
-		// pl.nextthink = time + 0.5;
 		Ent (pl).set (&qfields::nextthink, G->time + 0.5f);
-		// pl.takedamage = DAMAGE_NO;
 		Ent (pl).set (&qfields::takedamage, qk::DAMAGE_NO);
-		// pl.solid = SOLID_NOT;
 		Ent (pl).set (&qfields::solid, qk::SOLID_NOT);
-		// pl.movetype = MOVETYPE_NONE;
 		Ent (pl).set (&qfields::movetype, qk::MOVETYPE_NONE);
-		// pl.modelindex = 0;
 		Ent (pl).set (&qfields::modelindex, 0.0f);
-		// setorigin(pl, pos.origin);
 		bi::setorigin (Ent (pl), E (pos)->origin);
-		// pl.origin = pos.origin;
 		Ent (pl).set (&qfields::origin, E (pos)->origin);
-		// pl.oldorigin = pos.origin;
 		Ent (pl).set (&qfields::oldorigin, E (pos)->origin);
-		// UpdateCamera(pl,pl);
 		qc::UpdateCamera (Ent (pl), Ent (pl));
-		// UpdateCamera(pl,pl.trigger_field);
 		qc::UpdateCamera (Ent (pl), E (pl)->trigger_field);
-		// pl = VR_NextPlayer(pl);
 		pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ();
 	}
-	// }
-	// if(self.spawnfunction)
 	if (self->spawnfunction)
 	{
-		// self.nextthink = time + self.wait;
 		self.set (&qfields::nextthink, G->time + self->wait);
-		// self.think = self.spawnfunction;
 		self.set (&qfields::think, self->spawnfunction);
 	}
-	// };
 }
 
 /*QUAKED effect_finale (0.3 0.1 0.6) (-8 -8 -8) (8 8 8) useplayer nodecoy
@@ -665,23 +524,15 @@ void effect_finale (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::effect_finale);
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// setorigin(self,self.origin);
 	bi::setorigin (self, self->origin);
-	// self.angles = self.mangle;
 	self.set (&qfields::angles, self->mangle);
-	// self.use = effect_finale_use;
 	self.set (&qfields::use, game::Fn (fnum::effect_finale_use));
-	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
-	// };
 }
 
 // hip_misc.qc:563
@@ -689,11 +540,8 @@ void info_startendtext_use ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_startendtext_use);
-	// intermission_running = 1;
 	G->intermission_running = 1.0f;
-	// ExitIntermission();
 	qc::ExitIntermission ();
-	// };
 }
 
 /*QUAKED info_startendtext (0.3 0.1 0.6) (-8 -8 -8) (8 8 8)
@@ -704,9 +552,7 @@ void info_startendtext (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_startendtext);
-	// self.use = info_startendtext_use;
 	self.set (&qfields::use, game::Fn (fnum::info_startendtext_use));
-	// };
 }
 } // namespace qc
 

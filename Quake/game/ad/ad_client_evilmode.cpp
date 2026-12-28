@@ -67,7 +67,6 @@ void ad_Client_SetEvilFlag ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_SetEvilFlag);
-	// void() ad_Client_SetEvilFlag = { cvar_set("scratch4", "1"); };
 	bi::cvar_set (qstr::scratch4, qstr::n1);
 }
 
@@ -76,7 +75,6 @@ void ad_Client_ClearEvilFlag ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_ClearEvilFlag);
-	// void() ad_Client_ClearEvilFlag = { cvar_set("scratch4", "0"); };
 	bi::cvar_set (qstr::scratch4, qstr::n0);
 }
 
@@ -85,7 +83,6 @@ void ad_Client_SetEvilSkill ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_SetEvilSkill);
-	// void() ad_Client_SetEvilSkill = { VR_AD_SetSkill(ad_SKILL_EVIL); ad_skill = ad_SKILL_EVIL; };
 	qc::VR_AD_SetSkill (qk::ad_SKILL_EVIL);
 	G->ad_skill = qk::ad_SKILL_EVIL;
 }
@@ -95,17 +92,12 @@ void ad_Client_SyncEvilmode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_SyncEvilmode);
-	// if (cvar("scratch4") > 0) {
 	if (bi::cvar (qstr::scratch4) > 0.0f)
 	{
-		// dprint("\b[SKILL4]\b Re-sync skill to scratch4 cvar\n");
 		bi::dprint (qstr::re_sync_skill_to_scratch4_cvar);
-		// ad_Client_SetEvilSkill();
 		qc::ad_Client_SetEvilSkill ();
-		// ad_oskill = -1;
 		G->ad_oskill = -1.0f;
 	}
-	// };
 }
 
 // ad/ad_client_evilmode.qc:33
@@ -113,19 +105,13 @@ void ad_Client_SyncPrevEvilmode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_SyncPrevEvilmode);
-	// if (ad_oskill >= ad_SKILL_EVIL) {
 	if (G->ad_oskill >= qk::ad_SKILL_EVIL)
 	{
-		// dprint("\b[SKILL4]\b Detecting Quickload functions\n");
 		bi::dprint (qstr::detecting_quickload_functions_nl);
-		// ad_Client_SetEvilFlag();
 		qc::ad_Client_SetEvilFlag ();
-		// ad_Client_SetEvilSkill();
 		qc::ad_Client_SetEvilSkill ();
-		// ad_oskill = -1;
 		G->ad_oskill = -1.0f;
 	}
-	// };
 }
 
 // ad/ad_client_evilmode.qc:49
@@ -133,12 +119,10 @@ float ad_Client_QueryEvilmode ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_QueryEvilmode);
-	// if (cvar("scratch4") > 0 || ad_skill >= ad_SKILL_EVIL) return ad_TRUE;
 	if ((bi::cvar (qstr::scratch4) > 0.0f) || (G->ad_skill >= qk::ad_SKILL_EVIL))
 	{
 		return 1.0f;
 	}
-	// else return ad_FALSE;
 	return 0.0f;
 }
 
@@ -147,12 +131,10 @@ float ad_Client_QueryEvilskill ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_QueryEvilskill);
-	// if (ad_skill >= ad_SKILL_EVIL) return ad_TRUE;
 	if (G->ad_skill >= qk::ad_SKILL_EVIL)
 	{
 		return 1.0f;
 	}
-	// else return ad_FALSE;
 	return 0.0f;
 }
 
@@ -161,18 +143,14 @@ void ad_Client_CheckMaxHP (Ent ad_targ, float ad_hpminimum)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_CheckMaxHP);
-	// if (ad_targ.health > ad_targ.max_health) ad_targ.health = ad_targ.max_health;
 	if (E (ad_targ)->health > E (ad_targ)->max_health)
 	{
 		ad_targ.set (&qfields::health, E (ad_targ)->max_health);
 	}
-	// if (ad_hpminimum && ad_targ.health < (ad_targ.max_health/2))
 	if (ad_hpminimum && (E (ad_targ)->health < (E (ad_targ)->max_health / 2.0f)))
 	{
-		// ad_targ.health = ad_targ.max_health/2;
 		ad_targ.set (&qfields::health, E (ad_targ)->max_health / 2.0f);
 	}
-	// };
 }
 
 // ad/ad_client_evilmode.qc:76
@@ -180,25 +158,17 @@ void ad_Client_CheckEvilInv (Ent ad_targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_CheckEvilInv);
-	// if (ad_Client_QueryEvilmode()) {
 	if (qc::ad_Client_QueryEvilmode () != 0.0f)
 	{
-		// if (!(ad_targ.ad_moditems & ad_IT_UPGRADE_AXE)) {
 		if (!QI ((float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE)))
 		{
-			// ad_targ.items = ad_targ.items | ad_IT_AXE;
 			ad_targ.set (&qfields::items, (float)((int)E (ad_targ)->items | (int)qk::IT_AXE));
-			// ad_targ.ad_moditems = ad_targ.ad_moditems | ad_IT_UPGRADE_AXE;
 			ad_targ.set (&qfields::ad_moditems, (float)((int)E (ad_targ)->ad_moditems | (int)qk::ad_IT_UPGRADE_AXE));
-			// ad_targ.ad_moditems = ad_targ.ad_moditems - (ad_targ.ad_moditems & ad_IT_UPGRADE_GHOOK);
 			ad_targ.set (&qfields::ad_moditems,
 			             E (ad_targ)->ad_moditems - (float)((int)E (ad_targ)->ad_moditems & (int)qk::ad_IT_UPGRADE_GHOOK));
-			// ad_targ.weapon = ad_IT_AXE;
 			ad_targ.set (&qfields::weapon, qk::IT_AXE);
-			// ad_W_SetCurrentAmmo(ad_targ);
 			qc::ad_W_SetCurrentAmmo (ad_targ);
 		}
-		// };
 	}
 }
 
@@ -208,19 +178,12 @@ void ad_Client_SetupEvilmode ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_SetupEvilmode);
 	const Ent self = game::self ();
-	// dprint("\b[SKILL4]\b EvilMode Enabled!\n");
 	bi::dprint (qstr::evilmode_enabled_nl);
-	// ad_Client_SetEvilFlag();
 	qc::ad_Client_SetEvilFlag ();
-	// self.max_health = ad_HEAL_EVILMAX;
 	self.set (&qfields::max_health, qk::ad_HEAL_EVILMAX);
-	// self.ad_mega_health = ad_HEAL_PLAYMAX;
 	self.set (&qfields::ad_mega_health, qk::ad_HEAL_PLAYMAX);
-	// ad_Client_CheckMaxHP(self, ad_FALSE);
 	qc::ad_Client_CheckMaxHP (G->self, 0.0f);
-	// ad_Client_CheckEvilInv(self);
 	qc::ad_Client_CheckEvilInv (G->self);
-	// };
 }
 
 // ad/ad_client_evilmode.qc:113
@@ -229,78 +192,54 @@ void ad_Client_ResetEvilmode (float ad_prevskill)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_ResetEvilmode);
 	const Ent self = game::self ();
-	// dprint("\b[SKILL4]\b EvilMode Disabled!\n");
 	bi::dprint (qstr::evilmode_disabled_nl);
-	// ad_Client_ClearEvilFlag();
 	qc::ad_Client_ClearEvilFlag ();
-	// if (world.ad_player_health_z <= 0) {
 	if (E (G->world)->ad_player_health.z <= 0.0f)
 	{
-		// self.max_health = ad_HEAL_PLAYMAX;
 		self.set (&qfields::max_health, qk::ad_HEAL_PLAYMAX);
-		// self.ad_mega_health = ad_HEAL_MEGAMAX;
 		self.set (&qfields::ad_mega_health, qk::ad_HEAL_MEGAMAX);
-		// else {
 		// if ( (world.ad_player_health_z & ad_HP_EASY && ad_skill == ad_SKILL_EASY) ||
 	}
 	else
 	{
-		// (world.ad_player_health_z & ad_HP_NORMAL && ad_skill == ad_SKILL_NORMAL) ||
-		// (world.ad_player_health_z & ad_HP_HARD && ad_skill == ad_SKILL_HARD) ||
-		// (world.ad_player_health_z & ad_HP_NIGHTMARE && ad_skill >= ad_SKILL_NIGHTMARE) ) {
 		if (((float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_EASY) && (G->ad_skill == qk::ad_SKILL_EASY)) ||
 		    ((float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_NORMAL) && (G->ad_skill == qk::ad_SKILL_NORMAL)) ||
 		    ((float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_HARD) && (G->ad_skill == qk::ad_SKILL_HARD)) ||
 		    ((float)((int)E (G->world)->ad_player_health.z & (int)qk::ad_HP_NIGHTMARE) &&
 		     (G->ad_skill >= qk::ad_SKILL_NIGHTMARE)))
 		{
-			// if (world.ad_player_health_x <= 0) self.max_health = ad_HEAL_PLAYMAX;
 			if (E (G->world)->ad_player_health.x <= 0.0f)
 			{
 				self.set (&qfields::max_health, qk::ad_HEAL_PLAYMAX);
-				// else self.max_health = world.ad_player_health_x;
 			}
 			else
 			{
 				self.set (&qfields::max_health, E (G->world)->ad_player_health.x);
-				// if (world.ad_player_health_y <= 0) self.ad_mega_health = ad_HEAL_MEGAMAX;
 			}
 			if (E (G->world)->ad_player_health.y <= 0.0f)
 			{
 				self.set (&qfields::ad_mega_health, qk::ad_HEAL_MEGAMAX);
-				// else self.ad_mega_health = world.ad_player_health_y;
 			}
 			else
 			{
 				self.set (&qfields::ad_mega_health, E (G->world)->ad_player_health.y);
-				// ad_Client_CheckMaxHP(self, ad_FALSE);
 			}
 		}
 	}
 	qc::ad_Client_CheckMaxHP (G->self, 0.0f);
-	// if (ad_prevskill >= ad_SKILL_EVIL) {
 	if (ad_prevskill >= qk::ad_SKILL_EVIL)
 	{
-		// if (self.ad_moditems & ad_IT_UPGRADE_AXE) {
 		if ((float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE) != 0.0f)
 		{
-			// sprint(self, "Shadow Axe removed!\n");
 			qc::sprint (G->self, qstr::shadow_axe_removed_nl);
-			// sprint(self, "You feel your power fading!\n");
 			qc::sprint (G->self, qstr::you_feel_your_power_fading_nl);
-			// stuffcmd(self, "bf\n");
 			qc::stuffcmd (G->self, qstr::bf_nl);
-			// self.ad_moditems = self.ad_moditems - (self.ad_moditems & ad_IT_UPGRADE_AXE);
 			self.set (&qfields::ad_moditems,
 			          self->ad_moditems - (float)((int)self->ad_moditems & (int)qk::ad_IT_UPGRADE_AXE));
-			// self.items = self.items | ad_IT_AXE;
 			self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_AXE));
-			// self.weapon = ad_IT_AXE;
 			self.set (&qfields::weapon, qk::IT_AXE);
-			// ad_W_SetCurrentAmmo(self);
 			qc::ad_W_SetCurrentAmmo (G->self);
 		}
-		// };
 	}
 }
 
@@ -309,65 +248,50 @@ void ad_Client_DispEvilmsg (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_Client_DispEvilmsg);
-	// ad_rndmsg = floor(random()*10);
 	float ad_rndmsg = qbi::floor (qbi::random () * 10.0f);
-	// sprint(self,"\<\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\-\>\n");
 	qc::sprint (self, qstr::nl);
-	// if (ad_rndmsg < 1) sprint(self, "  -- Could you be \bEVIL\b incarnate? --");
 	if (ad_rndmsg < 1.0f)
 	{
 		qc::sprint (self, qstr::could_you_be_incarnate);
-		// else if (ad_rndmsg < 2) sprint(self, " -- Hear \bEVIL\b, speak \bEVIL\b, do \bEVIL\b! --");
 	}
 	else if (ad_rndmsg < 2.0f)
 	{
 		qc::sprint (self, qstr::hear_speak_do);
-		// else if (ad_rndmsg < 3) sprint(self, " - What is your bidding \bEVIL\b Acolyte? -");
 	}
 	else if (ad_rndmsg < 3.0f)
 	{
 		qc::sprint (self, qstr::what_is_your_bidding_acolyte);
-		// else if (ad_rndmsg < 4) sprint(self, "  -- Embrace the \bEVIL\b within you! --");
 	}
 	else if (ad_rndmsg < 4.0f)
 	{
 		qc::sprint (self, qstr::embrace_the_within_you);
-		// else if (ad_rndmsg < 5) sprint(self, " -- Cut them down with \bEVIL\b intent! --");
 	}
 	else if (ad_rndmsg < 5.0f)
 	{
 		qc::sprint (self, qstr::cut_them_down_with_intent);
-		// else if (ad_rndmsg < 6) sprint(self, " -- \bChaos\b and \bEVIL\b are just divine! --");
 	}
 	else if (ad_rndmsg < 6.0f)
 	{
 		qc::sprint (self, qstr::and_are_just_divine);
-		// else if (ad_rndmsg < 7) sprint(self, "-- Have you become an \bEVIL\b Believer? --");
 	}
 	else if (ad_rndmsg < 7.0f)
 	{
 		qc::sprint (self, qstr::have_you_become_an_believer);
-		// else if (ad_rndmsg < 8) sprint(self, " -- \bEVIL\b deeds create great needs! --");
 	}
 	else if (ad_rndmsg < 8.0f)
 	{
 		qc::sprint (self, qstr::deeds_create_great_needs);
-		// else if (ad_rndmsg < 9) sprint(self, " - After eons of time \bEVIL\b is alive! -");
 	}
 	else if (ad_rndmsg < 9.0f)
 	{
 		qc::sprint (self, qstr::after_eons_of_time_is_alive);
-		// else sprint(self, "- \bEVIL\b hands find righteous purpose! -");
 	}
 	else
 	{
 		qc::sprint (self, qstr::hands_find_righteous_purpose);
-		// sprint(self,"\n\n");
 	}
 	qc::sprint (self, qstr::nl_nl);
-	// stuffcmd(self, "bf\n");
 	qc::stuffcmd (self, qstr::bf_nl);
-	// };
 }
 } // namespace qc
 

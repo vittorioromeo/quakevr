@@ -63,23 +63,16 @@ void hipRubbleTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hipRubbleTouch);
-	// if(self.lip || vlen(self.velocity) < 10.0)
 	if (E (G->self)->lip || (qbi::vlen (E (G->self)->velocity) < 10.0f))
 	{
-		// return;
 		return;
 	}
-	// if(other.takedamage)
 	if (E (G->other)->takedamage != 0.0f)
 	{
-		// T_Damage(other, self, self.owner, self.dmg);
 		qc::T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->dmg);
-		// sound(self, CHAN_WEAPON, "zombie/z_hit.wav", 1, ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::zombie_z_hit_wav, 1.0f, qk::ATTN_NORM);
-		// self.lip = TRUE;
 		game::self ().set (&qfields::lip, 1.0f);
 	}
-	// }
 }
 
 // hip_rubbl.qc:24
@@ -87,45 +80,26 @@ void hipThrowRubble (Ent self, Str rubblename)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::hipThrowRubble);
-	// newent = spawn();
 	int newent = bi::spawn ().ofs ();
-	// newent.origin = self.origin;
 	Ent (newent).set (&qfields::origin, self->origin);
-	// setmodel(newent, rubblename);
 	bi::setmodel (Ent (newent), rubblename);
-	// setsize(newent, '0 0 0', '0 0 0');
 	bi::setsize (Ent (newent), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// newent.velocity_x = 70 * crandom();
 	QSETF (newent, fld::velocity_x, 376808, 70.0f * qc::crandom ());
-	// newent.velocity_y = 70 * crandom();
 	QSETF (newent, fld::velocity_y, 376812, 70.0f * qc::crandom ());
-	// newent.velocity_z = 140 + 70 * random();
 	QSETF (newent, fld::velocity_z, 376817, 140.0f + (70.0f * qbi::random ()));
-	// newent.movetype = MOVETYPE_BOUNCE;
 	Ent (newent).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
-	// newent.solid = SOLID_BBOX;
 	Ent (newent).set (&qfields::solid, qk::SOLID_BBOX);
-	// newent.avelocity_x = random()*600;
 	QSETF (newent, fld::avelocity_x, 376825, qbi::random () * 600.0f);
-	// newent.avelocity_y = random()*600;
 	QSETF (newent, fld::avelocity_y, 376829, qbi::random () * 600.0f);
-	// newent.avelocity_z = random()*600;
 	QSETF (newent, fld::avelocity_z, 376833, qbi::random () * 600.0f);
-	// newent.think = SUB_Remove;
 	Ent (newent).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	// newent.touch = hipRubbleTouch;
 	Ent (newent).set (&qfields::touch, game::Fn (fnum::hipRubbleTouch));
-	// newent.nextthink = time + 13 + random()*10;
 	Ent (newent).set (&qfields::nextthink, (G->time + 13.0f) + (qbi::random () * 10.0f));
-	// newent.frame = 0;
 	Ent (newent).set (&qfields::frame, 0.0f);
-	// newent.flags = 0;
 	Ent (newent).set (&qfields::flags, 0.0f);
-	// newent.lip = FALSE; // hit someone yet?
+	// hit someone yet?
 	Ent (newent).set (&qfields::lip, 0.0f);
-	// newent.dmg = self.dmg;
 	Ent (newent).set (&qfields::dmg, self->dmg);
-	// }
 }
 
 // hip_rubbl.qc:49
@@ -134,45 +108,31 @@ void hip_rubble_use (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::hip_rubble_use);
 	float index, which, t0;
-	// float index = 0;
 	index = 0.0f;
-	// float which = self.cnt;
 	do
 	{
 		frame.loop ();
 		which = self->cnt;
-		// if(self.cnt == 0)
 		if (self->cnt == 0.0f)
 		{
-			// which = 1 + 3*random();
 			t0 = 3.0f * qbi::random ();
 			which = 1.0f + t0;
-			// which = floor(which);
 			which = qbi::floor (which);
 		}
-		// if(which == 1)
 		if (which == 1.0f)
 		{
-			// hipThrowRubble(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
 			qc::hipThrowRubble (self, Str (QI (qc::VR_ModelOr (qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
-			// else if(which == 2)
 		}
 		else if (which == 2.0f)
 		{
-			// hipThrowRubble(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
 			qc::hipThrowRubble (self, Str (QI (qc::VR_ModelOr (qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
-			// else
-			// hipThrowRubble(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
 		}
 		else
 		{
 			qc::hipThrowRubble (self, Str (QI (qc::VR_ModelOr (qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
-			// index += 1;
 		}
 		index = index + 1.0f;
-		// while(index < self.count);
 	} while (index < self->count);
-	// }
 }
 
 /*QUAKED func_rubble (0.4 0.4 0.2) (0 0 0) (32 32 32)
@@ -185,26 +145,17 @@ void func_rubble (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rubble);
-	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
-	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
-	// precache_model(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
-	// precache_sound("zombie/z_hit.wav");
 	bi::precache_sound (qstr::zombie_z_hit_wav);
-	// self.classname = "rubble";
 	self.set (&qfields::classname, qstr::rubble);
-	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
-	// self.use = hip_rubble_use;
 	self.set (&qfields::use, game::Fn (fnum::hip_rubble_use));
-	// if(!self.dmg) { self.dmg = 10; }
 	if (!QI (self->dmg))
 	{
 		self.set (&qfields::dmg, 10.0f);
 	}
-	// }
 }
 
 /*QUAKED func_rubble1 (0.4 0.4 0.2) (0 0 0) (8 8 8)
@@ -217,22 +168,15 @@ void func_rubble1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rubble1);
-	// precache_model(VR_ModelOr("progs/rubble1.mdl", "progs/vr_rock1.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
-	// precache_sound("zombie/z_hit.wav");
 	bi::precache_sound (qstr::zombie_z_hit_wav);
-	// self.classname = "rubble1";
 	self.set (&qfields::classname, qstr::rubble1);
-	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
-	// self.use = hip_rubble_use;
 	self.set (&qfields::use, game::Fn (fnum::hip_rubble_use));
-	// if(!self.dmg) { self.dmg = 10; }
 	if (!QI (self->dmg))
 	{
 		self.set (&qfields::dmg, 10.0f);
 	}
-	// }
 }
 
 /*QUAKED func_rubble2 (0.4 0.4 0.2) (0 0 0) (16 16 16)
@@ -245,22 +189,15 @@ void func_rubble2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rubble2);
-	// precache_model(VR_ModelOr("progs/rubble3.mdl", "progs/vr_rock3.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
-	// precache_sound("zombie/z_hit.wav");
 	bi::precache_sound (qstr::zombie_z_hit_wav);
-	// self.classname = "rubble2";
 	self.set (&qfields::classname, qstr::rubble2);
-	// self.cnt = 2;
 	self.set (&qfields::cnt, 2.0f);
-	// self.use = hip_rubble_use;
 	self.set (&qfields::use, game::Fn (fnum::hip_rubble_use));
-	// if(!self.dmg) { self.dmg = 10; }
 	if (!QI (self->dmg))
 	{
 		self.set (&qfields::dmg, 10.0f);
 	}
-	// }
 }
 
 /*QUAKED func_rubble3 (0.4 0.4 0.2) (0 0 0) (32 32 32)
@@ -273,22 +210,15 @@ void func_rubble3 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_rubble3);
-	// precache_model(VR_ModelOr("progs/rubble2.mdl", "progs/vr_rock2.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
-	// precache_sound("zombie/z_hit.wav");
 	bi::precache_sound (qstr::zombie_z_hit_wav);
-	// self.classname = "rubble3";
 	self.set (&qfields::classname, qstr::rubble3);
-	// self.cnt = 3;
 	self.set (&qfields::cnt, 3.0f);
-	// self.use = hip_rubble_use;
 	self.set (&qfields::use, game::Fn (fnum::hip_rubble_use));
-	// if(!self.dmg) { self.dmg = 10; }
 	if (!QI (self->dmg))
 	{
 		self.set (&qfields::dmg, 10.0f);
 	}
-	// }
 }
 } // namespace qc
 

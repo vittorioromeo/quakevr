@@ -36,15 +36,11 @@ void VR_RigSeq_Play (Ent m, game::Str seq)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RigSeq_Play);
-	// m.vr_rigseq = seq;
 	m.set (&qfields::vr_rigseq, seq);
-	// m.vr_rigseq_t0 = time;
 	m.set (&qfields::vr_rigseq_t0, G->time);
-	// m.vr_rigseq_len = 0; // (not known yet: the engine says at the frame's end)
+	// (not known yet: the engine says at the frame's end)
 	m.set (&qfields::vr_rigseq_len, 0.0f);
-	// m.vr_rigseq_frame = -1;
 	m.set (&qfields::vr_rigseq_frame, -1.0f);
-	// };
 }
 
 // vr_rigseq.qc:41
@@ -52,9 +48,7 @@ void VR_RigSeq_Stop (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RigSeq_Stop);
-	// m.vr_rigseq = "-";
 	m.set (&qfields::vr_rigseq, qstr::dash);
-	// };
 }
 
 // vr_rigseq.qc:49
@@ -62,73 +56,52 @@ void VR_RigStudio_Remove (Ent m)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RigStudio_Remove);
-	// if(m == world || (m.flags & FL_CLIENT))
 	if ((m == G->world) || (float)((int)E (m)->flags & (int)qk::FL_CLIENT))
 	{
-		// return;
 		return;
 	}
-	// for(float pass = 0; pass < 2; pass++)
 	float pass = 0.0f;
 	while (frame.turn () && (pass < 2.0f))
 	{
-		// entity e = nextent(world);
 		int e = bi::nextent (G->world).ofs ();
-		// while(e)
 		while (frame.turn () && e)
 		{
-			// entity o = e.owner;
 			int o = E (e)->owner.ofs ();
-			// float mine = pass == 0 ? (o != world && o != m && o.owner == m) : o == m;
 			int ternary = pass == 0.0f ? QI ((o != G->world.ofs ()) && (o != m.ofs ()) && (E (o)->owner == m))
 			                           : QI (o == m.ofs ());
 			float mine = QF (ternary);
 			// if(mine && !(e.flags & (FL_CLIENT | FL_MONSTER)))
 			if (mine && !(float)((int)E (e)->flags & (int)40.0f))
 			{
-				// if(e.classname == "vr_ag_weapon" && e.weaponinst && e.weaponinst.classname == "weapon_inst")
 				if (QCPP_SEQ (E (e)->classname, qstr::vr_ag_weapon) && E (e)->weaponinst.bits () &&
 				    QCPP_SEQ (E (E (e)->weaponinst)->classname, qstr::weapon_inst))
 				{
-					// remove(e.weaponinst);
 					bi::remove (E (e)->weaponinst);
-					// e.weaponinst = world;
 					Ent (e).set (&qfields::weaponinst, G->world);
 				}
-				// VR_Scene_Remove(e);
 				qc::VR_Scene_Remove (Ent (e));
 			}
-			// e = nextent(e); // (after the removal: nextent skips the freed)
+			// (after the removal: nextent skips the freed)
 			e = bi::nextent (Ent (e)).ofs ();
 		}
-		// }
-		// }
 		pass = pass + 1.0f;
 	}
-	// if(m.vr_wp_pack)
 	if (E (m)->vr_wp_pack)
 	{
-		// remove(m.vr_wp_pack);
 		bi::remove (E (m)->vr_wp_pack);
-		// m.vr_wp_pack = world;
 		m.set (&qfields::vr_wp_pack, G->world);
 	}
-	// VR_Scene_Remove(m);
 	qc::VR_Scene_Remove (m);
-	// };
 }
 
 // vr_rigseq.qc:85
 void VR_RigSeq_Event (game::Str seq, game::Str ev, float frame)
 {
 	QCPP_ENTERF (19849);
-	// if(self.vr_rigseq_on)
 	if (E (G->self)->vr_rigseq_on)
 	{
-		// self.vr_rigseq_on(seq, ev, frame);
 		QCALLD (E (G->self)->vr_rigseq_on, seq, ev, frame);
 	}
-	// };
 	QCPP_LEAVE ();
 	return;
 }

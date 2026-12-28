@@ -50,13 +50,7 @@ void VR_ItemUtil_Impl_PrintInvalidItemId (Str xFnName, float xItemId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_Impl_PrintInvalidItemId);
-	// bprint("`");
-	// bprint(xFnName);
-	// bprint("`: invalid item id '");
-	// bprint(ftos(xItemId));
-	// bprint("'\n");
 	game::bprint (qstr::c60, xFnName, qstr::invalid_item_id, xItemId, qstr::nl);
-	// }
 }
 
 // vr_itemutil.qc:18
@@ -64,13 +58,7 @@ void VR_ItemUtil_Impl_PrintInvalidItemCategory (Str xFnName, float xItemId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_Impl_PrintInvalidItemCategory);
-	// bprint("`");
-	// bprint(xFnName);
-	// bprint("`: invalid item category for item '");
-	// bprint(ftos(xItemId));
-	// bprint("'\n");
 	game::bprint (qstr::c60, xFnName, qstr::invalid_item_category_for_item, xItemId, qstr::nl);
-	// }
 }
 
 // vr_itemutil.qc:161
@@ -78,15 +66,11 @@ float VR_ItemUtil_Impl_ItemIdToFlag (float xItemId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_Impl_ItemIdToFlag);
-	// if(xItemId < IID_ARMOR1 || xItemId > IID_LAST)
 	if ((xItemId < qk::IID_ARMOR1) || (xItemId > qk::IID_LAST))
 	{
-		// VR_ItemUtil_Impl_PrintInvalidItemId("VR_ItemUtil_Impl_ItemIdToFlag", xItemId);
 		qc::VR_ItemUtil_Impl_PrintInvalidItemId (qstr::vr_itemutil_impl_itemidtoflag, xItemId);
-		// return 0;
 		return 0.0f;
 	}
-	// return vr_itemutil_flag[xItemId];
 	return game::at (G->vr_itemutil_flag, xItemId);
 }
 
@@ -95,15 +79,12 @@ float VR_ItemUtil_ItemIdToItemCategory (float xItemId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_ItemIdToItemCategory);
-	// if(xItemId < IID_ARMOR1 || xItemId > IID_LAST)
 	if ((xItemId < qk::IID_ARMOR1) || (xItemId > qk::IID_LAST))
 	{
-		// VR_ItemUtil_Impl_PrintInvalidItemId("VR_ItemUtil_ItemIdToItemCategory", xItemId);
 		qc::VR_ItemUtil_Impl_PrintInvalidItemId (qstr::vr_itemutil_itemidtoitemcategory, xItemId);
 		// return IID_CATEGORY_INVALID;
 		return 0.0f;
 	}
-	// return vr_itemutil_category[xItemId];
 	return game::at (G->vr_itemutil_category, xItemId);
 }
 
@@ -112,36 +93,25 @@ float VR_ItemUtil_EntHasItem (Ent xEnt, float xItemId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_EntHasItem);
-	// if(!VR_Pack_ItemAvailable(xItemId)) { return FALSE; }
 	if (!QI (qc::VR_Pack_ItemAvailable (xItemId)))
 	{
 		return 0.0f;
 	}
-	// itemCategory = VR_ItemUtil_ItemIdToItemCategory(xItemId);
 	float itemCategory = qc::VR_ItemUtil_ItemIdToItemCategory (xItemId);
-	// itemFlag = VR_ItemUtil_Impl_ItemIdToFlag(xItemId);
 	float itemFlag = qc::VR_ItemUtil_Impl_ItemIdToFlag (xItemId);
-	// if(itemCategory == IID_CATEGORY_ITEMS)
 	if (itemCategory == qk::IID_CATEGORY_ITEMS)
 	{
-		// return VRHasBit(xEnt.items, itemFlag);
 		return !(!(float)((int)E (xEnt)->items & (int)itemFlag));
 	}
-	// if(itemCategory == IID_CATEGORY_HIPNOTIC_ITEMS)
 	if (itemCategory == qk::IID_CATEGORY_HIPNOTIC_ITEMS)
 	{
-		// return VRHasBit(xEnt.hipnotic_items, itemFlag);
 		return !(!(float)((int)E (xEnt)->hipnotic_items & (int)itemFlag));
 	}
-	// if(itemCategory == IID_CATEGORY_ROGUE_ITEMS)
 	if (itemCategory == qk::IID_CATEGORY_ROGUE_ITEMS)
 	{
-		// return VRHasBit(xEnt.rogue_items, itemFlag);
 		return !(!(float)((int)E (xEnt)->rogue_items & (int)itemFlag));
 	}
-	// xItemId);
 	qc::VR_ItemUtil_Impl_PrintInvalidItemCategory (qstr::vr_itemutil_enthasitem, xItemId);
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -150,42 +120,28 @@ void VR_ItemUtil_EntSetItem (Ent xEnt, float xItemId, float xOwned)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_EntSetItem);
-	// if(xOwned && !VR_Pack_ItemAvailable(xItemId)) { return; }
 	if (xOwned && !qc::VR_Pack_ItemAvailable (xItemId))
 	{
 		return;
 	}
-	// itemCategory = VR_ItemUtil_ItemIdToItemCategory(xItemId);
 	float itemCategory = qc::VR_ItemUtil_ItemIdToItemCategory (xItemId);
-	// itemFlag = VR_ItemUtil_Impl_ItemIdToFlag(xItemId);
 	float itemFlag = qc::VR_ItemUtil_Impl_ItemIdToFlag (xItemId);
-	// if(itemCategory == IID_CATEGORY_ITEMS)
 	if (itemCategory == qk::IID_CATEGORY_ITEMS)
 	{
-		// xEnt.items = VRSetBit(xEnt.items, itemFlag, xOwned);
 		xEnt.set (&qfields::items, qc::VRSetBit (E (xEnt)->items, itemFlag, xOwned));
-		// return;
 		return;
 	}
-	// if(itemCategory == IID_CATEGORY_HIPNOTIC_ITEMS)
 	if (itemCategory == qk::IID_CATEGORY_HIPNOTIC_ITEMS)
 	{
-		// xEnt.hipnotic_items = VRSetBit(xEnt.hipnotic_items, itemFlag, xOwned);
 		xEnt.set (&qfields::hipnotic_items, qc::VRSetBit (E (xEnt)->hipnotic_items, itemFlag, xOwned));
-		// return;
 		return;
 	}
-	// if(itemCategory == IID_CATEGORY_ROGUE_ITEMS)
 	if (itemCategory == qk::IID_CATEGORY_ROGUE_ITEMS)
 	{
-		// xEnt.rogue_items = VRSetBit(xEnt.rogue_items, itemFlag, xOwned);
 		xEnt.set (&qfields::rogue_items, qc::VRSetBit (E (xEnt)->rogue_items, itemFlag, xOwned));
-		// return;
 		return;
 	}
-	// xItemId);
 	qc::VR_ItemUtil_Impl_PrintInvalidItemCategory (qstr::vr_itemutil_entsetitem, xItemId);
-	// }
 }
 
 // vr_itemutil.qc:246
@@ -193,9 +149,7 @@ void VR_ItemUtil_EntAddItem (Ent xEnt, float xItemId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_EntAddItem);
-	// VR_ItemUtil_EntSetItem(xEnt, xItemId, TRUE);
 	qc::VR_ItemUtil_EntSetItem (xEnt, xItemId, 1.0f);
-	// }
 }
 
 // vr_itemutil.qc:251
@@ -203,22 +157,16 @@ void VR_ItemUtil_EntDelItem (Ent xEnt, float xItemId)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ItemUtil_EntDelItem);
-	// VR_ItemUtil_EntSetItem(xEnt, xItemId, FALSE);
 	qc::VR_ItemUtil_EntSetItem (xEnt, xItemId, 0.0f);
-	// }
 }
 
 // vr_itemutil.qc:256
 void VR_ItemUtil_EntClearItems (Ent xEnt)
 {
 	const FnFrame frame (fnum::VR_ItemUtil_EntClearItems);
-	// xEnt.items = 0;
 	xEnt.set (&qfields::items, 0.0f);
-	// xEnt.hipnotic_items = 0;
 	xEnt.set (&qfields::hipnotic_items, 0.0f);
-	// xEnt.rogue_items = 0;
 	xEnt.set (&qfields::rogue_items, 0.0f);
-	// }
 }
 } // namespace qc
 

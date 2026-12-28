@@ -64,7 +64,6 @@ float MG3_Campaign ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Campaign);
-	// float() MG3_Campaign = { return cvar_hget(cvarh_vr_campaign) == VR_CAMPAIGN_MG3; };
 	return qbi::cvar_hget (G->cvarh_vr_campaign) == qk::VR_CAMPAIGN_MG3;
 }
 
@@ -73,27 +72,22 @@ float MG3_UpgradeMask (float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_UpgradeMask);
-	// if(kind == AID_SHELLS) return MG3_upgrade_shells;
 	if (kind == qk::AID_SHELLS)
 	{
 		return G->MG3_upgrade_shells;
 	}
-	// if(kind == AID_NAILS) return MG3_upgrade_nails;
 	if (kind == qk::AID_NAILS)
 	{
 		return G->MG3_upgrade_nails;
 	}
-	// if(kind == AID_ROCKETS) return MG3_upgrade_rockets;
 	if (kind == qk::AID_ROCKETS)
 	{
 		return G->MG3_upgrade_rockets;
 	}
-	// if(kind == AID_CELLS) return MG3_upgrade_cells;
 	if (kind == qk::AID_CELLS)
 	{
 		return G->MG3_upgrade_cells;
 	}
-	// return MG3_upgrade_health;
 	return G->MG3_upgrade_health;
 }
 
@@ -102,37 +96,27 @@ void MG3_SetUpgradeMask (float kind, float mask)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_SetUpgradeMask);
-	// if(kind == AID_SHELLS) MG3_upgrade_shells = mask;
 	if (kind == qk::AID_SHELLS)
 	{
 		G->MG3_upgrade_shells = mask;
-		// };
 		return;
 	}
-	// else if(kind == AID_NAILS) MG3_upgrade_nails = mask;
 	if (kind == qk::AID_NAILS)
 	{
 		G->MG3_upgrade_nails = mask;
-		// };
 		return;
 	}
-	// else if(kind == AID_ROCKETS) MG3_upgrade_rockets = mask;
 	if (kind == qk::AID_ROCKETS)
 	{
 		G->MG3_upgrade_rockets = mask;
-		// };
 		return;
 	}
-	// else if(kind == AID_CELLS) MG3_upgrade_cells = mask;
 	if (kind == qk::AID_CELLS)
 	{
 		G->MG3_upgrade_cells = mask;
-		// };
 		return;
 	}
-	// else MG3_upgrade_health = mask;
 	G->MG3_upgrade_health = mask;
-	// };
 }
 
 // vr_mg3_defs.qc:50
@@ -140,7 +124,6 @@ float MG3_BloodyBits ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BloodyBits);
-	// float() MG3_BloodyBits = { return MG3_bloody; };
 	return G->MG3_bloody;
 }
 
@@ -149,7 +132,6 @@ void MG3_SetBloodyBits (float bits)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_SetBloodyBits);
-	// void(float bits) MG3_SetBloodyBits = { MG3_bloody = bits; };
 	G->MG3_bloody = bits;
 }
 
@@ -158,15 +140,12 @@ void MG3_EncodeParms ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_EncodeParms);
-	// parm51 = MG3_upgrade_health; parm52 = MG3_upgrade_shells; parm53 = MG3_upgrade_nails;
 	G->parm51 = G->MG3_upgrade_health;
 	G->parm52 = G->MG3_upgrade_shells;
 	G->parm53 = G->MG3_upgrade_nails;
-	// parm54 = MG3_upgrade_rockets; parm55 = MG3_upgrade_cells; parm56 = MG3_bloody;
 	G->parm54 = G->MG3_upgrade_rockets;
 	G->parm55 = G->MG3_upgrade_cells;
 	G->parm56 = G->MG3_bloody;
-	// };
 }
 
 // vr_mg3_defs.qc:60
@@ -174,25 +153,19 @@ void MG3_DecodeParms ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_DecodeParms);
-	// MG3_upgrade_health = MG3_upgrade_health | parm51; MG3_upgrade_shells = MG3_upgrade_shells | parm52;
 	G->MG3_upgrade_health = (float)((int)G->MG3_upgrade_health | (int)G->parm51);
 	G->MG3_upgrade_shells = (float)((int)G->MG3_upgrade_shells | (int)G->parm52);
-	// MG3_upgrade_nails = MG3_upgrade_nails | parm53; MG3_upgrade_rockets = MG3_upgrade_rockets | parm54;
 	G->MG3_upgrade_nails = (float)((int)G->MG3_upgrade_nails | (int)G->parm53);
 	G->MG3_upgrade_rockets = (float)((int)G->MG3_upgrade_rockets | (int)G->parm54);
-	// MG3_upgrade_cells = MG3_upgrade_cells | parm55; MG3_bloody = MG3_bloody | parm56;
 	G->MG3_upgrade_cells = (float)((int)G->MG3_upgrade_cells | (int)G->parm55);
 	G->MG3_bloody = (float)((int)G->MG3_bloody | (int)G->parm56);
-	// };
 }
 
 // vr_mg3_defs.qc:76
 float MG3_BitCount (float mask)
 {
 	const FnFrame frame (fnum::MG3_BitCount);
-	// float n = 0;
 	float n = 0.0f;
-	// while(mask >= 1) { if(mask & 1) n++; mask = floor(mask / 2); }
 	while (frame.turn () && (mask >= 1.0f))
 	{
 		if ((float)((int)mask & (int)1.0f) != 0.0f)
@@ -201,7 +174,6 @@ float MG3_BitCount (float mask)
 		}
 		mask = qbi::floor (mask / 2.0f);
 	}
-	// return n;
 	return n;
 }
 
@@ -210,40 +182,31 @@ float MG3_Capacity (float kind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Capacity);
-	// if(deathmatch) {
 	if (G->deathmatch != 0.0f)
 	{
-		// if(kind == AID_NAILS || kind == AID_CELLS) return 200;
 		if ((kind == qk::AID_NAILS) || (kind == qk::AID_CELLS))
 		{
 			return 200.0f;
 		}
-		// return 100;
 		return 100.0f;
 	}
-	// float base = MG3_BASE_HEALTH;
 	float base = qk::MG3_BASE_HEALTH;
-	// if(kind == AID_SHELLS) base = MG3_BASE_SHELLS;
 	if (kind == qk::AID_SHELLS)
 	{
 		base = qk::MG3_BASE_SHELLS;
-		// else if(kind == AID_NAILS) base = MG3_BASE_NAILS;
 	}
 	else if (kind == qk::AID_NAILS)
 	{
 		base = qk::MG3_BASE_NAILS;
-		// else if(kind == AID_ROCKETS) base = MG3_BASE_ROCKETS;
 	}
 	else if (kind == qk::AID_ROCKETS)
 	{
 		base = qk::MG3_BASE_ROCKETS;
-		// else if(kind == AID_CELLS) base = MG3_BASE_CELLS;
 	}
 	else if (kind == qk::AID_CELLS)
 	{
 		base = qk::MG3_BASE_CELLS;
 	}
-	// return base + MG3_UPGRADE_AMOUNT * MG3_BitCount(MG3_UpgradeMask(kind));
 	return base + (qk::MG3_UPGRADE_AMOUNT * qc::MG3_BitCount (qc::MG3_UpgradeMask (kind)));
 }
 
@@ -252,29 +215,24 @@ float MG3_RuneCount ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RuneCount);
-	// float n = 0;
 	float n = 0.0f;
 	// if(serverflags & MG3_SF_RUNE1) n++;
 	if ((float)((int)G->serverflags & 1) != 0.0f)
 	{
 		n = n + 1.0f;
 	}
-	// if(serverflags & MG3_SF_RUNE2) n++;
 	if ((float)((int)G->serverflags & (int)qk::MG3_SF_RUNE2) != 0.0f)
 	{
 		n = n + 1.0f;
 	}
-	// if(serverflags & MG3_SF_RUNE3) n++;
 	if ((float)((int)G->serverflags & (int)qk::MG3_SF_RUNE3) != 0.0f)
 	{
 		n = n + 1.0f;
 	}
-	// if(serverflags & MG3_SF_RUNE4) n++;
 	if ((float)((int)G->serverflags & (int)qk::MG3_SF_RUNE4) != 0.0f)
 	{
 		n = n + 1.0f;
 	}
-	// return n;
 	return n;
 }
 
@@ -283,28 +241,22 @@ float MG3_RuneRemoved (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_RuneRemoved);
-	// if(!MG3_Campaign() || self.spawnflags < MG3_NOT_IF_0_RUNES) return FALSE;
 	if (!qc::MG3_Campaign () || self->spawnflags < qk::MG3_NOT_IF_0_RUNES)
 	{
 		return 0.0f;
 	}
-	// float bit = MG3_NOT_IF_0_RUNES, n = MG3_RuneCount();
 	float bit = qk::MG3_NOT_IF_0_RUNES;
 	float n = qc::MG3_RuneCount ();
-	// while(n > 0) { bit = bit * 2; n--; }
 	while (frame.turn () && (n > 0.0f))
 	{
 		bit = bit * 2.0f;
 		n = n + -1.0f;
 	}
-	// if(!(self.spawnflags & bit)) return FALSE;
 	if (!QI ((float)((int)self->spawnflags & (int)bit)))
 	{
 		return 0.0f;
 	}
-	// remove(self);
 	bi::remove (self);
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -313,7 +265,6 @@ float MG3_BloodyNightmare ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BloodyNightmare);
-	// float() MG3_BloodyNightmare = { return MG3_Campaign() && (serverflags & MG3_SF_BN_ACTIVE); };
 	return qc::MG3_Campaign () && (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE);
 }
 
@@ -322,17 +273,14 @@ float MG3_BloodyNightmareDamage (Ent targ, Ent attacker, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BloodyNightmareDamage);
-	// if(attacker.classname == "player" && targ.classname != "player") return damage * 0.8;
 	if (QCPP_SEQ (E (attacker)->classname, qstr::player) && QCPP_SNE (E (targ)->classname, qstr::player))
 	{
 		return damage * 0.800000012f;
 	}
-	// if(targ.classname == "player" && attacker.classname != "player") return damage * 1.2;
 	if (QCPP_SEQ (E (targ)->classname, qstr::player) && QCPP_SNE (E (attacker)->classname, qstr::player))
 	{
 		return damage * 1.20000005f;
 	}
-	// return damage;
 	return damage;
 }
 
@@ -341,41 +289,31 @@ float MG3_DamageFilter (Ent targ, Ent inflictor, Ent attacker, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_DamageFilter);
-	// if(MG3_BloodyNightmare()) damage = MG3_BloodyNightmareDamage(targ, attacker, damage);
 	if (qc::MG3_BloodyNightmare () != 0.0f)
 	{
 		damage = qc::MG3_BloodyNightmareDamage (targ, attacker, damage);
 	}
-	// if(targ.mg3_lavaman) {
 	if (E (targ)->mg3_lavaman != 0.0f)
 	{
-		// damage = MG3_LavaManDamage(targ, inflictor, attacker, damage);
 		damage = qc::MG3_LavaManDamage (targ, inflictor, attacker, damage);
-		// if(damage <= 0) return FALSE;
 		if (damage <= 0.0f)
 		{
 			return 0.0f;
 		}
-		// if(targ.mg3_shub_immune) return FALSE;
 	}
 	if (E (targ)->mg3_shub_immune != 0.0f)
 	{
 		return 0.0f;
 	}
-	// if(targ.mg3_chthon) {
 	if (E (targ)->mg3_chthon != 0.0f)
 	{
-		// damage = MG3_ChthonDamage(targ, inflictor, attacker, damage);
 		damage = qc::MG3_ChthonDamage (targ, inflictor, attacker, damage);
-		// if(damage <= 0) return FALSE;
 		if (damage <= 0.0f)
 		{
 			return 0.0f;
 		}
-		// mg3_damage = damage;
 	}
 	G->mg3_damage = damage;
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -384,12 +322,10 @@ float MG3_BNKeeps (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BNKeeps);
-	// if(wid == WID_FIST || wid == WID_AXE || wid == WID_SHOTGUN || wid == WID_MJOLNIR) return TRUE;
 	if ((wid == WID_FIST) || (wid == WID_AXE) || (wid == WID_SHOTGUN) || (wid == WID_MJOLNIR))
 	{
 		return 1.0f;
 	}
-	// return wid == WID_SUPER_SHOTGUN && ((MG3_bloody | parm56) & MG3_BLOODY_SSG);
 	return (wid == WID_SUPER_SHOTGUN) &&
 	       (float)((int)(float)((int)G->MG3_bloody | (int)G->parm56) & (int)qk::MG3_BLOODY_SSG);
 }
@@ -399,8 +335,6 @@ float MG3_BNHas (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BNHas);
-	// return parm8 == wid || parm10 == wid || parm11 == wid || parm12 == wid || parm13 == wid || parm14 == wid
-	// || parm15 == wid || parm16 == wid;
 	return (G->parm8 == wid) || (G->parm10 == wid) || (G->parm11 == wid) || (G->parm12 == wid) || (G->parm13 == wid) ||
 	       (G->parm14 == wid) || (G->parm15 == wid) || (G->parm16 == wid);
 }
@@ -410,12 +344,10 @@ void MG3_BNPutBack (float wid, float preferred)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BNPutBack);
-	// if(MG3_BNHas(wid)) return;
 	if (qc::MG3_BNHas (wid) != 0.0f)
 	{
 		return;
 	}
-	// if(preferred == 13 && parm13 == WID_FIST) { parm13 = wid; parm27 = 0; parm35 = 0; parm45 = 0; return; }
 	if ((preferred == 13.0f) && (G->parm13 == WID_FIST))
 	{
 		G->parm13 = wid;
@@ -424,7 +356,6 @@ void MG3_BNPutBack (float wid, float preferred)
 		G->parm45 = 0.0f;
 		return;
 	}
-	// if(preferred == 14 && parm14 == WID_FIST) { parm14 = wid; parm28 = 0; parm36 = 0; parm46 = 0; return; }
 	if ((preferred == 14.0f) && (G->parm14 == WID_FIST))
 	{
 		G->parm14 = wid;
@@ -433,7 +364,6 @@ void MG3_BNPutBack (float wid, float preferred)
 		G->parm46 = 0.0f;
 		return;
 	}
-	// if(parm11 == WID_FIST) { parm11 = wid; parm25 = 0; parm33 = 0; parm43 = 0; return; }
 	if (G->parm11 == WID_FIST)
 	{
 		G->parm11 = wid;
@@ -442,7 +372,6 @@ void MG3_BNPutBack (float wid, float preferred)
 		G->parm43 = 0.0f;
 		return;
 	}
-	// if(parm12 == WID_FIST) { parm12 = wid; parm26 = 0; parm34 = 0; parm44 = 0; return; }
 	if (G->parm12 == WID_FIST)
 	{
 		G->parm12 = wid;
@@ -451,7 +380,6 @@ void MG3_BNPutBack (float wid, float preferred)
 		G->parm44 = 0.0f;
 		return;
 	}
-	// if(parm13 == WID_FIST) { parm13 = wid; parm27 = 0; parm35 = 0; parm45 = 0; return; }
 	if (G->parm13 == WID_FIST)
 	{
 		G->parm13 = wid;
@@ -460,7 +388,6 @@ void MG3_BNPutBack (float wid, float preferred)
 		G->parm45 = 0.0f;
 		return;
 	}
-	// if(parm14 == WID_FIST) { parm14 = wid; parm28 = 0; parm36 = 0; parm46 = 0; return; }
 	if (G->parm14 == WID_FIST)
 	{
 		G->parm14 = wid;
@@ -469,7 +396,6 @@ void MG3_BNPutBack (float wid, float preferred)
 		G->parm46 = 0.0f;
 		return;
 	}
-	// if(parm15 == WID_FIST) { parm15 = wid; parm29 = 0; parm37 = 0; parm47 = 0; return; }
 	if (G->parm15 == WID_FIST)
 	{
 		G->parm15 = wid;
@@ -478,7 +404,6 @@ void MG3_BNPutBack (float wid, float preferred)
 		G->parm47 = 0.0f;
 		return;
 	}
-	// if(parm16 == WID_FIST) { parm16 = wid; parm30 = 0; parm38 = 0; parm48 = 0; return; }
 	if (G->parm16 == WID_FIST)
 	{
 		G->parm16 = wid;
@@ -487,7 +412,6 @@ void MG3_BNPutBack (float wid, float preferred)
 		G->parm48 = 0.0f;
 		return;
 	}
-	// if(parm8 == WID_FIST) { parm8 = wid; parm23 = 0; parm31 = 0; parm41 = 0; return; }
 	if (G->parm8 == WID_FIST)
 	{
 		G->parm8 = wid;
@@ -496,7 +420,6 @@ void MG3_BNPutBack (float wid, float preferred)
 		G->parm41 = 0.0f;
 		return;
 	}
-	// if(parm10 == WID_FIST) { parm10 = wid; parm24 = 0; parm32 = 0; parm42 = 0; }
 	if (G->parm10 == WID_FIST)
 	{
 		G->parm10 = wid;
@@ -504,7 +427,6 @@ void MG3_BNPutBack (float wid, float preferred)
 		G->parm32 = 0.0f;
 		G->parm42 = 0.0f;
 	}
-	// };
 }
 
 // vr_mg3_defs.qc:201
@@ -512,17 +434,14 @@ void MG3_BloodyNightmareStrip ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BloodyNightmareStrip);
-	// if(!MG3_Campaign() || !(serverflags & MG3_SF_BN_ACTIVE)) return;
 	if (!qc::MG3_Campaign () || !(float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE))
 	{
 		return;
 	}
-	// if(skill != 3) { // the skill was changed: no longer Bloody Nightmare
+	// the skill was changed: no longer Bloody Nightmare
 	if (G->skill != 3.0f)
 	{
-		// serverflags = serverflags - (serverflags & MG3_SF_BN_ACTIVE);
 		G->serverflags = G->serverflags - (float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE);
-		// return;
 		return;
 	}
 	// if(!MG3_BNKeeps(parm8)) { parm8 = WID_FIST; parm23 = 0; parm31 = 0; parm41 = 0; }
@@ -589,40 +508,32 @@ void MG3_BloodyNightmareStrip ()
 		G->parm38 = 0.0f;
 		G->parm48 = 0.0f;
 	}
-	// MG3_BNPutBack(WID_AXE, 13);
 	qc::MG3_BNPutBack (WID_AXE, 13.0f);
-	// MG3_BNPutBack(WID_SHOTGUN, 14);
 	qc::MG3_BNPutBack (WID_SHOTGUN, 14.0f);
 	// float items = IT_SHOTGUN | IT_AXE;
 	float items = 4097.0f;
-	// if((MG3_bloody | parm56) & MG3_BLOODY_SSG) { MG3_BNPutBack(WID_SUPER_SHOTGUN, 0); items = items | IT_SUPER_SHOTGUN; }
 	if ((float)((int)(float)((int)G->MG3_bloody | (int)G->parm56) & (int)qk::MG3_BLOODY_SSG) != 0.0f)
 	{
 		qc::MG3_BNPutBack (WID_SUPER_SHOTGUN, 0.0f);
 		items = (float)((int)items | (int)qk::IT_SUPER_SHOTGUN);
 	}
-	// if(parm3 <= 0) {} // (no armour left: none worn)
+	// (no armour left: none worn)
 	if (G->parm3 <= 0.0f)
 	{
-		// else if(parm1 & IT_ARMOR3) items = items | IT_ARMOR3;
 	}
 	else if ((float)((int)G->parm1 & (int)qk::IT_ARMOR3) != 0.0f)
 	{
 		items = (float)((int)items | (int)qk::IT_ARMOR3);
-		// else if(parm1 & IT_ARMOR2) items = items | IT_ARMOR2;
 	}
 	else if ((float)((int)G->parm1 & (int)qk::IT_ARMOR2) != 0.0f)
 	{
 		items = (float)((int)items | (int)qk::IT_ARMOR2);
-		// else if(parm1 & IT_ARMOR1) items = items | IT_ARMOR1;
 	}
 	else if ((float)((int)G->parm1 & (int)qk::IT_ARMOR1) != 0.0f)
 	{
 		items = (float)((int)items | (int)qk::IT_ARMOR1);
 	}
-	// parm1 = items;
 	G->parm1 = items;
-	// };
 }
 
 // vr_mg3_defs.qc:226
@@ -630,13 +541,11 @@ void MG3_BloodyNightmareLevel ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_BloodyNightmareLevel);
-	// if(MG3_Campaign() && mapname == "boss2" && skill == 3) serverflags = serverflags | MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED;
 	if (qc::MG3_Campaign () && QCPP_SEQ (G->mapname, qstr::boss2) && (G->skill == 3.0f))
 	{
 		G->serverflags = (float)((int)(float)((int)G->serverflags | (int)qk::MG3_SF_BN_ACTIVE) |
 		                         (int)qk::MG3_SF_BN_DISCOVERED);
 	}
-	// };
 }
 
 // vr_mg3_defs.qc:232
@@ -644,32 +553,25 @@ void MG3_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Frame);
-	// if(!cvar_hget(cvarh_vr_mg3_bn_start)) return;
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_mg3_bn_start)))
 	{
 		return;
 	}
-	// if(time < 1 || !VR_Player()) return; // (once the player is in: he is told)
+	// (once the player is in: he is told)
 	if (G->time < 1.0f || QCPP_ENOT (bi::find (G->world, fld::classname, qstr::player).ofs ()))
 	{
 		return;
 	}
-	// cvar_set("vr_mg3_bn_start", "0");
 	bi::cvar_set (qstr::vr_mg3_bn_start, qstr::n0);
-	// if(!MG3_Campaign()) return;
 	if (!QI (qc::MG3_Campaign ()))
 	{
 		return;
 	}
-	// serverflags = serverflags | MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED;
 	G->serverflags = (float)((int)(float)((int)G->serverflags | (int)qk::MG3_SF_BN_ACTIVE) | (int)qk::MG3_SF_BN_DISCOVERED);
-	// cvar_set("skill", "3");
 	bi::cvar_set (qstr::skill, qstr::n3);
-	// skill = 3;
 	G->skill = 3.0f;
-	// MG_PrintAll("$mg3_selected_bloody_nightmare"); // (centre printed: a broadcast this early may come before the client)
+	// (centre printed: a broadcast this early may come before the client)
 	qc::MG_PrintAll (qstr::mg3_selected_bloody_nightmare);
-	// };
 }
 } // namespace qc
 

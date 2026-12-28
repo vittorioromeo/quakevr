@@ -147,35 +147,25 @@ void dog_bite ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dog_bite);
 	[[maybe_unused]] glm::vec3 delta;
-	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{
-		// return;
 		return;
 	}
-	// ai_charge(10);
 	qc::ai_charge (game::self (), 10.0f);
-	// if(!CanDamage(self.enemy, self))
 	if (!QI (qc::CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->self)))
 	{
-		// return;
 		return;
 	}
-	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
-	// if(!VR_MeleeBlow_Near(100, FALSE, FALSE))
 	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 0.0f)))
 	{
-		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
+		// QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
 		return;
 	}
-	// ldmg = (random() + random() + random()) * 8;
 	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
 	float ldmg = (QF (t0) + qbi::random ()) * 8.0f;
-	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
-	// };
 }
 
 // orig_mon_dog.qc:62
@@ -183,61 +173,44 @@ void Dog_JumpTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Dog_JumpTouch);
-	// if(self.health <= 0)
 	if (E (G->self)->health <= 0.0f)
 	{
-		// return;
 		return;
 	}
-	// if(other.takedamage)
 	if (E (G->other)->takedamage != 0.0f)
 	{
-		// if(vlen(self.velocity) > 300)
 		if (qbi::vlen (E (G->self)->velocity) > 300.0f)
 		{
-			// ldmg = 10 + 10*random();
 			float ldmg = 10.0f + (10.0f * qbi::random ());
-			// VR_MeleeBlow_Leap(); // QVR: (printed: vr_enemy_melee_arc_debug)
+			// QVR: (printed: vr_enemy_melee_arc_debug)
 			qc::VR_MeleeBlow_Leap (game::self ());
-			// T_Damage(other, self, self, ldmg);
 			qc::T_Damage (G->other, G->self, G->self, ldmg);
-			// if(VR_Leap_BlowEnded())
 			if (qc::VR_Leap_BlowEnded (game::self ()) != 0.0f)
 			{
-				// return; // a parry owns the recovery think, its death its dying (VR_Leap_BlowEnded)
+				// a parry owns the recovery think, its death its dying (VR_Leap_BlowEnded)
 				return;
 			}
-			// if(MG3_DemoDog_LeapHit())
 			if (qc::MG3_DemoDog_LeapHit () != 0.0f)
 			{
-				// return; // QVR: MG3's demo dog dies on whom it lands (vr_mg3_demodog.qc)
+				// QVR: MG3's demo dog dies on whom it lands (vr_mg3_demodog.qc)
 				return;
 			}
-			// if(!checkbottom(self))
 		}
 	}
 	if (!QI (bi::checkbottom (G->self)))
 	{
-		// if(self.flags & FL_ONGROUND)
 		if ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f)
 		{
-			// self.touch = SUB_Null;
 			game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
-			// self.think = dog_leap1;
 			game::self ().set (&qfields::think, game::Fn (fnum::dog_leap1));
-			// self.nextthink = time + 0.1;
 			game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
 		}
-		// return;    // not on ground yet
+		// not on ground yet
 		return;
 	}
-	// self.touch = SUB_Null;
 	game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
-	// self.think = dog_run1;
 	game::self ().set (&qfields::think, game::Fn (fnum::dog_run1));
-	// self.nextthink = time + 0.1;
 	game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // orig_mon_dog.qc:119
@@ -245,13 +218,10 @@ static void dog_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() dog_walk1    =[    $walk1 ,    dog_walk2    ] {
-	// if(random() < 0.2)
 	if (qbi::random () < 0.200000003f)
 	{
-		// sound(self, CHAN_VOICE, "dog/idle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::dog_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// ai_walk(8);};
 	qc::ai_walk (8.0f);
 }
 
@@ -260,13 +230,10 @@ static void dog_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void() dog_run1        =[    $run1  ,    dog_run2    ] {
-	// if(random() < 0.2)
 	if (qbi::random () < 0.200000003f)
 	{
-		// sound(self, CHAN_VOICE, "dog/idle.wav", 1, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::dog_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// ai_run(16);};
 	qc::ai_run (16.0f);
 }
 
@@ -275,23 +242,15 @@ static void dog_leap2_act (Ent self)
 {
 	QCPP_VM ();
 	// void() dog_leap2    =[    $leap2,        dog_leap3    ]
-	// ai_face();
 	qc::ai_face (self);
-	// self.touch = Dog_JumpTouch;
 	self.set (&qfields::touch, game::Fn (fnum::Dog_JumpTouch));
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// self.origin_z = self.origin_z + 1;
 	QSETF (self, fld::origin_z, 355576, self->origin.z + 1.0f);
-	// self.velocity = v_forward * 300 + '0 0 200';
 	self.set (&qfields::velocity, (G->v_forward * 300.0f) + glm::vec3 (0.0f, 0.0f, 200.0f));
-	// if(self.flags & FL_ONGROUND)
 	if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 	{
-		// self.flags = self.flags - FL_ONGROUND;
 		self.set (&qfields::flags, self->flags - qk::FL_ONGROUND);
 	}
-	// };
 }
 
 // orig_mon_dog.qc:204
@@ -299,19 +258,13 @@ void dog_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dog_pain);
-	// sound(self, CHAN_VOICE, "dog/dpain1.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::dog_dpain1_wav, 1.0f, qk::ATTN_NORM);
-	// if(random() > 0.5)
 	if (qbi::random () > 0.5f)
 	{
-		// dog_pain1();
 		game::playFrame (game::Fn (fnum::dog_pain1));
-		// };
 		return;
 	}
-	// dog_painb1();
 	game::playFrame (game::Fn (fnum::dog_painb1));
-	// };
 }
 
 // orig_mon_dog.qc:235
@@ -319,45 +272,29 @@ void dog_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dog_die);
-	// if(self.vr_mg3_mon)
 	if (self->vr_mg3_mon != 0.0f)
 	{
-		// MG3_DemoDog_Die(); // QVR: MG3's demo dog: its bomb pack spills, it bursts (vr_mg3_demodog.qc)
+		// QVR: MG3's demo dog: its bomb pack spills, it bursts (vr_mg3_demodog.qc)
 		qc::MG3_DemoDog_Die (self);
-		// return;
 		return;
 	}
-	// if(self.health < -35)
 	if (self->health < -35.0f)
 	{
-		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-		// ThrowGib("progs/gib3.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
-		// ThrowGib("progs/gib3.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
-		// ThrowGib("progs/gib3.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
-		// ThrowHead ("progs/h_dog.mdl", self.health);
 		qc::ThrowHead (self, qstr::progs_h_dog_mdl, self->health);
-		// return;
 		return;
 	}
-	// sound(self, CHAN_VOICE, "dog/ddeath.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::dog_ddeath_wav, 1.0f, qk::ATTN_NORM);
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// if(random() > 0.5)
 	if (qbi::random () > 0.5f)
 	{
-		// dog_die1();
 		game::playFrame (game::Fn (fnum::dog_die1));
-		// };
 		return;
 	}
-	// dog_dieb1();
 	game::playFrame (game::Fn (fnum::dog_dieb1));
-	// };
 }
 
 // orig_mon_dog.qc:272
@@ -365,15 +302,12 @@ float CheckDogMelee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckDogMelee);
-	// if(enemy_range == RANGE_MELEE && !VR_NAV_MeleeOff()) // QVR: not at a foe on another level it can walk to
+	// QVR: not at a foe on another level it can walk to
 	if (G->enemy_range == qk::RANGE_MELEE && !qc::VR_NAV_MeleeOff (self))
 	{
-		// self.attack_state = AS_MELEE;
 		self.set (&qfields::attack_state, qk::AS_MELEE);
-		// return TRUE;
 		return 1.0f;
 	}
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -382,52 +316,35 @@ float CheckDogJump (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckDogJump);
-	// if(self.origin_z + self.mins_z > self.enemy.origin_z + self.enemy.mins_z
-	// + 0.75 * self.enemy.size_z)
 	if ((self->origin.z + self->mins.z) >
 	    ((E (self->enemy)->origin.z + E (self->enemy)->mins.z) + (0.75f * E (self->enemy)->size.z)))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(self.origin_z + self.maxs_z < self.enemy.origin_z + self.enemy.mins_z
-	// + 0.25 * self.enemy.size_z)
 	if ((self->origin.z + self->maxs.z) <
 	    ((E (self->enemy)->origin.z + E (self->enemy)->mins.z) + (0.25f * E (self->enemy)->size.z)))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// dist = self.enemy.origin - self.origin;
 	glm::vec3 dist = E (self->enemy)->origin - self->origin;
-	// dist_z = 0;
 	dist.z = 0.0f;
-	// d = vlen(dist);
 	float d = qbi::vlen (dist);
-	// if(d < 80)
 	if (d < 80.0f)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(d > 150)
 	if (d > 150.0f)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(cvar_hget(cvarh_vr_nav))
 	if (qbi::cvar_hget (G->cvarh_vr_nav) != 0.0f)
 	{
-		// tracebox(self.origin, self.mins, self.maxs, self.enemy.origin, TRUE, self); // (nomonsters)
+		// (nomonsters)
 		bi::tracebox (self->origin, self->mins, self->maxs, E (self->enemy)->origin, 1.0f, self);
-		// if(trace_fraction < 1 || trace_startsolid)
 		if ((G->trace_fraction < 1.0f) || G->trace_startsolid)
 		{
-			// return FALSE;
 			return 0.0f;
 		}
-		// return TRUE;
 	}
 	return 1.0f;
 }
@@ -437,23 +354,16 @@ float DogCheckAttack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DogCheckAttack);
-	// if(CheckDogMelee ())
 	if (qc::CheckDogMelee (self) != 0.0f)
 	{
-		// self.attack_state = AS_MELEE;
 		self.set (&qfields::attack_state, qk::AS_MELEE);
-		// return TRUE;
 		return 1.0f;
 	}
-	// if(CheckDogJump ())
 	if (qc::CheckDogJump (self) != 0.0f)
 	{
-		// self.attack_state = AS_MISSILE;
 		self.set (&qfields::attack_state, qk::AS_MISSILE);
-		// return TRUE;
 		return 1.0f;
 	}
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -465,78 +375,47 @@ void monster_dog (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_dog);
-	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model("progs/h_dog.mdl");
 	bi::precache_model (qstr::progs_h_dog_mdl);
-	// precache_model("progs/dog.mdl");
 	bi::precache_model (qstr::progs_dog_mdl);
-	// precache_sound("dog/dattack1.wav");
 	bi::precache_sound (qstr::dog_dattack1_wav);
-	// precache_sound("dog/ddeath.wav");
 	bi::precache_sound (qstr::dog_ddeath_wav);
-	// precache_sound("dog/dpain1.wav");
 	bi::precache_sound (qstr::dog_dpain1_wav);
-	// precache_sound("dog/dsight.wav");
 	bi::precache_sound (qstr::dog_dsight_wav);
-	// precache_sound("dog/idle.wav");
 	bi::precache_sound (qstr::dog_idle_wav);
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	if ((!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self->cnt)
 	{
-		// self.cnt = -1;
 		self.set (&qfields::cnt, -1.0f);
 	}
-	// self.health = 25;
 	self.set (&qfields::health, 25.0f);
-	// self.th_stand = dog_stand1;
 	self.set (&qfields::th_stand, game::Fn (fnum::dog_stand1));
-	// self.th_walk = dog_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::dog_walk1));
-	// self.th_run = dog_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::dog_run1));
-	// self.th_pain = dog_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::dog_pain));
-	// self.th_die = dog_die;
 	self.set (&qfields::th_die, game::Fn (fnum::dog_die));
-	// self.th_melee = dog_atta1;
 	self.set (&qfields::th_melee, game::Fn (fnum::dog_atta1));
-	// self.th_missile = dog_leap1;
 	self.set (&qfields::th_missile, game::Fn (fnum::dog_leap1));
-	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
-		// self.use = dog_start;
 		self.set (&qfields::use, game::Fn (fnum::dog_start));
-		// return;
 		return;
 	}
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/dog.mdl");
 	bi::setmodel (self, qstr::progs_dog_mdl);
-	// setsize(self, '-12 -12 -24', '12 12 16');
 	bi::setsize (self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 16.0f));
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_dog, $painb9, dog_painb9); // VR: knocked down (vr_knockdown.qc): rolled over: painb9 on rises
 	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_dog, 40.0f, game::Fn (fnum::dog_painb9));
-	// walkmonster_start();
 	qc::walkmonster_start (self);
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

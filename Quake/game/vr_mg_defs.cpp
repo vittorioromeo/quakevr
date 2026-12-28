@@ -41,7 +41,6 @@ float Dopa_Campaign ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::Dopa_Campaign);
-	// float() Dopa_Campaign = { return cvar_hget(cvarh_vr_campaign) == VR_CAMPAIGN_DOPA; };
 	return qbi::cvar_hget (G->cvarh_vr_campaign) == qk::VR_CAMPAIGN_DOPA;
 }
 
@@ -50,7 +49,7 @@ float MG_WorldCampaign ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_WorldCampaign);
-	// float() MG_WorldCampaign = { return VR_Ruleset() == VR_RULES_MG; }; // (MG's campaigns: their ruleset, vr_rules.cpp)
+	// (MG's campaigns: their ruleset, vr_rules.cpp)
 	return qc::VR_Ruleset () == qk::VR_RULES_MG;
 }
 
@@ -58,7 +57,6 @@ float MG_WorldCampaign ()
 float MG_ExplicitMoveDir (Ent self)
 {
 	const FnFrame frame (fnum::MG_ExplicitMoveDir);
-	// float() MG_ExplicitMoveDir = { return MG_WorldCampaign() && self.movedir != '0 0 0'; };
 	return qc::MG_WorldCampaign () && qvne (self->movedir, glm::vec3 (0.0f, 0.0f, 0.0f));
 }
 
@@ -67,7 +65,6 @@ float MG_WorldGuard (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_WorldGuard);
-	// float() MG_WorldGuard = { if(MG_WorldCampaign()) return TRUE; remove(self); return FALSE; };
 	if (qc::MG_WorldCampaign () != 0.0f)
 	{
 		return 1.0f;
@@ -81,7 +78,6 @@ void MG_RegisterFrameTickEntity (Ent ent)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_RegisterFrameTickEntity);
-	// void(entity ent) MG_RegisterFrameTickEntity = { ent.MG_registered = TRUE; };
 	ent.set (&qfields::MG_registered, 1.0f);
 }
 
@@ -89,7 +85,6 @@ void MG_RegisterFrameTickEntity (Ent ent)
 void MG_RemoveFrameTickEntity (Ent ent)
 {
 	const FnFrame frame (fnum::MG_RemoveFrameTickEntity);
-	// void(entity ent) MG_RemoveFrameTickEntity = { ent.MG_registered = FALSE; };
 	ent.set (&qfields::MG_registered, 0.0f);
 }
 
@@ -98,17 +93,13 @@ void MG_WorldFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_WorldFrame);
-	// if(!MG_WorldCampaign()) return;
 	float t0 = qc::MG_WorldCampaign ();
 	if (!QI (t0))
 	{
 		return;
 	}
-	// entity oself = self;
 	int oself = G->self.ofs ();
-	// entity ent = nextent(world);
 	int ent = bi::nextent (G->world).ofs ();
-	// if(ent && !ent.MG_registered) ent = findflags(ent, MG_registered, 1);
 	if (ent)
 	{
 		t0 = !E (ent)->MG_registered;
@@ -117,21 +108,16 @@ void MG_WorldFrame ()
 	{
 		ent = bi::findflags (Ent (ent), fld::MG_registered, 1.0f).ofs ();
 	}
-	// while(ent) {
 	while (frame.turn () && ent)
 	{
-		// self = ent;
 		G->self = Ent (ent);
-		// ent = nextent(ent);
 		ent = bi::nextent (Ent (ent)).ofs ();
-		// if(self.MG_registered && self.MG_tick) self.MG_tick(frametime);
 		t0 = E (G->self)->MG_registered && E (G->self)->MG_tick.bits ();
 		if (QI (t0))
 		{
 			t0 = E (G->self)->MG_tick.bits ();
 			QCALLD (QI (t0), G->frametime);
 		}
-		// if(ent && !ent.MG_registered) ent = findflags(ent, MG_registered, 1);
 		if (ent)
 		{
 			t0 = !E (ent)->MG_registered;
@@ -140,17 +126,13 @@ void MG_WorldFrame ()
 			continue;
 		ent = bi::findflags (Ent (ent), fld::MG_registered, 1.0f).ofs ();
 	}
-	// }
-	// self = oself;
 	G->self = Ent (oself);
-	// };
 }
 
 // vr_mg_defs.qc:54
 float MG_mod (float value, float modulus)
 {
 	const FnFrame frame (fnum::MG_mod);
-	// float(float value, float modulus) MG_mod = { return value - floor(value / modulus) * modulus; };
 	return value - (qbi::floor (value / modulus) * modulus);
 }
 
@@ -158,7 +140,6 @@ float MG_mod (float value, float modulus)
 float MG_sin (float degrees)
 {
 	const FnFrame frame (fnum::MG_sin);
-	// float(float degrees) MG_sin = { return sin(degrees * 0.01745329252); };
 	return qbi::sin (degrees * 0.0174532924f);
 }
 
@@ -166,7 +147,6 @@ float MG_sin (float degrees)
 float MG_cos (float degrees)
 {
 	const FnFrame frame (fnum::MG_cos);
-	// float(float degrees) MG_cos = { return cos(degrees * 0.01745329252); };
 	return qbi::cos (degrees * 0.0174532924f);
 }
 } // namespace qc

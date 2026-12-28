@@ -36,71 +36,46 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Crush_Ragdoll);
 	float ternary;
-	// vr_crush_calls++;
 	G->vr_crush_calls = G->vr_crush_calls + 1.0f;
-	// if(m.vr_gib || !(m.flags & FL_MONSTER) || !isragdoll(m))
 	if ((E (m)->vr_gib || !(float)((int)E (m)->flags & (int)qk::FL_MONSTER)) || !bi::isragdoll (m))
 	{
-		// return;
 		return;
 	}
-	// vector vel = xDir * VR_CRUSH_SPEED;
 	glm::vec3 vel = xDir * qk::VR_CRUSH_SPEED;
-	// float live = m.health > 0;
 	float live = E (m)->health > 0.0f;
-	// if(xJoint < 0)
 	if (xJoint < 0.0f)
 	{
-		// if(live)
 		if (live != 0.0f)
 		{
-			// dprint(sprintf("crush: %s crushed whole by %s (alive): gibbed\n", m.classname, mover.classname));
 			bi::dprint (
 			    bi::sprintf (qstr::crush_s_crushed_whole_by_s, E (m)->classname.bits (), E (mover)->classname.bits ()));
-			// vr_crush_gibs++;
 			G->vr_crush_gibs = G->vr_crush_gibs + 1.0f;
-			// T_Damage(m, mover, mover, max(0, m.health) + VR_CRUSH_GIB_DAMAGE);
 			qc::T_Damage (m, mover, mover, qbi::max_ (0.0f, E (m)->health) + qk::VR_CRUSH_GIB_DAMAGE);
-			// return;
 			return;
 		}
-		// if(!cvar_hget(cvarh_vr_corpse_gib) || VR_Corpse_NoGib(1) || !VR_Corpse_Parts(m))
 		if ((!qbi::cvar_hget (G->cvarh_vr_corpse_gib) || qc::VR_Corpse_NoGib (1.0f)) || !qc::VR_Corpse_Parts (m))
 		{
-			// dprint(sprintf("crush: %s crushed whole by %s, but corpses don't gib here\n", m.classname, mover.classname));
 			bi::dprint (
 			    bi::sprintf (qstr::crush_s_crushed_whole_by_s_2, E (m)->classname.bits (), E (mover)->classname.bits ()));
-			// return;
 			return;
 		}
-		// dprint(sprintf("crush: %s crushed whole by %s: gibbed\n", m.classname, mover.classname));
 		bi::dprint (
 		    bi::sprintf (qstr::crush_s_crushed_whole_by_s_3, E (m)->classname.bits (), E (mover)->classname.bits ()));
-		// vr_crush_gibs++;
 		G->vr_crush_gibs = G->vr_crush_gibs + 1.0f;
-		// VR_Corpse_Gib(m, mover, mover, VR_CRUSH_GIB_DAMAGE);
 		qc::VR_Corpse_Gib (m, mover, mover, qk::VR_CRUSH_GIB_DAMAGE);
-		// return;
 		return;
 	}
-	// if(xJoint == ragdolllimbs(m, 3))
 	if (xJoint == bi::ragdolllimbs (m, 3.0f))
 	{
-		// if(!VR_Decap_Allowed(m))
 		if (!QI (qc::VR_Decap_Allowed (m)))
 		{
-			// return;
 			return;
 		}
-		// if(live)
 		if (live != 0.0f)
 		{
-			// if(VR_Decap_Arm(m, mover, xAt, vel, QVR_DECAP_CRUSH))
 			if (qc::VR_Decap_Arm (m, mover, xAt, vel, qk::QVR_DECAP_CRUSH) != 0.0f)
 			{
-				// T_Damage(m, mover, mover, m.health + 20);
 				qc::T_Damage (m, mover, mover, E (m)->health + 20.0f);
-				// vr_crush_heads = vr_crush_heads + (m.vr_headless ? 1 : 0);
 				if (E (m)->vr_headless != 0.0f)
 				{
 					ternary = 1.0f;
@@ -111,49 +86,34 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 				}
 				G->vr_crush_heads = G->vr_crush_heads + ternary;
 			}
-			// return;
 			return;
 		}
-		// if(VR_Decap_Cut(m, mover, vel, QVR_DECAP_CRUSH))
 		if (qc::VR_Decap_Cut (m, mover, vel, qk::QVR_DECAP_CRUSH) != 0.0f)
 		{
-			// vr_crush_heads++;
 			G->vr_crush_heads = G->vr_crush_heads + 1.0f;
 		}
-		// return;
 		return;
 	}
-	// if(!VR_Limb_Allowed(m))
 	if (!QI (qc::VR_Limb_Allowed (m)))
 	{
-		// return;
 		return;
 	}
-	// float before = ragdolllimbs(m, 2);
 	float before = bi::ragdolllimbs (m, 2.0f);
-	// if(live)
 	if (live != 0.0f)
 	{
-		// if(VR_Limb_Arm(m, mover, xAt, vel, QVR_DECAP_CRUSH, xJoint))
 		if (qc::VR_Limb_Arm (m, mover, xAt, vel, qk::QVR_DECAP_CRUSH, xJoint) != 0.0f)
 		{
-			// T_Damage(m, mover, mover, m.health + 20);
 			qc::T_Damage (m, mover, mover, E (m)->health + 20.0f);
 		}
-		// else
-		// VR_Limb_Cut(m, mover, vel, QVR_DECAP_CRUSH, xJoint, FALSE);
 	}
 	else
 	{
 		qc::VR_Limb_Cut (m, mover, vel, qk::QVR_DECAP_CRUSH, xJoint, 0.0f);
-		// if(ragdolllimbs(m, 2) != before)
 	}
 	if (bi::ragdolllimbs (m, 2.0f) != before)
 	{
-		// vr_crush_cuts++;
 		G->vr_crush_cuts = G->vr_crush_cuts + 1.0f;
 	}
-	// };
 }
 } // namespace qc
 

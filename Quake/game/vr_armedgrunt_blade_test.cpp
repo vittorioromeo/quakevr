@@ -71,62 +71,50 @@ Str VR_AGBL_Name (float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBL_Name);
-	// if(c == 0) { return "sword on its blade's middle, 3 m/s, unaware"; }
 	if (c == 0.0f)
 	{
 		return qstr::sword_on_its_blade_s_middle;
 	}
-	// if(c == 1) { return "sword on its blade's middle, 5 m/s, caught out"; }
 	if (c == 1.0f)
 	{
 		return qstr::sword_on_its_blade_s_middle_2;
 	}
-	// if(c == 2) { return "sword on its blade's tip, 3 m/s, unaware"; }
 	if (c == 2.0f)
 	{
 		return qstr::sword_on_its_blade_s_tip;
 	}
-	// if(c == 3) { return "sword on its blade's tip, 5 m/s, caught out"; }
 	if (c == 3.0f)
 	{
 		return qstr::sword_on_its_blade_s_tip_2;
 	}
-	// if(c == 4) { return "sword on its blade's middle, 8 m/s, caught out"; }
 	if (c == 4.0f)
 	{
 		return qstr::sword_on_its_blade_s_middle_3;
 	}
-	// if(c == 5) { return "fist on its blade's middle, 5 m/s, caught out"; }
 	if (c == 5.0f)
 	{
 		return qstr::fist_on_its_blade_s_middle;
 	}
-	// if(c == 6) { return "sword on its sword hand, 5 m/s, caught out"; }
 	if (c == 6.0f)
 	{
 		return qstr::sword_on_its_sword_hand_5;
 	}
-	// if(c == 7) { return "sword on its blade's middle, 5 m/s, into its raised parry, beat 1"; }
 	if (c == 7.0f)
 	{
 		return qstr::sword_on_its_blade_s_middle_4;
 	}
-	// if(c == 8) { return "the melee's cut through its blade into its chest, 5 m/s, caught out"; }
 	if (c == 8.0f)
 	{
 		return qstr::the_melee_s_cut_through_its;
 	}
-	// if(c == 9) { return "the melee's cut across its legs, 5 m/s, caught out"; }
 	if (c == 9.0f)
 	{
 		return qstr::the_melee_s_cut_across_its;
 	}
-	// if(c == 10) { return "sword on a shotgun grunt's barrel, 5 m/s, caught out"; }
 	if (c == 10.0f)
 	{
 		return qstr::sword_on_a_shotgun_grunt_s;
 	}
-	// return "sword on its blade's middle, 4 m/s, aware and facing you";
 	return qstr::sword_on_its_blade_s_middle_5;
 }
 
@@ -135,27 +123,17 @@ void VR_AGBL_End ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBL_End);
-	// entity p = vr_agt_player;
 	int p = G->vr_agt_player.ofs ();
-	// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", vr_agbl_keep_beat)); // (a tunable: set by `tune`)
+	// (a tunable: set by `tune`)
 	bi::localcmd (bi::sprintf (qstr::tune_vr_agrunt_strike_beat_g, G->vr_agbl_keep_beat));
-	// cvar_set("vr_agrunt_parry", ftos(vr_agbl_keep_parry));
 	bi::cvar_set (qstr::vr_agrunt_parry, Str (QI (bi::ftos (G->vr_agbl_keep_parry).bits ())));
-	// cvar_set("vr_agarmor_rule", ftos(vr_agbl_keep_armor));
 	bi::cvar_set (qstr::vr_agarmor_rule, Str (QI (bi::ftos (G->vr_agbl_keep_armor).bits ())));
-	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear ();
-	// p.flags = p.flags - (p.flags & FL_NOTARGET);
 	Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
-	// p.vrbits0 = p.vrbits0 - (p.vrbits0 & QVR_VRBITS0_MAINHAND_GRABBING);
 	Ent (p).set (&qfields::vrbits0, E (p)->vrbits0 - (float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_MAINHAND_GRABBING));
-	// p.weapon = WID_FIST;
 	Ent (p).set (&qfields::weapon, WID_FIST);
-	// vr_agbl_case = 0;
 	G->vr_agbl_case = 0.0f;
-	// cvar_set("vr_agrunt_test", "0");
 	bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
-	// };
 }
 
 // vr_armedgrunt_blade_test.qc:62
@@ -163,103 +141,72 @@ void VR_AGBL_Strike (Ent g_, float c)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBL_Strike);
-	// entity p = vr_agt_player;
 	int p = G->vr_agt_player.ofs ();
-	// entity w = g.vr_ag_prop;
 	int w = E (g_)->vr_ag_prop.ofs ();
-	// VR_AG_WeaponLine(w);
 	qc::VR_AG_WeaponLine (Ent (w));
-	// vector wa = vr_ag_wa;
 	glm::vec3 wa = G->vr_ag_wa;
-	// vector wb = vr_ag_wb;
 	glm::vec3 wb = G->vr_ag_wb;
-	// vector along = normalize(wb - wa);
 	glm::vec3 along = qbi::normalize (wb - wa);
-	// vector side = normalize(VR_Cross(along, '0 0 1'));
 	glm::vec3 side = qbi::normalize (qc::VR_Cross (along, glm::vec3 (0.0f, 0.0f, 1.0f)));
-	// vector up = normalize(VR_Cross(side, along));
 	glm::vec3 up = qbi::normalize (qc::VR_Cross (side, along));
-	// float sp = 5;
 	float sp = 5.0f;
-	// if(c == 0 || c == 2) { sp = 3; }
 	if ((c == 0.0f) || (c == 2.0f))
 	{
 		sp = 3.0f;
 	}
-	// if(c == 4) { sp = 8; }
 	if (c == 4.0f)
 	{
 		sp = 8.0f;
 	}
-	// if(c == 11) { sp = 4; }
 	if (c == 11.0f)
 	{
 		sp = 4.0f;
 	}
-	// float step = sp * VRMetersToUnits() / 72; // (the blow's way in a frame)
+	// (the blow's way in a frame)
 	float step = (sp * qc::VRMetersToUnits ()) / 72.0f;
-	// float state = 1;
 	float state = 1.0f;
-	// if(c == 0 || c == 2) { state = 0; }
 	if ((c == 0.0f) || (c == 2.0f))
 	{
 		state = 0.0f;
 	}
-	// if(c == 7) { state = 2; }
 	if (c == 7.0f)
 	{
 		state = 2.0f;
 	}
-	// VR_AGST_Hold(g, state);
 	qc::VR_AGST_Hold (g_, state);
-	// vector at = wa + (wb - wa) * 0.55; // (its blade's middle)
+	// (its blade's middle)
 	glm::vec3 at = wa + ((wb - wa) * 0.550000012f);
-	// if(c == 2 || c == 3) { at = wa + (wb - wa) * 0.92; } // (near its tip)
+	// (near its tip)
 	if ((c == 2.0f) || (c == 3.0f))
 	{
 		at = wa + ((wb - wa) * 0.920000017f);
 	}
-	// if(c == 10) { at = wa + (wb - wa) * 0.75; } // (a shotgun's barrel)
+	// (a shotgun's barrel)
 	if (c == 10.0f)
 	{
 		at = wa + ((wb - wa) * 0.75f);
 	}
-	// if(c == 6)
 	if (c == 6.0f)
 	{
-		// VR_AGS_HandLine(g, w);
 		qc::VR_AGS_HandLine (g_, Ent (w));
-		// at = vr_ags_ha + normalize(vr_ags_hb - vr_ags_ha) * 2; // (its hand)
+		// (its hand)
 		at = G->vr_ags_ha + (qbi::normalize (G->vr_ags_hb - G->vr_ags_ha) * 2.0f);
 	}
-	// float n0 = vr_agpar_n;
 	float n0 = G->vr_agpar_n;
-	// float b0 = vr_agbc_n;
 	float b0 = G->vr_agbc_n;
-	// float s0 = vr_agbc_sparks;
 	float s0 = G->vr_agbc_sparks;
-	// float k0 = vr_agbc_kicks;
 	float k0 = G->vr_agbc_kicks;
-	// float h0 = g.health;
 	float h0 = E (g_)->health;
-	// float dmg = -1;
 	float dmg = -1.0f;
-	// vector go = side * -1;
 	glm::vec3 go = side * -1.0f;
-	// vector a0 = at + side * step * 0.5;
 	glm::vec3 a0 = at + ((side * step) * 0.5f);
-	// vector b0p = at - side * step * 0.5;
 	glm::vec3 b0p = at - ((side * step) * 0.5f);
-	// p.weapon = c == 5 ? WID_FIST : WID_SWORD;
 	Ent (p).set (&qfields::weapon, c == 5.0f ? WID_FIST : WID_SWORD);
-	// if(c == 5)
 	if (c == 5.0f)
 	{
 		// VR_AGST_Blow(a0, '0 0 0', b0p, '0 0 0', 1, go, sp, TRUE, VR_MTHING_FIST);
 		F (54559) = 0.0f;
 		QCALL (qc::VR_AGST_Blow, a0, glm::vec3 (0.0f, 0.0f, 0.0f), b0p, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f, go, sp, 1.0f);
-		// else
-		// VR_AGST_Blow(a0 - up * 16, a0 + up * 16, b0p - up * 16, b0p + up * 16, 2, go, sp, TRUE, VR_MTHING_SWORD);
 	}
 	else
 	{
@@ -273,87 +220,54 @@ void VR_AGBL_Strike (Ent g_, float c)
 		       go,
 		       sp,
 		       qk::VR_MTHING_SWORD);
-		// if(c == 8 || c == 9)
 	}
 	if ((c == 8.0f) || (c == 9.0f))
 	{
-		// vector bodyAt = VR_AGPT2_At(g, VR_AGPar_Chest(g));
 		glm::vec3 bodyAt = qc::VR_AGPT2_At (g_, qc::VR_AGPar_Chest (g_));
-		// if(c == 9)
 		if (c == 9.0f)
 		{
-			// vector la = VR_AGPT2_At(g, [6, -14, -16]);
 			glm::vec3 la = qc::VR_AGPT2_At (g_, glm::vec3 (6.0f, -14.0f, -16.0f));
-			// vector lb = VR_AGPT2_At(g, [6, 14, -16]);
 			glm::vec3 lb = qc::VR_AGPT2_At (g_, glm::vec3 (6.0f, 14.0f, -16.0f));
-			// bodyAt = VR_AGPT2_At(g, [2, 0, -16]);
 			bodyAt = qc::VR_AGPT2_At (g_, glm::vec3 (2.0f, 0.0f, -16.0f));
-			// go = normalize(lb - la);
 			go = qbi::normalize (lb - la);
-			// VR_AGST_Blow(la, '0 0 0', lb, '0 0 0', 1, go, sp, TRUE, VR_MTHING_SWORD);
 			F (54559) = 1.0f;
 			QCALL (qc::VR_AGST_Blow, la, glm::vec3 (0.0f, 0.0f, 0.0f), lb, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f, go, sp, qk::VR_MTHING_SWORD);
 		}
-		// dmg = VR_AGST_Melee(g, bodyAt, go);
 		dmg = qc::VR_AGST_Melee (g_, bodyAt, go);
-		// else
-		// VR_AG_WeaponStruck(g, w);
 	}
 	else
 	{
 		qc::VR_AG_WeaponStruck (g_, Ent (w));
-		// float disarmed = !g.vr_ag_prop;
 	}
 	float disarmed = QCPP_ENOT (E (g_)->vr_ag_prop);
-	// float parried = vr_agpar_n - n0;
 	float parried = G->vr_agpar_n - n0;
-	// float blade = vr_agbc_n - b0;
 	float blade = G->vr_agbc_n - b0;
-	// float sparks = vr_agbc_sparks - s0;
 	float sparks = G->vr_agbc_sparks - s0;
-	// float kicks = vr_agbc_kicks - k0;
 	float kicks = G->vr_agbc_kicks - k0;
-	// float staggered = g.vr_parry_stagger_until > time;
 	float staggered = E (g_)->vr_parry_stagger_until > G->time;
-	// float hurt = h0 - g.health;
 	float hurt = h0 - E (g_)->health;
-	// float wantDis = c == 6 || c == 10;
 	float wantDis = (c == 6.0f) || (c == 10.0f);
-	// float wantParry = c == 7 || c == 11;
 	float wantParry = (c == 7.0f) || (c == 11.0f);
-	// float wantBlade = (!wantDis && !wantParry && (c != 9));
 	float wantBlade = float ((!wantDis) && (!wantParry)) && float (c != 9.0f);
-	// float wantStagger = c == 4;
 	float wantStagger = c == 4.0f;
-	// float ok = ((disarmed == wantDis) && ((parried > 0) == wantParry) && ((blade > 0) == wantBlade) &&
-	// (staggered == (wantStagger || wantDis)) && ((kicks > 0) == wantStagger));
 	float ok = (disarmed == wantDis) && ((parried > 0.0f) == wantParry) && ((blade > 0.0f) == wantBlade) &&
 	           (staggered == (wantStagger || wantDis)) && ((kicks > 0.0f) == wantStagger);
-	// if(wantBlade)
 	if (wantBlade != 0.0f)
 	{
-		// ok = (ok && (hurt < 0.01) && (blade == 1) && ((sparks > 0) == (c != 5)));
 		ok = (ok && (hurt < 0.00999999978f)) && (blade == 1.0f) && ((sparks > 0.0f) == (c != 5.0f));
 	}
-	// if(c == 9)
 	if (c == 9.0f)
 	{
-		// ok = (ok && (fabs(dmg - vr_agpt2_expect) < 0.01) && (dmg > 0));
 		ok = (ok && (qbi::fabs (dmg - G->vr_agpt2_expect) < 0.00999999978f)) && (dmg > 0.0f);
 	}
-	// string want = wantDis ? "disarmed" : wantParry ? "parried" : wantBlade ? "a blade contact" : "its full damage";
 	int want = wantDis != 0.0f
 	               ? qstr::disarmed.id ()
 	               : (wantParry != 0.0f ? qstr::parried.id ()
 	                                    : (wantBlade != 0.0f ? qstr::a_blade_contact.id () : qstr::its_full_damage.id ()));
-	// if(wantStagger)
 	if (wantStagger != 0.0f)
 	{
-		// want = strcat(want, ", staggered, its arm knocked");
 		want = bi::strcat (Str (want), qstr::staggered_its_arm_knocked).id ();
 	}
-	// string got = sprintf("%s, parried %g, blade contacts %g (sparks %g), staggered %g, arm kicks %g, hurt %g", disarmed ?
-	// "disarmed" : "armed", parried, blade, sparks, staggered, kicks, hurt);
 	int got = bi::sprintf (qstr::s_parried_g_blade_contacts_g,
 	                       disarmed != 0.0f ? qstr::disarmed.id () : qstr::armed.id (),
 	                       parried,
@@ -363,18 +277,14 @@ void VR_AGBL_Strike (Ent g_, float c)
 	                       kicks,
 	                       hurt)
 	              .id ();
-	// if(dmg >= 0)
 	if (dmg >= 0.0f)
 	{
-		// got = sprintf("%s, dealt %g of %g", got, dmg, vr_agpt2_expect);
 		got = bi::sprintf (qstr::s_dealt_g_of_g, got, dmg, G->vr_agpt2_expect).id ();
 	}
-	// VR_AGT_Check(sprintf("blade %s: %s; expected %s (%s%s)", VR_AGBL_Name(c), got, want, vr_ag_strike_why, vr_agbc_why), ok);
 	int t90 = qc::VR_AGBL_Name (c).id ();
 	qc::VR_AGT_Check (Str (QI (bi::sprintf (qstr::blade_s_s_expected_s_s, QF (t90), got, want, G->vr_ag_strike_why, G->vr_agbc_why)
 	                               .bits ())),
 	                  ok);
-	// };
 }
 
 // vr_armedgrunt_blade_test.qc:162
@@ -382,68 +292,44 @@ void VR_AGBL_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AGBL_Frame);
-	// entity p = vr_agt_player;
 	int p = G->vr_agt_player.ofs ();
-	// entity g = vr_agt_grunt;
 	int g_ = G->vr_agt_grunt.ofs ();
-	// if(vr_agt_step == 0)
 	if (G->vr_agt_step == 0.0f)
 	{
-		// if(vr_agbl_case == 0)
 		if (G->vr_agbl_case == 0.0f)
 		{
-			// vr_agbl_keep_beat = cvar_hget(cvarh_vr_agrunt_strike_beat);
 			G->vr_agbl_keep_beat = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_beat);
-			// vr_agbl_keep_parry = cvar_hget(cvarh_vr_agrunt_parry);
 			G->vr_agbl_keep_parry = qbi::cvar_hget (G->cvarh_vr_agrunt_parry);
-			// vr_agbl_keep_armor = cvar_hget(cvarh_vr_agarmor_rule);
 			G->vr_agbl_keep_armor = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
-			// cvar_set("vr_agrunt_parry", "1");
 			bi::cvar_set (qstr::vr_agrunt_parry, qstr::n1);
-			// cvar_set("vr_agarmor_rule", "0"); // (the armour rule's plates stay out of the damage cases: test 94's)
+			// (the armour rule's plates stay out of the damage cases: test 94's)
 			bi::cvar_set (qstr::vr_agarmor_rule, qstr::n0);
-			// p.flags = p.flags | FL_NOTARGET;
 			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		}
-		// if(vr_agbl_case >= VR_AGBL_CASES)
 		if (G->vr_agbl_case >= qk::VR_AGBL_CASES)
 		{
-			// VR_AGBL_End();
 			qc::VR_AGBL_End ();
-			// return;
 			return;
 		}
-		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
-		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
-		// localcmd(sprintf("tune vr_agrunt_strike_beat %g\n", vr_agbl_case == 7 ? 1 : vr_agbl_keep_beat));
 		bi::localcmd (
 		    bi::sprintf (qstr::tune_vr_agrunt_strike_beat_g, G->vr_agbl_case == 7.0f ? 1.0f : G->vr_agbl_keep_beat));
-		// vr_agt_grunt = VR_AGT_Spawn(vr_agbl_case == 10 ? WID_SHOTGUN : WID_SWORD, 60);
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (G->vr_agbl_case == 10.0f ? WID_SHOTGUN : WID_SWORD, 60.0f);
-		// vr_agbl_until = time + 5;
 		G->vr_agbl_until = G->time + 5.0f;
-		// vr_agt_step = 1;
 		G->vr_agt_step = 1.0f;
-		// return;
 		return;
 	}
-	// if(vr_agt_step == 1)
 	if (G->vr_agt_step == 1.0f)
 	{
-		// if(!(g.takedamage && g.vr_ag_prop && g.vr_ag_prop.vr_ag_was_n >= 1 && weapondrawnpose(g.vr_ag_prop, 0, 31) != '0 0 0'))
 		float t0 = E (g_)->takedamage;
 		int t1 = E (g_)->vr_ag_prop.ofs ();
 		if (!(t0 && QF (t1) && (E (E (g_)->vr_ag_prop)->vr_ag_was_n >= 1.0f) &&
 		      qvne (bi::weapondrawnpose (E (g_)->vr_ag_prop, 0.0f, 31.0f), glm::vec3 (0.0f, 0.0f, 0.0f))))
 		{
-			// if(time > vr_agbl_until)
 			if (G->time > G->vr_agbl_until)
 			{
-				// VR_AGT_Check(sprintf("blade %s: timed out (takedamage %g, weapon %g)", VR_AGBL_Name(vr_agbl_case),
 				int t90 = qc::VR_AGBL_Name (G->vr_agbl_case).id ();
-				// g.takedamage, g.vr_ag_prop != world), FALSE);
 				F (OFS_PARM0) = bi::sprintf (qstr::blade_s_timed_out_takedamage_g,
 				                             QF (t90),
 				                             E (g_)->takedamage,
@@ -451,28 +337,18 @@ void VR_AGBL_Frame ()
 				                    .bits ();
 				F (OFS_PARM1) = 0.0f;
 				QCPP_CALL (721702, 2, game::entry<qc::VR_AGT_Check>);
-				// vr_agt_step = 2;
 				G->vr_agt_step = 2.0f;
 			}
-			// return;
 			return;
 		}
-		// VR_AGBL_Strike(g, vr_agbl_case);
 		qc::VR_AGBL_Strike (Ent (g_), G->vr_agbl_case);
-		// vr_agt_step = 2;
 		G->vr_agt_step = 2.0f;
-		// return;
 		return;
 	}
-	// VR_AGT_Remove(g);
 	qc::VR_AGT_Remove (Ent (g_));
-	// vr_agt_grunt = world;
 	G->vr_agt_grunt = G->world;
-	// vr_agbl_case = vr_agbl_case + 1;
 	G->vr_agbl_case = G->vr_agbl_case + 1.0f;
-	// vr_agt_step = 0;
 	G->vr_agt_step = 0.0f;
-	// };
 }
 } // namespace qc
 

@@ -73,32 +73,26 @@ Str VR_MOT_Name (float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Name);
-	// if(k == 0) { return "a grunt's dropped burst rifle"; }
 	if (k == 0.0f)
 	{
 		return qstr::a_grunt_s_dropped_burst_rifle;
 	}
-	// if(k == 1) { return "a map's shotgun pickup"; }
 	if (k == 1.0f)
 	{
 		return qstr::a_map_s_shotgun_pickup;
 	}
-	// if(k == 2) { return "a crate's flare gun"; }
 	if (k == 2.0f)
 	{
 		return qstr::a_crate_s_flare_gun;
 	}
-	// if(k == 3) { return "a box of shells"; }
 	if (k == 3.0f)
 	{
 		return qstr::a_box_of_shells;
 	}
-	// if(k == 4) { return "an axe lying about"; }
 	if (k == 4.0f)
 	{
 		return qstr::an_axe_lying_about;
 	}
-	// return "a dagger lying about";
 	return qstr::a_dagger_lying_about;
 }
 
@@ -107,20 +101,13 @@ Ent VR_MOT_Make (Ent pl, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Make);
-	// makevectors(pl.v_angle_y * '0 1 0');
 	bi::makevectors (E (pl)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
-	// vector at = pl.origin + v_forward * 32;
 	glm::vec3 at = E (pl)->origin + (G->v_forward * 32.0f);
-	// entity w = world;
 	int w = G->world.ofs ();
-	// if(k == 0 || k == 4 || k == 5)
 	if ((k == 0.0f) || (k == 4.0f) || (k == 5.0f))
 	{
-		// float wid = k == 0 ? WID_GRUNTGUN : (k == 4 ? WID_AXE : WID_SWORD);
 		float wid = k == 0.0f ? WID_GRUNTGUN : (k == 4.0f ? WID_AXE : WID_SWORD);
-		// float fl = k == 5 ? VR_ADMelee_Flags(VR_SWORDKIND_DAGGER) : 0;
 		float fl = k == 5.0f ? qc::VR_ADMelee_Flags (qk::VR_SWORDKIND_DAGGER) : 0.0f;
-		// return CreateThrownWeapon(pl, wid, fl, WeaponInst_New(WeaponIdToBaseClipSize(wid)), at, '0 0 0', '0 0 0', '0 0 0',
 		int t90 = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (wid)).ofs ();
 		// FALSE /* disappear on hit ./, FALSE /* deal damage ./, 0);
 		F (54559) = 0.0f;
@@ -136,53 +123,38 @@ Ent VR_MOT_Make (Ent pl, float k)
 		                    glm::vec3 (0.0f, 0.0f, 0.0f),
 		                    glm::vec3 (0.0f, 0.0f, 0.0f)));
 	}
-	// if(k == 2)
 	if (k == 2.0f)
 	{
-		// return VR_FlareGun_Spawn(pl, at, '0 0 90', '0 0 0', VR_FlareGun_Barrels());
 		return qc::VR_FlareGun_Spawn (pl,
 		                              at,
 		                              glm::vec3 (0.0f, 0.0f, 90.0f),
 		                              glm::vec3 (0.0f, 0.0f, 0.0f),
 		                              qc::VR_FlareGun_Barrels ());
 	}
-	// entity oself = self;
 	int oself = G->self.ofs ();
-	// w = spawn();
 	w = bi::spawn ().ofs ();
-	// setorigin(w, at + '0 0 8');
 	bi::setorigin (Ent (w), at + glm::vec3 (0.0f, 0.0f, 8.0f));
-	// self = w;
 	G->self = Ent (w);
-	// if(k == 1)
 	if (k == 1.0f)
 	{
-		// VR_PickupTest_SpawnFunc(WID_SHOTGUN);
 		qc::VR_PickupTest_SpawnFunc (game::self (), WID_SHOTGUN);
-		// else
-		// w.classname = "item_shells";
 	}
 	else
 	{
 		Ent (w).set (&qfields::classname, qstr::item_shells);
-		// item_shells();
 		qc::item_shells (game::self ());
-		// if(w.think == PlaceItem)
 	}
 	if (E (w)->think == game::Fn (fnum::PlaceItem))
 	{
-		// w.think(); // (placed now, not 0.2 s later)
+		// (placed now, not 0.2 s later)
 		QCALLD (E (w)->think);
 	}
-	// if(w.think2 == VR_PickupObj_Place)
 	if (E (w)->think2 == game::Fn (fnum::VR_PickupObj_Place))
 	{
-		// w.think2(); // (made an object now: Item Pickup Mode's)
+		// (made an object now: Item Pickup Mode's)
 		QCALLD (E (w)->think2);
 	}
-	// self = oself;
 	G->self = Ent (oself);
-	// return w;
 	return Ent (w);
 }
 
@@ -191,138 +163,85 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Offer);
-	// float h = cVR_OffHand;
 	float h = qk::cVR_OffHand;
-	// entity oldOther = other;
 	int oldOther = G->other.ofs ();
-	// entity oself = self;
 	int oself = G->self.ofs ();
-	// if(!VRIsHandWeaponless(pl, h))
 	if (!(((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f))
 	{
-		// VRSetHandEmpty(pl, h);
 		qc::VRSetHandEmpty (pl, h);
 	}
-	// pl.ammo_shells = 0;
 	pl.set (&qfields::ammo_shells, 0.0f);
-	// entity w = VR_MOT_Make(pl, k);
 	int w = qc::VR_MOT_Make (pl, k).ofs ();
-	// if(w == world || w.model == string_null)
 	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, G->string_null))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// float bits = pl.vrbits0;
 	float bits = E (pl)->vrbits0;
-	// float grabT = pl.offhand_lastgrabtime;
 	float grabT = E (pl)->offhand_lastgrabtime;
-	// float relT = pl.offhand_lastreleasetime;
 	float relT = E (pl)->offhand_lastreleasetime;
-	// float oldHand = pl.touchinghand;
 	float oldHand = E (pl)->touchinghand;
-	// float catching = forcegrabCatching;
 	float catching = G->forcegrabCatching;
-	// if(how == 1)
 	if (how == 1.0f)
 	{
-		// pl.vrbits0 = (pl.vrbits0 | QVR_VRBITS0_OFFHAND_GRABBING) - (pl.vrbits0 & QVR_VRBITS0_OFFHAND_PREVGRABBING);
 		float t4 = (float)((int)E (pl)->vrbits0 | (int)qk::QVR_VRBITS0_OFFHAND_GRABBING) -
 		           (float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_OFFHAND_PREVGRABBING);
 		pl.set (&qfields::vrbits0, t4);
-		// pl.offhand_lastgrabtime = time; // (the grab started now: VR_HandGrabUtil_StartedHandGrabbing)
+		// (the grab started now: VR_HandGrabUtil_StartedHandGrabbing)
 		pl.set (&qfields::offhand_lastgrabtime, G->time);
-		// pl.offhand_lastreleasetime = time - 1;
 		pl.set (&qfields::offhand_lastreleasetime, G->time - 1.0f);
 	}
-	// forcegrabCatching = how == 2;
 	G->forcegrabCatching = how == 2.0f;
-	// pl.touchinghand = how == 3 ? cVR_FakeHand : h;
 	pl.set (&qfields::touchinghand, how == 3.0f ? qk::cVR_FakeHand : h);
-	// w.handtouch_ent = pl;
 	Ent (w).set (&qfields::handtouch_ent, pl);
-	// w.handtouch_hand = h;
 	Ent (w).set (&qfields::handtouch_hand, h);
-	// self = w;
 	G->self = Ent (w);
-	// other = pl;
 	G->other = pl;
-	// if(how == 3)
 	if (how == 3.0f)
 	{
-		// float carry = cvar_hget(cvarh_vr_carry);
 		float carry = qbi::cvar_hget (G->cvarh_vr_carry);
-		// cvar_set("vr_carry", "0");
 		bi::cvar_set (qstr::vr_carry, qstr::n0);
-		// if(w.handtouch) { w.handtouch(); } // (the body's touch: the engine's, with the fake hand)
+		// (the body's touch: the engine's, with the fake hand)
 		if (E (w)->handtouch)
 		{
 			QCALLD (E (w)->handtouch);
 		}
-		// cvar_set("vr_carry", ftos(carry));
 		bi::cvar_set (qstr::vr_carry, Str (QI (bi::ftos (carry).bits ())));
-		// else if(w.classname == "thrown_weapon")
 	}
 	else if (QCPP_SEQ (E (w)->classname, qstr::thrown_weapon))
 	{
-		// wpnthrow_handtouch_ent_hand(w, h);
 		qc::wpnthrow_handtouch_ent_hand (Ent (w), h);
-		// else if(w.handtouch)
 	}
 	else if (E (w)->handtouch)
 	{
-		// w.handtouch();
 		QCALLD (E (w)->handtouch);
 	}
-	// self = oself;
 	G->self = Ent (oself);
-	// other = oldOther;
 	G->other = Ent (oldOther);
-	// forcegrabCatching = catching;
 	G->forcegrabCatching = catching;
-	// pl.touchinghand = oldHand;
 	pl.set (&qfields::touchinghand, oldHand);
-	// pl.vrbits0 = bits;
 	pl.set (&qfields::vrbits0, bits);
-	// pl.offhand_lastgrabtime = grabT;
 	pl.set (&qfields::offhand_lastgrabtime, grabT);
-	// pl.offhand_lastreleasetime = relT;
 	pl.set (&qfields::offhand_lastreleasetime, relT);
-	// float inHand = !VRIsHandWeaponless(pl, h);
 	float inHand = !(((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f);
-	// float held = w.model != string_null && w.carry_player == pl;
 	float held = QCPP_SNE (E (w)->model, G->string_null) && (E (w)->carry_player == pl);
-	// float took = inHand || held || w.model == string_null || pl.ammo_shells > 0;
 	float took = (inHand || held || QCPP_SEQ (E (w)->model, G->string_null)) || E (pl)->ammo_shells > 0.0f;
-	// if(held)
 	if (held != 0.0f)
 	{
-		// VR_Hand_Release(pl, h, "test");
 		qc::VR_Hand_Release (pl, h, qstr::test);
 	}
-	// if(inHand)
 	if (inHand != 0.0f)
 	{
-		// VRSetHandEmpty(pl, h);
 		qc::VRSetHandEmpty (pl, h);
-		// self = pl;
 		G->self = pl;
-		// W_SetCurrentAmmo();
 		qc::W_SetCurrentAmmo (game::self ());
-		// self = oself;
 		G->self = Ent (oself);
 	}
-	// if(w.model != string_null)
 	if (QI (QCPP_SNE (E (w)->model, G->string_null)))
 	{
-		// w.carry_player = world;
 		Ent (w).set (&qfields::carry_player, G->world);
-		// remove(w);
 		bi::remove (Ent (w));
 	}
-	// pl.ammo_shells = 0;
 	pl.set (&qfields::ammo_shells, 0.0f);
-	// return took;
 	return took;
 }
 
@@ -331,19 +250,13 @@ float VR_MOT_Eligible (Ent pl, float k)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MOT_Eligible);
-	// entity w = VR_MOT_Make(pl, k);
 	int w = qc::VR_MOT_Make (pl, k).ofs ();
-	// if(w == world || w.model == string_null)
 	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, G->string_null))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// float ok = VR_Forcegrab_IsEligible(w);
 	float ok = qc::VR_Forcegrab_IsEligible (Ent (w));
-	// remove(w);
 	bi::remove (Ent (w));
-	// return ok;
 	return ok;
 }
 
@@ -353,49 +266,35 @@ void VR_MeleeOnlyTest_Run ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_MeleeOnlyTest_Run);
 	int t6;
-	// entity pl = self;
 	int pl = G->self.ofs ();
-	// VR_Test_BeginFlags("meleeonly", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (qstr::meleeonly, qk::VR_TEST_LOUD);
-	// float was = cvar_hget(cvarh_vr_run_meleeonly);
 	float was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
 	// float holds = VRGetEntWeapon(pl, cVR_OffHand);
 	float holds = (E (pl)->weapon * 0.0f) + E (pl)->weapon2;
 	// float holdFlags = VRGetEntWeaponFlags(pl, cVR_OffHand);
 	float holdFlags = (E (pl)->weaponflags * 0.0f) + E (pl)->weaponflags2;
-	// cvar_set("vr_run_meleeonly", "1");
 	bi::cvar_set (qstr::vr_run_meleeonly, qstr::n1);
-	// for(float k = 0; k < VR_MOT_KINDS; ++k)
 	float k = 0.0f;
 	while (frame.turn () && (k < qk::VR_MOT_KINDS))
 	{
-		// float melee = k >= 4;
 		float melee = k >= 4.0f;
-		// string s = VR_MOT_Name(k);
 		int s = qc::VR_MOT_Name (k).id ();
-		// string want = melee ? "taken" : "refused";
 		int want = melee != 0.0f ? qstr::taken.id () : qstr::refused.id ();
-		// VR_Test_Check(VR_MOT_Eligible(pl, k) == melee, sprintf("melee only: %s, force grab %s", s, want));
 		t6 = QI (qc::VR_MOT_Eligible (Ent (pl), k) == melee);
 		bi::sprintf (qstr::melee_only_s_force_grab_s, s, want);
 		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(VR_MOT_Offer(pl, k, 1) == melee, sprintf("melee only: %s, hand grab %s", s, want));
 		t6 = QI (qc::VR_MOT_Offer (Ent (pl), k, 1.0f) == melee);
 		bi::sprintf (qstr::melee_only_s_hand_grab_s, s, want);
 		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(VR_MOT_Offer(pl, k, 2) == melee, sprintf("melee only: %s, force grab's catch %s", s, want));
 		t6 = QI (qc::VR_MOT_Offer (Ent (pl), k, 2.0f) == melee);
 		bi::sprintf (qstr::melee_only_s_force_grab_s_2, s, want);
 		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
-		// if(k == 1 || k == 3)
 		if ((k == 1.0f) || (k == 3.0f))
 		{
-			// VR_Test_Check(!VR_MOT_Offer(pl, k, 3), sprintf("melee only: %s, walked over: refused", s));
 			t6 = QI (!qc::VR_MOT_Offer (Ent (pl), k, 3.0f));
 			bi::sprintf (qstr::melee_only_s_walked_over_refused, s);
 			qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
 		}
-		// }
 		k = k + 1.0f;
 	}
 	// VR_Test_Check(VR_Run_RefusesFire(WID_GRUNTGUN) && VR_Run_RefusesFire(WID_FLAREGUN) && !VR_Run_RefusesFire(WID_SWORD),
@@ -404,52 +303,38 @@ void VR_MeleeOnlyTest_Run ()
 	{
 		F (OFS_RETURN) = qc::VR_Run_RefusesFire (30.0f);
 	}
-	// "melee only: the burst rifle and the flare gun only click, the sword strikes");
 	qc::VR_Test_Check (float (QF (t6) && F (OFS_RETURN) && !qc::VR_Run_RefusesFire (13.0f)),
 	                   qstr::melee_only_the_burst_rifle_and);
-	// cvar_set("vr_run_meleeonly", "0");
 	bi::cvar_set (qstr::vr_run_meleeonly, qstr::n0);
-	// for(float j = 0; j < 4; ++j)
 	float j = 0.0f;
 	while (frame.turn () && (j < 4.0f))
 	{
-		// string t = VR_MOT_Name(j);
 		int t = qc::VR_MOT_Name (j).id ();
-		// VR_Test_Check(VR_MOT_Eligible(pl, j), sprintf("off: %s, force grab taken", t));
 		F (OFS_RETURN) = qc::VR_MOT_Eligible (Ent (pl), j);
 		t6 = QI (F (OFS_RETURN));
 		bi::sprintf (qstr::off_s_force_grab_taken, t);
 		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
-		// VR_Test_Check(VR_MOT_Offer(pl, j, 1), sprintf("off: %s, hand grab taken", t));
 		F (OFS_RETURN) = qc::VR_MOT_Offer (Ent (pl), j, 1.0f);
 		t6 = QI (F (OFS_RETURN));
 		bi::sprintf (qstr::off_s_hand_grab_taken, t);
 		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
-		// if(j == 1 || j == 3)
 		if ((j == 1.0f) || (j == 3.0f))
 		{
-			// VR_Test_Check(VR_MOT_Offer(pl, j, 3), sprintf("off: %s, walked over: taken", t));
 			F (OFS_RETURN) = qc::VR_MOT_Offer (Ent (pl), j, 3.0f);
 			t6 = QI (F (OFS_RETURN));
 			bi::sprintf (qstr::off_s_walked_over_taken, t);
 			qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
 		}
-		// }
 		j = j + 1.0f;
 	}
-	// cvar_set("vr_run_meleeonly", ftos(was));
 	bi::cvar_set (qstr::vr_run_meleeonly, Str (QI (bi::ftos (was).bits ())));
 	// if(holds != VRGetEntWeapon(pl, cVR_OffHand))
 	if (holds != ((E (pl)->weapon * 0.0f) + E (pl)->weapon2))
 	{
-		// VRSetEntWeapon(pl, cVR_OffHand, holds);
 		qc::VRSetEntWeapon (Ent (pl), qk::cVR_OffHand, holds);
-		// VRSetEntWeaponFlags(pl, cVR_OffHand, holdFlags);
 		qc::VRSetEntWeaponFlags (Ent (pl), qk::cVR_OffHand, holdFlags);
 	}
-	// VR_Test_Verdict();
 	qc::VR_Test_Verdict ();
-	// };
 }
 } // namespace qc
 

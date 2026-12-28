@@ -142,15 +142,11 @@ static void old_thrash15_act (Ent self)
 	QCPP_VM ();
 	// void() old_thrash15       =[      $shake15, old_thrash16      ] {lightstyle(0, "m");
 	bi::lightstyle (0.0f, qstr::m);
-	// self.cnt = self.cnt + 1;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
-	// if(self.cnt != 3)
 	if (self->cnt != 3.0f)
 	{
-		// self.think = old_thrash1;
 		self.set (&qfields::think, game::Fn (fnum::old_thrash1));
 	}
-	// };
 }
 
 // orig_mon_oldone.qc:104
@@ -158,75 +154,47 @@ void finale_1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::finale_1);
-	// killed_monsters = killed_monsters + 1;
 	G->killed_monsters = G->killed_monsters + 1.0f;
-	// WriteByte(MSG_ALL, SVC_KILLEDMONSTER);    // FIXME: reliable broadcast
+	// FIXME: reliable broadcast
 	qc::WriteByte (to::everyone (), qk::SVC_KILLEDMONSTER);
-	// intermission_exittime = time + 10000000;    // never allow exit
+	// never allow exit
 	G->intermission_exittime = G->time + 10000000.0f;
-	// intermission_running = 1;
 	G->intermission_running = 1.0f;
-	// pos = find(world, classname, "info_intermission");
 	int pos = bi::find (G->world, fld::classname, qstr::info_intermission).ofs ();
-	// if(!pos)
 	if (!pos)
 	{
-		// error ("no info_intermission");
 		bi::error (qstr::no_info_intermission);
 	}
-	// pl = find(world, classname, "misc_teleporttrain");
 	int pl = bi::find (G->world, fld::classname, qstr::misc_teleporttrain).ofs ();
-	// if(!pl)
 	if (!pl)
 	{
-		// error ("no teleporttrain");
 		bi::error (qstr::no_teleporttrain);
 	}
-	// remove(pl);
 	bi::remove (Ent (pl));
-	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte (to::everyone (), qk::SVC_FINALE);
-	// WriteString (MSG_ALL, "");
 	qc::WriteString (to::everyone (), qstr::empty);
-	// pl = VR_Player();
 	pl = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// while(pl != world)
 	while (frame.turn () && (pl != G->world.ofs ()))
 	{
-		// pl.view_ofs = '0 0 0';
 		Ent (pl).set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// pl.angles = other.v_angle = pos.mangle;
 		glm::vec3 v0 = E (pos)->mangle;
 		G->other.set (&qfields::v_angle, v0);
 		Ent (pl).set (&qfields::angles, v0);
-		// pl.fixangle = TRUE;        // turn this way immediately
+		// turn this way immediately
 		Ent (pl).set (&qfields::fixangle, 1.0f);
-		// pl.map = self.map;
 		Ent (pl).set (&qfields::map, self->map);
-		// pl.nextthink = time + 0.5;
 		Ent (pl).set (&qfields::nextthink, G->time + 0.5f);
-		// pl.takedamage = DAMAGE_NO;
 		Ent (pl).set (&qfields::takedamage, qk::DAMAGE_NO);
-		// pl.solid = SOLID_NOT;
 		Ent (pl).set (&qfields::solid, qk::SOLID_NOT);
-		// pl.movetype = MOVETYPE_NONE;
 		Ent (pl).set (&qfields::movetype, qk::MOVETYPE_NONE);
-		// pl.modelindex = 0;
 		Ent (pl).set (&qfields::modelindex, 0.0f);
-		// setorigin(pl, pos.origin);
 		bi::setorigin (Ent (pl), E (pos)->origin);
-		// pl = VR_NextPlayer(pl);
 		pl = bi::find (Ent (pl), fld::classname, qstr::player).ofs ();
 	}
-	// }
-	// timer = spawn();
 	int timer = bi::spawn ().ofs ();
-	// timer.nextthink = time + 1;
 	Ent (timer).set (&qfields::nextthink, G->time + 1.0f);
-	// timer.think = finale_2;
 	Ent (timer).set (&qfields::think, game::Fn (fnum::finale_2));
 	achieve::finale ("end", "ACH_DEFEAT_SHUB", "ACH_DEFEAT_SHUB_NIGHTMARE");
-	// };
 }
 
 // orig_mon_oldone.qc:152
@@ -234,21 +202,13 @@ void finale_2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::finale_2);
-	// o = shub.origin - '0 100 0';
 	glm::vec3 o = E (G->shub)->origin - glm::vec3 (0.0f, 100.0f, 0.0f);
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_TELEPORT);
 	qc::WriteByte (to::everyoneLossy (), TE_TELEPORT);
-	// WriteVec3(MSG_BROADCAST, o);
 	qc::WriteVec3 (to::everyoneLossy (), o);
-	// sound(shub, CHAN_VOICE, "misc/r_tele1.wav", 1, ATTN_NORM);
 	qc::sound (G->shub, qk::CHAN_VOICE, qstr::misc_r_tele1_wav, 1.0f, qk::ATTN_NORM);
-	// self.nextthink = time + 2;
 	self.set (&qfields::nextthink, G->time + 2.0f);
-	// self.think = finale_3;
 	self.set (&qfields::think, game::Fn (fnum::finale_3));
-	// };
 }
 
 // orig_mon_oldone.qc:169
@@ -256,13 +216,9 @@ void finale_3 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::finale_3);
-	// shub.think = old_thrash1;
 	G->shub.set (&qfields::think, game::Fn (fnum::old_thrash1));
-	// sound(shub, CHAN_VOICE, "boss2/death.wav", 1, ATTN_NORM);
 	qc::sound (G->shub, qk::CHAN_VOICE, qstr::boss2_death_wav, 1.0f, qk::ATTN_NORM);
-	// lightstyle(0, "abcdefghijklmlkjihgfedcb");
 	bi::lightstyle (0.0f, qstr::abcdefghijklmlkjihgfedcb);
-	// };
 }
 
 // orig_mon_oldone.qc:177
@@ -270,99 +226,60 @@ void finale_4 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::finale_4);
-	// sound(self, CHAN_VOICE, "boss2/pop2.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::boss2_pop2_wav, 1.0f, qk::ATTN_NORM);
-	// oldo = self.origin;
 	glm::vec3 oldo = self->origin;
-	// z = 16;
 	float z = 16.0f;
-	// while(z <= 144)
 	while (frame.turn () && (z <= 144.0f))
 	{
-		// x = -64;
 		float x = -64.0f;
-		// while(x <= 64)
 		while (frame.turn () && (x <= 64.0f))
 		{
-			// y = -64;
 			float y = -64.0f;
-			// while(y <= 64)
 			while (frame.turn () && (y <= 64.0f))
 			{
-				// self.origin_x = oldo_x + x;
 				QSETF (self, fld::origin_x, 360637, oldo.x + x);
-				// self.origin_y = oldo_y + y;
 				QSETF (self, fld::origin_y, 360640, oldo.y + y);
-				// self.origin_z = oldo_z + z;
 				QSETF (self, fld::origin_z, 360643, oldo.z + z);
-				// r = random();
 				float r = qbi::random ();
-				// if(r < 0.3)
 				if (r < 0.300000012f)
 				{
-					// ThrowGib("progs/gib1.mdl", -999);
 					qc::ThrowGib (self, qstr::progs_gib1_mdl, -999.0f);
-					// else if(r < 0.6)
 				}
 				else if (r < 0.600000024f)
 				{
-					// ThrowGib("progs/gib2.mdl", -999);
 					qc::ThrowGib (self, qstr::progs_gib2_mdl, -999.0f);
-					// else
-					// ThrowGib("progs/gib3.mdl", -999);
 				}
 				else
 				{
 					qc::ThrowGib (self, qstr::progs_gib3_mdl, -999.0f);
-					// y = y + 32;
 				}
 				y = y + 32.0f;
 			}
-			// }
-			// x = x + 32;
 			x = x + 32.0f;
 		}
-		// }
-		// z = z + 96;
 		z = z + 96.0f;
 	}
-	// }
-	// WriteByte(MSG_ALL, SVC_FINALE);
 	qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 	// WriteString (MSG_ALL, "Congratulations and well done! You have\nbeaten the hideous Shub-Niggurath, and\nher hundreds of ugly changelings and\nmonsters. You have
 	qc::WriteString (to::everyone (), qstr::congratulations_and_well_done_you_have);
-	// n = spawn();
 	int n = bi::spawn ().ofs ();
-	// setmodel(n, "progs/player.mdl");
 	bi::setmodel (Ent (n), qstr::progs_player_mdl);
-	// oldo = oldo - '32 264 0';
 	oldo = oldo - glm::vec3 (32.0f, 264.0f, 0.0f);
-	// setorigin(n, oldo);
 	bi::setorigin (Ent (n), oldo);
-	// n.angles = '0 290 0';
 	Ent (n).set (&qfields::angles, glm::vec3 (0.0f, 290.0f, 0.0f));
-	// n.frame = 1;
 	Ent (n).set (&qfields::frame, 1.0f);
-	// remove(self);
 	bi::remove (self);
-	// WriteByte(MSG_ALL, SVC_CDTRACK);
 	qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
-	// WriteByte(MSG_ALL, 3);
 	qc::WriteByte (to::everyone (), 3.0f);
-	// WriteByte(MSG_ALL, 3);
 	qc::WriteByte (to::everyone (), 3.0f);
-	// lightstyle(0, "m");
 	bi::lightstyle (0.0f, qstr::m);
-	// };
 }
 
 // orig_mon_oldone.qc:238
 void nopain (Ent self, Ent, float)
 {
 	const FnFrame frame (fnum::nopain);
-	// self.health = 40000;
 	self.set (&qfields::health, 40000.0f);
-	// };
 }
 
 /*QUAKED monster_oldone (1 0 0) (-16 -16 -24) (16 16 32)
@@ -372,54 +289,33 @@ void monster_oldone (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_oldone);
-	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model2("progs/oldone.mdl");
 	bi::precache_model2 (qstr::progs_oldone_mdl);
-	// precache_sound2("boss2/death.wav");
 	bi::precache_sound2 (qstr::boss2_death_wav);
-	// precache_sound2("boss2/idle.wav");
 	bi::precache_sound2 (qstr::boss2_idle_wav);
-	// precache_sound2("boss2/sight.wav");
 	bi::precache_sound2 (qstr::boss2_sight_wav);
-	// precache_sound2("boss2/pop2.wav");
 	bi::precache_sound2 (qstr::boss2_pop2_wav);
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/oldone.mdl");
 	bi::setmodel (self, qstr::progs_oldone_mdl);
-	// setsize(self, '-160 -128 -24', '160 128 256');
 	bi::setsize (self, glm::vec3 (-160.0f, -128.0f, -24.0f), glm::vec3 (160.0f, 128.0f, 256.0f));
-	// self.health = 40000;        // kill by telefrag
+	// kill by telefrag
 	self.set (&qfields::health, 40000.0f);
-	// self.think = old_idle1;
 	self.set (&qfields::think, game::Fn (fnum::old_idle1));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
-	// self.th_pain = nopain;
 	self.set (&qfields::th_pain, game::Fn (fnum::nopain));
-	// self.th_die = finale_1;
 	self.set (&qfields::th_die, game::Fn (fnum::finale_1));
-	// shub = self;
 	G->shub = self;
-	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

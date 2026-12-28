@@ -25,13 +25,11 @@ float VR_RunAllElites_Forces (game::Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunAllElites_Forces);
-	// if(!cvar_hget(cvarh_vr_run_allelites) || !e.vr_ag || deathmatch)
 	if ((!qbi::cvar_hget (G->cvarh_vr_run_allelites) || !E (e)->vr_ag) || G->deathmatch)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// return vr_agr_hold <= 0 || vr_ar_hold_roll; // (the arena's preset waves hold the replacements, not their elites)
+	// (the arena's preset waves hold the replacements, not their elites)
 	return (G->vr_agr_hold <= 0.0f) || G->vr_ar_hold_roll;
 }
 } // namespace qc

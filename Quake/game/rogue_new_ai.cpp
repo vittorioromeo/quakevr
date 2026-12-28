@@ -47,99 +47,63 @@ void ai_orbit (Ent self, Ent destEnt, float radius, glm::vec3 offset)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ai_orbit);
 	glm::vec3 dir;
-	// if(self.orbitPosition > 3)
 	if (self->orbitPosition > 3.0f)
 	{
-		// self.orbitPosition = 0;
 		self.set (&qfields::orbitPosition, 0.0f);
-		// else if(self.orbitPosition < 0)
 	}
 	else if (self->orbitPosition < 0.0f)
 	{
-		// self.orbitPosition = 0;
 		self.set (&qfields::orbitPosition, 0.0f);
 	}
-	// traceline (self.origin, destEnt.origin + offset, TRUE, world);
 	bi::traceline (self->origin, E (destEnt)->origin + offset, 1.0f, G->world);
-	// if(trace_fraction < 1)
 	if (G->trace_fraction < 1.0f)
 	{
-		// setorigin(self, destEnt.origin + offset);
 		bi::setorigin (self, E (destEnt)->origin + offset);
-		// self.orbitPosition = self.orbitPosition + 1;
 		self.set (&qfields::orbitPosition, self->orbitPosition + 1.0f);
-		// return;
 		return;
 	}
-	// if(self.orbitPosition == 0)
 	switch (qcpp_case (self->orbitPosition))
 	{
 		case 0:
-        // dir = (destEnt.origin + offset) - self.origin;
 			dir = (E (destEnt)->origin + offset) - self->origin;
-        // dir_x = dir_x + radius;
 			dir.x = dir.x + radius;
-        // else if(self.orbitPosition == 1)
 			break;
 		case 1:
-        // dir = (destEnt.origin + offset) - self.origin;
 			dir = (E (destEnt)->origin + offset) - self->origin;
-        // dir_y = dir_y + radius;
 			dir.y = dir.y + radius;
-        // else if(self.orbitPosition == 2)
 			break;
 		case 2:
-        // dir = (destEnt.origin + offset) - self.origin;
 			dir = (E (destEnt)->origin + offset) - self->origin;
-        // dir_x = dir_x - radius;
 			dir.x = dir.x - radius;
-        // else
-        // dir = (destEnt.origin + offset) - self.origin;
 			break;
 		default:
 			dir = (E (destEnt)->origin + offset) - self->origin;
-        // dir_y = dir_y - radius;
 			dir.y = dir.y - radius;
-        // dist = vlen(dir);
 			break;
 	}
 	float dist = qbi::vlen (dir);
-	// if(dist < 8)
 	if (dist < 8.0f)
 	{
-		// self.orbitPosition = self.orbitPosition + 1;
 		self.set (&qfields::orbitPosition, self->orbitPosition + 1.0f);
-		// };
 		return;
 	}
-	// else if(dist < 50)
 	if (dist < 50.0f)
 	{
-		// self.velocity = normalize(dir);
 		self.set (&qfields::velocity, qbi::normalize (dir));
-		// self.velocity = self.velocity * 150;
 		self.set (&qfields::velocity, self->velocity * 150.0f);
-		// };
 		return;
 	}
-	// self.velocity = normalize(dir);
 	self.set (&qfields::velocity, qbi::normalize (dir));
-	// self.velocity = self.velocity * 500;
 	self.set (&qfields::velocity, self->velocity * 500.0f);
-	// };
 }
 
 // rogue_new_ai.qc:79
 void ai_track (Ent self, Ent destEnt, float trackSpeed)
 {
 	const FnFrame frame (fnum::ai_track);
-	// dir = destEnt.origin + destEnt.view_ofs;
 	glm::vec3 dir = E (destEnt)->origin + E (destEnt)->view_ofs;
-	// dir = normalize(dir - self.origin);
 	dir = qbi::normalize (dir - self->origin);
-	// self.velocity = dir * trackSpeed;
 	self.set (&qfields::velocity, dir * trackSpeed);
-	// };
 }
 
 // rogue_new_ai.qc:92
@@ -147,47 +111,26 @@ void AccelerateGib (Ent self, Str gibname, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::AccelerateGib);
-	// new = spawn();
 	int new_ = bi::spawn ().ofs ();
-	// new.origin = self.origin;
 	Ent (new_).set (&qfields::origin, self->origin);
-	// setmodel(new, gibname);
 	bi::setmodel (Ent (new_), gibname);
-	// setsize(new, '-8 -8 -8', '8 8 8');
 	bi::setsize (Ent (new_), glm::vec3 (-8.0f, -8.0f, -8.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
-	// new.velocity = -1.25 * self.velocity;
 	Ent (new_).set (&qfields::velocity, -1.25f * self->velocity);
-	// makevectors(new.velocity);
 	bi::makevectors (E (new_)->velocity);
-	// offset1 = random() * 300 - 150;
 	float offset1 = (qbi::random () * 300.0f) - 150.0f;
-	// new.velocity = new.velocity + v_right * offset1;
 	Ent (new_).set (&qfields::velocity, E (new_)->velocity + (G->v_right * offset1));
-	// offset1 = random() * 300 - 150;
 	offset1 = (qbi::random () * 300.0f) - 150.0f;
-	// new.velocity = new.velocity + v_up * offset1;
 	Ent (new_).set (&qfields::velocity, E (new_)->velocity + (G->v_up * offset1));
-	// new.movetype = MOVETYPE_BOUNCE;
 	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
-	// new.solid = SOLID_NOT;
 	Ent (new_).set (&qfields::solid, qk::SOLID_NOT);
-	// new.avelocity_x = random()*600;
 	QSETF (new_, fld::avelocity_x, 387125, qbi::random () * 600.0f);
-	// new.avelocity_y = random()*600;
 	QSETF (new_, fld::avelocity_y, 387129, qbi::random () * 600.0f);
-	// new.avelocity_z = random()*600;
 	QSETF (new_, fld::avelocity_z, 387133, qbi::random () * 600.0f);
-	// new.think = SUB_Remove;
 	Ent (new_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	// new.ltime = time;
 	Ent (new_).set (&qfields::ltime, G->time);
-	// new.nextthink = time + 10 + random()*10;
 	Ent (new_).set (&qfields::nextthink, (G->time + 10.0f) + (qbi::random () * 10.0f));
-	// new.frame = 0;
 	Ent (new_).set (&qfields::frame, 0.0f);
-	// new.flags = 0;
 	Ent (new_).set (&qfields::flags, 0.0f);
-	// };
 }
 
 // rogue_new_ai.qc:123
@@ -195,20 +138,13 @@ void ViolentDeath (Ent self, float gibCount)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ViolentDeath);
-	// while(gibCount > 0)
 	while (frame.turn () && (gibCount > 0.0f))
 	{
-		// AccelerateGib ("progs/gib1.mdl", (-4 * gibCount));
 		qc::AccelerateGib (self, qstr::progs_gib1_mdl, -4.0f * gibCount);
-		// AccelerateGib ("progs/gib2.mdl", (-6 * gibCount));
 		qc::AccelerateGib (self, qstr::progs_gib2_mdl, -6.0f * gibCount);
-		// AccelerateGib ("progs/gib3.mdl", (-8 * gibCount));
 		qc::AccelerateGib (self, qstr::progs_gib3_mdl, -8.0f * gibCount);
-		// gibCount = gibCount - 3;
 		gibCount = gibCount - 3.0f;
 	}
-	// }
-	// };
 }
 
 // rogue_new_ai.qc:134
@@ -216,29 +152,17 @@ Ent StartGib (Ent self, Str gibname)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::StartGib);
-	// new = spawn();
 	int new_ = bi::spawn ().ofs ();
-	// new.origin = self.origin;
 	Ent (new_).set (&qfields::origin, self->origin);
-	// setmodel(new, gibname);
 	bi::setmodel (Ent (new_), gibname);
-	// setsize(new, '0 0 0', '0 0 0');
 	bi::setsize (Ent (new_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// new.movetype = MOVETYPE_BOUNCE;
 	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
-	// new.solid = SOLID_NOT;
 	Ent (new_).set (&qfields::solid, qk::SOLID_NOT);
-	// new.think = SUB_Remove;
 	Ent (new_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	// new.ltime = time;
 	Ent (new_).set (&qfields::ltime, G->time);
-	// new.nextthink = time + 10 + random()*10;
 	Ent (new_).set (&qfields::nextthink, (G->time + 10.0f) + (qbi::random () * 10.0f));
-	// new.frame = 0;
 	Ent (new_).set (&qfields::frame, 0.0f);
-	// new.flags = 0;
 	Ent (new_).set (&qfields::flags, 0.0f);
-	// return new;
 	return Ent (new_);
 }
 } // namespace qc

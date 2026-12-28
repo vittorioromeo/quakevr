@@ -49,19 +49,15 @@ void HIP_train_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::HIP_train_use);
 	const Ent self = game::self ();
-	// if(self.think != HIP_func_train_find)
 	if (self->think != game::Fn (fnum::HIP_func_train_find))
 	{
-		// if(self.velocity != '0 0 0')
 		if (qvne (self->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
-			// return;        // already activated
+			// already activated
 			return;
 		}
-		// HIP_train_next();
 	}
 	qc::HIP_train_next ();
-	// };
 }
 
 // hip_train.qc:19
@@ -69,29 +65,20 @@ void HIP_train_wait (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::HIP_train_wait);
-	// if(self.wait)
 	if (self->wait != 0.0f)
 	{
-		// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
-		// if(self.wait != -1)
 		if (self->wait != -1.0f)
 		{
-			// self.nextthink = self.ltime + self.wait;
 			self.set (&qfields::nextthink, self->ltime + self->wait);
-			// self.wait = 0;
 			self.set (&qfields::wait, 0.0f);
 		}
-		// else
-		// self.nextthink = self.ltime + 0.1;
 	}
 	else
 	{
 		self.set (&qfields::nextthink, self->ltime + 0.100000001f);
-		// self.think = HIP_train_next;
 	}
 	self.set (&qfields::think, game::Fn (fnum::HIP_train_next));
-	// };
 }
 
 // hip_train.qc:37
@@ -100,73 +87,45 @@ void HIP_train_next ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::HIP_train_next);
 	const Ent self = game::self ();
-	// current = self.cnt;
 	float current = self->cnt;
-	// targ = find(world, targetname, self.target);
 	int targ = bi::find (G->world, fld::targetname, self->target).ofs ();
-	// self.cnt = targ.speed;
 	self.set (&qfields::cnt, E (targ)->speed);
-	// self.target = targ.target;
 	self.set (&qfields::target, E (targ)->target);
-	// if(!self.target)
 	if (QCPP_SNOT (self->target))
 	{
-		// objerror ("HIP_train_next: no next target");
 		bi::objerror (qstr::hip_train_next_no_next_target);
 	}
-	// sound(self, CHAN_VOICE, self.noise1, 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, self->noise1, 1.0f, qk::ATTN_NORM);
-	// self.wait = targ.wait;
 	self.set (&qfields::wait, E (targ)->wait);
-	// if(targ.wait)
 	if (E (targ)->wait != 0.0f)
 	{
-		// self.think = HIP_train_wait;
 		self.set (&qfields::think, game::Fn (fnum::HIP_train_wait));
-		// else
-		// self.think = HIP_train_next;
 	}
 	else
 	{
 		self.set (&qfields::think, game::Fn (fnum::HIP_train_next));
-		// if(self.goalentity.event != NULLSTR)
 	}
 	if (QI (QCPP_SNE (E (self->goalentity)->event, I (616))))
 	{
-		// temp = self.target;
 		int t0 = self->target.id ();
-		// self.target = self.goalentity.event;
 		self.set (&qfields::target, E (self->goalentity)->event);
-		// self.message = self.goalentity.message;
 		self.set (&qfields::message, E (self->goalentity)->message);
-		// SUB_UseTargets();
 		qc::SUB_UseTargets ();
-		// self.target = temp;
 		self.set (&qfields::target, game::Str (t0));
-		// self.message = string_null;
 		self.set (&qfields::message, G->string_null);
 	}
-	// self.goalentity = targ;
 	self.set (&qfields::goalentity, Ent (targ));
-	// if(current == -1)
 	if (current == -1.0f)
 	{
-		// setorigin(self, targ.origin - self.mins);
 		bi::setorigin (G->self, E (targ)->origin - self->mins);
-		// self.nextthink = self.ltime + 0.01;
 		self.set (&qfields::nextthink, self->ltime + 0.00999999978f);
-		// };
 		return;
 	}
-	// if(current>0)
 	if (current > 0.0f)
 	{
-		// self.speed = current;
 		self.set (&qfields::speed, current);
 	}
-	// SUB_CalcMove (targ.origin - self.mins, self.speed, self.think);
 	qc::SUB_CalcMove (self, E (targ)->origin - self->mins, self->speed, self->think);
-	// };
 }
 
 // hip_train.qc:100
@@ -174,25 +133,16 @@ void HIP_func_train_find (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::HIP_func_train_find);
-	// targ = find(world, targetname, self.target);
 	int targ = bi::find (G->world, fld::targetname, self->target).ofs ();
-	// self.goalentity = targ;
 	self.set (&qfields::goalentity, Ent (targ));
-	// self.cnt = targ.speed;
 	self.set (&qfields::cnt, E (targ)->speed);
-	// self.target = targ.target;
 	self.set (&qfields::target, E (targ)->target);
-	// setorigin(self, targ.origin - self.mins);
 	bi::setorigin (self, E (targ)->origin - self->mins);
-	// if(!self.targetname)
 	if (QCPP_SNOT (self->targetname))
 	{
-		// self.nextthink = self.ltime + 0.1;
 		self.set (&qfields::nextthink, self->ltime + 0.100000001f);
-		// self.think = HIP_train_next;
 		self.set (&qfields::think, game::Fn (fnum::HIP_train_next));
 	}
-	// };
 }
 
 /*QUAKED func_train2 (0 .5 .8) ?
@@ -229,83 +179,53 @@ void func_train2 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_train2);
-	// if(!self.speed)
 	if (!QI (self->speed))
 	{
-		// self.speed = 100;
 		self.set (&qfields::speed, 100.0f);
 	}
-	// if(!self.target)
 	if (QCPP_SNOT (self->target))
 	{
-		// objerror ("func_train without a target");
 		bi::objerror (qstr::func_train_without_a_target);
 	}
-	// if(!self.dmg)
 	if (!QI (self->dmg))
 	{
-		// self.dmg = 2;
 		self.set (&qfields::dmg, 2.0f);
 	}
-	// if(!self.noise)
 	if (QCPP_SNOT (self->noise))
 	{
-		// if(self.sounds == 0)
 		if (self->sounds == 0.0f)
 		{
-			// self.noise = ("misc/null.wav");
 			self.set (&qfields::noise, qstr::misc_null_wav);
 		}
-		// if(self.sounds == 1)
 		if (self->sounds == 1.0f)
 		{
-			// self.noise = ("plats/train2.wav");
 			self.set (&qfields::noise, qstr::plats_train2_wav);
 		}
-		// if(!self.noise1)
 	}
 	if (QCPP_SNOT (self->noise1))
 	{
-		// if(self.sounds == 0)
 		if (self->sounds == 0.0f)
 		{
-			// self.noise1 = ("misc/null.wav");
 			self.set (&qfields::noise1, qstr::misc_null_wav);
 		}
-		// if(self.sounds == 1)
 		if (self->sounds == 1.0f)
 		{
-			// self.noise1 = ("plats/train1.wav");
 			self.set (&qfields::noise1, qstr::plats_train1_wav);
 		}
-		// precache_sound(self.noise);
 	}
 	bi::precache_sound (self->noise);
-	// precache_sound(self.noise1);
 	bi::precache_sound (self->noise1);
-	// self.cnt = 1;
 	self.set (&qfields::cnt, 1.0f);
-	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, qk::SOLID_BSP);
-	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
-	// self.blocked = train_blocked;
 	self.set (&qfields::blocked, game::Fn (fnum::train_blocked));
-	// self.use = HIP_train_use;
 	self.set (&qfields::use, game::Fn (fnum::HIP_train_use));
-	// self.classname = "train2";
 	self.set (&qfields::classname, qstr::train2);
-	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
-	// setsize(self, self.mins , self.maxs);
 	bi::setsize (self, self->mins, self->maxs);
-	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
-	// self.nextthink = self.ltime + 0.1;
 	self.set (&qfields::nextthink, self->ltime + 0.100000001f);
-	// self.think = HIP_func_train_find;
 	self.set (&qfields::think, game::Fn (fnum::HIP_func_train_find));
-	// };
 }
 } // namespace qc
 

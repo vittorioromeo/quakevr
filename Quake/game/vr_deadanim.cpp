@@ -72,7 +72,6 @@ float VR_DeadAnim_IsDead (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadAnim_IsDead);
-	// return (e.flags & FL_MONSTER) && (e.health <= 0 || e.deadflag != DEAD_NO);
 	return (float)((int)E (e)->flags & (int)qk::FL_MONSTER) && (E (e)->health <= 0.0f || E (e)->deadflag != qk::DEAD_NO);
 }
 
@@ -81,45 +80,35 @@ float VR_DeadAnim_AiThink (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadAnim_AiThink);
-	// void() f = e.think;
 	int f = E (e)->think.num ();
-	// if(!f || f == SUB_Null)
 	if ((!(f)) || (f == game::Fn (fnum::SUB_Null).num ()))
 	{
-		// return 0;
 		return 0.0f;
 	}
-	// if(f == e.th_stand || f == e.ad_th_stand) { return 1; }
 	if (f == E (e)->th_stand.num () || f == E (e)->ad_th_stand.num ())
 	{
 		return 1.0f;
 	}
-	// if(f == e.th_walk || f == e.ad_th_walk) { return 2; }
 	if (f == E (e)->th_walk.num () || f == E (e)->ad_th_walk.num ())
 	{
 		return 2.0f;
 	}
-	// if(f == e.th_run || f == e.ad_th_run) { return 3; }
 	if (f == E (e)->th_run.num () || f == E (e)->ad_th_run.num ())
 	{
 		return 3.0f;
 	}
-	// if(f == e.th_missile || f == e.ad_th_missile) { return 4; }
 	if (f == E (e)->th_missile.num () || f == E (e)->ad_th_missile.num ())
 	{
 		return 4.0f;
 	}
-	// if(f == e.th_melee || f == e.ad_th_melee) { return 5; }
 	if (f == E (e)->th_melee.num () || f == E (e)->ad_th_melee.num ())
 	{
 		return 5.0f;
 	}
-	// if(f == e.ad_th_wakeup) { return 6; }
 	if (f == E (e)->ad_th_wakeup.num ())
 	{
 		return 6.0f;
 	}
-	// return 0;
 	return 0.0f;
 }
 
@@ -128,32 +117,26 @@ game::Str VR_DeadAnim_Name (float xWhich)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadAnim_Name);
-	// if(xWhich == 1) { return "stand"; }
 	if (xWhich == 1.0f)
 	{
 		return qstr::stand;
 	}
-	// if(xWhich == 2) { return "walk"; }
 	if (xWhich == 2.0f)
 	{
 		return qstr::walk;
 	}
-	// if(xWhich == 3) { return "run"; }
 	if (xWhich == 3.0f)
 	{
 		return qstr::run;
 	}
-	// if(xWhich == 4) { return "missile attack"; }
 	if (xWhich == 4.0f)
 	{
 		return qstr::missile_attack;
 	}
-	// if(xWhich == 5) { return "melee attack"; }
 	if (xWhich == 5.0f)
 	{
 		return qstr::melee_attack;
 	}
-	// return "wake-up";
 	return qstr::wake_up;
 }
 
@@ -161,18 +144,13 @@ game::Str VR_DeadAnim_Name (float xWhich)
 void VR_DeadAnim_Warn (Ent e, game::Str xWhat)
 {
 	QCPP_ENTERF (19745);
-	// vr_deadanim_count = vr_deadanim_count + 1;
 	G->vr_deadanim_count = G->vr_deadanim_count + 1.0f;
-	// e.vr_da_warned = e.vr_da_warned + 1;
 	QSETF (e, fld::vr_da_warned, 639350, E (e)->vr_da_warned + 1.0f);
-	// if(e.vr_da_warned > VR_DA_WARN_MOST)
 	if (E (e)->vr_da_warned > qk::VR_DA_WARN_MOST)
 	{
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// e.classname, e.health, e.deadflag, e.vr_headless, isragdoll(e), xWhat, time - e.vr_da_dead));
 	bi::isragdoll (e);
 	bi::dprint (bi::sprintf (qstr::deadanim_dead_s_health_g_deadflag,
 	                         E (e)->classname.bits (),
@@ -182,9 +160,7 @@ void VR_DeadAnim_Warn (Ent e, game::Str xWhat)
 	                         F (OFS_RETURN),
 	                         xWhat,
 	                         G->time - E (e)->vr_da_dead));
-	// dprint(sprintf(" (frame %g, solid %g, movetype %g, at %v)\n", e.frame, e.solid, e.movetype, e.origin));
 	bi::dprint (bi::sprintf (qstr::frame_g_solid_g_movetype_g, E (e)->frame, E (e)->solid, E (e)->movetype, E (e)->origin));
-	// };
 	QCPP_LEAVE ();
 	return;
 }
@@ -194,21 +170,17 @@ void VR_DeadAnim_Frame ()
 {
 	QCPP_ENTERF (19746);
 	float t1 = F (86936); // (read before written on a path: the VM's slot)
-	// if(!cvar_hget(cvarh_vr_debug_deadanim))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_debug_deadanim)))
 	{
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// for(entity e = nextent(world); e; e = nextent(e))
 	int e = bi::nextent (G->world).ofs ();
 	for (;;)
 	{
 		QCPP_LOOP ();
 		if (!e)
 			break;
-		// if(!VR_DeadAnim_IsDead(e) || !e.modelindex)
 		float t0 = !qc::VR_DeadAnim_IsDead (Ent (e));
 		if (!QI (t0))
 		{
@@ -216,60 +188,42 @@ void VR_DeadAnim_Frame ()
 		}
 		if (t0 || t1)
 		{
-			// e.vr_da_dead = 0;
 			QSETF (e, fld::vr_da_dead, 639397, 0.0f);
-			// continue;
-			// if(!e.vr_da_dead || e.modelindex != e.vr_da_model)
 		}
 		else
 		{
 			if (!E (e)->vr_da_dead || (E (e)->modelindex != E (e)->vr_da_model))
 			{
-				// e.vr_da_dead = time;
 				QSETF (e, fld::vr_da_dead, 639408, G->time);
-				// e.vr_da_frame = e.frame;
 				QSETF (e, fld::vr_da_frame, 639411, E (e)->frame);
-				// e.vr_da_model = e.modelindex;
 				QSETF (e, fld::vr_da_model, 639414, E (e)->modelindex);
-				// e.vr_da_warned = 0;
 				QSETF (e, fld::vr_da_warned, 639416, 0.0f);
-				// e.vr_da_moved = 0;
 				QSETF (e, fld::vr_da_moved, 639418, 0.0f);
 			}
-			// float ai = VR_DeadAnim_AiThink(e);
 			float ai = qc::VR_DeadAnim_AiThink (Ent (e));
-			// if(ai && e.nextthink > 0)
 			if (ai && (E (e)->nextthink > 0.0f))
 			{
-				// VR_DeadAnim_Warn(e, sprintf("runs its %s", VR_DeadAnim_Name(ai)));
 				I (OFS_RETURN) = qc::VR_DeadAnim_Name (ai).id ();
 				bi::sprintf (qstr::runs_its_s, F (OFS_RETURN));
 				qc::VR_DeadAnim_Warn (Ent (e), game::Str (QI (F (OFS_RETURN))));
-				// else if(e.frame != e.vr_da_frame && time > e.vr_da_dead + VR_DA_SETTLE)
 			}
 			else
 			{
 				if ((E (e)->frame != E (e)->vr_da_frame) && (G->time > (E (e)->vr_da_dead + qk::VR_DA_SETTLE)))
 				{
-					// if(time - e.vr_da_moved < VR_DA_AGAIN)
 					if ((G->time - E (e)->vr_da_moved) < qk::VR_DA_AGAIN)
 					{
-						// VR_DeadAnim_Warn(e, sprintf("animates (frame %g to %g)", e.vr_da_frame, e.frame));
 						bi::sprintf (qstr::animates_frame_g_to_g, E (e)->vr_da_frame, E (e)->frame);
 						qc::VR_DeadAnim_Warn (Ent (e), game::Str (QI (F (OFS_RETURN))));
 					}
-					// e.vr_da_moved = time;
 					QSETF (e, fld::vr_da_moved, 639458, G->time);
 				}
-				// e.vr_da_frame = e.frame;
 			}
 			t1 = QF (QCPP_ADDRESS (e, fld::vr_da_frame, 639461));
 			QCPP_STOREP (QI (t1), QI (E (e)->frame));
-			// }
 		}
 		e = bi::nextent (Ent (e)).ofs ();
 	}
-	// };
 	QCPP_LEAVE ();
 	return;
 }
@@ -280,32 +234,23 @@ Ent VR_DeadAnim_Nearest (Ent self, float xLive)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadAnim_Nearest);
 	int ternary;
-	// entity best = world;
 	int best = G->world.ofs ();
-	// float bestDist = 100000;
 	float bestDist = 100000.0f;
-	// for(entity m = nextent(world); m; m = nextent(m))
 	int m = bi::nextent (G->world).ofs ();
 	while (frame.turn () && m)
 	{
-		// if((m.flags & FL_MONSTER) && m.modelindex && (xLive ? !VR_DeadAnim_IsDead(m) : VR_DeadAnim_IsDead(m)) &&
 		float t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER) && E (m)->modelindex;
 		if (QI (t0))
 		{
 			ternary = xLive != 0.0f ? QI (!qc::VR_DeadAnim_IsDead (Ent (m))) : QI (qc::VR_DeadAnim_IsDead (Ent (m)));
 		}
-		// vlen(m.origin - self.origin) < bestDist)
 		if (t0 && QF (ternary) && (qbi::vlen (E (m)->origin - self->origin) < bestDist))
 		{
-			// best = m;
 			best = m;
-			// bestDist = vlen(m.origin - self.origin);
 			bestDist = qbi::vlen (E (m)->origin - self->origin);
 		}
-		// }
 		m = bi::nextent (Ent (m)).ofs ();
 	}
-	// return best;
 	return Ent (best);
 }
 
@@ -313,35 +258,26 @@ Ent VR_DeadAnim_Nearest (Ent self, float xLive)
 void VR_DeadAnim_Test (float xMode)
 {
 	QCPP_ENTERF (19748);
-	// if(xMode == 20 || xMode == 21 || xMode == 22)
 	if ((xMode == 20.0f) || (xMode == 21.0f) || (xMode == 22.0f))
 	{
-		// VR_DeadLeap_Start(xMode); // (the leapers' scenes: vr_deadleap_test.qc)
+		// (the leapers' scenes: vr_deadleap_test.qc)
 		qc::VR_DeadLeap_Start (xMode);
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(xMode == 1)
 	if (xMode == 1.0f)
 	{
-		// float n = 0;
 		float n = 0.0f;
-		// for(entity e = nextent(world); e; e = nextent(e))
 		int e = bi::nextent (G->world).ofs ();
 		for (;;)
 		{
 			QCPP_LOOP ();
 			if (!e)
 				break;
-			// if(VR_DeadAnim_IsDead(e) && e.modelindex)
 			if (qc::VR_DeadAnim_IsDead (Ent (e)) && E (e)->modelindex)
 			{
-				// n = n + 1;
 				n = n + 1.0f;
-				// e.classname, e.vr_da_dead ? time - e.vr_da_dead : -1, e.frame, VR_DeadAnim_AiThink(e), e.vr_headless,
 				float ternary = E (e)->vr_da_dead != 0.0f ? G->time - E (e)->vr_da_dead : -1.0f;
-				// isragdoll(e), e.vr_da_warned));
 				float t0 = qc::VR_DeadAnim_AiThink (Ent (e));
 				bi::isragdoll (Ent (e));
 				bi::dprint (bi::sprintf (qstr::deadanim_s_dead_1f_s_frame,
@@ -353,150 +289,99 @@ void VR_DeadAnim_Test (float xMode)
 				                         F (OFS_RETURN),
 				                         E (e)->vr_da_warned));
 			}
-			// }
 			e = bi::nextent (Ent (e)).ofs ();
 		}
-		// dprint(sprintf("deadanim: report: %g dead watched, %g warnings, time %.1f\n", n, vr_deadanim_count, time));
 		bi::dprint (bi::sprintf (qstr::deadanim_report_g_dead_watched_g, n, G->vr_deadanim_count, G->time));
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// entity m = VR_DeadAnim_Nearest(xMode != 5 && xMode != 7);
 	int m = qc::VR_DeadAnim_Nearest (game::self (), float ((xMode != 5.0f) && (xMode != 7.0f))).ofs ();
-	// if(m == world)
 	if (m == G->world.ofs ())
 	{
-		// dprint(sprintf("deadanim: test %g: no monster\n", xMode));
 		bi::dprint (bi::sprintf (qstr::deadanim_test_g_no_monster_nl, xMode));
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// entity oself = self;
 	int oself = G->self.ofs ();
-	// float r = 0;
 	float r = 0.0f;
-	// if(xMode == 2 || xMode == 3)
 	if ((xMode == 2.0f) || (xMode == 3.0f))
 	{
-		// vector dir = m.origin - self.origin;
 		glm::vec3 dir = E (m)->origin - E (G->self)->origin;
-		// dir_z = 0;
 		dir.z = 0.0f;
-		// if(xMode == 2)
 		if (xMode == 2.0f)
 		{
-			// if(ragdollcanstagger(m))
 			if (bi::ragdollcanstagger (Ent (m)) != 0.0f)
 			{
-				// r = VR_Knockdown_Stagger(m, normalize(dir), 0.4, 1);
 				r = qc::VR_Knockdown_Stagger (Ent (m), qbi::normalize (dir), 0.400000006f, 1.0f);
 			}
-			// else
-			// r = VR_Parry_Ragdoll(m, self, 1);
 		}
 		else
 		{
 			r = qc::VR_Parry_Ragdoll (Ent (m), G->self, 1.0f);
-			// else if(xMode == 4)
 		}
 	}
 	else if (xMode == 4.0f)
 	{
-		// self = m;
 		G->self = Ent (m);
-		// if(m.ad_classtype == ad_CT_MONZOMBIEK)
 		if (E (m)->ad_classtype == qk::ad_CT_MONZOMBIEK)
 		{
-			// ad_zombiek_knockdown();
 			qc::ad_zombiek_knockdown (game::self ());
-			// r = 1;
 			r = 1.0f;
-			// else if(m.ad_classtype == ad_CT_MONZOMBIE || m.ad_classtype == ad_CT_MONMUMMY)
 		}
 		else
 		{
 			if (E (m)->ad_classtype == qk::ad_CT_MONZOMBIE || E (m)->ad_classtype == qk::ad_CT_MONMUMMY)
 			{
-				// ad_zombie_paine1();
 				game::playFrame (game::Fn (fnum::ad_zombie_paine1));
-				// r = 1;
 				r = 1.0f;
-				// else if(m.classname == "monster_zombie")
 			}
 			else if (QCPP_SEQ (E (m)->classname, qstr::monster_zombie))
 			{
-				// zombie_paine1();
 				game::playFrame (game::Fn (fnum::zombie_paine1));
-				// r = 1;
 				r = 1.0f;
 			}
-			// self = oself;
 		}
 		G->self = Ent (oself);
-		// else if(xMode == 5)
 	}
 	else if (xMode == 5.0f)
 	{
-		// if(m.use)
 		if (E (m)->use)
 		{
-			// activator = self;
 			G->activator = G->self;
-			// ad_activator = self;
 			G->ad_activator = G->self;
-			// self = m;
 			G->self = Ent (m);
-			// self.use();
 			QCALLD (E (G->self)->use);
-			// self = oself;
 			G->self = Ent (oself);
-			// r = 1;
 			r = 1.0f;
 		}
-		// else if(xMode == 6)
 	}
 	else if (xMode == 6.0f)
 	{
-		// T_Damage(m, self, self, max(1, m.health));
 		qc::T_Damage (Ent (m), G->self, G->self, qbi::max_ (1.0f, E (m)->health));
-		// r = 1;
 		r = 1.0f;
-		// else if(xMode == 8)
 	}
 	else if (xMode == 8.0f)
 	{
-		// self = m;
 		G->self = Ent (m);
-		// if(m.ad_classtype == ad_CT_MONZOMBIEK)
 		if (E (m)->ad_classtype == qk::ad_CT_MONZOMBIEK)
 		{
-			// ad_zombiek_onground(ad_MONAI_ZOMBIEFLR);
 			qc::ad_zombiek_onground (game::self (), qk::ad_MONAI_ZOMBIEFLR);
-			// r = 1;
 			r = 1.0f;
-			// else if(m.ad_classtype == ad_CT_MONZOMBIE || m.ad_classtype == ad_CT_MONMUMMY)
 		}
 		else
 		{
 			if (E (m)->ad_classtype == qk::ad_CT_MONZOMBIE || E (m)->ad_classtype == qk::ad_CT_MONMUMMY)
 			{
-				// ad_zombie_onground(ad_MONAI_ZOMBIEFLR);
 				qc::ad_zombie_onground (game::self (), qk::ad_MONAI_ZOMBIEFLR);
-				// r = 1;
 				r = 1.0f;
 			}
-			// self = oself;
 		}
 		G->self = Ent (oself);
-		// else if(xMode == 9)
 	}
 	else
 	{
 		if (xMode == 9.0f)
 		{
-			// m.classname, m.vr_knockdown, m.vr_kd_stagger, m.vr_kd_parry, m.frame, isragdoll(m)));
 			bi::isragdoll (Ent (m));
 			bi::dprint (bi::sprintf (qstr::deadanim_test_9_s_before_the,
 			                         E (m)->classname.bits (),
@@ -505,23 +390,18 @@ void VR_DeadAnim_Test (float xMode)
 			                         E (m)->vr_kd_parry,
 			                         E (m)->frame,
 			                         F (OFS_RETURN)));
-			// return;
 			QCPP_LEAVE ();
 			return;
 		}
-		// else if(xMode == 7)
 		if (xMode == 7.0f)
 		{
-			// r = VR_DeadAnim_AiThink(m);
 			r = qc::VR_DeadAnim_AiThink (Ent (m));
-			// m.nextthink - time, m.frame));
 			bi::dprint (bi::sprintf (qstr::deadanim_test_7_s_think_ai,
 			                         E (m)->classname.bits (),
 			                         r,
 			                         E (m)->nextthink - G->time,
 			                         E (m)->frame));
 		}
-		// m.vr_knockdown, isragdoll(m)));
 	}
 	bi::isragdoll (Ent (m));
 	bi::dprint (bi::sprintf (qstr::deadanim_test_g_on_s_g,
@@ -531,7 +411,6 @@ void VR_DeadAnim_Test (float xMode)
 	                         E (m)->health,
 	                         E (m)->vr_knockdown,
 	                         F (OFS_RETURN)));
-	// };
 	QCPP_LEAVE ();
 	return;
 }
@@ -541,33 +420,20 @@ void VR_DeadAnim_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DeadAnim_TestFrame);
-	// VR_DeadLeap_Frame();
 	qc::VR_DeadLeap_Frame ();
-	// float ask = cvar_hget(cvarh_vr_deadanim_test);
 	float ask = qbi::cvar_hget (G->cvarh_vr_deadanim_test);
-	// if(!ask)
 	if (!QI (ask))
 	{
-		// return;
 		return;
 	}
-	// cvar_set("vr_deadanim_test", "0");
 	bi::cvar_set (qstr::vr_deadanim_test, qstr::n0);
-	// entity p = VR_Player();
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// if(p == world)
 	if (p == G->world.ofs ())
 	{
-		// return;
 		return;
 	}
-	// entity oself = self;
-	// self = p;
 	const SelfScope selfScope {Ent (p)};
-	// VR_DeadAnim_Test(ask);
 	qc::VR_DeadAnim_Test (ask);
-	// self = oself;
-	// };
 }
 } // namespace qc
 

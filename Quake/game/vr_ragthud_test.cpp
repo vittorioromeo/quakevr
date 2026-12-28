@@ -75,237 +75,153 @@ void VR_RTH_Frame ()
 	const FnFrame frame (fnum::VR_RTH_Frame);
 	float t0, t4;
 	int ternary_77523, ternary_77524, ternary_77525;
-	// entity p = vr_agt_player;
 	int p = G->vr_agt_player.ofs ();
-	// entity g = vr_agt_grunt;
 	int g_ = G->vr_agt_grunt.ofs ();
-	// if(mapname != "vrclimb")
 	if (QI (QCPP_SNE (G->mapname, qstr::vrclimb)))
 	{
-		// VR_AGT_Print(sprintf("ragdoll thuds: NOT RUN on %s: map vrclimb", mapname));
 		qc::VR_AGT_Print (Str (QI (bi::sprintf (qstr::ragdoll_thuds_not_run_on_s, G->mapname).bits ())));
-		// cvar_set("vr_agrunt_test", "0");
 		bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
-		// return;
 		return;
 	}
-	// float ledge = rth_trial != 1 && rth_trial != 4;
 	float ledge = (G->rth_trial != 1.0f) && (G->rth_trial != 4.0f);
-	// float off = rth_trial == 3 || rth_trial == 4;
 	float off = (G->rth_trial == 3.0f) || float (G->rth_trial == 4.0f);
-	// float dies = rth_trial == 2;
 	float dies = G->rth_trial == 2.0f;
-	// float smashing = rth_trial == 5;
 	float smashing = G->rth_trial == 5.0f;
-	// if(rth_step == 0)
 	if (G->rth_step == 0.0f)
 	{
-		// if(rth_trial >= RTH_TRIALS)
 		if (G->rth_trial >= qk::RTH_TRIALS)
 		{
-			// VR_AGPT_Clear();
 			qc::VR_AGPT_Clear ();
-			// p.flags = p.flags - (p.flags & FL_NOTARGET);
 			Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
-			// cvar_set("vr_knockdown_chance", ftos(rth_keep_chance));
 			bi::cvar_set (qstr::vr_knockdown_chance, Str (QI (bi::ftos (G->rth_keep_chance).bits ())));
-			// localcmd(sprintf("tune vr_physsound_living %g\n", rth_keep_living)); // (a tuning constant: tune)
+			// (a tuning constant: tune)
 			bi::localcmd (bi::sprintf (qstr::tune_vr_physsound_living_g_nl, G->rth_keep_living));
-			// rth_trial = 0; // (another run starts over)
+			// (another run starts over)
 			G->rth_trial = 0.0f;
-			// cvar_set("vr_agrunt_test", "0");
 			bi::cvar_set (qstr::vr_agrunt_test, qstr::n0);
-			// return;
 			return;
 		}
-		// if(rth_trial == 0)
 		if (G->rth_trial == 0.0f)
 		{
-			// rth_keep_chance = cvar_hget(cvarh_vr_knockdown_chance);
 			G->rth_keep_chance = qbi::cvar_hget (G->cvarh_vr_knockdown_chance);
-			// rth_keep_living = cvar_hget(cvarh_vr_physsound_living);
 			G->rth_keep_living = qbi::cvar_hget (G->cvarh_vr_physsound_living);
-			// cvar_set("vr_knockdown_chance", "100");
 			bi::cvar_set (qstr::vr_knockdown_chance, qstr::n100);
 		}
-		// localcmd(sprintf("tune vr_physsound_living %g\n", off ? 0 : rth_keep_living)); // (before the shove: the spawn's 0.4 s)
+		// (before the shove: the spawn's 0.4 s)
 		bi::localcmd (bi::sprintf (qstr::tune_vr_physsound_living_g_nl, off != 0.0f ? 0.0f : G->rth_keep_living));
-		// p.flags = p.flags | FL_NOTARGET;
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
-		// VR_AGPT_EmptyHand(p);
 		qc::VR_AGPT_EmptyHand (Ent (p));
-		// VR_AGPT_Clear();
 		qc::VR_AGPT_Clear ();
-		// vector at = '0 0 0';
 		glm::vec3 at = glm::vec3 (0.0f, 0.0f, 0.0f);
-		// at_x = RTH_LIP + (ledge ? 24 : 128);
 		at.x = qk::RTH_LIP + (ledge != 0.0f ? 24.0f : 128.0f);
-		// at_y = 240 + 60 * rth_trial; // (along the ledge)
+		// (along the ledge)
 		at.y = 240.0f + (60.0f * G->rth_trial);
 		// at_z = RTH_TOP + 24;
 		at.z = 72.0f;
-		// setorigin(p, at + '48 0 0');
 		bi::setorigin (Ent (p), at + glm::vec3 (48.0f, 0.0f, 0.0f));
-		// p.velocity = '0 0 0';
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// vr_agt_grunt = g = VR_AGT_Spawn(WID_SHOTGUN, 40);
 		int t90 = qc::VR_AGT_Spawn (WID_SHOTGUN, 40.0f).ofs ();
 		g_ = t90;
 		G->vr_agt_grunt = Ent (t90);
-		// setorigin(g, at);
 		bi::setorigin (Ent (g_), at);
-		// g.angles_y = 0; // (facing the shover)
+		// (facing the shover)
 		QSETF (g_, fld::angles_y, 734199, 0.0f);
-		// rth_t0 = time;
 		G->rth_t0 = G->time;
-		// rth_step = 1;
 		G->rth_step = 1.0f;
-		// return;
 		return;
 	}
-	// if(rth_step == 1)
 	if (G->rth_step == 1.0f)
 	{
-		// if(!g.takedamage || time < rth_t0 + 0.4)
 		if (!E (g_)->takedamage || (G->time < (G->rth_t0 + 0.400000006f)))
 		{
-			// return; // (started)
+			// (started)
 			return;
 		}
-		// if(g.vr_wp_pack)
 		if (E (g_)->vr_wp_pack)
 		{
-			// remove(g.vr_wp_pack); // (as vr_ledgeshove_test.qc)
+			// (as vr_ledgeshove_test.qc)
 			bi::remove (E (g_)->vr_wp_pack);
-			// g.vr_wp_pack = world;
 			Ent (g_).set (&qfields::vr_wp_pack, G->world);
 		}
-		// g.health = 2000; // (the fall never kills it: alive all the way down)
+		// (the fall never kills it: alive all the way down)
 		Ent (g_).set (&qfields::health, 2000.0f);
-		// rth_z0 = g.origin_z;
 		G->rth_z0 = E (g_)->origin.z;
-		// rth_k0 = physsoundinfo(g, 0);
 		G->rth_k0 = bi::physsoundinfo (Ent (g_), 0.0f);
-		// rth_land = -1;
 		G->rth_land = -1.0f;
-		// rth_n = 0;
 		G->rth_n = 0.0f;
-		// rth_vol = 0;
 		G->rth_vol = 0.0f;
-		// rth_burst = 0;
 		G->rth_burst = 0.0f;
-		// rth_still = 0;
 		G->rth_still = 0.0f;
-		// rth_last = g.origin;
 		G->rth_last = E (g_)->origin;
-		// entity oldself = self;
-		// self = p;
 		{
 			const SelfScope selfScope {Ent (p)};
-			// vr_bash_exhaust_dmg = 0;
 			G->vr_bash_exhaust_dmg = 0.0f;
-			// vr_bash_exhaust_push = 0;
 			G->vr_bash_exhaust_push = 0.0f;
-			// if(ledge)
 			if (ledge != 0.0f)
 			{
-				// VR_Bash_Hit(g, g.origin, '-1 0 0', QVR_HITKIND_SHOVE, -1, 1, VR_Shove_HandsPush(TRUE));
 				float t91 = qc::VR_Shove_HandsPush (1.0f);
 				qc::VR_Bash_Hit (Ent (g_), E (g_)->origin, glm::vec3 (-1.0f, 0.0f, 0.0f), qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f, t91);
-				// else if(!VR_Knockdown_Try(g, '1 0 0', QVR_HITKIND_SHOVE, -1, 1))
 			}
 			else
 			{
 				if (!QI (qc::VR_Knockdown_Try (Ent (g_), glm::vec3 (1.0f, 0.0f, 0.0f), qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f)))
 				{
-					// VR_Knockdown_Start(g);
 					qc::VR_Knockdown_Start (Ent (g_));
 				}
-				// self = oldself;
 			}
 		}
-		// if(dies)
 		if (dies != 0.0f)
 		{
-			// g.health = 1; // (its landing kills it: its death scream as it lands)
+			// (its landing kills it: its death scream as it lands)
 			Ent (g_).set (&qfields::health, 1.0f);
 		}
-		// if(smashing)
 		if (smashing != 0.0f)
 		{
-			// g.vr_rsmash_next = time + 20; // (as if a strike of yours smashed it all the way: VR_RagSmash's cooldown)
+			// (as if a strike of yours smashed it all the way: VR_RagSmash's cooldown)
 			Ent (g_).set (&qfields::vr_rsmash_next, G->time + 20.0f);
 		}
-		// rth_t0 = time;
 		G->rth_t0 = G->time;
-		// rth_step = 2;
 		G->rth_step = 2.0f;
-		// return;
 		return;
 	}
-	// float k = physsoundinfo(g, 0) - rth_k0;
 	bi::physsoundinfo (Ent (g_), 0.0f);
 	float k = F (OFS_RETURN) - G->rth_k0;
-	// if(k > rth_n)
 	if (k > G->rth_n)
 	{
-		// rth_n = k;
 		G->rth_n = k;
-		// rth_vol = max(rth_vol, physsoundinfo(g, 2));
 		bi::physsoundinfo (Ent (g_), 2.0f);
 		G->rth_vol = qbi::max_ (G->rth_vol, F (OFS_RETURN));
-		// float slot = rth_n - 8 * floor(rth_n / 8);
 		float slot = G->rth_n - (8.0f * qbi::floor (G->rth_n / 8.0f));
-		// rth_times[slot] = time;
 		game::ref (G->rth_times, slot) = G->time;
-		// float inSecond = 0;
 		float inSecond = 0.0f;
-		// float i = 0;
 		float i = 0.0f;
-		// while(i < 8)
 		while (frame.turn () && (i < 8.0f))
 		{
-			// inSecond = inSecond + ((rth_times[i] > 0 && time - rth_times[i] < 1) ? 1 : 0);
 			t0 = game::at (G->rth_times, i) > 0.0f;
 			if (QI (t0))
 			{
 				t4 = (G->time - game::at (G->rth_times, i)) < 1.0f;
 			}
 			inSecond = inSecond + (t0 && t4 ? 1.0f : 0.0f);
-			// i = i + 1;
 			i = i + 1.0f;
 		}
-		// }
-		// rth_burst = max(rth_burst, inSecond);
 		G->rth_burst = qbi::max_ (G->rth_burst, inSecond);
-		// if(rth_land < 0 && g.origin_z < rth_z0 - 64)
 		if ((G->rth_land < 0.0f) && (E (g_)->origin.z < (G->rth_z0 - 64.0f)))
 		{
-			// rth_land = rth_n;
 			G->rth_land = G->rth_n;
 		}
-		// rth_still = vlen(g.origin - rth_last) < 0.5 ? rth_still + 1 : 0;
 	}
 	G->rth_still = qbi::vlen (E (g_)->origin - G->rth_last) < 0.5f ? G->rth_still + 1.0f : 0.0f;
-	// rth_last = g.origin;
 	G->rth_last = E (g_)->origin;
-	// float back = g.health > 0 && time > rth_t0 + 0.5 && g.vr_knockdown != 1;
 	float back = (E (g_)->health > 0.0f) && (G->time > (G->rth_t0 + 0.5f)) && (E (g_)->vr_knockdown != 1.0f);
-	// float lying = !g.vr_kd_stagger && rth_still >= 72;
 	float lying = (!E (g_)->vr_kd_stagger) && (G->rth_still >= 72.0f);
-	// float timedout = time > rth_t0 + 8;
 	float timedout = G->time > (G->rth_t0 + 8.0f);
-	// if(!back && !lying && !timedout)
 	if ((!back) && (!lying) && (!timedout))
 	{
-		// return;
 		return;
 	}
-	// float fell = g.origin_z < rth_z0 - 150;
 	float fell = E (g_)->origin.z < (G->rth_z0 - 150.0f);
-	// string name = ledge ? "off the ledge" : "the flat knockdown";
 	int name = ledge != 0.0f ? qstr::off_the_ledge.id () : qstr::the_flat_knockdown.id ();
-	// name = dies ? strcat(name, ", killed by its landing") : off ? strcat(name, ", Living Bodies 0") :
 	if (dies != 0.0f)
 	{
 		t0 = bi::strcat (Str (name), qstr::killed_by_its_landing).bits ();
@@ -317,7 +233,6 @@ void VR_RTH_Frame ()
 		{
 			t0 = bi::strcat (Str (name), qstr::living_bodies_0).bits ();
 			ternary_77524 = QI (t0);
-			// smashing ? strcat(name, ", its smash sounding") : name;
 		}
 		else
 		{
@@ -335,9 +250,7 @@ void VR_RTH_Frame ()
 		ternary_77523 = ternary_77524;
 	}
 	name = ternary_77523;
-	// string ending = back ? "back up" : lying ? "lying still" : "timed out";
 	int ending = back != 0.0f ? qstr::back_up.id () : (lying != 0.0f ? qstr::lying_still.id () : qstr::timed_out.id ());
-	// rth_burst, ending, g.health > 0 ? "alive" : "dead"));
 	qc::VR_AGT_Print (Str (QI (
 	    bi::sprintf (qstr::s_g_knocks_the_loudest_2f,
 	                 name,
@@ -347,66 +260,44 @@ void VR_RTH_Frame ()
 	                 ending,
 	                 E (g_)->health > 0.0f ? qstr::alive.id () : qstr::dead.id ())
 	        .bits ())));
-	// if(off)
 	if (off != 0.0f)
 	{
-		// VR_AGT_Check(sprintf("%s: Living Bodies 0, no knocks (%g)", ledge ? "the ledge" : "the flat", rth_n), rth_n == 0);
 		bi::sprintf (qstr::s_living_bodies_0_no_knocks, ledge != 0.0f ? qstr::the_ledge.id () : qstr::the_flat.id (), G->rth_n);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rth_n == 0.0f));
-		// else if(smashing)
 	}
 	else if (smashing != 0.0f)
 	{
-		// VR_AGT_Check(sprintf("the ledge, its smash sounding: no knock on top (%g)", rth_n), rth_n == 0 && fell);
 		bi::sprintf (qstr::the_ledge_its_smash_sounding_no, G->rth_n);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((G->rth_n == 0.0f) && fell));
-		// else if(ledge)
 	}
 	else if (ledge != 0.0f)
 	{
-		// VR_AGT_Check("off the ledge: it fell into the trench", fell);
 		qc::VR_AGT_Check (qstr::off_the_ledge_it_fell_into, fell);
-		// if(dies)
 		if (dies != 0.0f)
 		{
-			// VR_AGT_Check("off the ledge: its landing killed it", g.health <= 0);
 			qc::VR_AGT_Check (qstr::off_the_ledge_its_landing_killed, float (E (g_)->health <= 0.0f));
 		}
-		// rth_land < 0 ? 0 : rth_n - rth_land + 1, rth_n), rth_land > 0);
 		bi::sprintf (qstr::off_the_ledge_it_knocked_as, G->rth_land < 0.0f ? 0.0f : (G->rth_n - G->rth_land) + 1.0f, G->rth_n);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rth_land > 0.0f));
-		// VR_AGT_Check(sprintf("off the ledge: no rattle (%g in a second, at most %g)", rth_burst, RTH_MOST), rth_burst <= RTH_MOST);
 		bi::sprintf (qstr::off_the_ledge_no_rattle_g, G->rth_burst, qk::RTH_MOST);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rth_burst <= qk::RTH_MOST));
-		// else
-		// VR_AGT_Check(sprintf("the flat knockdown: it knocked (%g)", rth_n), rth_n > 0);
 	}
 	else
 	{
 		bi::sprintf (qstr::the_flat_knockdown_it_knocked_g, G->rth_n);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rth_n > 0.0f));
-		// VR_AGT_Check(sprintf("the flat knockdown: no rattle (%g in a second, at most %g)", rth_burst, RTH_MOST), rth_burst <= RTH_MOST);
 		bi::sprintf (qstr::the_flat_knockdown_no_rattle_g, G->rth_burst, qk::RTH_MOST);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (G->rth_burst <= qk::RTH_MOST));
-		// float i2 = 0;
 	}
 	float i2 = 0.0f;
-	// while(i2 < 8)
 	while (frame.turn () && (i2 < 8.0f))
 	{
-		// rth_times[i2] = 0;
 		game::ref (G->rth_times, i2) = 0.0f;
-		// i2 = i2 + 1;
 		i2 = i2 + 1.0f;
 	}
-	// }
-	// VR_AGPT_Clear();
 	qc::VR_AGPT_Clear ();
-	// rth_trial = rth_trial + 1;
 	G->rth_trial = G->rth_trial + 1.0f;
-	// rth_step = 0;
 	G->rth_step = 0.0f;
-	// };
 }
 } // namespace qc
 

@@ -109,11 +109,9 @@ float VR_AM_UiPairs (float w1, float w2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiPairs);
-	// float m1 = floor(w1 / 4) == VR_AG_CLASS_MELEE;
 	float m1 = qbi::floor (w1 / 4.0f) == VR_AG_CLASS_MELEE;
-	// float m2 = floor(w2 / 4) == VR_AG_CLASS_MELEE;
 	float m2 = qbi::floor (w2 / 4.0f) == VR_AG_CLASS_MELEE;
-	// return (w1 & 2) && (w2 & 2) && ((m1 == m2) || (!m1 && m2)); // (a gun and a blade: vr_ag_gunaxe, VR_AM_ArmAll)
+	// (a gun and a blade: vr_ag_gunaxe, VR_AM_ArmAll)
 	return ((float)((int)w1 & (int)2.0f)) && ((float)((int)w2 & (int)2.0f)) && (m1 == m2 || ((!m1) && m2));
 }
 
@@ -122,7 +120,6 @@ float VR_AM_UiWeapon (float k, float code)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiWeapon);
-	// if(code <= 0 || code == WID_FIST || !VR_AG_Decode(code))
 	float t1 = code == WID_FIST;
 	float t0 = (code <= 0.0f) || t1;
 	if (!QI (t0))
@@ -131,14 +128,10 @@ float VR_AM_UiWeapon (float k, float code)
 	}
 	if (t0 || t1)
 	{
-		// return 0;
 		return 0.0f;
 	}
-	// float c = VR_AG_Class(vr_ag_dec_wid);
 	float c = qc::VR_AG_Class (G->vr_ag_dec_wid);
-	// VR_AM_Row(k);
 	qc::VR_AM_Row (k);
-	// if(c == VR_AG_CLASS_FISTS || !(vr_am_classes & (1 << c)))
 	t0 = c == VR_AG_CLASS_FISTS;
 	if (!QI (t0))
 	{
@@ -147,10 +140,8 @@ float VR_AM_UiWeapon (float k, float code)
 	}
 	if (t0 || t1)
 	{
-		// return 0;
 		return 0.0f;
 	}
-	// return 1 + (VR_AG_Pairable(vr_ag_dec_wid, vr_ag_dec_flags) ? 2 : 0) + 4 * c;
 	t0 = code != VR_AG_CODE_LANCE && qc::VR_AG_Pairable (G->vr_ag_dec_wid, G->vr_ag_dec_flags) != 0.0f; // (its pole: two hands)
 	return (1.0f + (QI (t0) ? 2.0f : 0.0f)) + (4.0f * c);
 }
@@ -160,19 +151,15 @@ Str VR_AM_UiWeaponName (float code)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiWeaponName);
-	// VR_AG_Decode(code);
 	qc::VR_AG_Decode (code);
-	// if(code == VR_AG_CODE_SHADOWAXE) { return "Shadow Axe"; }
 	if (code == qk::VR_AG_CODE_SHADOWAXE)
 	{
 		return qstr::shadow_axe;
 	}
-	// if(code == VR_AG_CODE_WIDOWMAKER) { return "Widowmaker"; }
 	if (code == qk::VR_AG_CODE_WIDOWMAKER)
 	{
 		return qstr::widowmaker;
 	}
-	// if(code == VR_AG_CODE_PLASMAGUN) { return "Plasma Gun"; }
 	if (code == qk::VR_AG_CODE_PLASMAGUN)
 	{
 		return qstr::plasma_gun;
@@ -181,7 +168,6 @@ Str VR_AM_UiWeaponName (float code)
 	{
 		return qc::DW_VariantName (-G->vr_ag_dec_up);
 	}
-	// return VR_AG_NameOf(vr_ag_dec_wid, vr_ag_dec_flags, world);
 	return qc::VR_AG_NameOf (G->vr_ag_dec_wid, G->vr_ag_dec_flags, G->world);
 }
 
@@ -190,41 +176,28 @@ Ent VR_AM_UiProp (Ent g_, float code)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiProp);
-	// VR_AG_Decode(code);
 	qc::VR_AG_Decode (code);
-	// entity p = spawn();
 	int p = bi::spawn ().ofs ();
-	// p.classname = "vr_am_ghost";
 	Ent (p).set (&qfields::classname, qstr::vr_am_ghost);
-	// p.owner = g;
 	Ent (p).set (&qfields::owner, g_);
-	// p.weapon = vr_ag_dec_wid;
 	Ent (p).set (&qfields::weapon, G->vr_ag_dec_wid);
-	// p.weaponflags = vr_ag_dec_flags;
 	Ent (p).set (&qfields::weaponflags, G->vr_ag_dec_flags);
-	// VR_ADGun_Placed(p.weapon); // (AD's guns' and melee weapons' models made: any map)
+	// (AD's guns' and melee weapons' models made: any map)
 	qc::VR_ADGun_Placed (E (p)->weapon);
-	// VR_ADMelee_Placed(p.weapon, p.weaponflags);
 	qc::VR_ADMelee_Placed (E (p)->weapon, E (p)->weaponflags);
-	// string m = WeaponIdToModel(p.weapon, p.weaponflags);
 	int m = qc::WeaponIdToModel (E (p)->weapon, E (p)->weaponflags).id ();
-	// if(vr_ag_dec_up && vr_ad_data)
 	if (G->vr_ag_dec_up < 0.0f)
 	{
 		m = qc::DW_VRModelOf (E (p)->weapon).id (); // (Dwell's weapons)
 	}
 	else if (G->vr_ag_dec_up && G->vr_ad_data)
 	{
-		// m = AD_VRModelName(p.weapon); // (an upgrade's: AD_WeaponModel's, with no record made for it)
+		// (an upgrade's: AD_WeaponModel's, with no record made for it)
 		m = qc::AD_VRModelName (E (p)->weapon).id ();
-		// AD_EnsureVRModel(m);
 		qc::AD_EnsureVRModel (Str (m));
 	}
-	// precache_model(m);
 	bi::precache_model (Str (m));
-	// setmodel(p, m);
 	bi::setmodel (Ent (p), Str (m));
-	// return p;
 	return Ent (p);
 }
 
@@ -233,105 +206,62 @@ float VR_AM_UiGhost (float k, float code, float code2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AM_UiGhost);
-	// vr_am_ui_model1 = "";
 	G->vr_am_ui_model1 = qstr::empty;
-	// vr_am_ui_model2 = "";
 	G->vr_am_ui_model2 = qstr::empty;
-	// float w1 = code > 0 ? VR_AM_UiWeapon(k, code) : 0;
 	float w1 = code > 0.0f ? qc::VR_AM_UiWeapon (k, code) : 0.0f;
-	// if(!w1)
 	if (!QI (w1))
 	{
-		// return 0;
 		return 0.0f;
 	}
-	// float w2 = code2 > 0 ? VR_AM_UiWeapon(k, code2) : 0;
 	float w2 = code2 > 0.0f ? qc::VR_AM_UiWeapon (k, code2) : 0.0f;
-	// VR_AM_Row(k);
 	qc::VR_AM_Row (k);
-	// entity g = spawn();
 	int g_ = bi::spawn ().ofs ();
-	// g.classname = "vr_am_ghost";
 	Ent (g_).set (&qfields::classname, qstr::vr_am_ghost);
-	// g.vr_ag_kind = k;
 	Ent (g_).set (&qfields::vr_ag_kind, k);
-	// precache_model(vr_am_model);
 	bi::precache_model (G->vr_am_model);
-	// setmodel(g, vr_am_model);
 	bi::setmodel (Ent (g_), G->vr_am_model);
-	// g.frame = vr_am_f_stand;
 	Ent (g_).set (&qfields::frame, G->vr_am_f_stand);
-	// setorigin(g, '0 0 0');
 	bi::setorigin (Ent (g_), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// entity p = VR_AM_UiProp(g, code);
 	int p = qc::VR_AM_UiProp (Ent (g_), code).ofs ();
-	// g.vr_ag_prop = p;
 	Ent (g_).set (&qfields::vr_ag_prop, Ent (p));
-	// g.vr_ag_wid = p.weapon;
 	Ent (g_).set (&qfields::vr_ag_wid, E (p)->weapon);
-	// g.vr_ag_wflags = p.weaponflags;
 	Ent (g_).set (&qfields::vr_ag_wflags, E (p)->weaponflags);
-	// entity pl = world;
 	int pl = G->world.ofs ();
-	// if(VR_AM_UiPairs(w1, w2))
 	// (the ogre's saw in one hand: any other weapon it holds in its left, as VR_AG_PairsFor)
 	const bool sawPair = qc::VR_AM_OneSaw (k) && Ent (g_)->vr_ag_wid == armed::chainsaw;
 	if (w2 != 0.0f && (sawPair ? !qvr::onesaw::sawCode (static_cast<int> (code2)) : qc::VR_AM_UiPairs (w1, w2) != 0.0f))
 	{
-		// pl = VR_AM_UiProp(g, code2);
 		pl = qc::VR_AM_UiProp (Ent (g_), code2).ofs ();
-		// pl.vr_ag_left = 1;
 		Ent (pl).set (&qfields::vr_ag_left, 1.0f);
-		// g.vr_ag_prop2 = pl;
 		Ent (g_).set (&qfields::vr_ag_prop2, Ent (pl));
-		// g.vr_ag_wid2 = pl.weapon;
 		Ent (g_).set (&qfields::vr_ag_wid2, E (pl)->weapon);
-		// g.vr_ag_wflags2 = pl.weaponflags;
 		Ent (g_).set (&qfields::vr_ag_wflags2, E (pl)->weaponflags);
-		// g.vr_ag_dual = 1;
 		Ent (g_).set (&qfields::vr_ag_dual, 1.0f);
 		if (sawPair && qc::VR_AG_Class (E (pl)->weapon) != armed::classMelee)
 		{
 			Ent (g_).set (&qfields::vr_ag_gunaxe, 1.0f); // (as VR_AG_ArmLeft)
 		}
 	}
-	// g.vr_ag_readyw = 0.7; // (its stance settled, as it stands a moment after it is made: VR_AGP_Melee eases it to 0.7)
+	// (its stance settled, as it stands a moment after it is made: VR_AGP_Melee eases it to 0.7)
 	Ent (g_).set (&qfields::vr_ag_readyw, 0.699999988f);
-	// float keep = frametime;
 	float keep = G->frametime;
-	// frametime = 0;
 	G->frametime = 0.0f;
-	// vr_agp_quiet = 1;
 	G->vr_agp_quiet = 1.0f;
-	// VR_AGP_Pose(g, p);
 	qc::VR_AGP_Pose (Ent (g_), Ent (p));
-	// vr_agp_quiet = 0;
 	G->vr_agp_quiet = 0.0f;
-	// frametime = keep;
 	G->frametime = keep;
-	// vr_am_ui_model1 = p.model;
 	G->vr_am_ui_model1 = E (p)->model;
-	// vr_am_ui_org1 = p.origin;
 	G->vr_am_ui_org1 = E (p)->origin;
-	// vr_am_ui_ang1 = p.angles;
 	G->vr_am_ui_ang1 = E (p)->angles;
-	// remove(p);
 	bi::remove (Ent (p));
-	// if(pl)
 	if (pl)
 	{
-		// vr_am_ui_model2 = pl.model;
 		G->vr_am_ui_model2 = E (pl)->model;
-		// vr_am_ui_org2 = pl.origin;
 		G->vr_am_ui_org2 = E (pl)->origin;
-		// vr_am_ui_ang2 = pl.angles;
 		G->vr_am_ui_ang2 = E (pl)->angles;
-		// remove(pl);
 		bi::remove (Ent (pl));
 	}
-	// remove(g);
 	bi::remove (Ent (g_));
-	// return pl ? 2 : 1;
 	if (pl)
 	{
 		return 2.0f;

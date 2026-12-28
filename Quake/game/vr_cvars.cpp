@@ -28,15 +28,11 @@ float VR_CVar_Make (Str name)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CVar_Make);
-	// float h = cvar_hmake(name);
 	float h = bi::cvar_hmake (name);
-	// if(h < 0)
 	if (h < 0.0f)
 	{
-		// vr_cvar_handles_bad = vr_cvar_handles_bad + 1;
 		G->vr_cvar_handles_bad = G->vr_cvar_handles_bad + 1.0f;
 	}
-	// return h;
 	return h;
 }
 
@@ -46,13 +42,10 @@ void VR_CVars_InitAllHandles ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CVars_InitAllHandles);
-	// cvar_hclear();
 	QCPP_BUILTIN (82518, 0, 242); // cvar_hclear
-	// vr_cvar_handles_bad = 0;
 	G->vr_cvar_handles_bad = 0.0f;
-	// VR_CVars_InitGenerated(); // (vr_cvars_gen.qc)
+	// (vr_cvars_gen.qc)
 	qc::VR_CVars_InitGenerated ();
-	// };
 }
 
 // vr_cvars.qc:41
@@ -60,16 +53,11 @@ void VR_CVars_Frame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_CVars_Frame);
-	// vr_weapondrop_particles_on = cvar_hget(cvarh_vr_weapondrop_particles);
 	G->vr_weapondrop_particles_on = qbi::cvar_hget (G->cvarh_vr_weapondrop_particles);
-	// vr_grab_gibs_level = cvar_hget(cvarh_vr_grab_gibs);
 	G->vr_grab_gibs_level = qbi::cvar_hget (G->cvarh_vr_grab_gibs);
-	// vr_forcegrabbable_return = deathmatch ? cvar_hget(cvarh_vr_forcegrabbable_return_time_deathmatch)
-	// : cvar_hget(cvarh_vr_forcegrabbable_return_time_singleplayer);
 	G->vr_forcegrabbable_return = G->deathmatch != 0.0f
 	                                  ? qbi::cvar_hget (G->cvarh_vr_forcegrabbable_return_time_deathmatch)
 	                                  : qbi::cvar_hget (G->cvarh_vr_forcegrabbable_return_time_singleplayer);
-	// }
 }
 } // namespace qc
 

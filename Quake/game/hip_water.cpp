@@ -33,31 +33,19 @@ void bobbingwater_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::bobbingwater_think);
 	glm::vec3 ang;
-	// self.count = self.count + self.speed * (time - self.ltime);
 	self.set (&qfields::count, self->count + (self->speed * (G->time - self->ltime)));
-	// if(self.count > 360)
 	if (self->count > 360.0f)
 	{
-		// self.count = self.count - 360;
 		self.set (&qfields::count, self->count - 360.0f);
 	}
-	// ang_x = self.count;
 	ang.x = self->count;
-	// ang_y = 0;
 	ang.y = 0.0f;
-	// ang_z = 0;
 	ang.z = 0.0f;
-	// makevectors(ang);
 	bi::makevectors (ang);
-	// self.origin_z = v_forward_z * self.cnt;
 	QSETF (self, fld::origin_z, 378516, G->v_forward.z * self->cnt);
-	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
-	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
-	// self.nextthink = time + 0.02;
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
-	// };
 }
 
 /*QUAKED func_bobbingwater (0 .5 .8) ?
@@ -72,33 +60,20 @@ void func_bobbingwater (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_bobbingwater);
-	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// setmodel(self,self.model);
 	bi::setmodel (self, self->model);
-	// self.think = bobbingwater_think;
 	self.set (&qfields::think, game::Fn (fnum::bobbingwater_think));
-	// self.count = 0;
 	self.set (&qfields::count, 0.0f);
-	// self.cnt = self.size_z / 2;
 	self.set (&qfields::cnt, self->size.z / 2.0f);
-	// if(!self.speed)
 	if (!QI (self->speed))
 	{
-		// self.speed = 4;
 		self.set (&qfields::speed, 4.0f);
 	}
-	// self.speed = 360 / self.speed;
 	self.set (&qfields::speed, 360.0f / self->speed);
-	// self.nextthink = time + 0.02;
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
-	// self.ltime = time;
 	self.set (&qfields::ltime, G->time);
-	// };
 }
 } // namespace qc
 

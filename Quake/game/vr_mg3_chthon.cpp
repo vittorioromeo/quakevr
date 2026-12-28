@@ -242,7 +242,6 @@ float MG3_Chthon_Available ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_Available);
-	// return fileexists("progs/boss.mdl") && fileexists("owned/mg3/progs/rogue/sphere.mdl") &&
 	float t0 = bi::fileexists (qstr::progs_boss_mdl);
 	if (t0 != 0.0f)
 	{
@@ -251,7 +250,6 @@ float MG3_Chthon_Available ()
 	t0 = t0 && F (OFS_RETURN);
 	if (QI (t0))
 	{
-		// fileexists("owned/mg3/progs/rogue/plasma.mdl");
 		bi::fileexists (qstr::owned_mg3_progs_rogue_plasma_mdl);
 	}
 	return t0 && F (OFS_RETURN);
@@ -262,25 +260,18 @@ void boss_final_face (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::boss_final_face);
-	// if(self.enemy.health <= 0 || random() < 0.02)
 	if ((E (self->enemy)->health <= 0.0f) || (qbi::random () < 0.0199999996f))
 	{
-		// self.enemy = VR_NextPlayer(self.enemy);
 		self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, qstr::player));
-		// if(!self.enemy)
 		if (!self->enemy)
 		{
-			// self.enemy = VR_NextPlayer(self.enemy);
 			self.set (&qfields::enemy, bi::find (self->enemy, fld::classname, qstr::player));
 		}
-		// if(self.enemy.health > 0)
 	}
 	if (E (self->enemy)->health > 0.0f)
 	{
-		// ai_face();
 		qc::ai_face (self);
 	}
-	// };
 }
 
 // vr_mg3_chthon.qc:141
@@ -288,19 +279,13 @@ static void boss_final_idle31_act (Ent self)
 {
 	QCPP_VM ();
 	// void() boss_final_idle31 = [$walk31, boss_final_idle1 ]
-	// boss_final_face();
 	qc::boss_final_face (self);
-	// if(self.enemy)
 	if (self->enemy)
 	{
-		// boss_final_missile1();
 		game::playFrame (game::Fn (fnum::boss_final_missile1), self);
-		// };
 		return;
 	}
-	// boss_final_idle1();
 	game::playFrame (game::Fn (fnum::boss_final_idle1));
-	// };
 }
 
 // vr_mg3_chthon.qc:158
@@ -308,23 +293,16 @@ static void boss_final_mg7_act (Ent self)
 {
 	QCPP_VM ();
 	// void() boss_final_mg7 = [$attack7, boss_final_mg8]
-	// self.mg3_ch_volley = ((skill + 3) / 6) * 30;
 	self.set (&qfields::mg3_ch_volley, ((G->skill + 3.0f) / 6.0f) * 30.0f);
-	// self.mg3_ch_volley = self.mg3_ch_volley + floor(crandom() * 10 + 0.5);
 	self.set (&qfields::mg3_ch_volley, self->mg3_ch_volley + qbi::floor ((qc::crandom () * 10.0f) + 0.5f));
-	// self.mg3_ch_left = self.mg3_ch_volley;
 	self.set (&qfields::mg3_ch_left, self->mg3_ch_volley);
-	// mg3_chthon_volleys = mg3_chthon_volleys + 1;
 	G->mg3_chthon_volleys = G->mg3_chthon_volleys + 1.0f;
-	// if(skill > 0)
 	if (G->skill > 0.0f)
 	{
-		// self.attack_finished = time + 5; // (no fit interrupts it)
+		// (no fit interrupts it)
 		self.set (&qfields::attack_finished, G->time + 5.0f);
 	}
-	// boss_final_face();
 	qc::boss_final_face (self);
-	// };
 }
 
 // vr_mg3_chthon.qc:168
@@ -332,37 +310,27 @@ static void boss_final_mg8_act (Ent self)
 {
 	QCPP_VM ();
 	// void() boss_final_mg8 = [$attack8, boss_final_missile1]
-	// float spread = 1 - (self.mg3_ch_left / max(1, self.mg3_ch_volley)); // 0 at first, 1 at the end
+	// 0 at first, 1 at the end
 	float spread = 1.0f - (self->mg3_ch_left / qbi::max_ (1.0f, self->mg3_ch_volley));
-	// spread = spread * spread;
 	spread = spread * spread;
-	// float fx = 0;
 	float fx = 0.0f;
-	// if(self.mg3_ch_left % 2 == 0)
 	if (qc::mod (self->mg3_ch_left, 2.0f) == 0.0f)
 	{
-		// fx = 1; // (wide)
+		// (wide)
 		fx = 1.0f;
-		// else
-		// spread = spread * 0.5; // (focused)
+		// (focused)
 	}
 	else
 	{
 		spread = spread * 0.5f;
-		// boss_final_missile_blast('270 60 210', spread, fx);
 	}
 	qc::boss_final_missile_blast (glm::vec3 (270.0f, 60.0f, 210.0f), spread, fx);
-	// if(self.mg3_ch_left > 0)
 	if (self->mg3_ch_left > 0.0f)
 	{
-		// self.think = boss_final_mg8;
 		self.set (&qfields::think, game::Fn (fnum::boss_final_mg8));
 	}
-	// self.mg3_ch_left = self.mg3_ch_left - 1;
 	self.set (&qfields::mg3_ch_left, self->mg3_ch_left - 1.0f);
-	// boss_final_face();
 	qc::boss_final_face (self);
-	// };
 }
 
 // vr_mg3_chthon.qc:210
@@ -370,17 +338,12 @@ void boss_final_decide (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::boss_final_decide);
-	// if(self.wait > 0 && random() < 0.3)
 	if (self->wait > 0.0f && qbi::random () < 0.300000012f)
 	{
-		// boss_final_mg1();
 		game::playFrame (game::Fn (fnum::boss_final_mg1), self);
-		// };
 		return;
 	}
-	// boss_final_missile1();
 	game::playFrame (game::Fn (fnum::boss_final_missile1), self);
-	// };
 }
 
 // vr_mg3_chthon.qc:242
@@ -388,7 +351,6 @@ float MG3_Chthon_HasArena ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_HasArena);
-	// float() MG3_Chthon_HasArena = { return find(world, classname, "info_boss_teleport_first") != world; };
 	return bi::find (G->world, fld::classname, qstr::info_boss_teleport_first).ofs () != G->world.ofs ();
 }
 
@@ -398,17 +360,11 @@ void MG3_Chthon_UseField (Str xTargets)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_UseField);
 	const Ent self = game::self ();
-	// string oldtarget = self.target;
 	int oldtarget = self->target.id ();
-	// self.target = xTargets;
 	self.set (&qfields::target, xTargets);
-	// activator = self.enemy;
 	G->activator = self->enemy;
-	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
-	// self.target = oldtarget;
 	self.set (&qfields::target, game::Str (oldtarget));
-	// };
 }
 
 // vr_mg3_chthon.qc:257
@@ -417,60 +373,38 @@ void boss_final_upgrade ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::boss_final_upgrade);
 	const Ent self = game::self ();
-	// self.wait = self.wait + 1;
 	self.set (&qfields::wait, self->wait + 1.0f);
-	// self.mg3_chthon_immune = 0;
 	self.set (&qfields::mg3_chthon_immune, 0.0f);
-	// dprint(sprintf("Chthon: phase %g\n", self.wait));
 	bi::dprint (bi::sprintf (qstr::chthon_phase_g_nl, self->wait));
-	// if(self.wait == 2)
 	if (self->wait == 2.0f)
 	{
-		// MG3_Chthon_UseField(self.wave1);
 		qc::MG3_Chthon_UseField (self->wave1);
-		// };
 		return;
 	}
-	// else if(self.wait == 3)
 	if (self->wait == 3.0f)
 	{
-		// MG3_Chthon_UseField(self.tele_target);
 		qc::MG3_Chthon_UseField (self->tele_target);
-		// if(MG3_Chthon_HasArena())
 		if (!(qc::MG3_Chthon_HasArena () != 0.0f))
 		{
 			return;
 		}
-		// self.think = SUB_Null;
 		self.set (&qfields::think, game::Fn (fnum::SUB_Null));
-		// self.frame = 0;
 		self.set (&qfields::frame, 0.0f);
-		// self.nextthink = time;
 		self.set (&qfields::nextthink, G->time);
-		// self.mg3_chthon_immune = 1;
 		self.set (&qfields::mg3_chthon_immune, 1.0f);
-		// MG3_Chthon_Teleport(FALSE);
 		qc::MG3_Chthon_Teleport (0.0f);
-		// };
 		return;
 	}
-	// else if(self.wait == 4)
 	if (self->wait == 4.0f)
 	{
-		// MG3_Chthon_UseField(self.wave2);
 		qc::MG3_Chthon_UseField (self->wave2);
-		// };
 		return;
 	}
-	// else if(self.wait == 5)
 	if (self->wait == 5.0f)
 	{
-		// MG3_Chthon_UseField(self.wave3);
 		qc::MG3_Chthon_UseField (self->wave3);
-		// MG3_Chthon_Spiral();
 		qc::MG3_Chthon_Spiral (self);
 	}
-	// };
 }
 
 // vr_mg3_chthon.qc:302
@@ -478,15 +412,10 @@ static void boss_final_death1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() boss_final_death1 = [$death1, boss_final_death2]
-	// sound(self, CHAN_VOICE, "boss1/death.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::boss1_death_wav, 1.0f, qk::ATTN_NORM);
-	// MG3_Chthon_CircleLater(1);
 	qc::MG3_Chthon_CircleLater (self, 1.0f);
-	// MG3_Chthon_CircleLater(3);
 	qc::MG3_Chthon_CircleLater (self, 3.0f);
-	// MG3_Chthon_CircleLater(5);
 	qc::MG3_Chthon_CircleLater (self, 5.0f);
-	// };
 }
 
 // vr_mg3_chthon.qc:316
@@ -494,15 +423,10 @@ static void boss_final_death9_act (Ent self)
 {
 	QCPP_VM ();
 	// void() boss_final_death9 = [$death9, boss_final_death10]
-	// sound(self, CHAN_BODY, "boss1/out1.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_BODY, qstr::boss1_out1_wav, 1.0f, qk::ATTN_NORM);
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
 	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
-	// };
 }
 
 // vr_mg3_chthon.qc:324
@@ -510,27 +434,19 @@ static void boss_final_death10_act (Ent self)
 {
 	QCPP_VM ();
 	// void() boss_final_death10 = [$death9, boss_final_death10]
-	// self.frags = self.frags + 1; // (the death already used his targets once: monster_death_use)
+	// (the death already used his targets once: monster_death_use)
 	self.set (&qfields::frags, self->frags + 1.0f);
-	// activator = self.enemy;
 	G->activator = self->enemy;
-	// while(self.frags < 5)
 	for (;;)
 	{
 		QCPP_LOOP ();
 		if (!(self->frags < 5.0f))
 			break;
-		// SUB_UseTargets();
 		qc::SUB_UseTargets ();
-		// self.frags = self.frags + 1;
 		self.set (&qfields::frags, self->frags + 1.0f);
 	}
-	// }
-	// MG3_Chthon_Finale();
 	qc::MG3_Chthon_Finale (self);
-	// remove(self);
 	bi::remove (G->self);
-	// };
 }
 
 // vr_mg3_chthon.qc:344
@@ -538,29 +454,17 @@ Ent MG3_Chthon_Rock (glm::vec3 org, glm::vec3 dir, float speed, Str mdl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_Rock);
-	// entity m = launch_spike(org, dir);
 	int m = qc::launch_spike (org, dir).ofs ();
-	// m.classname = "rock";
 	Ent (m).set (&qfields::classname, qstr::rock);
-	// setmodel(m, mdl);
 	bi::setmodel (Ent (m), mdl);
-	// setsize(m, '0 0 0', '0 0 0');
 	bi::setsize (Ent (m), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// m.velocity = dir * speed;
 	Ent (m).set (&qfields::velocity, dir * speed);
-	// m.avelocity = '300 300 300';
 	Ent (m).set (&qfields::avelocity, glm::vec3 (300.0f, 300.0f, 300.0f));
-	// m.avelocity_x = m.avelocity_x * crandom();
 	QSETF (m, fld::avelocity, 407399, E (m)->avelocity.x * qc::crandom ());
-	// m.avelocity_y = m.avelocity_y * crandom();
 	QSETF (m, fld::avelocity_y, 407404, E (m)->avelocity.y * qc::crandom ());
-	// m.avelocity_z = m.avelocity_z * crandom();
 	QSETF (m, fld::avelocity_z, 407409, E (m)->avelocity.z * qc::crandom ());
-	// m.touch = T_OrbTouch;
 	Ent (m).set (&qfields::touch, game::Fn (fnum::T_OrbTouch));
-	// mg3_chthon_spheres = mg3_chthon_spheres + 1;
 	G->mg3_chthon_spheres = G->mg3_chthon_spheres + 1.0f;
-	// return m;
 	return Ent (m);
 }
 
@@ -570,26 +474,18 @@ void MG3_Chthon_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ign
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_RadiusDamage);
 	float t90;
-	// entity head = findradius(inflictor.origin, damage + 40);
 	RadiusList victims (E (inflictor)->origin, damage + 40.0f); // (listed first: a victim's own blast links .chain anew)
 	int head = victims.next ();
-	// while(head)
 	while (frame.turn () && head)
 	{
-		// if(head != ignore && head.takedamage && head.classname != "monster_lava_man")
 		if ((head != ignore.ofs ()) && E (head)->takedamage && QCPP_SNE (E (head)->classname, qstr::monster_lava_man))
 		{
-			// vector org = head.origin + (head.mins + head.maxs) * 0.5;
 			glm::vec3 org = E (head)->origin + ((E (head)->mins + E (head)->maxs) * 0.5f);
-			// float points = damage - max(0, 0.5 * vlen(inflictor.origin - org));
 			float points = damage - qbi::max_ (0.0f, 0.5f * qbi::vlen (E (inflictor)->origin - org));
-			// if(head == attacker)
 			if (head == attacker.ofs ())
 			{
-				// points = points * 0.5;
 				points = points * 0.5f;
 			}
-			// if(points > 0 && CanDamage(head, inflictor))
 			float t0 = points > 0.0f;
 			if (QI (t0))
 			{
@@ -597,15 +493,11 @@ void MG3_Chthon_RadiusDamage (Ent inflictor, Ent attacker, float damage, Ent ign
 			}
 			if (t0 && t90)
 			{
-				// T_Damage(head, inflictor, attacker, points);
 				qc::T_Damage (Ent (head), inflictor, attacker, points);
 			}
-			// head = head.chain;
 		}
 		head = victims.next ();
 	}
-	// }
-	// };
 }
 
 // vr_mg3_chthon.qc:382
@@ -614,97 +506,64 @@ void boss_final_missile_line_b (glm::vec3 p)
 	QCPP_VM ();
 	const FnFrame frame (fnum::boss_final_missile_line_b);
 	float offset, spread;
-	// float count = 11;
 	float count = 11.0f;
-	// if(skill == 0)
 	switch (qcpp_case (G->skill))
 	{
 		case 0:
-			// count = 4;
 			count = 4.0f;
-			// else if(skill == 1)
 			break;
 		case 1:
-			// count = 8;
 			count = 8.0f;
-			// else if(skill == 3)
 			break;
 		case 3:
-			// count = 15;
 			count = 15.0f;
 			break;
 	}
-	// makevectors(self.angles);
 	bi::makevectors (E (G->self)->angles);
-	// vector org = self.origin + p_x * v_forward + p_y * v_right + p_z * '0 0 1';
 	glm::vec3 org = ((E (G->self)->origin + (p.x * G->v_forward)) + (p.y * G->v_right)) +
 	                (p.z * glm::vec3 (0.0f, 0.0f, 1.0f));
-	// if(!VR_AI_ShotReady(org)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (game::self (), org)))
 	{
 		return;
 	}
-	// vector vec = VR_AI_Origin(self.enemy) - org;
 	glm::vec3 vec = qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) - org;
-	// vec_z = 0; // (along the ground)
+	// (along the ground)
 	vec.z = 0.0f;
-	// vec = normalize(vec);
 	vec = qbi::normalize (vec);
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
-	// WriteVec3(MSG_BROADCAST, org);
 	qc::WriteVec3 (to::everyoneLossy (), org);
-	// if(p_y < 0) // (his left hand: the fan sweeps left)
+	// (his left hand: the fan sweeps left)
 	if (p.y < 0.0f)
 	{
-		// offset = (1 / count) * 4;
 		offset = (1.0f / count) * 4.0f;
-		// spread = (1 / count) * -2;
 		spread = (1.0f / count) * -2.0f;
-		// else
-		// offset = (1 / count) * -4;
 	}
 	else
 	{
 		offset = (1.0f / count) * -4.0f;
-		// spread = (1 / count) * 2;
 		spread = (1.0f / count) * 2.0f;
-		// float i = 0;
 	}
 	float i = 0.0f;
-	// while(i < count)
 	while (frame.turn () && (i < count))
 	{
-		// MG3_Chthon_RadiusDamage(self, self, 10 * random() + 10, self);
 		qc::MG3_Chthon_RadiusDamage (G->self, G->self, (10.0f * qbi::random ()) + 10.0f, G->self);
-		// vector nv = normalize(vec + (v_right * offset) + (v_right * spread * i));
 		glm::vec3 nv = qbi::normalize ((vec + (G->v_right * offset)) + ((G->v_right * spread) * i));
-		// nv_z = 0;
 		nv.z = 0.0f;
-		// nv = normalize(nv);
 		nv = qbi::normalize (nv);
-		// entity m = MG3_Chthon_Rock(org + nv * 8, nv, 300 + crandom() * 100, "owned/mg3/progs/rogue/sphere.mdl");
 		int m = qc::MG3_Chthon_Rock (org + (nv * 8.0f), nv, 300.0f + (qc::crandom () * 100.0f), qstr::owned_mg3_progs_rogue_sphere_mdl)
 		            .ofs ();
-		// if(random() > 0.5)
 		if (qbi::random () > 0.5f)
 		{
-			// m.velocity_z = (random() + 1) * 8;
 			QSETF (m, fld::velocity_z, 407553, (qbi::random () + 1.0f) * 8.0f);
 		}
-		// if(i % 2 == 0)
 		if (qc::mod (i, 2.0f) == 0.0f)
 		{
-			// m.frags = 1; // (upstream also lit these with KEX's candle light, which Quake VR doesn't draw)
+			// (upstream also lit these with KEX's candle light, which Quake VR doesn't draw)
 			Ent (m).set (&qfields::frags, 1.0f);
 		}
-		// i = i + 1;
 		i = i + 1.0f;
 	}
-	// }
-	// };
 }
 
 // vr_mg3_chthon.qc:435
@@ -713,67 +572,42 @@ void boss_final_missile_blast (glm::vec3 p, float spread, float fx)
 	QCPP_VM ();
 	const FnFrame frame (fnum::boss_final_missile_blast);
 	const Ent self = game::self ();
-	// float baseSpeed = 400;
 	float baseSpeed = 400.0f;
-	// if(skill > 2)
 	if (G->skill > 2.0f)
 	{
-		// baseSpeed = 500;
 		baseSpeed = 500.0f;
-		// else if(skill > 0)
 	}
 	else if (G->skill > 0.0f)
 	{
-		// baseSpeed = 450;
 		baseSpeed = 450.0f;
 	}
-	// vector spreadVec = '0.15 0.15 0' + '0.2 0.2 0' * fabs(spread);
 	glm::vec3 spreadVec = glm::vec3 (0.150000006f, 0.150000006f, 0.0f) +
 	                      (glm::vec3 (0.200000003f, 0.200000003f, 0.0f) * qbi::fabs (spread));
-	// float orbs = floor(random() * 6 + 0.5);
 	float orbs = qbi::floor ((qbi::random () * 6.0f) + 0.5f);
-	// vector target = VR_AI_Origin(self.enemy);
 	glm::vec3 target = qc::VR_AI_Origin (self, self->enemy);
-	// makevectors(vectoangles(target - self.origin));
 	bi::makevectors (bi::vectoangles (target - self->origin));
-	// vector org = self.origin + p_x * v_forward + p_y * v_right + p_z * '0 0 1';
 	glm::vec3 org = ((self->origin + (p.x * G->v_forward)) + (p.y * G->v_right)) + (p.z * glm::vec3 (0.0f, 0.0f, 1.0f));
-	// if(!VR_AI_ShotReady(org)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
 		return;
 	}
-	// float t = vlen(target - org) / baseSpeed;
 	float t = qbi::vlen (target - org) / baseSpeed;
-	// vector vel = VR_AI_Vector(self.enemy.velocity);
 	glm::vec3 vel = qc::VR_AI_Vector (self, E (self->enemy)->velocity);
-	// vel_z = 0;
 	vel.z = 0.0f;
-	// vector vec = normalize(target + t / 4 * vel - org);
 	glm::vec3 vec = qbi::normalize ((target + ((t / 4.0f) * vel)) - org);
-	// if(fx)
 	if (fx != 0.0f)
 	{
-		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-		// WriteByte(MSG_BROADCAST, TE_EXPLOSION);
 		qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION);
-		// WriteVec3(MSG_BROADCAST, org);
 		qc::WriteVec3 (to::everyoneLossy (), org);
 	}
-	// while(orbs > 0)
 	while (frame.turn () && (orbs > 0.0f))
 	{
-		// vector nv = normalize(vec + crandom() * spreadVec_x * v_right + crandom() * spreadVec_y * v_up);
 		glm::vec3 v0 = vec + ((qc::crandom () * spreadVec.x) * G->v_right);
 		glm::vec3 nv = qbi::normalize (v0 + ((qc::crandom () * spreadVec.y) * G->v_up));
-		// MG3_Chthon_Rock(org + nv * 8, nv, baseSpeed + crandom() * 100, "owned/mg3/progs/rogue/sphere.mdl");
 		qc::MG3_Chthon_Rock (org + (nv * 8.0f), nv, baseSpeed + (qc::crandom () * 100.0f), qstr::owned_mg3_progs_rogue_sphere_mdl);
-		// orbs = orbs - 1;
 		orbs = orbs - 1.0f;
 	}
-	// }
-	// };
 }
 
 // vr_mg3_chthon.qc:471
@@ -781,51 +615,35 @@ void boss_final_missile (glm::vec3 p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::boss_final_missile);
-	// if(self.spawnflags & MG3_CHTHON_KILLABLE)
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::MG3_CHTHON_KILLABLE) != 0.0f)
 	{
-		// boss_final_missile_line_b(p);
 		qc::boss_final_missile_line_b (p);
-		// return;
 		return;
 	}
-	// makevectors(vectoangles(VR_AI_Origin(self.enemy) - self.origin));
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))));
 	bi::makevectors (bi::vectoangles (QV (OFS_RETURN) - E (G->self)->origin));
-	// vector org = self.origin + p_x * v_forward + p_y * v_right + p_z * '0 0 1';
 	glm::vec3 v0 = E (G->self)->origin + (p.x * G->v_forward);
 	v0 = v0 + (p.y * G->v_right);
 	glm::vec3 org = v0 + (p.z * glm::vec3 (0.0f, 0.0f, 1.0f));
-	// if(!VR_AI_ShotReady(org)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (game::self (), org)))
 	{
 		return;
 	}
-	// vector vec = normalize(VR_AI_Origin(self.enemy) - org); // (upstream: no lead on any skill)
+	// (upstream: no lead on any skill)
 	glm::vec3 vec = qbi::normalize (qc::VR_AI_Origin (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) - org);
-	// entity m = launch_spike(org, vec);
 	int m = qc::launch_spike (org, vec).ofs ();
-	// setmodel(m, "progs/lavaball.mdl");
 	bi::setmodel (Ent (m), qstr::progs_lavaball_mdl);
-	// m.avelocity = '200 100 300';
 	Ent (m).set (&qfields::avelocity, glm::vec3 (200.0f, 100.0f, 300.0f));
-	// setsize(m, VEC_ORIGIN, VEC_ORIGIN);
 	bi::setsize (Ent (m), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
-	// m.velocity = vec * 300;
 	Ent (m).set (&qfields::velocity, vec * 300.0f);
-	// m.touch = T_MissileTouch; // (a rocket's blast)
+	// (a rocket's blast)
 	Ent (m).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
-	// mg3_chthon_lavaballs = mg3_chthon_lavaballs + 1;
 	G->mg3_chthon_lavaballs = G->mg3_chthon_lavaballs + 1.0f;
-	// sound(self, CHAN_WEAPON, "boss1/throw.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::boss1_throw_wav, 1.0f, qk::ATTN_NORM);
-	// if(self.enemy.health <= 0)
 	if (E (E (G->self)->enemy)->health <= 0.0f)
 	{
-		// boss_final_idle1();
 		game::playFrame (game::Fn (fnum::boss_final_idle1));
 	}
-	// };
 }
 
 // vr_mg3_chthon.qc:499
@@ -834,46 +652,29 @@ void MG3_Chthon_SpiralStep ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_SpiralStep);
 	const Ent self = game::self ();
-	// if(!self.owner || self.owner.health <= 0 || self.owner.classname != "monster_boss")
 	if (QCPP_ENOT (self->owner) || (E (self->owner)->health <= 0.0f) ||
 	    QCPP_SNE (E (self->owner)->classname, qstr::monster_boss))
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// self.nextthink = time + self.delay;
 	self.set (&qfields::nextthink, G->time + self->delay);
-	// self.angles = self.angles + '0 5 0';
 	self.set (&qfields::angles, self->angles + glm::vec3 (0.0f, 5.0f, 0.0f));
-	// self.count = self.count - 1;
 	QSETF (G->self, fld::count, 407740, self->count - 1.0f);
-	// if(skill < 2 && (self.count % 10) < 5)
 	if ((G->skill < 2.0f) && (qc::mod (self->count, 10.0f) < 5.0f))
 	{
-		// return;
 		return;
 	}
-	// float arm = 3;
 	float arm = 3.0f;
-	// while(arm >= 0)
 	while (frame.turn () && (arm >= 0.0f))
 	{
-		// makevectors(self.angles + '0 1 0' * 90 * arm);
 		bi::makevectors (self->angles + (glm::vec3 (0.0f, 90.0f, 0.0f) * arm));
-		// entity m = MG3_Chthon_Rock(self.origin + v_forward * 100, v_forward, 100, "owned/mg3/progs/rogue/plasma.mdl");
 		int m = qc::MG3_Chthon_Rock (self->origin + (G->v_forward * 100.0f), G->v_forward, 100.0f, qstr::owned_mg3_progs_rogue_plasma_mdl)
 		            .ofs ();
-		// m.owner = self.owner;
 		Ent (m).set (&qfields::owner, self->owner);
-		// m.nextthink = time + 30;
 		Ent (m).set (&qfields::nextthink, G->time + 30.0f);
-		// arm = arm - 1;
 		arm = arm - 1.0f;
 	}
-	// }
-	// };
 }
 
 // vr_mg3_chthon.qc:521
@@ -882,21 +683,13 @@ void MG3_Chthon_Spiral (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_Spiral);
 	float ternary;
-	// entity s = spawn();
 	int s = bi::spawn ().ofs ();
-	// s.classname = "chthon_spiral";
 	Ent (s).set (&qfields::classname, qstr::chthon_spiral);
-	// setorigin(s, self.origin + '0 0 60');
 	bi::setorigin (Ent (s), self->origin + glm::vec3 (0.0f, 0.0f, 60.0f));
-	// vector vec = self.enemy.origin - self.origin;
 	glm::vec3 vec = E (self->enemy)->origin - self->origin;
-	// vec_z = 0;
 	vec.z = 0.0f;
-	// s.angles = vectoangles(normalize(vec));
 	Ent (s).set (&qfields::angles, bi::vectoangles (qbi::normalize (vec)));
-	// s.owner = self;
 	Ent (s).set (&qfields::owner, self);
-	// s.delay = (skill <= 2) ? 0.2 : 0.15;
 	if (G->skill <= 2.0f)
 	{
 		ternary = 0.200000003f;
@@ -906,15 +699,10 @@ void MG3_Chthon_Spiral (Ent self)
 		ternary = 0.150000006f;
 	}
 	Ent (s).set (&qfields::delay, ternary);
-	// s.count = 50;
 	Ent (s).set (&qfields::count, 50.0f);
-	// s.think = MG3_Chthon_SpiralStep;
 	Ent (s).set (&qfields::think, game::Fn (fnum::MG3_Chthon_SpiralStep));
-	// s.nextthink = time + s.delay;
 	Ent (s).set (&qfields::nextthink, G->time + E (s)->delay);
-	// mg3_chthon_spirals = mg3_chthon_spirals + 1;
 	G->mg3_chthon_spirals = G->mg3_chthon_spirals + 1.0f;
-	// };
 }
 
 // vr_mg3_chthon.qc:539
@@ -923,37 +711,23 @@ void MG3_Chthon_Circle ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_Circle);
 	const Ent self = game::self ();
-	// vector tang = '0 0 0';
 	glm::vec3 tang = glm::vec3 (0.0f, 0.0f, 0.0f);
-	// float steps = 72;
 	float steps = 72.0f;
-	// while(steps > 0)
 	while (frame.turn () && (steps > 0.0f))
 	{
-		// makevectors(tang);
 		bi::makevectors (tang);
-		// entity m = MG3_Chthon_Rock(self.origin, v_forward, 250 + crandom() * 100, "owned/mg3/progs/rogue/sphere.mdl");
 		int m = qc::MG3_Chthon_Rock (self->origin, G->v_forward, 250.0f + (qc::crandom () * 100.0f), qstr::owned_mg3_progs_rogue_sphere_mdl)
 		            .ofs ();
-		// m.nextthink = time + 20;
 		Ent (m).set (&qfields::nextthink, G->time + 20.0f);
-		// if(steps % 4 == 0)
 		if (qc::mod (steps, 4.0f) == 0.0f)
 		{
-			// m.effects = m.effects | EF_DIMLIGHT;
 			Ent (m).set (&qfields::effects, (float)((int)E (m)->effects | (int)qk::EF_DIMLIGHT));
 		}
-		// tang = tang + '0 5 0';
 		tang = tang + glm::vec3 (0.0f, 5.0f, 0.0f);
-		// steps = steps - 1;
 		steps = steps - 1.0f;
 	}
-	// }
-	// self.think = SUB_Remove;
 	self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	// self.nextthink = time + 21;
 	self.set (&qfields::nextthink, G->time + 21.0f);
-	// };
 }
 
 // vr_mg3_chthon.qc:556
@@ -961,17 +735,11 @@ void MG3_Chthon_CircleLater (Ent self, float wait)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_CircleLater);
-	// entity t = spawn();
 	int t = bi::spawn ().ofs ();
-	// t.classname = "chthon_circle";
 	Ent (t).set (&qfields::classname, qstr::chthon_circle);
-	// t.origin = self.origin + '0 0 60';
 	Ent (t).set (&qfields::origin, self->origin + glm::vec3 (0.0f, 0.0f, 60.0f));
-	// t.think = MG3_Chthon_Circle;
 	Ent (t).set (&qfields::think, game::Fn (fnum::MG3_Chthon_Circle));
-	// t.nextthink = time + wait;
 	Ent (t).set (&qfields::nextthink, G->time + wait);
-	// };
 }
 
 // vr_mg3_chthon.qc:569
@@ -979,15 +747,10 @@ void MG3_Chthon_Body (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_Body);
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/boss.mdl");
 	bi::setmodel (self, qstr::progs_boss_mdl);
-	// setsize(self, '-128 -128 -24', '128 128 256');
 	bi::setsize (self, glm::vec3 (-128.0f, -128.0f, -24.0f), glm::vec3 (128.0f, 128.0f, 256.0f));
-	// };
 }
 
 // vr_mg3_chthon.qc:578
@@ -995,35 +758,21 @@ void boss_final_awake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::boss_final_awake);
-	// MG3_Chthon_Body();
 	qc::MG3_Chthon_Body (self);
-	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
-	// self.attack_finished = time + 3;
 	self.set (&qfields::attack_finished, G->time + 3.0f);
-	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
-	// self.th_die = boss_final_death1;
 	self.set (&qfields::th_die, game::Fn (fnum::boss_final_death1));
-	// self.health = 12000;
 	self.set (&qfields::health, 12000.0f);
-	// self.max_health = self.health;
 	self.set (&qfields::max_health, self->health);
-	// self.use = monster_use; // (not woken twice)
+	// (not woken twice)
 	self.set (&qfields::use, game::Fn (fnum::monster_use));
-	// self.th_pain = boss_final_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::boss_final_pain));
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
 	qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
-	// self.yaw_speed = 20;
 	self.set (&qfields::yaw_speed, 20.0f);
-	// boss_final_rise1();
 	game::playFrame (game::Fn (fnum::boss_final_rise1), self);
-	// };
 }
 
 // vr_mg3_chthon.qc:600
@@ -1031,79 +780,55 @@ void boss_final_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::boss_final_pain);
-	// if(self.attack_finished > time || self.pain_finished > time || self.mg3_chthon_immune)
 	if (self->attack_finished > G->time || self->pain_finished > G->time || self->mg3_chthon_immune)
 	{
-		// return;
 		return;
 	}
-	// float fit = 0; // 1 shock a, 2 shock b
+	// 1 shock a, 2 shock b
 	float fit = 0.0f;
-	// if(self.frags == 0)
 	if (self->frags == 0.0f)
 	{
-		// fit = 1; self.frags = 1;
 		fit = 1.0f;
 		self.set (&qfields::frags, 1.0f);
 	}
-	// if(self.frags == 1 && self.health < self.max_health * 0.83)
 	if (self->frags == 1.0f && self->health < (self->max_health * 0.829999983f))
 	{
-		// fit = 1; self.frags = 2;
 		fit = 1.0f;
 		self.set (&qfields::frags, 2.0f);
 	}
-	// if(self.frags == 2 && self.health < self.max_health * 0.66)
 	if (self->frags == 2.0f && self->health < (self->max_health * 0.660000026f))
 	{
-		// fit = 1; self.frags = 3;
 		fit = 1.0f;
 		self.set (&qfields::frags, 3.0f);
 	}
-	// if(self.frags == 3 && self.health < self.max_health * 0.5)
 	if (self->frags == 3.0f && self->health < (self->max_health * 0.5f))
 	{
-		// fit = 2; self.frags = 4;
 		fit = 2.0f;
 		self.set (&qfields::frags, 4.0f);
 	}
-	// if(self.frags == 4 && self.health < self.max_health * 0.33)
 	if (self->frags == 4.0f && self->health < (self->max_health * 0.330000013f))
 	{
-		// fit = 1; self.frags = 5;
 		fit = 1.0f;
 		self.set (&qfields::frags, 5.0f);
 	}
-	// if(self.frags == 5 && self.health < self.max_health * 0.16)
 	if (self->frags == 5.0f && self->health < (self->max_health * 0.159999996f))
 	{
-		// fit = 2; self.frags = 6;
 		fit = 2.0f;
 		self.set (&qfields::frags, 6.0f);
 	}
-	// if(!fit)
 	if (!QI (fit))
 	{
-		// return;
 		return;
 	}
-	// self.mg3_chthon_immune = 1;
 	self.set (&qfields::mg3_chthon_immune, 1.0f);
-	// sound(self, CHAN_WEAPON, "boss1/pain.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::boss1_pain_wav, 1.0f, qk::ATTN_NORM);
-	// self.pain_finished = time + 3;
 	self.set (&qfields::pain_finished, G->time + 3.0f);
-	// if(fit == 2)
 	if (fit == 2.0f)
 	{
-		// boss_final_shockb1();
 		game::playFrame (game::Fn (fnum::boss_final_shockb1));
-		// };
 		return;
 	}
-	// boss_final_shocka1();
 	game::playFrame (game::Fn (fnum::boss_final_shocka1));
-	// };
 }
 
 // vr_mg3_chthon.qc:644
@@ -1111,39 +836,27 @@ float MG3_ChthonDamage (Ent targ, Ent inflictor, Ent attacker, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_ChthonDamage);
-	// if(!(targ.spawnflags & MG3_CHTHON_KILLABLE))
 	if (!QI ((float)((int)E (targ)->spawnflags & (int)qk::MG3_CHTHON_KILLABLE)))
 	{
-		// return damage;
 		return damage;
 	}
-	// if(targ.mg3_chthon_immune)
 	if (E (targ)->mg3_chthon_immune != 0.0f)
 	{
-		// return 0;
 		return 0.0f;
 	}
-	// if(attacker.classname == "monster_lava_man")
 	if (QCPP_SEQ (E (attacker)->classname, qstr::monster_lava_man))
 	{
-		// return 0;
 		return 0.0f;
 	}
-	// if(inflictor.classname == "hiplaser")
 	if (QCPP_SEQ (E (inflictor)->classname, qstr::hiplaser))
 	{
-		// return damage;
 		return damage;
 	}
-	// if(attacker.classname == "player" && hit_kind == QVR_HITKIND_SHOT && hit_hand >= 0 &&
-	// VRGetEntWeapon(attacker, hit_hand) == WID_LIGHTNING)
 	if (QCPP_SEQ (E (attacker)->classname, qstr::player) && (G->hit_kind == qk::QVR_HITKIND_SHOT) && (G->hit_hand >= 0.0f) &&
 	    (((E (attacker)->weapon * (G->hit_hand != 0.0f)) + (E (attacker)->weapon2 * (G->hit_hand == 0.0f))) == WID_LIGHTNING))
 	{
-		// return damage;
 		return damage;
 	}
-	// return damage * 0.8;
 	return damage * 0.800000012f;
 }
 
@@ -1152,17 +865,12 @@ void VR_ComfortFade (Ent p)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ComfortFade);
-	// if(!p.ishuman)
 	if (!QI (E (p)->ishuman))
 	{
-		// return;
 		return;
 	}
-	// stuffcmd(p, "vr_comfort_fade\n");
 	qc::stuffcmd (p, qstr::vr_comfort_fade_nl);
-	// mg3_chthon_fades = mg3_chthon_fades + 1;
 	G->mg3_chthon_fades = G->mg3_chthon_fades + 1.0f;
-	// };
 }
 
 // vr_mg3_chthon.qc:677
@@ -1171,17 +879,13 @@ void MG3_Chthon_Teleport (float variant)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_Teleport);
 	int pt;
-	// string pointClass = "info_boss_teleport_first";
 	int pointClass = qstr::info_boss_teleport_first.id ();
-	// if(variant)
 	float t0 = variant != 0.0f;
 	if (QI (t0))
 	{
-		// pointClass = "info_boss_teleport_second";
 		pointClass = qstr::info_boss_teleport_second.id ();
-		// e = find(world, classname, "monster_boss"); // (the map's Chthon of Dawn of the Machine first, then any)
+		// (the map's Chthon of Dawn of the Machine first, then any)
 		int e = bi::find (G->world, fld::classname, qstr::monster_boss).ofs ();
-		// while(e && !e.mg3_chthon)
 		while (frame.turn ())
 		{
 			if (e)
@@ -1191,56 +895,37 @@ void MG3_Chthon_Teleport (float variant)
 			t0 = QF (e) && t0;
 			if (!QI (t0))
 				break;
-			// e = find(e, classname, "monster_boss");
 			e = bi::find (Ent (e), fld::classname, qstr::monster_boss).ofs ();
 		}
-		// if(!e)
 		if (!e)
 		{
-			// e = find(world, classname, "monster_boss");
 			e = bi::find (G->world, fld::classname, qstr::monster_boss).ofs ();
 		}
-		// pt = find(world, classname, "info_boss_teleport_boss");
 		pt = bi::find (G->world, fld::classname, qstr::info_boss_teleport_boss).ofs ();
-		// if(pt && e)
 		t0 = QF (pt) && QF (e);
 		if (QI (t0))
 		{
-			// setorigin(e, pt.origin);
 			bi::setorigin (Ent (e), E (pt)->origin);
-			// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 			qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-			// WriteByte(MSG_BROADCAST, TE_LAVASPLASH);
 			qc::WriteByte (to::everyoneLossy (), TE_LAVASPLASH);
-			// WriteVec3(MSG_BROADCAST, e.origin);
 			qc::WriteVec3 (to::everyoneLossy (), E (e)->origin);
-			// e.think = boss_final_rise1;
 			Ent (e).set (&qfields::think, game::Fn (fnum::boss_final_rise1));
-			// e.nextthink = time + 0.1;
 			t0 = G->time + 0.100000001f;
 			Ent (e).set (&qfields::nextthink, t0);
 		}
-		// pt = find(world, classname, pointClass);
 	}
 	pt = bi::find (G->world, fld::classname, Str (pointClass)).ofs ();
-	// while(pt)
 	while (frame.turn () && pt)
 	{
-		// pt.wait = 0; // (free)
+		// (free)
 		t0 = QF (QCPP_ADDRESS (pt, fld::wait, 408104));
 		QCPP_STOREP (QI (t0), I (616));
-		// pt = find(pt, classname, pointClass);
 		pt = bi::find (Ent (pt), fld::classname, Str (pointClass)).ofs ();
 	}
-	// }
-	// entity p = VR_Player();
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// while(p)
 	while (frame.turn () && p)
 	{
-		// pt = find(world, classname, pointClass);
 		pt = bi::find (G->world, fld::classname, Str (pointClass)).ofs ();
-		// while(pt && pt.wait != 0)
 		while (frame.turn ())
 		{
 			if (pt)
@@ -1250,45 +935,27 @@ void MG3_Chthon_Teleport (float variant)
 			t0 = QF (pt) && t0;
 			if (!QI (t0))
 				break;
-			// pt = find(pt, classname, pointClass);
 			pt = bi::find (Ent (pt), fld::classname, Str (pointClass)).ofs ();
 		}
-		// if(!pt)
 		if (!pt)
 		{
-			// dprint("Chthon: no free teleport point for a player\n");
 			bi::dprint (qstr::chthon_no_free_teleport_point_for);
-			// return;
 			return;
 		}
-		// pt.wait = 1;
 		Ent (pt).set (&qfields::wait, 1.0f);
-		// vector from = p.origin;
 		glm::vec3 from = E (p)->origin;
-		// setorigin(p, pt.origin);
 		bi::setorigin (Ent (p), E (pt)->origin);
-		// p.angles = pt.mangle;
 		Ent (p).set (&qfields::angles, E (pt)->mangle);
-		// p.flags = p.flags - (p.flags & FL_ONGROUND);
 		Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_ONGROUND));
-		// p.fixangle = TRUE;
 		Ent (p).set (&qfields::fixangle, 1.0f);
-		// p.velocity = '0 0 300';
 		t0 = QF (QCPP_ADDRESS (p, fld::velocity, 408155));
 		QCPP_STOREPV3 (QI (t0), glm::vec3 (0.0f, 0.0f, 300.0f));
-		// VR_Carry_Teleported(p, from);
 		qc::VR_Carry_Teleported (Ent (p), from);
-		// VR_ComfortFade(p);
 		qc::VR_ComfortFade (Ent (p));
-		// makevectors(pt.mangle);
 		bi::makevectors (E (pt)->mangle);
-		// spawn_tfog(pt.origin + v_forward * 32);
 		qc::spawn_tfog (E (pt)->origin + (G->v_forward * 32.0f));
-		// p = VR_NextPlayer(p);
 		p = bi::find (Ent (p), fld::classname, qstr::player).ofs ();
 	}
-	// }
-	// };
 }
 
 /*QUAKED info_boss_teleport_first (1 0 0) (-16 -16 -24) (16 16 32)
@@ -1299,15 +966,10 @@ void info_boss_teleport_first (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_boss_teleport_first);
-	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
-	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.model = "";
 	self.set (&qfields::model, qstr::empty);
-	// self.origin = self.origin + '0 0 27';
 	self.set (&qfields::origin, self->origin + glm::vec3 (0.0f, 0.0f, 27.0f));
-	// };
 }
 
 /*QUAKED info_boss_teleport_second (1 0 0) (-16 -16 -24) (16 16 32)
@@ -1318,15 +980,10 @@ void info_boss_teleport_second (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_boss_teleport_second);
-	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
-	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.model = "";
 	self.set (&qfields::model, qstr::empty);
-	// self.origin = self.origin + '0 0 27';
 	self.set (&qfields::origin, self->origin + glm::vec3 (0.0f, 0.0f, 27.0f));
-	// };
 }
 
 /*QUAKED info_boss_teleport_boss (1 0 0) (-16 -16 -24) (16 16 32)
@@ -1337,22 +994,16 @@ void info_boss_teleport_boss (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_boss_teleport_boss);
-	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
-	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.model = "";
 	self.set (&qfields::model, qstr::empty);
-	// };
 }
 
 // vr_mg3_chthon.qc:766
 void trigger_boss_teleport_use (Ent self)
 {
 	const FnFrame frame (fnum::trigger_boss_teleport_use);
-	// MG3_Chthon_Teleport(self.spawnflags & 1);
 	qc::MG3_Chthon_Teleport ((float)((int)self->spawnflags & (int)1.0f));
-	// };
 }
 
 /*QUAKED trigger_boss_teleport (.5 .5 .5) (-8 -8 -8) (8 8 8) BOSS
@@ -1364,9 +1015,7 @@ void trigger_boss_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_boss_teleport);
-	// self.use = trigger_boss_teleport_use;
 	self.set (&qfields::use, game::Fn (fnum::trigger_boss_teleport_use));
-	// };
 }
 
 // vr_mg3_chthon.qc:785
@@ -1374,65 +1023,38 @@ void MG3_Chthon_Gib (glm::vec3 org, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_Gib);
-	// entity g = spawn();
 	int g_ = bi::spawn ().ofs ();
-	// g.origin = org;
 	Ent (g_).set (&qfields::origin, org);
-	// float r = random();
 	float r = qbi::random ();
-	// if(r < 0.3)
 	if (r < 0.300000012f)
 	{
-		// setmodel(g, "progs/gib1.mdl");
 		bi::setmodel (Ent (g_), qstr::progs_gib1_mdl);
-		// else if(r < 0.6)
 	}
 	else if (r < 0.600000024f)
 	{
-		// setmodel(g, "progs/gib2.mdl");
 		bi::setmodel (Ent (g_), qstr::progs_gib2_mdl);
-		// else
-		// setmodel(g, "progs/gib3.mdl");
 	}
 	else
 	{
 		bi::setmodel (Ent (g_), qstr::progs_gib3_mdl);
-		// setsize(g, '0 0 0', '0 0 0');
 	}
 	bi::setsize (Ent (g_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// g.velocity = VR_Gore_Fling(dir * (800 + crandom() * 200));
 	Ent (g_).set (&qfields::velocity, qc::VR_Gore_Fling (dir * (800.0f + (qc::crandom () * 200.0f))));
-	// g.movetype = MOVETYPE_BOUNCE;
 	Ent (g_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
-	// g.solid = SOLID_NOT;
 	Ent (g_).set (&qfields::solid, qk::SOLID_NOT);
-	// g.avelocity_x = random() * 600;
 	QSETF (g_, fld::avelocity, 408252, qbi::random () * 600.0f);
-	// g.avelocity_y = random() * 600;
 	QSETF (g_, fld::avelocity_y, 408256, qbi::random () * 600.0f);
-	// g.avelocity_z = random() * 600;
 	QSETF (g_, fld::avelocity_z, 408260, qbi::random () * 600.0f);
-	// g.think = SUB_Remove;
 	Ent (g_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	// g.ltime = time;
 	Ent (g_).set (&qfields::ltime, G->time);
-	// g.nextthink = time + 10 + random() * 10;
 	Ent (g_).set (&qfields::nextthink, (G->time + 10.0f) + (qbi::random () * 10.0f));
-	// g.frame = 0;
 	Ent (g_).set (&qfields::frame, 0.0f);
-	// g.flags = 0;
 	Ent (g_).set (&qfields::flags, 0.0f);
-	// VR_MakeGibGrabbable(g);
 	qc::VR_MakeGibGrabbable (Ent (g_));
-	// VR_Gib_MakeDestroyable(g, 1);
 	qc::VR_Gib_MakeDestroyable (Ent (g_), 1.0f);
-	// VR_Gore_WatchFling(g);
 	qc::VR_Gore_WatchFling (Ent (g_));
-	// particle2(org, g.velocity, QVR_PARTICLE_PRESET_BLOOD, 40);
 	bi::particle2 (org, E (g_)->velocity, qk::QVR_PARTICLE_PRESET_BLOOD, 40.0f);
-	// mg3_chthon_gibs = mg3_chthon_gibs + 1;
 	G->mg3_chthon_gibs = G->mg3_chthon_gibs + 1.0f;
-	// };
 }
 
 // vr_mg3_chthon.qc:817
@@ -1440,13 +1062,9 @@ void MG3_Chthon_End (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_End);
-	// mg3_chthon_endings = mg3_chthon_endings + 1;
 	G->mg3_chthon_endings = G->mg3_chthon_endings + 1.0f;
-	// MG3_BossEnding();
 	qc::MG3_BossEnding ();
-	// remove(self);
 	bi::remove (self);
-	// };
 }
 
 // vr_mg3_chthon.qc:827
@@ -1454,50 +1072,30 @@ void MG3_Chthon_Finale (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_Finale);
-	// sound(self, CHAN_VOICE, "boss2/pop2.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::boss2_pop2_wav, 1.0f, qk::ATTN_NORM);
-	// float i = 1;
 	float i = 1.0f;
-	// while(i < 51)
 	while (frame.turn () && (i < 51.0f))
 	{
-		// if(i != 19)
 		if (i != 19.0f)
 		{
-			// float z = 1.01 - 0.02 * i;
 			float z = 1.00999999f - (0.0199999996f * i);
-			// float rad = sqrt(1 - z * z);
 			float rad = qbi::sqrt (1.0f - (z * z));
-			// float a = (i - 1) * -137.508;
 			float a = (i - 1.0f) * -137.507996f;
-			// vector dir = '0 0 0';
 			glm::vec3 dir = glm::vec3 (0.0f, 0.0f, 0.0f);
-			// dir_x = rad * cos(a * (3.14159265 / 180));
 			dir.x = rad * qbi::cos (a * 0.0174532924f);
-			// dir_y = rad * sin(a * (3.14159265 / 180));
 			dir.y = rad * qbi::sin (a * 0.0174532924f);
-			// dir_z = z;
 			dir.z = z;
-			// MG3_Chthon_Gib(self.origin + dir * 64 + '0 0 48', dir);
 			qc::MG3_Chthon_Gib ((self->origin + (dir * 64.0f)) + glm::vec3 (0.0f, 0.0f, 48.0f), dir);
 		}
-		// i = i + 1;
 		i = i + 1.0f;
 	}
-	// }
-	// if(self.mg3_chthon == 1 && MG3_Campaign())
 	if (self->mg3_chthon == 1.0f && qc::MG3_Campaign ())
 	{
-		// entity t = spawn();
 		int t = bi::spawn ().ofs ();
-		// t.classname = "chthon_ending";
 		Ent (t).set (&qfields::classname, qstr::chthon_ending);
-		// t.think = MG3_Chthon_End;
 		Ent (t).set (&qfields::think, game::Fn (fnum::MG3_Chthon_End));
-		// t.nextthink = time + 8;
 		Ent (t).set (&qfields::nextthink, G->time + 8.0f);
 	}
-	// };
 }
 
 // vr_mg3_chthon.qc:857
@@ -1505,37 +1103,21 @@ void MG3_Chthon_Precache ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_Precache);
-	// precache_model("progs/boss.mdl");
 	bi::precache_model (qstr::progs_boss_mdl);
-	// precache_model("progs/lavaball.mdl");
 	bi::precache_model (qstr::progs_lavaball_mdl);
-	// precache_model("owned/mg3/progs/rogue/sphere.mdl");
 	bi::precache_model (qstr::owned_mg3_progs_rogue_sphere_mdl);
-	// precache_model("owned/mg3/progs/rogue/plasma.mdl");
 	bi::precache_model (qstr::owned_mg3_progs_rogue_plasma_mdl);
-	// precache_model("progs/gib1.mdl");
 	bi::precache_model (qstr::progs_gib1_mdl);
-	// precache_model("progs/gib2.mdl");
 	bi::precache_model (qstr::progs_gib2_mdl);
-	// precache_model("progs/gib3.mdl");
 	bi::precache_model (qstr::progs_gib3_mdl);
-	// precache_sound("weapons/rocket1i.wav");
 	bi::precache_sound (qstr::weapons_rocket1i_wav);
-	// precache_sound("boss1/out1.wav");
 	bi::precache_sound (qstr::boss1_out1_wav);
-	// precache_sound("boss1/sight1.wav");
 	bi::precache_sound (qstr::boss1_sight1_wav);
-	// precache_sound("misc/power.wav");
 	bi::precache_sound (qstr::misc_power_wav);
-	// precache_sound("boss1/throw.wav");
 	bi::precache_sound (qstr::boss1_throw_wav);
-	// precache_sound("boss1/pain.wav");
 	bi::precache_sound (qstr::boss1_pain_wav);
-	// precache_sound("boss1/death.wav");
 	bi::precache_sound (qstr::boss1_death_wav);
-	// precache_sound("boss2/pop2.wav");
 	bi::precache_sound (qstr::boss2_pop2_wav);
-	// };
 }
 
 /*QUAKED monster_boss_final (1 0 0) (-128 -128 -24) (128 128 256) X KILLABLE
@@ -1549,43 +1131,29 @@ void monster_boss_final (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_boss_final);
-	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// if(!VR_Pack_RequireSpawn(MG3_Chthon_Available(), "Dawn of the Machine")) return;
 	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::MG3_Chthon_Available (), qstr::dawn_of_the_machine)))
 	{
 		return;
 	}
-	// MG3_Chthon_Precache();
 	qc::MG3_Chthon_Precache ();
-	// self.classname = "monster_boss";
 	self.set (&qfields::classname, qstr::monster_boss);
-	// self.mg3_chthon = 1;
 	self.set (&qfields::mg3_chthon, 1.0f);
-	// self.mg3_chthon_immune = 1;
 	self.set (&qfields::mg3_chthon_immune, 1.0f);
-	// self.flags = FL_MONSTER;
 	self.set (&qfields::flags, qk::FL_MONSTER);
-	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
-	// self.th_run = boss_final_missile1; // (HuntTarget's, upstream)
+	// (HuntTarget's, upstream)
 	self.set (&qfields::th_run, game::Fn (fnum::boss_final_missile1));
-	// self.frags = 0;
 	self.set (&qfields::frags, 0.0f);
-	// self.use = boss_final_awake;
 	self.set (&qfields::use, game::Fn (fnum::boss_final_awake));
-	// };
 }
 
 // vr_mg3_chthon.qc:904
@@ -1593,17 +1161,12 @@ void MG3_Chthon_SpawnerWake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_SpawnerWake);
-	// activator = self.enemy;
 	G->activator = self->enemy;
-	// if(!activator)
 	if (!G->activator)
 	{
-		// activator = VR_Player();
 		G->activator = bi::find (G->world, fld::classname, qstr::player);
 	}
-	// boss_final_awake();
 	qc::boss_final_awake (self);
-	// };
 }
 
 // vr_mg3_chthon.qc:911
@@ -1611,27 +1174,18 @@ void MG3_Chthon_FromSpawner (Ent self, Ent user)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG3_Chthon_FromSpawner);
-	// self.classname = "monster_boss_final";
 	self.set (&qfields::classname, qstr::monster_boss_final);
-	// monster_boss_final();
 	qc::monster_boss_final (self);
-	// if(self.classname != "monster_boss")
 	if (QI (QCPP_SNE (self->classname, qstr::monster_boss)))
 	{
-		// return; // (removed: no data)
+		// (removed: no data)
 		return;
 	}
-	// self.mg3_chthon = 2;
 	self.set (&qfields::mg3_chthon, 2.0f);
-	// self.spawnflags = MG3_CHTHON_KILLABLE;
 	self.set (&qfields::spawnflags, qk::MG3_CHTHON_KILLABLE);
-	// self.enemy = user;
 	self.set (&qfields::enemy, user);
-	// self.think = MG3_Chthon_SpawnerWake;
 	self.set (&qfields::think, game::Fn (fnum::MG3_Chthon_SpawnerWake));
-	// self.nextthink = time + 0.05;
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

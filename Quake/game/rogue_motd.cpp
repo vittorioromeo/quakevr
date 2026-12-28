@@ -43,93 +43,66 @@ void MOTD_ (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MOTD);
-	// if(self.motd_count < 5) {
 	if (self->motd_count < 5.0f)
 	{
-		// if(teamplay > 3 && teamplay < 7)
 		if ((G->teamplay > 3.0f) && (G->teamplay < 7.0f))
 		{
-			// tp = ftos(teamplay);
 			int tp = bi::ftos (G->teamplay).id ();
-			// stuffcmd(self, "teamplay ");
 			qc::stuffcmd (self, qstr::teamplay);
-			// stuffcmd(self, tp);
 			qc::stuffcmd (self, game::Str (tp));
-			// stuffcmd(self, "\n");
 			qc::stuffcmd (self, qstr::nl);
 		}
-		// self.motd_time = time + 1;
 		self.set (&qfields::motd_time, G->time + 1.0f);
-		// self.motd_count = self.motd_count + 1;
 		self.set (&qfields::motd_count, self->motd_count + 1.0f);
-		// if(teamplay == TEAM_DMATCH_TAG)
 		if (G->teamplay == qk::TEAM_DMATCH_TAG)
 		{
-			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nDeathmatch Tag!\n");
 			qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of);
-			// return;
 			return;
 		}
-		// else if(teamplay == TEAM_CTF)
 		if (G->teamplay == qk::TEAM_CTF)
 		{
-			// if(self.steam == TEAM1)
 			if (self->steam == qk::TEAM1)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n\nYou are ......... team!\n");
 				qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_2);
-				// else
 				return;
 			}
 			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n\nYou are ............ team!\n");
 			qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_3);
-			// return;
 			return;
 		}
-		// else if(teamplay == TEAM_CTF_ONEFLAG)
 		if (G->teamplay == qk::TEAM_CTF_ONEFLAG)
 		{
-			// if(self.steam == TEAM1)
 			if (self->steam == qk::TEAM1)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(One Flag Mode)\n\nYou are ......... team!\n");
 				qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_4);
-				// else
 				return;
 			}
 			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(One Flag Mode)\n\nYou are ............ team!\n");
 			qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_5);
-			// return;
 			return;
 		}
-		// else if(teamplay == TEAM_CTF_ALT)
 		if (G->teamplay == qk::TEAM_CTF_ALT)
 		{
-			// if(self.steam == TEAM1)
 			if (self->steam == qk::TEAM1)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are ......... team!\n");
 				qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_6);
-				// return;
 				return;
 			}
-			// else if(self.steam == TEAM2)
 			if (self->steam == qk::TEAM2)
 			{
 				// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are ............ team!\n");
 				qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_7);
-				// return;
 				return;
 			}
 			// centerprint(self, "Welcome to\nThe Dissolution of Eternity!\nBy Rogue Entertainment\n\nCAPTURE THE FLAG!\n(Three Team Mode)\n\nYou are ............ team!\n");
 			qc::centerprint (self, qstr::welcome_to_nl_the_dissolution_of_7);
 		}
-		// return;
 		return;
 	}
-	// self.motd_time = 0;
 	self.set (&qfields::motd_time, 0.0f);
-	// };
 }
 
 // rogue_motd.qc:53
@@ -137,16 +110,12 @@ void CheckMOTD (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::CheckMOTD);
-	// if(self.motd_time)
 	if (self->motd_time != 0.0f)
 	{
-		// if(self.motd_time < time)
 		if (self->motd_time < G->time)
 		{
-			// MOTD();
 			qc::MOTD_ (self);
 		}
-		// };
 	}
 }
 
@@ -155,19 +124,13 @@ void SetMOTD (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::SetMOTD);
-	// self.motd_time = time + 3;
 	self.set (&qfields::motd_time, G->time + 3.0f);
-	// if(teamplay == 3)
 	if (G->teamplay == 3.0f)
 	{
-		// self.motd_count = 2;
 		self.set (&qfields::motd_count, 2.0f);
-		// };
 		return;
 	}
-	// self.motd_count = 0;
 	self.set (&qfields::motd_count, 0.0f);
-	// };
 }
 } // namespace qc
 

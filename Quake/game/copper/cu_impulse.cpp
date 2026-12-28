@@ -48,19 +48,13 @@ void cu_Cheat_Keys (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Cheat_Keys);
-	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
 	{
-		// return;
 		return;
 	}
-	// cu_key_give_silver(self);
 	qc::cu_key_give_silver (self);
-	// cu_key_give_gold(self);
 	qc::cu_key_give_gold (self);
-	// stuffcmd(self,"bf\n");
 	qc::stuffcmd (self, qstr::bf_nl);
-	// }
 }
 
 // copper/cu_impulse.qc:31
@@ -68,28 +62,14 @@ void cu_Cheat_Items (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Cheat_Items);
-	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
 	{
-		// return;
 		return;
 	}
-	// self.ammo_shells = cu_MAX_AMMO_SHELLS;
 	self.set (&qfields::ammo_shells, qk::cu_MAX_AMMO_SHELLS);
-	// self.ammo_nails = cu_MAX_AMMO_NAILS;
 	self.set (&qfields::ammo_nails, qk::cu_MAX_AMMO_NAILS);
-	// self.ammo_rockets = cu_MAX_AMMO_ROCKETS;
 	self.set (&qfields::ammo_rockets, qk::cu_MAX_AMMO_ROCKETS);
-	// self.ammo_cells = cu_MAX_AMMO_CELLS;
 	self.set (&qfields::ammo_cells, qk::cu_MAX_AMMO_CELLS);
-	// self.items = self.items |
-	// cu_IT_AXE |
-	// cu_IT_SHOTGUN |
-	// cu_IT_SUPER_SHOTGUN |
-	// cu_IT_NAILGUN |
-	// cu_IT_SUPER_NAILGUN |
-	// cu_IT_GRENADE_LAUNCHER |
-	// cu_IT_ROCKET_LAUNCHER;
 	self.set (&qfields::items,
 	          (float)((int)(float)((int)(float)((int)(float)((int)(float)((int)(float)((int)(float)((int)self->items |
 	                                                                                                (int)qk::IT_AXE) |
@@ -99,15 +79,10 @@ void cu_Cheat_Items (Ent self)
 	                                            (int)qk::IT_SUPER_NAILGUN) |
 	                               (int)qk::IT_GRENADE_LAUNCHER) |
 	                  (int)qk::IT_ROCKET_LAUNCHER));
-	// self.items = self.items | cu_IT_LIGHTNING;
 	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_LIGHTNING));
-	// cu_W_SetCurrentAmmo();
 	qc::cu_W_SetCurrentAmmo (self);
-	// cu_W_Select(cu_IT_ROCKET_LAUNCHER);
 	qc::cu_W_Select (self, qk::IT_ROCKET_LAUNCHER);
-	// stuffcmd(self,"bf\n");
 	qc::stuffcmd (self, qstr::bf_nl);
-	// }
 }
 
 // copper/cu_impulse.qc:62
@@ -116,36 +91,23 @@ void cu_Cheat_Genocide ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Cheat_Genocide);
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
-	// cu_t = nextent(world);
 	int cu_t = bi::nextent (G->world).ofs ();
-	// while(cu_t != world)
 	while (frame.turn () && (cu_t != G->world.ofs ()))
 	{
-		// if(cu_t.cu_customflags & cu_CFL_SPAWNER)
 		if ((float)((int)E (cu_t)->cu_customflags & (int)qk::cu_CFL_SPAWNER) != 0.0f)
 		{
-			// cu_t.classname = "trigger_relay";
 			Ent (cu_t).set (&qfields::classname, qstr::trigger_relay);
-			// cu_t.count = 0;
 			Ent (cu_t).set (&qfields::count, 0.0f);
-			// cu_t.use = cu_trigger_relay_use;
 			Ent (cu_t).set (&qfields::use, game::Fn (fnum::cu_trigger_relay_use));
-			// cu_t.spawnflags = 0;
 			Ent (cu_t).set (&qfields::spawnflags, 0.0f);
 		}
-		// cu_t = nextent(cu_t);
 		cu_t = bi::nextent (Ent (cu_t)).ofs ();
 	}
-	// }
-	// cu_t = nextent(world);
 	cu_t = bi::nextent (G->world).ofs ();
-	// while(cu_t != world)
 	while (frame.turn () && (cu_t != G->world.ofs ()))
 	{
-		// if(cu_t.flags & cu_FL_MONSTER)
 		if ((float)((int)E (cu_t)->flags & (int)qk::FL_MONSTER) != 0.0f)
 		{
-			// if (cu_t.think == cu_mon_spawner_tryspawn || cu_t.modelindex == 0 || cu_t.classname == cu_string_null )
 			float t0 = E (cu_t)->think == game::Fn (fnum::cu_mon_spawner_tryspawn);
 			if (!QI (t0))
 			{
@@ -158,21 +120,16 @@ void cu_Cheat_Genocide ()
 			}
 			if (t0 || t1)
 			{
-				// remove(cu_t);
 				bi::remove (Ent (cu_t));
-				// else
-				// cu_T_Damage(cu_t, self, self, cu_t.health, cu_DMGTYPE_SCRIPT);  // waurgh
+				// waurgh
 			}
 			else
 			{
 				qc::cu_T_Damage (Ent (cu_t), G->self, G->self, E (cu_t)->health, qk::cu_DMGTYPE_SCRIPT);
-				// cu_t = nextent(cu_t);
 			}
 		}
 		cu_t = bi::nextent (Ent (cu_t)).ofs ();
 	}
-	// }
-	// }
 }
 
 // copper/cu_impulse.qc:101
@@ -180,27 +137,18 @@ void cu_Cheat_Undying (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Cheat_Undying);
-	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
 	{
-		// return;
 		return;
 	}
-	// if(self.cu_customflags & cu_CFL_UNDYING)
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_UNDYING) != 0.0f)
 	{
-		// sprint(self, "Undying mode disabled\n");
 		qc::sprint (self, qstr::undying_mode_disabled_nl);
-		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_UNDYING);
 		self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, qk::cu_CFL_UNDYING));
-		// return;
 		return;
 	}
-	// sprint(self, "Undying mode enabled\n");
 	qc::sprint (self, qstr::undying_mode_enabled_nl);
-	// self.cu_customflags |= cu_CFL_UNDYING;
 	self.set (&qfields::cu_customflags, (float)((int)self->cu_customflags | (int)qk::cu_CFL_UNDYING));
-	// }
 }
 
 // copper/cu_impulse.qc:119
@@ -208,19 +156,13 @@ void cu_Cheat_Quad (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Cheat_Quad);
-	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
 	{
-		// return;
 		return;
 	}
-	// stuffcmd(self, "bf\n");
 	qc::stuffcmd (self, qstr::bf_nl);
-	// self.items = self.items | cu_IT_QUAD;
 	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_QUAD));
-	// cu_powerup_super_damage(self, 30);
 	qc::cu_powerup_super_damage (self, 30.0f);
-	// }
 }
 
 // copper/cu_impulse.qc:131
@@ -228,19 +170,13 @@ void cu_Cheat_Pent (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Cheat_Pent);
-	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
 	{
-		// return;
 		return;
 	}
-	// stuffcmd(self, "bf\n");
 	qc::stuffcmd (self, qstr::bf_nl);
-	// self.items = self.items | cu_IT_INVULNERABILITY;
 	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_INVULNERABILITY));
-	// cu_powerup_invulnerability(self, 30);
 	qc::cu_powerup_invulnerability (self, 30.0f);
-	// }
 }
 
 // copper/cu_impulse.qc:143
@@ -248,19 +184,13 @@ void cu_Cheat_Ring (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Cheat_Ring);
-	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
 	{
-		// return;
 		return;
 	}
-	// stuffcmd(self, "bf\n");
 	qc::stuffcmd (self, qstr::bf_nl);
-	// self.items = self.items | cu_IT_INVISIBILITY;
 	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_INVISIBILITY));
-	// cu_powerup_invisibility(self, 30);
 	qc::cu_powerup_invisibility (self, 30.0f);
-	// }
 }
 
 // copper/cu_impulse.qc:155
@@ -268,19 +198,13 @@ void cu_Cheat_Suit (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_Cheat_Suit);
-	// if(deathmatch || coop)
 	if (G->deathmatch || G->coop)
 	{
-		// return;
 		return;
 	}
-	// stuffcmd(self, "bf\n");
 	qc::stuffcmd (self, qstr::bf_nl);
-	// self.items = self.items | cu_IT_SUIT;
 	self.set (&qfields::items, (float)((int)self->items | (int)qk::IT_SUIT));
-	// cu_powerup_envirosuit(self, 30);
 	qc::cu_powerup_envirosuit (self, 30.0f);
-	// }
 }
 
 // copper/cu_impulse.qc:167
@@ -288,11 +212,8 @@ void cu_ServerflagsCommand ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ServerflagsCommand);
-	// serverflags = serverflags * 2 + 1;
 	G->serverflags = (G->serverflags * 2.0f) + 1.0f;
-	// cu_dev_serverflags();
 	qc::cu_dev_serverflags ();
-	// };
 }
 
 // copper/cu_impulse.qc:177
@@ -302,17 +223,13 @@ void cu_ImpulseCommands ()
 	const FnFrame frame (fnum::cu_ImpulseCommands);
 	float t1 = F (87872); // (read before written on a path: the VM's slot)
 	float t0;
-	// if (!self.impulse) return;
 	if (!QI (E (G->self)->impulse))
 	{
 		return;
 	}
-	// if (self.impulse < 9)
 	if (E (G->self)->impulse < 9.0f)
 	{
-		// cu_W_ChangeWeapon();
 		qc::cu_W_ChangeWeapon (game::self ());
-		// else if (self.impulse >= 20 && self.impulse <= 39)
 	}
 	else
 	{
@@ -323,212 +240,143 @@ void cu_ImpulseCommands ()
 		}
 		if (t0 && t1)
 		{
-			// cu_dev_impulse(self.impulse);
 			qc::cu_dev_impulse (E (G->self)->impulse);
-			// else switch(self.impulse)
 		}
 		else
 		{
 			t0 = E (G->self)->impulse;
 			goto s795059;
-			// cu_CycleWeaponCommand();
 		s794982:
 			frame.loop ();
 			qc::cu_CycleWeaponCommand (game::self ());
-			// break;
 			goto s795128;
-			// cu_CycleWeaponReverseCommand();
 		s794984:
 			frame.loop ();
 			qc::cu_CycleWeaponReverseCommand (game::self ());
-			// break;
 			goto s795128;
-			// cu_ServerflagsCommand();
 		s794986:
 			frame.loop ();
 			qc::cu_ServerflagsCommand ();
-			// break;
 			goto s795128;
-			// cu_W_SelectBestShotgun();
 		s794988:
 			frame.loop ();
 			qc::cu_W_SelectBestShotgun (game::self ());
-			// break;
 			goto s795128;
-			// cu_W_SelectBestNailgun();
 		s794990:
 			frame.loop ();
 			qc::cu_W_SelectBestNailgun (game::self ());
-			// break;
 			goto s795128;
-			// cu_W_SelectBestWeapon();
 		s794992:
 			frame.loop ();
 			qc::cu_W_SelectBestWeapon (game::self ());
-			// break;
 			goto s795128;
-			// cu_W_SelectLastWeapon();
 		s794994:
 			frame.loop ();
 			qc::cu_W_SelectLastWeapon (game::self ());
-			// break;
 			goto s795128;
-			// cu_dev_impulse_list();
 		s794996:
 			frame.loop ();
 			qc::cu_dev_impulse_list ();
-			// break;
 			goto s795128;
-			// cu_dev_i_cant_see();
 		s794998:
 			frame.loop ();
 			qc::cu_dev_i_cant_see ();
-			// break;
 			goto s795128;
-			// cu_dev_test();
 		s795000:
 			frame.loop ();
 			qc::cu_dev_test (game::self ());
-			// break;
 			goto s795128;
-			// cu_dev_add_meatball();
 		s795002:
 			frame.loop ();
 			qc::cu_dev_add_meatball ();
-			// break;
 			goto s795128;
-			// cu_dev_remove_meatball();
 		s795004:
 			frame.loop ();
 			qc::cu_dev_remove_meatball ();
-			// break;
 			goto s795128;
-			// cu_dev_invoke();
 		s795006:
 			frame.loop ();
 			qc::cu_dev_invoke ();
-			// break;
 			goto s795128;
-			// cu_dev_reveal();
 		s795008:
 			frame.loop ();
 			qc::cu_dev_reveal (game::self ());
-			// break;
 			goto s795128;
-			// cu_dev_trigger();
 		s795010:
 			frame.loop ();
 			qc::cu_dev_trigger ();
-			// break;
 			goto s795128;
-			// cu_dev_hitpoints();
 		s795012:
 			frame.loop ();
 			qc::cu_dev_hitpoints ();
-			// break;
 			goto s795128;
-			// cu_dev_serverflags();
 		s795014:
 			frame.loop ();
 			qc::cu_dev_serverflags ();
-			// break;
 			goto s795128;
-			// cu_dev_warp();
 		s795016:
 			frame.loop ();
 			qc::cu_dev_warp (game::self ());
-			// break;
 			goto s795128;
-			// cu_dev_whatami();
 		s795018:
 			frame.loop ();
 			qc::cu_dev_whatami (game::self ());
-			// break;
 			goto s795128;
-			// cu_dev_tracetest();
 		s795020:
 			frame.loop ();
 			qc::cu_dev_tracetest (game::self ());
-			// break;
 			goto s795128;
-			// coredump();
 		s795022:
 			frame.loop ();
 			bi::coredump ();
-			// break;
 			goto s795128;
-			// sound(self, cu_CHAN_VOICE, "player/tornoff2.wav", 1, cu_ATTN_STATIC);
 		s795024:
 			frame.loop ();
 			qc::sound (G->self, qk::CHAN_VOICE, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_STATIC);
-			// centerprint(self, cu_version_s);
 			qc::centerprint (G->self, game::Str (G->cu_version_s));
-			// break;
 			goto s795128;
-			// cu_Cheat_Items();
 		s795034:
 			frame.loop ();
 			qc::cu_Cheat_Items (game::self ());
-			// break;
 			goto s795128;
-			// cu_Cheat_Keys();
 		s795036:
 			frame.loop ();
 			qc::cu_Cheat_Keys (game::self ());
-			// break;
 			goto s795128;
-			// if(!deathmatch && !coop)
 		s795038:
 			frame.loop ();
 			if ((!G->deathmatch) && (!G->coop))
 			{
-				// cu_Cheat_Genocide();
 				qc::cu_Cheat_Genocide ();
-				// break;
 				goto s795128;
-				// cu_dev_remaining_monsters();
 			s795044:
 				frame.loop ();
 				qc::cu_dev_remaining_monsters ();
-				// break;
 				goto s795128;
-				// cu_toggle_autosave();
 			s795046:
 				frame.loop ();
 				qc::cu_toggle_autosave ();
-				// break;
 				goto s795128;
-				// cu_Cheat_Undying();
 			s795048:
 				frame.loop ();
 				qc::cu_Cheat_Undying (game::self ());
-				// break;
 				goto s795128;
-				// cu_Cheat_Suit();
 			s795050:
 				frame.loop ();
 				qc::cu_Cheat_Suit (game::self ());
-				// break;
 				goto s795128;
-				// cu_Cheat_Pent();
 			s795052:
 				frame.loop ();
 				qc::cu_Cheat_Pent (game::self ());
-				// break;
 				goto s795128;
-				// cu_Cheat_Ring();
 			s795054:
 				frame.loop ();
 				qc::cu_Cheat_Ring (game::self ());
-				// break;
 				goto s795128;
-				// cu_Cheat_Quad();
 			s795056:
 				frame.loop ();
 				qc::cu_Cheat_Quad (game::self ());
-				// break;
 				goto s795128;
-				// else switch(self.impulse)
 			s795059:
 				if (t0 == 10.0f)
 					goto s794982;
@@ -598,15 +446,12 @@ void cu_ImpulseCommands ()
 					goto s795054;
 				if (t0 == 255.0f)
 					goto s795056;
-				// return;
 				return;
 			}
-			// self.impulse = 0;
 		}
 	}
 s795128:
 	game::self ().set (&qfields::impulse, 0.0f);
-	// }
 }
 } // namespace qc
 

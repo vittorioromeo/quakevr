@@ -42,7 +42,6 @@ namespace qc
 float qcconv_bench_id (float x)
 {
 	const FnFrame frame (fnum::qcconv_bench_id);
-	// return x;
 	return x;
 }
 
@@ -51,21 +50,14 @@ float qcconv_bench_empty (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_bench_empty);
-	// local float i = 0, x = 1;
 	float i = 0.0f;
 	float x = 1.0f;
-	// while(i < n)
 	while (frame.turn () && (i < n))
 	{
-		// x = x + 1;
 		x = x + 1.0f;
-		// i = i + 1;
 		i = i + 1.0f;
 	}
-	// }
-	// qcconv_bench_sink = x;
 	G->qcconv_bench_sink = x;
-	// return x;
 	return x;
 }
 
@@ -74,21 +66,14 @@ float qcconv_bench_builtin (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_bench_builtin);
-	// local float i = 0, x = 1;
 	float i = 0.0f;
 	float x = 1.0f;
-	// while(i < n)
 	while (frame.turn () && (i < n))
 	{
-		// x = fabs(x) + 1;
 		x = qbi::fabs (x) + 1.0f;
-		// i = i + 1;
 		i = i + 1.0f;
 	}
-	// }
-	// qcconv_bench_sink = x;
 	G->qcconv_bench_sink = x;
-	// return x;
 	return x;
 }
 
@@ -97,23 +82,15 @@ float qcconv_bench_vbuiltin (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_bench_vbuiltin);
-	// local float i = 0, x = 1;
 	float i = 0.0f;
 	float x = 1.0f;
-	// local vector v = '1 2 3';
 	glm::vec3 v = glm::vec3 (1.0f, 2.0f, 3.0f);
-	// while(i < n)
 	while (frame.turn () && (i < n))
 	{
-		// x = vlen(v) + 1;
 		x = qbi::vlen (v) + 1.0f;
-		// i = i + 1;
 		i = i + 1.0f;
 	}
-	// }
-	// qcconv_bench_sink = x;
 	G->qcconv_bench_sink = x;
-	// return x;
 	return x;
 }
 
@@ -122,21 +99,14 @@ float qcconv_bench_qccall (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_bench_qccall);
-	// local float i = 0, x = 1;
 	float i = 0.0f;
 	float x = 1.0f;
-	// while(i < n)
 	while (frame.turn () && (i < n))
 	{
-		// x = qcconv_bench_id(x) + 1;
 		x = qc::qcconv_bench_id (x) + 1.0f;
-		// i = i + 1;
 		i = i + 1.0f;
 	}
-	// }
-	// qcconv_bench_sink = x;
 	G->qcconv_bench_sink = x;
-	// return x;
 	return x;
 }
 
@@ -145,21 +115,14 @@ float qcconv_bench_field (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_bench_field);
-	// local float i = 0, x = 1;
 	float i = 0.0f;
 	float x = 1.0f;
-	// while(i < n)
 	while (frame.turn () && (i < n))
 	{
-		// x = world.frags + 1;
 		x = E (G->world)->frags + 1.0f;
-		// i = i + 1;
 		i = i + 1.0f;
 	}
-	// }
-	// qcconv_bench_sink = x;
 	G->qcconv_bench_sink = x;
-	// return x;
 	return x;
 }
 
@@ -167,7 +130,6 @@ float qcconv_bench_field (float n)
 float qcconv_bench_add2 (float a, float b)
 {
 	const FnFrame frame (fnum::qcconv_bench_add2);
-	// return a + b;
 	return a + b;
 }
 
@@ -175,13 +137,10 @@ float qcconv_bench_add2 (float a, float b)
 float qcconv_bench_add3 (float a, float b, float c)
 {
 	const FnFrame frame (fnum::qcconv_bench_add3);
-	// if(a > b && b > c)
 	if ((a > b) && (b > c))
 	{
-		// return a;
 		return a;
 	}
-	// return a + b + c;
 	return (a + b) + c;
 }
 
@@ -190,117 +149,75 @@ float qcconv_fuse_check (float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_fuse_check);
-	// local float i = 0, h = 7, x, y;
 	float i = 0.0f;
 	float h = 7.0f;
-	// local vector v = '0 0 0';
 	glm::vec3 v = glm::vec3 (0.0f, 0.0f, 0.0f);
-	// if(!qcconv_bench_ent)
 	if (!G->qcconv_bench_ent)
 	{
-		// qcconv_bench_ent = spawn();
 		G->qcconv_bench_ent = Ent (bi::spawn ().ofs ());
 	}
-	// e = qcconv_bench_ent;
 	int e = G->qcconv_bench_ent.ofs ();
-	// e.netname = "abc";
 	Ent (e).set (&qfields::netname, qstr::abc);
-	// while(i < n)
 	while (frame.turn () && (i < n))
 	{
-		// x = i * 0.5;
 		float x = i * 0.5f;
-		// y = n - i;
 		float y = n - i;
-		// e.frags = x;
 		Ent (e).set (&qfields::frags, x);
-		// e.oldorigin = v;
 		Ent (e).set (&qfields::oldorigin, v);
-		// v = e.oldorigin + '1 0 0';
 		v = E (e)->oldorigin + glm::vec3 (1.0f, 0.0f, 0.0f);
-		// if(x > 3 && y < 40)
 		if ((x > 3.0f) && (y < 40.0f))
 		{
-			// h = h + 1;
 			h = h + 1.0f;
 		}
-		// if(x == 2 || y == 5 || x == y)
 		if ((x == 2.0f) || (y == 5.0f) || (x == y))
 		{
-			// h = h * 2;
 			h = h * 2.0f;
 		}
-		// if(x != y && !(h > 1000))
 		if ((x != y) && !(h > 1000.0f))
 		{
-			// h = h + 3;
 			h = h + 3.0f;
 		}
-		// if(x <= y)
 		if (x <= y)
 		{
-			// h = h - 1;
 			h = h - 1.0f;
 		}
-		// if(x >= y || i == 3)
 		if ((x >= y) || (i == 3.0f))
 		{
-			// h = h + 5;
 			h = h + 5.0f;
 		}
-		// if(e.frags != x)
 		if (E (e)->frags != x)
 		{
-			// h = h + 100;
 			h = h + 100.0f;
 		}
-		// if(e.frags == x && e != world)
 		if ((E (e)->frags == x) && (e != G->world.ofs ()))
 		{
-			// h = h + 2;
 			h = h + 2.0f;
 		}
-		// if(e.netname == "abc")
 		if (QCPP_SEQ (E (e)->netname, qstr::abc))
 		{
-			// h = h + 1;
 			h = h + 1.0f;
 		}
-		// if(!e.frags)
 		if (!QI (E (e)->frags))
 		{
-			// h = h + 9;
 			h = h + 9.0f;
 		}
-		// if(e.frags < 4 || e.frags > 90)
 		if ((E (e)->frags < 4.0f) || (E (e)->frags > 90.0f))
 		{
-			// h = h + 4;
 			h = h + 4.0f;
 		}
-		// if(e.frags <= 10)
 		if (E (e)->frags <= 10.0f)
 		{
-			// h = h + 6;
 			h = h + 6.0f;
 		}
-		// h = qcconv_bench_add2(h, x);
 		h = qc::qcconv_bench_add2 (h, x);
-		// h = qcconv_bench_add3(h, y, x);
 		h = qc::qcconv_bench_add3 (h, y, x);
-		// h = fabs(h);
 		h = qbi::fabs (h);
-		// if(h > 100000)
 		if (h > 100000.0f)
 		{
-			// h = h - 99999;
 			h = h - 99999.0f;
 		}
-		// i = i + 1;
 		i = i + 1.0f;
 	}
-	// }
-	// return h + vlen(v);
 	return h + qbi::vlen (v);
 }
 
@@ -309,21 +226,13 @@ void qcconv_bench_keep ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::qcconv_bench_keep);
-	// f = qcconv_bench_empty;
 	int f = game::Fn (fnum::qcconv_bench_empty).num ();
-	// f = qcconv_bench_builtin;
 	f = game::Fn (fnum::qcconv_bench_builtin).num ();
-	// f = qcconv_bench_vbuiltin;
 	f = game::Fn (fnum::qcconv_bench_vbuiltin).num ();
-	// f = qcconv_bench_qccall;
 	f = game::Fn (fnum::qcconv_bench_qccall).num ();
-	// f = qcconv_bench_field;
 	f = game::Fn (fnum::qcconv_bench_field).num ();
-	// f = qcconv_fuse_check;
 	f = game::Fn (fnum::qcconv_fuse_check).num ();
-	// qcconv_bench_sink = (f != world.think);
 	G->qcconv_bench_sink = f != E (G->world)->think.num ();
-	// };
 }
 } // namespace qc
 

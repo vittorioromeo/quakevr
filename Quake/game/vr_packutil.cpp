@@ -190,75 +190,56 @@ void VR_Pack_Refresh ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_Refresh);
-	// vr_have_lava = VR_Has("progs/lspike.mdl");
 	G->vr_have_lava = qc::VR_Has (qstr::progs_lspike_mdl);
-	// vr_have_multirockets = VR_Has4("progs/rockup.mdl", "progs/rockup_d.mdl", "", "");
 	G->vr_have_multirockets = qc::VR_Has4 (qstr::progs_rockup_mdl, qstr::progs_rockup_d_mdl, qstr::empty, qstr::empty);
-	// vr_have_plasma = VR_Has4("progs/plasma.mdl", "sound/plasma/fire.wav", "sound/plasma/flight.wav", "sound/plasma/explode.wav");
 	G->vr_have_plasma = qc::VR_Has4 (qstr::progs_plasma_mdl,
 	                                 qstr::sound_plasma_fire_wav,
 	                                 qstr::sound_plasma_flight_wav,
 	                                 qstr::sound_plasma_explode_wav);
-	// vr_have_wetsuit = VR_Has("progs/wetsuit.mdl");
 	G->vr_have_wetsuit = qc::VR_Has (qstr::progs_wetsuit_mdl);
-	// vr_have_empathy = VR_Has4("progs/empathy.mdl", "sound/hipitems/empathy.wav", "sound/hipitems/empathy2.wav", "");
 	G->vr_have_empathy = qc::VR_Has4 (qstr::progs_empathy_mdl,
 	                                  qstr::sound_hipitems_empathy_wav,
 	                                  qstr::sound_hipitems_empathy2_wav,
 	                                  qstr::empty);
-	// vr_have_horn = VR_Has4("progs/horn.mdl", "sound/hipitems/horn.wav", "", "");
 	G->vr_have_horn = qc::VR_Has4 (qstr::progs_horn_mdl, qstr::sound_hipitems_horn_wav, qstr::empty, qstr::empty);
-	// vr_have_shield = (VR_Has4("progs/shield.mdl", "progs/p_shield.mdl", "sound/shield/hit.wav", "sound/shield/pickup.wav") &&
 	float t0 = qc::VR_Has4 (qstr::progs_shield_mdl,
 	                        qstr::progs_p_shield_mdl,
 	                        qstr::sound_shield_hit_wav,
 	                        qstr::sound_shield_pickup_wav);
 	if (t0 != 0.0f)
 	{
-		// VR_Has("sound/shield/fadeout.wav"));
 		F (OFS_RETURN) = qc::VR_Has (qstr::sound_shield_fadeout_wav);
 	}
 	G->vr_have_shield = t0 && F (OFS_RETURN);
-	// vr_have_belt = VR_Has4("progs/beltup.mdl", "sound/belt/use.wav", "sound/belt/pickup.wav", "sound/belt/fadeout.wav");
 	G->vr_have_belt = qc::VR_Has4 (qstr::progs_beltup_mdl,
 	                               qstr::sound_belt_use_wav,
 	                               qstr::sound_belt_pickup_wav,
 	                               qstr::sound_belt_fadeout_wav);
-	// vr_have_equake = TRUE; // (Rogue's rumble, else Quake's own misc/quake.wav: rogue_earthq.qc)
+	// (Rogue's rumble, else Quake's own misc/quake.wav: rogue_earthq.qc)
 	G->vr_have_equake = 1.0f;
-	// vr_have_sphere = VR_Has4("progs/sphere.mdl", "sound/sphere/sphere.wav", "", "");
 	G->vr_have_sphere = qc::VR_Has4 (qstr::progs_sphere_mdl, qstr::sound_sphere_sphere_wav, qstr::empty, qstr::empty);
-	// vr_have_fireball = VR_Has("progs/fireball.mdl");
 	G->vr_have_fireball = qc::VR_Has (qstr::progs_fireball_mdl);
-	// vr_have_lavarock = VR_Has("progs/lavarock.mdl");
 	G->vr_have_lavarock = qc::VR_Has (qstr::progs_lavarock_mdl);
-	// vr_have_statue = (VR_Has4("progs/statgib1.mdl", "progs/statgib2.mdl", "progs/statgib3.mdl", "sound/statue/see.wav") &&
 	t0 = qc::VR_Has4 (qstr::progs_statgib1_mdl, qstr::progs_statgib2_mdl, qstr::progs_statgib3_mdl, qstr::sound_statue_see_wav);
 	if (t0 != 0.0f)
 	{
-		// VR_Has4("sound/statue/idle.wav", "sound/statue/pain.wav", "sound/statue/death.wav", ""));
 		F (OFS_RETURN) = qc::VR_Has4 (qstr::sound_statue_idle_wav,
 		                              qstr::sound_statue_pain_wav,
 		                              qstr::sound_statue_death_wav,
 		                              qstr::empty);
 	}
 	G->vr_have_statue = t0 && F (OFS_RETURN);
-	// vr_have_ctf = (VR_Has4("progs/ctfbase.mdl", "progs/ctfmodel.mdl", "sound/misc/flagcap.wav", "sound/misc/flagret.wav") &&
 	t0 = qc::VR_Has4 (qstr::progs_ctfbase_mdl, qstr::progs_ctfmodel_mdl, qstr::sound_misc_flagcap_wav, qstr::sound_misc_flagret_wav);
 	if (t0 != 0.0f)
 	{
-		// VR_Has("sound/misc/flagtk.wav"));
 		F (OFS_RETURN) = qc::VR_Has (qstr::sound_misc_flagtk_wav);
 	}
 	G->vr_have_ctf = t0 && F (OFS_RETURN);
-	// vr_have_superaxe = VR_Has4("owned/mg3/progs/v_hammer.mdl", "owned/mg3/progs/v_hammer_glow.mdl", "", "");
 	G->vr_have_superaxe = qc::VR_Has4 (qstr::owned_mg3_progs_v_hammer_mdl,
 	                                   qstr::owned_mg3_progs_v_hammer_glow,
 	                                   qstr::empty,
 	                                   qstr::empty);
-	// vr_pack_refreshed = TRUE;
 	G->vr_pack_refreshed = 1.0f;
-	// };
 }
 
 // vr_packutil.qc:81
@@ -275,12 +256,11 @@ float VR_Pack_WeaponAvailable (float wid)
 		}
 		return G->vr_have_superaxe;
 	}
-	// if(VR_IsADGun(wid)) { return VR_ADGun_Available(); } // AD support: AD's soldiers' guns (vr_ad_guns_defs.qc)
+	// AD support: AD's soldiers' guns (vr_ad_guns_defs.qc)
 	if (qc::VR_IsADGun (wid) != 0.0f)
 	{
 		return qc::VR_ADGun_Available ();
 	}
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -289,22 +269,19 @@ float VR_Pack_AmmoAvailable (float aid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_AmmoAvailable);
-	// if(!vr_pack_refreshed) { VR_Pack_Refresh(); }
 	if (!QI (G->vr_pack_refreshed))
 	{
 		qc::VR_Pack_Refresh ();
 	}
-	// if(aid == AID_LAVA_NAILS) { return vr_have_lava; }
 	if (aid == qk::AID_LAVA_NAILS)
 	{
 		return G->vr_have_lava;
 	}
-	// if(aid == AID_PLASMA) { return vr_have_plasma; }
 	if (aid == qk::AID_PLASMA)
 	{
 		return G->vr_have_plasma;
 	}
-	// return TRUE; // (multi-rockets: the grenade launcher's are Quake VR's own; the rocket launcher's are checked below)
+	// (multi-rockets: the grenade launcher's are Quake VR's own; the rocket launcher's are checked below)
 	return 1.0f;
 }
 
@@ -313,22 +290,17 @@ float VR_Pack_WeaponFlags (float wid, float flags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_WeaponFlags);
-	// if(!vr_pack_refreshed) { VR_Pack_Refresh(); }
 	if (!QI (G->vr_pack_refreshed))
 	{
 		qc::VR_Pack_Refresh ();
 	}
-	// if(((wid == WID_NAILGUN || wid == WID_SUPER_NAILGUN || wid == WID_NAILPISTOL) && !vr_have_lava) ||
 	float t0 = (wid == WID_NAILGUN) || (wid == WID_SUPER_NAILGUN) || (wid == WID_NAILPISTOL);
 	bool t1 = !G->vr_have_lava;
-	// (wid == WID_ROCKET_LAUNCHER && !vr_have_multirockets) || (wid == WID_LIGHTNING && !vr_have_plasma))
 	if (((t0 && t1) || ((wid == WID_ROCKET_LAUNCHER) && (!G->vr_have_multirockets))) ||
 	    ((wid == WID_LIGHTNING) && (!G->vr_have_plasma)))
 	{
-		// return flags - (flags & QVR_WPNFLAG_USE_SECONDARY_AMMO);
 		return flags - (float)((int)flags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
 	}
-	// return flags;
 	return flags;
 }
 
@@ -337,62 +309,51 @@ float VR_Pack_ItemAvailable (float iid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_ItemAvailable);
-	// if(!vr_pack_refreshed) { VR_Pack_Refresh(); }
 	if (!QI (G->vr_pack_refreshed))
 	{
 		qc::VR_Pack_Refresh ();
 	}
-	// if(iid == IID_WETSUIT) { return vr_have_wetsuit; }
 	if (iid == qk::IID_WETSUIT)
 	{
 		return G->vr_have_wetsuit;
 	}
-	// if(iid == IID_EMPATHY_SHIELDS) { return vr_have_empathy; }
 	if (iid == qk::IID_EMPATHY_SHIELDS)
 	{
 		return G->vr_have_empathy;
 	}
-	// if(iid == IID_HORN_OF_CONJURING) { return vr_have_horn; }
 	if (iid == qk::IID_HORN_OF_CONJURING)
 	{
 		return G->vr_have_horn;
 	}
-	// if(iid == IID_LAVA_NAILGUN || iid == IID_LAVA_SUPER_NAILGUN || iid == IID_LAVA_NAILS) { return vr_have_lava; }
 	if ((iid == qk::IID_LAVA_NAILGUN) || (iid == qk::IID_LAVA_SUPER_NAILGUN) || (iid == qk::IID_LAVA_NAILS))
 	{
 		return G->vr_have_lava;
 	}
-	// if(iid == IID_MULTI_ROCKET) { return vr_have_multirockets; }
 	if (iid == qk::IID_MULTI_ROCKET)
 	{
 		return G->vr_have_multirockets;
 	}
-	// if(iid == IID_PLASMA_GUN || iid == IID_PLASMA_AMMO) { return vr_have_plasma; }
 	if ((iid == qk::IID_PLASMA_GUN) || (iid == qk::IID_PLASMA_AMMO))
 	{
 		return G->vr_have_plasma;
 	}
-	// if(iid == IID_SHIELD) { return vr_have_shield; }
 	if (iid == qk::IID_SHIELD)
 	{
 		return G->vr_have_shield;
 	}
-	// if(iid == IID_ANTIGRAV) { return vr_have_belt; }
 	if (iid == qk::IID_ANTIGRAV)
 	{
 		return G->vr_have_belt;
 	}
-	// if(iid == IID_EARTHQUAKE) { return vr_have_equake; }
 	if (iid == qk::IID_EARTHQUAKE)
 	{
 		return G->vr_have_equake;
 	}
-	// if(iid == IID_V_SPHERE) { return vr_have_sphere; }
 	if (iid == qk::IID_V_SPHERE)
 	{
 		return G->vr_have_sphere;
 	}
-	// return TRUE; // (Mjolnir, the proximity and laser cannons, the grapple, the multi-grenade, the multi-rocket ammo box)
+	// (Mjolnir, the proximity and laser cannons, the grapple, the multi-grenade, the multi-rocket ammo box)
 	return 1.0f;
 }
 
@@ -401,12 +362,10 @@ float VR_Pack_KeepBit (float bits, float bit, float iid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_KeepBit);
-	// if(VR_Pack_ItemAvailable(iid)) { return bits; }
 	if (qc::VR_Pack_ItemAvailable (iid) != 0.0f)
 	{
 		return bits;
 	}
-	// return bits - (bits & bit);
 	return bits - (float)((int)bits & (int)bit);
 }
 
@@ -415,16 +374,12 @@ float VR_Pack_RequireSpawn (Ent self, float available, Str pack)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Pack_RequireSpawn);
-	// if(available) { return TRUE; }
 	if (available != 0.0f)
 	{
 		return 1.0f;
 	}
-	// dprint(sprintf("VR: unavailable %s entity %s skipped\n", pack, self.classname));
 	bi::dprint (bi::sprintf (qstr::vr_unavailable_s_entity_s_skipped, pack, self->classname.bits ()));
-	// remove(self);
 	bi::remove (self);
-	// return FALSE;
 	return 0.0f;
 }
 } // namespace qc

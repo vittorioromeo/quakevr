@@ -96,22 +96,15 @@ void VR_ARENA_DropSeed (float xWave)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DropSeed);
-	// float base = VR_ARENA_Mod(cvar_hget(cvarh_vr_arena_seed), 30000);
 	float base = qc::VR_ARENA_Mod (qbi::cvar_hget (G->cvarh_vr_arena_seed), 30000.0f);
-	// if(cvar_hget(cvarh_vr_arena_seed) <= 0) { base = 1 + floor(29998 * random()); }
 	if (qbi::cvar_hget (G->cvarh_vr_arena_seed) <= 0.0f)
 	{
 		base = 1.0f + qbi::floor (29998.0f * qbi::random ());
 	}
-	// base = base + 7919 * (xWave + AR_DROP_SALT);
 	base = base + (7919.0f * (xWave + qk::AR_DROP_SALT));
-	// ar_ds1 = 1 + VR_ARENA_Mod(base, 30268);
 	G->ar_ds1 = 1.0f + qc::VR_ARENA_Mod (base, 30268.0f);
-	// ar_ds2 = 1 + VR_ARENA_Mod(3 * base + 17, 30306);
 	G->ar_ds2 = 1.0f + qc::VR_ARENA_Mod ((3.0f * base) + 17.0f, 30306.0f);
-	// ar_ds3 = 1 + VR_ARENA_Mod(7 * base + 29, 30322);
 	G->ar_ds3 = 1.0f + qc::VR_ARENA_Mod ((7.0f * base) + 29.0f, 30322.0f);
-	// }
 }
 
 // vr_arena_supply.qc:60
@@ -119,15 +112,10 @@ float VR_ARENA_DropRand ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_DropRand);
-	// ar_ds1 = VR_ARENA_Mod(171 * ar_ds1, 30269);
 	G->ar_ds1 = qc::VR_ARENA_Mod (171.0f * G->ar_ds1, 30269.0f);
-	// ar_ds2 = VR_ARENA_Mod(172 * ar_ds2, 30307);
 	G->ar_ds2 = qc::VR_ARENA_Mod (172.0f * G->ar_ds2, 30307.0f);
-	// ar_ds3 = VR_ARENA_Mod(170 * ar_ds3, 30323);
 	G->ar_ds3 = qc::VR_ARENA_Mod (170.0f * G->ar_ds3, 30323.0f);
-	// float r = ar_ds1 / 30269 + ar_ds2 / 30307 + ar_ds3 / 30323;
 	float r = ((G->ar_ds1 / 30269.0f) + (G->ar_ds2 / 30307.0f)) + (G->ar_ds3 / 30323.0f);
-	// return r - floor(r);
 	return r - qbi::floor (r);
 }
 
@@ -135,14 +123,11 @@ float VR_ARENA_DropRand ()
 float VR_ARENA_ShardCount ()
 {
 	const FnFrame frame (fnum::VR_ARENA_ShardCount);
-	// float most = VR_ARENA_Opt_Shards();
 	float most = qc::VR_ARENA_Opt_Shards ();
-	// if(most <= 0) { return 0; }
 	if (most <= 0.0f)
 	{
 		return 0.0f;
 	}
-	// return min(most, 1 + floor(VR_ARENA_DropRand() * most));
 	return qbi::min_ (most, 1.0f + qbi::floor (qc::VR_ARENA_DropRand () * most));
 }
 
@@ -152,38 +137,28 @@ void VR_ARNAV_Frame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARNAV_Frame);
 	glm::vec3 from;
-	// if(ar_nav_state == 2) { return; }
 	if (G->ar_nav_state == 2.0f)
 	{
 		return;
 	}
-	// ar_nav_state = 2;
 	G->ar_nav_state = 2.0f;
-	// ar_nav_n = 0;
 	G->ar_nav_n = 0.0f;
-	// ar_nav_hi_n = 0;
 	G->ar_nav_hi_n = 0.0f;
-	// entity s = find(world, classname, "info_player_start");
 	int s = bi::find (G->world, fld::classname, qstr::info_player_start).ofs ();
-	// if(s) { from = s.origin; }
 	if (s)
 	{
 		from = E (s)->origin;
-		// else
-		// entity p = VR_PlayerAlive();
 	}
 	else
 	{
 		int p = qc::VR_PlayerAlive ().ofs ();
-		// if(!p) { ar_nav_state = 0; return; }
 		if (!p)
 		{
 			G->ar_nav_state = 0.0f;
 			return;
 		}
-		// from = p.origin;
 		from = E (p)->origin;
-		// tracebox(from + '0 0 32', VEC_HULL_MIN, VEC_HULL_MAX, from - '0 0 128', TRUE, world); // (a start's origin may sit low: vrarena's is 8 over its pad)
+		// (a start's origin may sit low: vrarena's is 8 over its pad)
 	}
 	bi::tracebox (from + glm::vec3 (0.0f, 0.0f, 32.0f),
 	              qk::VEC_HULL_MIN,
@@ -191,54 +166,38 @@ void VR_ARNAV_Frame ()
 	              from - glm::vec3 (0.0f, 0.0f, 128.0f),
 	              1.0f,
 	              G->world);
-	// if(trace_startsolid || trace_fraction >= 1)
 	if (G->trace_startsolid || (G->trace_fraction >= 1.0f))
 	{
-		// dprint(sprintf("arena: supply places: no floor under the start %s\n", vtos(from)));
 		bi::dprint (bi::sprintf (qstr::arena_supply_places_no_floor_under, bi::vtos (from).bits ()));
-		// return;
 		return;
 	}
-	// vector walked = navplace(-1, trace_endpos, AR_NAV_GRID, AR_NAV_MAX);
 	glm::vec3 walked = bi::navplace (-1.0f, G->trace_endpos, qk::AR_NAV_GRID, qk::AR_NAV_MAX);
-	// ar_nav_n = walked_x;
 	G->ar_nav_n = walked.x;
-	// for(k = 0; k < ar_nav_n; k++)
 	float k = 0.0f;
 	while (frame.turn () && (k < G->ar_nav_n))
 	{
-		// vector o = navplace(k);
 		glm::vec3 o = bi::navplace (k);
-		// if(k == 0 || o_z < ar_nav_low) { ar_nav_low = o_z; }
 		if ((k == 0.0f) || (o.z < G->ar_nav_low))
 		{
 			G->ar_nav_low = o.z;
 		}
-		// }
 		k = k + 1.0f;
 	}
-	// for(k = 0; k < ar_nav_n; k++)
 	k = 0.0f;
 	while (frame.turn () && (k < G->ar_nav_n))
 	{
-		// vector h = navplace(k);
 		glm::vec3 h = bi::navplace (k);
-		// if(h_z - ar_nav_low >= AR_NAV_HIGH) { ar_nav_hi_n = ar_nav_hi_n + 1; }
 		if ((h.z - G->ar_nav_low) >= qk::AR_NAV_HIGH)
 		{
 			G->ar_nav_hi_n = G->ar_nav_hi_n + 1.0f;
 		}
-		// }
 		k = k + 1.0f;
 	}
-	// dprint(sprintf("arena: supply places %g (%g high), lowest floor %g%s\n", ar_nav_n, ar_nav_hi_n, ar_nav_low - 24,
-	// ar_nav_n >= AR_NAV_MAX ? " (the cap)" : ""));
 	bi::dprint (bi::sprintf (qstr::arena_supply_places_g_g_high,
 	                         G->ar_nav_n,
 	                         G->ar_nav_hi_n,
 	                         G->ar_nav_low - 24.0f,
 	                         G->ar_nav_n >= qk::AR_NAV_MAX ? qstr::the_cap.id () : qstr::empty.id ()));
-	// }
 }
 
 // vr_arena_supply.qc:121
@@ -255,18 +214,13 @@ void VR_ARENA_ScatterBegin (float xWave)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_ScatterBegin);
-	// VR_ARENA_DropSeed(xWave);
 	qc::VR_ARENA_DropSeed (xWave);
-	// ar_sc_n = 0;
 	G->ar_sc_n = 0.0f;
-	// ar_sc_high = 0;
 	G->ar_sc_high = 0.0f;
-	// if(VR_ARENA_Opt_Scatter()) { VR_ARNAV_Frame(); }
 	if (qc::VR_ARENA_Opt_Scatter () != 0.0f)
 	{
 		qc::VR_ARNAV_Frame ();
 	}
-	// }
 }
 
 // vr_arena_supply.qc:137
@@ -274,7 +228,6 @@ float VR_ARENA_ScatterCrowded (glm::vec3 f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_ScatterCrowded);
-	// for(k = 0; k < ar_sc_n; k++) { if(vlen(ar_sc_at[k] - f) < AR_SCATTER_GAP) { return TRUE; } }
 	float k = 0.0f;
 	while (frame.turn () && (k < G->ar_sc_n))
 	{
@@ -284,7 +237,6 @@ float VR_ARENA_ScatterCrowded (glm::vec3 f)
 		}
 		k = k + 1.0f;
 	}
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -293,29 +245,22 @@ float VR_ARENA_SupplyRoom (glm::vec3 f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_SupplyRoom);
-	// vector o = f + '0 0 24';
 	glm::vec3 o = f + glm::vec3 (0.0f, 0.0f, 24.0f);
-	// if(pointcontents(o) != CONTENT_EMPTY || pointcontents(f + '0 0 2') != CONTENT_EMPTY) { return FALSE; }
 	if ((bi::pointcontents (o) != qk::CONTENT_EMPTY) ||
 	    (bi::pointcontents (f + glm::vec3 (0.0f, 0.0f, 2.0f)) != qk::CONTENT_EMPTY))
 	{
 		return 0.0f;
 	}
-	// tracebox(o, VEC_HULL_MIN, VEC_HULL_MAX, o, TRUE, world);
 	bi::tracebox (o, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX, o, 1.0f, G->world);
-	// if(trace_startsolid) { return FALSE; }
 	if (G->trace_startsolid != 0.0f)
 	{
 		return 0.0f;
 	}
-	// traceline(f + '0 0 2', f - '0 0 8', TRUE, world);
 	bi::traceline (f + glm::vec3 (0.0f, 0.0f, 2.0f), f - glm::vec3 (0.0f, 0.0f, 8.0f), 1.0f, G->world);
-	// if(trace_fraction >= 1) { return FALSE; }
 	if (G->trace_fraction >= 1.0f)
 	{
 		return 0.0f;
 	}
-	// return VR_ARENA_BoxBlocker(f + '-24 -24 0', f + '24 24 64', world) == world;
 	int t90 = qc::VR_ARENA_BoxBlocker (f + glm::vec3 (-24.0f, -24.0f, 0.0f), f + glm::vec3 (24.0f, 24.0f, 64.0f), G->world)
 	              .ofs ();
 	return t90 == G->world.ofs ();
@@ -327,9 +272,7 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_ScatterPlace);
 	float t2 = F (87669); // (read before written on a path: the VM's slot)
-	// ar_place_ok = FALSE;
 	G->ar_place_ok = 0.0f;
-	// if(!VR_ARENA_Opt_Scatter() || !VR_ARNAV_Ready()) { return '0 0 0'; }
 	float t0 = !qc::VR_ARENA_Opt_Scatter ();
 	if (!QI (t0))
 	{
@@ -339,7 +282,6 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 	{
 		return glm::vec3 (0.0f, 0.0f, 0.0f);
 	}
-	// float high = ar_nav_hi_n > 0 && VR_ARENA_DropRand() < AR_SCATTER_HIGH;
 	t0 = G->ar_nav_hi_n > 0.0f;
 	if (QI (t0))
 	{
@@ -347,7 +289,6 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 		t2 = t90 < qk::AR_SCATTER_HIGH;
 	}
 	float high = t0 && t2;
-	// for(t = 0; t < AR_SCATTER_TRIES; t++)
 	float t = 0.0f;
 	while (frame.turn () && (t < qk::AR_SCATTER_TRIES))
 	{
@@ -356,16 +297,13 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 		{
 			high = 0.0f;
 		}
-		// vector o = navplace(min(ar_nav_n - 1, floor(VR_ARENA_DropRand() * ar_nav_n)));
 		t0 = G->ar_nav_n - 1.0f;
 		float t91 = qc::VR_ARENA_DropRand ();
 		glm::vec3 o = bi::navplace (qbi::min_ (t0, qbi::floor (t91 * G->ar_nav_n)));
-		// float up = o_z - ar_nav_low >= AR_NAV_HIGH;
 		float up = (o.z - G->ar_nav_low) >= qk::AR_NAV_HIGH;
-		// if(high && !up) { continue; } // (a pick up high: one of the high places, drawn again until it is)
+		// (a pick up high: one of the high places, drawn again until it is)
 		if (high && (!up))
 		{
-			// vector f = o - '0 0 24';
 		}
 		else
 		{
@@ -379,13 +317,11 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 			}
 			if (t0 && t2)
 			{
-				// if(VR_ARENA_ScatterCrowded(f)) { continue; }
 			}
 			else
 			{
 				if (qc::VR_ARENA_ScatterCrowded (f) != 0.0f)
 				{
-					// if(!VR_ARENA_SupplyRoom(f)) { continue; }
 				}
 				else
 				{
@@ -400,25 +336,19 @@ glm::vec3 VR_ARENA_ScatterPlace ()
 							game::ref (G->ar_sc_at, (G->ar_sc_n * 3.0f) / 3.0f) = f;
 							G->ar_sc_n = G->ar_sc_n + 1.0f;
 						}
-						// if(up) { ar_sc_high = ar_sc_high + 1; }
 						if (up != 0.0f)
 						{
 							G->ar_sc_high = G->ar_sc_high + 1.0f;
 						}
-						// ar_sc_scattered = ar_sc_scattered + 1;
 						G->ar_sc_scattered = G->ar_sc_scattered + 1.0f;
-						// ar_place_ok = TRUE;
 						G->ar_place_ok = 1.0f;
-						// return f;
 						return f;
-						// }
 					}
 				}
 			}
 		}
 		t = t + 1.0f;
 	}
-	// return '0 0 0';
 	return glm::vec3 (0.0f, 0.0f, 0.0f);
 }
 
@@ -427,12 +357,10 @@ game::Str VR_ARENA_ListAdd (game::Str xSoFar, game::Str xMore)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_ListAdd);
-	// if(xSoFar == "") { return xMore; }
 	if (QCPP_SEQ (xSoFar, qstr::empty))
 	{
 		return xMore;
 	}
-	// return sprintf("%s, %s", xSoFar, xMore);
 	return bi::sprintf (qstr::s_s, xSoFar, xMore);
 }
 
@@ -442,22 +370,17 @@ game::Str VR_ARENA_SupplyLine ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_SupplyLine);
 	int ternary_77502;
-	// string s = "";
 	int s = qstr::empty.id ();
-	// if(ar_drop_health == 1) { s = "a medkit"; }
 	if (G->ar_drop_health == 1.0f)
 	{
 		s = qstr::a_medkit.id ();
-		// else if(ar_drop_health > 1) { s = sprintf("%g medkits", ar_drop_health); }
 	}
 	else if (G->ar_drop_health > 1.0f)
 	{
 		s = bi::sprintf (qstr::g_medkits, G->ar_drop_health).id ();
 	}
-	// if(ar_drop_armour > 0)
 	if (G->ar_drop_armour > 0.0f)
 	{
-		// s = VR_ARENA_ListAdd(s, ar_drop_armour_kind == 4 ? "red armour" : ar_drop_armour_kind == 3 ? "yellow armour" : "green armour");
 		s = qc::VR_ARENA_ListAdd (game::Str (s),
 		                          game::Str (G->ar_drop_armour_kind == 4.0f
 		                                         ? qstr::red_armour.id ()
@@ -465,23 +388,19 @@ game::Str VR_ARENA_SupplyLine ()
 		                                                                           : qstr::green_armour.id ())))
 		        .id ();
 	}
-	// if(ar_drop_shards == 1) { s = VR_ARENA_ListAdd(s, "an armour shard"); }
 	if (G->ar_drop_shards == 1.0f)
 	{
 		s = qc::VR_ARENA_ListAdd (game::Str (s), qstr::an_armour_shard).id ();
-		// else if(ar_drop_shards > 1) { s = VR_ARENA_ListAdd(s, sprintf("%g armour shards", ar_drop_shards)); }
 	}
 	else if (G->ar_drop_shards > 1.0f)
 	{
 		bi::sprintf (qstr::g_armour_shards, G->ar_drop_shards);
 		s = qc::VR_ARENA_ListAdd (game::Str (s), game::Str (QI (F (OFS_RETURN)))).id ();
 	}
-	// if(ar_dir_drop_mega > 0) { s = VR_ARENA_ListAdd(s, "a megahealth"); }
 	if (G->ar_dir_drop_mega > 0.0f)
 	{
 		s = qc::VR_ARENA_ListAdd (game::Str (s), qstr::a_megahealth).id ();
 	}
-	// if(ar_dir_drop_ammo > 0) { s = VR_ARENA_ListAdd(s, ar_dir_drop_ammo > 1 ? sprintf("%g boxes of shells", ar_dir_drop_ammo) : "a box of shells"); }
 	if (G->ar_dir_drop_ammo > 0.0f)
 	{
 		if (G->ar_dir_drop_ammo > 1.0f)
@@ -495,27 +414,22 @@ game::Str VR_ARENA_SupplyLine ()
 		}
 		s = qc::VR_ARENA_ListAdd (game::Str (s), game::Str (ternary_77502)).id ();
 	}
-	// if(ar_dir_drop_power == 9) { s = VR_ARENA_ListAdd(s, "a QUAD DAMAGE"); }
 	switch (qcpp_case (G->ar_dir_drop_power))
 	{
 		case 9:
 			s = qc::VR_ARENA_ListAdd (game::Str (s), qstr::a_quad_damage).id ();
-			// else if(ar_dir_drop_power == 10) { s = VR_ARENA_ListAdd(s, "a RING OF SHADOWS"); }
 			break;
 		case 10:
 			s = qc::VR_ARENA_ListAdd (game::Str (s), qstr::a_ring_of_shadows).id ();
-			// else if(ar_dir_drop_power == 11) { s = VR_ARENA_ListAdd(s, "a PENTAGRAM"); }
 			break;
 		case 11:
 			s = qc::VR_ARENA_ListAdd (game::Str (s), qstr::a_pentagram).id ();
 			break;
 	}
-	// if(s == "") { return ""; }
 	if (QCPP_SEQ (s, qstr::empty))
 	{
 		return qstr::empty;
 	}
-	// return sprintf("%s: %s", ar_sc_n > 0 ? "Supplies around the arena" : "Supplies", s);
 	return bi::sprintf (qstr::s_s_2, G->ar_sc_n > 0.0f ? qstr::supplies_around_the_arena.id () : qstr::supplies.id (), s);
 }
 
@@ -525,12 +439,11 @@ void VR_ARENA_SupplyFrame ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_SupplyFrame);
 	float ternary;
-	// if(ar_nav_state == 0 && VR_ARENA_Opt_Scatter()) { VR_ARNAV_Frame(); }
 	if (G->ar_nav_state == 0.0f && qc::VR_ARENA_Opt_Scatter ())
 	{
 		qc::VR_ARNAV_Frame ();
 	}
-	// if(ar_supply_say == 2) { ar_supply_say = ark_open ? 1 : 0; } // (the clear's own line stands when no cards came up)
+	// (the clear's own line stands when no cards came up)
 	if (G->ar_supply_say == 2.0f)
 	{
 		if (G->ark_open != 0.0f)
@@ -543,21 +456,16 @@ void VR_ARENA_SupplyFrame ()
 		}
 		G->ar_supply_say = ternary;
 	}
-	// if(ar_supply_say == 1 && !ark_open)
 	if ((G->ar_supply_say == 1.0f) && (!G->ark_open))
 	{
-		// ar_supply_say = 0;
 		G->ar_supply_say = 0.0f;
-		// string s = VR_ARENA_SupplyLine();
 		int s = qc::VR_ARENA_SupplyLine ().id ();
-		// if(s != "") { VR_ARENA_ShowAll(sprintf("%s\n", s), AR_SAY); }
 		if (QI (QCPP_SNE (s, qstr::empty)))
 		{
 			F (OFS_PARM0) = bi::sprintf (qstr::s_nl, s).bits ();
 			F (OFS_PARM1) = qk::AR_SAY;
 			QCPP_CALL (697151, 2, game::entry<qc::VR_ARENA_ShowAll>);
 		}
-		// }
 	}
 }
 
@@ -566,19 +474,12 @@ void VR_ARENA_SupplyReset ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ARENA_SupplyReset);
-	// ar_nav_state = 0;
 	G->ar_nav_state = 0.0f;
-	// ar_nav_n = 0;
 	G->ar_nav_n = 0.0f;
-	// ar_nav_hi_n = 0;
 	G->ar_nav_hi_n = 0.0f;
-	// ar_sc_n = 0;
 	G->ar_sc_n = 0.0f;
-	// ar_sc_high = 0;
 	G->ar_sc_high = 0.0f;
-	// ar_sc_scattered = 0;
 	G->ar_sc_scattered = 0.0f;
-	// }
 }
 } // namespace qc
 

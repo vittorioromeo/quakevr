@@ -225,7 +225,6 @@ static void ad_knight_idlea1_act (Ent)
 	// void() ad_knight_idlea1 =[ $idlea1, ad_knight_idlea2 ] {
 	// self.ad_startingpose = ad_KNIGHT_STANDING;
 	game::self ().set (&qfields::ad_startingpose, 0.0f);
-	// self.ad_idlebusy = ad_KNIGHT_LOOKLEFT; ad_ai_stand();};
 	game::self ().set (&qfields::ad_idlebusy, qk::ad_KNIGHT_LOOKLEFT);
 	qc::ad_ai_stand ();
 }
@@ -237,7 +236,6 @@ static void ad_knight_idleb1_act (Ent)
 	// void() ad_knight_idleb1 =[ $idleb1, ad_knight_idleb2 ] {
 	// self.ad_startingpose = ad_KNIGHT_STANDING;
 	game::self ().set (&qfields::ad_startingpose, 0.0f);
-	// self.ad_idlebusy = ad_KNIGHT_LOOKRIGHT; ad_ai_stand();};
 	game::self ().set (&qfields::ad_idlebusy, qk::ad_KNIGHT_LOOKRIGHT);
 	qc::ad_ai_stand ();
 }
@@ -272,7 +270,6 @@ static void ad_knight_kneel1_act (Ent)
 	// void() ad_knight_kneel1 =[ $kneel1, ad_knight_kneel2 ] {
 	// self.ad_startingpose = ad_KNIGHT_STANDING;
 	game::self ().set (&qfields::ad_startingpose, 0.0f);
-	// self.ad_idlebusy = ad_KNIGHT_KNEELING; ad_monster_idle_sound(); ad_ai_stand();};
 	game::self ().set (&qfields::ad_idlebusy, qk::ad_KNIGHT_KNEELING);
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_stand ();
@@ -285,7 +282,6 @@ static void ad_knight_kneeldn1_act (Ent)
 	// void() ad_knight_kneeldn1 =[ $kneeldn1, ad_knight_kneeldn2 ] {
 	// self.ad_startingpose = ad_KNIGHT_STANDING;
 	game::self ().set (&qfields::ad_startingpose, 0.0f);
-	// self.ad_idlebusy = ad_KNIGHT_KNEELING; ad_ai_stand();};
 	game::self ().set (&qfields::ad_idlebusy, qk::ad_KNIGHT_KNEELING);
 	qc::ad_ai_stand ();
 }
@@ -297,7 +293,6 @@ static void ad_knight_attn1_act (Ent)
 	// void() ad_knight_attn1 =[ $attn1,  ad_knight_attn2 ] {
 	// self.ad_startingpose = ad_KNIGHT_STANDING;
 	game::self ().set (&qfields::ad_startingpose, 0.0f);
-	// self.ad_idlebusy = ad_KNIGHT_ATTENTION; ad_ai_stand(); ad_monster_idle_sound();};
 	game::self ().set (&qfields::ad_idlebusy, qk::ad_KNIGHT_ATTENTION);
 	qc::ad_ai_stand ();
 	qc::ad_monster_idle_sound (game::self ());
@@ -308,41 +303,31 @@ static void ad_knight_stand1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_knight_stand1 =[ $stand1, ad_knight_stand2 ] {
-	// if (self.ad_startingpose == ad_KNIGHT_KNEELING) ad_knight_kneel1();
 	if (E (G->self)->ad_startingpose == qk::ad_KNIGHT_KNEELING)
 	{
 		game::playFrame (game::Fn (fnum::ad_knight_kneel1));
-		// };
 		return;
 	}
-	// else if (self.ad_startingpose == ad_KNIGHT_ATTENTION) ad_knight_attn1();
 	if (E (G->self)->ad_startingpose == qk::ad_KNIGHT_ATTENTION)
 	{
 		game::playFrame (game::Fn (fnum::ad_knight_attn1));
-		// };
 		return;
 	}
-	// else if (self.ad_startingpose == ad_KNIGHT_LOOKLEFT) ad_knight_idlea1();
 	if (E (G->self)->ad_startingpose == qk::ad_KNIGHT_LOOKLEFT)
 	{
 		game::playFrame (game::Fn (fnum::ad_knight_idlea1));
-		// };
 		return;
 	}
-	// else if (self.ad_startingpose == ad_KNIGHT_LOOKRIGHT) ad_knight_idleb1();
 	if (E (G->self)->ad_startingpose == qk::ad_KNIGHT_LOOKRIGHT)
 	{
 		game::playFrame (game::Fn (fnum::ad_knight_idleb1));
-		// };
 		return;
 	}
 	// self.ad_startingpose = self.ad_idlebusy = ad_KNIGHT_STANDING;
 	game::self ().set (&qfields::ad_idlebusy, 0.0f);
 	game::self ().set (&qfields::ad_startingpose, 0.0f);
-	// ad_ai_stand(); ad_monster_idle_sound();
 	qc::ad_ai_stand ();
 	qc::ad_monster_idle_sound (game::self ());
-	// };
 }
 
 // ad/ad_mon_knight.qc:205
@@ -352,27 +337,21 @@ static void ad_knight_stand9_act (Ent self)
 	// void() ad_knight_stand9 =[ $stand9, ad_knight_stand1 ] {
 	// self.ad_idlebusy = ad_KNIGHT_STANDING;
 	self.set (&qfields::ad_idlebusy, 0.0f);
-	// if (random() < ad_MON_IDLE_ANIMATION && self.ad_weaponswitch < time) {
 	float t90 = qbi::random ();
 	if ((t90 < qk::ad_MON_IDLE_ANIMATION) && (self->ad_weaponswitch < G->time))
 	{
-		// self.ad_weaponswitch = time + 1 + random()*3;
 		self.set (&qfields::ad_weaponswitch, (G->time + 1.0f) + (qbi::random () * 3.0f));
-		// self.ad_idlebusy = ad_TRUE;
 		self.set (&qfields::ad_idlebusy, 1.0f);
-		// self.lefty = 1 - self.lefty;
 		self.set (&qfields::lefty, 1.0f - self->lefty);
-		// if (self.lefty == 1) self.think = ad_knight_idlea1; // Look left
+		// Look left
 		if (self->lefty == 1.0f)
 		{
 			self.set (&qfields::think, game::Fn (fnum::ad_knight_idlea1));
-			// };
 			return;
 		}
-		// else self.think = ad_knight_idleb1;     // Look right
+		// Look right
 		self.set (&qfields::think, game::Fn (fnum::ad_knight_idleb1));
 	}
-	// };
 }
 
 // ad/ad_mon_knight.qc:220
@@ -380,7 +359,6 @@ static void ad_knight_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_knight_walk1 =[ $walk1,  ad_knight_walk2 ] {
-	// ad_monster_footstep(ad_FALSE); ad_monster_idle_sound(); ad_ai_walk(3);};
 	qc::ad_monster_footstep (game::self (), 0.0f);
 	qc::ad_monster_idle_sound (game::self ());
 	qc::ad_ai_walk (3.0f);
@@ -391,16 +369,12 @@ void ad_knight_melee (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_melee);
-	// if (ad_ai_checkmelee(ad_MONAI_MELEEKNIGHT,ad_FALSE)) ad_knight_atk1 ();
 	if (qc::ad_ai_checkmelee (self, qk::ad_MONAI_MELEEKNIGHT, 0.0f) != 0.0f)
 	{
 		game::playFrame (game::Fn (fnum::ad_knight_atk1), self);
-		// };
 		return;
 	}
-	// else ad_knight_runatk1 ();
 	game::playFrame (game::Fn (fnum::ad_knight_runatk1), self);
-	// };
 }
 
 // ad/ad_mon_knight.qc:297
@@ -408,41 +382,30 @@ void ad_knight_pain (Ent self, Ent, Ent ad_attacker, float ad_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_pain);
-	// ad_monster_pain_check(ad_attacker, ad_damage);
 	qc::ad_monster_pain_check (self, ad_attacker, ad_damage);
-	// if (self.ad_pain_check > 0) {
 	if (self->ad_pain_check > 0.0f)
 	{
-		// sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
-		// if (self.ad_pain_check == 1) {
 		if (self->ad_pain_check == 1.0f)
 		{
-			// if (random() < 0.85) ad_knight_pain1 (); // classic, body recoil
+			// classic, body recoil
 			if (qbi::random () < 0.850000024f)
 			{
 				game::playFrame (game::Fn (fnum::ad_knight_pain1));
-				// else {
 				return;
 			}
-			// self.ad_pain_finished = time + 2;  // long animation
+			// long animation
 			self.set (&qfields::ad_pain_finished, G->time + 2.0f);
-			// ad_knight_painb1 ();     // Cool stumble, hand over mouth
+			// Cool stumble, hand over mouth
 			game::playFrame (game::Fn (fnum::ad_knight_painb1), self);
-			// };
 			return;
 		}
-		// else if (self.ad_pain_check == 2) {
 		if (self->ad_pain_check == 2.0f)
 		{
-			// self.ad_axhitme = 0;
 			self.set (&qfields::ad_axhitme, 0.0f);
-			// self.ad_pain_finished = time + 1.1;
 			self.set (&qfields::ad_pain_finished, G->time + 1.10000002f);
-			// ad_knight_painb1 ();
 			game::playFrame (game::Fn (fnum::ad_knight_painb1), self);
 		}
-		// };
 	}
 }
 
@@ -451,24 +414,19 @@ void ad_knight_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_die);
-	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
-	// if (!self.ad_gibbed) {
 	if (!QI (E (G->self)->ad_gibbed))
 	{
-		// sound (self, ad_CHAN_VOICE, self.ad_death_sound, 1, ad_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->ad_death_sound.bits ())), 1.0f, qk::ATTN_NORM);
-		// if (random() > 0.5) ad_knight_die1 ();  // Forward
+		// Forward
 		if (qbi::random () > 0.5f)
 		{
 			game::playFrame (game::Fn (fnum::ad_knight_die1));
-			// };
 			return;
 		}
-		// else ad_knight_dieb1 ();     // Backward
+		// Backward
 		game::playFrame (game::Fn (fnum::ad_knight_dieb1));
 	}
-	// };
 }
 
 // ad/ad_mon_knight.qc:364
@@ -476,16 +434,12 @@ void ad_knight_sword_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_sword_sound);
-	// if (random() > 0.5) sound (self, ad_CHAN_WEAPON, "knight/sword2.wav", 1, ad_ATTN_NORM);
 	if (qbi::random () > 0.5f)
 	{
 		qc::sound (self, qk::CHAN_WEAPON, qstr::knight_sword2_wav, 1.0f, qk::ATTN_NORM);
-		// };
 		return;
 	}
-	// else sound (self, ad_CHAN_WEAPON, "knight/sword1.wav", 1, ad_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::knight_sword1_wav, 1.0f, qk::ATTN_NORM);
-	// };
 }
 
 // ad/ad_mon_knight.qc:371
@@ -493,19 +447,18 @@ void ad_knight_aistates (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_aistates);
-	// self.ad_th_stand = ad_knight_stand1;  // Idling on feet
+	// Idling on feet
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_knight_stand1));
-	// self.ad_th_walk = ad_knight_walk1;  // Walking
+	// Walking
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_knight_walk1));
-	// self.ad_th_run = ad_knight_run1;   // Running
+	// Running
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_knight_run1));
-	// self.ad_th_melee = ad_knight_melee;  // Sword attack
+	// Sword attack
 	self.set (&qfields::ad_th_melee, game::Fn (fnum::ad_knight_melee));
-	// self.ad_th_pain = ad_knight_pain;   // Stumble and pain
+	// Stumble and pain
 	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_knight_pain));
-	// self.ad_th_die = ad_knight_die;   // Face meets floor
+	// Face meets floor
 	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_knight_die));
-	// };
 }
 
 // ad/ad_mon_knight.qc:382
@@ -513,22 +466,20 @@ void ad_knight_wakeup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_wakeup);
-	// if (self.health < 0) return;
 	if (self->health < 0.0f)
 	{
 		return;
 	}
-	// self.use = ad_SUB_Null;    // no re-trigger
+	// no re-trigger
 	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
-	// self.takedamage = ad_DAMAGE_AIM;  // Can receive damage
+	// Can receive damage
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
-	// self.ad_spawnstatue = ad_FALSE;   // No longer stationary
+	// No longer stationary
 	self.set (&qfields::ad_spawnstatue, 0.0f);
-	// ad_knight_aistates();     // Restore AI state functions
+	// Restore AI state functions
 	qc::ad_knight_aistates (self);
-	// ad_monster_targets();     // Check for targets
+	// Check for targets
 	qc::ad_monster_targets (self);
-	// };
 }
 
 // ad/ad_mon_knight.qc:396
@@ -536,50 +487,36 @@ void ad_knight_statue (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_knight_statue);
-	// if (self.health < 0) return;
 	if (self->health < 0.0f)
 	{
 		return;
 	}
-	// if (random() < ad_MON_IDLE_SOUND && self.pos1_z > 1) {
 	float t90 = qbi::random ();
 	if ((t90 < qk::ad_MON_IDLE_SOUND) && (self->pos1.z > 1.0f))
 	{
-		// ad_new_frame = ad_TRUE;
 		float ad_new_frame = 1.0f;
-		// self.ad_oldenemy = checkclient();
 		self.set (&qfields::ad_oldenemy, bi::checkclient ());
-		// if (self.ad_oldenemy.flags & ad_FL_CLIENT) {
 		if ((float)((int)E (self->ad_oldenemy)->flags & (int)qk::FL_CLIENT) != 0.0f)
 		{
-			// ad_targ_angle  = ad_viewangle(self.origin, self.ad_oldenemy.origin, 0, ad_TRUE, self.ad_oldenemy.v_angle_y);
 			float ad_targ_angle = qc::ad_viewangle (self->origin,
 			                                        E (self->ad_oldenemy)->origin,
 			                                        0.0f,
 			                                        1.0f,
 			                                        E (self->ad_oldenemy)->v_angle.y);
-			// if (ad_targ_angle < 135 || ad_targ_angle > 225) ad_new_frame = ad_FALSE;
 			if ((ad_targ_angle < 135.0f) || (ad_targ_angle > 225.0f))
 			{
 				ad_new_frame = 0.0f;
 			}
-			// self.lip = self.pos1_x + rint(random()*self.pos1_z);
 		}
 		self.set (&qfields::lip, self->pos1.x + qbi::rint (qbi::random () * self->pos1.z));
-		// if (ad_new_frame) {
 		if (ad_new_frame != 0.0f)
 		{
-			// sound (self, ad_CHAN_VOICE, self.ad_idle_sound, 1, ad_ATTN_NORM);
 			qc::sound (self, qk::CHAN_VOICE, self->ad_idle_sound, 1.0f, qk::ATTN_NORM);
-			// self.frame = self.lip;
 			self.set (&qfields::frame, self->lip);
 		}
-		// self.think = ad_knight_statue;
 	}
 	self.set (&qfields::think, game::Fn (fnum::ad_knight_statue));
-	// self.nextthink = time + 5 + random()*5;
 	self.set (&qfields::nextthink, (G->time + 5.0f) + (qbi::random () * 5.0f));
-	// };
 }
 
 // ad/ad_mon_knight.qc:424
@@ -587,198 +524,153 @@ void ad_monster_knight ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_knight);
-	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
-	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
-	// self.mdl = "progs/mon_knight.mdl";
 	game::self ().set (&qfields::mdl, qstr::progs_mon_knight_mdl);
-	// self.ad_headmdl = "progs/h_knight.mdl";  // Large head
+	// Large head
 	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_knight_mdl);
-	// self.ad_gib1mdl = "progs/w_knightsword.mdl"; // Unique sword
+	// Unique sword
 	game::self ().set (&qfields::ad_gib1mdl, qstr::progs_w_knightsword_mdl);
-	// self.ad_gib2mdl = "progs/gib_knfoot_l.mdl"; // left foot
+	// left foot
 	game::self ().set (&qfields::ad_gib2mdl, qstr::progs_gib_knfoot_l_mdl);
-	// self.ad_gib3mdl = "progs/gib_knfoot_r.mdl"; // right foot
+	// right foot
 	game::self ().set (&qfields::ad_gib3mdl, qstr::progs_gib_knfoot_r_mdl);
-	// precache_model (self.mdl);
 	bi::precache_model (E (G->self)->mdl);
-	// precache_model (self.ad_headmdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
-	// precache_model (self.ad_gib1mdl);
 	bi::precache_model (E (G->self)->ad_gib1mdl);
-	// precache_model (self.ad_gib2mdl);
 	bi::precache_model (E (G->self)->ad_gib2mdl);
-	// precache_model (self.ad_gib3mdl);
 	bi::precache_model (E (G->self)->ad_gib3mdl);
-	// self.ad_gib1sound = ad_GIB_IMPACT_METALA;
 	game::self ().set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
-	// if (random() < 0.5) self.ad_gib2mdl = "";
 	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib2mdl, qstr::empty);
 	}
-	// if (random() < 0.5) self.ad_gib3mdl = "";
 	if (qbi::random () < 0.5f)
 	{
 		game::self ().set (&qfields::ad_gib3mdl, qstr::empty);
 	}
-	// if (self.spawnflags & ad_MON_STATUE) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_STATUE) != 0.0f)
 	{
-		// self.ad_idle_sound = "statue/idle1.wav";
 		game::self ().set (&qfields::ad_idle_sound, qstr::statue_idle1_wav);
-		// self.ad_idle_sound2 = "statue/idle2.wav";
 		game::self ().set (&qfields::ad_idle_sound2, qstr::statue_idle2_wav);
-		// self.ad_idle_soundcom = "statue/comidle.wav";
 		game::self ().set (&qfields::ad_idle_soundcom, qstr::statue_comidle_wav);
-		// precache_sound (self.ad_idle_sound);
 		bi::precache_sound (E (G->self)->ad_idle_sound);
-		// precache_sound (self.ad_idle_sound2);
 		bi::precache_sound (E (G->self)->ad_idle_sound2);
-		// precache_sound (self.ad_idle_soundcom);
 		bi::precache_sound (E (G->self)->ad_idle_soundcom);
-		// self.ad_sight_sound = "statue/sight.wav";
 		game::self ().set (&qfields::ad_sight_sound, qstr::statue_sight_wav);
-		// self.ad_pain_sound = "statue/hurt.wav";
 		game::self ().set (&qfields::ad_pain_sound, qstr::statue_hurt_wav);
-		// self.ad_death_sound = "statue/death.wav";
 		game::self ().set (&qfields::ad_death_sound, qstr::statue_death_wav);
-		// self.ad_gib1skin = 1;     // Stoney sword
+		// Stoney sword
 		game::self ().set (&qfields::ad_gib1skin, 1.0f);
-		// ad_precache_stonegibs();    // Cache gib models
+		// Cache gib models
 		qc::ad_precache_stonegibs ();
-		// self.ad_gibtype = ad_GIBTYPE_STONE;  // Stoney gibs!
+		// Stoney gibs!
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_STONE);
-		// self.ad_gib2mdl = self.ad_gib3mdl = ad_string_null;
 		game::self ().set (&qfields::ad_gib3mdl, G->ad_string_null);
 		game::self ().set (&qfields::ad_gib2mdl, G->ad_string_null);
-		// else {
-		// self.ad_idle_sound = "knight/idle.wav";
 	}
 	else
 	{
 		game::self ().set (&qfields::ad_idle_sound, qstr::knight_idle_wav);
-		// precache_sound (self.ad_idle_sound);
 		bi::precache_sound (E (G->self)->ad_idle_sound);
-		// self.ad_sight_sound = "knight/ksight.wav";
 		game::self ().set (&qfields::ad_sight_sound, qstr::knight_ksight_wav);
-		// self.ad_pain_sound = "knight/khurt.wav";
 		game::self ().set (&qfields::ad_pain_sound, qstr::knight_khurt_wav);
-		// self.ad_death_sound = "knight/kdeath.wav";
 		game::self ().set (&qfields::ad_death_sound, qstr::knight_kdeath_wav);
-		// if (self.ad_poisonous) {
 		if (E (G->self)->ad_poisonous != 0.0f)
 		{
-			// ad_precache_poisongibs();   // precache gibs
+			// precache gibs
 			qc::ad_precache_poisongibs ();
-			// self.ad_gibtype = ad_GIBTYPE_POISON; // Poisonous blood trails
+			// Poisonous blood trails
 			game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-			// if (!self.ad_exactskin) self.ad_exactskin = 3; // Swampy skin
+			// Swampy skin
 			if (!QI (E (G->self)->ad_exactskin))
 			{
 				game::self ().set (&qfields::ad_exactskin, 3.0f);
 			}
-			// precache_sound (self.ad_sight_sound);
 		}
 	}
 	bi::precache_sound (E (G->self)->ad_sight_sound);
-	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (E (G->self)->ad_pain_sound);
-	// precache_sound (self.ad_death_sound);
 	bi::precache_sound (E (G->self)->ad_death_sound);
-	// precache_sound ("knight/sword1.wav");
 	bi::precache_sound (qstr::knight_sword1_wav);
-	// precache_sound ("knight/sword2.wav");
 	bi::precache_sound (qstr::knight_sword2_wav);
-	// self.solid = ad_SOLID_NOT;    // No interaction with world
+	// No interaction with world
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = ad_MOVETYPE_NONE;  // Static item, no movement
+	// Static item, no movement
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SHORT;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{
 		game::self ().set (&qfields::ad_bboxtype, qk::ad_BBOX_SHORT);
 	}
-	// if (self.health < 1) self.health = ad_HP_MONKNIGHT;
 	if (E (G->self)->health < 1.0f)
 	{
 		game::self ().set (&qfields::health, qk::ad_HP_MONKNIGHT);
 	}
-	// self.ad_gibhealth = -40;    // Not easy to gib
+	// Not easy to gib
 	game::self ().set (&qfields::ad_gibhealth, -40.0f);
-	// self.ad_gibbed = ad_FALSE;    // Still in one peice
+	// Still in one peice
 	game::self ().set (&qfields::ad_gibbed, 0.0f);
-	// self.ad_pain_flinch = 20;    // Light pain threshold
+	// Light pain threshold
 	game::self ().set (&qfields::ad_pain_flinch, 20.0f);
-	// self.ad_pain_longanim = ad_TRUE;   // Can do long stagger animation
+	// Can do long stagger animation
 	game::self ().set (&qfields::ad_pain_longanim, 1.0f);
-	// self.ad_steptype = ad_FS_TYPEMEDIUM;  // Light soldier feet
+	// Light soldier feet
 	game::self ().set (&qfields::ad_steptype, qk::ad_FS_TYPEMEDIUM);
-	// self.skin = 0;      // Always reset (use exactskin)
+	// Always reset (use exactskin)
 	game::self ().set (&qfields::skin, 0.0f);
-	// self.ad_th_die = ad_knight_die;   // Face meets floor
+	// Face meets floor
 	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_knight_die));
-	// self.ad_deathstring = " was slashed by a Knight\n";
 	game::self ().set (&qfields::ad_deathstring, qstr::was_slashed_by_a_knight_nl);
-	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);
-	// self.ad_resist_rockets = self.ad_resist_cells = 0;
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
-	// if (self.spawnflags & ad_MON_STATUE) {
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_STATUE) != 0.0f)
 	{
-		// self.ad_classgroup = ad_CG_STONE;  // Stone hates metal!
+		// Stone hates metal!
 		game::self ().set (&qfields::ad_classgroup, qk::ad_CG_STONE);
-		// self.ad_poisonous = ad_FALSE;   // Cannot be poisonous and stone!
+		// Cannot be poisonous and stone!
 		game::self ().set (&qfields::ad_poisonous, 0.0f);
-		// self.ad_resist_nails = 0.5;  // Tough skin for nails
+		// Tough skin for nails
 		game::self ().set (&qfields::ad_resist_nails, 0.5f);
-		// self.ad_reflectnails = ad_TRUE;  // Reflect nail projectiles
+		// Reflect nail projectiles
 		game::self ().set (&qfields::ad_reflectnails, 1.0f);
-		// if (!self.ad_exactskin) self.ad_exactskin = 4; // Stone skin
+		// Stone skin
 		if (!QI (E (G->self)->ad_exactskin))
 		{
 			game::self ().set (&qfields::ad_exactskin, 4.0f);
 		}
-		// self.ad_pain_flinch = 40;   // Doubled
+		// Doubled
 		game::self ().set (&qfields::ad_pain_flinch, 40.0f);
-		// self.ad_pain_longanim = ad_FALSE;  // resistant to shadow axe
+		// resistant to shadow axe
 		game::self ().set (&qfields::ad_pain_longanim, 0.0f);
-		// self.ad_pain_timeout = 2;   // HK pain threshold
+		// HK pain threshold
 		game::self ().set (&qfields::ad_pain_timeout, 2.0f);
-		// self.ad_steptype = ad_FS_TYPEHEAVY; // heavy stone feet!
+		// heavy stone feet!
 		game::self ().set (&qfields::ad_steptype, qk::ad_FS_TYPEHEAVY);
-		// self.ad_no_liquiddmg = ad_TRUE;  // Immune to slime/lava
+		// Immune to slime/lava
 		game::self ().set (&qfields::ad_no_liquiddmg, 1.0f);
-		// self.ad_deathstring = " was smashed by a Stone Knight\n";
 		game::self ().set (&qfields::ad_deathstring, qstr::was_smashed_by_a_stone_knight);
-		// if (self.spawnflags & ad_MON_NOTFROZEN) {
 		if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_NOTFROZEN) != 0.0f)
 		{
-			// self.spawnflags = self.spawnflags - ad_MON_STATUE;
 			game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - qk::ad_MON_STATUE);
-			// ad_knight_aistates();   // setup AI state functions
+			// setup AI state functions
 			qc::ad_knight_aistates (game::self ());
-			// else {
-			// self.ad_spawnstatue = ad_TRUE;  // Start as a statue
+			// Start as a statue
 		}
 		else
 		{
 			game::self ().set (&qfields::ad_spawnstatue, 1.0f);
-			// self.ad_th_stand = ad_knight_statue; // Stone idle sound
+			// Stone idle sound
 			game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_knight_statue));
-			// self.ad_think1 = ad_knight_wakeup; // Wakeup function when triggered
+			// Wakeup function when triggered
 			game::self ().set (&qfields::ad_think1, game::Fn (fnum::ad_knight_wakeup));
-			// if (!self.pos1_x) {
 			if (!QI (E (G->self)->pos1.x))
 			{
 				// self.pos1_x = $attackb1; // Default pose (attacking)
@@ -786,20 +678,15 @@ void ad_monster_knight ()
 				// self.pos1_y = $attackb10;
 				QSETF (G->self, fld::pos1_y, 542003, 51.0f);
 			}
-			// if (self.frame > 0) {
 			if (E (G->self)->frame > 0.0f)
 			{
-				// self.pos1_x = self.pos1_y = self.frame;
 				float t0 = E (G->self)->frame;
 				QSETF (G->self, fld::pos1_y, 542009, t0);
 				QSETF (G->self, fld::pos1_x, 542011, t0);
 			}
-			// self.pos1_z = fabs(self.pos1_y - self.pos1_x);
 			QSETF (G->self, fld::pos1_z, 542017, qbi::fabs (E (G->self)->pos1.y - E (G->self)->pos1.x));
-			// self.frame = self.pos1_x;  // Setup frame / pose
+			// Setup frame / pose
 			game::self ().set (&qfields::frame, E (G->self)->pos1.x);
-			// else {
-			// if (self.ad_exactskin < 0) self.ad_randomskin = 4;
 		}
 	}
 	else
@@ -808,26 +695,20 @@ void ad_monster_knight ()
 		{
 			game::self ().set (&qfields::ad_randomskin, 4.0f);
 		}
-		// if (!self.ad_exactskin && world.ad_knight_defskin > 0)
 		if (!E (G->self)->ad_exactskin && (E (G->world)->ad_knight_defskin > 0.0f))
 		{
-			// self.ad_exactskin = world.ad_knight_defskin;
 			game::self ().set (&qfields::ad_exactskin, E (G->world)->ad_knight_defskin);
 		}
-		// self.ad_pain_longanim = ad_TRUE;  // can be chopped with shadow axe
+		// can be chopped with shadow axe
 		game::self ().set (&qfields::ad_pain_longanim, 1.0f);
-		// self.ad_classgroup = ad_CG_KNIGHT; // Classic tincan!
+		// Classic tincan!
 		game::self ().set (&qfields::ad_classgroup, qk::ad_CG_KNIGHT);
-		// ad_knight_aistates();    // setup AI state functions
+		// setup AI state functions
 		qc::ad_knight_aistates (game::self ());
-		// self.ad_classtype = ad_CT_MONKNIGHT;
 	}
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONKNIGHT);
-	// self.ad_classmove = ad_MON_MOVEWALK;
 	game::self ().set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
-	// ad_monster_start();
 	qc::ad_monster_start ();
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

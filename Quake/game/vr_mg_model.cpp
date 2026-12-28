@@ -47,17 +47,13 @@ void MG_misc_model_think_loop (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_misc_model_think_loop);
-	// self.frame += 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
-	// if(self.frame == self.cnt)
 	if (self->frame == self->cnt)
 	{
-		// self.frame = self.count; // Back to start
+		// Back to start
 		self.set (&qfields::frame, self->count);
 	}
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// }
 }
 
 // vr_mg_model.qc:38
@@ -65,26 +61,17 @@ void MG_misc_model_use_loop (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_misc_model_use_loop);
-	// if(self.spawnflags & MISC_MODEL_ANIMATED_START_OFF)
 	if ((float)((int)self->spawnflags & (int)qk::MISC_MODEL_ANIMATED_START_OFF) != 0.0f)
 	{
-		// self.spawnflags (-) MISC_MODEL_ANIMATED_START_OFF;
 		float t0 = self->spawnflags;
 		self.set (&qfields::spawnflags, t0 - (float)((int)t0 & (int)qk::MISC_MODEL_ANIMATED_START_OFF));
-		// self.think = MG_misc_model_think_loop;
 		self.set (&qfields::think, game::Fn (fnum::MG_misc_model_think_loop));
-		// MG_misc_model_think_loop();
 		qc::MG_misc_model_think_loop (self);
-		// }
 		return;
 	}
-	// self.spawnflags (+) MISC_MODEL_ANIMATED_START_OFF;
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)qk::MISC_MODEL_ANIMATED_START_OFF));
-	// self.think = SUB_Null;
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
-	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
-	// }
 }
 
 // vr_mg_model.qc:58
@@ -92,15 +79,11 @@ void MG_misc_model_think_once (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_misc_model_think_once);
-	// self.frame += 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
-	// if(self.frame < self.cnt)
 	if (self->frame < self->cnt)
 	{
-		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
-	// }
 }
 
 // vr_mg_model.qc:66
@@ -108,82 +91,58 @@ void MG_misc_model_use_once (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_misc_model_use_once);
-	// self.frame = self.count;
 	self.set (&qfields::frame, self->count);
-	// self.think = MG_misc_model_think_once;
 	self.set (&qfields::think, game::Fn (fnum::MG_misc_model_think_once));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// }
 }
 
 // vr_mg_model.qc:74
 void misc_model (Ent self)
 {
 	QCPP_ENTERF (1770);
-	// if(!MG_WorldGuard()) return;
 	if (!QI (qc::MG_WorldGuard (self)))
 	{
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(self.model == "") { objerror("misc_model with no model specified"); }
 	if (QCPP_SEQ (E (self)->model, qstr::empty))
 	{
 		bi::objerror (qstr::misc_model_with_no_model_specified);
 	}
-	// precache_model(self.model);
 	bi::precache_model (E (self)->model);
-	// setmodel(self, self.model);
 	bi::setmodel (self, E (self)->model);
-	// setorigin(self, self.origin);
 	bi::setorigin (self, E (self)->origin);
-	// self.solid = SOLID_NOT;
 	QSETF (self, fld::solid, 149869, qk::SOLID_NOT);
-	// if(self.spawnflags == 0)
 	if (E (self)->spawnflags == 0.0f)
 	{
-		// makestatic(self);
 		bi::makestatic (self);
-		// return;
 		QCPP_LEAVE ();
 		return;
 	}
-	// if(self.cnt < self.frame) { objerror("misc_model with invalid frame range (cnt < frame)"); }
 	if (E (self)->cnt < E (self)->frame)
 	{
 		bi::objerror (qstr::misc_model_with_invalid_frame_range);
 	}
-	// if(self.targetname == "") { objerror("misc_model with no targetname"); }
 	if (QCPP_SEQ (E (self)->targetname, qstr::empty))
 	{
 		bi::objerror (qstr::misc_model_with_no_targetname);
 	}
-	// self.count = self.frame;
 	QSETF (self, fld::count, 149889, E (self)->frame);
-	// if(self.spawnflags & MISC_MODEL_ANIMATED_ONCE)
 	if ((float)((int)E (self)->spawnflags & (int)qk::MISC_MODEL_ANIMATED_ONCE) != 0.0f)
 	{
-		// self.use = MG_misc_model_use_once;
 		QSETI (self, fld::use, 149895, game::Fn (fnum::MG_misc_model_use_once));
-		// }
 		QCPP_LEAVE ();
 		return;
 	}
-	// else if(self.spawnflags & (MISC_MODEL_ANIMATED | MISC_MODEL_ANIMATED_START_OFF))
 	if ((float)((int)E (self)->spawnflags & ((int)qk::MISC_MODEL_ANIMATED | (int)qk::MISC_MODEL_ANIMATED_START_OFF)) != 0.0f)
 	{
-		// self.use = MG_misc_model_use_loop;
 		QSETI (self, fld::use, 149902, game::Fn (fnum::MG_misc_model_use_loop));
-		// self.spawnflags ^= MISC_MODEL_ANIMATED_START_OFF;
 		float t0 = E (self)->spawnflags;
 		t0 = (float)((int)((float)((int)t0 & (int)-5.0f)) |
 		             (int)(float)((int)qk::MISC_MODEL_ANIMATED_START_OFF & (int)(-1.0f - t0)));
 		QSETF (self, fld::spawnflags, 149909, t0);
-		// MG_misc_model_use_loop();
 		qc::MG_misc_model_use_loop (self);
 	}
-	// }
 	QCPP_LEAVE ();
 	return;
 }

@@ -195,53 +195,37 @@ float isSpawnPointEmpty (Ent thePoint)
 	QCPP_VM ();
 	const FnFrame frame (fnum::isSpawnPointEmpty);
 	int neighbors, start;
-	// neighbors = findradius (thePoint.origin, 64);
 	RadiusList inRange (E (thePoint)->origin, 64.0f);
 	neighbors = inRange.next ();
-	// if(neighbors == world)
 	if (neighbors == G->world.ofs ())
 	{
-		// return 1;
 		return 1.0f;
 	}
-	// start = neighbors;
 	start = neighbors;
-	// while (neighbors)
 s389665:
 	frame.loop ();
 	if (neighbors)
 	{
-		// if(neighbors != thePoint)
 		if (neighbors != thePoint.ofs ())
 		{
-			// if(neighbors.flags & FL_MONSTER)
 			if ((float)((int)E (neighbors)->flags & (int)qk::FL_MONSTER) != 0.0f)
 			{
-				// return 0;
 				return 0.0f;
 			}
-			// else if(neighbors.classname == "player")
 			if (QCPP_SEQ (E (neighbors)->classname, qstr::player))
 			{
-				// return 0;
 				return 0.0f;
 			}
-			// else if(neighbors.think)
 			if (E (neighbors)->think)
 			{
-				// return 0;
 				return 0.0f;
 			}
-			// neighbors = neighbors.chain;
 		}
 		neighbors = inRange.next ();
-		// if(neighbors == start)
 		if (!(neighbors == start))
 			goto s389665;
-		// return 1;
 		return 1.0f;
 	}
-	// return 1;
 	return 1.0f;
 }
 
@@ -250,66 +234,43 @@ Ent overlord_find_dest3 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_find_dest3);
-	// furthestDest = world;
 	int furthestDest = G->world.ofs ();
-	// bestDest = world;
 	int bestDest = G->world.ofs ();
-	// theDist=0;
 	float theDist = 0.0f;
-	// thePlayer=VR_Player();
 	int thePlayer = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// curDest=world;
 	int curDest = G->world.ofs ();
-	// makevectors(thePlayer.angles);
 	bi::makevectors (E (thePlayer)->angles);
-	// curDest = find(curDest, classname, "info_overlord_destination");
 	for (;;)
 	{
 		frame.loop ();
 		curDest = bi::find (Ent (curDest), fld::classname, qstr::info_overlord_destination).ofs ();
-		// if(curDest == world)
 		if (curDest == G->world.ofs ())
 		{
-			// if(bestDest != world)
 			if (bestDest != G->world.ofs ())
 			{
-				// return bestDest;
 				return Ent (bestDest);
 			}
-			// return furthestDest;
 			return Ent (furthestDest);
 		}
-		// if(isSpawnPointEmpty(curDest))
 		bool t0 = qc::isSpawnPointEmpty (Ent (curDest)) != 0.0f;
 		if (!t0)
 			continue;
-		// curVector = curDest.origin - thePlayer.origin;
 		glm::vec3 curVector = E (curDest)->origin - E (thePlayer)->origin;
-		// curDist = vlen(curVector);
 		float curDist = qbi::vlen (curVector);
-		// curVector = normalize(curVector);
 		curVector = qbi::normalize (curVector);
-		// dot = curVector * v_forward;
 		float dot = qdot (curVector, G->v_forward);
-		// if(dot > 0.6)
 		if (dot > 0.600000024f)
 		{
-			// if(curDist > 150)
 			if (curDist > 150.0f)
 			{
-				// bestDest = curDest;
 				bestDest = curDest;
 			}
-			// if(curDist > theDist)
 		}
 		if (!(curDist > theDist))
 			continue;
-		// furthestDest = curDest;
 		furthestDest = curDest;
-		// theDist = curDist;
 		theDist = curDist;
 	}
-	// }
 }
 
 // rogue_s_wrath.qc:136
@@ -317,50 +278,33 @@ Ent overlord_find_dest ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_find_dest);
-	// curDest = find(world, classname, "info_overlord_destination");
 	int curDest = bi::find (G->world, fld::classname, qstr::info_overlord_destination).ofs ();
-	// if(curDest != world)
 	if (curDest != G->world.ofs ())
 	{
-		// lastDest = curDest;
 		int lastDest = curDest;
-		// loopCount = random()*5;
 		float loopCount = qbi::random () * 5.0f;
-		// while (loopCount > 1)
 		while (frame.turn ())
 		{
 			if (!(loopCount > 1.0f))
 			{
 				return Ent (curDest);
 			}
-			// curDest = nextent (curDest);
 			curDest = bi::nextent (Ent (curDest)).ofs ();
-			// curDest = find(curDest, classname, "info_overlord_destination");
 			curDest = bi::find (Ent (curDest), fld::classname, qstr::info_overlord_destination).ofs ();
-			// if(curDest != world)
 			if (!(curDest != G->world.ofs ()))
 				break;
-			// if(isSpawnPointEmpty(curDest))
 			bool t0 = qc::isSpawnPointEmpty (Ent (curDest)) != 0.0f;
 			if (t0)
 			{
-				// loopCount = loopCount - 1;
 				loopCount = loopCount - 1.0f;
-				// lastDest = curDest;
 				lastDest = curDest;
-				// else
 				continue;
 			}
-			// curDest = world;
 			curDest = G->world.ofs ();
 		}
-		// else
-		// return lastDest;
 		return Ent (lastDest);
-		// return curDest;
 		return Ent (curDest);
 	}
-	// return curDest;
 	return Ent (curDest);
 }
 
@@ -369,43 +313,27 @@ void overlord_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_teleport);
-	// if(!(self.spawnflags & 2))
 	if (!QI ((float)((int)self->spawnflags & (int)2.0f)))
 	{
-		// return;
 		return;
 	}
-	// chance = random();
 	float chance = qbi::random ();
-	// if(chance > 0.75)
 	if (chance > 0.75f)
 	{
-		// return;
 		return;
 	}
-	// theDest = overlord_find_dest3();
 	int theDest = qc::overlord_find_dest3 ().ofs ();
-	// if(theDest == world)
 	if (theDest == G->world.ofs ())
 	{
-		// return;
 		return;
 	}
-	// spawn_tfog (self.origin);
 	qc::spawn_tfog (self->origin);
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// org = theDest.origin + 32 * v_forward;
 	glm::vec3 org = E (theDest)->origin + (32.0f * G->v_forward);
-	// spawn_tfog (org);
 	qc::spawn_tfog (org);
-	// spawn_tdeath(theDest.origin, self);
 	qc::spawn_tdeath (E (theDest)->origin, self);
-	// setorigin(self, theDest.origin);
 	bi::setorigin (self, E (theDest)->origin);
-	// self.flags = self.flags - (self.flags & FL_ONGROUND);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	// };
 }
 
 // rogue_s_wrath.qc:284
@@ -413,39 +341,26 @@ void overlord_smash ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_smash);
-	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{
-		// return;
 		return;
 	}
-	// if(!CanDamage(self.enemy, self))
 	if (!QI (qc::CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->self)))
 	{
-		// return;
 		return;
 	}
-	// ai_charge(10);
 	qc::ai_charge (game::self (), 10.0f);
-	// delta = self.enemy.origin - self.origin;
 	glm::vec3 delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
-	// if(!VR_MeleeBlow_Near(100, FALSE, FALSE))
 	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 0.0f)))
 	{
-		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
+		// QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
 		return;
 	}
-	// smashDmg = 20 + random () * 10;
 	float smashDmg = 20.0f + (qbi::random () * 10.0f);
-	// sound(self, CHAN_WEAPON, "s_wrath/smash.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::s_wrath_smash_wav, 1.0f, qk::ATTN_NORM);
-	// T_Damage(self.enemy, self, self, smashDmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, smashDmg);
-	// delta = normalize(self.enemy.origin - self.origin + self.enemy.view_ofs);
 	delta = qbi::normalize ((E (E (G->self)->enemy)->origin - E (G->self)->origin) + E (E (G->self)->enemy)->view_ofs);
-	// SpawnBlood (self.enemy.origin - delta * 30, delta * -100, smashDmg);
 	qc::SpawnBlood (E (E (G->self)->enemy)->origin - (delta * 30.0f), delta * -100.0f, smashDmg);
-	// };
 }
 
 // rogue_s_wrath.qc:309
@@ -453,27 +368,18 @@ void overlord_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_melee);
-	// r = random();
 	float r = qbi::random ();
-	// if(r < 0.33)
 	if (r < 0.330000013f)
 	{
-		// overlord_at_a01();
 		game::playFrame (game::Fn (fnum::overlord_at_a01));
-		// };
 		return;
 	}
-	// else if(r < 0.66)
 	if (r < 0.660000026f)
 	{
-		// overlord_at_b01();
 		game::playFrame (game::Fn (fnum::overlord_at_b01));
-		// };
 		return;
 	}
-	// overlord_at_c01();
 	game::playFrame (game::Fn (fnum::overlord_at_c01));
-	// };
 }
 
 // rogue_s_wrath.qc:347
@@ -482,11 +388,8 @@ void overlord_missile ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_missile);
 	[[maybe_unused]] float r;
-	// r = random();
 	r = qbi::random ();
-	// overlord_msl_a01();
 	game::playFrame (game::Fn (fnum::overlord_msl_a01));
-	// };
 }
 
 // rogue_s_wrath.qc:375
@@ -494,37 +397,25 @@ void overlord_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::overlord_pain);
-	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// r = random();
 	float r = qbi::random ();
-	// if(r > 0.2)
 	if (r > 0.200000003f)
 	{
-		// return;
 		return;
 	}
-	// if(r < 0.15)
 	if (r < 0.150000006f)
 	{
-		// overlord_pn_a01();
 		game::playFrame (game::Fn (fnum::overlord_pn_a01));
-		// else
-		// overlord_pn_b01();
 	}
 	else
 	{
 		game::playFrame (game::Fn (fnum::overlord_pn_b01));
-		// self.pain_finished = time + 2;
 	}
 	self.set (&qfields::pain_finished, G->time + 2.0f);
-	// sound(self, CHAN_VOICE, "wrath/wpain.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::wrath_wpain_wav, 1.0f, qk::ATTN_NORM);
-	// };
 }
 
 // rogue_s_wrath.qc:396
@@ -532,19 +423,12 @@ void ol_toss (Ent self, game::Str gibName)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ol_toss);
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// flingVelocity = v_forward*250 + v_up*300;
 	glm::vec3 flingVelocity = (G->v_forward * 250.0f) + (G->v_up * 300.0f);
-	// flingVelocity = flingVelocity + v_up * (random() * 100 - 50);
 	flingVelocity = flingVelocity + (G->v_up * ((qbi::random () * 100.0f) - 50.0f));
-	// flingVelocity = flingVelocity + v_right * (random() * 200 - 100);
 	flingVelocity = flingVelocity + (G->v_right * ((qbi::random () * 200.0f) - 100.0f));
-	// myGib = StartGib (gibName);
 	int myGib = qc::StartGib (self, gibName).ofs ();
-	// myGib.velocity = flingVelocity;
 	Ent (myGib).set (&qfields::velocity, flingVelocity);
-	// };
 }
 
 // rogue_s_wrath.qc:411
@@ -552,7 +436,6 @@ static void overlord_die02_act (Ent self)
 {
 	QCPP_VM ();
 	// void()    overlord_die02 =[ $s_wtdt02, overlord_die03 ]
-	// { self.flags = self.flags | FL_FLY; self.nextthink = time +0.05;};
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_FLY));
 	self.set (&qfields::nextthink, G->time + 0.0500000007f);
 }
@@ -562,31 +445,18 @@ static void overlord_die17_act (Ent self)
 {
 	QCPP_VM ();
 	// void()    overlord_die17 =[ $s_wtdt16, overlord_die18 ]
-	// self.model = "";
 	self.set (&qfields::model, qstr::empty);
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
-	// WriteByte(MSG_BROADCAST, 0);
 	qc::WriteByte (to::everyoneLossy (), 0.0f);
-	// WriteByte(MSG_BROADCAST, 4);
 	qc::WriteByte (to::everyoneLossy (), 4.0f);
-	// ol_toss("progs/s_wrtgb2.mdl");
 	qc::ol_toss (self, qstr::progs_s_wrtgb2_mdl);
-	// ol_toss("progs/s_wrtgb3.mdl");
 	qc::ol_toss (self, qstr::progs_s_wrtgb3_mdl);
-	// ol_toss("progs/wrthgib1.mdl");
 	qc::ol_toss (self, qstr::progs_wrthgib1_mdl);
-	// ol_toss("progs/wrthgib2.mdl");
 	qc::ol_toss (self, qstr::progs_wrthgib2_mdl);
-	// ol_toss("progs/wrthgib3.mdl");
 	qc::ol_toss (self, qstr::progs_wrthgib3_mdl);
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // rogue_s_wrath.qc:444
@@ -594,37 +464,23 @@ static void overlord_die18_act (Ent self)
 {
 	QCPP_VM ();
 	// void()    overlord_die18 =[ $s_wtdt17, overlord_die19 ]
-	// counter = 2;
 	float counter = 2.0f;
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
-	// WriteByte(MSG_BROADCAST, 0);
 	qc::WriteByte (to::everyoneLossy (), 0.0f);
-	// WriteByte(MSG_BROADCAST, 4);
 	qc::WriteByte (to::everyoneLossy (), 4.0f);
-	// while(counter>0)
 	for (;;)
 	{
 		QCPP_LOOP ();
 		if (!(counter > 0.0f))
 			break;
-		// ol_toss("progs/gib1.mdl");
 		qc::ol_toss (self, qstr::progs_gib1_mdl);
-		// ol_toss("progs/gib2.mdl");
 		qc::ol_toss (self, qstr::progs_gib2_mdl);
-		// ol_toss("progs/gib3.mdl");
 		qc::ol_toss (self, qstr::progs_gib3_mdl);
-		// counter = counter - 1;
 		counter = counter - 1.0f;
 	}
-	// }
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // rogue_s_wrath.qc:465
@@ -632,37 +488,23 @@ static void overlord_die19_act (Ent self)
 {
 	QCPP_VM ();
 	// void() overlord_die19 = [ $s_wtdt17, overlord_die19 ]
-	// counter = 2;
 	float counter = 2.0f;
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), self->origin);
-	// WriteByte(MSG_BROADCAST, 0);
 	qc::WriteByte (to::everyoneLossy (), 0.0f);
-	// WriteByte(MSG_BROADCAST, 4);
 	qc::WriteByte (to::everyoneLossy (), 4.0f);
-	// while(counter>0)
 	for (;;)
 	{
 		QCPP_LOOP ();
 		if (!(counter > 0.0f))
 			break;
-		// ol_toss("progs/gib1.mdl");
 		qc::ol_toss (self, qstr::progs_gib1_mdl);
-		// ol_toss("progs/gib2.mdl");
 		qc::ol_toss (self, qstr::progs_gib2_mdl);
-		// ol_toss("progs/gib3.mdl");
 		qc::ol_toss (self, qstr::progs_gib3_mdl);
-		// counter = counter - 1;
 		counter = counter - 1.0f;
 	}
-	// }
-	// remove(self);
 	bi::remove (self);
-	// };
 }
 
 /*QUAKED monster_super_wrath (1 0 0) (-16 -16 -24) (16 16 32) Ambush BossMode
@@ -698,71 +540,39 @@ void monster_super_wrath (Ent self)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model("progs/s_wrath.mdl");
 	bi::precache_model (qstr::progs_s_wrath_mdl);
-	// precache_model("progs/s_wrtgb1.mdl");
 	bi::precache_model (qstr::progs_s_wrtgb1_mdl);
-	// precache_model("progs/s_wrtgb2.mdl");
 	bi::precache_model (qstr::progs_s_wrtgb2_mdl);
-	// precache_model("progs/s_wrtgb3.mdl");
 	bi::precache_model (qstr::progs_s_wrtgb3_mdl);
-	// precache_model("progs/wrthgib1.mdl");
 	bi::precache_model (qstr::progs_wrthgib1_mdl);
-	// precache_model("progs/wrthgib2.mdl");
 	bi::precache_model (qstr::progs_wrthgib2_mdl);
-	// precache_model("progs/wrthgib3.mdl");
 	bi::precache_model (qstr::progs_wrthgib3_mdl);
-	// precache_model("progs/w_ball.mdl");
 	bi::precache_model (qstr::progs_w_ball_mdl);
-	// precache_sound("wrath/wsee.wav");
 	bi::precache_sound (qstr::wrath_wsee_wav);
-	// precache_sound("wrath/watt.wav");
 	bi::precache_sound (qstr::wrath_watt_wav);
-	// precache_sound("wrath/wpain.wav");
 	bi::precache_sound (qstr::wrath_wpain_wav);
-	// precache_sound("wrath/wdthc.wav");
 	bi::precache_sound (qstr::wrath_wdthc_wav);
-	// precache_sound("s_wrath/smash.wav");
 	bi::precache_sound (qstr::s_wrath_smash_wav);
-	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/s_wrath.mdl");
 	bi::setmodel (self, qstr::progs_s_wrath_mdl);
-	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
-	// self.health = 1000;
 	self.set (&qfields::health, 1000.0f);
-	// self.pain_finished = 0;
 	self.set (&qfields::pain_finished, 0.0f);
-	// self.th_stand = overlord_stand1;
 	self.set (&qfields::th_stand, game::Fn (fnum::overlord_stand1));
-	// self.th_walk = overlord_walk01;
 	self.set (&qfields::th_walk, game::Fn (fnum::overlord_walk01));
-	// self.th_run = overlord_run01;
 	self.set (&qfields::th_run, game::Fn (fnum::overlord_run01));
-	// self.th_missile = overlord_missile;
 	self.set (&qfields::th_missile, game::Fn (fnum::overlord_missile));
-	// self.th_melee = overlord_melee;
 	self.set (&qfields::th_melee, game::Fn (fnum::overlord_melee));
-	// self.th_pain = overlord_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::overlord_pain));
-	// self.th_die = overlord_die02;
 	self.set (&qfields::th_die, game::Fn (fnum::overlord_die02));
-	// flymonster_start();
 	qc::flymonster_start (self);
-	// };
 }
 
 /*QUAKED info_overlord_destination (.5 .5 .5) (-8 -8 -8) (8 8 32)
@@ -775,15 +585,10 @@ void info_overlord_destination (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::info_overlord_destination);
-	// self.mangle = self.angles;
 	self.set (&qfields::mangle, self->angles);
-	// self.angles = '0 0 0';
 	self.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.model = "";
 	self.set (&qfields::model, qstr::empty);
-	// self.origin = self.origin + '0 0 27';
 	self.set (&qfields::origin, self->origin + glm::vec3 (0.0f, 0.0f, 27.0f));
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

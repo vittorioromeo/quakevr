@@ -37,7 +37,6 @@ float VR_AG_Freed (game::Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AG_Freed);
-	// return e != world && !e.modelindex && e.nextthink == -1 && e.solid == SOLID_NOT && e.takedamage == DAMAGE_NO;
 	return (e != G->world) && !E (e)->modelindex && (E (e)->nextthink == -1.0f) && (E (e)->solid == qk::SOLID_NOT) &&
 	       (E (e)->takedamage == qk::DAMAGE_NO);
 }

@@ -54,11 +54,8 @@ void ltrail_chain ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_chain);
 	const Ent self = game::self ();
-	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
-	// self.think = SUB_Null;
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
-	// };
 }
 
 // rogue_lightnin.qc:18
@@ -66,43 +63,27 @@ void ltrail_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_fire);
-	// if(self.classname != "ltrail_end")
 	if (QI (QCPP_SNE (E (G->self)->classname, qstr::ltrail_end)))
 	{
-		// sound(self, CHAN_VOICE, "weapons/lhit.wav", 1, ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::weapons_lhit_wav, 1.0f, qk::ATTN_NORM);
-		// myTarget = find(world, targetname, self.target);
 		int myTarget = bi::find (G->world, fld::targetname, E (G->self)->target).ofs ();
-		// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-		// WriteByte(MSG_BROADCAST, TE_LIGHTNING2);
 		qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING2);
-		// WriteEntity (MSG_BROADCAST, self);
 		qc::WriteEntity (to::everyoneLossy (), G->self);
 		// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
 		qc::WriteByte (to::everyoneLossy (), 0.0f);
-		// WriteVec3(MSG_BROADCAST, self.origin);
 		qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
-		// WriteVec3(MSG_BROADCAST, myTarget.origin);
 		qc::WriteVec3 (to::everyoneLossy (), E (myTarget)->origin);
-		// LightningDamage(self.origin, myTarget.origin, self, self.currentammo);
 		qc::LightningDamage (E (G->self)->origin, E (myTarget)->origin, G->self, E (G->self)->currentammo);
 	}
-	// if(self.items < time)
 	if (E (G->self)->items < G->time)
 	{
-		// self.think = ltrail_chain;
 		game::self ().set (&qfields::think, game::Fn (fnum::ltrail_chain));
-		// self.nextthink = time + self.frags;
 		game::self ().set (&qfields::nextthink, G->time + E (G->self)->frags);
-		// };
 		return;
 	}
-	// self.think = ltrail_fire;
 	game::self ().set (&qfields::think, game::Fn (fnum::ltrail_fire));
-	// self.nextthink = time + 0.05;
 	game::self ().set (&qfields::nextthink, G->time + 0.0500000007f);
-	// };
 }
 
 // rogue_lightnin.qc:47
@@ -110,57 +91,37 @@ void ltrail_start_fire ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_start_fire);
-	// if(self.spawnflags & LT_TOGGLE)
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::LT_TOGGLE) != 0.0f)
 	{
-		// if(other.classname != "ltrail_end")
 		if (QI (QCPP_SNE (E (G->other)->classname, qstr::ltrail_end)))
 		{
-			// if(self.spawnflags & LT_ACTIVE)
 			if ((float)((int)E (G->self)->spawnflags & (int)qk::LT_ACTIVE) != 0.0f)
 			{
-				// self.spawnflags = self.spawnflags - LT_ACTIVE;
 				game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags - qk::LT_ACTIVE);
-				// return;
 				return;
 			}
-			// self.spawnflags = self.spawnflags + LT_ACTIVE;
 			game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags + qk::LT_ACTIVE);
-			// else if(!(self.spawnflags & LT_ACTIVE))
 		}
 		else if (!QI ((float)((int)E (G->self)->spawnflags & (int)qk::LT_ACTIVE)))
 		{
-			// return;
 			return;
 		}
-		// if(self.classname ==  "ltrail_start")
 	}
 	if (QCPP_SEQ (E (G->self)->classname, qstr::ltrail_start))
 	{
-		// self.items = time + self.weapon;
 		game::self ().set (&qfields::items, G->time + E (G->self)->weapon);
-		// ltrail_fire();
 		qc::ltrail_fire ();
-		// self.ltrailLastUsed = time;
 		game::self ().set (&qfields::ltrailLastUsed, G->time);
-		// };
 		return;
 	}
-	// else if(self.classname == "ltrail_relay")
 	if (QCPP_SEQ (E (G->self)->classname, qstr::ltrail_relay))
 	{
-		// self.items = time + self.weapon;
 		game::self ().set (&qfields::items, G->time + E (G->self)->weapon);
-		// ltrail_fire();
 		qc::ltrail_fire ();
-		// };
 		return;
 	}
-	// self.think = ltrail_chain;
 	game::self ().set (&qfields::think, game::Fn (fnum::ltrail_chain));
-	// self.nextthink = time + self.frags;
 	game::self ().set (&qfields::nextthink, G->time + E (G->self)->frags);
-	// };
 }
 
 /*QUAKED ltrail_start (0 1 0) (-8 -8 -8) (8 8 8) LT_TOGGLE
@@ -181,52 +142,35 @@ void ltrail_start (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_start);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))
 	{
 		return;
 	}
-	// self.ltrailLastUsed = time;
 	self.set (&qfields::ltrailLastUsed, G->time);
-	// precache_sound("weapons/lhit.wav");
 	bi::precache_sound (qstr::weapons_lhit_wav);
-	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
-	// self.use = ltrail_start_fire;
 	self.set (&qfields::use, game::Fn (fnum::ltrail_start_fire));
-	// if(self.currentammo == 0)
 	if (self->currentammo == 0.0f)
 	{
-		// self.currentammo = 25;
 		self.set (&qfields::currentammo, 25.0f);
 	}
-	// if(self.weapon == 0)
 	if (self->weapon == 0.0f)
 	{
-		// self.weapon = 0.3;
 		self.set (&qfields::weapon, 0.300000012f);
 	}
-	// if(self.frags == 0)
 	if (self->frags == 0.0f)
 	{
-		// self.frags = 0.3;
 		self.set (&qfields::frags, 0.300000012f);
 	}
-	// if(self.spawnflags & LT_ACTIVE)
 	if ((float)((int)self->spawnflags & (int)qk::LT_ACTIVE) != 0.0f)
 	{
-		// self.items = time + 99999999;
 		self.set (&qfields::items, G->time + 100000000.0f);
-		// self.think = ltrail_fire;
 		self.set (&qfields::think, game::Fn (fnum::ltrail_fire));
-		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
-	// };
 }
 
 /*QUAKED ltrail_relay (0 1 0) (-8 -8 -8) (8 8 8)
@@ -245,40 +189,28 @@ void ltrail_relay (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_relay);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))
 	{
 		return;
 	}
-	// precache_sound("weapons/lhit.wav");
 	bi::precache_sound (qstr::weapons_lhit_wav);
-	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
-	// self.use = ltrail_start_fire;
 	self.set (&qfields::use, game::Fn (fnum::ltrail_start_fire));
-	// if(self.currentammo == 0)
 	if (self->currentammo == 0.0f)
 	{
-		// self.currentammo = 25;
 		self.set (&qfields::currentammo, 25.0f);
 	}
-	// if(self.weapon == 0)
 	if (self->weapon == 0.0f)
 	{
-		// self.weapon = 0.3;
 		self.set (&qfields::weapon, 0.300000012f);
 	}
-	// if(self.frags == 0)
 	if (self->frags == 0.0f)
 	{
-		// self.frags = 0.3;
 		self.set (&qfields::frags, 0.300000012f);
 	}
-	// };
 }
 
 /*QUAKED ltrail_end (0 1 0) (-8 -8 -8) (8 8 8)
@@ -293,40 +225,28 @@ void ltrail_end (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ltrail_end);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("sound/weapons/lhit.wav", "", "", ""), "Rogue")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::sound_weapons_lhit_wav, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))
 	{
 		return;
 	}
-	// precache_sound("weapons/lhit.wav");
 	bi::precache_sound (qstr::weapons_lhit_wav);
-	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
-	// self.use = ltrail_start_fire;
 	self.set (&qfields::use, game::Fn (fnum::ltrail_start_fire));
-	// if(self.currentammo == 0)
 	if (self->currentammo == 0.0f)
 	{
-		// self.currentammo = 25;
 		self.set (&qfields::currentammo, 25.0f);
 	}
-	// if(self.weapon == 0)
 	if (self->weapon == 0.0f)
 	{
-		// self.weapon = 0.3;
 		self.set (&qfields::weapon, 0.300000012f);
 	}
-	// if(self.frags == 0)
 	if (self->frags == 0.0f)
 	{
-		// self.frags = 0.3;
 		self.set (&qfields::frags, 0.300000012f);
 	}
-	// };
 }
 } // namespace qc
 

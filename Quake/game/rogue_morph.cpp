@@ -210,11 +210,8 @@ void morph_mface (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_mface);
-	// self.vr_melee_time = time;
 	self.set (&qfields::vr_melee_time, G->time);
-	// VR_MeleeArc_Face();
 	qc::VR_MeleeArc_Face (self);
-	// };
 }
 
 // rogue_morph.qc:114
@@ -222,69 +219,44 @@ void morph_stab2 ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_stab2);
-	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{
-		// return;
 		return;
 	}
-	// if(!CanDamage(self.enemy, self))
 	if (!QI (qc::CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->self)))
 	{
-		// return;
 		return;
 	}
-	// morph_mface(); // QVR: (melee arc)
+	// QVR: (melee arc)
 	qc::morph_mface (game::self ());
-	// dir = self.enemy.origin - self.origin + self.enemy.view_ofs;
 	glm::vec3 dir = (E (E (G->self)->enemy)->origin - E (G->self)->origin) + E (E (G->self)->enemy)->view_ofs;
-	// dist = vlen(dir);
 	float dist = qbi::vlen (dir);
-	// dir = normalize(dir);
 	dir = qbi::normalize (dir);
-	// makevectors(self.angles);
 	bi::makevectors (E (G->self)->angles);
-	// if(dist <= VR_MeleeReach(90))
 	if (dist <= qc::VR_MeleeReach (game::self (), 90.0f))
 	{
-		// if(!VR_MeleeBlow(TRUE, FALSE, FALSE))
 		if (!QI (qc::VR_MeleeBlow (game::self (), 1.0f, 0.0f, 0.0f)))
 		{
-			// return; // QVR: (melee arc: the stab misses beside or behind it; no lasers point-blank either)
+			// QVR: (melee arc: the stab misses beside or behind it; no lasers point-blank either)
 			return;
 		}
-		// sound(self, CHAN_WEAPON, "enforcer/enfstop.wav", 1, ATTN_STATIC);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_STATIC);
-		// attackDamage = (random() * 10) + 20;
 		float attackDamage = (qbi::random () * 10.0f) + 20.0f;
-		// T_Damage(self.enemy, self, self, attackDamage);
 		qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, attackDamage);
-		// SpawnBlood (self.enemy.origin, v_forward * 150, 14);
 		qc::SpawnBlood (E (E (G->self)->enemy)->origin, G->v_forward * 150.0f, 14.0f);
-		// };
 		return;
 	}
-	// self.effects = self.effects | EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
-	// org = self.origin + v_forward * 80 + v_right * 4 + '0 0 4';
 	glm::vec3 org = ((E (G->self)->origin + (G->v_forward * 80.0f)) + (G->v_right * 4.0f)) + glm::vec3 (0.0f, 0.0f, 4.0f);
-	// LaunchLaser(org, dir);
 	qc::LaunchLaser (game::self (), org, dir);
-	// if(dist)
 	if (dist != 0.0f)
 	{
-		// LaunchLaser(org, (dir + v_right * 0.04));
 		qc::LaunchLaser (game::self (), org, dir + (G->v_right * 0.0399999991f));
-		// LaunchLaser(org, (dir - v_right * 0.04));
 		qc::LaunchLaser (game::self (), org, dir - (G->v_right * 0.0399999991f));
-		// };
 		return;
 	}
-	// LaunchLaser(org, (dir + v_right * 0.10));
 	qc::LaunchLaser (game::self (), org, dir + (G->v_right * 0.100000001f));
-	// LaunchLaser(org, (dir - v_right * 0.10));
 	qc::LaunchLaser (game::self (), org, dir - (G->v_right * 0.100000001f));
-	// };
 }
 
 // rogue_morph.qc:194
@@ -293,37 +265,26 @@ void morph_smack ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_smack);
 	[[maybe_unused]] glm::vec3 delta;
-	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{
-		// return;
 		return;
 	}
-	// if(!CanDamage(self.enemy, self))
 	if (!QI (qc::CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->self)))
 	{
-		// return;
 		return;
 	}
-	// morph_mface(); // QVR: (melee arc)
+	// QVR: (melee arc)
 	qc::morph_mface (game::self ());
-	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
-	// if(!VR_MeleeBlow_Near(100, FALSE, FALSE))
 	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 100.0f, 0.0f, 0.0f)))
 	{
-		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
+		// QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
 		return;
 	}
-	// ldmg = (random() * 10) + 10;
 	float ldmg = (qbi::random () * 10.0f) + 10.0f;
-	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
-	// makevectors(self.angles);
 	bi::makevectors (E (G->self)->angles);
-	// self.enemy.velocity = v_forward * 100 + '0 0 100';
 	Ent (E (G->self)->enemy).set (&qfields::velocity, (G->v_forward * 100.0f) + glm::vec3 (0.0f, 0.0f, 100.0f));
-	// };
 }
 
 // rogue_morph.qc:231
@@ -331,27 +292,18 @@ void morph_attack ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_attack);
-	// attackChoice = random();
 	float attackChoice = qbi::random ();
-	// if(attackChoice < 0.50)
 	if (attackChoice < 0.5f)
 	{
-		// morph_bigattack01();
 		game::playFrame (game::Fn (fnum::morph_bigattack01));
-		// };
 		return;
 	}
-	// else if(attackChoice < 0.75)
 	if (attackChoice < 0.75f)
 	{
-		// morph_attack01();
 		game::playFrame (game::Fn (fnum::morph_attack01));
-		// };
 		return;
 	}
-	// morph_knockback01();
 	game::playFrame (game::Fn (fnum::morph_knockback01));
-	// };
 }
 
 // rogue_morph.qc:248
@@ -359,46 +311,32 @@ void morph_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_fire);
-	// if(VR_AimCone_Wait(morph_fire, VR_AIM_NARROW)) return; // QVR: far off its facing it waits, turning (vr_aimcone.qc)
+	// QVR: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::morph_fire), qk::VR_AIM_NARROW) != 0.0f)
 	{
 		return;
 	}
-	// ai_face();
 	qc::ai_face (self);
-	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// org = self.origin + v_forward * 30 + v_right * 8.5 + '0 0 16';
 	glm::vec3 v0 = self->origin + (G->v_forward * 30.0f);
 	glm::vec3 org = (v0 + (G->v_right * 8.5f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
-	// if(!VR_AI_ShotReady(org)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
 		return;
 	}
-	// dir = normalize(VR_AI_Origin(self.enemy) - self.origin) ;
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 	glm::vec3 dir = qbi::normalize (QV (OFS_RETURN) - self->origin);
-	// LaunchLaser(org, dir);
 	qc::LaunchLaser (self, org, dir);
-	// if(vlen(VR_AI_Origin(self.enemy) - self.origin) > 400)
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 	if (qbi::vlen (QV (OFS_RETURN) - self->origin) > 400.0f)
 	{
-		// LaunchLaser(org, (dir + v_right * 0.04));
 		qc::LaunchLaser (self, org, dir + (G->v_right * 0.0399999991f));
-		// LaunchLaser(org, (dir - v_right * 0.04));
 		qc::LaunchLaser (self, org, dir - (G->v_right * 0.0399999991f));
-		// };
 		return;
 	}
-	// LaunchLaser(org, (dir + v_right * 0.10));
 	qc::LaunchLaser (self, org, dir + (G->v_right * 0.100000001f));
-	// LaunchLaser(org, (dir - v_right * 0.10));
 	qc::LaunchLaser (self, org, dir - (G->v_right * 0.100000001f));
-	// };
 }
 
 // rogue_morph.qc:307
@@ -406,51 +344,34 @@ void morph_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_pain);
-	// if(skill == 3)
 	if (G->skill == 3.0f)
 	{
-		// if(random() > 0.5)
 		if (qbi::random () > 0.5f)
 		{
-			// morph_teleport();
 			qc::morph_teleport (self);
 		}
-		// return;
 		return;
 	}
-	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// if(random() > 0.25)
 	if (qbi::random () > 0.25f)
 	{
-		// return;
 		return;
 	}
-	// painChoice = random();
 	float painChoice = qbi::random ();
-	// self.pain_finished = time + 2;
 	self.set (&qfields::pain_finished, G->time + 2.0f);
-	// sound(self, CHAN_VOICE, "guard/pain1.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::guard_pain1_wav, 1.0f, qk::ATTN_NORM);
-	// if(painChoice > 0.6)
 	if (painChoice > 0.600000024f)
 	{
-		// self.think = morph_painB1;
 		self.set (&qfields::think, game::Fn (fnum::morph_painB1));
-		// else
-		// self.think = morph_painA1;
 	}
 	else
 	{
 		self.set (&qfields::think, game::Fn (fnum::morph_painA1));
-		// self.nextthink = time + 0.1;
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // rogue_morph.qc:364
@@ -458,15 +379,10 @@ void morph_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_die);
-	// sound(self, CHAN_VOICE, "guard/death.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::guard_death_wav, 1.0f, qk::ATTN_NORM);
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.think = morph_die1;
 	self.set (&qfields::think, game::Fn (fnum::morph_die1));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // rogue_morph.qc:375
@@ -474,23 +390,15 @@ static void morph_wake1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() morph_wake1 = [ $start01, morph_wake2 ]
-	// sound(self, CHAN_VOICE, "guard/see1.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::guard_see1_wav, 1.0f, qk::ATTN_NORM);
-	// if(self.owner)
 	if (self->owner)
 	{
-		// total_monsters = total_monsters + 1;
 		G->total_monsters = G->total_monsters + 1.0f;
-		// self.owner.childrenSpawned = self.owner.childrenSpawned + 1;
 		self->owner.set (&qfields::childrenSpawned, E (self->owner)->childrenSpawned + 1.0f);
-		// WriteByte(MSG_BROADCAST, SVC_UPDATESTAT);
 		qc::WriteByte (to::everyoneLossy (), qk::SVC_UPDATESTAT);
-		// WriteByte(MSG_BROADCAST, STAT_TOTALMONSTERS);
 		qc::WriteByte (to::everyoneLossy (), qk::STAT_TOTALMONSTERS);
-		// WriteLong (MSG_BROADCAST, total_monsters);
 		qc::WriteLong (to::everyoneLossy (), G->total_monsters);
 	}
-	// };
 }
 
 // rogue_morph.qc:422
@@ -498,21 +406,14 @@ static void morph_wake31_act (Ent self)
 {
 	QCPP_VM ();
 	// void() morph_wake31 = [ $start31, morph_stand1 ]
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
-	// self.skin = self.skin - 1;
 	self.set (&qfields::skin, self->skin - 1.0f);
-	// if(self.owner)
 	if (self->owner)
 	{
-		// self.think = morph_run1;
 		self.set (&qfields::think, game::Fn (fnum::morph_run1));
-		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
-	// };
 }
 
 // rogue_morph.qc:435
@@ -520,65 +421,39 @@ void morph_setup (Ent theMorph)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_setup);
-	// theMorph.solid = SOLID_SLIDEBOX;
 	theMorph.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// theMorph.movetype = MOVETYPE_STEP;
 	theMorph.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// theMorph.takedamage = DAMAGE_NO;
 	theMorph.set (&qfields::takedamage, qk::DAMAGE_NO);
-	// theMorph.flags = theMorph.flags | FL_MONSTER;
 	theMorph.set (&qfields::flags, (float)((int)E (theMorph)->flags | (int)qk::FL_MONSTER));
-	// theMorph.ideal_yaw = theMorph.angles * '0 1 0';
 	theMorph.set (&qfields::ideal_yaw, qdot (E (theMorph)->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
-	// if(!theMorph.yaw_speed)
 	if (!QI (E (theMorph)->yaw_speed))
 	{
-		// theMorph.yaw_speed = 20;
 		theMorph.set (&qfields::yaw_speed, 20.0f);
 	}
-	// theMorph.view_ofs = '0 0 25';
 	theMorph.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	// theMorph.frame = $start01;
 	theMorph.set (&qfields::frame, 1.0f);
-	// setmodel(theMorph, theMorph.model);
 	bi::setmodel (theMorph, E (theMorph)->model);
-	// setsize(theMorph, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (theMorph, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
-	// theMorph.th_stand = morph_stand1;
 	theMorph.set (&qfields::th_stand, game::Fn (fnum::morph_stand1));
-	// theMorph.th_walk = morph_walk1;
 	theMorph.set (&qfields::th_walk, game::Fn (fnum::morph_walk1));
-	// theMorph.th_run = morph_run1;
 	theMorph.set (&qfields::th_run, game::Fn (fnum::morph_run1));
-	// theMorph.th_missile = morph_fire1;
 	theMorph.set (&qfields::th_missile, game::Fn (fnum::morph_fire1));
-	// theMorph.th_melee = morph_attack;
 	theMorph.set (&qfields::th_melee, G->morph_attack);
-	// theMorph.th_pain = morph_pain;
 	theMorph.set (&qfields::th_pain, game::Fn (fnum::morph_pain));
-	// theMorph.th_die = morph_die;
 	theMorph.set (&qfields::th_die, game::Fn (fnum::morph_die));
-	// if(theMorph.owner)
 	if (E (theMorph)->owner)
 	{
-		// theMorph.effects = 0;
 		theMorph.set (&qfields::effects, 0.0f);
-		// theMorph.health = 200;
 		theMorph.set (&qfields::health, 200.0f);
-		// theMorph.spawnflags = theMorph.owner.spawnflags;
 		theMorph.set (&qfields::spawnflags, E (E (theMorph)->owner)->spawnflags);
-		// else
-		// theMorph.effects = theMorph.effects | EF_DIMLIGHT;
 	}
 	else
 	{
 		theMorph.set (&qfields::effects, (float)((int)E (theMorph)->effects | (int)qk::EF_DIMLIGHT));
-		// theMorph.health = 2000;
 		theMorph.set (&qfields::health, 2000.0f);
-		// theMorph.skin = 2;
 	}
 	theMorph.set (&qfields::skin, 2.0f);
-	// };
 }
 
 // rogue_morph.qc:476
@@ -586,23 +461,16 @@ void morph_wake (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_wake);
-	// if(isSpawnPointEmpty(self))
 	if (qc::isSpawnPointEmpty (self) != 0.0f)
 	{
-		// morph_setup(self);
 		qc::morph_setup (self);
-		// self.think = morph_wake1;
 		self.set (&qfields::think, game::Fn (fnum::morph_wake1));
-		// else
-		// self.think = morph_wake;
 	}
 	else
 	{
 		self.set (&qfields::think, game::Fn (fnum::morph_wake));
-		// self.nextthink = time + 0.1;
 	}
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // rogue_morph.qc:491
@@ -610,21 +478,14 @@ void morph_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_use);
-	// if(self.delay)
 	if (self->delay != 0.0f)
 	{
-		// self.think = morph_wake;
 		self.set (&qfields::think, game::Fn (fnum::morph_wake));
-		// self.nextthink = time + self.delay;
 		self.set (&qfields::nextthink, G->time + self->delay);
-		// };
 		return;
 	}
-	// self.think = morph_wake;
 	self.set (&qfields::think, game::Fn (fnum::morph_wake));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // rogue_morph.qc:507
@@ -632,55 +493,33 @@ void morph_teleport (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::morph_teleport);
-	// if(self.owner)
 	if (self->owner)
 	{
-		// return;
 		return;
 	}
-	// if(self.childrenSpawned > (1+skill))
 	if (self->childrenSpawned > (1.0f + G->skill))
 	{
-		// return;
 		return;
 	}
-	// theDest = overlord_find_dest3();
 	int theDest = qc::overlord_find_dest3 ().ofs ();
-	// if(theDest == world)
 	if (theDest == G->world.ofs ())
 	{
-		// return;
 		return;
 	}
-	// theChild = spawn();
 	int theChild = bi::spawn ().ofs ();
-	// theChild.model = self.model;
 	Ent (theChild).set (&qfields::model, self->model);
-	// theChild.angles = theDest.mangle;
 	Ent (theChild).set (&qfields::angles, E (theDest)->mangle);
-	// theChild.owner = self;
 	Ent (theChild).set (&qfields::owner, self);
-	// theChild.enemy = self.enemy;
 	Ent (theChild).set (&qfields::enemy, self->enemy);
-	// theChild.movetarget = self.movetarget;
 	Ent (theChild).set (&qfields::movetarget, self->movetarget);
-	// theChild.goalentity = self.goalentity;
 	Ent (theChild).set (&qfields::goalentity, self->goalentity);
-	// theChild.mangle = theDest.mangle;
 	Ent (theChild).set (&qfields::mangle, E (theDest)->mangle);
-	// theChild.classname = "monster_morph";
 	Ent (theChild).set (&qfields::classname, qstr::monster_morph);
-	// morph_setup (theChild);
 	qc::morph_setup (Ent (theChild));
-	// setorigin(theChild, theDest.origin);
 	bi::setorigin (Ent (theChild), E (theDest)->origin);
-	// droptofloor();
 	bi::droptofloor ();
-	// theChild.think = morph_wake1;
 	Ent (theChild).set (&qfields::think, game::Fn (fnum::morph_wake1));
-	// theChild.nextthink = time + 0.3;
 	Ent (theChild).set (&qfields::nextthink, G->time + 0.300000012f);
-	// };
 }
 
 /*QUAKED monster_morph (1 0 0) (-16 -16 -24) (16 16 32) Ambush Aztec Egyptian Greek
@@ -707,67 +546,44 @@ void monster_morph (Ent self)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// if(self.spawnflags & MORPH_AZTEC)        // Aztec
+	// Aztec
 	if ((float)((int)self->spawnflags & (int)qk::MORPH_AZTEC) != 0.0f)
 	{
-		// precache_model("progs/morph_az.mdl");
 		bi::precache_model (qstr::progs_morph_az_mdl);
-		// self.model = "progs/morph_az.mdl";
 		self.set (&qfields::model, qstr::progs_morph_az_mdl);
-		// else if(self.spawnflags & MORPH_EGYPT)
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::MORPH_EGYPT) != 0.0f)
 	{
-		// precache_model("progs/morph_eg.mdl");
 		bi::precache_model (qstr::progs_morph_eg_mdl);
-		// self.model = "progs/morph_eg.mdl";
 		self.set (&qfields::model, qstr::progs_morph_eg_mdl);
-		// else if(self.spawnflags & MORPH_GREEK)    // greek
+		// greek
 	}
 	else if ((float)((int)self->spawnflags & (int)qk::MORPH_GREEK) != 0.0f)
 	{
-		// precache_model("progs/morph_gr.mdl");
 		bi::precache_model (qstr::progs_morph_gr_mdl);
-		// self.model = "progs/morph_gr.mdl";
 		self.set (&qfields::model, qstr::progs_morph_gr_mdl);
-		// else
-		// objerror ("monster_morph: no skin selection!");
 	}
 	else
 	{
 		bi::objerror (qstr::monster_morph_no_skin_selection);
-		// precache_model2("progs/laser.mdl");
 	}
 	bi::precache_model2 (qstr::progs_laser_mdl);
-	// precache_sound2("enforcer/enfire.wav");
 	bi::precache_sound2 (qstr::enforcer_enfire_wav);
-	// precache_sound2("guard/death.wav");
 	bi::precache_sound2 (qstr::guard_death_wav);
-	// precache_sound2("guard/pain1.wav");
 	bi::precache_sound2 (qstr::guard_pain1_wav);
-	// precache_sound2("guard/see1.wav");
 	bi::precache_sound2 (qstr::guard_see1_wav);
-	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
-	// if(self.targetname != NULLSTR)
 	if (QI (QCPP_SNE (self->targetname, I (616))))
 	{
-		// self.use = morph_use;
 		self.set (&qfields::use, game::Fn (fnum::morph_use));
-		// };
 		return;
 	}
-	// morph_wake ();
 	qc::morph_wake (self);
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

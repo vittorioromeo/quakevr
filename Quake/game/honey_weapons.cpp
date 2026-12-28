@@ -33,13 +33,9 @@ void splashy (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::splashy);
-	// spawn_tfog(self.origin);
 	qc::spawn_tfog (self->origin);
-	// self.think = splashy;
 	self.set (&qfields::think, game::Fn (fnum::splashy));
-	// self.nextthink = time + 1;
 	self.set (&qfields::nextthink, G->time + 1.0f);
-	// }
 }
 
 // honey_weapons.qc:9
@@ -47,26 +43,17 @@ void poopy (Str lol)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::poopy);
-	// rnde = find(world, classname, lol);
 	int rnde = bi::find (G->world, fld::classname, lol).ofs ();
-	// while(rnde){
 	while (frame.turn () && rnde)
 	{
-		// if(rnde.health > 0){
 		if (E (rnde)->health > 0.0f)
 		{
-			// eprint(rnde);
 			bi::eprint (Ent (rnde));
-			// rnde.think = splashy;
 			Ent (rnde).set (&qfields::think, game::Fn (fnum::splashy));
-			// rnde.nextthink = time + 0.1;
 			Ent (rnde).set (&qfields::nextthink, G->time + 0.100000001f);
 		}
-		// rnde = find(rnde, classname, lol);
 		rnde = bi::find (Ent (rnde), fld::classname, lol).ofs ();
 	}
-	// }
-	// }
 }
 } // namespace qc
 

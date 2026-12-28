@@ -49,9 +49,7 @@ float VR_RN_Row ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_Row);
 	float ternary;
-	// float r = VR_Ruleset();
 	float r = qc::VR_Ruleset ();
-	// return (r >= 0 && r <= VR_RULES_COPPER) ? r : VR_RULES_ID;
 	if ((r >= 0.0f) && (r <= qk::VR_RULES_COPPER))
 	{
 		ternary = r;
@@ -85,7 +83,6 @@ float VR_RN_ArmorType (float xTier)
 	v7.y = F (g::VR_RN_ + game::arrayIndex (t0 + 10.0f, 48));
 	v7.z = F (g::VR_RN_ + game::arrayIndex (t0 + 11.0f, 48));
 	glm::vec3 v0 = v4;
-	// return xTier == 2 ? n.armorRed : xTier == 1 ? n.armorYellow : n.armorGreen;
 	if (xTier == 2.0f)
 	{
 		return v0.z;
@@ -118,9 +115,7 @@ float VR_RN_ArmorTake (Ent xPlayer, float xType, float xValue)
 	v7.z = F (g::VR_RN_ + game::arrayIndex (t0 + 11.0f, 48));
 	v0 = v4;
 	v1 = v5;
-	// float have = xPlayer.armorvalue;
 	have = E (xPlayer)->armorvalue;
-	// float type = have > 0 ? xPlayer.armortype : 0;
 	if (have > 0.0f)
 	{
 		ternary = E (xPlayer)->armortype;
@@ -130,10 +125,8 @@ float VR_RN_ArmorTake (Ent xPlayer, float xType, float xValue)
 		ternary = 0.0f;
 	}
 	type = ternary;
-	// if(!n.armorBreaks)
 	if (!QI (v1.x))
 	{
-		// return ((type * have) >= (xType * xValue)) ? 0 : xValue;
 		if ((type * have) >= (xType * xValue))
 		{
 			ternary_77517 = 0.0f;
@@ -142,39 +135,31 @@ float VR_RN_ArmorTake (Ent xPlayer, float xType, float xValue)
 		ternary_77517 = xValue;
 		return ternary_77517;
 	}
-	// if(xType < type)
 	if (xType < type)
 	{
-		// if(xType == n.armorGreen && type == n.armorRed && have > 40) return 0;
 		t0 = (xType == v0.x) && (type == v0.z);
 		if (t0 && (have > 40.0f))
 		{
 			return 0.0f;
 		}
-		// if(xType == n.armorGreen && type == n.armorYellow && have > 60) return 0;
 		t0 = (xType == v0.x) && (type == v0.y);
 		if (t0 && (have > 60.0f))
 		{
 			return 0.0f;
 		}
-		// if(xType == n.armorYellow && type == n.armorRed && have > 100) return 0;
 		t0 = (xType == v0.y) && (type == v0.z);
 		if (!(t0 && (have > 100.0f)))
 			goto s97338;
 		return 0.0f;
 	}
-	// else if(xType == type)
 	if (xType == type)
 	{
-		// if(xValue <= have) return 0;
 		if (!(xValue <= have))
 			goto s97338;
 		return 0.0f;
 	}
-	// else if(xValue < have)
 	if (xValue < have)
 	{
-		// xValue = (xType == n.armorRed && type == n.armorGreen) ? floor((xValue * 3 + have) / 4) : floor((xValue + have) / 2);
 		if ((xType == v0.z) && (type == v0.x))
 		{
 			t0 = qbi::floor (((xValue * 3.0f) + have) / 4.0f);
@@ -186,7 +171,6 @@ float VR_RN_ArmorTake (Ent xPlayer, float xType, float xValue)
 		}
 		xValue = ternary_77518;
 	}
-	// return n.armorMax > 0 ? min(xValue, n.armorMax) : xValue;
 s97338:
 	if (v1.y > 0.0f)
 	{
@@ -207,14 +191,10 @@ float VR_RN_MegaRot (Ent xPlayer)
 	float t0 = qc::VR_RN_Row () * 12.0f;
 	if (!QI (F (g::VR_RN_ + game::arrayIndex (t0 + 5.0f, 48))))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// xPlayer.vr_rn_rot = time + 5;
 	xPlayer.set (&qfields::vr_rn_rot, G->time + 5.0f);
-	// VR_ItemUtil_EntAddItem(xPlayer, IID_SUPERHEALTH);
 	qc::VR_ItemUtil_EntAddItem (xPlayer, qk::IID_SUPERHEALTH);
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -223,27 +203,18 @@ void VR_RN_PlayerFrame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_PlayerFrame);
-	// if(!self.vr_rn_rot || time < self.vr_rn_rot)
 	if (!self->vr_rn_rot || G->time < self->vr_rn_rot)
 	{
-		// return;
 		return;
 	}
-	// if(self.health > self.max_health)
 	if (self->health > self->max_health)
 	{
-		// self.health = self.health - 1;
 		self.set (&qfields::health, self->health - 1.0f);
-		// self.vr_rn_rot = time + 1;
 		self.set (&qfields::vr_rn_rot, G->time + 1.0f);
-		// return;
 		return;
 	}
-	// self.vr_rn_rot = 0;
 	self.set (&qfields::vr_rn_rot, 0.0f);
-	// VR_ItemUtil_EntDelItem(self, IID_SUPERHEALTH);
 	qc::VR_ItemUtil_EntDelItem (self, qk::IID_SUPERHEALTH);
-	// };
 }
 
 // vr_rules_numbers.qc:121
@@ -251,22 +222,16 @@ float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_KeyTake);
-	// if(xIid != IID_KEY1 && xIid != IID_KEY2)
 	if ((xIid != qk::IID_KEY1) && (xIid != qk::IID_KEY2))
 	{
-		// return !xHad;
 		return !xHad;
 	}
-	// float unit = xIid == IID_KEY2 ? 16 : 1;
 	float unit = xIid == qk::IID_KEY2 ? 16.0f : 1.0f;
-	// float extra = floor(xPlayer.worldtype / unit) & 15;
 	float extra = (float)((int)qbi::floor (E (xPlayer)->worldtype / unit) & (int)15.0f);
-	// if(!xHad)
 	if (!QI (xHad))
 	{
-		// xPlayer.worldtype = xPlayer.worldtype - extra * unit; // (a stale count from keys lost otherwise)
+		// (a stale count from keys lost otherwise)
 		xPlayer.set (&qfields::worldtype, E (xPlayer)->worldtype - (extra * unit));
-		// return TRUE;
 		return 1.0f;
 	}
 	// if(extra + 2 > VR_RN[VR_RN_Row()].keyStack)
@@ -274,12 +239,9 @@ float VR_RN_KeyTake (Ent xPlayer, float xIid, float xHad)
 	float t1 = qc::VR_RN_Row () * 12.0f;
 	if (t0 > F (g::VR_RN_ + game::arrayIndex (t1 + 6.0f, 48)))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// xPlayer.worldtype = xPlayer.worldtype + unit;
 	xPlayer.set (&qfields::worldtype, E (xPlayer)->worldtype + unit);
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -288,13 +250,10 @@ float VR_RN_KeyCount (Ent xPlayer, float xIid, float xHas)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RN_KeyCount);
-	// if(!xHas)
 	if (!QI (xHas))
 	{
-		// return 0;
 		return 0.0f;
 	}
-	// return (floor(xPlayer.worldtype / (xIid == IID_KEY2 ? 16 : 1)) & 15) + 1;
 	return ((float)((int)qbi::floor (E (xPlayer)->worldtype / (xIid == qk::IID_KEY2 ? 16.0f : 1.0f)) & (int)15.0f)) + 1.0f;
 }
 
@@ -306,12 +265,9 @@ void VR_RN_MonsterNumbers (Ent e)
 	[[maybe_unused]] glm::vec3 v8;
 	[[maybe_unused]] glm::vec3 v9;
 	glm::vec3 v10, v11;
-	// float row = VR_RN_Row();
 	float row = qc::VR_RN_Row ();
-	// if(row == VR_RULES_ID)
 	if (row == qk::VR_RULES_ID)
 	{
-		// return;
 		return;
 	}
 	// vr_rules_nums q = VR_RN[VR_RULES_ID], n = VR_RN[row];
@@ -332,33 +288,25 @@ void VR_RN_MonsterNumbers (Ent e)
 	v11.z = F (g::VR_RN_ + game::arrayIndex (t0 + 11.0f, 48));
 	glm::vec3 v6 = v10;
 	glm::vec3 v7 = v11;
-	// if(e.classname == "monster_army" && e.health == q.hpArmy) e.health = n.hpArmy;
 	if (QCPP_SEQ (E (e)->classname, qstr::monster_army) && E (e)->health == v2.y)
 	{
 		e.set (&qfields::health, v6.y);
-		// };
 		return;
 	}
-	// else if(e.classname == "monster_dog" && e.health == q.hpDog) e.health = n.hpDog;
 	if (QCPP_SEQ (E (e)->classname, qstr::monster_dog) && E (e)->health == v2.z)
 	{
 		e.set (&qfields::health, v6.z);
-		// };
 		return;
 	}
-	// else if(e.classname == "monster_fish" && e.health == q.hpFish) e.health = n.hpFish;
 	if (QCPP_SEQ (E (e)->classname, qstr::monster_fish) && E (e)->health == v3.x)
 	{
 		e.set (&qfields::health, v7.x);
-		// };
 		return;
 	}
-	// else if(e.classname == "monster_knight" && e.health == q.hpKnight) e.health = n.hpKnight;
 	if (QCPP_SEQ (E (e)->classname, qstr::monster_knight) && E (e)->health == v3.y)
 	{
 		e.set (&qfields::health, v7.y);
 	}
-	// };
 }
 
 // vr_rules_numbers.qc:172

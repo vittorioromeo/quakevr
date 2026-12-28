@@ -156,10 +156,8 @@ static void cu_sham_walk12_act (Ent)
 	QCPP_VM ();
 	// void() cu_sham_walk12      =[      $walk12,       cu_sham_walk1 ] {cu_ai_walk(7);
 	qc::cu_ai_walk (7.0f);
-	// if (random() > 0.8)
 	if (qbi::random () > 0.800000012f)
 	{
-		// sound (self, cu_CHAN_VOICE, "shambler/sidle.wav", 1, cu_ATTN_IDLE);}
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_sidle_wav, 1.0f, qk::ATTN_IDLE);
 	}
 }
@@ -170,13 +168,10 @@ static void cu_sham_run6_act (Ent)
 	QCPP_VM ();
 	// void() cu_sham_run6       =[      $run6,        cu_sham_run1      ] {cu_ai_run(20);
 	qc::cu_ai_run (20.0f);
-	// if (random() > 0.8 && time > self.cu_show_hostile)
 	if (qbi::random () > 0.800000012f && G->time > E (G->self)->cu_show_hostile)
 	{
-		// sound (self, cu_CHAN_VOICE, "shambler/sidle.wav", 1, cu_ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_sidle_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// }
 }
 
 // copper/cu_m_shambler.qc:89
@@ -184,45 +179,31 @@ void cu_ShamSmash ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ShamSmash);
-	// if (!self.enemy)
 	if (!E (G->self)->enemy)
 	{
-		// return;
 		return;
 	}
-	// cu_ai_charge(0);
 	qc::cu_ai_charge (0.0f);
-	// cu_delta = self.enemy.origin - self.origin;
 	glm::vec3 cu_delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
-	// if (vlen(cu_delta) > 100)
 	if (qbi::vlen (cu_delta) > 100.0f)
 	{
-		// return;
 		return;
 	}
-	// if (!cu_CanDamage (self.enemy, self.origin))
 	if (!QI (qc::cu_CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), E (G->self)->origin)))
 	{
-		// return;
 		return;
 	}
-	// cu_ldmg = (random() + random() + random()) * 40;
 	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
 	float cu_ldmg = (QF (t0) + qbi::random ()) * 40.0f;
-	// cu_T_Damage(self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
 	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, qk::cu_DMGTYPE_MELEE);
-	// sound (self, cu_CHAN_VOICE, "shambler/smack.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_smack_wav, 1.0f, qk::ATTN_NORM);
-	// cu_SpawnMeatSpray (self.origin + v_forward*16, cu_crandom() * 100 * v_right);
 	glm::vec3 v0 = E (G->self)->origin + (G->v_forward * 16.0f);
 	t0 = QI (qc::cu_crandom () * 100.0f);
 	qc::cu_SpawnMeatSpray (v0, QF (t0) * G->v_right);
-	// cu_SpawnMeatSpray (self.origin + v_forward*16, cu_crandom() * 100 * v_right);
 	v0 = E (G->self)->origin + (G->v_forward * 16.0f);
 	t0 = QI (qc::cu_crandom () * 100.0f);
 	qc::cu_SpawnMeatSpray (v0, QF (t0) * G->v_right);
-	// }
 }
 
 // copper/cu_m_shambler.qc:112
@@ -230,11 +211,8 @@ static void cu_sham_smash1_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_sham_smash1     =[      $smash1,       cu_sham_smash2    ] {
-	// sound (self, cu_CHAN_VOICE, "shambler/melee1.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_melee1_wav, 1.0f, qk::ATTN_NORM);
-	// cu_ai_charge(2);
 	qc::cu_ai_charge (2.0f);
-	// }
 }
 
 // copper/cu_m_shambler.qc:129
@@ -242,35 +220,24 @@ void cu_ShamClaw (float cu_side)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_ShamClaw);
-	// if (!self.enemy)
 	if (!E (G->self)->enemy)
 	{
-		// return;
 		return;
 	}
-	// if (cu_vdist(self.enemy.origin, self.origin) > 100)
 	if (qc::cu_vdist (E (E (G->self)->enemy)->origin, E (G->self)->origin) > 100.0f)
 	{
-		// return;
 		return;
 	}
-	// cu_ldmg = (random() + random() + random()) * 20;
 	int t0 = QI (qbi::random ());
 	t0 = QI (QF (t0) + qbi::random ());
 	float cu_ldmg = (QF (t0) + qbi::random ()) * 20.0f;
-	// cu_T_Damage(self.enemy, self, self, cu_ldmg, cu_DMGTYPE_MELEE);
 	qc::cu_T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, cu_ldmg, qk::cu_DMGTYPE_MELEE);
-	// sound (self, cu_CHAN_VOICE, "shambler/smack.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_smack_wav, 1.0f, qk::ATTN_NORM);
-	// if (cu_side)
 	if (cu_side != 0.0f)
 	{
-		// makevectors (self.angles);
 		bi::makevectors (E (G->self)->angles);
-		// cu_SpawnMeatSpray (self.origin + v_forward*16, cu_side * v_right);
 		qc::cu_SpawnMeatSpray (E (G->self)->origin + (G->v_forward * 16.0f), cu_side * G->v_right);
 	}
-	// }
 }
 
 // copper/cu_m_shambler.qc:149
@@ -278,11 +245,8 @@ static void cu_sham_swingl1_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_sham_swingl1 =[      $swingl1,      cu_sham_swingl2   ] {
-	// sound (self, cu_CHAN_VOICE, "shambler/melee2.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_melee2_wav, 1.0f, qk::ATTN_NORM);
-	// cu_ai_charge(5);
 	qc::cu_ai_charge (5.0f);
-	// }
 }
 
 // copper/cu_m_shambler.qc:160
@@ -290,18 +254,12 @@ static void cu_sham_swingl9_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_sham_swingl9 =[      $swingl9,      cu_sham_run1  ] {
-	// cu_ai_charge(8);
 	qc::cu_ai_charge (8.0f);
-	// if (random()<0.5 &&
-	// cu_vdist(self.enemy.origin, self.origin) < 100 &&
-	// cu_CheckClearAttack())
 	if ((qbi::random () < 0.5f) && (qc::cu_vdist (E (E (G->self)->enemy)->origin, E (G->self)->origin) < 100.0f) &&
 	    qc::cu_CheckClearAttack (game::self ()))
 	{
-		// self.think = cu_sham_swingr1;
 		game::self ().set (&qfields::think, game::Fn (fnum::cu_sham_swingr1));
 	}
-	// }
 }
 
 // copper/cu_m_shambler.qc:168
@@ -309,11 +267,8 @@ static void cu_sham_swingr1_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_sham_swingr1 =[      $swingr1,      cu_sham_swingr2   ] {
-	// sound (self, cu_CHAN_VOICE, "shambler/melee1.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::shambler_melee1_wav, 1.0f, qk::ATTN_NORM);
-	// cu_ai_charge(1);
 	qc::cu_ai_charge (1.0f);
-	// }
 }
 
 // copper/cu_m_shambler.qc:179
@@ -321,19 +276,13 @@ static void cu_sham_swingr9_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_sham_swingr9 =[      $swingr9,      cu_sham_run1  ] {
-	// cu_ai_charge(11);
 	qc::cu_ai_charge (11.0f);
-	// if (!self.deadflag && random()<0.5 &&
-	// cu_vdist(self.enemy.origin, self.origin) < 100 &&
-	// cu_CheckClearAttack())
 	if (!E (G->self)->deadflag && (qbi::random () < 0.5f) &&
 	    (qc::cu_vdist (E (E (G->self)->enemy)->origin, E (G->self)->origin) < 100.0f) &&
 	    qc::cu_CheckClearAttack (game::self ()))
 	{
-		// self.think = cu_sham_swingl1;
 		game::self ().set (&qfields::think, game::Fn (fnum::cu_sham_swingl1));
 	}
-	// }
 }
 
 // copper/cu_m_shambler.qc:188
@@ -341,68 +290,47 @@ void cu_sham_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sham_melee);
-	// if (self.enemy.cu_type == "zombie")
 	if (QCPP_SEQ (E (E (G->self)->enemy)->cu_type, qstr::zombie))
 	{
-		// cu_sham_smash1(); // just fuck up a zombie and get on with life
+		// just fuck up a zombie and get on with life
 		game::playFrame (game::Fn (fnum::cu_sham_smash1));
-		// return;
 		return;
 	}
-	// cu_chance = random();
 	float cu_chance = qbi::random ();
-	// if (cu_chance < floor(self.lip) / 6.66) // step up by 15% every other melee
+	// step up by 15% every other melee
 	if (cu_chance < (qbi::floor (E (G->self)->lip) / 6.65999985f))
 	{
-		// cu_sham_magic1();
 		game::playFrame (game::Fn (fnum::cu_sham_magic1));
-		// return;
 		return;
 	}
-	// if (self.health > 575)
 	if (E (G->self)->health > 575.0f)
 	{
-		// if (cu_chance > 0.2)
 		if (cu_chance > 0.200000003f)
 		{
-			// cu_sham_smash1 ();
 			game::playFrame (game::Fn (fnum::cu_sham_smash1));
-			// else if (cu_chance > 0.1)
 		}
 		else if (cu_chance > 0.100000001f)
 		{
-			// cu_sham_swingr1 ();
 			game::playFrame (game::Fn (fnum::cu_sham_swingr1));
-			// else
-			// cu_sham_swingl1 ();
 		}
 		else
 		{
 			game::playFrame (game::Fn (fnum::cu_sham_swingl1));
-			// else
-			// if (cu_chance > 0.6)
 		}
 	}
 	else if (cu_chance > 0.600000024f)
 	{
-		// cu_sham_smash1 ();
 		game::playFrame (game::Fn (fnum::cu_sham_smash1));
-		// else if (cu_chance > 0.3)
 	}
 	else if (cu_chance > 0.300000012f)
 	{
-		// cu_sham_swingr1 ();
 		game::playFrame (game::Fn (fnum::cu_sham_swingr1));
-		// else
-		// cu_sham_swingl1 ();
 	}
 	else
 	{
 		game::playFrame (game::Fn (fnum::cu_sham_swingl1));
-		// self.lip += 0.5;
 	}
 	game::self ().set (&qfields::lip, E (G->self)->lip + 0.5f);
-	// }
 }
 
 // copper/cu_m_shambler.qc:233
@@ -411,48 +339,31 @@ void cu_CastLightning ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_CastLightning);
 	glm::vec3 cu_dir;
-	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
-	// cu_org = self.origin + '0 0 40';
 	glm::vec3 cu_org = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 40.0f);
-	// makevectors(self.angles);
 	bi::makevectors (E (G->self)->angles);
-	// if (cu_has_invis(self.enemy) && (time > self.cu_dmgtime + 1))
 	if (qc::cu_has_invis (Ent (QI (E (G->self)->enemy.bits ()))) && (G->time > (E (G->self)->cu_dmgtime + 1.0f)))
 	{
-		// cu_dir = v_forward;
 		cu_dir = G->v_forward;
-		// else
-		// cu_ai_face();
 	}
 	else
 	{
 		qc::cu_ai_face (game::self ());
-		// cu_dir = cu_enemy_vispos() + '0 0 16' - cu_org;
 		glm::vec3 v0 = qc::cu_enemy_vispos (game::self ()) + glm::vec3 (0.0f, 0.0f, 16.0f);
 		cu_dir = v0 - cu_org;
-		// cu_dir = normalize (cu_dir);
 		cu_dir = qbi::normalize (cu_dir);
-		// if (cu_angledif(self.ideal_yaw, self.angles_y) > 80) // no ass lightning
+		// no ass lightning
 		if (qc::cu_angledif (E (G->self)->ideal_yaw, E (G->self)->angles.y) > 80.0f)
 		{
-			// cu_dir_x = v_forward_x;
 			cu_dir.x = G->v_forward.x;
-			// cu_dir_y = v_forward_y;
 			cu_dir.y = G->v_forward.y;
-			// cu_dir = normalize(cu_dir);
 			cu_dir = qbi::normalize (cu_dir);
 		}
-		// cu_traceline2(cu_org, self.origin + cu_dir * cu_SHAM_LIGHTNING_RANGE, self, cu_TRACE_NOMONSTERS);
 	}
 	qc::cu_traceline2 (cu_org, E (G->self)->origin + (cu_dir * qk::cu_SHAM_LIGHTNING_RANGE), G->self, qk::cu_TRACE_NOMONSTERS);
-	// cu_ClearMultiDamage();
 	qc::cu_ClearMultiDamage ();
-	// cu_LightningBeam (cu_org, trace_endpos, self, 10);
 	qc::cu_LightningBeam (game::self (), cu_org, G->trace_endpos, G->self, 10.0f);
-	// cu_ApplyMultiDamage();
 	qc::cu_ApplyMultiDamage (0.0f);
-	// }
 }
 
 // copper/cu_m_shambler.qc:267
@@ -460,21 +371,13 @@ void cu_sham_spawn_effect (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sham_spawn_effect);
-	// self.cu_buddy = spawn();
 	self.set (&qfields::cu_buddy, bi::spawn ());
-	// cu_o = self.cu_buddy;
 	int cu_o = self->cu_buddy.ofs ();
-	// setmodel (cu_o, "progs/s_light.mdl");
 	bi::setmodel (Ent (cu_o), qstr::progs_s_light_mdl);
-	// setorigin (cu_o, self.origin);
 	bi::setorigin (Ent (cu_o), self->origin);
-	// cu_o.angles = self.angles;
 	Ent (cu_o).set (&qfields::angles, self->angles);
-	// cu_o.nextthink = time + 0.7;
 	Ent (cu_o).set (&qfields::nextthink, G->time + 0.699999988f);
-	// cu_o.think = cu_SUB_Remove;
 	Ent (cu_o).set (&qfields::think, game::Fn (fnum::cu_SUB_Remove));
-	// }
 }
 
 // copper/cu_m_shambler.qc:279
@@ -483,11 +386,8 @@ static void cu_sham_magic1_act (Ent self)
 	QCPP_VM ();
 	// void() cu_sham_magic1     =[      $magic1,       cu_sham_magic2    ] {cu_ai_face();
 	qc::cu_ai_face (self);
-	// sound (self, cu_CHAN_WEAPON, "shambler/sattck1.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::shambler_sattck1_wav, 1.0f, qk::ATTN_NORM);
-	// self.lip = 0;
 	self.set (&qfields::lip, 0.0f);
-	// }
 }
 
 // copper/cu_m_shambler.qc:284
@@ -495,19 +395,13 @@ static void cu_sham_magic2nm_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_sham_magic2nm     =[      $magic2,       cu_sham_magic3    ]
-	// if (cu_range(self.enemy) == cu_RANGE_MELEE)
 	if (qc::cu_range (game::self (), Ent (QI (E (G->self)->enemy.bits ()))) == qk::RANGE_MELEE)
 	{
-		// cu_sham_melee();
 		qc::cu_sham_melee ();
-		// return;
 		return;
 	}
-	// sound (self, cu_CHAN_WEAPON, "shambler/sattck1.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::shambler_sattck1_wav, 1.0f, qk::ATTN_NORM);
-	// cu_ai_face();
 	qc::cu_ai_face (game::self ());
-	// }
 }
 
 // copper/cu_m_shambler.qc:294
@@ -516,15 +410,10 @@ static void cu_sham_magic3_act (Ent self)
 	QCPP_VM ();
 	// void() cu_sham_magic3     =[      $magic3,       cu_sham_magic4    ] {cu_ai_face();
 	qc::cu_ai_face (self);
-	// self.nextthink = self.nextthink + 0.2;
 	self.set (&qfields::nextthink, self->nextthink + 0.200000003f);
-	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// cu_ai_face();
 	qc::cu_ai_face (self);
-	// cu_sham_spawn_effect();
 	qc::cu_sham_spawn_effect (self);
-	// }
 }
 
 // copper/cu_m_shambler.qc:300
@@ -532,11 +421,8 @@ static void cu_sham_magic4_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_sham_magic4     =[      $magic4,       cu_sham_magic5    ]
-	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// self.cu_buddy.frame = 1;
 	self->cu_buddy.set (&qfields::frame, 1.0f);
-	// }
 }
 
 // copper/cu_m_shambler.qc:305
@@ -544,11 +430,8 @@ static void cu_sham_magic5_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_sham_magic5     =[      $magic5,       cu_sham_magic6    ]
-	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// self.cu_buddy.frame = 2;
 	self->cu_buddy.set (&qfields::frame, 2.0f);
-	// }
 }
 
 // copper/cu_m_shambler.qc:310
@@ -556,13 +439,9 @@ static void cu_sham_magic6_act (Ent)
 {
 	QCPP_VM ();
 	// void() cu_sham_magic6     =[      $magic6,       cu_sham_magic9    ]
-	// remove (self.cu_buddy);
 	bi::remove (Ent (QI (E (G->self)->cu_buddy.bits ())));
-	// sound (self, cu_CHAN_WEAPON, "shambler/sboom.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::shambler_sboom_wav, 1.0f, qk::ATTN_NORM);
-	// cu_CastLightning();
 	qc::cu_CastLightning ();
-	// }
 }
 
 // copper/cu_m_shambler.qc:317
@@ -571,17 +450,13 @@ static void cu_sham_magic10_act (Ent)
 	QCPP_VM ();
 	// void() cu_sham_magic10    =[      $magic10,      cu_sham_magic11n   ]{ cu_CastLightning();
 	qc::cu_CastLightning ();
-	// if (vlen(self.origin - cu_enemy_vispos()) < cu_SHAM_LIGHTNING_RANGE)
 	glm::vec3 v0 = E (G->self)->origin;
 	float t90 = qbi::vlen (v0 - qc::cu_enemy_vispos (game::self ()));
 	if (t90 < qk::cu_SHAM_LIGHTNING_RANGE)
 	{
-		// cu_ai_check_refire(cu_sham_magic2nm);
 		qc::cu_ai_check_refire (game::self (), game::Fn (fnum::cu_sham_magic2nm));
 	}
-	// cu_ai_attack_finished (1 + 2*random());
 	qc::cu_ai_attack_finished (game::self (), 1.0f + (2.0f * qbi::random ()));
-	// }
 }
 
 // copper/cu_m_shambler.qc:328
@@ -600,28 +475,22 @@ void cu_sham_pain (Ent self, Ent, float cu_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sham_pain);
-	// if (self.health <= 0) return;
 	if (self->health <= 0.0f)
 	{
 		return;
 	}
-	// if (self.cu_pain_finished > time) return;
 	if (self->cu_pain_finished > G->time)
 	{
 		return;
 	}
-	// if (random()*400 > cu_damage) return;  // didn't flinch
+	// didn't flinch
 	if ((qbi::random () * 400.0f) > cu_damage)
 	{
 		return;
 	}
-	// sound (self, cu_CHAN_VOICE, "shambler/shurt2.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_shurt2_wav, 1.0f, qk::ATTN_NORM);
-	// cu_PainFinished(2);
 	qc::cu_PainFinished (self, 2.0f);
-	// cu_sham_pain1 ();
 	game::playFrame (game::Fn (fnum::cu_sham_pain1));
-	// }
 }
 
 // copper/cu_m_shambler.qc:362
@@ -631,7 +500,6 @@ float cu_ShamCheckAttack ()
 	const FnFrame frame (fnum::cu_ShamCheckAttack);
 	float t0;
 	glm::vec3 v0;
-	// if (cu_enemy_range == cu_RANGE_MELEE && cu_CheckClearAttack() && cu_z_overlap(self.enemy))
 	t0 = G->cu_enemy_range == qk::RANGE_MELEE && qc::cu_CheckClearAttack (game::self ());
 	if (QI (t0))
 	{
@@ -639,68 +507,49 @@ float cu_ShamCheckAttack ()
 	}
 	if (t0 && F (OFS_RETURN))
 	{
-		// if (cu_vdist(self.origin, self.enemy.origin) > 95)
 		t0 = qc::cu_vdist (E (G->self)->origin, E (E (G->self)->enemy)->origin) > 95.0f;
 		if (QI (t0))
 		{
-			// if (cu_ai_charge(1))
 			t0 = qc::cu_ai_charge (1.0f) != 0.0f;
 			if (!QI (t0))
 				goto s817796;
-			// self.cu_attack_state = cu_AS_MELEE;
 			game::self ().set (&qfields::cu_attack_state, qk::AS_MELEE);
-			// return cu_TRUE;
 			return 1.0f;
 		}
-		// self.cu_attack_state = cu_AS_MELEE;
 		game::self ().set (&qfields::cu_attack_state, qk::AS_MELEE);
-		// return cu_TRUE;
 		return 1.0f;
 	}
-	// if (time < self.cu_attack_finished)
 s817796:
 	if (G->time < E (G->self)->cu_attack_finished)
 	{
-		// return cu_FALSE;
 		return 0.0f;
 	}
-	// if (!cu_enemy_vis)
 	if (!QI (G->cu_enemy_vis))
 	{
-		// return cu_FALSE;
 		return 0.0f;
 	}
-	// if (cu_has_invis(self.enemy))
 	t0 = qc::cu_has_invis (Ent (QI (E (G->self)->enemy.bits ()))) != 0.0f;
 	if (QI (t0))
 	{
-		// if (random() < 0.1)
 		t0 = qbi::random () < 0.100000001f;
 		if (QI (t0))
 		{
-			// self.cu_attack_state = cu_AS_MELEE;
 			game::self ().set (&qfields::cu_attack_state, qk::AS_MELEE);
-			// return cu_TRUE;
 			return 1.0f;
 		}
-		// if (!cu_CheckClearAttack()) return cu_FALSE;
 	}
 	t0 = qc::cu_CheckClearAttack (game::self ());
 	if (!QI (t0))
 	{
 		return 0.0f;
 	}
-	// if (vlen(self.origin - cu_enemy_vispos()) > cu_SHAM_LIGHTNING_RANGE)
 	v0 = E (G->self)->origin;
 	F (OFS_RETURN) = qbi::vlen (v0 - qc::cu_enemy_vispos (game::self ()));
 	if (F (OFS_RETURN) > qk::cu_SHAM_LIGHTNING_RANGE)
 	{
-		// return cu_FALSE;
 		return 0.0f;
 	}
-	// self.cu_attack_state = cu_AS_MISSILE;
 	game::self ().set (&qfields::cu_attack_state, qk::AS_MISSILE);
-	// return cu_TRUE;
 	return 1.0f;
 }
 
@@ -709,19 +558,13 @@ void cu_sham_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sham_die);
-	// if (self.health < -60)
 	if (self->health < -60.0f)
 	{
-		// cu_Gib ("progs/h_shams.mdl", self.health);
 		qc::cu_Gib (self, qstr::progs_h_shams_mdl, self->health);
-		// return;
 		return;
 	}
-	// sound (self, cu_CHAN_VOICE, "shambler/sdeath.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::shambler_sdeath_wav, 1.0f, qk::ATTN_NORM);
-	// cu_sham_death1 ();
 	game::playFrame (game::Fn (fnum::cu_sham_death1));
-	// }
 }
 
 // copper/cu_m_shambler.qc:444
@@ -729,41 +572,24 @@ void cu_monster_shambler_spawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_shambler_spawn);
-	// self.classname = "monster_shambler";
 	game::self ().set (&qfields::classname, qstr::monster_shambler);
-	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// setmodel (self, "progs/shambler.mdl");
 	bi::setmodel (G->self, qstr::progs_shambler_mdl);
-	// setsize (self, cu_VEC_HULL2_MIN, cu_VEC_HULL2_MAX);
 	bi::setsize (G->self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
-	// self.cu_th_stand = cu_sham_stand1;
 	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_sham_stand1));
-	// self.cu_th_walk = cu_sham_walk1;
 	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_sham_walk1));
-	// self.cu_th_run = cu_sham_run1;
 	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_sham_run1));
-	// self.cu_th_die = cu_sham_die;
 	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_sham_die));
-	// self.cu_th_melee = cu_sham_melee;
 	game::self ().set (&qfields::cu_th_melee, game::Fn (fnum::cu_sham_melee));
-	// self.cu_th_missile = cu_sham_magic1;
 	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_sham_magic1));
-	// self.cu_th_pain = cu_sham_pain;
 	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_sham_pain));
-	// self.cu_th_checkattack = cu_ShamCheckAttack;
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_ShamCheckAttack));
-	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
-		// self.deathtype = "was smashed by a Shambler";
 		game::self ().set (&qfields::deathtype, qstr::was_smashed_by_a_shambler);
 	}
-	// cu_nmspeed(0.08);
 	qc::cu_nmspeed (game::self (), 0.0799999982f);
-	// cu_walkmonster_start();
 	qc::cu_walkmonster_start ();
-	// }
 }
 
 // copper/cu_m_shambler.qc:470
@@ -771,7 +597,6 @@ void cu_monster_shambler_spawner ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_shambler_spawner);
-	// void() cu_monster_shambler_spawner = {cu_mon_spawner_use(cu_monster_shambler_spawn);}
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_shambler_spawn));
 }
 
@@ -796,64 +621,40 @@ void cu_monster_shambler ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_shambler);
-	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
 	}
-	// if (cu_nomonster()) return;
 	if (qc::cu_nomonster (game::self ()) != 0.0f)
 	{
 		return;
 	}
-	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// precache_model ("progs/shambler.mdl");
 	bi::precache_model (qstr::progs_shambler_mdl);
-	// precache_model ("progs/s_light.mdl");
 	bi::precache_model (qstr::progs_s_light_mdl);
-	// precache_model ("progs/h_shams.mdl");
 	bi::precache_model (qstr::progs_h_shams_mdl);
-	// precache_model ("progs/bolt.mdl");
 	bi::precache_model (qstr::progs_bolt_mdl);
-	// precache_sound ("shambler/sattck1.wav");
 	bi::precache_sound (qstr::shambler_sattck1_wav);
-	// precache_sound ("shambler/sboom.wav");
 	bi::precache_sound (qstr::shambler_sboom_wav);
-	// precache_sound ("shambler/sdeath.wav");
 	bi::precache_sound (qstr::shambler_sdeath_wav);
-	// precache_sound ("shambler/shurt2.wav");
 	bi::precache_sound (qstr::shambler_shurt2_wav);
-	// precache_sound ("shambler/sidle.wav");
 	bi::precache_sound (qstr::shambler_sidle_wav);
-	// precache_sound ("shambler/ssight.wav");
 	bi::precache_sound (qstr::shambler_ssight_wav);
-	// precache_sound ("shambler/melee1.wav");
 	bi::precache_sound (qstr::shambler_melee1_wav);
-	// precache_sound ("shambler/melee2.wav");
 	bi::precache_sound (qstr::shambler_melee2_wav);
-	// precache_sound ("shambler/smack.wav");
 	bi::precache_sound (qstr::shambler_smack_wav);
-	// self.health = 600;
 	game::self ().set (&qfields::health, 600.0f);
-	// setsize (self, cu_VEC_HULL2_MIN, cu_VEC_HULL2_MAX);
 	bi::setsize (G->self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
-	// if ( cu_monster_spawnsetup( cu_monster_shambler_spawner ) ) return;
 	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_shambler_spawner)) != 0.0f)
 	{
 		return;
 	}
-	// cu_addmonster(1);
 	qc::cu_addmonster (game::self (), 1.0f);
-	// cu_monster_shambler_spawn();
 	qc::cu_monster_shambler_spawn ();
-	// }
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

@@ -72,15 +72,10 @@ void cu_powerup_envirosuit (Ent cu_h, float cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_envirosuit);
-	// sprint (cu_h, "It's stuffy in this thing ...\n");
 	qc::sprint (cu_h, qstr::it_s_stuffy_in_this_thing);
-	// cu_h.items |= cu_IT_SUIT;
 	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)qk::IT_SUIT));
-	// cu_h.cu_rad_time = 1;
 	cu_h.set (&qfields::cu_rad_time, 1.0f);
-	// cu_h.cu_radsuit_finished = time + cu_t;
 	cu_h.set (&qfields::cu_radsuit_finished, G->time + cu_t);
-	// }
 }
 
 // copper/cu_item_powerups.qc:32
@@ -88,15 +83,10 @@ void cu_powerup_invulnerability (Ent cu_h, float cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_invulnerability);
-	// sprint (cu_h, "An unholy ward surrounds you ...\n");
 	qc::sprint (cu_h, qstr::an_unholy_ward_surrounds_you_nl);
-	// cu_h.items |= cu_IT_INVULNERABILITY;
 	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)qk::IT_INVULNERABILITY));
-	// cu_h.cu_invincible_time = 1;
 	cu_h.set (&qfields::cu_invincible_time, 1.0f);
-	// cu_h.cu_invincible_finished = time + cu_t;
 	cu_h.set (&qfields::cu_invincible_finished, G->time + cu_t);
-	// }
 }
 
 // copper/cu_item_powerups.qc:45
@@ -104,17 +94,11 @@ void cu_powerup_invisibility (Ent cu_h, float cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_invisibility);
-	// sprint (cu_h, "Others' eyes deceive them, but yours give you away ...\n");
 	qc::sprint (cu_h, qstr::others_eyes_deceive_them_but_yours);
-	// cu_h.items |= cu_IT_INVISIBILITY;
 	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)qk::IT_INVISIBILITY));
-	// cu_h.cu_invisible_time = 1;
 	cu_h.set (&qfields::cu_invisible_time, 1.0f);
-	// cu_h.cu_invisible_finished = time + cu_t;
 	cu_h.set (&qfields::cu_invisible_finished, G->time + cu_t);
-	// cu_h.cu_invisible_sound = time + 1.5;
 	cu_h.set (&qfields::cu_invisible_sound, G->time + 1.5f);
-	// }
 }
 
 // copper/cu_item_powerups.qc:60
@@ -122,15 +106,10 @@ void cu_powerup_super_damage (Ent cu_h, float cu_t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_super_damage);
-	// sprint (cu_h, "You begin to channel unstoppable power ...\n");
 	qc::sprint (cu_h, qstr::you_begin_to_channel_unstoppable_power);
-	// cu_h.items |= cu_IT_QUAD;
 	cu_h.set (&qfields::items, (float)((int)E (cu_h)->items | (int)qk::IT_QUAD));
-	// cu_h.cu_super_damage_finished = time + cu_t;
 	cu_h.set (&qfields::cu_super_damage_finished, G->time + cu_t);
-	// cu_h.cu_super_time = 1;
 	cu_h.set (&qfields::cu_super_time, 1.0f);
-	// }
 }
 
 // copper/cu_item_powerups.qc:73
@@ -139,44 +118,30 @@ void cu_powerup_touch ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_powerup_touch);
 	const Ent self = game::self ();
-	// if ( !cu_CheckValidTouch() ) return;
 	if (!QI (qc::cu_CheckValidTouch ()))
 	{
 		return;
 	}
-	// sound (other, cu_CHAN_POWERUP, self.noise, 1, cu_ATTN_NORM);
 	qc::sound (G->other, qk::cu_CHAN_POWERUP, self->noise, 1.0f, qk::ATTN_NORM);
-	// stuffcmd (other, "bf\n");
 	qc::stuffcmd (G->other, qstr::bf_nl);
-	// other.items = other.items | self.items;
 	G->other.set (&qfields::items, (float)((int)E (G->other)->items | (int)self->items));
-	// if (self.classname == "item_artifact_envirosuit")
 	if (QCPP_SEQ (self->classname, qstr::item_artifact_envirosuit))
 	{
-		// cu_powerup_envirosuit(other, 30);
 		qc::cu_powerup_envirosuit (G->other, 30.0f);
 	}
-	// if (self.classname == "item_artifact_invulnerability")
 	if (QCPP_SEQ (self->classname, qstr::item_artifact_invulnerability))
 	{
-		// cu_powerup_invulnerability(other, 30);
 		qc::cu_powerup_invulnerability (G->other, 30.0f);
 	}
-	// if (self.classname == "item_artifact_invisibility")
 	if (QCPP_SEQ (self->classname, qstr::item_artifact_invisibility))
 	{
-		// cu_powerup_invisibility(other, 30);
 		qc::cu_powerup_invisibility (G->other, 30.0f);
 	}
-	// if (self.classname == "item_artifact_super_damage")
 	if (QCPP_SEQ (self->classname, qstr::item_artifact_super_damage))
 	{
-		// cu_powerup_super_damage(other, 30);
 		qc::cu_powerup_super_damage (G->other, 30.0f);
 	}
-	// cu_ItemTouched();
 	qc::cu_ItemTouched ();
-	// }
 }
 
 // copper/cu_item_powerups.qc:104
@@ -184,15 +149,10 @@ void cu_precache_invulnerability (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_invulnerability);
-	// cu_precache_model_safe ("progs/invul.mdl");
 	qc::cu_precache_model_safe (self, qstr::progs_invul_mdl);
-	// cu_precache_sound_safe ("items/protect.wav");
 	qc::cu_precache_sound_safe (qstr::items_protect_wav);
-	// cu_precache_sound_safe ("items/protect2.wav");
 	qc::cu_precache_sound_safe (qstr::items_protect2_wav);
-	// cu_precache_sound_safe ("items/protect3.wav");
 	qc::cu_precache_sound_safe (qstr::items_protect3_wav);
-	// }
 }
 
 /*cu:QUAKED item_artifact_invulnerability (0 .5 .5) (-16 -16 -24) (16 16 32) ? ? SUSPENDED
@@ -209,34 +169,22 @@ void cu_item_artifact_invulnerability (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_artifact_invulnerability);
-	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
-	// self.touch = cu_powerup_touch;
 	self.set (&qfields::touch, game::Fn (fnum::cu_powerup_touch));
-	// cu_precache_invulnerability();
 	qc::cu_precache_invulnerability (self);
-	// self.noise = "items/protect.wav";
 	self.set (&qfields::noise, qstr::items_protect_wav);
-	// setmodel (self, "progs/invul.mdl");
 	bi::setmodel (self, qstr::progs_invul_mdl);
-	// self.netname = "Pentagram of Protection";
 	self.set (&qfields::netname, qstr::pentagram_of_protection);
-	// self.items = cu_IT_INVULNERABILITY;
 	self.set (&qfields::items, qk::IT_INVULNERABILITY);
-	// setsize (self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
-	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// self.wait = 300;
 		self.set (&qfields::wait, 300.0f);
 	}
-	// cu_StartItem ();
 	qc::cu_StartItem (self);
-	// }
 }
 
 // copper/cu_item_powerups.qc:148
@@ -244,13 +192,9 @@ void cu_precache_envirosuit (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_envirosuit);
-	// cu_precache_model_safe ("progs/suit.mdl");
 	qc::cu_precache_model_safe (self, qstr::progs_suit_mdl);
-	// cu_precache_sound_safe ("items/suit.wav");
 	qc::cu_precache_sound_safe (qstr::items_suit_wav);
-	// cu_precache_sound_safe ("items/suit2.wav");
 	qc::cu_precache_sound_safe (qstr::items_suit2_wav);
-	// }
 }
 
 /*cu:QUAKED item_artifact_envirosuit (0 .5 .5) (-16 -16 -8) (16 16 48) ? ? SUSPENDED
@@ -267,34 +211,22 @@ void cu_item_artifact_envirosuit (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_artifact_envirosuit);
-	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
-	// self.touch = cu_powerup_touch;
 	self.set (&qfields::touch, game::Fn (fnum::cu_powerup_touch));
-	// cu_precache_envirosuit();
 	qc::cu_precache_envirosuit (self);
-	// self.noise = "items/suit.wav";
 	self.set (&qfields::noise, qstr::items_suit_wav);
-	// setmodel (self, "progs/suit.mdl");
 	bi::setmodel (self, qstr::progs_suit_mdl);
-	// self.netname = "Biosuit";
 	self.set (&qfields::netname, qstr::biosuit);
-	// self.items = cu_IT_SUIT;
 	self.set (&qfields::items, qk::IT_SUIT);
-	// setsize (self, '-16 -16 -8', '16 16 48');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -8.0f), glm::vec3 (16.0f, 16.0f, 48.0f));
-	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// self.wait = 60;
 		self.set (&qfields::wait, 60.0f);
 	}
-	// cu_StartItem ();
 	qc::cu_StartItem (self);
-	// }
 }
 
 // copper/cu_item_powerups.qc:191
@@ -302,15 +234,10 @@ void cu_precache_invisibility (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_invisibility);
-	// cu_precache_model_safe ("progs/invis.mdl");
 	qc::cu_precache_model_safe (self, qstr::progs_invis_mdl);
-	// cu_precache_sound_safe ("items/inv1.wav");
 	qc::cu_precache_sound_safe (qstr::items_inv1_wav);
-	// cu_precache_sound_safe ("items/inv2.wav");
 	qc::cu_precache_sound_safe (qstr::items_inv2_wav);
-	// cu_precache_sound_safe ("items/inv3.wav");
 	qc::cu_precache_sound_safe (qstr::items_inv3_wav);
-	// }
 }
 
 /*cu:QUAKED item_artifact_invisibility (0 .5 .5) (-16 -16 -24) (16 16 32) ? ? SUSPENDED
@@ -328,34 +255,22 @@ void cu_item_artifact_invisibility (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_artifact_invisibility);
-	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
-	// self.touch = cu_powerup_touch;
 	self.set (&qfields::touch, game::Fn (fnum::cu_powerup_touch));
-	// cu_precache_invisibility();
 	qc::cu_precache_invisibility (self);
-	// self.noise = "items/inv1.wav";
 	self.set (&qfields::noise, qstr::items_inv1_wav);
-	// setmodel (self, "progs/invis.mdl");
 	bi::setmodel (self, qstr::progs_invis_mdl);
-	// self.netname = "Ring of Shadows";
 	self.set (&qfields::netname, qstr::ring_of_shadows);
-	// self.items = cu_IT_INVISIBILITY;
 	self.set (&qfields::items, qk::IT_INVISIBILITY);
-	// setsize (self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
-	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// self.wait = 300;
 		self.set (&qfields::wait, 300.0f);
 	}
-	// cu_StartItem ();
 	qc::cu_StartItem (self);
-	// }
 }
 
 // copper/cu_item_powerups.qc:237
@@ -363,15 +278,10 @@ void cu_precache_super_damage (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_super_damage);
-	// cu_precache_model_safe ("progs/quaddama.mdl");
 	qc::cu_precache_model_safe (self, qstr::progs_quaddama_mdl);
-	// cu_precache_sound_safe ("items/damage.wav");
 	qc::cu_precache_sound_safe (qstr::items_damage_wav);
-	// cu_precache_sound_safe ("items/damage2.wav");
 	qc::cu_precache_sound_safe (qstr::items_damage2_wav);
-	// cu_precache_sound_safe ("items/damage3.wav");
 	qc::cu_precache_sound_safe (qstr::items_damage3_wav);
-	// }
 }
 
 /*cu:QUAKED item_artifact_super_damage (0 .5 .5) (-16 -16 -24) (16 16 32) ? ? SUSPENDED
@@ -388,34 +298,22 @@ void cu_item_artifact_super_damage (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_item_artifact_super_damage);
-	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (self)))
 	{
 		return;
 	}
-	// self.touch = cu_powerup_touch;
 	self.set (&qfields::touch, game::Fn (fnum::cu_powerup_touch));
-	// cu_precache_super_damage();
 	qc::cu_precache_super_damage (self);
-	// setmodel (self, "progs/quaddama.mdl");
 	bi::setmodel (self, qstr::progs_quaddama_mdl);
-	// self.netname = "Quad Damage";
 	self.set (&qfields::netname, qstr::quad_damage);
-	// self.noise = "items/damage.wav";
 	self.set (&qfields::noise, qstr::items_damage_wav);
-	// self.items = cu_IT_QUAD;
 	self.set (&qfields::items, qk::IT_QUAD);
-	// setsize (self, '-16 -16 -24', '16 16 32');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 32.0f));
-	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// self.wait = 60;
 		self.set (&qfields::wait, 60.0f);
 	}
-	// cu_StartItem ();
 	qc::cu_StartItem (self);
-	// }
 }
 } // namespace qc
 

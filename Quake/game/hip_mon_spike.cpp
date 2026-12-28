@@ -62,41 +62,24 @@ void monster_spikemine (Ent self)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model("progs/demon.mdl");
 	bi::precache_model (qstr::progs_demon_mdl);
-	// precache_model("progs/h_demon.mdl");
 	bi::precache_model (qstr::progs_h_demon_mdl);
-	// precache_sound("demon/ddeath.wav");
 	bi::precache_sound (qstr::demon_ddeath_wav);
-	// precache_sound("demon/dhit2.wav");
 	bi::precache_sound (qstr::demon_dhit2_wav);
-	// precache_sound("demon/djump.wav");
 	bi::precache_sound (qstr::demon_djump_wav);
-	// precache_sound("demon/dpain1.wav");
 	bi::precache_sound (qstr::demon_dpain1_wav);
-	// precache_sound("demon/idle1.wav");
 	bi::precache_sound (qstr::demon_idle1_wav);
-	// precache_sound("demon/sight2.wav");
 	bi::precache_sound (qstr::demon_sight2_wav);
-	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/demon.mdl");
 	bi::setmodel (self, qstr::progs_demon_mdl);
-	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	bi::setsize (self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
-	// };
 }
 } // namespace qc
 

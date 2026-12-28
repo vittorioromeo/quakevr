@@ -31,23 +31,17 @@ float point_visible (Ent self, glm::vec3 spot1, glm::vec3 spot2)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::point_visible);
-	// VR_Stealth_Line(spot1, spot2, TRUE, self); // QVR: and grates, fences, glass under the stealth rules (vr_stealth.qc)
+	// QVR: and grates, fences, glass under the stealth rules (vr_stealth.qc)
 	qc::VR_Stealth_Line (spot1, spot2, 1.0f, self);
-	// if(trace_inopen && trace_inwater)
 	if (G->trace_inopen && G->trace_inwater)
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
-		// visible_distance = vlen(spot2 - spot1);
 		G->visible_distance = qbi::vlen (spot2 - spot1);
-		// return TRUE;
 		return 1.0f;
 	}
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -56,63 +50,40 @@ float bbox_visible (Ent self, Ent client, glm::vec3 spot2)
 {
 	const FnFrame frame (fnum::bbox_visible);
 	glm::vec3 bboxspot;
-	// float bbox_scale = 1.25;
 	float bbox_scale = 1.25f;
-	// spot1 = client.origin + client.view_ofs;
 	glm::vec3 spot1 = E (client)->origin + E (client)->view_ofs;
-	// bboxspot_x = spot1_x + client.maxs_x * bbox_scale;
 	bboxspot.x = spot1.x + (E (client)->maxs.x * bbox_scale);
-	// bboxspot_y = spot1_y + client.maxs_y * bbox_scale;
 	bboxspot.y = spot1.y + (E (client)->maxs.y * bbox_scale);
-	// bboxspot_z = spot1_z;
 	bboxspot.z = spot1.z;
-	// res = point_visible(bboxspot, spot2);
 	float res = qc::point_visible (self, bboxspot, spot2);
-	// if(res) return res;
 	if (res != 0.0f)
 	{
 		return res;
 	}
-	// bboxspot_x = spot1_x + client.mins_x * bbox_scale;
 	bboxspot.x = spot1.x + (E (client)->mins.x * bbox_scale);
-	// bboxspot_y = spot1_y + client.maxs_y * bbox_scale;
 	bboxspot.y = spot1.y + (E (client)->maxs.y * bbox_scale);
-	// bboxspot_z = spot1_z;
 	bboxspot.z = spot1.z;
-	// res = point_visible(bboxspot, spot2);
 	res = qc::point_visible (self, bboxspot, spot2);
-	// if(res) return res;
 	if (res != 0.0f)
 	{
 		return res;
 	}
-	// bboxspot_x = spot1_x + client.maxs_x * bbox_scale;
 	bboxspot.x = spot1.x + (E (client)->maxs.x * bbox_scale);
-	// bboxspot_y = spot1_y + client.mins_y * bbox_scale;
 	bboxspot.y = spot1.y + (E (client)->mins.y * bbox_scale);
-	// bboxspot_z = spot1_z;
 	bboxspot.z = spot1.z;
-	// res = point_visible(bboxspot, spot2);
 	res = qc::point_visible (self, bboxspot, spot2);
-	// if(res) return res;
 	if (res != 0.0f)
 	{
 		return res;
 	}
-	// bboxspot_x = spot1_x + client.mins_x * bbox_scale;
 	bboxspot.x = spot1.x + (E (client)->mins.x * bbox_scale);
-	// bboxspot_y = spot1_y + client.mins_y * bbox_scale;
 	bboxspot.y = spot1.y + (E (client)->mins.y * bbox_scale);
-	// bboxspot_z = spot1_z;
 	bboxspot.z = spot1.z;
-	// res = point_visible(bboxspot, spot2);
 	res = qc::point_visible (self, bboxspot, spot2);
-	// if(res) return res;
 	if (res != 0.0f)
 	{
 		return res;
 	}
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -121,19 +92,13 @@ float infront_v (Ent self, glm::vec3 targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::infront_v);
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// vec = normalize(targ - self.origin);
 	glm::vec3 vec = qbi::normalize (targ - self->origin);
-	// dot = vec * v_forward;
 	float dot = qdot (vec, G->v_forward);
-	// if(dot > 0.4)
 	if (dot > 0.400000006f)
 	{
-		// return TRUE;
 		return 1.0f;
 	}
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -142,25 +107,17 @@ float canSee (Ent src, Ent targ)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::canSee);
-	// oself = self;
 	int oself = G->self.ofs ();
-	// res = FALSE;
 	float res = 0.0f;
-	// self = src;
 	G->self = src;
-	// if(infront(targ))
 	if (qc::infront (game::self (), targ) != 0.0f)
 	{
-		// if(bbox_visible(targ, src.origin + src.view_ofs))
 		if (qc::bbox_visible (game::self (), targ, E (src)->origin + E (src)->view_ofs) != 0.0f)
 		{
-			// res = TRUE;
 			res = 1.0f;
 		}
-		// self = oself;
 	}
 	G->self = Ent (oself);
-	// return res;
 	return res;
 }
 } // namespace qc

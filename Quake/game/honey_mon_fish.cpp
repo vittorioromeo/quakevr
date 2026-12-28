@@ -43,73 +43,42 @@ void fish_start ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::fish_start);
 	int n;
-	// if(self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE && self.cnt != 0)
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE) && (E (G->self)->cnt != 0.0f))
 	{
-		// self.cnt = self.cnt - 1;
 		game::self ().set (&qfields::cnt, E (G->self)->cnt - 1.0f);
-		// n = spawn();
 		n = bi::spawn ().ofs ();
-		// setorigin(n, self.origin);
 		bi::setorigin (Ent (n), E (G->self)->origin);
-		// n.angles = self.angles;
 		Ent (n).set (&qfields::angles, E (G->self)->angles);
-		// n.classname = "monster_fish";
 		Ent (n).set (&qfields::classname, qstr::monster_fish);
-		// n.spawnflags = self.spawnflags;
 		Ent (n).set (&qfields::spawnflags, E (G->self)->spawnflags);
-		// n.target = self.target;
 		Ent (n).set (&qfields::target, E (G->self)->target);
-		// n.killtarget = self.killtarget;
 		Ent (n).set (&qfields::killtarget, E (G->self)->killtarget);
-		// n.health = 25;
 		Ent (n).set (&qfields::health, 25.0f);
-		// n.th_stand = f_stand1;
 		Ent (n).set (&qfields::th_stand, game::Fn (fnum::f_stand1));
-		// n.th_walk = f_walk1;
 		Ent (n).set (&qfields::th_walk, game::Fn (fnum::f_walk1));
-		// n.th_run = f_run1;
 		Ent (n).set (&qfields::th_run, game::Fn (fnum::f_run1));
-		// n.th_die = f_death1;
 		Ent (n).set (&qfields::th_die, game::Fn (fnum::f_death1));
-		// n.th_pain = fish_pain;
 		Ent (n).set (&qfields::th_pain, game::Fn (fnum::fish_pain));
-		// n.th_melee = f_attack1;
 		Ent (n).set (&qfields::th_melee, game::Fn (fnum::f_attack1));
-		// if(self.cnt <= -1){
 		if (E (G->self)->cnt <= -1.0f)
 		{
-			// total_monsters = total_monsters + 1;
 			G->total_monsters = G->total_monsters + 1.0f;
-			// WriteByte(MSG_ALL, SVC_UPDATESTAT);
 			qc::WriteByte (to::everyone (), qk::SVC_UPDATESTAT);
-			// WriteByte(MSG_ALL, 12);
 			qc::WriteByte (to::everyone (), 12.0f);
-			// WriteLong (MSG_ALL, total_monsters);
 			qc::WriteLong (to::everyone (), G->total_monsters);
 		}
-		// }else{
-		// n = self;
 	}
 	else
 	{
 		n = G->self.ofs ();
-		// n.solid = SOLID_SLIDEBOX;
 	}
 	Ent (n).set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// n.movetype = MOVETYPE_STEP;
 	Ent (n).set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(n, "progs/fish.mdl");
 	bi::setmodel (Ent (n), qstr::progs_fish_mdl);
-	// setsize(n, '-16 -16 -24', '16 16 24');
 	bi::setsize (Ent (n), glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 24.0f));
-	// self = n;
 	G->self = Ent (n);
-	// teleport_glitter();
 	qc::teleport_glitter (game::self ());
-	// swimmonster_start();
 	qc::swimmonster_start (game::self ());
-	// };
 }
 } // namespace qc
 

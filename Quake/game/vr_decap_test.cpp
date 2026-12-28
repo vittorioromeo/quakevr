@@ -189,42 +189,30 @@ Ent VR_Decap_TestTarget (Ent self, float xLive)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_TestTarget);
 	int ternary_77504;
-	// entity best = world;
 	int best = G->world.ofs ();
-	// float bestDist = vr_gore_test_only != world ? 999999 : 400;
 	float bestDist = G->vr_gore_test_only != G->world ? 999999.0f : 400.0f;
-	// for(entity e = nextent(world); e; e = nextent(e))
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
-		// if(!(e.flags & FL_MONSTER) || e.vr_gib || e.vr_headless || (xLive ? e.health <= 0 : e.health > 0) ||
 		float t0 = (!(float)((int)E (e)->flags & (int)qk::FL_MONSTER)) || E (e)->vr_gib || E (e)->vr_headless;
 		if (!QI (t0))
 		{
 			ternary_77504 = xLive != 0.0f ? QI (E (e)->health <= 0.0f) : QI (E (e)->health > 0.0f);
 		}
-		// (vr_gore_test_only != world && e != vr_gore_test_only))
 		if (t0 || QF (ternary_77504) || ((G->vr_gore_test_only != G->world) && (e != G->vr_gore_test_only.ofs ())))
 		{
-			// continue;
-			// float d = vlen(e.origin - self.origin);
 		}
 		else
 		{
 			float d = qbi::vlen (E (e)->origin - self->origin);
-			// if(d < bestDist)
 			if (d < bestDist)
 			{
-				// best = e;
 				best = e;
-				// bestDist = d;
 				bestDist = d;
 			}
-			// }
 		}
 		e = bi::nextent (Ent (e)).ofs ();
 	}
-	// return best;
 	return Ent (best);
 }
 
@@ -234,85 +222,50 @@ void VR_Decap_TestBlow (Ent self, glm::vec3 xAt, float xThing, float xKind, floa
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_TestBlow);
 	glm::vec3 axis;
-	// entity b = VR_Blow(cVR_MainHand);
 	int b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
-	// vector toward = xAt - self.origin;
 	glm::vec3 toward = xAt - self->origin;
-	// toward_z = 0;
 	toward.z = 0.0f;
-	// toward = normalize(toward);
 	toward = qbi::normalize (toward);
-	// axis_x = -toward_y;
 	axis.x = 0.0f - toward.y;
-	// axis_y = toward_x;
 	axis.y = toward.x;
-	// axis_z = 0;
 	axis.z = 0.0f;
-	// float len = 30;
 	float len = 30.0f;
-	// b.mh_thing = xThing;
 	Ent (b).set (&qfields::mh_thing, xThing);
-	// b.mh_wid = WID_SWORD;
 	Ent (b).set (&qfields::mh_wid, WID_SWORD);
-	// if(xThing == VR_MTHING_AXE)
 	if (xThing == qk::VR_MTHING_AXE)
 	{
-		// b.mh_wid = WID_AXE;
 		Ent (b).set (&qfields::mh_wid, WID_AXE);
-		// else if(xThing == VR_MTHING_SAW)
 	}
 	else if (xThing == qk::VR_MTHING_SAW)
 	{
-		// b.mh_wid = WID_CHAINSAW;
 		Ent (b).set (&qfields::mh_wid, WID_CHAINSAW);
 	}
-	// b.mh_kind = xKind;
 	Ent (b).set (&qfields::mh_kind, xKind);
-	// b.mh_speed = xSpeed;
 	Ent (b).set (&qfields::mh_speed, xSpeed);
-	// b.mh_free = 0;
 	Ent (b).set (&qfields::mh_free, 0.0f);
-	// b.mh_grip = xAt - axis * (len * xF);
 	Ent (b).set (&qfields::mh_grip, xAt - (axis * (len * xF)));
-	// b.mh_far = b.mh_grip + axis * len;
 	Ent (b).set (&qfields::mh_far, E (b)->mh_grip + (axis * len));
-	// b.mh_near = b.mh_grip - axis * 6;
 	Ent (b).set (&qfields::mh_near, E (b)->mh_grip - (axis * 6.0f));
-	// vector eye = self.origin + self.view_ofs;
 	glm::vec3 eye = self->origin + self->view_ofs;
-	// b.mh_rgrip = VR_Blow_ToPlaySpace(b.mh_grip - eye) * (1 / VRMetersToUnits());
 	glm::vec3 v0 = qc::VR_Blow_ToPlaySpace (self, E (b)->mh_grip - eye);
 	int t6 = QI (1.0f / qc::VRMetersToUnits ());
 	Ent (b).set (&qfields::mh_rgrip, v0 * QF (t6));
-	// b.mh_rfar = VR_Blow_ToPlaySpace(b.mh_far - eye) * (1 / VRMetersToUnits());
 	v0 = qc::VR_Blow_ToPlaySpace (self, E (b)->mh_far - eye);
 	t6 = QI (1.0f / qc::VRMetersToUnits ());
 	Ent (b).set (&qfields::mh_rfar, v0 * QF (t6));
-	// b.mh_rnear = VR_Blow_ToPlaySpace(b.mh_near - eye) * (1 / VRMetersToUnits());
 	v0 = qc::VR_Blow_ToPlaySpace (self, E (b)->mh_near - eye);
 	t6 = QI (1.0f / qc::VRMetersToUnits ());
 	Ent (b).set (&qfields::mh_rnear, v0 * QF (t6));
-	// vector way = normalize(toward * (1 - xAlong) + axis * xAlong);
 	glm::vec3 way = qbi::normalize ((toward * (1.0f - xAlong)) + (axis * xAlong));
-	// vector v = VR_Blow_ToPlaySpace(way) * xSpeed;
 	glm::vec3 v = qc::VR_Blow_ToPlaySpace (self, way) * xSpeed;
-	// b.mh_vgrip = v;
 	Ent (b).set (&qfields::mh_vgrip, v);
-	// b.mh_vfar = v;
 	Ent (b).set (&qfields::mh_vfar, v);
-	// b.mh_vnear = v;
 	Ent (b).set (&qfields::mh_vnear, v);
-	// b.mh_c_pos = xAt;
 	Ent (b).set (&qfields::mh_c_pos, xAt);
-	// b.mh_c_dir = way;
 	Ent (b).set (&qfields::mh_c_dir, way);
-	// b.mh_c_ent = world;
 	Ent (b).set (&qfields::mh_c_ent, G->world);
-	// b.mh_c_f = xF;
 	Ent (b).set (&qfields::mh_c_f, xF);
-	// b.mh_bfrom = 0;
 	Ent (b).set (&qfields::mh_bfrom, 0.0f);
-	// };
 }
 
 // vr_decap_test.qc:79
@@ -320,34 +273,24 @@ float VR_Decap_TestSweep (Ent self, Ent m, glm::vec3)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_TestSweep);
-	// entity b = VR_Blow(cVR_MainHand);
 	int b = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
-	// VR_Melee_LayoutOf(b);
 	qc::VR_Melee_LayoutOf (Ent (b));
-	// vector way = b.mh_c_dir;
 	glm::vec3 way = E (b)->mh_c_dir;
-	// if(!VR_Blow_Strikable(m) || !VR_Melee_BoxTarget(m))
 	if (!qc::VR_Blow_Strikable (self, m) || !qc::VR_Melee_BoxTarget (m))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// float best = 2;
 	float best = 2.0f;
-	// for(float k = 0; k < vr_mpt_n; k++)
 	float k = 0.0f;
 	while (frame.turn () && (k < G->vr_mpt_n))
 	{
-		// vector p = b.mh_grip + (b.mh_far - b.mh_grip) * vr_mpt_f[k];
 		glm::vec3 v0 = E (b)->mh_grip;
 		glm::vec3 v1 = E (b)->mh_far - E (b)->mh_grip;
 		v1 = v1 * game::at (G->vr_mpt_f, k);
 		glm::vec3 p = v0 + v1;
-		// float t = hitmodel_target(m) ? hitmodel_segment(m, p - way * 10, p + way * 10, VR_MELEE_RADIUS, HITCLASS_MELEE) : 0;
 		float t = bi::hitmodel_target (m) != 0.0f
 		              ? bi::hitmodel_segment (m, p - (way * 10.0f), p + (way * 10.0f), qk::VR_MELEE_RADIUS, qk::HITCLASS_MELEE)
 		              : 0.0f;
-		// if(t >= 0 && t < best && VR_Melee_Strikes(vr_mpt_kind[k]))
 		float t0 = (t >= 0.0f) && (t < best);
 		if (QI (t0))
 		{
@@ -355,15 +298,11 @@ float VR_Decap_TestSweep (Ent self, Ent m, glm::vec3)
 		}
 		if (t0 && F (OFS_RETURN))
 		{
-			// best = t;
 			best = t;
-			// b.mh_c_pos = p - way * 10 + way * (20 * t);
 			Ent (b).set (&qfields::mh_c_pos, (p - (way * 10.0f)) + (way * (20.0f * t)));
 		}
-		// }
 		k = k + 1.0f;
 	}
-	// return best <= 1;
 	return best <= 1.0f;
 }
 
@@ -374,36 +313,25 @@ void VR_Decap_TestShot (float xWeapon, glm::vec3 xAt)
 	const FnFrame frame (fnum::VR_Decap_TestShot);
 	float ternary, ternary_77516;
 	glm::vec3 ternary_77513, v0;
-	// vector src = self.origin + self.view_ofs;
 	glm::vec3 src = E (G->self)->origin + E (G->self)->view_ofs;
-	// if(vr_gore_test_only != world)
 	if (G->vr_gore_test_only != G->world)
 	{
-		// src = xAt + normalize(src - xAt) * 24; // (a crowd's: from just before it, not through the others)
+		// (a crowd's: from just before it, not through the others)
 		v0 = qbi::normalize (src - xAt) * 24.0f;
 		src = xAt + v0;
 	}
-	// vector dir = normalize(xAt - src);
 	glm::vec3 dir = qbi::normalize (xAt - src);
-	// VR_Hit_Begin(QVR_HITKIND_SHOT, cVR_MainHand, '0 0 0', dir);
 	qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
-	// vr_decap_weapon = xWeapon;
 	G->vr_decap_weapon = xWeapon;
-	// if(xWeapon == QVR_DECAP_LIGHTNING)
 	if (xWeapon == qk::QVR_DECAP_LIGHTNING)
 	{
-		// self.damage_weapon = IT_LIGHTNING;
 		game::self ().set (&qfields::damage_weapon, qk::IT_LIGHTNING);
-		// LightningDamage(src, xAt + dir * 40, self, cvar_hget(cvarh_vr_dmg_lightning));
 		v0 = xAt + (dir * 40.0f);
 		qc::LightningDamage (src, v0, G->self, qbi::cvar_hget (G->cvarh_vr_dmg_lightning));
-		// else
-		// self.damage_weapon = IT_SHOTGUN;
 	}
 	else
 	{
 		game::self ().set (&qfields::damage_weapon, qk::IT_SHOTGUN);
-		// vr_pellet_damage = cvar_hget(xWeapon == QVR_DECAP_SSG ? cvarh_vr_dmg_super_shotgun : cvarh_vr_dmg_shotgun);
 		if (xWeapon == qk::QVR_DECAP_SSG)
 		{
 			ternary = G->cvarh_vr_dmg_super_shotgun;
@@ -413,16 +341,12 @@ void VR_Decap_TestShot (float xWeapon, glm::vec3 xAt)
 			ternary = G->cvarh_vr_dmg_shotgun;
 		}
 		G->vr_pellet_damage = qbi::cvar_hget (ternary);
-		// vr_tracer_hand = cVR_MainHand;
 		G->vr_tracer_hand = qk::cVR_MainHand;
-		// vr_tracer_from = src;
 		G->vr_tracer_from = src;
-		// vector spread = '0 0 0';
 		glm::vec3 spread = glm::vec3 (0.0f, 0.0f, 0.0f);
-		// if(vr_poptest_spread)
 		if (G->vr_poptest_spread != 0.0f)
 		{
-			// spread = (xWeapon == QVR_DECAP_SSG) ? '0.035 0.025 0' : '0.01 0.01 0'; // (W_FireSuperShotgun's, W_FireShotgun's)
+			// (W_FireSuperShotgun's, W_FireShotgun's)
 			if (xWeapon == qk::QVR_DECAP_SSG)
 			{
 				ternary_77513 = glm::vec3 (0.0350000001f, 0.0250000004f, 0.0f);
@@ -433,7 +357,6 @@ void VR_Decap_TestShot (float xWeapon, glm::vec3 xAt)
 			}
 			spread = ternary_77513;
 		}
-		// FireBulletsImpl(xWeapon == QVR_DECAP_SSG ? 14 : 6, dir, spread, src, 4096, FALSE);
 		if (xWeapon == qk::QVR_DECAP_SSG)
 		{
 			ternary_77516 = 14.0f;
@@ -443,14 +366,10 @@ void VR_Decap_TestShot (float xWeapon, glm::vec3 xAt)
 			ternary_77516 = 6.0f;
 		}
 		qc::FireBulletsImpl (ternary_77516, dir, spread, src, 4096.0f, 0.0f);
-		// vr_pellet_damage = 0;
 		G->vr_pellet_damage = 0.0f;
-		// vr_decap_weapon = 0;
 	}
 	G->vr_decap_weapon = 0.0f;
-	// VR_Hit_End();
 	qc::VR_Hit_End ();
-	// };
 }
 
 // vr_decap_test.qc:138
@@ -458,15 +377,11 @@ float VR_Decap_TestBlastDamage (float xWeapon)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_TestBlastDamage);
-	// float head = cvar_hget(cvarh_vr_positional_damage) ? PositionalDamageFactor(1) : 1;
 	float head = qbi::cvar_hget (G->cvarh_vr_positional_damage) != 0.0f ? qc::PositionalDamageFactor (1.0f) : 1.0f;
-	// if(xWeapon == QVR_DECAP_SSG)
 	if (xWeapon == qk::QVR_DECAP_SSG)
 	{
-		// return 14 * cvar_hget(cvarh_vr_dmg_super_shotgun) * head;
 		return (14.0f * qbi::cvar_hget (G->cvarh_vr_dmg_super_shotgun)) * head;
 	}
-	// return 6 * cvar_hget(cvarh_vr_dmg_shotgun) * head;
 	return (6.0f * qbi::cvar_hget (G->cvarh_vr_dmg_shotgun)) * head;
 }
 
@@ -475,22 +390,17 @@ float VR_Decap_TestHeads ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_TestHeads);
-	// float n = 0;
 	float n = 0.0f;
-	// for(entity e = nextent(world); e; e = nextent(e))
 	int e = bi::nextent (G->world).ofs ();
 	while (frame.turn () && e)
 	{
-		// if(e.vr_gib && e.gorging) // (a head: ThrowHead's, VR_Decap_ThrowHead's)
+		// (a head: ThrowHead's, VR_Decap_ThrowHead's)
 		if (E (e)->vr_gib && E (e)->gorging)
 		{
-			// n++;
 			n = n + 1.0f;
 		}
-		// }
 		e = bi::nextent (Ent (e)).ofs ();
 	}
-	// return n;
 	return n;
 }
 
@@ -566,11 +476,9 @@ void VR_Decap_PopTest (float p0)
 	constexpr int l_won = 77584;
 	constexpr int l_byp = 77585;
 	constexpr int l_q = 77586;
-	// if(xTest == 40)
 	F (l_locked_4905) = F (l_xTest) == 40.0f;
 	if (I (l_locked_4905))
 	{
-		// float lengths[12] = {1, 2, 3, 3.5, 5, 7, 9, 11, 13, 14.5, 15, 25};
 		F (l_lengths) = 1.0f;
 		F (l_lengths + 1) = 2.0f;
 		F (l_lengths + 2) = 3.0f;
@@ -583,7 +491,6 @@ void VR_Decap_PopTest (float p0)
 		F (l_lengths + 9) = 14.5f;
 		F (l_lengths + 10) = 15.0f;
 		F (l_lengths + 11) = 25.0f;
-		// for(float w = 0; w < 3; ++w)
 		F (l_w) = 0.0f;
 		for (;;)
 		{
@@ -610,14 +517,12 @@ void VR_Decap_PopTest (float p0)
 				I (l_ternary) = I (l_ternary_77515);
 			}
 			I (l_how) = I (l_ternary);
-			// for(float sh = 0; sh < 3; ++sh)
 			F (l_sh) = 0.0f;
 			for (;;)
 			{
 				F (l_locked_4905) = F (l_sh) < 3.0f;
 				if (!I (l_locked_4905))
 					break;
-				// float share = (sh == 0) ? 1 : (sh == 1) ? 0.5 : 0.2;
 				F (l_locked_4905) = F (l_sh) == 0.0f;
 				if (I (l_locked_4905))
 				{
@@ -637,7 +542,6 @@ void VR_Decap_PopTest (float p0)
 					I (l_ternary_77518) = I (l_ternary_77519);
 				}
 				I (l_share) = I (l_ternary_77518);
-				// string line = sprintf("poptest: table %s share %.1f:", VR_Decap_HowName(how), share);
 				I (g::parm0) = I (l_how);
 				QCPP_CALL (230892, 1, game::entry<qc::VR_Decap_HowName>);
 				I (g::parm0) = PR_SetEngineString ("poptest: table %s share %.1f:");
@@ -645,14 +549,12 @@ void VR_Decap_PopTest (float p0)
 				I (g::parm2) = I (l_share);
 				QCPP_BUILTIN (230896, 3, 65); // sprintf
 				I (l_line) = I (l_return);
-				// for(float i = 0; i < 12; ++i)
 				F (l_i) = 0.0f;
 				for (;;)
 				{
 					F (l_locked_4905) = F (l_i) < 12.0f;
 					if (!I (l_locked_4905))
 						break;
-					// line = strcat(line, sprintf(" %g=%.2f", lengths[i],
 					I (g::parm0) = I (l_i);
 					I (OFS_RETURN) = I (l_lengths + game::arrayIndex (F (OFS_PARM0), 12));
 					// VR_Decap_PopChance(how, lengths[i] * VR_DECAP_PLAYER_LENGTH, share)));
@@ -672,51 +574,39 @@ void VR_Decap_PopTest (float p0)
 					I (g::parm1) = I (l_return);
 					QCPP_BUILTIN (230917, 2, 9630); // strcat
 					I (l_line) = I (l_return);
-					// }
 					F (l_i) = F (l_i) + 1.0f;
 				}
-				// bprint(strcat(line, "\n"));
 				I (g::parm0) = I (l_line);
 				I (g::parm1) = qstr::nl.id ();
 				QCPP_BUILTIN (230923, 2, 9630); // strcat
 				I (g::parm0) = I (l_return);
 				QCPP_BUILTIN (230925, 1, 21); // bprint
-				// }
 				F (l_sh) = F (l_sh) + 1.0f;
 			}
-			// }
 			F (l_w) = F (l_w) + 1.0f;
 		}
-		// return;
 		QCPP_RETURN (0, 230930);
 		return;
 	}
-	// entity m = VR_Decap_TestTarget(TRUE);
 	I (g::parm0) = I (g::TRUE_);
 	QCPP_CALL (230932, 1, game::entrySelf<qc::VR_Decap_TestTarget>);
 	I (l_m) = I (l_return);
-	// if(m == world)
 	F (l_locked_4905) = I (l_m) == I (g::world);
 	if (I (l_locked_4905))
 	{
-		// bprint(sprintf("poptest: %g: no live monster near\n", xTest));
 		I (g::parm0) = qstr::poptest_g_no_live_monster_near.id ();
 		I (g::parm1) = I (l_xTest);
 		QCPP_BUILTIN (230938, 2, 65); // sprintf
 		I (g::parm0) = I (l_return);
 		QCPP_BUILTIN (230940, 1, 21); // bprint
-		// return;
 		QCPP_RETURN (0, 230941);
 		return;
 	}
-	// VR_Decap_HeadZone(m);
 	I (g::parm0) = I (l_m);
 	QCPP_CALL (230943, 1, game::entry<qc::VR_Decap_HeadZone>);
-	// makevectors('0 1 0' * m.angles_y);
 	I (l_locked_4905) = QCPP_LOAD (I (l_m), fld::angles_y);
 	QCPP_MULVF (g::parm0, 53614, l_locked_4905);
 	QCPP_BUILTIN (230946, 1, 2); // makevectors
-	// vector at = m.origin + v_forward * xHeadForward + VR_HeadSide(v_forward) + '0 0 1' * xHeadUp;
 	QCPP_LOADV (l_locked_4919, I (l_m), fld::origin);
 	QCPP_MULVF (l_locked_4928, g::v_forward, g::xHeadForward);
 	QCPP_VADD (l_locked_4919, l_locked_4919, l_locked_4928);
@@ -725,13 +615,10 @@ void VR_Decap_PopTest (float p0)
 	QCPP_VADD (l_locked_4919, l_locked_4919, l_return);
 	QCPP_MULVF (l_locked_4928, 47852, g::xHeadUp);
 	QCPP_VADD (l_at, l_locked_4919, l_locked_4928);
-	// vector aim = at;
 	QCPP_VSTORE (l_aim, l_at);
-	// if(xTest == 44)
 	F (l_locked_4905) = F (l_xTest) == 44.0f;
 	if (I (l_locked_4905))
 	{
-		// aim = m.origin + '0 0 4';
 		QCPP_LOADV (l_locked_4919, I (l_m), fld::origin);
 		QCPP_VADD (l_aim, l_locked_4919, 53756);
 	}
@@ -739,41 +626,32 @@ void VR_Decap_PopTest (float p0)
 	I (g::parm0) = I (g::cvarh_vr_decap_poptest_dist);
 	QCPP_BUILTIN (230961, 1, 241); // cvar_hget
 	F (l_dist) = F (l_return) * F (g::VR_DECAP_PLAYER_LENGTH_);
-	// vector away = self.origin - at;
 	QCPP_LOADV (l_locked_4919, I (g::self), fld::origin);
 	QCPP_VSUB (l_away, l_locked_4919, l_at);
-	// away_z = 0;
 	F (l_away_z) = 0.0f;
-	// float yaw0 = vectoyaw(away);
 	QCPP_VSTORE (g::parm0, l_away);
 	QCPP_BUILTIN (230967, 1, 12); // vectoyaw
 	I (l_yaw0) = I (l_return);
-	// vector eye = '0 0 0';
 	QCPP_VSTORE (l_eye, 654); // '0 0 0'
-	// float clear = FALSE;
 	F (l_clear) = 0.0f;
-	// for(float k = 0; k < 16; ++k)
 	F (l_k) = 0.0f;
 	for (;;)
 	{
 		F (l_locked_4905) = F (l_k) < 16.0f;
 		if (!I (l_locked_4905))
 			break;
-		// makevectors('0 1 0' * (yaw0 + k * 22.5));
 		F (l_locked_4905) = F (l_k) * 22.5f;
 		F (l_locked_4905) = F (l_yaw0) + F (l_locked_4905);
 		QCPP_MULVF (g::parm0, 53614, l_locked_4905);
 		QCPP_BUILTIN (230977, 1, 2); // makevectors
-		// eye = aim + v_forward * dist;
 		QCPP_MULVF (l_locked_4919, g::v_forward, l_dist);
 		QCPP_VADD (l_eye, l_aim, l_locked_4919);
-		// traceline(eye, aim, FALSE, self); // (nothing in the way: no wall, no other monster, no training dummy)
+		// (nothing in the way: no wall, no other monster, no training dummy)
 		QCPP_VSTORE (g::parm0, l_eye);
 		QCPP_VSTORE (g::parm1, l_aim);
 		I (g::parm2) = I (g::FALSE_);
 		I (g::parm3) = I (g::self);
 		QCPP_BUILTIN (230984, 4, 15); // traceline
-		// if(!trace_startsolid && (trace_ent == m || trace_fraction == 1))
 		F (l_locked_4905) = !F (g::trace_startsolid);
 		if (I (l_locked_4905))
 		{
@@ -784,80 +662,60 @@ void VR_Decap_PopTest (float p0)
 		F (l_locked_4905) = F (l_locked_4905) && F (l_locked_4906);
 		if (I (l_locked_4905))
 		{
-			// clear = TRUE;
 			I (l_clear) = I (g::TRUE_);
-			// break;
 			break;
 		}
-		// }
 		F (l_k) = F (l_k) + 1.0f;
 	}
-	// if(!clear)
 	if (!I (l_clear))
 	{
-		// bprint(sprintf("poptest: %g: no clear line %.0f units from it\n", xTest, dist));
 		I (g::parm0) = PR_SetEngineString ("poptest: %g: no clear line %.0f units from it\n");
 		I (g::parm1) = I (l_xTest);
 		I (g::parm2) = I (l_dist);
 		QCPP_BUILTIN (231000, 3, 65); // sprintf
 		I (g::parm0) = I (l_return);
 		QCPP_BUILTIN (231002, 1, 21); // bprint
-		// return;
 		QCPP_RETURN (0, 231003);
 		return;
 	}
-	// vector old = self.origin;
 	QCPP_LOADV (l_old, I (g::self), fld::origin);
-	// setorigin(self, eye - self.view_ofs);
 	QCPP_LOADV (l_locked_4919, I (g::self), fld::view_ofs);
 	QCPP_VSUB (l_locked_4919, l_eye, l_locked_4919);
 	I (g::parm0) = I (g::self);
 	QCPP_VSTORE (g::parm1, l_locked_4919);
 	QCPP_BUILTIN (231009, 2, 3); // setorigin
-	// float range = vlen(at - eye);
 	QCPP_VSUB (g::parm0, l_at, l_eye);
 	QCPP_BUILTIN (231011, 1, 11); // vlen
 	I (l_range) = I (l_return);
-	// if(xTest == 47 || xTest == 48)
 	F (l_locked_4905) = F (l_xTest) == 47.0f;
 	F (l_locked_4906) = F (l_xTest) == 48.0f;
 	F (l_locked_4905) = F (l_locked_4905) || F (l_locked_4906);
 	if (I (l_locked_4905))
 	{
-		// vector to = at;
 		QCPP_VSTORE (l_to, l_at);
-		// if(cvar_hget(cvarh_vr_decap_poptest_body))
 		I (g::parm0) = I (g::cvarh_vr_decap_poptest_body);
 		QCPP_BUILTIN (231019, 1, 241); // cvar_hget
 		F (l_locked_4905) = F (l_return) != 0.0f;
 		if (I (l_locked_4905))
 		{
-			// to = m.origin + '0 0 4';
 			QCPP_LOADV (l_locked_4919, I (l_m), fld::origin);
 			QCPP_VADD (l_to, l_locked_4919, 53756);
 		}
-		// vector dir = normalize(to - eye);
 		QCPP_VSUB (g::parm0, l_to, l_eye);
 		QCPP_BUILTIN (231025, 1, 8); // normalize
 		QCPP_VSTORE (l_dir, l_return);
-		// vector vel = dir * 16 * VRMetersToUnits();
 		QCPP_MULVF (l_locked_4919, l_dir, 621);
 		QCPP_CALL (231028, 0, game::entry<qc::VRMetersToUnits>);
 		QCPP_MULVF (l_vel, l_locked_4919, l_return);
-		// entity thing = world;
 		I (l_thing) = I (g::world);
-		// m.health = 1;
 		I (l_locked_4905) = QCPP_ADDRESS (I (l_m), fld::health, 231031);
 		QCPP_STOREP (I (l_locked_4905), I (617));
-		// if(xTest == 47)
 		F (l_locked_4905) = F (l_xTest) == 47.0f;
 		if (I (l_locked_4905))
 		{
-			// float wid = cvar_hget(cvarh_vr_decap_poptest_wid);
 			I (g::parm0) = I (g::cvarh_vr_decap_poptest_wid);
 			QCPP_BUILTIN (231036, 1, 241); // cvar_hget
 			I (l_wid) = I (l_return);
-			// thing = CreateThrownWeapon(self, wid, 0, WeaponInst_New(0), to - dir * 2, vectoangles(dir), vel, '0 0 0',
 			F (g::parm0) = 0.0f;
 			QCPP_CALL (231039, 1, game::entry<qc::WeaponInst_New>);
 			QCPP_MULVF (l_locked_4919, l_dir, 618);
@@ -865,7 +723,6 @@ void VR_Decap_PopTest (float p0)
 			QCPP_VSTORE (g::parm0, l_dir);
 			I (l_locked_4905) = I (g::return_);
 			QCPP_BUILTIN (231044, 1, 44); // vectoangles
-			// FALSE, TRUE, WeaponIdToThrowDamage(wid));
 			I (g::parm0) = I (l_wid);
 			QCPP_VSTORE (l_locked_4928, g::return_);
 			QCPP_CALL (231047, 1, game::entry<qc::WeaponIdToThrowDamage>);
@@ -882,86 +739,64 @@ void VR_Decap_PopTest (float p0)
 			I (54605) = I (l_return);
 			QCPP_CALL (231059, 8, qc::CreateThrownWeapon);
 			I (l_thing) = I (l_return);
-			// else
-			// entity oldSelf = self;
 		}
 		else
 		{
 			I (l_oldSelf) = I (g::self);
-			// self = spawn();
 			QCPP_BUILTIN (231063, 0, 13); // spawn
 			I (g::self) = I (l_return);
-			// setorigin(self, to - dir * 2);
 			QCPP_MULVF (l_locked_4919, l_dir, 618);
 			QCPP_VSUB (l_locked_4919, l_to, l_locked_4919);
 			I (g::parm0) = I (g::self);
 			QCPP_VSTORE (g::parm1, l_locked_4919);
 			QCPP_BUILTIN (231069, 2, 3); // setorigin
-			// misc_explobox();
 			QCPP_CALL (231070, 0, game::entrySelf<qc::misc_explobox>);
-			// thing = self;
 			I (l_thing) = I (g::self);
-			// self = oldSelf;
 			I (g::self) = I (l_oldSelf);
 			// thing.takedamage = DAMAGE_NO; // (never blows up)
 			I (l_locked_4905) = QCPP_ADDRESS (I (l_thing), fld::takedamage, 231073);
 			QCPP_STOREP (I (l_locked_4905), I (616));
-			// setorigin(thing, to - dir * 2);
 			QCPP_MULVF (l_locked_4919, l_dir, 618);
 			QCPP_VSUB (l_locked_4919, l_to, l_locked_4919);
 			I (g::parm0) = I (l_thing);
 			QCPP_VSTORE (g::parm1, l_locked_4919);
 			QCPP_BUILTIN (231079, 2, 3); // setorigin
-			// thing.velocity = vel;
 			I (l_locked_4905) = QCPP_ADDRESS (I (l_thing), fld::velocity, 231080);
 			QCPP_STOREPV (I (l_locked_4905), l_vel);
-			// thing.owner = self;
 			I (l_locked_4905) = QCPP_ADDRESS (I (l_thing), fld::owner, 231082);
 			QCPP_STOREP (I (l_locked_4905), I (g::self));
 			// thing.throwhit = QVR_THROWHIT_NEVER_HIT;
 			I (l_locked_4905) = QCPP_ADDRESS (I (l_thing), fld::throwhit, 231084);
 			QCPP_STOREP (I (l_locked_4905), I (616));
-			// thing.carry_thrown = time;
 			I (l_locked_4905) = QCPP_ADDRESS (I (l_thing), fld::carry_thrown, 231086);
 			QCPP_STOREP (I (l_locked_4905), I (g::time));
-			// thing.throwdmgspeed = 700 * VRMetersToUnits() / 120; // (as VR_Carry_Release throws it)
+			// (as VR_Carry_Release throws it)
 			QCPP_CALL (231088, 0, game::entry<qc::VRMetersToUnits>);
 			F (l_locked_4905) = 700.0f * F (l_return);
 			F (l_locked_4905) = F (l_locked_4905) / 120.0f;
 			I (l_locked_4906) = QCPP_ADDRESS (I (l_thing), fld::throwdmgspeed, 231091);
 			QCPP_STOREP (I (l_locked_4906), I (l_locked_4905));
-			// SetThrownWeaponBaseDamage(thing, cvar_hget(cvarh_vr_carry_throw_damage));
 			I (g::parm0) = I (g::cvarh_vr_carry_throw_damage);
 			QCPP_BUILTIN (231094, 1, 241); // cvar_hget
 			I (g::parm0) = I (l_thing);
 			I (g::parm1) = I (l_return);
 			QCPP_CALL (231097, 2, game::entry<qc::SetThrownWeaponBaseDamage>);
-			// float pops0 = vr_decap_pops;
 		}
 		I (l_pops0) = I (g::vr_decap_pops);
-		// entity me = self;
 		I (l_me) = I (g::self);
-		// self = thing;
 		I (g::self) = I (l_thing);
-		// other = m;
 		I (g::other) = I (l_m);
-		// if(xTest == 47)
 		F (l_locked_4905) = F (l_xTest) == 47.0f;
 		if (I (l_locked_4905))
 		{
-			// forcegrabbable_touch();
 			QCPP_CALL (231104, 0, game::entry<qc::forcegrabbable_touch>);
-			// else
-			// VR_SolidProp_Impact(16);
 		}
 		else
 		{
 			F (g::parm0) = 16.0f;
 			QCPP_CALL (231107, 1, game::entry<qc::VR_SolidProp_Impact>);
-			// self = me;
 		}
 		I (g::self) = I (l_me);
-		// VR_Thrown_Mass(thing), cvar_hget(cvarh_vr_decap_poptest_body) ? "body" : "head", m.classname));
 		I (g::parm0) = I (l_thing);
 		QCPP_CALL (231110, 1, game::entry<qc::VR_Thrown_Mass>);
 		I (g::parm0) = I (g::cvarh_vr_decap_poptest_body);
@@ -986,7 +821,6 @@ void VR_Decap_PopTest (float p0)
 		QCPP_BUILTIN (231126, 7, 65); // sprintf
 		I (g::parm0) = I (l_return);
 		QCPP_BUILTIN (231128, 1, 21); // bprint
-		// bprint(sprintf("%s, headless %g, gibbed %g, health %g\n", (vr_decap_pops > pops0) ? "popped" : "not popped",
 		F (l_locked_4905) = F (g::vr_decap_pops) > F (l_pops0);
 		if (I (l_locked_4905))
 		{
@@ -995,7 +829,6 @@ void VR_Decap_PopTest (float p0)
 		else
 		{
 			I (l_ternary_77558) = I (57791); // "not popped"
-			// m.vr_headless, m.vr_gib, m.health));
 		}
 		I (g::parm2) = QCPP_LOAD (I (l_m), fld::vr_headless);
 		I (g::parm3) = QCPP_LOAD (I (l_m), fld::vr_gib);
@@ -1005,10 +838,8 @@ void VR_Decap_PopTest (float p0)
 		QCPP_BUILTIN (231139, 5, 65); // sprintf
 		I (g::parm0) = I (l_return);
 		QCPP_BUILTIN (231141, 1, 21); // bprint
-		// remove(thing);
 		I (g::parm0) = I (l_thing);
 		QCPP_BUILTIN (231143, 1, 14); // remove
-		// else if(xTest >= 41 && xTest <= 44)
 	}
 	else
 	{
@@ -1037,18 +868,13 @@ void VR_Decap_PopTest (float p0)
 				I (l_ternary_77560) = I (l_ternary_77561);
 			}
 			I (l_weapon) = I (l_ternary_77560);
-			// m.health = 1;
 			I (l_locked_4905) = QCPP_ADDRESS (I (l_m), fld::health, 231160);
 			QCPP_STOREP (I (l_locked_4905), I (617));
-			// float pops = vr_decap_pops;
 			I (l_pops) = I (g::vr_decap_pops);
-			// float rolls = vr_decap_rolls;
 			I (l_rolls) = I (g::vr_decap_rolls);
-			// VR_Decap_TestShot(weapon, aim);
 			I (g::parm0) = I (l_weapon);
 			QCPP_VSTORE (g::parm1, l_aim);
 			QCPP_CALL (231166, 2, game::entry<qc::VR_Decap_TestShot>);
-			// bprint(sprintf("poptest: %g %s at the %s of %s from %.0f units (%.1f lengths): ", xTest, VR_Decap_HowName(weapon),
 			I (g::parm0) = I (l_weapon);
 			QCPP_CALL (231168, 1, game::entry<qc::VR_Decap_HowName>);
 			// (xTest == 44) ? "body" : "head", m.classname, range, range / VR_DECAP_PLAYER_LENGTH));
@@ -1073,7 +899,6 @@ void VR_Decap_PopTest (float p0)
 			QCPP_BUILTIN (231183, 7, 65); // sprintf
 			I (g::parm0) = I (l_return);
 			QCPP_BUILTIN (231185, 1, 21); // bprint
-			// bprint(sprintf("%s, rolled %g, headless %g, gibbed %g, health %g\n", (vr_decap_pops > pops) ? "popped" : "not popped",
 			F (l_locked_4905) = F (g::vr_decap_pops) > F (l_pops);
 			if (I (l_locked_4905))
 			{
@@ -1082,7 +907,6 @@ void VR_Decap_PopTest (float p0)
 			else
 			{
 				I (l_ternary_77565) = I (57791); // "not popped"
-				// vr_decap_rolls - rolls, m.vr_headless, m.vr_gib, m.health));
 			}
 			F (l_locked_4905) = F (g::vr_decap_rolls) - F (l_rolls);
 			I (g::parm3) = QCPP_LOAD (I (l_m), fld::vr_headless);
@@ -1094,7 +918,6 @@ void VR_Decap_PopTest (float p0)
 			QCPP_BUILTIN (231198, 6, 65); // sprintf
 			I (g::parm0) = I (l_return);
 			QCPP_BUILTIN (231200, 1, 21); // bprint
-			// else if(xTest == 45 || xTest == 46)
 		}
 		else
 		{
@@ -1114,78 +937,58 @@ void VR_Decap_PopTest (float p0)
 					I (l_ternary_77567) = I (g::QVR_DECAP_SHOTGUN_);
 				}
 				I (l_wpn) = I (l_ternary_77567);
-				// float n = max(1, cvar_hget(cvarh_vr_decap_poptest_n));
 				I (g::parm0) = I (g::cvarh_vr_decap_poptest_n);
 				QCPP_BUILTIN (231213, 1, 241); // cvar_hget
 				F (g::parm0) = 1.0f;
 				I (g::parm1) = I (l_return);
 				QCPP_BUILTIN (231216, 2, 58); // max
 				I (l_n) = I (l_return);
-				// for(float b = 0; b < 15; ++b)
 				F (l_b) = 0.0f;
 				for (;;)
 				{
 					F (l_locked_4905) = F (l_b) < 15.0f;
 					if (!I (l_locked_4905))
 						break;
-					// vr_poptest_bn[b] = 0;
 					I (g::parm0) = I (l_b);
 					F (g::parm1) = 0.0f;
 					game::ref (G->vr_poptest_bn, F (OFS_PARM0)) = F (OFS_PARM1);
-					// vr_poptest_bpop[b] = 0;
 					I (g::parm0) = I (l_b);
 					F (g::parm1) = 0.0f;
 					game::ref (G->vr_poptest_bpop, F (OFS_PARM0)) = F (OFS_PARM1);
-					// vr_poptest_bsum[b] = 0;
 					I (g::parm0) = I (l_b);
 					F (g::parm1) = 0.0f;
 					game::ref (G->vr_poptest_bsum, F (OFS_PARM0)) = F (OFS_PARM1);
-					// }
 					F (l_b) = F (l_b) + 1.0f;
 				}
-				// float armed = 0, popped = 0, sum = 0;
 				F (l_armed) = 0.0f;
 				F (l_popped) = 0.0f;
 				F (l_sum) = 0.0f;
-				// vr_poptest_spread = TRUE;
 				I (g::vr_poptest_spread) = I (g::TRUE_);
-				// vector morg = m.origin, mang = m.angles;
 				QCPP_LOADV (l_morg, I (l_m), fld::origin);
 				QCPP_LOADV (l_mang, I (l_m), fld::angles);
-				// float mframe = m.frame;
 				I (l_mframe) = QCPP_LOAD (I (l_m), fld::frame);
-				// for(float t = 0; t < n; ++t)
 				F (l_t) = 0.0f;
 				for (;;)
 				{
 					F (l_locked_4905) = F (l_t) < F (l_n);
 					if (!I (l_locked_4905))
 						break;
-					// setorigin(m, morg);
 					I (g::parm0) = I (l_m);
 					QCPP_VSTORE (g::parm1, l_morg);
 					QCPP_BUILTIN (231244, 2, 3); // setorigin
-					// m.angles = mang;
 					I (l_locked_4905) = QCPP_ADDRESS (I (l_m), fld::angles, 231245);
 					QCPP_STOREPV (I (l_locked_4905), l_mang);
-					// m.frame = mframe;
 					I (l_locked_4905) = QCPP_ADDRESS (I (l_m), fld::frame, 231247);
 					QCPP_STOREP (I (l_locked_4905), I (l_mframe));
-					// m.velocity = '0 0 0';
 					I (l_locked_4905) = QCPP_ADDRESS (I (l_m), fld::velocity, 231249);
 					QCPP_STOREPV (I (l_locked_4905), 654); // '0 0 0'
-					// m.health = 100000;
 					I (l_locked_4905) = QCPP_ADDRESS (I (l_m), fld::health, 231251);
 					QCPP_STOREP (I (l_locked_4905), I (53838));
-					// vr_decap_ent = world;
 					I (g::vr_decap_ent) = I (g::world);
-					// vr_decap_time = -1;
 					F (g::vr_decap_time) = -1.0f;
-					// VR_Decap_TestShot(wpn, at);
 					I (g::parm0) = I (l_wpn);
 					QCPP_VSTORE (g::parm1, l_at);
 					QCPP_CALL (231257, 2, game::entry<qc::VR_Decap_TestShot>);
-					// float hp = (m.vr_decap_bserial == vr_sgib_blastserial) ? m.vr_decap_bn : 0;
 					I (l_locked_4905) = QCPP_LOAD (I (l_m), fld::vr_decap_bserial);
 					F (l_locked_4905) = F (l_locked_4905) == F (g::vr_sgib_blastserial);
 					if (I (l_locked_4905))
@@ -1197,64 +1000,51 @@ void VR_Decap_PopTest (float p0)
 						F (l_ternary_77582) = 0.0f;
 					}
 					I (l_hp) = I (l_ternary_77582);
-					// if(vr_decap_time != time)
 					F (l_locked_4905) = F (g::vr_decap_time) != F (g::time);
 					if (I (l_locked_4905))
 					{
-						// continue; // (not armed: no headshot, under the Head Share)
-						// vr_decap_ent = world; // (not killed: VR_Decap_After let it go; the chance it would have rolled kept)
+						// (not armed: no headshot, under the Head Share)
+						// (not killed: VR_Decap_After let it go; the chance it would have rolled kept)
 					}
 					else
 					{
 						I (g::vr_decap_ent) = I (g::world);
-						// float c = vr_decap_chance;
 						I (l_c) = I (g::vr_decap_chance);
-						// float won = VR_Decap_Roll(m); // (its roll: random, vr_decap_pop_roll; Quad Damage pops all)
+						// (its roll: random, vr_decap_pop_roll; Quad Damage pops all)
 						I (g::parm0) = I (l_m);
 						QCPP_CALL (231271, 1, game::entry<qc::VR_Decap_Roll>);
 						I (l_won) = I (l_return);
-						// armed++;
 						F (l_armed) = F (l_armed) + 1.0f;
-						// sum += c;
 						F (l_sum) = F (l_sum) + F (l_c);
-						// popped += won;
 						F (l_popped) = F (l_popped) + F (l_won);
-						// hp = min(14, hp);
 						F (g::parm0) = 14.0f;
 						I (g::parm1) = I (l_hp);
 						QCPP_BUILTIN (231278, 2, 57); // min
 						I (l_hp) = I (l_return);
-						// vr_poptest_bn[hp] += 1;
 						I (g::parm0) = I (l_hp);
 						F (OFS_RETURN) = game::at (G->vr_poptest_bn, F (OFS_PARM0));
 						F (l_locked_4905) = F (l_return) + 1.0f;
 						I (g::parm0) = I (l_hp);
 						I (g::parm1) = I (l_locked_4905);
 						game::ref (G->vr_poptest_bn, F (OFS_PARM0)) = F (OFS_PARM1);
-						// vr_poptest_bpop[hp] += won;
 						I (g::parm0) = I (l_hp);
 						F (OFS_RETURN) = game::at (G->vr_poptest_bpop, F (OFS_PARM0));
 						F (l_locked_4905) = F (l_return) + F (l_won);
 						I (g::parm0) = I (l_hp);
 						I (g::parm1) = I (l_locked_4905);
 						game::ref (G->vr_poptest_bpop, F (OFS_PARM0)) = F (OFS_PARM1);
-						// vr_poptest_bsum[hp] += c;
 						I (g::parm0) = I (l_hp);
 						F (OFS_RETURN) = game::at (G->vr_poptest_bsum, F (OFS_PARM0));
 						F (l_locked_4905) = F (l_return) + F (l_c);
 						I (g::parm0) = I (l_hp);
 						I (g::parm1) = I (l_locked_4905);
 						game::ref (G->vr_poptest_bsum, F (OFS_PARM0)) = F (OFS_PARM1);
-						// }
 					}
 					F (l_t) = F (l_t) + 1.0f;
 				}
-				// vr_poptest_spread = FALSE;
 				I (g::vr_poptest_spread) = I (g::FALSE_);
-				// m.health = 100;
 				I (l_locked_4905) = QCPP_ADDRESS (I (l_m), fld::health, 231301);
 				QCPP_STOREP (I (l_locked_4905), I (737));
-				// bprint(sprintf("poptest: %g %s at %s's head from %.0f units (%.1f lengths): ", xTest, VR_Decap_HowName(wpn),
 				I (g::parm0) = I (l_wpn);
 				QCPP_CALL (231304, 1, game::entry<qc::VR_Decap_HowName>);
 				// m.classname, range, range / VR_DECAP_PLAYER_LENGTH));
@@ -1268,12 +1058,10 @@ void VR_Decap_PopTest (float p0)
 				QCPP_BUILTIN (231312, 6, 65); // sprintf
 				I (g::parm0) = I (l_return);
 				QCPP_BUILTIN (231314, 1, 21); // bprint
-				// bprint(sprintf("%g blasts, %g headshots, mean chance %.3f, popped %g (rate %.3f)\n", n, armed, sum / max(1, armed),
 				F (g::parm0) = 1.0f;
 				I (g::parm1) = I (l_armed);
 				QCPP_BUILTIN (231317, 2, 58); // max
 				F (l_locked_4905) = F (l_sum) / F (l_return);
-				// popped, popped / max(1, armed)));
 				F (g::parm0) = 1.0f;
 				I (g::parm1) = I (l_armed);
 				QCPP_BUILTIN (231321, 2, 58); // max
@@ -1287,22 +1075,18 @@ void VR_Decap_PopTest (float p0)
 				QCPP_BUILTIN (231329, 6, 65); // sprintf
 				I (g::parm0) = I (l_return);
 				QCPP_BUILTIN (231331, 1, 21); // bprint
-				// string byp = "poptest: by pellets at the head (n chance rate):";
 				I (l_byp) = I (57802); // "poptest: by pellets at the head (n chance rate):"
-				// for(float q = 0; q < 15; ++q)
 				F (l_q) = 0.0f;
 				for (;;)
 				{
 					F (l_locked_4905) = F (l_q) < 15.0f;
 					if (!I (l_locked_4905))
 						break;
-					// if(vr_poptest_bn[q] > 0)
 					I (g::parm0) = I (l_q);
 					F (OFS_RETURN) = game::at (G->vr_poptest_bn, F (OFS_PARM0));
 					F (l_locked_4905) = F (l_return) > 0.0f;
 					if (I (l_locked_4905))
 					{
-						// byp = strcat(byp, sprintf(" %g:%g %.2f %.2f", q, vr_poptest_bn[q], vr_poptest_bsum[q] / vr_poptest_bn[q],
 						I (g::parm0) = I (l_q);
 						F (OFS_RETURN) = game::at (G->vr_poptest_bn, F (OFS_PARM0));
 						I (g::parm0) = I (l_q);
@@ -1312,7 +1096,6 @@ void VR_Decap_PopTest (float p0)
 						I (l_locked_4906) = I (g::return_);
 						F (OFS_RETURN) = game::at (G->vr_poptest_bn, F (OFS_PARM0));
 						F (l_locked_4906) = F (l_locked_4906) / F (l_return);
-						// vr_poptest_bpop[q] / vr_poptest_bn[q]));
 						I (g::parm0) = I (l_q);
 						F (OFS_RETURN) = game::at (G->vr_poptest_bpop, F (OFS_PARM0));
 						I (g::parm0) = I (l_q);
@@ -1330,23 +1113,19 @@ void VR_Decap_PopTest (float p0)
 						QCPP_BUILTIN (231363, 2, 9630); // strcat
 						I (l_byp) = I (l_return);
 					}
-					// }
 					F (l_q) = F (l_q) + 1.0f;
 				}
-				// bprint(strcat(byp, "\n"));
 				I (g::parm0) = I (l_byp);
 				I (g::parm1) = qstr::nl.id ();
 				QCPP_BUILTIN (231369, 2, 9630); // strcat
 				I (g::parm0) = I (l_return);
 				QCPP_BUILTIN (231371, 1, 21); // bprint
 			}
-			// setorigin(self, old);
 		}
 	}
 	I (g::parm0) = I (g::self);
 	QCPP_VSTORE (g::parm1, l_old);
 	QCPP_BUILTIN (231374, 2, 3); // setorigin
-	// };
 	QCPP_RETURN (0, 231375);
 	return;
 }
@@ -1356,25 +1135,21 @@ float VR_Decap_TestBluntBlow (Ent self, glm::vec3 xAt, float xClass, float xLeve
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_TestBluntBlow);
-	// float thing = VR_MTHING_FIST, kind = VR_MKIND_PUNCH, f = 0.7, base = cvar_hget(cvarh_vr_dmg_fist);
 	float thing = qk::VR_MTHING_FIST;
 	float kind = qk::VR_MKIND_PUNCH;
 	float f = 0.699999988f;
 	float base = qbi::cvar_hget (G->cvarh_vr_dmg_fist);
-	// if(xClass == VR_DECAP_BCLASS_GUN) { thing = VR_MTHING_GUN; kind = VR_MKIND_SLASH; base = cvar_hget(cvarh_vr_dmg_gun_bash); }
 	if (xClass == qk::VR_DECAP_BCLASS_GUN)
 	{
 		thing = qk::VR_MTHING_GUN;
 		kind = qk::VR_MKIND_SLASH;
 		base = qbi::cvar_hget (G->cvarh_vr_dmg_gun_bash);
-		// else if(xClass == VR_DECAP_BCLASS_CROWBAR) { thing = VR_MTHING_CROWBAR; kind = VR_MKIND_SLASH; base = cvar_hget(cvarh_vr_crowbar_damage); }
 	}
 	else if (xClass == qk::VR_DECAP_BCLASS_CROWBAR)
 	{
 		thing = qk::VR_MTHING_CROWBAR;
 		kind = qk::VR_MKIND_SLASH;
 		base = qbi::cvar_hget (G->cvarh_vr_crowbar_damage);
-		// else if(xClass == VR_DECAP_BCLASS_POMMEL) { thing = VR_MTHING_SWORD; kind = VR_MKIND_POMMEL; f = -0.15; base = 20; }
 	}
 	else if (xClass == qk::VR_DECAP_BCLASS_POMMEL)
 	{
@@ -1382,14 +1157,12 @@ float VR_Decap_TestBluntBlow (Ent self, glm::vec3 xAt, float xClass, float xLeve
 		kind = qk::VR_MKIND_POMMEL;
 		f = -0.150000006f;
 		base = 20.0f;
-		// else if(xClass == VR_DECAP_BCLASS_CLUB) { thing = VR_MTHING_CLUB; kind = VR_MKIND_SLASH; base = cvar_hget(cvarh_vr_walltorch_damage); }
 	}
 	else if (xClass == qk::VR_DECAP_BCLASS_CLUB)
 	{
 		thing = qk::VR_MTHING_CLUB;
 		kind = qk::VR_MKIND_SLASH;
 		base = qbi::cvar_hget (G->cvarh_vr_walltorch_damage);
-		// else if(xClass == VR_DECAP_BCLASS_MJOLNIR) { thing = VR_MTHING_AXE; kind = VR_MKIND_SLASH; base = cvar_hget(cvarh_vr_dmg_mjolnir); }
 	}
 	else if (xClass == qk::VR_DECAP_BCLASS_MJOLNIR)
 	{
@@ -1400,10 +1173,8 @@ float VR_Decap_TestBluntBlow (Ent self, glm::vec3 xAt, float xClass, float xLeve
 	// VR_Decap_TestBlow(xAt, thing, kind, f, 0, VR_DECAP_TEST_SPEED[xLevel]);
 	int t90 = I (g::VR_DECAP_TEST_SPEED_ + game::arrayIndex (xLevel, 3));
 	qc::VR_Decap_TestBlow (self, xAt, thing, kind, f, 0.0f, QF (t90));
-	// if(xClass == VR_DECAP_BCLASS_MJOLNIR)
 	if (xClass == qk::VR_DECAP_BCLASS_MJOLNIR)
 	{
-		// VR_Blow(cVR_MainHand).mh_wid = WID_MJOLNIR;
 		int t91 = qc::VR_Blow (self, qk::cVR_MainHand).ofs ();
 		Ent (t91).set (&qfields::mh_wid, WID_MJOLNIR);
 	}
@@ -1417,89 +1188,57 @@ void VR_Decap_BluntTest (float xTest)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_BluntTest);
 	int what;
-	// entity m = VR_Decap_TestTarget(TRUE);
 	int m = qc::VR_Decap_TestTarget (game::self (), 1.0f).ofs ();
-	// if(m == world)
 	if (m == G->world.ofs ())
 	{
-		// bprint(sprintf("poptest: %g: no live monster near\n", xTest));
 		bi::bprint (bi::sprintf (qstr::poptest_g_no_live_monster_near, xTest));
-		// return;
 		return;
 	}
-	// VR_Decap_HeadZone(m);
 	qc::VR_Decap_HeadZone (Ent (m));
-	// makevectors('0 1 0' * m.angles_y);
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (m)->angles.y);
-	// vector at = m.origin + v_forward * xHeadForward + VR_HeadSide(v_forward) + '0 0 1' * xHeadUp;
 	glm::vec3 v0 = E (m)->origin + (G->v_forward * G->xHeadForward);
 	v0 = v0 + qc::VR_HeadSide (G->v_forward);
 	glm::vec3 at = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * G->xHeadUp);
-	// vector dir = normalize(at - (self.origin + self.view_ofs));
 	glm::vec3 dir = qbi::normalize (at - (E (G->self)->origin + E (G->self)->view_ofs));
-	// float quad = VR_Decap_QuadPops(self);
 	float quad = qc::VR_Decap_QuadPops (G->self);
-	// m.frame = 0; // (standing: the head zone's middle is its head's, not where a pain or run frame put it)
+	// (standing: the head zone's middle is its head's, not where a pain or run frame put it)
 	Ent (m).set (&qfields::frame, 0.0f);
-	// if(xTest == 49)
 	if (xTest == 49.0f)
 	{
-		// float n = max(1, cvar_hget(cvarh_vr_decap_poptest_n));
 		float n = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_decap_poptest_n));
-		// float oldHealth = m.health;
 		float oldHealth = E (m)->health;
-		// float hm = max(1, cvar_hget(cvarh_vr_headshot_mult));
 		float hm = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_headshot_mult));
-		// for(float cls = 0; cls < 6; ++cls)
 		float cls_ = 0.0f;
 		while (frame.turn () && (cls_ < 6.0f))
 		{
-			// string line = sprintf("poptest: 49 %s on %s (quad %g):", VR_Decap_BluntName(cls), m.classname, quad);
 			int t90 = qc::VR_Decap_BluntName (cls_).id ();
 			int line = bi::sprintf (qstr::poptest_49_s_on_s_quad, QF (t90), E (m)->classname.bits (), quad).id ();
-			// for(float lvl = 0; lvl < 3; ++lvl)
 			float lvl = 0.0f;
 			while (frame.turn () && (lvl < 3.0f))
 			{
-				// float armed = 0, popped = 0, c = 0;
 				float armed = 0.0f;
 				float popped = 0.0f;
 				float c = 0.0f;
-				// float dmg = VR_Decap_TestBluntBlow(at, cls, lvl) * hm;
 				float dmg = qc::VR_Decap_TestBluntBlow (game::self (), at, cls_, lvl) * hm;
-				// m.health = 100000;
 				Ent (m).set (&qfields::health, 100000.0f);
-				// vr_decap_ent = world;
 				G->vr_decap_ent = G->world;
-				// vr_decap_time = -1;
 				G->vr_decap_time = -1.0f;
-				// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
 				qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, at, dir);
-				// float yes = VR_Decap_Blow(m, self, dmg);
 				float yes = qc::VR_Decap_Blow (game::self (), Ent (m), G->self, dmg);
-				// VR_Hit_End();
 				qc::VR_Hit_End ();
-				// vr_decap_ent = world;
 				G->vr_decap_ent = G->world;
-				// c = vr_decap_chance;
 				c = G->vr_decap_chance;
-				// for(float t = 0; yes && t < n; ++t)
 				float t = 0.0f;
 				while (frame.turn () && yes && (t < n))
 				{
-					// vr_decap_chance = c;
 					G->vr_decap_chance = c;
-					// armed++;
 					armed = armed + 1.0f;
-					// popped += VR_Decap_Roll(m);
 					popped = popped + qc::VR_Decap_Roll (Ent (m));
-					// }
 					t = t + 1.0f;
 				}
 				// (lvl == 0) ? "soft" : (lvl == 1) ? "medium" : "hard", VR_DECAP_TEST_SPEED[lvl], dmg, c, armed, popped,
 				int ternary = lvl == 0.0f ? qstr::soft.id () : (lvl == 1.0f ? qstr::medium.id () : qstr::hard.id ());
 				I (OFS_RETURN) = I (g::VR_DECAP_TEST_SPEED_ + game::arrayIndex (lvl, 3));
-				// popped / max(1, armed)));
 				bi::sprintf (qstr::s_0fm_s_0fdmg_chance_4f,
 				             ternary,
 				             F (OFS_RETURN),
@@ -1509,35 +1248,22 @@ void VR_Decap_BluntTest (float xTest)
 				             popped,
 				             popped / qbi::max_ (1.0f, armed));
 				line = bi::strcat (Str (line), Str (QI (F (OFS_RETURN)))).id ();
-				// }
 				lvl = lvl + 1.0f;
 			}
-			// bprint(strcat(line, "\n"));
 			bi::bprint (bi::strcat (Str (line), qstr::nl_2));
-			// }
 			cls_ = cls_ + 1.0f;
 		}
-		// m.health = oldHealth;
 		Ent (m).set (&qfields::health, oldHealth);
-		// return;
 		return;
 	}
-	// float player = self.takedamage;
 	float player = E (G->self)->takedamage;
-	// float pops = vr_decap_pops;
 	float pops = G->vr_decap_pops;
-	// float rolls = vr_decap_rolls;
 	float rolls = G->vr_decap_rolls;
-	// m.health = (m.classname == "monster_zombie") ? 60 : 1;
 	Ent (m).set (&qfields::health, QCPP_SEQ (E (m)->classname, qstr::monster_zombie) ? 60.0f : 1.0f);
-	// if(xTest >= 50 && xTest <= 55)
 	if ((xTest >= 50.0f) && (xTest <= 55.0f))
 	{
-		// float k = xTest - 50;
 		float k = xTest - 50.0f;
-		// float d = VR_Decap_TestBluntBlow(at, k, 2);
 		float d = qc::VR_Decap_TestBluntBlow (game::self (), at, k, 2.0f);
-		// what = sprintf("a hard %s blow (%.0f damage, chance %.4f)", VR_Decap_BluntName(k), d,
 		int t91 = qc::VR_Decap_BluntName (k).id ();
 		// VR_Decap_BluntChance(k, VR_DECAP_TEST_SPEED[2], d * max(1, cvar_hget(cvarh_vr_headshot_mult))));
 		float t0 = QF (t91);
@@ -1545,69 +1271,48 @@ void VR_Decap_BluntTest (float xTest)
 		                                      G->VR_DECAP_TEST_SPEED_[2],
 		                                      d * qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_headshot_mult)));
 		what = bi::sprintf (qstr::a_hard_s_blow_0f_damage, t0, d, t92).id ();
-		// if(m.classname == "monster_zombie") { d = max(d, 30); }
 		if (QCPP_SEQ (E (m)->classname, qstr::monster_zombie))
 		{
 			d = qbi::max_ (d, 30.0f);
 		}
-		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, dir);
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, at, dir);
-		// T_Damage_VRMelee(m, self, self, d);
 		qc::T_Damage_VRMelee (Ent (m), G->self, G->self, d);
-		// VR_Hit_End();
 		qc::VR_Hit_End ();
-		// else
-		// entity p = spawn();
 	}
 	else
 	{
 		int p = bi::spawn ().ofs ();
-		// p.owner = self;
 		Ent (p).set (&qfields::owner, G->self);
-		// p.movetype = MOVETYPE_FLYMISSILE;
 		Ent (p).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
-		// p.solid = SOLID_BBOX;
 		Ent (p).set (&qfields::solid, qk::SOLID_BBOX);
-		// p.angles = vectoangles(dir);
 		Ent (p).set (&qfields::angles, bi::vectoangles (dir));
-		// p.velocity = dir * ((xTest == 58) ? 600 : 1000);
 		Ent (p).set (&qfields::velocity, dir * (xTest == 58.0f ? 600.0f : 1000.0f));
-		// setorigin(p, at - dir * 6);
 		bi::setorigin (Ent (p), at - (dir * 6.0f));
-		// entity old = self;
 		int old = G->self.ofs ();
-		// self.takedamage = DAMAGE_NO; // (the blast spares you)
+		// (the blast spares you)
 		game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
-		// self = p;
 		G->self = Ent (p);
-		// other = m;
 		G->other = Ent (m);
-		// if(xTest == 56) { what = "a nail"; p.classname = "spike"; spike_touch(); }
 		if (xTest == 56.0f)
 		{
 			what = qstr::a_nail.id ();
 			Ent (p).set (&qfields::classname, qstr::spike);
 			qc::spike_touch ();
-			// else if(xTest == 57) { what = "a rocket"; p.classname = "missile"; T_MissileTouch(); }
 		}
 		else if (xTest == 57.0f)
 		{
 			what = qstr::a_rocket.id ();
 			Ent (p).set (&qfields::classname, qstr::missile);
 			qc::T_MissileTouch ();
-			// else { what = "a grenade"; p.classname = "grenade"; GrenadeTouch(); }
 		}
 		else
 		{
 			what = qstr::a_grenade.id ();
 			Ent (p).set (&qfields::classname, qstr::grenade);
 			qc::GrenadeTouch ();
-			// self = old;
 		}
 		G->self = Ent (old);
-		// self.takedamage = player;
 		game::self ().set (&qfields::takedamage, player);
-		// (vr_decap_pops > pops) ? "popped" : "not popped", vr_decap_rolls - rolls));
 	}
 	bi::bprint (bi::sprintf (qstr::poptest_g_s_at_the_head,
 	                         xTest,
@@ -1616,9 +1321,7 @@ void VR_Decap_BluntTest (float xTest)
 	                         quad,
 	                         G->vr_decap_pops > pops ? qstr::popped.id () : qstr::not_popped.id (),
 	                         G->vr_decap_rolls - rolls));
-	// bprint(sprintf(", headless %g, gibbed %g, health %g\n", m.vr_headless, m.vr_gib, m.health));
 	bi::bprint (bi::sprintf (qstr::headless_g_gibbed_g_health_g, E (m)->vr_headless, E (m)->vr_gib, E (m)->health));
-	// };
 }
 
 // vr_decap_test.qc:461
@@ -1628,460 +1331,313 @@ void VR_Decap_Test (float xTest)
 	const FnFrame frame (fnum::VR_Decap_Test);
 	float t2;
 	glm::vec3 at;
-	// if(xTest >= 49 && xTest <= 58)
 	if ((xTest >= 49.0f) && (xTest <= 58.0f))
 	{
-		// VR_Decap_BluntTest(xTest);
 		qc::VR_Decap_BluntTest (xTest);
-		// return;
 		return;
 	}
-	// if(xTest >= 40 && xTest <= 48)
 	if ((xTest >= 40.0f) && (xTest <= 48.0f))
 	{
-		// VR_Decap_PopTest(xTest);
 		qc::VR_Decap_PopTest (xTest);
-		// return;
 		return;
 	}
-	// if(xTest == 32)
 	if (xTest == 32.0f)
 	{
-		// VR_Gore_Print(sprintf("gremlingrabtest: held=%g\n", ragdollheld(self, cVR_MainHand)));
 		bi::ragdollheld (G->self, qk::cVR_MainHand);
 		qc::VR_Gore_Print (Str (QI (bi::sprintf (qstr::gremlingrabtest_held_g_nl, F (OFS_RETURN)).bits ())));
-		// return;
 		return;
 	}
-	// if(xTest == 30)
 	if (xTest == 30.0f)
 	{
-		// entity small = spawn(); small.vr_rigid = 1; small.classname = "vr_smallgib"; small.vr_sgib = time;
 		int small_ = bi::spawn ().ofs ();
 		Ent (small_).set (&qfields::vr_rigid, 1.0f);
 		Ent (small_).set (&qfields::classname, qstr::vr_smallgib);
 		Ent (small_).set (&qfields::vr_sgib, G->time);
-		// float rejected = !VR_Button_Thrown(small);
 		float rejected = !qc::VR_Button_Thrown (Ent (small_));
-		// small.classname = "gib"; small.vr_sgib = 0;
 		Ent (small_).set (&qfields::classname, qstr::gib);
 		Ent (small_).set (&qfields::vr_sgib, 0.0f);
-		// VR_Gore_Print(sprintf("buttongibtest: small_rejected=%g large_allowed=%g\n", rejected, VR_Button_Thrown(small)));
 		float t90 = qc::VR_Button_Thrown (Ent (small_));
 		qc::VR_Gore_Print (Str (QI (bi::sprintf (qstr::buttongibtest_small_rejected_g_large, rejected, t90).bits ())));
-		// remove(small);
 		bi::remove (Ent (small_));
-		// return;
 		return;
 	}
-	// if(xTest == 31)
 	if (xTest == 31.0f)
 	{
-		// entity g = find(world, classname, "monster_gremlin");
 		int g_ = bi::find (G->world, fld::classname, qstr::monster_gremlin).ofs ();
-		// if(g != world && g.health <= 0)
 		if (g_ != G->world.ofs () && E (g_)->health <= 0.0f)
 		{
-			// entity player = self; self = g;
 			const SelfScope selfScope {Ent (g_)};
-			// self.solid = SOLID_NOT;
 			game::self ().set (&qfields::solid, qk::SOLID_NOT);
-			// gremlin_flip8();
 			game::playFrame (game::Fn (fnum::gremlin_flip8));
-			// VR_Corpse_Watch(g);
 			qc::VR_Corpse_Watch (Ent (g_));
-			// self = player;
 		}
-		// return;
 		return;
 	}
-	// float heads = VR_Decap_TestHeads();
 	float heads = qc::VR_Decap_TestHeads ();
-	// float before = vr_decap_count;
 	float before = G->vr_decap_count;
-	// float pops = vr_decap_pops;
 	float pops = G->vr_decap_pops;
-	// entity m = VR_Decap_TestTarget((xTest != 5 && xTest != 8 && xTest != 10 && (xTest < 20 || xTest >= 24)));
 	float t0 = (xTest != 5.0f) && (xTest != 8.0f) && float (xTest != 10.0f);
 	if (QI (t0))
 	{
 		t2 = (xTest < 20.0f) || (xTest >= 24.0f);
 	}
 	int m = qc::VR_Decap_TestTarget (game::self (), float (t0 && t2)).ofs ();
-	// if(xTest == 33 && m != world)
 	if ((xTest == 33.0f) && (m != G->world.ofs ()))
 	{
-		// LightningDamage(self.origin + self.view_ofs, m.origin + 0.5 * (m.mins + m.maxs), self, 1);
 		qc::LightningDamage (E (G->self)->origin + E (G->self)->view_ofs,
 		                     E (m)->origin + (0.5f * (E (m)->mins + E (m)->maxs)),
 		                     G->self,
 		                     1.0f);
-		// VR_Gore_Print(sprintf("bodyshocktest: target=%s health=%g corpse=%g\n", m.classname, m.health, m.vr_corpse));
 		qc::VR_Gore_Print (Str (QI (
 		    bi::sprintf (qstr::bodyshocktest_target_s_health_g_corpse, E (m)->classname.bits (), E (m)->health, E (m)->vr_corpse)
 		        .bits ())));
-		// return;
 		return;
 	}
-	// if(xTest == 8)
 	if (xTest == 8.0f)
 	{
-		// for(entity hl = nextent(world); hl; hl = nextent(hl))
 		int hl = bi::nextent (G->world).ofs ();
 		while (frame.turn () && hl)
 		{
-			// if(hl.vr_headless && !hl.vr_gib && hl.health <= 0 && vlen(hl.origin - self.origin) < 400)
 			if (E (hl)->vr_headless && !E (hl)->vr_gib && (E (hl)->health <= 0.0f) &&
 			    (qbi::vlen (E (hl)->origin - E (G->self)->origin) < 400.0f))
 			{
-				// m = hl;
 				m = hl;
 			}
-			// }
 			hl = bi::nextent (Ent (hl)).ofs ();
 		}
 	}
-	// if(m == world)
 	if (m == G->world.ofs ())
 	{
-		// VR_Gore_Print(sprintf("decaptest: %g: no %s monster near\n", xTest, (xTest == 5 || xTest == 8 || xTest == 10) ? "dead" : "live"));
 		qc::VR_Gore_Print (Str (QI (
 		    bi::sprintf (qstr::decaptest_g_no_s_monster_near,
 		                 xTest,
 		                 (xTest == 5.0f) || (xTest == 8.0f) || (xTest == 10.0f) ? qstr::dead.id () : qstr::live.id ())
 		        .bits ())));
-		// return;
 		return;
 	}
-	// if(isragdoll(m))
 	if (bi::isragdoll (Ent (m)) != 0.0f)
 	{
-		// at = ragdollcut(m, 6);
 		at = bi::ragdollcut (Ent (m), 6.0f);
-		// else
-		// VR_Decap_HeadZone(m);
 	}
 	else
 	{
 		qc::VR_Decap_HeadZone (Ent (m));
-		// makevectors('0 1 0' * m.angles_y);
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (m)->angles.y);
-		// at = m.origin + v_forward * xHeadForward + VR_HeadSide(v_forward) + '0 0 1' * xHeadUp;
 		glm::vec3 v0 = E (m)->origin + (G->v_forward * G->xHeadForward);
 		v0 = v0 + qc::VR_HeadSide (G->v_forward);
 		at = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * G->xHeadUp);
-		// if(xTest == 19 || xTest == 28)
 	}
 	if ((xTest == 19.0f) || (xTest == 28.0f))
 	{
-		// VR_Decap_Sweep(m, xTest == 28 ? 45 : 0);
 		qc::VR_Decap_Sweep (Ent (m), xTest == 28.0f ? 45.0f : 0.0f);
-		// return;
 		return;
 	}
-	// if(xTest == 11)
 	if (xTest == 11.0f)
 	{
-		// m.health = 1; // (no blow: the next one kills it, a thrown axe's)
+		// (no blow: the next one kills it, a thrown axe's)
 		Ent (m).set (&qfields::health, 1.0f);
-		// VR_Gore_Print(sprintf("decaptest: 11 %s at health 1\n", m.classname));
 		qc::VR_Gore_Print (Str (QI (bi::sprintf (qstr::decaptest_11_s_at_health_1, E (m)->classname.bits ()).bits ())));
-		// return;
 		return;
 	}
-	// float dmg = 30;
 	float dmg = 30.0f;
-	// string what = "";
 	int what = qstr::empty.id ();
-	// if(xTest == 8)
 	if (xTest == 8.0f)
 	{
-		// what = "gibbed";
 		what = qstr::gibbed.id ();
-		// T_Damage(m, self, self, 1000);
 		qc::T_Damage (Ent (m), G->self, G->self, 1000.0f);
-		// else if(xTest == 5)
 	}
 	else if (xTest == 5.0f)
 	{
-		// what = "a slash at a corpse's head";
 		what = qstr::a_slash_at_a_corpse_s.id ();
-		// VR_Decap_TestBlow(at, VR_MTHING_SWORD, VR_MKIND_SLASH, 0.7, 0, 8);
 		qc::VR_Decap_TestBlow (game::self (), at, qk::VR_MTHING_SWORD, qk::VR_MKIND_SLASH, 0.699999988f, 0.0f, 8.0f);
-		// if(!VR_Decap_CorpseBlow(m, cVR_MainHand, at))
 		if (!QI (qc::VR_Decap_CorpseBlow (Ent (m), qk::cVR_MainHand, at)))
 		{
-			// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
 			qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, at, qbi::normalize (at - E (G->self)->origin));
-			// T_Damage(m, self, self, dmg);
 			qc::T_Damage (Ent (m), G->self, G->self, dmg);
-			// VR_Hit_End();
 			qc::VR_Hit_End ();
 		}
-		// else if(xTest == 6 || xTest == 10)
 	}
 	else if ((xTest == 6.0f) || (xTest == 10.0f))
 	{
-		// what = (xTest == 6) ? "the chainsaw" : "the chainsaw at a corpse's head";
 		what = xTest == 6.0f ? qstr::the_chainsaw.id () : qstr::the_chainsaw_at_a_corpse_s.id ();
-		// if(xTest == 6)
 		if (xTest == 6.0f)
 		{
-			// m.health = 1;
 			Ent (m).set (&qfields::health, 1.0f);
 		}
-		// VR_Decap_TestBlow(at, VR_MTHING_SAW, VR_MKIND_SLASH, 0.8, 0, 0.5);
 		qc::VR_Decap_TestBlow (game::self (), at, qk::VR_MTHING_SAW, qk::VR_MKIND_SLASH, 0.800000012f, 0.0f, 0.5f);
-		// float saw = VR_Decap_Saw(m, cVR_MainHand, at);
 		float saw = qc::VR_Decap_Saw (Ent (m), qk::cVR_MainHand, at);
-		// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, at, qbi::normalize (at - E (G->self)->origin));
-		// VR_DamageCredit_SetWeapon(self, WID_CHAINSAW);
 		qc::VR_DamageCredit_SetWeapon (G->self, WID_CHAINSAW);
-		// if(saw != 2)
 		if (saw != 2.0f)
 		{
-			// vr_dmg_dealonly = TRUE; // (a chainsaw's tick: VR_Chainsaw_Cut)
+			// (a chainsaw's tick: VR_Chainsaw_Cut)
 			G->vr_dmg_dealonly = 1.0f;
-			// T_Damage(m, self, self, 8);
 			qc::T_Damage (Ent (m), G->self, G->self, 8.0f);
 		}
-		// VR_Hit_End();
 		qc::VR_Hit_End ();
-		// if(saw == 1)
 		if (saw == 1.0f)
 		{
-			// VR_Decap_After(m);
 			qc::VR_Decap_After (Ent (m));
 		}
-		// else if(xTest >= 20 && xTest <= 22)
 	}
 	else if ((xTest >= 20.0f) && (xTest <= 22.0f))
 	{
-		// what = "a headshot on a corpse";
 		what = qstr::a_headshot_on_a_corpse.id ();
-		// vector playerOrigin = self.origin;
 		glm::vec3 playerOrigin = E (G->self)->origin;
-		// vector away = at - m.origin;
 		glm::vec3 away = at - E (m)->origin;
-		// away_z = 0;
 		away.z = 0.0f;
-		// setorigin(self, at + normalize(away) * 64 + '0 0 24' - self.view_ofs);
 		bi::setorigin (G->self,
 		               ((at + (qbi::normalize (away) * 64.0f)) + glm::vec3 (0.0f, 0.0f, 24.0f)) - E (G->self)->view_ofs);
-		// VR_Decap_TestShot(xTest == 22 ? QVR_DECAP_LIGHTNING : xTest == 21 ? QVR_DECAP_SSG : QVR_DECAP_SHOTGUN, at);
 		qc::VR_Decap_TestShot (xTest == 22.0f ? qk::QVR_DECAP_LIGHTNING
 		                                      : (xTest == 21.0f ? qk::QVR_DECAP_SSG : qk::QVR_DECAP_SHOTGUN),
 		                       at);
-		// setorigin(self, playerOrigin);
 		bi::setorigin (G->self, playerOrigin);
-		// else if(xTest >= 23 && xTest <= 27)
 	}
 	else if ((xTest >= 23.0f) && (xTest <= 27.0f))
 	{
-		// what = "a blunt head blow";
 		what = qstr::a_blunt_head_blow.id ();
-		// if(xTest == 24 || xTest == 26 || xTest == 27) { m.health = 1; }
 		if ((xTest == 24.0f) || (xTest == 26.0f) || (xTest == 27.0f))
 		{
 			Ent (m).set (&qfields::health, 1.0f);
 		}
-		// if(xTest == 25) { m.health = 500; }
 		if (xTest == 25.0f)
 		{
 			Ent (m).set (&qfields::health, 500.0f);
 		}
-		// if(xTest == 26) { at = m.origin; what = "a blunt body blow"; }
 		if (xTest == 26.0f)
 		{
 			at = E (m)->origin;
 			what = qstr::a_blunt_body_blow.id ();
 		}
-		// VR_Decap_TestBlow(at, VR_MTHING_FIST, VR_MKIND_POMMEL, 0.7, 0, 8);
 		qc::VR_Decap_TestBlow (game::self (), at, qk::VR_MTHING_FIST, qk::VR_MKIND_POMMEL, 0.699999988f, 0.0f, 8.0f);
-		// if(xTest == 27)
 		if (xTest == 27.0f)
 		{
-			// entity b = VR_Blow(cVR_MainHand);
 			int b = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
-			// b.mh_thing = VR_MTHING_AXE;
 			Ent (b).set (&qfields::mh_thing, qk::VR_MTHING_AXE);
-			// b.mh_kind = VR_MKIND_SLASH;
 			Ent (b).set (&qfields::mh_kind, qk::VR_MKIND_SLASH);
-			// b.mh_wid = WID_MJOLNIR;
 			Ent (b).set (&qfields::mh_wid, WID_MJOLNIR);
-			// what = "Mjolnir's head blow";
 			what = qstr::mjolnir_s_head_blow.id ();
 		}
-		// if(xTest == 23)
 		if (xTest == 23.0f)
 		{
-			// if(!VR_Decap_CorpseBlow(m, cVR_MainHand, at)) { T_Damage(m, self, self, dmg); }
 			if (!QI (qc::VR_Decap_CorpseBlow (Ent (m), qk::cVR_MainHand, at)))
 			{
 				qc::T_Damage (Ent (m), G->self, G->self, dmg);
 			}
-			// else
-			// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
 		}
 		else
 		{
 			qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, at, qbi::normalize (at - E (G->self)->origin));
-			// T_Damage_VRMelee(m, self, self, dmg);
 			qc::T_Damage_VRMelee (Ent (m), G->self, G->self, dmg);
-			// VR_Hit_End();
 			qc::VR_Hit_End ();
-			// else if(xTest >= 12 && xTest <= 18)
 		}
 	}
 	else if ((xTest >= 12.0f) && (xTest <= 18.0f))
 	{
-		// float weapon = QVR_DECAP_SHOTGUN;
 		float weapon = qk::QVR_DECAP_SHOTGUN;
-		// vector aim = at;
 		glm::vec3 aim = at;
-		// if(xTest == 12) { what = "a shotgun headshot"; m.health = VR_Decap_TestBlastDamage(weapon) - 1; }
 		switch (qcpp_case (xTest))
 		{
 			case 12:
 				what = qstr::a_shotgun_headshot.id ();
 				Ent (m).set (&qfields::health, qc::VR_Decap_TestBlastDamage (weapon) - 1.0f);
-				// else if(xTest == 13) { weapon = QVR_DECAP_SSG; what = "a super shotgun headshot"; m.health = VR_Decap_TestBlastDamage(weapon) - 1; }
 				break;
 			case 13:
 				weapon = qk::QVR_DECAP_SSG;
 				what = qstr::a_super_shotgun_headshot.id ();
 				Ent (m).set (&qfields::health, qc::VR_Decap_TestBlastDamage (weapon) - 1.0f);
-				// else if(xTest == 14) { weapon = QVR_DECAP_SSG; what = "a super shotgun headshot, overkill"; m.health = 1; }
 				break;
 			case 14:
 				weapon = qk::QVR_DECAP_SSG;
 				what = qstr::a_super_shotgun_headshot_overkill.id ();
 				Ent (m).set (&qfields::health, 1.0f);
-				// else if(xTest == 15) { weapon = QVR_DECAP_LIGHTNING; what = "a lightning bolt at the head"; m.health = 1; }
 				break;
 			case 15:
 				weapon = qk::QVR_DECAP_LIGHTNING;
 				what = qstr::a_lightning_bolt_at_the_head.id ();
 				Ent (m).set (&qfields::health, 1.0f);
-				// else if(xTest == 16) { what = "a shotgun body shot"; m.health = 1; aim = m.origin + '0 0 4'; }
 				break;
 			case 16:
 				what = qstr::a_shotgun_body_shot.id ();
 				Ent (m).set (&qfields::health, 1.0f);
 				aim = E (m)->origin + glm::vec3 (0.0f, 0.0f, 4.0f);
-				// else if(xTest == 17) { what = "a shotgun headshot not killing"; m.health = max(m.health, 500); }
 				break;
 			case 17:
 				what = qstr::a_shotgun_headshot_not_killing.id ();
 				Ent (m).set (&qfields::health, qbi::max_ (E (m)->health, 500.0f));
-				// else { weapon = QVR_DECAP_LIGHTNING; what = "a lightning bolt at the body"; m.health = 1; aim = m.origin + '0 0 4'; }
 				break;
 			default:
 				weapon = qk::QVR_DECAP_LIGHTNING;
 				what = qstr::a_lightning_bolt_at_the_body.id ();
 				Ent (m).set (&qfields::health, 1.0f);
 				aim = E (m)->origin + glm::vec3 (0.0f, 0.0f, 4.0f);
-				// if(m.classname == "monster_zombie")
 				break;
 		}
 		if (QCPP_SEQ (E (m)->classname, qstr::monster_zombie))
 		{
-			// m.health = 60; // (a zombie: its own health, as it always is)
+			// (a zombie: its own health, as it always is)
 			Ent (m).set (&qfields::health, 60.0f);
 		}
-		// VR_Gore_Print(sprintf("decaptest: %g at health %g\n", xTest, m.health));
 		qc::VR_Gore_Print (Str (QI (bi::sprintf (qstr::decaptest_g_at_health_g_nl, xTest, E (m)->health).bits ())));
-		// VR_Decap_TestShot(weapon, aim);
 		qc::VR_Decap_TestShot (weapon, aim);
-		// else
-		// float thing = (xTest == 9 || xTest == 61 || xTest == 29) ? VR_MTHING_AXE : VR_MTHING_SWORD;
 	}
 	else
 	{
 		float thing = (xTest == 9.0f) || (xTest == 61.0f) || (xTest == 29.0f) ? qk::VR_MTHING_AXE : qk::VR_MTHING_SWORD;
-		// float kind = VR_MKIND_SLASH;
 		float kind = qk::VR_MKIND_SLASH;
-		// float f = 0.7;
 		float f = 0.699999988f;
-		// float along = 0;
 		float along = 0.0f;
-		// float speed = 8;
 		float speed = 8.0f;
-		// if(xTest == 2) { what = "a stab"; along = 1; }
 		switch (qcpp_case (xTest))
 		{
 			case 2:
 				what = qstr::a_stab.id ();
 				along = 1.0f;
-				// else if(xTest == 3) { what = "a pommel strike"; f = -0.15; kind = VR_MKIND_POMMEL; }
 				break;
 			case 3:
 				what = qstr::a_pommel_strike.id ();
 				f = -0.150000006f;
 				kind = qk::VR_MKIND_POMMEL;
-				// else if(xTest == 4) { what = "a slow slash"; speed = max(0.2, cvar_hget(cvarh_vr_decap_speed) * 0.5); }
 				break;
 			case 4:
 				what = qstr::a_slow_slash.id ();
 				speed = qbi::max_ (0.200000003f, qbi::cvar_hget (G->cvarh_vr_decap_speed) * 0.5f);
-				// else if(xTest == 7) { what = "a slash at full health"; dmg = 10; }
 				break;
 			case 7:
 				what = qstr::a_slash_at_full_health.id ();
 				dmg = 10.0f;
-				// else if(xTest == 61) { what = "an axe's slash swept through the neck"; f = 0.85; }
 				break;
 			case 61:
 				what = qstr::an_axe_s_slash_swept_through.id ();
 				f = 0.850000024f;
-				// else if(xTest == 29)
 				break;
 			case 29:
-				// what = "an axe's chop swept into the upper chest";
 				what = qstr::an_axe_s_chop_swept_into.id ();
-				// f = 0.85;
 				f = 0.850000024f;
-				// at = at - '0 0 16';
 				at = at - glm::vec3 (0.0f, 0.0f, 16.0f);
-				// else { what = (xTest == 9) ? "an axe's slash" : "a sword's slash"; f = (xTest == 9) ? 0.85 : 0.7; }
 				break;
 			default:
 				what = xTest == 9.0f ? qstr::an_axe_s_slash.id () : qstr::a_sword_s_slash.id ();
 				f = xTest == 9.0f ? 0.850000024f : 0.699999988f;
-				// if(xTest != 7)
 				break;
 		}
 		if (xTest != 7.0f)
 		{
-			// m.health = 1;
 			Ent (m).set (&qfields::health, 1.0f);
 		}
-		// VR_Decap_TestBlow(at, thing, kind, f, along, speed);
 		qc::VR_Decap_TestBlow (game::self (), at, thing, kind, f, along, speed);
-		// if(xTest == 29)
 		if (xTest == 29.0f)
 		{
-			// entity cb = VR_Blow(cVR_MainHand);
 			int cb = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
-			// vector down = normalize(cb.mh_c_dir + '0 0 -1');
 			glm::vec3 down = qbi::normalize (E (cb)->mh_c_dir + glm::vec3 (0.0f, 0.0f, -1.0f));
-			// cb.mh_c_dir = down;
 			Ent (cb).set (&qfields::mh_c_dir, down);
-			// cb.mh_vgrip = VR_Blow_ToPlaySpace(down) * speed;
 			Ent (cb).set (&qfields::mh_vgrip, qc::VR_Blow_ToPlaySpace (game::self (), down) * speed);
-			// cb.mh_vfar = cb.mh_vgrip;
 			Ent (cb).set (&qfields::mh_vfar, E (cb)->mh_vgrip);
-			// cb.mh_vnear = cb.mh_vgrip;
 			Ent (cb).set (&qfields::mh_vnear, E (cb)->mh_vgrip);
 		}
-		// if(xTest == 61 || xTest == 29)
 		if ((xTest == 61.0f) || (xTest == 29.0f))
 		{
-			// float struck = VR_Decap_TestSweep(m, at);
 			float struck = qc::VR_Decap_TestSweep (game::self (), Ent (m), at);
-			// VR_Gore_Print(sprintf("decaptest: 61 the sweep %s %s%s at %v\n", struck ? "strikes" : "misses", m.classname,
-			// m.vr_knockdown == 1 ? " (knocked down)" : "", VR_Blow(cVR_MainHand).mh_c_pos));
 			int ternary_77544 = struck != 0.0f ? qstr::strikes.id () : qstr::misses.id ();
 			int ternary_77545 = E (m)->vr_knockdown == 1.0f ? qstr::knocked_down.id () : qstr::empty.id ();
 			int t91 = qc::VR_Blow (game::self (), qk::cVR_MainHand).ofs ();
@@ -2092,35 +1648,25 @@ void VR_Decap_Test (float xTest)
 			                     ternary_77545,
 			                     E (t91)->mh_c_pos)
 			            .bits ())));
-			// if(!struck)
 			if (!QI (struck))
 			{
-				// m = world;
 				m = G->world.ofs ();
-				// else
-				// at = VR_Blow(cVR_MainHand).mh_c_pos;
 			}
 			else
 			{
 				at = E (qc::VR_Blow (game::self (), qk::cVR_MainHand))->mh_c_pos;
-				// if(m != world)
 			}
 		}
 		if (m != G->world.ofs ())
 		{
-			// VR_Hit_Begin(QVR_HITKIND_MELEE, cVR_MainHand, at, normalize(at - self.origin));
 			qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, qk::cVR_MainHand, at, qbi::normalize (at - E (G->self)->origin));
-			// T_Damage_VRMelee(m, self, self, dmg);
 			qc::T_Damage_VRMelee (Ent (m), G->self, G->self, dmg);
-			// VR_Hit_End();
 			qc::VR_Hit_End ();
 		}
-		// float headsNow = VR_Decap_TestHeads(); // (not in the call's arguments: a call there overwrites the ones before it)
+		// (not in the call's arguments: a call there overwrites the ones before it)
 	}
 	float headsNow = qc::VR_Decap_TestHeads ();
-	// float rag = isragdoll(m);
 	float rag = bi::isragdoll (Ent (m));
-	// (vr_decap_count > before) ? "beheaded" : "not beheaded", m.health, m.vr_headless));
 	int ternary_77548 = G->vr_decap_count > before ? qstr::beheaded.id () : qstr::not_beheaded.id ();
 	qc::VR_Gore_Print (Str (QI (
 	    bi::sprintf (qstr::decaptest_g_s_on_s_s,
@@ -2131,19 +1677,12 @@ void VR_Decap_Test (float xTest)
 	                 E (m)->health,
 	                 E (m)->vr_headless)
 	        .bits ())));
-	// VR_Gore_Print(sprintf(", ragdoll %g, heads %g -> %g, popped %g, gibbed %g\n", rag, heads, headsNow, vr_decap_pops - pops,
-	// m.vr_gib));
 	qc::VR_Gore_Print (Str (QI (
 	    bi::sprintf (qstr::ragdoll_g_heads_g_g_popped, rag, heads, headsNow, G->vr_decap_pops - pops, E (m)->vr_gib).bits ())));
-	// if(vr_decap_count > before && vr_decap_lasthead != world)
 	if ((G->vr_decap_count > before) && (G->vr_decap_lasthead != G->world))
 	{
-		// entity h = vr_decap_lasthead;
 		int h = G->vr_decap_lasthead.ofs ();
-		// vector neck = ragdollcut(m, 4);
 		glm::vec3 neck = bi::ragdollcut (Ent (m), 4.0f);
-		// VR_Gore_Print(sprintf("decaptest: head %s at %v (the neck %v), %.0f u/s %v", h.model, h.origin, neck, vlen(h.velocity),
-		// h.velocity));
 		qc::VR_Gore_Print (Str (QI (
 		    bi::sprintf (qstr::decaptest_head_s_at_v_the,
 		                 E (h)->model.bits (),
@@ -2152,12 +1691,10 @@ void VR_Decap_Test (float xTest)
 		                 qbi::vlen (E (h)->velocity),
 		                 E (h)->velocity)
 		        .bits ())));
-		// VR_Gore_Print(sprintf(", spin %.1f rad/s %v (gib %g, rigid %g)\n", vlen(h.vr_spin), h.vr_spin, h.vr_gib, h.vr_rigid));
 		qc::VR_Gore_Print (Str (QI (
 		    bi::sprintf (qstr::spin_1f_rad_s_v_gib, qbi::vlen (E (h)->vr_spin), E (h)->vr_spin, E (h)->vr_gib, E (h)->vr_rigid)
 		        .bits ())));
 	}
-	// };
 }
 
 // vr_decap_test.qc:722
@@ -2165,43 +1702,27 @@ void VR_Decap_TestFrame ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Decap_TestFrame);
-	// float ask = cvar_hget(cvarh_vr_decap_test);
 	float ask = qbi::cvar_hget (G->cvarh_vr_decap_test);
-	// if(!ask)
 	if (!QI (ask))
 	{
-		// return;
 		return;
 	}
-	// cvar_set("vr_decap_test", "0");
 	bi::cvar_set (qstr::vr_decap_test, qstr::n0);
-	// entity p = VR_Player();
 	int p = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// if(p == world)
 	if (p == G->world.ofs ())
 	{
-		// return;
 		return;
 	}
-	// entity oself = self;
 	int oself = G->self.ofs ();
-	// self = p;
 	G->self = Ent (p);
-	// if(cvar_hget(cvarh_vr_gore_test_crowd) > 0)
 	if (qbi::cvar_hget (G->cvarh_vr_gore_test_crowd) > 0.0f)
 	{
-		// VR_Gore_TestCrowd(ask, TRUE);
 		qc::VR_Gore_TestCrowd (ask, 1.0f);
-		// self = oself;
 		G->self = Ent (oself);
-		// return;
 		return;
 	}
-	// VR_Decap_Test(ask);
 	qc::VR_Decap_Test (ask);
-	// self = oself;
 	G->self = Ent (oself);
-	// };
 }
 } // namespace qc
 

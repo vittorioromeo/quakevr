@@ -170,21 +170,16 @@ void kn_idle_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::kn_idle_sound);
-	// if(random() < 0.2)
 	if (qbi::random () < 0.200000003f)
 	{
-		// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
+		// statue
 		if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 		{
-			// sound(self, CHAN_VOICE, VR_StatueFile("statue/idle.wav", "knight/idle.wav"), 1, ATTN_IDLE);
 			qc::sound (self, qk::CHAN_VOICE, qc::VR_StatueFile (qstr::statue_idle_wav, qstr::knight_idle_wav), 1.0f, qk::ATTN_IDLE);
-			// };
 			return;
 		}
-		// sound(self, CHAN_VOICE, "knight/idle.wav", 1, ATTN_IDLE);
 		qc::sound (self, qk::CHAN_VOICE, qstr::knight_idle_wav, 1.0f, qk::ATTN_IDLE);
 	}
-	// };
 }
 
 // orig_mon_knight.qc:99
@@ -192,21 +187,15 @@ static void knight_runatk1_act (Ent self)
 {
 	QCPP_VM ();
 	// void()    knight_runatk1    =[    $runattack1,        knight_runatk2    ]
-	// if(random() > 0.5)
 	if (qbi::random () > 0.5f)
 	{
-		// VR_SoundVaried(self, CHAN_WEAPON, "knight/sword2.wav", 1, ATTN_NORM);
 		qc::VR_SoundVaried (self, qk::CHAN_WEAPON, qstr::knight_sword2_wav, 1.0f, qk::ATTN_NORM);
-		// else
-		// VR_SoundVaried(self, CHAN_WEAPON, "knight/sword1.wav", 1, ATTN_NORM);
 	}
 	else
 	{
 		qc::VR_SoundVaried (self, qk::CHAN_WEAPON, qstr::knight_sword1_wav, 1.0f, qk::ATTN_NORM);
-		// ai_charge(20);
 	}
 	qc::ai_charge (self, 20.0f);
-	// };
 }
 
 // orig_mon_knight.qc:118
@@ -214,9 +203,7 @@ static void knight_atk1_act (Ent self)
 {
 	QCPP_VM ();
 	// void()    knight_atk1    =[    $attackb1,        knight_atk2    ]
-	// VR_SoundVaried(self, CHAN_WEAPON, "knight/sword1.wav", 1, ATTN_NORM);
 	qc::VR_SoundVaried (self, qk::CHAN_WEAPON, qstr::knight_sword1_wav, 1.0f, qk::ATTN_NORM);
-	// ai_charge(0);};
 	qc::ai_charge (self, 0.0f);
 }
 
@@ -225,41 +212,28 @@ void knight_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_pain);
-	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// r = random();
 	float r = qbi::random ();
-	// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
+	// statue
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 	{
-		// sound(self, CHAN_VOICE, VR_StatueFile("statue/pain.wav", "knight/khurt.wav"), 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qc::VR_StatueFile (qstr::statue_pain_wav, qstr::knight_khurt_wav), 1.0f, qk::ATTN_NORM);
-		// else
-		// sound(self, CHAN_VOICE, "knight/khurt.wav", 1, ATTN_NORM);
 	}
 	else
 	{
 		qc::sound (self, qk::CHAN_VOICE, qstr::knight_khurt_wav, 1.0f, qk::ATTN_NORM);
-		// if(r < 0.85)
 	}
 	if (r < 0.850000024f)
 	{
-		// knight_pain1();
 		game::playFrame (game::Fn (fnum::knight_pain1));
-		// self.pain_finished = time + 1;
 		self.set (&qfields::pain_finished, G->time + 1.0f);
-		// };
 		return;
 	}
-	// knight_painb1();
 	game::playFrame (game::Fn (fnum::knight_painb1), self);
-	// self.pain_finished = time + 1;
 	self.set (&qfields::pain_finished, G->time + 1.0f);
-	// };
 }
 
 // orig_mon_knight.qc:227
@@ -268,68 +242,47 @@ void knight_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_die);
 	const Ent self = game::self ();
-	// if(!VR_AG_Dying() && !(!VR_OtherFlags() && (self.spawnflags & 2)))
 	if (!qc::VR_AG_Dying () && !(!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f)))
 	{
-		// VR_DropKnightSword(FALSE);
 		qc::VR_DropKnightSword (self, 0.0f);
 	}
-	// if(self.health < -40)
 	if (self->health < -40.0f)
 	{
-		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-		// ThrowHead ("progs/h_knight.mdl", self.health);
 		// (adhead: an armed AD knight's own head, the Death Guard's, the Crossbow Knight's: VR_AM_HeadOf)
 		qc::ThrowHead (self, qc::VR_AM_HeadOf (self, qstr::progs_h_knight_mdl), self->health);
-		// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
+		// statue
 		if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 		{
-			// ThrowGib(VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl"), self.health);
 			int t90 = qc::VR_StatueFile (qstr::progs_statgib1_mdl, qstr::progs_vr_rock1_mdl).id ();
 			qc::ThrowGib (self, Str (t90), self->health);
-			// ThrowGib(VR_StatueFile("progs/statgib2.mdl", "progs/vr_rock2.mdl"), self.health);
 			int t91 = qc::VR_StatueFile (qstr::progs_statgib2_mdl, qstr::progs_vr_rock2_mdl).id ();
 			qc::ThrowGib (self, Str (t91), self->health);
-			// ThrowGib(VR_StatueFile("progs/statgib3.mdl", "progs/vr_rock3.mdl"), self.health);
 			int t92 = qc::VR_StatueFile (qstr::progs_statgib3_mdl, qstr::progs_vr_rock3_mdl).id ();
 			qc::ThrowGib (self, Str (t92), self->health);
-			// return;
 			return;
 		}
-		// ThrowGib("progs/gib1.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-		// ThrowGib("progs/gib2.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
-		// ThrowGib("progs/gib3.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
-		// return;
 		return;
 	}
-	// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
+	// statue
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)2.0f))
 	{
-		// sound(self, CHAN_VOICE, VR_StatueFile("statue/death.wav", "knight/kdeath.wav"), 1, ATTN_NORM);
 		int t93 = qc::VR_StatueFile (qstr::statue_death_wav, qstr::knight_kdeath_wav).id ();
 		qc::sound (G->self, qk::CHAN_VOICE, Str (t93), 1.0f, qk::ATTN_NORM);
-		// else
-		// sound(self, CHAN_VOICE, "knight/kdeath.wav", 1, ATTN_NORM);
 	}
 	else
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::knight_kdeath_wav, 1.0f, qk::ATTN_NORM);
-		// if(random() < 0.5)
 	}
 	if (qbi::random () < 0.5f)
 	{
-		// knight_die1();
 		game::playFrame (game::Fn (fnum::knight_die1));
-		// };
 		return;
 	}
-	// knight_dieb1();
 	game::playFrame (game::Fn (fnum::knight_dieb1));
-	// };
 }
 
 // orig_mon_knight.qc:269
@@ -337,35 +290,20 @@ void knight_pause (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_pause);
-	// sound(self, CHAN_VOICE, VR_StatueFile("statue/see.wav", "knight/ksight.wav"), 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qc::VR_StatueFile (qstr::statue_see_wav, qstr::knight_ksight_wav), 1.0f, qk::ATTN_NORM);
-	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
-	// self.th_stand = knight_stand1;
 	self.set (&qfields::th_stand, game::Fn (fnum::knight_stand1));
-	// self.th_walk = knight_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::knight_walk1));
-	// self.th_run = knight_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::knight_run1));
-	// self.th_melee = knight_atk1;
 	self.set (&qfields::th_melee, game::Fn (fnum::knight_atk1));
-	// self.th_pain = knight_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::knight_pain));
-	// self.th_die = knight_die;
 	self.set (&qfields::th_die, game::Fn (fnum::knight_die));
-	// self.use = SUB_Null;
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
-	// self.think = knight_run1;
 	self.set (&qfields::think, game::Fn (fnum::knight_run1));
-	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.think = FoundTarget;
 	self.set (&qfields::think, game::Fn (fnum::FoundTarget));
-	// self.delay = 0;
 	self.set (&qfields::delay, 0.0f);
-	// };
 }
 
 // orig_mon_knight.qc:291
@@ -373,15 +311,10 @@ void knight_pause1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::knight_pause1);
-	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
-	// self.use = knight_pause;
 	self.set (&qfields::use, game::Fn (fnum::knight_pause));
-	// self.think = knight_pause1;
 	self.set (&qfields::think, game::Fn (fnum::knight_pause1));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 /*QUAKED monster_knight (1 0 0) (-16 -16 -24) (16 16 40) Ambush Statue
@@ -396,146 +329,91 @@ void monster_knight ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_knight);
-	// if(VR_AKN_Replace()) return; // VR: its armed version, a sword in its hand (vr_agknight: vr_armedrepl.qc)
+	// VR: its armed version, a sword in its hand (vr_agknight: vr_armedrepl.qc)
 	if (qc::VR_AKN_Replace () != 0.0f)
 	{
 		return;
 	}
-	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f)
 	{
 		return;
 	}
 	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_knight, $painb9, knight_painb9); // VR: knocked down (vr_knockdown.qc): low: painb9 on rises
 	qc::VR_Knockdown_SetupOwn (game::self (), G->cvarh_vr_knockdown_chance_knight, 39.0f, game::Fn (fnum::knight_painb9));
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// precache_model("progs/knight.mdl");
 	bi::precache_model (qstr::progs_knight_mdl);
-	// precache_model("progs/h_knight.mdl");
 	bi::precache_model (qstr::progs_h_knight_mdl);
-	// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
+	// statue
 	if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)2.0f))
 	{
-		// precache_model(VR_StatueFile("progs/statgib1.mdl", "progs/vr_rock1.mdl"));
 		bi::precache_model (Str (QI (qc::VR_StatueFile (qstr::progs_statgib1_mdl, qstr::progs_vr_rock1_mdl).bits ())));
-		// precache_model(VR_StatueFile("progs/statgib2.mdl", "progs/vr_rock2.mdl"));
 		bi::precache_model (Str (QI (qc::VR_StatueFile (qstr::progs_statgib2_mdl, qstr::progs_vr_rock2_mdl).bits ())));
-		// precache_model(VR_StatueFile("progs/statgib3.mdl", "progs/vr_rock3.mdl"));
 		bi::precache_model (Str (QI (qc::VR_StatueFile (qstr::progs_statgib3_mdl, qstr::progs_vr_rock3_mdl).bits ())));
-		// precache_sound(VR_StatueFile("statue/see.wav", "knight/ksight.wav"));
 		bi::precache_sound (Str (QI (qc::VR_StatueFile (qstr::statue_see_wav, qstr::knight_ksight_wav).bits ())));
-		// precache_sound(VR_StatueFile("statue/idle.wav", "knight/idle.wav"));
 		bi::precache_sound (Str (QI (qc::VR_StatueFile (qstr::statue_idle_wav, qstr::knight_idle_wav).bits ())));
-		// precache_sound(VR_StatueFile("statue/pain.wav", "knight/khurt.wav"));
 		bi::precache_sound (Str (QI (qc::VR_StatueFile (qstr::statue_pain_wav, qstr::knight_khurt_wav).bits ())));
-		// precache_sound(VR_StatueFile("statue/death.wav", "knight/kdeath.wav"));
 		bi::precache_sound (Str (QI (qc::VR_StatueFile (qstr::statue_death_wav, qstr::knight_kdeath_wav).bits ())));
-		// else
-		// precache_sound("knight/kdeath.wav");
 	}
 	else
 	{
 		bi::precache_sound (qstr::knight_kdeath_wav);
-		// precache_sound("knight/khurt.wav");
 		bi::precache_sound (qstr::knight_khurt_wav);
-		// precache_sound("knight/ksight.wav");
 		bi::precache_sound (qstr::knight_ksight_wav);
-		// precache_sound("knight/idle.wav");
 		bi::precache_sound (qstr::knight_idle_wav);
-		// precache_sound("knight/sword1.wav");
 	}
 	bi::precache_sound (qstr::knight_sword1_wav);
-	// precache_sound("knight/sword2.wav");
 	bi::precache_sound (qstr::knight_sword2_wav);
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	if ((!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) &&
 	    !E (G->self)->cnt)
 	{
-		// self.cnt = -1;
 		game::self ().set (&qfields::cnt, -1.0f);
 	}
-	// self.health = 75;
 	game::self ().set (&qfields::health, 75.0f);
-	// monster_add_to_counter();
 	qc::monster_add_to_counter (game::self ());
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
-		// self.use = knight_start;
 		game::self ().set (&qfields::use, game::Fn (fnum::knight_start));
-		// return;
 		return;
 	}
-	// self.solid = SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/knight.mdl");
 	bi::setmodel (G->self, qstr::progs_knight_mdl);
-	// setsize(self, '-12 -12 -24', '12 12 26');
 	bi::setsize (G->self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 26.0f));
-	// if(!VR_OtherFlags() && (self.spawnflags & 2)) // statue
+	// statue
 	if (!qc::VR_OtherFlags () && (float)((int)E (G->self)->spawnflags & (int)2.0f))
 	{
-		// if(self.frame == 0)
 		if (E (G->self)->frame == 0.0f)
 		{
-			// self.frame = 44;
 			game::self ().set (&qfields::frame, 44.0f);
 		}
-		// self.skin = 1;
 		game::self ().set (&qfields::skin, 1.0f);
-		// if(!self.targetname)
 		if (QCPP_SNOT (E (G->self)->targetname))
 		{
-			// dprint("statue not targeted\n");
 			bi::dprint (qstr::statue_not_targeted_nl);
-			// dprint(self.classname);
 			bi::dprint (E (G->self)->classname);
-			// dprint(" at ");
 			bi::dprint (qstr::at);
-			// dprint(vtos(self.origin));
 			bi::dprint (bi::vtos (E (G->self)->origin));
-			// dprint("\n");
 			bi::dprint (qstr::nl);
-			// return;
 			return;
 		}
-		// self.use = knight_pause;
 		game::self ().set (&qfields::use, game::Fn (fnum::knight_pause));
-		// self.th_stand = knight_pause1;
 		game::self ().set (&qfields::th_stand, game::Fn (fnum::knight_pause1));
-		// self.th_walk = knight_pause1;
 		game::self ().set (&qfields::th_walk, game::Fn (fnum::knight_pause1));
-		// self.th_run = knight_pause1;
 		game::self ().set (&qfields::th_run, game::Fn (fnum::knight_pause1));
-		// walkmonster_start();
 		qc::walkmonster_start (game::self ());
-		// };
 		return;
 	}
-	// self.th_stand = knight_stand1;
 	game::self ().set (&qfields::th_stand, game::Fn (fnum::knight_stand1));
-	// self.th_walk = knight_walk1;
 	game::self ().set (&qfields::th_walk, game::Fn (fnum::knight_walk1));
-	// self.th_run = knight_run1;
 	game::self ().set (&qfields::th_run, game::Fn (fnum::knight_run1));
-	// self.th_melee = knight_atk1;
 	game::self ().set (&qfields::th_melee, game::Fn (fnum::knight_atk1));
-	// self.th_pain = knight_pain;
 	game::self ().set (&qfields::th_pain, game::Fn (fnum::knight_pain));
-	// self.th_die = knight_die;
 	game::self ().set (&qfields::th_die, game::Fn (fnum::knight_die));
-	// walkmonster_start();
 	qc::walkmonster_start (game::self ());
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

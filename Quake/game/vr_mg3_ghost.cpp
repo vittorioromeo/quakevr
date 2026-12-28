@@ -106,9 +106,8 @@ void mg3_ghost_alpha (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::mg3_ghost_alpha);
 	float ternary;
-	// float a = cvar_hget(cvarh_vr_mg3_ghost_alpha);
 	float a = qbi::cvar_hget (G->cvarh_vr_mg3_ghost_alpha);
-	// self.alpha = a >= 1 ? 0 : max(0.05, a); // (0: Quake's default, opaque, with its shadow)
+	// (0: Quake's default, opaque, with its shadow)
 	if (a >= 1.0f)
 	{
 		ternary = 0.0f;
@@ -118,7 +117,6 @@ void mg3_ghost_alpha (Ent self)
 		ternary = qbi::max_ (0.0500000007f, a);
 	}
 	self.set (&qfields::alpha, ternary);
-	// };
 }
 
 // vr_mg3_ghost.qc:61
@@ -126,13 +124,9 @@ void ghost_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_die);
-	// spawn_tfog(self.origin);
 	qc::spawn_tfog (self->origin);
-	// mg3_ghosts_gone = mg3_ghosts_gone + 1;
 	G->mg3_ghosts_gone = G->mg3_ghosts_gone + 1.0f;
-	// remove(self);
 	bi::remove (self);
-	// };
 }
 
 // vr_mg3_ghost.qc:68
@@ -140,17 +134,11 @@ void ghost_step (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ghost_step);
-	// vector vec = self.dest2 - self.origin;
 	glm::vec3 vec = self->dest2 - self->origin;
-	// vec_z = 0;
 	vec.z = 0.0f;
-	// vec = normalize(vec);
 	vec = qbi::normalize (vec);
-	// self.angles = vectoangles(vec);
 	self.set (&qfields::angles, bi::vectoangles (vec));
-	// self.velocity = vec * 150;
 	self.set (&qfields::velocity, vec * 150.0f);
-	// };
 }
 
 // vr_mg3_ghost.qc:80
@@ -158,19 +146,13 @@ static void ghost_stand5_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ghost_stand5 = [$stand5, ghost_stand1]
-	// self.count = self.count - 1;
 	self.set (&qfields::count, self->count - 1.0f);
-	// if(!self.count)
 	if (!QI (self->count))
 	{
-		// self.think = ghost_run1;
 		self.set (&qfields::think, game::Fn (fnum::ghost_run1));
-		// makevectors(random() * 360 * '0 1 0');
 		bi::makevectors ((qbi::random () * 360.0f) * glm::vec3 (0.0f, 1.0f, 0.0f));
-		// self.dest2 = self.dest1 + v_forward * self.wait;
 		self.set (&qfields::dest2, self->dest1 + (G->v_forward * self->wait));
 	}
-	// };
 }
 
 // vr_mg3_ghost.qc:96
@@ -185,33 +167,23 @@ void mg3_ghost_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::mg3_ghost_touch);
-	// if(!other || !other.health || self.health <= 0)
 	if ((QCPP_ENOT (G->other) || !E (G->other)->health) || E (G->self)->health <= 0.0f)
 	{
-		// return; // (dying already: a blow, or a touch before)
+		// (dying already: a blow, or a touch before)
 		return;
 	}
-	// if(self.pain_finished > time)
 	if (E (G->self)->pain_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// if(other.classname == "player")
 	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
-		// self.touch = SUB_Null;
 		game::self ().set (&qfields::touch, game::Fn (fnum::SUB_Null));
-		// self.handtouch = SUB_Null;
 		game::self ().set (&qfields::handtouch, game::Fn (fnum::SUB_Null));
-		// self.takedamage = DAMAGE_NO;
 		game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
-		// self.health = 0;
 		game::self ().set (&qfields::health, 0.0f);
-		// self.th_die();
 		QCALLD (E (G->self)->th_die);
 	}
-	// };
 }
 
 /*QUAKED monster_ghost (1 0 0) (-16 -16 -24) (16 16 32)
@@ -222,94 +194,60 @@ void monster_ghost ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_ghost);
-	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (game::self ()) != 0.0f)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// precache_model("progs/player.mdl");
 	bi::precache_model (qstr::progs_player_mdl);
-	// float r = random() * 5;
 	float r = qbi::random () * 5.0f;
-	// self.th_stand = ghost_stand1;
 	game::self ().set (&qfields::th_stand, game::Fn (fnum::ghost_stand1));
-	// self.th_walk = ghost_run1;
 	game::self ().set (&qfields::th_walk, game::Fn (fnum::ghost_run1));
-	// self.th_run = ghost_run1;
 	game::self ().set (&qfields::th_run, game::Fn (fnum::ghost_run1));
-	// if(!self.wait)
 	if (!QI (E (G->self)->wait))
 	{
-		// self.wait = 128;
 		game::self ().set (&qfields::wait, 128.0f);
 	}
-	// if(r < 1)
 	if (r < 1.0f)
 	{
-		// self.th_die = ghost_diea1;
 		game::self ().set (&qfields::th_die, game::Fn (fnum::ghost_diea1));
-		// else if(r < 2)
 	}
 	else if (r < 2.0f)
 	{
-		// self.th_die = ghost_dieb1;
 		game::self ().set (&qfields::th_die, game::Fn (fnum::ghost_dieb1));
-		// else if(r < 3)
 	}
 	else if (r < 3.0f)
 	{
-		// self.th_die = ghost_diec1;
 		game::self ().set (&qfields::th_die, game::Fn (fnum::ghost_diec1));
-		// else if(r < 4)
 	}
 	else if (r < 4.0f)
 	{
-		// self.th_die = ghost_died1;
 		game::self ().set (&qfields::th_die, game::Fn (fnum::ghost_died1));
-		// else
-		// self.th_die = ghost_diee1;
 	}
 	else
 	{
 		game::self ().set (&qfields::th_die, game::Fn (fnum::ghost_diee1));
-		// self.health = 10;
 	}
 	game::self ().set (&qfields::health, 10.0f);
-	// self.solid = SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// setmodel(self, "progs/player.mdl");
 	bi::setmodel (G->self, qstr::progs_player_mdl);
-	// mg3_ghost_alpha();
 	qc::mg3_ghost_alpha (game::self ());
-	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (G->self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
-	// self.takedamage = DAMAGE_YES;
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_YES);
-	// self.touch = mg3_ghost_touch;
 	game::self ().set (&qfields::touch, game::Fn (fnum::mg3_ghost_touch));
-	// self.handtouch = mg3_ghost_touch;
 	game::self ().set (&qfields::handtouch, game::Fn (fnum::mg3_ghost_touch));
-	// self.movetype = MOVETYPE_FLY;
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_FLY);
-	// self.dest1 = self.origin; // home
+	// home
 	game::self ().set (&qfields::dest1, E (G->self)->origin);
-	// makevectors(random() * 360 * '0 1 0');
 	bi::makevectors ((qbi::random () * 360.0f) * glm::vec3 (0.0f, 1.0f, 0.0f));
-	// self.dest2 = self.dest1 + v_forward * self.wait;
 	game::self ().set (&qfields::dest2, E (G->self)->dest1 + (G->v_forward * E (G->self)->wait));
-	// self.th_stand();
 	QCALLD (E (G->self)->th_stand);
-	// self.count = floor(random() * 5 + 0.5) + 3; // stand loops before the next move
+	// stand loops before the next move
 	game::self ().set (&qfields::count, qbi::floor ((qbi::random () * 5.0f) + 0.5f) + 3.0f);
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

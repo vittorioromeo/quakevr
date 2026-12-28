@@ -62,21 +62,14 @@ void ad_mapvar_setuparray ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mapvar_setuparray);
-	// ad_bitindex = 0; ad_bitpow = 1;
 	float ad_bitindex = 0.0f;
 	float ad_bitpow = 1.0f;
-	// while (ad_bitindex < 24) {
 	while (frame.turn () && (ad_bitindex < 24.0f))
 	{
-		// ad_bitflags[ad_bitindex] = ad_bitpow;
 		game::ref (G->ad_bitflags, ad_bitindex) = ad_bitpow;
-		// ad_bitpow = ad_bitpow * 2;
 		ad_bitpow = ad_bitpow * 2.0f;
-		// ad_bitindex = ad_bitindex + 1;
 		ad_bitindex = ad_bitindex + 1.0f;
 	}
-	// }
-	// };
 }
 
 // ad/ad_client_mapvar.qc:87
@@ -84,18 +77,12 @@ void ad_mapvar_reset ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_mapvar_reset);
-	// ad_mapv_bank = 0;
 	float ad_mapv_bank = 0.0f;
-	// while (ad_mapv_bank < ad_MAPV_BLCK) {
 	while (frame.turn () && (ad_mapv_bank < qk::ad_MAPV_BLCK))
 	{
-		// ad_mapvar[ad_mapv_bank] = 0;
 		game::ref (G->ad_mapvar, ad_mapv_bank) = 0.0f;
-		// ad_mapv_bank = ad_mapv_bank + 1;
 		ad_mapv_bank = ad_mapv_bank + 1.0f;
 	}
-	// }
-	// };
 }
 
 // ad/ad_client_mapvar.qc:100
@@ -103,29 +90,22 @@ float ad_query_mapvar (float ad_mapv_indx)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_query_mapvar);
-	// ad_mapv_bank = floor(ad_mapv_indx/ad_MAPV_BITS);
 	float ad_mapv_bank = qbi::floor (ad_mapv_indx / qk::ad_MAPV_BITS);
-	// ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank*ad_MAPV_BITS);
 	float ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * qk::ad_MAPV_BITS);
-	// if (ad_mapv_bank < 0 || ad_mapv_bank >= ad_MAPV_BLCK) ad_mapv_bank = 0;
 	if ((ad_mapv_bank < 0.0f) || (ad_mapv_bank >= qk::ad_MAPV_BLCK))
 	{
 		ad_mapv_bank = 0.0f;
 	}
-	// if (ad_mapv_cell < 0 || ad_mapv_cell >= ad_MAPV_BITS) ad_mapv_cell = 0;
 	if ((ad_mapv_cell < 0.0f) || (ad_mapv_cell >= qk::ad_MAPV_BITS))
 	{
 		ad_mapv_cell = 0.0f;
 	}
-	// ad_mapv_bit = ad_mapvar[ad_mapv_bank] & ad_bitflags[ad_mapv_cell];
 	float t0 = game::at (G->ad_mapvar, ad_mapv_bank);
 	float ad_mapv_bit = (float)((int)t0 & (int)game::at (G->ad_bitflags, ad_mapv_cell));
-	// if (ad_mapv_bit > 0) return ad_TRUE;
 	if (ad_mapv_bit > 0.0f)
 	{
 		return 1.0f;
 	}
-	// else return ad_FALSE;
 	return 0.0f;
 }
 
@@ -134,34 +114,26 @@ void ad_update_mapvar (float ad_mapv_indx, float ad_mapv_val)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_update_mapvar);
-	// ad_mapv_bank = floor(ad_mapv_indx/ad_MAPV_BITS);
 	float ad_mapv_bank = qbi::floor (ad_mapv_indx / qk::ad_MAPV_BITS);
-	// ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank*ad_MAPV_BITS);
 	float ad_mapv_cell = ad_mapv_indx - (ad_mapv_bank * qk::ad_MAPV_BITS);
-	// if (ad_mapv_bank < 0 || ad_mapv_bank >= ad_MAPV_BLCK) ad_mapv_bank = 0;
 	if ((ad_mapv_bank < 0.0f) || (ad_mapv_bank >= qk::ad_MAPV_BLCK))
 	{
 		ad_mapv_bank = 0.0f;
 	}
-	// if (ad_mapv_cell < 0 || ad_mapv_cell >= ad_MAPV_BITS) ad_mapv_cell = 0;
 	if ((ad_mapv_cell < 0.0f) || (ad_mapv_cell >= qk::ad_MAPV_BITS))
 	{
 		ad_mapv_cell = 0.0f;
 	}
-	// ad_mapvar[ad_mapv_bank] = ad_mapvar[ad_mapv_bank] - (ad_mapvar[ad_mapv_bank] & ad_bitflags[ad_mapv_cell]);
 	float t0 = game::at (G->ad_mapvar, ad_mapv_bank);
 	float t1 = game::at (G->ad_mapvar, ad_mapv_bank);
 	t1 = (float)((int)t1 & (int)game::at (G->ad_bitflags, ad_mapv_cell));
 	game::ref (G->ad_mapvar, ad_mapv_bank) = t0 - t1;
-	// if (ad_mapv_val == ad_TRUE) {
 	if (ad_mapv_val == 1.0f)
 	{
-		// ad_mapvar[ad_mapv_bank] = ad_mapvar[ad_mapv_bank] | ad_bitflags[ad_mapv_cell];
 		t0 = game::at (G->ad_mapvar, ad_mapv_bank);
 		t0 = (float)((int)t0 | (int)game::at (G->ad_bitflags, ad_mapv_cell));
 		game::ref (G->ad_mapvar, ad_mapv_bank) = t0;
 	}
-	// };
 }
 
 // ad/ad_client_mapvar.qc:148
@@ -169,11 +141,8 @@ void ad_mapvar_range (glm::vec3 ad_mapv_range)
 {
 	const FnFrame frame (fnum::ad_mapvar_range);
 	glm::vec3 ad_mapv_dest;
-	// ad_mapv_dest_x = fabs(rint(ad_mapv_range_x));
 	ad_mapv_dest.x = qbi::fabs (qbi::rint (ad_mapv_range.x));
-	// ad_mapv_dest_y = fabs(rint(ad_mapv_range_y));
 	ad_mapv_dest.y = qbi::fabs (qbi::rint (ad_mapv_range.y));
-	// ad_mapv_dest_z = fabs(rint(ad_mapv_range_z));
 	ad_mapv_dest.z = qbi::fabs (qbi::rint (ad_mapv_range.z));
 	// if (ad_mapv_dest_x >= (ad_MAPV_BLCK*ad_MAPV_BITS))
 	if (ad_mapv_dest.x >= 132.0f)
@@ -187,33 +156,22 @@ void ad_mapvar_range (glm::vec3 ad_mapv_range)
 		// ad_mapv_dest_y = (ad_MAPV_BLCK*ad_MAPV_BITS) - 1;
 		ad_mapv_dest.y = 131.0f;
 	}
-	// if (ad_mapv_dest_z > 1) ad_mapv_dest_z = 1;
 	if (ad_mapv_dest.z > 1.0f)
 	{
 		ad_mapv_dest.z = 1.0f;
 	}
-	// if (ad_mapv_dest_x > ad_mapv_dest_y) {
 	if (ad_mapv_dest.x > ad_mapv_dest.y)
 	{
-		// ad_mapv_swap = ad_mapv_dest_x;
 		float ad_mapv_swap = ad_mapv_dest.x;
-		// ad_mapv_dest_x = ad_mapv_dest_y;
 		ad_mapv_dest.x = ad_mapv_dest.y;
-		// ad_mapv_dest_y = ad_mapv_swap;
 		ad_mapv_dest.y = ad_mapv_swap;
 	}
-	// ad_mapv_loop = ad_mapv_dest_x;
 	float ad_mapv_loop = ad_mapv_dest.x;
-	// while (ad_mapv_loop <= ad_mapv_dest_y) {
 	while (frame.turn () && (ad_mapv_loop <= ad_mapv_dest.y))
 	{
-		// ad_update_mapvar(ad_mapv_loop, ad_mapv_dest_z);
 		qc::ad_update_mapvar (ad_mapv_loop, ad_mapv_dest.z);
-		// ad_mapv_loop = ad_mapv_loop + 1;
 		ad_mapv_loop = ad_mapv_loop + 1.0f;
 	}
-	// }
-	// };
 }
 
 // ad/ad_client_mapvar.qc:183
@@ -221,70 +179,43 @@ void ad_display_mapvar (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_display_mapvar);
-	// if ( !(self.flags & ad_FL_CLIENT) ) return;
 	if (!QI ((float)((int)self->flags & (int)qk::FL_CLIENT)))
 	{
 		return;
 	}
-	// if (ad_developer == 0) {
 	if (G->ad_developer == 0.0f)
 	{
-		// sprint(self,"\b[IMPULSE]\b Only works in developer mode!\n");
 		qc::sprint (self, qstr::only_works_in_developer_mode_nl);
-		// return;
 		return;
 	}
-	// if (!ad_mapvar_cvar) {
 	if (!QI (G->ad_mapvar_cvar))
 	{
-		// sprint(self,"\b[MAPVAR]\b System has not been setup yet!\n");
 		qc::sprint (self, qstr::system_has_not_been_setup_yet);
-		// return;
 		return;
 	}
-	// self.impulse = 0;
 	self.set (&qfields::impulse, 0.0f);
-	// ad_loopbank = ad_loopcell = 0;
 	float ad_loopcell = 0.0f;
 	float ad_loopbank = 0.0f;
-	// dprint("\n\b[MAPVAR]\b Current System Values\n");
-	// dprint("--------------------------------------\n");
 	game::dprint (qstr::nl_current_system_values_nl, qstr::nl);
-	// while (ad_loopbank < ad_MAPV_BLCK) {
 	while (frame.turn () && (ad_loopbank < qk::ad_MAPV_BLCK))
 	{
-		// dprint("Bank "); dprint(ftos(ad_loopbank)); dprint(" - ");
 		game::dprint (qstr::bank, ad_loopbank, qstr::space_dash_space);
-		// ad_loopcell = 0; ad_loopspace = 4;
 		ad_loopcell = 0.0f;
 		float ad_loopspace = 4.0f;
-		// while (ad_loopcell < ad_MAPV_BITS) {
 		while (frame.turn () && (ad_loopcell < qk::ad_MAPV_BITS))
 		{
-			// ad_loopval = ad_query_mapvar((ad_loopbank*ad_MAPV_BITS)+ad_loopcell);
 			float ad_loopval = qc::ad_query_mapvar ((ad_loopbank * qk::ad_MAPV_BITS) + ad_loopcell);
-			// dprint(ftos(ad_loopval));
 			game::dprint (ad_loopval);
-			// ad_loopcell = ad_loopcell+1;
 			ad_loopcell = ad_loopcell + 1.0f;
-			// if (ad_loopcell == ad_loopspace) {
 			if (!(ad_loopcell == ad_loopspace))
 				continue;
-			// dprint(" ");
 			bi::dprint (qstr::space);
-			// ad_loopspace = ad_loopspace+4;
 			ad_loopspace = ad_loopspace + 4.0f;
 		}
-		// }
-		// dprint("\n");
 		bi::dprint (qstr::nl_2);
-		// ad_loopbank = ad_loopbank+1;
 		ad_loopbank = ad_loopbank + 1.0f;
 	}
-	// }
-	// dprint("--------------------------------------\n");
 	bi::dprint (qstr::nl);
-	// };
 }
 
 // ad/ad_client_mapvar.qc:225
@@ -293,89 +224,64 @@ void ad_trigger_mapvar_base_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_base_use);
 	const Ent self = game::self ();
-	// if (self.ad_estate & ad_ESTATE_BLOCK) return;
 	if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 	{
 		return;
 	}
-	// if (self.ad_attack_finished > time) return;
 	if (self->ad_attack_finished > G->time)
 	{
 		return;
 	}
-	// if (self.style == ad_MAPV_UPDATE) {
 	if (self->style == qk::ad_MAPV_UPDATE)
 	{
-		// self.lefty = self.cnt;
 		self.set (&qfields::lefty, self->cnt);
-		// ad_update_mapvar(self.count, self.cnt);
 		qc::ad_update_mapvar (self->count, self->cnt);
-		// else if (self.style == ad_MAPV_TOGGLE) {
 	}
 	else if (self->style == qk::ad_MAPV_TOGGLE)
 	{
-		// self.lefty = ad_query_mapvar(self.count);
 		self.set (&qfields::lefty, qc::ad_query_mapvar (self->count));
-		// self.lefty = 1 - self.lefty;
 		self.set (&qfields::lefty, 1.0f - self->lefty);
-		// ad_update_mapvar(self.count, self.lefty);
 		qc::ad_update_mapvar (self->count, self->lefty);
-		// else {
-		// self.lefty = ad_query_mapvar(self.count);
 	}
 	else
 	{
 		self.set (&qfields::lefty, qc::ad_query_mapvar (self->count));
-		// if (self.lefty == ad_FALSE) {
 	}
 	if (self->lefty == 0.0f)
 	{
-		// if (self.target != "") ad_trigger_strs(self.target, ad_activator);
 		if (QI (QCPP_SNE (self->target, qstr::empty)))
 		{
 			qc::ad_trigger_strs (self->target, G->ad_activator);
 		}
-		// else {
-		// if (self.ad_target2 != "") ad_trigger_strs(self.ad_target2, ad_activator);
 	}
 	else if (QI (QCPP_SNE (self->ad_target2, qstr::empty)))
 	{
 		qc::ad_trigger_strs (self->ad_target2, G->ad_activator);
 	}
-	// if (self.noise != "") {
 	if (QI (QCPP_SNE (self->noise, qstr::empty)))
 	{
-		// if (!self.ad_oldenemy)
 		if (!self->ad_oldenemy)
 		{
-			// self.ad_oldenemy = find(world, targetname, self.noise);
 			self.set (&qfields::ad_oldenemy, bi::find (G->world, fld::targetname, self->noise));
 		}
-		// if (self.ad_oldenemy.ad_bsporigin) {
 		if (E (self->ad_oldenemy)->ad_bsporigin != 0.0f)
 		{
-			// if (self.lefty == ad_TRUE) self.ad_oldenemy.frame = 0;
 			if (self->lefty == 1.0f)
 			{
 				self->ad_oldenemy.set (&qfields::frame, 0.0f);
-				// else self.ad_oldenemy.frame = 1;
 			}
 			else
 			{
 				self->ad_oldenemy.set (&qfields::frame, 1.0f);
-				// if (self.wait < 0) self.ad_attack_finished = ad_LARGE_TIMER;
 			}
 		}
 	}
 	if (self->wait < 0.0f)
 	{
 		self.set (&qfields::ad_attack_finished, qk::ad_LARGE_TIMER);
-		// };
 		return;
 	}
-	// else self.ad_attack_finished = time + self.wait;
 	self.set (&qfields::ad_attack_finished, G->time + self->wait);
-	// };
 }
 
 // ad/ad_client_mapvar.qc:275
@@ -383,12 +289,10 @@ void ad_trigger_mapvar_base (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_base);
-	// if (self.targetname == "") dprint("\b[MAPVAR]\b Missing targetname!\n");
 	if (QCPP_SEQ (self->targetname, qstr::empty))
 	{
 		bi::dprint (qstr::missing_targetname_nl);
 	}
-	// self.count = fabs(rint(self.count));
 	self.set (&qfields::count, qbi::fabs (qbi::rint (self->count)));
 	// if (self.count >= (ad_MAPV_BLCK*ad_MAPV_BITS))
 	if (self->count >= 132.0f)
@@ -396,21 +300,16 @@ void ad_trigger_mapvar_base (Ent self)
 		// self.count = (ad_MAPV_BLCK*ad_MAPV_BITS) - 1;
 		self.set (&qfields::count, 131.0f);
 	}
-	// if (self.cnt < ad_FALSE || self.cnt > ad_TRUE) self.cnt = ad_FALSE;
 	if ((self->cnt < 0.0f) || (self->cnt > 1.0f))
 	{
 		self.set (&qfields::cnt, 0.0f);
 	}
-	// if (self.targetname != "") self.use = ad_entity_state_use;
 	if (QI (QCPP_SNE (self->targetname, qstr::empty)))
 	{
 		self.set (&qfields::use, game::Fn (fnum::ad_entity_state_use));
 	}
-	// self.ad_estate_use = ad_trigger_mapvar_base_use;
 	self.set (&qfields::ad_estate_use, game::Fn (fnum::ad_trigger_mapvar_base_use));
-	// self.ad_estate = ad_ESTATE_ON;
 	self.set (&qfields::ad_estate, qk::ad_ESTATE_ON);
-	// };
 }
 
 // ad/ad_client_mapvar.qc:296
@@ -418,13 +317,9 @@ void ad_trigger_mapvar_query (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_query);
-	// self.ad_classtype = ad_CT_MAPVAR;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MAPVAR);
-	// self.style = ad_MAPV_QUERY;
 	self.set (&qfields::style, qk::ad_MAPV_QUERY);
-	// ad_trigger_mapvar_base();
 	qc::ad_trigger_mapvar_base (self);
-	// };
 }
 
 // ad/ad_client_mapvar.qc:304
@@ -432,13 +327,9 @@ void ad_trigger_mapvar_update (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_update);
-	// self.ad_classtype = ad_CT_MAPVAR;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MAPVAR);
-	// self.style = ad_MAPV_UPDATE;
 	self.set (&qfields::style, qk::ad_MAPV_UPDATE);
-	// ad_trigger_mapvar_base();
 	qc::ad_trigger_mapvar_base (self);
-	// };
 }
 
 // ad/ad_client_mapvar.qc:312
@@ -446,13 +337,9 @@ void ad_trigger_mapvar_toggle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_toggle);
-	// self.ad_classtype = ad_CT_MAPVAR;
 	self.set (&qfields::ad_classtype, qk::ad_CT_MAPVAR);
-	// self.style = ad_MAPV_TOGGLE;
 	self.set (&qfields::style, qk::ad_MAPV_TOGGLE);
-	// ad_trigger_mapvar_base();
 	qc::ad_trigger_mapvar_base (self);
-	// };
 }
 
 // ad/ad_client_mapvar.qc:341
@@ -461,55 +348,37 @@ void ad_trigger_mapvar_multiple_fire ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_multiple_fire);
 	const Ent self = game::self ();
-	// if (self.ad_attack_finished > time) return; // Trigger once?
+	// Trigger once?
 	if (self->ad_attack_finished > G->time)
 	{
 		return;
 	}
-	// self.lefty = ad_query_mapvar(self.count);
 	self.set (&qfields::lefty, qc::ad_query_mapvar (self->count));
-	// if (self.lefty == ad_FALSE) {
 	if (self->lefty == 0.0f)
 	{
-		// self.target = self.ad_idle_sound;
 		self.set (&qfields::target, self->ad_idle_sound);
-		// self.message = self.ad_idle_soundcom;
 		self.set (&qfields::message, self->ad_idle_soundcom);
-		// else {
-		// self.target = self.ad_idle_sound2;
 	}
 	else
 	{
 		self.set (&qfields::target, self->ad_idle_sound2);
-		// self.message = self.ad_idle_soundcom2;
 		self.set (&qfields::message, self->ad_idle_soundcom2);
-		// if (self.noise != "") sound (self, ad_CHAN_VOICE, self.noise, 1, ad_ATTN_NORM);
 	}
 	if (QI (QCPP_SNE (self->noise, qstr::empty)))
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
 	}
-	// ad_activator = self.ad_bmodel_act;
 	G->ad_activator = self->ad_bmodel_act;
-	// ad_SUB_UseTargets();
 	qc::ad_SUB_UseTargets ();
-	// if (self.wait > 0) {
 	if (self->wait > 0.0f)
 	{
-		// self.ad_attack_finished = time + self.wait;
 		self.set (&qfields::ad_attack_finished, G->time + self->wait);
-		// self.nextthink = self.ad_attack_finished;
 		self.set (&qfields::nextthink, self->ad_attack_finished);
-		// self.think = self.ad_estate_on;
 		self.set (&qfields::think, self->ad_estate_on);
-		// };
 		return;
 	}
-	// self.ad_attack_finished = ad_LARGE_TIMER;
 	self.set (&qfields::ad_attack_finished, qk::ad_LARGE_TIMER);
-	// self.ad_estate_off();
 	QCALLD (self->ad_estate_off);
-	// };
 }
 
 // ad/ad_client_mapvar.qc:378
@@ -517,26 +386,21 @@ void ad_trigger_mapvar_multiple ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_trigger_mapvar_multiple);
-	// if (ad_check_bmodel_keys()) return; // Check for bmodel errors
+	// Check for bmodel errors
 	if (qc::ad_check_bmodel_keys (game::self ()) != 0.0f)
 	{
 		return;
 	}
-	// self.lefty = 0;
 	game::self ().set (&qfields::lefty, 0.0f);
-	// if (self.spawnflags & ad_MAPV_MONSTERS) self.lefty = self.lefty | ad_MAPV_MONSTERS;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MAPV_MONSTERS) != 0.0f)
 	{
 		game::self ().set (&qfields::lefty, (float)((int)E (G->self)->lefty | (int)qk::ad_MAPV_MONSTERS));
 	}
-	// if (self.spawnflags & ad_ENT_STARTOFF) self.lefty = self.lefty | ad_ENT_STARTOFF;
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_ENT_STARTOFF) != 0.0f)
 	{
 		game::self ().set (&qfields::lefty, (float)((int)E (G->self)->lefty | (int)qk::ad_ENT_STARTOFF));
 	}
-	// self.spawnflags = self.lefty;
 	game::self ().set (&qfields::spawnflags, E (G->self)->lefty);
-	// self.count = fabs(rint(self.count));
 	game::self ().set (&qfields::count, qbi::fabs (qbi::rint (E (G->self)->count)));
 	// if (self.count >= (ad_MAPV_BLCK*ad_MAPV_BITS))
 	if (E (G->self)->count >= 132.0f)
@@ -544,36 +408,23 @@ void ad_trigger_mapvar_multiple ()
 		// self.count = (ad_MAPV_BLCK*ad_MAPV_BITS) - 1;
 		game::self ().set (&qfields::count, 131.0f);
 	}
-	// ad_trigger_bmodel_sounds();
 	qc::ad_trigger_bmodel_sounds (game::self ());
-	// self.ad_classtype = ad_CT_MAPVAR;
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MAPVAR);
-	// ad_InitTrigger ();
 	qc::ad_InitTrigger (game::self ());
-	// if (!self.wait) self.wait = 0.2;
 	if (!QI (E (G->self)->wait))
 	{
 		game::self ().set (&qfields::wait, 0.200000003f);
 	}
-	// self.ad_idle_sound = self.target;
 	game::self ().set (&qfields::ad_idle_sound, E (G->self)->target);
-	// self.ad_idle_sound2 = self.ad_target2;
 	game::self ().set (&qfields::ad_idle_sound2, E (G->self)->ad_target2);
-	// self.ad_idle_soundcom = self.message;
 	game::self ().set (&qfields::ad_idle_soundcom, E (G->self)->message);
-	// self.ad_idle_soundcom2 = self.ad_message2;
 	game::self ().set (&qfields::ad_idle_soundcom2, E (G->self)->ad_message2);
-	// self.target = ""; self.ad_target2 = "";
 	game::self ().set (&qfields::target, qstr::empty);
 	game::self ().set (&qfields::ad_target2, qstr::empty);
-	// self.message = ""; self.ad_message2 = "";
 	game::self ().set (&qfields::message, qstr::empty);
 	game::self ().set (&qfields::ad_message2, qstr::empty);
-	// self.ad_estate_fire = ad_trigger_mapvar_multiple_fire;
 	game::self ().set (&qfields::ad_estate_fire, game::Fn (fnum::ad_trigger_mapvar_multiple_fire));
-	// ad_trigger_bmodel_setup();
 	qc::ad_trigger_bmodel_setup ();
-	// };
 }
 } // namespace qc
 

@@ -184,29 +184,19 @@ void dragon_stop_attack (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_stop_attack);
-	// if(self.dragonAttacking == FALSE)
 	if (self->dragonAttacking == 0.0f)
 	{
-		// return;
 		return;
 	}
-	// self.attack_finished = time + (random() * 2) + 4;
 	self.set (&qfields::attack_finished, (G->time + (qbi::random () * 2.0f)) + 4.0f);
-	// self.attack_finished = self.attack_finished - skill;
 	self.set (&qfields::attack_finished, self->attack_finished - G->skill);
-	// self.dragonAttacking = FALSE;
 	self.set (&qfields::dragonAttacking, 0.0f);
-	// traceline (self.origin, self.movetarget.origin, TRUE, world);
 	bi::traceline (self->origin, E (self->movetarget)->origin, 1.0f, G->world);
-	// if(trace_fraction == 1)
 	if (G->trace_fraction == 1.0f)
 	{
-		// return;
 		return;
 	}
-	// bprint("Error: Dragon cannot get to next target!\n");
 	bi::bprint (qstr::error_dragon_cannot_get_to_next);
-	// };
 }
 
 // rogue_dragon.qc:81
@@ -214,13 +204,10 @@ void VR_Dragon_ParryInterrupt (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Dragon_ParryInterrupt);
-	// dragon_stop_attack();
 	qc::dragon_stop_attack (self);
-	// self.attack_finished = max(self.attack_finished, self.vr_parry_stagger_until);
 	self.set (&qfields::attack_finished, qbi::max_ (self->attack_finished, self->vr_parry_stagger_until));
 	// self.frame = $drgpan1a;
 	self.set (&qfields::frame, 62.0f);
-	// };
 }
 
 // rogue_dragon.qc:91
@@ -230,60 +217,41 @@ void dragon_check_attack ()
 	const FnFrame frame (fnum::dragon_check_attack);
 	const Ent self = game::self ();
 	float ternary;
-	// if(self.dragonAttacking == TRUE)
 	if (self->dragonAttacking == 1.0f)
 	{
-		// return;
 		return;
 	}
-	// if(self.th_missile == SUB_Null)
 	if (self->th_missile == game::Fn (fnum::SUB_Null))
 	{
-		// return;
 		return;
 	}
-	// if(self.attack_finished > time)
 	if (self->attack_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// if(self.enemy.health < 0)
 	if (E (self->enemy)->health < 0.0f)
 	{
-		// self.enemy = world;
 		self.set (&qfields::enemy, G->world);
 	}
-	// if(self.enemy.flags & FL_NOTARGET)
 	if ((float)((int)E (self->enemy)->flags & (int)qk::FL_NOTARGET) != 0.0f)
 	{
-		// return;
 		return;
 	}
-	// if(self.enemy == world)
 	if (self->enemy == G->world)
 	{
-		// FindTarget();
 		qc::FindTarget ();
-		// };
 		return;
 	}
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// if(!visible(self.enemy)) { return; }
 	if (!QI (qc::visible (self, self->enemy)))
 	{
 		return;
 	}
-	// vec = normalize(VR_AI_Origin(self.enemy) - self.origin);
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 	glm::vec3 vec = qbi::normalize (QV (OFS_RETURN) - self->origin);
-	// dot = vec * v_forward;
 	float dot = qdot (vec, G->v_forward);
-	// if(dot > 0.3)
 	if (dot > 0.300000012f)
 	{
-		// traceline(self.origin, VR_AI_Origin(self.enemy), TRUE | (self.vr_ai_gate > 0 ? MOVE_PORTALS : 0), self);
 		glm::vec3 v0 = qc::VR_AI_Origin (self, self->enemy);
 		if (self->vr_ai_gate > 0.0f)
 		{
@@ -294,28 +262,19 @@ void dragon_check_attack ()
 			ternary = 0.0f;
 		}
 		bi::traceline (self->origin, v0, (float)(1 | (int)ternary), G->self);
-		// if(trace_fraction == 1 || (self.vr_ai_gate > 0 && trace_fraction > 0.95))
 		if (G->trace_fraction == 1.0f || ((self->vr_ai_gate > 0.0f) && (G->trace_fraction > 0.949999988f)))
 		{
-			// dot = vlen(VR_AI_Origin(self.enemy) - self.origin);
 			QSETV (OFS_RETURN, qc::VR_AI_Origin (self, self->enemy));
 			dot = qbi::vlen (QV (OFS_RETURN) - self->origin);
-			// if(dot < 350 && self.vr_ai_gate <= 0)
 			if (dot < 350.0f && self->vr_ai_gate <= 0.0f)
 			{
-				// self.dragonAttacking = TRUE;
 				self.set (&qfields::dragonAttacking, 1.0f);
-				// self.think = dragon_melee1;
 				self.set (&qfields::think, game::Fn (fnum::dragon_melee1));
-				// return;
 				return;
 			}
-			// self.dragonAttacking = TRUE;
 			self.set (&qfields::dragonAttacking, 1.0f);
-			// self.think = self.th_missile;
 			self.set (&qfields::think, self->th_missile);
 		}
-		// };
 	}
 }
 
@@ -326,181 +285,119 @@ void dragon_move (float dist)
 	const FnFrame frame (fnum::dragon_move);
 	const Ent self = game::self ();
 	glm::vec3 moveDir, moveAngles;
-	// if(self.vr_parry_stagger_until > time)
 	if (self->vr_parry_stagger_until > G->time)
 	{
-		// VR_Parry_Hold(self);
 		qc::VR_Parry_Hold (G->self);
-		// return;
 		return;
 	}
-	// if(self.health < 1)
 	if (self->health < 1.0f)
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// if(self.dragonAttacking == FALSE) // && self.dragonInTransit == FALSE)
+	// && self.dragonInTransit == FALSE)
 	if (self->dragonAttacking == 0.0f)
 	{
-		// dragon_check_attack();
 		qc::dragon_check_attack ();
 	}
-	// oldEnemy = self.enemy;
 	int oldEnemy = self->enemy.ofs ();
-	// if(self.dragonAttacking == FALSE)
 	if (self->dragonAttacking == 0.0f)
 	{
-		// moveDir = self.movetarget.origin - self.origin;
 		moveDir = E (self->movetarget)->origin - self->origin;
-		// moveAngles = vectoangles (moveDir);
 		moveAngles = bi::vectoangles (moveDir);
-		// self.enemy = self.movetarget;
 		self.set (&qfields::enemy, self->movetarget);
-		// else
-		// moveDir = self.enemy.origin - self.origin;
 	}
 	else
 	{
 		moveDir = E (self->enemy)->origin - self->origin;
-		// moveAngles = vectoangles (moveDir);
 		moveAngles = bi::vectoangles (moveDir);
-		// turnOffset = self.angles_y - moveAngles_y;
 	}
 	float turnOffset = self->angles.y - moveAngles.y;
-	// if(turnOffset != 0)
 	if (turnOffset != 0.0f)
 	{
-		// turnOffset = 180 - self.angles_y;
 		turnOffset = 180.0f - self->angles.y;
-		// leftTurn = anglemod (moveAngles_y + turnOffset) - 180;
 		float leftTurn = bi::anglemod (moveAngles.y + turnOffset) - 180.0f;
-		// rightTurn = 180 - anglemod (moveAngles_y + turnOffset);
 		float rightTurn = 180.0f - bi::anglemod (moveAngles.y + turnOffset);
-		// if(leftTurn < 0)
 		if (leftTurn < 0.0f)
 		{
-			// leftTurn = 360;
 			leftTurn = 360.0f;
-			// else if(rightTurn < 0)
 		}
 		else if (rightTurn < 0.0f)
 		{
-			// rightTurn = 360;
 			rightTurn = 360.0f;
 		}
-		// self.yaw_speed = 10;
 		self.set (&qfields::yaw_speed, 10.0f);
-		// if(rightTurn < 180)
 		if (rightTurn < 180.0f)
 		{
-			// if(self.yaw_speed < rightTurn)
 			if (self->yaw_speed < rightTurn)
 			{
-				// self.angles_y = self.angles_y - self.yaw_speed;
 				QSETF (G->self, fld::angles_y, 379539, self->angles.y - self->yaw_speed);
-				// else
-				// self.angles_y = moveAngles_y;
 			}
 			else
 			{
 				QSETF (G->self, fld::angles_y, 379542, moveAngles.y);
-				// if(rightTurn > 5)
 			}
 			if (rightTurn > 5.0f)
 			{
-				// self.angles_z = self.angles_z + 5;
 				QSETF (G->self, fld::angles_z, 379548, self->angles.z + 5.0f);
-				// if(self.angles_z > 30)
 				if (self->angles.z > 30.0f)
 				{
-					// self.angles_z = 30;
 					QSETF (G->self, fld::angles_z, 379553, 30.0f);
 				}
-				// turnOffset = rightTurn;
 			}
 			turnOffset = rightTurn;
-			// else
-			// if(self.yaw_speed < rightTurn)
 		}
 		else
 		{
 			if (self->yaw_speed < rightTurn)
 			{
-				// self.angles_y = self.angles_y + self.yaw_speed;
 				QSETF (G->self, fld::angles_y, 379563, self->angles.y + self->yaw_speed);
-				// else
-				// self.angles_y = moveAngles_y;
 			}
 			else
 			{
 				QSETF (G->self, fld::angles_y, 379566, moveAngles.y);
-				// if(leftTurn > 5)
 			}
 			if (leftTurn > 5.0f)
 			{
-				// self.angles_z = self.angles_z - 5;
 				QSETF (G->self, fld::angles_z, 379572, self->angles.z - 5.0f);
-				// if(self.angles_z < -30)
 				if (self->angles.z < -30.0f)
 				{
-					// self.angles_z = -30;
 					QSETF (G->self, fld::angles_z, 379577, -30.0f);
 				}
-				// turnOffset = leftTurn;
 			}
 			turnOffset = leftTurn;
-			// else if(self.angles_z != 0)
 		}
 	}
 	else if (self->angles.z != 0.0f)
 	{
-		// if(self.angles_z < -5)
 		if (self->angles.z < -5.0f)
 		{
-			// self.angles_z = self.angles_z + 5;
 			QSETF (G->self, fld::angles_z, 379589, self->angles.z + 5.0f);
-			// else if(self.angles_z < 5)
 		}
 		else if (self->angles.z < 5.0f)
 		{
-			// self.angles_z = 0;
 			QSETF (G->self, fld::angles_z, 379595, 0.0f);
-			// else if(self.angles_z > 5)
 		}
 		else if (self->angles.z > 5.0f)
 		{
-			// self.angles_z = self.angles_z - 5;
 			QSETF (G->self, fld::angles_z, 379603, self->angles.z - 5.0f);
 		}
-		// if(moveDir_z > 5)
 	}
 	if (moveDir.z > 5.0f)
 	{
-		// setorigin(self, self.origin + '0 0 5');
 		bi::setorigin (G->self, self->origin + glm::vec3 (0.0f, 0.0f, 5.0f));
-		// else if(moveDir_z < -5)
 	}
 	else if (moveDir.z < -5.0f)
 	{
-		// setorigin(self, self.origin - '0 0 5');
 		bi::setorigin (G->self, self->origin - glm::vec3 (0.0f, 0.0f, 5.0f));
 	}
-	// moveAngles = self.origin;
 	moveAngles = self->origin;
-	// walkmove(self.angles_y, dist);
 	bi::walkmove (self->angles.y, dist);
-	// if(moveAngles == self.origin)
 	if (qveq (moveAngles, self->origin))
 	{
-		// movetogoal (dist);
 		bi::movetogoal (dist);
 	}
-	// self.enemy = oldEnemy;
 	self.set (&qfields::enemy, Ent (oldEnemy));
-	// };
 }
 
 // rogue_dragon.qc:314
@@ -508,25 +405,17 @@ static void dragon_walk1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() dragon_walk1 =[ $drgfly01, dragon_walk2 ]
-	// if(self.dragonAttacking)
 	if (self->dragonAttacking != 0.0f)
 	{
-		// dragon_stop_attack();
 		qc::dragon_stop_attack (self);
 	}
-	// self.th_missile=dragon_atk_a1;
 	self.set (&qfields::th_missile, game::Fn (fnum::dragon_atk_a1));
-	// self.dragonPainSequence = 1;
 	self.set (&qfields::dragonPainSequence, 1.0f);
-	// dragon_move(17);
 	qc::dragon_move (17.0f);
-	// if(random() < 0.2)
 	if (qbi::random () < 0.200000003f)
 	{
-		// sound(self, CHAN_VOICE, "dragon/active.wav", 0.6, ATTN_IDLE);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::dragon_active_wav, 0.600000024f, qk::ATTN_IDLE);
 	}
-	// };
 }
 
 // rogue_dragon.qc:327
@@ -534,12 +423,9 @@ static void dragon_walk3_act (Ent self)
 {
 	QCPP_VM ();
 	// void() dragon_walk3 =[ $drgfly03, dragon_walk4 ]
-	// self.th_missile=dragon_atk_b1; dragon_move(17);
 	self.set (&qfields::th_missile, game::Fn (fnum::dragon_atk_b1));
 	qc::dragon_move (17.0f);
-	// self.dragonPainSequence=2;
 	self.set (&qfields::dragonPainSequence, 2.0f);
-	// };
 }
 
 // rogue_dragon.qc:334
@@ -547,12 +433,9 @@ static void dragon_walk5_act (Ent self)
 {
 	QCPP_VM ();
 	// void() dragon_walk5 =[ $drgfly05, dragon_walk6 ]
-	// self.th_missile=dragon_atk_c1; dragon_move(17);
 	self.set (&qfields::th_missile, game::Fn (fnum::dragon_atk_c1));
 	qc::dragon_move (17.0f);
-	// self.dragonPainSequence=3;
 	self.set (&qfields::dragonPainSequence, 3.0f);
-	// };
 }
 
 // rogue_dragon.qc:341
@@ -560,12 +443,9 @@ static void dragon_walk7_act (Ent self)
 {
 	QCPP_VM ();
 	// void() dragon_walk7 =[ $drgfly07, dragon_walk8 ]
-	// self.th_missile=dragon_atk_d1; dragon_move(17);
 	self.set (&qfields::th_missile, game::Fn (fnum::dragon_atk_d1));
 	qc::dragon_move (17.0f);
-	// self.dragonPainSequence=4;
 	self.set (&qfields::dragonPainSequence, 4.0f);
-	// };
 }
 
 // rogue_dragon.qc:348
@@ -573,12 +453,9 @@ static void dragon_walk9_act (Ent self)
 {
 	QCPP_VM ();
 	// void() dragon_walk9 =[ $drgfly09, dragon_walk10 ]
-	// self.th_missile=dragon_atk_e1; dragon_move(17);
 	self.set (&qfields::th_missile, game::Fn (fnum::dragon_atk_e1));
 	qc::dragon_move (17.0f);
-	// self.dragonPainSequence=5;
 	self.set (&qfields::dragonPainSequence, 5.0f);
-	// };
 }
 
 // rogue_dragon.qc:355
@@ -586,12 +463,9 @@ static void dragon_walk11_act (Ent self)
 {
 	QCPP_VM ();
 	// void() dragon_walk11 =[ $drgfly11, dragon_walk12 ]
-	// self.th_missile=dragon_atk_f1; dragon_move(17);
 	self.set (&qfields::th_missile, game::Fn (fnum::dragon_atk_f1));
 	qc::dragon_move (17.0f);
-	// self.dragonPainSequence=6;
 	self.set (&qfields::dragonPainSequence, 6.0f);
-	// };
 }
 
 // rogue_dragon.qc:362
@@ -599,7 +473,6 @@ static void dragon_walk13_act (Ent self)
 {
 	QCPP_VM ();
 	// void() dragon_walk13 =[ $drgfly13, dragon_walk1 ]
-	// { self.th_missile=SUB_Null; dragon_move(17); self.dragonPainSequence=1;};
 	self.set (&qfields::th_missile, game::Fn (fnum::SUB_Null));
 	qc::dragon_move (17.0f);
 	self.set (&qfields::dragonPainSequence, 1.0f);
@@ -610,41 +483,29 @@ void FireballTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::FireballTouch);
-	// if(other == self.owner)
 	if (G->other == E (G->self)->owner)
 	{
-		// return;        // don't explode on owner
+		// don't explode on owner
 		return;
 	}
-	// VR_Proj_Begin(QVR_PROJ_BLAST, 0); // VR: every projectile's hit (weapons.qc VR_Proj_Begin)
+	// VR: every projectile's hit (weapons.qc VR_Proj_Begin)
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
-	// if(self.owner.classname == "monster_dragon")
 	if (QCPP_SEQ (E (E (G->self)->owner)->classname, qstr::monster_dragon))
 	{
-		// T_RadiusDamage(self, self.owner, 90, self.owner);
 		qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), 90.0f, Ent (QI (E (G->self)->owner.bits ())));
-		// else
-		// T_RadiusDamage(self, self.owner, 30, world);
 	}
 	else
 	{
 		qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), 30.0f, G->world);
-		// sound(self, CHAN_WEAPON, "weapons/r_exp3.wav", 1, ATTN_NORM);
 	}
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::weapons_r_exp3_wav, 1.0f, qk::ATTN_NORM);
-	// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-	// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
 	qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
-	// WriteVec3(MSG_BROADCAST, self.origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
-	// WriteByte(MSG_BROADCAST, 228);  // 247
+	// 247
 	qc::WriteByte (to::everyoneLossy (), 228.0f);
-	// WriteByte(MSG_BROADCAST, 5);
 	qc::WriteByte (to::everyoneLossy (), 5.0f);
-	// remove(self);
 	bi::remove (G->self);
-	// };
 }
 
 // rogue_dragon.qc:391
@@ -652,43 +513,24 @@ Ent launch_fireball (Ent self, glm::vec3 org, glm::vec3 dir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::launch_fireball);
-	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// fireball = spawn();
 	int fireball = bi::spawn ().ofs ();
-	// fireball.owner = self;
 	Ent (fireball).set (&qfields::owner, self);
-	// VR_AI_Tag(fireball);
 	qc::VR_AI_Tag (self, Ent (fireball));
-	// fireball.movetype = MOVETYPE_FLYMISSILE;
 	Ent (fireball).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
-	// fireball.solid = SOLID_BBOX;
 	Ent (fireball).set (&qfields::solid, qk::SOLID_BBOX);
-	// fireball.classname = "fireball";
 	Ent (fireball).set (&qfields::classname, qstr::fireball);
-	// setmodel(fireball, "progs/fireball.mdl");
 	bi::setmodel (Ent (fireball), qstr::progs_fireball_mdl);
-	// setorigin(fireball, org);
 	bi::setorigin (Ent (fireball), org);
-	// setsize(fireball, '0 0 0', '0 0 0');
 	bi::setsize (Ent (fireball), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// fireSpeed = random() * 300 + 900;
 	float fireSpeed = (qbi::random () * 300.0f) + 900.0f;
-	// fireball.velocity = dir * fireSpeed;
 	Ent (fireball).set (&qfields::velocity, dir * fireSpeed);
-	// fireball.avelocity = '0 0 300';
 	Ent (fireball).set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 300.0f));
-	// fireball.angles = vectoangles(fireball.velocity);
 	Ent (fireball).set (&qfields::angles, bi::vectoangles (E (fireball)->velocity));
-	// fireball.enemy = self.enemy;
 	Ent (fireball).set (&qfields::enemy, self->enemy);
-	// fireball.touch = FireballTouch;
 	Ent (fireball).set (&qfields::touch, game::Fn (fnum::FireballTouch));
-	// fireball.nextthink = time + 6;
 	Ent (fireball).set (&qfields::nextthink, G->time + 6.0f);
-	// fireball.think = SUB_Remove;
 	Ent (fireball).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	// return fireball;
 	return Ent (fireball);
 }
 
@@ -698,69 +540,45 @@ void dragon_fireball (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_fireball);
 	float fireCount, fireType;
-	// sound(self, CHAN_VOICE, "dragon/attack.wav", 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::dragon_attack_wav, 1.0f, qk::ATTN_NORM);
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// org = self.origin + v_forward*112 + v_up*32;
 	glm::vec3 org = (self->origin + (G->v_forward * 112.0f)) + (G->v_up * 32.0f);
-	// if(!VR_AI_ShotReady(org)) { return; }
 	if (!QI (qc::VR_AI_ShotReady (self, org)))
 	{
 		return;
 	}
-	// if(random() > 0.66)
 	if (qbi::random () > 0.660000026f)
 	{
-		// fireCount = 1;
 		fireCount = 1.0f;
-		// if(skill > 1)
 		if (G->skill > 1.0f)
 		{
-			// fireCount = 2;
 			fireCount = 2.0f;
 		}
-		// fireType = FIRE_PLASMA;
 		fireType = qk::FIRE_PLASMA;
-		// else
-		// fireType = FIRE_FIREBALL;
 	}
 	else
 	{
 		fireType = qk::FIRE_FIREBALL;
-		// fireCount = random() * skill;            // easy 0, med 0-1, hard 0-2
+		// easy 0, med 0-1, hard 0-2
 		fireCount = qbi::random () * G->skill;
-		// fireCount = rint (fireCount) + 1;
 		fireCount = qbi::rint (fireCount) + 1.0f;
-		// while (fireCount > 0)
 	}
 	while (frame.turn () && (fireCount > 0.0f))
 	{
-		// distortion = (random() - 0.5) * 0.25;
 		float distortion = (qbi::random () - 0.5f) * 0.25f;
-		// dir = normalize(VR_AI_Origin(self.enemy) - org);
 		glm::vec3 dir = qbi::normalize (qc::VR_AI_Origin (self, self->enemy) - org);
-		// makevectors(dir);
 		bi::makevectors (dir);
-		// dir = dir + v_right * distortion;
 		dir = dir + (G->v_right * distortion);
-		// if(fireType == FIRE_FIREBALL)
 		if (fireType == qk::FIRE_FIREBALL)
 		{
-			// launch_fireball(org, dir);
 			qc::launch_fireball (self, org, dir);
-			// else
-			// launch_plasma(org, dir);
 		}
 		else
 		{
 			qc::launch_plasma (self, org, dir);
-			// fireCount = fireCount - 1;
 		}
 		fireCount = fireCount - 1.0f;
 	}
-	// }
-	// };
 }
 
 // rogue_dragon.qc:471
@@ -768,41 +586,28 @@ void dragon_tail_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_tail_touch);
-	// if(self.vr_parry_stagger_until > time)
 	if (E (G->self)->vr_parry_stagger_until > G->time)
 	{
-		// return;
 		return;
 	}
-	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{
-		// return;
 		return;
 	}
-	// if(!CanDamage(self.enemy, self))
 	if (!QI (qc::CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->self)))
 	{
-		// return;
 		return;
 	}
-	// ai_charge(10);
 	qc::ai_charge (game::self (), 10.0f);
-	// delta = self.enemy.origin - self.origin;
 	glm::vec3 delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
-	// tailDamage = vlen(delta);
 	float tailDamage = qbi::vlen (delta);
-	// if(!VR_MeleeBlow_Radius(vlen(delta), 150))
 	if (!QI (qc::VR_MeleeBlow_Radius (game::self (), qbi::vlen (delta), 150.0f)))
 	{
-		// return; // QVR: (all round, no arc; its reach for the parry: fight.qc VR_MeleeBlow_Radius)
+		// QVR: (all round, no arc; its reach for the parry: fight.qc VR_MeleeBlow_Radius)
 		return;
 	}
-	// tailDamage = (random() * 30) + 30;
 	tailDamage = (qbi::random () * 30.0f) + 30.0f;
-	// T_Damage(self.enemy, self, self, tailDamage);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, tailDamage);
-	// };
 }
 
 // rogue_dragon.qc:496
@@ -810,51 +615,35 @@ void dragon_tail ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_tail);
-	// if(self.vr_parry_stagger_until > time)
 	if (E (G->self)->vr_parry_stagger_until > G->time)
 	{
-		// return;
 		return;
 	}
-	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{
-		// return;
 		return;
 	}
-	// if(!CanDamage(self.enemy, self))
 	if (!QI (qc::CanDamage (game::self (), Ent (QI (E (G->self)->enemy.bits ())), G->self)))
 	{
-		// return;
 		return;
 	}
-	// dragon_move(10);
 	qc::dragon_move (10.0f);
-	// dir = self.enemy.origin - self.origin;
 	glm::vec3 dir = E (E (G->self)->enemy)->origin - E (G->self)->origin;
-	// dist = vlen(dir);
 	float dist = qbi::vlen (dir);
-	// if(VR_MeleeBlow_Radius(dist, 250)) // QVR: (all round, no arc; its reach for the parry)
+	// QVR: (all round, no arc; its reach for the parry)
 	if (qc::VR_MeleeBlow_Radius (game::self (), dist, 250.0f) != 0.0f)
 	{
-		// T_Damage(self.enemy, self, self, 30);
 		qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, 30.0f);
-		// if(self.vr_parry_stagger_until > time)
 		if (E (G->self)->vr_parry_stagger_until > G->time)
 		{
-			// return; // the parry owns push and recovery; no tail launch or second scheduler reset
+			// the parry owns push and recovery; no tail launch or second scheduler reset
 			return;
 		}
-		// dir = normalize(dir);
 		dir = qbi::normalize (dir);
-		// self.enemy.velocity = dir * 500;
 		Ent (E (G->self)->enemy).set (&qfields::velocity, dir * 500.0f);
-		// self.enemy.velocity_z = 350;
 		QSETF (E (G->self)->enemy, fld::velocity_z, 380064, 350.0f);
 	}
-	// dragon_stop_attack();
 	qc::dragon_stop_attack (game::self ());
-	// };
 }
 
 // rogue_dragon.qc:569
@@ -862,70 +651,45 @@ void dragon_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_pain);
-	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// r = random();
 	float r = qbi::random ();
-	// if(r < 0.25)
 	if (r < 0.25f)
 	{
-		// dragon_stop_attack();
 		qc::dragon_stop_attack (self);
-		// sound(self, CHAN_VOICE, "dragon/pain.wav", 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::dragon_pain_wav, 1.0f, qk::ATTN_NORM);
-		// self.pain_finished = time + 2;
 		self.set (&qfields::pain_finished, G->time + 2.0f);
-		// if(self.dragonPainSequence == 1)
 		if (self->dragonPainSequence == 1.0f)
 		{
-			// self.think = dragon_painA1;
 			self.set (&qfields::think, game::Fn (fnum::dragon_painA1));
-			// };
 			return;
 		}
-		// else if(self.dragonPainSequence == 2)
 		if (self->dragonPainSequence == 2.0f)
 		{
-			// self.think = dragon_painF1;
 			self.set (&qfields::think, game::Fn (fnum::dragon_painF1));
-			// };
 			return;
 		}
-		// else if(self.dragonPainSequence == 3)
 		if (self->dragonPainSequence == 3.0f)
 		{
-			// self.think = dragon_painE1;
 			self.set (&qfields::think, game::Fn (fnum::dragon_painE1));
-			// };
 			return;
 		}
-		// else if(self.dragonPainSequence == 4)
 		if (self->dragonPainSequence == 4.0f)
 		{
-			// self.think = dragon_painD1;
 			self.set (&qfields::think, game::Fn (fnum::dragon_painD1));
-			// };
 			return;
 		}
-		// else if(self.dragonPainSequence == 5)
 		if (self->dragonPainSequence == 5.0f)
 		{
-			// self.think = dragon_painC1;
 			self.set (&qfields::think, game::Fn (fnum::dragon_painC1));
-			// };
 			return;
 		}
-		// else if(self.dragonPainSequence == 6)
 		if (self->dragonPainSequence == 6.0f)
 		{
-			// self.think = dragon_painB1;
 			self.set (&qfields::think, game::Fn (fnum::dragon_painB1));
 		}
-		// };
 	}
 }
 
@@ -935,17 +699,11 @@ void dragon_boom2 ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_boom2);
 	const Ent self = game::self ();
-	// self.velocity = self.dragonLastVelocity;
 	self.set (&qfields::velocity, self->dragonLastVelocity);
-	// ViolentDeath(15);
 	qc::ViolentDeath (self, 15.0f);
-	// self.target = "dragondoor";
 	self.set (&qfields::target, qstr::dragondoor);
-	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
-	// remove(self);
 	bi::remove (G->self);
-	// };
 }
 
 // rogue_dragon.qc:612
@@ -953,27 +711,17 @@ void dragon_boom1 (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_boom1);
-	// if(self.dragonDeathState > DDIE_STOPPED)
 	if (self->dragonDeathState > qk::DDIE_STOPPED)
 	{
-		// return;
 		return;
 	}
-	// self.dragonDeathState = DDIE_EXPLODED;
 	self.set (&qfields::dragonDeathState, qk::DDIE_EXPLODED);
-	// ThrowGib("progs/drggib01.mdl", -100);
 	qc::ThrowGib (self, qstr::progs_drggib01_mdl, -100.0f);
-	// ThrowGib("progs/drggib02.mdl", -100);
 	qc::ThrowGib (self, qstr::progs_drggib02_mdl, -100.0f);
-	// ThrowGib("progs/drggib03.mdl", -100);
 	qc::ThrowGib (self, qstr::progs_drggib03_mdl, -100.0f);
-	// sound(self, CHAN_BODY, "player/tornoff2.wav", 1, ATTN_NONE);
 	qc::sound (self, qk::CHAN_BODY, qstr::player_tornoff2_wav, 1.0f, qk::ATTN_NONE);
-	// self.think = dragon_boom2;
 	self.set (&qfields::think, game::Fn (fnum::dragon_boom2));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // rogue_dragon.qc:627
@@ -981,29 +729,19 @@ void dragon_explode (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_explode);
-	// if(self.dragonDeathState > DDIE_FALLING)
 	if (self->dragonDeathState > qk::DDIE_FALLING)
 	{
-		// return;
 		return;
 	}
-	// if(vlen(self.velocity) < 100 || self.flags & FL_INWATER)
 	if (qbi::vlen (self->velocity) < 100.0f || (float)((int)self->flags & (int)qk::FL_INWATER))
 	{
-		// self.dragonDeathState = DDIE_STOPPED;
 		self.set (&qfields::dragonDeathState, qk::DDIE_STOPPED);
-		// dragon_boom1();
 		qc::dragon_boom1 (self);
-		// };
 		return;
 	}
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// self.velocity = self.velocity - 40 * v_up;
 	self.set (&qfields::velocity, self->velocity - (40.0f * G->v_up));
-	// self.dragonLastVelocity = self.velocity;
 	self.set (&qfields::dragonLastVelocity, self->velocity);
-	// };
 }
 
 // rogue_dragon.qc:646
@@ -1011,23 +749,16 @@ void dragon_squish ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_squish);
-	// if(other.classname == "player")
 	if (QCPP_SEQ (E (G->other)->classname, qstr::player))
 	{
-		// self.classname = "monster_dragon_dead";
 		game::self ().set (&qfields::classname, qstr::monster_dragon_dead);
-		// T_Damage(other, self, self, 200);
 		qc::T_Damage (G->other, G->self, G->self, 200.0f);
 	}
-	// if(other == world)
 	if (G->other == G->world)
 	{
-		// self.velocity = '0 0 0';
 		game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// dragon_explode();
 		qc::dragon_explode (game::self ());
 	}
-	// };
 }
 
 // rogue_dragon.qc:659
@@ -1035,31 +766,19 @@ static void dragon_death1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() dragon_death1 = [ $drgdth01, dragon_death2 ]
-	// if(self.dragonDeathState > 0)
 	if (self->dragonDeathState > 0.0f)
 	{
-		// return;
 		return;
 	}
-	// self.dragonDeathState = DDIE_FALLING;
 	self.set (&qfields::dragonDeathState, qk::DDIE_FALLING);
-	// self.use = SUB_Null;
 	self.set (&qfields::use, game::Fn (fnum::SUB_Null));
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// self.velocity = 300 * v_forward - 40 * v_up;
 	self.set (&qfields::velocity, (300.0f * G->v_forward) - (40.0f * G->v_up));
-	// self.flags = self.flags - (self.flags & FL_ONGROUND);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	// setsize(self, VEC_HULL_MIN, VEC_HULL_MAX);
 	bi::setsize (self, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX);
-	// self.touch = dragon_squish;
 	self.set (&qfields::touch, game::Fn (fnum::dragon_squish));
-	// sound(self, CHAN_VOICE, "dragon/death.wav", 1, ATTN_NONE);
 	qc::sound (self, qk::CHAN_VOICE, qstr::dragon_death_wav, 1.0f, qk::ATTN_NONE);
-	// self.dragonAttacking = FALSE;
 	self.set (&qfields::dragonAttacking, 0.0f);
-	// };
 }
 
 // rogue_dragon.qc:695
@@ -1067,15 +786,10 @@ static void dragon_death21_act (Ent self)
 {
 	QCPP_VM ();
 	// void() dragon_death21 = [ $drgdth21, dragon_death21 ]
-	// ViolentDeath(39);
 	qc::ViolentDeath (self, 39.0f);
-	// self.target = "dragondoor";
 	self.set (&qfields::target, qstr::dragondoor);
-	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
-	// remove(self);
 	bi::remove (G->self);
-	// };
 }
 
 // rogue_dragon.qc:707
@@ -1083,23 +797,15 @@ void dragon_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_use);
-	// if(self.health < 1)
 	if (self->health < 1.0f)
 	{
-		// self.use = SUB_Null;
 		self.set (&qfields::use, game::Fn (fnum::SUB_Null));
-		// return;
 		return;
 	}
-	// self.th_stand = dragon_walk1;
 	self.set (&qfields::th_stand, game::Fn (fnum::dragon_walk1));
-	// self.th_walk = dragon_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::dragon_walk1));
-	// self.think = dragon_walk1;
 	self.set (&qfields::think, game::Fn (fnum::dragon_walk1));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // rogue_dragon.qc:724
@@ -1107,65 +813,40 @@ void dragon_activate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_activate);
-	// self.takedamage = DAMAGE_AIM;
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
-	// self.ideal_yaw = self.angles * '0 1 0';
 	self.set (&qfields::ideal_yaw, qdot (self->angles, glm::vec3 (0.0f, 1.0f, 0.0f)));
-	// if(!self.yaw_speed)
 	if (!QI (self->yaw_speed))
 	{
-		// self.yaw_speed = 10;
 		self.set (&qfields::yaw_speed, 10.0f);
 	}
-	// self.view_ofs = '0 0 25';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
-	// self.flags = self.flags | FL_FLY;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_FLY));
-	// self.flags = self.flags | FL_MONSTER;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
-	// if(!walkmove(0,0))
 	if (!QI (bi::walkmove (0.0f, 0.0f)))
 	{
-		// dprint("flymonster in wall!\n");
 		bi::dprint (qstr::flymonster_in_wall_nl);
-		// dprint(self.classname);
 		bi::dprint (self->classname);
-		// dprint(" at ");
 		bi::dprint (qstr::at);
-		// dprint(vtos(self.origin));
 		bi::dprint (bi::vtos (self->origin));
-		// dprint("\n");
 		bi::dprint (qstr::nl);
 	}
-	// if(self.target != NULLSTR)
 	if (QI (QCPP_SNE (self->target, I (616))))
 	{
-		// self.movetarget = find(world, targetname, self.target);
 		self.set (&qfields::movetarget, bi::find (G->world, fld::targetname, self->target));
-		// self.goalentity = self.movetarget;
 		self.set (&qfields::goalentity, self->movetarget);
-		// if(!self.movetarget)
 		if (!self->movetarget)
 		{
-			// dprint("Monster can't find target at ");
 			bi::dprint (qstr::monster_can_t_find_target_at);
-			// dprint(vtos(self.origin));
 			bi::dprint (bi::vtos (self->origin));
-			// dprint("\n");
 			bi::dprint (qstr::nl);
 		}
-		// if(self.targetname != NULLSTR)
 	}
 	if (QI (QCPP_SNE (self->targetname, I (616))))
 	{
-		// self.use = dragon_use;
 		self.set (&qfields::use, game::Fn (fnum::dragon_use));
-		// };
 		return;
 	}
-	// dragon_use();
 	qc::dragon_use (self);
-	// };
 }
 
 /*QUAKED monster_dragon (1 0 0) (-32 -32 -24) (32 32 64) Ambush
@@ -1194,69 +875,38 @@ void monster_dragon (Ent self)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model("progs/dragon.mdl");
 	bi::precache_model (qstr::progs_dragon_mdl);
-	// precache_model("progs/fireball.mdl");
 	bi::precache_model (qstr::progs_fireball_mdl);
-	// precache_model("progs/drggib01.mdl");
 	bi::precache_model (qstr::progs_drggib01_mdl);
-	// precache_model("progs/drggib02.mdl");
 	bi::precache_model (qstr::progs_drggib02_mdl);
-	// precache_model("progs/drggib03.mdl");
 	bi::precache_model (qstr::progs_drggib03_mdl);
-	// precache_sound("dragon/see.wav");
 	bi::precache_sound (qstr::dragon_see_wav);
-	// precache_sound("dragon/active.wav");
 	bi::precache_sound (qstr::dragon_active_wav);
-	// precache_sound("dragon/attack.wav");
 	bi::precache_sound (qstr::dragon_attack_wav);
-	// precache_sound("dragon/pain.wav");
 	bi::precache_sound (qstr::dragon_pain_wav);
-	// precache_sound("dragon/death.wav");
 	bi::precache_sound (qstr::dragon_death_wav);
-	// self.dragonInRoom = DT_ROOM_A;
 	self.set (&qfields::dragonInRoom, qk::DT_ROOM_A);
-	// self.dragonInTransit = 0;
 	self.set (&qfields::dragonInTransit, 0.0f);
-	// self.dragonAttacking = FALSE;
 	self.set (&qfields::dragonAttacking, 0.0f);
-	// self.playerInRoom = DT_ROOM_A;
 	self.set (&qfields::playerInRoom, qk::DT_ROOM_A);
-	// self.playerInTransit = 0;
 	self.set (&qfields::playerInTransit, 0.0f);
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/dragon.mdl");
 	bi::setmodel (self, qstr::progs_dragon_mdl);
-	// setsize(self, VEC_HULL2_MIN, VEC_HULL2_MAX);
 	bi::setsize (self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
-	// self.health = 3000 + (1000 * cvar_hget(cvarh_skill));
 	self.set (&qfields::health, 3000.0f + (1000.0f * qbi::cvar_hget (G->cvarh_skill)));
-	// self.th_run = dragon_walk1;
 	self.set (&qfields::th_run, game::Fn (fnum::dragon_walk1));
-	// self.th_pain = dragon_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::dragon_pain));
-	// self.th_die = dragon_death1;
 	self.set (&qfields::th_die, game::Fn (fnum::dragon_death1));
-	// self.dragonPainSequence=1;
 	self.set (&qfields::dragonPainSequence, 1.0f);
-	// total_monsters = total_monsters + 1;
 	G->total_monsters = G->total_monsters + 1.0f;
-	// self.nextthink = self.nextthink + 0.1;
 	self.set (&qfields::nextthink, self->nextthink + 0.100000001f);
-	// self.think = dragon_activate;
 	self.set (&qfields::think, game::Fn (fnum::dragon_activate));
-	// };
 }
 
 /*QUAKED trigger_dragon (.5 .5 .5) ? A B C
@@ -1273,9 +923,7 @@ void trigger_dragon (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_dragon);
-	// remove(self);
 	bi::remove (self);
-	// };
 }
 
 // rogue_dragon.qc:833
@@ -1283,32 +931,22 @@ void dragon_corner_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_corner_touch);
-	// if(other.movetarget != self)
 	if (E (G->other)->movetarget != self)
 	{
-		// return;
 		return;
 	}
-	// if(other.classname != "monster_dragon")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::monster_dragon)))
 	{
-		// return;
 		return;
 	}
-	// other.movetarget = find(world, targetname, self.target);
 	bi::find (G->world, fld::targetname, self->target);
 	G->other.set (&qfields::movetarget, Ent (I (OFS_RETURN)));
-	// other.goalentity = other.movetarget;
 	G->other.set (&qfields::goalentity, E (G->other)->movetarget);
-	// other.target = self.target;
 	G->other.set (&qfields::target, self->target);
-	// if(!other.movetarget)
 	if (!E (G->other)->movetarget)
 	{
-		// objerror ("dragon_corner: no target found");
 		bi::objerror (qstr::dragon_corner_no_target_found);
 	}
-	// };
 }
 
 /*QUAKED dragon_corner (0.5 0.3 0) (-16 -16 -16) (16 16 16)
@@ -1320,25 +958,16 @@ void dragon_corner (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::dragon_corner);
-	// if(!self.targetname)
 	if (QCPP_SNOT (self->targetname))
 	{
-		// objerror ("dragon_corner: no targetname");
 		bi::objerror (qstr::dragon_corner_no_targetname);
 	}
-	// self.solid = SOLID_TRIGGER;
 	self.set (&qfields::solid, qk::SOLID_TRIGGER);
-	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.touch = dragon_corner_touch;
 	self.set (&qfields::touch, game::Fn (fnum::dragon_corner_touch));
-	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
-	// self.model = "";
 	self.set (&qfields::model, qstr::empty);
-	// setsize(self, '-16 -16 -16', '16 16 16');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 16.0f));
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

@@ -25,7 +25,6 @@ float VR_RunGlassCannon_Damage (game::Ent targ, float damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_RunGlassCannon_Damage);
-	// if(!cvar_hget(cvarh_vr_run_glasscannon)) return damage;
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_run_glasscannon)))
 	{
 		return damage;
@@ -35,7 +34,6 @@ float VR_RunGlassCannon_Damage (game::Ent targ, float damage)
 	{
 		return damage;
 	}
-	// return damage * 2;
 	return damage * 2.0f;
 }
 } // namespace qc

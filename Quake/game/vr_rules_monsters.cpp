@@ -46,20 +46,14 @@ void VR_SF_MonsterRunStart ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_MonsterRunStart);
-	// entity oldact = activator;
 	int oldact = G->activator.ofs ();
-	// activator = self.MG_monster_activator;
 	G->activator = E (G->self)->MG_monster_activator;
-	// self.MG_monster_start();
 	QCALLD (E (G->self)->MG_monster_start);
-	// if(VR_SF_Has(self, VR_SF_MON_ANGRY)) monster_use();
 	if (qc::VR_SF_Has (G->self, qk::VR_SF_MON_ANGRY) != 0.0f)
 	{
 		qc::monster_use (game::self ());
 	}
-	// activator = oldact;
 	G->activator = Ent (oldact);
-	// };
 }
 
 // vr_rules_monsters.qc:19
@@ -67,42 +61,28 @@ void VR_SF_MonsterActivate (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_MonsterActivate);
-	// AD_SyncActivator();
 	qc::AD_SyncActivator ();
-	// if(!self.MG_deferred) return;
 	if (!QI (self->MG_deferred))
 	{
 		return;
 	}
-	// self.MG_deferred = FALSE;
 	self.set (&qfields::MG_deferred, 0.0f);
-	// self.solid = self.MG_monster_solid;
 	self.set (&qfields::solid, self->MG_monster_solid);
-	// self.movetype = self.MG_monster_move;
 	self.set (&qfields::movetype, self->MG_monster_move);
-	// setmodel(self, self.MG_monster_model);
 	bi::setmodel (self, self->MG_monster_model);
-	// setsize(self, self.MG_monster_mins, self.MG_monster_maxs);
 	bi::setsize (self, self->MG_monster_mins, self->MG_monster_maxs);
-	// self.flags = self.flags | FL_MONSTER;
 	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_MONSTER));
-	// self.MG_monster_activator = activator;
 	self.set (&qfields::MG_monster_activator, G->activator);
-	// if(!VR_SF_Has(self, VR_SF_MON_NOTELEFRAG)) spawn_tdeath(self.origin, self);
 	if (!QI (qc::VR_SF_Has (self, qk::VR_SF_MON_NOTELEFRAG)))
 	{
 		qc::spawn_tdeath (self->origin, self);
 	}
-	// if(!VR_SF_Has(self, VR_SF_MON_NOSPAWNFX)) spawn_tfog(self.origin);
 	if (!QI (qc::VR_SF_Has (self, qk::VR_SF_MON_NOSPAWNFX)))
 	{
 		qc::spawn_tfog (self->origin);
 	}
-	// self.think = VR_SF_MonsterRunStart;
 	self.set (&qfields::think, game::Fn (fnum::VR_SF_MonsterRunStart));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 // vr_rules_monsters.qc:39
@@ -110,37 +90,28 @@ float VR_Rules_MonsterThCheck (Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Rules_MonsterThCheck);
-	// string missing = "";
 	int missing = qstr::empty.id ();
-	// if(!e.th_stand) missing = strcat(missing, " th_stand");
 	if (!E (e)->th_stand)
 	{
 		missing = bi::strcat (Str (missing), qstr::th_stand).id ();
 	}
-	// if(!e.th_walk) missing = strcat(missing, " th_walk");
 	if (!E (e)->th_walk)
 	{
 		missing = bi::strcat (Str (missing), qstr::th_walk).id ();
 	}
-	// if(!e.th_run) missing = strcat(missing, " th_run");
 	if (!E (e)->th_run)
 	{
 		missing = bi::strcat (Str (missing), qstr::th_run).id ();
 	}
-	// if(!e.th_die) missing = strcat(missing, " th_die");
 	if (!E (e)->th_die)
 	{
 		missing = bi::strcat (Str (missing), qstr::th_die).id ();
 	}
-	// if(missing == "")
 	if (QCPP_SEQ (missing, qstr::empty))
 	{
-		// return TRUE;
 		return 1.0f;
 	}
-	// e.classname, e.origin, missing));
 	bi::bprint (bi::sprintf (qstr::vr_rules_qc_error_s_at, E (e)->classname.bits (), E (e)->origin, missing));
-	// return FALSE;
 	return 0.0f;
 }
 
@@ -149,7 +120,6 @@ float VR_Rules_PathCornerTouch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Rules_PathCornerTouch);
-	// if(!(other.flags & FL_MONSTER) || AD_Run(other) || CU_Run(other))
 	float t0 = !(float)((int)E (G->other)->flags & (int)qk::FL_MONSTER);
 	if (!QI (t0))
 	{
@@ -157,12 +127,9 @@ float VR_Rules_PathCornerTouch ()
 	}
 	if ((t0 || F (OFS_RETURN)) || qc::CU_Run (G->other))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// t_movetarget();
 	qc::t_movetarget ();
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -171,62 +138,40 @@ float VR_SF_MonsterPrepare (Ent self, game::Fn start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SF_MonsterPrepare);
-	// VR_Rules_MonsterThCheck(self);
 	qc::VR_Rules_MonsterThCheck (self);
-	// VR_RN_MonsterNumbers(self); // the ruleset's health for our vanilla monster (vr_rules_numbers.qc)
+	// the ruleset's health for our vanilla monster (vr_rules_numbers.qc)
 	qc::VR_RN_MonsterNumbers (self);
-	// if(!VR_SF_Bit(VR_Ruleset(), VR_SF_MON_DELAYED))
 	F (OFS_PARM0) = qc::VR_Ruleset ();
 	F (OFS_PARM1) = qk::VR_SF_MON_DELAYED;
 	QCPP_CALL (619151, 2, game::entry<qc::VR_SF_Bit>);
 	if (!QI (F (OFS_RETURN)))
 	{
-		// return FALSE; // (Quake's and MG's rulesets: MG_MonsterPrepare's own)
+		// (Quake's and MG's rulesets: MG_MonsterPrepare's own)
 		return 0.0f;
 	}
-	// if(AD_Rules() && self.ad_nomonstercount)
 	if (qc::AD_Rules () && self->ad_nomonstercount)
 	{
-		// total_monsters = total_monsters - 1;
 		G->total_monsters = G->total_monsters - 1.0f;
 	}
-	// if(!VR_SF_Has(self, VR_SF_MON_DELAYED))
 	if (!QI (qc::VR_SF_Has (self, qk::VR_SF_MON_DELAYED)))
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// self.MG_monster_start = start;
 	self.set (&qfields::MG_monster_start, start);
-	// self.MG_monster_model = self.model;
 	self.set (&qfields::MG_monster_model, self->model);
-	// self.MG_monster_mins = self.mins;
 	self.set (&qfields::MG_monster_mins, self->mins);
-	// self.MG_monster_maxs = self.maxs;
 	self.set (&qfields::MG_monster_maxs, self->maxs);
-	// self.MG_monster_solid = self.solid;
 	self.set (&qfields::MG_monster_solid, self->solid);
-	// self.MG_monster_move = self.movetype;
 	self.set (&qfields::MG_monster_move, self->movetype);
-	// self.MG_deferred = TRUE;
 	self.set (&qfields::MG_deferred, 1.0f);
-	// self.use = VR_SF_MonsterActivate;
 	self.set (&qfields::use, game::Fn (fnum::VR_SF_MonsterActivate));
-	// self.nextthink = 0;
 	self.set (&qfields::nextthink, 0.0f);
-	// self.think = SUB_Null;
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
-	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.flags = self.flags - (self.flags & FL_MONSTER);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_MONSTER));
-	// setmodel(self, "");
 	bi::setmodel (self, qstr::empty);
-	// return TRUE;
 	return 1.0f;
 }
 } // namespace qc

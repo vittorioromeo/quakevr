@@ -106,7 +106,6 @@ void cu_bprint2 (Str cu_s, Str cu_ss)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bprint2);
-	// { bprint(cu_s); bprint(cu_ss); }
 	game::bprint (cu_s, cu_ss);
 }
 
@@ -115,7 +114,6 @@ void cu_bprint3 (Str cu_s, Str cu_ss, Str cu_sss)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bprint3);
-	// { bprint(cu_s); bprint(cu_ss); bprint(cu_sss); }
 	game::bprint (cu_s, cu_ss, cu_sss);
 }
 
@@ -124,7 +122,6 @@ void cu_bprint4 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bprint4);
-	// { bprint(cu_s); bprint(cu_ss); bprint(cu_sss); bprint(cu_ssss); }
 	game::bprint (cu_s, cu_ss, cu_sss, cu_ssss);
 }
 
@@ -133,7 +130,6 @@ void cu_bprint5 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Str cu_sssss)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bprint5);
-	// { bprint(cu_s); bprint(cu_ss); bprint(cu_sss); bprint(cu_ssss); bprint(cu_sssss); }
 	game::bprint (cu_s, cu_ss, cu_sss, cu_ssss, cu_sssss);
 }
 
@@ -142,7 +138,6 @@ void cu_dprint2 (Str cu_s, Str cu_ss)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint2);
-	// { dprint(cu_s); dprint(cu_ss); }
 	game::dprint (cu_s, cu_ss);
 }
 
@@ -151,7 +146,6 @@ void cu_dprint3 (Str cu_s, Str cu_ss, Str cu_sss)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint3);
-	// { dprint(cu_s); dprint(cu_ss); dprint(cu_sss); }
 	game::dprint (cu_s, cu_ss, cu_sss);
 }
 
@@ -160,7 +154,6 @@ void cu_dprint4 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint4);
-	// { dprint(cu_s); dprint(cu_ss); dprint(cu_sss); dprint(cu_ssss); }
 	game::dprint (cu_s, cu_ss, cu_sss, cu_ssss);
 }
 
@@ -169,7 +162,6 @@ void cu_dprint5 (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Str cu_sssss)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint5);
-	// { dprint(cu_s); dprint(cu_ss); dprint(cu_sss); dprint(cu_ssss); dprint(cu_sssss); }
 	game::dprint (cu_s, cu_ss, cu_sss, cu_ssss, cu_sssss);
 }
 
@@ -178,38 +170,25 @@ void cu_centerprintlocal (Ent cu_who, Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_centerprintlocal);
-	// cu_e = nextent(world);
 	int cu_e = bi::nextent (G->world).ofs ();
-	// while (cu_e.flags & cu_FL_CLIENT)
 	while (frame.turn () && ((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		// if (cu_e == cu_who)
 		if (cu_e == cu_who.ofs ())
 		{
-			// centerprint(cu_e, cu_s);
 			qc::centerprint (Ent (cu_e), cu_s);
-			// else
-			// cu_dir = cu_e.origin - cu_who.origin;
 		}
 		else
 		{
 			glm::vec3 cu_dir = E (cu_e)->origin - E (cu_who)->origin;
-			// cu_dir = normalize(cu_dir);
 			cu_dir = qbi::normalize (cu_dir);
-			// traceline(cu_who.origin, cu_who.origin + cu_dir * 500, cu_TRUE, cu_who);
 			bi::traceline (E (cu_who)->origin, E (cu_who)->origin + (cu_dir * 500.0f), 1.0f, cu_who);
-			// if (trace_ent == cu_e)
 			if (G->trace_ent.ofs () == cu_e)
 			{
-				// centerprint(cu_e, cu_s);
 				qc::centerprint (Ent (cu_e), cu_s);
 			}
-			// cu_e = nextent(cu_e);
 		}
 		cu_e = bi::nextent (Ent (cu_e)).ofs ();
 	}
-	// }
-	// }
 }
 
 // copper/cu_utility.qc:50
@@ -217,18 +196,12 @@ void cu_centerprintall (Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_centerprintall);
-	// cu_e = nextent(world);
 	int cu_e = bi::nextent (G->world).ofs ();
-	// while (cu_e.flags & cu_FL_CLIENT)
 	while (frame.turn () && ((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		// centerprint(cu_e, cu_s);
 		qc::centerprint (Ent (cu_e), cu_s);
-		// cu_e = nextent(cu_e);
 		cu_e = bi::nextent (Ent (cu_e)).ofs ();
 	}
-	// }
-	// }
 }
 
 // copper/cu_utility.qc:62
@@ -236,22 +209,15 @@ void cu_centerprintothers (Str cu_s, Ent cu_excl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_centerprintothers);
-	// cu_e = nextent(world);
 	int cu_e = bi::nextent (G->world).ofs ();
-	// while (cu_e.flags & cu_FL_CLIENT)
 	while (frame.turn () && ((float)((int)E (cu_e)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		// if (cu_e != cu_excl)
 		if (cu_e != cu_excl.ofs ())
 		{
-			// centerprint(cu_e, cu_s);
 			qc::centerprint (Ent (cu_e), cu_s);
 		}
-		// cu_e = nextent(cu_e);
 		cu_e = bi::nextent (Ent (cu_e)).ofs ();
 	}
-	// }
-	// }
 }
 
 // copper/cu_utility.qc:78
@@ -259,27 +225,19 @@ void cu_sprint_to_others (Str cu_s, Ent cu_excl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sprint_to_others);
-	// if (!coop) return;
 	if (!QI (G->coop))
 	{
 		return;
 	}
-	// entity cu_pl = nextent(world);
 	int cu_pl = bi::nextent (G->world).ofs ();
-	// while (cu_pl.flags & cu_FL_CLIENT)
 	while (frame.turn () && ((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
 		{
-			// sprint(cu_pl, cu_s);
 			qc::sprint (Ent (cu_pl), cu_s);
 		}
-		// cu_pl = nextent(cu_pl);
 		cu_pl = bi::nextent (Ent (cu_pl)).ofs ();
 	}
-	// }
-	// }
 }
 
 // copper/cu_utility.qc:91
@@ -287,29 +245,20 @@ void cu_sprint2_to_others (Str cu_s, Str cu_ss, Ent cu_excl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sprint2_to_others);
-	// if (!coop) return;
 	if (!QI (G->coop))
 	{
 		return;
 	}
-	// entity cu_pl = nextent(world);
 	int cu_pl = bi::nextent (G->world).ofs ();
-	// while (cu_pl.flags & cu_FL_CLIENT)
 	while (frame.turn () && ((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
 		{
-			// sprint(cu_pl, cu_s);
 			qc::sprint (Ent (cu_pl), cu_s);
-			// sprint(cu_pl, cu_ss);
 			qc::sprint (Ent (cu_pl), cu_ss);
 		}
-		// cu_pl = nextent(cu_pl);
 		cu_pl = bi::nextent (Ent (cu_pl)).ofs ();
 	}
-	// }
-	// }
 }
 
 // copper/cu_utility.qc:107
@@ -317,31 +266,21 @@ void cu_sprint3_to_others (Str cu_s, Str cu_ss, Str cu_sss, Ent cu_excl)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sprint3_to_others);
-	// if (!coop) return;
 	if (!QI (G->coop))
 	{
 		return;
 	}
-	// entity cu_pl = nextent(world);
 	int cu_pl = bi::nextent (G->world).ofs ();
-	// while (cu_pl.flags & cu_FL_CLIENT)
 	while (frame.turn () && ((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
 		{
-			// sprint(cu_pl, cu_s);
 			qc::sprint (Ent (cu_pl), cu_s);
-			// sprint(cu_pl, cu_ss);
 			qc::sprint (Ent (cu_pl), cu_ss);
-			// sprint(cu_pl, cu_sss);
 			qc::sprint (Ent (cu_pl), cu_sss);
 		}
-		// cu_pl = nextent(cu_pl);
 		cu_pl = bi::nextent (Ent (cu_pl)).ofs ();
 	}
-	// }
-	// }
 }
 
 // copper/cu_utility.qc:124
@@ -349,33 +288,22 @@ void cu_sprint4_to_others (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Ent cu_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sprint4_to_others);
-	// if (!coop) return;
 	if (!QI (G->coop))
 	{
 		return;
 	}
-	// entity cu_pl = nextent(world);
 	int cu_pl = bi::nextent (G->world).ofs ();
-	// while (cu_pl.flags & cu_FL_CLIENT)
 	while (frame.turn () && ((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
 		{
-			// sprint(cu_pl, cu_s);
 			qc::sprint (Ent (cu_pl), cu_s);
-			// sprint(cu_pl, cu_ss);
 			qc::sprint (Ent (cu_pl), cu_ss);
-			// sprint(cu_pl, cu_sss);
 			qc::sprint (Ent (cu_pl), cu_sss);
-			// sprint(cu_pl, cu_ssss);
 			qc::sprint (Ent (cu_pl), cu_ssss);
 		}
-		// cu_pl = nextent(cu_pl);
 		cu_pl = bi::nextent (Ent (cu_pl)).ofs ();
 	}
-	// }
-	// }
 }
 
 // copper/cu_utility.qc:142
@@ -383,35 +311,23 @@ void cu_sprint5_to_others (Str cu_s, Str cu_ss, Str cu_sss, Str cu_ssss, Str cu_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_sprint5_to_others);
-	// if (!coop) return;
 	if (!QI (G->coop))
 	{
 		return;
 	}
-	// entity cu_pl = nextent(world);
 	int cu_pl = bi::nextent (G->world).ofs ();
-	// while (cu_pl.flags & cu_FL_CLIENT)
 	while (frame.turn () && ((float)((int)E (cu_pl)->flags & (int)qk::FL_CLIENT) != 0.0f))
 	{
-		// if (cu_pl != cu_excl)
 		if (cu_pl != cu_excl.ofs ())
 		{
-			// sprint(cu_pl, cu_s);
 			qc::sprint (Ent (cu_pl), cu_s);
-			// sprint(cu_pl, cu_ss);
 			qc::sprint (Ent (cu_pl), cu_ss);
-			// sprint(cu_pl, cu_sss);
 			qc::sprint (Ent (cu_pl), cu_sss);
-			// sprint(cu_pl, cu_ssss);
 			qc::sprint (Ent (cu_pl), cu_ssss);
-			// sprint(cu_pl, cu_sssss);
 			qc::sprint (Ent (cu_pl), cu_sssss);
 		}
-		// cu_pl = nextent(cu_pl);
 		cu_pl = bi::nextent (Ent (cu_pl)).ofs ();
 	}
-	// }
-	// }
 }
 
 // copper/cu_utility.qc:162
@@ -419,59 +335,44 @@ float cu_bprint_int (float cu_in)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_bprint_int);
-	// cu_in = floor(cu_in);
 	cu_in = qbi::floor (cu_in);
-	// if (cu_in <= 0) return 0;
 	if (cu_in <= 0.0f)
 	{
 		return 0.0f;
 	}
-	// cu_digit = cu_in - cu_bprint_int(cu_in / 10);
 	float cu_digit = cu_in - qc::cu_bprint_int (cu_in / 10.0f);
-	// switch(cu_digit) {
 	switch (qcpp_case (cu_digit))
 	{
-			// bprint("9"); break;
 		case 9:
 			bi::bprint (qstr::n9);
 			break;
-			// bprint("8"); break;
 		case 8:
 			bi::bprint (qstr::n8);
 			break;
-			// bprint("7"); break;
 		case 7:
 			bi::bprint (qstr::n7);
 			break;
-			// bprint("6"); break;
 		case 6:
 			bi::bprint (qstr::n6);
 			break;
-			// bprint("5"); break;
 		case 5:
 			bi::bprint (qstr::n5);
 			break;
-			// bprint("4"); break;
 		case 4:
 			bi::bprint (qstr::n4);
 			break;
-			// bprint("3"); break;
 		case 3:
 			bi::bprint (qstr::n3);
 			break;
-			// bprint("2"); break;
 		case 2:
 			bi::bprint (qstr::n2);
 			break;
-			// bprint("1"); break;
 		case 1:
 			bi::bprint (qstr::n1);
 			break;
-			// bprint("0"); break;
 		case 0:
 			bi::bprint (qstr::n0);
 			break;
-			// switch(cu_digit) {
 	}
 	return cu_in * 10.0f;
 }
@@ -481,7 +382,6 @@ float cu_has_invis (Ent cu_who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_has_invis);
-	// float(entity cu_who) cu_has_invis = { return (cu_who.items & cu_IT_INVISIBILITY || cu_who.cu_invisible_finished > time); }
 	return (float)((int)E (cu_who)->items & (int)qk::IT_INVISIBILITY) || (E (cu_who)->cu_invisible_finished > G->time);
 }
 
@@ -490,7 +390,6 @@ float cu_has_quad (Ent cu_who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_has_quad);
-	// float(entity cu_who) cu_has_quad = { return (cu_who.items & cu_IT_QUAD || cu_who.cu_super_damage_finished > time); }
 	return (float)((int)E (cu_who)->items & (int)qk::IT_QUAD) || (E (cu_who)->cu_super_damage_finished > G->time);
 }
 
@@ -499,7 +398,6 @@ float cu_has_invuln (Ent cu_who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_has_invuln);
-	// float(entity cu_who) cu_has_invuln = { return (cu_who.items & cu_IT_INVULNERABILITY || cu_who.cu_invincible_finished > time); }
 	return (float)((int)E (cu_who)->items & (int)qk::IT_INVULNERABILITY) || (E (cu_who)->cu_invincible_finished > G->time);
 }
 
@@ -508,7 +406,6 @@ float cu_has_biosuit (Ent cu_who)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_has_biosuit);
-	// float(entity cu_who) cu_has_biosuit = { return (cu_who.items & cu_IT_SUIT || cu_who.cu_radsuit_finished > time); }
 	return (float)((int)E (cu_who)->items & (int)qk::IT_SUIT) || (E (cu_who)->cu_radsuit_finished > G->time);
 }
 
@@ -517,30 +414,19 @@ Ent cu_findradiusplus (glm::vec3 cu_point, float cu_rad, int cu_fld, Str cu_matc
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findradiusplus);
-	// cu_prev = world;
 	int cu_prev = G->world.ofs ();
-	// cu_head = find(world, cu_fld, cu_match);
 	int cu_head = bi::find (G->world, cu_fld, cu_match).ofs ();
-	// float cu_found = 0;
 	float cu_found = 0.0f;
-	// while(cu_head)
 	while (frame.turn () && cu_head)
 	{
-		// if ( vlen(cu_point - cu_head.origin) <= cu_rad )
 		if (qbi::vlen (cu_point - E (cu_head)->origin) <= cu_rad)
 		{
-			// cu_head.chain = cu_prev;
 			Ent (cu_head).set (&qfields::chain, Ent (cu_prev));
-			// cu_prev = cu_head;
 			cu_prev = cu_head;
-			// cu_found += 1;
 			cu_found = cu_found + 1.0f;
 		}
-		// cu_head = find(cu_head, cu_fld, cu_match);
 		cu_head = bi::find (Ent (cu_head), cu_fld, cu_match).ofs ();
 	}
-	// }
-	// return cu_prev;
 	return Ent (cu_prev);
 }
 
@@ -549,119 +435,81 @@ Ent cu_findalltargets (Ent cu_src)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findalltargets);
-	// cu_head = world;
 	int cu_head = G->world.ofs ();
-	// cu_f = world;
 	int cu_f = G->world.ofs ();
-	// cu_prev = world;
 	int cu_prev = G->world.ofs ();
-	// if (cu_src.target != cu_string_null)
 	if (QI (QCPP_SNE (E (cu_src)->target, G->cu_string_null)))
 	{
-		// cu_f = find(world, targetname, cu_src.target);
 		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->target).ofs ();
-		// while(cu_f)
 		while (frame.turn () && cu_f)
 		{
-			// if (!cu_head) cu_head = cu_f; // mark the start location
+			// mark the start location
 			if (!cu_head)
 			{
 				cu_head = cu_f;
 			}
-			// if (cu_prev)
 			if (cu_prev)
 			{
-				// cu_prev.chain = cu_f;  // connect the end of the chain
+				// connect the end of the chain
 				Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 			}
-			// cu_prev = cu_f;
 			cu_prev = cu_f;
-			// cu_f = find(cu_f, targetname, cu_src.target);
 			cu_f = bi::find (Ent (cu_f), fld::targetname, E (cu_src)->target).ofs ();
 		}
-		// }
 	}
-	// if (cu_src.cu_target2 != cu_string_null)
 	if (QI (QCPP_SNE (E (cu_src)->cu_target2, G->cu_string_null)))
 	{
-		// cu_f = find(world, targetname, cu_src.cu_target2);
 		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->cu_target2).ofs ();
-		// while(cu_f)
 		while (frame.turn () && cu_f)
 		{
-			// if (!cu_head) cu_head = cu_f;
 			if (!cu_head)
 			{
 				cu_head = cu_f;
 			}
-			// if (cu_prev)
 			if (cu_prev)
 			{
-				// cu_prev.chain = cu_f;
 				Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 			}
-			// cu_prev = cu_f;
 			cu_prev = cu_f;
-			// cu_f = find(cu_f, targetname, cu_src.cu_target2);
 			cu_f = bi::find (Ent (cu_f), fld::targetname, E (cu_src)->cu_target2).ofs ();
 		}
-		// }
 	}
-	// if (cu_src.cu_target3 != cu_string_null)
 	if (QI (QCPP_SNE (E (cu_src)->cu_target3, G->cu_string_null)))
 	{
-		// cu_f = find(world, targetname, cu_src.cu_target3);
 		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->cu_target3).ofs ();
-		// while(cu_f)
 		while (frame.turn () && cu_f)
 		{
-			// if (!cu_head) cu_head = cu_f;
 			if (!cu_head)
 			{
 				cu_head = cu_f;
 			}
-			// if (cu_prev)
 			if (cu_prev)
 			{
-				// cu_prev.chain = cu_f;
 				Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 			}
-			// cu_prev = cu_f;
 			cu_prev = cu_f;
-			// cu_f = find(cu_f, targetname, cu_src.cu_target3);
 			cu_f = bi::find (Ent (cu_f), fld::targetname, E (cu_src)->cu_target3).ofs ();
 		}
-		// }
 	}
-	// if (cu_src.cu_target4 != cu_string_null)
 	if (QI (QCPP_SNE (E (cu_src)->cu_target4, G->cu_string_null)))
 	{
-		// cu_f = find(world, targetname, cu_src.cu_target4);
 		cu_f = bi::find (G->world, fld::targetname, E (cu_src)->cu_target4).ofs ();
-		// while(cu_f)
 		while (frame.turn () && cu_f)
 		{
-			// if (!cu_head) cu_head = cu_f;
 			if (!cu_head)
 			{
 				cu_head = cu_f;
 			}
-			// if (cu_prev)
 			if (cu_prev)
 			{
-				// cu_prev.chain = cu_f;
 				Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 			}
-			// cu_prev = cu_f;
 			cu_prev = cu_f;
-			// cu_f = find(cu_f, targetname, cu_src.cu_target4);
 			cu_f = bi::find (Ent (cu_f), fld::targetname, E (cu_src)->cu_target4).ofs ();
 		}
-		// }
 	}
-	// cu_prev.chain = world; // don't link to stale chains
+	// don't link to stale chains
 	Ent (cu_prev).set (&qfields::chain, G->world);
-	// return cu_head;
 	return Ent (cu_head);
 }
 
@@ -670,109 +518,73 @@ Ent cu_findalltargeters (Ent cu_dst)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findalltargeters);
-	// if (cu_dst.targetname == cu_string_null)
 	if (QCPP_SEQ (E (cu_dst)->targetname, G->cu_string_null))
 	{
-		// return world;
 		return G->world;
 	}
-	// cu_head = world;
 	int cu_head = G->world.ofs ();
-	// cu_f = world;
 	int cu_f = G->world.ofs ();
-	// cu_prev = world;
 	int cu_prev = G->world.ofs ();
-	// cu_f = find(world, target, cu_dst.targetname);
 	cu_f = bi::find (G->world, fld::target, E (cu_dst)->targetname).ofs ();
-	// while(cu_f)
 	while (frame.turn () && cu_f)
 	{
-		// if (!cu_head) cu_head = cu_f; // mark the start location
+		// mark the start location
 		if (!cu_head)
 		{
 			cu_head = cu_f;
 		}
-		// if (cu_prev)
 		if (cu_prev)
 		{
-			// cu_prev.chain = cu_f;  // connect the end of the chain
+			// connect the end of the chain
 			Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 		}
-		// cu_prev = cu_f;
 		cu_prev = cu_f;
-		// cu_f = find(cu_f, target, cu_dst.targetname);
 		cu_f = bi::find (Ent (cu_f), fld::target, E (cu_dst)->targetname).ofs ();
 	}
-	// }
-	// cu_f = find(world, cu_target2, cu_dst.targetname);
 	cu_f = bi::find (G->world, fld::cu_target2, E (cu_dst)->targetname).ofs ();
-	// while(cu_f)
 	while (frame.turn () && cu_f)
 	{
-		// if (!cu_head) cu_head = cu_f;
 		if (!cu_head)
 		{
 			cu_head = cu_f;
 		}
-		// if (cu_prev)
 		if (cu_prev)
 		{
-			// cu_prev.chain = cu_f;
 			Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 		}
-		// cu_prev = cu_f;
 		cu_prev = cu_f;
-		// cu_f = find(cu_f, cu_target2, cu_dst.targetname);
 		cu_f = bi::find (Ent (cu_f), fld::cu_target2, E (cu_dst)->targetname).ofs ();
 	}
-	// }
-	// cu_f = find(world, cu_target3, cu_dst.targetname);
 	cu_f = bi::find (G->world, fld::cu_target3, E (cu_dst)->targetname).ofs ();
-	// while(cu_f)
 	while (frame.turn () && cu_f)
 	{
-		// if (!cu_head) cu_head = cu_f;
 		if (!cu_head)
 		{
 			cu_head = cu_f;
 		}
-		// if (cu_prev)
 		if (cu_prev)
 		{
-			// cu_prev.chain = cu_f;
 			Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 		}
-		// cu_prev = cu_f;
 		cu_prev = cu_f;
-		// cu_f = find(cu_f, cu_target3, cu_dst.targetname);
 		cu_f = bi::find (Ent (cu_f), fld::cu_target3, E (cu_dst)->targetname).ofs ();
 	}
-	// }
-	// cu_f = find(world, cu_target4, cu_dst.targetname);
 	cu_f = bi::find (G->world, fld::cu_target4, E (cu_dst)->targetname).ofs ();
-	// while(cu_f)
 	while (frame.turn () && cu_f)
 	{
-		// if (!cu_head) cu_head = cu_f;
 		if (!cu_head)
 		{
 			cu_head = cu_f;
 		}
-		// if (cu_prev)
 		if (cu_prev)
 		{
-			// cu_prev.chain = cu_f;
 			Ent (cu_prev).set (&qfields::chain, Ent (cu_f));
 		}
-		// cu_prev = cu_f;
 		cu_prev = cu_f;
-		// cu_f = find(cu_f, cu_target4, cu_dst.targetname);
 		cu_f = bi::find (Ent (cu_f), fld::cu_target4, E (cu_dst)->targetname).ofs ();
 	}
-	// }
-	// cu_prev.chain = world; // don't link to stale chains
+	// don't link to stale chains
 	Ent (cu_prev).set (&qfields::chain, G->world);
-	// return cu_head;
 	return Ent (cu_head);
 }
 
@@ -782,24 +594,16 @@ Ent cu_findunlocked (Ent cu_start, int cu_fld, Str cu_match)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findunlocked);
 	[[maybe_unused]] float cu_found;
-	// float cu_found = cu_FALSE;
 	cu_found = 0.0f;
-	// cu_head = find(cu_start, cu_fld, cu_match);
 	int cu_head = bi::find (cu_start, cu_fld, cu_match).ofs ();
-	// while (cu_head)
 	while (frame.turn () && cu_head)
 	{
-		// if (!(cu_head.cu_customflags & cu_CFL_LOCKED))
 		if (!QI ((float)((int)E (cu_head)->cu_customflags & (int)qk::cu_CFL_LOCKED)))
 		{
-			// return cu_head;
 			return Ent (cu_head);
 		}
-		// cu_head = find(cu_head, cu_fld, cu_match);
 		cu_head = bi::find (Ent (cu_head), cu_fld, cu_match).ofs ();
 	}
-	// }
-	// return cu_head;
 	return Ent (cu_head);
 }
 
@@ -808,48 +612,35 @@ Ent cu_findunlockedtarget (Ent cu_e, Ent cu_start)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_findunlockedtarget);
-	// entity cu_head = world;
 	int cu_head = G->world.ofs ();
-	// if (cu_e.target != cu_string_null)
 	if (QI (QCPP_SNE (E (cu_e)->target, G->cu_string_null)))
 	{
-		// cu_head = cu_findunlocked(cu_start, targetname, cu_e.target);
 		cu_head = qc::cu_findunlocked (cu_start, fld::targetname, E (cu_e)->target).ofs ();
 	}
-	// if (cu_head) return cu_head;
 	if (cu_head)
 	{
 		return Ent (cu_head);
 	}
-	// if (cu_e.cu_target2 != cu_string_null)
 	if (QI (QCPP_SNE (E (cu_e)->cu_target2, G->cu_string_null)))
 	{
-		// cu_head = cu_findunlocked(cu_start, targetname, cu_e.cu_target2);
 		cu_head = qc::cu_findunlocked (cu_start, fld::targetname, E (cu_e)->cu_target2).ofs ();
 	}
-	// if (cu_head) return cu_head;
 	if (cu_head)
 	{
 		return Ent (cu_head);
 	}
-	// if (cu_e.cu_target3 != cu_string_null)
 	if (QI (QCPP_SNE (E (cu_e)->cu_target3, G->cu_string_null)))
 	{
-		// cu_head = cu_findunlocked(cu_start, targetname, cu_e.cu_target3);
 		cu_head = qc::cu_findunlocked (cu_start, fld::targetname, E (cu_e)->cu_target3).ofs ();
 	}
-	// if (cu_head) return cu_head;
 	if (cu_head)
 	{
 		return Ent (cu_head);
 	}
-	// if (cu_e.cu_target4 != cu_string_null)
 	if (QI (QCPP_SNE (E (cu_e)->cu_target4, G->cu_string_null)))
 	{
-		// return cu_findunlocked(cu_start, targetname, cu_e.cu_target4);
 		return qc::cu_findunlocked (cu_start, fld::targetname, E (cu_e)->cu_target4);
 	}
-	// return world;
 	return G->world;
 }
 
@@ -858,12 +649,10 @@ Str cu_precache_sound_safe (Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_sound_safe);
-	// if (cu_framecount || cu_s == cu_string_null) return cu_string_null;
 	if (G->cu_framecount || QCPP_SEQ (cu_s, G->cu_string_null))
 	{
 		return G->cu_string_null;
 	}
-	// return precache_sound(cu_s);
 	return bi::precache_sound (cu_s);
 }
 
@@ -872,12 +661,10 @@ Str cu_precache_sound2_safe (Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_sound2_safe);
-	// if (cu_framecount || cu_s == cu_string_null) return cu_string_null;
 	if (G->cu_framecount || QCPP_SEQ (cu_s, G->cu_string_null))
 	{
 		return G->cu_string_null;
 	}
-	// return precache_sound2(cu_s);
 	return bi::precache_sound2 (cu_s);
 }
 
@@ -886,18 +673,14 @@ void cu_precache_model_safe (Ent self, Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_model_safe);
-	// if (cu_framecount) return;
 	if (G->cu_framecount != 0.0f)
 	{
 		return;
 	}
-	// if (cu_s != cu_string_null && !self.modelindex)
 	if (QCPP_SNE (cu_s, G->cu_string_null) && !self->modelindex)
 	{
-		// precache_model(cu_s);
 		bi::precache_model (cu_s);
 	}
-	// }
 }
 
 // copper/cu_utility.qc:415
@@ -905,25 +688,20 @@ void cu_precache_model2_safe (Ent self, Str cu_s)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_precache_model2_safe);
-	// if (cu_framecount) return;
 	if (G->cu_framecount != 0.0f)
 	{
 		return;
 	}
-	// if (cu_s != cu_string_null && !self.modelindex)
 	if (QCPP_SNE (cu_s, G->cu_string_null) && !self->modelindex)
 	{
-		// precache_model2(cu_s);
 		bi::precache_model2 (cu_s);
 	}
-	// }
 }
 
 // copper/cu_utility.qc:427
 void cu_precache_model3 (Ent self, Str cu_s)
 {
 	const FnFrame frame (fnum::cu_precache_model3);
-	// void(string cu_s) cu_precache_model3 = { cu_precache_model2_safe(cu_s); }
 	qc::cu_precache_model2_safe (self, cu_s);
 }
 
@@ -931,7 +709,6 @@ void cu_precache_model3 (Ent self, Str cu_s)
 void cu_precache_sound3 (Str cu_s)
 {
 	const FnFrame frame (fnum::cu_precache_sound3);
-	// void(string cu_s) cu_precache_sound3 = { cu_precache_sound2_safe(cu_s); }
 	qc::cu_precache_sound2_safe (cu_s);
 }
 
@@ -940,13 +717,10 @@ float cu_localtime (Ent cu_e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_localtime);
-	// if (cu_e.solid == cu_SOLID_BSP || cu_e.movetype == cu_MOVETYPE_PUSH)
 	if (E (cu_e)->solid == qk::SOLID_BSP || E (cu_e)->movetype == qk::MOVETYPE_PUSH)
 	{
-		// return cu_e.ltime;
 		return E (cu_e)->ltime;
 	}
-	// return time;
 	return G->time;
 }
 
@@ -954,12 +728,10 @@ float cu_localtime (Ent cu_e)
 float cu_zeroconvert (float cu_in)
 {
 	const FnFrame frame (fnum::cu_zeroconvert);
-	// if (cu_in == -1) return 0;
 	if (cu_in == -1.0f)
 	{
 		return 0.0f;
 	}
-	// return cu_in;
 	return cu_in;
 }
 
@@ -967,17 +739,14 @@ float cu_zeroconvert (float cu_in)
 float cu_zeroconvertdefault (float cu_in, float cu_def)
 {
 	const FnFrame frame (fnum::cu_zeroconvertdefault);
-	// if (cu_in == -1) return 0;
 	if (cu_in == -1.0f)
 	{
 		return 0.0f;
 	}
-	// if (cu_in == 0) return cu_def;
 	if (cu_in == 0.0f)
 	{
 		return cu_def;
 	}
-	// return cu_in;
 	return cu_in;
 }
 
@@ -985,12 +754,10 @@ float cu_zeroconvertdefault (float cu_in, float cu_def)
 float cu_zeroconvertdefault_saturate (float cu_in, float cu_def)
 {
 	const FnFrame frame (fnum::cu_zeroconvertdefault_saturate);
-	// if (cu_in == 0) return cu_def;
 	if (cu_in == 0.0f)
 	{
 		return cu_def;
 	}
-	// return cu_saturate(cu_in);
 	return qc::cu_saturate (cu_in);
 }
 
@@ -999,81 +766,56 @@ void cu_playercount_convert (Ent self, int cu_fld)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_playercount_convert);
-	// if (self.cu_fld != -4) return;
 	if (QCPP_LOADF (self, cu_fld) != -4.0f)
 	{
 		return;
 	}
-	// if (!coop)
 	if (!QI (G->coop))
 	{
-		// self.cu_fld = 1;
 		QSETF (self, cu_fld, 783117, 1.0f);
-		// }
 		return;
 	}
-	// if (cu_clients <= 4)
 	if (G->cu_clients <= 4.0f)
 	{
-		// self.cu_fld = cu_clients;
 		QSETF (self, cu_fld, 783122, G->cu_clients);
-		// }
 		return;
 	}
-	// else if (cu_clients >= 20)
 	if (G->cu_clients >= 20.0f)
 	{
-		// self.cu_fld = 10; // hard cap of 10 @ 20 players
+		// hard cap of 10 @ 20 players
 		QSETF (self, cu_fld, 783127, 10.0f);
-		// }
 		return;
 	}
-	// else if (cu_clients >= 16)
 	if (G->cu_clients >= 16.0f)
 	{
-		// self.cu_fld = 9;
 		QSETF (self, cu_fld, 783132, 9.0f);
-		// }
 		return;
 	}
-	// else if (cu_clients >= 12)
 	if (G->cu_clients >= 12.0f)
 	{
-		// self.cu_fld = 8;
 		QSETF (self, cu_fld, 783137, 8.0f);
-		// }
 		return;
 	}
-	// else if (cu_clients >= 10)
 	if (G->cu_clients >= 10.0f)
 	{
-		// self.cu_fld = 7;
 		QSETF (self, cu_fld, 783142, 7.0f);
-		// }
 		return;
 	}
-	// else if (cu_clients >= 8)
 	if (G->cu_clients >= 8.0f)
 	{
-		// self.cu_fld = 6;
 		QSETF (self, cu_fld, 783147, 6.0f);
-		// }
 		return;
 	}
-	// else if (cu_clients >= 6)
 	if (G->cu_clients >= 6.0f)
 	{
-		// self.cu_fld = 5;
 		QSETF (self, cu_fld, 783152, 5.0f);
 	}
-	// }
 }
 
 // copper/cu_utility.qc:499
 glm::vec3 cu_BoundsCenter (Ent cu_e)
 {
 	const FnFrame frame (fnum::cu_BoundsCenter);
-	// return cu_e.origin + 0.5 * ( cu_e.mins + cu_e.maxs );
 	return E (cu_e)->origin + (0.5f * (E (cu_e)->mins + E (cu_e)->maxs));
 }
 
@@ -1081,7 +823,6 @@ glm::vec3 cu_BoundsCenter (Ent cu_e)
 float cu_BoundsAngleSize (glm::vec3 cu_v, glm::vec3 cu_s)
 {
 	const FnFrame frame (fnum::cu_BoundsAngleSize);
-	// return fabs(cu_v * cu_s);
 	return qbi::fabs (qdot (cu_v, cu_s));
 }
 
@@ -1090,37 +831,30 @@ float cu_BoundsTouching (glm::vec3 cu_e1mins, glm::vec3 cu_e1maxs, glm::vec3 cu_
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BoundsTouching);
-	// if (cu_e1mins_x > cu_e2maxs_x + cu_pad) return cu_FALSE;
 	if (cu_e1mins.x > (cu_e2maxs.x + cu_pad))
 	{
 		return 0.0f;
 	}
-	// if (cu_e1mins_y > cu_e2maxs_y + cu_pad) return cu_FALSE;
 	if (cu_e1mins.y > (cu_e2maxs.y + cu_pad))
 	{
 		return 0.0f;
 	}
-	// if (cu_e1mins_z > cu_e2maxs_z + cu_pad) return cu_FALSE;
 	if (cu_e1mins.z > (cu_e2maxs.z + cu_pad))
 	{
 		return 0.0f;
 	}
-	// if (cu_e1maxs_x < cu_e2mins_x - cu_pad) return cu_FALSE;
 	if (cu_e1maxs.x < (cu_e2mins.x - cu_pad))
 	{
 		return 0.0f;
 	}
-	// if (cu_e1maxs_y < cu_e2mins_y - cu_pad) return cu_FALSE;
 	if (cu_e1maxs.y < (cu_e2mins.y - cu_pad))
 	{
 		return 0.0f;
 	}
-	// if (cu_e1maxs_z < cu_e2mins_z - cu_pad) return cu_FALSE;
 	if (cu_e1maxs.z < (cu_e2mins.z - cu_pad))
 	{
 		return 0.0f;
 	}
-	// return cu_TRUE;
 	return 1.0f;
 }
 
@@ -1128,7 +862,6 @@ float cu_BoundsTouching (glm::vec3 cu_e1mins, glm::vec3 cu_e1maxs, glm::vec3 cu_
 float cu_EntitiesTouching (Ent cu_e1, Ent cu_e2)
 {
 	const FnFrame frame (fnum::cu_EntitiesTouching);
-	// return cu_BoundsTouching(cu_e1.absmin, cu_e1.absmax, cu_e2.absmin, cu_e2.absmax, 0);
 	return qc::cu_BoundsTouching (E (cu_e1)->absmin, E (cu_e1)->absmax, E (cu_e2)->absmin, E (cu_e2)->absmax, 0.0f);
 }
 
@@ -1136,7 +869,6 @@ float cu_EntitiesTouching (Ent cu_e1, Ent cu_e2)
 float cu_PlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_point)
 {
 	const FnFrame frame (fnum::cu_PlaneTest);
-	// return cu_point * cu_planeN - cu_planeD;
 	return qdot (cu_point, cu_planeN) - cu_planeD;
 }
 
@@ -1145,61 +877,48 @@ float cu_BoxPlaneTest (glm::vec3 cu_planeN, float cu_planeD, glm::vec3 cu_mn, gl
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_BoxPlaneTest);
-	// cu_outCount = 0;
 	float cu_outCount = 0.0f;
-	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mn_x, cu_mn_y, cu_mn_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mn.y, cu_mn.z));
 	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
-	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mx_x, cu_mn_y, cu_mn_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mx.x, cu_mn.y, cu_mn.z));
 	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
-	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mn_x, cu_mx_y, cu_mn_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mx.y, cu_mn.z));
 	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
-	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mx_x, cu_mx_y, cu_mn_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mx.x, cu_mx.y, cu_mn.z));
 	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
-	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mn_x, cu_mn_y, cu_mx_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mn.y, cu_mx.z));
 	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
-	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mx_x, cu_mn_y, cu_mx_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mx.x, cu_mn.y, cu_mx.z));
 	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
-	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mn_x, cu_mx_y, cu_mx_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mn.x, cu_mx.y, cu_mx.z));
 	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
-	// if (cu_PlaneTest(cu_planeN, cu_planeD, cu_Vector(cu_mx_x, cu_mx_y, cu_mx_z)) <= 0) cu_outCount++;
 	QSETV (OFS_RETURN, qc::cu_Vector (cu_mx.x, cu_mx.y, cu_mx.z));
 	if (qc::cu_PlaneTest (cu_planeN, cu_planeD, QV (OFS_RETURN)) <= 0.0f)
 	{
 		cu_outCount = cu_outCount + 1.0f;
 	}
-	// dprint(": ");
-	// dprint(ftos(cu_outCount));
-	// dprint(" ");
 	game::dprint (qstr::colon_space, cu_outCount, qstr::space);
-	// return cu_outCount;
 	return cu_outCount;
 }
 
@@ -1208,89 +927,57 @@ void cu_stuffcmd_digit (Ent cu_client, float cu_f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_stuffcmd_digit);
-	// cu_d = floor(cu_f);
 	float cu_d = qbi::floor (cu_f);
-	// cu_d = cu_mod(cu_d, 10);
 	cu_d = qc::cu_mod (cu_d, 10.0f);
-	// if(cu_d == 0)
 	if (cu_d == 0.0f)
 	{
-		// stuffcmd(cu_client, "0");
 		qc::stuffcmd (cu_client, qstr::n0);
-		// }
 		return;
 	}
-	// else if(cu_d == 1)
 	if (cu_d == 1.0f)
 	{
-		// stuffcmd(cu_client, "1");
 		qc::stuffcmd (cu_client, qstr::n1);
-		// }
 		return;
 	}
-	// else if(cu_d == 2)
 	if (cu_d == 2.0f)
 	{
-		// stuffcmd(cu_client, "2");
 		qc::stuffcmd (cu_client, qstr::n2);
-		// }
 		return;
 	}
-	// else if(cu_d == 3)
 	if (cu_d == 3.0f)
 	{
-		// stuffcmd(cu_client, "3");
 		qc::stuffcmd (cu_client, qstr::n3);
-		// }
 		return;
 	}
-	// else if(cu_d == 4)
 	if (cu_d == 4.0f)
 	{
-		// stuffcmd(cu_client, "4");
 		qc::stuffcmd (cu_client, qstr::n4);
-		// }
 		return;
 	}
-	// else if(cu_d == 5)
 	if (cu_d == 5.0f)
 	{
-		// stuffcmd(cu_client, "5");
 		qc::stuffcmd (cu_client, qstr::n5);
-		// }
 		return;
 	}
-	// else if(cu_d == 6)
 	if (cu_d == 6.0f)
 	{
-		// stuffcmd(cu_client, "6");
 		qc::stuffcmd (cu_client, qstr::n6);
-		// }
 		return;
 	}
-	// else if(cu_d == 7)
 	if (cu_d == 7.0f)
 	{
-		// stuffcmd(cu_client, "7");
 		qc::stuffcmd (cu_client, qstr::n7);
-		// }
 		return;
 	}
-	// else if(cu_d == 8)
 	if (cu_d == 8.0f)
 	{
-		// stuffcmd(cu_client, "8");
 		qc::stuffcmd (cu_client, qstr::n8);
-		// }
 		return;
 	}
-	// else if(cu_d == 9)
 	if (cu_d == 9.0f)
 	{
-		// stuffcmd(cu_client, "9");
 		qc::stuffcmd (cu_client, qstr::n9);
 	}
-	// }
 }
 
 // copper/cu_utility.qc:697
@@ -1299,51 +986,32 @@ void cu_stuffcmd_int (Ent cu_client, float cu_f, float cu_numdigits)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_stuffcmd_int);
 	float cu_tmp;
-	// if(cu_f == 0)
 	if (cu_f == 0.0f)
 	{
-		// stuffcmd( cu_client, "0");
 		qc::stuffcmd (cu_client, qstr::n0);
-		// return;
 		return;
 	}
-	// if(cu_f < 0)
 	if (cu_f < 0.0f)
 	{
-		// stuffcmd( cu_client, "-");
 		qc::stuffcmd (cu_client, qstr::dash);
-		// cu_f = fabs(cu_f);
 		cu_f = qbi::fabs (cu_f);
 	}
-	// if(cu_numdigits <= 0)
 	if (cu_numdigits <= 0.0f)
 	{
-		// cu_tmp = cu_f;
 		cu_tmp = cu_f;
-		// cu_numdigits = 1;
 		cu_numdigits = 1.0f;
-		// while(cu_tmp >= 1){
 		while (frame.turn () && (cu_tmp >= 1.0f))
 		{
-			// cu_tmp = cu_tmp / 10;
 			cu_tmp = cu_tmp / 10.0f;
-			// cu_numdigits = cu_numdigits * 10;
 			cu_numdigits = cu_numdigits * 10.0f;
 		}
-		// }
 	}
-	// while( cu_numdigits > 1 )
 	while (frame.turn () && (cu_numdigits > 1.0f))
 	{
-		// cu_numdigits = cu_numdigits / 10;
 		cu_numdigits = cu_numdigits / 10.0f;
-		// cu_tmp = cu_f / cu_numdigits;
 		cu_tmp = cu_f / cu_numdigits;
-		// cu_stuffcmd_digit( cu_client, cu_tmp);
 		qc::cu_stuffcmd_digit (cu_client, cu_tmp);
 	}
-	// }
-	// }
 }
 
 // copper/cu_utility.qc:737
@@ -1351,43 +1019,27 @@ void cu_stuffcmd_float (Ent cu_client, float cu_f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_stuffcmd_float);
-	// cu_isNegative = cu_FALSE;
 	float cu_isNegative = 0.0f;
-	// if(cu_f == 0)
 	if (cu_f == 0.0f)
 	{
-		// stuffcmd( cu_client, "0");
 		qc::stuffcmd (cu_client, qstr::n0);
-		// return;
 		return;
 	}
-	// if(cu_f < 0)
 	if (cu_f < 0.0f)
 	{
-		// cu_isNegative = cu_TRUE;
 		cu_isNegative = 1.0f;
-		// cu_f = fabs(cu_f);
 		cu_f = qbi::fabs (cu_f);
 	}
-	// cu_intpart = floor(cu_f);
 	float cu_intpart = qbi::floor (cu_f);
-	// if(cu_isNegative)
 	if (cu_isNegative != 0.0f)
 	{
-		// stuffcmd( cu_client, "-");
 		qc::stuffcmd (cu_client, qstr::dash);
 	}
-	// cu_stuffcmd_int( cu_client, cu_intpart, 0);
 	qc::cu_stuffcmd_int (cu_client, cu_intpart, 0.0f);
-	// stuffcmd( cu_client, ".");
 	qc::stuffcmd (cu_client, qstr::dot);
-	// cu_decpart = cu_mod( cu_f, 1);
 	float cu_decpart = qc::cu_mod (cu_f, 1.0f);
-	// cu_decpart = cu_decpart * 10000;
 	cu_decpart = cu_decpart * 10000.0f;
-	// cu_stuffcmd_int( cu_client, cu_decpart, 10000);
 	qc::cu_stuffcmd_int (cu_client, cu_decpart, 10000.0f);
-	// }
 }
 
 // copper/cu_utility.qc:781
@@ -1395,79 +1047,57 @@ void cu_dprint_digit (float cu_f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint_digit);
-	// cu_d = floor(cu_f);
 	float cu_d = qbi::floor (cu_f);
-	// cu_d = cu_mod(cu_d, 10);
 	cu_d = qc::cu_mod (cu_d, 10.0f);
-	// if(cu_d == 0)  dprint("0");
 	if (cu_d == 0.0f)
 	{
 		bi::dprint (qstr::n0);
-		// }
 		return;
 	}
-	// else if(cu_d == 1) dprint("1");
 	if (cu_d == 1.0f)
 	{
 		bi::dprint (qstr::n1);
-		// }
 		return;
 	}
-	// else if(cu_d == 2) dprint("2");
 	if (cu_d == 2.0f)
 	{
 		bi::dprint (qstr::n2);
-		// }
 		return;
 	}
-	// else if(cu_d == 3) dprint("3");
 	if (cu_d == 3.0f)
 	{
 		bi::dprint (qstr::n3);
-		// }
 		return;
 	}
-	// else if(cu_d == 4) dprint("4");
 	if (cu_d == 4.0f)
 	{
 		bi::dprint (qstr::n4);
-		// }
 		return;
 	}
-	// else if(cu_d == 5) dprint("5");
 	if (cu_d == 5.0f)
 	{
 		bi::dprint (qstr::n5);
-		// }
 		return;
 	}
-	// else if(cu_d == 6) dprint("6");
 	if (cu_d == 6.0f)
 	{
 		bi::dprint (qstr::n6);
-		// }
 		return;
 	}
-	// else if(cu_d == 7) dprint("7");
 	if (cu_d == 7.0f)
 	{
 		bi::dprint (qstr::n7);
-		// }
 		return;
 	}
-	// else if(cu_d == 8) dprint("8");
 	if (cu_d == 8.0f)
 	{
 		bi::dprint (qstr::n8);
-		// }
 		return;
 	}
-	// else if(cu_d == 9) dprint("9");
 	if (cu_d == 9.0f)
 	{
 		bi::dprint (qstr::n9);
 	}
-	// }
 }
 
 // copper/cu_utility.qc:799
@@ -1476,51 +1106,32 @@ void cu_dprint_int (float cu_f, float cu_numdigits)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint_int);
 	float cu_tmp;
-	// if(cu_f == 0)
 	if (cu_f == 0.0f)
 	{
-		// dprint("0");
 		bi::dprint (qstr::n0);
-		// return;
 		return;
 	}
-	// if(cu_f < 0)
 	if (cu_f < 0.0f)
 	{
-		// dprint("-");
 		bi::dprint (qstr::dash);
-		// cu_f = fabs(cu_f);
 		cu_f = qbi::fabs (cu_f);
 	}
-	// if(cu_numdigits <= 0)
 	if (cu_numdigits <= 0.0f)
 	{
-		// cu_tmp = cu_f;
 		cu_tmp = cu_f;
-		// cu_numdigits = 1;
 		cu_numdigits = 1.0f;
-		// while(cu_tmp >= 1){
 		while (frame.turn () && (cu_tmp >= 1.0f))
 		{
-			// cu_tmp = cu_tmp / 10;
 			cu_tmp = cu_tmp / 10.0f;
-			// cu_numdigits = cu_numdigits * 10;
 			cu_numdigits = cu_numdigits * 10.0f;
 		}
-		// }
 	}
-	// while( cu_numdigits > 1 )
 	while (frame.turn () && (cu_numdigits > 1.0f))
 	{
-		// cu_numdigits = cu_numdigits / 10;
 		cu_numdigits = cu_numdigits / 10.0f;
-		// cu_tmp = cu_f / cu_numdigits;
 		cu_tmp = cu_f / cu_numdigits;
-		// cu_dprint_digit( cu_tmp );
 		qc::cu_dprint_digit (cu_tmp);
 	}
-	// }
-	// }
 }
 
 // copper/cu_utility.qc:833
@@ -1528,43 +1139,27 @@ void cu_dprint_float (float cu_f)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint_float);
-	// cu_isNegative = cu_FALSE;
 	float cu_isNegative = 0.0f;
-	// if(cu_f == 0)
 	if (cu_f == 0.0f)
 	{
-		// dprint( "0");
 		bi::dprint (qstr::n0);
-		// return;
 		return;
 	}
-	// if(cu_f < 0)
 	if (cu_f < 0.0f)
 	{
-		// cu_isNegative = cu_TRUE;
 		cu_isNegative = 1.0f;
-		// cu_f = fabs(cu_f);
 		cu_f = qbi::fabs (cu_f);
 	}
-	// cu_intpart = floor(cu_f);
 	float cu_intpart = qbi::floor (cu_f);
-	// if(cu_isNegative)
 	if (cu_isNegative != 0.0f)
 	{
-		// dprint( "-");
 		bi::dprint (qstr::dash);
 	}
-	// cu_dprint_int( cu_intpart, 0);
 	qc::cu_dprint_int (cu_intpart, 0.0f);
-	// dprint(".");
 	bi::dprint (qstr::dot);
-	// cu_decpart = cu_mod( cu_f, 1);
 	float cu_decpart = qc::cu_mod (cu_f, 1.0f);
-	// cu_decpart = cu_decpart * 10000;
 	cu_decpart = cu_decpart * 10000.0f;
-	// cu_dprint_int(cu_decpart, 10000);
 	qc::cu_dprint_int (cu_decpart, 10000.0f);
-	// }
 }
 
 // copper/cu_utility.qc:867
@@ -1572,21 +1167,13 @@ void cu_dprint_vector (glm::vec3 cu_v)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_dprint_vector);
-	// dprint("( ");
 	bi::dprint (qstr::lp_space);
-	// cu_dprint_float(cu_v_x);
 	qc::cu_dprint_float (cu_v.x);
-	// dprint(" ");
 	bi::dprint (qstr::space);
-	// cu_dprint_float(cu_v_y);
 	qc::cu_dprint_float (cu_v.y);
-	// dprint(" ");
 	bi::dprint (qstr::space);
-	// cu_dprint_float(cu_v_z);
 	qc::cu_dprint_float (cu_v.z);
-	// dprint(" )");
 	bi::dprint (qstr::space_rp);
-	// }
 }
 } // namespace qc
 

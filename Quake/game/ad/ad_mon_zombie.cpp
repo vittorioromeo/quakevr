@@ -268,11 +268,9 @@ static void ad_zombie_stand1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_zombie_stand1 =[ $stand1,  ad_zombie_stand2 ] {
-	// ad_zombie_sound(2); self.solid = ad_SOLID_SLIDEBOX; ad_ai_stand();
 	qc::ad_zombie_sound (game::self (), 2.0f);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	qc::ad_ai_stand ();
-	// };
 }
 
 // ad/ad_mon_zombie.qc:75
@@ -280,7 +278,6 @@ static void ad_zombie_walk1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_zombie_walk1  =[ $walk1,  ad_zombie_walk2 ] {
-	// self.ad_inpain = 0; self.solid = ad_SOLID_SLIDEBOX; ad_ai_walk(0);};
 	game::self ().set (&qfields::ad_inpain, 0.0f);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	qc::ad_ai_walk (0.0f);
@@ -291,11 +288,9 @@ static void ad_zombie_run1_act (Ent)
 {
 	QCPP_VM ();
 	// void() ad_zombie_run1  =[ $run1,  ad_zombie_run2 ] {
-	// self.ad_inpain = 0; self.solid = ad_SOLID_SLIDEBOX; ad_ai_run(1);
 	game::self ().set (&qfields::ad_inpain, 0.0f);
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	qc::ad_ai_run (1.0f);
-	// };
 }
 
 // ad/ad_mon_zombie.qc:122
@@ -304,48 +299,31 @@ void ad_ZombieThrowFlesh (Ent self, glm::vec3 ad_st)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_ZombieThrowFlesh);
 	glm::vec3 ad_dir;
-	// if (self.health < 0) return;
 	if (self->health < 0.0f)
 	{
 		return;
 	}
-	// makevectors (self.angles);
 	bi::makevectors (self->angles);
-	// ad_org = self.origin + ad_attack_vector(ad_st);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (ad_st);
-	// if ( ad_query_configflag(ad_SVR_ZAWARE) || self.ad_no_zaware ) {
 	if (qc::ad_query_configflag (qk::ad_SVR_ZAWARE) || self->ad_no_zaware)
 	{
-		// ad_dir = normalize(self.enemy.origin - ad_org);
 		ad_dir = qbi::normalize (E (self->enemy)->origin - ad_org);
-		// ad_dir = ad_dir * ad_SPEED_ZOMBFLESH;
 		ad_dir = ad_dir * qk::ad_SPEED_ZOMBFLESH;
-		// ad_dir_z = ad_ELEV_ZAXIS;
 		ad_dir.z = qk::ad_ELEV_ZAXIS;
-		// else {
-		// self.ad_attack_speed = ad_SPEED_ZOMBFLESH + (ad_skill * ad_SPEED_ZOMBIESKILL);
 	}
 	else
 	{
 		self.set (&qfields::ad_attack_speed, qk::ad_SPEED_ZOMBFLESH + (G->ad_skill * qk::ad_SPEED_ZOMBIESKILL));
-		// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, ad_org, self.enemy.origin, self.ad_attack_speed);
 		self.set (&qfields::ad_attack_elev,
 		          qc::ad_SUB_Elevation (self, self->ad_attack_elev, ad_org, E (self->enemy)->origin, self->ad_attack_speed));
-		// ad_ang = vectoangles(self.enemy.origin - ad_org);
 		glm::vec3 ad_ang = bi::vectoangles (E (self->enemy)->origin - ad_org);
-		// ad_ang_x = -self.ad_attack_elev;
 		ad_ang.x = 0.0f - self->ad_attack_elev;
-		// makevectors (ad_ang);
 		bi::makevectors (ad_ang);
-		// ad_dir = v_forward * self.ad_attack_speed;
 		ad_dir = G->v_forward * self->ad_attack_speed;
-		// ad_avel = ad_vecrand(100,200,ad_FALSE);
 	}
 	glm::vec3 ad_avel = qc::ad_vecrand (100.0f, 200.0f, 0.0f);
-	// ad_Launch_Grenade(ad_org, ad_dir, ad_avel, ad_CT_PROJ_FLESH);
 	qc::ad_Launch_Grenade (self, ad_org, ad_dir, ad_avel, qk::ad_CT_PROJ_FLESH);
-	// };
 }
 
 // ad/ad_mon_zombie.qc:161
@@ -354,9 +332,7 @@ static void ad_zombie_atta10_act (Ent self)
 	QCPP_VM ();
 	// void() ad_zombie_atta10 =[ $atta10, ad_zombie_atta11 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	// self.ad_attack_speed = ad_SPEED_ZOMBFLESH + (ad_skill * ad_SPEED_ZOMBIESKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_ZOMBFLESH + (G->ad_skill * qk::ad_SPEED_ZOMBIESKILL));
-	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, self.ad_attack_speed); };
 	self.set (&qfields::ad_attack_elev,
 	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, E (self->enemy)->origin, self->ad_attack_speed));
 }
@@ -367,9 +343,7 @@ static void ad_zombie_atta11_act (Ent self)
 	QCPP_VM ();
 	// void() ad_zombie_atta11 =[ $atta11, ad_zombie_atta12 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	// self.ad_attack_speed = ad_SPEED_ZOMBFLESH + (ad_skill * ad_SPEED_ZOMBIESKILL);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_ZOMBFLESH + (G->ad_skill * qk::ad_SPEED_ZOMBIESKILL));
-	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, self.ad_attack_speed); };
 	self.set (&qfields::ad_attack_elev,
 	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, self->ad_attack_speed));
 }
@@ -379,14 +353,12 @@ static void ad_zombie_atta12_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_zombie_atta12 =[ $atta12, ad_zombie_atta13 ] {
-	// if (VR_AimCone_Wait(ad_zombie_atta12, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
+	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_zombie_atta12), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
-	// ad_ai_face();
 	qc::ad_ai_face (self);
-	// ad_ZombieThrowFlesh('8 12 28');};
 	qc::ad_ZombieThrowFlesh (self, glm::vec3 (8.0f, 12.0f, 28.0f));
 }
 
@@ -396,7 +368,6 @@ static void ad_zombie_attb11_act (Ent self)
 	QCPP_VM ();
 	// void() ad_zombie_attb11 =[ $attb11, ad_zombie_attb12 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, ad_SPEED_ZOMBFLESH); };
 	self.set (&qfields::ad_attack_elev,
 	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, E (self->enemy)->origin, qk::ad_SPEED_ZOMBFLESH));
 }
@@ -407,7 +378,6 @@ static void ad_zombie_attb12_act (Ent self)
 	QCPP_VM ();
 	// void() ad_zombie_attb12 =[ $attb12, ad_zombie_attb13 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_ZOMBFLESH); };
 	self.set (&qfields::ad_attack_elev,
 	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, qk::ad_SPEED_ZOMBFLESH));
 }
@@ -417,14 +387,12 @@ static void ad_zombie_attb13_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_zombie_attb13 =[ $attb13, ad_zombie_attb14 ] {
-	// if (VR_AimCone_Wait(ad_zombie_attb13, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
+	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_zombie_attb13), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
-	// ad_ai_face();
 	qc::ad_ai_face (self);
-	// ad_ZombieThrowFlesh('6 -6 26');};
 	qc::ad_ZombieThrowFlesh (self, glm::vec3 (6.0f, -6.0f, 26.0f));
 }
 
@@ -434,7 +402,6 @@ static void ad_zombie_attc9_act (Ent self)
 	QCPP_VM ();
 	// void() ad_zombie_attc9  =[ $attc9,  ad_zombie_attc10 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	// self.ad_attack_elev = ad_SUB_Elevation(ad_ELEV_DEFAULT, self.origin, self.enemy.origin, ad_SPEED_ZOMBFLESH); };
 	self.set (&qfields::ad_attack_elev,
 	          qc::ad_SUB_Elevation (self, qk::ad_ELEV_DEFAULT, self->origin, E (self->enemy)->origin, qk::ad_SPEED_ZOMBFLESH));
 }
@@ -445,7 +412,6 @@ static void ad_zombie_attc10_act (Ent self)
 	QCPP_VM ();
 	// void() ad_zombie_attc10 =[ $attc10, ad_zombie_attc11 ] {ad_ai_face();
 	qc::ad_ai_face (self);
-	// self.ad_attack_elev = ad_SUB_Elevation(self.ad_attack_elev, self.origin, self.enemy.origin, ad_SPEED_ZOMBFLESH); };
 	self.set (&qfields::ad_attack_elev,
 	          qc::ad_SUB_Elevation (self, self->ad_attack_elev, self->origin, E (self->enemy)->origin, qk::ad_SPEED_ZOMBFLESH));
 }
@@ -455,14 +421,12 @@ static void ad_zombie_attc11_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_zombie_attc11 =[ $attc11, ad_zombie_attc12 ] {
-	// if (VR_AimCone_Wait(ad_zombie_attc11, VR_AIM_WIDE)) return; // AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
+	// AD support: aim cone: far off its facing it waits, turning (vr_aimcone.qc)
 	if (qc::VR_AimCone_Wait (self, game::Fn (fnum::ad_zombie_attc11), qk::VR_AIM_WIDE) != 0.0f)
 	{
 		return;
 	}
-	// ad_ai_face();
 	qc::ad_ai_face (self);
-	// ad_ZombieThrowFlesh('18 13 24');};
 	qc::ad_ZombieThrowFlesh (self, glm::vec3 (18.0f, 13.0f, 24.0f));
 }
 
@@ -471,34 +435,23 @@ void ad_zombie_missile (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_missile);
-	// self.lip = self.ad_meleeattack;
 	self.set (&qfields::lip, self->ad_meleeattack);
-	// while (self.lip == self.ad_meleeattack) {
 	while (frame.turn () && (self->lip == self->ad_meleeattack))
 	{
-		// self.lip = rint(random()*3);
 		self.set (&qfields::lip, qbi::rint (qbi::random () * 3.0f));
 	}
-	// }
-	// self.ad_meleeattack = self.lip;
 	self.set (&qfields::ad_meleeattack, self->lip);
-	// if (self.ad_meleeattack == 1) ad_zombie_atta1 ();
 	if (self->ad_meleeattack == 1.0f)
 	{
 		game::playFrame (game::Fn (fnum::ad_zombie_atta1), self);
-		// };
 		return;
 	}
-	// else if (self.ad_meleeattack == 2) ad_zombie_attb1 ();
 	if (self->ad_meleeattack == 2.0f)
 	{
 		game::playFrame (game::Fn (fnum::ad_zombie_attb1), self);
-		// };
 		return;
 	}
-	// else ad_zombie_attc1 ();
 	game::playFrame (game::Fn (fnum::ad_zombie_attc1), self);
-	// };
 }
 
 // ad/ad_mon_zombie.qc:312
@@ -506,15 +459,11 @@ static void ad_zombie_painb28_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_zombie_painb28 =[ $painb28, ad_zombie_run1  ] {
-	// if (self.spawnflags & ad_MON_ONFLOOR) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_ONFLOOR) != 0.0f)
 	{
-		// self.spawnflags = self.spawnflags - ad_MON_ONFLOOR;
 		self.set (&qfields::spawnflags, self->spawnflags - qk::ad_MON_ONFLOOR);
-		// ad_monster_targets();
 		qc::ad_monster_targets (self);
 	}
-	// };
 }
 
 // ad/ad_mon_zombie.qc:353
@@ -522,15 +471,11 @@ static void ad_zombie_paine30_act (Ent self)
 {
 	QCPP_VM ();
 	// void() ad_zombie_paine30 =[ $paine30, ad_zombie_run1  ] {
-	// if (self.spawnflags & ad_MON_ONFLOOR) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_ONFLOOR) != 0.0f)
 	{
-		// self.spawnflags = self.spawnflags - ad_MON_ONFLOOR;
 		self.set (&qfields::spawnflags, self->spawnflags - qk::ad_MON_ONFLOOR);
-		// ad_monster_targets();
 		qc::ad_monster_targets (self);
 	}
-	// };
 }
 
 // ad/ad_mon_zombie.qc:368
@@ -539,83 +484,67 @@ void ad_zombie_pain (Ent, Ent ad_attacker, float ad_take)
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_pain);
 	const Ent self = game::self ();
-	// if (self.deadflag > ad_DEAD_NO) return;
 	if (self->deadflag > qk::DEAD_NO)
 	{
 		return;
 	}
-	// self.health = self.max_health;
 	QSETF (G->self, fld::health, 549515, self->max_health);
-	// if (self.ad_inpain > 0 && self.ad_axhitme == 2) {
 	if ((self->ad_inpain > 0.0f) && (self->ad_axhitme == 2.0f))
 	{
-		// self.ad_axhitme = 0;    // Reset axe
+		// Reset axe
 		self.set (&qfields::ad_axhitme, 0.0f);
-		// self.health = self.ad_gibhealth; // Reset Health
+		// Reset Health
 		self.set (&qfields::health, self->ad_gibhealth);
-		// ad_Killed (self, ad_attacker);  // Gib time
+		// Gib time
 		qc::ad_Killed (G->self, ad_attacker);
-		// return;
 		return;
 	}
-	// else self.ad_axhitme = 0; // Reset axe
+	// Reset axe
 	self.set (&qfields::ad_axhitme, 0.0f);
-	// if (ad_take < ad_MONAI_ZOMBIELOW_DAM || self.ad_inpain == 2) return;
 	if ((ad_take < qk::ad_MONAI_ZOMBIELOW_DAM) || (self->ad_inpain == 2.0f))
 	{
 		return;
 	}
-	// if (ad_take > ad_MONAI_ZOMBIEHGH_DAM) {
 	if (ad_take > qk::ad_MONAI_ZOMBIEHGH_DAM)
 	{
-		// ad_zombie_paine1();
 		game::playFrame (game::Fn (fnum::ad_zombie_paine1), self);
-		// return;
 		return;
 	}
-	// if (self.lefty < time && self.ad_inpain == 1) {
 	if ((self->lefty < G->time) && (self->ad_inpain == 1.0f))
 	{
-		// ad_zombie_paine1 ();
 		game::playFrame (game::Fn (fnum::ad_zombie_paine1), self);
-		// return;
 		return;
 	}
-	// if (self.ad_inpain) return; // Already in minor pain
+	// Already in minor pain
 	if (self->ad_inpain != 0.0f)
 	{
 		return;
 	}
-	// self.ad_inpain = 1;   // Minor pain active
+	// Minor pain active
 	self.set (&qfields::ad_inpain, 1.0f);
-	// self.lefty = time + 0.5; // Wait for second hit
+	// Wait for second hit
 	self.set (&qfields::lefty, G->time + 0.5f);
-	// self.lip = random();
 	self.set (&qfields::lip, qbi::random ());
-	// if (self.lip < 0.25) ad_zombie_paina1 ();  // 12 frames (bent over, short)
+	// 12 frames (bent over, short)
 	if (self->lip < 0.25f)
 	{
 		game::playFrame (game::Fn (fnum::ad_zombie_paina1), self);
-		// };
 		return;
 	}
-	// else if (self.lip < 0.5) ad_zombie_painb1 (); // 28 frames (9 = on ground)
+	// 28 frames (9 = on ground)
 	if (self->lip < 0.5f)
 	{
 		game::playFrame (game::Fn (fnum::ad_zombie_painb1), self);
-		// };
 		return;
 	}
-	// else if (self.lip < 0.75) ad_zombie_painc1 (); // 18 frames (bent over, long)
+	// 18 frames (bent over, long)
 	if (self->lip < 0.75f)
 	{
 		game::playFrame (game::Fn (fnum::ad_zombie_painc1), self);
-		// };
 		return;
 	}
-	// else ad_zombie_paind1 ();      // 13 frames (slight hit)
+	// 13 frames (slight hit)
 	game::playFrame (game::Fn (fnum::ad_zombie_paind1), self);
-	// };
 }
 
 // ad/ad_mon_zombie.qc:426
@@ -624,67 +553,56 @@ void ad_zombie_wakeup ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_wakeup);
 	const Ent self = game::self ();
-	// if (self.ad_gibbed || self.deadflag) return; // Do nothing dead (QVR: or killed whole, beheaded)
+	// Do nothing dead (QVR: or killed whole, beheaded)
 	if (self->ad_gibbed || self->deadflag)
 	{
 		return;
 	}
-	// self.use = ad_SUB_Null;    // No more using at this point
+	// No more using at this point
 	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
-	// if (!self.enemy) ad_FindTarget();  // If no enemy, look around?
+	// If no enemy, look around?
 	if (!self->enemy)
 	{
 		qc::ad_FindTarget ();
 	}
-	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (G->self, self->ad_bbmins, self->ad_bbmaxs);
-	// self.solid = ad_SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// if (!ad_walkmove (0, 0))
 	if (!QI (qc::ad_walkmove (self, 0.0f, 0.0f)))
 	{
-		// self.ad_inpain = 2;    // On ground
+		// On ground
 		self.set (&qfields::ad_inpain, 2.0f);
-		// self.nextthink = time + 0.1; // Keep checking
+		// Keep checking
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
-		// self.think = self.ad_th_wakeup; // Same function
+		// Same function
 		self.set (&qfields::think, self->ad_th_wakeup);
-		// self.solid = ad_SOLID_NOT;   // No world interaction yet
+		// No world interaction yet
 		self.set (&qfields::solid, qk::SOLID_NOT);
-		// self.count = self.count + 1;
 		self.set (&qfields::count, self->count + 1.0f);
-		// if (self.count > ad_MONAI_ZOMBGRDBLOCK) {
 		if (!(self->count > qk::ad_MONAI_ZOMBGRDBLOCK))
 		{
 			return;
 		}
-		// self.health = self.ad_gibhealth; // Gib time
+		// Gib time
 		self.set (&qfields::health, self->ad_gibhealth);
-		// ad_Killed(self, self);    // Register death
+		// Register death
 		qc::ad_Killed (G->self, G->self);
-		// return;
 		return;
 	}
-	// self.ad_bodyonflr = "";   // Body is chop proof!
+	// Body is chop proof!
 	self.set (&qfields::ad_bodyonflr, qstr::empty);
-	// self.ad_inpain = 2;    // Animation not finished
+	// Animation not finished
 	self.set (&qfields::ad_inpain, 2.0f);
-	// ad_zombie_sound(6);    // Wake up sound
+	// Wake up sound
 	qc::ad_zombie_sound (self, 6.0f);
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.use = ad_monster_use;   // Just in case interruption
+	// Just in case interruption
 	self.set (&qfields::use, game::Fn (fnum::ad_monster_use));
-	// if (self.ad_zombieflr == ad_MONAI_ZOMBIEUPB) self.think = ad_zombie_painb10;
 	if (self->ad_zombieflr == qk::ad_MONAI_ZOMBIEUPB)
 	{
 		self.set (&qfields::think, game::Fn (fnum::ad_zombie_painb10));
-		// };
 		return;
 	}
-	// else self.think = ad_zombie_paine13;
 	self.set (&qfields::think, game::Fn (fnum::ad_zombie_paine13));
-	// };
 }
 
 // ad/ad_mon_zombie.qc:468
@@ -692,74 +610,56 @@ void ad_zombie_onground (Ent self, float ad_frameno)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_onground);
-	// self.health = self.max_health; // reset health
+	// reset health
 	self.set (&qfields::health, self->max_health);
-	// self.ad_inpain = 2;    // Lying on floor, no pain
+	// Lying on floor, no pain
 	self.set (&qfields::ad_inpain, 2.0f);
-	// self.count = 0;     // Reset get up tries
+	// Reset get up tries
 	self.set (&qfields::count, 0.0f);
-	// self.solid = ad_SOLID_NOT;   // No world interaction
+	// No world interaction
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.ad_bodyonflr = ad_MON_ONFLR;  // mark body for the chop
+	// mark body for the chop
 	self.set (&qfields::ad_bodyonflr, game::Str (G->ad_MON_ONFLR));
-	// if (ad_frameno == ad_MONAI_ZOMBIEFLR) {
 	if (ad_frameno == qk::ad_MONAI_ZOMBIEFLR)
 	{
-		// self.nextthink = self.ad_pausetime;
 		QSETF (self, fld::nextthink, 549665, self->ad_pausetime);
-		// self.think = ad_SUB_Null;
 		self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
-		// if (self.aflag < 1 || self.aflag > 2) {
 		if ((self->aflag < 1.0f) || (self->aflag > 2.0f))
 		{
-			// if (random() < 0.5) self.aflag = 1;
 			if (qbi::random () < 0.5f)
 			{
 				self.set (&qfields::aflag, 1.0f);
-				// else self.aflag = 2;
 			}
 			else
 			{
 				self.set (&qfields::aflag, 2.0f);
-				// if (self.aflag == 1) {
 			}
 		}
 		if (self->aflag == 1.0f)
 		{
-			// self.ad_zombieflr = ad_MONAI_ZOMBIEUPB;
 			self.set (&qfields::ad_zombieflr, qk::ad_MONAI_ZOMBIEUPB);
 			// self.frame = $painb9;
 			self.set (&qfields::frame, 111.0f);
-			// else {
-			// self.ad_zombieflr = ad_MONAI_ZOMBIEUPE;
 		}
 		else
 		{
 			self.set (&qfields::ad_zombieflr, qk::ad_MONAI_ZOMBIEUPE);
 			// self.frame = $paine12;
 			self.set (&qfields::frame, 173.0f);
-			// if (self.angles_y < 1) self.angles_y = rint(random()*359);
 		}
 		if (self->angles.y < 1.0f)
 		{
 			QSETF (self, fld::angles_y, 549702, qbi::rint (qbi::random () * 359.0f));
 		}
-		// self.use = self.ad_th_wakeup;
 		self.set (&qfields::use, self->ad_th_wakeup);
-		// self.fixangle = ad_TRUE;
 		self.set (&qfields::fixangle, 1.0f);
-		// self.aflag = 0;
 		self.set (&qfields::aflag, 0.0f);
-		// };
 		return;
 	}
-	// self.ad_zombieflr = ad_frameno; // Wakeup pose for later
+	// Wakeup pose for later
 	self.set (&qfields::ad_zombieflr, ad_frameno);
-	// self.nextthink = self.nextthink + ad_MONAI_ZOMBGRDTIMER;
 	self.set (&qfields::nextthink, self->nextthink + qk::ad_MONAI_ZOMBGRDTIMER);
-	// self.think = self.ad_th_wakeup;
 	self.set (&qfields::think, self->ad_th_wakeup);
-	// };
 }
 
 // ad/ad_mon_zombie.qc:523
@@ -767,73 +667,53 @@ void ad_zombie_sound (Ent self, float ad_type)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_sound);
-	// if (self.health < 1) return;
 	if (self->health < 1.0f)
 	{
 		return;
 	}
-	// if (self.spawnflags & ad_MON_SPAWN_NOIDLE && ad_type < 3) return;
 	if (((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_NOIDLE)) && (ad_type < 3.0f))
 	{
 		return;
 	}
-	// self.lip = random();
 	self.set (&qfields::lip, qbi::random ());
-	// if (ad_type == 1) {
 	if (ad_type == 1.0f)
 	{
-		// if (self.lip < 0.1)
 		if (!(self->lip < 0.100000001f))
 		{
 			return;
 		}
-		// sound (self, ad_CHAN_VOICE, "zombie/idle_w2.wav", 1, ad_ATTN_STATIC);
 		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_idle_w2_wav, 1.0f, qk::ATTN_STATIC);
-		// };
 		return;
 	}
-	// else if (ad_type == 2 && self.ad_idletimer < time) {
 	if ((ad_type == 2.0f) && (self->ad_idletimer < G->time))
 	{
-		// self.ad_idletimer = time + 1 + (random()*2);
 		self.set (&qfields::ad_idletimer, (G->time + 1.0f) + (qbi::random () * 2.0f));
-		// if (self.lip < 0.2)
 		if (!(self->lip < 0.200000003f))
 		{
 			return;
 		}
-		// sound (self, ad_CHAN_VOICE, "zombie/z_idle.wav", 1, ad_ATTN_IDLE);
 		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle_wav, 1.0f, qk::ATTN_IDLE);
-		// };
 		return;
 	}
-	// else if (ad_type == 3 && self.ad_idletimer < time) {
 	if ((ad_type == 3.0f) && (self->ad_idletimer < G->time))
 	{
-		// self.ad_idletimer = time + 1 + (random()*2);
 		self.set (&qfields::ad_idletimer, (G->time + 1.0f) + (qbi::random () * 2.0f));
-		// if (self.lip < 0.2) sound (self, ad_CHAN_VOICE, "zombie/z_idle.wav", 1, ad_ATTN_IDLE);
 		if (self->lip < 0.200000003f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle_wav, 1.0f, qk::ATTN_IDLE);
 		}
-		// if (self.lip > 0.8) sound (self, ad_CHAN_VOICE, "zombie/z_idle1.wav", 1, ad_ATTN_IDLE);
 		if (!(self->lip > 0.800000012f))
 		{
 			return;
 		}
 		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle1_wav, 1.0f, qk::ATTN_IDLE);
-		// };
 		return;
 	}
-	// else if (ad_type == 4) {
 	if (ad_type == 4.0f)
 	{
-		// if (self.lip < 0.25) sound (self, ad_CHAN_VOICE, self.ad_pain_sound, 1, ad_ATTN_NORM);
 		if (self->lip < 0.25f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound, 1.0f, qk::ATTN_NORM);
-			// else if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, self.ad_pain_sound2, 1, ad_ATTN_NORM);
 			return;
 		}
 		if (!(self->lip < 0.5f))
@@ -841,38 +721,27 @@ void ad_zombie_sound (Ent self, float ad_type)
 			return;
 		}
 		qc::sound (self, qk::CHAN_VOICE, self->ad_pain_sound2, 1.0f, qk::ATTN_NORM);
-		// };
 		return;
 	}
-	// else if (ad_type == 5) {
 	if (ad_type == 5.0f)
 	{
-		// sound (self, ad_CHAN_BODY, "zombie/z_fall.wav", 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_BODY, qstr::zombie_z_fall_wav, 1.0f, qk::ATTN_NORM);
-		// };
 		return;
 	}
-	// else if (ad_type == 6) {
 	if (ad_type == 6.0f)
 	{
-		// if (self.lip < 0.5) sound (self, ad_CHAN_VOICE, "zombie/z_idle.wav", 1, ad_ATTN_IDLE);
 		if (self->lip < 0.5f)
 		{
 			qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle_wav, 1.0f, qk::ATTN_IDLE);
-			// else sound (self, ad_CHAN_VOICE, "zombie/z_idle1.wav", 1, ad_ATTN_IDLE);
 			return;
 		}
 		qc::sound (self, qk::CHAN_VOICE, qstr::zombie_z_idle1_wav, 1.0f, qk::ATTN_IDLE);
-		// };
 		return;
 	}
-	// else if (ad_type == 7) {
 	if (ad_type == 7.0f)
 	{
-		// sound (self, ad_CHAN_WEAPON, "zombie/z_shot1.wav", 1, ad_ATTN_NORM);
 		qc::sound (self, qk::CHAN_WEAPON, qstr::zombie_z_shot1_wav, 1.0f, qk::ATTN_NORM);
 	}
-	// };
 }
 
 // ad/ad_mon_zombie.qc:562
@@ -880,11 +749,9 @@ void ad_zombie_die ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_die);
-	// self.health = self.ad_gibhealth; // Force gib
+	// Force gib
 	game::self ().set (&qfields::health, E (G->self)->ad_gibhealth);
-	// ad_monster_death_precheck();
 	qc::ad_monster_death_precheck ();
-	// };
 }
 
 // ad/ad_mon_zombie.qc:569
@@ -932,16 +799,13 @@ void ad_zombie_cruc_pain (Ent self, Ent, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_cruc_pain);
-	// self.health = self.max_health;    // reset health
+	// reset health
 	self.set (&qfields::health, self->max_health);
-	// if (self.ad_pain_finished < time) ad_zombie_sound(4);
 	if (self->ad_pain_finished < G->time)
 	{
 		qc::ad_zombie_sound (self, 4.0f);
 	}
-	// self.ad_pain_finished = time + 1 + random();
 	self.set (&qfields::ad_pain_finished, (G->time + 1.0f) + qbi::random ());
-	// };
 }
 
 // ad/ad_mon_zombie.qc:586
@@ -949,46 +813,41 @@ void ad_zombie_cruc_spawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_cruc_spawn);
-	// self.use = ad_SUB_Null;    // No more triggers
+	// No more triggers
 	self.set (&qfields::use, game::Fn (fnum::ad_SUB_Null));
-	// self.solid = ad_SOLID_BBOX;   // Interact with objects
+	// Interact with objects
 	self.set (&qfields::solid, qk::SOLID_BBOX);
-	// self.movetype = ad_MOVETYPE_FLY;  // Cannot be movetype_none
+	// Cannot be movetype_none
 	self.set (&qfields::movetype, qk::MOVETYPE_FLY);
-	// setmodel(self, self.mdl);   // Nail to cross
+	// Nail to cross
 	bi::setmodel (self, self->mdl);
-	// setsize (self, self.ad_bbmins, self.ad_bbmaxs);
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
-	// self.ad_randomskin = 4;
 	self.set (&qfields::ad_randomskin, 4.0f);
-	// if (self.ad_exactskin > 0) self.skin = rint(self.ad_exactskin);
 	if (self->ad_exactskin > 0.0f)
 	{
 		self.set (&qfields::skin, qbi::rint (self->ad_exactskin));
-		// else self.skin = rint(random()*(self.ad_randomskin-1));
 	}
 	else
 	{
 		self.set (&qfields::skin, qbi::rint (qbi::random () * (self->ad_randomskin + -1.0f)));
-		// if (self.skin < 0) self.skin = 0; // Double check no negatives
+		// Double check no negatives
 	}
 	if (self->skin < 0.0f)
 	{
 		self.set (&qfields::skin, 0.0f);
 	}
-	// self.takedamage = ad_DAMAGE_AIM;  // Can receive damage
+	// Can receive damage
 	self.set (&qfields::takedamage, qk::DAMAGE_AIM);
-	// self.velocity = '0 0 0';   // Make sure stationary
+	// Make sure stationary
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.deadflag = ad_DEAD_NO;   // used to stop death re-triggering
+	// used to stop death re-triggering
 	self.set (&qfields::deadflag, qk::DEAD_NO);
-	// self.view_ofs = '0 0 -24';   // Standard setup
+	// Standard setup
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, -24.0f));
-	// self.ad_pain_timeout = 1;    // Default
+	// Default
 	self.set (&qfields::ad_pain_timeout, 1.0f);
-	// ad_zombie_cruc1 ();     // Time to do some moaning
+	// Time to do some moaning
 	game::playFrame (game::Fn (fnum::ad_zombie_cruc1), self);
-	// };
 }
 
 // ad/ad_mon_zombie.qc:610
@@ -996,63 +855,51 @@ void ad_zombie_cruc_setup (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_zombie_cruc_setup);
-	// self.ad_th_stand = self.ad_th_walk = self.ad_th_run = ad_zombie_cruc1;
 	self.set (&qfields::ad_th_run, game::Fn (fnum::ad_zombie_cruc1));
 	self.set (&qfields::ad_th_walk, game::Fn (fnum::ad_zombie_cruc1));
 	self.set (&qfields::ad_th_stand, game::Fn (fnum::ad_zombie_cruc1));
-	// self.ad_th_pain = ad_zombie_cruc_pain; self.ad_th_die = ad_zombie_die;
 	self.set (&qfields::ad_th_pain, game::Fn (fnum::ad_zombie_cruc_pain));
 	self.set (&qfields::ad_th_die, game::Fn (fnum::ad_zombie_die));
-	// self.ad_gibbed = ad_FALSE;    // Still in one piece
+	// Still in one piece
 	self.set (&qfields::ad_gibbed, 0.0f);
-	// self.health = self.max_health = 60; // Save for later
+	// Save for later
 	self.set (&qfields::max_health, 60.0f);
 	self.set (&qfields::health, 60.0f);
-	// self.ad_gibhealth = 0 - self.health; // Work out damage trigger
+	// Work out damage trigger
 	self.set (&qfields::ad_gibhealth, 0.0f - self->health);
-	// self.ad_pain_flinch = 10;    // Always in pain
+	// Always in pain
 	self.set (&qfields::ad_pain_flinch, 10.0f);
-	// self.ad_nomonstercount = ad_TRUE;   // Don't include in initial total
+	// Don't include in initial total
 	self.set (&qfields::ad_nomonstercount, 1.0f);
-	// if (self.angles_y < 0) self.angles_y = 0;
 	if (self->angles.y < 0.0f)
 	{
 		QSETF (self, fld::angles_y, 549997, 0.0f);
 	}
-	// if (self.angles_y > 360) self.angles_y = 360;
 	if (self->angles.y > 360.0f)
 	{
 		QSETF (self, fld::angles_y, 550002, 360.0f);
 	}
-	// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_ONFLOOR);
 	self.set (&qfields::spawnflags, self->spawnflags - (float)((int)self->spawnflags & (int)qk::ad_MON_ONFLOOR));
-	// self.flags = ad_FL_MONSTER;   // Always reset this flag
+	// Always reset this flag
 	self.set (&qfields::flags, qk::FL_MONSTER);
-	// self.effects = 0;     // Always reset
+	// Always reset
 	self.set (&qfields::effects, 0.0f);
-	// self.oldorigin = self.origin;  // Save origin
+	// Save origin
 	self.set (&qfields::oldorigin, self->origin);
-	// self.ad_bbmins = '-8 -8 -24';   // Narrow pole
+	// Narrow pole
 	self.set (&qfields::ad_bbmins, glm::vec3 (-8.0f, -8.0f, -24.0f));
-	// self.ad_bbmaxs = '8 8 32';
 	self.set (&qfields::ad_bbmaxs, glm::vec3 (8.0f, 8.0f, 32.0f));
-	// if (self.spawnflags & ad_MON_SPAWN_DELAY) {
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 	{
-		// setmodel(self, ad_string_null);
 		bi::setmodel (self, G->ad_string_null);
-		// self.solid = ad_SOLID_NOT;    // No world interaction
+		// No world interaction
 		self.set (&qfields::solid, qk::SOLID_NOT);
-		// self.use = ad_zombie_cruc_spawn;  // Wait for trigger
+		// Wait for trigger
 		self.set (&qfields::use, game::Fn (fnum::ad_zombie_cruc_spawn));
-		// };
 		return;
 	}
-	// self.nextthink = time + 0.1 + random()*0.4;
 	self.set (&qfields::nextthink, (G->time + 0.100000001f) + (qbi::random () * 0.400000006f));
-	// self.think = ad_zombie_cruc_spawn;
 	self.set (&qfields::think, game::Fn (fnum::ad_zombie_cruc_spawn));
-	// };
 }
 
 // ad/ad_mon_zombie.qc:651
@@ -1060,20 +907,16 @@ void ad_monster_zombie ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_zombie);
-	// if (ad_monster_checkrandomizer() == ad_TRUE) return;
 	if (qc::ad_monster_checkrandomizer () == 1.0f)
 	{
 		return;
 	}
-	// if (ad_monster_checkspawn() == ad_TRUE) return;
 	if (qc::ad_monster_checkspawn (game::self ()) == 1.0f)
 	{
 		return;
 	}
-	// if (self.ad_classtype != ad_CT_MONMUMMY) {
 	if (E (G->self)->ad_classtype != qk::ad_CT_MONMUMMY)
 	{
-		// if (self.spawnflags & ad_MON_ZOMCRUCIFIED || self.spawnflags & ad_MON_ZOMBAMBUSH) {
 		float t0 = (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ZOMCRUCIFIED);
 		float t1 = t0 != 0.0f;
 		if (!QI (t1))
@@ -1082,165 +925,129 @@ void ad_monster_zombie ()
 		}
 		if (t0 || t1)
 		{
-			// self.health = 0;  // Temporarily use this variable
+			// Temporarily use this variable
 			game::self ().set (&qfields::health, 0.0f);
-			// if (self.spawnflags & ad_MON_ZOMCRUCIFIED) self.health = self.health + ad_MON_CRUCIFIED;
 			if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ZOMCRUCIFIED) != 0.0f)
 			{
 				game::self ().set (&qfields::health, E (G->self)->health + qk::ad_MON_CRUCIFIED);
 			}
-			// if (self.spawnflags & ad_MON_ZOMBAMBUSH) self.health = self.health + ad_MON_AMBUSH;
 			if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ZOMBAMBUSH) != 0.0f)
 			{
 				game::self ().set (&qfields::health, E (G->self)->health + qk::ad_MON_AMBUSH);
 			}
-			// self.spawnflags = self.spawnflags - (self.spawnflags & ad_MON_ZOMIDHACK);
 			game::self ().set (&qfields::spawnflags,
 			                   E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_ZOMIDHACK));
-			// self.spawnflags = self.spawnflags + self.health;
 			game::self ().set (&qfields::spawnflags, E (G->self)->spawnflags + E (G->self)->health);
 		}
-		// self.mdl = "progs/mon_zombie.mdl";
 	}
 	game::self ().set (&qfields::mdl, qstr::progs_mon_zombie_mdl);
-	// self.ad_headmdl = "progs/h_zombie.mdl";
 	game::self ().set (&qfields::ad_headmdl, qstr::progs_h_zombie_mdl);
-	// precache_model (self.mdl);
 	bi::precache_model (E (G->self)->mdl);
-	// precache_model (self.ad_headmdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
-	// precache_model (ad_MODEL_PROJ_FLESH);  // Also in world.qc
+	// Also in world.qc
 	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESH));
-	// precache_sound ("zombie/z_idle.wav"); // Idle A
+	// Idle A
 	bi::precache_sound (qstr::zombie_z_idle_wav);
-	// precache_sound ("zombie/z_idle1.wav"); // Idle B
+	// Idle B
 	bi::precache_sound (qstr::zombie_z_idle1_wav);
-	// precache_sound ("zombie/idle_w2.wav"); // Crucified
+	// Crucified
 	bi::precache_sound (qstr::zombie_idle_w2_wav);
-	// self.ad_pain_sound = "zombie/z_pain.wav";
 	game::self ().set (&qfields::ad_pain_sound, qstr::zombie_z_pain_wav);
-	// self.ad_pain_sound2 = "zombie/z_pain1.wav";
 	game::self ().set (&qfields::ad_pain_sound2, qstr::zombie_z_pain1_wav);
-	// precache_sound (self.ad_pain_sound);
 	bi::precache_sound (E (G->self)->ad_pain_sound);
-	// precache_sound (self.ad_pain_sound2);
 	bi::precache_sound (E (G->self)->ad_pain_sound2);
-	// precache_sound ("zombie/z_shot1.wav"); // Swipe sound
+	// Swipe sound
 	bi::precache_sound (qstr::zombie_z_shot1_wav);
-	// precache_sound ("zombie/z_fall.wav"); // Impact - floor
+	// Impact - floor
 	bi::precache_sound (qstr::zombie_z_fall_wav);
-	// precache_sound ("zombie/z_miss.wav"); // Impact - miss
+	// Impact - miss
 	bi::precache_sound (qstr::zombie_z_miss_wav);
-	// precache_sound ("zombie/z_hit.wav"); // Impact - hit
+	// Impact - hit
 	bi::precache_sound (qstr::zombie_z_hit_wav);
-	// precache_sound ("zombie/z_gib.wav"); // Death sound
+	// Death sound
 	bi::precache_sound (qstr::zombie_z_gib_wav);
-	// self.ad_sight_sound = "zombie/z_idle.wav";
 	game::self ().set (&qfields::ad_sight_sound, qstr::zombie_z_idle_wav);
-	// precache_sound (self.ad_sight_sound);
 	bi::precache_sound (E (G->self)->ad_sight_sound);
-	// if (self.ad_poisonous) {
 	if (E (G->self)->ad_poisonous != 0.0f)
 	{
-		// ad_precache_poisongibs();    // precache gibs
+		// precache gibs
 		qc::ad_precache_poisongibs ();
-		// self.ad_gibtype = ad_GIBTYPE_POISON;  // Poisonous blood trails
+		// Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		// precache_model (ad_MODEL_PROJ_FLESHP); // Green flesh!?!
+		// Green flesh!?!
 		bi::precache_model (Str (G->ad_MODEL_PROJ_FLESHP));
 	}
-	// self.solid = ad_SOLID_NOT;     // No interaction with world
+	// No interaction with world
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = ad_MOVETYPE_NONE;   // Static item, no movement
+	// Static item, no movement
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// if (self.ad_bboxtype < 1) self.ad_bboxtype = ad_BBOX_SHORT;
 	if (E (G->self)->ad_bboxtype < 1.0f)
 	{
 		game::self ().set (&qfields::ad_bboxtype, qk::ad_BBOX_SHORT);
 	}
-	// if (!self.ad_classtype) self.ad_classtype = ad_CT_MONZOMBIE;
 	if (!QI (E (G->self)->ad_classtype))
 	{
 		game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONZOMBIE);
 	}
-	// self.ad_classgroup = ad_CG_ZOMBIE;   // One big happy zombie family!
+	// One big happy zombie family!
 	game::self ().set (&qfields::ad_classgroup, qk::ad_CG_ZOMBIE);
-	// self.ad_classmove = ad_MON_MOVEWALK;
 	game::self ().set (&qfields::ad_classmove, qk::ad_MON_MOVEWALK);
-	// if (!self.ad_exactskin) self.ad_randomskin = 4;
 	if (!QI (E (G->self)->ad_exactskin))
 	{
 		game::self ().set (&qfields::ad_randomskin, 4.0f);
 	}
-	// if (self.ad_deathstring == "")
 	if (QCPP_SEQ (E (G->self)->ad_deathstring, qstr::empty))
 	{
-		// self.ad_deathstring = " joins the Zombies\n";
 		game::self ().set (&qfields::ad_deathstring, qstr::joins_the_zombies_nl);
 	}
-	// self.ad_resist_shells = self.ad_resist_nails = 0;
 	game::self ().set (&qfields::ad_resist_nails, 0.0f);
 	game::self ().set (&qfields::ad_resist_shells, 0.0f);
-	// self.ad_resist_rockets = self.ad_resist_cells = 0;
 	game::self ().set (&qfields::ad_resist_cells, 0.0f);
 	game::self ().set (&qfields::ad_resist_rockets, 0.0f);
-	// if (self.spawnflags & ad_MON_CRUCIFIED) ad_zombie_cruc_setup();
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_CRUCIFIED) != 0.0f)
 	{
 		qc::ad_zombie_cruc_setup (game::self ());
-		// };
 		return;
 	}
-	// self.health = ad_HP_MONZOMBIE;    // Basic health (cannot override)
+	// Basic health (cannot override)
 	game::self ().set (&qfields::health, qk::ad_HP_MONZOMBIE);
-	// self.ad_gibhealth = -60;     // Gib value, not used
+	// Gib value, not used
 	game::self ().set (&qfields::ad_gibhealth, -60.0f);
-	// self.ad_gibbed = ad_FALSE;     // In one piece
+	// In one piece
 	game::self ().set (&qfields::ad_gibbed, 0.0f);
-	// self.ad_pain_flinch = ad_MONAI_ZOMBIEHGH_DAM;
 	game::self ().set (&qfields::ad_pain_flinch, qk::ad_MONAI_ZOMBIEHGH_DAM);
-	// self.ad_steptype = ad_FS_TYPESLOW;   // Small leg
+	// Small leg
 	game::self ().set (&qfields::ad_steptype, qk::ad_FS_TYPESLOW);
-	// self.ad_altsteptype = ad_FS_TYPEDRAG;   // Clubfoot
+	// Clubfoot
 	game::self ().set (&qfields::ad_altsteptype, qk::ad_FS_TYPEDRAG);
-	// self.ad_pain_timeout = -5;     // Always go into pain (health reset)
+	// Always go into pain (health reset)
 	game::self ().set (&qfields::ad_pain_timeout, -5.0f);
-	// if (!self.ad_movespeed) self.ad_movespeed = 1;// Adjustable speed via skill level
+	// Adjustable speed via skill level
 	if (!QI (E (G->self)->ad_movespeed))
 	{
 		game::self ().set (&qfields::ad_movespeed, 1.0f);
 	}
-	// self.ad_inpain = 0;      // Zombie starts with no pain lock
+	// Zombie starts with no pain lock
 	game::self ().set (&qfields::ad_inpain, 0.0f);
-	// self.count = 0;       // Reset get up timer
+	// Reset get up timer
 	game::self ().set (&qfields::count, 0.0f);
-	// if (self.angles_y < 0) self.angles_y = rint(random()*359);
 	if (E (G->self)->angles.y < 0.0f)
 	{
 		QSETF (G->self, fld::angles_y, 550204, qbi::rint (qbi::random () * 359.0f));
 	}
-	// if (self.angles_y > 360) self.angles_y = 360;
 	if (E (G->self)->angles.y > 360.0f)
 	{
 		QSETF (G->self, fld::angles_y, 550209, 360.0f);
 	}
-	// self.ad_th_stand = ad_zombie_stand1;
 	game::self ().set (&qfields::ad_th_stand, game::Fn (fnum::ad_zombie_stand1));
-	// self.ad_th_walk = ad_zombie_walk1;
 	game::self ().set (&qfields::ad_th_walk, game::Fn (fnum::ad_zombie_walk1));
-	// self.ad_th_run = ad_zombie_run1;
 	game::self ().set (&qfields::ad_th_run, game::Fn (fnum::ad_zombie_run1));
-	// self.ad_th_pain = ad_zombie_pain;
 	game::self ().set (&qfields::ad_th_pain, game::Fn (fnum::ad_zombie_pain));
-	// self.ad_th_die = ad_zombie_die;
 	game::self ().set (&qfields::ad_th_die, game::Fn (fnum::ad_zombie_die));
-	// self.ad_th_missile = ad_zombie_missile;
 	game::self ().set (&qfields::ad_th_missile, game::Fn (fnum::ad_zombie_missile));
-	// self.ad_th_wakeup = ad_zombie_wakeup;   // Get off floor
+	// Get off floor
 	game::self ().set (&qfields::ad_th_wakeup, game::Fn (fnum::ad_zombie_wakeup));
-	// ad_monster_start();
 	qc::ad_monster_start ();
-	// };
 }
 
 // ad/ad_mon_zombie.qc:752
@@ -1248,20 +1055,16 @@ void ad_monster_mummy ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ad_monster_mummy);
-	// self.ad_classtype = ad_CT_MONMUMMY;   // Special poison zombie
+	// Special poison zombie
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_MONMUMMY);
-	// self.ad_exactskin = 6;      // Mouldly bandages
+	// Mouldly bandages
 	game::self ().set (&qfields::ad_exactskin, 6.0f);
-	// self.ad_no_liquiddmg = ad_TRUE;    // Immune to slime/lava
+	// Immune to slime/lava
 	game::self ().set (&qfields::ad_no_liquiddmg, 1.0f);
-	// self.spawnflags  = self.spawnflags - (self.spawnflags & ad_MON_CRUCIFIED);
 	game::self ().set (&qfields::spawnflags,
 	                   E (G->self)->spawnflags - (float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_CRUCIFIED));
-	// self.ad_deathstring = " was Mummified\n";
 	game::self ().set (&qfields::ad_deathstring, qstr::was_mummified_nl);
-	// ad_monster_zombie();
 	qc::ad_monster_zombie ();
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

@@ -35,25 +35,15 @@ void MG_particle_embers_think (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_particle_embers_think);
-	// speed = '0 0 2' * random() + '0 0 2';
 	glm::vec3 speed = (glm::vec3 (0.0f, 0.0f, 2.0f) * qbi::random ()) + glm::vec3 (0.0f, 0.0f, 2.0f);
-	// speed_x = crandom() * self.velocity_x;
 	speed.x = qc::crandom () * self->velocity.x;
-	// speed_y = crandom() * self.velocity_y;
 	speed.y = qc::crandom () * self->velocity.y;
-	// speed_z = speed_z * self.velocity_z;
 	speed.z = speed.z * self->velocity.z;
-	// pos = self.origin;
 	glm::vec3 pos = self->origin;
-	// pos_x = pos_x + self.size_x * crandom();
 	pos.x = pos.x + (self->size.x * qc::crandom ());
-	// pos_y = pos_y + self.size_y * crandom();
 	pos.y = pos.y + (self->size.y * qc::crandom ());
-	// particle(pos, speed, 234, 2);
 	bi::particle (pos, speed, 234.0f, 2.0f);
-	// self.nextthink = time + self.wait + self.delay * random();
 	self.set (&qfields::nextthink, (G->time + self->wait) + (self->delay * qbi::random ()));
-	// }
 }
 
 /*QUAKED particle_embers (1 .5 .2) (-8 -8 -8) (8 8 8)
@@ -64,35 +54,24 @@ void particle_embers (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particle_embers);
-	// if (!self.size)
 	if (qvnot (self->size))
 	{
-		// self.size = '128 128 0';
 		self.set (&qfields::size, glm::vec3 (128.0f, 128.0f, 0.0f));
 	}
-	// if (!self.delay)
 	if (!QI (self->delay))
 	{
-		// self.delay = 0.1;
 		self.set (&qfields::delay, 0.100000001f);
 	}
-	// if (!self.wait)
 	if (!QI (self->wait))
 	{
-		// self.wait = 0.05;
 		self.set (&qfields::wait, 0.0500000007f);
 	}
-	// if (!self.velocity)
 	if (qvnot (self->velocity))
 	{
-		// self.velocity = '1 1 1';
 		self.set (&qfields::velocity, glm::vec3 (1.0f, 1.0f, 1.0f));
 	}
-	// self.think = MG_particle_embers_think;
 	self.set (&qfields::think, game::Fn (fnum::MG_particle_embers_think));
-	// self.nextthink = time + self.wait + self.delay * random();
 	self.set (&qfields::nextthink, (G->time + self->wait) + (self->delay * qbi::random ()));
-	// };
 }
 
 /*QUAKED particle_embers_tall (1 .5 .2) (-8 -8 -8) (8 8 8)
@@ -103,35 +82,25 @@ void particle_embers_tall (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particle_embers_tall);
-	// if (!self.size)
 	if (qvnot (self->size))
 	{
-		// self.size = '40 40 0';
 		self.set (&qfields::size, glm::vec3 (40.0f, 40.0f, 0.0f));
 	}
-	// if (!self.delay)
 	if (!QI (self->delay))
 	{
-		// self.delay = 0.1;
 		self.set (&qfields::delay, 0.100000001f);
 	}
-	// if (!self.wait)
 	if (!QI (self->wait))
 	{
-		// self.wait = 0.05;
 		self.set (&qfields::wait, 0.0500000007f);
 	}
-	// if (!self.velocity) // scalar for speed
+	// scalar for speed
 	if (qvnot (self->velocity))
 	{
-		// self.velocity = '1 1 2';
 		self.set (&qfields::velocity, glm::vec3 (1.0f, 1.0f, 2.0f));
 	}
-	// self.think = MG_particle_embers_think;
 	self.set (&qfields::think, game::Fn (fnum::MG_particle_embers_think));
-	// self.nextthink = time + self.wait + self.delay * random();
 	self.set (&qfields::nextthink, (G->time + self->wait) + (self->delay * qbi::random ()));
-	// };
 }
 
 // vr_mg_particles.qc:80
@@ -140,29 +109,18 @@ void MG_particle_tele_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_particle_tele_think);
 	glm::vec3 rando;
-	// rando_x = crandom() * 10;
 	rando.x = qc::crandom () * 10.0f;
-	// rando_y = crandom() * 10;
 	rando.y = qc::crandom () * 10.0f;
-	// rando_z = crandom() * 5;
 	rando.z = qc::crandom () * 5.0f;
-	// rando = normalize(rando);
 	rando = qbi::normalize (rando);
-	// dist = 64;
 	float dist = 64.0f;
-	// if (self.distance)
 	if (self->distance != 0.0f)
 	{
-		// dist = self.distance;
 		dist = self->distance;
 	}
-	// pos = self.origin + (rando * dist);
 	glm::vec3 pos = self->origin + (rando * dist);
-	// particle(pos, rando * dist * -.125, 3, 3);
 	bi::particle (pos, (rando * dist) * -0.125f, 3.0f, 3.0f);
-	// self.nextthink = time + self.wait + self.delay * random();
 	self.set (&qfields::nextthink, (G->time + self->wait) + (self->delay * qbi::random ()));
-	// }
 }
 
 /*QUAKED particle_tele (1 .5 .2) (-8 -8 -8) (8 8 8)
@@ -173,35 +131,24 @@ void particle_tele (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particle_tele);
-	// if (!self.size)
 	if (qvnot (self->size))
 	{
-		// self.size = '128 128 0';
 		self.set (&qfields::size, glm::vec3 (128.0f, 128.0f, 0.0f));
 	}
-	// if (!self.distance)
 	if (!QI (self->distance))
 	{
-		// self.distance = 64;
 		self.set (&qfields::distance, 64.0f);
 	}
-	// if (!self.delay)
 	if (!QI (self->delay))
 	{
-		// self.delay = 0.1;
 		self.set (&qfields::delay, 0.100000001f);
 	}
-	// if (!self.wait)
 	if (!QI (self->wait))
 	{
-		// self.wait = 0;
 		self.set (&qfields::wait, 0.0f);
 	}
-	// self.think = MG_particle_tele_think;
 	self.set (&qfields::think, game::Fn (fnum::MG_particle_tele_think));
-	// self.nextthink = time + self.wait + self.delay * random();
 	self.set (&qfields::nextthink, (G->time + self->wait) + (self->delay * qbi::random ()));
-	// }
 }
 
 // vr_mg_particles.qc:132
@@ -210,17 +157,11 @@ void MG_particle_tele_fountain_think (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_particle_tele_fountain_think);
 	glm::vec3 dir;
-	// dir_x = crandom() * self.velocity_x;
 	dir.x = qc::crandom () * self->velocity.x;
-	// dir_y = crandom() * self.velocity_y;
 	dir.y = qc::crandom () * self->velocity.y;
-	// dir_z = self.velocity_z;
 	dir.z = self->velocity.z;
-	// particle(self.origin, dir, 13, 2);
 	bi::particle (self->origin, dir, 13.0f, 2.0f);
-	// self.nextthink = time + self.wait + self.delay * random();
 	self.set (&qfields::nextthink, (G->time + self->wait) + (self->delay * qbi::random ()));
-	// };
 }
 
 // vr_mg_particles.qc:141
@@ -228,11 +169,8 @@ void MG_particle_tele_fountain_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::MG_particle_tele_fountain_use);
-	// self.think = MG_particle_tele_fountain_think;
 	self.set (&qfields::think, game::Fn (fnum::MG_particle_tele_fountain_think));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// };
 }
 
 /*QUAKED particle_tele_fountain (1 .5 .2) (-8 -8 -8) (8 8 8)
@@ -243,37 +181,25 @@ void particle_tele_fountain (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::particle_tele_fountain);
-	// if (!self.delay)
 	if (!QI (self->delay))
 	{
-		// self.delay = 0.1;
 		self.set (&qfields::delay, 0.100000001f);
 	}
-	// if (!self.wait)
 	if (!QI (self->wait))
 	{
-		// self.wait = 0.05;
 		self.set (&qfields::wait, 0.0500000007f);
 	}
-	// if (!self.velocity)
 	if (qvnot (self->velocity))
 	{
-		// self.velocity = '1 1 6';
 		self.set (&qfields::velocity, glm::vec3 (1.0f, 1.0f, 6.0f));
 	}
-	// if (self.spawnflags & START_OFF)
 	if ((float)((int)self->spawnflags & (int)qk::START_OFF) != 0.0f)
 	{
-		// self.use = MG_particle_tele_fountain_use;
 		self.set (&qfields::use, game::Fn (fnum::MG_particle_tele_fountain_use));
-		// };
 		return;
 	}
-	// self.think = MG_particle_tele_fountain_think;
 	self.set (&qfields::think, game::Fn (fnum::MG_particle_tele_fountain_think));
-	// self.nextthink = time + self.wait + self.delay * random();
 	self.set (&qfields::nextthink, (G->time + self->wait) + (self->delay * qbi::random ()));
-	// };
 }
 } // namespace qc
 

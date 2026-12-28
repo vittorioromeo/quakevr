@@ -55,31 +55,23 @@ void elvtr_button_wait ()
 	const Ent self = game::self ();
 	// ELV_BUTN_DIR = 0;
 	G->ELV_BUTN_DIR_ = 0.0f;
-	// if(self.spawnflags & ELVTR_DOWN)
 	if ((float)((int)self->spawnflags & (int)qk::ELVTR_DOWN) != 0.0f)
 	{
 		// ELV_BUTN_DIR = -1;
 		G->ELV_BUTN_DIR_ = -1.0f;
-		// else
 		// ELV_BUTN_DIR = 1;
 	}
 	else
 	{
 		G->ELV_BUTN_DIR_ = 1.0f;
-		// self.state = STATE_TOP;
 	}
 	self.set (&qfields::state, qk::STATE_TOP);
-	// self.nextthink = self.ltime + self.wait;
 	self.set (&qfields::nextthink, self->ltime + self->wait);
-	// self.think = elvtr_button_return;
 	self.set (&qfields::think, game::Fn (fnum::elvtr_button_return));
-	// activator = self.enemy;
 	G->activator = self->enemy;
-	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
-	// self.frame = 1;            // use alternate textures
+	// use alternate textures
 	self.set (&qfields::frame, 1.0f);
-	// };
 }
 
 // rogue_elevatr.qc:24
@@ -87,9 +79,7 @@ void elvtr_button_done (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::elvtr_button_done);
-	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, qk::STATE_BOTTOM);
-	// };
 }
 
 // rogue_elevatr.qc:29
@@ -97,26 +87,21 @@ void elvtr_button_return (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::elvtr_button_return);
-	// self.state = STATE_DOWN;
 	self.set (&qfields::state, qk::STATE_DOWN);
-	// SUB_CalcMove (self.pos1, self.speed, elvtr_button_done);
 	qc::SUB_CalcMove (self, self->pos1, self->speed, game::Fn (fnum::elvtr_button_done));
-	// self.frame = 0;            // use normal textures
+	// use normal textures
 	self.set (&qfields::frame, 0.0f);
-	// if(self.health)
 	if (self->health != 0.0f)
 	{
-		// self.takedamage = DAMAGE_YES;    // can be shot again
+		// can be shot again
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	}
-	// };
 }
 
 // rogue_elevatr.qc:39
 void elvtr_button_blocked ()
 {
 	const FnFrame frame (fnum::elvtr_button_blocked);
-	// };
 }
 
 // rogue_elevatr.qc:44
@@ -124,19 +109,13 @@ void elvtr_button_fire (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::elvtr_button_fire);
-	// if(self.state == STATE_UP || self.state == STATE_TOP)
 	if (self->state == qk::STATE_UP || self->state == qk::STATE_TOP)
 	{
-		// return;
 		return;
 	}
-	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
-	// self.state = STATE_UP;
 	self.set (&qfields::state, qk::STATE_UP);
-	// SUB_CalcMove (self.pos2, self.speed, elvtr_button_wait);
 	qc::SUB_CalcMove (self, self->pos2, self->speed, game::Fn (fnum::elvtr_button_wait));
-	// };
 }
 
 // rogue_elevatr.qc:56
@@ -144,11 +123,8 @@ void elvtr_button_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::elvtr_button_use);
-	// self.enemy = activator;
 	self.set (&qfields::enemy, G->activator);
-	// elvtr_button_fire ();
 	qc::elvtr_button_fire (self);
-	// };
 }
 
 // rogue_elevatr.qc:62
@@ -156,17 +132,12 @@ void elvtr_button_touch (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::elvtr_button_touch);
-	// if(other.classname != "player")
 	if (QI (QCPP_SNE (E (G->other)->classname, qstr::player)))
 	{
-		// return;
 		return;
 	}
-	// self.enemy = other;
 	self.set (&qfields::enemy, G->other);
-	// elvtr_button_fire ();
 	qc::elvtr_button_fire (self);
-	// };
 }
 
 // rogue_elevatr.qc:70
@@ -174,15 +145,11 @@ void elvtr_button_killed (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::elvtr_button_killed);
-	// self.enemy = damage_attacker;
 	self.set (&qfields::enemy, G->damage_attacker);
-	// self.health = self.max_health;
 	self.set (&qfields::health, self->max_health);
-	// self.takedamage = DAMAGE_NO;    // wil be reset upon return
+	// wil be reset upon return
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
-	// elvtr_button_fire ();
 	qc::elvtr_button_fire (self);
-	// };
 }
 
 /*QUAKED func_elvtr_button (0 .5 .8) ? ELVTR_DOWN
@@ -220,94 +187,60 @@ void func_elvtr_button (Ent self)
 	{
 		return;
 	}
-	// if(self.sounds == 0)
 	if (self->sounds == 0.0f)
 	{
-		// precache_sound("buttons/airbut1.wav");
 		bi::precache_sound (qstr::buttons_airbut1_wav);
-		// self.noise = "buttons/airbut1.wav";
 		self.set (&qfields::noise, qstr::buttons_airbut1_wav);
 	}
-	// if(self.sounds == 1)
 	if (self->sounds == 1.0f)
 	{
-		// precache_sound("buttons/switch21.wav");
 		bi::precache_sound (qstr::buttons_switch21_wav);
-		// self.noise = "buttons/switch21.wav";
 		self.set (&qfields::noise, qstr::buttons_switch21_wav);
 	}
-	// if(self.sounds == 2)
 	if (self->sounds == 2.0f)
 	{
-		// precache_sound("buttons/switch02.wav");
 		bi::precache_sound (qstr::buttons_switch02_wav);
-		// self.noise = "buttons/switch02.wav";
 		self.set (&qfields::noise, qstr::buttons_switch02_wav);
 	}
-	// if(self.sounds == 3)
 	if (self->sounds == 3.0f)
 	{
-		// precache_sound("buttons/switch04.wav");
 		bi::precache_sound (qstr::buttons_switch04_wav);
-		// self.noise = "buttons/switch04.wav";
 		self.set (&qfields::noise, qstr::buttons_switch04_wav);
 	}
-	// SetMovedir ();
 	qc::SetMovedir (self);
-	// self.movetype = MOVETYPE_PUSH;
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
-	// self.solid = SOLID_BSP;
 	self.set (&qfields::solid, qk::SOLID_BSP);
-	// setmodel(self, self.model);
 	bi::setmodel (self, self->model);
-	// self.blocked = elvtr_button_blocked;
 	self.set (&qfields::blocked, game::Fn (fnum::elvtr_button_blocked));
-	// self.use = elvtr_button_use;
 	self.set (&qfields::use, game::Fn (fnum::elvtr_button_use));
-	// if(self.health)
 	if (self->health != 0.0f)
 	{
-		// self.max_health = self.health;
 		self.set (&qfields::max_health, self->health);
-		// self.th_die = elvtr_button_killed;
 		self.set (&qfields::th_die, game::Fn (fnum::elvtr_button_killed));
-		// self.takedamage = DAMAGE_YES;
 		self.set (&qfields::takedamage, qk::DAMAGE_YES);
-		// else
-		// self.touch = elvtr_button_touch;
 	}
 	else
 	{
 		self.set (&qfields::touch, game::Fn (fnum::elvtr_button_touch));
-		// if(!self.speed)
 	}
 	if (!QI (self->speed))
 	{
-		// self.speed = 40;
 		self.set (&qfields::speed, 40.0f);
 	}
-	// if(!self.wait)
 	if (!QI (self->wait))
 	{
-		// self.wait = 1;
 		self.set (&qfields::wait, 1.0f);
 	}
-	// if(!self.lip)
 	if (!QI (self->lip))
 	{
-		// self.lip = 4;
 		self.set (&qfields::lip, 4.0f);
 	}
-	// self.state = STATE_BOTTOM;
 	self.set (&qfields::state, qk::STATE_BOTTOM);
-	// self.pos1 = self.origin;
 	self.set (&qfields::pos1, self->origin);
-	// self.pos2 = self.pos1 + self.movedir*(fabs(self.movedir*self.size) - self.lip);
 	glm::vec3 v0 = self->pos1;
 	glm::vec3 v1 = self->movedir;
 	v0 = v0 + (v1 * (qbi::fabs (qdot (self->movedir, self->size)) - self->lip));
 	self.set (&qfields::pos2, v0);
-	// };
 }
 } // namespace qc
 

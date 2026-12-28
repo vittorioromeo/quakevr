@@ -39,64 +39,38 @@ void VR_Shock_Burns (Ent t, float n)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_Burns);
-	// if(n <= 0 || !VR_Wound_Takes(t))
 	if ((n <= 0.0f) || !qc::VR_Wound_Takes (t))
 	{
-		// return;
 		return;
 	}
-	// vector mid = (t.absmin + t.absmax) * 0.5;
 	glm::vec3 mid = (E (t)->absmin + E (t)->absmax) * 0.5f;
-	// vector size = t.absmax - t.absmin;
 	glm::vec3 size = E (t)->absmax - E (t)->absmin;
-	// float reach = max(size_x, size_y) * 0.5 + 16;
 	float reach = (qbi::max_ (size.x, size.y) * 0.5f) + 16.0f;
-	// float lying = t.vr_corpse == 2;
 	float lying = E (t)->vr_corpse == 2.0f;
-	// float i = 0;
 	float i = 0.0f;
-	// while(i < n)
 	while (frame.turn () && (i < n))
 	{
-		// vector at = mid;
 		glm::vec3 at = mid;
-		// vector dir = '0 0 -1';
 		glm::vec3 dir = glm::vec3 (0.0f, 0.0f, -1.0f);
-		// if(lying || random() < 0.25)
 		if (lying || (qbi::random () < 0.25f))
 		{
-			// at_x = mid_x + (random() - 0.5) * size_x * 0.8;
 			at.x = mid.x + (((qbi::random () - 0.5f) * size.x) * 0.800000012f);
-			// at_y = mid_y + (random() - 0.5) * size_y * 0.8;
 			at.y = mid.y + (((qbi::random () - 0.5f) * size.y) * 0.800000012f);
-			// at_z = t.absmax_z + 16;
 			at.z = E (t)->absmax.z + 16.0f;
-			// else
-			// float a = random() * 6.2831853;
 		}
 		else
 		{
 			float a = qbi::random () * 6.28318548f;
-			// dir_x = cos(a);
 			dir.x = qbi::cos (a);
-			// dir_y = sin(a);
 			dir.y = qbi::sin (a);
-			// dir_z = 0;
 			dir.z = 0.0f;
-			// at = mid - dir * reach;
 			at = mid - (dir * reach);
-			// at_z = t.absmin_z + size_z * (0.15 + 0.75 * random());
 			at.z = E (t)->absmin.z + (size.z * (0.150000006f + (0.75f * qbi::random ())));
-			// woundevent(t, at, dir, QVR_WOUND_ZAP, 30 + 30 * random(), 0);
 		}
 		bi::woundevent (t, at, dir, qk::QVR_WOUND_ZAP, 30.0f + (30.0f * qbi::random ()), 0.0f);
-		// vr_shock_burnt++;
 		G->vr_shock_burnt = G->vr_shock_burnt + 1.0f;
-		// i++;
 		i = i + 1.0f;
 	}
-	// }
-	// };
 }
 
 // vr_shock.qc:62
@@ -104,21 +78,14 @@ void VR_Shock_Crackle (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_Crackle);
-	// float vol = cvar_hget(cvarh_vr_shock_sound);
 	float vol = qbi::cvar_hget (G->cvarh_vr_shock_sound);
-	// if(vol <= 0 || time - t.vr_shock_crackle < 1.8)
 	if (vol <= 0.0f || (G->time - E (t)->vr_shock_crackle) < 1.79999995f)
 	{
-		// return;
 		return;
 	}
-	// t.vr_shock_crackle = time;
 	t.set (&qfields::vr_shock_crackle, G->time);
-	// sound(t, CHAN_AUTO, "misc/power.wav", min(1, vol), ATTN_NORM);
 	qc::sound (t, qk::CHAN_AUTO, qstr::misc_power_wav, qbi::min_ (1.0f, vol), qk::ATTN_NORM);
-	// dprint("shock: "); dprint(t.classname); dprint(" crackles, volume "); dprint(ftos(min(1, vol))); dprint("\n");
 	game::dprint (qstr::shock, E (t)->classname, qstr::crackles_volume, qbi::min_ (1.0f, vol), qstr::nl);
-	// };
 }
 
 // vr_shock.qc:74
@@ -126,69 +93,46 @@ void VR_Shock_Hit (Ent t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_Hit);
-	// if(!(t.flags & FL_MONSTER) || t.vr_gib || !cvar_hget(cvarh_vr_shock_death) || (t.health > 0 && !cvar_hget(cvarh_vr_shock_living)))
 	if (((!(float)((int)E (t)->flags & (int)qk::FL_MONSTER)) || E (t)->vr_gib || !qbi::cvar_hget (G->cvarh_vr_shock_death)) ||
 	    (E (t)->health > 0.0f && !qbi::cvar_hget (G->cvarh_vr_shock_living)))
 	{
-		// return;
 		return;
 	}
-	// float len = cvar_hget(cvarh_vr_shock_death_time);
 	float len = qbi::cvar_hget (G->cvarh_vr_shock_death_time);
-	// if(len <= 0)
 	if (len <= 0.0f)
 	{
-		// return;
 		return;
 	}
-	// if(xAlive && t.health <= 0)
 	if (xAlive && (E (t)->health <= 0.0f))
 	{
-		// VR_Shock_Burns(t, floor(cvar_hget(cvarh_vr_shock_burns)));
 		qc::VR_Shock_Burns (t, qbi::floor (qbi::cvar_hget (G->cvarh_vr_shock_burns)));
-		// else if(!xAlive && VR_Wound_Takes(t) && xDir != '0 0 0')
 	}
 	else
 	{
 		if ((!xAlive && qc::VR_Wound_Takes (t)) && qvne (xDir, glm::vec3 (0.0f, 0.0f, 0.0f)))
 		{
-			// xDir = normalize(xDir);
 			xDir = qbi::normalize (xDir);
-			// woundevent(t, xAt - xDir * 8, xDir, QVR_WOUND_ZAP, 30, 0);
 			bi::woundevent (t, xAt - (xDir * 8.0f), xDir, qk::QVR_WOUND_ZAP, 30.0f, 0.0f);
-			// vr_shock_burnt++;
 			G->vr_shock_burnt = G->vr_shock_burnt + 1.0f;
 		}
-		// t.vr_shock_bolt = time;
 	}
 	t.set (&qfields::vr_shock_bolt, G->time);
-	// if(t.health > 0)
 	if (E (t)->health > 0.0f)
 	{
-		// len = len * max(0, cvar_hget(cvarh_vr_shock_living_time));
 		len = len * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_shock_living_time));
-		// if(len <= 0)
 		if (len <= 0.0f)
 		{
-			// return;
 			return;
 		}
-		// bodyshockdeath(t, len);
 	}
 	bi::bodyshockdeath (t, len);
-	// vr_shock_sent++;
 	G->vr_shock_sent = G->vr_shock_sent + 1.0f;
-	// t.vr_shock_until = time + len;
 	t.set (&qfields::vr_shock_until, G->time + len);
-	// t.vr_shock_len = len;
 	t.set (&qfields::vr_shock_len, len);
-	// if(t.health <= 0)
 	if (E (t)->health <= 0.0f)
 	{
-		// VR_Shock_Crackle(t);
 		qc::VR_Shock_Crackle (t);
 	}
-	// };
 }
 
 // vr_shock.qc:120
@@ -196,32 +140,22 @@ void VR_Shock_Killed (Ent t)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Shock_Killed);
-	// if(t.vr_shock_until <= time || !(t.flags & FL_MONSTER) || !cvar_hget(cvarh_vr_shock_death))
 	if (((E (t)->vr_shock_until <= G->time) || !(float)((int)E (t)->flags & (int)qk::FL_MONSTER)) ||
 	    !qbi::cvar_hget (G->cvarh_vr_shock_death))
 	{
-		// return;
 		return;
 	}
-	// float left = t.vr_shock_bolt + cvar_hget(cvarh_vr_shock_death_time) - time;
 	float left = (E (t)->vr_shock_bolt + qbi::cvar_hget (G->cvarh_vr_shock_death_time)) - G->time;
-	// if(left <= t.vr_shock_until - time)
 	if (left <= (E (t)->vr_shock_until - G->time))
 	{
-		// return;
 		return;
 	}
-	// bodyshockdeath(t, left);
 	bi::bodyshockdeath (t, left);
-	// vr_shock_carried++;
 	G->vr_shock_carried = G->vr_shock_carried + 1.0f;
-	// t.vr_shock_until = time + left;
 	t.set (&qfields::vr_shock_until, G->time + left);
-	// t.vr_shock_len = cvar_hget(cvarh_vr_shock_death_time); // (= time + left - bolt)
+	// (= time + left - bolt)
 	t.set (&qfields::vr_shock_len, qbi::cvar_hget (G->cvarh_vr_shock_death_time));
-	// VR_Shock_Crackle(t);
 	qc::VR_Shock_Crackle (t);
-	// };
 }
 } // namespace qc
 

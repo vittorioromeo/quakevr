@@ -25,7 +25,6 @@ float VR_AD_Code (game::Ent e)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_AD_Code);
-	// return e.vr_ad_mon && !(e.vr_ad_mon & VR_ADM_OURS);
 	return E (e)->vr_ad_mon && !(float)((int)E (e)->vr_ad_mon & (int)qk::VR_ADM_OURS);
 }
 } // namespace qc

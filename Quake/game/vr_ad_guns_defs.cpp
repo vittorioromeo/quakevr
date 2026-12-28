@@ -101,7 +101,6 @@ namespace qc
 float VR_IsADGun (float wid)
 {
 	const FnFrame frame (fnum::VR_IsADGun);
-	// return wid >= WID_ADROCKET && wid <= WID_ADCROSSBOW;
 	return (wid >= WID_ADROCKET) && (wid <= WID_ADCROSSBOW);
 }
 
@@ -110,7 +109,6 @@ float VR_ADGun_Available ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Available);
-	// return cvar_hget(cvarh_vr_ad_mounted) != 0;
 	return float (qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f);
 }
 
@@ -119,42 +117,35 @@ game::Str VR_ADGun_Key (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Key);
-	// if(wid == WID_ADROCKET)     { return "rocket"; }
 	if (wid == WID_ADROCKET)
 	{
 		return qstr::rocket;
 	}
-	// if(wid == WID_ADGRENADE)    { return "grenade"; }
 	if (wid == WID_ADGRENADE)
 	{
 		return qstr::grenade;
 	}
-	// if(wid == WID_ADPLASMA)     { return "plasma"; }
 	if (wid == WID_ADPLASMA)
 	{
 		return qstr::plasma;
 	}
-	// if(wid == WID_ADDEFENDER)   { return "defender"; }
 	if (wid == WID_ADDEFENDER)
 	{
 		return qstr::defender;
 	}
-	// if(wid == WID_ADCENTURION || wid == WID_ADELIMINATOR) { return "centurion"; } // (the eliminator's: VR_ADGun_LegacyIds)
+	// (the eliminator's: VR_ADGun_LegacyIds)
 	if ((wid == WID_ADCENTURION) || (wid == WID_ADELIMINATOR))
 	{
 		return qstr::centurion;
 	}
-	// if(wid == WID_ADPYRO)       { return "pyro"; }
 	if (wid == WID_ADPYRO)
 	{
 		return qstr::pyro;
 	}
-	// if(wid == WID_ADCROSSBOW)   { return "crossbow"; }
 	if (wid == WID_ADCROSSBOW)
 	{
 		return qstr::crossbow;
 	}
-	// return "fumigator";
 	return qstr::fumigator;
 }
 
@@ -163,7 +154,6 @@ float VR_ADGun_Value (float wid, game::Str what)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Value);
-	// return cvar(sprintf("vr_adgun_%s_%s", VR_ADGun_Key(wid), what));
 	return bi::cvar (bi::sprintf (qstr::vr_adgun_s_s, qc::VR_ADGun_Key (wid).bits (), what));
 }
 
@@ -172,42 +162,34 @@ game::Str VR_ADGun_Name (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Name);
-	// if(wid == WID_ADROCKET)     { return "Rocket Soldier's Launcher"; }
 	if (wid == WID_ADROCKET)
 	{
 		return qstr::rocket_soldier_s_launcher;
 	}
-	// if(wid == WID_ADGRENADE)    { return "Grenade Soldier's Launcher"; }
 	if (wid == WID_ADGRENADE)
 	{
 		return qstr::grenade_soldier_s_launcher;
 	}
-	// if(wid == WID_ADPLASMA)     { return "Plasma Soldier's Rifle"; }
 	if (wid == WID_ADPLASMA)
 	{
 		return qstr::plasma_soldier_s_rifle;
 	}
-	// if(wid == WID_ADDEFENDER)   { return "Defender's Shotgun"; }
 	if (wid == WID_ADDEFENDER)
 	{
 		return qstr::defender_s_shotgun;
 	}
-	// if(wid == WID_ADCENTURION || wid == WID_ADELIMINATOR) { return "Centurion's Plasma Gun"; }
 	if ((wid == WID_ADCENTURION) || (wid == WID_ADELIMINATOR))
 	{
 		return qstr::centurion_s_plasma_gun;
 	}
-	// if(wid == WID_ADPYRO)       { return "Pyro's Flamethrower"; }
 	if (wid == WID_ADPYRO)
 	{
 		return qstr::pyro_s_flamethrower;
 	}
-	// if(wid == WID_ADCROSSBOW)   { return "Crossbow Knight's Crossbow"; }
 	if (wid == WID_ADCROSSBOW)
 	{
 		return qstr::crossbow_knight_s_crossbow;
 	}
-	// return "Fumigator's Poison Sprayer";
 	return qstr::fumigator_s_poison_sprayer;
 }
 
@@ -216,42 +198,35 @@ game::Str VR_ADGun_Model (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_Model);
-	// if(wid == WID_ADROCKET)     { return "progs/v_gruntgun.mdl#adv0"; }
 	if (wid == WID_ADROCKET)
 	{
 		return qstr::progs_v_gruntgun_mdl_adv0;
 	}
-	// if(wid == WID_ADGRENADE)    { return "progs/v_gruntgun.mdl#adv1"; }
 	if (wid == WID_ADGRENADE)
 	{
 		return qstr::progs_v_gruntgun_mdl_adv1;
 	}
-	// if(wid == WID_ADPLASMA)     { return "progs/v_gruntgun.mdl#adv2"; }
 	if (wid == WID_ADPLASMA)
 	{
 		return qstr::progs_v_gruntgun_mdl_adv2;
 	}
-	// if(wid == WID_ADDEFENDER)   { return "progs/v_gruntgun.mdl#adv3"; }
 	if (wid == WID_ADDEFENDER)
 	{
 		return qstr::progs_v_gruntgun_mdl_adv3;
 	}
-	// if(wid == WID_ADCENTURION || wid == WID_ADELIMINATOR) { return "progs/v_gruntgun.mdl#adv5"; }
 	if ((wid == WID_ADCENTURION) || (wid == WID_ADELIMINATOR))
 	{
 		return qstr::progs_v_gruntgun_mdl_adv5;
 	}
-	// if(wid == WID_ADPYRO)       { return "progs/v_gruntgun.mdl#adv6"; }
 	if (wid == WID_ADPYRO)
 	{
 		return qstr::progs_v_gruntgun_mdl_adv6;
 	}
-	// if(wid == WID_ADCROSSBOW)   { return "progs/w_dcrossbow.mdl#gun0"; } // (AD's own, its gibs': turned to face +x, vr_adguns.cpp)
+	// (AD's own, its gibs': turned to face +x, vr_adguns.cpp)
 	if (wid == WID_ADCROSSBOW)
 	{
 		return qstr::progs_w_dcrossbow_mdl_gun0;
 	}
-	// return "progs/v_gruntgun.mdl#adv7";
 	return qstr::progs_v_gruntgun_mdl_adv7;
 }
 
@@ -260,13 +235,10 @@ float VR_ADGun_ClipSize (float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADGun_ClipSize);
-	// if(wid == WID_ADPYRO || wid == WID_ADFUMIGATOR)
 	if ((wid == WID_ADPYRO) || (wid == WID_ADFUMIGATOR))
 	{
-		// return max(1, rint(VR_ADGun_Value(wid, "fuel")));
 		return qbi::max_ (1.0f, qbi::rint (qc::VR_ADGun_Value (wid, qstr::fuel)));
 	}
-	// return max(1, rint(VR_ADGun_Value(wid, "ammo")));
 	return qbi::max_ (1.0f, qbi::rint (qc::VR_ADGun_Value (wid, qstr::ammo)));
 }
 
@@ -275,7 +247,6 @@ float VR_SwordKind_DamageMult (float xFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_SwordKind_DamageMult);
-	// return VR_ADMelee_Kind(xFlags) == VR_SWORDKIND_DAGGER ? cvar_hget(cvarh_vr_dagger_damage) : 1;
 	if (qc::VR_ADMelee_Kind (xFlags) == qk::VR_SWORDKIND_DAGGER)
 	{
 		return qbi::cvar_hget (G->cvarh_vr_dagger_damage);
@@ -288,7 +259,6 @@ float VR_ADMelee_Kind (float xFlags)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Kind);
-	// return floor((xFlags & QVR_WPNFLAG_SWORD_KIND) / QVR_WPNFLAG_SWORD_KIND_UNIT);
 	return qbi::floor ((float)((int)xFlags & (int)qk::QVR_WPNFLAG_SWORD_KIND) / qk::QVR_WPNFLAG_SWORD_KIND_UNIT);
 }
 
@@ -297,7 +267,6 @@ float VR_ADMelee_Flags (float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Flags);
-	// return xKind * QVR_WPNFLAG_SWORD_KIND_UNIT;
 	return xKind * qk::QVR_WPNFLAG_SWORD_KIND_UNIT;
 }
 
@@ -306,7 +275,6 @@ float VR_ADMelee_Flail (float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Flail);
-	// return xKind == VR_ADMELEE_FLAIL;
 	return xKind == qk::VR_ADMELEE_FLAIL;
 }
 
@@ -315,7 +283,6 @@ float VR_ADMelee_Heavy (float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Heavy);
-	// return xKind == VR_ADMELEE_HAMMER || xKind == VR_ADMELEE_MACE || xKind == VR_ADMELEE_PHANTOM;
 	return (xKind == qk::VR_ADMELEE_HAMMER) || (xKind == qk::VR_ADMELEE_MACE) || (xKind == qk::VR_ADMELEE_PHANTOM);
 }
 
@@ -324,7 +291,6 @@ float VR_ADMelee_Blunt (float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Blunt);
-	// return xKind == VR_ADMELEE_HAMMER || xKind == VR_ADMELEE_MACE;
 	return (xKind == qk::VR_ADMELEE_HAMMER) || (xKind == qk::VR_ADMELEE_MACE);
 }
 
@@ -333,8 +299,6 @@ float VR_ADMelee_Holsterable (float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Holsterable);
-	// return xKind != VR_ADMELEE_HAMMER && xKind != VR_ADMELEE_MACE && xKind != VR_ADMELEE_PHANTOM &&
-	// xKind != VR_ADMELEE_JUDGE && xKind != VR_ADMELEE_FLAIL;
 	return (xKind != qk::VR_ADMELEE_HAMMER) && (xKind != qk::VR_ADMELEE_MACE) && (xKind != qk::VR_ADMELEE_PHANTOM) &&
 	       (xKind != qk::VR_ADMELEE_JUDGE) && (xKind != qk::VR_ADMELEE_FLAIL);
 }
@@ -345,22 +309,18 @@ game::Str VR_ADMelee_Model (float xKind)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Model);
 	int ternary;
-	// if(xKind == VR_SWORDKIND_DAGGER)
 	if (xKind == qk::VR_SWORDKIND_DAGGER)
 	{
-		// return "progs/v_dagger.mdl"; // (Quake VR's own: every campaign)
+		// (Quake VR's own: every campaign)
 		return qstr::progs_v_dagger_mdl;
 	}
-	// if(xKind == VR_SWORDKIND_SPEAR)
 	if (xKind == qk::VR_SWORDKIND_SPEAR)
 	{
-		// return "progs/v_spear.mdl"; // (Quake VR's own: every campaign)
+		// (Quake VR's own: every campaign)
 		return qstr::progs_v_spear_mdl;
 	}
-	// if(xKind == VR_ADMELEE_PHANTOM)
 	if (xKind == qk::VR_ADMELEE_PHANTOM)
 	{
-		// return VR_Has("progs/sword.mdl") ? "progs/sword.mdl#melee" : "progs/v_ksword.mdl";
 		if (qc::VR_Has (qstr::progs_sword_mdl) != 0.0f)
 		{
 			ternary = qstr::progs_sword_mdl_melee.id ();
@@ -369,58 +329,46 @@ game::Str VR_ADMelee_Model (float xKind)
 		ternary = qstr::progs_v_ksword_mdl.id ();
 		return game::Str (ternary);
 	}
-	// if(!cvar_hget(cvarh_vr_ad_mounted))
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_ad_mounted)))
 	{
-		// return "progs/v_ksword.mdl";
 		return qstr::progs_v_ksword_mdl;
 	}
-	// if(xKind == VR_ADMELEE_FURY)     { return "progs/w_dfurysword1.mdl#melee"; }
 	if (xKind == qk::VR_ADMELEE_FURY)
 	{
 		return qstr::progs_w_dfurysword1_mdl_melee;
 	}
-	// if(xKind == VR_ADMELEE_DKNIGHT)  { return "progs/w_dknightsword.mdl#melee"; }
 	if (xKind == qk::VR_ADMELEE_DKNIGHT)
 	{
 		return qstr::progs_w_dknightsword_mdl_melee;
 	}
-	// if(xKind == VR_ADMELEE_ZKNIGHT)  { return "progs/w_zombiesword.mdl#melee"; }
 	if (xKind == qk::VR_ADMELEE_ZKNIGHT)
 	{
 		return qstr::progs_w_zombiesword_mdl_melee;
 	}
-	// if(xKind == VR_ADMELEE_DGUARD)   { return "progs/w_dguardsword.mdl#melee"; }
 	if (xKind == qk::VR_ADMELEE_DGUARD)
 	{
 		return qstr::progs_w_dguardsword_mdl_melee;
 	}
-	// if(xKind == VR_ADMELEE_HAMMER)   { return "progs/w_ogreham.mdl#melee"; }
 	if (xKind == qk::VR_ADMELEE_HAMMER)
 	{
 		return qstr::progs_w_ogreham_mdl_melee;
 	}
-	// if(xKind == VR_ADMELEE_DPRINCE)  { return "progs/w_dprincesword.mdl#melee"; }
 	if (xKind == qk::VR_ADMELEE_DPRINCE)
 	{
 		return qstr::progs_w_dprincesword_mdl_melee;
 	}
-	// if(xKind == VR_ADMELEE_JUSTICE)  { return "progs/w_justicesword.mdl#melee"; }
 	if (xKind == qk::VR_ADMELEE_JUSTICE)
 	{
 		return qstr::progs_w_justicesword_mdl_melee;
 	}
-	// if(xKind == VR_ADMELEE_JUDGE)    { return "progs/w_judgesword.mdl#melee"; }
 	if (xKind == qk::VR_ADMELEE_JUDGE)
 	{
 		return qstr::progs_w_judgesword_mdl_melee;
 	}
-	// if(xKind == VR_ADMELEE_FLAIL)    { return "progs/w_blueflail.mdl#melee"; }
 	if (xKind == qk::VR_ADMELEE_FLAIL)
 	{
 		return qstr::progs_w_blueflail_mdl_melee;
 	}
-	// return "progs/w_ogremac.mdl#melee";
 	return qstr::progs_w_ogremac_mdl_melee;
 }
 
@@ -429,67 +377,54 @@ game::Str VR_ADMelee_Name (float xKind)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_ADMelee_Name);
-	// if(xKind == VR_SWORDKIND_DAGGER) { return "Dagger"; }
 	if (xKind == qk::VR_SWORDKIND_DAGGER)
 	{
 		return qstr::dagger;
 	}
-	// if(xKind == VR_SWORDKIND_SPEAR)  { return "Spear"; }
 	if (xKind == qk::VR_SWORDKIND_SPEAR)
 	{
 		return qstr::spear;
 	}
-	// if(xKind == VR_ADMELEE_FURY)     { return "Death Fury's Sword"; }
 	if (xKind == qk::VR_ADMELEE_FURY)
 	{
 		return qstr::death_fury_s_sword;
 	}
-	// if(xKind == VR_ADMELEE_DKNIGHT)  { return "Death Knight's Sword"; }
 	if (xKind == qk::VR_ADMELEE_DKNIGHT)
 	{
 		return qstr::death_knight_s_sword;
 	}
-	// if(xKind == VR_ADMELEE_ZKNIGHT)  { return "Zombie Knight's Sword"; }
 	if (xKind == qk::VR_ADMELEE_ZKNIGHT)
 	{
 		return qstr::zombie_knight_s_sword;
 	}
-	// if(xKind == VR_ADMELEE_DGUARD)   { return "Death Guard's Sword"; }
 	if (xKind == qk::VR_ADMELEE_DGUARD)
 	{
 		return qstr::death_guard_s_sword;
 	}
-	// if(xKind == VR_ADMELEE_HAMMER)   { return "Hunter Ogre's Hammer"; }
 	if (xKind == qk::VR_ADMELEE_HAMMER)
 	{
 		return qstr::hunter_ogre_s_hammer;
 	}
-	// if(xKind == VR_ADMELEE_PHANTOM)  { return "Phantom Sword"; }
 	if (xKind == qk::VR_ADMELEE_PHANTOM)
 	{
 		return qstr::phantom_sword;
 	}
-	// if(xKind == VR_ADMELEE_DPRINCE)  { return "Dark Prince's Sword"; }
 	if (xKind == qk::VR_ADMELEE_DPRINCE)
 	{
 		return qstr::dark_prince_s_sword;
 	}
-	// if(xKind == VR_ADMELEE_JUSTICE)  { return "Justice Knight's Sword"; }
 	if (xKind == qk::VR_ADMELEE_JUSTICE)
 	{
 		return qstr::justice_knight_s_sword;
 	}
-	// if(xKind == VR_ADMELEE_JUDGE)    { return "Judicator's Sword"; }
 	if (xKind == qk::VR_ADMELEE_JUDGE)
 	{
 		return qstr::judicator_s_sword;
 	}
-	// if(xKind == VR_ADMELEE_FLAIL)    { return "Death Sergeant's Flail"; }
 	if (xKind == qk::VR_ADMELEE_FLAIL)
 	{
 		return qstr::death_sergeant_s_flail;
 	}
-	// return "Hunter Ogre's Mace";
 	return qstr::hunter_ogre_s_mace;
 }
 } // namespace qc

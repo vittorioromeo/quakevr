@@ -64,28 +64,21 @@ void light_lantern (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_lantern);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/lantern.mdl", "", "", ""), "Rogue")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_lantern_mdl, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))
 	{
 		return;
 	}
-	// precache_model("progs/lantern.mdl");
 	bi::precache_model (qstr::progs_lantern_mdl);
-	// setmodel(self, "progs/lantern.mdl");
 	bi::setmodel (self, qstr::progs_lantern_mdl);
-	// if(vr_spawn_live)
 	if (G->vr_spawn_live != 0.0f)
 	{
-		// VR_FlameProp_Setup(0, FALSE); // QVR: made by the toolgun: a prop, its flame behind glass (vr_walltorch.qc)
+		// QVR: made by the toolgun: a prop, its flame behind glass (vr_walltorch.qc)
 		qc::VR_FlameProp_Setup (self, 0.0f, 0.0f);
-		// return;
 		return;
 	}
-	// makestatic (self);
 	bi::makestatic (self);
-	// };
 }
 
 /*QUAKED light_candle (0 .5 0) (-4 -4 -10) (4 4 10)
@@ -98,30 +91,23 @@ void light_candle (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::light_candle);
-	// if(!VR_Pack_RequireSpawn(VR_Has4("progs/candle.mdl", "", "", ""), "Rogue")) { return; }
 	if (!QI (qc::VR_Pack_RequireSpawn (self,
 	                                   qc::VR_Has4 (qstr::progs_candle_mdl, qstr::empty, qstr::empty, qstr::empty),
 	                                   qstr::rogue)))
 	{
 		return;
 	}
-	// precache_model("progs/candle.mdl");
 	bi::precache_model (qstr::progs_candle_mdl);
-	// setmodel(self, "progs/candle.mdl");
 	bi::setmodel (self, qstr::progs_candle_mdl);
-	// if(vr_spawn_live)
 	if (G->vr_spawn_live != 0.0f)
 	{
-		// VR_FlameProp_Setup(3, FALSE); // QVR: made by the toolgun: a prop (vr_walltorch.qc)
+		// QVR: made by the toolgun: a prop (vr_walltorch.qc)
 		qc::VR_FlameProp_Setup (self, 3.0f, 0.0f);
-		// return;
 		return;
 	}
-	// VR_FireSpot(3); // QVR: its flame turns nails into lava nails (vr_burning.qc VR_Burn_NailCheck)
+	// QVR: its flame turns nails into lava nails (vr_burning.qc VR_Burn_NailCheck)
 	qc::VR_FireSpot (self, 3.0f);
-	// makestatic (self);
 	bi::makestatic (self);
-	// };
 }
 
 // rogue_newmisc.qc:48
@@ -129,16 +115,12 @@ void rubble_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rubble_touch);
-	// if(other.classname == "player" || other.flags & FL_MONSTER)
 	if (QCPP_SEQ (E (G->other)->classname, qstr::player) || (float)((int)E (G->other)->flags & (int)qk::FL_MONSTER))
 	{
-		// if(vlen(self.velocity) > 0)
 		if (qbi::vlen (E (G->self)->velocity) > 0.0f)
 		{
-			// T_Damage(other, self, self, 10);
 			qc::T_Damage (G->other, G->self, G->self, 10.0f);
 		}
-		// };
 	}
 }
 
@@ -147,57 +129,33 @@ void rubble_throw (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rubble_throw);
-	// rubble = find(world, targetname, self.target);
 	int rubble = bi::find (G->world, fld::targetname, self->target).ofs ();
-	// throw = normalize(rubble.origin - self.origin);
 	glm::vec3 throw_ = qbi::normalize (E (rubble)->origin - self->origin);
-	// throw_x = throw_x + (random() * 0.2) - 0.1;
 	throw_.x = (throw_.x + (qbi::random () * 0.200000003f)) - 0.100000001f;
-	// throw_y = throw_y + (random() * 0.2) - 0.1;
 	throw_.y = (throw_.y + (qbi::random () * 0.200000003f)) - 0.100000001f;
-	// throw_z = throw_z + (random() * 0.2) - 0.1;
 	throw_.z = (throw_.z + (qbi::random () * 0.200000003f)) - 0.100000001f;
-	// rubble = spawn();
 	rubble = bi::spawn ().ofs ();
-	// rubble.owner = self;
 	Ent (rubble).set (&qfields::owner, self);
-	// rubble.classname = "rubble";
 	Ent (rubble).set (&qfields::classname, qstr::rubble);
-	// rubble.movetype = MOVETYPE_BOUNCE;
 	Ent (rubble).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
-	// rubble.solid = SOLID_BBOX;
 	Ent (rubble).set (&qfields::solid, qk::SOLID_BBOX);
-	// rubble.velocity = throw * 300;
 	Ent (rubble).set (&qfields::velocity, throw_ * 300.0f);
-	// setmodel(rubble, VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
 	bi::setmodel (Ent (rubble), Str (QI (qc::VR_ModelOr (qstr::progs_rubble_mdl, qstr::progs_vr_rock4_mdl).bits ())));
-	// setsize(rubble, '-16 -16 -16', '16 16 16');
 	bi::setsize (Ent (rubble), glm::vec3 (-16.0f, -16.0f, -16.0f), glm::vec3 (16.0f, 16.0f, 16.0f));
-	// setorigin(rubble, self.origin);
 	bi::setorigin (Ent (rubble), self->origin);
-	// rubble.touch = rubble_touch;
 	Ent (rubble).set (&qfields::touch, game::Fn (fnum::rubble_touch));
-	// rubble.think = SUB_Remove;
 	Ent (rubble).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	// rubble.nextthink = time + 30;
 	Ent (rubble).set (&qfields::nextthink, G->time + 30.0f);
-	// if(self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
-		// rubble.skin = 1;
 		Ent (rubble).set (&qfields::skin, 1.0f);
-		// else
-		// rubble.skin = 0;
 	}
 	else
 	{
 		Ent (rubble).set (&qfields::skin, 0.0f);
-		// self.think = rubble_throw;
 	}
 	self.set (&qfields::think, game::Fn (fnum::rubble_throw));
-	// self.nextthink = time + self.delay;
 	self.set (&qfields::nextthink, G->time + self->delay);
-	// };
 }
 
 // rogue_newmisc.qc:93
@@ -205,23 +163,15 @@ void rogue_rubble_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rogue_rubble_use);
-	// if(self.wait == 0)
 	if (self->wait == 0.0f)
 	{
-		// self.think = rubble_throw;
 		self.set (&qfields::think, game::Fn (fnum::rubble_throw));
-		// self.nextthink = time + self.delay;
 		self.set (&qfields::nextthink, G->time + self->delay);
-		// self.wait = 1;
 		self.set (&qfields::wait, 1.0f);
-		// };
 		return;
 	}
-	// self.nextthink = time - 1;
 	self.set (&qfields::nextthink, G->time - 1.0f);
-	// self.wait = 0;
 	self.set (&qfields::wait, 0.0f);
-	// };
 }
 
 /*QUAKED rubble_generator (1 1 0) (-8 -8 -8) (8 8 8) LavaRock Active
@@ -237,31 +187,21 @@ void rubble_generator (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::rubble_generator);
-	// precache_model(VR_ModelOr("progs/rubble.mdl", "progs/vr_rock4.mdl"));
 	bi::precache_model (Str (QI (qc::VR_ModelOr (qstr::progs_rubble_mdl, qstr::progs_vr_rock4_mdl).bits ())));
-	// if(!self.target)
 	if (QCPP_SNOT (self->target))
 	{
-		// objerror ("rubble_generator has no target!");
 		bi::objerror (qstr::rubble_generator_has_no_target);
 	}
-	// if(!self.delay)
 	if (!QI (self->delay))
 	{
-		// self.delay = 5;
 		self.set (&qfields::delay, 5.0f);
 	}
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.use = rogue_rubble_use;
 	self.set (&qfields::use, game::Fn (fnum::rogue_rubble_use));
-	// if(self.spawnflags & 2)
 	if ((float)((int)self->spawnflags & (int)2.0f) != 0.0f)
 	{
-		// rogue_rubble_use();
 		qc::rogue_rubble_use (self);
 	}
-	// };
 }
 
 // rogue_newmisc.qc:135
@@ -270,15 +210,10 @@ void trigEx_die ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigEx_die);
 	const Ent self = game::self ();
-	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
-	// self.touch = SUB_Null;
 	self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.think = SUB_Remove;
 	self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	// };
 }
 
 /*QUAKED trigger_explosion (.5 .5 .5) ?
@@ -291,38 +226,26 @@ void trigger_explosion (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::trigger_explosion);
-	// if(MG_WorldCampaign()) {
 	if (qc::MG_WorldCampaign () != 0.0f)
 	{
-		// if(VR_SF_SpawnInhibited()) return;
 		if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 		{
 			return;
 		}
-		// self.use = MG_trigger_explosion_use;
 		self.set (&qfields::use, game::Fn (fnum::MG_trigger_explosion_use));
-		// return;
 		return;
 	}
-	// InitTrigger ();
 	qc::InitTrigger (self);
-	// if(!self.health)
 	if (!QI (self->health))
 	{
-		// self.health = 20;
 		self.set (&qfields::health, 20.0f);
 	}
-	// self.max_health = self.health;
 	self.set (&qfields::max_health, self->health);
-	// self.th_die = trigEx_die;
 	self.set (&qfields::th_die, game::Fn (fnum::trigEx_die));
-	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
-	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
-	// setorigin(self, self.origin);    // make sure it links into the world
+	// make sure it links into the world
 	bi::setorigin (self, self->origin);
-	// };
 }
 } // namespace qc
 

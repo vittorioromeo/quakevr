@@ -144,13 +144,10 @@ static void f_run1_act (Ent)
 	QCPP_VM ();
 	// void() f_run1  =[      $swim1, f_run2 ] {ai_run(12);
 	qc::ai_run (12.0f);
-	// if(random() < 0.5)
 	if (qbi::random () < 0.5f)
 	{
-		// sound(self, CHAN_VOICE, "fish/idle.wav", 1, ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_idle_wav, 1.0f, qk::ATTN_NORM);
 	}
-	// };
 }
 
 // orig_mon_fish.qc:73
@@ -159,28 +156,21 @@ void fish_melee ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::fish_melee);
 	[[maybe_unused]] glm::vec3 delta;
-	// if(!self.enemy)
 	if (!E (G->self)->enemy)
 	{
-		// return;        // removed before stroke
+		// removed before stroke
 		return;
 	}
-	// delta = self.enemy.origin - self.origin;
 	delta = E (E (G->self)->enemy)->origin - E (G->self)->origin;
-	// if(!VR_MeleeBlow_Near(60, FALSE, FALSE))
 	if (!QI (qc::VR_MeleeBlow_Near (game::self (), 60.0f, 0.0f, 0.0f)))
 	{
-		// return; // QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
+		// QVR: (reach, melee arc: fight.qc VR_MeleeBlow)
 		return;
 	}
-	// sound(self, CHAN_VOICE, "fish/bite.wav", 1, ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, qstr::fish_bite_wav, 1.0f, qk::ATTN_NORM);
-	// ldmg = (random() + random()) * 3;
 	int t0 = QI (qbi::random ());
 	float ldmg = (QF (t0) + qbi::random ()) * 3.0f;
-	// T_Damage(self.enemy, self, self, ldmg);
 	qc::T_Damage (Ent (QI (E (G->self)->enemy.bits ())), G->self, G->self, ldmg);
-	// };
 }
 
 // orig_mon_fish.qc:138
@@ -188,27 +178,17 @@ void fish_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fish_die);
-	// if(self.health < -20)
 	if (self->health < -20.0f)
 	{
-		// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NORM);
-		// ThrowGib("progs/gib1.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-		// ThrowGib("progs/gib2.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
-		// ThrowGib("progs/gib3.mdl", self.health);
 		qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
-		// self.think = SUB_Remove;
 		self.set (&qfields::think, game::Fn (fnum::SUB_Remove));
-		// self.nextthink= time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
-		// return;
 		return;
 	}
-	// f_death1();
 	game::playFrame (game::Fn (fnum::f_death1), self);
-	// };
 }
 
 // orig_mon_fish.qc:166
@@ -216,9 +196,7 @@ void fish_pain (Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::fish_pain);
-	// f_pain1();
 	game::playFrame (game::Fn (fnum::f_pain1));
-	// };
 }
 
 /*QUAKED monster_fish (1 0 0) (-16 -16 -24) (16 16 24) Ambush
@@ -228,68 +206,41 @@ void monster_fish (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::monster_fish);
-	// if(VR_SF_SpawnInhibited()) return;
 	if (qc::VR_SF_SpawnInhibited (self) != 0.0f)
 	{
 		return;
 	}
-	// if(deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// precache_model2("progs/fish.mdl");
 	bi::precache_model2 (qstr::progs_fish_mdl);
-	// precache_sound2("fish/death.wav");
 	bi::precache_sound2 (qstr::fish_death_wav);
-	// precache_sound2("fish/bite.wav");
 	bi::precache_sound2 (qstr::fish_bite_wav);
-	// precache_sound2("fish/idle.wav");
 	bi::precache_sound2 (qstr::fish_idle_wav);
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self.cnt) {
 	if ((!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN_MULTIPLE)) && !self->cnt)
 	{
-		// self.cnt = -1;
 		self.set (&qfields::cnt, -1.0f);
 	}
-	// self.health = 25;
 	self.set (&qfields::health, 25.0f);
-	// self.th_stand = f_stand1;
 	self.set (&qfields::th_stand, game::Fn (fnum::f_stand1));
-	// self.th_walk = f_walk1;
 	self.set (&qfields::th_walk, game::Fn (fnum::f_walk1));
-	// self.th_run = f_run1;
 	self.set (&qfields::th_run, game::Fn (fnum::f_run1));
-	// self.th_die = fish_die;
 	self.set (&qfields::th_die, game::Fn (fnum::fish_die));
-	// self.th_pain = fish_pain;
 	self.set (&qfields::th_pain, game::Fn (fnum::fish_pain));
-	// self.th_melee = f_attack1;
 	self.set (&qfields::th_melee, game::Fn (fnum::f_attack1));
-	// monster_add_to_counter();
 	qc::monster_add_to_counter (self);
-	// if((!VR_OtherFlags() && (self.spawnflags & SPAWNFLAG_TRIGGER_SPAWN)))
 	if (!qc::VR_OtherFlags () && (float)((int)self->spawnflags & (int)qk::SPAWNFLAG_TRIGGER_SPAWN))
 	{
-		// self.use = fish_start;
 		self.set (&qfields::use, game::Fn (fnum::fish_start));
-		// return;
 		return;
 	}
-	// self.solid = SOLID_SLIDEBOX;
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// self.movetype = MOVETYPE_STEP;
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
-	// setmodel(self, "progs/fish.mdl");
 	bi::setmodel (self, qstr::progs_fish_mdl);
-	// setsize(self, '-16 -16 -24', '16 16 24');
 	bi::setsize (self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 24.0f));
-	// swimmonster_start();
 	qc::swimmonster_start (self);
-	// };
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

@@ -42,54 +42,35 @@ void counter_think ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::counter_think);
 	const Ent self = game::self ();
-	// self.cnt = self.cnt + 1;
 	self.set (&qfields::cnt, self->cnt + 1.0f);
-	// if(self.spawnflags & COUNTER_RANDOM)
 	if ((float)((int)self->spawnflags & (int)qk::COUNTER_RANDOM) != 0.0f)
 	{
-		// self.state = random() * self.count;
 		self.set (&qfields::state, qbi::random () * self->count);
-		// self.state = floor(self.state) + 1;
 		self.set (&qfields::state, qbi::floor (self->state) + 1.0f);
-		// else
-		// self.state = self.cnt;
 	}
 	else
 	{
 		self.set (&qfields::state, self->cnt);
-		// activator = other;
 	}
 	G->activator = G->other;
-	// SUB_UseTargets();
 	qc::SUB_UseTargets ();
-	// self.nextthink = time + self.wait;
 	self.set (&qfields::nextthink, G->time + self->wait);
-	// if(self.spawnflags & COUNTER_STEP)
 	if ((float)((int)self->spawnflags & (int)qk::COUNTER_STEP) != 0.0f)
 	{
-		// counter_on_use();
 		qc::counter_on_use (self);
 	}
-	// if(self.cnt >= self.count)
 	if (self->cnt >= self->count)
 	{
-		// self.cnt = 0;
 		self.set (&qfields::cnt, 0.0f);
-		// if((self.aflag) || !(self.spawnflags & COUNTER_LOOP))
 		if (self->aflag || !(float)((int)self->spawnflags & (int)qk::COUNTER_LOOP))
 		{
-			// if(self.spawnflags & COUNTER_TOGGLE)
 			if ((float)((int)self->spawnflags & (int)qk::COUNTER_TOGGLE) != 0.0f)
 			{
-				// counter_on_use();
 				qc::counter_on_use (self);
-				// };
 				return;
 			}
-			// remove(self);
 			bi::remove (G->self);
 		}
-		// };
 	}
 }
 
@@ -98,21 +79,14 @@ void counter_on_use (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::counter_on_use);
-	// if((self.cnt != 0) && (self.spawnflags & COUNTER_FINISHCOUNT))
 	if (self->cnt != 0.0f && (float)((int)self->spawnflags & (int)qk::COUNTER_FINISHCOUNT))
 	{
-		// self.aflag = TRUE;
 		self.set (&qfields::aflag, 1.0f);
-		// return;
 		return;
 	}
-	// self.use = counter_off_use;
 	self.set (&qfields::use, game::Fn (fnum::counter_off_use));
-	// self.think = SUB_Null;
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
-	// self.aflag = FALSE;
 	self.set (&qfields::aflag, 0.0f);
-	// };
 }
 
 // hip_count.qc:69
@@ -121,41 +95,27 @@ void counter_off_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::counter_off_use);
 	const Ent self = game::self ();
-	// self.aflag = FALSE;
 	self.set (&qfields::aflag, 0.0f);
-	// if(self.spawnflags & COUNTER_TOGGLE)
 	if ((float)((int)self->spawnflags & (int)qk::COUNTER_TOGGLE) != 0.0f)
 	{
-		// self.use = counter_on_use;
 		self.set (&qfields::use, game::Fn (fnum::counter_on_use));
-		// else
-		// self.use = SUB_Null;
 	}
 	else
 	{
 		self.set (&qfields::use, game::Fn (fnum::SUB_Null));
-		// if(self.spawnflags & COUNTER_RESET)
 	}
 	if ((float)((int)self->spawnflags & (int)qk::COUNTER_RESET) != 0.0f)
 	{
-		// self.cnt = 0;
 		self.set (&qfields::cnt, 0.0f);
-		// self.state = 0;
 		self.set (&qfields::state, 0.0f);
 	}
-	// self.think = counter_think;
 	self.set (&qfields::think, game::Fn (fnum::counter_think));
-	// if(self.delay)
 	if (self->delay != 0.0f)
 	{
-		// self.nextthink = time + self.delay;
 		self.set (&qfields::nextthink, G->time + self->delay);
-		// };
 		return;
 	}
-	// counter_think();
 	qc::counter_think ();
-	// };
 }
 
 // hip_count.qc:97
@@ -163,13 +123,10 @@ float counter_GetCount (Ent counter)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::counter_GetCount);
-	// if(counter.classname == "counter")
 	if (QCPP_SEQ (E (counter)->classname, qstr::counter))
 	{
-		// return counter.state;
 		return E (counter)->state;
 	}
-	// return 0;
 	return 0.0f;
 }
 
@@ -205,39 +162,25 @@ void func_counter (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_counter);
-	// if(!self.wait)
 	if (!QI (self->wait))
 	{
-		// self.wait = 1;
 		self.set (&qfields::wait, 1.0f);
 	}
-	// self.count = floor(self.count);
 	self.set (&qfields::count, qbi::floor (self->count));
-	// if(self.count <= 0)
 	if (self->count <= 0.0f)
 	{
-		// self.count = 10;
 		self.set (&qfields::count, 10.0f);
 	}
-	// self.cnt = 0;
 	self.set (&qfields::cnt, 0.0f);
-	// self.state = 0;
 	self.set (&qfields::state, 0.0f);
-	// self.classname = "counter";
 	self.set (&qfields::classname, qstr::counter);
-	// self.use = counter_off_use;
 	self.set (&qfields::use, game::Fn (fnum::counter_off_use));
-	// self.think = SUB_Null;
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
-	// if(self.spawnflags & COUNTER_START_ON)
 	if ((float)((int)self->spawnflags & (int)qk::COUNTER_START_ON) != 0.0f)
 	{
-		// self.think = counter_off_use;
 		self.set (&qfields::think, game::Fn (fnum::counter_off_use));
-		// self.nextthink = time + 0.1;
 		self.set (&qfields::nextthink, G->time + 0.100000001f);
 	}
-	// };
 }
 
 // hip_count.qc:161
@@ -246,16 +189,12 @@ void oncount_use ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::oncount_use);
 	const Ent self = game::self ();
-	// if(counter_GetCount(other) == self.count)
 	float t90 = qc::counter_GetCount (G->other);
 	if (t90 == self->count)
 	{
-		// activator = other;
 		G->activator = G->other;
-		// SUB_UseTargets();
 		qc::SUB_UseTargets ();
 	}
-	// };
 }
 
 /*QUAKED func_oncount (0 0 0.5) (0 0 0) (16 16 16)
@@ -271,21 +210,14 @@ void func_oncount (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::func_oncount);
-	// self.count = floor(self.count);
 	self.set (&qfields::count, qbi::floor (self->count));
-	// if(self.count <= 0)
 	if (self->count <= 0.0f)
 	{
-		// self.count = 1;
 		self.set (&qfields::count, 1.0f);
 	}
-	// self.classname = "oncount";
 	self.set (&qfields::classname, qstr::oncount);
-	// self.use = oncount_use;
 	self.set (&qfields::use, game::Fn (fnum::oncount_use));
-	// self.think = SUB_Null;
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
-	// };
 }
 } // namespace qc
 

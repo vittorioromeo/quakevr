@@ -94,9 +94,7 @@ void VR_DamageCredit_SetWeapon (Ent xDealer, float wid)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DamageCredit_SetWeapon);
-	// xDealer.damage_weapon = WeaponIdToDamageCredit(wid);
 	xDealer.set (&qfields::damage_weapon, qc::WeaponIdToDamageCredit (wid));
-	// };
 }
 
 // vr_dmgcredit.qc:42
@@ -104,20 +102,16 @@ void VR_DamageCredit_FromHand (Ent xDealer, Ent xShooter, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DamageCredit_FromHand);
-	// VR_DamageCredit_SetWeapon(xDealer, VRGetEntWeapon(xShooter, xHand));
 	qc::VR_DamageCredit_SetWeapon (xDealer,
 	                               (E (xShooter)->weapon * (xHand != qk::cVR_OffHand)) +
 	                                   (E (xShooter)->weapon2 * (xHand == qk::cVR_OffHand)));
-	// };
 }
 
 // vr_dmgcredit.qc:48
 void VR_DamageCredit_Inherit (Ent xDealer, Ent xFrom)
 {
 	const FnFrame frame (fnum::VR_DamageCredit_Inherit);
-	// xDealer.damage_weapon = xFrom.damage_weapon;
 	xDealer.set (&qfields::damage_weapon, E (xFrom)->damage_weapon);
-	// };
 }
 
 // vr_dmgcredit.qc:55
@@ -125,13 +119,10 @@ float VR_DamageCredit_Accepts (Ent xTarget, Ent xInflictor)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DamageCredit_Accepts);
-	// if(!(xTarget.flags & FL_SPECIFICDAMAGE))
 	if (!QI ((float)((int)E (xTarget)->flags & (int)qk::FL_SPECIFICDAMAGE)))
 	{
-		// return TRUE;
 		return 1.0f;
 	}
-	// return (xInflictor.damage_weapon & xTarget.items) != 0;
 	return (float)((int)E (xInflictor)->damage_weapon & (int)E (xTarget)->items) != 0.0f;
 }
 } // namespace qc

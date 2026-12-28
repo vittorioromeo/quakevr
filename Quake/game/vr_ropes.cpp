@@ -31,34 +31,24 @@ void VR_Rope_Setup (Ent self, float chain)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Rope_Setup);
-	// if(chain)
 	if (chain != 0.0f)
 	{
-		// self.rope_style = 1;
 		self.set (&qfields::rope_style, 1.0f);
 	}
-	// if(self.spawnflags & 1)
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
-		// self.rope_pinned = 1;
 		self.set (&qfields::rope_pinned, 1.0f);
 	}
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
-	// self.takedamage = DAMAGE_YES;
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
 	// (sysprefs2, A Loco 9) The climbing capability (a rope; vr_pole's spawn makes it a pole), unless the caller's.
 	if (self->vr_climbable == 0.0f)
 	{
 		self.set (&qfields::vr_climbable, 1.0f);
 	}
-	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
-	// };
 }
 
 /*QUAKED vr_rope (0.55 0.4 0.2) (-4 -4 -4) (4 4 4) PINNED
@@ -77,9 +67,7 @@ void vr_rope (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_rope);
-	// VR_Rope_Setup(0);
 	qc::VR_Rope_Setup (self, 0.0f);
-	// };
 }
 
 /*QUAKED vr_chain (0.4 0.4 0.45) (-4 -4 -4) (4 4 4) PINNED
@@ -91,9 +79,7 @@ void vr_chain (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_chain);
-	// VR_Rope_Setup(1);
 	qc::VR_Rope_Setup (self, 1.0f);
-	// };
 }
 
 /*QUAKED vr_pole (0.5 0.35 0.2) (-4 -4 -4) (4 4 4)
@@ -112,9 +98,7 @@ void vr_pole (Ent self)
 	{
 		self.set (&qfields::vr_climbable, 2.0f);
 	}
-	// VR_Rope_Setup(0);
 	qc::VR_Rope_Setup (self, 0.0f);
-	// };
 }
 
 // vr_ropes.qc:68
@@ -122,17 +106,12 @@ void vr_pole_solid (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::vr_pole_solid);
-	// self.solid = SOLID_BBOX;
 	self.set (&qfields::solid, qk::SOLID_BBOX);
-	// self.movetype = MOVETYPE_NONE;
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// self.takedamage = DAMAGE_YES; // (not DAMAGE_AIM: nothing aims at it)
+	// (not DAMAGE_AIM: nothing aims at it)
 	self.set (&qfields::takedamage, qk::DAMAGE_YES);
-	// self.modelindex = 0;
 	self.set (&qfields::modelindex, 0.0f);
-	// setorigin(self, self.origin);
 	bi::setorigin (self, self->origin);
-	// };
 }
 } // namespace qc
 

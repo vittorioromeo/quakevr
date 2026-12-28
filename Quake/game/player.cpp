@@ -270,28 +270,20 @@ void player_stand1 (Ent self, float xHand)
 	const FnFrame frame (fnum::player_stand1);
 	// setHandThinkWithArg(xHand, $axstnd1, player_stand1);
 	qc::setHandThinkWithArg (self, xHand, 17.0f, game::Fn (fnum::player_stand1));
-	// if(self.velocity_x || self.velocity_y)
 	if (self->velocity.x || self->velocity.y)
 	{
-		// self.walkframe = 0;
 		self.set (&qfields::walkframe, 0.0f);
-		// player_run(xHand);
 		qc::player_run (self, xHand);
-		// return;
 		return;
 	}
-	// if(self.weapon == WID_AXE)
 	if (self->weapon == WID_AXE)
 	{
-		// if(self.walkframe >= 12) { self.walkframe = 0; }
 		if (self->walkframe >= 12.0f)
 		{
 			self.set (&qfields::walkframe, 0.0f);
 		}
 		// self.frame = $axstnd1 + self.walkframe;
 		self.set (&qfields::frame, 17.0f + self->walkframe);
-		// else
-		// if(self.walkframe >= 5) { self.walkframe = 0; }
 	}
 	else
 	{
@@ -301,10 +293,8 @@ void player_stand1 (Ent self, float xHand)
 		}
 		// self.frame = $stand1 + self.walkframe;
 		self.set (&qfields::frame, 12.0f + self->walkframe);
-		// self.walkframe = self.walkframe + 1;
 	}
 	self.set (&qfields::walkframe, self->walkframe + 1.0f);
-	// };
 }
 
 // player.qc:113
@@ -312,44 +302,31 @@ void player_run (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_run);
-	// float w = VRGetWeapon(xHand);
 	float w = (self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand));
-	// if(w != WID_NAILPISTOL && w != WID_REVOLVER && w != WID_CHAINSAW)
 	if ((w != WID_NAILPISTOL) && (w != WID_REVOLVER) && (w != WID_CHAINSAW))
 	{
-		// VRSetWeaponFrame(xHand, 0);
 		qc::VRSetWeaponFrame (self, xHand, 0.0f);
 	}
-	// if(self.health <= 0)
 	if (self->health <= 0.0f)
 	{
-		// return;
 		return;
 	}
 	// setHandThinkWithArg(xHand, $rockrun1, player_run);
 	qc::setHandThinkWithArg (self, xHand, 6.0f, game::Fn (fnum::player_run));
-	// if(!self.velocity_x && !self.velocity_y)
 	if (!self->velocity.x && !self->velocity.y)
 	{
-		// self.walkframe=0;
 		self.set (&qfields::walkframe, 0.0f);
-		// player_stand1(xHand);
 		qc::player_stand1 (self, xHand);
-		// return;
 		return;
 	}
-	// if(self.weapon == WID_AXE)
 	if (self->weapon == WID_AXE)
 	{
-		// if(self.walkframe == 6) { self.walkframe = 0; }
 		if (self->walkframe == 6.0f)
 		{
 			self.set (&qfields::walkframe, 0.0f);
 		}
 		// self.frame = $axrun1 + self.walkframe;
 		self.set (&qfields::frame, self->walkframe);
-		// else
-		// if(self.walkframe == 6) { self.walkframe = 0; }
 	}
 	else
 	{
@@ -357,92 +334,61 @@ void player_run (Ent self, float xHand)
 		{
 			self.set (&qfields::walkframe, 0.0f);
 		}
-		// self.frame = self.frame + self.walkframe;
 		self.set (&qfields::frame, self->frame + self->walkframe);
-		// if(footsteps == 1)
 	}
 	if (G->footsteps == 1.0f)
 	{
-		// if(self.waterlevel >= 2)
 		if (self->waterlevel >= 2.0f)
 		{
-			// self.spawnsilent = 0;
 			self.set (&qfields::spawnsilent, 0.0f);
-			// self.old_velocity = self.origin;
 			self.set (&qfields::old_velocity, self->origin);
-			// else
-			// self.spawnsilent = self.spawnsilent + vlen(self.origin - self.old_velocity);
 		}
 		else
 		{
 			self.set (&qfields::spawnsilent, self->spawnsilent + qbi::vlen (self->origin - self->old_velocity));
-			// self.old_velocity = self.origin;
 			self.set (&qfields::old_velocity, self->origin);
-			// if(self.flags & FL_ONGROUND)
 			if ((float)((int)self->flags & (int)qk::FL_ONGROUND) != 0.0f)
 			{
-				// if(self.spawnsilent > 95)
 				if (self->spawnsilent > 95.0f)
 				{
-					// if(self.spawnsilent > 190)
 					if (self->spawnsilent > 190.0f)
 					{
-						// self.spawnsilent = 0;
 						self.set (&qfields::spawnsilent, 0.0f);
-						// else
-						// self.spawnsilent = 0.5*(self.spawnsilent - 95);
 					}
 					else
 					{
 						self.set (&qfields::spawnsilent, 0.5f * (self->spawnsilent - 95.0f));
-						// if(!playerstepsilent(self))
 					}
 					if (!QI (bi::playerstepsilent (self)))
 					{
-						// r = random();
 						float r = qbi::random ();
-						// if(r < 0.14)
 						if (r < 0.140000001f)
 						{
-							// VR_SoundVaried(self, CHAN_AUTO, "misc/foot1.wav", 0.5, ATTN_NORM);
 							qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot1_wav, 0.5f, qk::ATTN_NORM);
-							// else if(r < 0.29)
 						}
 						else if (r < 0.289999992f)
 						{
-							// VR_SoundVaried(self, CHAN_AUTO, "misc/foot2.wav", 0.5, ATTN_NORM);
 							qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot2_wav, 0.5f, qk::ATTN_NORM);
-							// else if(r < 0.43)
 						}
 						else if (r < 0.430000007f)
 						{
-							// VR_SoundVaried(self, CHAN_AUTO, "misc/foot3.wav", 0.5, ATTN_NORM);
 							qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot3_wav, 0.5f, qk::ATTN_NORM);
-							// else if(r < 0.58)
 						}
 						else if (r < 0.579999983f)
 						{
-							// VR_SoundVaried(self, CHAN_AUTO, "misc/foot4.wav", 0.5, ATTN_NORM);
 							qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot4_wav, 0.5f, qk::ATTN_NORM);
-							// else if(r < 0.72)
 						}
 						else if (r < 0.720000029f)
 						{
-							// VR_SoundVaried(self, CHAN_AUTO, "misc/foot5.wav", 0.5, ATTN_NORM);
 							qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot5_wav, 0.5f, qk::ATTN_NORM);
-							// else if(r < 0.86)
 						}
 						else if (r < 0.860000014f)
 						{
-							// VR_SoundVaried(self, CHAN_AUTO, "misc/foot6.wav", 0.5, ATTN_NORM);
 							qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot6_wav, 0.5f, qk::ATTN_NORM);
-							// else
-							// VR_SoundVaried(self, CHAN_AUTO, "misc/foot7.wav", 0.5, ATTN_NORM);
 						}
 						else
 						{
 							qc::VR_SoundVaried (self, qk::CHAN_AUTO, qstr::misc_foot7_wav, 0.5f, qk::ATTN_NORM);
-							// self.walkframe = self.walkframe + 1;
 						}
 					}
 				}
@@ -450,7 +396,6 @@ void player_run (Ent self, float xHand)
 		}
 	}
 	self.set (&qfields::walkframe, self->walkframe + 1.0f);
-	// };
 }
 
 // player.qc:200
@@ -458,9 +403,7 @@ void player_run_no_arg (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_run_no_arg);
-	// player_run(cVR_MainHand);
 	qc::player_run (self, qk::cVR_MainHand);
-	// };
 }
 
 // player.qc:210
@@ -468,9 +411,7 @@ void doThinkArgFn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::doThinkArgFn);
-	// VR_PropFire_Think(self.thinkArg, self.thinkArgFn);
 	qc::VR_PropFire_Think (E (G->self)->thinkArg, game::Fn (QI (E (G->self)->thinkArgFn.bits ())));
-	// }
 }
 
 // player.qc:215
@@ -478,9 +419,7 @@ void doThink2ArgFn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::doThink2ArgFn);
-	// VR_PropFire_Think(self.think2Arg, self.think2ArgFn);
 	qc::VR_PropFire_Think (E (G->self)->think2Arg, game::Fn (QI (E (G->self)->think2ArgFn.bits ())));
-	// }
 }
 
 // player.qc:221
@@ -488,13 +427,9 @@ void setThink (Ent self, float xFrame, game::Fn xFn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::setThink);
-	// self.frame = xFrame;
 	self.set (&qfields::frame, xFrame);
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.think = xFn;
 	self.set (&qfields::think, xFn);
-	// }
 }
 
 // player.qc:228
@@ -502,13 +437,9 @@ void setThinkWithArg (Ent self, float xArg, float xFrame, game::Fn xFn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::setThinkWithArg);
-	// self.thinkArg = xArg;
 	self.set (&qfields::thinkArg, xArg);
-	// self.thinkArgFn = xFn;
 	self.set (&qfields::thinkArgFn, xFn);
-	// setThink(xFrame, doThinkArgFn);
 	qc::setThink (self, xFrame, game::Fn (fnum::doThinkArgFn));
-	// }
 }
 
 // player.qc:236
@@ -516,13 +447,9 @@ void setThink2 (Ent self, float xFrame, game::Fn xFn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::setThink2);
-	// self.frame = xFrame;
 	self.set (&qfields::frame, xFrame);
-	// self.nextthink2 = time + 0.1;
 	self.set (&qfields::nextthink2, G->time + 0.100000001f);
-	// self.think2 = xFn;
 	self.set (&qfields::think2, xFn);
-	// }
 }
 
 // player.qc:243
@@ -530,13 +457,9 @@ void setThink2WithArg (Ent self, float xArg, float xFrame, game::Fn xFn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::setThink2WithArg);
-	// self.think2Arg = xArg;
 	self.set (&qfields::think2Arg, xArg);
-	// self.think2ArgFn = xFn;
 	self.set (&qfields::think2ArgFn, xFn);
-	// setThink2(xFrame, doThink2ArgFn);
 	qc::setThink2 (self, xFrame, game::Fn (fnum::doThink2ArgFn));
-	// }
 }
 
 // player.qc:250
@@ -544,16 +467,12 @@ void setHandThinkWithArg (Ent self, float xHand, float xFrame, game::Fn xFn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::setHandThinkWithArg);
-	// if(xHand == cVR_OffHand) setThink2WithArg(xHand, xFrame, xFn);
 	if (xHand == qk::cVR_OffHand)
 	{
 		qc::setThink2WithArg (self, xHand, xFrame, xFn);
-		// }
 		return;
 	}
-	// else                  setThinkWithArg(xHand, xFrame, xFn);
 	qc::setThinkWithArg (self, xHand, xFrame, xFn);
-	// }
 }
 
 // player.qc:256
@@ -561,16 +480,12 @@ void setHandThink (Ent self, float xHand, float xFrame, game::Fn xFn)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::setHandThink);
-	// if(xHand == cVR_OffHand) setThink2(xFrame, xFn);
 	if (xHand == qk::cVR_OffHand)
 	{
 		qc::setThink2 (self, xFrame, xFn);
-		// }
 		return;
 	}
-	// else                     setThink(xFrame, xFn);
 	qc::setThink (self, xFrame, xFn);
-	// }
 }
 
 // player.qc:265
@@ -578,25 +493,17 @@ void player_shot_pace (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_shot_pace);
-	// if(VRGetWeapon(xHand) != WID_SUPER_SHOTGUN)
 	if (((self->weapon * (xHand != qk::cVR_OffHand)) + (self->weapon2 * (xHand == qk::cVR_OffHand))) != WID_SUPER_SHOTGUN)
 	{
-		// return;
 		return;
 	}
-	// float k = 0.1 / max(0.25, cvar_hget(cvarh_vr_ssg_fire_anim_speed));
 	float k = 0.100000001f / qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_ssg_fire_anim_speed));
-	// if(xHand == cVR_OffHand)
 	if (xHand == qk::cVR_OffHand)
 	{
-		// self.nextthink2 = time + k;
 		self.set (&qfields::nextthink2, G->time + k);
-		// };
 		return;
 	}
-	// self.nextthink = time + k;
 	self.set (&qfields::nextthink, G->time + k);
-	// };
 }
 
 // player.qc:281
@@ -837,11 +744,8 @@ void player_grapple1 (Ent self, float xHand)
 	const FnFrame frame (fnum::player_grapple1);
 	// setHandThinkWithArg(xHand, $axattd1, player_grapple2);
 	qc::setHandThinkWithArg (self, xHand, 137.0f, game::Fn (fnum::player_grapple2));
-	// VRSetWeaponFrame(xHand, 1);
 	qc::VRSetWeaponFrame (self, xHand, 1.0f);
-	// W_FireGrapple(xHand);
 	qc::W_FireGrapple (self, xHand);
-	// };
 }
 
 // player.qc:319
@@ -851,9 +755,7 @@ void player_grapple2 (Ent self, float xHand)
 	const FnFrame frame (fnum::player_grapple2);
 	// setHandThinkWithArg(xHand, $axattd2, player_grapple3);
 	qc::setHandThinkWithArg (self, xHand, 138.0f, game::Fn (fnum::player_grapple3));
-	// VRSetWeaponFrame(xHand, 2);
 	qc::VRSetWeaponFrame (self, xHand, 2.0f);
-	// };
 }
 
 // player.qc:325
@@ -861,31 +763,23 @@ void player_grapple3 (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_grapple3);
-	// if(!getHookOut(xHand))
 	if (!QI (qc::getHookOut (self, xHand)))
 	{
-		// player_grapple5(xHand); // (QVR: the hook back in, drawn so at once: not empty for another tenth of a second)
+		// (QVR: the hook back in, drawn so at once: not empty for another tenth of a second)
 		qc::player_grapple5 (self, xHand);
-		// return;
 		return;
 	}
 	// setHandThinkWithArg(xHand, $axattd3, player_grapple3);
 	qc::setHandThinkWithArg (self, xHand, 139.0f, game::Fn (fnum::player_grapple3));
-	// VRSetWeaponFrame(xHand, 2);
 	qc::VRSetWeaponFrame (self, xHand, 2.0f);
-	// if(vlen(getHook(xHand).origin - self.origin) >= 50)
 	glm::vec3 v0 = E (qc::getHook (self, xHand))->origin;
 	if (qbi::vlen (v0 - self->origin) >= 50.0f)
 	{
-		// if(getOnHook(xHand))
 		if (qc::getOnHook (self, xHand) != 0.0f)
 		{
-			// player_grapple4(xHand);
 			qc::player_grapple4 (self, xHand);
-			// return;
 			return;
 		}
-		// };
 	}
 }
 
@@ -894,28 +788,20 @@ void player_grapple4 (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_grapple4);
-	// if(!getHookOut(xHand))
 	if (!QI (qc::getHookOut (self, xHand)))
 	{
-		// player_grapple5(xHand);
 		qc::player_grapple5 (self, xHand);
-		// return;
 		return;
 	}
 	// setHandThinkWithArg(xHand, $deathc4, player_grapple4);
 	qc::setHandThinkWithArg (self, xHand, 73.0f, game::Fn (fnum::player_grapple4));
-	// VRSetWeaponFrame(xHand, 2);
 	qc::VRSetWeaponFrame (self, xHand, 2.0f);
-	// if(vlen(getHook(xHand).origin - self.origin) < 50 || !getOnHook(xHand))
 	glm::vec3 v0 = E (qc::getHook (self, xHand))->origin;
 	if (qbi::vlen (v0 - self->origin) < 50.0f || !qc::getOnHook (self, xHand))
 	{
-		// player_grapple3(xHand);
 		qc::player_grapple3 (self, xHand);
-		// return;
 		return;
 	}
-	// };
 }
 
 // player.qc:362
@@ -925,9 +811,8 @@ void player_grapple5 (Ent self, float xHand)
 	const FnFrame frame (fnum::player_grapple5);
 	// setHandThinkWithArg(xHand, $axattd4, player_run);
 	qc::setHandThinkWithArg (self, xHand, 140.0f, game::Fn (fnum::player_run));
-	// VRSetWeaponFrame(xHand, 0); // (QVR: the hook in the gun)
+	// (QVR: the hook in the gun)
 	qc::VRSetWeaponFrame (self, xHand, 0.0f);
-	// };
 }
 
 // player.qc:372
@@ -935,58 +820,42 @@ void player_nail_BaseImpl (float xHand, float xOffset, float xNailAtt, game::Fn 
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_nail_BaseImpl);
-	// if(xAmmoCount < 1 || !VRGetFireButtonPressed(xHand))
 	if (xAmmoCount < 1.0f ||
 	    !((E (G->self)->button0 * (xHand != qk::cVR_OffHand)) + (E (G->self)->button3 * (xHand == qk::cVR_OffHand))))
 	{
-		// player_run(xHand);
 		qc::player_run (game::self (), xHand);
-		// return;
 		return;
 	}
-	// setHandThinkWithArg(xHand, xNailAtt, xNailFn);
 	qc::setHandThinkWithArg (game::self (), xHand, xNailAtt, xNailFn);
-	// VR_Haste_FramePace(xHand); // (hasted: a nail every 0.06 s, rogue_runes.qc)
+	// (hasted: a nail every 0.06 s, rogue_runes.qc)
 	qc::VR_Haste_FramePace (game::self (), xHand);
-	// self.effects = self.effects | EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
-	// VRSetWeaponFrame(xHand, VRGetWeaponFrame(xHand) + 1);
 	qc::VRSetWeaponFrame (game::self (),
 	                      xHand,
 	                      ((E (G->self)->weaponframe * (xHand != qk::cVR_OffHand)) +
 	                       (E (G->self)->weaponframe2 * (xHand == qk::cVR_OffHand))) +
 	                          1.0f);
-	// if(VRGetWeaponFrame(xHand) == 9)
 	if (((E (G->self)->weaponframe * (xHand != qk::cVR_OffHand)) +
 	     (E (G->self)->weaponframe2 * (xHand == qk::cVR_OffHand))) == 9.0f)
 	{
-		// VRSetWeaponFrame(xHand, 1);
 		qc::VRSetWeaponFrame (game::self (), xHand, 1.0f);
 	}
-	// SuperDamageSound();
 	qc::SuperDamageSound (game::self ());
-	// if(xHand == cVR_OffHand)
 	if (xHand == qk::cVR_OffHand)
 	{
-		// xOffset = -xOffset;
 		xOffset = 0.0f - xOffset;
 	}
-	// if(cvar_hget(cvarh_vr_debug_gunfx))
 	if (qbi::cvar_hget (G->cvarh_vr_debug_gunfx) != 0.0f)
 	{
-		// dprint(sprintf("nailside hand %g frame %g ox %g\n", xHand, VRGetWeaponFrame(xHand), xOffset));
 		bi::dprint (bi::sprintf (qstr::nailside_hand_g_frame_g_ox,
 		                         xHand,
 		                         (E (G->self)->weaponframe * (xHand != qk::cVR_OffHand)) +
 		                             (E (G->self)->weaponframe2 * (xHand == qk::cVR_OffHand)),
 		                         xOffset));
 	}
-	// xFireFn(xHand, xOffset);
 	QCALLD (xFireFn, xHand, xOffset);
-	// VRSetAttackFinished(xHand, time + RuneApplyHell(0.2, self));
 	float t90 = qc::RuneApplyHell (0.200000003f, G->self);
 	qc::VRSetAttackFinished (game::self (), xHand, G->time + t90);
-	// }
 }
 
 // player.qc:405
@@ -994,14 +863,12 @@ void player_nail_Impl (float xHand, float xOffset, float xNailAtt, game::Fn xNai
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_nail_Impl);
-	// getCurrentAmmoOrClip(xHand), W_FireSpikes);
 	qc::player_nail_BaseImpl (xHand,
 	                          xOffset,
 	                          xNailAtt,
 	                          xNailFn,
 	                          qc::getCurrentAmmoOrClip (game::self (), xHand),
 	                          game::Fn (fnum::W_FireSpikes));
-	// }
 }
 
 // player.qc:411
@@ -1011,7 +878,6 @@ void player_nail1 (float xHand)
 	const FnFrame frame (fnum::player_nail1);
 	// player_nail_Impl(xHand, 2.35, $nailatt1, player_nail2);
 	qc::player_nail_Impl (xHand, 2.3499999f, 103.0f, game::Fn (fnum::player_nail2));
-	// }
 }
 
 // player.qc:416
@@ -1021,7 +887,6 @@ void player_nail2 (float xHand)
 	const FnFrame frame (fnum::player_nail2);
 	// player_nail_Impl(xHand, -2.35, $nailatt2, player_nail1);
 	qc::player_nail_Impl (xHand, -2.3499999f, 104.0f, game::Fn (fnum::player_nail1));
-	// }
 }
 
 // player.qc:421
@@ -1029,14 +894,12 @@ void player_lava_nail_Impl (float xHand, float xOffset, float xNailAtt, game::Fn
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_lava_nail_Impl);
-	// getCurrentAmmoOrClip(xHand), W_FireLavaSpikes);
 	qc::player_nail_BaseImpl (xHand,
 	                          xOffset,
 	                          xNailAtt,
 	                          xNailFn,
 	                          qc::getCurrentAmmoOrClip (game::self (), xHand),
 	                          game::Fn (fnum::W_FireLavaSpikes));
-	// }
 }
 
 // player.qc:427
@@ -1046,7 +909,6 @@ void player_lava_nail1 (float xHand)
 	const FnFrame frame (fnum::player_lava_nail1);
 	// player_lava_nail_Impl(xHand, 2.35, $nailatt1, player_lava_nail2);
 	qc::player_lava_nail_Impl (xHand, 2.3499999f, 103.0f, game::Fn (fnum::player_lava_nail2));
-	// }
 }
 
 // player.qc:432
@@ -1056,7 +918,6 @@ void player_lava_nail2 (float xHand)
 	const FnFrame frame (fnum::player_lava_nail2);
 	// player_lava_nail_Impl(xHand, -2.35, $nailatt2, player_lava_nail1);
 	qc::player_lava_nail_Impl (xHand, -2.3499999f, 104.0f, game::Fn (fnum::player_lava_nail1));
-	// }
 }
 
 // player.qc:441
@@ -1064,43 +925,29 @@ float player_light_Impl (Ent self, float xHand, float xLightAtt, game::Fn xLight
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_light_Impl);
-	// if(getCurrentAmmoOrClip(xHand) < 1)
 	if (qc::getCurrentAmmoOrClip (self, xHand) < 1.0f)
 	{
-		// player_run(xHand);
 		qc::player_run (self, xHand);
-		// return FALSE;
 		return 0.0f;
 	}
-	// setHandThinkWithArg(xHand, xLightAtt, xLightFn);
 	qc::setHandThinkWithArg (self, xHand, xLightAtt, xLightFn);
-	// VR_Haste_FramePace(xHand);
 	qc::VR_Haste_FramePace (self, xHand);
-	// self.effects = self.effects | EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	// if(!VRGetFireButtonPressed(xHand))
 	if (!QI ((self->button0 * (xHand != qk::cVR_OffHand)) + (self->button3 * (xHand == qk::cVR_OffHand))))
 	{
-		// player_run(xHand);
 		qc::player_run (self, xHand);
-		// return FALSE;
 		return 0.0f;
 	}
-	// VRSetWeaponFrame(xHand, VRGetWeaponFrame(xHand) + 1);
 	qc::VRSetWeaponFrame (self,
 	                      xHand,
 	                      ((self->weaponframe * (xHand != qk::cVR_OffHand)) +
 	                       (self->weaponframe2 * (xHand == qk::cVR_OffHand))) +
 	                          1.0f);
-	// if(VRGetWeaponFrame(xHand) == 5)
 	if (((self->weaponframe * (xHand != qk::cVR_OffHand)) + (self->weaponframe2 * (xHand == qk::cVR_OffHand))) == 5.0f)
 	{
-		// VRSetWeaponFrame(xHand, 1);
 		qc::VRSetWeaponFrame (self, xHand, 1.0f);
 	}
-	// SuperDamageSound();
 	qc::SuperDamageSound (self);
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -1112,27 +959,19 @@ void player_light1 (float xHand)
 	// if(!player_light_Impl(xHand, $light1, player_light2))
 	if (!QI (qc::player_light_Impl (game::self (), xHand, 105.0f, game::Fn (fnum::player_light2))))
 	{
-		// return;
 		return;
 	}
-	// if(VRGetWeaponFlags(xHand) & QVR_WPNFLAG_USE_SECONDARY_AMMO)
 	if ((float)((int)((E (G->self)->weaponflags * (xHand != qk::cVR_OffHand)) +
 	                  (E (G->self)->weaponflags2 * (xHand == qk::cVR_OffHand))) &
 	            (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
 	{
-		// W_FirePlasma(xHand);
 		qc::W_FirePlasma (xHand);
-		// player_run(xHand);
 		qc::player_run (game::self (), xHand);
-		// return;
 		return;
 	}
-	// W_FireLightning(xHand);
 	qc::W_FireLightning (xHand);
-	// VRSetAttackFinished(xHand, time + RuneApplyHell(0.2, self));
 	float t90 = qc::RuneApplyHell (0.200000003f, G->self);
 	qc::VRSetAttackFinished (game::self (), xHand, G->time + t90);
-	// };
 }
 
 // player.qc:488
@@ -1143,23 +982,17 @@ void player_light2 (float xHand)
 	// if(!player_light_Impl(xHand, $light2, player_light1))
 	if (!QI (qc::player_light_Impl (game::self (), xHand, 106.0f, game::Fn (fnum::player_light1))))
 	{
-		// return;
 		return;
 	}
-	// if(VRGetWeaponFlags(xHand) & QVR_WPNFLAG_USE_SECONDARY_AMMO)
 	if ((float)((int)((E (G->self)->weaponflags * (xHand != qk::cVR_OffHand)) +
 	                  (E (G->self)->weaponflags2 * (xHand == qk::cVR_OffHand))) &
 	            (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
 	{
-		// };
 		return;
 	}
-	// W_FireLightning(xHand);
 	qc::W_FireLightning (xHand);
-	// VRSetAttackFinished(xHand, time + RuneApplyHell(0.2, self));
 	float t90 = qc::RuneApplyHell (0.200000003f, G->self);
 	qc::VRSetAttackFinished (game::self (), xHand, G->time + t90);
-	// };
 }
 
 // player.qc:510
@@ -1289,32 +1122,21 @@ void player_laser_Impl (Ent self, float xHand, float xLaserAtt, game::Fn xLaserF
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_laser_Impl);
-	// if(getCurrentAmmoOrClip(xHand) < 1)
 	if (qc::getCurrentAmmoOrClip (self, xHand) < 1.0f)
 	{
-		// player_run(xHand);
 		qc::player_run (self, xHand);
-		// return;
 		return;
 	}
-	// setHandThinkWithArg(xHand, xLaserAtt, xLaserFn);
 	qc::setHandThinkWithArg (self, xHand, xLaserAtt, xLaserFn);
-	// VR_Haste_FramePace(xHand);
 	qc::VR_Haste_FramePace (self, xHand);
-	// VRSetAttackFinished(xHand, time + RuneApplyHell(0.1, self));
 	float t90 = qc::RuneApplyHell (0.100000001f, self);
 	qc::VRSetAttackFinished (self, xHand, G->time + t90);
-	// VRSetWeaponFrame(xHand, xFrame);
 	qc::VRSetWeaponFrame (self, xHand, xFrame);
-	// if(xStat >= 0)
 	if (xStat >= 0.0f)
 	{
-		// SuperDamageSound();
 		qc::SuperDamageSound (self);
-		// HIP_FireLaser(xHand, xStat);
 		qc::HIP_FireLaser (self, xHand, xStat);
 	}
-	// }
 }
 
 // player.qc:549
@@ -1419,136 +1241,87 @@ void PainSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PainSound);
-	// if(self.health < 0)
 	if (self->health < 0.0f)
 	{
-		// return;
 		return;
 	}
-	// if(damage_attacker.classname == "teledeath")
 	if (QCPP_SEQ (E (G->damage_attacker)->classname, qstr::teledeath))
 	{
-		// sound(self, CHAN_VOICE, "player/teledth1.wav", 1, ATTN_NONE);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_teledth1_wav, 1.0f, qk::ATTN_NONE);
-		// return;
 		return;
 	}
-	// if(self.watertype == CONTENT_WATER && self.waterlevel == 3)
 	if ((self->watertype == qk::CONTENT_WATER) && (self->waterlevel == 3.0f))
 	{
-		// DeathBubbles(1);
 		qc::DeathBubbles (self, 1.0f);
-		// if(random() > 0.5)
 		if (qbi::random () > 0.5f)
 		{
-			// sound(self, CHAN_VOICE, "player/drown1.wav", 1, ATTN_NORM);
 			qc::sound (self, qk::CHAN_VOICE, qstr::player_drown1_wav, 1.0f, qk::ATTN_NORM);
-			// return;
 			return;
 		}
-		// sound(self, CHAN_VOICE, "player/drown2.wav", 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_drown2_wav, 1.0f, qk::ATTN_NORM);
-		// return;
 		return;
 	}
-	// if(self.watertype == CONTENT_SLIME)
 	if (self->watertype == qk::CONTENT_SLIME)
 	{
-		// if(self.waterlevel == 3)
 		if (self->waterlevel == 3.0f)
 		{
-			// DeathBubbles(1);
 			qc::DeathBubbles (self, 1.0f);
 		}
-		// if(random() > 0.5)
 		if (qbi::random () > 0.5f)
 		{
-			// sound(self, CHAN_VOICE, "player/lburn1.wav", 1, ATTN_NORM);
 			qc::sound (self, qk::CHAN_VOICE, qstr::player_lburn1_wav, 1.0f, qk::ATTN_NORM);
-			// return;
 			return;
 		}
-		// sound(self, CHAN_VOICE, "player/lburn2.wav", 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_lburn2_wav, 1.0f, qk::ATTN_NORM);
-		// return;
 		return;
 	}
-	// if(self.watertype == CONTENT_LAVA)
 	if (self->watertype == qk::CONTENT_LAVA)
 	{
-		// if(random() > 0.5)
 		if (qbi::random () > 0.5f)
 		{
-			// sound(self, CHAN_VOICE, "player/lburn1.wav", 1, ATTN_NORM);
 			qc::sound (self, qk::CHAN_VOICE, qstr::player_lburn1_wav, 1.0f, qk::ATTN_NORM);
-			// return;
 			return;
 		}
-		// sound(self, CHAN_VOICE, "player/lburn2.wav", 1, ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_lburn2_wav, 1.0f, qk::ATTN_NORM);
-		// return;
 		return;
 	}
-	// if(self.pain_finished > time)
 	if (self->pain_finished > G->time)
 	{
-		// self.axhitme = 0;
 		self.set (&qfields::axhitme, 0.0f);
-		// return;
 		return;
 	}
-	// self.pain_finished = time + 0.5;
 	self.set (&qfields::pain_finished, G->time + 0.5f);
-	// if(self.axhitme == 1)
 	if (self->axhitme == 1.0f)
 	{
-		// self.axhitme = 0;
 		self.set (&qfields::axhitme, 0.0f);
 		// VR_SoundVaried(self, CHAN_VOICE, QVR_SOUND_AXHIT_VOICE, 1, ATTN_NORM); // (his grunt: the player's voice, vr_voice)
 		qc::VR_SoundVaried (self, qk::CHAN_VOICE, Str (G->QVR_SOUND_AXHIT_VOICE_), 1.0f, qk::ATTN_NORM);
-		// return;
 		return;
 	}
-	// rs = rint((random() * 5) + 1);
 	float rs = qbi::rint ((qbi::random () * 5.0f) + 1.0f);
-	// self.noise = "";
 	self.set (&qfields::noise, qstr::empty);
-	// if(rs == 1)
 	switch (qcpp_case (rs))
 	{
 		case 1:
-			// self.noise = "player/pain1.wav";
 			self.set (&qfields::noise, qstr::player_pain1_wav);
-			// else if(rs == 2)
 			break;
 		case 2:
-			// self.noise = "player/pain2.wav";
 			self.set (&qfields::noise, qstr::player_pain2_wav);
-			// else if(rs == 3)
 			break;
 		case 3:
-			// self.noise = "player/pain3.wav";
 			self.set (&qfields::noise, qstr::player_pain3_wav);
-			// else if(rs == 4)
 			break;
 		case 4:
-			// self.noise = "player/pain4.wav";
 			self.set (&qfields::noise, qstr::player_pain4_wav);
-			// else if(rs == 5)
 			break;
 		case 5:
-			// self.noise = "player/pain5.wav";
 			self.set (&qfields::noise, qstr::player_pain5_wav);
-			// else
-			// self.noise = "player/pain6.wav";
 			break;
 		default:
 			self.set (&qfields::noise, qstr::player_pain6_wav);
-			// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NORM);
 			break;
 	}
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
-	// return;
 }
 
 // player.qc:662
@@ -1556,35 +1329,24 @@ void player_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_pain);
-	// if(self.weaponframe || self.weaponframe2)
 	if (self->weaponframe || self->weaponframe2)
 	{
-		// PainSound();
 		qc::PainSound (self);
-		// self.axhitme = 0;
 		self.set (&qfields::axhitme, 0.0f);
-		// return;
 		return;
 	}
-	// if(self.invisible_finished > time)
 	if (self->invisible_finished > G->time)
 	{
-		// self.axhitme = 0;
 		self.set (&qfields::axhitme, 0.0f);
-		// return;        // eyes don't have pain frames
+		// eyes don't have pain frames
 		return;
 	}
-	// if(self.weapon == WID_AXE)
 	if (self->weapon == WID_AXE)
 	{
-		// player_axpain1();
 		game::playFrame (game::Fn (fnum::player_axpain1), self);
-		// };
 		return;
 	}
-	// player_pain1();
 	game::playFrame (game::Fn (fnum::player_pain1), self);
-	// };
 }
 
 // player.qc:693
@@ -1592,53 +1354,32 @@ void DeathBubblesSpawn (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DeathBubblesSpawn);
-	// if((self.owner.waterlevel != 3) && (self.owner.health > 0))
 	if ((E (self->owner)->waterlevel != 3.0f) && (E (self->owner)->health > 0.0f))
 	{
-		// remove(self);    // remove bubble spawner
+		// remove bubble spawner
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// bubble = spawn();
 	int bubble = bi::spawn ().ofs ();
-	// setmodel(bubble, "progs/s_bubble.spr");
 	bi::setmodel (Ent (bubble), qstr::progs_s_bubble_spr);
-	// setorigin(bubble, self.owner.origin + '0 0 24');
 	bi::setorigin (Ent (bubble), E (self->owner)->origin + glm::vec3 (0.0f, 0.0f, 24.0f));
-	// bubble.movetype = MOVETYPE_NOCLIP;
 	Ent (bubble).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
-	// bubble.solid = SOLID_NOT;
 	Ent (bubble).set (&qfields::solid, qk::SOLID_NOT);
-	// bubble.velocity = '0 0 15';
 	Ent (bubble).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 15.0f));
-	// bubble.nextthink = time + 0.5;
 	Ent (bubble).set (&qfields::nextthink, G->time + 0.5f);
-	// bubble.think = bubble_bob;
 	Ent (bubble).set (&qfields::think, game::Fn (fnum::bubble_bob));
-	// bubble.classname = "bubble";
 	Ent (bubble).set (&qfields::classname, qstr::bubble);
-	// bubble.frame = 0;
 	Ent (bubble).set (&qfields::frame, 0.0f);
-	// bubble.cnt = 0;
 	Ent (bubble).set (&qfields::cnt, 0.0f);
-	// bubble.count = 20;
 	Ent (bubble).set (&qfields::count, 20.0f);
-	// setsize(bubble, '-8 -8 -8', '8 8 8');
 	bi::setsize (Ent (bubble), glm::vec3 (-8.0f, -8.0f, -8.0f), glm::vec3 (8.0f, 8.0f, 8.0f));
-	// self.nextthink = time + 0.01;
 	self.set (&qfields::nextthink, G->time + 0.00999999978f);
-	// self.think = DeathBubblesSpawn;
 	self.set (&qfields::think, game::Fn (fnum::DeathBubblesSpawn));
-	// self.air_finished = self.air_finished + 1;
 	self.set (&qfields::air_finished, self->air_finished + 1.0f);
-	// if(self.air_finished >= self.bubble_count)
 	if (self->air_finished >= self->bubble_count)
 	{
-		// remove(self);
 		bi::remove (self);
 	}
-	// };
 }
 
 // player.qc:725
@@ -1646,25 +1387,15 @@ void DeathBubbles (Ent self, float num_bubbles)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DeathBubbles);
-	// bubble_spawner = spawn();
 	int bubble_spawner = bi::spawn ().ofs ();
-	// setorigin(bubble_spawner, self.origin);
 	bi::setorigin (Ent (bubble_spawner), self->origin);
-	// bubble_spawner.movetype = MOVETYPE_NONE;
 	Ent (bubble_spawner).set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// bubble_spawner.solid = SOLID_NOT;
 	Ent (bubble_spawner).set (&qfields::solid, qk::SOLID_NOT);
-	// bubble_spawner.nextthink = time + 0.01;
 	Ent (bubble_spawner).set (&qfields::nextthink, G->time + 0.00999999978f);
-	// bubble_spawner.think = DeathBubblesSpawn;
 	Ent (bubble_spawner).set (&qfields::think, game::Fn (fnum::DeathBubblesSpawn));
-	// bubble_spawner.air_finished = 0;
 	Ent (bubble_spawner).set (&qfields::air_finished, 0.0f);
-	// bubble_spawner.owner = self;
 	Ent (bubble_spawner).set (&qfields::owner, self);
-	// bubble_spawner.bubble_count = num_bubbles;
 	Ent (bubble_spawner).set (&qfields::bubble_count, num_bubbles);
-	// };
 }
 
 // player.qc:741
@@ -1672,51 +1403,34 @@ void DeathSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::DeathSound);
-	// if(self.waterlevel == 3)
 	if (self->waterlevel == 3.0f)
 	{
-		// DeathBubbles(20);
 		qc::DeathBubbles (self, 20.0f);
-		// sound(self, CHAN_VOICE, "player/h2odeath.wav", 1, ATTN_NONE);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_h2odeath_wav, 1.0f, qk::ATTN_NONE);
-		// return;
 		return;
 	}
-	// rs = rint ((random() * 4) + 1);
 	float rs = qbi::rint ((qbi::random () * 4.0f) + 1.0f);
-	// if(rs == 1)
 	if (rs == 1.0f)
 	{
-		// self.noise = "player/death1.wav";
 		self.set (&qfields::noise, qstr::player_death1_wav);
 	}
-	// if(rs == 2)
 	if (rs == 2.0f)
 	{
-		// self.noise = "player/death2.wav";
 		self.set (&qfields::noise, qstr::player_death2_wav);
 	}
-	// if(rs == 3)
 	if (rs == 3.0f)
 	{
-		// self.noise = "player/death3.wav";
 		self.set (&qfields::noise, qstr::player_death3_wav);
 	}
-	// if(rs == 4)
 	if (rs == 4.0f)
 	{
-		// self.noise = "player/death4.wav";
 		self.set (&qfields::noise, qstr::player_death4_wav);
 	}
-	// if(rs == 5)
 	if (rs == 5.0f)
 	{
-		// self.noise = "player/death5.wav";
 		self.set (&qfields::noise, qstr::player_death5_wav);
 	}
-	// sound(self, CHAN_VOICE, self.noise, 1, ATTN_NONE);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NONE);
-	// return;
 }
 
 // player.qc:770
@@ -1724,11 +1438,8 @@ void PlayerDead (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlayerDead);
-	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
-	// self.deadflag = DEAD_DEAD;
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
-	// };
 }
 
 } // namespace qc
@@ -1813,59 +1524,40 @@ glm::vec3 VelocityForDamage (Ent self, float dm)
 	glm::vec3 v;
 	// (gibblast: thrown by a blast, away from its centre: an explosive box stands still, and its gibs only went up)
 	const bool blast = gibblast::velocity (self, v);
-	// if(vlen(damage_inflictor.velocity)>0)
 	float t3 = qbi::vlen (E (G->damage_inflictor)->velocity) > 0.0f;
 	if (blast)
 	{
 	}
 	else if (QI (t3))
 	{
-		// v = 0.2 * damage_inflictor.velocity;
 		v = 0.200000003f * E (G->damage_inflictor)->velocity;
-		// v = v + (25 * normalize(self.origin-damage_inflictor.origin));
 		v = v + (25.0f * qbi::normalize (self->origin - E (G->damage_inflictor)->origin));
-		// v_z = 100 + 100 * random();
 		v.z = 100.0f + (100.0f * qbi::random ());
-		// v_x = v_x + (50 * crandom());
 		v.x = v.x + (50.0f * qc::crandom ());
-		// v_y = v_y + (50 * crandom());
 		v.y = v.y + (50.0f * qc::crandom ());
-		// else
-		// v_x = 100 * crandom();
 	}
 	else
 	{
 		v.x = 100.0f * qc::crandom ();
-		// v_y = 100 * crandom();
 		v.y = 100.0f * qc::crandom ();
-		// v_z = 200 + 100 * random();
 		v.z = 200.0f + (100.0f * qbi::random ());
-		// if(dm > -50)
 	}
 	if (dm > -50.0f)
 	{
-		// v = v * 0.7;
 		v = v * 0.699999988f;
-		// else if(dm > -200)
 	}
 	else if (dm > -200.0f)
 	{
-		// v = v * 2;
 		v = v * 2.0f;
-		// else
-		// v = v * 10;
 	}
 	else
 	{
 		v = v * (blast ? 3.0f : 10.0f); // (a blast's: 10 sent them over 2000 units a second)
-		// if(vr_gib_speed > 0)
 	}
 	if (G->vr_gib_speed > 0.0f)
 	{
-		// v = v * vr_gib_speed;
 		v = v * G->vr_gib_speed;
 	}
-	// return v;
 	return v;
 }
 
@@ -1874,55 +1566,36 @@ void ThrowGib (Ent self, Str gibname, float dm)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ThrowGib);
-	// if(!VR_Limb_GibsWanted())
 	if (!QI (qc::VR_Limb_GibsWanted (self)))
 	{
-		// return; // VR: its own limbs thrown instead (vr_gib_limbs 2; vr_limbs.qc)
+		// VR: its own limbs thrown instead (vr_gib_limbs 2; vr_limbs.qc)
 		return;
 	}
-	// new = spawn();
 	int new_ = bi::spawn ().ofs ();
-	// new.origin = self.origin;
 	Ent (new_).set (&qfields::origin, self->origin);
-	// setmodel(new, gibname);
 	bi::setmodel (Ent (new_), gibname);
-	// setsize(new, '0 0 0', '0 0 0');
 	bi::setsize (Ent (new_), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-	// new.velocity = VR_Gore_Fling(VelocityForDamage(dm)); // VR: harder with vr_gore 2
+	// VR: harder with vr_gore 2
 	Ent (new_).set (&qfields::velocity, qc::VR_Gore_Fling (qc::VelocityForDamage (self, dm)));
-	// new.movetype = MOVETYPE_BOUNCE;
 	Ent (new_).set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
-	// new.solid = SOLID_NOT;
 	Ent (new_).set (&qfields::solid, qk::SOLID_NOT);
-	// new.avelocity_x = random()*600;
 	QSETF (new_, fld::avelocity_x, 189124, qbi::random () * 600.0f);
-	// new.avelocity_y = random()*600;
 	QSETF (new_, fld::avelocity_y, 189128, qbi::random () * 600.0f);
-	// new.avelocity_z = random()*600;
 	QSETF (new_, fld::avelocity_z, 189132, qbi::random () * 600.0f);
-	// new.think = SUB_Remove;
 	Ent (new_).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	// new.ltime = time;
 	Ent (new_).set (&qfields::ltime, G->time);
-	// new.nextthink = time + 10 + random()*10;
 	Ent (new_).set (&qfields::nextthink, (G->time + 10.0f) + (qbi::random () * 10.0f));
-	// new.frame = 0;
 	Ent (new_).set (&qfields::frame, 0.0f);
-	// new.flags = 0;
 	Ent (new_).set (&qfields::flags, 0.0f);
-	// new.stl_notice = STL_NOTICE_BODY; // QVR: monsters seeing it are alerted (vr_stealth.qc)
+	// QVR: monsters seeing it are alerted (vr_stealth.qc)
 	Ent (new_).set (&qfields::stl_notice, qk::STL_NOTICE_BODY);
-	// VR_MakeGibGrabbable(new);
 	qc::VR_MakeGibGrabbable (Ent (new_));
-	// VR_Gib_MakeDestroyable(new, 1);
 	qc::VR_Gib_MakeDestroyable (Ent (new_), 1.0f);
-	// VR_SmallGib_CarryMults(self, new); // VR: it carries this monster's small gib and brain counts (vr_smallgibs.qc)
+	// VR: it carries this monster's small gib and brain counts (vr_smallgibs.qc)
 	qc::VR_SmallGib_CarryMults (self, Ent (new_));
-	// VR_Gore_WatchFling(new); // VR: it may stick to a ceiling or a wall (vr_gore_stick)
+	// VR: it may stick to a ceiling or a wall (vr_gore_stick)
 	qc::VR_Gore_WatchFling (Ent (new_));
-	// particle2(self.origin, new.velocity, QVR_PARTICLE_PRESET_BLOOD, 40);
 	bi::particle2 (self->origin, E (new_)->velocity, qk::QVR_PARTICLE_PRESET_BLOOD, 40.0f);
-	// };
 }
 
 // player.qc:853
@@ -1930,24 +1603,17 @@ void HeadThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::HeadThink);
-	// self.nextthink = time + 10;
 	self.set (&qfields::nextthink, G->time + 10.0f);
-	// self.think = monster_check_remove_corpse;
 	self.set (&qfields::think, game::Fn (fnum::monster_check_remove_corpse));
-	// if(world.worldtype != 2 && cvar_hget(cvarh_vr_head_flies))
 	if ((E (G->world)->worldtype != 2.0f) && qbi::cvar_hget (G->cvarh_vr_head_flies))
 	{
-		// if(random()<0.1)
 		if (qbi::random () < 0.100000001f)
 		{
-			// sound(self, 6, "misc/flys.wav", 0.7, ATTN_STATIC);
 			qc::sound (self, 6.0f, qstr::misc_flys_wav, 0.699999988f, qk::ATTN_STATIC);
-			// self.vr_flies = TRUE; // QVR: it loops; stopped when the head goes (VR_Head_StopFlies, vr_carry.qc)
+			// QVR: it loops; stopped when the head goes (VR_Head_StopFlies, vr_carry.qc)
 			self.set (&qfields::vr_flies, 1.0f);
-			// dprint("head: flies at "); dprint(vtos(self.origin)); dprint("\n");
 			game::dprint (qstr::head_flies_at, self->origin, qstr::nl);
 		}
-		// };
 	}
 }
 
@@ -1956,66 +1622,46 @@ void ThrowHead (Ent self, Str gibname, float dm)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::ThrowHead);
-	// dprint(sprintf("gibbed: %s (gib speed x%.2f)\n", self.classname, vr_gib_speed > 0 ? vr_gib_speed : 1));
 	bi::dprint (bi::sprintf (qstr::gibbed_s_gib_speed_x_2f,
 	                         self->classname.bits (),
 	                         G->vr_gib_speed > 0.0f ? G->vr_gib_speed : 1.0f));
-	// VR_Gore_Gibbed(); // VR: blood all round (vr_gore, vr_carry.qc)
+	// VR: blood all round (vr_gore, vr_carry.qc)
 	qc::VR_Gore_Gibbed (self);
-	// VR_SmallGib_Gibbed(dm); // VR: and small gibs (vr_smallgibs.qc)
+	// VR: and small gibs (vr_smallgibs.qc)
 	qc::VR_SmallGib_Gibbed (self, dm);
-	// if(self.vr_ar_type > 0)
 	if (self->vr_ar_type > 0.0f)
 	{
-		// VR_AgArmor_Shed(self, dm); // VR: and its armour's plates left, flying off (vr_agarmor.qc; before its limbs go)
+		// VR: and its armour's plates left, flying off (vr_agarmor.qc; before its limbs go)
 		qc::VR_AgArmor_Shed (self, self, dm);
 	}
-	// VR_Limb_GibAll(dm); // VR: and its own limbs (vr_gib_limbs; vr_limbs.qc)
+	// VR: and its own limbs (vr_gib_limbs; vr_limbs.qc)
 	qc::VR_Limb_GibAll (self, dm);
-	// setmodel(self, gibname);
 	bi::setmodel (self, ((int)self->flags & (int)qk::FL_MONSTER) ? qc::VR_Decap_OwnHead (self, gibname) : gibname);
-	// self.frame = 0;
 	self.set (&qfields::frame, 0.0f);
-	// self.nextthink = time + 1.5;
 	self.set (&qfields::nextthink, G->time + 1.5f);
-	// self.movetype = MOVETYPE_BOUNCE;
 	self.set (&qfields::movetype, qk::MOVETYPE_BOUNCE);
-	// self.takedamage = DAMAGE_NO;
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.view_ofs = '0 0 8';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 8.0f));
-	// setsize(self, '-10 -10 0', '10 10 10');
 	bi::setsize (self, glm::vec3 (-10.0f, -10.0f, 0.0f), glm::vec3 (10.0f, 10.0f, 10.0f));
-	// self.velocity = VelocityForDamage(dm);
 	self.set (&qfields::velocity, qc::VelocityForDamage (self, dm));
-	// self.origin_z = self.origin_z - 24;
 	QSETF (self, fld::origin_z, 189246, self->origin.z - 24.0f);
-	// self.flags = self.flags - (self.flags & FL_ONGROUND);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	// self.avelocity = crandom() * '0 600 0';
 	glm::vec3 v0 = qc::crandom () * glm::vec3 (0.0f, 600.0f, 0.0f);
 	QSETV3 (self, fld::avelocity_x, 189256, v0);
-	// self.gorging = TRUE;
 	self.set (&qfields::gorging, 1.0f);
-	// self.think = HeadThink;
 	self.set (&qfields::think, game::Fn (fnum::HeadThink));
-	// self.vr_corpse = 0; // VR: a head, no longer a corpse (vr_corpse_gib; a gremlin gorged on it)
+	// VR: a head, no longer a corpse (vr_corpse_gib; a gremlin gorged on it)
 	self.set (&qfields::vr_corpse, 0.0f);
-	// self.vr_corpse_dying = 0; // (nor a body dying: vr_corpse_dying)
+	// (nor a body dying: vr_corpse_dying)
 	self.set (&qfields::vr_corpse_dying, 0.0f);
-	// self.vr_corpse_placed = 0; // (nor a mapper's corpse: vr_mg_corpses.qc)
+	// (nor a mapper's corpse: vr_mg_corpses.qc)
 	self.set (&qfields::vr_corpse_placed, 0.0f);
-	// VR_MakeGibGrabbable(self);
 	qc::VR_MakeGibGrabbable (self);
-	// VR_Gib_MakeDestroyable(self, 1.5);
 	qc::VR_Gib_MakeDestroyable (self, 1.5f);
-	// VR_Gore_WatchFling(self); // VR: it may stick to a ceiling or a wall (vr_gore_stick)
+	// VR: it may stick to a ceiling or a wall (vr_gore_stick)
 	qc::VR_Gore_WatchFling (self);
-	// particle2(self.origin, self.velocity, QVR_PARTICLE_PRESET_BLOOD, 40);
 	bi::particle2 (self->origin, self->velocity, qk::QVR_PARTICLE_PRESET_BLOOD, 40.0f);
-	// };
 }
 
 // player.qc:909
@@ -2023,43 +1669,27 @@ void GibPlayer (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::GibPlayer);
-	// ThrowHead ("progs/h_player.mdl", self.health);
 	qc::ThrowHead (self, qstr::progs_h_player_mdl, self->health);
-	// ThrowGib("progs/gib1.mdl", self.health);
 	qc::ThrowGib (self, qstr::progs_gib1_mdl, self->health);
-	// ThrowGib("progs/gib2.mdl", self.health);
 	qc::ThrowGib (self, qstr::progs_gib2_mdl, self->health);
-	// ThrowGib("progs/gib3.mdl", self.health);
 	qc::ThrowGib (self, qstr::progs_gib3_mdl, self->health);
-	// self.deadflag = DEAD_DEAD;
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
-	// if(damage_attacker.classname == "teledeath")
 	if (QCPP_SEQ (E (G->damage_attacker)->classname, qstr::teledeath))
 	{
-		// sound(self, CHAN_VOICE, "player/teledth1.wav", 1, ATTN_NONE);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_teledth1_wav, 1.0f, qk::ATTN_NONE);
-		// return;
 		return;
 	}
-	// if(damage_attacker.classname == "teledeath2")
 	if (QCPP_SEQ (E (G->damage_attacker)->classname, qstr::teledeath2))
 	{
-		// sound(self, CHAN_VOICE, "player/teledth1.wav", 1, ATTN_NONE);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_teledth1_wav, 1.0f, qk::ATTN_NONE);
-		// return;
 		return;
 	}
-	// if(random() < 0.5)
 	if (qbi::random () < 0.5f)
 	{
-		// sound(self, CHAN_VOICE, "player/gib.wav", 1, ATTN_NONE);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_gib_wav, 1.0f, qk::ATTN_NONE);
-		// };
 		return;
 	}
-	// sound(self, CHAN_VOICE, "player/udeath.wav", 1, ATTN_NONE);
 	qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NONE);
-	// };
 }
 
 // player.qc:939
@@ -2068,167 +1698,105 @@ void PlayerDie ()
 	QCPP_VM ();
 	const FnFrame frame (fnum::PlayerDie);
 	const Ent self = game::self ();
-	// if(MGH_Active()) self.MGH_killspree=0;
 	if (qc::MGH_Active () != 0.0f)
 	{
 		self.set (&qfields::MGH_killspree, 0.0f);
 	}
-	// VR_FlatDual_Die(); // QVR: a flat-screen dual reload under way dropped (its guns where they are: a hand or a holster)
+	// QVR: a flat-screen dual reload under way dropped (its guns where they are: a hand or a holster)
 	qc::VR_FlatDual_Die ();
-	// VR_ItemUtil_EntDelItem(self, IID_INVISIBILITY);
 	qc::VR_ItemUtil_EntDelItem (G->self, qk::IID_INVISIBILITY);
-	// VR_ItemUtil_EntDelItem(self, IID_INVULNERABILITY);
 	qc::VR_ItemUtil_EntDelItem (G->self, qk::IID_INVULNERABILITY);
-	// VR_ItemUtil_EntDelItem(self, IID_SUIT);
 	qc::VR_ItemUtil_EntDelItem (G->self, qk::IID_SUIT);
-	// VR_ItemUtil_EntDelItem(self, IID_QUAD);
 	qc::VR_ItemUtil_EntDelItem (G->self, qk::IID_QUAD);
-	// self.invisible_finished = 0;    // don't die as eyes
+	// don't die as eyes
 	self.set (&qfields::invisible_finished, 0.0f);
-	// self.invincible_finished = 0;
 	self.set (&qfields::invincible_finished, 0.0f);
-	// self.super_damage_finished = 0;
 	self.set (&qfields::super_damage_finished, 0.0f);
-	// self.radsuit_finished = 0;
 	self.set (&qfields::radsuit_finished, 0.0f);
-	// self.lavasuit_finished = 0;
 	self.set (&qfields::lavasuit_finished, 0.0f);
-	// self.wetsuit_finished = 0;
 	self.set (&qfields::wetsuit_finished, 0.0f);
-	// self.effects = 0;    // 1998-07-23 Glowing corpse of players which had quad/pentagram until respawn fix by Maddes
+	// 1998-07-23 Glowing corpse of players which had quad/pentagram until respawn fix by Maddes
 	self.set (&qfields::effects, 0.0f);
-	// self.modelindex = modelindex_player;    // don't use eyes
+	// don't use eyes
 	self.set (&qfields::modelindex, G->modelindex_player);
-	// self.empathy_finished = 0;
 	self.set (&qfields::empathy_finished, 0.0f);
-	// self.gravity = 1.0;
 	self.set (&qfields::gravity, 1.0f);
-	// self.shield_finished = 0;
 	self.set (&qfields::shield_finished, 0.0f);
-	// self.antigrav_finished = 0;
 	self.set (&qfields::antigrav_finished, 0.0f);
-	// VR_ItemUtil_EntDelItem(self, IID_EMPATHY_SHIELDS);
 	qc::VR_ItemUtil_EntDelItem (G->self, qk::IID_EMPATHY_SHIELDS);
-	// if((deathmatch || coop) && !MGH_Active())
 	if ((G->deathmatch || G->coop) && !qc::MGH_Active ())
 	{
-		// DropBackpack();
 		qc::DropBackpack (self);
-		// TeamDropFlagOfPlayer(self);
 		qc::TeamDropFlagOfPlayer (G->self);
-		// DropRune();
 		qc::DropRune (self);
-		// VR_DeathDrops(self); // every weapon as it was: its flags (the dagger) and its record (vr_wpnholster.qc)
+		// every weapon as it was: its flags (the dagger) and its record (vr_wpnholster.qc)
 		qc::VR_DeathDrops (G->self);
 	}
-	// if(self.ctf_killed == 2)
 	if (self->ctf_killed == 2.0f)
 	{
-		// self.ctf_killed = 0;
 		self.set (&qfields::ctf_killed, 0.0f);
-		// else
-		// self.ctf_killed = 1;
 	}
 	else
 	{
 		self.set (&qfields::ctf_killed, 1.0f);
-		// self.weaponmodel = "";
 	}
 	self.set (&qfields::weaponmodel, qstr::empty);
-	// self.weaponmodel2 = "";
 	self.set (&qfields::weaponmodel2, qstr::empty);
-	// self.view_ofs = '0 0 -8';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, -8.0f));
-	// self.deadflag = DEAD_DYING;
 	self.set (&qfields::deadflag, qk::DEAD_DYING);
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.flags = self.flags - (self.flags & FL_ONGROUND);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	// self.movetype = MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
-	// self.think = SUB_Null;
 	self.set (&qfields::think, game::Fn (fnum::SUB_Null));
-	// self.think2 = SUB_Null;
 	self.set (&qfields::think2, game::Fn (fnum::SUB_Null));
-	// if(VR_DeathDoll_Make(self))
 	if (qc::VR_DeathDoll_Make (G->self) != 0.0f)
 	{
-		// self.velocity = '0 0 0';
 		self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-		// else if(self.velocity_z < 10)
 	}
 	else if (self->velocity.z < 10.0f)
 	{
-		// self.velocity_z = self.velocity_z + random()*300;
 		QSETF (G->self, fld::velocity_z, 189434, self->velocity.z + (qbi::random () * 300.0f));
 	}
 	qc::VR_ARENA_Fell (self); // (a co-op arena: down until the wave is cleared -- vr_arena_coop.cpp)
-	// if(self.health < -40)
 	if (self->health < -40.0f)
 	{
-		// GibPlayer();
 		qc::GibPlayer (self);
-		// return;
 		return;
 	}
-	// DeathSound();
 	qc::DeathSound (self);
-	// self.angles_x = 0;
 	QSETF (G->self, fld::angles_x, 189442, 0.0f);
-	// self.angles_z = 0;
 	QSETF (G->self, fld::angles_z, 189444, 0.0f);
-	// if(self.weapon == WID_AXE)
 	if (self->weapon == WID_AXE)
 	{
-		// player_die_ax1();
 		game::playFrame (game::Fn (fnum::player_die_ax1));
-		// return;
 		return;
 	}
-	// i = cvar_hget(cvarh_temp1);
 	float i = qbi::cvar_hget (G->cvarh_temp1);
-	// if(!i)
 	if (!QI (i))
 	{
-		// i = 1 + floor(random()*6);
 		i = 1.0f + qbi::floor (qbi::random () * 6.0f);
 	}
-	// if(i == 1)
 	if (i == 1.0f)
 	{
-		// player_diea1();
 		game::playFrame (game::Fn (fnum::player_diea1));
-		// };
 		return;
 	}
-	// else if(i == 2)
 	if (i == 2.0f)
 	{
-		// player_dieb1();
 		game::playFrame (game::Fn (fnum::player_dieb1));
-		// };
 		return;
 	}
-	// else if(i == 3)
 	if (i == 3.0f)
 	{
-		// player_diec1();
 		game::playFrame (game::Fn (fnum::player_diec1));
-		// };
 		return;
 	}
-	// else if(i == 4)
 	if (i == 4.0f)
 	{
-		// player_died1();
 		game::playFrame (game::Fn (fnum::player_died1));
-		// };
 		return;
 	}
-	// player_diee1();
 	game::playFrame (game::Fn (fnum::player_diee1));
-	// };
 }
 
 // player.qc:1042
@@ -2236,23 +1804,17 @@ void set_suicide_frame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::set_suicide_frame);
-	// if(self.model != "progs/player.mdl")
 	if (QI (QCPP_SNE (self->model, qstr::progs_player_mdl)))
 	{
-		// return;    // allready gibbed
+		// allready gibbed
 		return;
 	}
 	// self.frame = $deatha11;
 	self.set (&qfields::frame, 60.0f);
-	// self.solid = SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
-	// self.deadflag = DEAD_DEAD;
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
-	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
-	// };
 }
 
 // player.qc:1122
@@ -2260,70 +1822,45 @@ void player_touch ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::player_touch);
-	// if(VR_ItemUtil_EntHasItem(self, IID_SHIELD))
 	if (qc::VR_ItemUtil_EntHasItem (G->self, qk::IID_SHIELD) != 0.0f)
 	{
-		// if(other.classname == "player")
 		if (QCPP_SEQ (E (G->other)->classname, qstr::player))
 		{
-			// makevectors(self.angles);
 			bi::makevectors (E (G->self)->angles);
-			// vec = normalize(other.origin - self.origin);
 			glm::vec3 vec = qbi::normalize (E (G->other)->origin - E (G->self)->origin);
-			// dot = vec * v_forward;
 			float dot = qdot (vec, G->v_forward);
-			// if(dot < 0.3)
 			if (dot < 0.300000012f)
 			{
-				// return;
 				return;
 			}
-			// makevectors(self.angles);
 			bi::makevectors (E (G->self)->angles);
-			// other.velocity = v_forward * 500;
 			G->other.set (&qfields::velocity, G->v_forward * 500.0f);
-			// other.velocity_z = 250;
 			QSETF (G->other, fld::velocity_z, 189646, 250.0f);
-			// doDamage = FALSE;
 			float doDamage = 0.0f;
-			// if(TeamArmorDam(other, self, self, 15))
 			if (qc::TeamArmorDam (G->other, G->self, G->self, 15.0f) != 0.0f)
 			{
-				// if(self.shield_death_time < time)
 				if (E (G->self)->shield_death_time < G->time)
 				{
-					// doDamage = TRUE;
 					doDamage = 1.0f;
 				}
-				// if(self.shield_death_time < time)
 			}
 			if (E (G->self)->shield_death_time < G->time)
 			{
-				// sound(self,CHAN_WEAPON,"enforcer/enfstop.wav", 1, ATTN_NORM);
 				qc::sound (G->self, qk::CHAN_WEAPON, qstr::enforcer_enfstop_wav, 1.0f, qk::ATTN_NORM);
-				// WriteByte(MSG_BROADCAST, SVC_TEMPENTITY);
 				qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
-				// WriteByte(MSG_BROADCAST, TE_EXPLOSION2);
 				qc::WriteByte (to::everyoneLossy (), TE_EXPLOSION2);
-				// WriteVec3(MSG_BROADCAST, other.origin);
 				qc::WriteVec3 (to::everyoneLossy (), E (G->other)->origin);
-				// WriteByte(MSG_BROADCAST, 230);
 				qc::WriteByte (to::everyoneLossy (), 230.0f);
-				// WriteByte(MSG_BROADCAST, 5);
 				qc::WriteByte (to::everyoneLossy (), 5.0f);
-				// shield_spawn (self, v_forward);
 				qc::shield_spawn (G->self, G->v_forward);
 			}
-			// if(doDamage)
 			if (doDamage != 0.0f)
 			{
-				// T_Damage(other, self.shield_entity, self.shield_entity, 15);
 				qc::T_Damage (G->other,
 				              Ent (QI (E (G->self)->shield_entity.bits ())),
 				              Ent (QI (E (G->self)->shield_entity.bits ())),
 				              15.0f);
 			}
-			// };
 		}
 	}
 }

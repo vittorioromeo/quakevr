@@ -233,37 +233,27 @@ float cu_hkCheckCharge ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hkCheckCharge);
-	// if (!cu_enemy_vis)
 	if (!QI (G->cu_enemy_vis))
 	{
-		// return cu_FALSE;
 		return 0.0f;
 	}
-	// if (time < self.cu_attack_finished)
 	if (G->time < E (G->self)->cu_attack_finished)
 	{
-		// return cu_FALSE;
 		return 0.0f;
 	}
-	// if ( fabs(self.origin_z - self.enemy.origin_z) > 32)
 	if (qbi::fabs (E (G->self)->origin.z - E (E (G->self)->enemy)->origin.z) > 32.0f)
 	{
-		// return cu_FALSE;  // too much height change
+		// too much height change
 		return 0.0f;
 	}
-	// cu_dist = vlen (self.origin - self.enemy.origin);
 	float cu_dist = qbi::vlen (E (G->self)->origin - E (E (G->self)->enemy)->origin);
-	// if ( cu_dist < 80 || (cu_dist > 320 && random() < 0.5))
 	if ((cu_dist < 80.0f) || ((cu_dist > 320.0f) && (qbi::random () < 0.5f)))
 	{
-		// return cu_FALSE;  // use regular attack
+		// use regular attack
 		return 0.0f;
 	}
-	// cu_ai_attack_finished (2);
 	qc::cu_ai_attack_finished (game::self (), 2.0f);
-	// cu_hknight_char_a1 ();
 	game::playFrame (game::Fn (fnum::cu_hknight_char_a1));
-	// return cu_TRUE;
 	return 1.0f;
 }
 
@@ -272,27 +262,19 @@ float cu_hkCheckContinueCharge ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hkCheckContinueCharge);
-	// if (time > self.cu_attack_finished)
 	if (G->time > E (G->self)->cu_attack_finished)
 	{
-		// cu_ai_attack_finished (3);
 		qc::cu_ai_attack_finished (game::self (), 3.0f);
-		// cu_hknight_run1 ();
 		game::playFrame (game::Fn (fnum::cu_hknight_run1));
-		// return cu_FALSE;  // done charging
+		// done charging
 		return 0.0f;
 	}
-	// if (random() > 0.5)
 	if (qbi::random () > 0.5f)
 	{
-		// sound (self, cu_CHAN_WEAPON, "knight/sword2.wav", 1, cu_ATTN_NORM);
 		qc::sound (G->self, qk::CHAN_WEAPON, qstr::knight_sword2_wav, 1.0f, qk::ATTN_NORM);
-		// return cu_TRUE;
 		return 1.0f;
 	}
-	// sound (self, cu_CHAN_WEAPON, "knight/sword1.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::knight_sword1_wav, 1.0f, qk::ATTN_NORM);
-	// return cu_TRUE;
 	return 1.0f;
 }
 
@@ -300,16 +282,12 @@ float cu_hkCheckContinueCharge ()
 static void cu_hknight_run1_act (Ent)
 {
 	// void() cu_hknight_run1 =[ $run1,  cu_hknight_run2 ] {
-	// if (!cu_hkCheckCharge()) return;
 	if (!QI (qc::cu_hkCheckCharge ()))
 	{
 		return;
 	}
-	// cu_hk_idle_sound();
 	qc::cu_hk_idle_sound (game::self ());
-	// cu_ai_run (20);
 	qc::cu_ai_run (20.0f);
-	// }
 }
 
 // copper/cu_m_hknight.qc:180
@@ -317,27 +295,18 @@ void cu_hknight_die (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_die);
-	// if (self.health < -40)
 	if (self->health < -40.0f)
 	{
-		// cu_Gib ("progs/h_hellkn.mdl", self.health);
 		qc::cu_Gib (self, qstr::progs_h_hellkn_mdl, self->health);
-		// return;
 		return;
 	}
-	// sound (self, cu_CHAN_VOICE, "hknight/death1.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_VOICE, qstr::hknight_death1_wav, 1.0f, qk::ATTN_NORM);
-	// if (random() > 0.5)
 	if (qbi::random () > 0.5f)
 	{
-		// cu_hknight_die1 ();
 		game::playFrame (game::Fn (fnum::cu_hknight_die1), self);
-		// }
 		return;
 	}
-	// cu_hknight_dieb1 ();
 	game::playFrame (game::Fn (fnum::cu_hknight_dieb1));
-	// }
 }
 
 // copper/cu_m_hknight.qc:237
@@ -346,34 +315,25 @@ void cu_hknight_bolt (Ent self, glm::vec3 cu_dir, glm::vec3 cu_org)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_bolt);
 	int cu_spike;
-	// if (cu_skill == 3)
 	if (G->cu_skill == 3.0f)
 	{
-		// cu_spike = cu_launch_projectile(self.origin + cu_org + cu_dir * 20, cu_dir * 600, "knightspike"); // FLYMISSILE
+		// FLYMISSILE
 		cu_spike = qc::cu_launch_projectile (self, (self->origin + cu_org) + (cu_dir * 20.0f), cu_dir * 600.0f, qstr::knightspike)
 		               .ofs ();
-		// cu_SUB_ChangeModel (cu_spike, VR_ModelOr("progs/k_spike2.mdl", "progs/k_spike.mdl"));
 		qc::cu_SUB_ChangeModel (Ent (cu_spike),
 		                        Str (QI (qc::VR_ModelOr (qstr::progs_k_spike2_mdl, qstr::progs_k_spike_mdl).bits ())));
-		// cu_spike.dmg = 16 + 8 * random();
 		Ent (cu_spike).set (&qfields::dmg, 16.0f + (8.0f * qbi::random ()));
-		// else
-		// cu_spike = cu_launch_projectile(self.origin + cu_org + cu_dir * 20, cu_dir * 400, "knightspike"); // FLYMISSILE
+		// FLYMISSILE
 	}
 	else
 	{
 		cu_spike = qc::cu_launch_projectile (self, (self->origin + cu_org) + (cu_dir * 20.0f), cu_dir * 400.0f, qstr::knightspike)
 		               .ofs ();
-		// cu_SUB_ChangeModel (cu_spike, "progs/k_spike.mdl");
 		qc::cu_SUB_ChangeModel (Ent (cu_spike), qstr::progs_k_spike_mdl);
-		// cu_spike.dmg = 8;
 		Ent (cu_spike).set (&qfields::dmg, 8.0f);
-		// cu_spike.touch = cu_spike_touch;
 	}
 	Ent (cu_spike).set (&qfields::touch, game::Fn (fnum::cu_spike_touch));
-	// sound (self, cu_CHAN_WEAPON, "hknight/attack1.wav", 1, cu_ATTN_NORM);
 	qc::sound (self, qk::CHAN_WEAPON, qstr::hknight_attack1_wav, 1.0f, qk::ATTN_NORM);
-	// }
 }
 
 // copper/cu_m_hknight.qc:257
@@ -381,32 +341,19 @@ void cu_hknight_shot (Ent self, float cu_h_offset, float cu_v_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_shot);
-	// cu_vec = cu_enemy_vispos() - self.origin;
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
 	glm::vec3 cu_vec = QV (OFS_RETURN) - self->origin;
-	// cu_vec += cu_enemy_aim_vertical();
 	cu_vec = cu_vec + qc::cu_enemy_aim_vertical (self);
-	// cu_offang = vectoangles(cu_vec);
 	glm::vec3 cu_offang = bi::vectoangles (cu_vec);
-	// cu_offang_y = cu_offang_y + cu_h_offset * 6;
 	cu_offang.y = cu_offang.y + (cu_h_offset * 6.0f);
-	// cu_offang_x = -cu_offang_x;
 	cu_offang.x = 0.0f - cu_offang.x;
-	// cu_badaim = cu_angledif(vectoyaw(cu_vec), cu_offang_y) - 45;
 	float cu_badaim = qc::cu_angledif (bi::vectoyaw (cu_vec), cu_offang.y) - 45.0f;
-	// cu_badaim = cu_max(0, cu_badaim);
 	cu_badaim = qc::cu_max (0.0f, cu_badaim);
-	// cu_badaim = cu_badaim / 135;
 	cu_badaim = cu_badaim / 135.0f;
-	// cu_vec = cu_lerpVector(cu_offang, self.angles + '0 6 0' * cu_h_offset, cu_badaim);
 	cu_vec = qc::cu_lerpVector (cu_offang, self->angles + (glm::vec3 (0.0f, 6.0f, 0.0f) * cu_h_offset), cu_badaim);
-	// makevectors(cu_vec);
 	bi::makevectors (cu_vec);
-	// cu_vec = normalize(v_forward) + '0 0 0.05' * cu_v_offset;
 	cu_vec = qbi::normalize (G->v_forward) + (glm::vec3 (0.0f, 0.0f, 0.0500000007f) * cu_v_offset);
-	// cu_hknight_bolt(cu_vec, '0 0 8');
 	qc::cu_hknight_bolt (self, cu_vec, glm::vec3 (0.0f, 0.0f, 8.0f));
-	// }
 }
 
 // copper/cu_m_hknight.qc:280
@@ -414,16 +361,11 @@ void cu_hknight_shot2 (Ent self, float cu_v_offset)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_shot2);
-	// cu_vec = cu_enemy_vispos() - self.origin;
 	QSETV (OFS_RETURN, qc::cu_enemy_vispos (self));
 	glm::vec3 cu_vec = QV (OFS_RETURN) - self->origin;
-	// cu_vec += cu_enemy_aim_vertical();
 	cu_vec = cu_vec + qc::cu_enemy_aim_vertical (self);
-	// cu_vec = normalize(cu_vec) + '0 0 0.02' * cu_v_offset;
 	cu_vec = qbi::normalize (cu_vec) + (glm::vec3 (0.0f, 0.0f, 0.0199999996f) * cu_v_offset);
-	// cu_hknight_bolt(cu_vec, '0 0 22');
 	qc::cu_hknight_bolt (self, cu_vec, glm::vec3 (0.0f, 0.0f, 22.0f));
-	// }
 }
 
 // copper/cu_m_hknight.qc:300
@@ -443,13 +385,10 @@ static void cu_hknight_magicc5_act (Ent self)
 	// void() cu_hknight_magicc5 =[ $magicc5, cu_hknight_magicc6 ] {cu_nmfast(); cu_ai_face();
 	qc::cu_nmfast (self);
 	qc::cu_ai_face (self);
-	// if (cu_skill == 3)
 	if (G->cu_skill == 3.0f)
 	{
-		// self.think = cu_hknight_magicc6nm;
 		self.set (&qfields::think, game::Fn (fnum::cu_hknight_magicc6nm));
 	}
-	// }
 }
 
 // copper/cu_m_hknight.qc:329
@@ -503,16 +442,12 @@ static void cu_hknight_magicc10nm_act (Ent self)
 static void cu_hknight_char_b1_act (Ent)
 {
 	// void() cu_hknight_char_b1 =[ $char_b1, cu_hknight_char_b2 ] {
-	// if (cu_hkCheckContinueCharge()) return;
 	if (qc::cu_hkCheckContinueCharge () != 0.0f)
 	{
 		return;
 	}
-	// cu_ai_rush(23);
 	qc::cu_ai_rush (23.0f);
-	// cu_ai_melee();
 	qc::cu_ai_melee ();
-	// }
 }
 
 // copper/cu_m_hknight.qc:423
@@ -520,13 +455,10 @@ void cu_hk_idle_sound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hk_idle_sound);
-	// if (random() < 0.2 && time > self.cu_show_hostile)
 	if (qbi::random () < 0.200000003f && G->time > self->cu_show_hostile)
 	{
-		// sound (self, cu_CHAN_VOICE, "hknight/idle.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::hknight_idle_wav, 1.0f, qk::ATTN_NORM);
 	}
-	// }
 }
 
 // copper/cu_m_hknight.qc:429
@@ -534,11 +466,8 @@ void cu_hknight_pain_go (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_pain_go);
-	// cu_hknight_pain1 ();
 	game::playFrame (game::Fn (fnum::cu_hknight_pain1), self);
-	// cu_PainFinished(1);
 	qc::cu_PainFinished (self, 1.0f);
-	// }
 }
 
 // copper/cu_m_hknight.qc:435
@@ -546,29 +475,21 @@ void cu_hknight_pain (Ent self, Ent, float cu_damage)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_pain);
-	// if (self.cu_pain_finished > time)
 	if (self->cu_pain_finished > G->time)
 	{
-		// return;
 		return;
 	}
-	// if (cu_skill < 3 && time - self.cu_pain_finished > 5)
 	if (G->cu_skill < 3.0f && (G->time - self->cu_pain_finished) > 5.0f)
 	{
-		// cu_hknight_pain_go();
 		qc::cu_hknight_pain_go (self);
-		// return;
 		return;
 	}
-	// if ( ( random()*30 > cu_damage ) )
 	if ((qbi::random () * 30.0f) > cu_damage)
 	{
-		// return;  // didn't flinch
+		// didn't flinch
 		return;
 	}
-	// cu_hknight_pain_go();
 	qc::cu_hknight_pain_go (self);
-	// }
 }
 
 // copper/cu_m_hknight.qc:454
@@ -576,35 +497,23 @@ void cu_hknight_melee ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_melee);
-	// cu_hknight_type = cu_hknight_type + 1;
 	G->cu_hknight_type = G->cu_hknight_type + 1.0f;
-	// sound (self, cu_CHAN_WEAPON, "hknight/slash1.wav", 1, cu_ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_WEAPON, qstr::hknight_slash1_wav, 1.0f, qk::ATTN_NORM);
-	// if (cu_hknight_type == 1)
 	if (G->cu_hknight_type == 1.0f)
 	{
-		// cu_hknight_slice1 ();
 		game::playFrame (game::Fn (fnum::cu_hknight_slice1));
-		// }
 		return;
 	}
-	// else if (cu_hknight_type == 2)
 	if (G->cu_hknight_type == 2.0f)
 	{
-		// cu_hknight_smash1 ();
 		game::playFrame (game::Fn (fnum::cu_hknight_smash1));
-		// }
 		return;
 	}
-	// else if (cu_hknight_type == 3)
 	if (G->cu_hknight_type == 3.0f)
 	{
-		// cu_hknight_watk1 ();
 		game::playFrame (game::Fn (fnum::cu_hknight_watk1));
-		// cu_hknight_type = 0;
 		G->cu_hknight_type = 0.0f;
 	}
-	// }
 }
 
 // copper/cu_m_hknight.qc:470
@@ -612,17 +521,12 @@ void cu_hknight_ranged ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_hknight_ranged);
-	// if (cu_skill == 3 && random() < 0.5)
 	if (G->cu_skill == 3.0f && qbi::random () < 0.5f)
 	{
-		// cu_hknight_magicnm1();
 		game::playFrame (game::Fn (fnum::cu_hknight_magicnm1));
-		// }
 		return;
 	}
-	// cu_hknight_magicc1();
 	game::playFrame (game::Fn (fnum::cu_hknight_magicc1));
-	// }
 }
 
 // copper/cu_m_hknight.qc:478
@@ -630,41 +534,25 @@ void cu_monster_hell_knight_spawn ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_hell_knight_spawn);
-	// self.classname = "monster_hell_knight";
 	game::self ().set (&qfields::classname, qstr::monster_hell_knight);
-	// self.solid = cu_SOLID_SLIDEBOX;
 	game::self ().set (&qfields::solid, qk::SOLID_SLIDEBOX);
-	// setmodel (self, "progs/hknight.mdl");
 	bi::setmodel (G->self, qstr::progs_hknight_mdl);
-	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
-	// self.cu_th_stand = cu_hknight_stand1;
 	game::self ().set (&qfields::cu_th_stand, game::Fn (fnum::cu_hknight_stand1));
-	// self.cu_th_walk = cu_hknight_walk1;
 	game::self ().set (&qfields::cu_th_walk, game::Fn (fnum::cu_hknight_walk1));
-	// self.cu_th_run = cu_hknight_run1;
 	game::self ().set (&qfields::cu_th_run, game::Fn (fnum::cu_hknight_run1));
-	// self.cu_th_melee = cu_hknight_melee;
 	game::self ().set (&qfields::cu_th_melee, game::Fn (fnum::cu_hknight_melee));
-	// self.cu_th_missile = cu_hknight_ranged;
 	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_hknight_ranged));
-	// self.cu_th_pain = cu_hknight_pain;
 	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_hknight_pain));
-	// self.cu_th_die = cu_hknight_die;
 	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_hknight_die));
-	// self.cu_th_checkattack = cu_CheckAttack;
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_CheckAttack));
-	// self.cu_type = "brigade"; // no infighting amongst the hell death brigade legion squad
+	// no infighting amongst the hell death brigade legion squad
 	game::self ().set (&qfields::cu_type, qstr::brigade);
-	// if (self.deathtype == cu_string_null)
 	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
 	{
-		// self.deathtype = "was slain by a Death Knight";
 		game::self ().set (&qfields::deathtype, qstr::was_slain_by_a_death_knight);
 	}
-	// cu_walkmonster_start ();
 	qc::cu_walkmonster_start ();
-	// }
 }
 
 // copper/cu_m_hknight.qc:505
@@ -672,7 +560,6 @@ void cu_monster_hell_knight_spawner ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_hell_knight_spawner);
-	// void() cu_monster_hell_knight_spawner = {cu_mon_spawner_use(cu_monster_hell_knight_spawn);}
 	qc::cu_mon_spawner_use (game::Fn (fnum::cu_monster_hell_knight_spawn));
 }
 
@@ -696,66 +583,42 @@ void cu_monster_hell_knight ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_monster_hell_knight);
-	// if (!cu_SUB_ShouldSpawn()) return;
 	if (!QI (qc::cu_SUB_ShouldSpawn (game::self ())))
 	{
 		return;
 	}
-	// if (cu_nomonster()) return;
 	if (qc::cu_nomonster (game::self ()) != 0.0f)
 	{
 		return;
 	}
-	// if (deathmatch)
 	if (G->deathmatch != 0.0f)
 	{
-		// remove(self);
 		bi::remove (G->self);
-		// return;
 		return;
 	}
-	// precache_model2 ("progs/hknight.mdl");
 	bi::precache_model2 (qstr::progs_hknight_mdl);
-	// precache_model2 ("progs/k_spike.mdl");
 	bi::precache_model2 (qstr::progs_k_spike_mdl);
-	// precache_model2 (VR_ModelOr("progs/k_spike2.mdl", "progs/k_spike.mdl"));
 	bi::precache_model2 (Str (QI (qc::VR_ModelOr (qstr::progs_k_spike2_mdl, qstr::progs_k_spike_mdl).bits ())));
-	// precache_model2 ("progs/h_hellkn.mdl");
 	bi::precache_model2 (qstr::progs_h_hellkn_mdl);
-	// precache_sound2 ("hknight/attack1.wav");
 	bi::precache_sound2 (qstr::hknight_attack1_wav);
-	// precache_sound2 ("hknight/death1.wav");
 	bi::precache_sound2 (qstr::hknight_death1_wav);
-	// precache_sound2 ("hknight/pain1.wav");
 	bi::precache_sound2 (qstr::hknight_pain1_wav);
-	// precache_sound2 ("hknight/sight1.wav");
 	bi::precache_sound2 (qstr::hknight_sight1_wav);
-	// precache_sound ("hknight/hit.wav");  // used by C code, so don't sound2
+	// used by C code, so don't sound2
 	bi::precache_sound (qstr::hknight_hit_wav);
-	// precache_sound2 ("hknight/slash1.wav");
 	bi::precache_sound2 (qstr::hknight_slash1_wav);
-	// precache_sound2 ("hknight/idle.wav");
 	bi::precache_sound2 (qstr::hknight_idle_wav);
-	// precache_sound2 ("hknight/grunt.wav");
 	bi::precache_sound2 (qstr::hknight_grunt_wav);
-	// precache_sound ("knight/sword1.wav");
 	bi::precache_sound (qstr::knight_sword1_wav);
-	// precache_sound ("knight/sword2.wav");
 	bi::precache_sound (qstr::knight_sword2_wav);
-	// self.health = 250;
 	game::self ().set (&qfields::health, 250.0f);
-	// setsize (self, '-16 -16 -24', '16 16 40');
 	bi::setsize (G->self, glm::vec3 (-16.0f, -16.0f, -24.0f), glm::vec3 (16.0f, 16.0f, 40.0f));
-	// if ( cu_monster_spawnsetup( cu_monster_hell_knight_spawner ) ) return;
 	if (qc::cu_monster_spawnsetup (game::self (), game::Fn (fnum::cu_monster_hell_knight_spawner)) != 0.0f)
 	{
 		return;
 	}
-	// cu_addmonster(1);
 	qc::cu_addmonster (game::self (), 1.0f);
-	// cu_monster_hell_knight_spawn();
 	qc::cu_monster_hell_knight_spawn ();
-	// }
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

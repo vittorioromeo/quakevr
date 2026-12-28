@@ -201,45 +201,32 @@ static void cu_player_stand1_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_player_stand1 =[ $axstnd1, cu_player_stand1 ]
-	// cu_W_SetIdleWeaponFrame();
 	qc::cu_W_SetIdleWeaponFrame (self);
-	// if (self.velocity_x || self.velocity_y)
 	if (self->velocity.x || self->velocity.y)
 	{
-		// self.cu_walkframe=0;
 		self.set (&qfields::cu_walkframe, 0.0f);
-		// cu_player_run();
 		game::playFrame (game::Fn (fnum::cu_player_run), self);
-		// return;
 		return;
 	}
-	// if (self.weapon == cu_IT_AXE )
 	if (self->weapon == qk::IT_AXE)
 	{
-		// if (self.cu_walkframe >= 12)
 		if (self->cu_walkframe >= 12.0f)
 		{
-			// self.cu_walkframe = 0;
 			self.set (&qfields::cu_walkframe, 0.0f);
 		}
 		// self.frame = $axstnd1 + self.cu_walkframe;
 		self.set (&qfields::frame, 17.0f + self->cu_walkframe);
-		// else
-		// if (self.cu_walkframe >= 5)
 	}
 	else
 	{
 		if (self->cu_walkframe >= 5.0f)
 		{
-			// self.cu_walkframe = 0;
 			self.set (&qfields::cu_walkframe, 0.0f);
 		}
 		// self.frame = $stand1 + self.cu_walkframe;
 		self.set (&qfields::frame, 12.0f + self->cu_walkframe);
-		// self.cu_walkframe = self.cu_walkframe + 1;
 	}
 	self.set (&qfields::cu_walkframe, self->cu_walkframe + 1.0f);
-	// }
 }
 
 // copper/cu_player.qc:83
@@ -247,45 +234,31 @@ static void cu_player_run_act (Ent self)
 {
 	QCPP_VM ();
 	// void() cu_player_run =[ $rockrun1, cu_player_run ]
-	// cu_W_SetIdleWeaponFrame();
 	qc::cu_W_SetIdleWeaponFrame (self);
-	// if (!self.velocity_x && !self.velocity_y)
 	if (!self->velocity.x && !self->velocity.y)
 	{
-		// self.cu_walkframe=0;
 		self.set (&qfields::cu_walkframe, 0.0f);
-		// cu_player_stand1();
 		game::playFrame (game::Fn (fnum::cu_player_stand1), self);
-		// return;
 		return;
 	}
-	// if (self.weapon == cu_IT_AXE )
 	if (self->weapon == qk::IT_AXE)
 	{
-		// if (self.cu_walkframe >= 6)
 		if (self->cu_walkframe >= 6.0f)
 		{
-			// self.cu_walkframe = 0;
 			self.set (&qfields::cu_walkframe, 0.0f);
 		}
 		// self.frame = $axrun1 + self.cu_walkframe;
 		self.set (&qfields::frame, self->cu_walkframe);
-		// else
-		// if (self.cu_walkframe >= 6)
 	}
 	else
 	{
 		if (self->cu_walkframe >= 6.0f)
 		{
-			// self.cu_walkframe = 0;
 			self.set (&qfields::cu_walkframe, 0.0f);
 		}
-		// self.frame = self.frame + self.cu_walkframe;
 		self.set (&qfields::frame, self->frame + self->cu_walkframe);
-		// self.cu_walkframe = self.cu_walkframe + 1;
 	}
 	self.set (&qfields::cu_walkframe, self->cu_walkframe + 1.0f);
-	// }
 }
 
 // copper/cu_player.qc:108
@@ -294,7 +267,6 @@ static void cu_player_shot1_act (Ent self)
 	QCPP_VM ();
 	// void() cu_player_shot1 = [$shotatt1, cu_player_shot2 ] {self.weaponframe=1;
 	self.set (&qfields::weaponframe, 1.0f);
-	// self.effects = self.effects | cu_EF_MUZZLEFLASH;}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 }
 
@@ -303,7 +275,6 @@ void cu_player_axecyc (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_player_axecyc);
-	// self.frame += 1;
 	self.set (&qfields::frame, self->frame + 1.0f);
 	// if (cu_mod(cu_max(0,self.frame - $axatt1), 6) == 0) // conveniently all the same length
 	if (qc::cu_mod (qc::cu_max (0.0f, self->frame - 119.0f), 6.0f) == 0.0f)
@@ -311,7 +282,6 @@ void cu_player_axecyc (Ent self)
 		// self.frame = $axrun1;
 		self.set (&qfields::frame, 0.0f);
 	}
-	// }
 }
 
 // copper/cu_player.qc:182
@@ -319,35 +289,28 @@ void cu_player_axe (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_player_axe);
-	// cu_r = random();
 	float cu_r = qbi::random ();
-	// if (cu_r < 0.25)
 	if (cu_r < 0.25f)
 	{
 		// self.frame = $axatt1;
 		self.set (&qfields::frame, 119.0f);
-		// else if (cu_r<0.5)
 	}
 	else if (cu_r < 0.5f)
 	{
 		// self.frame = $axattb1;
 		self.set (&qfields::frame, 125.0f);
-		// else if (cu_r<0.75)
 	}
 	else if (cu_r < 0.75f)
 	{
 		// self.frame = $axattc1;
 		self.set (&qfields::frame, 131.0f);
-		// else
 		// self.frame = $axattd1;
 	}
 	else
 	{
 		self.set (&qfields::frame, 137.0f);
-		// self.cu_think1 = cu_player_axecyc;
 	}
 	self.set (&qfields::cu_think1, game::Fn (fnum::cu_player_axecyc));
-	// }
 }
 
 // copper/cu_player.qc:204
@@ -355,33 +318,25 @@ void cu_player_nail (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_player_nail);
-	// if (!self.button0)
 	if (!QI (self->button0))
 	{
-		// cu_player_run();
 		game::playFrame (game::Fn (fnum::cu_player_run), self);
-		// return;
 		return;
 	}
-	// self.effects |= cu_EF_MUZZLEFLASH;
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	// if (self.frame != $nailatt1) self.frame = $nailatt1;
 	if (self->frame != 103.0f)
 	{
 		self.set (&qfields::frame, 103.0f);
-		// else self.frame += 1;
 	}
 	else
 	{
 		self.set (&qfields::frame, self->frame + 1.0f);
-		// self.think = cu_player_nail;
 	}
 	self.set (&qfields::think, game::Fn (fnum::cu_player_nail));
-	// self.nextthink = time + 0.125; // TODO: oh fuck it, it works, you're never touching this again
+	// TODO: oh fuck it, it works, you're never touching this again
 	self.set (&qfields::nextthink, G->time + 0.125f);
-	// self.weaponframe = self.cu_cnt + 1;
 	self.set (&qfields::weaponframe, self->cu_cnt + 1.0f);
-	// }
 }
 
 // copper/cu_player.qc:223
@@ -392,26 +347,17 @@ static void cu_player_light1_act (Ent)
 	// if (!self.button0 || (self.cu_customflags & (cu_CFL_PLUNGE|cu_CFL_LIMBO)))
 	if (!E (G->self)->button0 || (float)((int)E (G->self)->cu_customflags & (int)2112.0f))
 	{
-		// cu_player_run();
 		game::playFrame (game::Fn (fnum::cu_player_run));
-		// return;
 		return;
 	}
-	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
-	// self.weaponframe = self.weaponframe + 1;
 	game::self ().set (&qfields::weaponframe, E (G->self)->weaponframe + 1.0f);
-	// if (self.weaponframe == 5)
 	if (E (G->self)->weaponframe == 5.0f)
 	{
-		// self.weaponframe = 1;
 		game::self ().set (&qfields::weaponframe, 1.0f);
 	}
-	// cu_W_FireLightning();
 	qc::cu_W_FireLightning ();
-	// self.cu_attack_finished = time + 0.2;
 	game::self ().set (&qfields::cu_attack_finished, G->time + 0.200000003f);
-	// }
 }
 
 // copper/cu_player.qc:239
@@ -422,26 +368,17 @@ static void cu_player_light2_act (Ent)
 	// if (!self.button0 || (self.cu_customflags & (cu_CFL_PLUNGE|cu_CFL_LIMBO)))
 	if (!E (G->self)->button0 || (float)((int)E (G->self)->cu_customflags & (int)2112.0f))
 	{
-		// cu_player_run();
 		game::playFrame (game::Fn (fnum::cu_player_run));
-		// return;
 		return;
 	}
-	// self.effects = self.effects | cu_EF_MUZZLEFLASH;
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
-	// self.weaponframe = self.weaponframe + 1;
 	game::self ().set (&qfields::weaponframe, E (G->self)->weaponframe + 1.0f);
-	// if (self.weaponframe == 5)
 	if (E (G->self)->weaponframe == 5.0f)
 	{
-		// self.weaponframe = 1;
 		game::self ().set (&qfields::weaponframe, 1.0f);
 	}
-	// cu_W_FireLightning();
 	qc::cu_W_FireLightning ();
-	// self.cu_attack_finished = time + 0.2;
 	game::self ().set (&qfields::cu_attack_finished, G->time + 0.200000003f);
-	// }
 }
 
 // copper/cu_player.qc:259
@@ -450,7 +387,6 @@ static void cu_player_rocket1_act (Ent self)
 	QCPP_VM ();
 	// void() cu_player_rocket1   =[$rockatt1, cu_player_rocket2  ] {self.weaponframe=1;
 	self.set (&qfields::weaponframe, 1.0f);
-	// self.effects = self.effects | cu_EF_MUZZLEFLASH;}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 }
 
@@ -459,117 +395,74 @@ void cu_PainSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_PainSound);
-	// if (self.health < 0)
 	if (self->health < 0.0f)
 	{
-		// return;
 		return;
 	}
-	// if (cu_damage_attacker.classname == "teledeath")
 	if (QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::teledeath))
 	{
-		// sound (self, cu_CHAN_VOICE, "player/teledth1.wav", 1, cu_ATTN_NONE);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_teledth1_wav, 1.0f, qk::ATTN_NONE);
-		// return;
 		return;
 	}
-	// if (self.watertype == cu_CONTENT_WATER && self.waterlevel >= 3 && !cu_has_biosuit(self))
 	if ((self->watertype == qk::CONTENT_WATER) && (self->waterlevel >= 3.0f) && !qc::cu_has_biosuit (self))
 	{
-		// cu_DeathBubbles(1);
 		qc::cu_DeathBubbles (self, 1.0f);
-		// if (random() > 0.5)
 		if (qbi::random () > 0.5f)
 		{
-			// sound (self, cu_CHAN_VOICE, "player/drown1.wav", 1, cu_ATTN_NORM);
 			qc::sound (self, qk::CHAN_VOICE, qstr::player_drown1_wav, 1.0f, qk::ATTN_NORM);
-			// return;
 			return;
 		}
-		// sound (self, cu_CHAN_VOICE, "player/drown2.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_drown2_wav, 1.0f, qk::ATTN_NORM);
-		// return;
 		return;
 	}
-	// if (( (self.watertype == cu_CONTENT_SLIME || self.watertype == cu_CONTENT_LAVA) && cu_damage_attacker == world) ||
-	// cu_damage_attacker.classname == "fireball")
 	if (((self->watertype == qk::CONTENT_SLIME || self->watertype == qk::CONTENT_LAVA) &&
 	     (G->cu_damage_attacker == G->world)) ||
 	    QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::fireball))
 	{
-		// if (random() > 0.5)
 		if (qbi::random () > 0.5f)
 		{
-			// sound (self, cu_CHAN_VOICE, "player/lburn1.wav", 1, cu_ATTN_NORM);
 			qc::sound (self, qk::CHAN_VOICE, qstr::player_lburn1_wav, 1.0f, qk::ATTN_NORM);
-			// return;
 			return;
 		}
-		// sound (self, cu_CHAN_VOICE, "player/lburn2.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_lburn2_wav, 1.0f, qk::ATTN_NORM);
-		// return;
 		return;
 	}
-	// if (self.cu_pain_finished > time)
 	if (self->cu_pain_finished > G->time)
 	{
-		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_AXEHITME );
 		self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, qk::cu_CFL_AXEHITME));
-		// return;
 		return;
 	}
-	// self.cu_pain_finished = time + 0.5;
 	self.set (&qfields::cu_pain_finished, G->time + 0.5f);
-	// if (self.cu_customflags & cu_CFL_AXEHITME)
 	if ((float)((int)self->cu_customflags & (int)qk::cu_CFL_AXEHITME) != 0.0f)
 	{
-		// self.cu_customflags = cu_not(self.cu_customflags, cu_CFL_AXEHITME );
 		self.set (&qfields::cu_customflags, qc::cu_not (self->cu_customflags, qk::cu_CFL_AXEHITME));
-		// sound (self, cu_CHAN_VOICE, "player/axhit1.wav", 1, cu_ATTN_NORM);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_axhit1_wav, 1.0f, qk::ATTN_NORM);
-		// return;
 		return;
 	}
-	// cu_rs = rint((random() * 5) + 1);
 	float cu_rs = qbi::rint ((qbi::random () * 5.0f) + 1.0f);
-	// self.noise = cu_string_null;
 	self.set (&qfields::noise, G->cu_string_null);
-	// if (cu_rs == 1)
 	switch (qcpp_case (cu_rs))
 	{
 		case 1:
-			// self.noise = "player/pain1.wav";
 			self.set (&qfields::noise, qstr::player_pain1_wav);
-			// else if (cu_rs == 2)
 			break;
 		case 2:
-			// self.noise = "player/pain2.wav";
 			self.set (&qfields::noise, qstr::player_pain2_wav);
-			// else if (cu_rs == 3)
 			break;
 		case 3:
-			// self.noise = "player/pain3.wav";
 			self.set (&qfields::noise, qstr::player_pain3_wav);
-			// else if (cu_rs == 4)
 			break;
 		case 4:
-			// self.noise = "player/pain4.wav";
 			self.set (&qfields::noise, qstr::player_pain4_wav);
-			// else if (cu_rs == 5)
 			break;
 		case 5:
-			// self.noise = "player/pain5.wav";
 			self.set (&qfields::noise, qstr::player_pain5_wav);
-			// else
-			// self.noise = "player/pain6.wav";
 			break;
 		default:
 			self.set (&qfields::noise, qstr::player_pain6_wav);
-			// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NORM);
 			break;
 	}
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NORM);
-	// return;
 }
 
 // copper/cu_player.qc:354
@@ -577,29 +470,21 @@ void cu_player_pain (Ent self, Ent, float)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_player_pain);
-	// if (self.weaponframe)
 	if (self->weaponframe != 0.0f)
 	{
-		// return;
 		return;
 	}
-	// if (cu_has_invis(self))
 	if (qc::cu_has_invis (self) != 0.0f)
 	{
-		// return;  // eyes don't have pain frames
+		// eyes don't have pain frames
 		return;
 	}
-	// if (self.weapon == cu_IT_AXE )
 	if (self->weapon == qk::IT_AXE)
 	{
-		// cu_player_axpain1 ();
 		game::playFrame (game::Fn (fnum::cu_player_axpain1), self);
-		// }
 		return;
 	}
-	// cu_player_pain1 ();
 	game::playFrame (game::Fn (fnum::cu_player_pain1), self);
-	// }
 }
 
 // copper/cu_player.qc:368
@@ -608,29 +493,20 @@ void cu_DeathBubblesSpawn (Ent self)
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_DeathBubblesSpawn);
 	[[maybe_unused]] int cu_bubble;
-	// if (self.owner.waterlevel < 3)
 	if (E (self->owner)->waterlevel < 3.0f)
 	{
-		// remove(self); // remove bubble spawner
+		// remove bubble spawner
 		bi::remove (self);
-		// return;
 		return;
 	}
-	// cu_bubble = cu_bubble_spawn(self.owner.origin + '0 0 24');
 	cu_bubble = qc::cu_bubble_spawn (E (self->owner)->origin + glm::vec3 (0.0f, 0.0f, 24.0f)).ofs ();
-	// self.nextthink = time + 0.1;
 	self.set (&qfields::nextthink, G->time + 0.100000001f);
-	// self.think = cu_DeathBubblesSpawn;
 	self.set (&qfields::think, game::Fn (fnum::cu_DeathBubblesSpawn));
-	// self.cu_air_finished += 1;
 	self.set (&qfields::cu_air_finished, self->cu_air_finished + 1.0f);
-	// if (self.cu_air_finished >= self.cu_bubble_count)
 	if (self->cu_air_finished >= self->cu_bubble_count)
 	{
-		// remove(self);
 		bi::remove (self);
 	}
-	// }
 }
 
 // copper/cu_player.qc:385
@@ -638,25 +514,15 @@ void cu_DeathBubbles (Ent self, float cu_num_bubbles)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_DeathBubbles);
-	// cu_bubble_spawner = spawn();
 	int cu_bubble_spawner = bi::spawn ().ofs ();
-	// setorigin (cu_bubble_spawner, self.origin);
 	bi::setorigin (Ent (cu_bubble_spawner), self->origin);
-	// cu_bubble_spawner.movetype = cu_MOVETYPE_NONE;
 	Ent (cu_bubble_spawner).set (&qfields::movetype, qk::MOVETYPE_NONE);
-	// cu_bubble_spawner.solid = cu_SOLID_NOT;
 	Ent (cu_bubble_spawner).set (&qfields::solid, qk::SOLID_NOT);
-	// cu_bubble_spawner.nextthink = time + 0.1;
 	Ent (cu_bubble_spawner).set (&qfields::nextthink, G->time + 0.100000001f);
-	// cu_bubble_spawner.think = cu_DeathBubblesSpawn;
 	Ent (cu_bubble_spawner).set (&qfields::think, game::Fn (fnum::cu_DeathBubblesSpawn));
-	// cu_bubble_spawner.cu_air_finished = 0;
 	Ent (cu_bubble_spawner).set (&qfields::cu_air_finished, 0.0f);
-	// cu_bubble_spawner.owner = self;
 	Ent (cu_bubble_spawner).set (&qfields::owner, self);
-	// cu_bubble_spawner.cu_bubble_count = cu_num_bubbles;
 	Ent (cu_bubble_spawner).set (&qfields::cu_bubble_count, cu_num_bubbles);
-	// return;
 }
 
 // copper/cu_player.qc:402
@@ -664,55 +530,37 @@ void cu_DeathSound (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_DeathSound);
-	// if (self.waterlevel >= 3 && !cu_has_biosuit(self))
 	if (self->waterlevel >= 3.0f && !qc::cu_has_biosuit (self))
 	{
-		// if (self.watertype == cu_CONTENT_WATER || self.watertype == cu_CONTENT_SLIME)
 		if (self->watertype == qk::CONTENT_WATER || self->watertype == qk::CONTENT_SLIME)
 		{
-			// cu_DeathBubbles(20);
 			qc::cu_DeathBubbles (self, 20.0f);
-			// sound (self, cu_CHAN_VOICE, "player/h2odeath.wav", 1, cu_ATTN_NONE);
 			qc::sound (self, qk::CHAN_VOICE, qstr::player_h2odeath_wav, 1.0f, qk::ATTN_NONE);
-			// return;
 			return;
 		}
-		// cu_rs = rint ((random() * 4) + 1);
 	}
 	float cu_rs = qbi::rint ((qbi::random () * 4.0f) + 1.0f);
-	// if (cu_rs == 1)
 	if (cu_rs == 1.0f)
 	{
-		// self.noise = "player/death1.wav";
 		self.set (&qfields::noise, qstr::player_death1_wav);
 	}
-	// if (cu_rs == 2)
 	if (cu_rs == 2.0f)
 	{
-		// self.noise = "player/death2.wav";
 		self.set (&qfields::noise, qstr::player_death2_wav);
 	}
-	// if (cu_rs == 3)
 	if (cu_rs == 3.0f)
 	{
-		// self.noise = "player/death3.wav";
 		self.set (&qfields::noise, qstr::player_death3_wav);
 	}
-	// if (cu_rs == 4)
 	if (cu_rs == 4.0f)
 	{
-		// self.noise = "player/death4.wav";
 		self.set (&qfields::noise, qstr::player_death4_wav);
 	}
-	// if (cu_rs == 5)
 	if (cu_rs == 5.0f)
 	{
-		// self.noise = "player/death5.wav";
 		self.set (&qfields::noise, qstr::player_death5_wav);
 	}
-	// sound (self, cu_CHAN_VOICE, self.noise, 1, cu_ATTN_NONE);
 	qc::sound (self, qk::CHAN_VOICE, self->noise, 1.0f, qk::ATTN_NONE);
-	// return;
 }
 
 // copper/cu_player.qc:434
@@ -720,11 +568,8 @@ void cu_PlayerDead (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_PlayerDead);
-	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
-	// self.deadflag = cu_DEAD_DEAD;
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
-	// }
 }
 
 // copper/cu_player.qc:441
@@ -732,50 +577,34 @@ void cu_GibPlayer (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_GibPlayer);
-	// cu_PlayerDead();
 	qc::cu_PlayerDead (self);
-	// if (cu_damage_attacker.classname == "trigger_void" || cu_damage_attacker.classname == "func_void" )
 	if (QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::trigger_void) ||
 	    QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::func_void))
 	{
-		// sound (self, cu_CHAN_VOICE, cu_damage_attacker.noise2, 1, cu_ATTN_NONE);
 		qc::sound (self, qk::CHAN_VOICE, game::Str (QI (E (G->cu_damage_attacker)->noise2.bits ())), 1.0f, qk::ATTN_NONE);
-		// cu_TintScreenColor(self, 255, '32 0 0');
 		qc::cu_TintScreenColor (self, 255.0f, glm::vec3 (32.0f, 0.0f, 0.0f));
-		// return;
 		return;
 	}
-	// if (cu_damage_attacker.classname == "teledeath")
 	if (QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::teledeath))
 	{
-		// sound (self, cu_CHAN_VOICE, "player/teledth1.wav", 1, cu_ATTN_NONE);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_teledth1_wav, 1.0f, qk::ATTN_NONE);
-		// else if (cu_damage_attacker.classname == "teledeath2")
 	}
 	else if (QCPP_SEQ (E (G->cu_damage_attacker)->classname, qstr::teledeath2))
 	{
-		// sound (self, cu_CHAN_VOICE, "player/teledth1.wav", 1, cu_ATTN_NONE);
 		qc::sound (self, qk::CHAN_VOICE, qstr::player_teledth1_wav, 1.0f, qk::ATTN_NONE);
-		// else
-		// if (random() < 0.5)
 	}
 	else
 	{
 		if (qbi::random () < 0.5f)
 		{
-			// sound (self, cu_CHAN_VOICE, "player/gib.wav", 1, cu_ATTN_NONE);
 			qc::sound (self, qk::CHAN_VOICE, qstr::player_gib_wav, 1.0f, qk::ATTN_NONE);
-			// else
-			// sound (self, cu_CHAN_VOICE, "player/udeath.wav", 1, cu_ATTN_NONE);
 		}
 		else
 		{
 			qc::sound (self, qk::CHAN_VOICE, qstr::player_udeath_wav, 1.0f, qk::ATTN_NONE);
-			// cu_GibSpray ("progs/h_player.mdl", self.health);
 		}
 	}
 	qc::cu_GibSpray (self, qstr::progs_h_player_mdl, self->health);
-	// }
 }
 
 // copper/cu_player.qc:472
@@ -783,115 +612,74 @@ void cu_PlayerDie (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_PlayerDie);
-	// self.items = self.items - (self.items & cu_IT_INVISIBILITY);
 	self.set (&qfields::items, self->items - (float)((int)self->items & (int)qk::IT_INVISIBILITY));
-	// self.cu_invisible_finished = 0; // don't die as eyes
+	// don't die as eyes
 	self.set (&qfields::cu_invisible_finished, 0.0f);
-	// self.cu_invincible_finished = 0;
 	self.set (&qfields::cu_invincible_finished, 0.0f);
-	// self.cu_super_damage_finished = 0;
 	self.set (&qfields::cu_super_damage_finished, 0.0f);
-	// self.cu_radsuit_finished = 0;
 	self.set (&qfields::cu_radsuit_finished, 0.0f);
-	// self.modelindex = cu_modelindex_player; // don't use eyes
+	// don't use eyes
 	self.set (&qfields::modelindex, G->cu_modelindex_player);
 	// self.items = cu_not(self.items, cu_IT_INVISIBILITY | cu_IT_INVULNERABILITY | cu_IT_SUIT | cu_IT_QUAD);
 	self.set (&qfields::items, qc::cu_not (self->items, 7864320.0f));
-	// self.effects = 0;
 	self.set (&qfields::effects, 0.0f);
-	// cu_clientsAlive -= 1;
 	G->cu_clientsAlive = G->cu_clientsAlive - 1.0f;
-	// cu_set_respawn_delay(); // coop 1 respawn lockout
+	// coop 1 respawn lockout
 	qc::cu_set_respawn_delay (self);
-	// if ((deathmatch || coop) && mapname != "start")
 	if ((G->deathmatch || G->coop) && QCPP_SNE (G->mapname, qstr::start))
 	{
-		// cu_DropBackpack();
 		qc::cu_DropBackpack (self);
 	}
-	// if (coop) // save the keys
+	// save the keys
 	if (G->coop != 0.0f)
 	{
-		// cu_TransferKeys();
 		qc::cu_TransferKeys (self);
 	}
-	// self.weaponmodel = cu_string_null;
 	self.set (&qfields::weaponmodel, G->cu_string_null);
-	// self.view_ofs = '0 0 0';
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
-	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.flags = self.flags - (self.flags & cu_FL_ONGROUND);
 	self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	// self.movetype = cu_MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
-	// if (self.velocity_z < 10)
 	if (self->velocity.z < 10.0f)
 	{
-		// self.velocity_z = self.velocity_z + random()*300;
 		QSETF (self, fld::velocity_z, 798681, self->velocity.z + (qbi::random () * 300.0f));
 	}
-	// cu_player_spawn_void_monitor();
 	qc::cu_player_spawn_void_monitor (self);
-	// if (self.health < -40)
 	if (self->health < -40.0f)
 	{
-		// cu_GibPlayer ();
 		qc::cu_GibPlayer (self);
-		// return;
 		return;
 	}
-	// cu_DeathSound();
 	qc::cu_DeathSound (self);
-	// self.angles_x = 0;
 	QSETF (self, fld::angles_x, 798690, 0.0f);
-	// self.angles_z = 0;
 	QSETF (self, fld::angles_z, 798692, 0.0f);
-	// if (self.weapon == cu_IT_AXE )
 	if (self->weapon == qk::IT_AXE)
 	{
-		// cu_player_die_ax1 ();
 		game::playFrame (game::Fn (fnum::cu_player_die_ax1));
-		// return;
 		return;
 	}
-	// cu_i = 1 + floor(random()*6);
 	float cu_i = 1.0f + qbi::floor (qbi::random () * 6.0f);
-	// if (cu_i == 1)
 	if (cu_i == 1.0f)
 	{
-		// cu_player_diea1();
 		game::playFrame (game::Fn (fnum::cu_player_diea1));
-		// }
 		return;
 	}
-	// else if (cu_i == 2)
 	if (cu_i == 2.0f)
 	{
-		// cu_player_dieb1();
 		game::playFrame (game::Fn (fnum::cu_player_dieb1));
-		// }
 		return;
 	}
-	// else if (cu_i == 3)
 	if (cu_i == 3.0f)
 	{
-		// cu_player_diec1();
 		game::playFrame (game::Fn (fnum::cu_player_diec1));
-		// }
 		return;
 	}
-	// else if (cu_i == 4)
 	if (cu_i == 4.0f)
 	{
-		// cu_player_died1();
 		game::playFrame (game::Fn (fnum::cu_player_died1));
-		// }
 		return;
 	}
-	// cu_player_diee1();
 	game::playFrame (game::Fn (fnum::cu_player_diee1));
-	// }
 }
 
 // copper/cu_player.qc:539
@@ -899,23 +687,17 @@ void cu_set_suicide_frame (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::cu_set_suicide_frame);
-	// if (self.model != "progs/player.mdl")
 	if (QI (QCPP_SNE (self->model, qstr::progs_player_mdl)))
 	{
-		// return; // already gibbed
+		// already gibbed
 		return;
 	}
 	// self.frame = $deatha11;
 	self.set (&qfields::frame, 60.0f);
-	// self.solid = cu_SOLID_NOT;
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	// self.movetype = cu_MOVETYPE_TOSS;
 	self.set (&qfields::movetype, qk::MOVETYPE_TOSS);
-	// self.deadflag = cu_DEAD_DEAD;
 	self.set (&qfields::deadflag, qk::DEAD_DEAD);
-	// self.nextthink = -1;
 	self.set (&qfields::nextthink, -1.0f);
-	// }
 }
 
 // the frames: each shows its model frame for 0.1 s, sets the next one and does its action (game_ent.h's Frame)

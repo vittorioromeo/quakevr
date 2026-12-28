@@ -130,23 +130,21 @@ void VR_Chainsaw_Precache ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Chainsaw_Precache);
-	// precache_model("progs/v_chainsaw.mdl");
 	bi::precache_model (qstr::progs_v_chainsaw_mdl);
-	// precache_sound("vr/saw_pull_weak.wav"); // the cord pulled, the engine turned over and not firing
+	// the cord pulled, the engine turned over and not firing
 	bi::precache_sound (qstr::vr_saw_pull_weak_wav);
-	// precache_sound("vr/saw_pull.wav");      // a strong pull: its zip, the engine firing a moment and dying
+	// a strong pull: its zip, the engine firing a moment and dying
 	bi::precache_sound (qstr::vr_saw_pull_wav);
-	// precache_sound("vr/saw_start.wav");     // the cord pulled and the engine catching, then idling (its loop)
+	// the cord pulled and the engine catching, then idling (its loop)
 	bi::precache_sound (qstr::vr_saw_start_wav);
-	// precache_sound("vr/saw_idle.wav");      // idling (a loop)
+	// idling (a loop)
 	bi::precache_sound (qstr::vr_saw_idle_wav);
-	// precache_sound("vr/saw_run.wav");       // the chain running (a loop)
+	// the chain running (a loop)
 	bi::precache_sound (qstr::vr_saw_run_wav);
-	// precache_sound("vr/saw_cut.wav");       // and cutting (a loop)
+	// and cutting (a loop)
 	bi::precache_sound (qstr::vr_saw_cut_wav);
-	// precache_sound("vr/saw_stall.wav"); // out of fuel
+	// out of fuel
 	bi::precache_sound (qstr::vr_saw_stall_wav);
-	// precache_sound("misc/null.wav");
 	bi::precache_sound (qstr::misc_null_wav);
 	bi::precache_model (Str::engine ("progs/v_drill.mdl"));
 	// The recorded set's (drillsound): the game's one-shots and loops; the client precaches its own layers.
@@ -162,7 +160,6 @@ void VR_Chainsaw_Precache ()
 	{
 		bi::precache_sound (Str::engine (s));
 	}
-	// };
 }
 
 // vr_chainsaw.qc:91
@@ -186,17 +183,12 @@ void VR_Saw_SetLoop (Ent self, float xHand, float xLoop)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Saw_SetLoop);
-	// if(xHand == cVR_OffHand)
 	if (xHand == qk::cVR_OffHand)
 	{
-		// self.vr_saw_loop2 = xLoop;
 		self.set (&qfields::vr_saw_loop2, xLoop);
-		// };
 		return;
 	}
-	// self.vr_saw_loop = xLoop;
 	self.set (&qfields::vr_saw_loop, xLoop);
-	// };
 }
 
 // vr_chainsaw.qc:108
@@ -204,36 +196,23 @@ void VR_Saw_SoundsLive ()
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Saw_SoundsLive);
-	// if(!vr_saw_sounds_live)
 	if (!QI (G->vr_saw_sounds_live))
 	{
-		// vr_saw_sounds_live = TRUE;
 		G->vr_saw_sounds_live = 1.0f;
-		// vr_saw_replay_at = time + 0.5;
 		G->vr_saw_replay_at = G->time + 0.5f;
-		// return;
 		return;
 	}
-	// if(!vr_saw_replay_at || time < vr_saw_replay_at)
 	if ((!G->vr_saw_replay_at) || (G->time < G->vr_saw_replay_at))
 	{
-		// return;
 		return;
 	}
-	// vr_saw_replay_at = 0;
 	G->vr_saw_replay_at = 0.0f;
-	// VR_Saw_Debug("chainsaw: loops played again (a new map or a loaded game)\n");
 	qc::VR_Saw_Debug (qstr::chainsaw_loops_played_again_a_new);
-	// entity e = VR_Player();
 	int e = bi::find (G->world, fld::classname, qstr::player).ofs ();
-	// while(e)
 	while (frame.turn () && e)
 	{
-		// e.vr_saw_loop = VR_SAW_LOOP_NONE;
 		Ent (e).set (&qfields::vr_saw_loop, qk::VR_SAW_LOOP_NONE);
-		// e.vr_saw_loop2 = VR_SAW_LOOP_NONE;
 		Ent (e).set (&qfields::vr_saw_loop2, qk::VR_SAW_LOOP_NONE);
-		// e = VR_NextPlayer(e);
 		e = bi::find (Ent (e), fld::classname, qstr::player).ofs ();
 	}
 	// The armed humanoids' and the ones let go running: a loaded game has no sounds, and a map's own ogres start theirs as
@@ -249,8 +228,6 @@ void VR_Saw_SoundsLive ()
 			qc::sound (m, 1.0f, qc::VR_Saw_MonsterSound (m->weaponflags, 1.0f), 1.0f, 1.0f);
 		}
 	}
-	// }
-	// };
 }
 
 // vr_chainsaw.qc:132
@@ -258,19 +235,15 @@ void VR_Saw_Silence (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Saw_Silence);
-	// if(VR_Saw_Loop(xHand) != VR_SAW_LOOP_NONE)
 	if (qc::VR_Saw_Loop (self, xHand) != qk::VR_SAW_LOOP_NONE)
 	{
-		// sound(self, VRGetGunChannel(xHand), "misc/null.wav", 1, ATTN_NORM);
 		qc::sound (self,
 		           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
 		           qstr::misc_null_wav,
 		           1.0f,
 		           qk::ATTN_NORM);
-		// VR_Saw_SetLoop(xHand, VR_SAW_LOOP_NONE);
 		qc::VR_Saw_SetLoop (self, xHand, qk::VR_SAW_LOOP_NONE);
 	}
-	// };
 }
 
 // vr_chainsaw.qc:142
@@ -278,13 +251,9 @@ void VR_Chainsaw_Silence (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Chainsaw_Silence);
-	// VR_Saw_SoundsLive();
 	qc::VR_Saw_SoundsLive ();
-	// VR_Saw_Silence(cVR_MainHand);
 	qc::VR_Saw_Silence (self, qk::cVR_MainHand);
-	// VR_Saw_Silence(cVR_OffHand);
 	qc::VR_Saw_Silence (self, qk::cVR_OffHand);
-	// };
 }
 
 // vr_chainsaw.qc:149
@@ -292,13 +261,10 @@ void VR_Saw_Debug (Str xWhat)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Saw_Debug);
-	// if(cvar_hget(cvarh_vr_debug_chainsaw))
 	if (qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) != 0.0f)
 	{
-		// dprint(xWhat);
 		bi::dprint (xWhat);
 	}
-	// };
 }
 
 // vr_chainsaw.qc:156
@@ -322,19 +288,13 @@ void VR_Saw_PropRuns (Ent xProp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Saw_PropRuns);
-	// xProp.weaponflags = xProp.weaponflags | QVR_WPNFLAG_SAW_RUNNING;
 	xProp.set (&qfields::weaponflags, (float)((int)E (xProp)->weaponflags | (int)qk::QVR_WPNFLAG_SAW_RUNNING));
-	// xProp.vr_saw_prop_on = time;
 	xProp.set (&qfields::vr_saw_prop_on, G->time);
-	// xProp.vr_saw_smoke_last = 0; // (its smoke and its kicks from now: VR_Saw_PropEngine)
+	// (its smoke and its kicks from now: VR_Saw_PropEngine)
 	xProp.set (&qfields::vr_saw_smoke_last, 0.0f);
-	// xProp.vr_saw_smoke_due = 0;
 	xProp.set (&qfields::vr_saw_smoke_due, 0.0f);
-	// xProp.vr_saw_kick_next = 0;
 	xProp.set (&qfields::vr_saw_kick_next, 0.0f);
-	// xProp.vr_saw_kicks = 0;
 	xProp.set (&qfields::vr_saw_kicks, 0.0f);
-	// sound(xProp, CHAN_WEAPON, "vr/saw_idle.wav", 1, ATTN_NORM);
 	// (a drill let go running idles with its own motor: drillsound)
 	qc::sound (xProp,
 	           qk::CHAN_WEAPON,
@@ -343,12 +303,9 @@ void VR_Saw_PropRuns (Ent xProp)
 	               : qstr::vr_saw_idle_wav,
 	           1.0f,
 	           qk::ATTN_NORM);
-	// VR_Saw_Debug(sprintf("chainsaw: let go running: runs on %g s, fuel %g\n", cvar_hget(cvarh_vr_chainsaw_drop_run),
 	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_chainsaw_drop_run);
-	// xProp.weaponinst.wi_clip));
 	qc::VR_Saw_Debug (Str (QI (
 	    bi::sprintf (qstr::chainsaw_let_go_running_runs_on, F (OFS_RETURN), E (E (xProp)->weaponinst)->wi_clip).bits ())));
-	// };
 }
 
 // vr_chainsaw.qc:189
@@ -356,13 +313,12 @@ void VR_Saw_PropSettle (Ent xProp, float xStop)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Saw_PropSettle);
-	// max(0, xProp.weaponinst.wi_clip - (time - xProp.vr_saw_prop_on) * cvar_hget(cvarh_vr_chainsaw_idle_fuel_use)));
 	qc::WeaponInst_SetClip (E (xProp)->weaponinst,
 	                        qbi::max_ (0.0f,
 	                                   E (E (xProp)->weaponinst)->wi_clip -
 	                                       ((G->time - E (xProp)->vr_saw_prop_on) *
 	                                        qbi::cvar_hget (G->cvarh_vr_chainsaw_idle_fuel_use))));
-	// xProp.vr_depleted = VR_Weapon_Spent(xProp.weapon, xProp.weaponinst); // (its last fuel burnt lying: spent)
+	// (its last fuel burnt lying: spent)
 	const bool wasSpent = xProp->vr_depleted != 0.0f;
 	xProp.set (&qfields::vr_depleted, qc::VR_Weapon_Spent (E (xProp)->weapon, E (xProp)->weaponinst));
 	if (!wasSpent && xProp->vr_depleted != 0.0f && !xProp->weaponinst.isWorld ())
@@ -371,16 +327,12 @@ void VR_Saw_PropSettle (Ent xProp, float xStop)
 		const bool drill = ((int)xProp->weaponflags & drillFlag) != 0;
 		qc::VR_OneUse_Spent (xProp, G->world, xProp->weaponinst, game::Str::engine (drill ? "drill" : "chainsaw"), 0.0f, false);
 	}
-	// if(xStop)
 	if (xStop != 0.0f)
 	{
-		// xProp.vr_saw_prop_on = 0;
 		xProp.set (&qfields::vr_saw_prop_on, 0.0f);
-		// xProp.weaponflags = xProp.weaponflags - (xProp.weaponflags & QVR_WPNFLAG_SAW_STATE);
 		xProp.set (&qfields::weaponflags,
 		           E (xProp)->weaponflags - (float)((int)E (xProp)->weaponflags & (int)qk::QVR_WPNFLAG_SAW_STATE));
 	}
-	// };
 }
 
 // vr_chainsaw.qc:202
@@ -388,15 +340,11 @@ void VR_Saw_PropStop (Ent xProp)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Saw_PropStop);
-	// if(xProp.vr_saw_prop_on)
 	if (E (xProp)->vr_saw_prop_on != 0.0f)
 	{
-		// VR_Saw_PropSettle(xProp, TRUE);
 		qc::VR_Saw_PropSettle (xProp, 1.0f);
-		// sound(xProp, CHAN_WEAPON, "misc/null.wav", 1, ATTN_NORM);
 		qc::sound (xProp, qk::CHAN_WEAPON, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
 	}
-	// };
 }
 
 // vr_chainsaw.qc:212
@@ -405,10 +353,8 @@ void VR_Saw_PropTaken (Ent xProp)
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Saw_PropTaken);
 	float t1 = F (77502); // (read before written on a path: the VM's slot)
-	// if(xProp.vr_saw_prop_on)
 	if (E (xProp)->vr_saw_prop_on != 0.0f)
 	{
-		// VR_Saw_PropSettle(xProp, xProp.weaponinst.wi_clip <= 0 || time >= xProp.vr_saw_prop_on + cvar_hget(cvarh_vr_chainsaw_drop_run));
 		float t0 = E (E (xProp)->weaponinst)->wi_clip <= 0.0f;
 		if (!QI (t0))
 		{
@@ -417,22 +363,18 @@ void VR_Saw_PropTaken (Ent xProp)
 			t1 = G->time >= t1;
 		}
 		qc::VR_Saw_PropSettle (xProp, float (t0 || t1));
-		// if(xProp.weaponflags & QVR_WPNFLAG_SAW_RUNNING)
 		if ((float)((int)E (xProp)->weaponflags & (int)qk::QVR_WPNFLAG_SAW_RUNNING) != 0.0f)
 		{
-			// xProp.vr_saw_prop_on = 0; // (the hand runs it now)
+			// (the hand runs it now)
 			xProp.set (&qfields::vr_saw_prop_on, 0.0f);
 		}
-		// sound(xProp, CHAN_WEAPON, "misc/null.wav", 1, ATTN_NORM);
 		qc::sound (xProp, qk::CHAN_WEAPON, qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
-		// (xProp.weaponflags & QVR_WPNFLAG_SAW_RUNNING) ? "running" : "stopped", xProp.weaponinst.wi_clip));
 		int ternary = (float)((int)E (xProp)->weaponflags & (int)qk::QVR_WPNFLAG_SAW_RUNNING) != 0.0f
 		                  ? qstr::running.id ()
 		                  : qstr::stopped.id ();
 		qc::VR_Saw_Debug (Str (
 		    QI (bi::sprintf (qstr::chainsaw_taken_back_s_fuel_g, ternary, E (E (xProp)->weaponinst)->wi_clip).bits ())));
 	}
-	// };
 }
 
 // vr_chainsaw.qc:232
@@ -440,85 +382,60 @@ void VR_Saw_PropEngine (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Saw_PropEngine);
-	// float dt = self.vr_saw_smoke_last ? min(max(0, time - self.vr_saw_smoke_last), 0.1) : 0;
 	float dt = self->vr_saw_smoke_last != 0.0f
 	               ? qbi::min_ (qbi::max_ (0.0f, G->time - self->vr_saw_smoke_last), 0.100000001f)
 	               : 0.0f;
-	// self.vr_saw_smoke_last = time;
 	self.set (&qfields::vr_saw_smoke_last, G->time);
-	// self.vr_saw_smoke_due = self.vr_saw_smoke_due + max(0, cvar_hget(cvarh_vr_chainsaw_smoke)) * dt;
 	QSETF (self,
 	       fld::vr_saw_smoke_due,
 	       225940,
 	       self->vr_saw_smoke_due + (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_chainsaw_smoke)) * dt));
-	// if(self.vr_saw_smoke_due >= 1)
 	if (self->vr_saw_smoke_due >= 1.0f)
 	{
-		// float n = floor(self.vr_saw_smoke_due);
 		float n = qbi::floor (self->vr_saw_smoke_due);
-		// self.vr_saw_smoke_due = self.vr_saw_smoke_due - n;
 		QSETF (self, fld::vr_saw_smoke_due, 225950, self->vr_saw_smoke_due - n);
-		// vector at = modelpoint(self, self.angles, VR_SAW_EXHAUST);
 		glm::vec3 at = bi::modelpoint (self, self->angles, qk::VR_SAW_EXHAUST);
 		// vector out = normalize(modelpoint(self, self.angles, VR_SAW_EXHAUST + VR_SAW_EXHAUST_OUT) - at);
 		glm::vec3 out = qbi::normalize (bi::modelpoint (self, self->angles, glm::vec3 (25.0f, -10.0f, 2.4000001f)) - at);
-		// particle2(self.origin + at, out, QVR_PARTICLE_PRESET_SAWSMOKE, n);
 		bi::particle2 (self->origin + at, out, qk::QVR_PARTICLE_PRESET_SAWSMOKE, n);
 	}
-	// float kick = cvar_hget(cvarh_vr_chainsaw_shake_ground);
 	float kick = qbi::cvar_hget (G->cvarh_vr_chainsaw_shake_ground);
-	// if(kick <= 0 || time < self.vr_saw_kick_next)
 	if (kick <= 0.0f || G->time < self->vr_saw_kick_next)
 	{
-		// return;
 		return;
 	}
 	// self.vr_saw_kick_next = time + VR_SAW_KICK_TICK;
 	QSETF (self, fld::vr_saw_kick_next, 225981, G->time + 0.0500000007f);
-	// traceline(self.origin, self.origin - '0 0 24', TRUE, self);
 	bi::traceline (self->origin, self->origin - glm::vec3 (0.0f, 0.0f, 24.0f), 1.0f, self);
-	// if(trace_fraction == 1 || vlen(self.velocity) > 40)
 	if (G->trace_fraction == 1.0f || qbi::vlen (self->velocity) > 40.0f)
 	{
-		// return; // (still in the air, or bouncing, rolling)
+		// (still in the air, or bouncing, rolling)
 		return;
 	}
-	// if(self.vr_saw_kicks == 20) // (settled by then: what the kicks themselves walk it)
+	// (settled by then: what the kicks themselves walk it)
 	if (self->vr_saw_kicks == 20.0f)
 	{
-		// self.vr_saw_kick_from = self.origin;
 		self.set (&qfields::vr_saw_kick_from, self->origin);
 	}
-	// vector spot = VR_SAW_BLOCK;
 	glm::vec3 spot = qk::VR_SAW_BLOCK;
-	// spot_x = spot_x + crandom() * 10;
 	spot.x = spot.x + (qc::crandom () * 10.0f);
-	// spot_y = spot_y + crandom() * 8;
 	spot.y = spot.y + (qc::crandom () * 8.0f);
-	// vector dir = '0 0 1';
 	glm::vec3 dir = glm::vec3 (0.0f, 0.0f, 1.0f);
-	// dir_x = crandom() * 0.35;
 	dir.x = qc::crandom () * 0.349999994f;
-	// dir_y = crandom() * 0.35;
 	dir.y = qc::crandom () * 0.349999994f;
-	// if(physicspush(self, self.origin + modelpoint(self, self.angles, spot), normalize(dir) * kick * VRMetersToUnits()))
 	glm::vec3 v0 = self->origin;
 	v0 = v0 + bi::modelpoint (self, self->angles, spot);
 	glm::vec3 v1 = qbi::normalize (dir) * kick;
 	if (bi::physicspush (self, v0, v1 * qc::VRMetersToUnits ()) != 0.0f)
 	{
-		// self.vr_saw_kicks = self.vr_saw_kicks + 1;
 		self.set (&qfields::vr_saw_kicks, self->vr_saw_kicks + 1.0f);
 	}
-	// if(!(self.vr_saw_kicks & 7))
 	if (!QI ((float)((int)self->vr_saw_kicks & (int)7.0f)))
 	{
-		// vlen(self.velocity)));
 		qc::VR_Saw_Debug (Str (QI (
 		    bi::sprintf (qstr::chainsaw_lying_running_kick_g_at, self->vr_saw_kicks, self->origin, qbi::vlen (self->velocity))
 		        .bits ())));
 	}
-	// };
 }
 
 // vr_chainsaw.qc:279
@@ -526,18 +443,14 @@ void VR_Saw_PropThink (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Saw_PropThink);
-	// if(!self.vr_saw_prop_on)
 	if (!QI (self->vr_saw_prop_on))
 	{
-		// return;
 		return;
 	}
-	// float left = self.weaponinst.wi_clip - (time - self.vr_saw_prop_on) * cvar_hget(cvarh_vr_chainsaw_idle_fuel_use);
 	float t0 = E (self->weaponinst)->wi_clip;
 	float t1 = G->time - self->vr_saw_prop_on;
 	t1 = t1 * qbi::cvar_hget (G->cvarh_vr_chainsaw_idle_fuel_use);
 	float left = t0 - t1;
-	// if(left > 0 && time < self.vr_saw_prop_on + cvar_hget(cvarh_vr_chainsaw_drop_run))
 	t0 = left > 0.0f;
 	if (QI (t0))
 	{
@@ -547,36 +460,26 @@ void VR_Saw_PropThink (Ent self)
 	}
 	if (t0 && t1)
 	{
-		// VR_Saw_PropEngine();
 		qc::VR_Saw_PropEngine (self);
-		// return;
 		return;
 	}
-	// if(self.vr_saw_kicks)
 	if (self->vr_saw_kicks != 0.0f)
 	{
-		// vlen(self.origin - self.vr_saw_kick_from)));
 		float t90 = qbi::vlen (self->origin - self->vr_saw_kick_from);
 		qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_let_go_g_kicks_on, self->vr_saw_kicks, t90).bits ())));
 	}
-	// self.vr_saw_kicks = 0;
 	self.set (&qfields::vr_saw_kicks, 0.0f);
-	// self.vr_saw_smoke_last = 0;
 	self.set (&qfields::vr_saw_smoke_last, 0.0f);
-	// self.vr_saw_smoke_due = 0;
 	self.set (&qfields::vr_saw_smoke_due, 0.0f);
-	// VR_Saw_PropSettle(self, TRUE);
 	qc::VR_Saw_PropSettle (self, 1.0f);
-	// sound(self, CHAN_WEAPON, "vr/saw_stall.wav", 1, ATTN_NORM); // (the engine dying: replaces the idle's loop)
+	// (the engine dying: replaces the idle's loop)
 	qc::sound (self,
 	           qk::CHAN_WEAPON,
 	           ((int)E (self)->weaponflags & drillFlag) != 0 ? Str::engine ("vr/drill/stop.wav") : qstr::vr_saw_stall_wav,
 	           1.0f,
 	           qk::ATTN_NORM);
-	// VR_Saw_Debug(sprintf("chainsaw: let go: its engine stopped, fuel %g\n", self.weaponinst.wi_clip));
 	qc::VR_Saw_Debug (
 	    Str (QI (bi::sprintf (qstr::chainsaw_let_go_its_engine_stopped, E (self->weaponinst)->wi_clip).bits ())));
-	// };
 }
 
 // vr_chainsaw.qc:305
@@ -584,27 +487,20 @@ void VR_DropOgreChainsaw (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_DropOgreChainsaw);
-	// makevectors(self.angles);
 	bi::makevectors (self->angles);
-	// vector from = self.origin + '0 0 8';
 	glm::vec3 from = self->origin + glm::vec3 (0.0f, 0.0f, 8.0f);
-	// vector at = self.origin - v_forward * 12 - v_right * 16 + '0 0 8';
 	glm::vec3 at = ((self->origin - (G->v_forward * 12.0f)) - (G->v_right * 16.0f)) + glm::vec3 (0.0f, 0.0f, 8.0f);
-	// traceline(from, at, TRUE, self);
 	bi::traceline (from, at, 1.0f, self);
-	// at = trace_endpos + (from - trace_endpos) * 0.2 * (trace_fraction < 1);
 	at = G->trace_endpos + (((from - G->trace_endpos) * 0.200000003f) * float (G->trace_fraction < 1.0f));
-	// vector vel = v_forward * -15 - v_right * 20 + v_right * (crandom() * 15) + '0 0 60';
 	glm::vec3 vel = (((G->v_forward * -15.0f) - (G->v_right * 20.0f)) + (G->v_right * (qc::crandom () * 15.0f))) +
 	                glm::vec3 (0.0f, 0.0f, 60.0f);
-	// float least = min(max(0, cvar_hget(cvarh_vr_chainsaw_drop_fuel_min)), VR_CHAINSAW_TANK); // Enemy Weapons: Fuel When Dropped
+	// Enemy Weapons: Fuel When Dropped
 	F (OFS_PARM0) = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_chainsaw_drop_fuel_min));
 	F (OFS_PARM1) = qk::VR_CHAINSAW_TANK;
 	QCPP_BUILTIN (226142, 2, 57); // min
 	float least = F (OFS_RETURN);
 	// WeaponInst_New(floor(least + random() * (VR_CHAINSAW_TANK - least))) /* its fuel ./,
 	int t91 = qc::WeaponInst_New (qbi::floor (least + (qbi::random () * (qk::VR_CHAINSAW_TANK - least)))).ofs ();
-	// at, self.angles, vel, randomVec(40),
 	float t0 = QF (t91);
 	// WeaponIdToThrowDamage(WID_CHAINSAW))); // (scenery at vr_enemy_held_drops 0)
 	glm::vec3 v0 = qc::randomVec (40.0f);
@@ -613,7 +509,6 @@ void VR_DropOgreChainsaw (Ent self)
 	F (54562) = 0.0f;
 	F (54605) = t92;
 	qc::VR_EnemyHeld_Scenery (Ent (QI (QCALLF (qc::CreateThrownWeapon, self, 14.0f, 0.0f, t0, at, self->angles, vel, v0))));
-	// };
 }
 
 // vr_chainsaw.qc:327
@@ -621,17 +516,14 @@ void VR_Saw_HitFx (Ent e, float m, glm::vec3 at, float dmg, float bleed)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Saw_HitFx);
-	// if(bleed <= 0)
 	if (bleed <= 0.0f)
 	{
-		// return;
 		return;
 	}
-	// vector spray = crandom() * v_right + v_up; // (metal's row ignores it)
+	// (metal's row ignores it)
 	glm::vec3 spray = (qc::crandom () * G->v_right) + G->v_up;
 	// VR_ImpactFx(m, VR_HIT_SAW, e, at, spray, dmg * 2 * bleed);
 	qc::VR_ImpactFx (m, 8.0f, e, at, spray, (dmg * 2.0f) * bleed);
-	// };
 }
 
 // An armed humanoid's chainsaw's or drill's (`flags`) sound: its engine idling (1), revving (2), cutting (3), stopping (0).
@@ -706,36 +598,24 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 	const FnFrame frame (fnum::VR_Chainsaw_Cut);
 	float t2, t3;
 	glm::vec3 v6;
-	// vector hand = VRGetHandPos(xHand);
 	glm::vec3 hand = (E (G->self)->handpos * float (xHand != qk::cVR_OffHand)) +
 	                 (E (G->self)->offhandpos * float (xHand == qk::cVR_OffHand));
-	// vector tip = VRGetMuzzlePos(xHand);
 	glm::vec3 tip = (E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +
 	                (E (G->self)->offmuzzlepos * float (xHand == qk::cVR_OffHand));
-	// float from = VR_BLADE_FROM_SAW;
 	float from = qk::VR_BLADE_FROM_SAW;
-	// if(VR_Melee_Line(self, xHand, VR_MTHING_SAW) && !vr_mline_free)
 	if (qc::VR_Melee_Line (G->self, xHand, qk::VR_MTHING_SAW) && (!G->vr_mline_free))
 	{
-		// hand = vr_mline_grip;
 		hand = G->vr_mline_grip;
-		// tip = vr_mline_far;
 		tip = G->vr_mline_far;
-		// from = VR_Blade_From(VR_MTHING_SAW, vr_mline_from_x);
 		from = qc::VR_Blade_From (qk::VR_MTHING_SAW, G->vr_mline_from.x);
 	}
 	// The drill's bit sweeps its widest step's radius (about 2.5 units) through a body; the chain its 1.
 	const float cutRadius = drillHeld (game::self (), xHand) ? qvr::drill::bitRadius (qbi::vlen (tip - hand)) : 1.0f;
-	// vector root = hand + (tip - hand) * from;
 	glm::vec3 root = hand + ((tip - hand) * from);
-	// vector mid = (root + tip) * 0.5;
 	glm::vec3 mid = (root + tip) * 0.5f;
-	// entity list = world;
 	int list = G->world.ofs ();
-	// entity e = findradius(mid, vlen(tip - root) * 0.5 + VR_HITMODEL_REACH);
 	RadiusList inRange (mid, (qbi::vlen (tip - root) * 0.5f) + qk::VR_HITMODEL_REACH);
 	int e = inRange.next ();
-	// while(e)
 	while (frame.turn () && e)
 	{
 		// if(e != self && e.takedamage)
@@ -743,14 +623,10 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 		// splitscreen too; whether he is hurt is T_Damage's, the team rules there: teamSpared below. Never the holder.)
 		if ((e != G->self.ofs ()) && E (e)->takedamage)
 		{
-			// float along = hitmodel_segment(e, root, tip, 1, HITCLASS_MELEE);
 			float along = bi::hitmodel_segment (Ent (e), root, tip, cutRadius, qk::HITCLASS_MELEE);
-			// if(along == -2 && e.vr_gib)
 			if ((along == -2.0f) && E (e)->vr_gib)
 			{
-				// along = -1;
 				along = -1.0f;
-				// if(e.solid == SOLID_NOT_BUT_TOUCHABLE && e.carry_player == world)
 				if ((E (e)->solid == qk::SOLID_NOT_BUT_TOUCHABLE) && (E (e)->carry_player == G->world))
 				{
 					// along = VR_SegmentBox(root, tip, e.origin + e.mins - '1 1 1' * VR_SAW_BAR_HALF,
@@ -758,73 +634,52 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 					// e.origin + e.maxs + '1 1 1' * VR_SAW_BAR_HALF);
 					along = qc::VR_SegmentBox (root, tip, v6, (E (e)->origin + E (e)->maxs) + glm::vec3 (3.0f, 3.0f, 3.0f));
 				}
-				// else if(along == -2 && e.vr_shootnade && e.vr_shot_radius > 0)
 			}
 			else
 			{
 				if ((along == -2.0f) && E (e)->vr_shootnade && (E (e)->vr_shot_radius > 0.0f))
 				{
-					// vector gmid = e.origin + (e.mins + e.maxs) * 0.5;
 					glm::vec3 gmid = E (e)->origin + ((E (e)->mins + E (e)->maxs) * 0.5f);
-					// vector greach = '1 1 1' * (e.vr_shot_radius + VR_SAW_BAR_HALF);
 					glm::vec3 greach = glm::vec3 (1.0f, 1.0f, 1.0f) * (E (e)->vr_shot_radius + qk::VR_SAW_BAR_HALF);
-					// along = VR_SegmentBox(root, tip, gmid - greach, gmid + greach);
 					along = qc::VR_SegmentBox (root, tip, gmid - greach, gmid + greach);
-					// else if(along == -2)
 				}
 				else if (along == -2.0f)
 				{
-					// traceline(root, tip, FALSE, self);
 					bi::traceline (root, tip, 0.0f, G->self);
-					// along = trace_ent == e ? trace_fraction : -1;
 					along = G->trace_ent.ofs () == e ? G->trace_fraction : -1.0f;
 					if (bite && along < 0.0f && ((int)E (e)->flags & (int)qk::FL_CLIENT))
 					{
 						along = barInBox (Ent (e), root, tip);
 					}
 				}
-				// if(cvar_hget(cvarh_vr_debug_chainsaw) >= 2)
 			}
 			if (qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) >= 2.0f)
 			{
-				// dprint(sprintf("chainsaw: bar %v .. %v near %s at %v: %g\n", root, tip, e.classname, e.origin, along));
 				bi::dprint (
 				    bi::sprintf (qstr::chainsaw_bar_v_v_near_s, root, tip, E (e)->classname.bits (), E (e)->origin, along));
 			}
-			// if(along >= 0)
 			if (along >= 0.0f)
 			{
-				// e.vr_saw_victim = list;
 				Ent (e).set (&qfields::vr_saw_victim, Ent (list));
-				// e.vr_saw_at = root + (tip - root) * along;
 				Ent (e).set (&qfields::vr_saw_at, root + ((tip - root) * along));
-				// list = e;
 				list = e;
 			}
-			// e = e.chain;
 		}
 		e = inRange.next ();
 	}
-	// }
-	// e = find(world, classname, "monster_zombie");
 	e = bi::find (G->world, fld::classname, qstr::monster_zombie).ofs ();
-	// while(e)
 	while (frame.turn () && e)
 	{
-		// if(e.solid == SOLID_NOT && e.takedamage && VR_Zombie_SawDown(e) &&
 		t3 = E (e)->takedamage;
 		t2 = ((E (e)->solid == qk::SOLID_NOT) && t3) && qc::VR_Zombie_SawDown (Ent (e));
 		if (QI (t2))
 		{
-			// vlen(e.origin - mid) < vlen(tip - root) * 0.5 + VR_HITMODEL_REACH)
 			t3 = qbi::vlen (E (e)->origin - mid);
 			t3 = t3 < ((qbi::vlen (tip - root) * 0.5f) + qk::VR_HITMODEL_REACH);
 		}
 		if (t2 && t3)
 		{
-			// float lying = hitmodel_segment(e, root, tip, 1, HITCLASS_MELEE);
 			float lying = bi::hitmodel_segment (Ent (e), root, tip, cutRadius, qk::HITCLASS_MELEE);
-			// if(lying == -2)
 			if (lying == -2.0f)
 			{
 				// lying = VR_SegmentBox(root, tip, e.origin + e.mins - '1 1 1' * VR_SAW_BAR_HALF,
@@ -832,85 +687,58 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 				// e.origin + e.maxs + '1 1 1' * VR_SAW_BAR_HALF);
 				lying = qc::VR_SegmentBox (root, tip, v6, (E (e)->origin + E (e)->maxs) + glm::vec3 (3.0f, 3.0f, 3.0f));
 			}
-			// if(cvar_hget(cvarh_vr_debug_chainsaw) >= 2)
 			if (qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) >= 2.0f)
 			{
-				// dprint(sprintf("chainsaw: bar %v .. %v near a zombie lying at %v: %g\n", root, tip, e.origin, lying));
 				bi::dprint (bi::sprintf (qstr::chainsaw_bar_v_v_near_a, root, tip, E (e)->origin, lying));
 			}
-			// if(lying >= 0)
 			if (lying >= 0.0f)
 			{
-				// e.vr_saw_victim = list;
 				Ent (e).set (&qfields::vr_saw_victim, Ent (list));
-				// e.vr_saw_at = root + (tip - root) * lying;
 				Ent (e).set (&qfields::vr_saw_at, root + ((tip - root) * lying));
-				// list = e;
 				list = e;
 			}
-			// e = find(e, classname, "monster_zombie");
 		}
 		e = bi::find (Ent (e), fld::classname, qstr::monster_zombie).ofs ();
 	}
-	// }
-	// if(list == world)
 	if (list == G->world.ofs ())
 	{
-		// return FALSE;
 		return 0.0f;
 	}
-	// float dmg = cvar_hget(cvarh_vr_chainsaw_damage) * VR_SAW_TICK;
 	const bool drillCutHand = drillHeld (game::self (), xHand);
 	float dmg = (drillCutHand ? qvr::vr_drill_damage.value : qbi::cvar_hget (G->cvarh_vr_chainsaw_damage)) * qk::VR_SAW_TICK;
-	// vector dir = normalize(tip - root);
 	glm::vec3 dir = qbi::normalize (tip - root);
-	// while(list != world)
 	while (frame.turn () && (list != G->world.ofs ()))
 	{
-		// e = list;
 		e = list;
-		// list = e.vr_saw_victim;
 		list = E (e)->vr_saw_victim.ofs ();
-		// e.vr_saw_victim = world;
 		Ent (e).set (&qfields::vr_saw_victim, G->world);
-		// vector at = e.vr_saw_at;
 		glm::vec3 at = E (e)->vr_saw_at;
 		const bool bitten = bite && ((int)E (e)->flags & (int)qk::FL_CLIENT);
 		if (bitten && bite->damage <= 0.0f)
 		{
 			continue;
 		}
-		// VR_Hit_Begin(QVR_HITKIND_MELEE, xHand, at, dir);
 		qc::VR_Hit_Begin (qk::QVR_HITKIND_MELEE, xHand, at, dir);
-		// VR_DamageCredit_SetWeapon(self, WID_CHAINSAW);
 		qc::VR_DamageCredit_SetWeapon (G->self, WID_CHAINSAW);
-		// float alive = e.health > 0;
 		float alive = E (e)->health > 0.0f;
-		// float m = VR_MaterialOf(e); // (before the damage: a gib may be gone after it)
+		// (before the damage: a gib may be gone after it)
 		float m = qc::VR_MaterialOf (Ent (e));
-		// float hurt = dmg;
 		float hurt = dmg;
-		// if(e.vr_gib)
 		if (E (e)->vr_gib != 0.0f)
 		{
-			// hurt = max(dmg, e.vr_gib_hp);
 			hurt = qbi::max_ (dmg, E (e)->vr_gib_hp);
 		}
-		// hurt = hurt * VR_Melee_Positional(e, at, dir);
 		hurt = hurt * qc::VR_Melee_Positional (Ent (e), at, dir);
 		if (bitten)
 		{
 			hurt = bite->damage; // (as id's ogre's: the same wherever it lands)
 			bite->landed = true;
 		}
-		// hurt = VR_Zombie_SawHurt(e, hurt);
 		hurt = qc::VR_Zombie_SawHurt (Ent (e), hurt);
 		const bool corpse = E (e)->vr_corpse == 2.0f || E (e)->vr_corpse_dying != 0.0f;
 		const float limbsBefore = corpse ? bi::ragdolllimbs (Ent (e), 0.0f) : 0.0f;
 		const float headlessBefore = E (e)->vr_headless;
-		// float decap = VR_Decap_Saw(e, xHand, at);
 		float decap = qc::VR_Decap_Saw (Ent (e), xHand, at);
-		// if(self.vr_ag && (self.flags & FL_MONSTER) && (e.flags & FL_CLIENT) && decap != 2)
 		t2 = E (G->self)->vr_ag;
 		t3 = t2 != 0.0f;
 		if (QI (t3))
@@ -919,15 +747,12 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 		}
 		if (t2 && t3 && (float)((int)E (e)->flags & (int)qk::FL_CLIENT) && (decap != 2.0f))
 		{
-			// hurt = VR_Parry(e, self, self, hurt);
 			hurt = qc::VR_Parry (Ent (e), G->self, G->self, hurt);
 		}
-		// float bleed = 1; // (an armed humanoid's unbroken plate: sparks, blood only for what it lets through)
+		// (an armed humanoid's unbroken plate: sparks, blood only for what it lets through)
 		float bleed = 1.0f;
-		// if(VR_Material_Fleshy(m) && decap != 2)
 		if (qc::VR_Material_Fleshy (m) && (decap != 2.0f))
 		{
-			// bleed = VR_AgArmor_HitFx(e, at, '0 0 0', hurt);
 			bleed = qc::VR_AgArmor_HitFx (Ent (e), at, glm::vec3 (0.0f, 0.0f, 0.0f), hurt);
 		}
 		// A teammate the team rules spare (teamplay 1, capture the flag: T_Damage's own check, a gun's and a sword's
@@ -938,36 +763,27 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 		{
 			bleed = 0.0f;
 		}
-		// vr_grenshot_saw = TRUE; // (a grenade: the running chain always sets it off, VR_GrenShot_BlowSetsOff)
+		// (a grenade: the running chain always sets it off, VR_GrenShot_BlowSetsOff)
 		G->vr_grenshot_saw = 1.0f;
-		// float cut = decap == 2;
 		float cut = decap == 2.0f;
-		// if(!cut && hurt > 0)
 		if ((!cut) && (hurt > 0.0f))
 		{
-			// vr_dmg_dealonly = TRUE; // (parried, beheaded and pushed above, as the chain's own)
+			// (parried, beheaded and pushed above, as the chain's own)
 			G->vr_dmg_dealonly = 1.0f;
-			// cut = T_Damage(e, self, self, hurt);
 			cut = qc::T_Damage (Ent (e), G->self, G->self, hurt);
 		}
-		// vr_grenshot_saw = FALSE;
 		G->vr_grenshot_saw = 0.0f;
-		// if(decap == 1)
 		if (decap == 1.0f)
 		{
-			// VR_Decap_After(e);
 			qc::VR_Decap_After (Ent (e));
 		}
-		// if(cut && alive)
 		if (cut && alive && !teamSpared)
 		{
-			// VR_QuadSound(self, "the chainsaw cut");
 			qc::VR_QuadSound (G->self, qstr::the_chainsaw_cut);
 		}
-		// if(hurt > 0 && e.takedamage)
 		if ((hurt > 0.0f) && E (e)->takedamage && !teamSpared)
 		{
-			// VR_HotBlade_Struck(self, xHand, e, alive, at, dir); // an incandescent bar sets it on fire (vr_hotblade.qc)
+			// an incandescent bar sets it on fire (vr_hotblade.qc)
 			qc::VR_HotBlade_Struck (G->self, xHand, Ent (e), alive, at, dir);
 		}
 		if (corpse && bleed > 0.0f)
@@ -976,7 +792,6 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 			            decap == 2.0f || E (e)->vr_headless != headlessBefore ||
 			                bi::ragdolllimbs (Ent (e), 0.0f) != limbsBefore);
 		}
-		// VR_Hit_End();
 		qc::VR_Hit_End ();
 		// The drill's spinning bit shoves what it grinds along its axis (a monster, a corpse, a ragdoll's body), and a
 		// tough one (max_health vr_drill_bind_health or more, alive) binds it a moment: the bit stalls in it (VR_Chainsaw_Frame).
@@ -989,24 +804,18 @@ static float sawCut (float xHand, float& drillBind, SawBite* bite = nullptr)
 				drillBind = qvr::vr_drill_bind_time.value;
 			}
 		}
-		// VR_Saw_HitFx(e, m, at, dmg, bleed);
 		qc::VR_Saw_HitFx (Ent (e), m, at, dmg, bleed);
 		if (drillCutHand)
 		{
 			// (the drill's self-test's counts: vr_drill_test grind)
 			qvr::drill::noteGrind (hurt, bleed > 0.0f && qc::VR_Material_Fleshy (m) != 0.0f, drillBind > 0.f);
 		}
-		// if(cvar_hget(cvarh_vr_debug_chainsaw))
 		t2 = qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) != 0.0f;
 		if (!QI (t2))
 			continue;
-		// dprint(sprintf("chainsaw: %s hand cuts %s: %g damage, health %g\n", VR_Saw_HandName(xHand), e.classname, hurt,
 		int t90 = qc::VR_Saw_HandName (xHand).id ();
-		// e.health));
 		bi::dprint (bi::sprintf (qstr::chainsaw_s_hand_cuts_s_g, QF (t90), E (e)->classname.bits (), hurt, E (e)->health));
 	}
-	// }
-	// return TRUE;
 	return 1.0f;
 }
 
@@ -1032,44 +841,30 @@ float VR_Saw_ForcedFail (Ent self, float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Saw_ForcedFail);
-	// float pulls = xHand == cVR_OffHand ? self.vr_saw_pulls2 : self.vr_saw_pulls;
 	float pulls = xHand == qk::cVR_OffHand ? self->vr_saw_pulls2 : self->vr_saw_pulls;
-	// float fails = xHand == cVR_OffHand ? self.vr_saw_fails2 : self.vr_saw_fails;
 	float fails = xHand == qk::cVR_OffHand ? self->vr_saw_fails2 : self->vr_saw_fails;
-	// if(pulls <= 0)
 	if (pulls <= 0.0f)
 	{
-		// float lo = max(0, floor(cvar_hget(cvarh_vr_chainsaw_fail_pulls_min)));
 		float lo = qbi::max_ (0.0f, qbi::floor (qbi::cvar_hget (G->cvarh_vr_chainsaw_fail_pulls_min)));
-		// float hi = max(lo, floor(cvar_hget(cvarh_vr_chainsaw_fail_pulls_max)));
 		float hi = qbi::max_ (lo, qbi::floor (qbi::cvar_hget (G->cvarh_vr_chainsaw_fail_pulls_max)));
 		// Older configs allowed up to five forced misses.
 		lo = qbi::min_ (lo, 2.0f);
 		hi = qbi::min_ (qbi::max_ (lo, hi), 2.0f);
 		fails = qbi::min_ (lo + qbi::floor (qbi::random () * ((hi - lo) + 1.0f)), hi);
 	}
-	// pulls = pulls + 1;
 	pulls = pulls + 1.0f;
-	// if(xHand == cVR_OffHand)
 	if (xHand == qk::cVR_OffHand)
 	{
-		// self.vr_saw_pulls2 = pulls;
 		self.set (&qfields::vr_saw_pulls2, pulls);
-		// self.vr_saw_fails2 = fails;
 		self.set (&qfields::vr_saw_fails2, fails);
-		// else
-		// self.vr_saw_pulls = pulls;
 	}
 	else
 	{
 		self.set (&qfields::vr_saw_pulls, pulls);
-		// self.vr_saw_fails = fails;
 		self.set (&qfields::vr_saw_fails, fails);
-		// VR_Saw_Debug(sprintf("chainsaw: %s hand's pull %g of the start (%g always fail)\n", VR_Saw_HandName(xHand), pulls, fails));
 	}
 	int t90 = qc::VR_Saw_HandName (xHand).id ();
 	qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_pull_g, QF (t90), pulls, fails).bits ())));
-	// return pulls <= fails;
 	return pulls <= fails;
 }
 
@@ -1078,79 +873,55 @@ void VR_Chainsaw_Frame (float xHand)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Chainsaw_Frame);
-	// float cord = self.sawcord;
 	float cord = E (G->self)->sawcord;
-	// float heldBit = xHand == cVR_OffHand ? VR_SAWCORD_MAIN_HOLDS : VR_SAWCORD_OFF_HOLDS;
 	float heldBit = xHand == qk::cVR_OffHand ? qk::VR_SAWCORD_MAIN_HOLDS : qk::VR_SAWCORD_OFF_HOLDS;
-	// float pullBit = xHand == cVR_OffHand ? VR_SAWCORD_MAIN_PULLED : VR_SAWCORD_OFF_PULLED;
 	float pullBit = xHand == qk::cVR_OffHand ? qk::VR_SAWCORD_MAIN_PULLED : qk::VR_SAWCORD_OFF_PULLED;
-	// float pulled = (cord & pullBit) && !(self.vr_saw_cord_prev & pullBit);
 	float pulled = (float)((int)cord & (int)pullBit) && !(float)((int)E (G->self)->vr_saw_cord_prev & (int)pullBit);
-	// self.vr_saw_cord_prev = (self.vr_saw_cord_prev - (self.vr_saw_cord_prev & pullBit)) | (cord & pullBit);
 	float t0 = E (G->self)->vr_saw_cord_prev - (float)((int)E (G->self)->vr_saw_cord_prev & (int)pullBit);
 	game::self ().set (&qfields::vr_saw_cord_prev, (float)((int)t0 | (int)(float)((int)cord & (int)pullBit)));
-	// VR_Saw_SoundsLive();
 	qc::VR_Saw_SoundsLive ();
-	// if(VRGetWeapon(xHand) != WID_CHAINSAW || self.health <= 0)
 	if (((E (G->self)->weapon * (xHand != qk::cVR_OffHand)) + (E (G->self)->weapon2 * (xHand == qk::cVR_OffHand))) !=
 	        WID_CHAINSAW ||
 	    E (G->self)->health <= 0.0f)
 	{
-		// VR_Saw_Silence(xHand); // (it left the hand)
+		// (it left the hand)
 		qc::VR_Saw_Silence (game::self (), xHand);
-		// if(xHand == cVR_OffHand) self.vr_saw_pulls2 = 0;
 		if (xHand == qk::cVR_OffHand)
 		{
 			game::self ().set (&qfields::vr_saw_pulls2, 0.0f);
-			// return;
 			return;
 		}
-		// else                     self.vr_saw_pulls = 0;
 		game::self ().set (&qfields::vr_saw_pulls, 0.0f);
-		// return;
 		return;
 	}
-	// float loop = VR_Saw_Loop(xHand);
 	float loop = qc::VR_Saw_Loop (game::self (), xHand);
-	// float flags = VRGetWeaponFlags(xHand);
 	float flags = (E (G->self)->weaponflags * (xHand != qk::cVR_OffHand)) +
 	              (E (G->self)->weaponflags2 * (xHand == qk::cVR_OffHand));
 	const bool drill = ((int)flags & drillFlag) != 0; // (the chainsaw's id: the drill by its flag)
 	const Str startSound = drill ? Str::engine ("vr/drill/start.wav") : qstr::vr_saw_start_wav;
-	// float fuel = max(0, VRGetWeaponClip(xHand));
 	float fuel = qbi::max_ (0.0f, qc::VRGetWeaponClip (game::self (), xHand));
-	// float running = !!(flags & QVR_WPNFLAG_SAW_RUNNING);
 	float running = !(!(float)((int)flags & (int)qk::QVR_WPNFLAG_SAW_RUNNING));
-	// float chan = VRGetGunChannel(xHand);
 	float chan = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
-	// VRSetWeaponFrame(xHand, (cord & heldBit) ? VR_SAW_PULLED_FRAME : 0);
 	qc::VRSetWeaponFrame (game::self (), xHand, (float)((int)cord & (int)heldBit) != 0.0f ? qk::VR_SAW_PULLED_FRAME : 0.0f);
-	// if(pulled)
 	if (pulled != 0.0f)
 	{
-		// if(running)
 		if (running != 0.0f)
 		{
-			// sound(self, VRGetHandChannel(xHand), "vr/saw_pull_weak.wav", 0.6, ATTN_NORM);
 			qc::sound (G->self,
 			           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
 			           qstr::vr_saw_pull_weak_wav,
 			           0.600000024f,
 			           qk::ATTN_NORM);
-			// VR_Saw_Debug(sprintf("chainsaw: %s hand's cord pulled: already running\n", VR_Saw_HandName(xHand)));
 			int t90 = qc::VR_Saw_HandName (xHand).id ();
 			qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_cord_pulled, QF (t90)).bits ())));
-			// else if(fuel <= 0)
 		}
 		else if (fuel <= 0.0f)
 		{
-			// sound(self, VRGetHandChannel(xHand), "vr/saw_pull_weak.wav", 1, ATTN_NORM);
 			qc::sound (G->self,
 			           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
 			           qstr::vr_saw_pull_weak_wav,
 			           1.0f,
 			           qk::ATTN_NORM);
-			// VR_Saw_Debug(sprintf("chainsaw: %s hand's cord pulled: no fuel\n", VR_Saw_HandName(xHand)));
 			int t91 = qc::VR_Saw_HandName (xHand).id ();
 			qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_cord_pulled_2, QF (t91)).bits ())));
 			qc::VR_OneUse_SpentIn (game::self (), xHand, true); // the one-use weapons' spent tell (oneusecues)
@@ -1163,31 +934,21 @@ void VR_Chainsaw_Frame (float xHand)
 			const float pulls = xHand == qk::cVR_OffHand ? E (G->self)->vr_saw_pulls2 : E (G->self)->vr_saw_pulls;
 			if (pulls >= 3.f || (!forced && qbi::random () < qbi::cvar_hget (G->cvarh_vr_chainsaw_start_chance)))
 			{
-				// running = TRUE;
 				running = 1.0f;
-				// if(xHand == cVR_OffHand) self.vr_saw_pulls2 = 0;
 				if (xHand == qk::cVR_OffHand)
 				{
 					game::self ().set (&qfields::vr_saw_pulls2, 0.0f);
-					// else                     self.vr_saw_pulls = 0;
 				}
 				else
 				{
 					game::self ().set (&qfields::vr_saw_pulls, 0.0f);
-					// sound(self, chan, "vr/saw_start.wav", 1, ATTN_NORM);
 				}
 				qc::sound (G->self, chan, startSound, 1.0f, qk::ATTN_NORM);
-				// VR_Saw_SetLoop(xHand, VR_SAW_LOOP_START);
 				qc::VR_Saw_SetLoop (game::self (), xHand, qk::VR_SAW_LOOP_START);
-				// loop = VR_SAW_LOOP_START;
 				loop = qk::VR_SAW_LOOP_START;
-				// VRGunHaptic(xHand, 0.3, 60, 0.8);
 				qc::VRGunHaptic (game::self (), xHand, 0.300000012f, 60.0f, 0.800000012f);
-				// VR_Saw_Debug(sprintf("chainsaw: %s hand's cord pulled: started, fuel %g\n", VR_Saw_HandName(xHand), fuel));
 				int t92 = qc::VR_Saw_HandName (xHand).id ();
 				qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_cord_pulled_3, QF (t92), fuel).bits ())));
-				// else
-				// sound(self, VRGetHandChannel(xHand), "vr/saw_pull.wav", 1, ATTN_NORM);
 			}
 			else
 			{
@@ -1196,110 +957,76 @@ void VR_Chainsaw_Frame (float xHand)
 				           qstr::vr_saw_pull_wav,
 				           1.0f,
 				           qk::ATTN_NORM);
-				// VRGunHaptic(xHand, 0.15, 40, 0.4);
 				qc::VRGunHaptic (game::self (), xHand, 0.150000006f, 40.0f, 0.400000006f);
-				// VR_Saw_Debug(sprintf("chainsaw: %s hand's cord pulled: it didn't catch\n", VR_Saw_HandName(xHand)));
 				int t93 = qc::VR_Saw_HandName (xHand).id ();
 				qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_cord_pulled_4, QF (t93)).bits ())));
-				// if(!running && fuel > 0 && VR_FlatPlay(self) && cvar_hget(cvarh_vr_flat_saw_autostart))
 			}
 		}
 	}
 	if ((((!running) && (fuel > 0.0f)) && qc::VR_FlatPlay (G->self)) &&
 	    bi::clientpref (G->self, G->cvarh_vr_flat_saw_autostart))
 	{
-		// running = TRUE;
 		running = 1.0f;
-		// if(xHand == cVR_OffHand) self.vr_saw_pulls2 = 0;
 		if (xHand == qk::cVR_OffHand)
 		{
 			game::self ().set (&qfields::vr_saw_pulls2, 0.0f);
-			// else                     self.vr_saw_pulls = 0;
 		}
 		else
 		{
 			game::self ().set (&qfields::vr_saw_pulls, 0.0f);
-			// sound(self, chan, "vr/saw_start.wav", 1, ATTN_NORM);
 		}
 		qc::sound (G->self, chan, startSound, 1.0f, qk::ATTN_NORM);
-		// VR_Saw_SetLoop(xHand, VR_SAW_LOOP_START);
 		qc::VR_Saw_SetLoop (game::self (), xHand, qk::VR_SAW_LOOP_START);
-		// loop = VR_SAW_LOOP_START;
 		loop = qk::VR_SAW_LOOP_START;
-		// VR_Saw_Debug(sprintf("chainsaw: %s hand's started by itself (flatscreen), fuel %g\n", VR_Saw_HandName(xHand), fuel));
 		int t94 = qc::VR_Saw_HandName (xHand).id ();
 		qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_started_by, QF (t94), fuel).bits ())));
 	}
-	// float chain = FALSE;
 	float chain = 0.0f;
-	// float cutting = FALSE;
 	float cutting = 0.0f;
-	// if(running)
 	if (running != 0.0f)
 	{
-		// chain = (VRGetFireButtonPressed(xHand) && !VRIsHandCarryingByForegrip(self, xHand));
 		chain = (E (G->self)->button0 * (xHand != qk::cVR_OffHand)) + (E (G->self)->button3 * (xHand == qk::cVR_OffHand)) &&
 		        !((((E (G->self)->weapon * (xHand != qk::cVR_OffHand)) +
 		            (E (G->self)->weapon2 * (xHand == qk::cVR_OffHand))) != 0.0f) *
 		          (!(!(float)((int)((E (G->self)->weaponflags * (xHand != qk::cVR_OffHand)) +
 		                            (E (G->self)->weaponflags2 * (xHand == qk::cVR_OffHand))) &
 		                      2))));
-		// fuel = fuel - frametime * (cvar_hget(cvarh_vr_chainsaw_idle_fuel_use) +
-		// chain * cvar_hget(cvarh_vr_chainsaw_fuel_use));
 		fuel = fuel - (G->frametime * (qbi::cvar_hget (G->cvarh_vr_chainsaw_idle_fuel_use) +
 		                               (chain * qbi::cvar_hget (G->cvarh_vr_chainsaw_fuel_use))));
-		// if(fuel <= 0)
 		if (fuel <= 0.0f)
 		{
-			// fuel = 0;
 			fuel = 0.0f;
-			// running = FALSE;
 			running = 0.0f;
-			// chain = FALSE;
 			chain = 0.0f;
-			// sound(self, chan, "vr/saw_stall.wav", 1, ATTN_NORM);
 			qc::sound (G->self, chan, drill ? Str::engine ("vr/drill/stop.wav") : qstr::vr_saw_stall_wav, 1.0f, qk::ATTN_NORM);
-			// VR_Saw_SetLoop(xHand, VR_SAW_LOOP_NONE);
 			qc::VR_Saw_SetLoop (game::self (), xHand, qk::VR_SAW_LOOP_NONE);
-			// loop = VR_SAW_LOOP_NONE;
 			loop = qk::VR_SAW_LOOP_NONE;
-			// VRGunHaptic(xHand, 0.2, 30, 0.5);
 			qc::VRGunHaptic (game::self (), xHand, 0.200000003f, 30.0f, 0.5f);
-			// if(xHand == cVR_OffHand) self.vr_saw_click_next2 = time + 0.5;
 			if (xHand == qk::cVR_OffHand)
 			{
 				game::self ().set (&qfields::vr_saw_click_next2, G->time + 0.5f);
-				// else                     self.vr_saw_click_next = time + 0.5;
 			}
 			else
 			{
 				game::self ().set (&qfields::vr_saw_click_next, G->time + 0.5f);
-				// VR_Saw_Debug(sprintf("chainsaw: %s hand's stalled: out of fuel\n", VR_Saw_HandName(xHand)));
 			}
 			int t95 = qc::VR_Saw_HandName (xHand).id ();
 			qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_stalled_out, QF (t95)).bits ())));
 			qc::VR_OneUse_SpentIn (game::self (), xHand, false); // the one-use weapons' spent tell (oneusecues)
 		}
-		// if(running)
 	}
 	if (running != 0.0f)
 	{
-		// float next = xHand == cVR_OffHand ? self.vr_saw_cut_next2 : self.vr_saw_cut_next;
 		float next = xHand == qk::cVR_OffHand ? E (G->self)->vr_saw_cut_next2 : E (G->self)->vr_saw_cut_next;
-		// float last = xHand == cVR_OffHand ? self.vr_saw_cut_last2 : self.vr_saw_cut_last;
 		float last = xHand == qk::cVR_OffHand ? E (G->self)->vr_saw_cut_last2 : E (G->self)->vr_saw_cut_last;
-		// if(chain && time >= next)
 		if (chain && (G->time >= next))
 		{
-			// if(VR_Chainsaw_Cut(xHand))
 			float drillBind = 0.f;
 			float t25 = sawCut (xHand, drillBind) != 0.0f;
 			if (QI (t25))
 			{
-				// last = time;
 				last = G->time;
 			}
-			// next = max(next + VR_SAW_TICK, time);
 			next = qbi::max_ (next + qk::VR_SAW_TICK, G->time);
 			// The drill bound in a tough foe: its bit stalls there a moment (no damage), a jolt, the motor straining.
 			if (drill && QI (t25) && drillBind > 0.f)
@@ -1312,33 +1039,23 @@ void VR_Chainsaw_Frame (float xHand)
 				           1.0f);
 				qc::VRGunHaptic (game::self (), xHand, drillBind, 30.0f, 1.0f);
 			}
-			// else if(!chain)
 		}
 		else if (!QI (chain))
 		{
-			// next = time;
 			next = G->time;
 		}
-		// if(xHand == cVR_OffHand)
 		if (xHand == qk::cVR_OffHand)
 		{
-			// self.vr_saw_cut_next2 = next;
 			game::self ().set (&qfields::vr_saw_cut_next2, next);
-			// self.vr_saw_cut_last2 = last;
 			game::self ().set (&qfields::vr_saw_cut_last2, last);
-			// else
-			// self.vr_saw_cut_next = next;
 		}
 		else
 		{
 			game::self ().set (&qfields::vr_saw_cut_next, next);
-			// self.vr_saw_cut_last = last;
 			game::self ().set (&qfields::vr_saw_cut_last, last);
-			// if(chain && time < last + 0.2)
 		}
 		if (chain && (G->time < (last + 0.200000003f)))
 		{
-			// cutting = TRUE;
 			cutting = 1.0f;
 		}
 		// The drill's bit grinding a wall (the engine's bore: vr_drill.cpp) cuts as a foe does: its loop, its buzz.
@@ -1347,72 +1064,53 @@ void VR_Chainsaw_Frame (float xHand)
 		{
 			cutting = 1.0f;
 		}
-		// float want = cutting ? VR_SAW_LOOP_CUT : chain ? VR_SAW_LOOP_RUN : VR_SAW_LOOP_IDLE;
 		float want = cutting != 0.0f ? qk::VR_SAW_LOOP_CUT : (chain != 0.0f ? qk::VR_SAW_LOOP_RUN : qk::VR_SAW_LOOP_IDLE);
-		// float playing = loop == VR_SAW_LOOP_START ? VR_SAW_LOOP_IDLE : loop;
 		float playing = loop == qk::VR_SAW_LOOP_START ? qk::VR_SAW_LOOP_IDLE : loop;
-		// if(want != playing)
 		if (want != playing)
 		{
-			// if(want == VR_SAW_LOOP_CUT)
 			if (want == qk::VR_SAW_LOOP_CUT)
 			{
-				// sound(self, chan, "vr/saw_cut.wav", 1, ATTN_NORM);
 				// (the drill's recorded set: a body's loop here; a wall's the client's, this channel silent)
 				const Str cutSound = !drill   ? qstr::vr_saw_cut_wav
 				                     : boring ? qstr::misc_null_wav
 				                              : Str::engine ("vr/drill/flesh.wav");
 				qc::sound (G->self, chan, cutSound, 1.0f, qk::ATTN_NORM);
-				// else if(want == VR_SAW_LOOP_RUN)
 			}
 			else if (want == qk::VR_SAW_LOOP_RUN)
 			{
-				// sound(self, chan, "vr/saw_run.wav", 1, ATTN_NORM);
 				// (the drill's recorded set: the motor is the client's, this channel silent)
 				qc::sound (G->self, chan, !drill ? qstr::vr_saw_run_wav : qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
-				// else
-				// sound(self, chan, "vr/saw_idle.wav", 1, ATTN_NORM);
 			}
 			else
 			{
 				qc::sound (G->self, chan, !drill ? qstr::vr_saw_idle_wav : qstr::misc_null_wav, 1.0f, qk::ATTN_NORM);
-				// VR_Saw_SetLoop(xHand, want);
 			}
 			qc::VR_Saw_SetLoop (game::self (), xHand, want);
 		}
-		// float buzz = xHand == cVR_OffHand ? self.vr_saw_buzz_next2 : self.vr_saw_buzz_next;
 		float buzz = xHand == qk::cVR_OffHand ? E (G->self)->vr_saw_buzz_next2 : E (G->self)->vr_saw_buzz_next;
-		// if(time >= buzz)
 		if (G->time >= buzz)
 		{
-			// VRGunHaptic(xHand, 0.12, cutting ? 90 : chain ? 70 : 45, cutting ? 0.8 : chain ? 0.4 : 0.15);
 			float ternary_77525 = cutting != 0.0f ? 90.0f : (chain != 0.0f ? 70.0f : 45.0f);
 			qc::VRGunHaptic (game::self (),
 			                 xHand,
 			                 0.119999997f,
 			                 ternary_77525,
 			                 cutting != 0.0f ? 0.800000012f : (chain != 0.0f ? 0.400000006f : 0.150000006f));
-			// if(xHand == cVR_OffHand)
 			if (xHand == qk::cVR_OffHand)
 			{
-				// self.vr_saw_buzz_next2 = time + 0.1;
 				game::self ().set (&qfields::vr_saw_buzz_next2, G->time + 0.100000001f);
-				// else
-				// self.vr_saw_buzz_next = time + 0.1;
 			}
 			else
 			{
 				game::self ().set (&qfields::vr_saw_buzz_next, G->time + 0.100000001f);
-				// else if(loop != VR_SAW_LOOP_NONE)
 			}
 		}
 	}
 	else if (loop != qk::VR_SAW_LOOP_NONE)
 	{
-		// VR_Saw_Silence(xHand); // (stopped some other way: its loop would play on)
+		// (stopped some other way: its loop would play on)
 		qc::VR_Saw_Silence (game::self (), xHand);
 	}
-	// if(!running && fuel <= 0 && VRGetFireButtonPressed(xHand) && !VRIsHandCarryingByForegrip(self, xHand))
 	if ((((!running) && (fuel <= 0.0f)) &&
 	     (E (G->self)->button0 * (xHand != qk::cVR_OffHand)) + (E (G->self)->button3 * (xHand == qk::cVR_OffHand))) &&
 	    !((((E (G->self)->weapon * (xHand != qk::cVR_OffHand)) + (E (G->self)->weapon2 * (xHand == qk::cVR_OffHand))) != 0.0f) *
@@ -1420,54 +1118,39 @@ void VR_Chainsaw_Frame (float xHand)
 	                        (E (G->self)->weaponflags2 * (xHand == qk::cVR_OffHand))) &
 	                  2)))))
 	{
-		// float click = xHand == cVR_OffHand ? self.vr_saw_click_next2 : self.vr_saw_click_next;
 		float click = xHand == qk::cVR_OffHand ? E (G->self)->vr_saw_click_next2 : E (G->self)->vr_saw_click_next;
-		// if(time >= click)
 		if (G->time >= click)
 		{
-			// sound(self, VRGetHandChannel(xHand), "gunclick.wav", 1, ATTN_NORM);
 			qc::sound (G->self,
 			           (qk::CHAN_HAND * (xHand != qk::cVR_OffHand)) + (qk::CHAN_HAND2 * (xHand == qk::cVR_OffHand)),
 			           qstr::gunclick_wav,
 			           1.0f,
 			           qk::ATTN_NORM);
-			// if(xHand == cVR_OffHand) self.vr_saw_click_next2 = time + 0.5;
 			if (xHand == qk::cVR_OffHand)
 			{
 				game::self ().set (&qfields::vr_saw_click_next2, G->time + 0.5f);
-				// else                     self.vr_saw_click_next = time + 0.5;
 			}
 			else
 			{
 				game::self ().set (&qfields::vr_saw_click_next, G->time + 0.5f);
-				// VR_Saw_Debug(sprintf("chainsaw: %s hand's trigger: empty click at %g\n", VR_Saw_HandName(xHand), time));
 			}
 			int t96 = qc::VR_Saw_HandName (xHand).id ();
 			qc::VR_Saw_Debug (Str (QI (bi::sprintf (qstr::chainsaw_s_hand_s_trigger_empty, QF (t96), G->time).bits ())));
 			qc::VR_OneUse_SpentIn (game::self (), xHand, true); // the one-use weapons' spent tell (oneusecues)
 		}
-		// flags = flags - (flags & QVR_WPNFLAG_SAW_STATE);
 	}
 	flags = flags - (float)((int)flags & (int)qk::QVR_WPNFLAG_SAW_STATE);
-	// if(running)
 	if (running != 0.0f)
 	{
-		// flags = flags | QVR_WPNFLAG_SAW_RUNNING;
 		flags = (float)((int)flags | (int)qk::QVR_WPNFLAG_SAW_RUNNING);
 	}
-	// if(chain)
 	if (chain != 0.0f)
 	{
-		// flags = flags | QVR_WPNFLAG_SAW_CHAIN;
 		flags = (float)((int)flags | (int)qk::QVR_WPNFLAG_SAW_CHAIN);
 	}
-	// VRSetWeaponFlags(xHand, flags);
 	qc::VRSetWeaponFlags (game::self (), xHand, flags);
-	// VRSetWeaponClip(xHand, fuel);
 	qc::VRSetWeaponClip (game::self (), xHand, fuel);
-	// VRSetAmmoCounter(xHand, ceil(fuel));
 	qc::VRSetAmmoCounter (game::self (), xHand, qbi::ceil (fuel));
-	// };
 }
 
 // vr_chainsaw.qc:724
@@ -1475,30 +1158,21 @@ void VR_Chainsaw_Impulse (Ent self, float xEmpty)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Chainsaw_Impulse);
-	// for(float h = 0; h < 2; h++)
 	float h = 0.0f;
 	while (frame.turn () && (h < 2.0f))
 	{
-		// float hand = h ? cVR_MainHand : cVR_OffHand;
 		float hand = h != 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
-		// if(VRGetWeapon(hand) != WID_CHAINSAW)
 		if (((self->weapon * (hand != qk::cVR_OffHand)) + (self->weapon2 * (hand == qk::cVR_OffHand))) != WID_CHAINSAW)
 		{
-			// continue;
-			// if(xEmpty)
 		}
 		else
 		{
 			if (xEmpty != 0.0f)
 			{
-				// VRSetWeaponClip(hand, 5);
 				qc::VRSetWeaponClip (self, hand, 5.0f);
 			}
-			// float flags = VRGetWeaponFlags(hand);
 			float flags = (self->weaponflags * (hand != qk::cVR_OffHand)) +
 			              (self->weaponflags2 * (hand == qk::cVR_OffHand));
-			// bprint(sprintf("chainsaw: %s hand: fuel %g, running %g, chain %g, cord %g\n", VR_Saw_HandName(hand),
-			// VRGetWeaponClip(hand), !!(flags & QVR_WPNFLAG_SAW_RUNNING), !!(flags & QVR_WPNFLAG_SAW_CHAIN), self.sawcord));
 			float t8 = qc::VR_Saw_HandName (hand).bits ();
 			float t90 = qc::VRGetWeaponClip (self, hand);
 			bi::bprint (bi::sprintf (qstr::chainsaw_s_hand_fuel_g_running,
@@ -1507,11 +1181,9 @@ void VR_Chainsaw_Impulse (Ent self, float xEmpty)
 			                         float (!(!(float)((int)flags & (int)qk::QVR_WPNFLAG_SAW_RUNNING))),
 			                         float (!(!(float)((int)flags & (int)qk::QVR_WPNFLAG_SAW_CHAIN))),
 			                         self->sawcord));
-			// }
 		}
 		h = h + 1.0f;
 	}
-	// };
 }
 
 // vr_chainsaw.qc:744
@@ -1519,46 +1191,34 @@ void VR_Chainsaw_StartAll (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Chainsaw_StartAll);
-	// for(float h = 0; h < 2; h++)
 	float h = 0.0f;
 	while (frame.turn () && (h < 2.0f))
 	{
-		// float hand = h ? cVR_MainHand : cVR_OffHand;
 		float hand = h != 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
-		// if(VRGetWeapon(hand) != WID_CHAINSAW || VRGetWeaponClip(hand) <= 0)
 		float t5 = self->weapon2 * (hand == qk::cVR_OffHand);
 		if ((((self->weapon * (hand != qk::cVR_OffHand)) + t5) != WID_CHAINSAW) ||
 		    (qc::VRGetWeaponClip (self, hand) <= 0.0f))
 		{
-			// continue;
-			// float flags = VRGetWeaponFlags(hand);
 		}
 		else
 		{
 			float flags = (self->weaponflags * (hand != qk::cVR_OffHand)) +
 			              (self->weaponflags2 * (hand == qk::cVR_OffHand));
-			// if(!(flags & QVR_WPNFLAG_SAW_RUNNING))
 			if (!QI ((float)((int)flags & (int)qk::QVR_WPNFLAG_SAW_RUNNING)))
 			{
-				// VRSetWeaponFlags(hand, flags | QVR_WPNFLAG_SAW_RUNNING);
 				qc::VRSetWeaponFlags (self, hand, (float)((int)flags | (int)qk::QVR_WPNFLAG_SAW_RUNNING));
-				// sound(self, VRGetGunChannel(hand), "vr/saw_start.wav", 1, ATTN_NORM);
 				qc::sound (self,
 				           (hand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (hand == qk::cVR_OffHand)),
 				           ((int)flags & drillFlag) != 0 ? Str::engine ("vr/drill/start.wav") : qstr::vr_saw_start_wav,
 				           1.0f,
 				           qk::ATTN_NORM);
-				// VR_Saw_SetLoop(hand, VR_SAW_LOOP_START);
 				qc::VR_Saw_SetLoop (self, hand, qk::VR_SAW_LOOP_START);
 			}
-			// bprint(sprintf("chainsaw: %s hand's started (test), fuel %g\n", VR_Saw_HandName(hand), VRGetWeaponClip(hand)));
 			float t10 = qc::VR_Saw_HandName (hand).bits ();
 			bi::bprint (bi::sprintf (qstr::chainsaw_s_hand_s_started_test, t10, qc::VRGetWeaponClip (self, hand)));
-			// }
 		}
 		h = h + 1.0f;
 	}
-	// };
 }
 
 // vr_chainsaw.qc:766
@@ -1566,16 +1226,12 @@ void VR_Chainsaw_DropAll (Ent self)
 {
 	QCPP_VM ();
 	const FnFrame frame (fnum::VR_Chainsaw_DropAll);
-	// for(float h = 0; h < 2; h++)
 	float h = 0.0f;
 	while (frame.turn () && (h < 2.0f))
 	{
-		// float hand = h ? cVR_MainHand : cVR_OffHand;
 		float hand = h != 0.0f ? qk::cVR_MainHand : qk::cVR_OffHand;
-		// if(VRGetWeapon(hand) == WID_CHAINSAW)
 		if (((self->weapon * (hand != qk::cVR_OffHand)) + (self->weapon2 * (hand == qk::cVR_OffHand))) == WID_CHAINSAW)
 		{
-			// DropWeaponInHand(self, hand, VRGetWeapon(hand), VRGetWeaponFlags(hand));
 			float t12 = (self->weapon * (hand != qk::cVR_OffHand)) + (self->weapon2 * (hand == qk::cVR_OffHand));
 			qc::DropWeaponInHand (self,
 			                      self,
@@ -1583,13 +1239,11 @@ void VR_Chainsaw_DropAll (Ent self)
 			                      t12,
 			                      (self->weaponflags * (hand != qk::cVR_OffHand)) +
 			                          (self->weaponflags2 * (hand == qk::cVR_OffHand)));
-			// VR_Saw_Silence(hand); // (the hand's loop: the prop plays its own)
+			// (the hand's loop: the prop plays its own)
 			qc::VR_Saw_Silence (self, hand);
 		}
-		// }
 		h = h + 1.0f;
 	}
-	// };
 }
 
 // vr_chainsaw.qc:781
@@ -1599,16 +1253,11 @@ void VR_Chainsaw_TakeNearest ()
 	const FnFrame frame (fnum::VR_Chainsaw_TakeNearest);
 	float t1 = F (82722); // (read before written on a path: the VM's slot)
 	float t0;
-	// entity best = world;
 	int best = G->world.ofs ();
-	// float bestDist = 1000;
 	float bestDist = 1000.0f;
-	// entity e = find(world, classname, "thrown_weapon");
 	int e = bi::find (G->world, fld::classname, qstr::thrown_weapon).ofs ();
-	// while(e)
 	while (frame.turn () && e)
 	{
-		// if(e.weapon == WID_CHAINSAW && vlen(e.origin - self.origin) < bestDist)
 		t0 = E (e)->weapon == WID_CHAINSAW;
 		if (QI (t0))
 		{
@@ -1616,59 +1265,36 @@ void VR_Chainsaw_TakeNearest ()
 		}
 		if (t0 && t1)
 		{
-			// best = e;
 			best = e;
-			// bestDist = vlen(e.origin - self.origin);
 			bestDist = qbi::vlen (E (e)->origin - E (G->self)->origin);
 		}
-		// e = find(e, classname, "thrown_weapon");
 		e = bi::find (Ent (e), fld::classname, qstr::thrown_weapon).ofs ();
 	}
-	// }
 	// float hand = VRIsHandEmpty(self, cVR_MainHand) ? cVR_MainHand : VRIsHandEmpty(self, cVR_OffHand) ? cVR_OffHand : -1;
 	float hand = qc::VRIsHandEmpty (G->self, qk::cVR_MainHand) != 0.0f
 	                 ? qk::cVR_MainHand
 	                 : (qc::VRIsHandEmpty (G->self, 0.0f) != 0.0f ? 0.0f : -1.0f);
-	// if(best == world || hand < 0 || !best.handtouch)
 	if (((best == G->world.ofs ()) || (hand < 0.0f)) || !(E (best)->handtouch))
 	{
-		// bprint("chainsaw: none lying within 1000 units, or no empty hand\n");
 		bi::bprint (qstr::chainsaw_none_lying_within_1000_units);
-		// return;
 		return;
 	}
-	// bprint(sprintf("chainsaw: taking the one %g units away (fuel %g) into the %s hand\n", bestDist, best.weaponinst.wi_clip,
 	t0 = E (best)->weaponinst.bits ();
-	// VR_Saw_HandName(hand)));
 	int t90 = qc::VR_Saw_HandName (hand).id ();
 	bi::bprint (bi::sprintf (qstr::chainsaw_taking_the_one_g_units, bestDist, E (QI (t0))->wi_clip, QF (t90)));
-	// entity oldSelf = self;
 	int oldSelf = G->self.ofs ();
-	// entity oldOther = other;
 	int oldOther = G->other.ofs ();
-	// self.touchinghand = hand;
 	game::self ().set (&qfields::touchinghand, hand);
-	// best.handtouch_hand = hand;
 	Ent (best).set (&qfields::handtouch_hand, hand);
-	// best.handtouch_ent = self;
 	Ent (best).set (&qfields::handtouch_ent, G->self);
-	// other = self;
 	G->other = G->self;
-	// self = best;
 	G->self = Ent (best);
-	// float oldCatching = forcegrabCatching;
 	float oldCatching = G->forcegrabCatching;
-	// forcegrabCatching = TRUE;
 	G->forcegrabCatching = 1.0f;
-	// best.handtouch();
 	QCALLD (E (best)->handtouch);
-	// forcegrabCatching = oldCatching;
 	G->forcegrabCatching = oldCatching;
-	// self = oldSelf;
 	G->self = Ent (oldSelf);
-	// other = oldOther;
 	G->other = Ent (oldOther);
-	// };
 }
 } // namespace qc
 
