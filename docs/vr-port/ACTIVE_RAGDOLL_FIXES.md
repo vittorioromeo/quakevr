@@ -93,3 +93,32 @@ With tests enabled, `vr_knockdown_debug 4` writes the active bone poses, release
 Toe travel and crossing cover the last 120 ms before release and the first 100 ms before a stride. The blade tip's minimum distance to a leg axis was 11.3 units after the change, down from 12.3 units. This is a joint-based proxy, without mesh thickness. Review clearance in a headset. The motion figures cover the server's published recovery poses and do not measure display latency.
 
 The expanded `ALL=1` run of `Misc/quakevr/ragdoll/rise_test.sh` checked 144 get-ups, including the armed variants and the Hell Knight. All passed the same height, speed, supported-feet and flip limits. The Hell Knight uses its grounded death in reverse for active recovery. A passive get-up can still fit either clip.
+
+## Armed crowds and allocation pressure
+
+Run `python Misc/quakevr/ragdoll/active_bench.py --base <private-base> --exe <path-to-ironwail> --out <new-directory> --allocations` with the test commands built in. Each firing-range process drives every soldier for the entire 1.5-second sample. The benchmark checks the actor-frame count and reports frame-time distributions separately from allocation tracing. The private base needs id1 and quakevr.
+
+Windows, Core i9-13900K, RTX 4090, mock VR with 1024² eyes and 4x MSAA. Each cell gives p95 / p99 / worst in milliseconds. The rates select simulation steps. The processes run uncapped without a headset compositor, so these numbers cannot establish refresh deadlines, thermal behavior or motion-to-photon latency.
+
+| Hz | Driven | Frame | CPU busy | Server | GPU eyes |
+|---:|---:|---|---|---|---|
+| 90 | 1 | 2.44 / 2.60 / 2.90 | 2.39 / 2.54 / 2.85 | 0.63 / 0.71 / 1.14 | 0.54 / 0.54 / 0.55 |
+| 90 | 4 | 3.72 / 3.83 / 4.52 | 3.66 / 3.77 / 4.47 | 1.42 / 1.66 / 2.01 | 0.67 / 0.70 / 0.70 |
+| 90 | 8 | 4.71 / 5.04 / 5.59 | 4.66 / 4.98 / 5.54 | 2.20 / 2.57 / 2.98 | 0.67 / 0.68 / 0.69 |
+| 90 | 16 | 6.71 / 7.07 / 7.42 | 6.66 / 7.01 / 7.36 | 3.40 / 3.65 / 3.96 | 0.76 / 0.77 / 0.78 |
+| 120 | 1 | 2.45 / 2.53 / 2.73 | 2.40 / 2.48 / 2.69 | 0.58 / 0.68 / 0.95 | 0.53 / 0.54 / 0.54 |
+| 120 | 4 | 3.62 / 4.11 / 4.24 | 3.57 / 4.06 / 4.19 | 1.41 / 1.60 / 1.97 | 0.69 / 0.73 / 0.73 |
+| 120 | 8 | 4.83 / 5.01 / 5.86 | 4.77 / 4.95 / 5.79 | 2.29 / 2.45 / 3.24 | 0.68 / 0.69 / 0.69 |
+| 120 | 16 | 6.41 / 7.13 / 7.61 | 6.36 / 7.05 / 7.56 | 3.25 / 3.64 / 3.75 | 0.73 / 0.74 / 0.75 |
+
+The table below compares main-thread heap traffic before and after reusing exact bone hulls and sizing decal bucket lists in one pass. It measures cumulative requests over 180 frames at 90 Hz, including temporary storage and rendering work. Allocation counts and requested bytes can peak on different frames. The retained memory of the process must be measured separately.
+
+| Scene | Requested MB before → after | Peak requests per frame before → after |
+|---|---:|---:|
+| 16 active soldiers | 15.26 → 7.34 | 182 → 182 |
+| 16 deaths, all retained | 20.93 → 13.69 | 380 → 231 |
+| 16 deaths, two retained | 14.40 → 6.59 | 256 → 219 |
+| 128 detached limbs, 64 retained | 30.81 → 15.04 | 1,732 → 800 |
+| Eight regrips, other hand holding | 1.98 → 1.98 | 259 → 278 |
+
+The limb burst's frame with the most requests fell from 20.43 to 7.52 MB. During recycling, the frame with the most requests grew from 0.15 to 0.75 MB. A separate 360-frame sample covering a knight's complete recovery requested 71,928 bytes, with up to five requests in one frame. Two runs each of the 32-ragdoll physics benchmark before and after the change produced the same hash across 608 parts.
