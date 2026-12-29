@@ -21,7 +21,8 @@ def check_warm(log, tally):
 def mixed(play, tally, folder):
     script = ["vr_enabled 1", "gamma 1", "contrast 1", "r_softemu 0", "vr_flat_grade 1",
               "deathmatch 0", "coop 1", "maxplayers 2", "map e1m1", "wait100",
-              "vr_mock_skip_layers 200", "vr_coop_flatseat 1", "wait150", "+left"]
+              "vr_mock_skip_layers 200", "vr_vk_pipeline_times", "vr_coop_flatseat 1", "wait150",
+              "vr_vk_pipeline_times", "+left"]
     for phase, oit, skip in (("joined", 0, 42), ("normal", 0, 0), ("skipped", 0, 42), ("resumed", 1, 0)):
         script += [f"r_oit {oit}", f"vr_mock_skip_layers {skip}", "wait10", f"echo VIEW_{phase}",
                    "vr_flatlook_info", "r_passlist 1", "wait1", "r_passlist 0"]
@@ -30,6 +31,12 @@ def mixed(play, tally, folder):
         script += ["vr_flatlook_info"]
     log = play("mixed", script + ["-left", "echo VIEW_end"], False)
     check_warm(log, tally)
+    stats = re.findall(r"pipeline first use: (\d+) compiled .*?, (\d+) queued waits \(([\d.]+) ms\)", log)
+    if tally.check(len(stats) == 2, "pipeline counts before and after the desktop joined"):
+        before, after = stats
+        tally.check(before[0] == after[0], "no pipeline missing from warmup on join")
+        # A queued wait can be a cache lookup or a driver compile. Keep the timing visible across machines.
+        print(f"Join waited for {int(after[1]) - int(before[1])} pipelines, {float(after[2]) - float(before[2]):.3f} ms total")
     for phase in ("joined", "normal", "skipped", "resumed"):
         block = log.partition("VIEW_" + phase)[2].partition("VIEW_")[0]
         passes = re.findall(r"vr_flatlook_info: passes (\d+)", block)

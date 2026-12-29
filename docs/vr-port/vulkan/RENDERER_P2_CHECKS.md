@@ -58,3 +58,24 @@ with synchronization validation enabled, 895,740 checks in total.
 Use `vr_vk_pipeline_times` immediately before a seat joins and after its first frames. The counters and milliseconds are cumulative for the device. Subtract the first reading from the second. Use `-vkpipelinewaits` to print the key and elapsed time of each queued wait. Check a run without validation for timing, and a separate run with validation for correctness. Compare the same cache state and device profile. The mobile compatibility profile still uses the host GPU and driver.
 
 On the test machine the managed sandbox blocked a local named-pipe wait inside NVIDIA telemetry during NGX shutdown. The same offline session completed normal NGX and Vulkan teardown on Windows outside the sandbox. The engine retains the existing shutdown watchdog. A blocked runtime can still trigger it. Check the three markers above even when the process returns success.
+
+### Timing the first draw and seat join
+
+The mixed test now samples `vr_vk_pipeline_times` on both sides of the join. It checks that no new
+pipeline had to be compiled because it was missing from the list. It prints the additional wait for
+entries already in the queue. Driver and machine load affect the latter.
+
+On the RTX 4090, the Vulkan 1.1 mobile profile could still leave both desktop world variants
+(`RGBA16F/D24S8/x4/v1`, with and without texture arrays) behind optional work. Two replays each
+spent about 2.99 s waiting for them at join. Letting the drawing thread take queued work immediately
+cut that to about 2.15 s when it recurred. A worker already compiling the requested pipeline remains
+its sole owner.
+
+The warm list now prioritizes those variants after the first eye draws, along with missing shadow
+and postprocessing priorities. In eight mixed replays without an application pipeline cache on that
+PC, waiting before the join totaled at most 0.060 ms per run. The join added at most 0.382 ms.
+Two corresponding desktop runs recorded no waits. Driver caches may still be warm. These numbers
+cover one PC with the mock headset and do not predict cold Quest driver times.
+
+Turning on the campaign terrace in `vrstart` also exposed thirteen missing desktop pipelines across
+the 1× native and DLAA paths at 3440×1440. Both replays logged zero misses with those entries added.

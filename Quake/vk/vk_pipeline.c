@@ -709,33 +709,37 @@ static void QueueWarm (const warm_list_t *list, bool priority)
 	SDL_UnlockMutex (lock);
 }
 
-// Somebody wants it now: to the queue's head, if no thread has it yet. In a quit no thread takes it any more: made here.
-static void Forward (entry_t *e)
+// First use on the render thread. If work hasn't started yet, take it out of the
+// prewarm queue and compile here, just as on a miss. Waiting for a low-priority worker
+// to finish an unrelated pipeline first can stall a draw even on a cache hit.
+static void Finish (entry_t *e)
 {
 	entry_t *before = NULL, *at;
-	bool	 mine;
 	SDL_LockMutex (lock);
 	for (at = first; at && at != e; at = at->next)
 		before = at;
-	if (at && before)
+	if (at)
 	{
-		before->next = e->next;
+		if (before)
+			before->next = e->next;
+		else
+			first = e->next;
 		if (last == e)
 			last = before;
-		e->next = first;
-		first = e;
-	}
-	mine = at && quitting;
-	if (mine)
-	{
-		first = e->next;
-		if (!first)
-			last = NULL;
+		running++;
+		SDL_UnlockMutex (lock);
+		Make (e);
+		SDL_LockMutex (lock);
+		running--;
 		waiting--;
+		SDL_CondBroadcast (done);
+	}
+	else
+	{
+		while (__atomic_load_n (&e->made, __ATOMIC_ACQUIRE) == WAITING)
+			SDL_CondWait (done, lock);
 	}
 	SDL_UnlockMutex (lock);
-	if (mine)
-		Make (e);
 }
 
 int qvk_pipelines_left (void)
@@ -895,11 +899,7 @@ static VkPipeline Use (entry_t *e, const qvk_state *s, bool fresh, bool wait)
 	if (__atomic_load_n (&e->made, __ATOMIC_ACQUIRE) == WAITING)
 	{
 		const double start = Sys_DoubleTime ();
-		Forward (e);
-		SDL_LockMutex (lock);
-		while (__atomic_load_n (&e->made, __ATOMIC_ACQUIRE) == WAITING)
-			SDL_CondWait (done, lock);
-		SDL_UnlockMutex (lock);
+		Finish (e);
 		firstUse.waited++;
 		const double ms = (Sys_DoubleTime () - start) * 1000.;
 		firstUse.waitMs += ms;

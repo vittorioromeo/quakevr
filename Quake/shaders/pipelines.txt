@@ -640,14 +640,14 @@ quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGB10_A2/D24S8/x1/v1
 quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x1/v2/rate
 
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              scene:R11G11B10F/D32FS8/x4/v1          # r_alias_meshpool.c:23; msaa
-quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1                    # r_alias_meshpool.c:23; msaa
+quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              shadow:-/D32F/x1/v1 first # r_alias_meshpool.c:23; msaa
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:R11G11B10F/D24S8/x1/v1           # r_alias_meshpool.c:23; 16 scenes
-quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:R11G11B10F/D24S8/x4/v1           # r_alias_meshpool.c:23; msaa
+quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:R11G11B10F/D24S8/x4/v1 first # r_alias_meshpool.c:23; msaa
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:R11G11B10F/D32FS8/x4/v1          # r_alias_meshpool.c:23; msaa
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:RGBA16F/D24S8/x1/v1              # r_alias_meshpool.c:23; flat_beam, flat_split
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|-|IQM|TRIANGLES              scene:R11G11B10F/D32FS8/x4/v1          # r_alias_meshpool.c:23; msaa
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|-|IQM|TRIANGLES              scene:RGB10_A2/D24S8/x1/v1             # r_alias_meshpool.c:23; world_depthwrite
-quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|-|IQM|TRIANGLES              shadow:-/D32F/x1/v1                    # r_alias_meshpool.c:23; msaa
+quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|-|IQM|TRIANGLES              shadow:-/D32F/x1/v1 first # r_alias_meshpool.c:23; msaa
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # r_alias_meshpool.c:23; taa
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:R11G11B10F/D24S8/x1/v1           # r_alias_meshpool.c:23; 52 scenes
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:R11G11B10F/D24S8/x4/v1 first           # r_alias_meshpool.c:23; msaa
@@ -669,7 +669,7 @@ quest  light_shafts                                                             
 quest  light_shafts                                                                -           -    PREMUL|RGBA|-|VEC4_4|TRIANGLES             scene:R11G11B10F/D24S8/x4/v1           # vr_amb_shafts.cpp:1373; msaa
 quest  light_shafts                                                                -           -    PREMUL|RGBA|-|VEC4_4|TRIANGLES             scene:R11G11B10F/D32FS8/x4/v1          # vr_amb_shafts.cpp:1373; msaa
 quest  light_shafts                                                                -           -    PREMUL|RGBA|-|VEC4_4|TRIANGLES             scene:RGBA16F/D24S8/x1/v1              # vr_amb_shafts.cpp:1373; flat_beam, flat_water
-quest  sun_volume_cached                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 half:RGBA16F/-/x1/v1                   # vr_amb_sunvol.cpp:799; 38 scenes
+quest  sun_volume_cached                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 half:RGBA16F/-/x1/v1 first # vr_amb_sunvol.cpp:799; 38 scenes
 quest  sun_volume_composite                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x1/v1           # vr_amb_sunvol.cpp:812; 29 scenes
 quest  sun_volume_composite                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v1          # vr_amb_sunvol.cpp:812; msaa
 quest  sun_volume_composite                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGB10_A2/D24S8/x1/v1             # vr_amb_sunvol.cpp:812; post_tone, world_depthwrite
@@ -722,15 +722,15 @@ quest  viewblend                                                                
 quest  viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGBA16F/D24S8/x1/v1              # view.c:606; flat_water
 quest  viewblend                                                                   -           -    REVSUB|RGBA|-|NONE|TRIANGLES               wounds:RGBA8/-/x1/v1                   # vr_wounds.cpp:710; beam, firefields, gore
 quest  bloom_bright                                                                -           -    ALPHA|RGBA|-|NONE|TRIANGLES                bloom:R11G11B10F/-/x1/v1               # vr_bloom.cpp:241; flat_aa, flat_hdr, flat_retro
-quest  bloom_bright                                                                -           -    NONE|RGBA|-|NONE|TRIANGLES                 bloom:R11G11B10F/-/x1/v1               # vr_bloom.cpp:241; 13 scenes
+quest  bloom_bright                                                                -           -    NONE|RGBA|-|NONE|TRIANGLES                 bloom:R11G11B10F/-/x1/v1 first # vr_bloom.cpp:241; 13 scenes
 quest  bloom_down                                                                  -           -    ALPHA|RGBA|-|NONE|TRIANGLES                bloom:R11G11B10F/-/x1/v1               # vr_bloom.cpp:241; flat_aa, flat_hdr, flat_retro
-quest  bloom_down                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 bloom:R11G11B10F/-/x1/v1               # vr_bloom.cpp:241; 13 scenes
+quest  bloom_down                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 bloom:R11G11B10F/-/x1/v1 first # vr_bloom.cpp:241; 13 scenes
 quest  bloom_mean                                                                  -           -    ALPHA|RGBA|-|NONE|TRIANGLES                bloom:R11G11B10F/-/x1/v1               # vr_bloom.cpp:241; flat_aa, flat_hdr, flat_retro
-quest  bloom_mean                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 bloom:R11G11B10F/-/x1/v1               # vr_bloom.cpp:241; 13 scenes
+quest  bloom_mean                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 bloom:R11G11B10F/-/x1/v1 first # vr_bloom.cpp:241; 13 scenes
 quest  bloom_up                                                                    -           -    ALPHA|RGBA|-|NONE|TRIANGLES                bloom:R11G11B10F/-/x1/v1               # vr_bloom.cpp:241; flat_aa, flat_hdr, flat_retro
-quest  bloom_up                                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 bloom:R11G11B10F/-/x1/v1               # vr_bloom.cpp:241; 13 scenes
+quest  bloom_up                                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 bloom:R11G11B10F/-/x1/v1 first # vr_bloom.cpp:241; 13 scenes
 quest  bullet_trails                                                               -           -    ALPHA|RGBA|-|VEC4_3|TRIANGLES              scene:R11G11B10F/D24S8/x1/v1           # vr_bttrails.cpp:628; bullettime
-quest  envmap                                                                      -           -    NONE|RGBA|-|ENVMAP|TRIANGLES               cube:R11G11B10F/D32F/x1/v1             # vr_envmap.cpp:726; msaa
+quest  envmap                                                                      -           -    NONE|RGBA|-|ENVMAP|TRIANGLES               cube:R11G11B10F/D32F/x1/v1 first # vr_envmap.cpp:726; msaa
 quest  envmap                                                                      -           -    NONE|RGBA|-|ENVMAP|TRIANGLES               cube:RGBA16F/D32F/x1/v1                # vr_envmap.cpp:745; msaa
 quest  flat_hdr_present                                                            -           -    NONE|RGBA|-|NONE|TRIANGLES                 post:RGBA16F/-/x1/v1                   # vr_flathdr.cpp:394; flat_hdr
 quest  flat_hdr_sdr                                                                -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:window/x1/v1                    # vr_flathdr.cpp:952; flat_hdr
@@ -749,7 +749,7 @@ quest  hidden_area                                                              
 quest  hidden_area                                                                 -           -    NONE|RGBA|-|VEC4|TRIANGLES                 scene:RGBA16F/D24S8/x4/v1              # vr_stereo.cpp
 quest  hidden_area                                                                 -           -    NONE|RGBA|-|VEC4|TRIANGLES                 scene:RGBA8/D24S8/x1/v2                # vr_stereo.cpp
 quest  hidden_area                                                                 -           -    NONE|RGBA|-|VEC4|TRIANGLES                 scene:RGBA8/D24S8/x1/v1                # vr_stereo.cpp
-quest  mirror                                                                      -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:RGB10_A2/-/x1/v1                # vr_stereo.cpp
+quest  mirror                                                                      -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:RGB10_A2/-/x1/v1 first # vr_stereo.cpp
 quest  mirror                                                                      -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA8/-/x1/v1                    # vr_stereo.cpp
 quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # vr_gfx_gl.cpp:2453; taa
 quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x1/v1           # vr_gfx_gl.cpp:2453; 51 scenes
@@ -762,11 +762,11 @@ quest  vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_
 quest  permdecals_bake                                                             -           -    MIN|RGBA|-|VEC4_2|TRIANGLES                decals:RGB10_A2/-/x1/v1                # vr_permdecals.cpp:1301; firefields, gore, wounds
 quest  permdecals_bake                                                             -           -    MOD2X|RGBA|-|VEC4_2|TRIANGLES              decals:RGB10_A2/-/x1/v1                # vr_permdecals.cpp:1301; 31 scenes
 quest  permdecals_bake                                                             -           -    NONE|RGBA|-|VEC4_2|TRIANGLES               decals:RGB10_A2/-/x1/v1                # vr_permdecals.cpp:1301; 64 scenes
-quest  postprocess[PALETTIZE=0]                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 eye:RGBA8/-/x1/v1/flipped              # gl_rmain.c
+quest  postprocess[PALETTIZE=0]                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 eye:RGBA8/-/x1/v1/flipped first # gl_rmain.c
 quest  postprocess[PALETTIZE=0]                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 eye:RGBA8/-/x1/v2/flipped              # gl_rmain.c
 quest  postprocess[PALETTIZE=0]                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA8/-/x1/v2                    # gl_rmain.c
 quest  scene_distances[SAMPLES=0]                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 distances:R32F/-/x1/v1                 # vr_water.cpp:872; 64 scenes
-quest  shadow_depth                                                                -           -    NONE|NO_COLOR|-|SHADOW|TRIANGLES           shadow:-/D32F/x1/v1                    # vr_lighting.cpp:813; msaa
+quest  shadow_depth                                                                -           -    NONE|NO_COLOR|-|SHADOW|TRIANGLES           shadow:-/D32F/x1/v1 first # vr_lighting.cpp:813; msaa
 quest  taa_apply                                                                   -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # vr_temporal.cpp: resolve; taa
 quest  taa_apply                                                                   -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v1                  # vr_temporal.cpp: resolve; flat_aa
 quest  upscale_compose                                                             -           -    NONE|RGBA|-|NONE|TRIANGLES                 eye:RGBA8/-/x1/v1/flipped              # vr_upscale.cpp: drawEye; upscale
@@ -820,7 +820,7 @@ quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                   
 quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/D24S8/x1/v2/flipped          # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  eye:RGBA8/D24S8/x1/v1/flipped          # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA8/-/x1/v1                    # vr_gfx_gl.cpp
-quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v1/flipped              # vr_gfx_gl.cpp
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v1/flipped first # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/-/x1/v1               # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                eye:RGBA8/D24S8/x4/v2/flipped          # vr_gfx_gl.cpp
@@ -961,6 +961,8 @@ quest  alias[OIT=0,MODE=0,ALPHATEST=1,POSEVERTTYPE=0]                           
 quest  alias[OIT=0,MODE=0,ALPHATEST=1,POSEVERTTYPE=0]                              0x80000000  1    NONE|RGBA|WIRE+COVERAGE|MDL|TRIANGLES      scene:RGBA16F/D24S8/x4/v1              # r_alias_meshpool.c, recorded
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              scene:RGBA16F+RGBA32F/D24S8/x1/v1      # r_alias_meshpool.c, recorded
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              scene:RGBA16F/D24S8/x1/v1              # r_alias_meshpool.c, recorded
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES               scene:RGBA16F/D24S8/x4/v1 first # mixed view, desktop player joining
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES               scene:RGBA16F/D24S8/x4/v1 first # mixed view, desktop player joining
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              scene:RGBA16F/D24S8/x4/v1 first              # r_alias_meshpool.c, recorded
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|-|IQM|TRIANGLES              scene:RGBA16F+RGBA32F/D24S8/x1/v1      # r_alias_meshpool.c, recorded
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|-|IQM|TRIANGLES              scene:RGBA16F/D24S8/x1/v1              # r_alias_meshpool.c, recorded
@@ -2529,13 +2531,11 @@ quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                   
 quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                     -           -    NONE|RGBA|-|GFX|TRIANGLES                 scene:RGBA16F/D24S8/x4/v2              # D3 model checks
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                0x80        1    NONE|RGBA|MOTION|WORLD|TRIANGLES          scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # D3 model checks
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES               scene:RGB10_A2/D24S8/x1/v1             # D3 model checks
-quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES               scene:RGBA16F/D24S8/x4/v1              # D3 model checks
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES               scene:RGBA16F/D24S8/x4/v2              # D3 model checks
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                0x80000088  1    NONE|RGBA|-|WORLD|TRIANGLES               scene:R11G11B10F/D24S8/x4/v1           # D3 model checks
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                0x80000088  1    NONE|RGBA|-|WORLD|TRIANGLES               scene:RGB10_A2/D24S8/x4/v1             # D3 model checks
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                0x80        1    NONE|RGBA|MOTION|WORLD|TRIANGLES          scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # D3 model checks
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES               scene:RGB10_A2/D24S8/x1/v1             # D3 model checks
-quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES               scene:RGBA16F/D24S8/x4/v1              # D3 model checks
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES               scene:RGBA16F/D24S8/x4/v2              # D3 model checks
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                0x80000088  1    NONE|RGBA|-|WORLD|TRIANGLES               scene:R11G11B10F/D24S8/x4/v1           # D3 model checks
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                0x80000088  1    NONE|RGBA|-|WORLD|TRIANGLES               scene:RGB10_A2/D24S8/x4/v1             # D3 model checks
@@ -2750,3 +2750,18 @@ play   moss                                                                     
 play   rain                                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D32FS8/x1/v1             # flat HDR, no MSAA
 play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/D32FS8/x1/v1             # flat HDR, no MSAA
 play   rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D32FS8/x1/v1             # flat HDR, no MSAA
+
+# vrstart in desktop flatscreen mode at 1x, with and without motion vectors.
+play  alias_depth[POSEVERTTYPE=0]  -  1  NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1 first
+play  carved_text  -  -  MOD|RGBA|-|CARVED|TRIANGLES  scene:RGBA16F+RGBA32F/D32FS8/x1/v1 first
+play  carved_text  -  -  MOD|RGBA|-|CARVED|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1 first
+play  dust_motes  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA16F+RGBA32F/D32FS8/x1/v1 first
+play  heat_haze  -  -  NONE|RGBA|-|VEC4|TRIANGLES  scene:RGBA16F+RGBA32F/D32FS8/x1/v1 first
+play  light_shafts  -  -  PREMUL|RGBA|-|VEC4_4|TRIANGLES  scene:RGBA16F+RGBA32F/D32FS8/x1/v1 first
+play  moss  -  -  NONE|RGBA|-|BLADES|TRIANGLES  scene:RGBA16F+RGBA32F/D32FS8/x1/v1 first
+play  sky_cubemap[ANIM=0,DITHER=0]  -  -  NONE|RGBA|-|WORLD|TRIANGLES  scene:RGBA16F+RGBA32F/D32FS8/x1/v1 first
+play  sky_cubemap[ANIM=0,DITHER=0]  -  -  NONE|RGBA|-|WORLD|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1 first
+play  vr_particles_half_depth  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA16F+RGBA32F/D32FS8/x1/v1 first
+play  vr_particles_half_depth  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1 first
+play  world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=0]  -  1  NONE|RGBA|-|WORLD_WIND|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1 first
+play  world[OIT=0,DITHER=0,MODE=1,WORLD_ARRAYS=0]  -  1  NONE|RGBA|MOTION|WORLD_WIND|TRIANGLES  scene:RGBA16F+RGBA32F/D32FS8/x1/v1 first
