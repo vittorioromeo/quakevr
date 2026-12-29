@@ -541,6 +541,7 @@ void finish()
     {
         writeStats(f, seriesNames[i], s[i]);
     }
+    writeStats(f, "server_ms", stats(c.cpuPhase[profile::Server]));
     writeStats(f, "gpu_eyes_ms", eyes);
     writeStats(f, "pose_to_submit_ms", stats(c.poseToSubmit));
     writeStats(f, "render_scale", stats(c.renderScale));

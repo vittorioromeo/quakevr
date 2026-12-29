@@ -16,14 +16,14 @@ This tracks the [26 review findings](ENEMY_AI_REVIEW_2026-12-29.md) in the share
 | 8 | Release the owned marker when sight returns, even if a sound reset the trail phase. | Trail case 125 exercises pursuit and expiry. The exact sound race remains untested |
 | 9 | Preserve the patrol corner and pause deadline through alerts, restore the walking goal after enemy death and avoid erasing the path on timeout. | Source review |
 | 10 | Require vertical proximity for investigation and return. Keep horizontal steering separate. | Source review |
-| 11 | Key lean timing and concurrent lamp evidence by entity lifetime and player. | Single-lamp swaps tested. Simultaneous lamps and reconnects remain untested |
+| 11 | Key lean timing and concurrent lamp evidence by entity lifetime and player. | Scenes 135–137 check simultaneous lamps, refresh and expiry, then reconnect a guest in the same slot |
 | 12 | Use the stealth sight path for eligible Arcane Dimensions player targets. Allow mesh steering after the mod's movement restrictions. | AD stress workload |
 | 13 | Consume Armagon's straight-run request on entry, including early exits. | Source review |
 | 14 | Stream mover polygon matches through Detour's query callback. | Mover counts compared in scene 125. No synthetic oversized lift |
 | 15 | Discard corridors, link state and search history when the hull class changes. | Source review |
 | 16 | Normalize yaw differences, repair the southwest diagonal and restore flags and support on a rejected turn. | Base and AD movement workloads |
 | 17 | Apply armed backstep speed once. | Source review |
-| 18 | Distinguish built, empty and failed tiles. Retain the saved original, allocate before removal, count retries and requeue failures. A failed insert can leave a gap until retry. | Real obstacle batches. No allocation or insertion fault injection |
+| 18 | Distinguish built, empty and failed tiles. Retain the saved original, allocate before removal, count retries and requeue failures. Detour validates replacement tiles before releasing the current one. | Obstacle batches plus an isolated allocation failure, rejected replacement and successful retry in vr_nav_tileretry_test |
 | 19 | Resolve dead, freed and invalid charmer targets before launcher retreat. | Source review |
 | 20 | Respect friendly-fire decisions at the eye and muzzle, preserve physical cover and reuse a release for the same blocker for 0.4 seconds. | Scene 63 sets and verifies each phase synchronously and requires real careless hits |
 | 21 | Compare the Lance's clip with the weapon's shot cost on recovery and selection. | Source review |
@@ -82,3 +82,52 @@ Run [ai_regression.py](../../Misc/quakevr/multiplayer/ai_regression.py) with `py
 Local evidence lives under `scratch/ai-review-0afb6d36`. See `verified.log` for the local suite and `verify-bots.log` for the rerun after adding the combined case and correcting the waypoint. See `coop2/fullshot.log`, `coop2/after-online.log`, `coop2/mixed-guest.log`, `coop2/mixed-host.log` and `trail/dedic3.log` for the other scenarios. The local script does not launch network peers.
 
 The tests use software headset input and local UDP. Physical VR, standalone Quest, real network impairment, save/load across these changes and exhaustive campaign combinations remain unverified. A scenario pass only establishes the behavior it asserts.
+
+## Integrated stress replay
+
+Run [ai_bench.py](../../Misc/quakevr/multiplayer/ai_bench.py) against a private game install with
+registered data and Arcane Dimensions. Each map runs for 1,152 frames with seed 7, a 90 Hz
+simulation, mock VR and no navigation disk cache. Both profilers run independently of the timed
+capture. The tick sample covers the first 280 ticks. Allocation tracing covers the full window.
+
+```powershell
+python Misc/quakevr/multiplayer/ai_bench.py build/win-release/ironwail.exe <private-basedir> --label integrated --profile
+```
+
+Use `--maps e4m7` for the base game alone. The console logs stay under the private base and
+`quakevr/profile/bench/*.summary.json` contains frame and server percentiles, heap demand, slow
+frames and navigation waits. The worst navigation wait counter includes map loading. The count and
+sum subtract the sample taken before the timed window. Keep runs on the same machine and reverse
+the executable order in the second pair.
+
+The Windows comparison below ran the integrated baseline and the changes through `5e2d15c6ee`
+in the order A, B, B, A. Each row is a separate run. E4M7 went from 79 to 65 live monsters in all
+four runs and ad_tears from 518 to 462. Times are milliseconds. Requests are on the main thread.
+
+| Scene | Build | Mean | p95 | p99 | Worst | Server mean | Requests/frame | Peak requests | Navigation waits, total ms |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| E4M7 | A | 1.318 | 2.372 | 2.855 | 6.170 | 0.905 | 5.19 | 610 | 3.54 |
+| E4M7 | B | 1.295 | 2.292 | 3.311 | 14.868 | 0.895 | 4.40 | 592 | 7.95 |
+| E4M7 | B | 1.340 | 2.474 | 3.038 | 4.934 | 0.915 | 4.40 | 592 | 3.93 |
+| E4M7 | A | 1.293 | 2.320 | 3.156 | 10.621 | 0.893 | 5.24 | 610 | 0.29 |
+| ad_tears | A | 11.700 | 23.030 | 31.318 | 48.391 | 9.943 | 18.39 | 2,217 | 25.43 |
+| ad_tears | B | 11.366 | 22.642 | 28.033 | 53.725 | 9.622 | 12.54 | 556 | 20.42 |
+| ad_tears | B | 11.320 | 22.112 | 28.726 | 44.815 | 9.575 | 12.28 | 552 | 21.28 |
+| ad_tears | A | 11.663 | 22.814 | 28.923 | 63.386 | 9.911 | 18.19 | 2,218 | 20.16 |
+
+The AD mean and p99 improved in both pairs. E4M7 frame times were mixed. The AD stress case
+still exceeds 11.11 ms even on average. These are CPU measurements with mock inputs.
+A separate replay produced different start and end counts (520 to 463), so verify the counts
+before interpreting small differences.
+
+- The largest allocation burst came from building hulls for dormant trains. Preparing small trains
+  at load removed both builds during the measured fight. Preparing two trains with over 1,000 brushes
+  each added more than a second to loading. The 64-brush limit kept that stage at 113 ms vs 112 ms
+  before the change.
+- Triangle storage is reserved on a held mesh cache miss. Box3D recycles up to 128 empty triangle
+  buffers per world. Trigger queries use contiguous linked boxes and skip hand tests for props.
+  The trigger check itself took 1.08 vs 1.50 ms per profiled tick. Box3D still accounted for about
+  8 ms per tick including its nested calls in the initial burst.
+- Mixed piles, rocks, debris and the water scene gave matching final hashes across builds.
+  Serial runs matched for 32 ragdolls with 608 parts. Repeated explosions varied even between runs
+  of the baseline. Both network lockstep fixtures passed with matching game, physics and path hashes.
