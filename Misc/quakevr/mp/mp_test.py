@@ -2109,6 +2109,86 @@ def split_network(s):
     s.check("deltas resume", int(resumed["delta"]) > int(end["delta"]), str(resumed))
 
 
+def blades(s):
+    """Flat guest walks back with an embedded sword. VR guest grips a skewered gib while the first player watches."""
+    srv, a, b, ea, eb = join(s, level="vrtesthall", lag=40, jitter=9, flat="B",
+                             srv_first="developer 1; vr_embed 1; vr_knockdown 0; vr_hit_stagger 0; vr_melee_push 0")
+    put_at(srv, a, ea, (-110, -180, 25), 90)
+    put_at(srv, b, eb, (0, -180, 25), 90)
+
+    def report(inst, ent=0, action=0):
+        start = inst.mark()
+        inst.cmd("vr_mp_blade %d %d" % (ent, action) if ent else "vr_mp_skewer")
+        _, line = inst.wait(r"mp_(blade|skewer): ", 5, start, "blade report")
+        return {k: float(v) for k, v in fields(line).items()}
+
+    def rest(seconds):
+        server_time_past(srv, server_time(srv) + seconds)
+
+    def xyz(d):
+        return tuple(d[k] for k in "xyz")
+
+    rest(0.4)
+    report(srv, eb, 1)  # sword, movable crate
+    rest(0.6)
+    b.cmd("vr_flat_punch v")
+    rest(0.9)
+    first = report(srv, eb)
+    s.check("flat guest embedded the blade within arm's reach", first["held"] and first["past"] < 0 and
+            first["eye"] > 0 and first["seen"] > 0, str(first))
+    b.cmd("+back")
+    try:
+        rest(0.22)
+        moved = report(srv, eb)
+        s.check("the handle and the player moved together", moved["held"] and moved["seen"] > first["seen"] + 4
+                and moved["eye"] > first["eye"] + 4, str(moved))
+        # Stop pulling the crate along the floor. The handle can now go out of reach.
+        srv.cmd("tune vr_embed_prop_force 0; tune vr_embed_prop_lift 0")
+        for _ in range(60):
+            released = report(srv, eb)
+            if not released["held"]:
+                break
+    finally:
+        b.cmd("-back")
+    origin = org_of(status(srv), "mp_client", "slot", eb - 1)
+    s.check("the hand lets go before backing 150 units", not released["held"] and origin and origin[1] > -330,
+            "%s at %s" % (released, origin))
+    rest(0.2)
+    after = report(srv, eb)
+    s.check("reach samples cleared on release", after["past"] == after["seen"] == after["eye"] == 0, str(after))
+
+    grip_then_give(srv, a, "vr_mock_hand main 0.02 1.26 -0.25 0 0 0; vr_mock_button main grip 1", impulse=163)
+    weapon_until(s, srv, ea, 13)
+    rest(0.5)
+    item = int(report(srv, ea, 2)["item"])
+    if not item:
+        raise StepFailed("no gib skewered on the guest's sword")
+    rest(0.4)
+    point = xyz(report(srv, ea))
+    spare = report(b)
+    s.check("only the holder receives the load", report(a)["load"] > 0 and spare["load"] == spare["grip"] == 0)
+    a.cmd("vr_mock_hand_glide 0; vr_mock_hand_to off %.2f %.2f %.2f" % (point[0] - 1, point[1], point[2]))
+    rest(0.3)
+    a.cmd("vr_mock_button off grip 1")
+    rest(0.5)
+    held = report(a)
+    s.check("off hand on the gib instead of the blade", held["grip"] == item and report(srv, ea)["grip"] == 1
+            and dist(xyz(held), (0, 0, 0)) > 0, str(held))
+    a.cmd("vr_mock_hand main 0.02 1.33 -0.25 0 0 0")
+    rest(0.5)
+    pinned, remote = report(a), report(srv, ea)
+    s.check("the same grip follows the moving blade", pinned["grip"] == item and remote["grip"] == 1
+            and dist(point, xyz(remote)) > 1 and dist(xyz(held), xyz(pinned)) < 0.1, "%s %s" % (pinned, remote))
+    seen = world_of(b)[0].get(item)
+    s.check("observer sees the gib move without acquiring a grip", seen and seen[0] == "progs/gib1.mdl"
+            and dist(seen[3], xyz(remote)) < 1 and not report(b)["grip"], str(seen))
+    a.cmd("vr_mock_button off grip 0")
+    rest(0.4)
+    released = report(a)
+    s.check("releasing just the off hand keeps the load", released["load"] > 0 and not released["grip"]
+            and not report(srv, ea)["grip"], str(released))
+
+
 def arm_strokes(s):
     """A listen player and a delayed guest use the same motion for the melee sound gate."""
     srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", lag=60, jitter=15)
@@ -17938,6 +18018,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             split_lifecycle(s)
         elif test == "mp_split_network":
             split_network(s)
+        elif test == "mp_blades":
+            blades(s)
         elif test == "mp_arm_strokes":
             arm_strokes(s)
         elif test in ("mp_selfshot_hand", "mp_selfshot_hand_listen"):
@@ -18301,6 +18383,7 @@ SUITE = [
     ("mp_selfshot_listen", ()),
     ("mp_selfshot_hand", ()),
     ("mp_selfshot_hand_listen", ()),
+    ("mp_blades", ()),
     ("mp_arm_strokes", ()),
     ("mp_death_budget", ()),
     ("mp_seat_matrix", ()),

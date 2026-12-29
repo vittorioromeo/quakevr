@@ -66,6 +66,7 @@
 #include "vr_trace_client.hpp"
 #include "vr_view.hpp"
 #include "vr_lagcomp.hpp"
+#include "vr_held.hpp"
 #include "vr_wounds.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
@@ -787,6 +788,20 @@ extern "C" void VR_MpTestViewInit(void)
     Cmd_AddCommand("vr_mp_status", mptestStatus_f);
     Cmd_AddCommand("vr_mp_clip", clip_f);   // (ammosync2)
     Cmd_AddCommand("vr_mp_world", world_f); // (B15)
+#ifndef QVR_NO_TESTS
+    Cmd_AddCommand("vr_mp_skewer",
+                   []
+    {
+        glm::vec3 local;
+        const int grip = qvr::held::remoteSkewerGrip(0, local);
+        Con_Printf("mp_skewer: load=%.3f grip=%d x=%.3f y=%.3f z=%.3f\n",
+                   qvr::held::skewerLoad(1).x,
+                   grip,
+                   local.x,
+                   local.y,
+                   local.z);
+    });
+#endif
     Cmd_AddCommand("vr_mp_trace", trace_f);
     Cmd_AddCommand("vr_mp_legtrace", legTrace_f); // (mpbodysync)
     Cmd_AddCommand("vr_mp_lockstep_status", lockstepStatus_f);

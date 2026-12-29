@@ -184,7 +184,7 @@ server authoritative game/vr_mg_func_bob game/vr_mg_func_toss game/vr_mg_horde g
 server authoritative game/vr_mg_hub game/vr_mg_hub_test game/vr_mg_lights game/vr_mg_model game/vr_mg_particles
 server authoritative game/vr_mg_rope game/vr_mg_rotate game/vr_mg_trigger_test game/vr_mg_triggers
 server authoritative game/vr_mg_world game/vr_mg_world_test game/vr_momentum_test game/vr_monster_kinds
-server authoritative game/vr_monsters_test game/vr_motion game/vr_mount game/vr_mpgame_test
+server authoritative game/vr_monsters_test game/vr_motion game/vr_mount game/vr_mpblade_test game/vr_mpgame_test
 server authoritative game/vr_mpwpnhands_test game/vr_nail_test game/vr_nailpistol game/vr_nailpistol_test
 server authoritative game/vr_nplava_test game/vr_ogre_friends game/vr_ogre_friends_test game/vr_ogrereach_test
 server authoritative game/vr_agbodypose_test

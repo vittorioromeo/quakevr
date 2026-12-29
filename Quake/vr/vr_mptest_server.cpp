@@ -4,6 +4,10 @@ namespace to
 {
 void test_f(); // (Quake/game/vr_to_test.cpp)
 }
+namespace mpblade
+{
+void test_f();
+}
 namespace achieve
 {
 void test_f(); // (Quake/game/vr_achieve_test.cpp)
@@ -288,6 +292,7 @@ extern "C" void VR_MpTestInit(void)
     Cmd_AddCommand("vr_mp_after", after_f);
 #ifndef QVR_NO_TESTS
     Cmd_AddCommand("vr_msgto_test", to::test_f);
+    Cmd_AddCommand("vr_mp_blade", mpblade::test_f);
     Cmd_AddCommand("vr_achievements_test", achieve::test_f);
 #endif
     if (isDedicated)

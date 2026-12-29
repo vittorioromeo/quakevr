@@ -150,6 +150,7 @@ inline constexpr float  loadScale = 256.f;
 void                    parseSkewerLoad();
 [[nodiscard]] glm::vec3 skewerLoad(int hand);
 [[nodiscard]] int       remoteSkewerGrip(int hand, glm::vec3& local);
+[[nodiscard]] bool      remoteSkewerInReach(const hands::State& s, int hand);
 
 // Client side: a prop held in both hands (vr_carry2h.hpp) is drawn from both, and each hand on its grip on it: `pos`
 // and `angles`, the controller's pose of `hand`, are moved there (vr_view.cpp draws the hand from them); let go of, a

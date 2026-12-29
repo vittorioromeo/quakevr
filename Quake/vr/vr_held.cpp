@@ -2228,6 +2228,38 @@ int remoteSkewerGrip(int hand, glm::vec3& local)
     return hs().gripEntity[hand];
 }
 
+// A guest closing the other hand on a skewered item should not first grab the sword underneath.
+// Predict priority against the item's box at the current blade pose. The server still tests the
+// actual surface against the fist before granting the hold. Once held, keep priority through motion.
+bool remoteSkewerInReach(const hands::State& s, int hand)
+{
+    const auto& own = hs();
+    if (own.gripEntity[hand])
+        return true;
+    for (int i = 0; i < own.remoteCount; ++i)
+    {
+        const auto& d = own.remoteSkewers[i];
+        glm::vec3   lo, hi;
+        if (d.hand == hand || !valid(d.ent, nullptr) || !drawnBox(d.ent, lo, hi))
+            continue;
+        const auto  blade   = axesFromAngles(&s.rot[d.hand][0], true);
+        const auto  inverse = glm::transpose(blade * d.rot);
+        const auto  at      = inverse * (s.pos[hand] - s.pos[d.hand] - blade * d.pos);
+        const auto  rot     = inverse * axesFromAngles(&s.rot[hand][0], true);
+        const auto& spheres = fist(hand);
+        if (spheres.empty() && glm::distance(at, glm::clamp(at, lo, hi)) <= 2.f)
+            return true;
+        const float bias = vr_carry_grab_bias.value * 0.01f * units::metresToUnits();
+        for (const auto& sphere : spheres)
+        {
+            const auto p = at + rot * glm::vec3{sphere};
+            if (glm::distance(p, glm::clamp(p, lo, hi)) <= sphere.w + bias)
+                return true;
+        }
+    }
+    return false;
+}
+
 void parseSkewerLoad()
 {
     const int mask = MSG_ReadByte();
