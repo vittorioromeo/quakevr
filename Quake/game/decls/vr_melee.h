@@ -167,6 +167,7 @@ void VR_Bash ();
 void VR_FlatShove (float, float);
 void VR_FlatKick ();
 void VR_FlatStomp ();
+void VR_FlatLegSweep ();
 void VR_FlatBash (float);
 void VR_Melee_Frame ();
 float VR_Melee_Strike (float);

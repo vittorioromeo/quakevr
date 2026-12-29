@@ -12,11 +12,10 @@ import subprocess
 import sys
 import time
 from concurrent.futures import ThreadPoolExecutor
-from pathlib import Path
 
+import qvrtest
 from slimelegs_test import frame
 
-KIT = Path(__file__).resolve().parents[4] / 'qvr-kit'
 PLACE = 'map vrtesthall;god;notarget;wait30;setpos 0 -288 25 0 0 0;wait30;developer 1;vr_debug_wallbuttons %d;vr_flatplay_debug 1;'
 WAIT = 'wait60;'
 
@@ -79,15 +78,19 @@ def waiting(host):
 
 def play(agent, name, lane):
     buttons, leg, kicks, _, more, flat = CASES[name]
+    return play_scene(agent, lane, PLACE % (1 if flat else 2), buttons, leg, kicks, more, flat,
+                      'button:|vr_button_spawn|flatkick: game|flatstomp|flatlegsweep|Player pos|no spawn')
+
+
+def play_scene(agent, lane, script, buttons, leg, kicks, more, flat, pattern):
     host = free_port()
-    script = PLACE % (1 if flat else 2)
     if not flat:
         script += ('vr_flat_kick 0;vr_bodytrack_slime_port %d;vr_bodytrack_slime 2;vr_bodytrack_slime_kicks %d;'
                    'vr_bodytrack_slime_debug 1;wait30;vr_slime_align;' % (host[1], kicks)) + WAIT * 2
     script += buttons + 'wait30;' + more + (WAIT * 5 if not flat and not more.count('wait60') else '')
     script += 'echo footdone;quit'
-    args = ['C:/Program Files/Git/bin/bash.exe', KIT / 'run.sh', agent, '-Clean', '-Timeout', '90', '-Script', script,
-            '-Filter', 'button:|vr_button_spawn|SlimeVR: .*impulse|flatkick: game|flatstomp|flatlegsweep|footdone|Player pos|Host_Error|Unknown|no spawn']
+    args = [qvrtest.BASH, qvrtest.KIT + '/run.sh', agent, '-Clean', '-Timeout', '90', '-Script', script,
+            '-Filter', pattern + '|SlimeVR: .*impulse|footdone|Host_Error|Unknown|ENGINE CRASH']
     args += ['-ExtraArgs', '-flatscreenmode'] if flat else ['-RealTime']
     p = subprocess.Popen(args, env=dict(os.environ, QVR_LANE=str(lane)), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     if not flat:

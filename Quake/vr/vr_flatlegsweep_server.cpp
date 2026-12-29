@@ -1174,8 +1174,6 @@ void gameStart(edict_s* player)
         {
             if (glm::length(glm::vec2{s.leg.dir}) < 0.1f || s.leg.to.z > player->v.absmin[2] + 21.f)
                 return;
-            int first = 0;
-            flatkick::pushPhysical(player, s.leg, vr_flat_blow_prop_speed.value * s.leg.power, first);
         }
         s.trackedSide = (tag & VrKick::sweepLeft) ? 1 : 0;
         s.trackedYaw  = flatkick::blowYaw(player, server::clientMove(player)->headAngles.y);
@@ -1192,19 +1190,27 @@ void gameStart(edict_s* player)
     s.paid  = r.paid;
 }
 
-bool legAt(edict_s* player, float share, glm::vec3& from, glm::vec3& to)
+bool legAt(edict_s* player, float share, flatkick::Physical& leg)
 {
     const int slot = progs::clientSlot(player);
-    if (slot < 0 || slot >= MAX_SCOREBOARD || !sweepers.get(slot).current.on || sweepers.get(slot).current.trackedSide >= 0)
+    if (slot < 0 || slot >= MAX_SCOREBOARD || !sweepers.get(slot).current.on)
     {
         return false;
     }
+    const ServerSweep& s = sweepers.get(slot).current;
+    if (s.leg.active)
+    {
+        leg = s.leg;
+        return share == 0.f;
+    }
     float first, last;
-    arc(vr_flat_legsweep_leg.value != 0.f ? 1 : 0, first, last);
-    from   = geom::vec(player->v.origin);
-    from.z = player->v.absmin[2] + za::clamp(vr_flat_legsweep_hit_height.value, -8.f, 32.f);
-    to     = from + levelDir(sweepYaw(player) + glm::mix(first, last, share)) *
-                        za::clamp(vr_flat_legsweep_hit_radius.value, 8.f, 96.f);
+    arc(s.trackedSide >= 0 ? s.trackedSide : (vr_flat_legsweep_leg.value != 0.f ? 1 : 0), first, last);
+    const float yaw = s.trackedSide >= 0 ? s.trackedYaw : sweepYaw(player);
+    const auto  out = levelDir(yaw + glm::mix(first, last, share));
+    leg.from        = geom::vec(player->v.origin);
+    leg.from.z      = player->v.absmin[2] + za::clamp(vr_flat_legsweep_hit_height.value, -8.f, 32.f);
+    leg.to          = leg.from + out * za::clamp(vr_flat_legsweep_hit_radius.value, 8.f, 96.f);
+    leg.dir         = glm::vec3{-out.y, out.x, 0.f} * (last >= first ? 1.f : -1.f);
     return true;
 }
 

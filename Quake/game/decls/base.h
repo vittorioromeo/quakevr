@@ -128,7 +128,6 @@ void VR_Buttons_PropFrame (game::Ent, float);
 void VR_Buttons_WeaponFrame ();
 void VR_Buttons_FeetFrame (game::Ent);
 void VR_Buttons_FootStrike (game::Ent, glm::vec3, glm::vec3);
-void VR_Buttons_FootSweep (game::Ent);
 float VR_Button_Thrown (game::Ent);
 float VR_Button_PressedBy (game::Ent, game::Ent);
 void button_touch_any ();

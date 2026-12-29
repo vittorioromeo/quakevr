@@ -39,7 +39,6 @@
 #include "vr_to.h"
 #include "vr_radiuslist.h"
 #include "console.h"
-#include "../vr/vr_flatlegsweep.hpp"
 #include "../vr/vr_flatkick.hpp"
 #include "../vr/vr_axestick.hpp"
 #include "../vr/vr_box3d.hpp"
@@ -5836,8 +5835,7 @@ void ImpulseCommands ()
 	if (E (G->self)->impulse == 113.0f) // Like 19 and 114, also sent by the headset kick button.
 	{
 		qc::VR_FlatReload_ProcCancelAll (QS ("a quick melee (a shove)"));
-		qvr::flatlegsweep::gameStart (G->self.ed ());
-		qc::VR_Buttons_FootSweep (game::self ());
+		qc::VR_FlatLegSweep ();
 		game::self ().set (&qfields::impulse, 0.0f);
 		return;
 	}

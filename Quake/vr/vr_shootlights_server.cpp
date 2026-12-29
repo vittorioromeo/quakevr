@@ -402,6 +402,13 @@ void bullet(const glm::vec3& at, const glm::vec3& dir, float damage, const edict
     hitAt(at, d, cameFrom(at, d), 4.f, damage, ent);
 }
 
+bool melee(const glm::vec3& at, const glm::vec3& normal, float damage, const edict_s* ent)
+{
+    const auto before = srv().pending.size();
+    bullet(at, -normal, damage * vr_shootlights_melee.value, ent);
+    return srv().pending.size() > before;
+}
+
 void projectile(const glm::vec3& at, const glm::vec3& dir, float damage, const edict_s* ent)
 {
     const glm::vec3 d = unit(dir);

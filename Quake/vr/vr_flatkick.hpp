@@ -273,14 +273,14 @@ struct GameReport
 struct Contact
 {
     bool      hit{false};
-    bool      prop{false}; // a Box3D prop's mesh (else the world or a brush entity)
+    bool      prop{false}; // a Box3D shape or a melee target such as a mounted torch
     int       ent{0};
     float     stop{1.f};
     float     dist{0.f}; // units from `from` to the surface met
     glm::vec3 point{0.f};
     glm::vec3 normal{0.f};
 };
-[[nodiscard]] Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& to, float radius);
+[[nodiscard]] Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& to, float radius, bool strike = false);
 // The kicking foot's path for the game (the server's, at the blow): from the hip to full extension as this player's
 // move reports it, else estimated from his box at `aimZ` (vr_flat_kick_aim_up over it).
 void footPath(const edict_s* player, float yaw, float aimZ, glm::vec3& from, glm::vec3& to);
@@ -300,7 +300,7 @@ struct Physical
     glm::vec3 from{}, to{}, dir{};
 };
 Physical          physical(const edict_s* player);
-int               pushPhysical(const edict_s* player, const Physical& leg, float speed, int& first);
+bool              pushFoot(const Contact& hit, const glm::vec3& dir, float speed);
 [[nodiscard]] int trackedFlags(const edict_s* player);
 // What the strike being run costs times a button's: vr_bodytrack_slime_stamina from the tracked legs, else 1.
 [[nodiscard]] float trackedStaminaMul(const edict_s* player);
@@ -399,6 +399,8 @@ struct FootBlow
 // vr_flat_kick_stomp_ahead ahead of him. A standing enemy is never stomped. On the server's VM.
 struct Stomp
 {
+    Contact   contact{}; // the descending sole, including level geometry and mounted targets
+    glm::vec3 from{};
     bool      found{false};
     int       target{0}; // its edict number (0: none)
     glm::vec3 spot{0.f}; // the spot on his floor (his box bottom) the foot comes down on

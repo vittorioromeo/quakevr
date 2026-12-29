@@ -1,5 +1,6 @@
 """Exercise SlimeVR leg input with synthetic SlimeVR-style VMC bundles on Windows."""
 import math
+import qvrtest
 import re
 import os
 from pathlib import Path
@@ -113,8 +114,7 @@ def run_takes(agent, takes, knockdown, slow=0, rough=False):
     cmd += 'impulse 241;wait10;vr_freeze_monsters 1;'
     cmd += f'vr_debug_frame_stall_ms {slow};' + 'wait10;'*(2800//(slow + 5)) if slow else 'wait60;'*20
     cmd += 'vr_slime_status;vr_flat_legsweep_report;echo slimedone;quit'
-    kit = Path(__file__).resolve().parents[4] / 'qvr-kit'
-    p = subprocess.Popen(['C:/Program Files/Git/bin/bash.exe', kit/'run.sh', agent, '-Clean', '-RealTime', '-Timeout', '120',
+    p = subprocess.Popen([qvrtest.BASH, qvrtest.KIT + '/run.sh', agent, '-Clean', '-RealTime', '-Timeout', '120',
                           '-Script', cmd, '-Filter', 'SlimeVR:|slimedone|flatstomp:|flatlegsweep:|legsweep:|Host_Error'],
                          env=dict(os.environ, QVR_LANE=os.environ.get('QVR_LANE','32')), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     def waiting():
@@ -242,8 +242,7 @@ def run(agent, mode, slow=False, weapon=False, record=False, stretch=False, cost
     cmd += 'vr_flat_kick_report;echo slimedone;quit'
     if mode == 2:
         cmd = cmd.replace('vr_slime_align;', 'vr_bodytrack_slime_torso 0.5;vr_slime_align;')
-    kit = Path(__file__).resolve().parents[4] / 'qvr-kit'
-    args = ['C:/Program Files/Git/bin/bash.exe', kit/'run.sh', agent, '-Clean', '-RealTime', '-Timeout','120',
+    args = [qvrtest.BASH, qvrtest.KIT + '/run.sh', agent, '-Clean', '-RealTime', '-Timeout','120',
             '-Script',cmd,'-Filter','SlimeVR:|legshape|ankle target|alignment |displacement |Motion recorder|foot_no_thai|stamina: |flatkick \\(|vr_crate|vr_physics_spawn|slimedone|flatkick: game|flatstomp:|flatlegsweep:|flatkick:|legsweep:|unknown command|Host_Error']
     p = subprocess.Popen(args, env=dict(os.environ,QVR_LANE=os.environ.get('QVR_LANE','32')), stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
     start = time.monotonic()

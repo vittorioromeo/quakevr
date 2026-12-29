@@ -7,8 +7,6 @@
 #include "vr/vr_hubchoice.hpp"
 #include "vr/vr_levelexit.h" // (VR_LevelExitButton)
 #include "vr/vr_box3d.hpp"
-#include "vr/vr_flatkick.hpp"
-#include "vr/vr_flatlegsweep.hpp"
 #include "vr/vr_flatpress.hpp" // (flathandpress2: flatpress::claims, VR_Button_PressBy)
 #include "vr/vr_move.hpp"
 #include "vr/vr_server.hpp"
@@ -690,14 +688,11 @@ void VR_Buttons_FeetFrame (Ent player)
 	}
 }
 
-// A kick's, a sweep's or a stomp's foot on its way `from`..`to`: the buttons it meets are pressed, as far as the first
-// wall or prop it meets.
-void VR_Buttons_FootStrike (Ent player, glm::vec3 from, glm::vec3 to)
+// The melee trace has already clipped the path at the first contact.
+void VR_Buttons_FootStrike (Ent player, glm::vec3 from, glm::vec3 end)
 {
 	QCPP_VM ();
-	constexpr float shoe = 4.0f; // units: half a shoe's width (a tracked strike's push: flatkick::pushPhysical)
-	const auto met = qvr::flatkick::contact (player.ed (), from, to, shoe);
-	const glm::vec3 end = met.hit ? met.point : to;
+	constexpr float shoe = 4.0f;
 	Ent next (0);
 	for (Ent b = firstButton (); b.ofs () != G->world.ofs (); b = next)
 	{
@@ -708,23 +703,6 @@ void VR_Buttons_FootStrike (Ent player, glm::vec3 from, glm::vec3 to)
 			G->vr_button_how = game::Str::engine ("a kick");
 			qc::VR_Button_PressBy (player, -1.0f, b);
 		}
-	}
-}
-
-// A leg sweep: the kick key's all along its arc, a tracked one where the foot was (his boot does the rest).
-void VR_Buttons_FootSweep (Ent player)
-{
-	QCPP_VM ();
-	if (const auto leg = qvr::flatkick::physical (player.ed ()); leg.active)
-	{
-		qc::VR_Buttons_FootStrike (player, leg.from, leg.to);
-		return;
-	}
-	constexpr int steps = 8;
-	glm::vec3 from, to;
-	for (int i = 0; i <= steps && qvr::flatlegsweep::legAt (player.ed (), float (i) / steps, from, to); i++)
-	{
-		qc::VR_Buttons_FootStrike (player, from, to);
 	}
 }
 

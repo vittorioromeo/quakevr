@@ -23,6 +23,7 @@
 #include "game_ent.h"
 #include "vr_radiuslist.h"
 #include "../vr/vr_flatkick.hpp"
+#include "../vr/vr_flatlegsweep.hpp"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/vr_progs.hpp"
 #include "../vr/vr_physsound.hpp"
@@ -2099,6 +2100,14 @@ void VR_FlatBlow_PayShare (float xBoth, float xShare)
 	qc::VR_Stamina_Effort (game::self (), cost, QS ("shove"));
 }
 
+// Trace once for the buttons, physics and melee damage. The tracked foot's segment is already in world space.
+static qvr::flatkick::Contact footTrace (Ent player, glm::vec3 from, glm::vec3 to, float radius)
+{
+	const auto hit = qvr::flatkick::contact (player.ed (), from, to, radius, true);
+	qc::VR_Buttons_FootStrike (player, from, hit.hit ? hit.point : to);
+	return hit;
+}
+
 // kickhit (his words 2026-12-01: "Kicking against geometry ... should ... hit it like a melee attack (impact sound,
 // decals, etc)"; "Kicking a large prop should also count as a melee attack"): the kick's foot met `xEnt` (world, a brush
 // entity, a prop) at `xAt` (its surface, normal `xNormal`) going `xFwd`: a damageable one takes the kick's damage (a crate
@@ -2119,6 +2128,7 @@ void VR_FlatKick_Strike (int xEnt, glm::vec3 xAt, glm::vec3 xNormal, glm::vec3 x
 	// (A blunt dent: mark 0, its size by the damage, as VR_Melee_WallMark's; on the world and a brush, not on a prop.)
 	if (xEnt == G->world.ofs () || E (xEnt)->solid == 4.0f)
 	{
+		qvr::shootlights::melee (xAt, xNormal, xDmg, PROG_TO_EDICT (xEnt));
 		const float size = qbi::min_ (999.0f, qbi::max_ (1.0f, qbi::rint (xDmg * 4.0f)));
 		bi::particle2 (xAt + (xNormal * 2.0f), xFwd * 7.0f, qk::QVR_DECAL_MELEEMARK, size);
 	}
@@ -2331,18 +2341,12 @@ void VR_FlatShove (float xHand, float xBoth)
 		lineFrom = glm::vec3 (self->origin.x, self->origin.y, at.z);
 		lineTo = at + fwd * (0.75f * m2u * G->vr_bash_reach_mul + 2.0f);
 	}
-	if (kick)
-	{
-		qc::VR_Buttons_FootStrike (self, lineFrom, lineTo);
-	}
-	// The kick's contact (a wall, a brush, a prop's mesh) when no monster took it: a melee hit there (VR_FlatKick_Strike).
-	const qvr::flatkick::Contact
-	    contact = QI (hits)
-	                  ? qvr::flatkick::Contact {}
-	                  : qvr::flatkick::contact (G->self.ed (),
-	                                            lineFrom,
-	                                            lineTo,
-	                                            kick ? qbi::max_ (0.0f, qvr::vr_flat_kick_foot_radius.value) : 0.0f);
+	const auto contact = kick ? footTrace (self,
+	                                       lineFrom,
+	                                       lineTo,
+	                                       leg.active ? 4.0f : qbi::max_ (0.0f, qvr::vr_flat_kick_foot_radius.value))
+	                     : QI (hits) ? qvr::flatkick::Contact {}
+	                                 : qvr::flatkick::contact (self.ed (), lineFrom, lineTo, 0.0f);
 	// (kicksound: a kick that meets a wall or a prop is its impact alone, no whoosh. Before the blow's sounds: a hit on a
 	// body or a weapon takes the whoosh's channel.)
 	float swv = kick && contact.hit ? 0.0f : qc::clamp (qvr::vr_flat_shove_swish.value, 0.0f, 1.0f);
@@ -2392,9 +2396,14 @@ void VR_FlatShove (float xHand, float xBoth)
 		int first = 0;
 		const float propSpeed = qbi::max_ (0.0f, qvr::vr_flat_blow_prop_speed.value) * t4;
 		const float propMass = qbi::max_ (0.0f, qvr::vr_flat_blow_prop_mass.value);
-		kickReport.props = leg.active
-		                       ? qvr::flatkick::pushPhysical (G->self.ed (), leg, propSpeed, first)
-		                       : qvr::flatkick::pushProps (lineFrom, lineTo, lineAcross, propSpeed, propMass, first);
+		kickReport.props = 0;
+		if (!leg.active)
+			kickReport.props = qvr::flatkick::pushProps (lineFrom, lineTo, lineAcross, propSpeed, propMass, first);
+		if (kick && !QI (hits) && !kickReport.props && qvr::flatkick::pushFoot (contact, fwd, propSpeed))
+		{
+			first = contact.ent;
+			kickReport.props = 1;
+		}
 		if (!kick)
 		{
 			// (A shove's body behind its hands: a prop lower than them (a crate, a barrel on the floor) met at his hips, the
@@ -2408,7 +2417,7 @@ void VR_FlatShove (float xHand, float xBoth)
 	}
 	kickReport.struck = 0;
 	kickReport.struckEnt = 0;
-	if (kick && contact.hit)
+	if (kick && contact.hit && !QI (hits))
 	{
 		kickReport.struck = contact.prop ? 2 : 1;
 		kickReport.struckEnt = contact.ent;
@@ -2457,6 +2466,42 @@ void VR_FlatKick ()
 	qvr::flatkick::setGameKicking (false);
 }
 
+// Living monsters are swept by the server over the duration of the animation. Inanimate targets use the same
+// foot samples as buttons. A wide crate can span several samples, so only push and damage each object once.
+void VR_FlatLegSweep ()
+{
+	QCPP_VM ();
+	const Ent player = game::self ();
+	qvr::flatlegsweep::gameStart (player.ed ());
+	constexpr int steps = 8;
+	int met[steps + 1], count = 0;
+	bool lamp = false;
+	qvr::flatkick::Physical leg;
+	for (int i = 0; i <= steps && qvr::flatlegsweep::legAt (player.ed (), float (i) / steps, leg); ++i)
+	{
+		const auto hit = footTrace (player, leg.from, leg.to, 4.0f);
+		if (!hit.hit)
+			continue;
+		const float damage = qvr::vr_dmg_fist.value * qvr::vr_melee_dmg_multiplier.value * leg.power;
+		const Ent target (EDICT_TO_PROG (EDICT_NUM (hit.ent)));
+		if (!hit.prop && !target->takedamage)
+		{
+			if (!lamp)
+				lamp = qvr::shootlights::melee (hit.point, hit.normal, damage, target.ed ());
+			continue;
+		}
+		bool repeated = false;
+		for (int j = 0; j < count; ++j)
+			repeated |= met[j] == hit.ent;
+		if (repeated)
+			continue;
+		met[count++] = hit.ent;
+		qvr::flatkick::pushFoot (hit, leg.dir, qvr::vr_flat_blow_prop_speed.value * leg.power);
+		if (!((int)target->flags & ((int)qk::FL_CLIENT | (int)qk::FL_MONSTER)))
+			qc::VR_FlatKick_Strike (target.ofs (), hit.point, hit.normal, leg.dir, damage);
+	}
+}
+
 // kickstomp (his words 2026-12-01: "make the kick action perform a stomp when looking almost straight down ... Should deal
 // roughly the same damage as a punch and have a lower stamina cost than a front kick"): the flat kick looking down past
 // vr_flat_kick_stomp_pitch, as the foot comes down (impulse 114, sent by vr_flatkick.cpp): a knocked-down enemy or a corpse
@@ -2483,7 +2528,9 @@ void VR_FlatStomp ()
 	const float pitch = qvr::flatkick::trackedFlags (G->self.ed ()) ? 80.0f : self->v_viewangle.x;
 	const qvr::flatkick::Stomp s = qvr::flatkick::stompAim (G->self.ed (), yaw, pitch);
 	self.set (&qfields::vr_blow_time, G->time); // (bullet time's screen tap: vr_bullettime_tap_blow_quiet)
-	qc::VR_Buttons_FootStrike (self, s.at + glm::vec3 (0.0f, 0.0f, 24.0f), s.at);
+	const auto leg = qvr::flatkick::physical (self.ed ());
+	const auto& contact = s.contact;
+	qc::VR_Buttons_FootStrike (self, s.from, contact.hit ? contact.point : s.at);
 	float cost = qvr::vr_shove_stamina_cost_2h.value * qbi::max_ (0.0f, qvr::vr_flat_kick_stamina.value) *
 	             qc::clamp (qvr::vr_flat_kick_stomp_stamina.value, 0.0f, 10.0f) *
 	             qvr::flatkick::trackedStaminaMul (G->self.ed ());
@@ -2519,8 +2566,28 @@ void VR_FlatStomp ()
 	                                    floorEnt,
 	                                    qc::clamp (qvr::vr_flat_kick_stomp_sound_volume.value, 0.0f, 1.0f),
 	                                    r.sounds);
+	const float damage = r.punch * leg.power * qc::clamp (qvr::vr_flat_kick_stomp_damage.value, 0.0f, 20.0f) * r.quad;
 	if (!s.found)
 	{
+		if (contact.hit && !contact.prop)
+		{
+			const Ent target (EDICT_TO_PROG (EDICT_NUM (contact.ent)));
+			const bool lamp = qvr::shootlights::melee (contact.point, contact.normal, damage, target.ed ());
+			// A floor lantern's solid lid takes the stomp. Only its exposed face directly under the rim
+			// can break. Trace in from the player, and require the same brush within a shoe of the spot.
+			const float rise = contact.point.z - s.spot.z;
+			if (!lamp && rise > 4.0f && contact.normal.z > 0.7f)
+			{
+				const float z = s.spot.z + rise * 0.5f;
+				const auto side = qvr::flatkick::contact (self.ed (),
+				                                          {self->origin.x, self->origin.y, z},
+				                                          {s.spot.x, s.spot.y, z},
+				                                          0.0f);
+				if (side.hit && !side.prop && side.ent == contact.ent &&
+				    qbi::vlen (side.point - glm::vec3 (s.spot.x, s.spot.y, z)) <= 8.0f)
+					qvr::shootlights::melee (side.point, side.normal, damage, target.ed ());
+			}
+		}
 		if (qvr::vr_flatplay_debug.value != 0.0f)
 		{
 			Con_Printf ("flatstomp: nothing lying at %.0f %.0f %.0f, stamina %.1f, the floor's sound %s\n",
@@ -2537,8 +2604,7 @@ void VR_FlatStomp ()
 	edict_t* const ed = EDICT_NUM (s.target);
 	const float healthWas = E (e)->health;
 	r.prop = qvr::box3d::isBox3DProp (s.target);
-	const auto leg = qvr::flatkick::physical (G->self.ed ());
-	r.asked = r.punch * leg.power * qc::clamp (qvr::vr_flat_kick_stomp_damage.value, 0.0f, 20.0f) * r.quad;
+	r.asked = damage;
 	// stomp3 ("Stomps should also deal 2.5x damage (customizable) to dead ragdoll poppable limbs, so that they pop more
 	// easily"): a corpse's ragdoll stomped on a limb or its head (the piece its wear counts: VR_Limb_CorpseWear).
 	if (E (e)->health <= 0.0f && qvr::box3d::isRagdoll (s.target))
@@ -2975,10 +3041,7 @@ void VR_Melee_WallMark (Ent self, float xHand, float xDmg, float xBlunt)
 	}
 	// QVR: shootlights2: the blow on a lamp of a light texture (a fist's, a blade's, a club's, a gun's butt: once a
 	// swing, as its sound; the world's or a brush model's), into the surface struck
-	qvr::shootlights::bullet (G->trace_endpos,
-	                          -G->trace_plane_normal,
-	                          xDmg * (float)qvr::vr_shootlights_melee.value,
-	                          G->trace_ent.ed ());
+	qvr::shootlights::melee (G->trace_endpos, G->trace_plane_normal, xDmg, G->trace_ent.ed ());
 	float t7 = !(!(float)((int)self->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
 	float t8 = self->ishuman;
 	float tracked = t7 && t8;

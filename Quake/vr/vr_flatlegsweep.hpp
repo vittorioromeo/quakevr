@@ -24,6 +24,11 @@ namespace qvr::hands
 struct State;
 }
 
+namespace qvr::flatkick
+{
+struct Physical;
+}
+
 namespace qvr::flatlegsweep
 {
 
@@ -72,9 +77,8 @@ void view(float yaw, glm::vec3& angles, glm::vec3& shift);
 
 // Server (the game's impulse 113, self `player`, flat play): the sweep starts: its stamina paid, its arc swept from now.
 void gameStart(edict_s* player);
-// The leg of the sweep `player` just began at `share` (0..1) of its arc: from under him out to the foot. False: no
-// sweep, or a tracked one (his own boot goes where it goes).
-[[nodiscard]] bool legAt(edict_s* player, float share, glm::vec3& from, glm::vec3& to);
+// The sweep's radial segment and direction of travel. A measured foot provides one segment, at share 0.
+[[nodiscard]] bool legAt(edict_s* player, float share, flatkick::Physical& leg);
 // Server, VR_ServerFrameEnd (`worldRan`: not paused): each sweeping player's leg swept on to where it is now.
 void serverFrame(bool worldRan);
 

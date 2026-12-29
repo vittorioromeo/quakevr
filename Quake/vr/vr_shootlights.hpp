@@ -54,6 +54,8 @@ namespace qvr::shootlights
 // rising pillar; anything else is no lamp) at `at` (trace_endpos) going `dir`. Also a melee blow (a fist, a blade, a
 // club, a gun's butt: VR_Melee_WallMark) and a thrown or knocked prop's hard hit (vr_box3d_step.cpp).
 void bullet(const glm::vec3& at, const glm::vec3& dir, float damage, const ::edict_s* ent = nullptr);
+// True when the blow reached a lamp. A sweep samples several lines but only strikes a lamp once.
+bool melee(const glm::vec3& at, const glm::vec3& normal, float damage, const ::edict_s* ent);
 // A projectile of `damage` that touched `ent` (as bullet's) at `at` (its origin) going `dir` (its velocity).
 void projectile(const glm::vec3& at, const glm::vec3& dir, float damage, const ::edict_s* ent = nullptr);
 // A blast of `damage` at `origin` reaching `radius` (T_RadiusDamage's).

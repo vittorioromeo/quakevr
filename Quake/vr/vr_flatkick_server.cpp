@@ -39,6 +39,7 @@
 #include "vr_trace_server.hpp"
 #include "vr_hand.hpp"
 #include "vr_geom.hpp"
+#include "vr_hitmodel.hpp"
 #include "vr_progs.hpp"
 #include "vr_protocol.hpp"
 #include "vr_srvrandom.hpp"
@@ -1792,21 +1793,14 @@ Physical physical(const edict_s* player)
     return leg;
 }
 
-// A shoe-sized sphere against actual loose shapes (including dropped guns)
-// and individual ragdoll parts. Only the first object takes the impulse.
-int pushPhysical(const edict_s* player, const Physical& leg, float speed, int& first)
+bool pushFoot(const Contact& hit, const glm::vec3& dir, float speed)
 {
-    first = 0;
-    box3d::PropHit hit;
-    if (!leg.active || speed <= 0.f ||
-        !box3d::castProps(leg.from, leg.to, NUM_FOR_EDICT(const_cast<edict_t*>(player)), hit, 4.f))
-        return 0;
-    first = hit.num;
-    if (!box3d::push(EDICT_NUM(first), hit.point, leg.dir * speed, za::max(0.f, vr_flat_blow_prop_mass.value)))
-        return 0;
+    if (!hit.prop || speed <= 0.f ||
+        !box3d::push(EDICT_NUM(hit.ent), hit.point, dir * speed, za::max(0.f, vr_flat_blow_prop_mass.value)))
+        return false;
     if (vr_flatplay_debug.value)
-        Con_Printf("flatkick: foot pushed %s at %.1f u/s\n", PR_GetString(EDICT_NUM(first)->v.classname), speed);
-    return 1;
+        Con_Printf("flatkick: foot pushed %s at %.1f u/s\n", PR_GetString(EDICT_NUM(hit.ent)->v.classname), speed);
+    return true;
 }
 
 int trackedFlags(const edict_s* player)
@@ -1895,7 +1889,7 @@ float gameStrikeSpeed()
            (blow.get().gameJump ? za::max(0.f, vr_flat_kick_jump_push.value) : 1.f);
 }
 
-Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& to, float radius)
+Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& to, float radius, bool strike)
 {
     Contact         c;
     const glm::vec3 d   = to - from;
@@ -1911,20 +1905,27 @@ Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& t
     vec3_t a, b;
     geom::store(from, a);
     geom::store(end, b);
-    const trace_t tr   = SV_Move(a, vec3_origin, vec3_origin, b, MOVE_NOMONSTERS, const_cast<edict_t*>(player));
-    float         best = 1e30f;
+    // The animation preview only needs solid surfaces. A real strike also meets the same shot targets as a punch,
+    // including wall torches that are deliberately non-solid to players.
+    constexpr int melee = MOVE_HITMODEL | (static_cast<int>(hitmodel::Class::Melee) << MOVE_HITMODEL_CLASS_SHIFT);
+    const trace_t tr = SV_Move(a, vec3_origin, vec3_origin, b, strike ? melee : MOVE_NOMONSTERS, const_cast<edict_t*>(player));
+    float best = 1e30f;
     if (!tr.allsolid && tr.fraction < 1.f)
     {
-        best     = tr.fraction * (len + radius);
-        c.hit    = true;
+        const bool solid = !tr.ent || tr.ent == qcvm->edicts || static_cast<int>(tr.ent->v.solid) == SOLID_BSP;
+        // The monster sweep owns living targets. Prop pickup boxes are not physical contact surfaces.
+        c.hit = solid || (tr.ent->v.takedamage && progs::fieldFloatOr(tr.ent, progs::fields().vr_shot_radius, 0.f) > 0.f);
+        c.prop = !solid && c.hit;
+        if (c.hit || !box3d::isBox3DProp(NUM_FOR_EDICT(tr.ent)))
+            best = tr.fraction * (len + radius);
         c.ent    = tr.ent ? NUM_FOR_EDICT(tr.ent) : 0;
         c.point  = geom::vec(tr.endpos);
         c.normal = geom::vec(tr.plane.normal);
     }
     // A loose prop's mesh (box3d's hull), when nearer.
     box3d::PropHit ph;
-    if (box3d::castProps(from, end, player ? NUM_FOR_EDICT(const_cast<edict_t*>(player)) : 0, ph) && ph.num > 0 &&
-        ph.fraction * (len + radius) < best)
+    if (box3d::castProps(from, end, player ? NUM_FOR_EDICT(const_cast<edict_t*>(player)) : 0, ph, strike ? radius : 0.f) &&
+        ph.num > 0 && ph.fraction * (len + radius) < best)
     {
         best     = ph.fraction * (len + radius);
         c.hit    = true;
@@ -1938,6 +1939,18 @@ Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& t
         c.dist = best;
         c.stop = za::clamp((best - radius) / len, 0.f, 1.f);
     }
+    if (strike && vr_flatplay_debug.value >= 2.f)
+        Con_Printf("foot strike: %.1f %.1f %.1f to %.1f %.1f %.1f met %s at %.1f %.1f %.1f\n",
+                   from.x,
+                   from.y,
+                   from.z,
+                   to.x,
+                   to.y,
+                   to.z,
+                   c.hit ? PR_GetString(EDICT_NUM(c.ent)->v.classname) : "nothing",
+                   c.point.x,
+                   c.point.y,
+                   c.point.z);
     return c;
 }
 
@@ -1981,6 +1994,10 @@ int pushProps(const glm::vec3& from, const glm::vec3& to, const glm::vec3& acros
         {
             continue;
         }
+        // A shape cast does not include BSP walls, including those between a side sample and the prop.
+        const auto wall = worldtrace::serverLine(from + side, ph.point);
+        if (wall.allsolid || wall.fraction < 1.f)
+            continue;
         // (A monster's ragdoll, down or staggering, is the blow's own to push: VR_Bash_Hit.)
         if (static_cast<int>(EDICT_NUM(ph.num)->v.flags) & (FL_MONSTER | FL_CLIENT))
         {

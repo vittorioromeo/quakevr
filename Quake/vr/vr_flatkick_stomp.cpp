@@ -45,6 +45,7 @@
 #include "vr_box3d.hpp"
 #include "vr_hand.hpp"
 #include "vr_geom.hpp"
+#include "vr_trace_server.hpp"
 #include "vr_progs.hpp"
 #include "vr_testkit.hpp"
 #include "Zancle/Math/Abs.hpp"
@@ -874,21 +875,28 @@ Stomp stompAim(const edict_s* player, float yaw, float pitch)
     const auto leg = physical(player);
     if (leg.active)
         s.spot = glm::vec3{leg.to.x, leg.to.y, floor};
-    // A fallen limb can extend outside the monster's pickup box. Prefer
-    // the actual shape under the foot before looking for a non-physics body.
-    if (leg.active)
+    // Clip the sole to the first actual surface, including props extending beyond their pickup boxes.
+    s.from = s.spot + glm::vec3{0.f, 0.f, topMost + 6.f};
+    // The leg must get to the top of the downward stroke before it can hit anything below it.
+    const auto reach = worldtrace::serverLine(geom::vec(player->v.origin), s.from, const_cast<edict_t*>(player));
+    if (reach.allsolid || reach.fraction < 1.f)
     {
-        box3d::PropHit hit;
-        if (box3d::castProps(s.spot + glm::vec3{0.f, 0.f, topMost + 6.f}, s.spot, 0, hit, 4.f))
+        s.from = s.at = geom::vec(reach.endpos);
+        return s;
+    }
+    s.contact = contact(player, s.from, s.spot, 4.f, true);
+    if (s.contact.hit && s.contact.ent > 0)
+    {
+        const int      n       = s.contact.ent;
+        const edict_t* e       = EDICT_NUM(n);
+        const bool     fixture = e->v.takedamage && !(static_cast<int>(e->v.flags) & (FL_MONSTER | FL_CLIENT));
+        if (fixture || box3d::isBox3DProp(n) ||
+            (leg.active && box3d::isRagdoll(n) && (e->v.health <= 0.f || knockdownOf(e) != 0.f)))
         {
-            const edict_t* e = EDICT_NUM(hit.num);
-            if (box3d::isBox3DProp(hit.num) || e->v.health <= 0.f || knockdownOf(e) != 0.f)
-            {
-                s.found  = true;
-                s.target = hit.num;
-                s.at     = hit.point;
-                return s;
-            }
+            s.found  = true;
+            s.target = n;
+            s.at     = s.contact.point;
+            return s;
         }
     }
     s.at       = s.spot;
@@ -914,7 +922,7 @@ Stomp stompAim(const edict_s* player, float yaw, float pitch)
         const glm::vec2 near{za::clamp(s.spot.x, e->v.absmin[0], e->v.absmax[0]),
                              za::clamp(s.spot.y, e->v.absmin[1], e->v.absmax[1])};
         const float     d = glm::length(near - glm::vec2{s.spot.x, s.spot.y});
-        if (d < best)
+        if (d < best && (!s.contact.hit || s.contact.point.z <= e->v.absmax[2] || s.contact.ent == i))
         {
             best     = d;
             s.found  = true;
