@@ -44,7 +44,7 @@ one "vr_flat_upscale 4; vr_flat_hdr_force 1; vr_flat_hdr_paperwhite 290; vr_flat
 slow() { # <slow ms>
     bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -RealTime -Script "vr_fixed_frames 0; host_maxfps 0; vid_fsaa 0; \
 vid_vsync 0; vr_flat_upscale 4; vr_flat_dlss_mode 1; vr_flat_dlss_fg 1; map e1m1; vr_dlssfg_bench 30 $1" \
-        -QuitOn "^dlssfg_bench: done" -Timeout 150 -Filter "^dlssfg_bench: fg|rror|CRASH" 2>&1
+        -QuitOn "^dlssfg_bench: done" -Timeout 150 -Filter "^dlssfg_bench: (fg|present thread gaps)|rror|CRASH" 2>&1
 }
 # Alternate launch order. Keep the 30-frame recovery window short enough to expose stale pacing.
 { slow 22; slow 0; slow 0; slow 22; slow 22; slow 0; } > scratch/dlssfg_one.log
@@ -62,6 +62,10 @@ tr '\r' '\n' < scratch/dlssfg_one.log | awk '
             if ($i == "presented") shown[n] = $value + 0
         }
     }
+    # 30 real frames, each paired with one generated frame, give 59 successive gaps.
+    /^dlssfg_bench: present thread gaps/ {
+        if ($NF == "(59)" && $7 > 0 && $7 <= $9 && $9 <= $11 && $11 <= $13) gaps++
+    }
     END {
         pairs = n == 6
         for (i = 1; i <= n; i++) {
@@ -73,7 +77,8 @@ tr '\r' '\n' < scratch/dlssfg_one.log | awk '
         if (n != 6) printf "dlssfg_test: expected six samples, got %d\n", n
         after = median(fps[1], fps[4], fps[5])
         normal = median(fps[2], fps[3], fps[6])
-        ok = pairs && after >= 0.8 * normal
+        if (gaps != 6) printf "dlssfg_test: expected six gap distributions, got %d\n", gaps
+        ok = pairs && gaps == 6 && after >= 0.8 * normal
         printf "dlssfg_test: after a slow stretch: %.1f real fps, without one %.1f: %s\n", after, normal,
             ok ? "1 passed, 0 failed" : "0 passed, 1 failed"
         exit !ok

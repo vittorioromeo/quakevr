@@ -26,6 +26,8 @@ static struct {
 	VkResult result;
 	uint32_t shown;
 	pace_stats stats;
+	float *gaps;
+	unsigned written, capacity;
 	double held;
 	double lastReal;
 } pacer;
@@ -77,6 +79,8 @@ static void Sample (double when, double ended, bool real)
 	if (s->time)
 	{
 		const double gap = (when - s->time) * 1000.0;
+		if (pacer.written < pacer.capacity)
+			pacer.gaps[pacer.written++] = (float) gap;
 		s->gap += gap;
 		s->squares += gap * gap;
 		s->gaps++;
@@ -244,6 +248,16 @@ VkResult vk_pace_finish (uint32_t *shown)
 	if (pacer.job.count > 1)
 		generatedShown += pacer.shown < pacer.job.count ? pacer.shown : pacer.job.count - 1;
 	return pacer.result;
+}
+
+unsigned qvk_pair_record (float *gaps, unsigned capacity)
+{
+	vk_pace_wait ();
+	const unsigned n = pacer.written;
+	pacer.gaps = gaps;
+	pacer.capacity = capacity;
+	pacer.written = 0;
+	return n;
 }
 
 qvk_pair_stats qvk_pair_measure (bool reset)

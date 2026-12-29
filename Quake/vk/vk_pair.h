@@ -30,6 +30,8 @@ unsigned qvk_pair_shown (void);
 bool qvk_pair_request (const qvk_pair *p);
 void qvk_pair_draw (qvk_image to, const qvk_pair *p, unsigned index, bool pq);
 qvk_pair_stats qvk_pair_measure (bool reset);
+// Install the benchmark's gap buffer, or NULL to stop. Returns the number written to the previous buffer.
+unsigned qvk_pair_record (float *gaps, unsigned capacity);
 #ifdef __cplusplus
 }
 #endif

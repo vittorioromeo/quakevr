@@ -106,20 +106,21 @@ struct DlssfgTest
 // in the present call and in Reflex's sleep, and the GPU's render time (Reflex's reports): TEMPORAL.md 9b.5's ledger.
 struct Bench
 {
-    int      left            = 0; // frames to go (0: none)
-    int      total           = 0;
-    double   readyBy         = 0.0; // deadline for the first generated frame when benchmarking Frame Generation
-    int      warmup          = 0;   // frames left out first (the map's start, NGX's first frames)
-    int      slowMs          = 0;   // the last 40 of those made this much longer (a slow stretch just before the clock)
-    bool     started         = false; // timing starts after warmup
-    double   start           = 0.0;
-    unsigned presentsAtStart = 0;
-    double   presentSeconds  = 0.0;
-    double   sleepAtStart    = 0.0;
-    double   heldAtStart     = 0.0;
-    double   ownSeconds      = 0.0; // the main thread's part of the frames: their start to their hand-over
-    double   worstFrame      = 0.0;
-    double   lastPresent     = 0.0;
+    int               left    = 0; // frames to go (0: none)
+    int               total   = 0;
+    double            readyBy = 0.0; // deadline for the first generated frame when benchmarking Frame Generation
+    int               warmup  = 0;   // frames left out first (the map's start, NGX's first frames)
+    int               slowMs  = 0; // the last 40 of those made this much longer (a slow stretch just before the clock)
+    bool              started = false; // timing starts after warmup
+    double            start   = 0.0;
+    unsigned          presentsAtStart = 0;
+    double            presentSeconds  = 0.0;
+    double            sleepAtStart    = 0.0;
+    double            heldAtStart     = 0.0;
+    double            ownSeconds      = 0.0; // the main thread's part of the frames: their start to their hand-over
+    double            worstFrame      = 0.0;
+    double            lastPresent     = 0.0;
+    za::Vector<float> gaps;
 };
 
 enum Mark
@@ -592,14 +593,15 @@ void nextMarks()
     }
 }
 // A line of the bench's timeline: the values' median, 95th percentile and largest
-void printSpread(const char* what, za::Vector<float>& v)
+void printSpread(const char* what, za::Vector<float>& v, const char* channel = "dlssfg_gpu")
 {
     if (v.empty())
     {
         return;
     }
     za::quickSort(v.begin(), v.end());
-    Con_Printf("dlssfg_gpu: %-34s p50 %7.3f  p95 %7.3f  p99 %7.3f  worst %7.3f  (%d)\n",
+    Con_Printf("%s: %-34s p50 %7.3f  p95 %7.3f  p99 %7.3f  worst %7.3f  (%d)\n",
+               channel,
                what,
                static_cast<double>(v[v.size() / 2]),
                static_cast<double>(v[v.size() * 95 / 100]),
@@ -977,6 +979,12 @@ void benchPresent(double presentSeconds)
     {
         // Count completed presents at both boundaries. The last slow warmup pair can still be queued.
         qvk_window_finish();
+        if (fg.generated)
+        {
+            // Preallocate off the pacing thread. Bound long runs to 16 MB of gap samples.
+            b.gaps.resize(q_min(b.total, 1'000'000) * (1 + kMaxGenerated));
+            qvk_pair_record(b.gaps.data(), static_cast<unsigned>(b.gaps.size()));
+        }
         b.started         = true;
         b.start           = Sys_DoubleTime();
         b.lastPresent     = b.start;
@@ -1023,12 +1031,16 @@ void benchPresent(double presentSeconds)
     Con_Printf("dlssfg_bench: main thread: frame start to its hand-over %.2f ms, held for the images %.2f ms of it\n",
                1000.0 * b.ownSeconds / b.total,
                1000.0 * (qvk_pair_measure(false).heldSeconds - b.heldAtStart) / b.total);
+    b.gaps.resize(qvk_pair_record(nullptr, 0));
+    printSpread("present thread gaps (ms)", b.gaps, "dlssfg_bench");
+    b.gaps = {};
     printTimeline();
     Con_Printf("dlssfg_bench: done\n");
 }
 
 void shutdown()
 {
+    qvk_pair_record(nullptr, 0);
     freeTargets();
     fg = Fg{};
 }
@@ -1039,6 +1051,7 @@ void registerCommands()
     Cmd_AddCommand("vr_dlssfg_bench",
                    []
     {
+        qvk_pair_record(nullptr, 0);
         fg.bench       = Bench{};
         fg.bench.total = Cmd_Argc() > 1 ? q_max(30, atoi(Cmd_Argv(1))) : 600;
         fg.bench.left  = fg.bench.total;

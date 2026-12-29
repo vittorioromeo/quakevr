@@ -212,8 +212,10 @@ It pauses while a menu, the console or a loading screen shows. A HUD change can 
   ready. A running mean kept the game slow for about 25 frames after each slow stretch.
 - **Open:** when the GPU is the limit, both images of a frame reach the swapchain together, so the generated one is
   covered at once. Starting the beat when the GPU has made the frame spaces them evenly but cost 6% of the real frames.
-- **Measuring:** `vr_dlssfg_bench <frames> [slow ms]` prints real and presented FPS, waits, gaps and the GPU's
-  time. When Frame Generation is requested with DLSS, the warmup starts at the first generated frame. The test
+- `vr_dlssfg_bench <frames> [slow ms]` prints real and presented FPS, waits, gaps and the GPU's time.
+  The median, p95, p99 and worst gap measure the interval between consecutive presentation attempts on the
+  pacing thread. They include both real and generated frames. Actual display times depend on the compositor
+  and display. When Frame Generation is requested with DLSS, the warmup starts at the first generated frame. The test
   reports a failure if none arrives within 30 seconds. Compare GPU times with Frame Generation off. With it
   on, NGX's own time may or may not fall inside the measured span. Reflex's latency is right only without it.
 - `vr_dlssfg_stats`, `vr_dlssfg_shot` (the images as PNG files). Test: `dlssfg_test.sh` (nine cases; its header lists
