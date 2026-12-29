@@ -893,6 +893,13 @@ void destroyWorld()
             b3DestroyHull(hull);
         }
     }
+    for (auto* shapes : {world->bodyShapes, world->limbShapes})
+    {
+        for (int i = 0; i < ragdoll::maxBones; i++)
+        {
+            b3DestroyHull(shapes[i].hull);
+        }
+    }
     for (auto& [key, hulls] : world->corpseHulls)
     {
         for (b3HullData* hull : hulls)

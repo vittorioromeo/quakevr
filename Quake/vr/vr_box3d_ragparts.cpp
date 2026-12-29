@@ -3845,11 +3845,7 @@ constexpr float thighShare = 0.095f, shinShare = 0.045f, footShare = 0.015f;
         {
             continue;
         }
-        float v = 0.f;
-        if (b3HullData* hull = boneHull(rig.bones[c], 1.f, v))
-        {
-            b3DestroyHull(hull);
-        }
+        const float v = restBoneVolume(rig.bones[c]);
         whole += v;
         own += c == b ? v : 0.f;
     }

@@ -65,6 +65,7 @@
 #include "tunables/vr_tunables_knockdown.hpp"
 #include "tunables/vr_tunables_ragdoll.hpp"
 #include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
@@ -759,16 +760,26 @@ bool makeRagdollRoom(edict_t* ent)
     return madeRoom;
 }
 
+[[nodiscard]] static float boneVolume(const ragdoll::Bone& bone, float k, const b3HullData* hull)
+{
+    float v = hull ? hull->volume : 0.f;
+    if (bone.capsule > 0.f)
+    {
+        const float rad = bone.capsule * k, len = glm::length(bone.end - bone.pivot) * k;
+        v += glm::pi<float>() * rad * rad * (len + 4.f / 3.f * rad);
+    }
+    return v;
+}
+
 // Part `bone`'s hull of its vertices (rest units times `k`: metres), simplified to at most 20 corners (Box3D's hulls
-// have at most 128 half edges); one that can't be made, its vertices' box (null: no vertices). `volume` (m^3): the
-// hull's, and its capsule's. The ragdoll's parts weigh their share of its mass by it (makeRagdoll), and so does a limb
-// cut off (limbMass).
-[[nodiscard]] b3HullData* boneHull(const ragdoll::Bone& bone, float k, float& volume)
+// have at most 128 half edges). Fall back to the vertices' box, or null for a bone with no vertices.
+static constexpr za::SizeT       bonePointLimit = 128;
+[[nodiscard]] static b3HullData* boneHull(const ragdoll::Bone& bone, float k)
 {
     QVR_TRACY_SCOPE(tracyScope, "ragdoll bone hull");
-    za::Array<b3Vec3, 128> pts{};
-    const int              n = za::min(static_cast<int>(bone.points.size()), static_cast<int>(pts.size()));
-    glm::vec3              lo{1e30f}, hi{-1e30f};
+    za::Array<b3Vec3, bonePointLimit> pts{};
+    const int                         n = za::min(static_cast<int>(bone.points.size()), static_cast<int>(pts.size()));
+    glm::vec3                         lo{1e30f}, hi{-1e30f};
     for (int i = 0; i < n; i++)
     {
         const glm::vec3 p              = bone.points[static_cast<za::SizeT>(i)] * k;
@@ -797,14 +808,38 @@ bool makeRagdollRoom(edict_t* ent)
         }
         hull = b3CreateHull(box.data(), 8, 8);
     }
-    float v = hull ? hull->volume : 0.f;
-    if (bone.capsule > 0.f)
-    {
-        const float rad = bone.capsule * k, len = glm::length(bone.end - bone.pivot) * k;
-        v += glm::pi<float>() * rad * rad * (len + 4.f / 3.f * rad);
-    }
-    volume = v;
     return hull;
+}
+
+float restBoneVolume(const ragdoll::Bone& bone)
+{
+    // Limb mass shares are also queried without a physics world.
+    b3HullData* hull   = boneHull(bone, 1.f);
+    const float volume = boneVolume(bone, 1.f, hull);
+    b3DestroyHull(hull);
+    return volume;
+}
+
+BoneFit fittedBone(const ragdoll::Rig& rig, int index, float k)
+{
+    auto&       slot = rig.piece ? world->limbShapes[index] : world->bodyShapes[index];
+    const auto& bone = rig.bones[index];
+    // Match the actual point cloud. A rebuilt or edited rig can reuse both the model and bone addresses.
+    const auto& points = bone.points;
+    const auto  n      = za::min(points.size(), bonePointLimit);
+    if (!n)
+    {
+        return {nullptr, boneVolume(bone, k, nullptr)};
+    }
+    if (!slot.hull || slot.scale != k || slot.points.size() != n ||
+        ZA_MEMCMP(slot.points.data(), points.data(), n * sizeof(glm::vec3)) != 0)
+    {
+        b3DestroyHull(slot.hull);
+        slot.hull  = boneHull(bone, k);
+        slot.scale = k;
+        slot.points.assignRange(points.begin(), points.begin() + n);
+    }
+    return {slot.hull, boneVolume(bone, k, slot.hull)};
 }
 
 // Ragdoll `r`'s neck (bits): its head's bone and those between it and its chest (at most 2), each one's joint to its
@@ -1182,30 +1217,30 @@ void createRagdollPose(CreateWork& w, edict_t* ent, int num, bool now)
 // looseMass): each part's hull of its vertices (boneHull).
 void createRagdollParts(CreateWork& w, edict_t* ent, int num, Slot& s, bool now)
 {
-    const ragdoll::Rig*&                      rig         = w.rig;
-    RagdollBodies&                            r           = *w.r;
-    float&                                    mass        = w.mass;
-    float&                                    friction    = w.friction;
-    int&                                      pose        = w.pose;
-    int&                                      prevPose    = w.prevPose;
-    glm::vec3&                                drawnOrigin = w.drawnOrigin;
-    glm::quat&                                turn        = w.turn;
-    float&                                    k           = w.k;
-    float&                                    inherit     = w.inherit;
-    bool&                                     own         = w.own;
-    glm::vec3&                                walk        = w.walk;
-    glm::vec3&                                entVel      = w.entVel;
-    za::Array<b3HullData*, ragdoll::maxBones> hulls{};
-    za::Array<float, ragdoll::maxBones>&      volumes = w.volumes;
-    float&                                    volume  = w.volume;
-    volume                                            = 0.f;
+    const ragdoll::Rig*&                            rig         = w.rig;
+    RagdollBodies&                                  r           = *w.r;
+    float&                                          mass        = w.mass;
+    float&                                          friction    = w.friction;
+    int&                                            pose        = w.pose;
+    int&                                            prevPose    = w.prevPose;
+    glm::vec3&                                      drawnOrigin = w.drawnOrigin;
+    glm::quat&                                      turn        = w.turn;
+    float&                                          k           = w.k;
+    float&                                          inherit     = w.inherit;
+    bool&                                           own         = w.own;
+    glm::vec3&                                      walk        = w.walk;
+    glm::vec3&                                      entVel      = w.entVel;
+    za::Array<const b3HullData*, ragdoll::maxBones> hulls{};
+    za::Array<float, ragdoll::maxBones>&            volumes = w.volumes;
+    float&                                          volume  = w.volume;
+    volume                                                  = 0.f;
     for (int b = 0; b < r.count; b++)
     {
         const ragdoll::Bone& bone          = rig->bones[b];
-        float                v             = 0.f;
-        hulls[static_cast<za::SizeT>(b)]   = boneHull(bone, k, v);
-        volumes[static_cast<za::SizeT>(b)] = v;
-        volume += bone.joint == ragdoll::Joint::Loose ? 0.f : v;
+        const auto           fit           = fittedBone(*rig, b, k);
+        hulls[static_cast<za::SizeT>(b)]   = fit.hull;
+        volumes[static_cast<za::SizeT>(b)] = fit.volume;
+        volume += bone.joint == ragdoll::Joint::Loose ? 0.f : fit.volume;
     }
     constexpr float looseMass = 3.f; // kg: a loose piece (his shotgun)
     float&          density   = w.density;
@@ -1273,10 +1308,9 @@ void createRagdollParts(CreateWork& w, edict_t* ent, int num, Slot& s, bool now)
         sd.baseMaterial.friction = friction;
         sd.density = bone.joint == ragdoll::Joint::Loose ? looseMass / za::max(volumes[static_cast<za::SizeT>(b)], 1e-6f)
                                                          : density;
-        if (b3HullData* hull = hulls[static_cast<za::SizeT>(b)])
+        if (const b3HullData* hull = hulls[static_cast<za::SizeT>(b)])
         {
             b3CreateHullShape(body, &sd, hull);
-            b3DestroyHull(hull); // (the world keeps its own copy)
         }
         else if (bone.capsule <= 0.f)
         {

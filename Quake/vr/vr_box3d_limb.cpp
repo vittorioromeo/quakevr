@@ -248,11 +248,7 @@ void writeBends(const Limb& l, edict_t* ent)
     float volume = 0.f;
     for (int b = 0; b < rig.numBones; b++)
     {
-        float v = 0.f;
-        if (b3HullData* hull = boneHull(rig.bones[b], l->scale / world->m2u, v))
-        {
-            b3DestroyHull(hull);
-        }
+        const float v                       = fittedBone(rig, b, l->scale / world->m2u).volume;
         l->share[static_cast<za::SizeT>(b)] = za::max(v, 1e-7f);
         volume += l->share[static_cast<za::SizeT>(b)];
     }
@@ -273,15 +269,13 @@ void writeBends(const Limb& l, edict_t* ent)
 // Part `b`'s hull on `body`, at `at` in it (units): it weighs its share of the piece.
 void addPart(const Limb& l, int b, float mass, b3ShapeDef def, b3BodyId body, const LimbPose& at)
 {
-    float       v    = 0.f;
-    b3HullData* hull = boneHull(l.rig->bones[b], l.scale / world->m2u, v);
+    const b3HullData* hull = fittedBone(*l.rig, b, l.scale / world->m2u).hull;
     if (!hull)
     {
         return;
     }
     def.density = mass * l.share[static_cast<za::SizeT>(b)] / za::max(hull->volume, 1e-7f);
     b3CreateTransformedHullShape(body, &def, hull, b3Transform{b3v(at.pos / world->m2u), toB3(at.rot)}, b3Vec3_one);
-    b3DestroyHull(hull); // (the world keeps its own copy)
 }
 
 void makeParts(Limb& l, edict_t* ent, const LimbPose& root, const glm::vec3& vel, const glm::vec3& spin, float gravity)

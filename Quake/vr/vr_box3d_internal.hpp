@@ -1081,6 +1081,16 @@ struct World
     ankerl::unordered_dense::map<PropHullKey, za::Vector<b3HullData*>, PropHullKeyHash> gunPieces;
     ankerl::unordered_dense::map<PropHullKey, convex::Report, PropHullKeyHash> gunReports; // (vr_physics_shapes)
     int gunPiecesMost{-1}; // the vr_box3d_gun_pieces they were made with
+    // One slot per bone index. No insertion can evict another part while building one skeleton.
+    // Box3D takes its own copies when shapes are attached.
+    struct BoneShape
+    {
+        za::Vector<glm::vec3> points;
+        float                 scale{};
+        b3HullData*           hull{};
+    };
+    BoneShape bodyShapes[ragdoll::maxBones], limbShapes[ragdoll::maxBones];
+
     // Corpses' hulls fitted to their pose (corpseHulls): by model, frame and scale.
     ankerl::unordered_dense::map<PropHullKey, za::Vector<b3HullData*>, PropHullKeyHash> corpseHulls;
     // By edict: a dead monster's frame and model, and since when (the server's time) it has had them (watchCorpses: a
@@ -1728,11 +1738,17 @@ struct QcCallGuard
         g.trace_inwater    = saved.trace_inwater;
     }
 };
-[[nodiscard]] bool             roomRefused(int num);
-[[nodiscard]] int              heldLoadout();
-void                           prepareHeldGuns();
-bool                           makeRagdollRoom(edict_t* ent);
-[[nodiscard]] b3HullData*      boneHull(const ragdoll::Bone& bone, float k, float& volume);
+[[nodiscard]] bool roomRefused(int num);
+[[nodiscard]] int  heldLoadout();
+void               prepareHeldGuns();
+bool               makeRagdollRoom(edict_t* ent);
+struct BoneFit
+{
+    const b3HullData* hull;   // Borrowed until another rig uses this slot or the world ends.
+    float             volume; // Hull and capsule, in cubic metres.
+};
+[[nodiscard]] BoneFit          fittedBone(const ragdoll::Rig& rig, int index, float k);
+[[nodiscard]] float            restBoneVolume(const ragdoll::Bone& bone);
 [[nodiscard]] za::U32          neckBones(const RagdollBodies& r);
 [[nodiscard]] ragactive::Parts activeParts(const RagdollBodies& r);
 
