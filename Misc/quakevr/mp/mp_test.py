@@ -4926,13 +4926,13 @@ DOLL_ARM_A = 1.2  # backlog1122c: A's vr_body_arm_length (B keeps 1): his ragdol
 
 
 def doll_rigs_of(lines):
-    """"mp_doll_rig:" lines -> {player ent: (doll, parts, dollscale, leg, arm, restarm)}."""
+    """Report each doll, part count, scale, drawn leg and arm, model arm and fitted arm."""
     out = {}
-    for l in lines:
-        m = re.match(r"mp_doll_rig: ent=(\d+) doll=(\d+) parts=(\d+) dollscale=(\S+) leg=(\S+)(?: arm=(\S+) restarm=(\S+))?", l.strip())
+    for line in lines:
+        m = re.match(r"mp_doll_rig: ent=(\d+) doll=(\d+) parts=(\d+) dollscale=(\S+) leg=(\S+) "
+                     r"arm=(\S+) restarm=(\S+) fittedarm=(\S+)", line.strip())
         if m:
-            out[int(m.group(1))] = (int(m.group(2)), int(m.group(3)), float(m.group(4)), float(m.group(5)),
-                                    float(m.group(6) or 0), float(m.group(7) or 0))
+            out[int(m[1])] = (int(m[2]), int(m[3]), *map(float, m.groups()[3:]))
     return out
 
 
@@ -4991,11 +4991,15 @@ def deathbody_case(s, srv, a, b, ea, eb, victim, ev, own_models, tone, label):
             s.check("%s: its arm %s's arm length at %s (%.2f over the model's %.2f = %.3f, want %.2f)" % (
                     label, label, who, r[4], r[5], r[4] / max(r[5], 1e-6), want_arm),
                     r[5] > 0.0 and abs(r[4] / r[5] - want_arm) < 0.03)
+            s.check("%s: %s's fitted arm %.3f matches the requested proportions" % (label, who, r[6]),
+                    r[5] > 0 and abs(r[6] / r[5] - want_arm) < 0.003)
     if "A" in rigs and "B" in rigs:
         s.check("%s: B's ragdoll the host's size (ragsync: scale %.3f, %.3f)" % (label, rigs["A"][2], rigs["B"][2]),
                 abs(rigs["A"][2] - rigs["B"][2]) < 0.01)
-        s.check("%s: B's ragdoll the host's proportions (arm %.2f, %.2f)" % (label, rigs["A"][4], rigs["B"][4]),
-                abs(rigs["A"][4] - rigs["B"][4]) < 0.15)
+        # Compare proportions at rest. The two drawn chains above are sampled at different
+        # instants, when their joints can be flexing or yielding under an impact.
+        s.check("%s: both clients fitted the same arm (%.3f, %.3f)" % (label, rigs["A"][6], rigs["B"][6]),
+                abs(rigs["A"][6] - rigs["B"][6]) < 0.02)
     for who in ("A", "B"):
         if who in rigs:
             seen[who]["rig"] = rigs[who]

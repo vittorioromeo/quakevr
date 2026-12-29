@@ -835,19 +835,21 @@ void avatars_f()
                 float               scale = 1.f;
                 const ragdoll::Rig* rig   = nullptr;
                 int                 parts = 0;
-                float               leg = 0.f, arm = 0.f, restArm = 0.f;
+                struct Chain
+                {
+                    float drawn, fitted, model;
+                };
+                Chain arm{}, leg{};
                 if (ragdoll::drawnPart(d.doll, 0, rot, pos, scale, &rig) && rig)
                 {
-                    parts = rig->numBones;
-                    // (a chain's length as drawn: its three bones' pivots; backlog1122c: the left arm, shoulder to
-                    // elbow to wrist, in his proportions, beside the model's own arm at his size)
-                    const auto chain = [&](const char* const(&names)[3], float& rest)
+                    parts                  = rig->numBones;
+                    const qmodel_t* source = ragdoll::sourceModel(&de);
+                    const auto*     base   = ragdoll::rigFor(const_cast<qmodel_t*>(source ? source : de.model));
+                    // Two clients can be drawing different instants of a fall. Measure the fit on
+                    // each published rig as well as the actual distances between its moving joints.
+                    const auto chain = [&](const char* const(&names)[3]) -> Chain
                     {
-                        glm::vec3       at[3], was[3];
-                        bool            all      = true;
-                        const qmodel_t* source   = ragdoll::sourceModel(&de); // (drawn with its skinned copy: its .mdl)
-                        qmodel_t*       mdl      = const_cast<qmodel_t*>(source ? source : de.model);
-                        const ragdoll::Rig* base = mdl ? ragdoll::rigFor(mdl) : nullptr;
+                        glm::vec3 at[3], fitted[3], model[3];
                         for (int j = 0; j < 3; j++)
                         {
                             int b = 0;
@@ -856,27 +858,31 @@ void avatars_f()
                                 b++;
                             }
                             float s = 1.f;
-                            all     = all && b < rig->numBones && ragdoll::drawnPart(d.doll, b, rot, pos, s);
-                            at[j]   = all ? rot * (s * rig->bones[b].pivot) + pos : glm::vec3{0.f};
-                            was[j]  = all && base && b < base->numBones ? s * base->bones[b].pivot : glm::vec3{0.f};
+                            if (!base || b >= rig->numBones || b >= base->numBones ||
+                                !ragdoll::drawnPart(d.doll, b, rot, pos, s))
+                            {
+                                return {};
+                            }
+                            fitted[j] = s * rig->bones[b].pivot;
+                            model[j]  = s * base->bones[b].pivot;
+                            at[j]     = rot * fitted[j] + pos;
                         }
-                        rest = glm::distance(was[0], was[1]) + glm::distance(was[1], was[2]);
-                        return all ? glm::distance(at[0], at[1]) + glm::distance(at[1], at[2]) : 0.f;
+                        const auto length = [](const glm::vec3(&v)[3])
+                        { return glm::distance(v[0], v[1]) + glm::distance(v[1], v[2]); };
+                        return {length(at), length(fitted), length(model)};
                     };
-                    const char* const legNames[3] = {"thigh_l", "shin_l", "foot_l"};
-                    const char* const armNames[3] = {"upperarm_l", "forearm_l", "hand_l"};
-                    float             restLeg     = 0.f;
-                    leg                           = chain(legNames, restLeg);
-                    arm                           = chain(armNames, restArm);
+                    leg = chain({"thigh_l", "shin_l", "foot_l"});
+                    arm = chain({"upperarm_l", "forearm_l", "hand_l"});
                 }
-                Con_Printf("mp_doll_rig: ent=%d doll=%d parts=%d dollscale=%.3f leg=%.2f arm=%.2f restarm=%.2f",
+                Con_Printf("mp_doll_rig: ent=%d doll=%d parts=%d dollscale=%.3f leg=%.2f arm=%.2f restarm=%.3f fittedarm=%.3f",
                            d.owner,
                            d.doll,
                            parts,
                            scale,
-                           leg,
-                           arm,
-                           restArm);
+                           leg.drawn,
+                           arm.drawn,
+                           arm.model,
+                           arm.fitted);
                 avatar::reportDollCuts(k);
             }
         }
