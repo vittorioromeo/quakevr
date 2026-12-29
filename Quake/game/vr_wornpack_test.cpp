@@ -15,6 +15,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr/vr_weapon_ids.h"
+#include <glm/common.hpp>
 
 #ifdef QVR_TESTS
 
@@ -334,25 +335,34 @@ void VR_WPT_Standing (Ent p)
 	             fitPitch,
 	             E (pk)->angles.z);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-	t0 = (sz.x < 17.0f) && (sz.y < 17.0f) && (sz.z < 20.0f);
-	t1 = QI (sz.z > 10.0f);
-	t0 = t0 && QF (t1);
-	bi::sprintf (QS ("its box round its model as turned: %.1f x %.1f x %.1f"), sz.x, sz.y, sz.z);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	// Project the backpack model's three dimensions at the actual scale and pose.
+	// Death knights wear a larger pack than grunts or knights.
+	glm::vec3 angles = E (pk)->angles;
+	angles.x = -angles.x;
+	bi::makevectors (angles);
+	const glm::vec3 box = (glm::abs (G->v_forward) * 15.24f + glm::abs (G->v_right) * 16.43f + glm::abs (G->v_up) * 24.78f) *
+	                      E (pk)->vr_wp_size;
+	qc::VR_Test_Check (E (pk)->vr_wp_size > 0 && qbi::vlen (sz - box) < 0.1f,
+	                   bi::sprintf (QS ("turned pack box %v, expected %v"), sz, box));
 	float onIn = 0.0f;
 	float offOut = 0.0f;
 	float bad = 0.0f;
 	float y = -14.0f;
-	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (a)->angles.y);
+	// Aim squarely into the back of the pack. An oblique shot at the edge
+	// can strike the wearer's shoulder before reaching the box.
+	angles = bi::limbpiece (Ent (a), 0.0f, 21.0f);
+	angles.x = -angles.x;
+	bi::makevectors (angles);
+	const auto intoPack = -G->v_forward;
 	while (frame.turn () && (y <= 14.0f))
 	{
-		glm::vec3 st = (mid - (G->v_forward * 60.0f)) + (G->v_right * y);
-		glm::vec3 en = (mid + (G->v_forward * 60.0f)) + (G->v_right * y);
+		glm::vec3 st = (mid - (intoPack * 60.0f)) + (G->v_right * y);
+		glm::vec3 en = (mid + (intoPack * 60.0f)) + (G->v_right * y);
 		float near_ = 99.0f;
 		float k = 0.0f;
 		while (frame.turn () && (k <= 120.0f))
 		{
-			near_ = qbi::min_ (near_, bi::ragdollbone (Ent (a), st + (G->v_forward * k), qk::QVR_WORNPACK_AT));
+			near_ = qbi::min_ (near_, bi::ragdollbone (Ent (a), st + (intoPack * k), qk::QVR_WORNPACK_AT));
 			k = k + 0.5f;
 		}
 		bi::traceline (st, en, MOVE_HITMODEL, p);
@@ -436,17 +446,21 @@ void VR_WPT_Standing (Ent p)
 	             E (a)->vr_ag_reserve,
 	             E (pk)->ammo_shells);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-	float rg = E (G->vr_wpt_g)->vr_ag_reserve;
+	const Ent gunner = G->vr_wpt_g;
+	const float rg = gunner->vr_ag_reserve;
+	const float ammo = qc::WeaponIdToAmmoId (gunner->vr_ag_wid, gunner->vr_ag_wflags);
 	qc::VR_WPT_Shot (G->vr_wpt_g, p, 35.0f);
-	// VR_Test_Check(vr_wpt_g.vr_wp_pack.vr_wp_state == VR_WP_OFF && vr_wp_rip_why == "hit" && vr_wp_rip_sound == VR_WP_RIP_SOUND &&
-	t0 = (E (E (G->vr_wpt_g)->vr_wp_pack)->vr_wp_state == qk::VR_WP_OFF) && QCPP_SEQ (G->vr_wp_rip_why, QS ("hit"));
-	t1 = QI (QCPP_SEQ (G->vr_wp_rip_sound, QS (qk::VR_WP_RIP_SOUND)));
-	t0 = t0 && QF (t1) && (E (G->vr_wpt_g)->vr_ag_reserve == 0.0f) && (E (E (G->vr_wpt_g)->vr_wp_pack)->ammo_nails >= rg);
-	bi::sprintf (QS ("a shot of 35 on it takes G's pack off (%s; its reserve %g in it: nails %g)"),
-	             G->vr_wp_rip_why,
-	             rg,
-	             E (E (G->vr_wpt_g)->vr_wp_pack)->ammo_nails);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	const Ent pack = gunner->vr_wp_pack;
+	const float stored = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (pack, ammo);
+	qc::VR_Test_Check (pack->vr_wp_state == qk::VR_WP_OFF && QCPP_SEQ (G->vr_wp_rip_why, QS ("hit")) &&
+	                       QCPP_SEQ (G->vr_wp_rip_sound, QS (qk::VR_WP_RIP_SOUND)) && rg > 0 &&
+	                       (ammo == qk::AID_NAILS || ammo == qk::AID_LAVA_NAILS) && gunner->vr_ag_reserve == 0 &&
+	                       stored >= rg,
+	                   bi::sprintf (QS ("a shot of 35 takes G's pack off (%s, reserve %g, ammo %g in pack %g)"),
+	                                G->vr_wp_rip_why,
+	                                rg,
+	                                ammo,
+	                                stored));
 	int sm = G->vr_wpt_sm.ofs ();
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (sm)->angles.y);
 	glm::vec3 smid = bi::limbpiece (Ent (sm), 0.0f, 22.0f);
@@ -576,10 +590,13 @@ void VR_WPT_Deaths (Ent p)
 void VR_WPT_Gibbed (Ent)
 {
 	QCPP_FN (VR_WPT_Gibbed);
-	int t0 = QI ((E (E (G->vr_wpt_f)->vr_wp_pack)->vr_wp_state == qk::VR_WP_OFF) && (E (G->vr_wpt_f)->vr_wp_worn == 0.0f));
-	bi::sprintf (QS ("gibbed: its pack comes off (%s)"),
-	             E (E (G->vr_wpt_f)->vr_wp_pack)->vr_wp_state == qk::VR_WP_OFF ? G->vr_wp_rip_why.id () : QS ("on").id ());
-	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
+	const Ent mob = G->vr_wpt_f;
+	const Ent pk = mob->vr_wp_pack;
+	// VR_WP_Think can run after this test in the first tick following the gib.
+	if (pk->vr_wp_state != qk::VR_WP_OFF && ++G->vr_wpt_frames < 3)
+		return;
+	qc::VR_Test_Check (pk->vr_wp_state == qk::VR_WP_OFF && !mob->vr_wp_worn && QCPP_SEQ (G->vr_wp_rip_why, QS ("gibbed")),
+	                   bi::sprintf (QS ("gibbed: its pack comes off (state %g, %s)"), pk->vr_wp_state, G->vr_wp_rip_why));
 	qc::VR_WPT_End ();
 }
 
@@ -826,16 +843,22 @@ void VR_WPL_Standing (Ent p)
 			    bi::sprintf (QS ("vr_mock_hand_to main %g %g %g\n"), G->vr_wpt_hand.x, G->vr_wpt_hand.y, G->vr_wpt_hand.z));
 			return;
 		}
-		bi::limbpiece (Ent (g_), 0.0f, 22.0f);
-		glm::vec3 went = QV (OFS_RETURN) - G->vr_wpt_b0;
-		// VR_Test_Check(went * v_right >= 15 && p.mainhand_held == g && vr_wpt_off == 0, sprintf("carried: it went %.1f of the hand's 30 units aside, %.1f of 24 up, held
-		t0 = qdot (went, G->v_right) >= 15.0f && E (p)->mainhand_held.ofs () == g_ && (G->vr_wpt_off == 0.0f);
-		bi::sprintf (QS ("carried: it went %.1f of the hand's 30 units aside, %.1f of 24 up, held by the pack throughout (%g frames not)"),
-		             qdot (went, G->v_right),
-		             went.z,
-		             G->vr_wpt_off);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		G->vr_wpt_b0 = bi::limbpiece (Ent (g_), 0.0f, 22.0f);
+		if (G->vr_wpt_frames == 73)
+		{
+			const glm::vec3 went = bi::limbpiece (Ent (g_), 0, 22) - G->vr_wpt_b0;
+			const float aside = qdot (went, G->v_right);
+			qc::VR_Test_Check (aside >= 15 && p->mainhand_held.ofs () == g_ && !G->vr_wpt_off,
+			                   bi::sprintf (QS ("carried: %.1f of 30 units aside, %.1f of 24 up, held by the pack (%g frames off)"),
+			                                aside,
+			                                went.z,
+			                                G->vr_wpt_off));
+		}
+		// Pause between the carry and the throw. The enforcer can still be
+		// swinging backwards by its pack when the sideways carry ends.
+		if (G->vr_wpt_frames < 121)
+			return;
+		qc::VR_Test_Check (p->mainhand_held.ofs () == g_ && !G->vr_wpt_off, QS ("held by the pack until the throw"));
+		G->vr_wpt_b0 = bi::limbpiece (Ent (g_), 0, 22);
 		G->vr_wpt_frames = 0.0f;
 		G->vr_wpt_state = 24.0f;
 		return;
