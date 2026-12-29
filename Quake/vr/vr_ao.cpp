@@ -798,11 +798,18 @@ void build(AoSeat& as)
         as.gatherGeneration  = worldGeneration();
         as.gatherSerialUntil = host_framecount + 2;
     }
+    // On Windows, waking a helper for every 16 entries cost more than walking even a
+    // 48-monster fight's list once. Many entries (brushes, flames, gear) give it no work.
+#ifdef _WIN32
+    constexpr int chunk = 64, minParallel = 384;
+#else
+    constexpr int chunk = 16, minParallel = chunk + 1;
+#endif
     za::Vector<Gathered>& gathered = aoScratch.gathered;
-    const bool            pooling  = vr_ao_jobs.value != 0.f && dynamic > 0.f && host_framecount > as.gatherSerialUntil;
+    const bool            pooling  = count >= minParallel && vr_ao_jobs.value != 0.f && dynamic > 0.f &&
+                                     host_framecount > as.gatherSerialUntil && jobs::parallel() && jobs::workers() > 0;
     if (pooling)
     {
-        gathered.reserve(128); // Leave room for new visible entities as the camera moves.
         gathered.resize(static_cast<za::SizeT>(count));
         bool first = true;
         for (int i = 0; i < count; i++)
@@ -822,7 +829,7 @@ void build(AoSeat& as)
         hitreact::pauseCost(true); // (tiltModel's cost counter: the main thread's)
         jobs::parallelFor(gatherSite,
                           static_cast<za::SizeT>(count),
-                          16,
+                          chunk,
                           [&](za::SizeT b, za::SizeT end)
         {
             for (za::SizeT i = b; i < end; i++)
