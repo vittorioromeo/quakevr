@@ -37,6 +37,22 @@ bash Misc/quakevr/spacewarp_test.sh TREE
 bash Misc/quakevr/dlssfg_test.sh TREE
 ```
 
+## Mipmap precision
+
+Run `python Misc/quakevr/vulkan/selftest.py copies --on windows,mobile --seed 12`.
+The 45 × 27 sRGB array reduces to 22 × 13. At mip 1, layer 2, texel 119, the four
+red input codes are 255, 8, 27 and 10. The full-precision interpolation gives
+0.008719 in linear light. The CPU stored code 23 and the RTX 4090 stored 14,
+a difference of 0.0353 in encoded space and 0.00418 in linear space.
+
+The [Vulkan blit rules](https://docs.vulkan.org/spec/latest/chapters/copies.html#copies-blit)
+allow implementation-dependent rounding. The reference filters in linear light.
+Compare filtered RGB in that same space, accounting for the rounding intervals
+of both stored bytes. Keep alpha linear. Unfiltered copies and untouched mip
+layers must still match exactly. Seeds 2 and 7 exercise higher intensities where
+the rounding intervals matter. Seeds 1 through 32 passed on both PC profiles
+with synchronization validation enabled, 895,740 checks in total.
+
 ## Timing and shutdown
 
 Use `vr_vk_pipeline_times` immediately before a seat joins and after its first frames. The counters and milliseconds are cumulative for the device. Subtract the first reading from the second. Use `-vkpipelinewaits` to print the key and elapsed time of each queued wait. Check a run without validation for timing, and a separate run with validation for correctness. Compare the same cache state and device profile. The mobile compatibility profile still uses the host GPU and driver.

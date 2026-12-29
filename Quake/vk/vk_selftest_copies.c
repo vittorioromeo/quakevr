@@ -120,6 +120,8 @@ static void DropPic (pic_t *p)
 
 static uint32_t compared;
 
+static float Linear (float v) { return v <= 0.04045f ? v / 12.92f : powf ((v + 0.055f) / 1.055f, 2.4f); }
+
 // Whole numbers and copies: the same bytes. After a filter: as near as its arithmetic lets it be.
 static void SamePart (const pic_t *p, int level, int layer, const byte *got, const byte *want, uint32_t texels, float slack, const char *what)
 {
@@ -136,6 +138,19 @@ static void SamePart (const pic_t *p, int level, int layer, const byte *got, con
 			float a[4], b[4];
 			vk_convert (f, got + (size_t) k * bytes, QVK_RGBA32F, a, 1);
 			vk_convert (f, want + (size_t) k * bytes, QVK_RGBA32F, b, 1);
+			// Compare in the space where the filter runs. Near black sRGB magnifies small linear errors.
+			// Each stored code is rounded to a byte. Use the closest edges of those two rounding
+			// intervals before linearizing, or a step near white can cost 2.27 linear steps. Alpha stays linear.
+			for (n = 0; n < 3 && f == QVK_RGBA8_SRGB; n++)
+			{
+				const float halfcode = 0.5f / 255.f;
+				if (a[n] != b[n])
+				{
+					const float lo = q_min (a[n], b[n]), hi = q_max (a[n], b[n]);
+					a[n] = Linear (lo + halfcode);
+					b[n] = Linear (hi - halfcode);
+				}
+			}
 			for (n = 0; n < 4; n++)
 				most = q_max (most, n == 3 && f == QVK_RGB10A2 && fabsf (a[n] - b[n]) < 0.34f ? 0.f : fabsf (a[n] - b[n])); // (two bits: a half is rounded either way)
 		}
@@ -296,7 +311,6 @@ static void Resolves (void)
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
 // Scaling: Vulkan's rules for a blit, done here.
 
-static float Linear (float v) { return v <= 0.04045f ? v / 12.92f : powf ((v + 0.055f) / 1.055f, 2.4f); }
 static float Srgb (float v) { return v <= 0.0031308f ? v * 12.92f : 1.055f * powf (v, 1.f / 2.4f) - 0.055f; }
 
 static void Texel (pic_t *p, int level, int layer, int x, int y, float out[4])
@@ -347,7 +361,7 @@ static void Store (pic_t *to, int level, int layer, int x, int y, float v[4])
 	vk_convert (QVK_RGBA32F, v, to->d.format, *Data (to, level, layer) + ((size_t) y * w + x) * vk_texel_bytes (to->d.format), 1);
 }
 
-static float Slack (qvk_format f) { return f == QVK_RG11B10F ? 0.035f : f == QVK_RGBA8_SRGB ? 0.03f : 0.012f; }
+static float Slack (qvk_format f) { return f == QVK_RG11B10F ? 0.035f : 0.012f; }
 
 static const qvk_format scaled[] = {QVK_RGBA8, QVK_RGBA8_SRGB, QVK_BGRA8, QVK_RGB10A2, QVK_RGBA16F, QVK_RG11B10F, QVK_R8, QVK_RG8, QVK_R16F, QVK_RG16F};
 
