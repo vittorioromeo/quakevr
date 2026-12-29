@@ -719,6 +719,10 @@ static const char *PR_UglySaveValueString (savedata_t *save, int type, eval_t *v
 		COM_ExactFloats (line, sizeof(line), &val->_float, 1); // QVR: was "%f"
 		break;
 	case ev_vector:
+		// QVR BEGIN: most saved vector globals are zero, keep them explicit and compact
+		if (!memcmp (val->vector, vec3_origin, sizeof (vec3_t)))
+			return "0 0 0";
+		// QVR END
 		COM_ExactFloats (line, sizeof(line), val->vector, 3); // QVR: was "%f %f %f"
 		break;
 	default:
@@ -1142,7 +1146,8 @@ void ED_WriteGlobals (savedata_t *save)
 			continue;
 		type &= ~DEF_SAVEGLOBAL;
 
-		if (type != ev_string && type != ev_float && type != ev_entity)
+		// QVR: The converted game has a single saved vector definition, without separate _x/_y/_z globals.
+		if (type != ev_string && type != ev_float && type != ev_entity && type != ev_vector)
 			continue;
 
 		fprintf (save->file, "\"%s\" \"%s\"\n",

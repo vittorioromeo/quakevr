@@ -7,19 +7,19 @@ This tracks the [26 review findings](ENEMY_AI_REVIEW_2026-12-29.md) in the share
 | Finding | What changed | Evidence |
 | --- | --- | --- |
 | 1 | Keep discovery staggered. Recheck a live suspect separately, guard client lifetime and avoid crediting the same observation twice. | Co-op scene 102, two through four local seats and two network clients |
-| 2 | Publish cached and worker-built meshes at the server boundary. Use the same final insertion order and refresh mover flags on publication. Cache version 8 invalidates earlier generated meshes. Diagnostics no longer join builds. | Scene 125 compares mesh hash, path hash and blocked count |
+| 2 | Publish cached and worker-built meshes at the server boundary. Use the same final insertion order and refresh mover flags on publication. Cache version 9 also regenerates meshes with exact Detour tree sizes. Diagnostics no longer join builds. | Scene 125 compares mesh hash, path hash and blocked count |
 | 3 | Suppress listen-client pose reads in multiplayer weapon, arm and disarm queries. Keep single-player pose support and borrow the drawn mesh for the duration of a vertex query. | Source review and single-player shot tests. Camera and seat permutations remain untested |
-| 4 | Probe a short navigation step without linking. Restore rejected state before any trigger touch. Stop a committed stride on a drop, death or relocation. | Trail and bot movement exercised. No injected trigger test |
+| 4 | Probe a short navigation step without linking. Restore rejected state before any trigger touch. Stop a committed stride on a drop, death or relocation. | Scene 141 uses real damage and teleport touches on rejected and committed steps |
 | 5 | Share a normalized perpendicular beam offset across the four lightning implementations, including vertical and degenerate rays. | Shot test 50 checks direction and length |
-| 6 | Evaluate blast safety and draw lightning using the muzzle and direction resolved by the firing hand. | Source review |
+| 6 | Evaluate blast safety and draw lightning using the muzzle and direction resolved by the firing hand. | Test 296 compares predicted and final rocket impact against cover, then fires once when clear |
 | 7 | Restrict a shove to the current enemy when engaged. Recheck physical obstruction at impact. | Source review |
 | 8 | Release the owned marker when sight returns, even if a sound reset the trail phase. | Trail case 125 exercises pursuit and expiry. The exact sound race remains untested |
-| 9 | Preserve the patrol corner and pause deadline through alerts, restore the walking goal after enemy death and avoid erasing the path on timeout. | Source review |
-| 10 | Require vertical proximity for investigation and return. Keep horizontal steering separate. | Source review |
+| 9 | Preserve the patrol corner and pause deadline through alerts, restore the walking goal after enemy death and avoid erasing the path on timeout. | Scenes 138–140 resume an alert and combat across saves, then verify the restored path and pause |
+| 10 | Require vertical proximity for investigation and return. Keep horizontal steering separate. | Scene 140 checks a target and a post 128 units directly overhead |
 | 11 | Key lean timing and concurrent lamp evidence by entity lifetime and player. | Scenes 135–137 check simultaneous lamps, refresh and expiry, then reconnect a guest in the same slot |
 | 12 | Use the stealth sight path for eligible Arcane Dimensions player targets. Allow mesh steering after the mod's movement restrictions. | AD stress workload |
 | 13 | Consume Armagon's straight-run request on entry, including early exits. | Source review |
-| 14 | Stream mover polygon matches through Detour's query callback. | Mover counts compared in scene 125. No synthetic oversized lift |
+| 14 | Stream mover polygon matches through Detour's query callback. | A synthetic map-sized sweep checks every polygon against the tile inventory. Scene 131 rides both E1M1 lifts |
 | 15 | Discard corridors, link state and search history when the hull class changes. | Source review |
 | 16 | Normalize yaw differences, repair the southwest diagonal and restore flags and support on a rejected turn. | Base and AD movement workloads |
 | 17 | Apply armed backstep speed once. | Source review |
@@ -29,7 +29,7 @@ This tracks the [26 review findings](ENEMY_AI_REVIEW_2026-12-29.md) in the share
 | 21 | Compare the Lance's clip with the weapon's shot cost on recovery and selection. | Source review |
 | 22 | Resolve beam damage before graze alerts and exclude the direct victims. | Shot suite exercises lightning. Sneak damage and penetrating Lance cases remain untested |
 | 23 | Transform lead velocity through gates and honor the water toggle on the terminal beam segment. | Source review |
-| 24 | Score dropped weapons without taking them. Revalidate the chosen weapon and trace to it before the hand transfer. | Scene 20 checks waypoint pickup. No dedicated wall fixture |
+| 24 | Score dropped weapons without taking them. Revalidate the chosen weapon and trace to it before the hand transfer. | Scene 20 follows the magazine before and after removing a wall |
 | 25 | Record confirmed player sightings at acquisition, distinguish goal reasons and reject unseen player fallback from the route stack. | Scene 19 tests the doorway chase |
 | 26 | Recompute movement from held keys and current precision each tick. Clear both triggers on freeze. | Scene 20 checks a held forward key across a precision change |
 
@@ -75,13 +75,36 @@ The local suite exercised 17 scenarios. Tests ran across development builds duri
 | Armed enemies, vrtesthall | Shot suite 50 passed 14/14. Friendly fire 63 passed 3/3 in each mode. Careless vs careful hits were 19 vs 0 in mock VR and 24 vs 0 flat. Careful shooters still dealt 190.1 and 164.8 damage to the intended target. |
 | Deathmatch E1M1, tests 19 and 20 | The combined replay caught a fixture issue. The launcher dropped down a ramp so a dynamic waypoint from the previous chase could be closer than the test waypoint. Positioning the last waypoint at standing height fixed this. In both modes the bot reached the doorway target in 268 frames, halved speed on a held key and picked up the launcher in 111 frames using waypoints with no mesh fallback. |
 
+## Integrated save and navigation checks
+
+Use a private base for the runner. It writes and replaces `qvr_*.sav` test saves. In both
+flatscreen and mock VR, a pursuit saved 115 units before its last sighting resumed within
+3 units of it. The original save writer dropped global vectors marked for saving. The
+converted code stores them as single vectors without individual X, Y and Z entries.
+The writer now uses the existing vector representation, including explicit zeroes.
+Existing saves load as before. They cannot recover values omitted when they were written.
+
+The other saves cover an investigation through its return to idle, the transition from
+patrol to combat, a moving lift with both riders and a guard approaching a dropped shotgun.
+The guard recovers the original magazine with eight rounds. The lift test draws the scene,
+checks an actual mid-ascent save and measures both lifts in both directions. The server
+keeps the deck visible while boarding even where the eye's visibility set misses it.
+The feet and flatscreen camera now follow deck motion separately from stair smoothing.
+
+The mover test compares a deliberately capped query with `visitMoverPolys` on the same
+map. In the seeded E1M1 pursuit, the 128-entry query truncated. The streamed query first
+returned 3,108 references for 2,973 ground polygons. Each of the 135 tiles included an
+extra zero-filled tree node that repeated its first polygon. Storing exactly `2N - 1`
+nodes for N leaves restores a one-to-one match. A failed tree allocation aborts the new
+tile and retains the old one for retry.
+
 ## Reproduction
 
 Run [ai_regression.py](../../Misc/quakevr/multiplayer/ai_regression.py) with `python Misc/quakevr/multiplayer/ai_regression.py build/win-ai/ironwail.exe <private-basedir>` and an idle test install containing registered id1 data and quakevr assets including vrtesthall. It writes named logs, restores autoexec and fails on missing verdicts. Start with an empty navigation cache to exercise first population. The [multiplayer shell fixture](../../Misc/quakevr/multiplayer/stealth_mp_test.sh) drives the guest lamp and exit from the guest. The initial review has the stress commands.
 
 Local evidence lives under `scratch/ai-review-0afb6d36`. See `verified.log` for the local suite and `verify-bots.log` for the rerun after adding the combined case and correcting the waypoint. See `coop2/fullshot.log`, `coop2/after-online.log`, `coop2/mixed-guest.log`, `coop2/mixed-host.log` and `trail/dedic3.log` for the other scenarios. The local script does not launch network peers.
 
-The tests use software headset input and local UDP. Physical VR, standalone Quest, real network impairment, save/load across these changes and exhaustive campaign combinations remain unverified. A scenario pass only establishes the behavior it asserts.
+The tests use software headset input and local UDP. Physical VR, standalone Quest, real WAN conditions and exhaustive campaign combinations remain unverified. A scenario pass only establishes the behavior it asserts.
 
 ## Integrated stress replay
 

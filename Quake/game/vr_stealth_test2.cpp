@@ -5,6 +5,7 @@
 #include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_stealth.h"
+#include "decls/base.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
 #include "decls/honey.h"
@@ -556,10 +557,193 @@ static void lampEvidence (int scene)
 	}
 }
 
+// An unsupported step can be rejected, allowed as a drop, or supported
+// by a platform. Only committed movement may run the trigger's real touch.
+static void stepTriggers ()
+{
+	QCPP_VM ();
+	const Ent m = bi::spawn ();
+	const Ent trigger = bi::spawn ();
+	const Ent dest = bi::spawn ();
+	const Ent platform = bi::spawn ();
+	const glm::vec3 start = G->stt2_p->origin + glm::vec3 (0, 100, 8);
+	const glm::vec3 end = start + glm::vec3 (8, 0, 0);
+	m.set (&qfields::classname, QS ("step_probe"));
+	m.set (&qfields::solid, qk::SOLID_SLIDEBOX);
+	m.set (&qfields::takedamage, qk::DAMAGE_YES);
+	m.set (&qfields::health, 100.f);
+	bi::setsize (m, glm::vec3 (-4.f), glm::vec3 (4.f));
+	m.set (&qfields::flags, qk::FL_ONGROUND);
+	m.set (&qfields::groundentity, platform);
+	bi::setorigin (m, start);
+	const SelfScope scope (m);
+	trigger.set (&qfields::solid, qk::SOLID_TRIGGER);
+	trigger.set (&qfields::classname, QS ("trigger_hurt"));
+	trigger.set (&qfields::touch, game::Fn (fnum::hurt_touch));
+	trigger.set (&qfields::dmg, 10.f);
+	bi::setsize (trigger, glm::vec3 (-1.f), glm::vec3 (1.f));
+	bi::setorigin (trigger, end);
+	const auto rejected = [&]
+	{
+		return PFC_navstep (0, 8, -1) == 0 && m->origin == start && m->groundentity == platform &&
+		       m->flags == qk::FL_ONGROUND;
+	};
+	VR_STT2_Report (QS ("steps"),
+	                rejected () && m->health == 100 && trigger->solid == qk::SOLID_TRIGGER,
+	                QS ("rejected drop preserves ground and health"));
+	VR_STT2_Report (QS ("steps"),
+	                PFC_navstep (0, 8, 60) == 2 && m->origin == end && m->health == 90 && !m->groundentity,
+	                QS ("committed drop deals damage once and ends the stride"));
+
+	bi::setorigin (m, start);
+	m.set (&qfields::velocity, glm::vec3 (0.f));
+	m.set (&qfields::flags, qk::FL_ONGROUND);
+	m.set (&qfields::groundentity, platform);
+	dest.set (&qfields::classname, QS ("info_teleport_destination"));
+	dest.set (&qfields::targetname, QS ("qvr_step_exit"));
+	bi::setorigin (dest, end + glm::vec3 (0, 80, 0));
+	trigger.set (&qfields::solid, qk::SOLID_TRIGGER);
+	trigger.set (&qfields::classname, QS ("trigger_teleport"));
+	trigger.set (&qfields::touch, game::Fn (fnum::teleport_touch));
+	trigger.set (&qfields::target, dest->targetname);
+	bi::setorigin (trigger, end);
+	VR_STT2_Report (QS ("steps"), rejected (), QS ("rejected step cannot teleport"));
+	platform.set (&qfields::solid, qk::SOLID_BBOX);
+	bi::setsize (platform, glm::vec3 (-16, -16, -4), glm::vec3 (16, 16, 4));
+	bi::setorigin (platform, end - glm::vec3 (0, 0, 8));
+	VR_STT2_Report (QS ("steps"),
+	                PFC_navstep (0, 8, -1) == 2 && m->origin == dest->origin,
+	                QS ("teleport on a supported step ends the stride at its destination"));
+	bi::remove (trigger);
+	bi::remove (dest);
+	bi::remove (platform);
+	bi::remove (m);
+}
+
+// Save while investigating a noise on patrol and again while hunting an enemy.
+// Ticks are held across each save so an AI update cannot repair broken references.
+static void patrolSave (int scene)
+{
+	QCPP_VM ();
+	const Str guard = QS ("qvr_patrol_actor");
+	const Str post = QS ("qvr_patrol_corner");
+	constexpr float pause = 1234.5f;
+	const Ent p = G->stt2_p;
+	if (scene == 138)
+	{
+		bi::makevectors (glm::vec3 (0, p->v_viewangle.y, 0));
+		const glm::vec3 direction = G->v_forward;
+		const Ent m = G->stt2_m1;
+		if (!m)
+		{
+			VR_STT2_Report (QS ("patrol"), false, QS ("could not make guard"));
+			return;
+		}
+		VR_STT2_Calm (m, p->v_viewangle.y);
+		VR_Stealth_ClassOf (m);
+		const Ent corner = bi::spawn ();
+		corner.set (&qfields::targetname, post);
+		corner.set (&qfields::classname, QS ("path_corner"));
+		qc::path_corner (corner);
+		bi::setorigin (corner, m->origin + direction * 120.f);
+		m.set (&qfields::targetname, guard);
+		m.set (&qfields::pausetime, pause);
+		m.set (&qfields::movetarget, corner);
+		m.set (&qfields::goalentity, corner);
+		VR_Stealth_Alert (m, m->origin - direction * 96.f, qk::STL_N_PROP, 1, 0);
+		m.set (&qfields::nextthink, -1.f);
+		VR_STT2_Report (QS ("patrol"),
+		                m->stl_state == qk::STL_ALERT && m->stl_post_walk && m->stl_post_goal == corner &&
+		                    m->stl_post_pause == pause,
+		                QS ("investigating guard remembers the patrol"));
+		return;
+	}
+	const Ent m = bi::find (G->world, fld::targetname, guard);
+	const Ent corner = bi::find (G->world, fld::targetname, post);
+	if (!m || !corner || QCPP_SNE (corner->classname, QS ("path_corner")))
+	{
+		VR_STT2_Report (QS ("patrol"), false, QS ("guard or corner missing after load"));
+		return;
+	}
+	const SelfScope scope (m);
+	if (scene == 139)
+	{
+		VR_STT2_Report (QS ("patrol"),
+		                m->stl_state == qk::STL_ALERT && m->stl_post_goal == corner && m->stl_post_pause == pause,
+		                QS ("load preserves the alert and its return point"));
+		m.set (&qfields::pausetime, 0.f);
+		m.set (&qfields::enemy, p);
+		VR_Stealth_Hostile (m);
+		qc::HuntTarget (m);
+		m.set (&qfields::nextthink, -1.f);
+		VR_STT2_Report (QS ("patrol"),
+		                m->goalentity == p && m->movetarget == corner && m->pausetime == pause,
+		                QS ("combat interrupts the alert without replacing the patrol"));
+		return;
+	}
+	const bool hunting = m->enemy == p && m->goalentity == p && m->movetarget == corner && m->pausetime == pause;
+	VR_STT2_Report (QS ("patrol"), hunting, QS ("enemy and patrol survive the combat save"));
+	if (hunting)
+	{
+		const float health = p->health;
+		p.set (&qfields::health, 0.f);
+		qc::ai_run (0.f);
+		p.set (&qfields::health, health);
+		VR_STT2_Report (QS ("patrol"),
+		                !m->enemy && m->goalentity == corner && m->movetarget == corner && m->pausetime == pause,
+		                QS ("enemy death restores the patrol goal and pause"));
+
+		// The sound is directly above. A horizontal-only arrival test starts searching
+		// here or finishes the return immediately despite the missing floor change.
+		const glm::vec3 above = m->origin + glm::vec3 (0, 0, 128);
+		VR_Stealth_Alert (m, above, qk::STL_N_PROP, 1, 0);
+		m.set (&qfields::stl_phase_time, G->time - 3.f);
+		VR_Stealth_StandNow ();
+		VR_STT2_Report (QS ("floors"),
+		                m->stl_phase == qk::STL_WALK && m->goalentity == m->stl_marker,
+		                QS ("investigation still needs a route to the upper floor"));
+		m.set (&qfields::stl_post_walk, 0.f);
+		m.set (&qfields::stl_post, above);
+		VR_Stealth_GoBack (m);
+		VR_STT2_Report (QS ("floors"),
+		                m->stl_phase == qk::STL_RETURN && m->stl_state == qk::STL_ALERT,
+		                QS ("standing below the post cannot finish a return"));
+	}
+	VR_STT2_Remove (m);
+	bi::remove (corner);
+}
+
 // vr_stealth_test2.qc:291
 void VR_STT2_Frame ()
 {
 	QCPP_FN (VR_STT2_Frame);
+	if (G->stt2_step == 141)
+	{
+		stepTriggers ();
+		bi::bprint (bi::sprintf (QS ("stealthtest: steps done, %g failed\n"), G->stt2_fails));
+		VR_STT2_End ();
+		return;
+	}
+	if (G->stt2_step >= 138 && G->stt2_step <= 140)
+	{
+		if (G->stt2_step == 138)
+		{
+			if (!G->stt2_stage)
+			{
+				const Ent p = G->stt2_p;
+				bi::makevectors (glm::vec3 (0, p->v_viewangle.y, 0));
+				G->stt2_m1 = VR_STT2_Spawn (p->origin + G->v_forward * 150.f + glm::vec3 (0, 0, 8), p->v_viewangle.y, 0.f);
+				VR_STT2_Stage (1.f);
+				return;
+			}
+			if (G->time - G->stt2_t0 < 0.5f)
+				return;
+		}
+		patrolSave (static_cast<int> (G->stt2_step));
+		bi::bprint (bi::sprintf (QS ("stealthtest: patrol %g done, %g failed\n"), G->stt2_step, G->stt2_fails));
+		VR_STT2_End ();
+		return;
+	}
 	if (G->stt2_step >= 135 && G->stt2_step <= 137)
 	{
 		const int scene = static_cast<int> (G->stt2_step);

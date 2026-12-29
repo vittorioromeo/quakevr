@@ -2499,6 +2499,61 @@ void VR_AGTest_DualRow ()
 	return;
 }
 
+// An obstruction near the hand blocks a rocket. The held shot's recorded impact must
+// be on the final converged barrel ray. Removing only the obstruction allows the shot.
+static void testRocketCover ()
+{
+	QCPP_VM ();
+	const Ent player = G->vr_agt_player;
+	if (!G->vr_agt_step)
+	{
+		qc::VR_AGT_ClearWeapons ();
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_ROCKET_LAUNCHER, 420.f);
+		G->vr_agt_step = 1.f;
+		G->vr_agt_until = G->time + 0.4f;
+		return;
+	}
+	if (G->time < G->vr_agt_until)
+		return;
+	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
+	const Ent shooter = G->vr_agt_grunt;
+	const Ent gun = shooter->vr_ag_prop;
+	const bool ready = gun && gun->weapon == WID_ROCKET_LAUNCHER && gun->weaponinst && gun->weaponinst->wi_clip > 0;
+	qc::VR_AGT_Check (QS ("loaded rocket launcher"), ready);
+	if (!ready)
+	{
+		if (shooter)
+			qc::VR_AGT_Remove (shooter);
+		return;
+	}
+	const SelfScope scope (shooter);
+	shooter.set (&qfields::enemy, player);
+	const glm::vec3 forward = qbi::normalize (player->origin - shooter->origin);
+	const Ent panel = bi::spawn ();
+	panel.set (&qfields::solid, qk::SOLID_BBOX);
+	bi::setsize (panel, glm::vec3 (-32.f), glm::vec3 (32.f));
+	bi::setorigin (panel, shooter->origin + forward * 106.f + glm::vec3 (0, 0, 8));
+	const float held = shooter->vr_ag_held;
+	const float shots = shooter->vr_ag_total_shots;
+	const float rounds = gun->weaponinst->wi_clip;
+	qc::VR_AG_ShootProp (gun);
+	qc::VR_AGT_Check (QS ("cover holds the rocket without consuming it"),
+	                  shooter->vr_ag_held == held + 1 && shooter->vr_ag_total_shots == shots &&
+	                      gun->weaponinst->wi_clip == rounds);
+	bi::traceline (shooter->muzzlepos, shooter->muzzlepos + shooter->vr_ag_aim * 4096.f, 0, shooter);
+	qc::VR_AGT_Check (QS ("aim before barrel convergence would predict a different impact"),
+	                  qbi::vlen (G->trace_endpos - G->vr_ag_blast_at) > 0.1f);
+	bi::makevectors (shooter->handrot);
+	bi::traceline (shooter->muzzlepos, shooter->muzzlepos + G->v_forward * 4096.f, 0, shooter);
+	qc::VR_AGT_Check (QS ("predicted impact matches the final muzzle ray"),
+	                  G->trace_ent == panel && qbi::vlen (G->trace_endpos - G->vr_ag_blast_at) < 0.01f);
+	bi::remove (panel);
+	qc::VR_AG_ShootProp (gun);
+	qc::VR_AGT_Check (QS ("clear shot fires one rocket"),
+	                  shooter->vr_ag_total_shots == shots + 1 && gun->weaponinst->wi_clip == rounds - 1);
+	qc::VR_AGT_Remove (shooter);
+}
+
 // vr_armedgrunt_test.qc:1578
 void VR_AGTest_Frame ()
 {
@@ -3125,7 +3180,12 @@ void VR_AGTest_Frame ()
 		qc::VR_AGOV_Frame ();
 		return;
 	}
-	// else if(t == 295) { VR_AGLO_Frame(); } // (loadoutrules: vr_loadouts_test.cpp)
+	if (t == 296.0f)
+	{
+		testRocketCover ();
+		return;
+	}
+	// Loadout rules (vr_loadouts_test.cpp)
 	if (t == 295.0f)
 	{
 		qc::VR_AGLO_Frame ();
