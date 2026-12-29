@@ -66,7 +66,7 @@ Debug > Profiling and Memory > **Benchmark Capture (10 s)** does the same in the
 |---|---|
 | `frame.frame_ms` | each frame's period (its start to the next's): n, avg, p50, p95, p99, max |
 | `frame.host_ms` | `_Host_Frame`'s time (the rest is the frame cap's sleep) |
-| `frame.cpu_busy_ms` | the CPU's work: the host frame less the runtime's waits (`xr wait`, acquire, release, submit) and the swap |
+| `frame.cpu_busy_ms` | Host frame time excluding XR waits, window swap and NVIDIA Reflex sleep. The CPU phases report these waits separately. |
 | `frame.gpu_eyes_ms` | both eyes' GPU time (timer queries every frame, read back a few frames later; the first 6 dropped) |
 | `frame.gpu_3d_ms` | the whole 3D refresh's GPU time (`3D`: both eyes and the mirror in VR, the one view flat) |
 | `frame.render_scale` | dynamic resolution's scale as each frame's GPU times were read back (1 with `vr_dynres 0` at `vr_render_scale 1`) |

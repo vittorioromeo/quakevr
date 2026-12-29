@@ -213,7 +213,7 @@ constexpr PhaseInfo phaseInfo[PhaseCount] =
     {"env cube", true}, {"bloom", true}, {"postprocess", true}, {"upscale", true}, {"ui", true}, {"hidden area", true},
     {"mirror", true}, {"spectator", true}, {"window view", true}, {"3D", true},
     {"particle sim", false}, {"particle light", false}, {"particle verts", false}, {"particle lying", false},
-    {"drips", false}, {"bloodstreams", false}};
+    {"drips", false}, {"bloodstreams", false}, {"reflex sleep", false}};
 // clang-format on
 
 // A scope name's phase (-1: none) and its perf recorder event kind (vr_perfrec.hpp's tagOf; -1: none).
@@ -629,8 +629,9 @@ void endPhaseFrame(za::I64 now, za::I64 start, za::I64 end)
     }
     if (start > 0)
     {
-        const za::I64 waits = capture.phaseFrameNs[XrWait] + capture.phaseFrameNs[XrAcquire] +
-                              capture.phaseFrameNs[XrRelease] + capture.phaseFrameNs[XrSubmit] + capture.phaseFrameNs[Swap];
+        const za::I64 waits  = capture.phaseFrameNs[XrWait] + capture.phaseFrameNs[XrAcquire] +
+                               capture.phaseFrameNs[XrRelease] + capture.phaseFrameNs[XrSubmit] +
+                               capture.phaseFrameNs[Swap] + capture.phaseFrameNs[ReflexSleep];
         const za::U64 serial = recordFrame(
             {static_cast<double>(start) / 1e9,
              static_cast<float>(period),
@@ -850,10 +851,10 @@ struct Stats
     return ms;
 }
 
-// _Host_Frame's CPU time, less the waits in it (the runtime's frame pacing, the window's buffer swap).
+// _Host_Frame's CPU time, less the waits in it (the runtime's frame pacing, the window's buffer swap, Reflex).
 [[nodiscard]] double cpuBusy()
 {
-    return za::max(0.0, stats(0).cpuAvg - sumNamed("xr wait") - sumNamed("swap"));
+    return za::max(0.0, stats(0).cpuAvg - sumNamed("xr wait") - sumNamed("swap") - sumNamed("reflex sleep"));
 }
 
 struct Top

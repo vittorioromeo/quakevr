@@ -79,6 +79,7 @@ constexpr Def defs[] = {
     {"xr swapchain", Waiting, "xr acquire|xr release"},
     {"xr end frame", Waiting, "xr submit"},
     {"window swap", Waiting, "swap"},
+    {"reflex sleep", Waiting, "reflex sleep"},
     {"frame cap", Waiting, ""}, // the frame's period past _Host_Frame (host_maxfps's sleep)
     {"input/tracking", Input, "input|tracking|vr frame setup"},
     {"console cmds", Input, "commands"},

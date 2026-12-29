@@ -96,6 +96,7 @@ enum Phase
     ParticleLying, // "particle lying": the rings and foam on the waves (each view's)
     Drips,         // "drips": water off the wet, blood off the wounded (vr_drips.cpp)
     Bloodstreams,  // "bloodstreams": blood pouring from wounds (vr_bloodstream.cpp)
+    ReflexSleep,   // time spent waiting for the next input sample (flat-screen NVIDIA Reflex)
     PhaseCount
 };
 

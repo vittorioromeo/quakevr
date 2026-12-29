@@ -1,6 +1,7 @@
 // vr_reflex.cpp -- NVIDIA Reflex + Boost in flat-screen play (vr_reflex.hpp; docs/vr-port/TEMPORAL.md 9a.2).
 
 #include "vr_reflex.hpp"
+#include "vr_profile.hpp"
 #include "vk/vk_reflex.h"
 #include "vr_dlssfg.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -294,8 +295,11 @@ extern "C" void VR_ReflexFrameBegin(void)
     if (!reflex::active())
         return;
     const double sleepStart = Sys_DoubleTime();
-    if (!qvk_reflex_wait(++reflex::rx.frameId))
-        return;
+    {
+        QVR_PROFILE("reflex sleep");
+        if (!qvk_reflex_wait(++reflex::rx.frameId))
+            return;
+    }
     reflex::rx.sleeps++;
     reflex::rx.frameStart = Sys_DoubleTime();
     reflex::rx.sleepSeconds += reflex::rx.frameStart - sleepStart;
