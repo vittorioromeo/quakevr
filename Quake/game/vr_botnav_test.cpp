@@ -61,6 +61,9 @@ void VR_BN_Reset ()
 	Ent (b).set (&qfields::target3, G->world);
 	Ent (b).set (&qfields::target2, G->world);
 	Ent (b).set (&qfields::target1, G->world);
+	// Do not seed the next route from a waypoint cached at the previous test's end.
+	Ent (b).set (&qfields::current_way, G->world);
+	Ent (b).set (&qfields::route_failed, 0.f);
 	Ent (b).set (&qfields::last_way, G->world);
 	Ent (b).set (&qfields::b_aiflags, 0.0f);
 	Ent (b).set (&qfields::keys, 0.0f);
@@ -239,13 +242,29 @@ void VR_BN_Items ()
 		int w0 = qc::make_waypoint (G->vr_bn_start).ofs ();
 		int w1 = qc::make_waypoint (G->vr_bn_start + (G->vr_bn_fwd * (d / 3.0f))).ofs ();
 		int w2 = qc::make_waypoint (G->vr_bn_start + (G->vr_bn_fwd * ((d * 2.0f) / 3.0f))).ofs ();
-		int w3 = qc::make_waypoint (G->vr_bn_start + (G->vr_bn_fwd * d)).ofs ();
+		// The launcher drops down the ramp. Put its waypoint at standing height
+		// there, so a dynamic waypoint left by the chase cannot be nearer.
+		const glm::vec3 drop = G->vr_bn_start + G->vr_bn_fwd * d;
+		bi::tracebox (drop, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX, drop - glm::vec3 (0, 0, 128), 1.f, Ent (b));
+		int w3 = qc::make_waypoint (G->trace_endpos).ofs ();
+		// Hold the input across the precision transition. Use a disposable entity so
+		// the view and key changes made by CL_KeyMove cannot influence the real bot.
+		const Ent probe = bi::spawn ();
+		probe.set (&qfields::b_skill, 2.f);
+		probe.set (&qfields::keys, qk::KEY_MOVEFORWARD);
+		qc::CL_KeyMove (probe);
+		const float normal = probe->movevect.x;
+		probe.set (&qfields::b_aiflags, qk::AI_PRECISION);
+		qc::CL_KeyMove (probe);
+		qc::VR_Test_Check (normal == 400 && probe->movevect.x == 200, QS ("precision halves speed with forward held"));
+		bi::remove (probe);
+		Ent (b).set (&qfields::current_way, Ent (w0));
 		qc::LinkWays (Ent (w0), Ent (w1));
 		qc::LinkWays (Ent (w1), Ent (w2));
 		qc::LinkWays (Ent (w2), Ent (w3));
 		int os = G->self.ofs ();
 		G->vr_bn_item = Ent (bi::spawn ().ofs ());
-		bi::setorigin (G->vr_bn_item, E (w3)->origin);
+		bi::setorigin (G->vr_bn_item, drop);
 		G->self = G->vr_bn_item;
 		G->vr_bn_item.set (&qfields::classname, QS ("weapon_rocketlauncher"));
 		qc::weapon_rocketlauncher (game::self ());

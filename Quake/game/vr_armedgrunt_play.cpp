@@ -1609,14 +1609,14 @@ float VR_AG_WeaponStruckQC (Ent g_, Ent p)
 float VR_AG_HeldByHand (Ent g_)
 {
 	QCPP_FN (VR_AG_HeldByHand);
-	int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
+	int pl = G->stl_players.ofs ();
 	while (frame.turn () && pl)
 	{
 		if (qc::VR_Carry_Held (Ent (pl), qk::cVR_OffHand) == g_ || qc::VR_Carry_Held (Ent (pl), qk::cVR_MainHand) == g_)
 		{
 			return 1.0f;
 		}
-		pl = bi::find (Ent (pl), fld::classname, QS ("player")).ofs ();
+		pl = E (pl)->stl_pnext.ofs ();
 	}
 	return 0.0f;
 }
@@ -1627,7 +1627,7 @@ float VR_AG_HeldSwinging (Ent g_)
 	QCPP_FN (VR_AG_HeldSwinging);
 	float ternary;
 	float fast = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_ragimpact_drag_speed));
-	int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
+	int pl = G->stl_players.ofs ();
 	while (frame.turn () && (pl != G->world.ofs ()))
 	{
 		float h = 0.0f;
@@ -1654,7 +1654,7 @@ float VR_AG_HeldSwinging (Ent g_)
 			}
 			h = h + 1.0f;
 		}
-		pl = bi::find (Ent (pl), fld::classname, QS ("player")).ofs ();
+		pl = E (pl)->stl_pnext.ofs ();
 	}
 	return 0.0f;
 }

@@ -1,6 +1,7 @@
 // ad_weapons.cpp -- the game code of QuakeC's ad/ad_weapons.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr_beam.h"
 #include "game_consts.h"
 #include "projectile_speeds.h"
 #include "decls/ad.h"
@@ -778,12 +779,7 @@ void ad_LightningReflection (glm::vec3 ad_lstart, Ent ad_lsource, float ad_ldama
 void ad_PlayerLightningDamage (glm::vec3 ad_p1, glm::vec3 ad_p2, Ent ad_from, float ad_damage)
 {
 	QCPP_FN (ad_PlayerLightningDamage);
-	glm::vec3 ad_f = ad_p2 - ad_p1;
-	qbi::normalize (ad_f);
-	ad_f.x = 0.0f - ad_f.y;
-	ad_f.y = ad_f.x;
-	ad_f.z = 0.0f;
-	ad_f = ad_f * 16.0f;
+	const glm::vec3 ad_f = qc::beamSide (ad_p2 - ad_p1);
 	int ad_e2 = G->world.ofs ();
 	int ad_e1 = G->world.ofs ();
 	float ad_lighthit = 0.0f;

@@ -158,6 +158,8 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 		qc::VR_AI_Beam (game::self (), type, exit, finish, 1.0f);
 		qc::LightningDamage (from, entry, G->self, damage);
 		qc::LightningDamage (exit, finish + (turned * 4.0f), G->self, damage);
+		if (qbi::cvar_hget (G->cvarh_vr_lg_water))
+			qc::VR_LGWater_Beam (exit, finish);
 		return;
 	}
 	qc::VR_AI_Beam (game::self (), type, from, finish, 0.0f);
@@ -171,7 +173,8 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 	}
 	qc::LightningDamage (from, finish + ternary_77527, G->self, damage);
 	// (into a liquid it conducts as the player's beam does: one conduction for all)
-	qc::VR_LGWater_Beam (from, finish);
+	if (qbi::cvar_hget (G->cvarh_vr_lg_water))
+		qc::VR_LGWater_Beam (from, finish);
 }
 
 // vr_portal_ai.qc:86

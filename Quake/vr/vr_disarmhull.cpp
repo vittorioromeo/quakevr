@@ -267,9 +267,14 @@ void reset(Hull& h)
     h.ok     = false;
 }
 
+[[nodiscard]] bool serverActive()
+{
+    return sv.active;
+}
+
 [[nodiscard]] bool local()
 {
-    return sv.active && disarmview::connected();
+    return serverActive() && svs.maxclients <= 1 && disarmview::connected();
 }
 
 // The body of armed humanoid `g` as drawn now (world), into hands.drawn; `source` where it came from; its .mdl. Only
@@ -282,11 +287,11 @@ void reset(Hull& h)
     source          = HandSource::None;
     const int mi    = static_cast<int>(g->v.modelindex);
     qmodel_t* model = mi > 0 && mi < MAX_MODELS ? sv.models[mi] : nullptr;
-    if (!model || !local())
+    if (!model || !serverActive())
     {
         return nullptr;
     }
-    if (drawnpose::armedMesh(g, hands.drawn, nullptr))
+    if (local() && drawnpose::armedMesh(g, hands.drawn, nullptr))
     {
         source = HandSource::Live;
     }

@@ -769,7 +769,6 @@ void VR_STT2_Frame ()
 			                glm::vec3 (0.0f, 0.0f, 8.0f);
 			G->stt2_m1 = qc::VR_STT2_Spawn (G->stt2_mhome, bi::vectoyaw (glm::vec3 (0.0f, 0.0f, 0.0f) - G->stt2_dir), 0.0f);
 			G->stt2_at = G->stt2_dir;
-			qc::stuffcmd (Ent (p2), QS ("echo MARK lamp toggled by the server;vr_flashlight_toggle\n"));
 			bi::cvar_set (QS ("vr_stealth_light_force"), QS ("-1"));
 			bi::cvar_set (QS ("vr_stealth_share_near"), QS ("0"));
 			bi::cvar_set (QS ("vr_stealth_share_view"), QS ("0"));
@@ -837,7 +836,6 @@ void VR_STT2_Frame ()
 				return;
 			}
 			// (his lamp on again)
-			qc::stuffcmd (Ent (p2), QS ("vr_flashlight_toggle\n"));
 			Ent (p2).set (&qfields::stl_light_time, 0.0f);
 			Ent (p).set (&qfields::stl_light_time, 0.0f);
 			bi::setorigin (Ent (p), G->stt2_phome);
@@ -886,11 +884,6 @@ void VR_STT2_Frame ()
 			             beam2.x);
 			qc::VR_STT2_Report (QS ("coop_client_lamp_lights_it"), t0, Str (QI (F (OFS_RETURN))));
 			bi::bprint (bi::sprintf (QS ("stealthtest: done, %g failed\n"), G->stt2_fails));
-			if (qbi::cvar_hget (G->cvarh_vr_stealth_test_quitclient) != 0.0f)
-			{
-				// (stealth_mp_test.sh sets it: its client waits for this)
-				qc::stuffcmd (Ent (p2), QS ("echo MARK told to quit;disconnect;quit\n"));
-			}
 			qc::VR_STT2_RemoveAll ();
 			qc::VR_STT2_End ();
 		}

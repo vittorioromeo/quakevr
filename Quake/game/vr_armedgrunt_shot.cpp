@@ -337,87 +337,60 @@ bool OnForearmKept (Ent g_, Ent p, glm::vec3 a, glm::vec3 b, float d)
 }
 } // namespace
 
-// vr_armedgrunt_shot.qc:296
+namespace
+{
+struct ShotHit
+{
+	Ent prop {};
+	float part {}, weight {}, fraction {2.0f};
+
+	void publish () const
+	{
+		QCPP_VM ();
+		G->vr_ags_mp = prop;
+		G->vr_ags_mpart = part;
+		G->vr_ags_mf = weight;
+		G->vr_ags_ms = fraction;
+	}
+};
+
+// The blocking hull and the configurable disarm halo have independent nearest hits.
+// Share the owner lookup and broad phase without letting a near miss stop a pellet.
+void measureShot (Ent owner, Ent prop, glm::vec3 a, glm::vec3 b, ShotHit* exact, ShotHit* padded)
+{
+	QCPP_VM ();
+	if (qc::VR_AGS_Closest (a, b, prop->origin, prop->origin) > 96.0f)
+		return;
+
+	const auto test = [&] (ShotHit& hit, float part, float grow, float tolerance)
+	{
+		const float gap = qc::VR_AGS_HullGap (owner, prop, part, a, b, grow);
+		if (gap <= tolerance && G->vr_ags_hs < hit.fraction && !OnForearmKept (owner, prop, a, b, gap))
+			hit = {prop, part, gap <= 0.0f ? 1.0f : 0.5f, G->vr_ags_hs};
+	};
+	if (exact)
+	{
+		test (*exact, 1, 0, 0);
+		test (*exact, 2, 0, 0);
+	}
+	if (padded)
+	{
+		const float parts = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_parts);
+		const float tolerance = qbi::max_ (0, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_near));
+		if (parts != 1)
+			test (*padded, 1, qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_weapon), tolerance);
+		if (parts != 0)
+			test (*padded, 2, qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_hand), tolerance);
+	}
+}
+} // namespace
+
 void VR_AGS_MeetOne (Ent g_, Ent p, glm::vec3 a, glm::vec3 b)
 {
 	QCPP_FN (VR_AGS_MeetOne);
-	float ternary, ternary_77510, d, ternary_77512, ternary_77513, ternary_77514, ternary_77515;
-	if (qc::VR_AGS_Closest (a, b, E (p)->origin, E (p)->origin) > 96.0f)
-	{
-		return;
-	}
-	if (G->vr_ags_exact != 0.0f)
-	{
-		ternary = 2.0f;
-	}
-	else
-	{
-		ternary = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_parts);
-	}
-	float parts = ternary;
-	if (G->vr_ags_exact != 0.0f)
-	{
-		ternary_77510 = 0.0f;
-	}
-	else
-	{
-		ternary_77510 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_near));
-	}
-	float near_ = ternary_77510;
-	if (parts != 1.0f)
-	{
-		if (G->vr_ags_exact != 0.0f)
-		{
-			ternary_77512 = 0.0f;
-		}
-		else
-		{
-			ternary_77512 = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_weapon);
-		}
-		d = qc::VR_AGS_HullGap (g_, p, 1.0f, a, b, ternary_77512);
-		if ((d <= near_) && (G->vr_ags_hs < G->vr_ags_ms) && !OnForearmKept (g_, p, a, b, d))
-		{
-			G->vr_ags_mp = p;
-			G->vr_ags_mpart = 1.0f;
-			if (d <= 0.0f)
-			{
-				ternary_77513 = 1.0f;
-			}
-			else
-			{
-				ternary_77513 = 0.5f;
-			}
-			G->vr_ags_mf = ternary_77513;
-			G->vr_ags_ms = G->vr_ags_hs;
-		}
-	}
-	if (parts != 0.0f)
-	{
-		if (G->vr_ags_exact != 0.0f)
-		{
-			ternary_77514 = 0.0f;
-		}
-		else
-		{
-			ternary_77514 = qbi::cvar_hget (G->cvarh_vr_agrunt_vol_shot_hand);
-		}
-		d = qc::VR_AGS_HullGap (g_, p, 2.0f, a, b, ternary_77514);
-		if ((d <= near_) && (G->vr_ags_hs < G->vr_ags_ms) && !OnForearmKept (g_, p, a, b, d))
-		{
-			G->vr_ags_mp = p;
-			G->vr_ags_mpart = 2.0f;
-			if (d <= 0.0f)
-			{
-				ternary_77515 = 1.0f;
-			}
-			else
-			{
-				ternary_77515 = 0.5f;
-			}
-			G->vr_ags_mf = ternary_77515;
-			G->vr_ags_ms = G->vr_ags_hs;
-		}
-	}
+	ShotHit hit {G->vr_ags_mp, G->vr_ags_mpart, G->vr_ags_mf, G->vr_ags_ms};
+	measureShot (g_, p, a, b, G->vr_ags_exact ? &hit : nullptr, G->vr_ags_exact ? nullptr : &hit);
+	hit.publish ();
 }
 
 // vr_armedgrunt_shot.qc:330
@@ -430,22 +403,23 @@ float VR_AGS_Held (Ent p)
 	return t0 && t1 && QCPP_ENOT (E (g_)->vr_ag_tug_pl) && ((E (g_)->vr_ag_prop == p) || (E (g_)->vr_ag_prop2 == p));
 }
 
-// vr_armedgrunt_shot.qc:337
+static void scanShot (glm::vec3 a, glm::vec3 b, ShotHit* exact, ShotHit* padded)
+{
+	QCPP_VM ();
+	for (Ent p = bi::find (G->world, fld::classname, QS ("vr_ag_weapon")); p;
+	     p = bi::find (p, fld::classname, QS ("vr_ag_weapon")))
+	{
+		if (qc::VR_AGS_Held (p) && (!agsShotFrom.get () || p->owner.ofs () != agsShotFrom.get ()))
+			measureShot (p->owner, p, a, b, exact, padded);
+	}
+}
+
 void VR_AGS_Meet (glm::vec3 a, glm::vec3 b)
 {
 	QCPP_FN (VR_AGS_Meet);
-	G->vr_ags_mp = G->world;
-	G->vr_ags_ms = 2.0f;
-	int p = bi::find (G->world, fld::classname, QS ("vr_ag_weapon")).ofs ();
-	while (frame.turn () && p)
-	{
-		if ((qc::VR_AGS_Held (Ent (p)) != 0.0f) &&
-		    (agsShotFrom.get () == 0 || E (p)->owner.ofs () != agsShotFrom.get ())) // (agregress: never the shooter's own)
-		{
-			qc::VR_AGS_MeetOne (E (p)->owner, Ent (p), a, b);
-		}
-		p = bi::find (Ent (p), fld::classname, QS ("vr_ag_weapon")).ofs ();
-	}
+	ShotHit hit;
+	scanShot (a, b, G->vr_ags_exact ? &hit : nullptr, G->vr_ags_exact ? nullptr : &hit);
+	hit.publish ();
 }
 
 // vr_armedgrunt_shot.qc:353
@@ -496,52 +470,34 @@ void VR_AGS_Add (Ent p, float amount, glm::vec3 dir, float part, glm::vec3 at, f
 	        .bits ())));
 }
 
-// vr_armedgrunt_shot.qc:388
+static bool shotBlocked (const ShotHit& hit, glm::vec3 a, glm::vec3 b, Ent end, float body)
+{
+	QCPP_VM ();
+	G->vr_ags_bp = G->world;
+	if (!hit.prop || hit.part != 1 || hit.weight < 1)
+		return false;
+	const float len = qbi::vlen (b - a);
+	if (end && end == hit.prop->owner && (1 - hit.fraction) * len < 0.5f)
+		return false;
+	if (body >= 0 && hit.fraction * len + 0.5f > body * len)
+		return false;
+	G->vr_ags_bp = hit.prop;
+	G->vr_ags_bs = hit.fraction;
+	return true;
+}
+
 float VR_AGS_Blocks (Ent xOnly, glm::vec3 a, glm::vec3 b, Ent xEnd, float xBody)
 {
 	QCPP_FN (VR_AGS_Blocks);
 	G->vr_ags_bp = G->world;
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm_block)))
-	{
-		return 0.0f;
-	}
-	int kp = G->vr_ags_mp.ofs ();
-	float kpart = G->vr_ags_mpart;
-	float kf = G->vr_ags_mf;
-	float ks = G->vr_ags_ms;
-	G->vr_ags_exact = 1.0f;
+		return 0;
+	ShotHit exact;
 	if (xOnly)
-	{
-		G->vr_ags_mp = G->world;
-		G->vr_ags_ms = 2.0f;
-		qc::VR_AGS_MeetOne (E (xOnly)->owner, xOnly, a, b);
-	}
+		measureShot (xOnly->owner, xOnly, a, b, &exact, nullptr);
 	else
-	{
-		qc::VR_AGS_Meet (a, b);
-	}
-	G->vr_ags_exact = 0.0f;
-	float len = qbi::vlen (b - a);
-	float ok = (G->vr_ags_mp.bits () && (G->vr_ags_mpart == 1.0f)) && float (G->vr_ags_mf >= 1.0f);
-	if ((ok && xEnd.bits () && (xEnd == E (G->vr_ags_mp)->owner)) && ((1.0f - G->vr_ags_ms) * len) < 0.5f)
-	{
-		// (its body where the weapon is: the body's)
-		ok = 0.0f;
-	}
-	if ((ok && (xBody >= 0.0f)) && ((G->vr_ags_ms * len) + 0.5f) > (xBody * len))
-	{
-		ok = 0.0f;
-	}
-	if (ok != 0.0f)
-	{
-		G->vr_ags_bp = G->vr_ags_mp;
-		G->vr_ags_bs = G->vr_ags_ms;
-	}
-	G->vr_ags_mp = Ent (kp);
-	G->vr_ags_mpart = kpart;
-	G->vr_ags_mf = kf;
-	G->vr_ags_ms = ks;
-	return ok;
+		scanShot (a, b, &exact, nullptr);
+	return shotBlocked (exact, a, b, xEnd, xBody);
 }
 
 // vr_armedgrunt_shot.qc:434
@@ -596,18 +552,11 @@ float VR_AGS_Shot (Ent xFrom, glm::vec3 xA, glm::vec3 xB, glm::vec3 xDir, float 
 	float stopped = 0.0f;
 	const int outerShotFrom = agsShotFrom.get ();
 	agsShotFrom.get () = xFrom.ofs (); // (agregress: the meet and the block below skip the shooter's own weapons)
-	if (blocks != 0.0f)
-	{
-		stopped = qc::VR_AGS_Blocks (G->world, xA, xB, Ent (tf < 1.0f ? te : G->world.ofs ()), -1.0f);
-	}
-	if (counts != 0.0f)
-	{
-		qc::VR_AGS_Meet (xA, xB);
-	}
-	else
-	{
-		G->vr_ags_mp = G->world;
-	}
+	ShotHit exact, padded;
+	scanShot (xA, xB, blocks ? &exact : nullptr, counts ? &padded : nullptr);
+	if (blocks)
+		stopped = shotBlocked (exact, xA, xB, tf < 1 ? Ent (te) : G->world, -1);
+	padded.publish ();
 	if (G->vr_ags_mp)
 	{
 		glm::vec3 at = xA + ((xB - xA) * G->vr_ags_ms);

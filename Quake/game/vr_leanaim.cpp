@@ -1,6 +1,8 @@
 // vr_leanaim.cpp -- the game code of QuakeC's vr_leanaim.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_entref.hpp"
+#include "vr/vr_shared_world.hpp"
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/vr_armedgrunt.h"
@@ -14,6 +16,13 @@ namespace
 using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
+// Only the current exposure can authorize a shot. An edict slot may be reused.
+qvr::seat::SharedWorld<qvr::PerEdict<qvr::EntRef>, qvr::seat::Replication::Authoritative> leanPlayer {"lean targets"};
+bool leanMatches (Ent monster, Ent target)
+{
+	const auto* player = leanPlayer.get ().find (monster.ed ());
+	return target && player && player->get () == target.ed ();
+}
 } // namespace
 
 namespace qc
@@ -105,9 +114,9 @@ float VR_Lean_Sight (Ent self, Ent client, glm::vec3 spot1)
 	{
 		return 0.0f;
 	}
-	if ((G->time - self->vr_lean_seen) > qk::VR_LEAN_GAP)
+	if (!leanMatches (self, client) || G->time < self->vr_lean_seen || G->time - self->vr_lean_seen > qk::VR_LEAN_GAP)
 	{
-		// (a new exposure)
+		leanPlayer.get ().of (self.ed ()) = qvr::EntRef {client.ed ()};
 		self.set (&qfields::vr_lean_since, G->time);
 	}
 	self.set (&qfields::vr_lean_seen, G->time);
@@ -123,7 +132,7 @@ float VR_Lean_Clear (Ent self, Ent targ)
 	int t0 = QI (targ == self->enemy);
 	if (t0)
 	{
-		t1 = self->vr_lean_seen == G->time;
+		t1 = self->vr_lean_seen == G->time && leanMatches (self, targ);
 	}
 	t0 = QI (QF (t0) && t1);
 	if (t0)
@@ -138,7 +147,8 @@ float VR_Lean_Clear (Ent self, Ent targ)
 float VR_Lean_Spread (Ent m)
 {
 	QCPP_FN (VR_Lean_Spread);
-	if (!qbi::cvar_hget (G->cvarh_vr_monster_lean) || (G->time - E (m)->vr_lean_seen) > qk::VR_LEAN_GAP)
+	if (!qbi::cvar_hget (G->cvarh_vr_monster_lean) || !leanMatches (m, m->enemy) ||
+	    (G->time - E (m)->vr_lean_seen) > qk::VR_LEAN_GAP)
 	{
 		return 0.0f;
 	}
@@ -152,7 +162,7 @@ glm::vec3 VR_Lean_Aim (Ent m, glm::vec3 dir, float lobbed)
 	glm::vec3 right, up;
 	int t = E (m)->enemy.ofs ();
 	if (!qbi::cvar_hget (G->cvarh_vr_monster_lean) || QCPP_ENOT (t) || QCPP_SNE (E (t)->classname, QS ("player")) ||
-	    ((G->time - E (m)->vr_lean_seen) > qk::VR_LEAN_GAP) || (E (m)->vr_ai_gate > 0.0f))
+	    !leanMatches (m, Ent (t)) || ((G->time - E (m)->vr_lean_seen) > qk::VR_LEAN_GAP) || (E (m)->vr_ai_gate > 0.0f))
 	{
 		return dir;
 	}

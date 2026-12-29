@@ -100,6 +100,7 @@ void VR_AD_StealthVoice (Ent m)
 	}
 }
 
+#ifdef QVR_TESTS
 // vr_ad_stealth.qc:70
 void VR_AD_StealthTestReset (Ent m)
 {
@@ -120,6 +121,8 @@ void VR_AD_StealthTestUse ()
 	G->ad_activator = G->activator;
 	qc::ad_monster_use ();
 }
+
+#endif
 
 // vr_ad_stealth.qc:86
 float VR_AD_StealthTick ()

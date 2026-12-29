@@ -377,7 +377,7 @@ void PF_weapondrawnpose()
         // (world); '0 0 0' (all): not drawn lately. QC VR_AG_DrawnFrame: the disarm volumes, a ragdoll's weapon.
         glm::vec3  at{0.f}, fw{0.f}, up{0.f};
         const bool local = sv.active && localeffects::connected();
-        if (!local || !hitreact::drawnWeapon(NUM_FOR_EDICT(player), at, fw, up))
+        if (svs.maxclients > 1 || !local || !hitreact::drawnWeapon(NUM_FOR_EDICT(player), at, fw, up))
         {
             at = fw = up = glm::vec3{0.f};
         }
@@ -406,7 +406,7 @@ void PF_weapondrawnpose()
         // 0' (all): not drawn lately. QC test 232: the shielding forearm before its eyes.
         glm::vec3  sh{0.f}, el{0.f}, hd{0.f};
         const bool local = sv.active && localeffects::connected();
-        if (!local || !hitreact::drawnArm(NUM_FOR_EDICT(player), hand, sh, el, hd))
+        if (svs.maxclients > 1 || !local || !hitreact::drawnArm(NUM_FOR_EDICT(player), hand, sh, el, hd))
         {
             sh = el = hd = glm::vec3{0.f};
         }
@@ -603,19 +603,22 @@ void PF_weapondrawnpose()
         // lately, no skin). 41 / 42: as 37, its hand (armPart 0) / its upper arm's top (armPart 2). QC test 79
         // (vr_stalepose_test.qc), 16.
         glm::vec3              sum{0.f};
-        int                    n     = 0;
-        const int              mi    = static_cast<int>(player->v.modelindex);
-        const qmodel_t*        model = mi > 0 && mi < MAX_MODELS ? sv.models[mi] : nullptr;
-        const za::Vector<int>* fore  = nullptr;
-        za::Vector<glm::vec3>  drawn; // (a test's query: made each call)
-        const int              part = what == 41 ? 0 : what == 42 ? 2 : 1;
+        int                    n       = 0;
+        const int              mi      = static_cast<int>(player->v.modelindex);
+        const qmodel_t*        model   = mi > 0 && mi < MAX_MODELS ? sv.models[mi] : nullptr;
+        const za::Vector<int>* fore    = nullptr;
+        const glm::vec3*       drawn   = nullptr;
+        const glm::vec3*       normals = nullptr;
+        za::SizeT              count   = 0;
+        za::U32                build   = 0;
+        const int              part    = what == 41 ? 0 : what == 42 ? 2 : 1;
         if (model && agarms::armPart(model, hand, part, fore) &&
-            (what == 38 || drawnpose::armedMesh(player, drawn, nullptr)))
+            (what == 38 || (svs.maxclients <= 1 && drawnpose::armedMeshView(player, drawn, normals, count, build))))
         {
             for (const int v : *fore)
             {
                 glm::vec3 p;
-                if ((what != 38 && (v < 0 || static_cast<za::SizeT>(v) >= drawn.size())) ||
+                if ((what != 38 && (v < 0 || static_cast<za::SizeT>(v) >= count)) ||
                     (what == 38 && !hitmodel::vertexPoint(player, v, p)))
                 {
                     continue;
@@ -901,7 +904,7 @@ void PF_agkeytime()
 void PF_agdrawnframe()
 {
     glm::vec3  at{0.f}, fw{0.f}, up{0.f};
-    const bool local = sv.active && localeffects::connected();
+    const bool local = sv.active && svs.maxclients <= 1 && localeffects::connected();
     const bool drawn = local && hitreact::drawnWeapon(NUM_FOR_EDICT(G_EDICT(OFS_PARM0)), at, fw, up) &&
                        fw != glm::vec3{0.f};
     if (drawn)

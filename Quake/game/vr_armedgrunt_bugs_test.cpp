@@ -442,9 +442,8 @@ void VR_AGBT_Friendly ()
 	if (G->vr_agt_step == 1.0f)
 	{
 		qc::VR_AGT_ClearWeapons ();
-		// (a tunable)
-		bi::localcmd (
-		    bi::sprintf (QS ("tune vr_agrunt_friendly_care %g\n"), G->vr_agbt_case == 0.0f ? 0.0f : G->vr_agbt_care));
+		// Apply synchronously even while the runner is waiting for console output.
+		bi::tune_set (QS ("vr_agrunt_friendly_care"), G->vr_agbt_case == 0 ? QS ("0") : QS ("1"));
 		bi::makevectors (E (p)->angles);
 		glm::vec3 side = G->v_right;
 		side.z = 0.0f;
@@ -512,7 +511,9 @@ void VR_AGBT_Friendly ()
 	}
 	float hits = G->vr_ag_ff_hits - G->vr_agbt_val;
 	float pdmg = G->vr_ag_player_dmg - G->vr_agt_dmg0;
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_friendly_care);
+	const float actual = qbi::cvar_hget (G->cvarh_vr_agrunt_friendly_care);
+	qc::VR_AGT_Check (QS ("friendly care phase applied"), actual == G->vr_agbt_case);
+	F (OFS_RETURN) = actual;
 	qc::VR_AGT_Print (Str (QI (
 	    bi::sprintf (QS ("friendly care %g: %g friendly hits (%g damage), %g shots, %g held, %g damage to you"),
 	                 F (OFS_RETURN),
@@ -532,9 +533,8 @@ void VR_AGBT_Friendly ()
 		return;
 	}
 	bi::sprintf (QS ("friendly fire: %g hits careless, %g careful, %g damage to you"), G->vr_agbt_careless, hits, pdmg);
-	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))),
-	                  float (((hits < G->vr_agbt_careless) || (G->vr_agbt_careless == 0.0f)) && (pdmg > 0.0f)));
-	bi::localcmd (bi::sprintf (QS ("tune vr_agrunt_friendly_care %g\n"), G->vr_agbt_care));
+	qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((hits < G->vr_agbt_careless) && (pdmg > 0.0f)));
+	bi::tune_set (QS ("vr_agrunt_friendly_care"), bi::sprintf (QS ("%g"), G->vr_agbt_care));
 	bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 }
 

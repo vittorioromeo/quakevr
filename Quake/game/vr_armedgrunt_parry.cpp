@@ -1485,7 +1485,7 @@ float VR_AG_StrikeFrame (Ent g_, Ent p)
 		return 0.0f;
 	}
 	parry = qbi::cvar_hget (G->cvarh_vr_agrunt_parry);
-	pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
+	pl = G->stl_players.ofs ();
 	for (;;)
 	{
 		frame.loop ();
@@ -1556,7 +1556,7 @@ float VR_AG_StrikeFrame (Ent g_, Ent p)
 				h = h + 1.0f;
 			}
 		}
-		pl = bi::find (Ent (pl), fld::classname, QS ("player")).ofs ();
+		pl = E (pl)->stl_pnext.ofs ();
 	}
 	return 0.0f;
 }
@@ -1605,22 +1605,14 @@ void VR_AGPar_FrameQC (Ent g_)
 	t0 = t0 && t1;
 	if (QI (t0))
 	{
-		int near_ = bi::find (G->world, fld::classname, QS ("player")).ofs ();
-		while (frame.turn ())
+		// The server's start-frame player list covers all seats and both hands.
+		int near_ = G->stl_players.ofs ();
+		while (near_)
 		{
-			if (near_)
-			{
-				t0 = E (near_)->health > 0.0f;
-				if (QI (t0))
-				{
-					t1 = qbi::vlen (E (near_)->origin - E (g_)->origin) < 160.0f;
-				}
-				t0 = !(t0 && t1);
-			}
-			t0 = QF (near_) && t0;
-			if (!QI (t0))
+			const glm::vec3 d = E (near_)->origin - E (g_)->origin;
+			if (E (near_)->health > 0 && qdot (d, d) < 160.f * 160.f)
 				break;
-			near_ = bi::find (Ent (near_), fld::classname, QS ("player")).ofs ();
+			near_ = E (near_)->stl_pnext.ofs ();
 		}
 		if (!near_)
 		{
@@ -1636,13 +1628,14 @@ void VR_AGPar_FrameQC (Ent g_)
 	glm::vec3 at = glm::vec3 (0.0f, 0.0f, 0.0f);
 	float byHand = -1.0f;
 	float bestD = 100000.0f;
-	int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
+	int pl = G->stl_players.ofs ();
 	while (frame.turn () && pl)
 	{
 		t0 = E (pl)->health > 0.0f;
 		if (QI (t0))
 		{
-			t1 = qbi::vlen (E (pl)->origin - E (g_)->origin) < 160.0f;
+			const glm::vec3 d = E (pl)->origin - E (g_)->origin;
+			t1 = qdot (d, d) < 160.f * 160.f;
 		}
 		if (t0 && t1)
 		{
@@ -1708,7 +1701,7 @@ void VR_AGPar_FrameQC (Ent g_)
 				h = h + 1.0f;
 			}
 		}
-		pl = bi::find (Ent (pl), fld::classname, QS ("player")).ofs ();
+		pl = E (pl)->stl_pnext.ofs ();
 	}
 	RadiusList inRange = (G->time - G->vr_melee_begun_last) < 1.5f ? RadiusList (E (g_)->origin, 170.0f)
 	                                                               : RadiusList::none ();

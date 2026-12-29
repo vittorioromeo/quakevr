@@ -432,7 +432,7 @@ glm::vec3 VR_AGP_Palm (Ent g_)
 	QCPP_FN (VR_AGP_Palm);
 	float ternary;
 	float side = qc::VR_AGP_CastSide (g_);
-	glm::vec3 at = bi::weapondrawnpose (g_, side, 41.0f);
+	glm::vec3 at = svs.maxclients <= 1 ? bi::weapondrawnpose (g_, side, 41.0f) : glm::vec3 (0.f);
 	if (qvne (at, glm::vec3 (0.0f, 0.0f, 0.0f)))
 	{
 		return at;
@@ -2977,7 +2977,9 @@ void VR_AGP_CastLands (Ent g_)
 	if ((E (g_)->vr_ag_act_cast == 1.0f) && E (g_)->enemy.bits ())
 	{
 		glm::vec3 v0 = qc::VR_AGP_Palm (g_);
-		qc::VR_AGP_CastVolley (g_, v0, bi::weapondrawnpose (g_, qc::VR_AGP_CastSide (g_), 42.0f), 4.0f);
+		const glm::vec3 shoulder = svs.maxclients <= 1 ? bi::weapondrawnpose (g_, qc::VR_AGP_CastSide (g_), 42.0f)
+		                                               : E (g_)->origin;
+		qc::VR_AGP_CastVolley (g_, v0, shoulder, 4.0f);
 	}
 }
 

@@ -1,6 +1,7 @@
 // ad_defs.cpp -- the game code of QuakeC's ad/ad_defs.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "decls/vr.h"
 #include "game_consts.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
@@ -54,6 +55,8 @@ void ad_movetogoal (Ent self, float ad_step)
 	{
 		return;
 	}
+	if (self->enemy && self->goalentity == self->enemy && qc::VR_NAV_Step (self, ad_step))
+		return;
 	bi::ad_movetogoal_builtin (ad_step);
 }
 

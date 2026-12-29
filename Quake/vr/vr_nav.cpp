@@ -96,7 +96,7 @@ namespace
 // Bumped whenever the build could make another mesh from the same input (the steps, their constants, the areas).
 // 2: drop and lift links. 4: the narrow band (vr_nav_narrow; 3 its first try, drop links from the band). 5: teleporter
 // links (5 their first try). 7: the lifts' shafts carved (areaShaft, NAVMESH.md 24).
-constexpr unsigned navVersion  = 7;
+constexpr unsigned navVersion  = 8;
 constexpr char     navMagic[5] = "QVNM";
 
 // Detour's areas and flags. areaNarrow: the narrow band's dry floor (closer to walls and ledges than the clearance).
@@ -229,12 +229,20 @@ struct Obstacle
 
 // One tile rebuilt with the props' obstacles on it (a batch's, on the pool): its tile, the obstacles reaching it and
 // its links (as the mesh has them), and the job's data (null: nothing walkable left).
+enum class TileResult
+{
+    failed,
+    empty,
+    built
+};
+
 struct ObstacleTile
 {
     int                           x = 0, y = 0;
     za::SmallVector<za::SizeT, 4> obstacles; // indices into the batch snapshot
     Tile                          out{0, 0, nullptr, 0};
     double                        ms     = 0.0;
+    TileResult                    result = TileResult::empty;
     bool                          carved = false,
                                   carveFlagged = false; // (geomodnav: built from the carved world; flagged by a carve for this batch)
 };
@@ -316,13 +324,25 @@ struct CarveScratch
 // One size class: its monsters' radius (half width) and height, its navmesh and query.
 struct NavClass
 {
+    // One entry per hull. Same-tick melee probes often repeat before either actor moves.
+    struct ReachMemo
+    {
+        za::U64   frame = 0;
+        za::U32   gen   = 0;
+        glm::vec3 from{}, to{};
+        float     result = -1.f;
+    } lastReach;
+    // Edict slots, not pointers. The bitmap prevents duplicate slots across respawns and class changes.
+    za::Vector<int>    pathOwners;
+    za::Vector<za::U8> tracked;
     float              radius = 0.f, height = 0.f;
     dtNavMesh*         mesh  = nullptr;
     dtNavMeshQuery*    query = nullptr;
     jobs::Future<void> job; // its build on the pool (pending)
-    bool               pending = false;
-    za::U64            due     = 0; // the server frame its build is taken on (jobClock; 0: when done)
-    za::Vector<Tile>   built;       // the job's tiles, added on the main thread at its join
+    bool               pending   = false;
+    bool               published = false;
+    za::U64            due       = 0; // the server frame its build is taken on (jobClock; 0: when done)
+    za::Vector<Tile>   built;         // the job's tiles, added on the main thread at its join
     dtNavMeshParams    params{};
     za::U64            key      = 0;
     double             ms       = 0.0; // the build's (or the file's read)
@@ -391,6 +411,19 @@ struct NavClass
 };
 
 // A monster's path.
+enum class LinkPhase : int
+{
+    approach,
+    traverse,
+    leave
+};
+enum class StepAction : int
+{
+    walk,
+    drop,
+    wait
+};
+
 struct Agent
 {
     int    klass = -1;
@@ -404,23 +437,24 @@ struct Agent
     dtPolyRef unreachEnd    = 0;
     // The island's polygon nearest its unreachable foe that its path leads to, and the gen and filter it was found with
     // (chaseSearch: kept, not searched again, while they are the same; best 0: its foe was reached, or none).
-    dtPolyRef             pathBest     = 0;
-    za::U32               pathGen      = 0;
-    const dtQueryFilter*  pathFilt     = nullptr;
-    double                repathBase   = 0.0;
-    float                 healthAt     = 0.f;
-    bool                  sightChecked = false;
-    glm::vec3             goalAt{0.f}; // the goal's feet when the path was found
-    float                 endRc[3]{};  // the path's end (Recast's space)
-    za::Vector<dtPolyRef> path;
-    float                 corners[maxCorners * 3]{};
-    int                   cornerCount = 0, next = 0;
-    double                drawUntil = 0.0; // vr_nav_debug 2
+    dtPolyRef                     pathBest     = 0;
+    za::U32                       pathGen      = 0;
+    const dtQueryFilter*          pathFilt     = nullptr;
+    double                        repathBase   = 0.0;
+    float                         healthAt     = 0.f;
+    bool                          sightChecked = false;
+    glm::vec3                     goalAt{0.f}; // the goal's feet when the path was found
+    float                         endRc[3]{};  // the path's end (Recast's space)
+    za::SmallVector<dtPolyRef, 8> path;
+    float                         corners[maxCorners * 3]{};
+    int                           cornerCount = 0, next = 0;
+    double                        drawUntil = 0.0; // vr_nav_debug 2
     // A link under way (followLink): its polygon, kind (areaDrop, areaLift), ends (Quake's space), when it began, the
     // ride's stops (board, leave) and phase (0 boarding, 1 riding, 2 stepping off), whether it left the ground.
     dtPolyRef     link     = 0;
     unsigned char linkArea = 0;
-    int           ride = -1, phase = 0;
+    int           ride     = -1;
+    LinkPhase     phase    = LinkPhase::approach;
     glm::vec3     linkFrom{0.f}, linkTo{0.f}, board{0.f}, leave{0.f};
     double        linkSince = 0.0, phaseSince = 0.0;
     bool          airborne = false;
@@ -439,9 +473,9 @@ struct Agent
     dtPolyRef             waitLink     = 0; // the lift link it waits at, since when
     double                waitSince    = 0.0;
     double                noLinksUntil = 0.0; // a link given up: plans without links till then
-    int    action = 0; // navlink: 0 walk, 1 walk off the ledge (a drop), 2 stand (waiting, riding, falling)
-    int    slot = -1, slotGoal = 0; // its approach slot round that goal (approach), claimed when
-    double slotAt = 0.0;
+    StepAction            action       = StepAction::walk;
+    int                   slot = -1, slotGoal = 0; // its approach slot round that goal (approach), claimed when
+    double                slotAt = 0.0;
     // Its last steer (the crowd test's stall causes): why it returned (Why), where it stood, when, which way.
     int       why     = 0;
     bool      partial = false; // its path stops short of the goal (no way there on the mesh)
@@ -472,7 +506,6 @@ struct PropTrack
 {
     bool      live = false, marked = false, small = false; // (small: looked at at rest, too small or light to block)
     glm::vec3 origin{0.f};
-    glm::mat3 turn{1.f};
     double    stillSince = -1.0;
     glm::vec3 markOrigin{0.f};
     glm::mat3 markTurn{1.f};
@@ -490,7 +523,7 @@ struct BrushObstacle
 // The obstacles' counts (vr_nav_info, builtin navobstacles).
 struct ObstacleStats
 {
-    int    batches = 0, tiles = 0, restored = 0, marks = 0, unmarks = 0;
+    int    batches = 0, tiles = 0, restored = 0, marks = 0, unmarks = 0, retries = 0;
     double jobMs = 0.0, worstJobMs = 0.0, applyMs = 0.0, worstApplyMs = 0.0;
 };
 
@@ -1134,16 +1167,16 @@ struct CarveTile
 thread_local za::Vector<int>           tileTris;
 thread_local za::Vector<unsigned char> tileAreas;
 
-bool buildTile(const Geometry&        g,
-               const za::Vector<int>& bin,
-               const za::Vector<int>& brushBin,
-               const rcConfig&        base,
-               int                    narrowRadius,
-               int                    tx,
-               int                    ty,
-               TileSrc&               out,
-               const TileMarks*       obstacles = nullptr,
-               const CarveTile*       carve     = nullptr)
+TileResult buildTile(const Geometry&        g,
+                     const za::Vector<int>& bin,
+                     const za::Vector<int>& brushBin,
+                     const rcConfig&        base,
+                     int                    narrowRadius,
+                     int                    tx,
+                     int                    ty,
+                     TileSrc&               out,
+                     const TileMarks*       obstacles = nullptr,
+                     const CarveTile*       carve     = nullptr)
 {
     rcConfig    cfg = base;
     const float tw  = static_cast<float>(cfg.tileSize) * cfg.cs;
@@ -1187,6 +1220,9 @@ bool buildTile(const Geometry&        g,
     {
         append(*carve->geo, *carve->bin, nullptr);
     }
+    if (areas.empty())
+        return TileResult::empty;
+    TileResult            result = TileResult::failed;
     rcContext             ctx{false};
     bool                  ok    = false;
     rcHeightfield*        hf    = rcAllocHeightfield();
@@ -1196,7 +1232,7 @@ bool buildTile(const Geometry&        g,
     rcPolyMeshDetail*     dmesh = rcAllocPolyMeshDetail();
     do
     {
-        if (!hf || !chf || !cset || !pmesh || !dmesh || areas.empty())
+        if (!hf || !chf || !cset || !pmesh || !dmesh)
         {
             break;
         }
@@ -1245,9 +1281,21 @@ bool buildTile(const Geometry&        g,
         markShafts(ctx, g, cfg, *chf);
         if (!rcBuildDistanceField(&ctx, *chf) ||
             !rcBuildRegions(&ctx, *chf, cfg.borderSize, cfg.minRegionArea, cfg.mergeRegionArea) ||
-            !rcBuildContours(&ctx, *chf, cfg.maxSimplificationError, cfg.maxEdgeLen, *cset) || cset->nconts == 0 ||
-            !rcBuildPolyMesh(&ctx, *cset, cfg.maxVertsPerPoly, *pmesh) || pmesh->npolys == 0 ||
-            !rcBuildPolyMeshDetail(&ctx, *pmesh, *chf, cfg.detailSampleDist, cfg.detailSampleMaxError, *dmesh))
+            !rcBuildContours(&ctx, *chf, cfg.maxSimplificationError, cfg.maxEdgeLen, *cset))
+            break;
+        if (!cset->nconts)
+        {
+            result = TileResult::empty;
+            break;
+        }
+        if (!rcBuildPolyMesh(&ctx, *cset, cfg.maxVertsPerPoly, *pmesh))
+            break;
+        if (!pmesh->npolys)
+        {
+            result = TileResult::empty;
+            break;
+        }
+        if (!rcBuildPolyMeshDetail(&ctx, *pmesh, *chf, cfg.detailSampleDist, cfg.detailSampleMaxError, *dmesh))
         {
             break;
         }
@@ -1284,10 +1332,10 @@ bool buildTile(const Geometry&        g,
     {
         rcFreePolyMesh(pmesh);
         rcFreePolyMeshDetail(dmesh);
-        return false;
+        return result;
     }
     out = TileSrc{tx, ty, pmesh, dmesh};
-    return true;
+    return TileResult::built;
 }
 
 // A tile's Detour data from its polygons, with its links (those starting in it). False: none made.
@@ -1945,6 +1993,36 @@ bool buildBehind(za::SizeT done, za::SizeT tiles, za::U64 from, za::U64 due)
     return now >= due || done * 3 * (due - from) < tiles * 4 * (now - from);
 }
 
+void freeTiles(za::Vector<Tile>& tiles);
+
+// Both a cache hit and a fresh build insert the same final tiles in grid order. Replacing just
+// the link tiles of a provisional mesh leaves different salts and different adjacency order.
+bool assembleMesh(NavClass& c, dtNavMesh*& mesh, dtNavMeshQuery*& query)
+{
+    mesh    = dtAllocNavMesh();
+    bool ok = mesh && dtStatusSucceed(mesh->init(&c.params));
+    for (Tile& t : c.built)
+    {
+        if (!ok || !t.data)
+            continue;
+        ok = dtStatusSucceed(mesh->addTile(t.data, t.size, DT_TILE_FREE_DATA, 0, nullptr));
+        if (ok)
+            t.data = nullptr;
+    }
+    freeTiles(c.built);
+    query = ok ? dtAllocNavMeshQuery() : nullptr;
+    if (!query || dtStatusFailed(query->init(mesh, queryNodes)))
+    {
+        dtFreeNavMeshQuery(query);
+        dtFreeNavMesh(mesh);
+        query = nullptr;
+        mesh  = nullptr;
+        return false;
+    }
+    countMesh(*mesh, c);
+    return true;
+}
+
 // The class's tiles built (any thread: the pool's job), into c.built. `share`: the part of the pool's workers its
 // tiles take (1: all). A monster of a new size in play (fightstutter): its tiles on every worker took the cores of the
 // main thread and the GL driver's, a frame of 17 to 48 ms; a part of them leaves both theirs. The tiles don't depend
@@ -1977,7 +2055,7 @@ void buildClass(const Geometry& g, const Settings& s, NavClass& c, float share)
     const auto build = [&](za::SizeT i)
     {
         const int x = static_cast<int>(i) % tilesX, y = static_cast<int>(i) / tilesX;
-        has[i] = buildTile(g, bins[i], brushBins[i], cfg, narrowRadius, x, y, srcs[i]) ? 1 : 0;
+        has[i] = buildTile(g, bins[i], brushBins[i], cfg, narrowRadius, x, y, srcs[i]) == TileResult::built ? 1 : 0;
     };
     za::SizeT built = 0;
     if (share < 1.f)
@@ -2013,25 +2091,22 @@ void buildClass(const Geometry& g, const Settings& s, NavClass& c, float share)
         }
     });
     // The mesh without links, then the links found on it, then each tile with links made again with them.
-    dtNavMesh*            mesh  = dtAllocNavMesh();
-    dtNavMeshQuery*       query = dtAllocNavMeshQuery();
-    za::Vector<dtTileRef> refs;
-    refs.resize(bins.size(), 0);
+    dtNavMesh*      mesh  = dtAllocNavMesh();
+    dtNavMeshQuery* query = dtAllocNavMeshQuery();
+    c.built.resize(srcs.size(), Tile{});
     bool                   ok = mesh && query && dtStatusSucceed(mesh->init(&c.params));
     const za::Vector<Link> none;
     for (za::SizeT i = 0; i < srcs.size() && ok; ++i)
     {
-        Tile t{};
-        if (has[i] && tileData(srcs[i], c, s, none, t) &&
-            dtStatusFailed(mesh->addTile(t.data, t.size, DT_TILE_FREE_DATA, 0, &refs[i])))
-        {
-            dtFree(t.data);
-        }
+        Tile& t = c.built[i];
+        // The temporary mesh borrows the tiles until link discovery finishes.
+        if (has[i] && tileData(srcs[i], c, s, none, t))
+            ok = dtStatusSucceed(mesh->addTile(t.data, t.size, 0, 0, nullptr));
     }
     ok = ok && dtStatusSucceed(query->init(mesh, queryNodes));
+    za::Vector<za::Vector<Link>> links;
     if (ok)
     {
-        za::Vector<za::Vector<Link>> links;
         links.resize(bins.size());
         const BrushGrid bg{g, brushBins, tilesX, tilesY, tw};
         if (s.drops != 0.f)
@@ -2046,56 +2121,45 @@ void buildClass(const Geometry& g, const Settings& s, NavClass& c, float share)
         {
             findTeles(g, s, c, bg, *mesh, *query, links);
         }
-        for (za::SizeT i = 0; i < srcs.size(); ++i)
-        {
-            Tile t{};
-            if (links[i].empty() || !refs[i] || !tileData(srcs[i], c, s, links[i], t))
-            {
-                continue;
-            }
-            (void)mesh->removeTile(refs[i], nullptr, nullptr);
-            if (dtStatusFailed(mesh->addTile(t.data, t.size, DT_TILE_FREE_DATA, 0, &refs[i])))
-            {
-                dtFree(t.data);
-            }
-        }
     }
-    for (TileSrc& t : srcs)
-    {
-        rcFreePolyMesh(t.pmesh);
-        rcFreePolyMeshDetail(t.dmesh);
-    }
-    if (!ok)
-    {
-        dtFreeNavMeshQuery(query);
-        dtFreeNavMesh(mesh);
-        mesh  = nullptr;
-        query = nullptr;
-    }
-    c.jobMesh  = mesh;
-    c.jobQuery = query;
-    // The cache file's data: the params, then each tile (x, y, size, its data).
+    dtFreeNavMeshQuery(query);
+    dtFreeNavMesh(mesh);
     c.blob.clear();
-    c.blobCount = 0;
-    if (mesh)
+    c.blobCount    = 0;
+    const auto put = [&c](const void* p, za::SizeT n) { c.blob.emplaceBackRange(static_cast<const char*>(p), n); };
+    put(&c.params, sizeof(c.params));
+    for (za::SizeT i = 0; i < srcs.size(); ++i)
     {
-        const auto put = [&c](const void* p, za::SizeT n) { c.blob.emplaceBackRange(static_cast<const char*>(p), n); };
-        put(&c.params, sizeof(c.params));
-        const dtNavMesh* cm = mesh;
-        for (int i = 0; i < cm->getMaxTiles(); ++i)
+        TileSrc& src = srcs[i];
+        Tile&    t   = c.built[i];
+        if (ok && t.data)
         {
-            const dtMeshTile* tile = cm->getTile(i);
-            if (tile && tile->header && tile->data)
+            if (!links[i].empty())
             {
-                const int head[3] = {tile->header->x, tile->header->y, tile->dataSize};
-                put(head, sizeof(head));
-                put(tile->data, static_cast<za::SizeT>(tile->dataSize));
-                ++c.blobCount;
+                Tile withLinks{};
+                if (tileData(src, c, s, links[i], withLinks))
+                {
+                    dtFree(t.data);
+                    t = withLinks;
+                }
+                else
+                    ok = false;
             }
+            const int head[3] = {t.x, t.y, t.size};
+            put(head, sizeof(head));
+            put(t.data, static_cast<za::SizeT>(t.size));
+            ++c.blobCount;
         }
-        c.blobSum = checksum(c.blob.data(), c.blob.size());
-        countMesh(*mesh, c);
+        rcFreePolyMesh(src.pmesh);
+        rcFreePolyMeshDetail(src.dmesh);
     }
+    if (ok)
+    {
+        c.blobSum = checksum(c.blob.data(), c.blob.size());
+        assembleMesh(c, c.jobMesh, c.jobQuery);
+    }
+    else
+        freeTiles(c.built);
     c.ms = msSince(t0);
 }
 
@@ -2187,6 +2251,11 @@ bool deserialise(const za::Vector<char>& in, unsigned count, NavClass& c)
             return false;
         }
         auto* data = static_cast<unsigned char*>(dtAlloc(static_cast<za::SizeT>(head[2]), DT_ALLOC_PERM));
+        if (!data)
+        {
+            freeTiles(c.built);
+            return false;
+        }
         ZA_MEMCPY(data, in.data() + at, static_cast<za::SizeT>(head[2]));
         at += static_cast<za::SizeT>(head[2]);
         c.built.pushBack(Tile{head[0], head[1], data, head[2]});
@@ -2355,28 +2424,9 @@ void printClass(const NavClass& c);
 // The tiles read from the disk cache made the class's mesh (main thread).
 void finishClass(NavClass& c)
 {
+    ++c.gen;
     ++c.tilesGen;
-    c.mesh   = dtAllocNavMesh();
-    c.failed = !c.mesh || dtStatusFailed(c.mesh->init(&c.params));
-    for (Tile& t : c.built)
-    {
-        if (!c.failed && dtStatusSucceed(c.mesh->addTile(t.data, t.size, DT_TILE_FREE_DATA, 0, nullptr)))
-        {
-            t.data = nullptr; // (the mesh's now)
-        }
-    }
-    freeTiles(c.built);
-    c.query = c.failed ? nullptr : dtAllocNavMeshQuery();
-    if (c.query && dtStatusFailed(c.query->init(c.mesh, queryNodes)))
-    {
-        dtFreeNavMeshQuery(c.query);
-        c.query = nullptr;
-    }
-    c.failed = c.failed || !c.query;
-    if (c.mesh)
-    {
-        countMesh(*c.mesh, c);
-    }
+    c.failed = !assembleMesh(c, c.mesh, c.query);
     printClass(c);
 }
 
@@ -2525,7 +2575,14 @@ int classFor(const edict_t* ent, bool make)
     navState.classes.emplaceBack();
     navState.classes[index].radius = radius;
     navState.classes[index].height = height;
-    startClass(index, vr_nav_async.value != 0.f);
+    const bool async               = vr_nav_async.value != 0.f;
+    startClass(index, async);
+    if (!async)
+    {
+        joinClass(navState.classes[index]);
+        navState.classes[index].published = true;
+        navState.moversAt                 = 0.0;
+    }
     return static_cast<int>(index);
 }
 
@@ -2595,12 +2652,7 @@ NavClass* readyClass(int index)
         return nullptr;
     }
     NavClass& c = navState.classes[static_cast<za::SizeT>(index)];
-    if (c.pending && landsNow(c.job, c.due, "its build", c))
-    {
-        joinClass(c);
-    }
-    // (While its job runs, the job's; one read from the disk cache waits for its frame as a build would.)
-    return !c.pending && c.query && jobClock.frame >= c.due ? &c : nullptr;
+    return c.published && c.query ? &c : nullptr;
 }
 
 // ---------------------------------------------------------------------------------------------------------------------
@@ -2615,6 +2667,25 @@ struct MoverStats
     double us = 0.0;
 };
 MoverStats moverStats; // seat-shared: the server's navigation (vr_nav_sharestats)
+
+// Stream all batches. A fixed-size Detour query can succeed with DT_BUFFER_TOO_SMALL.
+template <typename F>
+void visitMoverPolys(NavClass& c, const float* mid, const float* ext, const dtQueryFilter& all, F visit)
+{
+    struct Visitor final : dtPolyQuery
+    {
+        F& fn;
+        explicit Visitor(F& f) : fn(f)
+        {
+        }
+        void process(const dtMeshTile* tile, dtPoly** polys, dtPolyRef* refs, int count) override
+        {
+            for (int i = 0; i < count; ++i)
+                fn(tile, polys[i], refs[i]);
+        }
+    } visitor(visit);
+    c.query->queryPolygons(mid, ext, &all, &visitor);
+}
 
 void refreshMovers()
 {
@@ -2642,7 +2713,7 @@ void refreshMovers()
     refreshProps(now); // (and the props come to rest or moved on: props as obstacles)
     for (NavClass& c : navState.classes)
     {
-        if (c.pending || !c.query) // (a mesh read from the disk whose query could not be made has none: a failed class)
+        if (!c.published || !c.query) // (a mesh read from the disk whose query could not be made has none: a failed class)
         {
             continue;
         }
@@ -2711,21 +2782,12 @@ void refreshMovers()
                 const float     ext[3] = {(hi.x - lo.x) * 0.5f + c.radius,
                                           (hi.z - lo.z) * 0.5f + c.height,
                                           (hi.y - lo.y) * 0.5f + c.radius};
-                dtPolyRef       refs[128];
-                int             n = 0;
-                if (dtStatusFailed(c.query->queryPolygons(&mid.x, ext, &all, refs, &n, 128)))
+                visitMoverPolys(c,
+                                &mid.x,
+                                ext,
+                                all,
+                                [&](const dtMeshTile* tile, const dtPoly* poly, dtPolyRef ref)
                 {
-                    hit.count = 0;
-                    continue;
-                }
-                for (int i = 0; i < n; ++i)
-                {
-                    const dtMeshTile* tile = nullptr;
-                    const dtPoly*     poly = nullptr;
-                    if (dtStatusFailed(c.mesh->getTileAndPolyByRef(refs[i], &tile, &poly)))
-                    {
-                        continue;
-                    }
                     float zlo = 1e30f, zhi = -1e30f;
                     for (int k = 0; k < poly->vertCount; ++k)
                     {
@@ -2737,13 +2799,13 @@ void refreshMovers()
                     bool board = false;
                     for (const dtPolyRef b : boarding)
                     {
-                        board = board || b == refs[i];
+                        board = board || b == ref;
                     }
                     if (!board && lo.z < zhi + c.height - 1.f && hi.z > zlo + climb)
                     {
-                        c.moverRefsNext.pushBack(refs[i]);
+                        c.moverRefsNext.pushBack(ref);
                     }
-                }
+                });
                 hit.num = num;
                 hit.lo  = lo;
                 hit.hi  = hi;
@@ -2769,29 +2831,22 @@ void refreshMovers()
             const float     ext[3] = {(sh.hi.x - sh.lo.x) * 0.5f + grow,
                                       (sh.ztop - sh.zlo) * 0.5f + c.height,
                                       (sh.hi.y - sh.lo.y) * 0.5f + grow};
-            dtPolyRef       refs[128];
-            int             n = 0;
-            if (dtStatusFailed(c.query->queryPolygons(&mid.x, ext, &all, refs, &n, 128)))
+            visitMoverPolys(c,
+                            &mid.x,
+                            ext,
+                            all,
+                            [&](const dtMeshTile* tile, const dtPoly* poly, dtPolyRef ref)
             {
-                continue;
-            }
-            for (int i = 0; i < n; ++i)
-            {
-                const dtMeshTile* tile = nullptr;
-                const dtPoly*     poly = nullptr;
-                if (dtStatusFailed(c.mesh->getTileAndPolyByRef(refs[i], &tile, &poly)) ||
-                    (poly->getArea() != areaShaft && poly->getArea() != areaShaftLive))
-                {
-                    continue;
-                }
+                if (poly->getArea() != areaShaft && poly->getArea() != areaShaftLive)
+                    return;
                 float zlo = 1e30f;
                 for (int k = 0; k < poly->vertCount; ++k)
                 {
                     zlo = za::min(zlo, tile->verts[poly->verts[k] * 3 + 1]);
                 }
                 const bool live = top > sh.zlo + 2.f && zlo < top - 2.f;
-                (void)c.mesh->setPolyArea(refs[i], live ? areaShaftLive : areaShaft);
-            }
+                (void)c.mesh->setPolyArea(ref, live ? areaShaftLive : areaShaft);
+            });
         }
         // Teleporter links closed (flagBlocked) while their trigger is shut: one waiting to be fired (a targetname),
         // as Quake's teleport_touch has it (portals::teleporterOpen).
@@ -3255,7 +3310,6 @@ void refreshProps(double now)
                             (t.live && glm::length(body.origin - t.origin) > 1.f);
         t.live            = true;
         t.origin          = body.origin;
-        t.turn            = body.turn;
         if (moving)
         {
             t.stillSince = -1.0;
@@ -3295,11 +3349,13 @@ void refreshProps(double now)
 }
 
 // After tiles of class `ci` changed: walkers whose path crossed one find theirs again, the movers' flags are set again.
-void afterTilesChanged(const NavClass& c, int ci)
+void afterTilesChanged(NavClass& c, int ci)
 {
-    for (int n = 1; n < navState.agents.end(); ++n)
+    za::SizeT kept = 0;
+    for (const int n : c.pathOwners)
     {
-        Agent* const found = navState.agents.find(n);
+        Agent* const found                   = navState.agents.find(n);
+        c.tracked[static_cast<za::SizeT>(n)] = 0;
         if (!found || found->klass != ci)
         {
             continue;
@@ -3314,7 +3370,13 @@ void afterTilesChanged(const NavClass& c, int ci)
                 break;
             }
         }
+        if (!a.path.empty())
+        {
+            c.tracked[static_cast<za::SizeT>(n)] = 1;
+            c.pathOwners[kept++]                 = n;
+        }
     }
+    c.pathOwners.resize(kept);
     navState.moversAt = 0.0;
 }
 
@@ -3323,33 +3385,34 @@ void restoreTile(NavClass& c, za::SizeT ti)
 {
     za::Vector<unsigned char>& orig = c.original[ti];
     const int                  x = static_cast<int>(ti) % c.tilesX, y = static_cast<int>(ti) / c.tilesX;
-    ++c.gen; // (navshare: the tile's polygons made again)
+    auto* data = static_cast<unsigned char*>(dtAlloc(static_cast<za::SizeT>(orig.size()), DT_ALLOC_PERM));
+    if (!data)
+    {
+        ++navState.obs.retries;
+        markDirty(c, static_cast<int>(ti));
+        return;
+    }
+    ZA_MEMCPY(data, orig.data(), orig.size());
+    ++c.gen;
     ++c.tilesGen;
     if (const dtTileRef old = c.mesh->getTileRefAt(x, y, 0))
+        c.mesh->removeTile(old, nullptr, nullptr);
+    dtTileRef ref = 0;
+    if (dtStatusFailed(c.mesh->addTile(data, static_cast<int>(orig.size()), DT_TILE_FREE_DATA, 0, &ref)))
     {
-        (void)c.mesh->removeTile(old, nullptr, nullptr);
+        dtFree(data);
+        ++navState.obs.retries;
+        markDirty(c, static_cast<int>(ti));
+        return;
     }
-    auto* data = static_cast<unsigned char*>(dtAlloc(static_cast<za::SizeT>(orig.size()), DT_ALLOC_PERM));
-    if (data)
+    // (Its polygons a mover blocked when it was kept are blocked in it still: the next refreshMovers' to clear.)
+    const dtMeshTile* tile = static_cast<const dtNavMesh*>(c.mesh)->getTileByRef(ref);
+    const dtPolyRef   base = c.mesh->getPolyRefBase(tile);
+    for (int p = 0; p < tile->header->polyCount; ++p)
     {
-        ZA_MEMCPY(data, orig.data(), orig.size());
-        dtTileRef ref = 0;
-        if (dtStatusFailed(c.mesh->addTile(data, static_cast<int>(orig.size()), DT_TILE_FREE_DATA, 0, &ref)))
+        if (tile->polys[p].getType() == DT_POLYTYPE_GROUND && (tile->polys[p].flags & flagBlocked))
         {
-            dtFree(data);
-        }
-        else
-        {
-            // (Its polygons a mover blocked when it was kept are blocked in it still: the next refreshMovers' to clear.)
-            const dtMeshTile* tile = static_cast<const dtNavMesh*>(c.mesh)->getTileByRef(ref);
-            const dtPolyRef   base = c.mesh->getPolyRefBase(tile);
-            for (int p = 0; p < tile->header->polyCount; ++p)
-            {
-                if (tile->polys[p].getType() == DT_POLYTYPE_GROUND && (tile->polys[p].flags & flagBlocked))
-                {
-                    c.blocked.pushBack(base | static_cast<dtPolyRef>(p));
-                }
-            }
+            c.blocked.pushBack(base | static_cast<dtPolyRef>(p));
         }
     }
     orig = za::Vector<unsigned char>{};
@@ -3497,10 +3560,12 @@ void runObstacleBatch(NavClass& c)
             }
             const TileMarks marks{t, c.obsMarks};
             const bool      any = !c.obsBins[ti].empty() || (t.carved && !scratch.bins[i].empty());
-            if (any &&
-                buildTile(g, c.obsBins[ti], c.obsBrushBins[ti], cfg, narrowRadius, t.x, t.y, src, &marks, t.carved ? &carve : nullptr))
+            t.result = any ? buildTile(g, c.obsBins[ti], c.obsBrushBins[ti], cfg, narrowRadius, t.x, t.y, src, &marks, t.carved ? &carve : nullptr)
+                           : TileResult::empty;
+            if (t.result == TileResult::built)
             {
-                (void)tileData(src, c, s, c.originalLinks[ti], t.out);
+                if (!tileData(src, c, s, c.originalLinks[ti], t.out))
+                    t.result = TileResult::failed;
                 rcFreePolyMesh(src.pmesh);
                 rcFreePolyMeshDetail(src.dmesh);
             }
@@ -3518,6 +3583,13 @@ void applyObstacleBatch(NavClass& c, int ci)
     ++c.tilesGen;
     for (ObstacleTile& t : c.obsTiles)
     {
+        const int ti = t.y * c.tilesX + t.x;
+        if (t.result == TileResult::failed)
+        {
+            ++navState.obs.retries;
+            markDirty(c, ti);
+            continue;
+        }
         if (const dtTileRef old = c.mesh->getTileRefAt(t.x, t.y, 0))
         {
             (void)c.mesh->removeTile(old, nullptr, nullptr);
@@ -3525,6 +3597,8 @@ void applyObstacleBatch(NavClass& c, int ci)
         if (t.out.data && dtStatusFailed(c.mesh->addTile(t.out.data, t.out.size, DT_TILE_FREE_DATA, 0, nullptr)))
         {
             dtFree(t.out.data);
+            ++navState.obs.retries;
+            markDirty(c, ti);
         }
         t.out.data = nullptr;
     }
@@ -3708,7 +3782,7 @@ void pollObstacles(double now)
     for (za::SizeT i = 0; i < navState.classes.size(); ++i)
     {
         NavClass& c = navState.classes[i];
-        if (c.pending || !c.mesh || c.failed || jobClock.frame < c.due) // (a class read from the disk: from its frame too)
+        if (!c.published || !c.mesh || c.failed) // (a class read from the disk: from its frame too)
         {
             continue;
         }
@@ -3834,7 +3908,7 @@ void hash_f()
     int     tiles = 0;
     for (const NavClass& c : navState.classes)
     {
-        if (!c.mesh)
+        if (!c.published || !c.mesh)
         {
             continue;
         }
@@ -3889,10 +3963,6 @@ void info_f()
         Con_Printf("nav: no map\n");
         return;
     }
-    for (NavClass& c : navState.classes)
-    {
-        joinClass(c); // (a diagnostic: waits for the builds under way)
-    }
     const Geometry& g = navState.geo;
     Con_Printf("nav: %d brushes (%d clip, %d of still brush entities), %d triangles, gathered in %.1f ms; %d movers\n",
                g.brushes,
@@ -3920,7 +3990,13 @@ void info_f()
     {
         const NavClass& c      = navState.classes[i];
         int             narrow = 0; // (the narrow band's polygons: vr_nav_narrow)
-        if (c.mesh && !c.pending)
+        // A worker still owns its output. Even diagnostics must wait for publication.
+        if (!c.published)
+        {
+            Con_Printf("nav: class %d: radius %.0f height %.0f: building\n", static_cast<int>(i), c.radius, c.height);
+            continue;
+        }
+        if (c.mesh)
         {
             const dtNavMesh& m = *c.mesh;
             for (int t = 0; t < m.getMaxTiles(); ++t)
@@ -3938,9 +4014,7 @@ void info_f()
             static_cast<int>(i),
             c.radius,
             c.height,
-            c.pending  ? "building"
-            : c.failed ? "FAILED"
-                       : "ready",
+            c.failed ? "FAILED" : "ready",
             c.tiles,
             c.polys,
             narrow,
@@ -3955,7 +4029,7 @@ void info_f()
         // The polygons reachable from the first player's feet by the mesh's links (walks, drops, rides): a mesh that
         // misses an area shows it here (old vrstart: none of the island).
         const edict_t* pl = progs::placementPlayer(Cmd_LocalSeat());
-        if (pl && c.query && !c.pending)
+        if (pl && c.query)
         {
             const glm::vec3 feet = toRc(glm::vec3{pl->v.origin[0], pl->v.origin[1], pl->v.origin[2] + pl->v.mins[2]});
             const float     ext[3]{32.f, 64.f, 32.f};
@@ -4048,7 +4122,7 @@ void info_f()
     }
     const ObstacleStats& st = navState.obs;
     Con_Printf(
-        "nav: props: %d blocking now (%d marked, %d unmarked); %d batches, %d tiles rebuilt, %d restored; pool %.1f ms "
+        "nav: props: %d blocking now (%d marked, %d unmarked); %d batches, %d tiles rebuilt, %d restored, %d retries; pool %.1f ms "
         "(worst batch %.1f), main thread %.2f ms (worst %.2f); %d pending\n",
         marked,
         st.marks,
@@ -4056,6 +4130,7 @@ void info_f()
         st.batches,
         st.tiles,
         st.restored,
+        st.retries,
         st.jobMs,
         st.worstJobMs,
         st.applyMs,
@@ -4358,10 +4433,6 @@ void links_f()
 {
     const progs::ServerVm vm; // (the triggers' targetnames)
     NavClass*             c = navState.ready ? readyClass(Cmd_Argc() > 1 ? atoi(Cmd_Argv(1)) : 0) : nullptr;
-    if (c && c->pending)
-    {
-        joinClass(*c);
-    }
     if (!c || !c->mesh)
     {
         Con_Printf("nav links: no such class\n");
@@ -5088,7 +5159,7 @@ bool startPoly(const NavClass& c, const float* at, float reach, const dtQueryFil
 }
 
 // Whether a walker has a whole path to him on its class's mesh (else how far short its path stops).
-bool wholePath(const edict_t* e, const glm::vec3& him, float& gap)
+bool wholePath(const edict_t* e, const glm::vec3& him, float& gap, bool* limited = nullptr)
 {
     gap         = 0.f;
     NavClass* c = readyClass(classFor(e, false));
@@ -5106,9 +5177,11 @@ bool wholePath(const edict_t* e, const glm::vec3& him, float& gap)
         gap = -1.f;
         return false;
     }
-    dtPolyRef buf[maxPath];
-    int       n = 0;
-    (void)c->query->findPath(s, g, sp, gp, &filter, buf, &n, maxPath);
+    dtPolyRef      buf[maxPath];
+    int            n      = 0;
+    const dtStatus status = c->query->findPath(s, g, sp, gp, &filter, buf, &n, maxPath);
+    if (limited)
+        *limited = dtStatusFailed(status) || dtStatusDetail(status, DT_OUT_OF_NODES | DT_BUFFER_TOO_SMALL);
     if (n > 0 && buf[n - 1] == g)
     {
         return true;
@@ -5419,7 +5492,7 @@ glm::vec3 teleTarget(Agent& a, const NavClass& c, const glm::vec3& pos, double n
     {
         a.teleBackUntil  = now + 0.4;
         a.teleStillSince = now;
-        a.phase          = 0;
+        a.phase          = LinkPhase::approach;
         ++navState.teleBackoffs;
         note("backing off the teleporter", pos);
     }
@@ -5441,14 +5514,14 @@ glm::vec3 teleTarget(Agent& a, const NavClass& c, const glm::vec3& pos, double n
     // Lined up (within the play the opening leaves the box), or already in the trigger's depth: straight in.
     if (za::abs(side) <= tol + 1.f || (front <= a.teleHalfD && za::abs(side) <= a.teleHalfW + c.radius))
     {
-        a.phase = 1;
+        a.phase = LinkPhase::traverse;
     }
-    else if (a.phase == 1 && za::abs(side) > tol + 12.f)
+    else if (a.phase == LinkPhase::traverse && za::abs(side) > tol + 12.f)
     {
-        a.phase = 0;
+        a.phase = LinkPhase::approach;
     }
-    return a.phase == 1 ? mid + a.teleT * over + a.teleN * (a.teleHalfD + 64.f)
-                        : mid + a.teleT * over - a.teleN * (a.teleHalfD + c.radius + 8.f);
+    return a.phase == LinkPhase::traverse ? mid + a.teleT * over + a.teleN * (a.teleHalfD + 64.f)
+                                          : mid + a.teleT * over - a.teleN * (a.teleHalfD + c.radius + 8.f);
 }
 
 // A link under way: a drop (walk off the ledge, fall, land) or a ride (onto the mover's middle while it is at this
@@ -5484,7 +5557,7 @@ float followLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos
                 note("over the ledge", pos);
             }
             a.airborne = true;
-            a.action   = 2;
+            a.action   = StepAction::wait;
             // Over the link's end: straight down (the floor there may be no wider than a stair).
             if ((a.linkTo.x - pos.x) * ent->v.velocity[0] + (a.linkTo.y - pos.y) * ent->v.velocity[1] <= 0.f)
             {
@@ -5505,7 +5578,7 @@ float followLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos
             note("drop given up", pos);
             return giveUp(a, now);
         }
-        a.action = 1;
+        a.action = StepAction::drop;
         return yawTo(pos, a.linkTo);
     }
     const edict_t* m    = rideMover(a.ride);
@@ -5516,12 +5589,12 @@ float followLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos
     }
     const glm::vec3 mid     = moverMiddle(m);
     const bool      onMover = onGround && PROG_TO_EDICT(ent->v.groundentity) == m;
-    if (a.phase == 0)
+    if (a.phase == LinkPhase::approach)
     {
         if (!onMover && !moverAt(m, a.board))
         {
             a.link   = 0; // (it left before the monster was on: back to waiting for it)
-            a.action = 2;
+            a.action = StepAction::wait;
             return yawTo(pos, mid);
         }
         // On: standing on it (not on the floor's lip over its edge: e1m3's lift sits under one at its top, and a knight
@@ -5531,15 +5604,15 @@ float followLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos
         {
             return yawTo(pos, mid);
         }
-        a.phase      = 1;
+        a.phase      = LinkPhase::traverse;
         a.phaseSince = now;
         note("on the lift", pos);
     }
-    if (a.phase == 1)
+    if (a.phase == LinkPhase::traverse)
     {
         if (moverAt(m, a.leave))
         {
-            a.phase      = 2;
+            a.phase      = LinkPhase::leave;
             a.phaseSince = now;
             note("stepping off", pos);
             return yawTo(pos, a.linkTo);
@@ -5549,7 +5622,7 @@ float followLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos
             note("ride given up", pos);
             return giveUp(a, now); // (left behind, or the lift never set off)
         }
-        a.action = 2;
+        a.action = StepAction::wait;
         return yawTo(pos, a.linkTo);
     }
     if (flatDist(pos, a.linkTo) <= za::max(vr_nav_corner_reached.value, 8.f) * 2.f || now - a.phaseSince > 3.0)
@@ -5576,7 +5649,7 @@ float beginLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos,
     a.linkFrom = fromRc(&a.corners[i * 3]);
     a.linkTo   = fromRc(&a.corners[(i + 1) * 3]);
     a.airborne = false;
-    a.phase    = 0;
+    a.phase    = LinkPhase::approach;
     if (a.linkArea == areaDrop)
     {
         a.link      = ref;
@@ -5683,7 +5756,7 @@ float beginLink(edict_t* ent, Agent& a, const NavClass& c, const glm::vec3& pos,
         note("wait given up", pos);
         return giveUp(a, now);
     }
-    a.action = 2;
+    a.action = StepAction::wait;
     return yawTo(pos, moverMiddle(m));
 }
 
@@ -5746,7 +5819,6 @@ glm::vec3 approach(edict_t* ent, const NavClass& c, Agent& a, int num, int goalN
     {
         const float bearing = glm::atan(pos.y - goalPos.y, pos.x - goalPos.x);
         const int   pref    = ((static_cast<int>(za::floor(bearing / step + 0.5f)) % k) + k) % k;
-        pick                = pref;
         for (int d = 0; d <= k / 2; ++d)
         {
             const int up = (pref + d) % k, down = (pref - d + k) % k;
@@ -5761,6 +5833,11 @@ glm::vec3 approach(edict_t* ent, const NavClass& c, Agent& a, int num, int goalN
                 break;
             }
         }
+    }
+    if (pick < 0)
+    {
+        a.slot = -1;
+        return goalPos;
     }
     const float     angle = static_cast<float>(pick) * step;
     const glm::vec3 at    = goalPos + glm::vec3{glm::cos(angle), glm::sin(angle), 0.f} * vr_nav_slot_radius.value;
@@ -5921,11 +5998,14 @@ float steerToward(const NavClass& c, const Agent& a, const glm::vec3& pos, int n
         glm::vec2 push{0.f};
         for (const Crowd& w : crowdNow())
         {
+            if (w.num == num || za::abs(pos.z - w.pos.z) >= 48.f)
+                continue;
             const glm::vec2 off{pos.x - w.pos.x, pos.y - w.pos.y};
-            const float     dist  = glm::length(off);
+            const float     d2    = glm::dot(off, off);
             const float     range = c.radius + w.radius + vr_nav_separation_range.value;
-            if (w.num != num && za::abs(pos.z - w.pos.z) < 48.f && dist > 0.01f && dist < range)
+            if (range > 0.f && d2 > 0.0001f && d2 < range * range)
             {
+                const float dist = glm::sqrt(d2);
                 push += off / dist * (1.f - dist / range);
             }
         }
@@ -6064,6 +6144,7 @@ void makeFlood(NavClass& c, const dtQueryFilter& filt, dtPolyRef start)
     f->id                 = ++c.floodId;
     f->gen                = c.gen;
     f->base.clear();
+    f->base.reserve(static_cast<za::SizeT>(mesh.getMaxTiles()));
     int total = 0;
     for (int t = 0; t < mesh.getMaxTiles(); ++t)
     {
@@ -6074,6 +6155,7 @@ void makeFlood(NavClass& c, const dtQueryFilter& filt, dtPolyRef start)
     f->in.clear();
     f->in.resize(static_cast<za::SizeT>(total), static_cast<unsigned char>(0));
     f->polys.clear();
+    f->polys.reserve(static_cast<za::SizeT>(za::min(total, queryNodes)));
     const auto reach = [&](dtPolyRef ref)
     {
         unsigned salt = 0, tile = 0, poly = 0;
@@ -6345,6 +6427,9 @@ dtStatus chaseSearch(NavClass&            c,
         slot->flood             = 0;
         const dtNodePool& pool  = *c.query->getNodePool();
         slot->reach.clear();
+        const auto nodes = static_cast<za::SizeT>(pool.getNodeCount());
+        if (nodes > slot->reach.capacity())
+            slot->reach.reserve(za::max(nodes, slot->reach.capacity() * 2));
         for (int i = 1; i <= pool.getNodeCount(); ++i)
         {
             slot->reach.pushBack(pool.getNodeAtIdx(static_cast<unsigned>(i))->id);
@@ -6523,7 +6608,9 @@ float steer(edict_t* ent, edict_t* goal)
     const int       klass = static_cast<int>(c - navState.classes.data());
     const glm::vec3 pos = feet(ent), goalPos = feet(goal);
     const double    now = sv.qcvm.time;
-    a.action            = 0;
+    if (a.klass >= 0 && a.klass != klass)
+        a = Agent{}; // links, refs and backoff belong to one mesh
+    a.action = StepAction::walk;
     reachCheck(ent);
     crowdCheck();
     crowdNote(ent, a, pos, now);
@@ -6622,6 +6709,14 @@ float steer(edict_t* ent, edict_t* goal)
         (void)chaseSearch(*c, a, klass, startRef, endRef, startPt, endPt, filt, buf, &n);
         a.path.clear();
         a.path.emplaceBackRange(buf, static_cast<za::SizeT>(n));
+        const auto index = static_cast<za::SizeT>(num);
+        if (index >= c->tracked.size())
+            c->tracked.resize(index + 1, 0);
+        if (!c->tracked[index])
+        {
+            c->tracked[index] = 1;
+            c->pathOwners.pushBack(num);
+        }
         a.partial = n > 0 && buf[n - 1] != endRef;
         if (a.partial)
         {
@@ -6745,7 +6840,7 @@ float steer(edict_t* ent, edict_t* goal)
     const glm::vec3 org = geom::vec(ent->v.origin);
     if (navshaft::blocks(ent, org + glm::vec3{glm::cos(r), glm::sin(r), 0.f} * 16.f) >= 0 && navshaft::blocks(ent, org) < 0)
     {
-        a.action = 2;
+        a.action = StepAction::wait;
     }
     return a.lastYaw;
 }
@@ -6753,7 +6848,7 @@ float steer(edict_t* ent, edict_t* goal)
 int action(const edict_t* ent)
 {
     const Agent* const a = navState.agents.find(ent);
-    return a ? a->action : 0;
+    return a ? static_cast<int>(a->action) : 0;
 }
 
 bool wantsRide(const edict_t* ent, const edict_t* mover)
@@ -6764,7 +6859,7 @@ bool wantsRide(const edict_t* ent, const edict_t* mover)
         return false;
     }
     const Agent& a = *found;
-    return (a.link || a.waitLink) && a.linkArea == areaLift && a.phase < 2 && a.ride >= 0 &&
+    return (a.link || a.waitLink) && a.linkArea == areaLift && a.phase < LinkPhase::leave && a.ride >= 0 &&
            rideMover(a.ride) == mover && moverAt(mover, a.board);
 }
 
@@ -6775,15 +6870,23 @@ float obstacles(int what)
 
 float reach(edict_t* ent, edict_t* goal)
 {
-    if (vr_nav.value == 0.f || !sv.active || !navState.ready || !ent || !goal || !walker(ent) ||
-        !readyClass(classFor(ent, true)))
-    {
+    if (vr_nav.value == 0.f || !sv.active || !navState.ready || !ent || !goal || !walker(ent))
         return -1.f;
-    }
+    const int klass = classFor(ent, true);
     tickWorld();
+    NavClass* c = readyClass(klass);
+    if (!c)
+        return -1.f;
+    const glm::vec3 from = feet(ent), to = feet(goal);
+    auto&           memo = c->lastReach;
+    if (memo.frame == jobClock.frame && memo.gen == c->gen && memo.from == from && memo.to == to)
+        return memo.result;
     setCosts();
-    float gap = 0.f;
-    return wholePath(ent, feet(goal), gap) ? 1.f : 0.f;
+    float      gap     = 0.f;
+    bool       limited = false;
+    const bool whole   = wholePath(ent, to, gap, &limited);
+    memo               = {jobClock.frame, c->gen, from, to, whole ? 1.f : limited ? -1.f : 0.f};
+    return memo.result;
 }
 
 int followPath(const edict_t* self, const glm::vec3& from, const glm::vec3& to, PathCorner* out, int max, bool& partial)
@@ -7286,7 +7389,7 @@ void teleTestTick()
                        pos.z,
                        a.why,
                        a.link ? static_cast<int>(a.linkArea) : 0,
-                       a.phase,
+                       static_cast<int>(a.phase),
                        a.lastYaw,
                        a.next,
                        a.cornerCount,
@@ -7357,6 +7460,15 @@ void serverFrame()
     navshaft::testFrame(); // (vr_shaft_crushtest under way: with vr_nav 0 too)
     if (vr_nav.value != 0.f && sv.active && navState.ready)
     {
+        // Publish builds and cache hits at the same server boundary, before any mover or tile work.
+        for (NavClass& c : navState.classes)
+        {
+            if (c.published || jobClock.frame < c.due || (c.pending && !landsNow(c.job, c.due, "its build", c)))
+                continue;
+            joinClass(c);
+            c.published       = true;
+            navState.moversAt = 0.0;
+        }
         tickWorld();
         // (The reach test each frame too: a walker biting or shooting him doesn't steer.)
         if (reachTest.armed && !reachTest.only.empty())
@@ -7410,7 +7522,6 @@ void debugDraw(const glm::vec3& view)
     {
         return;
     }
-    tickWorld(); // (the props' marks kept current while nothing chases)
     const float     range = vr_nav_debug_range.value;
     const glm::vec3 lift{0.f, 0.f, 2.f};
     // The props cut out of the mesh: each one's outline at its foot and its top, joined at the corners (purple).

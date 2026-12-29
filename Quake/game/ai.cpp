@@ -147,7 +147,7 @@ void t_followtarget ()
 			return;
 		}
 		int client = bi::checkclient ().ofs ();
-		if (!client)
+		if (client && E (client)->health > 0 && qc::visible (game::self (), Ent (client)))
 		{
 			game::self ().set (&qfields::enemy, Ent (client));
 			qc::FoundTarget (game::self ());
@@ -1239,6 +1239,8 @@ void ai_run (float dist)
 {
 	QVR_TRACY_SCOPE (tracyZone, "game: ai_run");
 	QCPP_FN (ai_run);
+	const bool straight = G->RUN_STRAIGHT_ != 0;
+	G->RUN_STRAIGHT_ = 0;
 	if (E (G->self)->vr_parry_stagger_until > G->time)
 	{
 		qc::VR_Parry_Hold (G->self);
@@ -1267,8 +1269,9 @@ void ai_run (float dist)
 		}
 		else
 		{
-			if (E (G->self)->movetarget)
+			if (E (G->self)->movetarget && !qc::VR_AG_Freed (E (G->self)->movetarget))
 			{
+				game::self ().set (&qfields::goalentity, E (G->self)->movetarget);
 				QCALLD (E (G->self)->th_walk);
 				return;
 			}
@@ -1384,11 +1387,8 @@ void ai_run (float dist)
 		qc::ai_run_dodge (game::self ());
 		return;
 	}
-	// if(RUN_STRAIGHT && time > self.endtime)
-	if (G->RUN_STRAIGHT_ && (G->RUN_STRAIGHT_ != 0.0f) && (G->time > E (G->self)->endtime))
+	if (straight && G->time > E (G->self)->endtime)
 	{
-		// RUN_STRAIGHT = 0;
-		G->RUN_STRAIGHT_ = 0.0f;
 		float axis = bi::walkmove (E (G->self)->angles.y, G->movedist);
 		if (QI (axis))
 		{

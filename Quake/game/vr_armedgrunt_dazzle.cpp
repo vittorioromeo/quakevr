@@ -115,14 +115,14 @@ void VR_AG_DazzleTick (Ent g_)
 	glm::vec3 keepF = G->v_forward;
 	glm::vec3 keepR = G->v_right;
 	glm::vec3 keepU = G->v_up;
-	int pl = bi::find (G->world, fld::classname, QS ("player")).ofs ();
+	int pl = G->stl_players.ofs ();
 	while (frame.turn () && pl)
 	{
 		if (E (pl)->health > 0.0f)
 		{
 			lit = qbi::max_ (lit, qc::VR_AG_DazzleFrom (g_, Ent (pl)));
 		}
-		pl = bi::find (Ent (pl), fld::classname, QS ("player")).ofs ();
+		pl = E (pl)->stl_pnext.ofs ();
 	}
 	G->v_forward = keepF;
 	G->v_right = keepR;

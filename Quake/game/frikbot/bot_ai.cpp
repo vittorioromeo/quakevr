@@ -643,6 +643,25 @@ float get_weapon_priority (float wid)
 }
 
 // frikbot/bot_ai.qc:661
+// Called only for a selected thrown weapon, after candidate iteration has finished.
+bool botTakeNearbyGun (Ent thing)
+{
+	QCPP_VM ();
+	const Ent bot = game::self ();
+	if (QCPP_SNE (thing->classname, QS ("thrown_weapon")) || thing->current_way ||
+	    qbi::vlen (bot->origin - thing->origin) >= 150.f || thing->fg_state || thing->vr_depleted || thing->vr_drop_fade ||
+	    qc::VR_AxeStick_Kept (thing) || qc::VR_Embed_Held (thing) || qc::VR_WeaponUtil_EntHasWeapon (bot, thing->weapon))
+		return false;
+	bi::traceline (bot->origin + bot->view_ofs, thing->origin, 0.f, bot);
+	if (G->trace_startsolid || (G->trace_fraction < 1.f && G->trace_ent != thing))
+		return false;
+	qc::sound (bot, qk::cVR_MainHand, QS ("forcegrab.wav"), 0.75f, qk::ATTN_NORM);
+	const int weapon = QCPP_ADDRESS (bot, fld::weapon, 433554);
+	const int flags = QCPP_ADDRESS (bot, fld::weaponflags, 433555);
+	qc::wpnthrow_handtouch_impl (1.f, thing.ofs (), bot.ofs (), weapon, flags);
+	return true;
+}
+
 float priority_for_thing (Ent thing)
 {
 	QCPP_FN (priority_for_thing);
@@ -879,20 +898,6 @@ s433516:
 			thisp = thisp + ((13000.0f - E (E (thing)->current_way)->items) * 0.0500000007f);
 			return thisp;
 		}
-		t0 = isThrownWeapon != 0.0f;
-		if (QI (t0))
-		{
-			// bots snatch nearby weapons
-			t0 = qbi::vlen (E (G->self)->origin - E (thing)->origin) < 150.0f;
-		}
-		if (isThrownWeapon && t0)
-		{
-			qc::sound (G->self, qk::cVR_MainHand, QS ("forcegrab.wav"), 0.75f, qk::ATTN_NORM);
-			t0 = QF (QCPP_ADDRESS (G->self, fld::weapon, 433554));
-			t1 = QF (QCPP_ADDRESS (G->self, fld::weaponflags, 433555));
-			qc::wpnthrow_handtouch_impl (1.0f, thing.ofs (), G->self.ofs (), QI (t0), QI (t1));
-			thisp = 0.0f;
-		}
 	}
 	return thisp;
 }
@@ -950,6 +955,8 @@ void bot_look_for_crap (float scope)
 		}
 		return;
 	}
+	if (qc::botTakeNearbyGun (Ent (best)))
+		return;
 	if (!QI (qc::target_onstack (game::self (), Ent (best))))
 	{
 		qc::target_add (game::self (), Ent (best));
@@ -1121,6 +1128,7 @@ void BotAI ()
 	}
 	if (qbi::cvar_hget (G->cvarh_vr_bot_freeze) != 0.0f)
 	{
+		game::self ().set (&qfields::button3, 0.0f);
 		game::self ().set (&qfields::button2, 0.0f);
 		game::self ().set (&qfields::button0, 0.0f);
 		game::self ().set (&qfields::keys, 0.0f);

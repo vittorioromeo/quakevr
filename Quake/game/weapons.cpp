@@ -1,6 +1,7 @@
 // weapons.cpp -- the game code of QuakeC's weapons.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr_beam.h"
 #include "game_entry.h"
 #include "world.h" // (MOVE_)
 #include "game_consts.h"
@@ -1189,12 +1190,7 @@ void HIP_FireLaser (Ent self, float xHand, float stat)
 void HIP_HammerDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 {
 	QCPP_FN (HIP_HammerDamage);
-	glm::vec3 f = p2 - p1;
-	qbi::normalize (f);
-	f.x = 0.0f - f.y;
-	f.y = f.x;
-	f.z = 0.0f;
-	f = f * 16.0f;
+	const glm::vec3 f = qc::beamSide (p2 - p1);
 	int e2 = G->world.ofs ();
 	int e1 = G->world.ofs ();
 	bi::traceline (p1, p2, MOVE_HITMODEL, G->self);
@@ -3192,14 +3188,7 @@ float VR_LightningHit (Ent t, Ent from, float damage, glm::vec3 xDir)
 void LightningDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 {
 	QCPP_FN (LightningDamage);
-	// QVR: the beam passing near a monster alerts it (vr_stealth.qc)
-	qc::VR_Stealth_Graze (p1, p2, from, G->world);
-	glm::vec3 f = p2 - p1;
-	qbi::normalize (f);
-	f.x = 0.0f - f.y;
-	f.y = f.x;
-	f.z = 0.0f;
-	f = f * 16.0f;
+	const glm::vec3 f = qc::beamSide (p2 - p1);
 	int e2 = G->world.ofs ();
 	int e1 = G->world.ofs ();
 	// VR: a bolt into water, whoever's, electrifies its surface
@@ -3209,6 +3198,9 @@ void LightningDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 	float lc = bi::lagcompbegin (G->self);
 	// traceline(p1, p2, MOVE_HITGIBS | MOVE_HITMODEL | vr_lightning_hitpass, self); // VR: gibs and heads too (vr_gib_destroy), monsters' models (precise hits),
 	bi::traceline (p1, p2, (float)((int)768.0f | (int)G->vr_lightning_hitpass), G->self);
+	const glm::vec3 beamEnd = G->trace_endpos;
+	int touched[3];
+	touched[0] = G->trace_ent.ofs ();
 	// QVR: the beam's end on a lamp of a light texture (shootlights, vr_shootlights.cpp)
 	if (G->trace_fraction < 1.0f)
 		qvr::shootlights::projectile (G->trace_endpos, p2 - p1, damage, G->trace_ent.ed ());
@@ -3233,9 +3225,10 @@ void LightningDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 			}
 		}
 	}
-	e1 = G->trace_ent.ofs ();
+	e1 = touched[0];
 	// traceline(p1 + f, p2 + f, MOVE_HITGIBS | MOVE_HITMODEL | vr_lightning_hitpass, self);
 	bi::traceline (p1 + f, p2 + f, (float)((int)768.0f | (int)G->vr_lightning_hitpass), G->self);
+	touched[1] = G->trace_ent.ofs ();
 	if ((G->trace_ent.ofs () != e1) && E (G->trace_ent)->takedamage && !E (G->trace_ent)->wetsuit_finished)
 	{
 		if (qc::VR_LightningHit (G->trace_ent, from, damage, p2 - p1) != 0.0f)
@@ -3243,9 +3236,10 @@ void LightningDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 			qc::VR_HitBloodSplash (G->trace_ent, G->trace_endpos, damage * 5.0f);
 		}
 	}
-	e2 = G->trace_ent.ofs ();
+	e2 = touched[1];
 	// traceline(p1 - f, p2 - f, MOVE_HITGIBS | MOVE_HITMODEL | vr_lightning_hitpass, self);
 	bi::traceline (p1 - f, p2 - f, (float)((int)768.0f | (int)G->vr_lightning_hitpass), G->self);
+	touched[2] = G->trace_ent.ofs ();
 	if ((G->trace_ent.ofs () != e1) && (G->trace_ent.ofs () != e2) && E (G->trace_ent)->takedamage &&
 	    !E (G->trace_ent)->wetsuit_finished)
 	{
@@ -3258,6 +3252,7 @@ void LightningDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 	{
 		bi::lagcompend ();
 	}
+	qc::grazeBeam (p1, beamEnd, from, touched, 3);
 }
 
 // weapons.qc:2912
@@ -5639,7 +5634,7 @@ void ImpulseCommands ()
 			t1 = (cheatWid >= WID_ADROCKET) && t2;
 			if (QI (t1))
 			{
-				t2 = !qc::VR_ADGun_Available ();
+				t2 = !qc::VR_Pack_WeaponAvailable (cheatWid);
 			}
 			t1 = t1 && t2;
 			t1 = t1 && (!adAnyway);
@@ -5665,10 +5660,10 @@ void ImpulseCommands ()
 			F (OFS_RETURN) = qc::AD_UpgradeFor (cheatWid);
 			Ent (QI (t0)).set (&qfields::wi_adup, F (OFS_RETURN));
 		}
-		else if ((cheatVar == 2.0f) && (cheatWid == WID_SUPER_SHOTGUN))
+		else if (cheatVar == 2.0f && (cheatWid == WID_SUPER_SHOTGUN || cheatWid == WID_LIGHTNING))
 		{
 			I (OFS_RETURN) = qc::VRGetEntWeaponInst (G->self, cheatHand).ofs ();
-			Ent (I (OFS_RETURN)).set (&qfields::wi_dwvar, qk::DW_VAR_ROTARY);
+			Ent (I (OFS_RETURN)).set (&qfields::wi_dwvar, cheatWid == WID_LIGHTNING ? qk::DW_VAR_LANCE : qk::DW_VAR_ROTARY);
 		}
 		if (cheatVar != 0.0f)
 		{

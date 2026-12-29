@@ -1,6 +1,7 @@
 // vr_armedgrunt.cpp -- the game code of QuakeC's vr_armedgrunt.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_entref.hpp"
 #include "game_entry.h"
 #include "world.h" // (MOVE_)
 #include "vr_armedkinds.h"
@@ -128,7 +129,7 @@ float VR_AG_Usable (float wid)
 	}
 	if (qc::VR_IsADGun (wid) != 0.0f)
 	{
-		return (wid != WID_ADELIMINATOR) && qc::VR_ADGun_Available ();
+		return (wid != WID_ADELIMINATOR) && qc::VR_Pack_WeaponAvailable (wid);
 	}
 	// (Quake VR's own: every campaign)
 	if (wid == WID_NAILPISTOL)
@@ -141,7 +142,7 @@ float VR_AG_Usable (float wid)
 		return 1.0f;
 	}
 	// (Quake VR's own: every campaign)
-	if ((wid == WID_NAILPISTOL) || (wid == WID_REVOLVER))
+	if (wid == WID_REVOLVER)
 	{
 		return 1.0f;
 	}
@@ -1075,7 +1076,7 @@ float VR_AG_RangeMove (Ent self, float dist)
 	if (!G->enemy_vis || !qc::VR_AG_Ranges (self, self))
 	{
 		self.set (&qfields::vr_ag_rback, 0.0f);
-		if (G->enemy_vis != 0.0f && VR_AG_TurnBack (self, dist * qc::VR_AG_Speed (self)))
+		if (G->enemy_vis != 0.0f && VR_AG_TurnBack (self, dist))
 		{
 			return 1.0f;
 		}
@@ -1226,9 +1227,9 @@ float VR_AG_ShoveCloseIn (float dist)
 		}
 		return 1.0f;
 	}
-	if (d > reach)
+	if (d > reach || !qc::VR_EnemyShove_Target (game::self (), G->self))
 	{
-		// (blocked short of its reach: as before)
+		// Only hold for a reachable target while the shove cools down.
 		return 0.0f;
 	}
 	// (in its reach: holding its fire for the shove's delay)
@@ -1331,12 +1332,7 @@ float VR_AG_Decode (float code)
 		                       ? WID_AXE
 		                       : (code == qk::VR_AG_CODE_WIDOWMAKER ? WID_SUPER_SHOTGUN : WID_LIGHTNING);
 		G->vr_ag_dec_up = qc::AD_UpgradeFor (G->vr_ag_dec_wid);
-		// (elsewhere a plain one: not this)
-		if (G->vr_ad_data != 0.0f)
-		{
-			F (OFS_RETURN) = qc::VR_AD_FeatureScope (qc::AD_UpgradeScope ());
-		}
-		return G->vr_ad_data && F (OFS_RETURN);
+		return qc::VR_Pack_WeaponAvailable (G->vr_ag_dec_wid);
 	}
 	if (code == qk::VR_AG_CODE_HKSWORD)
 	{
@@ -1362,7 +1358,7 @@ float VR_AG_Decode (float code)
 	{
 		G->vr_ag_dec_wid = code == VR_AG_CODE_ROTARY ? 5.0f : 11.0f;
 		G->vr_ag_dec_up = -qc::DW_VariantFor (G->vr_ag_dec_wid); // (below 0: Dwell's variant, VR_AG_DecodedInst)
-		return qc::DW_Data () != 0.0f && qc::VR_Pack_WeaponAvailable (G->vr_ag_dec_wid) != 0.0f;
+		return qc::VR_Pack_WeaponAvailable (G->vr_ag_dec_wid);
 	}
 	if (code == qk::VR_AG_CODE_SPEAR)
 	{
@@ -2812,8 +2808,8 @@ glm::vec3 VR_AG_AimPoint (Ent self)
 	int t = self->enemy.ofs ();
 	// (an elite's: none, vr_elite_aimlag)
 	QSETV (OFS_RETURN, qc::VR_AI_Origin (self, Ent (t)));
-	glm::vec3 v0 = E (t)->velocity;
 	glm::vec3 v1 = QV (OFS_RETURN);
+	glm::vec3 v0 = qc::VR_AI_Vector (self, E (t)->velocity);
 	glm::vec3 at = v1 - (v0 * (0.150000006f * qc::VR_Attr_Mult (self, qk::VR_ATTR_ST_AIMLAG)));
 	if ((float)((int)E (t)->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
@@ -3163,6 +3159,14 @@ float VR_AI_FriendCare (Ent self, Ent f, float care, float giveup, float step, f
 }
 
 // vr_armedgrunt.qc:1984
+struct FriendRelease
+{
+	qvr::EntRef blocker;
+	float until = 0;
+};
+static qvr::seat::SharedWorld<qvr::PerEdict<FriendRelease>, qvr::seat::Replication::Authoritative> friendReleases {
+    "friendly fire releases"};
+
 float VR_AG_FriendHold (Ent self, glm::vec3 from, float deg)
 {
 	QCPP_FN (VR_AG_FriendHold);
@@ -3171,9 +3175,18 @@ float VR_AG_FriendHold (Ent self, glm::vec3 from, float deg)
 	{
 		return 0.0f;
 	}
-	float t0 = qc::VR_AG_FriendInLine (self, from, deg).bits ();
-	if (!QI (qc::VR_AI_FriendCare (self, Ent (QI (t0)), care, qbi::cvar_hget (G->cvarh_vr_agrunt_friendly_giveup), 0.400000006f, 1.5f)))
+	// Honor a release through preflight and the subsequent shot, unless a different friend steps in.
+	const Ent blocker = qc::VR_AG_FriendInLine (self, from, deg);
+	auto& release = friendReleases.get ().of (self.ed ());
+	if (blocker && release.until > G->time && release.blocker.get () == blocker.ed ())
+		return 0.f;
+	if (!blocker || release.blocker.get () != blocker.ed ())
+		self.set (&qfields::vr_ag_ff_since, 0.f);
+	release = {qvr::EntRef {blocker.ed ()}, 0.f};
+	if (!QI (qc::VR_AI_FriendCare (self, blocker, care, qbi::cvar_hget (G->cvarh_vr_agrunt_friendly_giveup), 0.400000006f, 1.5f)))
 	{
+		if (blocker)
+			release.until = G->time + 0.4f;
 		return 0.0f;
 	}
 	G->vr_ag_ff_held = G->vr_ag_ff_held + 1.0f;
@@ -3255,9 +3268,9 @@ float VR_AG_SafeDist (float wid)
 }
 
 // vr_armedgrunt.qc:2084
-float VR_AG_BlastSafe (Ent self, Ent p, glm::vec3 dir)
+static float blastSafeFrom (Ent self, Ent p, glm::vec3 from, glm::vec3 dir)
 {
-	QCPP_FN (VR_AG_BlastSafe);
+	QCPP_VM ();
 	float wid = E (p)->weapon;
 	if (wid == 11.0f && (float)((int)E (p)->weaponflags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) != 0.0f)
 	{
@@ -3267,11 +3280,16 @@ float VR_AG_BlastSafe (Ent self, Ent p, glm::vec3 dir)
 	{
 		return 1.0f;
 	}
-	glm::vec3 from = qc::weaponmuzzle (p);
 	G->vr_ag_blast_at = qc::VR_AG_BlastPoint (self, wid, from, dir);
 	float t0 = qbi::vlen (G->vr_ag_blast_at - self->origin);
 	// (as much nearer as it may fire from: VR_AG_FireMin)
 	return float (t0 >= qc::VR_AG_SafeDist (wid) - (qc::VR_AG_MinRange (wid) - qc::VR_AG_FireMin (self, wid)));
+}
+
+float VR_AG_BlastSafe (Ent self, Ent p, glm::vec3 dir)
+{
+	QCPP_FN (VR_AG_BlastSafe);
+	return blastSafeFrom (self, p, qc::weaponmuzzle (p), dir);
 }
 
 // vr_armedgrunt.qc:2097
@@ -3347,7 +3365,10 @@ void VR_AG_ShootProp (Ent p)
 	G->vr_ag_shot_straight = straight;
 	qc::VR_AG_SetHand (p, dir);
 	G->vr_ag_shot_on = 0.0f;
-	if (!QI (qc::VR_AG_BlastSafe (game::self (), p, dir)))
+	// SetHand resolves kick, barrel offset and convergence. Use the fired ray for preflight and effects.
+	bi::makevectors (E (G->self)->handrot);
+	dir = G->v_forward;
+	if (!blastSafeFrom (game::self (), p, E (G->self)->muzzlepos, dir))
 	{
 		game::self ().set (&qfields::vr_ag_held, E (G->self)->vr_ag_held + 1.0f);
 		G->vr_ag_held_fire = G->vr_ag_held_fire + 1.0f;
@@ -3639,6 +3660,8 @@ void VR_AG_ShootProp (Ent p)
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	// wakes monsters up, as your shots do
 	game::self ().set (&qfields::show_hostile, G->time + 1.0f);
+	if (!qbi::cvar_hget (G->cvarh_vr_agrunt_debug))
+		return;
 	qc::VR_AG_Log (Str (QI (bi::sprintf (QS ("%s fired at %s (%g left in the clip), muzzle %v"),
 	                                     E (p)->netname.bits (),
 	                                     E (E (G->self)->enemy)->classname.bits (),
@@ -4702,7 +4725,7 @@ void VR_AG_TakeDone (Ent g_)
 	const Ent p = second ? E (g_)->vr_ag_prop2 : E (g_)->vr_ag_prop;
 	const Ent inst = p ? E (p)->weaponinst : G->world;
 	if (!p || !inst || E (p)->vr_ag_native != 0.0f || qc::VR_AG_Class (E (p)->weapon) == 1.0f ||
-	    qc::VR_AG_ClipOf (g_, E (p)->weapon, inst) <= 0.0f || E (inst)->wi_clip >= 1.0f)
+	    qc::VR_AG_ClipOf (g_, E (p)->weapon, inst) <= 0.0f || E (inst)->wi_clip >= qc::VR_AG_ShotRounds (p))
 	{
 		qc::vr_ag_run1 ();
 		return;
@@ -4892,7 +4915,8 @@ Ent VR_AG_FindWeapon ()
 			t1 = QI (qc::VR_AG_Class (E (e)->weapon) == 1.0f);
 			if (!t1)
 			{
-				t2 = QI (E (E (e)->weaponinst)->wi_clip > 0.0f || !qc::VR_AG_Spurned (G->self, Ent (e)));
+				t2 = QI (E (E (e)->weaponinst)->wi_clip >= qc::VR_AG_ShotRounds (Ent (e)) ||
+				         !qc::VR_AG_Spurned (G->self, Ent (e)));
 			}
 			t1 = QI (QF (t1) || QF (t2));
 		}
@@ -5126,7 +5150,14 @@ static void VR_AG_RunStep (float d)
 		}
 		return;
 	}
-	if (!E (G->self)->enemy)
+	const Ent target = E (G->self)->enemy;
+	if (target &&
+	    (qc::VR_AG_Freed (target) || E (target)->health <= 0 || (E (G->self)->charmed && E (G->self)->charmer == target)))
+	{
+		qc::ai_run (d);
+		return;
+	}
+	if (!target)
 	{
 		if (!QI (qc::FindTarget ()))
 		{
@@ -5493,12 +5524,16 @@ float VR_AG_CheckAttack ()
 		if (((float)((int)E (G->trace_ent)->flags & (int)qk::FL_MONSTER) && (E (G->trace_ent)->health > 0.0f)) &&
 		    E (G->trace_ent)->enemy != G->self)
 		{
-			// (a friend in its sight line: a step aside)
-			qc::VR_AG_FriendHold (game::self (), E (G->self)->origin + E (G->self)->view_ofs, 0.0f);
-			return 0.0f;
+			const glm::vec3 eye = E (G->self)->origin + E (G->self)->view_ofs;
+			if (qc::VR_AG_FriendHold (game::self (), eye, 0.f))
+				return 0.f;
+			// A release through an ally never authorizes firing through solid cover.
+			bi::traceline (eye, v1, (float)((int)ternary_77508 | 1), G->self);
+			if (G->trace_fraction < 1.f)
+				return 0.f;
+			exposed = 0.f;
 		}
-		// (QVR: or seen leaning from cover: vr_leanaim.qc)
-		if (!exposed && !qc::VR_Lean_Clear (game::self (), Ent (targ)))
+		else if (!exposed && !qc::VR_Lean_Clear (game::self (), Ent (targ)))
 		{
 			return 0.0f;
 		}

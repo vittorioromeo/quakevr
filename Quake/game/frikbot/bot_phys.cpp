@@ -31,26 +31,15 @@ void CL_KeyMove (Ent self)
 	QCPP_FN (CL_KeyMove);
 	float t0;
 	glm::vec3 view = glm::vec3 (0.0f, 0.0f, 0.0f);
-	if (self->keys != self->oldkeys)
-	{
-		self.set (&qfields::movevect, glm::vec3 (0.0f, 0.0f, 0.0f));
-		t0 = self->movevect.y;
-		QSETF (self, fld::movevect_y, 434896, t0 + (350.0f * qc::CL_KeyState (self, qk::KEY_MOVERIGHT)));
-		t0 = self->movevect.y;
-		QSETF (self, fld::movevect_y, 434903, t0 - (350.0f * qc::CL_KeyState (self, qk::KEY_MOVELEFT)));
-		t0 = self->movevect.x;
-		QSETF (self, fld::movevect, 434910, t0 + (200.0f * qc::CL_KeyState (self, qk::KEY_MOVEFORWARD)));
-		t0 = self->movevect.x;
-		QSETF (self, fld::movevect, 434917, t0 - (200.0f * qc::CL_KeyState (self, qk::KEY_MOVEBACK)));
-		t0 = self->movevect.z;
-		QSETF (self, fld::movevect_z, 434924, t0 + (200.0f * qc::CL_KeyState (self, qk::KEY_MOVEUP)));
-		t0 = self->movevect.z;
-		QSETF (self, fld::movevect_z, 434931, t0 - (200.0f * qc::CL_KeyState (self, qk::KEY_MOVEDOWN)));
-		if (!QI ((float)((int)self->b_aiflags & (int)qk::AI_PRECISION)))
-		{
-			self.set (&qfields::movevect, self->movevect * 2.0f);
-		}
-	}
+	// Precision changes independently of the held keys.
+	const float speed = ((int)self->b_aiflags & (int)qk::AI_PRECISION) ? 1.f : 2.f;
+	const int keys = static_cast<int> (self->keys);
+	const auto axis = [keys] (int positive, int negative)
+	{ return float ((keys & positive) != 0) - float ((keys & negative) != 0); };
+	const float forward = axis (qk::KEY_MOVEFORWARD, qk::KEY_MOVEBACK);
+	const float side = axis (qk::KEY_MOVERIGHT, qk::KEY_MOVELEFT);
+	const float up = axis (qk::KEY_MOVEUP, qk::KEY_MOVEDOWN);
+	self.set (&qfields::movevect, speed * glm::vec3 (200.f * forward, 350.f * side, 200.f * up));
 	self.set (&qfields::oldkeys, self->keys);
 	// use mouse emulation
 	if (self->b_skill != 2.0f)

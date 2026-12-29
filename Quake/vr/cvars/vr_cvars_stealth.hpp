@@ -40,6 +40,5 @@ extern cvar_t vr_stealth_test;
 extern cvar_t vr_stealth_test_count;
 extern cvar_t vr_stealth_test_fence;
 extern cvar_t vr_stealth_test_kinds;
-extern cvar_t vr_stealth_test_quitclient;
 
 } // namespace qvr

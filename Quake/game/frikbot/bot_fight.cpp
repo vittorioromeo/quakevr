@@ -277,6 +277,12 @@ void bot_dodge_stuff (Ent self)
 								if (qc::fisible (self, Ent (foe)) != 0.0f)
 								{
 									self.set (&qfields::enemy, Ent (foe));
+									// Visibility is known now. The target can leave sight before the next AI tick.
+									if (qbi::cvar_hget (G->cvarh_vr_bot_navmesh))
+									{
+										self.set (&qfields::vr_botnav_foe, Ent (foe));
+										self.set (&qfields::vr_botnav_seen, G->time);
+									}
 									foesz = tsz;
 								}
 							}

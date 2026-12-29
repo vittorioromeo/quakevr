@@ -82,7 +82,6 @@ void VR_Stealth_Trail (game::Ent);
 float VR_Stealth_LoseNow (float);
 float VR_Stealth_Lose (float);
 void VR_Stealth_Noise (glm::vec3, float, game::Ent, float);
-game::Ent VR_Stealth_Gather (glm::vec3, float);
 float VR_Stealth_InLiquid (glm::vec3);
 float VR_Stealth_NoiseLine (glm::vec3, glm::vec3, game::Ent, game::Ent);
 float VR_Stealth_NoisePath (glm::vec3, game::Ent, game::Ent);

@@ -138,7 +138,6 @@ float VR_AI_PropBlocked (Ent self, float dist)
 		return 0.0f;
 	}
 	self.set (&qfields::vr_detour_at, at);
-	self.set (&qfields::vr_detour_prop, Ent (p));
 	self.set (&qfields::vr_detour_until, (G->time + 1.0f) + (qbi::vlen (at - self->origin) / 50.0f));
 	if (qbi::cvar_hget (G->cvarh_vr_stealth_debug) != 0.0f)
 	{
@@ -224,6 +223,18 @@ float VR_NAV_MeleeOff (Ent self)
 	return float (bi::navreach (self, self->enemy) > 0.0f);
 }
 
+// Short steps keep long strides from overshooting narrow landings.
+static bool navStride (float yaw, float dist, float dropPush)
+{
+	for (float left = dist; left > 0; left -= 8)
+	{
+		const int result = PFC_navstep (yaw, qbi::min_ (left, 8.0f), dropPush);
+		if (result != 1)
+			return result == 2 || left < dist;
+	}
+	return dist > 0;
+}
+
 // A step along its path over a floor as steep as the mesh allows (45 degrees: a crater's sides), where a wide monster's
 // corner hangs more than a step over the ground and Quake's walkmove refuses it (SV_CheckBottom): an ogre stood at the rim
 // of a crater with you in it. Taken when there is a floor within a step under its box; over a real ledge, never.
@@ -231,36 +242,14 @@ static float VR_NAV_UnevenStep (Ent self, float yaw, float dist)
 {
 	QCPP_VM ();
 	const glm::vec3 was = self->origin;
-	const float flags = self->flags;
-	// In short steps, as far as they go: a dog's whole one (up to 70 units) spans a crater's rim or its bottom.
-	bool went = false;
-	for (float left = dist; left > 0.0f; left -= 8.0f)
-	{
-		const glm::vec3 at = self->origin;
-		self.set (&qfields::flags, (float)((int)flags | 1024));
-		const bool walked = bi::walkmove (yaw, qbi::min_ (left, 8.0f)) != 0.0f;
-		const bool stands = ((int)self->flags & (int)qk::FL_ONGROUND) != 0;
-		self.set (&qfields::flags, flags);
-		if (walked && !stands)
-		{
-			bi::setorigin (self, at);
-		}
-		if (!walked || !stands)
-		{
-			break;
-		}
-		went = true;
-	}
-	if (went)
-	{
+	if (navStride (yaw, dist, -1.0f))
 		return 1.0f;
-	}
 	// Nothing under it (what it stood on is gone): it falls. Quake's own check takes a floor up to 36 under it for its
 	// ground, but no step goes down more than 18: it stood in the air for good.
 	bi::tracebox (was, self->mins, self->maxs, was - glm::vec3 (0.0f, 0.0f, 4.0f), 0.0f, self);
 	if (G->trace_fraction == 1.0f)
 	{
-		self.set (&qfields::flags, (float)((int)flags & ~(int)qk::FL_ONGROUND));
+		self.set (&qfields::flags, (float)((int)self->flags & ~(int)qk::FL_ONGROUND));
 		return 1.0f;
 	}
 	return 0.0f;
@@ -317,39 +306,11 @@ float VR_NAV_Step (Ent self, float dist)
 	}
 	// Along its path it never walks off a ledge (a link's drop is act 1). Quake lets a monster with a corner over one do so
 	// (FL_PARTIALGROUND, "the ground pulled out"): dogs at the narrow top of a tower's stair ran over its side and died.
-	if (act == 0.0f)
-	{
-		self.set (&qfields::flags, (float)((int)self->flags & ~(int)qk::FL_PARTIALGROUND));
-	}
-	if (bi::walkmove (yaw, dist) != 0.0f)
-	{
-		return 1.0f;
-	}
+	self.set (&qfields::flags, (float)((int)self->flags & ~(int)qk::FL_PARTIALGROUND));
 	if (act == 1.0f)
-	{
-		self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_PARTIALGROUND));
-		// In short steps, till its box is over the ledge: a dog's whole step (up to 70 units) took it past a stair's 64
-		// below, down the far side.
-		float t0 = 0.0f;
-		for (float left = dist; left > 0.0f && (int)self->flags & (int)qk::FL_ONGROUND; left -= 8.0f)
-		{
-			if (!QI (bi::walkmove (yaw, qbi::min_ (left, 8.0f))))
-			{
-				break;
-			}
-			t0 = 1.0f;
-		}
-		if (!QI (t0))
-		{
-			return 0.0f;
-		}
-		if (!QI ((float)((int)self->flags & (int)qk::FL_ONGROUND)))
-		{
-			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * yaw);
-			self.set (&qfields::velocity, G->v_forward * qbi::cvar_hget (G->cvarh_vr_nav_drop_push));
-		}
+		return navStride (yaw, dist, qbi::max_ (0.f, qbi::cvar_hget (G->cvarh_vr_nav_drop_push)));
+	if (bi::walkmove (yaw, dist))
 		return 1.0f;
-	}
 	float side = qbi::cvar_hget (G->cvarh_vr_nav_sidestep);
 	if (side <= 0.0f)
 	{

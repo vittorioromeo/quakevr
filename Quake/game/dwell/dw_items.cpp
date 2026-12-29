@@ -1,6 +1,7 @@
 // dw_items.cpp -- the game code of QuakeC's dwell/dw_items.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr_beam.h"
 #include "game_entry.h"
 #include "game_consts.h"
 #include "decls/dwell.h"
@@ -298,7 +299,7 @@ void dw_weapon_railgun (Ent self)
 void DW_WeaponProp (Ent self, float xWid, float xVar)
 {
 	QCPP_FN (DW_WeaponProp);
-	if (!qc::DW_Data () || !qc::VR_Pack_WeaponAvailable (xWid))
+	if (!qc::VR_Pack_WeaponAvailable (xWid))
 	{
 		bi::remove (self);
 		return;
@@ -478,7 +479,7 @@ Str DW_WeaponModel (float xWid, Ent xInst)
 		float t90 = qc::DW_VariantFor (xWid);
 		t1 = t90 != E (xInst)->wi_dwvar;
 	}
-	if ((t0 || t1) || !qc::DW_Data ())
+	if (t0 || t1)
 	{
 		return QS ("");
 	}
@@ -653,7 +654,8 @@ void dw_fire_lance (float xHand)
 	{
 		G->vr_decap_weapon = qk::QVR_DECAP_LIGHTNING;
 	}
-	qc::VR_Stealth_Graze (src, src + (dir * 8192.0f), G->self, G->world);
+	const glm::vec3 beamStart = src;
+	int touched[8];
 	float lc = bi::lagcompbegin (G->self);
 	float n = 0.0f;
 	while (frame.turn () && (n < 8.0f))
@@ -671,6 +673,7 @@ void dw_fire_lance (float xHand)
 			break;
 		}
 		int hit = G->trace_ent.ofs ();
+		touched[(int)n] = hit;
 		glm::vec3 end = G->trace_endpos;
 		if (qc::VR_LightningHit (Ent (hit), G->self, 150.0f, dir) != 0.0f)
 		{
@@ -694,6 +697,7 @@ void dw_fire_lance (float xHand)
 	}
 	G->vr_decap_weapon = wasDecap;
 	glm::vec3 stop = G->trace_endpos;
+	qc::grazeBeam (beamStart, stop, G->self, touched, (int)n);
 	// (and where it stops)
 	bi::particle (stop - (dir * 2.0f), dir * -40.0f, 148.0f + qbi::rint (qbi::random () * 6.0f), 32.0f);
 	if (qbi::vlen (stop - start) < 8190.0f)

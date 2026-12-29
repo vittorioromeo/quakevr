@@ -380,8 +380,7 @@ static int VR_AGG_Threat (Ent g_, float wup, float* dist)
 	float topCat = 100.0f;
 	float topD = 100000.0f;
 	const float reach = (wup != 0.0f) ? qc::VR_AGG_ReadReach () : 0.0f;
-	for (int pl = bi::find (G->world, fld::classname, QS ("player")).ofs (); pl;
-	     pl = bi::find (Ent (pl), fld::classname, QS ("player")).ofs ())
+	for (int pl = G->stl_players.ofs (); pl; pl = E (pl)->stl_pnext.ofs ())
 	{
 		if (!(E (pl)->health > 0.0f))
 		{

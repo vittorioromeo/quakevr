@@ -2181,7 +2181,6 @@ constexpr CvarHandleMake cvarHandleMakes[] = {
     {"vr_stealth_test", &QG_VIEW::cvarh_vr_stealth_test},
     {"vr_stealth_test_count", &QG_VIEW::cvarh_vr_stealth_test_count},
     {"vr_stealth_test_kinds", &QG_VIEW::cvarh_vr_stealth_test_kinds},
-    {"vr_stealth_test_quitclient", &QG_VIEW::cvarh_vr_stealth_test_quitclient},
     {"vr_stealth_torch", &QG_VIEW::cvarh_vr_stealth_torch},
     {"vr_stealth_turn", &QG_VIEW::cvarh_vr_stealth_turn},
     {"vr_strike_stamina", &QG_VIEW::cvarh_vr_strike_stamina},

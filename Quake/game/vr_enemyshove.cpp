@@ -69,7 +69,10 @@ Ent VR_EnemyShove_Target (Ent self, Ent m)
 	float t90;
 	float reach = qc::VR_EnemyShove_Reach (m);
 	int best = G->world.ofs ();
-	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
+	const Ent enemy = E (m)->enemy;
+	if (enemy && QCPP_SNE (E (enemy)->classname, QS ("player")))
+		return G->world;
+	int p = enemy ? enemy.ofs () : bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && p)
 	{
 		glm::vec3 to = E (p)->origin - E (m)->origin;
@@ -87,7 +90,7 @@ Ent VR_EnemyShove_Target (Ent self, Ent m)
 			best = p;
 			reach = d;
 		}
-		p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
+		p = enemy ? 0 : bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 	}
 	return Ent (best);
 }
@@ -144,7 +147,7 @@ float VR_EnemyShove_Check ()
 		return 0.0f;
 	}
 	int p = qc::VR_EnemyShove_Target (game::self (), G->self).ofs ();
-	if ((p == G->world.ofs ()) || (E (G->self)->enemy != G->world && E (G->self)->enemy.ofs () != p))
+	if (!p)
 	{
 		// (busy with another enemy: no shoving its own way through)
 		game::self ().set (&qfields::vr_eshove_near, 0.0f);
@@ -308,6 +311,11 @@ void VR_EnemyShove_Hit ()
 	game::self ().set (&qfields::vr_melee_blow_reach, reach);
 	game::self ().set (&qfields::vr_melee_blow_time, G->time);
 	float lands = (qbi::vlen (to) <= reach) && (qbi::fabs (up) <= qk::VR_ESHOVE_HEIGHT) && (off <= cone);
+	if (lands)
+	{
+		bi::traceline (E (G->self)->origin, E (p)->origin, 0.0f, G->self);
+		lands = !G->trace_startsolid && (G->trace_fraction == 1 || G->trace_ent.ofs () == p);
+	}
 	if (qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc_debug) != 0.0f)
 	{
 		bi::bprint (bi::sprintf (QS ("meleearc: %s shove %.0f deg off (cone %.0f, %.0f units, reach %.0f): %s\n"),

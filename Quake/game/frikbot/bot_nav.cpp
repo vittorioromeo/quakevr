@@ -16,6 +16,7 @@ namespace bi = game::bi;
 
 namespace qc
 {
+bool botTakeNearbyGun (Ent thing);
 
 // frikbot/bot_nav.qc:12
 Ent BotNav_StackGoal (Ent self)
@@ -95,28 +96,13 @@ game::Str BotNav_Why (float why)
 void BotNav_NoteSeen (Ent self)
 {
 	QCPP_FN (BotNav_NoteSeen);
-	int p = G->world.ofs ();
-	int t0 = QI (QCPP_SEQ (E (self->enemy)->classname, QS ("player")));
-	if (t0)
+	const Ent p = QCPP_SEQ (self->enemy->classname, QS ("player")) ? self->enemy : qc::BotNav_StackGoal (self);
+	if (!p || p->health <= 0 || QCPP_SNE (p->classname, QS ("player")) ||
+	    (self->vr_botnav_foe == p && self->vr_botnav_seen == G->time))
+		return;
+	if (qc::fisible (self, p))
 	{
-		p = self->enemy.ofs ();
-	}
-	else
-	{
-		int g_ = qc::BotNav_StackGoal (self).ofs ();
-		t0 = QI (QCPP_SEQ (E (g_)->classname, QS ("player")) && qc::fisible (self, Ent (g_)));
-		if (t0)
-		{
-			p = g_;
-		}
-	}
-	if (p)
-	{
-		t0 = QI (E (p)->health > 0.0f);
-	}
-	if (QF (p) && QF (t0))
-	{
-		self.set (&qfields::vr_botnav_foe, Ent (p));
+		self.set (&qfields::vr_botnav_foe, p);
 		self.set (&qfields::vr_botnav_seen, G->time);
 	}
 }
@@ -184,6 +170,9 @@ void BotNav_Stop (Ent self, game::Str why)
 float BotNav_Take (Ent self, Ent g_, float why, float route)
 {
 	QCPP_FN (BotNav_Take);
+	// A stale player on the waypoint stack is not a new sighting.
+	if (G->deathmatch && QCPP_SEQ (g_->classname, QS ("player")) && !qc::fisible (self, g_))
+		return 0.f;
 	float t0 = !qbi::cvar_hget (G->cvarh_vr_bot_navmesh);
 	float t3 = QCPP_ENOT (g_);
 	t0 = t0 || t3;
@@ -274,7 +263,7 @@ float BotNav_Look ()
 	{
 		return 0.0f;
 	}
-	if (qc::BotNav_Take (game::self (), Ent (best), 2.0f, 0.0f) != 0.0f)
+	if (qc::botTakeNearbyGun (Ent (best)) || qc::BotNav_Take (game::self (), Ent (best), 2.0f, 0.0f) != 0.0f)
 	{
 		return 1.0f;
 	}
@@ -315,7 +304,8 @@ float BotNav_Step (Ent self)
 		}
 	}
 	float t0 = (QCPP_ENOT (goal) && self->vr_botnav.bits () && (self->vr_botnav.ofs () == g_)) &&
-	           self->vr_botnav_why != 1.0f;
+	           self->vr_botnav_why != 1.0f &&
+	           (!G->deathmatch || QCPP_SNE (E (g_)->classname, QS ("player")) || qc::fisible (self, Ent (g_)));
 	if (QI (t0))
 	{
 		goal = g_;
@@ -338,7 +328,7 @@ float BotNav_Step (Ent self)
 		                                                        : QS ("its goal reached or dropped").id ()));
 		return 0.0f;
 	}
-	if (goal != self->vr_botnav.ofs ())
+	if (goal != self->vr_botnav.ofs () || why != self->vr_botnav_why)
 	{
 		int ternary_77503 = QCPP_SEQ (E (goal)->classname, QS ("player")) ? E (goal)->netname.id ()
 		                                                                  : E (goal)->classname.id ();

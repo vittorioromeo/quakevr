@@ -1,6 +1,8 @@
 // ad_ai_states.cpp -- the game code of QuakeC's ad/ad_ai_states.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "decls/base.h"
+#include "decls/vr_stealth.h"
 #include "game_entry.h"
 #include "game_consts.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
@@ -171,7 +173,10 @@ void ad_ai_run (float ad_dist)
 		}
 	}
 	game::self ().set (&qfields::ad_show_hostile, G->time + 1.0f);
-	G->ad_enemy_vis = qc::ad_visible (game::self (), game::Ent (QI (qc::ad_SUB_entEnemyTarget (game::self ()).bits ())));
+	const game::Ent target = qc::ad_SUB_entEnemyTarget (game::self ());
+	G->ad_enemy_vis = target && QCPP_SEQ (E (target)->classname, QS ("player")) && qc::VR_Stealth_Applies (game::self ())
+	                      ? qc::visible (game::self (), target)
+	                      : qc::ad_visible (game::self (), target);
 	if (G->ad_enemy_vis != 0.0f)
 	{
 		game::self ().set (&qfields::ad_search_time, G->time + 5.0f);

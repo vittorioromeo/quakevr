@@ -1,0 +1,112 @@
+"""Replay AI fixtures in an isolated Quake test install with id1 and quakevr.
+
+python ai_regression.py path/to/ironwail path/to/private/basedir
+Requires the development build, registered Quake data and vrtesthall.
+The basedir must be idle. Its id1/autoexec.cfg is restored on exit.
+"""
+
+import argparse
+import os
+from pathlib import Path
+import re
+import subprocess
+
+
+def fixture(exe, base, name, scene, mode, marker, passes):
+    log = base / f"ai-{name}.log"
+    log.write_bytes(b"")
+    setup = ("vr_backend mock;sv_autosave 0;vr_mock_fast 2;vr_mock_eye_size 256;"
+             "vr_fixed_frames 1;vr_fixed_frames_rate 90;sv_random_seed 7;")
+    commands = []
+    for step in (setup + scene + ";disconnect;wait5;quit").split(";"):
+        wait = re.fullmatch(r"wait(\d+)", step)
+        commands.extend(["wait"] * int(wait[1]) if wait else [step])
+    # vr_waitprint includes a CR in the search text if these lines are CRLF.
+    (base / "id1/autoexec.cfg").write_bytes(("\n".join(commands) + "\n").encode("ascii"))
+    args = [exe, "-basedir", base, "-game", "quakevr", "-condebug", "-condebugfile", log,
+            "-foreignconfigs", "-window", "-width", "960", "-height", "540",
+            "-noconfigwrite", "-noaddons", "-nosound", mode, "-noudp"]
+    env = dict(os.environ, QVR_TEST_HIDDEN="1", QVR_NO_ERROR_DIALOG="1",
+               QVR_TEST_BACKGROUND="1", SDL_ASSERT="abort")
+    proc = subprocess.run(args, cwd=base, env=env, timeout=160)
+    result = log.read_text(errors="replace")
+    verdicts = re.findall(r"^(?:agtest|dmtest|stealthtest): .*", result, re.M)
+    if (proc.returncode or marker not in result or any("FAIL" in v for v in verdicts)
+            or sum("PASS" in v for v in verdicts) < passes):
+        raise RuntimeError(f"{name} failed, see {log}\n" + "\n".join(verdicts))
+    print(name, "PASS", flush=True)
+    return result
+
+
+def check_bots(exe, base, mode):
+    # A previous chase leaves dynamic waypoints in the map. The launcher
+    # must still be reached by its waypoint chain, including on a fresh map.
+    for cases in ((19, 20), (20,)):
+        scene = "deathmatch 1;coop 0;maxplayers 4;map e1m1;wait100;god;developer 1;"
+        scene += "wait20;".join(f"vr_dm_test {case};wait50;vr_waituntil vr_dm_test == 0 3000;"
+                                for case in cases)
+        name = "bots" + "-".join(map(str, cases)) + mode
+        result = fixture(exe, base, name, scene + "wait5", mode,
+                         "the bot takes the rocket launcher by its waypoints", 10 if 19 in cases else 4)
+        if "timed out" in result or "target1 a waypoint 1, navmesh used 0" not in result:
+            raise RuntimeError(f"Waypoint pickup failed in {name}")
+
+
+def check(exe, base):
+    for seats in range(2, 5):
+        extras = "".join(f"seat {i} god;seat {i} setpos {x} 2928 -40 0 0 0;"
+                         for i, x in enumerate((-272, -360), 3) if i <= seats)
+        scene = (f"coop 1;deathmatch 0;maxplayers 4;map e1m1;wait100;seat_fill {seats};"
+                 "wait260;seat 1 god;seat 2 god;seat 1 setpos 480 -250 88 0 90 0;"
+                 f"seat 2 setpos 420 -352 88 0 90 0;{extras}wait60;"
+                 "seat 2 vr_flashlight_clip_head right;wait5;seat 2 vr_flashlight_toggle;"
+                 "wait30;vr_stealth_test 102;wait18;seat 2 vr_flashlight_toggle;"
+                 "vr_waitprint 1650 coop_meter_host_lit;seat 2 vr_flashlight_toggle;"
+                 "vr_waitprint 800 stealthtest: done;wait10")
+        result = fixture(exe, base, f"split{seats}", scene, "-flatscreenmode",
+                         "stealthtest: done, 0 failed", 6)
+        times = re.findall(r"coop_meter_\w+ PASS .*?after ([\d.]+) s", result)
+        if len(times) != 2 or max(map(float, times)) > 2:
+            raise RuntimeError(f"{seats} seats, detection times {times}")
+        print("Guest and host detection in seconds", times, flush=True)
+
+    reference = None
+    for mode in ("-vrmode", "-flatscreenmode"):
+        for variant in ("off", "populate", "warm", "info"):
+            wait = "wait30;vr_nav_info;wait30" if variant == "info" else "wait60"
+            scene = (f"vr_nav_cache {int(variant in ('populate', 'warm'))};map e1m1;{wait};"
+                     "god;vr_weapon_grip_mode 1;impulse 9;wait5;vr_stealth_test 125;"
+                     "wait30;vr_nav_info;vr_nav_hash;wait1600;vr_nav_sharestats;wait5")
+            result = fixture(exe, base, variant + mode, scene, mode,
+                             "stealthtest: trailnav done, 0 failed", 3)
+            if variant == "warm" and "read in " not in result:
+                raise RuntimeError("Warm navigation fixture did not load a cached mesh")
+            mesh = re.search(r"^vr_nav_hash: .*mesh (\w+); .*paths (\w+)", result, re.M)
+            blocked = re.findall(r"^nav: class 0: radius .*? (\d+) blocked", result, re.M)
+            if not mesh or not blocked:
+                raise RuntimeError(f"No mesh or mover report in {variant}{mode}")
+            state = (*mesh.groups(), blocked[-1])
+            if reference is None:
+                reference = state
+            elif state != reference:
+                raise RuntimeError(f"{variant}{mode} changed the mesh, path or blocked count: {reference} vs {state}")
+        fixture(exe, base, "friendly" + mode, "sv_random_seed 1;map vrtesthall;wait30;"
+                "developer 1;vr_agrunt_test 63;vr_waitprint 4800 agtest: test 63 over;wait5",
+                mode, "agtest: test 63 over: 3 passed, 0 failed", 3)
+        check_bots(exe, base, mode)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("exe", type=Path)
+    parser.add_argument("base", type=Path)
+    options = parser.parse_args()
+    cfg = options.base / "id1/autoexec.cfg"
+    original = cfg.read_bytes() if cfg.exists() else None
+    try:
+        check(options.exe.resolve(strict=True), options.base.resolve(strict=True))
+    finally:
+        if original is None:
+            cfg.unlink(missing_ok=True)
+        else:
+            cfg.write_bytes(original)

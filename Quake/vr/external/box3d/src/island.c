@@ -35,8 +35,9 @@ b3Island* b3CreateIsland( b3World* world, int setIndex )
 	island->setIndex = setIndex;
 	island->localIndex = set->islandSims.count;
 	island->islandId = islandId;
-	b3Array_Create( island->bodies );
-	b3Array_Create( island->contacts );
+	// New slots are zeroed. Recycled slots may retain a small, empty body list.
+	B3_ASSERT( island->bodies.count == 0 );
+	B3_ASSERT( island->contacts.count == 0 );
 	b3Array_Create( island->joints );
 	island->constraintRemoveCount = 0;
 
@@ -67,8 +68,24 @@ void b3DestroyIsland( b3World* world, int islandId )
 	}
 
 	// Free island and id (preserve island generation)
-	b3Array_Destroy( island->bodies );
-	b3Array_Destroy( island->contacts );
+	// Relinking a body creates a singleton island and fills its contacts again.
+	// Keep small buffers with the slot (8 body indices and 16 contact links at most). b3DestroyWorld frees all slots.
+	if ( island->bodies.capacity <= 8 )
+	{
+		island->bodies.count = 0;
+	}
+	else
+	{
+		b3Array_Destroy( island->bodies );
+	}
+	if ( island->contacts.capacity <= 16 )
+	{
+		island->contacts.count = 0;
+	}
+	else
+	{
+		b3Array_Destroy( island->contacts );
+	}
 	b3Array_Destroy( island->joints );
 	island->constraintRemoveCount = 0;
 	island->localIndex = B3_NULL_INDEX;

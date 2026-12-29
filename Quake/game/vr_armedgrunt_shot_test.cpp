@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "vr_beam.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
 #include "decls/combat.h"
@@ -444,6 +445,16 @@ void VR_AGS_TestFrame (float)
 			// (only its shots: not a knockdown's drop)
 			bi::cvar_set (QS ("vr_agrunt_fall_drop"), QS ("0"));
 			qc::VR_Test_Nest (QS ("agshot"), qk::VR_TEST_LOUD);
+			bool spread = qc::beamSide (glm::vec3 (0.f)) == glm::vec3 (0.f);
+			const glm::vec3 rays[] = {glm::vec3 (10, 0, 0), glm::vec3 (0, 800, 0), glm::vec3 (3, -4, 8), glm::vec3 (0, 0, -32)};
+			for (const glm::vec3 ray : rays)
+			{
+				const glm::vec3 side = qc::beamSide (ray);
+				spread = spread && qbi::fabs (glm::length (side) - 16.f) < 0.001f &&
+				         qbi::fabs (glm::dot (side, ray)) < 0.001f &&
+				         glm::length (side - qc::beamSide (ray * 17.f)) < 0.001f;
+			}
+			qc::VR_AGST_Check (QS ("lightning spread stays perpendicular and 16 units wide per side"), spread);
 		}
 		if (!QI (qc::VR_AGST_Setup (G->vr_agst_case)))
 		{

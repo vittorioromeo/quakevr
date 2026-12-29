@@ -1,6 +1,7 @@
 // rogue_mult_wpn.cpp -- the game code of QuakeC's rogue_mult_wpn.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr_beam.h"
 #include "world.h" // (MOVE_)
 #include "game_consts.h"
 #include "decls/rogue.h"
@@ -381,12 +382,7 @@ void W_FireMultiRocket (Ent self, float xHand)
 void PlasmaDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 {
 	QCPP_FN (PlasmaDamage);
-	glm::vec3 f = p2 - p1;
-	qbi::normalize (f);
-	f.x = 0.0f - f.y;
-	f.y = f.x;
-	f.z = 0.0f;
-	f = f * 16.0f;
+	const glm::vec3 f = qc::beamSide (p2 - p1);
 	int e2 = G->world.ofs ();
 	int e1 = G->world.ofs ();
 	// VR: monsters' models (precise hits)

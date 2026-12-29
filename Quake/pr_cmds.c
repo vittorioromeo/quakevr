@@ -1350,6 +1350,43 @@ float PFC_walkmove (float yaw, float dist) /* QVR (qcidiom9): the value core */
 	pr_global_struct->self = oldself;
 	return r;
 }
+// A nav substep may overhang a slope, but only an explicit drop may leave support.
+// SV_movestep(false) changes the movement fields without linking or firing touches.
+int PFC_navstep (float yaw, float dist, float dropPush)
+{
+	edict_t *ent = PROG_TO_EDICT(pr_global_struct->self);
+	const int flags = (int)ent->v.flags;
+	if (!(flags & FL_ONGROUND))
+		return 0;
+	const int ground = ent->v.groundentity;
+	vec3_t before, landed;
+	VectorCopy (ent->v.origin, before);
+	yaw *= M_PI / 180;
+	vec3_t move = {cos(yaw) * dist, sin(yaw) * dist, 0};
+	ent->v.flags = flags | FL_PARTIALGROUND;
+	if (!SV_movestep(ent, move, false) || (dropPush < 0 && !((int)ent->v.flags & FL_ONGROUND)))
+	{
+		VectorCopy (before, ent->v.origin);
+		ent->v.flags = flags;
+		ent->v.groundentity = ground;
+		return 0;
+	}
+	ent->v.flags = (int)ent->v.flags & ~FL_PARTIALGROUND;
+	if (!((int)ent->v.flags & FL_ONGROUND))
+	{
+		ent->v.groundentity = 0;
+		VectorScale (move, dropPush / dist, ent->v.velocity);
+	}
+	VectorCopy (ent->v.origin, landed);
+	dfunction_t *oldf = qcvm->xfunction;
+	const int oldself = pr_global_struct->self;
+	SV_LinkEdict (ent, true);
+	qcvm->xfunction = oldf;
+	pr_global_struct->self = oldself;
+	return ent->free || ent->v.health <= 0 || !((int)ent->v.flags & FL_ONGROUND) ||
+	       !VectorCompare (landed, ent->v.origin) ? 2 : 1;
+}
+
 static void PF_walkmove (void)
 {
 	G_FLOAT(OFS_RETURN) = PFC_walkmove (G_FLOAT(OFS_PARM0), G_FLOAT(OFS_PARM1));

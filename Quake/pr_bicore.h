@@ -36,6 +36,8 @@ extern "C"
     int   PFC_nextent(int start);
     /* qcidiom9: the movement builtins (self is the mover, as the builtin read it) */
     float PFC_walkmove(float yaw, float dist);
+    /* 0 blocked, 1 continue, 2 stopped by touch or drop. */
+    int   PFC_navstep(float yaw, float dist, float dropPush);
     float PFC_droptofloor(void);
     float PFC_checkbottom(int ent);
     void  PFC_changeyaw(void);

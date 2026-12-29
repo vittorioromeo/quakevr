@@ -924,7 +924,6 @@ float ShamCheckAttack (Ent self)
 float OgreCheckAttack (Ent self)
 {
 	QCPP_FN (OgreCheckAttack);
-	[[maybe_unused]] float chance;
 	float ternary;
 	// QVR: not at a foe on another level it can walk to
 	if ((G->enemy_range == qk::RANGE_MELEE) && !qc::VR_NAV_MeleeOff (self))
@@ -967,25 +966,9 @@ float OgreCheckAttack (Ent self)
 		// don't have a clear shot
 		return 0.0f;
 	}
-	if (G->time < self->attack_finished)
-	{
-		return 0.0f;
-	}
 	if (G->enemy_range == qk::RANGE_FAR)
 	{
 		return 0.0f;
-	}
-	if (G->enemy_range == qk::RANGE_NEAR)
-	{
-		chance = 0.100000001f;
-	}
-	else if (G->enemy_range == qk::RANGE_MID)
-	{
-		chance = 0.0500000007f;
-	}
-	else
-	{
-		chance = 0.0f;
 	}
 	self.set (&qfields::attack_state, qk::AS_MISSILE);
 	qc::SUB_AttackFinished (self, 1.0f + (2.0f * qbi::random ()));

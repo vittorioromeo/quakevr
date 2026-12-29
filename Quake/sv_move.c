@@ -48,14 +48,15 @@ is not a staircase.
 
 =============
 */
-int c_yes, c_no;
+// QVR BEGIN: drop unused traversal counters and keep just the midpoint test
+
 
 qboolean SV_CheckBottom (edict_t *ent)
 {
 	vec3_t	mins, maxs, start, stop;
 	trace_t	trace;
 	int		x, y;
-	float	mid, bottom;
+	float	mid;
 
 	VectorAdd (ent->v.origin, ent->v.mins, mins);
 	VectorAdd (ent->v.origin, ent->v.maxs, maxs);
@@ -74,11 +75,10 @@ qboolean SV_CheckBottom (edict_t *ent)
 				goto realcheck;
 		}
 
-	c_yes++;
 	return true;		// we got out easy
 
 realcheck:
-	c_no++;
+
 //
 // check it for real...
 //
@@ -92,7 +92,7 @@ realcheck:
 
 	if (trace.fraction == 1.0)
 		return false;
-	mid = bottom = trace.endpos[2];
+	mid = trace.endpos[2];
 
 // the corners must be within 16 of the midpoint
 	for	(x=0 ; x<=1 ; x++)
@@ -103,15 +103,13 @@ realcheck:
 
 			trace = SV_Move (start, vec3_origin, vec3_origin, stop, true, ent);
 
-			if (trace.fraction != 1.0 && trace.endpos[2] > bottom)
-				bottom = trace.endpos[2];
 			if (trace.fraction == 1.0 || mid - trace.endpos[2] > STEPSIZE)
 				return false;
 		}
 
-	c_yes++;
 	return true;
 }
+// QVR END
 
 
 /*
@@ -229,6 +227,8 @@ qboolean SV_movestep (edict_t *ent, vec3_t move, qboolean relink)
 		if ( (int)ent->v.flags & FL_PARTIALGROUND )
 		{	// entity had floor mostly pulled out from underneath it
 			// and is trying to correct
+			if (trace.ent && !trace.ent->free) // QVR: track the partial step support
+				ent->v.groundentity = EDICT_TO_PROG(trace.ent);
 			if (relink)
 				SV_LinkEdict (ent, true);
 			return true;
@@ -278,13 +278,19 @@ qboolean SV_StepDirection (edict_t *ent, float yaw, float dist)
 	move[2] = 0;
 
 	VectorCopy (ent->v.origin, oldorigin);
+	// QVR BEGIN: restore ground state too when rejecting a turn
+	const int oldground = ent->v.groundentity;
+	const float oldflags = ent->v.flags;
 	if (SV_movestep (ent, move, false))
 	{
-		delta = ent->v.angles[YAW] - ent->v.ideal_yaw;
+		delta = anglemod (ent->v.angles[YAW] - ent->v.ideal_yaw);
 		if (delta > 45 && delta < 315)
 		{		// not turned far enough, so don't take the step
 			VectorCopy (oldorigin, ent->v.origin);
+			ent->v.groundentity = oldground;
+			ent->v.flags = oldflags;
 		}
+	// QVR END
 		SV_LinkEdict (ent, true);
 		return true;
 	}
@@ -343,7 +349,7 @@ void SV_NewChaseDir (edict_t *actor, edict_t *enemy, float dist)
 		if (d[1] == 0)
 			tdir = d[2] == 90 ? 45 : 315;
 		else
-			tdir = d[2] == 90 ? 135 : 215;
+			tdir = d[2] == 90 ? 135 : 225; // QVR: southwest is 225 degrees
 
 		if (tdir != turnaround && SV_StepDirection(actor, tdir, dist))
 			return;
