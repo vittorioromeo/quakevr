@@ -282,7 +282,7 @@ void cu_monster_dog_spawn ()
 	game::self ().set (&qfields::cu_th_melee, game::Fn (fnum::cu_dog_atta1));
 	game::self ().set (&qfields::cu_th_missile, game::Fn (fnum::cu_dog_leap1));
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_DogCheckAttack));
-	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->deathtype, game::Str {}))
 	{
 		game::self ().set (&qfields::deathtype, QS ("was mauled by a Rottweiler"));
 	}

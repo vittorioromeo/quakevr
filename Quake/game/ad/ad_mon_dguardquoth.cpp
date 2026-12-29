@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_dguardquoth.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -238,18 +239,18 @@ void ad_monster_death_guard ()
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
 	// fireball.mdl (quoth)
-	bi::precache_model (Str (G->ad_MODEL_PROJ_DGUARDQ));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_DGUARDQ));
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
 	bi::precache_model (self->ad_gib3mdl);
 	self.set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_METALA);
 	if (qbi::random () < 0.5f)
 	{
-		self.set (&qfields::ad_gib2mdl, G->ad_string_null);
+		self.set (&qfields::ad_gib2mdl, game::Str {});
 	}
 	if (qbi::random () < 0.5f)
 	{
-		self.set (&qfields::ad_gib3mdl, G->ad_string_null);
+		self.set (&qfields::ad_gib3mdl, game::Str {});
 	}
 	self.set (&qfields::ad_idle_sound, QS ("dguard/idle.wav"));
 	bi::precache_sound (self->ad_idle_sound);

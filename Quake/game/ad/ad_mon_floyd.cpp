@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_floyd.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -436,10 +437,10 @@ void ad_monster_floyd ()
 	bi::precache_model (self->ad_gib3mdl);
 	self.set (&qfields::ad_idle_sound, QS ("floyd/idle.wav"));
 	bi::precache_sound (self->ad_idle_sound);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_LASERBLUE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_LASERBLUE));
 	bi::precache_sound (QS ("floyd/fire.wav"));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_HIT));
 	self.set (&qfields::ad_death_sound, QS ("floyd/death.wav"));
 	self.set (&qfields::ad_death_sound2, QS ("seeker/explode_major.wav"));
 	bi::precache_sound (self->ad_death_sound);

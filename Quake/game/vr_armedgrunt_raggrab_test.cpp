@@ -109,7 +109,7 @@ float VR_AGRB_Next ()
 	QCPP_FN (VR_AGRB_Next);
 	float a, t1;
 	bool t0;
-	a = qbi::cvar_hget (G->cvarh_scratch1);
+	a = ::scratch1.value;
 	do
 	{
 		frame.loop ();
@@ -174,12 +174,12 @@ void VR_AGRB_Frame ()
 		if ((c == 0.0f) && ((G->vr_agrb_n + G->vr_agrb_nost) == 0.0f))
 		{
 			G->vr_agrb_home = E (p)->origin;
-			G->vr_agrb_keep_scale = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_downed_scale);
-			G->vr_agrb_keep_impact = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact);
-			G->vr_agrb_keep_drop = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_drop);
-			G->vr_agrb_keep_dbg = qbi::cvar_hget (G->cvarh_vr_agrunt_debug);
-			G->vr_agrb_keep_dv = qbi::cvar_hget (G->cvarh_vr_debug_disarm);
-			G->vr_agrb_keep_dmg = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_damage);
+			G->vr_agrb_keep_scale = qvr::vr_agrunt_tug_downed_scale.value;
+			G->vr_agrb_keep_impact = qvr::vr_agrunt_fall_keep_impact.value;
+			G->vr_agrb_keep_drop = qvr::vr_agrunt_fall_drop.value;
+			G->vr_agrb_keep_dbg = qvr::vr_agrunt_debug.value;
+			G->vr_agrb_keep_dv = qvr::vr_debug_disarm.value;
+			G->vr_agrb_keep_dmg = qvr::vr_agrunt_disarm_damage.value;
 			// (a tunable: the mock hand's jump onto it is no blow that disarms)
 			bi::localcmd (QS ("tune vr_agrunt_disarm_damage 9999\n"));
 			// (as shipped: a downed one's weapon needs a tug)
@@ -192,7 +192,7 @@ void VR_AGRB_Frame ()
 				// (the engine's reading of the fist's gap: vr_agrunt_grab_gap)
 				bi::cvar_set (QS ("vr_agrunt_debug"), QS ("0.5"));
 			}
-			float a = qbi::cvar_hget (G->cvarh_scratch1);
+			float a = ::scratch1.value;
 			if (a > 0.0f)
 			{
 				G->vr_agrb_case = -1.0f;
@@ -395,7 +395,7 @@ void VR_AGRB_Frame ()
 			}
 			if (t0 && t1)
 			{
-				float gp = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_gap);
+				float gp = qvr::vr_agrunt_grab_gap.value;
 				if ((gp >= 5.5f) && (gp <= 7.5f))
 				{
 					near_ = 1.0f;
@@ -433,13 +433,13 @@ void VR_AGRB_Frame ()
 			                     name,
 			                     bone,
 			                     t0,
-			                     qbi::cvar_hget (G->cvarh_vr_agrunt_grab_gap))
+			                     qvr::vr_agrunt_grab_gap.value)
 			            .bits ())));
 			G->vr_agrb_nost = G->vr_agrb_nost + 1.0f;
 			qc::VR_AGRB_End (Ent (p), Ent (g_));
 			return;
 		}
-		G->vr_agrb_gap = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_gap);
+		G->vr_agrb_gap = qvr::vr_agrunt_grab_gap.value;
 		G->vr_agrb_rag = bi::isragdoll (Ent (g_));
 		bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("1"));
 		// (the grip pressed as the engine presses it: every touch that frame racing for it)

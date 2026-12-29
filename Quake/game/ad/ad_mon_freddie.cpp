@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "projectile_speeds.h"
 #include "decls/ad_mon_freddie.h"
 #include "decls/ad.h"
@@ -64,7 +65,7 @@ void ad_fred_fireweapon (Ent self, glm::vec3 ad_weapofs)
 	}
 	if (laser)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
 		qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_LASER, self->ad_attack_speed);
 		return;
 	}
@@ -480,13 +481,13 @@ void ad_monster_freddie ()
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (QS ("freddie/sawstart.wav"));
 	bi::precache_sound (QS ("freddie/mangle.wav"));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_NGRED));
 	bi::precache_sound (QS ("freddie/stfire.wav"));
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_FREDDIE_LASER) != 0.0f)
 	{
-		bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
-		bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
-		bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_LASER));
+		bi::precache_sound (QS (qk::ad_SOUND_LASER_FIRE));
+		bi::precache_sound (QS (qk::ad_SOUND_LASER_HIT));
 	}
 	self.set (&qfields::ad_death_sound, QS ("freddie/death.wav"));
 	self.set (&qfields::ad_death_sound2, QS ("freddie/explode_major.wav"));

@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_xmas.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -258,7 +259,7 @@ void ad_monster_xmas_santa ()
 	bi::precache_model (self->ad_headmdl);
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SNOWBALL));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SNOWBALL));
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SANTA_GOOD) != 0.0f)
 	{
 		self.set (&qfields::ad_idle_sound, QS ("xmas/santa/good_hohoho.wav"));
@@ -351,7 +352,7 @@ void ad_monster_xmas_santa ()
 			qc::ad_spawn_marker (self->origin, qk::ad_SPNMARK_YELLOW);
 			return;
 		}
-		self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+		self.set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 		if (QCPP_SEQ (self->message, QS ("")))
 		{
 			self.set (&qfields::message, QS ("You have rescued Santa!\nfrom the claws of hell!\n"));

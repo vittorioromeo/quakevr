@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_client.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
@@ -19,8 +20,6 @@ constexpr int ad_FL_MONSTER = 622;
 constexpr int ad_TRUE = 617;
 constexpr int ad_SKILL_NIGHTMARE = 633;
 constexpr int ad_MON_CRUCIFIED = 618;
-constexpr int ad_MON_SPAWN_DELAY = 623;
-constexpr int ad_MAX_MONARRAY = 714;
 constexpr int return_ = 1;
 } // namespace g
 using game::Ent;
@@ -1461,7 +1460,7 @@ void ad_display_monsqty ()
 						}
 					}
 					I (l_locked_8609) = QCPP_LOAD (I (l_ad_entlist), fld::spawnflags);
-					F (l_locked_8609) = (float)((int)F (l_locked_8609) & (int)F (g::ad_MON_SPAWN_DELAY));
+					F (l_locked_8609) = (float)((int)F (l_locked_8609) & (int)qk::ad_MON_SPAWN_DELAY);
 					F (l_locked_8609) = F (l_locked_8609) != 0.0f;
 					if (I (l_locked_8609))
 					{
@@ -1571,7 +1570,7 @@ void ad_display_monsqty ()
 						F (l_locked_8609) = F (l_ad_monfound) == F (g::ad_FALSE);
 						if (I (l_locked_8609))
 						{
-							F (l_locked_8609) = F (g::ad_as_monlist) < F (g::ad_MAX_MONARRAY);
+							F (l_locked_8609) = F (g::ad_as_monlist) < qk::ad_MAX_MONARRAY;
 							if (I (l_locked_8609))
 							{
 								I (g::parm0) = I (g::ad_as_monlist);
@@ -1850,7 +1849,7 @@ void ad_display_secrets (Ent self)
 void ad_FinishSecretCamera (Ent self)
 {
 	QCPP_FN (ad_FinishSecretCamera);
-	bi::setmodel (self, Str (G->ad_MODEL_PLAYER));
+	bi::setmodel (self, QS (qk::ad_MODEL_PLAYER));
 	G->ad_modelindex_player = self->modelindex;
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
@@ -1873,7 +1872,7 @@ void ad_FinishSecretCamera (Ent self)
 	G->ad_secloc_cam.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 	G->ad_secloc_cam.set (&qfields::v_angle, glm::vec3 (0.0f, 0.0f, 0.0f));
 	G->ad_secloc_cam.set (&qfields::angles, glm::vec3 (0.0f, 0.0f, 0.0f));
-	G->ad_secloc_cam.set (&qfields::weaponmodel, G->ad_string_null);
+	G->ad_secloc_cam.set (&qfields::weaponmodel, game::Str {});
 	G->ad_secloc_cam.set (&qfields::weaponframe, 0.0f);
 	G->ad_secloc_running = 0.0f;
 	self.set (&qfields::impulse, 0.0f);
@@ -2001,10 +2000,10 @@ void ad_display_secretlocs (Ent self)
 	// no more damage
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	// Hide player model
-	bi::setmodel (self, Str (G->ad_MODEL_EMPTY));
+	bi::setmodel (self, QS (qk::ad_MODEL_EMPTY));
 	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// No vmodel updates
-	self.set (&qfields::weaponmodel, G->ad_string_null);
+	self.set (&qfields::weaponmodel, game::Str {});
 	// reset all frames
 	self.set (&qfields::weaponframe, 0.0f);
 	self.set (&qfields::frame, 0.0f);

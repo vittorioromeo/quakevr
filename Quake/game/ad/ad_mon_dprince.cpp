@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_dprince.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -521,17 +522,17 @@ void ad_monster_dprince ()
 		self.set (&qfields::ad_gib1skin, 1.0f);
 		self.set (&qfields::ad_part_trstyle, qk::ad_PARTICLE_TRAIL_RED);
 		// Steering rocket
-		self.set (&qfields::ad_attack_proj1, game::Str (G->ad_MODEL_PROJ_DPRINCE1R));
+		self.set (&qfields::ad_attack_proj1, QS ("progs/proj_dprince1r.mdl"));
 		// Red hazard plasma
-		self.set (&qfields::ad_attack_proj2, game::Str (G->ad_MODEL_PROJ_DPRINCE2R));
+		self.set (&qfields::ad_attack_proj2, QS ("progs/proj_dprince2r.mdl"));
 	}
 	else
 	{
 		self.set (&qfields::ad_part_trstyle, qk::ad_PARTICLE_TRAIL_BLUE);
 		// Steering rocket
-		self.set (&qfields::ad_attack_proj1, game::Str (G->ad_MODEL_PROJ_DPRINCE1B));
+		self.set (&qfields::ad_attack_proj1, QS ("progs/proj_dprince1b.mdl"));
 		// Blue hazard plasma
-		self.set (&qfields::ad_attack_proj2, game::Str (G->ad_MODEL_PROJ_DPRINCE2B));
+		self.set (&qfields::ad_attack_proj2, QS ("progs/proj_dprince2b.mdl"));
 	}
 	bi::precache_model (self->ad_attack_proj1);
 	bi::precache_model (self->ad_attack_proj2);
@@ -842,7 +843,7 @@ static constexpr game::Frame frames_ad_mon_dprince[] = {
 	{fnum::ad_dprince_die3, 214, fnum::ad_dprince_die4, ad_dprince_die3_act}, // $death3
 	{fnum::ad_dprince_die4, 215, fnum::ad_dprince_die5}, // $death4
 	{fnum::ad_dprince_die5, 216, fnum::ad_dprince_die6}, // $death5
-	{fnum::ad_dprince_die6, 217, fnum::ad_dprince_die7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, game::Str (G->ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $death6
+	{fnum::ad_dprince_die6, 217, fnum::ad_dprince_die7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $death6
 	{fnum::ad_dprince_die7, 218, fnum::ad_dprince_die8}, // $death7
 	{fnum::ad_dprince_die8, 219, fnum::ad_dprince_die9, [] (Ent self) { qc::ad_ai_forward (self, 10.0f); }}, // $death8
 	{fnum::ad_dprince_die9, 220, fnum::ad_dprince_die10, [] (Ent self) { qc::ad_ai_forward (self, 11.0f); }}, // $death9
@@ -859,7 +860,7 @@ static constexpr game::Frame frames_ad_mon_dprince[] = {
 	{fnum::ad_dprince_dieb6, 229, fnum::ad_dprince_dieb7}, // $deathb6
 	{fnum::ad_dprince_dieb7, 230, fnum::ad_dprince_dieb8}, // $deathb7
 	{fnum::ad_dprince_dieb8, 231, fnum::ad_dprince_dieb9}, // $deathb8
-	{fnum::ad_dprince_dieb9, 232, fnum::ad_dprince_dieb10, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, game::Str (G->ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $deathb9
+	{fnum::ad_dprince_dieb9, 232, fnum::ad_dprince_dieb10, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $deathb9
 	{fnum::ad_dprince_dieb10, 233, fnum::ad_dprince_dieb11}, // $deathb10
 	{fnum::ad_dprince_dieb11, 234, fnum::ad_dprince_dieb12}, // $deathb11
 	{fnum::ad_dprince_dieb12, 235, fnum::ad_dprince_dieb13}, // $deathb12

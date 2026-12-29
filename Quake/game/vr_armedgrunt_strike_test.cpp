@@ -420,7 +420,7 @@ void VR_AGST_Strike (Ent g_, float c)
 				       sp,
 				       1.0f);
 				dmg = qc::VR_AGST_Melee (g_, bodyAt, qbi::normalize (b - a));
-				kept = 20.0f * qbi::cvar_hget (G->cvarh_vr_agrunt_parry_damage);
+				kept = 20.0f * qvr::vr_agrunt_parry_damage.value;
 				extra = bi::sprintf (QS (", %g damage (unparried %g, parried %g)"), dmg, G->vr_agpt2_expect, kept).id ();
 				if (expectParry != 0.0f)
 				{
@@ -475,10 +475,10 @@ void VR_AGST_Frame ()
 	{
 		if (G->vr_agst_case == 0.0f)
 		{
-			G->vr_agst_keep_beat = qbi::cvar_hget (G->cvarh_vr_agrunt_strike_beat);
-			G->vr_agst_keep_parry = qbi::cvar_hget (G->cvarh_vr_agrunt_parry);
-			G->vr_agst_keep_scale = qbi::cvar_hget (G->cvarh_vr_timescale);
-			G->vr_agst_keep_armor = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
+			G->vr_agst_keep_beat = qvr::vr_agrunt_strike_beat.value;
+			G->vr_agst_keep_parry = qvr::vr_agrunt_parry.value;
+			G->vr_agst_keep_scale = qvr::vr_timescale.value;
+			G->vr_agst_keep_armor = qvr::vr_agarmor_rule.value;
 			bi::cvar_set (QS ("vr_agrunt_parry"), QS ("1"));
 			bi::cvar_set (QS ("vr_agarmor_rule"), QS ("0"));
 			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));

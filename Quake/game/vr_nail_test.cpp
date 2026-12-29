@@ -126,7 +126,7 @@ Str VR_NLT_CaseName (float xCase)
 void VR_NLT_NailTouch (Ent self)
 {
 	QCPP_FN (VR_NLT_NailTouch);
-	if (qbi::cvar_hget (G->cvarh_developer) > 1.0f)
+	if (::developer.value > 1.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("nailtest: debug sweep %g met %s at %v\n"),
 		                         self->vr_nlt_off,
@@ -275,7 +275,7 @@ void VR_NLT_BagTouch (Ent self)
 {
 	QCPP_FN (VR_NLT_BagTouch);
 	int ternary;
-	if (qbi::cvar_hget (G->cvarh_developer) > 1.0f)
+	if (::developer.value > 1.0f)
 	{
 		if (G->other == G->vr_nlt_bag)
 		{
@@ -619,7 +619,7 @@ void VR_NailTest_Frame ()
 {
 	QCPP_FN (VR_NailTest_Frame);
 	float t0;
-	float req = qbi::cvar_hget (G->cvarh_vr_nail_test);
+	float req = qvr::vr_nail_test.value;
 	if (req != 0.0f)
 	{
 		bi::cvar_set (QS ("vr_nail_test"), QS ("0"));
@@ -640,7 +640,7 @@ void VR_NailTest_Frame ()
 				qc::VR_NLT_Hang (QS ("progs/lspike.mdl"), eye + (G->v_right * 8.0f), G->v_right, 30.0f);
 			}
 			bi::dprint (bi::sprintf (QS ("nailtest: nails hung before your eyes (vr_nail_scale %g)\n"),
-			                         qbi::cvar_hget (G->cvarh_vr_nail_scale)));
+			                         qvr::vr_nail_scale.value));
 			return;
 		}
 		qc::VR_Test_Begin (QS ("nailtest"));
@@ -676,12 +676,12 @@ void VR_NailTest_Frame ()
 		G->vr_nlt_frames = -10.0f;
 		// (level, at the eye: the nail pistol's aim test's sight picture)
 		bi::localcmd (QS ("vr_mock_hand main 0.03 1.69 -0.20 70 0 0\n"));
-		t0 = qbi::cvar_hget (G->cvarh_vr_nail_speed);
-		int t1 = QI (qbi::cvar_hget (G->cvarh_vr_nailpistol_speed));
+		t0 = qvr::vr_nail_speed.value;
+		int t1 = QI (qvr::vr_nailpistol_speed.value);
 		bi::dprint (bi::sprintf (QS ("nailtest: vr_nail_speed %g, vr_nailpistol_speed %g, vr_nail_scale %g\n"),
 		                         t0,
 		                         t1,
-		                         qbi::cvar_hget (G->cvarh_vr_nail_scale)));
+		                         qvr::vr_nail_scale.value));
 		return;
 	}
 	if (!QI (G->vr_nlt_step))
@@ -723,8 +723,7 @@ void VR_NailTest_Frame ()
 			t0 = F (OFS_RETURN);
 			QCPP_BUILTIN (774952, 2, 58); // max
 			float flown = t0 / F (OFS_RETURN);
-			float want = G->vr_nlt_case == 2.0f ? qbi::cvar_hget (G->cvarh_vr_nailpistol_speed)
-			                                    : qbi::cvar_hget (G->cvarh_vr_nail_speed);
+			float want = G->vr_nlt_case == 2.0f ? qvr::vr_nailpistol_speed.value : qvr::vr_nail_speed.value;
 			// Reference flight speeds before the 35% increase.
 			float before = G->vr_nlt_case == 2.0f ? 3530.0f : 2375.0f;
 			float r = flown / before;
@@ -777,7 +776,7 @@ void VR_NailTest_Frame ()
 			G->vr_nlt_k = G->vr_nlt_k + 2.0f;
 			return;
 		}
-		float lim = 16.0f + qbi::cvar_hget (G->cvarh_vr_hit_tolerance_guns);
+		float lim = 16.0f + qvr::vr_hit_tolerance_guns.value;
 		t0 = (G->vr_nlt_hit0 != 0.0f) && (G->vr_nlt_hitlo >= (0.0f - lim));
 		t0 = (G->vr_nlt_hit0 && t0) && (G->vr_nlt_hithi <= lim);
 		bi::sprintf (QS ("precise hits (its model): the nails that met the grunt from %g to %g units off its middle (the middle %s; at most %g: its box 16 and the tolerance; Quake's 15-unit missile box would meet to 31)"),
@@ -805,9 +804,9 @@ void VR_NailTest_Frame ()
 		if (G->vr_nlt_frames == 4.0f)
 		{
 			bi::dprint (bi::sprintf (QS ("nailtest: the nails' drawn size (vr_nail_scale %g; 1 before):\n"),
-			                         qbi::cvar_hget (G->cvarh_vr_nail_scale)));
+			                         qvr::vr_nail_scale.value));
 			bi::localcmd (bi::sprintf (QS ("vr_debug_box3d 1; vr_physics_list spike; vr_debug_box3d %g\n"),
-			                           qbi::cvar_hget (G->cvarh_vr_debug_box3d)));
+			                           qvr::vr_debug_box3d.value));
 			return;
 		}
 		if (!(G->vr_nlt_frames == 7.0f))

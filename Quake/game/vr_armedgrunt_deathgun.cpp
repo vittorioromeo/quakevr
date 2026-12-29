@@ -31,7 +31,6 @@
 #include "game_ent.h"
 #include "console.h"
 #include "cvar.h"
-#include "../vr/cvars/vr_cvars_agrunt.hpp"
 
 #include <stdio.h>
 
@@ -119,7 +118,7 @@ float Refire (Ent g, Ent p)
 			return 0.5f;
 		case 5: // WID_SUPER_SHOTGUN (AD's widowmaker its own)
 			return qc::AD_Widowmaker (g, E (p)->weaponinst) != 0.0f
-			           ? qbi::max_ (0.02f, qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_refire))
+			           ? qbi::max_ (0.02f, qvr::vr_ad_widowmaker_refire.value)
 			           : 0.7f;
 		case 6: // WID_NAILGUN
 		case 7: // WID_SUPER_NAILGUN
@@ -136,11 +135,11 @@ float Refire (Ent g, Ent p)
 		case 16: // WID_ENFRIFLE
 			return 0.3f;
 		case 29: // WID_NAILPISTOL
-			return qbi::max_ (0.02f, qbi::cvar_hget (G->cvarh_vr_nailpistol_cooldown));
+			return qbi::max_ (0.02f, qvr::vr_nailpistol_cooldown.value);
 		case 30: // WID_FLAREGUN
-			return qbi::max_ (0.05f, qbi::cvar_hget (G->cvarh_vr_flaregun_cooldown));
+			return qbi::max_ (0.05f, qvr::vr_flaregun_cooldown.value);
 		case 31: // WID_REVOLVER
-			return qbi::max_ (0.05f, qbi::cvar_hget (G->cvarh_vr_revolver_cooldown));
+			return qbi::max_ (0.05f, qvr::vr_revolver_cooldown.value);
 		default:
 			break;
 	}
@@ -389,7 +388,7 @@ bool VR_AG_DeathGunBegin (Ent g)
 		}
 		const float first = FirstShotAt (g, p, G->time + kFirstShot + qbi::random () * kFirstSpread);
 		g.set (&qfields::vr_ag_dg_next, first);
-		const float charge = dwell == 2.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dw_lance_charge)) : 0.0f;
+		const float charge = dwell == 2.0f ? qbi::max_ (0.0f, qvr::vr_dw_lance_charge.value) : 0.0f;
 		const float gap = qbi::max_ (kShotGap, Refire (g, p)) + kShotGapSpread + charge; // (ShotGap's longest)
 		until = qbi::max_ (until, first + shots * gap + 0.1f); // (its shots before it lets go)
 	}

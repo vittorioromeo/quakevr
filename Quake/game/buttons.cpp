@@ -103,7 +103,7 @@ void button_wait ()
 	qc::SUB_UseTargets ();
 	// use alternate textures
 	QSETF (G->self, fld::frame, 176493, 1.0f);
-	if (qbi::cvar_hget (G->cvarh_vr_debug_wallbuttons) != 0.0f)
+	if (qvr::vr_debug_wallbuttons.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("button: %s in, frame %.0f, by %s\n"),
 		                         E (G->self)->model.bits (),
@@ -166,27 +166,27 @@ float button_campaign_unavailable (Ent self)
 	}
 	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 3; ")))
 	{
-		return float (qbi::cvar_hget (G->cvarh_vr_dopa_status) != 1.0f);
+		return float (qvr::vr_dopa_status.value != 1.0f);
 	}
 	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 4; ")))
 	{
-		return float (qbi::cvar_hget (G->cvarh_vr_mg1_status) != 1.0f);
+		return float (qvr::vr_mg1_status.value != 1.0f);
 	}
 	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 5; ")))
 	{
-		return float (qbi::cvar_hget (G->cvarh_vr_mg3_status) != 1.0f);
+		return float (qvr::vr_mg3_status.value != 1.0f);
 	}
 	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 6; ")))
 	{
-		return float (qbi::cvar_hget (G->cvarh_vr_ad_status) != 1.0f);
+		return float (qvr::vr_ad_status.value != 1.0f);
 	}
 	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 7; ")))
 	{
-		return float (qbi::cvar_hget (G->cvarh_vr_dwell_status) != 1.0f);
+		return float (qvr::vr_dwell_status.value != 1.0f);
 	}
 	if (QCPP_SEQ (prefix, QS ("vr_activestartpaknameidx 8; ")))
 	{
-		return float (qbi::cvar_hget (G->cvarh_vr_quoth_status) != 1.0f);
+		return float (qvr::vr_quoth_status.value != 1.0f);
 	}
 	return 0.0f;
 }
@@ -256,7 +256,7 @@ void button_fire (Ent self)
 		}
 		qc::MG1_ElectrodePressed (self);
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_debug_wallbuttons) != 0.0f)
+	if (qvr::vr_debug_wallbuttons.value != 0.0f)
 	{
 		float t0 = self->enemy.bits ();
 		int ternary = QI (QCPP_SNE (G->vr_button_how, I (616))) ? G->vr_button_how.id () : QS ("used or shot").id ();
@@ -518,9 +518,9 @@ void VR_Buttons_PropFrame (Ent xPlayer, float xHand)
 	{
 		return;
 	}
-	float t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_button_prop_reach)) * 0.00999999978f;
+	float t0 = qbi::max_ (0.0f, qvr::vr_button_prop_reach.value) * 0.00999999978f;
 	float reach = t0 * qc::VRMetersToUnits ();
-	if (qbi::cvar_hget (G->cvarh_vr_debug_wallbuttons) >= 2.0f)
+	if (qvr::vr_debug_wallbuttons.value >= 2.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("button: hand %g holds %s, box %v to %v, reach %.1f\n"),
 		                         xHand,
@@ -580,8 +580,8 @@ void VR_Buttons_WeaponFrame ()
 	{
 		return;
 	}
-	float props = qbi::cvar_hget (G->cvarh_vr_button_prop);
-	t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_button_weapon_reach)) * 0.00999999978f;
+	float props = qvr::vr_button_prop.value;
+	t0 = qbi::max_ (0.0f, qvr::vr_button_weapon_reach.value) * 0.00999999978f;
 	float reach = t0 * qc::VRMetersToUnits ();
 	int p = G->self.ofs ();
 	float h = 0.0f;
@@ -604,7 +604,7 @@ void VR_Buttons_WeaponFrame ()
 		{
 			glm::vec3 lineNear = G->vr_mline_near;
 			glm::vec3 lineFar = G->vr_mline_far;
-			if (qbi::cvar_hget (G->cvarh_vr_debug_wallbuttons) >= 2.0f)
+			if (qvr::vr_debug_wallbuttons.value >= 2.0f)
 			{
 				bi::dprint (
 				    bi::sprintf (QS ("button: hand %g weapon line %v to %v, reach %.1f\n"), h, lineNear, lineFar, reach));
@@ -661,7 +661,7 @@ void VR_Buttons_FeetFrame (Ent player)
 		return;
 	}
 	constexpr float legReach = 64.0f; // units: no boot is further out of the player's box
-	const bool told = qbi::cvar_hget (G->cvarh_vr_debug_wallbuttons) >= 2.0f;
+	const bool told = qvr::vr_debug_wallbuttons.value >= 2.0f;
 	Ent next (0);
 	for (Ent b = firstButton (); b.ofs () != G->world.ofs (); b = next)
 	{
@@ -752,7 +752,7 @@ float VR_Button_PressedBy (Ent self, Ent xThing)
 {
 	QCPP_FN (VR_Button_PressedBy);
 	float t2 = F (77506); // (read before written on a path: the VM's slot)
-	if ((!qbi::cvar_hget (G->cvarh_vr_monsters_press_buttons) || (float)((int)E (xThing)->flags & (int)qk::FL_CLIENT) ||
+	if ((!qvr::vr_monsters_press_buttons.value || (float)((int)E (xThing)->flags & (int)qk::FL_CLIENT) ||
 	     (self->state == qk::STATE_UP) || (self->state == qk::STATE_TOP)) ||
 	    self->state == qk::STATE_DISABLED)
 	{
@@ -774,7 +774,7 @@ float VR_Button_PressedBy (Ent self, Ent xThing)
 		if (!QI (t1))
 		{
 			t2 = qc::VR_Thrown_Mass (xThing);
-			t2 = t2 < qbi::cvar_hget (G->cvarh_vr_monsters_press_buttons_mass);
+			t2 = t2 < qvr::vr_monsters_press_buttons_mass.value;
 		}
 		t1 = t1 || t2;
 	}
@@ -811,13 +811,13 @@ void button_touch_any ()
 	{
 		return;
 	}
-	if (!qbi::cvar_hget (G->cvarh_vr_button_throw) || !qc::VR_Button_Thrown (G->other))
+	if (!qvr::vr_button_throw.value || !qc::VR_Button_Thrown (G->other))
 	{
 		return;
 	}
 	float speed = qbi::vlen (E (G->other)->velocity);
-	if ((speed < qbi::cvar_hget (G->cvarh_vr_button_throw_speed)) || (self->state == qk::STATE_UP) ||
-	    (self->state == qk::STATE_TOP) || (self->state == qk::STATE_DISABLED))
+	if ((speed < qvr::vr_button_throw_speed.value) || (self->state == qk::STATE_UP) || (self->state == qk::STATE_TOP) ||
+	    (self->state == qk::STATE_DISABLED))
 	{
 		return;
 	}
@@ -882,7 +882,7 @@ void func_button (Ent self)
 		qc::MG_ButtonInit (self);
 	}
 	if (((self->buttonEffect == 3.0f) && QCPP_SEQ (bi::substring (self->targetname, 0.0f, 11.0f).id (), QS ("vr_continue"))) &&
-	    !qbi::cvar_hget (G->cvarh_vr_continue_available))
+	    !qvr::vr_continue_available.value)
 	{
 		bi::remove (self);
 		return;
@@ -1995,7 +1995,7 @@ void func_enemy_dispenser_use ()
 	}
 	G->self = Ent (bi::spawn ().ofs ());
 	// (0; the tests' variants: 2 a statue knight, a multi-grenade ogre)
-	game::self ().set (&qfields::spawnflags, qbi::cvar_hget (G->cvarh_vr_test_spawn_flags));
+	game::self ().set (&qfields::spawnflags, qvr::vr_test_spawn_flags.value);
 	if ((float)((int)E (G->self)->spawnflags & (int)2.0f) && ((choice == 5.0f) || (choice == 6.0f)))
 	{
 		// (a statue wakes when used: woken below, as its map's trigger would)

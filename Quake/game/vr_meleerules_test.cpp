@@ -90,7 +90,7 @@ void VR_MRT_Frame ()
 	{
 		if (c == 0.0f)
 		{
-			G->vr_mrt_keep_show = qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc_show);
+			G->vr_mrt_keep_show = qvr::vr_enemy_melee_arc_show.value;
 		}
 		if (c <= 1.0f)
 		{
@@ -271,7 +271,7 @@ void VR_MRT_SwingFrame ()
 	{
 		if (c == 0.0f)
 		{
-			G->vr_mrt_keep_show = qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc_show);
+			G->vr_mrt_keep_show = qvr::vr_enemy_melee_arc_show.value;
 		}
 		bi::cvar_set (QS ("vr_enemy_melee_arc_show"), Str (c == 0.0f ? QS ("1").id () : QS ("0").id ()));
 		qc::VR_AGPT_Clear ();
@@ -338,7 +338,7 @@ void VR_MRT_ParryFrame ()
 				qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_CROWBAR, 0.0f, qc::WeaponIdToBaseClipSize (WID_CROWBAR));
 				qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 			}
-			G->vr_mrt_grip0 = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
+			G->vr_mrt_grip0 = bi::hostpref (qvr::vr_weapon_grip_mode);
 			bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 			float d = 0.0f;
 			float bestyaw = 0.0f;
@@ -412,7 +412,7 @@ void VR_MRT_ParryFrame ()
 		G->vr_mrt_p0 = G->vr_parry_count;
 		G->vr_mrt_others = 0.0f;
 		G->vr_mrt_bites = 0.0f;
-		G->vr_mrt_guard = qbi::cvar_hget (G->cvarh_vr_parry_test_guard);
+		G->vr_mrt_guard = qvr::vr_parry_test_guard.value;
 		bi::cvar_set (QS ("vr_parry_test_guard"), QS ("0"));
 		bi::localcmd (QS ("vr_mock_hand main 0.25 0.8 -0.05 70 0 0\n"));
 		G->vr_agt_until = G->time + 8.0f;
@@ -436,7 +436,7 @@ void VR_MRT_ParryFrame ()
 		Ent (p).set (&qfields::angles, glm::vec3 (0.0f, bi::vectoyaw (E (mon)->origin - E (p)->origin), 0.0f));
 		Ent (p).set (&qfields::fixangle, 1.0f);
 	}
-	if (chomping && !qbi::cvar_hget (G->cvarh_vr_parry_test_guard))
+	if (chomping && !qvr::vr_parry_test_guard.value)
 	{
 		bi::cvar_set (QS ("vr_parry_test_guard"), QS ("1"));
 		// (the crowbar across again)

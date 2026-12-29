@@ -43,8 +43,7 @@ void VR_EQ_Begin ()
 	QCPP_FN (VR_EQ_Begin);
 	qc::VR_Test_BeginFlags (QS ("propblade"), qk::VR_TEST_LOUD);
 	bi::cvar_set (QS ("vr_knockdown"), QS ("0"));
-	F (OFS_PARM0) = G->cvarh_vr_embed_props;
-	QCPP_BUILTIN (303660, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_embed_props.value;
 	G->vr_ep_props = F (OFS_RETURN);
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, QS ("player")).ofs ())->origin;
 	G->vr_et_on = 34.0f;
@@ -403,8 +402,8 @@ void VR_EQ_Gib ()
 	// (the drawn hand gone onto it: the engine's skewerDrawnHand)
 	if ((G->vr_et_s == 30.0f) && (t > 0.400000006f))
 	{
-		float snap = qbi::cvar_hget (G->cvarh_vr_embed_probe_gibsnap);
-		float drawnOff = qbi::cvar_hget (G->cvarh_vr_embed_probe_gib);
+		float snap = qvr::vr_embed_probe_gibsnap.value;
+		float drawnOff = qvr::vr_embed_probe_gib.value;
 		// VR_Test_Print(sprintf("%s: as it took hold the drawn hand snapped %.1f cm onto the gib's surface; drawn there since, %.2f cm off at most\n", vr_test_tag, snap,
 		qc::VR_Test_Print (Str (QI (
 		    bi::sprintf (QS ("%s: as it took hold the drawn hand snapped %.1f cm onto the gib's surface; drawn there since, %.2f cm off at most\n"),

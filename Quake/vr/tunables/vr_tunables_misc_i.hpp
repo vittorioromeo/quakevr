@@ -5,11 +5,6 @@
 
 #include "../vr_tunable_type.hpp"
 
-// The table this header was generated for: objects that disagree on it fail to link (gen_tunable_areas.py).
-#ifdef _MSC_VER
-#pragma detect_mismatch("qvr_tunables_table", "ca340d29a3b407ac")
-#endif
-
 namespace qvr
 {
 
@@ -17,9 +12,8 @@ namespace qvr
 inline constexpr Tunable vr_item_float_height{"vr_item_float_height", "26", tunableValue("26")};
 inline constexpr Tunable vr_image_cache_mb{"vr_image_cache_mb", "512", tunableValue("512")};
 #else
-extern Tunable tunables[4037]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
-inline constexpr Tunable& vr_item_float_height = tunables[358];
-inline constexpr Tunable& vr_image_cache_mb = tunables[1897];
+extern Tunable vr_item_float_height;
+extern Tunable vr_image_cache_mb;
 #endif
 
 } // namespace qvr

@@ -17,10 +17,6 @@
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
 #include "console.h"
-#include "../vr/tunables/vr_tunables_misc_m.hpp"
-#include "../vr/tunables/vr_tunables_embed.hpp"
-#include "../vr/cvars/vr_cvars_embed.hpp"
-#include "../vr/cvars/vr_cvars_debug.hpp"
 #include "vr/vr_climbrope.hpp" // (momentummelee: a rope's swing carries the blade, climbrope::riding)
 
 namespace
@@ -165,32 +161,15 @@ void VR_Melee_MomentumLog (float xOn)
 glm::vec3 VR_Melee_Wrist (Ent p, float xHand)
 {
 	QCPP_FN (VR_Melee_Wrist);
-	game::PrefHandle ternary, ternary_77508;
 	glm::vec3 h = (E (p)->handpos * float (xHand != qk::cVR_OffHand)) +
 	              (E (p)->offhandpos * float (xHand == qk::cVR_OffHand));
 	if (!((!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING)) != 0.0f))
 	{
 		return h;
 	}
-	float ownOff = xHand == qk::cVR_OffHand && !bi::clientpref (p, G->cvarh_vr_handcal_off_mirror);
-	if (ownOff != 0.0f)
-	{
-		ternary = G->cvarh_vr_offhandpitch;
-	}
-	else
-	{
-		ternary = G->cvarh_vr_gunangle;
-	}
-	float pitch = bi::clientpref (p, ternary) * 0.0174532998f;
-	if (ownOff != 0.0f)
-	{
-		ternary_77508 = G->cvarh_vr_offhandyaw;
-	}
-	else
-	{
-		ternary_77508 = G->cvarh_vr_gunyaw;
-	}
-	float yaw = bi::clientpref (p, ternary_77508) * 0.0174532998f;
+	float ownOff = xHand == qk::cVR_OffHand && !bi::clientpref (p, qvr::vr_handcal_off_mirror);
+	float pitch = bi::clientpref (p, ownOff != 0.0f ? qvr::vr_offhandpitch : qvr::vr_gunangle) * 0.0174532998f;
+	float yaw = bi::clientpref (p, ownOff != 0.0f ? qvr::vr_offhandyaw : qvr::vr_gunyaw) * 0.0174532998f;
 	if ((xHand == qk::cVR_OffHand) && (!ownOff))
 	{
 		yaw = 0.0f - yaw;
@@ -444,7 +423,7 @@ float VR_Melee_Track (Ent self, float xHand, Ent b)
 		QSETF (b, t95, 114945, 0.0f);
 	}
 	t5 = (G->vr_mline_free != 0.0f) && (!E (b)->mh_free || (G->vr_mline_tip != E (b)->mh_free_tip));
-	if ((G->vr_mline_free && t5) && qbi::cvar_hget (G->cvarh_developer))
+	if ((G->vr_mline_free && t5) && ::developer.value)
 	{
 		float t6 = qbi::vlen (G->vr_mline_far - G->vr_mline_near);
 		bi::dprint (
@@ -726,7 +705,7 @@ float VR_Melee_Reloading (Ent self, Ent b)
 float VR_Melee_WristMoved (Ent b, float xHow)
 {
 	QCPP_FN (VR_Melee_WristMoved);
-	float need = qbi::cvar_hget (G->cvarh_vr_melee_wrist_speed) * (E (b)->mh_lenient > 0.0f ? E (b)->mh_lenient : 1.0f);
+	float need = qvr::vr_melee_wrist_speed.value * (E (b)->mh_lenient > 0.0f ? E (b)->mh_lenient : 1.0f);
 	if (E (b)->mh_thing == qk::VR_MTHING_FIST)
 	{
 		need = need * qk::VR_MELEE_WRIST_PUNCH;
@@ -874,10 +853,10 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 		way = E (b)->mh_vgrip;
 		need = qc::VR_Melee_SwingNeed (xHand, b, E (b)->mh_vgrip);
 		land = qk::VR_MELEE_PUNCH_LAND;
-		weight = qbi::cvar_hget (G->cvarh_vr_melee_punch_mult);
+		weight = qvr::vr_melee_punch_mult.value;
 		if (kind == qk::VR_MKIND_SLAP)
 		{
-			weight = weight * qbi::cvar_hget (G->cvarh_vr_melee_slap_mult);
+			weight = weight * qvr::vr_melee_slap_mult.value;
 		}
 		else
 		{
@@ -1028,11 +1007,11 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 				if (QI (t0))
 				{
 					t1 = bi::meleerun (b, 1.0f);
-					t1 = t1 < qbi::cvar_hget (G->cvarh_vr_melee_butt_run);
+					t1 = t1 < qvr::vr_melee_butt_run.value;
 				}
 				if (t0 && t1)
 				{
-					if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+					if (::developer.value >= 2.0f)
 					{
 						bi::dprint (
 						    bi::sprintf (QS ("melee debug: the butt came %.2f m, under vr_melee_butt_run: no butt strike\n"),
@@ -1044,7 +1023,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 			}
 		}
 	}
-	if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+	if (::developer.value >= 2.0f)
 	{
 		// (8 at most)
 		int t93 = qc::VR_Melee_KindName (kind, E (b)->mh_thing).id ();
@@ -1083,7 +1062,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	                   (qbi::vlen (G->vr_mbody_hit) >= (0.5f * speed));
 	float heavyArc = 0.0f;
 	float deliberate = 0.0f;
-	float arcNeed = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_heavy_swing_arc));
+	float arcNeed = qbi::max_ (0.0500000007f, qvr::vr_heavy_swing_arc.value);
 	if ((E (b)->mh_heavy2h > 0.0f) && (xKind != qk::VR_MPT_FIST))
 	{
 		heavyArc = bi::meleearc (b, need * 0.5f);
@@ -1093,7 +1072,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 		{
 			if (heavyArc < arcNeed)
 			{
-				if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+				if (::developer.value >= 2.0f)
 				{
 					bi::dprint (
 					    bi::sprintf (QS ("melee debug: heavy two-handed, slow (%.2f m/s) and no deliberate arc (%.2f m of %.2f): no blow\n"),
@@ -1134,7 +1113,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	if (t0 && t1 &&
 	    (pressed != 0.0f && qc::VR_FlatPlay (self) != 0.0f ? VR_Melee_FlatPulledBack (self, b) : qc::VR_Melee_PulledBack (b)))
 	{
-		if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+		if (::developer.value >= 2.0f)
 		{
 			bi::dprint (QS ("melee debug: pulled back, no blow\n"));
 		}
@@ -1157,7 +1136,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	}
 	if (!deliberate && qc::VR_Melee_Wiggled (b))
 	{
-		if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+		if (::developer.value >= 2.0f)
 		{
 			bi::dprint (QS ("melee debug: wiggled, no blow\n"));
 		}
@@ -1165,13 +1144,13 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	}
 	if (qc::VR_Melee_Reloading (self, b) != 0.0f)
 	{
-		if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+		if (::developer.value >= 2.0f)
 		{
 			bi::dprint (QS ("melee debug: taken down to reload, no blow\n"));
 		}
 		return 0.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+	if (::developer.value >= 2.0f)
 	{
 		if (pressed != 0.0f)
 		{
@@ -1228,7 +1207,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 	b.set (&qfields::mh_core, qbi::min_ (qk::VR_MELEE_STRONGEST, qbi::max_ (qk::VR_MELEE_WEAKEST, s)));
 	if ((E (b)->mh_heavy2h > 0.0f) && (heavyArc >= arcNeed))
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_heavy_swing_strength);
+		F (OFS_RETURN) = qvr::vr_heavy_swing_strength.value;
 		F (OFS_PARM0) = 1.29999995f;
 		F (OFS_PARM1) = 0.699999988f + ((0.300000012f * heavyArc) / arcNeed);
 		t0 = F (OFS_RETURN);
@@ -1237,7 +1216,7 @@ float VR_Melee_Decide (Ent self, float xHand, Ent b, float xI, float xKind)
 		arcStrength = qk::VR_MELEE_WEAKEST + ((arcStrength - qk::VR_MELEE_WEAKEST) * E (b)->mh_heavy2h);
 		b.set (&qfields::mh_core, qbi::min_ (qk::VR_MELEE_STRONGEST, qbi::max_ (E (b)->mh_core, arcStrength)));
 	}
-	if (E (b)->mh_heavy2h > 0.0f && qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+	if (E (b)->mh_heavy2h > 0.0f && ::developer.value >= 2.0f)
 	{
 		float t103 = qbi::min_ (qk::VR_MELEE_STRONGEST, qbi::max_ (qk::VR_MELEE_WEAKEST, s));
 		bi::dprint (bi::sprintf (QS ("melee debug: heavy two-handed strength %.2f (by its speed %.2f, its arc %.2f m)\n"),
@@ -1313,7 +1292,7 @@ float VR_Melee_DecideOn (Ent self, float xHand, Ent b, float xI, float xKind, En
 	if (QI (t0))
 	{
 		t1 = game::at (G->vr_mpt_f, xI);
-		t1 = t1 < qbi::cvar_hget (G->cvarh_vr_melee_body_min_part);
+		t1 = t1 < qvr::vr_melee_body_min_part.value;
 	}
 	if (t0 && t1)
 	{
@@ -1324,7 +1303,7 @@ float VR_Melee_DecideOn (Ent self, float xHand, Ent b, float xI, float xKind, En
 	}
 	// momentummelee: the whole relative velocity, in play space (m/s), as the hand's own is
 	glm::vec3 play = qc::VR_Blow_ToPlaySpace (self, rel) * (ternary / qc::VRMetersToUnits ()); // (ternary: the hand time scale)
-	glm::vec3 add = play * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_melee_body_speed));
+	glm::vec3 add = play * qbi::max_ (0.0f, qvr::vr_melee_body_speed.value);
 	glm::vec3 gnear = E (b)->mh_vnear;
 	glm::vec3 ggrip = E (b)->mh_vgrip;
 	glm::vec3 gfar = E (b)->mh_vfar;
@@ -1335,8 +1314,8 @@ float VR_Melee_DecideOn (Ent self, float xHand, Ent b, float xI, float xKind, En
 	// before, a hit and a stick, vr_melee_body_damage of it for damage, no beheading by a run.
 	const float floorU = qvr::vr_melee_momentum_floor.value;
 	const bool momentum = floorU > 0.0f && relSpeed >= floorU;
-	G->vr_mbody_dmg = momentum ? add : play * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_melee_body_damage));
-	if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f || momentumHistory.get ().log)
+	G->vr_mbody_dmg = momentum ? add : play * qbi::max_ (0.0f, qvr::vr_melee_body_damage.value);
+	if (::developer.value >= 2.0f || momentumHistory.get ().log)
 	{
 		Con_Printf ("melee momentum: hand %g at %s: relative %.0f u/s (%.1f m/s, %.1f towards), floor %.0f: %s\n",
 		            static_cast<double> (xHand),
@@ -1445,8 +1424,7 @@ void VR_Melee_HitClear (Ent b)
 float VR_Melee_MultiRoom (Ent b)
 {
 	QCPP_FN (VR_Melee_MultiRoom);
-	float most = qbi::min_ (qk::VR_MELEE_MULTI_MOST,
-	                        qbi::max_ (1.0f, qbi::floor (qbi::cvar_hget (G->cvarh_vr_melee_multi_max))));
+	float most = qbi::min_ (qk::VR_MELEE_MULTI_MOST, qbi::max_ (1.0f, qbi::floor (qvr::vr_melee_multi_max.value)));
 	return ((E (b)->mh_hit_n > 0.0f) || E (b)->mh_hit_world) && (E (b)->mh_hit_cap < most) &&
 	       (E (b)->mh_hit_n < qk::VR_MELEE_MULTI_LIST);
 }
@@ -1559,7 +1537,7 @@ float VR_Melee_WallTaken (Ent self, glm::vec3 xP0, glm::vec3 xP1, glm::vec3 xNor
 	{
 		taken = qdot (d, xNormal) <= -0.25f;
 	}
-	if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+	if (::developer.value >= 2.0f)
 	{
 		t0 = 0.0f - qdot (d, xNormal);
 		bi::dprint (bi::sprintf (QS ("melee debug: going down at %.2f onto a surface facing %v (into it %.2f): %s\n"),
@@ -1610,7 +1588,7 @@ float VR_Melee_WallEntered (Ent self, Ent b, float xI, glm::vec3 xP0, glm::vec3 
 	float t90 = qc::VR_Melee_MinSpeedOf (b);
 	if (into < (qk::VR_MELEE_WALL_ENTRY * t90))
 	{
-		if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+		if (::developer.value >= 2.0f)
 		{
 			int t91 = game::at (G->vr_mpt_name, xI);
 			bi::dprint (bi::sprintf (QS ("melee debug: %s brushes a wall, into it at %.1f m/s\n"), QF (t91), into));
@@ -1661,7 +1639,7 @@ float VR_Melee_WallDecide (Ent self, float xHand, Ent b, float xI)
 		b.set (&qfields::mh_vgrip, E (b)->mh_wall_vgrip);
 		b.set (&qfields::mh_vfar, E (b)->mh_wall_vfar);
 	}
-	if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+	if (::developer.value >= 2.0f)
 	{
 		float t91 = qc::VR_PlayerTime ();
 		bi::dprint (bi::sprintf (QS ("melee debug: a wall met %.2f s ago, come in at grip %.1f m/s (now %.1f)\n"),
@@ -1771,7 +1749,7 @@ float VR_Melee_WallFresh (Ent b, glm::vec3 xNormal, glm::vec3 xAt)
 			          .id ();
 		}
 	}
-	if (!fresh && qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+	if (!fresh && ::developer.value >= 2.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("melee debug: the wall struck again by the same swing (%s): no blow\n"), why));
 	}
@@ -1795,7 +1773,7 @@ float VR_Melee_CorpseTarget (Ent e)
 	QCPP_FN (VR_Melee_CorpseTarget);
 	return ((E (e)->solid == qk::SOLID_NOT_BUT_TOUCHABLE) && E (e)->takedamage &&
 	        ((E (e)->vr_corpse == 2.0f) || E (e)->vr_corpse_dying) && !E (e)->vr_gib) &&
-	       E (e)->health <= 0.0f && qbi::cvar_hget (G->cvarh_vr_corpse_gib);
+	       E (e)->health <= 0.0f && qvr::vr_corpse_gib.value;
 }
 
 // vr_melee.qc:1224
@@ -2215,8 +2193,8 @@ float VR_Melee_SweepNow (Ent self, float xHand, Ent b)
 	}
 	// (this hand's: the globals hold the last hand tracked)
 	qc::VR_Melee_LayoutOf (b);
-	G->vr_melee_wallwin = qbi::cvar_hget (G->cvarh_vr_melee_wall_hold);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_melee_range_multiplier);
+	G->vr_melee_wallwin = qvr::vr_melee_wall_hold.value;
+	F (OFS_RETURN) = qvr::vr_melee_range_multiplier.value;
 	t0 = qk::VR_MELEE_RADIUS * qbi::max_ (0.25f, F (OFS_RETURN));
 	if (E (b)->mh_bwidth > 0.0f)
 	{
@@ -2233,7 +2211,7 @@ float VR_Melee_SweepNow (Ent self, float xHand, Ent b)
 	t0 = (!G->vr_msw_probe) && t1;
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_debug_melee_blades);
+		F (OFS_RETURN) = qvr::vr_debug_melee_blades.value;
 	}
 	if (t0 && F (OFS_RETURN))
 	{

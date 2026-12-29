@@ -120,7 +120,7 @@ float VR_BT_Find (float two)
 	if (((two && G->vr_dmt_human.bits ()) && G->vr_dmt_bot.bits ()) && QCPP_ENOT (G->vr_dmt_bot2) && (G->vr_bt_n == 36.0f))
 	{
 		const SelfScope selfScope (G->vr_dmt_human);
-		qc::BotConnect (0.0f, 0.0f, qbi::cvar_hget (G->cvarh_skill));
+		qc::BotConnect (0.0f, 0.0f, ::skill.value);
 	}
 	return G->vr_dmt_bot.bits () && G->vr_dmt_human.bits () && ((!two) || G->vr_dmt_bot2.bits ());
 }
@@ -214,8 +214,8 @@ void VR_BT_Skill ()
 	float rate = G->vr_bt_shots > 0.0f ? G->vr_bt_hits / G->vr_bt_shots : 0.0f;
 	game::ref (G->vr_bt_rate, G->vr_bt_case) = rate;
 	game::ref (G->vr_bt_fs, G->vr_bt_case) = G->vr_bt_first;
-	float t0 = bi::ftos (qbi::cvar_hget (G->cvarh_vr_bot_aim_error)).bits ();
-	bi::ftos (qbi::cvar_hget (G->cvarh_vr_bot_reaction));
+	float t0 = bi::ftos (qvr::vr_bot_aim_error.value).bits ();
+	bi::ftos (qvr::vr_bot_reaction.value);
 	qc::VR_Test_Print (Str (QI (
 	    bi::sprintf (QS ("dmtest: table: skill %g, aim error %s, reaction %s: first shot %.2f s, %g shots, %g hits (%.0f%%)\n"),
 	                 E (b)->b_skill,
@@ -487,7 +487,7 @@ void VR_BT_Windup ()
 	if (G->vr_bt_case < 2.0f)
 	{
 		game::ref (G->vr_bt_land, G->vr_bt_case) = G->vr_bt_first;
-		bi::ftos (qbi::cvar_hget (G->cvarh_vr_bot_swing_windup));
+		bi::ftos (qvr::vr_bot_swing_windup.value);
 		qc::VR_Test_Print (Str (QI (
 		    bi::sprintf (QS ("dmtest: skill 1's blow, windup %s: lands %.3f s after its start (held raised %.3f s more)\n"),
 		                 F (OFS_RETURN),
@@ -529,10 +529,10 @@ void VR_BT_Run (float ask)
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO);
 		qc::VR_Test_BeginFlags (QS ("dmtest"), 5.0f);
 		G->vr_bt_on = ask;
-		G->vr_bt_aim = qbi::cvar_hget (G->cvarh_vr_bot_aim_error);
-		G->vr_bt_react = qbi::cvar_hget (G->cvarh_vr_bot_reaction);
-		G->vr_bt_wind = qbi::cvar_hget (G->cvarh_vr_bot_swing_windup);
-		G->vr_bt_pch = qbi::cvar_hget (G->cvarh_vr_bot_parry_chance);
+		G->vr_bt_aim = qvr::vr_bot_aim_error.value;
+		G->vr_bt_react = qvr::vr_bot_reaction.value;
+		G->vr_bt_wind = qvr::vr_bot_swing_windup.value;
+		G->vr_bt_pch = qvr::vr_bot_parry_chance.value;
 		G->vr_bt_case = 0.0f;
 		G->vr_bt_s = 0.0f;
 		G->vr_bt_n = 0.0f;
@@ -623,7 +623,7 @@ static void botDodge ()
 void VR_BotsTest_Frame ()
 {
 	QCPP_FN (VR_BotsTest_Frame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
+	float ask = qvr::vr_dm_test.value;
 	// (player11) a held up bot has its box with it
 	if (ask == 29.0f)
 	{

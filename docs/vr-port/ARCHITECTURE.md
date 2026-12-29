@@ -33,7 +33,7 @@ extension; `.cpp`, `.hpp`, `.inc` and `_diag` parts of a stem go together; the Q
 | **M** melee, hits, gore, stealth | blows and parries, hit models and reactions, wounds, gore, blood, decals, dents, shock, chainsaw, hot blades, stealth | hitreact, hitmodel, admelee, wounds, gore, blood*, decals, permdecals, dents, shock, chainsaw, hotblade, axestick, stealth | vr_melee(_params/_bash), combat.qc, fight.qc, vr_decap, vr_limbs, vr_burning, vr_stealth, vr_smallgibs |
 
 Finding a feature: grep its cvar in `Quake/vr/vr_cvars.inc` (every VR cvar, grouped by feature with a comment), then
-the cvar's readers (`vr_x.value` in C++, `cvarh_vr_x` in QC). Its menu row is in a `vr_menu_*.inc` page; its notes are
+the cvar's readers (`vr_x.value`; `qvr::vr_x.value` in the game code). Its menu row is in a `vr_menu_*.inc` page; its notes are
 in the round file that shipped it (`docs/vr-port/ROUND*.md`) or its own page in `docs/vr-port/`.
 Split files (a module over several `.cpp`): [SOURCE_MAP.md](SOURCE_MAP.md); a module's shared state is in its
 `_internal.hpp`, its diagnostics and debug commands in `_diag.cpp`.
@@ -48,7 +48,7 @@ physics, rendering or speed. Where both read a number, it lives in a shared head
 | **builtins** (QC calls C++) | `vrBuiltins[]` in `vr_builtins.cpp` (the table) with the `PF_*` bodies in `vr_builtins_<group>.inc` (held, hitmodel, melee, nav, ragdoll) | `QBUILTIN(qb::name, ...)` calls (and `qbi::` functions for hot ones) in the game files; see `Quake/game/builtins.cpp` | bound by name when the progs are built from the tables (QUAKEC_MIGRATION.md 3.5) |
 | **entity fields** (C++ reads/writes edicts) | `QVR_FIELD(name)` rows in `vr_fields.inc` -> `progs::fields().name`, `progs::handFields(hand)` | a member of `qfields` (game_fields.h) | add the row; no `ED_FindFieldOffset("...")` for a fixed name |
 | **QC functions** (C++ calls QC) | `progs::Bindings` (resolved once a map: `progs::bindings().x`), `progs::callQc/qcFloat/qcText/qcVec`, `progs::findFunction` for rare calls | ordinary QC functions (`VR_Carry_Handtouch`, `VR_RagImpact_Hit`, ...) | never `findFunction("...")` per frame |
-| **cvars** | `QVR_CVAR(name, default, flags)` rows in `vr_cvars.inc`; read `vr_x.value` | handles `cvarh_<name>`: a `qglobals` member, made in `VR_CVars_InitGenerated` (`Quake/game/vr_cvars_gen.cpp`); read `qbi::cvar_hget(G->cvarh_x)` | by handle, never by name per call (qvr_checks canonical) |
+| **cvars** | `QVR_CVAR(name, default, flags)` rows in `vr_cvars.inc`; read `vr_x.value` | the same variable, `qvr::vr_x.value`: the build's view declares the ones a file names; a player's preference `bi::clientpref (player, qvr::vr_x)` | itself, never by name per call (qvr_checks canonical) |
 | **shared constants** | `vr_melee_shared.h`, `vr_weapon_ids.h`, `vr_agpose_shared.h` | `#include "../vr/<header>"` from the game's files (vr_melee_params.cpp, vr_defs.cpp, vr_armedgrunt_defs.cpp where present) | a number both sides use goes in one of these (or a new `*_shared.h`), never two literals |
 | **network** | `vr_protocol.hpp`; client writes hand poses and VR input with `VR_WriteMoveExtras` (vr_client.cpp), the server reads them in `VR_ReadMoveExtras` (vr_server.cpp); entity extras `VR_WriteEntityUpdate`, client messages `VR_ParseServerMessage` | fields the server fills from the move (hand pos/rot, ...) | the server's copy of the hands is what game rules use |
 | **engine constants** | server.h, world.h | game_rt.h / the game's decls | MOVETYPE_*, SOLID_*, ...: same values, both Quake's |
@@ -161,7 +161,7 @@ One implementation each; the full tables with signatures are in CODE_STYLE.md, "
 - **Per frame / per map / per world reset**: a call in `VR_BeginFrame`'s list, a `prewarmSteps` row, a `mem::Reset`
   next to the state (the server's world or the client's state; CODE_STYLE.md, "Scratch buffers and caches"). A new view entity: an `Entities` member (vr_view_internal.hpp).
 - **Game rules** in QC unless they need the headset, physics or speed; a number both sides use goes in a shared `.h`.
-- **Settings**: a `QVR_CVAR` row in vr_cvars.inc (the QC handle file is regenerated), a menu row in its
+- **Settings**: a `QVR_CVAR` row in vr_cvars.inc (the engine and the game read it from then on), a menu row in its
   `vr_menu_*.inc` page (rows via the `menu_detail` builders). A shipped default changes: edit the default alone, with no
   migration (CODE_STYLE.md, "Settings and the config" and "No compatibility with older builds"). Renamed or moved menu rows: run `vr_menu_path_check maps/vrcalibration.map` and update
   `Misc/quakevr/make_vrcalibration_map.py`. `Misc/quakevr/menu_paths.txt` is generated, never edited by hand: after any menu

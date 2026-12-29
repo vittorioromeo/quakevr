@@ -77,7 +77,7 @@ def text_of(header, names, prefs):
 
 
 def check_ownership(prefs):
-    """Check the wire, the VM slot types, and archived game/engine reads together."""
+    """Check the wire and archived game/engine reads together."""
     vr = Path(VR)
     game = vr.parent / "game"
     wire = (vr / "vr_prefs_wire.hpp").read_text(encoding="utf-8")
@@ -89,10 +89,6 @@ def check_ownership(prefs):
     tunables = set(re.findall(r"^QVR_TUNABLE\((\w+),", (vr / "vr_tunables.inc").read_text(encoding="utf-8"), re.M))
     for name in sorted((sent ^ prefs) - tunables):
         issues.append(f"{name}: wire table and QVR_PREF disagree")
-    for path in [game / "game_globals.h"]:  # (the files' views are made from it)
-        for kind, name in re.findall(r"\b(float|game::PrefHandle)\s+cvarh_(\w+);", path.read_text(encoding="utf-8")):
-            if (kind == "game::PrefHandle") != (name in sent):
-                issues.append(f"{path.name}: cvarh_{name} needs the VM type matching its preference status")
 
     def reads(paths, expr):
         names = set()
@@ -110,12 +106,12 @@ def check_ownership(prefs):
         vr_gib_blood vr_limbs vr_limbs_mass_scale vr_magholster_flight_time vr_magholster_land_time
         vr_magholster_return_distance vr_magholster_return_time vr_magholster_zip_volume
         vr_melee_fist_mirror vr_melee_fist_width vr_revolver_eject_impulse vr_runsetup_ask
-        vr_smallgibs vr_smallgibs_brains vr_snd_pitch_jitter vr_tutorial_started vr_world_scale vr_wounds_wet_time
+        vr_agrunt_take_bend vr_agrunt_take_bend_kneel vr_smallgibs vr_smallgibs_brains vr_snd_pitch_jitter vr_tutorial_started vr_world_scale vr_wounds_wet_time
     """.split())
     rows = (vr / "vr_cvars.inc").read_text(encoding="utf-8")
     archived = set(re.findall(r"^QVR_CVAR\((\w+),[^)\n]*CVAR_ARCHIVE", rows, re.M))
     tagged = set(re.findall(r"^QVR_CVAR\((\w+),[^)\n]*QVR_(?:PREF|RULE|OWN)\b", rows, re.M))
-    host = reads(game.glob("*.cpp"), r"\bcvar_hget\s*\(\s*G->cvarh_(vr_\w+)")
+    host = reads(game.glob("*.cpp"), r"\bqvr::(vr_\w+)\.value")
     skip = ("_server", "_menu", "_ad_", "_scenario", "_bench", "_diag")
     engine = reads((p for p in vr.glob("vr_*.cpp") if not any(t in p.stem for t in skip)), r"\b(vr_\w+)\.value")
     for name in sorted((archived & host & engine) - tagged - legacy):

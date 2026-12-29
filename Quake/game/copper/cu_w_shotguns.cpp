@@ -72,20 +72,12 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 		return;
 	}
 	bi::makevectors (self->v_angle);
-	if (G->cu_trace_debug != 0.0f)
-	{
-		qc::cu_dprint3 (QS ("*** firing "), game::Str (QI (bi::ftos (cu_shotcount).bits ())), QS (" bullets *\n\n"));
-	}
 	float cu_s = 0.0f;
 	while (frame.turn () && (cu_s < cu_shotcount))
 	{
 		glm::vec3 cu_src = self->origin + (G->v_forward * 10.0f);
 		cu_src.z = self->absmin.z + (self->size.z * 0.699999988f);
 		glm::vec3 cu_direction = qc::cu_SpreadVector (cu_dir, cu_spread);
-		if (G->cu_trace_debug != 0.0f)
-		{
-			bi::dprint (QS ("* firing a bullet *\n"));
-		}
 		float cu_lim = 0.0f;
 		// ig == world if we hit a wall or hit nothing
 		int cu_ig = self.ofs ();
@@ -108,17 +100,9 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 				qc::cu_BulletImpact (2.0f + (2.0f * qbi::random ()), cu_direction);
 				cu_src = G->trace_endpos + (cu_direction * 0.100000001f);
 				cu_ig = G->trace_ent.ofs ();
-				if (G->cu_trace_debug != 0.0f)
-				{
-					qc::cu_dprint3 (QS ("bullet hit "), E (cu_ig)->classname, QS (", continuing thru\n"));
-				}
 			}
 			else
 			{
-				if (G->cu_trace_debug != 0.0f)
-				{
-					bi::dprint (QS ("bullet reached world\n"));
-				}
 				cu_ig = G->world.ofs ();
 			}
 			if (cu_lim > 8.0f)
@@ -131,10 +115,6 @@ void cu_FireBullets (Ent self, float cu_shotcount, glm::vec3 cu_dir, glm::vec3 c
 		if (G->trace_fraction != 1.0f)
 		{
 			qc::cu_BulletImpact (4.0f, cu_direction);
-		}
-		if (G->cu_trace_debug != 0.0f)
-		{
-			bi::dprint (QS ("bullet is over\n\n"));
 		}
 		cu_s = cu_s + 1.0f;
 	}

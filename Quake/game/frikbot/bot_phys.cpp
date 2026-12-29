@@ -666,7 +666,7 @@ void SV_FlyMove (Ent self)
 			bi::error (QS ("No physics entity spawned!\nMake sure BotInit was called\n"));
 		}
 	}
-	bi::setmodel (self->phys_obj, G->string_null);
+	bi::setmodel (self->phys_obj, game::Str {});
 	self->phys_obj.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	self->phys_obj.set (&qfields::solid, qk::SOLID_TRIGGER);
 	self->phys_obj.set (&qfields::touch, game::Fn (fnum::RemoveThud));
@@ -725,7 +725,7 @@ void SV_PmoveWalk (Ent self)
 	QCPP_FN (SV_PmoveWalk);
 	glm::vec3 obstr = bi::botmovewalk ();
 	qc::bot_find_physobj (self);
-	bi::setmodel (self->phys_obj, G->string_null);
+	bi::setmodel (self->phys_obj, game::Str {});
 	self->phys_obj.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self->phys_obj.set (&qfields::solid, qk::SOLID_NOT);
 	self->phys_obj.set (&qfields::touch, game::Fn (fnum::SUB_Null));

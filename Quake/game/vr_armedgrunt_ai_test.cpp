@@ -370,9 +370,7 @@ void VR_AGAIT_Frame ()
 		G->vr_agait_skill0 = G->skill;
 		qc::VR_AGAIT_Table (game::self ());
 		// (scratch1 N: case N - 1 alone)
-		G->vr_agait_case = qbi::rint (qbi::cvar_hget (G->cvarh_scratch1)) > 0.0f
-		                       ? qbi::rint (qbi::cvar_hget (G->cvarh_scratch1)) - 1.0f
-		                       : 0.0f;
+		G->vr_agait_case = qbi::rint (::scratch1.value) > 0.0f ? qbi::rint (::scratch1.value) - 1.0f : 0.0f;
 		G->vr_agt_step = 1.0f;
 	}
 	if (G->vr_agt_step == 1.0f)
@@ -557,7 +555,7 @@ void VR_AGAIT_Frame ()
 	qc::VR_AGT_Check (Str (QI (bi::strcat (Str (s), QS (":")).bits ())), ok);
 	G->vr_agait_case = G->vr_agait_case + 1.0f;
 	G->vr_agt_step = 1.0f;
-	if (G->vr_agait_case >= qk::VR_AGAIT_N || qbi::rint (qbi::cvar_hget (G->cvarh_scratch1)) > 0.0f)
+	if (G->vr_agait_case >= qk::VR_AGAIT_N || qbi::rint (::scratch1.value) > 0.0f)
 	{
 		qc::VR_AGPT_Clear ();
 		qc::VR_AGAIT_Defaults ();
@@ -613,8 +611,8 @@ void VR_AGLT_Frame ()
 	if (G->vr_agt_step == 3.0f)
 	{
 		Ent (p).set (&qfields::flags, E (p)->flags - (float)((int)E (p)->flags & (int)qk::FL_NOTARGET));
-		float t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_strafe_lean);
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_strafe_turn);
+		float t0 = qvr::vr_agrunt_strafe_lean.value;
+		F (OFS_RETURN) = qvr::vr_agrunt_strafe_turn.value;
 		bi::sprintf (QS ("lean: %g phases moved, vr_agrunt_strafe_lean %g, vr_agrunt_strafe_turn %g (the numbers: aglean lines; the turn's verdict: aglean twist):"),
 		             G->vr_aglt_phase,
 		             t0,
@@ -634,10 +632,10 @@ void VR_AGLT_Frame ()
 		at = E (g_)->origin + (G->vr_aglt_side * ((dir * speed) * G->frametime));
 	}
 	bi::setorigin (Ent (g_), at);
-	// if(cvar_hget(cvarh_scratch1) == 1 && (vr_aglt_phase == 4 || vr_aglt_phase == 0) && t >= VR_AGLT_SECS * 0.5 &&
+	// if(scratch1 == 1 && (vr_aglt_phase == 4 || vr_aglt_phase == 0) && t >= VR_AGLT_SECS * 0.5 &&
 	// t - frametime < VR_AGLT_SECS * 0.5)
-	if ((qbi::cvar_hget (G->cvarh_scratch1) == 1.0f) && ((G->vr_aglt_phase == 4.0f) || (G->vr_aglt_phase == 0.0f)) &&
-	    (t >= 0.75f) && ((t - G->frametime) < 0.75f))
+	if ((::scratch1.value == 1.0f) && ((G->vr_aglt_phase == 4.0f) || (G->vr_aglt_phase == 0.0f)) && (t >= 0.75f) &&
+	    ((t - G->frametime) < 0.75f))
 	{
 		bi::localcmd (QS ("screenshot\n"));
 	}

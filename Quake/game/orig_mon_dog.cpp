@@ -213,7 +213,7 @@ float CheckDogJump (Ent self)
 	{
 		return 0.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_nav) != 0.0f)
+	if (qvr::vr_nav.value != 0.0f)
 	{
 		// (nomonsters)
 		bi::tracebox (self->origin, self->mins, self->maxs, E (self->enemy)->origin, 1.0f, self);
@@ -287,8 +287,8 @@ void monster_dog (Ent self)
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	bi::setmodel (self, QS ("progs/dog.mdl"));
 	bi::setsize (self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 16.0f));
-	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_dog, $painb9, dog_painb9); // VR: knocked down (vr_knockdown.qc): rolled over: painb9 on rises
-	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_dog, 40.0f, game::Fn (fnum::dog_painb9));
+	// VR_Knockdown_SetupOwn(vr_knockdown_chance_dog, $painb9, dog_painb9); // VR: knocked down (vr_knockdown.qc): rolled over: painb9 on rises
+	qc::VR_Knockdown_SetupOwn (self, 40.0f, game::Fn (fnum::dog_painb9));
 	qc::walkmonster_start (self);
 }
 

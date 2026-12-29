@@ -72,7 +72,7 @@ void VR_Parry_DragonTest ()
 	bi::setorigin (Ent (route), E (G->self)->origin + glm::vec3 (0.0f, 300.0f, 0.0f));
 	Ent (route).set (&qfields::owner, G->self);
 	Ent (route).set (&qfields::think, game::Fn (fnum::VR_Parry_DragonObserve));
-	float t92 = qbi::min_ (3.0f, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_parry_stagger)));
+	float t92 = qbi::min_ (3.0f, qbi::max_ (0.100000001f, qvr::vr_parry_stagger.value));
 	Ent (route).set (&qfields::nextthink, (G->time + t92) + 0.200000003f);
 	game::self ().set (&qfields::movetarget, Ent (route));
 	game::self ().set (&qfields::goalentity, Ent (route));

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_mg3_rknight.h"
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -29,10 +30,10 @@ float MG3_RKnight_Available ()
 {
 	QCPP_FN (MG3_RKnight_Available);
 	// float() MG3_RKnight_Available = { return fileexists(MG3_RKNIGHT_MDL) && fileexists(MG3_DIAMOND_MDL); };
-	float t0 = bi::fileexists (Str (G->MG3_RKNIGHT_MDL_));
+	float t0 = bi::fileexists (QS (qk::MG3_RKNIGHT_MDL));
 	if (t0 != 0.0f)
 	{
-		bi::fileexists (Str (G->MG3_DIAMOND_MDL_));
+		bi::fileexists (QS (qk::MG3_DIAMOND_MDL));
 	}
 	return t0 && F (OFS_RETURN);
 }
@@ -42,9 +43,9 @@ void MG3_RKnight_Precache ()
 {
 	QCPP_FN (MG3_RKnight_Precache);
 	// precache_model(MG3_RKNIGHT_MDL);
-	bi::precache_model (Str (G->MG3_RKNIGHT_MDL_));
+	bi::precache_model (QS (qk::MG3_RKNIGHT_MDL));
 	// precache_model(MG3_DIAMOND_MDL);
-	bi::precache_model (Str (G->MG3_DIAMOND_MDL_));
+	bi::precache_model (QS (qk::MG3_DIAMOND_MDL));
 	bi::precache_model (QS ("progs/h_hellkn.mdl"));
 	bi::precache_sound (QS ("hknight/attack1.wav"));
 	bi::precache_sound (QS ("hknight/hit.wav"));
@@ -108,7 +109,7 @@ void rknight_shot (float xOffset, float xVariant)
 	int newmis = qc::launch_spike (org, vec).ofs ();
 	Ent (newmis).set (&qfields::classname, QS ("knightspike"));
 	// setmodel(newmis, MG3_DIAMOND_MDL);
-	bi::setmodel (Ent (newmis), Str (G->MG3_DIAMOND_MDL_));
+	bi::setmodel (Ent (newmis), QS (qk::MG3_DIAMOND_MDL));
 	bi::setsize (Ent (newmis), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	Ent (newmis).set (&qfields::velocity, vec * (qc::MG3_BloodyNightmare () != 0.0f ? 600.0f : 400.0f));
 	qc::sound (G->self, qk::CHAN_WEAPON, QS ("hknight/attack1.wav"), 1.0f, qk::ATTN_NORM);
@@ -358,8 +359,8 @@ void monster_ranged_knight (Ent self)
 	{
 		return;
 	}
-	// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_hknight, $death12, $death1, $deathb9, $deathb1); // (the death knight's)
-	qc::VR_Knockdown_SetupReverse (self, G->cvarh_vr_knockdown_chance_hknight, 53.0f, 42.0f, 62.0f, 54.0f);
+	// VR_Knockdown_SetupReverse(vr_knockdown_chance_hknight, $death12, $death1, $deathb9, $deathb1); // (the death knight's)
+	qc::VR_Knockdown_SetupReverse (self, 53.0f, 42.0f, 62.0f, 54.0f);
 	qc::MG3_RKnight_Precache ();
 	self.set (&qfields::vr_mg3_mon, qk::MG3_MON_RANGED_KNIGHT);
 	self.set (&qfields::health, 250.0f);
@@ -381,7 +382,7 @@ void monster_ranged_knight (Ent self)
 	self.set (&qfields::solid, qk::SOLID_SLIDEBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	// setmodel(self, MG3_RKNIGHT_MDL);
-	bi::setmodel (self, Str (G->MG3_RKNIGHT_MDL_));
+	bi::setmodel (self, QS (qk::MG3_RKNIGHT_MDL));
 	// (the death knight's)
 	bi::setsize (self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 36.0f));
 	qc::walkmonster_start (self);

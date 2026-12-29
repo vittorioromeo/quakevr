@@ -48,8 +48,7 @@ float VR_Melee_HoldsWeapon (float xThing)
 float VR_Melee_PommelWait ()
 {
 	QCPP_FN (VR_Melee_PommelWait);
-	F (OFS_PARM0) = G->cvarh_vr_melee_pommel_wait;
-	QCPP_BUILTIN (112149, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_melee_pommel_wait.value;
 	F (OFS_PARM0) = 0.0f;
 	F (OFS_PARM1) = F (OFS_RETURN);
 	QCPP_BUILTIN (112152, 2, 58); // max
@@ -121,8 +120,7 @@ glm::vec3 VR_BlowHandVel (Ent self, float xHand)
 float VR_Melee_MinSpeed ()
 {
 	QCPP_FN (VR_Melee_MinSpeed);
-	F (OFS_PARM0) = G->cvarh_vr_melee_speed;
-	QCPP_BUILTIN (112191, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_melee_speed.value;
 	F (OFS_PARM0) = 0.5f;
 	F (OFS_PARM1) = F (OFS_RETURN);
 	QCPP_BUILTIN (112194, 2, 58); // max
@@ -168,17 +166,17 @@ float VR_Melee_RagdollPush (Ent targ, Ent attacker)
 		speed = E (b)->mh_dmgspeed > 0.0f ? E (b)->mh_dmgspeed : E (b)->mh_speed;
 		held = qbi::max_ (0.0f, qc::VR_Weight_HeldMass (attacker, G->hit_hand));
 	}
-	float mass = held > 0.0f ? held + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_box3d_weapon_arm_mass))
-	                         : qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_box3d_hand_mass));
-	float bounce = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_melee_ragdoll_bounce)));
-	float most = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_melee_ragdoll_most));
+	float mass = held > 0.0f ? held + qbi::max_ (0.0f, qvr::vr_box3d_weapon_arm_mass.value)
+	                         : qbi::max_ (0.100000001f, qvr::vr_box3d_hand_mass.value);
+	float bounce = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_melee_ragdoll_bounce.value));
+	float most = qbi::max_ (0.0f, qvr::vr_melee_ragdoll_most.value);
 	glm::vec3 dir = qbi::normalize (G->hit_dir);
 	float m2u = qc::VRMetersToUnits ();
 	if (rag != 0.0f)
 	{
 		glm::vec3 at = qvne (G->hit_pos, glm::vec3 (0.0f, 0.0f, 0.0f)) ? G->hit_pos : E (targ)->origin;
 		bi::physicspush (targ, at, (dir * speed) * m2u, mass, bounce, most);
-		if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
+		if (qvr::vr_debug_shots.value != 0.0f)
 		{
 			bi::dprint (
 			    bi::sprintf (QS ("melee push: %s's ragdoll struck at %.1f m/s by %.1f kg (bounce %.2f, at most %.1f m/s)\n"),
@@ -197,7 +195,7 @@ float VR_Melee_RagdollPush (Ent targ, Ent attacker)
 		dv = qbi::min_ (dv, most);
 	}
 	targ.set (&qfields::velocity, E (targ)->velocity + ((dir * dv) * m2u));
-	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
+	if (qvr::vr_debug_shots.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("melee push: %s's body (%.0f kg) struck at %.1f m/s by %.1f kg: %.2f m/s\n"),
 		                         E (targ)->classname.bits (),
@@ -277,8 +275,7 @@ float VR_Heavy_TwoHanded (Ent p, float xHand)
 float VR_Heavy_SpeedFactor (float xHeavy)
 {
 	QCPP_FN (VR_Heavy_SpeedFactor);
-	return 1.0f +
-	       ((qbi::min_ (1.0f, qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_heavy_melee_2h))) - 1.0f) * xHeavy);
+	return 1.0f + ((qbi::min_ (1.0f, qbi::max_ (0.0500000007f, qvr::vr_heavy_melee_2h.value)) - 1.0f) * xHeavy);
 }
 
 // vr_melee_params.qc:525
@@ -354,7 +351,7 @@ float VR_Melee_Thing (Ent p, float xHand)
 		    (E (p)->weaponflags * (xHand != qk::cVR_OffHand)) + (E (p)->weaponflags2 * (xHand == qk::cVR_OffHand))));
 		if (t18 != 0.0f)
 		{
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_ad_mounted);
+			F (OFS_RETURN) = qvr::vr_ad_mounted.value;
 		}
 		if (t18 && F (OFS_RETURN))
 		{
@@ -472,7 +469,7 @@ void VR_Melee_ShapeOf (Ent p, float xHand, float xThing)
 	if (xThing == qk::VR_MTHING_FIST)
 	{
 		// (its blow line's width: vr_melee_fist_width)
-		G->vr_mline_shape.y = qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_melee_fist_width));
+		G->vr_mline_shape.y = qbi::max_ (0.100000001f, qvr::vr_melee_fist_width.value);
 		return;
 	}
 	if ((xThing == qk::VR_MTHING_NONE) || (xThing == qk::VR_MTHING_CLUB) || carriedBlade (p, xHand, xThing))
@@ -719,13 +716,13 @@ float VR_Melee_Line (Ent p, float xHand, float xThing)
 		glm::vec3 hr = (E (p)->handrot * float (xHand != qk::cVR_OffHand)) +
 		               (E (p)->offhandrot * float (xHand == qk::cVR_OffHand));
 		glm::vec3 fwd = qc::VRForwardOf (hr);
-		fa.x = qbi::cvar_hget (G->cvarh_vr_melee_fist_from_x);
-		fa.y = qbi::cvar_hget (G->cvarh_vr_melee_fist_from_y);
-		fa.z = qbi::cvar_hget (G->cvarh_vr_melee_fist_from_z);
-		fb.x = qbi::cvar_hget (G->cvarh_vr_melee_fist_to_x);
-		fb.y = qbi::cvar_hget (G->cvarh_vr_melee_fist_to_y);
-		fb.z = qbi::cvar_hget (G->cvarh_vr_melee_fist_to_z);
-		if (xHand == qk::cVR_OffHand && qbi::cvar_hget (G->cvarh_vr_melee_fist_mirror))
+		fa.x = qvr::vr_melee_fist_from_x.value;
+		fa.y = qvr::vr_melee_fist_from_y.value;
+		fa.z = qvr::vr_melee_fist_from_z.value;
+		fb.x = qvr::vr_melee_fist_to_x.value;
+		fb.y = qvr::vr_melee_fist_to_y.value;
+		fb.z = qvr::vr_melee_fist_to_z.value;
+		if (xHand == qk::cVR_OffHand && qvr::vr_melee_fist_mirror.value)
 		{
 			fa.y = 0.0f - fa.y;
 			fb.y = 0.0f - fb.y;
@@ -1336,7 +1333,7 @@ Ent VR_Corpse_StrikeAlong (Ent p, float xThing, glm::vec3 xDir)
 		G->vr_cstrike_fh = fh;
 		int part = qc::VR_Melee_PartAt (xThing, fh, G->vr_mline_from.x).id ();
 		G->vr_cstrike_blunt = G->vr_mpart_blunt;
-		if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+		if (::developer.value >= 2.0f)
 		{
 			bi::dprint (bi::sprintf (QS ("corpse strike: %s with %s (%.2f of the way from the handle to the tip)%s\n"),
 			                         E (c)->classname.bits (),
@@ -1735,7 +1732,7 @@ float VR_Melee_HandUnderwater (Ent b)
 float VR_Melee_Slaps (Ent self, float xHand, Ent b)
 {
 	QCPP_FN (VR_Melee_Slaps);
-	float t0 = !qbi::cvar_hget (G->cvarh_vr_melee_slap);
+	float t0 = !qvr::vr_melee_slap.value;
 	float t5 = E (b)->mh_pushing;
 	if (((t0 || t5) || !qc::VR_Melee_OpenHand (self, xHand)) || qc::VR_Melee_HandUnderwater (b))
 	{
@@ -1754,7 +1751,7 @@ float VR_Melee_Slaps (Ent self, float xHand, Ent b)
 	float across = qbi::fabs (qdot (v, right)) / sp;
 	t0 = qdot (v, qc::VR_Melee_ArmOut (xHand, b, fwd));
 	float outward = t0 / sp;
-	if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+	if (::developer.value >= 2.0f)
 	{
 		bi::dprint (
 		    bi::sprintf (QS ("melee debug: hand %g open, %.1f m/s, across %.2f out %.2f\n"), xHand, sp, across, outward));

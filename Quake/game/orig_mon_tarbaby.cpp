@@ -150,7 +150,7 @@ void tbaby_checknew ()
 		return;
 	}
 	game::self ().set (&qfields::enemy, E (G->self)->enemy);
-	game::self ().set (&qfields::th_stand, G->tbaby_stand1);
+	game::self ().set (&qfields::th_stand, game::Fn (fnum::tbaby_stand1));
 	game::self ().set (&qfields::th_walk, game::Fn (fnum::tbaby_walk1));
 	game::self ().set (&qfields::th_run, game::Fn (fnum::tbaby_run1));
 	game::self ().set (&qfields::th_missile, game::Fn (fnum::tbaby_jump1));
@@ -247,7 +247,7 @@ void monster_tarbaby (Ent self)
 		self.set (&qfields::cnt, -1.0f);
 	}
 	self.set (&qfields::health, 80.0f);
-	self.set (&qfields::th_stand, G->tbaby_stand1);
+	self.set (&qfields::th_stand, game::Fn (fnum::tbaby_stand1));
 	self.set (&qfields::th_walk, game::Fn (fnum::tbaby_walk1));
 	self.set (&qfields::th_run, game::Fn (fnum::tbaby_run1));
 	// Really go flying
@@ -289,7 +289,7 @@ void monster_tarbaby (Ent self)
 				}
 				else
 				{
-					float skillLevel = qbi::cvar_hget (G->cvarh_skill);
+					float skillLevel = ::skill.value;
 					float myRand = skillLevel * 0.200000003f;
 					myRand = myRand + qbi::random ();
 					if ((myRand > 0.800000012f) && (skillLevel > 1.0f))

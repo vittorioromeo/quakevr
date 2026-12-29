@@ -5,8 +5,8 @@
 // build with Misc/quakevr/game_gview.py, BUILD_SPEED.md "globsplit"); this whole struct is for the files that need the layout
 // (game_defs.cpp's table, game_gview_check.cpp). Its include re-points G's type (QG_VIEW) here, as a view's does.
 // A table: one member a line, `\t<type> <name>; // <offset>` (Misc/quakevr/game_gview.py). The build makes the
-// engine's definitions of the globals (saves, lookups by name) from the members' names and types: each float, vec3, Str, Ent
-// and PrefHandle is defined and saved, an int or Fn isn't. What differs says so after its offset: `no definition` (a
+// engine's definitions of the globals (saves, lookups by name) from the members' names and types: each float, vec3, Str
+// and Ent is defined and saved, an int or Fn isn't. What differs says so after its offset: `no definition` (a
 // constant), `not saved`, `saved` (an Fn), `saved as ev_entity` (an int array of entities).
 // clang-format off
 #ifndef GAME_GLOBALS_H
@@ -135,291 +135,11 @@ struct qglobals
 	float parm75; // 154
 	float parm76; // 155
 	float parm77; // 156
-	int _157[3];
-	int modelindex; // 160
-	int _161[4];
-	int absmax_y; // 165
-	int absmax_z; // 166
-	int ltime; // 167
-	int _168;
-	int solid; // 169
-	int origin; // 170
-	int _171;
-	int origin_z; // 172
-	int oldorigin; // 173
-	int oldorigin_y; // 174
-	int oldorigin_z; // 175
-	int velocity; // 176
-	int velocity_y; // 177
-	int velocity_z; // 178
-	int angles; // 179
-	int angles_y; // 180
-	int angles_z; // 181
-	int avelocity; // 182
-	int avelocity_y; // 183
-	int avelocity_z; // 184
-	int punchangle_x; // 185
-	int punchangle_y; // 186
-	int punchangle_z; // 187
+	int _157[31];
 	int classname; // 188
-	int model; // 189
-	int frame; // 190
-	int skin; // 191
-	int effects; // 192
-	int mins; // 193
-	int _194;
-	int mins_z; // 195
-	int maxs; // 196
-	int _197;
-	int maxs_z; // 198
-	int size; // 199
-	int size_y; // 200
-	int size_z; // 201
-	int touch; // 202
-	int use; // 203
-	int think; // 204
-	int blocked; // 205
-	int nextthink; // 206
-	int _207[2];
-	int frags; // 209
-	int weapon; // 210
-	int weaponmodel; // 211
-	int weaponframe; // 212
-	int currentammo; // 213
-	int ammo_shells; // 214
-	int ammo_nails; // 215
-	int ammo_rockets; // 216
-	int ammo_cells; // 217
-	int items; // 218
-	int takedamage; // 219
-	int chain; // 220
-	int deadflag; // 221
-	int view_ofs; // 222
-	int view_ofs_y; // 223
-	int view_ofs_z; // 224
-	int button0; // 225
-	int button1; // 226
-	int button2; // 227
-	int impulse; // 228
-	int fixangle; // 229
-	int v_angle; // 230
-	int v_angle_y; // 231
-	int v_angle_z; // 232
-	int idealpitch; // 233
-	int netname; // 234
-	int enemy; // 235
+	int _189[47];
 	int flags; // 236
-	int colormap; // 237
-	int team; // 238
-	int max_health; // 239
-	int teleport_time; // 240
-	int armortype; // 241
-	int armorvalue; // 242
-	int waterlevel; // 243
-	int watertype; // 244
-	int ideal_yaw; // 245
-	int yaw_speed; // 246
-	int aiment; // 247
-	int goalentity; // 248
-	int spawnflags; // 249
-	int target; // 250
-	int targetname; // 251
-	int dmg_take; // 252
-	int dmg_save; // 253
-	int dmg_inflictor; // 254
-	int owner; // 255
-	int movedir; // 256
-	int movedir_y; // 257
-	int movedir_z; // 258
-	int message; // 259
-	int sounds; // 260
-	int noise; // 261
-	int noise1; // 262
-	int noise2; // 263
-	int noise3; // 264
-	int _265;
-	int ammocounter; // 266
-	int _267;
-	int v_viewangle; // 268
-	int v_viewangle_y; // 269
-	int _270;
-	int model_scale; // 271
-	int _272[2];
-	int model_scale_origin; // 274
-	int _275[2];
-	int model_offset; // 277
-	int _278[2];
-	int vr_itemId; // 280
-	int handtouch; // 281
-	int vr_wpntouch; // 282
-	int think2; // 283
-	int nextthink2; // 284
-	int weaponflags; // 285
-	int weapon2; // 286
-	int weaponmodel2; // 287
-	int weaponframe2; // 288
-	int weaponflags2; // 289
-	int weaponinst; // 290
-	int weaponinst2; // 291
-	int holsterweaponinst0; // 292
-	int holsterweaponinst1; // 293
-	int holsterweaponinst2; // 294
-	int holsterweaponinst3; // 295
-	int holsterweaponinst4; // 296
-	int holsterweaponinst5; // 297
-	int wi_uid; // 298
-	int wi_clip; // 299
-	int weaponclipsize; // 300
-	int weaponclipsize2; // 301
-	int holsterweapon0; // 302
-	int holsterweapon1; // 303
-	int holsterweapon2; // 304
-	int holsterweapon3; // 305
-	int holsterweapon4; // 306
-	int holsterweapon5; // 307
-	int holsterweaponmodel0; // 308
-	int holsterweaponmodel1; // 309
-	int _310;
-	int holsterweaponmodel3; // 311
-	int holsterweaponmodel4; // 312
-	int holsterweaponmodel5; // 313
-	int holsterweaponflags0; // 314
-	int holsterweaponflags1; // 315
-	int holsterweaponflags2; // 316
-	int holsterweaponflags3; // 317
-	int holsterweaponflags4; // 318
-	int holsterweaponflags5; // 319
-	int offhand_hotspot; // 320
-	int sawcord; // 321
-	int vr_flatscreen; // 322
-	int vr_prone; // 323
-	int vr_movejump; // 324
-	int vr_movewaterjump; // 325
-	int _326;
-	int vr_botswing; // 327
-	int vr_botswing_ph; // 328
-	int vr_botparry; // 329
-	int vr_botparry_at; // 330
-	int vr_botparry_until; // 331
-	int vr_botparry_next; // 332
-	int vr_botparries; // 333
-	int vr_botwindup; // 334
-	int vr_botaim_err; // 335
-	int _336[14];
-	int vr_botreach_at; // 350
-	int _351[4];
-	int vr_bothand_rel; // 355
-	int _356[2];
-	int vr_botoffhand_rel; // 358
-	int _359[6];
-	int vr_movegrapple_at; // 365
-	int _366[2];
-	int vr_movegrapple_rope_x; // 368
-	int _369[11];
-	int handpos; // 380
-	int _381[2];
-	int handrot; // 383
-	int _384[2];
-	int handvel; // 386
-	int _387[2];
-	int handthrowvel; // 389
-	int _390[3];
-	int handavel; // 393
-	int _394[2];
-	int handthrowpos; // 396
-	int _397[3];
-	int handthrowflick; // 400
-	int _401[2];
-	int offhandpos; // 403
-	int _404[2];
-	int offhandrot; // 406
-	int _407[2];
-	int offhandvel; // 409
-	int _410[2];
-	int offhandthrowvel; // 412
-	int _413[3];
-	int offhandavel; // 416
-	int _417[2];
-	int offhandthrowpos; // 419
-	int _420[3];
-	int offhandthrowflick; // 423
-	int _424[2];
-	int headvel; // 426
-	int _427[2];
-	int headpos; // 429
-	int _430[2];
-	int muzzlepos; // 432
-	int _433[2];
-	int offmuzzlepos; // 435
-	int _436[2];
-	int loadportpos; // 438
-	int _439[2];
-	int offloadportpos; // 441
-	int _442[2];
-	int loadportaxis; // 444
-	int _445[2];
-	int offloadportaxis; // 447
-	int _448[2];
-	int loadportface; // 450
-	int _451[2];
-	int offloadportface; // 453
-	int _454[2];
-	int launchofs; // 456
-	int _457[2];
-	int offlaunchofs; // 459
-	int _460[2];
-	int magboxpos; // 462
-	int _463[2];
-	int magboxx; // 465
-	int _466[2];
-	int magboxy; // 468
-	int _469[2];
-	int magboxz; // 471
-	int _472[2];
-	int offmagboxpos; // 474
-	int _475[2];
-	int offmagboxx; // 477
-	int _478[2];
-	int offmagboxy; // 480
-	int _481[2];
-	int offmagboxz; // 483
-	int _484[2];
-	int ammopouchpos; // 486
-	int _487[2];
-	int ammopouchx; // 489
-	int _490[2];
-	int ammopouchy; // 492
-	int _493[2];
-	int ammopouchz; // 495
-	int _496[2];
-	int shotrot; // 498
-	int _499[2];
-	int offshotrot; // 501
-	int _502[10];
-	int vr_spin; // 512
-	int _513[5];
-	int vr_stick_ofs; // 518
-	int _519[2];
-	int vr_stick_ang; // 521
-	int _522[2];
-	int vr_stick_anchor; // 524
-	int _525[3];
-	int vr_stick_at; // 528
-	int _529[2];
-	int vr_stick_dir; // 531
-	int _532[3];
-	int vr_stick_vel; // 535
-	int _536[2];
-	int vr_stick_spin; // 538
-	int _539[18];
-	int vr_embed_armseenoff; // 557
-	int _558[2];
-	int vr_embed_armseenmain; // 560
-	int _561[2];
-	int vr_embed_armeye; // 563
-	int _564[5];
-	int vr_stick_lean; // 569
-	int _570[46];
+	int _237[379];
 	float cVR_OffHand; // 616, no definition
 	float TRUE_; // 617, no definition
 	float VR_ATT_DAGGER_; // 618, no definition
@@ -428,65 +148,39 @@ struct qglobals
 	float QVR_VRBITS0_MAINHAND_PREVGRABBING_; // 621, no definition
 	float FL_MONSTER_; // 622, no definition
 	float QVR_VRBITS0_OFFHAND_RELOADING_; // 623, no definition
-	float VR_HANDGUARD_MAIN_; // 624, no definition
-	float QVR_VRBITS0_MAINHAND_RELOADING_; // 625, no definition
+	int _624[2];
 	float FL_ONGROUND_; // 626, no definition
-	int _627[2];
-	float QVR_VRBITS0_MAINHAND_RELOADFLICKING_; // 629, no definition
-	float QVR_VRBITS0_MAINHAND_PREVRELOADFLICKING_; // 630, no definition
-	float QVR_VRBITS0_HANDSTRACKED_; // 631, no definition
+	int _627[5];
 	float FL_FORCEGRABBABLE_; // 632, no definition
 	float QVR_HS_LEFT_SHOULDER_HOLSTER_; // 633, no definition
-	float AID_LAVA_NAILS_; // 634, no definition
+	int _634;
 	float QVR_HS_RIGHT_HIP_HOLSTER_; // 635, no definition
 	float AID_PLASMA_; // 636, no definition
 	float QVR_HS_RIGHT_UPPER_HOLSTER_; // 637, no definition
-	float MOVETYPE_BOUNCE_; // 638, no definition
-	int _639[2];
-	float SPAWNFLAG_SF_AI_BBOX_CHECK_; // 641, no definition
-	float QVR_VRBITS0_MAINHAND_BUSY_; // 642, no definition
-	float QVR_VRBITS0_OFFHAND_SECONDARY_; // 643, no definition
-	int _644[10];
+	int _638[16];
 	glm::vec3 VEC_ORIGIN_; // 654, no definition
 	int _657[15];
 	float IID_LAVA_NAILGUN_; // 672, no definition
-	float SVC_KILLEDMONSTER_; // 673, no definition
-	float IID_MULTI_ROCKET_; // 674, no definition
-	float SVC_TEMPENTITY_; // 675, no definition
+	int _673[3];
 	float IID_EMPATHY_SHIELDS_; // 676, no definition
-	float IID_HORN_OF_CONJURING_; // 677, no definition
+	int _677;
 	float movedist; // 678
 	float gameover; // 679
-	game::Str string_null; // 680
-	int QVR_SOUND_AXHIT_VOICE_; // 681
+	int _680[2];
 	game::Ent activator; // 682
 	game::Ent damage_attacker; // 683
 	float framecount; // 684
 	float skill; // 685
-	int _686[2];
-	float VR_GRAB_AMMO_POUCH_; // 688, no definition
-	float QVR_PARTICLE_PRESET_CONTACTSPARKS_; // 689, no definition
-	float QVR_PARTICLE_PRESET_BATTERYSMOKE_; // 690, no definition
-	float ad_OGREFISH_FISHING; // 691, no definition
+	int _686[6];
 	float VR_MELEE_JUMP_; // 692, no definition
-	float MGP_POISE_; // 693, no definition
+	int _693;
 	float VR_GUARD_NEAR_; // 694, no definition
 	float IID_NAILS_; // 695, no definition
 	float IID_ROCKETS_; // 696, no definition
 	float IID_CELLS_; // 697, no definition
-	int _698;
-	float ad_RND_OFFSET; // 699, no definition
-	int _700[14];
-	float MG3_BASE_HEALTH_; // 714, no definition
-	float ad_BMODTYPE_BRICK2; // 715, no definition
-	float VR_DUMMY_TYPES_; // 716, no definition
+	int _698[19];
 	float MG3_DEMON_DEATH9_; // 717, no definition
-	float MG3_HKNIGHT_DEATHB1_; // 718, no definition
-	float ad_BMODTYPE_BRICK6; // 719, no definition
-	float AR_NAV_NEAR_; // 720, no definition
-	float ad_BMODTYPE_BRICK8; // 721, no definition
-	float ad_CLIENT_CKEYSKIN4; // 722, no definition
-	int _723[3];
+	int _718[8];
 	float vr_pellet_damage; // 726
 	float vr_pellet_heavy_mult; // 727
 	float vr_pellet_heavy_health; // 728
@@ -497,57 +191,13 @@ struct qglobals
 	float vr_tracer_hand; // 733
 	glm::vec3 vr_tracer_from; // 734
 	float VR_SHOVE_MINSPEED_; // 737, no definition
-	float QVR_CFX_INTO_PROP_; // 738, no definition
-	float QVR_CFX_INTO_CHAMBER_; // 739, no definition
-	int _740[3];
+	int _738[5];
 	float item_taken; // 743
-	int _744[11];
-	int ITEM_NAME_SHELLS_; // 755
-	int ITEM_NAME_SPIKES_; // 756
-	int ITEM_NAME_ROCKETS_; // 757
-	int ITEM_NAME_LAVA_SPIKES_; // 758
-	int ITEM_NAME_MULTI_ROCKETS_; // 759
-	int ITEM_NAME_PLASMA_; // 760
-	int ITEM_NAME_CELLS_; // 761
-	int ITEM_NAME_ARMOR1_; // 762
-	int ITEM_NAME_ARMOR2_; // 763
-	int ITEM_NAME_ARMORINV_; // 764
-	int _765[41];
-	int mangle; // 806
-	int _807[4];
-	int dest; // 811
-	int _812[5];
-	int dest2; // 817
-	int _818[3];
-	int delay; // 821
-	int _822[8];
-	int finaldest; // 830
-	int _831[2];
-	int finalangle; // 833
-	int _834[2];
-	int count; // 836
-	int _837;
-	int state; // 838
-	int pos1; // 839
-	int _840[2];
-	int pos2; // 842
-	int _843[2];
-	int height; // 845
-	int _846[12];
-	int vr_pp_hit; // 858
-	int _859[44];
-	int mainhand_fgpulled; // 903
-	int _904[4];
+	int _744[164];
 	float cVR_Forcegrab_AfterFoe; // 908, no definition
-	int _909[7];
-	int fg_origin; // 916
-	int _917[2];
-	int fg_angles; // 919
-	int _920[5];
-	float vr_grip_sticky_test; // 925
-	int _926[17];
-	int headbutt_max_vec; // 943
-	int _944[4];
+	int _909[16];
+	int _925;
+	int _926[22];
 	int holsterhover[6]; // 948
 	int holsterprevhover[6]; // 954
 	int _960[35];
@@ -573,2344 +223,7 @@ struct qglobals
 	float vr_blow_more_x; // 1294, no definition
 	int _1295[118];
 	game::Ent vr_grab_made; // 1413, not saved
-	int _1414[13];
-	float vr_cvar_handles_bad; // 1427
-	int _1428;
-	float cvarh_deathmatch; // 1429
-	float cvarh_developer; // 1430
-	float cvarh_fraglimit; // 1431
-	float cvarh_gamecfg; // 1432
-	float cvarh_noexit; // 1433
-	float cvarh_r_wateralpha; // 1434
-	float cvarh_registered; // 1435
-	float cvarh_samelevel; // 1436
-	float cvarh_saved1; // 1437
-	float cvarh_saved2; // 1438
-	float cvarh_saved3; // 1439
-	float cvarh_saved4; // 1440
-	float cvarh_scratch1; // 1441
-	float cvarh_scratch2; // 1442
-	float cvarh_scratch3; // 1443
-	float cvarh_scratch4; // 1444
-	float cvarh_skill; // 1445
-	float cvarh_sv_accelerate; // 1446
-	float cvarh_sv_aim; // 1447
-	float cvarh_sv_friction; // 1448
-	float cvarh_sv_gravity; // 1449
-	float cvarh_sv_maxspeed; // 1450
-	float cvarh_sv_stopspeed; // 1451
-	float cvarh_teamplay; // 1452
-	float cvarh_temp1; // 1453
-	float cvarh_timelimit; // 1454
-	float cvarh_v_ipitch_level; // 1455
-	float cvarh_v_iroll_level; // 1456
-	float cvarh_v_iyaw_level; // 1457
-	game::PrefHandle cvarh_vr_2h_handoff; // 1458
-	float cvarh_vr_2h_spread_reduction; // 1459
-	float cvarh_vr_2h_throw_velocity_mult; // 1460
-	float cvarh_vr_ad_ammo_models; // 1461
-	float cvarh_vr_ad_enemy_pellet_speed; // 1462
-	float cvarh_vr_ad_everywhere; // 1463
-	float cvarh_vr_ad_evil; // 1464
-	float cvarh_vr_ad_healthvial_scale; // 1465
-	float cvarh_vr_ad_mounted; // 1466
-	float cvarh_vr_ad_mtest; // 1467
-	float cvarh_vr_ad_pellet_damage; // 1468
-	float cvarh_vr_ad_pellet_speed; // 1469
-	float cvarh_vr_ad_pellet_spread; // 1470
-	float cvarh_vr_ad_plasma_push; // 1471
-	float cvarh_vr_ad_plasmagun_cell; // 1472
-	float cvarh_vr_ad_plasmagun_speed; // 1473
-	float cvarh_vr_ad_projectiles; // 1474
-	float cvarh_vr_ad_resistance; // 1475
-	float cvarh_vr_ad_rules; // 1476
-	float cvarh_vr_ad_status; // 1477
-	float cvarh_vr_ad_test; // 1478
-	float cvarh_vr_ad_upgrades; // 1479
-	float cvarh_vr_ad_widowmaker_handful; // 1480
-	float cvarh_vr_ad_widowmaker_refire; // 1481
-	float cvarh_vr_ad_widowmaker_shot_pellets; // 1482
-	float cvarh_vr_ad_widowmaker_shot_volume; // 1483
-	float cvarh_vr_ad_widowmaker_spin; // 1484
-	float cvarh_vr_ad_widowmaker_spindown; // 1485
-	float cvarh_vr_ad_widowmaker_spinup; // 1486
-	float cvarh_vr_ad_widowmaker_tube; // 1487
-	float cvarh_vr_adgun_bolt_fx; // 1488
-	float cvarh_vr_adgun_crossbow_anim; // 1489
-	float cvarh_vr_adgun_crossbow_speed; // 1490
-	float cvarh_vr_adgun_drops; // 1491
-	float cvarh_vr_adgun_fx_scorch; // 1492
-	float cvarh_vr_adgun_hosecut; // 1493
-	float cvarh_vr_adgun_hosecut_speed; // 1494
-	float cvarh_vr_adgun_stream_alpha; // 1495
-	float cvarh_vr_adgun_stream_fire; // 1496
-	float cvarh_vr_adgun_tank_burst_burn; // 1497
-	float cvarh_vr_adgun_tank_burst_damage; // 1498
-	float cvarh_vr_adgun_tank_burst_poison; // 1499
-	float cvarh_vr_adgun_tank_burst_poisontime; // 1500
-	float cvarh_vr_adgun_tank_burst_radius; // 1501
-	float cvarh_vr_adgun_tank_field_cloud; // 1502
-	float cvarh_vr_adgun_tank_field_damage; // 1503
-	float cvarh_vr_adgun_tank_field_flames; // 1504
-	float cvarh_vr_adgun_tank_field_models; // 1505
-	float cvarh_vr_adgun_tank_field_radius; // 1506
-	float cvarh_vr_adgun_tank_field_smoke; // 1507
-	float cvarh_vr_adgun_tank_field_spread; // 1508
-	float cvarh_vr_adgun_tank_field_time; // 1509
-	float cvarh_vr_adgun_tank_health; // 1510
-	float cvarh_vr_adgun_tank_mass; // 1511
-	float cvarh_vr_adgun_tank_rope; // 1512
-	float cvarh_vr_adgun_tank_world; // 1513
-	float cvarh_vr_adgun_tank_worn; // 1514
-	float cvarh_vr_adgun_tank_worn_back; // 1515
-	float cvarh_vr_adgun_tank_worn_side; // 1516
-	float cvarh_vr_adknight_bolt_scale; // 1517
-	float cvarh_vr_admelee_drops; // 1518
-	float cvarh_vr_admelee_heavy_1h; // 1519
-	float cvarh_vr_admelee_heavy_damage; // 1520
-	float cvarh_vr_admelee_heavy_speed; // 1521
-	float cvarh_vr_admelee_heavy_stamina; // 1522
-	float cvarh_vr_admelee_sword_damage; // 1523
-	float cvarh_vr_agarmor_beasts; // 1524
-	float cvarh_vr_agarmor_block_cuts; // 1525
-	float cvarh_vr_agarmor_debris_time; // 1526
-	float cvarh_vr_agarmor_debug; // 1527
-	float cvarh_vr_agarmor_helmet_head; // 1528
-	float cvarh_vr_agarmor_impulse; // 1529
-	float cvarh_vr_agarmor_pool_dog; // 1530
-	float cvarh_vr_agarmor_pool_fiend; // 1531
-	float cvarh_vr_agarmor_pool_ogre; // 1532
-	float cvarh_vr_agarmor_pool_scrag; // 1533
-	float cvarh_vr_agarmor_rule; // 1534
-	float cvarh_vr_agarmor_skill0; // 1535
-	float cvarh_vr_agarmor_skill0_pieces; // 1536
-	float cvarh_vr_agarmor_skill0_type; // 1537
-	float cvarh_vr_agarmor_skill1; // 1538
-	float cvarh_vr_agarmor_skill1_pieces; // 1539
-	float cvarh_vr_agarmor_skill1_type; // 1540
-	float cvarh_vr_agarmor_skill2; // 1541
-	float cvarh_vr_agarmor_skill2_pieces; // 1542
-	float cvarh_vr_agarmor_skill2_type; // 1543
-	float cvarh_vr_agarmor_skill3; // 1544
-	float cvarh_vr_agarmor_skill3_pieces; // 1545
-	float cvarh_vr_agarmor_skill3_type; // 1546
-	float cvarh_vr_agarmor_split; // 1547
-	float cvarh_vr_agarmor_split_impulse; // 1548
-	float cvarh_vr_agarmor_test; // 1549
-	float cvarh_vr_agarms_shoulder; // 1550
-	float cvarh_vr_agdknight; // 1551
-	float cvarh_vr_agdknight_cast_cooldown; // 1552
-	float cvarh_vr_agknight; // 1553
-	float cvarh_vr_agknight_ranged_pickup; // 1554
-	float cvarh_vr_aglegs; // 1555
-	float cvarh_vr_agrunt_ai_accuracy; // 1556
-	float cvarh_vr_agrunt_ai_aggression; // 1557
-	float cvarh_vr_agrunt_ai_firerate; // 1558
-	float cvarh_vr_agrunt_ai_reaction; // 1559
-	float cvarh_vr_agrunt_ai_retreat; // 1560
-	float cvarh_vr_agrunt_ai_skill; // 1561
-	float cvarh_vr_agrunt_aim_error; // 1562
-	float cvarh_vr_agrunt_aim_exposed; // 1563
-	float cvarh_vr_agrunt_aim_exposed_hold; // 1564
-	float cvarh_vr_agrunt_aim_exposed_show; // 1565
-	float cvarh_vr_agrunt_aim_twist; // 1566
-	float cvarh_vr_agrunt_armor_crack_attn; // 1567
-	float cvarh_vr_agrunt_armor_crack_volume; // 1568
-	float cvarh_vr_agrunt_atk_stand; // 1569
-	float cvarh_vr_agrunt_bayonet_chance_easy; // 1570
-	float cvarh_vr_agrunt_bayonet_chance_hard; // 1571
-	float cvarh_vr_agrunt_bayonet_chance_nm; // 1572
-	float cvarh_vr_agrunt_bayonet_chance_normal; // 1573
-	float cvarh_vr_agrunt_blade_arm; // 1574
-	float cvarh_vr_agrunt_blade_fx; // 1575
-	float cvarh_vr_agrunt_blade_hand_zone; // 1576
-	float cvarh_vr_agrunt_blade_least; // 1577
-	float cvarh_vr_agrunt_blade_stagger_speed; // 1578
-	float cvarh_vr_agrunt_blade_stagger_time; // 1579
-	float cvarh_vr_agrunt_blast_safe; // 1580
-	float cvarh_vr_agrunt_damage_scale; // 1581
-	float cvarh_vr_agrunt_dazzle; // 1582
-	float cvarh_vr_agrunt_dazzle_bend; // 1583
-	float cvarh_vr_agrunt_dazzle_build; // 1584
-	float cvarh_vr_agrunt_dazzle_cone; // 1585
-	float cvarh_vr_agrunt_dazzle_dark; // 1586
-	float cvarh_vr_agrunt_dazzle_dual; // 1587
-	float cvarh_vr_agrunt_dazzle_elbow; // 1588
-	float cvarh_vr_agrunt_dazzle_face_fwd; // 1589
-	float cvarh_vr_agrunt_dazzle_face_left; // 1590
-	float cvarh_vr_agrunt_dazzle_face_up; // 1591
-	float cvarh_vr_agrunt_dazzle_fade; // 1592
-	float cvarh_vr_agrunt_dazzle_near; // 1593
-	float cvarh_vr_agrunt_dazzle_pose; // 1594
-	float cvarh_vr_agrunt_dazzle_range; // 1595
-	float cvarh_vr_agrunt_dazzle_spread; // 1596
-	float cvarh_vr_agrunt_dazzle_threshold; // 1597
-	float cvarh_vr_agrunt_debug; // 1598
-	float cvarh_vr_agrunt_disarm; // 1599
-	float cvarh_vr_agrunt_disarm_damage; // 1600
-	float cvarh_vr_agrunt_disarm_deliberate; // 1601
-	float cvarh_vr_agrunt_disarm_stagger; // 1602
-	float cvarh_vr_agrunt_disarm_swing; // 1603
-	float cvarh_vr_agrunt_disarm_throw; // 1604
-	float cvarh_vr_agrunt_disarm_yank; // 1605
-	float cvarh_vr_agrunt_down_swing; // 1606
-	float cvarh_vr_agrunt_dual_chance; // 1607
-	float cvarh_vr_agrunt_dual_penalty; // 1608
-	float cvarh_vr_agrunt_dual_pickup; // 1609
-	float cvarh_vr_agrunt_fall_drop; // 1610
-	float cvarh_vr_agrunt_fall_impact_held; // 1611
-	float cvarh_vr_agrunt_fall_impact_reach; // 1612
-	float cvarh_vr_agrunt_fall_impact_speed; // 1613
-	float cvarh_vr_agrunt_fall_impact_time; // 1614
-	float cvarh_vr_agrunt_fall_impact_window; // 1615
-	float cvarh_vr_agrunt_fall_keep; // 1616
-	float cvarh_vr_agrunt_fall_keep_impact; // 1617
-	float cvarh_vr_agrunt_flaregun; // 1618
-	float cvarh_vr_agrunt_freeze; // 1619
-	float cvarh_vr_agrunt_friendly_care; // 1620
-	float cvarh_vr_agrunt_friendly_giveup; // 1621
-	float cvarh_vr_agrunt_grab_gap; // 1622
-	float cvarh_vr_agrunt_grab_leniency; // 1623
-	float cvarh_vr_agrunt_grab_slack; // 1624
-	float cvarh_vr_agrunt_grab_speed; // 1625
-	float cvarh_vr_agrunt_guard_holdfire; // 1626
-	float cvarh_vr_agrunt_melee_dmg_axe; // 1627
-	float cvarh_vr_agrunt_melee_dmg_bayonet; // 1628
-	float cvarh_vr_agrunt_melee_dmg_chainsaw; // 1629
-	float cvarh_vr_agrunt_melee_dmg_fist; // 1630
-	float cvarh_vr_agrunt_melee_dmg_gunbutt; // 1631
-	float cvarh_vr_agrunt_melee_dmg_hammer; // 1632
-	float cvarh_vr_agrunt_melee_dmg_sword; // 1633
-	float cvarh_vr_agrunt_melee_speed; // 1634
-	float cvarh_vr_agrunt_mspace; // 1635
-	float cvarh_vr_agrunt_mspace_max; // 1636
-	float cvarh_vr_agrunt_mspace_min; // 1637
-	float cvarh_vr_agrunt_mspace_reach; // 1638
-	float cvarh_vr_agrunt_mspace_speed; // 1639
-	float cvarh_vr_agrunt_parry; // 1640
-	float cvarh_vr_agrunt_parry_chance; // 1641
-	float cvarh_vr_agrunt_parry_cost; // 1642
-	float cvarh_vr_agrunt_parry_count; // 1643
-	float cvarh_vr_agrunt_parry_damage; // 1644
-	float cvarh_vr_agrunt_parry_disarm; // 1645
-	float cvarh_vr_agrunt_parry_react; // 1646
-	float cvarh_vr_agrunt_parry_react_rand; // 1647
-	float cvarh_vr_agrunt_parry_recover; // 1648
-	float cvarh_vr_agrunt_parry_strikes_only; // 1649
-	float cvarh_vr_agrunt_pcat_fist_chance; // 1650
-	float cvarh_vr_agrunt_pcat_fist_delay; // 1651
-	float cvarh_vr_agrunt_pcat_fist_guard; // 1652
-	float cvarh_vr_agrunt_pcat_fist_pre; // 1653
-	float cvarh_vr_agrunt_pcat_fist_range; // 1654
-	float cvarh_vr_agrunt_pcat_fist_windup; // 1655
-	float cvarh_vr_agrunt_pcat_gun_chance; // 1656
-	float cvarh_vr_agrunt_pcat_gun_delay; // 1657
-	float cvarh_vr_agrunt_pcat_gun_guard; // 1658
-	float cvarh_vr_agrunt_pcat_gun_pre; // 1659
-	float cvarh_vr_agrunt_pcat_gun_range; // 1660
-	float cvarh_vr_agrunt_pcat_gun_windup; // 1661
-	float cvarh_vr_agrunt_pcat_melee_chance; // 1662
-	float cvarh_vr_agrunt_pcat_melee_delay; // 1663
-	float cvarh_vr_agrunt_pcat_melee_guard; // 1664
-	float cvarh_vr_agrunt_pcat_melee_pre; // 1665
-	float cvarh_vr_agrunt_pcat_melee_range; // 1666
-	float cvarh_vr_agrunt_pcat_melee_windup; // 1667
-	float cvarh_vr_agrunt_pcat_prop_chance; // 1668
-	float cvarh_vr_agrunt_pcat_prop_delay; // 1669
-	float cvarh_vr_agrunt_pcat_prop_guard; // 1670
-	float cvarh_vr_agrunt_pcat_prop_pre; // 1671
-	float cvarh_vr_agrunt_pcat_prop_range; // 1672
-	float cvarh_vr_agrunt_pcat_prop_windup; // 1673
-	float cvarh_vr_agrunt_pose_lod; // 1674
-	float cvarh_vr_agrunt_pose_lod_frames; // 1675
-	float cvarh_vr_agrunt_pose_lod_near; // 1676
-	float cvarh_vr_agrunt_preparry; // 1677
-	float cvarh_vr_agrunt_preparry_chance; // 1678
-	float cvarh_vr_agrunt_preparry_delay_max; // 1679
-	float cvarh_vr_agrunt_preparry_delay_min; // 1680
-	float cvarh_vr_agrunt_preparry_guard_max; // 1681
-	float cvarh_vr_agrunt_preparry_guard_min; // 1682
-	float cvarh_vr_agrunt_preparry_interval; // 1683
-	float cvarh_vr_agrunt_preparry_melee; // 1684
-	float cvarh_vr_agrunt_preparry_range; // 1685
-	float cvarh_vr_agrunt_preparry_recover_max; // 1686
-	float cvarh_vr_agrunt_preparry_recover_min; // 1687
-	float cvarh_vr_agrunt_preparry_shove; // 1688
-	float cvarh_vr_agrunt_ragfire; // 1689
-	float cvarh_vr_agrunt_ragfire_aim; // 1690
-	float cvarh_vr_agrunt_ragfire_cone; // 1691
-	float cvarh_vr_agrunt_ragfire_error; // 1692
-	float cvarh_vr_agrunt_ragfire_head; // 1693
-	float cvarh_vr_agrunt_ragfire_held; // 1694
-	float cvarh_vr_agrunt_ragfire_rate; // 1695
-	int _1696;
-	float cvarh_vr_agrunt_ragfire_steer; // 1697
-	float cvarh_vr_agrunt_ragfire_wrist; // 1698
-	float cvarh_vr_agrunt_ragweapon_check; // 1699
-	float cvarh_vr_agrunt_range; // 1700
-	float cvarh_vr_agrunt_range_scale; // 1701
-	float cvarh_vr_agrunt_range_walkfire; // 1702
-	float cvarh_vr_agrunt_react_parry; // 1703
-	float cvarh_vr_agrunt_rearm; // 1704
-	float cvarh_vr_agrunt_rearm_idle; // 1705
-	float cvarh_vr_agrunt_rearm_punch; // 1706
-	float cvarh_vr_agrunt_rearm_range; // 1707
-	float cvarh_vr_agrunt_reload_ssg; // 1708
-	float cvarh_vr_agrunt_reload_time; // 1709
-	float cvarh_vr_agrunt_repl; // 1710
-	float cvarh_vr_agrunt_repl_ad; // 1711
-	float cvarh_vr_agrunt_repl_common; // 1712
-	float cvarh_vr_agrunt_repl_crossbow; // 1713
-	float cvarh_vr_agrunt_repl_dguard; // 1714
-	float cvarh_vr_agrunt_repl_dual; // 1715
-	float cvarh_vr_agrunt_repl_gunaxe; // 1716
-	float cvarh_vr_agrunt_repl_id; // 1717
-	float cvarh_vr_agrunt_repl_mp; // 1718
-	float cvarh_vr_agrunt_repl_rare; // 1719
-	float cvarh_vr_agrunt_repl_rare_map; // 1720
-	float cvarh_vr_agrunt_repl_seed; // 1721
-	float cvarh_vr_agrunt_repl_skill0; // 1722
-	float cvarh_vr_agrunt_repl_skill1; // 1723
-	float cvarh_vr_agrunt_repl_skill2; // 1724
-	float cvarh_vr_agrunt_repl_skill3; // 1725
-	float cvarh_vr_agrunt_repl_uncommon; // 1726
-	float cvarh_vr_agrunt_repl_variants; // 1727
-	float cvarh_vr_agrunt_reserve; // 1728
-	float cvarh_vr_agrunt_saw_drop_running; // 1729
-	float cvarh_vr_agrunt_saw_start; // 1730
-	float cvarh_vr_agrunt_second_combat_range; // 1731
-	float cvarh_vr_agrunt_second_combat_time; // 1732
-	float cvarh_vr_agrunt_second_range; // 1733
-	float cvarh_vr_agrunt_second_reach; // 1734
-	float cvarh_vr_agrunt_second_time; // 1735
-	float cvarh_vr_agrunt_seek_shun; // 1736
-	float cvarh_vr_agrunt_seek_timeout; // 1737
-	float cvarh_vr_agrunt_shot_drawn; // 1738
-	float cvarh_vr_agrunt_shotdisarm; // 1739
-	float cvarh_vr_agrunt_shotdisarm_block; // 1740
-	float cvarh_vr_agrunt_shotdisarm_chance; // 1741
-	float cvarh_vr_agrunt_shotdisarm_chance_scale; // 1742
-	float cvarh_vr_agrunt_shotdisarm_cooldown; // 1743
-	float cvarh_vr_agrunt_shotdisarm_damage; // 1744
-	float cvarh_vr_agrunt_shotdisarm_debug; // 1745
-	float cvarh_vr_agrunt_shotdisarm_hand_w; // 1746
-	float cvarh_vr_agrunt_shotdisarm_near; // 1747
-	float cvarh_vr_agrunt_shotdisarm_parts; // 1748
-	float cvarh_vr_agrunt_shotdisarm_proj; // 1749
-	float cvarh_vr_agrunt_shotdisarm_proj_chance; // 1750
-	float cvarh_vr_agrunt_shotdisarm_proj_max; // 1751
-	float cvarh_vr_agrunt_shotdisarm_proj_near; // 1752
-	float cvarh_vr_agrunt_shotdisarm_proj_ref; // 1753
-	float cvarh_vr_agrunt_shotdisarm_w_blast; // 1754
-	float cvarh_vr_agrunt_shotdisarm_w_lightning; // 1755
-	float cvarh_vr_agrunt_shotdisarm_w_nail; // 1756
-	float cvarh_vr_agrunt_shotdisarm_w_pellet; // 1757
-	float cvarh_vr_agrunt_shotdisarm_w_splash; // 1758
-	float cvarh_vr_agrunt_shotdisarm_weapon_w; // 1759
-	float cvarh_vr_agrunt_shotdisarm_window; // 1760
-	float cvarh_vr_agrunt_shove; // 1761
-	float cvarh_vr_agrunt_shove_close; // 1762
-	float cvarh_vr_agrunt_speed; // 1763
-	float cvarh_vr_agrunt_speed_back; // 1764
-	float cvarh_vr_agrunt_speed_strafe; // 1765
-	float cvarh_vr_agrunt_strafe_lean; // 1766
-	float cvarh_vr_agrunt_strafe_turn; // 1767
-	float cvarh_vr_agrunt_strike_beat; // 1768
-	float cvarh_vr_agrunt_strike_broad; // 1769
-	float cvarh_vr_agrunt_strike_demo; // 1770
-	float cvarh_vr_agrunt_strike_precise; // 1771
-	float cvarh_vr_agrunt_strike_precise_mult; // 1772
-	float cvarh_vr_agrunt_strike_raised; // 1773
-	float cvarh_vr_agrunt_strike_shoulder; // 1774
-	float cvarh_vr_agrunt_strike_torso; // 1775
-	float cvarh_vr_agrunt_take_bend; // 1776
-	float cvarh_vr_agrunt_take_bend_kneel; // 1777
-	float cvarh_vr_agrunt_taunt; // 1778
-	float cvarh_vr_agrunt_test; // 1779
-	float cvarh_vr_agrunt_test_from; // 1780
-	float cvarh_vr_agrunt_test_kind; // 1781
-	int _1782;
-	float cvarh_vr_agrunt_think_lod_frames; // 1783
-	float cvarh_vr_agrunt_thrust_back_t; // 1784
-	float cvarh_vr_agrunt_thrust_draw_t; // 1785
-	float cvarh_vr_agrunt_thrust_drive_t; // 1786
-	float cvarh_vr_agrunt_thrust_hit; // 1787
-	float cvarh_vr_agrunt_thrust_hold_t; // 1788
-	float cvarh_vr_agrunt_thrust_keep; // 1789
-	float cvarh_vr_agrunt_thrust_step_draw; // 1790
-	float cvarh_vr_agrunt_thrust_step_drive; // 1791
-	float cvarh_vr_agrunt_tug; // 1792
-	float cvarh_vr_agrunt_tug_break_force; // 1793
-	float cvarh_vr_agrunt_tug_break_impulse; // 1794
-	float cvarh_vr_agrunt_tug_downed_scale; // 1795
-	float cvarh_vr_agrunt_tug_flail; // 1796
-	float cvarh_vr_agrunt_tug_hand_channel; // 1797
-	float cvarh_vr_agrunt_tug_hand_gap; // 1798
-	float cvarh_vr_agrunt_tug_hand_index; // 1799
-	float cvarh_vr_agrunt_tug_hand_palm; // 1800
-	float cvarh_vr_agrunt_tug_hand_reach; // 1801
-	float cvarh_vr_agrunt_tug_hold_max; // 1802
-	float cvarh_vr_agrunt_tug_hurt; // 1803
-	float cvarh_vr_agrunt_tug_hurt_ease; // 1804
-	float cvarh_vr_agrunt_tug_ik_stretch; // 1805
-	float cvarh_vr_agrunt_tug_let_go; // 1806
-	float cvarh_vr_agrunt_tug_measure; // 1807
-	float cvarh_vr_agrunt_tug_pull_force; // 1808
-	float cvarh_vr_agrunt_tug_pull_time; // 1809
-	float cvarh_vr_agrunt_tug_second_grab; // 1810
-	float cvarh_vr_agrunt_tug_snap; // 1811
-	float cvarh_vr_agrunt_tug_stiffness; // 1812
-	float cvarh_vr_agrunt_tug_strength; // 1813
-	float cvarh_vr_agrunt_tug_strike; // 1814
-	float cvarh_vr_agrunt_tug_strike_swing; // 1815
-	float cvarh_vr_agrunt_tug_sway; // 1816
-	float cvarh_vr_agrunt_tug_two_hand_ease; // 1817
-	float cvarh_vr_agrunt_tug_two_hand_mult; // 1818
-	float cvarh_vr_agrunt_tug_won_stumble; // 1819
-	float cvarh_vr_agrunt_upper; // 1820
-	float cvarh_vr_agrunt_vol_blow; // 1821
-	float cvarh_vr_agrunt_vol_shot_hand; // 1822
-	float cvarh_vr_agrunt_vol_shot_weapon; // 1823
-	float cvarh_vr_agrunt_vol_strike; // 1824
-	float cvarh_vr_agrunt_w_adcenturion; // 1825
-	float cvarh_vr_agrunt_w_adcrossbow; // 1826
-	float cvarh_vr_agrunt_w_addefender; // 1827
-	float cvarh_vr_agrunt_w_adfumigator; // 1828
-	float cvarh_vr_agrunt_w_adgrenade; // 1829
-	float cvarh_vr_agrunt_w_adheavy; // 1830
-	float cvarh_vr_agrunt_w_adplasma; // 1831
-	float cvarh_vr_agrunt_w_adpyro; // 1832
-	float cvarh_vr_agrunt_w_adrocket; // 1833
-	float cvarh_vr_agrunt_w_adsword; // 1834
-	float cvarh_vr_agrunt_w_axe; // 1835
-	float cvarh_vr_agrunt_w_chainsaw; // 1836
-	float cvarh_vr_agrunt_w_crowbar; // 1837
-	float cvarh_vr_agrunt_w_dagger; // 1838
-	float cvarh_vr_agrunt_w_dprince; // 1839
-	float cvarh_vr_agrunt_w_enfrifle; // 1840
-	float cvarh_vr_agrunt_w_fists; // 1841
-	float cvarh_vr_agrunt_w_gl; // 1842
-	float cvarh_vr_agrunt_w_gruntgun; // 1843
-	float cvarh_vr_agrunt_w_judge; // 1844
-	float cvarh_vr_agrunt_w_justice; // 1845
-	float cvarh_vr_agrunt_w_lg; // 1846
-	float cvarh_vr_agrunt_w_nailgun; // 1847
-	float cvarh_vr_agrunt_w_nailpistol; // 1848
-	float cvarh_vr_agrunt_w_packs; // 1849
-	float cvarh_vr_agrunt_w_phantom; // 1850
-	float cvarh_vr_agrunt_w_plasmagun; // 1851
-	float cvarh_vr_agrunt_w_revolver; // 1852
-	float cvarh_vr_agrunt_w_rl; // 1853
-	float cvarh_vr_agrunt_w_shadowaxe; // 1854
-	float cvarh_vr_agrunt_w_shotgun; // 1855
-	float cvarh_vr_agrunt_w_sng; // 1856
-	float cvarh_vr_agrunt_w_ssg; // 1857
-	float cvarh_vr_agrunt_w_sword; // 1858
-	float cvarh_vr_agrunt_w_widowmaker; // 1859
-	float cvarh_vr_agrunt_weapon_undrawn; // 1860
-	float cvarh_vr_agrunt_windup_ahead; // 1861
-	float cvarh_vr_agrunt_windup_back; // 1862
-	float cvarh_vr_agrunt_windup_chance; // 1863
-	float cvarh_vr_agrunt_windup_delay_max; // 1864
-	float cvarh_vr_agrunt_windup_delay_min; // 1865
-	float cvarh_vr_agrunt_windup_guard_max; // 1866
-	float cvarh_vr_agrunt_windup_guard_min; // 1867
-	float cvarh_vr_agrunt_windup_high; // 1868
-	float cvarh_vr_agrunt_windup_low; // 1869
-	float cvarh_vr_agrunt_windup_parry; // 1870
-	float cvarh_vr_agrunt_windup_range; // 1871
-	float cvarh_vr_agrunt_windup_read; // 1872
-	float cvarh_vr_agrunt_windup_rearm; // 1873
-	float cvarh_vr_agrunt_windup_recover_max; // 1874
-	float cvarh_vr_agrunt_windup_recover_min; // 1875
-	float cvarh_vr_agrunt_windup_side; // 1876
-	float cvarh_vr_agtune_test; // 1877
-	float cvarh_vr_ai_enhanced; // 1878
-	float cvarh_vr_ai_prop_push; // 1879
-	float cvarh_vr_ai_props; // 1880
-	float cvarh_vr_air_supply; // 1881
-	float cvarh_vr_ammo_color_debug; // 1882
-	float cvarh_vr_ammo_color_seen; // 1883
-	float cvarh_vr_ammo_color_seen2; // 1884
-	float cvarh_vr_ammo_color_seen3; // 1885
-	float cvarh_vr_ammo_color_seen4; // 1886
-	float cvarh_vr_ammo_color_warn; // 1887
-	game::PrefHandle cvarh_vr_ammo_pouch_mags_max; // 1888
-	game::PrefHandle cvarh_vr_ammo_switch_empty_hand; // 1889
-	float cvarh_vr_ammobox_drops; // 1890
-	float cvarh_vr_ammobox_drops_chance_mult; // 1891
-	float cvarh_vr_ammocolor_test; // 1892
-	float cvarh_vr_arena; // 1893
-	float cvarh_vr_arena_alive_cap; // 1894
-	float cvarh_vr_arena_alive_grow; // 1895
-	float cvarh_vr_arena_alive_max; // 1896
-	float cvarh_vr_arena_armor_every; // 1897
-	float cvarh_vr_arena_banners; // 1898
-	float cvarh_vr_arena_boss_every; // 1899
-	float cvarh_vr_arena_boss_health; // 1900
-	float cvarh_vr_arena_burst; // 1901
-	float cvarh_vr_arena_corpse_fade; // 1902
-	float cvarh_vr_arena_corpse_max; // 1903
-	float cvarh_vr_arena_countdown; // 1904
-	float cvarh_vr_arena_countdown_sound; // 1905
-	float cvarh_vr_arena_director; // 1906
-	float cvarh_vr_arena_foe_armor; // 1907
-	float cvarh_vr_arena_foe_armor_from; // 1908
-	float cvarh_vr_arena_foe_armor_scale; // 1909
-	float cvarh_vr_arena_goto; // 1910
-	float cvarh_vr_arena_gun_max; // 1911
-	float cvarh_vr_arena_item_waves; // 1912
-	float cvarh_vr_arena_max_alive; // 1913
-	float cvarh_vr_arena_medkits_after; // 1914
-	float cvarh_vr_arena_nav; // 1915
-	float cvarh_vr_arena_perk_count; // 1916
-	float cvarh_vr_arena_perks; // 1917
-	float cvarh_vr_arena_perks_test; // 1918
-	float cvarh_vr_arena_quick_kill; // 1919
-	float cvarh_vr_arena_scatter; // 1920
-	float cvarh_vr_arena_score_kill; // 1921
-	float cvarh_vr_arena_seed; // 1922
-	float cvarh_vr_arena_shards; // 1923
-	float cvarh_vr_arena_skill_impact; // 1924
-	float cvarh_vr_arena_spawn_gap; // 1925
-	float cvarh_vr_arena_test; // 1926
-	float cvarh_vr_arena_theme_banner; // 1927
-	float cvarh_vr_arena_wave_rest; // 1928
-	float cvarh_vr_arena_wave_size; // 1929
-	float cvarh_vr_arena_xray; // 1930
-	float cvarh_vr_arena_xray_left; // 1931
-	float cvarh_vr_arena_xray_shown; // 1932
-	float cvarh_vr_armor_scale; // 1933
-	float cvarh_vr_armor_wear; // 1934
-	float cvarh_vr_armoredfoes_chance; // 1935
-	float cvarh_vr_armourstudio_anim; // 1936
-	float cvarh_vr_attach_daggers; // 1937
-	float cvarh_vr_attach_probe_drawn; // 1938
-	float cvarh_vr_attach_probe_x; // 1939
-	float cvarh_vr_attach_probe_y; // 1940
-	float cvarh_vr_attach_probe_z; // 1941
-	float cvarh_vr_attach_pull_button; // 1942
-	float cvarh_vr_attach_pull_radius; // 1943
-	float cvarh_vr_attach_snap_angle; // 1944
-	float cvarh_vr_attach_snap_radius; // 1945
-	float cvarh_vr_axestick; // 1946
-	float cvarh_vr_axestick_bleed; // 1947
-	float cvarh_vr_axestick_tug; // 1948
-	float cvarh_vr_bash; // 1949
-	float cvarh_vr_bash_damage; // 1950
-	float cvarh_vr_bash_deflect_radius; // 1951
-	float cvarh_vr_bash_deflect_window; // 1952
-	float cvarh_vr_bash_push; // 1953
-	float cvarh_vr_bash_sound; // 1954
-	float cvarh_vr_bash_speed; // 1955
-	float cvarh_vr_blood_tally; // 1956
-	float cvarh_vr_blood_tally_drawn; // 1957
-	float cvarh_vr_bot_aim_error; // 1958
-	float cvarh_vr_bot_dual_wield; // 1959
-	float cvarh_vr_bot_freeze; // 1960
-	float cvarh_vr_bot_navmesh; // 1961
-	float cvarh_vr_bot_navmesh_detour; // 1962
-	float cvarh_vr_bot_navmesh_memory; // 1963
-	float cvarh_vr_bot_navmesh_range; // 1964
-	float cvarh_vr_bot_parry_chance; // 1965
-	float cvarh_vr_bot_reaction; // 1966
-	float cvarh_vr_bot_swing_windup; // 1967
-	float cvarh_vr_box3d_hand_mass; // 1968
-	float cvarh_vr_box3d_hand_props; // 1969
-	float cvarh_vr_box3d_hand_push; // 1970
-	float cvarh_vr_box3d_player_radius; // 1971
-	float cvarh_vr_box3d_press_back; // 1972
-	float cvarh_vr_box3d_weapon_arm_mass; // 1973
-	float cvarh_vr_box3d_weapon_push; // 1974
-	float cvarh_vr_burn_blast; // 1975
-	float cvarh_vr_burn_blast_flesh; // 1976
-	float cvarh_vr_burn_corpse_damage; // 1977
-	float cvarh_vr_burn_corpse_time; // 1978
-	float cvarh_vr_burn_corpses; // 1979
-	float cvarh_vr_burn_crate_break; // 1980
-	float cvarh_vr_burn_crate_char; // 1981
-	float cvarh_vr_burn_crate_flame_size; // 1982
-	float cvarh_vr_burn_crate_flames; // 1983
-	float cvarh_vr_burn_crate_gap; // 1984
-	float cvarh_vr_burn_crate_spread; // 1985
-	float cvarh_vr_burn_crate_time; // 1986
-	float cvarh_vr_burn_crates; // 1987
-	float cvarh_vr_burn_damage; // 1988
-	float cvarh_vr_burn_drop; // 1989
-	float cvarh_vr_burn_drop_time; // 1990
-	float cvarh_vr_burn_flame_size; // 1991
-	float cvarh_vr_burn_flame_small; // 1992
-	float cvarh_vr_burn_flame_tilt; // 1993
-	float cvarh_vr_burn_flames; // 1994
-	float cvarh_vr_burn_flames_max; // 1995
-	float cvarh_vr_burn_flesh_catch; // 1996
-	float cvarh_vr_burn_lava; // 1997
-	float cvarh_vr_burn_lava_bodies; // 1998
-	float cvarh_vr_burn_lava_gib; // 1999
-	float cvarh_vr_burn_lava_nails; // 2000
-	float cvarh_vr_burn_lava_player; // 2001
-	float cvarh_vr_burn_map_monsters; // 2002
-	float cvarh_vr_burn_nail_burning; // 2003
-	float cvarh_vr_burn_nail_convert; // 2004
-	float cvarh_vr_burn_nail_reach; // 2005
-	float cvarh_vr_burn_nail_sound; // 2006
-	float cvarh_vr_burn_piece_flame_size; // 2007
-	float cvarh_vr_burn_piece_flames; // 2008
-	float cvarh_vr_burn_piece_gap; // 2009
-	float cvarh_vr_burn_piece_time; // 2010
-	float cvarh_vr_burn_pieces; // 2011
-	float cvarh_vr_burn_self; // 2012
-	float cvarh_vr_burn_self_haptic; // 2013
-	float cvarh_vr_burn_self_time; // 2014
-	float cvarh_vr_burn_sound; // 2015
-	float cvarh_vr_burn_sound_max; // 2016
-	float cvarh_vr_burn_spread; // 2017
-	float cvarh_vr_burn_test; // 2018
-	float cvarh_vr_burn_time; // 2019
-	float cvarh_vr_burn_touch; // 2020
-	float cvarh_vr_burn_water_douse; // 2021
-	float cvarh_vr_burnmark_test; // 2022
-	float cvarh_vr_button_prop; // 2023
-	float cvarh_vr_button_prop_reach; // 2024
-	float cvarh_vr_button_throw; // 2025
-	float cvarh_vr_button_throw_speed; // 2026
-	float cvarh_vr_button_weapon_reach; // 2027
-	float cvarh_vr_campaign; // 2028
-	float cvarh_vr_carry; // 2029
-	float cvarh_vr_carry_autocollect; // 2030
-	float cvarh_vr_carry_full_cue; // 2031
-	float cvarh_vr_carry_melee_mult; // 2032
-	float cvarh_vr_carry_nudge; // 2033
-	float cvarh_vr_carry_slam; // 2034
-	float cvarh_vr_carry_slam_damage; // 2035
-	float cvarh_vr_carry_slam_height; // 2036
-	float cvarh_vr_carry_slam_speed; // 2037
-	float cvarh_vr_carry_slam_window; // 2038
-	float cvarh_vr_carry_take; // 2039
-	float cvarh_vr_carry_throw_damage; // 2040
-	float cvarh_vr_carry_throw_mult; // 2041
-	float cvarh_vr_carry_two_hands; // 2042
-	float cvarh_vr_carry_two_hands_solid; // 2043
-	game::PrefHandle cvarh_vr_cellcord_hammer; // 2044
-	game::PrefHandle cvarh_vr_cellcord_lance; // 2045
-	game::PrefHandle cvarh_vr_cellcord_laser; // 2046
-	game::PrefHandle cvarh_vr_cellcord_superaxe; // 2047
-	float cvarh_vr_chainsaw_damage; // 2048
-	float cvarh_vr_chainsaw_drop_fuel_min; // 2049
-	float cvarh_vr_chainsaw_drop_run; // 2050
-	float cvarh_vr_chainsaw_fail_pulls_max; // 2051
-	float cvarh_vr_chainsaw_fail_pulls_min; // 2052
-	float cvarh_vr_chainsaw_fuel_use; // 2053
-	float cvarh_vr_chainsaw_idle_fuel_use; // 2054
-	float cvarh_vr_chainsaw_shake_ground; // 2055
-	float cvarh_vr_chainsaw_smoke; // 2056
-	float cvarh_vr_chainsaw_start_chance; // 2057
-	float cvarh_vr_cheat_ammo; // 2058
-	float cvarh_vr_clash_cooldown; // 2059
-	float cvarh_vr_clash_haptics; // 2060
-	float cvarh_vr_clash_melee; // 2061
-	float cvarh_vr_clash_ranged; // 2062
-	float cvarh_vr_clash_sparks; // 2063
-	float cvarh_vr_clash_speed; // 2064
-	float cvarh_vr_clash_test; // 2065
-	float cvarh_vr_clash_volume; // 2066
-	int _2067;
-	float cvarh_vr_climb_blast_letgo; // 2068
-	float cvarh_vr_climb_ladders; // 2069
-	float cvarh_vr_climb_stamina; // 2070
-	float cvarh_vr_climb_stamina_rate; // 2071
-	float cvarh_vr_continue_available; // 2072
-	float cvarh_vr_corpse_dmg_bash; // 2073
-	float cvarh_vr_corpse_dmg_blades; // 2074
-	float cvarh_vr_corpse_dmg_blunt; // 2075
-	float cvarh_vr_corpse_dmg_chainsaw; // 2076
-	float cvarh_vr_corpse_dmg_explosions; // 2077
-	float cvarh_vr_corpse_dmg_fire; // 2078
-	float cvarh_vr_corpse_dmg_fists; // 2079
-	float cvarh_vr_corpse_dmg_lightning; // 2080
-	float cvarh_vr_corpse_dmg_nails; // 2081
-	float cvarh_vr_corpse_dmg_other; // 2082
-	float cvarh_vr_corpse_dmg_props; // 2083
-	float cvarh_vr_corpse_dmg_shots; // 2084
-	float cvarh_vr_corpse_dying; // 2085
-	float cvarh_vr_corpse_gib; // 2086
-	float cvarh_vr_corpse_gib_hit_min; // 2087
-	float cvarh_vr_corpse_gib_overkill; // 2088
-	float cvarh_vr_corpse_health_dog; // 2089
-	float cvarh_vr_corpse_health_eel; // 2090
-	float cvarh_vr_corpse_health_enforcer; // 2091
-	float cvarh_vr_corpse_health_fiend; // 2092
-	float cvarh_vr_corpse_health_fish; // 2093
-	float cvarh_vr_corpse_health_gremlin; // 2094
-	float cvarh_vr_corpse_health_grunt; // 2095
-	float cvarh_vr_corpse_health_hellknight; // 2096
-	float cvarh_vr_corpse_health_knight; // 2097
-	float cvarh_vr_corpse_health_mult; // 2098
-	float cvarh_vr_corpse_health_mummy; // 2099
-	float cvarh_vr_corpse_health_ogre; // 2100
-	float cvarh_vr_corpse_health_scourge; // 2101
-	float cvarh_vr_corpse_health_scrag; // 2102
-	float cvarh_vr_corpse_health_shambler; // 2103
-	float cvarh_vr_corpse_health_vore; // 2104
-	float cvarh_vr_corpse_health_zombie; // 2105
-	float cvarh_vr_corpse_nogib; // 2106
-	float cvarh_vr_corpse_placed; // 2107
-	float cvarh_vr_corpse_placed_wake; // 2108
-	float cvarh_vr_counter; // 2109
-	float cvarh_vr_counter_damage; // 2110
-	float cvarh_vr_counter_haptic; // 2111
-	float cvarh_vr_counter_sound; // 2112
-	float cvarh_vr_counter_window; // 2113
-	float cvarh_vr_crate_ammo; // 2114
-	float cvarh_vr_crate_break_volume; // 2115
-	float cvarh_vr_crate_health; // 2116
-	float cvarh_vr_crate_health_box; // 2117
-	float cvarh_vr_crate_hit_volume; // 2118
-	float cvarh_vr_crate_impact; // 2119
-	float cvarh_vr_crate_item_pop; // 2120
-	float cvarh_vr_crate_piece_impact; // 2121
-	float cvarh_vr_crate_piece_max; // 2122
-	float cvarh_vr_crate_piece_time; // 2123
-	float cvarh_vr_crate_pieces; // 2124
-	float cvarh_vr_crate_shield; // 2125
-	float cvarh_vr_crate_sight; // 2126
-	float cvarh_vr_crate_slam_throw_damage; // 2127
-	float cvarh_vr_crate_slam_throw_speed; // 2128
-	float cvarh_vr_crouch_height; // 2129
-	float cvarh_vr_crouch_sight; // 2130
-	float cvarh_vr_crouch_test; // 2131
-	float cvarh_vr_crowbar_damage; // 2132
-	float cvarh_vr_crush_test; // 2133
-	float cvarh_vr_dagger_damage; // 2134
-	float cvarh_vr_damage_self; // 2135
-	float cvarh_vr_damage_to_enemies; // 2136
-	float cvarh_vr_damage_to_player; // 2137
-	float cvarh_vr_deadanim_test; // 2138
-	float cvarh_vr_death_ragdoll_push; // 2139
-	game::PrefHandle cvarh_vr_death_view; // 2140
-	float cvarh_vr_debug_axestick; // 2141
-	float cvarh_vr_debug_box3d; // 2142
-	float cvarh_vr_debug_carry; // 2143
-	float cvarh_vr_debug_chainsaw; // 2144
-	float cvarh_vr_debug_crates; // 2145
-	float cvarh_vr_debug_damage_numbers; // 2146
-	float cvarh_vr_debug_deadanim; // 2147
-	float cvarh_vr_debug_disarm; // 2148
-	float cvarh_vr_debug_embed; // 2149
-	float cvarh_vr_debug_grab; // 2150
-	float cvarh_vr_debug_gunfx; // 2151
-	float cvarh_vr_debug_hitzones; // 2152
-	float cvarh_vr_debug_impacts; // 2153
-	float cvarh_vr_debug_lift; // 2154
-	float cvarh_vr_debug_lift_eye; // 2155
-	float cvarh_vr_debug_lift_monster; // 2156
-	float cvarh_vr_debug_lift_player; // 2157
-	float cvarh_vr_debug_melee_blades; // 2158
-	float cvarh_vr_debug_shots; // 2159
-	float cvarh_vr_debug_spawn_toolgun; // 2160
-	float cvarh_vr_debug_wallbuttons; // 2161
-	float cvarh_vr_decap; // 2162
-	float cvarh_vr_decap_chainsaw; // 2163
-	float cvarh_vr_decap_chance_scale; // 2164
-	float cvarh_vr_decap_corpses; // 2165
-	float cvarh_vr_decap_fountain; // 2166
-	float cvarh_vr_decap_head_share; // 2167
-	float cvarh_vr_decap_head_size; // 2168
-	float cvarh_vr_decap_lightning; // 2169
-	float cvarh_vr_decap_neck; // 2170
-	float cvarh_vr_decap_pop_always_range; // 2171
-	float cvarh_vr_decap_pop_body_speed; // 2172
-	float cvarh_vr_decap_pop_club_scale; // 2173
-	float cvarh_vr_decap_pop_crowbar_scale; // 2174
-	float cvarh_vr_decap_pop_fist_scale; // 2175
-	float cvarh_vr_decap_pop_gun_scale; // 2176
-	float cvarh_vr_decap_pop_laser; // 2177
-	float cvarh_vr_decap_pop_lightning_always; // 2178
-	float cvarh_vr_decap_pop_melee_curve; // 2179
-	float cvarh_vr_decap_pop_melee_damage_weight; // 2180
-	float cvarh_vr_decap_pop_melee_hard_damage; // 2181
-	float cvarh_vr_decap_pop_melee_hard_speed; // 2182
-	float cvarh_vr_decap_pop_melee_soft_damage; // 2183
-	float cvarh_vr_decap_pop_melee_soft_speed; // 2184
-	float cvarh_vr_decap_pop_mjolnir_scale; // 2185
-	float cvarh_vr_decap_pop_never_range; // 2186
-	float cvarh_vr_decap_pop_pellet_weight; // 2187
-	float cvarh_vr_decap_pop_pommel_scale; // 2188
-	float cvarh_vr_decap_pop_projectile; // 2189
-	float cvarh_vr_decap_pop_quad; // 2190
-	float cvarh_vr_decap_pop_revolver_falloff; // 2191
-	float cvarh_vr_decap_pop_revolver_scale; // 2192
-	float cvarh_vr_decap_pop_roll; // 2193
-	float cvarh_vr_decap_pop_sg_falloff; // 2194
-	float cvarh_vr_decap_pop_sg_scale; // 2195
-	float cvarh_vr_decap_pop_ssg_falloff; // 2196
-	float cvarh_vr_decap_pop_ssg_scale; // 2197
-	float cvarh_vr_decap_pop_thrown; // 2198
-	float cvarh_vr_decap_pop_thrown_light_chance; // 2199
-	float cvarh_vr_decap_pop_thrown_mass; // 2200
-	float cvarh_vr_decap_poptest_body; // 2201
-	float cvarh_vr_decap_poptest_dist; // 2202
-	float cvarh_vr_decap_poptest_n; // 2203
-	float cvarh_vr_decap_poptest_wid; // 2204
-	float cvarh_vr_decap_revolver; // 2205
-	float cvarh_vr_decap_shotgun; // 2206
-	float cvarh_vr_decap_slash_angle; // 2207
-	float cvarh_vr_decap_speed; // 2208
-	float cvarh_vr_decap_super_shotgun; // 2209
-	float cvarh_vr_decap_test; // 2210
-	float cvarh_vr_decap_thrown; // 2211
-	float cvarh_vr_decap_zombies; // 2212
-	float cvarh_vr_deflect; // 2213
-	float cvarh_vr_deflect_aim_assist; // 2214
-	float cvarh_vr_deflect_bounce; // 2215
-	float cvarh_vr_deflect_radius; // 2216
-	float cvarh_vr_deflect_run; // 2217
-	float cvarh_vr_deflect_speed; // 2218
-	float cvarh_vr_deflect_swing; // 2219
-	float cvarh_vr_deflect_window; // 2220
-	float cvarh_vr_deflect_wrist; // 2221
-	float cvarh_vr_dents_test; // 2222
-	float cvarh_vr_dirparry_angle; // 2223
-	float cvarh_vr_dirparry_angle_zero; // 2224
-	float cvarh_vr_dirparry_contact; // 2225
-	float cvarh_vr_dirparry_debug; // 2226
-	float cvarh_vr_dirparry_falloff; // 2227
-	float cvarh_vr_dirparry_late_fade; // 2228
-	float cvarh_vr_dirparry_late_grace; // 2229
-	float cvarh_vr_dirparry_offtime; // 2230
-	float cvarh_vr_dirparry_offtime_fade; // 2231
-	float cvarh_vr_dirparry_opening; // 2232
-	float cvarh_vr_dirparry_partial; // 2233
-	float cvarh_vr_dirparry_stroke; // 2234
-	float cvarh_vr_dirparry_threshold; // 2235
-	float cvarh_vr_dirparry_through_armed; // 2236
-	float cvarh_vr_dirparry_through_monster; // 2237
-	float cvarh_vr_dirparry_timed_window; // 2238
-	float cvarh_vr_dirparry_window; // 2239
-	float cvarh_vr_dm_gibs_max; // 2240
-	float cvarh_vr_dm_test; // 2241
-	float cvarh_vr_dm_test_who; // 2242
-	float cvarh_vr_dm_test_x; // 2243
-	float cvarh_vr_dm_test_y; // 2244
-	float cvarh_vr_dm_test_z; // 2245
-	float cvarh_vr_dm_weapons_max; // 2246
-	float cvarh_vr_dmg_ad_plasmagun; // 2247
-	float cvarh_vr_dmg_ad_plasmagun_splash; // 2248
-	float cvarh_vr_dmg_ad_shadowaxe; // 2249
-	float cvarh_vr_dmg_ad_widowmaker; // 2250
-	float cvarh_vr_dmg_axe; // 2251
-	float cvarh_vr_dmg_chainsaw_swing; // 2252
-	float cvarh_vr_dmg_fist; // 2253
-	float cvarh_vr_dmg_flaregun; // 2254
-	float cvarh_vr_dmg_grenade; // 2255
-	float cvarh_vr_dmg_gun_bash; // 2256
-	float cvarh_vr_dmg_laser; // 2257
-	float cvarh_vr_dmg_lava_nail; // 2258
-	float cvarh_vr_dmg_lightning; // 2259
-	float cvarh_vr_dmg_mjolnir; // 2260
-	float cvarh_vr_dmg_mjolnir_lightning; // 2261
-	float cvarh_vr_dmg_multi_grenade; // 2262
-	float cvarh_vr_dmg_multi_rocket; // 2263
-	float cvarh_vr_dmg_nail; // 2264
-	float cvarh_vr_dmg_nailpistol; // 2265
-	float cvarh_vr_dmg_plasma; // 2266
-	float cvarh_vr_dmg_proximity; // 2267
-	float cvarh_vr_dmg_revolver; // 2268
-	float cvarh_vr_dmg_rocket; // 2269
-	float cvarh_vr_dmg_shotgun; // 2270
-	float cvarh_vr_dmg_super_lava_nail; // 2271
-	float cvarh_vr_dmg_super_nail; // 2272
-	float cvarh_vr_dmg_super_shotgun; // 2273
-	float cvarh_vr_dmg_superaxe; // 2274
-	float cvarh_vr_dmgcredit_test; // 2275
-	float cvarh_vr_dopa_status; // 2276
-	float cvarh_vr_drawnhits_result; // 2277
-	float cvarh_vr_drawnlerp_result; // 2278
-	float cvarh_vr_dropcap_test; // 2279
-	float cvarh_vr_dropcap_test_n; // 2280
-	float cvarh_vr_dummy_anchored; // 2281
-	float cvarh_vr_dummy_attack_damage; // 2282
-	float cvarh_vr_dummy_attack_jitter; // 2283
-	float cvarh_vr_dummy_attack_period; // 2284
-	float cvarh_vr_dummy_attack_reach; // 2285
-	float cvarh_vr_dummy_attack_windup; // 2286
-	float cvarh_vr_dummy_attacks; // 2287
-	float cvarh_vr_dummy_dents; // 2288
-	float cvarh_vr_dummy_gib; // 2289
-	float cvarh_vr_dummy_gib_respawn; // 2290
-	float cvarh_vr_dummy_gore; // 2291
-	float cvarh_vr_dummy_health; // 2292
-	float cvarh_vr_dummy_healthbar; // 2293
-	float cvarh_vr_dummy_regen; // 2294
-	float cvarh_vr_dummy_streams; // 2295
-	float cvarh_vr_dummy_test; // 2296
-	float cvarh_vr_dummy_type; // 2297
-	float cvarh_vr_dw_lance_charge; // 2298
-	float cvarh_vr_dw_lance_embed_speed; // 2299
-	float cvarh_vr_dw_lance_embed_tip; // 2300
-	float cvarh_vr_dw_lance_head; // 2301
-	float cvarh_vr_dw_lance_hit_smoke; // 2302
-	float cvarh_vr_dw_lance_hit_sparks; // 2303
-	float cvarh_vr_dw_lance_poke; // 2304
-	float cvarh_vr_dw_lance_pole; // 2305
-	float cvarh_vr_dw_lance_push; // 2306
-	float cvarh_vr_dw_lance_thrust; // 2307
-	float cvarh_vr_dw_rotary_gauntlet; // 2308
-	float cvarh_vr_dwell_status; // 2309
-	float cvarh_vr_elite_accuracy; // 2310
-	float cvarh_vr_elite_aggression; // 2311
-	float cvarh_vr_elite_aimlag; // 2312
-	float cvarh_vr_elite_arena_chance; // 2313
-	float cvarh_vr_elite_arena_wave; // 2314
-	float cvarh_vr_elite_firerate; // 2315
-	float cvarh_vr_elite_getup; // 2316
-	float cvarh_vr_elite_glow_light_adapt; // 2317
-	float cvarh_vr_elite_glow_light_floor; // 2318
-	float cvarh_vr_elite_health; // 2319
-	float cvarh_vr_elite_melee; // 2320
-	float cvarh_vr_elite_pain; // 2321
-	float cvarh_vr_elite_reaction; // 2322
-	float cvarh_vr_elite_recover; // 2323
-	float cvarh_vr_elite_spawn; // 2324
-	float cvarh_vr_elite_spawn_chance; // 2325
-	float cvarh_vr_elite_speed; // 2326
-	float cvarh_vr_elite_steady; // 2327
-	float cvarh_vr_elite_turn; // 2328
-	float cvarh_vr_embed; // 2329
-	float cvarh_vr_embed_arm_letgo; // 2330
-	float cvarh_vr_embed_arm_stretch_ease; // 2331
-	float cvarh_vr_embed_brake; // 2332
-	float cvarh_vr_embed_brake_speed; // 2333
-	float cvarh_vr_embed_cuton; // 2334
-	float cvarh_vr_embed_cuton_depth; // 2335
-	float cvarh_vr_embed_cuton_fling; // 2336
-	float cvarh_vr_embed_drag_slack; // 2337
-	float cvarh_vr_embed_enter_time; // 2338
-	float cvarh_vr_embed_fire; // 2339
-	float cvarh_vr_embed_fire_hold_time; // 2340
-	float cvarh_vr_embed_fire_letgo; // 2341
-	float cvarh_vr_embed_fire_push; // 2342
-	float cvarh_vr_embed_free_ease; // 2343
-	float cvarh_vr_embed_hold_axe_rate; // 2344
-	float cvarh_vr_embed_hold_axe_stick; // 2345
-	float cvarh_vr_embed_hold_axe_tug; // 2346
-	float cvarh_vr_embed_hold_axe_tug_speed; // 2347
-	float cvarh_vr_embed_hold_axe_tug_time; // 2348
-	float cvarh_vr_embed_hold_break; // 2349
-	float cvarh_vr_embed_hold_corpse; // 2350
-	float cvarh_vr_embed_hold_corpse_slip; // 2351
-	float cvarh_vr_embed_hold_corpse_tug_axe; // 2352
-	float cvarh_vr_embed_hold_corpse_tug_sword; // 2353
-	float cvarh_vr_embed_hold_follow; // 2354
-	float cvarh_vr_embed_hold_reach; // 2355
-	float cvarh_vr_embed_hold_reach_corpse; // 2356
-	float cvarh_vr_embed_hold_reach_down; // 2357
-	float cvarh_vr_embed_hold_slide_damage; // 2358
-	float cvarh_vr_embed_hold_strength; // 2359
-	float cvarh_vr_embed_hold_sword_most; // 2360
-	float cvarh_vr_embed_hold_sword_rate; // 2361
-	float cvarh_vr_embed_hold_sword_rate_deep; // 2362
-	float cvarh_vr_embed_hold_sword_stick; // 2363
-	float cvarh_vr_embed_hold_sword_stick_deep; // 2364
-	float cvarh_vr_embed_hold_yank; // 2365
-	float cvarh_vr_embed_lean_axe; // 2366
-	float cvarh_vr_embed_lean_sword; // 2367
-	float cvarh_vr_embed_light_hold; // 2368
-	float cvarh_vr_embed_move_axe_force; // 2369
-	float cvarh_vr_embed_move_axe_lift; // 2370
-	int _2371;
-	float cvarh_vr_embed_move_sword_force; // 2372
-	float cvarh_vr_embed_move_sword_force_deep; // 2373
-	float cvarh_vr_embed_move_sword_lift; // 2374
-	float cvarh_vr_embed_move_sword_lift_deep; // 2375
-	float cvarh_vr_embed_move_twohand; // 2376
-	float cvarh_vr_embed_probe_eased; // 2377
-	float cvarh_vr_embed_probe_ghost; // 2378
-	float cvarh_vr_embed_probe_gib; // 2379
-	float cvarh_vr_embed_probe_gibctl; // 2380
-	float cvarh_vr_embed_probe_gibsnap; // 2381
-	float cvarh_vr_embed_probe_grip; // 2382
-	float cvarh_vr_embed_probe_hctl; // 2383
-	float cvarh_vr_embed_probe_hoff; // 2384
-	float cvarh_vr_embed_probe_hturn; // 2385
-	float cvarh_vr_embed_probe_jdrawn; // 2386
-	float cvarh_vr_embed_probe_jlag; // 2387
-	float cvarh_vr_embed_probe_jon; // 2388
-	float cvarh_vr_embed_probe_jraw; // 2389
-	float cvarh_vr_embed_probe_on; // 2390
-	float cvarh_vr_embed_probe_palong; // 2391
-	float cvarh_vr_embed_probe_pdist; // 2392
-	float cvarh_vr_embed_probe_pmet; // 2393
-	float cvarh_vr_embed_probe_pon; // 2394
-	float cvarh_vr_embed_probe_pslide; // 2395
-	float cvarh_vr_embed_probe_pturn; // 2396
-	float cvarh_vr_embed_probe_shots; // 2397
-	float cvarh_vr_embed_probe_skew; // 2398
-	float cvarh_vr_embed_probe_skewj; // 2399
-	float cvarh_vr_embed_probe_skewn; // 2400
-	float cvarh_vr_embed_probe_spot; // 2401
-	float cvarh_vr_embed_probe_step; // 2402
-	float cvarh_vr_embed_probe_wstep; // 2403
-	float cvarh_vr_embed_prop_force; // 2404
-	int _2405;
-	float cvarh_vr_embed_prop_lift; // 2406
-	float cvarh_vr_embed_prop_stick; // 2407
-	float cvarh_vr_embed_props; // 2408
-	float cvarh_vr_embed_ragdoll_smooth_max_pos; // 2409
-	float cvarh_vr_embed_ragdoll_smooth_time; // 2410
-	float cvarh_vr_embed_sag_most; // 2411
-	float cvarh_vr_embed_skewer_depth; // 2412
-	float cvarh_vr_embed_skewer_gap; // 2413
-	float cvarh_vr_embed_skewer_mass_gib; // 2414
-	float cvarh_vr_embed_skewer_mass_head; // 2415
-	float cvarh_vr_embed_skewer_mass_limb; // 2416
-	float cvarh_vr_embed_skewer_most; // 2417
-	float cvarh_vr_embed_skewer_swing_burst; // 2418
-	float cvarh_vr_embed_skewer_swing_reach; // 2419
-	float cvarh_vr_embed_skewer_thick; // 2420
-	float cvarh_vr_embed_skewer_throw_burst; // 2421
-	float cvarh_vr_embed_skewer_tug_speed; // 2422
-	float cvarh_vr_embed_skewer_tug_stretch; // 2423
-	float cvarh_vr_embed_slide_blood; // 2424
-	float cvarh_vr_embed_slide_sound_cm; // 2425
-	float cvarh_vr_embed_slide_sound_vol; // 2426
-	float cvarh_vr_embed_stab_angle; // 2427
-	float cvarh_vr_embed_stab_speed; // 2428
-	float cvarh_vr_embed_stab_tip; // 2429
-	float cvarh_vr_embed_stagger_amount; // 2430
-	float cvarh_vr_embed_stagger_axe; // 2431
-	float cvarh_vr_embed_stagger_axe_speed; // 2432
-	float cvarh_vr_embed_stagger_push; // 2433
-	float cvarh_vr_embed_stagger_shallow; // 2434
-	float cvarh_vr_embed_stagger_sword; // 2435
-	float cvarh_vr_embed_stagger_sword_speed; // 2436
-	float cvarh_vr_embed_stagger_topple; // 2437
-	float cvarh_vr_embed_stagger_twohand; // 2438
-	float cvarh_vr_embed_swing_speed; // 2439
-	float cvarh_vr_embed_sword_angle; // 2440
-	float cvarh_vr_embed_sword_depth_max; // 2441
-	float cvarh_vr_embed_test; // 2442
-	float cvarh_vr_embed_tether_far; // 2443
-	float cvarh_vr_embed_tether_speed; // 2444
-	float cvarh_vr_embed_throw_kill_depth; // 2445
-	float cvarh_vr_embed_touch; // 2446
-	float cvarh_vr_embed_touch_wait; // 2447
-	float cvarh_vr_embed_tug_shake_from; // 2448
-	float cvarh_vr_embed_wound_stream; // 2449
-	float cvarh_vr_enabled; // 2450
-	float cvarh_vr_enemy_aim_angle; // 2451
-	float cvarh_vr_enemy_aim_cone; // 2452
-	float cvarh_vr_enemy_aim_debug; // 2453
-	float cvarh_vr_enemy_aim_delay; // 2454
-	float cvarh_vr_enemy_aim_fire; // 2455
-	float cvarh_vr_enemy_aim_narrow; // 2456
-	float cvarh_vr_enemy_aim_show; // 2457
-	float cvarh_vr_enemy_aim_wide; // 2458
-	float cvarh_vr_enemy_drops; // 2459
-	float cvarh_vr_enemy_drops_chance_mult; // 2460
-	float cvarh_vr_enemy_held_drops; // 2461
-	float cvarh_vr_enemy_held_drops_linger; // 2462
-	float cvarh_vr_enemy_liquid_damage; // 2463
-	float cvarh_vr_enemy_melee_ag_reach; // 2464
-	float cvarh_vr_enemy_melee_arc; // 2465
-	float cvarh_vr_enemy_melee_arc_angle; // 2466
-	float cvarh_vr_enemy_melee_arc_debug; // 2467
-	float cvarh_vr_enemy_melee_arc_show; // 2468
-	float cvarh_vr_enemy_melee_arc_size; // 2469
-	float cvarh_vr_enemy_melee_arc_wide; // 2470
-	float cvarh_vr_enemy_melee_kind; // 2471
-	float cvarh_vr_enemy_melee_kind_shove; // 2472
-	float cvarh_vr_enemy_melee_reach_size; // 2473
-	float cvarh_vr_enemy_melee_space; // 2474
-	float cvarh_vr_enemy_melee_turn; // 2475
-	float cvarh_vr_enemy_shove; // 2476
-	float cvarh_vr_enemy_shove_cooldown; // 2477
-	float cvarh_vr_enemy_shove_damage; // 2478
-	float cvarh_vr_enemy_shove_delay; // 2479
-	float cvarh_vr_enemy_shove_distance; // 2480
-	float cvarh_vr_enemy_shove_enforcer_damage; // 2481
-	float cvarh_vr_enemy_shove_enforcer_distance; // 2482
-	float cvarh_vr_enemy_shove_parry_reduction; // 2483
-	float cvarh_vr_enemy_shove_range; // 2484
-	float cvarh_vr_enemy_shove_vore; // 2485
-	float cvarh_vr_enemy_shove_vore_damage; // 2486
-	float cvarh_vr_enemy_shove_vore_distance; // 2487
-	float cvarh_vr_enemy_weapon_depleted_loot; // 2488
-	float cvarh_vr_enemy_weapon_drop_max; // 2489
-	float cvarh_vr_enemygun_spent_crackle; // 2490
-	float cvarh_vr_enemygun_spent_smoke; // 2491
-	float cvarh_vr_enemygun_spent_volume; // 2492
-	float cvarh_vr_enforcer_laser_speed; // 2493
-	float cvarh_vr_enfrifle_ammo; // 2494
-	float cvarh_vr_enfrifle_damage; // 2495
-	float cvarh_vr_enfrifle_speed; // 2496
-	float cvarh_vr_explobox_impact; // 2497
-	float cvarh_vr_explobox_physics; // 2498
-	float cvarh_vr_explosion_rumble; // 2499
-	float cvarh_vr_flail_2h; // 2500
-	float cvarh_vr_flail_chain; // 2501
-	float cvarh_vr_flail_damage; // 2502
-	float cvarh_vr_flail_debug; // 2503
-	float cvarh_vr_flail_mass; // 2504
-	float cvarh_vr_flail_max_damage; // 2505
-	float cvarh_vr_flail_min_damage; // 2506
-	float cvarh_vr_flail_min_speed; // 2507
-	float cvarh_vr_flail_rattle; // 2508
-	float cvarh_vr_flail_world; // 2509
-	float cvarh_vr_flare_air_fall; // 2510
-	float cvarh_vr_flare_air_pitch; // 2511
-	float cvarh_vr_flare_air_time; // 2512
-	float cvarh_vr_flare_burn; // 2513
-	float cvarh_vr_flare_stick_time; // 2514
-	float cvarh_vr_flare_test; // 2515
-	float cvarh_vr_flaregun_cooldown; // 2516
-	float cvarh_vr_flaregun_gravity; // 2517
-	float cvarh_vr_flaregun_speed; // 2518
-	float cvarh_vr_flaregun_volume; // 2519
-	game::PrefHandle cvarh_vr_flat_1h_axe; // 2520
-	game::PrefHandle cvarh_vr_flat_1h_dagger; // 2521
-	float cvarh_vr_flat_attach_reach_time; // 2522
-	float cvarh_vr_flat_attach_return_time; // 2523
-	float cvarh_vr_flat_attach_slide_time; // 2524
-	game::PrefHandle cvarh_vr_flat_autoreload; // 2525
-	int _2526;
-	float cvarh_vr_flat_dual_reload; // 2527
-	float cvarh_vr_flat_dual_reload_down; // 2528
-	float cvarh_vr_flat_dual_reload_pause; // 2529
-	float cvarh_vr_flat_dual_reload_test_cut; // 2530
-	float cvarh_vr_flat_embed_arm; // 2531
-	float cvarh_vr_flat_embed_arm_slip; // 2532
-	float cvarh_vr_flat_embed_fire_tap; // 2533
-	float cvarh_vr_flat_embed_other_hand; // 2534
-	float cvarh_vr_flat_embed_pull; // 2535
-	float cvarh_vr_flat_embed_pull_hold; // 2536
-	float cvarh_vr_flat_embed_pull_time; // 2537
-	float cvarh_vr_flat_fg_detach_time; // 2538
-	float cvarh_vr_flat_fg_turn_time; // 2539
-	float cvarh_vr_flat_fist_guard_cone; // 2540
-	float cvarh_vr_flat_fist_guard_push; // 2541
-	float cvarh_vr_flat_fist_guard_reduction; // 2542
-	float cvarh_vr_flat_grab_carry_dist; // 2543
-	float cvarh_vr_flat_grab_catch_reach; // 2544
-	float cvarh_vr_flat_grab_catch_window; // 2545
-	float cvarh_vr_flat_grab_cone; // 2546
-	float cvarh_vr_flat_grab_drag_force; // 2547
-	float cvarh_vr_flat_grab_drag_hertz; // 2548
-	float cvarh_vr_flat_grab_drag_letgo; // 2549
-	float cvarh_vr_flat_grab_drag_lift; // 2550
-	float cvarh_vr_flat_grab_drag_mass; // 2551
-	float cvarh_vr_flat_grab_preview; // 2552
-	float cvarh_vr_flat_grab_ragdoll_throw; // 2553
-	float cvarh_vr_flat_grab_reach; // 2554
-	float cvarh_vr_flat_grenade; // 2555
-	game::PrefHandle cvarh_vr_flat_grenade_arm_mode; // 2556
-	float cvarh_vr_flat_grenade_debug; // 2557
-	float cvarh_vr_flat_grenade_fetch_time; // 2558
-	float cvarh_vr_flat_grenade_speed_max; // 2559
-	float cvarh_vr_flat_grenade_speed_min; // 2560
-	float cvarh_vr_flat_grenade_speed_scale; // 2561
-	float cvarh_vr_flat_grenade_throw_pitch; // 2562
-	float cvarh_vr_flat_grenade_throw_up; // 2563
-	float cvarh_vr_flat_grenade_wind_full; // 2564
-	game::PrefHandle cvarh_vr_flat_holster_drop_ahead; // 2565
-	game::PrefHandle cvarh_vr_flat_holsters; // 2566
-	game::PrefHandle cvarh_vr_flat_ladder; // 2567
-	game::PrefHandle cvarh_vr_flat_mag_eject; // 2568
-	float cvarh_vr_flat_mag_eject_delay; // 2569
-	float cvarh_vr_flat_mag_eject_speed; // 2570
-	float cvarh_vr_flat_overhand_2h_damage; // 2571
-	float cvarh_vr_flat_overhand_2h_push; // 2572
-	float cvarh_vr_flat_parry_cone; // 2573
-	float cvarh_vr_flat_parry_in_time; // 2574
-	float cvarh_vr_flat_parry_out_time; // 2575
-	float cvarh_vr_flat_prl_giveup; // 2576
-	float cvarh_vr_flat_proc_reload; // 2577
-	float cvarh_vr_flat_reload; // 2578
-	float cvarh_vr_flat_reload_close_delay; // 2579
-	float cvarh_vr_flat_reload_down; // 2580
-	game::PrefHandle cvarh_vr_flat_reload_hold; // 2581
-	float cvarh_vr_flat_reload_up; // 2582
-	game::PrefHandle cvarh_vr_flat_revolver_eject; // 2583
-	float cvarh_vr_flat_revolver_eject_delay; // 2584
-	float cvarh_vr_flat_revolver_open_delay; // 2585
-	float cvarh_vr_flat_route_seen; // 2586
-	game::PrefHandle cvarh_vr_flat_saw_autostart; // 2587
-	game::PrefHandle cvarh_vr_flat_shove; // 2588
-	float cvarh_vr_flat_shove_damage; // 2589
-	float cvarh_vr_flat_shove_push; // 2590
-	float cvarh_vr_flat_shove_reach; // 2591
-	float cvarh_vr_flat_shove_swish; // 2592
-	float cvarh_vr_flat_shove_swish_pitch; // 2593
-	float cvarh_vr_flat_shove_width; // 2594
-	float cvarh_vr_flat_slide_charge; // 2595
-	float cvarh_vr_flat_slide_charge_speed; // 2596
-	float cvarh_vr_flat_slide_charge_stamina; // 2597
-	game::PrefHandle cvarh_vr_flat_ssg_break; // 2598
-	float cvarh_vr_flat_ssg_break_delay; // 2599
-	float cvarh_vr_flat_ssg_eject_delay; // 2600
-	float cvarh_vr_flat_swap_seen; // 2601
-	int _2602;
-	float cvarh_vr_flat_swap_vis_faults; // 2603
-	float cvarh_vr_flat_throw_charge_time; // 2604
-	float cvarh_vr_flat_throw_drop_speed; // 2605
-	float cvarh_vr_flat_throw_follow_time; // 2606
-	float cvarh_vr_flat_throw_release_pitch; // 2607
-	float cvarh_vr_flat_throw_release_time; // 2608
-	float cvarh_vr_flat_throw_speed_max; // 2609
-	float cvarh_vr_flat_throw_speed_min; // 2610
-	float cvarh_vr_flat_throw_spin; // 2611
-	float cvarh_vr_flat_throw_spin_time; // 2612
-	float cvarh_vr_flat_throw_tap_time; // 2613
-	float cvarh_vr_flat_throw_up; // 2614
-	float cvarh_vr_flat_unload_volume; // 2615
-	float cvarh_vr_flatblood_test; // 2616
-	float cvarh_vr_flatgate_test; // 2617
-	float cvarh_vr_flatitems_test; // 2618
-	float cvarh_vr_flatkeys_test; // 2619
-	float cvarh_vr_flatmove_test; // 2620
-	float cvarh_vr_flatplay; // 2621
-	float cvarh_vr_flatswap_test; // 2622
-	float cvarh_vr_foegrab_by_mass; // 2623
-	float cvarh_vr_foegrab_lift_time; // 2624
-	float cvarh_vr_foegrab_lift_up; // 2625
-	float cvarh_vr_foegrab_manhandle_health; // 2626
-	float cvarh_vr_foegrab_manhandle_stagger; // 2627
-	float cvarh_vr_foegrab_mass_heavy; // 2628
-	float cvarh_vr_foegrab_mass_light; // 2629
-	float cvarh_vr_foegrab_necksnap_tough; // 2630
-	float cvarh_vr_foegrab_shove; // 2631
-	float cvarh_vr_foegrab_shove_resist; // 2632
-	float cvarh_vr_foegrab_strength_large; // 2633
-	float cvarh_vr_foegrab_strength_medium; // 2634
-	float cvarh_vr_foegrab_strength_small; // 2635
-	float cvarh_vr_foegrab_throw_hurt; // 2636
-	float cvarh_vr_foegrab_throw_lift; // 2637
-	float cvarh_vr_foegrab_throw_mass_always; // 2638
-	float cvarh_vr_foegrab_throw_mass_hurt; // 2639
-	float cvarh_vr_foegrab_throw_push; // 2640
-	float cvarh_vr_footstep_test; // 2641
-	float cvarh_vr_forcegrab_arc; // 2642
-	float cvarh_vr_forcegrab_bodies_block; // 2643
-	float cvarh_vr_forcegrab_catch_early; // 2644
-	float cvarh_vr_forcegrab_catch_late; // 2645
-	float cvarh_vr_forcegrab_catch_radius; // 2646
-	float cvarh_vr_forcegrab_cone; // 2647
-	float cvarh_vr_forcegrab_distance; // 2648
-	game::PrefHandle cvarh_vr_forcegrab_eligible_haptics; // 2649
-	float cvarh_vr_forcegrab_eligible_particles; // 2650
-	float cvarh_vr_forcegrab_flick_speed; // 2651
-	float cvarh_vr_forcegrab_flick_turn; // 2652
-	float cvarh_vr_forcegrab_miss_speed; // 2653
-	game::PrefHandle cvarh_vr_forcegrab_mode; // 2654
-	float cvarh_vr_forcegrab_pack_collect; // 2655
-	float cvarh_vr_forcegrab_settle; // 2656
-	float cvarh_vr_forcegrab_speed; // 2657
-	float cvarh_vr_forcegrab_time; // 2658
-	float cvarh_vr_forcegrabbable_ammo_boxes; // 2659
-	float cvarh_vr_forcegrabbable_box_scale; // 2660
-	float cvarh_vr_forcegrabbable_health_boxes; // 2661
-	float cvarh_vr_forcegrabbable_return_time_deathmatch; // 2662
-	float cvarh_vr_forcegrabbable_return_time_singleplayer; // 2663
-	float cvarh_vr_ghost_hands_ignore_embed; // 2664
-	float cvarh_vr_gib_blood; // 2665
-	float cvarh_vr_gib_bounce; // 2666
-	float cvarh_vr_gib_burst_head; // 2667
-	float cvarh_vr_gib_burst_on_thrower; // 2668
-	float cvarh_vr_gib_burst_small; // 2669
-	float cvarh_vr_gib_burst_speed; // 2670
-	float cvarh_vr_gib_destroy; // 2671
-	float cvarh_vr_gib_health; // 2672
-	float cvarh_vr_gib_letgo_spare; // 2673
-	float cvarh_vr_gib_limbs; // 2674
-	float cvarh_vr_gib_overkill_blade; // 2675
-	float cvarh_vr_gib_overkill_melee; // 2676
-	float cvarh_vr_gib_overkill_prop; // 2677
-	float cvarh_vr_gib_spawn_harmless; // 2678
-	float cvarh_vr_gib_speed_heavy; // 2679
-	float cvarh_vr_gib_speed_light; // 2680
-	float cvarh_vr_gib_speed_melee; // 2681
-	float cvarh_vr_gib_splat_speed; // 2682
-	float cvarh_vr_gib_splat_throw; // 2683
-	float cvarh_vr_gib_throw_damage; // 2684
-	float cvarh_vr_gibprops_test; // 2685
-	float cvarh_vr_gore; // 2686
-	float cvarh_vr_gore_mist_near; // 2687
-	float cvarh_vr_gore_stick; // 2688
-	float cvarh_vr_gore_stick_speed; // 2689
-	float cvarh_vr_gore_stick_thrown; // 2690
-	float cvarh_vr_gore_streams_time; // 2691
-	float cvarh_vr_gore_test_crowd; // 2692
-	float cvarh_vr_gore_trim_age; // 2693
-	float cvarh_vr_gore_trim_max; // 2694
-	float cvarh_vr_gore_trim_near; // 2695
-	float cvarh_vr_grab_gibs; // 2696
-	float cvarh_vr_grapple_debug; // 2697
-	float cvarh_vr_grapple_drop_grace; // 2698
-	float cvarh_vr_grapple_hang_drag; // 2699
-	game::PrefHandle cvarh_vr_grapple_haptics; // 2700
-	float cvarh_vr_grapple_hook_scale; // 2701
-	float cvarh_vr_grapple_huge_mass; // 2702
-	float cvarh_vr_grapple_load_drag; // 2703
-	float cvarh_vr_grapple_load_max_speed; // 2704
-	float cvarh_vr_grapple_loose_slack; // 2705
-	float cvarh_vr_grapple_max_length; // 2706
-	float cvarh_vr_grapple_medium_speed; // 2707
-	float cvarh_vr_grapple_min_length; // 2708
-	float cvarh_vr_grapple_move_share; // 2709
-	float cvarh_vr_grapple_prop_anchor; // 2710
-	float cvarh_vr_grapple_prop_light; // 2711
-	float cvarh_vr_grapple_prop_speed; // 2712
-	float cvarh_vr_grapple_quick_speed; // 2713
-	float cvarh_vr_grapple_quick_time; // 2714
-	float cvarh_vr_grapple_reel_home; // 2715
-	float cvarh_vr_grapple_reel_speed; // 2716
-	float cvarh_vr_grapple_rope; // 2717
-	float cvarh_vr_grapple_rope_sim; // 2718
-	float cvarh_vr_grapple_shootable; // 2719
-	float cvarh_vr_grapple_small_mass; // 2720
-	float cvarh_vr_grapple_small_speed; // 2721
-	float cvarh_vr_grapple_stagger; // 2722
-	float cvarh_vr_grapple_stamina; // 2723
-	float cvarh_vr_grapple_test_stuck; // 2724
-	float cvarh_vr_grapple_tow_light; // 2725
-	float cvarh_vr_grapple_tow_speed; // 2726
-	float cvarh_vr_grapple_trigger_release; // 2727
-	float cvarh_vr_grapple_unreel_airborne; // 2728
-	float cvarh_vr_grapple_unreel_slack; // 2729
-	float cvarh_vr_grapple_unreel_speed; // 2730
-	float cvarh_vr_grenade_catch; // 2731
-	float cvarh_vr_grenade_catch_radius; // 2732
-	float cvarh_vr_grenade_catch_window; // 2733
-	float cvarh_vr_grenade_countdown; // 2734
-	float cvarh_vr_grenade_fuse; // 2735
-	float cvarh_vr_grenade_fuse_regrab; // 2736
-	float cvarh_vr_grenade_held_fuse; // 2737
-	float cvarh_vr_grenade_melee_damage; // 2738
-	float cvarh_vr_grenade_melee_speed; // 2739
-	float cvarh_vr_grenade_melee_speed_weapon; // 2740
-	float cvarh_vr_grenade_return_full; // 2741
-	float cvarh_vr_grenade_shoot; // 2742
-	float cvarh_vr_grenade_shoot_melee; // 2743
-	float cvarh_vr_grenade_shoot_pad; // 2744
-	float cvarh_vr_grenfuse_test; // 2745
-	float cvarh_vr_grunt_burst; // 2746
-	float cvarh_vr_grunt_burst_damage; // 2747
-	float cvarh_vr_gruntgun_ammo; // 2748
-	float cvarh_vr_gruntgun_damage; // 2749
-	game::PrefHandle cvarh_vr_gunangle; // 2750
-	float cvarh_vr_gunmodelscale; // 2751
-	game::PrefHandle cvarh_vr_gunyaw; // 2752
-	game::PrefHandle cvarh_vr_handcal_off_mirror; // 2753
-	float cvarh_vr_handgrenade; // 2754
-	game::PrefHandle cvarh_vr_handgrenade_arm; // 2755
-	float cvarh_vr_haste_full_auto; // 2756
-	float cvarh_vr_head_flies; // 2757
-	float cvarh_vr_headbutt; // 2758
-	float cvarh_vr_headbutt_damage; // 2759
-	float cvarh_vr_headbutt_speed; // 2760
-	float cvarh_vr_headshot_mult; // 2761
-	float cvarh_vr_headshot_sound; // 2762
-	float cvarh_vr_heartbeat; // 2763
-	float cvarh_vr_heavy_melee_2h; // 2764
-	float cvarh_vr_heavy_recoil_time; // 2765
-	float cvarh_vr_heavy_swing_arc; // 2766
-	float cvarh_vr_heavy_swing_strength; // 2767
-	float cvarh_vr_hipnotic_status; // 2768
-	float cvarh_vr_hit_head_priority; // 2769
-	float cvarh_vr_hit_push; // 2770
-	float cvarh_vr_hit_react; // 2771
-	float cvarh_vr_hit_react_debug; // 2772
-	float cvarh_vr_hit_react_slow; // 2773
-	float cvarh_vr_hit_stagger; // 2774
-	float cvarh_vr_hit_stagger_chance; // 2775
-	float cvarh_vr_hit_stagger_cooldown; // 2776
-	float cvarh_vr_hit_stagger_damage; // 2777
-	float cvarh_vr_hit_stagger_head; // 2778
-	float cvarh_vr_hit_stagger_melee_ref; // 2779
-	float cvarh_vr_hit_stagger_min; // 2780
-	float cvarh_vr_hit_stagger_push; // 2781
-	float cvarh_vr_hit_stagger_resist; // 2782
-	float cvarh_vr_hit_stagger_throw_ref; // 2783
-	float cvarh_vr_hit_tolerance_guns; // 2784
-	float cvarh_vr_holster_haptic_time; // 2785
-	game::PrefHandle cvarh_vr_holster_haptics; // 2786
-	float cvarh_vr_holster_mode; // 2787
-	float cvarh_vr_honey_context; // 2788
-	float cvarh_vr_hotblade; // 2789
-	float cvarh_vr_hotblade_damage; // 2790
-	float cvarh_vr_hotblade_fade; // 2791
-	float cvarh_vr_hotblade_heat_time; // 2792
-	float cvarh_vr_hotblade_ignite; // 2793
-	float cvarh_vr_hotblade_ignite_corpses; // 2794
-	float cvarh_vr_hotblade_quench; // 2795
-	float cvarh_vr_hotblade_sound; // 2796
-	float cvarh_vr_hotblade_test; // 2797
-	float cvarh_vr_hotblade_time; // 2798
-	float cvarh_vr_hull_hit_head; // 2799
-	float cvarh_vr_hull_hit_width; // 2800
-	float cvarh_vr_humlook_known; // 2801
-	float cvarh_vr_impact_qc_test; // 2802
-	float cvarh_vr_ironman_refused; // 2803
-	float cvarh_vr_ironman_test; // 2804
-	float cvarh_vr_item_float_height; // 2805
-	float cvarh_vr_item_objects; // 2806
-	float cvarh_vr_kdtrig; // 2807
-	float cvarh_vr_kdtrig_blast; // 2808
-	float cvarh_vr_kdtrig_blast_min; // 2809
-	float cvarh_vr_kdtrig_blast_on; // 2810
-	float cvarh_vr_kdtrig_blast_push; // 2811
-	float cvarh_vr_kdtrig_blast_range; // 2812
-	float cvarh_vr_kdtrig_blow; // 2813
-	float cvarh_vr_kdtrig_blow_blade; // 2814
-	float cvarh_vr_kdtrig_blow_min; // 2815
-	float cvarh_vr_kdtrig_blow_on; // 2816
-	float cvarh_vr_kdtrig_blow_push; // 2817
-	float cvarh_vr_kdtrig_bump_stagger; // 2818
-	float cvarh_vr_kdtrig_cooldown; // 2819
-	float cvarh_vr_kdtrig_debug; // 2820
-	float cvarh_vr_kdtrig_ledge; // 2821
-	float cvarh_vr_kdtrig_ledge_drop; // 2822
-	float cvarh_vr_kdtrig_ledge_min; // 2823
-	float cvarh_vr_kdtrig_ledge_on; // 2824
-	float cvarh_vr_kdtrig_ledge_push; // 2825
-	float cvarh_vr_kdtrig_look; // 2826
-	float cvarh_vr_kdtrig_resist_size; // 2827
-	float cvarh_vr_kdtrig_shotgun; // 2828
-	float cvarh_vr_kdtrig_shotgun_on; // 2829
-	float cvarh_vr_kdtrig_shotgun_pellets; // 2830
-	float cvarh_vr_kdtrig_shotgun_push; // 2831
-	float cvarh_vr_kdtrig_shotgun_range; // 2832
-	float cvarh_vr_kdtrig_slope; // 2833
-	float cvarh_vr_kdtrig_slope_angle; // 2834
-	float cvarh_vr_kdtrig_slope_min; // 2835
-	float cvarh_vr_kdtrig_slope_on; // 2836
-	float cvarh_vr_kdtrig_slope_push; // 2837
-	float cvarh_vr_kdtrig_stairs; // 2838
-	float cvarh_vr_kdtrig_stairs_min; // 2839
-	float cvarh_vr_kdtrig_stairs_on; // 2840
-	float cvarh_vr_kdtrig_stairs_push; // 2841
-	float cvarh_vr_kdtrig_tackle; // 2842
-	float cvarh_vr_kdtrig_tackle_bump; // 2843
-	float cvarh_vr_kdtrig_tackle_contact; // 2844
-	float cvarh_vr_kdtrig_tackle_cooldown; // 2845
-	float cvarh_vr_kdtrig_tackle_face; // 2846
-	float cvarh_vr_kdtrig_tackle_feel; // 2847
-	float cvarh_vr_kdtrig_tackle_head; // 2848
-	float cvarh_vr_kdtrig_tackle_hold; // 2849
-	float cvarh_vr_kdtrig_tackle_knock; // 2850
-	float cvarh_vr_kdtrig_tackle_leniency; // 2851
-	float cvarh_vr_kdtrig_tackle_low; // 2852
-	float cvarh_vr_kdtrig_tackle_push; // 2853
-	float cvarh_vr_kdtrig_tackle_reach; // 2854
-	float cvarh_vr_kdtrig_tackle_runup; // 2855
-	float cvarh_vr_kdtrig_tackle_speed; // 2856
-	float cvarh_vr_kdtrig_tackle_stamina; // 2857
-	float cvarh_vr_kdtrig_tackle_stand; // 2858
-	float cvarh_vr_kdtrig_tackle_turn; // 2859
-	float cvarh_vr_kdtrig_tackle_weight; // 2860
-	float cvarh_vr_kdtrig_test; // 2861
-	float cvarh_vr_kdtrig_test_aware; // 2862
-	float cvarh_vr_kdtrig_test_class; // 2863
-	float cvarh_vr_kdtrig_test_damage; // 2864
-	float cvarh_vr_kdtrig_test_dist; // 2865
-	float cvarh_vr_kdtrig_test_face; // 2866
-	float cvarh_vr_kdtrig_test_health; // 2867
-	float cvarh_vr_kdtrig_test_n; // 2868
-	float cvarh_vr_kdtrig_test_parry; // 2869
-	float cvarh_vr_kdtrig_test_speed; // 2870
-	float cvarh_vr_kdtrig_test_wait; // 2871
-	float cvarh_vr_kdtrig_test_x; // 2872
-	float cvarh_vr_kdtrig_test_y; // 2873
-	float cvarh_vr_kdtrig_test_yaw; // 2874
-	float cvarh_vr_kdtrig_test_z; // 2875
-	float cvarh_vr_kdtrig_thrown; // 2876
-	float cvarh_vr_kdtrig_thrown_least; // 2877
-	float cvarh_vr_kdtrig_thrown_on; // 2878
-	float cvarh_vr_kdtrig_thrown_push; // 2879
-	float cvarh_vr_kdtrig_thrown_speed; // 2880
-	float cvarh_vr_kdtrig_weight; // 2881
-	float cvarh_vr_kdtrig_weight_stagger; // 2882
-	float cvarh_vr_kdtrig_weight_topple; // 2883
-	float cvarh_vr_kdtrig_wounded; // 2884
-	float cvarh_vr_kdtrig_wounded_health; // 2885
-	float cvarh_vr_kdtrig_wounded_min; // 2886
-	float cvarh_vr_kdtrig_wounded_on; // 2887
-	float cvarh_vr_kdtrig_wounded_push; // 2888
-	float cvarh_vr_kill_push; // 2889
-	float cvarh_vr_knockdown; // 2890
-	float cvarh_vr_knockdown_bash; // 2891
-	float cvarh_vr_knockdown_chance; // 2892
-	float cvarh_vr_knockdown_chance_army; // 2893
-	float cvarh_vr_knockdown_chance_crawler; // 2894
-	float cvarh_vr_knockdown_chance_demon; // 2895
-	float cvarh_vr_knockdown_chance_dog; // 2896
-	float cvarh_vr_knockdown_chance_enforcer; // 2897
-	float cvarh_vr_knockdown_chance_gremlin; // 2898
-	float cvarh_vr_knockdown_chance_hknight; // 2899
-	float cvarh_vr_knockdown_chance_knight; // 2900
-	float cvarh_vr_knockdown_chance_mummy; // 2901
-	float cvarh_vr_knockdown_chance_ogre; // 2902
-	float cvarh_vr_knockdown_chance_shambler; // 2903
-	float cvarh_vr_knockdown_chance_zombie; // 2904
-	float cvarh_vr_knockdown_damage; // 2905
-	float cvarh_vr_knockdown_debug; // 2906
-	float cvarh_vr_knockdown_getup_force; // 2907
-	float cvarh_vr_knockdown_getup_shove; // 2908
-	float cvarh_vr_knockdown_getup_shove_late; // 2909
-	float cvarh_vr_knockdown_getup_shove_step; // 2910
-	float cvarh_vr_knockdown_getup_speed; // 2911
-	float cvarh_vr_knockdown_hit_time; // 2912
-	float cvarh_vr_knockdown_keep_max; // 2913
-	float cvarh_vr_knockdown_keep_time; // 2914
-	float cvarh_vr_knockdown_ledge; // 2915
-	float cvarh_vr_knockdown_ledge_backpedal; // 2916
-	float cvarh_vr_knockdown_ledge_backpedal_balance; // 2917
-	float cvarh_vr_knockdown_ledge_backpedal_carry; // 2918
-	float cvarh_vr_knockdown_ledge_backpedal_least; // 2919
-	float cvarh_vr_knockdown_ledge_backpedal_most; // 2920
-	float cvarh_vr_knockdown_ledge_backpedal_push; // 2921
-	float cvarh_vr_knockdown_ledge_backpedal_reach; // 2922
-	float cvarh_vr_knockdown_ledge_backpedal_speed; // 2923
-	float cvarh_vr_knockdown_ledge_backpedal_vary; // 2924
-	float cvarh_vr_knockdown_ledge_backpedal_yaw; // 2925
-	float cvarh_vr_knockdown_ledge_drop; // 2926
-	float cvarh_vr_knockdown_ledge_margin; // 2927
-	float cvarh_vr_knockdown_ledge_reach; // 2928
-	float cvarh_vr_knockdown_ledge_topple; // 2929
-	float cvarh_vr_knockdown_onehand; // 2930
-	float cvarh_vr_knockdown_push; // 2931
-	float cvarh_vr_knockdown_retry; // 2932
-	float cvarh_vr_knockdown_search; // 2933
-	float cvarh_vr_knockdown_stamina; // 2934
-	float cvarh_vr_knockdown_surprise; // 2935
-	float cvarh_vr_knockdown_surprise_angle; // 2936
-	float cvarh_vr_knockdown_time_max; // 2937
-	float cvarh_vr_knockdown_time_min; // 2938
-	float cvarh_vr_knockdown_twohand; // 2939
-	float cvarh_vr_knockdown_water_giveup; // 2940
-	float cvarh_vr_knockdown_wiggle; // 2941
-	float cvarh_vr_legshot_mult; // 2942
-	float cvarh_vr_lg_water; // 2943
-	float cvarh_vr_lg_water_damage; // 2944
-	float cvarh_vr_lg_water_falloff; // 2945
-	float cvarh_vr_lg_water_radius; // 2946
-	float cvarh_vr_lg_water_self_damage; // 2947
-	float cvarh_vr_lg_water_tick_damage; // 2948
-	float cvarh_vr_limb_test; // 2949
-	float cvarh_vr_limbs; // 2950
-	float cvarh_vr_limbs_blast_chance; // 2951
-	float cvarh_vr_limbs_blast_radius; // 2952
-	float cvarh_vr_limbs_body_speed; // 2953
-	float cvarh_vr_limbs_chance_scale; // 2954
-	float cvarh_vr_limbs_corpses; // 2955
-	float cvarh_vr_limbs_end_fountain; // 2956
-	float cvarh_vr_limbs_mass_scale; // 2957
-	float cvarh_vr_limbs_max; // 2958
-	float cvarh_vr_limbs_zombies; // 2959
-	float cvarh_vr_limbshot_mult; // 2960
-	float cvarh_vr_magholster; // 2961
-	float cvarh_vr_magholster_draw_volume; // 2962
-	float cvarh_vr_magholster_flight_time; // 2963
-	float cvarh_vr_magholster_land_time; // 2964
-	float cvarh_vr_magholster_return_distance; // 2965
-	float cvarh_vr_magholster_return_time; // 2966
-	float cvarh_vr_magholster_zip_volume; // 2967
-	float cvarh_vr_magslide_test; // 2968
-	float cvarh_vr_melee_bloodlust; // 2969
-	float cvarh_vr_melee_bloodlust_mult; // 2970
-	float cvarh_vr_melee_body_damage; // 2971
-	float cvarh_vr_melee_body_min_part; // 2972
-	float cvarh_vr_melee_body_speed; // 2973
-	float cvarh_vr_melee_butt_run; // 2974
-	float cvarh_vr_melee_dmg_max; // 2975
-	float cvarh_vr_melee_dmg_min; // 2976
-	float cvarh_vr_melee_dmg_multiplier; // 2977
-	float cvarh_vr_melee_fist_from_x; // 2978
-	float cvarh_vr_melee_fist_from_y; // 2979
-	float cvarh_vr_melee_fist_from_z; // 2980
-	float cvarh_vr_melee_fist_mirror; // 2981
-	float cvarh_vr_melee_fist_to_x; // 2982
-	float cvarh_vr_melee_fist_to_y; // 2983
-	float cvarh_vr_melee_fist_to_z; // 2984
-	float cvarh_vr_melee_fist_width; // 2985
-	float cvarh_vr_melee_multi_max; // 2986
-	float cvarh_vr_melee_pommel_wait; // 2987
-	float cvarh_vr_melee_punch_mult; // 2988
-	float cvarh_vr_melee_push; // 2989
-	float cvarh_vr_melee_push_player; // 2990
-	float cvarh_vr_melee_ragdoll_bounce; // 2991
-	float cvarh_vr_melee_ragdoll_most; // 2992
-	float cvarh_vr_melee_range_multiplier; // 2993
-	float cvarh_vr_melee_slap; // 2994
-	float cvarh_vr_melee_slap_mult; // 2995
-	float cvarh_vr_melee_speed; // 2996
-	float cvarh_vr_melee_sweep_test; // 2997
-	float cvarh_vr_melee_swish; // 2998
-	float cvarh_vr_melee_swish_full; // 2999
-	float cvarh_vr_melee_swish_gain; // 3000
-	float cvarh_vr_melee_swish_min; // 3001
-	float cvarh_vr_melee_swish_sub; // 3002
-	float cvarh_vr_melee_wall_hold; // 3003
-	float cvarh_vr_melee_wrist_speed; // 3004
-	float cvarh_vr_mg1_status; // 3005
-	float cvarh_vr_mg3_aggro_groups; // 3006
-	float cvarh_vr_mg3_bn_discovered; // 3007
-	float cvarh_vr_mg3_bn_start; // 3008
-	float cvarh_vr_mg3_btest; // 3009
-	float cvarh_vr_mg3_ctest; // 3010
-	float cvarh_vr_mg3_ghost_alpha; // 3011
-	float cvarh_vr_mg3_mtest; // 3012
-	float cvarh_vr_mg3_shubtest; // 3013
-	float cvarh_vr_mg3_status; // 3014
-	float cvarh_vr_mg3_test; // 3015
-	float cvarh_vr_mg3_wtest; // 3016
-	float cvarh_vr_mg_horde_test; // 3017
-	float cvarh_vr_mg_hub_stage; // 3018
-	float cvarh_vr_mg_hub_test; // 3019
-	float cvarh_vr_mg_route_stage; // 3020
-	float cvarh_vr_mg_trigger_test; // 3021
-	float cvarh_vr_mg_world_test; // 3022
-	float cvarh_vr_mock_fast; // 3023
-	float cvarh_vr_mock_hand_lift; // 3024
-	float cvarh_vr_mock_hand_pull; // 3025
-	float cvarh_vr_mock_turn_velocity; // 3026
-	float cvarh_vr_monster_lean; // 3027
-	float cvarh_vr_monster_lean_react; // 3028
-	float cvarh_vr_monster_lean_spread; // 3029
-	float cvarh_vr_monsters_press_buttons; // 3030
-	float cvarh_vr_monsters_press_buttons_mass; // 3031
-	float cvarh_vr_nail_scale; // 3032
-	float cvarh_vr_nail_speed; // 3033
-	float cvarh_vr_nail_test; // 3034
-	float cvarh_vr_nailpistol_cooldown; // 3035
-	float cvarh_vr_nailpistol_mag; // 3036
-	float cvarh_vr_nailpistol_mag_eject_hand; // 3037
-	float cvarh_vr_nailpistol_mag_eject_speed; // 3038
-	float cvarh_vr_nailpistol_mag_eject_time; // 3039
-	game::PrefHandle cvarh_vr_nailpistol_mag_pull; // 3040
-	float cvarh_vr_nailpistol_mag_seat_time; // 3041
-	float cvarh_vr_nailpistol_screen_ride; // 3042
-	float cvarh_vr_nailpistol_slide_cycle; // 3043
-	float cvarh_vr_nailpistol_slide_delay; // 3044
-	float cvarh_vr_nailpistol_slide_travel; // 3045
-	float cvarh_vr_nailpistol_speed; // 3046
-	float cvarh_vr_nailpistol_spread; // 3047
-	float cvarh_vr_nailpistol_volume; // 3048
-	float cvarh_vr_nav; // 3049
-	float cvarh_vr_nav_alert; // 3050
-	float cvarh_vr_nav_drop_push; // 3051
-	float cvarh_vr_nav_level; // 3052
-	float cvarh_vr_nav_melee_level; // 3053
-	float cvarh_vr_nav_plat_monsters; // 3054
-	float cvarh_vr_nav_sidestep; // 3055
-	float cvarh_vr_nav_tele_time; // 3056
-	float cvarh_vr_nav_test_kinds; // 3057
-	float cvarh_vr_nav_trail; // 3058
-	float cvarh_vr_nav_trail_carry; // 3059
-	float cvarh_vr_nav_trail_search; // 3060
-	float cvarh_vr_np_seen_holster; // 3061
-	float cvarh_vr_np_seen_prop; // 3062
-	float cvarh_vr_np_seen_screen; // 3063
-	float cvarh_vr_np_test; // 3064
-	game::PrefHandle cvarh_vr_offhandpitch; // 3065
-	game::PrefHandle cvarh_vr_offhandyaw; // 3066
-	float cvarh_vr_ogre_aim_height; // 3067
-	float cvarh_vr_ogre_friendly_care; // 3068
-	float cvarh_vr_ogre_friendly_giveup; // 3069
-	float cvarh_vr_ogre_friendly_spread; // 3070
-	float cvarh_vr_ogre_friendly_step; // 3071
-	float cvarh_vr_parry; // 3072
-	float cvarh_vr_parry_angle; // 3073
-	float cvarh_vr_parry_balance; // 3074
-	float cvarh_vr_parry_block_below; // 3075
-	float cvarh_vr_parry_cooldown; // 3076
-	float cvarh_vr_parry_cooldown_attack; // 3077
-	float cvarh_vr_parry_drop_chance; // 3078
-	float cvarh_vr_parry_flinch; // 3079
-	float cvarh_vr_parry_grip_2h; // 3080
-	float cvarh_vr_parry_muzzle_angle; // 3081
-	float cvarh_vr_parry_push_enemy; // 3082
-	float cvarh_vr_parry_push_player; // 3083
-	float cvarh_vr_parry_ragdoll; // 3084
-	float cvarh_vr_parry_reach; // 3085
-	float cvarh_vr_parry_reduction; // 3086
-	float cvarh_vr_parry_repeat; // 3087
-	float cvarh_vr_parry_repeat_window; // 3088
-	float cvarh_vr_parry_stagger; // 3089
-	float cvarh_vr_parry_stagger_frames; // 3090
-	float cvarh_vr_parry_stagger_heavy; // 3091
-	float cvarh_vr_parry_stagger_max; // 3092
-	float cvarh_vr_parry_stagger_min; // 3093
-	float cvarh_vr_parry_stagger_sway; // 3094
-	float cvarh_vr_parry_stamina; // 3095
-	float cvarh_vr_parry_stamina_cost; // 3096
-	float cvarh_vr_parry_stamina_cost_2h; // 3097
-	float cvarh_vr_parry_stamina_delay; // 3098
-	float cvarh_vr_parry_stamina_max; // 3099
-	float cvarh_vr_parry_stamina_regen; // 3100
-	float cvarh_vr_parry_stamina_warn; // 3101
-	float cvarh_vr_parry_test_guard; // 3102
-	float cvarh_vr_parry_timed; // 3103
-	float cvarh_vr_parry_timed_window; // 3104
-	float cvarh_vr_parry_tool_hand; // 3105
-	float cvarh_vr_parry_tool_heavy; // 3106
-	float cvarh_vr_parry_tool_weapon; // 3107
-	float cvarh_vr_parry_unarmed; // 3108
-	float cvarh_vr_parry_unarmed_reduction; // 3109
-	float cvarh_vr_particle_near_cull; // 3110
-	float cvarh_vr_particle_near_fade; // 3111
-	float cvarh_vr_pd_test; // 3112
-	float cvarh_vr_physsound_living; // 3113
-	float cvarh_vr_pickup_float_grace_swat; // 3114
-	float cvarh_vr_pickup_float_grace_time; // 3115
-	float cvarh_vr_pickup_prop_models; // 3116
-	float cvarh_vr_pickup_scale; // 3117
-	float cvarh_vr_pickup_test; // 3118
-	float cvarh_vr_player_disarm; // 3119
-	float cvarh_vr_player_disarm_chance; // 3120
-	float cvarh_vr_player_disarm_grab; // 3121
-	float cvarh_vr_player_disarm_heavy; // 3122
-	float cvarh_vr_player_disarm_jolts; // 3123
-	float cvarh_vr_player_disarm_pull; // 3124
-	float cvarh_vr_player_disarm_pvp; // 3125
-	float cvarh_vr_player_disarm_reach; // 3126
-	float cvarh_vr_player_disarm_shot; // 3127
-	float cvarh_vr_player_disarm_slip; // 3128
-	float cvarh_vr_player_disarm_sound; // 3129
-	float cvarh_vr_player_disarm_window; // 3130
-	game::PrefHandle cvarh_vr_player_plates; // 3131
-	float cvarh_vr_player_plates_morph_time; // 3132
-	float cvarh_vr_pmove_bots; // 3133
-	float cvarh_vr_poise_chances; // 3134
-	float cvarh_vr_portals_ai_test; // 3135
-	float cvarh_vr_positional_damage; // 3136
-	float cvarh_vr_pp_test; // 3137
-	float cvarh_vr_probe_test_spawn; // 3138
-	float cvarh_vr_proj_inherit_fast_across; // 3139
-	float cvarh_vr_proj_inherit_fast_along; // 3140
-	float cvarh_vr_proj_inherit_fast_hand; // 3141
-	float cvarh_vr_proj_inherit_lobbed_across; // 3142
-	float cvarh_vr_proj_inherit_lobbed_along; // 3143
-	float cvarh_vr_proj_inherit_lobbed_hand; // 3144
-	float cvarh_vr_proj_inherit_rocket_across; // 3145
-	float cvarh_vr_proj_inherit_rocket_along; // 3146
-	float cvarh_vr_proj_inherit_rocket_hand; // 3147
-	float cvarh_vr_proj_inherit_spray_across; // 3148
-	float cvarh_vr_proj_inherit_spray_along; // 3149
-	float cvarh_vr_proj_inherit_spray_hand; // 3150
-	float cvarh_vr_projinherit_test; // 3151
-	float cvarh_vr_prone_height; // 3152
-	float cvarh_vr_prop_blow_wear; // 3153
-	float cvarh_vr_prop_break_explosive; // 3154
-	float cvarh_vr_prop_break_glass; // 3155
-	float cvarh_vr_prop_break_metal; // 3156
-	float cvarh_vr_prop_break_piece; // 3157
-	float cvarh_vr_prop_break_speed; // 3158
-	float cvarh_vr_prop_break_stone; // 3159
-	float cvarh_vr_prop_break_wood; // 3160
-	float cvarh_vr_prop_drop_falls_only; // 3161
-	float cvarh_vr_prop_drop_grace; // 3162
-	float cvarh_vr_prop_drop_pass_inside; // 3163
-	float cvarh_vr_prop_impact_damage; // 3164
-	float cvarh_vr_prop_impact_min_mass; // 3165
-	float cvarh_vr_prop_impact_min_speed; // 3166
-	float cvarh_vr_prop_impact_mult; // 3167
-	float cvarh_vr_prop_impact_players; // 3168
-	float cvarh_vr_prop_impact_speed_max; // 3169
-	float cvarh_vr_prop_impact_test; // 3170
-	float cvarh_vr_prop_impact_weight_curve; // 3171
-	float cvarh_vr_prop_impact_weight_max; // 3172
-	float cvarh_vr_prop_impact_weight_ref; // 3173
-	float cvarh_vr_push; // 3174
-	float cvarh_vr_qc_scan_share; // 3175
-	float cvarh_vr_quad_melee_damage; // 3176
-	float cvarh_vr_quad_melee_range; // 3177
-	float cvarh_vr_quoth_status; // 3178
-	float cvarh_vr_rag1108_test; // 3179
-	float cvarh_vr_ragdoll; // 3180
-	float cvarh_vr_ragdoll_active; // 3181
-	float cvarh_vr_ragdoll_active_drown; // 3182
-	float cvarh_vr_ragdoll_active_env; // 3183
-	float cvarh_vr_ragdoll_active_getup; // 3184
-	float cvarh_vr_ragdoll_active_guard; // 3185
-	float cvarh_vr_ragdoll_active_stagger; // 3186
-	float cvarh_vr_ragdoll_grab; // 3187
-	float cvarh_vr_ragdoll_max; // 3188
-	float cvarh_vr_ragimpact; // 3189
-	float cvarh_vr_ragimpact_crush; // 3190
-	float cvarh_vr_ragimpact_crush_big; // 3191
-	float cvarh_vr_ragimpact_crush_big_max; // 3192
-	float cvarh_vr_ragimpact_crush_cushion; // 3193
-	float cvarh_vr_ragimpact_crush_mass; // 3194
-	float cvarh_vr_ragimpact_crush_pop; // 3195
-	float cvarh_vr_ragimpact_crush_push; // 3196
-	float cvarh_vr_ragimpact_crush_speed; // 3197
-	float cvarh_vr_ragimpact_crush_standing; // 3198
-	float cvarh_vr_ragimpact_crush_wear; // 3199
-	float cvarh_vr_ragimpact_curve; // 3200
-	float cvarh_vr_ragimpact_curve_ref; // 3201
-	float cvarh_vr_ragimpact_damage; // 3202
-	float cvarh_vr_ragimpact_dent; // 3203
-	float cvarh_vr_ragimpact_drag_speed; // 3204
-	float cvarh_vr_ragimpact_head; // 3205
-	float cvarh_vr_ragimpact_held_speed; // 3206
-	float cvarh_vr_ragimpact_limb; // 3207
-	float cvarh_vr_ragimpact_max; // 3208
-	float cvarh_vr_ragimpact_min_speed; // 3209
-	float cvarh_vr_ragimpact_mult; // 3210
-	float cvarh_vr_ragimpact_piece_hp; // 3211
-	float cvarh_vr_ragimpact_stomp; // 3212
-	float cvarh_vr_ragimpact_stomp_bounce; // 3213
-	float cvarh_vr_ragimpact_stomp_heavy; // 3214
-	float cvarh_vr_ragimpact_stomp_speed; // 3215
-	float cvarh_vr_ragimpact_time; // 3216
-	float cvarh_vr_ragimpact_wear; // 3217
-	int _3218;
-	float cvarh_vr_ragknock_air; // 3219
-	float cvarh_vr_ragknock_down; // 3220
-	float cvarh_vr_ragknock_low; // 3221
-	float cvarh_vr_ragknock_low_ratio; // 3222
-	float cvarh_vr_ragknock_stagger; // 3223
-	float cvarh_vr_ragknock_sure; // 3224
-	float cvarh_vr_ragsmash; // 3225
-	float cvarh_vr_ragsmash_cooldown; // 3226
-	float cvarh_vr_ragsmash_decal_size; // 3227
-	float cvarh_vr_ragsmash_full_speed; // 3228
-	float cvarh_vr_ragsmash_min_speed; // 3229
-	float cvarh_vr_ragsmash_test; // 3230
-	float cvarh_vr_ragsmash_volume; // 3231
-	float cvarh_vr_rangedknights_dual; // 3232
-	float cvarh_vr_rangedknights_w_chainsaw; // 3233
-	float cvarh_vr_rangedknights_w_crossbow; // 3234
-	float cvarh_vr_rangedknights_w_gun; // 3235
-	float cvarh_vr_rangedknights_w_sword; // 3236
-	float cvarh_vr_rangedknights_xbow_sword; // 3237
-	float cvarh_vr_reload_battery_smoke_time; // 3238
-	float cvarh_vr_reload_battery_sparks; // 3239
-	float cvarh_vr_reload_bump_speed; // 3240
-	float cvarh_vr_reload_contact; // 3241
-	float cvarh_vr_reload_contact_angle; // 3242
-	float cvarh_vr_reload_contact_leniency; // 3243
-	float cvarh_vr_reload_debug; // 3244
-	float cvarh_vr_reload_eject_button; // 3245
-	float cvarh_vr_reload_eject_cooldown; // 3246
-	game::PrefHandle cvarh_vr_reload_front; // 3247
-	float cvarh_vr_reload_front_angle; // 3248
-	float cvarh_vr_reload_haptics; // 3249
-	float cvarh_vr_reload_hit_reach; // 3250
-	float cvarh_vr_reload_loose_max; // 3251
-	float cvarh_vr_reload_loose_time; // 3252
-	float cvarh_vr_reload_mag_light_radius; // 3253
-	float cvarh_vr_reload_mag_light_x; // 3254
-	float cvarh_vr_reload_mag_light_y; // 3255
-	float cvarh_vr_reload_mag_light_z; // 3256
-	float cvarh_vr_reload_mag_nail_radius; // 3257
-	float cvarh_vr_reload_mag_nail_x; // 3258
-	float cvarh_vr_reload_mag_nail_y; // 3259
-	float cvarh_vr_reload_mag_nail_z; // 3260
-	float cvarh_vr_reload_mag_npistol_radius; // 3261
-	float cvarh_vr_reload_mag_npistol_x; // 3262
-	float cvarh_vr_reload_mag_npistol_y; // 3263
-	float cvarh_vr_reload_mag_npistol_z; // 3264
-	float cvarh_vr_reload_mag_release; // 3265
-	float cvarh_vr_reload_mag_seat_time; // 3266
-	float cvarh_vr_reload_mag_snail_radius; // 3267
-	float cvarh_vr_reload_mag_snail_x; // 3268
-	float cvarh_vr_reload_mag_snail_y; // 3269
-	float cvarh_vr_reload_mag_snail_z; // 3270
-	float cvarh_vr_reload_mode; // 3271
-	float cvarh_vr_reload_mode_adplasma; // 3272
-	float cvarh_vr_reload_mode_gl; // 3273
-	float cvarh_vr_reload_mode_light; // 3274
-	float cvarh_vr_reload_mode_nail; // 3275
-	float cvarh_vr_reload_mode_npistol; // 3276
-	float cvarh_vr_reload_mode_prox; // 3277
-	float cvarh_vr_reload_mode_revolver; // 3278
-	float cvarh_vr_reload_mode_rl; // 3279
-	float cvarh_vr_reload_mode_shot; // 3280
-	float cvarh_vr_reload_mode_snail; // 3281
-	float cvarh_vr_reload_mode_sshot; // 3282
-	float cvarh_vr_reload_mode_widow; // 3283
-	float cvarh_vr_reload_port_adplasma_radius; // 3284
-	float cvarh_vr_reload_port_gl_radius; // 3285
-	float cvarh_vr_reload_port_light_radius; // 3286
-	float cvarh_vr_reload_port_nail_radius; // 3287
-	float cvarh_vr_reload_port_npistol_radius; // 3288
-	float cvarh_vr_reload_port_prox_radius; // 3289
-	float cvarh_vr_reload_port_revolver_radius; // 3290
-	float cvarh_vr_reload_port_rl_radius; // 3291
-	float cvarh_vr_reload_port_shot_radius; // 3292
-	float cvarh_vr_reload_port_snail_radius; // 3293
-	float cvarh_vr_reload_port_sshot_radius; // 3294
-	float cvarh_vr_reload_port_widow_radius; // 3295
-	float cvarh_vr_reload_pouch_angle; // 3296
-	float cvarh_vr_reload_pouch_catch; // 3297
-	float cvarh_vr_reload_pouch_catch_reach; // 3298
-	float cvarh_vr_reload_pouch_clearance; // 3299
-	float cvarh_vr_reload_pouch_contact; // 3300
-	float cvarh_vr_reload_pouch_light; // 3301
-	float cvarh_vr_reload_pouch_mag_angle; // 3302
-	float cvarh_vr_reload_pouch_mag_contact; // 3303
-	float cvarh_vr_reload_pouch_mag_slots; // 3304
-	float cvarh_vr_reload_pouch_nail; // 3305
-	float cvarh_vr_reload_pouch_npistol; // 3306
-	float cvarh_vr_reload_pouch_shot; // 3307
-	float cvarh_vr_reload_pouch_snail; // 3308
-	float cvarh_vr_reload_pouch_sshot; // 3309
-	float cvarh_vr_reload_pouch_sshot_angle; // 3310
-	float cvarh_vr_reload_pouch_sshot_contact; // 3311
-	float cvarh_vr_reload_pull_apart; // 3312
-	float cvarh_vr_reload_pull_reach; // 3313
-	float cvarh_vr_reload_pull_snap; // 3314
-	float cvarh_vr_reload_pull_speed; // 3315
-	float cvarh_vr_reload_reinsert_clearance; // 3316
-	float cvarh_vr_reload_reinsert_time; // 3317
-	float cvarh_vr_reload_shell_pairs; // 3318
-	float cvarh_vr_reload_speed; // 3319
-	game::PrefHandle cvarh_vr_reload_ssg_break; // 3320
-	game::PrefHandle cvarh_vr_reload_ssg_close_auto; // 3321
-	game::PrefHandle cvarh_vr_reload_ssg_close_button; // 3322
-	game::PrefHandle cvarh_vr_reload_ssg_close_flick; // 3323
-	game::PrefHandle cvarh_vr_reload_ssg_close_hit; // 3324
-	game::PrefHandle cvarh_vr_reload_ssg_close_pry; // 3325
-	float cvarh_vr_reload_ssg_hit_after_load; // 3326
-	float cvarh_vr_reload_ssg_hit_close_angle; // 3327
-	float cvarh_vr_reload_ssg_hit_close_speed; // 3328
-	float cvarh_vr_reload_ssg_hit_open_angle; // 3329
-	float cvarh_vr_reload_ssg_hit_open_speed; // 3330
-	float cvarh_vr_reload_ssg_hit_reach; // 3331
-	float cvarh_vr_reload_ssg_open_angle; // 3332
-	game::PrefHandle cvarh_vr_reload_ssg_open_button; // 3333
-	game::PrefHandle cvarh_vr_reload_ssg_open_flick; // 3334
-	game::PrefHandle cvarh_vr_reload_ssg_open_hit; // 3335
-	game::PrefHandle cvarh_vr_reload_ssg_pry; // 3336
-	float cvarh_vr_reload_test; // 3337
-	float cvarh_vr_reload_volume; // 3338
-	float cvarh_vr_revgrip_blocked_pulse; // 3339
-	float cvarh_vr_revgrip_flip_time; // 3340
-	float cvarh_vr_revgrip_forcegrab; // 3341
-	float cvarh_vr_revgrip_volume; // 3342
-	float cvarh_vr_revolver_close_button; // 3343
-	float cvarh_vr_revolver_close_flick_angle; // 3344
-	float cvarh_vr_revolver_close_flick_speed; // 3345
-	float cvarh_vr_revolver_close_flick_time; // 3346
-	float cvarh_vr_revolver_close_push; // 3347
-	float cvarh_vr_revolver_close_push_speed; // 3348
-	float cvarh_vr_revolver_cock_time; // 3349
-	float cvarh_vr_revolver_cooldown; // 3350
-	float cvarh_vr_revolver_dmg_random; // 3351
-	float cvarh_vr_revolver_eject_cone; // 3352
-	float cvarh_vr_revolver_eject_impulse; // 3353
-	float cvarh_vr_revolver_eject_rod; // 3354
-	float cvarh_vr_revolver_eject_rod_reach; // 3355
-	float cvarh_vr_revolver_eject_rod_speed; // 3356
-	float cvarh_vr_revolver_eject_speed; // 3357
-	float cvarh_vr_revolver_eject_travel; // 3358
-	float cvarh_vr_revolver_eject_turn; // 3359
-	float cvarh_vr_revolver_eject_window; // 3360
-	float cvarh_vr_revolver_flick_hand_cap; // 3361
-	float cvarh_vr_revolver_flick_hand_weight; // 3362
-	float cvarh_vr_revolver_flick_motion_time; // 3363
-	float cvarh_vr_revolver_flick_sustain; // 3364
-	float cvarh_vr_revolver_flick_wrist_lever; // 3365
-	float cvarh_vr_revolver_hand_reach; // 3366
-	float cvarh_vr_revolver_heavy_health; // 3367
-	float cvarh_vr_revolver_heavy_mult; // 3368
-	float cvarh_vr_revolver_open_button; // 3369
-	float cvarh_vr_revolver_open_flick; // 3370
-	float cvarh_vr_revolver_open_flick_angle; // 3371
-	float cvarh_vr_revolver_open_flick_arm_share; // 3372
-	float cvarh_vr_revolver_open_flick_speed; // 3373
-	float cvarh_vr_revolver_open_flick_time; // 3374
-	float cvarh_vr_revolver_open_swing_hold; // 3375
-	game::PrefHandle cvarh_vr_revolver_shell_pairs; // 3376
-	float cvarh_vr_revolver_smoke; // 3377
-	float cvarh_vr_revolver_spent_first; // 3378
-	float cvarh_vr_revolver_spin; // 3379
-	float cvarh_vr_revolver_spin_friction; // 3380
-	float cvarh_vr_revolver_spin_hold; // 3381
-	float cvarh_vr_revolver_spin_max; // 3382
-	float cvarh_vr_revolver_spin_mult; // 3383
-	float cvarh_vr_revolver_spin_speed; // 3384
-	float cvarh_vr_revolver_spread; // 3385
-	float cvarh_vr_revolver_volume; // 3386
-	float cvarh_vr_rig2anim_check_failed; // 3387
-	float cvarh_vr_rig2anim_check_passed; // 3388
-	float cvarh_vr_rogue_status; // 3389
-	float cvarh_vr_ruleset; // 3390
-	float cvarh_vr_run_allelites; // 3391
-	float cvarh_vr_run_armoredfoes; // 3392
-	float cvarh_vr_run_enemycount; // 3393
-	float cvarh_vr_run_enemyrandom; // 3394
-	float cvarh_vr_run_glasscannon; // 3395
-	float cvarh_vr_run_hubgo; // 3396
-	float cvarh_vr_run_ironman; // 3397
-	float cvarh_vr_run_meleeonly; // 3398
-	float cvarh_vr_run_pickups; // 3399
-	float cvarh_vr_run_rangedknights; // 3400
-	float cvarh_vr_run_seed; // 3401
-	float cvarh_vr_run_startgun; // 3402
-	float cvarh_vr_run_startmelee; // 3403
-	float cvarh_vr_run_test_a; // 3404
-	float cvarh_vr_run_test_b; // 3405
-	float cvarh_vr_run_test_c; // 3406
-	float cvarh_vr_run_test_step; // 3407
-	float cvarh_vr_run_test_tally; // 3408
-	float cvarh_vr_run_wildweapons; // 3409
-	float cvarh_vr_runpickups_test; // 3410
-	float cvarh_vr_runsetup_ask; // 3411
-	float cvarh_vr_rv_test; // 3412
-	float cvarh_vr_selfshot; // 3413
-	float cvarh_vr_selfshot_damage; // 3414
-	float cvarh_vr_selfshot_debug; // 3415
-	float cvarh_vr_selfshot_test; // 3416
-	float cvarh_vr_shaft; // 3417
-	float cvarh_vr_shaft_margin; // 3418
-	float cvarh_vr_shock_burns; // 3419
-	float cvarh_vr_shock_death; // 3420
-	float cvarh_vr_shock_death_time; // 3421
-	float cvarh_vr_shock_hit_test; // 3422
-	float cvarh_vr_shock_living; // 3423
-	float cvarh_vr_shock_living_time; // 3424
-	float cvarh_vr_shock_sound; // 3425
-	float cvarh_vr_shockarcs_test; // 3426
-	float cvarh_vr_shot_push; // 3427
-	float cvarh_vr_shot_push_lightning; // 3428
-	float cvarh_vr_shot_push_nail; // 3429
-	float cvarh_vr_shot_push_pellet; // 3430
-	float cvarh_vr_shot_push_speed; // 3431
-	float cvarh_vr_shot_push_supernail; // 3432
-	float cvarh_vr_shove_push_onehand; // 3433
-	float cvarh_vr_shove_push_twohand; // 3434
-	float cvarh_vr_shove_run_carry; // 3435
-	float cvarh_vr_shove_speed; // 3436
-	float cvarh_vr_shove_stamina; // 3437
-	float cvarh_vr_shove_stamina_cost; // 3438
-	float cvarh_vr_shove_stamina_cost_2h; // 3439
-	float cvarh_vr_smallgibs; // 3440
-	float cvarh_vr_smallgibs_blades; // 3441
-	float cvarh_vr_smallgibs_blow_burst; // 3442
-	float cvarh_vr_smallgibs_blow_grace; // 3443
-	float cvarh_vr_smallgibs_blunt; // 3444
-	float cvarh_vr_smallgibs_brains; // 3445
-	float cvarh_vr_smallgibs_brains_burst; // 3446
-	float cvarh_vr_smallgibs_brains_mass; // 3447
-	float cvarh_vr_smallgibs_brains_mult_dog; // 3448
-	float cvarh_vr_smallgibs_brains_mult_eel; // 3449
-	float cvarh_vr_smallgibs_brains_mult_enforcer; // 3450
-	float cvarh_vr_smallgibs_brains_mult_fiend; // 3451
-	float cvarh_vr_smallgibs_brains_mult_fish; // 3452
-	float cvarh_vr_smallgibs_brains_mult_gremlin; // 3453
-	float cvarh_vr_smallgibs_brains_mult_grunt; // 3454
-	float cvarh_vr_smallgibs_brains_mult_hellknight; // 3455
-	float cvarh_vr_smallgibs_brains_mult_knight; // 3456
-	float cvarh_vr_smallgibs_brains_mult_mummy; // 3457
-	float cvarh_vr_smallgibs_brains_mult_ogre; // 3458
-	float cvarh_vr_smallgibs_brains_mult_scourge; // 3459
-	float cvarh_vr_smallgibs_brains_mult_scrag; // 3460
-	float cvarh_vr_smallgibs_brains_mult_shambler; // 3461
-	float cvarh_vr_smallgibs_brains_mult_vore; // 3462
-	float cvarh_vr_smallgibs_brains_mult_zombie; // 3463
-	float cvarh_vr_smallgibs_brains_pop; // 3464
-	float cvarh_vr_smallgibs_brains_size; // 3465
-	float cvarh_vr_smallgibs_brains_speed; // 3466
-	float cvarh_vr_smallgibs_brains_up; // 3467
-	float cvarh_vr_smallgibs_burst; // 3468
-	float cvarh_vr_smallgibs_curve; // 3469
-	float cvarh_vr_smallgibs_damage_per_gib; // 3470
-	float cvarh_vr_smallgibs_destroy; // 3471
-	float cvarh_vr_smallgibs_explosions; // 3472
-	float cvarh_vr_smallgibs_full_damage; // 3473
-	float cvarh_vr_smallgibs_gibbing; // 3474
-	float cvarh_vr_smallgibs_grace; // 3475
-	float cvarh_vr_smallgibs_mass; // 3476
-	float cvarh_vr_smallgibs_max; // 3477
-	float cvarh_vr_smallgibs_min_damage; // 3478
-	float cvarh_vr_smallgibs_mult_dog; // 3479
-	float cvarh_vr_smallgibs_mult_eel; // 3480
-	float cvarh_vr_smallgibs_mult_enforcer; // 3481
-	float cvarh_vr_smallgibs_mult_fiend; // 3482
-	float cvarh_vr_smallgibs_mult_fish; // 3483
-	float cvarh_vr_smallgibs_mult_gremlin; // 3484
-	float cvarh_vr_smallgibs_mult_grunt; // 3485
-	float cvarh_vr_smallgibs_mult_hellknight; // 3486
-	float cvarh_vr_smallgibs_mult_knight; // 3487
-	float cvarh_vr_smallgibs_mult_mummy; // 3488
-	float cvarh_vr_smallgibs_mult_ogre; // 3489
-	float cvarh_vr_smallgibs_mult_scourge; // 3490
-	float cvarh_vr_smallgibs_mult_scrag; // 3491
-	float cvarh_vr_smallgibs_mult_shambler; // 3492
-	float cvarh_vr_smallgibs_mult_vore; // 3493
-	float cvarh_vr_smallgibs_mult_zombie; // 3494
-	float cvarh_vr_smallgibs_nails; // 3495
-	float cvarh_vr_smallgibs_other; // 3496
-	float cvarh_vr_smallgibs_per_hit; // 3497
-	float cvarh_vr_smallgibs_player; // 3498
-	float cvarh_vr_smallgibs_props; // 3499
-	float cvarh_vr_smallgibs_saw_interval; // 3500
-	float cvarh_vr_smallgibs_shots; // 3501
-	float cvarh_vr_smallgibs_size_max; // 3502
-	float cvarh_vr_smallgibs_size_min; // 3503
-	float cvarh_vr_smallgibs_speed; // 3504
-	float cvarh_vr_smallgibs_speed_burst; // 3505
-	float cvarh_vr_smallgibs_speed_corpse; // 3506
-	float cvarh_vr_smallgibs_speed_explosions; // 3507
-	float cvarh_vr_smallgibs_speed_gibbing; // 3508
-	float cvarh_vr_smallgibs_speed_guns; // 3509
-	float cvarh_vr_smallgibs_speed_melee; // 3510
-	float cvarh_vr_smallgibs_speed_other; // 3511
-	float cvarh_vr_smallgibs_speed_saw; // 3512
-	float cvarh_vr_smallgibs_speed_thrown; // 3513
-	float cvarh_vr_smallgibs_stomp; // 3514
-	float cvarh_vr_smallgibs_stomp_speed; // 3515
-	float cvarh_vr_smallgibs_test; // 3516
-	float cvarh_vr_smallgibs_test_blasts; // 3517
-	float cvarh_vr_smallgibs_test_crowd; // 3518
-	float cvarh_vr_smallgibs_test_dist; // 3519
-	float cvarh_vr_smallgibs_test_dmg; // 3520
-	float cvarh_vr_smallgibs_test_dummy; // 3521
-	float cvarh_vr_smallgibs_test_hand; // 3522
-	float cvarh_vr_smallgibs_test_n; // 3523
-	float cvarh_vr_smallgibs_time; // 3524
-	float cvarh_vr_smallgibs_trace; // 3525
-	float cvarh_vr_smallgibs_up; // 3526
-	float cvarh_vr_smallgibs_up_burst; // 3527
-	float cvarh_vr_smallgibs_up_corpse; // 3528
-	float cvarh_vr_smallgibs_up_explosions; // 3529
-	float cvarh_vr_smallgibs_up_gibbing; // 3530
-	float cvarh_vr_smallgibs_up_guns; // 3531
-	float cvarh_vr_smallgibs_up_melee; // 3532
-	float cvarh_vr_smallgibs_up_other; // 3533
-	float cvarh_vr_smallgibs_up_saw; // 3534
-	float cvarh_vr_smallgibs_up_thrown; // 3535
-	float cvarh_vr_snap_turn; // 3536
-	float cvarh_vr_snd_hit_layer; // 3537
-	float cvarh_vr_snd_pitch_jitter; // 3538
-	float cvarh_vr_sphit_test; // 3539
-	float cvarh_vr_ssg_fire_anim_speed; // 3540
-	float cvarh_vr_stamina_exhausted_damage; // 3541
-	float cvarh_vr_stamina_exhausted_push; // 3542
-	float cvarh_vr_stealth_ambush_deaf; // 3543
-	float cvarh_vr_stealth_chase_predict; // 3544
-	float cvarh_vr_stealth_chase_tele; // 3545
-	float cvarh_vr_stealth_chase_trail; // 3546
-	float cvarh_vr_stealth_contact; // 3547
-	float cvarh_vr_stealth_corpses; // 3548
-	float cvarh_vr_stealth_crouch; // 3549
-	float cvarh_vr_stealth_debug; // 3550
-	float cvarh_vr_stealth_flashlight; // 3551
-	float cvarh_vr_stealth_gates; // 3552
-	float cvarh_vr_stealth_glimpse; // 3553
-	float cvarh_vr_stealth_graze; // 3554
-	float cvarh_vr_stealth_hunt_clue; // 3555
-	float cvarh_vr_stealth_investigate; // 3556
-	float cvarh_vr_stealth_light_bright; // 3557
-	float cvarh_vr_stealth_light_dark; // 3558
-	float cvarh_vr_stealth_light_force; // 3559
-	float cvarh_vr_stealth_lose; // 3560
-	float cvarh_vr_stealth_lose_far; // 3561
-	float cvarh_vr_stealth_lose_time; // 3562
-	float cvarh_vr_stealth_marks; // 3563
-	float cvarh_vr_stealth_meter; // 3564
-	float cvarh_vr_stealth_meter_decay; // 3565
-	float cvarh_vr_stealth_meter_time; // 3566
-	float cvarh_vr_stealth_noise; // 3567
-	float cvarh_vr_stealth_noise_absorb; // 3568
-	float cvarh_vr_stealth_noise_blasts; // 3569
-	float cvarh_vr_stealth_noise_guns; // 3570
-	float cvarh_vr_stealth_noise_melee; // 3571
-	float cvarh_vr_stealth_noise_props; // 3572
-	float cvarh_vr_stealth_noise_run; // 3573
-	float cvarh_vr_stealth_noise_solid; // 3574
-	float cvarh_vr_stealth_noise_wall; // 3575
-	float cvarh_vr_stealth_peripheral; // 3576
-	float cvarh_vr_stealth_run_speed; // 3577
-	float cvarh_vr_stealth_scout_time; // 3578
-	float cvarh_vr_stealth_search_time; // 3579
-	float cvarh_vr_stealth_seethrough; // 3580
-	float cvarh_vr_stealth_senses; // 3581
-	float cvarh_vr_stealth_sensitive; // 3582
-	float cvarh_vr_stealth_sensitive_time; // 3583
-	float cvarh_vr_stealth_share_hear; // 3584
-	float cvarh_vr_stealth_share_near; // 3585
-	float cvarh_vr_stealth_share_view; // 3586
-	float cvarh_vr_stealth_sight_range; // 3587
-	float cvarh_vr_stealth_sneak; // 3588
-	float cvarh_vr_stealth_still; // 3589
-	float cvarh_vr_stealth_test; // 3590
-	float cvarh_vr_stealth_test_count; // 3591
-	float cvarh_vr_stealth_test_kinds; // 3592
-	float cvarh_vr_stealth_test_quitclient; // 3593
-	float cvarh_vr_stealth_torch; // 3594
-	float cvarh_vr_stealth_turn; // 3595
-	float cvarh_vr_strike_stamina; // 3596
-	float cvarh_vr_strike_stamina_cost; // 3597
-	float cvarh_vr_strike_stamina_cost_2h; // 3598
-	float cvarh_vr_strike_stamina_punch; // 3599
-	float cvarh_vr_superaxe_burst_window; // 3600
-	float cvarh_vr_sword_damage_mult; // 3601
-	float cvarh_vr_systems_test; // 3602
-	float cvarh_vr_teeth; // 3603
-	float cvarh_vr_teeth_blunt; // 3604
-	float cvarh_vr_teeth_hardness; // 3605
-	float cvarh_vr_teeth_mass; // 3606
-	float cvarh_vr_teeth_per_enemy; // 3607
-	float cvarh_vr_teeth_per_hit; // 3608
-	float cvarh_vr_teeth_size; // 3609
-	float cvarh_vr_teeth_speed; // 3610
-	float cvarh_vr_test_aimcone; // 3611
-	float cvarh_vr_test_axe; // 3612
-	float cvarh_vr_test_axe_at; // 3613
-	float cvarh_vr_test_axe_damage; // 3614
-	float cvarh_vr_test_axe_dist; // 3615
-	float cvarh_vr_test_axe_host; // 3616
-	float cvarh_vr_test_axe_loft; // 3617
-	float cvarh_vr_test_axe_side; // 3618
-	float cvarh_vr_test_axe_speed; // 3619
-	float cvarh_vr_test_axe_up; // 3620
-	float cvarh_vr_test_axe_weapon; // 3621
-	float cvarh_vr_test_axe_what; // 3622
-	float cvarh_vr_test_collect_chamber_off; // 3623
-	float cvarh_vr_test_cut; // 3624
-	float cvarh_vr_test_drop_height; // 3625
-	float cvarh_vr_test_fling_at; // 3626
-	float cvarh_vr_test_fling_away; // 3627
-	float cvarh_vr_test_fling_speed; // 3628
-	float cvarh_vr_test_give_ad; // 3629
-	float cvarh_vr_test_give_flags; // 3630
-	float cvarh_vr_test_give_variant; // 3631
-	float cvarh_vr_test_give_wid; // 3632
-	float cvarh_vr_test_grenade_dist; // 3633
-	float cvarh_vr_test_grenade_height; // 3634
-	float cvarh_vr_test_grenade_shot; // 3635
-	float cvarh_vr_test_grenade_yours; // 3636
-	float cvarh_vr_test_guard; // 3637
-	float cvarh_vr_test_held_destroy; // 3638
-	float cvarh_vr_test_held_hand; // 3639
-	float cvarh_vr_test_held_pick; // 3640
-	float cvarh_vr_test_hit; // 3641
-	float cvarh_vr_test_hit_all; // 3642
-	float cvarh_vr_test_hit_calm; // 3643
-	float cvarh_vr_test_hit_damage; // 3644
-	float cvarh_vr_test_hit_watch; // 3645
-	float cvarh_vr_test_humlook_dye; // 3646
-	float cvarh_vr_test_humlook_glow; // 3647
-	float cvarh_vr_test_humlook_glow_share; // 3648
-	float cvarh_vr_test_hurt; // 3649
-	float cvarh_vr_test_kill; // 3650
-	float cvarh_vr_test_magslide_first; // 3651
-	float cvarh_vr_test_magslide_frames; // 3652
-	float cvarh_vr_test_magslide_full; // 3653
-	float cvarh_vr_test_magslide_last; // 3654
-	float cvarh_vr_test_magslide_mode; // 3655
-	float cvarh_vr_test_magslide_off; // 3656
-	float cvarh_vr_test_magslide_step; // 3657
-	float cvarh_vr_test_magslide_x; // 3658
-	float cvarh_vr_test_magslide_y; // 3659
-	float cvarh_vr_test_magslide_z; // 3660
-	float cvarh_vr_test_meleearc; // 3661
-	float cvarh_vr_test_monsters; // 3662
-	float cvarh_vr_test_projectile; // 3663
-	float cvarh_vr_test_projectile_side; // 3664
-	float cvarh_vr_test_shove_run; // 3665
-	float cvarh_vr_test_spawn; // 3666
-	float cvarh_vr_test_spawn_dead; // 3667
-	float cvarh_vr_test_spawn_dist; // 3668
-	float cvarh_vr_test_spawn_facing; // 3669
-	float cvarh_vr_test_spawn_flags; // 3670
-	float cvarh_vr_test_spawn_hold; // 3671
-	float cvarh_vr_test_spawn_tilt; // 3672
-	float cvarh_vr_test_spawn_yaw; // 3673
-	float cvarh_vr_test_throw_up_body; // 3674
-	float cvarh_vr_test_throw_up_speed; // 3675
-	float cvarh_vr_test_walltorch_shot; // 3676
-	float cvarh_vr_test_weaponinst; // 3677
-	float cvarh_vr_test_weaponinst_slot; // 3678
-	float cvarh_vr_throw_2h_damage; // 3679
-	float cvarh_vr_throw_2h_melee_immune; // 3680
-	float cvarh_vr_throw_2h_nomelee; // 3681
-	float cvarh_vr_throw_2h_window; // 3682
-	float cvarh_vr_throw_assist; // 3683
-	float cvarh_vr_throw_assist_cone; // 3684
-	float cvarh_vr_throw_assist_full; // 3685
-	float cvarh_vr_throw_assist_range; // 3686
-	float cvarh_vr_throw_assist_speed; // 3687
-	float cvarh_vr_throw_assist_strength; // 3688
-	float cvarh_vr_throw_gravity; // 3689
-	float cvarh_vr_throw_heavy_exp; // 3690
-	float cvarh_vr_throw_heavy_from; // 3691
-	float cvarh_vr_throw_heavy_max; // 3692
-	float cvarh_vr_throw_inherit; // 3693
-	float cvarh_vr_throw_kill_push; // 3694
-	float cvarh_vr_throw_max_speed; // 3695
-	float cvarh_vr_throw_point_align; // 3696
-	float cvarh_vr_throw_point_rev_blade; // 3697
-	float cvarh_vr_throw_point_rev_pole; // 3698
-	float cvarh_vr_throw_point_spin; // 3699
-	float cvarh_vr_throw_point_time; // 3700
-	float cvarh_vr_throw_self_grace; // 3701
-	float cvarh_vr_throw_spin_max; // 3702
-	float cvarh_vr_throw_weight_influence; // 3703
-	float cvarh_vr_timescale; // 3704
-	float cvarh_vr_timescale_ramp; // 3705
-	float cvarh_vr_trailer_log; // 3706
-	float cvarh_vr_trailer_reset; // 3707
-	float cvarh_vr_tutorial_goto; // 3708
-	float cvarh_vr_tutorial_started; // 3709
-	float cvarh_vr_v1116_test; // 3710
-	float cvarh_vr_verbosebots; // 3711
-	float cvarh_vr_walltorch; // 3712
-	float cvarh_vr_walltorch_damage; // 3713
-	float cvarh_vr_walltorch_die_time; // 3714
-	float cvarh_vr_walltorch_forcegrab; // 3715
-	float cvarh_vr_walltorch_grab_time; // 3716
-	float cvarh_vr_walltorch_hits; // 3717
-	float cvarh_vr_walltorch_reach; // 3718
-	float cvarh_vr_walltorch_relight; // 3719
-	float cvarh_vr_walltorch_shot; // 3720
-	float cvarh_vr_water_jump; // 3721
-	float cvarh_vr_waterzap_test; // 3722
-	float cvarh_vr_weapon_catch_window; // 3723
-	game::PrefHandle cvarh_vr_weapon_cycle_mode; // 3724
-	game::PrefHandle cvarh_vr_weapon_grip_mode; // 3725
-	float cvarh_vr_weapon_load_grace; // 3726
-	float cvarh_vr_weapon_throw_damage_mult; // 3727
-	float cvarh_vr_weapon_throw_velocity_mult; // 3728
-	float cvarh_vr_weapondrop_particles; // 3729
-	float cvarh_vr_weight_drop_velocity; // 3730
-	float cvarh_vr_wofs_w_heft_05; // 3731
-	float cvarh_vr_wofs_wpntxtmode_37; // 3732
-	float cvarh_vr_wofs_wpntxtmode_39; // 3733
-	float cvarh_vr_world_scale; // 3734
-	float cvarh_vr_worn_backpack_debug; // 3735
-	float cvarh_vr_worn_backpack_dknight_pitch; // 3736
-	float cvarh_vr_worn_backpack_dknight_scale; // 3737
-	float cvarh_vr_worn_backpack_dknight_yaw; // 3738
-	float cvarh_vr_worn_backpack_dknight_z; // 3739
-	float cvarh_vr_worn_backpack_grunt_pitch; // 3740
-	float cvarh_vr_worn_backpack_grunt_scale; // 3741
-	float cvarh_vr_worn_backpack_grunt_yaw; // 3742
-	float cvarh_vr_worn_backpack_grunt_z; // 3743
-	float cvarh_vr_worn_backpack_hit_ref; // 3744
-	float cvarh_vr_worn_backpack_hit_roll; // 3745
-	float cvarh_vr_worn_backpack_impact; // 3746
-	float cvarh_vr_worn_backpack_knight_pitch; // 3747
-	float cvarh_vr_worn_backpack_knight_scale; // 3748
-	float cvarh_vr_worn_backpack_knight_yaw; // 3749
-	float cvarh_vr_worn_backpack_knight_z; // 3750
-	float cvarh_vr_worn_backpack_lift_force; // 3751
-	float cvarh_vr_worn_backpack_lift_hold; // 3752
-	float cvarh_vr_worn_backpack_lift_stiffness; // 3753
-	float cvarh_vr_worn_backpack_lod_near; // 3754
-	float cvarh_vr_worn_backpack_pool; // 3755
-	float cvarh_vr_worn_backpack_pool_blast; // 3756
-	float cvarh_vr_worn_backpack_pool_fire; // 3757
-	float cvarh_vr_worn_backpack_reserve; // 3758
-	float cvarh_vr_worn_backpack_two_hand_mult; // 3759
-	float cvarh_vr_worn_backpack_volume; // 3760
-	float cvarh_vr_wornpack_test; // 3761
-	float cvarh_vr_wounds_wet_time; // 3762
-	int _3763[2];
+	int _1414[2351];
 	float vr_weapondrop_particles_on; // 3765
 	float vr_forcegrabbable_return; // 3766
 	float vr_grab_gibs_level; // 3767
@@ -2935,15 +248,11 @@ struct qglobals
 	float vr_have_ctf; // 3792, not saved
 	float vr_have_superaxe; // 3793, not saved
 	float vr_pack_refreshed; // 3794, not saved
-	int _3795[10];
-	float wi_owned_late; // 3805
-	int _3806[14];
+	int _3795[25];
 	float vr_hot_any_until; // 3820, not saved
 	float qvr_weaponinst_next; // 3821
 	float qvr_weaponinst_idtop; // 3822, not saved
-	int _3823[3];
-	game::Fn WeaponInst_FreeUid; // 3826
-	int _3827[29];
+	int _3823[33];
 	float wi_repaired; // 3856
 	int _3857[9];
 	float vr_spawn_live; // 3866, not saved
@@ -2951,9 +260,7 @@ struct qglobals
 	game::Ent vr_fire_prop; // 3869
 	float vr_wfired_shots; // 3870
 	float vr_wfired_propshots; // 3871
-	int _3872[14];
-	game::Fn VRGetEntHandVelU; // 3886
-	int _3887[46];
+	int _3872[61];
 	float vr_owner_touches; // 3933
 	int _3934[8];
 	float vr_seg_s; // 3942
@@ -2990,43 +297,9 @@ struct qglobals
 	game::Ent vr_ai_test_player; // 4056
 	glm::vec3 vr_ai_test_origin; // 4057
 	float vr_ai_test_yaw; // 4060
-	int _4061[6];
-	int stl_point; // 4067
-	int _4068[8];
-	int stl_post; // 4076
-	int _4077[14];
-	int stl_walk_from; // 4091
-	int _4092[9];
-	int stl_lost_at; // 4101
-	int _4102[2];
-	int stl_lost_vel; // 4104
-	int _4105[2];
-	int stl_lost_org; // 4107
-	int _4108[5];
-	int stl_trail_end; // 4113
-	int _4114[3];
-	int stl_trail_way; // 4117
-	int _4118[8];
-	int stl_tele_to; // 4126
-	int _4127[64];
-	game::Fn AD_AmmoModel; // 4191
-	int _4192[5];
-	game::Fn AD_Frame; // 4197
-	int _4198[10];
-	game::Fn AD_Run; // 4208
-	int _4209[18];
+	int _4061[166];
 	float vr_grab_adup; // 4227, not saved
-	int _4228[23];
-	int vr_flail_head; // 4251
-	int _4252[2];
-	int vr_flail_headvel; // 4254
-	int _4255[2];
-	int vr_flail_offhead; // 4257
-	int _4258[2];
-	int vr_flail_offheadvel; // 4260
-	int _4261[5];
-	game::Fn AD_MegaRot; // 4266
-	int _4267[2];
+	int _4228[41];
 	float vr_ad_data; // 4269, not saved
 	int _4270[11];
 	float vr_ad_ammo; // 4281
@@ -3035,11 +308,7 @@ struct qglobals
 	float vr_ad_evil_on; // 4284
 	int _4285[51];
 	float vr_flail_damage; // 4336
-	int _4337[12];
-	game::Fn VR_ADMelee_Ensure; // 4349
-	int _4350[4];
-	game::Fn VR_ADGun_Drop; // 4354
-	int _4355[37];
+	int _4337[55];
 	float dw_variant_shots; // 4392
 	int _4393[2];
 	float vr_grab_dwvar; // 4395, not saved
@@ -3049,19 +318,7 @@ struct qglobals
 	float dw_lc_starts; // 4406
 	float dw_lc_cancels; // 4407
 	float dw_lc_fires; // 4408
-	int _4409[22];
-	game::Fn VR_AD_IsRunning; // 4431
-	int _4432[37];
-	int vr_ag_wflags; // 4469
-	int _4470[21];
-	int vr_ag_was_o1; // 4491
-	int _4492[2];
-	int vr_ag_was_a1; // 4494
-	int _4495[2];
-	int vr_ag_was_o2; // 4497
-	int _4498[2];
-	int vr_ag_was_a2; // 4500
-	int _4501[8];
+	int _4409[100];
 	float vr_fire_spread_extra; // 4509
 	float vr_fire_dev_sum; // 4510
 	float vr_fire_dev_n; // 4511
@@ -3069,19 +326,13 @@ struct qglobals
 	float vr_agai_reacts; // 4515
 	int _4516[10];
 	float vr_dv_on; // 4526
-	int _4527[2];
-	int vr_agpar_t; // 4529
-	int _4530[11];
+	int _4527[14];
 	float vr_agpar_now; // 4541
 	float vr_agbc_stopped; // 4542
 	int _4543[6];
 	game::Ent vr_ags_quiet; // 4549
 	glm::vec3 vr_ags_quiet_at; // 4550
-	int _4553[3];
-	int vr_drp_a0; // 4556
-	int _4557[2];
-	int vr_drp_b0; // 4559
-	int _4560[4];
+	int _4553[11];
 	game::Ent vr_drp_w; // 4564
 	int _4565[3];
 	float vr_drp_ag_timed; // 4568
@@ -3097,24 +348,7 @@ struct qglobals
 	float vr_agpar_mw; // 4588
 	int _4589[24];
 	glm::vec3 vr_ag_df_o; // 4613
-	int _4616;
-	int vr_ag_rb; // 4617
-	int vr_ag_rbo; // 4618
-	int _4619[2];
-	int vr_ag_rbf; // 4621
-	int _4622[2];
-	int vr_ag_rbu; // 4624
-	int _4625[2];
-	int vr_ag_pfw; // 4627
-	int _4628[2];
-	int vr_ag_pup; // 4630
-	int _4631[5];
-	int vr_ag_took_org; // 4636
-	int _4637[2];
-	int vr_ag_took_fw; // 4639
-	int _4640[2];
-	int vr_ag_took_up; // 4642
-	int _4643[2];
+	int _4616[29];
 	float vr_ag_grab_fast; // 4645
 	int _4646[2];
 	float vr_ag_raggrabs; // 4648
@@ -3131,22 +365,12 @@ struct qglobals
 	float vr_agr_pl_hits; // 4687
 	float vr_agr_pl_dmg; // 4688
 	float vr_agr_pl_raw; // 4689
-	int _4690;
-	game::Fn VR_AKN_Replace; // 4691
-	int vr_hum_look; // 4692
-	int vr_hum_variant; // 4693
-	game::Fn VR_HUM_Replace; // 4694
-	int _4695[16];
+	int _4690[21];
 	int vr_ar_hp[15]; // 4711
-	int _4726[15];
-	int vr_wp_worn; // 4741
-	int _4742[22];
-	int vr_ag_shield_at; // 4764
-	int _4765[26];
+	int _4726[65];
 	glm::vec3 vr_lean_best; // 4791
 	float vr_lean_reaims; // 4794
-	game::Fn VR_Lean_Weight; // 4795
-	int _4796[5];
+	int _4795[6];
 	game::Ent sight_entity; // 4801
 	float sight_entity_time; // 4802
 	int _4803[21];
@@ -3191,18 +415,12 @@ struct qglobals
 	glm::vec3 hit_s_dir[8]; // 4953
 	float hit_s_nobleed[8]; // 4977
 	float hit_s_core[8]; // 4985
-	int _4993[21];
-	int vr_deathdoll_push; // 5014
-	int _5015[15];
+	int _4993[37];
 	float vr_decap_limb; // 5030
 	glm::vec3 vr_limb_blast_at; // 5031
 	game::Ent vr_limb_blast_by; // 5034
 	float vr_limb_blast_time; // 5035
-	int _5036[13];
-	int vr_kd_mins; // 5049
-	int _5050[2];
-	int vr_kd_maxs; // 5052
-	int _5053[31];
+	int _5036[48];
 	float vr_decap_weapon; // 5084
 	float vr_decap_pellets; // 5085
 	glm::vec3 vr_decap_src; // 5086
@@ -3211,7 +429,7 @@ struct qglobals
 	game::Str vr_corpse_gib1; // 5117
 	game::Str vr_corpse_gib2; // 5118
 	game::Str vr_corpse_gib3; // 5119
-	float vr_corpse_healthh; // 5120
+	float vr_corpse_health; // 5120
 	int _5121[13];
 	float vr_sgib_corpsegib; // 5134
 	int _5135[9];
@@ -3229,17 +447,14 @@ struct qglobals
 	float vr_melee_blunt; // 5165
 	int _5166[6];
 	float VR_SHOVE_FRICTION_; // 5172, no definition
-	float MIN_CHARMER_DISTANCE_; // 5173, no definition
-	int _5174[8];
+	int _5173[9];
 	float empathyused; // 5182
 	float vr_gib_speed; // 5183
 	int _5184;
 	float vr_throw_bladein; // 5185
 	float vr_throw_bladestuck; // 5186
 	float vr_throw_bladein_count; // 5187
-	int _5188[7];
-	int vr_death_hitpos; // 5195
-	int _5196[17];
+	int _5188[25];
 	float vr_parry_count; // 5213
 	game::Ent vr_parry_count_by; // 5214
 	float vr_melee_blows; // 5215
@@ -3317,21 +532,7 @@ struct qglobals
 	int VR_WEAPONS_[32][13]; // 5704
 	int _6120[21];
 	float forcegrabCatching; // 6141
-	int _6142[48];
-	int carry_offset_x; // 6190
-	int _6191[19];
-	int vr_skewer_at; // 6210
-	int _6211[2];
-	int vr_skewer_lastc; // 6213
-	int _6214[4];
-	int vr_skewer_sum_off; // 6218
-	int _6219[2];
-	int vr_skewer_sum_main; // 6221
-	int _6222[2];
-	int vr_skewer_load_off; // 6224
-	int _6225[2];
-	int vr_skewer_load_main; // 6227
-	int _6228[5];
+	int _6142[91];
 	game::Ent vr_skewer_head; // 6233
 	float vr_skewer_listgen; // 6234
 	float vr_skewer_walk; // 6235
@@ -3360,18 +561,14 @@ struct qglobals
 	float vr_carry_take_into; // 6345, not saved
 	int _6346[36];
 	float vr_sgib_live; // 6382
-	int _6383[7];
-	int vr_gib_lastvel; // 6390
-	int _6391[9];
+	int _6383[17];
 	float vr_gore_stick_thrown; // 6400
 	int _6401[7];
 	float vr_prop_held_hit; // 6408
 	int _6409[20];
 	float vr_gib_burstsoundtime; // 6429
 	glm::vec3 vr_gib_burst_at; // 6430
-	int _6433[5];
-	int vr_gib_stuckpos; // 6438
-	int _6439[3];
+	int _6433[9];
 	float vr_gore_sent; // 6442
 	int _6443[14];
 	float vr_slab_t0; // 6457
@@ -3381,87 +578,17 @@ struct qglobals
 	float vr_gib_knocktime; // 6464
 	int _6465[19];
 	float VR_MELEE_POMMEL_SWORD_; // 6484, no definition
-	float VR_SLAP_RADIAL_; // 6485, no definition
-	float VR_COUNTER_PULSE_EVERY_; // 6486, no definition
-	int _6487[20];
+	int _6485[22];
 	int mh_pp[9]; // 6507
 	int _6516[18];
 	int mh_cp[9]; // 6534
-	int _6543[18];
-	int mh_hd_lo; // 6561
-	int _6562[2];
-	int mh_hd_hi; // 6564
-	int _6565[2];
-	int mh_hd_pg; // 6567
-	int _6568[2];
-	int mh_hd_pf; // 6570
-	int _6571[2];
-	int mh_hd_py; // 6573
-	int _6574[2];
-	int mh_hd_cg; // 6576
-	int _6577[2];
-	int mh_hd_cf; // 6579
-	int _6580[2];
-	int mh_hd_cy; // 6582
-	int _6583[2];
-	int mh_near; // 6585
-	int _6586[2];
-	int mh_grip; // 6588
-	int _6589[2];
-	int mh_pgrip; // 6591
-	int _6592[2];
-	int mh_far; // 6594
-	int _6595[2];
-	int mh_rnear; // 6597
-	int _6598[2];
-	int mh_rgrip; // 6600
-	int _6601[2];
-	int mh_rfar; // 6603
-	int _6604[2];
-	int mh_rpunch; // 6606
-	int _6607[2];
-	int mh_vnear; // 6609
-	int _6610[2];
-	int mh_vgrip; // 6612
-	int _6613[2];
-	int mh_vfar; // 6615
-	int _6616[2];
-	int mh_vnear_last; // 6618
-	int _6619[2];
-	int mh_vgrip_last; // 6621
-	int _6622[2];
-	int mh_vfar_last; // 6624
-	int _6625[3];
-	int mh_wall_n; // 6628
-	int _6629[2];
-	int mh_wall_vnear; // 6631
-	int _6632[2];
-	int mh_wall_vgrip; // 6634
-	int _6635[2];
-	int mh_wall_vfar; // 6637
-	int _6638[3];
-	int mh_wall_bn; // 6641
-	int _6642[23];
-	int mh_hit_dir; // 6665
-	int _6666[25];
-	int mh_c_pos; // 6691
-	int _6692[2];
-	int mh_c_dir; // 6694
-	int _6695[2];
-	int mh_c_normal; // 6697
-	int _6698[17];
-	int mh_pend_pos; // 6715
-	int _6716[2];
-	int mh_pend_dir; // 6718
-	int _6719[9];
+	int _6543[185];
 	int mh_hfar[24]; // 6728
 	int _6752[48];
 	int mh_hgrip[24]; // 6800
 	int _6824[48];
 	int mh_hwrist[24]; // 6872
-	int _6896[48];
-	int mh_rwrist; // 6944
-	int _6945[2];
+	int _6896[51];
 	int mh_hdt[24]; // 6947
 	int _6971;
 	int bat_a[8]; // 6972
@@ -3473,17 +600,7 @@ struct qglobals
 	int bat_va[8]; // 7030
 	int _7038[16];
 	int bat_vb[8]; // 7054
-	int _7062[31];
-	int vr_bashdef_vel; // 7093
-	int _7094[3];
-	int vr_bashdef_mvn; // 7097
-	int _7098[2];
-	int vr_bashdef_mvf; // 7100
-	int _7101[2];
-	int vr_bashdef_ovn; // 7103
-	int _7104[2];
-	int vr_bashdef_ovf; // 7106
-	int _7107[6];
+	int _7062[51];
 	float vr_bash_counter; // 7113
 	float vr_bash_both; // 7114
 	float vr_bash_exhaust_dmg; // 7115
@@ -3572,11 +689,7 @@ struct qglobals
 	float vr_kd_stagger_sure; // 8120
 	float vr_kd_stagger_far; // 8121
 	float vr_test_shove_run; // 8122
-	int _8123[45];
-	int vr_gren_lastvel; // 8168
-	int _8169[2];
-	int vr_gren_lastorg; // 8171
-	int _8172[20];
+	int _8123[69];
 	float NumProximityGrenades; // 8192
 	int _8193[2];
 	float vr_gren_fuse_last; // 8195
@@ -3586,21 +699,11 @@ struct qglobals
 	float vr_grenshot_saw; // 8208
 	int _8209;
 	game::Str vr_grenshot_why; // 8210
-	int _8211[31];
-	int VR_RELOAD_FRONTCLASS_; // 8242
-	int VR_RELOAD_ROCKET_; // 8243
-	int VR_RELOAD_GRENADE_; // 8244
-	int VR_RELOAD_MULTI_; // 8245
-	int VR_RELOAD_PROX_; // 8246
-	int _8247[23];
+	int _8211[59];
 	float vr_lob_time; // 8270
 	float vr_lob_how; // 8271
 	float vr_lob_speed; // 8272
-	int _8273[40];
-	int VR_RELOAD_SHELL_; // 8313
-	int VR_RELOAD_PAIR_; // 8314
-	int VR_RELOAD_CLASS_; // 8315
-	int VR_RELOAD_MAGCLASS_; // 8316
+	int _8273[44];
 	float vr_reload_by_pouch; // 8317
 	int _8318[10];
 	float vr_flatreload_proc_go; // 8328
@@ -3618,15 +721,7 @@ struct qglobals
 	float vr_reload_kind_wid; // 8419
 	float vr_reload_kind_front; // 8420
 	float vr_reload_kind_slug; // 8421
-	int _8422[10];
-	int vr_mag_snap_f0; // 8432
-	int _8433[2];
-	int vr_mag_snap_u0; // 8435
-	int _8436[4];
-	int vr_mag_snap_f1; // 8440
-	int _8441[2];
-	int vr_mag_snap_u1; // 8443
-	int _8444[7];
+	int _8422[29];
 	float vr_ssg_eject_after_open; // 8451
 	float vr_ssg_keep_live; // 8452
 	int _8453[2];
@@ -3675,13 +770,7 @@ struct qglobals
 	float vr_ad_blood_sent; // 8620
 	game::Ent vr_ad_blood_watch; // 8621
 	float vr_ad_blood_watched; // 8622
-	int _8623[49];
-	int vr_sgib_org; // 8672
-	int _8673[2];
-	int vr_sgib_peak; // 8675
-	int _8676[8];
-	int vr_sgib_bpos; // 8684
-	int _8685[4];
+	int _8623[66];
 	float vr_sgib_st_n[10]; // 8689
 	float vr_sgib_st_h[10]; // 8699
 	float vr_sgib_st_v[10]; // 8709
@@ -3710,16 +799,9 @@ struct qglobals
 	int _9297;
 	int VR_SGIB_NAMES_[9]; // 9298
 	float VR_SGIB_CDMG_[9]; // 9307, no definition
-	int _9316[13];
-	game::Fn VR_SmallGib_BurstOf; // 9329
-	int _9330[4];
+	int _9316[18];
 	game::Ent vr_mount_last_by; // 9334
-	int _9335[4];
-	int scale; // 9339
-	int _9340;
-	int wt_home; // 9341
-	int _9342[21];
-	float ad_PARTICLE_STYLE_FLAMES; // 9363, no definition
+	int _9335[29];
 	float MAX_CHARMER_DISTANCE_; // 9364, no definition
 	int _9365[8];
 	float vr_wt_near_dist; // 9373
@@ -3733,25 +815,14 @@ struct qglobals
 	float vr_wt_test_until; // 10422
 	float vr_wt_test_blood; // 10423
 	float vr_wt_test_kind; // 10424
-	int _10425[6];
-	int fog_color; // 10431
-	int _10432[17];
-	int MG_monster_mins; // 10449
-	int _10450[2];
-	int MG_monster_maxs; // 10452
-	int _10453[14];
+	int _10425[42];
 	game::Str MG_intermissiontext; // 10467
 	game::Ent MG_telefrag_victim; // 10468
 	game::Ent MG_telefrag_monster; // 10469
-	int _10470[15];
-	int TOSS_WAVE_NETNAME_; // 10485
-	int _10486[9];
+	int _10470[25];
 	int LightStyles[26]; // 10495
 	int LightStylesHalf[13]; // 10521
-	int _10534[16];
-	glm::vec3 tdist; // 10550, no definition
-	int misc_rope_mdl; // 10553
-	int _10554[2];
+	int _10534[22];
 	int MG_poses[38][2]; // 10556
 	int _10632[64];
 	game::Ent MGH_horde_ent; // 10696
@@ -3761,9 +832,7 @@ struct qglobals
 	float MGH_keys_silver; // 10701
 	float MGH_keys_gold; // 10702
 	float MGH_powerup_chance; // 10703
-	int _10704;
-	int MGH_CATEGORY_MONSTER_; // 10705
-	int _10706[12];
+	int _10704[14];
 	float MGH_key_spawned; // 10718
 	int _10719[24];
 	int MGH_SQUADS_[30][6]; // 10743
@@ -3780,13 +849,7 @@ struct qglobals
 	float mg3_damage; // 11053
 	int _11054[15];
 	float GH_HOLD_SPEED_; // 11069, no definition
-	float GH_TAG_MAX_; // 11070, no definition
-	float GH_HOOK_BACK_; // 11071, no definition
-	int _11072[7];
-	int gh_ofs; // 11079
-	int _11080[42];
-	int gh_pvel; // 11122
-	int _11123[3];
+	int _11070[56];
 	float gg_where; // 11126
 	game::Ent gg_player; // 11127
 	float gg_hand; // 11128
@@ -3802,11 +865,7 @@ struct qglobals
 	glm::vec3 gr_pb; // 11157
 	float gr_bb; // 11160
 	game::Ent gr_sim; // 11161
-	int _11162[85];
-	int vr_eshove_dir; // 11247
-	int _11248[3];
-	int vr_eshove_from; // 11251
-	int _11252[15];
+	int _11162[105];
 	float stl_was_on; // 11267
 	game::Ent stl_players; // 11268
 	float stl_anim_guard; // 11269
@@ -3816,9 +875,7 @@ struct qglobals
 	game::Ent ar_nav_first; // 11350
 	float ar_nav_scanned; // 11351
 	float ar_nav_pick_far; // 11352
-	int _11353[4];
-	int vr_detour_at; // 11357
-	int _11358[12];
+	int _11353[17];
 	float vr_nav_trail_steps; // 11370
 	float stt2_step; // 11371
 	float stt2_stage; // 11372
@@ -3892,8 +949,7 @@ struct qglobals
 	game::Ent stt5_w; // 11521
 	game::Ent stt5_f; // 11522
 	float stt5_scene; // 11523
-	glm::vec3 stt5_booth; // 11524, no definition
-	int _11527[7];
+	int _11524[10];
 	float stt6_lift; // 11534
 	float stt6_stage; // 11535
 	float stt6_t0; // 11536
@@ -3988,16 +1044,12 @@ struct qglobals
 	float vr_laser_bounces; // 12268
 	float vr_laser_bounce_ratio; // 12269
 	float vr_laser_stops; // 12270
-	int _12271[3];
-	int vr_shot_to; // 12274
-	int _12275[4];
+	int _12271[8];
 	game::Ent vr_shot_pending; // 12279
 	int _12280[33];
 	game::Ent multi_ent; // 12313
 	float multi_damage; // 12314
-	int _12315[5];
-	int vr_shot_from; // 12320
-	int _12321[8];
+	int _12315[14];
 	game::Ent vr_proj_target; // 12329
 	glm::vec3 vr_proj_at; // 12330
 	glm::vec3 vr_proj_dir; // 12333
@@ -4059,8 +1111,7 @@ struct qglobals
 	float vr_rpk_ncand; // 13999
 	int _14000[15];
 	float vr_run_er_state; // 14015
-	int _14016[3];
-	float ad_SPEED_ROCSTEERDIS; // 14019, no definition
+	int _14016[4];
 	float vr_run_er_bad[160]; // 14020, not saved
 	game::Str vr_run_er_badmap; // 14180, not saved
 	float vr_run_er_lastrow; // 14181
@@ -4109,7 +1160,7 @@ struct qglobals
 	float vr_hat_mode; // 14457
 	int _14458[8];
 	float vr_amt_mode; // 14466
-	float vr_amt_holster; // 14467
+	int _14467;
 	float vr_amt_front; // 14468
 	float vr_amt_flat; // 14469
 	float vr_amt_spikes; // 14470
@@ -4150,11 +1201,7 @@ struct qglobals
 	int _14613[26];
 	float vr_saw_sounds_live; // 14639, not saved
 	float vr_saw_replay_at; // 14640, not saved
-	int _14641[12];
-	int vr_saw_at; // 14653
-	int _14654[25];
-	int vr_saw_kick_from; // 14679
-	int _14680[15];
+	int _14641[54];
 	game::Ent vr_decap_ent; // 14695
 	game::Ent vr_decap_by; // 14696
 	float vr_decap_time; // 14697
@@ -4177,11 +1224,7 @@ struct qglobals
 	int _14740[8];
 	game::Str vr_decap_judge_why; // 14748
 	float vr_decap_judge_zone; // 14749
-	int _14750[17];
-	int vr_decap_bat; // 14767
-	int _14768[3];
-	int vr_decap_bdir; // 14771
-	int _14772[5];
+	int _14750[27];
 	float vr_decap_rolls; // 14777
 	float vr_decap_rollpops; // 14778
 	int _14779[3];
@@ -4199,15 +1242,12 @@ struct qglobals
 	float vr_limb_cuts; // 14850
 	float vr_limb_pops; // 14851
 	game::Ent vr_limb_last; // 14852
-	int vr_limb_end; // 14853
-	int _14854[3];
+	int _14853[4];
 	float vr_limb_endspurts; // 14857
 	int _14858[2];
 	int vr_limb_bdmg[24]; // 14860
 	int vr_limb_corpse_dmg[24]; // 14884
-	int _14908;
-	int vr_limb_bat; // 14909
-	int _14910[4];
+	int _14908[6];
 	int vr_limb_wn[24]; // 14914
 	int _14938[28];
 	float vr_crush_calls; // 14966
@@ -4222,8 +1262,7 @@ struct qglobals
 	float vr_ar_hold_roll; // 14984
 	int _14985[5];
 	float vr_ar_debris_made; // 14990
-	int _14991[2];
-	int VR_AR_BREAK_SOUND_; // 14993
+	int _14991[3];
 	float vr_ar_precached; // 14994
 	float vr_ar_half_precached; // 14995
 	float vr_ar_beast_rolls; // 14996
@@ -4296,13 +1335,7 @@ struct qglobals
 	float vr_np_lavahits; // 15297
 	float vr_np_lavashots; // 15298
 	float vr_np_lastdmg; // 15299
-	int _15300[38];
-	int rvh_up; // 15338
-	int _15339[2];
-	int rvh_side; // 15341
-	int _15342[2];
-	int rvh_fwd; // 15344
-	int _15345[7];
+	int _15300[52];
 	float vr_rv_shots; // 15352
 	float vr_rv_bot_slugs; // 15353
 	float vr_rv_dry; // 15354
@@ -4363,41 +1396,7 @@ struct qglobals
 	int _15507[25];
 	float vr_embed_woundruns; // 15532
 	float vr_embed_stabbing; // 15533
-	int _15534[19];
-	int vr_hold_lastoff; // 15553
-	int _15554[2];
-	int vr_hold_lastmain; // 15556
-	int _15557[3];
-	int vr_hold_off; // 15560
-	int _15561[13];
-	int vr_hold_lastwound; // 15574
-	int _15575[2];
-	int vr_hold_lastorg; // 15577
-	int _15578[2];
-	int vr_hold_lasthost; // 15580
-	int _15581[4];
-	int vr_hold_rot0; // 15585
-	int _15586[8];
-	int vr_hold_gapat_x; // 15594
-	int _15595[6];
-	int vr_embed_waitat_off; // 15601
-	int _15602[2];
-	int vr_embed_waitat_main; // 15604
-	int _15605[2];
-	int vr_embed_waitvel_off; // 15607
-	int _15608[2];
-	int vr_embed_waitvel_main; // 15610
-	int _15611[6];
-	int vr_hold_flatrel_off; // 15617
-	int _15618[2];
-	int vr_hold_flatrel_main; // 15620
-	int _15621[11];
-	int vr_hold_flathandle; // 15632
-	int _15633[2];
-	int vr_hold_flatroot; // 15635
-	int _15636[10];
-	int vr_hold_proptgt; // 15646
-	int _15647[8];
+	int _15534[121];
 	game::Ent vr_embed_host; // 15655
 	float vr_embed_hostmodel; // 15656
 	glm::vec3 vr_embed_at; // 15657
@@ -4433,56 +1432,24 @@ struct qglobals
 	float vr_pfire_wframe; // 15735
 	int _15736[7];
 	float vr_pfire_settles; // 15743
-	int _15744[5];
-	int vr_skewer_fw; // 15749
-	int _15750[2];
-	int vr_skewer_up; // 15752
-	int _15753[2];
-	int vr_skewer_axis; // 15755
-	int _15756[2];
-	int vr_skewer_c; // 15758
-	int _15759[2];
-	int vr_skewer_lastv; // 15761
-	int _15762[13];
-	int vr_skewer_gripv; // 15775
-	int _15776[2];
-	int vr_skewer_gripd; // 15778
-	int _15779[2];
-	int vr_skewer_gripl; // 15781
-	int _15782[2];
-	int vr_skewer_gript; // 15784
-	int _15785[3];
-	int vr_skewer_peakv; // 15788
-	int _15789[3];
+	int _15744[48];
 	glm::vec3 vr_skewer_o; // 15792
 	glm::vec3 vr_skewer_tip; // 15795
 	glm::vec3 vr_skewer_way; // 15798
-	int _15801[43];
-	int vr_mag_from; // 15844
-	int _15845[27];
+	int _15801[71];
 	float vr_liquid_type; // 15872
 	int _15873[16];
 	float vr_wound_liquid; // 15889
 	float vr_wound_sent; // 15890
 	float vr_wound_lastkind; // 15891
-	int _15892[14];
-	int vr_hr_hitch; // 15906
-	int _15907[4];
+	int _15892[19];
 	glm::vec3 vr_hr_at; // 15911
 	glm::vec3 vr_hr_dir; // 15914
 	float vr_hr_part; // 15917
 	int _15918[2];
 	game::Ent vr_hr_watch; // 15920
 	float vr_hr_watch_until; // 15921
-	int _15922[4];
-	float ad_PARTICLE_STYLE_MEGAH; // 15926, no definition
-	int _15927[21];
-	int burn_off; // 15948
-	int _15949[5];
-	int burn_anchor; // 15954
-	int _15955[4];
-	int burn_out; // 15959
-	int _15960[2];
+	int _15922[40];
 	float vr_burn_part; // 15962
 	glm::vec3 vr_burn_out; // 15963
 	int _15966[11];
@@ -4526,9 +1493,7 @@ struct qglobals
 	game::Ent vr_st_b; // 16078
 	game::Ent vr_st_c; // 16079
 	game::Ent vr_st_d; // 16080
-	int _16081[19];
-	int vr_flare_last; // 16100
-	int _16101[2];
+	int _16081[22];
 	float vr_fg_shots; // 16103
 	float vr_fg_dry; // 16104
 	float vr_fg_ignited; // 16105
@@ -4737,8 +1702,7 @@ struct qglobals
 	float vr_ef_strength; // 16786
 	glm::vec3 vr_et_at; // 16787
 	float vr_et_flags; // 16790
-	int vr_et_noted; // 16791
-	int _16792[2];
+	int _16791[3];
 	float vr_rg_scene; // 16794
 	int _16795[8];
 	float vr_et_up; // 16803
@@ -4970,7 +1934,7 @@ struct qglobals
 	game::Ent vr_at_rec; // 17223
 	game::Ent vr_at_w; // 17224
 	glm::vec3 vr_at_aim; // 17225
-	float vr_at_mode; // 17228
+	int _17228;
 	float vr_at_push; // 17229
 	int _17230[2];
 	float vr_at_guns; // 17232
@@ -5249,9 +2213,7 @@ struct qglobals
 	float vr_sst_wounds0; // 17869
 	game::Ent vr_sst_nail; // 17870
 	float vr_sst_palm; // 17871
-	int VR_SST_AIM_POSE_; // 17872
-	int VR_SST_THIGH_POSE_; // 17873
-	int _17874[15];
+	int _17872[17];
 	float vr_pit_on; // 17889
 	float vr_pit_s; // 17890
 	float vr_pit_t0; // 17891
@@ -5382,13 +2344,7 @@ struct qglobals
 	game::Ent lastspawn; // 18142
 	int _18143[13];
 	game::Ent bodyque_head; // 18156
-	int _18157[2];
-	int vr_dummy_home; // 18159
-	int _18160[2];
-	int vr_dummy_angles; // 18162
-	int _18163[2];
-	int vr_dummy_lean_x; // 18165
-	int _18166[22];
+	int _18157[31];
 	game::Str vr_dt_class; // 18188
 	game::Str vr_dt_name; // 18189
 	float vr_dt_pack; // 18190
@@ -5404,9 +2360,7 @@ struct qglobals
 	glm::vec3 vr_dummy_colour; // 18200
 	int _18203[12];
 	float vr_dummy_warned; // 18215, not saved
-	int _18216[15];
-	int vr_dummy_pose_x; // 18231
-	int _18232[33];
+	int _18216[49];
 	float vr_imptest_calls; // 18265
 	int _18266[10];
 	float vr_hl_kills; // 18276
@@ -5420,9 +2374,7 @@ struct qglobals
 	game::Ent MG_test_actor; // 18294
 	int _18295[4];
 	float MG_T_started; // 18299
-	int _18300[18];
-	int MG1_H_origin; // 18318
-	int _18319[9];
+	int _18300[28];
 	float MG1_H_autoran; // 18328, not saved
 	int _18329[5];
 	float MG1_H_spotfound; // 18334
@@ -5506,15 +2458,7 @@ struct qglobals
 	float vr_trailer_ready; // 19748
 	float vr_trailer_next_log; // 19749
 	float vr_trailer_resets; // 19750
-	float VR_TRAILER_CLEAN_RADIUS_; // 19751, no definition
-	int _19752[4];
-	game::Fn tbaby_stand1; // 19756
-	int _19757[92];
-	game::Fn wiz_side6; // 19849
-	int _19850[227];
-	game::Fn zombie_paine13; // 20077
-	int _20078[62];
-	game::Ent nullentity; // 20140
+	int _19751[390];
 	game::Ent bulletholes; // 20141
 	game::Ent lastbullet; // 20142
 	float numbulletholes; // 20143
@@ -5523,32 +2467,19 @@ struct qglobals
 	float visible_distance; // 20146
 	game::Ent damage_inflictor; // 20147
 	float footsteps; // 20148
-	int _20149[16];
-	int spawnmins; // 20165
-	int _20166[2];
-	int spawnmaxs; // 20168
-	int _20169[7];
+	int _20149[27];
 	float horn_active; // 20176
 	game::Ent horn_charmer; // 20177
-	int old_velocity; // 20178
-	int _20179[6];
-	int neworigin; // 20185
-	int _20186[2];
-	int rotate; // 20188
-	int _20189[8];
+	int _20178[19];
 	float discharged; // 20197
 	game::Ent hipdecoy; // 20198
 	int _20199[32];
 	game::Ent tesla_target; // 20231
 	float tesla_numtargets; // 20232
-	int _20233[10];
-	game::Fn play_sound_triggered; // 20243
-	int _20244[166];
+	int _20233[177];
 	float NumGremlins; // 20410
 	float NumSpawnGremlins; // 20411
-	int _20412[16];
-	game::Fn gremlin_stand5; // 20428
-	int _20429[287];
+	int _20412[304];
 	float hip_earthquake; // 20716
 	float quakeactive; // 20717
 	int _20718[40];
@@ -5558,140 +2489,47 @@ struct qglobals
 	float earthquake_intensity; // 20768
 	float cutscene_running; // 20769
 	game::Ent tag_token_owner; // 20770
-	int _20771[12];
-	int elevatorDestination; // 20783
-	int _20784[11];
-	int dragonAttacking; // 20795
-	int _20796;
-	int dragonLastVelocity; // 20797
-	int _20798[6];
-	int shieldSoundTime; // 20804
-	int _20805[116];
-	game::Fn kill_earthquake; // 20921
-	int _20922[64];
+	int _20771[215];
 	game::Ent theActor; // 20986
 	game::Ent theMachine; // 20987
 	float actorStage; // 20988
-	int _20989[88];
-	game::Fn lavaman_rise9; // 21077
-	int _21078[90];
-	game::Fn lavaman_fire8; // 21168
-	game::Fn lavaman_fire9; // 21169
-	int _21170[2];
-	game::Fn lavaman_fire12; // 21172
-	int _21173[90];
-	game::Fn morph_bigattack13; // 21263
-	int _21264[7];
-	game::Fn morph_knockback03; // 21271
-	game::Fn morph_knockback04; // 21272
-	int _21273[4];
-	game::Fn morph_knockback09; // 21277
-	int _21278[3];
-	game::Fn morph_attack; // 21281
-	int _21282[87];
-	int MOTD_; // 21369
-	int _21370[128];
-	game::Fn mummy_painb2; // 21498
-	int _21499[30];
-	game::Fn mummy_painc5; // 21529
-	int _21530[55];
-	game::Fn mummy_die; // 21585
-	game::Fn mummy_pain; // 21586
-	game::Fn mummy_sleep; // 21587
-	game::Fn mummy_wake; // 21588
-	int _21589[12];
+	int _20989[612];
 	float ELV_BUTN_DIR_; // 21601, no definition
-	int _21602;
-	game::Fn dn_and_wait_hit_bottom; // 21603
-	int _21604[17];
-	game::Fn plat2_crush; // 21621
-	int _21622[4];
+	int _21602[24];
 	float impactVelocity; // 21626
-	int _21627[17];
-	game::Fn pend_swing18; // 21644
-	int _21645[15];
-	int rune2_last_noise_time; // 21660
-	int _21661[2];
+	int _21627[36];
 	float runespawn; // 21663
 	game::Ent rune_spawn_spot; // 21664
-	int _21665[51];
-	game::Fn overlord_smash; // 21716
-	int _21717[9];
-	game::Fn overlord_at_a10; // 21726
-	int _21727[8];
-	game::Fn overlord_at_b09; // 21735
-	game::Fn overlord_at_b10; // 21736
-	int _21737[5];
-	game::Fn overlord_at_c02; // 21742
-	game::Fn overlord_at_c03; // 21743
-	int _21744[76];
+	int _21665[155];
 	game::Ent team1_lastspawn; // 21820
 	game::Ent team2_lastspawn; // 21821
 	float nextteamupdtime; // 21822
-	int _21823[140];
-	int ZOMBIE_ONGROUND_; // 21963
-	int _21964;
+	int _21823[142];
 	game::Ent endcam; // 21965
-	int _21966[13];
-	int fog_current_color; // 21979
-	int _21980[3];
+	int _21966[17];
 	glm::vec3 fog_global_color; // 21983
 	float fog_global_density; // 21986
-	int _21987;
-	int fog_local_color; // 21988
-	int _21989[3];
-	int fog_local_colorCurrent; // 21992
-	int _21993[3];
-	int fog_local_colorBase; // 21996
-	int _21997[6];
-	int fog_override_color; // 22003
-	int _22004[3];
-	int fog_override_colorBase; // 22007
-	int _22008[14];
+	int _21987[35];
 	float foggroup_cnt; // 22022
 	float foggroup_current; // 22023
 	int _22024[34];
 	game::Ent ghost_boss; // 22058
-	int _22059[14];
-	glm::vec3 ogre_crownheight; // 22073, no definition
-	int _22076[14];
+	int _22059[31];
 	float SKNIGHT_MOVETIME_; // 22090, no definition
-	int _22091[28];
-	int s_p0; // 22119
-	int _22120[2];
-	int s_p1; // 22122
-	int _22123[2];
-	int s_p2; // 22125
-	int _22126[2];
-	int s_p3; // 22128
-	int _22129[2];
-	int angle_ofs; // 22131
-	int _22132[2];
-	int s_finalangle; // 22134
-	int _22135[12];
-	int B1_; // 22147
-	int B2_; // 22148
-	int B3_; // 22149
-	int B4_; // 22150
-	int _22151[13];
+	int _22091[73];
 	float vr_mg3_infected_turned; // 22164
 	int _22165[4];
 	float vr_mg3_infected_drops; // 22169
 	int _22170;
 	int VR_INFECT_ROWS_[10][6]; // 22171
-	int _22231[14];
-	int MG3_OGRE_ROCKET_MDL_; // 22245
-	int _22246[2];
+	int _22231[17];
 	float vr_mg3_rockets; // 22248
-	int _22249[9];
-	int MG3_DEMODOG_MDL_; // 22258
+	int _22249[10];
 	float vr_mg3_demo_grenades; // 22259
 	float vr_mg3_demo_blasts; // 22260
 	game::Ent vr_mg3_demo_watch; // 22261
 	float vr_mg3_demo_nearest; // 22262
-	int _22263[8];
-	int MG3_RKNIGHT_MDL_; // 22271
-	int MG3_DIAMOND_MDL_; // 22272
+	int _22263[10];
 	float vr_mg3_diamonds; // 22273
 	int _22274[131];
 	float mg3mt_step; // 22405
@@ -5802,13 +2640,7 @@ struct qglobals
 	float mg3ct_fades; // 23138
 	game::Str mg3ct_nextmap; // 23139
 	game::Ent mg3ct_c; // 23140
-	int _23141[5];
-	int MG3_CT_W1_; // 23146
-	int MG3_CT_W2_; // 23147
-	int MG3_CT_W3_; // 23148
-	int _23149[24];
-	int vr_kd_dir; // 23173
-	int _23174[4];
+	int _23141[37];
 	float vr_kd_room_dead_only; // 23178
 	int _23179[10];
 	float vr_kd_ledge_past; // 23189
@@ -5823,10 +2655,7 @@ struct qglobals
 	float vr_hst_impact; // 23201
 	int _23202[2];
 	int vr_kdt_name[9]; // 23204, saved as ev_string
-	float vr_kdt_on_h[9]; // 23213
-	float vr_kdt_chance_h[9]; // 23222
-	float vr_kdt_min_h[9]; // 23231
-	float vr_kdt_push_h[9]; // 23240
+	int _23213[36];
 	float vr_kdt_edge[9]; // 23249
 	float vr_kdt_throw[9]; // 23258
 	float vr_kdt_reach_set; // 23267
@@ -5859,9 +2688,7 @@ struct qglobals
 	float vr_kdt_charge_head; // 23321
 	game::Str vr_kdt_charge_why; // 23322
 	float vr_kdt_charge_sideon; // 23323
-	int _23324[10];
-	int vr_kdt_slide_run; // 23334
-	int _23335[2];
+	int _23324[13];
 	float vr_kdt_charge_slide; // 23337
 	int _23338[7];
 	float vr_kdt_took[9]; // 23345
@@ -5869,9 +2696,7 @@ struct qglobals
 	float vr_kdt_trial_push; // 23355
 	float vr_kdt_trial_downs; // 23356
 	float vr_kdt_trial_staggers; // 23357
-	int _23358;
-	int vr_kdt_trial_from_x; // 23359
-	int _23360[13];
+	int _23358[15];
 	int vr_rimp_next[25]; // 23373
 	float vr_rimp_test; // 23398
 	float vr_rimp_dealt; // 23399
@@ -5893,19 +2718,7 @@ struct qglobals
 	int _23425[4];
 	glm::vec3 vr_rimp_test_parts[24]; // 23429
 	float vr_rimp_test_kept; // 23501
-	int _23502[35];
-	int b_angle_x; // 23537
-	int _23538[5];
-	int mouse_emu; // 23543
-	int _23544[2];
-	int obs_dir; // 23546
-	int _23547[2];
-	int movevect; // 23549
-	int _23550[2];
-	int b_dir; // 23552
-	int _23553[2];
-	int dyn_dest; // 23555
-	int _23556[5];
+	int _23502[59];
 	float active_clients; // 23561
 	float max_clients; // 23562
 	float real_frametime; // 23563
@@ -5974,15 +2787,10 @@ struct qglobals
 	int _23849;
 	float vr_probe_ready; // 23850, not saved
 	float vr_probe_counted; // 23851, not saved
-	int _23852[26];
-	glm::vec3 ad_VEC_HULLE_MIN; // 23878, no definition
-	glm::vec3 ad_VEC_HULLE_MAX; // 23881, no definition
-	glm::vec3 ad_VEC_HULLT_MIN; // 23884, no definition
-	glm::vec3 ad_VEC_HULLT_MAX; // 23887, no definition
-	float ad_ATTN_QUIET; // 23890, no definition
+	int _23852[39];
 	float ad_movedist; // 23891
 	float ad_gameover; // 23892
-	game::Str ad_string_null; // 23893
+	int _23893;
 	game::Ent ad_newmis; // 23894
 	game::Ent ad_activator; // 23895
 	game::Ent ad_damage_attacker; // 23896
@@ -5990,25 +2798,7 @@ struct qglobals
 	float ad_skill; // 23898
 	float ad_oskill; // 23899
 	float ad_developer; // 23900
-	int _23901[29];
-	int ad_dest0; // 23930
-	int _23931[2];
-	int ad_dest3; // 23933
-	int _23934[12];
-	int ad_finaldest; // 23946
-	int _23947[3];
-	int ad_movedir2; // 23950
-	int _23951[2];
-	int ad_pos3; // 23953
-	int _23954[2];
-	int ad_pos4; // 23956
-	int _23957[2];
-	int ad_pos5; // 23959
-	int _23960[2];
-	int ad_pos6; // 23962
-	int _23963[7];
-	int ad_lastorigin; // 23970
-	int _23971[7];
+	int _23901[77];
 	game::Ent ad_sight_entity; // 23978
 	float ad_sight_entity_time; // 23979
 	int _23980[2];
@@ -6094,29 +2884,10 @@ struct qglobals
 	float ad_mod_version; // 24109
 	float ad_mod_patch; // 24110
 	float ad_mod_beta; // 24111
-	int _24112[34];
-	int ad_hazard_dmg; // 24146
-	int _24147[2];
-	int ad_plasmagun_dmg; // 24149
-	int _24150[2];
-	int ad_bleeding_dmg; // 24152
-	int _24153[2];
-	int ad_player_health; // 24155
-	int _24156[2];
-	int ad_mapvar_update; // 24158
-	int _24159[2];
-	int ad_modver_check; // 24161
-	int _24162[6];
+	int _24112[56];
 	float ad_fog_active; // 24168
 	game::Ent ad_fog_control; // 24169
-	int ad_fog_colour; // 24170
-	int _24171[6];
-	int ad_fog_currcol; // 24177
-	int _24178[2];
-	int ad_fog_targcol; // 24180
-	int _24181[2];
-	int ad_fog_diffcol; // 24183
-	int _24184[4];
+	int _24170[18];
 	float ad_skyfog_active; // 24188
 	game::Ent ad_skyfog_control; // 24189
 	int _24190[6];
@@ -6147,516 +2918,27 @@ struct qglobals
 	int _24233[2];
 	float ad_secloc_running; // 24235
 	game::Ent ad_secloc_cam; // 24236
-	int _24237[15];
-	int ad_bbmins; // 24252
-	int _24253[2];
-	int ad_bbmaxs; // 24255
-	int _24256[2];
-	int ad_idmins; // 24258
-	int _24259[2];
-	int ad_idmaxs; // 24261
-	int _24262[20];
-	int ad_dmgskill_x; // 24282
-	int _24283[42];
-	int ad_anglockx_x; // 24325
-	int _24326[2];
-	int ad_anglocky_x; // 24328
-	int _24329[9];
-	int ad_orgladder; // 24338
-	int _24339[11];
-	int ad_respawn_ofs; // 24350
-	int _24351[17];
-	int ad_facevector; // 24368
-	int _24369[4];
-	int ad_faceangle_inc; // 24373
-	int _24374[39];
-	int ad_brkvol_x; // 24413
-	int _24414[37];
-	int ad_move_state; // 24451
-	int _24452[9];
-	int ad_attack_track; // 24461
-	int _24462[2];
-	int ad_attack_origin; // 24464
-	int _24465[12];
-	int ad_attack_offset; // 24477
-	int _24478[2];
-	int ad_attack_offset2; // 24480
-	int _24481[2];
-	int ad_attack_offset3; // 24483
-	int _24484[2];
-	int ad_attack_offset4; // 24486
-	int _24487[20];
-	int ad_meleeoffset; // 24507
-	int _24508[81];
-	int ad_jumprange_x; // 24589
-	int _24590[8];
-	int ad_rotateangles; // 24598
-	int _24599[56];
-	int ad_gh_dmg_x; // 24655
-	int _24656[2];
-	int ad_gh_linechain; // 24658
-	int _24659[2];
-	int ad_gh_jumpchain; // 24661
-	int _24662[2];
-	int ad_gh_boostchain; // 24664
-	int _24665[2];
-	int ad_gh_movemonster; // 24667
-	int _24668[17];
-	int ad_DEF_FOGEXT; // 24685
-	int _24686[3];
+	int _24237[452];
 	float ad_part_debug; // 24689
-	float ad_SVR_RUNEFLAG; // 24690, no definition
-	float ad_SVR_WORLDFLAG; // 24691, no definition
-	float ad_SVR_HIGHFLAG; // 24692, no definition
-	float ad_IT_ALLARMOR; // 24693, no definition
-	float ad_IT_CKEYALL; // 24694, no definition
-	int _24695[24];
-	float ad_ART_JUMPHEIGHT; // 24719, no definition
-	int _24720[8];
+	int _24690[38];
 	int ad_MON_ONFLR; // 24728
-	float ad_SPEED_PLAYAIM; // 24729, no definition
-	glm::vec3 ad_SPREAD_SG; // 24730, no definition
-	glm::vec3 ad_SPREAD_SG2; // 24733, no definition
-	glm::vec3 ad_SPREAD_SSG; // 24736, no definition
-	glm::vec3 ad_SPREAD_GRUNT; // 24739, no definition
-	glm::vec3 ad_SPREAD_DEF; // 24742, no definition
-	float ad_CT_REFLECTLIGHT; // 24745, no definition
-	float ad_SPEED_ARMYROCKPROJ; // 24746, no definition
-	float ad_SPEED_DGQFB; // 24747, no definition
-	float ad_CG_PROJGRENADES; // 24748, no definition
-	float ad_CG_OGRE; // 24749, no definition
-	float ad_SPEED_DEFLECTROCKET; // 24750, no definition
-	float ad_PARTICLE_STYLE_SRING; // 24751, no definition
+	int _24729[23];
 	glm::vec3 ad_ELEV_VIEW_OFS; // 24752, no definition
-	glm::vec3 ad_ELEV_SPID_OFS; // 24755, no definition
-	glm::vec3 ad_DAMAGE_RLPLAYER; // 24758, no definition
-	glm::vec3 ad_DAMAGE_RLICEG; // 24761, no definition
-	glm::vec3 ad_DAMAGE_RLBLORD; // 24764, no definition
-	glm::vec3 ad_DAMAGE_RLSKULLW; // 24767, no definition
-	glm::vec3 ad_DAMAGE_RLDROLE; // 24770, no definition
-	glm::vec3 ad_DAMAGE_RLARMY; // 24773, no definition
-	glm::vec3 ad_DAMAGE_RLSWEEPER; // 24776, no definition
-	glm::vec3 ad_DAMAGE_RLEIDO; // 24779, no definition
-	glm::vec3 ad_DAMAGE_RLDGUARDQ; // 24782, no definition
-	glm::vec3 ad_DAMAGE_RLFIRETOP; // 24785, no definition
-	glm::vec3 ad_DAMAGE_HMSHAL; // 24788, no definition
-	glm::vec3 ad_DAMAGE_PLASMA; // 24791, no definition
-	int _24794[15];
+	int _24755[54];
 	float ad_MONAI_MELEEGUG; // 24809, no definition
-	float ad_MONAI_CHARGEDGARDQ2; // 24810, no definition
-	glm::vec3 ad_MONAI_STOMPIMPACT; // 24811, no definition
-	int _24814[10];
-	int ad_SOUND_EMPTY; // 24824
-	int ad_MODEL_EMPTY; // 24825
-	int ad_MODEL_BROKEN; // 24826
-	int ad_MODEL_IMPACT; // 24827
-	int ad_MODEL_CORNER1; // 24828
-	int ad_MODEL_CORNER2; // 24829
-	int ad_MODEL_BACKPACK; // 24830
-	int ad_MODEL_PLAYER; // 24831
-	int ad_MODEL_PLAYER_HEAD; // 24832
-	int ad_MODEL_PLAYER_EYES; // 24833
-	int ad_MODEL_PLAYER_DANCE; // 24834
-	int ad_SOUND_PLAYER_JUMP; // 24835
-	int ad_SOUND_HEAL05; // 24836
-	int ad_SOUND_HEAL15; // 24837
-	int ad_SOUND_HEAL25; // 24838
-	int ad_SOUND_HEAL100; // 24839
-	int ad_SOUND_RESPAWN; // 24840
-	int ad_SOUND_TALK; // 24841
-	int ad_SOUND_MISFIRE; // 24842
-	int ad_SOUND_REXP3; // 24843
-	int ad_SOUND_PLASMA_LOAD; // 24844
-	int ad_SOUND_PLASMA_FIRE; // 24845
-	int ad_SOUND_PLASMA_HIT; // 24846
-	int ad_SOUND_LASER_FIRE; // 24847
-	int ad_SOUND_LASER_HIT; // 24848
-	int ad_SOUND_LASER_RIC; // 24849
-	int ad_SOUND_RESIST_ROCKET; // 24850
-	int ad_MODEL_HEAL5; // 24851
-	int ad_MODEL_HEAL15; // 24852
-	int ad_MODEL_HEAL15B; // 24853
-	int ad_MODEL_HEAL25; // 24854
-	int ad_MODEL_HEAL25B; // 24855
-	int ad_MODEL_HEAL100; // 24856
-	int ad_MODEL_HEAL100B; // 24857
-	int ad_MODEL_PROJ_DIAM2; // 24858
-	int ad_MODEL_PROJ_SMOKE; // 24859
-	int ad_MODEL_PROJ_SHELLC; // 24860
-	int ad_MODEL_PROJ_NG; // 24861
-	int ad_MODEL_PROJ_NGRED; // 24862
-	int ad_MODEL_PROJ_SNG; // 24863
-	int ad_MODEL_PROJ_GRENADE; // 24864
-	int ad_MODEL_PROJ_GRENADEGRN; // 24865
-	int ad_MODEL_PROJ_RINGSHOCK; // 24866
-	int ad_MODEL_PROJ_RINGBLAST; // 24867
-	int ad_MODEL_PROJ_ROCKET; // 24868
-	int ad_MODEL_PROJ_ROCKETGRN; // 24869
-	int ad_MODEL_PROJ_BEAM; // 24870
-	int ad_MODEL_PROJ_GHOOK; // 24871
-	int ad_MODEL_PROJ_FLESH; // 24872
-	int ad_MODEL_PROJ_FLESHP; // 24873
-	int ad_MODEL_PROJ_HKN; // 24874
-	int ad_MODEL_PROJ_HKNGRN; // 24875
-	int ad_MODEL_PROJ_DGUARDQ; // 24876
-	int ad_MODEL_PROJ_SERG; // 24877
-	int ad_MODEL_PROJ_FURY1; // 24878
-	int ad_MODEL_PROJ_FURY2; // 24879
-	int ad_MODEL_PROJ_JUDGER; // 24880
-	int ad_MODEL_PROJ_DLORD1; // 24881
-	int ad_MODEL_PROJ_DPRINCE1B; // 24882
-	int ad_MODEL_PROJ_DPRINCE1R; // 24883
-	int ad_MODEL_PROJ_DPRINCE2B; // 24884
-	int ad_MODEL_PROJ_DPRINCE2R; // 24885
-	int ad_MODEL_PROJ_NOUR1; // 24886
-	int ad_MODEL_PROJ_NOUR2B; // 24887
-	int ad_MODEL_PROJ_NOUR2P; // 24888
-	int ad_MODEL_PROJ_NOUR2S; // 24889
-	int ad_MODEL_PROJ_BLORD1B; // 24890
-	int ad_MODEL_PROJ_BLORD1S; // 24891
-	int ad_MODEL_PROJ_BLORDBOLT1; // 24892
-	int ad_MODEL_PROJ_BLORDBEAM1; // 24893
-	int ad_MODEL_PROJ_BLORD2B; // 24894
-	int ad_MODEL_PROJ_BLORDBOLT2; // 24895
-	int ad_MODEL_PROJ_BLORDBEAM2; // 24896
-	int ad_MODEL_PROJ_SHAMLIT; // 24897
-	int ad_MODEL_PROJ_SWEEPER1; // 24898
-	int ad_MODEL_PROJ_SWEEPER2B; // 24899
-	int ad_MODEL_PROJ_SWEEPER2R; // 24900
-	int ad_MODEL_PROJ_WIZ; // 24901
-	int ad_MODEL_PROJ_SPID; // 24902
-	int ad_MODEL_PROJ_VORE; // 24903
-	int ad_MODEL_PROJ_SWAMP; // 24904
-	int ad_MODEL_PROJ_SHAL; // 24905
-	int ad_MODEL_PROJ_SHALGRN; // 24906
-	int ad_MODEL_PROJ_SHOME; // 24907
-	int ad_MODEL_PROJ_SHOMEGRN; // 24908
-	int ad_MODEL_PROJ_SBALL; // 24909
-	int ad_MODEL_PROJ_SEGG; // 24910
-	int ad_MODEL_PROJ_SSHELL; // 24911
-	int ad_MODEL_PROJ_LAVA; // 24912
-	int ad_MODEL_PROJ_SLIME; // 24913
-	int ad_MODEL_PROJ_DROLE; // 24914
-	int ad_MODEL_PROJ_DROLEGRN; // 24915
-	int ad_MODEL_PROJ_LASER; // 24916
-	int ad_MODEL_PROJ_LASERGRN; // 24917
-	int ad_MODEL_PROJ_LASERBLUE; // 24918
-	int ad_MODEL_PROJ_LIGHTNING2; // 24919
-	int ad_MODEL_PROJ_PLASMA; // 24920
-	int ad_MODEL_PROJ_PLASMAGRN; // 24921
-	int ad_MODEL_PROJ_PGPLASMA; // 24922
-	int ad_MODEL_PROJ_GAPLASMA; // 24923
-	int ad_MODEL_PROJ_GAPLASMAGRN; // 24924
-	int ad_MODEL_PROJ_BOLT1; // 24925
-	int ad_MODEL_PROJ_BOLT2; // 24926
-	int ad_MODEL_PROJ_SWSKULL; // 24927
-	int ad_MODEL_PROJ_SWSKULLP; // 24928
-	int ad_MODEL_PROJ_SWBALL; // 24929
-	int ad_MODEL_PROJ_GARGBALL; // 24930
-	int ad_MODEL_PROJ_GARGOYLE; // 24931
-	int ad_MODEL_PROJ_GARGBALLGRN; // 24932
-	int ad_MODEL_PROJ_GARGOYLEGRN; // 24933
-	int ad_MODEL_PROJ_WTRAIL; // 24934
-	int ad_MODEL_PROJ_WBALL; // 24935
-	int ad_MODEL_PROJ_WBONE; // 24936
-	int ad_MODEL_PROJ_WPOISON; // 24937
-	int ad_MODEL_PROJ_WEGG; // 24938
-	int ad_MODEL_PROJ_WSHELL; // 24939
-	int ad_MODEL_PROJ_SCORP; // 24940
-	int ad_MODEL_PROJ_MBALL; // 24941
-	int ad_MODEL_PROJ_MPLASMA; // 24942
-	int ad_MODEL_PROJ_MPOISON; // 24943
-	int ad_MODEL_PROJ_MBLOOD; // 24944
-	int ad_MODEL_PROJ_GROCK1; // 24945
-	int ad_MODEL_PROJ_GROCK2; // 24946
-	int ad_MODEL_PROJ_EIDO1; // 24947
-	int ad_MODEL_PROJ_GSHARD; // 24948
-	int ad_MODEL_PROJ_RAIND; // 24949
-	int ad_MODEL_PROJ_ELF; // 24950
-	int ad_MODEL_PROJ_SNOWBALL; // 24951
-	int ad_MODEL_PROJ_CHTHON1; // 24952
-	int ad_MODEL_PROJ_SHUB1; // 24953
-	int ad_MODEL_PROJ_SHUB2; // 24954
-	int ad_SEXP_SMALL; // 24955
-	int ad_SEXP_MED; // 24956
-	int ad_SEXP_BIG; // 24957
-	int ad_SEXP_PLASMA_SMALL; // 24958
-	int ad_SEXP_PLASMA_BIG; // 24959
-	int ad_SEXP_POISON_SMALL; // 24960
-	int ad_SEXP_POISON_MED; // 24961
-	int ad_SEXP_ELECTRIC; // 24962
-	int ad_SEXP_ICE_BIG; // 24963
-	int ad_SBURST_FLAME; // 24964
-	int ad_SBURST_FLAMEDP; // 24965
-	int ad_SBURST_POISON; // 24966
-	int ad_SBURST_POISONDP; // 24967
-	int ad_SBURST_SMOKE; // 24968
-	int ad_SBURST_STEAM; // 24969
-	int ad_SBUBBLE_DROWN; // 24970
-	int ad_SWATER_DRIP; // 24971
-	int ad_SWATER_SPLASH; // 24972
-	int ad_SBLOOD_DRIP; // 24973
-	int ad_SBLOOD_SPLASH; // 24974
-	int ad_SSLIME_DRIP; // 24975
-	int ad_SSLIME_SPLASH; // 24976
-	int ad_SMARSH_SMALL; // 24977
-	int ad_SMARSH_MED; // 24978
-	int ad_MODEL_GWEAP_AXE; // 24979
-	int ad_MODEL_GWEAP_UPAXE; // 24980
-	int ad_MODEL_GWEAP_GHOOK; // 24981
-	int ad_MODEL_GWEAP_SG; // 24982
-	int ad_MODEL_GWEAP_SSG; // 24983
-	int ad_MODEL_GWEAP_UPSSG; // 24984
-	int ad_MODEL_GWEAP_NG; // 24985
-	int ad_MODEL_GWEAP_SNG; // 24986
-	int ad_MODEL_GWEAP_GL; // 24987
-	int ad_MODEL_GWEAP_RL; // 24988
-	int ad_MODEL_GWEAP_LG; // 24989
-	int ad_MODEL_GWEAP_UPLG; // 24990
-	int ad_MODEL_VWEAP_AXE; // 24991
-	int ad_MODEL_VWEAP_UPAXE; // 24992
-	int ad_MODEL_VWEAP_GHOOK; // 24993
-	int ad_MODEL_VWEAP_SG; // 24994
-	int ad_MODEL_VWEAP_SSG; // 24995
-	int ad_MODEL_VWEAP_UPSSG; // 24996
-	int ad_MODEL_VWEAP_NG; // 24997
-	int ad_MODEL_VWEAP_SNG; // 24998
-	int ad_MODEL_VWEAP_GL; // 24999
-	int ad_MODEL_VWEAP_RL; // 25000
-	int ad_MODEL_VWEAP_LG; // 25001
-	int ad_MODEL_VWEAP_UPLG; // 25002
-	int ad_SOUND_GHOOKFIRE; // 25003
-	int ad_SOUND_ARTSUIT1; // 25004
-	int ad_SOUND_ARTSUIT2; // 25005
-	int ad_SOUND_ARTPENT1; // 25006
-	int ad_SOUND_ARTPENT2; // 25007
-	int ad_SOUND_ARTPENT3; // 25008
-	int ad_SOUND_ARTINV1; // 25009
-	int ad_SOUND_ARTINV2; // 25010
-	int ad_SOUND_ARTINV3; // 25011
-	int ad_SOUND_ARTQUAD1; // 25012
-	int ad_SOUND_ARTQUAD2; // 25013
-	int ad_SOUND_ARTQUAD3; // 25014
-	int ad_SOUND_ARTSHARP1; // 25015
-	int ad_SOUND_ARTSHARP2; // 25016
-	int ad_SOUND_ARTSHARP3; // 25017
-	int ad_SOUND_ARTNAILP1; // 25018
-	int ad_SOUND_ARTNAILP2; // 25019
-	int ad_SOUND_ARTNAILP3; // 25020
-	int ad_SOUND_ARTLSHIELD1; // 25021
-	int ad_SOUND_ARTLSHIELD2; // 25022
-	int ad_SOUND_ARTLSHIELD3; // 25023
-	int ad_SOUND_ARTAIRTANK1; // 25024
-	int ad_SOUND_ARTAIRTANK2; // 25025
-	int ad_SOUND_ARTAIRTANK3; // 25026
-	int ad_SOUND_ARTAIRTANK3B; // 25027
-	int ad_SOUND_ARTBLASTBELT1; // 25028
-	int ad_SOUND_ARTBLASTBELT2; // 25029
-	int ad_SOUND_ARTBLASTBELT3; // 25030
-	int ad_SOUND_ARTJUMPBOOTS1; // 25031
-	int ad_SOUND_ARTJUMPBOOTS2; // 25032
-	int ad_SOUND_ARTJUMPBOOTS3A; // 25033
-	int ad_SOUND_ARTJUMPBOOTS3B; // 25034
-	int ad_SOUND_ARTJUMPBOOTS3C; // 25035
-	int ad_SOUND_HEARTBEAT; // 25036
-	int ad_SOUND_FS_SLOW1; // 25037
-	int ad_SOUND_FS_SLOW2; // 25038
-	int ad_SOUND_FS_SLOW3; // 25039
-	int ad_SOUND_FS_SLOW4; // 25040
-	int ad_SOUND_FS_SLOW5; // 25041
-	int ad_SOUND_FS_DRAG1; // 25042
-	int ad_SOUND_FS_DRAG2; // 25043
-	int ad_SOUND_FS_DRAG3; // 25044
-	int ad_SOUND_FS_DRAG4; // 25045
-	int ad_SOUND_FS_DRAG5; // 25046
-	int ad_SOUND_FS_LIGHT1; // 25047
-	int ad_SOUND_FS_LIGHT2; // 25048
-	int ad_SOUND_FS_LIGHT3; // 25049
-	int ad_SOUND_FS_LIGHT4; // 25050
-	int ad_SOUND_FS_LIGHT5; // 25051
-	int ad_SOUND_FS_MEDIUM1; // 25052
-	int ad_SOUND_FS_MEDIUM2; // 25053
-	int ad_SOUND_FS_MEDIUM3; // 25054
-	int ad_SOUND_FS_MEDIUM4; // 25055
-	int ad_SOUND_FS_MEDIUM5; // 25056
-	int ad_SOUND_FS_HEAVY1; // 25057
-	int ad_SOUND_FS_HEAVY2; // 25058
-	int ad_SOUND_FS_HEAVY3; // 25059
-	int ad_SOUND_FS_HEAVY4; // 25060
-	int ad_SOUND_FS_HEAVY5; // 25061
-	int ad_SOUND_FS_LARGE1; // 25062
-	int ad_SOUND_FS_LARGE2; // 25063
-	int ad_SOUND_FS_LARGE3; // 25064
-	int ad_SOUND_FS_LARGE4; // 25065
-	int ad_SOUND_FS_LARGE5; // 25066
-	int ad_SOUND_FS_GIANT1; // 25067
-	int ad_SOUND_FS_GIANT2; // 25068
-	int ad_SOUND_FS_GIANT3; // 25069
-	int ad_SOUND_FS_GIANT4; // 25070
-	int ad_SOUND_FS_GIANT5; // 25071
-	int _25072[27];
+	int _24810[289];
 	float ad_CG_ZOMBIE; // 25099, no definition
-	float ad_CG_BOSS; // 25100, no definition
-	float ad_CT_MISCCAM; // 25101, no definition
-	float ad_PARTICLE_STYLE_BLASTBELT; // 25102, no definition
-	float ad_CT_TETHERENT; // 25103, no definition
-	float ad_CT_ESTATE; // 25104, no definition
-	float ad_CT_TEMPSPARK; // 25105, no definition
-	float ad_CT_TEMPSTREAM; // 25106, no definition
-	float ad_CT_TEMPTRIG; // 25107, no definition
-	float ad_CT_REFLECTPLASMA; // 25108, no definition
-	float ad_CT_SUMMONLIGHT; // 25109, no definition
-	float ad_CT_TARGETNUMBER; // 25110, no definition
-	float ad_CT_MONENFORCER; // 25111, no definition
-	float ad_CT_MONDEMON; // 25112, no definition
-	float ad_CT_MONDOG; // 25113, no definition
-	float ad_CT_MONFISH; // 25114, no definition
-	float ad_CT_MONKNIGHT; // 25115, no definition
-	float ad_CT_MONOGRE; // 25116, no definition
-	float ad_CT_MONOGREFISH; // 25117, no definition
-	float ad_CT_MONSHAL; // 25118, no definition
-	float ad_CT_MONSHAM; // 25119, no definition
-	float ad_CT_MONBOGLORD; // 25120, no definition
-	float ad_CT_MONWIZARD; // 25121, no definition
-	float ad_CT_CACHEWIZARD; // 25122, no definition
-	float ad_CT_MINIONWIZARD; // 25123, no definition
-	float ad_CT_MONZOMBIE; // 25124, no definition
-	float ad_CT_MONIDCHTHON; // 25125, no definition
-	float ad_CT_MONXXCHTHON; // 25126, no definition
-	float ad_CT_MONFIRETOP; // 25127, no definition
-	float ad_CT_MONIDSHUB; // 25128, no definition
-	float ad_CT_MONXXSHUB; // 25129, no definition
-	float ad_CT_MONDCROSS; // 25130, no definition
-	float ad_CT_MONDFURY; // 25131, no definition
-	float ad_CT_MONDKNIGHT; // 25132, no definition
-	float ad_CT_MONDPRINCE; // 25133, no definition
-	float ad_CT_MONDSERG; // 25134, no definition
-	float ad_CT_MONLOSTSOUL; // 25135, no definition
-	float ad_CT_CACHELOSTSOUL; // 25136, no definition
-	float ad_CT_MINIONLOSTSOUL; // 25137, no definition
-	float ad_CT_MONHOGRE; // 25138, no definition
-	float ad_CT_MONHOGREHAM; // 25139, no definition
-	float ad_CT_MONZOMBIEK; // 25140, no definition
-	float ad_CT_MONNOUR; // 25141, no definition
+	int _25100[42];
 	float ad_CT_MONARMYROCKET; // 25142, no definition
 	float ad_CT_MONARMYGRENADE; // 25143, no definition
 	float ad_CT_MONARMYPLASMA; // 25144, no definition
 	float ad_CT_MONDEFENDER; // 25145, no definition
 	float ad_CT_MONELIMATOR; // 25146, no definition
-	float ad_CT_MONDEFLECTOR; // 25147, no definition
-	int _25148;
-	float ad_CT_MONBOIL; // 25149, no definition
-	float ad_CT_MONSEEKER; // 25150, no definition
-	float ad_CT_MONSWEEPER; // 25151, no definition
-	float ad_CT_MONMAMMOTH; // 25152, no definition
-	float ad_CT_MONJUDGE; // 25153, no definition
-	float ad_CT_MONJUSTICE; // 25154, no definition
-	float ad_CT_MONSPIDER; // 25155, no definition
-	float ad_CT_CACHESPIDER; // 25156, no definition
-	float ad_CT_MINIONSPIDER; // 25157, no definition
-	float ad_CT_MONSTEELCLAW; // 25158, no definition
-	float ad_CT_MONSCORPION; // 25159, no definition
-	float ad_CT_CACHESCORPION; // 25160, no definition
-	float ad_CT_MINIONSCORPION; // 25161, no definition
-	float ad_CT_MONSKULLW; // 25162, no definition
-	float ad_CT_MONGARGOYLE; // 25163, no definition
-	float ad_CT_CACHEGARGOYLE; // 25164, no definition
-	float ad_CT_MINIONGARGOYLE; // 25165, no definition
-	float ad_CT_MONGOLEM; // 25166, no definition
-	float ad_CT_MONICEGOLEM; // 25167, no definition
-	float ad_CT_MONICEGOLEMWAVE; // 25168, no definition
-	float ad_CT_MONMINOTAUR; // 25169, no definition
-	float ad_CT_MONEIDOLON; // 25170, no definition
-	float ad_CT_MONEIDOLONWAVE; // 25171, no definition
-	float ad_CT_MONWRAITH; // 25172, no definition
-	float ad_CT_MONMUMMY; // 25173, no definition
-	float ad_CT_MONEEL; // 25174, no definition
-	float ad_CT_MONINVSWORD; // 25175, no definition
-	float ad_CT_MONELF; // 25176, no definition
-	float ad_CT_MONRAINDEER; // 25177, no definition
-	float ad_CT_MONSNOWMAN; // 25178, no definition
-	float ad_CT_MONSANTA; // 25179, no definition
-	float ad_CT_MONVORELING; // 25180, no definition
-	float ad_CT_CACHEVORELING; // 25181, no definition
-	float ad_CT_MINIONVORELING; // 25182, no definition
-	float ad_CT_MONSWAMPLING; // 25183, no definition
-	float ad_CT_MONDGUARDQ; // 25184, no definition
-	float ad_CT_MONDLORD; // 25185, no definition
-	float ad_CT_MONDROLE; // 25186, no definition
-	float ad_CT_MONFREDDIE; // 25187, no definition
-	float ad_CT_MONGAUNT; // 25188, no definition
-	float ad_CT_CACHEGAUNT; // 25189, no definition
-	float ad_CT_MINIONGAUNT; // 25190, no definition
-	float ad_CT_MONJIM; // 25191, no definition
-	float ad_CT_MONJIMROCKET; // 25192, no definition
-	float ad_CT_MONSENTINEL; // 25193, no definition
+	int _25147[47];
 	float ad_CT_MONPYRO; // 25194, no definition
 	float ad_CT_MONFUMIGATOR; // 25195, no definition
 	float ad_CT_MONCENTURION; // 25196, no definition
-	float ad_CT_MONFLOYD; // 25197, no definition
-	float ad_CT_PROJ_TRACE; // 25198, no definition
-	float ad_CT_PROJ_TRACEPART; // 25199, no definition
-	float ad_CT_PROJ_SHELLC; // 25200, no definition
-	float ad_CT_PROJ_SG; // 25201, no definition
-	float ad_CT_PROJ_SSG; // 25202, no definition
-	float ad_CT_PROJ_NG; // 25203, no definition
-	float ad_CT_PROJ_SNG; // 25204, no definition
-	float ad_CT_PROJ_MONNG; // 25205, no definition
-	float ad_CT_PROJ_REFNG; // 25206, no definition
-	float ad_CT_PROJ_HKN; // 25207, no definition
-	float ad_CT_PROJ_WBONE; // 25208, no definition
-	float ad_CT_PROJ_GROCK; // 25209, no definition
-	float ad_CT_PROJ_SCORP; // 25210, no definition
-	float ad_CT_PROJ_DLORD; // 25211, no definition
-	float ad_CT_PROJ_SANTA; // 25212, no definition
-	float ad_CT_PROJ_WIZ; // 25213, no definition
-	float ad_CT_PROJ_NOUR1; // 25214, no definition
-	float ad_CT_PROJ_MPOISON; // 25215, no definition
-	float ad_CT_PROJ_MBLOOD; // 25216, no definition
-	float ad_CT_PROJ_FURY2; // 25217, no definition
-	float ad_CT_PROJ_PLASMA; // 25218, no definition
-	float ad_CT_PROJ_FLAME; // 25219, no definition
-	float ad_CT_PROJ_LASER; // 25220, no definition
-	float ad_CT_PROJ_RICLASER; // 25221, no definition
-	float ad_CT_PROJ_WBOLT; // 25222, no definition
-	float ad_CT_PROJ_BOLT1; // 25223, no definition
-	float ad_CT_PROJ_BLBOLT; // 25224, no definition
-	float ad_CT_PROJ_BLBOLT2; // 25225, no definition
-	float ad_CT_PROJ_GLMON; // 25226, no definition
-	float ad_CT_PROJ_MEGG; // 25227, no definition
-	float ad_CT_PROJ_CHTHON2; // 25228, no definition
-	float ad_CT_PROJ_SHUB2; // 25229, no definition
-	float ad_CT_PROJ_NOUR2; // 25230, no definition
-	float ad_CT_PROJ_FLESH; // 25231, no definition
-	float ad_CT_PROJ_SPID; // 25232, no definition
-	float ad_CT_PROJ_VORE; // 25233, no definition
-	float ad_CT_PROJ_SWAMP; // 25234, no definition
-	float ad_CT_PROJ_ELF; // 25235, no definition
-	float ad_CT_PROJ_SWEEPER2; // 25236, no definition
-	float ad_CT_PROJ_DPRINCE2; // 25237, no definition
-	float ad_CT_PROJ_ROCKET; // 25238, no definition
-	float ad_CT_PROJ_ARMY; // 25239, no definition
-	float ad_CT_PROJ_JIM2; // 25240, no definition
-	float ad_CT_PROJ_SKULLW; // 25241, no definition
-	float ad_CT_PROJ_SEEKER; // 25242, no definition
-	float ad_CT_PROJ_RAINDEER; // 25243, no definition
-	float ad_CT_PROJ_DGUARDQ; // 25244, no definition
-	float ad_CT_PROJ_DEFLECT1; // 25245, no definition
-	float ad_CT_PROJ_SWEEP1; // 25246, no definition
-	float ad_CT_PROJ_GARG; // 25247, no definition
-	float ad_CT_PROJ_DROLE; // 25248, no definition
-	float ad_CT_PROJ_FURY1; // 25249, no definition
-	float ad_CT_PROJ_DPRINCE1; // 25250, no definition
-	float ad_CT_PROJ_JUDGER; // 25251, no definition
-	float ad_CT_PROJ_JUSTICER; // 25252, no definition
-	float ad_CT_PROJ_LAVA; // 25253, no definition
-	float ad_CT_PROJ_CHTHON; // 25254, no definition
-	float ad_CT_PROJ_FIRETOP; // 25255, no definition
-	float ad_CT_PROJ_EIDO1; // 25256, no definition
-	float ad_CT_PROJ_ICEG1; // 25257, no definition
-	float ad_CT_PROJ_BLORD; // 25258, no definition
-	float ad_CT_PROJ_BLORD2; // 25259, no definition
-	int _25260[138];
+	int _25197[201];
 	float ad_gettaginfo_parent; // 25398
 	game::Str ad_gettaginfo_name; // 25399
 	glm::vec3 ad_gettaginfo_offset; // 25400
@@ -6668,14 +2950,9 @@ struct qglobals
 	float ad_trace_dphitcontents; // 25414
 	float ad_trace_dphitq3surfaceflags; // 25415
 	game::Str ad_trace_dphittexturename; // 25416
-	int ad_color_x; // 25417
-	int _25418[6];
+	int _25417[7];
 	float ad_mathlib_accuracy; // 25424
-	int _25425[71];
-	int ad_neworigin; // 25496
-	int _25497[6];
-	int ad_dest; // 25503
-	int _25504[51];
+	int _25425[130];
 	float ad_magicseed_x; // 25555, no definition
 	float ad_magicseed_y; // 25556, no definition
 	float ad_magicseed_z; // 25557, no definition
@@ -6687,203 +2964,7 @@ struct qglobals
 	float ad_randomcache; // 25583
 	float ad_savegamechaos; // 25584
 	float ad_savegameseed; // 25585
-	float ad_RND_RANGEMAX; // 25586, no definition
-	float ad_RND_MAGICB; // 25587, no definition
-	float ad_RND_NEGATIVE; // 25588, no definition
-	float ad_RND_POSITIVE; // 25589, no definition
-	float ad_RND_HIGH; // 25590, no definition
-	int _25591[80];
-	int ad_RND_SURPRISEPOS; // 25671
-	int ad_RND_SURPRISENEG; // 25672
-	int _25673[120];
-	int ad_SOUND_BRK_ROCK; // 25793
-	int ad_SOUND_BRK_WOOD; // 25794
-	int ad_SOUND_BRK_GLASS; // 25795
-	int ad_SOUND_BRK_METAL; // 25796
-	int ad_SOUND_BRK_FLESH; // 25797
-	int ad_SOUND_BRK_CERAMIC; // 25798
-	int ad_SOUND_IMP_ROCK1; // 25799
-	int ad_SOUND_IMP_ROCK2; // 25800
-	int ad_SOUND_IMP_ROCK3; // 25801
-	int ad_SOUND_IMP_ROCK4; // 25802
-	int ad_SOUND_IMP_WOOD1; // 25803
-	int ad_SOUND_IMP_WOOD2; // 25804
-	int ad_SOUND_IMP_WOOD3; // 25805
-	int ad_SOUND_IMP_WOOD4; // 25806
-	int ad_SOUND_IMP_GLASS1; // 25807
-	int ad_SOUND_IMP_GLASS2; // 25808
-	int ad_SOUND_IMP_GLASS3; // 25809
-	int ad_SOUND_IMP_GLASS4; // 25810
-	int ad_SOUND_IMP_METAL1; // 25811
-	int ad_SOUND_IMP_METAL2; // 25812
-	int ad_SOUND_IMP_METAL3; // 25813
-	int ad_SOUND_IMP_METAL4; // 25814
-	int ad_SOUND_IMP_FLESH1; // 25815
-	int ad_SOUND_IMP_FLESH2; // 25816
-	int ad_SOUND_IMP_FLESH3; // 25817
-	int ad_SOUND_IMP_FLESH4; // 25818
-	int ad_SOUND_IMP_CERAMIC1; // 25819
-	int ad_SOUND_IMP_CERAMIC2; // 25820
-	int ad_SOUND_IMP_CERAMIC3; // 25821
-	int ad_SOUND_IMP_CERAMIC4; // 25822
-	int ad_MODEL_BRK_ROCK1A; // 25823
-	int ad_MODEL_BRK_ROCK1B; // 25824
-	int ad_MODEL_BRK_ROCK1C; // 25825
-	int ad_MODEL_BRK_ROCK1D; // 25826
-	int ad_MODEL_BRK_ROCK2A; // 25827
-	int ad_MODEL_BRK_ROCK2B; // 25828
-	int ad_MODEL_BRK_ROCK2C; // 25829
-	int ad_MODEL_BRK_ROCK2D; // 25830
-	int ad_MODEL_BRK_ROCK3A; // 25831
-	int ad_MODEL_BRK_ROCK3B; // 25832
-	int ad_MODEL_BRK_ROCK3C; // 25833
-	int ad_MODEL_BRK_ROCK3D; // 25834
-	int ad_MODEL_BRK_ROCK4A; // 25835
-	int ad_MODEL_BRK_ROCK4B; // 25836
-	int ad_MODEL_BRK_ROCK4C; // 25837
-	int ad_MODEL_BRK_ROCK4D; // 25838
-	int ad_MODEL_BRK_ROCK5A; // 25839
-	int ad_MODEL_BRK_ROCK5B; // 25840
-	int ad_MODEL_BRK_ROCK5C; // 25841
-	int ad_MODEL_BRK_ROCK5D; // 25842
-	int ad_MODEL_BRK_ROCK6A; // 25843
-	int ad_MODEL_BRK_ROCK6B; // 25844
-	int ad_MODEL_BRK_ROCK6C; // 25845
-	int ad_MODEL_BRK_ROCK6D; // 25846
-	int ad_MODEL_BRK_ROCK7A; // 25847
-	int ad_MODEL_BRK_ROCK7B; // 25848
-	int ad_MODEL_BRK_ROCK7C; // 25849
-	int ad_MODEL_BRK_ROCK7D; // 25850
-	int ad_MODEL_BRK_ROCK8A; // 25851
-	int ad_MODEL_BRK_ROCK8B; // 25852
-	int ad_MODEL_BRK_ROCK8C; // 25853
-	int ad_MODEL_BRK_ROCK8D; // 25854
-	int ad_MODEL_BRK_ROCK9A; // 25855
-	int ad_MODEL_BRK_ROCK9B; // 25856
-	int ad_MODEL_BRK_ROCK9C; // 25857
-	int ad_MODEL_BRK_ROCK9D; // 25858
-	int ad_MODEL_BRK_WOOD1A; // 25859
-	int ad_MODEL_BRK_WOOD1B; // 25860
-	int ad_MODEL_BRK_WOOD1C; // 25861
-	int ad_MODEL_BRK_WOOD1D; // 25862
-	int ad_MODEL_BRK_WOOD2A; // 25863
-	int ad_MODEL_BRK_WOOD2B; // 25864
-	int ad_MODEL_BRK_WOOD2C; // 25865
-	int ad_MODEL_BRK_WOOD2D; // 25866
-	int ad_MODEL_BRK_WOOD3A; // 25867
-	int ad_MODEL_BRK_WOOD3B; // 25868
-	int ad_MODEL_BRK_WOOD3C; // 25869
-	int ad_MODEL_BRK_WOOD3D; // 25870
-	int ad_MODEL_BRK_WOOD4A; // 25871
-	int ad_MODEL_BRK_WOOD4B; // 25872
-	int ad_MODEL_BRK_WOOD4C; // 25873
-	int ad_MODEL_BRK_WOOD4D; // 25874
-	int ad_MODEL_BRK_GLASS1A; // 25875
-	int ad_MODEL_BRK_GLASS1B; // 25876
-	int ad_MODEL_BRK_GLASS1C; // 25877
-	int ad_MODEL_BRK_GLASS1D; // 25878
-	int ad_MODEL_BRK_GLASS2A; // 25879
-	int ad_MODEL_BRK_GLASS2B; // 25880
-	int ad_MODEL_BRK_GLASS2C; // 25881
-	int ad_MODEL_BRK_GLASS2D; // 25882
-	int ad_MODEL_BRK_GLASS3A; // 25883
-	int ad_MODEL_BRK_GLASS3B; // 25884
-	int ad_MODEL_BRK_GLASS3C; // 25885
-	int ad_MODEL_BRK_GLASS3D; // 25886
-	int ad_MODEL_BRK_GLASS4A; // 25887
-	int ad_MODEL_BRK_GLASS4B; // 25888
-	int ad_MODEL_BRK_GLASS4C; // 25889
-	int ad_MODEL_BRK_GLASS4D; // 25890
-	int ad_MODEL_BRK_METAL1A; // 25891
-	int ad_MODEL_BRK_METAL1B; // 25892
-	int ad_MODEL_BRK_METAL1C; // 25893
-	int ad_MODEL_BRK_METAL1D; // 25894
-	int ad_MODEL_BRK_METAL2A; // 25895
-	int ad_MODEL_BRK_METAL2B; // 25896
-	int ad_MODEL_BRK_METAL2C; // 25897
-	int ad_MODEL_BRK_METAL2D; // 25898
-	int ad_MODEL_BRK_METAL3A; // 25899
-	int ad_MODEL_BRK_METAL3B; // 25900
-	int ad_MODEL_BRK_METAL3C; // 25901
-	int ad_MODEL_BRK_METAL3D; // 25902
-	int ad_MODEL_BRK_METAL4A; // 25903
-	int ad_MODEL_BRK_METAL4B; // 25904
-	int ad_MODEL_BRK_METAL4C; // 25905
-	int ad_MODEL_BRK_METAL4D; // 25906
-	int ad_MODEL_BRK_METAL5A; // 25907
-	int ad_MODEL_BRK_METAL5B; // 25908
-	int ad_MODEL_BRK_METAL5C; // 25909
-	int ad_MODEL_BRK_METAL5D; // 25910
-	int ad_MODEL_BRK_BRICK1A; // 25911
-	int ad_MODEL_BRK_BRICK1B; // 25912
-	int ad_MODEL_BRK_BRICK1C; // 25913
-	int ad_MODEL_BRK_BRICK1D; // 25914
-	int ad_MODEL_BRK_BRICK2A; // 25915
-	int ad_MODEL_BRK_BRICK2B; // 25916
-	int ad_MODEL_BRK_BRICK2C; // 25917
-	int ad_MODEL_BRK_BRICK2D; // 25918
-	int ad_MODEL_BRK_BRICK3A; // 25919
-	int ad_MODEL_BRK_BRICK3B; // 25920
-	int ad_MODEL_BRK_BRICK3C; // 25921
-	int ad_MODEL_BRK_BRICK3D; // 25922
-	int ad_MODEL_BRK_BRICK4A; // 25923
-	int ad_MODEL_BRK_BRICK4B; // 25924
-	int ad_MODEL_BRK_BRICK4C; // 25925
-	int ad_MODEL_BRK_BRICK4D; // 25926
-	int ad_MODEL_BRK_BRICK5A; // 25927
-	int ad_MODEL_BRK_BRICK5B; // 25928
-	int ad_MODEL_BRK_BRICK5C; // 25929
-	int ad_MODEL_BRK_BRICK5D; // 25930
-	int ad_MODEL_BRK_BRICK6A; // 25931
-	int ad_MODEL_BRK_BRICK6B; // 25932
-	int ad_MODEL_BRK_BRICK6C; // 25933
-	int ad_MODEL_BRK_BRICK6D; // 25934
-	int ad_MODEL_BRK_BRICK7A; // 25935
-	int ad_MODEL_BRK_BRICK7B; // 25936
-	int ad_MODEL_BRK_BRICK7C; // 25937
-	int ad_MODEL_BRK_BRICK7D; // 25938
-	int ad_MODEL_BRK_BRICK8A; // 25939
-	int ad_MODEL_BRK_BRICK8B; // 25940
-	int ad_MODEL_BRK_BRICK8C; // 25941
-	int ad_MODEL_BRK_BRICK8D; // 25942
-	int ad_MODEL_BRK_FLESH1A; // 25943
-	int ad_MODEL_BRK_FLESH1B; // 25944
-	int ad_MODEL_BRK_FLESH1C; // 25945
-	int ad_MODEL_BRK_FLESH1D; // 25946
-	int ad_MODEL_BRK_FLESH2A; // 25947
-	int ad_MODEL_BRK_FLESH2B; // 25948
-	int ad_MODEL_BRK_FLESH2C; // 25949
-	int ad_MODEL_BRK_FLESH2D; // 25950
-	int ad_MODEL_BRK_FLESH3A; // 25951
-	int ad_MODEL_BRK_FLESH3B; // 25952
-	int ad_MODEL_BRK_FLESH3C; // 25953
-	int ad_MODEL_BRK_FLESH3D; // 25954
-	int ad_SOUND_AXE_SWIPE1; // 25955
-	int ad_SOUND_AXE_SWIPE2; // 25956
-	int ad_SOUND_AXE_WOOD; // 25957
-	int ad_SOUND_AXE_GLASS; // 25958
-	int ad_SOUND_AXE_METAL; // 25959
-	int ad_SOUND_AXE_FLESH; // 25960
-	int ad_SOUND_AXE_CERAMIC; // 25961
-	int ad_SOUND_AXE_PLAYER; // 25962
-	int ad_SOUND_AXE_STONE; // 25963
-	int _25964[22];
-	int ad_SOUND_PUSH_ROCK1; // 25986
-	int ad_SOUND_PUSH_ROCK2; // 25987
-	int ad_SOUND_PUSH_ROCK3; // 25988
-	int ad_SOUND_PUSH_WOOD1; // 25989
-	int ad_SOUND_PUSH_WOOD2; // 25990
-	int ad_SOUND_PUSH_WOOD3; // 25991
-	int ad_SOUND_PUSH_GLASS1; // 25992
-	int ad_SOUND_PUSH_GLASS2; // 25993
-	int ad_SOUND_PUSH_GLASS3; // 25994
-	int ad_SOUND_PUSH_METAL1; // 25995
-	int ad_SOUND_PUSH_METAL2; // 25996
-	int ad_SOUND_PUSH_METAL3; // 25997
-	int ad_SOUND_PUSH_BRICK1; // 25998
-	int ad_SOUND_PUSH_BRICK2; // 25999
-	int ad_SOUND_PUSH_BRICK3; // 26000
-	int _26001[14];
+	int _25586[429];
 	int ad_shad_str[10]; // 26015, saved as ev_string
 	int _26025[7];
 	float ad_part_message; // 26032
@@ -6895,233 +2976,14 @@ struct qglobals
 	float ad_part_max; // 26038
 	float ad_part_multiplier; // 26039
 	game::Ent ad_part; // 26040
-	int _26041[15];
-	int ad_dpp_vel; // 26056
-	int _26057[6];
-	int ad_part_qcdir; // 26063
-	int _26064[7];
-	int ad_part_qcorigin; // 26071
-	int _26072[18];
-	int ad_part_ofs; // 26090
-	int _26091[3];
-	int ad_part_velbase; // 26094
-	int _26095[2];
-	int ad_part_vel; // 26097
-	int _26098[6];
-	int ad_part_vol; // 26104
-	int _26105[29];
-	int ad_DPP_TRBLOOD; // 26134
-	int ad_DPP_TRSBLOOD; // 26135
-	int ad_DPP_TRPBLOOD; // 26136
-	int ad_DPP_TRLASER; // 26137
-	int ad_DPP_TEEXPLODE; // 26138
-	int ad_DPP_TRPLASMA; // 26139
-	int ad_DPP_TEPLASMA; // 26140
-	int ad_DPP_TEPLASMABIG; // 26141
-	int ad_DPP_TRPOISON; // 26142
-	int ad_DPP_TEPOISON; // 26143
-	int ad_DPP_TEPOISONMED; // 26144
-	int ad_DPP_TEBSMOKE; // 26145
-	int ad_DPP_TEBFLAME; // 26146
-	int ad_DPP_TEBPOISON; // 26147
-	int ad_DPP_PORTALFRONT; // 26148
-	int ad_DPP_PORTALSIDE; // 26149
-	int ad_DPP_PORTALDOWN; // 26150
-	int ad_DPP_PORTALUP; // 26151
-	int ad_DPP_FCIRCLE; // 26152
-	int ad_DPP_BFCIRCLE; // 26153
-	int ad_DPP_JUMPPAD; // 26154
-	int ad_DPP_BOOKBLUE; // 26155
-	int ad_DPP_BOOKRED; // 26156
-	int ad_DPP_BOOKGOLD; // 26157
-	int ad_DPP_OPENBOOKBLUE; // 26158
-	int ad_DPP_OPENBOOKRED; // 26159
-	int ad_DPP_OPENBOOKGOLD; // 26160
-	int ad_DPP_ELECTRIC; // 26161
-	int ad_DPP_FLAMES; // 26162
-	int ad_DPP_FLAMET; // 26163
-	int ad_DPP_FLAMEL; // 26164
-	int ad_DPP_SKILLPILLAR; // 26165
-	int ad_DPP_BSKILLPILLAR; // 26166
-	int ad_DPP_GSKILLPILLAR; // 26167
-	int ad_DPP_PSKILLPILLAR; // 26168
-	int ad_DPP_ALTARRED; // 26169
-	int ad_DPP_ALTARGREY; // 26170
-	int ad_DPP_RESPAWN; // 26171
-	int ad_DPP_MEGAH; // 26172
-	int ad_DPP_ARMOR1; // 26173
-	int ad_DPP_ARMOR2; // 26174
-	int ad_DPP_ARMOR2BLUE; // 26175
-	int ad_DPP_ARMOR3; // 26176
-	int ad_DPP_KEYSILVER; // 26177
-	int ad_DPP_KEYGOLD; // 26178
-	int ad_DPP_KEYRED; // 26179
-	int ad_DPP_KEYGREEN; // 26180
-	int ad_DPP_KEYPURPLE; // 26181
-	int ad_DPP_KEYWHITE; // 26182
-	int ad_DPP_SIGIL; // 26183
-	int ad_DPP_BACKPACK; // 26184
-	int ad_DPP_BACKPACKB; // 26185
-	int ad_DPP_BACKPACKG; // 26186
-	int ad_DPP_BACKPACKR; // 26187
-	int ad_DPP_BACKPACKY; // 26188
-	int ad_DPP_SUIT; // 26189
-	int ad_DPP_PENT; // 26190
-	int ad_DPP_SRING; // 26191
-	int ad_DPP_QUAD; // 26192
-	int ad_DPP_SHARP; // 26193
-	int ad_DPP_SHARPG; // 26194
-	int ad_DPP_PIERCE; // 26195
-	int ad_DPP_LAVASHIELD; // 26196
-	int ad_DPP_AIRTANK; // 26197
-	int ad_DPP_BLASTBELT; // 26198
-	int ad_DPP_BLASTBELT2; // 26199
-	int ad_DPP_JBOOTS; // 26200
-	int ad_DPP_TOMEOFP; // 26201
-	int ad_DPP_TEVORESPIKE; // 26202
-	int ad_DPP_WRAITHEXPLODE; // 26203
-	int ad_DPP_BURSTFLAME; // 26204
-	int ad_DPP_FCIRCLE_RING; // 26205
-	int ad_DPP_SIGILPICKUP; // 26206
-	int ad_DPP_BURSTSHOCKWAVE1; // 26207
-	int ad_DPP_PYROFLAME1; // 26208
-	int ad_DPP_PYROFLAME2; // 26209
-	int ad_DPP_PYROFLAME3; // 26210
-	int ad_DPP_VELSMOKEGREY1; // 26211
-	int ad_DPP_VELSMOKEGREY2; // 26212
-	int ad_DPP_VELSMOKEWHITE; // 26213
-	int ad_DPP_VELSMOKETOXIC; // 26214
-	int ad_DPP_VELSMOKEGREEN; // 26215
-	int ad_DPP_VELSMOKEPURPLE; // 26216
-	int ad_DPP_VELSMOKERED; // 26217
-	int ad_DPP_VELSMOKEFIRE; // 26218
-	int ad_DPP_RINGPARTY; // 26219
-	int ad_DPP_RINGPARTG; // 26220
-	int ad_DPP_RINGPARTR; // 26221
-	int ad_DPP_RINGPARTB; // 26222
-	int ad_DPP_RINGPARTP; // 26223
-	int ad_DPP_RINGPARTW; // 26224
-	int ad_DPP_BURSTPARTY; // 26225
-	int ad_DPP_BURSTPARTG; // 26226
-	int ad_DPP_BURSTPARTR; // 26227
-	int ad_DPP_BURSTPARTB; // 26228
-	int ad_DPP_BURSTPARTP; // 26229
-	int ad_DPP_BURSTPARTW; // 26230
-	int ad_DPP_TRAILPARTY; // 26231
-	int ad_DPP_TRAILPARTG; // 26232
-	int ad_DPP_TRAILPARTR; // 26233
-	int ad_DPP_TRAILPARTB; // 26234
-	int ad_DPP_TRAILPARTP; // 26235
-	int ad_DPP_TRAILPARTW; // 26236
-	int ad_DPP_FFIELDPARTY; // 26237
-	int ad_DPP_FFIELDPARTG; // 26238
-	int ad_DPP_FFIELDPARTR; // 26239
-	int ad_DPP_FFIELDPARTB; // 26240
-	int ad_DPP_FFIELDPARTP; // 26241
-	int ad_DPP_FFIELDPARTW; // 26242
-	int ad_PART_BUBBLE_BLUE; // 26243
-	int ad_PART_DOTMED_BLUE; // 26244
-	int ad_PART_DOTSML_BLUE; // 26245
-	int ad_PART_DOTMED_DBLUE; // 26246
-	int ad_PART_DOTSML_DBLUE; // 26247
-	int ad_PART_BUBBLE_YELLOW; // 26248
-	int ad_PART_DOTMED_YELLOW; // 26249
-	int ad_PART_DOTSML_YELLOW; // 26250
-	int ad_PART_DOTSML_GOLD; // 26251
-	int ad_PART_BUBBLE_RED; // 26252
-	int ad_PART_DOTMED_RED; // 26253
-	int ad_PART_DOTSML_RED; // 26254
-	int ad_PART_DOTMED_GREEN; // 26255
-	int ad_PART_DOTSML_GREEN; // 26256
-	int ad_PART_DOTMED_LGREEN; // 26257
-	int ad_PART_DOTSML_LGREEN; // 26258
-	int ad_PART_DOTSML_PURP; // 26259
-	int ad_PART_DOTMED_PURP; // 26260
-	int ad_PART_BUBBLE_WHITE; // 26261
-	int ad_PART_DOTSML_WHITE; // 26262
-	int ad_PART_DOTMED_GREY; // 26263
-	int ad_PART_DOTSML_GREY; // 26264
-	int ad_PART_TORCH1; // 26265
-	int ad_PART_TORCH2; // 26266
-	int ad_PART_BOOKRUNE1; // 26267
-	int ad_PART_BOOKRUNE2; // 26268
-	int _26269[45];
-	int ad_gib_ofs; // 26314
-	int _26315[18];
-	int ad_gib1origin; // 26333
-	int _26334[2];
-	int ad_gib2origin; // 26336
-	int _26337[2];
-	int ad_gib3origin; // 26339
-	int _26340[8];
-	int ad_gibmins; // 26348
-	int _26349[2];
-	int ad_gibmaxs; // 26351
-	int _26352[15];
-	int ad_gibpartoffset; // 26367
-	int _26368[3];
-	int ad_GIB_SOUND_HEAVY; // 26371
-	int ad_GIB_SOUND_HEAVY2; // 26372
-	int ad_GIB_SOUND_METALA; // 26373
-	int ad_GIB_SOUND_METALB; // 26374
-	int ad_GIB_SOUND_CHAIN; // 26375
-	int ad_GIB_SOUND_WOOD; // 26376
-	int ad_GIB_SOUND_UDEATH; // 26377
-	int ad_GIB_SOUND_ACID; // 26378
-	int ad_GIB_SOUND_SDEATH; // 26379
-	int ad_GIB1_BLOOD; // 26380
-	int ad_GIB2_BLOOD; // 26381
-	int ad_GIB3_BLOOD; // 26382
-	int ad_GIB4_BLOOD; // 26383
-	int ad_GIB5_BLOOD; // 26384
-	int ad_GIB1_STONE; // 26385
-	int ad_GIB2_STONE; // 26386
-	int ad_GIB3_STONE; // 26387
-	int ad_GIB4_STONE; // 26388
-	int ad_GIB5_STONE; // 26389
-	int ad_GIB1_POISON; // 26390
-	int ad_GIB2_POISON; // 26391
-	int ad_GIB3_POISON; // 26392
-	int ad_GIB4_POISON; // 26393
-	int ad_GIB5_POISON; // 26394
-	int ad_GIB1_SOUND; // 26395
-	int ad_GIB3_SOUND; // 26396
-	int ad_GIB5_SOUND; // 26397
-	int ad_GIBHIT1_SOUND; // 26398
-	int ad_GIBHIT2_SOUND; // 26399
-	int ad_GIBHIT3_SOUND; // 26400
-	int ad_GIBHIT4_SOUND; // 26401
-	int ad_GIBHIT5_SOUND; // 26402
-	int ad_GIBHIT1_STONESOUND; // 26403
-	int ad_GIBHIT3_STONESOUND; // 26404
-	int ad_GIBHIT5_STONESOUND; // 26405
-	int ad_GIBHIT1_METALSOUND; // 26406
-	int ad_GIBHIT3_METALSOUND; // 26407
-	int ad_GIBHIT5_METALSOUND; // 26408
-	int _26409[145];
-	int ad_proj_attqty; // 26554
-	int _26555[12];
-	int ad_MODEL_PROJ_FLAMETINY; // 26567
-	int ad_MODEL_PROJ_FLAMESML; // 26568
-	int ad_MODEL_PROJ_FLAMEMED; // 26569
-	int ad_MODEL_PROJ_BFLAMETINY; // 26570
-	int ad_MODEL_PROJ_BFLAMESML; // 26571
-	int ad_MODEL_PROJ_BFLAMEMED; // 26572
-	int _26573[86];
+	int _26041[618];
 	game::Ent ad_lastspawn; // 26659
 	int _26660[10];
 	game::Ent ad_bodyque_head; // 26670
-	int _26671[5];
-	int ad_cshift_col; // 26676
-	int _26677[5];
+	int _26671[11];
 	float ad_bitflags[24]; // 26682
 	float ad_mapvar[6]; // 26706
-	int _26712[20];
-	float ad_ALL_ITARTIFACTS; // 26732, no definition
-	glm::vec3 ad_DEBUFF_BLEED_COL; // 26733, no definition
-	int _26736[31];
-	int ad_GHC_SEARCHSTR; // 26767
-	int _26768[79];
+	int _26712[135];
 	game::Ent ad_ammocontrol; // 26847
 	float ad_shellqty[10]; // 26848
 	float ad_nailqty[10]; // 26858
@@ -7159,14 +3021,7 @@ struct qglobals
 	float ad_as_finalammo; // 26917
 	float ad_as_zombiehp; // 26918
 	float ad_as_finalmonhp; // 26919
-	int _26920[13];
-	float ad_BBOX_CUSTOM; // 26933, no definition
-	int _26934[15];
-	int ad_WEAPON_PICKUP; // 26949
-	int ad_AMMO_PICKUP; // 26950
-	glm::vec3 ad_VEC_HEAL_MIN; // 26951, no definition
-	glm::vec3 ad_VEC_HEAL_MAX; // 26954, no definition
-	int _26957[252];
+	int _26920[289];
 	int ad_light_style_str[64]; // 27209, saved as ev_string
 	int _27273[124];
 	float vr_twall_monhits; // 27397
@@ -7182,22 +3037,12 @@ struct qglobals
 	float ad_lightning_end; // 34978
 	int _34979[832];
 	float vr_ad_melee; // 35811
-	int _35812[4];
-	int vr_ad_shotfrom; // 35816
-	int _35817[2];
-	int vr_ad_impactdir; // 35819
-	int _35820[2];
-	int vr_ad_launchfrom; // 35822
-	int _35823[6];
+	int _35812[17];
 	float vr_ad_skysent; // 35829, not saved
 	int _35830;
 	game::Ent vr_ad_spot; // 35831
 	float vr_ad_firstframe; // 35832, not saved
-	int _35833[2];
-	int vr_ad_offmins; // 35835
-	int _35836[2];
-	int vr_ad_offmaxs; // 35838
-	int _35839[4];
+	int _35833[10];
 	float vr_ad_resetinv; // 35843
 	int _35844[2];
 	float AD_KEY_BITS_[7]; // 35846, no definition
@@ -7263,9 +3108,7 @@ struct qglobals
 	float vr_tankfield_fx_fire; // 36084
 	float vr_tankfield_fx_smoke; // 36085
 	float vr_tankfield_fx_cloud; // 36086
-	int _36087[3];
-	int vr_tfm_spot; // 36090
-	int _36091[7];
+	int _36087[11];
 	float vr_tankflame_made; // 36098
 	int _36099[10];
 	float vr_ag_stream_ends; // 36109
@@ -7318,8 +3161,7 @@ struct qglobals
 	int _36176[3];
 	float vr_flail_hits; // 36179
 	float vr_flail_rattles; // 36180
-	int VR_FLAIL_RATTLE_; // 36181
-	int _36182;
+	int _36181[2];
 	float vr_flail_last; // 36183
 	float vr_flail_last_speed; // 36184
 	float vr_flailhead_made; // 36185
@@ -7327,9 +3169,7 @@ struct qglobals
 	float vr_flailhead_handed; // 36187
 	float vr_flailhead_taken; // 36188
 	float vr_flailhead_spared; // 36189
-	int _36190;
-	int VR_FLAILHEAD_MODEL_; // 36191
-	int _36192[5];
+	int _36190[7];
 	float vr_admelee_step; // 36197
 	float vr_admelee_ok; // 36198
 	float vr_admelee_class; // 36199
@@ -7525,11 +3365,7 @@ struct qglobals
 	glm::vec3 vr_propimp_hp_fwd; // 36582
 	glm::vec3 vr_propimp_hp_from; // 36585
 	glm::vec3 vr_propimp_hp_to; // 36588
-	int _36591[8];
-	int vr_rs_aim; // 36599
-	int _36600[3];
-	int vr_rs_times; // 36603
-	int _36604[6];
+	int _36591[19];
 	float vr_am_kind; // 36610
 	game::Str vr_am_name; // 36611
 	game::Str vr_am_spawnname; // 36612
@@ -7574,9 +3410,7 @@ struct qglobals
 	float vr_am_range_threat; // 36688
 	game::Fn vr_am_spell; // 36689, saved
 	float vr_am_filled; // 36690, not saved
-	int _36691[32];
-	int vr_ag_aim; // 36723
-	int _36724[7];
+	int _36691[40];
 	float vr_ag_pool_total; // 36731
 	float vr_ag_pool_pick; // 36732
 	float vr_ag_shots_fired; // 36733
@@ -7612,9 +3446,7 @@ struct qglobals
 	float vr_ag_aim_mult; // 36832
 	float vr_ag_last_aimdev; // 36833
 	float vr_ag_last_kick; // 36834
-	int _36835[3];
-	int vr_ag_xofs; // 36838
-	int _36839[8];
+	int _36835[12];
 	float vr_ag_xtraces; // 36847
 	float vr_ag_xheld; // 36848
 	float vr_ag_xshots[14]; // 36849
@@ -7653,19 +3485,7 @@ struct qglobals
 	int _36990[7];
 	float vr_ogre_ff_held; // 36997
 	float vr_ogre_ff_shots; // 36998
-	int _36999[55];
-	int vr_ag_aimdir; // 37054
-	int _37055[8];
-	int vr_agp_muz; // 37063
-	int _37064[2];
-	int vr_agp_butt; // 37066
-	int _37067[2];
-	int vr_agp_sec; // 37069
-	int _37070[7];
-	int vr_agp_lod_org; // 37077
-	int _37078[3];
-	int vr_agp_twist_x; // 37081
-	int _37082[2];
+	int _36999[85];
 	float vr_agp_gunpose; // 37084
 	float vr_agp_wr; // 37085
 	glm::vec3 vr_agp_v; // 37086
@@ -7763,9 +3583,7 @@ struct qglobals
 	int _37328[2];
 	float vr_agk_rep; // 37330
 	game::Ent vr_agk_repent; // 37331
-	int _37332[13];
-	int vr_agk_home; // 37345
-	int _37346[7];
+	int _37332[21];
 	float vr_agk_live_cheats; // 37353
 	game::Ent vr_agk_ltgt; // 37354
 	int _37355[9];
@@ -7783,19 +3601,11 @@ struct qglobals
 	float vr_ag_tug_fjoint; // 37421
 	float vr_ag_tug_fstretch; // 37422
 	float vr_ag_tug_ease; // 37423
-	int _37424[4];
-	int vr_ag_fall_last; // 37428
-	int _37429[5];
-	int vr_ag_fall_v; // 37434
-	int _37435[4];
+	int _37424[15];
 	int vr_ag_fall_ring[4]; // 37439
 	int _37443[8];
 	int vr_ag_fall_ring_t[4]; // 37451
-	int _37455;
-	int vr_ag_fall_into; // 37456
-	int _37457[2];
-	int vr_ag_fall_into_was; // 37459
-	int _37460[7];
+	int _37455[12];
 	float vr_ag_tug_force; // 37467
 	float vr_ag_parried_n; // 37468
 	int _37469[10];
@@ -7814,25 +3624,9 @@ struct qglobals
 	glm::vec3 vr_ag_df_fw; // 37500
 	glm::vec3 vr_ag_df_up; // 37503
 	float vr_ag_wr; // 37506
-	int _37507;
-	int vr_ag_wl_a; // 37508
-	int _37509[2];
-	int vr_ag_wl_b; // 37511
-	int _37512[3];
-	int vr_ag_wl_o; // 37515
-	int _37516[2];
-	int vr_ag_wl_fw; // 37518
-	int _37519[2];
-	int vr_ag_wl_up; // 37521
-	int _37522[2];
-	int vr_ag_wl_xb; // 37524
-	int _37525[2];
-	int vr_ag_wl_xf; // 37527
-	int _37528[11];
+	int _37507[32];
 	glm::vec3 vr_ag_hold_at; // 37539
-	int _37542[7];
-	int vr_ags_dir; // 37549
-	int _37550[7];
+	int _37542[15];
 	float vr_ags_s; // 37557
 	glm::vec3 vr_ags_ha; // 37558
 	glm::vec3 vr_ags_hb; // 37561
@@ -7926,8 +3720,7 @@ struct qglobals
 	float vr_ag_rf_ang; // 37727
 	float vr_ag_rf_ang_at; // 37728
 	float vr_ag_rf_shot_ang; // 37729
-	int vr_ag_rf_corr; // 37730
-	int _37731[7];
+	int _37730[8];
 	float vr_drp_due; // 37738
 	float vr_drp_lead; // 37739
 	float vr_drp_late; // 37740
@@ -7979,16 +3772,10 @@ struct qglobals
 	glm::vec3 vr_drp_ka1; // 37831
 	glm::vec3 vr_drp_kb1; // 37834
 	float vr_drp_pvp_n; // 37837
-	int _37838[4];
-	int vr_drp_dbg_a0; // 37842
-	int _37843[2];
-	int vr_drp_dbg_b0; // 37845
-	int _37846[3];
+	int _37838[11];
 	float vr_drp_line_n; // 37849
 	float vr_drp_line_worst; // 37850
-	int _37851[12];
-	int vr_pd_jdir; // 37863
-	int _37864[5];
+	int _37851[18];
 	float vr_pd_jolted; // 37869
 	float vr_pd_warns; // 37870
 	float vr_pd_hits; // 37871
@@ -8022,8 +3809,7 @@ struct qglobals
 	game::Ent vr_pdt_shooter; // 37924
 	game::Ent vr_pdt_drop; // 37925
 	game::Ent vr_pdt_laser; // 37926
-	int VR_PDT_POSE_; // 37927
-	int _37928[4];
+	int _37927[5];
 	glm::vec3 vr_pdt_from; // 37932
 	glm::vec3 vr_pdt_dir; // 37935
 	int _37938[4];
@@ -8140,9 +3926,7 @@ struct qglobals
 	int _38129[9];
 	float vr_meleearc_swing_sent; // 38138
 	float vr_meleearc_swing_fast; // 38139
-	int _38140[4];
-	int vr_agr_seed; // 38144
-	int _38145[5];
+	int _38140[10];
 	float vr_agr_npending; // 38150
 	float vr_agr_made; // 38151
 	float vr_agr_code; // 38152
@@ -8164,9 +3948,7 @@ struct qglobals
 	float vr_agr_cr; // 38182
 	int _38183[2];
 	float vr_akn_ngun; // 38185
-	int _38186[19];
-	int VR_WP_RIP_SOUND_; // 38205
-	int _38206[5];
+	int _38186[25];
 	float vr_wp_rips; // 38211
 	game::Str vr_wp_rip_why; // 38212
 	game::Str vr_wp_rip_sound; // 38213
@@ -8295,10 +4077,7 @@ struct qglobals
 	float ar_spawn_scans; // 39122
 	int _39123[30];
 	float ar_mend_next; // 39153
-	int _39154[9];
-	int AR_BEEP_TICK_; // 39163
-	int AR_BEEP_GO_; // 39164
-	int _39165[6];
+	int _39154[17];
 	float ar_dir; // 39171
 	float ar_dir_threat; // 39172
 	float ar_dir_last; // 39173
@@ -9093,7 +4872,7 @@ struct qglobals
 	float vr_agdd_case; // 40779
 	float vr_agdd_frames; // 40780
 	float vr_agdd_until; // 40781
-	float vr_agdd_knock_at; // 40782
+	int _40782;
 	float vr_agdd_gap; // 40783
 	float vr_agdd_undrawn; // 40784
 	float vr_agdd_bad; // 40785
@@ -9193,9 +4972,7 @@ struct qglobals
 	int _40932;
 	float vr_agrf_hist[780]; // 40933
 	float vr_agrf_face; // 41713
-	int _41714[2];
-	int VR_AGRF_C_; // 41716
-	int _41717[14];
+	int _41714[17];
 	float vr_aknt_case; // 41731
 	float vr_aknt_t0; // 41732
 	float vr_aknt_flag0; // 41733
@@ -10000,7 +5777,7 @@ struct qglobals
 	float cu_gameover; // 47722
 	game::Str cu_nextmap; // 47723
 	game::Str cu_inter_text; // 47724
-	game::Str cu_string_null; // 47725, not saved
+	int _47725;
 	game::Ent cu_activator; // 47726
 	game::Ent cu_damage_attacker; // 47727
 	float cu_framecount; // 47728
@@ -10016,7 +5793,7 @@ struct qglobals
 	float cu_ammo_total; // 47738
 	float cu_num_zombies; // 47739
 	float cu_num_rockets; // 47740
-	float cu_trace_debug; // 47741
+	int _47741;
 	float cu_enemy_vis; // 47742
 	float cu_enemy_range; // 47743
 	game::Ent cu_sight_entity; // 47744
@@ -10032,53 +5809,21 @@ struct qglobals
 	game::Str cu_keyType; // 47754
 	int cu_cdtrack; // 47755, saved as ev_pointer
 	float cu_sandyMadeThis; // 47756
-	int _47757[39];
-	int cu_tint_color; // 47796
-	int _47797[2];
-	int cu_fog_color2; // 47799
-	int _47800[5];
-	int cu_dest2; // 47805
-	int _47806[2];
-	int cu_finaldest; // 47808
-	int _47809[19];
-	int cu_oldvelocity; // 47828
-	int _47829[12];
-	int _47841[6];
-	int cu_version_s; // 47847
+	int _47757[91];
 	float cu_IT_WEAPONS; // 47848, no definition
 	int _47849[3];
 	glm::vec3 cu_VEC_UP; // 47852, no definition
 	int _47855[4];
 	float cu_mathlib_accuracy; // 47859
-	int _47860[27];
-	float cu_BAD_THETA; // 47887, no definition
-	int _47888[76];
+	int _47860[104];
 	game::Str cu_curTgt; // 47964
 	int _47965[81];
 	game::Ent cu_multi_ent; // 48046
 	int _48047[398];
 	game::Ent cu_skill_head; // 48445
-	int _48446[128];
-	int cu_light0; // 48574
-	int cu_light1; // 48575
-	int cu_light2; // 48576
-	int cu_light3; // 48577
-	int cu_light4; // 48578
-	int cu_light5; // 48579
-	int cu_light6; // 48580
-	int cu_light7; // 48581
-	int cu_light8; // 48582
-	int cu_light9; // 48583
-	int cu_light10; // 48584
-	int cu_light11; // 48585
-	int cu_light_off; // 48586
-	int _48587[89];
+	int _48446[230];
 	float cu_noTint; // 48676, not saved
-	int _48677[475];
-	game::Fn cu_knight_painb11; // 49152
-	int _49153;
-	game::Fn cu_knight_bow2; // 49154
-	int _49155[909];
+	int _48677[1387];
 	float cu_hknight_type; // 50064
 	int _50065[369];
 	float dw_boom_count; // 50434
@@ -10090,18 +5835,12 @@ struct qglobals
 	float dw_lance_aim_test; // 50464
 	glm::vec3 dw_lance_aim_src; // 50465
 	glm::vec3 dw_lance_aim_dir; // 50468
-	int _50471[62];
-	int DW_D2_SHIELD_MDL_; // 50533
-	int _50534[4];
-	int dw_vel; // 50538
-	int _50539[19];
+	int _50471[87];
 	int DW_HELL_[28][11]; // 50558
-	int DW_HELL_MDL_; // 50866
+	int _50866;
 	float dw_hell_shots; // 50867, not saved
 	float dw_hell_hits; // 50868, not saved
-	int _50869[27];
-	int dw_test_emorg; // 50896
-	int _50897[6];
+	int _50869[34];
 	game::Ent dw_wt_a; // 50903
 	game::Ent dw_wt_b; // 50904
 	float dw_wt_frames; // 50905
@@ -10195,25 +5934,7 @@ struct qglobals
 	game::Ent vr_rn_test_p; // 51074, not saved
 	game::Ent vr_rn_test_m1; // 51075, not saved
 	game::Ent vr_rn_test_m2; // 51076, not saved
-	int _51077[36950];
-	game::PrefHandle cvarh_vr_pouch_grab_button; // 88027, no definition: pouchtrigger (vr_cvars_gen.cpp's cvarHandleMakes)
-	float cvarh_vr_worn_backpack_enforcer_scale; // 88028, no definition: enfpack (vr_cvars_gen.cpp's cvarHandleMakes)
-	float cvarh_vr_adgun_tank_worn_enforcer_back; // 88029, no definition: enftank (as above)
-	float cvarh_vr_adgun_tank_worn_enforcer_side; // 88030, no definition: enftank
-	float cvarh_vr_adgun_tank_worn_enforcer_up; // 88031, no definition: enftank
-	float cvarh_vr_adgun_tank_worn_enforcer_pitch; // 88032, no definition: enftank
-	float cvarh_vr_adgun_tank_worn_enforcer_yaw; // 88033, no definition: enftank
-	float cvarh_vr_adgun_tank_worn_enforcer_roll; // 88034, no definition: enftank
-	game::PrefHandle cvarh_vr_forcegrab_button; // 88035, no definition: gripgrab (as vr_pouch_grab_button's)
-	game::PrefHandle cvarh_vr_forcegrab_aim; // 88036, no definition
-	game::PrefHandle cvarh_vr_forcegrab_leniency; // 88037, no definition
-	float cvarh_vr_worn_backpack_ogre_scale; // 88038, no definition: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes)
-	float cvarh_vr_adgun_tank_worn_ogre_back; // 88039, no definition: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes)
-	float cvarh_vr_adgun_tank_worn_ogre_side; // 88040, no definition: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes)
-	float cvarh_vr_adgun_tank_worn_ogre_up; // 88041, no definition: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes)
-	float cvarh_vr_adgun_tank_worn_ogre_pitch; // 88042, no definition: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes)
-	float cvarh_vr_adgun_tank_worn_ogre_yaw; // 88043, no definition: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes)
-	float cvarh_vr_adgun_tank_worn_ogre_roll; // 88044, no definition: ogresaw (vr_cvars_gen.cpp's cvarHandleMakes)
+	int _51077[36968];
 };
 // (new globals go at the struct's end, after its last member: the progs' numglobals is sizeof (qglobals). The offsets above are fixed: the game code reads some by number.)
 

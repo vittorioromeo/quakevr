@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "projectile_speeds.h"
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
@@ -225,7 +226,7 @@ void ad_Launch_Bullet (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pr
 		// Stop projectile going forever
 		G->ad_newmis.set (&qfields::nextthink, G->time + qk::ad_LIFE_SHELLS);
 	}
-	G->ad_newmis.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_DIAM2));
+	G->ad_newmis.set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_DIAM2));
 	// Diamond model
 	bi::setmodel (G->ad_newmis, E (G->ad_newmis)->mdl);
 	// Full range of sizes
@@ -443,7 +444,7 @@ void ad_Touch_PlasmaProjectile ()
 	{
 		if (qc::ad_ai_immunebreakable (Ent (QI (E (G->self)->owner.bits ())), G->other) != 0.0f)
 		{
-			qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, E (G->self)->origin, Str (G->ad_SOUND_PLASMA_HIT));
+			qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, E (G->self)->origin, QS (qk::ad_SOUND_PLASMA_HIT));
 			qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 200.0f, 50.0f, 150.0f);
 			if (qbi::random () < 0.5f)
 			{
@@ -485,7 +486,7 @@ void ad_Touch_PlasmaProjectile ()
 					game::self ().set (&qfields::lip, qk::ad_EXPLODE_ELECT_SMALL);
 				}
 			}
-			qc::ad_SpawnExplosion (E (G->self)->lip, E (G->self)->origin, Str (G->ad_SOUND_PLASMA_HIT));
+			qc::ad_SpawnExplosion (E (G->self)->lip, E (G->self)->origin, QS (qk::ad_SOUND_PLASMA_HIT));
 		}
 		if (E (G->other)->ad_classgroup == qk::ad_CG_ZOMBIE)
 		{
@@ -528,7 +529,7 @@ void ad_Touch_PlasmaProjectile ()
 		{
 			game::self ().set (&qfields::lip, qk::ad_EXPLODE_ELECT_SMALL);
 		}
-		qc::ad_SpawnExplosion (E (G->self)->lip, E (G->self)->origin, Str (G->ad_SOUND_PLASMA_HIT));
+		qc::ad_SpawnExplosion (E (G->self)->lip, E (G->self)->origin, QS (qk::ad_SOUND_PLASMA_HIT));
 	}
 	if ((E (G->self)->ad_classproj == qk::ad_CT_PLAYER) && E (G->other)->ad_reflectplasma)
 	{
@@ -598,7 +599,7 @@ void ad_launch_plasma (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pr
 	G->ad_newmis.set (&qfields::ad_attack_finished, G->time + qk::ad_LIFE_PROJECTILE);
 	G->ad_newmis.set (&qfields::ad_poisonous, E (E (G->ad_newmis)->owner)->ad_poisonous);
 	// The Quake VR soldier guns also work outside AD. Its animated plasma mesh is optional.
-	const bool localBolt = !qbi::cvar_hget (G->cvarh_vr_ad_mounted) &&
+	const bool localBolt = !qvr::vr_ad_mounted.value &&
 	                       (ad_proj_type == qk::ad_CT_PLAYER || ad_proj_type == qk::ad_CT_MONARMYPLASMA ||
 	                        ad_proj_type == qk::ad_CT_MONCENTURION);
 	if (localBolt)
@@ -607,99 +608,99 @@ void ad_launch_plasma (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pr
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PLASMAGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PLASMAGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PLASMA));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PLASMA));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_MONELIMATOR)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PLASMAGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PLASMAGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PLASMA));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PLASMA));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_MONCENTURION)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PLASMAGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PLASMAGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PLASMA));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PLASMA));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_MONGAUNT)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_GAPLASMAGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_GAPLASMAGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_GAPLASMA));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_GAPLASMA));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_MONDEFLECTOR)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PLASMAGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PLASMAGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PLASMA));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PLASMA));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_MONEEL)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PLASMAGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PLASMAGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PLASMA));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PLASMA));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_MONSEEKER)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PLASMA));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PLASMA));
 	}
 	else if (ad_proj_type == qk::ad_CT_MONMAMMOTH)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PLASMA));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PLASMA));
 	}
 	else if (ad_proj_type == qk::ad_CT_MONTURRETB)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_LASERBLUE));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_LASERBLUE));
 	}
 	else if (ad_proj_type == qk::ad_CT_MONFLOYD)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_LASERBLUE));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_LASERBLUE));
 	}
 	else if (ad_proj_type == qk::ad_CT_MONMINOTAUR)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_MPLASMA));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_MPLASMA));
 	}
 	else if (ad_proj_type == qk::ad_CT_SUMMONLIGHT)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_LIGHTNING2));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_LIGHTNING2));
 	}
 	else if (ad_proj_type == qk::ad_CT_REFLECTLIGHT)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_LIGHTNING2));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_LIGHTNING2));
 	}
 	else if (ad_proj_type == qk::ad_CT_REFLECTPLASMA)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PGPLASMA));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PGPLASMA));
 		// randomize avel
 		QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, 300.0f, 1.0f));
 		QSETV3 (G->ad_newmis, fld::avelocity, 475503, QV (OFS_RETURN));
@@ -711,7 +712,7 @@ void ad_launch_plasma (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pr
 	}
 	else
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_PGPLASMA));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_PGPLASMA));
 		// Update model frame every 0.1s
 		G->ad_newmis.set (&qfields::ad_pain_finished, G->time + 0.100000001f);
 		// randomize avel
@@ -732,12 +733,12 @@ void ad_launch_plasma (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pr
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::particleeffectnum (Str (G->ad_DPP_TRPOISON));
+			bi::particleeffectnum (QS (qk::ad_DPP_TRPOISON));
 			G->ad_newmis.set (&qfields::ad_traileffectnum, F (OFS_RETURN));
 		}
 		else
 		{
-			bi::particleeffectnum (Str (G->ad_DPP_TRPLASMA));
+			bi::particleeffectnum (QS (qk::ad_DPP_TRPLASMA));
 			G->ad_newmis.set (&qfields::ad_traileffectnum, F (OFS_RETURN));
 		}
 		G->ad_newmis.set (&qfields::effects, 0.0f);
@@ -822,11 +823,11 @@ void ad_Touch_Projectile ()
 	{
 		if (E (G->self)->ad_attack_ricochet > 0.0f)
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_RIC), 1.0f, qk::ATTN_STATIC);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_LASER_RIC), 1.0f, qk::ATTN_STATIC);
 		}
 		else
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_HIT), 1.0f, qk::ATTN_STATIC);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_LASER_HIT), 1.0f, qk::ATTN_STATIC);
 		}
 	}
 	else if (E (G->self)->ad_classtype == qk::ad_CT_PROJ_GROCK)
@@ -835,19 +836,19 @@ void ad_Touch_Projectile ()
 		QSETF (G->self, fld::volume, 475686, 0.5f + (qbi::random () * 0.5f));
 		if (E (G->self)->lip < 0.25f)
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_IMP_ROCK1), E (G->self)->volume, qk::ad_ATTN_BREAK);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_IMP_ROCK1), E (G->self)->volume, qk::ad_ATTN_BREAK);
 		}
 		else if (E (G->self)->lip < 0.5f)
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_IMP_ROCK2), E (G->self)->volume, qk::ad_ATTN_BREAK);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_IMP_ROCK2), E (G->self)->volume, qk::ad_ATTN_BREAK);
 		}
 		else if (E (G->self)->lip < 0.75f)
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_IMP_ROCK3), E (G->self)->volume, qk::ad_ATTN_BREAK);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_IMP_ROCK3), E (G->self)->volume, qk::ad_ATTN_BREAK);
 		}
 		else
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_IMP_ROCK4), E (G->self)->volume, qk::ad_ATTN_BREAK);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_IMP_ROCK4), E (G->self)->volume, qk::ad_ATTN_BREAK);
 		}
 	}
 	if (E (G->other)->takedamage != 0.0f)
@@ -1233,45 +1234,45 @@ void ad_launch_projectile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float a
 	G->ad_newmis.set (&qfields::ad_poisonous, E (E (G->ad_newmis)->owner)->ad_poisonous);
 	if (ad_proj_type == qk::ad_CT_PROJ_NG)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_NG));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_NG));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_SNG)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SNG));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SNG));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_REFNG)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_NGRED));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_NGRED));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_SANTA)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SNOWBALL));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SNOWBALL));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_BOLT1)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BOLT2));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_BOLT2));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BOLT1));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_BOLT1));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_HKN)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_HKNGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_HKNGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_HKN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_HKN));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_DLORD)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_DLORD1));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_DLORD1));
 		if (qc::ad_visible (self, self->enemy) != 0.0f)
 		{
 			G->ad_newmis.set (&qfields::enemy, self->enemy);
@@ -1291,22 +1292,22 @@ void ad_launch_projectile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float a
 		}
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_LASERGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_LASERGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_LASER));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_LASER));
 		}
 		if (G->ad_ext_dppart != 0.0f)
 		{
 			if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 			{
-				bi::particleeffectnum (Str (G->ad_DPP_TRPOISON));
+				bi::particleeffectnum (QS (qk::ad_DPP_TRPOISON));
 				G->ad_newmis.set (&qfields::ad_traileffectnum, F (OFS_RETURN));
 			}
 			else
 			{
-				bi::particleeffectnum (Str (G->ad_DPP_TRLASER));
+				bi::particleeffectnum (QS ("TR_LASER"));
 				G->ad_newmis.set (&qfields::ad_traileffectnum, F (OFS_RETURN));
 				// Remove any glows
 			}
@@ -1317,62 +1318,62 @@ void ad_launch_projectile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float a
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_WPOISON));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_WPOISON));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_WBONE));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_WBONE));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_WIZ)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_WIZ));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_WIZ));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_MPOISON)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_MPOISON));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_MPOISON));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_MBLOOD)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_MBLOOD));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_MBLOOD));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_MONNG)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_NGRED));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_NGRED));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_SCORP)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SCORP));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SCORP));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_FURY2)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_FURY2));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_FURY2));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_NOUR1)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_NOUR1));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_NOUR1));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_BLBOLT)
 	{
 		if ((float)((int)self->spawnflags & (int)qk::ad_MON_BOGL_STRONG) != 0.0f)
 		{
 			G->ad_newmis.set (&qfields::ad_classtype, qk::ad_CT_PROJ_BLBOLT2);
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BLORDBOLT2));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_BLORDBOLT2));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BLORDBOLT1));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_BLORDBOLT1));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_GROCK)
 	{
 		if (qbi::random () < 0.5f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_GROCK1));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_GROCK1));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_GROCK2));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_GROCK2));
 		}
 		G->ad_newmis.set (&qfields::frame, qbi::rint (qbi::random () * 9.0f));
 		QSETV (OFS_RETURN, qc::ad_vecrand (0.0f, 200.0f, 1.0f));
@@ -1410,7 +1411,7 @@ void ad_Touch_HomingMissile ()
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 	if (qc::ad_ai_immunebreakable (Ent (QI (E (G->self)->ad_oldenemy.bits ())), G->other) != 0.0f)
 	{
-		qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, E (G->self)->origin, Str (G->ad_SOUND_RESIST_ROCKET));
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, E (G->self)->origin, QS (qk::ad_SOUND_RESIST_ROCKET));
 		qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 200.0f, 50.0f, 150.0f);
 		qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 200.0f, 50.0f, 250.0f);
 		qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 300.0f, 50.0f, 150.0f);
@@ -1519,11 +1520,11 @@ void ad_Touch_HomingMissile ()
 		{
 			if (E (G->self)->ad_poisonous == 1.0f)
 			{
-				game::self ().set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TEPOISON));
+				game::self ().set (&qfields::ad_dpp_name, QS (qk::ad_DPP_TEPOISON));
 			}
 			bi::particleeffectnum (E (G->self)->ad_dpp_name);
 			bi::pointparticles (F (OFS_RETURN), E (G->self)->origin, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_REXP3), 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_REXP3), 1.0f, qk::ATTN_NORM);
 		}
 		else if (E (G->self)->ad_poisonous != 0.0f)
 		{
@@ -1534,7 +1535,7 @@ void ad_Touch_HomingMissile ()
 			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 			qc::WriteByte (to::everyoneLossy (), 51.0f);
 			qc::WriteByte (to::everyoneLossy (), 8.0f);
-			qc::ad_SpawnExplosion (qk::ad_EXPLODE_POISON_SMALL, E (G->self)->origin, Str (G->ad_SOUND_REXP3));
+			qc::ad_SpawnExplosion (qk::ad_EXPLODE_POISON_SMALL, E (G->self)->origin, QS (qk::ad_SOUND_REXP3));
 		}
 		else
 		{
@@ -1543,7 +1544,7 @@ void ad_Touch_HomingMissile ()
 			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
-			qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (G->self)->origin, Str (G->ad_SOUND_REXP3));
+			qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (G->self)->origin, QS (qk::ad_SOUND_REXP3));
 		}
 	}
 	qc::ad_entity_remove (G->self, 4.0f);
@@ -1658,30 +1659,30 @@ void ad_Launch_HomingMissile (Ent self, glm::vec3 ad_orgofs, glm::vec3 ad_targof
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SHALGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SHALGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SHAL));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SHAL));
 		}
-		G->ad_newmis.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TEVORESPIKE));
+		G->ad_newmis.set (&qfields::ad_dpp_name, QS ("TE_VORESPIKE"));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_SERG)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SHALGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SHALGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SERG));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SERG));
 		}
-		G->ad_newmis.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TEEXPLODE));
+		G->ad_newmis.set (&qfields::ad_dpp_name, QS (qk::ad_DPP_TEEXPLODE));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_SHUB1)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SHUB1));
-		G->ad_newmis.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TEEXPLODE));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SHUB1));
+		G->ad_newmis.set (&qfields::ad_dpp_name, QS (qk::ad_DPP_TEEXPLODE));
 		bi::makevectors (self->angles);
 		ad_dir = G->v_up * 0.5f;
 	}
@@ -1739,7 +1740,7 @@ void ad_Touch_Missile ()
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_BLAST, 0.0f);
 	if (qc::ad_ai_immunebreakable (Ent (QI (E (G->self)->owner.bits ())), G->other) != 0.0f)
 	{
-		qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, E (G->self)->origin, Str (G->ad_SOUND_RESIST_ROCKET));
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, E (G->self)->origin, QS (qk::ad_SOUND_RESIST_ROCKET));
 		qc::ad_SpawnProjectileSmoke (E (G->self)->origin, 200.0f, 50.0f, 150.0f);
 		if (qbi::random () < 0.5f)
 		{
@@ -1795,7 +1796,7 @@ void ad_Touch_Missile ()
 				game::self ().set (&qfields::pos1, qk::ad_DAMAGE_RLBLORD);
 				game::self ().set (&qfields::oldorigin, E (G->self)->origin);
 				game::self ().set (&qfields::origin, E (G->self)->origin - (8.0f * qbi::normalize (E (G->self)->velocity)));
-				game::self ().set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_BLORD1S));
+				game::self ().set (&qfields::ad_gib1mdl, QS (qk::ad_MODEL_PROJ_BLORD1S));
 				game::self ().set (&qfields::ad_gib1frame, 9.0f);
 				qc::ad_ThrowGib (game::self (), 11.0f, qbi::rint (0.5f + (qbi::random () * 3.0f)));
 				game::self ().set (&qfields::origin, E (G->self)->oldorigin);
@@ -1967,7 +1968,7 @@ void ad_Touch_Missile ()
 			}
 			if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 			{
-				game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_REXP3));
+				game::self ().set (&qfields::noise, QS (qk::ad_SOUND_REXP3));
 			}
 			qc::ad_SpawnExplosion (E (G->self)->height, E (G->self)->origin, Str (QI (E (G->self)->noise.bits ())));
 		}
@@ -2138,57 +2139,57 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_SUB_Remove));
 	if (ad_proj_type == qk::ad_CT_PROJ_ROCKET)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_ROCKET));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_GARG)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_GARGOYLEGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_GARGOYLEGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_GARGOYLE));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_GARGOYLE));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_FURY1)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SHALGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SHALGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_FURY1));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_FURY1));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_SKULLW)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SWSKULLP));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SWSKULLP));
 			G->ad_newmis.set (&qfields::ad_th_updmissile, self->ad_th_updmissile);
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SWSKULL));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SWSKULL));
 			G->ad_newmis.set (&qfields::ad_th_updmissile, game::Fn (fnum::ad_SUB_Null));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_DGUARDQ)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_DGUARDQ));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_DGUARDQ));
 		G->ad_newmis.set (&qfields::noise, QS ("dguard/hit.wav"));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_DROLE)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_DROLEGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_DROLEGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_DROLE));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_DROLE));
 		}
 		G->ad_newmis.set (&qfields::noise, QS ("drole/r_explode.wav"));
 		G->ad_newmis.set (&qfields::nextthink, G->time + 0.0250000004f);
@@ -2196,7 +2197,7 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_RAINDEER)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_RAIND));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_RAIND));
 		G->ad_newmis.set (&qfields::noise, QS ("xmas/raindeer/hit.wav"));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_BLORD)
@@ -2204,11 +2205,11 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 		if ((float)((int)self->spawnflags & (int)qk::ad_MON_BOGL_STRONG) != 0.0f)
 		{
 			G->ad_newmis.set (&qfields::ad_classtype, qk::ad_CT_PROJ_BLORD2);
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BLORD2B));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_BLORD2B));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_BLORD1B));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_BLORD1B));
 			// Large size
 		}
 		G->ad_newmis.set (&qfields::frame, 7.0f);
@@ -2216,36 +2217,36 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_JIM2)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_ROCKET));
 		G->ad_newmis.set (&qfields::noise, QS ("jim/rocket_hit.wav"));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_SEEKER)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_ROCKET));
 		G->ad_newmis.set (&qfields::noise, QS ("seeker/rocket_hit.wav"));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_LAVA)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_LAVA));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_LAVA));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_FIRETOP)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_LAVA));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_LAVA));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_CHTHON)
 	{
 		if ((float)((int)self->spawnflags & (int)qk::ad_MON_CHTHON_GREEN) != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SLIME));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SLIME));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_LAVA));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_LAVA));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_EIDO1)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_EIDO1));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_EIDO1));
 		G->ad_newmis.set (&qfields::frame, 7.0f);
 		if (qbi::random () < 0.5f)
 		{
@@ -2262,7 +2263,7 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_ICEG1)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_GSHARD));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_GSHARD));
 		G->ad_newmis.set (&qfields::noise, QS ("golem/iceshard_impact.wav"));
 		G->ad_newmis.set (&qfields::height, qk::ad_EXPLODE_ICE_BIG);
 		G->ad_newmis.set (&qfields::nextthink, G->time + 0.100000001f);
@@ -2273,11 +2274,11 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKETGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_ROCKETGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_ROCKET));
 		}
 		G->ad_newmis.set (&qfields::noise, QS ("soldier/rocket_hit.wav"));
 		G->ad_newmis.set (&qfields::ad_attack_speed, 200.0f);
@@ -2288,11 +2289,11 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKETGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_ROCKETGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_ROCKET));
 		}
 		G->ad_newmis.set (&qfields::noise, QS ("deflector/rocket_hit.wav"));
 		G->ad_newmis.set (&qfields::ad_attack_speed, 200.0f);
@@ -2315,7 +2316,7 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_JUDGER)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_JUDGER));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_JUDGER));
 		G->ad_newmis.set (&qfields::noise, QS ("judge/magic_hit.wav"));
 		G->ad_newmis.set (&qfields::ad_attack_speed, 100.0f);
 		// Steering missile
@@ -2328,11 +2329,11 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_JUSTICER)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_JUDGER));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_JUDGER));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_MAMMOTH)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ROCKET));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_ROCKET));
 		G->ad_newmis.set (&qfields::noise, QS ("mammoth/rocket_hit.wav"));
 		G->ad_newmis.set (&qfields::ad_attack_speed, 200.0f);
 		// Steering missile
@@ -2342,7 +2343,7 @@ void ad_Launch_Missile (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_SWEEP1)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SWEEPER1));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SWEEPER1));
 		G->ad_newmis.set (&qfields::noise, QS ("sweeper/mine_hit.wav"));
 		G->ad_newmis.set (&qfields::ad_attack_instant, 1.0f);
 		G->ad_newmis.set (&qfields::noise1, QS ("sweeper/mine_fire.wav"));
@@ -2428,7 +2429,7 @@ void ad_Explode_Grenade ()
 		game::self ().set (&qfields::dmg, qk::ad_DAMAGE_MONGRENADE);
 		game::self ().set (&qfields::oldorigin, E (G->self)->origin);
 		game::self ().set (&qfields::origin, E (G->self)->origin - (8.0f * qbi::normalize (E (G->self)->velocity)));
-		game::self ().set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_NOUR2S));
+		game::self ().set (&qfields::ad_gib1mdl, QS (qk::ad_MODEL_PROJ_NOUR2S));
 		game::self ().set (&qfields::ad_gib1sound, qk::ad_GIB_IMPACT_ACID);
 		game::self ().set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);
 		game::self ().set (&qfields::ad_gib1frame, 9.0f);
@@ -2482,7 +2483,7 @@ void ad_Explode_Grenade ()
 			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 			qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 		}
-		qc::ad_SpawnExplosion (E (G->self)->height, E (G->self)->origin, Str (G->ad_SOUND_REXP3));
+		qc::ad_SpawnExplosion (E (G->self)->height, E (G->self)->origin, QS (qk::ad_SOUND_REXP3));
 	}
 	qc::ad_entity_remove (G->self, 1.0f);
 }
@@ -2618,40 +2619,40 @@ void ad_Launch_Grenade (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	G->ad_newmis.set (&qfields::ad_poisonous, E (E (G->ad_newmis)->owner)->ad_poisonous);
 	if (ad_proj_type == qk::ad_CT_PROJ_GL)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_GRENADE));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_GRENADE));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_GLMON)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_GRENADEGRN));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_GRENADEGRN));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_GRENADE));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_GRENADE));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_FLESH)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_FLESHP));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_FLESHP));
 		}
 		else
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_FLESH));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_FLESH));
 		}
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_MEGG)
 	{
 		if (self->ad_classtype == qk::ad_CT_MONWRAITH)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_WEGG));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_WEGG));
 			G->ad_newmis.set (&qfields::noise, QS ("wraith/bounce.wav"));
 		}
 		else if (self->ad_classtype == qk::ad_CT_MONSHAL)
 		{
-			bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SEGG));
+			bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SEGG));
 			G->ad_newmis.set (&qfields::noise, QS ("shalrath/bounce.wav"));
 		}
 		// Proper group type
@@ -2671,31 +2672,31 @@ void ad_Launch_Grenade (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_SPID)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SPID));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SPID));
 		F (OFS_RETURN) = qbi::rint (qbi::random () * 9.0f);
 		G->ad_newmis.set (&qfields::frame, F (OFS_RETURN));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_ELF)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_ELF));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_ELF));
 		F (OFS_RETURN) = qbi::rint (qbi::random () * 9.0f);
 		G->ad_newmis.set (&qfields::frame, F (OFS_RETURN));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_SWAMP)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SWAMP));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SWAMP));
 		F (OFS_RETURN) = qbi::rint (qbi::random () * 9.0f);
 		G->ad_newmis.set (&qfields::frame, F (OFS_RETURN));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_VORE)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_VORE));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_VORE));
 		F (OFS_RETURN) = qbi::rint (4.0f + (qbi::random () * 4.0f));
 		G->ad_newmis.set (&qfields::frame, F (OFS_RETURN));
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_NOUR2)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_NOUR2B));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_NOUR2B));
 		G->ad_newmis.set (&qfields::skin, self->skin);
 		// Large size
 		G->ad_newmis.set (&qfields::frame, 7.0f);
@@ -2703,7 +2704,7 @@ void ad_Launch_Grenade (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_CHTHON2)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_CHTHON1));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_CHTHON1));
 		G->ad_newmis.set (&qfields::skin, self->skin);
 		F (OFS_RETURN) = qbi::rint (qbi::random () * 9.0f);
 		G->ad_newmis.set (&qfields::frame, F (OFS_RETURN));
@@ -2712,7 +2713,7 @@ void ad_Launch_Grenade (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_SHUB2)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SHUB2));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SHUB2));
 		F (OFS_RETURN) = qbi::rint (qbi::random () * 9.0f);
 		G->ad_newmis.set (&qfields::frame, F (OFS_RETURN));
 		G->ad_newmis.set (&qfields::noise, QS ("shub/bounce.wav"));
@@ -2720,7 +2721,7 @@ void ad_Launch_Grenade (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, glm::vec3 
 	}
 	else if (ad_proj_type == qk::ad_CT_PROJ_SHELLC)
 	{
-		bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SHELLC));
+		bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SHELLC));
 		G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_Touch_ShellCasing));
 		G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_model_fade));
 		F (OFS_RETURN) = qbi::random ();

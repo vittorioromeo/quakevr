@@ -77,7 +77,7 @@ void dw_powerup_touch ()
 	G->other.set (&qfields::dw_warned,
 	              E (G->other)->dw_warned - (float)((int)E (G->other)->dw_warned & (int)E (G->self)->cnt));
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 	if (G->deathmatch != 0.0f)
 	{
 		game::self ().set (&qfields::mdl, E (G->self)->model);
@@ -433,14 +433,14 @@ Str DW_VRModelOf (float xWid)
 float DW_LancePole ()
 {
 	QCPP_FN (DW_LancePole);
-	return float (qbi::cvar_hget (G->cvarh_vr_dw_lance_pole) != 0.0f);
+	return float (qvr::vr_dw_lance_pole.value != 0.0f);
 }
 
 // dwell/dw_items.qc:241
 float DW_RotaryGauntlet ()
 {
 	QCPP_FN (DW_RotaryGauntlet);
-	return float (qbi::cvar_hget (G->cvarh_vr_dw_rotary_gauntlet) != 0.0f);
+	return float (qvr::vr_dw_rotary_gauntlet.value != 0.0f);
 }
 
 // dwell/dw_items.qc:250
@@ -647,7 +647,7 @@ void dw_fire_lance (float xHand)
 	}
 	int ignore = G->self.ofs ();
 	// (a player's bolt pushes 30 / 30: the Lance's 150 / 30)
-	float push = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dw_lance_push)) * 5.0f;
+	float push = qbi::max_ (0.0f, qvr::vr_dw_lance_push.value) * 5.0f;
 	float wasDecap = G->vr_decap_weapon;
 	// (its heads and limbs pop as a bolt's)
 	if ((float)((int)E (G->self)->flags & (int)qk::FL_CLIENT) != 0.0f)
@@ -703,8 +703,8 @@ void dw_fire_lance (float xHand)
 	if (qbi::vlen (stop - start) < 8190.0f)
 	{
 		G->dw_lance_impacts = G->dw_lance_impacts + 1.0f;
-		float sparks = qbi::cvar_hget (G->cvarh_vr_dw_lance_hit_sparks);
-		float smoke = qbi::cvar_hget (G->cvarh_vr_dw_lance_hit_smoke);
+		float sparks = qvr::vr_dw_lance_hit_sparks.value;
+		float smoke = qvr::vr_dw_lance_hit_smoke.value;
 		if (sparks > 0.0f)
 		{
 			bi::particle2 (stop - (dir * 2.0f), dir * -1.0f, qk::QVR_PARTICLE_PRESET_SPARKS, qbi::rint (sparks));
@@ -811,7 +811,7 @@ float DW_LanceInHand (Ent self, float xHand)
 float DW_LanceCharged (Ent self, float xHand)
 {
 	QCPP_FN (DW_LanceCharged);
-	return (qbi::cvar_hget (G->cvarh_vr_dw_lance_charge) > 0.0f) && qc::DW_LanceInHand (self, xHand);
+	return (qvr::vr_dw_lance_charge.value > 0.0f) && qc::DW_LanceInHand (self, xHand);
 }
 
 // dwell/dw_items.qc:466
@@ -835,7 +835,7 @@ void DW_LanceChargeSend (Ent self, float xHand, float xState)
 	qc::WriteEntity (to::everyone (), self);
 	qc::WriteByte (to::everyone (), xHand);
 	qc::WriteByte (to::everyone (), xState);
-	F (OFS_RETURN) = qbi::rint (qbi::min_ (255.0f, qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_dw_lance_charge) * 50.0f)));
+	F (OFS_RETURN) = qbi::rint (qbi::min_ (255.0f, qbi::max_ (1.0f, qvr::vr_dw_lance_charge.value * 50.0f)));
 	qc::WriteByte (to::everyone (), F (OFS_RETURN));
 }
 
@@ -872,14 +872,11 @@ float DW_LanceChargeFrame (Ent self, float xHand, float xPressed)
 			qc::DW_LanceChargeSend (self, xHand, 1.0f);
 			G->dw_lc_starts = G->dw_lc_starts + 1.0f;
 			began = G->time;
-			bi::dprint (bi::sprintf (QS ("dwlance: charging (hand %g, %.2f s)\n"),
-			                         xHand,
-			                         qbi::cvar_hget (G->cvarh_vr_dw_lance_charge)));
+			bi::dprint (bi::sprintf (QS ("dwlance: charging (hand %g, %.2f s)\n"), xHand, qvr::vr_dw_lance_charge.value));
 		}
 		charge = qbi::min_ (1.0f,
 		                    qbi::max_ (0.00100000005f,
-		                               (G->time - began) /
-		                                   qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_dw_lance_charge))));
+		                               (G->time - began) / qbi::max_ (0.0500000007f, qvr::vr_dw_lance_charge.value)));
 		if ((charge >= 1.0f) && (!full))
 		{
 			// (charged: a tick in the hand)

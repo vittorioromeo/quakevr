@@ -850,7 +850,7 @@ void VR_AGRT_Balance ()
 		if (G->vr_agrt_case == 0.0f)
 		{
 			qc::VR_AGRT_Save ();
-			G->vr_agrt_range_keep = qbi::cvar_hget (G->cvarh_vr_agrunt_range);
+			G->vr_agrt_range_keep = qvr::vr_agrunt_range.value;
 			bi::cvar_set (QS ("vr_agrunt_range"), QS ("0"));
 			G->vr_agrt_home = E (pl)->origin;
 		}

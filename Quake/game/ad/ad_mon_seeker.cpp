@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -445,12 +446,12 @@ void ad_seek_attack (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 			{
 				if (G->ad_skill > qk::ad_SKILL_NORMAL)
 				{
-					qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, qk::ATTN_NORM);
+					qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_PLASMA_FIRE), 1.0f, qk::ATTN_NORM);
 					qc::ad_launch_plasma (self, ad_org, ad_dir, qk::ad_CT_MONSEEKER, self->ad_attack_speed);
 				}
 				else
 				{
-					qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
+					qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
 					qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_LASER, self->ad_attack_speed);
 				}
 			}
@@ -473,11 +474,11 @@ void ad_seek_attack (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs)
 			{
 				if (G->ad_skill > qk::ad_SKILL_NORMAL)
 				{
-					qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, qk::ATTN_NORM);
+					qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_PLASMA_FIRE), 1.0f, qk::ATTN_NORM);
 					qc::ad_launch_plasma (self, ad_org, ad_dir, qk::ad_CT_PROJ_PLASMA, self->ad_attack_speed);
 					return;
 				}
-				qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
 				qc::ad_launch_projectile (self, ad_org, ad_dir, qk::ad_CT_PROJ_LASER, self->ad_attack_speed);
 				return;
 			}
@@ -886,14 +887,14 @@ void ad_monster_seeker ()
 	bi::precache_sound (QS ("seeker/range_rocket.wav"));
 	bi::precache_sound (QS ("seeker/rocket_fire.wav"));
 	bi::precache_sound (QS ("seeker/rocket_hit.wav"));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_LASER));
 	bi::precache_sound (QS ("seeker/range_laser.wav"));
-	bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
-	bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
+	bi::precache_sound (QS (qk::ad_SOUND_LASER_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_LASER_HIT));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_PLASMA));
 	bi::precache_sound (QS ("seeker/range_plasma.wav"));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_HIT));
 	bi::precache_sound (QS ("seeker/melee1.wav"));
 	bi::precache_sound (QS ("seeker/punch1.wav"));
 	self.set (&qfields::noise2, QS ("progs/misc_spark.mdl"));

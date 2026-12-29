@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "vr/vr_blastcarve.hpp" // AD support (geomodkinds: AD's blasts carve the world too: qvr::blastcarve::blast)
 #include "decls/ad_ai.h"
@@ -250,7 +251,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 			                         qk::ad_PARTICLE_BURST_UPWARD);
 			qc::ad_SpawnExplosion (qk::ad_EXPLODE_PLASMA_BIG,
 			                       E (ad_inflictor)->origin + glm::vec3 (0.0f, 0.0f, 8.0f),
-			                       game::Str (G->ad_SOUND_REXP3));
+			                       QS (qk::ad_SOUND_REXP3));
 		}
 	}
 	if ((E (ad_targ)->ad_classgroup == qk::ad_CG_BREAKABLE) && (float)((int)E (ad_attacker)->flags & (int)qk::FL_MONSTER))

@@ -160,15 +160,15 @@ float VR_AGIT_Swing (Ent p, Ent g_, float t, float bang)
 	// (a good swing's way: your grip gets the body up to speed before your hand arrives)
 	glm::vec3 back = mid - (G->vr_agit_fw * 32.0f);
 	glm::vec3 far_ = mid + (G->vr_agit_fw * 72.0f);
-	if ((G->vr_agit_swing >= 4.0f) && (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.0f))
+	if ((G->vr_agit_swing >= 4.0f) && (qvr::vr_agrunt_debug.value >= 2.0f))
 	{
 		// (the rule's: VR_AG_FallImpact)
 		bi::traceline (E (p)->handpos, E (p)->handpos + (G->vr_agit_fw * 128.0f), 1.0f, g_);
 		t0 = qdot (G->vr_agit_wall - E (p)->handpos, G->vr_agit_fw);
 		float t1 = qdot (G->vr_agit_wall - E (g_)->origin, G->vr_agit_fw);
 		float t2 = G->trace_fraction * 128.0f;
-		float t3 = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_impact_reach);
-		float t90 = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_impact_held);
+		float t3 = qvr::vr_agrunt_fall_impact_reach.value;
+		float t90 = qvr::vr_agrunt_fall_impact_held.value;
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (QS ("hand %.0f off the wall, its body %.0f; ahead %.1f units (solid %g) normal %v, reach %g share %g"),
 		                 t0,
@@ -181,14 +181,14 @@ float VR_AGIT_Swing (Ent p, Ent g_, float t, float bang)
 		        .bits ())));
 	}
 	// (scratch3: the hand's m/s)
-	float speed = qbi::cvar_hget (G->cvarh_scratch3) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch3) : qk::VR_AGIT_HAND;
+	float speed = ::scratch3.value > 0.0f ? ::scratch3.value : qk::VR_AGIT_HAND;
 	// s a swing's way
 	t0 = qbi::vlen (far_ - back);
 	float each = t0 / (speed * qc::VRMetersToUnits ());
 	if (G->vr_agit_swing == 0.0f)
 	{
 		// (scratch2 1: by its head)
-		bi::localcmd (Str (qbi::cvar_hget (G->cvarh_scratch2) > 0.0f
+		bi::localcmd (Str (::scratch2.value > 0.0f
 		                       ? QS ("vr_mock_hand_glide 0\nvr_mock_hand_to main ragdoll head 0\n").id ()
 		                       : QS ("vr_mock_hand_glide 0\nvr_mock_hand_to main ragdoll 0\n").id ()));
 		G->vr_agit_swing = 1.0f;
@@ -258,9 +258,9 @@ float VR_AGIT_Press (Ent p, Ent g_, float t, float c)
 	// float part = c == VR_AGIT_PRESS + 1 ? 1 : c == VR_AGIT_PRESS + 2 ? 8 : 0;
 	float part = c == 10.0f ? 1.0f : (c == 11.0f ? 8.0f : 0.0f);
 	// (scratch2 n: part n - 1)
-	part = qbi::cvar_hget (G->cvarh_scratch2) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch2) - 1.0f : part;
+	part = ::scratch2.value > 0.0f ? ::scratch2.value - 1.0f : part;
 	// (scratch2 -1, with scratch4: each round the next part)
-	part = qbi::cvar_hget (G->cvarh_scratch2) < 0.0f ? G->vr_agit_round : part;
+	part = ::scratch2.value < 0.0f ? G->vr_agit_round : part;
 	float u = qc::VRMetersToUnits ();
 	glm::vec3 way = c == qk::VR_AGIT_PRESS_WALL ? G->vr_agit_fw : glm::vec3 (0.0f, 0.0f, -1.0f);
 	if (G->vr_agit_phase == 0.0f)
@@ -293,7 +293,7 @@ float VR_AGIT_Press (Ent p, Ent g_, float t, float c)
 	if ((G->vr_agit_phase == 3.0f) && (t >= 0.600000024f))
 	{
 		// (scratch3: the press's m/s)
-		float press = qbi::cvar_hget (G->cvarh_scratch3) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch3) : 2.0f;
+		float press = ::scratch3.value > 0.0f ? ::scratch3.value : 2.0f;
 		qc::VR_AGIT_HandTo (E (p)->handpos + (way * 16.0f), 16.0f / (press * u));
 		G->vr_agit_phase = 4.0f;
 		return 0.0f;
@@ -438,11 +438,11 @@ void VR_AGIT_Ledge ()
 	{
 		if (c == 0.0f)
 		{
-			G->vr_agit_lkeep1 = qbi::cvar_hget (G->cvarh_vr_knockdown_ledge);
-			G->vr_agit_lkeep2 = qbi::cvar_hget (G->cvarh_vr_knockdown_chance);
-			if (qbi::cvar_hget (G->cvarh_scratch1) > 0.0f)
+			G->vr_agit_lkeep1 = qvr::vr_knockdown_ledge.value;
+			G->vr_agit_lkeep2 = qvr::vr_knockdown_chance.value;
+			if (::scratch1.value > 0.0f)
 			{
-				G->vr_agit_lc = qbi::cvar_hget (G->cvarh_scratch1) - 1.0f;
+				G->vr_agit_lc = ::scratch1.value - 1.0f;
 				c = G->vr_agit_lc;
 				at = c == 1.0f ? glm::vec3 (112.0f, 400.0f, 72.0f)
 				               : ((c == 2.0f) || (c == 5.0f) ? glm::vec3 (16.0f, -310.0f, 120.0f)
@@ -525,7 +525,7 @@ void VR_AGIT_Ledge ()
 		}
 		G->vr_agit_still = qbi::vlen (E (g_)->origin - G->vr_agit_llast) < 1.0f ? G->vr_agit_still + 1.0f : 0.0f;
 		G->vr_agit_llast = E (g_)->origin;
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 2.0f)
+		if (qvr::vr_agrunt_debug.value >= 2.0f)
 		{
 			qc::VR_AGT_Print (Str (QI (
 			    bi::sprintf (QS ("t %.2f z %.0f health %g down %g stagger %g"),
@@ -560,12 +560,12 @@ void VR_AGIT_Ledge ()
 		             E (g_)->vr_ag_fall_hit / u,
 		             E (g_)->vr_ag_fall_down / u,
 		             E (g_)->vr_knockdown);
-		// c == 2 ? (vr_agit_drop_at > 0) == (g.vr_ag_fall_hit >= cvar_hget(cvarh_vr_agrunt_fall_keep_impact) * u) : ((c == 5 ? vr_agit_drop_at == 0 : vr_agit_drop_at > 0)
+		// c == 2 ? (vr_agit_drop_at > 0) == (g.vr_ag_fall_hit >= vr_agrunt_fall_keep_impact * u) : ((c == 5 ? vr_agit_drop_at == 0 : vr_agit_drop_at > 0)
 		t1 = F (OFS_RETURN);
 		if (c == 2.0f)
 		{
 			ternary_77528 = QI (float (G->vr_agit_drop_at > 0.0f) ==
-			                    (E (g_)->vr_ag_fall_hit >= (qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact) * u)));
+			                    (E (g_)->vr_ag_fall_hit >= (qvr::vr_agrunt_fall_keep_impact.value * u)));
 		}
 		else
 		{
@@ -575,7 +575,7 @@ void VR_AGIT_Ledge ()
 		qc::VR_AGT_Check (Str (QI (t1)), QF (ternary_77528));
 		G->vr_agit_lc = G->vr_agit_lc + 1.0f;
 		G->vr_agt_step = 0.0f;
-		if ((G->vr_agit_lc >= qk::VR_AGIT_LEDGES) || (qbi::cvar_hget (G->cvarh_scratch1) > 0.0f))
+		if ((G->vr_agit_lc >= qk::VR_AGIT_LEDGES) || (::scratch1.value > 0.0f))
 		{
 			G->vr_agit_lc = 0.0f;
 			qc::VR_AGPT_Clear ();
@@ -617,14 +617,14 @@ void VR_AGIT_Frame ()
 		{
 			G->vr_agit_home = E (p)->origin;
 			qc::VR_AGIT_FindWall (Ent (p));
-			G->vr_agit_keep_yank = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_yank);
+			G->vr_agit_keep_yank = qvr::vr_agrunt_disarm_yank.value;
 			// (a hand on its body here, never on its weapon)
 			bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("0"));
-			G->vr_agit_keep_impact = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact);
+			G->vr_agit_keep_impact = qvr::vr_agrunt_fall_keep_impact.value;
 			bi::cvar_set (QS ("vr_agrunt_fall_keep_impact"), Str (QI (bi::ftos (qk::VR_AGIT_IMPACT).bits ())));
-			if (qbi::cvar_hget (G->cvarh_scratch1) > 0.0f)
+			if (::scratch1.value > 0.0f)
 			{
-				G->vr_agit_case = qbi::cvar_hget (G->cvarh_scratch1) - 1.0f;
+				G->vr_agit_case = ::scratch1.value - 1.0f;
 				c = G->vr_agit_case;
 			}
 		}
@@ -840,7 +840,7 @@ void VR_AGIT_Frame ()
 	{
 		qc::VR_AGT_Print (QS ("press: it died before the press"));
 	}
-	float most = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact) * u;
+	float most = qvr::vr_agrunt_fall_keep_impact.value * u;
 	float wants = (c >= qk::VR_AGIT_FALL) && (c < qk::VR_AGIT_PRESS);
 	float dropped = G->vr_agit_drop_at > 0.0f;
 	float hard = E (g_)->vr_ag_fall_hit >= most;
@@ -902,12 +902,12 @@ void VR_AGIT_Frame ()
 	}
 	G->vr_agit_case = G->vr_agit_case + 1.0f;
 	G->vr_agt_step = 0.0f;
-	float alone = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f;
+	float alone = ::scratch1.value > 0.0f;
 	t0 = (G->vr_agit_case >= qk::VR_AGIT_CASES) || alone;
 	if (QI (t0))
 	{
 		t1 = G->vr_agit_round + 1.0f;
-		t1 = t1 < qbi::cvar_hget (G->cvarh_scratch4);
+		t1 = t1 < ::scratch4.value;
 	}
 	if (t0 && t1)
 	{

@@ -456,11 +456,6 @@ inline float cvar (Str a0)
 	qcpp_builtin (qcvm, 38, a0);
 	return detail::retF ();
 }
-inline float cvar_hmake (Str a0)
-{
-	qcpp_builtin (qcvm, 240, a0);
-	return detail::retF ();
-}
 inline void cvar_set (Str a0, Str a1)
 {
 	core::cvar_set (a0, a1);

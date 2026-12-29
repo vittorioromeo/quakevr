@@ -731,7 +731,7 @@ void monster_dragon (Ent self)
 	self.set (&qfields::movetype, qk::MOVETYPE_STEP);
 	bi::setmodel (self, QS ("progs/dragon.mdl"));
 	bi::setsize (self, qk::VEC_HULL2_MIN, qk::VEC_HULL2_MAX);
-	self.set (&qfields::health, 3000.0f + (1000.0f * qbi::cvar_hget (G->cvarh_skill)));
+	self.set (&qfields::health, 3000.0f + (1000.0f * ::skill.value));
 	self.set (&qfields::th_run, game::Fn (fnum::dragon_walk1));
 	self.set (&qfields::th_pain, game::Fn (fnum::dragon_pain));
 	self.set (&qfields::th_die, game::Fn (fnum::dragon_death1));

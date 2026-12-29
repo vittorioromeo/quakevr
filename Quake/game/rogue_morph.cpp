@@ -251,7 +251,7 @@ void morph_setup (Ent theMorph)
 	theMorph.set (&qfields::th_walk, game::Fn (fnum::morph_walk1));
 	theMorph.set (&qfields::th_run, game::Fn (fnum::morph_run1));
 	theMorph.set (&qfields::th_missile, game::Fn (fnum::morph_fire1));
-	theMorph.set (&qfields::th_melee, G->morph_attack);
+	theMorph.set (&qfields::th_melee, game::Fn (fnum::morph_attack));
 	theMorph.set (&qfields::th_pain, game::Fn (fnum::morph_pain));
 	theMorph.set (&qfields::th_die, game::Fn (fnum::morph_die));
 	if (E (theMorph)->owner)

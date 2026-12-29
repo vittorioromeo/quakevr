@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
@@ -590,9 +591,9 @@ void ad_path_corner (Ent self)
 	if (G->ad_developer > 0.0f)
 	{
 		// Top of Arrow (forward)
-		self.set (&qfields::ad_headmdl, game::Str (G->ad_MODEL_CORNER1));
+		self.set (&qfields::ad_headmdl, QS (qk::ad_MODEL_CORNER1));
 		// Bottom of Arrow (backward)
-		self.set (&qfields::mdl, game::Str (G->ad_MODEL_CORNER2));
+		self.set (&qfields::mdl, QS ("progs/misc_corner2.mdl"));
 		bi::precache_model (self->ad_headmdl);
 		bi::precache_model (self->mdl);
 	}

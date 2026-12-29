@@ -400,7 +400,7 @@ void VR_Limb_Test (float xTest)
 				i = i + 1.0f;
 			}
 			int ternary_77515 = k != 0.0f ? QS ("limb").id () : QS ("head").id ();
-			float t90 = qbi::cvar_hget (k != 0.0f ? G->cvarh_vr_limbs_chance_scale : G->cvarh_vr_decap_chance_scale);
+			float t90 = k != 0.0f ? qvr::vr_limbs_chance_scale.value : qvr::vr_decap_chance_scale.value;
 			qc::VR_Gore_Print (Str (QI (
 			    bi::sprintf (QS ("limbtest: 8 %s at chance 0.5 x scale %g: %g of 2000 (%.3f)\n"), ternary_77515, t90, won, won / 2000.0f)
 			        .bits ())));
@@ -483,7 +483,7 @@ void VR_Limb_Test (float xTest)
 					glm::vec3 hp = bi::limbpiece (Ent (e), -1.0f, 0.0f);
 					float top = qc::VR_Limb_TopJoints (Ent (e));
 					float topShare = 0.0f;
-					F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_limbs_mass_scale);
+					F (OFS_RETURN) = qvr::vr_limbs_mass_scale.value;
 					int line = bi::sprintf (QS ("limbtest: 19 %s (ragdoll %.0f kg, x%g): head %.1f kg %.1f%%"),
 					                        E (e)->classname.bits (),
 					                        hp.y,
@@ -894,7 +894,7 @@ void VR_Limb_Test (float xTest)
 	}
 	if (xTest == 11.0f)
 	{
-		float most = qbi::cvar_hget (G->cvarh_vr_limbs_max);
+		float most = qvr::vr_limbs_max.value;
 		m = qc::VR_Limb_TestTarget (game::self (), -1.0f).ofs ();
 		if (m == G->world.ofs ())
 		{
@@ -1148,7 +1148,7 @@ void VR_Limb_Test (float xTest)
 void VR_TestCut_Frame ()
 {
 	QCPP_FN (VR_TestCut_Frame);
-	float want = qbi::cvar_hget (G->cvarh_vr_test_cut);
+	float want = qvr::vr_test_cut.value;
 	if (want < 1.0f)
 	{
 		return;
@@ -1255,7 +1255,7 @@ void VR_Limb_TestFrame ()
 	QCPP_FN (VR_Limb_TestFrame);
 	// (the active ragdolls' dismemberment tests: vr_test_cut)
 	qc::VR_TestCut_Frame ();
-	float ask = qbi::cvar_hget (G->cvarh_vr_limb_test);
+	float ask = qvr::vr_limb_test.value;
 	if (!QI (ask))
 	{
 		return;
@@ -1268,7 +1268,7 @@ void VR_Limb_TestFrame ()
 	}
 	int oself = G->self.ofs ();
 	G->self = Ent (p);
-	if (qbi::cvar_hget (G->cvarh_vr_gore_test_crowd) > 0.0f)
+	if (qvr::vr_gore_test_crowd.value > 0.0f)
 	{
 		qc::VR_Gore_TestCrowd (ask, 0.0f);
 		G->self = Ent (oself);
@@ -1284,7 +1284,7 @@ void VR_Gore_TestCrowd (float xTest, float xDecap)
 	QCPP_FN (VR_Gore_TestCrowd);
 	float t1 = F (82835); // (read before written on a path: the VM's slot)
 	float t0;
-	float radius = qbi::cvar_hget (G->cvarh_vr_gore_test_crowd);
+	float radius = qvr::vr_gore_test_crowd.value;
 	float cuts = G->vr_limb_cuts;
 	float pops = G->vr_limb_pops;
 	float heads = G->vr_decap_count;

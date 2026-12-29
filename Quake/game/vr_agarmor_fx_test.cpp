@@ -124,7 +124,7 @@ void VR_AFT_RightLegWear (Ent e)
 	float ternary_77512, ternary_77515, t0, t1;
 	float keepType = E (e)->vr_ar_type;
 	float keepMask = E (e)->vr_ar_mask;
-	float chance = qbi::cvar_hget (G->cvarh_vr_limbs_chance_scale);
+	float chance = qvr::vr_limbs_chance_scale.value;
 	bi::cvar_set (QS ("vr_limbs_chance_scale"), QS ("0"));
 	qc::VR_AgArmor_Give (e, 0.0f, 0.0f);
 	float ok = 0.0f;
@@ -219,7 +219,7 @@ void VR_AFT_Run (Ent p)
 	G->self = Ent (oldself);
 	qc::VR_ART_Hit (Ent (b), at, 2.0f, 20.0f);
 	// (a broken limb plate falls as two halves: vr_agarmor_split)
-	float halves = qbi::cvar_hget (G->cvarh_vr_agarmor_split) != 0.0f ? 2.0f : 1.0f;
+	float halves = qvr::vr_agarmor_split.value != 0.0f ? 2.0f : 1.0f;
 	t0 = (armed && (E (b)->health <= 0.0f) && !qc::VR_AgArmor_On (Ent (b), pb) &&
 	      (G->vr_ar_debris_made == (made + halves))) &&
 	     bi::ragdolllimbs (Ent (b), 2.0f) == 0.0f;
@@ -435,10 +435,10 @@ void VR_AgArmor_FxTestFrame (float start)
 	{
 		// (its lines printed without developer 1)
 		qc::VR_Test_BeginFlags (QS ("agarmor fx test"), qk::VR_TEST_LOUD);
-		G->vr_aft_rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
-		G->vr_aft_helm = qbi::cvar_hget (G->cvarh_vr_agarmor_helmet_head);
-		G->vr_aft_cuts = qbi::cvar_hget (G->cvarh_vr_agarmor_block_cuts);
-		G->vr_aft_dtime = qbi::cvar_hget (G->cvarh_vr_agarmor_debris_time);
+		G->vr_aft_rule = qvr::vr_agarmor_rule.value;
+		G->vr_aft_helm = qvr::vr_agarmor_helmet_head.value;
+		G->vr_aft_cuts = qvr::vr_agarmor_block_cuts.value;
+		G->vr_aft_dtime = qvr::vr_agarmor_debris_time.value;
 		bi::cvar_set (QS ("vr_agarmor_rule"), QS ("0"));
 		bi::cvar_set (QS ("vr_agarmor_helmet_head"), QS ("1"));
 		bi::cvar_set (QS ("vr_agarmor_block_cuts"), QS ("1"));

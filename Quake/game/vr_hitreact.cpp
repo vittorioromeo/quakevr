@@ -76,7 +76,7 @@ float VR_HitReact_Dist (Ent self, float dist)
 		self.set (&qfields::vr_hr_hitch, glm::vec3 (0.0f, 0.0f, 0.0f));
 		float t0 = bi::vectoyaw (hitch);
 		float moved = bi::walkmove (t0, qbi::vlen (hitch));
-		if (qbi::cvar_hget (G->cvarh_vr_hit_react_debug) != 0.0f)
+		if (qvr::vr_hit_react_debug.value != 0.0f)
 		{
 			bi::dprint (bi::sprintf (QS ("hitslow: %s hitch %.1f units %s\n"),
 			                         self->classname.bits (),
@@ -85,7 +85,7 @@ float VR_HitReact_Dist (Ent self, float dist)
 		}
 	}
 	float scale = qc::VR_HitReact_Scale (self);
-	if (qbi::cvar_hget (G->cvarh_vr_hit_react_debug) != 0.0f)
+	if (qvr::vr_hit_react_debug.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("hitslow: %s step %.2f x %.2f\n"), self->classname.bits (), dist, scale));
 	}
@@ -98,7 +98,7 @@ void VR_HitReact_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	QCPP_FN (VR_HitReact_Hit);
 	if ((((take <= 0.0f) || !(float)((int)E (targ)->flags & (int)qk::FL_MONSTER)) || E (targ)->health <= 0.0f ||
 	     E (targ)->vr_knockdown) ||
-	    !qbi::cvar_hget (G->cvarh_vr_hit_react))
+	    !qvr::vr_hit_react.value)
 	{
 		return;
 	}
@@ -123,7 +123,7 @@ void VR_HitReact_Slow (Ent targ, glm::vec3 at, glm::vec3 dir, float part, float 
 {
 	QCPP_FN (VR_HitReact_Slow);
 	targ.set (&qfields::vr_hr_hitch, glm::vec3 (0.0f, 0.0f, 0.0f));
-	float s = qbi::min_ (1.0f, 1.39999998f * qbi::sqrt (share)) * qbi::cvar_hget (G->cvarh_vr_hit_react_slow);
+	float s = qbi::min_ (1.0f, 1.39999998f * qbi::sqrt (share)) * qvr::vr_hit_react_slow.value;
 	if (s <= 0.0f)
 	{
 		return;
@@ -157,7 +157,7 @@ void VR_HitReact_Slow (Ent targ, glm::vec3 at, glm::vec3 dir, float part, float 
 	targ.set (&qfields::vr_hr_slow, qbi::min_ (now, slow));
 	targ.set (&qfields::vr_hr_start, G->time);
 	targ.set (&qfields::vr_hr_until, G->time + dur);
-	if (qbi::cvar_hget (G->cvarh_vr_hit_react_debug) != 0.0f)
+	if (qvr::vr_hit_react_debug.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("hitslow: %s part %g share %.2f: steps x %.2f for %.2f s\n"),
 		                         E (targ)->classname.bits (),
@@ -244,7 +244,7 @@ void VR_Guard_Raise (Ent m, glm::vec3 at, glm::vec3 dir)
 	// hitreact(m, at, dir, VR_GUARD_PART, VR_GUARD_HOLD * 100, 1);
 	bi::hitreact (m, at, dir, qk::VR_GUARD_PART, 60.0000038f, 1.0f);
 s262206:
-	t0 = qbi::cvar_hget (G->cvarh_vr_hit_react_debug) != 0.0f;
+	t0 = qvr::vr_hit_react_debug.value != 0.0f;
 	if (QI (t0))
 	{
 		t0 = bi::isragdoll (m) != 0.0f;
@@ -304,7 +304,7 @@ void VR_Guard_Hand (Ent self, Ent pl, float xHand)
 	               (self->offhandpos * float (xHand == qk::cVR_OffHand));
 	// vector ahead = hp + hv * (VR_GUARD_UPM * VR_GUARD_AHEAD);
 	glm::vec3 ahead = hp + (hv * 6.4000001f);
-	float chance = qbi::cvar_hget (G->cvarh_vr_ragdoll_active_guard);
+	float chance = qvr::vr_ragdoll_active_guard.value;
 	RadiusList inRange (hp, (qk::VR_GUARD_NEAR + ((speed * qk::VR_GUARD_UPM) * qk::VR_GUARD_AHEAD)) + 48.0f);
 	int m = inRange.next ();
 	while (frame.turn () && m)
@@ -353,7 +353,7 @@ void VR_Guard_Frame ()
 	float want, bestD, t1;
 	int pl1, best, e;
 	glm::vec3 v0;
-	want = qbi::cvar_hget (G->cvarh_vr_test_guard);
+	want = qvr::vr_test_guard.value;
 	if (want >= 1.0f)
 	{
 		bi::cvar_set (QS ("vr_test_guard"), QS ("0"));
@@ -403,7 +403,7 @@ void VR_Guard_Frame ()
 		}
 	}
 #endif
-	t0 = qbi::cvar_hget (G->cvarh_vr_ragdoll_active_guard) <= 0.0f;
+	t0 = qvr::vr_ragdoll_active_guard.value <= 0.0f;
 	if (QI (t0))
 	{
 		return;

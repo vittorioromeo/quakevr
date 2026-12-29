@@ -163,7 +163,7 @@ void collide ()
 	check (onShut > 0.5f, "collide: the shut revolver's body has no cylinder there (control)");
 	// the super shotgun: its bayonet on its barrels as they are posed (weapondrawnpose 67: its Box3D piece's), the
 	// barrels' load port (66) as the other point on them
-	const float ang = qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle);
+	const float ang = qvr::vr_reload_ssg_open_angle.value;
 	const glm::vec3 tipOpen = bi::weapondrawnpose (ssg, 0.0f, 67.0f);
 	const glm::vec3 mountOpen = bi::weapondrawnpose (ssg, 1.0f, 67.0f);
 	const glm::vec3 portOpen = bi::weapondrawnpose (ssg, (float)(int)ang * 4.0f, 66.0f);
@@ -213,7 +213,7 @@ void hands (const Ent p)
 	const MainHand hand (p);
 	const Ent w (pg.open);
 	const Ent rec (E (w)->weaponinst);
-	const float pushSpeed = qbi::cvar_hget (G->cvarh_vr_revolver_close_push_speed) + 0.5f;
+	const float pushSpeed = qvr::vr_revolver_close_push_speed.value + 0.5f;
 	// close
 	const bool still = pushHome (p, w, 0.0f);
 	const bool closed = pushHome (p, w, pushSpeed);
@@ -229,10 +229,10 @@ void hands (const Ent p)
 	h.set (&qfields::rvh_rod, 0.0f);
 	const float live0 = G->vr_rv_ej_live, spent0 = G->vr_rv_ej_spent;
 	const Cylinder c = cylinderOf (w);
-	const float rodSpeed = qbi::cvar_hget (G->cvarh_vr_revolver_eject_rod_speed) + 0.5f;
+	const float rodSpeed = qvr::vr_revolver_eject_rod_speed.value + 0.5f;
 	handAt (p, c.port + c.axis * rvRodTip, c.axis * -rodSpeed);
 	// (vr_revolver_spent_first: the first press throws out the spent one only, the second the live one: as in the hand)
-	const bool spentFirst = qbi::cvar_hget (G->cvarh_vr_revolver_spent_first) != 0.0f;
+	const bool spentFirst = qvr::vr_revolver_spent_first.value != 0.0f;
 	const float chambers1 = E (rec)->wi_rv;
 	h.set (&qfields::rvh_rod, 0.0f);
 	handAt (p, c.port + c.axis * rvRodTip, c.axis * -rodSpeed);
@@ -261,7 +261,7 @@ void hands (const Ent p)
 	h.set (&qfields::rvh_spun, -10.0f);
 	h.set (&qfields::rvh_held_at, -10.0f);
 	const Cylinder s = cylinderOf (w);
-	const float spinSpeed = qbi::cvar_hget (G->cvarh_vr_revolver_spin_speed) + 0.7f;
+	const float spinSpeed = qvr::vr_revolver_spin_speed.value + 0.7f;
 	handAt (p, s.mid + s.up * rvRadius, qc::VR_Cross (s.axis, s.up) * spinSpeed);
 	const float spin = E (rec)->wi_rv_spin;
 	hand.restore (p);

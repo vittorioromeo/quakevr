@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "projectile_speeds.h"
 #include "decls/ad_mon_ogre.h"
 #include "decls/ad.h"
@@ -487,7 +488,7 @@ void ad_monster_ogre_precache (Ent self)
 	// Grenade Launcher
 	self.set (&qfields::ad_gib4mdl, QS ("progs/w_ogregl.mdl"));
 	bi::precache_model (self->mdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADE));
 	bi::precache_model (self->ad_headmdl);
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
@@ -513,7 +514,7 @@ void ad_monster_ogre_precache (Ent self)
 	bi::precache_sound (self->ad_sight_sound);
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_OGRE_NAIL) != 0.0f)
 	{
-		bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_NGRED));
 		bi::precache_sound (QS ("ogre/nail_fire.wav"));
 		if (self->ad_attack_count < 1.0f)
 		{
@@ -526,7 +527,7 @@ void ad_monster_ogre_precache (Ent self)
 		qc::ad_precache_poisongibs ();
 		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADEGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADEGRN));
 	}
 }
 

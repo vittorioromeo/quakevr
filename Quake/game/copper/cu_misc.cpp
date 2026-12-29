@@ -164,7 +164,7 @@ void cu_misc_model (Ent self)
 	{
 		self.set (&qfields::movetype, qk::MOVETYPE_FLY);
 	}
-	if (QCPP_SEQ (self->targetname, G->cu_string_null) && !self->impulse && qvnot (self->pos1) &&
+	if (QCPP_SEQ (self->targetname, game::Str {}) && !self->impulse && qvnot (self->pos1) &&
 	    qveq (self->avelocity, qk::VEC_ORIGIN))
 	{
 		bi::makestatic (self);
@@ -174,7 +174,7 @@ void cu_misc_model (Ent self)
 	{
 		self.set (&qfields::speed, 0.100000001f);
 	}
-	if (QI (QCPP_SNE (self->targetname, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->targetname, game::Str {})))
 	{
 		self.set (&qfields::use, game::Fn (fnum::cu_misc_model_use));
 		if ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_MODEL_STARTINVIS) != 0.0f)
@@ -231,8 +231,8 @@ void cu_target_heal_do (Ent self)
 	{
 		cu_h = self->healamount;
 	}
-	if (QCPP_SEQ (self->target, G->cu_string_null) && QCPP_SEQ (self->cu_target2, G->cu_string_null) &&
-	    QCPP_SEQ (self->cu_target3, G->cu_string_null) && QCPP_SEQ (self->cu_target4, G->cu_string_null))
+	if (QCPP_SEQ (self->target, game::Str {}) && QCPP_SEQ (self->cu_target2, game::Str {}) &&
+	    QCPP_SEQ (self->cu_target3, game::Str {}) && QCPP_SEQ (self->cu_target4, game::Str {}))
 	{
 		cu_tgt = G->cu_activator.ofs ();
 		t0 = (float)((int)self->spawnflags & (int)2.0f);
@@ -252,7 +252,7 @@ void cu_target_heal_do (Ent self)
 		}
 		return;
 	}
-	if (QCPP_SEQ (self->target, G->cu_string_null))
+	if (QCPP_SEQ (self->target, game::Str {}))
 	{
 		return;
 	}
@@ -270,7 +270,7 @@ void cu_target_heal_do (Ent self)
 			continue;
 		self.set (&qfields::count, self->count - cu_h);
 	}
-	if (QCPP_SEQ (self->cu_target2, G->cu_string_null))
+	if (QCPP_SEQ (self->cu_target2, game::Str {}))
 	{
 		return;
 	}
@@ -288,7 +288,7 @@ void cu_target_heal_do (Ent self)
 			continue;
 		self.set (&qfields::count, self->count - cu_h);
 	}
-	if (QCPP_SEQ (self->cu_target3, G->cu_string_null))
+	if (QCPP_SEQ (self->cu_target3, game::Str {}))
 	{
 		return;
 	}
@@ -306,7 +306,7 @@ void cu_target_heal_do (Ent self)
 			continue;
 		self.set (&qfields::count, self->count - cu_h);
 	}
-	if (QCPP_SEQ (self->cu_target4, G->cu_string_null))
+	if (QCPP_SEQ (self->cu_target4, game::Str {}))
 	{
 		return;
 	}
@@ -440,7 +440,7 @@ void cu_target_kill_rando ()
 	}
 	float cu_randy = qbi::ceil (qbi::random () * E (G->self)->cu_cnt);
 	int cu_t = G->world.ofs ();
-	if (QI (QCPP_SNE (E (G->self)->target, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (G->self)->target, game::Str {})))
 	{
 		while (frame.turn () && (cu_randy > 0.0f))
 		{
@@ -452,7 +452,7 @@ void cu_target_kill_rando ()
 			cu_randy = cu_randy - 1.0f;
 		}
 	}
-	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->cu_target2, G->cu_string_null))
+	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->cu_target2, game::Str {}))
 	{
 		while (frame.turn () && (cu_randy > 0.0f))
 		{
@@ -464,7 +464,7 @@ void cu_target_kill_rando ()
 			cu_randy = cu_randy - 1.0f;
 		}
 	}
-	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->cu_target3, G->cu_string_null))
+	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->cu_target3, game::Str {}))
 	{
 		while (frame.turn () && (cu_randy > 0.0f))
 		{
@@ -476,7 +476,7 @@ void cu_target_kill_rando ()
 			cu_randy = cu_randy - 1.0f;
 		}
 	}
-	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->cu_target4, G->cu_string_null))
+	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->cu_target4, game::Str {}))
 	{
 		while (frame.turn () && (cu_randy > 0.0f))
 		{
@@ -488,7 +488,7 @@ void cu_target_kill_rando ()
 			cu_randy = cu_randy - 1.0f;
 		}
 	}
-	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->killtarget, G->cu_string_null))
+	if (QCPP_ENOT (cu_t) && QCPP_SNE (E (G->self)->killtarget, game::Str {}))
 	{
 		while (frame.turn () && (cu_randy > 0.0f))
 		{
@@ -513,7 +513,7 @@ void cu_target_kill_go ()
 		qc::cu_target_kill_rando ();
 		return;
 	}
-	if (QI (QCPP_SNE (E (G->self)->target, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (G->self)->target, game::Str {})))
 	{
 		cu_t = G->world.ofs ();
 		while (frame.turn ())
@@ -526,7 +526,7 @@ void cu_target_kill_go ()
 			qc::cu_target_kill_remove (Ent (cu_t));
 		}
 	}
-	if (QI (QCPP_SNE (E (G->self)->cu_target2, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (G->self)->cu_target2, game::Str {})))
 	{
 		cu_t = G->world.ofs ();
 		while (frame.turn ())
@@ -539,7 +539,7 @@ void cu_target_kill_go ()
 			qc::cu_target_kill_remove (Ent (cu_t));
 		}
 	}
-	if (QI (QCPP_SNE (E (G->self)->cu_target3, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (G->self)->cu_target3, game::Str {})))
 	{
 		cu_t = G->world.ofs ();
 		while (frame.turn ())
@@ -552,7 +552,7 @@ void cu_target_kill_go ()
 			qc::cu_target_kill_remove (Ent (cu_t));
 		}
 	}
-	if (QI (QCPP_SNE (E (G->self)->cu_target4, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (G->self)->cu_target4, game::Str {})))
 	{
 		cu_t = G->world.ofs ();
 		while (frame.turn ())
@@ -565,7 +565,7 @@ void cu_target_kill_go ()
 			qc::cu_target_kill_remove (Ent (cu_t));
 		}
 	}
-	if (QI (QCPP_SNE (E (G->self)->killtarget, G->cu_string_null)))
+	if (QI (QCPP_SNE (E (G->self)->killtarget, game::Str {})))
 	{
 		cu_t = G->world.ofs ();
 		while (frame.turn ())
@@ -709,7 +709,7 @@ void cu_target_autosave (Ent self)
 	{
 		return;
 	}
-	if (QCPP_SEQ (self->message, G->cu_string_null))
+	if (QCPP_SEQ (self->message, game::Str {}))
 	{
 		self.set (&qfields::message, QS ("auto"));
 	}
@@ -815,7 +815,7 @@ void cu_misc_fireball (Ent self)
 	self.set (&qfields::wait, qc::cu_zeroconvertdefault (self->wait, 3.0f));
 	self.set (&qfields::healamount, qc::cu_zeroconvertdefault (self->healamount, 5.0f));
 	self.set (&qfields::dmg, qc::cu_zeroconvertdefault (self->dmg, 20.0f));
-	if (QCPP_SEQ (self->targetname, G->cu_string_null))
+	if (QCPP_SEQ (self->targetname, game::Str {}))
 	{
 		self.set (&qfields::think, game::Fn (fnum::cu_lavaball_idle));
 		self.set (&qfields::nextthink, (G->time + self->delay) + (qbi::random () * self->healamount));
@@ -853,7 +853,7 @@ void cu_target_multiprint_use ()
 {
 	QCPP_FN (cu_target_multiprint_use);
 	const Ent self = game::self ();
-	if (QI (QCPP_SNE (self->message, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->message, game::Str {})))
 	{
 		qc::cu_SUB_PrintMessage (self);
 		if (!QI ((float)((int)self->spawnflags & (int)1.0f)))
@@ -865,7 +865,7 @@ void cu_target_multiprint_use ()
 		self.set (&qfields::noise1, self->noise2);
 		self.set (&qfields::noise2, self->noise3);
 		self.set (&qfields::noise3, self->noise4);
-		self.set (&qfields::noise4, G->cu_string_null);
+		self.set (&qfields::noise4, game::Str {});
 		return;
 	}
 	qc::cu_SUB_UseTargets ();

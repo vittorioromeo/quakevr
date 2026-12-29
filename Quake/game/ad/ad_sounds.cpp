@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
 #include "gview/ad/ad_sounds.h"
@@ -242,7 +243,7 @@ void ad_ambient_custom_stop (Ent self)
 	}
 	if (!QI (self->ad_waitmin2))
 	{
-		qc::sound (self, self->impulse, game::Str (G->ad_SOUND_EMPTY), self->volume, self->speed);
+		qc::sound (self, self->impulse, QS (qk::ad_SOUND_EMPTY), self->volume, self->speed);
 	}
 }
 
@@ -356,7 +357,7 @@ void ad_ambient_custom_disable (Ent self)
 {
 	QCPP_FN (ad_ambient_custom_disable);
 	self.set (&qfields::state, qk::ad_STATE_OFF);
-	qc::sound (self, self->impulse, game::Str (G->ad_SOUND_EMPTY), self->volume, self->speed);
+	qc::sound (self, self->impulse, QS (qk::ad_SOUND_EMPTY), self->volume, self->speed);
 }
 
 // ad/ad_sounds.qc:322

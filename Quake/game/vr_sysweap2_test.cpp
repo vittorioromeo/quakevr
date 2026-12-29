@@ -144,14 +144,14 @@ bool ssgHit (const Ent p, const Ent w, bool fromAbove)
 {
 	QCPP_VM ();
 	const bool open = (int)E (w)->weaponflags & flagSsgOpen;
-	const float k = (float)(int)(open ? qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle) : 0.0f) * 4.0f;
+	const float k = (float)(int)(open ? qvr::vr_reload_ssg_open_angle.value : 0.0f) * 4.0f;
 	const glm::vec3 port = bi::weapondrawnpose (w, k, 66.0f);
 	const glm::vec3 muzzle = bi::weapondrawnpose (w, 0.0f, 6.0f);
 	glm::vec3 along = muzzle - port;
 	if (open) // (its barrels turned down: SsgHit's line)
 	{
 		bi::makevectors (glm::vec3 (0.0f, E (w)->angles.y, 0.0f));
-		const float a = qbi::cvar_hget (G->cvarh_vr_reload_ssg_open_angle) / 57.2958f;
+		const float a = qvr::vr_reload_ssg_open_angle.value / 57.2958f;
 		along = qbi::normalize (G->v_forward * qbi::cos (a) - G->v_up * qbi::sin (a)) * qbi::vlen (muzzle - port);
 	}
 	const glm::vec3 up (0.0f, 0.0f, 1.0f);
@@ -423,7 +423,7 @@ void revolverBeside (const Ent p)
 	QCPP_VM ();
 	int right = 0;
 	const MainHand hand (p);
-	const float speed = qbi::max_ (2.0f, qbi::cvar_hget (G->cvarh_vr_revolver_close_push_speed) * 1.5f);
+	const float speed = qbi::max_ (2.0f, qvr::vr_revolver_close_push_speed.value * 1.5f);
 	for (int order = 0; order < 2; order++)
 	{
 		const Ent a = lyingGun (p, widRevolver);

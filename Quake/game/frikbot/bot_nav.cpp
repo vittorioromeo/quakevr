@@ -111,7 +111,7 @@ void BotNav_NoteSeen (Ent self)
 void BotNav_Note (Ent self)
 {
 	QCPP_FN (BotNav_Note);
-	if (qbi::cvar_hget (G->cvarh_vr_bot_navmesh) != 0.0f)
+	if (qvr::vr_bot_navmesh.value != 0.0f)
 	{
 		qc::BotNav_NoteSeen (self);
 	}
@@ -126,11 +126,11 @@ float BotNav_FoeOk (Ent self, Ent p)
 	{
 		return 0.0f;
 	}
-	if ((G->time - self->vr_botnav_seen) > qbi::cvar_hget (G->cvarh_vr_bot_navmesh_memory))
+	if ((G->time - self->vr_botnav_seen) > qvr::vr_bot_navmesh_memory.value)
 	{
 		return 0.0f;
 	}
-	return float (qbi::vlen (E (p)->origin - self->origin) <= qbi::cvar_hget (G->cvarh_vr_bot_navmesh_range));
+	return float (qbi::vlen (E (p)->origin - self->origin) <= qvr::vr_bot_navmesh_range.value);
 }
 
 // frikbot/bot_nav.qc:75
@@ -173,7 +173,7 @@ float BotNav_Take (Ent self, Ent g_, float why, float route)
 	// A stale player on the waypoint stack is not a new sighting.
 	if (G->deathmatch && QCPP_SEQ (g_->classname, QS ("player")) && !qc::fisible (self, g_))
 		return 0.f;
-	float t0 = !qbi::cvar_hget (G->cvarh_vr_bot_navmesh);
+	float t0 = !qvr::vr_bot_navmesh.value;
 	float t3 = QCPP_ENOT (g_);
 	t0 = t0 || t3;
 	if (!QI (t0))
@@ -192,7 +192,7 @@ float BotNav_Take (Ent self, Ent g_, float why, float route)
 	t0 = why == 3.0f;
 	if (QI (t0))
 	{
-		t3 = pr.y * qbi::cvar_hget (G->cvarh_vr_bot_navmesh_detour);
+		t3 = pr.y * qvr::vr_bot_navmesh_detour.value;
 		t3 = route <= (t3 + 128.0f);
 	}
 	if (t0 && t3)
@@ -225,7 +225,7 @@ float BotNav_Look ()
 {
 	QCPP_FN (BotNav_Look);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float t0 = !qbi::cvar_hget (G->cvarh_vr_bot_navmesh);
+	float t0 = !qvr::vr_bot_navmesh.value;
 	if (!QI (t0))
 	{
 		t1 = E (G->self)->waterlevel >= 2.0f;
@@ -236,7 +236,7 @@ float BotNav_Look ()
 	}
 	int best = G->world.ofs ();
 	float bestp = 1.0f;
-	RadiusList inRange (E (G->self)->origin, qbi::cvar_hget (G->cvarh_vr_bot_navmesh_range));
+	RadiusList inRange (E (G->self)->origin, qvr::vr_bot_navmesh_range.value);
 	int e = inRange.next ();
 	while (frame.turn () && e)
 	{
@@ -278,7 +278,7 @@ float BotNav_Look ()
 float BotNav_Step (Ent self)
 {
 	QCPP_FN (BotNav_Step);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_bot_navmesh)))
+	if (!QI (qvr::vr_bot_navmesh.value))
 	{
 		if (self->vr_botnav)
 		{
@@ -398,7 +398,7 @@ float BotNav_Step (Ent self)
 void BotShaft (Ent self)
 {
 	QCPP_FN (BotShaft);
-	if (!qbi::cvar_hget (G->cvarh_vr_shaft) || (self->waterlevel >= 3.0f))
+	if (!qvr::vr_shaft.value || (self->waterlevel >= 3.0f))
 	{
 		// (swimming; wading counts, off the ground in it too: e1m1's lift comes down into water)
 		return;

@@ -204,7 +204,7 @@ Trigger to kill the level-wide earthquake.
 void trigger_earthquake_kill (Ent self)
 {
 	QCPP_FN (trigger_earthquake_kill);
-	self.set (&qfields::touch, G->kill_earthquake);
+	self.set (&qfields::touch, game::Fn (fnum::kill_earthquake));
 	qc::InitTrigger (self);
 }
 } // namespace qc

@@ -213,8 +213,8 @@ Ent VR_AGGT_Target (Ent g_)
 float VR_AGGT_Wanted ()
 {
 	QCPP_FN (VR_AGGT_Wanted);
-	float c = qbi::cvar_hget (G->cvarh_scratch1);
-	float s = qbi::cvar_hget (G->cvarh_scratch2);
+	float c = ::scratch1.value;
+	float s = ::scratch2.value;
 	return ((c <= 0.0f) || (G->vr_aggt_case == (c - 1.0f))) && (s <= 0.0f || G->vr_aggt_state == (s - 1.0f)) &&
 	       (G->vr_aggt_bt == G->vr_aggt_which);
 }
@@ -437,7 +437,7 @@ void VR_AGGT_Run ()
 			              Str (G->vr_aggt_bt != 0.0f ? QS ("0.3").id () : bi::ftos (G->vr_aggt_keepscale).id ()));
 			// (the hand put each frame on the moving weapon follows it)
 			bi::cvar_set (QS ("vr_mock_hand_to_absolute"), QS ("1"));
-			if (!QI (qbi::cvar_hget (G->cvarh_vr_agrunt_debug)))
+			if (!QI (qvr::vr_agrunt_debug.value))
 			{
 				// (the engine's reading of the fist's gap: vr_agrunt_grab_gap)
 				bi::cvar_set (QS ("vr_agrunt_debug"), QS ("0.5"));
@@ -477,7 +477,7 @@ void VR_AGGT_Run ()
 	if (G->vr_agt_step == 9.0f)
 	{
 		bi::cvar_set (QS ("vr_timescale"), Str (QI (bi::ftos (G->vr_aggt_keepscale).bits ())));
-		if (qbi::cvar_hget (G->cvarh_scratch1) <= 0.0f && qbi::cvar_hget (G->cvarh_scratch2) <= 0.0f)
+		if (::scratch1.value <= 0.0f && ::scratch2.value <= 0.0f)
 		{
 			int ran = 0;
 			bool every = true;
@@ -535,7 +535,7 @@ void VR_AGGT_Run ()
 		qc::VR_AGPT_Clear ();
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		bi::localcmd (QS ("-grabmain\n"));
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) == 0.5f)
+		if (qvr::vr_agrunt_debug.value == 0.5f)
 		{
 			bi::cvar_set (QS ("vr_agrunt_debug"), QS ("0"));
 		}
@@ -662,10 +662,10 @@ void VR_AGGT_Run ()
 			return;
 		}
 		tr.act = E (g_)->vr_ag_act;
-		G->vr_aggt_gap = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_gap);
+		G->vr_aggt_gap = qvr::vr_agrunt_grab_gap.value;
 		qc::VR_AG_WeaponLine (Ent (w));
 		G->vr_aggt_line = qc::VR_AG_SegDist (E (p)->handpos, E (p)->handpos, G->vr_ag_wa, G->vr_ag_wb);
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 1.0f)
+		if (qvr::vr_agrunt_debug.value >= 1.0f)
 		{
 			bi::sprintf (QS ("grabpress: hand %v, its line %v .. %v, the weapon at %v;"),
 			             E (p)->handpos,
@@ -748,7 +748,7 @@ void VR_AGGT_Run ()
 	{
 		G->vr_aggt_none = G->vr_aggt_none + 1.0f;
 	}
-	if ((qbi::cvar_hget (G->cvarh_vr_agrunt_debug) >= 1.0f) || ((!tug) && (!yank)))
+	if ((qvr::vr_agrunt_debug.value >= 1.0f) || ((!tug) && (!yank)))
 	{
 		int t94 = qc::VR_AGGT_Name (G->vr_aggt_case).id ();
 		t0 = QF (t94);
@@ -889,7 +889,7 @@ void VR_AGGT_Dual68 ()
 			t4 = (G->vr_aggt_leg == 1.0f) || ((other == WID_SHOTGUN) && E (E (g_)->vr_ag_prop)->vr_ag_left);
 		}
 		qc::VR_AGT_Check (Str (QI (t0)), float (QF (t3) && t4));
-		if (!tug || qbi::cvar_hget (G->cvarh_vr_agrunt_debug))
+		if (!tug || qvr::vr_agrunt_debug.value)
 		{
 			// vector hp = VRGetEntHandPos(p, cVR_MainHand);
 			glm::vec3 hp = (E (p)->handpos * 1.0f) + (E (p)->offhandpos * 0.0f);
@@ -911,7 +911,7 @@ void VR_AGGT_Dual68 ()
 			                 F (OFS_RETURN))
 			        .bits ())));
 			t0 = E (g_)->vr_ag_prop.bits ();
-			float t92 = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_gap);
+			float t92 = qvr::vr_agrunt_grab_gap.value;
 			qc::VR_AGT_Print (Str (QI (
 			    bi::sprintf (QS ("dual tug: the hand at %v, its volume's middle at %v, its server place %v; fist gap %g cm (vr_agrunt_debug)"),
 			                 hp,
@@ -934,7 +934,7 @@ void VR_AGGT_Dual68 ()
 			G->vr_agt_step = 9.0f;
 			return;
 		}
-		G->vr_ag_tug_test_force = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_tug_break_force)) * 1.29999995f;
+		G->vr_ag_tug_test_force = qbi::max_ (1.0f, qvr::vr_agrunt_tug_break_force.value) * 1.29999995f;
 		G->vr_agt_step = 3.0f;
 		return;
 	}
@@ -1147,10 +1147,10 @@ void VR_AGGT_Hold69 ()
 	}
 	if (G->vr_agt_step == 0.0f)
 	{
-		if (qbi::cvar_hget (G->cvarh_scratch1) > 0.0f)
+		if (::scratch1.value > 0.0f)
 		{
 			// (that case alone)
-			G->vr_aggt_case69 = qbi::cvar_hget (G->cvarh_scratch1) - 1.0f;
+			G->vr_aggt_case69 = ::scratch1.value - 1.0f;
 		}
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		qc::VR_AGPT_EmptyHand (Ent (p));
@@ -1192,7 +1192,7 @@ void VR_AGGT_Hold69 ()
 		else if ((c == 1.0f) || (c == 2.0f))
 		{
 			G->self = Ent (p);
-			r = qc::VR_FoeGrab_Lift (Ent (g_), qbi::cvar_hget (G->cvarh_vr_foegrab_lift_up), 2.0f);
+			r = qc::VR_FoeGrab_Lift (Ent (g_), qvr::vr_foegrab_lift_up.value, 2.0f);
 			G->self = Ent (oldself);
 		}
 		else if (c == 3.0f)
@@ -1203,7 +1203,7 @@ void VR_AGGT_Hold69 ()
 		}
 		else
 		{
-			t1 = qbi::cvar_hget (G->cvarh_vr_kdtrig_tackle_weight);
+			t1 = qvr::vr_kdtrig_tackle_weight.value;
 			r = qc::VR_KdTrig_Bump (qk::VR_KDT_TACKLE, Ent (g_), Ent (p), t1, back, c == 4.0f ? 1.0f : 2.0f, QS ("the test's charge"));
 		}
 		int t91 = qc::VR_AGGT_Name69 (c).id ();
@@ -1236,7 +1236,7 @@ void VR_AGGT_Hold69 ()
 		{
 			return;
 		}
-		float most = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact) * u;
+		float most = qvr::vr_agrunt_fall_keep_impact.value * u;
 		float dropped = G->vr_aggt_drop_at > 0.0f;
 		float hard = E (g_)->vr_ag_fall_hit >= most;
 		float ok = (dropped == hard) && (!dropped || G->vr_aggt_drop_at >= E (g_)->vr_ag_fall_hit_at);
@@ -1264,7 +1264,7 @@ void VR_AGGT_Hold69 ()
 		qc::VR_AGT_Check (Str (QI (bi::strcat (Str (a), QS (":")).bits ())), ok);
 		G->vr_aggt_case69 = G->vr_aggt_case69 + 1.0f;
 		// (after the falls, the chainsaw's three: VR_AGGT_Saw69)
-		G->vr_agt_step = qbi::cvar_hget (G->cvarh_scratch1) > 0.0f ? 9.0f : 0.0f;
+		G->vr_agt_step = ::scratch1.value > 0.0f ? 9.0f : 0.0f;
 		return;
 	}
 	G->vr_aggt_case69 = 0.0f;

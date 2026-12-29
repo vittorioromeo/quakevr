@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "projectile_speeds.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_armedgrunt.h"
@@ -218,7 +219,7 @@ float AD_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 	}
 	if (t0 && t1)
 	{
-		t0 = damage * qbi::cvar_hget (G->cvarh_vr_damage_to_enemies);
+		t0 = damage * qvr::vr_damage_to_enemies.value;
 		damage = t0 * qc::VR_Stealth_SneakMult (targ, attacker);
 	}
 	qc::VR_Motion_Hit (targ, attacker, damage, isVRMelee);
@@ -235,9 +236,7 @@ float AD_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 		float take = before - E (targ)->health;
 		if (E (targ)->health <= 0.0f)
 		{
-			qc::T_Heal (attacker,
-			            (qbi::ceil (1.0f + (take / 12.0f)) * qbi::cvar_hget (G->cvarh_vr_melee_bloodlust_mult)) * 0.75f,
-			            1.0f);
+			qc::T_Heal (attacker, (qbi::ceil (1.0f + (take / 12.0f)) * qvr::vr_melee_bloodlust_mult.value) * 0.75f, 1.0f);
 			return 1.0f;
 		}
 		if (take > 0.0f)
@@ -252,7 +251,7 @@ float AD_Damage (Ent targ, Ent inflictor, Ent attacker, float damage, float isVR
 void AD_WorldSpawn (Ent self)
 {
 	QCPP_FN (AD_WorldSpawn);
-	G->vr_ad_data = qc::VR_Pack_AD () && (qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f);
+	G->vr_ad_data = qc::VR_Pack_AD () && (qvr::vr_ad_mounted.value != 0.0f);
 	// (the Widowmaker's shot: AD_FireWidowmaker; its stand-in model too)
 	bi::precache_sound (QS ("vr/widowmaker_shot.wav"));
 	// (the Plasma Gun's shot without AD's data: AD_PlasmaFireSound)
@@ -343,7 +342,7 @@ void AD_Frame ()
 		// (AD's Evil skill: AD's skill 4 for its code; a loaded game's choice; vr_ad_player.qc)
 	}
 	qc::AD_EvilFrame ();
-	request = qbi::cvar_hget (G->cvarh_vr_ad_test);
+	request = qvr::vr_ad_test.value;
 	if (request != 0.0f)
 	{
 		bi::cvar_set (QS ("vr_ad_test"), QS ("0"));
@@ -529,7 +528,7 @@ void AD_PlayerPostThink ()
 		G->ad_mapvar_cvar = 1.0f;
 		qc::ad_sync_configflag ();
 		G->ad_liquid_alpha = E (G->world)->ad_water_alpha != 0.0f ? E (G->world)->ad_water_alpha
-		                                                          : qbi::cvar_hget (G->cvarh_r_wateralpha);
+		                                                          : bi::setting ("r_wateralpha");
 		if (G->ad_fog_active != 0.0f)
 		{
 			qc::ad_change_fog (G->self);
@@ -641,7 +640,7 @@ float AD_ItemStartOff (Ent self)
 void AD_ItemRespawnUse (Ent self)
 {
 	QCPP_FN (AD_ItemRespawnUse);
-	if (QI (QCPP_SNE (self->model, G->string_null)))
+	if (QI (QCPP_SNE (self->model, game::Str {})))
 	{
 		return;
 	}
@@ -658,7 +657,7 @@ void AD_ItemTaken (Ent xItem)
 	{
 		return;
 	}
-	if (!qc::VR_SF_Has (xItem, qk::VR_SF_ITEM_RESPAWN) || QCPP_SNE (E (xItem)->model, G->string_null))
+	if (!qc::VR_SF_Has (xItem, qk::VR_SF_ITEM_RESPAWN) || QCPP_SNE (E (xItem)->model, game::Str {}))
 	{
 		return;
 	}
@@ -1251,8 +1250,8 @@ void AD_MonsterKilled (Ent targ, Ent attacker)
 float AD_ProjectileRules ()
 {
 	QCPP_FN (AD_ProjectileRules);
-	float mode = qbi::cvar_hget (G->cvarh_vr_ad_projectiles);
-	if (mode == 1.0f || !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+	float mode = qvr::vr_ad_projectiles.value;
+	if (mode == 1.0f || !qvr::vr_ad_mounted.value)
 	{
 		return 0.0f;
 	}
@@ -1316,7 +1315,7 @@ void AD_FirePellets (Ent self, float xHand, float shotcount, glm::vec3 dir, glm:
 		t5 = (float)((int)self->flags & (int)qk::FL_CLIENT);
 		if (!(t5 != 0.0f))
 		{
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_grunt_burst);
+			F (OFS_RETURN) = qvr::vr_grunt_burst.value;
 		}
 		t5 = t5 || F (OFS_RETURN);
 	}
@@ -1326,10 +1325,10 @@ void AD_FirePellets (Ent self, float xHand, float shotcount, glm::vec3 dir, glm:
 	}
 	glm::vec3 pattern = shotgun != 0.0f ? qc::AD_SharpSpread (self, ssg != 0.0f ? qk::ad_SPREAD_SSG : qk::ad_SPREAD_SG)
 	                                    : spread;
-	pattern = pattern * qbi::cvar_hget (G->cvarh_vr_ad_pellet_spread);
+	pattern = pattern * qvr::vr_ad_pellet_spread.value;
 	float speed = (ssg != 0.0f ? qk::ad_SPEED_PLAYERSSG : qk::ad_SPEED_PLAYERSG) *
-	              qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_pellet_speed));
-	t5 = qbi::cvar_hget (G->cvarh_vr_ad_pellet_damage);
+	              qbi::max_ (0.100000001f, qvr::vr_ad_pellet_speed.value);
+	t5 = qvr::vr_ad_pellet_damage.value;
 	float scale = (t5 * (G->vr_pellet_damage != 0.0f ? G->vr_pellet_damage : qk::ad_DAMAGE_PSHELL)) / qk::ad_DAMAGE_PSHELL;
 	if (shotgun != 0.0f)
 	{
@@ -1337,7 +1336,7 @@ void AD_FirePellets (Ent self, float xHand, float shotcount, glm::vec3 dir, glm:
 	}
 	if (shotgun && t7)
 	{
-		pattern = pattern * qbi::cvar_hget (G->cvarh_vr_2h_spread_reduction);
+		pattern = pattern * qvr::vr_2h_spread_reduction.value;
 	}
 	if (shotgun != 0.0f)
 	{
@@ -1896,8 +1895,7 @@ float AD_AxeScale (float xHand)
 	QCPP_FN (AD_AxeScale);
 	if (qc::AD_ShadowAxeIn (game::self (), xHand) != 0.0f)
 	{
-		return qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dmg_ad_shadowaxe)) /
-		       qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_dmg_axe));
+		return qbi::max_ (0.0f, qvr::vr_dmg_ad_shadowaxe.value) / qbi::max_ (1.0f, qvr::vr_dmg_axe.value);
 	}
 	return 1.0f;
 }
@@ -2007,14 +2005,14 @@ void AD_FireWidowmaker (float xHand)
 {
 	QCPP_FN (AD_FireWidowmaker);
 	float t3 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
-	float t92 = qbi::max_ (0.0f, qbi::min_ (4.0f, qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_shot_volume)));
+	float t92 = qbi::max_ (0.0f, qbi::min_ (4.0f, qvr::vr_ad_widowmaker_shot_volume.value));
 	qc::sound (G->self, t3, QS ("vr/widowmaker_shot.wav"), t92, qk::ATTN_NORM);
 	QSETF (G->self, fld::punchangle_x, 618138, -3.0f);
 	qc::delAmmoOrClipAndUpdateCounter (game::self (), xHand, qk::AID_SHELLS, 1.0f);
-	G->vr_pellet_damage = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dmg_ad_widowmaker));
+	G->vr_pellet_damage = qbi::max_ (0.0f, qvr::vr_dmg_ad_widowmaker.value);
 	// (head pops)
 	G->vr_decap_weapon = qk::QVR_DECAP_SSG;
-	float t2 = qbi::max_ (1.0f, qbi::rint (qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_shot_pellets)));
+	float t2 = qbi::max_ (1.0f, qbi::rint (qvr::vr_ad_widowmaker_shot_pellets.value));
 	qc::FireBullets (xHand, t2, qc::VRGetWeaponFireRotFwd (game::self (), xHand), glm::vec3 (0.0450000018f, 0.0299999993f, 0.0f));
 	G->vr_decap_weapon = 0.0f;
 	G->vr_pellet_damage = 0.0f;
@@ -2027,7 +2025,7 @@ void AD_FireWidowmaker (float xHand)
 	               glm::vec3 (0.0f, 0.0f, 0.0f),
 	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
 	               1.0f);
-	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
+	if (qvr::vr_debug_shots.value != 0.0f)
 	{
 		float t4 = bi::vtos ((E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +
 		                     (E (G->self)->offmuzzlepos * float (xHand == qk::cVR_OffHand)))
@@ -2068,7 +2066,7 @@ float AD_WidowmakerSpin (Ent self, float xHand)
 float AD_WidowmakerSpunUp (Ent self, float xHand)
 {
 	QCPP_FN (AD_WidowmakerSpunUp);
-	return (qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_spin) <= 0.0f) || (qc::AD_WidowmakerSpin (self, xHand) >= 1.0f);
+	return (qvr::vr_ad_widowmaker_spin.value <= 0.0f) || (qc::AD_WidowmakerSpin (self, xHand) >= 1.0f);
 }
 
 // vr_ad_bridge.qc:1376
@@ -2082,13 +2080,11 @@ void AD_WidowmakerSpinFrame (Ent self, float xHand, float xTrigger)
 	{
 		if (xTrigger != 0.0f)
 		{
-			spin = qbi::min_ (1.0f,
-			                  spin + (dt / qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_spinup))));
+			spin = qbi::min_ (1.0f, spin + (dt / qbi::max_ (0.00999999978f, qvr::vr_ad_widowmaker_spinup.value)));
 		}
 		else
 		{
-			spin = qbi::max_ (0.0f,
-			                  spin - (dt / qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_ad_widowmaker_spindown))));
+			spin = qbi::max_ (0.0f, spin - (dt / qbi::max_ (0.0500000007f, qvr::vr_ad_widowmaker_spindown.value)));
 		}
 	}
 	else
@@ -2144,9 +2140,9 @@ Str AD_PlasmaFireSound ()
 {
 	QCPP_FN (AD_PlasmaFireSound);
 	int ternary;
-	if (qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f)
+	if (qvr::vr_ad_mounted.value != 0.0f)
 	{
-		ternary = G->ad_SOUND_PLASMA_FIRE;
+		ternary = QS (qk::ad_SOUND_PLASMA_FIRE).id ();
 		return Str (ternary);
 	}
 	ternary = QS ("vr/derived/plasma_fire.wav").id ();
@@ -2165,7 +2161,7 @@ void AD_FirePlasma (Ent self, float xHand)
 	{
 		qc::sound (self,
 		           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-		           (qbi::cvar_hget (G->cvarh_vr_ad_mounted) ? Str (G->ad_SOUND_MISFIRE) : QS ("weapons/tink1.wav")),
+		           (qvr::vr_ad_mounted.value ? QS (qk::ad_SOUND_MISFIRE) : QS ("weapons/tink1.wav")),
 		           1.0f,
 		           qk::ATTN_NORM);
 		return;
@@ -2177,15 +2173,15 @@ void AD_FirePlasma (Ent self, float xHand)
 	// (Weapon Damage's, unless the map sets its own: AD's worldspawn key)
 	if (qc::ad_CheckZeroVector (E (G->world)->ad_plasmagun_dmg) != 0.0f)
 	{
-		G->ad_map_plasmagundmg.x = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dmg_ad_plasmagun));
+		G->ad_map_plasmagundmg.x = qbi::max_ (0.0f, qvr::vr_dmg_ad_plasmagun.value);
 		G->ad_map_plasmagundmg.y = 0.0f;
-		G->ad_map_plasmagundmg.z = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dmg_ad_plasmagun_splash));
+		G->ad_map_plasmagundmg.z = qbi::max_ (0.0f, qvr::vr_dmg_ad_plasmagun_splash.value);
 	}
 	glm::vec3 v4 = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
 	               (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
 	glm::vec3 v3 = qc::VRGetWeaponFireRotFwd (self, xHand);
-	qc::ad_launch_plasma (self, v4, v3, qk::ad_CT_PLAYER, qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_ad_plasmagun_speed)));
-	if (!qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+	qc::ad_launch_plasma (self, v4, v3, qk::ad_CT_PLAYER, qbi::max_ (100.0f, qvr::vr_ad_plasmagun_speed.value));
+	if (!qvr::vr_ad_mounted.value)
 	{
 		// Share the soldier's local impact effects, with the upgraded gun's own damage.
 		G->ad_newmis.set (&qfields::touch, game::Fn (fnum::VR_ADGun_PlasmaTouch));
@@ -2456,13 +2452,13 @@ float VR_AD_PopTopUp (Ent victim, float serial)
 	float ternary, ternary_77505, ternary_77507, ternary_77508;
 	if (G->vr_decap_limb >= 0.0f)
 	{
-		ternary = G->cvarh_vr_limbs_chance_scale;
+		ternary = qvr::vr_limbs_chance_scale.value;
 	}
 	else
 	{
-		ternary = G->cvarh_vr_decap_chance_scale;
+		ternary = qvr::vr_decap_chance_scale.value;
 	}
-	float scale = qbi::max_ (0.0f, qbi::cvar_hget (ternary));
+	float scale = qbi::max_ (0.0f, ternary);
 	float now = qbi::min_ (1.0f, G->vr_decap_chance * scale);
 	if (E (victim)->vr_ad_popserial == serial)
 	{
@@ -2491,7 +2487,7 @@ float VR_AD_PopTopUp (Ent victim, float serial)
 		ternary_77508 = 0.0f;
 	}
 	G->vr_decap_chance = ternary_77508;
-	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
+	if (qvr::vr_debug_shots.value != 0.0f)
 	{
 		bi::bprint (bi::sprintf (QS ("adshots: pop blast %g chance %.3f before %.3f roll %.3f\n"), serial, now, before, q));
 	}
@@ -2574,7 +2570,7 @@ void VR_AD_PelletHit (Ent victim, Ent pellet, float damage)
 	{
 		victim.set (&qfields::health, -1.0f);
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
+	if (qvr::vr_debug_shots.value != 0.0f)
 	{
 		bi::bprint (bi::sprintf (QS ("adshots: pellet %s part %g damage %g pop %g at %v\n"),
 		                         E (victim)->classname.bits (),
@@ -2631,7 +2627,7 @@ float VR_AD_PelletSpeed (Ent shooter, float speed)
 	// Scale pellets and their tracers together, including speed variation, after either firing path.
 	speed *= qc::projectile::pelletScale;
 	return speed * ((float)((int)E (shooter)->flags & (int)qk::FL_MONSTER) != 0.0f
-	                    ? qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_enemy_pellet_speed))
+	                    ? qbi::max_ (0.100000001f, qvr::vr_ad_enemy_pellet_speed.value)
 	                    : 1.0f);
 }
 
@@ -2640,7 +2636,7 @@ Str AD_AmmoModel (float ammo, float big, Str fallback)
 {
 	QCPP_FN (AD_AmmoModel);
 	int ternary, ternary_77504, ternary_77505, ternary_77506, ternary_77507;
-	if (!QI (qc::VR_AD_FeatureScope (qbi::cvar_hget (G->cvarh_vr_ad_ammo_models))))
+	if (!QI (qc::VR_AD_FeatureScope (qvr::vr_ad_ammo_models.value)))
 	{
 		return fallback;
 	}

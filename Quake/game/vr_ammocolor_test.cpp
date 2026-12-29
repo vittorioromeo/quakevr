@@ -270,7 +270,7 @@ void VR_AmmoColor_TestFrame ()
 	QCPP_FN (VR_AmmoColor_TestFrame);
 	float req, seen, ternary, ternary_77502, ternary_77503, wantLoaded, ternary_77505, loaded, size, state, ok, t0, t1;
 	int what, ternary_77511, ternary_77512, ternary_77513, ternary_77514, ternary_77515;
-	req = qbi::cvar_hget (G->cvarh_vr_ammocolor_test);
+	req = qvr::vr_ammocolor_test.value;
 	if (req != 0.0f)
 	{
 		bi::cvar_set (QS ("vr_ammocolor_test"), QS ("0"));
@@ -295,12 +295,12 @@ void VR_AmmoColor_TestFrame ()
 		}
 		// (broadcast: its verdict ends a run without developer 1)
 		qc::VR_Test_BeginFlags (QS ("ammocolor"), qk::VR_TEST_LOUD);
-		G->vr_act_warn = qbi::cvar_hget (G->cvarh_vr_ammo_color_warn);
-		G->vr_act_debug = qbi::cvar_hget (G->cvarh_vr_ammo_color_debug);
-		G->vr_act_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
+		G->vr_act_warn = qvr::vr_ammo_color_warn.value;
+		G->vr_act_debug = qvr::vr_ammo_color_debug.value;
+		G->vr_act_grip = bi::hostpref (qvr::vr_weapon_grip_mode);
 		bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
-		G->vr_act_npText = qbi::cvar_hget (G->cvarh_vr_wofs_wpntxtmode_37);
-		G->vr_act_rvText = qbi::cvar_hget (G->cvarh_vr_wofs_wpntxtmode_39);
+		G->vr_act_npText = bi::setting ("vr_wofs_wpntxtmode_37");
+		G->vr_act_rvText = bi::setting ("vr_wofs_wpntxtmode_39");
 		bi::cvar_set (QS ("vr_wofs_wpntxtmode_37"), QS ("1"));
 		bi::cvar_set (QS ("vr_wofs_wpntxtmode_39"), QS ("1"));
 		bi::cvar_set (QS ("vr_ammo_color_debug"), QS ("1"));
@@ -314,30 +314,30 @@ void VR_AmmoColor_TestFrame ()
 	}
 	if (G->vr_act_mode == 1.0f)
 	{
-		ternary = G->cvarh_vr_ammo_color_seen3;
+		ternary = qvr::vr_ammo_color_seen3.value;
 	}
 	else
 	{
 		if (G->vr_act_mode == 2.0f)
 		{
-			ternary_77502 = G->cvarh_vr_ammo_color_seen4;
+			ternary_77502 = qvr::vr_ammo_color_seen4.value;
 		}
 		else
 		{
 			if (G->vr_act_hand == qk::cVR_OffHand)
 			{
-				ternary_77503 = G->cvarh_vr_ammo_color_seen2;
+				ternary_77503 = qvr::vr_ammo_color_seen2.value;
 			}
 			else
 			{
-				ternary_77503 = G->cvarh_vr_ammo_color_seen;
+				ternary_77503 = qvr::vr_ammo_color_seen.value;
 			}
 			ternary_77502 = ternary_77503;
 		}
 		ternary = ternary_77502;
 	}
-	seen = qbi::cvar_hget (ternary);
-	t0 = qbi::cvar_hget (G->cvarh_vr_ammo_color_warn) != 0.0f;
+	seen = ternary;
+	t0 = qvr::vr_ammo_color_warn.value != 0.0f;
 	if (QI (t0))
 	{
 		ternary_77505 = G->vr_act_loaded;
@@ -402,7 +402,7 @@ void VR_AmmoColor_TestFrame ()
 	{
 		ternary_77514 = QS ("FAIL").id ();
 	}
-	t0 = qbi::cvar_hget (G->cvarh_vr_ammo_color_warn) != 0.0f;
+	t0 = qvr::vr_ammo_color_warn.value != 0.0f;
 	if (QI (t0))
 	{
 		ternary_77515 = QS ("").id ();

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_drole.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -337,7 +338,7 @@ void ad_monster_drole ()
 	bi::precache_model (self->ad_gib2mdl);
 	bi::precache_model (self->ad_gib3mdl);
 	// growing fireball
-	bi::precache_model (Str (G->ad_MODEL_PROJ_DROLE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_DROLE));
 	self.set (&qfields::ad_idle_sound, QS ("drole/idle.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	// sight2.wav
@@ -363,7 +364,7 @@ void ad_monster_drole ()
 		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// growing poisonball
-		bi::precache_model (Str (G->ad_MODEL_PROJ_DROLEGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_DROLEGRN));
 	}
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);

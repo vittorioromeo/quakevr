@@ -203,7 +203,7 @@ void VR_WaterZap_TestFrame ()
 	float t0;
 	int ternary;
 	glm::vec3 ahead, head;
-	float ask = qbi::cvar_hget (G->cvarh_vr_waterzap_test);
+	float ask = qvr::vr_waterzap_test.value;
 	if (ask != 0.0f)
 	{
 		bi::cvar_set (QS ("vr_waterzap_test"), QS ("0"));

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/frikbot.h"
 #include "decls/items.h"
@@ -32,7 +33,7 @@ namespace qc
 void VR_WP_Log (Str s)
 {
 	QCPP_FN (VR_WP_Log);
-	if (qbi::cvar_hget (G->cvarh_vr_worn_backpack_debug) != 0.0f)
+	if (qvr::vr_worn_backpack_debug.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("wornpack: %s\n"), s));
 	}
@@ -46,20 +47,20 @@ float VR_WP_Scale (Ent pk)
 	float t0 = qc::VR_AM_KnightBody (E (pk)->vr_ag_kind) != 0.0f;
 	if (E (pk)->vr_ag_kind == 1.0f) // (VR_AM_ENFORCER: its own pack, enfpack)
 	{
-		ternary = qbi::cvar_hget (G->cvarh_vr_worn_backpack_enforcer_scale);
+		ternary = qvr::vr_worn_backpack_enforcer_scale.value;
 	}
 	else if (E (pk)->vr_ag_kind == armed::ogre)
 	{
-		ternary = qbi::cvar_hget (G->cvarh_vr_worn_backpack_ogre_scale);
+		ternary = qvr::vr_worn_backpack_ogre_scale.value;
 	}
 	else if (QI (t0))
 	{
-		ternary = qbi::cvar_hget (G->cvarh_vr_worn_backpack_knight_scale);
+		ternary = qvr::vr_worn_backpack_knight_scale.value;
 	}
 	else
 	{
-		ternary = E (pk)->vr_ag_kind == qk::VR_AM_DKNIGHT ? qbi::cvar_hget (G->cvarh_vr_worn_backpack_dknight_scale)
-		                                                  : qbi::cvar_hget (G->cvarh_vr_worn_backpack_grunt_scale);
+		ternary = E (pk)->vr_ag_kind == qk::VR_AM_DKNIGHT ? qvr::vr_worn_backpack_dknight_scale.value
+		                                                  : qvr::vr_worn_backpack_grunt_scale.value;
 	}
 	float s = ternary;
 	return qbi::min_ (2.0f, qbi::max_ (0.100000001f, s));
@@ -131,7 +132,7 @@ void VR_WP_Stock (Ent pk, Ent g_)
 void VR_WP_Lose (Ent pk, Ent g_)
 {
 	QCPP_FN (VR_WP_Lose);
-	float share = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_reserve)));
+	float share = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_worn_backpack_reserve.value));
 	float n = qbi::floor (E (g_)->vr_ag_reserve * share);
 	qc::VR_AG_Pocket (pk, E (g_)->vr_ag_wid, E (g_)->vr_ag_wflags, n);
 	g_.set (&qfields::vr_ag_reserve, E (g_)->vr_ag_reserve - n);
@@ -203,16 +204,16 @@ void VR_WP_Off (Ent pk, Str why)
 		Ent (g_).set (&qfields::vr_wp_worn, 0.0f);
 	}
 	pk.set (&qfields::vr_wp_state, qk::VR_WP_OFF);
-	// sound(pk, CHAN_AUTO, VR_WP_RIP_SOUND, min(1, max(0, cvar_hget(cvarh_vr_worn_backpack_volume))), ATTN_NORM);
+	// sound(pk, CHAN_AUTO, VR_WP_RIP_SOUND, min(1, max(0, vr_worn_backpack_volume)), ATTN_NORM);
 	qc::sound (pk,
 	           0.0f,
-	           Str (G->VR_WP_RIP_SOUND_),
-	           qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_volume))),
+	           QS (qk::VR_WP_RIP_SOUND),
+	           qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_worn_backpack_volume.value)),
 	           qk::ATTN_NORM);
 	G->vr_wp_rips = G->vr_wp_rips + 1.0f;
 	G->vr_wp_rip_why = why;
 	// vr_wp_rip_sound = VR_WP_RIP_SOUND;
-	G->vr_wp_rip_sound = game::Str (G->VR_WP_RIP_SOUND_);
+	G->vr_wp_rip_sound = QS (qk::VR_WP_RIP_SOUND);
 	G->vr_wp_rip_pack = pk;
 	qc::VR_WP_Log (Str (QI (bi::sprintf (QS ("pack of %s torn off (%s)"), E (g_)->classname.bits (), why).bits ())));
 }
@@ -251,7 +252,7 @@ float VR_WP_HandPull (Ent g_, Ent pl, float pnum, float hand)
 	v0.y = pnum;
 	v0.z = hand;
 	float s = bi::ragdollbone (g_, v0, qk::QVR_WORNPACK);
-	if (qbi::cvar_hget (G->cvarh_vr_worn_backpack_debug) >= 2.0f)
+	if (qvr::vr_worn_backpack_debug.value >= 2.0f)
 	{
 		qc::VR_WP_Log (Str (QI (
 		    bi::sprintf (QS ("hand %g's hold: force %.0f N, the held point %.2f units off the hand (your fall %.0f u/s)"),
@@ -261,7 +262,7 @@ float VR_WP_HandPull (Ent g_, Ent pl, float pnum, float hand)
 		                 0.0f - E (pl)->velocity.z)
 		        .bits ())));
 	}
-	return qbi::max_ (f, s * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_lift_stiffness)));
+	return qbi::max_ (f, s * qbi::max_ (0.0f, qvr::vr_worn_backpack_lift_stiffness.value));
 }
 
 // vr_wornpack.qc:222
@@ -270,7 +271,7 @@ float VR_WP_Lift (Ent pk, Ent g_, Ent, float pnum, float pull, float hands)
 	QCPP_FN (VR_WP_Lift);
 	glm::vec3 v0;
 	if (((E (g_)->health <= 0.0f) || (E (pk)->vr_wp_lifted > 0.0f)) ||
-	    pull < qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_lift_force)))
+	    pull < qbi::max_ (1.0f, qvr::vr_worn_backpack_lift_force.value))
 	{
 		pk.set (&qfields::vr_wp_over_at, E (pk)->vr_wp_lifted > 0.0f ? E (pk)->vr_wp_over_at : 0.0f);
 		return 0.0f;
@@ -279,7 +280,7 @@ float VR_WP_Lift (Ent pk, Ent g_, Ent, float pnum, float pull, float hands)
 	{
 		pk.set (&qfields::vr_wp_over_at, G->time);
 	}
-	if ((G->time - E (pk)->vr_wp_over_at) < qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_lift_hold)))
+	if ((G->time - E (pk)->vr_wp_over_at) < qbi::max_ (0.0f, qvr::vr_worn_backpack_lift_hold.value))
 	{
 		return 0.0f;
 	}
@@ -291,7 +292,7 @@ float VR_WP_Lift (Ent pk, Ent g_, Ent, float pnum, float pull, float hands)
 			// (staggering: a hand on it takes it down first, then it can be lifted)
 			return 0.0f;
 		}
-		float t0 = qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_foegrab_lift_time)) + 1.0f;
+		float t0 = qbi::max_ (0.100000001f, qvr::vr_foegrab_lift_time.value) + 1.0f;
 		t0 = t0 * qc::VR_KD_DownScale (g_);
 		g_.set (&qfields::vr_kd_until, qbi::max_ (E (g_)->vr_kd_until, G->time + t0));
 	}
@@ -329,7 +330,7 @@ void VR_WP_Pull (Ent pk, Ent g_, Ent pl, float pnum, float pull, float hands)
 	{
 		pk.set (&qfields::vr_wp_hold_at, G->time);
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_worn_backpack_debug) >= 2.0f)
+	if (qvr::vr_worn_backpack_debug.value >= 2.0f)
 	{
 		qc::VR_WP_Log (Str (QI (
 		    bi::sprintf (QS ("held %.3f s: pull %.0f N (%g hands)"), G->time - E (pk)->vr_wp_hold_at, pull, hands).bits ())));
@@ -377,7 +378,7 @@ void VR_WP_Pulls (Ent pk, Ent g_)
 				float pull = qbi::max_ (0.0f, pm) + qbi::max_ (0.0f, po);
 				if (hands == 2.0f)
 				{
-					pull = pull * qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_two_hand_mult));
+					pull = pull * qbi::max_ (1.0f, qvr::vr_worn_backpack_two_hand_mult.value);
 				}
 				qc::VR_WP_Pull (pk, g_, Ent (pl), pnum, pull, hands);
 			}
@@ -434,12 +435,11 @@ void VR_WP_Tug (Ent pk, Ent g_)
 				t1 = QI (so >= 0.0f);
 				float hands = (sm >= 0.0f) + QF (t1);
 				float force = (qbi::max_ (0.0f, sm) + qbi::max_ (0.0f, so)) *
-				              qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_lift_stiffness));
-				force = force *
-				        (hands == 2.0f ? qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_two_hand_mult)) : 1.0f);
+				              qbi::max_ (0.0f, qvr::vr_worn_backpack_lift_stiffness.value);
+				force = force * (hands == 2.0f ? qbi::max_ (1.0f, qvr::vr_worn_backpack_two_hand_mult.value) : 1.0f);
 				F (OFS_RETURN) = qbi::max_ (E (pk)->vr_wp_peak, force);
 				pk.set (&qfields::vr_wp_peak, F (OFS_RETURN));
-				if (qbi::cvar_hget (G->cvarh_vr_worn_backpack_debug) >= 2.0f)
+				if (qvr::vr_worn_backpack_debug.value >= 2.0f)
 				{
 					qc::VR_WP_Log (Str (QI (
 					    bi::sprintf (QS ("tug: %.0f N (%g hands; main %.1f, off %.1f units)"), force, hands, sm, so).bits ())));
@@ -638,7 +638,7 @@ void VR_WP_Think (Ent self)
 	{
 		bi::setmodel (Ent (pk), qc::VR_WP_Model (E (pk)->vr_ag_kind));
 	}
-	float lodNear = qbi::cvar_hget (G->cvarh_vr_worn_backpack_lod_near);
+	float lodNear = qvr::vr_worn_backpack_lod_near.value;
 	t0 = (lodNear > 0.0f) && (E (pk)->vr_wp_state == qk::VR_WP_WORN) && (E (g_)->health > 0.0f) &&
 	     !bi::isragdoll (Ent (g_));
 	if (QI (t0))
@@ -736,7 +736,7 @@ void VR_WP_Spawn (Ent e)
 	const Str model = qc::VR_WP_Model (E (e)->vr_ag_kind);
 	bi::precache_model (model);
 	// precache_sound(VR_WP_RIP_SOUND);
-	bi::precache_sound (Str (G->VR_WP_RIP_SOUND_));
+	bi::precache_sound (QS (qk::VR_WP_RIP_SOUND));
 	int pk = bi::spawn ().ofs ();
 	Ent (pk).set (&qfields::classname, QS ("vr_wornpack"));
 	Ent (pk).set (&qfields::netname, QS ("backpack"));
@@ -825,7 +825,7 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	float d = 0.0f;
 	if (G->hit_kind == qk::QVR_HITKIND_SPLASH)
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_worn_backpack_pool_blast);
+		F (OFS_RETURN) = qvr::vr_worn_backpack_pool_blast.value;
 		share = qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN)));
 		kind = QS ("blast").id ();
 	}
@@ -835,7 +835,7 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 		const int df = qc::VR_Hit_InflictorFlags (inflictor);
 		if ((df & dmgf::fire) != 0 && (df & dmgf::noImpulse) != 0)
 		{
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_worn_backpack_pool_fire);
+			F (OFS_RETURN) = qvr::vr_worn_backpack_pool_fire.value;
 			share = qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN)));
 			kind = QS ("fire").id ();
 		}
@@ -860,7 +860,7 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	}
 	G->vr_wp_hit_counted = take * share;
 	Ent (pk).set (&qfields::vr_wp_dmg, E (pk)->vr_wp_dmg + G->vr_wp_hit_counted);
-	float pool = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_pool));
+	float pool = qbi::max_ (0.0f, qvr::vr_worn_backpack_pool.value);
 	qc::VR_WP_Log (Str (QI (
 	    bi::sprintf (QS ("%s on its pack (%.1f units off): %.1f damage counted, %.1f of %g"),
 	                 kind,
@@ -899,8 +899,8 @@ void VR_WP_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	{
 		if (QCPP_SEQ (kind, QS ("hit")))
 		{
-			t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_hit_roll)) * take;
-			float chance = qbi::min_ (1.0f, t0 / qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_hit_ref)));
+			t0 = qbi::max_ (0.0f, qvr::vr_worn_backpack_hit_roll.value) * take;
+			float chance = qbi::min_ (1.0f, t0 / qbi::max_ (1.0f, qvr::vr_worn_backpack_hit_ref.value));
 			if (chance > 0.0f)
 			{
 				torn = qbi::random () < chance;
@@ -926,7 +926,7 @@ void VR_WP_Impact (Ent m, glm::vec3, float xSpeed)
 	int pk = E (m)->vr_wp_pack.ofs ();
 	float t1 = E (pk)->vr_wp_baked;
 	if ((QCPP_ENOT (pk) || t1 || (E (pk)->vr_wp_state == qk::VR_WP_OFF) ||
-	     (xSpeed < qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_worn_backpack_impact)))) ||
+	     (xSpeed < qbi::max_ (0.5f, qvr::vr_worn_backpack_impact.value))) ||
 	    !bi::isragdoll (m))
 	{
 		return;

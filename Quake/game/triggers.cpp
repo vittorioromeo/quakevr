@@ -303,7 +303,7 @@ void trigger_secret ()
 	}
 	qc::trigger_multiple (self);
 	// Stupid hack because the skill global isn't set
-	float sk = qbi::cvar_hget (G->cvarh_skill);
+	float sk = ::skill.value;
 	if (sk == 0.0f)
 	{
 		glm::vec3 o = (self->mins + self->maxs) * 0.5f;
@@ -703,7 +703,7 @@ void trigger_onlyregistered_touch ()
 		return;
 	}
 	self.set (&qfields::attack_finished, G->time + 2.0f);
-	if (qbi::cvar_hget (G->cvarh_registered) != 0.0f)
+	if (::registered.value != 0.0f)
 	{
 		self.set (&qfields::message, QS (""));
 		qc::SUB_UseTargets ();

@@ -61,7 +61,7 @@ void cu_ExitIntermission ()
 		qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 		qc::WriteByte (to::everyone (), 2.0f);
 		qc::WriteByte (to::everyone (), 3.0f);
-		if (QI (QCPP_SNE (G->cu_inter_text, G->cu_string_null)))
+		if (QI (QCPP_SNE (G->cu_inter_text, game::Str {})))
 		{
 			qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 			qc::WriteString (to::everyone (), G->cu_inter_text);
@@ -323,8 +323,8 @@ void cu_move_player_to_intermission (Ent cu_client, Ent cu_spot)
 	cu_client.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	cu_client.set (&qfields::goalentity, cu_spot);
 	bi::setorigin (cu_client, E (cu_spot)->origin);
-	cu_client.set (&qfields::model, G->cu_string_null);
-	cu_client.set (&qfields::weaponmodel, G->cu_string_null);
+	cu_client.set (&qfields::model, game::Str {});
+	cu_client.set (&qfields::weaponmodel, game::Str {});
 	// need to get fog from any camera we jump to
 	qc::cu_fog_setFromEnt (cu_client, cu_spot);
 }
@@ -434,7 +434,7 @@ void cu_changelevel_do (Ent self)
 		game::bprint (E (G->other)->netname, QS (" exited the level\n"));
 	}
 	G->cu_nextmap = self->map;
-	if (QI (QCPP_SNE (self->message, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->message, game::Str {})))
 	{
 		G->cu_inter_text = self->message;
 	}

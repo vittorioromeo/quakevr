@@ -3,6 +3,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_mg.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -314,12 +315,12 @@ void MGH_KillWave ()
 	int t1 = I (86274); // (read before written on a path: the VM's slot)
 	// entity p=VR_Player(),e=find(world,MGH_category,MGH_CATEGORY_MONSTER);
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
-	int e = bi::find (G->world, fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
+	int e = bi::find (G->world, fld::MGH_category, QS (qk::MGH_CATEGORY_MONSTER)).ofs ();
 	// float count=0; while(e) { entity next=find(e,MGH_category,MGH_CATEGORY_MONSTER); if(e.health>0 && e.classname!="monster_zombie") { e.health=0; Killed(e,p); coun
 	float count = 0.0f;
 	while (frame.turn () && e)
 	{
-		int next = bi::find (Ent (e), fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
+		int next = bi::find (Ent (e), fld::MGH_category, QS (qk::MGH_CATEGORY_MONSTER)).ofs ();
 		float t0 = E (e)->health > 0.0f;
 		if (QI (t0))
 		{
@@ -376,7 +377,7 @@ void MGH_TestMonitor ()
 	}
 	// float fresh=FALSE; entity e=find(world,MGH_category,MGH_CATEGORY_MONSTER);
 	float fresh = 0.0f;
-	int e = bi::find (G->world, fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
+	int e = bi::find (G->world, fld::MGH_category, QS (qk::MGH_CATEGORY_MONSTER)).ofs ();
 	while (frame.turn () && e)
 	{
 		if (!QI (E (e)->MGH_test_seen))
@@ -395,7 +396,7 @@ void MGH_TestMonitor ()
 			                         E (e)->classname.bits ()));
 		}
 		// e=find(e,MGH_category,MGH_CATEGORY_MONSTER);
-		e = bi::find (Ent (e), fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
+		e = bi::find (Ent (e), fld::MGH_category, QS (qk::MGH_CATEGORY_MONSTER)).ofs ();
 	}
 	G->MGH_test_fodder = E (manager)->fodder;
 	G->MGH_test_elites = E (manager)->elites;
@@ -416,7 +417,7 @@ void MGH_TestFrame ()
 	{
 		qc::MGH_TestMonitor ();
 	}
-	request = qbi::cvar_hget (G->cvarh_vr_mg_horde_test);
+	request = qvr::vr_mg_horde_test.value;
 	if (!QI (request))
 	{
 		return;
@@ -649,7 +650,7 @@ void MGH_TestFrame ()
 						qc::MG_MonsterActivate (game::self ());
 						qc::MG_MonsterRunStart ();
 						// VR_Test_Check(m.MGH_category==MGH_CATEGORY_MONSTER && m.health>0,"authored deferred arena monster joins live wave accounting");
-						t0 = QCPP_SEQ (E (m)->MGH_category, G->MGH_CATEGORY_MONSTER_);
+						t0 = QCPP_SEQ (E (m)->MGH_category, QS (qk::MGH_CATEGORY_MONSTER));
 						if (QI (t0))
 						{
 							t1 = QI (E (m)->health > 0.0f);
@@ -677,14 +678,14 @@ void MGH_TestFrame ()
 					G->MGH_test_elites = 0.0f;
 					G->MGH_test_fodder = 0.0f;
 					// entity seen=find(world,MGH_category,MGH_CATEGORY_MONSTER); while(seen) { seen.MGH_test_seen=TRUE; seen=find(seen,MGH_category,MGH_CATEGORY_MONSTER); }
-					seen = bi::find (G->world, fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
+					seen = bi::find (G->world, fld::MGH_category, QS (qk::MGH_CATEGORY_MONSTER)).ofs ();
 					for (;;)
 					{
 						frame.loop ();
 						if (!seen)
 							break;
 						Ent (seen).set (&qfields::MGH_test_seen, 1.0f);
-						seen = bi::find (Ent (seen), fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
+						seen = bi::find (Ent (seen), fld::MGH_category, QS (qk::MGH_CATEGORY_MONSTER)).ofs ();
 					}
 					bi::dprint (QS ("mghordetest: wave monitor on\n"));
 				}

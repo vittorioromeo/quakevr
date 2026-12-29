@@ -120,7 +120,7 @@ void VR_GPT_Count (game::Str xHow)
 				gibs = gibs + 1.0f;
 				grab = grab + ((float)((int)E (e)->flags & (int)qk::FL_FORCEGRABBABLE) != 0.0f);
 				destroy = destroy + (E (e)->th_die == game::Fn (fnum::VR_Gib_Die));
-				if (qbi::cvar_hget (G->cvarh_developer) >= 2.0f)
+				if (::developer.value >= 2.0f)
 				{
 					bi::bprint (bi::sprintf (QS ("gibprops:   gib %s %s flags %g solid %g\n"),
 					                         E (e)->classname.bits (),
@@ -162,7 +162,7 @@ void VR_GibProps_TestFrame ()
 	QCPP_FN (VR_GibProps_TestFrame);
 	float t0, t1;
 	int m;
-	float request = qbi::cvar_hget (G->cvarh_vr_gibprops_test);
+	float request = qvr::vr_gibprops_test.value;
 	if (!QI (request))
 	{
 		return;

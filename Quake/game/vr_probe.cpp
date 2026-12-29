@@ -412,7 +412,7 @@ void VR_Probe_Kinds (float pass)
 			kind = kind + 1.0f;
 		}
 	}
-	test = qbi::cvar_hget (G->cvarh_vr_probe_test_spawn);
+	test = qvr::vr_probe_test_spawn.value;
 	if (test >= 2.0f)
 	{
 		kind = 0.0f;
@@ -427,8 +427,7 @@ void VR_Probe_Kinds (float pass)
 	}
 	if (test >= 1.0f)
 	{
-		qc::VR_Probe_Make (qc::VR_Probe_DispenserKind (qbi::cvar_hget (G->cvarh_vr_test_spawn)),
-		                   glm::vec3 (0.0f, 0.0f, 0.0f));
+		qc::VR_Probe_Make (qc::VR_Probe_DispenserKind (qvr::vr_test_spawn.value), glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
 s443755:
 	bi::dprint (bi::sprintf (QS ("probes: kinds ready %g (bits), monsters counted %g before, %g after\n"),

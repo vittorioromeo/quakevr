@@ -288,22 +288,22 @@ void printReceived()
     }
 }
 
+// The preferences `player` sent, or null: then the server's own.
+[[nodiscard]] static const float* sentBy(const edict_t* player)
+{
+    const int slot = player && sv.active && qcvm == &sv.qcvm ? progs::clientSlot(player) : -1;
+    return slot >= 0 && received.get(slot).has ? received.get(slot).values : nullptr;
+}
+
 float value(int pref, const cvar_t* var, const edict_t* player)
 {
-    if (pref >= 0 && pref < prefCount && player && sv.active && qcvm == &sv.qcvm) // (a slot without them: the own)
-    {
-        const int slot = progs::clientSlot(player);
-        if (slot >= 0 && received.get(slot).has)
-        {
-            return received.get(slot).values[pref];
-        }
-    }
-    return var ? var->value : 0.f;
+    const float* sent = pref >= 0 && pref < prefCount ? sentBy(player) : nullptr;
+    return sent ? sent[pref] : var ? var->value : 0.f;
 }
 
 float of(const cvar_t& var, const edict_t* player)
 {
-    return value(indexOf(&var), &var, player);
+    return sentBy(player) ? value(indexOf(&var), &var, player) : var.value; // (no search when none were sent)
 }
 
 // Keep the full-precision local sample synchronous. The receiver writes directly

@@ -46,13 +46,6 @@ void VR_Test_Begin (Str tag)
 	G->vr_test_flags = 0.0f;
 	// (a test inside another given up: forgotten)
 	G->vr_test_nested = 0.0f;
-	if (G->vr_cvar_handles_bad > 0.0f)
-	{
-		G->vr_test_fail = 1.0f;
-		bi::bprint (bi::sprintf (QS ("%s: FAIL %g cvar handle(s) name no cvar or tunable (\"cvar_hmake: unknown\" lines)\n"),
-		                         tag,
-		                         G->vr_cvar_handles_bad));
-	}
 }
 
 // vr_testutil.qc:36
@@ -119,6 +112,14 @@ void VR_Test_Count (float ok)
 void VR_Test_Verdict ()
 {
 	QCPP_FN (VR_Test_Verdict);
+	if (const int unknown = VR_QC_SettingsUnknown ())
+	{
+		G->vr_test_fail += 1.0f;
+		bi::bprint (
+		    bi::sprintf (QS ("%s: FAIL %g name(s) read by bi::setting are no setting (\"which is no setting\" lines)\n"),
+		                 G->vr_test_tag,
+		                 (float)unknown));
+	}
 	int line = bi::sprintf (QS ("%s: %g passed, %g failed"), G->vr_test_tag, G->vr_test_pass, G->vr_test_fail).id ();
 	if ((float)((int)G->vr_test_flags & (int)qk::VR_TEST_ECHO) != 0.0f)
 	{

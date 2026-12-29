@@ -45,55 +45,55 @@ float VR_Attr_StatOf (float bit, float stat)
 	}
 	if (stat == qk::VR_ATTR_ST_FIRERATE)
 	{
-		return qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_elite_firerate));
+		return qbi::max_ (0.0500000007f, qvr::vr_elite_firerate.value);
 	}
 	if (stat == qk::VR_ATTR_ST_REACTION)
 	{
-		return qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_elite_reaction));
+		return qbi::max_ (0.0f, qvr::vr_elite_reaction.value);
 	}
 	if (stat == qk::VR_ATTR_ST_ACCURACY)
 	{
-		return qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_elite_accuracy));
+		return qbi::max_ (0.0500000007f, qvr::vr_elite_accuracy.value);
 	}
 	if (stat == qk::VR_ATTR_ST_AGGRESSION)
 	{
-		return qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_elite_aggression));
+		return qbi::max_ (0.0f, qvr::vr_elite_aggression.value);
 	}
 	if (stat == qk::VR_ATTR_ST_SPEED)
 	{
-		return qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_elite_speed));
+		return qbi::max_ (0.0f, qvr::vr_elite_speed.value);
 	}
 	if (stat == qk::VR_ATTR_ST_MELEE)
 	{
-		return qbi::min_ (3.0f, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_elite_melee)));
+		return qbi::min_ (3.0f, qbi::max_ (0.100000001f, qvr::vr_elite_melee.value));
 	}
 	if (stat == qk::VR_ATTR_ST_PAIN)
 	{
-		return qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_elite_pain)));
+		return qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_elite_pain.value));
 	}
 	if (stat == qk::VR_ATTR_ST_AIMLAG)
 	{
-		return qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_elite_aimlag));
+		return qbi::max_ (0.0f, qvr::vr_elite_aimlag.value);
 	}
 	if (stat == qk::VR_ATTR_ST_TURN)
 	{
-		return qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_elite_turn));
+		return qbi::max_ (0.100000001f, qvr::vr_elite_turn.value);
 	}
 	if (stat == qk::VR_ATTR_ST_HEALTH)
 	{
-		return qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_elite_health));
+		return qbi::max_ (0.100000001f, qvr::vr_elite_health.value);
 	}
 	if (stat == qk::VR_ATTR_ST_RECOVER)
 	{
-		return qbi::min_ (4.0f, qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_elite_recover)));
+		return qbi::min_ (4.0f, qbi::max_ (0.25f, qvr::vr_elite_recover.value));
 	}
 	if (stat == qk::VR_ATTR_ST_GETUP)
 	{
-		return qbi::min_ (4.0f, qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_elite_getup)));
+		return qbi::min_ (4.0f, qbi::max_ (0.25f, qvr::vr_elite_getup.value));
 	}
 	if (stat == qk::VR_ATTR_ST_STEADY)
 	{
-		return qbi::min_ (10.0f, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_elite_steady)));
+		return qbi::min_ (10.0f, qbi::max_ (0.100000001f, qvr::vr_elite_steady.value));
 	}
 	return 1.0f;
 }
@@ -230,8 +230,8 @@ float VR_Elite_Rolls (Ent e, float chance)
 {
 	QCPP_FN (VR_Elite_Rolls);
 	// (skill: set at worldspawn too since elitereload, before the map's entities spawn: world.cpp)
-	if (((!qbi::cvar_hget (G->cvarh_vr_elite_spawn) || (G->skill < 2.0f) || (G->vr_agr_hold > 0.0f)) ||
-	     G->vr_ar_hold_roll || !E (e)->vr_ag) ||
+	if (((!qvr::vr_elite_spawn.value || (G->skill < 2.0f) || (G->vr_agr_hold > 0.0f)) || G->vr_ar_hold_roll ||
+	     !E (e)->vr_ag) ||
 	    G->deathmatch || (float)((int)E (e)->vr_attrs & (int)qk::VR_ATTR_ELITE))
 	{
 		return 0.0f;
@@ -262,7 +262,7 @@ void VR_Attr_Spawned (Ent e)
 		qc::VR_Attr_Set (e, qk::VR_ATTR_ELITE, 1.0f);
 		return;
 	}
-	if (qc::VR_Elite_Rolls (e, qbi::cvar_hget (G->cvarh_vr_elite_spawn_chance)) != 0.0f)
+	if (qc::VR_Elite_Rolls (e, qvr::vr_elite_spawn_chance.value) != 0.0f)
 	{
 		qc::VR_Attr_Set (e, qk::VR_ATTR_ELITE, 1.0f);
 		bi::dprint (bi::sprintf (QS ("elite: %s rolled elite (skill %g)\n"), E (e)->classname.bits (), G->skill));

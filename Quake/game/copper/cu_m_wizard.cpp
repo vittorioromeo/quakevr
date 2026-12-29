@@ -308,7 +308,7 @@ void cu_monster_wizard_spawn ()
 	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_Wiz_Pain));
 	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_wiz_die));
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_WizardCheckAttack));
-	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->deathtype, game::Str {}))
 	{
 		game::self ().set (&qfields::deathtype, QS ("was scragged by a Scrag"));
 	}

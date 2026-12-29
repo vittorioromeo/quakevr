@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -588,7 +589,7 @@ void ad_sweeper_fire_laser (Ent self, float ad_offset)
 		return;
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
 	glm::vec3 ad_org = self->origin + (G->v_right * ad_offset);
 	glm::vec3 ad_dir = qc::ad_SUB_orgEnemyTarget (self) + glm::vec3 (0.0f, 0.0f, 12.0f);
@@ -829,23 +830,23 @@ void ad_monster_sweeper ()
 			self.set (&qfields::ad_exactskin, 1.0f);
 		}
 		// Copy of enforcer laser
-		bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
-		bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
-		bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_LASER));
+		bi::precache_sound (QS (qk::ad_SOUND_LASER_FIRE));
+		bi::precache_sound (QS (qk::ad_SOUND_LASER_HIT));
 		self.set (&qfields::ad_part_trstyle, qk::ad_PARTICLE_TRAIL_RED);
 		// Red hazard plasma
-		self.set (&qfields::ad_attack_proj2, game::Str (G->ad_MODEL_PROJ_SWEEPER2R));
+		self.set (&qfields::ad_attack_proj2, QS ("progs/proj_sweeper2r.mdl"));
 		// Floating mine
 	}
 	else
 	{
-		bi::precache_model (Str (G->ad_MODEL_PROJ_SWEEPER1));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_SWEEPER1));
 		bi::precache_sound (QS ("sweeper/mine_launch.wav"));
 		bi::precache_sound (QS ("sweeper/mine_fire.wav"));
 		bi::precache_sound (QS ("sweeper/mine_hit.wav"));
 		self.set (&qfields::ad_part_trstyle, qk::ad_PARTICLE_TRAIL_BLUE);
 		// Blue hazard plasma
-		self.set (&qfields::ad_attack_proj2, game::Str (G->ad_MODEL_PROJ_SWEEPER2B));
+		self.set (&qfields::ad_attack_proj2, QS ("progs/proj_sweeper2b.mdl"));
 	}
 	bi::precache_model (self->ad_attack_proj2);
 	bi::precache_sound (QS ("sweeper/hazard_fire.wav"));

@@ -11,7 +11,6 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_armedkinds.h"
-#include "../vr/tunables/vr_tunables_misc_a.hpp"
 
 using game::Ent;
 

@@ -192,8 +192,8 @@ void monster_knight ()
 	{
 		return;
 	}
-	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_knight, $painb9, knight_painb9); // VR: knocked down (vr_knockdown.qc): low: painb9 on rises
-	qc::VR_Knockdown_SetupOwn (game::self (), G->cvarh_vr_knockdown_chance_knight, 39.0f, game::Fn (fnum::knight_painb9));
+	// VR_Knockdown_SetupOwn(vr_knockdown_chance_knight, $painb9, knight_painb9); // VR: knocked down (vr_knockdown.qc): low: painb9 on rises
+	qc::VR_Knockdown_SetupOwn (game::self (), 39.0f, game::Fn (fnum::knight_painb9));
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (G->self);

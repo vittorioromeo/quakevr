@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_func.h"
@@ -178,7 +179,7 @@ void ad_trap_sawblade_on (Ent self)
 	bi::setmodel (self, self->mdl);
 	// Use pre-defined size
 	bi::setsize (self, self->ad_bbmins, self->ad_bbmaxs);
-	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	// reset velocity/rotation
 	self.set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -202,16 +203,16 @@ void ad_trap_sawbladey ()
 		{
 			if (QCPP_SEQ (self->noise, QS ("")))
 			{
-				self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+				self.set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 			}
 			if (QCPP_SEQ (self->noise1, QS ("")))
 			{
-				self.set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
+				self.set (&qfields::noise1, QS (qk::ad_SOUND_EMPTY));
 			}
 			// lunaran
 			if (QCPP_SEQ (self->noise2, QS ("")))
 			{
-				self.set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
+				self.set (&qfields::noise2, QS (qk::ad_SOUND_EMPTY));
 			}
 		}
 		bi::precache_sound (self->noise);

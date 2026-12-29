@@ -223,7 +223,7 @@ void SetChangeParms ()
 	{
 		game::self ().set (&qfields::health, carryHealthCap * 0.5f);
 	}
-	G->teamplay = qbi::cvar_hget (G->cvarh_teamplay);
+	G->teamplay = ::teamplay.value;
 	if (G->teamplay >= qk::TEAM_CTF)
 	{
 		qc::SetNewParms ();
@@ -309,21 +309,18 @@ void SetChangeParms ()
 void OnSpawnServerBeforeLoad ()
 {
 	QCPP_FN (OnSpawnServerBeforeLoad);
-	qc::VR_CVars_InitAllHandles ();
 }
 
 // client.qc:190
 void OnSpawnServerAfterLoad ()
 {
 	QCPP_FN (OnSpawnServerAfterLoad);
-	qc::VR_CVars_InitAllHandles ();
 }
 
 // client.qc:200
 void OnLoadGame ()
 {
 	QCPP_FN (OnLoadGame);
-	qc::VR_CVars_InitAllHandles ();
 	// (the map's boxes rolled before the save; an older save's flag was not kept)
 	G->vr_ammobox_rolled_map = 1.0f;
 	// (the skewered gibs' list: an older save had none)
@@ -343,8 +340,7 @@ void OnLoadGame ()
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && p)
 	{
-		Ent (p).set (&qfields::vr_weapon_load_until,
-		             G->time + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_weapon_load_grace)));
+		Ent (p).set (&qfields::vr_weapon_load_until, G->time + qbi::max_ (0.0f, qvr::vr_weapon_load_grace.value));
 		Ent (p).set (&qfields::vr_weapon_load_main, qc::VRGetEntWeaponInst (Ent (p), qk::cVR_MainHand));
 		Ent (p).set (&qfields::vr_weapon_load_off, qc::VRGetEntWeaponInst (Ent (p), qk::cVR_OffHand));
 		qc::VR_ADGun_EnsureCarried (Ent (p));
@@ -780,7 +776,7 @@ void GotoNextMap ()
 	QCPP_FN (GotoNextMap);
 	int ternary;
 	// if samelevel is set, stay on same level
-	if (qbi::cvar_hget (G->cvarh_samelevel) != 0.0f)
+	if (::samelevel.value != 0.0f)
 	{
 		bi::changelevel (G->mapname);
 		return;
@@ -838,7 +834,7 @@ void ExitIntermission ()
 			qc::WriteByte (to::everyone (), qk::SVC_CDTRACK);
 			qc::WriteByte (to::everyone (), 2.0f);
 			qc::WriteByte (to::everyone (), 3.0f);
-			if (!QI (qbi::cvar_hget (G->cvarh_registered)))
+			if (!QI (::registered.value))
 			{
 				qc::WriteByte (to::everyone (), qk::SVC_FINALE);
 				// WriteString(MSG_ALL, "As the corpse of the monstrous entity\nChthon sinks back into the lava whence\nit rose, you grip the Rune of Earth\nMagic tightly. Now tha
@@ -937,7 +933,7 @@ void ExitIntermission ()
 			bi::localcmd (QS ("disconnect\nmenu_credits\n"));
 			return;
 		}
-		if (!QI (qbi::cvar_hget (G->cvarh_registered)))
+		if (!QI (::registered.value))
 		{
 			qc::WriteByte (to::everyone (), qk::SVC_SELLSCREEN);
 			return;
@@ -1084,7 +1080,7 @@ void changelevel_touch ()
 	{
 		return;
 	}
-	float noexit = qbi::cvar_hget (G->cvarh_noexit);
+	float noexit = ::noexit.value;
 	int t0 = QI (noexit == 1.0f);
 	if (!t0)
 	{
@@ -1103,7 +1099,7 @@ void changelevel_touch ()
 	}
 	G->nextmap = E (G->self)->map;
 	if (QCPP_SEQ (G->mapname, QS ("vrcalibration")) && QCPP_SEQ (G->nextmap, QS ("vrstart")) && (!G->deathmatch) &&
-	    !G->coop && !qbi::cvar_hget (G->cvarh_vr_tutorial_started))
+	    !G->coop && !qvr::vr_tutorial_started.value)
 	{
 		G->nextmap = QS ("vrtutorial");
 		bi::cvar_set (QS ("skill"), QS ("0"));
@@ -1981,7 +1977,7 @@ void NextLevel ()
 	// (id1's episode cycle by rune bits; MG3's start has its own exit)
 	if (QCPP_SEQ (G->mapname, QS ("start")) && !qc::MG3_Campaign ())
 	{
-		if (!QI (qbi::cvar_hget (G->cvarh_registered)))
+		if (!QI (::registered.value))
 		{
 			G->mapname = QS ("e1m1");
 		}
@@ -2036,8 +2032,8 @@ void CheckRules (Ent self)
 	{
 		return;
 	}
-	float timelimit = qbi::cvar_hget (G->cvarh_timelimit) * 60.0f;
-	float fraglimit = qbi::cvar_hget (G->cvarh_fraglimit);
+	float timelimit = ::timelimit.value * 60.0f;
+	float fraglimit = ::fraglimit.value;
 	// 1998-07-27 Timelimit/Fraglimit fix by Maddes
 	if ((G->deathmatch && timelimit) && (G->time >= timelimit))
 	{
@@ -2387,8 +2383,8 @@ void VR_WaterClimb_Climbed (float, float, float)
 float VR_WaterJumpByHand (Ent self)
 {
 	QCPP_FN (VR_WaterJumpByHand);
-	// return self.ishuman && !VR_FlatPlay(self) && !cvar_hget(cvarh_vr_water_jump); (climbing always on: tutpanels)
-	return float ((self->ishuman && !qc::VR_FlatPlay (self)) && !qbi::cvar_hget (G->cvarh_vr_water_jump));
+	// return self.ishuman && !VR_FlatPlay(self) && !vr_water_jump; (climbing always on: tutpanels)
+	return float ((self->ishuman && !qc::VR_FlatPlay (self)) && !qvr::vr_water_jump.value);
 }
 
 // client.qc:2011
@@ -2858,8 +2854,7 @@ void PlayerPostThink ()
 	qc::VR_ShotImpacts ();
 	float crushCushion = 0.0f;
 	float crushGate = qbi::max_ (100.0f,
-	                             qbi::min_ (qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_speed),
-	                                        qbi::cvar_hget (G->cvarh_vr_ragimpact_stomp_speed)));
+	                             qbi::min_ (qvr::vr_ragimpact_crush_speed.value, qvr::vr_ragimpact_stomp_speed.value));
 	if ((E (G->self)->jump_flag <= (0.0f - crushGate)) && (E (G->self)->health > 0.0f) &&
 	    ((float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) ||
 	     (E (G->self)->velocity.z > (E (G->self)->jump_flag * 0.5f))))
@@ -2867,7 +2862,7 @@ void PlayerPostThink ()
 		float onFloor = (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) != 0.0f ? 1.0f : 0.0f;
 		if (qc::VR_RagImpact_Crush (G->self, 0.0f - E (G->self)->jump_flag, onFloor) != 0.0f)
 		{
-			crushCushion = qbi::cvar_hget (G->cvarh_vr_ragimpact_crush_cushion) != 0.0f;
+			crushCushion = qvr::vr_ragimpact_crush_cushion.value != 0.0f;
 		}
 	}
 	if ((E (G->self)->jump_flag < 0.0f) && (float)((int)E (G->self)->flags & (int)qk::FL_ONGROUND) &&
@@ -2949,7 +2944,7 @@ void ClientConnect ()
 	qc::SetMOTD (game::self ());
 	if ((G->parm14 < 0.0f) && (G->teamplay > 0.0f))
 	{
-		if ((float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_USE_COLOR) != 0.0f)
+		if ((float)((int)::gamecfg.value & (int)qk::GAMECFG_USE_COLOR) != 0.0f)
 		{
 			// accept joining players color if legal
 			game::self ().set (&qfields::steam, E (G->self)->team);
@@ -3056,7 +3051,7 @@ void ClientObituary (Ent self, Ent targ, Ent attacker)
 				}
 				if (G->teamplay && QF (t0))
 				{
-					if ((float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_ALLOW_CHG) != 0.0f)
+					if ((float)((int)::gamecfg.value & (int)qk::GAMECFG_ALLOW_CHG) != 0.0f)
 					{
 						announce (QS (" changed teams\n"));
 						return;
@@ -3838,7 +3833,7 @@ void VR_Headbutt_Hit (float xThreshold)
 	dir = qbi::normalize (E (G->self)->headbutt_max_vec);
 	t0 = qbi::vlen (E (G->self)->headbutt_max_vec) / xThreshold;
 	t0 = qbi::min_ (3.0f, t0);
-	dmg = t0 * qbi::cvar_hget (G->cvarh_vr_headbutt_damage);
+	dmg = t0 * qvr::vr_headbutt_damage.value;
 	head = qc::VRGetHeadPos (G->self);
 	victim = qc::VR_Headbutt_Target (game::self (), head, dir).ofs ();
 	if (victim == G->world.ofs ())
@@ -3898,7 +3893,7 @@ void PlayerVRMeleeHeadbutt ()
 {
 	QCPP_FN (PlayerVRMeleeHeadbutt);
 	float t1 = F (80749); // (read before written on a path: the VM's slot)
-	float t0 = !qbi::cvar_hget (G->cvarh_vr_headbutt);
+	float t0 = !qvr::vr_headbutt.value;
 	if (!QI (t0))
 	{
 		t1 = !E (G->self)->ishuman;
@@ -3913,7 +3908,7 @@ void PlayerVRMeleeHeadbutt ()
 		game::self ().set (&qfields::in_headbutt, 0.0f);
 		return;
 	}
-	float threshold = qbi::max_ (0.300000012f, qbi::cvar_hget (G->cvarh_vr_headbutt_speed));
+	float threshold = qbi::max_ (0.300000012f, qvr::vr_headbutt_speed.value);
 	float speed = qbi::vlen (E (G->self)->headvel);
 	t0 = speed >= threshold;
 	if (QI (t0))

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_mg.h"
 #include "decls/vr.h"
 #include "gview/vr_mg_rope.h"
@@ -53,7 +54,7 @@ float MG_misc_rope_spawn_models (Ent self, float cnt)
 		Ent (e).set (&qfields::takedamage, qk::DAMAGE_NO);
 		Ent (e).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		bi::setsize (Ent (e), glm::vec3 (-4.0f, -4.0f, 0.0f), glm::vec3 (4.0f, 4.0f, 128.0f));
-		bi::setmodel (Ent (e), Str (G->misc_rope_mdl));
+		bi::setmodel (Ent (e), QS (qk::misc_rope_mdl));
 		Ent (e).set (&qfields::frame, 3.0f);
 		Ent (e).set (&qfields::skin, self->skin);
 		Ent (e).set (&qfields::chain, self->chain);
@@ -98,8 +99,8 @@ void misc_rope (Ent self)
 	{
 		return;
 	}
-	bi::precache_model (Str (G->misc_rope_mdl));
-	bi::setmodel (self, Str (G->misc_rope_mdl));
+	bi::precache_model (QS (qk::misc_rope_mdl));
+	bi::setmodel (self, QS (qk::misc_rope_mdl));
 	self.set (&qfields::oldorigin, self->origin);
 	self.set (&qfields::count, 0.0f);
 	self.set (&qfields::solid, qk::SOLID_NOT);

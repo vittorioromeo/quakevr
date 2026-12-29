@@ -358,7 +358,9 @@ def check(device, lines, dumps, validate):
                 got = [g for g in got if '"2D"' not in g]  # (where there is something to draw)
                 samples = int(play_samples[1])
                 want = {"foam", "late", "oit", "wash", "distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "under", "temporal", "bloom"}
-                wanted = [w for w in chain(want, 1, samples, False, tiler, still=False) if not w.startswith("DRAWS")]  # (in play the hooks really draw)
+                # The live map draws the single-sample shadow atlas before the view, even under MSAA.
+                wanted = [line("before", "shadow atlas", 1, 1, ["shadow atlas clear/store"])]
+                wanted += [w for w in chain(want, 1, samples, False, tiler, still=False) if not w.startswith("DRAWS")]  # (in play the hooks really draw)
                 wanted += [line("views", "warp and scale", 1, 1, ["composite colors discard/store"])] if samples > 1 else []
                 wanted += [line("window", "window post", 1, 1, ["window discard/store"])]
                 if samples == 1:  # (nothing to resolve: the scene is drawn into the window's composite itself)

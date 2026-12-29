@@ -87,7 +87,7 @@ void VR_ADMelee_Ensure (float xKind)
 	int e = bi::spawn ().ofs ();
 	bi::setmodel (Ent (e), Str (QI (qc::VR_ADMelee_Model (xKind).bits ())));
 	bi::remove (Ent (e));
-	if (xKind == qk::VR_ADMELEE_FLAIL && qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+	if (xKind == qk::VR_ADMELEE_FLAIL && qvr::vr_ad_mounted.value)
 	{
 		// (its chain's rattle: VR_Flail_Rattle)
 		bi::precache_sound (QS ("gibs/gibchain.wav"));
@@ -100,7 +100,7 @@ void VR_ADMelee_Ensure (float xKind)
 void VR_ADMelee_Prepare (float xClass)
 {
 	QCPP_FN (VR_ADMelee_Prepare);
-	if (qbi::cvar_hget (G->cvarh_vr_admelee_drops) != 0.0f)
+	if (qvr::vr_admelee_drops.value != 0.0f)
 	{
 		qc::VR_ADMelee_Ensure (qc::VR_ADMelee_ForClass (xClass));
 	}
@@ -178,7 +178,7 @@ float VR_ADMelee_KnightSwordOf (float t)
 float VR_ADMelee_PhantomDrop (Ent self)
 {
 	QCPP_FN (VR_ADMelee_PhantomDrop);
-	if (!qbi::cvar_hget (G->cvarh_vr_admelee_drops) || QCPP_SNE (self->classname, QS ("monster_sword")))
+	if (!qvr::vr_admelee_drops.value || QCPP_SNE (self->classname, QS ("monster_sword")))
 	{
 		return 0.0f;
 	}
@@ -192,7 +192,7 @@ float VR_ADMelee_PhantomDrop (Ent self)
 void VR_ADMelee_Drop (Ent self)
 {
 	QCPP_FN (VR_ADMelee_Drop);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_admelee_drops)))
+	if (!QI (qvr::vr_admelee_drops.value))
 	{
 		return;
 	}
@@ -201,10 +201,10 @@ void VR_ADMelee_Drop (Ent self)
 	{
 		if (qc::VR_ADMelee_PhantomDrop (self) != 0.0f)
 		{
-			self.set (&qfields::ad_gib3mdl, G->ad_string_null);
-			self.set (&qfields::ad_gib2mdl, G->ad_string_null);
-			self.set (&qfields::ad_gib1mdl, G->ad_string_null);
-			bi::setmodel (self, G->ad_string_null);
+			self.set (&qfields::ad_gib3mdl, game::Str {});
+			self.set (&qfields::ad_gib2mdl, game::Str {});
+			self.set (&qfields::ad_gib1mdl, game::Str {});
+			bi::setmodel (self, game::Str {});
 		}
 		return;
 	}
@@ -216,11 +216,11 @@ void VR_ADMelee_Drop (Ent self)
 		if (self->ad_classtype == qk::ad_CT_MONDLORD)
 		{
 			// (the death lord's sword is its second gib, its head the first)
-			self.set (&qfields::ad_gib2mdl, G->ad_string_null);
+			self.set (&qfields::ad_gib2mdl, game::Str {});
 		}
 		else
 		{
-			self.set (&qfields::ad_gib1mdl, G->ad_string_null);
+			self.set (&qfields::ad_gib1mdl, game::Str {});
 		}
 		bi::dprint (bi::sprintf (QS ("admelee: %s drops a %s\n"),
 		                         self->classname.bits (),
@@ -234,12 +234,12 @@ void VR_ADMelee_Drop (Ent self)
 	}
 	qc::VR_ADMelee_DropOne (self, kind, 1.0f);
 	// (it fell as ours: AD's gibs throw no second one)
-	self.set (&qfields::ad_gib1mdl, G->ad_string_null);
+	self.set (&qfields::ad_gib1mdl, game::Str {});
 	if (kind == qk::VR_ADMELEE_FURY)
 	{
 		// (its left hand's)
 		qc::VR_ADMelee_DropOne (self, kind, -1.0f);
-		self.set (&qfields::ad_gib2mdl, G->ad_string_null);
+		self.set (&qfields::ad_gib2mdl, game::Str {});
 	}
 	float t1 = qc::VR_ADMelee_Name (kind).bits ();
 	bi::dprint (bi::sprintf (QS ("admelee: %s drops its %s%s\n"),
@@ -252,14 +252,14 @@ void VR_ADMelee_Drop (Ent self)
 void VR_Flail_Rattle (Ent p, float, float xSpeed)
 {
 	QCPP_FN (VR_Flail_Rattle);
-	if (!qbi::cvar_hget (G->cvarh_vr_flail_rattle) || !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+	if (!qvr::vr_flail_rattle.value || !qvr::vr_ad_mounted.value)
 	{
 		return;
 	}
 	G->vr_flail_rattles = G->vr_flail_rattles + 1.0f;
-	// sound(p, CHAN_AUTO, VR_FLAIL_RATTLE, min(1, cvar_hget(cvarh_vr_flail_rattle) * (0.25 + xSpeed / 25)), ATTN_NORM);
-	float t91 = qbi::min_ (1.0f, qbi::cvar_hget (G->cvarh_vr_flail_rattle) * (0.25f + (xSpeed / 25.0f)));
-	qc::sound (p, qk::CHAN_AUTO, Str (G->VR_FLAIL_RATTLE_), t91, qk::ATTN_NORM);
+	// sound(p, CHAN_AUTO, VR_FLAIL_RATTLE, min(1, vr_flail_rattle * (0.25 + xSpeed / 25)), ATTN_NORM);
+	float t91 = qbi::min_ (1.0f, qvr::vr_flail_rattle.value * (0.25f + (xSpeed / 25.0f)));
+	qc::sound (p, qk::CHAN_AUTO, QS ("gibs/gibchain.wav"), t91, qk::ATTN_NORM);
 }
 
 // vr_ad_melee.qc:202
@@ -267,7 +267,7 @@ void VR_Flail_Hit (Ent p, float xHand, Ent t, glm::vec3 xAt, glm::vec3 xDir, flo
 {
 	QCPP_FN (VR_Flail_Hit);
 	float before;
-	float least = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flail_min_speed));
+	float least = qbi::max_ (0.0f, qvr::vr_flail_min_speed.value);
 	if (((xSpeed <= least) || (E (p)->health <= 0.0f)) || !(float)((int)E (p)->flags & (int)qk::FL_CLIENT))
 	{
 		return;
@@ -284,10 +284,10 @@ void VR_Flail_Hit (Ent p, float xHand, Ent t, glm::vec3 xAt, glm::vec3 xDir, flo
 		// (a prop that takes no damage: the head knocks it, in the physics)
 		return;
 	}
-	t3 = qbi::cvar_hget (G->cvarh_vr_flail_damage) * xMass;
-	float dmg = (t3 * (xSpeed - least)) * (xBoth != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flail_2h)) : 1.0f);
-	float most = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flail_max_damage));
-	dmg = qbi::min_ (qbi::max_ (dmg, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flail_min_damage))), most);
+	t3 = qvr::vr_flail_damage.value * xMass;
+	float dmg = (t3 * (xSpeed - least)) * (xBoth != 0.0f ? qbi::max_ (0.0f, qvr::vr_flail_2h.value) : 1.0f);
+	float most = qbi::max_ (0.0f, qvr::vr_flail_max_damage.value);
+	dmg = qbi::min_ (qbi::max_ (dmg, qbi::max_ (0.0f, qvr::vr_flail_min_damage.value)), most);
 	if (dmg <= 0.0f)
 	{
 		return;
@@ -339,7 +339,7 @@ void VR_Flail_Hit (Ent p, float xHand, Ent t, glm::vec3 xAt, glm::vec3 xDir, flo
 	G->vr_flail_hits = G->vr_flail_hits + 1.0f;
 	G->vr_flail_last = dmg;
 	G->vr_flail_last_speed = xSpeed;
-	if (qbi::cvar_hget (G->cvarh_vr_flail_debug) != 0.0f)
+	if (qvr::vr_flail_debug.value != 0.0f)
 	{
 		bi::bprint (bi::sprintf (QS ("flail: hand %g hit %s at %.1f m/s, %.1f kg%s: damage %.1f (health %g before)\n"),
 		                         xHand,
@@ -389,13 +389,13 @@ void VR_FlailHead_Think (Ent self)
 {
 	QCPP_FN (VR_FlailHead_Think);
 	int w = qc::VR_FlailHead_Handle (self).ofs ();
-	if (QCPP_ENOT (w) || !qbi::cvar_hget (G->cvarh_vr_flail_world))
+	if (QCPP_ENOT (w) || !qvr::vr_flail_world.value)
 	{
 		if (w)
 		{
 			Ent (w).set (&qfields::vr_fuellink, G->world);
 		}
-		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+		if (::developer.value != 0.0f)
 		{
 			bi::dprint (bi::sprintf (QS ("admelee: a flail's head at %v goes with its handle\n"), self->origin));
 		}
@@ -417,7 +417,7 @@ void VR_FlailHead_Impact (float xSpeed)
 	QCPP_FN (VR_FlailHead_Impact);
 	float ternary;
 	int w = qc::VR_FlailHead_Handle (G->self).ofs ();
-	float t0 = qbi::cvar_hget (G->cvarh_developer);
+	float t0 = ::developer.value;
 	float t1 = G->other != G->world;
 	if (t0 && t1)
 	{
@@ -473,8 +473,7 @@ void VR_FlailHead_Attach (Ent xGun, Ent xFrom)
 {
 	QCPP_FN (VR_FlailHead_Attach);
 	int t90;
-	float t0 = (!qc::VR_FlailHead_IsFlail (xGun) || !qbi::cvar_hget (G->cvarh_vr_flail_world)) ||
-	           !qbi::cvar_hget (G->cvarh_vr_ad_mounted);
+	float t0 = (!qc::VR_FlailHead_IsFlail (xGun) || !qvr::vr_flail_world.value) || !qvr::vr_ad_mounted.value;
 	if (!QI (t0))
 	{
 		t90 = qc::VR_FlailHead_Of (xGun).ofs ();
@@ -490,7 +489,7 @@ void VR_FlailHead_Attach (Ent xGun, Ent xFrom)
 	Ent (h).set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	Ent (h).set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 	// setmodel(h, VR_FLAILHEAD_MODEL);
-	bi::setmodel (Ent (h), Str (G->VR_FLAILHEAD_MODEL_));
+	bi::setmodel (Ent (h), QS ("progs/w_blueflail.mdl#flailhead"));
 	glm::vec3 v0 = bi::modelbounds (Ent (h), 0.0f);
 	bi::setsize (Ent (h), v0, bi::modelbounds (Ent (h), 1.0f));
 	Ent (h).set (&qfields::owner, xGun);
@@ -529,7 +528,7 @@ void VR_FlailHead_Attach (Ent xGun, Ent xFrom)
 	{
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (xGun)->angles.y);
 		v0 = E (xGun)->origin;
-		t0 = qbi::cvar_hget (G->cvarh_vr_flail_chain);
+		t0 = qvr::vr_flail_chain.value;
 		t0 = t0 * qc::VRMetersToUnits ();
 		at = (v0 + (G->v_right * qbi::min_ (24.0f, qbi::max_ (2.0f, t0 * 0.899999976f)))) + glm::vec3 (0.0f, 0.0f, 4.0f);
 		bi::traceline (E (xGun)->origin, at, 1.0f, xGun);
@@ -554,7 +553,7 @@ void VR_FlailHead_Attach (Ent xGun, Ent xFrom)
 	Ent (h).set (&qfields::velocity, vel);
 	Ent (h).set (&qfields::vr_fuellink, xGun);
 	xGun.set (&qfields::vr_fuellink, Ent (h));
-	Ent (h).set (&qfields::vr_prop_mass, qbi::max_ (0.200000003f, qbi::cvar_hget (G->cvarh_vr_flail_mass)));
+	Ent (h).set (&qfields::vr_prop_mass, qbi::max_ (0.200000003f, qvr::vr_flail_mass.value));
 	Ent (h).set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	Ent (h).set (&qfields::vr_impact, game::Fn (fnum::VR_FlailHead_Impact));
 	// (not thrown yet: QVR_THROWHIT_NEVER_HIT, 0, is a throw in flight)
@@ -577,7 +576,7 @@ void VR_FlailHead_Attach (Ent xGun, Ent xFrom)
 	Ent (h).set (&qfields::think, game::Fn (fnum::VR_FlailHead_Think));
 	Ent (h).set (&qfields::nextthink, G->time + 0.00999999978f);
 	G->vr_flailhead_made = G->vr_flailhead_made + 1.0f;
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("admelee: a flail's head made at %v, %.1f from its handle (%s)\n"),
 		                         at,
@@ -624,7 +623,7 @@ void VR_FlailHead_Frame ()
 		return;
 	}
 	G->vr_flailhead_next = G->time + 0.5f;
-	if (!qbi::cvar_hget (G->cvarh_vr_flail_world) || !qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+	if (!qvr::vr_flail_world.value || !qvr::vr_ad_mounted.value)
 	{
 		return;
 	}
@@ -936,17 +935,17 @@ void VR_ADMelee_Think ()
 		t1 = F (OFS_RETURN);
 		if (G->vr_admelee_class == qk::ad_CT_MONDLORD)
 		{
-			ternary_77507 = QI (QCPP_SEQ (E (m)->ad_gib2mdl, G->ad_string_null));
+			ternary_77507 = QI (QCPP_SEQ (E (m)->ad_gib2mdl, game::Str {}));
 		}
 		else
 		{
-			t0 = QCPP_SEQ (E (m)->ad_gib1mdl, G->ad_string_null);
+			t0 = QCPP_SEQ (E (m)->ad_gib1mdl, game::Str {});
 			if (QI (t0))
 			{
 				t2 = want == 1.0f;
 				if (!QI (t2))
 				{
-					t3 = QI (QCPP_SEQ (E (m)->ad_gib2mdl, G->ad_string_null));
+					t3 = QI (QCPP_SEQ (E (m)->ad_gib2mdl, game::Str {}));
 				}
 				t2 = t2 || QF (t3);
 			}
@@ -1121,7 +1120,7 @@ void VR_ADMelee_Think ()
 	t3 = QI (qc::VR_ADMelee_Heavy (k) != 0.0f);
 	if (t3)
 	{
-		share = qbi::cvar_hget (G->cvarh_vr_admelee_heavy_1h);
+		share = qvr::vr_admelee_heavy_1h.value;
 		if (two > 0.0f)
 		{
 			ternary_77522 = one / two;
@@ -1663,7 +1662,7 @@ void VR_FlailHead_Test (float request, Ent p)
 void AD_MeleeTest (float request, Ent p)
 {
 	QCPP_FN (AD_MeleeTest);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_ad_mounted)))
+	if (!QI (qvr::vr_ad_mounted.value))
 	{
 		bi::bprint (QS ("admelee: Arcane Dimensions' data is not loaded\n"));
 		return;
@@ -1798,7 +1797,7 @@ void AD_MeleeTest (float request, Ent p)
 	}
 	G->vr_admelee_step = 0.0f;
 	G->vr_admelee_ok = 1.0f;
-	G->vr_admelee_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
+	G->vr_admelee_grip = bi::hostpref (qvr::vr_weapon_grip_mode);
 	// (the weapons stay in hands not gripping; as it was again at the end)
 	bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 	Ent (t).set (&qfields::think, game::Fn (fnum::VR_ADMelee_Think));

@@ -128,7 +128,7 @@ void VR_AGSC_Frame ()
 		g_ = G->vr_agt_grunt.ofs ();
 		Ent (g_).set (&qfields::enemy, Ent (pl));
 		float reach = qc::VR_EnemyShove_Reach (Ent (g_));
-		float close = qbi::cvar_hget (G->cvarh_vr_agrunt_shove_close);
+		float close = qvr::vr_agrunt_shove_close.value;
 		qc::VR_AG_Ranges (game::self (), Ent (g_));
 		float d = 420.0f;
 		switch (qcpp_case (G->vr_agsc_band))

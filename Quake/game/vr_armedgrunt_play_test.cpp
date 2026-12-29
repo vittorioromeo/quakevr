@@ -320,9 +320,9 @@ void VR_AGPT_TugSway ()
 		if (G->vr_agpt_sw_ph == 0.0f)
 		{
 			qc::VR_AGT_NeedsDrawn ();
-			G->vr_agpt_sw_keep_s = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_sway);
-			G->vr_agpt_sw_keep_f = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_flail);
-			G->vr_agpt_h0b = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_break_impulse);
+			G->vr_agpt_sw_keep_s = qvr::vr_agrunt_tug_sway.value;
+			G->vr_agpt_sw_keep_f = qvr::vr_agrunt_tug_flail.value;
+			G->vr_agpt_h0b = qvr::vr_agrunt_tug_break_impulse.value;
 			// (never pulled out: it holds on while measured)
 			bi::cvar_set (QS ("vr_agrunt_tug_break_impulse"), QS ("100000"));
 		}
@@ -355,7 +355,7 @@ void VR_AGPT_TugSway ()
 	{
 		bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("1"));
 		qc::VR_AGPT_GrabRag (Ent (g_), Ent (p));
-		G->vr_ag_tug_test_force = 0.600000024f * qbi::cvar_hget (G->cvarh_vr_agrunt_tug_break_force);
+		G->vr_ag_tug_test_force = 0.600000024f * qvr::vr_agrunt_tug_break_force.value;
 		G->vr_agpt_sw_free = qc::ragdolltug (Ent (g_), Ent (p), qk::cVR_MainHand, 11.0f, QV (OFS_PARM4), F (OFS_PARM5), F (OFS_PARM6));
 		G->vr_agpt_sw_chest = G->vr_agpt_sw_free >= 0.0f
 		                          ? bi::ragdolllimbs (Ent (g_), 5.0f, bi::ragdolllimbs (Ent (g_), 5.0f, G->vr_agpt_sw_free))
@@ -428,7 +428,7 @@ void VR_AGPT_TugSway ()
 	float torso = qbi::vlen (G->vr_agpt_sw_chi - G->vr_agpt_sw_clo);
 	float hand = qbi::vlen (G->vr_agpt_sw_fhi - G->vr_agpt_sw_flo);
 	float lean = G->vr_agpt_sw_lean / qbi::max_ (1.0f, G->vr_agpt_sw_n);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_sway);
+	F (OFS_RETURN) = qvr::vr_agrunt_tug_sway.value;
 	t0 = G->time - G->vr_agt_clip;
 	float t9 = F (OFS_RETURN);
 	bi::sprintf (QS ("tugsway %g (sway and flail %g): the tug held %.2f s: its chest moved %.2f units, its free hand %.2f, its chest %.2f units away from you over its pelvis (the tug: %s)"),
@@ -566,7 +566,7 @@ void VR_AGPT_RagTug ()
 	glm::vec3 v0;
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
-	float t = qbi::cvar_hget (G->cvarh_vr_agrunt_test);
+	float t = qvr::vr_agrunt_test.value;
 	if (G->vr_agt_step == 0.0f)
 	{
 		qc::VR_AGPT_Clear ();
@@ -574,11 +574,11 @@ void VR_AGPT_RagTug ()
 		bi::cvar_set (QS ("vr_mock_hand_lift"), QS ("0"));
 		bi::cvar_set (QS ("vr_mock_hand_pull"), QS ("0"));
 		G->vr_agpt_th = 0.0f;
-		G->vr_agpt_h0a = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_break_force);
-		G->vr_agpt_h0b = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_break_impulse);
+		G->vr_agpt_h0a = qvr::vr_agrunt_tug_break_force.value;
+		G->vr_agpt_h0b = qvr::vr_agrunt_tug_break_impulse.value;
 		// (the held grab's touch not before its hand is placed: step 2)
 		bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("0"));
-		if (qbi::cvar_hget (G->cvarh_scratch1) > 0.0f)
+		if (::scratch1.value > 0.0f)
 		{
 			bi::cvar_set (QS ("vr_agrunt_tug_break_force"), QS ("100000"));
 			bi::cvar_set (QS ("vr_agrunt_tug_break_impulse"), QS ("100000"));
@@ -591,7 +591,7 @@ void VR_AGPT_RagTug ()
 	float t0 = E (g_)->vr_ag_tug_pl.bits ();
 	if (QI (t0))
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_developer);
+		F (OFS_RETURN) = ::developer.value;
 	}
 	t0 = t0 && F (OFS_RETURN);
 	if (QI (t0))
@@ -626,7 +626,7 @@ void VR_AGPT_RagTug ()
 	t0 = E (g_)->vr_ag_tug_pl.bits ();
 	if (QI (t0))
 	{
-		t1 = qbi::cvar_hget (G->cvarh_scratch4) >= 1.0f;
+		t1 = ::scratch4.value >= 1.0f;
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -640,7 +640,7 @@ void VR_AGPT_RagTug ()
 	if (t0 && t1)
 	{
 		t0 = G->time - E (g_)->vr_ag_tug_since;
-		t1 = qbi::cvar_hget (G->cvarh_vr_mock_hand_pull);
+		t1 = qvr::vr_mock_hand_pull.value;
 		F (OFS_RETURN) = qbi::vlen (E (g_)->origin - E (p)->origin);
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (QS ("tughand %.2f s: hand pull %.2f m, you %.1f from it"), t0, t1, F (OFS_RETURN)).bits ())));
@@ -667,7 +667,7 @@ void VR_AGPT_RagTug ()
 	if (G->vr_agt_step == 2.0f)
 	{
 		bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("1"));
-		if ((qbi::cvar_hget (G->cvarh_scratch4) >= 1.0f) && (G->vr_agpt_th < 2.0f))
+		if ((::scratch4.value >= 1.0f) && (G->vr_agpt_th < 2.0f))
 		{
 			if (G->vr_agpt_th == 0.0f)
 			{
@@ -682,7 +682,7 @@ void VR_AGPT_RagTug ()
 			G->vr_agt_until = G->time + 0.300000012f;
 			return;
 		}
-		if (qbi::cvar_hget (G->cvarh_scratch4) >= 1.0f)
+		if (::scratch4.value >= 1.0f)
 		{
 			v0 = E (E (g_)->vr_ag_prop)->origin - E (p)->handpos;
 			qc::VR_AGT_Print (Str (QI (
@@ -702,7 +702,7 @@ void VR_AGPT_RagTug ()
 		qc::VR_AGT_Check (Str (QI (t1)), float (t0 && F (OFS_RETURN)));
 		G->vr_agt_step = 3.0f;
 		// (scratch1 2: unbreakable, held still 3 s: the still hold's peak)
-		G->vr_agt_until = G->time + (qbi::cvar_hget (G->cvarh_scratch1) == 2.0f ? 3.0f : 1.0f);
+		G->vr_agt_until = G->time + (::scratch1.value == 2.0f ? 3.0f : 1.0f);
 		return;
 	}
 	// held still 1 s: it holds on, standing
@@ -760,22 +760,19 @@ void VR_AGPT_RagTug ()
 	{
 		if (t == 31.0f)
 		{
-			float ternary_77510 = qbi::cvar_hget (G->cvarh_scratch2) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch2) : 0.699999988f;
+			float ternary_77510 = ::scratch2.value > 0.0f ? ::scratch2.value : 0.699999988f;
 			float pull = qbi::min_ (ternary_77510,
-			                        (G->time - G->vr_agt_clip) *
-			                            (qbi::cvar_hget (G->cvarh_scratch3) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch3)
-			                                                                       : 0.600000024f));
-			if (qbi::cvar_hget (G->cvarh_scratch4) > 1.0f)
+			                        (G->time - G->vr_agt_clip) * (::scratch3.value > 0.0f ? ::scratch3.value : 0.600000024f));
+			if (::scratch4.value > 1.0f)
 			{
 				glm::vec3 back = E (p)->origin - E (g_)->origin;
 				back.z = 0.0f;
-				if (((G->time - G->vr_agt_clip) * (qbi::cvar_hget (G->cvarh_scratch4) - 1.0f)) <
-				    (qbi::cvar_hget (G->cvarh_scratch2) > 0.0f ? qbi::cvar_hget (G->cvarh_scratch2) : 0.699999988f))
+				if (((G->time - G->vr_agt_clip) * (::scratch4.value - 1.0f)) <
+				    (::scratch2.value > 0.0f ? ::scratch2.value : 0.699999988f))
 				{
 					bi::setorigin (Ent (p),
-					               E (p)->origin +
-					                   (((qbi::normalize (back) * (qbi::cvar_hget (G->cvarh_scratch4) - 1.0f)) * G->frametime) *
-					                    26.2467194f));
+					               E (p)->origin + (((qbi::normalize (back) * (::scratch4.value - 1.0f)) * G->frametime) *
+					                                26.2467194f));
 				}
 				pull = 0.0f;
 			}
@@ -967,7 +964,7 @@ void VR_AGPT_Paths ()
 		float i = G->vr_agpt_path;
 		if (i == 0.0f)
 		{
-			G->vr_agpt_h0a = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_break_force);
+			G->vr_agpt_h0a = qvr::vr_agrunt_tug_break_force.value;
 			// (torn out at once: the path's end, not the pull, is tested)
 			bi::cvar_set (QS ("vr_agrunt_tug_break_force"), QS ("1"));
 			qc::VR_AGPT_GrabRag (Ent (g_), Ent (p));
@@ -1343,7 +1340,7 @@ void VR_AGPT_Parry ()
 		qc::VR_AGPT_Clear ();
 		if (!QI (G->vr_agpt_gripset))
 		{
-			G->vr_agpt_grip0 = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
+			G->vr_agpt_grip0 = bi::hostpref (qvr::vr_weapon_grip_mode);
 			G->vr_agpt_gripset = 1.0f;
 			bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 		}
@@ -1354,7 +1351,7 @@ void VR_AGPT_Parry ()
 		}
 		int t90 = qc::VR_AGT_Name (E (p)->weapon).id ();
 		qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("parry: your main hand holds %s"), QF (t90)).bits ())));
-		G->vr_agpt_h0a = qbi::cvar_hget (G->cvarh_vr_agrunt_parry_disarm);
+		G->vr_agpt_h0a = qvr::vr_agrunt_parry_disarm.value;
 		// (it keeps its weapon: every blow counted)
 		bi::cvar_set (QS ("vr_agrunt_parry_disarm"), QS ("0"));
 		float wid = qc::VR_AGPT_MeleeWid (G->vr_agpt_n0);
@@ -1592,7 +1589,7 @@ void VR_AGPT_Blows ()
 		qc::VR_AGPT_Clear ();
 		qc::VRGiveEntWeapon (Ent (p), qk::cVR_MainHand, WID_AXE, 0.0f, 0.0f);
 		bi::cvar_set (QS ("vr_agrunt_parry_disarm"), QS ("1"));
-		G->vr_agpt_h0a = qbi::cvar_hget (G->cvarh_vr_enemy_shove);
+		G->vr_agpt_h0a = qvr::vr_enemy_shove.value;
 		// (its axe's blows parried, not its shoves)
 		bi::cvar_set (QS ("vr_enemy_shove"), QS ("0"));
 		G->vr_parry_test_force = 2.0f;
@@ -2090,7 +2087,7 @@ void VR_AGPT_TugHand ()
 	int t1;
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
-	float mode = qbi::cvar_hget (G->cvarh_scratch3);
+	float mode = ::scratch3.value;
 	if (G->vr_agt_step == 0.0f)
 	{
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
@@ -2101,18 +2098,18 @@ void VR_AGPT_TugHand ()
 		bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("0"));
 		Ent (p).set (&qfields::mainhand_lastgrabtime, G->time - 2.0f);
 		Ent (p).set (&qfields::mainhand_lastreleasetime, G->time - 1.0f);
-		if (!QI (qbi::cvar_hget (G->cvarh_vr_agrunt_debug)))
+		if (!QI (qvr::vr_agrunt_debug.value))
 		{
 			// (the engine's reading of the fist's gap: vr_agrunt_grab_gap)
 			bi::cvar_set (QS ("vr_agrunt_debug"), QS ("0.5"));
 		}
-		G->vr_agpt_h0a = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_break_force);
-		G->vr_agpt_h0b = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_break_impulse);
-		G->vr_agpt_thsway = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_sway);
-		G->vr_agpt_thflail = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_flail);
+		G->vr_agpt_h0a = qvr::vr_agrunt_tug_break_force.value;
+		G->vr_agpt_h0b = qvr::vr_agrunt_tug_break_impulse.value;
+		G->vr_agpt_thsway = qvr::vr_agrunt_tug_sway.value;
+		G->vr_agpt_thflail = qvr::vr_agrunt_tug_flail.value;
 		bi::cvar_set (QS ("vr_agrunt_tug_sway"), QS ("0"));
 		bi::cvar_set (QS ("vr_agrunt_tug_flail"), QS ("0"));
-		if (qbi::cvar_hget (G->cvarh_scratch1) > 0.0f)
+		if (::scratch1.value > 0.0f)
 		{
 			bi::cvar_set (QS ("vr_agrunt_tug_break_force"), QS ("100000"));
 			bi::cvar_set (QS ("vr_agrunt_tug_break_impulse"), QS ("100000"));
@@ -2172,9 +2169,9 @@ void VR_AGPT_TugHand ()
 	}
 	if (G->vr_agt_step == 4.0f)
 	{
-		if (qbi::cvar_hget (G->cvarh_scratch2) >= 0.0f)
+		if (::scratch2.value >= 0.0f)
 		{
-			float want = qbi::cvar_hget (G->cvarh_scratch2);
+			float want = ::scratch2.value;
 			if (G->vr_agpt_thf < 0.0f)
 			{
 				G->vr_agpt_thf = 0.25f;
@@ -2191,7 +2188,7 @@ void VR_AGPT_TugHand ()
 				G->vr_agpt_thh = 0.0f;
 				return;
 			}
-			if ((G->vr_agpt_thh > 0.0f) && (qbi::cvar_hget (G->cvarh_vr_agrunt_grab_gap) > 0.0f) && (G->vr_agpt_thh < 6.0f))
+			if ((G->vr_agpt_thh > 0.0f) && (qvr::vr_agrunt_grab_gap.value > 0.0f) && (G->vr_agpt_thh < 6.0f))
 			{
 				float hh = G->vr_agpt_thh == 1.0f
 				               ? 2.0f
@@ -2219,13 +2216,13 @@ void VR_AGPT_TugHand ()
 	{
 		bi::makevectors (E (E (g_)->vr_ag_prop)->angles);
 		glm::vec3 rel = E (p)->handpos - E (E (g_)->vr_ag_prop)->origin;
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_scratch2);
+		F (OFS_RETURN) = ::scratch2.value;
 		t0 = qdot (rel, G->v_forward);
 		QSETV (OFS_PARM0, rel - (G->v_forward * qdot (rel, G->v_forward)));
 		t1 = QI (F (OFS_RETURN));
 		QCPP_BUILTIN (712183, 1, 11); // vlen
 		t2 = F (OFS_RETURN);
-		float t90 = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_gap);
+		float t90 = qvr::vr_agrunt_grab_gap.value;
 		qc::VR_AGT_Print (Str (QI (
 		    bi::sprintf (QS ("tughand grab %g of the way: the hand %.1f units ahead of its grip, %.1f off its line, the fist %.1f cm off it (hand %v, weapon %v, %s)"),
 		                 t1,
@@ -2236,7 +2233,7 @@ void VR_AGPT_TugHand ()
 		                 E (E (g_)->vr_ag_prop)->origin,
 		                 E (E (g_)->vr_ag_prop)->netname.bits ())
 		        .bits ())));
-		if (qbi::cvar_hget (G->cvarh_scratch4) >= 1.0f)
+		if (::scratch4.value >= 1.0f)
 		{
 			// (scratch4: the eyes before, as it begins and 0.5 s on)
 			bi::cvar_set (QS ("vr_eyeshot"), QS ("1"));
@@ -2284,7 +2281,7 @@ void VR_AGPT_TugHand ()
 		{
 			return;
 		}
-		if ((qbi::cvar_hget (G->cvarh_scratch4) >= 1.0f) && ((G->vr_agpt_thn == 0.0f) || (G->vr_agpt_thn == 29.0f)))
+		if ((::scratch4.value >= 1.0f) && ((G->vr_agpt_thn == 0.0f) || (G->vr_agpt_thn == 29.0f)))
 		{
 			bi::cvar_set (QS ("vr_eyeshot"), QS ("1"));
 		}
@@ -2305,7 +2302,7 @@ void VR_AGPT_TugHand ()
 	}
 	if (G->vr_agt_step == 6.0f)
 	{
-		float t91 = qbi::cvar_hget (G->cvarh_scratch2);
+		float t91 = ::scratch2.value;
 		t0 = E (g_)->vr_ag_tug_pl.ofs () == p;
 		t1 = QI (t91);
 		I (OFS_RETURN) = qc::VR_AGT_Name (E (p)->weapon).id ();
@@ -2326,11 +2323,11 @@ void VR_AGPT_TugHand ()
 	{
 		float t = G->time - G->vr_agt_clip;
 		float on = E (g_)->vr_ag_tug_pl.ofs () == p;
-		float gap = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_hand_gap);
-		float reach = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_hand_reach);
-		float palm = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_hand_palm);
-		float idx = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_hand_index);
-		float chan = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_hand_channel);
+		float gap = qvr::vr_agrunt_tug_hand_gap.value;
+		float reach = qvr::vr_agrunt_tug_hand_reach.value;
+		float palm = qvr::vr_agrunt_tug_hand_palm.value;
+		float idx = qvr::vr_agrunt_tug_hand_index.value;
+		float chan = qvr::vr_agrunt_tug_hand_channel.value;
 		float lag = bi::ragdollreach (Ent (p), qk::cVR_MainHand);
 		if (on && (lag >= 0.0f))
 		{
@@ -2373,13 +2370,13 @@ void VR_AGPT_TugHand ()
 		{
 			// (0.5 s in: its weapon drawn against the server's; the hand)
 			bi::localcmd (QS ("vr_agrunt_weapon_probe\nvr_ragdoll_hand_probe\n"));
-			if (qbi::cvar_hget (G->cvarh_scratch4) >= 1.0f)
+			if (::scratch4.value >= 1.0f)
 			{
 				bi::cvar_set (QS ("vr_eyeshot"), QS ("1"));
 			}
 		}
 		G->vr_agpt_thlog = G->vr_agpt_thlog + 1.0f;
-		if ((qbi::cvar_hget (G->cvarh_scratch4) >= 1.0f) && (G->vr_agpt_thlog == 2.0f))
+		if ((::scratch4.value >= 1.0f) && (G->vr_agpt_thlog == 2.0f))
 		{
 			// (the tug's second frame: its ragdoll's first drawn)
 			bi::cvar_set (QS ("vr_eyeshot"), QS ("1"));
@@ -2422,7 +2419,7 @@ void VR_AGPT_TugHand ()
 			                 G->vr_agpt_thchan,
 			                 G->vr_agpt_thpalm)
 			        .bits ())));
-			if (qbi::cvar_hget (G->cvarh_scratch2) >= 0.0f)
+			if (::scratch2.value >= 0.0f)
 			{
 				bi::sprintf (QS ("tughand snug: the grip channel at most %.2f cm off the weapon's surface, the palm %.2f cm:"),
 				             G->vr_agpt_thchan,
@@ -2449,9 +2446,9 @@ void VR_AGPT_TugHand ()
 		                 G->vr_agpt_thlag,
 		                 G->vr_agpt_thlagl)
 		        .bits ())));
-		if ((qbi::cvar_hget (G->cvarh_scratch1) > 0.0f) && (mode > 0.0f))
+		if ((::scratch1.value > 0.0f) && (mode > 0.0f))
 		{
-			float d = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_let_go);
+			float d = qvr::vr_agrunt_tug_let_go.value;
 			bi::sprintf (QS ("tughand let go: %s, the lag last %.1f cm (vr_agrunt_tug_let_go %g):"),
 			             on != 0.0f ? QS ("held").id () : G->vr_ag_tug_why.id (),
 			             G->vr_agpt_thlagl,
@@ -2493,14 +2490,12 @@ void VR_AGPT_TugHand ()
 float VR_AGPT_GrabOff (float i)
 {
 	QCPP_FN (VR_AGPT_GrabOff);
-	// float(float i) VR_AGPT_GrabOff = { return i == 1 ? 2 : i == 2 ? cvar_hget(cvarh_vr_agrunt_grab_leniency) + cvar_hget(cvarh_vr_agrunt_grab_slack) + 3 : -999; };
+	// float(float i) VR_AGPT_GrabOff = { return i == 1 ? 2 : i == 2 ? vr_agrunt_grab_leniency + vr_agrunt_grab_slack + 3 : -999; };
 	if (i == 1.0f)
 	{
 		return 2.0f;
 	}
-	return i == 2.0f
-	           ? (qbi::cvar_hget (G->cvarh_vr_agrunt_grab_leniency) + qbi::cvar_hget (G->cvarh_vr_agrunt_grab_slack)) + 3.0f
-	           : -999.0f;
+	return i == 2.0f ? (qvr::vr_agrunt_grab_leniency.value + qvr::vr_agrunt_grab_slack.value) + 3.0f : -999.0f;
 }
 
 // vr_armedgrunt_play_test.qc:1644
@@ -2548,7 +2543,7 @@ void VR_AGPT_Grab ()
 		bi::cvar_set (QS ("vr_mock_hand_pull"), QS ("0"));
 		// (no grab before its press: step 5)
 		bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("0"));
-		if (!QI (qbi::cvar_hget (G->cvarh_vr_agrunt_debug)))
+		if (!QI (qvr::vr_agrunt_debug.value))
 		{
 			// (the engine's reading of the fist's gap: vr_agrunt_grab_gap)
 			bi::cvar_set (QS ("vr_agrunt_debug"), QS ("0.5"));
@@ -2612,9 +2607,9 @@ void VR_AGPT_Grab ()
 			// (the engine's reading of this hand on this weapon first)
 			return;
 		}
-		if ((qbi::cvar_hget (G->cvarh_vr_agrunt_grab_gap) < want) && (G->vr_agt_index < 100.0f))
+		if ((qvr::vr_agrunt_grab_gap.value < want) && (G->vr_agt_index < 100.0f))
 		{
-			bi::sprintf (QS ("%.4f"), qbi::cvar_hget (G->cvarh_vr_mock_hand_lift) + 0.00499999989f);
+			bi::sprintf (QS ("%.4f"), qvr::vr_mock_hand_lift.value + 0.00499999989f);
 			bi::cvar_set (QS ("vr_mock_hand_lift"), Str (QI (F (OFS_RETURN))));
 			return;
 		}
@@ -2625,7 +2620,7 @@ void VR_AGPT_Grab ()
 	if (G->vr_agt_step == 5.0f)
 	{
 		bi::cvar_set (QS ("vr_mock_hand_pull"), QS ("0"));
-		G->vr_agt_clip = qbi::cvar_hget (G->cvarh_vr_agrunt_grab_gap);
+		G->vr_agt_clip = qvr::vr_agrunt_grab_gap.value;
 		I (OFS_RETURN) = qc::VR_AGPT_GrabCase (G->vr_agpt_case).id ();
 		QSETV (OFS_PARM0, E (p)->handpos - E (E (g_)->vr_ag_prop)->origin);
 		t0 = F (OFS_RETURN);
@@ -2690,7 +2685,7 @@ void VR_AGPT_Grab ()
 	{
 		G->vr_agpt_case = 0.0f;
 		qc::VR_AGPT_Fresh ();
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) == 0.5f)
+		if (qvr::vr_agrunt_debug.value == 0.5f)
 		{
 			bi::cvar_set (QS ("vr_agrunt_debug"), QS ("0"));
 		}
@@ -2739,7 +2734,7 @@ void VR_AGPT_Pull ()
 	int ternary_77510, ternary_77511, ternary_77512;
 	int p = G->vr_agt_player.ofs ();
 	int g_ = G->vr_agt_grunt.ofs ();
-	float brk = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_break_force);
+	float brk = qvr::vr_agrunt_tug_break_force.value;
 	if (G->vr_agt_step == 0.0f)
 	{
 		qc::VR_AGPT_EmptyHand (Ent (p));
@@ -2814,7 +2809,7 @@ void VR_AGPT_Pull ()
 				t0 = won != 0.0f;
 				if (QI (t0))
 				{
-					t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_pull_time) - 0.0299999993f;
+					t0 = qvr::vr_agrunt_tug_pull_time.value - 0.0299999993f;
 					t0 = took >= t0;
 				}
 				ternary_77511 = QI (won && t0);
@@ -2830,7 +2825,7 @@ void VR_AGPT_Pull ()
 					t0 = won != 0.0f;
 					if (QI (t0))
 					{
-						t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_break_impulse) / 300.0f;
+						t0 = qvr::vr_agrunt_tug_break_impulse.value / 300.0f;
 						t0 = qbi::fabs (took - t0) < 0.0500000007f;
 					}
 					ternary_77512 = QI (won && t0);
@@ -2900,7 +2895,7 @@ void VR_AGPT_FallKeep ()
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		qc::VR_AGPT_EmptyHand (Ent (p));
 		bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("0"));
-		G->vr_agpt_keep_scale = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_downed_scale);
+		G->vr_agpt_keep_scale = qvr::vr_agrunt_tug_downed_scale.value;
 		// (the down grab at once; the eased tug: test 92)
 		bi::cvar_set (QS ("vr_agrunt_tug_downed_scale"), QS ("0"));
 		qc::VR_AGPT_Clear ();

@@ -1162,6 +1162,7 @@ const char *ED_ParseGlobals (const char *data)
 {
 	char	keyname[64];
 	ddef_t	*key;
+	int		unknown = 0; // QVR
 
 	while (1)
 	{
@@ -1185,13 +1186,16 @@ const char *ED_ParseGlobals (const char *data)
 		key = ED_FindGlobal (keyname);
 		if (!key)
 		{
-			Con_Printf ("'%s' is not a global\n", keyname);
+			unknown++; // QVR: another build's save can have thousands: named under `developer`, counted below
+			Con_DPrintf ("'%s' is not a global\n", keyname);
 			continue;
 		}
 
 		if (!ED_ParseEpair ((void *)qcvm->globals, key, com_token, false))
 			Host_Error ("ED_ParseGlobals: parse error");
 	}
+	if (unknown) // QVR
+		Con_Printf ("load: another build's save: %i of its globals are gone\n", unknown);
 	return data;
 }
 

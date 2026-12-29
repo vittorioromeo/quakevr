@@ -255,7 +255,7 @@ void cu_DropBackpack (Ent self)
 		Ent (cu_item).set (&qfields::items, self->weapon);
 		if (E (cu_item)->items == qk::IT_AXE)
 		{
-			Ent (cu_item).set (&qfields::netname, G->cu_string_null);
+			Ent (cu_item).set (&qfields::netname, game::Str {});
 		}
 		else if (E (cu_item)->items == qk::IT_SHOTGUN)
 		{
@@ -287,7 +287,7 @@ void cu_DropBackpack (Ent self)
 		}
 		else
 		{
-			Ent (cu_item).set (&qfields::netname, G->cu_string_null);
+			Ent (cu_item).set (&qfields::netname, game::Str {});
 		}
 	}
 	if (G->coop == 1.0f)

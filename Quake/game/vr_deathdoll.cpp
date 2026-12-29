@@ -122,7 +122,7 @@ void VR_DeathDoll_Anim (Ent self)
 float VR_DeathDoll_Make (Ent p)
 {
 	QCPP_FN (VR_DeathDoll_Make);
-	if (bi::clientpref (p, G->cvarh_vr_death_view) < 1.0f || E (p)->health < -40.0f)
+	if (bi::clientpref (p, qvr::vr_death_view) < 1.0f || E (p)->health < -40.0f)
 	{
 		return 0.0f;
 	}
@@ -149,8 +149,7 @@ float VR_DeathDoll_Make (Ent p)
 	if (E (p)->vr_deathdoll_pushtime == G->time)
 	{
 		Ent (b).set (&qfields::velocity,
-		             E (b)->velocity +
-		                 (E (p)->vr_deathdoll_push * (qbi::cvar_hget (G->cvarh_vr_death_ragdoll_push) - 1.0f)));
+		             E (b)->velocity + (E (p)->vr_deathdoll_push * (qvr::vr_death_ragdoll_push.value - 1.0f)));
 	}
 	if (qbi::vlen (E (b)->velocity) > qk::VR_DEATHDOLL_MAXSPEED)
 	{

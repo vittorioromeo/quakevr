@@ -283,7 +283,7 @@ void VR_AGTune_TestFrame ()
 {
 	QCPP_FN (VR_AGTune_TestFrame);
 	float t0;
-	float req = qbi::cvar_hget (G->cvarh_vr_agtune_test);
+	float req = qvr::vr_agtune_test.value;
 	if (!QI (req))
 	{
 		return;
@@ -297,11 +297,11 @@ void VR_AGTune_TestFrame ()
 			return;
 		}
 		qc::VR_Test_BeginFlags (QS ("agtune"), qk::VR_TEST_LOUD);
-		G->vr_agtt_keep[0] = qbi::cvar_hget (G->cvarh_vr_agrunt_melee_speed);
-		G->vr_agtt_keep[1] = qbi::cvar_hget (G->cvarh_vr_agdknight);
+		G->vr_agtt_keep[0] = qvr::vr_agrunt_melee_speed.value;
+		G->vr_agtt_keep[1] = qvr::vr_agdknight.value;
 		if (req == 2.0f)
 		{
-			float sk = qbi::cvar_hget (G->cvarh_skill);
+			float sk = ::skill.value;
 			float want = qc::VR_AgArmor_SkillValue (qbi::min_ (3.0f, qbi::max_ (0.0f, qbi::rint (sk))), 0.0f);
 			float n = 0.0f;
 			float worn = 0.0f;
@@ -392,7 +392,7 @@ void VR_AGTune_TestFrame ()
 			G->vr_agtt_until = G->time + 20.0f;
 			return;
 		}
-		float ssg = qbi::cvar_hget (G->cvarh_vr_agrunt_reload_ssg);
+		float ssg = qvr::vr_agrunt_reload_ssg.value;
 		t0 = (t > 0.0f) && (qbi::fabs ((t / G->vr_agtt_rl0) - ssg) < 0.0299999993f);
 		bi::sprintf (QS ("reload: the shotgun's %.3f s, the double-barrelled shotgun's %.3f s: x%.3f (vr_agrunt_reload_ssg %g)"),
 		             G->vr_agtt_rl0,
@@ -664,7 +664,7 @@ void VR_AGTune_TestFrame ()
 		float armed = t0 && t1;
 		if (!armed || ((G->time - G->vr_agtt_t0) >= qk::VR_AGTT_DKCOOL_S))
 		{
-			float cd = qbi::cvar_hget (G->cvarh_vr_agdknight_cast_cooldown);
+			float cd = qvr::vr_agdknight_cast_cooldown.value;
 			float gun = (G->vr_am_gun_rolls - G->vr_agtt_rolls0) - seen;
 			// (to his last attack)
 			float span = qbi::max_ (1.0f, G->vr_agtt_lastatk - G->vr_agtt_t0);

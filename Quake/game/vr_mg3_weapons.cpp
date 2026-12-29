@@ -111,7 +111,7 @@ float MG3_SuperAxe_Strike (float xHand, Ent xVictim, glm::vec3 xAt, float xDmg)
 		G->trace_endpos = xAt;
 		qc::HIP_SpawnMjolnirBase (game::self (), xHand);
 		G->vr_superaxe_bursts = G->vr_superaxe_bursts + 1.0f;
-		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+		if (::developer.value != 0.0f)
 		{
 			bi::dprint (bi::sprintf (QS ("superaxe: burst on %s (hand %g), %g cells left\n"),
 			                         E (xVictim)->classname.bits (),
@@ -129,7 +129,7 @@ float MG3_SuperAxe_Strike (float xHand, Ent xVictim, glm::vec3 xAt, float xDmg)
 	{
 		game::self ().set (&qfields::vr_superaxe_mark, xVictim);
 		game::self ().set (&qfields::vr_superaxe_until,
-		                   G->time + qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_superaxe_burst_window)));
+		                   G->time + qbi::max_ (0.0500000007f, qvr::vr_superaxe_burst_window.value));
 		game::self ().set (&qfields::vr_superaxe_hand, xHand);
 		if (E (G->self)->ammo_cells >= qk::MG3_SUPERAXE_BURST_CELLS)
 		{
@@ -141,7 +141,7 @@ float MG3_SuperAxe_Strike (float xHand, Ent xVictim, glm::vec3 xAt, float xDmg)
 	qc::VR_DamageCredit_SetWeapon (G->self, 18.0f);
 	qc::VR_HitBlood (xVictim, xAt, G->v_forward, xDmg);
 	qc::T_Damage_VRMelee (xVictim, G->self, G->self, xDmg);
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("superaxe: %s blow on %s: %.1f (hand %g)\n"),
 		                         second != 0.0f ? QS ("second").id () : QS ("first").id (),
@@ -156,7 +156,7 @@ float MG3_SuperAxe_Strike (float xHand, Ent xVictim, glm::vec3 xAt, float xDmg)
 void W_SuperAxeMelee (float xHand)
 {
 	QCPP_FN (W_SuperAxeMelee);
-	float xdmg = qc::VRMeleeDmg (game::self (), xHand, qbi::cvar_hget (G->cvarh_vr_dmg_superaxe));
+	float xdmg = qc::VRMeleeDmg (game::self (), xHand, qvr::vr_dmg_superaxe.value);
 	if (!QI (qc::VRDoMeleeAttackTracelineFor (game::self (), xHand, 22.0f, 12.0f)))
 	{
 		return;
@@ -260,7 +260,7 @@ void MG3_SuperAxe_Touch ()
 	QCPP_FN (MG3_SuperAxe_Touch);
 	int taker = G->other.ofs ();
 	qc::weapon_touch ();
-	if (QCPP_SNE (E (G->self)->model, G->string_null) || QCPP_SNE (E (taker)->classname, QS ("player")))
+	if (QCPP_SNE (E (G->self)->model, game::Str {}) || QCPP_SNE (E (taker)->classname, QS ("player")))
 	{
 		// not taken
 		return;
@@ -433,7 +433,7 @@ void MG3_Bloody_Touch ()
 	QCPP_FN (MG3_Bloody_Touch);
 	int taker = G->other.ofs ();
 	qc::weapon_touch ();
-	if (QCPP_SNE (E (G->self)->model, G->string_null) || QCPP_SNE (E (taker)->classname, QS ("player")))
+	if (QCPP_SNE (E (G->self)->model, game::Str {}) || QCPP_SNE (E (taker)->classname, QS ("player")))
 	{
 		// not taken
 		return;
@@ -462,7 +462,7 @@ void MG3_Bloody_Check (Ent self)
 {
 	QCPP_FN (MG3_Bloody_Check);
 	int item = self->owner.ofs ();
-	if (!(float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME) && QCPP_SNE (E (item)->model, G->string_null) &&
+	if (!(float)((int)G->serverflags & (int)qk::MG3_SF_BN_NEWGAME) && QCPP_SNE (E (item)->model, game::Str {}) &&
 	    E (item)->vr_bloody_bit)
 	{
 		bi::dprint (bi::sprintf (QS ("bloody: %s removed (not a Bloody Nightmare new game)\n"), E (item)->netname.bits ()));

@@ -26,7 +26,7 @@ namespace qc
 Ent VR_StudioSubject (float kind, float ahead, float wid, float wid2)
 {
 	QCPP_FN (VR_StudioSubject);
-	float last = qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f ? qk::VR_AM_ROWS : qk::VR_AM_COUNT;
+	float last = qvr::vr_ad_mounted.value != 0.0f ? qk::VR_AM_ROWS : qk::VR_AM_COUNT;
 	if (((kind < 0.0f) || (kind >= last)) || QCPP_SNE (E (G->self)->classname, QS ("player")))
 	{
 		return G->world;

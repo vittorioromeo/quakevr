@@ -163,8 +163,7 @@ Ent VR_FLT_FlareAt (glm::vec3 xAt)
 		dir.z = 0.0f;
 		dir = qbi::normalize (dir);
 		glm::vec3 v0 = xAt - (dir * 40.0f);
-		f = qc::VR_Flare_Launch (game::self (), v0, dir, qbi::cvar_hget (G->cvarh_vr_flaregun_speed), glm::vec3 (0.0f, 0.0f, 0.0f))
-		        .ofs ();
+		f = qc::VR_Flare_Launch (game::self (), v0, dir, qvr::vr_flaregun_speed.value, glm::vec3 (0.0f, 0.0f, 0.0f)).ofs ();
 	}
 	return Ent (f);
 }
@@ -429,7 +428,7 @@ void VR_FLC_Frame ()
 	QCPP_FN (VR_FLC_Frame);
 	int ternary, ternary_77503;
 	G->vr_flc_frames = G->vr_flc_frames + 1.0f;
-	float req = qbi::cvar_hget (G->cvarh_vr_flare_test);
+	float req = qvr::vr_flare_test.value;
 	if (req == 10.0f)
 	{
 		if (G->vr_flc_frames == 3.0f)
@@ -457,7 +456,7 @@ void VR_FLC_Frame ()
 		bi::localcmd (QS ("restart\n"));
 		return;
 	}
-	float first = qbi::cvar_hget (G->cvarh_temp1);
+	float first = ::temp1.value;
 	qc::VR_FLC_List (QS ("planned again"));
 	float ok = (first == G->vr_flc_hash) && (G->vr_flc_n > 0.0f) && (G->vr_flc_far == 0.0f);
 	if (ok != 0.0f)
@@ -888,7 +887,7 @@ void VR_FLT_Frame ()
 				{
 					const SelfScope selfScope {Ent (p)};
 					v0 = to - (dir4 * 40.0f);
-					F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_flaregun_speed);
+					F (OFS_RETURN) = qvr::vr_flaregun_speed.value;
 					G->vr_flt_e = qc::VR_Flare_Launch (game::self (), v0, dir4, F (OFS_RETURN), glm::vec3 (0.0f, 0.0f, 0.0f));
 				}
 				G->vr_flt_t0 = 0.0f;
@@ -965,8 +964,8 @@ void VR_FLT_Frame ()
 					qc::VR_FLT_Check (t0, Str (QI (F (OFS_RETURN))));
 					bi::traceline (E (p)->origin, E (p)->origin + glm::vec3 (0.0f, 0.0f, 400.0f), 1.0f, Ent (p));
 					room = qbi::vlen (G->trace_endpos - E (p)->origin);
-					t0 = 2.0f * qbi::cvar_hget (G->cvarh_vr_flaregun_gravity);
-					t0 = t0 * qbi::cvar_hget (G->cvarh_sv_gravity);
+					t0 = 2.0f * qvr::vr_flaregun_gravity.value;
+					t0 = t0 * ::sv_gravity.value;
 					sp = qbi::sqrt (t0 * qbi::min_ (100.0f, room * 0.400000006f));
 					bi::cvar_set (QS ("vr_flare_air_time"), QS ("3"));
 					bi::cvar_set (QS ("vr_flare_air_fall"), QS ("20"));
@@ -1077,11 +1076,11 @@ void VR_FLT_Frame ()
 					bi::sprintf (QS ("one from the pool: %s first, its %s stowed"), ternary_77533, F (OFS_RETURN));
 					qc::VR_FLT_Check (QF (ternary), Str (QI (F (OFS_RETURN))));
 					qc::VR_AGT_Remove (Ent (pooled));
-					// vr_flt_e = VR_NPT_Grunt(300, cvar_hget(cvarh_temp1) > 0 ? cvar_hget(cvarh_temp1) : WID_SHOTGUN, 0);
-					t0 = qbi::cvar_hget (G->cvarh_temp1) > 0.0f;
+					// vr_flt_e = VR_NPT_Grunt(300, temp1 > 0 ? temp1 : WID_SHOTGUN, 0);
+					t0 = ::temp1.value > 0.0f;
 					if (QI (t0))
 					{
-						t0 = qbi::cvar_hget (G->cvarh_temp1);
+						t0 = ::temp1.value;
 						ternary_77534 = t0;
 					}
 					else
@@ -1398,7 +1397,7 @@ void VR_FlareGun_TestFrame ()
 {
 	QCPP_FN (VR_FlareGun_TestFrame);
 	int ternary;
-	float req = qbi::cvar_hget (G->cvarh_vr_flare_test);
+	float req = qvr::vr_flare_test.value;
 	if ((req == 7.0f) || (req == 8.0f) || (req == 10.0f))
 	{
 		qc::VR_FLC_Frame ();
@@ -1441,12 +1440,12 @@ void VR_FlareGun_TestFrame ()
 		}
 		qc::VR_Test_Begin (Str (ternary));
 		G->vr_flt_mode = req;
-		G->vr_flt_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
-		G->vr_flt_stick = qbi::cvar_hget (G->cvarh_vr_flare_stick_time);
-		G->vr_flt_air = qbi::cvar_hget (G->cvarh_vr_flare_air_time);
-		G->vr_flt_fall = qbi::cvar_hget (G->cvarh_vr_flare_air_fall);
-		G->vr_flt_agfg = qbi::cvar_hget (G->cvarh_vr_agrunt_flaregun);
-		G->vr_flt_dual = qbi::cvar_hget (G->cvarh_vr_agrunt_dual_chance);
+		G->vr_flt_grip = bi::hostpref (qvr::vr_weapon_grip_mode);
+		G->vr_flt_stick = qvr::vr_flare_stick_time.value;
+		G->vr_flt_air = qvr::vr_flare_air_time.value;
+		G->vr_flt_fall = qvr::vr_flare_air_fall.value;
+		G->vr_flt_agfg = qvr::vr_agrunt_flaregun.value;
+		G->vr_flt_dual = qvr::vr_agrunt_dual_chance.value;
 		bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 		G->vr_flt_notarget = (float)((int)E (G->vr_flt_player)->flags & (int)qk::FL_NOTARGET) != 0.0f;
 		G->vr_flt_player.set (&qfields::flags, (float)((int)E (G->vr_flt_player)->flags | (int)qk::FL_NOTARGET));

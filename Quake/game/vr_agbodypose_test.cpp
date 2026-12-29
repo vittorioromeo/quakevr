@@ -27,7 +27,6 @@
 #include "../cmd.h"
 #include "console.h"
 #include "vr_armedkinds.h"
-#include "../vr/cvars/vr_cvars_agrunt.hpp"
 #include "../vr/vr_agfeet.hpp"
 #include "../vr/vr_drawnpose.hpp"
 #include "../vr/vr_flatkick.hpp"

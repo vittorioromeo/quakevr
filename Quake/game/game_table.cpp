@@ -273,9 +273,9 @@ static const QCppFunction qcpp_functions[] = {
 	{"torchflametouch", nullptr, 0},
 	{"mapflametouch", nullptr, 0},
 	{"playerstepsilent", nullptr, 0},
-	{"cvar_hmake", nullptr, 0},
-	{"cvar_hget", nullptr, 0},
-	{"cvar_hclear", nullptr, 0},
+	{"", nullptr, 0}, // (gamesettings: cvar_hmake: the game reads a setting itself, qvr::vr_x.value)
+	{"", nullptr, 0}, // (gamesettings: cvar_hget: the game reads a setting itself, qvr::vr_x.value)
+	{"", nullptr, 0}, // (gamesettings: cvar_hclear: the game reads a setting itself, qvr::vr_x.value)
 	{"clientpref", nullptr, 0},
 	{"worldtext_hmake", nullptr, 0},
 	{"worldtext_hsettext", nullptr, 0},
@@ -368,9 +368,9 @@ static const QCppFunction qcpp_functions[] = {
 	{"navbot", nullptr, 0},
 	{"navobstacles", nullptr, 0},
 	{"portal_ai_gate", nullptr, 0},
-	{"VR_CVar_Make", &game::entry<qc::VR_CVar_Make>},
-	{"VR_CVars_InitGenerated", &game::entry<qc::VR_CVars_InitGenerated>},
-	{"VR_CVars_InitAllHandles", &game::entry<qc::VR_CVars_InitAllHandles>},
+	{"", nullptr, 0}, // (gamesettings: VR_CVar_Make: the game reads a setting itself, qvr::vr_x.value)
+	{"", nullptr, 0}, // (gamesettings: VR_CVars_InitGenerated: the game reads a setting itself, qvr::vr_x.value)
+	{"", nullptr, 0}, // (gamesettings: VR_CVars_InitAllHandles: the game reads a setting itself, qvr::vr_x.value)
 	{"VR_CVars_Frame", &game::entry<qc::VR_CVars_Frame>},
 	{"VR_Ruleset", &game::entry<qc::VR_Ruleset>},
 	{"VR_Pack_Hipnotic", &game::entry<qc::VR_Pack_Hipnotic>},
@@ -9190,7 +9190,7 @@ static const QCppFunction qcpp_functions[] = {
 	QVR_TEST_FN("AD_RulesTest", game::entry<qc::AD_RulesTest>),
 	{"VR_PainCrySound", &game::entry<qc::VR_PainCrySound>},
 	{"VR_AD_Mon", &game::entrySelf<qc::VR_AD_Mon>},
-	{"VR_AD_MonKd", &qc::VR_AD_MonKd},
+	{"VR_AD_MonKd", &game::entry<qc::VR_AD_MonKd>},
 	{"VR_AD_ZombiePain", &game::entry<qc::VR_AD_ZombiePain>},
 	{"VR_AD_DeathPrecache", &game::entry<qc::VR_AD_DeathPrecache>},
 	{"VR_AD_MonsterSetup", &game::entry<qc::VR_AD_MonsterSetup>},

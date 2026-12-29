@@ -53,14 +53,14 @@ glm::vec3 VR_RunEnemyRandom_Maxs (float xRow)
 float VR_RunEnemyRandom_ADHere ()
 {
 	QCPP_FN (VR_RunEnemyRandom_ADHere);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_ad_mounted)))
+	if (!QI (qvr::vr_ad_mounted.value))
 	{
 		return 0.0f;
 	}
 	float t0 = qc::AD_Rules ();
 	if (!(t0 != 0.0f))
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_ad_everywhere);
+		F (OFS_RETURN) = qvr::vr_ad_everywhere.value;
 	}
 	return t0 || F (OFS_RETURN);
 }
@@ -248,7 +248,7 @@ void VR_RunEnemyRandom_Swap (Ent self)
 {
 	QCPP_FN (VR_RunEnemyRandom_Swap);
 	float t1 = F (77510); // (read before written on a path: the VM's slot)
-	float mode = qbi::cvar_hget (G->cvarh_vr_run_enemyrandom);
+	float mode = qvr::vr_run_enemyrandom.value;
 	G->vr_run_er_lastrow = -1.0f;
 	G->vr_run_er_tm = G->total_monsters;
 	if (QI (QCPP_SNE (G->vr_run_er_badmap, G->mapname)))

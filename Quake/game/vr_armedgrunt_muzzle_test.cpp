@@ -53,9 +53,7 @@ float VR_AGMZ_Case (float c)
 		ternary = ternary_77501;
 	}
 	// (vr_agrunt_test_kind asked for a kind past the ones this test goes through: that one alone)
-	G->vr_agmz_kind = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind) > 3.0f
-	                      ? qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind)
-	                      : ternary;
+	G->vr_agmz_kind = qvr::vr_agrunt_test_kind.value > 3.0f ? qvr::vr_agrunt_test_kind.value : ternary;
 	G->vr_agmz_native = (c == 9.0f) || (c == 10.0f);
 	if ((c == 0.0f) || (c == 11.0f) || (c == 18.0f) || (c == 20.0f))
 	{
@@ -240,7 +238,7 @@ void VR_AGMZ_Frame ()
 	{
 		if (c == 0.0f)
 		{
-			G->vr_agmz_keep_sd = qbi::cvar_hget (G->cvarh_vr_agrunt_shotdisarm);
+			G->vr_agmz_keep_sd = qvr::vr_agrunt_shotdisarm.value;
 			bi::cvar_set (QS ("vr_agrunt_shotdisarm"), QS ("0"));
 		}
 		bi::cvar_set (QS ("vr_agrunt_test_kind"), Str (QI (bi::ftos (G->vr_agmz_kind).bits ())));

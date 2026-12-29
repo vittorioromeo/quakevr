@@ -657,7 +657,7 @@ void VR_BAT_Frame (float req)
 		}
 		G->vr_bat_render = qc::VR_BAT_SpawnOwn (Ent (p), t0, 0.0f, ternary, 35.0f);
 		// (temp1 1-3: that tier, else yellow)
-		tier = qbi::cvar_hget (G->cvarh_temp1);
+		tier = ::temp1.value;
 		if ((tier >= 1.0f) && (tier <= 3.0f))
 		{
 			ternary_77506 = tier;
@@ -674,7 +674,7 @@ void VR_BAT_Frame (float req)
 	{
 		qc::VR_Test_BeginFlags (QS ("beastarmour test"), qk::VR_TEST_LOUD);
 		G->vr_bat_busy = 1.0f;
-		G->vr_bat_rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
+		G->vr_bat_rule = qvr::vr_agarmor_rule.value;
 		G->vr_bat_spreadd = 0.0f;
 		QSETF (p, fld::flags, 278800, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		G->vr_bat_e0 = qc::VR_BAT_Spawn (Ent (p), 0.0f, -96.0f, 170.0f, 0.0f);
@@ -1065,9 +1065,9 @@ void VR_BAT_Frame (float req)
 			i = i + 1.0f;
 		}
 		bi::cvar_set (QS ("vr_agarmor_rule"), Str (QI (bi::ftos (G->vr_bat_rule).bits ())));
-		s0 = qbi::cvar_hget (G->cvarh_vr_agarmor_skill3);
-		s1 = qbi::cvar_hget (G->cvarh_vr_agarmor_skill3_pieces);
-		sk = qbi::cvar_hget (G->cvarh_skill);
+		s0 = qvr::vr_agarmor_skill3.value;
+		s1 = qvr::vr_agarmor_skill3_pieces.value;
+		sk = ::skill.value;
 		bi::cvar_set (QS ("vr_agarmor_skill3"), QS ("1"));
 		bi::cvar_set (QS ("vr_agarmor_skill3_pieces"), QS ("10"));
 		bi::cvar_set (QS ("skill"), QS ("3"));
@@ -1397,9 +1397,9 @@ void VR_DLT_Frame (float req)
 	{
 		qc::VR_Test_BeginFlags (QS ("doglerp test"), qk::VR_TEST_LOUD);
 		G->vr_dlt_busy = 1.0f;
-		G->vr_dlt_scale0 = qbi::cvar_hget (G->cvarh_vr_timescale);
-		G->vr_dlt_ramp0 = qbi::cvar_hget (G->cvarh_vr_timescale_ramp);
-		G->vr_dlt_kd0 = qbi::cvar_hget (G->cvarh_vr_knockdown_chance);
+		G->vr_dlt_scale0 = qvr::vr_timescale.value;
+		G->vr_dlt_ramp0 = qvr::vr_timescale_ramp.value;
+		G->vr_dlt_kd0 = qvr::vr_knockdown_chance.value;
 		bi::cvar_set (QS ("vr_timescale_ramp"), QS ("0"));
 		// (the roll is its pain frames, not a knockdown's ragdoll)
 		bi::cvar_set (QS ("vr_knockdown_chance"), QS ("0"));
@@ -1481,7 +1481,7 @@ void VR_DLT_Frame (float req)
 		}
 		if (G->vr_dlt_ticks >= 0.0f)
 		{
-			float r = qbi::cvar_hget (G->cvarh_vr_drawnlerp_result);
+			float r = qvr::vr_drawnlerp_result.value;
 			t0 = r == 1.0f;
 			I (OFS_RETURN) = qc::VR_DLT_Name (G->vr_dlt_case).id ();
 			float t2 = F (OFS_RETURN);
@@ -1492,7 +1492,7 @@ void VR_DLT_Frame (float req)
 			             r == 0.0f ? QS ("not smooth").id ()
 			                       : (r < 0.0f ? QS ("too few frames").id () : QS ("smooth").id ()));
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-			float hr = qbi::cvar_hget (G->cvarh_vr_drawnhits_result);
+			float hr = qvr::vr_drawnhits_result.value;
 			if (hr >= 0.0f)
 			{
 				t0 = hr == 1.0f;
@@ -1867,7 +1867,7 @@ void VR_TTK_Fire (Ent p)
 		else
 		{
 			qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, 0.0f, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
-			G->vr_pellet_damage = qbi::cvar_hget (w == 0.0f ? G->cvarh_vr_dmg_shotgun : G->cvarh_vr_dmg_super_shotgun);
+			G->vr_pellet_damage = w == 0.0f ? qvr::vr_dmg_shotgun.value : qvr::vr_dmg_super_shotgun.value;
 			qc::FireBulletsImpl (w == 0.0f ? 6.0f : 14.0f,
 			                     dir,
 			                     w == 0.0f ? glm::vec3 (0.00999999978f, 0.00999999978f, 0.0f)

@@ -55,7 +55,7 @@ float CU_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 	// (sysdmg: a player's hit on a Copper monster scaled as on ours and AD's: vr_damage_to_enemies, the sneak attack)
 	if (((int)E (attacker)->flags & (int)qk::FL_CLIENT) && ((int)E (targ)->flags & (int)qk::FL_MONSTER))
 	{
-		damage = damage * qbi::cvar_hget (G->cvarh_vr_damage_to_enemies) * qc::VR_Stealth_SneakMult (targ, attacker);
+		damage = damage * qvr::vr_damage_to_enemies.value * qc::VR_Stealth_SneakMult (targ, attacker);
 	}
 	qc::cu_T_Damage (targ, inflictor, attacker, damage, 0.0f);
 	return 1.0f;

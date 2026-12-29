@@ -448,10 +448,9 @@ void VR_AGAM_Begin ()
 {
 	QCPP_FN (VR_AGAM_Begin);
 	// (scratch2 n: from case n-1; scratch3 k: k cases, 1 that one alone)
-	G->vr_agam_i = qbi::max_ (0.0f, qbi::rint (qbi::cvar_hget (G->cvarh_scratch2)) - 1.0f);
-	G->vr_agam_last = qbi::cvar_hget (G->cvarh_scratch3) > 0.0f
-	                      ? qbi::min_ (qk::VR_AGAM_COUNT, G->vr_agam_i + qbi::rint (qbi::cvar_hget (G->cvarh_scratch3)))
-	                      : qk::VR_AGAM_COUNT;
+	G->vr_agam_i = qbi::max_ (0.0f, qbi::rint (::scratch2.value) - 1.0f);
+	G->vr_agam_last = ::scratch3.value > 0.0f ? qbi::min_ (qk::VR_AGAM_COUNT, G->vr_agam_i + qbi::rint (::scratch3.value))
+	                                          : qk::VR_AGAM_COUNT;
 	G->vr_agam_step = 0.0f;
 	G->vr_agam_nested = 0.0f;
 	G->vr_agam_org_set = 0.0f;
@@ -496,8 +495,8 @@ void VR_AGAM_Frame ()
 				Ent (bt).set (&qfields::takedamage, qk::DAMAGE_NO);
 				bt = bi::find (Ent (bt), fld::classname, QS ("func_button")).ofs ();
 			}
-			t0 = QI (qbi::cvar_hget (G->cvarh_vr_agrunt_damage_scale));
-			t1 = qbi::cvar_hget (G->cvarh_vr_agrunt_reserve);
+			t0 = QI (qvr::vr_agrunt_damage_scale.value);
+			t1 = qvr::vr_agrunt_reserve.value;
 			F (OFS_RETURN) = qc::VR_ADGun_Available ();
 			qc::VR_AGAM_Print (Str (QI (
 			    bi::sprintf (QS ("start: vr_agrunt_damage_scale %g, vr_agrunt_reserve %g, skill %g, AD %g"), t0, t1, G->skill, F (OFS_RETURN))

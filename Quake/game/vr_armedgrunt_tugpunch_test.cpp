@@ -43,7 +43,7 @@ void VR_AGTP_Frame ()
 	Ent (p).set (&qfields::flags, (float)((int)(float)((int)E (p)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET));
 	if (G->vr_agt_step == 0.0f)
 	{
-		G->vr_agtp_yank = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm_yank);
+		G->vr_agtp_yank = qvr::vr_agrunt_disarm_yank.value;
 		// (no grab by the hands' own touches: the test's grab)
 		bi::cvar_set (QS ("vr_agrunt_disarm_yank"), QS ("0"));
 		qc::VR_AGT_NeedsDrawn ();

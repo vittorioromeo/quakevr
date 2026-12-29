@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/player.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -258,7 +259,7 @@ void player_shot_pace (Ent self, float xHand)
 	{
 		return;
 	}
-	float k = 0.100000001f / qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_ssg_fire_anim_speed));
+	float k = 0.100000001f / qbi::max_ (0.25f, qvr::vr_ssg_fire_anim_speed.value);
 	if (xHand == qk::cVR_OffHand)
 	{
 		self.set (&qfields::nextthink2, G->time + k);
@@ -578,7 +579,7 @@ void player_nail_BaseImpl (float xHand, float xOffset, float xNailAtt, game::Fn 
 	{
 		xOffset = 0.0f - xOffset;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_debug_gunfx) != 0.0f)
+	if (qvr::vr_debug_gunfx.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("nailside hand %g frame %g ox %g\n"),
 		                         xHand,
@@ -995,7 +996,7 @@ void PainSound (Ent self)
 	{
 		self.set (&qfields::axhitme, 0.0f);
 		// VR_SoundVaried(self, CHAN_VOICE, QVR_SOUND_AXHIT_VOICE, 1, ATTN_NORM); // (his grunt: the player's voice, vr_voice)
-		qc::VR_SoundVaried (self, qk::CHAN_VOICE, Str (G->QVR_SOUND_AXHIT_VOICE_), 1.0f, qk::ATTN_NORM);
+		qc::VR_SoundVaried (self, qk::CHAN_VOICE, QS (qk::QVR_SOUND_AXHIT_VOICE), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	float rs = qbi::rint ((qbi::random () * 5.0f) + 1.0f);
@@ -1297,7 +1298,7 @@ void HeadThink (Ent self)
 	QCPP_FN (HeadThink);
 	self.set (&qfields::nextthink, G->time + 10.0f);
 	self.set (&qfields::think, game::Fn (fnum::monster_check_remove_corpse));
-	if ((E (G->world)->worldtype != 2.0f) && qbi::cvar_hget (G->cvarh_vr_head_flies))
+	if ((E (G->world)->worldtype != 2.0f) && qvr::vr_head_flies.value)
 	{
 		if (qbi::random () < 0.100000001f)
 		{
@@ -1465,7 +1466,7 @@ void PlayerDie ()
 		game::playFrame (game::Fn (fnum::player_die_ax1));
 		return;
 	}
-	float i = qbi::cvar_hget (G->cvarh_temp1);
+	float i = ::temp1.value;
 	if (!QI (i))
 	{
 		i = 1.0f + qbi::floor (qbi::random () * 6.0f);

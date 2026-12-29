@@ -258,7 +258,7 @@ void VR_DeathDropTest_Run ()
 void VR_DeathDropTest_Frame ()
 {
 	QCPP_FN (VR_DeathDropTest_Frame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
+	float ask = qvr::vr_dm_test.value;
 	if (ask == 21.0f)
 	{
 		if (bi::find (G->world, fld::classname, QS ("player")).ofs () == G->world.ofs ())

@@ -37,7 +37,7 @@ void VR_Mount_Detach (int e, int xBy, glm::vec3 xDir)
 	}
 	Ent (e).set (&qfields::vr_mount, 0.0f);
 	G->vr_mount_last_by = Ent (xBy);
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		float t0 = bi::vtos (E (e)->origin).bits ();
 		bi::vtos (E (xBy)->origin);
@@ -59,7 +59,7 @@ float VR_Mount_Strong (float xMass, float xSpeed, float xNeed)
 	{
 		xNeed = bi::throwweight (1.0f, xMass, 1.0f);
 	}
-	return (xMass >= qbi::cvar_hget (G->cvarh_vr_prop_impact_min_mass)) && (xSpeed >= xNeed);
+	return (xMass >= qvr::vr_prop_impact_min_mass.value) && (xSpeed >= xNeed);
 }
 
 // vr_mount.qc:58
@@ -86,7 +86,7 @@ float VR_Mount_Touch (Ent m, Ent xThing)
 	}
 	if (ternary)
 	{
-		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+		if (::developer.value != 0.0f)
 		{
 			float t91 = qc::VR_Thrown_HitSpeed (xThing);
 			bi::dprint (bi::sprintf (QS ("mount: %s past %s at %g u/s (%.1f kg; a throw of it from %g)\n"),
@@ -98,7 +98,7 @@ float VR_Mount_Touch (Ent m, Ent xThing)
 		}
 		return 0.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("mount: %s struck off by %s at %g u/s (%.1f kg)%s\n"),
 		                         E (m)->classname.bits (),
@@ -122,7 +122,7 @@ float VR_Mount_BodyHit (Ent m, Ent xBody, float xMass, glm::vec3 xVel)
 	near_ = qbi::max_ (near_, qbi::vlen (xVel) * 0.5f);
 	if (!QI (qc::VR_Mount_Strong (xMass, near_, 0.0f)))
 	{
-		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+		if (::developer.value != 0.0f)
 		{
 			bi::dprint (bi::sprintf (QS ("mount: %s's body past %s at %g u/s (%.1f kg)\n"),
 			                         E (xBody)->classname.bits (),
@@ -132,7 +132,7 @@ float VR_Mount_BodyHit (Ent m, Ent xBody, float xMass, glm::vec3 xVel)
 		}
 		return 0.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("mount: %s struck off by %s's body at %g u/s (%.1f kg)\n"),
 		                         E (m)->classname.bits (),

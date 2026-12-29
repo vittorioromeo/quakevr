@@ -60,8 +60,8 @@ void VR_RTH_Frame ()
 		}
 		if (G->rth_trial == 0.0f)
 		{
-			G->rth_keep_chance = qbi::cvar_hget (G->cvarh_vr_knockdown_chance);
-			G->rth_keep_living = qbi::cvar_hget (G->cvarh_vr_physsound_living);
+			G->rth_keep_chance = qvr::vr_knockdown_chance.value;
+			G->rth_keep_living = qvr::vr_physsound_living.value;
 			bi::cvar_set (QS ("vr_knockdown_chance"), QS ("100"));
 		}
 		// (before the shove: the spawn's 0.4 s)

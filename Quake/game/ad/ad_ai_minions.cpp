@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
 #include "decls/ad_mon_scorpion.h"
@@ -131,7 +132,7 @@ void ad_setup_minionspace (Ent self, glm::vec3 ad_org, glm::vec3 ad_minspace, gl
 	}
 	self->ad_minion_test.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self->ad_minion_test.set (&qfields::solid, qk::SOLID_TRIGGER);
-	bi::setmodel (self->ad_minion_test, Str (G->ad_MODEL_EMPTY));
+	bi::setmodel (self->ad_minion_test, QS (qk::ad_MODEL_EMPTY));
 	int t0 = self->ad_minion_test.ofs ();
 	self->ad_minion_test.set (&qfields::frame, 0.0f);
 	Ent (t0).set (&qfields::skin, 0.0f);
@@ -208,11 +209,11 @@ void ad_Explode_Egg (Ent self)
 	bi::setmodel (self, QS (""));
 	if (self->ad_classgroup == qk::ad_CT_MONWRAITH)
 	{
-		self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_WSHELL));
+		self.set (&qfields::ad_gib1mdl, QS (qk::ad_MODEL_PROJ_WSHELL));
 	}
 	else if (self->ad_classgroup == qk::ad_CT_MONSHAL)
 	{
-		self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_SSHELL));
+		self.set (&qfields::ad_gib1mdl, QS (qk::ad_MODEL_PROJ_SSHELL));
 	}
 	self.set (&qfields::ad_gib1frame, 9.0f);
 	self.set (&qfields::max_health, qk::ad_MON_GIBFOUNTAIN);

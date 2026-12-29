@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_xmas.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -318,7 +319,7 @@ void ad_monster_xmas_elf ()
 	// Sugar Cane
 	bi::precache_model (self->ad_gib1mdl);
 	// Magic ice
-	bi::precache_model (Str (G->ad_MODEL_PROJ_ELF));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_ELF));
 	// Lots of giggling
 	self.set (&qfields::ad_idle_sound, QS ("xmas/elf/idle.wav"));
 	bi::precache_sound (self->ad_idle_sound);
@@ -523,7 +524,7 @@ static constexpr game::Frame frames_ad_mon_xmas_elf[] = {
 	{fnum::ad_elf_die3, 96, fnum::ad_elf_die4, [] (Ent) { qc::ad_monster_check_gib (); game::self ().set (&qfields::solid, 0.0f); }}, // $death3
 	{fnum::ad_elf_die4, 97, fnum::ad_elf_die5}, // $death4
 	{fnum::ad_elf_die5, 98, fnum::ad_elf_die6}, // $death5
-	{fnum::ad_elf_die6, 99, fnum::ad_elf_die7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $death6
+	{fnum::ad_elf_die6, 99, fnum::ad_elf_die7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $death6
 	{fnum::ad_elf_die7, 100, fnum::ad_elf_die8}, // $death7
 	{fnum::ad_elf_die8, 101, fnum::ad_elf_die9, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $death8
 	{fnum::ad_elf_die9, 102, fnum::ad_elf_die9, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $death9

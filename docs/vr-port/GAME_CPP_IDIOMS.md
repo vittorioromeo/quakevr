@@ -17,7 +17,7 @@ QUAKEC_MIGRATION.md is how the game code works today; QC_TO_CPP.md is the histor
 | `E(G->self)->x` / any `E(e)->x` | 38,128 / 69,974 | a field read through the `self` global, re-read every time |
 | `G->x` | 218,102 | a global (including the merged immediates: `G->TRUE_` read as START_OFF, `G->cVR_OffHand` as 0 or `""`) |
 | `QBUILTIN*` / `qbi::` | 31,159 / 14,956 | a builtin through OFS_PARM marshalling / as a C++ value function |
-| `qbi::cvar_hget` | 4,358 | a cvar read by handle (qcidiom2 makes it a direct read) |
+| `qbi::cvar_hget` | 4,358 | a cvar read by handle (since agent/gamesettings the cvar itself: `qvr::vr_x.value`) |
 | `QSTR(ofs, "text")` | 36,979 | a string immediate: the string_t in a global slot |
 | `QCPP_CALL` + `OFS_PARM*/OFS_RETURN` | 13,625 + 53,403 | an untyped call: arguments through the VM's parameter slots |
 | `QI(...)` / `QF(...)` | 40,999 | float bits as int (truth tests, flags) and back |
@@ -453,6 +453,12 @@ type doesn't: `// 617, no definition`), so do the field offsets that `int` globa
 values, consecutive ones in one row, functions by name (`FN (name)`), and constants that no code names are padding.
 The 12,452 frame functions' rows of game_table.cpp are 448 `QCPP_FRAMES (file, first, n)` lines, expanded from the files' tables.
 game_types.py only checks now (the types are the source, not the tables).
+
+gamesettings (2026-12-28): **the globals hold only what changes.** The game reads a setting itself, `qvr::vr_x.value`
+(CODE_STYLE.md, "Cvars and tuning constants"): the 2,344 `cvarh_*` handles are gone. A text used in several places is a
+constant of game_texts.h, `QS (qk::ad_SOUND_EMPTY)`; no text and no entity are `Str {}` and `Ent {}`. A member that no
+code names is padding, except the dozen that translated code still reads by the slot's number (`QCPP_MULVF (l_x, l_y,
+9364)`, or a `namespace g` constant of the file): **before a member goes, look for its number too**, not just its name.
 
 ### Tools to update as files are rewritten
 

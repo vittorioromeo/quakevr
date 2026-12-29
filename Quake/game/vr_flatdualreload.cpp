@@ -35,9 +35,8 @@ float VR_FlatDual_On (Ent p)
 float VR_FlatDual_Speed ()
 {
 	QCPP_FN (VR_FlatDual_Speed);
-	// float() VR_FlatDual_Speed = { return min(3, max(0.5, cvar_hget(cvarh_vr_reload_speed))); };
-	F (OFS_PARM0) = G->cvarh_vr_reload_speed;
-	QCPP_BUILTIN (214276, 1, 241); // cvar_hget
+	// float() VR_FlatDual_Speed = { return min(3, max(0.5, vr_reload_speed)); };
+	F (OFS_RETURN) = qvr::vr_reload_speed.value;
 	F (OFS_PARM0) = 0.5f;
 	F (OFS_PARM1) = F (OFS_RETURN);
 	QCPP_BUILTIN (214279, 2, 58); // max
@@ -51,8 +50,8 @@ float VR_FlatDual_Speed ()
 float VR_FlatDual_Down ()
 {
 	QCPP_FN (VR_FlatDual_Down);
-	// float() VR_FlatDual_Down = { return max(0.05, cvar_hget(cvarh_vr_flat_dual_reload_down)) / VR_FlatDual_Speed(); };
-	float t0 = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_flat_dual_reload_down));
+	// float() VR_FlatDual_Down = { return max(0.05, vr_flat_dual_reload_down) / VR_FlatDual_Speed(); };
+	float t0 = qbi::max_ (0.0500000007f, qvr::vr_flat_dual_reload_down.value);
 	return t0 / qc::VR_FlatDual_Speed ();
 }
 
@@ -60,8 +59,8 @@ float VR_FlatDual_Down ()
 float VR_FlatDual_Pause ()
 {
 	QCPP_FN (VR_FlatDual_Pause);
-	// float() VR_FlatDual_Pause = { return max(0, cvar_hget(cvarh_vr_flat_dual_reload_pause)) / VR_FlatDual_Speed(); };
-	float t0 = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_dual_reload_pause));
+	// float() VR_FlatDual_Pause = { return max(0, vr_flat_dual_reload_pause) / VR_FlatDual_Speed(); };
+	float t0 = qbi::max_ (0.0f, qvr::vr_flat_dual_reload_pause.value);
 	return t0 / qc::VR_FlatDual_Speed ();
 }
 
@@ -484,9 +483,8 @@ float VR_FlatDual_Try (Ent self, float xAuto, Str xWhy)
 		// (it drives the reloads itself)
 		return 1.0f;
 	}
-	if (!qc::VR_FlatPlay (self) || !self->ishuman || (self->health <= 0.0f) ||
-	    !qbi::cvar_hget (G->cvarh_vr_flat_dual_reload) || !qbi::cvar_hget (G->cvarh_vr_flat_proc_reload) ||
-	    !qc::VR_FlatHolsters (self))
+	if (!qc::VR_FlatPlay (self) || !self->ishuman || (self->health <= 0.0f) || !qvr::vr_flat_dual_reload.value ||
+	    !qvr::vr_flat_proc_reload.value || !qc::VR_FlatHolsters (self))
 	{
 		return 0.0f;
 	}
@@ -678,7 +676,7 @@ void VR_FlatDual_Frame ()
 		}
 		h = h + 1.0f;
 	}
-	if ((qbi::cvar_hget (G->cvarh_vr_flat_dual_reload_test_cut) == step) && (G->time >= (self->vr_fdrl_at + 0.0500000007f)))
+	if ((qvr::vr_flat_dual_reload_test_cut.value == step) && (G->time >= (self->vr_fdrl_at + 0.0500000007f)))
 	{
 		bi::cvar_set (QS ("vr_flat_dual_reload_test_cut"), QS ("0"));
 		if ((step == qk::VR_FDRL_LOAD1) || (step == qk::VR_FDRL_LOAD2))

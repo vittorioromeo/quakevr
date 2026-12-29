@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_triggers.h"
@@ -489,7 +490,7 @@ void ad_rotate_train_next ()
 		self.set (&qfields::message, E (ad_current)->message);
 		qc::ad_SUB_UseTargets ();
 		self.set (&qfields::target, game::Str (ad_temp));
-		self.set (&qfields::message, G->ad_string_null);
+		self.set (&qfields::message, game::Str {});
 	}
 	if ((float)((int)E (ad_current)->spawnflags & (int)qk::ad_TRAIN_ANGLES) != 0.0f)
 	{
@@ -654,7 +655,7 @@ void ad_func_rotate_train (Ent self)
 	{
 		if (self->sounds == 0.0f)
 		{
-			self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+			self.set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 		}
 		if (self->sounds == 1.0f)
 		{
@@ -665,7 +666,7 @@ void ad_func_rotate_train (Ent self)
 	{
 		if (self->sounds == 0.0f)
 		{
-			self.set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
+			self.set (&qfields::noise1, QS (qk::ad_SOUND_EMPTY));
 		}
 		if (self->sounds == 1.0f)
 		{
@@ -781,7 +782,7 @@ void ad_func_movewall (Ent self)
 	bi::setmodel (self, self->model);
 	if (!QI ((float)((int)self->spawnflags & (int)qk::ad_MOVEWALL_VISIBLE)))
 	{
-		self.set (&qfields::model, G->ad_string_null);
+		self.set (&qfields::model, game::Str {});
 	}
 	self.set (&qfields::think, game::Fn (fnum::ad_movewall_think));
 	self.set (&qfields::nextthink, G->time + 0.0199999996f);
@@ -1003,9 +1004,9 @@ void ad_func_rotate_door (Ent self)
 	}
 	if (self->sounds == 4.0f)
 	{
-		self.set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
-		self.set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
-		self.set (&qfields::noise3, game::Str (G->ad_SOUND_EMPTY));
+		self.set (&qfields::noise1, QS (qk::ad_SOUND_EMPTY));
+		self.set (&qfields::noise2, QS (qk::ad_SOUND_EMPTY));
+		self.set (&qfields::noise3, QS (qk::ad_SOUND_EMPTY));
 	}
 	bi::precache_sound (self->noise1);
 	bi::precache_sound (self->noise2);

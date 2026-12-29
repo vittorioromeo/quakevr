@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
 #include "gview/ad/ad_ai_enemytarget.h"
@@ -234,7 +235,7 @@ float ad_SUB_setupEnemyTarget (Ent self, Ent ad_targ, float ad_zoffset, float ad
 		QSETF (self->ad_enemytarget, fld::ad_classtype, 467349, qk::ad_CT_ENEMYTARGET);
 		if ((G->ad_developer > 0.0f) && !qc::ad_query_configflag (qk::ad_SVR_DEVHELPER))
 		{
-			self->ad_enemytarget.set (&qfields::mdl, game::Str (G->ad_MODEL_BROKEN));
+			self->ad_enemytarget.set (&qfields::mdl, QS (qk::ad_MODEL_BROKEN));
 			self->ad_enemytarget.set (&qfields::skin, qk::ad_SPNMARK_PURPLE);
 			bi::setmodel (self->ad_enemytarget, E (self->ad_enemytarget)->mdl);
 		}

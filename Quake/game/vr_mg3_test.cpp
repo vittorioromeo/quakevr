@@ -85,9 +85,9 @@ void MG3_T_Caps ()
 	float n = qc::VR_MaxAmmo (Ent (p), qk::AID_NAILS);
 	float r = qc::VR_MaxAmmo (Ent (p), qk::AID_ROCKETS);
 	float c = qc::VR_MaxAmmo (Ent (p), qk::AID_CELLS);
-	// dprint(sprintf("mg3test: caps campaign %g skill %g dm %g health %g max_health %g mega %g", cvar_hget(cvarh_vr_campaign), skill, deathmatch, mh, p.max_health, me
+	// dprint(sprintf("mg3test: caps campaign %g skill %g dm %g health %g max_health %g mega %g", vr_campaign, skill, deathmatch, mh, p.max_health, me
 	bi::dprint (bi::sprintf (QS ("mg3test: caps campaign %g skill %g dm %g health %g max_health %g mega %g"),
-	                         qbi::cvar_hget (G->cvarh_vr_campaign),
+	                         qvr::vr_campaign.value,
 	                         G->skill,
 	                         G->deathmatch,
 	                         mh,
@@ -177,7 +177,7 @@ void MG3_T_Collect ()
 		t1 = QF (t0) != 0.0f;
 		if (QI (t1))
 		{
-			t1 = QCPP_SNE (E (e)->model, G->string_null);
+			t1 = QCPP_SNE (E (e)->model, game::Str {});
 		}
 		if (QF (t0) && t1)
 		{
@@ -205,7 +205,7 @@ void MG3_T_Collect ()
 			{
 				QCALLD (E (G->self)->handtouch);
 			}
-			if (QCPP_SEQ (E (e)->model, G->string_null))
+			if (QCPP_SEQ (E (e)->model, game::Str {}))
 			{
 				taken = taken + 1.0f;
 			}
@@ -778,7 +778,7 @@ void MG3_T_KeysLate (Ent self)
 			}
 			b = bi::find (Ent (b), fld::targetname, G->MG3_T_aggro_name).ofs ();
 		}
-		float on = qbi::cvar_hget (G->cvarh_vr_mg3_aggro_groups);
+		float on = qvr::vr_mg3_aggro_groups.value;
 		bi::dprint (bi::sprintf (QS ("mg3test: aggro %s (groups %g): %g of %g named woke\n"),
 		                         G->MG3_T_aggro_name,
 		                         on,
@@ -824,7 +824,7 @@ void MG3_T_Keys ()
 	while (frame.turn () && m)
 	{
 		t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER) && (E (m)->health > 0.0f) &&
-		     QCPP_SNE (E (m)->health_target, G->string_null);
+		     QCPP_SNE (E (m)->health_target, game::Str {});
 		if (QI (t0))
 		{
 			r = bi::find (G->world, fld::targetname, E (m)->health_target).ofs ();
@@ -931,7 +931,7 @@ void MG3_T_Keys ()
 		if (m)
 		{
 			t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER) && (E (m)->health > 0.0f) &&
-			     QCPP_ENOT (E (m)->enemy) && QCPP_SNE (E (m)->aggro_target, G->string_null);
+			     QCPP_ENOT (E (m)->enemy) && QCPP_SNE (E (m)->aggro_target, game::Str {});
 			if (QI (t0))
 			{
 				bi::find (G->world, fld::targetname, E (m)->aggro_target);
@@ -1062,12 +1062,12 @@ void MG3_T_Items ()
 		n = n + 1.0f;
 		qc::VR_Test_Check (float ((E (p)->armorvalue == 5.0f) && (E (p)->armortype == 0.300000012f) &&
 		                          qc::VR_ItemUtil_EntHasItem (Ent (p), qk::IID_ARMOR1) &&
-		                          QCPP_SEQ (E (e)->model, G->string_null)),
+		                          QCPP_SEQ (E (e)->model, game::Str {})),
 		                   QS ("a shard: 5 green armour"));
 		e = bi::find (Ent (e), fld::classname, QS ("item_armor_shard")).ofs ();
 		while (frame.turn () && e)
 		{
-			if (QCPP_SEQ (E (e)->model, G->string_null))
+			if (QCPP_SEQ (E (e)->model, game::Str {}))
 			{
 				hidden = hidden + 1.0f;
 			}
@@ -1123,7 +1123,7 @@ void MG3_T_Items ()
 		t0 = QI (QF (t0) || t2);
 		if (t0)
 		{
-			t2 = QCPP_SNE (E (e)->model, G->string_null);
+			t2 = QCPP_SNE (E (e)->model, game::Str {});
 		}
 		if (QF (t0) && t2)
 		{
@@ -1135,7 +1135,7 @@ void MG3_T_Items ()
 			t2 = QF (t0) != 0.0f;
 			if (QI (t2))
 			{
-				t2 = QCPP_SNE (E (e)->target, G->string_null);
+				t2 = QCPP_SNE (E (e)->target, game::Str {});
 			}
 			if (QF (t0) && t2)
 			{
@@ -1186,7 +1186,7 @@ void MG3_T_Items ()
 	{
 		if (e)
 		{
-			t0 = QI (QCPP_SEQ (E (e)->model, G->string_null));
+			t0 = QI (QCPP_SEQ (E (e)->model, game::Str {}));
 		}
 		t0 = QI (QF (e) && QF (t0));
 		if (!t0)
@@ -1221,7 +1221,7 @@ void MG3_T_Items ()
 			t2 = !E (p)->lavasuit_finished;
 		}
 		qc::VR_Test_Check (float (QF (t0) && t2), QS ("the lava suit: 30 s without lava or slime damage"));
-		t0 = QI (QCPP_SEQ (E (e)->model, G->string_null));
+		t0 = QI (QCPP_SEQ (E (e)->model, game::Str {}));
 		if (t0)
 		{
 			t2 = !E (e)->wait || E (e)->nextthink2 > G->time;
@@ -1235,22 +1235,21 @@ void MG3_T_Items ()
 		float sf = G->serverflags;
 		bi::cvar_set (QS ("vr_mg3_bn_discovered"), QS ("0"));
 		qc::MG3_T_Take (Ent (e));
-		// dprint(sprintf("mg3test: head taken: serverflags %g -> %g skill %g discovered %g\n", sf, serverflags, cvar_hget(cvarh_skill), cvar_hget(cvarh_vr_mg3_bn_discover
+		// dprint(sprintf("mg3test: head taken: serverflags %g -> %g skill %g discovered %g\n", sf, serverflags, skill, cvar_hget(vr_mg3_bn_discover
 		bi::dprint (bi::sprintf (QS ("mg3test: head taken: serverflags %g -> %g skill %g discovered %g\n"),
 		                         sf,
 		                         G->serverflags,
-		                         QI (qbi::cvar_hget (G->cvarh_skill)),
-		                         qbi::cvar_hget (G->cvarh_vr_mg3_bn_discovered)));
-		// VR_Test_Check((serverflags & (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED)) == (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED) && cvar_hget(cvarh_skill) == 3, "the head t
+		                         QI (::skill.value),
+		                         qvr::vr_mg3_bn_discovered.value));
+		// VR_Test_Check((serverflags & (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED)) == (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED) && skill == 3, "the head t
 		t0 = QI ((float)((int)G->serverflags & (int)192.0f) == 192.0f);
 		if (t0)
 		{
-			t2 = qbi::cvar_hget (G->cvarh_skill) == 3.0f;
+			t2 = ::skill.value == 3.0f;
 		}
 		qc::VR_Test_Check (float (QF (t0) && t2), QS ("the head turns Bloody Nightmare on"));
-		qc::VR_Test_Check (float (qbi::cvar_hget (G->cvarh_vr_mg3_bn_discovered) == 1.0f),
-		                   QS ("and discovers it for good (the menu)"));
-		t0 = QI (QCPP_SEQ (kt, G->string_null));
+		qc::VR_Test_Check (float (qvr::vr_mg3_bn_discovered.value == 1.0f), QS ("and discovers it for good (the menu)"));
+		t0 = QI (QCPP_SEQ (kt, game::Str {}));
 		if (!t0)
 		{
 			t2 = QCPP_ENOT (bi::find (G->world, fld::targetname, Str (kt)).ofs ());
@@ -1279,7 +1278,7 @@ void MG3_T_Items ()
 		t0 = QI (E (e)->use == game::Fn (fnum::MG3_ItemSpawn));
 		if (t0)
 		{
-			t2 = QCPP_SEQ (E (e)->model, G->string_null);
+			t2 = QCPP_SEQ (E (e)->model, game::Str {});
 		}
 		if (QF (t0) && t2)
 		{
@@ -1298,7 +1297,7 @@ void MG3_T_Items ()
 			const SelfScope selfScope2 {Ent (first)};
 			QCALLD (E (first)->use);
 		}
-		qc::VR_Test_Check (float (QCPP_SNE (E (first)->model, G->string_null) && (E (first)->solid == qk::SOLID_TRIGGER)),
+		qc::VR_Test_Check (float (QCPP_SNE (E (first)->model, game::Str {}) && (E (first)->solid == qk::SOLID_TRIGGER)),
 		                   QS ("a trigger-brought item appears when used"));
 	}
 	Ent (p).set (&qfields::health, 100.0f);
@@ -1322,7 +1321,7 @@ void MG3_T_Runes ()
 	int e = bi::find (G->world, fld::classname, QS ("item_sigil")).ofs ();
 	while (frame.turn () && e)
 	{
-		int t0 = QI (QCPP_SEQ (E (e)->model, G->string_null));
+		int t0 = QI (QCPP_SEQ (E (e)->model, game::Str {}));
 		if (t0)
 		{
 			t1 = QI (E (e)->use == game::Fn (fnum::MG3_ItemSpawn));
@@ -1332,13 +1331,13 @@ void MG3_T_Runes ()
 			const SelfScope selfScope {Ent (e)};
 			QCALLD (E (e)->use);
 		}
-		if (QI (QCPP_SNE (E (e)->model, G->string_null)))
+		if (QI (QCPP_SNE (E (e)->model, game::Str {})))
 		{
 			float bit = E (e)->style;
 			qc::MG3_T_Take (Ent (e));
 			n = n + 1.0f;
 			t1 = QI ((float)((int)G->serverflags & (int)bit));
-			qc::VR_Test_Check (float (QCPP_SEQ (E (e)->model, G->string_null) && QF (t1)), QS ("a rune taken sets its bit"));
+			qc::VR_Test_Check (float (QCPP_SEQ (E (e)->model, game::Str {}) && QF (t1)), QS ("a rune taken sets its bit"));
 		}
 		e = bi::find (Ent (e), fld::classname, QS ("item_sigil")).ofs ();
 	}
@@ -1522,20 +1521,17 @@ void MG3_T_SkillButtons ()
 	}
 	bi::cvar_set (QS ("vr_mg3_bn_discovered"), QS ("0"));
 	qc::MG3_T_Skill (QS ("4"));
-	// VR_Test_Check((serverflags & (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED)) == (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED) && cvar_hget(cvarh_skill) == 3 && cvar_hget
-	qc::VR_Test_Check (float (((float)((int)G->serverflags & (int)192.0f) == 192.0f) &&
-	                          (qbi::cvar_hget (G->cvarh_skill) == 3.0f) &&
-	                          (qbi::cvar_hget (G->cvarh_vr_mg3_bn_discovered) == 1.0f)),
+	// VR_Test_Check((serverflags & (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED)) == (MG3_SF_BN_ACTIVE | MG3_SF_BN_DISCOVERED) && skill == 3 && cvar_hget
+	qc::VR_Test_Check (float (((float)((int)G->serverflags & (int)192.0f) == 192.0f) && (::skill.value == 3.0f) &&
+	                          (qvr::vr_mg3_bn_discovered.value == 1.0f)),
 	                   QS ("skill 4: Bloody Nightmare on and found, skill 3"));
 	qc::MG3_T_Skill (QS ("1"));
-	// VR_Test_Check(!(serverflags & MG3_SF_BN_ACTIVE) && (serverflags & MG3_SF_BN_DISCOVERED) && cvar_hget(cvarh_skill) == 1, "skill 1: Bloody Nightmare off, skill 1"
+	// VR_Test_Check(!(serverflags & MG3_SF_BN_ACTIVE) && (serverflags & MG3_SF_BN_DISCOVERED) && skill == 1, "skill 1: Bloody Nightmare off, skill 1"
 	t1 = (float)((int)G->serverflags & (int)qk::MG3_SF_BN_DISCOVERED);
-	qc::VR_Test_Check (float ((!(float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE)) && t1 &&
-	                          (qbi::cvar_hget (G->cvarh_skill) == 1.0f)),
+	qc::VR_Test_Check (float ((!(float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE)) && t1 && (::skill.value == 1.0f)),
 	                   QS ("skill 1: Bloody Nightmare off, skill 1"));
 	qc::MG3_T_Skill (QS ("4"));
-	qc::VR_Test_Check (float ((float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE) &&
-	                          (qbi::cvar_hget (G->cvarh_skill) == 3.0f)),
+	qc::VR_Test_Check (float ((float)((int)G->serverflags & (int)qk::MG3_SF_BN_ACTIVE) && (::skill.value == 3.0f)),
 	                   QS ("skill 4 again: on"));
 	qc::VR_Test_VerdictPart (QS ("skill"));
 }
@@ -1935,7 +1931,7 @@ void MG3_T_RouteWalk (float m, float nth)
 void MG3_T_RouteFrame ()
 {
 	QCPP_FN (MG3_T_RouteFrame);
-	float request = qbi::cvar_hget (G->cvarh_vr_mg3_test);
+	float request = qvr::vr_mg3_test.value;
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if ((request >= 100.0f) && (request < 140.0f))
 	{
@@ -1986,7 +1982,7 @@ void MG3_T_RouteFrame ()
 		bi::dprint (bi::sprintf (QS ("mg3route: skill brush %g found %g: skill cvar %g\n"),
 		                         request - 40.0f,
 		                         float (!QCPP_ENOT (b)),
-		                         qbi::cvar_hget (G->cvarh_skill)));
+		                         ::skill.value));
 		return;
 	}
 	if ((request == 35.0f) && QF (p))
@@ -2124,7 +2120,7 @@ void MG3_T_RuneState ()
 	{
 		bi::dprint (bi::sprintf (QS ("mg3rune: sigil %s %s solid %g modelindex %g\n"),
 		                         E (e)->targetname.bits (),
-		                         QI (QCPP_SNE (E (e)->model, G->string_null)) ? QS ("there").id () : QS ("hidden").id (),
+		                         QI (QCPP_SNE (E (e)->model, game::Str {})) ? QS ("there").id () : QS ("hidden").id (),
 		                         E (e)->solid,
 		                         E (e)->modelindex));
 		e = bi::find (Ent (e), fld::classname, QS ("item_sigil")).ofs ();
@@ -2140,7 +2136,7 @@ void MG3_T_RuneState ()
 		t0 = QI (QF (t0) || QF (t1));
 		if (t0)
 		{
-			t1 = QI (QCPP_SNE (E (e)->targetname, G->string_null));
+			t1 = QI (QCPP_SNE (E (e)->targetname, game::Str {}));
 		}
 		if (QF (t0) && QF (t1))
 		{
@@ -2183,7 +2179,7 @@ void MG3_TestFrame ()
 {
 	QCPP_FN (MG3_TestFrame);
 	int ip;
-	float request = qbi::cvar_hget (G->cvarh_vr_mg3_test);
+	float request = qvr::vr_mg3_test.value;
 	if (!QI (request))
 	{
 		return;

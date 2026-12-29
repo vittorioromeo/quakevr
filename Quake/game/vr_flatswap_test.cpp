@@ -366,7 +366,7 @@ void VR_FSW_Weapons (Ent p)
 	}
 	if (G->vr_fsw_s == 2.0f)
 	{
-		float seen = qbi::cvar_hget (G->cvarh_vr_flat_swap_seen);
+		float seen = qvr::vr_flat_swap_seen.value;
 		float t0 = seen == 2.0f;
 		I (OFS_RETURN) = qc::WeaponNameOf (w, 0.0f).id ();
 		bi::sprintf (QS ("weapon %g (%s) alone in the right hand: the two-handed swap (release, pass, attach; seen %g)"),
@@ -470,7 +470,7 @@ void VR_FSW_PressWatched ()
 float VR_FSW_Watched (float w, Str way)
 {
 	QCPP_FN (VR_FSW_Watched);
-	float faults = qbi::cvar_hget (G->cvarh_vr_flat_swap_vis_faults);
+	float faults = qvr::vr_flat_swap_vis_faults.value;
 	if (faults < 0.0f)
 	{
 		return 0.0f;
@@ -500,7 +500,7 @@ void VR_FSW_Melee (Ent p, float first)
 	float kind = qc::VR_FSW_MeleeKind (G->vr_fsw_case);
 	if (G->vr_fsw_s == 0.0f)
 	{
-		if ((G->vr_fsw_case >= qk::VR_FSW_MELEE_CASES) || (kind && !qbi::cvar_hget (G->cvarh_vr_ad_mounted)))
+		if ((G->vr_fsw_case >= qk::VR_FSW_MELEE_CASES) || (kind && !qvr::vr_ad_mounted.value))
 		{
 			if (kind != 0.0f)
 			{
@@ -599,7 +599,7 @@ void VR_FSW_Things (Ent p)
 	}
 	if (G->vr_fsw_s == 2.0f)
 	{
-		float seen = qbi::cvar_hget (G->cvarh_vr_flat_swap_seen);
+		float seen = qvr::vr_flat_swap_seen.value;
 		float want = m == 3.0f ? 0.0f : 1.0f;
 		t0 = seen == want;
 		bi::sprintf (QS ("%s: %s (seen %g)"),
@@ -1405,7 +1405,7 @@ void VR_FSW_NumKeys (Ent p)
 void VR_FlatSwapTest_Frame ()
 {
 	QCPP_FN (VR_FlatSwapTest_Frame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_flatswap_test);
+	float ask = qvr::vr_flatswap_test.value;
 	if (!QI (ask))
 	{
 		return;

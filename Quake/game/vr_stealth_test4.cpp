@@ -152,7 +152,7 @@ void VR_STT4_End ()
 float VR_STT4_Saw (Ent m)
 {
 	QCPP_FN (VR_STT4_Saw);
-	return (E (m)->stl_meter >= qbi::cvar_hget (G->cvarh_vr_stealth_glimpse)) || (E (m)->stl_state == qk::STL_ALERT) ||
+	return (E (m)->stl_meter >= qvr::vr_stealth_glimpse.value) || (E (m)->stl_state == qk::STL_ALERT) ||
 	       (E (m)->enemy != G->world);
 }
 
@@ -252,7 +252,7 @@ glm::vec3 VR_STT4_Beyond (Ent m, glm::vec3 p1)
 void VR_STT4_TrailNav (Ent p, Ent m, float t)
 {
 	QCPP_FN (VR_STT4_TrailNav);
-	float on = qbi::cvar_hget (G->cvarh_vr_nav_trail);
+	float on = qvr::vr_nav_trail.value;
 	if (G->stt2_stage == 0.0f)
 	{
 		G->stt2_dir = qc::VR_STT4_ClearAxis (E (p)->origin, 320.0f);
@@ -628,7 +628,7 @@ float VR_STT4_CornerReady (Str xName, Ent m, float t)
 void VR_STT4_Corner (Ent p, Ent m, float t)
 {
 	QCPP_FN (VR_STT4_Corner);
-	float carry = qbi::cvar_hget (G->cvarh_vr_nav_trail_carry);
+	float carry = qvr::vr_nav_trail_carry.value;
 	if (G->stt2_stage == 0.0f)
 	{
 		G->stt4_cand = 0.0f;
@@ -847,7 +847,7 @@ void VR_STT4_Noises (Ent p, Ent m, float t)
 			G->stt4_nt = G->time;
 			// (louder: heard from wherever its trail took it)
 			qc::VR_Stealth_Noise (G->stt4_d, G->stt4_r * 4.0f, G->world, mk);
-			t0 = qbi::cvar_hget (G->cvarh_vr_stealth_hunt_clue);
+			t0 = qvr::vr_stealth_hunt_clue.value;
 			bi::bprint (
 			    bi::sprintf (QS ("stealthtest: noises info: the clue shot: its trail step %g, clue range %g, he %.0f from it, it %.0f\n"),
 			                 E (m)->stl_trail,

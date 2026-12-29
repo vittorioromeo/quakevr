@@ -18,7 +18,7 @@ namespace qc
 float VR_RunAllElites_Forces (game::Ent e)
 {
 	QCPP_FN (VR_RunAllElites_Forces);
-	if ((!qbi::cvar_hget (G->cvarh_vr_run_allelites) || !E (e)->vr_ag) || G->deathmatch)
+	if ((!qvr::vr_run_allelites.value || !E (e)->vr_ag) || G->deathmatch)
 	{
 		return 0.0f;
 	}

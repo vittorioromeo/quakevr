@@ -308,7 +308,7 @@ void VR_Liquid_Monster (Ent e, float hurt)
 		dmg = qc::VR_Liquid_BurnDamage (kind, level);
 	}
 	qc::T_Damage (e, G->world, G->world, dmg);
-	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
+	if (qvr::vr_debug_shots.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("liquid: %s in %s (level %g) burnt for %g at %g s, health %g\n"),
 		                         E (e)->classname.bits (),
@@ -324,8 +324,8 @@ void VR_Liquid_Monster (Ent e, float hurt)
 void VR_Liquids_Frame ()
 {
 	QCPP_FN (VR_Liquids_Frame);
-	float hurt = qbi::cvar_hget (G->cvarh_vr_enemy_liquid_damage);
-	if (!hurt && !qbi::cvar_hget (G->cvarh_vr_debug_shots))
+	float hurt = qvr::vr_enemy_liquid_damage.value;
+	if (!hurt && !qvr::vr_debug_shots.value)
 	{
 		return;
 	}
@@ -342,7 +342,7 @@ void VR_Liquids_Frame ()
 float VR_AirSupply ()
 {
 	QCPP_FN (VR_AirSupply);
-	float scale = qbi::cvar_hget (G->cvarh_vr_air_supply);
+	float scale = qvr::vr_air_supply.value;
 	if (scale < 1.0f)
 	{
 		scale = 1.0f;

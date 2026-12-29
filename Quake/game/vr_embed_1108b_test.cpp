@@ -28,11 +28,9 @@ void VR_E9_Begin ()
 {
 	QCPP_FN (VR_E9_Begin);
 	qc::VR_Test_BeginFlags (QS ("embed1108b"), qk::VR_TEST_LOUD);
-	F (OFS_PARM0) = G->cvarh_vr_snap_turn;
-	QCPP_BUILTIN (302244, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_snap_turn.value;
 	G->vr_e9_snap = F (OFS_RETURN);
-	F (OFS_PARM0) = G->cvarh_vr_flatplay;
-	QCPP_BUILTIN (302247, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_flatplay.value;
 	G->vr_e9_flat = F (OFS_RETURN) != 0.0f;
 	G->vr_e9_face = E (bi::find (G->world, fld::classname, QS ("player")).ofs ())->angles;
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, QS ("player")).ofs ())->origin;
@@ -153,8 +151,8 @@ void VR_E9_Step ()
 	}
 	if (G->vr_et_s == 4.0f && E (G->vr_e9_g)->vr_skewer_p.ofs () == p && (t <= qk::VR_E9_HOLD))
 	{
-		if (!(G->vr_et_case == 3.0f && qbi::cvar_hget (G->cvarh_scratch1) == 29.0f &&
-		      (G->vr_e9_shots < qk::VR_E9_SHOTS) && (t >= ((G->vr_e9_shots + 1.0f) * qk::VR_E9_SHOT_EVERY))))
+		if (!(G->vr_et_case == 3.0f && ::scratch1.value == 29.0f && (G->vr_e9_shots < qk::VR_E9_SHOTS) &&
+		      (t >= ((G->vr_e9_shots + 1.0f) * qk::VR_E9_SHOT_EVERY))))
 		{
 			return;
 		}
@@ -164,11 +162,11 @@ void VR_E9_Step ()
 	}
 	if (G->vr_et_s == 4.0f && E (G->vr_e9_g)->vr_skewer_p.ofs () == p && (t > qk::VR_E9_HOLD))
 	{
-		float off = qbi::cvar_hget (G->cvarh_vr_embed_probe_skew);
-		float n = qbi::cvar_hget (G->cvarh_vr_embed_probe_skewn);
+		float off = qvr::vr_embed_probe_skew.value;
+		float n = qvr::vr_embed_probe_skewn.value;
 		float turned = qbi::fabs (bi::anglemod ((E (p)->angles.y - G->vr_e9_yaw) + 180.0f) - 180.0f);
 		float moved = qbi::vlen (E (p)->origin - G->vr_e9_at);
-		float jit = qbi::cvar_hget (G->cvarh_vr_embed_probe_skewj);
+		float jit = qvr::vr_embed_probe_skewj.value;
 		int what = bi::sprintf (QS ("(%s: turned %.0f deg, moved %.0f units; %g frames; at most %.2f cm off; jitter %.3f cm)"),
 		                        G->vr_e9_flat != 0.0f ? QS ("flat").id () : QS ("headset").id (),
 		                        turned,
@@ -215,8 +213,7 @@ void VR_EP_Begin ()
 	QCPP_FN (VR_EP_Begin);
 	qc::VR_Test_BeginFlags (QS ("embedprops"), qk::VR_TEST_LOUD);
 	bi::cvar_set (QS ("vr_knockdown"), QS ("0"));
-	F (OFS_PARM0) = G->cvarh_vr_embed_props;
-	QCPP_BUILTIN (302582, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_embed_props.value;
 	G->vr_ep_props = F (OFS_RETURN);
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, QS ("player")).ofs ())->origin;
 	bi::localcmd (QS ("vr_mock_hand_to_absolute 1\n"));
@@ -358,12 +355,11 @@ void VR_EP_Step ()
 	}
 	if ((G->vr_et_s == 11.0f) && (t > 1.0f))
 	{
-		t0 = ((qbi::cvar_hget (G->cvarh_vr_embed_probe_hoff) >= 0.0f) &&
-		      (qbi::cvar_hget (G->cvarh_vr_embed_probe_hoff) < 0.200000003f)) &&
-		     qbi::cvar_hget (G->cvarh_vr_embed_probe_hturn) < 1.0f;
-		// sprintf("in a crate: the hand on the handle is drawn as it held the sword (%.2f cm, %.2f degrees off; under 0.2, 1)", cvar_hget(cvarh_vr_embed_probe_hoff), cvar
-		float t1 = qbi::cvar_hget (G->cvarh_vr_embed_probe_hoff);
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed_probe_hturn);
+		t0 = ((qvr::vr_embed_probe_hoff.value >= 0.0f) && (qvr::vr_embed_probe_hoff.value < 0.200000003f)) &&
+		     qvr::vr_embed_probe_hturn.value < 1.0f;
+		// sprintf("in a crate: the hand on the handle is drawn as it held the sword (%.2f cm, %.2f degrees off; under 0.2, 1)", vr_embed_probe_hoff, cvar
+		float t1 = qvr::vr_embed_probe_hoff.value;
+		F (OFS_RETURN) = qvr::vr_embed_probe_hturn.value;
 		bi::sprintf (QS ("in a crate: the hand on the handle is drawn as it held the sword (%.2f cm, %.2f degrees off; under 0.2, 1)"),
 		             t1,
 		             F (OFS_RETURN));

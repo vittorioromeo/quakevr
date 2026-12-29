@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_mg.h"
 #include "decls/frikbot.h"
 #include "decls/weapons.h"
@@ -93,7 +94,7 @@ void MG_func_toss_linkcascade (Ent self)
 {
 	QCPP_FN (MG_func_toss_linkcascade);
 	// entity o = find(world, netname, TOSS_WAVE_NETNAME);
-	int o = bi::find (G->world, fld::netname, Str (G->TOSS_WAVE_NETNAME_)).ofs ();
+	int o = bi::find (G->world, fld::netname, QS (qk::TOSS_WAVE_NETNAME)).ofs ();
 	float mindist = 16384.0f;
 	while (frame.turn () && o)
 	{
@@ -108,7 +109,7 @@ void MG_func_toss_linkcascade (Ent self)
 			}
 			// o = find(o, netname, TOSS_WAVE_NETNAME);
 		}
-		o = bi::find (Ent (o), fld::netname, Str (G->TOSS_WAVE_NETNAME_)).ofs ();
+		o = bi::find (Ent (o), fld::netname, QS (qk::TOSS_WAVE_NETNAME)).ofs ();
 	}
 	if (mindist < 16384.0f)
 	{
@@ -143,7 +144,7 @@ void func_toss (Ent self)
 	if ((float)((int)self->spawnflags & (int)qk::TOSS_WAVE_ORIGIN) != 0.0f)
 	{
 		// self.netname = TOSS_WAVE_NETNAME;
-		self.set (&qfields::netname, game::Str (G->TOSS_WAVE_NETNAME_));
+		self.set (&qfields::netname, QS (qk::TOSS_WAVE_NETNAME));
 		if (!QI (self->speed))
 		{
 			self.set (&qfields::speed, 200.0f);

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_func.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -159,7 +160,7 @@ void ad_func_door_secret_use ()
 	game::self ().set (&qfields::state, qk::STATE_UP);
 	game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 	game::self ().set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	game::self ().set (&qfields::message, G->ad_string_null);
+	game::self ().set (&qfields::message, game::Str {});
 	qc::ad_SUB_UseTargets ();
 	qc::sound (G->self, qk::CHAN_VOICE, game::Str (QI (E (G->self)->noise1.bits ())), E (G->self)->volume, qk::ATTN_NORM);
 	game::self ().set (&qfields::nextthink, E (G->self)->ltime + 0.100000001f);
@@ -222,7 +223,7 @@ void ad_func_door_secret_off (Ent self)
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	bi::setmodel (self, QS (""));
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), self->volume, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), self->volume, qk::ATTN_NORM);
 	self.set (&qfields::takedamage, qk::DAMAGE_NO);
 	self.set (&qfields::think, game::Fn (fnum::ad_SUB_Null));
 	if ((float)((int)self->spawnflags & (int)qk::SECRET_OPEN_ONCE) != 0.0f)
@@ -288,19 +289,19 @@ void ad_func_door_secret ()
 	}
 	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
-		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+		game::self ().set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 	}
 	if (QCPP_SEQ (E (G->self)->noise1, QS ("")))
 	{
-		game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
+		game::self ().set (&qfields::noise1, QS (qk::ad_SOUND_EMPTY));
 	}
 	if (QCPP_SEQ (E (G->self)->noise2, QS ("")))
 	{
-		game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
+		game::self ().set (&qfields::noise2, QS (qk::ad_SOUND_EMPTY));
 	}
 	if (QCPP_SEQ (E (G->self)->noise3, QS ("")))
 	{
-		game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_EMPTY));
+		game::self ().set (&qfields::noise3, QS (qk::ad_SOUND_EMPTY));
 	}
 	if (E (G->self)->sounds == 0.0f || E (G->self)->sounds == 3.0f)
 	{
@@ -322,7 +323,7 @@ void ad_func_door_secret ()
 	}
 	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
-		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_TALK));
+		game::self ().set (&qfields::noise, QS (qk::ad_SOUND_TALK));
 	}
 	switch (qcpp_case (E (G->self)->ad_locksounds))
 	{
@@ -339,7 +340,7 @@ void ad_func_door_secret ()
 			game::self ().set (&qfields::noise, QS ("misc/trigger1.wav"));
 			break;
 		case 14:
-			game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+			game::self ().set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 			break;
 		case 16:
 			game::self ().set (&qfields::noise, QS ("misc/secret3.wav"));

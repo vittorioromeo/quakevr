@@ -38,11 +38,11 @@ void cu_weapon_touch_coop ()
 	}
 	G->cu_activator = G->other;
 	qc::cu_SUB_UseTargets ();
-	self.set (&qfields::killtarget, G->cu_string_null);
-	self.set (&qfields::target, G->cu_string_null);
-	self.set (&qfields::cu_target2, G->cu_string_null);
-	self.set (&qfields::cu_target3, G->cu_string_null);
-	self.set (&qfields::cu_target4, G->cu_string_null);
+	self.set (&qfields::killtarget, game::Str {});
+	self.set (&qfields::target, game::Str {});
+	self.set (&qfields::cu_target2, game::Str {});
+	self.set (&qfields::cu_target3, game::Str {});
+	self.set (&qfields::cu_target4, game::Str {});
 }
 
 // copper/cu_item_weap_ammo.qc:42

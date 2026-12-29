@@ -22,18 +22,18 @@ namespace qvr
 // default), numbers tuned once that no player sets: no menu row of their own, not in the config. Read as a cvar is
 // (name.value, name.string), the same code in every build:
 // - A development build (every build but a release: the agents', the author's) tunes them live (vr_tunables.cpp,
-//   "Live tuning"): each name is a reference into tunables[] (by its TunableId), set by `tune <name> <value>`, the
+//   "Live tuning"): each name is a variable, set by `tune <name> <value>`, the
 //   Debug > Tunables page or tunables.cfg (the changed ones, written at quit, read after the config); a read is one
 //   load from a fixed address.
 // - A release build (QVR_RELEASE: the CMake presets release-dist and release-check) makes each a constexpr
 //   Tunable, its default folded in; no tune, no page, no tunables.cfg.
-// The game code reads them by name in both (cvar(), cvar_hmake: tunableFind's stand-in cvars); an
+// The game code reads them the same way; what names one by text (cvar(), bi::setting) finds its stand-in cvar; an
 // old config's line for one is ignored. New defaults: Misc/quakevr/tune_promote.py writes a tunables.cfg's values
 // into vr_tunables.inc (a source edit, on a worker's tree; the game never writes sources).
 // Their type, Tunable, and tunableValue: vr_tunable_type.hpp; their names by area: tunables/vr_tunables_<area>.hpp.
 
 // A tuning constant's stand-in cvar by name (not registered: the console and the config never see it), for the QC's
-// cvar() and cvar_hmake (its string and value are the constant's now); nullptr for any other name.
+// cvar() and bi::setting (its string and value are the constant's now); nullptr for any other name.
 [[nodiscard]] const cvar_t* tunableFind(const char* name);
 
 // A setting by name, or (a development build) a tuning constant's stand-in, which Cvar_SetQuick sets live: what the

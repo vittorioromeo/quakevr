@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_client.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -39,7 +40,7 @@ void ad_GrappleHook_MisFire (Ent self)
 	QCPP_FN (ad_GrappleHook_MisFire);
 	if (self->ad_gh_misfire < G->time)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_MISFIRE), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_MISFIRE), 1.0f, qk::ATTN_NORM);
 		self.set (&qfields::ad_gh_misfire, G->time + qk::ad_GHC_TIMEMISFIRE);
 	}
 }
@@ -128,7 +129,7 @@ void ad_GrappleHook_DebugCreate (Ent self)
 		Ent (ad_hookdiam).set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 		Ent (ad_hookdiam).set (&qfields::movetype, qk::MOVETYPE_NONE);
 		Ent (ad_hookdiam).set (&qfields::solid, qk::SOLID_NOT);
-		bi::setmodel (Ent (ad_hookdiam), Str (G->ad_MODEL_BROKEN));
+		bi::setmodel (Ent (ad_hookdiam), QS (qk::ad_MODEL_BROKEN));
 		glm::vec3 v0 = self->origin;
 		v0 = v0 + qc::ad_vecrand (8.0f, 8.0f, 1.0f);
 		bi::setorigin (Ent (ad_hookdiam), v0);
@@ -387,7 +388,7 @@ void ad_GrappleHook_Setup (Ent self)
 	self->ad_hookent.set (&qfields::owner, self);
 	self->ad_hookent.set (&qfields::classname, QS ("ghookproj"));
 	self->ad_hookent.set (&qfields::ad_classtype, qk::ad_CT_GHOOKPROJ);
-	self->ad_hookent.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GHOOK));
+	self->ad_hookent.set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_GHOOK));
 	self->ad_hookent.set (&qfields::ad_meleeoffset, glm::vec3 (0.0f, 0.0f, 8.0f));
 	if (E (G->world)->ad_gh_hookstyle == qk::ad_GNC_HOOKBOOST)
 	{
@@ -635,7 +636,7 @@ void ad_GrappleHook_Touch ()
 		Ent (E (G->self)->owner).set (&qfields::ad_gh_blockhook, G->time + qk::ad_GHC_TIMEOUT);
 		if (G->coop == 0.0f)
 		{
-			qc::sound (Ent (QI (E (G->self)->owner.bits ())), qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_FLESH), 1.0f, qk::ATTN_NORM);
+			qc::sound (Ent (QI (E (G->self)->owner.bits ())), qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_FLESH), 1.0f, qk::ATTN_NORM);
 			qc::ad_T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->ad_gh_dmg.x, qk::ad_DAMARMOR);
 			qc::ad_spawn_touchblood (G->self, G->other, E (G->self)->ad_gh_dmg.x);
 		}
@@ -657,11 +658,11 @@ void ad_GrappleHook_Touch ()
 		qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 		if (E (G->other)->ad_classgroup == qk::ad_CG_STONE)
 		{
-			qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
+			qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
 			qc::ad_GrappleHook_Reset (G->self);
 			return;
 		}
-		qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_FLESH), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_FLESH), 1.0f, qk::ATTN_NORM);
 		qc::ad_T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->ad_gh_dmg.y, qk::ad_DAMARMOR);
 		qc::ad_spawn_touchblood (G->self, G->other, E (G->self)->ad_gh_dmg.x * 2.0f);
 		if ((E (G->other)->ad_attack_state == qk::ad_AS_TURRET) || (E (G->other)->ad_movespeed < 0.0f) ||
@@ -681,7 +682,7 @@ void ad_GrappleHook_Touch ()
 		qc::ad_GrappleHook_Reset (G->self);
 		return;
 	}
-	qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
 	if (E (G->other)->takedamage != 0.0f)
 	{
 		qc::ad_T_Damage (G->other, G->self, Ent (QI (E (G->self)->owner.bits ())), E (G->self)->ad_gh_dmg.z, qk::ad_DAMARMOR);
@@ -793,7 +794,7 @@ void ad_W_FireGrapple (Ent self)
 	QSETF (self, fld::punchangle_x, 487266, -2.0f);
 	float t1 = self->ad_hookent.bits ();
 	Ent (QI (t1)).set (&qfields::volume, 0.5f + (qbi::random () * 0.5f));
-	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_GHOOKFIRE), E (self->ad_hookent)->volume, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_GHOOKFIRE), E (self->ad_hookent)->volume, qk::ATTN_NORM);
 	self->ad_hookent.set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	self->ad_hookent.set (&qfields::solid, qk::SOLID_BBOX);
 	bi::setmodel (self->ad_hookent, E (self->ad_hookent)->mdl);
@@ -868,7 +869,7 @@ void ad_GrappleHook_Client (Ent self)
 		v0 = self->velocity;
 		self.set (&qfields::velocity, v0 + qc::ad_attack_vector (E (self->ad_hookent)->ad_gh_jumpchain));
 		self.set (&qfields::button2, 0.0f);
-		qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_PLAYER_JUMP), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_BODY, QS (qk::ad_SOUND_PLAYER_JUMP), 1.0f, qk::ATTN_NORM);
 		self.set (&qfields::ad_gh_blockhook, G->time + qk::ad_GHC_TIMEOUT);
 		if ((float)((int)self->ad_moditems & (int)qk::ad_IT_ARTJUMPBOOTS) != 0.0f)
 		{
@@ -1036,14 +1037,14 @@ float ad_func_ghook_count ()
 {
 	QCPP_FN (ad_func_ghook_count);
 	float ad_hookcount = 0.0f;
-	int ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
+	int ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, QS (qk::ad_GHC_SEARCHSTR)).ofs ();
 	while (frame.turn () && ad_funcent)
 	{
 		if (E (ad_funcent)->ad_classtype == qk::ad_CT_FUNCHOOK)
 		{
 			ad_hookcount = ad_hookcount + 1.0f;
 		}
-		ad_funcent = bi::find (Ent (ad_funcent), fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
+		ad_funcent = bi::find (Ent (ad_funcent), fld::ad_gh_searchstr, QS (qk::ad_GHC_SEARCHSTR)).ofs ();
 	}
 	return ad_hookcount;
 }
@@ -1052,7 +1053,7 @@ float ad_func_ghook_count ()
 void ad_func_ghook_bbox (float ad_switchbbox)
 {
 	QCPP_FN (ad_func_ghook_bbox);
-	int ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
+	int ad_funcent = bi::find (G->world, fld::ad_gh_searchstr, QS (qk::ad_GHC_SEARCHSTR)).ofs ();
 	while (frame.turn () && ad_funcent)
 	{
 		if (E (ad_funcent)->ad_classtype == qk::ad_CT_FUNCHOOK)
@@ -1077,7 +1078,7 @@ void ad_func_ghook_bbox (float ad_switchbbox)
 				}
 			}
 		}
-		ad_funcent = bi::find (Ent (ad_funcent), fld::ad_gh_searchstr, Str (G->ad_GHC_SEARCHSTR)).ofs ();
+		ad_funcent = bi::find (Ent (ad_funcent), fld::ad_gh_searchstr, QS (qk::ad_GHC_SEARCHSTR)).ofs ();
 	}
 }
 
@@ -1267,7 +1268,7 @@ void ad_func_grapplehook ()
 		return;
 	}
 	game::self ().set (&qfields::ad_classtype, qk::ad_CT_FUNCHOOK);
-	game::self ().set (&qfields::ad_gh_searchstr, game::Str (G->ad_GHC_SEARCHSTR));
+	game::self ().set (&qfields::ad_gh_searchstr, QS (qk::ad_GHC_SEARCHSTR));
 	// bmodel origin 0,0,0
 	game::self ().set (&qfields::ad_bsporigin, 1.0f);
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_NONE);

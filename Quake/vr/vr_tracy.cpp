@@ -778,7 +778,6 @@ constexpr const char* qcTrivialBuiltins[] = {
     "etos",
     "stof",
     // cached lookups
-    "cvar_hget",
     "nextent",
     "isragdoll",
 };

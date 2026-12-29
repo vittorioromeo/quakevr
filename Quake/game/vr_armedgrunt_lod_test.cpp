@@ -94,7 +94,7 @@ float VR_AGLOD_State (Ent g_)
 		}
 		return 2.0f;
 	}
-	if (bi::unseenfar (g_, qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod_near)) != 0.0f)
+	if (bi::unseenfar (g_, qvr::vr_agrunt_pose_lod_near.value) != 0.0f)
 	{
 		return 0.0f;
 	}
@@ -263,7 +263,7 @@ void VR_AGLOD_WakeFrame ()
 		}
 		if (G->aglod_trial == 0.0f)
 		{
-			G->aglod_keepnear = qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod_near);
+			G->aglod_keepnear = qvr::vr_agrunt_pose_lod_near.value;
 			bi::tune_set (QS ("vr_agrunt_pose_lod_near"), QS ("128"));
 		}
 		qc::VR_AGPT_Clear ();
@@ -336,9 +336,9 @@ void VR_AGLOD_WakeFrame ()
 			return;
 		}
 		// (0 or 1: every frame, no LOD)
-		G->aglod_every = qbi::floor (qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod_frames));
-		G->aglod_every = qbi::cvar_hget (G->cvarh_vr_agrunt_pose_lod) && (G->aglod_every >= 2.0f) ? G->aglod_every : 1.0f;
-		float thinkEvery = qbi::floor (qbi::cvar_hget (G->cvarh_vr_agrunt_think_lod_frames));
+		G->aglod_every = qbi::floor (qvr::vr_agrunt_pose_lod_frames.value);
+		G->aglod_every = qvr::vr_agrunt_pose_lod.value && (G->aglod_every >= 2.0f) ? G->aglod_every : 1.0f;
+		float thinkEvery = qbi::floor (qvr::vr_agrunt_think_lod_frames.value);
 		// if(thinkEvery > aglod_every && g.vr_ag_prop) // (armed: its weapon's think)
 		if ((thinkEvery > G->aglod_every) && E (g_)->vr_ag_prop.bits ())
 		{
@@ -502,8 +502,8 @@ void VR_AGLOD_PackFrame ()
 	if (G->aglod_step == 0.0f)
 	{
 		qc::VR_AGPT_Clear ();
-		// if(cvar_hget(cvarh_vr_worn_backpack_lod_near) > AGLOD_PK_DIST - 50)
-		if (qbi::cvar_hget (G->cvarh_vr_worn_backpack_lod_near) > 350.0f)
+		// if(vr_worn_backpack_lod_near > AGLOD_PK_DIST - 50)
+		if (qvr::vr_worn_backpack_lod_near.value > 350.0f)
 		{
 			qc::VR_AGT_Check (QS ("run with vr_worn_backpack_lod_near 128 (aglod_test.sh)"), 0.0f);
 			qc::VR_AGLOD_PackEnd ();
@@ -689,8 +689,8 @@ void VR_AGLOD_CensusFrame ()
 		}
 		e = bi::nextent (Ent (e)).ofs ();
 	}
-	// string head = sprintf("think_lod %g frames %g dmg %g hits %g shots %g", cvar_hget(cvarh_vr_agrunt_think_lod_frames),
-	float t90 = qbi::cvar_hget (G->cvarh_vr_agrunt_think_lod_frames);
+	// string head = sprintf("think_lod %g frames %g dmg %g hits %g shots %g", vr_agrunt_think_lod_frames,
+	float t90 = qvr::vr_agrunt_think_lod_frames.value;
 	int head = bi::sprintf (QS ("think_lod %g frames %g dmg %g hits %g shots %g"),
 	                        t90,
 	                        G->aglodc_frames,

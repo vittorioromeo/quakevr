@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_gargoyle.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -96,11 +97,11 @@ void ad_garg_fbupdate (Ent self, float ad_fbframe, glm::vec3 ad_fbofs)
 		self->ad_attachment.set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
 		if (self->ad_poisonous != 0.0f)
 		{
-			self->ad_attachment.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GARGBALLGRN));
+			self->ad_attachment.set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_GARGBALLGRN));
 		}
 		else
 		{
-			self->ad_attachment.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_GARGBALL));
+			self->ad_attachment.set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_GARGBALL));
 		}
 		self->ad_attachment.set (&qfields::alpha, 0.850000024f);
 	}
@@ -274,7 +275,7 @@ void ad_garg_die ()
 	{
 		return;
 	}
-	qc::sound (G->self, qk::CHAN_ITEM, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_ITEM, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	if ((float)((int)E (G->self)->spawnflags & (int)qk::ad_MON_GARGOYLE_PERCH) != 0.0f)
 	{
 		game::self ().set (&qfields::ad_gibondeath, 1.0f);
@@ -306,7 +307,7 @@ void ad_garg_die ()
 			{
 				game::self ().set (&qfields::lip, qk::ad_EXPLODE_BIG);
 			}
-			qc::ad_SpawnExplosion (E (G->self)->lip, E (G->self)->oldorigin, Str (G->ad_SOUND_REXP3));
+			qc::ad_SpawnExplosion (E (G->self)->lip, E (G->self)->oldorigin, QS (qk::ad_SOUND_REXP3));
 		}
 		qc::ad_garg_fbfinish (game::self ());
 	}
@@ -343,9 +344,9 @@ void ad_monster_gargoyle ()
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
 	// FB growing 8 frames
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GARGBALL));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GARGBALL));
 	// red/smoke wiz projectile
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GARGOYLE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GARGOYLE));
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
 	self.set (&qfields::ad_idle_sound, QS ("gargoyle/idle1.wav"));
@@ -374,9 +375,9 @@ void ad_monster_gargoyle ()
 		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// Ball growing 8 frames
-		bi::precache_model (Str (G->ad_MODEL_PROJ_GARGBALLGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_GARGBALLGRN));
 		// acid/smoke wiz projectile
-		bi::precache_model (Str (G->ad_MODEL_PROJ_GARGOYLEGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_GARGOYLEGRN));
 	}
 	if (self->ad_classtype != qk::ad_CT_CACHEGARGOYLE)
 	{
@@ -402,13 +403,13 @@ void ad_setup_gargoyle ()
 	const Ent self = game::self ();
 	if (qbi::random () < 0.5f)
 	{
-		self.set (&qfields::ad_gib1mdl, G->ad_string_null);
+		self.set (&qfields::ad_gib1mdl, game::Str {});
 	}
 	else
 	{
 		if (qbi::random () < 0.5f)
 		{
-			self.set (&qfields::ad_gib2mdl, G->ad_string_null);
+			self.set (&qfields::ad_gib2mdl, game::Str {});
 		}
 		// No interaction with world
 	}

@@ -556,7 +556,7 @@ void VR_DCTest_Think ()
 		}
 		float clip = qc::VRGetEntWeaponClip (Ent (p), qk::cVR_MainHand);
 		qc::VR_DCTest_Fire (i);
-		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+		if (::developer.value != 0.0f)
 		{
 			// vr_dctest_pass, VRGetMuzzlePos(cVR_MainHand), VRGetWeaponFireRotFwd(cVR_MainHand),
 			t0 = qc::VR_DCTest_Name (i).bits ();
@@ -650,7 +650,7 @@ void VR_DCTest_Think ()
 void VR_DCTest_Frame ()
 {
 	QCPP_FN (VR_DCTest_Frame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_dmgcredit_test);
+	float ask = qvr::vr_dmgcredit_test.value;
 	if (!QI (ask))
 	{
 		return;
@@ -681,7 +681,7 @@ void VR_DCTest_Frame ()
 	}
 	G->vr_dctest_home = E (p)->origin;
 	G->vr_dctest_godmode = (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
-	G->vr_dctest_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
+	G->vr_dctest_grip = bi::hostpref (qvr::vr_weapon_grip_mode);
 	bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 	// (the blasts at the target: the player unhurt)
 	Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));

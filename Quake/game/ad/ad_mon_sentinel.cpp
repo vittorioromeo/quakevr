@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "projectile_speeds.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
@@ -157,7 +158,7 @@ void ad_sent_attack (Ent self)
 		}
 		else
 		{
-			qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
 		}
 		qc::ad_launch_projectile (self, ad_org, ad_vec, qk::ad_CT_PROJ_LASER, self->ad_attack_speed);
 	}
@@ -240,17 +241,17 @@ void ad_monster_sentinel ()
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (self->ad_idle_sound2);
 	// Copy of enforcer laser
-	bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_LASER));
 	// Unique laser fire
 	bi::precache_sound (QS ("sentinel/laser.wav"));
-	bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
-	bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
+	bi::precache_sound (QS (qk::ad_SOUND_LASER_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_LASER_HIT));
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SENTINEL_NAIL) != 0.0f)
 	{
 		// Nail version
 		self.set (&qfields::ad_exactskin, 1.0f);
 		// Copy of freddie nails
-		bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_NGRED));
 		bi::precache_sound (QS ("weapons/rocket1i.wav"));
 		// Unique nail fire
 		bi::precache_sound (QS ("sentinel/nail.wav"));

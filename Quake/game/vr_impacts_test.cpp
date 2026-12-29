@@ -173,8 +173,7 @@ void VR_ImpTest_Frame ()
 	constexpr int l_i = 77536;
 	constexpr int l_locked_8360 = 77538;
 	constexpr int l_k = 77537;
-	I (g::parm0) = I (g::cvarh_vr_impact_qc_test);
-	QCPP_BUILTIN (342884, 1, 241); // cvar_hget
+	F (g::return_) = qvr::vr_impact_qc_test.value;
 	I (l_ask) = I (l_return);
 	if (!I (l_ask))
 	{
@@ -195,8 +194,7 @@ void VR_ImpTest_Frame ()
 		QCPP_RETURN (0, 342898);
 		return;
 	}
-	I (g::parm0) = I (g::cvarh_vr_debug_impacts);
-	QCPP_BUILTIN (342900, 1, 241); // cvar_hget
+	F (g::return_) = qvr::vr_debug_impacts.value;
 	I (l_dbg) = I (l_return);
 	I (g::parm0) = QS ("vr_debug_impacts").id ();
 	I (g::parm1) = QS ("1").id ();

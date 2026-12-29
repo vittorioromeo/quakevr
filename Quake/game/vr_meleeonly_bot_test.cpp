@@ -29,8 +29,8 @@ void VR_MeleeOnlyBotTest_Run ()
 	QCPP_FN (VR_MeleeOnlyBotTest_Run);
 	int pl = G->self.ofs ();
 	qc::VR_Test_BeginFlags (QS ("meleeonlybots"), qk::VR_TEST_LOUD);
-	float was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
-	float wasMelee = qbi::cvar_hget (G->cvarh_vr_run_startmelee);
+	float was = qvr::vr_run_meleeonly.value;
+	float wasMelee = qvr::vr_run_startmelee.value;
 	bi::cvar_set (QS ("vr_run_meleeonly"), QS ("1"));
 	bi::cvar_set (QS ("vr_run_startmelee"), Str (QI (bi::ftos (qk::RUN_SM_DAGGER).bits ())));
 	float f = qc::ClientNextAvailable ();
@@ -78,17 +78,17 @@ void VR_MeleeOnlyBotTest_Run ()
 	}
 	e = qc::VR_MOT_Make (Ent (bot), 0.0f).ofs ();
 	float pr = qc::priority_for_thing (Ent (e));
-	qc::VR_Test_Check (float ((pr == 0.0f) && QCPP_SNE (E (e)->model, G->string_null) && (E (bot)->weapon != WID_GRUNTGUN)),
+	qc::VR_Test_Check (float ((pr == 0.0f) && QCPP_SNE (E (e)->model, game::Str {}) && (E (bot)->weapon != WID_GRUNTGUN)),
 	                   QS ("a thrown burst rifle near it: not snatched"));
-	if (QI (QCPP_SNE (E (e)->model, G->string_null)))
+	if (QI (QCPP_SNE (E (e)->model, game::Str {})))
 	{
 		bi::remove (Ent (e));
 	}
 	e = qc::VR_MOT_Make (Ent (bot), 4.0f).ofs ();
 	pr = qc::priority_for_thing (Ent (e));
-	qc::VR_Test_Check (float (QCPP_SEQ (E (e)->model, G->string_null) || (E (bot)->weapon == WID_AXE)),
+	qc::VR_Test_Check (float (QCPP_SEQ (E (e)->model, game::Str {}) || (E (bot)->weapon == WID_AXE)),
 	                   QS ("a thrown axe near it: snatched"));
-	if (QI (QCPP_SNE (E (e)->model, G->string_null)))
+	if (QI (QCPP_SNE (E (e)->model, game::Str {})))
 	{
 		bi::remove (Ent (e));
 	}

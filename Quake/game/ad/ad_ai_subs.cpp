@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
@@ -1523,7 +1524,7 @@ void ad_ai_shockwave (glm::vec3 ad_imp_vec, float ad_imp_damage, float ad_imp_ra
 		ad_sjump = inRange.next ();
 	}
 	int ad_swave = bi::spawn ().ofs ();
-	Ent (ad_swave).set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_RINGSHOCK));
+	Ent (ad_swave).set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_RINGSHOCK));
 	bi::setmodel (Ent (ad_swave), E (ad_swave)->mdl);
 	bi::setsize (Ent (ad_swave), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	// on floor, slight up (2 pixels)

@@ -450,15 +450,15 @@ za::Vector<Family> families()
         // named after the first constant of its value (G->AID_LAVA_NAILS_ is 5, the particle preset SPARKS too), so
         // the patterns look for what those became beside what a person writes today.
         //
-        // It reads a cvar or tunable by handle or directly, not by its name: a lookup each call, and a misspelt or
+        // It reads a cvar or tunable directly, not by its name: a lookup each call, and a misspelt or
         // retired name nothing checks.
         {"game-cvar-by-name",
          "game",
          {{R"(\bbi::cvar\s*\()", false, "b"}},
          {{"bi::cvar"}},
-         "qbi::cvar_hget (G->cvarh_<name>), or the cvar_t itself (vr_x.value)",
+         "qvr::vr_x.value (an engine cvar: ::skill.value; one with no variable: bi::setting (\"name\"))",
          "t0 = bi::cvar (qstr::vr_x) != 0.0f;\n",
-         "t0 = qbi::cvar_hget (G->cvarh_vr_x);\n"},
+         "t0 = qvr::vr_x.value;\n"},
         {"field-by-name",
          "cpp",
          {{R"(\bED_FindFieldOffset\s*\(\s*")", false, "E"}},

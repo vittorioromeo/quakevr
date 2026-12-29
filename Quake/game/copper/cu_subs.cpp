@@ -38,7 +38,7 @@ void cu_SUB_Remove (Ent self)
 void cu_SUB_RemoveSoon (Ent self)
 {
 	QCPP_FN (cu_SUB_RemoveSoon);
-	self.set (&qfields::model, G->cu_string_null);
+	self.set (&qfields::model, game::Str {});
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self.set (&qfields::touch, game::Fn (fnum::cu_SUB_Null));
 	self.set (&qfields::use, game::Fn (fnum::cu_SUB_Null));

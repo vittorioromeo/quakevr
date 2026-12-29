@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -175,7 +176,7 @@ void ad_monster_wizard ()
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
 	// Originally progs/w_spike.mdl
-	bi::precache_model (Str (G->ad_MODEL_PROJ_WIZ));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_WIZ));
 	bi::precache_model (E (G->self)->ad_gib1mdl);
 	bi::precache_model (E (G->self)->ad_gib2mdl);
 	bi::precache_model (E (G->self)->ad_gib3mdl);

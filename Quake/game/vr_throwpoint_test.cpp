@@ -101,9 +101,9 @@ void VR_TP_Begin ()
 	QCPP_FN (VR_TP_Begin);
 	qc::VR_Test_BeginFlags (QS ("gibthrow"), qk::VR_TEST_LOUD);
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, QS ("player")).ofs ())->origin;
-	G->vr_tp_keep = qbi::cvar_hget (G->cvarh_vr_throw_point_align);
-	G->vr_tp_keeps = qbi::cvar_hget (G->cvarh_vr_throw_point_spin);
-	G->vr_tp_keept = qbi::cvar_hget (G->cvarh_vr_throw_point_time);
+	G->vr_tp_keep = qvr::vr_throw_point_align.value;
+	G->vr_tp_keeps = qvr::vr_throw_point_spin.value;
+	G->vr_tp_keept = qvr::vr_throw_point_time.value;
 	if (G->vr_tp_keep <= 0.0f)
 	{
 		G->vr_tp_keep = 1.0f;
@@ -391,7 +391,7 @@ void VR_TP_Frame ()
 			G->vr_tp_early = G->vr_tp_early + 1.0f;
 		}
 		float slot = (set * 3.0f) + G->vr_tp_on;
-		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+		if (::developer.value != 0.0f)
 		{
 			bi::dprint (
 			    bi::sprintf (QS ("gibthrow: throw %g (set %g, pass %g): %.1f degrees off its flight at 3 m, %.1f at 5 m"),
@@ -408,7 +408,7 @@ void VR_TP_Frame ()
 		}
 		// (point first at both)
 		ang = qbi::max_ (ang, G->vr_tp_ang1);
-		if (ang <= qbi::cvar_hget (G->cvarh_vr_embed_sword_angle))
+		if (ang <= qvr::vr_embed_sword_angle.value)
 		{
 			t0 = game::at (G->vr_tp_hit, slot) + 1.0f;
 			game::ref (G->vr_tp_hit, slot) = t0;
@@ -471,7 +471,7 @@ void VR_TP_Frame ()
 	if (G->vr_et_s == 3.0f)
 	{
 		qc::VR_TP_Tune (1.0f);
-		float a = qbi::cvar_hget (G->cvarh_vr_embed_sword_angle);
+		float a = qvr::vr_embed_sword_angle.value;
 		float s = 0.0f;
 		while (frame.turn () && (s < 3.0f))
 		{

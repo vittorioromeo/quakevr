@@ -341,7 +341,7 @@ float VR_STT2_Kind (float i)
 {
 	QCPP_FN (VR_STT2_Kind);
 	float ternary;
-	float n = qbi::cvar_hget (G->cvarh_vr_stealth_test_kinds);
+	float n = qvr::vr_stealth_test_kinds.value;
 	if (n > 0.0f)
 	{
 		if (i == 0.0f)
@@ -532,7 +532,7 @@ void VR_STT2_Frame ()
 			G->stt2_s = qbi::min_ (1.0f, (room - 48.0f) / (1.25f * base));
 			bi::sprintf (QS ("%.3f"), G->stt2_s);
 			bi::cvar_set (QS ("vr_stealth_noise_guns"), Str (QI (F (OFS_RETURN))));
-			G->stt2_s = qbi::cvar_hget (G->cvarh_vr_stealth_noise_guns);
+			G->stt2_s = qvr::vr_stealth_noise_guns.value;
 			if (G->stt2_s < 0.0799999982f)
 			{
 				bi::sprintf (QS ("gun_%g"), E (p)->weapon);
@@ -645,7 +645,7 @@ void VR_STT2_Frame ()
 			G->stt2_s = qbi::min_ (1.0f, (room1 - 48.0f) / 1000.0f);
 			bi::sprintf (QS ("%.3f"), G->stt2_s);
 			bi::cvar_set (QS ("vr_stealth_noise_blasts"), Str (QI (F (OFS_RETURN))));
-			G->stt2_s = qbi::cvar_hget (G->cvarh_vr_stealth_noise_blasts);
+			G->stt2_s = qvr::vr_stealth_noise_blasts.value;
 			G->stt2_at = E (p)->origin;
 			G->stt2_r = 800.0f * G->stt2_s;
 			bi::cvar_set (QS ("vr_stealth_share_near"), QS ("0"));
@@ -893,7 +893,7 @@ void VR_STT2_Frame ()
 	{
 		if (G->stt2_stage == 0.0f)
 		{
-			float want_77549 = qbi::cvar_hget (G->cvarh_vr_stealth_test_count);
+			float want_77549 = qvr::vr_stealth_test_count.value;
 			want_77549 = want_77549 > 0.0f ? want_77549 : 60.0f;
 			float n = 0.0f;
 			float ring = 80.0f;
@@ -933,7 +933,7 @@ void VR_STT2_Frame ()
 				ring = ring + 56.0f;
 			}
 			bi::cvar_set (QS ("vr_stealth_light_force"),
-			              Str (QI (bi::ftos (qbi::cvar_hget (G->cvarh_vr_stealth_light_dark) + 0.5f).bits ())));
+			              Str (QI (bi::ftos (qvr::vr_stealth_light_dark.value + 0.5f).bits ())));
 			bi::bprint (bi::sprintf (QS ("stealthtest: horde: %g grunts\n"), n));
 			G->stt2_v = n;
 			G->stt2_tick = 0.0f;

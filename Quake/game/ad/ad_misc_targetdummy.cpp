@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_misc.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -192,7 +193,7 @@ void ad_misc_targetdummy_pain (Ent self, Ent ad_inflictor, Ent ad_attacker, floa
 	G->ad_newmis.set (&qfields::ad_classtype, qk::ad_CT_DEVMARKER);
 	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_IMPACT));
+	bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_IMPACT));
 	G->ad_newmis.set (&qfields::skin, qbi::rint (qbi::random () * 7.0f));
 	bi::setorigin (G->ad_newmis, E (ad_inflictor)->origin);
 	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
@@ -298,7 +299,7 @@ void ad_misc_targetdummy (Ent self)
 	bi::precache_model (self->ad_headmdl);
 	bi::precache_sound (self->ad_pain_sound);
 	// Impact model marker
-	bi::precache_model (Str (G->ad_MODEL_IMPACT));
+	bi::precache_model (QS (qk::ad_MODEL_IMPACT));
 	self.set (&qfields::ad_classtype, qk::ad_CT_TARGETDUMMY);
 	self.set (&qfields::ad_classgroup, qk::ad_CG_MONSTERS);
 	self.set (&qfields::max_health, 100000.0f);

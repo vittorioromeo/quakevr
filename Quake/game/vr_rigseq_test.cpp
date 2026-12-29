@@ -56,7 +56,7 @@ void VR_RST_Frame ()
 	int g_ = G->vr_agt_grunt.ofs ();
 	if (G->vr_agt_step == 0.0f)
 	{
-		G->vr_rst_freeze = qbi::cvar_hget (G->cvarh_vr_agrunt_freeze);
+		G->vr_rst_freeze = qvr::vr_agrunt_freeze.value;
 		bi::cvar_set (QS ("vr_agrunt_freeze"), QS ("1"));
 		G->vr_rst_frames = 0.0f;
 		G->vr_rst_len = 0.0f;
@@ -160,7 +160,7 @@ void VR_RST_TauntFrame ()
 	int g_ = G->vr_agt_grunt.ofs ();
 	if (G->vr_agt_step == 0.0f)
 	{
-		G->vr_rst_taunt = qbi::cvar_hget (G->cvarh_vr_agrunt_taunt);
+		G->vr_rst_taunt = qvr::vr_agrunt_taunt.value;
 		bi::cvar_set (QS ("vr_agrunt_taunt"), QS ("1"));
 		G->vr_rst_tend = 0.0f;
 		G->vr_rst_shout = 0.0f;
@@ -319,8 +319,8 @@ void VR_RST_KeysFrame ()
 		G->vr_agt_step = 4.0f;
 		return;
 	}
-	float pa = qbi::cvar_hget (G->cvarh_vr_rig2anim_check_passed);
-	float fa = qbi::cvar_hget (G->cvarh_vr_rig2anim_check_failed);
+	float pa = bi::setting ("vr_rig2anim_check_passed");
+	float fa = bi::setting ("vr_rig2anim_check_failed");
 	if ((fa < 0.0f) && (G->time < G->vr_agt_until))
 	{
 		return;

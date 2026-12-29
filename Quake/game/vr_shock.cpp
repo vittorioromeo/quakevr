@@ -59,7 +59,7 @@ void VR_Shock_Burns (Ent t, float n)
 void VR_Shock_Crackle (Ent t)
 {
 	QCPP_FN (VR_Shock_Crackle);
-	float vol = qbi::cvar_hget (G->cvarh_vr_shock_sound);
+	float vol = qvr::vr_shock_sound.value;
 	if (vol <= 0.0f || (G->time - E (t)->vr_shock_crackle) < 1.79999995f)
 	{
 		return;
@@ -73,19 +73,19 @@ void VR_Shock_Crackle (Ent t)
 void VR_Shock_Hit (Ent t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_FN (VR_Shock_Hit);
-	if (((!(float)((int)E (t)->flags & (int)qk::FL_MONSTER)) || E (t)->vr_gib || !qbi::cvar_hget (G->cvarh_vr_shock_death)) ||
-	    (E (t)->health > 0.0f && !qbi::cvar_hget (G->cvarh_vr_shock_living)))
+	if (((!(float)((int)E (t)->flags & (int)qk::FL_MONSTER)) || E (t)->vr_gib || !qvr::vr_shock_death.value) ||
+	    (E (t)->health > 0.0f && !qvr::vr_shock_living.value))
 	{
 		return;
 	}
-	float len = qbi::cvar_hget (G->cvarh_vr_shock_death_time);
+	float len = qvr::vr_shock_death_time.value;
 	if (len <= 0.0f)
 	{
 		return;
 	}
 	if (xAlive && (E (t)->health <= 0.0f))
 	{
-		qc::VR_Shock_Burns (t, qbi::floor (qbi::cvar_hget (G->cvarh_vr_shock_burns)));
+		qc::VR_Shock_Burns (t, qbi::floor (qvr::vr_shock_burns.value));
 	}
 	else
 	{
@@ -99,7 +99,7 @@ void VR_Shock_Hit (Ent t, float xAlive, glm::vec3 xAt, glm::vec3 xDir)
 	t.set (&qfields::vr_shock_bolt, G->time);
 	if (E (t)->health > 0.0f)
 	{
-		len = len * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_shock_living_time));
+		len = len * qbi::max_ (0.0f, qvr::vr_shock_living_time.value);
 		if (len <= 0.0f)
 		{
 			return;
@@ -120,11 +120,11 @@ void VR_Shock_Killed (Ent t)
 {
 	QCPP_FN (VR_Shock_Killed);
 	if (((E (t)->vr_shock_until <= G->time) || !(float)((int)E (t)->flags & (int)qk::FL_MONSTER)) ||
-	    !qbi::cvar_hget (G->cvarh_vr_shock_death))
+	    !qvr::vr_shock_death.value)
 	{
 		return;
 	}
-	float left = (E (t)->vr_shock_bolt + qbi::cvar_hget (G->cvarh_vr_shock_death_time)) - G->time;
+	float left = (E (t)->vr_shock_bolt + qvr::vr_shock_death_time.value) - G->time;
 	if (left <= (E (t)->vr_shock_until - G->time))
 	{
 		return;
@@ -133,7 +133,7 @@ void VR_Shock_Killed (Ent t)
 	G->vr_shock_carried = G->vr_shock_carried + 1.0f;
 	t.set (&qfields::vr_shock_until, G->time + left);
 	// (= time + left - bolt)
-	t.set (&qfields::vr_shock_len, qbi::cvar_hget (G->cvarh_vr_shock_death_time));
+	t.set (&qfields::vr_shock_len, qvr::vr_shock_death_time.value);
 	qc::VR_Shock_Crackle (t);
 }
 } // namespace qc

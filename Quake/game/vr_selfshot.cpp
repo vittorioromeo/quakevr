@@ -22,7 +22,7 @@ namespace qc
 float VR_SelfShot_On (Ent pl)
 {
 	QCPP_FN (VR_SelfShot_On);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_selfshot);
+	float t0 = qvr::vr_selfshot.value;
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
@@ -72,7 +72,7 @@ void VR_SelfShot_Note (Ent pl, glm::vec3 xAt, glm::vec3 xDir, float xPart, float
 	G->vr_ss_part = xPart;
 	G->vr_ss_hand = xHand;
 	G->vr_ss_hits = G->vr_ss_hits + 1.0f;
-	if (qbi::cvar_hget (G->cvarh_vr_selfshot_debug) != 0.0f)
+	if (qvr::vr_selfshot_debug.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("selfshot: hand %g hit part %g at %v going %v\n"), xHand, xPart, xAt, xDir));
 	}
@@ -84,16 +84,16 @@ float VR_SelfShot_Segment (Ent pl, float xHand, glm::vec3 xFrom, glm::vec3 xTo)
 	QCPP_FN (VR_SelfShot_Segment);
 	if (!qc::VR_SelfShot_On (pl) || qveq (xFrom, xTo))
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_selfshot_debug) >= 2.0f)
+		if (qvr::vr_selfshot_debug.value >= 2.0f)
 		{
-			float t0 = qbi::cvar_hget (G->cvarh_vr_selfshot);
+			float t0 = qvr::vr_selfshot.value;
 			float t4 = !(!(float)((int)E (pl)->vrbits0 & (int)qk::QVR_VRBITS0_HANDSTRACKED));
 			bi::dprint (bi::sprintf (QS ("selfshot: off (option %g, tracked %g, flat %g)\n"), t0, t4, qc::VR_FlatPlay (pl)));
 		}
 		return 0.0f;
 	}
 	float f = bi::selfhit_segment (pl, xFrom, xTo, 0.0f, qc::VR_SelfShot_Skip (pl, xHand));
-	if (qbi::cvar_hget (G->cvarh_vr_selfshot_debug) >= 2.0f)
+	if (qvr::vr_selfshot_debug.value >= 2.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("selfshot: hand %g segment %v .. %v: %g\n"), xHand, xFrom, xTo, f));
 	}
@@ -118,7 +118,7 @@ void VR_SelfShot_Pellet (Ent self, float xHand, glm::vec3 xMuzzle, glm::vec3 xSr
 	// (level with the muzzle on the pellet's line)
 	float from = qdot (xMuzzle - xSrc, xDir);
 	float to = qdot (G->trace_endpos - xSrc, xDir);
-	if (qbi::cvar_hget (G->cvarh_vr_selfshot_debug) >= 2.0f)
+	if (qvr::vr_selfshot_debug.value >= 2.0f)
 	{
 		bi::dprint (
 		    bi::sprintf (QS ("selfshot: pellet from %g to %g (struck %s)\n"), from, to, E (G->trace_ent)->classname.bits ()));

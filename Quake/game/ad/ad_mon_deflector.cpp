@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_deflector.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -411,7 +412,7 @@ void ad_deflect_fireplasma (Ent self, float ad_sideang)
 	}
 	self.set (&qfields::ad_attack_count, self->ad_attack_count + 1.0f);
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_PLASMA_FIRE), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_PLASMA_FIRE), 1.0f, qk::ATTN_NORM);
 	self.set (&qfields::ad_attack_speed, qk::ad_SPEED_DEFLECTBOLT + (G->ad_skill * qk::ad_SPEED_DEFLECTBSKILL));
 	qc::ad_ai_trackenemy (self);
 	bi::makevectors (self->angles);
@@ -769,18 +770,18 @@ void ad_monster_deflector ()
 		self.set (&qfields::ad_gib1skin, 3.0f);
 		self.set (&qfields::ad_part_trstyle, qk::ad_PARTICLE_TRAIL_BLUE);
 		// Projectile particles
-		self.set (&qfields::ad_dpp_name, game::Str (G->ad_DPP_TRAILPARTB));
-		bi::precache_model (Str (G->ad_MODEL_PROJ_LASERBLUE));
-		bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
-		bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
-		bi::precache_sound (Str (G->ad_SOUND_LASER_RIC));
+		self.set (&qfields::ad_dpp_name, QS (qk::ad_DPP_TRAILPARTB));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_LASERBLUE));
+		bi::precache_sound (QS (qk::ad_SOUND_LASER_FIRE));
+		bi::precache_sound (QS (qk::ad_SOUND_LASER_HIT));
+		bi::precache_sound (QS (qk::ad_SOUND_LASER_RIC));
 	}
 	else
 	{
 		qc::ad_PreCache_Flame ();
 		bi::precache_sound (QS ("deflector/flame_fire.wav"));
 		bi::precache_sound (QS ("deflector/flame_explode.wav"));
-		bi::precache_model (Str (G->ad_MODEL_PROJ_ROCKET));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_ROCKET));
 	}
 	self.set (&qfields::ad_idle_sound, QS ("deflector/idle1.wav"));
 	bi::precache_sound (self->ad_idle_sound);
@@ -796,9 +797,9 @@ void ad_monster_deflector ()
 	bi::precache_sound (QS ("deflector/rocket_load.wav"));
 	bi::precache_sound (QS ("deflector/rocket_fire.wav"));
 	bi::precache_sound (QS ("deflector/rocket_hit.wav"));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_LOAD));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_FIRE));
-	bi::precache_sound (Str (G->ad_SOUND_PLASMA_HIT));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_LOAD));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_FIRE));
+	bi::precache_sound (QS (qk::ad_SOUND_PLASMA_HIT));
 	self.set (&qfields::ad_pain_sound, QS ("deflector/pain1.wav"));
 	self.set (&qfields::ad_pain_sound2, QS ("deflector/pain2.wav"));
 	bi::precache_sound (self->ad_pain_sound);

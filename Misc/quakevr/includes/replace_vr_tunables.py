@@ -24,7 +24,7 @@ API = {"tunableFind", "settingByName", "tunablesInit", "tunablesLoad", "tunables
        "tunablesShowChangedCvar"}
 MAX_AREAS = 20
 table = gen_tunable_areas.areas()
-header_of = {n: h for h, es in table.items() for n, _, _ in es}
+header_of = {n: h for h, es in table.items() for n, _ in es}
 
 
 def includes_for(ws):

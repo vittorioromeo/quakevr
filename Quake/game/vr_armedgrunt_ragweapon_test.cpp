@@ -28,8 +28,8 @@ float VR_AGRW_Cases ()
 {
 	QCPP_FN (VR_AGRW_Cases);
 	float ternary;
-	// float() VR_AGRW_Cases = { return cvar_hget(cvarh_vr_agknight) ? 6 : 4; }; // (the knight's with vr_agknight: kind 2, a sword)
-	if (qbi::cvar_hget (G->cvarh_vr_agknight) != 0.0f)
+	// float() VR_AGRW_Cases = { return vr_agknight ? 6 : 4; }; // (the knight's with vr_agknight: kind 2, a sword)
+	if (qvr::vr_agknight.value != 0.0f)
 	{
 		ternary = 6.0f;
 		return ternary;
@@ -81,9 +81,9 @@ void VR_AGRW_Frame ()
 		if (G->vr_agrw_case == 0.0f)
 		{
 			G->vr_agrw_home = E (p)->origin;
-			G->vr_agrw_kind0 = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
-			G->vr_agrw_keep = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact);
-			G->vr_agrw_check = qbi::cvar_hget (G->cvarh_vr_agrunt_ragweapon_check);
+			G->vr_agrw_kind0 = qvr::vr_agrunt_test_kind.value;
+			G->vr_agrw_keep = qvr::vr_agrunt_fall_keep_impact.value;
+			G->vr_agrw_check = qvr::vr_agrunt_ragweapon_check.value;
 			bi::cvar_set (QS ("vr_agrunt_fall_keep_impact"), QS ("100"));
 			if (!QI (G->vr_agrw_check))
 			{

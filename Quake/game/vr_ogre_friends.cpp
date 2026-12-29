@@ -76,7 +76,7 @@ Ent VR_Ogre_FriendInWay (Ent self)
 	{
 		return G->world;
 	}
-	float deg = qbi::cvar_hget (G->cvarh_vr_ogre_friendly_spread);
+	float deg = qvr::vr_ogre_friendly_spread.value;
 	if (!QI (self->vr_mg3_mon))
 	{
 		return qc::VR_Ogre_FriendOnLob (self, deg);
@@ -98,20 +98,15 @@ Ent VR_Ogre_FriendInWay (Ent self)
 float VR_Ogre_FriendHold (Ent self)
 {
 	QCPP_FN (VR_Ogre_FriendHold);
-	float care = qbi::cvar_hget (G->cvarh_vr_ogre_friendly_care);
+	float care = qvr::vr_ogre_friendly_care.value;
 	if (care <= 0.0f)
 	{
 		G->vr_ogre_ff_shots = G->vr_ogre_ff_shots + 1.0f;
 		return 0.0f;
 	}
-	float giveup = qbi::cvar_hget (G->cvarh_vr_ogre_friendly_giveup);
+	float giveup = qvr::vr_ogre_friendly_giveup.value;
 	float t0 = qc::VR_Ogre_FriendInWay (self).bits ();
-	if (!QI (qc::VR_AI_FriendCare (self,
-	                               Ent (QI (t0)),
-	                               care,
-	                               giveup,
-	                               qbi::cvar_hget (G->cvarh_vr_ogre_friendly_step),
-	                               qbi::max_ (2.0f, giveup))))
+	if (!QI (qc::VR_AI_FriendCare (self, Ent (QI (t0)), care, giveup, qvr::vr_ogre_friendly_step.value, qbi::max_ (2.0f, giveup))))
 	{
 		G->vr_ogre_ff_shots = G->vr_ogre_ff_shots + 1.0f;
 		return 0.0f;

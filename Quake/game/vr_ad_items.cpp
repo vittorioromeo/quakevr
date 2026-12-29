@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_ad.h"
 #include "decls/ad_client.h"
 #include "decls/ad_func.h"
@@ -34,8 +35,7 @@ void AD_WorldDefaults ()
 {
 	QCPP_FN (AD_WorldDefaults);
 	G->ad_skill = G->skill;
-	F (OFS_PARM0) = G->cvarh_developer;
-	QCPP_BUILTIN (619591, 1, 241); // cvar_hget
+	F (OFS_RETURN) = ::developer.value;
 	G->ad_developer = F (OFS_RETURN);
 	G->ad_engine = qk::ad_ENG_FITZ;
 	// (the jump speed the boots start from; the fall rules stay Quake VR's here)
@@ -44,8 +44,7 @@ void AD_WorldDefaults ()
 	G->ad_map_hazarddmg_x = qk::ad_WATER_DAMAGE;
 	G->ad_map_hazarddmg_y = qk::ad_SLIME_DAMAGE;
 	G->ad_map_hazarddmg_z = qk::ad_LAVA_DAMAGE;
-	F (OFS_PARM0) = G->cvarh_sv_gravity;
-	QCPP_BUILTIN (619600, 1, 241); // cvar_hget
+	F (OFS_RETURN) = ::sv_gravity.value;
 	G->ad_map_gravity = F (OFS_RETURN);
 	// (AD's sprite particles off: its emitters, bursts and respawn rings)
 	G->ad_configflag = 0.0f;
@@ -56,10 +55,10 @@ void VR_AD_WorldOnDemand ()
 {
 	QCPP_FN (VR_AD_WorldOnDemand);
 	qc::AD_WorldDefaults ();
-	bi::precache_sound (Str (G->ad_SOUND_HEARTBEAT));
-	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3A));
-	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3B));
-	bi::precache_sound (Str (G->ad_SOUND_ARTJUMPBOOTS3C));
+	bi::precache_sound (QS (qk::ad_SOUND_HEARTBEAT));
+	bi::precache_sound (QS (qk::ad_SOUND_ARTJUMPBOOTS3A));
+	bi::precache_sound (QS (qk::ad_SOUND_ARTJUMPBOOTS3B));
+	bi::precache_sound (QS (qk::ad_SOUND_ARTJUMPBOOTS3C));
 	bi::dprint (QS ("VR: Arcane Dimensions' entities in this map: AD's reduced world setup\n"));
 }
 
@@ -70,22 +69,22 @@ void VR_AD_WorldOnDemand ()
 void item_healthvial (Ent self)
 {
 	QCPP_FN (item_healthvial);
-	if (!qc::AD_Rules () && qbi::cvar_hget (G->cvarh_vr_ad_everywhere) == 0.0f)
+	if (!qc::AD_Rules () && qvr::vr_ad_everywhere.value == 0.0f)
 	{
 		bi::remove (self);
 		return;
 	}
-	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::VR_Has (Str (G->ad_MODEL_HEAL5)), QS ("Arcane Dimensions"))))
+	if (!QI (qc::VR_Pack_RequireSpawn (self, qc::VR_Has (QS (qk::ad_MODEL_HEAL5)), QS ("Arcane Dimensions"))))
 	{
 		return;
 	}
 	// (AD's own sound)
 	self.set (&qfields::noise,
-	          game::Str (qc::VR_Has (QS ("sound/items/health0.wav")) != 0.0f ? G->ad_SOUND_HEAL05
+	          game::Str (qc::VR_Has (QS ("sound/items/health0.wav")) != 0.0f ? QS (qk::ad_SOUND_HEAL05).id ()
 	                                                                         : QS ("items/r_item1.wav").id ()));
-	bi::precache_model (Str (G->ad_MODEL_HEAL5));
+	bi::precache_model (QS (qk::ad_MODEL_HEAL5));
 	bi::precache_sound (self->noise);
-	bi::setmodel (self, Str (G->ad_MODEL_HEAL5));
+	bi::setmodel (self, QS (qk::ad_MODEL_HEAL5));
 	if (self->healamount < 1.0f)
 	{
 		self.set (&qfields::healamount, qbi::rint (2.0f + (qbi::random () * 3.0f)));
@@ -93,7 +92,7 @@ void item_healthvial (Ent self)
 	// (not a megahealth: up to the maximum)
 	self.set (&qfields::healtype, 0.0f);
 	self.set (&qfields::handtouch, game::Fn (fnum::health_touch));
-	self.set (&qfields::vr_pickup_scale, qbi::max_ (0.100000001f, qbi::cvar_hget (G->cvarh_vr_ad_healthvial_scale)));
+	self.set (&qfields::vr_pickup_scale, qbi::max_ (0.100000001f, qvr::vr_ad_healthvial_scale.value));
 	QSETV (OFS_RETURN, qc::VR_ScaleUtil_GetUniformScaleVector (self->vr_pickup_scale));
 	qc::VR_ScaleUtil_SetScale (self, QV (OFS_RETURN));
 	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, 0.0f), glm::vec3 (8.0f, 8.0f, 32.0f));
@@ -281,7 +280,7 @@ float AD_JumpBoots (Ent self)
 		self.set (&qfields::ad_jumpboots_sound, 0.0f);
 		self.set (&qfields::ad_jumpboots_onground, 0.0f);
 		self.set (&qfields::ad_jumpboots_airlvl, self->ad_jumpboots_airmax);
-		qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTJUMPBOOTS3A), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_BODY, QS (qk::ad_SOUND_ARTJUMPBOOTS3A), 1.0f, qk::ATTN_NORM);
 		QSETF (self, fld::velocity_z, 619926, self->velocity.z + (G->ad_map_jumpheight > 0.0f ? G->ad_map_jumpheight : 270.0f));
 	}
 	else
@@ -297,7 +296,7 @@ float AD_JumpBoots (Ent self)
 			}
 			self.set (&qfields::ad_jumpboots_onground, 0.0f);
 			self.set (&qfields::ad_jumpboots_airlvl, self->ad_jumpboots_airlvl - 1.0f);
-			qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTJUMPBOOTS3B), 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_BODY, QS (qk::ad_SOUND_ARTJUMPBOOTS3B), 1.0f, qk::ATTN_NORM);
 			QSETF (self,
 			       fld::velocity_z,
 			       619973,
@@ -308,7 +307,7 @@ float AD_JumpBoots (Ent self)
 			if (self->ad_jumpboots_sound < G->time)
 			{
 				self.set (&qfields::ad_jumpboots_sound, G->time + 0.200000003f);
-				qc::sound (self, qk::CHAN_BODY, Str (G->ad_SOUND_ARTJUMPBOOTS3C), 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_BODY, QS (qk::ad_SOUND_ARTJUMPBOOTS3C), 1.0f, qk::ATTN_NORM);
 			}
 			return 1.0f;
 		}
@@ -488,7 +487,7 @@ void AD_ArtifactsTick (Ent self)
 		if (qc::AD_ArtifactFade (self,
 		                         fld::ad_lavashield_finished,
 		                         fld::ad_lavashield_time,
-		                         Str (G->ad_SOUND_ARTLSHIELD2),
+		                         QS (qk::ad_SOUND_ARTLSHIELD2),
 		                         QS ("Aegis is falling apart!\n")) != 0.0f)
 		{
 			qc::ad_ResetPowerLavaShield (self, 0.0f);
@@ -512,7 +511,7 @@ void AD_ArtifactsTick (Ent self)
 				{
 					qc::sound (self,
 					           qk::CHAN_ITEM,
-					           Str (G->ad_SOUND_ARTAIRTANK3),
+					           QS (qk::ad_SOUND_ARTAIRTANK3),
 					           qbi::min_ (1.0f, (0.5f + (qbi::random () * 0.5f)) * self->ad_airtank_volume),
 					           qk::ATTN_IDLE);
 					QSETF (self, fld::ad_airtank_sound, 620378, G->time + 4.0f);
@@ -521,7 +520,7 @@ void AD_ArtifactsTick (Ent self)
 				{
 					qc::sound (self,
 					           qk::CHAN_ITEM,
-					           Str (G->ad_SOUND_ARTAIRTANK3B),
+					           QS (qk::ad_SOUND_ARTAIRTANK3B),
 					           qbi::min_ (1.0f, (0.300000012f + (qbi::random () * 0.300000012f)) * self->ad_airtank_volume),
 					           qk::ATTN_IDLE);
 					QSETF (self, fld::ad_airtank_sound, 620400, (G->time + 3.0f) + qbi::random ());
@@ -535,7 +534,7 @@ void AD_ArtifactsTick (Ent self)
 			if (qc::AD_ArtifactFade (self,
 			                         fld::ad_airtank_finished,
 			                         fld::ad_airtank_time,
-			                         Str (G->ad_SOUND_ARTAIRTANK2),
+			                         QS (qk::ad_SOUND_ARTAIRTANK2),
 			                         QS ("Air supply in Tanks is expiring\n")) != 0.0f)
 			{
 				qc::ad_ResetPowerAirTank (self, 0.0f);
@@ -544,7 +543,7 @@ void AD_ArtifactsTick (Ent self)
 		if (qc::AD_ArtifactFade (self,
 		                         fld::ad_blastbelt_finished,
 		                         fld::ad_blastbelt_time,
-		                         Str (G->ad_SOUND_ARTBLASTBELT2),
+		                         QS (qk::ad_SOUND_ARTBLASTBELT2),
 		                         QS ("Blast belt is failing\n")) != 0.0f)
 		{
 			qc::ad_ResetPowerBlastbelt (self, 0.0f);
@@ -552,7 +551,7 @@ void AD_ArtifactsTick (Ent self)
 		if (qc::AD_ArtifactFade (self,
 		                         fld::ad_jumpboots_finished,
 		                         fld::ad_jumpboots_time,
-		                         Str (G->ad_SOUND_ARTJUMPBOOTS2),
+		                         QS (qk::ad_SOUND_ARTJUMPBOOTS2),
 		                         QS ("Jump Boots are wearing off\n")) != 0.0f)
 		{
 			qc::ad_ResetPowerJumpBoots (self, 0.0f);
@@ -560,7 +559,7 @@ void AD_ArtifactsTick (Ent self)
 		if (qc::AD_ArtifactFade (self,
 		                         fld::ad_sharpshoot_finished,
 		                         fld::ad_sharpshoot_time,
-		                         Str (G->ad_SOUND_ARTSHARP2),
+		                         QS (qk::ad_SOUND_ARTSHARP2),
 		                         QS ("Sharpshooter has almost gone\n")) != 0.0f)
 		{
 			qc::ad_ResetPowerSharp (self, 0.0f);
@@ -568,7 +567,7 @@ void AD_ArtifactsTick (Ent self)
 		if (qc::AD_ArtifactFade (self,
 		                         fld::ad_nailpiercer_finished,
 		                         fld::ad_nailpiercer_time,
-		                         Str (G->ad_SOUND_ARTNAILP2),
+		                         QS (qk::ad_SOUND_ARTNAILP2),
 		                         QS ("Nail Piercer is wearing off\n")) != 0.0f)
 		{
 			qc::ad_ResetPowerPiercer (self, 0.0f);

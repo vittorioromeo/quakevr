@@ -179,7 +179,7 @@ void AD_HealthItemsTest (float request, Ent p)
 		                         held,
 		                         E (p)->health,
 		                         amount,
-		                         float (QCPP_SEQ (E (e)->model, G->string_null))));
+		                         float (QCPP_SEQ (E (e)->model, game::Str {}))));
 		k = k + 1.0f;
 	}
 	p.set (&qfields::mainhand_hotspot, savedhotspot);
@@ -622,9 +622,9 @@ void AD_RulesTest (float request, Ent p)
 		int upInst = bi::spawn ().ofs ();
 		Ent (upInst).set (&qfields::wi_adup, qk::ad_IT_UPGRADE_AXE);
 		t0 = qc::AD_Rules ();
-		t1 = qbi::cvar_hget (G->cvarh_vr_ad_mounted);
-		float t2 = qc::VR_AD_FeatureScope (qbi::cvar_hget (G->cvarh_vr_ad_ammo_models));
-		t3 = qc::VR_AD_FeatureScope (qbi::cvar_hget (G->cvarh_vr_ad_resistance));
+		t1 = qvr::vr_ad_mounted.value;
+		float t2 = qc::VR_AD_FeatureScope (qvr::vr_ad_ammo_models.value);
+		t3 = qc::VR_AD_FeatureScope (qvr::vr_ad_resistance.value);
 		t4 = qc::VR_AD_FeatureScope (qc::AD_UpgradeScope ());
 		bi::bprint (bi::sprintf (QS ("admenu: map %g mounted %g ammo %g resistance %g upgrades %g projectiles %g\n"),
 		                         t0,
@@ -633,7 +633,7 @@ void AD_RulesTest (float request, Ent p)
 		                         t3,
 		                         t4,
 		                         qc::AD_ProjectileRules ()));
-		t0 = qbi::cvar_hget (G->cvarh_vr_ad_pellet_speed);
+		t0 = qvr::vr_ad_pellet_speed.value;
 		bi::bprint (
 		    bi::sprintf (QS ("admenu-speed: player %g enemy %g\n"), t0, qc::VR_AD_PelletSpeed (Ent (standIn), 1000.0f)));
 		t0 = qc::AD_Resists (Ent (standIn));
@@ -709,7 +709,7 @@ void AD_RulesTest (float request, Ent p)
 		dir.z = 0.0f;
 		dir = qbi::normalize (dir);
 		glm::vec3 muzzle = (E (p)->origin + (dir * 32.0f)) + glm::vec3 (0.0f, 0.0f, 24.0f);
-		float distance = qbi::cvar_hget (G->cvarh_scratch1);
+		float distance = ::scratch1.value;
 		if (distance <= 0.0f)
 		{
 			distance = 128.0f;
@@ -746,7 +746,7 @@ void AD_RulesTest (float request, Ent p)
 		                         E (G->trace_ent)->classname.bits (),
 		                         E (g_)->solid,
 		                         E (g_)->flags));
-		G->vr_pellet_damage = wid == WID_GRUNTGUN ? qbi::cvar_hget (G->cvarh_vr_gruntgun_damage) : 4.0f;
+		G->vr_pellet_damage = wid == WID_GRUNTGUN ? qvr::vr_gruntgun_damage.value : 4.0f;
 		qc::AD_FirePellets (game::self (),
 		                    qk::cVR_MainHand,
 		                    wid == WID_GRUNTGUN ? 1.0f : (wid == WID_SHOTGUN ? 6.0f : 14.0f),
@@ -765,7 +765,7 @@ void AD_RulesTest (float request, Ent p)
 		float scope = qc::VR_AGR_InScope ();
 		t0 = scope && (G->vr_agr_made > 0.0f);
 		t1 = qc::AD_Rules ();
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_campaign);
+		F (OFS_RETURN) = qvr::vr_campaign.value;
 		bi::sprintf (QS ("the map's own grunts replaced (AD rules %g, campaign %g, in scope %g, %g made)"),
 		             t1,
 		             F (OFS_RETURN),
@@ -776,8 +776,7 @@ void AD_RulesTest (float request, Ent p)
 		qc::VR_Test_Check (E (g1)->vr_ag, QS ("a plain monster_army armed"));
 		int k1 = qc::AD_TestSpawn (QS ("monster_hell_knight"), game::Fn (fnum::monster_hell_knight), at + (G->v_right * 80.0f))
 		             .ofs ();
-		qc::VR_Test_Check (float (E (k1)->vr_ag || !qbi::cvar_hget (G->cvarh_vr_agdknight)),
-		                   QS ("a plain monster_hell_knight armed"));
+		qc::VR_Test_Check (float (E (k1)->vr_ag || !qvr::vr_agdknight.value), QS ("a plain monster_hell_knight armed"));
 		int k2 = bi::spawn ().ofs ();
 		Ent (k2).set (&qfields::classname, QS ("monster_hell_knight"));
 		// (AD's MON_POINT_KNIGHT)
@@ -792,7 +791,7 @@ void AD_RulesTest (float request, Ent p)
 		                           at + (G->v_forward * 80.0f))
 		             .ofs ();
 		t0 = E (r1)->vr_ag != 0.0f;
-		t0 = t0 == float (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_variants) != 0.0f);
+		t0 = t0 == float (qvr::vr_agrunt_repl_variants.value != 0.0f);
 		bi::sprintf (QS ("AD's rocket soldier (monster_army_rocket) armed as vr_agrunt_repl_variants says (%g)"),
 		             E (r1)->vr_ag);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -1089,7 +1088,7 @@ void AD_RulesTest (float request, Ent p)
 		bi::bprint (bi::sprintf (QS ("adrules: evil %g on %g cvar %g skill %g adskill %g"),
 		                         t0,
 		                         G->vr_ad_evil_on,
-		                         qbi::cvar_hget (G->cvarh_vr_ad_evil),
+		                         qvr::vr_ad_evil.value,
 		                         G->skill,
 		                         G->ad_skill));
 		float t93 = qc::VR_MegaHealthCap (p);
@@ -1099,14 +1098,14 @@ void AD_RulesTest (float request, Ent p)
 	if (request == 23.0f)
 	{
 		qc::VR_AD_SetSkill (4.0f);
-		float s4 = qbi::cvar_hget (G->cvarh_skill);
-		float e4 = qbi::cvar_hget (G->cvarh_vr_ad_evil);
+		float s4 = ::skill.value;
+		float e4 = qvr::vr_ad_evil.value;
 		qc::VR_AD_SetSkill (1.0f);
 		bi::bprint (bi::sprintf (QS ("adrules: setskill 4 -> skill %g evil %g; 1 -> skill %g evil %g\n"),
 		                         s4,
 		                         e4,
-		                         qbi::cvar_hget (G->cvarh_skill),
-		                         qbi::cvar_hget (G->cvarh_vr_ad_evil)));
+		                         ::skill.value,
+		                         qvr::vr_ad_evil.value));
 		return;
 	}
 	if (request == 24.0f)

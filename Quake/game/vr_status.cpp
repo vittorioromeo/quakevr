@@ -58,7 +58,7 @@ float VR_Status_Wet (Ent e)
 	{
 		return 0.0f;
 	}
-	float dry = qbi::max_ (0.00999999978f, qbi::cvar_hget (G->cvarh_vr_wounds_wet_time));
+	float dry = qbi::max_ (0.00999999978f, qvr::vr_wounds_wet_time.value);
 	float dt = G->time - E (e)->st_wet_t;
 	if (dt <= (dry * 0.25f))
 	{

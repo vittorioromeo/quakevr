@@ -40,7 +40,7 @@ void VR_Grapple_TestTake ()
 	int e = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs ();
 	while (frame.turn () && e)
 	{
-		float t0 = (E (e)->weapon == WID_GRAPPLE) && QCPP_SNE (E (e)->model, G->string_null);
+		float t0 = (E (e)->weapon == WID_GRAPPLE) && QCPP_SNE (E (e)->model, game::Str {});
 		int t1 = E (e)->handtouch.num ();
 		if (t0 && QF (t1) && (qbi::vlen (E (e)->origin - E (G->self)->origin) < bestD))
 		{
@@ -84,7 +84,7 @@ void VR_Grapple_TestTouch ()
 		{
 			bi::dprint (
 			    bi::sprintf (QS ("grapple test: you touch %s (hook %g)\n"),
-			                 QI (QCPP_SNE (E (t)->classname, G->string_null)) ? E (t)->classname.id () : E (t)->model.id (),
+			                 QI (QCPP_SNE (E (t)->classname, game::Str {})) ? E (t)->classname.id () : E (t)->model.id (),
 			                 E (h)->gh_tag));
 			int oldSelf = G->self.ofs ();
 			int oldOther = G->other.ofs ();

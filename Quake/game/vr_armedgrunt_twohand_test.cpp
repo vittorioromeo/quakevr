@@ -113,8 +113,8 @@ void VR_AG2_Frame ()
 	{
 		if (ph == 0.0f)
 		{
-			G->vr_ag2_keep_drop = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_drop);
-			G->vr_ag2_keep_scale = qbi::cvar_hget (G->cvarh_vr_agrunt_tug_downed_scale);
+			G->vr_ag2_keep_drop = qvr::vr_agrunt_fall_drop.value;
+			G->vr_ag2_keep_scale = qvr::vr_agrunt_tug_downed_scale.value;
 			// (knocked down: it keeps it, for the tug)
 			bi::cvar_set (QS ("vr_agrunt_fall_drop"), QS ("0"));
 			bi::cvar_set (QS ("vr_agrunt_tug_downed_scale"), QS ("0.5"));
@@ -435,11 +435,11 @@ void VR_AG2_Frame ()
 			if (won != 0.0f)
 			{
 				t0 = E (g_)->vr_ag_tug_peak;
-				t0 = t0 >= qbi::cvar_hget (G->cvarh_vr_agrunt_tug_break_force);
+				t0 = t0 >= qvr::vr_agrunt_tug_break_force.value;
 				if (!QI (t0))
 				{
 					t2 = E (g_)->vr_ag_tug_imp;
-					t2 = t2 >= qbi::cvar_hget (G->cvarh_vr_agrunt_tug_break_impulse);
+					t2 = t2 >= qvr::vr_agrunt_tug_break_impulse.value;
 				}
 				ternary_77528 = QI (t0 || t2);
 			}

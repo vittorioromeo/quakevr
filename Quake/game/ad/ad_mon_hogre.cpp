@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_hogre.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -388,7 +389,7 @@ void ad_hogre_sound (Ent self, float ad_soundtype)
 	}
 	if (ad_soundtype == 3.0f)
 	{
-		qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_WOOD), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_WOOD), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (ad_soundtype == 4.0f)
@@ -440,7 +441,7 @@ void ad_monster_hogre ()
 	bi::precache_model (QS ("progs/h_ogre.mdl"));
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADE));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADE));
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
 	bi::precache_model (self->ad_gib3mdl);
@@ -502,7 +503,7 @@ void ad_monster_hogre ()
 		qc::ad_precache_poisongibs ();
 		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		bi::precache_model (Str (G->ad_MODEL_PROJ_GRENADEGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_GRENADEGRN));
 	}
 	self.set (&qfields::ad_resist_nails, 0.0f);
 	self.set (&qfields::ad_resist_shells, 0.0f);

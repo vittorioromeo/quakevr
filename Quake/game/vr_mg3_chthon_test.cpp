@@ -253,7 +253,7 @@ void MG3_CT_WaveReport (Str xPrefix)
 void MG3_CT_Report ()
 {
 	QCPP_FN (MG3_CT_Report);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_campaign);
+	float t0 = qvr::vr_campaign.value;
 	float t90 = qc::MG3_Chthon_Available ();
 	bi::dprint (bi::sprintf (QS ("mg3ctest: report map %s campaign %g data %g skill %g serverflags %g\n"),
 	                         G->mapname,
@@ -737,10 +737,10 @@ void MG3_CT_AnywhereStep (Ent p)
 	if (G->mg3ct_step == 1.0f)
 	{
 		// MG3_CT_Target("mg3ct_w1", MG3_CT_W1); MG3_CT_Target("mg3ct_w2", MG3_CT_W2);
-		qc::MG3_CT_Target (QS ("mg3ct_w1"), game::Fn (G->MG3_CT_W1_));
-		qc::MG3_CT_Target (QS ("mg3ct_w2"), game::Fn (G->MG3_CT_W2_));
+		qc::MG3_CT_Target (QS ("mg3ct_w1"), game::Fn (fnum::MG3_CT_W1));
+		qc::MG3_CT_Target (QS ("mg3ct_w2"), game::Fn (fnum::MG3_CT_W2));
 		// MG3_CT_Target("mg3ct_w3", MG3_CT_W3); MG3_CT_Target("mg3ct_tele", MG3_CT_Tele);
-		qc::MG3_CT_Target (QS ("mg3ct_w3"), game::Fn (G->MG3_CT_W3_));
+		qc::MG3_CT_Target (QS ("mg3ct_w3"), game::Fn (fnum::MG3_CT_W3));
 		qc::MG3_CT_Target (QS ("mg3ct_tele"), game::Fn (fnum::MG3_CT_Tele));
 		qc::MG3_CT_Target (QS ("mg3ct_used"), game::Fn (fnum::MG3_CT_Used));
 		G->mg3ct_used = 0.0f;
@@ -898,7 +898,7 @@ void MG3_ChthonTestFrame ()
 		G->other = Ent (oo);
 		G->activator = Ent (oa);
 	}
-	float request = qbi::cvar_hget (G->cvarh_vr_mg3_ctest);
+	float request = qvr::vr_mg3_ctest.value;
 	if (!QI (request))
 	{
 		return;

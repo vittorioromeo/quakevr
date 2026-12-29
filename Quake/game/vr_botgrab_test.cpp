@@ -28,7 +28,7 @@ float VR_BG_Find ()
 	QCPP_FN (VR_BG_Find);
 	G->vr_dmt_human = G->world;
 	G->vr_bg_victim = G->world;
-	float who = qbi::cvar_hget (G->cvarh_vr_dm_test_who);
+	float who = qvr::vr_dm_test_who.value;
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	while (frame.turn () && p)
 	{
@@ -100,16 +100,16 @@ void VR_BG_Grab (float ask)
 	glm::vec3 at;
 	int him = G->vr_dmt_human.ofs ();
 	int v = G->vr_bg_victim.ofs ();
-	at.x = qbi::cvar_hget (G->cvarh_vr_dm_test_x);
-	at.y = qbi::cvar_hget (G->cvarh_vr_dm_test_y);
-	at.z = qbi::cvar_hget (G->cvarh_vr_dm_test_z);
+	at.x = qvr::vr_dm_test_x.value;
+	at.y = qvr::vr_dm_test_y.value;
+	at.z = qvr::vr_dm_test_z.value;
 	// VRGiveEntWeapon(him, cVR_MainHand, WID_FIST, 0, 0); // (his hand empty: what a grab takes goes there)
 	qc::VRGiveEntWeapon (Ent (him), qk::cVR_MainHand, 0.0f, 0.0f, 0.0f);
 	Ent (him).set (&qfields::vr_pdg_of, G->world);
 	// float gun = VRGetEntWeapon(v, cVR_MainHand);
 	float gun = E (v)->weapon + (E (v)->weapon2 * 0.0f);
-	float pvp = qbi::cvar_hget (G->cvarh_vr_player_disarm_pvp);
-	float grab = qbi::cvar_hget (G->cvarh_vr_player_disarm_grab);
+	float pvp = qvr::vr_player_disarm_pvp.value;
+	float grab = qvr::vr_player_disarm_grab.value;
 	bi::cvar_set (QS ("vr_player_disarm_pvp"), QS ("1"));
 	bi::cvar_set (QS ("vr_player_disarm_grab"), QS ("1"));
 	glm::vec3 wasPos = E (him)->handpos;
@@ -135,7 +135,7 @@ void VR_BG_Grab (float ask)
 		// Supply the same relative pull against a moving hand and a supported or heavy weapon.
 		// The separate sysweap checks cover the hold factor itself.
 		const float factor = qc::VR_PD_HoldFactor (Ent (v), 1.0f);
-		glm::vec3 v0 = E (v)->handvel + away * ((qbi::cvar_hget (G->cvarh_vr_player_disarm_pull) + 1.0f) / factor);
+		glm::vec3 v0 = E (v)->handvel + away * ((qvr::vr_player_disarm_pull.value + 1.0f) / factor);
 		Ent (him).set (&qfields::handvel, v0);
 		qc::VR_PDG_Hold (Ent (him));
 	}
@@ -147,7 +147,7 @@ void VR_BG_Grab (float ask)
 	bi::cvar_set (QS ("vr_player_disarm_grab"), Str (QI (bi::ftos (grab).bits ())));
 	I (OFS_RETURN) = qc::WeaponIdToWeaponName (gun).id ();
 	float t2 = F (OFS_RETURN);
-	float t3 = qbi::cvar_hget (G->cvarh_vr_player_disarm_reach) * 0.00999999978f;
+	float t3 = qvr::vr_player_disarm_reach.value * 0.00999999978f;
 	t3 = t3 * qc::VRMetersToUnits ();
 	int where = bi::sprintf (QS ("%s's %s, the grab %.1f units from its weapon as the server has it (reach %.1f)"),
 	                         E (v)->netname.bits (),
@@ -272,7 +272,7 @@ void VR_BG_Run (float ask)
 void VR_BotGrabTest_Frame ()
 {
 	QCPP_FN (VR_BotGrabTest_Frame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
+	float ask = qvr::vr_dm_test.value;
 	if (((ask >= 16.0f) && (ask <= 18.0f)) || (ask == 23.0f) || (ask == 24.0f))
 	{
 		qc::VR_BG_Run (ask);

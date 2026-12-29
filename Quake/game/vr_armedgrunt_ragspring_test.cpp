@@ -23,7 +23,6 @@
 #include "game_ent.h"
 #include "console.h"
 #include "cvar.h"
-#include "../vr/tunables/vr_tunables_agrunt.hpp"
 #include "../vr/vr_tunables_api.hpp"
 
 #ifdef QVR_TESTS

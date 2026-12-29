@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "gview/ad/ad_part_generate.h"
@@ -126,7 +127,7 @@ void ad_emitdpp_fcircle (Ent self)
 	}
 	if (self->ad_part_vol.x == 56.0f)
 	{
-		bi::particleeffectnum (Str (G->ad_DPP_FCIRCLE_RING));
+		bi::particleeffectnum (QS ("DPP_ITSFCIRCLE_RING"));
 		bi::pointparticles (F (OFS_RETURN), E (self->ad_pemit_source)->origin, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 	}
 	self.set (&qfields::think, game::Fn (fnum::ad_emitdpp_fcircle));
@@ -504,91 +505,91 @@ void ad_particle_style (Ent ad_part_ent, float ad_part_style)
 	{
 		if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GOLD));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_GOLD));
 		}
 		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_LGREEN));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_LGREEN));
 		}
 		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GREY));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_GREY));
 		}
 		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_BLUE));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_BLUE));
 		}
 		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_PURP));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_PURP));
 		}
 		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_FIRE) != 0.0f)
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_TORCH1));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_TORCH1));
 		}
 		else
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_WHITE));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_WHITE));
 		}
 	}
 	else if (ad_ring_rand < 0.800000012f)
 	{
 		if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_YELLOW));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_YELLOW));
 		}
 		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GREEN));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_GREEN));
 		}
 		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_RED));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_RED));
 		}
 		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GREY));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_GREY));
 		}
 		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GREY));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_GREY));
 		}
 		else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_FIRE) != 0.0f)
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GOLD));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_GOLD));
 		}
 		else
 		{
-			bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GREY));
+			bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_GREY));
 		}
 	}
 	else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 	{
-		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_YELLOW));
+		bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTMED_YELLOW));
 	}
 	else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 	{
-		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_GREEN));
+		bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTMED_GREEN));
 	}
 	else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 	{
-		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_RED));
+		bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTMED_RED));
 	}
 	else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 	{
-		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_BLUE));
+		bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTMED_BLUE));
 	}
 	else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 	{
-		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_PURP));
+		bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTMED_PURP));
 	}
 	else if ((float)((int)ad_part_style & (int)qk::ad_PARTICLE_BURST_FIRE) != 0.0f)
 	{
-		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_GREY));
+		bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTMED_GREY));
 	}
 	else
 	{
-		bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_GREY));
+		bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTMED_GREY));
 	}
 	G->ad_part.set (&qfields::frame, qbi::rint (qbi::random () * 3.0f));
 }
@@ -621,27 +622,27 @@ void ad_particle_ring (Ent self,
 	{
 		if ((float)((int)ad_ring_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTY;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTY).id ();
 		}
 		else if ((float)((int)ad_ring_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTG;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTG).id ();
 		}
 		else if ((float)((int)ad_ring_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTR;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTR).id ();
 		}
 		else if ((float)((int)ad_ring_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTB;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTB).id ();
 		}
 		else if ((float)((int)ad_ring_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTP;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTP).id ();
 		}
 		else
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTW;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTW).id ();
 		}
 	}
 	else
@@ -720,11 +721,11 @@ void ad_explosion_style (Ent self, Ent ad_part_ent, glm::vec3 ad_part_org, float
 			ad_part_ent.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			if (qbi::random () < 0.5f)
 			{
-				bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTSML_GREY));
+				bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTSML_GREY));
 			}
 			else
 			{
-				bi::setmodel (ad_part_ent, Str (G->ad_PART_DOTMED_GREY));
+				bi::setmodel (ad_part_ent, QS (qk::ad_PART_DOTMED_GREY));
 			}
 			ad_part_ent.set (&qfields::frame, qbi::rint (qbi::random () * 3.0f));
 			return;
@@ -827,27 +828,27 @@ void ad_particle_implode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 	{
 		if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTY;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTY).id ();
 		}
 		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTG;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTG).id ();
 		}
 		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTR;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTR).id ();
 		}
 		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTB;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTB).id ();
 		}
 		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTP;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTP).id ();
 		}
 		else
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTW;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTW).id ();
 		}
 	}
 	float ad_e_loop = 0.0f;
@@ -891,13 +892,13 @@ void ad_particle_explode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 		{
 			if ((float)((int)ad_e_style & (int)1.0f) != 0.0f)
 			{
-				bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_BURSTSHOCKWAVE1)),
+				bi::pointparticles (bi::particleeffectnum (QS (qk::ad_DPP_BURSTSHOCKWAVE1)),
 				                    ad_e_org,
 				                    glm::vec3 (0.0f, 0.0f, 0.0f),
 				                    1.0f);
 				return;
 			}
-			bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_BURSTSHOCKWAVE1)),
+			bi::pointparticles (bi::particleeffectnum (QS (qk::ad_DPP_BURSTSHOCKWAVE1)),
 			                    ad_e_org,
 			                    glm::vec3 (0.0f, 0.0f, 0.0f),
 			                    1.0f);
@@ -905,27 +906,27 @@ void ad_particle_explode (Ent self, glm::vec3 ad_e_org, float ad_e_qty, float ad
 		}
 		if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTY;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTY).id ();
 		}
 		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTG;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTG).id ();
 		}
 		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTR;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTR).id ();
 		}
 		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTB;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTB).id ();
 		}
 		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTP;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTP).id ();
 		}
 		else
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTW;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTW).id ();
 		}
 		bi::pointparticles (bi::particleeffectnum (Str (ad_dpp_string)), ad_e_org, glm::vec3 (0.0f, 0.0f, 0.0f), ad_e_qty);
 		return;
@@ -967,28 +968,28 @@ void ad_particle_DPsmoke (glm::vec3 ad_e_org, glm::vec3 ad_e_dest, float ad_e_qt
 		switch (qcpp_case (ad_e_colour))
 		{
 			case 1:
-				ad_dpp_string = G->ad_DPP_VELSMOKEGREY2;
+				ad_dpp_string = QS (qk::ad_DPP_VELSMOKEGREY2).id ();
 				break;
 			case 2:
-				ad_dpp_string = G->ad_DPP_VELSMOKEWHITE;
+				ad_dpp_string = QS (qk::ad_DPP_VELSMOKEWHITE).id ();
 				break;
 			case 3:
-				ad_dpp_string = G->ad_DPP_VELSMOKETOXIC;
+				ad_dpp_string = QS (qk::ad_DPP_VELSMOKETOXIC).id ();
 				break;
 			case 4:
-				ad_dpp_string = G->ad_DPP_VELSMOKEGREEN;
+				ad_dpp_string = QS (qk::ad_DPP_VELSMOKEGREEN).id ();
 				break;
 			case 5:
-				ad_dpp_string = G->ad_DPP_VELSMOKEPURPLE;
+				ad_dpp_string = QS (qk::ad_DPP_VELSMOKEPURPLE).id ();
 				break;
 			case 6:
-				ad_dpp_string = G->ad_DPP_VELSMOKERED;
+				ad_dpp_string = QS (qk::ad_DPP_VELSMOKERED).id ();
 				break;
 			case 7:
-				ad_dpp_string = G->ad_DPP_VELSMOKEFIRE;
+				ad_dpp_string = QS (qk::ad_DPP_VELSMOKEFIRE).id ();
 				break;
 			default:
-				ad_dpp_string = G->ad_DPP_VELSMOKEGREY1;
+				ad_dpp_string = QS (qk::ad_DPP_VELSMOKEGREY1).id ();
 				break;
 		}
 		glm::vec3 ad_rnd_vec = qc::ad_vecrand (0.0f, ad_e_volume, 1.0f);
@@ -1024,27 +1025,27 @@ void ad_particle_stream (Ent self,
 	{
 		if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTY;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTY).id ();
 		}
 		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTG;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTG).id ();
 		}
 		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTR;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTR).id ();
 		}
 		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTB;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTB).id ();
 		}
 		else if ((float)((int)ad_p_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTP;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTP).id ();
 		}
 		else
 		{
-			ad_dpp_string = G->ad_DPP_BURSTPARTW;
+			ad_dpp_string = QS (qk::ad_DPP_BURSTPARTW).id ();
 		}
 		ad_rnd_vec = qc::ad_vecrand (0.0f, ad_e_volume, 1.0f);
 		ad_e_org = ad_e_org + ad_rnd_vec;
@@ -1103,27 +1104,27 @@ void ad_particle_debuff (Ent self, glm::vec3 ad_debuff_center, float ad_debuff_v
 	{
 		if ((float)((int)ad_debuff_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTY;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTY).id ();
 		}
 		else if ((float)((int)ad_debuff_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTG;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTG).id ();
 		}
 		else if ((float)((int)ad_debuff_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTR;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTR).id ();
 		}
 		else if ((float)((int)ad_debuff_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTB;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTB).id ();
 		}
 		else if ((float)((int)ad_debuff_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTP;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTP).id ();
 		}
 		else
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTW;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTW).id ();
 		}
 	}
 	else
@@ -1193,27 +1194,27 @@ void ad_particle_dust (Ent self, glm::vec3 ad_dust_center, float ad_dust_qty, fl
 	{
 		if ((float)((int)ad_dust_style & (int)qk::ad_PARTICLE_BURST_YELLOW) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTY;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTY).id ();
 		}
 		else if ((float)((int)ad_dust_style & (int)qk::ad_PARTICLE_BURST_GREEN) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTG;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTG).id ();
 		}
 		else if ((float)((int)ad_dust_style & (int)qk::ad_PARTICLE_BURST_RED) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTR;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTR).id ();
 		}
 		else if ((float)((int)ad_dust_style & (int)qk::ad_PARTICLE_BURST_BLUE) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTB;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTB).id ();
 		}
 		else if ((float)((int)ad_dust_style & (int)qk::ad_PARTICLE_BURST_PURPLE) != 0.0f)
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTP;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTP).id ();
 		}
 		else
 		{
-			ad_dpp_string = G->ad_DPP_RINGPARTW;
+			ad_dpp_string = QS (qk::ad_DPP_RINGPARTW).id ();
 		}
 	}
 	else

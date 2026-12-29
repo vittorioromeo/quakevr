@@ -463,8 +463,8 @@ template <int N, typename... A>
 
 // The builtins as C++ functions (qcc_cpp.c's cg_bis: by name and the progs' builtin number): the engine's PF_* exactly
 // (pr_cmds.c, vr_builtins.cpp: the same double steps), on values instead of OFS_PARM*/OFS_RETURN.
-float VR_QC_CvarHGet (float h); // (vr_builtins.cpp: PF_cvar_hget's value)
-float VR_QC_ClientPref (int player, float h); // (vr_builtins.cpp; bi::clientpref)
+float VR_QC_Setting (const char* name); // (vr_builtins.cpp; bi::setting)
+int VR_QC_SettingsUnknown (); // how many of the names it was given this map are no setting (VR_Test_Verdict)
 // vr_agpose_rigbase (rigauto3, vr_agrigbase.cpp): whether it is on; its generation (1 at first, bumped by every change
 // of it: VR_AM_Row's rows filled again); kind `kind`'s rest arms (model `model`) derived from its rig, the grunt's
 // (`refModel`, its row's arms in io[0..12]: shoulder r, l, arm, grip r, l) carried to it: io[0..12] the kind's, io[13..18]
@@ -476,8 +476,6 @@ bool VR_QC_AgRigBase (float kind, const char* model, const char* refModel, float
 // game's pose too: humanoid g's right saw p and its left hand (`gun` in it, or world); its body. False: not one.
 bool VR_QC_AgOneSaw (edict_t* g, edict_t* p, edict_t* gun);
 bool VR_QC_AgOneSawTorso (edict_t* g);
-extern const float* const* vr_qc_cvar_fast; // (vr_builtins.cpp: each handle's value)
-extern int vr_qc_cvar_count;
 namespace qbi
 {
 static inline float random ()
@@ -536,15 +534,6 @@ static inline float max_ (float r, A... a)
 {
 	((r = r < a ? a : r), ...);
 	return r;
-}
-static inline float cvar_hget (float h)
-{
-	// the value read straight (vr_qc_cvar_fast); a bad handle: VR_QC_CvarHGet
-	const int i = (int)h;
-	if ((unsigned)i < (unsigned)vr_qc_cvar_count)
-		if (const float* v = vr_qc_cvar_fast[i])
-			return *v;
-	return VR_QC_CvarHGet (h);
 }
 } // namespace qbi
 

@@ -32,7 +32,6 @@
 #include "../cmd.h"
 #include "console.h"
 #include "vr_armedkinds.h"
-#include "../vr/cvars/vr_cvars_agrunt.hpp"
 #include "../vr/vr_box3d.hpp"
 #include "../vr/vr_held.hpp"
 #include "../vr/vr_physics.hpp"
@@ -525,7 +524,7 @@ void VR_AGPress_Frame ()
 			KeepDistance (G, p, g, d, dt);
 		else
 			bi::setorigin (p, pr.home);
-		if (qbi::cvar_hget (G->cvarh_vr_agrunt_debug) != 0.0f && G->time >= pr.traceAt)
+		if (qvr::vr_agrunt_debug.value != 0.0f && G->time >= pr.traceAt)
 		{
 			pr.traceAt = G->time + 0.5f;
 			const float sees = qc::visible (g, p);
@@ -623,7 +622,7 @@ void VR_AGPG_Frame ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		if (pg.cs == 0 && pg.tries == 0)
-			pg.kindWas = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
+			pg.kindWas = qvr::vr_agrunt_test_kind.value;
 		if (pg.cs >= 2 * kParryWays)
 		{
 			const float good = pg.mean[1][0];
@@ -697,7 +696,7 @@ void VR_AGHO_Frame ()
 		if (ho.cs == 0)
 		{
 			ho = HandOnly {};
-			ho.kindWas = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
+			ho.kindWas = qvr::vr_agrunt_test_kind.value;
 			ho.freezeWas = (float)Cvar_VariableValue ("vr_agrunt_freeze");
 		}
 		if (ho.cs >= kHandCases)

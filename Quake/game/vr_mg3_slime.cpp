@@ -84,7 +84,7 @@ void MG3_Slime_BlobTouch ()
 	Ent (c).set (&qfields::yaw_speed, 20.0f);
 	Ent (c).set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 25.0f));
 	Ent (c).set (&qfields::flags, (float)((int)E (c)->flags | (int)qk::FL_MONSTER));
-	Ent (c).set (&qfields::th_stand, G->tbaby_stand1);
+	Ent (c).set (&qfields::th_stand, game::Fn (fnum::tbaby_stand1));
 	Ent (c).set (&qfields::th_walk, game::Fn (fnum::tbaby_walk1));
 	Ent (c).set (&qfields::th_run, game::Fn (fnum::tbaby_run1));
 	Ent (c).set (&qfields::th_missile, game::Fn (fnum::tbaby_jump1));

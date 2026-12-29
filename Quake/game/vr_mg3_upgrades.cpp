@@ -130,7 +130,7 @@ void MG3_UpgradeTouch ()
 {
 	QCPP_FN (MG3_UpgradeTouch);
 	if (QCPP_SNE (E (G->other)->classname, QS ("player")) || (E (G->other)->health <= 0.0f) ||
-	    QCPP_SEQ (E (G->self)->model, G->string_null))
+	    QCPP_SEQ (E (G->self)->model, game::Str {}))
 	{
 		return;
 	}
@@ -174,7 +174,7 @@ void MG3_UpgradeTouch ()
 	qc::W_SetCurrentAmmo (game::self ());
 	G->self = Ent (os);
 	G->other = Ent (oo);
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 }
 

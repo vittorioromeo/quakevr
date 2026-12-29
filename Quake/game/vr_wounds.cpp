@@ -56,10 +56,10 @@ float VR_Wound_TakesHit (Ent e)
 		float t2 = t1 != 0.0f;
 		if (QI (t2))
 		{
-			t2 = qbi::cvar_hget (G->cvarh_vr_dummy_dents);
+			t2 = qvr::vr_dummy_dents.value;
 			if (!(t2 != 0.0f))
 			{
-				F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_dummy_streams);
+				F (OFS_RETURN) = qvr::vr_dummy_streams.value;
 			}
 			t2 = t2 || F (OFS_RETURN);
 		}
@@ -124,7 +124,7 @@ void VR_Wound_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 	if ((take > 0.0f) && !E (targ)->vr_bloodied && qc::VR_Hit_Bleeds (inflictor, attacker))
 	{
 		targ.set (&qfields::vr_bloodied, 1.0f);
-		if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
+		if (qvr::vr_knockdown_debug.value != 0.0f)
 		{
 			bi::dprint (bi::sprintf (QS ("wound: %s bled first: %g damage from %s (%s), hit kind %g, health %g\n"),
 			                         E (targ)->classname.bits (),

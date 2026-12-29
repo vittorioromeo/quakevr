@@ -20,7 +20,6 @@
 #include "game_ent.h"
 #include "../vr/vr_flatkick.hpp"
 #include "../vr/vr_box3d.hpp"
-#include "../vr/tunables/vr_tunables_flat.hpp"
 #include "common.h"
 #include "console.h"
 #include "cvar.h"

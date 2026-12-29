@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -295,11 +296,11 @@ void ad_tbaby_explode ()
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
 	if (!QI (G->ad_ext_dppart))
 	{
-		qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (G->self)->origin, game::Str (G->ad_SOUND_REXP3));
+		qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (G->self)->origin, QS (qk::ad_SOUND_REXP3));
 	}
 	else
 	{
-		qc::sound (G->self, qk::CHAN_WEAPON, game::Str (G->ad_SOUND_REXP3), 1.0f, qk::ATTN_NORM);
+		qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_REXP3), 1.0f, qk::ATTN_NORM);
 	}
 	qc::ad_tbaby_finished (game::self ());
 }
@@ -354,7 +355,7 @@ void ad_monster_tarbaby ()
 		return;
 	}
 	game::self ().set (&qfields::mdl, QS ("progs/mon_tarbaby.mdl"));
-	game::self ().set (&qfields::ad_headmdl, G->ad_string_null);
+	game::self ().set (&qfields::ad_headmdl, game::Str {});
 	bi::precache_model (E (G->self)->mdl);
 	game::self ().set (&qfields::ad_idle_sound, QS ("blob/sight1.wav"));
 	bi::precache_sound (E (G->self)->ad_idle_sound);

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_client.h"
 #include "decls/ad.h"
 #include "decls/ad_triggers.h"
@@ -268,7 +269,7 @@ void ad_info_intermission (Ent self)
 	bi::setsize (self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (self, Str (G->ad_MODEL_EMPTY));
+	bi::setmodel (self, QS (qk::ad_MODEL_EMPTY));
 	self.set (&qfields::view_ofs, glm::vec3 (0.0f, 0.0f, 0.0f));
 	self.set (&qfields::owner, self);
 	if (self->fog_density > 0.0f)

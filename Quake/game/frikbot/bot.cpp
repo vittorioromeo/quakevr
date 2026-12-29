@@ -848,16 +848,16 @@ void LoadWaypoint ()
 {
 	QCPP_FN (LoadWaypoint);
 	glm::vec3 org;
-	org.x = qbi::cvar_hget (G->cvarh_saved1);
-	org.y = qbi::cvar_hget (G->cvarh_saved2);
-	org.z = qbi::cvar_hget (G->cvarh_saved3);
+	org.x = ::saved1.value;
+	org.y = ::saved2.value;
+	org.z = ::saved3.value;
 	int tep = qc::make_waypoint (org).ofs ();
-	float r = qbi::cvar_hget (G->cvarh_saved4);
+	float r = ::saved4.value;
 	Ent (tep).set (&qfields::b_aiflags, qbi::floor (r / 4.0f));
-	Ent (tep).set (&qfields::b_pants, qbi::cvar_hget (G->cvarh_scratch1));
-	Ent (tep).set (&qfields::b_skill, qbi::cvar_hget (G->cvarh_scratch2));
-	Ent (tep).set (&qfields::b_shirt, qbi::cvar_hget (G->cvarh_scratch3));
-	Ent (tep).set (&qfields::b_frags, qbi::cvar_hget (G->cvarh_scratch4));
+	Ent (tep).set (&qfields::b_pants, ::scratch1.value);
+	Ent (tep).set (&qfields::b_skill, ::scratch2.value);
+	Ent (tep).set (&qfields::b_shirt, ::scratch3.value);
+	Ent (tep).set (&qfields::b_frags, ::scratch4.value);
 }
 
 // frikbot/bot.qc:1149
@@ -951,7 +951,7 @@ void WaypointWatch ()
 	}
 	if (G->waypoint_mode != qk::WM_UNINIT)
 	{
-		float bigboobs = qbi::cvar_hget (G->cvarh_saved4);
+		float bigboobs = ::saved4.value;
 		if (!(bigboobs != 0.0f))
 		{
 			return;
@@ -975,12 +975,12 @@ void WaypointWatch ()
 		bi::cvar_set (QS ("saved4"), QS ("0"));
 		return;
 	}
-	G->b_options = qbi::cvar_hget (G->cvarh_saved1);
+	G->b_options = ::saved1.value;
 	if (G->coop || (float)((int)G->b_options & (int)qk::OPT_SAVEBOTS))
 	{
-		G->saved_bots = qbi::cvar_hget (G->cvarh_scratch1);
-		G->saved_skills1 = qbi::cvar_hget (G->cvarh_scratch2);
-		G->saved_skills2 = qbi::cvar_hget (G->cvarh_scratch3);
+		G->saved_bots = ::scratch1.value;
+		G->saved_skills1 = ::scratch2.value;
+		G->saved_skills2 = ::scratch3.value;
 	}
 	bi::cvar_set (QS ("saved4"), QS ("0"));
 	if (G->max_clients > 1.0f)
@@ -999,11 +999,11 @@ void WaypointWatch ()
 void BotFrame ()
 {
 	QCPP_FN (BotFrame);
-	G->sv_maxspeed = qbi::cvar_hget (G->cvarh_sv_maxspeed);
-	G->sv_gravity = qbi::cvar_hget (G->cvarh_sv_gravity);
-	G->sv_friction = qbi::cvar_hget (G->cvarh_sv_friction);
-	G->sv_accelerate = qbi::cvar_hget (G->cvarh_sv_accelerate);
-	G->sv_stopspeed = qbi::cvar_hget (G->cvarh_sv_stopspeed);
+	G->sv_maxspeed = ::sv_maxspeed.value;
+	G->sv_gravity = ::sv_gravity.value;
+	G->sv_friction = ::sv_friction.value;
+	G->sv_accelerate = ::sv_accelerate.value;
+	G->sv_stopspeed = ::sv_stopspeed.value;
 	// in NQ this is alright
 	G->real_frametime = G->frametime;
 	G->self = Ent (bi::nextent (G->world).ofs ());
@@ -1047,11 +1047,11 @@ void BotImpulses ()
 	switch (qcpp_case (E (G->self)->impulse))
 	{
 		case 100:
-			f = qbi::cvar_hget (G->cvarh_skill);
+			f = ::skill.value;
 			qc::BotConnect (0.0f, 0.0f, f);
 			break;
 		case 101:
-			f = qbi::cvar_hget (G->cvarh_skill);
+			f = ::skill.value;
 			qc::BotConnect (1.0f, 0.0f, f);
 			break;
 		case 102:

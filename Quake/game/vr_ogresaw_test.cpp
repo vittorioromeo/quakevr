@@ -347,7 +347,7 @@ void Frame ()
 		bi::setorigin (p, st.home - G->v_forward * kAway);
 		st.moved = true;
 	}
-	if (!stock (c.who) && qbi::cvar_hget (G->cvarh_vr_debug_chainsaw) >= 3.0f)
+	if (!stock (c.who) && qvr::vr_debug_chainsaw.value >= 3.0f)
 		barLine (g, p, s); // (a test aid: where its bar is, each frame)
 	if (!strokeOver (G, c, g))
 		return;

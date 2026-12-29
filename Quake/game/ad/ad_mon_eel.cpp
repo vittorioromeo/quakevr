@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -200,7 +201,7 @@ void ad_monster_eel ()
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
 	// Plasma spike/bolt
-	bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMA));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_PLASMA));
 	self.set (&qfields::ad_idle_sound, QS ("eel/idle1.wav"));
 	bi::precache_sound (self->ad_idle_sound);
 	bi::precache_sound (QS ("eel/attack1.wav"));
@@ -215,7 +216,7 @@ void ad_monster_eel ()
 		qc::ad_precache_poisongibs ();
 		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		bi::precache_model (Str (G->ad_MODEL_PROJ_PLASMAGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_PLASMAGRN));
 	}
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);

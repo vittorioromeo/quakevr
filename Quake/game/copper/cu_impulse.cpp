@@ -87,7 +87,7 @@ void cu_Cheat_Genocide ()
 			t0 = t0 || t1;
 			if (!QI (t0))
 			{
-				t1 = QCPP_SEQ (E (cu_t)->classname, G->cu_string_null);
+				t1 = QCPP_SEQ (E (cu_t)->classname, game::Str {});
 			}
 			if (t0 || t1)
 			{
@@ -297,7 +297,7 @@ void cu_ImpulseCommands ()
 		s795024:
 			frame.loop ();
 			qc::sound (G->self, qk::CHAN_VOICE, QS ("player/tornoff2.wav"), 1.0f, qk::ATTN_STATIC);
-			qc::centerprint (G->self, game::Str (G->cu_version_s));
+			qc::centerprint (G->self, QS ("Copper Quake 1.30 - 31 October 2023"));
 			goto s795128;
 		s795034:
 			frame.loop ();

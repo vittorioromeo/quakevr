@@ -149,7 +149,7 @@ void VR_TG_KillPush ()
 		qc::VR_ET_To (G->vr_et_s + 1.0f);
 		return;
 	}
-	float mult = qbi::cvar_hget (G->cvarh_vr_throw_kill_push);
+	float mult = qvr::vr_throw_kill_push.value;
 	float own = G->vr_tg_own;
 	float sword = G->vr_tg_sword;
 	float axe = G->vr_tg_axe;
@@ -310,10 +310,10 @@ void VR_TG_Frame ()
 			t0 = (counted >= 1.0f) && G->vr_tg_pf;
 			bi::sprintf (QS ("%s: its blow counted blade first (%g), point first by its box too (%g)"), name, counted, G->vr_tg_pf);
 			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-			float want = (blade * qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_embed_throw_kill_depth))) * 0.00999999978f;
+			float want = (blade * qbi::max_ (0.0f, qvr::vr_embed_throw_kill_depth.value)) * 0.00999999978f;
 			t0 = in >= (want - 1.0f);
 			float t1 = (in / blade) * 100.0f;
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_embed_throw_kill_depth);
+			F (OFS_RETURN) = qvr::vr_embed_throw_kill_depth.value;
 			bi::sprintf (QS ("%s: deep in it: %.1f units of the blade's %.1f (%.0f%%; a kill's %g%%)"),
 			             name,
 			             in,

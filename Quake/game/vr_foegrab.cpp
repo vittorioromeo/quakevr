@@ -8,7 +8,6 @@
 #include "decls/ad_ai.h"
 #include "console.h"
 #include "q_items.h"
-#include "../vr/cvars/vr_cvars_foegrab.hpp"
 #include "decls/vr.h"
 #include "decls/vr_grapple.h"
 #include "decls/vr_stealth.h"
@@ -61,18 +60,18 @@ float VR_FoeGrab_Strength (Ent m, float, float)
 	}
 	else
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_foegrab_by_mass) != 0.0f)
+		if (qvr::vr_foegrab_by_mass.value != 0.0f)
 		{
-			float light = qbi::cvar_hget (G->cvarh_vr_foegrab_mass_light);
-			float heavy = qbi::max_ (light + 1.0f, qbi::cvar_hget (G->cvarh_vr_foegrab_mass_heavy));
+			float light = qvr::vr_foegrab_mass_light.value;
+			float heavy = qbi::max_ (light + 1.0f, qvr::vr_foegrab_mass_heavy.value);
 			s = (heavy - qc::VR_Grapple_MonsterMass (m)) / (heavy - light);
 		}
 		else
 		{
 			float size = qc::VR_FoeGrab_Size (m);
-			s = size == 0.0f ? qbi::cvar_hget (G->cvarh_vr_foegrab_strength_small)
-			                 : (size == 1.0f ? qbi::cvar_hget (G->cvarh_vr_foegrab_strength_medium)
-			                                 : qbi::cvar_hget (G->cvarh_vr_foegrab_strength_large));
+			s = size == 0.0f
+			        ? qvr::vr_foegrab_strength_small.value
+			        : (size == 1.0f ? qvr::vr_foegrab_strength_medium.value : qvr::vr_foegrab_strength_large.value);
 		}
 	}
 	return qbi::min_ (1.0f, qbi::max_ (0.0f, s));

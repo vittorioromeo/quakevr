@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_dlord.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -361,7 +362,7 @@ void ad_monster_death_lord ()
 	self.set (&qfields::ad_gib4mdl, QS ("progs/gib_knfoot_r.mdl"));
 	bi::precache_model (self->mdl);
 	// Copy of proj_serg.mdl
-	bi::precache_model (Str (G->ad_MODEL_PROJ_DLORD1));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_DLORD1));
 	// Head gib (skin probs)
 	bi::precache_model (self->ad_gib1mdl);
 	// Old HK Sword
@@ -372,11 +373,11 @@ void ad_monster_death_lord ()
 	self.set (&qfields::ad_gib2sound, qk::ad_GIB_IMPACT_METALA);
 	if (qbi::random () < 0.5f)
 	{
-		self.set (&qfields::ad_gib3mdl, G->ad_string_null);
+		self.set (&qfields::ad_gib3mdl, game::Str {});
 	}
 	if (qbi::random () < 0.5f)
 	{
-		self.set (&qfields::ad_gib4mdl, G->ad_string_null);
+		self.set (&qfields::ad_gib4mdl, game::Str {});
 	}
 	self.set (&qfields::ad_idle_sound, QS ("dlord/idle.wav"));
 	bi::precache_sound (self->ad_idle_sound);

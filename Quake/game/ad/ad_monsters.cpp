@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_mon_zombie.h"
@@ -391,115 +392,115 @@ void ad_monster_footstep (Ent self, float ad_altfoot)
 	{
 		if (ad_footstepnext < 2.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_LIGHT1;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_LIGHT1).id ();
 		}
 		else if (ad_footstepnext < 3.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_LIGHT2;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_LIGHT2).id ();
 		}
 		else if (ad_footstepnext < 4.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_LIGHT3;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_LIGHT3).id ();
 		}
 		else if (ad_footstepnext < 5.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_LIGHT4;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_LIGHT4).id ();
 		}
 		else
 		{
-			ad_footstepwav = G->ad_SOUND_FS_LIGHT5;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_LIGHT5).id ();
 		}
 	}
 	else if (ad_footstep == qk::ad_FS_TYPEMEDIUM)
 	{
 		if (ad_footstepnext < 2.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_MEDIUM1;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_MEDIUM1).id ();
 		}
 		else if (ad_footstepnext < 3.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_MEDIUM2;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_MEDIUM2).id ();
 		}
 		else if (ad_footstepnext < 4.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_MEDIUM3;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_MEDIUM3).id ();
 		}
 		else if (ad_footstepnext < 5.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_MEDIUM4;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_MEDIUM4).id ();
 		}
 		else
 		{
-			ad_footstepwav = G->ad_SOUND_FS_MEDIUM5;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_MEDIUM5).id ();
 		}
 	}
 	else if (ad_footstep == qk::ad_FS_TYPEHEAVY)
 	{
 		if (ad_footstepnext < 2.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_HEAVY1;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_HEAVY1).id ();
 		}
 		else if (ad_footstepnext < 3.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_HEAVY2;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_HEAVY2).id ();
 		}
 		else if (ad_footstepnext < 4.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_HEAVY3;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_HEAVY3).id ();
 		}
 		else if (ad_footstepnext < 5.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_HEAVY4;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_HEAVY4).id ();
 		}
 		else
 		{
-			ad_footstepwav = G->ad_SOUND_FS_HEAVY5;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_HEAVY5).id ();
 		}
 	}
 	else if (ad_footstep == qk::ad_FS_TYPELARGE)
 	{
 		if (ad_footstepnext < 2.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_LARGE1;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_LARGE1).id ();
 		}
 		else if (ad_footstepnext < 3.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_LARGE2;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_LARGE2).id ();
 		}
 		else if (ad_footstepnext < 4.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_LARGE3;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_LARGE3).id ();
 		}
 		else if (ad_footstepnext < 5.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_LARGE4;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_LARGE4).id ();
 		}
 		else
 		{
-			ad_footstepwav = G->ad_SOUND_FS_LARGE5;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_LARGE5).id ();
 		}
 	}
 	else if (ad_footstep == qk::ad_FS_TYPEGIANT)
 	{
 		if (ad_footstepnext < 2.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_GIANT1;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_GIANT1).id ();
 		}
 		else if (ad_footstepnext < 3.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_GIANT2;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_GIANT2).id ();
 		}
 		else if (ad_footstepnext < 4.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_GIANT3;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_GIANT3).id ();
 		}
 		else if (ad_footstepnext < 5.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_GIANT4;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_GIANT4).id ();
 		}
 		else
 		{
-			ad_footstepwav = G->ad_SOUND_FS_GIANT5;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_GIANT5).id ();
 		}
 	}
 	else if (ad_footstep == qk::ad_FS_TYPECUSTOM)
@@ -529,44 +530,44 @@ void ad_monster_footstep (Ent self, float ad_altfoot)
 	{
 		if (ad_footstepnext < 2.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_DRAG1;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_DRAG1).id ();
 		}
 		else if (ad_footstepnext < 3.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_DRAG2;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_DRAG2).id ();
 		}
 		else if (ad_footstepnext < 4.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_DRAG3;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_DRAG3).id ();
 		}
 		else if (ad_footstepnext < 5.0f)
 		{
-			ad_footstepwav = G->ad_SOUND_FS_DRAG4;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_DRAG4).id ();
 		}
 		else
 		{
-			ad_footstepwav = G->ad_SOUND_FS_DRAG5;
+			ad_footstepwav = QS (qk::ad_SOUND_FS_DRAG5).id ();
 		}
 	}
 	else if (ad_footstepnext < 2.0f)
 	{
-		ad_footstepwav = G->ad_SOUND_FS_SLOW1;
+		ad_footstepwav = QS (qk::ad_SOUND_FS_SLOW1).id ();
 	}
 	else if (ad_footstepnext < 3.0f)
 	{
-		ad_footstepwav = G->ad_SOUND_FS_SLOW2;
+		ad_footstepwav = QS (qk::ad_SOUND_FS_SLOW2).id ();
 	}
 	else if (ad_footstepnext < 4.0f)
 	{
-		ad_footstepwav = G->ad_SOUND_FS_SLOW3;
+		ad_footstepwav = QS (qk::ad_SOUND_FS_SLOW3).id ();
 	}
 	else if (ad_footstepnext < 5.0f)
 	{
-		ad_footstepwav = G->ad_SOUND_FS_SLOW4;
+		ad_footstepwav = QS (qk::ad_SOUND_FS_SLOW4).id ();
 	}
 	else
 	{
-		ad_footstepwav = G->ad_SOUND_FS_SLOW5;
+		ad_footstepwav = QS (qk::ad_SOUND_FS_SLOW5).id ();
 	}
 	if (ad_footstep == qk::ad_FS_TYPELARGE)
 	{
@@ -1548,7 +1549,7 @@ void ad_monster_start ()
 	}
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 	{
-		bi::setmodel (G->self, G->ad_string_null);
+		bi::setmodel (G->self, game::Str {});
 		// No world interaction
 		self.set (&qfields::solid, qk::SOLID_NOT);
 		// Wait for trigger

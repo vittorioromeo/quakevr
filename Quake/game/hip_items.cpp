@@ -55,7 +55,7 @@ void HIP_powerup_touch (Ent self)
 	qc::stuffcmd (G->other, QS ("bf\n"));
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	qc::VR_ItemUtil_EntAddItem (G->other, self->vr_itemId);
-	self.set (&qfields::model, G->string_null);
+	self.set (&qfields::model, game::Str {});
 	// the effect from the powerup table (VR_Powerup_Give, items.cpp: the wetsuit, the empathy shields)
 	qc::VR_Powerup_Give (self, G->other);
 }
@@ -104,7 +104,7 @@ void horn_touch ()
 		self.set (&qfields::think, game::Fn (fnum::SUB_regen));
 	}
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	self.set (&qfields::model, G->string_null);
+	self.set (&qfields::model, game::Str {});
 	// (taken; its targets fired here, charmed: itemTouch doesn't fire them again uncharmed)
 	G->item_taken = qk::ITEM_TAKEN_FIRED;
 	qc::sprint (G->other, QS ("You got the Horn of Conjuring\n"));
@@ -355,7 +355,7 @@ void trap_spike_mine (Ent self)
 	self.set (&qfields::solid, qk::SOLID_BBOX);
 	self.set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	self.set (&qfields::avelocity, glm::vec3 (-50.0f, 100.0f, 150.0f));
-	if (qbi::cvar_hget (G->cvarh_skill) <= 1.0f)
+	if (::skill.value <= 1.0f)
 	{
 		self.set (&qfields::health, 200.0f);
 	}
@@ -827,7 +827,7 @@ void trap_tesla_coil (Ent self)
 	}
 	if (self->dmg == 0.0f)
 	{
-		self.set (&qfields::dmg, 2.0f + (5.0f * qbi::cvar_hget (G->cvarh_skill)));
+		self.set (&qfields::dmg, 2.0f + (5.0f * ::skill.value));
 	}
 	if (self->duration == 0.0f)
 	{

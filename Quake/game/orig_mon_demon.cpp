@@ -115,8 +115,8 @@ void Demon_MeleeAttack ()
 void monster_demon1 (Ent self)
 {
 	QCPP_FN (monster_demon1);
-	// VR_Knockdown_SetupReverse(cvarh_vr_knockdown_chance_demon, $death9, $death1, -1, -1); // VR: knocked down (vr_knockdown.qc): its death backwards
-	qc::VR_Knockdown_SetupReverse (self, G->cvarh_vr_knockdown_chance_demon, 53.0f, 45.0f, -1.0f, -1.0f);
+	// VR_Knockdown_SetupReverse(vr_knockdown_chance_demon, $death9, $death1, -1, -1); // VR: knocked down (vr_knockdown.qc): its death backwards
+	qc::VR_Knockdown_SetupReverse (self, 53.0f, 45.0f, -1.0f, -1.0f);
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (self);

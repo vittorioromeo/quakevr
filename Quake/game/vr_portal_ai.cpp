@@ -55,7 +55,7 @@ glm::vec3 VR_AI_AimOrigin (Ent targ)
 	{
 		o.z = qbi::min_ (o.z,
 		                 (E (targ)->origin.z + E (targ)->mins.z) +
-		                     (0.5f * qbi::min_ (32.0f, qbi::max_ (12.0f, qbi::cvar_hget (G->cvarh_vr_prone_height)))));
+		                     (0.5f * qbi::min_ (32.0f, qbi::max_ (12.0f, qvr::vr_prone_height.value))));
 	}
 	return o;
 }
@@ -158,7 +158,7 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 		qc::VR_AI_Beam (game::self (), type, exit, finish, 1.0f);
 		qc::LightningDamage (from, entry, G->self, damage);
 		qc::LightningDamage (exit, finish + (turned * 4.0f), G->self, damage);
-		if (qbi::cvar_hget (G->cvarh_vr_lg_water))
+		if (qvr::vr_lg_water.value)
 			qc::VR_LGWater_Beam (exit, finish);
 		return;
 	}
@@ -173,7 +173,7 @@ void VR_AI_Lightning (glm::vec3 from, glm::vec3 dir, float reach, float type, fl
 	}
 	qc::LightningDamage (from, finish + ternary_77527, G->self, damage);
 	// (into a liquid it conducts as the player's beam does: one conduction for all)
-	if (qbi::cvar_hget (G->cvarh_vr_lg_water))
+	if (qvr::vr_lg_water.value)
 		qc::VR_LGWater_Beam (from, finish);
 }
 

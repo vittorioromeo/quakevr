@@ -35,7 +35,7 @@ void MiniGrenadeExplode ()
 	if (QCPP_SEQ (E (E (G->self)->owner)->classname, QS ("player")))
 	{
 		// (Weapon Damage)
-		float t90 = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_multi_grenade, 90.0f);
+		float t90 = qc::VR_WpnDmg (Ent (QI (E (G->self)->owner.bits ())), qvr::vr_dmg_multi_grenade.value, 90.0f);
 		qc::T_RadiusDamage (G->self, Ent (QI (E (G->self)->owner.bits ())), t90, G->world);
 	}
 	else
@@ -198,7 +198,7 @@ void MultiRocketExplode ()
 {
 	QCPP_FN (MultiRocketExplode);
 	// (Weapon Damage)
-	float multiScale = qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_multi_rocket, 60.0f);
+	float multiScale = qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), qvr::vr_dmg_multi_rocket.value, 60.0f);
 	float damg = (60.0f + (qbi::random () * 15.0f)) * multiScale;
 	if (E (G->other)->health != 0.0f)
 	{
@@ -429,7 +429,7 @@ void PlasmaDischarge (Ent current, float doDamage)
 	qc::sound (G->self, qk::CHAN_VOICE, QS ("weapons/lhit.wav"), 1.0f, qk::ATTN_NORM);
 	if (doDamage == 1.0f)
 	{
-		float t0 = 50.0f * qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_plasma, 80.0f);
+		float t0 = 50.0f * qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), qvr::vr_dmg_plasma.value, 80.0f);
 		qc::PlasmaDamage (E (G->self)->origin, E (current)->origin, G->self, t0);
 	}
 }
@@ -491,7 +491,7 @@ void PlasmaTouch ()
 		return;
 	}
 	// (Weapon Damage)
-	float plasmaScale = qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), G->cvarh_vr_dmg_plasma, 80.0f);
+	float plasmaScale = qc::VR_WpnDmgScale (Ent (QI (E (G->self)->owner.bits ())), qvr::vr_dmg_plasma.value, 80.0f);
 	float damg = (80.0f + (qbi::random () * 20.0f)) * plasmaScale;
 	qc::sound (G->self, qk::CHAN_WEAPON, QS ("plasma/explode.wav"), 1.0f, qk::ATTN_NORM);
 	// VR: every projectile's hit (weapons.qc: its blast pops and pushes)

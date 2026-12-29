@@ -3,6 +3,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/combat.h"
 #include "decls/honey.h"
@@ -224,7 +225,7 @@ void VR_PPT_Hits (Ent p)
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	qc::VR_Test_Check (float (G->vr_pp_cracks == (cracks + 1.0f)), QS ("... its crack"));
 	qc::VR_Test_Check (float (G->vr_pp_pulses > pulses), QS ("... a pulse in the hands"));
-	float halves = qbi::cvar_hget (G->cvarh_vr_agarmor_split) != 0.0f ? 2.0f : 1.0f;
+	float halves = qvr::vr_agarmor_split.value != 0.0f ? 2.0f : 1.0f;
 	t0 = G->vr_ar_debris_made == (made + halves);
 	bi::sprintf (QS ("... its debris (%g, %g)"), G->vr_ar_debris_made - made, halves);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -242,7 +243,7 @@ void VR_PPT_Hits (Ent p)
 	}
 	bi::sprintf (QS ("... where it was (%g from you)"), ternary_77513);
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-	float split0 = qbi::cvar_hget (G->cvarh_vr_agarmor_split);
+	float split0 = qvr::vr_agarmor_split.value;
 	bi::cvar_set (QS ("vr_agarmor_split"), QS ("1"));
 	qc::VR_PPT_Set (p, 2.0f, 150.0f);
 	qc::VR_PP_Frame (p);
@@ -383,13 +384,13 @@ void VR_PPT_Pick (Ent p, float which)
 	// it.classname = which == 1 ? ITEM_NAME_ARMOR1 : which == 3 ? ITEM_NAME_ARMORINV : "item_armor_shard";
 	if (which == 1.0f)
 	{
-		ternary = G->ITEM_NAME_ARMOR1_;
+		ternary = QS (qk::ITEM_NAME_ARMOR1).id ();
 	}
 	else
 	{
 		if (which == 3.0f)
 		{
-			ternary_77503 = G->ITEM_NAME_ARMORINV_;
+			ternary_77503 = QS (qk::ITEM_NAME_ARMORINV).id ();
 		}
 		else
 		{
@@ -585,7 +586,7 @@ void VR_PPT_Main (Ent p)
 			return;
 		}
 		float took = G->time - G->vr_ppt_start;
-		float expect = qbi::cvar_hget (G->cvarh_vr_player_plates_morph_time);
+		float expect = qvr::vr_player_plates_morph_time.value;
 		// VR_Test_Check(vr_ppt_frames > 10 && took > expect * 0.8, sprintf("... over time, not a frame: %g frames, %g s (of %g), progress %g to %g per mille", vr_ppt_fram
 		t0 = (G->vr_ppt_frames > 10.0f) && (took > (expect * 0.800000012f));
 		bi::sprintf (QS ("... over time, not a frame: %g frames, %g s (of %g), progress %g to %g per mille"),
@@ -1481,7 +1482,7 @@ void VR_PP_TestFrame ()
 {
 	QCPP_FN (VR_PP_TestFrame);
 	float t0;
-	float ask = qbi::cvar_hget (G->cvarh_vr_pp_test);
+	float ask = qvr::vr_pp_test.value;
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	// (the request kept for when the player is in: `map x; vr_pp_test n` asks in the level's first frames)
 	if (ask && QF (p))
@@ -1588,8 +1589,8 @@ void VR_PP_TestFrame ()
 			G->vr_ppt_wait = G->vr_ppt_wait - 1.0f;
 			return;
 		}
-		float mask = G->vr_ppt_on == 21.0f ? G->vr_ppt_mask : qbi::cvar_hget (G->cvarh_scratch1);
-		float begun = G->vr_ppt_on == 21.0f ? G->vr_ppt_begun : qbi::cvar_hget (G->cvarh_scratch2);
+		float mask = G->vr_ppt_on == 21.0f ? G->vr_ppt_mask : ::scratch1.value;
+		float begun = G->vr_ppt_on == 21.0f ? G->vr_ppt_begun : ::scratch2.value;
 		float told = qc::VR_PPT_Client (Ent (p), 1.0f);
 		if ((G->vr_ppt_s == 0.0f) && (told != mask) && ((G->time - G->vr_ppt_t0) < qk::VR_PPT_GIVEUP))
 		{

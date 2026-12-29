@@ -38,7 +38,7 @@ float VR_TestSkips (Ent e)
 void VR_TestKill_Frame ()
 {
 	QCPP_FN (VR_TestKill_Frame);
-	float want = qbi::cvar_hget (G->cvarh_vr_test_kill);
+	float want = qvr::vr_test_kill.value;
 	if (want < 1.0f)
 	{
 		return;
@@ -111,7 +111,7 @@ void VR_TestKill_Frame ()
 void VR_TestHurt_Frame ()
 {
 	QCPP_FN (VR_TestHurt_Frame);
-	float dmg = qbi::cvar_hget (G->cvarh_vr_test_hurt);
+	float dmg = qvr::vr_test_hurt.value;
 	if (dmg == 0.0f)
 	{
 		return;

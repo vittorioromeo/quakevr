@@ -59,7 +59,7 @@ clang-tidy checks to our first-party code", from Zancle's configurations). The t
   holds the server's `qcvm_t` by value, and the game code's inline entries, calls and stores work on it.
 - Include the narrowest header (the tables' headers are the hot ones: an edit of a table recompiles every file that
   includes its header): a cvar by name its area's `cvars/vr_cvars_<area>.hpp` (vr_cvars.hpp: all), a tuning constant
-  by name its area's `tunables/vr_tunables_<area>.hpp` (vr_tunables.hpp: all, with the numbers), their type and
+  by name its area's `tunables/vr_tunables_<area>.hpp` (vr_tunables.hpp: all), their type and
   functions only `vr_tunables_api.hpp`, the data tables' named values
   `vr_monstervalues.hpp` / `vr_weaponvalues.hpp`, `cvars::Override/Snapshot/forEach` `vr_cvars_util.hpp`, the
   settings' registration and config writer `vr_config.hpp`. The engine hooks: `vr_api.h` / `vr_api_render.h`, included
@@ -413,7 +413,7 @@ are data, not cvars (`quakevr/data/weapons.txt`, `props.txt`, `monsters.txt`, `g
 vr_monsterdata.inc), old per-group names (`vr_mgrp_<group>_<key>`, `vr_kdtrig_resist_<group>`,
 `vr_knockdown_chance_<group>`) and the guns' reload values' old names (`vr_reload_<port|mag|well|hold>_<gun>_<key>`:
 weapons.txt's `reload_*` keys, vr_weaponvalues.inc; archive/ROUND23.md "Named weapon values as data") are stand-ins (`DataTable`, vr_slottable.hpp; `monsterValues[]`, vr_monsterdata.cpp)
-that the config, the console, the QC's `cvar()` and cvar handles and the menus reach as cvars; the changed ones are
+that the config, the console, the game's `bi::setting ()` and the menus reach as cvars; the changed ones are
 written after the cvars (`VR_ConfigWriteTables`). His values become the defaults with `Misc/quakevr/weapons_data.py
 promote <config>`, `props_data.py promote <config>`, `monsters_data.py promote <config>` and `groups_data.py promote
 <config>`.
@@ -439,9 +439,9 @@ promote <config>`, `props_data.py promote <config>`, `monsters_data.py promote <
   switch, anything a test or cfg sets) is a `QVR_CVAR` in `vr_cvars.inc` with a menu row. A **tuning constant** (a
   number tuned once that no player sets) is a `QVR_TUNABLE(name, "default")` in `vr_tunables.inc` plus its row in
   `vr_tunables_rows.inc` (label, range, step, format, help: the build checks one a constant, in order), with no menu
-  row of its own; then run `python Misc/quakevr/includes/gen_tunable_areas.py` (the area headers carry each name's
-  number and default: the build's tunable_areas check fails until you do; tune_promote.py runs it itself). Read as `name.value` / `name.string` in every build (the QC by name: `cvar()` and `cvar_hmake` find
-  its stand-in, so progs.dat is the same). A **development build** (every build but a release) tunes it live: `tune
+  row of its own; then run `python Misc/quakevr/includes/gen_tunable_areas.py` (the area headers carry each name
+  and default: the build's tunable_areas check fails until you do; tune_promote.py runs it itself). Read as `name.value` / `name.string` in every build (what names one by text, `cvar()` or
+  `bi::setting`, finds its stand-in). A **development build** (every build but a release) tunes it live: `tune
   <name> [value]`, `tune_reset [name]`, Debug > Tunables (Search finds the rows), kept in `tunables.cfg` (only changed
   values, written at quit, read after the config; git-ignored); `Misc/quakevr/tune_promote.py <tunables.cfg>` writes
   those values into `vr_tunables.inc` as the new defaults (a worker's tree; the game never writes sources). A
@@ -607,11 +607,11 @@ Use these instead of a local copy (refactor 2026-10-29, cluster A4; QuakeC then,
   grunts' harness (`VR_AGT_Check/Print/Spawn/Remove/Hunt`, vr_armedgrunt_test.cpp) and the arena's `VR_AT_Check` count
   on that tally. A new test never keeps its own pass/fail globals or verdict line (qvr_checks canonical's
   game-test-* families). Scripts: `Misc/quakevr/qvrtest.py` / `qvrtest.sh` (TESTING.md, "Writing a test").
-- Cvars: the cvar itself (`qvr::vr_x.value`) or its handle (`qbi::cvar_hget (G->cvarh_<name>)`), never `bi::cvar
-  ("...")` (qvr_checks canonical's game-cvar-by-name: only the allowlisted sites, names built at run time, tests' cvar
-  tables put back by name and the imported mods' own). Handles are made again at every load (their numbers are the
-  session's); one the engine does not find prints `cvar_hmake: unknown cvar` and fails every game test (VR_CVar_Make,
-  VR_Test_Begin).
+- Cvars and tuning constants: the variable itself, as the engine reads it (`qvr::vr_x.value`; an engine cvar
+  `::skill.value`), with nothing to declare (the build's view does it); a player's preference `bi::clientpref (player,
+  qvr::vr_x)`; one with no variable (a data file's) `bi::setting ("name")`. Never `bi::cvar ("...")` (qvr_checks canonical's game-cvar-by-name: only the allowlisted sites, names built at run time, tests' cvar
+  tables put back by name and the imported mods' own). A `bi::setting` name that is no setting prints `which is no
+  setting` and fails the game test that read it (VR_Test_Verdict).
 - A per-hand field of a pair: `VR_HAND_FIELD(e, xHand, loadportpos, offloadportpos)` (vr_util.qc), not a hand-written
   `xHand == cVR_MainHand ? e.loadportpos : e.offloadportpos`.
 - Tables, not if-chains (refactor B1): a weapon's numbers, model, name, ammo and pickup classname are its row of

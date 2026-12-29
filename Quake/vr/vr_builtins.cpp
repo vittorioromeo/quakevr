@@ -106,6 +106,7 @@
 #include "vr_engine_server.hpp"
 #include "vr_engine_sound.hpp"
 #include "vr_tunables_api.hpp"
+#include "Zancle/Container/AnkerlUnorderedDense.hpp"
 #include "vr_bot_pose.hpp"
 #include "vr_physics.hpp"
 #include "vr_physsound.hpp"
@@ -177,11 +178,6 @@
 #include "vr_api_content.h"
 #include "pr_bicore.h" // (qcidiom11: the PFC_* value cores of tracebox, makeforward, isragdoll)
 
-
-// The game's inline cvar_hget (game_rt.h qbi::cvar_hget): each handle's cvar value when it is no per-player preference
-// (read straight), else null (cvarHGet's per-player read); kept in step with the handles below.
-const float* const* vr_qc_cvar_fast  = nullptr; // seat-shared: the server's game code (one per game, as cvarHandles)
-int                 vr_qc_cvar_count = 0;       // seat-shared: as vr_qc_cvar_fast
 
 namespace qvr::progs
 {
@@ -556,75 +552,26 @@ void PF_tracebox()
 }
 
 // ----------------------------------------------------------------------------
-// Cvar handles: QC resolves cvar names once per map, then reads them by index.
+// The settings the game code reads by name (bi::setting: a data file's, a client's on a dedicated server): each found
+// once a map, by the literal that names it.
 
-za::Vector<const cvar_t*> cvarHandles; // (a tuning constant's: its stand-in, tunableFind)
-za::Vector<int>           cvarPrefs;   // each handle's per-player preference (clientprefs::indexOf), or -1
-za::Vector<const float*>  cvarFast;    // seat-shared: vr_qc_cvar_fast's storage (as cvarHandles)
+ankerl::unordered_dense::map<const char*, const cvar_t*> settingsNamed; // seat-shared: the server's game code (one per game)
 
-void cvarHandlesClear()
+[[nodiscard]] const cvar_t* settingNamed(const char* name)
 {
-    cvarHandles.clear();
-    cvarPrefs.clear();
-    cvarFast.clear();
-    vr_qc_cvar_fast  = nullptr;
-    vr_qc_cvar_count = 0;
-}
-
-[[nodiscard]] const cvar_t* cvarFromHandle(float handle)
-{
-    const int i = static_cast<int>(handle);
-    if (i < 0 || i >= static_cast<int>(cvarHandles.size()))
+    if (const auto found = settingsNamed.find(name); found != settingsNamed.end())
     {
-        Con_DPrintf("VR: invalid cvar handle %d\n", i);
-        return nullptr;
+        return found->second;
     }
-
-    return cvarHandles[i];
-}
-
-void PF_cvar_hmake()
-{
-    const char*   name = G_STRING(OFS_PARM0);
-    const cvar_t* var  = Cvar_FindVar(name);
+    const cvar_t* var = Cvar_FindVar(name);
+    var               = var ? var : tunableFind(name); // a tuning constant (vr_tunables.inc)
+    var               = var ? var : localeffects::dedicatedClientCvar(name);
     if (!var)
     {
-        var = tunableFind(name); // a tuning constant (vr_tunables.inc)
+        Con_Printf("VR: the game reads \"%s\", which is no setting\n", name);
     }
-    if (!var)
-    {
-        var = localeffects::dedicatedClientCvar(name);
-    }
-    if (!var)
-    {
-        Con_Printf("VR: cvar_hmake: unknown cvar \"%s\"\n", name);
-        G_FLOAT(OFS_RETURN) = -1.f;
-        return;
-    }
-
-    cvarHandles.pushBack(var);
-    cvarPrefs.pushBack(clientprefs::indexOf(var));
-    cvarFast.pushBack(&var->value);
-    vr_qc_cvar_fast     = cvarFast.data();
-    vr_qc_cvar_count    = static_cast<int>(cvarFast.size());
-    G_FLOAT(OFS_RETURN) = static_cast<float>(cvarHandles.size() - 1);
-}
-
-// The server's own value, of a per-player preference too: whose that is, only VR_QC_ClientPref answers.
-float cvarHGet(float h)
-{
-    const cvar_t* var = cvarFromHandle(h);
-    return var ? var->value : 0.f;
-}
-
-void PF_cvar_hget()
-{
-    G_FLOAT(OFS_RETURN) = cvarHGet(G_FLOAT(OFS_PARM0));
-}
-
-void PF_cvar_hclear()
-{
-    cvarHandlesClear();
+    settingsNamed[name] = var;
+    return var;
 }
 
 // ----------------------------------------------------------------------------
@@ -1042,9 +989,6 @@ constexpr VrBuiltin vrBuiltins[] = {
     {"roperetract", PF_roperetract},
     {"ropeend", PF_ropeend},
     {"tracebox", PF_tracebox},
-    {"cvar_hmake", PF_cvar_hmake},
-    {"cvar_hget", PF_cvar_hget},
-    {"cvar_hclear", PF_cvar_hclear},
     {"worldtext_hmake", PF_worldtext_hmake},
     {"worldtext_hsettext", PF_worldtext_hsettext},
     {"worldtext_hgettext", PF_worldtext_hgettext},
@@ -1313,31 +1257,34 @@ void onEdictFree(edict_t* ed)
 
 void resetBuiltinState()
 {
-    cvarHandlesClear(); // (the preferences too: they were left, so a new map's handles read the old ones' preferences)
+    settingsNamed.clear();
     woundsSent.clear();
     woundEventCounts.clear();
 }
 
 namespace
 {
-// Forgotten with the server's world (vr_mem.hpp's resets): the QC's cvar handles, the wounds sent.
+// Forgotten with the server's world (vr_mem.hpp's resets): the settings the game named, the wounds sent.
 mem::Reset serverWorldReset{"builtins", mem::ResetEvent::ServerWorld, mem::ResetPhase::State, &resetBuiltinState};
 } // namespace
 
 } // namespace qvr::progs
 
-// The C++ QuakeC's cvar_hget (Quake/game/game_rt.h's qbi::cvar_hget, called straight): PF_cvar_hget's value.
-float VR_QC_CvarHGet(float h)
+// bi::setting (Quake/game/game_types.h).
+float VR_QC_Setting(const char* name)
 {
-    return qvr::progs::cvarHGet(h);
+    const cvar_t* var = qvr::progs::settingNamed(name);
+    return var ? var->value : 0.f;
 }
 
-// bi::clientpref (Quake/game/game_types.h): preference `h` as `player` (an entity's offset) chose it.
-float VR_QC_ClientPref(int player, float h)
+int VR_QC_SettingsUnknown()
 {
-    using namespace qvr;
-    const cvar_t* var = progs::cvarFromHandle(h);
-    return var ? clientprefs::value(progs::cvarPrefs[static_cast<int>(h)], var, PROG_TO_EDICT(player)) : 0.f;
+    int unknown = 0;
+    for (const auto& [name, var] : qvr::progs::settingsNamed)
+    {
+        unknown += var == nullptr;
+    }
+    return unknown;
 }
 
 // The ogre's saw in one hand for the game's pose code (game_rt.h).

@@ -350,7 +350,7 @@ void VR_RunPickups_ItemSpawned (Ent self)
 	{
 		self.set (&qfields::vr_rpk_wa, qc::VR_RPK_AmmoBit (G->vr_rpk_aid));
 	}
-	if (!qbi::cvar_hget (G->cvarh_vr_run_pickups) || G->deathmatch)
+	if (!qvr::vr_run_pickups.value || G->deathmatch)
 	{
 		return;
 	}
@@ -602,7 +602,7 @@ void VR_RunPickups_MapSpawned (float held)
 	float t1 = F (81444); // (read before written on a path: the VM's slot)
 	G->vr_rpk_seen = 0.0f;
 	G->vr_rpk_swapped = 0.0f;
-	float mode = qbi::cvar_hget (G->cvarh_vr_run_pickups);
+	float mode = qvr::vr_run_pickups.value;
 	// (Quake VR's own maps are no run's)
 	float t0 = (!mode) || G->deathmatch;
 	if (!QI (t0))
@@ -613,7 +613,7 @@ void VR_RunPickups_MapSpawned (float held)
 	{
 		return;
 	}
-	G->vr_rpk_seed = qbi::cvar_hget (G->cvarh_vr_run_seed);
+	G->vr_rpk_seed = qvr::vr_run_seed.value;
 	if (!QI (G->vr_rpk_seed))
 	{
 		G->vr_rpk_seed = 1.0f + qbi::floor (qbi::random () * 65535.0f);

@@ -160,8 +160,8 @@ void VR_AGL_Frame ()
 	bi::setorigin (Ent (p), camera);
 	QSETV3 (p, fld::velocity, 743275, glm::vec3 (0.0f, 0.0f, 0.0f));
 	float t = G->time - G->vr_agl_t0;
-	// if(cvar_hget(cvarh_scratch1) == 1 && (t >= VR_AGL_PHASE_SECS * 0.5) && !vr_agl_shot)
-	if ((qbi::cvar_hget (G->cvarh_scratch1) == 1.0f) && (t >= 0.800000012f) && (!G->vr_agl_shot))
+	// if(scratch1 == 1 && (t >= VR_AGL_PHASE_SECS * 0.5) && !vr_agl_shot)
+	if ((::scratch1.value == 1.0f) && (t >= 0.800000012f) && (!G->vr_agl_shot))
 	{
 		// (its side at its place, as it crosses it)
 		G->vr_agl_shot = 1.0f;

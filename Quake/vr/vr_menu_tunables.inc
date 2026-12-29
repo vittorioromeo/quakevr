@@ -50,7 +50,7 @@ void tunablesShowAll()
 
 [[nodiscard]] const char* tunableTextLine(int id)
 {
-    return va("%s: \"%s\" (console: tune %s)", tunableRow(id).label, tunables[id].string, tunables[id].name);
+    return va("%s: \"%s\" (console: tune %s)", tunableRow(id).label, tunables[id]->string, tunables[id]->name);
 }
 
 void tunablesResetAllAction()
@@ -129,7 +129,7 @@ void tunablesMakeHelp()
         {
             h += ' ';
         }
-        h += va("(%s; %s, default %s)", tunableGroup(id), tunables[id].name, tunableDefault(id));
+        h += va("(%s; %s, default %s)", tunableGroup(id), tunables[id]->name, tunableDefault(id));
         tunablesHelp.pushBack(ZA_MOVE(h));
     }
     TunableNode root;

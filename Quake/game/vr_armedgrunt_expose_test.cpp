@@ -9,7 +9,6 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "cvar.h"
-#include "../vr/cvars/vr_cvars_misc_g.hpp"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -219,7 +218,7 @@ void VR_AGX_Frame ()
 		G->vr_agx_side.x = G->vr_agx_fw.y;
 		G->vr_agx_side.y = 0.0f - G->vr_agx_fw.x;
 		G->vr_agx_side.z = 0.0f;
-		G->vr_agx_keep = qbi::cvar_hget (G->cvarh_vr_agrunt_aim_exposed);
+		G->vr_agx_keep = qvr::vr_agrunt_aim_exposed.value;
 		geomodKeptForTest = qvr::vr_geomod_explosions.value;
 		Cvar_SetValueQuick (&qvr::vr_geomod_explosions, 0.0f);
 		G->vr_agx_w = 0.0f;
@@ -442,8 +441,7 @@ void VR_AGX_Frame ()
 				G->vr_agx_w = G->vr_agx_w + 1.0f;
 			}
 		}
-		if ((G->vr_agx_w >= qk::VR_AGX_GUNS) ||
-		    ((qbi::cvar_hget (G->cvarh_scratch1) > 0.0f) && (G->vr_agx_w >= qbi::cvar_hget (G->cvarh_scratch1))))
+		if ((G->vr_agx_w >= qk::VR_AGX_GUNS) || ((::scratch1.value > 0.0f) && (G->vr_agx_w >= ::scratch1.value)))
 		{
 			// for(i = 0; i < VR_AGX_CASES - 1; i++)
 			i = 0.0f;

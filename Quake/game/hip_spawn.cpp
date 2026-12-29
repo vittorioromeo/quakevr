@@ -209,7 +209,7 @@ void func_spawn ()
 		G->self = Ent (bi::spawn ().ofs ());
 		qc::SUB_CopyEntity (Ent (t0), G->self);
 		t2 = G->total_monsters;
-		if (QCPP_SEQ (E (G->self)->spawnclassname, G->string_null))
+		if (QCPP_SEQ (E (G->self)->spawnclassname, game::Str {}))
 		{
 			bi::objerror (QS ("No spawnclassname defined"));
 		}

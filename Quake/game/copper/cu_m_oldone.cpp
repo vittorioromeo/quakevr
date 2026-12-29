@@ -79,7 +79,7 @@ void cu_shub_set_viewpoints (Ent self)
 		bi::remove (Ent (cu_pl));
 	}
 	qc::WriteByte (to::everyone (), qk::SVC_FINALE);
-	qc::WriteString (to::everyone (), G->cu_string_null);
+	qc::WriteString (to::everyone (), game::Str {});
 	qc::cu_move_players_to_intermission ();
 }
 
@@ -346,7 +346,7 @@ void cu_monster_oldone (Ent self)
 	{
 		self.set (&qfields::map, QS ("start"));
 	}
-	if (QCPP_SEQ (self->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (self->deathtype, game::Str {}))
 	{
 		self.set (&qfields::deathtype, QS ("became one with Shub-Niggurath"));
 	}
@@ -358,10 +358,10 @@ void cu_monster_oldone (Ent self)
 	self.set (&qfields::cu_th_pain, game::Fn (fnum::cu_shub_pain));
 	self.set (&qfields::cu_th_die, game::Fn (fnum::cu_shub_die));
 	self.set (&qfields::use, game::Fn (fnum::cu_shub_use));
-	if (QI (QCPP_SNE (self->message, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->message, game::Str {})))
 	{
 		self.set (&qfields::noise4, self->message);
-		self.set (&qfields::message, G->cu_string_null);
+		self.set (&qfields::message, game::Str {});
 		// self.noise4 = "Congratulations, and well done! You have\nbeaten the hideous Shub-Niggurath and\nher hundreds of ugly changelings and\nmonsters. You have proven
 	}
 	else

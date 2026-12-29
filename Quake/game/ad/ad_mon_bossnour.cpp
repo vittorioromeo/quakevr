@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_bossnour.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -270,7 +271,7 @@ void ad_nour_create_attachment (Ent self)
 		self.set (&qfields::ad_attachment, bi::spawn ());
 		self->ad_attachment.set (&qfields::owner, self);
 		self->ad_attachment.set (&qfields::ad_classtype, qk::ad_CT_ATTACHMENT);
-		self->ad_attachment.set (&qfields::mdl, game::Str (G->ad_MODEL_PROJ_NOUR2B));
+		self->ad_attachment.set (&qfields::mdl, QS (qk::ad_MODEL_PROJ_NOUR2B));
 		self->ad_attachment.set (&qfields::alpha, 0.850000024f);
 	}
 }
@@ -1057,20 +1058,20 @@ void ad_monster_nour ()
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_headmdl);
 	// Originally progs/w_spike.mdl
-	bi::precache_model (Str (G->ad_MODEL_PROJ_WIZ));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_WIZ));
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
 	bi::precache_model (self->ad_gib3mdl);
 	// Spit
-	bi::precache_model (Str (G->ad_MODEL_PROJ_NOUR1));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_NOUR1));
 	// Growing ball
-	bi::precache_model (Str (G->ad_MODEL_PROJ_NOUR2B));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_NOUR2B));
 	// Warping projectile
-	bi::precache_model (Str (G->ad_MODEL_PROJ_NOUR2P));
+	bi::precache_model (QS ("progs/proj_nour2p.mdl"));
 	// Explosive pieces
-	bi::precache_model (Str (G->ad_MODEL_PROJ_NOUR2S));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_NOUR2S));
 	// Poison Burst
-	bi::precache_model (Str (G->ad_SBURST_POISON));
+	bi::precache_model (QS (qk::ad_SBURST_POISON));
 	self.set (&qfields::ad_idle_sound, QS ("nour/idle1.wav"));
 	self.set (&qfields::ad_pain_sound, QS ("nour/pain.wav"));
 	self.set (&qfields::ad_sight_sound, QS ("nour/sight.wav"));

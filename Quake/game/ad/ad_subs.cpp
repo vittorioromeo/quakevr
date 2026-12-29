@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/frikbot.h"
@@ -377,7 +378,7 @@ void ad_SUB_UseTargets ()
 		}
 		if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 		{
-			qc::sound (G->ad_activator, qk::CHAN_VOICE, game::Str (G->ad_SOUND_TALK), 1.0f, qk::ATTN_NORM);
+			qc::sound (G->ad_activator, qk::CHAN_VOICE, QS (qk::ad_SOUND_TALK), 1.0f, qk::ATTN_NORM);
 		}
 	}
 	if (QI (QCPP_SNE (E (G->self)->killtarget, QS (""))))

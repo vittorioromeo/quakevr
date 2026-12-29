@@ -105,7 +105,7 @@ void VR_DentsTest_Frame ()
 	int p, m, what, oldSelf, oldOther, b, ternary_77510, ternary_77518, c, ternary_77520, ternary_77521, kn,
 	    ternary_77524, ternary_77525, ternary_77526, ternary_77527, ternary_77528, ternary_77529;
 	glm::vec3 side, off, v0;
-	n = qbi::cvar_hget (G->cvarh_vr_dents_test);
+	n = qvr::vr_dents_test.value;
 	if (!QI (n))
 	{
 		return;

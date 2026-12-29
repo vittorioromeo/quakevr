@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_spider.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -558,7 +559,7 @@ void ad_monster_spider ()
 		bi::precache_model (self->ad_gib1mdl);
 		bi::precache_model (self->ad_gib2mdl);
 		// Spit Projectile
-		bi::precache_model (Str (G->ad_MODEL_PROJ_SPID));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_SPID));
 	}
 	if (!(float)((int)self->spawnflags & (int)qk::ad_MON_SPIDER_LARGE) || (self->ad_classtype == qk::ad_CT_CACHESPIDER))
 	{

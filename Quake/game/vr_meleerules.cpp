@@ -59,7 +59,7 @@ float VR_MeleeRule_Of (Ent m)
 	t0 = E (m)->th_vrshove.num ();
 	if (t0)
 	{
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_enemy_shove);
+		F (OFS_RETURN) = qvr::vr_enemy_shove.value;
 	}
 	if (QF (t0) && F (OFS_RETURN))
 	{
@@ -97,7 +97,7 @@ float VR_MeleeRule_Reach (Ent m)
 	{
 		int os = G->self.ofs ();
 		G->self = m;
-		if (qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc) != 0.0f)
+		if (qvr::vr_enemy_melee_arc.value != 0.0f)
 		{
 			t0 = QI (qc::VR_MeleeArc_Reach (game::self (), qc::VR_AG_BlowBase (m, E (m)->vr_ag_prop)));
 			ternary = QF (t0);
@@ -117,7 +117,7 @@ float VR_MeleeRule_Reach (Ent m)
 float VR_MeleeArc_Shown ()
 {
 	QCPP_FN (VR_MeleeArc_Shown);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_enemy_melee_arc_show);
+	float t0 = qvr::vr_enemy_melee_arc_show.value;
 	if (!(t0 != 0.0f))
 	{
 		bi::meleeshowfoe (G->world, -2.0f, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f), 0.0f);

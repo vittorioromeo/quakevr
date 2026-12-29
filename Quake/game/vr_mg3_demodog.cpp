@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_mg3.h"
 #include "decls/combat.h"
 #include "decls/frikbot.h"
@@ -29,7 +30,7 @@ float MG3_DemoDog_Available ()
 {
 	QCPP_FN (MG3_DemoDog_Available);
 	// float() MG3_DemoDog_Available = { return fileexists(MG3_DEMODOG_MDL); };
-	return bi::fileexists (Str (G->MG3_DEMODOG_MDL_));
+	return bi::fileexists (QS (qk::MG3_DEMODOG_MDL));
 }
 
 // vr_mg3_demodog.qc:44
@@ -37,7 +38,7 @@ void MG3_DemoDog_Precache ()
 {
 	QCPP_FN (MG3_DemoDog_Precache);
 	// precache_model(MG3_DEMODOG_MDL);
-	bi::precache_model (Str (G->MG3_DEMODOG_MDL_));
+	bi::precache_model (QS (qk::MG3_DEMODOG_MDL));
 	bi::precache_model (QS ("progs/grenade.mdl"));
 	bi::precache_model (QS ("progs/gib3.mdl"));
 	bi::precache_sound (QS ("weapons/grenade.wav"));
@@ -188,7 +189,7 @@ void monster_demodog (Ent self)
 	if (QI (QCPP_SNE (self->model, QS (""))))
 	{
 		// setmodel(self, MG3_DEMODOG_MDL);
-		bi::setmodel (self, Str (G->MG3_DEMODOG_MDL_));
+		bi::setmodel (self, QS (qk::MG3_DEMODOG_MDL));
 		// (monster_dog's)
 		bi::setsize (self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 16.0f));
 	}

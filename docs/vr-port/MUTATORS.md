@@ -67,8 +67,8 @@ designated initializers (a line names only the fields it needs; the others defau
    (an `apply` only if it sets settings beyond its cvar; a rule as a `forced` function reading the other's
    `vr_runpick_`, with `heldBy`). The screen, the save line, the summary, `vr_run`, a load and the hub's end of a run
    all follow the table: nothing else on the engine's side.
-3. `Quake/game/vr_run_<id>.cpp` (a new file: [QUAKEC_MIGRATION.md](QUAKEC_MIGRATION.md) section 3.6; its cvar handle:
-   section 3.5): its gameplay, reading `cvarh_vr_run_<id>`, called from the hooks in `Quake/game/vr_run.cpp` (one line
+3. `Quake/game/vr_run_<id>.cpp` (a new file: [QUAKEC_MIGRATION.md](QUAKEC_MIGRATION.md) section 3.6; its cvar:
+   section 3.5): its gameplay, reading `qvr::vr_run_<id>.value`, called from the hooks in `Quake/game/vr_run.cpp` (one line
    each). The game's code calls the hooks only, never a mutator's functions: a place no hook reaches gets a new hook (a
    row in the table below), not an `if` on the mutator.
 4. Tests: a line in `vr_run_check` (or its own), a checklist line and scenario.

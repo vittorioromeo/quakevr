@@ -35,7 +35,7 @@ void tarbaby_start ()
 		Ent (n).set (&qfields::target, E (G->self)->target);
 		Ent (n).set (&qfields::killtarget, E (G->self)->killtarget);
 		Ent (n).set (&qfields::health, 80.0f);
-		Ent (n).set (&qfields::th_stand, G->tbaby_stand1);
+		Ent (n).set (&qfields::th_stand, game::Fn (fnum::tbaby_stand1));
 		Ent (n).set (&qfields::th_walk, game::Fn (fnum::tbaby_walk1));
 		Ent (n).set (&qfields::th_run, game::Fn (fnum::tbaby_run1));
 		Ent (n).set (&qfields::th_missile, game::Fn (fnum::tbaby_jump1));

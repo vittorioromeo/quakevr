@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -47,7 +48,7 @@ void ad_shalrath_setup_attachment (Ent self)
 	}
 	self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_EMPTY));
+	bi::setmodel (self->ad_attachment, QS (qk::ad_MODEL_EMPTY));
 	bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	bi::setorigin (self->ad_attachment, self->origin);
 	self->ad_attachment.set (&qfields::angles, self->angles);
@@ -107,11 +108,11 @@ void ad_Setup_ShalHome (Ent self, glm::vec3 ad_hmofs, float ad_hmframe)
 		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
 		if (self->ad_poisonous != 0.0f)
 		{
-			bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_SHOMEGRN));
+			bi::setmodel (self->ad_attachment, QS (qk::ad_MODEL_PROJ_SHOMEGRN));
 		}
 		else
 		{
-			bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_SHOME));
+			bi::setmodel (self->ad_attachment, QS (qk::ad_MODEL_PROJ_SHOME));
 		}
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	}
@@ -140,7 +141,7 @@ void ad_Setup_ShalrathEgg (Ent self, glm::vec3 ad_eggofs, float ad_eggframe)
 	{
 		self->ad_attachment.set (&qfields::state, qk::ad_STATE_ON);
 		bi::setorigin (self->ad_attachment, self->origin);
-		bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_SBALL));
+		bi::setmodel (self->ad_attachment, QS (qk::ad_MODEL_PROJ_SBALL));
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
@@ -258,15 +259,15 @@ void ad_monster_shalrath ()
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
 	// Original - progs/v_spike.mdl
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SHAL));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SHAL));
 	// Homing missile growing 8 frames
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SHOME));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SHOME));
 	// ball growing 8 frames
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SBALL));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SBALL));
 	// ball turned into egg
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SEGG));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SEGG));
 	// Gibs from Egg
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SSHELL));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SSHELL));
 	game::self ().set (&qfields::ad_idle_sound, QS ("shalrath/idle.wav"));
 	bi::precache_sound (E (G->self)->ad_idle_sound);
 	bi::precache_sound (QS ("shalrath/death.wav"));
@@ -289,9 +290,9 @@ void ad_monster_shalrath ()
 		// Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// Green voreball
-		bi::precache_model (Str (G->ad_MODEL_PROJ_SHALGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_SHALGRN));
 		// Expanding voreball
-		bi::precache_model (Str (G->ad_MODEL_PROJ_SHOMEGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_SHOMEGRN));
 	}
 	// No interaction with world
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);

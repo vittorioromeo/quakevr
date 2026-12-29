@@ -20,7 +20,7 @@ namespace qc
 float VR_Pack_AD ()
 {
 	QCPP_FN (VR_Pack_AD);
-	return float (qbi::cvar_hget (G->cvarh_vr_ad_status) == 1.0f);
+	return float (qvr::vr_ad_status.value == 1.0f);
 }
 
 // vr_ad_defs.qc:14
@@ -34,7 +34,7 @@ float AD_Rules ()
 float VR_AD_FeatureScope (float scope)
 {
 	QCPP_FN (VR_AD_FeatureScope);
-	return qbi::cvar_hget (G->cvarh_vr_ad_mounted) && (scope == 2.0f || (scope == 1.0f && qc::AD_Rules ()));
+	return qvr::vr_ad_mounted.value && (scope == 2.0f || (scope == 1.0f && qc::AD_Rules ()));
 }
 
 // vr_ad_defs.qc:26
@@ -42,8 +42,8 @@ float AD_UpgradeScope ()
 {
 	QCPP_FN (AD_UpgradeScope);
 	float ternary;
-	float s = qbi::cvar_hget (G->cvarh_vr_ad_upgrades);
-	if (s == 1.0f && qbi::cvar_hget (G->cvarh_vr_ad_everywhere))
+	float s = qvr::vr_ad_upgrades.value;
+	if (s == 1.0f && qvr::vr_ad_everywhere.value)
 	{
 		ternary = 2.0f;
 		return ternary;

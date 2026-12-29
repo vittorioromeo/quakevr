@@ -47,7 +47,7 @@ float VR_Attach_HeldDagger (Ent p, float xHand)
 {
 	QCPP_FN (VR_Attach_HeldDagger);
 	float f = (E (p)->weaponflags * (xHand != qk::cVR_OffHand)) + (E (p)->weaponflags2 * (xHand == qk::cVR_OffHand));
-	return qbi::cvar_hget (G->cvarh_vr_attach_daggers) &&
+	return qvr::vr_attach_daggers.value &&
 	       (((E (p)->weapon * (xHand != qk::cVR_OffHand)) + (E (p)->weapon2 * (xHand == qk::cVR_OffHand))) == WID_SWORD) &&
 	       (qc::VR_ADMelee_Kind (f) == qk::VR_SWORDKIND_DAGGER) &&
 	       !(float)((int)f & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED);
@@ -174,7 +174,7 @@ void VR_Attach_Put (Ent p, float xGunHand, Ent xProp)
 	bi::remove (xProp);
 	qc::sound (p, qk::CHAN_AUTO, QS ("vr/reload_mag_in.wav"), 1.0f, qk::ATTN_NORM);
 	G->vr_att_attached = G->vr_att_attached + 1.0f;
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("attach: kind %g on weapon #%g (hand %g)\n"), kind, E (inst)->wi_uid, xGunHand));
 	}
@@ -196,7 +196,7 @@ void VR_Attach_PutDagger (Ent p, float xGunHand, float xHand)
 	qc::VR_Attach_Ammo (p);
 	qc::sound (p, qk::CHAN_AUTO, QS ("vr/reload_mag_in.wav"), 1.0f, qk::ATTN_NORM);
 	G->vr_att_attached = G->vr_att_attached + 1.0f;
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::dprint (
 		    bi::sprintf (QS ("attach: dagger #%g on weapon #%g (hand %g)\n"), E (d)->wi_uid, E (inst)->wi_uid, xGunHand));
@@ -250,7 +250,7 @@ void VR_Attach_TakeOff (Ent p, float xHand, float xByKey)
 		qc::VR_Attach_Ammo (p);
 		qc::sound (p, qk::CHAN_AUTO, QS ("vr/reload_mag_out.wav"), 1.0f, qk::ATTN_NORM);
 		G->vr_att_detached = G->vr_att_detached + 1.0f;
-		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+		if (::developer.value != 0.0f)
 		{
 			bi::dprint (
 			    bi::sprintf (QS ("attach: dagger #%g off weapon #%g into hand %g\n"), E (d)->wi_uid, E (inst)->wi_uid, xHand));
@@ -291,7 +291,7 @@ void VR_Attach_TakeOff (Ent p, float xHand, float xByKey)
 	qc::VR_Carry_Start (p, xHand, Ent (e));
 	qc::sound (p, qk::CHAN_AUTO, QS ("vr/reload_mag_out.wav"), 1.0f, qk::ATTN_NORM);
 	G->vr_att_detached = G->vr_att_detached + 1.0f;
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("attach: kind %g off weapon #%g into hand %g\n"), kind, E (inst)->wi_uid, xHand));
 	}
@@ -374,7 +374,7 @@ void VR_Attach_Frame (Ent p)
 			if (QI (t3))
 			{
 				t3 = qbi::vlen (E (c)->origin - at);
-				t4 = 2.0f * qbi::cvar_hget (G->cvarh_vr_attach_snap_radius);
+				t4 = 2.0f * qvr::vr_attach_snap_radius.value;
 				t3 = t3 > t4;
 			}
 			if (t2 && t3)
@@ -385,7 +385,7 @@ void VR_Attach_Frame (Ent p)
 			if (QI (t2))
 			{
 				t3 = qbi::vlen (E (c)->origin - at);
-				t3 = t3 <= qbi::cvar_hget (G->cvarh_vr_attach_snap_radius);
+				t3 = t3 <= qvr::vr_attach_snap_radius.value;
 			}
 			if (t2 && t3)
 			{
@@ -400,7 +400,7 @@ void VR_Attach_Frame (Ent p)
 				G->v_right = oldR;
 				G->v_up = oldU;
 				float along = qdot (cf, qc::VR_Attach_Way (p, g_, kind));
-				if (along >= qbi::cos (qbi::cvar_hget (G->cvarh_vr_attach_snap_angle) * 0.0174532998f))
+				if (along >= qbi::cos (qvr::vr_attach_snap_angle.value * 0.0174532998f))
 				{
 					qc::VR_Attach_Put (p, g_, Ent (c));
 				}
@@ -420,15 +420,14 @@ void VR_Attach_Frame (Ent p)
 			t3 = t2 != 0.0f;
 			if (QI (t3))
 			{
-				t3 = 2.0f * qbi::cvar_hget (G->cvarh_vr_attach_snap_radius);
+				t3 = 2.0f * qvr::vr_attach_snap_radius.value;
 				t3 = dgap > t3;
 			}
 			if (t2 && t3)
 			{
 				QSETF (p, fld::vr_att_fresh, 139958, E (p)->vr_att_fresh - bit);
 			}
-			t2 = !(float)((int)E (p)->vr_att_fresh & (int)bit) &&
-			     (dgap <= qbi::cvar_hget (G->cvarh_vr_attach_snap_radius));
+			t2 = !(float)((int)E (p)->vr_att_fresh & (int)bit) && (dgap <= qvr::vr_attach_snap_radius.value);
 			if (QI (t2))
 			{
 				QSETV (OFS_RETURN,
@@ -436,7 +435,7 @@ void VR_Attach_Frame (Ent p)
 				                             (E (p)->offhandpos * float (h == qk::cVR_OffHand)))));
 				glm::vec3 v3 = QV (OFS_RETURN);
 				t4 = qdot (v3, qc::VR_Attach_Way (p, g_, qk::VR_ATT_DAGGER));
-				t4 = t4 >= qbi::cos (qbi::cvar_hget (G->cvarh_vr_attach_snap_angle) * 0.0174532998f);
+				t4 = t4 >= qbi::cos (qvr::vr_attach_snap_angle.value * 0.0174532998f);
 			}
 			if (t2 && t4)
 			{
@@ -474,7 +473,7 @@ void VR_Attach_Frame (Ent p)
 		}
 		p.set (&qfields::vr_att_sec, ternary_77535);
 		// Pull once when the second button goes down. Either order works, including both in one frame.
-		const bool needButton = qbi::cvar_hget (G->cvarh_vr_attach_pull_button) != 0.0f;
+		const bool needButton = qvr::vr_attach_pull_button.value != 0.0f;
 		const bool pull = grip && (needButton ? (sec && (!secWas || !was)) : !was);
 		if (pull && qc::VRIsHandEmpty (p, h) && qc::VR_Carry_Held (p, h) == G->world)
 		{
@@ -484,7 +483,7 @@ void VR_Attach_Frame (Ent p)
 				const glm::vec3 hand = h == qk::cVR_OffHand ? E (p)->offhandpos : E (p)->handpos;
 				const glm::vec3 mount = qc::VR_Attach_HandPoint (p, g_, blade, 1.0f);
 				const glm::vec3 tip = qc::VR_Attach_HandPoint (p, g_, blade, 2.0f);
-				if (qvr::geom::segmentDistance (hand, mount, tip) <= qbi::cvar_hget (G->cvarh_vr_attach_pull_radius))
+				if (qvr::geom::segmentDistance (hand, mount, tip) <= qvr::vr_attach_pull_radius.value)
 					qc::VR_Attach_TakeOff (p, h, qk::cVR_OffHand);
 			}
 		}
@@ -549,7 +548,7 @@ void VR_Attach_Key (Ent p)
 		}
 		j = j + 1.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+	if (::developer.value != 0.0f)
 	{
 		bi::dprint (QS ("attach: nothing to put on or take off\n"));
 	}

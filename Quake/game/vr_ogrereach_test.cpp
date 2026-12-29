@@ -23,9 +23,6 @@
 #include "console.h"
 #include "vr_armedkinds.h"
 #include "Zancle/Math/Sin.hpp"
-#include "../vr/cvars/vr_cvars_agrunt.hpp"
-#include "../vr/cvars/vr_cvars_enemy.hpp"
-#include "../vr/tunables/vr_tunables_agrunt.hpp"
 
 #ifdef QVR_TESTS
 

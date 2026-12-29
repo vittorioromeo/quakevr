@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr_mg.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -419,7 +420,7 @@ Ent MGH_SpawnMonster (Str class_, glm::vec3 org, glm::vec3 v0)
 	int kindSpawn = I (g::VR_WAVE_KINDS_ + game::arrayIndex ((k * 4.0f) + 2.0f, 60));
 	QCALLD (kindSpawn);
 	// monster.MGH_category = MGH_CATEGORY_MONSTER;
-	Ent (monster).set (&qfields::MGH_category, game::Str (G->MGH_CATEGORY_MONSTER_));
+	Ent (monster).set (&qfields::MGH_category, QS (qk::MGH_CATEGORY_MONSTER));
 	Ent (monster).set (&qfields::MGH_start, E (monster)->think);
 	Ent (monster).set (&qfields::think, game::Fn (fnum::MGH_MonsterStart));
 	Ent (monster).set (&qfields::nextthink, G->time + 0.100000001f);
@@ -553,7 +554,7 @@ void MGH_horde_ammo_touch ()
 		}
 		t0 = bi::find (Ent (t0), fld::classname, QS ("player")).ofs ();
 	}
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	Ent (E (G->self)->MGH_pickup_spawn).set (&qfields::think, game::Fn (fnum::MGH_SpawnAmmo));
 	Ent (E (G->self)->MGH_pickup_spawn).set (&qfields::nextthink, G->time + qk::MGH_HORDE_AMMO_RESPAWN_DELAY);
@@ -577,7 +578,7 @@ void MGH_horde_health_touch (Ent self)
 	qc::sprint (G->other, Str (QI (F (OFS_RETURN))));
 	qc::sound (G->other, qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
 	qc::stuffcmd (G->other, QS ("bf\n"));
-	self.set (&qfields::model, G->string_null);
+	self.set (&qfields::model, game::Str {});
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	self->MGH_pickup_spawn.set (&qfields::wait, 0.0f);
 	qc::VR_Carry_Forget (self);
@@ -629,7 +630,7 @@ void MGH_horde_armor_touch (Ent self)
 	qc::VR_ItemUtil_EntDelItem (G->other, qk::IID_ARMOR3);
 	qc::VR_ItemUtil_EntAddItem (G->other, bit == 8192.0f ? 1.0f : (bit == 16384.0f ? qk::IID_ARMOR2 : qk::IID_ARMOR3));
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	self.set (&qfields::model, G->string_null);
+	self.set (&qfields::model, game::Str {});
 	qc::sprint (G->other, QS ("You got armor\n"));
 	qc::sound (G->other, qk::CHAN_ITEM, QS ("items/armor1.wav"), 1.0f, qk::ATTN_NORM);
 	qc::stuffcmd (G->other, QS ("bf\n"));
@@ -1624,7 +1625,7 @@ void MGH_Wavecheck ()
 	if ((G->killed_monsters + 3.0f) >= G->total_monsters)
 	{
 		// t = find(world, MGH_category, MGH_CATEGORY_MONSTER);
-		t = bi::find (G->world, fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
+		t = bi::find (G->world, fld::MGH_category, QS (qk::MGH_CATEGORY_MONSTER)).ofs ();
 		for (;;)
 		{
 			frame.loop ();
@@ -1636,10 +1637,10 @@ void MGH_Wavecheck ()
 			}
 			else
 			{
-				Ent (t).set (&qfields::MGH_category, G->string_null);
+				Ent (t).set (&qfields::MGH_category, game::Str {});
 				// t = find(t, MGH_category, MGH_CATEGORY_MONSTER);
 			}
-			t = bi::find (Ent (t), fld::MGH_category, Str (G->MGH_CATEGORY_MONSTER_)).ofs ();
+			t = bi::find (Ent (t), fld::MGH_category, QS (qk::MGH_CATEGORY_MONSTER)).ofs ();
 		}
 	}
 	// Be exact?
@@ -1701,7 +1702,7 @@ void MGH_SetHorde (Ent self)
 		float t0 = (float)((int)E (m)->flags & (int)qk::FL_MONSTER);
 		if (t0 && (t0 != 0.0f) && (E (m)->health > 0.0f) && !E (m)->MG_deferred)
 		{
-			Ent (m).set (&qfields::MGH_category, game::Str (G->MGH_CATEGORY_MONSTER_));
+			Ent (m).set (&qfields::MGH_category, QS (qk::MGH_CATEGORY_MONSTER));
 		}
 		m = bi::nextent (Ent (m)).ofs ();
 	}
@@ -1937,8 +1938,7 @@ void MGH_PlacePickup (Ent item, float kind)
 	item.set (&qfields::handtouch, E (item)->touch);
 	if ((kind == 1.0f) || (kind == 2.0f))
 	{
-		if ((kind == 1.0f ? qbi::cvar_hget (G->cvarh_vr_forcegrabbable_ammo_boxes)
-		                  : qbi::cvar_hget (G->cvarh_vr_forcegrabbable_health_boxes)) != 0.0f)
+		if ((kind == 1.0f ? qvr::vr_forcegrabbable_ammo_boxes.value : qvr::vr_forcegrabbable_health_boxes.value) != 0.0f)
 		{
 			qc::MakeItemGrabbable (game::self ());
 		}
@@ -2160,7 +2160,7 @@ void MGH_powerup_touch ()
 {
 	QCPP_FN (MGH_powerup_touch);
 	if (QCPP_SNE (E (G->other)->classname, QS ("player")) || (E (G->other)->health <= 0.0f) ||
-	    QCPP_SEQ (E (G->self)->model, G->string_null))
+	    QCPP_SEQ (E (G->self)->model, game::Str {}))
 	{
 		return;
 	}
@@ -2176,7 +2176,7 @@ void MGH_MarkMonster (Ent self)
 	// void() MGH_MarkMonster = { if((self.flags & FL_MONSTER) && self.health > 0) self.MGH_category=MGH_CATEGORY_MONSTER; };
 	if ((float)((int)self->flags & (int)qk::FL_MONSTER) && (self->health > 0.0f))
 	{
-		self.set (&qfields::MGH_category, game::Str (G->MGH_CATEGORY_MONSTER_));
+		self.set (&qfields::MGH_category, QS (qk::MGH_CATEGORY_MONSTER));
 	}
 }
 

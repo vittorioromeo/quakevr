@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_func.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -202,7 +203,7 @@ void ad_func_plat_off (Ent self)
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);
 	bi::setmodel (self, QS (""));
-	qc::sound (self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_EMPTY), self->volume, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), self->volume, qk::ATTN_NORM);
 	if (self->state != qk::ad_STATE_DISABLED)
 	{
 		bi::setorigin (self, self->pos2);
@@ -262,11 +263,11 @@ void ad_func_plat ()
 	{
 		if (QCPP_SEQ (E (G->self)->noise, QS ("")) || E (G->self)->sounds == 4.0f)
 		{
-			game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+			game::self ().set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 		}
 		if (QCPP_SEQ (E (G->self)->noise1, QS ("")) || E (G->self)->sounds == 4.0f)
 		{
-			game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
+			game::self ().set (&qfields::noise1, QS (qk::ad_SOUND_EMPTY));
 		}
 	}
 	bi::precache_sound (E (G->self)->noise);

@@ -1,6 +1,7 @@
 // world.cpp -- the game code of QuakeC's world.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "game_texts.h"
 #include "vr/vr_tracy.h" // (QVR_TRACY_SCOPE: the game functions' zones)
 #include "decls/base.h"
 #include "decls/frikbot.h"
@@ -185,10 +186,10 @@ void worldspawn ()
 	// elitereload (2026-12-05): the skill global as StartFrame sets it, now before the map's entities spawn. StartFrame
 	// runs only after them, so every spawn function read 0 (Easy): no Hard/Nightmare elite roll, no skill alternative ammo,
 	// Easy's bayonet chance, whatever the skill (ROUND26 "elitereload").
-	G->skill = qbi::cvar_hget (G->cvarh_skill);
+	G->skill = ::skill.value;
 	// (what the files on disk make available: the precaches below and every spawn function read it)
 	qc::VR_Pack_Refresh ();
-	G->vr_save_campaign = qbi::cvar_hget (G->cvarh_vr_campaign);
+	G->vr_save_campaign = qvr::vr_campaign.value;
 	float t0 = 1.0f + qc::VR_Pack_Hipnotic ();
 	G->vr_save_packmask = t0 + (2.0f * qc::VR_Pack_Rogue ());
 	G->lastspawn = G->world;
@@ -303,7 +304,7 @@ void worldspawn ()
 	// and pulled out of it
 	bi::precache_sound (QS ("vr/blade_flesh_out.wav"));
 	// precache_sound(QVR_SOUND_AXHIT_VOICE);      // ... a player hit by one, his grunt (his voice: vr_voice)
-	bi::precache_sound (Str (G->QVR_SOUND_AXHIT_VOICE_));
+	bi::precache_sound (QS (qk::QVR_SOUND_AXHIT_VOICE));
 	// ax hit world
 	bi::precache_sound (QS ("player/axhit2.wav"));
 	// player jumping into water
@@ -453,11 +454,9 @@ void StartFrame ()
 	QVR_TRACY_SCOPE (tracyZone, "game: StartFrame");
 	QCPP_FN (StartFrame);
 	qc::BotFrame ();
-	F (OFS_PARM0) = G->cvarh_teamplay;
-	QCPP_BUILTIN (339919, 1, 241); // cvar_hget
+	F (OFS_RETURN) = ::teamplay.value;
 	G->teamplay = F (OFS_RETURN);
-	F (OFS_PARM0) = G->cvarh_skill;
-	QCPP_BUILTIN (339922, 1, 241); // cvar_hget
+	F (OFS_RETURN) = ::skill.value;
 	G->skill = F (OFS_RETURN);
 	qc::VR_CVars_Frame ();
 	// QVR: the stealth AI switched off: the monsters back to Quake's AI (vr_stealth.qc)

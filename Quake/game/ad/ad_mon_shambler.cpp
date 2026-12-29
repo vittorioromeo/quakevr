@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_shambler.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -253,7 +254,7 @@ void ad_sham_setup_attachment (Ent self)
 	{
 		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
 		self->ad_attachment.set (&qfields::solid, qk::SOLID_NOT);
-		bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_SHAMLIT));
+		bi::setmodel (self->ad_attachment, QS (qk::ad_MODEL_PROJ_SHAMLIT));
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		self->ad_attachment.set (&qfields::state, 1.0f);
 	}
@@ -483,7 +484,7 @@ void ad_monster_shambler ()
 	}
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SHAMLIT));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SHAMLIT));
 	bi::precache_model (QS ("progs/s_light.mdl"));
 	bi::precache_model (QS ("progs/bolt.mdl"));
 	bi::precache_model (E (G->self)->ad_gib1mdl);

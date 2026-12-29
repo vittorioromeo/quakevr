@@ -328,7 +328,7 @@ void cu_monster_hell_knight_spawn ()
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_CheckAttack));
 	// no infighting amongst the hell death brigade legion squad
 	game::self ().set (&qfields::cu_type, QS ("brigade"));
-	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->deathtype, game::Str {}))
 	{
 		game::self ().set (&qfields::deathtype, QS ("was slain by a Death Knight"));
 	}

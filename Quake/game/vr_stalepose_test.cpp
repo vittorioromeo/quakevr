@@ -228,8 +228,8 @@ void VR_SPT_Frame ()
 	QCPP_STOREP (t1, QI ((float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET)));
 	if (G->vr_agt_step == 0.0f)
 	{
-		G->vr_spt_disarm = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm);
-		G->vr_spt_kind = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
+		G->vr_spt_disarm = qvr::vr_agrunt_disarm.value;
+		G->vr_spt_kind = qvr::vr_agrunt_test_kind.value;
 		bi::cvar_set (QS ("vr_agrunt_disarm"), QS ("1"));
 		// (vr_agrunt_test_kind asked for a kind past the ones this test goes through: that one alone)
 		G->vr_spt_k = G->vr_spt_kind > 3.0f ? G->vr_spt_kind : 0.0f;

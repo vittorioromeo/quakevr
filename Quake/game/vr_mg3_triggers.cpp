@@ -585,16 +585,16 @@ void MG3_AggroDelayed ()
 void MG3_AggroWake (Ent self)
 {
 	QCPP_FN (MG3_AggroWake);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_mg3_aggro_groups)))
+	if (!QI (qvr::vr_mg3_aggro_groups.value))
 	{
 		return;
 	}
 	int name = self->aggro_target.id ();
-	self.set (&qfields::aggro_target, G->string_null);
+	self.set (&qfields::aggro_target, game::Str {});
 	int b = bi::find (G->world, fld::aggro_target, Str (name)).ofs ();
 	while (frame.turn () && b)
 	{
-		Ent (b).set (&qfields::aggro_target, G->string_null);
+		Ent (b).set (&qfields::aggro_target, game::Str {});
 		b = bi::find (Ent (b), fld::aggro_target, Str (name)).ofs ();
 	}
 	int t = bi::spawn ().ofs ();

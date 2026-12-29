@@ -8,9 +8,6 @@
 namespace qc
 {
 float VR_PelletHeavy (game::Ent, float, float, float);
-float VR_CVar_Make (game::Str);
-void VR_CVars_InitGenerated ();
-void VR_CVars_InitAllHandles ();
 void VR_CVars_Frame ();
 float VR_Ruleset ();
 float VR_Pack_Hipnotic ();
@@ -1976,8 +1973,8 @@ float VR_KD_DownScale (game::Ent);
 float VR_KD_SureRoll (game::Ent);
 void VR_Knockdown_Keep (game::Ent, float, game::Str);
 float VR_Knockdown_Held (game::Ent);
-void VR_Knockdown_SetupOwn (game::Ent, float, float, game::Fn);
-void VR_Knockdown_SetupReverse (game::Ent, float, float, float, float, float);
+void VR_Knockdown_SetupOwn (game::Ent, float, game::Fn);
+void VR_Knockdown_SetupReverse (game::Ent, float, float, float, float);
 float VR_Knockdown_Interval (game::Ent);
 void VR_Knockdown_RemoveBody (game::Ent);
 float VR_PlacedCorpse_Near (game::Ent);
@@ -2009,7 +2006,7 @@ float VR_HitStagger_Try (game::Ent, game::Ent, glm::vec3, float, float, game::St
 float VR_HitStagger_Melee (game::Ent, game::Ent, glm::vec3, float, float);
 float VR_HitStagger_Throw (game::Ent, game::Ent, glm::vec3, float, float, float);
 void VR_HitStagger_Test (float);
-void VR_KdTrig_Def (float, game::Str, float, float, float, float, float, float);
+void VR_KdTrig_Def (float, game::Str, float, float);
 void VR_AD_Splash (float);
 void VR_KdTrig_Init ();
 void VR_KdTrig_Behind (game::Ent, glm::vec3);

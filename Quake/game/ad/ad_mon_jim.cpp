@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -264,7 +265,7 @@ void ad_jim_laser (Ent self)
 		return;
 	}
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
-	qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
+	qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_LASER_FIRE), 1.0f, qk::ATTN_NORM);
 	bi::makevectors (self->angles);
 	glm::vec3 v0 = self->origin;
 	glm::vec3 ad_org = v0 + qc::ad_attack_vector (self->ad_attack_offset);
@@ -626,12 +627,12 @@ void ad_jim_die ()
 {
 	QCPP_FN (ad_jim_die);
 	qc::ad_monster_death_precheck ();
-	qc::sound (G->self, qk::CHAN_WEAPON, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
-	qc::sound (G->self, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
-	qc::sound (G->self, qk::CHAN_ITEM, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
-	qc::sound (G->self, qk::ad_CHAN_FEET, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
-	qc::sound (G->self, qk::ad_CHAN_EXTRA1, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
-	qc::sound (G->self, qk::ad_CHAN_EXTRA2, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_WEAPON, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_ITEM, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::ad_CHAN_FEET, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::ad_CHAN_EXTRA1, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::ad_CHAN_EXTRA2, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_VOICE, QS ("jim/death1.wav"), 1.0f, qk::ATTN_NORM);
 	// No world colision
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
@@ -777,13 +778,13 @@ void ad_monster_jim ()
 		bi::precache_sound (self->ad_idle_sound);
 		bi::precache_sound (self->ad_idle_sound2);
 		// Enforcer laser model
-		bi::precache_model (Str (G->ad_MODEL_PROJ_LASER));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_LASER));
 		// Wind up
 		bi::precache_sound (QS ("jim/laser_load.wav"));
 		// Fire
-		bi::precache_sound (Str (G->ad_SOUND_LASER_FIRE));
+		bi::precache_sound (QS (qk::ad_SOUND_LASER_FIRE));
 		// Impact
-		bi::precache_sound (Str (G->ad_SOUND_LASER_HIT));
+		bi::precache_sound (QS (qk::ad_SOUND_LASER_HIT));
 	}
 	qc::ad_monster_start ();
 }

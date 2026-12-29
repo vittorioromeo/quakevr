@@ -3,6 +3,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/vr_reload.h"
 #include "decls/vr_util.h"
@@ -105,9 +106,9 @@ void VR_HolsterAmmo_Test ()
 	const Ent self = game::self ();
 	float t1 = F (77512); // (read before written on a path: the VM's slot)
 	qc::VR_Test_BeginFlags (QS ("holsterammo_test"), qk::VR_TEST_LOUD);
-	float oldReload = qbi::cvar_hget (G->cvarh_vr_reload_mode);
-	float oldNail = qbi::cvar_hget (G->cvarh_vr_reload_mode_nail);
-	float oldShot = qbi::cvar_hget (G->cvarh_vr_reload_mode_shot);
+	float oldReload = qvr::vr_reload_mode.value;
+	float oldNail = qvr::vr_reload_mode_nail.value;
+	float oldShot = qvr::vr_reload_mode_shot.value;
 	bi::cvar_set (QS ("vr_reload_mode_nail"), QS ("-1"));
 	bi::cvar_set (QS ("vr_reload_mode_shot"), QS ("-1"));
 	float clip = 17.0f;
@@ -212,11 +213,11 @@ float VR_AmmoSwitch_ClearMags ()
 	QCPP_FN (VR_AmmoSwitch_ClearMags);
 	float n = 0.0f;
 	// entity e = find(world, classname, VR_RELOAD_MAGCLASS);
-	int e = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+	int e = bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 	while (frame.turn () && e)
 	{
 		// entity next = find(e, classname, VR_RELOAD_MAGCLASS);
-		int next = bi::find (Ent (e), fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+		int next = bi::find (Ent (e), fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 		bi::remove (Ent (e));
 		n = n + 1.0f;
 		e = next;
@@ -229,13 +230,13 @@ Ent VR_AmmoSwitch_OnlyMag ()
 {
 	QCPP_FN (VR_AmmoSwitch_OnlyMag);
 	// entity first = find(world, classname, VR_RELOAD_MAGCLASS);
-	int first = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+	int first = bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 	if (!first)
 	{
 		return G->world;
 	}
 	// if(find(first, classname, VR_RELOAD_MAGCLASS) != world)
-	if (bi::find (Ent (first), fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs () != G->world.ofs ())
+	if (bi::find (Ent (first), fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs () != G->world.ofs ())
 	{
 		return G->world;
 	}
@@ -321,7 +322,7 @@ void VR_AmmoSwitch_CheckMagGun (float xWid, float xFromSec, float xFlat)
 	// float fBack = VRGetEntWeaponFlags(self, cVR_MainHand);
 	float fBack = E (G->self)->weaponflags + (E (G->self)->weaponflags2 * 0.0f);
 	// VR_Test_Check(find(world, classname, VR_RELOAD_MAGCLASS) == world && (fBack & QVR_WPNFLAG_NOMAG) &&
-	bi::find (G->world, fld::classname, Str (G->VR_RELOAD_MAGCLASS_));
+	bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_MAGCLASS));
 	float t5 = (float)((int)fBack & (int)qk::QVR_WPNFLAG_NOMAG);
 	float t4 = (I (OFS_RETURN) == G->world.ofs ()) && t5 &&
 	           ((float)((int)fBack & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) == oldFlags) &&
@@ -351,7 +352,7 @@ void VR_AmmoSwitch_CheckRefused (float xWid, float xFromSec)
 	// float f = VRGetEntWeaponFlags(self, cVR_MainHand);
 	float f = self->weaponflags + (self->weaponflags2 * 0.0f);
 	// VR_Test_Check(find(world, classname, VR_RELOAD_MAGCLASS) == world && (f & QVR_WPNFLAG_USE_SECONDARY_AMMO) == oldFlags &&
-	float t2 = ((bi::find (G->world, fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs () == G->world.ofs ()) &&
+	float t2 = ((bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs () == G->world.ofs ()) &&
 	            ((float)((int)f & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) == oldFlags) &&
 	            !(float)((int)f & (int)qk::QVR_WPNFLAG_NOMAG)) &&
 	           qc::VRGetEntWeaponClip (G->self, qk::cVR_MainHand) == full;
@@ -373,12 +374,12 @@ void VR_AmmoSwitch_Test ()
 	QCPP_FN (VR_AmmoSwitch_Test);
 	qc::VR_Test_BeginFlags (QS ("ammoswitch_test"), qk::VR_TEST_LOUD);
 	float oldFlat = E (G->self)->vr_flatscreen;
-	float oldReload = qbi::cvar_hget (G->cvarh_vr_reload_mode);
-	float oldFlatEject = bi::hostpref (G->cvarh_vr_flat_mag_eject);
-	float oldNail = qbi::cvar_hget (G->cvarh_vr_reload_mode_nail);
-	float oldSnail = qbi::cvar_hget (G->cvarh_vr_reload_mode_snail);
-	float oldLight = qbi::cvar_hget (G->cvarh_vr_reload_mode_light);
-	float oldEmptyHand = bi::hostpref (G->cvarh_vr_ammo_switch_empty_hand);
+	float oldReload = qvr::vr_reload_mode.value;
+	float oldFlatEject = bi::hostpref (qvr::vr_flat_mag_eject);
+	float oldNail = qvr::vr_reload_mode_nail.value;
+	float oldSnail = qvr::vr_reload_mode_snail.value;
+	float oldLight = qvr::vr_reload_mode_light.value;
+	float oldEmptyHand = bi::hostpref (qvr::vr_ammo_switch_empty_hand);
 	bi::cvar_set (QS ("vr_reload_mode"), Str (QI (bi::ftos (qk::QVR_RELOADMODE_IMMERSIVE).bits ())));
 	bi::cvar_set (QS ("vr_flat_mag_eject"), QS ("1"));
 	bi::cvar_set (QS ("vr_reload_mode_nail"), QS ("-1"));
@@ -463,7 +464,7 @@ void VR_AmmoSwitch_Test ()
 		qc::W_Attack ();
 		// VR_Test_Check(find(world, classname, VR_RELOAD_MAGCLASS) == world && self.ammo_rockets == 14 &&
 		// (VRGetEntWeaponFlags(self, cVR_MainHand) & QVR_WPNFLAG_USE_SECONDARY_AMMO) && vr_clip_short == short0,
-		float t0 = (bi::find (G->world, fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs () == G->world.ofs ()) &&
+		float t0 = (bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs () == G->world.ofs ()) &&
 		           (E (G->self)->ammo_rockets == 14.0f) && (E (G->self)->ammo_multi_rockets == 0.0f) &&
 		           (qc::VRGetEntWeaponClip (G->self, qk::cVR_MainHand) == 0.0f) &&
 		           (float)((int)(E (G->self)->weaponflags + (E (G->self)->weaponflags2 * 0.0f)) & 1) &&

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_dguard.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -525,7 +526,7 @@ static constexpr game::Frame frames_ad_mon_dguard[] = {
 	{fnum::ad_dguard_dieA3, 197, fnum::ad_dguard_dieA4, ad_dguard_dieA3_act}, // $deathA3
 	{fnum::ad_dguard_dieA4, 198, fnum::ad_dguard_dieA5}, // $deathA4
 	{fnum::ad_dguard_dieA5, 199, fnum::ad_dguard_dieA6}, // $deathA5
-	{fnum::ad_dguard_dieA6, 200, fnum::ad_dguard_dieA7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, game::Str (G->ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $deathA6
+	{fnum::ad_dguard_dieA6, 200, fnum::ad_dguard_dieA7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $deathA6
 	{fnum::ad_dguard_dieA7, 201, fnum::ad_dguard_dieA8}, // $deathA7
 	{fnum::ad_dguard_dieA8, 202, fnum::ad_dguard_dieA9, [] (Ent self) { qc::ad_ai_forward (self, 10.0f); }}, // $deathA8
 	{fnum::ad_dguard_dieA9, 203, fnum::ad_dguard_dieA10, [] (Ent self) { qc::ad_ai_forward (self, 11.0f); }}, // $deathA9
@@ -542,7 +543,7 @@ static constexpr game::Frame frames_ad_mon_dguard[] = {
 	{fnum::ad_dguard_dieB6, 212, fnum::ad_dguard_dieB7}, // $deathB6
 	{fnum::ad_dguard_dieB7, 213, fnum::ad_dguard_dieB8}, // $deathB7
 	{fnum::ad_dguard_dieB8, 214, fnum::ad_dguard_dieB9}, // $deathB8
-	{fnum::ad_dguard_dieB9, 215, fnum::ad_dguard_dieB10, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, game::Str (G->ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $deathB9
+	{fnum::ad_dguard_dieB9, 215, fnum::ad_dguard_dieB10, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $deathB9
 	{fnum::ad_dguard_dieB10, 216, fnum::ad_dguard_dieB11}, // $deathB10
 	{fnum::ad_dguard_dieB11, 217, fnum::ad_dguard_dieB12}, // $deathB11
 	{fnum::ad_dguard_dieB12, 218, fnum::ad_dguard_dieB13}, // $deathB12
@@ -560,7 +561,7 @@ static constexpr game::Frame frames_ad_mon_dguard[] = {
 	{fnum::ad_dguard_dieC2, 228, fnum::ad_dguard_dieC3, [] (Ent) { qc::ad_monster_check_gib (); qc::ad_ai_forward (game::self (), 8.0f); }}, // $deathC2
 	{fnum::ad_dguard_dieC3, 229, fnum::ad_dguard_dieC4, ad_dguard_dieC3_act}, // $deathC3
 	{fnum::ad_dguard_dieC4, 230, fnum::ad_dguard_dieC5}, // $deathC4
-	{fnum::ad_dguard_dieC5, 231, fnum::ad_dguard_dieC6, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, game::Str (G->ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $deathC5
+	{fnum::ad_dguard_dieC5, 231, fnum::ad_dguard_dieC6, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $deathC5
 	{fnum::ad_dguard_dieC6, 232, fnum::ad_dguard_dieC7}, // $deathC6
 	{fnum::ad_dguard_dieC7, 233, fnum::ad_dguard_dieC8}, // $deathC7
 	{fnum::ad_dguard_dieC8, 234, fnum::ad_dguard_dieC9, [] (Ent self) { qc::ad_ai_forward (self, 10.0f); }}, // $deathC8
@@ -579,7 +580,7 @@ static constexpr game::Frame frames_ad_mon_dguard[] = {
 	{fnum::ad_dguard_dieD5, 245, fnum::ad_dguard_dieD6}, // $deathD5
 	{fnum::ad_dguard_dieD6, 246, fnum::ad_dguard_dieD7}, // $deathD6
 	{fnum::ad_dguard_dieD7, 247, fnum::ad_dguard_dieD8}, // $deathD7
-	{fnum::ad_dguard_dieD8, 248, fnum::ad_dguard_dieD9, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, game::Str (G->ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $deathD8
+	{fnum::ad_dguard_dieD8, 248, fnum::ad_dguard_dieD9, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $deathD8
 	{fnum::ad_dguard_dieD9, 249, fnum::ad_dguard_dieD10}, // $deathD9
 	{fnum::ad_dguard_dieD10, 250, fnum::ad_dguard_dieD11}, // $deathD10
 	{fnum::ad_dguard_dieD11, 251, fnum::ad_dguard_dieD12}, // $deathD11

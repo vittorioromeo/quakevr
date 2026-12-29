@@ -29,7 +29,7 @@ float VR_IsADGun (float wid)
 float VR_ADGun_Available ()
 {
 	QCPP_FN (VR_ADGun_Available);
-	return float (qbi::cvar_hget (G->cvarh_vr_ad_mounted) != 0.0f);
+	return float (qvr::vr_ad_mounted.value != 0.0f);
 }
 
 // vr_ad_guns_defs.qc:28
@@ -163,7 +163,7 @@ float VR_SwordKind_DamageMult (float xFlags)
 	QCPP_FN (VR_SwordKind_DamageMult);
 	if (qc::VR_ADMelee_Kind (xFlags) == qk::VR_SWORDKIND_DAGGER)
 	{
-		return qbi::cvar_hget (G->cvarh_vr_dagger_damage);
+		return qvr::vr_dagger_damage.value;
 	}
 	return 1.0f;
 }
@@ -236,7 +236,7 @@ game::Str VR_ADMelee_Model (float xKind)
 		ternary = QS ("progs/v_ksword.mdl").id ();
 		return game::Str (ternary);
 	}
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_ad_mounted)))
+	if (!QI (qvr::vr_ad_mounted.value))
 	{
 		return QS ("progs/v_ksword.mdl");
 	}

@@ -20,8 +20,8 @@ namespace qc
 float VR_AG_Still (game::Ent g_)
 {
 	QCPP_FN (VR_AG_Still);
-	// float(entity g) VR_AG_Still = { return cvar_hget(cvarh_vr_agrunt_freeze) && g.health > 0 && !g.vr_agk_live; };
-	return qbi::cvar_hget (G->cvarh_vr_agrunt_freeze) && (E (g_)->health > 0.0f) && !E (g_)->vr_agk_live;
+	// float(entity g) VR_AG_Still = { return vr_agrunt_freeze && g.health > 0 && !g.vr_agk_live; };
+	return qvr::vr_agrunt_freeze.value && (E (g_)->health > 0.0f) && !E (g_)->vr_agk_live;
 }
 
 // vr_armedgrunt_defs.qc:320

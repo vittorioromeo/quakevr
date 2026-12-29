@@ -18,7 +18,6 @@
 #include "gview/vr_armedgrunt_ghostgun_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
-#include "../vr/tunables/vr_tunables_agrunt.hpp"
 
 
 #ifdef QVR_TESTS
@@ -100,10 +99,10 @@ void VR_AGGG_Frame ()
 	{
 		if (c == 0)
 		{
-			gg.keep[0] = qbi::cvar_hget (G->cvarh_vr_agrunt_ragfire);
-			gg.keep[1] = qbi::cvar_hget (G->cvarh_vr_agrunt_fall_keep_impact);
-			gg.keep[2] = qbi::cvar_hget (G->cvarh_vr_knockdown_time_min);
-			gg.keep[3] = qbi::cvar_hget (G->cvarh_vr_knockdown_time_max);
+			gg.keep[0] = qvr::vr_agrunt_ragfire.value;
+			gg.keep[1] = qvr::vr_agrunt_fall_keep_impact.value;
+			gg.keep[2] = qvr::vr_knockdown_time_min.value;
+			gg.keep[3] = qvr::vr_knockdown_time_max.value;
 			gg.keepDownMax = qvr::vr_agrunt_ragfire_downmax.value;
 			SetCvar (kCvars[0], 1.0f);
 			SetCvar (kCvars[1], 100.0f); // (no drop as it lands)

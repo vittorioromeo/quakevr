@@ -115,7 +115,7 @@ void VR_RST_Begin (Ent p)
 {
 	QCPP_FN (VR_RST_Begin);
 	qc::VR_Test_Begin (QS ("ragsmash"));
-	G->vr_rst_old_debug = qbi::cvar_hget (G->cvarh_vr_knockdown_debug);
+	G->vr_rst_old_debug = qvr::vr_knockdown_debug.value;
 	// (2: the engine's every strike too)
 	bi::cvar_set (QS ("vr_knockdown_debug"), Str (QI (bi::ftos (qbi::max_ (1.0f, G->vr_rst_old_debug)).bits ())));
 	G->vr_rimp_test = 1.0f;
@@ -252,12 +252,12 @@ void VR_RWG_Begin (Ent p, float xFirst)
 {
 	QCPP_FN (VR_RWG_Begin);
 	qc::VR_Test_Begin (QS ("wallglue"));
-	G->vr_rwg_keep_active = qbi::cvar_hget (G->cvarh_vr_ragdoll_active);
-	G->vr_rwg_keep_stagger = qbi::cvar_hget (G->cvarh_vr_ragdoll_active_stagger);
-	G->vr_rwg_keep_getup = qbi::cvar_hget (G->cvarh_vr_ragdoll_active_getup);
-	G->vr_rwg_keep_env = qbi::cvar_hget (G->cvarh_vr_ragdoll_active_env);
-	G->vr_rwg_keep_wiggle = qbi::cvar_hget (G->cvarh_vr_knockdown_wiggle);
-	G->vr_rwg_keep_chance = qbi::cvar_hget (G->cvarh_vr_knockdown_chance);
+	G->vr_rwg_keep_active = qvr::vr_ragdoll_active.value;
+	G->vr_rwg_keep_stagger = qvr::vr_ragdoll_active_stagger.value;
+	G->vr_rwg_keep_getup = qvr::vr_ragdoll_active_getup.value;
+	G->vr_rwg_keep_env = qvr::vr_ragdoll_active_env.value;
+	G->vr_rwg_keep_wiggle = qvr::vr_knockdown_wiggle.value;
+	G->vr_rwg_keep_chance = qvr::vr_knockdown_chance.value;
 	// (every shove a knockdown, or the active stagger's fall)
 	bi::cvar_set (QS ("vr_knockdown_chance"), QS ("100"));
 	float i = 0.0f;
@@ -494,7 +494,7 @@ void VR_RagSmash_TestFrame ()
 	}
 	if (G->vr_rst_state == 0.0f)
 	{
-		float request = qbi::cvar_hget (G->cvarh_vr_ragsmash_test);
+		float request = qvr::vr_ragsmash_test.value;
 		if ((!request) || QCPP_ENOT (p))
 		{
 			return;
@@ -617,7 +617,7 @@ void VR_RagSmash_TestFrame ()
 		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn, G->world);
 		qc::VR_Test_Check (float ((G->vr_rsmash_sounds == (s1 + 1.0f)) && (G->vr_rsmash_bloods == (b1 + 1.0f))),
 		                   QS ("the same again at once: none (cooldown)"));
-		float sv_ = qbi::cvar_hget (G->cvarh_vr_ragsmash_volume);
+		float sv_ = qvr::vr_ragsmash_volume.value;
 		t0 = qbi::fabs (sv_ - 1.35000002f) < 0.00100000005f &&
 		     qbi::fabs (G->vr_rsmash_vol - qbi::min_ (4.0f, (0.25f + (0.75f * G->vr_rsmash_t)) * sv_)) < 0.00100000005f &&
 		     (G->vr_rsmash_vol > 1.0f);
@@ -626,8 +626,8 @@ void VR_RagSmash_TestFrame ()
 		             G->vr_rsmash_t,
 		             sv_);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
-		float mult = qbi::cvar_hget (G->cvarh_vr_ragimpact_mult);
-		t0 = 5.0f - qbi::max_ (0.25f, qbi::cvar_hget (G->cvarh_vr_ragimpact_held_speed));
+		float mult = qvr::vr_ragimpact_mult.value;
+		t0 = 5.0f - qbi::max_ (0.25f, qvr::vr_ragimpact_held_speed.value);
 		t0 = qc::VR_RagImpact_Amount (30.0f, t0);
 		F (OFS_RETURN) = qc::VR_RagImpact_Piece (G->vr_rst_g, G->vr_rst_wall);
 		float d1 = qc::VR_RagImpact_Scale (t0, F (OFS_RETURN));

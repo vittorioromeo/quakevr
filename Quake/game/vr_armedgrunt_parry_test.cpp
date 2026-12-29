@@ -187,11 +187,11 @@ void VR_AGPar_Test ()
 	{
 		qc::VR_AGPT_Clear ();
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
-		G->vr_agpt2_chance = qbi::cvar_hget (G->cvarh_vr_agrunt_parry_chance);
-		G->vr_agpt2_parry = qbi::cvar_hget (G->cvarh_vr_agrunt_parry);
+		G->vr_agpt2_chance = qvr::vr_agrunt_parry_chance.value;
+		G->vr_agpt2_parry = qvr::vr_agrunt_parry.value;
 		bi::cvar_set (QS ("vr_agrunt_parry_chance"), QS ("1"));
 		bi::cvar_set (QS ("vr_agrunt_parry"), QS ("1"));
-		G->vr_agpt2_dual = qbi::cvar_hget (G->cvarh_vr_agrunt_dual_pickup);
+		G->vr_agpt2_dual = qvr::vr_agrunt_dual_pickup.value;
 		bi::cvar_set (QS ("vr_agrunt_dual_pickup"), QS ("0"));
 		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SWORD, 70.0f);
 		G->vr_agt_step = 1.0f;
@@ -213,7 +213,7 @@ void VR_AGPar_Test ()
 		qc::VR_AGPT2_Hold (Ent (g_));
 		G->vr_agpt2_n0 = G->vr_agpar_n;
 		float d1 = qc::VR_AGPT2_WeaponBlow (Ent (g_));
-		float kept = 20.0f * qbi::cvar_hget (G->cvarh_vr_agrunt_parry_damage);
+		float kept = 20.0f * qvr::vr_agrunt_parry_damage.value;
 		bi::sprintf (QS ("weapon: parried %g, %g damage (kept %g of 20), still armed %g:"),
 		             G->vr_agpar_n - G->vr_agpt2_n0,
 		             d1,
@@ -442,7 +442,7 @@ void VR_AGPar_Test ()
 		qc::VR_AGPT2_Print (Str (QI (
 		    bi::sprintf (QS ("(the ogre at %v, the blow's point %v, body space)"), QV (OFS_RETURN), E (g_)->vr_agpar_t)
 		        .bits ())));
-		float kept7 = 10.0f * qbi::cvar_hget (G->cvarh_vr_agrunt_parry_damage);
+		float kept7 = 10.0f * qvr::vr_agrunt_parry_damage.value;
 		bi::sprintf (QS ("ogre: its parry up %.2f, parried %g, %g damage (kept %g of 10), why '%s':"),
 		             E (g_)->vr_agpar_w,
 		             G->vr_agpar_n - G->vr_agpt2_n0,

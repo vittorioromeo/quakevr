@@ -11,8 +11,6 @@
 #include "game_ent.h"
 #include "vr_armedkinds.h"
 #include "decls/vr_armedgrunt.h"
-#include "../vr/cvars/vr_cvars_adgun.hpp"
-#include "../vr/cvars/vr_cvars_worn.hpp"
 
 #ifdef QVR_TESTS
 
@@ -457,7 +455,7 @@ void VR_R18_TankFrame (Ent)
 		{
 			tankShift.gruntRight = qc::VR_R18_TankRight (a, ta, tankShift.gruntAhead);
 			tankShift.enfRight = qc::VR_R18_TankRight (d, td, tankShift.enfAhead);
-			tankShift.side = qbi::cvar_hget (G->cvarh_vr_adgun_tank_worn_enforcer_side);
+			tankShift.side = qvr::vr_adgun_tank_worn_enforcer_side.value;
 			bi::cvar_set (Str::engine ("vr_adgun_tank_worn_enforcer_side"),
 			              Str (QI (bi::ftos (tankShift.side + 4.0f).bits ())));
 			G->vr_r18_state = 22.0f;
@@ -623,7 +621,7 @@ void VR_R18_ShoveBegin (Ent p)
 {
 	QCPP_FN (VR_R18_ShoveBegin);
 	qc::VR_Test_Begin (QS ("rag1108shove"));
-	G->vr_r18_old = qbi::cvar_hget (G->cvarh_vr_ragdoll_active_getup);
+	G->vr_r18_old = qvr::vr_ragdoll_active_getup.value;
 	bi::cvar_set (QS ("vr_ragdoll_active_getup"), QS ("1"));
 	G->vr_r18_a = qc::VR_WPT_SpawnKind (p, qk::VR_AM_GRUNT, WID_SHOTGUN, 0.0f, 110.0f, 0.0f);
 	G->vr_r18_state = 40.0f;
@@ -758,7 +756,7 @@ void VR_Rag1108_TestFrame ()
 	}
 	if (G->vr_r18_state == 0.0f)
 	{
-		float request = qbi::cvar_hget (G->cvarh_vr_rag1108_test);
+		float request = qvr::vr_rag1108_test.value;
 		if (!QI (request))
 		{
 			return;

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_zombie.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -639,7 +640,7 @@ void ad_zombie_cruc_setup (Ent self)
 	self.set (&qfields::ad_bbmaxs, glm::vec3 (8.0f, 8.0f, 32.0f));
 	if ((float)((int)self->spawnflags & (int)qk::ad_MON_SPAWN_DELAY) != 0.0f)
 	{
-		bi::setmodel (self, G->ad_string_null);
+		bi::setmodel (self, game::Str {});
 		// No world interaction
 		self.set (&qfields::solid, qk::SOLID_NOT);
 		// Wait for trigger
@@ -692,7 +693,7 @@ void ad_monster_zombie ()
 	bi::precache_model (E (G->self)->mdl);
 	bi::precache_model (E (G->self)->ad_headmdl);
 	// Also in world.qc
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FLESH));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FLESH));
 	// Idle A
 	bi::precache_sound (QS ("zombie/z_idle.wav"));
 	// Idle B
@@ -722,7 +723,7 @@ void ad_monster_zombie ()
 		// Poisonous blood trails
 		game::self ().set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// Green flesh!?!
-		bi::precache_model (Str (G->ad_MODEL_PROJ_FLESHP));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_FLESHP));
 	}
 	// No interaction with world
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);

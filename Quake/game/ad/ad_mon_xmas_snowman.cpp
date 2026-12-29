@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "projectile_speeds.h"
 #include "decls/ad_mon_xmas.h"
 #include "decls/ad.h"
@@ -206,7 +207,7 @@ void ad_monster_xmas_snowman ()
 	// Snow-BALLS!
 	bi::precache_model (self->ad_gib3mdl);
 	// Red Nails (easier to see)
-	bi::precache_model (Str (G->ad_MODEL_PROJ_NGRED));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_NGRED));
 	// Rustling sound
 	self.set (&qfields::ad_idle_sound, QS ("xmas/snowman/idle.wav"));
 	bi::precache_sound (self->ad_idle_sound);

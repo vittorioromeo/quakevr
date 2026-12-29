@@ -17,7 +17,6 @@
 #include "decls/vr_mg3_rknight.h"
 #include "decls/vr_stealth.h"
 #include "gview/ai.h"
-#include "../vr/tunables/vr_tunables_stealth.hpp"
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr_radiuslist.h"
@@ -231,7 +230,7 @@ glm::vec3 VR_SightOfs (Ent e)
 	QCPP_FN (VR_SightOfs);
 	// if(e.headpos == '0 0 0' || !VRHasBit(e.vrbits0, QVR_VRBITS0_CROUCHED) || e.classname != "player" ||
 	if (qveq (E (e)->headpos, glm::vec3 (0.0f, 0.0f, 0.0f)) || !(!(!(float)((int)E (e)->vrbits0 & (int)8388608.0f))) ||
-	    QCPP_SNE (E (e)->classname, QS ("player")) || !qbi::cvar_hget (G->cvarh_vr_crouch_sight))
+	    QCPP_SNE (E (e)->classname, QS ("player")) || !qvr::vr_crouch_sight.value)
 	{
 		return E (e)->view_ofs;
 	}
@@ -619,7 +618,7 @@ void FoundTarget (Ent self)
 			return;
 		}
 	}
-	if (QI (QCPP_SNE (self->aggro_target, G->string_null)))
+	if (QI (QCPP_SNE (self->aggro_target, game::Str {})))
 	{
 		// QVR: Dawn of the Machine's aggro groups (vr_mg3_triggers.qc)
 		qc::MG3_AggroWake (self);

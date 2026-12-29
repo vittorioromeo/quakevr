@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_golem.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -513,15 +514,15 @@ void ad_monster_golem ()
 	}
 	self.set (&qfields::mdl, QS ("progs/mon_golem.mdl"));
 	bi::precache_model (self->mdl);
-	bi::precache_model (Str (G->ad_MODEL_PROJ_RINGSHOCK));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK1));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GROCK2));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_RINGSHOCK));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GROCK1));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GROCK2));
 	// Stoney gibs!
 	self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_STONE);
 	// small golem rock
-	self.set (&qfields::ad_gib1mdl, game::Str (G->ad_MODEL_PROJ_GROCK1));
+	self.set (&qfields::ad_gib1mdl, QS (qk::ad_MODEL_PROJ_GROCK1));
 	// medium golem rock
-	self.set (&qfields::ad_gib2mdl, game::Str (G->ad_MODEL_PROJ_GROCK2));
+	self.set (&qfields::ad_gib2mdl, QS (qk::ad_MODEL_PROJ_GROCK2));
 	self.set (&qfields::ad_gib2frame, 9.0f);
 	self.set (&qfields::ad_gib1frame, 9.0f);
 	self.set (&qfields::ad_idle_sound, QS ("golem/idle1a.wav"));
@@ -538,10 +539,10 @@ void ad_monster_golem ()
 	bi::precache_sound (QS ("golem/melee_pound.wav"));
 	bi::precache_sound (QS ("golem/groundslam.wav"));
 	bi::precache_sound (QS ("golem/rockstorm.wav"));
-	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK1));
-	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK2));
-	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK3));
-	bi::precache_sound (Str (G->ad_SOUND_IMP_ROCK4));
+	bi::precache_sound (QS (qk::ad_SOUND_IMP_ROCK1));
+	bi::precache_sound (QS (qk::ad_SOUND_IMP_ROCK2));
+	bi::precache_sound (QS (qk::ad_SOUND_IMP_ROCK3));
+	bi::precache_sound (QS (qk::ad_SOUND_IMP_ROCK4));
 	self.set (&qfields::ad_pain_sound, QS ("golem/pain1.wav"));
 	self.set (&qfields::ad_pain_sound2, QS ("golem/pain2.wav"));
 	bi::precache_sound (self->ad_pain_sound);

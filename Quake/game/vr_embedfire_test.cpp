@@ -70,9 +70,9 @@ void VR_EF_Begin (float xAsk)
 		ternary = QS ("embedfire").id ();
 	}
 	qc::VR_Test_BeginFlags (Str (ternary), qk::VR_TEST_LOUD);
-	G->vr_pe_saved_kd = qbi::cvar_hget (G->cvarh_vr_knockdown);
-	G->vr_pe_saved_stag = qbi::cvar_hget (G->cvarh_vr_hit_stagger);
-	G->vr_pe_saved_push = qbi::cvar_hget (G->cvarh_vr_melee_push);
+	G->vr_pe_saved_kd = qvr::vr_knockdown.value;
+	G->vr_pe_saved_stag = qvr::vr_hit_stagger.value;
+	G->vr_pe_saved_push = qvr::vr_melee_push.value;
 	bi::cvar_set (QS ("vr_knockdown"), QS ("0"));
 	bi::cvar_set (QS ("vr_hit_stagger"), QS ("0"));
 	bi::cvar_set (QS ("vr_melee_push"), QS ("0"));
@@ -243,7 +243,7 @@ void VR_EF_Frame ()
 	float u = G->time - G->vr_ef_t0;
 	float h = qk::cVR_MainHand;
 	int w = qc::VR_EH_Blade (game::self ()).ofs ();
-	float full = qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_dw_lance_charge));
+	float full = qbi::max_ (0.0500000007f, qvr::vr_dw_lance_charge.value);
 	if (G->vr_et_case > (G->vr_ef_flat != 0.0f ? 2.0f : 3.0f))
 	{
 		qc::VR_EF_Trigger (0.0f);

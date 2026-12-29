@@ -25,8 +25,8 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	// training dummy goes down like any target (VR_Knockdown_Start; it gets up into its training pose, as after a shove)
 	// unless anchored (vr_dummy_anchored: never knocked down, for recording takes), when it stands on its spot, "swept",
 	// and takes the sweep's kick to its shins (its flinch, its board, its hit sound). (Before: always only "swept".)
-	// if(VR_IsDummy(m) && cvar_hget(cvarh_vr_dummy_anchored))
-	if (qc::VR_IsDummy (m) != 0.0f && qbi::cvar_hget (G->cvarh_vr_dummy_anchored) != 0.0f)
+	// if(VR_IsDummy(m) && vr_dummy_anchored)
+	if (qc::VR_IsDummy (m) != 0.0f && qvr::vr_dummy_anchored.value != 0.0f)
 	{
 		bi::floattext (E (m)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (m)->maxs.z + 8.0f)),
 		               QS ("swept"),
@@ -50,19 +50,19 @@ float VR_LegSweep_Down (Ent m, float xYaw, float xDamage)
 	float staggering = t0 && F (OFS_RETURN);
 	if (staggering != 0.0f)
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
+		if (qvr::vr_knockdown_debug.value != 0.0f)
 		{
 			bi::dprint (bi::sprintf (QS ("legsweep: %s swept while staggering (%.2f s in)\n"),
 			                         E (m)->classname.bits (),
 			                         G->time - E (m)->vr_kd_since));
 		}
-		// else if((m.flags & (FL_FLY | FL_SWIM)) || m.vr_knockdown || !m.vr_kd_chance_h || !canragdoll(m) || !VR_Knockdown_MakeRoom(m))
+		// else if((m.flags & (FL_FLY | FL_SWIM)) || m.vr_knockdown || !m.vr_kd_can || !canragdoll(m) || !VR_Knockdown_MakeRoom(m))
 	}
 	else
 	{
 		t0 = (float)((int)E (m)->flags & (int)3.0f);
 		float t1 = E (m)->vr_knockdown;
-		if ((t0 || t1 || !E (m)->vr_kd_chance_h || !bi::canragdoll (m)) || !qc::VR_Knockdown_MakeRoom (m))
+		if ((t0 || t1 || !E (m)->vr_kd_can || !bi::canragdoll (m)) || !qc::VR_Knockdown_MakeRoom (m))
 		{
 			return -2.0f;
 		}

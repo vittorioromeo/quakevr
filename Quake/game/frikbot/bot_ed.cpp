@@ -1201,7 +1201,7 @@ void bot_way_edit ()
 		bi::setmodel (E (G->self)->current_way, QS ("progs/s_light.spr"));
 		return;
 	}
-	G->saved2 = qbi::cvar_hget (G->cvarh_saved2);
+	G->saved2 = ::saved2.value;
 	if (G->saved2 != 0.0f)
 	{
 		float f = E (G->self)->b_menu;
@@ -1221,7 +1221,7 @@ void bot_way_edit ()
 	while (frame.turn () && t)
 	{
 		// hide the waypoints
-		bi::setmodel (Ent (t), G->string_null);
+		bi::setmodel (Ent (t), game::Str {});
 		t = E (t)->_next.ofs ();
 	}
 }

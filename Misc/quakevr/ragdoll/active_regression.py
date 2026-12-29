@@ -49,7 +49,8 @@ def main():
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
     firing = "map vrfiringrange;wait30;god;notarget;"
-    shove = "sv_random_seed 1;" + firing + "vr_knockdown_surprise 0;vr_knockdown_chance 100;"
+    knockdown = firing + "vr_knockdown_surprise 0;vr_knockdown_chance 100;"
+    shove = "sv_random_seed 1;" + knockdown
     cap = run(args, "capacity", shove +
               "developer 1;vr_knockdown_debug 1;vr_kdtrig_debug 2;vr_test_spawn_facing 1;vr_ragdoll_max 1;"
               "vr_kdtrig_tackle_shove 1;vr_knockdown_time_min 15;vr_knockdown_time_max 15;cl_alwaysrun 1;"
@@ -66,9 +67,11 @@ def main():
             "zero search radius still permits a rise in place")
 
     spawns = "".join(f"vr_test_spawn_dist {distance};impulse 241;wait2;" for distance in range(80, 361, 40))
+    # The server polls and clears vr_test_kill once per tick. Give each
+    # request a tick so the burst does not depend on incidental deaths.
     burst = run(args, "burst", "sv_random_seed 7;" + firing +
                 "developer 1;vr_debug_ragdoll 1;vr_knockdown_debug 1;vr_ragdoll_max 2;"
-                "tune vr_ragdoll_per_frame 2;vr_test_spawn 0;" + spawns + "wait40;" + "vr_test_kill 1;" * 8 +
+                "tune vr_ragdoll_per_frame 2;vr_test_spawn 0;" + spawns + "wait40;" + "vr_test_kill 1;wait2;" * 8 +
                 "wait90;vr_ragdoll_active_list;vr_ragdoll_list;wait300;vr_ragdoll_list")
     counts = [int(n) for n in re.findall(r"litres, (\d+) ragdolls", burst)]
     require("ragdolls at 2: a dead" in burst and len(counts) > 2 and max(counts) == 2,
@@ -112,7 +115,9 @@ def main():
     # Separate processes give identical frame numbers and map startup for both samples.
     samples = []
     for overlap in (0, 1):
-        scene = (shove + f"tune vr_raggoals_overlap {overlap};tune vr_raggoals_gun_plan 20;"
+        # Seed 2 exercises both reaches with and without the mission packs mounted.
+        scene = ("sv_random_seed 2;" + knockdown +
+                 f"tune vr_raggoals_overlap {overlap};tune vr_raggoals_gun_plan 20;"
                  "vr_physics_spawn monster_army 70;wait40;vr_raggoals_stats reset;vr_knockdown_test 22;"
                  "wait26;vr_ragdoll_active_list;wait75;vr_ragdoll_active_list;wait100;vr_ragdoll_active_list;"
                  "vr_raggoals_stats")

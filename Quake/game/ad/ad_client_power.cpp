@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_client.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
@@ -284,7 +285,7 @@ void ad_PlayLavaShieldSound (Ent ad_targ)
 			{
 				ad_targ.set (&qfields::volume, 1.0f);
 			}
-			qc::sound (ad_targ, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTLSHIELD3), E (ad_targ)->volume, qk::ATTN_NORM);
+			qc::sound (ad_targ, qk::CHAN_ITEM, QS (qk::ad_SOUND_ARTLSHIELD3), E (ad_targ)->volume, qk::ATTN_NORM);
 		}
 		ad_targ.set (&qfields::ad_lavashield_sound, G->time + 2.0f);
 	}
@@ -307,7 +308,7 @@ void ad_PlayBlastBeltSound (Ent ad_targ)
 			{
 				ad_targ.set (&qfields::volume, 1.0f);
 			}
-			qc::sound (ad_targ, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTBLASTBELT3), E (ad_targ)->volume, qk::ATTN_NORM);
+			qc::sound (ad_targ, qk::CHAN_ITEM, QS (qk::ad_SOUND_ARTBLASTBELT3), E (ad_targ)->volume, qk::ATTN_NORM);
 		}
 		ad_targ.set (&qfields::ad_blastbelt_sound, G->time + 2.0f);
 	}
@@ -323,7 +324,7 @@ void ad_PlayPentagramSound (Ent ad_targ)
 	}
 	if (E (ad_targ)->ad_invincible_sound < G->time)
 	{
-		qc::sound (ad_targ, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTPENT3), 1.0f, qk::ATTN_NORM);
+		qc::sound (ad_targ, qk::CHAN_ITEM, QS (qk::ad_SOUND_ARTPENT3), 1.0f, qk::ATTN_NORM);
 		ad_targ.set (&qfields::ad_invincible_sound, G->time + 2.0f);
 	}
 }
@@ -348,7 +349,7 @@ void ad_ClientPowerups (Ent self)
 	{
 		if (self->ad_invisible_sound < G->time)
 		{
-			qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTINV3), 0.5f, qk::ATTN_IDLE);
+			qc::sound (self, qk::CHAN_AUTO, QS (qk::ad_SOUND_ARTINV3), 0.5f, qk::ATTN_IDLE);
 			self.set (&qfields::ad_invisible_sound, G->time + ((qbi::random () * 3.0f) + 1.0f));
 		}
 		if (self->ad_invisible_finished < (G->time + qk::ad_PWR_FADING))
@@ -357,7 +358,7 @@ void ad_ClientPowerups (Ent self)
 			{
 				qc::sprint (self, QS ("Ring of Shadows magic is fading\n"));
 				qc::stuffcmd (self, QS ("bf\n"));
-				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTINV2), 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_AUTO, QS (qk::ad_SOUND_ARTINV2), 1.0f, qk::ATTN_NORM);
 				QSETF (self, fld::ad_invisible_time, 485404, G->time + 1.0f);
 			}
 			if (self->ad_invisible_time < G->time)
@@ -386,7 +387,7 @@ void ad_ClientPowerups (Ent self)
 			{
 				qc::sprint (self, QS ("Air supply in Biosuit expiring!\n"));
 				qc::stuffcmd (self, QS ("bf\n"));
-				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTSUIT2), 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_AUTO, QS (qk::ad_SOUND_ARTSUIT2), 1.0f, qk::ATTN_NORM);
 				QSETF (self, fld::ad_rad_time, 485452, G->time + 1.0f);
 			}
 			if (self->ad_rad_time < G->time)
@@ -408,7 +409,7 @@ void ad_ClientPowerups (Ent self)
 			{
 				qc::sprint (self, QS ("Protection is almost burned out!\n"));
 				qc::stuffcmd (self, QS ("bf\n"));
-				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTPENT2), 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_AUTO, QS (qk::ad_SOUND_ARTPENT2), 1.0f, qk::ATTN_NORM);
 				QSETF (self, fld::ad_invincible_time, 485492, G->time + 1.0f);
 			}
 			if (self->ad_invincible_time < G->time)
@@ -430,7 +431,7 @@ void ad_ClientPowerups (Ent self)
 			{
 				qc::sprint (self, QS ("Quad Damage is wearing off!\n"));
 				qc::stuffcmd (self, QS ("bf\n"));
-				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTQUAD2), 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_AUTO, QS (qk::ad_SOUND_ARTQUAD2), 1.0f, qk::ATTN_NORM);
 				QSETF (self, fld::super_time, 485532, G->time + 1.0f);
 			}
 			if (self->super_time < G->time)
@@ -452,7 +453,7 @@ void ad_ClientPowerups (Ent self)
 			{
 				qc::sprint (self, QS ("Aegis is falling apart!\n"));
 				qc::stuffcmd (self, QS ("bf\n"));
-				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTLSHIELD2), 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_AUTO, QS (qk::ad_SOUND_ARTLSHIELD2), 1.0f, qk::ATTN_NORM);
 				QSETF (self, fld::ad_lavashield_time, 485572, G->time + 1.0f);
 			}
 			if (self->ad_lavashield_time < G->time)
@@ -508,7 +509,7 @@ void ad_ClientPowerups (Ent self)
 					{
 						self.set (&qfields::volume, 1.0f);
 					}
-					qc::sound (self, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTAIRTANK3), self->volume, qk::ATTN_IDLE);
+					qc::sound (self, qk::CHAN_ITEM, QS (qk::ad_SOUND_ARTAIRTANK3), self->volume, qk::ATTN_IDLE);
 				}
 				QSETF (self, fld::ad_airtank_sound, 485677, G->time + 4.0f);
 			}
@@ -521,7 +522,7 @@ void ad_ClientPowerups (Ent self)
 					{
 						self.set (&qfields::volume, 1.0f);
 					}
-					qc::sound (self, qk::CHAN_ITEM, game::Str (G->ad_SOUND_ARTAIRTANK3B), self->volume, qk::ATTN_IDLE);
+					qc::sound (self, qk::CHAN_ITEM, QS (qk::ad_SOUND_ARTAIRTANK3B), self->volume, qk::ATTN_IDLE);
 				}
 				QSETF (self, fld::ad_airtank_sound, 485706, (G->time + 3.0f) + qbi::random ());
 			}
@@ -538,7 +539,7 @@ void ad_ClientPowerups (Ent self)
 				{
 					qc::sprint (self, QS ("Air supply in Tanks is expiring\n"));
 					qc::stuffcmd (self, QS ("bf\n"));
-					qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTAIRTANK2), 1.0f, qk::ATTN_NORM);
+					qc::sound (self, qk::CHAN_AUTO, QS (qk::ad_SOUND_ARTAIRTANK2), 1.0f, qk::ATTN_NORM);
 					QSETF (self, fld::ad_airtank_time, 485736, G->time + 1.0f);
 				}
 				if (self->ad_airtank_time < G->time)
@@ -561,7 +562,7 @@ void ad_ClientPowerups (Ent self)
 			{
 				qc::sprint (self, QS ("Blast belt is failing\n"));
 				qc::stuffcmd (self, QS ("bf\n"));
-				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTBLASTBELT2), 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_AUTO, QS (qk::ad_SOUND_ARTBLASTBELT2), 1.0f, qk::ATTN_NORM);
 				QSETF (self, fld::ad_blastbelt_time, 485776, G->time + 1.0f);
 			}
 			if (self->ad_blastbelt_time < G->time)
@@ -583,7 +584,7 @@ void ad_ClientPowerups (Ent self)
 			{
 				qc::sprint (self, QS ("Jump Boots are wearing off\n"));
 				qc::stuffcmd (self, QS ("bf\n"));
-				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTJUMPBOOTS2), 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_AUTO, QS (qk::ad_SOUND_ARTJUMPBOOTS2), 1.0f, qk::ATTN_NORM);
 				QSETF (self, fld::ad_jumpboots_time, 485816, G->time + 1.0f);
 			}
 			if (self->ad_jumpboots_time < G->time)
@@ -605,7 +606,7 @@ void ad_ClientPowerups (Ent self)
 			{
 				qc::sprint (self, QS ("Sharpshooter has almost gone\n"));
 				qc::stuffcmd (self, QS ("bf\n"));
-				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTSHARP2), 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_AUTO, QS (qk::ad_SOUND_ARTSHARP2), 1.0f, qk::ATTN_NORM);
 				QSETF (self, fld::ad_sharpshoot_time, 485856, G->time + 1.0f);
 			}
 			if (self->ad_sharpshoot_time < G->time)
@@ -627,7 +628,7 @@ void ad_ClientPowerups (Ent self)
 			{
 				qc::sprint (self, QS ("Nail Piercer is wearing off\n"));
 				qc::stuffcmd (self, QS ("bf\n"));
-				qc::sound (self, qk::CHAN_AUTO, game::Str (G->ad_SOUND_ARTNAILP2), 1.0f, qk::ATTN_NORM);
+				qc::sound (self, qk::CHAN_AUTO, QS (qk::ad_SOUND_ARTNAILP2), 1.0f, qk::ATTN_NORM);
 				QSETF (self, fld::ad_nailpiercer_time, 485896, G->time + 1.0f);
 			}
 			if (self->ad_nailpiercer_time < G->time)

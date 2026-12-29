@@ -158,7 +158,7 @@ void DoSpawnRunes (Ent self)
 void SpawnRunes ()
 {
 	QCPP_FN (SpawnRunes);
-	if ((!G->deathmatch || !(float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_ENABLE_RUNES)) || G->runespawn)
+	if ((!G->deathmatch || !(float)((int)::gamecfg.value & (int)qk::GAMECFG_ENABLE_RUNES)) || G->runespawn)
 	{
 		return;
 	}
@@ -241,7 +241,7 @@ float VR_HasteActive (Ent who)
 float VR_Haste_FullAuto (Ent who)
 {
 	QCPP_FN (VR_Haste_FullAuto);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_haste_full_auto);
+	float t0 = qvr::vr_haste_full_auto.value;
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_HasteActive (who);
@@ -300,9 +300,9 @@ float RuneHasElder (Ent who)
 void RunePrecache ()
 {
 	QCPP_FN (RunePrecache);
-	if (qbi::cvar_hget (G->cvarh_deathmatch) != 0.0f)
+	if (::deathmatch.value != 0.0f)
 	{
-		if ((float)((int)qbi::cvar_hget (G->cvarh_gamecfg) & (int)qk::GAMECFG_ENABLE_RUNES) != 0.0f)
+		if ((float)((int)::gamecfg.value & (int)qk::GAMECFG_ENABLE_RUNES) != 0.0f)
 		{
 			bi::precache_model (QS ("progs/end1.mdl"));
 			bi::precache_model (QS ("progs/end2.mdl"));

@@ -606,8 +606,8 @@ void monster_ogre_real (Ent self)
 	{
 		return;
 	}
-	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_ogre, $paind5, ogre_paind5); // VR: knocked down (vr_knockdown.qc): down at paind5, from it it rises
-	qc::VR_Knockdown_SetupOwn (self, G->cvarh_vr_knockdown_chance_ogre, 85.0f, game::Fn (fnum::ogre_paind5));
+	// VR_Knockdown_SetupOwn(vr_knockdown_chance_ogre, $paind5, ogre_paind5); // VR: knocked down (vr_knockdown.qc): down at paind5, from it it rises
+	qc::VR_Knockdown_SetupOwn (self, 85.0f, game::Fn (fnum::ogre_paind5));
 	if (G->deathmatch != 0.0f)
 	{
 		bi::remove (self);
@@ -639,7 +639,7 @@ void monster_ogre_real (Ent self)
 	// (Quake VR ships the boss's multi-grenade: no pack needed)
 	if (!qc::MG_WorldCampaign () && (self->spawnflags <= 1.0f))
 	{
-		if (qbi::cvar_hget (G->cvarh_skill) > 0.0f)
+		if (::skill.value > 0.0f)
 		{
 			if (qbi::random () <= 0.25f)
 			{

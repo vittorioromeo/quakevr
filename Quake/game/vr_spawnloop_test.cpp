@@ -26,7 +26,7 @@ void VR_SpawnLoopTest_Frame ()
 {
 	QCPP_FN (VR_SpawnLoopTest_Frame);
 	float t1 = F (86474); // (read before written on a path: the VM's slot)
-	float ask = qbi::cvar_hget (G->cvarh_vr_dm_test);
+	float ask = qvr::vr_dm_test.value;
 	if (ask == 22.0f)
 	{
 		float t0 = QCPP_SNE (G->mapname, QS ("start"));

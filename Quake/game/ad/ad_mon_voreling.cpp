@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_voreling.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -540,7 +541,7 @@ void ad_monster_voreling ()
 		bi::precache_model (self->mdl);
 		bi::precache_model (self->ad_gib1mdl);
 		// Spit Projectile
-		bi::precache_model (Str (G->ad_MODEL_PROJ_VORE));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_VORE));
 	}
 	if (!(float)((int)self->spawnflags & (int)qk::ad_MON_VORELING_LARGE) || (self->ad_classtype == qk::ad_CT_CACHEVORELING))
 	{

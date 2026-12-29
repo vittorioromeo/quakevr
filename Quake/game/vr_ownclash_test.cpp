@@ -79,9 +79,9 @@ void VR_Clash_TestAll (Ent self)
 {
 	QCPP_FN (VR_Clash_TestAll);
 	qc::VR_Test_Begin (QS ("clashtest"));
-	float melee = qbi::cvar_hget (G->cvarh_vr_clash_melee);
-	float ranged = qbi::cvar_hget (G->cvarh_vr_clash_ranged);
-	float need = qbi::cvar_hget (G->cvarh_vr_clash_speed);
+	float melee = qvr::vr_clash_melee.value;
+	float ranged = qvr::vr_clash_ranged.value;
+	float need = qvr::vr_clash_speed.value;
 	bi::cvar_set (QS ("vr_clash_melee"), QS ("1"));
 	bi::cvar_set (QS ("vr_clash_ranged"), QS ("1"));
 	bi::cvar_set (QS ("vr_clash_speed"), QS ("1.5"));
@@ -287,7 +287,7 @@ void VR_Clash_TestFrame ()
 		G->self = Ent (was);
 		return;
 	}
-	float ask = qbi::cvar_hget (G->cvarh_vr_clash_test);
+	float ask = qvr::vr_clash_test.value;
 	if (!QI (ask))
 	{
 		return;

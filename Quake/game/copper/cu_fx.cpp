@@ -321,7 +321,7 @@ void cu_particlefield_get_spot (Ent self)
 	{
 		return;
 	}
-	if (QCPP_SEQ (self->target, G->cu_string_null))
+	if (QCPP_SEQ (self->target, game::Str {}))
 	{
 		self.set (&qfields::cu_buddy, self);
 		return;
@@ -517,7 +517,7 @@ void cu_misc_particlefield (Ent self)
 	bi::setmodel (self, self->model);
 	bi::setorigin (self, (self->absmin + self->absmax) * 0.5f);
 	self.set (&qfields::modelindex, 0.0f);
-	self.set (&qfields::model, G->cu_string_null);
+	self.set (&qfields::model, game::Str {});
 	self.set (&qfields::maxs, qk::VEC_ORIGIN);
 	self.set (&qfields::mins, qk::VEC_ORIGIN);
 	qc::cu_misc_particlefield_box (self);
@@ -797,7 +797,7 @@ void cu_target_explosion (Ent self)
 	{
 		self.set (&qfields::wait, 1.0f);
 	}
-	if (QCPP_SEQ (self->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (self->deathtype, game::Str {}))
 	{
 		self.set (&qfields::deathtype, QS ("joins the smithereens"));
 	}
@@ -1085,7 +1085,7 @@ void cu_air_bubbles (Ent self)
 	F (OFS_RETURN) = qc::cu_zeroconvertdefault (self->healamount, 1.0f);
 	QSETF (self, fld::cu_rand, 814275, F (OFS_RETURN));
 	self.set (&qfields::think, game::Fn (fnum::cu_air_bubbles_think));
-	t0 = QCPP_SEQ (self->targetname, G->cu_string_null);
+	t0 = QCPP_SEQ (self->targetname, game::Str {});
 	if (QI (t0))
 	{
 		t1 = (float)((int)self->spawnflags & (int)1.0f);
@@ -1096,7 +1096,7 @@ void cu_air_bubbles (Ent self)
 		                Str (QI (bi::vtos (self->origin).bits ())),
 		                QS (" with start_off and no targetname\n"));
 	}
-	if (QI (QCPP_SNE (self->targetname, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->targetname, game::Str {})))
 	{
 		self.set (&qfields::use, game::Fn (fnum::cu_air_bubbles_use));
 		self.set (&qfields::state, !(float)((int)self->spawnflags & (int)1.0f));
@@ -1122,7 +1122,7 @@ void cu_target_debris_use (Ent self)
 	int cu_chunk, t0;
 	glm::vec3 cu_org = QV (77458); // (read before written on a path: the VM's slot)
 	glm::vec3 cu_dir, v0;
-	if (QI (QCPP_SNE (self->noise, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise, game::Str {})))
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->noise, self->volume, self->distance);
 	}
@@ -1261,21 +1261,21 @@ void cu_target_debris (Ent self)
 			self.set (&qfields::mangle, qbi::normalize (self->mangle));
 		}
 	}
-	if (QI (QCPP_SNE (self->noise, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise, game::Str {})))
 	{
 		bi::precache_sound (self->noise);
 	}
-	if (QI (QCPP_SNE (self->model, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->model, game::Str {})))
 	{
 		bi::precache_model (self->model);
 		self.set (&qfields::cu_cnt, 1.0f);
-		if (!QI (QCPP_SNE (self->wad, G->cu_string_null)))
+		if (!QI (QCPP_SNE (self->wad, game::Str {})))
 		{
 			return;
 		}
 		bi::precache_model (self->wad);
 		self.set (&qfields::cu_cnt, 2.0f);
-		if (!QI (QCPP_SNE (self->map, G->cu_string_null)))
+		if (!QI (QCPP_SNE (self->map, game::Str {})))
 		{
 			return;
 		}
@@ -1319,7 +1319,7 @@ void cu_target_fade_find (Ent self)
 		return;
 	}
 	int cu_tf = G->world.ofs ();
-	if (QI (QCPP_SNE (self->target, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->target, game::Str {})))
 	{
 		while (frame.turn ())
 		{
@@ -1333,7 +1333,7 @@ void cu_target_fade_find (Ent self)
 	}
 	if (!QI ((float)((int)self->spawnflags & (int)qk::cu_SPAWN_ALT_TARG)))
 	{
-		if (QI (QCPP_SNE (self->cu_target2, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->cu_target2, game::Str {})))
 		{
 			while (frame.turn ())
 			{
@@ -1345,7 +1345,7 @@ void cu_target_fade_find (Ent self)
 				qc::cu_target_fade_add (self, Ent (cu_tf));
 			}
 		}
-		if (QI (QCPP_SNE (self->cu_target3, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->cu_target3, game::Str {})))
 		{
 			while (frame.turn ())
 			{
@@ -1357,7 +1357,7 @@ void cu_target_fade_find (Ent self)
 				qc::cu_target_fade_add (self, Ent (cu_tf));
 			}
 		}
-		if (QI (QCPP_SNE (self->cu_target4, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->cu_target4, game::Str {})))
 		{
 			while (frame.turn ())
 			{
@@ -1489,12 +1489,12 @@ void cu_target_fade_time_done (Ent self)
 	QCPP_FN (cu_target_fade_time_done);
 	if (self->state != 0.0f)
 	{
-		if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->noise2, game::Str {})))
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->noise2, self->volume, qk::ATTN_NORM);
 		}
 	}
-	else if (QI (QCPP_SNE (self->noise4, G->cu_string_null)))
+	else if (QI (QCPP_SNE (self->noise4, game::Str {})))
 	{
 		qc::sound (self, qk::CHAN_VOICE, self->noise4, self->volume, qk::ATTN_NORM);
 	}
@@ -1522,7 +1522,7 @@ void cu_target_fade_time (Ent self)
 	}
 	if (self->state != 0.0f)
 	{
-		if (QI (QCPP_SNE (self->noise, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->noise, game::Str {})))
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
 		}
@@ -1531,7 +1531,7 @@ void cu_target_fade_time (Ent self)
 	}
 	else
 	{
-		if (QI (QCPP_SNE (self->noise3, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->noise3, game::Str {})))
 		{
 			qc::sound (self, qk::CHAN_VOICE, self->noise3, self->volume, qk::ATTN_NORM);
 		}
@@ -1591,7 +1591,7 @@ void cu_target_fade_dist ()
 		if ((self->state == 3.0f) || (self->state == 1.0f))
 		{
 			self.set (&qfields::state, 0.0f);
-			if (QI (QCPP_SNE (self->noise4, G->cu_string_null)))
+			if (QI (QCPP_SNE (self->noise4, game::Str {})))
 			{
 				qc::sound (G->self, qk::CHAN_VOICE, self->noise4, self->volume, qk::ATTN_NORM);
 			}
@@ -1605,7 +1605,7 @@ void cu_target_fade_dist ()
 		if (self->state == 1.0f)
 		{
 			self.set (&qfields::state, 2.0f);
-			if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
+			if (QI (QCPP_SNE (self->noise2, game::Str {})))
 			{
 				qc::sound (G->self, qk::CHAN_VOICE, self->noise2, self->volume, qk::ATTN_NORM);
 			}
@@ -1616,7 +1616,7 @@ void cu_target_fade_dist ()
 	else if (self->state == 0.0f)
 	{
 		self.set (&qfields::state, 1.0f);
-		if (QI (QCPP_SNE (self->noise, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->noise, game::Str {})))
 		{
 			qc::sound (G->self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
 		}
@@ -1625,7 +1625,7 @@ void cu_target_fade_dist ()
 	else if (self->state == 2.0f)
 	{
 		self.set (&qfields::state, 3.0f);
-		if (QI (QCPP_SNE (self->noise3, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->noise3, game::Str {})))
 		{
 			qc::sound (G->self, qk::CHAN_VOICE, self->noise3, self->volume, qk::ATTN_NORM);
 		}
@@ -1640,7 +1640,7 @@ void cu_target_fade_hold_bottom ()
 	QCPP_FN (cu_target_fade_hold_bottom);
 	const Ent self = game::self ();
 	self.set (&qfields::state, qk::STATE_BOTTOM);
-	if (QI (QCPP_SNE (self->noise4, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise4, game::Str {})))
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, self->noise4, self->volume, qk::ATTN_NORM);
 	}
@@ -1663,7 +1663,7 @@ void cu_target_fade_hold_top ()
 	QCPP_FN (cu_target_fade_hold_top);
 	const Ent self = game::self ();
 	self.set (&qfields::state, qk::STATE_TOP);
-	if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise2, game::Str {})))
 	{
 		qc::sound (G->self, qk::CHAN_VOICE, self->noise2, self->volume, qk::ATTN_NORM);
 	}
@@ -1681,7 +1681,7 @@ void cu_target_fade_hold ()
 	{
 		qc::cu_target_fade_find (self);
 		self.set (&qfields::state, qk::STATE_UP);
-		if (QI (QCPP_SNE (self->noise, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->noise, game::Str {})))
 		{
 			qc::sound (G->self, qk::CHAN_VOICE, self->noise, self->volume, qk::ATTN_NORM);
 		}
@@ -1763,19 +1763,19 @@ void cu_target_fade (Ent self)
 	self.set (&qfields::alpha, qc::cu_zeroconvertdefault (self->alpha, 1.0f));
 	self.set (&qfields::cu_alpha2, qc::cu_zeroconvert (self->cu_alpha2));
 	self.set (&qfields::volume, qc::cu_zeroconvertdefault_saturate (self->volume, 1.0f));
-	if (QI (QCPP_SNE (self->noise, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise, game::Str {})))
 	{
 		bi::precache_sound (self->noise);
 	}
-	if (QI (QCPP_SNE (self->noise2, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise2, game::Str {})))
 	{
 		bi::precache_sound (self->noise2);
 	}
-	if (QI (QCPP_SNE (self->noise3, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise3, game::Str {})))
 	{
 		bi::precache_sound (self->noise3);
 	}
-	if (QI (QCPP_SNE (self->noise4, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->noise4, game::Str {})))
 	{
 		bi::precache_sound (self->noise4);
 	}

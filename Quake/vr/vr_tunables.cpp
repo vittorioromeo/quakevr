@@ -1,7 +1,7 @@
 // vr_tunables.cpp -- the tuning constants (vr_tunables.inc; vr_cvars.hpp, "Tuning constants"): their stand-in cvars
 // for the QC, and live tuning in a development build.
 //
-// Live tuning (every build but a release, QVR_RELEASE): each constant is an entry of tunables[], read where it is used
+// Live tuning (every build but a release, QVR_RELEASE): each constant is a variable of its own, read where it is used
 // as name.value / name.string (one load). It is set by:
 // - the console: `tune <name> <value>` (`tune <name>`: its value, default, range and help; `tune <part>`: the names
 //   holding it; `tune`: the ones changed), `tune_reset [name]` (all without one); tab completes the names;
@@ -200,16 +200,16 @@ extern "C" void VR_TunableTabList(const char* partial)
 
 #else // development build: live tuning
 
-Tunable tunables[tunableCount] = {
-    #define QVR_TUNABLE(name, def) {#name, def, tunableValue(def)},
+    // The values now: the defaults, or what tune set.
+    #define QVR_TUNABLE(name, def) Tunable name = {#name, def, tunableValue(def)};
+    #include "vr_tunables.inc"
+    #undef QVR_TUNABLE
+
+Tunable* const tunables[tunableCount] = {
+    #define QVR_TUNABLE(name, def) &name,
     #include "vr_tunables.inc"
     #undef QVR_TUNABLE
 };
-
-    // The generated area headers (tunables/, gen_tunable_areas.py) give each name its number in vr_tunables.inc.
-    #define QVR_TUNABLE(name, def) static_assert(&name == &tunables[tunableId_##name]);
-    #include "vr_tunables.inc"
-    #undef QVR_TUNABLE
 
 namespace
 {
@@ -345,8 +345,8 @@ void describe(int id)
 {
     const TunableRow& r = tunableRow(id);
     Con_Printf("%s = \"%s\"%s (default \"%s\")\n",
-               tunables[id].name,
-               tunables[id].string,
+               tunables[id]->name,
+               tunables[id]->string,
                tunableChanged(id) ? " [changed]" : "",
                tunableDefaults[id]);
     if (r.kind == TunableRow::Slider)
@@ -364,7 +364,7 @@ void describe(int id)
     }
     else
     {
-        Con_Printf("  %s (a text: tune %s \"...\")\n", r.label, tunables[id].name);
+        Con_Printf("  %s (a text: tune %s \"...\")\n", r.label, tunables[id]->name);
     }
     Con_Printf("  %s%s%s\n", tunableGroup(id), r.help && r.help[0] ? ": " : "", r.help ? r.help : "");
 }
@@ -375,7 +375,7 @@ void listChanged()
     {
         if (configFile.overrides[id])
         {
-            Con_Printf("  %s = \"%s\" (default \"%s\")\n", tunables[id].name, tunables[id].string, tunableDefaults[id]);
+            Con_Printf("  %s = \"%s\" (default \"%s\")\n", tunables[id]->name, tunables[id]->string, tunableDefaults[id]);
         }
     }
 }
@@ -401,13 +401,13 @@ void tune_f()
         int found = 0;
         for (int i = 0; i < tunableCount; i++)
         {
-            if (q_strcasestr(tunables[i].name, Cmd_Argv(1)))
+            if (q_strcasestr(tunables[i]->name, Cmd_Argv(1)))
             {
                 if (found < 60)
                 {
                     Con_Printf("  %s = \"%s\"%s\n",
-                               tunables[i].name,
-                               tunables[i].string,
+                               tunables[i]->name,
+                               tunables[i]->string,
                                configFile.overrides[i] ? " [changed]" : "");
                 }
                 found++;
@@ -436,7 +436,7 @@ void tune_f()
         value += Cmd_Argv(a);
     }
     tunableSet(id, value.cStr());
-    Con_Printf("%s = \"%s\"%s\n", tunables[id].name, tunables[id].string, configFile.overrides[id] ? "" : " (its default)");
+    Con_Printf("%s = \"%s\"%s\n", tunables[id]->name, tunables[id]->string, configFile.overrides[id] ? "" : " (its default)");
 }
 
 void tuneReset_f()
@@ -455,7 +455,7 @@ void tuneReset_f()
         return;
     }
     tunableReset(id);
-    Con_Printf("%s = \"%s\" (its default)\n", tunables[id].name, tunables[id].string);
+    Con_Printf("%s = \"%s\" (its default)\n", tunables[id]->name, tunables[id]->string);
 }
 
 // vr_tunables_test <step> (Misc/quakevr/tunables_test.sh): live tuning's round trip, every reader checked. Steps:
@@ -471,14 +471,14 @@ void testCheck(bool ok, const char* what)
     testTally.check(ok, "tunables_test", what);
 }
 
-// Every reader of a number: C++ (the name), the QC's cvar() (Cvar_VariableValue/String) and cvar_hmake/hget (the
+// Every reader of a number: C++ (the name), the QC's cvar() (Cvar_VariableValue/String) and bi::setting (the
 // stand-in tunableFind gives), the Tunables page's row (the stand-in).
 void testReaders(const char* name, float cxx, float want)
 {
     const cvar_t* standIn = tunableFind(name);
     testCheck(cxx == want, va("%s: C++ reads %g (want %g)", name, cxx, want));
     testCheck(Cvar_VariableValue(name) == want, va("%s: QC cvar() reads %g", name, Cvar_VariableValue(name)));
-    testCheck(standIn && standIn->value == want, va("%s: QC cvar_hget reads %g", name, standIn ? standIn->value : -1.f));
+    testCheck(standIn && standIn->value == want, va("%s: its stand-in reads %g", name, standIn ? standIn->value : -1.f));
 }
 
 void testExpectSet(bool set)
@@ -600,7 +600,7 @@ void tuneComplete(const char* partial)
 {
     for (int id = 0; id < tunableCount; id++)
     {
-        Con_OfferCompletion(tunables[id].name, partial, configFile.overrides[id] ? "changed" : "tunable");
+        Con_OfferCompletion(tunables[id]->name, partial, configFile.overrides[id] ? "changed" : "tunable");
     }
 }
 
@@ -674,8 +674,8 @@ void tunableSet(int id, const char* value)
         Z_Free(configFile.overrides[id]);
         configFile.overrides[id] = nullptr;
         configFile.overrideCount--;
-        tunables[id].string = tunableDefaults[id];
-        tunables[id].value  = tunableValue(tunableDefaults[id]);
+        tunables[id]->string = tunableDefaults[id];
+        tunables[id]->value  = tunableValue(tunableDefaults[id]);
     }
     else
     {
@@ -693,11 +693,11 @@ void tunableSet(int id, const char* value)
             configFile.overrideCount++;
         }
         configFile.overrides[id] = now;
-        tunables[id].string      = now;
-        tunables[id].value       = Q_atof(now);
+        tunables[id]->string     = now;
+        tunables[id]->value      = Q_atof(now);
     }
-    tunableStandIns[id].string = tunables[id].string;
-    tunableStandIns[id].value  = tunables[id].value;
+    tunableStandIns[id].string = tunables[id]->string;
+    tunableStandIns[id].value  = tunables[id]->value;
     configFile.fileDirty       = true;
     cvar_changes++; // (a map's menu panels draw again, vr_worldui.cpp: a tunable is no cvar, but a panel's text reads some)
 }
@@ -720,11 +720,11 @@ void tunablesInit()
     // (a constant's compile-time value is Q_atof of its default, as its cvar's was; a difference is a bug here)
     for (int id = 0; id < tunableCount; id++)
     {
-        if (tunables[id].value != Q_atof(tunableDefaults[id]))
+        if (tunables[id]->value != Q_atof(tunableDefaults[id]))
         {
             Con_Printf("VR: tuning constant %s: %.9g, not %.9g\n",
-                       tunables[id].name,
-                       tunables[id].value,
+                       tunables[id]->name,
+                       tunables[id]->value,
                        Q_atof(tunableDefaults[id]));
         }
     }
@@ -820,7 +820,7 @@ void tunableTakeConfigLine(const char* name, const char* value)
     }
     tunableSet(id, value);
     Con_Printf("\x02%s is a tuning constant now: the config's \"%s\" is kept in tunables.cfg (tune lists it)\n",
-               tunables[id].name,
+               tunables[id]->name,
                value);
 }
 
@@ -891,7 +891,7 @@ extern "C" int VR_TunablesWrite(void)
             if (configFile.overrides[id])
             {
                 file.text += "tune ";
-                file.text += tunables[id].name;
+                file.text += tunables[id]->name;
                 file.text += " \"";
                 file.text += configFile.overrides[id];
                 file.text += "\"\n";
@@ -951,9 +951,9 @@ extern "C" void VR_TunableTabList(const char* partial)
     using namespace qvr;
     for (int id = 0; id < tunableCount; id++)
     {
-        if (q_strcasestr(tunables[id].name, partial))
+        if (q_strcasestr(tunables[id]->name, partial))
         {
-            Con_OfferCompletion(tunables[id].name, partial, configFile.overrides[id] ? "changed" : "tunable");
+            Con_OfferCompletion(tunables[id]->name, partial, configFile.overrides[id] ? "changed" : "tunable");
         }
     }
 }

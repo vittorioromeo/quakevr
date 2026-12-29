@@ -380,7 +380,7 @@ void ad_setup_fog_controller (Ent self)
 		G->ad_fog_control.set (&qfields::ad_fog_diffcol, glm::vec3 (0.0f, 0.0f, 0.0f));
 		if (QCPP_SEQ (E (G->world)->ad_fog_dpextra, QS ("")))
 		{
-			G->ad_fog_control.set (&qfields::ad_fog_dpextra, game::Str (G->ad_DEF_FOGEXT));
+			G->ad_fog_control.set (&qfields::ad_fog_dpextra, QS ("1 0 8192 1024 32"));
 		}
 		else
 		{

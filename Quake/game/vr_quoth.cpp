@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/ad.h"
 #include "decls/ad_client.h"
@@ -255,7 +256,7 @@ void VR_Quoth_PointTrigger (game::Fn spawnfn)
 		// (not its angle)
 		game::self ().set (&qfields::mangle, glm::vec3 (0.0f, 0.0f, 0.0f));
 	}
-	game::self ().set (&qfields::model, game::Str (G->ad_MODEL_EMPTY));
+	game::self ().set (&qfields::model, QS (qk::ad_MODEL_EMPTY));
 	QCALLD (spawnfn);
 	game::self ().set (&qfields::mdl, QS (""));
 	bi::setsize (G->self, sz * -0.5f, sz * 0.5f);

@@ -64,7 +64,7 @@ void MG_TestFinish (Ent self)
 void MG_TestFrame ()
 {
 	QCPP_FN (MG_TestFrame);
-	float request = qbi::cvar_hget (G->cvarh_vr_mg_world_test);
+	float request = qvr::vr_mg_world_test.value;
 	if (!QI (request))
 	{
 		return;

@@ -205,7 +205,7 @@ void VR_Test_HitsMode (Ent self, Ent t)
 			{
 				heads = heads + 1.0f;
 			}
-			if (qbi::cvar_hget (G->cvarh_developer) > 1.0f)
+			if (::developer.value > 1.0f)
 			{
 				F (OFS_RETURN) = qbi::vlen (bi::hitmodel_rest (t, G->trace_endpos) - head);
 				bi::dprint (bi::sprintf (QS ("hittest head ray %d: the rest point %f from the head's middle (radius %f)\n"),
@@ -574,7 +574,7 @@ void VR_GrenShot_TestShoot ()
 		return;
 	}
 	glm::vec3 at = E (best)->origin + ((E (best)->mins + E (best)->maxs) * 0.5f);
-	float kind = qbi::cvar_hget (G->cvarh_vr_test_grenade_shot);
+	float kind = qvr::vr_test_grenade_shot.value;
 	float t0 = E (best)->owner.bits ();
 	float t1 = qbi::vlen (at - (E (G->self)->origin + E (G->self)->view_ofs));
 	bi::dprint (bi::sprintf (QS ("test: shooting %s (%s's) at %v, %.0f units away, %.0f u/s, shot box %.1f (kind %g)\n"),
@@ -646,7 +646,7 @@ void VR_Test_HeldProp (float xPick, float xHand)
 		float t0 = E (heldE)->carry_player == G->world;
 		if (QI (t0))
 		{
-			t1 = QCPP_SNE (E (heldE)->model, G->string_null);
+			t1 = QCPP_SNE (E (heldE)->model, game::Str {});
 		}
 		t0 = t0 && t1;
 		if (QI (t0))
@@ -705,17 +705,16 @@ void VR_GrenShot_TestDud ()
 	}
 	qc::VR_Carry_Release (qk::cVR_OffHand, Ent (g_));
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * self->v_viewangle.y);
-	glm::vec3 ahead = self->origin + (G->v_forward * qbi::cvar_hget (G->cvarh_vr_test_grenade_dist));
+	glm::vec3 ahead = self->origin + (G->v_forward * qvr::vr_test_grenade_dist.value);
 	bi::traceline (ahead + glm::vec3 (0.0f, 0.0f, 16.0f), ahead - glm::vec3 (0.0f, 0.0f, 256.0f), 1.0f, G->self);
 	bi::setorigin (Ent (g_),
 	               (G->trace_endpos - E (g_)->mins) +
-	                   (glm::vec3 (0.0f, 0.0f, 1.0f) *
-	                    (1.0f + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_test_grenade_height)))));
+	                   (glm::vec3 (0.0f, 0.0f, 1.0f) * (1.0f + qbi::max_ (0.0f, qvr::vr_test_grenade_height.value))));
 	Ent (g_).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 	Ent (g_).set (&qfields::vr_spin, glm::vec3 (0.0f, 0.0f, 0.0f));
 	Ent (g_).set (&qfields::vr_gren_lastvel, glm::vec3 (0.0f, 0.0f, 0.0f));
 	Ent (g_).set (&qfields::vr_gren_lastorg, E (g_)->origin);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_test_grenade_yours)))
+	if (!QI (qvr::vr_test_grenade_yours.value))
 	{
 		// (nobody's, as an enemy's lying about: your blows meet it, VR_Blow_Strikable)
 		Ent (g_).set (&qfields::owner, G->world);
@@ -796,7 +795,7 @@ void VR_Test_CrateCoverReport ()
 float VR_TestSpawn_FacingYaw (Ent p)
 {
 	QCPP_FN (VR_TestSpawn_FacingYaw);
-	float f = qbi::cvar_hget (G->cvarh_vr_test_spawn_facing);
+	float f = qvr::vr_test_spawn_facing.value;
 	if (f == 1.0f)
 	{
 		return bi::anglemod (E (p)->v_viewangle.y + 180.0f);
@@ -821,7 +820,7 @@ void VR_Test_Fling (Ent self)
 	glm::vec3 dir;
 	int p = self.ofs ();
 	int target = p;
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_test_fling_at)))
+	if (!QI (qvr::vr_test_fling_at.value))
 	{
 		target = G->world.ofs ();
 		best = 100000.0f;
@@ -871,11 +870,11 @@ void VR_Test_Fling (Ent self)
 		dir = qbi::normalize (dir);
 	}
 	float half = 0.5f * qbi::max_ (E (target)->size.x, E (target)->size.y);
-	t0 = qbi::cvar_hget (G->cvarh_vr_test_fling_speed);
+	t0 = qvr::vr_test_fling_speed.value;
 	float speed = t0 * qc::VRMetersToUnits ();
 	glm::vec3 at = mid - (dir * (half + 40.0f));
 	glm::vec3 vel = dir * speed;
-	if (qbi::cvar_hget (G->cvarh_vr_test_fling_away) != 0.0f)
+	if (qvr::vr_test_fling_away.value != 0.0f)
 	{
 		at = mid - (dir * (half - 4.0f));
 		vel = -1.0f * vel;
@@ -889,8 +888,8 @@ void VR_Test_Fling (Ent self)
 	bi::setorigin (Ent (prop), at - (0.5f * (E (prop)->mins + E (prop)->maxs)));
 	Ent (prop).set (&qfields::velocity, vel);
 	t0 = qc::VR_Thrown_Mass (Ent (prop));
-	t1 = qbi::cvar_hget (G->cvarh_vr_test_fling_speed);
-	int ternary = qbi::cvar_hget (G->cvarh_vr_test_fling_away) != 0.0f ? QS (", away from it").id () : QS ("").id ();
+	t1 = qvr::vr_test_fling_speed.value;
+	int ternary = qvr::vr_test_fling_away.value != 0.0f ? QS (", away from it").id () : QS ("").id ();
 	bi::dprint (bi::sprintf (QS ("fling test: %s (%.1f kg) at %s, %.1f m/s (%.0f u/s)%s; its health %.0f\n"),
 	                         E (prop)->classname.bits (),
 	                         t0,
@@ -993,7 +992,7 @@ void VR_Throw_TestUp (Ent self)
 	glm::vec3 top = qc::VRGetHeadPos (self);
 	// (its bottom just over your head)
 	top.z = (qbi::max_ (top.z, self->absmax.z) + 4.0f) - E (prop)->mins.z;
-	if (qbi::cvar_hget (G->cvarh_vr_test_throw_up_body) != 0.0f)
+	if (qvr::vr_test_throw_up_body.value != 0.0f)
 	{
 		// (at your chest, in your box)
 		top = (self->origin + glm::vec3 (0.0f, 0.0f, 16.0f)) -
@@ -1006,12 +1005,12 @@ void VR_Throw_TestUp (Ent self)
 	bi::setorigin (Ent (prop), v0 - (glm::vec3 (0.0f, 0.5f, 0.0f) * (E (prop)->mins.y + E (prop)->maxs.y)));
 	Ent (prop).set (&qfields::vr_spin, glm::vec3 (0.0f, 0.0f, 0.0f));
 	Ent (prop).set (&qfields::avelocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	v0 = glm::vec3 (0.0f, 0.0f, 1.0f) * qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed);
+	v0 = glm::vec3 (0.0f, 0.0f, 1.0f) * qvr::vr_test_throw_up_speed.value;
 	qc::VR_Carry_Throw (self, Ent (prop), v0 * qc::VRMetersToUnits ());
 	bi::dprint (bi::sprintf (QS ("throw test: %s thrown up from %v at %.1f m/s; your health %.0f\n"),
 	                         E (prop)->classname.bits (),
 	                         E (prop)->origin,
-	                         qbi::cvar_hget (G->cvarh_vr_test_throw_up_speed),
+	                         qvr::vr_test_throw_up_speed.value,
 	                         self->health));
 }
 } // namespace qc

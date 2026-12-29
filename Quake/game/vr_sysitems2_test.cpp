@@ -163,8 +163,8 @@ void VR_SysItems2Test_Start ()
 
 	// ad: AD's groups as hand pickups
 	{
-		const bool objects = qbi::cvar_hget (g.cvarh_vr_item_objects) != 0.0f;
-		const bool wear = qbi::cvar_hget (g.cvarh_vr_armor_wear) != 0.0f;
+		const bool objects = qvr::vr_item_objects.value != 0.0f;
+		const bool wear = qvr::vr_armor_wear.value != 0.0f;
 		const Ent art = adItem (base + glm::vec3 (48.0f, 48.0f, 0.0f), 300.0f); // ad_CG_ARTIFACT
 		const Ent key = adItem (base + glm::vec3 (-48.0f, 48.0f, 0.0f), 350.0f); // ad_CG_KEY
 		const Ent arm = adItem (base + glm::vec3 (48.0f, -48.0f, 0.0f), 275.0f); // ad_CG_ARMOR
@@ -211,7 +211,7 @@ void VR_SysItems2Test_Start ()
 	// does while it waits hidden for its trigger (ad_sepulcher): placed, its own touch is its th_die, never the carry's
 	// handtouch (itemTouch and VR_Carry_Handtouch called each other: a stack overflow at the flat player's touch)
 	{
-		const bool boxes = qbi::cvar_hget (g.cvarh_vr_forcegrabbable_health_boxes) != 0.0f;
+		const bool boxes = qvr::vr_forcegrabbable_health_boxes.value != 0.0f;
 		const Ent hp = bi::spawn ();
 		bi::setorigin (hp, base + glm::vec3 (-64.0f, 64.0f, 0.0f));
 		hp.set (&qfields::classname, Str::engine ("item_health"));

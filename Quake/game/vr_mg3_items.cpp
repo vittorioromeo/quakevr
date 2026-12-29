@@ -30,7 +30,7 @@ void MG3_armor_shard_touch ()
 {
 	QCPP_FN (MG3_armor_shard_touch);
 	if ((E (G->other)->health <= 0.0f) || QCPP_SNE (E (G->other)->classname, QS ("player")) ||
-	    QCPP_SEQ (E (G->self)->model, G->string_null))
+	    QCPP_SEQ (E (G->self)->model, game::Str {}))
 	{
 		return;
 	}
@@ -58,7 +58,7 @@ void MG3_armor_shard_touch ()
 	qc::sound (G->other, qk::CHAN_ITEM, QS ("items/armor1.wav"), 1.0f, qk::ATTN_NORM);
 	qc::stuffcmd (G->other, QS ("bf\n"));
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 }
 
 /*QUAKED item_armor_shard (0 .5 .8) (-16 -16 0) (16 16 56)
@@ -101,7 +101,7 @@ void MG3_ring_touch ()
 	QCPP_FN (MG3_ring_touch);
 	const Ent self = game::self ();
 	if (QCPP_SNE (E (G->other)->classname, QS ("player")) || (E (G->other)->health <= 0.0f) ||
-	    QCPP_SEQ (self->model, G->string_null))
+	    QCPP_SEQ (self->model, game::Str {}))
 	{
 		return;
 	}
@@ -109,7 +109,7 @@ void MG3_ring_touch ()
 	float t2 = QF (t1) != 0.0f;
 	if (QI (t2))
 	{
-		t2 = QCPP_SNE (self->target, G->string_null);
+		t2 = QCPP_SNE (self->target, game::Str {});
 	}
 	if (QF (t1) && t2)
 	{
@@ -225,7 +225,7 @@ void MG3_hellknight_head_touch ()
 {
 	QCPP_FN (MG3_hellknight_head_touch);
 	if (QCPP_SNE (E (G->other)->classname, QS ("player")) || (E (G->other)->health <= 0.0f) ||
-	    QCPP_SEQ (E (G->self)->model, G->string_null))
+	    QCPP_SEQ (E (G->self)->model, game::Str {}))
 	{
 		return;
 	}
@@ -241,7 +241,7 @@ void MG3_hellknight_head_touch ()
 	qc::sound (G->other, qk::CHAN_ITEM, QS ("player/tornoff2.wav"), 1.0f, qk::ATTN_NORM);
 	qc::stuffcmd (G->other, QS ("bf\n"));
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 }
 
 // vr_mg3_items.qc:163
@@ -249,7 +249,7 @@ void MG3_tette_touch ()
 {
 	QCPP_FN (MG3_tette_touch);
 	if (QCPP_SNE (E (G->other)->classname, QS ("player")) || (E (G->other)->health <= 0.0f) ||
-	    QCPP_SEQ (E (G->self)->model, G->string_null))
+	    QCPP_SEQ (E (G->self)->model, game::Str {}))
 	{
 		return;
 	}
@@ -264,7 +264,7 @@ void MG3_tette_touch ()
 	qc::sound (G->other, qk::CHAN_ITEM, QS ("misc/secret.wav"), 1.0f, qk::ATTN_NORM);
 	qc::stuffcmd (G->other, QS ("bf\n"));
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 }
 
 /*QUAKED item_head_hellknight (0 .5 .8) (-16 -16 -16) (16 16 40)
@@ -342,7 +342,7 @@ void MG3_sigil_touch ()
 {
 	QCPP_FN (MG3_sigil_touch);
 	if (QCPP_SNE (E (G->other)->classname, QS ("player")) || (E (G->other)->health <= 0.0f) ||
-	    QCPP_SEQ (E (G->self)->model, G->string_null))
+	    QCPP_SEQ (E (G->self)->model, game::Str {}))
 	{
 		return;
 	}
@@ -353,7 +353,7 @@ void MG3_sigil_touch ()
 	qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	qc::stuffcmd (G->other, QS ("bf\n"));
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 	G->serverflags = (float)((int)G->serverflags | (int)E (G->self)->style);
 }
 

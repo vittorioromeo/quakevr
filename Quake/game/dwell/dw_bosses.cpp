@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/dwell.h"
 #include "decls/base.h"
 #include "decls/combat.h"
@@ -766,7 +767,7 @@ void dw_d2_think (Ent self)
 			if (QCPP_SEQ (E (sh)->model, QS ("")))
 			{
 				// setmodel(sh, DW_D2_SHIELD_MDL);
-				bi::setmodel (Ent (sh), Str (G->DW_D2_SHIELD_MDL_));
+				bi::setmodel (Ent (sh), QS (qk::DW_D2_SHIELD_MDL));
 				bi::setorigin (Ent (sh), self->origin);
 			}
 			Ent (sh).set (&qfields::angles, self->angles);
@@ -974,7 +975,7 @@ void dw_monster_d2boss (Ent self)
 	bi::precache_model (QS ("progs/e2/marker.mdl"));
 	bi::precache_model (QS ("progs/e2/hell_rocket.mdl"));
 	// precache_model(DW_D2_SHIELD_MDL);
-	bi::precache_model (Str (G->DW_D2_SHIELD_MDL_));
+	bi::precache_model (QS (qk::DW_D2_SHIELD_MDL));
 	bi::precache_sound (QS ("d2boss/death.wav"));
 	int sh = bi::spawn ().ofs ();
 	Ent (sh).set (&qfields::classname, QS ("dw_d2_shield"));
@@ -1158,7 +1159,7 @@ Ent DW_HellShot (Ent self, glm::vec3 org, glm::vec3 dir, float spd, float hurt, 
 	// (it hits what it flies into, never another of its kind: they start together)
 	Ent (b).set (&qfields::solid, qk::SOLID_TRIGGER);
 	// setmodel(b, DW_HELL_MDL);
-	bi::setmodel (Ent (b), Str (G->DW_HELL_MDL_));
+	bi::setmodel (Ent (b), QS (qk::DW_HELL_MDL));
 	bi::setsize (Ent (b), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (b), org);
 	glm::vec3 v0 = qbi::normalize (dir) * spd;
@@ -1183,7 +1184,7 @@ Ent DW_HellPiece (Ent self, glm::vec3 org)
 	Ent (b).set (&qfields::owner, self);
 	Ent (b).set (&qfields::movetype, qk::MOVETYPE_NOCLIP);
 	// setmodel(b, DW_HELL_MDL);
-	bi::setmodel (Ent (b), Str (G->DW_HELL_MDL_));
+	bi::setmodel (Ent (b), QS (qk::DW_HELL_MDL));
 	bi::setsize (Ent (b), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
 	bi::setorigin (Ent (b), org);
 	G->dw_hell_shots = G->dw_hell_shots + 1.0f;
@@ -1610,7 +1611,7 @@ void dw_target_bullethell (Ent self)
 		return;
 	}
 	// precache_model(DW_HELL_MDL);
-	bi::precache_model (Str (G->DW_HELL_MDL_));
+	bi::precache_model (QS (qk::DW_HELL_MDL));
 	bi::precache_model (QS ("progs/e2/hell_rocket.mdl"));
 	bi::precache_model (QS ("progs/e2/marker.mdl"));
 	self.set (&qfields::use, game::Fn (fnum::dw_bullethell_use));

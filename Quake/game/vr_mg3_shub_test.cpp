@@ -67,7 +67,7 @@ void MG3_ST_Report ()
 {
 	QCPP_FN (MG3_ST_Report);
 	int m = bi::find (G->world, fld::classname, QS ("monster_oldone_new")).ofs ();
-	float t0 = qbi::cvar_hget (G->cvarh_vr_campaign);
+	float t0 = qvr::vr_campaign.value;
 	F (OFS_RETURN) = qc::MG3_Shub_Available ();
 	bi::dprint (
 	    bi::sprintf (QS ("mg3shubtest: report map %s campaign %g skill %g data %g\n"), G->mapname, t0, G->skill, F (OFS_RETURN)));
@@ -1005,7 +1005,7 @@ void MG3_ShubTestFrame ()
 		G->other = Ent (oo);
 		G->activator = Ent (oa);
 	}
-	float request = qbi::cvar_hget (G->cvarh_vr_mg3_shubtest);
+	float request = qvr::vr_mg3_shubtest.value;
 	if (!QI (request))
 	{
 		return;

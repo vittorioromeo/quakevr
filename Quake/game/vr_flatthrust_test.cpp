@@ -96,9 +96,8 @@ void VR_FT_Case ()
 float VR_FT_Shots ()
 {
 	QCPP_FN (VR_FT_Shots);
-	// float() VR_FT_Shots = { return (cvar_hget(cvarh_scratch1) == 1) && (vr_et_on == 58) && (vr_et_case != 2) && (vr_et_case != 4); };
-	return (qbi::cvar_hget (G->cvarh_scratch1) == 1.0f) && (G->vr_et_on == 58.0f) && (G->vr_et_case != 2.0f) &&
-	       (G->vr_et_case != 4.0f);
+	// float() VR_FT_Shots = { return (scratch1 == 1) && (vr_et_on == 58) && (vr_et_case != 2) && (vr_et_case != 4); };
+	return (::scratch1.value == 1.0f) && (G->vr_et_on == 58.0f) && (G->vr_et_case != 2.0f) && (G->vr_et_case != 4.0f);
 }
 
 // vr_flatthrust_test.qc:63

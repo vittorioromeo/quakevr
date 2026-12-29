@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/frikbot.h"
 #include "decls/vr.h"
 #include "decls/vr_run.h"
@@ -144,7 +145,7 @@ void bot_lost (Ent self, Ent targ, float success)
 		}
 		if ((float)((int)E (targ)->flags & (int)qk::FL_ITEM) != 0.0f)
 		{
-			if (QCPP_SEQ (E (targ)->model, G->string_null))
+			if (QCPP_SEQ (E (targ)->model, game::Str {}))
 			{
 				targ.set (&qfields::_last, G->world);
 			}
@@ -177,7 +178,7 @@ void bot_check_lost (Ent self, Ent targ)
 		{
 			qc::bot_lost (self, targ, 1.0f);
 		}
-		else if (QCPP_SEQ (E (targ)->model, G->string_null))
+		else if (QCPP_SEQ (E (targ)->model, game::Str {}))
 		{
 			qc::bot_lost (self, targ, 1.0f);
 		}
@@ -666,7 +667,7 @@ float priority_for_thing (Ent thing)
 {
 	QCPP_FN (priority_for_thing);
 	float thisp, isThrownWeapon, t0, t1;
-	t0 = qbi::cvar_hget (G->cvarh_vr_verbosebots) != 0.0f;
+	t0 = qvr::vr_verbosebots.value != 0.0f;
 	if (QI (t0))
 	{
 		game::bprint (QS ("priority_for_thing("), E (thing)->netname, QS (")\n"));
@@ -687,7 +688,7 @@ float priority_for_thing (Ent thing)
 	t0 = t0 || t1;
 	if (QI (t0))
 	{
-		t1 = QCPP_SNE (E (thing)->model, G->string_null);
+		t1 = QCPP_SNE (E (thing)->model, game::Str {});
 	}
 	t0 = t0 && t1;
 	if (QI (t0))
@@ -779,7 +780,7 @@ float priority_for_thing (Ent thing)
 					t0 = E (G->self)->armorvalue <= 100.0f;
 					if (QI (t0))
 					{
-						t1 = QCPP_SNE (E (thing)->classname, G->ITEM_NAME_ARMOR1_);
+						t1 = QCPP_SNE (E (thing)->classname, QS (qk::ITEM_NAME_ARMOR1));
 					}
 					if (t0 && t1)
 					{
@@ -791,7 +792,7 @@ float priority_for_thing (Ent thing)
 						t0 = E (G->self)->armorvalue <= 150.0f;
 						if (QI (t0))
 						{
-							t1 = QCPP_SEQ (E (thing)->classname, G->ITEM_NAME_ARMORINV_);
+							t1 = QCPP_SEQ (E (thing)->classname, QS (qk::ITEM_NAME_ARMORINV));
 						}
 						if (t0 && t1)
 						{
@@ -916,7 +917,7 @@ void bot_look_for_crap (float scope)
 	{
 		radius = 500.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_verbosebots) != 0.0f)
+	if (qvr::vr_verbosebots.value != 0.0f)
 	{
 		game::bprint (QS ("bot_look_for_crap("), scope, QS (") [radius: "), radius, QS ("]\n"));
 	}
@@ -928,7 +929,7 @@ void bot_look_for_crap (float scope)
 	while (frame.turn () && foe)
 	{
 		float thatp = qc::priority_for_thing (Ent (foe));
-		if (qbi::cvar_hget (G->cvarh_vr_verbosebots) != 0.0f)
+		if (qvr::vr_verbosebots.value != 0.0f)
 		{
 			game::bprint (QS (" -> "), thatp, QS ("\n\n"));
 		}
@@ -949,7 +950,7 @@ void bot_look_for_crap (float scope)
 	}
 	if (best == G->world.ofs ())
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_verbosebots) != 0.0f)
+		if (qvr::vr_verbosebots.value != 0.0f)
 		{
 			bi::bprint (QS ("found nothing (best == world)\n"));
 		}
@@ -960,7 +961,7 @@ void bot_look_for_crap (float scope)
 	if (!QI (qc::target_onstack (game::self (), Ent (best))))
 	{
 		qc::target_add (game::self (), Ent (best));
-		if (qbi::cvar_hget (G->cvarh_vr_verbosebots) != 0.0f)
+		if (qvr::vr_verbosebots.value != 0.0f)
 		{
 			game::bprint (QS ("added best:"), E (best)->netname, QS ("\n"));
 		}
@@ -1126,7 +1127,7 @@ void BotAI ()
 		game::self ().set (&qfields::vr_botnav, G->world);
 		return;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_bot_freeze) != 0.0f)
+	if (qvr::vr_bot_freeze.value != 0.0f)
 	{
 		game::self ().set (&qfields::button3, 0.0f);
 		game::self ().set (&qfields::button2, 0.0f);

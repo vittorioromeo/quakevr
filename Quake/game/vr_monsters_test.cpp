@@ -223,7 +223,7 @@ void VR_MonstersTest_HitProbe ()
 void VR_MonstersTest_Frame ()
 {
 	QCPP_FN (VR_MonstersTest_Frame);
-	float request = qbi::cvar_hget (G->cvarh_vr_test_monsters);
+	float request = qvr::vr_test_monsters.value;
 	if (!QI (request))
 	{
 		return;

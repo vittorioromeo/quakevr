@@ -103,7 +103,7 @@ void shellsCase (Ent p, float hand, float i, float hs)
 	letGoCarried (p, hand, hs);
 	const bool stowed = !held (p, hand, box) && qc::VR_AmmoUtil_GetAmmoCountByAmmoId (p, aid) > 0.0f;
 	expect (carried && stowed, "shells box let go at a holster: into the pack", hand, i);
-	if (!QCPP_SEQ (E (box)->model, G->string_null))
+	if (!QCPP_SEQ (E (box)->model, game::Str {}))
 	{
 		bi::remove (box);
 	}
@@ -117,7 +117,7 @@ void brickCase (Ent p, float hand, float i, float hs)
 	const Ent brick = qc::VR_FSW_Brick (p, hand);
 	const bool carried = held (p, hand, brick);
 	letGoCarried (p, hand, hs);
-	const bool dropped = !held (p, hand, brick) && !QCPP_SEQ (E (brick)->model, G->string_null) &&
+	const bool dropped = !held (p, hand, brick) && !QCPP_SEQ (E (brick)->model, game::Str {}) &&
 	                     E (brick)->carry_player != p;
 	expect (carried && dropped, "brick let go at a holster: dropped loose there", hand, i);
 	bi::remove (brick);
@@ -153,7 +153,7 @@ bool magCase (Ent p, float hand, float i, float hs)
 	{
 		Con_Printf ("sysitems_vr_test: magazine: reserve 50, %g taken, %g after the let-go\n", reserveTaken, reserveBack);
 	}
-	if (mag != G->world && !QCPP_SEQ (E (mag)->model, G->string_null) && !held (p, hand, mag))
+	if (mag != G->world && !QCPP_SEQ (E (mag)->model, game::Str {}) && !held (p, hand, mag))
 	{
 		bi::remove (mag);
 	}
@@ -173,7 +173,7 @@ void gunCases (Ent p, float hand, float i, float hs)
 	        hand,
 	        i);
 	qc::setHolsterWeapon (p, hs, 0.0f);
-	qc::setHolsterWeaponModel (p, hs, G->string_null);
+	qc::setHolsterWeaponModel (p, hs, game::Str {});
 	qc::setHolsterWeaponFlags (p, hs, 0.0f);
 	qc::VRSetEntHolsterWeaponInst (p, hs, G->world);
 
@@ -221,7 +221,7 @@ void VR_SysItemsVrTest_Start ()
 		s.flags[i] = qc::getHolsterWeaponFlags (p, hs);
 		s.inst[i] = qc::VRGetEntHolsterWeaponInst (p, hs);
 		qc::setHolsterWeapon (p, hs, 0.0f); // (every holster empty to start each case)
-		qc::setHolsterWeaponModel (p, hs, G->string_null);
+		qc::setHolsterWeaponModel (p, hs, game::Str {});
 		qc::VRSetEntHolsterWeaponInst (p, hs, G->world);
 	}
 	s.w1 = E (p)->weapon;
@@ -256,7 +256,7 @@ void VR_SysItemsVrTest_Start ()
 	{
 		const float hs = qc::VR_FlatHolster_Hotspot (static_cast<float> (i));
 		qc::setHolsterWeapon (p, hs, 0.0f);
-		qc::setHolsterWeaponModel (p, hs, G->string_null);
+		qc::setHolsterWeaponModel (p, hs, game::Str {});
 		qc::setHolsterWeaponFlags (p, hs, 0.0f);
 		qc::VRSetEntHolsterWeaponInst (p, hs, G->world);
 		if (s.wid[i] != widFist)

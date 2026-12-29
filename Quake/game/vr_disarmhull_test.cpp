@@ -266,8 +266,8 @@ void VR_DHT_Frame ()
 	QSETF (pl, fld::flags, 744865, (float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET));
 	if (G->vr_agt_step == 0.0f)
 	{
-		G->vr_dht_kind = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
-		G->vr_dht_disarm = qbi::cvar_hget (G->cvarh_vr_agrunt_disarm);
+		G->vr_dht_kind = qvr::vr_agrunt_test_kind.value;
+		G->vr_dht_disarm = qvr::vr_agrunt_disarm.value;
 		bi::cvar_set (QS ("vr_agrunt_disarm"), QS ("1"));
 		G->vr_dht_k = 0.0f;
 		G->vr_dht_w = 0.0f;
@@ -368,7 +368,7 @@ void VR_DHT_Frame ()
 	}
 	if (G->vr_agt_step == 5.0f)
 	{
-		G->vr_dht_debug = qbi::cvar_hget (G->cvarh_vr_debug_disarm);
+		G->vr_dht_debug = qvr::vr_debug_disarm.value;
 		bi::cvar_set (QS ("vr_debug_disarm"), QS ("1"));
 		int t92 = qc::VR_AGT_Spawn (WID_SHOTGUN, 200.0f).ofs ();
 		g_ = t92;

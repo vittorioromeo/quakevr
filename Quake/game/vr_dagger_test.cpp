@@ -253,7 +253,7 @@ void VR_DG_Frame ()
 	if (((G->vr_et_case == 6.0f) || t33) && !qc::VR_FlatPlay (Ent (p)))
 	{
 		float dag = G->vr_et_case == 6.0f;
-		float want = qbi::cvar_hget (G->cvarh_vr_embed_skewer_depth) * (dag != 0.0f ? 0.5f : 1.0f);
+		float want = qvr::vr_embed_skewer_depth.value * (dag != 0.0f ? 0.5f : 1.0f);
 		if (G->vr_et_s == 0.0f)
 		{
 			bi::setorigin (Ent (p), G->vr_eh_home);
@@ -353,7 +353,7 @@ void VR_DG_Frame ()
 			t28 = E (g__77522)->vr_skewer_p.ofs () == p;
 			bi::sprintf (QS ("%s: a limb skewered"), dag != 0.0f ? QS ("dagger").id () : QS ("sword").id ());
 			qc::VR_Test_Check (t28, game::Str (QI (F (OFS_RETURN))));
-			float shift = dag != 0.0f ? 0.0f : qbi::cvar_hget (G->cvarh_vr_embed_skewer_gap) * E (g__77522)->vr_skewer_slot;
+			float shift = dag != 0.0f ? 0.0f : qvr::vr_embed_skewer_gap.value * E (g__77522)->vr_skewer_slot;
 			t28 = qbi::fabs (back2 - (want + shift)) < 0.5f;
 			bi::sprintf (QS ("%s: the limb's middle %.1f from the tip (wanted %.1f); %.1f from the hilt end (%.1f long)"),
 			             dag != 0.0f ? QS ("dagger").id () : QS ("sword").id (),

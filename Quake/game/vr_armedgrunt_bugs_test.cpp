@@ -178,9 +178,9 @@ void VR_AGBT_Pickup ()
 	{
 		// vr_agbt_count = 2 * VR_AGBT_MELEE * VR_AGBT_SOURCES;
 		G->vr_agbt_count = 48.0f;
-		G->vr_agbt_keep = qbi::cvar_hget (G->cvarh_scratch1);
+		G->vr_agbt_keep = ::scratch1.value;
 		G->vr_agbt_case = G->vr_agbt_keep > 0.0f ? G->vr_agbt_keep - 1.0f : 0.0f;
-		G->vr_agbt_val2 = qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind);
+		G->vr_agbt_val2 = qvr::vr_agrunt_test_kind.value;
 		G->vr_agt_step = 1.0f;
 	}
 	if (G->vr_agt_step == 1.0f)
@@ -435,7 +435,7 @@ void VR_AGBT_Friendly ()
 	int p = G->vr_agt_player.ofs ();
 	if (G->vr_agt_step == 0.0f)
 	{
-		G->vr_agbt_care = qbi::cvar_hget (G->cvarh_vr_agrunt_friendly_care);
+		G->vr_agbt_care = qvr::vr_agrunt_friendly_care.value;
 		G->vr_agbt_case = 0.0f;
 		G->vr_agt_step = 1.0f;
 	}
@@ -511,7 +511,7 @@ void VR_AGBT_Friendly ()
 	}
 	float hits = G->vr_ag_ff_hits - G->vr_agbt_val;
 	float pdmg = G->vr_ag_player_dmg - G->vr_agt_dmg0;
-	const float actual = qbi::cvar_hget (G->cvarh_vr_agrunt_friendly_care);
+	const float actual = qvr::vr_agrunt_friendly_care.value;
 	qc::VR_AGT_Check (QS ("friendly care phase applied"), actual == G->vr_agbt_case);
 	F (OFS_RETURN) = actual;
 	qc::VR_AGT_Print (Str (QI (

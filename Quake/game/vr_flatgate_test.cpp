@@ -194,7 +194,7 @@ void VR_FGT_Walk (game::Ent p)
 void VR_FlatGateTest_Frame ()
 {
 	QCPP_FN (VR_FlatGateTest_Frame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_flatgate_test);
+	float ask = qvr::vr_flatgate_test.value;
 	if (!QI (ask))
 	{
 		return;

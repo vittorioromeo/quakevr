@@ -98,10 +98,7 @@ void eject (int which)
 	       running ? "running: the motion he carries is his velocity" : "still: he carries no motion");
 	const int before = qcvm->num_edicts - 1;
 	const int lastBefore = newMag (p.ofs (), 0);
-	qc::VR_Reload_EjectOut (p,
-	                        handMain,
-	                        qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_flat_mag_eject_speed)),
-	                        Str::engine ("magmomtest"));
+	qc::VR_Reload_EjectOut (p, handMain, qbi::max_ (0.0f, qvr::vr_flat_mag_eject_speed.value), Str::engine ("magmomtest"));
 	p.set (&qfields::velocity, glm::vec3 (0.0f)); // (his own running stops: only the magazine's flight is watched)
 	int r = newMag (p.ofs (), before);
 	if (!r)

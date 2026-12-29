@@ -5,7 +5,6 @@
 #include "game_consts.h"
 #include "vr_armedkinds.h"
 #include "vr_ogrevariants.h"
-#include "../vr/cvars/vr_cvars_misc_a.hpp"
 #include "../vr/vr_loadouts.hpp"
 #include "../vr/vr_shared_world.hpp"
 #include "decls/vr.h"
@@ -174,9 +173,9 @@ float VR_AGR_Rand ()
 void VR_AGR_SeedSet (glm::vec3 seed)
 {
 	QCPP_FN (VR_AGR_SeedSet);
-	float c = qc::VR_AGR_Mod (qbi::fabs (qbi::rint (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_seed))), 30011.0f);
+	float c = qc::VR_AGR_Mod (qbi::fabs (qbi::rint (qvr::vr_agrunt_repl_seed.value)), 30011.0f);
 	// (a seed set by hand deals the same in every run: the run's own left out)
-	if (G->vr_map_content_seed > 0.0f && qbi::cvar_hget (G->cvarh_vr_agrunt_repl_seed) == 0.0f)
+	if (G->vr_map_content_seed > 0.0f && qvr::vr_agrunt_repl_seed.value == 0.0f)
 	{
 		// (0: as before)
 		float t0 = c + 1.0f;
@@ -228,15 +227,15 @@ void VR_AGR_MaybeBayonet (Ent g_)
 	}
 	if (G->skill < 1.0f)
 	{
-		ternary = G->cvarh_vr_agrunt_bayonet_chance_easy;
+		ternary = qvr::vr_agrunt_bayonet_chance_easy.value;
 	}
 	else
 	{
 		ternary = G->skill < 2.0f
-		              ? G->cvarh_vr_agrunt_bayonet_chance_normal
-		              : (G->skill < 3.0f ? G->cvarh_vr_agrunt_bayonet_chance_hard : G->cvarh_vr_agrunt_bayonet_chance_nm);
+		              ? qvr::vr_agrunt_bayonet_chance_normal.value
+		              : (G->skill < 3.0f ? qvr::vr_agrunt_bayonet_chance_hard.value : qvr::vr_agrunt_bayonet_chance_nm.value);
 	}
-	float chance = qbi::cvar_hget (ternary);
+	float chance = ternary;
 	if (chance <= 0.0f)
 	{
 		return;
@@ -275,16 +274,16 @@ void VR_AGR_MaybeBayonet (Ent g_)
 float VR_AGR_InScope ()
 {
 	QCPP_FN (VR_AGR_InScope);
-	float c = qbi::cvar_hget (G->cvarh_vr_campaign);
+	float c = qvr::vr_campaign.value;
 	if (qc::AD_Rules () || (c == 6.0f))
 	{
-		return float (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_ad) != 0.0f);
+		return float (qvr::vr_agrunt_repl_ad.value != 0.0f);
 	}
 	if ((c == 1.0f) || (c == 2.0f))
 	{
-		return float (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_mp) != 0.0f);
+		return float (qvr::vr_agrunt_repl_mp.value != 0.0f);
 	}
-	return float (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_id) != 0.0f);
+	return float (qvr::vr_agrunt_repl_id.value != 0.0f);
 }
 
 // vr_armedrepl.qc:173
@@ -530,7 +529,7 @@ float VR_AGR_Eligible (float t, float code)
 		return qc::AD_Rules ();
 	}
 	// (Wild Weaponry: owned or not)
-	float t0 = qbi::cvar_hget (G->cvarh_vr_run_wildweapons);
+	float t0 = qvr::vr_run_wildweapons.value;
 	if (!(t0 != 0.0f))
 	{
 		F (OFS_RETURN) = qc::VR_AGR_Owned (G->vr_ag_dec_wid);
@@ -542,8 +541,8 @@ float VR_AGR_Eligible (float t, float code)
 float VR_AGR_RareOk ()
 {
 	QCPP_FN (VR_AGR_RareOk);
-	float from = qbi::cvar_hget (G->cvarh_vr_agrunt_repl_rare_map);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_run_wildweapons);
+	float from = qvr::vr_agrunt_repl_rare_map.value;
+	float t0 = qvr::vr_run_wildweapons.value;
 	float t1 = from <= 0.0f;
 	t0 = t0 || t1;
 	if (!QI (t0))
@@ -620,41 +619,39 @@ float VR_AGR_SkillMult ()
 	float sk = qbi::rint (G->skill);
 	if (sk <= 0.0f)
 	{
-		ternary = G->cvarh_vr_agrunt_repl_skill0;
+		ternary = qvr::vr_agrunt_repl_skill0.value;
 	}
 	else
 	{
 		if (sk == 1.0f)
 		{
-			ternary_77502 = G->cvarh_vr_agrunt_repl_skill1;
+			ternary_77502 = qvr::vr_agrunt_repl_skill1.value;
 		}
 		else
 		{
 			if (sk == 2.0f)
 			{
-				ternary_77503 = G->cvarh_vr_agrunt_repl_skill2;
+				ternary_77503 = qvr::vr_agrunt_repl_skill2.value;
 			}
 			else
 			{
-				ternary_77503 = G->cvarh_vr_agrunt_repl_skill3;
+				ternary_77503 = qvr::vr_agrunt_repl_skill3.value;
 			}
 			ternary_77502 = ternary_77503;
 		}
 		ternary = ternary_77502;
 	}
 	float h = ternary;
-	return qbi::max_ (0.0f, qbi::cvar_hget (h));
+	return qbi::max_ (0.0f, h);
 }
 
 // vr_armedrepl.qc:335
 float VR_AGR_Varied ()
 {
 	QCPP_FN (VR_AGR_Varied);
-	return (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_common) > 0.0f) ||
-	       (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_uncommon) > 0.0f) ||
-	       (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_rare) > 0.0f) ||
-	       (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_dual) > 0.0f) ||
-	       (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_gunaxe) > 0.0f);
+	return (qvr::vr_agrunt_repl_common.value > 0.0f) || (qvr::vr_agrunt_repl_uncommon.value > 0.0f) ||
+	       (qvr::vr_agrunt_repl_rare.value > 0.0f) || (qvr::vr_agrunt_repl_dual.value > 0.0f) ||
+	       (qvr::vr_agrunt_repl_gunaxe.value > 0.0f);
 }
 
 // vr_armedrepl.qc:346
@@ -692,8 +689,8 @@ float VR_AGR_SideBlade (float r)
 {
 	QCPP_FN (VR_AGR_SideBlade);
 	float ternary;
-	float wa = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_axe));
-	float wd = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_agrunt_w_dagger));
+	float wa = qbi::max_ (0.0f, qvr::vr_agrunt_w_axe.value);
+	float wd = qbi::max_ (0.0f, qvr::vr_agrunt_w_dagger.value);
 	if (wd <= 0.0f)
 	{
 		return WID_AXE;
@@ -784,23 +781,22 @@ void VR_AKN_Pick (float, glm::vec3 seed)
 	G->vr_agr_gunaxe = 0.0f;
 	G->vr_agr_tier = 0.0f;
 	G->vr_akn_ngun = qc::VR_AKN_GunCount ();
-	float ws = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_sword));
+	float ws = qbi::max_ (0.0f, qvr::vr_rangedknights_w_sword.value);
 	float t0 = qc::VR_AG_Decode (WID_ADCROSSBOW);
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::AD_Rules ();
 	}
-	float wx = t0 && F (OFS_RETURN) ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_crossbow)) : 0.0f;
-	// float wc = VR_AG_Decode(WID_CHAINSAW) ? max(0, cvar_hget(cvarh_vr_rangedknights_w_chainsaw)) : 0;
-	float wc = qc::VR_AG_Decode (14.0f) != 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_chainsaw))
-	                                            : 0.0f;
-	float wg = G->vr_akn_ngun > 0.0f ? qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_rangedknights_w_gun)) : 0.0f;
+	float wx = t0 && F (OFS_RETURN) ? qbi::max_ (0.0f, qvr::vr_rangedknights_w_crossbow.value) : 0.0f;
+	// float wc = VR_AG_Decode(WID_CHAINSAW) ? max(0, vr_rangedknights_w_chainsaw) : 0;
+	float wc = qc::VR_AG_Decode (14.0f) != 0.0f ? qbi::max_ (0.0f, qvr::vr_rangedknights_w_chainsaw.value) : 0.0f;
+	float wg = G->vr_akn_ngun > 0.0f ? qbi::max_ (0.0f, qvr::vr_rangedknights_w_gun.value) : 0.0f;
 	float r = qc::VR_AGR_Rand () * (((ws + wx) + wc) + wg);
 	float r2 = qc::VR_AGR_Rand ();
 	float rk = qc::VR_AGR_Rand ();
 	if (((((ws + wx) + wc) + wg) <= 0.0f) || (r < ws))
 	{
-		if (r2 < qc::VR_AGR_Unit (qbi::cvar_hget (G->cvarh_vr_rangedknights_dual)))
+		if (r2 < qc::VR_AGR_Unit (qvr::vr_rangedknights_dual.value))
 		{
 			// (two swords: VR_AG_Pairs' one-handed blades)
 			G->vr_agr_code2 = WID_SWORD;
@@ -811,7 +807,7 @@ void VR_AKN_Pick (float, glm::vec3 seed)
 	{
 		G->vr_agr_code = WID_ADCROSSBOW;
 		G->vr_agr_tier = 1.0f;
-		if (r2 < qc::VR_AGR_Unit (qbi::cvar_hget (G->cvarh_vr_rangedknights_xbow_sword)))
+		if (r2 < qc::VR_AGR_Unit (qvr::vr_rangedknights_xbow_sword.value))
 		{
 			// (the crossbow and his sword: VR_AGR_GunAxe's gun and blade)
 			G->vr_agr_code2 = WID_SWORD;
@@ -850,7 +846,7 @@ static void VR_AGR_SettingsPick (float kind, glm::vec3 seed)
 	QCPP_FN (VR_AGR_Pick);
 	float t91;
 	if (kind == armed::ogre || kind == qk::VR_AM_DGUARD || kind == qk::VR_AM_DCROSSBOW ||
-	    (qc::VR_AKN_IsKnight (kind) != 0.0f && qbi::cvar_hget (G->cvarh_vr_run_rangedknights) == 0.0f))
+	    (qc::VR_AKN_IsKnight (kind) != 0.0f && qvr::vr_run_rangedknights.value == 0.0f))
 	{
 		const qvr::loadouts::Loadout own = ownOf (kind);
 		qc::VR_AGR_SeedSet (seed);
@@ -876,9 +872,9 @@ static void VR_AGR_SettingsPick (float kind, glm::vec3 seed)
 	G->vr_agr_n2 = qc::VR_AGR_TierCount (2.0f);
 	G->vr_agr_n3 = qc::VR_AGR_TierCount (3.0f);
 	float rareOk = qc::VR_AGR_RareOk ();
-	G->vr_agr_cr = rareOk && (G->vr_agr_n3 > 0.0f) ? qc::VR_AGR_Unit (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_rare) * m) : 0.0f;
-	G->vr_agr_cu = G->vr_agr_n2 > 0.0f ? qc::VR_AGR_Unit (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_uncommon) * m) : 0.0f;
-	G->vr_agr_cc = G->vr_agr_n1 > 0.0f ? qc::VR_AGR_Unit (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_common) * m) : 0.0f;
+	G->vr_agr_cr = rareOk && (G->vr_agr_n3 > 0.0f) ? qc::VR_AGR_Unit (qvr::vr_agrunt_repl_rare.value * m) : 0.0f;
+	G->vr_agr_cu = G->vr_agr_n2 > 0.0f ? qc::VR_AGR_Unit (qvr::vr_agrunt_repl_uncommon.value * m) : 0.0f;
+	G->vr_agr_cc = G->vr_agr_n1 > 0.0f ? qc::VR_AGR_Unit (qvr::vr_agrunt_repl_common.value * m) : 0.0f;
 	float sum = (G->vr_agr_cr + G->vr_agr_cu) + G->vr_agr_cc;
 	if (sum > 1.0f)
 	{
@@ -903,8 +899,7 @@ static void VR_AGR_SettingsPick (float kind, glm::vec3 seed)
 	}
 	float w1 = G->vr_ag_dec_wid;
 	float f1 = G->vr_ag_dec_flags;
-	if (rd < qc::VR_AGR_Unit (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_dual) * m) && qc::VR_AG_Pairable (w1, f1) &&
-	    !qc::VR_AG_Big (w1, f1))
+	if (rd < qc::VR_AGR_Unit (qvr::vr_agrunt_repl_dual.value * m) && qc::VR_AG_Pairable (w1, f1) && !qc::VR_AG_Big (w1, f1))
 	{
 		float k = 0.0f;
 		while (frame.turn ())
@@ -927,7 +922,7 @@ static void VR_AGR_SettingsPick (float kind, glm::vec3 seed)
 			k = k + 1.0f;
 		}
 	}
-	if ((rg < qc::VR_AGR_Unit (qbi::cvar_hget (G->cvarh_vr_agrunt_repl_gunaxe) * m)) && qc::VR_AG_DualGun (w1, f1))
+	if ((rg < qc::VR_AGR_Unit (qvr::vr_agrunt_repl_gunaxe.value * m)) && qc::VR_AG_DualGun (w1, f1))
 	{
 		// (its own roll, the last: every other loadout as before)
 		G->vr_agr_code2 = qc::VR_AGR_SideBlade (qc::VR_AGR_Rand ());
@@ -1131,7 +1126,7 @@ void VR_AGR_MarkNative (Ent g_)
 float VR_AGR_Replace (float kind)
 {
 	QCPP_FN (VR_AGR_Replace);
-	if ((G->vr_am_spawning || (G->vr_agr_hold > 0.0f)) || !qbi::cvar_hget (G->cvarh_vr_agrunt_repl))
+	if ((G->vr_am_spawning || (G->vr_agr_hold > 0.0f)) || !qvr::vr_agrunt_repl.value)
 	{
 		return 0.0f;
 	}
@@ -1227,13 +1222,13 @@ float VR_AKN_Replace ()
 	{
 		if (kind == qk::VR_AM_KNIGHT)
 		{
-			ternary_77502 = G->cvarh_vr_agknight;
+			ternary_77502 = qvr::vr_agknight.value;
 		}
 		else
 		{
-			ternary_77502 = G->cvarh_vr_agdknight;
+			ternary_77502 = qvr::vr_agdknight.value;
 		}
-		t1 = kind == armed::ogre ? qvr::vr_agogre.value == 0.0f : !qbi::cvar_hget (ternary_77502);
+		t1 = kind == armed::ogre ? qvr::vr_agogre.value == 0.0f : !ternary_77502;
 	}
 	if (QF (t0) || t1)
 	{
@@ -1309,7 +1304,7 @@ float VR_AKN_Replace ()
 	{
 		game::self ().set (&qfields::weapon, WID_SWORD);
 		// (Ranged Knights: his pool's roll, as a grunt replacement's)
-		t0 = QI (qbi::cvar_hget (G->cvarh_vr_run_rangedknights) != 0.0f || ruled (rollKind) ? 1.0f : 0.0f);
+		t0 = QI (qvr::vr_run_rangedknights.value != 0.0f || ruled (rollKind) ? 1.0f : 0.0f);
 		if (t0)
 		{
 			QSETV (OFS_RETURN, qc::VR_AGR_SeedOf (G->self, rollKind));
@@ -1518,11 +1513,11 @@ void VR_AGR_Precache ()
 {
 	QCPP_FN (VR_AGR_Precache);
 	float t, i;
-	const bool knights = qbi::cvar_hget (G->cvarh_vr_agknight) != 0.0f;
-	const bool on[] = {qbi::cvar_hget (G->cvarh_vr_agrunt_repl) != 0.0f,
-	                   qbi::cvar_hget (G->cvarh_vr_agrunt_repl) != 0.0f,
+	const bool knights = qvr::vr_agknight.value != 0.0f;
+	const bool on[] = {qvr::vr_agrunt_repl.value != 0.0f,
+	                   qvr::vr_agrunt_repl.value != 0.0f,
 	                   knights,
-	                   qbi::cvar_hget (G->cvarh_vr_agdknight) != 0.0f,
+	                   qvr::vr_agdknight.value != 0.0f,
 	                   knights,
 	                   knights,
 	                   qvr::vr_agogre.value != 0.0f};
@@ -1536,14 +1531,14 @@ void VR_AGR_Precache ()
 			qc::VR_AGR_PrecacheRules (static_cast<float> (row));
 		}
 	}
-	float t0 = qbi::cvar_hget (G->cvarh_vr_run_rangedknights);
+	float t0 = qvr::vr_run_rangedknights.value;
 	float t1 = t0 != 0.0f;
 	if (QI (t1))
 	{
-		t1 = qbi::cvar_hget (G->cvarh_vr_agknight);
+		t1 = qvr::vr_agknight.value;
 		if (!(t1 != 0.0f))
 		{
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agdknight);
+			F (OFS_RETURN) = qvr::vr_agdknight.value;
 		}
 		t1 = t1 || F (OFS_RETURN);
 	}
@@ -1576,7 +1571,7 @@ void VR_AGR_Precache ()
 		bi::precache_sound (QS ("weapons/pkup.wav"));
 		qc::VR_AG_PlayPrecache ();
 	}
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_agrunt_repl)))
+	if (!QI (qvr::vr_agrunt_repl.value))
 	{
 		return;
 	}
@@ -1741,7 +1736,7 @@ float VR_AGR_NatFires (float kind, float s)
 	{
 		return (s == 6.0f) || (s == 10.0f);
 	}
-	return (s == 5.0f) || (((s == 6.0f) || (s == 7.0f)) && qbi::cvar_hget (G->cvarh_vr_grunt_burst));
+	return (s == 5.0f) || (((s == 6.0f) || (s == 7.0f)) && qvr::vr_grunt_burst.value);
 }
 
 // vr_armedrepl.qc:879
@@ -1918,7 +1913,7 @@ void VR_AGR_NativeShot (Ent p)
 	else
 	{
 		G->vr_fire_spread_extra = qc::VR_AGAI_SpreadExtra (game::self (), 0.0f);
-		t0 = QI (qbi::cvar_hget (G->cvarh_vr_grunt_burst) != 0.0f);
+		t0 = QI (qvr::vr_grunt_burst.value != 0.0f);
 		if (t0)
 		{
 			qc::army_burst_round ();

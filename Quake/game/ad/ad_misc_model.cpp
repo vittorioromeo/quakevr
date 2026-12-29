@@ -592,7 +592,7 @@ void ad_misc_model_off (Ent self)
 	// Reset loop counter
 	qc::ad_misc_model_loopreset (self);
 	// hide bmodel surface
-	self.set (&qfields::model, G->ad_string_null);
+	self.set (&qfields::model, game::Str {});
 	// Create baseline
 	self.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	self.set (&qfields::solid, qk::SOLID_NOT);

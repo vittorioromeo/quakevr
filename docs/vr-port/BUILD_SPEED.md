@@ -207,7 +207,7 @@ the results bit-exact against upstream.
 The game's globals are one struct of thousands of members, too slow to parse in every file. Each game file includes a
 view instead (`gview/<file>.h`): the globals it names, at their real offsets and types, so `G->name` reads the same.
 The build makes the views (`<build>/gameviews`, by `Misc/quakevr/game_gview.py`) before the game compiles, so a file may
-name another global without a further step. A build needs Python for it, on every platform. `Quake/game/gview` must not
+name another global, or a setting (`qvr::vr_x`, `::skill`), without a further step. A build needs Python for it, on every platform. `Quake/game/gview` must not
 exist: a merge that brings it back (an older branch) stops the build; delete the folder.
 
 ## The heaviest TUs' backend
@@ -220,7 +220,6 @@ What keeps the longest compiles short. Keep these when you edit there:
   `[[gnu::noinline]]` constructors: arrays of them no longer unroll in every file.
 - Large steps with one caller are `[[gnu::noinline]]` in `buildShell` (vr_agarmor) and `VR_SetupViewEntities`
   (vr_view): they run once a frame or less, so the call costs nothing.
-- `vr_cvars_gen.cpp`: the game's cvar handles are a table and one loop. A new handle is a row.
 
 To find a file's heavy functions, look for `OptFunction` events in its `-ftime-trace` output.
 

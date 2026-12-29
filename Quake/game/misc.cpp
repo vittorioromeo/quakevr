@@ -209,7 +209,7 @@ void light_torch_small_walltorch (Ent self)
 	bi::setmodel (self, QS ("progs/flame.mdl"));
 	if (G->vr_spawn_live != 0.0f)
 	{
-		if (qbi::cvar_hget (G->cvarh_vr_walltorch) != 0.0f)
+		if (qvr::vr_walltorch.value != 0.0f)
 		{
 			qc::VR_WallTorch_Setup (self);
 		}
@@ -231,7 +231,7 @@ void light_torch_small_walltorch (Ent self)
 	{
 		qc::FireAmbient (self);
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_walltorch) != 0.0f)
+	if (qvr::vr_walltorch.value != 0.0f)
 	{
 		qc::VR_WallTorch_Setup (self);
 		return;
@@ -376,7 +376,7 @@ void VR_Explobox_Impact (float xSpeed)
 {
 	QCPP_FN (VR_Explobox_Impact);
 	qc::VR_SolidProp_Impact (xSpeed);
-	float threshold = qbi::cvar_hget (G->cvarh_vr_explobox_impact);
+	float threshold = qvr::vr_explobox_impact.value;
 	if (((threshold <= 0.0f) || (xSpeed < threshold) || (E (G->self)->takedamage == qk::DAMAGE_NO)) ||
 	    E (G->self)->health <= 0.0f)
 	{
@@ -393,7 +393,7 @@ void VR_Explobox_Impact (float xSpeed)
 void VR_Explobox_Setup (Ent self)
 {
 	QCPP_FN (VR_Explobox_Setup);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_explobox_physics)))
+	if (!QI (qvr::vr_explobox_physics.value))
 	{
 		return;
 	}

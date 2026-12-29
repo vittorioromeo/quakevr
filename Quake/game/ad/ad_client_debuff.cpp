@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_client.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -235,7 +236,7 @@ void ad_ClientDeBuff ()
 			}
 			else if (E (G->self)->ad_bleeding != 0.0f)
 			{
-				qc::sound (G->self, qk::CHAN_VOICE, game::Str (G->ad_SOUND_HEARTBEAT), 1.0f, qk::ATTN_IDLE);
+				qc::sound (G->self, qk::CHAN_VOICE, QS (qk::ad_SOUND_HEARTBEAT), 1.0f, qk::ATTN_IDLE);
 			}
 			else if (E (G->self)->ad_poisoned != 0.0f)
 			{

@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_ai.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
@@ -44,11 +45,11 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	{
 		if (G->ad_ext_dppart != 0.0f)
 		{
-			bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_TEEXPLODE)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+			bi::pointparticles (bi::particleeffectnum (QS (qk::ad_DPP_TEEXPLODE)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 		}
 		else
 		{
-			ad_spr_name = G->ad_SEXP_SMALL;
+			ad_spr_name = QS (qk::ad_SEXP_SMALL).id ();
 			ad_spr_count = 5.0f;
 			ad_spr_speed = 0.100000001f;
 		}
@@ -57,11 +58,11 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	{
 		if (G->ad_ext_dppart != 0.0f)
 		{
-			bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_TEEXPLODE)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+			bi::pointparticles (bi::particleeffectnum (QS (qk::ad_DPP_TEEXPLODE)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 		}
 		else
 		{
-			ad_spr_name = G->ad_SEXP_MED;
+			ad_spr_name = QS (qk::ad_SEXP_MED).id ();
 			ad_spr_count = 13.0f;
 			ad_spr_speed = 0.0500000007f;
 		}
@@ -70,11 +71,11 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	{
 		if (G->ad_ext_dppart != 0.0f)
 		{
-			bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_TEEXPLODE)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+			bi::pointparticles (bi::particleeffectnum (QS (qk::ad_DPP_TEEXPLODE)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 		}
 		else
 		{
-			ad_spr_name = G->ad_SEXP_BIG;
+			ad_spr_name = QS (qk::ad_SEXP_BIG).id ();
 			ad_spr_count = 16.0f;
 			ad_spr_speed = 0.0500000007f;
 		}
@@ -83,11 +84,11 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	{
 		if (G->ad_ext_dppart != 0.0f)
 		{
-			bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_TEPLASMA)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+			bi::pointparticles (bi::particleeffectnum (QS (qk::ad_DPP_TEPLASMA)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 		}
 		else
 		{
-			ad_spr_name = G->ad_SEXP_PLASMA_SMALL;
+			ad_spr_name = QS (qk::ad_SEXP_PLASMA_SMALL).id ();
 			ad_spr_count = 12.0f;
 			ad_spr_speed = 0.0500000007f;
 		}
@@ -96,11 +97,11 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	{
 		if (G->ad_ext_dppart != 0.0f)
 		{
-			bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_TEPLASMABIG)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+			bi::pointparticles (bi::particleeffectnum (QS ("TE_PLASMABIG")), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 		}
 		else
 		{
-			ad_spr_name = G->ad_SEXP_PLASMA_BIG;
+			ad_spr_name = QS (qk::ad_SEXP_PLASMA_BIG).id ();
 			ad_spr_count = 12.0f;
 			ad_spr_speed = 0.0500000007f;
 		}
@@ -109,11 +110,11 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	{
 		if (G->ad_ext_dppart != 0.0f)
 		{
-			bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_TEPOISON)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+			bi::pointparticles (bi::particleeffectnum (QS (qk::ad_DPP_TEPOISON)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 		}
 		else
 		{
-			ad_spr_name = G->ad_SEXP_POISON_SMALL;
+			ad_spr_name = QS (qk::ad_SEXP_POISON_SMALL).id ();
 			ad_spr_count = 12.0f;
 			ad_spr_speed = 0.0500000007f;
 		}
@@ -122,11 +123,11 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 	{
 		if (G->ad_ext_dppart != 0.0f)
 		{
-			bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_TEPOISONMED)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+			bi::pointparticles (bi::particleeffectnum (QS ("TE_POISONBIG")), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 		}
 		else
 		{
-			ad_spr_name = G->ad_SEXP_POISON_MED;
+			ad_spr_name = QS (qk::ad_SEXP_POISON_MED).id ();
 			ad_spr_count = 12.0f;
 			ad_spr_speed = 0.0500000007f;
 			// else if (ad_sprite_type == ad_EXPLODE_ELECT_SMALL || ad_sprite_type == ad_EXPLODE_ELECT_MED
@@ -139,11 +140,11 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 		{
 			if (G->ad_ext_dppart != 0.0f)
 			{
-				bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_TEPLASMA)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+				bi::pointparticles (bi::particleeffectnum (QS (qk::ad_DPP_TEPLASMA)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 			}
 			else
 			{
-				ad_spr_name = G->ad_SEXP_ELECTRIC;
+				ad_spr_name = QS (qk::ad_SEXP_ELECTRIC).id ();
 				ad_spr_count = 4.0f;
 				ad_spr_speed = 0.100000001f;
 			}
@@ -152,11 +153,11 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 		{
 			if (G->ad_ext_dppart != 0.0f)
 			{
-				bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_TEPLASMA)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+				bi::pointparticles (bi::particleeffectnum (QS (qk::ad_DPP_TEPLASMA)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 			}
 			else
 			{
-				ad_spr_name = G->ad_SEXP_ICE_BIG;
+				ad_spr_name = QS (qk::ad_SEXP_ICE_BIG).id ();
 				ad_spr_count = 9.0f;
 				ad_spr_speed = 0.100000001f;
 			}
@@ -165,11 +166,11 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 		{
 			if (G->ad_ext_dppart != 0.0f)
 			{
-				bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_TEBSMOKE)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+				bi::pointparticles (bi::particleeffectnum (QS ("TE_BSMOKE")), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 			}
 			else
 			{
-				ad_spr_name = G->ad_SBURST_SMOKE;
+				ad_spr_name = QS (qk::ad_SBURST_SMOKE).id ();
 				ad_spr_count = 6.0f;
 				ad_spr_speed = 0.0500000007f;
 			}
@@ -178,11 +179,11 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 		{
 			if (G->ad_ext_dppart != 0.0f)
 			{
-				bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_TEBFLAME)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+				bi::pointparticles (bi::particleeffectnum (QS ("TE_BFLAME")), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 			}
 			else
 			{
-				ad_spr_name = G->ad_SBURST_FLAME;
+				ad_spr_name = QS (qk::ad_SBURST_FLAME).id ();
 				ad_spr_count = 6.0f;
 				ad_spr_speed = 0.0500000007f;
 			}
@@ -191,11 +192,11 @@ void ad_SpawnExplosion (float ad_sprite_type, glm::vec3 ad_org, Str ad_expl_soun
 		{
 			if (G->ad_ext_dppart != 0.0f)
 			{
-				bi::pointparticles (bi::particleeffectnum (Str (G->ad_DPP_TEBPOISON)), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
+				bi::pointparticles (bi::particleeffectnum (QS ("TE_BPOISON")), ad_org, glm::vec3 (0.0f, 0.0f, 0.0f), 1.0f);
 			}
 			else
 			{
-				ad_spr_name = G->ad_SBURST_POISON;
+				ad_spr_name = QS (qk::ad_SBURST_POISON).id ();
 				ad_spr_count = 6.0f;
 				ad_spr_speed = 0.0500000007f;
 			}
@@ -246,7 +247,7 @@ void ad_SpawnProjectileSmoke (glm::vec3 ad_org, float ad_velrnd, float ad_upbase
 	G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SMOKE));
+	bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SMOKE));
 	bi::setorigin (G->ad_newmis, ad_org);
 	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	if (ad_velrnd > 0.0f)
@@ -271,7 +272,7 @@ void ad_SpawnVelocitySmoke (glm::vec3 ad_org, glm::vec3 ad_veldir, float ad_velb
 	G->ad_newmis.set (&qfields::ad_classgroup, qk::ad_CG_TEMPENT);
 	G->ad_newmis.set (&qfields::movetype, qk::MOVETYPE_TOSS);
 	G->ad_newmis.set (&qfields::solid, qk::SOLID_NOT);
-	bi::setmodel (G->ad_newmis, Str (G->ad_MODEL_PROJ_SMOKE));
+	bi::setmodel (G->ad_newmis, QS (qk::ad_MODEL_PROJ_SMOKE));
 	bi::setorigin (G->ad_newmis, ad_org);
 	bi::setsize (G->ad_newmis, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	G->ad_newmis.set (&qfields::velocity, ad_veldir * (ad_velbase + (qbi::random () * ad_velrnd)));
@@ -285,19 +286,19 @@ void ad_ProjectileType (Ent ad_source, Ent ad_targ)
 	QCPP_FN (ad_ProjectileType);
 	if (E (ad_source)->ad_poisonous != 0.0f)
 	{
-		bi::setmodel (ad_targ, Str (G->ad_MODEL_PROJ_FLESHP));
+		bi::setmodel (ad_targ, QS (qk::ad_MODEL_PROJ_FLESHP));
 		ad_targ.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 	}
 	else
 	{
 		if (E (ad_source)->ad_classgroup == qk::ad_CG_ROBOT || E (ad_source)->ad_classgroup == qk::ad_CG_STONE)
 		{
-			bi::setmodel (ad_targ, Str (G->ad_MODEL_PROJ_SMOKE));
+			bi::setmodel (ad_targ, QS (qk::ad_MODEL_PROJ_SMOKE));
 			ad_targ.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_STONE);
 		}
 		else
 		{
-			bi::setmodel (ad_targ, Str (G->ad_MODEL_PROJ_FLESH));
+			bi::setmodel (ad_targ, QS (qk::ad_MODEL_PROJ_FLESH));
 			ad_targ.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_BLOOD);
 		}
 	}
@@ -382,7 +383,7 @@ void ad_spawn_touchblood (Ent ad_source, Ent ad_targ, float ad_damage)
 	{
 		G->vr_ad_blood_watched = G->vr_ad_blood_watched + 1.0f;
 	}
-	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
+	if (qvr::vr_debug_shots.value != 0.0f)
 	{
 		bi::bprint (bi::sprintf (QS ("adshots: blood on %s (%s)\n"),
 		                         E (ad_targ)->classname.bits (),

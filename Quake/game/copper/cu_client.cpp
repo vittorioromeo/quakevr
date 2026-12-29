@@ -961,7 +961,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 		bi::bprint (QS ("\n"));
 		return;
 	}
-	if (QCPP_SNE (E (cu_attacker)->deathtype, G->cu_string_null) && QCPP_SNE (E (cu_attacker)->classname, QS ("player")))
+	if (QCPP_SNE (E (cu_attacker)->deathtype, game::Str {}) && QCPP_SNE (E (cu_attacker)->classname, QS ("player")))
 	{
 		bi::bprint (self->netname);
 		bi::bprint (QS (" "));
@@ -1035,7 +1035,7 @@ void cu_ClientObituary (Ent self, float cu_dmgtype)
 				bi::bprint (QS (" is no rocket surgeon\n"));
 				return;
 			}
-			if (QI (QCPP_SNE (E (self->dmg_inflictor)->deathtype, G->cu_string_null)))
+			if (QI (QCPP_SNE (E (self->dmg_inflictor)->deathtype, game::Str {})))
 			{
 				bi::bprint (QS (" "));
 				bi::bprint (E (self->dmg_inflictor)->deathtype);

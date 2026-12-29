@@ -21,10 +21,10 @@ enum TunableId : int
 };
 
 #ifndef QVR_RELEASE
-extern Tunable tunables[tunableCount]; // (vr_tunables.cpp) the values now: the defaults, or what tune set
+extern Tunable* const tunables[tunableCount]; // (vr_tunables.cpp) each constant by its number
 #endif
 
 } // namespace qvr
 
-// The names: a reference into tunables[] (a development build) or a constexpr Tunable (a release), by area.
+// The names: a variable (a development build) or a constexpr Tunable (a release), by area.
 #include "tunables/vr_tunables_all.hpp"

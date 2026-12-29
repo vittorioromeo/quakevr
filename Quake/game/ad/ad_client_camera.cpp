@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_client.h"
 #include "decls/ad.h"
 #include "decls/frikbot.h"
@@ -70,7 +71,7 @@ void ad_SetupIntermissionCamera ()
 	G->ad_camera_ent.set (&qfields::movetype, qk::MOVETYPE_NONE);
 	G->ad_camera_ent.set (&qfields::solid, qk::SOLID_NOT);
 	bi::setorigin (G->ad_camera_ent, E (ad_intercam)->origin);
-	bi::setmodel (G->ad_camera_ent, Str (G->ad_MODEL_EMPTY));
+	bi::setmodel (G->ad_camera_ent, QS (qk::ad_MODEL_EMPTY));
 	G->ad_camera_ent.set (&qfields::mangle, E (ad_intercam)->angles);
 	G->ad_camera_ent.set (&qfields::count, 1.0f);
 	G->ad_camera_ent.set (&qfields::owner, G->ad_camera_ent);
@@ -274,10 +275,10 @@ void ad_StartIntermissionCamera ()
 		// no more damage
 		game::self ().set (&qfields::takedamage, qk::DAMAGE_NO);
 		// Hide player model
-		bi::setmodel (G->self, Str (G->ad_MODEL_EMPTY));
+		bi::setmodel (G->self, QS (qk::ad_MODEL_EMPTY));
 		bi::setsize (G->self, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		// No vmodel updates
-		game::self ().set (&qfields::weaponmodel, G->ad_string_null);
+		game::self ().set (&qfields::weaponmodel, game::Str {});
 		// reset all frames
 		game::self ().set (&qfields::weaponframe, 0.0f);
 		game::self ().set (&qfields::frame, 0.0f);

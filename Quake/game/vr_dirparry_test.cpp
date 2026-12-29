@@ -420,11 +420,11 @@ void VR_DRPT_Apply (Ent p)
 void VR_DRPT_TimingCurve ()
 {
 	QCPP_FN (VR_DRPT_TimingCurve);
-	float w = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_timed_window));
-	float f = qbi::max_ (0.00100000005f, qbi::cvar_hget (G->cvarh_vr_dirparry_offtime_fade));
-	float gr = qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_late_grace));
-	float lf = qbi::max_ (0.00100000005f, qbi::cvar_hget (G->cvarh_vr_dirparry_late_fade));
-	float least = qbi::min_ (1.0f, qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_dirparry_offtime)));
+	float w = qbi::max_ (0.0f, qvr::vr_dirparry_timed_window.value);
+	float f = qbi::max_ (0.00100000005f, qvr::vr_dirparry_offtime_fade.value);
+	float gr = qbi::max_ (0.0f, qvr::vr_dirparry_late_grace.value);
+	float lf = qbi::max_ (0.00100000005f, qvr::vr_dirparry_late_fade.value);
+	float least = qbi::min_ (1.0f, qbi::max_ (0.0f, qvr::vr_dirparry_offtime.value));
 	float mid = (1.0f + least) * 0.5f;
 	float ok = (qc::VR_DRP_TimingShare (0.0f, 0.0f) == 1.0f) && (qc::VR_DRP_TimingShare (w, 0.0f) == 1.0f) &&
 	           (qc::VR_DRP_TimingShare (0.0f, gr) == 1.0f) &&
@@ -570,7 +570,7 @@ void VR_DRPT_Judge (Ent g_, float c)
 		const float lenient = G->vr_drp_lims.x, zero = G->vr_drp_lims.y;
 		const float marks = (zero - G->vr_drp_off) / qbi::max_ (1.0f, zero - lenient);
 		extra = G->vr_drp_hand >= 0.0f && G->vr_drp_sweep.z < -0.7f && qbi::fabs (qdot (G->vr_drp_sweep, tl)) < 0.3f &&
-		        marks < qbi::cvar_hget (G->cvarh_vr_dirparry_threshold);
+		        marks < qvr::vr_dirparry_threshold.value;
 	}
 	if (c == 9.0f)
 	{
@@ -584,7 +584,7 @@ void VR_DRPT_Judge (Ent g_, float c)
 	}
 	if (c == 10.0f)
 	{
-		bi::ftos (qbi::cvar_hget (G->cvarh_vr_dirparry_contact));
+		bi::ftos (qvr::vr_dirparry_contact.value);
 		got = bi::sprintf (QS ("%s; contact distance %s (case 7: %.1f units apart)"), got, F (OFS_RETURN), G->vr_drpt_gap7)
 		          .id ();
 	}
@@ -623,7 +623,7 @@ void VR_DRPT_Judge (Ent g_, float c)
 		float dp = qc::VR_AG_SegDist (G->vr_drp_fx_at, G->vr_drp_fx_at, G->vr_drp_pa, G->vr_drp_pb);
 		float de = qc::VR_AG_SegDist (G->vr_drp_fx_at, G->vr_drp_fx_at, G->vr_drp_ea, G->vr_drp_eb);
 		// (the meeting: the middle of the nearest points)
-		float half = (qbi::max_ (0.5f, qbi::cvar_hget (G->cvarh_vr_dirparry_contact)) * 0.5f) + 0.00999999978f;
+		float half = (qbi::max_ (0.5f, qvr::vr_dirparry_contact.value) * 0.5f) + 0.00999999978f;
 		ok = (hurt == 0.0f) && (parries == 1.0f) && (fx == 1.0f) &&
 		     (qbi::vlen (G->vr_drp_fx_at - G->vr_drp_at) <= 2.0f) && (dp <= half) && (de <= half);
 		got = bi::sprintf (QS ("%s; sparks %.1f units off your line, %.1f off its blade"), got, dp, de).id ();
@@ -1257,7 +1257,7 @@ void VR_DRPT_BFrame ()
 		if ((r == 0.0f) && (G->vr_drpt_b_mark > 0.0f) && (G->time >= G->vr_drpt_b_mark))
 		{
 			G->vr_drpt_b_mark = 0.0f;
-			if ((qbi::cvar_hget (G->cvarh_scratch2) > 0.0f) && (k < 2.0f))
+			if ((::scratch2.value > 0.0f) && (k < 2.0f))
 			{
 				bi::localcmd (QS ("screenshot\n"));
 				int t93 = qc::VR_DRPT_BName (c).id ();
@@ -1316,7 +1316,7 @@ void VR_DRPT_BFrame ()
 			G->vr_drpt_b_pa = G->vr_ag_wa;
 			G->vr_drpt_b_pb = G->vr_ag_wb;
 		}
-		if ((qbi::cvar_hget (G->cvarh_scratch2) > 0.0f) && (k == 2.0f) && (r == 0.0f) && !G->vr_drpt_shot &&
+		if ((::scratch2.value > 0.0f) && (k == 2.0f) && (r == 0.0f) && !G->vr_drpt_shot &&
 		    ((G->time - G->vr_drpt_t0) >= 1.04999995f))
 		{
 			// (its saw near still after its chop: the line against the drawn saw, a frame's lag no matter)
@@ -1476,12 +1476,12 @@ void VR_DRPT_Frame ()
 		}
 		if (c == 0.0f)
 		{
-			G->vr_drpt_keep_parry = qbi::cvar_hget (G->cvarh_vr_agrunt_parry);
-			G->vr_drpt_keep_contact = qbi::cvar_hget (G->cvarh_vr_dirparry_contact);
-			G->vr_drpt_keep_debug = qbi::cvar_hget (G->cvarh_vr_dirparry_debug);
-			G->vr_drpt_keep_speed = qbi::cvar_hget (G->cvarh_vr_agrunt_melee_speed);
-			G->vr_drpt_keep_knight = qbi::cvar_hget (G->cvarh_vr_agknight);
-			G->vr_drpt_keep_lust = qbi::cvar_hget (G->cvarh_vr_melee_bloodlust);
+			G->vr_drpt_keep_parry = qvr::vr_agrunt_parry.value;
+			G->vr_drpt_keep_contact = qvr::vr_dirparry_contact.value;
+			G->vr_drpt_keep_debug = qvr::vr_dirparry_debug.value;
+			G->vr_drpt_keep_speed = qvr::vr_agrunt_melee_speed.value;
+			G->vr_drpt_keep_knight = qvr::vr_agknight.value;
+			G->vr_drpt_keep_lust = qvr::vr_melee_bloodlust.value;
 			// (0 is on: QVR_MELEEBLOODLUST_ENABLED)
 			bi::cvar_set (QS ("vr_melee_bloodlust"), Str (QI (bi::ftos (qk::QVR_MELEEBLOODLUST_DISABLED).bits ())));
 			// (its own guard and parries out of it: its swing as forced)
@@ -1491,10 +1491,10 @@ void VR_DRPT_Frame ()
 			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 			G->vr_drpt_home = E (p)->origin;
 			// (the monster's own blows' references need their kind's first case)
-			if (qbi::rint (qbi::cvar_hget (G->cvarh_scratch1)) >= 13.0f)
+			if (qbi::rint (::scratch1.value) >= 13.0f)
 			{
 				// (scratch1 N >= 13: the line cases from N; they need no reference)
-				float t90 = qbi::rint (qbi::cvar_hget (G->cvarh_scratch1));
+				float t90 = qbi::rint (::scratch1.value);
 				G->vr_drpt_case = t90;
 				c = t90;
 				if (c >= qk::VR_DRPT_BAKED)
@@ -1508,7 +1508,7 @@ void VR_DRPT_Frame ()
 		Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 		bi::cvar_set (QS ("vr_dirparry_debug"),
 		              Str ((c == 9.0f) || float (c >= 13.0f) ? QS ("1").id () : bi::ftos (G->vr_drpt_keep_debug).id ()));
-		if ((c >= 13.0f) && (qbi::cvar_hget (G->cvarh_vr_mock_fast) >= 2.0f))
+		if ((c >= 13.0f) && (qvr::vr_mock_fast.value >= 2.0f))
 		{
 			bi::cvar_set (QS ("vr_mock_fast"), QS ("1"));
 			G->vr_drpt_drawn_forced = 1.0f;
@@ -1700,7 +1700,7 @@ void VR_DRPT_Frame ()
 			G->vr_drpt_shot = 1.0f;
 			// (its line and the drawn weapon's ends in its own frame, printed)
 			bi::localcmd (QS ("vr_dirparry_linecheck dump\n"));
-			if (qbi::cvar_hget (G->cvarh_scratch2) > 0.0f)
+			if (::scratch2.value > 0.0f)
 			{
 				bi::localcmd (QS ("vr_dirparry_linecheck look\nwait\nwait\nvr_eyeshot 3\n"));
 				qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("dirparryshot: case %g's line mid-strike, close"), c).bits ())));

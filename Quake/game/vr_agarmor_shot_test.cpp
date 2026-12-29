@@ -607,8 +607,8 @@ void VR_ARS_Frame (float request)
 	if (request != 0.0f)
 	{
 		qc::VR_Test_BeginFlags (QS ("agarmor shot test"), qk::VR_TEST_LOUD);
-		G->vr_ars_rule = qbi::cvar_hget (G->cvarh_vr_agarmor_rule);
-		G->vr_ars_dtime = qbi::cvar_hget (G->cvarh_vr_agarmor_debris_time);
+		G->vr_ars_rule = qvr::vr_agarmor_rule.value;
+		G->vr_ars_dtime = qvr::vr_agarmor_debris_time.value;
 		G->vr_ars_pdmg = G->vr_pellet_damage;
 		bi::cvar_set (QS ("vr_agarmor_rule"), QS ("1"));
 		bi::cvar_set (QS ("vr_agarmor_debris_time"), QS ("0.5"));
@@ -624,7 +624,7 @@ void VR_ARS_Frame (float request)
 			// (VR_ARS_Fire spawns each kind in turn)
 			G->vr_ars_kind = -1.0f;
 			G->vr_ars_settle_n = -1.0f;
-			G->vr_ars_react = qbi::cvar_hget (G->cvarh_vr_hit_react);
+			G->vr_ars_react = qvr::vr_hit_react.value;
 			bi::cvar_set (QS ("vr_hit_react"), QS ("0"));
 			G->vr_ars_god = (float)((int)E (p)->flags & (int)qk::FL_GODMODE);
 			Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_GODMODE));
@@ -637,10 +637,10 @@ void VR_ARS_Frame (float request)
 			G->vr_ars_e1 = qc::VR_ART_SpawnKind (Ent (p), 60.0f, 0.0f, 120.0f);
 			// (worn as it spawns, as a map's; off for its death: step 0)
 			qc::VR_AgArmor_Give (G->vr_ars_e1, 3.0f, 1023.0f);
-			G->vr_ars_ragact = qbi::cvar_hget (G->cvarh_vr_ragdoll_active);
+			G->vr_ars_ragact = qvr::vr_ragdoll_active.value;
 			bi::cvar_set (QS ("vr_ragdoll_active"), QS ("0"));
-			G->vr_ars_push = qbi::cvar_hget (G->cvarh_vr_shot_push);
-			G->vr_ars_pspeed = qbi::cvar_hget (G->cvarh_vr_shot_push_speed);
+			G->vr_ars_push = qvr::vr_shot_push.value;
+			G->vr_ars_pspeed = qvr::vr_shot_push_speed.value;
 			bi::cvar_set (QS ("vr_shot_push"), Str (QI (bi::ftos (qbi::max_ (1.0f, G->vr_ars_push) * 100.0f).bits ())));
 			bi::tune_set (QS ("vr_shot_push_speed"),
 			              Str (QI (bi::ftos (qbi::max_ (1.0f, G->vr_ars_pspeed) * 100.0f).bits ())));
@@ -749,7 +749,7 @@ void VR_ARS_Frame (float request)
 			{
 				// (the second shot: its plates on, on its ragdoll)
 				qc::VR_AgArmor_Give (Ent (b), 3.0f, 1023.0f);
-				if (qbi::cvar_hget (G->cvarh_vr_agarmor_debug) != 0.0f)
+				if (qvr::vr_agarmor_debug.value != 0.0f)
 				{
 					// (the debug view on the ragdoll at rest: Debug > Show Armour Plates)
 					bi::localcmd (QS ("screenshot\n"));
@@ -789,7 +789,7 @@ void VR_ARS_Frame (float request)
 			G->vr_ars_v1 = qc::VR_ARS_PartsVel (Ent (b));
 			G->vr_ars_hp0 = qc::VR_ARS_Pool (Ent (b));
 			float sb = qc::VR_AgArmor_PushScale (Ent (b), pb, G->vr_ars_dir);
-			float want = G->vr_ars_n == 1.0f ? qbi::cvar_hget (G->cvarh_vr_agarmor_impulse) : 1.0f;
+			float want = G->vr_ars_n == 1.0f ? qvr::vr_agarmor_impulse.value : 1.0f;
 			t0 = sb == want;
 			bi::sprintf (QS ("shot %g: the push's scale %g (%g)"), G->vr_ars_n, sb, want);
 			qc::VR_ART_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -813,7 +813,7 @@ void VR_ARS_Frame (float request)
 			G->vr_ars_until = G->time + 15.0f;
 			return;
 		}
-		float k = qbi::cvar_hget (G->cvarh_vr_agarmor_impulse);
+		float k = qvr::vr_agarmor_impulse.value;
 		t0 = g_ / qbi::max_ (0.00999999978f, G->vr_ars_h0);
 		float t90 = qc::VR_ARS_Pool (Ent (b));
 		qc::VR_Test_Print (Str (QI (

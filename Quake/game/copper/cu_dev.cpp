@@ -265,7 +265,7 @@ void cu_dev_impulse_list ()
 			                game::Str (QI (bi::ftos (E (cu_t)->impulse).bits ())),
 			                QS (": "),
 			                game::Str (QI (E (E (cu_t)->owner)->classname.bits ())));
-			if (QI (QCPP_SNE (E (E (cu_t)->owner)->targetname, G->cu_string_null)))
+			if (QI (QCPP_SNE (E (E (cu_t)->owner)->targetname, game::Str {})))
 			{
 				qc::cu_bprint3 (QS (", tname: "), game::Str (QI (E (E (cu_t)->owner)->targetname.bits ())), QS ("\n"));
 			}

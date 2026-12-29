@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_func.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -399,7 +400,7 @@ void ad_func_togglewall_on (Ent self)
 	self.set (&qfields::movetype, qk::MOVETYPE_PUSH);
 	self.set (&qfields::solid, qk::SOLID_BSP);
 	bi::setmodel (self, self->mdl);
-	self.set (&qfields::model, G->ad_string_null);
+	self.set (&qfields::model, game::Str {});
 	qc::sound (self, qk::CHAN_VOICE, self->noise1, self->volume, qk::ATTN_NORM);
 }
 
@@ -653,7 +654,7 @@ void ad_func_episodegate ()
 	self.set (&qfields::mdl, self->model);
 	if (QCPP_SEQ (self->noise, QS ("")))
 	{
-		self.set (&qfields::noise, game::Str (G->ad_SOUND_TALK));
+		self.set (&qfields::noise, QS (qk::ad_SOUND_TALK));
 	}
 	bi::precache_sound (self->noise);
 	if (qc::ad_check_nightmare (self) == 1.0f)
@@ -1631,7 +1632,7 @@ void ad_misc_bob ()
 	QCPP_FN (ad_misc_bob);
 	if (QCPP_SEQ (E (G->self)->mdl, QS ("")))
 	{
-		game::self ().set (&qfields::mdl, game::Str (G->ad_MODEL_BROKEN));
+		game::self ().set (&qfields::mdl, QS (qk::ad_MODEL_BROKEN));
 	}
 	bi::precache_model (E (G->self)->mdl);
 	qc::ad_func_bob ();

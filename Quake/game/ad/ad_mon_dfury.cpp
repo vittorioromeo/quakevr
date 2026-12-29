@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_dfury.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -652,9 +653,9 @@ void ad_monster_dfury ()
 	// Glowing magical swords
 	bi::precache_model (self->ad_weaponglow);
 	// Vore spike ball with smoke trail
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FURY1));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FURY1));
 	// Wizard spit with smoke trail
-	bi::precache_model (Str (G->ad_MODEL_PROJ_FURY2));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_FURY2));
 	bi::precache_model (self->ad_gib1mdl);
 	bi::precache_model (self->ad_gib2mdl);
 	bi::precache_model (self->ad_gib3mdl);
@@ -670,7 +671,7 @@ void ad_monster_dfury ()
 	bi::precache_sound (QS ("hknight/hit.wav"));
 	self.set (&qfields::ad_sight_sound, QS ("dknight/dfury_sight.wav"));
 	bi::precache_sound (self->ad_sight_sound);
-	self.set (&qfields::ad_meleehitsound, game::Str (G->ad_GIB_SOUND_HEAVY2));
+	self.set (&qfields::ad_meleehitsound, QS (qk::ad_GIB_SOUND_HEAVY2));
 	bi::precache_sound (self->ad_meleehitsound);
 	bi::precache_sound (QS ("weapons/sword1a.wav"));
 	bi::precache_sound (QS ("weapons/sword1b.wav"));
@@ -688,7 +689,7 @@ void ad_monster_dfury ()
 		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
 		// Green voreball
-		bi::precache_model (Str (G->ad_MODEL_PROJ_SHALGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_SHALGRN));
 	}
 	// No interaction with world
 	self.set (&qfields::solid, qk::SOLID_NOT);
@@ -1018,7 +1019,7 @@ static constexpr game::Frame frames_ad_mon_dfury[] = {
 	{fnum::ad_dfury_die3, 227, fnum::ad_dfury_die4, [] (Ent) { qc::ad_monster_check_gib (); game::self ().set (&qfields::solid, 0.0f); qc::ad_ai_forward (game::self (), 7.0f); }}, // $death4
 	{fnum::ad_dfury_die4, 228, fnum::ad_dfury_die5}, // $death5
 	{fnum::ad_dfury_die5, 229, fnum::ad_dfury_die6}, // $death6
-	{fnum::ad_dfury_die6, 230, fnum::ad_dfury_die7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $death7
+	{fnum::ad_dfury_die6, 230, fnum::ad_dfury_die7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $death7
 	{fnum::ad_dfury_die7, 231, fnum::ad_dfury_die8}, // $death8
 	{fnum::ad_dfury_die8, 232, fnum::ad_dfury_die9, [] (Ent self) { qc::ad_ai_forward (self, 10.0f); }}, // $death9
 	{fnum::ad_dfury_die9, 233, fnum::ad_dfury_die10, [] (Ent self) { qc::ad_ai_forward (self, 11.0f); }}, // $death10
@@ -1026,7 +1027,7 @@ static constexpr game::Frame frames_ad_mon_dfury[] = {
 	{fnum::ad_dfury_die11, 235, fnum::ad_dfury_die12}, // $death12
 	{fnum::ad_dfury_die12, 236, fnum::ad_dfury_die13}, // $death13
 	{fnum::ad_dfury_die13, 237, fnum::ad_dfury_die14}, // $death14
-	{fnum::ad_dfury_die14, 238, fnum::ad_dfury_die15, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $death15
+	{fnum::ad_dfury_die14, 238, fnum::ad_dfury_die15, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALA), 1.0f, qk::ATTN_NORM); }}, // $death15
 	{fnum::ad_dfury_die15, 239, fnum::ad_dfury_die16, [] (Ent self) { qc::ad_monster_death_postcheck (self); }}, // $death16
 	{fnum::ad_dfury_die16, 240, fnum::ad_dfury_die16, [] (Ent self) { qc::ad_monster_deadbody_check (self); }}, // $death17
 
@@ -1036,7 +1037,7 @@ static constexpr game::Frame frames_ad_mon_dfury[] = {
 	{fnum::ad_dfury_dieb3, 243, fnum::ad_dfury_dieb4, [] (Ent) { qc::ad_monster_check_gib (); game::self ().set (&qfields::solid, 0.0f); }}, // $deathb3
 	{fnum::ad_dfury_dieb4, 244, fnum::ad_dfury_dieb5}, // $deathb4
 	{fnum::ad_dfury_dieb5, 245, fnum::ad_dfury_dieb6}, // $deathb5
-	{fnum::ad_dfury_dieb6, 246, fnum::ad_dfury_dieb7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, Str (G->ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $deathb6
+	{fnum::ad_dfury_dieb6, 246, fnum::ad_dfury_dieb7, [] (Ent self) { QCPP_VM (); qc::sound (self, qk::CHAN_WEAPON, QS (qk::ad_GIB_SOUND_METALB), 1.0f, qk::ATTN_NORM); }}, // $deathb6
 	{fnum::ad_dfury_dieb7, 247, fnum::ad_dfury_dieb8}, // $deathb7
 	{fnum::ad_dfury_dieb8, 248, fnum::ad_dfury_dieb9}, // $deathb8
 	{fnum::ad_dfury_dieb9, 249, fnum::ad_dfury_dieb10}, // $deathb9

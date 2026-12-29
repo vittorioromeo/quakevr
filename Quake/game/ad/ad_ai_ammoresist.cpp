@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_ai.h"
 #include "decls/frikbot.h"
 #include "decls/vr_ad.h"
@@ -140,7 +141,7 @@ void ad_Resist_Axe (Ent ad_targ, glm::vec3 ad_org)
 	{
 		return;
 	}
-	qc::sound (ad_targ, qk::CHAN_WEAPON, game::Str (G->ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
+	qc::sound (ad_targ, qk::CHAN_WEAPON, QS (qk::ad_SOUND_AXE_STONE), 1.0f, qk::ATTN_NORM);
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	if (qbi::random () < 0.5f)
 	{
@@ -244,7 +245,7 @@ void ad_Resist_Rockets (Ent ad_targ, glm::vec3 ad_org)
 		ad_targ.set (&qfields::ad_pain_finished, (G->time + 0.300000012f) + qbi::random ());
 		qc::sound (ad_targ, qk::CHAN_VOICE, E (ad_targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	}
-	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, ad_org, game::Str (G->ad_SOUND_RESIST_ROCKET));
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, ad_org, QS (qk::ad_SOUND_RESIST_ROCKET));
 	qc::ad_SpawnProjectileSmoke (ad_org, 200.0f, 50.0f, 150.0f);
 	qc::ad_SpawnProjectileSmoke (ad_org, 200.0f, 50.0f, 250.0f);
 	qc::ad_SpawnProjectileSmoke (ad_org, 300.0f, 50.0f, 150.0f);
@@ -293,7 +294,7 @@ void ad_Resist_Plasma (Ent ad_targ, glm::vec3 ad_org)
 		QSETF (ad_targ, fld::ad_pain_finished, 469996, (G->time + 0.300000012f) + qbi::random ());
 		qc::sound (ad_targ, qk::CHAN_VOICE, E (ad_targ)->ad_pain_sound, 1.0f, qk::ATTN_NORM);
 	}
-	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, ad_org, game::Str (G->ad_SOUND_PLASMA_HIT));
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_BURST_SMOKE, ad_org, QS (qk::ad_SOUND_PLASMA_HIT));
 	qc::ad_SpawnProjectileSmoke (ad_org, 200.0f, 50.0f, 150.0f);
 	qc::ad_SpawnProjectileSmoke (ad_org, 200.0f, 50.0f, 250.0f);
 	qc::ad_SpawnProjectileSmoke (ad_org, 300.0f, 50.0f, 150.0f);

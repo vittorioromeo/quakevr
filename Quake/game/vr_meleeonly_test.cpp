@@ -129,7 +129,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	}
 	pl.set (&qfields::ammo_shells, 0.0f);
 	int w = qc::VR_MOT_Make (pl, k).ofs ();
-	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, G->string_null))
+	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, game::Str {}))
 	{
 		return 0.0f;
 	}
@@ -155,7 +155,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	G->other = pl;
 	if (how == 3.0f)
 	{
-		float carry = qbi::cvar_hget (G->cvarh_vr_carry);
+		float carry = qvr::vr_carry.value;
 		bi::cvar_set (QS ("vr_carry"), QS ("0"));
 		// (the body's touch: the engine's, with the fake hand)
 		if (E (w)->handtouch)
@@ -180,8 +180,8 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 	pl.set (&qfields::offhand_lastgrabtime, grabT);
 	pl.set (&qfields::offhand_lastreleasetime, relT);
 	float inHand = !(((E (pl)->weapon * (h != qk::cVR_OffHand)) + (E (pl)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f);
-	float held = QCPP_SNE (E (w)->model, G->string_null) && (E (w)->carry_player == pl);
-	float took = (inHand || held || QCPP_SEQ (E (w)->model, G->string_null)) || E (pl)->ammo_shells > 0.0f;
+	float held = QCPP_SNE (E (w)->model, game::Str {}) && (E (w)->carry_player == pl);
+	float took = (inHand || held || QCPP_SEQ (E (w)->model, game::Str {})) || E (pl)->ammo_shells > 0.0f;
 	if (held != 0.0f)
 	{
 		qc::VR_Hand_Release (pl, h, QS ("test"));
@@ -193,7 +193,7 @@ float VR_MOT_Offer (Ent pl, float k, float how)
 		qc::W_SetCurrentAmmo (game::self ());
 		G->self = Ent (oself);
 	}
-	if (QI (QCPP_SNE (E (w)->model, G->string_null)))
+	if (QI (QCPP_SNE (E (w)->model, game::Str {})))
 	{
 		Ent (w).set (&qfields::carry_player, G->world);
 		bi::remove (Ent (w));
@@ -207,7 +207,7 @@ float VR_MOT_Eligible (Ent pl, float k)
 {
 	QCPP_FN (VR_MOT_Eligible);
 	int w = qc::VR_MOT_Make (pl, k).ofs ();
-	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, G->string_null))
+	if ((w == G->world.ofs ()) || QCPP_SEQ (E (w)->model, game::Str {}))
 	{
 		return 0.0f;
 	}
@@ -223,7 +223,7 @@ void VR_MeleeOnlyTest_Run ()
 	int t6;
 	int pl = G->self.ofs ();
 	qc::VR_Test_BeginFlags (QS ("meleeonly"), qk::VR_TEST_LOUD);
-	float was = qbi::cvar_hget (G->cvarh_vr_run_meleeonly);
+	float was = qvr::vr_run_meleeonly.value;
 	// float holds = VRGetEntWeapon(pl, cVR_OffHand);
 	float holds = (E (pl)->weapon * 0.0f) + E (pl)->weapon2;
 	// float holdFlags = VRGetEntWeaponFlags(pl, cVR_OffHand);

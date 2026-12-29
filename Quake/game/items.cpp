@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/items.h"
 #include "decls/dwell.h"
 #include "decls/frikbot.h"
@@ -90,11 +91,13 @@ float IsAmmoBox (Ent ent)
 	// ent.classname == ITEM_NAME_LAVA_SPIKES || // (Rogue's: SpawnAmmoBoxWeaponsImpl has their rows)
 	// ent.classname == ITEM_NAME_MULTI_ROCKETS ||
 	// ent.classname == ITEM_NAME_PLASMA;
-	return QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_SHELLS_) || QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_SPIKES_) ||
-	       QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_ROCKETS_) || QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_CELLS_) ||
-	       QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_LAVA_SPIKES_) ||
-	       QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_MULTI_ROCKETS_) ||
-	       QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_PLASMA_);
+	return QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_SHELLS)) ||
+	       QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_SPIKES)) ||
+	       QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_ROCKETS)) ||
+	       QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_CELLS)) ||
+	       QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_LAVA_SPIKES)) ||
+	       QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_MULTI_ROCKETS)) ||
+	       QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_PLASMA));
 }
 
 // items.qc:53
@@ -117,14 +120,14 @@ float ShouldDropImpl (float xFactor, float xMult)
 float ShouldDropEnemyWpn (float xFactor)
 {
 	QCPP_FN (ShouldDropEnemyWpn);
-	return qc::ShouldDropImpl (xFactor, qbi::cvar_hget (G->cvarh_vr_enemy_drops_chance_mult));
+	return qc::ShouldDropImpl (xFactor, qvr::vr_enemy_drops_chance_mult.value);
 }
 
 // items.qc:76
 float ShouldDropAmmoBox (float xFactor)
 {
 	QCPP_FN (ShouldDropAmmoBox);
-	return qc::ShouldDropImpl (xFactor, qbi::cvar_hget (G->cvarh_vr_ammobox_drops_chance_mult));
+	return qc::ShouldDropImpl (xFactor, qvr::vr_ammobox_drops_chance_mult.value);
 }
 
 // items.qc:81
@@ -136,7 +139,7 @@ void SpawnAmmoBoxWeaponsImpl (Ent ent, Ent entPlayer)
 		return;
 	}
 	// if(ent.classname == ITEM_NAME_SHELLS)
-	if (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_SHELLS_))
+	if (QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_SHELLS)))
 	{
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_AXE, 0.2))
 		if (QI (qc::TryAmmoBoxDrop (ent, entPlayer, 2.0f, 0.200000003f)))
@@ -161,7 +164,8 @@ void SpawnAmmoBoxWeaponsImpl (Ent ent, Ent entPlayer)
 		return;
 	}
 	// else if(ent.classname == ITEM_NAME_SPIKES || ent.classname == ITEM_NAME_LAVA_SPIKES)
-	if (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_SPIKES_) || QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_LAVA_SPIKES_))
+	if (QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_SPIKES)) ||
+	    QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_LAVA_SPIKES)))
 	{
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_NAILGUN, 0.4))
 		if (QI (qc::TryAmmoBoxDrop (ent, entPlayer, 6.0f, 0.400000006f)))
@@ -186,7 +190,8 @@ void SpawnAmmoBoxWeaponsImpl (Ent ent, Ent entPlayer)
 		return;
 	}
 	// else if(ent.classname == ITEM_NAME_ROCKETS || ent.classname == ITEM_NAME_MULTI_ROCKETS)
-	if (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_ROCKETS_) || QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_MULTI_ROCKETS_))
+	if (QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_ROCKETS)) ||
+	    QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_MULTI_ROCKETS)))
 	{
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_GRENADE_LAUNCHER, 0.3))
 		if (QI (qc::TryAmmoBoxDrop (ent, entPlayer, 8.0f, 0.300000012f)))
@@ -211,7 +216,7 @@ void SpawnAmmoBoxWeaponsImpl (Ent ent, Ent entPlayer)
 		return;
 	}
 	// else if(ent.classname == ITEM_NAME_CELLS || ent.classname == ITEM_NAME_PLASMA)
-	if (QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_CELLS_) || QCPP_SEQ (E (ent)->classname, G->ITEM_NAME_PLASMA_))
+	if (QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_CELLS)) || QCPP_SEQ (E (ent)->classname, QS (qk::ITEM_NAME_PLASMA)))
 	{
 		// if(!TryAmmoBoxDrop(ent, entPlayer, WID_LIGHTNING, 0.3))
 		if (!QI (qc::TryAmmoBoxDrop (ent, entPlayer, 11.0f, 0.300000012f)))
@@ -262,7 +267,7 @@ void SpawnAmmoBoxWeapons (Ent ent)
 void VRScalePickup (Ent self)
 {
 	QCPP_FN (VRScalePickup);
-	float s = qbi::cvar_hget (G->cvarh_vr_pickup_scale);
+	float s = qvr::vr_pickup_scale.value;
 	// (a weapon drawn as its prop: at its size, as dropped)
 	if ((s <= 0.0f) || (s == 1.0f) || self->vr_pickup_spin)
 	{
@@ -294,7 +299,7 @@ void VRScalePickup (Ent self)
 void VRFloatPickup (Ent self)
 {
 	QCPP_FN (VRFloatPickup);
-	float h = qbi::cvar_hget (G->cvarh_vr_item_float_height);
+	float h = qvr::vr_item_float_height.value;
 	if ((int)self->spawnflags & VR_ITEM_RESTS)
 	{
 		h = 0.0f; // (spawnflag "Rests where placed": VR_PickupObj_Place)
@@ -592,7 +597,7 @@ s98225:
 	qc::sprint (G->other, QS (" health\n"));
 	qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	qc::stuffcmd (G->other, QS ("bf\n"));
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	t0 = E (G->self)->healtype == 2.0f;
 	if (QI (t0))
@@ -641,12 +646,12 @@ float VR_Armor_Tier (Ent xArmor)
 	QCPP_FN (VR_Armor_Tier);
 	float ternary, ternary_77501;
 	// return xArmor.classname == ITEM_NAME_ARMOR1 ? 0 : xArmor.classname == ITEM_NAME_ARMOR2 ? 1 : 2;
-	if (QCPP_SEQ (E (xArmor)->classname, G->ITEM_NAME_ARMOR1_))
+	if (QCPP_SEQ (E (xArmor)->classname, QS (qk::ITEM_NAME_ARMOR1)))
 	{
 		ternary = 0.0f;
 		return ternary;
 	}
-	if (QCPP_SEQ (E (xArmor)->classname, G->ITEM_NAME_ARMOR2_))
+	if (QCPP_SEQ (E (xArmor)->classname, QS (qk::ITEM_NAME_ARMOR2)))
 	{
 		ternary_77501 = 1.0f;
 	}
@@ -664,8 +669,9 @@ void armor_touch ()
 	QCPP_FN (armor_touch);
 	float ternary, ternary_77504;
 	// self.classname == ITEM_NAME_ARMORINV);
-	if (!(QCPP_SEQ (E (G->self)->classname, G->ITEM_NAME_ARMOR1_) || QCPP_SEQ (E (G->self)->classname, G->ITEM_NAME_ARMOR2_) ||
-	      QCPP_SEQ (E (G->self)->classname, G->ITEM_NAME_ARMORINV_)))
+	if (!(QCPP_SEQ (E (G->self)->classname, QS (qk::ITEM_NAME_ARMOR1)) ||
+	      QCPP_SEQ (E (G->self)->classname, QS (qk::ITEM_NAME_ARMOR2)) ||
+	      QCPP_SEQ (E (G->self)->classname, QS (qk::ITEM_NAME_ARMORINV))))
 	{
 		// (the ruleset's: vr_rules_numbers.qc)
 		bi::bprint (QS (
@@ -710,7 +716,7 @@ void armor_touch ()
 	qc::VR_ItemUtil_EntDelItem (G->other, qk::IID_ARMOR3);
 	qc::VR_ItemUtil_EntAddItem (G->other, itemId);
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 	qc::VRItemPickupHaptic (G->other);
 	qc::sprint (G->other, QS ("You got armor\n"));
 	qc::sound (G->other, qk::CHAN_ITEM, QS ("items/armor1.wav"), 1.0f, qk::ATTN_NORM);
@@ -733,20 +739,20 @@ void impl_equipment_item (Ent self, Str xModelName, float xWait)
 float VR_PickupObj_Enabled (Ent xItem)
 {
 	QCPP_FN (VR_PickupObj_Enabled);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_carry)))
+	if (!QI (qvr::vr_carry.value))
 	{
 		return 0.0f;
 	}
 	if (E (xItem)->vr_pickup_obj == qk::QVR_PICKUPOBJ_ARMOUR)
 	{
-		return float (qbi::cvar_hget (G->cvarh_vr_armor_wear) != 0.0f);
+		return float (qvr::vr_armor_wear.value != 0.0f);
 	}
 	// A map's weapon is one whatever Weapons and Keys says (VR_PickupObj_Mark).
 	if (E (xItem)->vr_pickup_obj == 2.0f)
 	{
 		return 1.0f;
 	}
-	return float (qbi::cvar_hget (G->cvarh_vr_item_objects) != 0.0f);
+	return float (qvr::vr_item_objects.value != 0.0f);
 }
 
 // items.qc:623
@@ -847,7 +853,7 @@ void VR_PickupObj_Taken (Ent xItem)
 	QCPP_FN (VR_PickupObj_Taken);
 	// AD support: AD's item respawn in an AD map (vr_ad_bridge.qc)
 	qc::AD_ItemTaken (xItem);
-	if (QI (QCPP_SNE (E (xItem)->model, G->string_null)))
+	if (QI (QCPP_SNE (E (xItem)->model, game::Str {})))
 	{
 		return;
 	}
@@ -868,12 +874,12 @@ float VR_Armor_LetGo (float xHand, Ent xArmor)
 	QCPP_FN (VR_Armor_LetGo);
 	const Ent self = game::self ();
 	int ternary;
-	if (!qbi::cvar_hget (G->cvarh_vr_armor_wear) || !qc::VR_Armor_AtTorso (self, G->self, xHand, xArmor))
+	if (!qvr::vr_armor_wear.value || !qc::VR_Armor_AtTorso (self, G->self, xHand, xArmor))
 	{
 		return 0.0f;
 	}
 	qc::VR_Carry_Take (xHand, xArmor);
-	if (QCPP_SEQ (E (xArmor)->model, G->string_null))
+	if (QCPP_SEQ (E (xArmor)->model, game::Str {}))
 	{
 		game::dprint (QS ("armour: worn ("),
 		              E (xArmor)->classname,
@@ -914,7 +920,7 @@ void VR_PickupObj_Holster (float xHand, Ent xItem)
 		had = qc::VR_ItemUtil_EntHasItem (G->self, E (xItem)->vr_itemId);
 	}
 	qc::VR_Carry_Take (xHand, xItem);
-	if (QCPP_SEQ (E (xItem)->model, G->string_null))
+	if (QCPP_SEQ (E (xItem)->model, game::Str {}))
 	{
 		game::dprint (QS ("pickup: "), E (xItem)->netname, QS (" taken at a holster\n"));
 		qc::VR_PickupObj_Taken (xItem);
@@ -941,7 +947,7 @@ void VR_PickupObj_Holster (float xHand, Ent xItem)
 void VR_Armor_HeldFrame (Ent self, float xHand, Ent xArmor)
 {
 	QCPP_FN (VR_Armor_HeldFrame);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_armor_wear);
+	float t0 = qvr::vr_armor_wear.value;
 	if (t0 != 0.0f)
 	{
 		F (OFS_RETURN) = qc::VR_Armor_AtTorso (self, self, xHand, xArmor);
@@ -977,7 +983,7 @@ void VR_PickupObj_WeaponTouch ()
 		game::self ().set (&qfields::solid, qk::SOLID_NOT_BUT_TOUCHABLE);
 		QCALLD (E (G->self)->carry_use);
 		qc::VR_PickupObj_Taken (G->self);
-		if (QI (QCPP_SNE (E (G->self)->model, G->string_null)))
+		if (QI (QCPP_SNE (E (G->self)->model, game::Str {})))
 		{
 			game::dprint (QS ("pickup: "), E (G->self)->netname, QS (" not taken away\n"));
 			if (!(G->forcegrabCatching != 0.0f))
@@ -1027,7 +1033,7 @@ void VR_PickupObj_Handtouch ()
 		// A player's body takes a hanging weapon only under "Touch takes them" (weapon_touch: into a free hand), and
 		// not one a force grab is pulling: the hand that pulls it catches it.
 		if (E (G->other)->ishuman != 0.0f && E (G->self)->vr_pickup_obj == 2.0f &&
-		    (qbi::cvar_hget (G->cvarh_vr_item_objects) != 0.0f || E (G->self)->fg_state != 0.0f))
+		    (qvr::vr_item_objects.value != 0.0f || E (G->self)->fg_state != 0.0f))
 		{
 			return;
 		}
@@ -1064,7 +1070,7 @@ void VR_PickupObj_Mark (Ent self, float xKind)
 	int ternary;
 	if (xKind == qk::QVR_PICKUPOBJ_ARMOUR)
 	{
-		ternary = QI (!qbi::cvar_hget (G->cvarh_vr_armor_wear));
+		ternary = QI (!qvr::vr_armor_wear.value);
 	}
 	// pickkey (his answer 2026-12-18: "I would like the player to have to force-grab weapons even in flatscreen"): a
 	// map's weapon is an object under "Touch takes them" too, so a hand and a force grab take it under both. Under that
@@ -1075,7 +1081,7 @@ void VR_PickupObj_Mark (Ent self, float xKind)
 	}
 	else
 	{
-		ternary = QI (!qbi::cvar_hget (G->cvarh_vr_item_objects));
+		ternary = QI (!qvr::vr_item_objects.value);
 	}
 	if (ternary)
 	{
@@ -1092,7 +1098,7 @@ void VR_PickupObj_Place (Ent self)
 {
 	QCPP_FN (VR_PickupObj_Place);
 	float ternary, ternary_77512;
-	if (QCPP_SEQ (self->model, G->string_null))
+	if (QCPP_SEQ (self->model, game::Str {}))
 	{
 		// not spawned yet (a trigger spawns it)
 		self.set (&qfields::nextthink2, G->time + 0.5f);
@@ -1105,13 +1111,13 @@ void VR_PickupObj_Place (Ent self)
 	}
 	if ((self->vr_pickup_obj == qk::QVR_PICKUPOBJ_ARMOUR) && !qc::VR_Armor_IsShard (self))
 	{
-		ternary = G->cvarh_vr_armor_scale;
+		ternary = qvr::vr_armor_scale.value;
 	}
 	else
 	{
-		ternary = G->cvarh_vr_pickup_scale;
+		ternary = qvr::vr_pickup_scale.value;
 	}
-	float s = qbi::cvar_hget (ternary);
+	float s = ternary;
 	// (a weapon drawn as its prop: at its size, as the weapon dropped is)
 	if ((s <= 0.0f) || self->vr_pickup_spin)
 	{
@@ -1132,7 +1138,7 @@ void VR_PickupObj_Place (Ent self)
 		hi = bi::drawnbounds (self, 1.0f);
 	}
 	bi::setsize (self, lo, hi);
-	float h = qbi::cvar_hget (G->cvarh_vr_item_float_height);
+	float h = qvr::vr_item_float_height.value;
 	// (spawnflag "Rests where placed": on a table or a shelf, not Item Float Height over it: vrtutorial's benches)
 	if ((int)self->spawnflags & VR_ITEM_RESTS)
 	{
@@ -1266,7 +1272,7 @@ void weapon_touch ()
 	touchinghandIsBody = qc::VRIsTouchingHandFake (G->other);
 	// Walking over a hanging weapon: nothing, unless "Weapons and Keys" is "Touch takes them" and a hand is free.
 	const bool walking = E (G->other)->ishuman != 0.0f && touchinghandIsBody != 0.0f;
-	if (walking && qbi::cvar_hget (G->cvarh_vr_item_objects) != 0.0f)
+	if (walking && qvr::vr_item_objects.value != 0.0f)
 	{
 		return;
 	}
@@ -1432,7 +1438,7 @@ void weapon_touch ()
 	{
 		return;
 	}
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 }
 
@@ -1459,7 +1465,7 @@ void weapon_item_think (Ent self)
 		// (centred with the weapon models' scale)
 		self.set (&qfields::vr_pickup_spin, 2.0f);
 	}
-	if (QI (QCPP_SNE (self->model, G->string_null)))
+	if (QI (QCPP_SNE (self->model, game::Str {})))
 	{
 		bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_GUNPICKUP, 1.0f);
 		self.set (&qfields::nextthink2, G->time + 0.25f);
@@ -1481,7 +1487,7 @@ void VR_WeaponPickup_SetModel (Ent self, Str xClassic, float xWeaponId)
 		glm::vec3 clo = bi::modelbounds (self, 0.0f);
 		glm::vec3 chi = bi::modelbounds (self, 1.0f);
 		// (the classic model drawn at it: VRScalePickup)
-		float cs = qbi::cvar_hget (G->cvarh_vr_pickup_scale);
+		float cs = qvr::vr_pickup_scale.value;
 		QSETF (self, fld::vr_pickup_mid, 99561, ((clo.z + chi.z) * 0.5f) * (cs > 0.0f ? cs : 1.0f));
 	}
 	if (hasProp != 0.0f)
@@ -1490,7 +1496,7 @@ void VR_WeaponPickup_SetModel (Ent self, Str xClassic, float xWeaponId)
 	}
 	self.set (&qfields::vr_pickup_spin, 0.0f);
 	self.set (&qfields::model_offset, glm::vec3 (0.0f, 0.0f, 0.0f));
-	if (!hasProp || (hasClassic && !qbi::cvar_hget (G->cvarh_vr_pickup_prop_models)))
+	if (!hasProp || (hasClassic && !qvr::vr_pickup_prop_models.value))
 	{
 		bi::setmodel (self, Str (hasClassic != 0.0f ? xClassic.id () : prop));
 		return;
@@ -1593,7 +1599,7 @@ void ammo_touch ()
 {
 	QCPP_FN (ammo_touch);
 	int t0;
-	if (QCPP_SEQ (E (G->self)->model, G->string_null) || (E (G->self)->solid == qk::SOLID_NOT))
+	if (QCPP_SEQ (E (G->self)->model, game::Str {}) || (E (G->self)->solid == qk::SOLID_NOT))
 	{
 		return;
 	}
@@ -1678,7 +1684,7 @@ void ammo_touch ()
 		const SelfScope selfScope (G->other);
 		qc::W_SetCurrentAmmo (game::self ());
 	}
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 }
 
@@ -1739,8 +1745,7 @@ static bool forcegrabbable_item_idle (Ent self)
 	{
 		if (self->vr_rigid == 0.0f)
 			return false;
-		if (self->vr_pickup_obj == 2.0f && G->time >= self->vr_pickup_sparkle &&
-		    QCPP_SNE (self->model, G->string_null) != 0.0f)
+		if (self->vr_pickup_obj == 2.0f && G->time >= self->vr_pickup_sparkle && QCPP_SNE (self->model, game::Str {}) != 0.0f)
 			return false;
 	}
 	// forcegrabbable_think_impl: propthink with the dust on (the particles as if never refused: thinks more, not less)
@@ -1799,7 +1804,7 @@ void forcegrabbable_item_think (Ent self)
 			qc::VR_Carry_FloatGraceFrame (self);
 		}
 		if ((self->vr_pickup_obj == qk::QVR_PICKUPOBJ_WEAPON) && (G->time >= self->vr_pickup_sparkle) &&
-		    QCPP_SNE (self->model, G->string_null))
+		    QCPP_SNE (self->model, game::Str {}))
 		{
 			bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_GUNPICKUP, 1.0f);
 			self.set (&qfields::vr_pickup_sparkle, G->time + 0.25f);
@@ -1817,7 +1822,7 @@ void forcegrabbable_item_think (Ent self)
 void MakeItemGrabbable (Ent self)
 {
 	QCPP_FN (MakeItemGrabbable);
-	float scaleFactor = qbi::cvar_hget (G->cvarh_vr_forcegrabbable_box_scale);
+	float scaleFactor = qvr::vr_forcegrabbable_box_scale.value;
 	if (scaleFactor <= 0.0f)
 	{
 		scaleFactor = 1.0f;
@@ -1857,7 +1862,7 @@ void MakeItemGrabbable (Ent self)
 void AfterPlacementAmmoBox (Ent self)
 {
 	QCPP_FN (AfterPlacementAmmoBox);
-	if (qbi::cvar_hget (G->cvarh_vr_forcegrabbable_ammo_boxes) != 0.0f)
+	if (qvr::vr_forcegrabbable_ammo_boxes.value != 0.0f)
 	{
 		qc::MakeItemGrabbable (self);
 	}
@@ -1867,7 +1872,7 @@ void AfterPlacementAmmoBox (Ent self)
 void AfterPlacementHealthBox (Ent self)
 {
 	QCPP_FN (AfterPlacementHealthBox);
-	if (qbi::cvar_hget (G->cvarh_vr_forcegrabbable_health_boxes) != 0.0f)
+	if (qvr::vr_forcegrabbable_health_boxes.value != 0.0f)
 	{
 		qc::MakeItemGrabbable (self);
 	}
@@ -2067,7 +2072,7 @@ void key_touch ()
 	if (shared || !QI (G->coop))
 	{
 		game::self ().set (&qfields::solid, qk::SOLID_NOT);
-		game::self ().set (&qfields::model, G->string_null);
+		game::self ().set (&qfields::model, game::Str {});
 	}
 }
 
@@ -2211,7 +2216,7 @@ void sigil_touch (Ent self)
 	qc::sound (G->other, qk::CHAN_ITEM, self->noise, 1.0f, qk::ATTN_NORM);
 	qc::stuffcmd (G->other, QS ("bf\n"));
 	self.set (&qfields::solid, qk::SOLID_NOT);
-	self.set (&qfields::model, G->string_null);
+	self.set (&qfields::model, game::Str {});
 	G->serverflags = (float)((int)G->serverflags | (int)(float)((int)self->spawnflags & (int)15.0f));
 	// so rune doors won't find it
 	self.set (&qfields::classname, QS (""));
@@ -2348,7 +2353,7 @@ void powerup_touch ()
 	qc::stuffcmd (G->other, QS ("bf\n"));
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
 	qc::VR_ItemUtil_EntAddItem (G->other, E (G->self)->vr_itemId);
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 	// the effect from the powerup table (VR_Powerup_Give: suits, pentagram, ring, quad, lavasuit)
 	qc::VR_Powerup_Give (G->self, G->other);
 }

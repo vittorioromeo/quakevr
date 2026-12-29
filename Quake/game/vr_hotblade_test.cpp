@@ -160,7 +160,7 @@ void VR_HotBlade_TestFrame ()
 	float ask, h, nearD, dmg, ternary, bestD, n, wid, m2u, aimD, ternary_77545, t0, t8, t9, t10, t11, t12;
 	int oldSelf, r, m, near_, ternary_77517, t, best, c, w, mon, aim, thrown, ternary_77546;
 	glm::vec3 mid, f, l, tip, d, from, vel, mid_77541, v3, v6;
-	ask = qbi::cvar_hget (G->cvarh_vr_hotblade_test);
+	ask = qvr::vr_hotblade_test.value;
 	if (!QI (ask))
 	{
 		return;
@@ -204,7 +204,7 @@ void VR_HotBlade_TestFrame ()
 						qc::VR_HotBlade_Cool (Ent (r));
 						break;
 					case 4:
-						t0 = qbi::max_ (0.200000003f, qbi::cvar_hget (G->cvarh_vr_hotblade_fade)) * 0.5f;
+						t0 = qbi::max_ (0.200000003f, qvr::vr_hotblade_fade.value) * 0.5f;
 						Ent (r).set (&qfields::wi_hot_end, G->time + t0);
 						break;
 					default:

@@ -19,10 +19,6 @@
 #include "gview/vr_run_promote.h"
 #include "game_fields.h"
 #include "game_ent.h"
-#include "../vr/cvars/vr_cvars_agrunt.hpp"
-#include "../vr/cvars/vr_cvars_misc_a.hpp"
-#include "../vr/cvars/vr_cvars_run.hpp"
-#include "../vr/tunables/vr_tunables_misc_p.hpp"
 
 namespace
 {

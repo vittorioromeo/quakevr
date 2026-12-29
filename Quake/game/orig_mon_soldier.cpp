@@ -113,7 +113,7 @@ void army_burst_round ()
 	// as the shotgun: aimed a little behind a moving target
 	glm::vec3 dir = E (E (G->self)->enemy)->origin - (E (E (G->self)->enemy)->velocity * 0.200000003f);
 	dir = qbi::normalize (dir - E (G->self)->origin);
-	G->vr_pellet_damage = qbi::cvar_hget (G->cvarh_vr_grunt_burst_damage);
+	G->vr_pellet_damage = qvr::vr_grunt_burst_damage.value;
 	qc::EnemyFireBullets (1.0f, dir, qk::VR_GRUNT_BURST_SPREAD);
 	G->vr_pellet_damage = 0.0f;
 	// (the tests: vr_armedrepl_test.qc)
@@ -126,7 +126,7 @@ void army_burst_round ()
 void army_burst ()
 {
 	QCPP_FN (army_burst);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_grunt_burst)))
+	if (!QI (qvr::vr_grunt_burst.value))
 	{
 		return;
 	}
@@ -138,7 +138,7 @@ void army_burst ()
 void army_fire ()
 {
 	QCPP_FN (army_fire);
-	if (qbi::cvar_hget (G->cvarh_vr_grunt_burst) != 0.0f)
+	if (qvr::vr_grunt_burst.value != 0.0f)
 	{
 		qc::army_burst_round ();
 		return;
@@ -281,8 +281,8 @@ void monster_army ()
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 	bi::setmodel (G->self, QS ("progs/soldier.mdl"));
 	bi::setsize (G->self, glm::vec3 (-12.0f, -12.0f, -24.0f), glm::vec3 (12.0f, 12.0f, 27.0f));
-	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_army, $painb7, army_painb7); // VR: knocked down (vr_knockdown.qc): sat on the floor: painb7 on rises
-	qc::VR_Knockdown_SetupOwn (game::self (), G->cvarh_vr_knockdown_chance_army, 52.0f, game::Fn (fnum::army_painb7));
+	// VR_Knockdown_SetupOwn(vr_knockdown_chance_army, $painb7, army_painb7); // VR: knocked down (vr_knockdown.qc): sat on the floor: painb7 on rises
+	qc::VR_Knockdown_SetupOwn (game::self (), 52.0f, game::Fn (fnum::army_painb7));
 	qc::walkmonster_start (game::self ());
 }
 

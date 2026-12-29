@@ -34,7 +34,7 @@ void VR_DHV_Frame ()
 	QSETF (pl, fld::flags, 742774, (float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET));
 	if (G->vr_agt_step == 0.0f)
 	{
-		G->vr_dhv_was = qbi::cvar_hget (G->cvarh_vr_debug_disarm);
+		G->vr_dhv_was = qvr::vr_debug_disarm.value;
 		bi::cvar_set (QS ("vr_debug_disarm"), QS ("1"));
 		G->vr_dhv_w = 0.0f;
 		G->vr_agt_step = 1.0f;

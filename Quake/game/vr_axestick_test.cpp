@@ -76,8 +76,8 @@ void VR_AxeStick_TestThrow ()
 	glm::vec3 L_;
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (G->self)->v_viewangle.y);
 	glm::vec3 F_ = G->v_forward;
-	float dist = qbi::cvar_hget (G->cvarh_vr_test_axe_dist);
-	float atKind = qbi::cvar_hget (G->cvarh_vr_test_axe_at);
+	float dist = qvr::vr_test_axe_dist.value;
+	float atKind = qvr::vr_test_axe_at.value;
 	int target = G->world.ofs ();
 	glm::vec3 eye = E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 22.0f);
 	if (atKind > 0.0f)
@@ -90,7 +90,7 @@ void VR_AxeStick_TestThrow ()
 		}
 		// (_up: above its middle)
 		glm::vec3 c = ((E (target)->absmin + E (target)->absmax) * 0.5f) +
-		              (glm::vec3 (0.0f, 0.0f, 1.0f) * qbi::cvar_hget (G->cvarh_vr_test_axe_up));
+		              (glm::vec3 (0.0f, 0.0f, 1.0f) * qvr::vr_test_axe_up.value);
 		F_ = c - eye;
 		if ((atKind == 4.0f) && (E (target)->movedir.x || E (target)->movedir.y))
 		{
@@ -123,7 +123,7 @@ void VR_AxeStick_TestThrow ()
 	L_.x = 0.0f - F_.y;
 	L_.y = F_.x;
 	L_.z = 0.0f;
-	float mode = qbi::cvar_hget (G->cvarh_vr_test_axe);
+	float mode = qvr::vr_test_axe.value;
 	glm::vec3 bf = F_;
 	glm::vec3 hp = U_;
 	if (mode == 2.0f)
@@ -246,11 +246,11 @@ void VR_AxeStick_TestThrow ()
 		// (clear of your body)
 	}
 	glm::vec3 from = ((E (G->self)->origin + glm::vec3 (0.0f, 0.0f, 22.0f)) + (F_ * 40.0f)) +
-	                 (L_ * qbi::cvar_hget (G->cvarh_vr_test_axe_side));
-	float t0 = qbi::cvar_hget (G->cvarh_vr_test_axe_speed);
+	                 (L_ * qvr::vr_test_axe_side.value);
+	float t0 = qvr::vr_test_axe_speed.value;
 	float speed = t0 * qc::VRMetersToUnits ();
-	float hurt = qbi::cvar_hget (G->cvarh_vr_test_axe_damage) != 0.0f;
-	float wid = qbi::cvar_hget (G->cvarh_vr_test_axe_weapon);
+	float hurt = qvr::vr_test_axe_damage.value != 0.0f;
+	float wid = qvr::vr_test_axe_weapon.value;
 	if (wid <= 0.0f)
 	{
 		wid = WID_AXE;
@@ -265,14 +265,14 @@ void VR_AxeStick_TestThrow ()
 	F (54562) = hurt;
 	F (54605) = t91;
 	int axe = QCALLI (qc::CreateThrownWeapon, G->self, wid, 0.0f, t0, from, a, v0, glm::vec3 (0.0f, 0.0f, 0.0f));
-	if (qbi::cvar_hget (G->cvarh_vr_test_axe_weapon) > 0.0f)
+	if (qvr::vr_test_axe_weapon.value > 0.0f)
 	{
 		Ent (axe).set (&qfields::throwdmgspeed, (700.0f * qc::VRMetersToUnits ()) / 120.0f);
 	}
-	if (((mode >= 4.0f) && qbi::cvar_hget (G->cvarh_vr_test_axe_loft)) && (speed > 0.0f))
+	if (((mode >= 4.0f) && qvr::vr_test_axe_loft.value) && (speed > 0.0f))
 	{
 		bi::traceline (from, from + (F_ * 4000.0f), 1.0f, G->self);
-		float g_ = (E (axe)->gravity != 0.0f ? E (axe)->gravity : 1.0f) * qbi::cvar_hget (G->cvarh_sv_gravity);
+		float g_ = (E (axe)->gravity != 0.0f ? E (axe)->gravity : 1.0f) * ::sv_gravity.value;
 		// (nothing ahead: not lofted, or it went up at 140 m/s)
 		if (G->trace_fraction < 1.0f)
 		{
@@ -288,7 +288,7 @@ void VR_AxeStick_TestThrow ()
 	{
 		Ent (axe).set (&qfields::vr_spin, spin);
 	}
-	float what = qbi::cvar_hget (G->cvarh_vr_test_axe_what);
+	float what = qvr::vr_test_axe_what.value;
 	if ((what == 1.0f) || (what == 2.0f))
 	{
 		int thing = G->world.ofs ();
@@ -329,7 +329,7 @@ void VR_AxeStick_TestThrow ()
 	bi::dprint (
 	    bi::sprintf (QS ("axe test: thrown %s at %.1f m/s (%.0f u/s) from %v, angles %v; ahead: %s %.0f units away\n"),
 	                 ternary_77557,
-	                 qbi::cvar_hget (G->cvarh_vr_test_axe_speed),
+	                 qvr::vr_test_axe_speed.value,
 	                 speed,
 	                 from,
 	                 E (axe)->angles,
@@ -376,7 +376,7 @@ void VR_AxeStick_TestReach (Ent self)
 void VR_AxeStick_TestHost ()
 {
 	QCPP_FN (VR_AxeStick_TestHost);
-	float what = qbi::cvar_hget (G->cvarh_vr_test_axe_host);
+	float what = qvr::vr_test_axe_host.value;
 	bi::cvar_set (QS ("vr_test_axe_host"), QS ("0"));
 	int p = G->self.ofs ();
 	int e = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs ();
@@ -424,7 +424,7 @@ void VR_AxeStick_TestReport ()
 {
 	QCPP_FN (VR_AxeStick_TestReport);
 	int ternary;
-	if (qbi::cvar_hget (G->cvarh_vr_test_axe_host) != 0.0f)
+	if (qvr::vr_test_axe_host.value != 0.0f)
 	{
 		qc::VR_AxeStick_TestHost ();
 	}

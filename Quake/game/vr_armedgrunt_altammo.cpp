@@ -22,7 +22,6 @@
 #include "game_ent.h"
 #include "console.h"
 #include "cvar.h"
-#include "../vr/cvars/vr_cvars_agrunt.hpp"
 #include "../vr/vr_agaltammo.hpp"
 
 #include <math.h>

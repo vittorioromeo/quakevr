@@ -126,7 +126,7 @@ void VR_DeadAnim_Frame ()
 {
 	QCPP_ENTERF (19746);
 	float t1 = F (86936); // (read before written on a path: the VM's slot)
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_debug_deadanim)))
+	if (!QI (qvr::vr_debug_deadanim.value))
 	{
 		QCPP_LEAVE ();
 		return;
@@ -378,7 +378,7 @@ void VR_DeadAnim_TestFrame ()
 {
 	QCPP_FN (VR_DeadAnim_TestFrame);
 	qc::VR_DeadLeap_Frame ();
-	float ask = qbi::cvar_hget (G->cvarh_vr_deadanim_test);
+	float ask = qvr::vr_deadanim_test.value;
 	if (!QI (ask))
 	{
 		return;

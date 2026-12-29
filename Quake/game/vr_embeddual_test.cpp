@@ -171,7 +171,7 @@ void VR_ED_Step ()
 	}
 	if ((G->vr_et_s == 2.0f) && (t > 0.0500000007f))
 	{
-		G->vr_ed_bits = qbi::cvar_hget (G->cvarh_vr_flat_route_seen);
+		G->vr_ed_bits = qvr::vr_flat_route_seen.value;
 		// VR_Test_Check(!VR_ED_Bit(256) && !VR_ED_Bit(16), sprintf("case %g, before: dual wielding, no hand on the gun, RMB not the ironsight's (bits %g)", vr_et_case, vr
 		t4 = !qc::VR_ED_Bit (256.0f) && !qc::VR_ED_Bit (16.0f);
 		bi::sprintf (QS ("case %g, before: dual wielding, no hand on the gun, RMB not the ironsight's (bits %g)"),
@@ -237,7 +237,7 @@ void VR_ED_Step ()
 	}
 	if ((G->vr_et_s == 6.0f) && (t > 0.0500000007f))
 	{
-		G->vr_ed_bits = qbi::cvar_hget (G->cvarh_vr_flat_route_seen);
+		G->vr_ed_bits = qvr::vr_flat_route_seen.value;
 		float onBlade = qc::VR_ED_Bit (G->vr_ed_hand == qk::cVR_MainHand ? 512.0f : 1024.0f);
 		t4 = (w != G->world.ofs ()) && onBlade;
 		I (OFS_RETURN) = qc::VR_ED_HandName (G->vr_ed_hand).id ();
@@ -296,7 +296,7 @@ void VR_ED_Step ()
 	}
 	if ((G->vr_et_s == 8.0f) && (t > 0.0500000007f))
 	{
-		G->vr_ed_bits = qbi::cvar_hget (G->cvarh_vr_flat_route_seen);
+		G->vr_ed_bits = qvr::vr_flat_route_seen.value;
 		if (G->vr_et_case == 0.0f)
 		{
 			// VR_Test_Check(VRGetEntWeapon(p, vr_ed_hand) == WID_AXE && w == world, sprintf("case 0, pulled out: the axe is in the main hand again (weapon %g)", VRGetEntWeapo

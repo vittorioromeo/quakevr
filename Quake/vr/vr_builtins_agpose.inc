@@ -278,7 +278,7 @@ AgpBind agp; // (the server's VM: the main thread)
     return ok;
 }
 
-// cvar_hget's value (PF_cvar_hget).
+// A setting's value; 0 with no such setting.
 [[nodiscard]] float agpCv(const cvar_t* c)
 {
     return c ? c->value : 0.f;

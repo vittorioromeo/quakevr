@@ -40,7 +40,7 @@ void cu_spikeshooter_fire (Ent self)
 	}
 	else
 	{
-		if (QI (QCPP_SNE (self->target, G->cu_string_null)))
+		if (QI (QCPP_SNE (self->target, game::Str {})))
 		{
 			cu_e = bi::find (G->world, fld::targetname, self->target).ofs ();
 		}
@@ -170,7 +170,7 @@ void cu_trap_spikeshooter (Ent self)
 	// if (self.spawnflags & (cu_SF_SHOOT_OGRENADE | cu_SF_SHOOT_ROCKET))
 	if ((float)((int)self->spawnflags & (int)12.0f) != 0.0f)
 	{
-		if (QCPP_SEQ (self->deathtype, G->cu_string_null))
+		if (QCPP_SEQ (self->deathtype, game::Str {}))
 		{
 			self.set (&qfields::deathtype, QS ("blew up"));
 		}
@@ -178,7 +178,7 @@ void cu_trap_spikeshooter (Ent self)
 	}
 	if ((float)((int)self->spawnflags & (int)qk::cu_SF_SHOOT_LASER) != 0.0f)
 	{
-		if (QCPP_SEQ (self->deathtype, G->cu_string_null))
+		if (QCPP_SEQ (self->deathtype, game::Str {}))
 		{
 			self.set (&qfields::deathtype, QS ("was blasted by a laser"));
 		}
@@ -187,7 +187,7 @@ void cu_trap_spikeshooter (Ent self)
 		bi::precache_sound2 (QS ("enforcer/enfstop.wav"));
 		return;
 	}
-	if (QCPP_SEQ (self->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (self->deathtype, game::Str {}))
 	{
 		self.set (&qfields::deathtype, QS ("was spiked"));
 	}
@@ -212,7 +212,7 @@ void cu_trap_shooter (Ent self)
 	}
 	qc::cu_trap_spikeshooter (self);
 	// start off if something targets us
-	if (QI (QCPP_SNE (self->targetname, G->cu_string_null)))
+	if (QI (QCPP_SNE (self->targetname, game::Str {})))
 	{
 		self.set (&qfields::state, 1.0f);
 	}
@@ -270,20 +270,20 @@ void cu_trap_lightning_fire ()
 	}
 	if (!E (G->self)->enemy)
 	{
-		t0 = QI (QCPP_SNE (E (G->self)->target, G->cu_string_null));
+		t0 = QI (QCPP_SNE (E (G->self)->target, game::Str {}));
 		if (!t0)
 		{
-			t1 = QI (QCPP_SNE (E (G->self)->cu_target2, G->cu_string_null));
+			t1 = QI (QCPP_SNE (E (G->self)->cu_target2, game::Str {}));
 		}
 		t0 = QI (QF (t0) || QF (t1));
 		if (!t0)
 		{
-			t1 = QI (QCPP_SNE (E (G->self)->cu_target3, G->cu_string_null));
+			t1 = QI (QCPP_SNE (E (G->self)->cu_target3, game::Str {}));
 		}
 		t0 = QI (QF (t0) || QF (t1));
 		if (!t0)
 		{
-			t1 = QI (QCPP_SNE (E (G->self)->cu_target4, G->cu_string_null));
+			t1 = QI (QCPP_SNE (E (G->self)->cu_target4, game::Str {}));
 		}
 		if (QF (t0) || QF (t1))
 		{
@@ -577,7 +577,7 @@ void cu_trap_lightning (Ent self)
 	self.set (&qfields::state, 0.0f);
 	self.set (&qfields::count, 0.0f);
 	self.set (&qfields::use, game::Fn (fnum::cu_trap_lightning_use));
-	if (QCPP_SEQ (self->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (self->deathtype, game::Str {}))
 	{
 		self.set (&qfields::deathtype, QS ("was fried by a bolt of lightning"));
 	}

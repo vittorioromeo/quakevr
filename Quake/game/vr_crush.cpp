@@ -40,7 +40,7 @@ void VR_Crush_Ragdoll (Ent m, Ent mover, float xJoint, glm::vec3 xAt, glm::vec3 
 			qc::T_Damage (m, mover, mover, qbi::max_ (0.0f, E (m)->health) + qk::VR_CRUSH_GIB_DAMAGE);
 			return;
 		}
-		if ((!qbi::cvar_hget (G->cvarh_vr_corpse_gib) || qc::VR_Corpse_NoGib (1.0f)) || !qc::VR_Corpse_Parts (m))
+		if ((!qvr::vr_corpse_gib.value || qc::VR_Corpse_NoGib (1.0f)) || !qc::VR_Corpse_Parts (m))
 		{
 			bi::dprint (bi::sprintf (QS ("crush: %s crushed whole by %s, but corpses don't gib here\n"),
 			                         E (m)->classname.bits (),

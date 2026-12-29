@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "vr/vr_levelexit.h" // (VR_LevelExitFade)
 #include "decls/ad_triggers.h"
 #include "decls/ad.h"
@@ -388,7 +389,7 @@ void ad_trigger_teleport_sound (Ent self)
 	QCPP_FN (ad_trigger_teleport_sound);
 	if (!self->owner)
 	{
-		qc::sound (self, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+		qc::sound (self, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 		return;
 	}
 	if (E (self->owner)->ad_attack_finished > G->time)
@@ -402,7 +403,7 @@ void ad_trigger_teleport_sound (Ent self)
 		self.set (&qfields::ad_estate, E (self->owner)->ad_estate);
 		if ((float)((int)self->ad_estate & (int)qk::ad_ESTATE_BLOCK) != 0.0f)
 		{
-			qc::sound (self, qk::CHAN_VOICE, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+			qc::sound (self, qk::CHAN_VOICE, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 			self.set (&qfields::ad_fly_sound, qk::ad_LARGE_TIMER);
 		}
 		else
@@ -1273,7 +1274,7 @@ void ad_trigger_push ()
 	}
 	if (QCPP_SEQ (E (G->self)->noise, QS ("")))
 	{
-		game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+		game::self ().set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 	}
 	bi::precache_sound (E (G->self)->noise);
 	qc::ad_trigger_bmodel_volume (game::self (), 1.0f);
@@ -1500,19 +1501,19 @@ void ad_trigger_ladder ()
 			}
 			if (QCPP_SEQ (E (G->self)->noise1, QS ("")))
 			{
-				game::self ().set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
+				game::self ().set (&qfields::noise1, QS (qk::ad_SOUND_EMPTY));
 			}
 			if (QCPP_SEQ (E (G->self)->noise2, QS ("")))
 			{
-				game::self ().set (&qfields::noise2, game::Str (G->ad_SOUND_EMPTY));
+				game::self ().set (&qfields::noise2, QS (qk::ad_SOUND_EMPTY));
 			}
 			if (QCPP_SEQ (E (G->self)->noise3, QS ("")))
 			{
-				game::self ().set (&qfields::noise3, game::Str (G->ad_SOUND_EMPTY));
+				game::self ().set (&qfields::noise3, QS (qk::ad_SOUND_EMPTY));
 			}
 			if (QCPP_SEQ (E (G->self)->noise4, QS ("")))
 			{
-				game::self ().set (&qfields::noise4, game::Str (G->ad_SOUND_EMPTY));
+				game::self ().set (&qfields::noise4, QS (qk::ad_SOUND_EMPTY));
 			}
 			break;
 	}
@@ -2434,7 +2435,7 @@ void ad_trigger_giveitem_fire ()
 					                   (float)((int)E (G->self)->spawnflags | (int)qk::ad_ITEM_FLOATING));
 					if (E (ad_stemp)->sounds != 4.0f)
 					{
-						game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+						game::self ().set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 					}
 					QCALLD (E (G->self)->ad_touch2);
 					G->self = Ent (ad_stemp);
@@ -3382,22 +3383,22 @@ void ad_trigger_heal ()
 	switch (qcpp_case (E (G->self)->sounds))
 	{
 		case 2:
-			game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_HEAL25));
+			game::self ().set (&qfields::noise, QS (qk::ad_SOUND_HEAL25));
 			break;
 		case 3:
-			game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_HEAL100));
+			game::self ().set (&qfields::noise, QS (qk::ad_SOUND_HEAL100));
 			break;
 		case 4:
-			game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_RESPAWN));
+			game::self ().set (&qfields::noise, QS (qk::ad_SOUND_RESPAWN));
 			break;
 		default:
 			if ((E (G->self)->sounds == 5.0f) && QCPP_SEQ (E (G->self)->noise, QS ("")))
 			{
-				game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_HEAL15));
+				game::self ().set (&qfields::noise, QS (qk::ad_SOUND_HEAL15));
 			}
 			else
 			{
-				game::self ().set (&qfields::noise, game::Str (G->ad_SOUND_HEAL15));
+				game::self ().set (&qfields::noise, QS (qk::ad_SOUND_HEAL15));
 			}
 			break;
 	}
@@ -3655,11 +3656,11 @@ void ad_trigger_touchsound ()
 	}
 	if (QCPP_SEQ (self->noise, QS ("")))
 	{
-		self.set (&qfields::noise, game::Str (G->ad_SOUND_EMPTY));
+		self.set (&qfields::noise, QS (qk::ad_SOUND_EMPTY));
 	}
 	if (QCPP_SEQ (self->noise1, QS ("")))
 	{
-		self.set (&qfields::noise1, game::Str (G->ad_SOUND_EMPTY));
+		self.set (&qfields::noise1, QS (qk::ad_SOUND_EMPTY));
 	}
 	bi::precache_sound (self->noise);
 	bi::precache_sound (self->noise1);
@@ -3678,7 +3679,7 @@ void ad_trigger_touchsound ()
 		QSETV3 (QI (t0), fld::origin_x, 515407, v0);
 		self->ad_sound_emitter.set (&qfields::solid, qk::SOLID_NOT);
 		self->ad_sound_emitter.set (&qfields::movetype, qk::MOVETYPE_NONE);
-		bi::setmodel (self->ad_sound_emitter, Str (G->ad_MODEL_EMPTY));
+		bi::setmodel (self->ad_sound_emitter, QS (qk::ad_MODEL_EMPTY));
 		bi::setorigin (self->ad_sound_emitter, E (self->ad_sound_emitter)->origin);
 	}
 	if (QI (QCPP_SNE (self->targetname, QS (""))))

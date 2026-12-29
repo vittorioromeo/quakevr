@@ -204,7 +204,7 @@ glm::vec3 missile_check_aimhelp (Ent client, glm::vec3 morg, glm::vec3 defaultve
 {
 	QCPP_FN (missile_check_aimhelp);
 	float t1 = F (86367); // (read before written on a path: the VM's slot)
-	if (qbi::cvar_hget (G->cvarh_sv_aim) >= 3.0f)
+	if (::sv_aim.value >= 3.0f)
 	{
 		return defaultvec;
 	}
@@ -763,7 +763,7 @@ void hublevel_touch ()
 	{
 		return;
 	}
-	float noexit = qbi::cvar_hget (G->cvarh_noexit);
+	float noexit = ::noexit.value;
 	if ((noexit == 1.0f) || ((noexit == 2.0f) && QCPP_SNE (G->mapname, QS ("start"))))
 	{
 		qc::T_Damage (G->other, G->self, G->self, 50000.0f);

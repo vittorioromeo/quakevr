@@ -3,6 +3,7 @@
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/vr.h"
 #include "decls/honey.h"
 #include "decls/vr_reload.h"
@@ -83,7 +84,7 @@ Ent VR_NPL_NewMag (float xMark)
 {
 	QCPP_FN (VR_NPL_NewMag);
 	// entity e = find(world, classname, VR_RELOAD_MAGCLASS);
-	int e = bi::find (G->world, fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+	int e = bi::find (G->world, fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 	while (frame.turn () && e)
 	{
 		if (xMark != 0.0f)
@@ -98,7 +99,7 @@ Ent VR_NPL_NewMag (float xMark)
 			}
 			// e = find(e, classname, VR_RELOAD_MAGCLASS);
 		}
-		e = bi::find (Ent (e), fld::classname, Str (G->VR_RELOAD_MAGCLASS_)).ofs ();
+		e = bi::find (Ent (e), fld::classname, QS (qk::VR_RELOAD_MAGCLASS)).ofs ();
 	}
 	return G->world;
 }
@@ -266,9 +267,8 @@ void VR_NPL_Frame ()
 			return;
 		}
 		float shots = G->vr_np_lavashots - G->vr_npl_shots0;
-		t2 = qbi::cvar_hget (G->cvarh_vr_dmg_nailpistol);
-		float each = (t2 * qbi::cvar_hget (G->cvarh_vr_dmg_lava_nail)) /
-		             qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_dmg_nail));
+		t2 = qvr::vr_dmg_nailpistol.value;
+		float each = (t2 * qvr::vr_dmg_lava_nail.value) / qbi::max_ (1.0f, qvr::vr_dmg_nail.value);
 		float dealt = G->vr_npl_health0 - E (G->vr_np_target)->health;
 		t2 = shots == 3.0f;
 		bi::sprintf (QS ("three pulls: %g lava nails fired"), shots);
@@ -293,9 +293,9 @@ void VR_NPL_Frame ()
 		bi::sprintf (QS ("%g lava nails hit the box"), G->vr_np_lavahits);
 		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
 		t2 = qbi::fabs (G->vr_np_lastdmg - each) < 0.00999999978f;
-		t3 = qbi::cvar_hget (G->cvarh_vr_dmg_nailpistol);
-		float t4 = qbi::cvar_hget (G->cvarh_vr_dmg_lava_nail);
-		F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_dmg_nail);
+		t3 = qvr::vr_dmg_nailpistol.value;
+		float t4 = qvr::vr_dmg_lava_nail.value;
+		F (OFS_RETURN) = qvr::vr_dmg_nail.value;
 		bi::sprintf (QS ("a lava nail's damage %g (want %g: vr_dmg_nailpistol %g x lava %g / nail %g)"),
 		             G->vr_np_lastdmg,
 		             each,
@@ -473,8 +473,8 @@ void VR_NPL_Begin ()
 		return;
 	}
 	G->vr_npl_flat = qc::VR_FlatPlay (G->vr_npt_player);
-	G->vr_npl_mode = qbi::cvar_hget (G->cvarh_vr_reload_mode_npistol);
-	G->vr_npl_grip = bi::hostpref (G->cvarh_vr_weapon_grip_mode);
+	G->vr_npl_mode = qvr::vr_reload_mode_npistol.value;
+	G->vr_npl_grip = bi::hostpref (qvr::vr_weapon_grip_mode);
 	// (the mock's hands keep what they hold)
 	bi::cvar_set (QS ("vr_weapon_grip_mode"), QS ("1"));
 	G->vr_npt_player.set (&qfields::flags, (float)((int)E (G->vr_npt_player)->flags | (int)qk::FL_NOTARGET));

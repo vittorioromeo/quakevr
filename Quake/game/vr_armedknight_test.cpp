@@ -35,8 +35,8 @@ namespace qc
 float VR_AKNT_Dk ()
 {
 	QCPP_FN (VR_AKNT_Dk);
-	// float() VR_AKNT_Dk = { return rint(cvar_hget(cvarh_vr_agrunt_test_kind)) == VR_AM_DKNIGHT; };
-	return qbi::rint (qbi::cvar_hget (G->cvarh_vr_agrunt_test_kind)) == qk::VR_AM_DKNIGHT;
+	// float() VR_AKNT_Dk = { return rint(vr_agrunt_test_kind) == VR_AM_DKNIGHT; };
+	return qbi::rint (qvr::vr_agrunt_test_kind.value) == qk::VR_AM_DKNIGHT;
 }
 
 // vr_armedknight_test.qc:29
@@ -396,7 +396,7 @@ void VR_AKNT_Frame ()
 		{
 			float er = G->enemy_range;
 			G->enemy_range = qk::RANGE_MID;
-			float cd = qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_vr_agdknight_cast_cooldown));
+			float cd = qbi::max_ (1.0f, qvr::vr_agdknight_cast_cooldown.value);
 			float least = 999999.0f;
 			float most = -1.0f;
 			float early = 0.0f;
@@ -481,8 +481,7 @@ float VR_KMT_Armed (Ent e)
 float VR_KMT_ExpectArmed (Ent e)
 {
 	QCPP_FN (VR_KMT_ExpectArmed);
-	int t0 = QI (!qbi::cvar_hget (
-	    QCPP_SEQ (E (e)->classname, QS ("monster_knight")) ? G->cvarh_vr_agknight : G->cvarh_vr_agdknight));
+	int t0 = QI (!(QCPP_SEQ (E (e)->classname, QS ("monster_knight")) ? qvr::vr_agknight.value : qvr::vr_agdknight.value));
 	float t1 = E (e)->vr_mg3_infected;
 	if (QF (t0) || t1 || !qc::VR_AGR_InScope () || qc::VR_AGR_ADVariant (e))
 	{
@@ -705,7 +704,7 @@ void VR_KMT_Rest ()
 	int g_ = qc::VR_KMT_SpawnArmed (0.0f, WID_SHOTGUN, at + (G->v_right * 40.0f)).ofs ();
 	float t0 = E (g_)->vr_wp_pack != G->world;
 	float t1 = qc::VR_AM_Takes (Ent (g_), WID_SHOTGUN);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agknight_ranged_pickup);
+	F (OFS_RETURN) = qvr::vr_agknight_ranged_pickup.value;
 	bi::sprintf (QS ("a knight spawned with a shotgun holds it (%g), wears the pack (%g), takes guns up (%g) with the setting %g"),
 	             E (g_)->vr_ag_wid,
 	             t0,
@@ -730,7 +729,7 @@ void VR_KMT_Rest ()
 	g_ = qc::VR_KMT_SpawnArmed (1.0f, WID_SHOTGUN, at - (G->v_right * 40.0f)).ofs ();
 	t0 = E (g_)->vr_wp_pack != G->world;
 	t1 = qc::VR_AM_Takes (Ent (g_), WID_SHOTGUN);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agknight_ranged_pickup);
+	F (OFS_RETURN) = qvr::vr_agknight_ranged_pickup.value;
 	bi::sprintf (QS ("a death knight spawned with a shotgun holds it (%g), wears the pack (%g), takes guns up (%g) with the setting %g"),
 	             E (g_)->vr_ag_wid,
 	             t0,
@@ -1152,7 +1151,7 @@ void VR_KMT_Frame (float t)
 		{
 			return;
 		}
-		t1 = QI (qbi::cvar_hget (G->cvarh_vr_agknight_ranged_pickup));
+		t1 = QI (qvr::vr_agknight_ranged_pickup.value);
 		bi::sprintf (QS ("the setting %g: a knight spawned with a shotgun, disarmed, takes it up in %.1f s (%g pickups, holds %s)"),
 		             t1,
 		             dt,
@@ -1192,7 +1191,7 @@ void VR_KMT_Frame (float t)
 	                 E (G->vr_kmt_gun2)->health,
 	                 E (G->vr_kmt_gun2)->frame)
 	        .bits ())));
-	t1 = QI (qbi::cvar_hget (G->cvarh_vr_agknight_ranged_pickup));
+	t1 = QI (qvr::vr_agknight_ranged_pickup.value);
 	bi::sprintf (QS ("the setting %g: a death knight spawned with a shotgun, disarmed, takes a gun up in %.1f s (%g pickups, holds %s)"),
 	             t1,
 	             dt,

@@ -18,7 +18,7 @@ namespace qc
 float VR_RunGlassCannon_Damage (game::Ent targ, float damage)
 {
 	QCPP_FN (VR_RunGlassCannon_Damage);
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_run_glasscannon)))
+	if (!QI (qvr::vr_run_glasscannon.value))
 	{
 		return damage;
 	}

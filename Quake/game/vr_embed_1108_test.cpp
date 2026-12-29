@@ -35,8 +35,7 @@ void VR_E8_Begin ()
 	qc::VR_Test_BeginFlags (QS ("embed1108"), qk::VR_TEST_LOUD);
 	// (as test 7: a blow's chance of one takes the body from the hand)
 	bi::cvar_set (QS ("vr_knockdown"), QS ("0"));
-	F (OFS_PARM0) = G->cvarh_vr_embed_brake;
-	QCPP_BUILTIN (301480, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_embed_brake.value;
 	G->vr_e8_brake = F (OFS_RETURN);
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, QS ("player")).ofs ())->origin;
 	bi::localcmd (QS ("vr_mock_hand_to_absolute 1\n"));
@@ -179,8 +178,8 @@ void VR_E8_Step ()
 			Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
 			G->vr_et_m = qc::VR_ET_Grunt (44.0f);
 			G->vr_e8_rag = 1.0f;
-			G->vr_e8_limbs = qbi::cvar_hget (G->cvarh_vr_limbs_corpses);
-			G->vr_e8_decap = qbi::cvar_hget (G->cvarh_vr_decap_corpses);
+			G->vr_e8_limbs = qvr::vr_limbs_corpses.value;
+			G->vr_e8_decap = qvr::vr_decap_corpses.value;
 			bi::cvar_set (QS ("vr_limbs_corpses"), QS ("0"));
 			bi::cvar_set (QS ("vr_decap_corpses"), QS ("0"));
 			G->vr_et_t0 = G->time;
@@ -223,8 +222,8 @@ void VR_E8_Step ()
 		if (qc::VR_EH_Blow (WID_AXE, 7.0f, 0.0f, 1.0f, t) != 0.0f)
 		{
 			// VR_Test_Check(!vr_et_m.vr_gib && vr_et_m.model != string_null, sprintf("an axe swung into it doesn't gib it (its blow %.1f on its corpse health, overkill %g)",
-			t0 = !E (G->vr_et_m)->vr_gib && QCPP_SNE (E (G->vr_et_m)->model, G->string_null);
-			F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_corpse_gib_overkill);
+			t0 = !E (G->vr_et_m)->vr_gib && QCPP_SNE (E (G->vr_et_m)->model, game::Str {});
+			F (OFS_RETURN) = qvr::vr_corpse_gib_overkill.value;
 			bi::sprintf (QS ("an axe swung into it doesn't gib it (its blow %.1f on its corpse health, overkill %g)"),
 			             G->vr_corpse_last_hit,
 			             F (OFS_RETURN));

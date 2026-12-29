@@ -55,11 +55,9 @@ void VR_RT_Begin ()
 	QCPP_FN (VR_RT_Begin);
 	qc::VR_Test_BeginFlags (QS ("revthrow"), qk::VR_TEST_LOUD);
 	G->vr_eh_home = E (bi::find (G->world, fld::classname, QS ("player")).ofs ())->origin;
-	F (OFS_PARM0) = G->cvarh_vr_throw_point_rev_pole;
-	QCPP_BUILTIN (319423, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_throw_point_rev_pole.value;
 	G->vr_rt_keepp = F (OFS_RETURN);
-	F (OFS_PARM0) = G->cvarh_vr_throw_point_rev_blade;
-	QCPP_BUILTIN (319426, 1, 241); // cvar_hget
+	F (OFS_RETURN) = qvr::vr_throw_point_rev_blade.value;
 	G->vr_rt_keepb = F (OFS_RETURN);
 	G->vr_rt_i = 0.0f;
 	G->vr_rt_on = 0.0f;
@@ -180,7 +178,7 @@ void VR_RT_Sum (float xPass, float xKind)
 	G->vr_rt_sumstuck = 0.0f;
 	G->vr_rt_sumang = 0.0f;
 	G->vr_rt_sumok = 0.0f;
-	float most = qbi::cvar_hget (G->cvarh_vr_embed_sword_angle);
+	float most = qvr::vr_embed_sword_angle.value;
 	float i = 0.0f;
 	while (frame.turn () && (i < qk::VR_RT_THROWS))
 	{
@@ -308,7 +306,7 @@ void VR_RT_Frame (Ent self)
 			G->vr_et_on = 0.0f;
 			return;
 		}
-		t0 = qbi::cvar_hget (G->cvarh_vr_throw_point_rev_pole);
+		t0 = qvr::vr_throw_point_rev_pole.value;
 		if (qbi::fabs (t0 - qc::VR_RT_PoleFor (G->vr_rt_on)) > 0.00100000005f)
 		{
 			// (the pass's tune not taken yet)
@@ -360,7 +358,7 @@ void VR_RT_Frame (Ent self)
 		{
 			game::ref (G->vr_rt_stuck, slot) = 1.0f;
 		}
-		if (qbi::cvar_hget (G->cvarh_developer) != 0.0f)
+		if (::developer.value != 0.0f)
 		{
 			int how = stuck != 0.0f ? (E (w)->vr_stick_embed == qk::AXESTICK_POINT ? QS ("stuck by its point").id ()
 			                                                                       : QS ("stuck").id ())

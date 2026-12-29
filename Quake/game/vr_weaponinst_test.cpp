@@ -112,8 +112,8 @@ void VR_WeaponInst_Test ()
 {
 	QCPP_FN (VR_WeaponInst_Test);
 	float t9;
-	float step = qbi::cvar_hget (G->cvarh_vr_test_weaponinst);
-	float slot = qbi::cvar_hget (G->cvarh_vr_test_weaponinst_slot);
+	float step = qvr::vr_test_weaponinst.value;
+	float slot = qvr::vr_test_weaponinst_slot.value;
 	if (!QI (slot))
 	{
 		slot = qk::QVR_HS_RIGHT_HIP_HOLSTER;

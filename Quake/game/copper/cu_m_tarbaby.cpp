@@ -284,7 +284,7 @@ void cu_monster_tarbaby_spawn ()
 	game::self ().set (&qfields::cu_th_die, game::Fn (fnum::cu_tbaby_die1));
 	game::self ().set (&qfields::cu_th_checkattack, game::Fn (fnum::cu_tbaby_check_attack));
 	game::self ().set (&qfields::cu_th_pain, game::Fn (fnum::cu_tbaby_pain));
-	if (QCPP_SEQ (E (G->self)->deathtype, G->cu_string_null))
+	if (QCPP_SEQ (E (G->self)->deathtype, game::Str {}))
 	{
 		game::self ().set (&qfields::deathtype, QS ("was slimed by a Spawn"));
 	}

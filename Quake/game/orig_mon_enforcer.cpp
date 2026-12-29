@@ -63,7 +63,7 @@ void Laser_Touch ()
 	}
 	float dmg = ternary;
 	qc::VR_Proj_Begin (game::self (), qk::QVR_PROJ_LASER, dmg);
-	if (qbi::cvar_hget (G->cvarh_vr_debug_shots) != 0.0f)
+	if (qvr::vr_debug_shots.value != 0.0f)
 	{
 		if (G->other == G->world)
 		{
@@ -121,8 +121,7 @@ Ent LaunchLaser (Ent self, glm::vec3 org, glm::vec3 vec, float fixedSpeed)
 		}
 	}
 	bi::setorigin (Ent (newmis), org);
-	glm::vec3 v0 = vec * (fixedSpeed > 0.0f ? fixedSpeed
-	                                        : qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_enforcer_laser_speed)));
+	glm::vec3 v0 = vec * (fixedSpeed > 0.0f ? fixedSpeed : qbi::max_ (100.0f, qvr::vr_enforcer_laser_speed.value));
 	Ent (newmis).set (&qfields::velocity, v0);
 	Ent (newmis).set (&qfields::angles, bi::vectoangles (E (newmis)->velocity));
 	Ent (newmis).set (&qfields::nextthink, G->time + 5.0f);
@@ -360,8 +359,8 @@ void monster_enforcer ()
 	game::self ().set (&qfields::movetype, qk::MOVETYPE_STEP);
 	bi::setmodel (G->self, QS ("progs/enforcer.mdl"));
 	bi::setsize (G->self, glm::vec3 (-14.0f, -14.0f, -24.0f), glm::vec3 (14.0f, 14.0f, 28.0f));
-	// VR_Knockdown_SetupOwn(cvarh_vr_knockdown_chance_enforcer, $paind7, enf_paind7); // VR: knocked down (vr_knockdown.qc): on a knee: paind7 on rises
-	qc::VR_Knockdown_SetupOwn (game::self (), G->cvarh_vr_knockdown_chance_enforcer, 89.0f, game::Fn (fnum::enf_paind7));
+	// VR_Knockdown_SetupOwn(vr_knockdown_chance_enforcer, $paind7, enf_paind7); // VR: knocked down (vr_knockdown.qc): on a knee: paind7 on rises
+	qc::VR_Knockdown_SetupOwn (game::self (), 89.0f, game::Fn (fnum::enf_paind7));
 	qc::walkmonster_start (game::self ());
 }
 

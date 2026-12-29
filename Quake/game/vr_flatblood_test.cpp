@@ -213,11 +213,15 @@ void VR_FBT_Begin (Ent p)
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->v_angle.y);
 	G->vr_fbt_fw = G->v_forward;
 	float t0 = qc::VR_FlatPlay (p);
-	float t1 = qbi::cvar_hget (G->cvarh_vr_particle_near_fade);
-	float t2 = qbi::cvar_hget (G->cvarh_vr_particle_near_cull);
-	qc::VR_Test_Print (Str (QI (
-	    bi::sprintf (QS ("flatblood: flat play %g, near fade %g cull %g, mist near %g\n"), t0, t1, t2, qbi::cvar_hget (G->cvarh_vr_gore_mist_near))
-	        .bits ())));
+	float t1 = qvr::vr_particle_near_fade.value;
+	float t2 = qvr::vr_particle_near_cull.value;
+	qc::VR_Test_Print (Str (
+	    QI (bi::sprintf (QS ("flatblood: flat play %g, near fade %g cull %g, mist near %g\n"),
+	                     t0,
+	                     t1,
+	                     t2,
+	                     qvr::vr_gore_mist_near.value)
+	            .bits ())));
 	qc::VR_FBT_To (0.0f);
 }
 
@@ -229,7 +233,7 @@ void VR_FlatBloodTest_Frame ()
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (!QI (G->vr_fbt_on))
 	{
-		float ask = qbi::cvar_hget (G->cvarh_vr_flatblood_test);
+		float ask = qvr::vr_flatblood_test.value;
 		if ((!ask) || QCPP_ENOT (p))
 		{
 			return;
@@ -373,8 +377,8 @@ void VR_FlatBloodTest_Frame ()
 		}
 		Ent (p).set (&qfields::fixangle, 0.0f);
 		G->vr_fbt_sent0 = G->vr_blood_sent;
-		G->vr_fbt_tally0 = qbi::cvar_hget (G->cvarh_vr_blood_tally);
-		G->vr_fbt_drawn0 = qbi::cvar_hget (G->cvarh_vr_blood_tally_drawn);
+		G->vr_fbt_tally0 = qvr::vr_blood_tally.value;
+		G->vr_fbt_drawn0 = qvr::vr_blood_tally_drawn.value;
 		t0 = E (qc::VRGetEntWeaponInst (Ent (p), qk::cVR_MainHand))->wi_clip;
 		G->vr_fbt_clip0 = (t0 + (E (p)->ammo_shells * 1000.0f)) + (E (p)->ammo_nails * 1000000.0f);
 		if (G->vr_fbt_case >= qk::VR_FBT_POP)
@@ -440,8 +444,8 @@ void VR_FlatBloodTest_Frame ()
 			return;
 		}
 		float sent = G->vr_blood_sent - G->vr_fbt_sent0;
-		float made = qbi::cvar_hget (G->cvarh_vr_blood_tally) - G->vr_fbt_tally0;
-		float drawn = qbi::cvar_hget (G->cvarh_vr_blood_tally_drawn) - G->vr_fbt_drawn0;
+		float made = qvr::vr_blood_tally.value - G->vr_fbt_tally0;
+		float drawn = qvr::vr_blood_tally_drawn.value - G->vr_fbt_drawn0;
 		glm::vec3 eye = qc::VRGetHeadPos (Ent (p));
 		int t91 = qc::VR_FBT_Name (G->vr_fbt_case).id ();
 		qc::VR_Test_Print (Str (
@@ -572,8 +576,8 @@ void VR_FlatBloodTest_Frame ()
 		}
 		if (G->vr_fbt_frames == 6.0f)
 		{
-			G->vr_fbt_made6 = qbi::cvar_hget (G->cvarh_vr_blood_tally);
-			G->vr_fbt_drawn6 = qbi::cvar_hget (G->cvarh_vr_blood_tally_drawn);
+			G->vr_fbt_made6 = qvr::vr_blood_tally.value;
+			G->vr_fbt_drawn6 = qvr::vr_blood_tally_drawn.value;
 		}
 		if ((G->vr_fbt_quick == 5.0f) && (G->vr_fbt_frames == 4.0f))
 		{
@@ -588,8 +592,8 @@ void VR_FlatBloodTest_Frame ()
 			return;
 		}
 		float popped = G->vr_limb_pops - G->vr_fbt_pops0;
-		float fmade = qbi::cvar_hget (G->cvarh_vr_blood_tally) - G->vr_fbt_made6;
-		float fdrawn = qbi::cvar_hget (G->cvarh_vr_blood_tally_drawn) - G->vr_fbt_drawn6;
+		float fmade = qvr::vr_blood_tally.value - G->vr_fbt_made6;
+		float fdrawn = qvr::vr_blood_tally_drawn.value - G->vr_fbt_drawn6;
 		glm::vec3 eye2 = qc::VRGetHeadPos (Ent (p));
 		glm::vec3 across = eye2 - G->vr_fbt_aim;
 		across.z = 0.0f;

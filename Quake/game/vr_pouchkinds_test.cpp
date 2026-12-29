@@ -127,8 +127,8 @@ void VR_PouchKinds_Test ()
 	         "lava nails only: the off hand takes a lava magazine");
 
 	pkPouch (p, 50.0f, 0.0f);
-	const float contact = qbi::cvar_hget (G->cvarh_vr_reload_pouch_mag_contact);
-	const float angle = qbi::cvar_hget (G->cvarh_vr_reload_pouch_mag_angle);
+	const float contact = qvr::vr_reload_pouch_mag_contact.value;
+	const float angle = qvr::vr_reload_pouch_mag_angle.value;
 	Con_Printf ("pouchkinds: magazine contact %g cm (was %g), angle %g deg (was %g)\n", contact, pkOldContactCm, angle, pkOldAngleDeg);
 	pkCheck (!pkTouch (p, contact + 1.0f, 0.0f), "past the contact: no reload (not too lenient)");
 	pkCheck (pkTouch (p, pkOldContactCm + pkEdgeCm, pkOldAngleDeg + 2.0f),

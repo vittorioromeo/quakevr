@@ -90,7 +90,7 @@ void VR_AGCD_Blast (glm::vec3 at, glm::vec3 spread)
 	glm::vec3 dir = qbi::normalize (at - eye);
 	glm::vec3 from = at - (dir * 96.0f);
 	const SelfScope selfScope {Ent (pl)};
-	G->vr_pellet_damage = qbi::cvar_hget (G->cvarh_vr_dmg_shotgun);
+	G->vr_pellet_damage = qvr::vr_dmg_shotgun.value;
 	qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, qk::cVR_MainHand, glm::vec3 (0.0f, 0.0f, 0.0f), dir);
 	G->vr_tracer_hand = qk::cVR_MainHand;
 	G->vr_tracer_from = from;
@@ -111,7 +111,7 @@ void VR_AGCD_Frame ()
 	{
 		qc::VR_AGT_ClearWeapons ();
 		// (a map's own: its nearest armed grunt, a replacement, brought ahead)
-		if ((float)((int)qbi::cvar_hget (G->cvarh_scratch3) & (int)1.0f))
+		if ((float)((int)::scratch3.value & (int)1.0f))
 		{
 			G->vr_agt_grunt = qc::VR_AGCD_MapGrunt ();
 			qc::VR_AGT_Print (game::Str (
@@ -174,7 +174,7 @@ void VR_AGCD_Frame ()
 			}
 			qc::VR_AGT_Check (game::Str (QI (t1)), float (t0 && t2));
 			// (disarmed a while: seeking a weapon, its fists)
-			G->vr_agcd_until = G->time + qbi::max_ (1.0f, qbi::cvar_hget (G->cvarh_scratch4));
+			G->vr_agcd_until = G->time + qbi::max_ (1.0f, ::scratch4.value);
 			G->vr_agt_step = 3.0f;
 			G->vr_agcd_h0 = E (g_)->health;
 			t0 = E (g_)->vr_ag_prop.bits ();

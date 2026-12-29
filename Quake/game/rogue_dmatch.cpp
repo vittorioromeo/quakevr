@@ -120,7 +120,7 @@ void dmatch_tag_token (Ent self)
 	{
 		return;
 	}
-	if (qbi::cvar_hget (G->cvarh_teamplay) != qk::TEAM_DMATCH_TAG)
+	if (::teamplay.value != qk::TEAM_DMATCH_TAG)
 	{
 		bi::remove (self);
 		return;

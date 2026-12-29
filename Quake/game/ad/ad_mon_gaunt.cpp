@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_gaunt.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -236,7 +237,7 @@ void ad_gaunt_die ()
 	{
 		game::self ().set (&qfields::ad_gibondeath, 1.0f);
 	}
-	qc::sound (G->self, qk::CHAN_ITEM, Str (G->ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
+	qc::sound (G->self, qk::CHAN_ITEM, QS (qk::ad_SOUND_EMPTY), 1.0f, qk::ATTN_NORM);
 	if (E (G->self)->ad_attachment)
 	{
 		if (E (E (G->self)->ad_attachment)->state == qk::ad_STATE_ON)
@@ -264,7 +265,7 @@ void ad_gaunt_die ()
 			{
 				game::self ().set (&qfields::lip, qk::ad_EXPLODE_PLASMA_BIG);
 			}
-			qc::ad_SpawnExplosion (E (G->self)->lip, E (G->self)->oldorigin, Str (G->ad_SOUND_REXP3));
+			qc::ad_SpawnExplosion (E (G->self)->lip, E (G->self)->oldorigin, QS (qk::ad_SOUND_REXP3));
 		}
 		qc::ad_gaunt_remove_attachment (game::self ());
 	}
@@ -305,7 +306,7 @@ void ad_monster_gaunt ()
 	// Lightning effect (2 colour)
 	bi::precache_model (self->ad_weaponglow);
 	// Plasma spike/bolt
-	bi::precache_model (Str (G->ad_MODEL_PROJ_GAPLASMA));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_GAPLASMA));
 	self.set (&qfields::ad_idle_sound, QS ("gaunt/idle1.wav"));
 	self.set (&qfields::ad_idle_sound2, QS ("gaunt/idle3.wav"));
 	self.set (&qfields::ad_idle_soundcom, QS ("gaunt/idle2.wav"));
@@ -327,7 +328,7 @@ void ad_monster_gaunt ()
 		qc::ad_precache_poisongibs ();
 		// Poisonous blood trails
 		self.set (&qfields::ad_gibtype, qk::ad_GIBTYPE_POISON);
-		bi::precache_model (Str (G->ad_MODEL_PROJ_GAPLASMAGRN));
+		bi::precache_model (QS (qk::ad_MODEL_PROJ_GAPLASMAGRN));
 	}
 	if (self->ad_classtype != qk::ad_CT_CACHEGAUNT)
 	{

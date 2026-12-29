@@ -172,7 +172,7 @@ void VR_HUMT_ClientThink ()
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		game::self ().set (&qfields::enemy, G->world);
 	}
-	float known = qbi::cvar_hget (G->cvarh_vr_humlook_known);
+	float known = qvr::vr_humlook_known.value;
 	if ((known >= E (G->self)->cnt) || timedOut)
 	{
 		t0 = known >= E (G->self)->cnt;
@@ -294,11 +294,11 @@ void VR_HUM_Test (Ent p)
 		qc::VR_Test_Verdict ();
 		return;
 	}
-	float t0 = qbi::cvar_hget (G->cvarh_vr_agrunt_repl);
-	float t1 = qbi::cvar_hget (G->cvarh_vr_agrunt_repl_ad);
-	float t2 = qbi::cvar_hget (G->cvarh_vr_agrunt_repl_variants);
-	float t3 = qbi::cvar_hget (G->cvarh_vr_agknight);
-	F (OFS_RETURN) = qbi::cvar_hget (G->cvarh_vr_agrunt_repl_crossbow);
+	float t0 = qvr::vr_agrunt_repl.value;
+	float t1 = qvr::vr_agrunt_repl_ad.value;
+	float t2 = qvr::vr_agrunt_repl_variants.value;
+	float t3 = qvr::vr_agknight.value;
+	F (OFS_RETURN) = qvr::vr_agrunt_repl_crossbow.value;
 	int keep = bi::strzone (
 	               bi::sprintf (QS ("vr_agrunt_repl %g;vr_agrunt_repl_ad %g;vr_agrunt_repl_variants %g;vr_agknight %g;vr_agrunt_repl_crossbow %g\n"),
 	                            t0,
@@ -790,7 +790,7 @@ void VR_HUM_LineupKind (Ent p0, float p1, float p2, float p3)
 void VR_HUM_Lineup (Ent p)
 {
 	QCPP_FN (VR_HUM_Lineup);
-	qc::VR_HUM_LineupKind (p, qbi::rint (qbi::cvar_hget (G->cvarh_scratch1)), 0.0f, 0.0f);
+	qc::VR_HUM_LineupKind (p, qbi::rint (::scratch1.value), 0.0f, 0.0f);
 }
 
 // vr_humrepl_test.qc:325
@@ -958,7 +958,7 @@ void VR_HUM_Overlay (Ent p)
 		bi::remove (Ent (e));
 		e = next;
 	}
-	float k = qbi::rint (qbi::cvar_hget (G->cvarh_scratch1));
+	float k = qbi::rint (::scratch1.value);
 	if ((k < 0.0f) || (k >= qk::VR_HUMO_COUNT))
 	{
 		// bprint(sprintf("humoverlay: no pair %g (0..%g)\n", k, VR_HUMO_COUNT - 1));

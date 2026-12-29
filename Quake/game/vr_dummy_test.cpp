@@ -109,7 +109,7 @@ void VR_Dummy_Test (float xTest)
 		dir.z = 0.0f;
 		float down = qc::VR_Knockdown_Try (game::Ent (d), dir, qk::QVR_HITKIND_SHOVE, -1.0f, 1.0f);
 		qc::VR_Shove_Start (game::Ent (d), dir, 400.0f);
-		t0 = qbi::cvar_hget (G->cvarh_vr_dummy_anchored);
+		t0 = qvr::vr_dummy_anchored.value;
 		bi::bprint (bi::sprintf (QS ("dummytest: shoved (anchored %g): knocked down %g, sliding %g\n"),
 		                         t0,
 		                         float (down || E (d)->vr_knockdown),
@@ -136,7 +136,7 @@ void VR_Dummy_Test (float xTest)
 void VR_Dummy_TestFrame ()
 {
 	QCPP_FN (VR_Dummy_TestFrame);
-	float ask = qbi::cvar_hget (G->cvarh_vr_dummy_test);
+	float ask = qvr::vr_dummy_test.value;
 	if (!QI (ask))
 	{
 		return;

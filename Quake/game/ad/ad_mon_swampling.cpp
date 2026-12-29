@@ -3,6 +3,7 @@
 #include "game_rt.h"
 #include "game_entry.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_swampling.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -552,7 +553,7 @@ void ad_monster_swampling ()
 	bi::precache_model (self->mdl);
 	bi::precache_model (self->ad_gib1mdl);
 	// Spit Projectile
-	bi::precache_model (Str (G->ad_MODEL_PROJ_SWAMP));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_SWAMP));
 	self.set (&qfields::ad_idle_sound, QS ("swampling/idle1.wav"));
 	self.set (&qfields::ad_idle_sound2, QS ("swampling/idle3.wav"));
 	self.set (&qfields::ad_idle_soundcom, QS ("swampling/idle2.wav"));

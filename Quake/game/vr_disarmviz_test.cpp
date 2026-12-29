@@ -29,7 +29,7 @@ void VR_DVT_Shot (Str what)
 	QCPP_FN (VR_DVT_Shot);
 	// (with the UI pass: the debug lines are drawn in it)
 	bi::cvar_set (QS ("vr_eyeshot"), QS ("3"));
-	if (!QI (qbi::cvar_hget (G->cvarh_vr_enabled)))
+	if (!QI (qvr::vr_enabled.value))
 	{
 		// (the flat view: its overlay's lines)
 		bi::localcmd (QS ("screenshot\n"));
@@ -46,7 +46,7 @@ void VR_DVT_Frame ()
 	float t = G->time - G->vr_dvt_t0;
 	if (G->vr_agt_step == 0.0f)
 	{
-		G->vr_dvt_was = qbi::cvar_hget (G->cvarh_vr_debug_disarm);
+		G->vr_dvt_was = qvr::vr_debug_disarm.value;
 		bi::cvar_set (QS ("vr_debug_disarm"), QS ("2"));
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		G->vr_dvt_home = E (p)->origin;

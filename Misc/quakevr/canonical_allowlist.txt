@@ -119,7 +119,7 @@ sh-test-copy Misc/quakevr/xr_runtime_test.sh 1  # not migrated yet (design revie
 # --- The game code (Quake/game). These rules read QC/*.qc, a folder that is gone, from 29 November to
 # 22 December 2026 (ARCHITECTURE_GUARDS.md, step 1): the counts are that day's.
 
-# --- game-cvar-by-name: use qbi::cvar_hget (G->cvarh_<name>), or the cvar_t itself (vr_x.value)
+# --- game-cvar-by-name: use qvr::vr_x.value (an engine cvar: ::skill.value; one with no variable: bi::setting ("name"))
 game-cvar-by-name Quake/game/ad/ad_ai_ammoresist.cpp 7  # Arcane Dimensions' own code
 game-cvar-by-name Quake/game/ad/ad_chaosmode.cpp 9  # Arcane Dimensions' own code
 game-cvar-by-name Quake/game/ad/ad_client.cpp 7  # Arcane Dimensions' own code

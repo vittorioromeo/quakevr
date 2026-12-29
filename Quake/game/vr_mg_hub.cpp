@@ -25,7 +25,7 @@ namespace qc
 float MG1_Campaign ()
 {
 	QCPP_FN (MG1_Campaign);
-	return qbi::cvar_hget (G->cvarh_vr_campaign) == qk::VR_CAMPAIGN_MG1;
+	return qvr::vr_campaign.value == qk::VR_CAMPAIGN_MG1;
 }
 
 // vr_mg_hub.qc:24
@@ -122,7 +122,7 @@ void MG1_sigil_touch ()
 {
 	QCPP_FN (MG1_sigil_touch);
 	if (QCPP_SNE (E (G->other)->classname, QS ("player")) || (E (G->other)->health <= 0.0f) ||
-	    E (G->self)->MG1_rune_locked || QCPP_SEQ (E (G->self)->model, G->string_null))
+	    E (G->self)->MG1_rune_locked || QCPP_SEQ (E (G->self)->model, game::Str {}))
 	{
 		return;
 	}
@@ -131,7 +131,7 @@ void MG1_sigil_touch ()
 	qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	qc::stuffcmd (G->other, QS ("bf\n"));
 	game::self ().set (&qfields::solid, qk::SOLID_NOT);
-	game::self ().set (&qfields::model, G->string_null);
+	game::self ().set (&qfields::model, game::Str {});
 	qc::MGH_RuneHunger (game::self ());
 	float rune = (float)((int)E (G->self)->spawnflags & (int)31.0f);
 	G->serverflags = (float)((int)(float)((int)G->serverflags | (int)rune) | (int)(rune * 64.0f));
@@ -367,7 +367,7 @@ void misc_rune_indicator (Ent self)
 		self.set (&qfields::spawnflags, (float)((int)self->spawnflags | (int)1.0f));
 	}
 	self.set (&qfields::spawnflags, (float)((int)self->spawnflags & (int)63.0f));
-	int mdl = G->string_null.id ();
+	int mdl = game::Str {}.id ();
 	if ((float)((int)self->spawnflags & (int)1.0f) != 0.0f)
 	{
 		self.set (&qfields::spawnflags, 1.0f);

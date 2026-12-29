@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "game_consts.h"
+#include "game_texts.h"
 #include "decls/ad_mon_bossboglord.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
@@ -137,11 +138,11 @@ void ad_bogl_slimeball (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, f
 		bi::setorigin (self->ad_attachment, self->origin);
 		if ((float)((int)self->spawnflags & (int)qk::ad_MON_BOGL_STRONG) != 0.0f)
 		{
-			bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_BLORD2B));
+			bi::setmodel (self->ad_attachment, QS (qk::ad_MODEL_PROJ_BLORD2B));
 		}
 		else
 		{
-			bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_BLORD1B));
+			bi::setmodel (self->ad_attachment, QS (qk::ad_MODEL_PROJ_BLORD1B));
 		}
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -149,11 +150,11 @@ void ad_bogl_slimeball (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, f
 		bi::setorigin (self->ad_attachment2, self->origin);
 		if ((float)((int)self->spawnflags & (int)qk::ad_MON_BOGL_STRONG) != 0.0f)
 		{
-			bi::setmodel (self->ad_attachment2, Str (G->ad_MODEL_PROJ_BLORD2B));
+			bi::setmodel (self->ad_attachment2, QS (qk::ad_MODEL_PROJ_BLORD2B));
 		}
 		else
 		{
-			bi::setmodel (self->ad_attachment2, Str (G->ad_MODEL_PROJ_BLORD1B));
+			bi::setmodel (self->ad_attachment2, QS (qk::ad_MODEL_PROJ_BLORD1B));
 		}
 		bi::setsize (self->ad_attachment2, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		self->ad_attachment2.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -292,11 +293,11 @@ void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 		bi::setorigin (self->ad_attachment, self->origin);
 		if ((float)((int)self->spawnflags & (int)qk::ad_MON_BOGL_STRONG) != 0.0f)
 		{
-			bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_BLORDBEAM2));
+			bi::setmodel (self->ad_attachment, QS (qk::ad_MODEL_PROJ_BLORDBEAM2));
 		}
 		else
 		{
-			bi::setmodel (self->ad_attachment, Str (G->ad_MODEL_PROJ_BLORDBEAM1));
+			bi::setmodel (self->ad_attachment, QS (qk::ad_MODEL_PROJ_BLORDBEAM1));
 		}
 		bi::setsize (self->ad_attachment, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		self->ad_attachment.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -305,11 +306,11 @@ void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 		bi::setorigin (self->ad_attachment2, self->origin);
 		if ((float)((int)self->spawnflags & (int)qk::ad_MON_BOGL_STRONG) != 0.0f)
 		{
-			bi::setmodel (self->ad_attachment2, Str (G->ad_MODEL_PROJ_BLORDBEAM2));
+			bi::setmodel (self->ad_attachment2, QS (qk::ad_MODEL_PROJ_BLORDBEAM2));
 		}
 		else
 		{
-			bi::setmodel (self->ad_attachment2, Str (G->ad_MODEL_PROJ_BLORDBEAM1));
+			bi::setmodel (self->ad_attachment2, QS (qk::ad_MODEL_PROJ_BLORDBEAM1));
 		}
 		bi::setsize (self->ad_attachment2, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		self->ad_attachment2.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -318,11 +319,11 @@ void ad_bogl_casting (Ent self, glm::vec3 ad_leftofs, glm::vec3 ad_rightofs, flo
 		bi::setorigin (self->ad_attachment3, self->origin);
 		if ((float)((int)self->spawnflags & (int)qk::ad_MON_BOGL_STRONG) != 0.0f)
 		{
-			bi::setmodel (self->ad_attachment3, Str (G->ad_MODEL_PROJ_BLORD2B));
+			bi::setmodel (self->ad_attachment3, QS (qk::ad_MODEL_PROJ_BLORD2B));
 		}
 		else
 		{
-			bi::setmodel (self->ad_attachment3, Str (G->ad_MODEL_PROJ_BLORD1B));
+			bi::setmodel (self->ad_attachment3, QS (qk::ad_MODEL_PROJ_BLORD1B));
 		}
 		bi::setsize (self->ad_attachment3, qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 		self->ad_attachment3.set (&qfields::movetype, qk::MOVETYPE_NONE);
@@ -443,7 +444,7 @@ void ad_bogl_die ()
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.x);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.y);
 	qc::WriteCoord (to::everyoneLossy (), E (G->self)->origin.z);
-	qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (G->self)->origin, Str (G->ad_SOUND_REXP3));
+	qc::ad_SpawnExplosion (qk::ad_EXPLODE_SMALL, E (G->self)->origin, QS (qk::ad_SOUND_REXP3));
 }
 
 // ad/ad_mon_bossboglord.qc:451
@@ -515,17 +516,17 @@ void ad_monster_boglord ()
 	bi::precache_model (self->ad_gib3mdl);
 	bi::precache_model (self->ad_gib4mdl);
 	// Slime ball
-	bi::precache_model (Str (G->ad_MODEL_PROJ_BLORD1B));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_BLORD1B));
 	// Fire ball
-	bi::precache_model (Str (G->ad_MODEL_PROJ_BLORD2B));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_BLORD2B));
 	// Floor blobs
-	bi::precache_model (Str (G->ad_MODEL_PROJ_BLORD1S));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_BLORD1S));
 	// Lightning between hands
-	bi::precache_model (Str (G->ad_MODEL_PROJ_BLORDBEAM1));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_BLORDBEAM2));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_BLORDBEAM1));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_BLORDBEAM2));
 	// Large Bolt Projectile
-	bi::precache_model (Str (G->ad_MODEL_PROJ_BLORDBOLT1));
-	bi::precache_model (Str (G->ad_MODEL_PROJ_BLORDBOLT2));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_BLORDBOLT1));
+	bi::precache_model (QS (qk::ad_MODEL_PROJ_BLORDBOLT2));
 	self.set (&qfields::ad_idle_sound, QS ("boglord/idle1.wav"));
 	self.set (&qfields::ad_idle_sound2, QS ("boglord/idle2.wav"));
 	bi::precache_sound (self->ad_idle_sound);

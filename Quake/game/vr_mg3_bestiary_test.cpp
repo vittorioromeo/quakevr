@@ -119,7 +119,7 @@ float MG3_BT_KillSpawns (Ent p)
 void MG3_BT_Report ()
 {
 	QCPP_FN (MG3_BT_Report);
-	float t0 = qbi::cvar_hget (G->cvarh_vr_campaign);
+	float t0 = qvr::vr_campaign.value;
 	float t90 = qc::MG3_Orb_Available ();
 	bi::dprint (bi::sprintf (QS ("mg3btest: report map %s campaign %g mg3 data: orb %g\n"), G->mapname, t0, t90));
 	float n = qc::MG3_BT_Count (QS ("monster_orb"));
@@ -356,9 +356,8 @@ void MG3_BT_GhostSlimeStep ()
 		                   QS ("your touch: it dies"));
 		G->mg3bt_b = qc::MG3_BT_Spawn (Ent (p), 42.0f, 96.0f, 48.0f, 0.0f);
 		t0 = E (G->mg3bt_b)->alpha;
-		t0 = t0 == (qbi::cvar_hget (G->cvarh_vr_mg3_ghost_alpha) >= 1.0f
-		                ? 0.0f
-		                : qbi::max_ (0.0500000007f, qbi::cvar_hget (G->cvarh_vr_mg3_ghost_alpha)));
+		t0 = t0 ==
+		     (qvr::vr_mg3_ghost_alpha.value >= 1.0f ? 0.0f : qbi::max_ (0.0500000007f, qvr::vr_mg3_ghost_alpha.value));
 		bi::sprintf (QS ("drawn see-through: alpha %.2f (vr_mg3_ghost_alpha)"), E (G->mg3bt_b)->alpha);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		float gibs0 = G->vr_sgib_made;
@@ -890,8 +889,7 @@ void MG3_BT_SuperShamblerStep ()
 		{
 			bi::canragdoll (G->mg3bt_a);
 		}
-		qc::VR_Test_Check (float (t0 && F (OFS_RETURN) &&
-		                          (E (G->mg3bt_a)->vr_kd_chance_h == G->cvarh_vr_knockdown_chance_shambler)),
+		qc::VR_Test_Check (float (t0 && F (OFS_RETURN) && E (G->mg3bt_a)->vr_kd_can),
 		                   QS ("started; a rig, knocked down as a shambler"));
 		int boom = bi::spawn ().ofs ();
 		bi::setorigin (Ent (boom), E (G->mg3bt_a)->origin);
@@ -954,9 +952,9 @@ void MG3_BT_SuperShamblerStep ()
 	}
 	if (G->mg3bt_step == 65.0f)
 	{
-		// VR_Test_Check(isragdoll(mg3bt_a) && ragdolllimbs(mg3bt_a, 0) > 0, sprintf("he lies as a ragdoll (vr_ragdoll %g), his limb bits %g", cvar_hget(cvarh_vr_ragdoll),
+		// VR_Test_Check(isragdoll(mg3bt_a) && ragdolllimbs(mg3bt_a, 0) > 0, sprintf("he lies as a ragdoll (vr_ragdoll %g), his limb bits %g", vr_ragdoll,
 		t0 = bi::isragdoll (G->mg3bt_a) && (bi::ragdolllimbs (G->mg3bt_a, 0.0f) > 0.0f);
-		t1 = QI (qbi::cvar_hget (G->cvarh_vr_ragdoll));
+		t1 = QI (qvr::vr_ragdoll.value);
 		bi::ragdolllimbs (G->mg3bt_a, 0.0f);
 		bi::sprintf (QS ("he lies as a ragdoll (vr_ragdoll %g), his limb bits %g"), t1, F (OFS_RETURN));
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -1365,7 +1363,7 @@ void MG3_BestiaryTestFrame ()
 		G->other = Ent (oo);
 		G->activator = Ent (oa);
 	}
-	float request = qbi::cvar_hget (G->cvarh_vr_mg3_btest);
+	float request = qvr::vr_mg3_btest.value;
 	if (!QI (request))
 	{
 		return;
