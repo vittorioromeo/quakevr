@@ -5511,7 +5511,8 @@ def foeshove(s):
     a.cmd("god; notarget; vr_foegrab_debug 1; vr_knockdown_debug 1; vr_debug_ragdoll 1; vr_foegrab_leniency 8")
     b.cmd("god; notarget")
     shove_mark = b.mark()
-    got = foehold_take(s, srv, b, eb, "monster_enforcer", 160, "enforcer")
+    # Reach above the hip. The low grip can take the thigh and trip it before it can shove.
+    got = foehold_take(s, srv, b, eb, "monster_enforcer", 160, "enforcer", at=(2.4, -2.0, -2.5))
     s.check("B's grip on an enforcer's belly is a limb grab on the server", got is not None)
     if got:
         num, belly, since = got
@@ -15548,9 +15549,9 @@ def debugviz(s, listen):
         wait_quietly(a, r"mp_frags: ", 5, since_c, "the bot listed at A")
     s.check("A lists the bot", len(bots) == 1, "%s" % frag_table(a))
     if bots:
-        # (mpopen: the host's rare miss, 55 units off once in a suite, is the bot's AI swinging at A while held: the
-        # server's line and the drawn one read a frame apart. vr_bot_freeze stills it but stops the bot's drawn weapon
-        # (no mp_drawnwpn side=1 at a listen host: the case never completes), so it stays a known flake)
+        # The host compares server volumes and drawn hands one tick apart. Keep
+        # the bot facing A through both samples. VR_BG_Hold still poses its weapons.
+        srv.cmd("vr_bot_freeze 1")
         debugviz_case(s, srv, a, 0, bots[0] + 1, "the bot", listen)
 
 

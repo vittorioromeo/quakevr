@@ -81,13 +81,14 @@ void VR_BG_Hold ()
 		}
 		return;
 	}
-	// The bot can choose an empty hand again each tick. When the fixture arms
-	// it after bot_setvrfields, refresh both the model and its measured endpoint.
-	if (E (v)->weapon == 0.0f)
-	{
-		qc::VR_DMT_ArmWith (Ent (v), 4.0f);
-		Ent (v).set (&qfields::muzzlepos, bi::weapondrawnpose (Ent (v), 1.0f, 53.0f));
-	}
+	// The bot may have turned to fight someone behind it before the hold placed
+	// it facing the tester. Pose both hands at this angle, including an off-hand axe.
+	const Ent bot (v);
+	if (bot->weapon == WID_FIST)
+		qc::VR_DMT_ArmWith (bot, WID_SHOTGUN);
+	bi::botflatpose (bot, glm::vec3 (0.0f), 0.0f, 0.0f, 0.0f);
+	bot.set (&qfields::muzzlepos, bi::weapondrawnpose (bot, qk::cVR_MainHand, 53.0f));
+	bot.set (&qfields::offmuzzlepos, bi::weapondrawnpose (bot, qk::cVR_OffHand, 53.0f));
 	Ent (v).set (&qfields::attack_finished, G->time + 1.0f);
 	Ent (v).set (&qfields::button0, 0.0f);
 	Ent (v).set (&qfields::takedamage, qk::DAMAGE_NO);
