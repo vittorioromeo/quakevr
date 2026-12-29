@@ -16,8 +16,6 @@ namespace bi = game::bi;
 
 namespace qc
 {
-bool botTakeNearbyGun (Ent thing);
-
 // frikbot/bot_nav.qc:12
 Ent BotNav_StackGoal (Ent self)
 {

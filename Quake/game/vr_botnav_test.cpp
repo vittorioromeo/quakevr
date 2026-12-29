@@ -217,6 +217,29 @@ void VR_BN_Door ()
 	return;
 }
 
+// Keep the drop and the bot fixed. Only the obstruction changes.
+static void testBlockedDrop (Ent bot)
+{
+	QCPP_VM ();
+	qc::VR_BN_Reset ();
+	const Ent gun = qc::VR_MOT_Make (G->vr_dmt_human, 0.f);
+	const Ent magazine = gun->weaponinst;
+	const glm::vec3 eye = bot->origin + bot->view_ofs;
+	bi::setorigin (gun, eye + G->vr_bn_fwd * 96.f);
+	const Ent wall = bi::spawn ();
+	wall.set (&qfields::solid, qk::SOLID_BBOX);
+	bi::setsize (wall, glm::vec3 (-12.f), glm::vec3 (12.f));
+	bi::setorigin (wall, eye + G->vr_bn_fwd * 48.f);
+	const SelfScope scope (bot);
+	qc::VR_Test_Check (qc::priority_for_thing (gun) > 0 && bot->weaponinst != magazine && gun->weaponinst == magazine,
+	                   QS ("scoring a dropped gun leaves it in the world"));
+	qc::VR_Test_Check (!qc::botTakeNearbyGun (gun) && bot->weaponinst != magazine && gun->weaponinst == magazine,
+	                   QS ("a bot cannot pull a nearby gun through a wall"));
+	bi::remove (wall);
+	qc::VR_Test_Check (qc::botTakeNearbyGun (gun) && bot->weapon == WID_GRUNTGUN && bot->weaponinst == magazine,
+	                   QS ("a bot can take the same gun once the path is clear"));
+}
+
 // vr_botnav_test.qc:153
 void VR_BN_Items ()
 {
@@ -303,6 +326,7 @@ void VR_BN_Items ()
 		             G->vr_bn_way,
 		             G->vr_bn_used);
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		testBlockedDrop (Ent (b));
 		qc::VR_BN_End ();
 	}
 }

@@ -63,7 +63,7 @@ def check_bots(exe, base, mode):
                                 for case in cases)
         name = "bots" + "-".join(map(str, cases)) + mode
         result = fixture(exe, base, name, scene + "wait5", mode,
-                         "the bot takes the rocket launcher by its waypoints", 10 if 19 in cases else 4)
+                         "the bot takes the rocket launcher by its waypoints", 13 if 19 in cases else 7)
         if "timed out" in result or "target1 a waypoint 1, navmesh used 0" not in result:
             raise RuntimeError(f"Waypoint pickup failed in {name}")
 

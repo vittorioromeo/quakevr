@@ -110,6 +110,7 @@ void bot_check_lost (game::Ent, game::Ent);
 void bot_handle_ai ();
 void bot_path (game::Ent);
 float get_weapon_priority (float);
+bool botTakeNearbyGun (game::Ent);
 float priority_for_thing (game::Ent);
 void bot_look_for_crap (float);
 void bot_angle_set (game::Ent);
