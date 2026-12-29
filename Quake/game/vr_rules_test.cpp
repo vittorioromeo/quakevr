@@ -10,6 +10,7 @@
 #include "gview/vr_rules_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 
 #ifdef QVR_TESTS
 
@@ -136,11 +137,11 @@ void VR_RN_TestRot (Ent self)
 	float cu = qc::CU_Rules ();
 	float want = cu != 0.0f ? 247.0f : 244.0f;
 	float t0 = E (p)->health == want;
-	bi::sprintf (QS ("megahealth rot after 7.5 s: health %g (want %g: %s)"),
-	             E (p)->health,
-	             want,
-	             cu != 0.0f ? QS ("one rot a player").id () : QS ("one rot a megahealth").id ());
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("megahealth rot after 7.5 s: health %g (want %g: %s)"),
+	              E (p)->health,
+	              want,
+	              cu != 0.0f ? QS ("one rot a player").id () : QS ("one rot a megahealth").id ());
 	Ent (p).set (&qfields::health, 100.0f);
 	Ent (p).set (&qfields::vr_rn_rot, 0.0f);
 	bi::remove (G->vr_rn_test_m1);
@@ -166,26 +167,22 @@ void VR_RN_Test (Ent p)
 	F (OFS_RETURN) = qc::VR_RN_ArmorType (0.0f);
 	float t = qc::VR_RN_TestArmor (p, t0, 59.0f, F (OFS_RETURN), 100.0f);
 	t0 = t == (cu != 0.0f ? 100.0f : 0.0f);
-	bi::sprintf (QS ("green over yellow 59: %g (Copper: taken under its 60; Quake: 0.6 x 59 > 30)"), t);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("green over yellow 59: %g (Copper: taken under its 60; Quake: 0.6 x 59 > 30)"), t);
 	t0 = qc::VR_RN_ArmorType (1.0f);
 	F (OFS_RETURN) = qc::VR_RN_ArmorType (0.0f);
 	t = qc::VR_RN_TestArmor (p, t0, 61.0f, F (OFS_RETURN), 100.0f);
 	t0 = t == 0.0f;
-	bi::sprintf (QS ("green over yellow 61: %g (refused by both)"), t);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("green over yellow 61: %g (refused by both)"), t);
 	t0 = qc::VR_RN_ArmorType (0.0f);
 	F (OFS_RETURN) = qc::VR_RN_ArmorType (1.0f);
 	t = qc::VR_RN_TestArmor (p, t0, 180.0f, F (OFS_RETURN), 150.0f);
 	t0 = t == (cu != 0.0f ? 165.0f : 150.0f);
-	bi::sprintf (QS ("yellow over green 180: %g (Copper keeps half the excess: 165)"), t);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("yellow over green 180: %g (Copper keeps half the excess: 165)"), t);
 	t0 = qc::VR_RN_ArmorType (0.0f);
 	F (OFS_RETURN) = qc::VR_RN_ArmorType (2.0f);
 	t = qc::VR_RN_TestArmor (p, t0, 300.0f, F (OFS_RETURN), 200.0f);
 	t0 = t == (cu != 0.0f ? 225.0f : 200.0f);
-	bi::sprintf (QS ("red over green 300: %g (Copper keeps a quarter: 225)"), t);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("red over green 300: %g (Copper keeps a quarter: 225)"), t);
 	p.set (&qfields::armorvalue, 0.0f);
 	p.set (&qfields::armortype, 0.0f);
 	// entity a = VR_RN_TestItem(ITEM_NAME_ARMORINV);
@@ -198,8 +195,7 @@ void VR_RN_Test (Ent p)
 		t1 = t1 == (cu != 0.0f ? 0.699999988f : 0.800000012f);
 	}
 	t0 = t0 && t1;
-	bi::sprintf (QS ("red armour touched: %g at %g (Copper's 0.7, Quake's 0.8)"), E (p)->armorvalue, E (p)->armortype);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("red armour touched: %g at %g (Copper's 0.7, Quake's 0.8)"), E (p)->armorvalue, E (p)->armortype);
 	bi::remove (Ent (a));
 	p.set (&qfields::armorvalue, 0.0f);
 	p.set (&qfields::armortype, 0.0f);
@@ -215,8 +211,7 @@ void VR_RN_Test (Ent p)
 	F (OFS_RETURN) = qc::VR_ItemUtil_EntHasItem (p, qk::IID_KEY1);
 	float keys = qc::VR_RN_KeyCount (p, qk::IID_KEY1, F (OFS_RETURN));
 	t0 = keys == (cu != 0.0f ? 2.0f : 1.0f);
-	bi::sprintf (QS ("two silver keys touched: %g carried"), keys);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("two silver keys touched: %g carried"), keys);
 	bi::remove (Ent (k1));
 	bi::remove (Ent (k2));
 	p.set (&qfields::worldtype, 0.0f);
@@ -230,15 +225,13 @@ void VR_RN_Test (Ent p)
 	qc::VR_RN_MonsterNumbers (Ent (m));
 	t0 = E (m)->health;
 	t0 = t0 == (cu != 0.0f ? 35.0f : 30.0f);
-	bi::sprintf (QS ("a grunt's health: %g"), E (m)->health);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("a grunt's health: %g"), E (m)->health);
 	Ent (m).set (&qfields::classname, QS ("monster_knight"));
 	Ent (m).set (&qfields::health, 75.0f);
 	qc::VR_RN_MonsterNumbers (Ent (m));
 	t0 = E (m)->health;
 	t0 = t0 == (cu != 0.0f ? 72.0f : 75.0f);
-	bi::sprintf (QS ("a knight's health: %g"), E (m)->health);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("a knight's health: %g"), E (m)->health);
 	Ent (m).set (&qfields::health, 90.0f);
 	qc::VR_RN_MonsterNumbers (Ent (m));
 	qc::VR_Test_Check (float (E (m)->health == 90.0f), QS ("a knight with health of its own keeps it"));
@@ -246,8 +239,7 @@ void VR_RN_Test (Ent p)
 	t1 = qc::VR_RN_LaserDamage ();
 	t0 = t1 == (cu != 0.0f ? 12.0f : 15.0f);
 	F (OFS_RETURN) = qc::VR_RN_LaserDamage ();
-	bi::sprintf (QS ("the laser's damage: %g"), F (OFS_RETURN));
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("the laser's damage: %g"), F (OFS_RETURN));
 	p.set (&qfields::health, 100.0f);
 	G->vr_rn_test_p = p;
 	G->vr_rn_test_m1 = qc::VR_RN_TestItem (QS ("item_health"));
@@ -259,8 +251,7 @@ void VR_RN_Test (Ent p)
 	qc::VR_RN_TestTouch (G->vr_rn_test_m1, p, game::Fn (fnum::health_touch));
 	qc::VR_RN_TestTouch (G->vr_rn_test_m2, p, game::Fn (fnum::health_touch));
 	t0 = E (p)->health == 250.0f;
-	bi::sprintf (QS ("two megahealths from 100: %g (cap 250)"), E (p)->health);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("two megahealths from 100: %g (cap 250)"), E (p)->health);
 	int c = bi::spawn ().ofs ();
 	Ent (c).set (&qfields::classname, QS ("vr_rn_test"));
 	Ent (c).set (&qfields::think, game::Fn (fnum::VR_RN_TestRot));

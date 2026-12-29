@@ -10,6 +10,7 @@
 #include "gview/vr_embeddual_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -174,10 +175,10 @@ void VR_ED_Step ()
 		G->vr_ed_bits = qvr::vr_flat_route_seen.value;
 		// VR_Test_Check(!VR_ED_Bit(256) && !VR_ED_Bit(16), sprintf("case %g, before: dual wielding, no hand on the gun, RMB not the ironsight's (bits %g)", vr_et_case, vr
 		t4 = !qc::VR_ED_Bit (256.0f) && !qc::VR_ED_Bit (16.0f);
-		bi::sprintf (QS ("case %g, before: dual wielding, no hand on the gun, RMB not the ironsight's (bits %g)"),
-		             G->vr_et_case,
-		             G->vr_ed_bits);
-		qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t4,
+		              QS ("case %g, before: dual wielding, no hand on the gun, RMB not the ironsight's (bits %g)"),
+		              G->vr_et_case,
+		              G->vr_ed_bits);
 		qc::VR_ET_To (3.0f);
 		return;
 	}
@@ -194,10 +195,10 @@ void VR_ED_Step ()
 		{
 			if (G->vr_ed_swings >= 4.0f)
 			{
-				bi::sprintf (QS ("case %g: the axe's swing stays in the grunt, held (%g swings)"),
-				             G->vr_et_case,
-				             G->vr_ed_swings);
-				qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
+				game::checkf (0.0f,
+				              QS ("case %g: the axe's swing stays in the grunt, held (%g swings)"),
+				              G->vr_et_case,
+				              G->vr_ed_swings);
 				qc::VR_ED_Next ();
 				return;
 			}
@@ -219,11 +220,11 @@ void VR_ED_Step ()
 	{
 		t4 = w != G->world.ofs ();
 		I (OFS_RETURN) = qc::VR_ED_HandName (G->vr_ed_hand).id ();
-		bi::sprintf (QS ("case %g: the axe stuck in the grunt, held by the %s hand (swing %g)"),
-		             G->vr_et_case,
-		             F (OFS_RETURN),
-		             G->vr_ed_swings);
-		qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t4,
+		              QS ("case %g: the axe stuck in the grunt, held by the %s hand (swing %g)"),
+		              G->vr_et_case,
+		              F (OFS_RETURN),
+		              G->vr_ed_swings);
 		bi::localcmd (QS ("vr_flat_aim 1\n"));
 		qc::VR_ET_To (5.0f);
 		return;
@@ -241,26 +242,26 @@ void VR_ED_Step ()
 		float onBlade = qc::VR_ED_Bit (G->vr_ed_hand == qk::cVR_MainHand ? 512.0f : 1024.0f);
 		t4 = (w != G->world.ofs ()) && onBlade;
 		I (OFS_RETURN) = qc::VR_ED_HandName (G->vr_ed_hand).id ();
-		bi::sprintf (QS ("case %g, embedded: the %s hand is drawn on the blade it holds (held %g, drawn on it %g)"),
-		             G->vr_et_case,
-		             F (OFS_RETURN),
-		             float (w != G->world.ofs ()),
-		             onBlade);
-		qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t4,
+		              QS ("case %g, embedded: the %s hand is drawn on the blade it holds (held %g, drawn on it %g)"),
+		              G->vr_et_case,
+		              F (OFS_RETURN),
+		              float (w != G->world.ofs ()),
+		              onBlade);
 		// VR_Test_Check(!VR_ED_Bit(256) && !VRGet2HAiming(p), sprintf("case %g, embedded: the gun stays one-handed, no hand on it (bits %g, 2H aiming %g)", vr_et_case, vr
 		t4 = !qc::VR_ED_Bit (256.0f) && !(!(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING)));
 		float t11 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
-		bi::sprintf (QS ("case %g, embedded: the gun stays one-handed, no hand on it (bits %g, 2H aiming %g)"),
-		             G->vr_et_case,
-		             G->vr_ed_bits,
-		             t11);
-		qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t4,
+		              QS ("case %g, embedded: the gun stays one-handed, no hand on it (bits %g, 2H aiming %g)"),
+		              G->vr_et_case,
+		              G->vr_ed_bits,
+		              t11);
 		// VR_Test_Check(!VR_ED_Bit(32) && !VR_ED_Bit(16), sprintf("case %g, embedded: the ironsight refused though asked for, RMB not its (bits %g)", vr_et_case, vr_ed_bi
 		t4 = !qc::VR_ED_Bit (32.0f) && !qc::VR_ED_Bit (16.0f);
-		bi::sprintf (QS ("case %g, embedded: the ironsight refused though asked for, RMB not its (bits %g)"),
-		             G->vr_et_case,
-		             G->vr_ed_bits);
-		qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t4,
+		              QS ("case %g, embedded: the ironsight refused though asked for, RMB not its (bits %g)"),
+		              G->vr_et_case,
+		              G->vr_ed_bits);
 		// VR_Test_Check(VR_ED_Bit(1) && VR_ED_Bit(8), sprintf("case %g, embedded: each mouse button its own hand's, LMB the main, RMB the off (bits %g)", vr_et_case, vr_e
 		t4 = qc::VR_ED_Bit (1.0f);
 		if (t4 != 0.0f)
@@ -268,10 +269,10 @@ void VR_ED_Step ()
 			F (OFS_RETURN) = qc::VR_ED_Bit (8.0f);
 		}
 		t4 = t4 && F (OFS_RETURN);
-		bi::sprintf (QS ("case %g, embedded: each mouse button its own hand's, LMB the main, RMB the off (bits %g)"),
-		             G->vr_et_case,
-		             G->vr_ed_bits);
-		qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t4,
+		              QS ("case %g, embedded: each mouse button its own hand's, LMB the main, RMB the off (bits %g)"),
+		              G->vr_et_case,
+		              G->vr_ed_bits);
 		if (w != G->world.ofs ())
 		{
 			if (G->vr_et_case == 0.0f)
@@ -302,14 +303,14 @@ void VR_ED_Step ()
 			// VR_Test_Check(VRGetEntWeapon(p, vr_ed_hand) == WID_AXE && w == world, sprintf("case 0, pulled out: the axe is in the main hand again (weapon %g)", VRGetEntWeapo
 			t14 = (((E (p)->weapon * (G->vr_ed_hand != 0.0f)) + (E (p)->weapon2 * (G->vr_ed_hand == 0.0f))) == WID_AXE) &&
 			      (w == G->world.ofs ());
-			bi::sprintf (QS ("case 0, pulled out: the axe is in the main hand again (weapon %g)"),
-			             (E (p)->weapon * (G->vr_ed_hand != 0.0f)) + (E (p)->weapon2 * float (G->vr_ed_hand == 0.0f)));
-			qc::VR_Test_Check (t14, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t14,
+			              QS ("case 0, pulled out: the axe is in the main hand again (weapon %g)"),
+			              (E (p)->weapon * (G->vr_ed_hand != 0.0f)) + (E (p)->weapon2 * float (G->vr_ed_hand == 0.0f)));
 			// VR_Test_Check(!VR_ED_Bit(256) && !VR_ED_Bit(32) && !VR_ED_Bit(16), sprintf("case 0, pulled out: dual wielding again, no hand on the gun, no ironsight (bits %g)"
 			t14 = (!qc::VR_ED_Bit (256.0f) && !qc::VR_ED_Bit (32.0f)) && !qc::VR_ED_Bit (16.0f);
-			bi::sprintf (QS ("case 0, pulled out: dual wielding again, no hand on the gun, no ironsight (bits %g)"),
-			             G->vr_ed_bits);
-			qc::VR_Test_Check (t14, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t14,
+			              QS ("case 0, pulled out: dual wielding again, no hand on the gun, no ironsight (bits %g)"),
+			              G->vr_ed_bits);
 		}
 		else
 		{
@@ -322,9 +323,9 @@ void VR_ED_Step ()
 			{
 				t25 = E (G->vr_et_w)->vr_stick_kind != 0.0f;
 			}
-			bi::sprintf (QS ("case 1, let go: the off hand is empty, the axe still in the grunt (stuck %g)"),
-			             float (t24 && t25));
-			qc::VR_Test_Check (t14, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t14,
+			              QS ("case 1, let go: the off hand is empty, the axe still in the grunt (stuck %g)"),
+			              float (t24 && t25));
 			// VR_Test_Check(VR_ED_Bit(256) && VR_ED_Bit(32), sprintf("case 1, let go: the free hand goes onto the gun, the ironsight asked for comes up (bits %g)", vr_ed_bits
 			t14 = qc::VR_ED_Bit (256.0f);
 			if (t14 != 0.0f)
@@ -332,9 +333,9 @@ void VR_ED_Step ()
 				F (OFS_RETURN) = qc::VR_ED_Bit (32.0f);
 			}
 			t14 = t14 && F (OFS_RETURN);
-			bi::sprintf (QS ("case 1, let go: the free hand goes onto the gun, the ironsight asked for comes up (bits %g)"),
-			             G->vr_ed_bits);
-			qc::VR_Test_Check (t14, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t14,
+			              QS ("case 1, let go: the free hand goes onto the gun, the ironsight asked for comes up (bits %g)"),
+			              G->vr_ed_bits);
 		}
 		qc::VR_ED_Next ();
 		return;

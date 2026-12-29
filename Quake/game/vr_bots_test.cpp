@@ -10,6 +10,7 @@
 #include "gview/vr_bots_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "console.h"
 #include "vr/vr_weapon_ids.h"
 #include "vr/vr_agpose_shared.h"
@@ -233,27 +234,27 @@ void VR_BT_Skill ()
 		return;
 	}
 	t0 = (G->vr_bt_fs[0] >= 0.75f) && (G->vr_bt_fs[0] > G->vr_bt_fs[4]);
-	bi::sprintf (QS ("skill 0's first shot after its reaction (%.2f s; dead on and at once: %.2f s)"),
-	             G->vr_bt_fs[0],
-	             G->vr_bt_fs[4]);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("skill 0's first shot after its reaction (%.2f s; dead on and at once: %.2f s)"),
+	              G->vr_bt_fs[0],
+	              G->vr_bt_fs[4]);
 	t0 = G->vr_bt_rate[0] < G->vr_bt_rate[4];
-	bi::sprintf (QS ("skill 0 hits the strafing human less than dead on (%.0f%%, %.0f%%)"),
-	             G->vr_bt_rate[0] * 100.0f,
-	             G->vr_bt_rate[4] * 100.0f);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("skill 0 hits the strafing human less than dead on (%.0f%%, %.0f%%)"),
+	              G->vr_bt_rate[0] * 100.0f,
+	              G->vr_bt_rate[4] * 100.0f);
 	t0 = G->vr_bt_rate[1] < G->vr_bt_rate[5];
-	bi::sprintf (QS ("skill 1 hits him less than dead on (%.0f%%, %.0f%%)"),
-	             G->vr_bt_rate[1] * 100.0f,
-	             G->vr_bt_rate[5] * 100.0f);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("skill 1 hits him less than dead on (%.0f%%, %.0f%%)"),
+	              G->vr_bt_rate[1] * 100.0f,
+	              G->vr_bt_rate[5] * 100.0f);
 	t0 = (G->vr_bt_rate[0] <= G->vr_bt_rate[3]) && (G->vr_bt_fs[3] < G->vr_bt_fs[0]);
-	bi::sprintf (QS ("skill 3 sharper than skill 0 (hits %.0f%% and %.0f%%, first shots %.2f s and %.2f s)"),
-	             G->vr_bt_rate[3] * 100.0f,
-	             G->vr_bt_rate[0] * 100.0f,
-	             G->vr_bt_fs[3],
-	             G->vr_bt_fs[0]);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("skill 3 sharper than skill 0 (hits %.0f%% and %.0f%%, first shots %.2f s and %.2f s)"),
+	              G->vr_bt_rate[3] * 100.0f,
+	              G->vr_bt_rate[0] * 100.0f,
+	              G->vr_bt_fs[3],
+	              G->vr_bt_fs[0]);
 	qc::VR_BT_End ();
 }
 
@@ -290,8 +291,10 @@ void VR_BT_Weapons ()
 		t0 = pick == WID_REVOLVER && E (b)->weapon == WID_REVOLVER;
 		float t1 = qc::WeaponIdToWeaponName (pick).bits ();
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (E (b)->weapon).id ();
-		bi::sprintf (QS ("only a revolver and shells of its own: it draws the revolver (%s, in hand %s)"), t1, F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("only a revolver and shells of its own: it draws the revolver (%s, in hand %s)"),
+		              t1,
+		              F (OFS_RETURN));
 		Ent (b).set (&qfields::vr_botreact_of, G->world);
 		Ent (b).set (&qfields::enemy, G->world);
 		Ent (b).set (&qfields::angles, bi::vectoangles (G->vr_bt_base - G->vr_bt_spot));
@@ -338,12 +341,10 @@ void VR_BT_Weapons ()
 		G->self = Ent (os);
 		t0 = qc::VR_AG_Class (melee) == VR_AG_CLASS_MELEE;
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (melee).id ();
-		bi::sprintf (QS ("no shells, its revolver empty: its melee weapon (%s)"), F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("no shells, its revolver empty: its melee weapon (%s)"), F (OFS_RETURN));
 		t0 = np == WID_NAILPISTOL;
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (np).id ();
-		bi::sprintf (QS ("a nail pistol and nails: the nail pistol (%s)"), F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("a nail pistol and nails: the nail pistol (%s)"), F (OFS_RETURN));
 		qc::VR_WeaponUtil_EntDelWeapon (Ent (b), WID_NAILPISTOL);
 		qc::VR_AmmoUtil_SetAmmoCountByAmmoId (Ent (b), qk::AID_NAILS, 0.0f);
 		G->vr_bt_case = 0.0f;
@@ -501,22 +502,22 @@ void VR_BT_Windup ()
 		{
 			float want = G->vr_bt_wind * 0.75f;
 			t0 = G->vr_bt_land[0] >= (0.319999993f + want);
-			bi::sprintf (QS ("skill 1's blow lands %.3f s after its swing's start, held raised %.3f s past a player's strike at 0.32 s"),
-			             G->vr_bt_land[0],
-			             want);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("skill 1's blow lands %.3f s after its swing's start, held raised %.3f s past a player's strike at 0.32 s"),
+			              G->vr_bt_land[0],
+			              want);
 			t0 = (G->vr_bt_land[1] >= 0.319999993f) && (G->vr_bt_land[1] < 0.550000012f);
-			bi::sprintf (QS ("vr_bot_swing_windup 0: the old swing, its blow lands %.3f s after its start (from 0.32 s, in its strike)"),
-			             G->vr_bt_land[1]);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("vr_bot_swing_windup 0: the old swing, its blow lands %.3f s after its start (from 0.32 s, in its strike)"),
+			              G->vr_bt_land[1]);
 		}
 		return;
 	}
 	t0 = parried && (G->vr_bt_first < 0.0f);
-	bi::sprintf (QS ("a skill 0 bot (its guard up 0.3 s after it sees the blow) parries skill 1's telegraphed swing (parried %g, landed %g)"),
-	             parried,
-	             float (G->vr_bt_first >= 0.0f));
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("a skill 0 bot (its guard up 0.3 s after it sees the blow) parries skill 1's telegraphed swing (parried %g, landed %g)"),
+	              parried,
+	              float (G->vr_bt_first >= 0.0f));
 	qc::VR_BT_End ();
 }
 

@@ -13,6 +13,7 @@
 #include "gview/vr_flatthrust_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -148,8 +149,7 @@ void VR_FT_Frame ()
 	}
 	if (t > qk::VR_ET_GIVEUP)
 	{
-		bi::sprintf (QS ("timed out: case %s state %g"), G->vr_ft_name, G->vr_et_s);
-		qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: case %s state %g"), G->vr_ft_name, G->vr_et_s);
 		qc::VR_FT_Next (game::self ());
 		return;
 	}
@@ -238,8 +238,7 @@ void VR_FT_Frame ()
 			return;
 		}
 		t7 = dmg > 0.0f;
-		bi::sprintf (QS ("%s: V's thrust hurts a grunt %g ahead (%g damage)"), G->vr_ft_name, G->vr_ft_ahead, dmg);
-		qc::VR_Test_Check (t7, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t7, QS ("%s: V's thrust hurts a grunt %g ahead (%g damage)"), G->vr_ft_name, G->vr_ft_ahead, dmg);
 		G->vr_ft_stuck = (w != G->world.ofs ()) && (E (w)->vr_stick_embed == qk::AXESTICK_POINT);
 		bi::sprintf (QS ("%s: stuck in it by its point (depth %.1f units)"),
 		             G->vr_ft_name,
@@ -273,8 +272,7 @@ void VR_FT_Frame ()
 		float still = G->vr_ft_held != G->world && qc::VR_AxeStick_IsStuck (G->vr_ft_held);
 		t7 = w == G->world.ofs () &&
 		     ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == 0.0f;
-		bi::sprintf (QS ("%s: tap B lets go of the stuck Lance, the hand empty"), G->vr_ft_name);
-		qc::VR_Test_Check (t7, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t7, QS ("%s: tap B lets go of the stuck Lance, the hand empty"), G->vr_ft_name);
 		bi::sprintf (QS ("%s: it stays in the grunt (depth %.1f units)"),
 		             G->vr_ft_name,
 		             still != 0.0f ? E (G->vr_ft_held)->vr_stick_depth : 0.0f);
@@ -305,8 +303,7 @@ void VR_FT_Frame ()
 		{
 			t7 = w == G->world.ofs () &&
 			     ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) != WID_FIST;
-			bi::sprintf (QS ("%s: fire pulls it out (%g presses), back in the hand"), G->vr_ft_name, G->vr_ft_n);
-			qc::VR_Test_Check (t7, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t7, QS ("%s: fire pulls it out (%g presses), back in the hand"), G->vr_ft_name, G->vr_ft_n);
 		}
 		qc::VR_FT_Next (game::self ());
 	}
@@ -454,8 +451,7 @@ void VR_FM5_Frame ()
 	}
 	if (t > qk::VR_ET_GIVEUP)
 	{
-		bi::sprintf (QS ("timed out: case %s state %g"), G->vr_ft_name, G->vr_et_s);
-		qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: case %s state %g"), G->vr_ft_name, G->vr_et_s);
 		qc::VR_EH_NextCase (game::self ());
 		return;
 	}
@@ -508,8 +504,7 @@ void VR_FM5_Frame ()
 		if (G->vr_et_case == 5.0f)
 		{
 			t3 = !is2h;
-			bi::sprintf (QS ("%s: stays 1H with empty off hand (2H=%g)"), G->vr_ft_name, is2h);
-			qc::VR_Test_Check (t3, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t3, QS ("%s: stays 1H with empty off hand (2H=%g)"), G->vr_ft_name, is2h);
 		}
 		else
 		{
@@ -539,8 +534,7 @@ void VR_FM5_Frame ()
 	{
 		int d = G->vr_flatthrow_last.ofs ();
 		t3 = (d != G->world.ofs ()) && (G->vr_flatthrow_count > G->vr_fm5_thrown0);
-		bi::sprintf (QS ("%s: thrown weapon spawned"), G->vr_ft_name);
-		qc::VR_Test_Check (t3, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t3, QS ("%s: thrown weapon spawned"), G->vr_ft_name);
 		if (d != G->world.ofs ())
 		{
 			QSETV (OFS_RETURN, qc::weaponmuzzle (Ent (d)));
@@ -548,8 +542,7 @@ void VR_FM5_Frame ()
 			float c = qdot (tline, G->vr_fm5_line);
 			float deg = bi::atan2 (qbi::sqrt (qbi::max_ (0.0f, 1.0f - (c * c))), c) * 57.2957802f;
 			t3 = c > 0.959999979f;
-			bi::sprintf (QS ("%s: spawned matching held inverted angle (cos %.3f, %.1f deg off)"), G->vr_ft_name, c, deg);
-			qc::VR_Test_Check (t3, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t3, QS ("%s: spawned matching held inverted angle (cos %.3f, %.1f deg off)"), G->vr_ft_name, c, deg);
 			bi::remove (Ent (d));
 			G->vr_flatthrow_last = G->world;
 		}
@@ -576,12 +569,12 @@ void VR_FM5_Frame ()
 	{
 		float dmg = G->vr_ft_hp - E (G->vr_et_m)->health;
 		t3 = dmg > 0.0f;
-		bi::sprintf (QS ("%s: attack connects and deals damage (%g dmg, kind %g, f %.2f)"),
-		             G->vr_ft_name,
-		             dmg,
-		             G->vr_fm5_kind,
-		             G->vr_fm5_cf);
-		qc::VR_Test_Check (t3, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t3,
+		              QS ("%s: attack connects and deals damage (%g dmg, kind %g, f %.2f)"),
+		              G->vr_ft_name,
+		              dmg,
+		              G->vr_fm5_kind,
+		              G->vr_fm5_cf);
 		if ((G->vr_et_case == 11.0f) || (G->vr_et_case == 12.0f))
 		{
 			float stuck = (w != G->world.ofs ()) && (E (w)->vr_stick_embed == qk::AXESTICK_POINT);
@@ -593,24 +586,22 @@ void VR_FM5_Frame ()
 		if (G->vr_et_case == 13.0f)
 		{
 			t3 = (G->vr_fm5_kind != qk::VR_MKIND_POMMEL) && (G->vr_fm5_kind >= 0.0f);
-			bi::sprintf (QS ("%s: registers as blade/tip, not hilt (kind %g)"), G->vr_ft_name, G->vr_fm5_kind);
-			qc::VR_Test_Check (t3, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t3, QS ("%s: registers as blade/tip, not hilt (kind %g)"), G->vr_ft_name, G->vr_fm5_kind);
 		}
 		if (G->vr_et_case == 14.0f)
 		{
 			t3 = G->vr_fm5_kind == qk::VR_MKIND_STAB;
-			bi::sprintf (QS ("%s: registers as tip stab, not hilt (kind %g)"), G->vr_ft_name, G->vr_fm5_kind);
-			qc::VR_Test_Check (t3, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t3, QS ("%s: registers as tip stab, not hilt (kind %g)"), G->vr_ft_name, G->vr_fm5_kind);
 		}
 		if (G->vr_et_case == 15.0f)
 		{
 			// VR_Test_Check(vr_fm5_kind == VR_MKIND_STAB && vr_fm5_cf >= 0.7, sprintf("%s: registers as tip/head stab, not hilt/shaft (kind %g, f %.2f)", vr_ft_name, vr_fm5_k
 			t3 = (G->vr_fm5_kind == qk::VR_MKIND_STAB) && (G->vr_fm5_cf >= 0.699999988f);
-			bi::sprintf (QS ("%s: registers as tip/head stab, not hilt/shaft (kind %g, f %.2f)"),
-			             G->vr_ft_name,
-			             G->vr_fm5_kind,
-			             G->vr_fm5_cf);
-			qc::VR_Test_Check (t3, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t3,
+			              QS ("%s: registers as tip/head stab, not hilt/shaft (kind %g, f %.2f)"),
+			              G->vr_ft_name,
+			              G->vr_fm5_kind,
+			              G->vr_fm5_cf);
 		}
 		qc::VR_EH_NextCase (game::self ());
 	}

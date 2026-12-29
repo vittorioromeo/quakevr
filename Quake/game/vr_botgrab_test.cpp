@@ -8,6 +8,7 @@
 #include "gview/vr_botgrab_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -168,14 +169,12 @@ void VR_BG_Grab (float ask)
 		// WeaponIdToWeaponName(gun), WeaponIdToWeaponName(VRGetEntWeapon(him, cVR_MainHand))));
 		float t7 = qc::WeaponIdToWeaponName (gun).bits ();
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (E (him)->weapon + (E (him)->weapon2 * 0.0f)).id ();
-		bi::sprintf (QS ("pulled away: the %s in the human's hand (%s)"), t7, F (OFS_RETURN));
-		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+		game::checkf (t2, QS ("pulled away: the %s in the human's hand (%s)"), t7, F (OFS_RETURN));
 		return;
 	}
 	// VR_Test_Check(!held && vr_pdg_takes == takes && !VRIsHandWeaponless(v, cVR_MainHand),
 	t2 = (!held) && (G->vr_pdg_takes == takes) && !((E (v)->weapon + (E (v)->weapon2 * 0.0f)) == 0.0f);
-	bi::sprintf (QS ("a grab off the drawn weapon takes nothing: %s"), where);
-	qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+	game::checkf (t2, QS ("a grab off the drawn weapon takes nothing: %s"), where);
 }
 
 // vr_botgrab_test.qc:127

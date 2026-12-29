@@ -11,6 +11,7 @@
 #include "gview/vr_mg3_weapons_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -141,8 +142,7 @@ void MG3_WT_BurstStep ()
 		qc::VR_Test_Check (float (QCPP_SEQ (E (p)->weaponmodel, QS ("owned/mg3/progs/v_hammer_glow.mdl"))),
 		                   QS ("the head glows (the burst ready, 50 cells)"));
 		float t0 = qbi::fabs (E (p)->vr_superaxe_until - (G->time + window)) < 0.00999999978f;
-		bi::sprintf (QS ("the window %g s"), window);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the window %g s"), window);
 		G->mg3wt_h = E (G->mg3wt_a)->health;
 		G->mg3wt_step = 3.0f;
 		G->mg3wt_next = G->time + qbi::min_ (0.800000012f, window * 0.5f);
@@ -588,8 +588,7 @@ void MG3_WT_Laser ()
 	bi::dprint (
 	    bi::sprintf (QS ("mg3wtest: laser bolt %g, lit %g (campaign %g, Weapon Damage x%g)\n"), plain, lit, F (OFS_RETURN), scale));
 	float t0 = qbi::fabs (plain - (want * scale)) < 0.00999999978f && qbi::fabs (lit - (wantLit * scale)) < 0.00999999978f;
-	bi::sprintf (QS ("a bolt %g, a lit one %g"), want * scale, wantLit * scale);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("a bolt %g, a lit one %g"), want * scale, wantLit * scale);
 	bi::makevectors (E (p)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	// (out of your box: a bolt starting in it strikes you)
 	glm::vec3 from = (E (p)->origin + (G->v_forward * 28.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
@@ -669,8 +668,7 @@ void MG3_WT_LaserPickup ()
 		e = bi::find (Ent (e), fld::classname, QS ("weapon_laser_gun")).ofs ();
 	}
 	t0 = QI (best != G->world.ofs ());
-	bi::sprintf (QS ("a weapon_laser_gun in %s"), G->mapname);
-	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
+	game::checkf (QF (t0), QS ("a weapon_laser_gun in %s"), G->mapname);
 	if (!best)
 	{
 		return;
@@ -798,8 +796,7 @@ void MG3_WT_BloodyTake ()
 		                         clip));
 		t0 = ((E (p)->weapon == wid) && (float)((int)qc::MG3_BloodyBits () & (int)bit)) &&
 		     QCPP_SEQ (E (it)->model, game::Str {});
-		bi::sprintf (QS ("%s taken: its bit set"), E (it)->netname.bits ());
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s taken: its bit set"), E (it)->netname.bits ());
 		t0 = E (p)->ammo_shells + clip;
 		float t1 = shells + 30.0f;
 		F (OFS_RETURN) = qc::VR_MaxAmmo (Ent (p), qk::AID_SHELLS);
@@ -808,8 +805,7 @@ void MG3_WT_BloodyTake ()
 		it = qc::MG3_WT_NextBloody ().ofs ();
 	}
 	t0 = taken > 0.0f;
-	bi::sprintf (QS ("bloody shotguns taken: %g"), taken);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("bloody shotguns taken: %g"), taken);
 	qc::MG3_WT_BloodyReport ();
 	F (OFS_RETURN) = qc::MG3_BloodyBits ();
 	qc::VR_Test_Check (float (!(float)((int)F (OFS_RETURN) & (int)qk::MG3_BLOODY_SG) ||
@@ -852,8 +848,7 @@ void MG3_WT_LaserBlood ()
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	qc::VR_Test_Begin (QS ("mg3wtest"));
 	float t0 = E (G->world)->health == 0.0f;
-	bi::sprintf (QS ("the world has no health (%g; the map's worldspawn key ignored)"), E (G->world)->health);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("the world has no health (%g; the map's worldspawn key ignored)"), E (G->world)->health);
 	bi::makevectors (E (p)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 	glm::vec3 from = (E (p)->origin + (G->v_forward * 28.0f)) + glm::vec3 (0.0f, 0.0f, 16.0f);
 	bi::makevectors ((E (p)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f)) + glm::vec3 (40.0f, 0.0f, 0.0f));
@@ -883,8 +878,7 @@ void MG3_WT_LaserBloodStep ()
 		qc::VR_Test_Check (float (G->time < G->mg3wt_next), QS ("the floor's bolts done (stopped or gone)"));
 		float floorBlood = G->vr_blood_sent - G->mg3wt_blood0;
 		t0 = floorBlood == 0.0f;
-		bi::sprintf (QS ("bolts on the floor and walls bleed nothing (%g blood)"), floorBlood);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("bolts on the floor and walls bleed nothing (%g blood)"), floorBlood);
 		bi::makevectors (E (p)->v_angle.y * glm::vec3 (0.0f, 1.0f, 0.0f));
 		int os = G->self.ofs ();
 		G->mg3wt_target = Ent (bi::spawn ().ofs ());
@@ -905,8 +899,7 @@ void MG3_WT_LaserBloodStep ()
 	qc::VR_Test_Check (float (G->time < G->mg3wt_next), QS ("the soldier's bolt done"));
 	float bodyBlood = G->vr_blood_sent - G->mg3wt_blood0;
 	t0 = bodyBlood > 0.0f && E (G->mg3wt_target)->health < 1000.0f;
-	bi::sprintf (QS ("a bolt on a soldier bleeds it (%g blood, health 1000 -> %g)"), bodyBlood, E (G->mg3wt_target)->health);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("a bolt on a soldier bleeds it (%g blood, health 1000 -> %g)"), bodyBlood, E (G->mg3wt_target)->health);
 	bi::remove (G->mg3wt_target);
 	G->mg3wt_step = 0.0f;
 	qc::VR_Test_VerdictPart (QS ("laserblood"));

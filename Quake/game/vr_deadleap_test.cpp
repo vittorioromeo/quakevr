@@ -12,6 +12,7 @@
 #include "gview/vr_deadleap_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 
 #ifdef QVR_TESTS
 
@@ -375,8 +376,7 @@ void VR_DeadLeap_Frame ()
 	if ((!E (G->dl_m)->modelindex) || E (G->dl_m)->vr_gib)
 	{
 		I (OFS_RETURN) = qc::VR_DL_Name (G->dl_scene).id ();
-		bi::sprintf (QS ("%g %s: gibbed"), G->dl_scene, F (OFS_RETURN));
-		qc::VR_Test_Check (1.0f, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (1.0f, QS ("%g %s: gibbed"), G->dl_scene, F (OFS_RETURN));
 		G->dl_m = G->world;
 		QCPP_LEAVE ();
 		return;

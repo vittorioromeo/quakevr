@@ -14,6 +14,7 @@
 #include "gview/vr_flaregun_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr_radiuslist.h"
 #include "vr/vr_weapon_ids.h"
 
@@ -408,17 +409,13 @@ void VR_FLC_Tops (float xSettled)
 	}
 	qc::VR_Test_Begin (QS ("flaretops"));
 	t0 = (guns > 0.0f) && (bars > 0.0f);
-	bi::sprintf (QS ("settled: %g flare guns, %g crowbars"), guns, bars);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("settled: %g flare guns, %g crowbars"), guns, bars);
 	t0 = barrelGuns > 0.0f;
-	bi::sprintf (QS ("%g flare guns on barrels"), barrelGuns);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("%g flare guns on barrels"), barrelGuns);
 	t0 = !off;
-	bi::sprintf (QS ("%g on no top"), off);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("%g on no top"), off);
 	t0 = !moved;
-	bi::sprintf (QS ("%g moved"), moved);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("%g moved"), moved);
 	qc::VR_Test_Verdict ();
 }
 

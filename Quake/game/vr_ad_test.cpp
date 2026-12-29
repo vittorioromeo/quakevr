@@ -21,6 +21,7 @@
 #include "gview/vr_ad_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -766,12 +767,12 @@ void AD_RulesTest (float request, Ent p)
 		t0 = scope && (G->vr_agr_made > 0.0f);
 		t1 = qc::AD_Rules ();
 		F (OFS_RETURN) = qvr::vr_campaign.value;
-		bi::sprintf (QS ("the map's own grunts replaced (AD rules %g, campaign %g, in scope %g, %g made)"),
-		             t1,
-		             F (OFS_RETURN),
-		             scope,
-		             G->vr_agr_made);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the map's own grunts replaced (AD rules %g, campaign %g, in scope %g, %g made)"),
+		              t1,
+		              F (OFS_RETURN),
+		              scope,
+		              G->vr_agr_made);
 		int g1 = qc::AD_TestSpawn (QS ("monster_army"), game::Fn (fnum::monster_army), at).ofs ();
 		qc::VR_Test_Check (E (g1)->vr_ag, QS ("a plain monster_army armed"));
 		int k1 = qc::AD_TestSpawn (QS ("monster_hell_knight"), game::Fn (fnum::monster_hell_knight), at + (G->v_right * 80.0f))
@@ -792,9 +793,9 @@ void AD_RulesTest (float request, Ent p)
 		             .ofs ();
 		t0 = E (r1)->vr_ag != 0.0f;
 		t0 = t0 == float (qvr::vr_agrunt_repl_variants.value != 0.0f);
-		bi::sprintf (QS ("AD's rocket soldier (monster_army_rocket) armed as vr_agrunt_repl_variants says (%g)"),
-		             E (r1)->vr_ag);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("AD's rocket soldier (monster_army_rocket) armed as vr_agrunt_repl_variants says (%g)"),
+		              E (r1)->vr_ag);
 		qc::VR_Test_Verdict ();
 		return;
 	}

@@ -22,6 +22,7 @@
 #include "gview/vr_sysauditb2_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "console.h"
 #include "../vr/vr_axestick.hpp"
 
@@ -40,10 +41,7 @@ constexpr float flySpeed = 400.0f; // units/s: the bayonet's flight for point fi
 constexpr float heavyMass = 1000.0f; // kg: past any vr_throw_heavy_from
 constexpr float nailgunWid = 6.0f; // WID_NAILGUN (its magazines: a kind of its own in the pouch)
 
-void check (bool ok, const char* what)
-{
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
-}
+using game::check;
 
 // A trigger press on the main hand with the gun in the off hand, two-handed or not: whether a pouch take started.
 bool mainTakeStarts (const Ent p, bool twoHanded)

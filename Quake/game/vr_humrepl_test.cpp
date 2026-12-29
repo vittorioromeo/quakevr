@@ -17,6 +17,7 @@
 #include "gview/vr_humrepl_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "game_consts.h"
 #include "vr/vr_weapon_ids.h"
 
@@ -164,23 +165,23 @@ void VR_HUMT_ClientThink ()
 		float killed = G->killed_monsters;
 		qc::T_Damage (Ent (r), Ent (QI (E (G->self)->owner.bits ())), Ent (QI (E (G->self)->owner.bits ())), 5000.0f);
 		t0 = G->vr_humt_used == 1.0f && G->killed_monsters == (killed + 1.0f);
-		bi::sprintf (QS ("a rocket soldier's death fired its target (%g) and counted (%g -> %g)%s"),
-		             G->vr_humt_used,
-		             killed,
-		             G->killed_monsters,
-		             timedOut != 0.0f ? QS (": timed out waiting for it to be up").id () : QS ("").id ());
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("a rocket soldier's death fired its target (%g) and counted (%g -> %g)%s"),
+		              G->vr_humt_used,
+		              killed,
+		              G->killed_monsters,
+		              timedOut != 0.0f ? QS (": timed out waiting for it to be up").id () : QS ("").id ());
 		game::self ().set (&qfields::enemy, G->world);
 	}
 	float known = qvr::vr_humlook_known.value;
 	if ((known >= E (G->self)->cnt) || timedOut)
 	{
 		t0 = known >= E (G->self)->cnt;
-		bi::sprintf (QS ("the client knows %g looks (the armed ones with a look: %g)%s"),
-		             known,
-		             E (G->self)->cnt,
-		             timedOut != 0.0f ? QS (": timed out").id () : QS ("").id ());
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the client knows %g looks (the armed ones with a look: %g)%s"),
+		              known,
+		              E (G->self)->cnt,
+		              timedOut != 0.0f ? QS (": timed out").id () : QS ("").id ());
 		bi::localcmd (QS ("vr_humlook_info\n"));
 		qc::VR_Test_Verdict ();
 		bi::remove (G->self);
@@ -329,41 +330,34 @@ void VR_HUM_Test (Ent p)
 		float wid = G->vr_ag_dec_wid;
 		t0 = (E (e)->vr_ag && (E (e)->vr_ag_kind == kind)) && E (e)->vr_hum_variant == v;
 		I (OFS_RETURN) = qc::VR_HUM_ClassName (v).id ();
-		bi::sprintf (QS ("%s: an armed row %g (want %g, armed %g)"), F (OFS_RETURN), E (e)->vr_ag_kind, kind, E (e)->vr_ag);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: an armed row %g (want %g, armed %g)"), F (OFS_RETURN), E (e)->vr_ag_kind, kind, E (e)->vr_ag);
 		t0 = E (e)->vr_ag_wid == wid && E (e)->vr_ag_prop != G->world;
 		I (OFS_RETURN) = qc::VR_HUM_ClassName (v).id ();
-		bi::sprintf (QS ("%s: holds %g (want %g)"), F (OFS_RETURN), E (e)->vr_ag_wid, wid);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: holds %g (want %g)"), F (OFS_RETURN), E (e)->vr_ag_wid, wid);
 		t0 = E (e)->health;
 		t0 = t0 == qc::VR_HUM_Health (v);
 		t1 = qc::VR_HUM_ClassName (v).bits ();
 		F (OFS_RETURN) = qc::VR_HUM_Health (v);
-		bi::sprintf (QS ("%s: health %g (want %g)"), t1, E (e)->health, F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: health %g (want %g)"), t1, E (e)->health, F (OFS_RETURN));
 		// float look = kind * 16 + VR_HUMT_Cat(v); // (AD's armed knights too: undyed, no rows of theirs in humlook.txt)
 		t0 = kind * 16.0f;
 		float look = t0 + qc::VR_HUMT_Cat (v);
 		t0 = E (e)->vr_hum_look == look;
 		I (OFS_RETURN) = qc::VR_HUM_ClassName (v).id ();
-		bi::sprintf (QS ("%s: look %g (want %g)"), F (OFS_RETURN), E (e)->vr_hum_look, look);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: look %g (want %g)"), F (OFS_RETURN), E (e)->vr_hum_look, look);
 		qc::VR_AM_Row (kind);
 		t0 = QCPP_SEQ (E (e)->model, G->vr_am_model);
 		I (OFS_RETURN) = qc::VR_HUM_ClassName (v).id ();
-		bi::sprintf (QS ("%s: model %s (want %s)"), F (OFS_RETURN), E (e)->model.bits (), G->vr_am_model);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: model %s (want %s)"), F (OFS_RETURN), E (e)->model.bits (), G->vr_am_model);
 		if (v == qk::VR_HUM_V_DGUARD)
 		{
 			t0 = qc::VR_ADMelee_Kind (E (e)->vr_ag_wflags) == qk::VR_ADMELEE_DGUARD;
 			F (OFS_RETURN) = qc::VR_ADMelee_Kind (E (e)->vr_ag_wflags);
-			bi::sprintf (QS ("monster_dguard: its sword's kind %g (want %g)"), F (OFS_RETURN), qk::VR_ADMELEE_DGUARD);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("monster_dguard: its sword's kind %g (want %g)"), F (OFS_RETURN), qk::VR_ADMELEE_DGUARD);
 		}
 		t0 = G->total_monsters == (before + 1.0f);
 		I (OFS_RETURN) = qc::VR_HUM_ClassName (v).id ();
-		bi::sprintf (QS ("%s: counted once (%g -> %g)"), F (OFS_RETURN), before, G->total_monsters);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: counted once (%g -> %g)"), F (OFS_RETURN), before, G->total_monsters);
 		VR_HUMT_CheckHead (Ent (e), v, kind);
 		v = v + 1.0f;
 	}
@@ -381,8 +375,7 @@ void VR_HUM_Test (Ent p)
 		t1 = QCPP_SEQ (E (off)->classname, QS ("monster_army_plasma"));
 	}
 	t0 = t0 && t1;
-	bi::sprintf (QS ("off: the plasma soldier AD's (%s, armed %g)"), E (off)->classname.bits (), E (off)->vr_ag);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("off: the plasma soldier AD's (%s, armed %g)"), E (off)->classname.bits (), E (off)->vr_ag);
 	bi::cvar_set (QS ("vr_agrunt_repl_dguard"), QS ("0"));
 	int dg = qc::VR_HUMT_Spawn (qk::VR_HUM_V_DGUARD, (at + (hf * 160.0f)) - (hr * 64.0f)).ofs ();
 	bi::cvar_set (QS ("vr_agrunt_repl_dguard"), QS ("1"));
@@ -392,8 +385,7 @@ void VR_HUM_Test (Ent p)
 		t1 = QCPP_SEQ (E (dg)->classname, QS ("monster_dguard"));
 	}
 	t0 = t0 && t1;
-	bi::sprintf (QS ("dguard off: the death guard AD's (%s, armed %g)"), E (dg)->classname.bits (), E (dg)->vr_ag);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("dguard off: the death guard AD's (%s, armed %g)"), E (dg)->classname.bits (), E (dg)->vr_ag);
 	bi::cvar_set (QS ("vr_agrunt_repl_crossbow"), QS ("0"));
 	int xb = qc::VR_HUMT_Spawn (qk::VR_HUM_V_CROSSBOW, (at + (hf * 160.0f)) + (hr * 64.0f)).ofs ();
 	bi::cvar_set (QS ("vr_agrunt_repl_crossbow"), QS ("1"));
@@ -403,8 +395,7 @@ void VR_HUM_Test (Ent p)
 		t1 = QCPP_SEQ (E (xb)->classname, QS ("monster_dcrossbow"));
 	}
 	t0 = t0 && t1;
-	bi::sprintf (QS ("crossbow off: the crossbow knight AD's (%s, armed %g)"), E (xb)->classname.bits (), E (xb)->vr_ag);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("crossbow off: the crossbow knight AD's (%s, armed %g)"), E (xb)->classname.bits (), E (xb)->vr_ag);
 	int os = G->self.ofs ();
 	int g1 = bi::spawn ().ofs ();
 	bi::setorigin (Ent (g1), at - (hf * 60.0f));
@@ -419,12 +410,10 @@ void VR_HUM_Test (Ent p)
 	G->self = Ent (os);
 	// VR_Test_Check(g1.vr_hum_look == VR_AM_GRUNT * 16 + VR_HUM_CAT_EXPLOSIVE, sprintf("a grunt with a rocket launcher: look %g", g1.vr_hum_look));
 	t0 = E (g1)->vr_hum_look == 1.0f;
-	bi::sprintf (QS ("a grunt with a rocket launcher: look %g"), E (g1)->vr_hum_look);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("a grunt with a rocket launcher: look %g"), E (g1)->vr_hum_look);
 	// VR_Test_Check(g2.vr_hum_look == VR_AM_ENFORCER * 16 + VR_HUM_CAT_NAILS, sprintf("an enforcer with a nailgun: look %g", g2.vr_hum_look));
 	t0 = E (g2)->vr_hum_look == 22.0f;
-	bi::sprintf (QS ("an enforcer with a nailgun: look %g"), E (g2)->vr_hum_look);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("an enforcer with a nailgun: look %g"), E (g2)->vr_hum_look);
 	qc::VR_Test_Check (float (E (g1)->vr_wp_pack != G->world),
 	                   QS ("the rocket grunt wears a pack (its look the engine's from its wearer)"));
 	int g4 = bi::spawn ().ofs ();
@@ -436,8 +425,7 @@ void VR_HUM_Test (Ent p)
 	// VR_Test_Check(g4.vr_hum_look == VR_AM_ENFORCER * 16 + VR_HUM_CAT_ENERGY, sprintf("an enforcer with its laser rifle: look %g (want %g)",
 	t0 = E (g4)->vr_hum_look == 18.0f;
 	// g4.vr_hum_look, VR_AM_ENFORCER * 16 + VR_HUM_CAT_ENERGY));
-	bi::sprintf (QS ("an enforcer with its laser rifle: look %g (want %g)"), E (g4)->vr_hum_look, 18.0f);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("an enforcer with its laser rifle: look %g (want %g)"), E (g4)->vr_hum_look, 18.0f);
 	int g3 = bi::spawn ().ofs ();
 	bi::setorigin (Ent (g3), (at - (hf * 60.0f)) - (hr * 60.0f));
 	Ent (g3).set (&qfields::weapon, WID_LIGHTNING);
@@ -470,11 +458,11 @@ void VR_HUM_Test (Ent p)
 	float wantPack = 4114.0f;
 	// VR_Test_Check(g3.vr_hum_look == VR_AM_ENFORCER * 16 + VR_HUM_CAT_ENERGY && pk != world && pk.vr_hum_look == wantPack,
 	t0 = ((E (g3)->vr_hum_look == 18.0f) && (pk != G->world.ofs ())) && E (pk)->vr_hum_look == wantPack;
-	bi::sprintf (QS ("a thunderbolt enforcer's dropped pack: look %g (want %g; its body %g)"),
-	             E (pk)->vr_hum_look,
-	             wantPack,
-	             E (g3)->vr_hum_look);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("a thunderbolt enforcer's dropped pack: look %g (want %g; its body %g)"),
+	              E (pk)->vr_hum_look,
+	              wantPack,
+	              E (g3)->vr_hum_look);
 	// (the settings as they were)
 	bi::localcmd (Str (keep));
 	int w = bi::spawn ().ofs ();

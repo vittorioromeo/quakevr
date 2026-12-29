@@ -20,6 +20,7 @@
 #include "gview/vr_propimpact_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 #include <glm/common.hpp>
 
@@ -1737,22 +1738,20 @@ void VR_GT_Step ()
 			G->vr_gt_on = 0.0f;
 			// VR_Test_Check(vr_gt_gibbed_throw == 0, sprintf("an ordinary throw, fall or fling of a barrel or a crate never gibs (%g of %g did)", vr_gt_gibbed_throw, vr_gt_ro
 			float t0 = G->vr_gt_gibbed_throw == 0.0f;
-			bi::sprintf (QS ("an ordinary throw, fall or fling of a barrel or a crate never gibs (%g of %g did)"),
-			             G->vr_gt_gibbed_throw,
-			             G->vr_gt_rows_throw);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("an ordinary throw, fall or fling of a barrel or a crate never gibs (%g of %g did)"),
+			              G->vr_gt_gibbed_throw,
+			              G->vr_gt_rows_throw);
 			// VR_Test_Check(vr_gt_gibbed_light == 0, sprintf("a fist's, axe's or crowbar's blow to the body never gibs at full health or wounded (%g of %g did)", vr_gt_gibbed
 			t0 = G->vr_gt_gibbed_light == 0.0f;
-			bi::sprintf (QS ("a fist's, axe's or crowbar's blow to the body never gibs at full health or wounded (%g of %g did)"),
-			             G->vr_gt_gibbed_light,
-			             G->vr_gt_rows_light);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("a fist's, axe's or crowbar's blow to the body never gibs at full health or wounded (%g of %g did)"),
+			              G->vr_gt_gibbed_light,
+			              G->vr_gt_rows_light);
 			t0 = G->vr_gt_gibbed_quad > 0.0f;
-			bi::sprintf (QS ("Quad still gibs (%g of %g)"), G->vr_gt_gibbed_quad, G->vr_gt_rows_quad);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("Quad still gibs (%g of %g)"), G->vr_gt_gibbed_quad, G->vr_gt_rows_quad);
 			t0 = G->vr_gt_gibbed_top > 0.0f;
-			bi::sprintf (QS ("the very strongest blows still gib (%g of %g)"), G->vr_gt_gibbed_top, G->vr_gt_rows_top);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("the very strongest blows still gib (%g of %g)"), G->vr_gt_gibbed_top, G->vr_gt_rows_top);
 			qc::VR_Test_Verdict ();
 			return;
 		}
@@ -1775,8 +1774,7 @@ void VR_GT_Step ()
 		{
 			if (G->vr_gt_frames > 120.0f)
 			{
-				bi::sprintf (QS ("timed out waiting for a grunt, row %g"), G->vr_gt_row);
-				qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+				game::checkf (0.0f, QS ("timed out waiting for a grunt, row %g"), G->vr_gt_row);
 				G->vr_gt_phase = 0.0f;
 				G->vr_gt_row = G->vr_gt_row + 1.0f;
 			}
@@ -2017,14 +2015,11 @@ void VR_PropImp_HpStep (Ent self)
 	float inside = qc::mod (qbi::floor (G->vr_propimp_hp_hits / 16.0f), 16.0f);
 	float control = qbi::floor (G->vr_propimp_hp_hits / 256.0f);
 	float t0 = hugged == 4.0f;
-	bi::sprintf (QS ("hugging the crate: %g of 4 punches land"), hugged);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("hugging the crate: %g of 4 punches land"), hugged);
 	t0 = inside == 4.0f;
-	bi::sprintf (QS ("hugging it, each punch from 3 units in: %g of 4 land"), inside);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("hugging it, each punch from 3 units in: %g of 4 land"), inside);
 	t0 = control == 4.0f;
-	bi::sprintf (QS ("the crate 6 units off: %g of 4 punches land"), control);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("the crate 6 units off: %g of 4 punches land"), control);
 	qc::VR_PropImp_HpClear ();
 	bi::localcmd (QS ("vr_mock_hand_glide 0\nvr_mock_button main grip 0\n"));
 	G->vr_propimp_hp_on = 0.0f;

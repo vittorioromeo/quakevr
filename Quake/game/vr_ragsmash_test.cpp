@@ -10,6 +10,7 @@
 #include "gview/vr_ragsmash_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 
 #ifdef QVR_TESTS
 
@@ -328,8 +329,7 @@ void VR_RWG_Frame (Ent p)
 	G->vr_rwg_frames = G->vr_rwg_frames + 1.0f;
 	if (QCPP_ENOT (g_) || (E (g_)->health <= 0.0f) || ((G->vr_rwg_state < 3.0f) && (G->vr_rwg_frames > 360.0f)))
 	{
-		bi::sprintf (QS ("trial %g: its monster spawned and lived (state %g)"), G->vr_rwg_trial, G->vr_rwg_state);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("trial %g: its monster spawned and lived (state %g)"), G->vr_rwg_trial, G->vr_rwg_state);
 		qc::VR_RWG_Finish ();
 		return;
 	}
@@ -344,8 +344,7 @@ void VR_RWG_Frame (Ent p)
 		float w = qc::VR_RST_FindWall ();
 		if (w >= 1000.0f)
 		{
-			bi::sprintf (QS ("trial %g: a wall within 256 units"), G->vr_rwg_trial);
-			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+			game::checkf (0.0f, QS ("trial %g: a wall within 256 units"), G->vr_rwg_trial);
 			qc::VR_RWG_Finish ();
 			return;
 		}
@@ -462,11 +461,11 @@ void VR_RWG_Frame (Ent p)
 	                 how)
 	        .bits ())));
 	t0 = G->vr_rwg_up >= 72.0f && (G->vr_rwg_wallmost * tick) <= qk::VR_RWG_MOST;
-	bi::sprintf (QS ("trial %g: up again within 10 s, propped against the wall at most %g s in one run (%.2f s)"),
-	             G->vr_rwg_trial,
-	             qk::VR_RWG_MOST,
-	             G->vr_rwg_wallmost * tick);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("trial %g: up again within 10 s, propped against the wall at most %g s in one run (%.2f s)"),
+	              G->vr_rwg_trial,
+	              qk::VR_RWG_MOST,
+	              G->vr_rwg_wallmost * tick);
 	bi::remove (Ent (g_));
 	G->vr_rwg_g = G->world;
 	G->vr_rwg_trial = G->vr_rwg_trial + 1.0f;
@@ -518,13 +517,13 @@ void VR_RagSmash_TestFrame ()
 	if ((G->vr_rst_frames > qk::VR_RST_GIVEUP) || QCPP_ENOT (G->vr_rst_g) || E (G->vr_rst_g)->vr_gib)
 	{
 		bi::isragdoll (G->vr_rst_g);
-		bi::sprintf (QS ("timed out (or the corpse gone) in state %g (%s ragdoll %g health %g, still %g frames)"),
-		             G->vr_rst_state,
-		             E (G->vr_rst_g)->classname.bits (),
-		             F (OFS_RETURN),
-		             E (G->vr_rst_g)->health,
-		             G->vr_rst_still);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f,
+		              QS ("timed out (or the corpse gone) in state %g (%s ragdoll %g health %g, still %g frames)"),
+		              G->vr_rst_state,
+		              E (G->vr_rst_g)->classname.bits (),
+		              F (OFS_RETURN),
+		              E (G->vr_rst_g)->health,
+		              G->vr_rst_still);
 		qc::VR_RST_Finish ();
 		return;
 	}
@@ -560,8 +559,7 @@ void VR_RagSmash_TestFrame ()
 		                   QS ("the grunt is a corpse ragdoll"));
 		float d = qc::VR_RST_FindWall ();
 		t0 = d < 160.0f;
-		bi::sprintf (QS ("a wall near it (%.0f units)"), d);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("a wall near it (%.0f units)"), d);
 		if (d >= 160.0f)
 		{
 			qc::VR_RST_Finish ();
@@ -574,19 +572,16 @@ void VR_RagSmash_TestFrame ()
 	if (G->vr_rst_state == 3.0f)
 	{
 		t0 = G->vr_rsmash_strikes > G->vr_rst_k0;
-		bi::sprintf (QS ("the hard fling struck (%g strikes, fastest %.1f m/s)"),
-		             G->vr_rsmash_strikes - G->vr_rst_k0,
-		             G->vr_rsmash_fastest);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the hard fling struck (%g strikes, fastest %.1f m/s)"),
+		              G->vr_rsmash_strikes - G->vr_rst_k0,
+		              G->vr_rsmash_fastest);
 		t0 = G->vr_rsmash_sounds > G->vr_rst_s0;
-		bi::sprintf (QS ("it sounded (%g)"), G->vr_rsmash_sounds - G->vr_rst_s0);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("it sounded (%g)"), G->vr_rsmash_sounds - G->vr_rst_s0);
 		t0 = G->vr_rsmash_bloods > G->vr_rst_b0;
-		bi::sprintf (QS ("it bled (%g)"), G->vr_rsmash_bloods - G->vr_rst_b0);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("it bled (%g)"), G->vr_rsmash_bloods - G->vr_rst_b0);
 		t0 = (G->vr_rst_first >= 0.0f) && (G->vr_rst_first <= 24.0f);
-		bi::sprintf (QS ("the first smash at the wall (%.1f units off its plane)"), G->vr_rst_first);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the first smash at the wall (%.1f units off its plane)"), G->vr_rst_first);
 		float t90 = qc::VR_RST_FindWall ();
 		qc::VR_Test_Print (Str (QI (bi::sprintf (QS ("ragsmash: the wall %.0f units off its middle\n"), t90).bits ())));
 		// (up off the floor, a new touch: it lands back on it as softly)
@@ -602,10 +597,10 @@ void VR_RagSmash_TestFrame ()
 		                                         G->vr_rsmash_fastest)
 		                                .bits ())));
 		t0 = (G->vr_rsmash_sounds == G->vr_rst_s0) && (G->vr_rsmash_bloods == G->vr_rst_b0);
-		bi::sprintf (QS ("the soft fling neither sounded nor bled (%g, %g)"),
-		             G->vr_rsmash_sounds - G->vr_rst_s0,
-		             G->vr_rsmash_bloods - G->vr_rst_b0);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the soft fling neither sounded nor bled (%g, %g)"),
+		              G->vr_rsmash_sounds - G->vr_rst_s0,
+		              G->vr_rsmash_bloods - G->vr_rst_b0);
 		float s1 = G->vr_rsmash_sounds;
 		float b1 = G->vr_rsmash_bloods;
 		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 2.0f, 15.0f, 2.0f, 0.0f, G->vr_rst_wn, G->world);
@@ -621,11 +616,11 @@ void VR_RagSmash_TestFrame ()
 		t0 = qbi::fabs (sv_ - 1.35000002f) < 0.00100000005f &&
 		     qbi::fabs (G->vr_rsmash_vol - qbi::min_ (4.0f, (0.25f + (0.75f * G->vr_rsmash_t)) * sv_)) < 0.00100000005f &&
 		     (G->vr_rsmash_vol > 1.0f);
-		bi::sprintf (QS ("the held slam's volume %.3f (strength %.2f, Smash Volume %.2f: louder than full)"),
-		             G->vr_rsmash_vol,
-		             G->vr_rsmash_t,
-		             sv_);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the held slam's volume %.3f (strength %.2f, Smash Volume %.2f: louder than full)"),
+		              G->vr_rsmash_vol,
+		              G->vr_rsmash_t,
+		              sv_);
 		float mult = qvr::vr_ragimpact_mult.value;
 		t0 = 5.0f - qbi::max_ (0.25f, qvr::vr_ragimpact_held_speed.value);
 		t0 = qc::VR_RagImpact_Amount (30.0f, t0);
@@ -634,8 +629,7 @@ void VR_RagSmash_TestFrame ()
 		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn, G->world);
 		// (the shipped default: 1.25 since fc3f51a52)
 		t0 = ((mult > 1.0f) && (d1 > 0.5f)) && qbi::fabs (G->vr_rimp_last - (d1 * mult)) < 0.00999999978f;
-		bi::sprintf (QS ("Impact Multiplier %.2f: the strike %.2f -> %.2f damage"), mult, d1, G->vr_rimp_last);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("Impact Multiplier %.2f: the strike %.2f -> %.2f damage"), mult, d1, G->vr_rimp_last);
 		qc::VR_RST_Finish ();
 	}
 }

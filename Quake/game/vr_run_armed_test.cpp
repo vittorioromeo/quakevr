@@ -14,6 +14,7 @@
 #include "gview/vr_run_armed_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -474,14 +475,11 @@ float VR_Run_ElitesCheck (float ae, float, float)
 		e = bi::nextent (Ent (e)).ofs ();
 	}
 	t0 = (armed > 0.0f) && float (pending == 0.0f);
-	bi::sprintf (QS ("the map: %g armed humanoids, %g still to roll"), armed, pending);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("the map: %g armed humanoids, %g still to roll"), armed, pending);
 	t0 = elites == (ae != 0.0f ? armed : 0.0f);
-	bi::sprintf (QS ("the map: %g of %g armed humanoids elite (all elites %g)"), elites, armed, ae);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("the map: %g of %g armed humanoids elite (all elites %g)"), elites, armed, ae);
 	t0 = otherElites == 0.0f;
-	bi::sprintf (QS ("the map: %g of its %g other monsters elite"), otherElites, others);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("the map: %g of its %g other monsters elite"), otherElites, others);
 	if (probe)
 	{
 		float hold0 = G->vr_agr_hold;
@@ -498,13 +496,13 @@ float VR_Run_ElitesCheck (float ae, float, float)
 		G->vr_agr_hold = hold0;
 		G->vr_ar_hold_roll = roll0;
 		t0 = ((arena == (ae != 0.0f)) && (preset == (ae != 0.0f))) && map == (ae != 0.0f) && (!tools);
-		bi::sprintf (QS ("the hook: an arena wave's %g, a preset wave's %g, the map's %g, the tools' %g (all elites %g)"),
-		             arena,
-		             preset,
-		             map,
-		             tools,
-		             ae);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the hook: an arena wave's %g, a preset wave's %g, the map's %g, the tools' %g (all elites %g)"),
+		              arena,
+		              preset,
+		              map,
+		              tools,
+		              ae);
 	}
 	return G->vr_test_fail == 0.0f;
 }
@@ -522,8 +520,7 @@ float VR_Classic_Check (float, float, float)
 		wid = wid + 1.0f;
 	}
 	float t0 = modes == 0.0f;
-	bi::sprintf (QS ("no gun has a reloading mode (sum %g)"), modes);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("no gun has a reloading mode (sum %g)"), modes);
 	qc::VR_Test_Check (float ((qc::VR_Reload_ModeOf (WID_SHOTGUN) == 0.0f) &&
 	                          (qc::VR_Reload_ModeOf (WID_ROCKET_LAUNCHER) == 0.0f) &&
 	                          (qc::VR_Reload_ModeOf (WID_REVOLVER) == 0.0f)),
@@ -535,9 +532,9 @@ float VR_Classic_Check (float, float, float)
 	{
 		F (OFS_RETURN) = qc::VR_FlatPlay (Ent (pl));
 	}
-	bi::sprintf (QS ("the player reloads nothing (%s play)"),
-	             t1 && F (OFS_RETURN) ? QS ("flat-screen").id () : QS ("VR").id ());
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("the player reloads nothing (%s play)"),
+	              t1 && F (OFS_RETURN) ? QS ("flat-screen").id () : QS ("VR").id ());
 	qc::VR_Test_Check (float (qvr::vr_grunt_burst.value == 0.0f), QS ("no burst rifle grunts"));
 	float grunts = 0.0f;
 	float armed = 0.0f;
@@ -698,15 +695,14 @@ float VR_Classic_DropCheck (float, float, float)
 	bi::cvar_set (QS ("vr_grunt_burst"), Str (QI (bi::ftos (burst).bits ())));
 	t0 = ((clip >= qk::VR_BURST_ROUNDS) && (clip == qc::VR_GruntGun_ClipSize ())) &&
 	     clip == (qbi::rint (clip / qk::VR_BURST_ROUNDS) * qk::VR_BURST_ROUNDS);
-	bi::sprintf (QS ("vr_grunt_burst 0: a burst rifle's clip is rounds, a multiple of 3 (%g)"), clip);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("vr_grunt_burst 0: a burst rifle's clip is rounds, a multiple of 3 (%g)"), clip);
 	// VR_Test_Check(left == VR_BURST_ROUNDS - 1 && after == clip - 1,
 	t0 = left == 2.0f && after == (clip - 1.0f);
-	bi::sprintf (QS ("vr_grunt_burst 0: a pull begins a burst (%g more to come, %g of %g left), not a shotgun's shot"),
-	             left,
-	             after,
-	             clip);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("vr_grunt_burst 0: a pull begins a burst (%g more to come, %g of %g left), not a shotgun's shot"),
+	              left,
+	              after,
+	              clip);
 	// VR_Test_Check(VR_EnemyGun_Name(WID_GRUNTGUN) == "Burst Rifle", "it is named the burst rifle");
 	qc::VR_Test_Check (float (QCPP_SEQ (qc::VR_EnemyGun_Name (15.0f), QS ("Burst Rifle"))),
 	                   QS ("it is named the burst rifle"));

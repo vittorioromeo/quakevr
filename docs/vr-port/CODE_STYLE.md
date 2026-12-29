@@ -611,6 +611,9 @@ Use these instead of a local copy (refactor 2026-10-29, cluster A4; QuakeC then,
   grunts' harness (`VR_AGT_Check/Print/Spawn/Remove/Hunt`, vr_armedgrunt_test.cpp) and the arena's `VR_AT_Check` count
   on that tally. A new test never keeps its own pass/fail globals or verdict line (qvr_checks canonical's
   game-test-* families). Scripts: `Misc/quakevr/qvrtest.py` / `qvrtest.sh` (TESTING.md, "Writing a test").
+- Include `game_test.h` for `game::check (ok, "plain message")` or `game::checkf (ok, QS ("distance %.1f"), distance)`.
+  Both call `VR_Test_Check`. The latter passes the result of `bi::sprintf` directly, preserving the VM's temporary
+  string lifetime. Evaluate any order-dependent calls before the assertion.
 - Cvars and tuning constants: the variable itself, as the engine reads it (`qvr::vr_x.value`; an engine cvar
   `::skill.value`), with nothing to declare (the build's view does it); a player's preference `bi::clientpref (player,
   qvr::vr_x)`; one with no variable (a data file's) `bi::setting ("name")`. Never `bi::cvar ("...")` (qvr_checks canonical's game-cvar-by-name: only the allowlisted sites, names built at run time, tests' cvar

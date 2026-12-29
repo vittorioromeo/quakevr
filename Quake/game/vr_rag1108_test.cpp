@@ -9,6 +9,7 @@
 #include "gview/vr_rag1108_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr_armedkinds.h"
 #include "decls/vr_armedgrunt.h"
 
@@ -249,8 +250,7 @@ void VR_R18_RemoveFrame (Ent p)
 				t0 = qc::VR_R18_Left (G->vr_r18_a);
 				float t1 = qc::VR_R18_Left (G->vr_r18_b);
 				F (OFS_RETURN) = qc::VR_R18_Left (G->vr_r18_c);
-				bi::sprintf (QS ("timed out waiting for the packs and tanks (a %g, b %g, c %g)"), t0, t1, F (OFS_RETURN));
-				qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+				game::checkf (0.0f, QS ("timed out waiting for the packs and tanks (a %g, b %g, c %g)"), t0, t1, F (OFS_RETURN));
 				qc::VR_Test_Verdict ();
 				G->vr_r18_state = 0.0f;
 			}
@@ -260,8 +260,7 @@ void VR_R18_RemoveFrame (Ent p)
 		qc::VR_Toolgun_Remove (G->vr_r18_a);
 		t0 = qc::VR_R18_Left (G->vr_r18_a) == 0.0f;
 		F (OFS_RETURN) = qc::VR_R18_Left (G->vr_r18_a);
-		bi::sprintf (QS ("the toolgun's remover takes the pack, weapon and tank with it (left %g)"), F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the toolgun's remover takes the pack, weapon and tank with it (left %g)"), F (OFS_RETURN));
 		G->vr_r18_b.set (&qfields::health, 10.0f);
 		// (dies whole: its pack takeable on its back)
 		qc::T_Damage (G->vr_r18_b, p, p, 11.0f);
@@ -284,8 +283,7 @@ void VR_R18_RemoveFrame (Ent p)
 		}
 		t0 = qc::VR_R18_Left (G->vr_r18_c) == 0.0f;
 		F (OFS_RETURN) = qc::VR_R18_Left (G->vr_r18_c);
-		bi::sprintf (QS ("a raw remove: its pack, weapon and tank gone by themselves (left %g)"), F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("a raw remove: its pack, weapon and tank gone by themselves (left %g)"), F (OFS_RETURN));
 		int body = G->vr_r18_b.ofs ();
 		// (vr_scene_clean corpses)
 		qc::VR_Scene_Remove (Ent (body));
@@ -312,8 +310,7 @@ void VR_R18_RemoveFrame (Ent p)
 			return;
 		}
 		t0 = G->vr_wp_rips == G->vr_r18_rips;
-		bi::sprintf (QS ("no pack torn off as the edicts were made again (rips %g -> %g)"), G->vr_r18_rips, G->vr_wp_rips);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("no pack torn off as the edicts were made again (rips %g -> %g)"), G->vr_r18_rips, G->vr_wp_rips);
 		float items = 0.0f;
 		int k = bi::find (G->world, fld::classname, QS ("vr_wornpack")).ofs ();
 		while (frame.turn () && k)
@@ -326,8 +323,7 @@ void VR_R18_RemoveFrame (Ent p)
 			k = bi::find (Ent (k), fld::classname, QS ("vr_wornpack")).ofs ();
 		}
 		t0 = items == 0.0f;
-		bi::sprintf (QS ("no worn pack left without a wearer (%g)"), items);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("no worn pack left without a wearer (%g)"), items);
 		int f2 = bi::find (G->world, fld::classname, QS ("vr_r18_filler")).ofs ();
 		while (frame.turn () && f2)
 		{
@@ -366,15 +362,13 @@ void VR_R18_TankCheck (Ent g_, Str what)
 	int t = qc::VR_R18_Tank (g_).ofs ();
 	if (!t)
 	{
-		bi::sprintf (QS ("%s wears a tank"), what);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("%s wears a tank"), what);
 		return;
 	}
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
 	float right = qdot (E (t)->origin - E (g_)->origin, G->v_right);
 	float t0 = right > 3.0f;
-	bi::sprintf (QS ("%s's tank is to its right (%.1f units)"), what, right);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("%s's tank is to its right (%.1f units)"), what, right);
 	t0 = E (g_)->vr_wp_pack.bits ();
 	if (QI (t0))
 	{
@@ -384,8 +378,7 @@ void VR_R18_TankCheck (Ent g_, Str what)
 	{
 		float off = bi::ragdollbone (g_, E (t)->origin, qk::QVR_WORNPACK_AT);
 		t0 = off >= 1.0f;
-		bi::sprintf (QS ("%s's tank's middle is off its pack's box (%.1f units)"), what, off);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s's tank's middle is off its pack's box (%.1f units)"), what, off);
 		if (g_ == G->vr_r18_d) // (enftank: the enforcer's on its pack's back, wholly out of it: its front face too)
 		{
 			bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
@@ -550,13 +543,13 @@ void VR_R18_GibFrame (Ent p)
 		if (G->vr_r18_frames > 720.0f)
 		{
 			bi::isragdoll (G->vr_r18_a);
-			bi::sprintf (QS ("timed out waiting for the corpses (%s health %g corpse %g dying %g ragdoll %g)"),
-			             E (G->vr_r18_a)->classname.bits (),
-			             E (G->vr_r18_a)->health,
-			             E (G->vr_r18_a)->vr_corpse,
-			             E (G->vr_r18_a)->vr_corpse_dying,
-			             F (OFS_RETURN));
-			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+			game::checkf (0.0f,
+			              QS ("timed out waiting for the corpses (%s health %g corpse %g dying %g ragdoll %g)"),
+			              E (G->vr_r18_a)->classname.bits (),
+			              E (G->vr_r18_a)->health,
+			              E (G->vr_r18_a)->vr_corpse,
+			              E (G->vr_r18_a)->vr_corpse_dying,
+			              F (OFS_RETURN));
 			qc::VR_Test_Verdict ();
 			G->vr_r18_state = 0.0f;
 		}
@@ -574,21 +567,19 @@ void VR_R18_GibFrame (Ent p)
 		i = i + 1.0f;
 	}
 	float t0 = !gibbed && (E (G->vr_r18_a)->vr_corpse_hp <= 0.0f);
-	bi::sprintf (QS ("24 small hits (%.1f each) wear its pool out (%.1f) but never gib it"),
-	             G->vr_corpse_last_hit,
-	             E (G->vr_r18_a)->vr_corpse_hp);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("24 small hits (%.1f each) wear its pool out (%.1f) but never gib it"),
+	              G->vr_corpse_last_hit,
+	              E (G->vr_r18_a)->vr_corpse_hp);
 	qc::VR_R18_Hit (p, G->vr_r18_a, 30.0f, 0.0f);
 	t0 = !G->vr_corpse_last_gibbed;
-	bi::sprintf (QS ("a hit of %.1f (under the per-hit least) on it worn out: whole"), G->vr_corpse_last_hit);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("a hit of %.1f (under the per-hit least) on it worn out: whole"), G->vr_corpse_last_hit);
 	qc::VR_R18_Hit (p, G->vr_r18_a, 42.0f, 0.0f);
 	bi::sprintf (QS ("a solid hit of %.1f on it worn out: gibbed"), G->vr_corpse_last_hit);
 	qc::VR_Test_Check (G->vr_corpse_last_gibbed, Str (QI (F (OFS_RETURN))));
 	qc::VR_R18_Hit (p, G->vr_r18_b, 45.0f, 0.0f);
 	t0 = !G->vr_corpse_last_gibbed;
-	bi::sprintf (QS ("a fresh one, a hit of %.1f: whole"), G->vr_corpse_last_hit);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("a fresh one, a hit of %.1f: whole"), G->vr_corpse_last_hit);
 	qc::VR_R18_Hit (p, G->vr_r18_b, 60.0f, 0.0f);
 	bi::sprintf (QS ("a hit of %.1f (past the overkill): gibbed"), G->vr_corpse_last_hit);
 	qc::VR_Test_Check (G->vr_corpse_last_gibbed, Str (QI (F (OFS_RETURN))));
@@ -601,8 +592,7 @@ void VR_R18_GibFrame (Ent p)
 		gibbed = G->vr_corpse_last_gibbed;
 	}
 	t0 = gibbed && (blasts > 1.0f);
-	bi::sprintf (QS ("blasts of %.1f gib it as its pool runs out (%g blasts)"), G->vr_corpse_last_hit, blasts);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("blasts of %.1f gib it as its pool runs out (%g blasts)"), G->vr_corpse_last_hit, blasts);
 	qc::VR_Test_Verdict ();
 	G->vr_r18_state = 0.0f;
 }
@@ -640,15 +630,15 @@ void VR_R18_ShoveFrame (Ent p)
 	{
 		int tb = G->vr_r18_state >= 45.0f ? G->vr_r18_b.ofs () : G->vr_r18_a.ofs ();
 		bi::isragdoll (Ent (tb));
-		bi::sprintf (QS ("timed out in state %g (knockdown %g, rise %g, ragdoll %g, health %g, until %.1f now %.1f)"),
-		             G->vr_r18_state,
-		             E (tb)->vr_knockdown,
-		             E (tb)->vr_kd_rise,
-		             F (OFS_RETURN),
-		             E (tb)->health,
-		             E (tb)->vr_kd_until,
-		             G->time);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f,
+		              QS ("timed out in state %g (knockdown %g, rise %g, ragdoll %g, health %g, until %.1f now %.1f)"),
+		              G->vr_r18_state,
+		              E (tb)->vr_knockdown,
+		              E (tb)->vr_kd_rise,
+		              F (OFS_RETURN),
+		              E (tb)->health,
+		              E (tb)->vr_kd_until,
+		              G->time);
 		G->vr_r18_state = 49.0f;
 	}
 	if ((G->vr_r18_state == 40.0f) && (G->vr_r18_frames >= 3.0f))
@@ -683,11 +673,11 @@ void VR_R18_ShoveFrame (Ent p)
 			t0 = ((G->vr_kd_getup_shoves == (before + 1.0f)) && (G->vr_kd_getup_shove_how == 1.0f) &&
 			      (E (g_)->vr_knockdown == 1.0f)) &&
 			     !E (g_)->vr_kd_rise;
-			bi::sprintf (QS ("a two-hand shove early in its rise: back down (how %g, knockdown %g, rise %g)"),
-			             G->vr_kd_getup_shove_how,
-			             E (g_)->vr_knockdown,
-			             E (g_)->vr_kd_rise);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("a two-hand shove early in its rise: back down (how %g, knockdown %g, rise %g)"),
+			              G->vr_kd_getup_shove_how,
+			              E (g_)->vr_knockdown,
+			              E (g_)->vr_kd_rise);
 			Ent (g_).set (&qfields::vr_kd_until, G->time + 0.5f);
 			G->vr_r18_state = 43.0f;
 		}
@@ -695,9 +685,9 @@ void VR_R18_ShoveFrame (Ent p)
 		{
 			t0 = G->vr_kd_getup_shoves == (before + 1.0f) &&
 			     ((G->vr_kd_getup_shove_how == 1.0f) || (G->vr_kd_getup_shove_how == 2.0f));
-			bi::sprintf (QS ("a one-hand shove late in its rise lands (%s)"),
-			             G->vr_kd_getup_shove_how == 2.0f ? QS ("a balance step").id () : QS ("back down").id ());
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("a one-hand shove late in its rise lands (%s)"),
+			              G->vr_kd_getup_shove_how == 2.0f ? QS ("a balance step").id () : QS ("back down").id ());
 			G->vr_r18_state = 44.0f;
 		}
 		G->vr_r18_frames = 0.0f;
@@ -731,10 +721,10 @@ void VR_R18_ShoveFrame (Ent p)
 			bi::isragdoll (G->vr_r18_b);
 		}
 		t0 = t0 && F (OFS_RETURN);
-		bi::sprintf (QS ("a shove on one rising through its get-up's frames: down again (how %g, knockdown %g)"),
-		             G->vr_kd_getup_shove_how,
-		             E (G->vr_r18_b)->vr_knockdown);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("a shove on one rising through its get-up's frames: down again (how %g, knockdown %g)"),
+		              G->vr_kd_getup_shove_how,
+		              E (G->vr_r18_b)->vr_knockdown);
 		G->vr_r18_state = 49.0f;
 	}
 	if (G->vr_r18_state == 49.0f)

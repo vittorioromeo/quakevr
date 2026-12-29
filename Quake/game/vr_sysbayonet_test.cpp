@@ -18,6 +18,7 @@
 #include "gview/vr_sysbayonet_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "common.h"
 #include "console.h"
 
@@ -38,10 +39,7 @@ constexpr int adKindMost = 13; // VR_ADMELEE_* 1..11, the dagger 12, the spear 1
 constexpr float attBayonet = 1.0f; // VR_ATT_BAYONET
 constexpr float hotFor = 5.0f; // s a record is made hot for (wi_hot_end)
 
-void check (bool ok, const char* what)
-{
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
-}
+using game::check;
 
 // The old rule (sysweap's list, before weapons.txt hands): pole weapons, the axe, Mjolnir, the chainsaw, the Super Axe,
 // AD's heavy kinds; not Two-Handed: Not Allowed.

@@ -14,6 +14,7 @@
 #include "gview/vr_meleeonly_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -236,19 +237,15 @@ void VR_MeleeOnlyTest_Run ()
 		int s = qc::VR_MOT_Name (k).id ();
 		int want = melee != 0.0f ? QS ("taken").id () : QS ("refused").id ();
 		t6 = QI (qc::VR_MOT_Eligible (Ent (pl), k) == melee);
-		bi::sprintf (QS ("melee only: %s, force grab %s"), s, want);
-		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
+		game::checkf (QF (t6), QS ("melee only: %s, force grab %s"), s, want);
 		t6 = QI (qc::VR_MOT_Offer (Ent (pl), k, 1.0f) == melee);
-		bi::sprintf (QS ("melee only: %s, hand grab %s"), s, want);
-		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
+		game::checkf (QF (t6), QS ("melee only: %s, hand grab %s"), s, want);
 		t6 = QI (qc::VR_MOT_Offer (Ent (pl), k, 2.0f) == melee);
-		bi::sprintf (QS ("melee only: %s, force grab's catch %s"), s, want);
-		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
+		game::checkf (QF (t6), QS ("melee only: %s, force grab's catch %s"), s, want);
 		if ((k == 1.0f) || (k == 3.0f))
 		{
 			t6 = QI (!qc::VR_MOT_Offer (Ent (pl), k, 3.0f));
-			bi::sprintf (QS ("melee only: %s, walked over: refused"), s);
-			qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
+			game::checkf (QF (t6), QS ("melee only: %s, walked over: refused"), s);
 		}
 		k = k + 1.0f;
 	}
@@ -267,18 +264,15 @@ void VR_MeleeOnlyTest_Run ()
 		int t = qc::VR_MOT_Name (j).id ();
 		F (OFS_RETURN) = qc::VR_MOT_Eligible (Ent (pl), j);
 		t6 = QI (F (OFS_RETURN));
-		bi::sprintf (QS ("off: %s, force grab taken"), t);
-		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
+		game::checkf (QF (t6), QS ("off: %s, force grab taken"), t);
 		F (OFS_RETURN) = qc::VR_MOT_Offer (Ent (pl), j, 1.0f);
 		t6 = QI (F (OFS_RETURN));
-		bi::sprintf (QS ("off: %s, hand grab taken"), t);
-		qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
+		game::checkf (QF (t6), QS ("off: %s, hand grab taken"), t);
 		if ((j == 1.0f) || (j == 3.0f))
 		{
 			F (OFS_RETURN) = qc::VR_MOT_Offer (Ent (pl), j, 3.0f);
 			t6 = QI (F (OFS_RETURN));
-			bi::sprintf (QS ("off: %s, walked over: taken"), t);
-			qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
+			game::checkf (QF (t6), QS ("off: %s, walked over: taken"), t);
 		}
 		j = j + 1.0f;
 	}

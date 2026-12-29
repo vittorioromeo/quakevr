@@ -12,6 +12,7 @@
 #include "gview/vr_holsterammo_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -278,15 +279,15 @@ void VR_AmmoSwitch_CheckMagGun (float xWid, float xFromSec, float xFlat)
 	float t2 = ((mag != G->world.ofs ()) && (E (mag)->vr_ammo_wid == xWid) && (E (mag)->vr_ammo_aid == oldAid) &&
 	            (E (mag)->skin == expectedSkin)) &&
 	           E (mag)->vr_ammo_count == expectedRounds;
-	bi::sprintf (QS ("%s: ejected old mag (aid %g/%g, skin %g/%g, rounds %g/%g)"),
-	             label,
-	             E (mag)->vr_ammo_aid,
-	             oldAid,
-	             E (mag)->skin,
-	             expectedSkin,
-	             E (mag)->vr_ammo_count,
-	             expectedRounds);
-	qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+	game::checkf (t2,
+	              QS ("%s: ejected old mag (aid %g/%g, skin %g/%g, rounds %g/%g)"),
+	              label,
+	              E (mag)->vr_ammo_aid,
+	              oldAid,
+	              E (mag)->skin,
+	              expectedSkin,
+	              E (mag)->vr_ammo_count,
+	              expectedRounds);
 	t2 = (float)((int)f & (int)qk::QVR_WPNFLAG_NOMAG);
 	float t3 = (t2 != 0.0f) && ((float)((int)f & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) ==
 	                            (float)((int)(float)((int)oldFlags & (int)-2.0f) |
@@ -303,20 +304,19 @@ void VR_AmmoSwitch_CheckMagGun (float xWid, float xFromSec, float xFlat)
 	     (qc::VR_AmmoUtil_GetAmmoCountByAmmoId (G->self, newAid) == 0.0f);
 	t3 = qc::VRGetEntWeaponClip (G->self, qk::cVR_MainHand);
 	F (OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (G->self, oldAid);
-	bi::sprintf (QS ("%s: gun switched without mag (flags %g, model %s, clip %g, oldRes %g/%g)"),
-	             label,
-	             f,
-	             E (G->self)->weaponmodel.bits (),
-	             t3,
-	             F (OFS_RETURN),
-	             expectedReserve);
-	qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+	game::checkf (t2,
+	              QS ("%s: gun switched without mag (flags %g, model %s, clip %g, oldRes %g/%g)"),
+	              label,
+	              f,
+	              E (G->self)->weaponmodel.bits (),
+	              t3,
+	              F (OFS_RETURN),
+	              expectedReserve);
 	float short0 = G->vr_clip_short;
 	game::self ().set (&qfields::attack_finished, 0.0f);
 	qc::W_Attack ();
 	t2 = G->vr_clip_short == short0 && qc::VRGetEntWeaponClip (G->self, qk::cVR_MainHand) == 0.0f;
-	bi::sprintf (QS ("%s: firing dry with 0 target ammo refuses cleanly"), label);
-	qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+	game::checkf (t2, QS ("%s: firing dry with 0 target ammo refuses cleanly"), label);
 	qc::VR_AmmoSwitch_ClearMags ();
 	qc::ToggleSecondaryAmmo (qk::cVR_MainHand);
 	// float fBack = VRGetEntWeaponFlags(self, cVR_MainHand);
@@ -328,8 +328,7 @@ void VR_AmmoSwitch_CheckMagGun (float xWid, float xFromSec, float xFlat)
 	           ((float)((int)fBack & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO) == oldFlags) &&
 	           (qc::VR_AmmoUtil_GetAmmoCountByAmmoId (G->self, oldAid) == expectedReserve);
 	F (OFS_RETURN) = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (G->self, oldAid);
-	bi::sprintf (QS ("%s: switching back with no mag attached ejects nothing and keeps reserve %g"), label, F (OFS_RETURN));
-	qc::VR_Test_Check (t4, Str (QI (F (OFS_RETURN))));
+	game::checkf (t4, QS ("%s: switching back with no mag attached ejects nothing and keeps reserve %g"), label, F (OFS_RETURN));
 	qc::VR_AmmoSwitch_ClearMags ();
 }
 
@@ -359,12 +358,12 @@ void VR_AmmoSwitch_CheckRefused (float xWid, float xFromSec)
 	float t3 = qc::WeaponIdToWeaponName (xWid).bits ();
 	int ternary_77505 = xFromSec != 0.0f ? QS ("alt").id () : QS ("own").id ();
 	F (OFS_RETURN) = qc::VRGetEntWeaponClip (G->self, qk::cVR_MainHand);
-	bi::sprintf (QS ("VR %s (%s): immersive reloading refuses the switch, the rounds loaded set the ammo (flags %g, clip %g)"),
-	             t3,
-	             ternary_77505,
-	             f,
-	             F (OFS_RETURN));
-	qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+	game::checkf (t2,
+	              QS ("VR %s (%s): immersive reloading refuses the switch, the rounds loaded set the ammo (flags %g, clip %g)"),
+	              t3,
+	              ternary_77505,
+	              f,
+	              F (OFS_RETURN));
 	qc::VR_AmmoSwitch_ClearMags ();
 }
 
@@ -470,15 +469,13 @@ void VR_AmmoSwitch_Test ()
 		           (float)((int)(E (G->self)->weaponflags + (E (G->self)->weaponflags2 * 0.0f)) & 1) &&
 		           float (G->vr_clip_short == short0);
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (lw).id ();
-		bi::sprintf (QS ("flat %s: refunds 4 rockets (14), 0 multi-rockets, no unpaid shot"), F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("flat %s: refunds 4 rockets (14), 0 multi-rockets, no unpaid shot"), F (OFS_RETURN));
 		qc::ToggleSecondaryAmmo (qk::cVR_MainHand);
 		// VR_Test_Check(self.ammo_rockets == 14 && !(VRGetEntWeaponFlags(self, cVR_MainHand) & QVR_WPNFLAG_USE_SECONDARY_AMMO),
 		t0 = (E (G->self)->ammo_rockets == 14.0f) &&
 		     !(float)((int)(E (G->self)->weaponflags + (E (G->self)->weaponflags2 * 0.0f)) & 1);
 		I (OFS_RETURN) = qc::WeaponIdToWeaponName (lw).id ();
-		bi::sprintf (QS ("flat %s: switching back preserves 14 rockets"), F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("flat %s: switching back preserves 14 rockets"), F (OFS_RETURN));
 		l = l + 1.0f;
 	}
 	game::self ().set (&qfields::vr_flatscreen, oldFlat);

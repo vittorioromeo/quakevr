@@ -13,6 +13,7 @@
 #include "gview/vr_playerplates_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 
 #ifdef QVR_TESTS
 	#include "../vr/vr_view_probes.hpp"
@@ -145,17 +146,14 @@ void VR_PPT_Counts (Ent p)
 		qc::VR_PPT_Set (p, tier, most);
 		qc::VR_PP_Frame (p);
 		float t0 = (E (p)->vr_pp_mask == 1023.0f) && (E (p)->vr_pp_type == tier);
-		bi::sprintf (QS ("tier %g at %g: every piece (mask %g, colour %g)"), tier, most, E (p)->vr_pp_mask, E (p)->vr_pp_type);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("tier %g at %g: every piece (mask %g, colour %g)"), tier, most, E (p)->vr_pp_mask, E (p)->vr_pp_type);
 		qc::VR_PPT_Set (p, tier, most * 0.5f);
 		qc::VR_PP_Frame (p);
 		t0 = qc::VR_PP_CountOf (E (p)->vr_pp_mask) == 5.0f;
 		F (OFS_RETURN) = qc::VR_PP_CountOf (E (p)->vr_pp_mask);
-		bi::sprintf (QS ("tier %g at half: 5 pieces (%g)"), tier, F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("tier %g at half: 5 pieces (%g)"), tier, F (OFS_RETURN));
 		t0 = (float)((int)E (p)->vr_pp_mask & (int)1.0f) != 0.0f;
-		bi::sprintf (QS ("tier %g at half: the cuirass on"), tier);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("tier %g at half: the cuirass on"), tier);
 		float ok = 1.0f;
 		float last = 11.0f;
 		float v = most;
@@ -176,13 +174,11 @@ void VR_PPT_Counts (Ent p)
 		qc::VR_PPT_Set (p, tier, 1.0f);
 		qc::VR_PP_Frame (p);
 		t0 = E (p)->vr_pp_mask == 1.0f;
-		bi::sprintf (QS ("tier %g at 1: the torso only (mask %g)"), tier, E (p)->vr_pp_mask);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("tier %g at 1: the torso only (mask %g)"), tier, E (p)->vr_pp_mask);
 		qc::VR_PPT_Set (p, 0.0f, 0.0f);
 		qc::VR_PP_Frame (p);
 		t0 = (E (p)->vr_pp_mask == 0.0f) && (E (p)->vr_pp_type == 0.0f);
-		bi::sprintf (QS ("tier %g at 0: none (mask %g)"), tier, E (p)->vr_pp_mask);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("tier %g at 0: none (mask %g)"), tier, E (p)->vr_pp_mask);
 		tier = tier + 1.0f;
 	}
 	float same = 1.0f;
@@ -221,14 +217,12 @@ void VR_PPT_Hits (Ent p)
 	// VR_Test_Check(VR_PP_CountOf(p.vr_pp_mask) == 9 && (i == 2 || i == 4 || i == 6 || i == 8), sprintf("a hit from the left: one piece, on the left (piece %g, armour
 	float t0 = (qc::VR_PP_CountOf (E (p)->vr_pp_mask) == 9.0f) &&
 	           ((i == 2.0f) || (i == 4.0f) || (i == 6.0f) || (i == 8.0f));
-	bi::sprintf (QS ("a hit from the left: one piece, on the left (piece %g, armour %g)"), i, E (p)->armorvalue);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("a hit from the left: one piece, on the left (piece %g, armour %g)"), i, E (p)->armorvalue);
 	qc::VR_Test_Check (float (G->vr_pp_cracks == (cracks + 1.0f)), QS ("... its crack"));
 	qc::VR_Test_Check (float (G->vr_pp_pulses > pulses), QS ("... a pulse in the hands"));
 	float halves = qvr::vr_agarmor_split.value != 0.0f ? 2.0f : 1.0f;
 	t0 = G->vr_ar_debris_made == (made + halves);
-	bi::sprintf (QS ("... its debris (%g, %g)"), G->vr_ar_debris_made - made, halves);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("... its debris (%g, %g)"), G->vr_ar_debris_made - made, halves);
 	int d = bi::find (G->world, fld::classname, QS ("vr_ar_debris")).ofs ();
 	t0 = d != G->world.ofs () && qbi::vlen (E (d)->origin - E (p)->origin) < 80.0f;
 	float t1 = d != G->world.ofs ();
@@ -241,8 +235,7 @@ void VR_PPT_Hits (Ent p)
 	{
 		ternary_77513 = -1.0f;
 	}
-	bi::sprintf (QS ("... where it was (%g from you)"), ternary_77513);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("... where it was (%g from you)"), ternary_77513);
 	float split0 = qvr::vr_agarmor_split.value;
 	bi::cvar_set (QS ("vr_agarmor_split"), QS ("1"));
 	qc::VR_PPT_Set (p, 2.0f, 150.0f);
@@ -281,8 +274,7 @@ void VR_PPT_Hits (Ent p)
 	i = G->vr_pp_last_pop;
 	// VR_Test_Check(VR_PP_CountOf(p.vr_pp_mask) == 9 && (i == 3 || i == 5 || i == 7 || i == 9), sprintf("a hit from the right: one piece, on the right (piece %g)", i)
 	t0 = (qc::VR_PP_CountOf (E (p)->vr_pp_mask) == 9.0f) && ((i == 3.0f) || (i == 5.0f) || (i == 7.0f) || (i == 9.0f));
-	bi::sprintf (QS ("a hit from the right: one piece, on the right (piece %g)"), i);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("a hit from the right: one piece, on the right (piece %g)"), i);
 	qc::VR_PPT_Set (p, 1.0f, 100.0f);
 	qc::VR_PP_Frame (p);
 	qc::VR_PPT_CleanDebris ();
@@ -292,8 +284,10 @@ void VR_PPT_Hits (Ent p)
 	// VR_Test_Check(vr_pp_last_pop == 1 && vr_ar_debris_made == made, sprintf("a hit from above: the helmet, no debris round your eyes (piece %g, debris %g)", vr_pp_l
 	t0 = (G->vr_pp_last_pop == 1.0f) && (G->vr_ar_debris_made == made);
 	t1 = G->vr_ar_debris_made - made;
-	bi::sprintf (QS ("a hit from above: the helmet, no debris round your eyes (piece %g, debris %g)"), G->vr_pp_last_pop, t1);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("a hit from above: the helmet, no debris round your eyes (piece %g, debris %g)"),
+	              G->vr_pp_last_pop,
+	              t1);
 	qc::VR_PPT_Set (p, 1.0f, 100.0f);
 	qc::VR_PP_Frame (p);
 	float ok = 1.0f;
@@ -312,8 +306,7 @@ void VR_PPT_Hits (Ent p)
 	}
 	qc::VR_Test_Check (ok, QS ("hit down to nothing: the cuirass on while any armour's left"));
 	t0 = (E (p)->vr_pp_mask == 0.0f) && (G->vr_pp_last_pop == 0.0f);
-	bi::sprintf (QS ("... and gone last (mask %g, last piece %g)"), E (p)->vr_pp_mask, G->vr_pp_last_pop);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("... and gone last (mask %g, last piece %g)"), E (p)->vr_pp_mask, G->vr_pp_last_pop);
 	qc::VR_PPT_CleanDebris ();
 }
 
@@ -432,16 +425,14 @@ void VR_PPT_Main (Ent p)
 	}
 	if (t > qk::VR_PPT_GIVEUP)
 	{
-		bi::sprintf (QS ("timed out in state %g"), G->vr_ppt_s);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out in state %g"), G->vr_ppt_s);
 		G->vr_ppt_s = 100.0f;
 	}
 	if (G->vr_ppt_s == 0.0f)
 	{
 		t0 = qc::VR_PPT_Client (p, 17.0f) > 0.0f;
 		F (OFS_RETURN) = qc::VR_PPT_Client (p, 17.0f);
-		bi::sprintf (QS ("the plates' model is made on the body (%g bones)"), F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the plates' model is made on the body (%g bones)"), F (OFS_RETURN));
 		qc::VR_PPT_Counts (p);
 		qc::VR_PPT_Hits (p);
 		qc::VR_PPT_Set (p, 2.0f, 75.0f);
@@ -463,8 +454,7 @@ void VR_PPT_Main (Ent p)
 		t0 = t0 && t1;
 		t1 = qc::VR_PPT_Client (p, 0.0f);
 		F (OFS_RETURN) = qc::VR_PPT_Client (p, 1.0f);
-		bi::sprintf (QS ("the client has the word (colour %g, pieces %g)"), t1, F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the client has the word (colour %g, pieces %g)"), t1, F (OFS_RETURN));
 		qc::VR_PPT_Set (p, 0.0f, 0.0f);
 		G->vr_ppt_case = 1.0f;
 		qc::VR_PPT_To (10.0f, 3.0f);
@@ -521,10 +511,10 @@ void VR_PPT_Main (Ent p)
 			t1 = want == 1023.0f;
 			t0 = (coming == want) && t1 && (qc::VR_PPT_Client (p, 10.0f) == 0.0f);
 			F (OFS_RETURN) = qc::VR_PPT_Client (p, 10.0f);
-			bi::sprintf (QS ("new armour: every piece morphing in, none popped in (coming %g, settled %g)"),
-			             coming,
-			             F (OFS_RETURN));
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("new armour: every piece morphing in, none popped in (coming %g, settled %g)"),
+			              coming,
+			              F (OFS_RETURN));
 		}
 		else if (G->vr_ppt_case == 2.0f)
 		{
@@ -537,12 +527,12 @@ void VR_PPT_Main (Ent p)
 			}
 			t0 = t0 && t1 && (E (p)->armorvalue == 47.0f);
 			F (OFS_RETURN) = qc::VR_PPT_Client (p, 10.0f);
-			bi::sprintf (QS ("a shard (armour %g): the one piece it restores morphing in (coming %g, settled %g, shown %g)"),
-			             E (p)->armorvalue,
-			             coming,
-			             F (OFS_RETURN),
-			             want);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("a shard (armour %g): the one piece it restores morphing in (coming %g, settled %g, shown %g)"),
+			              E (p)->armorvalue,
+			              coming,
+			              F (OFS_RETURN),
+			              want);
 			// VR_Test_Check(coming == 1023 && VR_PPT_Client(p, 12) == vr_ppt_mask && VR_PPT_Client(p, 18) == 3, sprintf("an upgrade: every piece in red morphing in, the old g
 		}
 		else
@@ -556,11 +546,11 @@ void VR_PPT_Main (Ent p)
 			t0 = (t0 && t1) && qc::VR_PPT_Client (p, 18.0f) == 3.0f;
 			t1 = qc::VR_PPT_Client (p, 12.0f);
 			F (OFS_RETURN) = qc::VR_PPT_Client (p, 18.0f);
-			bi::sprintf (QS ("an upgrade: every piece in red morphing in, the old green's going out (coming %g, going %g, colour %g)"),
-			             coming,
-			             t1,
-			             F (OFS_RETURN));
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("an upgrade: every piece in red morphing in, the old green's going out (coming %g, going %g, colour %g)"),
+			              coming,
+			              t1,
+			              F (OFS_RETURN));
 		}
 		float t94 = qc::VR_PPT_Client (p, 14.0f);
 		qc::VR_Test_Check (float (t94 > G->vr_ppt_begun), QS ("... a morph begun"));
@@ -589,19 +579,18 @@ void VR_PPT_Main (Ent p)
 		float expect = qvr::vr_player_plates_morph_time.value;
 		// VR_Test_Check(vr_ppt_frames > 10 && took > expect * 0.8, sprintf("... over time, not a frame: %g frames, %g s (of %g), progress %g to %g per mille", vr_ppt_fram
 		t0 = (G->vr_ppt_frames > 10.0f) && (took > (expect * 0.800000012f));
-		bi::sprintf (QS ("... over time, not a frame: %g frames, %g s (of %g), progress %g to %g per mille"),
-		             G->vr_ppt_frames,
-		             took,
-		             expect,
-		             G->vr_ppt_prog0,
-		             G->vr_ppt_prog);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("... over time, not a frame: %g frames, %g s (of %g), progress %g to %g per mille"),
+		              G->vr_ppt_frames,
+		              took,
+		              expect,
+		              G->vr_ppt_prog0,
+		              G->vr_ppt_prog);
 		qc::VR_Test_Check (float (G->vr_ppt_prog > (G->vr_ppt_prog0 + 500.0f)), QS ("... its progress climbing"));
 		F (OFS_RETURN) = qc::VR_PPT_Client (p, 10.0f);
 		t0 = (F (OFS_RETURN) == E (p)->vr_pp_mask) && (qc::VR_PPT_Client (p, 12.0f) == 0.0f);
 		F (OFS_RETURN) = qc::VR_PPT_Client (p, 10.0f);
-		bi::sprintf (QS ("... then settled (%g, want %g)"), F (OFS_RETURN), E (p)->vr_pp_mask);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("... then settled (%g, want %g)"), F (OFS_RETURN), E (p)->vr_pp_mask);
 		G->vr_ppt_case = G->vr_ppt_case + 1.0f;
 		qc::VR_PPT_To (G->vr_ppt_case > 3.0f ? 20.0f : 10.0f, 0.0f);
 		QCPP_LEAVE ();
@@ -616,11 +605,9 @@ void VR_PPT_Main (Ent p)
 		bi::cvar_set (QS ("vr_player_plates"), QS ("1"));
 		qc::VR_PP_Frame (p);
 		t0 = on == off;
-		bi::sprintf (QS ("damage absorbed the same with the plates on and off (%g, %g)"), on, off);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("damage absorbed the same with the plates on and off (%g, %g)"), on, off);
 		t0 = (badOn == 0.0f) && (badOff == 0.0f);
-		bi::sprintf (QS ("... and as the old rule has it (off by %g, %g)"), badOn, badOff);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("... and as the old rule has it (off by %g, %g)"), badOn, badOff);
 		qc::VR_PPT_CleanDebris ();
 		qc::VR_PPT_Set (p, 3.0f, 200.0f);
 		qc::VR_PPT_To (30.0f, 3.0f);
@@ -644,10 +631,10 @@ void VR_PPT_Main (Ent p)
 		// VR_Test_Check((p.vr_pp_mask & 2) && (eyes & 1) && !(eyes & 2), sprintf("from the eyes (%s): the helmet worn, not drawn (drawn %g)", p.vr_flatscreen ? "flat-scre
 		t0 = (float)((int)E (p)->vr_pp_mask & (int)2.0f) && ((float)((int)eyes & (int)1.0f)) &&
 		     !(float)((int)eyes & (int)2.0f);
-		bi::sprintf (QS ("from the eyes (%s): the helmet worn, not drawn (drawn %g)"),
-		             E (p)->vr_flatscreen != 0.0f ? QS ("flat-screen").id () : QS ("VR").id (),
-		             eyes);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("from the eyes (%s): the helmet worn, not drawn (drawn %g)"),
+		              E (p)->vr_flatscreen != 0.0f ? QS ("flat-screen").id () : QS ("VR").id (),
+		              eyes);
 		qc::VR_Test_Check (float (qc::VR_PPT_Client (p, 16.0f) == 0.0f), QS ("... nothing drawn with the head"));
 		if (E (p)->vr_flatscreen != 0.0f)
 		{
@@ -665,8 +652,7 @@ void VR_PPT_Main (Ent p)
 		t0 = (float)((int)qc::VR_PPT_Client (p, 16.0f) & (int)2.0f);
 		t0 = t0 != 0.0f;
 		F (OFS_RETURN) = qc::VR_PPT_Client (p, 16.0f);
-		bi::sprintf (QS ("from outside: the helmet with the head (drawn %g)"), F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("from outside: the helmet with the head (drawn %g)"), F (OFS_RETURN));
 		bi::localcmdfirst (QS ("vr_mock_camera\n"));
 		qc::VR_PPT_To (100.0f, 2.0f);
 		QCPP_LEAVE ();
@@ -1520,8 +1506,7 @@ void VR_PP_TestFrame ()
 			qc::VR_PPT_Set (Ent (p), 1.0f, 3.0f);
 			qc::VR_PP_Frame (Ent (p));
 			t0 = E (p)->vr_pp_mask != G->vr_ppt_mask;
-			bi::sprintf (QS ("after the save the pieces are others (%g)"), E (p)->vr_pp_mask);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("after the save the pieces are others (%g)"), E (p)->vr_pp_mask);
 			bi::localcmd (QS ("load pp_test; wait; vr_pp_test 21\n"));
 		}
 		if (ask == 21.0f)
@@ -1603,24 +1588,19 @@ void VR_PP_TestFrame ()
 			return;
 		}
 		t0 = E (p)->vr_pp_mask == mask;
-		bi::sprintf (QS ("the very pieces kept (%g, was %g; armour %g)"), E (p)->vr_pp_mask, mask, E (p)->armorvalue);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the very pieces kept (%g, was %g; armour %g)"), E (p)->vr_pp_mask, mask, E (p)->armorvalue);
 		t0 = (E (p)->vr_pp_type == 3.0f) && (qc::VR_PPT_Client (Ent (p), 0.0f) == 3.0f);
-		bi::sprintf (QS ("the colour kept (%g)"), E (p)->vr_pp_type);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the colour kept (%g)"), E (p)->vr_pp_type);
 		t0 = told == mask;
-		bi::sprintf (QS ("the client told (%g)"), told);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the client told (%g)"), told);
 		// VR_Test_Check(VR_PPT_Client(p, 14) == begun && VR_PPT_Client(p, 11) == 0, sprintf("no morph for it (begun %g, was %g; coming %g)", VR_PPT_Client(p, 14), begun,
 		t0 = (qc::VR_PPT_Client (Ent (p), 14.0f) == begun) && (qc::VR_PPT_Client (Ent (p), 11.0f) == 0.0f);
 		int t1 = QI (qc::VR_PPT_Client (Ent (p), 14.0f));
 		F (OFS_RETURN) = qc::VR_PPT_Client (Ent (p), 11.0f);
-		bi::sprintf (QS ("no morph for it (begun %g, was %g; coming %g)"), t1, begun, F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("no morph for it (begun %g, was %g; coming %g)"), t1, begun, F (OFS_RETURN));
 		t0 = qc::VR_PPT_Client (Ent (p), 10.0f) == mask;
 		F (OFS_RETURN) = qc::VR_PPT_Client (Ent (p), 10.0f);
-		bi::sprintf (QS ("drawn (%g)"), F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("drawn (%g)"), F (OFS_RETURN));
 		qc::VR_Test_Verdict ();
 		G->vr_ppt_on = 0.0f;
 	}

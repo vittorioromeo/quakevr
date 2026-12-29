@@ -12,6 +12,7 @@
 #include "gview/vr_melee_sweep_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -1423,8 +1424,7 @@ void VR_B1_Check (Ent p)
 	if ((own > 0.0f) && (own < 1.0f))
 	{
 		t0 = from == own;
-		bi::sprintf (QS ("%s: its own Blade From is the start (%.3f)"), n, from);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: its own Blade From is the start (%.3f)"), n, from);
 	}
 	qc::VR_Melee_Layout (thing);
 	qc::VR_Melee_LayoutFrom (own);
@@ -1441,8 +1441,7 @@ void VR_B1_Check (Ent p)
 		i = i + 1.0f;
 	}
 	t0 = qbi::fabs (f0 - from) < 9.99999975e-05f;
-	bi::sprintf (QS ("%s: the melee's first striking point at the start (%.3f)"), n, f0);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("%s: the melee's first striking point at the start (%.3f)"), n, f0);
 	float on = from + ((1.0f - from) * 0.5f);
 	float off = from * 0.5f;
 	qc::VR_Melee_PartAt (thing, on, own);
@@ -1450,19 +1449,20 @@ void VR_B1_Check (Ent p)
 	qc::VR_Melee_PartAt (thing, off, own);
 	float bluntOff = G->vr_mpart_blunt;
 	t0 = (qc::VR_Blade_OnEdge (thing, own, on, 0.0f) && sharpOn) && !qc::VR_B1_DecapShapeNo (game::self (), thing, own, on);
-	bi::sprintf (QS ("%s: %.2f along is the edge: sharp, cuts (decap: %s)"), n, on, G->vr_decap_no);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("%s: %.2f along is the edge: sharp, cuts (decap: %s)"), n, on, G->vr_decap_no);
 	t0 = (!qc::VR_Blade_OnEdge (thing, own, off, 0.0f) && bluntOff) &&
 	     qc::VR_B1_DecapShapeNo (game::self (), thing, own, off);
-	bi::sprintf (QS ("%s: %.2f along is off it: blunt, no cut (decap: %s)"), n, off, G->vr_decap_no);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("%s: %.2f along is off it: blunt, no cut (decap: %s)"), n, off, G->vr_decap_no);
 	glm::vec3 line = G->vr_mline_far - G->vr_mline_grip;
 	qc::VR_Blade_EdgePoint (thing, G->vr_mline_grip + (line * on));
 	float skOn = G->vr_blade_f;
 	qc::VR_Blade_EdgePoint (thing, G->vr_mline_grip + (line * off));
 	t0 = qbi::fabs (skOn - on) < 9.99999975e-05f && qbi::fabs (G->vr_blade_f - from) < 9.99999975e-05f;
-	bi::sprintf (QS ("%s: a limb skewers where it was cut on the edge (%.3f), at the start off it (%.3f)"), n, skOn, G->vr_blade_f);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("%s: a limb skewers where it was cut on the edge (%.3f), at the start off it (%.3f)"),
+	              n,
+	              skOn,
+	              G->vr_blade_f);
 }
 
 // vr_melee_sweep_test.qc:1080
@@ -1505,8 +1505,7 @@ void VR_B1_Frame (Ent p)
 			G->self = Ent (was);
 			return;
 		}
-		bi::sprintf (QS ("%s: not drawn after %g frames (thing %g)"), G->vr_b1_name, G->vr_b1_frames, thing);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("%s: not drawn after %g frames (thing %g)"), G->vr_b1_name, G->vr_b1_frames, thing);
 	}
 	if ((G->vr_b1_i + 1.0f) >= qk::VR_B1_N)
 	{

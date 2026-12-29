@@ -19,6 +19,7 @@
 #include "decls/weapons.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "gview/vr_bayonet3_test.h"
 #include "common.h"
 #include "console.h"
@@ -193,10 +194,7 @@ float targetLeft (const Ent& m)
 	return stabNow ().target != targetGrunt ? m->vr_dummy_hp : m->health;
 }
 
-void check (bool ok, const char* what)
-{
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
-}
+using game::check;
 
 void removeEnt (int& e)
 {

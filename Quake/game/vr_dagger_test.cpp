@@ -12,6 +12,7 @@
 #include "gview/vr_dagger_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -70,8 +71,7 @@ void VR_DG_Frame ()
 	int w = qc::VR_EH_Blade (game::self ()).ofs ();
 	if (t > qk::VR_ET_GIVEUP)
 	{
-		bi::sprintf (QS ("timed out: case %g state %g"), G->vr_et_case, G->vr_et_s);
-		qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: case %g state %g"), G->vr_et_case, G->vr_et_s);
 		qc::VR_EH_NextCase (game::self ());
 		return;
 	}
@@ -90,16 +90,16 @@ void VR_DG_Frame ()
 			float kind = qc::VR_ADMelee_Kind (
 			    (E (p)->weaponflags * (h != qk::cVR_OffHand)) + (E (p)->weaponflags2 * (h == qk::cVR_OffHand)));
 			t4 = E (G->vr_et_m)->health < E (G->vr_et_m)->max_health;
-			bi::sprintf (QS ("a dagger's swing at 6 m/s hurts a grunt (%g damage)"),
-			             E (G->vr_et_m)->max_health - E (G->vr_et_m)->health);
-			qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t4,
+			              QS ("a dagger's swing at 6 m/s hurts a grunt (%g damage)"),
+			              E (G->vr_et_m)->max_health - E (G->vr_et_m)->health);
 			t4 = (w != G->world.ofs ()) ||
 			     ((((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD) &&
 			      (kind == qk::VR_SWORDKIND_DAGGER));
-			bi::sprintf (QS ("the dagger is still in the hand (holds %g, kind %g)"),
-			             (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)),
-			             kind);
-			qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t4,
+			              QS ("the dagger is still in the hand (holds %g, kind %g)"),
+			              (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)),
+			              kind);
 			qc::VR_EH_NextCase (game::self ());
 		}
 		return;
@@ -116,13 +116,11 @@ void VR_DG_Frame ()
 			bi::sprintf (QS ("a %s's stab at 6 m/s is stuck by its point (depth %.1f units)"), name, depth);
 			qc::VR_Test_Check (stuck, game::Str (QI (F (OFS_RETURN))));
 			t4 = E (G->vr_et_m)->health < E (G->vr_et_m)->max_health;
-			bi::sprintf (QS ("its blow dealt %g damage"), E (G->vr_et_m)->max_health - E (G->vr_et_m)->health);
-			qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t4, QS ("its blow dealt %g damage"), E (G->vr_et_m)->max_health - E (G->vr_et_m)->health);
 			if (G->vr_et_case == 1.0f)
 			{
 				t4 = w == G->world.ofs () || QCPP_SEQ (E (w)->model, QS ("progs/v_dagger.mdl"));
-				bi::sprintf (QS ("the stuck blade is the dagger (%s)"), E (w)->model.bits ());
-				qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+				game::checkf (t4, QS ("the stuck blade is the dagger (%s)"), E (w)->model.bits ());
 				G->vr_dg_blade = blade;
 			}
 			else if (stuck != 0.0f)
@@ -131,10 +129,10 @@ void VR_DG_Frame ()
 				// shape f05a5ab42d starts it at 0.05 of the hand-to-tip line, by the hand, the sword's past its guard (0.27):
 				// 9.2 units of 20.3, 0.45; before, 6.9 of 21.0)
 				t4 = G->vr_dg_blade > (blade * 0.25f) && G->vr_dg_blade < (blade * 0.5f);
-				bi::sprintf (QS ("the dagger's blade (a held stab's reach in) is a third of the sword's: %.1f units of %.1f"),
-				             G->vr_dg_blade,
-				             blade);
-				qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+				game::checkf (t4,
+				              QS ("the dagger's blade (a held stab's reach in) is a third of the sword's: %.1f units of %.1f"),
+				              G->vr_dg_blade,
+				              blade);
 			}
 			qc::VR_EH_NextCase (game::self ());
 		}
@@ -162,12 +160,12 @@ void VR_DG_Frame ()
 		{
 			t4 = E (G->vr_et_w)->vr_stick_kind == qk::AXESTICK_LEVEL &&
 			     QCPP_SEQ (E (G->vr_et_w)->model, QS ("progs/v_dagger.mdl"));
-			bi::sprintf (QS ("a thrown dagger sticks in the wall (kind %g, how %g, depth %.1f, %s)"),
-			             E (G->vr_et_w)->vr_stick_kind,
-			             E (G->vr_et_w)->vr_stick_embed,
-			             E (G->vr_et_w)->vr_stick_depth,
-			             E (G->vr_et_w)->model.bits ());
-			qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t4,
+			              QS ("a thrown dagger sticks in the wall (kind %g, how %g, depth %.1f, %s)"),
+			              E (G->vr_et_w)->vr_stick_kind,
+			              E (G->vr_et_w)->vr_stick_embed,
+			              E (G->vr_et_w)->vr_stick_depth,
+			              E (G->vr_et_w)->model.bits ());
 			if (E (G->vr_et_w)->vr_stick_embed == qk::AXESTICK_POINT)
 			{
 				qc::VR_ET_CheckTip (G->vr_et_w);
@@ -196,14 +194,13 @@ void VR_DG_Frame ()
 		{
 			F (OFS_RETURN) = qc::VR_AxeStick_InMonster (G->vr_et_w);
 			t4 = F (OFS_RETURN);
-			bi::sprintf (QS ("a dagger thrown at a grunt sticks in it (kind %g, how %g, depth %.1f)"),
-			             E (G->vr_et_w)->vr_stick_kind,
-			             E (G->vr_et_w)->vr_stick_embed,
-			             E (G->vr_et_w)->vr_stick_depth);
-			qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t4,
+			              QS ("a dagger thrown at a grunt sticks in it (kind %g, how %g, depth %.1f)"),
+			              E (G->vr_et_w)->vr_stick_kind,
+			              E (G->vr_et_w)->vr_stick_embed,
+			              E (G->vr_et_w)->vr_stick_depth);
 			t4 = E (G->vr_et_m)->health < G->vr_dg_hp;
-			bi::sprintf (QS ("the throw hurt it (%g damage)"), G->vr_dg_hp - E (G->vr_et_m)->health);
-			qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t4, QS ("the throw hurt it (%g damage)"), G->vr_dg_hp - E (G->vr_et_m)->health);
 			qc::VR_ET_NextCase ();
 		}
 		return;
@@ -226,10 +223,10 @@ void VR_DG_Frame ()
 			    (E (p)->weaponflags * (h != qk::cVR_OffHand)) + (E (p)->weaponflags2 * (h == qk::cVR_OffHand)));
 			t20 = (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD) &&
 			      (k == qk::VR_SWORDKIND_DAGGER);
-			bi::sprintf (QS ("flat screen: the dagger held in the main hand (holds %g, kind %g)"),
-			             (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)),
-			             k);
-			qc::VR_Test_Check (t20, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t20,
+			              QS ("flat screen: the dagger held in the main hand (holds %g, kind %g)"),
+			              (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)),
+			              k);
 			G->vr_dg_hp = E (G->vr_et_m)->health;
 			bi::localcmd (QS ("vr_flat_punch main\n"));
 			qc::VR_ET_To (2.0f);
@@ -238,13 +235,13 @@ void VR_DG_Frame ()
 		if ((G->vr_et_s == 2.0f) && ((E (G->vr_et_m)->health < G->vr_dg_hp) || (t > 2.5f)))
 		{
 			t20 = E (G->vr_et_m)->health < G->vr_dg_hp;
-			bi::sprintf (QS ("flat screen: its swing hurts a grunt ahead (%g damage)"),
-			             G->vr_dg_hp - E (G->vr_et_m)->health);
-			qc::VR_Test_Check (t20, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t20,
+			              QS ("flat screen: its swing hurts a grunt ahead (%g damage)"),
+			              G->vr_dg_hp - E (G->vr_et_m)->health);
 			t28 = ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD;
-			bi::sprintf (QS ("the dagger still in the hand (holds %g)"),
-			             (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)));
-			qc::VR_Test_Check (t28, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t28,
+			              QS ("the dagger still in the hand (holds %g)"),
+			              (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)));
 			qc::VR_ET_NextCase ();
 		}
 		return;
@@ -298,19 +295,17 @@ void VR_DG_Frame ()
 			float len = qc::VR_Skewer_Line (Ent (g_));
 			float back = qc::VR_Skewer_Back (Ent (g_), len);
 			t28 = E (g_)->vr_skewer_p.ofs () == p;
-			bi::sprintf (QS ("%s: a head skewered"), dag != 0.0f ? QS ("dagger").id () : QS ("sword").id ());
-			qc::VR_Test_Check (t28, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t28, QS ("%s: a head skewered"), dag != 0.0f ? QS ("dagger").id () : QS ("sword").id ());
 			t28 = qbi::fabs (back - want) < 0.5f;
-			bi::sprintf (QS ("%s: the head's middle %.1f from the tip (wanted %.1f); %.1f from the hilt end of the blade's line (%.1f long)"),
-			             dag != 0.0f ? QS ("dagger").id () : QS ("sword").id (),
-			             back,
-			             want,
-			             len - back,
-			             len);
-			qc::VR_Test_Check (t28, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t28,
+			              QS ("%s: the head's middle %.1f from the tip (wanted %.1f); %.1f from the hilt end of the blade's line (%.1f long)"),
+			              dag != 0.0f ? QS ("dagger").id () : QS ("sword").id (),
+			              back,
+			              want,
+			              len - back,
+			              len);
 			t28 = (len - back) > (len * 0.5f);
-			bi::sprintf (QS ("well short of the hilt: %.0f%% of the line from it"), (100.0f * (len - back)) / len);
-			qc::VR_Test_Check (t28, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t28, QS ("well short of the hilt: %.0f%% of the line from it"), (100.0f * (len - back)) / len);
 			g_ = G->vr_ets_g[1];
 			qc::VR_ETS_PutOn (Ent (g_), 0.0f);
 			qc::VR_ETS_Blow (Ent (p), Ent (g_), qk::VR_MKIND_STAB, 6.0f);
@@ -351,17 +346,16 @@ void VR_DG_Frame ()
 			float len2 = qc::VR_Skewer_Line (Ent (g__77522));
 			float back2 = qc::VR_Skewer_Back (Ent (g__77522), len2);
 			t28 = E (g__77522)->vr_skewer_p.ofs () == p;
-			bi::sprintf (QS ("%s: a limb skewered"), dag != 0.0f ? QS ("dagger").id () : QS ("sword").id ());
-			qc::VR_Test_Check (t28, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t28, QS ("%s: a limb skewered"), dag != 0.0f ? QS ("dagger").id () : QS ("sword").id ());
 			float shift = dag != 0.0f ? 0.0f : qvr::vr_embed_skewer_gap.value * E (g__77522)->vr_skewer_slot;
 			t28 = qbi::fabs (back2 - (want + shift)) < 0.5f;
-			bi::sprintf (QS ("%s: the limb's middle %.1f from the tip (wanted %.1f); %.1f from the hilt end (%.1f long)"),
-			             dag != 0.0f ? QS ("dagger").id () : QS ("sword").id (),
-			             back2,
-			             want + shift,
-			             len2 - back2,
-			             len2);
-			qc::VR_Test_Check (t28, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t28,
+			              QS ("%s: the limb's middle %.1f from the tip (wanted %.1f); %.1f from the hilt end (%.1f long)"),
+			              dag != 0.0f ? QS ("dagger").id () : QS ("sword").id (),
+			              back2,
+			              want + shift,
+			              len2 - back2,
+			              len2);
 			qc::VR_EH_NextCase (game::self ());
 		}
 		return;

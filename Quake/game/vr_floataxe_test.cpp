@@ -10,6 +10,7 @@
 #include "gview/vr_floataxe_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 
 #ifdef QVR_TESTS
 
@@ -153,8 +154,7 @@ void VR_FA_Frame ()
 		if (m == G->world.ofs ())
 		{
 			I (OFS_RETURN) = qc::VR_FA_Name (G->vr_fa_case).id ();
-			bi::sprintf (QS ("%s: no monster spawned"), F (OFS_RETURN));
-			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+			game::checkf (0.0f, QS ("%s: no monster spawned"), F (OFS_RETURN));
 			G->vr_fa_case = G->vr_fa_case + 1.0f;
 			qc::VR_ET_To (0.0f);
 			return;
@@ -273,16 +273,15 @@ void VR_FA_Frame ()
 		                 G->vr_fa_floatcount)
 		        .bits ())));
 		float t0 = G->vr_fa_floatcount <= 3.0f;
-		bi::sprintf (QS ("%s: never floating (%g frames held still in nothing)"), name, G->vr_fa_floatcount);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: never floating (%g frames held still in nothing)"), name, G->vr_fa_floatcount);
 		t0 = !qc::VR_AxeStick_IsStuck (Ent (w)) && E (w)->movetype != qk::MOVETYPE_NONE && (fell >= 8.0f);
-		bi::sprintf (QS ("%s: the axe falls (%.1f units in %g s, 8 at least; kind %g, movetype %g)"),
-		             name,
-		             fell,
-		             qk::VR_FA_WATCH,
-		             E (w)->vr_stick_kind,
-		             E (w)->movetype);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("%s: the axe falls (%.1f units in %g s, 8 at least; kind %g, movetype %g)"),
+		              name,
+		              fell,
+		              qk::VR_FA_WATCH,
+		              E (w)->vr_stick_kind,
+		              E (w)->movetype);
 		G->vr_fa_case = G->vr_fa_case + 1.0f;
 		qc::VR_ET_To (0.0f);
 	}

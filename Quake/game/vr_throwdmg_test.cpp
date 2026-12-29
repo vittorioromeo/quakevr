@@ -11,6 +11,7 @@
 #include "gview/vr_throwdmg_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -188,23 +189,19 @@ void VR_TD_Frame ()
 			qc::VR_Test_Print (game::Str (
 			    QI (bi::sprintf (QS (" %g floated; most damage %.0f\n"), G->vr_td_floated, G->vr_td_maxdmg).bits ())));
 			t0 = G->vr_td_gibs == 0.0f;
-			bi::sprintf (QS ("no thrown sword or dagger gibbed its body (%g gibbed)"), G->vr_td_gibs);
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("no thrown sword or dagger gibbed its body (%g gibbed)"), G->vr_td_gibs);
 			t0 = G->vr_td_ptstuck == G->vr_td_ptn;
-			bi::sprintf (QS ("every point first throw stayed in the body (%g of %g)"), G->vr_td_ptstuck, G->vr_td_ptn);
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("every point first throw stayed in the body (%g of %g)"), G->vr_td_ptstuck, G->vr_td_ptn);
 			t0 = (G->vr_td_otherstuck == 0.0f) && (G->vr_td_blunt == (qk::VR_TD_CASES - G->vr_td_ptn));
-			bi::sprintf (QS ("flat and handle first throws struck as blunt blows (%g of %g; %g stuck)"),
-			             G->vr_td_blunt,
-			             qk::VR_TD_CASES - G->vr_td_ptn,
-			             G->vr_td_otherstuck);
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("flat and handle first throws struck as blunt blows (%g of %g; %g stuck)"),
+			              G->vr_td_blunt,
+			              qk::VR_TD_CASES - G->vr_td_ptn,
+			              G->vr_td_otherstuck);
 			t0 = G->vr_td_killed >= 8.0f;
-			bi::sprintf (QS ("hard throws kill (%g of %g bodies)"), G->vr_td_killed, qk::VR_TD_CASES);
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("hard throws kill (%g of %g bodies)"), G->vr_td_killed, qk::VR_TD_CASES);
 			t0 = G->vr_td_floated == 0.0f;
-			bi::sprintf (QS ("no blade left floating off the body it killed (%g)"), G->vr_td_floated);
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("no blade left floating off the body it killed (%g)"), G->vr_td_floated);
 			bi::cvar_set (QS ("vr_knockdown"), QS ("1"));
 			bi::localcmd (bi::sprintf (QS ("tune vr_throw_point_align %g\n"), G->vr_tp_keep));
 			qc::VR_Test_Verdict ();

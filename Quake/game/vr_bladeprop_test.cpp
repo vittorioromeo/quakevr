@@ -18,6 +18,7 @@
 #include "gview/vr_bladeprop_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "common.h"
 #include "console.h"
 #include "cmd.h"
@@ -87,10 +88,7 @@ float stabHurt ()
 	return G->vr_et_m != G->world ? bp.before - G->vr_et_m->health : 0.0f;
 }
 
-void check (bool ok, const char* what)
-{
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
-}
+using game::check;
 
 void finish ()
 {

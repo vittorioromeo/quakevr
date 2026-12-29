@@ -10,6 +10,7 @@
 #include "gview/vr_load_models_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -306,14 +307,14 @@ void VR_LMTest_CheckBatch (Ent p, float b)
 		if (!QI (ok))
 		{
 			I (OFS_RETURN) = qc::VR_LMTest_ItemName ().id ();
-			bi::sprintf (QS ("batch %g slot %g: weapon %s, model %s after the load (got weapon %g, model %s)"),
-			             b,
-			             s,
-			             F (OFS_RETURN),
-			             want,
-			             G->vr_lm_got_wid,
-			             G->vr_lm_got_model);
-			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+			game::checkf (0.0f,
+			              QS ("batch %g slot %g: weapon %s, model %s after the load (got weapon %g, model %s)"),
+			              b,
+			              s,
+			              F (OFS_RETURN),
+			              want,
+			              G->vr_lm_got_wid,
+			              G->vr_lm_got_model);
 		}
 		else
 		{

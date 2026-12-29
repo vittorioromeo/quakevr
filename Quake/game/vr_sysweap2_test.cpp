@@ -21,6 +21,7 @@
 #include "gview/vr_sysweap2_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "console.h"
 #include "cvar.h"
 #include "decls/vr_util.h"
@@ -46,10 +47,7 @@ int noMag () // QVR_WPNFLAG_NOMAG
 	return 16;
 }
 
-void check (bool ok, const char* what)
-{
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
-}
+using game::check;
 
 // The player's main hand's fields the verbs set, put back after.
 struct MainHand

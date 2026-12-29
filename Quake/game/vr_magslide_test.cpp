@@ -11,6 +11,7 @@
 #include "gview/vr_magslide_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -106,25 +107,24 @@ void VR_MST_CheckSlide (game::Str xWhat, float xFirst, float xLast, float xStepM
 	// VR_Test_Check(n >= 4 && full > 0 && off < 0.02, sprintf("%s, hand %s: on the well's line each of %g frames, the gun turning (%.3f units off at most: want < 0.02
 	float t0 = (n >= 4.0f) && (full > 0.0f) && float (off < 0.0199999996f);
 	I (OFS_RETURN) = qc::VR_MST_Name (G->vr_mst_hand).id ();
-	bi::sprintf (QS ("%s, hand %s: on the well's line each of %g frames, the gun turning (%.3f units off at most: want < 0.02)"),
-	             xWhat,
-	             F (OFS_RETURN),
-	             n,
-	             off);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("%s, hand %s: on the well's line each of %g frames, the gun turning (%.3f units off at most: want < 0.02)"),
+	              xWhat,
+	              F (OFS_RETURN),
+	              n,
+	              off);
 	t0 = qbi::fabs (first - (xFirst * full)) < (0.0299999993f * full) &&
 	     qbi::fabs (last - (xLast * full)) < (0.0299999993f * full);
-	bi::sprintf (QS ("%s: from %.2f to %.2f along the line (want %.2f to %.2f of %.2f units)"),
-	             xWhat,
-	             first,
-	             last,
-	             xFirst * full,
-	             xLast * full,
-	             full);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("%s: from %.2f to %.2f along the line (want %.2f to %.2f of %.2f units)"),
+	              xWhat,
+	              first,
+	              last,
+	              xFirst * full,
+	              xLast * full,
+	              full);
 	t0 = step <= (xStepMost * full);
-	bi::sprintf (QS ("%s: no jump: at most %.3f units a frame (want <= %.3f)"), xWhat, step, xStepMost * full);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("%s: no jump: at most %.3f units a frame (want <= %.3f)"), xWhat, step, xStepMost * full);
 	QCPP_LEAVE ();
 	return;
 }
@@ -197,14 +197,14 @@ void VR_MagSlide_TestFrame ()
 		t1 = qc::VR_Reload_MagIn (Ent (p), G->vr_mst_hand);
 		t2 = qc::VRGetEntWeaponClip (Ent (p), G->vr_mst_hand);
 		F (OFS_RETURN) = qvr::vr_test_magslide_mode.value;
-		bi::sprintf (QS ("step %g timed out (hand %s: magazine in %g, clip %g, out bits %g, client mode %g)"),
-		             s,
-		             t0,
-		             t1,
-		             t2,
-		             E (p)->vr_mag_out,
-		             F (OFS_RETURN));
-		qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f,
+		              QS ("step %g timed out (hand %s: magazine in %g, clip %g, out bits %g, client mode %g)"),
+		              s,
+		              t0,
+		              t1,
+		              t2,
+		              E (p)->vr_mag_out,
+		              F (OFS_RETURN));
 		qc::VR_MST_End ();
 		return;
 	}
@@ -262,8 +262,7 @@ void VR_MagSlide_TestFrame ()
 		int t94 = qc::VR_MST_Name (G->vr_mst_hand).id ();
 		t1 = QF (t94);
 		F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), G->vr_mst_hand);
-		bi::sprintf (QS ("the button, hand %s: out of the count at once (clip %g), not loose yet"), t1, F (OFS_RETURN));
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the button, hand %s: out of the count at once (clip %g), not loose yet"), t1, F (OFS_RETURN));
 		qc::VR_MST_Button (QS ("0"));
 		G->vr_mst_step = s == 2.0f ? 3.0f : (s == 7.0f ? 8.0f : (s == 21.0f ? 22.0f : (s == 31.0f ? 32.0f : 42.0f)));
 		G->vr_mst_frames = 0.0f;
@@ -283,25 +282,23 @@ void VR_MagSlide_TestFrame ()
 		int r = G->vr_reload_out_r.ofs ();
 		glm::vec3 way = G->vr_reload_out_way;
 		t0 = (r != G->vr_mst_r0.ofs ()) && (E (r)->vr_ammo_count == 12.0f) && (E (r)->vr_ammo_wid == WID_NAILPISTOL);
-		bi::sprintf (QS ("free at its end: a magazine of %g"), E (r)->vr_ammo_count);
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("free at its end: a magazine of %g"), E (r)->vr_ammo_count);
 		glm::vec3 v0 = glm::vec3 (1.0f, 0.0f, 0.0f) * qvr::vr_test_magslide_x.value;
 		v0 = v0 + (glm::vec3 (0.0f, 1.0f, 0.0f) * qvr::vr_test_magslide_y.value);
 		glm::vec3 end = v0 + (glm::vec3 (0.0f, 0.0f, 1.0f) * qvr::vr_test_magslide_z.value);
 		// VR_Test_Check(vlen(vr_reload_out_at - end) < 1.5, sprintf("the loose one where the slide ended: %.2f units from the magazine last drawn (want < 1.5)", vlen(vr_r
 		t0 = qbi::vlen (G->vr_reload_out_at - end) < 1.5f;
 		F (OFS_RETURN) = qbi::vlen (G->vr_reload_out_at - end);
-		bi::sprintf (QS ("the loose one where the slide ended: %.2f units from the magazine last drawn (want < 1.5)"),
-		             F (OFS_RETURN));
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the loose one where the slide ended: %.2f units from the magazine last drawn (want < 1.5)"),
+		              F (OFS_RETURN));
 		glm::vec3 hand = G->vr_reload_out_hand * share;
 		float along = qdot (G->vr_reload_out_vel, way);
 		if (s == 3.0f)
 		{
 			t0 = qbi::fabs (along - pop);
 			t0 = t0 < (1.0f + qbi::vlen (hand));
-			bi::sprintf (QS ("it pops out along the grip's line at %.0f u/s (want %.0f)"), along, pop);
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("it pops out along the grip's line at %.0f u/s (want %.0f)"), along, pop);
 		}
 		else
 		{
@@ -310,16 +307,15 @@ void VR_MagSlide_TestFrame ()
 			t1 = qbi::vlen (got);
 			t2 = qbi::vlen (G->vr_reload_out_hand);
 			F (OFS_RETURN) = qbi::vlen (got - hand);
-			bi::sprintf (QS ("the hand's velocity inherited: %.1f u/s of the hand's %.1f (share %g; %.1f off)"),
-			             t1,
-			             t2,
-			             share,
-			             F (OFS_RETURN));
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("the hand's velocity inherited: %.1f u/s of the hand's %.1f (share %g; %.1f off)"),
+			              t1,
+			              t2,
+			              share,
+			              F (OFS_RETURN));
 			t0 = along > qbi::vlen (hand);
 			F (OFS_RETURN) = qbi::vlen (hand);
-			bi::sprintf (QS ("outward dominant: %.0f u/s along the grip against the hand's %.0f"), along, F (OFS_RETURN));
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("outward dominant: %.0f u/s along the grip against the hand's %.0f"), along, F (OFS_RETURN));
 			bi::localcmd (QS ("vr_mock_hand_glide 0\n"));
 		}
 		G->vr_mst_step = s == 3.0f ? 4.0f : 9.0f;
@@ -333,8 +329,7 @@ void VR_MagSlide_TestFrame ()
 		int t95 = qc::VR_MST_Name (G->vr_mst_hand).id ();
 		t1 = QF (t95);
 		F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), G->vr_mst_hand);
-		bi::sprintf (QS ("seated, hand %s: loaded at once (clip %g)"), t1, F (OFS_RETURN));
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("seated, hand %s: loaded at once (clip %g)"), t1, F (OFS_RETURN));
 		G->vr_mst_step = s == 4.0f ? 5.0f : 10.0f;
 		G->vr_mst_frames = 0.0f;
 		G->vr_mst_seen = 0.0f;
@@ -382,16 +377,15 @@ void VR_MagSlide_TestFrame ()
 		t0 = t0 > qbi::vlen (v9 - (w9 * pop)) && qbi::vlen (v9 - (w9 * pop)) <= ((pop * 0.449999988f) + 0.00999999978f);
 		t1 = qdot (v9, w9);
 		F (OFS_RETURN) = qbi::vlen (v9 - (w9 * pop));
-		bi::sprintf (QS ("the hand fast against it: %.0f u/s still along the grip, the hand's %.0f (at most %.2f of the pop)"),
-		             t1,
-		             F (OFS_RETURN),
-		             0.449999988f);
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the hand fast against it: %.0f u/s still along the grip, the hand's %.0f (at most %.2f of the pop)"),
+		              t1,
+		              F (OFS_RETURN),
+		              0.449999988f);
 		Ent (p).set (&qfields::handvel, glm::vec3 (0.0f, 0.0f, -40.0f));
 		v9 = qc::VR_Reload_MagOutVel (Ent (p), qk::cVR_MainHand, w9);
 		t0 = qdot (v9, w9) > pop;
-		bi::sprintf (QS ("the hand fast with it: %.0f u/s along the grip"), qdot (v9, w9));
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the hand fast with it: %.0f u/s along the grip"), qdot (v9, w9));
 		Ent (p).set (&qfields::handvel, hv);
 		G->self = Ent (os9);
 		G->vr_mst_step = 11.0f;
@@ -423,10 +417,10 @@ void VR_MagSlide_TestFrame ()
 		}
 		t0 = (!(float)((int)E (p)->vr_mag_out & (int)bit)) && (G->vr_reload_out_r != G->vr_mst_r0) &&
 		     (E (G->vr_reload_out_r)->vr_ammo_count == 12.0f) && (mode == 0.0f);
-		bi::sprintf (QS ("the gun gone mid-slide: free at once (a magazine of %g), nothing sliding (the client's mode %g)"),
-		             E (G->vr_reload_out_r)->vr_ammo_count,
-		             mode);
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the gun gone mid-slide: free at once (a magazine of %g), nothing sliding (the client's mode %g)"),
+		              E (G->vr_reload_out_r)->vr_ammo_count,
+		              mode);
 		G->vr_mst_step = 12.0f;
 		G->vr_mst_frames = 0.0f;
 		return;
@@ -451,9 +445,9 @@ void VR_MagSlide_TestFrame ()
 		}
 		t0 = (!(float)((int)E (p)->vr_mag_out & (int)bit)) && (G->vr_reload_out_r != G->vr_mst_r0) &&
 		     (E (G->vr_reload_out_r)->vr_ammo_count == 12.0f);
-		bi::sprintf (QS ("its player dead mid-slide: free at once (a magazine of %g)"),
-		             E (G->vr_reload_out_r)->vr_ammo_count);
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("its player dead mid-slide: free at once (a magazine of %g)"),
+		              E (G->vr_reload_out_r)->vr_ammo_count);
 		G->vr_mst_step = 33.0f;
 		G->vr_mst_frames = 0.0f;
 		return;
@@ -465,8 +459,7 @@ void VR_MagSlide_TestFrame ()
 			return;
 		}
 		t0 = mode == 0.0f;
-		bi::sprintf (QS ("nothing drawn sliding after (the client's mode %g)"), mode);
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("nothing drawn sliding after (the client's mode %g)"), mode);
 		G->vr_mst_step = 13.0f;
 		G->vr_mst_frames = 0.0f;
 		return;
@@ -487,10 +480,10 @@ void VR_MagSlide_TestFrame ()
 		t0 = ((!(float)((int)E (p)->vr_mag_out & (int)bit)) && t1 && (E (G->vr_reload_out_r)->vr_ammo_count == 12.0f)) &&
 		     qc::VR_Reload_MagIn (Ent (p), G->vr_mst_hand) && (qc::VRGetEntWeaponClip (Ent (p), G->vr_mst_hand) == 12.0f);
 		F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), G->vr_mst_hand);
-		bi::sprintf (QS ("a new one seated mid-slide: the old free (%g), the new in (clip %g)"),
-		             E (G->vr_reload_out_r)->vr_ammo_count,
-		             F (OFS_RETURN));
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("a new one seated mid-slide: the old free (%g), the new in (clip %g)"),
+		              E (G->vr_reload_out_r)->vr_ammo_count,
+		              F (OFS_RETURN));
 		G->vr_mst_step = 43.0f;
 		G->vr_mst_frames = 0.0f;
 		G->vr_mst_seen = 0.0f;
@@ -514,8 +507,7 @@ void VR_MagSlide_TestFrame ()
 			return;
 		}
 		t0 = mode == 0.0f;
-		bi::sprintf (QS ("the gun gone mid-seat: nothing drawn sliding (the client's mode %g)"), mode);
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the gun gone mid-seat: nothing drawn sliding (the client's mode %g)"), mode);
 		G->vr_mst_step = 15.0f;
 		G->vr_mst_frames = 0.0f;
 		return;
@@ -549,8 +541,7 @@ void VR_MagSlide_TestFrame ()
 		// VR_Test_Check(VR_Reload_MagIn(p, vr_mst_hand) && VRGetEntWeaponClip(p, vr_mst_hand) > 0, sprintf("the nailgun: loaded at once (clip %g)", VRGetEntWeaponClip(p,
 		t10 = qc::VR_Reload_MagIn (Ent (p), G->vr_mst_hand) && (qc::VRGetEntWeaponClip (Ent (p), G->vr_mst_hand) > 0.0f);
 		F (OFS_RETURN) = qc::VRGetEntWeaponClip (Ent (p), G->vr_mst_hand);
-		bi::sprintf (QS ("the nailgun: loaded at once (clip %g)"), F (OFS_RETURN));
-		qc::VR_Test_Check (t10, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t10, QS ("the nailgun: loaded at once (clip %g)"), F (OFS_RETURN));
 		G->vr_mst_step = 16.0f;
 		G->vr_mst_frames = 0.0f;
 		G->vr_mst_seen = 0.0f;
@@ -583,8 +574,7 @@ void VR_MagSlide_TestFrame ()
 		}
 		// VR_Test_Check(!p.vr_mag_out && vr_reload_out_r == vr_mst_r0 && f < 10, sprintf("the nailgun's button: free at once as ever, no slide (out bits %g)", p.vr_mag_ou
 		t10 = (!E (p)->vr_mag_out) && (G->vr_reload_out_r == G->vr_mst_r0) && (f < 10.0f);
-		bi::sprintf (QS ("the nailgun's button: free at once as ever, no slide (out bits %g)"), E (p)->vr_mag_out);
-		qc::VR_Test_Check (t10, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t10, QS ("the nailgun's button: free at once as ever, no slide (out bits %g)"), E (p)->vr_mag_out);
 		qc::VR_MST_Button (QS ("0"));
 		G->vr_mst_step = 18.0f;
 		G->vr_mst_frames = 0.0f;
@@ -628,10 +618,10 @@ void VR_MagSlide_TestFrame ()
 			t11 = t11 < (1.0f + qbi::vlen (G->vr_reload_out_hand * share));
 		}
 		t10 = t10 && t11;
-		bi::sprintf (QS ("Eject Time 0: free at once, a magazine of %g, popping out at %.0f u/s"),
-		             E (G->vr_reload_out_r)->vr_ammo_count,
-		             qdot (G->vr_reload_out_vel, G->vr_reload_out_way));
-		qc::VR_Test_Check (t10, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t10,
+		              QS ("Eject Time 0: free at once, a magazine of %g, popping out at %.0f u/s"),
+		              E (G->vr_reload_out_r)->vr_ammo_count,
+		              qdot (G->vr_reload_out_vel, G->vr_reload_out_way));
 		qc::VR_MST_Button (QS ("0"));
 		qc::VR_MST_Seat ();
 		G->vr_mst_step = 20.0f;

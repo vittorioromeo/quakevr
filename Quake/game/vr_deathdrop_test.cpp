@@ -11,6 +11,7 @@
 #include "gview/vr_deathdrop_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -178,11 +179,11 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 			}
 			t0 = QI (QF (t0) && QF (t1));
 			F (OFS_RETURN) = game::at (G->vr_ddt_uid, s);
-			bi::sprintf (QS ("%s: the shotgun from %s dropped with its magazine (3 rounds, record #%g)"),
-			             who,
-			             from,
-			             F (OFS_RETURN));
-			qc::VR_Test_Check (QF (t0), game::Str (QI (F (OFS_RETURN))));
+			game::checkf (QF (t0),
+			              QS ("%s: the shotgun from %s dropped with its magazine (3 rounds, record #%g)"),
+			              who,
+			              from,
+			              F (OFS_RETURN));
 			s = s + 1.0f;
 			continue;
 		}
@@ -208,8 +209,7 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 		}
 		t0 = QI (QF (t0) && QF (t1));
 		F (OFS_RETURN) = game::at (G->vr_ddt_uid, s);
-		bi::sprintf (QS ("%s: %s from %s dropped as itself, its own record (#%g)"), who, what, from, F (OFS_RETURN));
-		qc::VR_Test_Check (QF (t0), game::Str (QI (F (OFS_RETURN))));
+		game::checkf (QF (t0), QS ("%s: %s from %s dropped as itself, its own record (#%g)"), who, what, from, F (OFS_RETURN));
 		t0 = QI (hit == G->world.ofs ());
 		if (!t0)
 		{
@@ -230,8 +230,7 @@ void VR_DDT_KillAndCheck (Ent p, game::Str who)
 	         QCPP_ENOT (E (p)->holsterweaponinst1) && QCPP_ENOT (E (p)->holsterweaponinst2) &&
 	         QCPP_ENOT (E (p)->holsterweaponinst3) && QCPP_ENOT (E (p)->holsterweaponinst4) &&
 	         QCPP_ENOT (E (p)->holsterweaponinst5));
-	bi::sprintf (QS ("%s: the dead one's records moved to the drops (none left on him)"), who);
-	qc::VR_Test_Check (QF (t0), game::Str (QI (F (OFS_RETURN))));
+	game::checkf (QF (t0), QS ("%s: the dead one's records moved to the drops (none left on him)"), who);
 }
 
 // vr_deathdrop_test.qc:113

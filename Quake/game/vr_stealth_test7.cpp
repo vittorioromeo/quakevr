@@ -10,6 +10,7 @@
 #include "gview/vr_stealth_test7.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 
 #ifdef QVR_TESTS
 
@@ -234,8 +235,7 @@ void VR_STT7_Fail (game::Str xWhy)
 {
 	QCPP_FN (VR_STT7_Fail);
 	I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
-	bi::sprintf (QS ("%s_%s"), F (OFS_RETURN), xWhy);
-	qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (0.0f, QS ("%s_%s"), F (OFS_RETURN), xWhy);
 	qc::VR_STT7_Next ();
 }
 
@@ -459,8 +459,7 @@ void VR_STT7_Frame ()
 			I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 			t0 = F (OFS_RETURN);
 			bi::sprintf (QS ("walked out (%.1f s)"), t);
-			bi::sprintf (QS ("%s_%s"), t0, F (OFS_RETURN));
-			qc::VR_Test_Check (1.0f, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (1.0f, QS ("%s_%s"), t0, F (OFS_RETURN));
 			glm::vec3 from = qc::VR_STT7_Spot ();
 			bi::setorigin (G->stt7_m, from);
 			G->stt7_m.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -492,8 +491,7 @@ void VR_STT7_Frame ()
 			             E (G->stt7_m)->origin,
 			             E (G->stt7_plat)->absmin,
 			             E (G->stt7_plat)->absmax);
-			bi::sprintf (QS ("%s_%s"), t1, F (OFS_RETURN));
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s_%s"), t1, F (OFS_RETURN));
 		}
 		else if (G->stt7_case == 0.0f)
 		{
@@ -509,14 +507,12 @@ void VR_STT7_Frame ()
 			I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 			t1 = QI (F (OFS_RETURN));
 			bi::sprintf (QS ("searched (%.1f s)"), t);
-			bi::sprintf (QS ("%s_%s"), t1, F (OFS_RETURN));
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s_%s"), t1, F (OFS_RETURN));
 			t0 = !qc::VR_STT7_InLive (G->stt7_m);
 			I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 			t1 = QI (F (OFS_RETURN));
 			bi::sprintf (QS ("outside the shaft (in it %g frames)"), G->stt7_entered);
-			bi::sprintf (QS ("%s_%s"), t1, F (OFS_RETURN));
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s_%s"), t1, F (OFS_RETURN));
 		}
 		else
 		{
@@ -533,8 +529,7 @@ void VR_STT7_Frame ()
 				I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 				t0 = F (OFS_RETURN);
 				bi::sprintf (QS ("went in after him (%.1f s)"), t);
-				bi::sprintf (QS ("%s_%s"), t0, F (OFS_RETURN));
-				qc::VR_Test_Check (1.0f, game::Str (QI (F (OFS_RETURN))));
+				game::checkf (1.0f, QS ("%s_%s"), t0, F (OFS_RETURN));
 				Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 				bi::setorigin (Ent (p), G->stt2_phome);
 				Ent (p).set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
@@ -555,14 +550,12 @@ void VR_STT7_Frame ()
 			I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 			t1 = QI (F (OFS_RETURN));
 			bi::sprintf (QS ("waited by the shaft (%.1f s)"), t);
-			bi::sprintf (QS ("%s_%s"), t1, F (OFS_RETURN));
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s_%s"), t1, F (OFS_RETURN));
 			t0 = G->stt7_entered == 0.0f;
 			I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 			t1 = QI (F (OFS_RETURN));
 			bi::sprintf (QS ("never in the raised lift's shaft (%g frames)"), G->stt7_entered);
-			bi::sprintf (QS ("%s_%s"), t1, F (OFS_RETURN));
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s_%s"), t1, F (OFS_RETURN));
 		}
 		qc::VR_STT7_Release ();
 		qc::VR_STT7_Stage (4.0f);
@@ -583,14 +576,12 @@ void VR_STT7_Frame ()
 		I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 		t1 = QI (F (OFS_RETURN));
 		bi::sprintf (QS ("waits by the shaft's edge (%.0f units from its middle, from %.0f)"), d6, G->stt7_wait);
-		bi::sprintf (QS ("%s_%s"), t1, F (OFS_RETURN));
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s_%s"), t1, F (OFS_RETURN));
 		t0 = G->stt7_entered == 0.0f;
 		I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 		t1 = QI (F (OFS_RETURN));
 		bi::sprintf (QS ("never in the raised lift's shaft (%g frames)"), G->stt7_entered);
-		bi::sprintf (QS ("%s_%s"), t1, F (OFS_RETURN));
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s_%s"), t1, F (OFS_RETURN));
 		qc::VR_STT7_Release ();
 		// (its goal again: FrikBot's 5 s search time)
 		qc::VR_STT7_BotGoal (G->stt7_m, 1.0f, G->stt7_mid);
@@ -610,8 +601,7 @@ void VR_STT7_Frame ()
 		I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 		t0 = F (OFS_RETURN);
 		bi::sprintf (QS ("walked out (%.1f s)"), t);
-		bi::sprintf (QS ("%s_%s"), t0, F (OFS_RETURN));
-		qc::VR_Test_Check (1.0f, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (1.0f, QS ("%s_%s"), t0, F (OFS_RETURN));
 		qc::VR_STT7_Release ();
 		qc::VR_STT7_Stage (4.0f);
 		return;
@@ -647,8 +637,7 @@ void VR_STT7_Frame ()
 			I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 			t1 = QI (F (OFS_RETURN));
 			bi::sprintf (QS ("down with no bounce (%g, %.1f s)"), G->stt7_bounces, t);
-			bi::sprintf (QS ("%s_%s"), t1, F (OFS_RETURN));
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s_%s"), t1, F (OFS_RETURN));
 			if ((G->stt7_case < 2.0f) || (G->stt7_case == 4.0f))
 			{
 				qc::VR_STT7_Next ();
@@ -668,8 +657,7 @@ void VR_STT7_Frame ()
 		I (OFS_RETURN) = qc::VR_STT7_Name ().id ();
 		t1 = QI (F (OFS_RETURN));
 		bi::sprintf (QS ("rode up (%.1f s, %g bounces, in the raised shaft %g frames)"), t, G->stt7_bounces, G->stt7_entered);
-		bi::sprintf (QS ("%s_%s"), t1, F (OFS_RETURN));
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s_%s"), t1, F (OFS_RETURN));
 		qc::VR_STT7_Next ();
 		return;
 	}

@@ -13,6 +13,7 @@
 #include "gview/vr_sysitems_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "console.h"
 
 #ifdef QVR_TESTS
@@ -26,10 +27,7 @@ namespace bi = game::bi;
 constexpr float widNailgun = 6.0f; // WID_NAILGUN
 constexpr float widShotgun = 4.0f; // WID_SHOTGUN
 
-void check (bool ok, const char* what)
-{
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
-}
+using game::check;
 
 void lootCase (Ent p)
 {

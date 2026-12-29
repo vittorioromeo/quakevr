@@ -14,6 +14,7 @@
 #include "gview/vr_revgrip_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -262,14 +263,13 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 		              ? QS ("a force grab's catch of a dagger lying blade down").id ()
 		              : (xDown != 0.0f ? QS ("a dagger caught blade down").id () : QS ("a dagger caught blade up").id ());
 		t10 = ((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD;
-		bi::sprintf (QS ("%s: in the hand (holds %g)"),
-		             how,
-		             (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)));
-		qc::VR_Test_Check (t10, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t10,
+		              QS ("%s: in the hand (holds %g)"),
+		              how,
+		              (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)));
 		float want = xDown && (!xForce);
 		t10 = qc::VR_RG_Reversed (game::self ()) == want;
-		bi::sprintf (QS ("%s: held %s"), how, want != 0.0f ? QS ("reversed").id () : QS ("upright").id ());
-		qc::VR_Test_Check (t10, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t10, QS ("%s: held %s"), how, want != 0.0f ? QS ("reversed").id () : QS ("upright").id ());
 		qc::VR_ET_To (4.0f);
 		return;
 	}
@@ -285,20 +285,20 @@ void VR_RG_Catch (float xDown, float xForce, float t)
 		if (want2 != 0.0f)
 		{
 			t10 = flip > 0.99000001f;
-			bi::sprintf (QS ("drawn reversed at once (the engine's flip %.2f)"), flip);
-			qc::VR_Test_Check (t10, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t10, QS ("drawn reversed at once (the engine's flip %.2f)"), flip);
 			t10 = turn > 178.0f;
-			bi::sprintf (QS ("the hand-to-handle turn is the upright grip's turned half round (%.1f degrees)"), turn);
-			qc::VR_Test_Check (t10, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t10, QS ("the hand-to-handle turn is the upright grip's turned half round (%.1f degrees)"), turn);
 			t10 = along < -0.899999976f;
-			bi::sprintf (QS ("its blade's line the other way (cos %.2f)"), along);
-			qc::VR_Test_Check (t10, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t10, QS ("its blade's line the other way (cos %.2f)"), along);
 		}
 		else
 		{
 			t10 = (flip < 0.00999999978f) && (turn < 2.0f) && (along > 0.949999988f);
-			bi::sprintf (QS ("drawn upright (flip %.2f, %.1f degrees off the upright grip, line cos %.2f)"), flip, turn, along);
-			qc::VR_Test_Check (t10, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t10,
+			              QS ("drawn upright (flip %.2f, %.1f degrees off the upright grip, line cos %.2f)"),
+			              flip,
+			              turn,
+			              along);
 		}
 		qc::VR_ET_NextCase ();
 	}
@@ -321,8 +321,7 @@ void VR_RG_Frame ()
 	}
 	if (t > qk::VR_ET_GIVEUP)
 	{
-		bi::sprintf (QS ("timed out: case %g state %g"), G->vr_et_case, G->vr_et_s);
-		qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: case %g state %g"), G->vr_et_case, G->vr_et_s);
 		qc::VR_EH_NextCase (game::self ());
 		return;
 	}
@@ -352,8 +351,7 @@ void VR_RG_Frame ()
 			glm::vec3 may = bi::weapondrawnpose (Ent (p), h, 46.0f);
 			t0 = (qbi::vlen (G->vr_rg_f0) > 0.899999976f) && !qc::VR_RG_Reversed (game::self ()) &&
 			     (may.x < 0.00999999978f);
-			bi::sprintf (QS ("the dagger given: drawn upright (flip %.2f)"), may.x);
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("the dagger given: drawn upright (flip %.2f)"), may.x);
 			qc::VR_Test_Check (float (may.y == 1.0f), QS ("the dagger may be held reversed (Weapon Offsets' Reverse Grip)"));
 			qc::VR_Test_Print (
 			    game::Str (QI (bi::sprintf (QS ("revgrip: the upright dagger's blade %v\n"), G->vr_rg_blade).bits ())));
@@ -421,19 +419,21 @@ void VR_RG_Frame ()
 			                 F (OFS_RETURN))
 			        .bits ())));
 			t0 = (qc::VR_RG_Reversed (game::self ()) == target) && (G->vr_revgrip_flips == (G->vr_rg_flips0 + 1.0f));
-			bi::sprintf (QS ("the eject button flips the grip %s (once: %g flips)"), way, G->vr_revgrip_flips - G->vr_rg_flips0);
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("the eject button flips the grip %s (once: %g flips)"),
+			              way,
+			              G->vr_revgrip_flips - G->vr_rg_flips0);
 			t0 = (G->vr_rg_mid >= 6.0f) && (G->vr_rg_back == 0.0f);
 			if (QI (t0))
 			{
 				ternary_77512 = target != 0.0f ? QI (f > 0.999000013f) : QI (f < 0.00100000005f);
 			}
 			t0 = t0 && QF (ternary_77512);
-			bi::sprintf (QS ("turned over frames, smoothly: %g frames part way, %g back, ending at %.2f"),
-			             G->vr_rg_mid,
-			             G->vr_rg_back,
-			             f);
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("turned over frames, smoothly: %g frames part way, %g back, ending at %.2f"),
+			              G->vr_rg_mid,
+			              G->vr_rg_back,
+			              f);
 			qc::VR_ET_To (G->vr_et_s + 1.0f);
 			return;
 		}
@@ -487,8 +487,7 @@ void VR_RG_Frame ()
 		{
 			float flip = qc::VR_RG_Flip (game::self ());
 			t9 = flip > 0.99000001f;
-			bi::sprintf (QS ("drawn reversed from its first frames (flip %.2f)"), flip);
-			qc::VR_Test_Check (t9, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t9, QS ("drawn reversed from its first frames (flip %.2f)"), flip);
 			qc::VR_EH_NextCase (game::self ());
 		}
 		return;
@@ -523,8 +522,7 @@ void VR_RG_Frame ()
 			                          (float)((int)E (w)->weaponflags & (int)qk::QVR_WPNFLAG_REVGRIP)),
 			                   QS ("the stuck blade keeps its reversed grip"));
 			t9 = G->vr_eh_fw.z < -0.5f;
-			bi::sprintf (QS ("the blow went down (its way %v)"), G->vr_eh_fw);
-			qc::VR_Test_Check (t9, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t9, QS ("the blow went down (its way %v)"), G->vr_eh_fw);
 			G->vr_eh_down = 0.0f;
 			if (w == G->world.ofs ())
 			{
@@ -539,10 +537,10 @@ void VR_RG_Frame ()
 			float hoff = qvr::vr_embed_probe_hoff.value;
 			float hturn = qvr::vr_embed_probe_hturn.value;
 			t9 = (qvr::vr_embed_probe_on.value > 0.0f) && (hoff >= 0.0f) && (hoff < 0.300000012f) && (hturn < 2.0f);
-			bi::sprintf (QS ("in the body: the hand on the reversed handle is drawn as it held the sword (%.2f cm, %.2f degrees off; under 0.3, 2)"),
-			             hoff,
-			             hturn);
-			qc::VR_Test_Check (t9, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t9,
+			              QS ("in the body: the hand on the reversed handle is drawn as it held the sword (%.2f cm, %.2f degrees off; under 0.3, 2)"),
+			              hoff,
+			              hturn);
 			bi::cvar_set (QS ("vr_embed_probe"), QS (""));
 			qc::VR_EH_NextCase (game::self ());
 		}

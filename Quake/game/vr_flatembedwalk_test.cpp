@@ -12,6 +12,7 @@
 #include "gview/vr_flatembedwalk_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -211,8 +212,7 @@ void VR_FW_Frame ()
 	}
 	if (t > qk::VR_ET_GIVEUP)
 	{
-		bi::sprintf (QS ("timed out: case %s state %g"), G->vr_fw_name, G->vr_et_s);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: case %s state %g"), G->vr_fw_name, G->vr_et_s);
 		qc::VR_FW_Next (game::self ());
 		QCPP_LEAVE ();
 		return;
@@ -322,8 +322,7 @@ void VR_FW_Frame ()
 		{
 			ternary_77506 = QS ("not stuck").id ();
 		}
-		bi::sprintf (QS ("%s: V's thrust sticks the blade (%s)"), G->vr_fw_name, ternary_77506);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: V's thrust sticks the blade (%s)"), G->vr_fw_name, ternary_77506);
 		if (w == G->world.ofs ())
 		{
 			qc::VR_FW_Next (game::self ());
@@ -346,8 +345,7 @@ void VR_FW_Frame ()
 			    bi::sprintf (QS ("%s: its swing did %g damage\n"), G->vr_test_tag, G->vr_fw_hp - E (G->vr_et_m)->health)
 			        .bits ())));
 			t0 = E (w)->vr_stick_embed == qk::AXESTICK_EDGE;
-			bi::sprintf (QS ("%s: its V went in by its edge, not its point (how %g)"), G->vr_fw_name, E (w)->vr_stick_embed);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: its V went in by its edge, not its point (how %g)"), G->vr_fw_name, E (w)->vr_stick_embed);
 		}
 		if (G->vr_et_case == 1.0f)
 		{
@@ -379,28 +377,28 @@ void VR_FW_Frame ()
 		{
 			// VR_Test_Check(vr_fw_bothmin >= vr_fw_hold - 1, sprintf("%s: the other hand holds the stuck blade too (%g of %g frames)", vr_fw_name, vr_fw_bothmin, vr_fw_hold))
 			t0 = G->vr_fw_bothmin >= (G->vr_fw_hold - 1.0f);
-			bi::sprintf (QS ("%s: the other hand holds the stuck blade too (%g of %g frames)"),
-			             G->vr_fw_name,
-			             G->vr_fw_bothmin,
-			             G->vr_fw_hold);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("%s: the other hand holds the stuck blade too (%g of %g frames)"),
+			              G->vr_fw_name,
+			              G->vr_fw_bothmin,
+			              G->vr_fw_hold);
 			// VR_Test_Check(vr_fw_bothmin == 0, sprintf("%s: with vr_flat_embed_arm 0 no undroppable off hand attaches (%g of %g frames)", vr_fw_name, vr_fw_bothmin, vr_fw_ho
 		}
 		else
 		{
 			t0 = G->vr_fw_bothmin == 0.0f;
-			bi::sprintf (QS ("%s: with vr_flat_embed_arm 0 no undroppable off hand attaches (%g of %g frames)"),
-			             G->vr_fw_name,
-			             G->vr_fw_bothmin,
-			             G->vr_fw_hold);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("%s: with vr_flat_embed_arm 0 no undroppable off hand attaches (%g of %g frames)"),
+			              G->vr_fw_name,
+			              G->vr_fw_bothmin,
+			              G->vr_fw_hold);
 		}
 		t0 = G->vr_fw_gapoff <= qk::VR_FW_TOL;
-		bi::sprintf (QS ("%s: the other hand on its arm (at most %.1f cm off, %g allowed)"),
-		             G->vr_fw_name,
-		             G->vr_fw_gapoff,
-		             qk::VR_FW_TOL);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("%s: the other hand on its arm (at most %.1f cm off, %g allowed)"),
+		              G->vr_fw_name,
+		              G->vr_fw_gapoff,
+		              qk::VR_FW_TOL);
 		qc::VR_ET_To (6.0f);
 		QCPP_LEAVE ();
 		return;
@@ -445,26 +443,26 @@ void VR_FW_Frame ()
 		qc::VR_Test_Print (Str (QI (bi::strcat (Str (QI (t3)), Str (QI (F (OFS_RETURN)))).bits ())));
 		// VR_Test_Check(vr_fw_dcut <= VR_FW_CREEPTOL, sprintf("%s: standing still, the blade stays in (came back out by %.1f units on its own, %g allowed)", vr_fw_name, v
 		t0 = G->vr_fw_dcut <= qk::VR_FW_CREEPTOL;
-		bi::sprintf (QS ("%s: standing still, the blade stays in (came back out by %.1f units on its own, %g allowed)"),
-		             G->vr_fw_name,
-		             G->vr_fw_dcut,
-		             qk::VR_FW_CREEPTOL);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("%s: standing still, the blade stays in (came back out by %.1f units on its own, %g allowed)"),
+		              G->vr_fw_name,
+		              G->vr_fw_dcut,
+		              qk::VR_FW_CREEPTOL);
 		// VR_Test_Check(vr_et_case == 1 || vr_fw_dcut3 <= VR_FW_CREEPTOL, sprintf("%s: the stab's own half second, the blade stays in (came back out by %.1f units, %g all
 		t0 = (G->vr_et_case == 1.0f) || (G->vr_fw_dcut3 <= qk::VR_FW_CREEPTOL);
-		bi::sprintf (QS ("%s: the stab's own half second, the blade stays in (came back out by %.1f units, %g allowed)"),
-		             G->vr_fw_name,
-		             G->vr_fw_dcut3,
-		             qk::VR_FW_CREEPTOL);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("%s: the stab's own half second, the blade stays in (came back out by %.1f units, %g allowed)"),
+		              G->vr_fw_name,
+		              G->vr_fw_dcut3,
+		              qk::VR_FW_CREEPTOL);
 		t0 = (G->vr_fw_stillgapm <= qk::VR_FW_TOL) && (G->vr_fw_stillgapo <= qk::VR_FW_TOL);
 		// sprintf("%s: standing still, the drawn hand stays on its arm (main %.1f, off %.1f cm off, %g allowed)", vr_fw_name, vr_fw_stillgapm, vr_fw_stillgapo, VR_FW_TOL)
-		bi::sprintf (QS ("%s: standing still, the drawn hand stays on its arm (main %.1f, off %.1f cm off, %g allowed)"),
-		             G->vr_fw_name,
-		             G->vr_fw_stillgapm,
-		             G->vr_fw_stillgapo,
-		             qk::VR_FW_TOL);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("%s: standing still, the drawn hand stays on its arm (main %.1f, off %.1f cm off, %g allowed)"),
+		              G->vr_fw_name,
+		              G->vr_fw_stillgapm,
+		              G->vr_fw_stillgapo,
+		              qk::VR_FW_TOL);
 		// VR_Test_Check(vr_fw_stillin, sprintf("%s: standing still, the blade stays in the body (nothing moves the drawn hand: %s)", vr_fw_name, vr_fw_stillin ? "" : "the
 		bi::sprintf (QS ("%s: standing still, the blade stays in the body (nothing moves the drawn hand: %s)"),
 		             G->vr_fw_name,
@@ -515,46 +513,46 @@ void VR_FW_Frame ()
 		        .bits ())));
 		t0 = (G->vr_fw_gapmain <= qk::VR_FW_TOL) && (G->vr_fw_gapoff <= qk::VR_FW_TOL);
 		// sprintf("%s: walking away, the hand stays on the wrist (main %.1f, off %.1f cm off its arm at most, %g allowed)", vr_fw_name, vr_fw_gapmain, vr_fw_gapoff, VR_FW
-		bi::sprintf (QS ("%s: walking away, the hand stays on the wrist (main %.1f, off %.1f cm off its arm at most, %g allowed)"),
-		             G->vr_fw_name,
-		             G->vr_fw_gapmain,
-		             G->vr_fw_gapoff,
-		             3.0f);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("%s: walking away, the hand stays on the wrist (main %.1f, off %.1f cm off its arm at most, %g allowed)"),
+		              G->vr_fw_name,
+		              G->vr_fw_gapmain,
+		              G->vr_fw_gapoff,
+		              3.0f);
 		if (G->vr_fw_end == 1.0f)
 		{
 			float easeGrip = qvr::vr_embed_probe_grip.value;
 			float easedN = qvr::vr_embed_probe_eased.value;
 			t0 = (easedN > 0.0f) && (easeGrip >= 0.0f) && (easeGrip <= qk::VR_FW_EASEGRIPTOL);
-			bi::sprintf (QS ("%s: release ease keeps weapon and hand locked together (%.2f cm off over %g frames, %g allowed)"),
-			             G->vr_fw_name,
-			             easeGrip,
-			             easedN,
-			             qk::VR_FW_EASEGRIPTOL);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("%s: release ease keeps weapon and hand locked together (%.2f cm off over %g frames, %g allowed)"),
+			              G->vr_fw_name,
+			              easeGrip,
+			              easedN,
+			              qk::VR_FW_EASEGRIPTOL);
 		}
 		if (G->vr_et_case == 6.0f)
 		{
 			t0 = G->vr_fw_end != 1.0f;
-			bi::sprintf (QS ("%s: walking away never draws the swung axe into the hand (%s, %.0f units walked)"),
-			             G->vr_fw_name,
-			             how,
-			             walked);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("%s: walking away never draws the swung axe into the hand (%s, %.0f units walked)"),
+			              G->vr_fw_name,
+			              how,
+			              walked);
 			if (armOn != 0.0f)
 			{
 				t0 = ((G->vr_fw_end == 2.0f) && stillStuck) && (walked < 150.0f);
-				bi::sprintf (QS ("%s: with vr_flat_embed_arm 1 the arm lets go cleanly and axe stays in (%s, stuck %g, %.0f units walked)"),
-				             G->vr_fw_name,
-				             how,
-				             stillStuck,
-				             walked);
-				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+				game::checkf (t0,
+				              QS ("%s: with vr_flat_embed_arm 1 the arm lets go cleanly and axe stays in (%s, stuck %g, %.0f units walked)"),
+				              G->vr_fw_name,
+				              how,
+				              stillStuck,
+				              walked);
 				t0 = G->vr_fw_walkpast > qvr::vr_embed_arm_letgo.value;
-				bi::sprintf (QS ("%s: .vr_embed_armpast reports true unclamped past-reach while clamped (%.1f cm)"),
-				             G->vr_fw_name,
-				             G->vr_fw_walkpast);
-				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+				game::checkf (t0,
+				              QS ("%s: .vr_embed_armpast reports true unclamped past-reach while clamped (%.1f cm)"),
+				              G->vr_fw_name,
+				              G->vr_fw_walkpast);
 			}
 		}
 		else if (armOn != 0.0f)
@@ -562,42 +560,40 @@ void VR_FW_Frame ()
 			if (G->vr_et_case == 3.0f)
 			{
 				t0 = (G->vr_fw_end == 2.0f) && stillStuck;
-				bi::sprintf (QS ("%s: heavy body lets go and blade stays in (%s, stuck %g, %.0f units walked)"),
-				             G->vr_fw_name,
-				             how,
-				             stillStuck,
-				             walked);
-				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+				game::checkf (t0,
+				              QS ("%s: heavy body lets go and blade stays in (%s, stuck %g, %.0f units walked)"),
+				              G->vr_fw_name,
+				              how,
+				              stillStuck,
+				              walked);
 				t0 = G->vr_fw_walkpast > 0.0f;
-				bi::sprintf (QS ("%s: .vr_embed_armpast reports positive unclamped past-reach while clamped (%.1f cm)"),
-				             G->vr_fw_name,
-				             G->vr_fw_walkpast);
-				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+				game::checkf (t0,
+				              QS ("%s: .vr_embed_armpast reports positive unclamped past-reach while clamped (%.1f cm)"),
+				              G->vr_fw_name,
+				              G->vr_fw_walkpast);
 			}
 			else
 			{
 				if ((G->vr_et_case == 1.0f) || (G->vr_et_case == 2.0f) || (G->vr_et_case == 4.0f) || (G->vr_et_case == 5.0f))
 				{
 					t0 = G->vr_fw_end == 1.0f;
-					bi::sprintf (QS ("%s: light body draws blade out into hand (%s, %.0f units walked)"),
-					             G->vr_fw_name,
-					             how,
-					             walked);
-					qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+					game::checkf (t0,
+					              QS ("%s: light body draws blade out into hand (%s, %.0f units walked)"),
+					              G->vr_fw_name,
+					              how,
+					              walked);
 				}
 				else
 				{
 					t0 = (G->vr_fw_end == 1.0f) || (G->vr_fw_end == 2.0f);
-					bi::sprintf (QS ("%s: the hold ends as he walks (%s, %.0f units walked)"), G->vr_fw_name, how, walked);
-					qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+					game::checkf (t0, QS ("%s: the hold ends as he walks (%s, %.0f units walked)"), G->vr_fw_name, how, walked);
 				}
 			}
 		}
 		else
 		{
 			t0 = (G->vr_fw_end == 1.0f) || (G->vr_fw_end == 2.0f) || (G->vr_fw_end == 3.0f);
-			bi::sprintf (QS ("%s: vr_flat_embed_arm 0 ran (%s, %.0f units walked)"), G->vr_fw_name, how, walked);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: vr_flat_embed_arm 0 ran (%s, %.0f units walked)"), G->vr_fw_name, how, walked);
 		}
 		qc::VR_FW_Next (game::self ());
 	}

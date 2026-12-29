@@ -25,6 +25,7 @@
 #include "gview/vr_sysaudit_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "game_consts.h"
 #include "vr_dmgflags.h"
 #include "console.h"
@@ -42,10 +43,7 @@ constexpr float blastDamage = 60.0f; // (findradius: 100 units; the targets 16 u
 constexpr float damageYes = 1.0f; // DAMAGE_YES
 constexpr float solidBbox = 2.0f; // SOLID_BBOX
 
-void check (bool ok, const char* what)
-{
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
-}
+using game::check;
 namespace bi = game::bi;
 
 // A shootable box at `at` named trigger_explosion (T_DamageDeal hurts one only while IsExplosionDamage is up).

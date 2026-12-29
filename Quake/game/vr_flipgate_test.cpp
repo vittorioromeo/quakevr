@@ -10,6 +10,7 @@
 #include "gview/vr_flipgate_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -76,8 +77,7 @@ void VR_FGT_Frame (Ent self)
 	}
 	if (t > qk::VR_ET_GIVEUP)
 	{
-		bi::sprintf (QS ("timed out: case %g state %g"), c, G->vr_et_s);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: case %g state %g"), c, G->vr_et_s);
 		bi::localcmd (QS ("-graboff\n"));
 		bi::localcmd (QS ("tune vr_revgrip_2h_gate 1\n"));
 		qc::VR_EH_NextCase (self);
@@ -141,8 +141,7 @@ void VR_FGT_Frame (Ent self)
 		{
 			float spot = qc::VR_FGT_Spot (self, k == 1.0f ? 1.0f : 2.0f);
 			t3 = spot >= 0.0f;
-			bi::sprintf (QS ("%s: the hotspot there (%g)"), what, spot);
-			qc::VR_Test_Check (t3, Str (QI (F (OFS_RETURN))));
+			game::checkf (t3, QS ("%s: the hotspot there (%g)"), what, spot);
 			if (spot < 0.0f)
 			{
 				qc::VR_EH_NextCase (self);
@@ -190,11 +189,11 @@ void VR_FGT_Frame (Ent self)
 	{
 		glm::vec3 may = bi::weapondrawnpose (Ent (p), h, 46.0f);
 		t7 = may.z == (refuse != 0.0f ? -1.0f : 1.0f);
-		bi::sprintf (QS ("%s: the grip %s now (weapondrawnpose 46 z %g)"),
-		             what,
-		             refuse != 0.0f ? QS ("may not flip").id () : QS ("may flip").id (),
-		             may.z);
-		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+		game::checkf (t7,
+		              QS ("%s: the grip %s now (weapondrawnpose 46 z %g)"),
+		              what,
+		              refuse != 0.0f ? QS ("may not flip").id () : QS ("may flip").id (),
+		              may.z);
 		G->vr_fgt_flips = G->vr_revgrip_flips;
 		G->vr_fgt_refused = G->vr_revgrip_refused;
 		G->vr_fgt_rev = qc::VR_RG_Reversed (self);
@@ -207,24 +206,24 @@ void VR_FGT_Frame (Ent self)
 			t7 = ((!flipped) && (G->vr_revgrip_flips == G->vr_fgt_flips)) &&
 			     G->vr_revgrip_refused == (G->vr_fgt_refused + 1.0f);
 			int ternary_77536 = qc::VR_RG_Reversed (self) != 0.0f ? QS ("reversed").id () : QS ("upright").id ();
-			bi::sprintf (QS ("%s: the flip refused (grip %s, flips %g, refused %g)"),
-			             what,
-			             ternary_77536,
-			             G->vr_revgrip_flips - G->vr_fgt_flips,
-			             G->vr_revgrip_refused - G->vr_fgt_refused);
-			qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+			game::checkf (t7,
+			              QS ("%s: the flip refused (grip %s, flips %g, refused %g)"),
+			              what,
+			              ternary_77536,
+			              G->vr_revgrip_flips - G->vr_fgt_flips,
+			              G->vr_revgrip_refused - G->vr_fgt_refused);
 		}
 		else
 		{
 			t7 = (flipped && (G->vr_revgrip_flips == (G->vr_fgt_flips + 1.0f))) &&
 			     (G->vr_revgrip_refused == G->vr_fgt_refused);
 			int ternary_77537 = qc::VR_RG_Reversed (self) != 0.0f ? QS ("reversed").id () : QS ("upright").id ();
-			bi::sprintf (QS ("%s: flips (grip %s, flips %g, refused %g)"),
-			             what,
-			             ternary_77537,
-			             G->vr_revgrip_flips - G->vr_fgt_flips,
-			             G->vr_revgrip_refused - G->vr_fgt_refused);
-			qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+			game::checkf (t7,
+			              QS ("%s: flips (grip %s, flips %g, refused %g)"),
+			              what,
+			              ternary_77537,
+			              G->vr_revgrip_flips - G->vr_fgt_flips,
+			              G->vr_revgrip_refused - G->vr_fgt_refused);
 		}
 		qc::VR_ET_To (31.0f);
 		return;

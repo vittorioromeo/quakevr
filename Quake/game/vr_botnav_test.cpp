@@ -10,6 +10,7 @@
 #include "gview/vr_botnav_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -140,8 +141,7 @@ void VR_BN_Door ()
 		               Ent (b));
 		t0 = G->trace_fraction < 1.0f;
 		bi::vtos (G->vr_bn_past);
-		bi::sprintf (QS ("past the west door (%s) he is out of its sight from the start"), F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("past the west door (%s) he is out of its sight from the start"), F (OFS_RETURN));
 		G->vr_bn_s = 3.0f;
 		G->vr_bn_n = 0.0f;
 		QCPP_LEAVE ();
@@ -199,12 +199,12 @@ void VR_BN_Door ()
 		if (G->vr_bn_case == 1.0f)
 		{
 			t0 = near_ && G->vr_bn_used;
-			bi::sprintf (QS ("vr_bot_navmesh 1: the bot walks through the west door to within 96 units of him by the navmesh (%g frames; nearest %.0f; chase used %g); navmesh 0 for contrast: %g frames"),
-			             G->vr_bn_n,
-			             G->vr_bn_best,
-			             G->vr_bn_used,
-			             G->vr_bn_got[0]);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("vr_bot_navmesh 1: the bot walks through the west door to within 96 units of him by the navmesh (%g frames; nearest %.0f; chase used %g); navmesh 0 for contrast: %g frames"),
+			              G->vr_bn_n,
+			              G->vr_bn_best,
+			              G->vr_bn_used,
+			              G->vr_bn_got[0]);
 			qc::VR_BN_End ();
 			QCPP_LEAVE ();
 			return;
@@ -255,8 +255,7 @@ void VR_BN_Items ()
 		bi::tracebox (G->vr_bn_start, qk::VEC_HULL_MIN, qk::VEC_HULL_MAX, G->vr_bn_start + (G->vr_bn_fwd * 320.0f), 1.0f, Ent (b));
 		float d = qbi::vlen (G->trace_endpos - G->vr_bn_start) - 32.0f;
 		t0 = d >= 128.0f;
-		bi::sprintf (QS ("%.0f units clear ahead of the start for the chain"), d);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%.0f units clear ahead of the start for the chain"), d);
 		if (d < 128.0f)
 		{
 			qc::VR_BN_End ();
@@ -320,12 +319,12 @@ void VR_BN_Items ()
 			return;
 		}
 		t0 = (got && G->vr_bn_way) && (!G->vr_bn_used);
-		bi::sprintf (QS ("vr_bot_navmesh 1, no player near: the bot takes the rocket launcher by its waypoints (taken %g in %g frames, target1 a waypoint %g, navmesh used %g)"),
-		             got,
-		             G->vr_bn_n,
-		             G->vr_bn_way,
-		             G->vr_bn_used);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("vr_bot_navmesh 1, no player near: the bot takes the rocket launcher by its waypoints (taken %g in %g frames, target1 a waypoint %g, navmesh used %g)"),
+		              got,
+		              G->vr_bn_n,
+		              G->vr_bn_way,
+		              G->vr_bn_used);
 		testBlockedDrop (Ent (b));
 		qc::VR_BN_End ();
 	}

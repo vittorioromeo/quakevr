@@ -13,6 +13,7 @@
 #include "gview/vr_reload_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr_mpwpnhands.h"
 #include "vr/vr_weapon_ids.h"
 
@@ -1861,11 +1862,9 @@ void VR_Reload_TestStartGun (Ent self, float xStep)
 	{
 		qc::VR_Test_Check (float (hw == WID_SHOTGUN), QS ("the right hip holster holds the shotgun"));
 		int t5 = QI (hclip == full);
-		bi::sprintf (QS ("its own magazine is full: %g of %g"), hclip, full);
-		qc::VR_Test_Check (QF (t5), Str (QI (F (OFS_RETURN))));
+		game::checkf (QF (t5), QS ("its own magazine is full: %g of %g"), hclip, full);
 		t5 = QI (E (p)->ammo_shells == reserve);
-		bi::sprintf (QS ("the reserve holds the rest: %g shells (%g)"), E (p)->ammo_shells, reserve);
-		qc::VR_Test_Check (QF (t5), Str (QI (F (OFS_RETURN))));
+		game::checkf (QF (t5), QS ("the reserve holds the rest: %g shells (%g)"), E (p)->ammo_shells, reserve);
 		// VR_Test_Check(VRIsHandWeaponless(p, cVR_MainHand) && VRIsHandWeaponless(p, cVR_OffHand), "both hands empty");
 		qc::VR_Test_Check (float (((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 0.0f) &&
 		                          (((E (p)->weapon * 0.0f) + E (p)->weapon2) == 0.0f)),
@@ -1877,32 +1876,26 @@ void VR_Reload_TestStartGun (Ent self, float xStep)
 	{
 		qc::VR_Test_Check (float (mw == WID_SHOTGUN), QS ("the main hand drew the shotgun"));
 		t9 = mclip == full;
-		bi::sprintf (QS ("drawn loaded: %g of %g"), mclip, full);
-		qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+		game::checkf (t9, QS ("drawn loaded: %g of %g"), mclip, full);
 		qc::VR_Test_Check (float (hw == WID_FIST), QS ("the holster is empty"));
 		t9 = E (p)->ammo_shells == reserve;
-		bi::sprintf (QS ("the reserve as it was: %g shells"), E (p)->ammo_shells);
-		qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+		game::checkf (t9, QS ("the reserve as it was: %g shells"), E (p)->ammo_shells);
 		qc::VR_Test_VerdictPart (QS ("drawn:"));
 		return;
 	}
 	if (xStep == 47.0f)
 	{
 		t9 = mw == WID_SHOTGUN && mclip == (full - 1.0f);
-		bi::sprintf (QS ("one shot fired from the magazine: %g of %g"), mclip, full);
-		qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+		game::checkf (t9, QS ("one shot fired from the magazine: %g of %g"), mclip, full);
 		t9 = E (p)->ammo_shells == reserve;
-		bi::sprintf (QS ("the reserve as it was: %g shells"), E (p)->ammo_shells);
-		qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+		game::checkf (t9, QS ("the reserve as it was: %g shells"), E (p)->ammo_shells);
 		qc::VR_Test_VerdictPart (QS ("fired:"));
 		return;
 	}
 	t9 = mw == WID_SHOTGUN && mclip == (full - 1.0f);
-	bi::sprintf (QS ("the level change kept the magazine: %g of %g"), mclip, full);
-	qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+	game::checkf (t9, QS ("the level change kept the magazine: %g of %g"), mclip, full);
 	t9 = E (p)->ammo_shells == 25.0f;
-	bi::sprintf (QS ("the reserve topped up to 25 as Quake's: %g shells"), E (p)->ammo_shells);
-	qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+	game::checkf (t9, QS ("the reserve topped up to 25 as Quake's: %g shells"), E (p)->ammo_shells);
 	qc::VR_Test_VerdictPart (QS ("changelevel:"));
 }
 

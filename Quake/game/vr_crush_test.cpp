@@ -9,6 +9,7 @@
 #include "gview/vr_crush_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 
 #ifdef QVR_TESTS
 
@@ -235,8 +236,7 @@ void VR_CST_Spawn (float xAgain)
 	if (G->vr_cst_g == G->world)
 	{
 		I (OFS_RETURN) = qc::VR_CST_Name (G->vr_cst_case).id ();
-		bi::sprintf (QS ("%s: a grunt spawned"), F (OFS_RETURN));
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("%s: a grunt spawned"), F (OFS_RETURN));
 		qc::VR_CST_Next ();
 	}
 }
@@ -268,8 +268,7 @@ void VR_CST_Again ()
 	if (G->vr_cst_tries >= 12.0f)
 	{
 		I (OFS_RETURN) = qc::VR_CST_Name (G->vr_cst_case).id ();
-		bi::sprintf (QS ("%s: a grunt lying with the piece clear of the rest of it (12 tries)"), F (OFS_RETURN));
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("%s: a grunt lying with the piece clear of the rest of it (12 tries)"), F (OFS_RETURN));
 		qc::VR_CST_Next ();
 		return;
 	}
@@ -394,14 +393,12 @@ void VR_CST_Judge ()
 	{
 		float arm = G->vr_cst_arm;
 		t0 = (cut != 0.0f && (float)((int)cut & (int)arm) == cut && !gibbed) && !E (g_)->vr_headless;
-		bi::sprintf (QS ("%s: the forearm's arm cut (bones %g of %g), nothing else, no gib"), n, cut, arm);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: the forearm's arm cut (bones %g of %g), nothing else, no gib"), n, cut, arm);
 	}
 	else if (G->vr_cst_case == 2.0f)
 	{
 		t0 = E (g_)->vr_headless && (!gibbed);
-		bi::sprintf (QS ("%s: beheaded, no gib"), n);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: beheaded, no gib"), n);
 	}
 	else if (G->vr_cst_case == 3.0f)
 	{
@@ -411,17 +408,14 @@ void VR_CST_Judge ()
 	else if (G->vr_cst_case == 4.0f)
 	{
 		t0 = (calls == 0.0f) && (cut == 0.0f) && (!gibbed);
-		bi::sprintf (QS ("%s: nothing crushed"), n);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: nothing crushed"), n);
 	}
 	else
 	{
 		t0 = (calls == 0.0f) && (cut == 0.0f) && (!gibbed);
-		bi::sprintf (QS ("%s: nothing crushed"), n);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: nothing crushed"), n);
 		t0 = E (g_)->origin.z > (G->vr_cst_z0 + 60.0f);
-		bi::sprintf (QS ("%s: the body carried up (%.0f units)"), n, E (g_)->origin.z - G->vr_cst_z0);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: the body carried up (%.0f units)"), n, E (g_)->origin.z - G->vr_cst_z0);
 	}
 	if ((!gibbed) && QF (g_))
 	{
@@ -458,8 +452,7 @@ void VR_CrushTest_Frame ()
 	if (G->vr_cst_frames > qk::VR_CST_GIVEUP)
 	{
 		I (OFS_RETURN) = qc::VR_CST_Name (G->vr_cst_case).id ();
-		bi::sprintf (QS ("%s: timed out in state %g"), F (OFS_RETURN), G->vr_cst_state);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("%s: timed out in state %g"), F (OFS_RETURN), G->vr_cst_state);
 		qc::VR_CST_Next ();
 		return;
 	}

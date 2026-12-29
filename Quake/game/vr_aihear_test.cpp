@@ -43,6 +43,7 @@
 #include "gview/vr_aihear_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "console.h"
 #include "cmd.h"
 #include "cvar.h"
@@ -809,10 +810,7 @@ struct Allies
 };
 Allies al_;
 
-void check (bool ok, const char* what)
-{
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
-}
+using game::check;
 
 float yawTo (glm::vec3 from, glm::vec3 to)
 {

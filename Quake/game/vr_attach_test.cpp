@@ -18,6 +18,7 @@
 #include "gview/vr_attach_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "common.h"
 #include "cmd.h"
 #include "cvar.h"
@@ -313,10 +314,10 @@ void VR_AT_TipCheck (Ent self, Str xWhat)
 		                         (self->handrot * 1.0f) + (self->offhandrot * 0.0f)));
 	}
 	t0 = on && (qbi::vlen (drawn - server) <= qk::VR_AT_TIP_OFF);
-	bi::sprintf (QS ("%s: the drawn bayonet's tip where the server's is (%.2f units off)"),
-	             xWhat,
-	             on != 0.0f ? qbi::vlen (drawn - server) : -1.0f);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("%s: the drawn bayonet's tip where the server's is (%.2f units off)"),
+	              xWhat,
+	              on != 0.0f ? qbi::vlen (drawn - server) : -1.0f);
 }
 
 // vr_attach_test.qc:220
@@ -412,8 +413,7 @@ void VR_AT_ShotCheck (Str xWhat)
 	float shots = G->vr_pfire_shots - G->vr_at_count;
 	float hurt = G->vr_et_m != G->world ? G->vr_at_health - E (G->vr_et_m)->health : 0.0f;
 	float t0 = (shots >= 1.0f) && (hurt > 0.0f);
-	bi::sprintf (QS ("%s: fired where it is stuck (shots from the prop %g, the grunt hurt %g)"), xWhat, shots, hurt);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("%s: fired where it is stuck (shots from the prop %g, the grunt hurt %g)"), xWhat, shots, hurt);
 }
 
 // vr_attach_test.qc:284
@@ -448,14 +448,14 @@ void VR_AT_HudCheck (Ent self, Str xWhat)
 		t1 = t1 == qc::VR_ClipSizeOf (self, G->vr_at_wid, G->vr_at_rec);
 	}
 	t0 = t0 && t1 && ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == 0.0f);
-	bi::sprintf (QS ("%s stuck: the HUD shows its ammo (prop weapon %g, ammo type %g, counter %g, clip size %g, its clip %g)"),
-	             xWhat,
-	             main_,
-	             E (p)->currentammo,
-	             E (p)->ammocounter,
-	             E (p)->weaponclipsize,
-	             E (G->vr_at_rec)->wi_clip);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("%s stuck: the HUD shows its ammo (prop weapon %g, ammo type %g, counter %g, clip size %g, its clip %g)"),
+	              xWhat,
+	              main_,
+	              E (p)->currentammo,
+	              E (p)->ammocounter,
+	              E (p)->weaponclipsize,
+	              E (G->vr_at_rec)->wi_clip);
 	int t90 = qc::VR_AT_Name ().id ();
 	bi::bprint (bi::sprintf (QS ("%s: hud probe: weapon %g clip %g\n"), QF (t90), G->vr_at_wid, E (G->vr_at_rec)->wi_clip));
 	bi::localcmd (QS ("vr_flathud_report\n"));
@@ -529,8 +529,7 @@ void VR_AT_Frame ()
 	float h = qk::cVR_MainHand;
 	if ((u > qk::VR_ET_GIVEUP) && (G->vr_at_s != 99.0f))
 	{
-		bi::sprintf (QS ("timed out: state %g/%g"), G->vr_at_s, G->vr_et_s);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: state %g/%g"), G->vr_at_s, G->vr_et_s);
 		qc::VR_AT_To (99.0f);
 	}
 	qc::VR_AT_HoldGrunt ();
@@ -574,18 +573,17 @@ void VR_AT_Frame ()
 	{
 		t0 = (E (G->vr_at_rec)->wi_attach == G->vr_at_kind && qc::VR_AT_OffEmpty (Ent (p))) &&
 		     G->vr_att_attached == (G->vr_at_count + 1.0f);
-		bi::sprintf (QS ("brought to the shotgun's mount, the bayonet snaps on (attach %g, after %g nudges)"),
-		             E (G->vr_at_rec)->wi_attach,
-		             G->vr_at_n);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("brought to the shotgun's mount, the bayonet snaps on (attach %g, after %g nudges)"),
+		              E (G->vr_at_rec)->wi_attach,
+		              G->vr_at_n);
 		qc::VR_AT_To (G->vr_at_after);
 		return;
 	}
 	if ((G->vr_at_s == 2.0f) && (G->vr_at_n > qk::VR_AT_SNAP_TRIES))
 	{
 		F (OFS_RETURN) = qc::VR_AT_SnapGap (Ent (p));
-		bi::sprintf (QS ("the attachment never snapped on (%.1f units off the mount)"), F (OFS_RETURN));
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("the attachment never snapped on (%.1f units off the mount)"), F (OFS_RETURN));
 		qc::VR_AT_To (99.0f);
 		return;
 	}
@@ -630,8 +628,9 @@ void VR_AT_Frame ()
 	if ((G->vr_at_s == 60.0f) && ((G->vr_att_detached > G->vr_at_count) || (u > 0.300000012f)))
 	{
 		t0 = (E (G->vr_at_rec)->wi_attach == G->vr_at_kind) && (G->vr_att_detached == G->vr_at_count);
-		bi::sprintf (QS ("one button alone at the mount leaves the attachment on (attach %g)"), E (G->vr_at_rec)->wi_attach);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("one button alone at the mount leaves the attachment on (attach %g)"),
+		              E (G->vr_at_rec)->wi_attach);
 		Cbuf_AddText (right                                ? "vr_mock_button main secondary 1\n"
 		              : G->vr_at_kind == qk::VR_ATT_DAGGER ? "vr_mock_button off grip 1\n"
 		                                                   : "vr_mock_button off secondary 1\n");
@@ -694,23 +693,22 @@ void VR_AT_Frame ()
 		int hr = qc::VRGetEntHolsterWeaponInst (Ent (p), hs).ofs ();
 		t0 = (qc::getHolsterWeapon (game::self (), hs) == WID_SHOTGUN) && (hr == G->vr_at_rec.ofs ()) &&
 		     (E (hr)->wi_attach == G->vr_at_kind);
-		bi::sprintf (QS ("holstered: the same record, the bayonet on it (attach %g)"),
-		             hr != G->world.ofs () ? E (hr)->wi_attach : -1.0f);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("holstered: the same record, the bayonet on it (attach %g)"),
+		              hr != G->world.ofs () ? E (hr)->wi_attach : -1.0f);
 		qc::VRDrawHolsterWeapon (game::self (), Ent (p), h, hs);
 		int dr = qc::VRGetEntWeaponInst (Ent (p), h).ofs ();
 		t7 = ((((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SHOTGUN) &&
 		      (dr == G->vr_at_rec.ofs ())) &&
 		     E (dr)->wi_attach == G->vr_at_kind;
-		bi::sprintf (QS ("drawn again: the bayonet on it (attach %g)"), dr != G->world.ofs () ? E (dr)->wi_attach : -1.0f);
-		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+		game::checkf (t7, QS ("drawn again: the bayonet on it (attach %g)"), dr != G->world.ofs () ? E (dr)->wi_attach : -1.0f);
 		qc::VRLetGoAtHolster (game::self (), Ent (p), h, hs, WID_SHOTGUN, 0.0f, 1.0f);
 		qc::VR_FlatHolster_Drop (game::self (), hs);
 		G->vr_at_w = qc::VR_AT_Lying (G->vr_at_rec);
 		t7 = G->vr_at_w != G->world && E (G->vr_at_rec)->wi_attach == G->vr_at_kind;
-		bi::sprintf (QS ("dropped: lying with its record, the bayonet on it (%s)"),
-		             G->vr_at_w != G->world ? QS ("lying").id () : QS ("not found").id ());
-		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+		game::checkf (t7,
+		              QS ("dropped: lying with its record, the bayonet on it (%s)"),
+		              G->vr_at_w != G->world ? QS ("lying").id () : QS ("not found").id ());
 		bi::localcmd (QS ("-grabmain\n"));
 		qc::VR_AT_To (9.0f);
 		return;
@@ -793,9 +791,9 @@ void VR_AT_Frame ()
 		}
 		I (OFS_RETURN) = qc::VRGetEntWeaponInst (Ent (p), h).ofs ();
 		t9 = (I (OFS_RETURN) == G->vr_at_rec.ofs ()) && (E (G->vr_at_rec)->wi_attach == G->vr_at_kind);
-		bi::sprintf (QS ("picked up by the hand: the same record, the bayonet on it (weapon %g)"),
-		             (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)));
-		qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+		game::checkf (t9,
+		              QS ("picked up by the hand: the same record, the bayonet on it (weapon %g)"),
+		              (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)));
 		bi::localcmd (QS ("vr_test_handcontact 1 0\n"));
 		bi::setorigin (Ent (p), G->vr_eh_home - glm::vec3 (0.0f, 160.0f, 0.0f));
 		G->vr_et_m = qc::VR_ET_Grunt (80.0f);
@@ -877,11 +875,11 @@ void VR_AT_Frame ()
 		float hurt = G->vr_et_m != G->world ? G->vr_at_health - E (G->vr_et_m)->health : 0.0f;
 		t9 = ((G->vr_at_w != G->world) && (hurt > 0.0f)) && E (G->vr_at_w)->vr_stick_embed == qk::AXESTICK_POINT;
 		t18 = G->vr_at_w != G->world;
-		bi::sprintf (QS ("%s stabbed with its bayonet: the grunt hurt (%g) and the gun stuck by its point (embed %g)"),
-		             what,
-		             hurt,
-		             QI (t18) ? E (G->vr_at_w)->vr_stick_embed : -1.0f);
-		qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+		game::checkf (t9,
+		              QS ("%s stabbed with its bayonet: the grunt hurt (%g) and the gun stuck by its point (embed %g)"),
+		              what,
+		              hurt,
+		              QI (t18) ? E (G->vr_at_w)->vr_stick_embed : -1.0f);
 		t9 = G->vr_at_w != G->world;
 		if (QI (t9))
 		{
@@ -894,8 +892,7 @@ void VR_AT_Frame ()
 			t18 = I (OFS_RETURN) == G->vr_at_w.ofs ();
 		}
 		t9 = t9 && t18;
-		bi::sprintf (QS ("%s stuck: the bayonet on it, its hand drives it"), what);
-		qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+		game::checkf (t9, QS ("%s stuck: the bayonet on it, its hand drives it"), what);
 		if (G->vr_at_w == G->world)
 		{
 			qc::VR_AT_To (29.0f);
@@ -928,11 +925,11 @@ void VR_AT_Frame ()
 		int sw = G->vr_at_wid == WID_SHOTGUN ? QS ("the shotgun").id () : QS ("the super shotgun").id ();
 		qc::VR_AT_ShotCheck (Str (sw));
 		t9 = G->vr_at_push <= qk::VR_AT_SHOT_PUSH;
-		bi::sprintf (QS ("%s stuck: its shot barely shoves the grunt it is in (%.0f u/s, at most %g)"),
-		             sw,
-		             G->vr_at_push,
-		             qk::VR_AT_SHOT_PUSH);
-		qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+		game::checkf (t9,
+		              QS ("%s stuck: its shot barely shoves the grunt it is in (%.0f u/s, at most %g)"),
+		              sw,
+		              G->vr_at_push,
+		              qk::VR_AT_SHOT_PUSH);
 		float margin = G->vr_at_w != G->world ? qc::VR_Embed_FireMargin (G->vr_at_w) : -1.0f;
 		t9 = margin == qbi::max_ (0.0f, qvr::vr_embed_fire_letgo.value);
 		if (QI (t9))
@@ -941,8 +938,7 @@ void VR_AT_Frame ()
 			t18 = I (OFS_RETURN) == G->vr_at_w.ofs ();
 		}
 		t9 = t9 && t18;
-		bi::sprintf (QS ("%s stuck and fired: its hand still on it, with %g cm more to let go"), sw, margin);
-		qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+		game::checkf (t9, QS ("%s stuck and fired: its hand still on it, with %g cm more to let go"), sw, margin);
 		// (the off hand's grip again: it holds the round it brings)
 		bi::localcmd (QS ("+graboff\n"));
 		qc::VR_AT_To ((G->vr_at_w != G->world) && qc::VR_Reload_Immersive () ? 24.0f : 29.0f);
@@ -967,10 +963,10 @@ void VR_AT_Frame ()
 		bi::localcmd (QS ("vr_mock_button main secondary 0\n"));
 		t9 = (float)((int)E (G->vr_at_w)->weaponflags & (int)qk::QVR_WPNFLAG_SSG_OPEN);
 		F (OFS_RETURN) = qc::VR_AxeStick_IsStuck (G->vr_at_w);
-		bi::sprintf (QS ("the super shotgun stuck: broken open where it is by its B (flags %g, still stuck %g)"),
-		             E (G->vr_at_w)->weaponflags,
-		             F (OFS_RETURN));
-		qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+		game::checkf (t9,
+		              QS ("the super shotgun stuck: broken open where it is by its B (flags %g, still stuck %g)"),
+		              E (G->vr_at_w)->weaponflags,
+		              F (OFS_RETURN));
 		qc::VR_AT_To (26.0f);
 		return;
 	}
@@ -1023,13 +1019,13 @@ void VR_AT_Frame ()
 		t18 = E (G->vr_at_w)->weaponinst.bits ();
 		float t19 = qc::VR_AxeStick_IsStuck (G->vr_at_w);
 		I (OFS_RETURN) = qc::VR_PropFire_Held (Ent (p), h).ofs ();
-		bi::sprintf (QS ("%s stuck: the off hand's round goes in where it is (clip %g -> %g), still stuck %g, its hand on it %g"),
-		             what_77538,
-		             G->vr_at_count,
-		             E (QI (t18))->wi_clip,
-		             t19,
-		             float (I (OFS_RETURN) == G->vr_at_w.ofs ()));
-		qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+		game::checkf (t9,
+		              QS ("%s stuck: the off hand's round goes in where it is (clip %g -> %g), still stuck %g, its hand on it %g"),
+		              what_77538,
+		              G->vr_at_count,
+		              E (QI (t18))->wi_clip,
+		              t19,
+		              float (I (OFS_RETURN) == G->vr_at_w.ofs ()));
 		int t97 = qc::VR_Carry_Held (Ent (p), qk::cVR_OffHand).ofs ();
 		if ((t97 != G->world.ofs ()) &&
 		    qc::VR_Reload_IsRound (Ent (QI (qc::VR_Carry_Held (Ent (p), qk::cVR_OffHand).bits ()))))
@@ -1080,8 +1076,7 @@ void VR_AT_Frame ()
 		t9 = E (p)->ammo_shells;
 		float left = t9 + qc::VRGetEntWeaponClip (Ent (p), h);
 		t9 = (left == (G->vr_at_shells - 1.0f)) && (E (G->vr_at_rec)->wi_attach == G->vr_at_kind);
-		bi::sprintf (QS ("the shotgun with its bayonet fires in the hand (%g shell spent)"), G->vr_at_shells - left);
-		qc::VR_Test_Check (t9, Str (QI (F (OFS_RETURN))));
+		game::checkf (t9, QS ("the shotgun with its bayonet fires in the hand (%g shell spent)"), G->vr_at_shells - left);
 		qc::VR_AT_To (99.0f);
 		return;
 	}
@@ -1102,8 +1097,7 @@ void VR_AT_FlatFrame ()
 	int w = qc::VR_EH_Blade (game::self ()).ofs ();
 	if ((u > qk::VR_ET_GIVEUP) && (G->vr_at_s != 99.0f))
 	{
-		bi::sprintf (QS ("timed out: state %g"), G->vr_at_s);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: state %g"), G->vr_at_s);
 		qc::VR_AT_To (99.0f);
 	}
 	qc::VR_AT_HoldGrunt ();
@@ -1203,8 +1197,7 @@ void VR_AT_FlatFrame ()
 		float hurt = G->vr_et_m != G->world ? G->vr_at_health - E (G->vr_et_m)->health : 0.0f;
 		t1 = hurt > 0.0f;
 		t0 = ((w != G->world.ofs ()) && t1) && qc::VR_PropFire_Held (Ent (p), h).ofs () == w;
-		bi::sprintf (QS ("V: %s's bayonet thrust in: hurt %g, stuck, the hand drives it"), what, hurt);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("V: %s's bayonet thrust in: hurt %g, stuck, the hand drives it"), what, hurt);
 		G->vr_at_w = Ent (w);
 		qc::VR_AT_To (w != G->world.ofs () ? 13.0f : 29.0f);
 		return;
@@ -1232,8 +1225,7 @@ void VR_AT_FlatFrame ()
 		int what2 = G->vr_at_wid == WID_SHOTGUN ? QS ("the shotgun").id () : QS ("the super shotgun").id ();
 		qc::VR_AT_ShotCheck (Str (what2));
 		t0 = (w == G->vr_at_w.ofs ()) && (w != G->world.ofs ());
-		bi::sprintf (QS ("%s: still stuck after its shot (no pull)"), what2);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: still stuck after its shot (no pull)"), what2);
 		if ((G->vr_at_wid == WID_SUPER_SHOTGUN) && (w != G->world.ofs ()))
 		{
 			G->vr_at_count = G->vr_pfire_shots;
@@ -1256,9 +1248,9 @@ void VR_AT_FlatFrame ()
 	{
 		t0 = ((w != G->world.ofs ()) && (float)((int)E (w)->weaponflags & (int)qk::QVR_WPNFLAG_SSG_OPEN)) &&
 		     E (G->vr_at_rec)->wi_clip == 0.0f;
-		bi::sprintf (QS ("the super shotgun fired empty while stuck breaks open there (clip %g)"),
-		             E (G->vr_at_rec)->wi_clip);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the super shotgun fired empty while stuck breaks open there (clip %g)"),
+		              E (G->vr_at_rec)->wi_clip);
 		qc::VR_AT_To (18.0f);
 		return;
 	}
@@ -1274,11 +1266,11 @@ void VR_AT_FlatFrame ()
 	{
 		int what3 = G->vr_at_wid == WID_SHOTGUN ? QS ("the shotgun").id () : QS ("the super shotgun").id ();
 		t0 = (E (G->vr_at_rec)->wi_clip > G->vr_at_shells) && (w == G->vr_at_w.ofs ()) && float (w != G->world.ofs ());
-		bi::sprintf (QS ("R: %s reloaded where it is stuck (clip %g -> %g), still stuck"),
-		             what3,
-		             G->vr_at_shells,
-		             E (G->vr_at_rec)->wi_clip);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("R: %s reloaded where it is stuck (clip %g -> %g), still stuck"),
+		              what3,
+		              G->vr_at_shells,
+		              E (G->vr_at_rec)->wi_clip);
 		if (G->vr_at_wid == WID_SUPER_SHOTGUN)
 		{
 			qc::VR_Test_Check (float ((w != G->world.ofs ()) &&
@@ -1351,13 +1343,13 @@ void VR_AT_ArrivalCheck (Ent self, Str xWhat)
 	float gap = qc::VR_AT_MountGap (self);
 	float t0 = delay >= (reach - 0.0199999996f) && delay <= (reach + 0.100000001f) && (gap < G->vr_at_gap0) &&
 	           (gap < 24.0f);
-	bi::sprintf (QS ("%s %.3f s after J (reach time %.2f), the off hand %.1f units from the mount (%.1f before)"),
-	             xWhat,
-	             delay,
-	             reach,
-	             gap,
-	             G->vr_at_gap0);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("%s %.3f s after J (reach time %.2f), the off hand %.1f units from the mount (%.1f before)"),
+	              xWhat,
+	              delay,
+	              reach,
+	              gap,
+	              G->vr_at_gap0);
 }
 
 // vr_attach_test.qc:909
@@ -1370,8 +1362,7 @@ void VR_AT_AnimFrame ()
 	float trip = (reach + qvr::vr_flat_attach_slide_time.value) + qvr::vr_flat_attach_return_time.value;
 	if ((u > qk::VR_ET_GIVEUP) && (G->vr_at_s != 99.0f))
 	{
-		bi::sprintf (QS ("timed out: state %g"), G->vr_at_s);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: state %g"), G->vr_at_s);
 		qc::VR_AT_To (99.0f);
 	}
 	if (G->vr_at_s == 0.0f)
@@ -1541,31 +1532,31 @@ void VR_AT_PersistCheck ()
 	float t2 = (((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_SHOTGUN) && (m != G->world.ofs ())) &&
 	           E (m)->wi_attach == qk::VR_ATT_BAYONET;
 	// sprintf("the shotgun in the hand still has its bayonet (weapon %g, attach %g)", VRGetEntWeapon(p, cVR_MainHand), m != world ? m.wi_attach : -1));
-	bi::sprintf (QS ("the shotgun in the hand still has its bayonet (weapon %g, attach %g)"),
-	             E (p)->weapon + (E (p)->weapon2 * 0.0f),
-	             m != G->world.ofs () ? E (m)->wi_attach : -1.0f);
-	qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+	game::checkf (t2,
+	              QS ("the shotgun in the hand still has its bayonet (weapon %g, attach %g)"),
+	              E (p)->weapon + (E (p)->weapon2 * 0.0f),
+	              m != G->world.ofs () ? E (m)->wi_attach : -1.0f);
 	float hs = qk::QVR_HS_LEFT_HIP_HOLSTER;
 	int r = qc::VRGetEntHolsterWeaponInst (Ent (p), hs).ofs ();
 	t2 = ((qc::getHolsterWeapon (game::self (), hs) == WID_SUPER_SHOTGUN) && (r != G->world.ofs ())) &&
 	     E (r)->wi_attach == qk::VR_ATT_BAYONET;
 	F (OFS_RETURN) = qc::getHolsterWeapon (game::self (), hs);
 	float t5 = r != G->world.ofs ();
-	bi::sprintf (QS ("the super shotgun in the left hip holster still has its bayonet (weapon %g, attach %g)"),
-	             F (OFS_RETURN),
-	             QI (t5) ? E (r)->wi_attach : -1.0f);
-	qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+	game::checkf (t2,
+	              QS ("the super shotgun in the left hip holster still has its bayonet (weapon %g, attach %g)"),
+	              F (OFS_RETURN),
+	              QI (t5) ? E (r)->wi_attach : -1.0f);
 	int o = qc::VRGetEntWeaponInst (Ent (p), qk::cVR_OffHand).ofs ();
 	float dgid = o != G->world.ofs () && E (o)->wi_attach_inst != G->world ? E (E (o)->wi_attach_inst)->wi_uid : 0.0f;
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_OffHand) == WID_SHOTGUN && o != world && o.wi_attach == VR_ATT_DAGGER,
 	int t7 = QI ((((E (p)->weapon * 0.0f) + E (p)->weapon2) == 4.0f) && (o != G->world.ofs ()) &&
 	             (E (o)->wi_attach == qk::VR_ATT_DAGGER));
 	// VRGetEntWeapon(p, cVR_OffHand), o != world ? o.wi_attach : -1, dgid));
-	bi::sprintf (QS ("the shotgun in the off hand still has its dagger (weapon %g, attach %g, the dagger's record #%g)"),
-	             QI ((E (p)->weapon * 0.0f) + E (p)->weapon2),
-	             o != G->world.ofs () ? E (o)->wi_attach : -1.0f,
-	             dgid);
-	qc::VR_Test_Check (QF (t7), Str (QI (F (OFS_RETURN))));
+	game::checkf (QF (t7),
+	              QS ("the shotgun in the off hand still has its dagger (weapon %g, attach %g, the dagger's record #%g)"),
+	              QI ((E (p)->weapon * 0.0f) + E (p)->weapon2),
+	              o != G->world.ofs () ? E (o)->wi_attach : -1.0f,
+	              dgid);
 	qc::VRSetHandEmpty (Ent (p), qk::cVR_MainHand);
 	qc::VR_Attach_Key (Ent (p));
 	int d = qc::VRGetEntWeaponInst (Ent (p), qk::cVR_MainHand).ofs ();
@@ -1579,11 +1570,11 @@ void VR_AT_PersistCheck ()
 	t12 = (t12 && t15 && (d != G->world.ofs ()) && (!dgid || E (d)->wi_uid == dgid) && (E (o)->wi_attach == 0.0f)) &&
 	      E (o)->wi_attach_inst == G->world;
 	// VRGetEntWeapon(p, cVR_MainHand), d != world ? d.wi_uid : -1, dgid));
-	bi::sprintf (QS ("the Attach key takes it off into the empty main hand: the dagger (weapon %g, record #%g, was #%g)"),
-	             E (p)->weapon + (E (p)->weapon2 * 0.0f),
-	             d != G->world.ofs () ? E (d)->wi_uid : -1.0f,
-	             dgid);
-	qc::VR_Test_Check (t12, Str (QI (F (OFS_RETURN))));
+	game::checkf (t12,
+	              QS ("the Attach key takes it off into the empty main hand: the dagger (weapon %g, record #%g, was #%g)"),
+	              E (p)->weapon + (E (p)->weapon2 * 0.0f),
+	              d != G->world.ofs () ? E (d)->wi_uid : -1.0f,
+	              dgid);
 	qc::VR_Test_Verdict ();
 }
 
@@ -1819,15 +1810,15 @@ void VR_AREC_CheckGun (Ent r, float xSlot, Str xWhere)
 	t0 = t0 && QF (t1);
 	t1 = QI (qc::VR_AREC_Uid (xSlot));
 	F (OFS_RETURN) = qc::VR_AREC_Dg (xSlot);
-	bi::sprintf (QS ("%s: the same record (%s #%g, was #%g), its dagger on it (attachment %g, the dagger's record #%g, was #%g)"),
-	             xWhere,
-	             E (r)->classname.bits (),
-	             E (r)->wi_uid,
-	             t1,
-	             E (r)->wi_attach,
-	             E (d)->wi_uid,
-	             F (OFS_RETURN));
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("%s: the same record (%s #%g, was #%g), its dagger on it (attachment %g, the dagger's record #%g, was #%g)"),
+	              xWhere,
+	              E (r)->classname.bits (),
+	              E (r)->wi_uid,
+	              t1,
+	              E (r)->wi_attach,
+	              E (d)->wi_uid,
+	              F (OFS_RETURN));
 }
 
 // vr_attach_test.qc:1185
@@ -1858,11 +1849,11 @@ void VR_AREC_Check ()
 	}
 	t0 = QI (QF (t0) && t1);
 	F (OFS_RETURN) = qc::VR_AREC_Uid (4.0f);
-	bi::sprintf (QS ("an armed grunt's stowed gun's record kept by the sweep (%s #%g, was #%g)"),
-	             E (s)->classname.bits (),
-	             E (s)->wi_uid,
-	             F (OFS_RETURN));
-	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
+	game::checkf (QF (t0),
+	              QS ("an armed grunt's stowed gun's record kept by the sweep (%s #%g, was #%g)"),
+	              E (s)->classname.bits (),
+	              E (s)->wi_uid,
+	              F (OFS_RETURN));
 	int b = qc::VRGetEntHolsterWeaponInst (Ent (p), qk::QVR_HS_RIGHT_HIP_HOLSTER).ofs ();
 	t0 = QI (QCPP_SEQ (E (b)->classname, QS ("weapon_inst")));
 	if (t0)
@@ -1888,20 +1879,20 @@ void VR_AREC_Check ()
 	t0 = QI (QF (t0) && t1 && QCPP_SEQ (E (E (b)->wi_attach_inst)->classname, QS ("weapon_inst")));
 	t1 = E (b)->wi_attach_inst.bits ();
 	F (OFS_RETURN) = qc::VR_AREC_Dg (4.0f);
-	bi::sprintf (QS ("the broken record made a record at the load (%s #%g, clip %g, attachment %g, its dagger #%g, was #%g)"),
-	             E (b)->classname.bits (),
-	             E (b)->wi_uid,
-	             E (b)->wi_clip,
-	             E (b)->wi_attach,
-	             E (QI (t1))->wi_uid,
-	             F (OFS_RETURN));
-	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
+	game::checkf (QF (t0),
+	              QS ("the broken record made a record at the load (%s #%g, clip %g, attachment %g, its dagger #%g, was #%g)"),
+	              E (b)->classname.bits (),
+	              E (b)->wi_uid,
+	              E (b)->wi_clip,
+	              E (b)->wi_attach,
+	              E (QI (t1))->wi_uid,
+	              F (OFS_RETURN));
 	t0 = QI ((E (G->vr_arec_bad)->wi_attach == 0.0f) && (E (G->vr_arec_bad)->wi_attach_inst == G->world) &&
 	         (G->wi_repaired >= 1.0f));
-	bi::sprintf (QS ("... the entity it was keeps none of it (attachment %g; %g repaired)"),
-	             E (G->vr_arec_bad)->wi_attach,
-	             G->wi_repaired);
-	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
+	game::checkf (QF (t0),
+	              QS ("... the entity it was keeps none of it (attachment %g; %g repaired)"),
+	              E (G->vr_arec_bad)->wi_attach,
+	              G->wi_repaired);
 	qc::VRSetHandEmpty (Ent (p), qk::cVR_OffHand);
 	qc::VR_Attach_Key (Ent (p));
 	int d = qc::VRGetEntWeaponInst (Ent (p), qk::cVR_OffHand).ofs ();
@@ -1921,11 +1912,11 @@ void VR_AREC_Check ()
 	t3 = QI (QF (t3) && t4);
 	int t7 = QI ((E (p)->weapon * 0.0f) + E (p)->weapon2);
 	F (OFS_RETURN) = qc::VR_AREC_Dg (qk::cVR_OffHand);
-	bi::sprintf (QS ("the Attach key takes the main hand's dagger off into the off hand (weapon %g, #%g, was #%g)"),
-	             t7,
-	             E (d)->wi_uid,
-	             F (OFS_RETURN));
-	qc::VR_Test_Check (QF (t3), Str (QI (F (OFS_RETURN))));
+	game::checkf (QF (t3),
+	              QS ("the Attach key takes the main hand's dagger off into the off hand (weapon %g, #%g, was #%g)"),
+	              t7,
+	              E (d)->wi_uid,
+	              F (OFS_RETURN));
 	qc::VR_Test_Verdict ();
 }
 
@@ -2270,8 +2261,7 @@ void VR_ATG_Frame ()
 	int what = qc::VR_Attach_HandModel (Ent (p), h).id ();
 	if ((u > qk::VR_ET_GIVEUP) && (G->vr_at_s != 99.0f))
 	{
-		bi::sprintf (QS ("timed out: gun %g state %g"), G->vr_atg_i, G->vr_at_s);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: gun %g state %g"), G->vr_atg_i, G->vr_at_s);
 		qc::VR_AT_To (99.0f);
 	}
 	qc::VR_AT_HoldGrunt ();
@@ -2292,8 +2282,7 @@ void VR_ATG_Frame ()
 		glm::vec3 fits = QV (OFS_RETURN);
 		t0 = fits.x > 0.0f;
 		I (OFS_RETURN) = qc::VR_Attach_HandModel (Ent (p), h).id ();
-		bi::sprintf (QS ("%s: a bayonet fits it"), F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: a bayonet fits it"), F (OFS_RETURN));
 		bi::localcmd (QS ("impulse 52\n"));
 		qc::VR_AT_To (1.0f);
 		return;
@@ -2302,8 +2291,7 @@ void VR_ATG_Frame ()
 	{
 		t0 = E (G->vr_at_rec)->wi_attach == G->vr_at_kind && qc::VR_AT_OffEmpty (Ent (p)) &&
 		     (G->vr_att_attached == (G->vr_at_count + 1.0f));
-		bi::sprintf (QS ("%s: J puts the bayonet in the off hand on"), what);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: J puts the bayonet in the off hand on"), what);
 		bi::localcmd (QS ("impulse 52\n"));
 		qc::VR_AT_To (2.0f);
 		return;
@@ -2311,8 +2299,7 @@ void VR_ATG_Frame ()
 	if ((G->vr_at_s == 2.0f) && (u > 0.100000001f))
 	{
 		t0 = E (G->vr_at_rec)->wi_attach == 0.0f && qc::VR_AT_OffHolds (Ent (p));
-		bi::sprintf (QS ("%s: J again takes it off into the off hand"), what);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: J again takes it off into the off hand"), what);
 		qc::VR_AT_To (3.0f);
 		return;
 	}
@@ -2325,8 +2312,7 @@ void VR_ATG_Frame ()
 	if ((G->vr_at_s == 4.0f) && (u > 0.300000012f))
 	{
 		t0 = E (G->vr_at_rec)->wi_attach == G->vr_at_kind;
-		bi::sprintf (QS ("%s: J: on again"), what);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: J: on again"), what);
 		qc::VR_ATG_Report (game::self (), QS ("hand"));
 		qc::VR_PE_Grunt (42.0f);
 		G->vr_et_m.set (&qfields::health, qk::VR_AT_HEALTH);
@@ -2353,11 +2339,11 @@ void VR_ATG_Frame ()
 		}
 		t5 = hurt > 0.0f;
 		t3 = ((w != G->world.ofs ()) && t5) && qc::VR_PropFire_Held (Ent (p), h).ofs () == w;
-		bi::sprintf (QS ("%s: V thrusts its bayonet in%s: hurt %g, stuck by its point, the hand drives it"),
-		             G->vr_atg_model,
-		             G->vr_atg_2h != 0.0f ? QS (" (two-handed)").id () : QS ("").id (),
-		             hurt);
-		qc::VR_Test_Check (t3, Str (QI (F (OFS_RETURN))));
+		game::checkf (t3,
+		              QS ("%s: V thrusts its bayonet in%s: hurt %g, stuck by its point, the hand drives it"),
+		              G->vr_atg_model,
+		              G->vr_atg_2h != 0.0f ? QS (" (two-handed)").id () : QS ("").id (),
+		              hurt);
 		G->vr_at_w = Ent (w);
 		qc::VR_AT_To (w != G->world.ofs () ? 7.0f : 10.0f);
 		return;
@@ -2385,12 +2371,12 @@ void VR_ATG_Frame ()
 		float delayed = (qc::VR_ATG_Wid (G->vr_atg_i) == WID_GRENADE_LAUNCHER) ||
 		                (qc::VR_ATG_Wid (G->vr_atg_i) == WID_PROXIMITY_GUN);
 		t3 = (shots >= 1.0f) && ((hurt2 > 0.0f) || delayed);
-		bi::sprintf (QS ("%s: fired where it is stuck (shots from the prop %g, the grunt hurt %g%s)"),
-		             sw,
-		             shots,
-		             hurt2,
-		             delayed != 0.0f ? QS (", a delayed blast: not required").id () : QS ("").id ());
-		qc::VR_Test_Check (t3, Str (QI (F (OFS_RETURN))));
+		game::checkf (t3,
+		              QS ("%s: fired where it is stuck (shots from the prop %g, the grunt hurt %g%s)"),
+		              sw,
+		              shots,
+		              hurt2,
+		              delayed != 0.0f ? QS (", a delayed blast: not required").id () : QS ("").id ());
 		qc::VR_AT_To (10.0f);
 		return;
 	}
@@ -2434,9 +2420,9 @@ void VR_ATG_Frame ()
 		qc::VR_FlatHolster_Drop (game::self (), hs2);
 		G->vr_at_w = qc::VR_AT_Lying (G->vr_at_rec);
 		t3 = G->vr_at_w != G->world;
-		bi::sprintf (QS ("%s: dropped from the holster, lying"),
-		             G->vr_at_w != G->world ? E (G->vr_at_w)->model.id () : QS ("the gun").id ());
-		qc::VR_Test_Check (t3, Str (QI (F (OFS_RETURN))));
+		game::checkf (t3,
+		              QS ("%s: dropped from the holster, lying"),
+		              G->vr_at_w != G->world ? E (G->vr_at_w)->model.id () : QS ("the gun").id ());
 		if (G->vr_at_w != G->world)
 		{
 			bi::localcmd (bi::sprintf (QS ("echo attachguns_mark world %s\n"), E (G->vr_at_w)->model.bits ()));
@@ -2632,8 +2618,7 @@ void VR_AER_Frame ()
 	}
 	if ((u > qk::VR_ET_GIVEUP) && (G->vr_at_s != 99.0f))
 	{
-		bi::sprintf (QS ("timed out: gun %g state %g"), G->vr_atg_i, G->vr_at_s);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: gun %g state %g"), G->vr_atg_i, G->vr_at_s);
 		qc::VR_AT_To (99.0f);
 	}
 	qc::VR_AT_HoldGrunt ();
@@ -2712,10 +2697,10 @@ void VR_AER_Frame ()
 		{
 			t7 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
 			t7 = t7 == float (!::scratch2.value);
-			bi::sprintf (QS ("%s: held in %s hands as V is pressed"),
-			             what,
-			             ::scratch2.value != 0.0f ? QS ("one of its").id () : QS ("both").id ());
-			qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+			game::checkf (t7,
+			              QS ("%s: held in %s hands as V is pressed"),
+			              what,
+			              ::scratch2.value != 0.0f ? QS ("one of its").id () : QS ("both").id ());
 		}
 		bi::localcmd (QS ("vr_flat_punch v\n"));
 		qc::VR_AT_To (3.0f);
@@ -2725,8 +2710,7 @@ void VR_AER_Frame ()
 	if ((G->vr_at_s == 3.0f) && ((w != G->world.ofs ()) || (u > 0.899999976f)))
 	{
 		t7 = (w != G->world.ofs ()) && (qc::VR_PropFire_Held (Ent (p), h).ofs () == w);
-		bi::sprintf (QS ("%s: V sticks it, the hand drives it"), what);
-		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+		game::checkf (t7, QS ("%s: V sticks it, the hand drives it"), what);
 		G->vr_at_w = Ent (w);
 		qc::VR_AT_To (w != G->world.ofs () ? (G->vr_aer_settle != 0.0f ? 20.0f : 4.0f) : 10.0f);
 		QCPP_LEAVE ();
@@ -2752,8 +2736,7 @@ void VR_AER_Frame ()
 			QCPP_LEAVE ();
 			return;
 		}
-		bi::sprintf (QS ("%s: the stuck gun fired (its frame %g)"), what, E (G->vr_at_w)->frame);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("%s: the stuck gun fired (its frame %g)"), what, E (G->vr_at_w)->frame);
 		qc::VR_AT_To (10.0f);
 		QCPP_LEAVE ();
 		return;
@@ -2778,18 +2761,14 @@ void VR_AER_Frame ()
 		                 G->vr_pfire_settles - G->vr_aer_s0,
 		                 more));
 		t7 = E (G->vr_at_w)->frame == 0.0f;
-		bi::sprintf (QS ("%s let go of mid-animation: back at rest (frame %g, %g s)"), what, E (G->vr_at_w)->frame, u);
-		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+		game::checkf (t7, QS ("%s let go of mid-animation: back at rest (frame %g, %g s)"), what, E (G->vr_at_w)->frame, u);
 		t7 = more == 0.0f;
-		bi::sprintf (QS ("%s let go of, the trigger held: nothing more fires (%g)"), what, more);
-		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+		game::checkf (t7, QS ("%s let go of, the trigger held: nothing more fires (%g)"), what, more);
 		t7 = (!shots2) || (G->vr_aer_fc >= 4.0f);
-		bi::sprintf (QS ("%s: its shot's frames run out on it (%g changes)"), what, G->vr_aer_fc);
-		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+		game::checkf (t7, QS ("%s: its shot's frames run out on it (%g changes)"), what, G->vr_aer_fc);
 		I (OFS_RETURN) = qc::VR_PropFire_Held (Ent (p), h).ofs ();
 		t7 = I (OFS_RETURN) == G->world.ofs ();
-		bi::sprintf (QS ("%s: the hand let go of it"), what);
-		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+		game::checkf (t7, QS ("%s: the hand let go of it"), what);
 		qc::VR_AT_To (10.0f);
 		QCPP_LEAVE ();
 		return;
@@ -2827,11 +2806,9 @@ void VR_AER_Frame ()
 		                 starts,
 		                 hurt));
 		t7 = G->vr_aer_shots >= 1.0f && qbi::fabs (shots - G->vr_aer_shots) <= (G->vr_aer_shots * 0.0500000007f);
-		bi::sprintf (QS ("%s stuck: fires as fast as in the hand (%g shots, %g in the hand)"), what, shots, G->vr_aer_shots);
-		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+		game::checkf (t7, QS ("%s stuck: fires as fast as in the hand (%g shots, %g in the hand)"), what, shots, G->vr_aer_shots);
 		t7 = (shots >= 1.0f) && float (fromProp == shots);
-		bi::sprintf (QS ("%s stuck: every shot's flash and effects on the prop (%g of %g)"), what, fromProp, shots);
-		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+		game::checkf (t7, QS ("%s stuck: every shot's flash and effects on the prop (%g of %g)"), what, fromProp, shots);
 		if (G->vr_aer_frames == 0.0f)
 		{
 			ternary_77519 = 1.0f;
@@ -2851,14 +2828,13 @@ void VR_AER_Frame ()
 		             G->vr_aer_frames);
 		qc::VR_Test_Check (ternary_77519, Str (QI (F (OFS_RETURN))));
 		t7 = (starts == G->vr_aer_starts) && ((wid != WID_LIGHTNING) || (G->vr_atg_i == 4.0f) || (starts == 1.0f));
-		bi::sprintf (QS ("%s stuck: its start sound as in the hand (%g, %g in the hand)"), what, starts, G->vr_aer_starts);
-		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+		game::checkf (t7, QS ("%s stuck: its start sound as in the hand (%g, %g in the hand)"), what, starts, G->vr_aer_starts);
 		t7 = (hurt > 0.0f) || delayed;
-		bi::sprintf (QS ("%s stuck: the grunt hurt (%g%s)"),
-		             what,
-		             hurt,
-		             delayed != 0.0f ? QS (", a delayed blast: not required").id () : QS ("").id ());
-		qc::VR_Test_Check (t7, Str (QI (F (OFS_RETURN))));
+		game::checkf (t7,
+		              QS ("%s stuck: the grunt hurt (%g%s)"),
+		              what,
+		              hurt,
+		              delayed != 0.0f ? QS (", a delayed blast: not required").id () : QS ("").id ());
 		qc::VR_AT_To (10.0f);
 		QCPP_LEAVE ();
 		return;

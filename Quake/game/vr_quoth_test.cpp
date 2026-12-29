@@ -11,6 +11,7 @@
 #include "gview/vr_quoth_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -69,16 +70,15 @@ void VR_QT_SpawnersDone (Ent self)
 	{
 		int t1 = E (G->vr_qt_map)->enemy.ofs ();
 		t0 = (E (G->vr_qt_map)->cnt == 0.0f) && QF (t1) && E (E (G->vr_qt_map)->enemy)->modelindex;
-		bi::sprintf (QS ("the map's spawner made its %g %s"),
-		             E (G->vr_qt_map)->count,
-		             E (G->vr_qt_map)->spawnclassname.bits ());
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the map's spawner made its %g %s"),
+		              E (G->vr_qt_map)->count,
+		              E (G->vr_qt_map)->spawnclassname.bits ());
 	}
 	float t90 = qc::VR_QT_Grunts ();
 	t0 = (t90 - G->vr_qt_before) == 2.0f;
 	F (OFS_RETURN) = qc::VR_QT_Grunts ();
-	bi::sprintf (QS ("the made spawner made 2 grunts carrying its target (%g)"), F (OFS_RETURN) - G->vr_qt_before);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("the made spawner made 2 grunts carrying its target (%g)"), F (OFS_RETURN) - G->vr_qt_before);
 	qc::VR_Test_Verdict ();
 	bi::remove (self);
 }
@@ -136,8 +136,7 @@ void VR_Quoth_Test (Ent p)
 	qc::ad_SUB_UseTargets ();
 	G->self = Ent (oself);
 	int t0 = QI (G->vr_qt_more == 2.0f);
-	bi::sprintf (QS ("its target3 and target4 both used (%g)"), G->vr_qt_more);
-	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
+	game::checkf (QF (t0), QS ("its target3 and target4 both used (%g)"), G->vr_qt_more);
 	u = bi::spawn ().ofs ();
 	Ent (u).set (&qfields::target, QS ("vr_qt_second"));
 	oself = G->self.ofs ();
@@ -145,15 +144,13 @@ void VR_Quoth_Test (Ent p)
 	G->activator = p;
 	qc::SUB_UseTargets ();
 	t0 = QI (G->vr_qt_uses == 1.0f);
-	bi::sprintf (QS ("used by its targetname2 once (%g)"), G->vr_qt_uses);
-	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
+	game::checkf (QF (t0), QS ("used by its targetname2 once (%g)"), G->vr_qt_uses);
 	Ent (u).set (&qfields::target, QS ("vr_qt_third"));
 	qc::SUB_UseTargets ();
 	G->self = Ent (oself);
 	t0 = QI (G->vr_qt_uses == 2.0f);
 	int t1 = QI (G->vr_qt_uses - 1.0f);
-	bi::sprintf (QS ("used by its targetname3 once (%g in all)"), t1);
-	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
+	game::checkf (QF (t0), QS ("used by its targetname3 once (%g in all)"), t1);
 	// (its count3 is known only by its targetname3: the engine made that its name)
 	if (QCPP_SEQ (G->mapname, QS ("kellbase1")))
 	{
@@ -164,8 +161,9 @@ void VR_Quoth_Test (Ent p)
 			t1 = QI (QCPP_SEQ (E (u)->targetname3, QS ("")));
 		}
 		t0 = QI (QF (t0) && QF (t1));
-		bi::sprintf (QS ("count3, named only by targetname3, kept as its targetname (%s)"), E (u)->classname.bits ());
-		qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
+		game::checkf (QF (t0),
+		              QS ("count3, named only by targetname3, kept as its targetname (%s)"),
+		              E (u)->classname.bits ());
 	}
 	G->vr_qt_map = Ent (bi::find (G->world, fld::classname, QS ("info_multispawn")).ofs ());
 	if (G->vr_qt_map)
@@ -176,9 +174,9 @@ void VR_Quoth_Test (Ent p)
 			t1 = QI (QCPP_SNE (E (G->vr_qt_map)->spawnclassname, QS ("")));
 		}
 		t0 = QI (QF (t0) && QF (t1) && QCPP_SNE (E (G->vr_qt_map)->spawnclassname, QS ("monster")));
-		bi::sprintf (QS ("the map's spawner named its thing from spawnfunction (%s)"),
-		             E (G->vr_qt_map)->spawnclassname.bits ());
-		qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
+		game::checkf (QF (t0),
+		              QS ("the map's spawner named its thing from spawnfunction (%s)"),
+		              E (G->vr_qt_map)->spawnclassname.bits ());
 		qc::VR_QT_Use (G->vr_qt_map);
 	}
 	G->vr_qt_made = Ent (bi::spawn ().ofs ());
@@ -384,14 +382,14 @@ void VR_QP_Round ()
 	if ((G->vr_qp_after >= 2.0f) || QF (t2) || (QCPP_SEQ (qc::VR_QP_Goal (), QS ("")) && (G->vr_qp_round >= 30.0f)))
 	{
 		t0 = QI (G->vr_qp_killed > 0.0f);
-		bi::sprintf (QS ("%s: %g monsters killed in %g rounds, %g made by spawners, %g triggers touched, %g buttons pressed"),
-		             G->mapname,
-		             G->vr_qp_killed,
-		             G->vr_qp_round,
-		             G->vr_qp_made,
-		             G->vr_qp_touched,
-		             G->vr_qp_pressed);
-		qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
+		game::checkf (QF (t0),
+		              QS ("%s: %g monsters killed in %g rounds, %g made by spawners, %g triggers touched, %g buttons pressed"),
+		              G->mapname,
+		              G->vr_qp_killed,
+		              G->vr_qp_round,
+		              G->vr_qp_made,
+		              G->vr_qp_touched,
+		              G->vr_qp_pressed);
 		if (QCPP_SNE (qc::VR_QP_Goal (), QS ("")))
 		{
 			t0 = QI (G->vr_qp_goalused > 0.0f);
@@ -400,8 +398,7 @@ void VR_QP_Round ()
 			int ternary = G->vr_qp_goalused != 0.0f
 			                  ? QI (bi::sprintf (QS ("reached in round %g"), G->vr_qp_round - G->vr_qp_after).bits ())
 			                  : QS ("timed out").id ();
-			bi::sprintf (QS ("%s: its last stage (%s) %s"), G->mapname, t1, ternary);
-			qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
+			game::checkf (QF (t0), QS ("%s: its last stage (%s) %s"), G->mapname, t1, ternary);
 		}
 		// (where the flow stopped: each counter's uses still to come, and
 		if (QCPP_SNE (qc::VR_QP_Goal (), QS ("")) && !G->vr_qp_goalused)
@@ -495,11 +492,11 @@ void VR_QF_Think ()
 	}
 	float hits = G->vr_twall_monhits - G->vr_qf_hits0;
 	float t0 = hits <= 2.0f;
-	bi::sprintf (QS ("the enforcer behind it touched it %g times in 20 s (at most 2), health %g, at %v"),
-	             hits,
-	             E (G->vr_qf_foe)->health,
-	             E (G->vr_qf_foe)->origin);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("the enforcer behind it touched it %g times in 20 s (at most 2), health %g, at %v"),
+	              hits,
+	              E (G->vr_qf_foe)->health,
+	              E (G->vr_qf_foe)->origin);
 	t0 = E (G->vr_qf_player)->health;
 	qc::VR_Test_Check (float (t0 > 0.0f), QS ("the player alive (god)"));
 	int fx = bi::find (G->world, fld::classname, QS ("vr_twall_fx")).ofs ();
@@ -508,13 +505,12 @@ void VR_QF_Think ()
 		t0 = E (fx)->owner == G->vr_qf_wall;
 	}
 	t0 = QF (fx) && t0 && (E (fx)->color == 47.0f) && (E (fx)->count == 50.0f);
-	bi::sprintf (QS ("its particle field made (Quoth's spawnflag 2: colour %g, %g sparks a tenth)"),
-	             E (fx)->color,
-	             E (fx)->count);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("its particle field made (Quoth's spawnflag 2: colour %g, %g sparks a tenth)"),
+	              E (fx)->color,
+	              E (fx)->count);
 	t0 = (G->vr_twall_sparks - G->vr_qf_sparks0) > 1000.0f;
-	bi::sprintf (QS ("its sparks drawn with you near: %g in 20 s"), G->vr_twall_sparks - G->vr_qf_sparks0);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("its sparks drawn with you near: %g in 20 s"), G->vr_twall_sparks - G->vr_qf_sparks0);
 	qc::VR_Test_Verdict ();
 	bi::remove (G->self);
 }

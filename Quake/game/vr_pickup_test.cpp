@@ -17,6 +17,7 @@
 #include "gview/vr_pickup_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr_radiuslist.h"
 #include "vr/vr_weapon_ids.h"
 
@@ -588,8 +589,7 @@ void VR_FgBusyTest_Busy (Ent self, Ent xThing, float xKind, Str xWhat)
 	qc::VR_Hand_Busy (self, h, xKind, G->world, QS ("test"));
 	qc::VR_Forcegrab_HandFrame (self, h);
 	float t0 = !self->offhand_fglocked && (self->offhand_fgtarget != xThing);
-	bi::sprintf (QS ("busy with %s: no lock-on"), xWhat);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("busy with %s: no lock-on"), xWhat);
 	qc::VR_Hand_Unbusy (self, h, xKind, QS ("test"));
 }
 
@@ -736,12 +736,10 @@ void VR_FgBusyTest_Weapons ()
 		int s = i == 1.0f ? QS ("a weapon lying").id ()
 		                  : (i == 2.0f ? QS ("a thrown weapon").id () : QS ("a grunt's weapon").id ());
 		float t0 = !qc::VR_FgBusyTest_Offer (i, 1.0f);
-		bi::sprintf (QS ("the flashlight hand refuses %s"), s);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the flashlight hand refuses %s"), s);
 		F (OFS_RETURN) = qc::VR_FgBusyTest_Offer (i, 0.0f);
 		t0 = F (OFS_RETURN);
-		bi::sprintf (QS ("the free hand takes %s"), s);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the free hand takes %s"), s);
 		i = i + 1.0f;
 	}
 	bi::cvar_set (QS ("vr_agrunt_grab_speed"), Str (QI (bi::ftos (speed).bits ())));
@@ -813,8 +811,7 @@ void VR_FgBusyTest_Run ()
 	qc::VR_Forcegrab_Set (game::self (), h, G->world, 0.0f);
 	qc::VR_Forcegrab_HandFrame (game::self (), h);
 	float t2 = E (G->self)->offhand_fglocked && (E (G->self)->offhand_fgtarget.ofs () == e);
-	bi::sprintf (QS ("free: locks on to the %s"), E (e)->classname.bits ());
-	qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+	game::checkf (t2, QS ("free: locks on to the %s"), E (e)->classname.bits ());
 	qc::VR_Hand_Busy (G->self, h, qk::VR_HOLD_SSGGRIP, G->world, QS ("test"));
 	qc::VR_Forcegrab_HandFrame (game::self (), h);
 	qc::VR_Test_Check (float (!E (G->self)->offhand_fglocked), QS ("locked on, then busy: lets go"));
@@ -986,11 +983,9 @@ void VR_ClassTest_Run ()
 		                                wid)
 		            .ofs ();
 		float t0 = w != G->world.ofs ();
-		bi::sprintf (QS ("%s spawns a weapon %g lying ahead"), c, wid);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s spawns a weapon %g lying ahead"), c, wid);
 		t0 = E (G->vr_classtest_spawner)->modelindex == 0.0f;
-		bi::sprintf (QS ("%s: its spawner draws nothing (modelindex %g)"), c, E (G->vr_classtest_spawner)->modelindex);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: its spawner draws nothing (modelindex %g)"), c, E (G->vr_classtest_spawner)->modelindex);
 		if (w == G->world.ofs ())
 		{
 		}
@@ -1002,13 +997,11 @@ void VR_ClassTest_Run ()
 			float held = E (G->self)->weapon + (E (G->self)->weapon2 * 0.0f);
 			float t2 = held == wid;
 			I (OFS_RETURN) = qc::WeaponIdToWeaponName (held).id ();
-			bi::sprintf (QS ("%s picked up: the main hand holds %g (%s)"), c, held, F (OFS_RETURN));
-			qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+			game::checkf (t2, QS ("%s picked up: the main hand holds %g (%s)"), c, held, F (OFS_RETURN));
 			if (i == 2.0f)
 			{
 				t2 = (float)((int)flags & (int)qk::QVR_WPNFLAG_USE_SECONDARY_AMMO);
-				bi::sprintf (QS ("%s: the hell knight's sword (flags %g)"), c, flags);
-				qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+				game::checkf (t2, QS ("%s: the hell knight's sword (flags %g)"), c, flags);
 			}
 			if ((wid == WID_GRUNTGUN) || (wid == WID_ENFRIFLE))
 			{
@@ -1124,8 +1117,7 @@ void VR_KeyTipTest_Frame ()
 	G->keytip_frames = G->keytip_frames + 1.0f;
 	if (G->keytip_frames > 360.0f)
 	{
-		bi::sprintf (QS ("timed out in step %g"), G->keytip_step);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out in step %g"), G->keytip_step);
 		qc::VR_Test_Verdict ();
 		G->keytip_step = 0.0f;
 		return;
@@ -1230,8 +1222,7 @@ void VR_TutPitTest_Start ()
 	qc::VR_Test_BeginFlags (QS ("tutpit test"), qk::VR_TEST_LOUD);
 	float t0 = ((!G->deathmatch) && !G->coop) && !::teamplay.value;
 	F (OFS_RETURN) = ::teamplay.value;
-	bi::sprintf (QS ("a single-player game (deathmatch %g, coop %g, teamplay %g)"), G->deathmatch, G->coop, F (OFS_RETURN));
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("a single-player game (deathmatch %g, coop %g, teamplay %g)"), G->deathmatch, G->coop, F (OFS_RETURN));
 	int spiker = bi::find (G->world, fld::targetname, QS ("r13_spike")).ofs ();
 	int lobber = bi::find (G->world, fld::targetname, QS ("r13_grenade")).ofs ();
 	t0 = QCPP_SNE (G->mapname, QS ("vrtutorial")) || (spiker == G->world.ofs ());
@@ -1302,18 +1293,17 @@ void VR_TutPitTest_Frame (Ent self)
 	if ((self->health <= 0.0f) || (self->deadflag != qk::DEAD_NO))
 	{
 		float t0 = G->tutpit_frames <= 72.0f;
-		bi::sprintf (QS ("dead %g frames (%.2f s) after the drop into the pit (at most 72)"),
-		             G->tutpit_frames,
-		             G->tutpit_frames / 72.0f);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("dead %g frames (%.2f s) after the drop into the pit (at most 72)"),
+		              G->tutpit_frames,
+		              G->tutpit_frames / 72.0f);
 		qc::VR_Test_Verdict ();
 		G->tutpit_step = 0.0f;
 		return;
 	}
 	if (G->tutpit_frames > 1440.0f)
 	{
-		bi::sprintf (QS ("timed out: alive 20 s in the pit (health %g, at %v)"), self->health, self->origin);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: alive 20 s in the pit (health %g, at %v)"), self->health, self->origin);
 		qc::VR_Test_Verdict ();
 		G->tutpit_step = 0.0f;
 	}
@@ -1349,8 +1339,7 @@ void VR_PalmRestTest_Frame (Ent self)
 	G->palmrest_frames = G->palmrest_frames + 1.0f;
 	if (G->palmrest_frames > 360.0f)
 	{
-		bi::sprintf (QS ("timed out in step %g"), G->palmrest_step);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out in step %g"), G->palmrest_step);
 		qc::VR_Test_Verdict ();
 		bi::localcmd (QS ("vr_mock_button main grip 0\n"));
 		G->palmrest_step = 0.0f;
@@ -1402,10 +1391,10 @@ void VR_PalmRestTest_Frame (Ent self)
 		qc::VR_Test_Check (float ((self->weapon != WID_SHOTGUN) && (G->palmrest_gun != G->world)),
 		                   QS ("let go of: out of the hand"));
 		float t0 = G->palmrest_gun != G->world && E (G->palmrest_gun)->origin.z < (self->absmin.z + 12.0f);
-		bi::sprintf (QS ("it passes through the open hand to the floor (%.1f units below the hand, %.1f over the floor)"),
-		             G->palmrest_gun != G->world ? self->handpos.z - E (G->palmrest_gun)->origin.z : 0.0f,
-		             G->palmrest_gun != G->world ? E (G->palmrest_gun)->origin.z - self->absmin.z : 0.0f);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("it passes through the open hand to the floor (%.1f units below the hand, %.1f over the floor)"),
+		              G->palmrest_gun != G->world ? self->handpos.z - E (G->palmrest_gun)->origin.z : 0.0f,
+		              G->palmrest_gun != G->world ? E (G->palmrest_gun)->origin.z - self->absmin.z : 0.0f);
 		qc::VR_Test_Verdict ();
 		G->palmrest_step = 0.0f;
 	}
@@ -1502,8 +1491,7 @@ void VR_PalmGrabTest_Frame (Ent self)
 	G->palmgrab_frames = G->palmgrab_frames + 1.0f;
 	if (G->palmgrab_frames > 600.0f)
 	{
-		bi::sprintf (QS ("timed out in step %g"), G->palmgrab_step);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out in step %g"), G->palmgrab_step);
 		qc::VR_PalmGrabTest_End ();
 		return;
 	}
@@ -1575,10 +1563,10 @@ void VR_PalmGrabTest_Frame (Ent self)
 		{
 			// VR_Test_Check(offWeapon == WID_SHOTGUN && !carried, sprintf("(A) the hand closing on its handle takes it by "
 			t6 = QI ((offWeapon == 4.0f) && (!carried));
-			bi::sprintf (QS ("(A) the hand closing on its handle takes it by the handle, in gun mode (off hand %g, carried %g)"),
-			             offWeapon,
-			             carried);
-			qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
+			game::checkf (QF (t6),
+			              QS ("(A) the hand closing on its handle takes it by the handle, in gun mode (off hand %g, carried %g)"),
+			              offWeapon,
+			              carried);
 			// (let go of: it passes through the open hand to the floor)
 			qc::VR_PalmGrabTest_Off (0.0f);
 			qc::VR_PalmGrabTest_To (4.0f);
@@ -1631,20 +1619,20 @@ void VR_PalmGrabTest_Frame (Ent self)
 			{
 				// VR_Test_Check(offWeapon != WID_SHOTGUN && palmgrab_gun.classname == "thrown_weapon",
 				t6 = QI ((offWeapon != 4.0f) && QCPP_SEQ (E (G->palmgrab_gun)->classname, QS ("thrown_weapon")));
-				bi::sprintf (QS ("(C) closing 12 units over its barrel, touching nothing, takes nothing (the hand %.1f off its mark)"),
-				             off);
-				qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
+				game::checkf (QF (t6),
+				              QS ("(C) closing 12 units over its barrel, touching nothing, takes nothing (the hand %.1f off its mark)"),
+				              off);
 				qc::VR_PalmGrabTest_Off (0.0f);
 				qc::VR_PalmGrabTest_To (6.0f);
 				return;
 			}
 			// VR_Test_Check(offWeapon == WID_SHOTGUN && carried, sprintf("(B) the same, the gun against the hand: taken "
 			t6 = QI ((offWeapon == 4.0f) && carried);
-			bi::sprintf (QS ("(B) the same, the gun against the hand: taken as a prop where it is, carried, not by its handle (off hand %g, carried %g, the hand %.1f off its mark)"),
-			             offWeapon,
-			             carried,
-			             off);
-			qc::VR_Test_Check (QF (t6), Str (QI (F (OFS_RETURN))));
+			game::checkf (QF (t6),
+			              QS ("(B) the same, the gun against the hand: taken as a prop where it is, carried, not by its handle (off hand %g, carried %g, the hand %.1f off its mark)"),
+			              offWeapon,
+			              carried,
+			              off);
 			qc::VR_PalmGrabTest_End ();
 		}
 	}

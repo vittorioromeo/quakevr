@@ -12,6 +12,7 @@
 #include "gview/vr_flipgrip_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -256,19 +257,18 @@ void VR_FG_HelpCheck (Ent self, float xRevd, game::Str xWhat)
 	}
 	float rel = qc::VR_RG_TurnBetween (rf, ru, G->vr_fg_rf0, G->vr_fg_ru0);
 	float t0 = rel < 25.0f;
-	bi::sprintf (QS ("reversed, %s held two-handed: the off hand on its grip turned as upright against the main hand (%.1f degrees off; half round with the blade it was about 180)"),
-	             xWhat,
-	             rel);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("reversed, %s held two-handed: the off hand on its grip turned as upright against the main hand (%.1f degrees off; half round with the blade it was about 180)"),
+	              xWhat,
+	              rel);
 	bi::makevectors (E (p)->v_viewangle);
 	t0 = qdot (f, G->v_forward) > 0.300000012f;
-	bi::sprintf (QS ("... its knuckles away from you (its forward . yours %.2f)"), qdot (f, G->v_forward));
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("... its knuckles away from you (its forward . yours %.2f)"), qdot (f, G->v_forward));
 	t0 = bend < (G->vr_fg_bend0 + 30.0f);
-	bi::sprintf (QS ("... its wrist no more bent than upright (%.1f degrees from its controller; %.1f upright)"),
-	             bend,
-	             G->vr_fg_bend0);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("... its wrist no more bent than upright (%.1f degrees from its controller; %.1f upright)"),
+	              bend,
+	              G->vr_fg_bend0);
 }
 
 // vr_flipgrip_test.qc:194
@@ -279,15 +279,14 @@ void VR_FG_SpotCheck (Ent self, game::Str xWhat)
 	glm::vec3 hs = v3 - ((self->handpos * 1.0f) + (self->offhandpos * 0.0f));
 	glm::vec3 ln = qc::VR_RG_Line (self);
 	float t0 = qdot (hs, ln) < 0.0f;
-	bi::sprintf (QS ("reversed, %s: its grip hotspot on the pommel's side of the main hand (%.1f along the blade; the half turn put it on the blade's)"),
-	             xWhat,
-	             qdot (hs, ln));
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("reversed, %s: its grip hotspot on the pommel's side of the main hand (%.1f along the blade; the half turn put it on the blade's)"),
+	              xWhat,
+	              qdot (hs, ln));
 	if (ln.z < -0.699999988f)
 	{
 		t0 = hs.z > 0.0f;
-		bi::sprintf (QS ("... the blade pointing down (line z %.2f): above the main hand (%.1f up)"), ln.z, hs.z);
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("... the blade pointing down (line z %.2f): above the main hand (%.1f up)"), ln.z, hs.z);
 		return;
 	}
 	qc::VR_Test_Print (game::Str (QI (
@@ -324,8 +323,7 @@ void VR_FG_Frame ()
 	float h = qk::cVR_MainHand;
 	if (t > qk::VR_ET_GIVEUP)
 	{
-		bi::sprintf (QS ("timed out: case %g state %g"), G->vr_et_case, G->vr_et_s);
-		qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: case %g state %g"), G->vr_et_case, G->vr_et_s);
 		bi::localcmd (QS ("-graboff\n"));
 		qc::VR_EH_NextCase (game::self ());
 		return;
@@ -371,17 +369,14 @@ void VR_FG_Frame ()
 				G->vr_fg_hs0 = hs;
 				G->vr_fg_line = qc::VR_RG_Line (game::self ());
 				t1 = spot >= 0.0f;
-				bi::sprintf (QS ("upright: %s's grip hotspot (%g) at %v from the hand"), what, spot, hs);
-				qc::VR_Test_Check (t1, game::Str (QI (F (OFS_RETURN))));
+				game::checkf (t1, QS ("upright: %s's grip hotspot (%g) at %v from the hand"), what, spot, hs);
 			}
 			else
 			{
 				t1 = (spot == G->vr_fg_spot) && (spot >= 0.0f);
-				bi::sprintf (QS ("reversed: the grip hotspot still there (%g; was %g)"), spot, G->vr_fg_spot);
-				qc::VR_Test_Check (t1, game::Str (QI (F (OFS_RETURN))));
+				game::checkf (t1, QS ("reversed: the grip hotspot still there (%g; was %g)"), spot, G->vr_fg_spot);
 				t1 = qbi::vlen (hs - G->vr_fg_hs0) > 2.0f;
-				bi::sprintf (QS ("... turned with the blade: at %v from the hand (%v upright)"), hs, G->vr_fg_hs0);
-				qc::VR_Test_Check (t1, game::Str (QI (F (OFS_RETURN))));
+				game::checkf (t1, QS ("... turned with the blade: at %v from the hand (%v upright)"), hs, G->vr_fg_hs0);
 				qc::VR_FG_SpotCheck (game::self (), game::Str (what));
 			}
 			G->vr_fg_l1 = qc::VR_RG_Line (game::self ());
@@ -399,23 +394,22 @@ void VR_FG_Frame ()
 			float along = qdot (QV (OFS_RETURN), G->vr_fg_line);
 			int how = revd != 0.0f ? QS ("reversed").id () : QS ("upright").id ();
 			t4 = !(!(float)((int)E (p)->vrbits0 & (int)qk::QVR_VRBITS0_2H_AIMING));
-			bi::sprintf (QS ("%s: the off hand closed on its hotspot holds it two-handed"), how);
-			qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t4, QS ("%s: the off hand closed on its hotspot holds it two-handed"), how);
 			QSETV (OFS_RETURN, qc::VR_RG_Line (game::self ()));
 			float took = qdot (QV (OFS_RETURN), G->vr_fg_l1);
 			if (revd != 0.0f)
 			{
 				t4 = (along < -0.699999988f) && (qc::VR_RG_Flip (game::self ()) > 0.99000001f);
 				F (OFS_RETURN) = qc::VR_RG_Flip (game::self ());
-				bi::sprintf (QS ("... still held blade down (line cos %.2f against upright, flip %.2f)"),
-				             along,
-				             F (OFS_RETURN));
-				qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+				game::checkf (t4,
+				              QS ("... still held blade down (line cos %.2f against upright, flip %.2f)"),
+				              along,
+				              F (OFS_RETURN));
 				t4 = qbi::fabs (took - G->vr_fg_took0) < 0.150000006f;
-				bi::sprintf (QS ("... the hold turned the blade as upright (cos %.2f to the one hand's line; %.2f upright)"),
-				             took,
-				             G->vr_fg_took0);
-				qc::VR_Test_Check (t4, game::Str (QI (F (OFS_RETURN))));
+				game::checkf (t4,
+				              QS ("... the hold turned the blade as upright (cos %.2f to the one hand's line; %.2f upright)"),
+				              took,
+				              G->vr_fg_took0);
 			}
 			else
 			{
@@ -482,8 +476,7 @@ void VR_FG_Frame ()
 			float keeps = qdot (G->vr_fg_bl, G->vr_fg_line);
 			qc::VR_Test_Check (carried, QS ("handed off: the off hand carries the dagger by its hotspot"));
 			t10 = keeps > 0.899999976f;
-			bi::sprintf (QS ("... its blade the way it was held (cos %.2f)"), keeps);
-			qc::VR_Test_Check (t10, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t10, QS ("... its blade the way it was held (cos %.2f)"), keeps);
 			if (!QI (carried))
 			{
 				bi::localcmd (QS ("-graboff\n"));
@@ -523,8 +516,7 @@ void VR_FG_Frame ()
 			QSETV (OFS_RETURN, qc::VR_RG_Line (game::self ()));
 			float along2 = qdot (QV (OFS_RETURN), G->vr_fg_bl);
 			t17 = along2 > 0.800000012f;
-			bi::sprintf (QS ("... drawn with its blade where it was (cos %.2f)"), along2);
-			qc::VR_Test_Check (t17, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t17, QS ("... drawn with its blade where it was (cos %.2f)"), along2);
 			bi::localcmd (QS ("-graboff\n"));
 			qc::VR_EH_NextCase (game::self ());
 		}
@@ -579,8 +571,7 @@ void VR_FG_Frame ()
 				QSETV (OFS_RETURN, qbi::normalize (QV (OFS_RETURN) - E (d)->origin));
 				float keeps_77534 = qdot (QV (OFS_RETURN), G->vr_fg_line);
 				t17 = keeps_77534 > 0.949999988f;
-				bi::sprintf (QS ("... its blade the way it was held (cos %.3f)"), keeps_77534);
-				qc::VR_Test_Check (t17, game::Str (QI (F (OFS_RETURN))));
+				game::checkf (t17, QS ("... its blade the way it was held (cos %.3f)"), keeps_77534);
 			}
 			qc::VR_EH_NextCase (game::self ());
 		}
@@ -648,14 +639,13 @@ void VR_FG_Frame ()
 			t21 = (((E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand))) == WID_SWORD) &&
 			      !(float)((int)f & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED);
 			float t28 = (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand));
-			bi::sprintf (QS ("off a table, the hand %s at its handle takes it by its handle, not as a prop (holds %g, carried %g)"),
-			             how_77551,
-			             t28,
-			             float ((float)((int)f & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED) != 0.0f));
-			qc::VR_Test_Check (t21, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t21,
+			              QS ("off a table, the hand %s at its handle takes it by its handle, not as a prop (holds %g, carried %g)"),
+			              how_77551,
+			              t28,
+			              float ((float)((int)f & (int)qk::QVR_WPNFLAG_FOREGRIP_CARRIED) != 0.0f));
 			t21 = ((float)((int)f & (int)qk::QVR_WPNFLAG_REVGRIP) != 0.0f) == revd_77535;
-			bi::sprintf (QS ("... held %s"), how_77551);
-			qc::VR_Test_Check (t21, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t21, QS ("... held %s"), how_77551);
 			qc::VR_EH_NextCase (game::self ());
 			return;
 		}
@@ -804,10 +794,10 @@ void VR_FG_Frame ()
 			I (OFS_RETURN) = qc::VR_EH_Blade (game::self ()).ofs ();
 			t29 = I (OFS_RETURN) == G->vr_fg_d.ofs ();
 			float t36 = qc::VR_AxeStick_IsStuck (G->vr_fg_d);
-			bi::sprintf (QS ("the hand turned for the other grip closes on the stuck sword's handle: held in the body (stuck %g, the hand holds %g)"),
-			             t36,
-			             (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)));
-			qc::VR_Test_Check (t29, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t29,
+			              QS ("the hand turned for the other grip closes on the stuck sword's handle: held in the body (stuck %g, the hand holds %g)"),
+			              t36,
+			              (E (p)->weapon * (h != qk::cVR_OffHand)) + (E (p)->weapon2 * (h == qk::cVR_OffHand)));
 			qc::VR_Test_Check (float ((float)((int)E (G->vr_fg_d)->weaponflags & (int)qk::QVR_WPNFLAG_REVGRIP) != 0.0f),
 			                   QS ("... reversed"));
 			qc::VR_ET_To (40.0f);
@@ -817,9 +807,9 @@ void VR_FG_Frame ()
 		{
 			float hctl = qvr::vr_embed_probe_hctl.value;
 			t29 = (hctl >= 0.0f) && (hctl < 95.0f);
-			bi::sprintf (QS ("... drawn on the handle %.1f degrees from the real hand (under 95: never twisted past a quarter turn)"),
-			             hctl);
-			qc::VR_Test_Check (t29, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t29,
+			              QS ("... drawn on the handle %.1f degrees from the real hand (under 95: never twisted past a quarter turn)"),
+			              hctl);
 			bi::cvar_set (QS ("vr_embed_probe"), QS (""));
 			qc::VR_EH_NextCase (game::self ());
 		}

@@ -8,6 +8,7 @@
 #include "gview/vr_stealth_test6.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 
 #ifdef QVR_TESTS
 
@@ -168,8 +169,7 @@ void VR_STT6_Read (game::Str xWay)
 	{
 		ternary_77506 = QS ("not measured").id ();
 	}
-	bi::sprintf (QS ("%s_%s_player %s"), lift, xWay, ternary_77506);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("%s_%s_player %s"), lift, xWay, ternary_77506);
 	t0 = (es > -900.0f) && (es <= eyemax);
 	if (es > -900.0f)
 	{
@@ -180,8 +180,7 @@ void VR_STT6_Read (game::Str xWay)
 	{
 		ternary_77507 = QS ("not measured").id ();
 	}
-	bi::sprintf (QS ("%s_%s_eye %s (at most %.2f)"), lift, xWay, ternary_77507, eyemax);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("%s_%s_eye %s (at most %.2f)"), lift, xWay, ternary_77507, eyemax);
 	t0 = (ms > -900.0f) && (ms <= 0.5f);
 	if (ms > -900.0f)
 	{
@@ -192,8 +191,7 @@ void VR_STT6_Read (game::Str xWay)
 	{
 		ternary_77508 = QS ("not measured").id ();
 	}
-	bi::sprintf (QS ("%s_%s_monster %s"), lift, xWay, ternary_77508);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("%s_%s_monster %s"), lift, xWay, ternary_77508);
 	bi::cvar_set (QS ("vr_debug_lift_player"), QS ("-999"));
 	bi::cvar_set (QS ("vr_debug_lift_monster"), QS ("-999"));
 	bi::cvar_set (QS ("vr_debug_lift_eye"), QS ("-999"));
@@ -204,8 +202,7 @@ void VR_STT6_Fail (game::Str xWhy)
 {
 	QCPP_FN (VR_STT6_Fail);
 	I (OFS_RETURN) = qc::VR_STT6_Name (G->stt6_lift).id ();
-	bi::sprintf (QS ("%s %s"), F (OFS_RETURN), xWhy);
-	qc::VR_Test_Check (0.0f, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (0.0f, QS ("%s %s"), F (OFS_RETURN), xWhy);
 }
 
 // vr_stealth_test6.qc:84

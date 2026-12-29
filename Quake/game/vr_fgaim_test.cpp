@@ -22,6 +22,7 @@
 #include "gview/vr_fgaim_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "console.h"
 
 #ifdef QVR_TESTS
@@ -58,10 +59,7 @@ struct FgAimState
 };
 FgAimState fa;
 
-void check (bool ok, const char* what)
-{
-	qc::VR_Test_Check (ok ? 1.0f : 0.0f, Str::engine (what));
-}
+using game::check;
 
 // the shelf kit: the item_health nearest the shelf's place (world: none within 48 units)
 Ent shelfKit ()

@@ -10,6 +10,7 @@
 #include "gview/vr_flatblood_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -269,8 +270,7 @@ void VR_FlatBloodTest_Frame ()
 	if (G->vr_fbt_frames > qk::VR_FBT_GIVEUP)
 	{
 		I (OFS_RETURN) = qc::VR_FBT_Name (G->vr_fbt_case).id ();
-		bi::sprintf (QS ("timed out in state %g (%s)"), G->vr_fbt_s, F (OFS_RETURN));
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out in state %g (%s)"), G->vr_fbt_s, F (OFS_RETURN));
 		qc::VR_FBT_Finish ();
 		return;
 	}
@@ -480,14 +480,14 @@ void VR_FlatBloodTest_Frame ()
 				t0 = (sent >= (G->vr_fbt_ref_sg_sent - 1.0f)) && (made >= (sent * 60.0f)) &&
 				     (drawn >= (made * 0.899999976f));
 				I (OFS_RETURN) = qc::VR_FBT_Name (G->vr_fbt_case).id ();
-				bi::sprintf (QS ("%s: it bleeds as from 60 (%g sent, %g particles, %g drawn; from 60: %g sent, %g particles)"),
-				             F (OFS_RETURN),
-				             sent,
-				             made,
-				             drawn,
-				             G->vr_fbt_ref_sg_sent,
-				             G->vr_fbt_ref_sg_corpse);
-				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+				game::checkf (t0,
+				              QS ("%s: it bleeds as from 60 (%g sent, %g particles, %g drawn; from 60: %g sent, %g particles)"),
+				              F (OFS_RETURN),
+				              sent,
+				              made,
+				              drawn,
+				              G->vr_fbt_ref_sg_sent,
+				              G->vr_fbt_ref_sg_corpse);
 			}
 		}
 		else
@@ -501,21 +501,20 @@ void VR_FlatBloodTest_Frame ()
 				G->vr_fbt_ref_drawn = drawn;
 				t0 = (sent > 0.0f) && (made > 0.0f);
 				I (OFS_RETURN) = qc::VR_FBT_Name (G->vr_fbt_case).id ();
-				bi::sprintf (QS ("%s: it bleeds (%g sent, %g particles)"), F (OFS_RETURN), sent, made);
-				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+				game::checkf (t0, QS ("%s: it bleeds (%g sent, %g particles)"), F (OFS_RETURN), sent, made);
 			}
 			else
 			{
 				t0 = (sent > 0.0f) && (made >= (G->vr_fbt_ref_tally / 3.0f)) && (drawn >= (made * 0.899999976f));
 				I (OFS_RETURN) = qc::VR_FBT_Name (G->vr_fbt_case).id ();
-				bi::sprintf (QS ("%s: it bleeds as at 60 (%g sent, %g particles, %g drawn; at 60: %g, %g)"),
-				             F (OFS_RETURN),
-				             sent,
-				             made,
-				             drawn,
-				             G->vr_fbt_ref_tally,
-				             G->vr_fbt_ref_drawn);
-				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+				game::checkf (t0,
+				              QS ("%s: it bleeds as at 60 (%g sent, %g particles, %g drawn; at 60: %g, %g)"),
+				              F (OFS_RETURN),
+				              sent,
+				              made,
+				              drawn,
+				              G->vr_fbt_ref_tally,
+				              G->vr_fbt_ref_drawn);
 			}
 		}
 		G->vr_fbt_case = G->vr_fbt_case + 1.0f;
@@ -549,8 +548,7 @@ void VR_FlatBloodTest_Frame ()
 			if (G->vr_fbt_shots >= 8.0f)
 			{
 				I (OFS_RETURN) = qc::VR_FBT_Name (G->vr_fbt_case).id ();
-				bi::sprintf (QS ("%s: the limb popped by 8 shots"), F (OFS_RETURN));
-				qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+				game::checkf (0.0f, QS ("%s: the limb popped by 8 shots"), F (OFS_RETURN));
 				bi::localcmd (QS ("-flatcrouch\n"));
 				G->vr_fbt_case = G->vr_fbt_case + 1.0f;
 				qc::VR_FBT_To (0.0f);
@@ -611,13 +609,13 @@ void VR_FlatBloodTest_Frame ()
 		        .bits ())));
 		t0 = ((popped >= 1.0f) && (G->vr_fbt_fount >= 1.0f) && (fdrawn >= 60.0f)) && fdrawn >= (fmade * 0.5f);
 		I (OFS_RETURN) = qc::VR_FBT_Name (G->vr_fbt_case).id ();
-		bi::sprintf (QS ("%s: the stump's fountain pours at once (popped %g, fountains %g, %g particles, %g drawn)"),
-		             F (OFS_RETURN),
-		             popped,
-		             G->vr_fbt_fount,
-		             fmade,
-		             fdrawn);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("%s: the stump's fountain pours at once (popped %g, fountains %g, %g particles, %g drawn)"),
+		              F (OFS_RETURN),
+		              popped,
+		              G->vr_fbt_fount,
+		              fmade,
+		              fdrawn);
 		G->vr_fbt_case = G->vr_fbt_case + 1.0f;
 		qc::VR_FBT_To (0.0f);
 		return;

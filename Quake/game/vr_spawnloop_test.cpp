@@ -9,6 +9,7 @@
 #include "gview/vr_spawnloop_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 
 #ifdef QVR_TESTS
 
@@ -89,15 +90,14 @@ void VR_SpawnLoopTest_Frame ()
 			p = bi::find (Ent (p), fld::classname, QS ("player")).ofs ();
 		}
 		t0 = (G->vr_slt_n < qk::VR_SLT_GIVEUP) && float (alive >= 2.0f);
-		bi::sprintf (QS ("two players spawned and alive on %s (%g of %g; the bot connected by the test %g; timed out if not)"),
-		             G->mapname,
-		             alive,
-		             spawned,
-		             G->vr_slt_bot);
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("two players spawned and alive on %s (%g of %g; the bot connected by the test %g; timed out if not)"),
+		              G->mapname,
+		              alive,
+		              spawned,
+		              G->vr_slt_bot);
 		t0 = G->deathmatch || G->coop;
-		bi::sprintf (QS ("a multiplayer game (deathmatch %g, coop %g)"), G->deathmatch, G->coop);
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("a multiplayer game (deathmatch %g, coop %g)"), G->deathmatch, G->coop);
 		int oself2 = G->self.ofs ();
 		G->self = game::Ent (bi::find (G->world, fld::classname, QS ("player")).ofs ());
 		// (looped for ever with no deathmatch start)
@@ -106,8 +106,10 @@ void VR_SpawnLoopTest_Frame ()
 		float dmStarts = bi::find (G->world, fld::classname, QS ("info_player_deathmatch")).ofs () != G->world.ofs ();
 		// (deathmatch without its starts: coop's, VR_CoopSpawnPoint)
 		t0 = s != G->world.ofs () && QCPP_SNE (E (s)->classname, QS (""));
-		bi::sprintf (QS ("SelectSpawnPoint returns (%s; deathmatch starts on the map: %g)"), E (s)->classname.bits (), dmStarts);
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("SelectSpawnPoint returns (%s; deathmatch starts on the map: %g)"),
+		              E (s)->classname.bits (),
+		              dmStarts);
 		qc::VR_Test_Verdict ();
 	}
 }

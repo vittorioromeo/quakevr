@@ -17,6 +17,7 @@
 #include "gview/vr_flatitems_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -420,13 +421,13 @@ void VR_FFX_Hold (Ent p)
 		}
 		float t0 = ((onGrab == eTakes) && !E (p)->offhand_fglocked) && !E (p)->mainhand_fglocked &&
 		           (onOther == G->world.ofs ());
-		bi::sprintf (QS ("the force grab preview is on what E takes (%s), the %s hand's, placed %s (off %s, main %s)"),
-		             E (eTakes)->classname.bits (),
-		             grabMain != 0.0f ? QS ("main").id () : QS ("off").id (),
-		             E (G->vr_ffx_item)->classname.bits (),
-		             E (E (p)->offhand_fgtarget)->classname.bits (),
-		             E (E (p)->mainhand_fgtarget)->classname.bits ());
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the force grab preview is on what E takes (%s), the %s hand's, placed %s (off %s, main %s)"),
+		              E (eTakes)->classname.bits (),
+		              grabMain != 0.0f ? QS ("main").id () : QS ("off").id (),
+		              E (G->vr_ffx_item)->classname.bits (),
+		              E (E (p)->offhand_fgtarget)->classname.bits (),
+		              E (E (p)->mainhand_fgtarget)->classname.bits ());
 		// dprint(sprintf("flatitems: hands %g %g, off hand free %g, grabbing %s\n", VRGetEntWeapon(p, cVR_MainHand), VRGetEntWeapon(p, cVR_OffHand),
 		t3 = E (p)->weapon + (E (p)->weapon2 * 0.0f);
 		t6 = QI ((E (p)->weapon * 0.0f) + E (p)->weapon2);
@@ -470,8 +471,7 @@ void VR_FFX_Hold (Ent p)
 	if (G->vr_ffx_s == 11.0f)
 	{
 		t3 = E (p)->currentammo == qk::AID_SHELLS;
-		bi::sprintf (QS ("give n 40: the main hand's ammo id stays shells (%g)"), E (p)->currentammo);
-		qc::VR_Test_Check (t3, Str (QI (F (OFS_RETURN))));
+		game::checkf (t3, QS ("give n 40: the main hand's ammo id stays shells (%g)"), E (p)->currentammo);
 		G->vr_ffx_ammo = qc::VR_FFX_Rounds (p);
 		bi::localcmd (QS ("+attack\n"));
 		qc::VR_FFX_To (5.0f, 0.0f);
@@ -509,12 +509,12 @@ void VR_FFX_Hold (Ent p)
 			bi::localcmd (QS ("-attack\n"));
 			int ternary_77516 = QCPP_SEQ (E (G->vr_ffx_item)->model, game::Str {}) ? QS ("taken").id () : QS ("held").id ();
 			F (OFS_RETURN) = qc::VR_FFX_Rounds (p);
-			bi::sprintf (QS ("%s: the shot goes with it %s (shells and clip %g to %g)"),
-			             E (G->vr_ffx_item)->classname.bits (),
-			             ternary_77516,
-			             G->vr_ffx_ammo,
-			             F (OFS_RETURN));
-			qc::VR_Test_Check (1.0f, Str (QI (F (OFS_RETURN))));
+			game::checkf (1.0f,
+			              QS ("%s: the shot goes with it %s (shells and clip %g to %g)"),
+			              E (G->vr_ffx_item)->classname.bits (),
+			              ternary_77516,
+			              G->vr_ffx_ammo,
+			              F (OFS_RETURN));
 			qc::VR_FFX_To (6.0f, 4.0f);
 		}
 		return;
@@ -533,8 +533,7 @@ void VR_FFX_Hold (Ent p)
 		{
 			I (OFS_RETURN) = qc::VR_Carry_Held (p, qk::cVR_OffHand).ofs ();
 			float t12 = I (OFS_RETURN) == G->vr_ffx_item.ofs ();
-			bi::sprintf (QS ("%s: the hand keeps it after the shots"), E (G->vr_ffx_item)->classname.bits ());
-			qc::VR_Test_Check (t12, Str (QI (F (OFS_RETURN))));
+			game::checkf (t12, QS ("%s: the hand keeps it after the shots"), E (G->vr_ffx_item)->classname.bits ());
 			qc::VR_Hand_Release (p, qk::cVR_OffHand, QS ("test"));
 			qc::VR_Carry_Loose (G->vr_ffx_item);
 		}
@@ -704,24 +703,22 @@ void VR_FFX_Walk (Ent p)
 			{
 				t0 = (!gone) && (!got);
 				I (OFS_RETURN) = qc::VR_FFX_KindName (G->vr_ffx_case).id ();
-				bi::sprintf (QS ("walked over the %s: left lying (taken %g)"), F (OFS_RETURN), gone);
-				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+				game::checkf (t0, QS ("walked over the %s: left lying (taken %g)"), F (OFS_RETURN), gone);
 			}
 			else
 			{
 				t0 = gone && got;
 				I (OFS_RETURN) = qc::VR_FFX_KindName (G->vr_ffx_case).id ();
-				bi::sprintf (QS ("walked over the %s: taken %g, his now %g"), F (OFS_RETURN), gone, got);
-				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+				game::checkf (t0, QS ("walked over the %s: taken %g, his now %g"), F (OFS_RETURN), gone, got);
 			}
 			if (G->vr_ffx_case <= 2.0f)
 			{
 				t0 = E (p)->vr_pp_mask != 0.0f;
-				bi::sprintf (QS ("... the plates respond (mask %g, armour %g, type %g)"),
-				             E (p)->vr_pp_mask,
-				             E (p)->armorvalue,
-				             E (p)->armortype);
-				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+				game::checkf (t0,
+				              QS ("... the plates respond (mask %g, armour %g, type %g)"),
+				              E (p)->vr_pp_mask,
+				              E (p)->armorvalue,
+				              E (p)->armortype);
 			}
 			qc::VR_FFX_Forget (Ent (gone != 0.0f ? G->world.ofs () : G->vr_ffx_item.ofs ()));
 			G->vr_ffx_case = G->vr_ffx_case + 1.0f;
@@ -791,8 +788,7 @@ void VR_FFX_Better (Ent p)
 		}
 		t0 = t0 && t1;
 		I (OFS_RETURN) = qc::VR_FFX_KindName (G->vr_ffx_case).id ();
-		bi::sprintf (QS ("E on the %s: worn at once (armour %g)"), F (OFS_RETURN), E (p)->armorvalue);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("E on the %s: worn at once (armour %g)"), F (OFS_RETURN), E (p)->armorvalue);
 		I (OFS_RETURN) = qc::VR_Carry_Held (p, qk::cVR_OffHand).ofs ();
 		t0 = I (OFS_RETURN) == G->world.ofs ();
 		if (QI (t0))
@@ -802,8 +798,7 @@ void VR_FFX_Better (Ent p)
 		}
 		qc::VR_Test_Check (float (t0 && t1), QS ("... and nothing is left in a hand"));
 		t0 = E (p)->vr_pp_mask != 0.0f;
-		bi::sprintf (QS ("... the plates respond (mask %g)"), E (p)->vr_pp_mask);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("... the plates respond (mask %g)"), E (p)->vr_pp_mask);
 		qc::VR_Test_Verdict ();
 		G->vr_ffx_on = 0.0f;
 		bi::cvar_set (QS ("vr_flatitems_test"), QS ("0"));
@@ -896,15 +891,12 @@ void VR_FFX_PalmFirst (Ent p)
 		float turn = qvr::vr_flat_fg_turn_time.value;
 		float took = G->vr_ffx_flewAt - G->vr_ffx_pressAt;
 		t0 = G->vr_ffx_flewAt > 0.0f && took >= (turn - 0.0199999996f);
-		bi::sprintf (QS ("E: the palm turns out first: the key flew %g s after the press (turn %g s)"), took, turn);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("E: the palm turns out first: the key flew %g s after the press (turn %g s)"), took, turn);
 		t0 = turn + qvr::vr_flat_fg_detach_time.value;
 		t0 = took <= (t0 + 0.150000006f);
-		bi::sprintf (QS ("... and not long after it (%g s)"), took);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("... and not long after it (%g s)"), took);
 		t0 = G->vr_ffx_doubled == 0.0f;
-		bi::sprintf (QS ("two quick presses: never two objects flying at one hand (%g frames)"), G->vr_ffx_doubled);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("two quick presses: never two objects flying at one hand (%g frames)"), G->vr_ffx_doubled);
 		t0 = qc::VR_FFX_InHand (p, G->vr_ffx_item);
 		float t1 = t0 != 0.0f;
 		if (QI (t1))
@@ -918,8 +910,7 @@ void VR_FFX_PalmFirst (Ent p)
 			t1 = t1 || t2;
 		}
 		t0 = t0 && t1;
-		bi::sprintf (QS ("the first key ends in the hand it flew to (%g)"), G->vr_ffx_flewHand);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("the first key ends in the hand it flew to (%g)"), G->vr_ffx_flewHand);
 		qc::VR_Test_Verdict ();
 		G->vr_ffx_on = 0.0f;
 		bi::cvar_set (QS ("vr_flatitems_test"), QS ("0"));
@@ -973,8 +964,7 @@ void VR_FFX_Pictures (Ent p)
 		{
 			bi::localcmd (QS ("-forward\n"));
 			float t0 = E (p)->armorvalue > 0.0f && E (p)->vr_pp_mask != 0.0f;
-			bi::sprintf (QS ("walked over red armour: on him (armour %g, mask %g)"), E (p)->armorvalue, E (p)->vr_pp_mask);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("walked over red armour: on him (armour %g, mask %g)"), E (p)->armorvalue, E (p)->vr_pp_mask);
 			// the morph's time, as a player sees the plates grow (counted: VR_PP's own duration is under 2 s)
 			qc::VR_FFX_To (5.0f, 150.0f);
 		}
@@ -1134,11 +1124,11 @@ void VR_FFX_PropFist (Ent p)
 			                       ((E (p)->handpos * 1.0f) + (E (p)->offhandpos * 0.0f))) -
 			                      G->vr_ffx_rel);
 			t3 = G->vr_ffx_twoHand == 0.0f;
-			bi::sprintf (QS ("the brick in the off hand: the shotgun one-handed (%g frames two-handed)"), G->vr_ffx_twoHand);
-			qc::VR_Test_Check (t3, Str (QI (F (OFS_RETURN))));
+			game::checkf (t3,
+			              QS ("the brick in the off hand: the shotgun one-handed (%g frames two-handed)"),
+			              G->vr_ffx_twoHand);
 			t3 = d1 > 8.0f;
-			bi::sprintf (QS ("... the off hand off the fore-end: %g units from where it held it"), d1);
-			qc::VR_Test_Check (t3, Str (QI (F (OFS_RETURN))));
+			game::checkf (t3, QS ("... the off hand off the fore-end: %g units from where it held it"), d1);
 			bi::localcmd (QS ("vr_flat_fg_report\nscreenshot\n"));
 			qc::VR_FFX_To (5.0f, 4.0f);
 		}
@@ -1198,17 +1188,16 @@ void VR_FFX_PropFist (Ent p)
 			if ((G->vr_ffx_s == 6.0f) || (G->vr_ffx_s == 31.0f))
 			{
 				t3 = G->vr_ffx_top > 0.0f;
-				bi::sprintf (QS ("... the hand up over the eye (%g units over it)"), G->vr_ffx_top);
-				qc::VR_Test_Check (t3, Str (QI (F (OFS_RETURN))));
+				game::checkf (t3, QS ("... the hand up over the eye (%g units over it)"), G->vr_ffx_top);
 				G->vr_ffx_swingTop = G->vr_ffx_top;
 			}
 			else
 			{
 				t3 = G->vr_ffx_top < 0.0f;
-				bi::sprintf (QS ("... thrown straight, the hand under the eye all the way (%g units over it; the swing %g)"),
-				             G->vr_ffx_top,
-				             G->vr_ffx_swingTop);
-				qc::VR_Test_Check (t3, Str (QI (F (OFS_RETURN))));
+				game::checkf (t3,
+				              QS ("... thrown straight, the hand under the eye all the way (%g units over it; the swing %g)"),
+				              G->vr_ffx_top,
+				              G->vr_ffx_swingTop);
 			}
 			int t90 = qc::VR_Carry_Held (p, qk::cVR_OffHand).ofs ();
 			qc::VR_Test_Check (float (t90 == G->vr_ffx_item.ofs ()), QS ("... the brick still in the off hand"));
@@ -1237,8 +1226,7 @@ void VR_FFX_PropFist (Ent p)
 		G->vr_spawn_live = oldLive;
 		G->self = Ent (oldself_77520);
 		t3 = QCPP_SEQ (E (G->vr_ffx_item2)->model, QS ("progs/vrtorch.mdl"));
-		bi::sprintf (QS ("a wall torch made (%s)"), E (G->vr_ffx_item2)->model.bits ());
-		qc::VR_Test_Check (t3, Str (QI (F (OFS_RETURN))));
+		game::checkf (t3, QS ("a wall torch made (%s)"), E (G->vr_ffx_item2)->model.bits ());
 		if (QI (QCPP_SNE (E (G->vr_ffx_item2)->model, QS ("progs/vrtorch.mdl"))))
 		{
 			qc::VR_FFX_To (20.0f, 0.0f);
@@ -1286,10 +1274,10 @@ void VR_FFX_PropFist (Ent p)
 		float off = qc::VR_FFX_TorchOff (G->vr_ffx_item2);
 		bi::dprint (bi::sprintf (QS ("flatitems: torch in the off hand, upright on: %g deg off upright\n"), off));
 		t3 = off < 15.0f;
-		bi::sprintf (QS ("the torch in the off hand stands flame up: %g deg off upright (%g with vr_flat_torch_upright 0)"),
-		             off,
-		             G->vr_ffx_d0);
-		qc::VR_Test_Check (t3, Str (QI (F (OFS_RETURN))));
+		game::checkf (t3,
+		              QS ("the torch in the off hand stands flame up: %g deg off upright (%g with vr_flat_torch_upright 0)"),
+		              off,
+		              G->vr_ffx_d0);
 		bi::localcmd (QS ("vr_flat_fg_report\nscreenshot\n"));
 		qc::VR_FFX_To (20.0f, 4.0f);
 		return;
@@ -1357,10 +1345,10 @@ void VR_FFX_Packs (Ent p)
 			t1 = t1 == qbi::min_ (t2, F (OFS_RETURN));
 		}
 		t0 = t0 && t1;
-		bi::sprintf (QS ("E on a backpack: the force grab's catch takes it at once (shells %g to %g)"),
-		             G->vr_ffx_shells0,
-		             E (p)->ammo_shells);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("E on a backpack: the force grab's catch takes it at once (shells %g to %g)"),
+		              G->vr_ffx_shells0,
+		              E (p)->ammo_shells);
 		I (OFS_RETURN) = qc::VR_Carry_Held (p, qk::cVR_OffHand).ofs ();
 		t0 = I (OFS_RETURN) == G->world.ofs ();
 		if (QI (t0))
@@ -1393,12 +1381,12 @@ void VR_FFX_Packs (Ent p)
 				t0 = (G->vr_backpack_last_empty != 0.0f) && QCPP_SEQ (E (pk)->model, game::Str {});
 				t0 = (G->vr_backpack_last_empty && t0 && (E (p)->ammo_shells == sh)) && E (p)->ammo_nails == na;
 				t1 = QCPP_SEQ (E (pk)->model, game::Str {});
-				bi::sprintf (QS ("an empty backpack: taken silently (silent %g, gone %g, shells %g to %g)"),
-				             G->vr_backpack_last_empty,
-				             t1,
-				             sh,
-				             E (p)->ammo_shells);
-				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+				game::checkf (t0,
+				              QS ("an empty backpack: taken silently (silent %g, gone %g, shells %g to %g)"),
+				              G->vr_backpack_last_empty,
+				              t1,
+				              sh,
+				              E (p)->ammo_shells);
 			}
 			else
 			{
@@ -1416,12 +1404,12 @@ void VR_FFX_Packs (Ent p)
 					t1 = t1 == qbi::min_ (t2, F (OFS_RETURN));
 				}
 				t0 = t0 && t1;
-				bi::sprintf (QS ("a backpack of -3 shells and 5 nails: only the nails (shells %g to %g, nails %g to %g)"),
-				             sh,
-				             E (p)->ammo_shells,
-				             na,
-				             E (p)->ammo_nails);
-				qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+				game::checkf (t0,
+				              QS ("a backpack of -3 shells and 5 nails: only the nails (shells %g to %g, nails %g to %g)"),
+				              sh,
+				              E (p)->ammo_shells,
+				              na,
+				              E (p)->ammo_nails);
 			}
 			k = k + 1.0f;
 		}
@@ -1525,15 +1513,13 @@ void VR_FFX_TwoHandGrab (Ent p)
 	{
 		if (bi::weaponanygrip (p, qk::cVR_OffHand) == 0.0f)
 		{
-			bi::sprintf (QS ("%s: the off hand let go of the grip by itself before the action"), wname);
-			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+			game::checkf (0.0f, QS ("%s: the off hand let go of the grip by itself before the action"), wname);
 			qc::VR_FFX_To (6.0f, 0.0f);
 			QCPP_LEAVE ();
 			return;
 		}
 		bi::weaponanygrip (p, qk::cVR_OffHand);
-		bi::sprintf (QS ("%s: the off hand holds the two-handed grip (kind %g)"), wname, F (OFS_RETURN));
-		qc::VR_Test_Check (1.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (1.0f, QS ("%s: the off hand holds the two-handed grip (kind %g)"), wname, F (OFS_RETURN));
 		G->vr_ffx_rel = rel;
 		G->vr_ffx_relPrev = rel;
 		G->vr_ffx_gripGone = 0.0f;
@@ -1631,40 +1617,36 @@ void VR_FFX_TwoHandGrab (Ent p)
 		}
 		float most = ternary_77513;
 		t0 = G->vr_ffx_gripGone > 0.0f;
-		bi::sprintf (QS ("%s: the off hand lets go of the grip (%g s)"), wname, gone);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: the off hand lets go of the grip (%g s)"), wname, gone);
 		t0 = G->vr_ffx_stepMost <= most;
-		bi::sprintf (QS ("%s: ... eased off it, no jump (%g units a frame at most, %g allowed)"),
-		             wname,
-		             G->vr_ffx_stepMost,
-		             most);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("%s: ... eased off it, no jump (%g units a frame at most, %g allowed)"),
+		              wname,
+		              G->vr_ffx_stepMost,
+		              most);
 		if (action == 0.0f)
 		{
 			float need = qvr::vr_flat_fg_turn_time.value + qvr::vr_flat_fg_detach_time.value;
 			float took = G->vr_ffx_flewAt - G->vr_ffx_actAt;
 			t0 = G->vr_ffx_flewHand == qk::cVR_OffHand;
-			bi::sprintf (QS ("%s: the grab goes to the off hand (%g)"), wname, G->vr_ffx_flewHand);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: the grab goes to the off hand (%g)"), wname, G->vr_ffx_flewHand);
 			t0 = (G->vr_ffx_gripGone > 0.0f) && (G->vr_ffx_gripGone < G->vr_ffx_flewAt);
-			bi::sprintf (QS ("%s: the grip let go before the grab starts (%g s before)"),
-			             wname,
-			             G->vr_ffx_gripGone != 0.0f ? G->vr_ffx_flewAt - G->vr_ffx_gripGone : 0.0f);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("%s: the grip let go before the grab starts (%g s before)"),
+			              wname,
+			              G->vr_ffx_gripGone != 0.0f ? G->vr_ffx_flewAt - G->vr_ffx_gripGone : 0.0f);
 			t0 = G->vr_ffx_offAtFlight > 8.0f;
-			bi::sprintf (QS ("%s: ... and the hand off it when the brick flies (%g units)"), wname, G->vr_ffx_offAtFlight);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: ... and the hand off it when the brick flies (%g units)"), wname, G->vr_ffx_offAtFlight);
 			t0 = took >= (need - 0.0199999996f);
-			bi::sprintf (QS ("%s: the brick flies after the palm's turn and the grip's detach (%g s, %g)"), wname, took, need);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: the brick flies after the palm's turn and the grip's detach (%g s, %g)"), wname, took, need);
 			float turn = qvr::vr_flat_fg_turn_time.value;
 			float offFor = G->vr_ffx_gripGone != 0.0f ? G->vr_ffx_flewAt - G->vr_ffx_gripGone : -1.0f;
 			t0 = offFor >= (turn - 0.0199999996f);
-			bi::sprintf (QS ("%s: the pull starts %g s after the hand left the grip (at least the turn, %g)"),
-			             wname,
-			             offFor,
-			             turn);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("%s: the pull starts %g s after the hand left the grip (at least the turn, %g)"),
+			              wname,
+			              offFor,
+			              turn);
 		}
 		qc::VR_FFX_To (5.0f, 0.0f);
 		QCPP_LEAVE ();
@@ -1927,25 +1909,23 @@ void VR_FFX_RouteCheck (Ent, float rmb, float bits)
 	float gotMain = qc::VR_FFX_Bit (bits, rmb != 0.0f ? 4.0f : 1.0f);
 	float gotOff = qc::VR_FFX_Bit (bits, rmb != 0.0f ? 8.0f : 2.0f);
 	t0 = (gotMain == wantMain) && (gotOff == wantOff);
-	bi::sprintf (QS ("%s: acts with the %s (routing main %g off %g, bits %g)"),
-	             what,
-	             wantMain != 0.0f ? QS ("right hand").id ()
-	                              : (wantOff != 0.0f ? QS ("left hand").id () : QS ("neither hand").id ()),
-	             gotMain,
-	             gotOff,
-	             bits);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("%s: acts with the %s (routing main %g off %g, bits %g)"),
+	              what,
+	              wantMain != 0.0f ? QS ("right hand").id ()
+	                               : (wantOff != 0.0f ? QS ("left hand").id () : QS ("neither hand").id ()),
+	              gotMain,
+	              gotOff,
+	              bits);
 	t0 = (G->vr_ffx_b0 == wantMain) && float (G->vr_ffx_b3 == wantOff);
-	bi::sprintf (QS ("%s: the server's triggers main %g off %g"), what, G->vr_ffx_b0, G->vr_ffx_b3);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("%s: the server's triggers main %g off %g"), what, G->vr_ffx_b0, G->vr_ffx_b3);
 	if (rmb != 0.0f)
 	{
 		t0 = qc::VR_FFX_Bit (bits, 16.0f) == aims && qc::VR_FFX_Bit (bits, 32.0f) == aims;
 		int ternary_77517 = aims != 0.0f ? QS ("comes up").id () : QS ("stays down").id ();
 		float t1 = qc::VR_FFX_Bit (bits, 16.0f);
 		F (OFS_RETURN) = qc::VR_FFX_Bit (bits, 32.0f);
-		bi::sprintf (QS ("%s: the ironsight %s (aims %g, up %g)"), what, ternary_77517, t1, F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: the ironsight %s (aims %g, up %g)"), what, ternary_77517, t1, F (OFS_RETURN));
 	}
 	float h = 0.0f;
 	while (frame.turn () && (h < 2.0f))
@@ -1959,13 +1939,13 @@ void VR_FFX_RouteCheck (Ent, float rmb, float bits)
 		t0 = punched == want;
 		int ternary_77528 = hand == qk::cVR_MainHand ? QS ("right").id () : QS ("left").id ();
 		I (OFS_RETURN) = qc::VR_FFX_HoldName (what2).id ();
-		bi::sprintf (QS ("%s: the %s hand (%s) %s (punched %g)"),
-		             what,
-		             ternary_77528,
-		             F (OFS_RETURN),
-		             want != 0.0f ? QS ("strikes").id () : QS ("does not strike").id (),
-		             punched);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("%s: the %s hand (%s) %s (punched %g)"),
+		              what,
+		              ternary_77528,
+		              F (OFS_RETURN),
+		              want != 0.0f ? QS ("strikes").id () : QS ("does not strike").id (),
+		              punched);
 		h = h + 1.0f;
 	}
 }
@@ -2112,15 +2092,14 @@ void VR_FFX_Grenade (Ent p)
 	{
 		t0 = (E (p)->vr_flatgren_phase == want) && (E (p)->vr_flatgren_hand == qk::cVR_OffHand) &&
 		     (E (p)->vr_flatgren_ent.ofs () == g_);
-		bi::sprintf (QS ("%s force-grabbed: the off hand in the quick grenade's state %g (want %g, as after G), hand %g"),
-		             what,
-		             E (p)->vr_flatgren_phase,
-		             want,
-		             E (p)->vr_flatgren_hand);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("%s force-grabbed: the off hand in the quick grenade's state %g (want %g, as after G), hand %g"),
+		              what,
+		              E (p)->vr_flatgren_phase,
+		              want,
+		              E (p)->vr_flatgren_hand);
 		t0 = E (p)->vr_flatgren == E (p)->vr_flatgren_phase;
-		bi::sprintf (QS ("... its stat %g (the off hand's)"), E (p)->vr_flatgren);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("... its stat %g (the off hand's)"), E (p)->vr_flatgren);
 		if (G->vr_ffx_case == 0.0f)
 		{
 			bi::localcmd (QS ("+offhandattack\n"));
@@ -2140,8 +2119,7 @@ void VR_FFX_Grenade (Ent p)
 	{
 		t0 = qc::VR_HandGrenade_Armed (Ent (g_)) && (E (p)->vr_flatgren_phase == qk::VR_FLATGREN_ARMED);
 		F (OFS_RETURN) = qc::VR_HandGrenade_Armed (Ent (g_));
-		bi::sprintf (QS ("%s: RMB armed it (armed %g, state %g)"), what, F (OFS_RETURN), E (p)->vr_flatgren_phase);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: RMB armed it (armed %g, state %g)"), what, F (OFS_RETURN), E (p)->vr_flatgren_phase);
 		qc::VR_FFX_To (7.0f, 0.0f);
 		return;
 	}
@@ -2154,8 +2132,7 @@ void VR_FFX_Grenade (Ent p)
 	if (G->vr_ffx_s == 8.0f)
 	{
 		t0 = E (p)->vr_flatgren_phase == qk::VR_FLATGREN_WIND;
-		bi::sprintf (QS ("%s: RMB held winds up the throw (state %g)"), what, E (p)->vr_flatgren_phase);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: RMB held winds up the throw (state %g)"), what, E (p)->vr_flatgren_phase);
 		G->vr_ffx_thrown = G->vr_flatgren_thrown;
 		bi::localcmd (QS ("-offhandattack\n"));
 		qc::VR_FFX_To (9.0f, 0.0f);
@@ -2167,8 +2144,7 @@ void VR_FFX_Grenade (Ent p)
 		if (G->vr_flatgren_thrown > G->vr_ffx_thrown)
 		{
 			t0 = (G->vr_flatgren_last.ofs () == g_) && (qc::VR_Carry_Held (p, qk::cVR_OffHand).ofs () != g_);
-			bi::sprintf (QS ("%s: let go, thrown (%.0f u/s)"), what, G->vr_flatgren_lastspeed);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: let go, thrown (%.0f u/s)"), what, G->vr_flatgren_lastspeed);
 			G->vr_ffx_case = G->vr_ffx_case + 1.0f;
 			// (it goes off away from him; the hand back)
 			qc::VR_FFX_To (0.0f, 108.0f);
@@ -2384,14 +2360,12 @@ void VR_FFX_Guide (Ent p)
 		if (G->vr_ffx_case <= 1.0f)
 		{
 			t0 = guides && (!catches);
-			bi::sprintf (QS ("%s: the free off hand guides and catches nothing (guides %g, catches %g)"), what, guides, catches);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: the free off hand guides and catches nothing (guides %g, catches %g)"), what, guides, catches);
 		}
 		else
 		{
 			t0 = (!guides) && (!catches);
-			bi::sprintf (QS ("%s: before H the free off hand catches nothing (guides %g, catches %g)"), what, guides, catches);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: before H the free off hand catches nothing (guides %g, catches %g)"), what, guides, catches);
 		}
 		if (G->vr_ffx_case == 3.0f)
 		{
@@ -2435,9 +2409,9 @@ void VR_FFX_Guide (Ent p)
 		if (G->vr_ffx_case >= 2.0f)
 		{
 			t0 = !met;
-			bi::sprintf (QS ("%s: an ogre's grenade into the free off hand's palm, H not pressed (or long before): flies on"),
-			             what);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("%s: an ogre's grenade into the free off hand's palm, H not pressed (or long before): flies on"),
+			              what);
 			if (G->vr_ffx_case == 3.0f)
 			{
 				qc::VR_FFX_GuideNext (p);
@@ -2449,8 +2423,9 @@ void VR_FFX_Guide (Ent p)
 			return;
 		}
 		t0 = !met;
-		bi::sprintf (QS ("%s: an ogre's grenade into the guiding off hand's palm flies on (not stopped, not taken)"), what);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("%s: an ogre's grenade into the guiding off hand's palm flies on (not stopped, not taken)"),
+		              what);
 		if (!QI (met))
 		{
 			bi::remove (G->vr_ffx_guideGren);
@@ -2538,22 +2513,22 @@ void VR_FFX_Guide (Ent p)
 		if (G->vr_ffx_case == 4.0f)
 		{
 			t0 = (held && (!G->vr_ffx_guideHit)) && (caught <= 1.0f);
-			bi::sprintf (QS ("%s: caught by the off hand before it meets him (held %g, hit %g, H's catches %g)"),
-			             what,
-			             held,
-			             G->vr_ffx_guideHit,
-			             caught);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("%s: caught by the off hand before it meets him (held %g, hit %g, H's catches %g)"),
+			              what,
+			              held,
+			              G->vr_ffx_guideHit,
+			              caught);
 		}
 		else
 		{
 			t0 = ((!held) && G->vr_ffx_guideHit) && (caught == 0.0f);
-			bi::sprintf (QS ("%s: not caught, it meets him (held %g, hit %g, H's catches %g)"),
-			             what,
-			             held,
-			             G->vr_ffx_guideHit,
-			             caught);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("%s: not caught, it meets him (held %g, hit %g, H's catches %g)"),
+			              what,
+			              held,
+			              G->vr_ffx_guideHit,
+			              caught);
 		}
 		qc::VR_FFX_GuideNext (p);
 		return;
@@ -2592,8 +2567,7 @@ void VR_FlatItemsTest_Frame ()
 	}
 	if (((G->time - G->vr_ffx_t0) > qk::VR_FFX_GIVEUP) && (G->vr_ffx_s != 0.0f))
 	{
-		bi::sprintf (QS ("timed out: test %g, case %g, state %g"), ask, G->vr_ffx_case, G->vr_ffx_s);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: test %g, case %g, state %g"), ask, G->vr_ffx_case, G->vr_ffx_s);
 		bi::localcmd (QS ("-attack\n-forward\n-offhandattack\n"));
 		qc::VR_Test_Verdict ();
 		G->vr_ffx_on = 0.0f;

@@ -9,6 +9,7 @@
 #include "gview/vr_embed_1108b_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -107,8 +108,7 @@ void VR_E9_Step ()
 	if ((G->vr_et_s == 3.0f) && (t > 0.200000003f))
 	{
 		t0 = E (G->vr_e9_g)->vr_skewer_p.ofs () == p;
-		bi::sprintf (QS ("case %g: a gib on the blade in the hand"), G->vr_et_case);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("case %g: a gib on the blade in the hand"), G->vr_et_case);
 		if (E (G->vr_e9_g)->vr_skewer_p.ofs () != p)
 		{
 			qc::VR_E9_Next (game::self ());
@@ -178,8 +178,7 @@ void VR_E9_Step ()
 		if (G->vr_et_case == 4.0f)
 		{
 			t0 = (n > 10.0f) && (off > qk::VR_E9_MOST);
-			bi::sprintf (QS ("vr_carry_local 0: the gib lags the drawn blade %s"), what);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("vr_carry_local 0: the gib lags the drawn blade %s"), what);
 		}
 		else
 		{
@@ -193,16 +192,14 @@ void VR_E9_Step ()
 			                        : (G->vr_et_case == 1.0f
 			                               ? QS ("snap turns").id ()
 			                               : (G->vr_et_case == 2.0f ? QS ("a move").id () : QS ("a turn and a move").id ()));
-			bi::sprintf (QS ("case %g (%s): the drawn gib stays on the drawn blade %s"), G->vr_et_case, ternary_77517, what);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("case %g (%s): the drawn gib stays on the drawn blade %s"), G->vr_et_case, ternary_77517, what);
 		}
 		qc::VR_E9_Next (game::self ());
 		return;
 	}
 	if ((G->vr_et_s == 4.0f) && (E (G->vr_e9_g)->vr_skewer_p.ofs () != p))
 	{
-		bi::sprintf (QS ("case %g: the gib came off the blade while turning or moving"), G->vr_et_case);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("case %g: the gib came off the blade while turning or moving"), G->vr_et_case);
 		qc::VR_E9_Next (game::self ());
 	}
 }
@@ -311,20 +308,20 @@ void VR_EP_Step ()
 		if (G->vr_et_case == 4.0f)
 		{
 			t0 = w == G->world.ofs ();
-			bi::sprintf (QS ("case 4: Crates: Blades Stick off: %s doesn't stay in (blade %g)"),
-			             what,
-			             float (w != G->world.ofs ()));
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0,
+			              QS ("case 4: Crates: Blades Stick off: %s doesn't stay in (blade %g)"),
+			              what,
+			              float (w != G->world.ofs ()));
 			qc::VR_EP_Next (game::self ());
 			return;
 		}
 		t0 = ((w != G->world.ofs ()) && (E (w)->vr_stick_kind == qk::AXESTICK_PROP)) && E (w)->vr_stick_ent.ofs () == c;
-		bi::sprintf (QS ("case %g: %s stays in, held (kind %g, in %s)"),
-		             G->vr_et_case,
-		             what,
-		             E (w)->vr_stick_kind,
-		             E (E (w)->vr_stick_ent)->classname.bits ());
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("case %g: %s stays in, held (kind %g, in %s)"),
+		              G->vr_et_case,
+		              what,
+		              E (w)->vr_stick_kind,
+		              E (E (w)->vr_stick_ent)->classname.bits ());
 		if ((w == G->world.ofs ()) || (G->vr_et_case == 3.0f))
 		{
 			qc::VR_EP_Next (game::self ());
@@ -360,10 +357,10 @@ void VR_EP_Step ()
 		// sprintf("in a crate: the hand on the handle is drawn as it held the sword (%.2f cm, %.2f degrees off; under 0.2, 1)", vr_embed_probe_hoff, cvar
 		float t1 = qvr::vr_embed_probe_hoff.value;
 		F (OFS_RETURN) = qvr::vr_embed_probe_hturn.value;
-		bi::sprintf (QS ("in a crate: the hand on the handle is drawn as it held the sword (%.2f cm, %.2f degrees off; under 0.2, 1)"),
-		             t1,
-		             F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("in a crate: the hand on the handle is drawn as it held the sword (%.2f cm, %.2f degrees off; under 0.2, 1)"),
+		              t1,
+		              F (OFS_RETURN));
 	}
 	if ((G->vr_et_s == 11.0f) && (t > 1.0f))
 	{
@@ -371,11 +368,11 @@ void VR_EP_Step ()
 		float moved = qdot (E (c)->origin - G->vr_ep_at, across);
 		// VR_Test_Check(w == vr_et_w && moved > 8, sprintf("the hand moved 30 units aside: the crate dragged %.1f units (held %g, pull %.0f N)", moved, w == vr_et_w, vr_e
 		t0 = (w == G->vr_et_w.ofs ()) && (moved > 8.0f);
-		bi::sprintf (QS ("the hand moved 30 units aside: the crate dragged %.1f units (held %g, pull %.0f N)"),
-		             moved,
-		             float (w == G->vr_et_w.ofs ()),
-		             E (G->vr_et_w)->vr_hold_proppull);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the hand moved 30 units aside: the crate dragged %.1f units (held %g, pull %.0f N)"),
+		              moved,
+		              float (w == G->vr_et_w.ofs ()),
+		              E (G->vr_et_w)->vr_hold_proppull);
 		G->vr_ep_at = E (c)->origin;
 		// vr_ep_from = VRGetHandPos(cVR_MainHand);
 		G->vr_ep_from = (E (G->self)->handpos * 1.0f) + (E (G->self)->offhandpos * 0.0f);
@@ -389,12 +386,12 @@ void VR_EP_Step ()
 		// VR_Test_Check(rose < 6, sprintf("the hand moved 30 units up: one hand can't lift it (it rose %.1f units; %.0f kg; held %g, pull %.0f N)", rose, propvalue(c, "ma
 		t0 = rose < 6.0f;
 		bi::propvalue (Ent (c), QS ("mass"));
-		bi::sprintf (QS ("the hand moved 30 units up: one hand can't lift it (it rose %.1f units; %.0f kg; held %g, pull %.0f N)"),
-		             rose,
-		             F (OFS_RETURN),
-		             float (w == G->vr_et_w.ofs ()),
-		             E (G->vr_et_w)->vr_hold_proppull);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the hand moved 30 units up: one hand can't lift it (it rose %.1f units; %.0f kg; held %g, pull %.0f N)"),
+		              rose,
+		              F (OFS_RETURN),
+		              float (w == G->vr_et_w.ofs ()),
+		              E (G->vr_et_w)->vr_hold_proppull);
 		bi::localcmd (QS ("-grabmain\n"));
 		qc::VR_ET_To (13.0f);
 		return;
@@ -405,8 +402,7 @@ void VR_EP_Step ()
 		t0 = ((I (OFS_RETURN) == G->world.ofs ()) && (E (G->vr_et_w)->vr_stick_kind == qk::AXESTICK_PROP) &&
 		      (E (G->vr_et_w)->vr_stick_ent.ofs () == c)) &&
 		     !qc::VR_Embed_Held (G->vr_et_w);
-		bi::sprintf (QS ("let go of: it stays in the crate (kind %g)"), E (G->vr_et_w)->vr_stick_kind);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("let go of: it stays in the crate (kind %g)"), E (G->vr_et_w)->vr_stick_kind);
 		G->vr_ep_off = E (G->vr_et_w)->origin - E (c)->origin;
 		G->vr_ep_at = E (c)->origin;
 		bi::physicspush (Ent (c), (E (c)->absmin + E (c)->absmax) * 0.5f, G->vr_eh_fw * 250.0f);
@@ -418,10 +414,10 @@ void VR_EP_Step ()
 		float went = qbi::vlen (E (c)->origin - G->vr_ep_at);
 		float off = qbi::vlen ((E (G->vr_et_w)->origin - E (c)->origin) - G->vr_ep_off);
 		t0 = (went > 4.0f) && (E (G->vr_et_w)->vr_stick_kind == qk::AXESTICK_PROP) && (off < 12.0f);
-		bi::sprintf (QS ("the crate pushed away %.1f units: the blade rides it (%.1f units off its place, turned with it)"),
-		             went,
-		             off);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the crate pushed away %.1f units: the blade rides it (%.1f units off its place, turned with it)"),
+		              went,
+		              off);
 		qc::VR_EP_Next (game::self ());
 		return;
 	}
@@ -433,10 +429,10 @@ void VR_EP_Step ()
 		// sprintf("pulled back along the blade: out, in the hand (weapon %g; the crate moved %.1f units)", VRGetEntWeapon(p, cVR_MainHand), vlen(c.origin - vr_ep_at)));
 		float t6 = E (p)->weapon + (E (p)->weapon2 * 0.0f);
 		F (OFS_RETURN) = qbi::vlen (E (c)->origin - G->vr_ep_at);
-		bi::sprintf (QS ("pulled back along the blade: out, in the hand (weapon %g; the crate moved %.1f units)"),
-		             t6,
-		             F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("pulled back along the blade: out, in the hand (weapon %g; the crate moved %.1f units)"),
+		              t6,
+		              F (OFS_RETURN));
 		qc::VR_EP_Next (game::self ());
 		return;
 	}
@@ -447,10 +443,10 @@ void VR_EP_Step ()
 		     ((E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_SWORD);
 		// sprintf("the crate broken: the blade back in the hand (a crate %g, weapon %g)", VR_Crate_Is(c), VRGetEntWeapon(p, cVR_MainHand)));
 		float t9 = qc::VR_Crate_Is (Ent (c));
-		bi::sprintf (QS ("the crate broken: the blade back in the hand (a crate %g, weapon %g)"),
-		             t9,
-		             E (p)->weapon + (E (p)->weapon2 * 0.0f));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("the crate broken: the blade back in the hand (a crate %g, weapon %g)"),
+		              t9,
+		              E (p)->weapon + (E (p)->weapon2 * 0.0f));
 		// (gone)
 		G->vr_et_m = G->world;
 		qc::VR_EP_Next (game::self ());

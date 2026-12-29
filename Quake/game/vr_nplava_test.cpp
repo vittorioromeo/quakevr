@@ -12,6 +12,7 @@
 #include "gview/vr_nplava_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -165,8 +166,7 @@ void VR_NPL_Frame ()
 	G->vr_npl_frames = G->vr_npl_frames + 1.0f;
 	if (G->vr_npl_frames > 300.0f)
 	{
-		bi::sprintf (QS ("step %g timed out"), G->vr_npl_step);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("step %g timed out"), G->vr_npl_step);
 		qc::VR_NPL_End ();
 		return;
 	}
@@ -198,8 +198,7 @@ void VR_NPL_Frame ()
 			                   QS ("the nail pistol has another ammo (its lava nails) to switch to"));
 		}
 		t2 = !lava && QCPP_SEQ (E (p)->weaponmodel, QS ("progs/v_nailpistol.mdl"));
-		bi::sprintf (QS ("it starts on its nails (%s)"), E (p)->weaponmodel.bits ());
-		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+		game::checkf (t2, QS ("it starts on its nails (%s)"), E (p)->weaponmodel.bits ());
 		qc::VR_NPL_Next ();
 		return;
 	}
@@ -212,13 +211,12 @@ void VR_NPL_Frame ()
 			return;
 		}
 		t2 = QCPP_SEQ (E (p)->weaponmodel, QS ("progs/v_nailpistol_lava.mdl"));
-		bi::sprintf (QS ("%s: its lava nails, its lava look (%s)"),
-		             G->vr_npl_flat != 0.0f ? QS ("N").id () : QS ("its button pressed").id (),
-		             E (p)->weaponmodel.bits ());
-		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+		game::checkf (t2,
+		              QS ("%s: its lava nails, its lava look (%s)"),
+		              G->vr_npl_flat != 0.0f ? QS ("N").id () : QS ("its button pressed").id (),
+		              E (p)->weaponmodel.bits ());
 		t2 = E (p)->currentammo == qk::AID_LAVA_NAILS;
-		bi::sprintf (QS ("its ammo the lava nails (ammo id %g)"), E (p)->currentammo);
-		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+		game::checkf (t2, QS ("its ammo the lava nails (ammo id %g)"), E (p)->currentammo);
 		// (the finger away again)
 		if (!QI (G->vr_npl_flat))
 		{
@@ -271,8 +269,7 @@ void VR_NPL_Frame ()
 		float each = (t2 * qvr::vr_dmg_lava_nail.value) / qbi::max_ (1.0f, qvr::vr_dmg_nail.value);
 		float dealt = G->vr_npl_health0 - E (G->vr_np_target)->health;
 		t2 = shots == 3.0f;
-		bi::sprintf (QS ("three pulls: %g lava nails fired"), shots);
-		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+		game::checkf (t2, QS ("three pulls: %g lava nails fired"), shots);
 		float t90 = qc::VR_NPL_Total (qk::AID_LAVA_NAILS);
 		t2 = (G->vr_npl_lava0 - t90) == 3.0f;
 		if (QI (t2))
@@ -283,29 +280,27 @@ void VR_NPL_Frame ()
 		t2 = t2 && t3;
 		t3 = qc::VR_NPL_Total (qk::AID_LAVA_NAILS);
 		F (OFS_RETURN) = qc::VR_NPL_Total (qk::AID_NAILS);
-		bi::sprintf (QS ("lava nails %g -> %g, nails %g -> %g (want 3 lava used, no nails)"),
-		             G->vr_npl_lava0,
-		             t3,
-		             G->vr_npl_nails0,
-		             F (OFS_RETURN));
-		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+		game::checkf (t2,
+		              QS ("lava nails %g -> %g, nails %g -> %g (want 3 lava used, no nails)"),
+		              G->vr_npl_lava0,
+		              t3,
+		              G->vr_npl_nails0,
+		              F (OFS_RETURN));
 		t2 = G->vr_np_lavahits == 3.0f;
-		bi::sprintf (QS ("%g lava nails hit the box"), G->vr_np_lavahits);
-		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+		game::checkf (t2, QS ("%g lava nails hit the box"), G->vr_np_lavahits);
 		t2 = qbi::fabs (G->vr_np_lastdmg - each) < 0.00999999978f;
 		t3 = qvr::vr_dmg_nailpistol.value;
 		float t4 = qvr::vr_dmg_lava_nail.value;
 		F (OFS_RETURN) = qvr::vr_dmg_nail.value;
-		bi::sprintf (QS ("a lava nail's damage %g (want %g: vr_dmg_nailpistol %g x lava %g / nail %g)"),
-		             G->vr_np_lastdmg,
-		             each,
-		             t3,
-		             t4,
-		             F (OFS_RETURN));
-		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+		game::checkf (t2,
+		              QS ("a lava nail's damage %g (want %g: vr_dmg_nailpistol %g x lava %g / nail %g)"),
+		              G->vr_np_lastdmg,
+		              each,
+		              t3,
+		              t4,
+		              F (OFS_RETURN));
 		t2 = qbi::fabs (dealt - ((3.0f * each) * G->vr_np_lastfactor)) < 0.0500000007f;
-		bi::sprintf (QS ("the box took %g (want %g)"), dealt, (3.0f * each) * G->vr_np_lastfactor);
-		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+		game::checkf (t2, QS ("the box took %g (want %g)"), dealt, (3.0f * each) * G->vr_np_lastfactor);
 		bi::remove (G->vr_np_target);
 		G->vr_np_target = G->world;
 		qc::VR_NPL_Next ();
@@ -319,8 +314,7 @@ void VR_NPL_Frame ()
 			return;
 		}
 		t2 = QCPP_SEQ (E (p)->weaponmodel, QS ("progs/v_nailpistol.mdl"));
-		bi::sprintf (QS ("pressed again: its nails, its own look (%s)"), E (p)->weaponmodel.bits ());
-		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+		game::checkf (t2, QS ("pressed again: its nails, its own look (%s)"), E (p)->weaponmodel.bits ());
 		if (!QI (G->vr_npl_flat))
 		{
 			bi::localcmd (QS ("vr_mock_hand_to off wbutton front 9\n"));
@@ -369,12 +363,12 @@ void VR_NPL_Frame ()
 		t2 = t2 && t3;
 		t3 = qc::VR_NPL_Total (qk::AID_NAILS);
 		F (OFS_RETURN) = qc::VR_NPL_Total (qk::AID_LAVA_NAILS);
-		bi::sprintf (QS ("a plain shot: nails %g -> %g, lava nails %g -> %g"),
-		             G->vr_npl_nails0,
-		             t3,
-		             G->vr_npl_lava0,
-		             F (OFS_RETURN));
-		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+		game::checkf (t2,
+		              QS ("a plain shot: nails %g -> %g, lava nails %g -> %g"),
+		              G->vr_npl_nails0,
+		              t3,
+		              G->vr_npl_lava0,
+		              F (OFS_RETURN));
 		// (immersive reloading is the headset's)
 		if (G->vr_npl_flat != 0.0f)
 		{
@@ -426,10 +420,10 @@ void VR_NPL_Frame ()
 			return;
 		}
 		t2 = ((E (p)->vr_pouch_aid == qk::AID_NAILS) && (E (p)->vr_pouch_kind == 18.0f)) && E (p)->vr_pouch_kind2 == 26.0f;
-		bi::sprintf (QS ("the pouch in halves: nail pistol magazines right, lava ones left (kinds %g, %g: want 18, 26)"),
-		             E (p)->vr_pouch_kind,
-		             E (p)->vr_pouch_kind2);
-		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+		game::checkf (t2,
+		              QS ("the pouch in halves: nail pistol magazines right, lava ones left (kinds %g, %g: want 18, 26)"),
+		              E (p)->vr_pouch_kind,
+		              E (p)->vr_pouch_kind2);
 		F (OFS_RETURN) = qc::VR_NailPistol_MagSize ();
 		int r = qc::VR_Reload_MakeRound (WID_NAILPISTOL,
 		                                 qk::AID_LAVA_NAILS,
@@ -438,8 +432,7 @@ void VR_NPL_Frame ()
 		                                 glm::vec3 (0.0f, 0.0f, 0.0f))
 		            .ofs ();
 		t2 = E (r)->skin == 1.0f && QCPP_SEQ (E (r)->model, QS ("progs/vr_mag_npistol.mdl"));
-		bi::sprintf (QS ("a lava magazine: %s skin %g (want 1)"), E (r)->model.bits (), E (r)->skin);
-		qc::VR_Test_Check (t2, Str (QI (F (OFS_RETURN))));
+		game::checkf (t2, QS ("a lava magazine: %s skin %g (want 1)"), E (r)->model.bits (), E (r)->skin);
 		qc::VRSetEntWeaponClip (Ent (p), qk::cVR_MainHand, 0.0f);
 		qc::VRSetEntWeaponFlags (Ent (p),
 		                         qk::cVR_MainHand,
@@ -448,8 +441,7 @@ void VR_NPL_Frame ()
 		qc::VR_Reload_SeatMagInto (qk::cVR_MainHand, Ent (r), 0.0f);
 		// VR_Test_Check(VRGetEntWeaponFlags(p, cVR_MainHand) & QVR_WPNFLAG_USE_SECONDARY_AMMO,
 		float t8 = (float)((int)(E (p)->weaponflags + (E (p)->weaponflags2 * 0.0f)) & 1);
-		bi::sprintf (QS ("the lava magazine seated: lava nails (%s)"), E (p)->weaponmodel.bits ());
-		qc::VR_Test_Check (t8, Str (QI (F (OFS_RETURN))));
+		game::checkf (t8, QS ("the lava magazine seated: lava nails (%s)"), E (p)->weaponmodel.bits ());
 		qc::VR_NPL_End ();
 		return;
 	}

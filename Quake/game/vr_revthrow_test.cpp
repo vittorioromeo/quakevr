@@ -11,6 +11,7 @@
 #include "gview/vr_revthrow_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -235,22 +236,21 @@ void VR_RT_Report ()
 	        .bits ())));
 	float t0 = spOk == qk::VR_RT_SPEARS;
 	// VR_RT_SOON * 1000, spOk, VR_RT_SPEARS, spAng / VR_RT_SPEARS, VR_RT_SOON * 1000));
-	bi::sprintf (QS ("reversed, every spear point first within %.0f ms and staying so (%g of %g; mean %.1f deg at %.0f ms)"),
-	             150.0f,
-	             spOk,
-	             qk::VR_RT_SPEARS,
-	             spAng / qk::VR_RT_SPEARS,
-	             150.0f);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("reversed, every spear point first within %.0f ms and staying so (%g of %g; mean %.1f deg at %.0f ms)"),
+	              150.0f,
+	              spOk,
+	              qk::VR_RT_SPEARS,
+	              spAng / qk::VR_RT_SPEARS,
+	              150.0f);
 	t0 = spStuck == qk::VR_RT_SPEARS;
-	bi::sprintf (QS ("... every one stuck in the wall by its point (%g of %g)"), spStuck, qk::VR_RT_SPEARS);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("... every one stuck in the wall by its point (%g of %g)"), spStuck, qk::VR_RT_SPEARS);
 	t0 = spAng < spAng1;
-	bi::sprintf (QS ("... nearer point first than with Reverse Grip Settling: Spears 0 (mean %.1f deg against %.1f; %g point first there)"),
-	             spAng / qk::VR_RT_SPEARS,
-	             spAng1 / qk::VR_RT_SPEARS,
-	             spOk1);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("... nearer point first than with Reverse Grip Settling: Spears 0 (mean %.1f deg against %.1f; %g point first there)"),
+	              spAng / qk::VR_RT_SPEARS,
+	              spAng1 / qk::VR_RT_SPEARS,
+	              spOk1);
 	float b = 1.0f;
 	while (frame.turn () && (b <= 2.0f))
 	{
@@ -261,13 +261,13 @@ void VR_RT_Report ()
 		int what = b == 1.0f ? QS ("the knight's sword").id () : QS ("the dagger").id ();
 		// VR_Test_Check(ok >= vr_rt_sumok && ang < vr_rt_sumang, sprintf("reversed, %s steadier with Reverse Grip Settling: Blades (%g of 3 point first, mean %.1f deg; at
 		t0 = (ok >= G->vr_rt_sumok) && (ang < G->vr_rt_sumang);
-		bi::sprintf (QS ("reversed, %s steadier with Reverse Grip Settling: Blades (%g of 3 point first, mean %.1f deg; at 0: %g, %.1f)"),
-		             what,
-		             ok,
-		             ang / 3.0f,
-		             G->vr_rt_sumok,
-		             G->vr_rt_sumang / 3.0f);
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("reversed, %s steadier with Reverse Grip Settling: Blades (%g of 3 point first, mean %.1f deg; at 0: %g, %.1f)"),
+		              what,
+		              ok,
+		              ang / 3.0f,
+		              G->vr_rt_sumok,
+		              G->vr_rt_sumang / 3.0f);
 		b = b + 1.0f;
 	}
 	float same = 0.0f;
@@ -283,11 +283,11 @@ void VR_RT_Report ()
 	}
 	// VR_Test_Check(same == VR_RT_THROWS, sprintf("upright, every throw as a reversed one with both leniencies 0 (%g of %g within 0.5 deg; worst %.2f): upright throws
 	t0 = same == qk::VR_RT_THROWS;
-	bi::sprintf (QS ("upright, every throw as a reversed one with both leniencies 0 (%g of %g within 0.5 deg; worst %.2f): upright throws unchanged"),
-	             same,
-	             qk::VR_RT_THROWS,
-	             worst);
-	qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("upright, every throw as a reversed one with both leniencies 0 (%g of %g within 0.5 deg; worst %.2f): upright throws unchanged"),
+	              same,
+	              qk::VR_RT_THROWS,
+	              worst);
 }
 
 // vr_revthrow_test.qc:179

@@ -11,6 +11,7 @@
 #include "gview/vr_airskewer_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -155,13 +156,13 @@ void VR_AS_Frame (Ent self)
 		}
 		int what = ternary_77521;
 		t0 = on == want && ((G->vr_as_case == 3.0f) || G->vr_as_owned);
-		bi::sprintf (QS ("case %g, %s (%.2f s; his throw %g): %s"),
-		             G->vr_as_case,
-		             what,
-		             G->vr_as_glide,
-		             G->vr_as_owned,
-		             on != 0.0f ? QS ("on the blade").id () : QS ("not on it").id ());
-		qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("case %g, %s (%.2f s; his throw %g): %s"),
+		              G->vr_as_case,
+		              what,
+		              G->vr_as_glide,
+		              G->vr_as_owned,
+		              on != 0.0f ? QS ("on the blade").id () : QS ("not on it").id ());
 		G->vr_as_owned = 0.0f;
 		if (E (g_)->vr_skewer_p != G->world)
 		{

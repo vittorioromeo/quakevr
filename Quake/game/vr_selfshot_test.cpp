@@ -11,6 +11,7 @@
 #include "gview/vr_selfshot_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 
 #ifdef QVR_TESTS
 
@@ -178,8 +179,7 @@ void VR_SST_Aimed (Ent p)
 			// (the body and both forearms posed: the next frames)
 			return;
 		}
-		bi::sprintf (QS ("the drawn body: %g parts"), bi::selfhit_info (4.0f));
-		qc::VR_Test_Check (1.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (1.0f, QS ("the drawn body: %g parts"), bi::selfhit_info (4.0f));
 		G->vr_sst_case = 0.0f;
 		qc::VR_SST_To (1.0f, 0.0f);
 		return;
@@ -236,13 +236,11 @@ void VR_SST_Aimed (Ent p)
 		}
 		int n = qc::VR_SST_Name (G->vr_sst_case).id ();
 		t0 = G->vr_ss_part == part;
-		bi::sprintf (QS ("%s: struck part %g (aimed at %g)"), n, G->vr_ss_part, part);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: struck part %g (aimed at %g)"), n, G->vr_ss_part, part);
 		float t90 = qc::VR_SST_Hp (p);
 		t0 = t90 < G->vr_sst_hp0;
 		F (OFS_RETURN) = qc::VR_SST_Hp (p);
-		bi::sprintf (QS ("%s: damage taken %g"), n, G->vr_sst_hp0 - F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: damage taken %g"), n, G->vr_sst_hp0 - F (OFS_RETURN));
 		if (G->vr_sst_case == 0.0f)
 		{
 			// (the head's reference)
@@ -252,19 +250,16 @@ void VR_SST_Aimed (Ent p)
 		if (part != qk::QVR_SS_PART_LEGS)
 		{
 			t0 = (G->vr_ss_felt > G->vr_sst_felt0) && (G->vr_ss_felt_hand == qk::cVR_OffHand);
-			bi::sprintf (QS ("%s: the off hand buzzed (%g, hand %g)"), n, G->vr_ss_felt - G->vr_sst_felt0, G->vr_ss_felt_hand);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: the off hand buzzed (%g, hand %g)"), n, G->vr_ss_felt - G->vr_sst_felt0, G->vr_ss_felt_hand);
 		}
 		t0 = ((bi::selfhit_info (2.0f) >= 0.0f) && (bi::selfhit_info (2.0f) < 1.5f)) && bi::selfhit_info (3.0f) == part;
 		t1 = bi::selfhit_info (2.0f);
-		bi::sprintf (QS ("%s: wound %.2f units from the hit, on part %g"), n, t1, bi::selfhit_info (3.0f));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("%s: wound %.2f units from the hit, on part %g"), n, t1, bi::selfhit_info (3.0f));
 		if (G->vr_sst_case == 5.0f)
 		{
 			t0 = E (p)->burn_fire != G->world;
 			F (OFS_RETURN) = qvr::vr_flare_burn.value;
-			bi::sprintf (QS ("%s: you catch fire (vr_flare_burn %g)"), n, F (OFS_RETURN));
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: you catch fire (vr_flare_burn %g)"), n, F (OFS_RETURN));
 			if (E (p)->burn_fire != G->world)
 			{
 				// (the head's damage next: no burn in it)
@@ -300,8 +295,7 @@ void VR_SST_Aimed (Ent p)
 		}
 		t0 = t0 && t1;
 		bi::selfhit_info (0.0f);
-		bi::sprintf (QS ("a line through your own head: met (%g, part %g)"), fh, F (OFS_RETURN));
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("a line through your own head: met (%g, part %g)"), fh, F (OFS_RETURN));
 		p.set (&qfields::health, 100.0f);
 		// (mid-fire: player_pain skips its frames)
 		p.set (&qfields::weaponframe, 2.0f);
@@ -313,17 +307,15 @@ void VR_SST_Aimed (Ent p)
 		t0 = 4.0f * qvr::vr_selfshot_damage.value;
 		float want = t0 * (qvr::vr_positional_damage.value != 0.0f ? qvr::vr_headshot_mult.value : 1.0f);
 		t0 = (G->vr_ss_hits > G->vr_sst_hits0) && (G->vr_ss_part == qk::QVR_SS_PART_HEAD);
-		bi::sprintf (QS ("a shot at your head: struck part %g"), G->vr_ss_part);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("a shot at your head: struck part %g"), G->vr_ss_part);
 		t0 = (qbi::fabs (headDmg - want) <= 1.0f) && (headDmg > G->vr_sst_palm);
-		bi::sprintf (QS ("your head: damage %g (a pellet's times the headshot multiplier: %g; the palm's %g)"),
-		             headDmg,
-		             want,
-		             G->vr_sst_palm);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("your head: damage %g (a pellet's times the headshot multiplier: %g; the palm's %g)"),
+		              headDmg,
+		              want,
+		              G->vr_sst_palm);
 		t0 = E (p)->pain_finished > G->time;
-		bi::sprintf (QS ("your head, mid-fire: the pain sound played (%s)"), E (p)->noise.bits ());
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("your head, mid-fire: the pain sound played (%s)"), E (p)->noise.bits ());
 		int grunt = bi::spawn ().ofs ();
 		Ent (grunt).set (&qfields::classname, QS ("monster_army"));
 		Ent (grunt).set (&qfields::flags, qk::FL_MONSTER);
@@ -347,25 +339,23 @@ void VR_SST_Aimed (Ent p)
 			t1 = E (p)->weaponframe == 3.0f;
 		}
 		t0 = t0 && t1;
-		bi::sprintf (QS ("a grunt's hit mid-fire: the pain sound played (%s), no pain frames (frame %g, was %g)"),
-		             firstNoise,
-		             firstFrame,
-		             frame0);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("a grunt's hit mid-fire: the pain sound played (%s), no pain frames (frame %g, was %g)"),
+		              firstNoise,
+		              firstFrame,
+		              frame0);
 		t0 = QCPP_SEQ (E (p)->noise, QS ("none"));
 		if (QI (t0))
 		{
 			t1 = E (p)->pain_finished == firstFinished;
 		}
 		t0 = t0 && t1;
-		bi::sprintf (QS ("a second hit at once: rate-limited, not played again (%s)"), E (p)->noise.bits ());
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("a second hit at once: rate-limited, not played again (%s)"), E (p)->noise.bits ());
 		p.set (&qfields::weaponframe, 0.0f);
 		p.set (&qfields::health, 100.0f);
 		float fa = bi::selfhit_segment (p, head + (G->v_forward * 8.0f), head + (G->v_forward * 600.0f), 0.0f, 0.0f);
 		t0 = fa < 0.0f;
-		bi::sprintf (QS ("a shot ahead from in front of your face: not met (%g)"), fa);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("a shot ahead from in front of your face: not met (%g)"), fa);
 		bi::cvar_set (QS ("vr_selfshot"), QS ("0"));
 		qc::VR_SST_Mark (p);
 		qc::VR_SST_Shoot (p, qbi::normalize (bi::selfhit_point (qk::QVR_SS_PART_OFF_HAND, 0.600000024f) - m));
@@ -387,8 +377,7 @@ void VR_SST_Aimed (Ent p)
 		                               0.0f);
 		bi::remove (Ent (guest));
 		t0 = f < 0.0f;
-		bi::sprintf (QS ("another player's segment through your hand: not met (%g)"), f);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0, QS ("another player's segment through your hand: not met (%g)"), f);
 		qc::VR_SST_End ();
 	}
 }
@@ -495,8 +484,7 @@ void VR_SST_Ordinary (Ent p)
 		G->vr_sst_nail.set (&qfields::enemy, Ent (mainNail));
 		if (G->vr_ss_hits != before)
 		{
-			bi::sprintf (QS ("pose %g: a hitscan self-hit (part %g at %v)"), G->vr_sst_case, G->vr_ss_part, G->vr_ss_at);
-			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+			game::checkf (0.0f, QS ("pose %g: a hitscan self-hit (part %g at %v)"), G->vr_sst_case, G->vr_ss_part, G->vr_ss_at);
 		}
 		qc::VR_SST_To (2.0f, 0.0f);
 		return;
@@ -518,10 +506,10 @@ void VR_SST_Ordinary (Ent p)
 			return;
 		}
 		float t0 = G->vr_ss_hits == G->vr_sst_hits0;
-		bi::sprintf (QS ("ordinary firing, %g poses, both hands, blasts, nails and bolts: %g self-hits"),
-		             10.0f,
-		             G->vr_ss_hits - G->vr_sst_hits0);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("ordinary firing, %g poses, both hands, blasts, nails and bolts: %g self-hits"),
+		              10.0f,
+		              G->vr_ss_hits - G->vr_sst_hits0);
 		qc::VR_SST_End ();
 	}
 }
@@ -556,8 +544,7 @@ void VR_SelfShotTest_Frame ()
 	}
 	if ((G->time - G->vr_sst_t0) > qk::VR_SST_GIVEUP)
 	{
-		bi::sprintf (QS ("timed out: test %g, case %g, state %g"), ask, G->vr_sst_case, G->vr_sst_s);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: test %g, case %g, state %g"), ask, G->vr_sst_case, G->vr_sst_s);
 		qc::VR_SST_End ();
 		return;
 	}

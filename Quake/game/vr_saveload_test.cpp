@@ -7,6 +7,7 @@
 #include "gview/vr_saveload_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -56,13 +57,11 @@ float VR_SLTest_Grunts ()
 			}
 			float d = ternary;
 			float t0 = d < qk::VR_SLT_HAND_NEAR;
-			bi::sprintf (QS ("armed kind %g at %v: its gun %.1f from its hand"), E (e)->vr_ag_kind, E (e)->origin, d);
-			qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("armed kind %g at %v: its gun %.1f from its hand"), E (e)->vr_ag_kind, E (e)->origin, d);
 			if (E (e)->vr_ag_kind == 0.0f)
 			{
 				t0 = !qc::VR_AM_HasSpell (Ent (e));
-				bi::sprintf (QS ("the grunt at %v: no spell"), E (e)->origin);
-				qc::VR_Test_Check (t0, game::Str (QI (F (OFS_RETURN))));
+				game::checkf (t0, QS ("the grunt at %v: no spell"), E (e)->origin);
 			}
 		}
 		e = bi::nextent (Ent (e)).ofs ();
@@ -77,16 +76,15 @@ void VR_SLTest_Hands (Ent p, game::Str when)
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_MainHand) == WID_SHOTGUN, sprintf("%s: the main hand holds the shotgun (%g)", when,
 	float t2 = (E (p)->weapon + (E (p)->weapon2 * 0.0f)) == WID_SHOTGUN;
 	// VRGetEntWeapon(p, cVR_MainHand)));
-	bi::sprintf (QS ("%s: the main hand holds the shotgun (%g)"), when, E (p)->weapon + (E (p)->weapon2 * 0.0f));
-	qc::VR_Test_Check (t2, game::Str (QI (F (OFS_RETURN))));
+	game::checkf (t2, QS ("%s: the main hand holds the shotgun (%g)"), when, E (p)->weapon + (E (p)->weapon2 * 0.0f));
 	// VR_Test_Check(VRGetEntWeapon(p, cVR_OffHand) == WID_FIST, sprintf("%s: the off hand empty (%g, %s)", when,
 	int t7 = QI (((E (p)->weapon * 0.0f) + E (p)->weapon2) == 0.0f);
 	// VRGetEntWeapon(p, cVR_OffHand), p.weaponmodel2));
-	bi::sprintf (QS ("%s: the off hand empty (%g, %s)"),
-	             when,
-	             (E (p)->weapon * 0.0f) + E (p)->weapon2,
-	             E (p)->weaponmodel2.bits ());
-	qc::VR_Test_Check (QF (t7), game::Str (QI (F (OFS_RETURN))));
+	game::checkf (QF (t7),
+	              QS ("%s: the off hand empty (%g, %s)"),
+	              when,
+	              (E (p)->weapon * 0.0f) + E (p)->weapon2,
+	              E (p)->weaponmodel2.bits ());
 }
 
 // vr_saveload_test.qc:66

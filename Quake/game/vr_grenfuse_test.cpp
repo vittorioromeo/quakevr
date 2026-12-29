@@ -9,6 +9,7 @@
 #include "gview/vr_grenfuse_test.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "game_test.h"
 #include "vr/vr_weapon_ids.h"
 
 #ifdef QVR_TESTS
@@ -173,8 +174,7 @@ void VR_GFT_Run (Ent p)
 		G->vr_gft_g = qc::VR_GFT_Launch (p);
 		if (G->vr_gft_g == G->world)
 		{
-			bi::sprintf (QS ("%s: none made"), n);
-			qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+			game::checkf (0.0f, QS ("%s: none made"), n);
 			qc::VR_GFT_End ();
 			QCPP_LEAVE ();
 			return;
@@ -182,8 +182,7 @@ void VR_GFT_Run (Ent p)
 		if (G->vr_gft_case == 3.0f)
 		{
 			t0 = !E (G->vr_gft_g)->vr_gren_lit;
-			bi::sprintf (QS ("%s: not lit as it is thrown"), n);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: not lit as it is thrown"), n);
 		}
 		else
 		{
@@ -192,8 +191,7 @@ void VR_GFT_Run (Ent p)
 			             G->vr_gft_case == 0.0f ? QS ("armed").id () : QS ("thrown").id ());
 			qc::VR_Test_Check (E (G->vr_gft_g)->vr_gren_lit, Str (QI (F (OFS_RETURN))));
 			t0 = qbi::fabs (E (G->vr_gft_g)->vr_gren_full - fuse) < 0.00100000005f;
-			bi::sprintf (QS ("%s: its ticks timed to its %.2f s fuse (%.2f s)"), n, fuse, E (G->vr_gft_g)->vr_gren_full);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: its ticks timed to its %.2f s fuse (%.2f s)"), n, fuse, E (G->vr_gft_g)->vr_gren_full);
 		}
 		qc::VR_GFT_To (2.0f, 0.0f);
 		QCPP_LEAVE ();
@@ -234,31 +232,27 @@ void VR_GFT_Run (Ent p)
 			bi::sprintf (QS ("%s: grabbed at %.1f s"), n, qk::VR_GFT_GRABAT);
 			qc::VR_Test_Check (G->vr_gft_grab, Str (QI (F (OFS_RETURN))));
 			t0 = (G->vr_gren_rearms - G->vr_gft_rearm0) == 1.0f;
-			bi::sprintf (QS ("%s: the restart cue played once (%g)"), n, G->vr_gren_rearms - G->vr_gft_rearm0);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: the restart cue played once (%g)"), n, G->vr_gren_rearms - G->vr_gft_rearm0);
 			t0 = ticks <= (G->vr_gft_tk1 + 1.0f);
-			bi::sprintf (QS ("%s: one tick stream, not two (%g ticks vs %g in a plain fuse)"), n, ticks, G->vr_gft_tk1);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: one tick stream, not two (%g ticks vs %g in a plain fuse)"), n, ticks, G->vr_gft_tk1);
 		}
 		// VR_Test_Check(dt >= fuse - 0.001 && dt <= fuse + 2 * VR_GFT_FRAME, sprintf("%s: went off %.3f s after it was %s (the fuse %.2f s)",
 		t0 = dt >= (fuse - 0.00100000005f) && dt <= (fuse + 0.0277999993f);
-		bi::sprintf (QS ("%s: went off %.3f s after it was %s (the fuse %.2f s)"),
-		             n,
-		             dt,
-		             G->vr_gft_case == 0.0f ? QS ("armed").id () : QS ("thrown").id (),
-		             fuse);
-		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+		game::checkf (t0,
+		              QS ("%s: went off %.3f s after it was %s (the fuse %.2f s)"),
+		              n,
+		              dt,
+		              G->vr_gft_case == 0.0f ? QS ("armed").id () : QS ("thrown").id (),
+		              fuse);
 		if (G->vr_gft_case == 3.0f)
 		{
 			t0 = ticks == 0.0f;
-			bi::sprintf (QS ("%s: no ticks (%g)"), n, ticks);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: no ticks (%g)"), n, ticks);
 		}
 		else
 		{
 			t0 = ticks >= qk::VR_GFT_TICKS;
-			bi::sprintf (QS ("%s: its countdown ticked %g times"), n, ticks);
-			qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+			game::checkf (t0, QS ("%s: its countdown ticked %g times"), n, ticks);
 		}
 		switch (qcpp_case (G->vr_gft_case))
 		{
@@ -289,16 +283,15 @@ void VR_GFT_Run (Ent p)
 	float lo = qbi::min_ (G->vr_gft_dt0, qbi::min_ (G->vr_gft_dt1, G->vr_gft_dt2));
 	float hi = qbi::max_ (G->vr_gft_dt0, qbi::max_ (G->vr_gft_dt1, G->vr_gft_dt2));
 	t0 = (hi - lo) <= qk::VR_GFT_FRAME;
-	bi::sprintf (QS ("hand, launcher and ogre grenades go off within a frame of each other (%.3f, %.3f, %.3f s)"),
-	             G->vr_gft_dt0,
-	             G->vr_gft_dt1,
-	             G->vr_gft_dt2);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0,
+	              QS ("hand, launcher and ogre grenades go off within a frame of each other (%.3f, %.3f, %.3f s)"),
+	              G->vr_gft_dt0,
+	              G->vr_gft_dt1,
+	              G->vr_gft_dt2);
 	lo = qbi::min_ (G->vr_gft_tk0, qbi::min_ (G->vr_gft_tk1, G->vr_gft_tk2));
 	hi = qbi::max_ (G->vr_gft_tk0, qbi::max_ (G->vr_gft_tk1, G->vr_gft_tk2));
 	t0 = (hi - lo) <= 1.0f;
-	bi::sprintf (QS ("and tick alike (%g, %g, %g ticks)"), G->vr_gft_tk0, G->vr_gft_tk1, G->vr_gft_tk2);
-	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
+	game::checkf (t0, QS ("and tick alike (%g, %g, %g ticks)"), G->vr_gft_tk0, G->vr_gft_tk1, G->vr_gft_tk2);
 	qc::VR_GFT_End ();
 	QCPP_LEAVE ();
 	return;
@@ -337,8 +330,7 @@ void VR_GrenFuseTest_Frame ()
 	}
 	if ((G->time - G->vr_gft_t0) > qk::VR_GFT_GIVEUP)
 	{
-		bi::sprintf (QS ("timed out: case %g, state %g"), G->vr_gft_case, G->vr_gft_s);
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
+		game::checkf (0.0f, QS ("timed out: case %g, state %g"), G->vr_gft_case, G->vr_gft_s);
 		qc::VR_GFT_End ();
 		return;
 	}
