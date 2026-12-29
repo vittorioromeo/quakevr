@@ -292,6 +292,14 @@ void trackPose(entity_t* e)
     }
 }
 
+// A listen server can already have moved the origin to the new pelvis in this message.
+void animationBase(const entity_t* e, vec3_t origin, vec3_t angles, bool now)
+{
+    const bool moved = !now && e->msgtime == cl.mtime[0];
+    VectorCopy(moved ? e->msg_origins[1] : e->origin, origin);
+    VectorCopy(moved ? e->msg_angles[1] : e->angles, angles);
+}
+
 // The animated model of `e` as it would be drawn now (its lerp; its place last frame; the .mdl's vertices in the
 // world), for comparing a ragdoll's first frame with it (vr_debug_ragdoll).
 void animatedVertices(const entity_t* e, za::Vector<glm::vec3>& out, int& pose1, int& pose2, float& blend, bool now = false)
@@ -300,11 +308,7 @@ void animatedVertices(const entity_t* e, za::Vector<glm::vec3>& out, int& pose1,
     animatedPoses(e, hdr, pose1, pose2, blend);
     float  m16[16];
     vec3_t origin, angles;
-    // Where it was drawn last frame: the message before this frame's (the server moved its origin to follow the pelvis
-    // as the ragdoll was made: writeRagdoll; a listen server sends one a frame). `now`: where it is drawn this frame.
-    const bool moved = !now && e->msgtime == cl.mtime[0];
-    VectorCopy(moved ? e->msg_origins[1] : e->origin, origin);
-    VectorCopy(moved ? e->msg_angles[1] : e->angles, angles);
+    animationBase(e, origin, angles, now);
     if (now && r_lerpmove.value && (e->lerpflags & LERP_MOVESTEP) && !(e->lerpflags & LERP_RESETMOVE))
     {
         // (A monster's steps lerped as R_SetupEntityTransform does, without changing the entity.)
@@ -742,6 +746,82 @@ bool checkSeatLead(const SeatCtx& first, const SeatCtx& second)
 #endif
 namespace detail
 {
+double drawTime(const Published& p)
+{
+    return p.net ? netDraw.clock : cl.time;
+}
+
+void startAnimationBlend(Published& p, const entity_t* e)
+{
+    auto& a    = p.animation;
+    a.duration = a.weight = 0.f;
+    if (p.rig->piece || p.rig->authored || !r_lerpmodels.value || agarms::active(e))
+        return;
+    const auto* hdr = static_cast<const aliashdr_t*>(Mod_Extradata(e->model));
+    if (!hdr || hdr->numframes <= 0)
+        return;
+    animatedPoses(e, hdr, a.from, a.to, a.blend);
+    if (a.blend >= 1.f || (a.from == a.to && a.blend > 0.f))
+        return;
+    vec3_t origin, angles;
+    animationBase(e, origin, angles, false);
+    float m[16];
+    R_EntityMatrix(m, origin, angles, ENTSCALE_DEFAULT);
+    a.origin = {origin[0], origin[1], origin[2]};
+    if (glm::distance(p.pos[0], a.origin) >= ragdollTeleport)
+        return;
+    a.turn       = glm::quat_cast(glm::mat3{m[0], m[1], m[2], m[4], m[5], m[6], m[8], m[9], m[10]});
+    a.start      = drawTime(p);
+    a.duration   = za::clamp(e->lerptime * (1.f - a.blend), 0.05f, 0.1f);
+    p.drawnFrame = -1;
+}
+
+// Let the last visible pose finish its transition into the moving body. The client
+// can still be near the start of a swing when the server takes the new frame.
+void finishAnimation(Published& p, double now)
+{
+    auto& a = p.animation;
+    if (a.duration <= 0.f)
+        return;
+    const float t = static_cast<float>(now - a.start) / a.duration;
+    if (t < 0.f || t >= 1.f)
+    {
+        a.duration = a.weight = 0.f;
+        return;
+    }
+    a.weight = a.from != a.to ? 1.f - t : 0.f;
+    for (int b = 0; b < p.bodies; ++b)
+    {
+        const auto i = static_cast<za::SizeT>(b);
+        glm::quat  r0, r1;
+        glm::vec3  x0, x1;
+        bonePose(*p.rig, a.from, b, r0, x0);
+        bonePose(*p.rig, a.to, b, r1, x1);
+        const auto&     bone  = p.rig->bones[b];
+        const glm::quat local = glm::slerp(r0, r1, a.blend);
+        const glm::quat r     = a.turn * local;
+        const glm::vec3 x = a.origin + a.turn * (ragpose::blendOrigin(bone.pivot, r0, x0, r1, x1, a.blend, local) * p.scale);
+        const glm::quat turn = glm::slerp(r, p.drawRot[i], t);
+        p.drawPos[i] = ragpose::blendOrigin(p.rig->bones[b].pivot * p.scale, r, x, p.drawRot[i], p.drawPos[i], t, turn);
+        p.drawRot[i] = turn;
+    }
+}
+
+// Alias interpolation moves each vertex linearly. Match its shortening about the
+// joint, too, then fade it out. Keep the basis nonsingular even for a half turn.
+glm::mat3 aliasCorrection(const Published& p, int b)
+{
+    const auto& a = p.animation;
+    glm::quat   from, to;
+    glm::vec3   unused;
+    bonePose(*p.rig, a.from, b, from, unused);
+    bonePose(*p.rig, a.to, b, to, unused);
+    const glm::quat local   = glm::slerp(from, to, a.blend);
+    const glm::mat3 linear  = glm::mat3_cast(from) * (1.f - a.blend) + glm::mat3_cast(to) * a.blend;
+    const glm::mat3 stretch = glm::mat3_cast(glm::conjugate(local)) * linear - glm::mat3{1.f};
+    return glm::mat3_cast(p.drawRot[static_cast<za::SizeT>(b)]) * stretch * (za::min(a.weight, 0.999f) * p.scale);
+}
+
 void drawnPose(int num)
 {
     Published& p         = draw.pose(num);
@@ -754,7 +834,7 @@ void drawnPose(int num)
     p.drawnFrame     = host_framecount;
     p.drawLead       = glm::vec3{0.f};
     float        f   = 1.f;
-    const double now = p.net ? netDraw.clock : cl.time; // (a remote server's: its entities' clock, netragdoll)
+    const double now = drawTime(p);
     if ((p.net || (vr_ragdoll_smooth.value != 0.f && !cl_nolerp.value)) && p.time > p.prevTime)
     {
         f = za::clamp(static_cast<float>((now - p.prevTime) / (p.time - p.prevTime)), 0.f, 1.f);
@@ -773,6 +853,8 @@ void drawnPose(int num)
         p.drawRot[i]          = glm::slerp(p.prevRot[i], p.rot[i], f);
         p.drawPos[i] = ragpose::blendOrigin(pivot, p.prevRot[i], p.prevPos[i], p.rot[i], p.pos[i], f, p.drawRot[i]);
     }
+    if (p.drawn)
+        finishAnimation(p, now);
     if (!p.rig->piece && p.trailFrame != p.drawnFrame)
     {
         p.trailFrame = p.drawnFrame; // one trail for this pose across all seat draws
@@ -1206,7 +1288,8 @@ void swapModels()
         }
         if (!p.drawn)
         {
-            draw.pose(num).drawn = true;
+            p.drawn = true;
+            startAnimationBlend(p, e);
             if (vr_debug_ragdoll.value && !p.rig->piece)
             {
                 // Its first frame drawn against what the animated model would have drawn now: the switch unseen.
@@ -1280,6 +1363,12 @@ void swapModels()
             const bool shown = b < p.bodies && !cut && !(viewHidden & (1u << b));
             glm::mat3  r     = shown ? glm::mat3_cast(p.drawRot[static_cast<za::SizeT>(b)]) * p.scale : glm::mat3{0.f};
             glm::vec3  t     = shown ? p.drawPos[static_cast<za::SizeT>(b)] - s.ref : glm::vec3{0.f};
+            if (shown && p.animation.weight > 0.f)
+            {
+                const glm::mat3 d = aliasCorrection(p, b);
+                r += d;
+                t -= d * p.rig->bones[b].pivot;
+            }
             if (cut)
             {
                 const Neck n = neckOf(*p.rig, p.cut, p.scale, b, p.drawRot.data(), p.drawPos.data());
@@ -1582,6 +1671,13 @@ bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>*
     const auto&      rots    = asDrawn ? p.drawRot : p.rot;
     const auto&      poss    = asDrawn ? p.drawPos : p.pos;
     const NetPose    pose{p.rig, p.bodies, p.cut, p.bleeds, p.scale, p.time, rots.data(), poss.data()};
+    if (asDrawn && p.animation.weight > 0.f)
+    {
+        za::Array<glm::mat3, maxBones> correction;
+        for (int b = 0; b < p.bodies; ++b)
+            correction[static_cast<za::SizeT>(b)] = aliasCorrection(p, b);
+        return skin(pose, out, normals, correction.data());
+    }
     return skin(pose, out, normals);
 }
 

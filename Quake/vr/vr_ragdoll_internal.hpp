@@ -53,6 +53,15 @@ struct Published
     bool  bleeds{true};   // its limbs flung fast leave blood trails (publish's `bleeds`: not an unwounded live one's)
     float scale{1.f};
     bool  drawn{false}; // the client has drawn it (its first frame: compared with the animated mesh, vr_debug_ragdoll)
+    // The part of an alias frame still to play when physics took over.
+    struct
+    {
+        double    start{};
+        int       from{}, to{};
+        float     blend{}, duration{}, weight{};
+        glm::quat turn{};
+        glm::vec3 origin{};
+    } animation;
     qmodel_t* skinned{nullptr}; // its skinned model as last found (skinnedOf: checked before each use, found again if stale)
     za::Array<glm::quat, maxBones> rot{};
     za::Array<glm::vec3, maxBones> pos{};

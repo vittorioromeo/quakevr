@@ -599,9 +599,9 @@ def named(t, name):
     return [(t, "cmd echo MARK " + name), (t + 0.01, "cmd vr_ragdoll_list"), (t + 0.02, "cmd vr_foegrab_status")]
 
 
-def play(name, mon, keys, wait=400, extra=""):
+def play(name, mon, keys, wait=400, extra="", take=40):
     path = motion("raggrab_" + name, keys)
-    return run(name, pre(mon, extra="tune vr_foegrab_raggrab_free 10" + extra) +
+    return run(name, pre(mon, extra="tune vr_foegrab_raggrab_free 10" + extra, take=take) +
                f";vr_mock_play {path};wait{wait};-grabmain;wait5;toggleconsole;quit")
 
 
@@ -621,11 +621,18 @@ def case_kindlook():
         if skipped("kindlook", kind, cls, flat):
             continue
         apart = [float(x) for x in re.findall(r"joints: at most ([\d.]+) units apart", flat)]
-        first = re.search(r"first drawn: the animated mesh \(poses [^)]*\) to the ragdoll's: ([\d.]+) units rms, ([\d.]+) at most", flat)
+        first_frame = r"first drawn: the animated mesh \(poses [^)]*\) to the ragdoll's: ([\d.]+) units rms, ([\d.]+) at most"
+        first = re.search(first_frame, flat)
         rms = float(first.group(1)) if first else 99.0
         verdict(cls == want and len(apart) >= 3 and max(apart) <= 1.0 and rms <= 3.0 and not bad(flat),
                 f"{kind} held and led aside: its joints at most {max(apart or [99.0]):.2f} units apart at {len(apart)} looks, taken "
                 f"{rms:.2f} units rms from its animation's pose ({first.group(2) if first else '-'} at most)")
+        if kind == "miniboss":
+            # Halfway through the sword swing the alias mesh is shorter than its rigid bones.
+            swing = play("kindlook_swing", spawn, keys, wait=200, take=43)
+            mid = re.search(first_frame, swing)
+            verdict(taken(swing)[0] == want and mid and float(mid[1]) <= 3 and float(mid[2]) <= 20 and not bad(swing),
+                    f"sword swing to a limb grab: {mid[0] if mid else 'no drawn handoff'}")
 
 
 def case_kindsave():

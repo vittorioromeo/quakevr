@@ -1,5 +1,6 @@
 #pragma once
 #include "vr_ragdoll.hpp"
+#include <glm/mat3x3.hpp>
 
 namespace qvr::ragdoll
 {
@@ -15,5 +16,8 @@ struct Neck
 };
 inline constexpr float neckShrink = 1e-3f;
 [[nodiscard]] Neck neckOf(const Rig& rig, za::U32 cut, float scale, int bone, const glm::quat* rots, const glm::vec3* poss);
-[[nodiscard]] bool skin(const NetPose& pose, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals);
+[[nodiscard]] bool skin(const NetPose&         pose,
+                        za::Vector<glm::vec3>& out,
+                        za::Vector<glm::vec3>* normals,
+                        const glm::mat3*       aliasCorrection = nullptr);
 } // namespace qvr::ragdoll

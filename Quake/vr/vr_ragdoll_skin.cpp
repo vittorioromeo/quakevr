@@ -23,7 +23,7 @@ Neck neckOf(const Rig& rig, za::U32 cut, float scale, int b, const glm::quat* ro
     return n;
 }
 
-bool skin(const NetPose& p, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals)
+bool skin(const NetPose& p, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, const glm::mat3* aliasCorrection)
 {
     const Rig&  rig  = *p.rig;
     const auto* rots = p.rot;
@@ -62,6 +62,8 @@ bool skin(const NetPose& p, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* n
                        : poss[0];
         };
         out[static_cast<za::SizeT>(v)] = place(b);
+        if (aliasCorrection && !cut && b < p.bodies)
+            out[static_cast<za::SizeT>(v)] += aliasCorrection[b] * (r - rig.bones[b].pivot);
         if ((rig.authored || rig.piece) && v < static_cast<int>(rig.weights.size()))
         {
             // (the authored rig's blend, as its skinned copy draws it: a cut bone's share at the neck, a hidden one's
@@ -85,6 +87,11 @@ bool skin(const NetPose& p, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* n
             (*normals)[static_cast<za::SizeT>(v)] = cut            ? neck.rot * n
                                                     : b < p.bodies ? rots[static_cast<za::SizeT>(b)] * n
                                                                    : glm::vec3{0.f};
+            if (aliasCorrection && !cut && b < p.bodies && p.scale > 0.f)
+            {
+                glm::vec3& normal = (*normals)[static_cast<za::SizeT>(v)];
+                normal            = glm::normalize(normal + aliasCorrection[b] * n / p.scale);
+            }
         }
     }
     return true;
