@@ -2805,8 +2805,12 @@ void buildWorld()
             Decal& d = decals[k];
             if (d.bucketsMask != shape) // (new, or the grid's size changed)
             {
-                d.buckets.clear();
-                worldBuckets(worldDecals[k], worldBox(worldDecals[k], d.pit != 0), static_cast<float>(cell), mask, d.buckets);
+                // The reserved tail is unused until the prefix pass. Gather there first so the mark
+                // can retain its exact list without repeatedly growing its own buffer during a burst.
+                const auto start = worldGrid.size();
+                worldBuckets(worldDecals[k], worldBox(worldDecals[k], d.pit != 0), static_cast<float>(cell), mask, worldGrid);
+                d.buckets.assignRange(worldGrid.begin() + start, worldGrid.end());
+                worldGrid.resize(start, 0u);
                 d.bucketsMask = shape;
             }
             bool room = true;
