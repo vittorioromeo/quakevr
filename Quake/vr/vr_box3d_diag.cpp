@@ -941,6 +941,9 @@ void startup()
     Cmd_AddCommand("vr_physics_steptime", steptime_f);
     Cmd_AddCommand("vr_physics_frametime", frametime_f);
     Cmd_AddCommand("vr_physics_mtbench", mtbench_f);
+#ifndef QVR_NO_TESTS
+    Cmd_AddCommand("vr_ragdrive_test", driveCheck_f);
+#endif
     Cmd_AddCommand("vr_physics_blast", blast_f);
     Cmd_AddCommand("vr_physics_sink", sink_f);
     Cmd_AddCommand("vr_prop_press_test", pressTest_f);

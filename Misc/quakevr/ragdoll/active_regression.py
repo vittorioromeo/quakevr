@@ -14,6 +14,11 @@ from fixed_scene import require, run, settings
 def main():
     args = settings("active-regression", argparse.ArgumentParser(description=__doc__))
     firing = "map vrfiringrange;wait30;god;notarget;"
+    drive = run(args, "drive", firing + "vr_ragdrive_test")
+    rates = re.findall(r"^drivecheck: (\d+) Hz, (\d+) pieces, errors .* PASS$", drive, re.M)
+    require([(int(hz), int(n)) for hz, n in rates] ==
+            [(10, 3), (20, 3), (30, 2), (45, 1), (72, 1), (90, 1), (120, 1)],
+            "single impulse and sustained force and torque agree across frame rates")
     knockdown = firing + "vr_knockdown_surprise 0;vr_knockdown_chance 100;"
     shove = "sv_random_seed 1;" + knockdown
     cap = run(args, "capacity", shove +
@@ -63,6 +68,23 @@ def main():
     swimming = run(args, "shore", pool + "wait900")
     require("down alive in water" in swimming and "ragswim " in swimming and "gets up after" in swimming,
             "living swimmer finds shore and gets up")
+    # Keep both the swimming and get-up searches in place, below the lip of the test hall pool.
+    blocked = ("tune vr_knockdown_water_search 0;tune vr_knockdown_search 0;"
+               "tune vr_knockdown_water_climb 0;")
+    rescue = run(args, "wait-for-shore", blocked + "tune vr_knockdown_water_giveup 0;" + pool +
+                 "wait520;vr_ragdoll_active_list;echo SHORE_AVAILABLE;tune vr_knockdown_water_search 256;"
+                 "tune vr_knockdown_search 96;tune vr_knockdown_water_climb 48;wait720;vr_ragdoll_list")
+    before, _, after = rescue.partition("SHORE_AVAILABLE")
+    require("1 driven now" in before and "no room to get up" in before and "gets up after" not in before and
+            "up where it floats" not in rescue and "gets up after" in after and "vr_ragdoll_list: 0" in after,
+            "zero timeout keeps swimming until a bank is reachable")
+    timeout = run(args, "water-timeout", blocked + "tune vr_knockdown_water_giveup 1.5;" + pool +
+                  "wait520;vr_ragdoll_active_list")
+    due = re.search(r"get-up due after ([\d.]+) s", timeout)
+    up = re.search(r"gets up after ([\d.]+) s", timeout)
+    require(due and up and 1.45 <= float(up[1]) - float(due[1]) < 2.2 and
+            "up where it floats" in timeout and "0 driven now" in timeout,
+            "the water timeout starts at the failed get-up")
     dying = run(args, "swim-death", pool + "wait100;vr_knockdown_test 3;wait700")
     effort = re.findall(r"^ragswim .*? v ([0-9.]+)", dying, re.M)
     require(effort and float(effort[0]) > 0.9 and float(effort[-1]) < 0.2,
@@ -76,6 +98,26 @@ def main():
     require("raggoal: hand" in before and "recovers from its stagger" in after and
             after.count("stagger:") >= 10 and "raggoal: hand" not in "".join(after.split("stagger:")[:10]),
             "guard owns the arms during stagger and releases them")
+
+    # A roll below the knockdown chance commits the stagger to a fall. The reloaded
+    # stagger starts without travel, so it can already be motionless on its first step.
+    for elite in (0, 1):
+        for chance, balance, expected in (("0.01", "1.00", "recovers from its stagger"),
+                                          ("100", "0.00", "staggered and fell")):
+            begin = (f"sv_random_seed 7;skill 2;vr_elite_spawn 1;tune vr_elite_spawn_chance {elite};" +
+                     firing + "developer 1;vr_knockdown_debug 1;vr_knockdown_surprise 0;vr_agrunt_repl 1;"
+                     f"vr_knockdown_chance {chance};vr_physics_spawn monster_army 60;wait40;"
+                     "vr_knockdown_test 21;wait15;")
+            for saved in (0, 1):
+                reload = "save qvr_elite;wait5;load qvr_elite;" if saved else ""
+                label = f"stagger-{elite}-{chance}-{saved}"
+                log = run(args, label, begin + reload + "wait230")
+                phases = log.split("Loading game from qvr_elite.sav")
+                pace = "paced: its staggers 1.75x, its rise 1.75x"
+                require(len(phases) == 1 + saved and expected in phases[-1] and
+                        all((pace in phase) == bool(elite) and f"balance {balance}" in phase for phase in phases) and
+                        (not saved or "stagger begun again (a loaded game)" in phases[1]),
+                        f"{label} keeps pace, balance and outcome")
 
     # Apply the same one-handed shove just before and after the late-rise threshold. The roll
     # and initial pull-in have finished by both samples and are outside the playback clock.

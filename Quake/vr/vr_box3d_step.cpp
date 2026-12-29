@@ -734,31 +734,42 @@ void liftAgain()
     }
     for (const RagdollBodies& r : world->ragdolls) // (ragdollsInLiquids')
     {
-        const bool driven = r.driveForceAt == qcvm->time; // (driveActive's, this frame)
-        for (int b = 0; r.num > 0 && b < r.count; b++)
-        {
-            const auto     i    = static_cast<za::SizeT>(b);
-            const b3BodyId body = r.body[i];
-            if (partCut(r, b) || !b3Body_IsValid(body))
-            {
-                continue;
-            }
-            if (r.lift[i] != 0.f)
-            {
-                b3Body_ApplyForceToCenter(body, b3Vec3{0.f, 0.f, r.lift[i]}, false);
-            }
-            if (driven && r.driveForce[i] != glm::vec3{0.f})
-            {
-                b3Body_ApplyForceToCenter(body, b3v(r.driveForce[i]), false); // (awake: drive() woke it)
-            }
-            if (driven && r.driveTorque[i] != glm::vec3{0.f})
-            {
-                b3Body_ApplyTorque(body, b3v(r.driveTorque[i]), false);
-            }
-        }
+        repeatRagdollForces(r, qcvm->time);
     }
 }
 } // namespace
+
+int stepPieces(float dt)
+{
+    // At most three pieces of up to 1/30 s after a hitch. Quake caps a frame at 0.1 s.
+    return CLAMP(1, static_cast<int>(za::ceil(dt * 45.f - 0.01f)), 3);
+}
+
+void repeatRagdollForces(const RagdollBodies& r, double now)
+{
+    const bool driven = r.driveForceAt == now; // (driveActive's, this frame)
+    for (int b = 0; r.num > 0 && b < r.count; b++)
+    {
+        const auto     i    = static_cast<za::SizeT>(b);
+        const b3BodyId body = r.body[i];
+        if (partCut(r, b) || !b3Body_IsValid(body))
+        {
+            continue;
+        }
+        if (r.lift[i] != 0.f)
+        {
+            b3Body_ApplyForceToCenter(body, b3Vec3{0.f, 0.f, r.lift[i]}, false);
+        }
+        if (driven && r.driveForce[i] != glm::vec3{0.f})
+        {
+            b3Body_ApplyForceToCenter(body, b3v(r.driveForce[i]), false); // (awake: drive() woke it)
+        }
+        if (driven && r.driveTorque[i] != glm::vec3{0.f})
+        {
+            b3Body_ApplyTorque(body, b3v(r.driveTorque[i]), false);
+        }
+    }
+}
 
 // Ragdolls and corpses in water, slime and lava (NOTES.md start_2026-10-09_15-27-59; before, they fell through a pool at
 // full gravity and landed on its floor at full speed): each part lifted by how deep it is in it, its weight times the
@@ -2245,9 +2256,7 @@ extern "C" void VR_PhysicsFrameEnd(void)
     za::Vector<za::Pair<int, int>>& impacts = world->impacts;
     impacts.clear();
     world->shocks.clear();
-    // (At most three: after a hitch (a level's load, a saved game, a slow frame; Quake's frame time is at most a tenth
-    // of a second) the step catches up in pieces of up to 1/30 s rather than adding more steps to the slow frame.)
-    const int pieces   = CLAMP(1, static_cast<int>(za::ceil(dt * 45.f - 0.01f)), 3);
+    const int pieces   = stepPieces(dt);
     const int substeps = CLAMP(1, static_cast<int>(vr_box3d_substeps.value), 8);
     {
         QVR_PROFILE("box3d step");

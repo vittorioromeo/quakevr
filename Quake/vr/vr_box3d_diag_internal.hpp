@@ -28,6 +28,9 @@ void blast_f();
 void steptime_f();
 void frametime_f();
 void mtbench_f();
+#ifndef QVR_NO_TESTS
+void driveCheck_f();
+#endif
 void ragdollArmTest_f();
 void ragdollSpeeds_f();
 void ragdollList_f();

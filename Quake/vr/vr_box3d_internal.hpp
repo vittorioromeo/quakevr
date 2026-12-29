@@ -570,6 +570,8 @@ struct Recovery
     double due{0.0};     // its next think, as of the last step
 };
 [[nodiscard]] bool partCut(const RagdollBodies& r, int b);
+[[nodiscard]] int  stepPieces(float dt);
+void               repeatRagdollForces(const RagdollBodies& r, double now);
 [[nodiscard]] int  partsLeft(const RagdollBodies& r);
 
 // The most shapes a body has: a gun's convex pieces (vr_box3d_gun_pieces, at most maxGunPieces) and its seated

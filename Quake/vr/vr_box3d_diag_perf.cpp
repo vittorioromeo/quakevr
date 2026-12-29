@@ -16,6 +16,7 @@
 #include "Zancle/Vocabulary/UniquePtr.hpp"
 #include "cvars/vr_cvars_box3d.hpp"
 #include "vr_jobs.hpp"
+#include "vr_ragactive.hpp"
 #include "vr_stats.hpp"
 
 #include "vr_box3d_diag_internal.hpp"
@@ -28,6 +29,65 @@
 
 namespace box3d::detail
 {
+
+#ifndef QVR_NO_TESTS
+// A single spherical part without contacts lets us check the integrated force and torque against
+// F/m and torque/I. A hit is an impulse, so only the sustained drive should be repeated.
+void driveCheck_f()
+{
+    for (const int hz : {10, 20, 30, 45, 72, 90, 120})
+    {
+        b3WorldDef wd      = b3DefaultWorldDef();
+        wd.gravity         = b3Vec3_zero;
+        const b3WorldId id = b3CreateWorld(&wd);
+        const auto      r  = za::makeUnique<RagdollBodies>();
+        r->num = r->count     = 1;
+        b3BodyDef bd          = b3DefaultBodyDef();
+        bd.type               = b3_dynamicBody;
+        const b3BodyId   body = r->body[0] = b3CreateBody(id, &bd);
+        const b3ShapeDef shape             = b3DefaultShapeDef();
+        const b3Sphere   sphere{b3Vec3_zero, 0.5f};
+        b3CreateSphereShape(body, &shape, &sphere);
+        const float      mass    = b3Body_GetMass(body);
+        const float      inertia = 0.4f * mass * sphere.radius * sphere.radius;
+        const float      dt      = 1.f / static_cast<float>(hz);
+        const int        pieces  = stepPieces(dt);
+        ragactive::Parts part;
+        part.body   = r->body.data();
+        part.count  = 1;
+        part.force  = r->driveForce.data();
+        part.torque = r->driveTorque.data();
+        b3Body_ApplyLinearImpulseToCenter(body, b3Vec3{0.f, mass, 0.f}, true);
+        for (int tick = 0; tick < hz; tick++)
+        {
+            r->driveForce[0] = r->driveTorque[0] = {};
+            r->driveForceAt                      = tick;
+            ragactive::detail::pushPart(part, 0, {mass, 0.f, 0.f});
+            ragactive::detail::pushPart(part, 0, {2.f * mass, 0.f, 0.f});
+            ragactive::detail::torquePart(part, 0, {0.f, 0.f, 2.f * inertia});
+            for (int i = 0; i < pieces; i++)
+            {
+                if (i)
+                    repeatRagdollForces(*r, tick);
+                b3World_Step(id, dt / static_cast<float>(pieces), 2);
+            }
+        }
+        // A later frame with no drive must not inherit the previous frame's forces.
+        repeatRagdollForces(*r, hz);
+        b3World_Step(id, dt, 2);
+        const float linear  = glm::length(glmv(b3Body_GetLinearVelocity(body)) - glm::vec3{3.f, 1.f, 0.f});
+        const float angular = glm::length(glmv(b3Body_GetAngularVelocity(body)) - glm::vec3{0.f, 0.f, 2.f});
+        Con_Printf("drivecheck: %d Hz, %d pieces, errors %.7f m/s %.7f rad/s %s\n",
+                   hz,
+                   pieces,
+                   linear,
+                   angular,
+                   linear < 0.0001f && angular < 0.0001f ? "PASS" : "FAIL");
+        b3DestroyWorld(id);
+    }
+}
+#endif
+
 
 namespace
 {

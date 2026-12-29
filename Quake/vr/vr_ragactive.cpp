@@ -2007,8 +2007,11 @@ bool staggerOutcome(StaggerWork& w, State& s, const Parts& p, const Context& c, 
         const bool  settled    = staggerShare(g, t) >= staggerSettleShare && (g.stepLeg < 0 || quick) &&
                                  g.lean < staggerSteady * g.pace && speed < settle;
         // (A limb grab's (raggrab): never while a hand holds it; let go, by its own steadiness or at its recoverAt.)
-        const bool held  = g.grabbed && c.now < g.heldUntil;
-        const bool ready = !held && (g.recoverAt > 0.f ? t >= g.recoverAt : settled || t > g.time + settleMost);
+        const bool held = g.grabbed && c.now < g.heldUntil;
+        // A beaten stagger gives way when its next step lands or its travel ends. An elite's
+        // short carry or a loaded stagger without travel can settle before that happens.
+        const bool ready = !held && (g.recoverAt > 0.f ? t >= g.recoverAt
+                                                       : g.giveAfter < 0 && (settled || t > g.time + settleMost));
         // (A two-handed gun's off hand going back for its grip (staggerGrip): handed back once it is on the grip, or
         // staggerGripWait past when it would have been: not with the hand still reaching (offhandreach).)
         g.readyAt           = ready ? (g.readyAt < 0.f ? t : g.readyAt) : -1.f;
