@@ -21,6 +21,7 @@
 #include "common.h"
 #include "cvars/vr_cvars_misc_f.hpp"
 #include "tunables/vr_tunables_flat.hpp"
+#include "tunables/vr_tunables_burn.hpp"
 #include <glm/vec3.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/geometric.hpp>
@@ -712,6 +713,17 @@ void uprightPose(hands::State& s, int h)
         const glm::mat3 m    = glm::mat3_cast(turn) * hand;
         s.rot[h]             = hands::anglesFromVectors(glm::normalize(m[0]), glm::normalize(m[2]));
         now                  = glm::normalize(glm::mat3_cast(turn) * stick);
+
+        // At steep pitch the wrist follows the chest and can carry the flame back through the head.
+        // Set the clearance on the hot end in the level frame. Move the actual grip with it so the
+        // server and the drawn flame agree. The nail pose below can still reach the opposite muzzle.
+        glm::vec3 forward, right, vertical;
+        hands::angleVectors({0.f, s.headAngles.y, 0.f}, forward, right, vertical);
+        const glm::vec3 out   = h == HAND_OFF ? -right : right;
+        const glm::vec3 head  = s.pos[h] - s.head + m * origin + now * walltorch::stickHeadX;
+        const float     scale = units::metresToUnits() * units::bodyScale();
+        s.pos[h] += k * (out * za::max(0.f, 0.34f * scale - glm::dot(head, out)) +
+                         forward * za::max(0.f, 0.36f * scale - glm::dot(head, forward)));
     }
     gs().torchOff[h] = glm::degrees(za::acos(za::clamp(glm::dot(now, up), -1.f, 1.f)));
 }
@@ -791,7 +803,8 @@ void torchNailPose(hands::State& s, int h)
 // shot's line), the nailgun fired a second: its nails come out lava nails; then vr_flat_torchnail 0, the torch back up,
 // fired again: far fewer. A screenshot of each (his review: the torch at the muzzle, then as before).
 // `vr_flat_torchnail_test <wid>`: that nail weapon put in the right hand once the torch is taken (7 the super nailgun,
-// 29 the nail pistol). Each wait is on its condition, at most `testGiveUp` frames (a FAIL "timed out"). Ends
+// 29 the nail pistol). Add "shots" after the weapon id for pictures during the walking pitch sweep.
+// Each wait is on its condition, at most `testGiveUp` frames (a FAIL "timed out"). Ends
 // "flat_torchnail_test: N passed, M failed".
 struct TorchNailTest
 {
@@ -801,8 +814,9 @@ struct TorchNailTest
     int            torch{0};          // the torch's client entity
     int            lava{0}, plain{0}; // nails seen in flight, frames summed (a lava nail: progs/lspike.mdl)
     float          onShare{-1.f};     // the lava share with the pose on
-    float          was{1.f};          // vr_flat_torchnail before the test
-    int            wid{0}; // the nail weapon the right hand is given once the torch is taken (0: the scene's nailgun)
+    bool           shots{false};
+    float          was{1.f}; // vr_flat_torchnail before the test
+    int            wid{0};   // the nail weapon the right hand is given once the torch is taken (0: the scene's nailgun)
     int            touched{0}; // frames the held flame touched you (walltorch::flameOnYou: vr_burn_self / vr_burn_drop)
 };
 TorchNailTest tnTest; // seat-shared: a test's own (one at a time)
@@ -857,10 +871,6 @@ void tnLookAt(const glm::vec3& at)
 void tnStep()
 {
     TorchNailTest& t = tnTest;
-    if (t.step < 0)
-    {
-        return;
-    }
     t.frames++;
     const auto check = [&](bool ok, const char* what)
     {
@@ -930,8 +940,10 @@ void tnStep()
             if ((t.wid == 0 || cl.stats[protocol::STAT_QVR_WEAPON] == t.wid) &&
                 geom::smooth01(gs().torchNail[HAND_OFF]) >= 1.f && gs().torchNailMiss[HAND_OFF] >= 0.f)
             {
-                check(gs().torchNailMiss[HAND_OFF] < 2.f,
-                      va("the flame's point on the shot's line: %.2f units off", gs().torchNailMiss[HAND_OFF]));
+                const float expected = glm::length(glm::vec2{vr_flat_torchnail_out.value, vr_flat_torchnail_up.value});
+                const float miss     = gs().torchNailMiss[HAND_OFF];
+                check(miss <= vr_burn_nail_reach.value && za::abs(miss - expected) < 0.5f,
+                      va("flame within ignition reach at the configured offset (%.2f units, expected %.2f)", miss, expected));
                 Cbuf_AddText("vr_flat_fg_report\nscreenshot\n+attack\n"); // (his review: the torch at the muzzle)
                 tnNext();
             }
@@ -986,6 +998,36 @@ void tnStep()
                 (void)timedOut("the torch back from the muzzle");
             }
             break;
+        case 6: // upright, then the nail pose. Hold each extreme long enough for an actual self-burn.
+        case 7:
+        {
+            if (t.frames == 1)
+                t.touched = 0;
+            const int   f     = t.frames;
+            const float pitch = f <= 108   ? za::min(90.f, 2.f * f)
+                                : f <= 260 ? za::max(-90.f, 90.f - 2.f * (f - 108))
+                                           : za::min(0.f, -90.f + 2.f * (f - 260));
+            cl.viewangles[0]  = flatplay::pitchClamp(pitch);
+            if (f == 117 || f == 155)
+                Cbuf_AddText(f == 117 ? "+forward\n" : "-forward\n");
+            const auto touch = walltorch::contact(t.torch, HAND_OFF);
+            t.touched += touch.parts != 0 ? 1 : 0;
+            if (t.shots && (f == 70 || f == 145 || f == 230))
+                Cbuf_AddText("screenshot\n");
+            if (touch.parts && t.touched == 1)
+                Con_Printf("flat_torchnail_test: first contact at pitch %.1f (parts %u)\n", cl.viewangles[0], touch.parts);
+            if (f == 310)
+            {
+                check(litTorchIn(HAND_OFF) && t.touched == 0,
+                      va("looking down and up, %s: %d frames of body contact",
+                         t.step == 6 ? "upright" : "at muzzle",
+                         t.touched));
+                if (t.step == 6)
+                    Cbuf_AddText("tune vr_flat_torchnail 1\n");
+                tnNext();
+            }
+            break;
+        }
         default:
             Cbuf_AddText(va("-attack\ntune vr_flat_torchnail %g\n", t.was));
             t.tally.verdict("flat_torchnail_test");
@@ -996,10 +1038,11 @@ void tnStep()
 
 void torchNailTest_f()
 {
-    tnTest      = TorchNailTest{};
-    tnTest.step = 0;
-    tnTest.was  = vr_flat_torchnail.value;
-    tnTest.wid  = Cmd_Argc() >= 2 ? Q_atoi(Cmd_Argv(1)) : 0; // (7 the super nailgun, 29 the nail pistol)
+    tnTest       = TorchNailTest{};
+    tnTest.step  = 0;
+    tnTest.was   = vr_flat_torchnail.value;
+    tnTest.shots = Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "shots");
+    tnTest.wid   = Cmd_Argc() >= 2 ? Q_atoi(Cmd_Argv(1)) : 0; // (7 the super nailgun, 29 the nail pistol)
     Cbuf_AddText("tune vr_flat_torchnail 1\n");
     Con_Printf("flat_torchnail_test: started\n");
 }
@@ -1279,7 +1322,8 @@ void frame(bool on)
         const float nailEase  = static_cast<float>(dt) / za::max(0.02f, vr_flat_torchnail_time.value);
         gs().torchNail[h]     = za::clamp(gs().torchNail[h] + (torchNail ? nailEase : -nailEase), 0.f, 1.f);
     }
-    tnStep();
+    if (tnTest.step >= 0)
+        tnStep();
     // (flathand2: the grab's hand is flathand's Grab user's while it turns out and pulls; flat play is seat 1's alone.)
     if (flatplay::active())
     {
