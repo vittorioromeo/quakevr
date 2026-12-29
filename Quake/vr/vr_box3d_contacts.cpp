@@ -241,6 +241,21 @@ constexpr float gunCore = 0.35f;
     {
         return false;
     }
+    // A get-up can carry the weapon hand through the chest for the
+    // whole pull-in. Let the torso guide that hand out, keeping the knees free.
+    if (!gun && r.active.on && r.active.rise.on && hasGuns(r))
+    {
+        const auto guidesHand = [&](int body, int hand)
+        {
+            if (hand != r.gunPart[0] && hand != r.gunPart[1])
+            {
+                return false;
+            }
+            const char* name = r.rig->bones[body].name;
+            return !ZA_STRNCMP(name, "chest", 5) || !ZA_STRNCMP(name, "spine", 5) || !ZA_STRNCMP(name, "pelvis", 6);
+        };
+        return guidesHand(pa, pb) || guidesHand(pb, pa);
+    }
     // Only a long gun has room to shoulder its stock. On a compact gun the rear
     // half is the grip, so yielding there lets the palm fold into the pelvis.
     // Do not give up the entire rear half while the body swings from a hand.

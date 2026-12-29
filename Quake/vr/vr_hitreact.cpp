@@ -6,6 +6,7 @@
 #include "vr_mdldequant.hpp"
 #include "vr_testkit.hpp"
 #include "vr_hitreact.hpp"
+#include "vr_modelcollide.hpp"
 #include "vr_headaim.hpp"
 #include "vr_hitreact_internal.hpp"
 #include "glm/fwd.hpp"
@@ -542,7 +543,7 @@ void resolveTilt(Kick& k, const entity_t* e)
 namespace hitreact_detail
 {
 
-// a âˆ˜ b: b first
+// Apply b first, then a.
 rigpose::Rigid composeRigid(const rigpose::Rigid& a, const rigpose::Rigid& b)
 {
     rigpose::Rigid r;
@@ -927,10 +928,11 @@ void ragdollProps(const ArmPose& s, const entity_t* e)
 // vr_agrunt_ragweapon_check (vr_agrunt_test 88): an armed humanoid's held weapons against its hands as drawn now, per
 // state (QC's tests name it: vr_agrunt_ragweapon_err <label>). The hand's grip frame fitted to its drawn vertices (the
 // vertices the posed arms hold a weapon by: agarms::handSkin) against the weapon's own grip frame (its entity's frame
-// less its grip offset); the hand's vertices and the weapon's line (its grip forward and back) inside the torso's
+// less its grip offset); the hand's vertices and the weapon mesh inside the torso's
 // proxies (vr_agbody) as drawn.
 struct RagWeaponErr
 {
+    int   unmeasured{0};
     int   n{0};
     float gripMax{0.f}, gripSum{0.f}, turnMax{0.f};
     float handIn{0.f}, weaponIn{0.f};
@@ -1016,18 +1018,36 @@ void ragWeaponMeasure(const ArmPose& s, const entity_t* e)
         const glm::vec3      wantPos = H.rot * (grip.pos * scale) + H.pos;
         const entity_t&      p       = cl_entities[pn];
         const rigpose::Rigid off = gripRigidOf(a, weapons::slotForModel(p.model), side == 0 ? aggrip::Main : aggrip::Off);
-        const glm::quat wr       = rotOfAngles(p.angles);
-        const glm::quat gr       = glm::normalize(wr * glm::inverse(off.rot));
-        const glm::vec3 gp       = geom::vec(p.origin) - scale * (gr * off.pos);
-        const float     d        = glm::length(gp - wantPos);
-        const float     turn     = glm::degrees(2.f * za::acos(za::clamp(za::abs(glm::dot(gr, wantRot)), 0.f, 1.f)));
-        float           weaponIn = 0.f;
-        if (q.n > 0 && p.model)
+        const glm::quat wr   = rotOfAngles(p.angles);
+        const glm::quat gr   = glm::normalize(wr * glm::inverse(off.rot));
+        const glm::vec3 gp   = geom::vec(p.origin) - scale * (gr * off.pos);
+        const float     d    = glm::length(gp - wantPos);
+        const float     turn = glm::degrees(2.f * za::acos(za::clamp(za::abs(glm::dot(gr, wantRot)), 0.f, 1.f)));
+        // Compare the actual posed faces. The weapon's all-frame bounds include its
+        // reload, and the grip line misses an upright sword almost entirely.
+        float weaponIn = 0.f;
+        if (q.n == 0 || !modelcollide::drawnTriangles(p, pn, from) || from.empty())
         {
-            // (its line: from its grip back by its model's rear and on by its front, along its forward)
-            const glm::vec3 fw = wr * glm::vec3{1.f, 0.f, 0.f};
-            const float back = za::clamp(-p.model->mins[0], 0.f, 48.f), front = za::clamp(p.model->maxs[0], 0.f, 64.f);
-            weaponIn = za::max(0.f, agbody::segmentDepth(q, gp - fw * back, gp + fw * front, 12, 0.f));
+            ragWeaponErr.unmeasured++;
+            continue;
+        }
+        // Sample each triangle on a grid with at most one unit between neighbours,
+        // including long edges and the interior (barrels with no verts in the middle).
+        for (za::SizeT t = 0; t + 2 < from.size(); t += 3)
+        {
+            const glm::vec3& origin = from[t];
+            const glm::vec3  u = from[t + 1] - origin, v = from[t + 2] - origin;
+            const float      edge = za::max(glm::length(u), za::max(glm::length(v), glm::length(u - v)));
+            const int        n    = 1 + static_cast<int>(edge);
+            const float      step = 1.f / static_cast<float>(n);
+            for (int i = 0; i <= n; i++)
+            {
+                const glm::vec3 row = origin + u * (step * static_cast<float>(i));
+                for (int j = 0; j <= n - i; j++)
+                {
+                    weaponIn = za::max(weaponIn, agbody::depthIn(q, row + v * (step * static_cast<float>(j)), 0.f));
+                }
+            }
         }
         RagWeaponErr& r = ragWeaponErr;
         r.n++;
@@ -3214,8 +3234,13 @@ void ragWeaponErr_f()
 
 bool reportRagWeapon(const char* what, float most)
 {
-    const RagWeaponErr& r = ragWeaponErr;
-    const bool ok         = r.n > 0 && r.gripMax <= most && r.turnMax <= 12.f && r.handIn <= most && r.weaponIn <= most;
+    const RagWeaponErr& r  = ragWeaponErr;
+    const bool          ok = r.n > 0 && !r.unmeasured && r.gripMax <= most && r.turnMax <= 12.f && r.handIn <= most &&
+                             r.weaponIn <= most;
+    if (r.unmeasured)
+    {
+        Con_Printf("ragweapon %s: missing mesh or torso in %d frames\n", what, r.unmeasured);
+    }
     Con_Printf(
         "ragweapon %s: %d frames, weapon grip off its hand max %.2f mean %.2f units, turned %.1f deg; in the torso: "
         "hand %.2f, weapon %.2f units: %s\n",
