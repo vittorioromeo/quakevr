@@ -51,6 +51,8 @@ float VR_Stealth_LightOf (game::Ent);
 float VR_Stealth_LightShare (float);
 float VR_Stealth_MoveShare (game::Ent);
 float VR_Stealth_CrouchShare (game::Ent);
+void validateStealthSuspect (game::Ent);
+bool stealthLitBy (game::Ent, game::Ent, float);
 float VR_Stealth_SeeNow (game::Ent);
 float VR_Stealth_See (game::Ent);
 void VR_Stealth_Beam (game::Ent, game::Ent, glm::vec3);

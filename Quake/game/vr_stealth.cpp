@@ -1199,7 +1199,7 @@ struct StealthEvidence
 static qvr::seat::SharedWorld<StealthEvidence, qvr::seat::Replication::Authoritative> evidence {"monster perception"};
 
 // Forget observations when a disconnect or a respawn reuses the same client slot.
-static void checkSuspect (Ent m)
+void validateStealthSuspect (Ent m)
 {
 	if (svs.maxclients <= 1 || !m->stl_suspect)
 		return;
@@ -1212,7 +1212,7 @@ static void checkSuspect (Ent m)
 	}
 }
 
-static bool litBy (Ent monster, Ent player, float now)
+bool stealthLitBy (Ent monster, Ent player, float now)
 {
 	if (monster->stl_lit <= now)
 		return false;
@@ -1230,7 +1230,7 @@ float VR_Stealth_SeeNow (Ent client)
 {
 	QCPP_FN (VR_Stealth_SeeNow);
 	const Ent self = game::self ();
-	checkSuspect (self);
+	validateStealthSuspect (self);
 	if ((client == self->stl_suspect && self->stl_seen == G->time) || !QI (qc::visible (self, client)))
 	{
 		return 0.0f;
@@ -1249,7 +1249,7 @@ float VR_Stealth_SeeNow (Ent client)
 	QSETV (OFS_RETURN, qbi::normalize (QV (OFS_RETURN) - self->origin));
 	float dot = qdot (QV (OFS_RETURN), G->v_forward);
 	float facing = dot > 0.300000012f ? 1.0f : (dot > -0.300000012f ? qvr::vr_stealth_peripheral.value : 0.0f);
-	float light = litBy (self, client, G->time) ? 1.0f : qc::VR_Stealth_LightShare (qc::VR_Stealth_LightOf (client));
+	float light = stealthLitBy (self, client, G->time) ? 1.0f : qc::VR_Stealth_LightShare (qc::VR_Stealth_LightOf (client));
 	float t0 = (light * nearShare) * facing;
 	t0 = t0 * qc::VR_Stealth_MoveShare (client);
 	t0 = t0 * qc::VR_Stealth_CrouchShare (client);
@@ -1561,7 +1561,7 @@ void VR_Stealth_TickNow ()
 		return;
 	}
 	// checkclient rotates discovery across all seats. An unscheduled suspect hasn't left sight.
-	checkSuspect (self);
+	validateStealthSuspect (self);
 	const Ent suspect = self->stl_suspect;
 	if (svs.maxclients > 1 && self->stl_meter > 0 && suspect && self->stl_seen < G->time &&
 	    qc::VR_Stealth_MeterOn (self) && E (suspect)->health > 0 && QCPP_SEQ (E (suspect)->classname, QS ("player")) &&

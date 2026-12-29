@@ -484,10 +484,92 @@ void VR_STT2_Start (float xAsk)
 	}
 }
 
+// Two headlamps aimed along a clear corridor. 136 leaves the idle observer in place so
+// the network fixture can replace the second player, then check the same observation with 137.
+static void lampEvidence (int scene)
+{
+	QCPP_VM ();
+	const Ent host = G->stt2_p;
+	const Ent guest = bi::find (host, fld::classname, QS ("player"));
+	if (!guest)
+	{
+		VR_STT2_Report (QS ("lamps"), false, QS ("missing second player"));
+		return;
+	}
+	if (scene == 137)
+	{
+		const Ent m = G->stt2_m1;
+		const bool sameSlot = m && m->stl_suspect == guest && m->stl_meter > 0;
+		VR_STT2_Report (QS ("same_slot"), sameSlot, QS ("old suspect occupied the returning slot"));
+		if (!sameSlot)
+			return;
+		// Query at the original instant. Expiry cannot hide a stale lifetime reference.
+		const float when = m->stl_seen;
+		VR_STT2_Report (QS ("lamp_lifetimes"),
+		                stealthLitBy (m, host, when) && !stealthLitBy (m, guest, when),
+		                QS ("only the original player still owns a beam"));
+		validateStealthSuspect (m);
+		VR_STT2_Report (QS ("suspect_lifetime"),
+		                !m->stl_suspect && !m->stl_meter && !m->stl_rate,
+		                QS ("the new player inherits no suspicion"));
+		return;
+	}
+
+	const glm::vec3 a = bi::flashlightbeam (host, 0);
+	const glm::vec3 b = bi::flashlightbeam (guest, 0);
+	const auto target = (a + b) * 0.5f + (bi::flashlightbeam (host, 1) + bi::flashlightbeam (guest, 1)) * 80.f;
+	const float yaw = bi::vectoyaw (b - target);
+	const Ent m = VR_STT2_Spawn (target, yaw, 0);
+	G->stt2_m1 = m;
+	if (!m)
+	{
+		VR_STT2_Report (QS ("lamps"), false, QS ("no observer"));
+		return;
+	}
+	VR_STT2_Calm (m, yaw);
+	VR_Stealth_ClassOf (m); // This fixture observes immediately, before the first AI tick.
+	bi::setorigin (m, target - (m->mins + m->maxs) * 0.5f);
+	const glm::vec3 eye = m->origin + m->view_ofs;
+	VR_Stealth_Beam (m, host, eye);
+	VR_Stealth_Beam (m, guest, eye);
+	const float time = G->time;
+	const auto both = [&] { return stealthLitBy (m, host, time) && stealthLitBy (m, guest, time); };
+	VR_STT2_Report (QS ("two_beams"), both () && m->stl_lit_by == guest, QS ("both lamps hit the observer"));
+	VR_Stealth_Beam (m, host, eye);
+	VR_STT2_Report (QS ("beam_refresh"), both () && m->stl_lit_by == host, QS ("refresh preserves the other beam"));
+	VR_STT2_Report (QS ("beam_expiry"),
+	                !stealthLitBy (m, host, time + 0.51f) && !stealthLitBy (m, guest, time + 0.51f),
+	                QS ("stale beams no longer reveal a player"));
+	if (scene == 136)
+	{
+		const SelfScope observer (m);
+		VR_Stealth_SeeNow (guest);
+		m.set (&qfields::nextthink, 0.f);
+		VR_STT2_Report (QS ("guest_suspect"),
+		                m->stl_suspect == guest && m->stl_meter > 0 && m->stl_seen == time,
+		                bi::sprintf (QS ("guest %g, meter %.3f, rate %.3f, sight %.1f, seen %.3f s ago"),
+		                             static_cast<float> (m->stl_suspect == guest),
+		                             m->stl_meter,
+		                             m->stl_rate,
+		                             m->stl_sight,
+		                             time - m->stl_seen));
+	}
+}
+
 // vr_stealth_test2.qc:291
 void VR_STT2_Frame ()
 {
 	QCPP_FN (VR_STT2_Frame);
+	if (G->stt2_step >= 135 && G->stt2_step <= 137)
+	{
+		const int scene = static_cast<int> (G->stt2_step);
+		lampEvidence (scene);
+		bi::bprint (bi::sprintf (QS ("stealthtest: evidence %g done, %g failed\n"), G->stt2_step, G->stt2_fails));
+		if (scene != 136 || G->stt2_fails)
+			VR_STT2_RemoveAll ();
+		VR_STT2_End ();
+		return;
+	}
 	float t0;
 	int m;
 	if ((G->stt2_step >= 110.0f) && (G->stt2_step < 120.0f))

@@ -11,6 +11,10 @@ appearance reliably. Older position records are still readable in demos. Use mat
 | Marker appearance | The reliable colour table includes each control scheme. A position update carries only the slot and coordinates. | `schemes`, `vr_playercolour_test` |
 | Mixed campaigns | Four flat seats or a headset and desk seat share a listen server with a remote headset and a flat client. Exercises death, reconnect, level changes and level-start autosaves. | `split_campaign`, `mixed_campaign` |
 
+The `stealth_lamps` scenario holds two flashlights on one monster, disconnects the guest, and
+reconnects in the same slot. It checks the original observation time so expiry cannot mask a stale
+beam. The host keeps their evidence and the new occupant inherits no suspicion.
+
 The numbers below follow the multiplayer review. A scenario in the last column exercises the relevant
 code. A check labelled **manual** still needs a focused gameplay test. Passing the harness does not
 establish identical behaviour on a physical headset.
@@ -54,7 +58,7 @@ compilation and simultaneous game launches can distort timing measurements.
 $engine = 'build/win-review/ironwail.exe'
 $base = 'C:\Program Files (x86)\Steam\steamapps\common\Quake'
 foreach ($scenario in 'split_lifecycle','split_render','split_transition','split_network','death_budget',
-                       'selfshot_listen','selfshot_hand','selfshot_hand_listen','arm_strokes','blades','legfit',
+                       'selfshot_listen','selfshot_hand','selfshot_hand_listen','arm_strokes','blades','legfit','stealth_lamps',
                        'campaign','campaign_listen','split_campaign','mixed_campaign','single_slot','schemes','rejoin','rejoin_keep','moves','loss','portal_turn','bandwidth','prefs','wpnsync_flat') {
     python Misc/quakevr/mp/mp_test.py $scenario --exe $engine --base $base --out scratch/mp-regressions
     if ($LASTEXITCODE) { throw "Failed $scenario" }

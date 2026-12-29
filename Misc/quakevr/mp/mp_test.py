@@ -2245,6 +2245,40 @@ def blades(s):
             and not report(srv, ea)["grip"], str(released))
 
 
+def stealth_lamps(s):
+    """Two live beams on one monster. Reuse the guest slot before checking the original observation."""
+    srv, a, b, ea, eb = join(s, listen=True, flat="AB", lag=55, jitter=12)
+    for player, name, ent, offset in ((a, "A", ea, -26), (b, "B", eb, 26)):
+        player.cmd(f"name {name}; god; vr_flashlight 1; vr_flashlight_clip_head right; vr_flashlight_toggle")
+        put_at(srv, player, ent, (480 + offset, -250, 88), 90)
+    names_until(srv, ("A", "B"))
+    for _ in range(60):
+        la, lb = reports(s, [a, b])
+        lit = [gun_lines(view, "mp_lamp", other).get(0, {}).get("lit") for view, other in ((la, eb), (lb, ea))]
+        if lit == [1, 1]:
+            break
+    s.check("each sees the other player's light", lit == [1, 1], str(lit))
+
+    def check_lamps(scene, checks):
+        since = srv.mark()
+        srv.cmd(f"vr_stealth_test {scene}")
+        _, line = srv.wait(f"stealthtest: evidence {scene} done", 20, since, "the lamp test")
+        for key in checks:
+            verdict = wait_quietly(srv, f"stealthtest: {key} ", 2, since, key)
+            s.check(key, verdict is not None and "PASS" in verdict[1], verdict[1] if verdict else "missing observation")
+        if "0 failed" not in line:
+            raise StepFailed(line)
+
+    check_lamps(136, ("two_beams", "beam_refresh", "beam_expiry", "guest_suspect"))
+    since, returning = srv.mark(), b.mark()
+    b.cmd("disconnect")
+    srv.wait(r"coop: B left", 20, since, "the guest leaving")
+    b.cmd("name B; " + s.connect_cmd(b))
+    _, joined = b.wait(r"mp_event: .*joined map=e1m1", 120, returning, "the guest reconnecting")
+    s.check("returning player has the same number", int(fields(joined)["self"]) == eb, joined)
+    check_lamps(137, ("same_slot", "lamp_lifetimes", "suspect_lifetime"))
+
+
 def arm_strokes(s):
     """A listen player and a delayed guest use the same motion for the melee sound gate."""
     srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", lag=60, jitter=15)
@@ -18084,6 +18118,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             legfit(s)
         elif test == "mp_blades":
             blades(s)
+        elif test == "mp_stealth_lamps":
+            stealth_lamps(s)
         elif test == "mp_arm_strokes":
             arm_strokes(s)
         elif test in ("mp_selfshot_hand", "mp_selfshot_hand_listen"):
@@ -18450,6 +18486,7 @@ SUITE = [
     ("mp_legfit", ()),
     ("mp_blades", ()),
     ("mp_arm_strokes", ()),
+    ("mp_stealth_lamps", ()),
     ("mp_death_budget", ()),
     ("mp_seat_matrix", ()),
     ("mp_seat_matrix_listen", ()),

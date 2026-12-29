@@ -6,13 +6,29 @@ The basedir must be idle. Its id1/autoexec.cfg is restored on exit.
 """
 
 import argparse
+from contextlib import contextmanager
 import os
 from pathlib import Path
 import re
 import subprocess
 
 
-def fixture(exe, base, name, scene, mode, marker, passes):
+@contextmanager
+def installation(base):
+    """The game executes id1/autoexec.cfg on startup. Preserve the private test install's original."""
+    base = base.resolve(strict=True)
+    cfg = base / "id1/autoexec.cfg"
+    original = cfg.read_bytes() if cfg.exists() else None
+    try:
+        yield base
+    finally:
+        if original is None:
+            cfg.unlink(missing_ok=True)
+        else:
+            cfg.write_bytes(original)
+
+
+def fixture(exe, base, name, scene, mode, marker, passes, timeout=160):
     log = base / f"ai-{name}.log"
     log.write_bytes(b"")
     setup = ("vr_backend mock;sv_autosave 0;vr_mock_fast 2;vr_mock_eye_size 256;"
@@ -28,7 +44,7 @@ def fixture(exe, base, name, scene, mode, marker, passes):
             "-noconfigwrite", "-noaddons", "-nosound", mode, "-noudp"]
     env = dict(os.environ, QVR_TEST_HIDDEN="1", QVR_NO_ERROR_DIALOG="1",
                QVR_TEST_BACKGROUND="1", SDL_ASSERT="abort")
-    proc = subprocess.run(args, cwd=base, env=env, timeout=160)
+    proc = subprocess.run(args, cwd=base, env=env, timeout=timeout)
     result = log.read_text(errors="replace")
     verdicts = re.findall(r"^(?:agtest|dmtest|stealthtest): .*", result, re.M)
     if (proc.returncode or marker not in result or any("FAIL" in v for v in verdicts)
@@ -60,11 +76,15 @@ def check(exe, base):
                  "wait260;seat 1 god;seat 2 god;seat 1 setpos 480 -250 88 0 90 0;"
                  f"seat 2 setpos 420 -352 88 0 90 0;{extras}wait60;"
                  "seat 2 vr_flashlight_clip_head right;wait5;seat 2 vr_flashlight_toggle;"
+                 "seat 1 vr_flashlight_clip_head right;wait5;seat 1 vr_flashlight_toggle;"
+                 "seat 1 setpos 454 -250 88 0 90 0;seat 2 setpos 506 -250 88 0 90 0;"
+                 "wait30;vr_stealth_test 135;vr_waitprint 180 evidence 135 done;seat 1 vr_flashlight_toggle;"
+                 "seat 1 setpos 480 -250 88 0 90 0;seat 2 setpos 420 -352 88 0 90 0;"
                  "wait30;vr_stealth_test 102;wait18;seat 2 vr_flashlight_toggle;"
                  "vr_waitprint 1650 coop_meter_host_lit;seat 2 vr_flashlight_toggle;"
                  "vr_waitprint 800 stealthtest: done;wait10")
         result = fixture(exe, base, f"split{seats}", scene, "-flatscreenmode",
-                         "stealthtest: done, 0 failed", 6)
+                         "stealthtest: done, 0 failed", 9)
         times = re.findall(r"coop_meter_\w+ PASS .*?after ([\d.]+) s", result)
         if len(times) != 2 or max(map(float, times)) > 2:
             raise RuntimeError(f"{seats} seats, detection times {times}")
@@ -76,11 +96,13 @@ def check(exe, base):
             wait = "wait30;vr_nav_info;wait30" if variant == "info" else "wait60"
             scene = (f"vr_nav_cache {int(variant in ('populate', 'warm'))};map e1m1;{wait};"
                      "god;vr_weapon_grip_mode 1;impulse 9;wait5;vr_stealth_test 125;"
-                     "wait30;vr_nav_info;vr_nav_hash;wait1600;vr_nav_sharestats;wait5")
+                     "wait30;vr_nav_info;vr_nav_hash;wait1600;vr_nav_sharestats;vr_nav_tileretry_test;wait5")
             result = fixture(exe, base, variant + mode, scene, mode,
                              "stealthtest: trailnav done, 0 failed", 3)
             if variant == "warm" and "read in " not in result:
                 raise RuntimeError("Warm navigation fixture did not load a cached mesh")
+            if "nav tileretry: 3 passed, 0 failed" not in result:
+                raise RuntimeError(f"Navigation tile recovery failed in {variant}{mode}")
             mesh = re.search(r"^vr_nav_hash: .*mesh (\w+); .*paths (\w+)", result, re.M)
             blocked = re.findall(r"^nav: class 0: radius .*? (\d+) blocked", result, re.M)
             if not mesh or not blocked:
@@ -101,12 +123,5 @@ if __name__ == "__main__":
     parser.add_argument("exe", type=Path)
     parser.add_argument("base", type=Path)
     options = parser.parse_args()
-    cfg = options.base / "id1/autoexec.cfg"
-    original = cfg.read_bytes() if cfg.exists() else None
-    try:
-        check(options.exe.resolve(strict=True), options.base.resolve(strict=True))
-    finally:
-        if original is None:
-            cfg.unlink(missing_ok=True)
-        else:
-            cfg.write_bytes(original)
+    with installation(options.base) as base:
+        check(options.exe.resolve(strict=True), base)
