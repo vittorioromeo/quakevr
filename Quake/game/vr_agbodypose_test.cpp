@@ -249,8 +249,18 @@ bool Room (QG_VIEW* G)
 		return false;
 	}
 	for (int e = 1; e < qcvm->num_edicts; e++)
-		if (!EDICT_NUM (e)->free && ((int)EDICT_NUM (e)->v.flags & FL_MONSTER) != 0)
-			bi::remove (Ent (EDICT_TO_PROG (EDICT_NUM (e))));
+	{
+		auto* ed = EDICT_NUM (e);
+		if (ed->free)
+			continue;
+		const Ent actor (EDICT_TO_PROG (ed));
+		// The first gunner takes the player's place. A freshly loaded room can still have
+		// the spawn's telefrag trigger there until its 0.2 s lifetime ends.
+		if (actor->owner == G->vr_agt_player && actor->touch == game::Fn (fnum::tdeath_touch))
+			return false;
+		if (((int)ed->v.flags & FL_MONSTER) != 0)
+			bi::remove (actor);
+	}
 	return true;
 }
 
