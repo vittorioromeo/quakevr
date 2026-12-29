@@ -372,13 +372,13 @@ void readPixels(qvk_image tex, za::Vector<unsigned char>& out)
     return za::abs(a[0] - b[0]) + za::abs(a[1] - b[1]) + za::abs(a[2] - b[2]);
 }
 
-// The generated frame against its real neighbours, the scene's pixels (the HUD left out), in 6 bands of rows: the sum
+// Compare the raw generated scene with both scenes sent to NGX, including pixels behind the HUD.
+// The presenter is checked separately. For each of six bands of rows take the sum
 // of |G - R1| + |G - R0| over the sum of |R1 - R0|, the worst band's. A frame between the two reads 1 to ~1.6 (each
 // pixel between theirs, or the picture moved part way); one warped by wrong depth, motion or camera far over it (its
 // pixels in neither: flathdr3's HDR stairs 2.7 to 5). -1: too little moved.
 [[nodiscard]] double warpError(const za::Vector<unsigned char>& prev,
                                const za::Vector<unsigned char>& cur,
-                               const za::Vector<unsigned char>& hud,
                                const za::Vector<unsigned char>& gen)
 {
     constexpr int bands      = 6;
@@ -386,12 +386,9 @@ void readPixels(qvk_image tex, za::Vector<unsigned char>& out)
     const size_t  rowBytes = static_cast<size_t>(fg.w) * 4;
     for (size_t i = 0; i < cur.size(); i += 4)
     {
-        if (pixelDiff(&cur[i], &hud[i]) <= 48)
-        {
-            const size_t b = (i / rowBytes) * bands / static_cast<size_t>(fg.h);
-            off[b] += pixelDiff(&gen[i], &cur[i]) + pixelDiff(&gen[i], &prev[i]);
-            gap[b] += pixelDiff(&cur[i], &prev[i]);
-        }
+        const size_t b = (i / rowBytes) * bands / static_cast<size_t>(fg.h);
+        off[b] += pixelDiff(&gen[i], &cur[i]) + pixelDiff(&gen[i], &prev[i]);
+        gap[b] += pixelDiff(&cur[i], &prev[i]);
     }
     double worst = -1.0;
     for (int b = 0; b < bands; b++)
@@ -462,14 +459,14 @@ void inspect(const Set& s, const Set& prev, int count, const qvk_pair& images)
     za::Vector<unsigned char> shown, presented;
     readPixels(fg.shown[0], shown);     // (the right way up: row y comes from h - 1 - y)
     readPixels(fg.shown[1], presented); // (the real frame as presented: upright, HDR output unscaled)
-    readPixels(prev.backbuffer, before);
+    readPixels(prev.hudless, before);
     for (int i = count - 1; i >= 0; i--) // (the first last: `gen` the HUD check's and the shot's)
     {
         // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): count <= maxCount <= kMaxGenerated
         readPixels(s.generated[i], gen);
         if (fg.test.left > 0 && fg.test.left <= fg.test.total / 2 && vr_fixed_frames.value != 0.f)
         {
-            const double err = warpError(before, bb, hud, gen);
+            const double err = warpError(before, hud, gen);
             if (err >= 0.0)
             {
                 fg.test.warpFrames++;
@@ -515,9 +512,9 @@ void inspect(const Set& s, const Set& prev, int count, const qvk_pair& images)
                         Image_WritePNG("dlssfg_prev.png", before.data(), fg.w, fg.h, 32, true);
         Con_Printf(
             "dlssfg_shot: %s dlssfg_real.png, dlssfg_hudless.png, dlssfg_generated.png (raw), dlssfg_shown.png, "
-            "dlssfg_prev.png; warp error %.3f\n",
+            "dlssfg_prev.png (previous scene); warp error %.3f\n",
             ok ? "wrote" : "couldn't write",
-            warpError(before, bb, hud, gen));
+            warpError(before, hud, gen));
     }
 }
 

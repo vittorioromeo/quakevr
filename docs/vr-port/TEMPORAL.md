@@ -227,7 +227,10 @@ It pauses while a menu, the console or a loading screen shows. A HUD change can 
   becomes visible. When Frame Generation is requested with DLSS, the warmup starts at the first generated frame. The test
   reports a failure if none arrives within 30 seconds. Compare GPU times with Frame Generation off. With it
   on, NGX's own time may or may not fall inside the measured span. Reflex's latency is right only without it.
-- `vr_dlssfg_stats`, `vr_dlssfg_shot` (the images as PNG files). The ten cases in `dlssfg_test.sh` include
+- `vr_dlssfg_stats`, `vr_dlssfg_shot` (the images as PNG files). The previous image in
+  `dlssfg_prev.png` shows the scene before HUD composition. The warp check compares the raw interpolated
+  image with the two inputs to NGX, including every pixel behind the HUD. A separate comparison checks
+  the presented HUD. The ten cases in `dlssfg_test.sh` include
   paired HDR turns with the reticle on and off. Judder still needs to be judged on a real display.
 
 ## 9c. DLSS 5
