@@ -57,54 +57,46 @@ glm::vec3 joint(const glm::vec3& root, const glm::vec3& tip, float a, float b, c
     return root + dir * along + side * out;
 }
 
-// The first t (distance along the unit `rd` from `ro`) at which the ray meets the capsule pa..pb of radius ra; < 0
-// none. A start inside: 0. (Inigo Quilez's capsule intersection, the inside case and a ray along the axis added.)
-float capsuleHit(const glm::vec3& ro, const glm::vec3& rd, const glm::vec3& pa, const glm::vec3& pb, float ra)
-{
-    const glm::vec3 ba = pb - pa, oa = ro - pa;
-    const float     baba = glm::dot(ba, ba);
-    {
-        const float s = baba > 1e-6f ? za::clamp(glm::dot(oa, ba) / baba, 0.f, 1.f) : 0.f;
-        if (glm::length(oa - ba * s) <= ra)
-        {
-            return 0.f;
-        }
-    }
-    const float bard = glm::dot(ba, rd), baoa = glm::dot(ba, oa), rdoa = glm::dot(rd, oa), oaoa = glm::dot(oa, oa);
-    const float a = baba - bard * bard;
-    if (a > 1e-6f)
-    {
-        const float b = baba * rdoa - baoa * bard, c = baba * oaoa - baoa * baoa - ra * ra * baba;
-        const float h = b * b - a * c;
-        if (h < 0.f)
-        {
-            return -1.f;
-        }
-        const float t = (-b - za::sqrt(h)) / a;
-        const float y = baoa + t * bard;
-        if (y > 0.f && y < baba)
-        {
-            return t;
-        }
-    }
-    // The caps: the nearer end's sphere first, then the other's.
-    float           best   = -1.f;
-    const glm::vec3 caps[] = {pa, pb};
-    for (const glm::vec3& centre : caps)
-    {
-        const glm::vec3 oc = ro - centre;
-        const float     b = glm::dot(rd, oc), c = glm::dot(oc, oc) - ra * ra;
-        const float     h = b * b - c;
-        if (h > 0.f)
-        {
-            const float t = -b - za::sqrt(h);
-            best          = t >= 0.f && (best < 0.f || t < best) ? t : best;
-        }
-    }
-    return best;
-}
-
 } // namespace
+
+// Ray against the cylinder and end spheres (Inigo Quilez). On a long shot, the terms of
+// the discriminant are much larger than their difference. Keep them in double precision.
+float capsuleFraction(const glm::vec3& a, const glm::vec3& b, const glm::vec3& lo, const glm::vec3& hi, float radius)
+{
+    const glm::dvec3 p{a}, d = glm::dvec3{b} - p, axis = glm::dvec3{hi} - glm::dvec3{lo}, m = p - glm::dvec3{lo};
+    const double     rr = static_cast<double>(radius) * radius;
+    const double     uu = glm::dot(axis, axis), um = glm::dot(axis, m);
+    const double     s    = uu > 0. ? za::clamp(um / uu, 0., 1.) : 0.;
+    const glm::dvec3 diff = m - axis * s;
+    if (glm::dot(diff, diff) <= rr)
+        return 0.f;
+    const double dd = glm::dot(d, d);
+    if (dd == 0.)
+        return -1.f;
+    const double ud = glm::dot(axis, d), md = glm::dot(m, d), mm = glm::dot(m, m);
+    const double qa = uu * dd - ud * ud;
+    double       y  = um;
+    if (qa > 0.)
+    {
+        const double qb = uu * md - um * ud, qc = uu * (mm - rr) - um * um;
+        const double h = qb * qb - qa * qc;
+        if (h < 0.)
+            return -1.f;
+        const double t = (-qb - za::sqrt(h)) / qa;
+        y              = um + t * ud;
+        if (y >= 0. && y <= uu)
+            return t >= 0. && t <= 1. ? static_cast<float>(t) : -1.f;
+    }
+    // The cylinder was entered past one end. Only that cap can come first.
+    // For a parallel ray the starting side chooses the cap. A zero-length axis is one sphere.
+    const glm::dvec3 oc   = y <= 0. ? m : m - axis;
+    const double     proj = glm::dot(d, oc);
+    const double     h    = proj * proj - dd * (glm::dot(oc, oc) - rr);
+    if (h < 0.)
+        return -1.f;
+    const double t = (-proj - za::sqrt(h)) / dd;
+    return t >= 0. && t <= 1. ? static_cast<float>(t) : -1.f;
+}
 
 float armReach(const Pose& pose)
 {
@@ -316,12 +308,12 @@ bool segment(const Shape&     s,
     for (int i = 0; i < s.n; i++)
     {
         const Capsule& c = s.c[i];
-        const float    d = capsuleHit(a, rd, c.a, c.b, c.r + radius);
+        const float    f = capsuleFraction(a, b, c.a, c.b, c.r + radius);
         // (head priority, vr_hit_head_priority: the head met within half a unit of another part is the head)
-        const float rank = d - (c.zone == VR_REGION_HEAD && vr_hit_head_priority.value != 0.f ? 0.5f : 0.f);
-        if (d >= 0.f && d <= len * maxT && (bestC < 0 || rank < bestRank))
+        const float rank = f * len - (c.zone == VR_REGION_HEAD && vr_hit_head_priority.value != 0.f ? 0.5f : 0.f);
+        if (f >= 0.f && f <= maxT && (bestC < 0 || rank < bestRank))
         {
-            best     = d;
+            best     = f;
             bestRank = rank;
             bestC    = i;
         }
@@ -330,15 +322,12 @@ bool segment(const Shape&     s,
     {
         return false;
     }
-    const Capsule& c     = s.c[bestC];
-    t                    = best / len;
-    point                = a + rd * best;
-    const glm::vec3 ba   = c.b - c.a;
-    const float     baba = glm::dot(ba, ba);
-    const float     u    = baba > 1e-6f ? za::clamp(glm::dot(point - c.a, ba) / baba, 0.f, 1.f) : 0.f;
-    const glm::vec3 n    = point - (c.a + ba * u);
-    normal               = glm::length(n) > 1e-4f ? glm::normalize(n) : -rd;
-    zone                 = c.zone;
+    const Capsule& c  = s.c[bestC];
+    t                 = best;
+    point             = a + (b - a) * t;
+    const glm::vec3 n = point - geom::closestOnSegment(point, c.a, c.b);
+    normal            = glm::length(n) > 1e-4f ? glm::normalize(n) : -rd;
+    zone              = c.zone;
     return true;
 }
 

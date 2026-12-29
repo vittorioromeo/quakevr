@@ -1,5 +1,6 @@
 #include "vr_carve_observations.hpp"
 #include "vr_playerhit_geometry.hpp"
+#include "vr_selfshot.hpp"
 #include "vr_playerhit.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
@@ -43,6 +44,37 @@ namespace qvr::playerhit
 
 namespace
 {
+
+void capsuleTest_f()
+{
+    testkit::Tally  tests;
+    const auto      check = [&](bool ok, const char* what) { tests.check(ok, "capsule_test", what); };
+    const glm::vec3 start{0.f}, end{8192.f, 0.f, 0.f};
+    const glm::vec3 lo{4096.f, 2.f, -5.f}, hi{4096.f, 2.f, 5.f};
+    const glm::vec3 centre{4096.f, 0.5f, 0.f};
+    check(capsuleFraction(start, end, lo, hi, 1.99f) < 0.f, "near miss across a map");
+    check(capsuleFraction(start, end, lo, hi, 2.f) == 0.5f, "tangent to the cylinder");
+    const float sphere = capsuleFraction(start, end, centre, centre, 1.f);
+    check(za::abs(sphere * end.x - 4095.134f) < 0.001f, "first contact with a distant sphere");
+    check(capsuleFraction(start, end, lo, lo, 2.f) < 0.f, "miss beyond the axis");
+    const glm::vec3 up{0.f, 0.f, 4.f};
+    check(capsuleFraction(lo - up, lo, lo, hi, 1.f) == 0.75f, "along the axis from below");
+    check(capsuleFraction(hi + up, hi, lo, hi, 1.f) == 0.75f, "along the axis from above");
+    check(capsuleFraction(lo - up, lo - up * 0.25f, lo, hi, 1.f) == 1.f, "ends at a cap");
+    check(capsuleFraction(lo, lo, lo, hi, 1.f) == 0.f, "starts inside");
+    check(capsuleFraction(start, start, lo, hi, 1.f) < 0.f, "stationary outside");
+
+    selfshot::Capsules body;
+    body.pushBack({lo, hi, 1.f, selfshot::PartOffForearm});
+    body.pushBack({centre, centre, 1.f, selfshot::PartOffHand});
+    selfshot::Hit hit;
+    check(selfshot::segment(body, start, end, 1.f, 1 << selfshot::PartOffHand, hit) &&
+              hit.part == selfshot::PartOffForearm && hit.fraction == 0.5f && hit.normal.y == -1.f,
+          "a swept shot skips the hand and grazes the forearm");
+    check(selfshot::segment(body, start, end, 1.f, 0, hit) && hit.part == selfshot::PartOffHand && hit.fraction < 0.5f,
+          "the hand is first despite the capsule order");
+    tests.verdict("capsule_test");
+}
 
 // vr_hitzones_aim [frames]: the test (mp_dm_hitzones, a listen host with a passive armed bot drawn): shots from round
 // the bot at what is drawn of it, judged by the server as a shot is (SV_Move, a gun's precise trace; the zone QC would
@@ -777,6 +809,7 @@ void hitpose_f()
 
 void registerPoseTests()
 {
+    Cmd_AddCommand("vr_capsule_test", capsuleTest_f);
     Cmd_AddCommand("vr_hitzones_aim", aim_f);
     Cmd_AddCommand("vr_hitpose_test", hitpose_f);
 }

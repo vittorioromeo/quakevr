@@ -10,10 +10,11 @@ T=vr_geomodtrace_test
 for m in e1m1 start; do
 	preload=
 	# After the pickups become touchable, check every blocking brush hull before carving.
-	if [ "$m" = e1m1 ]; then preload="vr_hull_preloadtest;"; fi
+	if [ "$m" = e1m1 ]; then preload="vr_hull_preloadtest;vr_capsule_test;"; fi
 	log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map $m;wait15;god;vr_hull_trace_test;$preload$T;toggleconsole;quit" \
-		-Filter "^geomodtrace|^hull_trace_test|^vr_hull_preloadtest" -QuitOn "^geomodtrace: \d+ passed" -Timeout 240 2>&1 | tr -d '\r')
+		-Filter "^geomodtrace|^capsule_test|^hull_trace_test|^vr_hull_preloadtest" -QuitOn "^geomodtrace: \d+ passed" -Timeout 240 2>&1 | tr -d '\r')
 	if [ -n "$preload" ]; then
+		expect_verdict "$log" "capsule_test" "$m: vr_capsule_test"
 		check "$(grep -aqE 'vr_hull_preloadtest: PASS traces=[1-9][0-9]* missing=0 mismatches=0' <<<"$log" && echo 1 || echo 0)" "$m: preloaded brush hulls"
 	fi
 	echo "$log" | grep -a "FAIL\|^geomodtrace: \|^hull_trace_test: \|timed out"
