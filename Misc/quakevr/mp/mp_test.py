@@ -5463,24 +5463,42 @@ def limb_of_guest(s, srv, a, b, eb):
     s.note("its shape changed by %.1f units as the hand turned it over" % bend_apart(was["held"], was["turned"]))
 
 
+def limb_points(text):
+    return {int(n): tuple(map(float, p)) for n, *p in re.findall(r"\[(\d) at (\S+) (\S+) ([-\d.]+)\]", text)}
+
+
+def server_limb(srv, tag, delay):
+    m = srv.mark()
+    srv.cmd("vr_limb_list; vr_mp_after %s limb_listed_%s" % (delay, tag))
+    srv.wait(r"mp_after: .* limb_listed_%s" % tag, 20, m, "the server's limbs")
+    text = " ".join(" ".join(srv.lines[m:]).split())
+    got = re.search(r"(?<!drawn )limb \d+ \S+: \d+ parts.*?(?=limb \d+ \S+: |vr_limb_list|mp_after|$)", text)
+    line = got[0] if got else ""
+    return line, limb_points(line)
+
+
 def limb_shapes(s, srv, insts, tag):
-    """The one jointed limb: (its line of vr_limb_list on the server, its parts' middles there, {instance name: as it draws
-    them}). The server's right after the clients', all of them held still."""
+    """Compare the two views against a stationary server pose, independently of interpolation delay."""
+    # The hand stops before the elbow does. A fixed delay once compared frames where the
+    # distance between the two parts was changing by two units every tenth of a second.
+    stable, previous = 0, {}
+    for tick in range(30):
+        _, pose = server_limb(srv, f"settle_{tag}_{tick}", 0.12)
+        stable = stable + 1 if bend_apart(previous, pose) <= 0.2 else 0
+        if stable >= 3:
+            break
+        previous = pose
+    s.check(f"the server limb stopped swinging ({tag})", stable >= 3, f"{tick + 1} samples")
     marks = [i.mark() for i in insts]
     for i in insts:
         i.cmd("vr_limb_drawn; echo limb_drawn_%s" % tag)
     drawn = {}
-    place = lambda text: {int(n): tuple(map(float, p)) for n, *p in re.findall(r"\[(\d) at (\S+) (\S+) ([-\d.]+)\]", text)}
     for i, m in zip(insts, marks):
         end, _ = i.wait(r"limb_drawn_%s" % tag, 20, m, "%s's limbs" % i.name)
         got = re.findall(r"drawn limb \d+ root \d+:((?: \[[^]]*\])+)", " ".join(" ".join(i.lines[m:end]).split()))
-        drawn[i.name] = place(got[0]) if got else {}
-    m = srv.mark()
-    srv.cmd("vr_limb_list; vr_mp_after 0.02 limb_listed_%s" % tag)
-    srv.wait(r"mp_after: .* limb_listed_%s" % tag, 20, m, "the server's limbs")
-    text = " ".join(" ".join(srv.lines[m:]).split())
-    got = re.search(r"(?<!drawn )limb \d+ \S+: \d+ parts.*?(?=limb \d+ \S+: |vr_limb_list|mp_after|$)", text)
-    return got[0] if got else "", place(got[0]) if got else {}, drawn
+        drawn[i.name] = limb_points(got[0]) if got else {}
+    line, pose = server_limb(srv, tag, 0.02)
+    return line, pose, drawn
 
 
 def bend_apart(a, b):
@@ -18592,6 +18610,10 @@ SUITE = [
     ("mp_geomodroom", ()),
     ("mp_cratergrip", ()),
     ("mp_ragbody", ()),
+    ("mp_ragsync", ()),
+    ("mp_foehold", ()),
+    ("mp_foeshove", ()),
+    ("mp_limbrip", ()),
     ("mp_geomodents", ()),
     ("mp_geomodjoin", ()),
     ("mp_drill", ()),
@@ -18647,7 +18669,7 @@ def main():
     direct = {name[3:] for name, link in SUITE if not link}
     direct.update(("doorloop", "smoke", "blade", "soak", "netsafe", "roomui", "suite", "beastmp_dedicated",
                    "navfollow", "navfollow_listen", "navfollow_vr", "botnavdebug", "botnavdebug_listen", "syncaudit",
-                   "ragsync", "foehold", "foeshove", "limbrip", "pole_vr", "monkey_flat", "overflow_coop", "shoot_lag"))
+                   "pole_vr", "monkey_flat", "overflow_coop", "shoot_lag"))
     ap.add_argument("test", choices=sorted(direct))
     tree_base = default_base(REPO)
     ap.add_argument("--base", required=tree_base is None, default=tree_base,

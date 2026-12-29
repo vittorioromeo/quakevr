@@ -15,6 +15,10 @@ The `stealth_lamps` scenario holds two flashlights on one monster, disconnects t
 reconnects in the same slot. It checks the original observation time so expiry cannot mask a stale
 beam. The host keeps their evidence and the new occupant inherits no suspicion.
 
+The suite also runs `ragsync`, `foehold`, `foeshove` and `limbrip`. The last case checks that a guest
+can tear off and turn a jointed arm. It waits for the server's elbow to settle over three intervals
+before comparing the bend drawn on each client. The original 0.7 unit tolerance still applies.
+
 The numbers below follow the multiplayer review. A scenario in the last column exercises the relevant
 code. A check labelled **manual** still needs a focused gameplay test. Passing the harness does not
 establish identical behaviour on a physical headset.
