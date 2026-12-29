@@ -9638,6 +9638,8 @@ def attach(s):
     put_at(srv, b, eb, (OPEN_SPOT[0], OPEN_SPOT[1] + 120, OPEN_SPOT[2]))  # (out of the way: the way north is open)
     # (H reaches from his eyes along his aim, VR_FlatGrab_FindTarget: level within vr_flat_grab_reach, down to the floor at
     # his feet, inside its cone: so he stands over it looking down at it)
+    # Flat grab chooses the hand on the gun's side of the view. Read both
+    # weapon slots and require that exact hand in the attachment and draw reports.
     took = []
     for dx, dy in ATTACH_GRAB_SIDES:  # (a definite end: one press of the grab toggle from each side of it)
         # (where it lies now: placing him beside it can nudge it)
@@ -9649,14 +9651,21 @@ def attach(s):
         c.cmd("setpos %.1f %.1f %.1f %g %.1f 0; noclip" % (at[0], at[1], at[2], ATTACH_GRAB_PITCH, yaw))
         server_time_past(srv, server_time(srv) + 0.1)  # (the setpos and noclip toggles done first: none in noclip)
         c.cmd("impulse 96")  # (flat H: a loose weapon in reach taken into a free hand, vr_flatgrab.qc)
-        took += weapon_until(s, srv, ec, 4, 10)
-        if took[-1] == 4:
+        for _ in range(10):
+            (lines,) = reports(s, [srv])
+            took.append(by_ent(lines, "mp_avatar_sv").get(ec, {}).get("wpn", []))
+            if SHOOT_WID_SHOTGUN in took[-1]:
+                break
+        if SHOOT_WID_SHOTGUN in took[-1]:
             break
-    pl, _, _ = attach_server_until(srv, lambda p, l, m: p.get(ec, {}).get("main") == (4, 1))
+    hand = "off" if took[-1] == [0, SHOOT_WID_SHOTGUN] else "main"
+    pl, _, _ = attach_server_until(srv, lambda p, l, m: p.get(ec, {}).get(hand) == (SHOOT_WID_SHOTGUN, 1))
     s.check("C picks up the dropped shotgun and it still carries the bayonet (the server's record)",
-            took[-1] == 4 and pl.get(ec, {}).get("main") == (4, 1), "C's main weapon %s; C on the server %s" % (took, pl.get(ec)))
+            took[-1] in ([SHOOT_WID_SHOTGUN, 0], [0, SHOOT_WID_SHOTGUN]) and
+            pl.get(ec, {}).get(hand) == (SHOOT_WID_SHOTGUN, 1),
+            "C's weapons %s; C on the server %s" % (took, pl.get(ec)))
     attach_seen_until(s, [a, b], has_drawn("other_held", ec), "A and B draw the bayonet on the shotgun in C's hand")
-    attach_seen_until(s, [c], has_drawn("hand_main"), "C draws the bayonet on the shotgun in his own hand")
+    attach_seen_until(s, [c], has_drawn("hand_" + hand), "C draws the bayonet on the shotgun in his %s hand" % hand)
 
     # C throws it (the flat throw key, B, held down, then let go: the key itself, as his client sends 40 while it is up).
     put_at(srv, c, ec, OPEN_SPOT, 90)
@@ -9664,12 +9673,12 @@ def attach(s):
     server_time_past(srv, server_time(srv) + ATTACH_THROW_HOLD)
     c.cmd("vr_mock_key %s up" % ATTACH_THROW_KEY)
     # (the gun gone from his hand, then at rest: thrown, it lies well ahead of where he stands, not at his feet)
-    pl, _, _ = attach_server_until(srv, lambda p, l, m: p.get(ec, {}).get("main", (4,))[0] == 0)
+    pl, _, _ = attach_server_until(srv, lambda p, l, m: p.get(ec, {}).get(hand) == (0, 0))
     _, ly, _ = attach_server_until(srv, lambda p, l, m: any(x["attach"] == 1 for x in l) and
                                    all(x["speed"] == 0 for x in l if x["attach"] == 1))
     thrown = [x for x in ly if x["attach"] == 1 and math.hypot(x["at"][0] - OPEN_SPOT[0], x["at"][1] - OPEN_SPOT[1]) >= ATTACH_THROWN_MIN]
     s.check("thrown: C's shotgun leaves his hand and comes to rest well ahead, the record on the thrown gun keeps the bayonet",
-            pl.get(ec, {}).get("main", (4,))[0] == 0 and bool(thrown), "C on the server %s; thrown weapons %s" % (pl.get(ec), ly))
+            pl.get(ec, {}).get(hand) == (0, 0) and bool(thrown), "C on the server %s; thrown weapons %s" % (pl.get(ec), ly))
     if thrown:
         attach_seen_until(s, [a, b], has_drawn("lying", near=thrown[0]["at"]), "thrown: A and B draw the bayonet on C's thrown shotgun")
 
