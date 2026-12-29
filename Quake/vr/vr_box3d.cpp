@@ -792,6 +792,7 @@ void destroyBody(Slot& s)
             }
         }
         ragdoll::server::unpublish(r.num);
+        --world->liveRagdolls;
         r = RagdollBodies{};
         s = Slot{};
         return;

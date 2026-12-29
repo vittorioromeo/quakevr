@@ -546,8 +546,8 @@ void poisonFrame(State& s, const Parts& p, const Context& c)
     {
         tq *= most / glm::length(tq);
     }
-    b3Body_ApplyTorque(p.body[chest], b3v(tq), true);
-    b3Body_ApplyTorque(p.body[0], b3v(-tq), true);
+    torquePart(p, chest, tq);
+    torquePart(p, 0, -tq);
     // His hands: the throat (his head's pivot, the neck) and the stomach (low on his front).
     const int head = p.rig->head;
     for (int arm = 0; arm < 2; arm++)
@@ -584,7 +584,12 @@ void airFrame(State& s, const Parts& p, const Context& c, float t)
     Death&      d  = s.death;
     const float on = za::clamp(vr_ragdoll_active_death_air.value, 0.f, 2.f) *
                      za::clamp(vr_ragdoll_active_air_flail.value, 0.f, 3.f);
-    if (on <= 0.f || s.mode == Mode::Swimming || d.flailFrom >= 0.0)
+    if (s.mode == Mode::Swimming || d.flailFrom >= 0.0)
+    {
+        d.airFrom = -1.0; // the new action owns the reaches
+        return;
+    }
+    if (on <= 0.f && d.airFrom < 0.0)
     {
         return;
     }
@@ -595,7 +600,7 @@ void airFrame(State& s, const Parts& p, const Context& c, float t)
     const float     gap    = floor > -1e29f ? mid.z - floor : airProbe;
     const bool      blown  = d.blow == static_cast<za::U8>(DeathBlow::Blast) && d.proc && t < 1.2f;
     const bool      air    = (blown && gap > airBlownLegs * legLen) || (gap > airGapLegs * legLen && vel.z < -airFall);
-    if (air)
+    if (on > 0.f && air)
     {
         if (d.airFrom < 0.0)
         {
@@ -701,7 +706,7 @@ void footMeasure(State& s, const Parts& p, const Context& c, float t)
         }
         const float     len  = limbLength(s, p, leg);
         const glm::vec3 foot = limbEnd(s, p, leg);
-        gap[i]               = foot.z - floorAt(c, foot, 0.5f * len, foot.z);
+        gap[i]               = foot.z - floorAt(c, foot, 0.5f * len, foot.z - len);
         lenSum += len;
     }
     if (!measure)

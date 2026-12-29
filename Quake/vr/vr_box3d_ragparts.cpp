@@ -3317,10 +3317,9 @@ bool ragdollCutLimb(edict_t* ent, int bone, const glm::vec3& blade, float settle
         {
             return false;
         }
-        Slot& s = slotOf(num);
-        destroyBody(s);
+        Slot& s         = slotOf(num);
         cutDeathJoint   = b; // (killed standing by the cut: an active death, startCutDeath)
-        const bool made = createRagdoll(ent, num, s, true);
+        const bool made = createRagdoll(ent, num, s, true) == RagdollResult::Created;
         cutDeathJoint   = -1;
         if (!made)
         {

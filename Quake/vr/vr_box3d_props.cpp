@@ -1564,6 +1564,9 @@ void syncEntities(float dt)
     {
         // The rigs made now (tens of milliseconds each, as the map starts), not as the first grunt dies.
         world->ragdollsWarmed = true;
+        // Reserve the usual pool during map warmup without committing a custom high cap up front.
+        const int slots = za::clamp(static_cast<int>(vr_ragdoll_max.value), 0, 8);
+        world->ragdolls.reserve(static_cast<za::SizeT>(slots));
         za::Vector<qmodel_t*> rigged;
         for (int i = 1; i < MAX_MODELS && sv.models[i]; i++)
         {
@@ -1616,6 +1619,12 @@ void syncEntities(float dt)
         return n >= qcvm->num_edicts || EDICT_NUM(n)->free || slotOf(n).ragdoll >= 0 || roomRefused(n) ||
                !wantsRagdoll(EDICT_NUM(n), n);
     });
+    auto&      queued    = world->queuedIndex;
+    const auto numEdicts = static_cast<za::SizeT>(qcvm->num_edicts);
+    if (queued.size() < numEdicts)
+        queued.resize(numEdicts, 0);
+    for (za::SizeT i = 0; i < world->ragdollQueue.size(); ++i)
+        queued[static_cast<za::SizeT>(world->ragdollQueue[i])] = static_cast<int>(i + 1);
     const int  ragdollsMost = static_cast<int>(vr_ragdoll_per_frame.value);
     const int  queuedTurn   = za::min(ragdollsMost, static_cast<int>(world->ragdollQueue.size()));
     int        newMade      = 0;
@@ -1625,12 +1634,11 @@ void syncEntities(float dt)
         {
             return true;
         }
-        const auto q  = world->ragdollQueue.begin();
-        const auto at = za::find(q, world->ragdollQueue.end(), num);
-        if (at != world->ragdollQueue.end())
-        {
-            return static_cast<int>(at - q) < queuedTurn;
-        }
+        const auto key = static_cast<za::SizeT>(num);
+        const int  at  = key < queued.size() ? queued[key] - 1 : -1;
+        if (at >= 0 && at < static_cast<int>(world->ragdollQueue.size()) &&
+            world->ragdollQueue[static_cast<za::SizeT>(at)] == num)
+            return at < queuedTurn;
         if (newMade < ragdollsMost - queuedTurn)
         {
             ++newMade;
@@ -1715,9 +1723,11 @@ void syncEntities(float dt)
                     continue; // (queued: no body till its turn)
                 }
                 QVR_PROFILE("box3d new ragdoll");
-                const bool made = createRagdoll(ent, num, s);
+                const auto result = createRagdoll(ent, num, s);
                 newSpentMs += (Sys_DoubleTime() - made0) * 1000.0;
-                if (made)
+                if (result == RagdollResult::Pending)
+                    continue; // queued for admission, avoid a temporary corpse
+                if (result == RagdollResult::Created)
                 {
                     writeRagdoll(ent, s); // (drawn as one at once)
                     continue;
@@ -1791,25 +1801,13 @@ void syncEntities(float dt)
         QVR_PROFILE("box3d keep hulls");
         keepPendingHulls();
     }
-    // The corpses that found the ragdoll pool full: QC makes room for each, now that the loop is done (a refusal is not
-    // asked again); their ragdolls are made next frame (stale: a corpse that wants one).
-    for (za::SizeT i = 0; i < world->roomWanted.size(); i++)
-    {
-        const int num = world->roomWanted[i];
-        if (num >= qcvm->num_edicts || EDICT_NUM(num)->free || roomRefused(num))
-        {
-            continue;
-        }
-        if (ragdollCount() < static_cast<int>(za::max(1.f, vr_ragdoll_max.value)))
-        {
-            continue; // (room made for an earlier one, or a ragdoll gone meanwhile)
-        }
-        if (!makeRagdollRoom(EDICT_NUM(num)))
-        {
-            world->roomRefused.pushBack(num);
-        }
-    }
-    world->roomWanted.clear();
+    // At capacity, admit the first waiting death on the next pass. Subsequent requests retry
+    // against actual occupancy, without making temporary corpses or promising the same slot twice.
+    const int waiting = world->roomWanted;
+    world->roomWanted = 0;
+    if (waiting && waiting < qcvm->num_edicts && !EDICT_NUM(waiting)->free && !roomRefused(waiting) &&
+        ragdollCount() >= static_cast<int>(za::max(1.f, vr_ragdoll_max.value)) && !makeRagdollRoom(EDICT_NUM(waiting)))
+        world->roomRefused.pushBack(waiting);
     for (za::SizeT num = static_cast<za::SizeT>(qcvm->num_edicts); num < world->slots.size(); num++)
     {
         if (world->slots[num].kind != Kind::None)

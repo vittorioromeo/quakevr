@@ -417,7 +417,7 @@ void VR_RagSmash (Ent m, glm::vec3 xAt, float xSpeed, float xExcess, glm::vec3 x
 }
 
 // vr_ragimpact.qc:290
-void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xRaw, float xHeld, glm::vec3 xInto)
+void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xRaw, float xHeld, glm::vec3 xInto, Ent swinger)
 {
 	QCPP_FN (VR_RagImpact_Hit);
 	// (an armed humanoid's body met the level: its impact rule, whatever the damage)
@@ -433,7 +433,7 @@ void VR_RagImpact_Hit (Ent m, glm::vec3 xAt, float xSpeed, float xMass, float xR
 	{
 		return;
 	}
-	int by = qc::VR_RagImpact_By (m).ofs ();
+	int by = swinger != G->world ? swinger.ofs () : qc::VR_RagImpact_By (m).ofs ();
 	if ((by == G->world.ofs ()) || (E (m)->health > 0.0f && (E (m)->vr_knockdown != 1.0f || !E (m)->takedamage)))
 	{
 		return;

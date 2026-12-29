@@ -608,13 +608,13 @@ void VR_RagSmash_TestFrame ()
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 		float s1 = G->vr_rsmash_sounds;
 		float b1 = G->vr_rsmash_bloods;
-		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 2.0f, 15.0f, 2.0f, 0.0f, G->vr_rst_wn);
+		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 2.0f, 15.0f, 2.0f, 0.0f, G->vr_rst_wn, G->world);
 		qc::VR_Test_Check (float ((G->vr_rsmash_sounds == s1) && (G->vr_rsmash_bloods == b1)),
 		                   QS ("a slow touch (2 m/s): no sound, no blood"));
-		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
+		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn, G->world);
 		qc::VR_Test_Check (float ((G->vr_rsmash_sounds == (s1 + 1.0f)) && (G->vr_rsmash_bloods == (b1 + 1.0f))),
 		                   QS ("a held slam (5 m/s): a sound and blood"));
-		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
+		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn, G->world);
 		qc::VR_Test_Check (float ((G->vr_rsmash_sounds == (s1 + 1.0f)) && (G->vr_rsmash_bloods == (b1 + 1.0f))),
 		                   QS ("the same again at once: none (cooldown)"));
 		float sv_ = qbi::cvar_hget (G->cvarh_vr_ragsmash_volume);
@@ -631,7 +631,7 @@ void VR_RagSmash_TestFrame ()
 		t0 = qc::VR_RagImpact_Amount (30.0f, t0);
 		F (OFS_RETURN) = qc::VR_RagImpact_Piece (G->vr_rst_g, G->vr_rst_wall);
 		float d1 = qc::VR_RagImpact_Scale (t0, F (OFS_RETURN));
-		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn);
+		qc::VR_RagImpact_Hit (G->vr_rst_g, G->vr_rst_wall, 5.0f, 30.0f, 5.0f, 1.0f, G->vr_rst_wn, G->world);
 		// (the shipped default: 1.25 since fc3f51a52)
 		t0 = ((mult > 1.0f) && (d1 > 0.5f)) && qbi::fabs (G->vr_rimp_last - (d1 * mult)) < 0.00999999978f;
 		bi::sprintf (QS ("Impact Multiplier %.2f: the strike %.2f -> %.2f damage"), mult, d1, G->vr_rimp_last);

@@ -131,6 +131,13 @@ void pushPart(const Parts& p, int b, const glm::vec3& f)
     }
 }
 
+void torquePart(const Parts& p, int b, const glm::vec3& t)
+{
+    b3Body_ApplyTorque(p.body[b], b3v(t), true);
+    if (p.torque)
+        p.torque[b] += t;
+}
+
 // Its chest's part (its pelvis's if none, or cut off): every stage's one helper.
 [[nodiscard]] int chestOf(const Parts& p)
 {
@@ -581,7 +588,7 @@ void swivel(const Parts& p, const Context& c, float rate)
         const float     have = glm::dot(glmv(b3Body_GetLinearVelocity(p.body[b])), t);
         const float     m    = b3Body_GetMass(p.body[b]);
         const float f = za::clamp(m * (want - have) / pivotEase, -m * c.gravity * pivotGrip, m * c.gravity * pivotGrip);
-        b3Body_ApplyForceToCenter(p.body[b], b3v(t * f), true);
+        pushPart(p, b, t * f);
     }
 }
 
@@ -704,7 +711,7 @@ void aimRoll(State& s, const Parts& p, const Context& c)
             const float spin    = glm::dot(glmv(b3Body_GetAngularVelocity(p.body[b])), axis);
             const float accel   = za::clamp((rate - spin) / rollEase, -24.f, 24.f);
             const float inertia = b3Body_GetMass(p.body[b]) * rollRadius * rollRadius;
-            b3Body_ApplyTorque(p.body[b], b3v(axis * (inertia * accel * a.weight)), true);
+            torquePart(p, b, axis * (inertia * accel * a.weight));
         }
         return;
     }
@@ -754,7 +761,7 @@ void aimRoll(State& s, const Parts& p, const Context& c)
     {
         if (!cut(p, b) && (b == 0 || channelOf(p.rig->bones[b]) == Channel::Torso))
         {
-            b3Body_ApplyTorque(p.body[b], b3v(axis * (tq * b3Body_GetMass(p.body[b]) / torsoMass)), true);
+            torquePart(p, b, axis * (tq * b3Body_GetMass(p.body[b]) / torsoMass));
         }
     }
 }
@@ -850,7 +857,7 @@ void backFlail(State& s, const Parts& p, const Context& c, const glm::vec3& pelv
         const float m    = b3Body_GetMass(p.body[part]);
         const float spin = glm::dot(glmv(b3Body_GetAngularVelocity(p.body[part])), axis);
         const float tq   = za::clamp(m * 0.0144f * ((want - tilt) * 4.f - spin) / 0.15f, -most, most);
-        b3Body_ApplyTorque(p.body[part], b3v(axis * tq), true);
+        torquePart(p, part, axis * tq);
         if (part == chest)
         {
             break;
@@ -1138,7 +1145,11 @@ void deathCrawl(DeathWork& w, State& s, const Parts& p, const Context& c, float 
         const float     along = glm::dot(v, d.crawlDir);
         const float most = za::max(vr_ragdoll_active_crawl_force.value, 0.f) * deathGains().force * s.totalMass * c.gravity;
         // (Enough to drag him over the floor, most of his weight on it: its friction, then the rest to crawlSpeed.)
-        const float f = grabbed || along >= crawlSpeed
+        const glm::vec3 palm       = limbEnd(s, p, arm);
+        const float     floorZ     = floorAt(c, palm, 0.25f * len, palm.z - len);
+        const bool      planted    = palm.z - floorZ <= 0.16f * len && glm::distance(palm, d.planted) < 0.45f * len;
+        const bool      restrained = (heldLimbs(*p.rig, p.count, c.held) & (1u << u)) != 0u;
+        const float f = grabbed || restrained || !planted || along >= crawlSpeed
                             ? 0.f
                             : za::clamp(0.9f * s.totalMass * c.gravity + s.totalMass * (crawlSpeed - along) / 0.2f, 0.f, most);
         const glm::vec3 force = d.crawlDir * (f * 0.5f);
@@ -4486,7 +4497,10 @@ constexpr float         bendSoft = 0.3f;
         return q;
     }
     const auto      i = static_cast<za::SizeT>(b);
-    const glm::quat j = ragpose::clampSwingTwist(ragpose::toJoint(bone, q), s.lower[i] * 0.95f, s.upper[i] * 0.95f);
+    const glm::quat j = ragpose::clampSwingTwist(ragpose::toJoint(bone, q),
+                                                 s.lower[i] * 0.95f,
+                                                 s.upper[i] * 0.95f,
+                                                 s.coneY[i] * 0.95f);
     return glm::normalize(ragpose::jointFrameA(bone) * j * glm::inverse(ragpose::jointFrameB(bone)));
 }
 
@@ -5613,6 +5627,7 @@ void begin(State&           s,
         else
         {
             s.lower[i] = b3SphericalJoint_GetConeLimit(s.joint[i]);
+            s.coneY[i] = b3SphericalJoint_GetConeLimitY(s.joint[i]);
             s.upper[i] = b3SphericalJoint_GetUpperTwistLimit(s.joint[i]);
         }
     }
@@ -6642,12 +6657,24 @@ void driveJoints(DriveWork& w, State& s, const Parts& p, const Context& c)
                                 k * s.cap[i] * torque * gg.torque * za::max(aimed ? aimArmDrive : liftDrive, goalDrive);
         const float hertz     = za::min(hertzAt1 * gg.hertz * za::sqrt(k) * armDrive, maxHertz * armDrive);
         // (a goal's joint with its own felt damping ratio: raggoals' Goal::damping, the weight below it counted)
+        if (goalBone && bone.parent >= 0)
+        {
+            glm::vec3   assist = s.goals.assist[i] * (global * s.partScale[i] * dying);
+            const float length = glm::length(assist);
+            if (length > 1e-4f)
+            {
+                assist *= za::min(1.f, (most - s.friction) / length);
+                torquePart(p, b, assist);
+                torquePart(p, bone.parent, -assist);
+            }
+        }
         const float jointDamping = goalBone && s.goals.zeta[i] > 0.f ? s.goals.zeta[i] : damping * gg.damping;
         if (bone.joint == ragdoll::Joint::Ball)
         {
             const glm::quat q = ragpose::clampSwingTwist(ragpose::toJoint(bone, s.target[i]),
                                                          s.lower[i] * 0.95f,
-                                                         s.upper[i] * 0.95f);
+                                                         s.upper[i] * 0.95f,
+                                                         s.coneY[i] * 0.95f);
             b3SphericalJoint_EnableSpring(j, true);
             b3SphericalJoint_SetSpringHertz(j, hertz);
             b3SphericalJoint_SetSpringDampingRatio(j, jointDamping);

@@ -52,6 +52,8 @@ namespace
 using b3glm::b3v;
 using b3glm::fromB3;
 using b3glm::glmv;
+using detail::pushPart;
+using detail::torquePart;
 
 using geom::smooth01;
 
@@ -848,22 +850,12 @@ void rollOver(State& s, const Parts& p, const Context& c)
         const float m    = b3Body_GetMass(p.body[part]);
         const float spin = glm::dot(glmv(b3Body_GetAngularVelocity(p.body[part])), U);
         const float tq   = za::clamp(m * 0.0144f * (rate - spin) / 0.15f, -most, most); // (I ~ m (12 cm)^2)
-        b3Body_ApplyTorque(p.body[part], b3v(U * tq), true);
+        torquePart(p, part, U * tq);
         g.rollTorque += tq;
         if (part == chest)
         {
             break;
         }
-    }
-}
-
-// A force on part `b` this frame (N, world): applied, and kept in `p.force` for the step's later pieces.
-void pushOn(const Parts& p, int b, const glm::vec3& f)
-{
-    b3Body_ApplyForceToCenter(p.body[b], b3v(f), true);
-    if (p.force)
-    {
-        p.force[b] += f;
     }
 }
 
@@ -896,14 +888,14 @@ void crunchPull(State& s, const Parts& p, const Context& c, za::U32 heldLimbsBit
     const float     pulse = 0.75f + 0.25f * za::sin(g.phase[static_cast<za::SizeT>(g.favourite)] * 0.5f);
     const float     f     = 0.3f * s.totalMass * c.gravity * w * pulse; // N: up on its top, down on its thighs
     const glm::vec3 up{0.f, 0.f, f};
-    pushOn(p, chest, head >= 0 ? up * 0.6f : up);
+    pushPart(p, chest, head >= 0 ? up * 0.6f : up);
     if (head >= 0)
     {
-        pushOn(p, head, up * 0.4f);
+        pushPart(p, head, up * 0.4f);
     }
     for (int i = 0; i < n; i++)
     {
-        pushOn(p, thighs[i], -up / static_cast<float>(n));
+        pushPart(p, thighs[i], -up / static_cast<float>(n));
     }
 }
 
@@ -931,8 +923,8 @@ void stayUp(State& s, const Parts& p, const Context& c)
     const float f      = 0.8f * s.totalMass * c.gravity * za::min(w, 1.f) * low * onFeet;
     if (f > 1.f)
     {
-        pushOn(p, 0, glm::vec3{0.f, 0.f, 0.4f * f});
-        pushOn(p, chest, glm::vec3{0.f, 0.f, 0.6f * f});
+        pushPart(p, 0, glm::vec3{0.f, 0.f, 0.4f * f});
+        pushPart(p, chest, glm::vec3{0.f, 0.f, 0.6f * f});
         g.uprightForce = f;
     }
     const glm::vec3 axis = glm::cross(cu, az);
@@ -950,7 +942,7 @@ void stayUp(State& s, const Parts& p, const Context& c)
         const float m    = b3Body_GetMass(p.body[part]);
         const float spin = glm::dot(glmv(b3Body_GetAngularVelocity(p.body[part])), k);
         const float tq   = za::clamp(m * 0.0144f * (rate - spin) / 0.15f, -most, most); // (I ~ m (12 cm)^2)
-        b3Body_ApplyTorque(p.body[part], b3v(k * tq), true);
+        torquePart(p, part, k * tq);
     }
 }
 
@@ -1344,20 +1336,18 @@ bool shoulderReach(State& s, const Parts& p, float dt)
             rigCone = -1.f;
             continue;
         }
-        const float now = b3SphericalJoint_GetConeLimit(j);
-        float       to  = now;
+        const float now       = b3SphericalJoint_GetConeLimit(j);
+        float       to        = now;
+        float&      originalY = s.shoulderY[static_cast<za::SizeT>(arm)];
+        float&      coneY     = s.coneY[static_cast<za::SizeT>(u)];
+        if (rigCone < 0.f)
+            originalY = coneY;
+        const float originalX = rigCone < 0.f ? now : rigCone;
         // (An armed one's aimed gun arm too, vr_agrunt_ragfire: raised towards its target, over its shoulder.)
         if (want || (wide > 0.f && s.aim.on && s.aim.arm == arm))
         {
             rigCone = rigCone < 0.f ? now : rigCone;
-            to      = za::max(rigCone, wide);
-            // (The aimed arm's within Box3D's most, 90 degrees: b3SphericalJoint_SetConeLimit skips a wider cone, and
-            // the arm kept the rig's 40 (ragfire2, measured: aimed 45 degrees off its goal, lying on the floor). A
-            // struggle's own 150 meets the same skip: left as it is here, BACKLOG.)
-            if (s.aim.on && s.aim.arm == arm)
-            {
-                to = za::max(rigCone, za::min(to, coneMost));
-            }
+            to      = za::max(rigCone, za::min(wide, coneMost));
         }
         else if (rigCone >= 0.f)
         {
@@ -1373,6 +1363,12 @@ bool shoulderReach(State& s, const Parts& p, float dt)
         if (to != now)
         {
             b3SphericalJoint_SetConeLimit(j, to);
+            if (originalY > 0.f)
+            {
+                // Both axes gain the same shoulder excursion. Preserve the authored ellipse on release.
+                coneY = za::min(coneMost, originalY + (to - originalX));
+                b3SphericalJoint_SetConeLimitY(j, coneY);
+            }
             s.lower[static_cast<za::SizeT>(u)] = to;
         }
         any = any || rigCone >= 0.f;
@@ -1396,6 +1392,9 @@ void shoulderRestore(State& s)
         if (B3_IS_NON_NULL(j) && b3Joint_IsValid(j))
         {
             b3SphericalJoint_SetConeLimit(j, rigCone);
+            const float y = s.shoulderY[static_cast<za::SizeT>(arm)];
+            b3SphericalJoint_SetConeLimitY(j, y);
+            s.coneY[static_cast<za::SizeT>(u)] = y;
             s.lower[static_cast<za::SizeT>(u)] = rigCone;
         }
         rigCone = -1.f;

@@ -455,6 +455,7 @@ struct PropDragHold
 
 // Ragdolls (vr_ragdoll; vr_box3d.cpp, "Ragdolls"). Whether edict `num` is one.
 [[nodiscard]] bool isRagdoll(int num);
+[[nodiscard]] int  liveRagdolls();
 // (impacts' tests) Edict `num`'s driven ragdoll's fall (its last or now: ragactive's): its launch (0..1: a shove's or
 // kick's send off, ragflail), its flail at most (0..1) and its torso's turn at most (rad/s). False: none driven.
 bool ragdollFallStats(int num, float& launched, float& flail, float& spin);

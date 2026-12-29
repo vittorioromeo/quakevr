@@ -80,7 +80,6 @@ constexpr float climbSlack = 1.5f; // s: a step of it (up under the lip, over it
 [[nodiscard]] za::U32     hash(za::U32 a, za::U32 b);
 [[nodiscard]] float       roll(za::U32 seed, za::U32 what);
 [[nodiscard]] bool        cut(const Parts& p, int b);
-void                      pushPart(const Parts& p, int b, const glm::vec3& f);
 [[nodiscard]] int         chestOf(const Parts& p);
 [[nodiscard]] bool        onBone(const ragdoll::Rig& rig, int b, int top);
 [[nodiscard]] bool        drivable(const State& s, const Parts& p, int b);

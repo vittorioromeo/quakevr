@@ -208,12 +208,7 @@ namespace
 
 [[nodiscard]] int ragdollCount()
 {
-    int n = 0;
-    for (const RagdollBodies& r : world->ragdolls)
-    {
-        n += r.num > 0 ? 1 : 0;
-    }
-    return n;
+    return world ? world->liveRagdolls : 0;
 }
 
 // Killed (or dying) inside a blast's reach that went off within recentBlastTime (its damage + 40, T_RadiusDamage's): his
@@ -1347,8 +1342,8 @@ void createRagdollJoints(CreateWork& w, edict_t* ent, int num)
             b3SphericalJointDef jd = b3DefaultSphericalJointDef();
             setBase(jd.base);
             jd.enableConeLimit                = true;
-            jd.coneAngle                      = za::min(bone.cone * limits, glm::pi<float>());
-            jd.coneAngleY                     = bone.coneY > 0.f ? za::min(bone.coneY * limits, glm::pi<float>())
+            jd.coneAngle                      = za::min(bone.cone * limits, 0.5f * glm::pi<float>());
+            jd.coneAngleY                     = bone.coneY > 0.f ? za::min(bone.coneY * limits, 0.5f * glm::pi<float>())
                                                                  : 0.f; // (the authored rig's ellipse)
             jd.enableTwistLimit               = true;
             jd.lowerTwistAngle                = -za::min(bone.twist * limits, 0.99f * glm::pi<float>());
@@ -1442,8 +1437,9 @@ void createRagdollWeld(CreateWork& w, int num)
 // Made in another ragdoll: they pass through each other until clear (ragdollsInside).
 void createRagdollOverlaps(CreateWork& w, int num, Slot& s)
 {
-    RagdollBodies&  r = *w.r;
-    za::Vector<int> in; // (the corpses its parts are in: one pass of queries for all the ragdolls below)
+    RagdollBodies& r  = *w.r;
+    auto&          in = world->overlapScratch;
+    in.clear();
     if (vr_ragdoll_collide_each.value &&
         za::anyOf(world->ragdolls.begin(), world->ragdolls.end(), [num](const RagdollBodies& o) {
         return o.num > 0 && o.num != num;
@@ -1569,7 +1565,7 @@ void createRagdollStart(CreateWork& w, edict_t* ent, int num, Slot& s, bool now)
 
 // The ragdoll's parts made for `ent` where its frame has them; false (nothing made) without a rig. `now`: made at once
 // from whatever frame it is in (beheaded: ragdollCutLimb), its loose piece hidden (what it held: its death code drops it).
-bool createRagdoll(edict_t* ent, int num, Slot& s, bool now)
+RagdollResult createRagdoll(edict_t* ent, int num, Slot& s, bool now)
 {
     CreateWork w;
     QVR_TRACY_SCOPE(tracyScope, "ragdoll create");
@@ -1579,7 +1575,7 @@ bool createRagdoll(edict_t* ent, int num, Slot& s, bool now)
     rig                      = ragdoll::rigFor(model);
     if (!rig)
     {
-        return false;
+        return RagdollResult::Refused;
     }
     // A dead player's avatar doll: in his own body's proportions (his arms, his shoulders; its owner by its colours).
     rig = qvr::mpavatar::serverDollRig(rig,
@@ -1591,24 +1587,25 @@ bool createRagdoll(edict_t* ent, int num, Slot& s, bool now)
     {
         if (roomRefused(num))
         {
-            return false; // (refused once: a corpse till it is gone)
+            return RagdollResult::Refused; // (refused once: a corpse till it is gone)
         }
         if (world->syncingEntities)
         {
             // In syncEntities' edict loop: QC (which removes and spawns edicts, and kills) runs after it; the ragdoll
             // is made the next frame.
-            if (!za::anyOf(world->roomWanted.begin(), world->roomWanted.end(), [&](int n) { return n == num; }))
-            {
-                world->roomWanted.pushBack(num);
-            }
-            return false;
+            if (!world->roomWanted)
+                world->roomWanted = num;
+            return RagdollResult::Pending;
         }
         if (!makeRagdollRoom(ent))
         {
             world->roomRefused.pushBack(num);
-            return false;
+            return RagdollResult::Refused;
         }
     }
+    // Immediate knockdowns and cuts keep their old collider until admission succeeds.
+    if (s.kind != Kind::None)
+        destroyBody(s);
     int index = -1;
     for (int i = 0; i < static_cast<int>(world->ragdolls.size()); i++)
     {
@@ -1621,17 +1618,20 @@ bool createRagdoll(edict_t* ent, int num, Slot& s, bool now)
     if (index < 0)
     {
         index = static_cast<int>(world->ragdolls.size());
-        world->ragdolls.pushBack(RagdollBodies{});
+        world->ragdolls.emplaceBack();
     }
+    // Reused slots were already reset by destroyBody.
     w.r              = &world->ragdolls[static_cast<za::SizeT>(index)];
     RagdollBodies& r = *w.r;
-    r                = RagdollBodies{};
-    r.num            = num;
-    r.rig            = rig;
+    ++world->liveRagdolls;
+    r.num = num;
+    r.rig = rig;
     // Its model's scale (a mapper's model_scale on the monster; uniform: its x), as it is drawn.
     r.scale         = za::clamp(1.f + fieldVec(ent, fields().model_scale).x, 0.25f, 4.f);
     r.born          = qcvm->time;
     r.knocked       = knockedDown(ent);
+    r.standMin      = vec(ent->v.mins);
+    r.standMax      = vec(ent->v.maxs);
     float& mass     = w.mass;
     float& friction = w.friction;
     mass            = za::max(tune(ent, Tune::Mass), 1.f);
@@ -1701,7 +1701,7 @@ bool createRagdoll(edict_t* ent, int num, Slot& s, bool now)
         }
         s.asleep = true;
     }
-    return true;
+    return RagdollResult::Created;
 }
 
 // A QC's knock (.velocity set: T_Damage, a blast's push) goes to all the parts; a QC's move far away (a teleport) takes
@@ -2962,12 +2962,22 @@ void livingSwim(RagdollBodies& r)
         {
             return; // (lifted, flailing in the air: no shore to make for)
         }
-        if (qcvm->time - r.swimGoalAt >= swimGoalEvery || r.swimGoalAt < 0.0)
+        if (r.shoreCursor || qcvm->time - r.swimGoalAt >= swimGoalEvery || r.swimGoalAt < 0.0)
         {
             r.swimGoalAt           = qcvm->time;
             const glm::vec3 pelvis = world->toU(b3Body_GetPosition(r.body[0]));
             glm::vec3       spot{0.f};
-            const bool found = standSpot(ent, pelvis, pelvis, vec(ent->v.mins), vec(ent->v.maxs), 0.f, spot, false);
+            const bool      found = standSpot(ent,
+                                              pelvis,
+                                              pelvis,
+                                              r.standMin,
+                                              r.standMax,
+                                              vr_knockdown_water_search.value,
+                                              spot,
+                                              StandQuery::Shore,
+                                              &r.shoreCursor);
+            if (r.shoreCursor)
+                return; // resume next frame with the previous goal still valid
             ragactive::swimGoal(a, found, glmv(world->toM(spot)));
         }
         return;
@@ -3008,7 +3018,8 @@ void livingSwim(RagdollBodies& r)
     c.born     = r.born;
     if (ragactive::beginLivingSwim(a, activeParts(r), c))
     {
-        r.swimGoalAt = -1.0;
+        r.shoreCursor = 0;
+        r.swimGoalAt  = -1.0;
         if (r.drowning)
         {
             a.swim.panic = 1.f; // (drowning: frantic strokes at first)

@@ -1878,6 +1878,11 @@ int nearestProp(const edict_t* player)
     return found;
 }
 
+int liveRagdolls()
+{
+    return ::box3d::detail::ragdollCount();
+}
+
 bool isRagdoll(int num)
 {
     return ragdollOf(num) != nullptr;

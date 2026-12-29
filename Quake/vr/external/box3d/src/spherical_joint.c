@@ -37,6 +37,17 @@ float b3SphericalJoint_GetConeLimit( b3JointId jointId )
 	return base->sphericalJoint.coneAngle;
 }
 
+void b3SphericalJoint_SetConeLimitY( b3JointId jointId, float angleRadians )
+{
+	B3_CHECK_INPUT( b3IsValidFloat( angleRadians ) && 0 <= angleRadians && angleRadians <= 0.5f * B3_PI );
+	b3GetJointSimCheckType( jointId, b3_sphericalJoint )->sphericalJoint.coneAngleY = angleRadians;
+}
+
+float b3SphericalJoint_GetConeLimitY( b3JointId jointId )
+{
+	return b3GetJointSimCheckType( jointId, b3_sphericalJoint )->sphericalJoint.coneAngleY;
+}
+
 void b3SphericalJoint_SetConeLimit( b3JointId jointId, float angleRadians )
 {
 	B3_CHECK_INPUT( b3IsValidFloat( angleRadians ) && 0 <= angleRadians && angleRadians <= 0.5f * B3_PI );

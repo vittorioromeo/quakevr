@@ -98,6 +98,12 @@ struct Parts
     glm::vec3* torque{nullptr}; // [count] or null: ... its torques (N m, world: the goals' weight carried), the same way
 };
 
+namespace detail
+{
+void torquePart(const Parts& p, int b, const glm::vec3& t);
+void pushPart(const Parts& p, int b, const glm::vec3& f);
+} // namespace detail
+
 // A strength over time: `from` until `t0` (s since the drive began), eased (smoothstep) to `to` at `t1`.
 struct Fade
 {
@@ -713,16 +719,25 @@ inline constexpr float barrelStuckSeconds = 1.75f;
 // A downed gunner's arm planned round its own body (gunclear, vr_ragclear.cpp): the pose kept (its hand's way from its
 // shoulder, where its elbow points, how far out), the gun's angle off you and its gap to its body in it (m), and the
 // arm led there (`hand`, its way times its reach; `bow` its elbow's way).
+struct ArmBend
+{
+    glm::quat rel{1.f, 0.f, 0.f, 0.f};
+    glm::vec3 v{0.f};
+};
 struct Clear
 {
-    bool      on{false};
-    glm::vec3 way{0.f}, pole{0.f};
-    int       reach{0};
-    float     off{0.f}, gap{0.f};
-    glm::vec3 hand{0.f}, handVel{0.f}, bow{0.f}, bowVel{0.f};
-    za::U32   turn{0u}, fine{0u}; // where its look round has got to
-    float     blocked{0.f};       // its arm held off the pose kept for a while (0..1): nearer poses preferred
-    float     stuck{0.f};         // no clear pose points at you, or its arm can't get there, for a while (0..1)
+    // Bend solutions depend on rig geometry and hinge limits, not the current pose.
+    za::Array<ArmBend, 4> bends{};
+    int                   bendArm{-1};
+    float                 bendLo{0.f}, bendHi{0.f}, bendLength{0.f};
+    bool                  on{false};
+    glm::vec3             way{0.f}, pole{0.f};
+    int                   reach{0};
+    float                 off{0.f}, gap{0.f};
+    glm::vec3             hand{0.f}, handVel{0.f}, bow{0.f}, bowVel{0.f};
+    za::U32               turn{0u}, fine{0u}; // where its look round has got to
+    float                 blocked{0.f}; // its arm held off the pose kept for a while (0..1): nearer poses preferred
+    float                 stuck{0.f};   // no clear pose points at you, or its arm can't get there, for a while (0..1)
     // Blocked, its gun caught on its own body: a pose it goes through first, round what is in the way.
     bool      via{false};
     glm::vec3 viaWay{0.f}, viaPole{0.f};
@@ -792,14 +807,14 @@ struct Goal
 {
     bool      on{false};
     Effector  what{Effector::Gun};
-    za::U8    key{0};           // two goals on one effector with different keys coexist (priority decides who drives)
-    za::U8    priority{0};      // lower first: it takes its bones before the others
-    bool      continuous{true}; // its target follows each refresh; false: frozen when it starts
-    int       arm{-1};          // Gun, Hand: the limb (0 left arm, 1 right arm)
-    glm::vec3 pos{0.f};         // world, metres (Gun, Hand)
-    glm::vec3 look{0.f};        // world, metres (Torso, Gun, Head)
-    glm::vec3 grip{0.f};        // Gun: where its line starts (world; zero: the hand's middle)
-    glm::vec3 local{0.f};       // Gun: its line in the hand bone's axes (unit; zero: none, a Hand); Hand: a line on the
+    za::U8    key{0};            // two goals on one effector with different keys coexist (priority decides who drives)
+    za::U8    priority{0};       // lower first: it takes its bones before the others
+    bool      diagnostic{false}; // synthetic overlap check only
+    int       arm{-1};           // Gun, Hand: the limb (0 left arm, 1 right arm)
+    glm::vec3 pos{0.f};          // world, metres (Gun, Hand)
+    glm::vec3 look{0.f};         // world, metres (Torso, Gun, Head)
+    glm::vec3 grip{0.f};         // Gun: where its line starts (world; zero: the hand's middle)
+    glm::vec3 local{0.f}; // Gun: its line in the hand bone's axes (unit; zero: none, a Hand); Hand: a line on the
                           // forearm (its axes), the arm swivelled to turn it towards `look` from `pos` (zero: none)
     glm::vec3 point{0.f}; // Hand, onPoint: the point on the forearm (its axes, rest units) taken to `pos`, not the hand
     bool      onPoint{false};
@@ -832,9 +847,10 @@ struct Goal
 };
 struct Goals
 {
-    za::Array<Goal, goalMost>           g{};
-    za::U32                             owned{0u};    // the bones the goals drive this frame
-    za::Array<float, ragdoll::maxBones> k{}, drive{}; // their strength and drive this frame (driveJoints)
+    za::Array<Goal, goalMost>               g{};
+    za::Array<glm::vec3, ragdoll::maxBones> assist{};     // requested gravity compensation, capped in driveJoints
+    za::U32                                 owned{0u};    // the bones the goals drive this frame
+    za::Array<float, ragdoll::maxBones>     k{}, drive{}; // their strength and drive this frame (driveJoints)
     za::Array<float, ragdoll::maxBones> zeta{}; // their springs' damping ratio for Box3D this frame (0: the joints' own)
     za::Array<glm::quat, ragdoll::maxBones> last{}; // each owned joint's target last frame (the motor's feed-forward)
     za::Array<glm::vec3, ragdoll::maxBones> ff{};   // ... its speed, smoothed (rad/s, the parent's axes)
@@ -882,10 +898,10 @@ struct StruggleInput
     bool react{false}; // look and voice also while held in a stagger or a fall
     bool want{false};  // held by a player's hand, alive, of a class that struggles, nothing else leading its body
     int  holds{0};
-    za::Array<StruggleHold, 2> hold{};
-    glm::vec3                  eye{0.f}, feet{0.f}; // the holding player's head and feet (world, metres)
-    float                      health{1.f};         // its health over its class's (0..1)
-    float strength{1.f}, speed{1.f}; // its class's (its monster group's Struggle: mgroups::struggleOfClass)
+    za::Array<StruggleHold, ragdoll::maxBones> hold{};
+    glm::vec3 eye{0.f}, feet{0.f};       // the holding player's head and feet (world, metres)
+    float     health{1.f};               // its health over its class's (0..1)
+    float     strength{1.f}, speed{1.f}; // its class's (its monster group's Struggle: mgroups::struggleOfClass)
     float arms{1.f}; // its class's arm drive: its arms' springs this many times stiffer (its monster group's Struggle: mgroups::struggleOfClass)
 };
 
@@ -986,9 +1002,9 @@ struct State
     glm::quat turn{1.f, 0.f, 0.f, 0.f}; // the clip's model space -> the world (Parts::turn; a get-up's: where it stands)
     // Each part's joint to its parent (null: the pelvis, a loose piece), its frame (ragpose::jointFrame) and its range.
     za::Array<b3JointId, ragdoll::maxBones> joint{};
-    za::Array<float, ragdoll::maxBones>     lower{}, upper{}; // a hinge's range (rad); a ball's cone and twist
-    za::Array<float, ragdoll::maxBones>     cap{};            // N m: its motor's most at strength 1
-    float friction{0.f}, limpHertz{0.f};                      // the limp joint's (Joint Friction, Joint Stiffness)
+    za::Array<float, ragdoll::maxBones>     lower{}, upper{}, coneY{}; // a hinge's range (rad); a ball's cone and twist
+    za::Array<float, ragdoll::maxBones>     cap{};                     // N m: its motor's most at strength 1
+    float friction{0.f}, limpHertz{0.f}; // the limp joint's (Joint Friction, Joint Stiffness)
     float totalMass{0.f};
     za::Array<za::Array<za::I8, 2>, limbCount> chain{}; // each limb's upper and lower bone (-1: none)
     Clip                                       clip;
@@ -1029,7 +1045,7 @@ struct State
     // Its shoulders' cones widened while it struggles (vr_struggle_arm_reach: its hands over its head; the rig's 85
     // degrees about the hanging arm reach no higher than its shoulders), eased back after: each arm's rig cone (rad; <
     // 0 not widened) and how long they have been narrowing (s; at most 3, then back at once as the drive ends).
-    za::Array<float, 2> shoulderCone{-1.f, -1.f};
+    za::Array<float, 2> shoulderCone{-1.f, -1.f}, shoulderY{};
     float               narrowing{0.f};
 };
 

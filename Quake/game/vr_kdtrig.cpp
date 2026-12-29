@@ -916,11 +916,16 @@ float VR_KdTrig_Bump (float i, Ent m, Ent by, float xMass, glm::vec3 dir, float 
 		float roll = qbi::random ();
 		// impacts: a slide's or a shoulder charge's knock taken as a shove's (VR_Knockdown_Tackle: over a ledge as a
 		// shove sends one, turning and flailing; else down as a stagger losing its balance), not the old topple.
-		if (i == qk::FL_CLIENT) // (VR_KDT_TACKLE)
+		if (i == qk::VR_KDT_TACKLE)
 		{
 			const float tPush = qbi::min_ (1.5f, qbi::max_ (0.600000024f, 0.600000024f * xStrike)) * pushK;
 			const float tLaunch = qbi::min_ (450.0f, 150.0f + 100.0f * xStrike * qbi::max_ (0.5f, pushK));
-			if (qc::VR_Knockdown_Tackle (m, dir, tPush, tLaunch, chance, roll) == 2.0f)
+			// Every tackle outcome uses the same eviction policy as VR_KdTrig_Down.
+			const float previous = G->vr_kd_room_dead_only;
+			G->vr_kd_room_dead_only = 1.0f;
+			const float result = qc::VR_Knockdown_Tackle (m, dir, tPush, tLaunch, chance, roll);
+			G->vr_kd_room_dead_only = previous;
+			if (result == 2.0f)
 			{
 				m.set (&qfields::vr_kdt_next,
 				       E (m)->vr_kd_until + qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_kdtrig_cooldown)));

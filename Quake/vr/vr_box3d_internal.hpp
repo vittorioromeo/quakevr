@@ -531,9 +531,11 @@ struct RagdollBodies
     float     riseYaw{0.f};
     // A rise begun and still asked for (ragdollGetUp): if it lapses (lost its pose, or no room left at its spot), the
     // next ask waits vr_knockdown_retry (returns 0) before trying again; after riseLapsesMost the old blended get-up.
-    bool   riseAsked{false};
-    int    riseLapses{0};
-    double riseStuck{-1.0}; // risen, its spot taken since (it slumps after a while)
+    bool      riseAsked{false};
+    int       riseLapses{0};
+    double    riseStuck{-1.0}; // risen, its spot taken since (it slumps after a while)
+    glm::vec3 standMin{0.f}, standMax{0.f};
+    int       shoreCursor{0};
     double swimGoalAt{-1.0}; // a living knockdown swimming (livingSwim): when its goal (where it can stand) was looked for
     bool drowning{false};    // knocked down drowning (ragdollDrowning): its living swim begins frantic
     bool heldWet{false}; // its get-up asked while a hand holds it in a liquid (ragdollGetUp: it stays down; printed once)
@@ -618,6 +620,7 @@ struct Impact
     bool      held{false};          // a hand holds the part (it drives it)
     int       part{-1};             // which part (its ragdoll's body): each part's hardest strike kept
     glm::vec3 into{0.f, 0.f, -1.f}; // the blow's way into the part (unit: from the level it struck into the body)
+    int       swinger{0};
 };
 
 // A prop near a hand's body before a step, and its motion then (notePushed, limitPushes).
@@ -1112,9 +1115,10 @@ struct World
     // ones it visits (those and the monsters now: the edict index's; edictindex::flaggedOrKept).
     za::Vector<int>           corpseNums, corpseScan;
     za::Vector<RagdollBodies> ragdolls; // (Slot::ragdoll)
-    // A full ragdoll pool (vr_ragdoll_max): the corpses waiting for QC to make room (VR_Knockdown_MakeRoom), run after
-    // syncEntities' edict loop rather than inside it; and the ones it refused, left as corpses until they are gone.
-    za::Vector<int> roomWanted, roomRefused;
+    int                       liveRagdolls{};
+    // Only one admission can claim the next free slot. Run game code after the edict loop.
+    int             roomWanted{};
+    za::Vector<int> roomRefused, overlapScratch, queuedIndex;
     // The corpses waiting for their ragdoll (vr_ragdoll_per_frame: the most made a frame), oldest death first.
     za::Vector<int> ragdollQueue;
     int newPropsHeld = 0; // (questspikes2) new prop bodies put off to a later frame by vr_box3d_new_props_ms (vr_physics_steptime)
@@ -1731,12 +1735,18 @@ bool                           makeRagdollRoom(edict_t* ent);
 // Active ragdolls' dismemberment (archive/ROUND22.md, "Active ragdolls: dismemberment"; vr_ragactive.cpp cutReaction):
 // the joint ragdollCutLimb is cutting, while its ragdoll is made (-1 none).
 inline int cutDeathJoint = -1;
-bool       createRagdoll(edict_t* ent, int num, Slot& s, bool now = false);
-void       driveShove(RagdollBodies& r, float dt);
-void       traceWallGlue(edict_t* ent, const RagdollBodies& r, float dt); // (vr_debug_ragdoll_wall)
-void       feedRagdoll(edict_t* ent, Slot& s);
-float      activeFloorBelow(const glm::vec3& at, float depth);
-bool       activeOnFloor(b3BodyId body);
+enum class RagdollResult
+{
+    Created,
+    Pending,
+    Refused
+};
+[[nodiscard]] RagdollResult createRagdoll(edict_t* ent, int num, Slot& s, bool now = false);
+void                        driveShove(RagdollBodies& r, float dt);
+void                        traceWallGlue(edict_t* ent, const RagdollBodies& r, float dt); // (vr_debug_ragdoll_wall)
+void                        feedRagdoll(edict_t* ent, Slot& s);
+float                       activeFloorBelow(const glm::vec3& at, float depth);
+bool                        activeOnFloor(b3BodyId body);
 
 
 // The liquid a drive of entity `num` feels (activeLiquidAt; a test's swim on dry land, vr_ragdoll_act: that liquid
@@ -1744,15 +1754,12 @@ bool       activeOnFloor(b3BodyId body);
 using LiquidFn = ragactive::Liquid (*)(const glm::vec3&);
 [[nodiscard]] LiquidFn liquidFor(int num);
 
-[[nodiscard]] bool standSpot(
-    edict_t*         ent,
-    const glm::vec3& from,
-    const glm::vec3& at,
-    const glm::vec3& mins,
-    const glm::vec3& maxs,
-    float            range,
-    glm::vec3&       out,
-    bool             anywhere); // (below)
+enum class StandQuery
+{
+    Nearby,
+    Anywhere,
+    Shore
+};
 void driveActive(Slot& s, float dt);
 // A living knockdown's struggle in a player's hands (vr_box3d_struggle.cpp): `in` filled in (what holds it,
 // its class's profile; in.want false: none), its drive and its struggle begun when it should (driveActive, each frame).
@@ -1770,7 +1777,8 @@ void                updateRecoveries();
     const glm::vec3& maxs,
     float            range,
     glm::vec3&       out,
-    bool             anywhere = false);
+    StandQuery       query  = StandQuery::Nearby,
+    int*             cursor = nullptr);
 void                   blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage);
 [[nodiscard]] b3BodyId ragdollPartNear(int num, const glm::vec3& at);
 struct CutLaunch

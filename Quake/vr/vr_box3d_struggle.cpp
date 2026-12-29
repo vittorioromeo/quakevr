@@ -52,8 +52,9 @@ namespace
 {
 
 // Why it may not struggle now (null: it may), with `in`'s holds filled in.
-[[nodiscard]] const char* holdsOf(RagdollBodies& r, edict_t* ent, ragactive::StruggleInput& in)
+[[nodiscard]] const char* holdsOf(RagdollBodies& r, ragactive::StruggleInput& in)
 {
+    float bestLoad  = -1.f;
     in.holds        = 0;
     edict_t* player = nullptr;
     for (const World::RagdollGrab& g : world->ragdollGrabs)
@@ -62,7 +63,7 @@ namespace
         auto* const toolHand = g.player == 0 ? progs::loopbackPlayer(ragtool::ownerSeat()) : nullptr;
         if (g.num != r.num || g.tug || (g.player < 1 && !toolHand) || g.player > svs.maxclients || g.part < 0 ||
             g.part >= r.count || B3_IS_NULL(g.anchor) || !b3Body_IsValid(g.anchor) || B3_IS_NULL(g.joint) ||
-            !b3Joint_IsValid(g.joint) || in.holds >= 2)
+            !b3Joint_IsValid(g.joint) || in.holds >= static_cast<int>(in.hold.size()))
         {
             continue;
         }
@@ -70,8 +71,15 @@ namespace
         h.part                     = g.part;
         h.at                       = glmv(b3Body_GetPosition(g.anchor));
         h.grip = glmv(b3Body_GetWorldPoint(r.body[static_cast<za::SizeT>(g.part)], b3Joint_GetLocalFrameB(g.joint).p));
-        if (!player)
-            player = toolHand ? toolHand : EDICT_NUM(g.player);
+        // The most loaded grip determines facing, independent of insertion order.
+        edict_t*    owner = toolHand ? toolHand : EDICT_NUM(g.player);
+        const auto  error = h.at - h.grip;
+        const float load  = glm::dot(error, error);
+        if (!player || load > bestLoad || (load == bestLoad && NUM_FOR_EDICT(owner) < NUM_FOR_EDICT(player)))
+        {
+            player   = owner;
+            bestLoad = load;
+        }
     }
     // A test's (vr_struggle_force): held by its chest where it lies, by the first player.
     if (in.holds == 0 && vr_struggle_force.value != 0.f && svs.maxclients >= 1)
@@ -95,7 +103,6 @@ namespace
     const auto* move = server::clientMove(player);
     const auto  eye  = vec(player->v.origin) + vec(player->v.view_ofs);
     in.eye           = glmv(world->toM(move && glm::distance(move->headPos, eye) < 48.f ? move->headPos : eye));
-    (void)ent;
     return nullptr;
 }
 
@@ -272,7 +279,7 @@ void livingStruggle(RagdollBodies& r, ragactive::StruggleInput& in)
     // These rigs can be held by a limb but have no humanoid struggle profile.
     const bool other = !ZA_STRCMP(classname, "monster_ogre") || !ZA_STRCMP(classname, "monster_demon1") ||
                        !ZA_STRCMP(classname, "monster_dog");
-    if ((!humanoid && !other) || holdsOf(r, ent, in))
+    if ((!humanoid && !other) || holdsOf(r, in))
     {
         return;
     }

@@ -494,10 +494,24 @@ void VR_WPT_Down (Ent p)
 	qc::VR_Test_Check (float ((E (E (b)->vr_wp_pack)->vr_wp_state == qk::VR_WP_WORN) &&
 	                          (bi::ragdollbone (Ent (b), glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_WORNPACK) == 1.0f)),
 	                   QS ("kept through a mild knockdown"));
-	qc::VR_RagImpact_Hit (Ent (c), bi::limbpiece (Ent (c), 0.0f, 22.0f), 4.0f, 20.0f, 4.0f, 0.0f, glm::vec3 (0.0f, 0.0f, -1.0f));
+	qc::VR_RagImpact_Hit (Ent (c),
+	                      bi::limbpiece (Ent (c), 0.0f, 22.0f),
+	                      4.0f,
+	                      20.0f,
+	                      4.0f,
+	                      0.0f,
+	                      glm::vec3 (0.0f, 0.0f, -1.0f),
+	                      G->world);
 	qc::VR_Test_Check (float (E (E (c)->vr_wp_pack)->vr_wp_state == qk::VR_WP_WORN),
 	                   QS ("kept through a mild landing (4 m/s)"));
-	qc::VR_RagImpact_Hit (Ent (c), bi::limbpiece (Ent (c), 0.0f, 22.0f), 12.0f, 20.0f, 12.0f, 0.0f, glm::vec3 (0.0f, 0.0f, -1.0f));
+	qc::VR_RagImpact_Hit (Ent (c),
+	                      bi::limbpiece (Ent (c), 0.0f, 22.0f),
+	                      12.0f,
+	                      20.0f,
+	                      12.0f,
+	                      0.0f,
+	                      glm::vec3 (0.0f, 0.0f, -1.0f),
+	                      G->world);
 	t1 = QCPP_SEQ (G->vr_wp_rip_why, QS ("landing"));
 	t0 = ((E (E (c)->vr_wp_pack)->vr_wp_state == qk::VR_WP_OFF) && t1) &&
 	     bi::ragdollbone (Ent (c), glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_WORNPACK) == 0.0f;

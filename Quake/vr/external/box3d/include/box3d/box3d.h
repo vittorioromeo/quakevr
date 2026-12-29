@@ -1746,6 +1746,8 @@ B3_API void b3SphericalJoint_EnableConeLimit( b3JointId jointId, bool enableLimi
 B3_API bool b3SphericalJoint_IsConeLimitEnabled( b3JointId jointId );
 
 /// Get the spherical joint cone limit in radians
+B3_API void b3SphericalJoint_SetConeLimitY( b3JointId jointId, float angleRadians );
+B3_API float b3SphericalJoint_GetConeLimitY( b3JointId jointId );
 B3_API float b3SphericalJoint_GetConeLimit( b3JointId jointId );
 
 /// Set the spherical joint limits in radians

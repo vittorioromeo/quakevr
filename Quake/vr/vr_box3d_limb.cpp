@@ -632,15 +632,21 @@ bool addLimbShapes(edict_t* ent, int num, b3BodyId body, bool held)
 // from it, or a foot went round its ball joint's limit without end, the hand still.
 void dampLimb(Limb& l, edict_t* ent)
 {
-    constexpr float slow = 0.4f, quick = 0.8f; // m/s
-    float           most = 0.f;
-    for (int b = 0; b < l.rig->numBones; b++)
+    LimbDamp damp = LimbDamp::Hanging;
+    if (l.loose)
     {
-        most = za::max(most, b3Length(b3Body_GetLinearVelocity(partBody(l, b))));
+        const float limit = l.damp == LimbDamp::Calm ? 0.8f : 0.4f; // m/s, hysteresis at rest
+        damp              = LimbDamp::Calm;
+        for (int b = 0; b < l.rig->numBones; b++)
+        {
+            const b3Vec3 v = b3Body_GetLinearVelocity(partBody(l, b));
+            if (v.x * v.x + v.y * v.y + v.z * v.z >= limit * limit)
+            {
+                damp = LimbDamp::Free;
+                break;
+            }
+        }
     }
-    const LimbDamp damp = !l.loose                                           ? LimbDamp::Hanging
-                          : most < (l.damp == LimbDamp::Calm ? quick : slow) ? LimbDamp::Calm
-                                                                             : LimbDamp::Free;
     if (damp == l.damp)
     {
         return;
@@ -654,9 +660,9 @@ void dampLimb(Limb& l, edict_t* ent)
         const b3BodyId body = partBody(l, b);
         const bool     root = b == l.root;
         const float    free = root ? za::max(vr_throw_spin_drag.value, 0.f) : asGib;
-        b3Body_SetLinearDamping(body, damp == LimbDamp::Calm ? 2.f : root ? 0.f : 0.05f);
+        b3Body_SetLinearDamping(body, damp == LimbDamp::Calm ? 6.f : root ? 0.f : 0.05f);
         b3Body_SetAngularDamping(body,
-                                 damp == LimbDamp::Calm               ? 4.f
+                                 damp == LimbDamp::Calm               ? 16.f
                                  : damp == LimbDamp::Hanging && !root ? za::max(asGib, vr_limbs_hang_damping.value)
                                                                       : free);
     }

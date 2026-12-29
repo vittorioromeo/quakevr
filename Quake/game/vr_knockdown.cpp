@@ -167,11 +167,13 @@ float VR_Knockdown_MakeRoom (Ent xFor)
 {
 	QCPP_FN (VR_Knockdown_MakeRoom);
 	float t1 = F (77508); // (read before written on a path: the VM's slot)
-	float most = qbi::cvar_hget (G->cvarh_vr_ragdoll_max);
-	if (most < 1.0f)
+	const int most = static_cast<int> (qbi::cvar_hget (G->cvarh_vr_ragdoll_max));
+	if (most < 1)
 	{
 		return 0.0f;
 	}
+	if (qvr::box3d::liveRagdolls () < most)
+		return 1.0f;
 	float guard = 0.0f;
 	while (frame.turn () && (guard < 64.0f))
 	{
@@ -240,7 +242,7 @@ float VR_Knockdown_MakeRoom (Ent xFor)
 			if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 			{
 				bi::dprint (bi::sprintf (QS ("knockdown: ragdolls at %g: a dead %s's body %s\n"),
-				                         most,
+				                         static_cast<float> (most),
 				                         E (dead)->classname.bits (),
 				                         E (dead)->vr_corpse_placed != 0.0f ? QS ("lies as placed again").id ()
 				                                                            : QS ("goes").id ()));
@@ -264,7 +266,7 @@ float VR_Knockdown_MakeRoom (Ent xFor)
 				if (qbi::cvar_hget (G->cvarh_vr_knockdown_debug) != 0.0f)
 				{
 					bi::dprint (bi::sprintf (QS ("knockdown: ragdolls at %g: a knocked-down %s is killed, its body goes\n"),
-					                         most,
+					                         static_cast<float> (most),
 					                         E (alive)->classname.bits ()));
 				}
 				Ent (alive).set (&qfields::health, -1.0f);
@@ -502,6 +504,16 @@ void VR_Knockdown_Stand (float xWhich)
 	game::self ().set (&qfields::nextthink, G->time + t90);
 }
 
+static void applyKnockdownPace (Ent e)
+{
+	float pace = qc::VR_Attr_Mult (e, qk::VR_ATTR_ST_RECOVER);
+	float rise = qc::VR_Attr_Mult (e, qk::VR_ATTR_ST_GETUP);
+	if ((pace != 1.0f) || (rise != 1.0f))
+	{
+		qc::ragdollpace (e, pace, rise);
+	}
+}
+
 // vr_knockdown.qc:417
 void VR_Knockdown_Think ()
 {
@@ -542,6 +554,7 @@ void VR_Knockdown_Think ()
 		float t0 = st == 3.0f;
 		if (QI (t0))
 		{
+			applyKnockdownPace (G->self);
 			bi::ragdollstagger (G->self, E (G->self)->vr_kd_dir, 0.0f, E (G->self)->vr_kd_balance, 0.0f);
 		}
 		if (t0 && F (OFS_RETURN))
@@ -636,13 +649,13 @@ void VR_Knockdown_Think ()
 	if (!QI (which))
 	{
 		float giveup = qbi::cvar_hget (G->cvarh_vr_knockdown_water_giveup);
-		if ((giveup > 0.0f) && (qc::VR_Liquid_Level (G->self) > 0.0f))
+		if (qc::VR_Liquid_Level (G->self) > 0.0f)
 		{
 			if (!QI (E (G->self)->vr_kd_wet_since))
 			{
 				game::self ().set (&qfields::vr_kd_wet_since, G->time);
 			}
-			if (G->time >= (E (G->self)->vr_kd_wet_since + giveup))
+			if (giveup > 0.0f && G->time >= (E (G->self)->vr_kd_wet_since + giveup))
 			{
 				which = bi::ragdollgetup (G->self,
 				                          E (G->self)->vr_kd_frame,
@@ -706,15 +719,11 @@ void VR_Knockdown_Think ()
 float VR_Knockdown_Start (Ent e)
 {
 	QCPP_FN (VR_Knockdown_Start);
-	if ((E (e)->vr_shove != G->world) && QCPP_SEQ (E (E (e)->vr_shove)->classname, QS ("vr_shove")) &&
-	    (E (E (e)->vr_shove)->owner == e))
-	{
-		// (its slide: the ragdoll is thrown instead)
-		bi::remove (E (e)->vr_shove);
-	}
-	e.set (&qfields::vr_shove, G->world);
-	e.set (&qfields::vr_kd_stagger, 0.0f);
-	e.set (&qfields::vr_kd_parry, 0.0f);
+	if (qbi::cvar_hget (G->cvarh_vr_ragdoll_max) < 1.0f)
+		return 0.0f;
+	const auto oldVelocity = E (e)->velocity;
+	const float oldFlags = E (e)->flags;
+	const float previous = E (e)->vr_knockdown;
 	e.set (&qfields::vr_kd_mins, E (e)->mins);
 	e.set (&qfields::vr_kd_maxs, E (e)->maxs);
 	e.set (&qfields::vr_kd_movetype, E (e)->movetype);
@@ -725,16 +734,22 @@ float VR_Knockdown_Start (Ent e)
 	e.set (&qfields::flags, E (e)->flags - (float)((int)E (e)->flags & (int)qk::FL_ONGROUND));
 	if (!QI (bi::ragdollknockdown (e)))
 	{
-		e.set (&qfields::vr_knockdown, 0.0f);
+		e.set (&qfields::vr_knockdown, previous);
+		e.set (&qfields::velocity, oldVelocity);
+		e.set (&qfields::flags, oldFlags);
 		e.set (&qfields::solid, oldSolid);
 		return 0.0f;
 	}
-	float pace = qc::VR_Attr_Mult (e, qk::VR_ATTR_ST_RECOVER);
-	float rise = qc::VR_Attr_Mult (e, qk::VR_ATTR_ST_GETUP);
-	if ((pace != 1.0f) || (rise != 1.0f))
+	if ((E (e)->vr_shove != G->world) && QCPP_SEQ (E (E (e)->vr_shove)->classname, QS ("vr_shove")) &&
+	    (E (E (e)->vr_shove)->owner == e))
 	{
-		qc::ragdollpace (e, pace, rise);
+		// (its slide: the ragdoll is thrown instead)
+		bi::remove (E (e)->vr_shove);
 	}
+	e.set (&qfields::vr_shove, G->world);
+	e.set (&qfields::vr_kd_stagger, 0.0f);
+	e.set (&qfields::vr_kd_parry, 0.0f);
+	applyKnockdownPace (e);
 	int t0 = QI (qbi::max_ (0.0f, qbi::cvar_hget (G->cvarh_vr_knockdown_time_min)));
 	float lo = QF (t0) * qc::VR_KD_DownScale (e);
 	t0 = QI (qbi::cvar_hget (G->cvarh_vr_knockdown_time_max));
@@ -1621,7 +1636,7 @@ void VR_Knockdown_WhyNot (Ent self, Ent m)
 	}
 	bi::dprint (bi::sprintf (QS ("whynot: ragdolls %g of vr_ragdoll_max %g, %g can be freed: %s\n"),
 	                         count,
-	                         most,
+	                         static_cast<float> (most),
 	                         freeable,
 	                         most >= 1.0f && ((count < most) || (freeable > 0.0f))
 	                             ? QS ("room").id ()

@@ -155,11 +155,14 @@ void startSwim(State& s, const Parts& p, const Context& c, Liquid l, float t)
     const float T     = za::clamp(most, 0.2f, 30.f) * (0.8f + 0.4f * roll(w.seed, 2u)) * deathGains().duration;
     w.length          = T;
     // His death's own pieces given up: the pin, the step, the hand on the wound, the crawl; no clip (the strokes lead).
-    Death& d   = s.death;
-    d.stepLeg  = -1;
-    d.woundArm = -1;
-    d.crawl    = false;
-    d.stumble  = false;
+    Death& d      = s.death;
+    d.airFrom     = -1.0;
+    d.giveSupport = 0.f;
+    s.support     = Fade{0.f, 0.f, 0.f, 0.f};
+    d.stepLeg     = -1;
+    d.woundArm    = -1;
+    d.crawl       = false;
+    d.stumble     = false;
     for (Reach& r : s.reach)
     {
         r = Reach{};

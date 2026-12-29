@@ -554,7 +554,7 @@ void actuate(Goals&                                   G,
 // The weight below each goal joint carried (delirium's oppose_gravity): a torque pair (its bone +, its parent -: the
 // muscles', nothing from outside) against the turn of the weight of everything hanging from it about its pivot, the
 // goal's gravity share times its strength and weight, at most the joint's motor cap at that strength.
-void carryWeight(const State& s, const Parts& p, const Context& c, const za::Array<float, ragdoll::maxBones>& share)
+void carryWeight(State& s, const Parts& p, const Context& c, const za::Array<float, ragdoll::maxBones>& share)
 {
     za::Array<float, ragdoll::maxBones>     m{};
     za::Array<glm::vec3, ragdoll::maxBones> moment{};
@@ -584,7 +584,6 @@ void carryWeight(const State& s, const Parts& p, const Context& c, const za::Arr
         moment[static_cast<za::SizeT>(parent)] += moment[static_cast<za::SizeT>(b)];
     }
     const glm::vec3 g{0.f, 0.f, -c.gravity};
-    const float     torque = za::max(vr_ragdoll_active_torque.value, 0.f);
     for (int b = 1; b < p.count; b++)
     {
         const auto bi = static_cast<za::SizeT>(b);
@@ -594,18 +593,7 @@ void carryWeight(const State& s, const Parts& p, const Context& c, const za::Arr
         }
         const ragdoll::Bone& bone  = p.rig->bones[b];
         const glm::vec3      pivot = worldPoint(p, b, bone.pivot);
-        glm::vec3            t     = -glm::cross(moment[bi] - pivot * m[bi], g) * share[bi];
-        const float          most  = s.goals.k[bi] * s.cap[bi] * torque * s.goals.drive[bi];
-        const float          len   = glm::length(t);
-        t                          = len > most ? t * (most / za::max(len, 1e-6f)) : t;
-        if (glm::length(t) < 1e-4f)
-        {
-            continue;
-        }
-        b3Body_ApplyTorque(p.body[b], b3glm::b3v(t), true);
-        b3Body_ApplyTorque(p.body[bone.parent], b3glm::b3v(-t), true);
-        p.torque[bi] += t;
-        p.torque[static_cast<za::SizeT>(bone.parent)] -= t;
+        s.goals.assist[bi]         = -glm::cross(moment[bi] - pivot * m[bi], g) * share[bi];
     }
 }
 
@@ -664,7 +652,37 @@ void setGoal(State& s, const Goal& in, double now, float hold)
     {
         if (free < 0)
         {
-            return;
+            // A probe may compete for bones, never for a real request's storage.
+            if (in.diagnostic)
+                return;
+            // Evict the newest of the weakest claims only for a stronger one.
+            int weakest = in.priority;
+            for (int i = 0; i < goalMost; ++i)
+            {
+                const Goal& other = G.g[static_cast<za::SizeT>(i)];
+                if (other.diagnostic)
+                {
+                    free = i;
+                    break;
+                }
+                const int pr = other.priority;
+                if (pr > in.priority && pr >= weakest)
+                {
+                    weakest = pr;
+                    free    = i;
+                }
+            }
+            if (free < 0)
+                return;
+        }
+        // Keep insertion order across expiry. Only move entries when a new claim arrives.
+        for (int i = free + 1; i < goalMost; ++i)
+        {
+            if (G.g[static_cast<za::SizeT>(i)].on)
+            {
+                G.g[static_cast<za::SizeT>(free)] = G.g[static_cast<za::SizeT>(i)];
+                free                              = i;
+            }
         }
         Goal& g  = G.g[static_cast<za::SizeT>(free)];
         g        = in;
@@ -678,7 +696,7 @@ void setGoal(State& s, const Goal& in, double now, float hold)
     Goal&      g   = G.g[static_cast<za::SizeT>(slot)];
     const Goal was = g;
     g              = in;
-    // (Its path and report stay; a once goal keeps the target it started with; a goal on another arm starts again.)
+    // (Its path and report stay; a goal on another arm starts again.)
     g.on        = true;
     g.from      = in.arm == was.arm ? was.from : -1.0;
     g.startDir  = was.startDir;
@@ -695,12 +713,7 @@ void setGoal(State& s, const Goal& in, double now, float hold)
     g.reachedAt = was.reachedAt;
     g.reached   = was.reached;
     g.blocked   = was.blocked;
-    if (!was.continuous && was.from >= 0.0)
-    {
-        g.pos  = was.pos;
-        g.look = was.look;
-    }
-    g.until = until;
+    g.until     = until;
 }
 
 const Goal* goalOf(const State& s, Effector what, za::U8 key)
@@ -758,7 +771,7 @@ glm::vec3 followTarget(Aim& a, const glm::vec3& shoulder, float dt)
 void aimGoals(State& s, const Parts& p, const Context& c)
 {
     const Aim& a = s.aim;
-    if (!a.on || a.arm < 0 || a.arm > 1 || !p.rig)
+    if (!a.on || c.now > a.until || a.arm < 0 || a.arm > 1 || !p.rig)
     {
         return;
     }
@@ -890,13 +903,15 @@ void aimGoals(State& s, const Parts& p, const Context& c)
         const glm::vec3 side    = unitOr(glm::cross(look - headMid, up), glm::vec3{1.f, 0.f, 0.f});
         Goal            h2      = h;
         h2.key                  = 1;
+        h2.diagnostic           = true;
         h2.priority             = 3;
         h2.look                 = headMid + side * 2.f;
         setGoal(s, h2, c.now, 0.f);
-        Goal t2  = t;
-        t2.key   = 1;
-        t2.look  = chestMid - (look - chestMid);
-        t2.angle = glm::radians(20.f);
+        Goal t2       = t;
+        t2.key        = 1;
+        t2.diagnostic = true;
+        t2.look       = chestMid - (look - chestMid);
+        t2.angle      = glm::radians(20.f);
         if (t2.strength > 0.005f)
         {
             setGoal(s, t2, c.now, 0.f);
@@ -929,6 +944,11 @@ void goalsSolve(State&                                   s,
         if (c.now > g.until + static_cast<double>(goalFadeOut) || !s.on || s.mode == Mode::Dying || s.mode == Mode::Swimming)
         {
             g = Goal{};
+            continue;
+        }
+        if ((s.guard.on || s.mode == Mode::Climbing) && (g.what == Effector::Hand || g.what == Effector::Gun))
+        {
+            g = Goal{}; // guard and ledge reaches own these arms
             continue;
         }
         chains[ii]   = chainOf(s, p, g);
@@ -1000,8 +1020,9 @@ void goalsSolve(State&                                   s,
                     continue;
                 }
                 actuate(G, g, s, p, c, b, target, spin);
-                carry[static_cast<za::SizeT>(b)] = za::clamp(g.gravity, 0.f, 1.f) * G.k[static_cast<za::SizeT>(b)];
-                carries                          = carries || carry[static_cast<za::SizeT>(b)] > 0.f;
+                G.assist[static_cast<za::SizeT>(b)] = glm::vec3{0.f};
+                carry[static_cast<za::SizeT>(b)]    = za::clamp(g.gravity, 0.f, 1.f) * G.k[static_cast<za::SizeT>(b)];
+                carries                             = carries || carry[static_cast<za::SizeT>(b)] > 0.f;
             }
             G.owned |= g.bones;
         }
@@ -1010,7 +1031,7 @@ void goalsSolve(State&                                   s,
             break;
         }
     }
-    if (carries && p.torque)
+    if (carries)
     {
         carryWeight(s, p, c, carry);
     }
@@ -1095,12 +1116,12 @@ void aimMeasure(State& s, const Parts& p, const Context& c, double solveSeconds)
             continue;
         }
         const auto e = static_cast<za::SizeT>(g.what);
-        if (g.key != 0)
+        if (g.diagnostic)
         {
             st.overlapDrove += g.bones != 0u ? 1 : 0;
             continue;
         }
-        if (g.bones == 0u)
+        if (g.key != 0 || g.bones == 0u)
         {
             continue;
         }
@@ -1194,6 +1215,19 @@ void goalsCheck_f()
     const float v0 = minJerk(0.001f) / 0.001f, v1 = (1.f - minJerk(0.999f)) / 0.001f;
     check(rising && v0 < 0.01f && v1 < 0.01f, "min-jerk rises throughout, no speed at its ends");
     const glm::vec3 x{1.f, 0.f, 0.f}, y{0.f, 1.f, 0.f};
+    const auto      swingLimit = [](glm::vec3 axis)
+    {
+        const auto result = ragpose::clampSwingTwist(glm::angleAxis(1.3f, axis), 0.8f, 0.5f, 0.4f);
+        return glm::length(ragpose::rotationVector(result));
+    };
+    check(za::abs(swingLimit(y) - 0.8f) < 1e-4f && za::abs(swingLimit(x) - 0.4f) < 1e-4f &&
+              za::abs(swingLimit(glm::normalize(x + y)) - glm::sqrt(0.256f)) < 1e-4f,
+          "elliptical swing matches both tilt axes and their diagonal");
+    const glm::vec3 pivot{12.f, -5.f, 2.f};
+    const glm::quat a = glm::angleAxis(-1.f, x), b = glm::angleAxis(1.f, x);
+    const auto      mid    = glm::slerp(a, b, 0.5f);
+    const auto      origin = ragpose::blendOrigin(pivot, a, -(a * pivot), b, -(b * pivot), 0.5f, mid);
+    check(glm::length(origin + mid * pivot) < 1e-4f, "a stationary pivot stays fixed during a turn");
     const glm::vec3 half = slerpDir(x, y, 0.5f);
     check(za::abs(glm::degrees(angleOf(half, x)) - 45.f) < 0.1f && glm::length(slerpDir(x, y, 1.f) - y) < 1e-4f &&
               glm::length(slerpDir(x, -x, 0.5f)) > 0.99f,
@@ -1217,6 +1251,34 @@ void goalsCheck_f()
     assignBones(want, prio, got);
     check(got[0] == 0x0Cu && got[1] == 0u && got[2] == 0x03u && got[3] == 0u && got[4] == 0x30u,
           "bones by priority: the higher takes them, a tie goes to the earlier, the loser gets none");
+    {
+        State sample{};
+        Goal  claim{};
+        claim.what             = Effector::Torso;
+        sample.goals.g[1].on   = true;
+        sample.goals.g[1].what = Effector::Torso;
+        claim.key              = 1;
+        setGoal(sample, claim, 1.0, 0.f);
+        check(sample.goals.g[0].key == 0 && sample.goals.g[1].key == 1, "slot reuse preserves first claim");
+        for (auto& g : sample.goals.g)
+        {
+            g.on       = true;
+            g.priority = 5;
+        }
+        claim.key        = 9;
+        claim.diagnostic = true;
+        setGoal(sample, claim, 1.0, 0.f);
+        check(!goalOf(sample, Effector::Torso, 9), "diagnostic never displaces a real request");
+        sample.goals.g[2].diagnostic = true;
+        claim.diagnostic             = false;
+        claim.priority               = 6;
+        setGoal(sample, claim, 1.0, 0.f);
+        check(goalOf(sample, Effector::Torso, 9) != nullptr, "real requests reclaim diagnostic slots");
+        claim.priority = 0;
+        claim.key      = 10;
+        setGoal(sample, claim, 1.0, 0.f);
+        check(goalOf(sample, Effector::Torso, 10) != nullptr, "higher priority admitted at capacity");
+    }
     const AimStats& base = aimStats.of[1][0];
     const AimStats& over = aimStats.of[1][1];
     if (base.frames > 0 && over.frames > 0)

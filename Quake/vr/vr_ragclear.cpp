@@ -76,7 +76,7 @@ struct Obstacle
 };
 
 // How far (m) world point `w` is outside obstacle `o` (negative: in it). A hull's by its planes: at most its distance.
-[[nodiscard]] float gapTo(const Obstacle& o, const glm::vec3& w)
+[[nodiscard]] float gapTo(const Obstacle& o, const glm::vec3& w, float cutoff)
 {
     const b3Vec3 p = b3InvTransformWorldPoint(o.at, b3v(w));
     if (o.hull)
@@ -86,6 +86,8 @@ struct Obstacle
         for (int i = 0; i < o.hull->faceCount; i++)
         {
             most = za::max(most, b3Dot(planes[i].normal, p) - planes[i].offset);
+            if (most >= cutoff)
+                break; // additional planes can only increase the gap
         }
         return most;
     }
@@ -121,29 +123,23 @@ struct Obstacle
     return za::max(least, 0.f);
 }
 
-struct Bend
-{
-    glm::quat rel{1.f, 0.f, 0.f, 0.f}; // the forearm on the upper arm
-    glm::vec3 v{0.f};                  // the shoulder to the hand, the upper arm's axes (rest units)
-};
-
 struct Scene
 {
-    const State*                s{nullptr};
-    const Parts*                p{nullptr};
-    int                         u{-1}, lo{-1}, hand{-1};
-    glm::quat                   chest{1.f, 0.f, 0.f, 0.f}; // the shoulder's parent's turn
-    glm::vec3                   shoulder{0.f}, target{0.f}, now{0.f}, line{0.f};
-    za::Array<Bend, reachCount> bend{};
-    glm::quat                   wrist{1.f, 0.f, 0.f, 0.f}; // the hand on the forearm now
-    glm::vec3                   gunOff{0.f}, gunHalf{0.f}; // its box's middle from its wrist, the hand's axes (m)
-    glm::quat                   gunTurn{1.f, 0.f, 0.f, 0.f};
-    float                       thickU{0.f}, thickL{0.f}; // its upper arm's and forearm's (m)
-    float                       give{0.f};  // m: its gun may go this deep into its body (its middle line never)
-    float                       graze{0.f}; // ... and its shot graze it as deep
-    float                       floor{-1e30f};
-    float                       swing{0.f};                  // the cost of each radian its arm has to swing
-    glm::vec3                   up{0.f, 0.f, 1.f}, mid{0.f}; // (its body turned about `mid`: up as it is for it then)
+    const State*   s{nullptr};
+    const Parts*   p{nullptr};
+    int            u{-1}, lo{-1}, hand{-1};
+    glm::quat      chest{1.f, 0.f, 0.f, 0.f}; // the shoulder's parent's turn
+    glm::vec3      shoulder{0.f}, now{0.f}, line{0.f};
+    const ArmBend* bend{nullptr};
+    glm::quat      wrist{1.f, 0.f, 0.f, 0.f}; // the hand on the forearm now
+    glm::vec3      gunOff{0.f}, gunHalf{0.f}; // its box's middle from its wrist, the hand's axes (m)
+    glm::quat      gunTurn{1.f, 0.f, 0.f, 0.f};
+    float          thickU{0.f}, thickL{0.f}; // its upper arm's and forearm's (m)
+    float          give{0.f};                // m: its gun may go this deep into its body (its middle line never)
+    float          graze{0.f};               // ... and its shot graze it as deep
+    float          floor{-1e30f};
+    float          swing{0.f};                  // the cost of each radian its arm has to swing
+    glm::vec3      up{0.f, 0.f, 1.f}, mid{0.f}; // (its body turned about `mid`: up as it is for it then)
     za::Array<Obstacle, obstacleMost> body{};
     int                               n{0};
 };
@@ -183,7 +179,7 @@ struct Judged
     const State&         s = *k.s;
     const Parts&         p = *k.p;
     const ragdoll::Bone &U = p.rig->bones[k.u], &L = p.rig->bones[k.lo], &H = p.rig->bones[k.hand];
-    const Bend&          b     = k.bend[static_cast<za::SizeT>(x.reach)];
+    const ArmBend&       b     = k.bend[static_cast<za::SizeT>(x.reach)];
     const glm::vec3      upper = L.pivot - U.pivot;
     glm::quat            qu    = ragpose::between(b.v, x.way);
     const glm::vec3      e     = across(qu * upper, x.way);
@@ -222,6 +218,17 @@ struct Judged
         worst          = za::max(worst, in * in * weight);
         sum += in * in * weight;
     };
+    // The swept gun bound is shared by every sample of both rows.
+    za::Array<int, obstacleMost> nearby;
+    int                          count = 0;
+    for (int q = 0; q < k.n; ++q)
+    {
+        const Obstacle& c      = k.body[static_cast<za::SizeT>(q)];
+        const auto      delta  = c.mid - mid;
+        const float     radius = c.radius + reach;
+        if (glm::dot(delta, delta) <= radius * radius)
+            nearby[static_cast<za::SizeT>(count++)] = q;
+    }
     for (int r = 0; r < (spread > 0.01f ? 2 : 1); r++)
     {
         const float     side = spread > 0.01f ? (r == 0 ? spread : -spread) : 0.f;
@@ -231,14 +238,11 @@ struct Judged
             const float     f    = -1.f + 2.f * static_cast<float>(i) / static_cast<float>(gunAlong - 1);
             const glm::vec3 ball = row + turn * glm::vec3{f * za::max(k.gunHalf.x - half, 0.f), 0.f, 0.f};
             float           gap  = over(ball) - half - k.floor;
-            for (int q = 0; q < k.n; q++)
+            for (int q = 0; q < count; ++q)
             {
-                const Obstacle& c = k.body[static_cast<za::SizeT>(q)];
-                if (glm::length(c.mid - mid) > c.radius + reach)
-                {
-                    continue;
-                }
-                gap = za::min(gap, gapTo(c, ball) - thin);
+                const auto      index = nearby[static_cast<za::SizeT>(q)];
+                const Obstacle& c     = k.body[static_cast<za::SizeT>(index)];
+                gap                   = za::min(gap, gapTo(c, ball, gap + thin) - thin);
             }
             j.gap = za::min(j.gap, gap);
             add(gap, 1.f);
@@ -251,7 +255,7 @@ struct Judged
         float           gap  = 1e30f;
         for (int q = 0; q < k.n; q++)
         {
-            gap = za::min(gap, gapTo(k.body[static_cast<za::SizeT>(q)], ball));
+            gap = za::min(gap, gapTo(k.body[static_cast<za::SizeT>(q)], ball, za::min(gap, planMargin - k.graze)));
         }
         add(gap + k.graze, 0.5f);
     }
@@ -263,10 +267,11 @@ struct Judged
         float gap = over(ball) - k.floor - thick;
         for (int q = 0; q < k.n; q++)
         {
-            const Obstacle& c = k.body[static_cast<za::SizeT>(q)];
-            if (glm::length(c.mid - ball) < c.radius + thick + planMargin)
+            const Obstacle& c      = k.body[static_cast<za::SizeT>(q)];
+            const float     radius = c.radius + thick + planMargin;
+            if (glm::dot(c.mid - ball, c.mid - ball) < radius * radius)
             {
-                gap = za::min(gap, gapTo(c, ball) - thick);
+                gap = za::min(gap, gapTo(c, ball, gap + thick) - thick);
             }
         }
         const float in = za::clamp((za::max(armMargin - k.give, 0.f) - gap) / planMargin, 0.f, 4.f);
@@ -301,11 +306,13 @@ struct Judged
     const glm::vec3 way{r * za::cos(a), r * za::sin(a), z};
     const float     turn = glm::two_pi<float>() * halton(n, 5u);
     const glm::vec3 e = unit(across(za::abs(way.z) < 0.9f ? glm::vec3{0.f, 0.f, 1.f} : glm::vec3{1.f, 0.f, 0.f}, way), near);
-    return Pose{way, e * za::cos(turn) + glm::cross(way, e) * za::sin(turn), static_cast<int>(n % reachCount)};
+    return Pose{way,
+                e * za::cos(turn) + glm::cross(way, e) * za::sin(turn),
+                za::min(reachCount - 1, static_cast<int>(halton(n, 13u) * reachCount))};
 }
 
 // The arm, its gun and its body as they are now. False: no such arm (its wrist gone, its gun not on its hand).
-[[nodiscard]] bool look(Scene& k, const State& s, const Parts& p, const Context& c, const glm::vec3& target)
+[[nodiscard]] bool look(Scene& k, State& s, const Parts& p, const Context& c)
 {
     const Aim& a = s.aim;
     k.s          = &s;
@@ -333,7 +340,6 @@ struct Judged
     const ragdoll::Bone &U = p.rig->bones[k.u], &L = p.rig->bones[k.lo];
     k.chest              = bodyRot(p, U.parent);
     k.shoulder           = worldPoint(p, k.u, U.pivot);
-    k.target             = target;
     k.now                = unit(limbEnd(s, p, a.arm) - k.shoulder, glm::vec3{1.f, 0.f, 0.f});
     const glm::quat qh   = bodyRot(p, k.hand);
     k.line               = qh * a.local;
@@ -349,19 +355,29 @@ struct Judged
     k.floor              = floorAt(c, k.shoulder, 0.5f, -1e30f);
     const glm::vec3 axis = glm::normalize(L.hinge);
     const float lo = s.lower[static_cast<za::SizeT>(k.lo)] * 0.98f, hi = s.upper[static_cast<za::SizeT>(k.lo)] * 0.98f;
-    for (int i = 0; i < reachCount; i++)
+    Clear&      cache  = s.aim.clear;
+    const float length = limbLength(s, p, a.arm) / za::max(p.k, 1e-6f);
+    if (cache.bendArm != k.u || cache.bendLo != lo || cache.bendHi != hi || cache.bendLength != length)
     {
-        Bend& b = k.bend[static_cast<za::SizeT>(i)];
-        b.rel   = glm::angleAxis(ragpose::bendFor(U.pivot,
-                                                  L.pivot,
-                                                  L.end,
-                                                  axis,
-                                                  za::min(lo, hi),
-                                                  za::max(lo, hi),
-                                                  reaches[i] * limbLength(s, p, a.arm) / za::max(p.k, 1e-6f),
-                                                  b.v),
-                                 axis);
+        cache.bendArm    = k.u;
+        cache.bendLo     = lo;
+        cache.bendHi     = hi;
+        cache.bendLength = length;
+        for (int i = 0; i < reachCount; i++)
+        {
+            ArmBend& b = cache.bends[static_cast<za::SizeT>(i)];
+            b.rel      = glm::angleAxis(ragpose::bendFor(U.pivot,
+                                                         L.pivot,
+                                                         L.end,
+                                                         axis,
+                                                         za::min(lo, hi),
+                                                         za::max(lo, hi),
+                                                         reaches[i] * length,
+                                                         b.v),
+                                        axis);
+        }
     }
+    k.bend = cache.bends.data();
     for (int b = 0; b < p.count; b++)
     {
         const ragdoll::Bone& bone = p.rig->bones[b];
@@ -405,6 +421,8 @@ void follow(glm::vec3& x, glm::vec3& v, const glm::vec3& want, float hz, float d
 // its gun at you clear of it: some turns looked at a frame, each with a pose, against the one kept. `cost`: its best as it lies.
 void seekTurn(Clear& m, const Scene& now, const Parts& p, const glm::vec3& target, float cost, float dt)
 {
+    if (!m.turning && cost < stuckCost)
+        return;
     const float     most = glm::radians(za::clamp(vr_raggoals_gun_plan_turn.value, 0.f, 180.f));
     const int       ch   = chestOf(p);
     const glm::vec3 up{0.f, 0.f, 1.f};
@@ -436,10 +454,6 @@ void seekTurn(Clear& m, const Scene& now, const Parts& p, const glm::vec3& targe
         roll = wrap(m.front - isUp);
         pose = Pose{q * m.turnWay, q * m.turnPole, m.turnReach};
         best = costOf(yaw, roll, pose);
-    }
-    else if (cost < stuckCost)
-    {
-        return; // (none wanted yet)
     }
     m.turnFor = m.turned && m.stuck >= 1.f ? m.turnFor + dt : 0.f;
     if (m.turnFor > turnGiveUp)
@@ -546,7 +560,7 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
 {
     Clear& m = s.aim.clear;
     Scene  k;
-    if (vr_raggoals_gun_plan.value == 0.f || !look(k, s, p, c, target))
+    if (vr_raggoals_gun_plan.value == 0.f || !look(k, s, p, c))
     {
         m = Clear{};
         return false;
@@ -615,7 +629,8 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
         const glm::quat q = bodyRot(p, chestOf(p));
         consider(Pose{q * m.turnWay, q * m.turnPole, m.turnReach});
     }
-    const int fresh = m.on ? za::max(0, static_cast<int>(vr_raggoals_gun_plan.value)) : 160;
+    const int budget = za::clamp(static_cast<int>(vr_raggoals_gun_plan.value), 1, 160);
+    const int fresh  = m.on ? budget : za::min(160, 3 * budget);
     for (int i = 0; i < fresh; i++)
     {
         consider(anywhere(++m.turn, elbow));
@@ -640,10 +655,10 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
             }
         }
     }
-    int nearest = 0; // (its arm as it is, as a pose)
+    int         nearest = 0; // (its arm as it is, as a pose)
+    const float len = glm::length(limbEnd(s, p, s.aim.arm) - k.shoulder) / za::max(limbLength(s, p, s.aim.arm), 1e-6f);
     for (int i = 1; i < reachCount; i++)
     {
-        const float len = glm::length(limbEnd(s, p, s.aim.arm) - k.shoulder) / za::max(limbLength(s, p, s.aim.arm), 1e-6f);
         nearest = za::abs(reaches[i] - len) < za::abs(reaches[nearest] - len) ? i : nearest;
     }
     const bool first = !m.on;

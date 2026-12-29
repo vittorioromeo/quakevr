@@ -23,6 +23,20 @@
 namespace qvr::ragpose
 {
 
+// Interpolate the joint location, then recover the model origin for the interpolated rotation.
+// Interpolating origins directly makes a stationary joint move along a chord as its bone rotates.
+[[nodiscard]] inline glm::vec3 blendOrigin(
+    const glm::vec3& pivot,
+    const glm::quat& from,
+    const glm::vec3& a,
+    const glm::quat& to,
+    const glm::vec3& b,
+    float            t,
+    const glm::quat& rotation)
+{
+    return glm::mix(a + from * pivot, b + to * pivot, t) - rotation * pivot;
+}
+
 // A rotation that takes +z to `d` (unit).
 [[nodiscard]] inline glm::quat zTo(const glm::vec3& d)
 {
@@ -112,14 +126,23 @@ inline void bonePoseLerp(const ragdoll::Rig& rig, int a, int b2, float t, int b,
 
 // `q` (a joint's target) kept inside a cone of `cone` about z and a twist of +-`twist` (rad): its swing (the turn that
 // takes z where it goes) and its twist about z clamped apart, put back together.
-[[nodiscard]] inline glm::quat clampSwingTwist(const glm::quat& q, float cone, float twist)
+[[nodiscard]] inline glm::quat clampSwingTwist(const glm::quat& q, float cone, float twist, float coneY = 0.f)
 {
-    const float     tw     = za::clamp(twistZ(q), -twist, twist);
-    const glm::quat twistQ = glm::angleAxis(twistZ(q), glm::vec3{0.f, 0.f, 1.f});
+    const float     angle  = twistZ(q);
+    const float     tw     = za::clamp(angle, -twist, twist);
+    const glm::quat twistQ = glm::angleAxis(angle, glm::vec3{0.f, 0.f, 1.f});
     glm::quat       swing  = glm::normalize(q * glm::inverse(twistQ));
     if (swing.w < 0.f)
     {
         swing = -swing;
+    }
+    if (coneY > 0.f && coneY != cone)
+    {
+        // Swing axis projected in XY is perpendicular to the tilted Z direction.
+        const float x2 = swing.y * swing.y, y2 = swing.x * swing.x;
+        const float den = coneY * coneY * x2 + cone * cone * y2;
+        if (den > 1e-12f)
+            cone = cone * coneY * glm::sqrt((x2 + y2) / den);
     }
     const float swingAngle = 2.f * za::acos(za::clamp(swing.w, -1.f, 1.f));
     if (swingAngle > cone && swingAngle > 1e-5f)

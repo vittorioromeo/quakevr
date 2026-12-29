@@ -108,10 +108,26 @@ void PF_ragdollguard()
 // this (at least 1: a two-hand or running shove's).
 void PF_ragdollstagger()
 {
-    const float* d = G_VECTOR(OFS_PARM1);
+    enum class Request
+    {
+        Stagger,
+        Sure,
+        Backpedal,
+        RiseShove,
+        Pace
+    };
+    const float code = qcvm->argc > 6 ? G_FLOAT(OFS_PARM6) : 0.f;
+    if (qcvm->argc < 5 || qcvm->argc > 8 || !(code >= 0.f && code <= 4.f) ||
+        code != static_cast<float>(static_cast<int>(code)) || (code == 2.f && qcvm->argc < 8))
+    {
+        G_FLOAT(OFS_RETURN) = 0.f;
+        return;
+    }
+    const auto   request = static_cast<Request>(static_cast<int>(code));
+    const float* d       = G_VECTOR(OFS_PARM1);
     // (`sure` 2, QC VR_Knockdown_LedgeBackpedal; the builtins' table is full: its backpedal over a ledge,
     // box3d::ragdollBackpedal: `reach` its carry in units, `far` its first speed in u/s.)
-    if (qcvm->argc > 7 && G_FLOAT(OFS_PARM6) == 2.f)
+    if (request == Request::Backpedal)
     {
         G_FLOAT(OFS_RETURN) = box3d::ragdollBackpedal(G_EDICT(OFS_PARM0),
                                                       geom::vec(d),
@@ -126,20 +142,20 @@ void PF_ragdollstagger()
     // (`sure` 3, QC VR_Knockdown_GetUpShove: a shove on one rising through its get-up, box3d::ragdollRiseShove: `push`
     // the shove's, `balance` the push under which one nearly up takes a balance step, `reach` how far through its
     // get-up (0..1) that is. 0: not rising; 1 back down, falling; 2 a balance step, a stagger.)
-    if (qcvm->argc > 6 && G_FLOAT(OFS_PARM6) == 3.f)
+    if (request == Request::RiseShove)
     {
         G_FLOAT(OFS_RETURN) = static_cast<float>(
             box3d::ragdollRiseShove(G_EDICT(OFS_PARM0), geom::vec(d), G_FLOAT(OFS_PARM2), G_FLOAT(OFS_PARM3), G_FLOAT(OFS_PARM4)));
         return;
     }
     // (`sure` 4, QC ragdollpace: an elite's ragdoll paced, `push` its staggers' pace, `balance` its rise's.)
-    if (qcvm->argc > 6 && G_FLOAT(OFS_PARM6) == 4.f)
+    if (request == Request::Pace)
     {
         G_FLOAT(OFS_RETURN) = box3d::ragdollPace(G_EDICT(OFS_PARM0), G_FLOAT(OFS_PARM2), G_FLOAT(OFS_PARM3)) ? 1.f : 0.f;
         return;
     }
     const float recover = qcvm->argc > 5 ? G_FLOAT(OFS_PARM5) : -1.f;
-    const bool  sure    = qcvm->argc > 6 && G_FLOAT(OFS_PARM6) != 0.f;
+    const bool  sure    = request == Request::Sure;
     const float farther = qcvm->argc > 7 ? G_FLOAT(OFS_PARM7) : 1.f;
     G_FLOAT(OFS_RETURN) = box3d::ragdollStagger(G_EDICT(OFS_PARM0),
                                                 geom::vec(d),

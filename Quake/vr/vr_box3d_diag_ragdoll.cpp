@@ -349,7 +349,7 @@ void ragdollActiveList_f()
     int                   driven = 0;
     for (const RagdollBodies& r : world->ragdolls)
     {
-        if (r.num > 0 && r.active.death.on)
+        if (r.num > 0 && (r.active.on || r.active.death.on))
         {
             ragactive::describe(r.active, activeParts(r), r.num, qcvm->time);
             driven += r.active.on ? 1 : 0;

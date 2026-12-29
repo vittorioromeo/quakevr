@@ -2066,7 +2066,7 @@ float VR_RagImpact_Amount (float, float);
 float VR_RagImpact_Scale (float, float);
 void VR_RagImpact_Deal (game::Ent, game::Ent, glm::vec3, float, float, float, game::Str);
 void VR_RagSmash (game::Ent, glm::vec3, float, float, glm::vec3);
-void VR_RagImpact_Hit (game::Ent, glm::vec3, float, float, float, float, glm::vec3);
+void VR_RagImpact_Hit (game::Ent, glm::vec3, float, float, float, float, glm::vec3, game::Ent);
 glm::vec3 VR_RagImpact_StandingAt (game::Ent, glm::vec3);
 float VR_RagImpact_Underfoot (game::Ent, glm::vec3);
 float VR_RagImpact_Stomp (game::Ent, game::Ent, float);

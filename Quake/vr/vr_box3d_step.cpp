@@ -1313,14 +1313,14 @@ void noteDragSwings()
     }
 }
 
-// Whether ragdoll `num` is held and only dragged now (no holding hand swung lately).
-[[nodiscard]] bool dragged(int num)
+// A direct swing of the struck limb wins, then the most recent swing of another grip.
+// Negative means dragged only. Zero leaves released throws to the game rules.
+[[nodiscard]] int impactSwinger(int num, int part)
 {
-    if (vr_ragimpact_drag_speed.value <= 0.f)
-    {
-        return false;
-    }
+    int          best   = 0;
+    bool         direct = false;
     bool         held   = false;
+    double       latest = -1.0;
     const double window = dragWindow * static_cast<double>(qvr::timescale::current());
     for (const World::RagdollGrab& g : world->ragdollGrabs)
     {
@@ -1330,12 +1330,17 @@ void noteDragSwings()
         }
         held            = true;
         const double at = world->dragSwungAt[g.player - 1][g.hand];
-        if (at > 0.0 && qcvm->time - at <= window && qcvm->time >= at)
+        if (vr_ragimpact_drag_speed.value > 0.f && !(at > 0.0 && qcvm->time - at <= window && qcvm->time >= at))
+            continue;
+        const bool same = g.part == part;
+        if (!best || (same != direct ? same : at > latest || (at == latest && g.player < best)))
         {
-            return false;
+            best   = g.player;
+            direct = same;
+            latest = at;
         }
     }
-    return held;
+    return held && !best ? -1 : best;
 }
 
 void noteRagImpacts(const b3ContactEvents& events)
@@ -1396,7 +1401,8 @@ void noteRagImpacts(const b3ContactEvents& events)
             {
                 continue;
             }
-            if (dragged(a))
+            const int swinger = impactSwinger(a, part);
+            if (swinger < 0)
             {
                 if (vr_knockdown_debug.value >= 2.f)
                 {
@@ -1414,7 +1420,7 @@ void noteRagImpacts(const b3ContactEvents& events)
                               static_cast<float>(e.normal.y),
                               static_cast<float>(e.normal.z)};
             const Impact
-                hit{a, world->toU(e.point), speed, e.approachSpeed, mass, partMass, r.bodyMass, held, part, side ? n : -n};
+                hit{a, world->toU(e.point), speed, e.approachSpeed, mass, partMass, r.bodyMass, held, part, side ? n : -n, swinger};
             auto it = za::findIf(world->ragImpacts.begin(), world->ragImpacts.end(), [a, part](const Impact& s) {
                 return s.num == a && s.part == part;
             });
@@ -1707,6 +1713,9 @@ void callRagImpacts()
         G_FLOAT(OFS_PARM6 + 0) = hit.into.x;
         G_FLOAT(OFS_PARM6 + 1) = hit.into.y;
         G_FLOAT(OFS_PARM6 + 2) = hit.into.z;
+        G_INT(OFS_PARM7)       = hit.swinger > 0 && hit.swinger <= svs.maxclients && !EDICT_NUM(hit.swinger)->free
+                                     ? EDICT_TO_PROG(EDICT_NUM(hit.swinger))
+                                     : 0;
         PR_ExecuteProgram(fn);
     }
     world->ragImpacts.clear();
@@ -1891,7 +1900,7 @@ void callBodyHits(float dt)
                                               [num](const World::RagdollGrab& g)
         { return g.num == num && g.player >= 1; }) != world->ragdollGrabs.end();
         const bool   flung       = vr_kdtrig_flung.value != 0.f && !held;
-        if (!thrown && !flung && !(held && !dragged(num)))
+        if (!thrown && !flung && !(held && impactSwinger(num, -1) >= 0))
         {
             continue;
         }

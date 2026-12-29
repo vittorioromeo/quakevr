@@ -1,0 +1,65 @@
+# Active ragdoll review follow-up
+
+The numbers below follow the 22 findings in the active ragdoll review. Host and guest must both use **protocol 83**. The two new HELDPLACE mask bits describe the player's ragdoll grips. They travel with the hand state, independently of the more expensive pose stream. Snapshot ordering supplies freshness. The old guest-side nearest-bone guess is gone.
+
+## Correctness and ownership
+
+| # | Change | Regression to watch |
+|---|---|---|
+| 1 | Slide tackles use dead-only eviction and restore the caller's policy. | At capacity a downed knight survives the player's slide into a grunt. |
+| 2 | A large first pose can spend accumulated credit in the current snapshot scheduler. | At 8,000 and 80,000 B/s the guest must draw the specific actor as a ragdoll and receive pose bytes. |
+| 3 | Entering water or disabling airborne deaths ends the airborne drive and clears its support. | Two observations after settling show no continuing drive. |
+| 4 | Preserve claim order when reusing goal slots. Diagnostic probes yield storage to real claims. | Ties, full storage and overlapping requests have explicit checks. |
+| 5 | Reserve arms for guards and climbing. Stop renewing expired aim goals and let the existing fade run. | A stagger stops issuing hand goals while guarding and later recovers. |
+| 6 | Use both axes of the Box3D swing ellipse. Open and restore both shoulder limits together. | Check both principal directions and a diagonal against the ellipse. |
+| 7 | Record sustained drive forces and torques for replay on later substeps. | Compare the same action across long frames and ordinary frames. Impulses must remain single events. |
+| 8 | Apply gravity assistance with final drive strength and the motor cap. | A restrained or slack limb must not receive the full assist. |
+| 9 | Separate swimming, nearby get-up and forced recovery. Use the original standing hull and permit an in-place check at radius zero. | Exercise dry, wet and interrupted recovery. |
+| 10 | Enforce the zero cap on the shared entry path, defer destructive changes until admission and restore movement on failure. Reapply elite pace when restoring a stagger. | Include failed weapon tugs and mid-stagger saves in manual play tests. |
+| 11 | Consider multiple restraints in a fixed array. Use the most loaded grip for facing and credit direct, recent swings on impact. | Check shared holds and which player receives credit when only one swings. |
+| 12 | Send the body's identity, part, anchor and tug data per hand. Clear ownership each snapshot, even if a pose is held over. | Grab, let go, change targets and remove a held limb on a guest. |
+| 13 | Retire absent poses on the drawing clock. Stop collision immediately and step across topology changes. | Watch the final recovery at high interpolation delay. |
+| 14 | Keep head visibility per seat and emit trails once from the interpolated world pose before applying local hand motion. | Compare split views with different camera positions. |
+
+## Frame cost, motion and maintenance
+
+| # | Change | Regression to watch |
+|---|---|---|
+| 15 | Bound the first random candidate batch by the planner setting, sample reach independently, cache bend geometry and reject distant obstacles before testing weapon points. | Record reach and blockage along with time. Lower solve cost with no usable shot would be a regression. |
+| 16 | Resume the living swimmer's search after 32 radial candidates. Preserve the previous target while searching. | A swimmer still reaches the bank. Actual get-up remains synchronous. |
+| 17 | Store large client poses densely, retain overlap scratch, reserve up to eight bodies at warmup, index queued deaths and track live bodies. Distinguish pending admission from refusal. | A full pool processes one eviction request per pass. Check bursts and a sparse entity number after swap removal. |
+| 18 | Include driven living actors in the active list. | A living armed grunt contributes drive frames. |
+| 19 | Scale the visual handoff with bone endpoint error, capped at 1.5 times the configured blend. Gameplay resumes immediately. | Record both pre-blend error and drawn motion. A longer blend cannot fix a poor authored pose. |
+| 20 | Interpolate joint locations and reconstruct origins for rendered poses and recovery animation. | Rotating about a fixed pivot must keep it still. |
+| 21 | Require support from present feet. Gate crawling on palm contact and restraint. | Look for unsupported steps and propulsion from a held palm. |
+| 22 | Remove unused fields, arguments and counters. Decode stagger requests at the VM boundary and check their argument counts. | Ordinary stagger, ledge backpedal, rising shove and elite pace share the existing VM entry. |
+
+## Reproducing the checks
+
+Use a test-enabled executable and an isolated writable base with the game's id1 data and quakevr assets. The first runner creates and removes temporary command files in id1. Multiplayer tests run over loopback.
+
+```powershell
+python Misc/quakevr/ragdoll/active_regression.py --exe $exe --base $base
+python Misc/quakevr/mp/ragdoll_rate_test.py --exe $exe --base $base
+```
+
+Also run the multiplayer harness scenarios `foehold`, `foeshove`, `limbrip`, `ragsync` and dedicated `coop` with a flat guest. The standard harness expects the expansion packs. For a base-game-only fixture select quakevr alone and set `vr_setup_pending 0` for fresh VR clients so first-run calibration cannot replace the connection. In the engine, `vr_netrag_selftest` and `vr_netsnap_selftest` cover the codecs. Run `vr_raggoals_check` after measuring the same armed shove with overlap disabled and enabled. Use `vr_knockdown_debug 2` with drawing enabled for the mesh handoff measurements.
+
+## Results on the Windows release build with tests enabled
+
+| Coverage | Result |
+|---|---|
+| Fixed-frame regression script | 11 checks passed, including a full pool, zero-radius recovery, water and overlapping goals |
+| Engine goal and network self-tests | 13 goal checks, 2 ragdoll checks and 19 snapshot checks passed |
+| Mock VR and flat get-ups | 20 of 20 clean across five sets, including 14 that rolled over first |
+| Save/load and elite pace | Both ordinary mid-stagger saves resumed with the correct outcome. The separate elite comparison passed 8 of 8 checks in `vr_agrunt_test 238`. |
+| Two local seats | 60 renderer checks passed in `vr_seat_render_test 2 anim` |
+| Two network clients, loopback | 14 hold, 13 shove, 31 limb-rip, 11 pose sync, 12 dedicated co-op and 7 low-rate checks passed on the final runs |
+
+The final mixed-client sync measured a moving-part p95 error of 0.23 units and 0.22 degrees. The last two-second settled window used zero ragdoll bytes. Under concurrent test load, a previous run missed the thrown-weapon angle threshold and a separate co-op run missed the player movement latency threshold. Both passed when run separately with the same executable and original thresholds. This leaves a load sensitivity to profile.
+
+## Interpreting the measurements
+
+On the seeded single-grunt firing-range shove at planner setting 20, the review measured a median of 399.6 µs across three run means. The follow-up measured 394.4, 395.1 and 398.1 µs over 187 frames each. Gun reach rose from 19% to 29% and blockage fell from 58% to 39%. The small timing difference on a shared machine does not establish a frame-rate gain. These measurements cover the instrumented solve only.
+
+The knight still needed up to 35.2 units of mesh correction before blending in the four tested orientations. Its longest visual blend took 0.30 s. Check sword clearance and foot placement in a headset. The automated rise verdict covers height, speed, time off the ground and flips. It cannot certify subjective pose quality, tail frame time, allocation-free operation under every workload or public-network behavior.

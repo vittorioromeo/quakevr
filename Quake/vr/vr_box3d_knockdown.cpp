@@ -27,6 +27,7 @@
 #include "vr_progs.hpp"
 #include "vr_ragactive.hpp"
 #include "vr_ragdoll_server.hpp"
+#include "vr_ragpose.hpp"
 #include "vr_trace_server.hpp"
 #include "vr_geom.hpp"
 // vr_box3d_knockdown.cpp -- knockdowns: recoveries and getting up (the pose fit, the stand spot) and the stagger,
@@ -138,13 +139,12 @@ void updateRecoveries()
             glm::vec3       p1, p2;
             animatedBone(*rec.rig, pose1, b, turn, origin, rec.scale, r1, p1);
             animatedBone(*rec.rig, pose2, b, turn, origin, rec.scale, r2, p2);
-            const glm::quat ar = glm::slerp(r1, r2, lerp);
-            const glm::vec3 ap = glm::mix(p1, p2, lerp);
-            // (The joint's place blended in a line and the turn about it: no swing about the model's origin.)
+            const glm::quat ar        = glm::slerp(r1, r2, lerp);
             const glm::vec3 pivot     = rec.rig->bones[b].pivot * rec.scale;
-            const glm::vec3 fromPivot = rec.rot[k] * pivot + rec.pos[k], toPivot = ar * pivot + ap;
-            rot[k] = glm::normalize(glm::slerp(rec.rot[k], ar, w));
-            pos[k] = glm::mix(fromPivot, toPivot, w) - rot[k] * pivot;
+            const glm::vec3 fromPivot = rec.rot[k] * pivot + rec.pos[k];
+            const glm::vec3 toPivot   = glm::mix(r1 * pivot + p1, r2 * pivot + p2, lerp);
+            rot[k]                    = glm::normalize(glm::slerp(rec.rot[k], ar, w));
+            pos[k]                    = glm::mix(fromPivot, toPivot, w) - rot[k] * pivot;
         }
         ragdoll::server::publish(rec.num,
                                  rec.rig,
@@ -282,7 +282,8 @@ void rolledOver(const RagdollBodies&                     r,
     const glm::vec3& maxs,
     float            range,
     glm::vec3&       out,
-    bool             anywhere)
+    StandQuery       query,
+    int*             cursor)
 {
     const auto point = [](const glm::vec3& a, const glm::vec3& b, edict_t* pass)
     {
@@ -299,7 +300,7 @@ void rolledOver(const RagdollBodies&                     r,
     };
     const glm::vec3 eye  = from + glm::vec3{0.f, 0.f, 2.f};
     constexpr float step = 8.f;
-    if (anywhere)
+    if (query == StandQuery::Anywhere)
     {
         const glm::vec3 base{at.x, at.y, from.z - (mins.z + maxs.z) * 0.5f};
         // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
@@ -327,6 +328,9 @@ void rolledOver(const RagdollBodies&                     r,
         }
         return false;
     }
+    const int resume = cursor ? *cursor : 0;
+    if (cursor)
+        *cursor = 0;
     if (wetAt(eye) || wetAt(from))
     {
         // Over the body: up to 96 units (vrstart's island stands 56 over its sea), under the ceiling.
@@ -356,7 +360,7 @@ void rolledOver(const RagdollBodies&                     r,
                 ++deep;
                 return false; // (its head under: deep here)
             }
-            if (range > 0.f && floor.z > from.z + za::max(vr_knockdown_water_climb.value, 0.f))
+            if (query != StandQuery::Shore && floor.z > from.z + za::max(vr_knockdown_water_climb.value, 0.f))
             {
                 ++high;
                 return false; // (a get-up's: a bank far over its body, carried down there; it swims up to it first)
@@ -396,17 +400,28 @@ void rolledOver(const RagdollBodies&                     r,
             }
             return found;
         };
-        if (tryWet(at))
+        if (!resume && tryWet(at))
         {
             return report(true);
         }
-        const float wetRange = range > 0.f ? range : za::max(vr_knockdown_water_search.value, 0.f);
+        const float wetRange  = za::max(range, 0.f);
+        int         candidate = 0;
         // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
         for (float radius = step; radius <= wetRange + 0.01f; radius += radius < 48.f ? step : 2.f * step)
         {
             const int dirs = za::clamp(static_cast<int>(glm::two_pi<float>() * radius / step), 8, 32);
             for (int d = 0; d < dirs; d++)
             {
+                if (cursor)
+                {
+                    if (candidate++ < resume)
+                        continue;
+                    if (candidate > resume + 32)
+                    {
+                        *cursor = candidate - 1;
+                        return false;
+                    }
+                }
                 const float a = glm::two_pi<float>() *
                                 (static_cast<float>(d) + (static_cast<int>(radius / step) % 2 ? 0.5f : 0.f)) /
                                 static_cast<float>(dirs);
@@ -469,6 +484,8 @@ void rolledOver(const RagdollBodies&                     r,
     {
         return true;
     }
+    if (query == StandQuery::Shore)
+        return false; // surfacing during a search must not trigger the full dry-land sweep
     // NOLINTNEXTLINE(bugprone-float-loop-counter,clang-analyzer-security.FloatLoopCounter): sampling by a tuned step: a last-sample drift is harmless
     for (float radius = step; radius <= za::max(range, 0.f) + 0.01f; radius += step)
     {
@@ -546,6 +563,15 @@ bool ragdollKnockdown(edict_t* ent)
         return false;
     }
     const int num = NUM_FOR_EDICT(ent);
+    Slot&     s   = slotOf(num);
+    if (s.ragdoll >= 0)
+    {
+        return true;
+    }
+    if (createRagdoll(ent, num, s) != RagdollResult::Created)
+    {
+        return false;
+    }
     for (za::SizeT i = 0; i < world->recoveries.size(); i++)
     {
         if (world->recoveries[i].num == num)
@@ -554,18 +580,6 @@ bool ragdollKnockdown(edict_t* ent)
             break;
         }
     }
-    Slot& s = slotOf(num);
-    if (s.ragdoll >= 0)
-    {
-        return true;
-    }
-    destroyBody(s);
-    const glm::vec3 vel = vec(ent->v.velocity);
-    if (!createRagdoll(ent, num, s))
-    {
-        return false;
-    }
-    (void)vel;
     writeRagdoll(ent, s); // (drawn as one at once)
     if (vr_knockdown_debug.value)
     {
@@ -783,13 +797,33 @@ void handBack(edict_t* ent, RagdollBodies& r, int frame, float yaw, const glm::v
         rec.rot[static_cast<za::SizeT>(b)] = fromB3(xf.q);
         rec.pos[static_cast<za::SizeT>(b)] = world->toU(xf.p);
     }
+    // A close pelvis can mask a large hand or foot correction. Spread that
+    // visual motion over up to 50% more time, without delaying game control.
+    const int       pose = ragdoll::poseOfFrame(r.rig->model, frame >= 0 ? frame : static_cast<int>(ent->v.frame));
+    const glm::quat turn = glm::angleAxis(yaw, glm::vec3{0.f, 0.f, 1.f});
+    if (r.active.rise.on && duration > 0.f)
+    {
+        float gap2 = 0.f;
+        for (int b = 0; b < r.count; ++b)
+        {
+            const auto& bone = r.rig->bones[b];
+            if (partCut(r, b) || bone.joint == ragdoll::Joint::Loose)
+                continue;
+            const auto i = static_cast<za::SizeT>(b);
+            glm::quat  rotation;
+            glm::vec3  origin;
+            animatedBone(*r.rig, pose, b, turn, spot, r.scale, rotation, origin);
+            const auto end   = bone.end * r.scale;
+            const auto delta = rec.rot[i] * end + rec.pos[i] - (rotation * end + origin);
+            gap2             = za::max(gap2, glm::dot(delta, delta));
+        }
+        duration = za::clamp(glm::sqrt(gap2) / (100.f * r.scale), duration, duration * 1.5f);
+    }
     if (vr_knockdown_debug.value)
     {
         // The gap: each vertex as the ragdoll has it, against the animated frame where it stands.
-        const int       pose = ragdoll::poseOfFrame(r.rig->model, frame >= 0 ? frame : static_cast<int>(ent->v.frame));
-        const glm::quat turn = glm::angleAxis(yaw, glm::vec3{0.f, 0.f, 1.f});
-        float           most = 0.f, sum = 0.f;
-        int             n = 0;
+        float most = 0.f, sum = 0.f;
+        int   n = 0;
         for (int b = 0; b < r.count; b++)
         {
             if (partCut(r, b) || r.rig->bones[b].joint == ragdoll::Joint::Loose)
@@ -995,7 +1029,7 @@ bool loosenNeck(RagdollBodies& r, edict_t* ent)
     {
         return false;
     }
-    const float cone     = glm::radians(za::clamp(vr_foegrab_necksnap_cone.value, 0.f, 170.f));
+    const float cone     = glm::radians(za::clamp(vr_foegrab_necksnap_cone.value, 0.f, 90.f));
     const float twist    = glm::radians(za::clamp(vr_foegrab_necksnap_twist.value, 0.f, 175.f));
     const float friction = r.jointFriction * za::clamp(vr_foegrab_necksnap_friction.value, 0.f, 1.f);
     // (Driven now (a death's collapse, a swim): those joints left as they are set here from now, never driven:
@@ -2435,7 +2469,7 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
     const b3WorldTransform pelvis = b3Body_GetTransform(r->body[0]);
     const glm::vec3        from   = fromB3(pelvis.q) * (rig.bones[0].pivot * r->scale) + world->toU(pelvis.p);
     glm::vec3              spot;
-    if (!standSpot(ent, from, at, mins, maxs, range, spot, anywhere))
+    if (!standSpot(ent, from, at, mins, maxs, range, spot, anywhere ? StandQuery::Anywhere : StandQuery::Nearby))
     {
         if (vr_knockdown_debug.value)
         {
