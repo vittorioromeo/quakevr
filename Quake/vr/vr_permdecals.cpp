@@ -834,6 +834,12 @@ void keep(const Stamp& s)
             gridStamp(i);
         }
     }
+    // At the last growth, reserve no more than the history can ever hold.
+    // Geometric growth otherwise allocates 92,170 records for a limit of 65,536.
+    if (stamps.size() == stamps.capacity() && stamps.size() >= stampsMax / 2)
+    {
+        stamps.reserve(stampsMax);
+    }
     stamps.pushBack(s);
     gridStamp(stamps.size() - 1);
     counts.stamps++;
