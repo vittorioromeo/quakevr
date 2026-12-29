@@ -3,7 +3,7 @@
 //   throwmult (part B Thrown 10) VR_Thrown_Damage of a thrown shotgun and of a barrel at one speed: each multiplier
 //             scales its own kind only (vr_weapon_throw_damage_mult the weapon, vr_prop_throw_damage_mult the prop).
 //   drawngate (part A Armed 2) an armed grunt spawned ahead, waited for until this machine has drawn its gun
-//             (weapondrawnpose 30), then one shot's hand set (VR_AG_SetHand): single player (svs.maxclients 1) runs the
+//             (the client's draw record), then one shot's hand set (VR_AG_SetHand): single player (svs.maxclients 1) runs the
 //             drawn line's gate (the shot counted, vr_ag_all_shots); a listen server (more slots, a client joined:
 //             mp_test.py sysgate) does not: no shot counted, no drawn turn applied (vr_ag_dm_turn 0), the hand along
 //             the AI's line, though this host's view drew the gun.
@@ -19,6 +19,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "console.h"
+#include "vr/vr_hitreact.hpp"
 
 #include <cstdio>
 
@@ -245,16 +246,20 @@ void VR_SysPrefsTest_Frame ()
 		return;
 	}
 	const Ent prop = g->vr_ag_prop;
-	const bool drawn = prop && qvne (bi::weapondrawnpose (prop, 0.0f, 30.0f), glm::vec3 (0.0f));
-	if (drawn)
+	// Observe the host's actual render independently. The server must never consume this pose in multiplayer.
+	glm::vec3 at, forward, up;
+	if (prop && qvr::hitreact::drawnWeapon (NUM_FOR_EDICT (prop.ed ()), at, forward, up))
 	{
+		if (svs.maxclients > 1)
+			check (qveq (bi::weapondrawnpose (prop, 0.0f, 30.0f), glm::vec3 (0.0f)),
+			       "drawngate: multiplayer gameplay cannot read the host's drawn weapon frame");
 		drawnGate ();
 		finish ();
 		return;
 	}
 	if (G->time > spt.started + drawnGiveUp)
 	{
-		check (false, "drawngate: timed out: the grunt's gun never drawn here (weapondrawnpose 30)");
+		check (false, "drawngate: timed out: the grunt's gun never drawn here");
 		finish ();
 	}
 }

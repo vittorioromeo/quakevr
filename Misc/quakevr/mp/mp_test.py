@@ -1284,10 +1284,14 @@ def maplabels(s):
                             srv_first="vr_toolgun_permanent_dir mapcheck_test/boards",
                             b_first="developer 1;vr_weapon_grip_mode 1")
     b.wait(r"map labels: 15 boards, 0 permanent", 10, 0, "setup boards received")
-    start = a.mark()
-    a.cmd("vr_setup_option list")
-    _, line = a.wait(r"vr_setup_option: flatscreen play 1, VR-only screens greyed last frame \d+",
-                     10, start, "A's local screen values")
+    # B receiving his boards says nothing about A's connection or whether A has drawn a frame yet.
+    for _ in range(30):
+        start = a.mark()
+        a.cmd("vr_setup_option list")
+        _, line = a.wait(r"vr_setup_option: flatscreen play 1, VR-only screens greyed last frame \d+",
+                         10, start, "A's local screen values")
+        if int(line.split()[-1]):
+            break
     s.check("VR-only boards greyed for A", int(line.split()[-1]) == 11, line.strip())
     s.check("no permanent labels without a toolgun",
             not any(re.search(r"map labels: .* [1-9]\d* permanent", l) for l in b.lines), "")
@@ -1686,6 +1690,9 @@ def dedicated(s):
     with the game code), whose vr_sv_status the command line's overrides."""
     user = os.path.join(s.out, "server_user")
     os.makedirs(os.path.join(user, "id1"), exist_ok=True)
+    # Supply both startup scripts in this test's own base. A clean game install need not have an autoexec.
+    with open(os.path.join(user, "id1", "autoexec.cfg"), "w", newline="\n") as f:
+        f.write("echo mp_autoexec: read\n")
     with open(os.path.join(user, "id1", "server.cfg"), "w", newline="\n") as f:
         f.write("// mp_test.py dedicated (B18)\nhostname \"qvr servercfg test\"\nvr_sv_status 97\n"
                 "echo mp_servercfg: read\n")
@@ -12053,7 +12060,7 @@ def melee(s, only_blade=False):
     """Melee between players, each way: A's punch hurts B (judged by A's hands on the server); B's guard parries A's
     punch (cut, A pushed back); B's bash shoves A; A's open palm shoves B; then the other way round; then a sword's
     swing each way (blade: landing, not parried by the guard, parried across its way; at 30 ms jitter)."""
-    srv, a, b, ea, eb = join(s)
+    srv, a, b, ea, eb = join(s, srv_first="vr_mp_friendly_fire 1")
     a.cmd("name A")
     b.cmd("name B")
     srv.cmd("developer 1; vr_debug_shots 1; vr_melee_dmg_multiplier 0.25")
@@ -13274,8 +13281,8 @@ def sysgate(s):
         if l.startswith("sysprefs_test:"):
             s.note(l.strip())
     m = re.search(r"(\d+) passed, (\d+) failed", line)
-    s.check("hosting with a client joined: no drawn turn on the armed grunt's shot (sysprefs_test on A, 4 checks)",
-            bool(m) and int(m.group(2)) == 0 and int(m.group(1)) >= 4, line.strip())
+    s.check("hosting with a client joined: no drawn turn on the armed grunt's shot (sysprefs_test on A, 5 checks)",
+            bool(m) and int(m.group(2)) == 0 and int(m.group(1)) >= 5, line.strip())
 
 
 def predict_slide(s):
