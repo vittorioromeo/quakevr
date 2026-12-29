@@ -13,6 +13,7 @@
 #include <glm/gtc/constants.hpp>
 #include <glm/mat3x3.hpp>
 #include <glm/matrix.hpp>
+#include "Zancle/Algorithm/Sort.hpp"
 #include "q_defs.h"
 #include "common.h"
 #include "cmd.h"
@@ -608,8 +609,11 @@ enum Group
 };
 struct AimStats
 {
-    int                              frames{0};
-    double                           seconds{0.0};
+    int    frames{0};
+    double seconds{0.0};
+#ifndef QVR_NO_TESTS
+    za::Array<float, 1024> recentUs{};
+#endif
     za::Array<double, groupCount>    jitterSq{};
     za::Array<int, groupCount>       jitterN{};
     za::Array<int, effectorCount>    goalFrames{}, reachedFrames{}, blockedFrames{};
@@ -1073,6 +1077,9 @@ void aimMeasure(State& s, const Parts& p, const Context& c, double solveSeconds)
         return;
     }
     AimStats& st = aimStats.of[a.viaGoals ? 1u : 0u][vr_raggoals_overlap.value > 0.f ? 1u : 0u];
+#ifndef QVR_NO_TESTS
+    st.recentUs[static_cast<za::SizeT>(st.frames) % st.recentUs.size()] = static_cast<float>(1e6 * solveSeconds);
+#endif
     st.frames++;
     st.seconds += solveSeconds;
     // Its groups' bones: the torso (pelvis to chest), the arm (its upper arm, forearm, hand), the head (above the chest).
@@ -1172,6 +1179,19 @@ void goalsStats_f()
                 rms(GroupArm),
                 rms(GroupHead),
                 st.overlapDrove);
+#ifndef QVR_NO_TESTS
+            auto      times = st.recentUs;
+            const int count = za::min(st.frames, static_cast<int>(times.size()));
+            za::quickSort(times.data(), times.data() + count);
+            const auto us = [&](int percentile)
+            { return times[static_cast<za::SizeT>((count * percentile + 99) / 100 - 1)]; };
+            Con_Printf("raggoals stats: last %d solves in us, p50 %.1f p95 %.1f p99 %.1f max %.1f\n",
+                       count,
+                       us(50),
+                       us(95),
+                       us(99),
+                       us(100));
+#endif
             for (int e = 0; e < effectorCount && way == 1; e++)
             {
                 const auto ei = static_cast<za::SizeT>(e);

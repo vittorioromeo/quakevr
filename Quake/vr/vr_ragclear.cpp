@@ -174,7 +174,11 @@ struct Judged
 }
 
 // Pose `x`: its gun's line's angle off `at` and its least gap to its body (`at`: where the line is turned to).
-[[nodiscard]] Judged judge(const Scene& k, const Pose& x, const glm::vec3& at)
+// Every penetration adds a nonnegative cost. When comparing candidates we can stop once even
+// perfect clearance at all remaining samples cannot beat the incumbent. Keep the order of the
+// floating point additions used in the final comparison, including the caller's turn penalty.
+template <bool clearanceOnly = false>
+[[nodiscard]] Judged judge(const Scene& k, const Pose& x, const glm::vec3& at, float limit = 1e30f, float penalty = 0.f)
 {
     const State&         s = *k.s;
     const Parts&         p = *k.p;
@@ -197,13 +201,21 @@ struct Judged
     const glm::quat aimed = ragpose::between(q0 * s.aim.local, to) * q0;
     const glm::quat qh    = glm::normalize(ql * withinJoint(s, p, k.hand, glm::normalize(glm::inverse(ql) * aimed)));
 
-    const auto over = [&](const glm::vec3& at) { return k.mid.z + glm::dot(at - k.mid, k.up); };
-    Judged     j;
-    j.way                = unit(qu * b.v, x.way);
+    const auto      over = [&](const glm::vec3& at) { return k.mid.z + glm::dot(at - k.mid, k.up); };
+    Judged          j;
     const glm::vec3 line = qh * s.aim.local;
     const glm::quat turn = qh * k.gunTurn;
     const glm::vec3 mid  = wrist + qh * k.gunOff;
-    j.off                = angle(line, unit(at - mid, to));
+    float           aim = 0.f, swing = 0.f;
+    if constexpr (!clearanceOnly)
+    {
+        j.way = unit(qu * b.v, x.way);
+        j.off = angle(line, unit(at - mid, to));
+        aim   = 1.2f * za::max(0.f, j.off - planLine);
+        swing = k.swing * angle(j.way, k.now);
+        if (aim + swing + penalty >= limit)
+            return {};
+    }
 
     // Its box as two rows of balls along it (its height is mostly more than its breadth), then the shot's first way.
     const bool  tall   = k.gunHalf.z >= k.gunHalf.y;
@@ -217,6 +229,11 @@ struct Judged
         const float in = za::clamp((planMargin - gap) / planMargin, 0.f, 4.f);
         worst          = za::max(worst, in * in * weight);
         sum += in * in * weight;
+    };
+    const auto ruledOut = [&]
+    {
+        const float partial = 0.5f * worst + 0.05f * sum;
+        return aim + partial + swing + penalty >= limit;
     };
     // The swept gun bound is shared by every sample of both rows.
     za::Array<int, obstacleMost> nearby;
@@ -246,6 +263,8 @@ struct Judged
             }
             j.gap = za::min(j.gap, gap);
             add(gap, 1.f);
+            if (ruledOut())
+                return Judged{.met = 1e30f};
         }
     }
     const glm::vec3 muzzle = mid + line * k.gunHalf.x;
@@ -258,6 +277,8 @@ struct Judged
             gap = za::min(gap, gapTo(k.body[static_cast<za::SizeT>(q)], ball, za::min(gap, planMargin - k.graze)));
         }
         add(gap + k.graze, 0.5f);
+        if (ruledOut())
+            return Judged{.met = 1e30f};
     }
     // Its arm, as thick as it is, out of its trunk, legs and head and over the floor: it can't go where its body is
     // (planned folded into its chest, it lay against it 45 degrees short, its gun as far off you).
@@ -282,7 +303,7 @@ struct Judged
     limb(elbow + (wrist - elbow) * 0.5f, k.thickL, false);
     limb(wrist, k.thickL, false);
     j.met  = 0.5f * worst + 0.05f * sum + 0.35f * arm;
-    j.cost = 1.2f * za::max(0.f, j.off - planLine) + j.met + k.swing * angle(j.way, k.now);
+    j.cost = aim + j.met + swing;
     return j;
 }
 
@@ -439,11 +460,12 @@ void seekTurn(Clear& m, const Scene& now, const Parts& p, const glm::vec3& targe
     const float     isUp = za::atan2(glm::dot(axis, glm::cross(up, f)), glm::dot(up, f));
     const glm::quat q    = bodyRot(p, ch);
     // (Its body turned: you, and up, turned the other way about its chest instead.)
-    const auto costOf = [&](float yaw, float roll, const Pose& x)
+    const auto costOf = [&](float yaw, float roll, const Pose& x, float limit)
     {
         const glm::quat back = glm::inverse(glm::angleAxis(yaw, up) * glm::angleAxis(roll, axis));
         k.up                 = back * up;
-        return judge(k, x, k.mid + back * (target - k.mid)).cost + turnYaw * za::abs(yaw) + turnRoll * za::abs(roll);
+        const float yawCost  = turnYaw * za::abs(yaw);
+        return judge(k, x, k.mid + back * (target - k.mid), limit, yawCost).cost + yawCost + turnRoll * za::abs(roll);
     };
     const auto wrap = [](float a) { return za::atan2(za::sin(a), za::cos(a)); };
     float      yaw = 0.f, roll = 0.f, best = 1e30f;
@@ -453,7 +475,7 @@ void seekTurn(Clear& m, const Scene& now, const Parts& p, const glm::vec3& targe
         yaw  = za::atan2(glm::cross(axis, m.heading).z, glm::dot(axis, m.heading));
         roll = wrap(m.front - isUp);
         pose = Pose{q * m.turnWay, q * m.turnPole, m.turnReach};
-        best = costOf(yaw, roll, pose);
+        best = costOf(yaw, roll, pose, best);
     }
     m.turnFor = m.turned && m.stuck >= 1.f ? m.turnFor + dt : 0.f;
     if (m.turnFor > turnGiveUp)
@@ -483,7 +505,7 @@ void seekTurn(Clear& m, const Scene& now, const Parts& p, const glm::vec3& targe
             {
                 x = Pose{unit(pose.way + x.way * 0.35f, pose.way), unit(pose.pole + x.pole * 0.35f, pose.pole), pose.reach};
             }
-            const float j = costOf(y, r, x);
+            const float j = costOf(y, r, x, best);
             if (j < best && (near || !m.turned || j < held - planKeep))
             {
                 best      = j;
@@ -509,13 +531,13 @@ void seekTurn(Clear& m, const Scene& now, const Parts& p, const glm::vec3& targe
 // at whose two ways, from the arm as it is and on to `goal`, meet its body least, when that is better than straight there.
 void seekVia(Clear& m, const Scene& k, const Pose& now, const Pose& goal, const glm::vec3& target, float dt)
 {
-    const auto between = [&](const Pose& a, const Pose& b, float f)
+    const auto between = [&](const Pose& a, const Pose& b, float f, float limit = 1e30f, float penalty = 0.f)
     {
         Pose x;
         x.way   = unit(glm::mix(a.way, b.way, f), b.way);
         x.pole  = unit(glm::mix(a.pole, b.pole, f), b.pole);
         x.reach = f < 0.5f ? a.reach : b.reach;
-        return judge(k, x, target).met;
+        return judge<true>(k, x, target, limit, penalty).met;
     };
     if (m.via)
     {
@@ -536,9 +558,10 @@ void seekVia(Clear& m, const Scene& k, const Pose& now, const Pose& goal, const 
     {
         const Pose x = anywhere(++m.turnLook, goal.pole);
         float      j = viaTurn * (angle(now.way, x.way) + angle(x.way, goal.way));
-        j            = j < best ? j + judge(k, x, target).met : j;
-        j            = j < best ? j + between(now, x, 0.5f) : j;
-        j            = j < best ? j + between(x, goal, 0.33f) + between(x, goal, 0.67f) : j;
+        j            = j < best ? j + judge<true>(k, x, target, best, j).met : j;
+        j            = j < best ? j + between(now, x, 0.5f, best, j) : j;
+        j            = j < best ? j + between(x, goal, 0.33f, best, j) : j;
+        j            = j < best ? j + between(x, goal, 0.67f, best, j) : j;
         if (j < best)
         {
             best       = j;
@@ -582,7 +605,7 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
         half.way              = unit(k.now + x.way, x.way);
         half.pole             = unit(elbow + x.pole, x.pole);
         const glm::vec3 wrist = k.shoulder + half.way * (reaches[x.reach] * limbLength(s, p, s.aim.arm));
-        const Judged    j     = judge(k, half, wrist + unit(k.line + unit(target - wrist, k.line), k.line) * 2.f);
+        const Judged    j     = judge<true>(k, half, wrist + unit(k.line + unit(target - wrist, k.line), k.line) * 2.f);
         return 0.3f * j.met;
     };
     const auto turned = [&](const Pose& x)
@@ -601,8 +624,11 @@ bool clearArm(State& s, const Parts& p, const Context& c, const glm::vec3& targe
     Judged      got      = kept;
     const auto  consider = [&](const Pose& x)
     {
-        Judged j = judge(k, x, target);
-        j.cost += turned(x);
+        const float penalty = turned(x);
+        if (k.swing >= 0.f && penalty >= cost)
+            return;
+        Judged j = judge(k, x, target, cost, penalty);
+        j.cost += penalty;
         if (j.cost < cost)
         {
             j.cost += onTheWay(x);

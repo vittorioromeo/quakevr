@@ -123,6 +123,10 @@ def main():
                  "vr_raggoals_stats")
         log = run(args, f"goals-{overlap}", scene)
         metrics = re.findall(r"(?:head|gun) goal \d+ frames, reached (\d+)%, blocked (\d+)%", log)
+        timing = re.search(r"last (\d+) solves in us, p50 ([\d.]+) p95 ([\d.]+) p99 ([\d.]+) max ([\d.]+)", log)
+        require(timing and int(timing[1]) > 0 and 0 <= float(timing[2]) <= float(timing[3])
+                <= float(timing[4]) <= float(timing[5]), f"armed solve percentiles, overlap {overlap}")
+        print(timing[0])
         require(len(metrics) == 2 and all(int(reach) > 0 for reach, _ in metrics)
                 and "overlap drove 0" in log and "1 driven now" in log,
                 f"goal ownership and active accounting, overlap {overlap}")

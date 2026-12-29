@@ -60,6 +60,17 @@ The final mixed-client sync measured a moving-part p95 error of 0.23 units and 0
 
 ## Interpreting the measurements
 
+The integrated planner stops testing a candidate once the accumulated cost already rules it out. It still visits the same sequence of candidate poses and evaluates the retained pose in full. With tests enabled, `vr_raggoals_stats` reports up to the last 1,024 solve times per group. The fixed-frame runner checks the order of the percentiles, leaving machine-specific performance comparisons to paired runs.
+
+The table gives microseconds per armed solve on the same Windows machine before and after pruning. These are base-game runs of the firing-range scene in `active_regression.py` with overlap disabled. Separate traced runs at budget 20 produced identical `ragclear` and `ragturn` logs for each seed (1,002 lines total). Reach and blockage also matched at the maximum budget.
+
+| Seed, budget | Solves | p50 before → after | p95 before → after | p99 before → after |
+|---|---:|---:|---:|---:|
+| 2, 20 | 187 | 193.4 → 53.1 | 451.8 → 142.0 | 504.7 → 216.1 |
+| 7, 20 | 187 | 202.0 → 61.9 | 433.6 → 149.8 | 517.7 → 220.5 |
+| 5, 20 | 169 | 197.7 → 52.2 | 438.1 → 136.4 | 476.0 → 181.6 |
+| 2, 160 | 187 | 923.4 → 72.4 | 1087.5 → 250.2 | 1243.2 → 345.2 |
+
 On the seeded single-grunt firing-range shove at planner setting 20, the review measured a median of 399.6 µs across three run means. The follow-up measured 394.4, 395.1 and 398.1 µs over 187 frames each. Gun reach rose from 19% to 29% and blockage fell from 58% to 39%. The small timing difference on a shared machine does not establish a frame-rate gain. These measurements cover the instrumented solve only.
 
 The knight still needed up to 35.2 units of mesh correction before blending in the four tested orientations. Its longest visual blend took 0.30 s. Check sword clearance and foot placement in a headset. The automated rise verdict covers height, speed, time off the ground and flips. It cannot certify subjective pose quality, tail frame time, allocation-free operation under every workload or public-network behavior.
