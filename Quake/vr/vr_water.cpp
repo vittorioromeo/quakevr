@@ -29,6 +29,8 @@
 #include <stdio.h>
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
+#include <glm/vec4.hpp>
+#include <glm/vector_relational.hpp>
 #include <glm/common.hpp>
 #include <glm/geometric.hpp>
 #include <glm/trigonometric.hpp>
@@ -2834,8 +2836,17 @@ void markMesh(const byte* vis)
     mesh.texBegin.resize(numtex, 0);
     mesh.texEnd.clear();
     mesh.texEnd.resize(numtex, 0);
-    const float* eye     = r_refdef.vieworg;
-    int          lastTex = -1;
+    // Pack the view's four planes once for the whole mesh.
+    glm::vec4 nx, ny, nz, dist;
+    for (int i = 0; i < 4; ++i)
+    {
+        nx[i]   = frustum[i].normal[0];
+        ny[i]   = frustum[i].normal[1];
+        nz[i]   = frustum[i].normal[2];
+        dist[i] = frustum[i].dist;
+    }
+    const glm::vec3 eye     = geom::vec(r_refdef.vieworg);
+    int             lastTex = -1;
     for (MeshFace& f : mesh.faces)
     {
         if (f.texnum != lastTex)
@@ -2864,26 +2875,23 @@ void markMesh(const byte* vis)
             const int l = mesh.leaves[static_cast<za::SizeT>(f.firstLeaf + i)] - 1;
             seen        = (vis[l >> 3] & (1 << (l & 7))) != 0;
         }
-        if (seen)
-        {
-            f.pvsFrame = r_framecount;
-        }
-        vec3_t mins, maxs;
-        float  d2 = 0.f;
-        for (int a = 0; a < 3; a++)
-        {
-            const float fmin = f.mins[a] + (a == 2 ? dz : 0.f);
-            const float fmax = f.maxs[a] + (a == 2 ? dz : 0.f);
-            mins[a]          = fmin - kMaxSwell;
-            maxs[a]          = fmax + kMaxSwell;
-            const float d    = za::max(fmin - eye[a], 0.f, eye[a] - fmax);
-            d2 += d * d;
-        }
-        if (!seen || R_CullBox(mins, maxs))
+        if (!seen)
         {
             continue;
         }
-        const bool      flat  = d2 > (kFadeEnd + 16.f) * (kFadeEnd + 16.f);
+        f.pvsFrame = r_framecount;
+        const glm::vec3 lo{f.mins[0], f.mins[1], f.mins[2] + dz};
+        const glm::vec3 hi{f.maxs[0], f.maxs[1], f.maxs[2] + dz};
+        // The same farthest corner per plane as R_CullBox, without four branches per face.
+        const glm::vec3 a = lo - kMaxSwell, b = hi + kMaxSwell;
+        const glm::vec4 farthest = glm::max(nx * a.x, nx * b.x) + glm::max(ny * a.y, ny * b.y) +
+                                   glm::max(nz * a.z, nz * b.z);
+        if (glm::any(glm::lessThan(farthest, dist)))
+        {
+            continue;
+        }
+        const glm::vec3 d     = glm::max(glm::max(lo - eye, glm::vec3{0.f}), eye - hi);
+        const bool      flat  = glm::dot(d, d) > (kFadeEnd + 16.f) * (kFadeEnd + 16.f);
         const unsigned  first = flat ? f.flat : f.full, count = flat ? f.flatCount : f.fullCount;
         const za::SizeT n = mesh.ranges.size();
         if (n > static_cast<za::SizeT>(mesh.texBegin[static_cast<za::SizeT>(lastTex)]) &&
