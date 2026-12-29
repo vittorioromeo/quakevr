@@ -13830,6 +13830,12 @@ def predict_slide(s):
         lost_from = moves_lost(srv, eb)
         pulled = b.mark()
         pr = predict_segment(s, b, "sliding, %s" % what, "vr_mock_stick off 0 1", 36, legs)
+        # The standing hull clips an extra step on e1m1's ramp. Check the replay before
+        # the server can report the shorter hull, even if the slide misses that step.
+        hulls = [m.groups() for line in b.lines[pulled:] if
+                 (m := re.match(r"mp_predict_slide_hull: move=(\d+) ack=(\d+) height=(\S+)", line))]
+        s.check("B predicts the crouched hull before the server confirms the slide (%s)" % what,
+                any(int(move) > int(ack) and float(height) == 36 for move, ack, height in hulls), str(hulls))
         # (vr_crouch_button 1: the same pull toggles the standing crouch, but running fast enough to slide it only
         # slides; a client of another's server knew no speed of his own and did both, 2026-12-18 to 12-22)
         toggles = [l.strip() for l in b.lines[pulled:] if l.startswith("vr_crouch_toggle:")]

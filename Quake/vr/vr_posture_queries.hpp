@@ -29,6 +29,7 @@ struct BodyQueries
     Posture (*posture)(int seat);
     bool (*mayRise)(int seat);
     bool (*cast)(qmodel_t* world, qmodel_t* model, float width, float height, const float* start, const float* end, trace_t& trace);
+    float (*crouchHeight)(const qmodel_t* world, float eye);
     slide::Sample (*slideSample)(int seat);
     bool (*slideFlags)(int seat, bool& on, bool& airborne);
     // Uses the same ledge search and grip construction as authoritative movement.

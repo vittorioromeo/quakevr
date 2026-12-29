@@ -192,6 +192,7 @@ struct ClientPredict
     int     probeFrame{0};
     za::U32 probeMove{0};  // the newest move sent when armed
     za::U32 jumpTraced{0}; // vr_mp_watch: the move whose replayed jump was printed last
+    za::U32 slideTraced{0};
     double  probeTime{0.0};
     vec3_t  probeOrg{0.f, 0.f, 0.f};
 };
@@ -614,6 +615,7 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
     bool             landedMoving = false; // (a move landed him on a lift or door still moving)
     int              depth        = 0;
     float            lastDt       = 0.f;
+    bool             slidingHull  = false;
     float walkLeft = cp.walkLeft; // (his room-scale budget, the server's at the state: his moves cut as there, review B6)
     VectorCopy(b.origin, before);
     for (za::U32 s = cp.seq + 1; s <= newest; s++)
@@ -627,6 +629,22 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
         b.jumpedNow     = false;
         pmove::Input in = *input;
         (void)moveguard::budget(walkLeft, in.roomscale, in.dt, upm);
+        // The server lowers the collision hull on the next move after starting
+        // a slide. A replay can reach a ramp long before that state arrives.
+        if (b.slide.on && !slidingHull)
+        {
+            const float lowered = hull::bodyQueries().crouchHeight(ctx.client().worldmodel, slide::slideEye());
+            if (lowered > 0.f && (b.boxHeight <= 0.f || lowered < b.boxHeight))
+            {
+                b.boxHeight = lowered;
+                if (!cp.slide.on && s != cp.slideTraced && vr_mp_watch.value != 0.f)
+                {
+                    cp.slideTraced = s;
+                    Con_Printf("mp_predict_slide_hull: move=%u ack=%u height=%.2f\n", s, cp.seq, b.boxHeight);
+                }
+            }
+            slidingHull = true;
+        }
         const bool inAir   = !(b.flags & FL_ONGROUND);
         const bool hangWas = b.hang.on;
         b.traceLog.select(s);
@@ -709,7 +727,7 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
                 b.velocity[2],
                 b.flags,
                 in.dt,
-                cp.rules.boxHeight,
+                b.boxHeight,
                 on,
                 b.ground,
                 liftAt[2],
@@ -1450,10 +1468,8 @@ bool crouchFits(const SeatCtx& ctx)
     auto* cp = seat::partIfMade<ClientPredict>(ctx.mutableSeat(), seat::Part::Predict);
     if (!cp || !cp->have || !ctx.hasWorld())
         return true;
-    const auto& hull = ctx.client().worldmodel->hulls[1];
-    const float h    = hull.clip_maxs[2] - hull.clip_mins[2];
-    ClientBody  body{ctx, *cp};
-    body.boxHeight = za::clamp(vr_crouch_height.value, 24.f, (h > 0.f ? h : 56.f) - 4.f);
+    ClientBody body{ctx, *cp};
+    body.boxHeight = hull::bodyQueries().crouchHeight(ctx.client().worldmodel, 0.f);
     // cp.origin and moverAt(time=0) are from the same authoritative tick.
     const trace_t tr = body.trace(cp->origin, cp->origin);
     return !tr.startsolid && !tr.allsolid;

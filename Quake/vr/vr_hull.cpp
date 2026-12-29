@@ -7246,7 +7246,8 @@ bool flatCrouchHeld(const edict_t* ent)
 
 void registerBodyQueries()
 {
-    attachBodyQueries({hostedPosture, hostedRiseFits, castPlayerBox, slide::hosted, slide::hostedFlags, climb::worldGrips});
+    attachBodyQueries(
+        {hostedPosture, hostedRiseFits, castPlayerBox, crouchLevelFor, slide::hosted, slide::hostedFlags, climb::worldGrips});
 }
 
 namespace
