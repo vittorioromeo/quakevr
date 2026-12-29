@@ -15010,17 +15010,30 @@ def frag_table(inst, since=0):
 BOTGRAB_OFF = 14.0  # mp_botgrab: units the second grab is off the drawn weapon's middle (square to it): nothing taken
 
 
+def hold_for_disarm(s, srv, a, who, ent, label):
+    """Wait for the hold and for a remote player to report the weapon model the other clients will draw."""
+    since_a = a.mark()
+    srv.cmd("vr_dm_test_who %d; vr_dm_test 16" % who)
+    _, ready = a.wait(r"dmtest: hold: .*(ready|FAIL)", 30, since_a, "%s: the victim held" % label)
+    if "FAIL" in ready:
+        s.check("%s: the victim held (vr_dm_test 16)" % label, False, ready.strip())
+        return False
+
+    if who:
+        # The hold is ready on the server before B necessarily receives the weapon and sends back its pose.
+        def posed(lines):
+            victim = by_ent(lines[0], "mp_avatar_sv").get(ent)
+            return victim and victim["wpn"][0] == SHOOT_WID_SHOTGUN and victim["wmdl"][1] > 0
+        reports_until(s, [srv], posed, "%s: server receives the shotgun pose" % label, tries=200)
+    return True
+
+
 def botgrab_case(s, srv, a, who, ent, label):
     """(bots3) vr_dm_test 16 holds the victim (`who` 0 the bot, 1 B) still; A's client's drawing of its weapon (mp_drawnwpn,
     entity `ent`'s main hand) gives the grab's points: BOTGRAB_OFF units off it nothing is taken hold of (vr_dm_test 18),
     at its middle it is taken (17)."""
     for test, off in ((18, BOTGRAB_OFF), (17, 0.0)):
-        since = srv.mark()
-        since_a = a.mark()
-        srv.cmd("vr_dm_test_who %d; vr_dm_test 16" % who)
-        _, ready = a.wait(r"dmtest: hold: .*(ready|FAIL)", 30, since_a, "%s: the victim held" % label)
-        if "FAIL" in ready:
-            s.check("%s: the victim held (vr_dm_test 16)" % label, False, ready.strip())
+        if not hold_for_disarm(s, srv, a, who, ent, label):
             return
 
         def drawn(lines):
@@ -15481,11 +15494,7 @@ def debugviz_case(s, srv, a, who, ent, label, host):
     """(bots4) vr_dm_test 16 holds the victim (`who` 0 the bot, 1 B) in front of A; A's mp_debugviz line for entity `ent`:
     his disarm volumes (the host's from its QC, a client's rebuilt from the weapon it draws) along his drawn weapon, and
     his five hit zones with the head zone at his drawn head."""
-    since_a = a.mark()
-    srv.cmd("vr_dm_test_who %d; vr_dm_test 16" % who)
-    _, ready = a.wait(r"dmtest: hold: .*(ready|FAIL)", 30, since_a, "%s: the victim held" % label)
-    if "FAIL" in ready:
-        s.check("%s: the victim held (vr_dm_test 16)" % label, False, ready.strip())
+    if not hold_for_disarm(s, srv, a, who, ent, label):
         return
 
     def pick(lines, prefix):

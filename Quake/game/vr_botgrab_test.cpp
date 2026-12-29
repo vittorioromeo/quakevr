@@ -73,10 +73,13 @@ void VR_BG_Hold ()
 	Ent (v).set (&qfields::fixangle, 1.0f);
 	if (E (v)->ishuman != 0.0f)
 	{
-		// Only the grab test needs a replacement weapon. Once the holster
-		// fixtures are set up, a released grip must not spawn a pile of guns.
+		// Give the fixture gun once. A joining player's grip may still be in transit.
+		// After the first grip the usual release and disarm rules apply.
 		if (!G->vr_bg_filled && E (v)->weapon == WID_FIST)
+		{
 			qc::VR_DMT_ArmWith (Ent (v), WID_SHOTGUN);
+			qc::VR_Scene_HoldGiven (Ent (v), qk::cVR_MainHand);
+		}
 		return;
 	}
 	// The bot may have turned to fight someone behind it before the hold placed
@@ -201,7 +204,8 @@ void VR_BG_Run (float ask)
 		G->vr_bg_on = ask;
 		G->vr_bg_n = 0.0f;
 		G->vr_bg_ready = 0.0f;
-		G->vr_bg_filled = 0.0f;
+		// Grab attempts test the weapon already in the victim's hand.
+		G->vr_bg_filled = (ask == 17.0f || ask == 18.0f) ? 1.0f : 0.0f;
 		// VR_Test_BeginFlags("dmtest", VR_TEST_LOUD | VR_TEST_ECHO); // (16's hold line too: to every client)
 		qc::VR_Test_BeginFlags (QS ("dmtest"), 5.0f);
 	}
@@ -221,6 +225,8 @@ void VR_BG_Run (float ask)
 		return;
 	}
 	qc::VR_BG_Hold ();
+	if (ask == 16.0f)
+		G->vr_bg_filled = 1.0f;
 	if ((ask == 23.0f) && (!G->vr_bg_filled))
 	{
 		G->vr_bg_filled = 1.0f;
