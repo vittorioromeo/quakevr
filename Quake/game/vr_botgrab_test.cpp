@@ -73,12 +73,10 @@ void VR_BG_Hold ()
 	Ent (v).set (&qfields::fixangle, 1.0f);
 	if (E (v)->ishuman != 0.0f)
 	{
-		// if(VRIsHandWeaponless(v, cVR_MainHand))
-		if (((E (v)->weapon + (E (v)->weapon2 * 0.0f)) == 0.0f) != 0.0f)
-		{
-			// (held by his grip; its model his client draws: W_SetCurrentAmmoFor)
+		// Only the grab test needs a replacement weapon. Once the holster
+		// fixtures are set up, a released grip must not spawn a pile of guns.
+		if (!G->vr_bg_filled && E (v)->weapon == WID_FIST)
 			qc::VR_DMT_ArmWith (Ent (v), WID_SHOTGUN);
-		}
 		return;
 	}
 	// The bot may have turned to fight someone behind it before the hold placed

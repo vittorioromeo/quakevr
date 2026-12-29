@@ -99,6 +99,19 @@ struct VrDrawnHolsters
     za::U8               skin[count]{};
     glm::vec3            origin[count]{}; // world
     glm::vec3            angles[count]{};
+
+    // Both the grab points and the visible weapons come from the last drawn frame.
+    void translate(const glm::vec3& shift)
+    {
+        if (!valid)
+            return;
+        for (int i = 0; i < count; ++i)
+        {
+            at[i] += shift;
+            if (weapons & (1 << i))
+                origin[i] += shift;
+        }
+    }
 };
 // Written as a byte (valid), then, valid, the points (eighths from `origin`, 36 B) when `points`, the weapons' and the
 // mirrored bytes and 16 B a drawn weapon (model, frame, skin, place, turn). Avatars (no points) use the

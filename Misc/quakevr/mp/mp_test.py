@@ -15277,7 +15277,8 @@ def holstersway(s):
     srv, a, b, ea, eb = join(s, first=lambda srv, a, ea: put_at(srv, a, ea, OPEN_SPOT, 90))
     srv.cmd("coop 0; deathmatch 1; noexit 1; fraglimit 0; timelimit %d" % DM_TIMELIMIT)
     a.cmd("name A; vr_body_motion_vr 1; vr_body_holster_sway 1")
-    b.cmd("name B; vr_body_motion_vr 1; vr_body_holster_sway 1")
+    # Hold the shotgun that test 23 hands B for the duration of the dashes.
+    b.cmd("name B; vr_mock_button main grip 1; vr_body_motion_vr 1; vr_body_holster_sway 1")
     since_a = a.mark()
     srv.cmd("vr_dm_test_who 1; vr_dm_test 23")
     _, ready = a.wait(r"dmtest: hold: .*(ready|FAIL)", 30, since_a, "player B held in front of A")
@@ -15286,8 +15287,10 @@ def holstersway(s):
     def sample(label, n):
         worst, pieces = None, 0
         for _ in range(n):
-            gv = gear_until(s, b, ea, "%s: B draws A's copy" % label)
+            # Sample the owner first. B draws an interpolated copy of a past
+            # pose and polling B first adds both command delays to that gap.
             go = gear_until(s, a, eb, "%s: A's own pieces" % label)
+            gv = gear_until(s, b, ea, "%s: B draws A's copy" % label)
             if gv is None or go is None:
                 return None, 0
             copy, own = gear_parts(gv, "at"), gear_parts(go, "own")  # (on the carrying part: the samples' times apart)

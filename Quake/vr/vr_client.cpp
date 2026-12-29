@@ -745,10 +745,7 @@ void poseMove(VrMove& move)
             h.handOrigin   = h.flags & VrDrawnHand::handBit ? h.handOrigin + shift : move.origin;
             h.weaponOrigin = h.flags & VrDrawnHand::weaponBit ? h.weaponOrigin + shift : move.origin;
         }
-        for (int i = 0; i < VrDrawnHolsters::count; i++)
-        {
-            move.holsters.origin[i] += move.holsters.valid && (move.holsters.weapons & (1 << i)) ? shift : glm::vec3{0.f};
-        }
+        move.holsters.translate(shift);
         for (int i = 0; i < VrDrawnGear::count; i++)
         {
             move.gear.origin[i] += (move.gear.shown & (1 << i)) ? shift : glm::vec3{0.f};

@@ -432,11 +432,16 @@ void selftest_f()
     h.weapons              = 1;
     h.model[0]             = 3;
     h.angles[0]            = glm::vec3{15.f, 96.f, -31.f};
-    h.origin[0]            = move.origin + glm::vec3{6.f, -2.f, -4.f};
+    const glm::vec3 shift{2.25f, -3.5f, 0.25f};
+    const glm::vec3 pivot = move.origin + glm::vec3{6.f, -2.f, -4.f};
+    h.origin[0]           = pivot - shift;
     for (glm::vec3& point : h.at)
     {
         point = h.origin[0];
     }
+    h.translate(shift);
+    check(h.at[0] == pivot && h.at[1] == pivot && h.origin[0] == pivot && h.origin[1] == glm::vec3{0.f},
+          "movement rebases both occupied and empty grab points and only the drawn guns");
     quantize(t.m, t.q);
     dequantize(t.q, t.back);
     quantize(t.back, t.q2);
