@@ -838,17 +838,13 @@ void VR_AT_Frame ()
 			bi::remove (G->vr_et_m);
 			G->vr_et_m = G->world;
 		}
-		// vr_at_wid = WID_SHOTGUN;
-		G->vr_at_wid = 4.0f;
+		G->vr_at_wid = WID_SHOTGUN;
 		// Stab one-handed once the support grip opens.
 		Cbuf_AddText ("vr_mock_button off grip 0\n");
-		// VR_ET_To(0);
 		qc::VR_ET_To (0.0f);
-		// (the dagger's mount: its tip reaches less far than the bayonet's; the grunt stands nearer for the stabs)
-		if (G->vr_at_kind == qk::VR_ATT_DAGGER)
-		{
-			G->vr_eh_ahead = 40.0f;
-		}
+		// At 54 units the open super shotgun's port can fall beyond the off hand's 50-unit reach
+		// after the shot. Leave room to insert the shells. The dagger needs a shorter thrust.
+		G->vr_eh_ahead = G->vr_at_kind == qk::VR_ATT_DAGGER ? 40.0f : 46.0f;
 		qc::VR_AT_To (20.0f);
 		return;
 	}
