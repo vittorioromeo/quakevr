@@ -419,12 +419,14 @@ void buildMeshNodes(DrawnMesh& m, int first, int count)
                             f.model_scale >= 0 ? fieldVec(ent, f.model_scale) : zero,
                             f.model_scale_origin >= 0 ? fieldVec(ent, f.model_scale_origin) : zero,
                             f.model_offset >= 0 ? fieldVec(ent, f.model_offset) : zero};
-    int                  pose = 0;
+    int                  pose          = 0;
+    int                  triangleCount = 0;
     if (model->type == mod_alias)
     {
         const auto* hdr   = static_cast<const aliashdr_t*>(Mod_Extradata(const_cast<qmodel_t*>(model)));
         const int   frame = static_cast<int>(ent->v.frame);
         pose = hdr->numframes > 0 ? hdr->frames[frame >= 0 && frame < hdr->numframes ? frame : 0].firstpose : 0;
+        triangleCount = hdr->numindexes / 3;
     }
     const za::U32 bend = box3d::limbSerial(NUM_FOR_EDICT(ent)); // (a jointed limb: made again in place as it bends)
     if (bend)
@@ -500,10 +502,20 @@ void buildMeshNodes(DrawnMesh& m, int first, int count)
         made = &meshes.try_emplace(h, model, pose, xf).first->second;
     }
     DrawnMesh& m = *made;
-    m.ok         = drawnTriangles(ent, model, m.tris);
+    // A single breakable can create dozens of distinct meshes. Reserve once on the miss,
+    // before triangle emission. Limb cuts reserve for their own topology in limbTriangles.
+    if (model->type == mod_brush)
+    {
+        for (int i = 0; i < model->nummodelsurfaces; ++i)
+            triangleCount += za::max(0, model->surfaces[model->firstmodelsurface + i].numedges - 2);
+    }
+    if (!bend && triangleCount > 0)
+        m.tris.reserve(static_cast<za::SizeT>(triangleCount));
+    m.ok = drawnTriangles(ent, model, m.tris);
     if (m.ok)
     {
-        m.nodes.reserve(m.tris.size() / 2 + 1);
+        // Spatial splits average about three triangles per leaf. There are L-1 internal nodes.
+        m.nodes.reserve(m.tris.size() * 2 / 3 + 1);
         buildMeshNodes(m, 0, static_cast<int>(m.tris.size()));
     }
     return m.ok ? &m : nullptr;

@@ -6035,23 +6035,46 @@ za::Vector<glm::vec3> wantedExts(bool loading)
     return exts;
 }
 
-// Recover every loaded brush model before workers read the shared brushes. Each worker owns one size's Tree:
-// its submodels append to the same node/plane arrays, so they must not be built concurrently with each other.
-// The brush models a box can collide with now: those of live edicts that are neither triggers nor SOLID_NOT (the
-// clipping lists never hold those: world.c's SV_ClipToLinks; func_illusionary, every trigger_*). One made solid later,
-// or a model no edict uses yet, gets a tree of its own on the pool when a move first meets it (startModelTree).
+// Include dormant trains when preparing collidable brush models. AD removes the model while the train
+// is off, retaining its inline model name in .mdl. Waiting for activation forced synchronous builds
+// in repeatable games (ad_tears) and a temporary brush sweep in ordinary play.
+[[nodiscard]] za::SizeT dormantTrainSub(edict_t* ent)
+{
+    constexpr int nonSolid = 2; // ad_TRAIN_NONSOLID, e.g. the waterfall in ad_tears
+    const int     mdl      = progs::fields().mdl;
+    if (ent->v.modelindex || !ent->v.classname || mdl < 0 || !progs::fieldInt(ent, mdl) ||
+        (static_cast<int>(ent->v.spawnflags) & nonSolid))
+        return 0;
+    const char* name = PR_GetString(ent->v.classname);
+    if (ZA_STRCMP(name, "func_train") && ZA_STRCMP(name, "train"))
+        return 0;
+    const char* model = PR_GetString(progs::fieldInt(ent, mdl));
+    const auto  sub   = model[0] == '*' ? static_cast<za::SizeT>(Q_atoi(model + 1)) : 0;
+    // Keep speculative work small. The two unused, thousand-brush trains in ad_tears
+    // cost over a second to compile for every stance. Large models keep on-demand builds.
+    constexpr int maxWarmBrushes = 64;
+    return sub && sub < built.worldSubs && built.subs[sub].numBrushes <= maxWarmBrushes ? sub : 0;
+}
 } // namespace
 namespace detail
 {
 void collidingSubs(za::Vector<za::SizeT>& subs)
 {
     subs.clear();
+    za::Vector<za::SizeT> dormant;
     for (int e = 1; e < qcvm->num_edicts; ++e)
     {
-        const edict_t* ent   = EDICT_NUM(e);
-        const int      index = static_cast<int>(ent->v.modelindex);
-        if (ent->free || index <= 0 || index >= MAX_MODELS || ent->v.solid == static_cast<float>(SOLID_TRIGGER) ||
-            ent->v.solid == static_cast<float>(SOLID_NOT))
+        edict_t* ent = EDICT_NUM(e);
+        if (ent->free || ent->v.solid == static_cast<float>(SOLID_TRIGGER))
+            continue;
+        if (ent->v.solid == static_cast<float>(SOLID_NOT))
+        {
+            if (const auto sub = dormantTrainSub(ent))
+                dormant.pushBack(sub);
+            continue;
+        }
+        const int index = static_cast<int>(ent->v.modelindex);
+        if (index <= 0 || index >= MAX_MODELS)
             continue;
         const qmodel_t* model = sv.models[index];
         if (!model || model->type != mod_brush)
@@ -6063,6 +6086,10 @@ void collidingSubs(za::Vector<za::SizeT>& subs)
         if (za::find(subs.begin(), subs.end(), s) == subs.end())
             subs.pushBack(s);
     }
+    // Preserve the plane insertion order of the already solid models.
+    for (const auto sub : dormant)
+        if (za::find(subs.begin(), subs.end(), sub) == subs.end())
+            subs.pushBack(sub);
 }
 } // namespace detail
 namespace
