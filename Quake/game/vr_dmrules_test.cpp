@@ -1848,8 +1848,15 @@ void VR_DMT_Coop (float ask)
 			qc::VR_DMT_End ();
 			return;
 		}
+		// The spawn yaw and the bot's view can differ by a quarter turn on its
+		// first frame. Start the encounter facing the target, then let it steer.
+		const Ent bot = G->vr_dmt_bot;
+		const glm::vec3 facing = bi::vectoangles (spot - bot->origin);
+		bot.set (&qfields::angles, facing);
+		bot.set (&qfields::v_angle, facing);
+		bot.set (&qfields::b_angle, facing);
 		bi::setorigin (G->vr_dmt_grunt, spot);
-		G->vr_dmt_grunt.set (&qfields::enemy, G->vr_dmt_bot);
+		G->vr_dmt_grunt.set (&qfields::enemy, bot);
 		G->vr_dmt_bad = 0.0f;
 		qc::VR_DMT_To (61.0f, 0.0f);
 		return;
