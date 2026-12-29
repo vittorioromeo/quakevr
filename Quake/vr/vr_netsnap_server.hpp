@@ -55,6 +55,8 @@ struct EntityDelivery
     }
 };
 
+// unsent is zeroed per snapshot. Pre-mark a based record to defer it even when an entity refresh is due.
+// The encoder also marks records deferred by its budget.
 // `cosmetic` (one a `cur` record, or nullptr) marks the cosmetic fragments' records, whose changed entries take at most
 // `cosmeticBudget` bytes (by priority, with `prio`; B12c), the rest waiting as a rate's do; with `cosmeticFill` (> 0)
 // only what the other entries leave under that many bytes of body (B18). With `prio`, the ragdolls' changed records

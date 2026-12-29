@@ -153,6 +153,10 @@ int encode(const Snapshot* base,
         {
             bi++;
             ci++;
+            // A withheld pose stays at its last acknowledged sample. A refresh here would give old
+            // coordinates a new time in the interpolation and lag compensation histories.
+            if (unsent && unsent[ci - 1])
+                continue;
             const bool same = b->len == c->len &&
                               ZA_MEMCMP(base->data(*b), cur.data(*c), static_cast<za::SizeT>(c->len)) == 0;
             if (same && (!delivery.tracks(c->key) || delivery.changed[c->key] <= base->seq))
@@ -276,21 +280,14 @@ int encode(const Snapshot* base,
     // record on both sides (a new one: none yet), `unsent` marks their records.
     int written = 0, prevKey = -1;
     scratch.cosmeticWritten = 0;
-    za::SizeT bi = 0, ci = 0;
+    za::SizeT bi            = 0;
     for (const Entry& e : entries)
     {
-        // (the records before it: unchanged)
-        for (; ci < cn && cur.records[ci].key < e.key; ci++)
-        {
-            addFrom(sent, cur, cur.records[ci]);
-        }
+        // Keep unchanged and deferred records from the base, exactly as the decoder does.
         for (; bi < bn && base->records[bi].key < e.key; bi++)
-        {
-        }
-        const Record* b = bi < bn && base->records[bi].key == e.key ? &base->records[bi] : nullptr;
-        const Record* c = ci < cn && cur.records[ci].key == e.key ? &cur.records[ci] : nullptr;
-        bi += b ? 1 : 0;
-        ci += c ? 1 : 0;
+            addFrom(sent, *base, base->records[bi]);
+        const Record* b    = bi < bn && base->records[bi].key == e.key ? &base->records[bi++] : nullptr;
+        const Record* c    = e.ci >= 0 ? &cur.records[static_cast<za::SizeT>(e.ci)] : nullptr;
         const za::U32 head = entryHead(e.key, prevKey, e.op);
         if (!e.chosen || body->cursize + varintSize(head) + e.size > budget)
         {
@@ -300,7 +297,7 @@ int encode(const Snapshot* base,
             }
             if (c && unsent)
             {
-                unsent[ci - 1] = 1;
+                unsent[e.ci] = 1;
             }
             continue;
         }
@@ -349,10 +346,8 @@ int encode(const Snapshot* base,
         prevKey = e.key;
         written++;
     }
-    for (; ci < cn; ci++)
-    {
-        addFrom(sent, cur, cur.records[ci]);
-    }
+    for (; bi < bn; bi++)
+        addFrom(sent, *base, base->records[bi]);
     return written;
 }
 
@@ -471,7 +466,6 @@ struct Building
     za::Vector<float>     prio;     // each record's priority (cur's order)
     za::Vector<za::U8>    unsent;   // each record that waited
     za::Vector<za::U8>    cosmetic; // each record a cosmetic fragment's (B12c)
-    za::Vector<za::U8>    held;     // each ragdoll's record held as the base's (ragsync: holdRagdolls)
     za::Vector<za::SizeT> ragOrder; // (holdRagdolls: the changed ones, by priority)
     za::Vector<za::U8>    cosmeticByEnt;
     int                   cosmeticFrame{-1};
@@ -487,11 +481,9 @@ seat::SharedWorld<Building, seat::Replication::Authoritative> packet{"snapshot p
 // too: ragdoll::serverPose). -> the records held.
 int holdRagdolls(const Snapshot* base)
 {
-    Building&       bl = packet.get();
-    const za::SizeT n  = bl.cur.records.size();
-    bl.held.clear();
-    bl.held.resize(n, 0);
-    const int cap = static_cast<int>(vr_net_ragdoll_bytes.value);
+    Building&       bl  = packet.get();
+    const za::SizeT n   = bl.cur.records.size();
+    const int       cap = static_cast<int>(vr_net_ragdoll_bytes.value);
     if (cap <= 0 || !base)
     {
         return 0;
@@ -535,14 +527,7 @@ int holdRagdolls(const Snapshot* base)
             used += r.len;
             continue;
         }
-        const Record* b = findKey(*base, r.key);
-        r.at            = static_cast<za::I32>(bl.cur.bytes.size());
-        r.len           = b->len;
-        if (b->len > 0)
-        {
-            bl.cur.bytes.emplaceBackRange(base->data(*b), static_cast<za::SizeT>(b->len));
-        }
-        bl.held[i] = 1;
+        bl.unsent[i] = 1;
         held++;
     }
     return held;
@@ -587,20 +572,13 @@ void holdPlayers(const Snapshot* base, za::U32 seq)
         return;
     }
     const int own = bl.client && bl.client->edict ? NUM_FOR_EDICT(bl.client->edict) : 0;
-    for (Record& r : bl.cur.records)
+    for (za::SizeT i = 0; i < bl.cur.records.size(); ++i)
     {
-        const int     klass = keyClass(r.key);
-        const int     e     = klass == 1 ? r.key : klass == 2 ? r.key - avatarKey : -1;
-        const Record* b     = e >= 1 && e <= svs.maxclients && e != own ? findKey(*base, r.key) : nullptr;
-        if (b)
-        {
-            r.at  = static_cast<za::I32>(bl.cur.bytes.size());
-            r.len = b->len;
-            if (b->len > 0)
-            {
-                bl.cur.bytes.emplaceBackRange(base->data(*b), static_cast<za::SizeT>(b->len));
-            }
-        }
+        const int key   = bl.cur.records[i].key;
+        const int klass = keyClass(key);
+        const int e     = klass == 1 ? key : klass == 2 ? key - avatarKey : -1;
+        if (e >= 1 && e <= svs.maxclients && e != own && findKey(*base, key))
+            bl.unsent[i] = 1;
     }
 }
 
@@ -738,7 +716,6 @@ void serverEnd(sizebuf_t* msg)
         base = &s->snaps[s->acked % ring];
     }
     bl.cur.sortByKey();
-    holdPlayers(base, seq);
     Snapshot& sent = s->snaps[seq % ring];
     sizebuf_t body{};
     body.data              = bl.body;
@@ -814,6 +791,7 @@ void serverEnd(sizebuf_t* msg)
         else if (flags & (netrag::bodyMetFlag | 6))
             bl.prio[i - 1] += 1e9f;
     }
+    holdPlayers(base, seq);
     s->counts.ragHeld += holdRagdolls(base);
     // (B12b: the base's own base, kept by both sides: the moving things' trend)
     Trend         trend;
@@ -845,10 +823,6 @@ void serverEnd(sizebuf_t* msg)
            ragSoft,
            {s->changed.data(), ents, seq});
     work.tallySent = false;
-    for (za::SizeT i = 0; i < n; i++)
-    {
-        bl.unsent[i] = bl.unsent[i] || bl.held[i] ? 1 : 0; // (a ragdoll held: it waited, holdRagdolls)
-    }
     int visible = 0, deferred = 0;
     int cosmeticWaited = 0;
     for (za::SizeT i = 0; i < n; i++)
@@ -1108,13 +1082,18 @@ void fillSnapshot(Snapshot& s, int n, int len, int seed)
 }
 
 // `cur` encoded against `base` (nullptr none) within `budget`, decoded back against it: the client's equals `sent`.
-[[nodiscard]] bool roundTrip(const Snapshot* base, const Snapshot& cur, int budget, int& bytes, EntityDelivery delivery = {})
+[[nodiscard]] bool roundTrip(const Snapshot* base,
+                             const Snapshot& cur,
+                             int             budget,
+                             int&            bytes,
+                             EntityDelivery  delivery = {},
+                             za::U8*         unsent   = nullptr)
 {
     SelftestScratch& t = selftestScratch.get();
     sizebuf_t        buf{};
     buf.data    = t.data;
     buf.maxsize = sizeof(t.data);
-    encode(base, cur, &buf, budget, t.sent, selftestFlags, nullptr, nullptr, nullptr, -1, nullptr, -1, -1, -1, delivery);
+    encode(base, cur, &buf, budget, t.sent, selftestFlags, nullptr, nullptr, unsent, -1, nullptr, -1, -1, -1, delivery);
     bytes       = buf.cursize;
     net_message = buf;
     MSG_BeginReading();
@@ -1372,9 +1351,16 @@ void selftest_f()
         int        returnBytes = 0;
         const bool displaced   = roundTrip(&t.base, t.cur, 4096, returnBytes, {changes, 302, 2}) && changes[300] == 2 &&
                                  !changes[301];
+        za::U8     held[2]{1, 0};
+        check(displaced && roundTrip(&t.base, t.cur, 4096, returnBytes, {changes, 302, 3}, held) && !returnBytes &&
+                  sameSnapshot(t.read, t.base) && !t.read.records[0].fresh && changes[300] == 2,
+              "withholding a moving player keeps the base without a fresh sample");
         t.cur.clear();
         t.cur.add(300, u[0], g0);
         t.cur.add(301, u[1], w0);
+        check(roundTrip(&t.base, t.cur, 4096, returnBytes, {changes, 302, 3}, held) && !returnBytes &&
+                  !t.read.records[0].fresh,
+              "a withheld return cannot trigger a premature refresh");
         check(displaced && roundTrip(&t.base, t.cur, 0, returnBytes, {changes, 302, 3}) && !t.read.records[0].fresh &&
                   roundTrip(&t.base, t.cur, 4096, returnBytes, {changes, 302, 4}) && sameSnapshot(t.read, t.cur) &&
                   t.read.records[0].fresh && !t.read.records[1].fresh && changes[300] == 2,
