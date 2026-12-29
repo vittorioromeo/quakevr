@@ -50,6 +50,7 @@
 #include "screen.h"
 #include "render.h"
 #include "client.h"
+#include "protocol.h"
 #include "gl_model.h"
 #include "glquake.h"
 #include "host.h"
@@ -89,6 +90,7 @@ struct Slot
     const qmodel_t* model{nullptr};
     long            frame{-1};
     int             verts{0};
+    int             skin{0};
     int             base{-1};     // this frame's slot (vertices), in this frame's half
     int             prevBase{-1}; // the previous frame's, in the other half (-1 none)
     float           mat[12]{};    // a brush model's matrix this frame (transposed 4x3, as its instance)
@@ -106,6 +108,8 @@ constexpr int statsViews = flatView + flatViews; // the views' error sums in the
 
 struct EyeState
 {
+    qvk_image mask{}, denseMotion{}; // DLSS inputs at this seat's render size
+    uint64_t  inputsUsed{};
     qvk_image history[2]{};                  // RGBA16F, in turns
     qvk_image depth[2]{};                    // R32F, the distances along the view
     int       drawnWidth{0}, drawnHeight{0}; // the part drawn last time (another: the history anew)
@@ -160,11 +164,10 @@ TemporalState temporalState;
 // What the views share: each writes it before it reads it.
 struct Shared
 {
-    qvk_image  mask{};      // R8, the reactive pixels
     qvk_image  display{};   // RGBA16F, the debug views (made with the first)
     qvk_buffer positions{}; // the alias models' vertices, two halves
     qvk_buffer stats{};
-    uint64_t   maskUsed{0}, displayUsed{0}, positionsUsed{0}; // the core's frames
+    uint64_t   displayUsed{0}, positionsUsed{0}; // the core's frames
 };
 mem::Device<Shared> shared;
 
@@ -349,10 +352,11 @@ void dropIdle(unsigned idleFrames)
         {
             release(e);
         }
-    }
-    if (shared.mask.id && idle(shared.maskUsed))
-    {
-        qvk_image_destroy(&shared.mask);
+        if (e.mask.id && idle(e.inputsUsed))
+        {
+            qvk_image_destroy(&e.mask);
+            qvk_image_destroy(&e.denseMotion);
+        }
     }
     if (shared.display.id && idle(shared.displayUsed))
     {
@@ -407,6 +411,11 @@ Slot* slotFor(const entity_t* e)
 } // namespace
 
 // ---------------------------------------------------------------------------------------------------------------------
+
+bool halfMotion()
+{
+    return temporalState.motionHalf;
+}
 
 bool wanted()
 {
@@ -515,6 +524,8 @@ void begin(int width, int height, int samples, bool flat, int seat = 0)
         temporalState.debugWas = static_cast<int>(vr_temporal_debug.value);
     }
     temporalState.motionHalf = !taa && !debugging();
+    if (temporalState.motionHalf && !flat)
+        VR_WarmHalfMotion();
     ensureBuffers();
     temporalState.width  = width;
     temporalState.height = height;
@@ -564,25 +575,31 @@ void endEye()
     return qvk_sample_part(v.depth1x, QVK_NEAREST, &stencil);
 }
 
-qvk_image reactiveMask(const r_view_t& v)
+void prepareDlss(const r_view_t& v, EyeState& e, const float* inverse, bool jump)
 {
-    const qvk_image_desc     targets = *qvk_image_info(v.depth1x); // (kept: a later create may be given its place)
-    const qvk_block_taa_mask block{.Stencil_ = reactiveStencil(v)};
-    ensureImage(shared.mask, "taa reactive mask", QVK_R8, targets.width, targets.height);
-    shared.maskUsed = qvk_frame_number();
-    const qvk_bind_image    out{.slot = 3, .image = shared.mask};
+    ensureImage(e.mask, "taa reactive mask", QVK_R8, v.width, v.height);
+    ensureImage(e.denseMotion, "dlss motion", QVK_RG16F, v.width, v.height);
+    e.inputsUsed              = qvk_frame_number();
+    const auto&        jitter = e.block.TemporalJitter;
+    qvk_block_taa_mask block{
+        .SampleInfo  = {jitter[0], jitter[1], jitter[2], jump ? 1.f : 0.f},
+        .Stencil_    = reactiveStencil(v),
+        .SceneDepth_ = qvk_sample(v.depth1x, QVK_NEAREST),
+        .Motion_     = qvk_sample(v.motion, QVK_NEAREST),
+    };
+    mul4(e.block.PrevViewProj, inverse, block.ToPrevious);
+    const qvk_bind_image    out[] = {{.slot = 2, .image = e.denseMotion}, {.slot = 3, .image = e.mask}};
     const qvk_dispatch_desc dispatch{
         .program   = QVK_TAA_MASK,
         .block     = &block,
         .blocksize = sizeof(block),
-        .images    = &out,
-        .numimages = 1,
+        .images    = out,
+        .numimages = 2,
         .x         = static_cast<uint32_t>((v.width + 15) / 16),
         .y         = static_cast<uint32_t>((v.height + 15) / 16),
         .z         = 1,
     };
     qvk_dispatch(qvk_stream_cmd(v.stream), &dispatch);
-    return shared.mask;
 }
 
 void registerCommands()
@@ -692,8 +709,9 @@ void releaseTargets()
     for (EyeState& e : temporalState.eyes)
     {
         release(e);
+        qvk_image_destroy(&e.mask);
+        qvk_image_destroy(&e.denseMotion);
     }
-    qvk_image_destroy(&shared.mask);
     qvk_image_destroy(&shared.display);
     temporalState.frameActive = false;
 }
@@ -812,11 +830,6 @@ void resolve(r_view_t& v)
     const qvk_image_desc motion  = *qvk_image_info(v.motion);
     const bool           taa     = taaOn();
     e.targetsFit                 = motion.width == targets.width && motion.height == targets.height;
-    if (taa || debugging()) // (the eyes' at the allocated size, as their targets; a flat view's at its own: a tile's)
-    {
-        ensureHistory(e, temporalState.flat ? v.width : targets.width, temporalState.flat ? v.height : targets.height);
-        e.usedFrame = qvk_frame_number();
-    }
     if (v.width != e.drawnWidth || v.height != e.drawnHeight)
     {
         e.valid = false; // (a dynres step: the previous frame's is another size's, though its images are not made again)
@@ -825,14 +838,9 @@ void resolve(r_view_t& v)
     e.drawnHeight = v.height;
 
     // (the jump alone: SpaceWarp's skipped frame; TAA's history also restarts when it has none)
-    const bool jump  = jumped(e);
-    const bool reset = !e.valid || jump;
+    const bool jump = jumped(e);
     if (temporalState.flat)
-    {
         e.resolves++;
-        // (DLSS keeps its own history: only a jump restarts it; the TAA's also when it has none)
-        e.resets += (dlss::active() ? jump : reset) ? 1u : 0u;
-    }
 
     float inverse[16];
     if (!invert4(e.viewProj, inverse))
@@ -867,37 +875,47 @@ void resolve(r_view_t& v)
         return;
     }
 
-    // Flat DLSS resolves in the TAA's place, the same inputs (vr_dlss.cpp; the reactive pixels: reactiveMask): its result
+    // Flat DLSS resolves in the TAA's place, the same inputs (vr_dlss.cpp; motion and reactive pixels: prepareDlss): its result
     // in the scene at the window view's size; the TAA's history restarts if it takes over again. (A failure: the TAA
     // resolves this frame.) (jump: DLSS keeps its own history, e.valid is the TAA's; the view: the seat's own feature)
     const int mode = static_cast<int>(za::clamp(vr_temporal_debug.value, 0.f, 3.f));
     if (temporalState.flat && mode == 0 && dlss::active())
     {
         QVR_GPU_PROFILE("dlss");
-        const dlss::Inputs in{&v,
-                              reactiveMask(v),
-                              v.width,
-                              v.height,
-                              temporalState.jitter[0],
-                              temporalState.jitter[1],
-                              jump,
-                              true,
-                              e.proj,
-                              e.viewProj,
-                              before,
-                              e.origin,
-                              e.angles,
-                              e.nearUnits,
-                              e.farUnits,
-                              temporalState.flatEye - flatView};
+        prepareDlss(v, e, inverse, jump);
+        const dlss::Inputs
+            in{&v,
+               e.mask,
+               e.denseMotion,
+               v.width,
+               v.height,
+               temporalState.jitter[0],
+               temporalState.jitter[1],
+               jump,
+               true,
+               e.proj,
+               e.viewProj,
+               before,
+               e.origin,
+               e.angles,
+               e.nearUnits,
+               e.farUnits,
+               temporalState.flatEye - flatView};
         if (dlss::evaluate(in))
         {
+            e.resets += jump ? 1u : 0u;
             e.valid = false;
             keep(e);
             return;
         }
     }
 
+    // Only the built-in resolve reads history, including on an NGX failure.
+    ensureHistory(e, temporalState.flat ? v.width : targets.width, temporalState.flat ? v.height : targets.height);
+    e.usedFrame      = qvk_frame_number();
+    const bool reset = !e.valid || jump;
+    if (temporalState.flat && reset)
+        ++e.resets;
     temporalState.flatResolves += temporalState.flat ? 1u : 0u;
     const qvk_image result = resolvePass(v, e, inverse, mode, reset);
     applyPass(v, result, mode == 0 ? za::clamp(vr_taa_sharpen.value, 0.f, 2.f) : 0.f);
@@ -963,12 +981,55 @@ extern "C" void VR_TemporalView(r_view_t* v)
     }
 }
 
-// An alias instance's vertex slots: x where its vertices are kept this frame, y where they were last frame (-1 none).
-extern "C" void VR_TemporalAliasMotion(const entity_t* e, int totalverts, int standard, int out[4])
+// A skin change may turn previously blended surfaces into position writers. Do not
+// expose their old bytes. Both eyes in one frame refer to the same world positions.
+static constexpr void bookAlias(temporal::Slot& slot, long frame, int& used, const qmodel_t* model, int skin, int alpha, int verts)
 {
-    out[0] = out[1] = -1;
-    out[2] = out[3] = 0;
-    if (!temporal::collecting() || !standard || !e || totalverts <= 0)
+    if (!ENTALPHA_OPAQUE(alpha) || slot.frame == frame)
+        return;
+    const bool continuous = slot.frame == frame - 1 && slot.model == model && slot.skin == skin && slot.verts == verts;
+    slot.prevBase         = continuous ? slot.base : -1;
+    slot.base             = -1;
+    if (verts <= temporal::vertsPerHalf - used)
+    {
+        slot.base = used;
+        used += (verts + 15) & ~15; // 256-byte alignment for VR_TemporalPositions
+    }
+    slot.frame = frame;
+    slot.model = model;
+    slot.skin  = skin;
+    slot.verts = verts;
+}
+
+static_assert(
+    []
+{
+    temporal::Slot s{};
+    int            used = 0;
+    bookAlias(s, 1, used, nullptr, 0, 0, 23);
+    bookAlias(s, 1, used, nullptr, 0, 0, 23); // other eye
+    if (used != 32 || s.base != 0)
+        return false;
+    used = 0;
+    bookAlias(s, 2, used, nullptr, 0, 128, 23); // translucent, no writer
+    if (used != 0 || s.frame != 1)
+        return false;
+    bookAlias(s, 3, used, nullptr, 0, 255, 23);
+    if (s.prevBase != -1 || s.base != 0)
+        return false;
+    bookAlias(s, 4, used, nullptr, 0, 0, 23);
+    if (s.prevBase != 0)
+        return false;
+    bookAlias(s, 5, used, nullptr, 1, 0, 23);
+    return s.prevBase == -1;
+}(),
+    "alias history requires a writer in the preceding frame");
+
+// An alias instance's vertex slots: x where its vertices are kept this frame, y where they were last frame (-1 none).
+static void aliasMotion(const entity_t* e, int out[4])
+{
+    const int totalverts = out[3];
+    if (!e || totalverts <= 0)
     {
         return;
     }
@@ -977,34 +1038,21 @@ extern "C" void VR_TemporalAliasMotion(const entity_t* e, int totalverts, int st
     {
         return;
     }
+    bookAlias(*s, temporalState.frameIndex, temporalState.posUsed, e->model, e->skinnum, e->alpha, totalverts);
     if (s->frame != temporalState.frameIndex)
-    {
-        const bool continues = s->frame == temporalState.frameIndex - 1 && s->model == e->model &&
-                               s->verts == totalverts && s->base >= 0;
-        s->prevBase          = continues ? s->base : -1;
-        s->base              = -1;
-        if (temporalState.posUsed + totalverts <= temporal::vertsPerHalf)
-        {
-            s->base = temporalState.posUsed;
-            temporalState.posUsed += (totalverts + 15) & ~15; // (256 bytes: VR_TemporalPositions' ranges begin there)
-        }
-        s->frame = temporalState.frameIndex;
-        s->model = e->model;
-        s->verts = totalverts;
-    }
+        return;
     out[0] = s->base;
     out[1] = s->base >= 0 ? s->prevBase : -1;
-    out[3] = totalverts; // (for VR_TemporalPositions: no shader reads it)
 }
 
 // The buffers of those slots for a draw of `count` instances (`motion`: the first one's numbers of
-// VR_TemporalAliasMotion, `stride` bytes from one to the next): where this frame's positions go, and the last frame's.
+// aliasMotion, `stride` bytes from one to the next): where this frame's positions go, and the last frame's.
 // Where they go is the part of the instances' own slots, their numbers made to count from its start: no two draws of a
 // pass name the same bytes to write. Empty while nothing collects, or for instances without slots.
-extern "C" void VR_TemporalPositions(int* motion, int stride, int count, qvk_range* now, qvk_range* before)
+extern "C" void VR_TemporalPositions(const entity_t* const* entities, int* motion, int stride, int count, qvk_range* now, qvk_range* before)
 {
     *now = *before = {};
-    if (!temporalState.frameActive || !temporal::shared.positions.id)
+    if (!temporalState.frameActive || !temporal::shared.positions.id || !temporal::collecting())
     {
         return;
     }
@@ -1013,7 +1061,8 @@ extern "C" void VR_TemporalPositions(int* motion, int stride, int count, qvk_ran
     int lo = temporal::vertsPerHalf, hi = 0;
     for (int i = 0; i < count; i++)
     {
-        const int* m = at(i);
+        int* m = at(i);
+        aliasMotion(entities[i], m);
         if (m[0] >= 0)
         {
             lo = q_min(lo, m[0]);

@@ -43,7 +43,7 @@ def fault(text):
 
 # ---- the tables, by hand
 
-OPAQUE = ["VR_HiddenArea", "VR_PortalMask", "R_WorldPrepass", "R_World", "R_Alias", "R_Sprites", "R_Particles", "VR_SceneOpaque"]
+OPAQUE = ["VR_HiddenArea", "VR_PortalMask", "R_AliasNear", "R_WorldPrepass", "R_World", "R_Alias", "R_Sprites", "R_Particles", "VR_SceneOpaque"]
 BLENDED = ["R_WaterTranslucent", "R_AliasTranslucent", "R_ParticlesTranslucent"]
 
 
@@ -56,7 +56,7 @@ def shaded(want, samples):
     return (" shading 0.5" if "shade" in want and samples > 1 else "") + (" rate" if "rate" in want else "")
 
 
-def chain(want, eyes, samples, motion, tiler, scene="scene colors", bloom="test bloom"):
+def chain(want, eyes, samples, motion, tiler, scene="scene colors", bloom="test bloom", still=True):
     """V1 to V7 of a view that wants these: names of what lies between the scene's passes, and foam, late, oit, wash, shade, rate, ghost."""
     several = samples > 1
     how = shaded(want, samples)
@@ -134,7 +134,7 @@ def chain(want, eyes, samples, motion, tiler, scene="scene colors", bloom="test 
         color = depth = mot = "store"
         if last and tiler:  # nobody reads the samples any more, nor the depth but for the temporal passes
             color = mot = "drop" if several else "store"
-            depth = "store" if motion and not several else "drop"
+            depth = "store" if (motion or still) and not several else "drop"  # still cameras also consume depth
         resolve = last and several
         targets = ["%s %s/%s%s" % (scene, load, color, " > resolved scene colors" if resolve else "")]
         if motion:
@@ -163,7 +163,11 @@ def direct(want, eyes, samples):
     if volume:
         steps.append(("direct: volume", [later + layer, "scene depth/stencil load/drop readonly tile"]))
         draws.append(["VR_SunVolume"])
-    draws[-1] += ["VR_SceneTranslucent", "VR_ArenaXray", "R_ViewModel", "R_DebugLines"]
+    draws[-1] += ["VR_SceneTranslucent", "VR_ArenaXray"]
+    if volume:  # stand-in weapon writes depth after the tile read
+        steps.append(("direct: view model", [later + layer, "scene depth/stencil load/drop"]))
+        draws.append([])
+    draws[-1] += ["R_ViewModel", "R_DebugLines"]
     if finish:
         steps.append(("direct: finish", ["test output %s/store%s tile" % ("discard" if tile else "load", layer)]))
         draws.append(["VR_Finish"])
@@ -178,7 +182,7 @@ def literal():
         "1/1 opaque", "1/1 distances", "1/1 opaque liquids", "1/1 distances", "HOOK opaque copy", "1/1 oit", "1/1 effects", "HOOK haze copy", "1/1 effects", "HOOK trails copy", "1/1 effects",
         "1/1 distances", "1/1 sun volume", "1/1 particles (half size)", "1/1 particles (reverse order)", "1/1 effects (depth read)", "1/1 effects", "HOOK temporal", "1/1 wash", "1/1 bloom down", "1/1 bloom down", "1/1 bloom down",
         "1/1 bloom up", "1/1 bloom up", "1/1 bloom up"]
-    in_order = "VR_HiddenArea VR_PortalMask R_WorldPrepass R_World R_Alias R_Sprites R_Particles VR_SceneOpaque R_Sky R_WaterOpaque R_WaterTranslucent R_AliasTranslucent R_ParticlesTranslucent " \
+    in_order = "VR_HiddenArea VR_PortalMask R_AliasNear R_WorldPrepass R_World R_Alias R_Sprites R_Particles VR_SceneOpaque R_Sky R_WaterOpaque R_WaterTranslucent R_AliasTranslucent R_ParticlesTranslucent " \
                "VR_Haze VR_BulletTrails VR_SceneEffects VR_SunVolume VR_SceneTranslucent VR_ArenaXray R_ViewModel R_DebugLines"
     assert chain({"shade"}, 1, 4, False, False) == [
         'PASS views 1/1 "opaque" views 1 samples 4 shading 0.5; scene colors clear/store > resolved scene colors; scene depth/stencil clear/store', "DRAWS " + in_order]
@@ -354,7 +358,7 @@ def check(device, lines, dumps, validate):
                 got = [g for g in got if '"2D"' not in g]  # (where there is something to draw)
                 samples = int(play_samples[1])
                 want = {"foam", "late", "oit", "wash", "distances", "opaque", "halfsun", "halfparticles", "haze", "trails", "under", "temporal", "bloom"}
-                wanted = [w for w in chain(want, 1, samples, False, tiler) if not w.startswith("DRAWS")]  # (in play the hooks really draw)
+                wanted = [w for w in chain(want, 1, samples, False, tiler, still=False) if not w.startswith("DRAWS")]  # (in play the hooks really draw)
                 wanted += [line("views", "warp and scale", 1, 1, ["composite colors discard/store"])] if samples > 1 else []
                 wanted += [line("window", "window post", 1, 1, ["window discard/store"])]
                 if samples == 1:  # (nothing to resolve: the scene is drawn into the window's composite itself)

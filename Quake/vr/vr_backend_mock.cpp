@@ -323,6 +323,7 @@ double               playEnd        = 0.0;
 constexpr double stallMost = 0.05; // seconds (20 frames a second: no test runs slower when it is not held up)
 struct MockClock
 {
+    int    skipLayers = 0; // simulate XR frames with shouldRender false
     double lastReal{-1.0}; // realtime at the last frame begun
     double stalled{0.0};   // seconds taken out so far
 };
@@ -360,6 +361,7 @@ struct MockStall
     za::SizeT       next{0};
 };
 MockStall mockStall; // seat-shared: the one game's frames (as the mock's clock)
+
 
 void mockStall_f()
 {
@@ -2300,7 +2302,9 @@ public:
             cameras.position = inTracking(at) + cameras.rotation * glm::vec3{0.f, 0.f, cameras.distance};
         }
 
-        frame.shouldRender = true;
+        frame.shouldRender = mockClock.skipLayers == 0;
+        if (mockClock.skipLayers > 0)
+            --mockClock.skipLayers;
         for (int eye = 0; eye < 2; eye++)
         {
             frame.eyes[eye].pose = tracking.head;
@@ -2608,6 +2612,7 @@ void registerMockCommands()
     Cmd_AddCommand("vr_mock_fingers", mockFingers_f);
     Cmd_AddCommand("vr_mock_play", mockPlay_f);
     Cmd_AddCommand("vr_mock_stall", mockStall_f);
+    Cmd_AddCommand("vr_mock_skip_layers", [] { mockClock.skipLayers = za::max(0, Q_atoi(Cmd_Argv(1))); });
 }
 
 void resetMockState()

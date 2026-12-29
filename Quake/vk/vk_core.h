@@ -290,6 +290,7 @@ int				vk_pipelines_finish (void); // a quit, before the close: the file written
 void			vk_pipelines_close (void);
 bool			vk_pipelines_patient (bool on); // a missing one is made at once and waited for: tests, -vkrecordpipelines, the window. Says what it was
 bool			vk_pipelines_reload (const char *path); // vk_pack_load, and the pipelines of vk_pack_changed's programs are dropped
+void            vk_pipeline_times (void);
 uint32_t		vk_pipelines_missed (void);		// so far
 bool			vk_pipelines_cached (void);		// this start took the file
 uint32_t		vk_pipelines_saves (double *seconds, uint32_t *skipped); // writes, seconds spent saving, writes skipped at the same size

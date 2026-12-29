@@ -121,7 +121,7 @@ void main()
             vec2 uv = p / size;
             vec2 r = p * (1080.0 / Rect.w);
             vec2 ripple = vec2(sin(r.y * 0.071 + 1.3 * sin(r.x * 0.023)), sin(r.x * 0.064 + 1.7 * sin(r.y * 0.029)));
-            vec3 b = texture(Glass, uv + GlassP.y * (2.0 * ripple - 8.0 * g) / size).rgb;
+            vec3 b = textureLod(Glass, uv + GlassP.y * (2.0 * ripple - 8.0 * g) / size, 0.0).rgb;
             float luma = dot(b, vec3(0.299, 0.587, 0.114));
             b = mix(b, vec3(luma), GlassP.w);
             b = mix(b, luma * GlassC.rgb, GlassP.z);

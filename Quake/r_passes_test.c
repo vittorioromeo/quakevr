@@ -700,6 +700,11 @@ static void Run (void)
 	const r_passtest_t *was = r_passtest;
 
 	test.views = test.points = test.wrong = 0;
+	if (!R_TestPostInputs () || !R_TestClusterSelection () || !R_TestAliasOIT ())
+	{
+		Con_SafePrintf ("ALLPASSES WRONG per-view post, cluster or alias OIT inputs\n");
+		test.wrong++;
+	}
 	if (caps->foveation && !caps->tiler)
 	{
 		const qvk_image_desc d = {.name = "test rate", .format = QVK_R8UI, .width = 16, .height = 16, .use = QVK_DRAWN | QVK_RATE};

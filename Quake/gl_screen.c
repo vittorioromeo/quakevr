@@ -867,33 +867,37 @@ static void SCR_DrawFPS (void)
 {
 	static double	oldtime = 0;
 	static double	lastfps = 0;
-	static int	oldframecount = 0;
+	static struct { int frames; unsigned generated; } previous; // QVR: one sample for the window
+	const unsigned generated = VR_FrameGenShown ();
 	double	elapsed_time;
 	int	frames;
 
 	if (con_forcedup)
 	{
 		oldtime = realtime;
-		oldframecount = host_framecount; // QVR: one frame across all seats and views
+		previous.frames = host_framecount; // QVR: one frame across all seats and views
+		previous.generated = generated;
 		lastfps = 0;
 		return;
 	}
 
 	elapsed_time = realtime - oldtime;
-	frames = host_framecount - oldframecount; // QVR: count frames, not views
+	frames = host_framecount - previous.frames; // QVR: count frames, not views
 
 	if (elapsed_time < 0 || frames < 0)
 	{
 		oldtime = realtime;
-		oldframecount = host_framecount; // QVR: one frame across all seats and views
+		previous.frames = host_framecount; // QVR: one frame across all seats and views
+		previous.generated = generated;
 		return;
 	}
 	// update value every 3/4 second
 	if (elapsed_time > 0.75)
 	{
-		lastfps = frames * VR_FrameGenShownPerReal () / elapsed_time; // QVR: frame generation's frames counted too (vr/vr_dlssfg.cpp)
+		lastfps = (frames + (generated - previous.generated)) / elapsed_time; // QVR: include only generated frames actually displayed
 		oldtime = realtime;
-		oldframecount = host_framecount; // QVR: one frame across all seats and views
+		previous.frames = host_framecount; // QVR: one frame across all seats and views
+		previous.generated = generated;
 	}
 
 	if (scr_showfps.value && scr_viewsize.value < 130 && lastfps)
@@ -2365,10 +2369,12 @@ static void SCR_DrawFrame (void) // QVR: was SCR_UpdateScreen's (below)
 
 	// QVR END
 
+	// QVR BEGIN: use the new window dimensions when laying out the tiles
 	VID_BeginRendering (&glx, &gly, &glwidth, &glheight);
 	scr_window.width = glwidth; // QVR: splitscreen: the tiles' window (a seat's pass shrinks glwidth to its tile)
 	scr_window.height = glheight;
 	split = SCR_SeatsDrawn () > 1; // QVR
+	// QVR END
 
 	//
 	// determine size of refresh window
@@ -2393,15 +2399,20 @@ static void SCR_DrawFrame (void) // QVR: was SCR_UpdateScreen's (below)
 		VR_GatePictureBefore (); // QVR: the world's entities, for the hub gate's picture (vr/vr_gatepicture.cpp)
 	if (split) // QVR: splitscreen: each seat's view and HUD in its tile (flatscreen play)
 		SCR_DrawSeats ();
-	else if (!VR_RenderView ()) // QVR: renders both eyes and mirrors one
+	else
 	{
-		VR_WindowViewBegin (); // QVR: as the eyes' first (the shadow pass's set-ups shared)
-		VR_FlatRenderView (CL_SeatIndex (), 1); // QVR: V_RenderView, with flat-screen play's TAA (vr/vr_temporal.cpp)
-		VR_WindowViewEnd (); // QVR
-		VR_FlatFeetSeatDrawn (0); // QVR (crouchview: its body as just posed, for vr_flat_bodyview_test)
+		const int eyes = VR_RenderView ();
+		// A headset may skip its layers. The window still belongs to the desk player.
+		if (CL_SeatDesk () > 0)
+			SCR_DrawDeskSeat ();
+		else if (!eyes)
+		{
+			VR_WindowViewBegin ();
+			VR_FlatRenderView (CL_SeatIndex (), 1);
+			VR_WindowViewEnd ();
+			VR_FlatFeetSeatDrawn (0);
+		}
 	}
-	else if (CL_SeatDesk () > 0) // QVR: mixedseats: the desk seat's view in the window, after the eyes
-		SCR_DrawDeskSeat ();
 	if (!split) // QVR: splitscreen: the one seat's drawn view, the whole window (SCR_DrawSeats records each tile's)
 	{
 		seatview_t *sv = V_SeatView ();

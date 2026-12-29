@@ -78,7 +78,8 @@ layout(set = 1, binding = 1) uniform samplerShadow QvrSmpShadow[64];
 #endif
 
 #ifdef QVR_FS
-#define QVR_FRAGCOORD (QVR_FLIPPED != 0u ? vec4(gl_FragCoord.x, QvrTarget.y - gl_FragCoord.y, gl_FragCoord.zw) : gl_FragCoord)
+#define QVR_FRAGCOORD_AT(height) (QVR_FLIPPED != 0u ? vec4(gl_FragCoord.x, (height) - gl_FragCoord.y, gl_FragCoord.zw) : gl_FragCoord)
+#define QVR_FRAGCOORD QVR_FRAGCOORD_AT(QvrTarget.y)
 #define QVR_DFDY(x) (QVR_FLIPPED != 0u ? -dFdy(x) : dFdy(x))
 #if QVR_TILE_READS // a program that reads the pixel's own colour and depth, in a chain's later step, has `define QVR_TILE_READS` or an axis of it in programs.txt
 layout(input_attachment_index = 0, set = 2, binding = 24) uniform subpassInput QvrTileColor;

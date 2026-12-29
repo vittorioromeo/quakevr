@@ -147,7 +147,10 @@ struct Fg
     bool        availabilityChecked = false;
     const char* why                 = nullptr;
     char        whyText[224]        = {};
-    int         maxCount            = 1; // most frames generated between two real ones (NGX's MultiFrameCountMax)
+    int         allocated           = 0;
+    unsigned    chain               = 0;
+    bool        limited             = false; // no room for even one extra present
+    int         maxCount            = 1;     // most frames generated between two real ones (NGX's MultiFrameCountMax)
     Set         sets[kSets];
     qvk_image   shown[2]{}; // Tests render both presentations offscreen for pixel comparisons.
     int         w = 0, h = 0;
@@ -276,8 +279,8 @@ void freeTargets()
     }
     for (auto& shown : fg.shown)
         qvk_image_destroy(&shown);
-    fg.w = fg.h = 0;
-    fg.reset    = true;
+    fg.allocated = fg.w = fg.h = 0;
+    fg.reset                   = true;
 }
 
 void fail(const char* what)
@@ -300,21 +303,36 @@ void fail(const char* what)
 
 [[nodiscard]] bool ensureTargets(int w, int h, bool hdr)
 {
-    if (fg.w == w && fg.h == h && fg.sets[0].backbuffer.id && fg.hdr == hdr)
+    const int wantedCount = za::clamp(static_cast<int>(vr_flat_dlss_fg.value), 1, fg.maxCount);
+    unsigned  chain;
+    const int count = static_cast<int>(qvk_pair_capacity(wantedCount, &chain));
+    if (fg.chain != chain)
+    {
+        fg.chain = chain;
+        fg.reset = true;
+    }
+    fg.limited = count == 0;
+    if (fg.limited)
+    {
+        fg.reset = true;
+        return false;
+    }
+    if (fg.w == w && fg.h == h && fg.sets[0].backbuffer.id && fg.hdr == hdr && fg.allocated == count)
         return true;
     if (fg.w)
         qvk_wait_idle(); // NGX may release a feature on the next evaluation.
     freeTargets();
-    fg.w   = w;
-    fg.h   = h;
-    fg.hdr = hdr;
+    fg.allocated = count;
+    fg.w         = w;
+    fg.h         = h;
+    fg.hdr       = hdr;
     for (Set& s : fg.sets)
     {
         s.hudless    = makeImage("frame generation scene");
         s.backbuffer = makeImage("frame generation input");
-        for (int i = 0; i < fg.maxCount; ++i)
+        for (int i = 0; i < count; ++i)
             s.generated[i] = makeImage("interpolated frame", true);
-        if (!s.hudless.id || !s.backbuffer.id || !s.generated[fg.maxCount - 1].id)
+        if (!s.hudless.id || !s.backbuffer.id || !s.generated[count - 1].id)
         {
             freeTargets();
             fail("Couldn't allocate the frame generation targets.");
@@ -615,7 +633,7 @@ bool wanted()
 
 int multiplier()
 {
-    return wanted() ? 1 + za::clamp(static_cast<int>(vr_flat_dlss_fg.value), 1, fg.maxCount) : 1;
+    return wanted() && !fg.limited ? 1 + fg.allocated : 1;
 }
 
 // The real frames' interval, the beat's: the median of the last ones, so that one long frame doesn't stretch it and a
@@ -667,7 +685,7 @@ bool present()
     }
     const auto* api   = static_cast<const QvrDlssApi*>(dlss::moduleApi());
     Set&        s     = fg.sets[fg.cur];
-    const int   count = multiplier() - 1;
+    const int   count = fg.allocated;
 
     mark(kPresentBegin);
     windowInto(s.backbuffer, w, h);
@@ -762,6 +780,8 @@ const char* statusLine()
         q_snprintf(fg.status, sizeof(fg.status), "Frame Generation: unavailable: %s", why);
         return fg.status;
     }
+    if (fg.limited)
+        return "Frame Generation: waiting for swapchain capacity";
     const qvk_pair_stats st = qvk_pair_measure(false);
     q_snprintf(fg.status,
                sizeof(fg.status),
@@ -1049,11 +1069,9 @@ void registerCommands()
 
 using namespace qvr;
 
-// SCR_DrawFPS: the counter shows the frames on the screen, generated ones included (fgperf: it showed the drawn
-// frames, half the screen's at 2x, which read as frame generation lowering the FPS)
-extern "C" int VR_FrameGenShownPerReal(void)
+extern "C" unsigned VR_FrameGenShown(void)
 {
-    return dlssfg::fg.generated ? dlssfg::multiplier() : 1;
+    return qvk_pair_shown();
 }
 
 // gl_screen.c, after the 3D view and before the 2D pass: the test's frame

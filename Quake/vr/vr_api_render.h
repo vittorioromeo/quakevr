@@ -178,8 +178,9 @@ extern "C"
         float params[4], proj[4], tile[4], fwd[3], left[3], up[3];
         int   scissor[4];
     } vr_postwater_t;
-    int VR_PostWater(vr_postwater_t* out); // VR_PostDraw, of the window: its underwater wobble and blur; how many
-                                           // draws, at most MAX_SPLITSEATS + 1 (splitscreen: a seat's tile each)
+    void VR_BloodBlock(float blood[4], float viewport[4], float size[4], qvk_rect area);
+    int  VR_PostWater(vr_postwater_t* out); // VR_PostDraw, of the window: its underwater wobble and blur; how many
+                                            // draws, at most MAX_SPLITSEATS + 1 (splitscreen: a seat's tile each)
     void VR_WaterSeatDrawn(int seat); // SCR_DrawSeatPass after a seat's view: its warp kept for its tile's post-process
     void VR_WaterUiMaskFrame(int seats); // SCR_UpdateScreen before the views (seats: the views drawn): whether this
                                          // frame's 2D layers keep their coverage in alpha
@@ -206,6 +207,7 @@ extern "C"
         const struct entity_s* e); // R_DrawAliasModel_Real (its outline pass): the glow it is drawn with (vr_arenaxray.cpp)
     void VR_TrimTemporalTargets(unsigned idle);
     void VR_TrimUpscaleTargets(unsigned idle);
+    void VR_TrimFlatLookTargets(unsigned idle);
     void VR_TrimParticleTargets(unsigned idle); // R_TrimTargets: the particles' targets unused for `idle` frames go
     int VR_SoftSprites(void); // the sprites, but in a direct view: nonzero to leave them to VR_SceneEffects_Draw, soft (R_DrawSpriteModelsSoft)
     float VR_SoftSpriteFade(float radius); // ... how close in front of the scene a sprite of that radius fades out
@@ -275,11 +277,16 @@ extern "C"
         const struct entity_s* e); // ENTSCALE_DECODE(e->scale) times a prop's Size (Held Object Offsets): its bounds as drawn
     int VR_AliasZeroBlend(const struct entity_s* e, const void* aliashdr, int totalverts); // instance padding
     // Temporal anti-aliasing (vr_temporal.cpp, docs/vr-port/TEMPORAL.md)
+    void VR_WarmHalfMotion(void);
     void VR_TemporalProjection(float proj[16], const float view[16]); // R_ViewFromRefdef: the eye's jitter and motion block
-    void VR_TemporalAliasMotion(const struct entity_s* e, int totalverts, int standard, int out[4]); // its vertex slots
     void VR_TemporalBrushPrev(const struct entity_s* e, const float world[12], float prev[12]); // its previous matrix
     // ... the buffers of an alias instance's slots, for every draw of its programs: this frame's (MotionCur), the last's
-    void VR_TemporalPositions(int* motion, int stride, int count, qvk_range* now, qvk_range* before);
+    void VR_TemporalPositions(const struct entity_s* const* entities,
+                              int*                          motion,
+                              int                           stride,
+                              int                           count,
+                              qvk_range*                    now,
+                              qvk_range*                    before);
     struct r_view_s;
     void VR_TemporalView(struct r_view_s* v); // R_ViewUploads: QVK_VB_TEMPORAL of the view that collects
     // SCR_UpdateScreen: seat `seat`'s V_RenderView in the window, with flat-screen play's TAA (vr_flat_taa) around it
@@ -394,13 +401,7 @@ extern "C"
     void VR_AliasPrepBegin(entity_t** ents, int count);
     void VR_AliasPrepSelect(int index);
     void VR_AliasPrepEnd(void);
-    // A list's models that are in sight, before anything is worked out for them (r_alias.c R_AliasPassedOver tests
-    // each); whether the list being drawn is such a one, till its end
-    entity_t** VR_AliasShown(entity_t** ents, int* count, const struct r_view_s* view);
-    int        VR_AliasLooked(void);
-    void       VR_AliasShownEnd(void);
-    qboolean   R_AliasPassedOver(const struct r_view_s* view, entity_t* e);
-    int        VR_DrawnLerpWatching(void); // vr_drawnlerp_watch needs samples of hidden models too
+    int  VR_DrawnLerpWatching(void); // vr_drawnlerp_watch needs samples of hidden models too
     // aliaspool2: the model being set up now's transform run ahead (r_alias.c R_AliasTransform): 0 none, 1 taken (its
     // state after, its lerp before the pose hooks, its matrix), 2 the same but to compare (vr_alias_jobs 2:
     // VR_AliasTransformChecked) with the one worked out on the main thread
@@ -921,11 +922,10 @@ extern "C"
                                       // vr_flat_render_scale above 1; vr_stereo.cpp)
     int VR_WindowTargetsToken(void); // R_SizeWindowTargets: the window's own targets, with no window shown (VR_NoWindow)
     float VR_FlatViewDivisor(void); // SCR_UpdateScreen: the window's r_refdef.scale, 1 / vr_flat_render_scale (vr_upscale.cpp)
-    int VR_FrameGenShownPerReal(
-        void); // SCR_DrawFPS: frames shown per drawn one (frame generation's multiplier while it generates, else 1)
-    void VR_FrameGenHudless(void); // SCR_UpdateScreen, after the 3D view, before the 2D pass: frame generation's test
-    void VR_FrameGenView(void);    // R_RenderView, after the flat look, before the visor HUD and crosshair: frame
-                                   // generation's HUD-less copy (vr_dlssfg.cpp)
+    unsigned VR_FrameGenShown(void); // generated frames successfully presented since launch
+    void VR_FrameGenHudless(void);   // SCR_UpdateScreen, after the 3D view, before the 2D pass: frame generation's test
+    void VR_FrameGenView(void);      // R_RenderView, after the flat look, before the visor HUD and crosshair: frame
+                                     // generation's HUD-less copy (vr_dlssfg.cpp)
     int VR_DlssDrawn(void); // R_SceneDrawnSize: 1 when flat DLSS wrote this frame's view back at its full size (vr_dlss.cpp)
     int VR_FlatUpscaling(int srcw,
                          int srch,
@@ -951,8 +951,9 @@ extern "C"
     void VR_FlatHdrResolve(void); // VID_EndRendering, after the tools' windows: the float target's SDR picture into the back buffer
     // R_WarpScaleView: the image to draw the window's view into for the look to read, and its texture (0: the window's
     // target as ever)
-    qvk_image VR_FlatLookSource(qvk_tex* texture);
-    void      VR_FlatLookApply(qvk_tex texture); // R_RenderView, after R_WarpScaleView: flatscreen play's look over the
+    qvk_image VR_FlatLookSource(int seatIndex, qvk_tex* texture);
+    void      VR_FlatLookApply(int     seatIndex,
+                               qvk_tex texture); // R_RenderView, after R_WarpScaleView: flatscreen play's look over the
                                                  // window's view, before the HUD (vr_flatlook.cpp)
     void VR_VisorSeatPanels(
         void); // splitscreen, seats in tiles: the current seat's visor panels' images, in its pass before its view (vr_visor.cpp)

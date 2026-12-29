@@ -2,6 +2,11 @@
 #pragma once
 #include "q_defs.h"
 #include "r_passes.h"
+#ifndef QVR_RELEASE
+bool R_TestPostInputs (void);
+bool R_TestClusterSelection (void);
+bool R_TestAliasOIT (void);
+#endif
 
 // What runs between the scene's passes, each with a hook of its own in r_passes.h.
 typedef enum { R_IN_DISTANCES, R_IN_OPAQUE, R_IN_HALFSUN, R_IN_HALFPARTICLES, R_IN_HAZE, R_IN_TRAILS, R_IN_UNDER, R_IN_TEMPORAL, R_IN_BLOOM, R_IN_COUNT } r_between_t;

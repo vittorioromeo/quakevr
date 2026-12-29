@@ -136,6 +136,7 @@ static struct {
 static struct {
 	uint64_t	number;
 	int			views;
+	qvk_image	empty; // QVR: immutable zero grid shared by unlit views
 } light_grid_frame; // seat-shared: ... how many this frame has given out
 
 /*
@@ -318,11 +319,46 @@ R_Clusters_Gather
 The view's lights into its own grid
 =============
 */
+static qvk_image ClusterTarget (int eyes, bool lit)
+{
+	qvk_image *empty = &light_grid_frame.empty;
+	if (!lit)
+	{
+		const qvk_image_desc desc = {.name = "empty light clusters", .format = QVK_RG32UI, .kind = QVK_3D, .width = 1, .height = 1, .depth = 1};
+		if (qvk_image_ensure (empty, &desc))
+		{
+			const uint32_t zero[2] = {0, 0};
+			qvk_image_write (*empty, 0, 0, (qvk_rect) {0, 0, 1, 1}, zero, 0);
+		}
+	}
+	return lit ? LightGrid (eyes) : *empty;
+}
+
+#ifndef QVR_RELEASE
+bool R_TestClusterSelection (void)
+{
+	for (int eyes = 1; eyes <= 2; ++eyes)
+	{
+		const qvk_image off = ClusterTarget (eyes, false), on = ClusterTarget (eyes, true);
+		if (!off.id || on.id == off.id || off.id != ClusterTarget (eyes, false).id ||
+			qvk_image_info (on)->depth != eyes * LIGHT_TILES_Z || qvk_image_info (off)->format != QVK_RG32UI)
+			return false;
+	}
+	return true;
+}
+#endif
+
 bool R_Clusters_Gather (r_view_t *v)
 {
-	v->clusters = LightGrid (v->eyes);
+	bool lit = r_framedata.numlights != 0;
+#ifndef QVR_RELEASE
+	lit |= light_grid_test.on;
+#endif
+	v->clusters = ClusterTarget (v->eyes, lit);
 	v->set.image[QVK_VI_CLUSTERS] = qvk_sample (v->clusters, QVK_NEAREST);
 	v->set.image[QVK_VI_DLIGHTMAP] = VR_DlightmapTexture (); // (vr_gl_world_dlmap: the lights in a texture laid out as the lightmap)
+	if (!lit)
+		return true;
 	VR_ProfileBeginGPU ("lights"); // (with R_PushDlights' in gl_rmain.c: gpu_phase_ms' name)
 	R_LightGridFill (v, v->clusters);
 	VR_ProfileEnd ();

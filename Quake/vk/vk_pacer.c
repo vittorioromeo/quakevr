@@ -30,6 +30,10 @@ static struct {
 	double lastReal;
 } pacer;
 
+// Published by vk_pace_finish on the render thread, independent of benchmark resets.
+static unsigned generatedShown;
+unsigned vk_pace_generated (void) { return generatedShown; }
+
 static void PresentMarker (VkSwapchainKHR chain, uint64_t frame, VkLatencyMarkerNV marker)
 {
 	const VkSetLatencyMarkerInfoNV info = {.sType = VK_STRUCTURE_TYPE_SET_LATENCY_MARKER_INFO_NV, .presentID = frame, .marker = marker};
@@ -237,6 +241,8 @@ VkResult vk_pace_finish (uint32_t *shown)
 	vk_pace_wait ();
 	pacer.collect = false;
 	*shown += pacer.shown;
+	if (pacer.job.count > 1)
+		generatedShown += pacer.shown < pacer.job.count ? pacer.shown : pacer.job.count - 1;
 	return pacer.result;
 }
 

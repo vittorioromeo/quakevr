@@ -102,7 +102,7 @@ typedef struct aliasinstance_s {
 	int32_t		padding;
 	vraliasinstance_t	vr; // QVR: Quake VR's (vr_api_render.h: VR_AliasInstance)
 	uint32_t	textures[8]; // QVR: what it samples (qvk_tex, in instances.glsl's order: R_AliasTextures), set at the draw
-	int32_t		motion[4]; // QVR: temporal AA's vertex slots (VR_TemporalAliasMotion; the shader's Motion)
+	int32_t		motion[4]; // QVR: temporal AA's vertex slots (VR_TemporalPositions; the shader's Motion)
 } aliasinstance_t;
 // QVR: the shader's InstanceData
 _Static_assert (sizeof (aliasinstance_t) == sizeof (qvk_data_alias_InstanceBuffer) && offsetof (aliasinstance_t, vr) == offsetof (qvk_data_alias_InstanceBuffer, LightDir)
@@ -756,7 +756,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 			shaded.program = QVK_ALIAS_MIN_AT (mode, poseverttype);
 	}
 	// QVR: the opaque ones write their motion vectors (vr/vr_temporal.cpp); without them their code is compiled out
-	if (!translucent && !aliasdepth && !aliasxray && !(dbglrz & (4 | 32)) && v && v->motion.id && v->set.block[QVK_VB_TEMPORAL].size)
+	if (!translucent && !aliasdepth && !aliasxray && !showtris && !(dbglrz & (4 | 32)) && v && v->motion.id && v->set.block[QVK_VB_TEMPORAL].size)
 		shaded.flags |= QVK_MOTION;
 	else
 		settings |= QVK_SET_NO_MOTION;
@@ -816,6 +816,7 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 		shaded.planes = depth.planes = 0;
 	// QVR END
 
+	a.motionPending = (shaded.flags & QVK_MOTION) != 0;
 	memset (&a.d, 0, sizeof (a.d));
 	for (i = 0; i < ALIASBIND_COUNT; i++)
 		a.binds[i] = (qvk_bind) {.slot = aliasslots[i]};
@@ -857,8 +858,6 @@ static void R_FlushAliasInstancesNow (qboolean showtris)
 	a.binds[ALIASBIND_DENTS].r = VR_DentRows (); // QVR: the flesh dents (Dents: vr/vr_dents.cpp)
 	a.binds[ALIASBIND_BARRELS].r = VR_BarrelMaskWords (); // QVR: hot barrels' masks (BarrelMasks: vr/vr_barrelmask.cpp)
 	a.binds[ALIASBIND_HUM].r = VR_HumlookWords (); // QVR: the armed humanoids' recolour masks (HumMasks: vr/vr_humlook.cpp)
-	if (shaded.flags & QVK_MOTION)
-		VR_TemporalPositions (ibuf.inst[0].motion, (int) sizeof (ibuf.inst[0]), ibuf.count, &a.binds[ALIASBIND_MOTIONCUR].r, &a.binds[ALIASBIND_MOTIONPREV].r); // QVR: where the vertices are and were (vr/vr_temporal.cpp)
 	if (layered)
 	{
 		a.state = shaded;
@@ -1290,7 +1289,7 @@ static void R_AliasTransformShared (entity_t *e, aliashdr_t *paliashdr, lerpdata
 #include "vr/iw/r_alias_posedbox.c" // QVR: questopt5-10: the IK-posed models' boxes and cull (R_AliasPosedBox) (moved out as it was)
 // QVR END
 
-static void R_DrawAliasModel_Real (entity_t *e, aliasmode_t mode)
+static void R_DrawAliasModel_Real (entity_t *e, aliasmode_t mode, bool aliasBoundsChecked) // QVR: preculled list
 {
 	aliashdr_t	*paliashdr, *hdr;
 	lerpdata_t	lerpdata;
@@ -1372,7 +1371,7 @@ cull:
 	if (mode == ALIAS_STANDARD || mode == ALIAS_DEPTH) // QVR: the posed by their bones' box (R_AliasPosedBox)
 	{
 		int culled = 0; // QVR: only an empty face mask rejects the whole caster
-		const qboolean looked = mode == ALIAS_STANDARD && !posed && VR_AliasLooked () && R_AliasEarlyBounds (e, paliashdr); // QVR: R_AliasPassedOver
+		const qboolean looked = mode == ALIAS_STANDARD && !posed && aliasBoundsChecked && R_AliasEarlyBounds (e, paliashdr); // QVR: R_AliasPassedOver
 		qboolean boxed = false; // (pmins, pmaxs hold it)
 		vec3_t pmins, pmaxs;
 		if (portal_split)
@@ -1600,7 +1599,8 @@ cull:
 		cached->smoothat = smoothbefore;
 		if (cached->smoothfirst >= 0)
 		{
-			VR_TemporalAliasMotion (e, totalverts, 0, instance->motion); // (a caster's: none; done here for the copy)
+			instance->motion[0] = instance->motion[1] = -1;
+			instance->motion[2] = instance->motion[3] = 0;
 			cached->inst = *instance;
 			cached->instok = 1;
 		}
@@ -1618,7 +1618,9 @@ cull:
 		eye->vrok = VR_AliasEyeShareable (e); // (eyerepeat: was every model but the view entities)
 	}
 instanced:
-	R_ALIAS_STEP ("alias motion", VR_TemporalAliasMotion (e, totalverts, mode == ALIAS_STANDARD, instance->motion)); // QVR: its previous frame's positions
+	// The batch books slots only if a solid surface will write positions.
+	instance->motion[0] = instance->motion[1] = -1;
+	instance->motion[3] = mode == ALIAS_STANDARD ? totalverts : 0;
 	instance->motion[2] = mode == ALIAS_STANDARD && VR_FlatModelFovEntity (e); // QVR: flatscreen play's model FOV
 	aliasneeds |= VR_AliasPlainNeeds (&instance->vr); // QVR: the plain form only if none of the batch needs what it leaves out (a portal's copy: the same)
 	if (mode == ALIAS_STANDARD)
@@ -1631,7 +1633,7 @@ instanced:
 		VectorCopy (aliasinstperpixel[ibuf.count - 1], aliasinstperpixel[ibuf.count]);
 		copy = &ibuf.inst[ibuf.count++];
 		*copy = *instance; // exact current pose, bone buffer, skin and wounds
-		copy->motion[0] = copy->motion[1] = -1; // QVR: (the gate's other side: no slots of its own)
+		copy->motion[3] = 0; // QVR: (the gate's other side: no slots of its own)
 		memcpy (instance->vr.portalclip, source_clip, sizeof(source_clip));
 		memcpy (copy->vr.portalclip, destination_clip, sizeof(destination_clip));
 		MatrixTranspose4x3 (mapped_matrix, copy->worldmatrix);
@@ -1646,7 +1648,7 @@ instanced:
 R_DrawAliasModels
 =================
 */
-void R_DrawAliasModels (entity_t **ents, int count)
+void R_DrawAliasModels (entity_t **ents, int count, bool boundsChecked) // QVR: the list was culled before sorting
 {
 	int i;
 	R_AliasPassBegin (); // QVR
@@ -1656,7 +1658,7 @@ void R_DrawAliasModels (entity_t **ents, int count)
 		if (!VR_AliasDebugHidden (ents[i])) // (vr_debug_hide_models)
 		{
 			VR_AliasPrepSelect (i);
-			R_ALIAS_STEP ("alias model", R_DrawAliasModel_Real (ents[i], ALIAS_STANDARD)); // (vr_tracy_render_detail)
+			R_ALIAS_STEP ("alias model", R_DrawAliasModel_Real (ents[i], ALIAS_STANDARD, boundsChecked)); // (vr_tracy_render_detail)
 		}
 	VR_AliasPrepSelect (-1);
 	R_FlushAliasInstances (false);
@@ -1678,7 +1680,7 @@ void R_DrawAliasModels_ShowTris (entity_t **ents, int count)
 	R_AliasPassBegin (); // QVR
 	aliaszrange = R_AliasTrianglesRange (count ? ents[0] : NULL); // QVR
 	for (i = 0; i < count; i++)
-		R_DrawAliasModel_Real (ents[i], ALIAS_SHOWTRIS);
+		R_DrawAliasModel_Real (ents[i], ALIAS_SHOWTRIS, false); // QVR: unculled
 	R_FlushAliasInstances (true);
 	aliaszrange = QVK_RANGE_FULL;
 	R_AliasPassEnd (); // QVR
@@ -1699,7 +1701,7 @@ void R_DrawAliasModels_Xray (entity_t **ents, int count)
 	R_AliasPassBegin ();
 	aliasxray = true;
 	for (i = 0; i < count; i++)
-		R_DrawAliasModel_Real (ents[i], ALIAS_XRAY);
+		R_DrawAliasModel_Real (ents[i], ALIAS_XRAY, false); // QVR: unculled
 	R_FlushAliasInstances (false);
 	aliasxray = false;
 	R_AliasPassEnd ();
@@ -1715,7 +1717,7 @@ void R_DrawAliasModels_ShowSkel (entity_t **ents, int count)
 {
 	int i;
 	for (i = 0; i < count; i++)
-		R_DrawAliasModel_Real (ents[i], ALIAS_SHOWSKEL);
+		R_DrawAliasModel_Real (ents[i], ALIAS_SHOWSKEL, false); // QVR: unculled
 }
 
 #include "vr/iw/r_alias_hooks.c" // QVR: what r_passes.c calls (R_Alias_Gather, R_Alias_Draw, R_AliasTranslucent_Draw, R_ViewModel_Draw)

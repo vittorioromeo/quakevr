@@ -3,6 +3,7 @@
 // hidden window of the test's own is resized, minimised, its modes and its surface change, in every order. Where there is no window (a
 // headset's shell) the first part runs alone. The same picture in the game: vk_window_corners (vk_window.c).
 #include "../q_stdinc.h"
+#include "vk_pair.h"
 #include "../sys.h"
 #include "../common.h"
 #include "../console.h"
@@ -348,6 +349,12 @@ void vk_selftest_window (void)
 	qvk_image			 from = qvk_image_create (&d);
 	byte				 corners[CW * CH * 4];
 	seed = p && p + 1 < com_argc ? (uint32_t) Q_atoi (com_argv[p + 1]) : 1;
+	for (unsigned minimum = 1; minimum <= 4; ++minimum)
+		for (unsigned actual = minimum; actual <= minimum + 4; ++actual)
+			for (unsigned requested = 0; requested <= QVK_MAX_GENERATED; ++requested)
+				vk_check (qvk_pair_limit (requested, actual - minimum + 1) == q_min (requested, actual - minimum),
+					"present capacity: %u of %u, minimum %u", requested, actual, minimum);
+	vk_check (!qvk_pair_limit (3, 0), "unavailable swapchain");
 	vk_window_corners (corners);
 	qvk_image_write (from, 0, 0, (qvk_rect) {0, 0, CW, CH}, corners, 0);
 	InARuntimesImage (from, corners);

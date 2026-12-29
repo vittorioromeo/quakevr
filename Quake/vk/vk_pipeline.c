@@ -65,8 +65,15 @@ uint32_t vk_pipelines_epoch = 1;
 static entry_t **table; // open addressing; a power of two. The main thread's alone
 static uint32_t	 tablesize, numentries;
 static uint32_t	 word; // the settings
-static bool		 patient, quitting;
+static bool		 patient, quitting, logWaits;
 static uint32_t	 missed;
+static struct { unsigned made, waited; double makeMs, waitMs; } firstUse;
+
+void vk_pipeline_times (void)
+{
+	Con_SafePrintf ("pipeline first use: %u compiled (%.3f ms), %u queued waits (%.3f ms)\n",
+		firstUse.made, firstUse.makeMs, firstUse.waited, firstUse.waitMs);
+}
 
 static SDL_mutex  *lock; // the queue's, and `done`'s
 static SDL_cond	  *more, *done;
@@ -649,33 +656,56 @@ static int SDLCALL Work (void *ctx)
 	return 0;
 }
 
-static void Queue (entry_t *e)
+// Assemble a warm request on the render thread, then publish the whole
+// list with a single lock. First draws selected by the current mode precede speculative
+// work, in manifest order. No worker can see a partially linked list.
+typedef struct {
+	entry_t *head, *tail;
+	int count;
+} warm_list_t;
+
+static void AppendWarm (warm_list_t *list, entry_t *e)
 {
-	if (quitting) // (the threads begin nothing any more)
-	{
-		Make (e);
+	if (list->tail)
+		list->tail->next = e;
+	else
+		list->head = e;
+	list->tail = e;
+	list->count++;
+}
+
+static void QueueWarm (const warm_list_t *list, bool priority)
+{
+	if (!list->head)
 		return;
-	}
-	if (!numthreads)
+	if (!numthreads && !quitting)
 	{
 		const int want = CLAMP (2, SDL_GetCPUCount () / (vk_on11 ? 1 : 2), vk_on11 ? 4 : MOST_THREADS);
 		while (numthreads < want && (threads[numthreads] = SDL_CreateThread (Work, "pipelines", NULL)) != NULL)
 			numthreads++;
-		if (!numthreads)
-		{
+	}
+	if (quitting || !numthreads)
+	{
+		for (entry_t *e = list->head; e; e = e->next)
 			Make (e);
-			return;
-		}
+		return;
 	}
 	SDL_LockMutex (lock);
-	e->next = NULL;
-	if (last)
-		last->next = e;
+	if (priority && first)
+	{
+		list->tail->next = first;
+		first = list->head;
+	}
 	else
-		first = e;
-	last = e;
-	waiting++;
-	SDL_CondSignal (more);
+	{
+		if (last)
+			last->next = list->head;
+		else
+			first = list->head;
+		last = list->tail;
+	}
+	waiting += list->count;
+	SDL_CondBroadcast (more);
 	SDL_UnlockMutex (lock);
 }
 
@@ -857,15 +887,28 @@ static VkPipeline Use (entry_t *e, const qvk_state *s, bool fresh, bool wait)
 			Con_SafePrintf ("PIPELINE MISSED %s\n", text);
 		}
 		// A first use has to wait anyway. Reserve the low priority queue for prewarming.
+		const double start = Sys_DoubleTime ();
 		Make (e);
+		firstUse.made++;
+		firstUse.makeMs += (Sys_DoubleTime () - start) * 1000.;
 	}
 	if (__atomic_load_n (&e->made, __ATOMIC_ACQUIRE) == WAITING)
 	{
+		const double start = Sys_DoubleTime ();
 		Forward (e);
 		SDL_LockMutex (lock);
 		while (__atomic_load_n (&e->made, __ATOMIC_ACQUIRE) == WAITING)
 			SDL_CondWait (done, lock);
 		SDL_UnlockMutex (lock);
+		firstUse.waited++;
+		const double ms = (Sys_DoubleTime () - start) * 1000.;
+		firstUse.waitMs += ms;
+		if (logWaits)
+		{
+			char text[600];
+			Line (e, s, true, text, sizeof (text));
+			Con_SafePrintf ("PIPELINE WAIT %.3f ms %s\n", ms, text);
+		}
 	}
 	return e->pipeline;
 }
@@ -1097,14 +1140,15 @@ static bool ReadState (const char *p, const char *planes, qvk_state *s)
 	return true;
 }
 
-void qvk_pipelines_warm (const char *list, const char *group, int samples)
+static void Warm (const char *list, const char *group, int samples, bool halfMotion)
 {
-	int	   asked = 0, unknown = 0, odd = 0, had = 0;
+	warm_list_t active = {0}, pending = {0};
+	int unknown = 0, odd = 0, had = 0;
 	double start = Sys_DoubleTime ();
 	while (list && *list)
 	{
 		const size_t length = strcspn (list, "\r\n");
-		char		 line[768], *words[6], *p = line;
+		char		 line[768], *words[7], *p = line;
 		int			 count = 0;
 		uint16_t	 program;
 		uint32_t	 before = numentries, settings;
@@ -1116,7 +1160,7 @@ void qvk_pipelines_warm (const char *list, const char *group, int samples)
 		list += length;
 		list += strspn (list, "\r\n");
 		line[strcspn (line, "#")] = 0;
-		while (count < 6)
+		while (count < 7)
 		{
 			p += strspn (p, " \t");
 			if (!*p)
@@ -1126,7 +1170,7 @@ void qvk_pipelines_warm (const char *list, const char *group, int samples)
 			if (*p)
 				*p++ = 0;
 		}
-		if (count < 6 || (group && strcmp (words[0], group)))
+		if (count < 6 || (group && strcmp (words[0], group)) || (halfMotion && !strstr (words[5], "+RGBA32F/")))
 			continue;
 		// The first step determines the scene sample count, even when a
 		// later step resolves into a single-sampled output. Filter before
@@ -1175,6 +1219,12 @@ void qvk_pipelines_warm (const char *list, const char *group, int samples)
 				continue;
 			}
 			s.program = program;
+			if (halfMotion)
+			{
+				if (shape.step[0].color[1] != QVK_RGBA32F)
+					continue;
+				shape.step[0].color[1] = QVK_RGBA16F;
+			}
 			if (shape.map && vk_on11 && vk_caps.rate_image) // (-vkrates: the headset's lines)
 			{
 				shape.map = 0;
@@ -1194,14 +1244,12 @@ void qvk_pipelines_warm (const char *list, const char *group, int samples)
 			k = KeyOf (&s, signature, vk_shape_of (signature), flipped, many, shading, settings);
 		}
 		{
+			warm_list_t *batch = count == 7 && !strcmp (words[6], "first") ? &active : &pending;
 			entry_t *e = Enter (&k);
 			if (numentries == before)
 				had++;
 			else
-			{
-				asked++;
-				Queue (e);
-			}
+				AppendWarm (batch, e);
 			// A world program's twin for a map with a hole in it: else a blast's first crater would wait for it.
 			if (vk_more (program)->settings & ~k.settings & QVK_SET_WORLD_CARVED)
 			{
@@ -1209,18 +1257,27 @@ void qvk_pipelines_warm (const char *list, const char *group, int samples)
 				k.settings |= QVK_SET_WORLD_CARVED;
 				e = Enter (&k);
 				if (numentries != before)
-				{
-					asked++;
-					Queue (e);
-				}
+					AppendWarm (batch, e);
 			}
 		}
 	}
-	Con_SafePrintf ("vk: %d pipelines are being made (%s; %d are there already, %d lines name no program of this pack, %d a state or pass that this device hasn't), %.1f ms\n", asked,
+	QueueWarm (&active, true);
+	QueueWarm (&pending, false);
+	Con_SafePrintf ("vk: %d pipelines are being made (%s; %d are there already, %d lines name no program of this pack, %d a state or pass that this device hasn't), %.1f ms\n", pending.count + active.count,
 					group ? group : "all groups", had, unknown, odd, (Sys_DoubleTime () - start) * 1000.0);
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
+
+void qvk_pipelines_warm (const char *list, const char *group, int samples)
+{
+	Warm (list, group, samples, false);
+}
+
+void qvk_pipelines_warm_half_motion (const char *list)
+{
+	Warm (list, vk_caps.tiler ? "quest" : "play", 1, true);
+}
 
 static void Destroy (uint64_t a, uint64_t b)
 {
@@ -1273,8 +1330,10 @@ void vk_pipelines_open (void)
 	quitting = false;
 	running = 0;
 	missed = 0;
+	memset (&firstUse, 0, sizeof (firstUse));
 	record = p && p + 1 < com_argc ? Sys_fopen (com_argv[p + 1], "a") : NULL;
 	patient = p || COM_CheckParm ("-vkselftest");
+	logWaits = COM_CheckParm ("-vkpipelinewaits") != 0;
 	vk_pipelines_epoch++;
 	OpenCache ();
 }

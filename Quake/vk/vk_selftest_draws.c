@@ -2229,7 +2229,7 @@ static void LongList (const char *recorded)
 				for (s = 0; s < 2; s++)
 					for (p = 0; p < 7; p++)
 						for (d = 0; d < 2; d++)
-							q_strlcat (text, va ("play test_rect[TARGETS=0] - %s %s|RGBA|-|NONE|TRIANGLES scene:%s/%s/%s/v1\n", planes[p], blends[a], formats[b], d ? "D32FS8" : "-", samples[s]), room);
+							q_strlcat (text, va ("play test_rect[TARGETS=0] - %s %s|RGBA|-|NONE|TRIANGLES scene:%s/%s/%s/v1%s\n", planes[p], blends[a], formats[b], d ? "D32FS8" : "-", samples[s], a == 1 && !p ? " first" : ""), room);
 		if (round)
 			q_strlcat (text, end, room);
 		start = Sys_DoubleTime ();
@@ -2573,6 +2573,135 @@ static void Speed (void)
 	qvk_frame_end ();
 }
 
+// Read both indirect commands and indices back. Include a completely
+// culled group, a tile crossing two scan boundaries, and a single kept command.
+static void ArrayMerge (void)
+{
+	enum { N = 132, ROOM = N * 8 };
+	uint32_t items[N][4] = {0}, source[N][5] = {0}, input[ROOM], expected[ROOM] = {0}, got[ROOM], cmd[3][5];
+	const unsigned first[] = {0, 2, N - 1, N};
+	unsigned counts[3] = {0};
+	for (unsigned j = 0; j < ROOM; ++j)
+		input[j] = 1000 + j;
+	for (unsigned g = 0; g < 3; ++g)
+	{
+		items[g][1] = first[g] | ((first[g+1] - first[g]) << 16);
+		for (unsigned i = first[g]; i < first[g+1]; ++i)
+		{
+			const bool kept = i >= 99;
+			const unsigned n = g == 0 ? 0 : kept ? 5 : i % 8;
+			items[i][0] = i | (kept ? 0x80000000u : 0u);
+			items[i][2] = first[g] * 8;
+			items[i][3] = kept ? 3 : 0;
+			source[i][0] = n;
+			source[i][2] = 8 * i;
+			for (unsigned j = 0; j < (kept ? 3 : n); ++j)
+				expected[items[i][2] + counts[g]++] = input[8*i + j];
+		}
+	}
+	qvk_buffer commands = qvk_buffer_create ("merged commands", sizeof (cmd), NULL);
+	qvk_buffer output = qvk_buffer_create ("merged indices", sizeof (got), NULL);
+	const qvk_range src = qvk_upload (source, sizeof (source));
+	const qvk_bind b[] = {{4, src}, {5, src}, {6, qvk_all (commands)}, {7, qvk_upload (items, sizeof (items))},
+		{8, qvk_upload (input, sizeof (input))}, {9, qvk_all (output)}};
+	const qvk_block_world_arrays_merge block = {.IndexBase = 7};
+	const qvk_dispatch_desc d = {.program = QVK_WORLD_ARRAYS_MERGE, .block = &block, .blocksize = sizeof (block),
+		.storage = b, .numstorage = countof (b), .x = 3, .y = 1, .z = 1};
+	qvk_dispatch (qvk_stream_cmd (QVK_VIEWS), &d);
+	vk_check (qvk_read_buffer (qvk_all (commands), cmd) && qvk_read_buffer (qvk_all (output), got), "array merge readback");
+	for (unsigned g = 0; g < 3; ++g)
+	{
+		const unsigned base = first[g] * 8;
+		const uint32_t wanted[] = {counts[g], 1, 7 + base, 0, 0};
+		vk_check (!memcmp (cmd[g], wanted, sizeof (wanted)), "array merge command %u", g);
+		vk_check (!memcmp (got + base, expected + base, counts[g] * 4), "array merge contents %u", g);
+	}
+	qvk_buffer_destroy (&commands);
+	qvk_buffer_destroy (&output);
+}
+
+// The mock and runtime target conventions, without an eyes block, as in spacewarp::eyePass.
+static void SpaceWarpRows (void)
+{
+	const qvk_rect all = {0, 0, 8, 8};
+	qvk_image d = qvk_image_create (&(qvk_image_desc){.name = "source depth", .kind = QVK_2D_ARRAY, .format = QVK_R32F, .width = 8, .height = 8});
+	qvk_image m = qvk_image_create (&(qvk_image_desc){.name = "source motion", .kind = QVK_2D_ARRAY, .format = QVK_RGBA32F, .width = 8, .height = 8});
+	qvk_image color = qvk_image_create (&(qvk_image_desc){.name = "motion output", .format = QVK_RGBA16F, .width = 8, .height = 8, .use = QVK_DRAWN | QVK_COPIED});
+	qvk_image z = qvk_image_create (&(qvk_image_desc){.name = "depth output", .format = QVK_D32F, .width = 8, .height = 8, .use = QVK_DRAWN});
+	float depth[64], motion[64][4] = {0}, out[64][4] = {0};
+	for (int i = 0; i < 64; i++)
+	{
+		depth[i] = motion[i][2] = 0.5f;
+		motion[i][0] = -(i / 8 + 1) / 32.f;
+		motion[i][1] = 0.125f;
+		motion[i][3] = 4.f;
+	}
+	qvk_image_write (d, 0, 0, all, depth, 0);
+	qvk_image_write (m, 0, 0, all, motion, 0);
+	const qvk_state state = {.program = QVK_SPACEWARP, .vertex = QVK_V_NONE, .cull = QVK_CULL_NONE, .z = QVK_Z_ALWAYS_WRITE};
+	for (int flip = 0; flip < 2; flip++)
+	{
+		qvk_block_spacewarp b = {.Params = {4, 0, 8, 8}, .Planes = {0.05f, flip ? -1.f : 1.f, 8, 8}, .MaxMotion = 2, .ObjectMark = 1,
+			.SceneDepth_ = qvk_sample (d, QVK_NEAREST), .Motion_ = qvk_sample (m, QVK_NEAREST)};
+		for (int i = 0; i < 4; i++)
+			b.InvViewProj[5*i] = b.PrevViewProj[5*i] = 1;
+		const qvk_pass pass = {.name = "spacewarp", .color = {{.image = color, .load = QVK_DISCARD}}, .depth = {.image = z, .load = QVK_DISCARD}, .flipped = flip, .area = all};
+		qvk_cmd *c = qvk_pass_begin (QVK_VIEWS, &pass, 1);
+		qvk_set_view (c, &(qvk_view){0});
+		qvk_draw (c, &(qvk_draw_desc){.state = &state, .block = &b, .blocksize = sizeof (b), .count = 3});
+		qvk_pass_end (c);
+		vk_check (qvk_read (color, 0, 0, all, QVK_RGBA32F, out), "SpaceWarp readback");
+		for (int y = 0; y < 8; y++)
+			vk_check (out[8*y][0] * 16 == (flip ? 8-y : y+1) && out[8*y][1] == (flip ? .25f : -.25f), "SpaceWarp flip %d row %d", flip, y);
+	}
+	qvk_image_destroy (&color);
+	qvk_image_destroy (&z);
+	qvk_image_destroy (&d);
+	qvk_image_destroy (&m);
+}
+
+// Exercise the exact NGX input shader even on machines without DLSS.
+static void DenseMotion (void)
+{
+	const qvk_rect all = {0, 0, 4, 1};
+	qvk_image z = qvk_image_create (&(qvk_image_desc){.name = "depth", .kind = QVK_2D_ARRAY, .format = QVK_R32F, .width = 4, .height = 1});
+	qvk_image m = qvk_image_create (&(qvk_image_desc){.name = "vectors", .kind = QVK_2D_ARRAY, .format = QVK_RGBA32F, .width = 4, .height = 1});
+	qvk_image s = qvk_image_create (&(qvk_image_desc){.name = "stencil", .format = QVK_R8UI, .width = 4, .height = 1});
+	qvk_image mask = qvk_image_create (&(qvk_image_desc){.name = "mask", .format = QVK_R8, .width = 4, .height = 1, .use = QVK_STORED});
+	qvk_image dense = qvk_image_create (&(qvk_image_desc){.name = "dense", .format = QVK_RG16F, .width = 4, .height = 1, .use = QVK_STORED});
+	const float depth[4] = {0, .5f, .5f, .5f};
+	const byte stencil[4] = {0, 2, 4, 0};
+	const float motion[4][4] = {{0, 0, 0, -1}, {-.25f, .5f, .5f, 4}, {1, 1, .25f, 4}, {1, 1, .5f, 3}};
+	float out[4][4] = {0};
+	qvk_image_write (z, 0, 0, all, depth, 0);
+	qvk_image_write (m, 0, 0, all, motion, 0);
+	qvk_image_write (s, 0, 0, all, stencil, 0);
+	qvk_block_taa_mask b = {.SampleInfo = {.03125f, 0, 4, 0}, .Stencil_ = qvk_sample (s, QVK_NEAREST),
+		.SceneDepth_ = qvk_sample (z, QVK_NEAREST), .Motion_ = qvk_sample (m, QVK_NEAREST)};
+	for (int i = 0; i < 4; i++)
+		b.ToPrevious[i * 5] = 1;
+	b.ToPrevious[12] = .25f;
+	b.ToPrevious[13] = -.5f;
+	const qvk_bind_image images[] = {{.slot = 2, .image = dense}, {.slot = 3, .image = mask}};
+	const qvk_dispatch_desc dispatch = {.program = QVK_TAA_MASK, .block = &b, .blocksize = sizeof (b), .images = images, .numimages = 2, .x = 1, .y = 1, .z = 1};
+	for (int cut = 0; cut < 2; cut++)
+	{
+		b.SampleInfo[3] = (float) cut;
+		qvk_dispatch (qvk_stream_cmd (QVK_VIEWS), &dispatch);
+		vk_check (qvk_read (dense, 0, 0, all, QVK_RGBA32F, out), "DLSS motion readback");
+		for (int i = 0; i < 4; i++)
+		{
+			float x = cut ? 0 : i == 1 ? -.25f : .125f;
+			vk_check (out[i][0] == x && out[i][1] == -2*x, "DLSS motion pixel %d cut %d", i, cut);
+		}
+	}
+	qvk_image_destroy (&dense);
+	qvk_image_destroy (&mask);
+	qvk_image_destroy (&s);
+	qvk_image_destroy (&m);
+	qvk_image_destroy (&z);
+}
+
 void vk_selftest_draws (void)
 {
 	const int p = COM_CheckParm ("-vkseed");
@@ -2588,6 +2717,9 @@ void vk_selftest_draws (void)
 	Shadings ();
 	States ();
 	Chains (48);
+	ArrayMerge ();
+	SpaceWarpRows ();
+	DenseMotion ();
 	Pipelines ();
 	Faults ();
 	Speed ();

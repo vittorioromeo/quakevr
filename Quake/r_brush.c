@@ -815,8 +815,13 @@ void R_WorldIndexRegions (int views)
 {
 	if (views <= bmodel_regions || !gl_bmodel_ibo.id)
 		return;
-	bmodel_regions = views;
-	qvk_buffer_grow (&gl_bmodel_ibo, R_RegionsBytes (views));
+	// Later rounds (desk, spectator, additional seats) may extend this frame.
+	const int grow = q_max (views, bmodel_regions + (bmodel_regions + 1) / 2);
+	const uint64_t room = UINT32_MAX / sizeof (uint32_t) - R_RegionsStart ();
+	if ((uint64_t) views * R_RegionIndexes () > room)
+		Sys_Error ("World index regions exceed the buffer limit");
+	bmodel_regions = (uint64_t) grow * R_RegionIndexes () <= room ? grow : views;
+	qvk_buffer_grow (&gl_bmodel_ibo, R_RegionsBytes (bmodel_regions));
 }
 
 qvr_index_region_t R_WorldIndexRegion (int view)

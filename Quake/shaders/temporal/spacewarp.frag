@@ -20,7 +20,7 @@ void main()
 {
     bool reversed = Params.y > 0.5;
     ivec2 size = ivec2(Params.zw);
-    ivec2 q = clamp(ivec2(QVR_FRAGCOORD.xy / Planes.zw * Params.zw), ivec2(0), size - 1);
+    ivec2 q = clamp(ivec2(QVR_FRAGCOORD_AT(Planes.w).xy / Planes.zw * Params.zw), ivec2(0), size - 1);
     float d = texelFetch(SceneDepth, ivec3(q, QVR_VIEW), 0).r;
     if (reversed ? d >= 1.0 : d <= 0.0) // the lenses' hidden area (at the near plane): nothing there, far away
     {

@@ -1,16 +1,41 @@
-// The reactive mask from the stencil (the depth/stencil texture read as its stencil).
+// Prepare both DLSS inputs in one pass. Motion is previous UV minus current UV.
+#include "temporal/motion.glsl"
 layout(local_size_x = 16, local_size_y = 16) in;
 QVR_BLOCK
 {
+	mat4 ToPrevious;
+	vec4 SampleInfo; // jitter in UV, view stamp, camera cut
 	QVR_TEX Stencil_;
+	QVR_TEX SceneDepth_;
+	QVR_TEX Motion_;
 };
 #define Stencil QVR_U2D(Stencil_)
+QVR_STORE(2, rg16f) writeonly image2D MotionOut;
 QVR_STORE(3, r8) writeonly image2D MaskOut;
+vec2 Reproject(ivec2 p)
+{
+    if (SampleInfo.w != 0.0)
+        return vec2(0.0);
+    float d = texelFetch(QVR_ARRAY(SceneDepth_), ivec3(p, 0), 0).r;
+    vec4 m = texelFetch(QVR_ARRAY(Motion_), ivec3(p, 0), 0);
+    if (d > 0.0 && CurrentMotion(m, d, SampleInfo.z))
+        return m.xy;
+
+    // Homogeneous reprojection also handles clear depth (the far plane).
+    vec2 uv = (vec2(p) + 0.5) / vec2(imageSize(MotionOut)) - SampleInfo.xy;
+    vec4 prev = ToPrevious * vec4(uv * 2.0 - 1.0, d, 1.0);
+    return prev.w > 1e-6 ? prev.xy / prev.w * 0.5 + 0.5 - uv : vec2(0.0);
+}
+
 void main()
 {
     ivec2 p = ivec2(gl_GlobalInvocationID.xy);
     if (any(greaterThanEqual(p, imageSize(MaskOut))))
         return;
+    vec2 mv = Reproject(p);
+    if (any(isnan(mv)) || any(isinf(mv)) || any(greaterThan(abs(mv), vec2(65504.0))))
+        mv = vec2(0.0);
+    imageStore(MotionOut, p, vec4(mv, 0.0, 0.0));
     uint s = texelFetch(Stencil, p, 0).r;
     imageStore(MaskOut, p, vec4((s & 6u) != 0u ? 1.0 : 0.0));
 }

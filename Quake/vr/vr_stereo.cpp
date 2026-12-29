@@ -375,10 +375,11 @@ void setUpView(r_view_t& v, ViewState& s)
     s.left             = {-vright[0], -vright[1], -vright[2]};
     s.up               = {vup[0], vup[1], vup[2]};
     const float* blend = V_SeatView()->blend;
-    s.blend            = {blend[0], blend[1], blend[2], blend[3]};
-    s.wobble           = water::viewWobble();
-    s.medium           = water::viewMedium();
-    s.warp             = water_warp;
+    ZA_MEMCPY(v.eye_blend, blend, sizeof(v.eye_blend));
+    s.blend  = {blend[0], blend[1], blend[2], blend[3]};
+    s.wobble = water::viewWobble();
+    s.medium = water::viewMedium();
+    s.warp   = water_warp;
 }
 
 // A view's own globals again, for what is drawn over its finished scene.
@@ -535,7 +536,7 @@ constexpr qvk_state warpState{.program = QVK_WARPSCALE_AT(1), .vertex = QVK_V_NO
     return static_cast<float>(cl.time);
 }
 
-void drawBlend(qvk_cmd* c, const ViewState& s)
+void drawBlend(qvk_cmd* c, const ViewState& s, qvk_rect area)
 {
     const glm::vec4 tint = tintOf(s);
     if (tint.a <= 0.f && !VR_BloodActive())
@@ -543,7 +544,7 @@ void drawBlend(qvk_cmd* c, const ViewState& s)
         return;
     }
     qvk_block_viewblend block{.Color = {tint.r, tint.g, tint.b, tint.a}};
-    VR_BloodBlock(block.Blood, block.BloodViewport, block.BloodSize);
+    VR_BloodBlock(block.Blood, block.BloodViewport, block.BloodSize, area);
     gfx::fullscreen(c, blendState, block);
 }
 
@@ -592,7 +593,7 @@ void finishScene(r_view_t& v, Camera& camera, const ViewState* states)
                             .area  = v.area};
         qvk_cmd* const c = R_BeginPass(QVK_VIEWS, &pass, 1, &one);
         qvk_set_view(c, &one.set);
-        drawBlend(c, states[e]);
+        drawBlend(c, states[e], pass.area);
         R_EndPass(c);
     }
     bloom::make(v);
@@ -969,13 +970,20 @@ void drawHiddenArea(qvk_cmd* c, const r_view_t& v)
 // The spectator camera's pace (vr_spectator_rate): drawn every frame, every 2nd or 3rd, or at most so many times a
 // second; between, the window shows its last image again (the window pass alone). The steadied head it is drawn from
 // follows the head every frame (window::update), so each image is where the camera is at its time.
+struct SpectatorPlan
+{
+    bool  draw{};
+    int   width{}, height{}, samples{};
+    float scale{};
+};
 struct SpectatorPace
 {
-    double lastFrame = -1.0;  // realtime at the last VR frame that showed the spectator camera
-    double owed      = 0.0;   // seconds since the last image, less the cap's period (at most one period)
-    int    frames    = 0;     // frames since the last image (every 2nd or 3rd)
-    bool   shown     = false; // the targets hold an image of this window view (made since the view came back)
-    Shown  image;             // that image, its glow and view axes
+    SpectatorPlan plan;
+    double        lastFrame = -1.0;  // realtime at the last VR frame that showed the spectator camera
+    double        owed      = 0.0;   // seconds since the last image, less the cap's period (at most one period)
+    int           frames    = 0;     // frames since the last image (every 2nd or 3rd)
+    bool          shown     = false; // the targets hold an image of this window view (made since the view came back)
+    Shown         image;             // that image, its glow and view axes
 };
 SpectatorPace spectatorPace;
 
@@ -1104,23 +1112,37 @@ void drawAlone(r_view_t& v, r_viewkind_t kind, Camera& camera, int width, int he
     finishScene(v, camera, &viewStates[2]);
 }
 
-// (the window's state is current, before and after)
+// Schedule the spectator before the eyes so shadow selection sees the
+// very same camera. Reused spectator images need no additional casters.
+
+
+void planSpectator(bool enabled)
+{
+    auto& p = spectatorPace.plan;
+    p.draw  = false;
+    if (!enabled)
+        return;
+    p.scale            = window::spectatorScale();
+    p.width            = za::max(16, static_cast<int>(za::lround(vid.width * p.scale)));
+    p.height           = za::max(16, static_cast<int>(za::lround(vid.height * p.scale)));
+    p.samples          = sampleCount(spectatorFsaa());
+    const Camera& made = spectatorCamera;
+    p.draw             = spectatorDue(made.allocatedWidth == p.width && made.allocatedHeight == p.height &&
+                                      made.samples == p.samples && made.format == tonemap::sceneImageFormat());
+    if (p.draw)
+        (void)window::spectator(static_cast<float>(vid.width) / za::max(1, vid.height));
+}
+
 void renderSpectator()
 {
-    const int      windowWidth = vid.width, windowHeight = vid.height;
-    const float    scale    = window::spectatorScale();
-    const int      width    = za::max(16, static_cast<int>(za::lround(windowWidth * scale)));
-    const int      height   = za::max(16, static_cast<int>(za::lround(windowHeight * scale)));
-    const int      samples  = sampleCount(spectatorFsaa());
-    const Sampling sampling = scale > 1.f ? Sampling::Bilinear : Sampling::CatmullRom;
-    const Camera&  made     = spectatorCamera;
-    const bool     fits = made.allocatedWidth == width && made.allocatedHeight == height && made.samples == samples &&
-                          made.format == tonemap::sceneImageFormat();
-    if (spectatorDue(fits)) // (else its last image again)
+    const int windowWidth = vid.width, windowHeight = vid.height;
+    const auto& [due, width, height, samples, scale] = spectatorPace.plan;
+    const Sampling sampling                          = scale > 1.f ? Sampling::Bilinear : Sampling::CatmullRom;
+    if (due) // (else its last image again)
     {
         QVR_GPU_PROFILE("spectator");
-        const WindowState windowState = saveWindow();
-        const window::Camera& camera = window::spectator(static_cast<float>(windowWidth) / static_cast<float>(windowHeight));
+        const WindowState     windowState = saveWindow();
+        const window::Camera& camera      = window::spectatorCamera();
         useView(width, height, width, height); // (drawn whole: its size is the window's, not dynamic resolution's)
         useSamples(samples, width, height);
         renderingEye  = true;
@@ -1468,8 +1490,9 @@ void hideEarly(const EyeFrame& f)
     // The fog and the liquid shader's inside/outside flag belong to the shared frame block.
     // Split just the views where the eyes straddle a liquid's surface.
     const bool sameMedium = viewStates[0].medium == viewStates[1].medium;
-    // The direct UI pass draws one tint for all its layers.
-    const bool sameTint = !direct || tintOf(viewStates[0]) == tintOf(viewStates[1]);
+    // A shared view has a single palette blend, and the direct UI draws a single tint.
+    const bool sameTint = softemu ? viewStates[0].blend == viewStates[1].blend
+                                  : !direct || tintOf(viewStates[0]) == tintOf(viewStates[1]);
     if (single && sameMedium && sameTint)
     {
         r_view_t both = views[0];
@@ -1504,7 +1527,13 @@ void hideEarly(const EyeFrame& f)
 
     const int targetWidth  = direct ? f.imageWidth : f.allocatedWidth; // (a pass's targets are of one size)
     const int targetHeight = direct ? f.imageHeight : f.allocatedHeight;
-    ensureEyes(views, count, targetWidth, targetHeight, own ? R_TARGET_TILE : temporal::wanted() ? R_TARGET_MOTION : 0);
+    ensureEyes(views,
+               count,
+               targetWidth,
+               targetHeight,
+               own                  ? R_TARGET_TILE
+               : temporal::wanted() ? R_TARGET_MOTION | (temporal::halfMotion() ? R_TARGET_HALF_MOTION : 0)
+                                    : 0);
     for (int i = 0; i < count; ++i)
     {
         auto& v = views[i];
@@ -1739,6 +1768,11 @@ bool fillEyes(Backend& be, const glm::vec3& colour)
 bool isStill()
 {
     return stills.drawing;
+}
+
+bool spectatorScheduled()
+{
+    return spectatorPace.plan.draw;
 }
 
 bool isSpectator()
@@ -2093,7 +2127,7 @@ extern "C" void VR_UiDraw(qvk_cmd* c, const r_view_t* v)
     }
     if (v->direct) // (no pass between the scene and the UI)
     {
-        drawBlend(c, viewStates[v->eye & 1]);
+        drawBlend(c, viewStates[v->eye & 1], {0, 0, v->width, v->height});
         if (vr_dynres_test_load.value != 0.f)
         {
             dynres::testLoad(c, *v);
@@ -2227,6 +2261,8 @@ extern "C" int VR_RenderView()
         envmap::update(ctx, {at.head, (at.pos[0] + at.pos[1]) * 0.5f}, true);
     });
 
+    const bool spectatorSkipped = window::view() == window::View::Spectator && stereo::spectatorSkipped();
+    stereo::planSpectator(window::view() == window::View::Spectator && !spectatorSkipped);
     stereo::Shown shown[2];
     const bool    drawn = stereo::renderEyes(*be, f, shown);
     R_AliasEyeCacheEnd();
@@ -2245,8 +2281,7 @@ extern "C" int VR_RenderView()
 
     // The window, once the headset has its images: it does not delay them. The spectator camera not while nothing of
     // the window can be seen (minimized or hidden: vr_spectator_skip_hidden), unless the menus' preview shows it.
-    const bool spectatorOn      = window::view() == window::View::Spectator && drawn;
-    const bool spectatorSkipped = spectatorOn && stereo::spectatorSkipped();
+    const bool spectatorOn = window::view() == window::View::Spectator && drawn;
     if (spectatorOn && !spectatorSkipped)
     {
         stereo::renderSpectator();

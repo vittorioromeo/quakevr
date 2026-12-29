@@ -39,6 +39,7 @@ struct Inputs
 {
     r_view_t* target;
     qvk_image reactive;
+    qvk_image motion; // dense, unjittered UV displacement for DLSS and frame generation
     int       renderWidth, renderHeight;
     float     jitterX, jitterY; // render pixels
     bool      reset;

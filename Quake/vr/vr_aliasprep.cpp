@@ -25,9 +25,8 @@ using namespace qvr;
 namespace
 {
 
-constexpr int       MIN_LIST = 8;  // a shorter list is set up on the main thread alone (waking the pool costs more)
-constexpr za::SizeT CHUNK    = 8;  // models a chunk of the pool's
-constexpr int       MIN_LOOK = 16; // a shorter list isn't looked through first
+constexpr int       MIN_LIST = 8; // a shorter list is set up on the main thread alone (waking the pool costs more)
+constexpr za::SizeT CHUNK    = 8; // models a chunk of the pool's
 
 constexpr int PARTS = static_cast<int>(aliasprep::Part::Count);
 
@@ -40,7 +39,6 @@ struct Prep
     int             count{0};
     const entity_t* selected{nullptr}; // the model being set up now
     int             slot{-1};
-    bool            looked{false}; // VR_AliasShown went through the list
 };
 Prep prep; // seat-shared: the main thread's draw under way
 
@@ -83,10 +81,10 @@ struct TransformAhead
 struct TransformScratch
 {
     za::Vector<TransformAhead> ahead; // by the R_DrawAliasModels list's order (the slots)
-    za::Vector<entity_t*>      shown; // VR_AliasShown's list
-    auto                       members()
+
+    auto members()
     {
-        return qvr::mem::list(ahead, shown);
+        return qvr::mem::list(ahead);
     }
 };
 mem::Scratch<TransformScratch> transformScratch{
@@ -186,38 +184,6 @@ void aliasprep::taken(Part part)
 void aliasprep::init()
 {
     Cmd_AddCommand("vr_alias_rows_hash", rowsHash_f);
-}
-
-// Two thirds of a large map's models are behind its walls (vr_occlusion.cpp): none of what a drawn one needs is worked
-// out for them. Not while a gate may split them or the drawn moves or poses are logged.
-extern "C" entity_t** VR_AliasShown(entity_t** ents, int* count, const r_view_s* view)
-{
-    prep.looked = *count >= MIN_LOOK && !VR_PortalAliasMay() && R_AliasTransformAheadOn() && !VR_DrawnLerpWatching();
-    if (!prep.looked)
-    {
-        return ents;
-    }
-    za::Vector<entity_t*>& shown = transformScratch.shown;
-    shown.clear();
-    for (int i = 0; i < *count; i++)
-    {
-        if (!R_AliasPassedOver(view, ents[i]))
-        {
-            shown.pushBack(ents[i]);
-        }
-    }
-    *count = static_cast<int>(shown.size());
-    return shown.data();
-}
-
-extern "C" int VR_AliasLooked(void)
-{
-    return prep.looked;
-}
-
-extern "C" void VR_AliasShownEnd(void)
-{
-    prep.looked = false;
 }
 
 extern "C" void VR_AliasPrepBegin(entity_t** ents, int count)

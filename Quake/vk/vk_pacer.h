@@ -19,6 +19,7 @@ typedef struct {
 
 VkQueue vk_present_queue (bool latency);
 VkResult vk_present_one (VkSwapchainKHR chain, const vk_present_image *item, uint64_t frame);
+unsigned vk_pace_generated (void);
 void vk_pace_submit (const vk_present_job *job);
 bool vk_mirror_pending (void); // the second queue still has the previous mirror
 void vk_pace_ready (VkResult submitted); // called after the mirror's signal submission, including on the recording thread

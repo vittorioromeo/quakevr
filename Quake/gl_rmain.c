@@ -224,6 +224,7 @@ void R_TrimTargets (void)
 	VR_TrimParticleTargets (R_IDLE_FRAMES);
 	VR_TrimTemporalTargets (R_IDLE_FRAMES);
 	VR_TrimUpscaleTargets (R_IDLE_FRAMES);
+	VR_TrimFlatLookTargets (R_IDLE_FRAMES);
 	VR_PortalTrimTargets (); // QVR: the views through teleporters' (vr/vr_portals_view.cpp)
 }
 
@@ -342,6 +343,34 @@ One draw over the whole of its area; of the window in splitscreen, a seat's view
 window's is here).
 =============
 */
+static const float *R_PostBlend (const r_view_t *v, bool split, int slot)
+{
+	if (split)
+		return slot < MAX_SPLITSEATS ? V_SeatViewOf (slot)->blend : NULL;
+	return v->kind == R_VIEW_EYE ? v->eye_blend : V_SeatView ()->blend;
+}
+
+#ifndef QVR_RELEASE
+bool R_TestPostInputs (void)
+{
+	const qvk_rect areas[] = {{960, 270, 960, 540}, {0, 0, 960, 540}, {0, 0, 480, 270}};
+	const r_view_t eyes[2] = {{.kind = R_VIEW_EYE, .eye_blend = {1, 0, 0, 1}}, {.kind = R_VIEW_EYE, .eye = 1, .eye_blend = {0, 1, 0, 1}}};
+	float blood[4], viewport[4], size[4];
+	for (int i = 0; i < (int) countof (areas); ++i)
+	{
+		const qvk_rect a = areas[i];
+		VR_BloodBlock (blood, viewport, size, a);
+		if (viewport[0] != a.x || viewport[1] != a.y ||
+			fabsf (a.w * viewport[2] - 1.f) > 1e-6f || fabsf (a.h * viewport[3] - 1.f) > 1e-6f)
+			return false;
+	}
+	for (int i = 3; i >= 0; --i)
+		if (R_PostBlend (&eyes[i & 1], false, 0)[i & 1] != 1.f)
+			return false;
+	return true;
+}
+#endif
+
 void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 {
 	const qvk_image_desc *from = qvk_image_info (v->composite);
@@ -387,7 +416,7 @@ void VR_PostDraw (qvk_cmd *c, const r_view_t *v)
 		if (variant)
 		{
 			const int slot = split ? seats[i] : MAX_SPLITSEATS + (v->kind == R_VIEW_EYE ? 1 + (v->eye & 1) : 0);
-			const float *blend = !split ? V_SeatView ()->blend : slot < MAX_SPLITSEATS ? V_SeatViewOf (slot)->blend : NULL;
+			const float *blend = R_PostBlend (v, split, slot);
 			palette.r = RPalette_Postprocess (slot, blend, gamma, contrast);
 		}
 		if (v->kind == R_VIEW_FLAT)
@@ -1738,7 +1767,7 @@ static qvk_tex R_WarpScaleView (const r_view_t *v)
 	R_SceneDrawnSize (&srcw, &srch);
 	// flatscreen play's look is next (vr/vr_flatlook.cpp): the view straight into the image it reads
 	{
-		const qvk_image look = VR_FlatLookSource (&looktex);
+		const qvk_image look = VR_FlatLookSource (v->seat, &looktex);
 		if (look.id)
 		{
 			target = look;
@@ -1767,12 +1796,12 @@ static qvk_tex R_WarpScaleView (const r_view_t *v)
 		c = R_BeginPass (v->stream, &p, 1, v);
 		if (!c)
 			return looktex;
+		VR_BloodBlock (b.Blood, b.BloodViewport, b.BloodSize, p.area);
 	}
 	b.UVScaleWarpTime[0] = srcw / (float) scenew;
 	b.UVScaleWarpTime[1] = srch / (float) sceneh;
 	b.UVScaleWarpTime[2] = water_warp ? 1.f/256.f : 0.f;
 	b.UVScaleWarpTime[3] = (float) (M_ForcedUnderwater () ? realtime : cl.time);
-	VR_BloodBlock (b.Blood, b.BloodViewport, b.BloodSize); // QVR: before the existing color shift (black fades stay black)
 	if (tinted)
 		memcpy (b.BlendColor, blend, sizeof (b.BlendColor));
 	b.Tex_ = qvk_sample (v->composite, water_warp && v->samples > 1 ? QVK_LINEAR : QVK_NEAREST);
@@ -1959,7 +1988,7 @@ void R_RenderView (void)
 	VR_ProfileEnd (); // QVR
 	// flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
 	VR_GateTransitionDraw (); // QVR: where the hub's portal leads, over the view as one steps in and arrives (vr/vr_gatetransition.cpp)
-	VR_FlatLookApply (looktex); // QVR: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
+	VR_FlatLookApply (v.seat, looktex); // QVR: flatscreen play's glow, grade and vignette, before the HUD (vr/vr_flatlook.cpp)
 	VR_FrameGenView (); // QVR: DLSS Frame Generation's HUD-less copy: the view before the visor HUD and crosshair (vr/vr_dlssfg.cpp)
 	{
 		const qvk_image target = R_WindowTarget ();

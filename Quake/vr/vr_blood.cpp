@@ -35,6 +35,7 @@
 #include "Zancle/Math/Pow.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "vr_api_client.h"
+#include "vr_api_render.h"
 
 namespace qvr::blood
 {
@@ -368,15 +369,12 @@ bool hitShown()
             return true;
     return false;
 }
-void block(glm::vec4& blood, glm::vec4& viewport, glm::vec4& size)
+void block(glm::vec4& blood, glm::vec4& viewport, glm::vec4& size, qvk_rect area)
 {
     advance();
     blood    = projection(r_refdef.viewangles);
     size     = {setting(vr_blood_hit_size, 0.f, 1.f), healthSize(), 0.f, 0.f};
-    viewport = {static_cast<float>(glx + r_refdef.vrect.x),
-                static_cast<float>(gly + glheight - r_refdef.vrect.y - r_refdef.vrect.height),
-                1.f / za::max(r_refdef.vrect.width, 1),
-                1.f / za::max(r_refdef.vrect.height, 1)};
+    viewport = {static_cast<float>(area.x), static_cast<float>(area.y), 1.f / area.w, 1.f / area.h};
 }
 void registerCommands()
 {
@@ -388,10 +386,10 @@ extern "C" int VR_BloodActive(void)
 {
     return qvr::blood::active();
 }
-extern "C" void VR_BloodBlock(float blood[4], float viewport[4], float size[4])
+extern "C" void VR_BloodBlock(float blood[4], float viewport[4], float size[4], qvk_rect area)
 {
     glm::vec4 b, v, s;
-    qvr::blood::block(b, v, s);
+    qvr::blood::block(b, v, s, area);
     for (int i = 0; i < 4; i++)
     {
         blood[i]    = b[i];

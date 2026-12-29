@@ -14,6 +14,7 @@ namespace qvr::temporal
 // Whether the eyes collect motion vectors this frame (vr_taa, vr_temporal_debug or SpaceWarp): then without MSAA, with
 // R_TARGET_MOTION, and an eye a pass (a view of both has no history).
 [[nodiscard]] bool wanted();
+[[nodiscard]] bool halfMotion();
 
 // The eyes' MSAA while temporal AA runs: none (the temporal filter replaces it).
 [[nodiscard]] float eyeFsaa(float fsaa);

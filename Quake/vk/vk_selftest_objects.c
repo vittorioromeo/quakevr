@@ -1043,6 +1043,24 @@ static void Faults (void)
 	Settle ();
 }
 
+// SpaceWarp returns depth to the runtime at the early/late fragment tests.
+static void RuntimeDepth (void)
+{
+	const qvk_image_desc desc = {.name = "external depth", .format = QVK_D32F, .width = 64, .height = 64, .use = QVK_DRAWN};
+	qvk_image backing = qvk_image_create (&desc);
+	Settle ();
+	qvk_image external = qvk_image_wrap (vk_image (backing)->image, &desc, VK_FORMAT_D32_SFLOAT, VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL);
+	const qvk_pass pass = {.name = "wrapped depth", .depth = {.image = external, .load = QVK_CLEAR}, .flipped = true};
+	vk_check (vk_image_access (vk_image (external)) == (VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT), "external depth home access");
+	qvk_cmd *c = qvk_pass_begin (QVK_VIEWS, &pass, 1);
+	vk_check (c != NULL, "wrapped depth pass");
+	if (c)
+		qvk_pass_end (c);
+	qvk_image_unwrap (&external);
+	qvk_image_destroy (&backing);
+	Settle ();
+}
+
 void vk_selftest_objects (void)
 {
 	const int p = COM_CheckParm ("-vkseed");
@@ -1050,6 +1068,7 @@ void vk_selftest_objects (void)
 	made = written = grown = gone = compared = 0;
 	Small ();
 	Runtime ();
+	RuntimeDepth ();
 	Load ();
 	Kept ();
 	Views ();

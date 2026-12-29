@@ -1145,17 +1145,21 @@ The plan onto the GPU, before the view's passes: its instances, calls and comman
 gives each call the command it draws.
 =============
 */
-static void R_DispatchPlan (r_view_t *v)
+void R_ReserveWorldViews (int count)
 {
-	qvk_cmd *c = qvk_stream_cmd (QVK_BEFORE);
-	qvr_index_region_t region;
-
 	if (bcull.frame != qvk_frame_number ())
 	{
 		bcull.frame = qvk_frame_number ();
 		bcull.views = 0;
 	}
-	R_WorldIndexRegions (bcull.views + 1);
+	R_WorldIndexRegions (bcull.views + count);
+}
+
+static void R_DispatchPlan (r_view_t *v)
+{
+	qvk_cmd *c = qvk_stream_cmd (QVK_BEFORE);
+	qvr_index_region_t region;
+
 	region = R_WorldIndexRegion (bcull.views++);
 	bplan.indexbytes = (region.first + region.size) * (uint32_t) sizeof (uint32_t);
 

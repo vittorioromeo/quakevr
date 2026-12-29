@@ -352,8 +352,14 @@ static VkImageAspectFlags Aspects (const image_t *img)
 // Who uses it at home, and how.
 static VkAccessFlags2 HomeAccess (const image_t *img)
 {
-	if (!img->s.ours) // the runtime's next: it waits for the submit
+	if (!img->s.ours) // Match the runtime stages chosen in qvk_image_wrap.
+	{
+		if (img->s.home == VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL)
+			return VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_READ_BIT | VK_ACCESS_2_DEPTH_STENCIL_ATTACHMENT_WRITE_BIT;
+		if (img->s.home == VK_IMAGE_LAYOUT_FRAGMENT_DENSITY_MAP_OPTIMAL_EXT)
+			return VK_ACCESS_2_FRAGMENT_DENSITY_MAP_READ_BIT_EXT;
 		return VK_ACCESS_2_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_2_COLOR_ATTACHMENT_WRITE_BIT;
+	}
 	return VK_ACCESS_2_SHADER_SAMPLED_READ_BIT | (img->s.desc.use & QVK_STORED ? VK_ACCESS_2_SHADER_STORAGE_READ_BIT | VK_ACCESS_2_SHADER_STORAGE_WRITE_BIT : 0);
 }
 

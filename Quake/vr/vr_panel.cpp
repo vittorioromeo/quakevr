@@ -38,6 +38,7 @@
 #include "screen.h"
 #include "draw.h"
 #include "client.h"
+#include "vr_seat.hpp"
 #include "keys.h"
 #include "menu.h"
 #include "glquake.h"
@@ -1144,11 +1145,14 @@ extern "C" void VR_End2D(void (*windowHud)())
     // The flat HUD over the window's view of the eyes (NOTES.md vrfiringrange_2026-09-30_11-20-33): the mirror's
     // (vr_window_hud_mirror, on) and the spectator camera's (vr_window_hud_spectator, off: a recording shows the
     // game as the headset does, with the wrist gadget).
+    // window::update runs only when eyes are submitted. A desk player can
+    // join or leave during a skipped frame, so use the current seat assignment.
+    const int          desk = CL_SeatDesk();
     const window::View view = window::view();
     // (VR_NoWindow: no window is shown: neither its HUD nor the canvas over it, QUEST_OPTIMISATIONS.md 6o)
     const bool noWindow = stereoThisFrame && VR_NoWindow();
     // (mixedseats: over the desk seat's view, never the headset player's HUD: its own is drawn in its pass)
-    const bool windowHudShown = !noWindow && view != window::View::Desk &&
+    const bool windowHudShown = !noWindow && !desk &&
                                 (!stereoThisFrame || (view == window::View::Spectator ? vr_window_hud_spectator.value
                                                                                       : vr_window_hud_mirror.value) != 0.f);
     if (za::exchange(windowHudPending, false) && windowHud && windowHudShown)
@@ -1159,31 +1163,39 @@ extern "C" void VR_End2D(void (*windowHud)())
     // Not over the smoothed mirror or the spectator camera (vr_window.cpp), for recording: the window shows the HUD and
     // the menus as the headset does, in the world; the console still, while it is down.
     // (mixedseats: nor over the desk seat's view: the headset's menus and texts are the headset player's)
-    const bool recording = stereoThisFrame && (view == window::View::Smoothed || view == window::View::Spectator ||
-                                               view == window::View::Desk);
+    const bool recording = stereoThisFrame && (view == window::View::Smoothed || view == window::View::Spectator);
     // Nor, in game, over an eye's raw view with vr_mirror_hide_hud_text: in game the canvas holds only the head-locked
     // text (centre prints, notify lines), which the mirrored eye leaves out too (vr_stereo.cpp).
     const bool headTextHidden = stereoThisFrame && view == window::View::Raw && vr_mirror_hide_hud_text.value != 0.f &&
                                 !panelVisible();
     // (mixedseats phase 3: over the desk seat's view never the headset's console: the desk player's own is in his pass)
-    if (!noWindow)
+    const auto finishWindow = [&]
     {
-        Draw_BeginWindow(); // (open already after the window's HUD)
-    }
-    if (!noWindow &&
-        ((!recording && !headTextHidden) || ((key_dest == key_console || con_forcedup) && view != window::View::Desk)))
-    {
-        glm::mat4 toNdc{1.f};
-        toNdc[0][0]         = 2.f;
-        toNdc[1][1]         = 2.f;
-        toNdc[3]            = glm::vec4{-1.f, -1.f, 0.f, 1.f};
-        const SbarRect sbar = sbarRect(); // the hand's status bar: the window has its own HUD
-        drawCanvas(toNdc, wholeCanvas, sbar.rows > 0.f ? sbar.uv : noMask);
-    }
+        if (!noWindow)
+        {
+            Draw_BeginWindow(); // (open already after the window's HUD)
+        }
+        if (!noWindow && !desk && ((!recording && !headTextHidden) || key_dest == key_console || con_forcedup))
+        {
+            glm::mat4 toNdc{1.f};
+            toNdc[0][0]         = 2.f;
+            toNdc[1][1]         = 2.f;
+            toNdc[3]            = glm::vec4{-1.f, -1.f, 0.f, 1.f};
+            const SbarRect sbar = sbarRect(); // the hand's status bar: the window has its own HUD
+            drawCanvas(toNdc, wholeCanvas, sbar.rows > 0.f ? sbar.uv : noMask);
+        }
 
-    if (stereoThisFrame && !noWindow)
+        if (stereoThisFrame && !noWindow)
+        {
+            highlights::drawFlash(); // the sync mark's flash, over everything the window shows (never the headset)
+        }
+    };
+    if (desk)
     {
-        highlights::drawFlash(); // the sync mark's flash, over everything the window shows (never the headset)
+        const seat::Scope owner(desk);
+        finishWindow();
     }
+    else
+        finishWindow();
     stereoThisFrame = false;
 }

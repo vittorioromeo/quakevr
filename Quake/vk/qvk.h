@@ -211,6 +211,7 @@ void      qvk_window_suspend (void); // outside passes, retire the hidden window
 qvk_image qvk_window_image (void);                                                           // ours, GL's rows; kept: screenshots and the loading panel read it
 bool      qvk_present (void);                                                                // true if queued for display, false if skipped
 void      qvk_constants (uint32_t settings);                                                 // the "lite" word: specialisation constant 1 of every program
+void      qvk_pipelines_warm_half_motion (const char *list);
 void      qvk_pipelines_warm (const char *list, const char *group, int samples);             // 0: all, else this MSAA level (compute at 1)
 int       qvk_pipelines_left (void);
 void      qvk_pipelines_stop (void);                                                               // the game is closing: none is begun any more

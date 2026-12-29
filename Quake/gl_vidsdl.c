@@ -938,8 +938,18 @@ VID_EndRendering -- QVR: Vulkan frame boundary
 */
 void VID_EndRendering (void) // QVR: Vulkan frame boundary
 {
+	// QVR BEGIN: finish the desktop view with its own seat active
 	if (!framebufs.token) // QVR: Android with VR running: no window image (VR_NoWindow, vr/vr_main.cpp)
+	{
+		// The headset's 2D pass restored its own seat. Finish the window with the
+		// same post settings, target and blend that SCR_DrawDeskSeat used.
+		const int desk = CL_SeatDesk ();
+		const int was = desk > 0 ? CL_SeatSet (desk) : 0;
 		R_PostProcess ();
+		if (desk > 0)
+			CL_SeatSet (was);
+	}
+	// QVR END
 
 	if (!scr_skipupdate)
 		// QVR BEGIN: the flat-screen tools' windows (the Rig Studio), last (vr/vr_imgui.cpp)

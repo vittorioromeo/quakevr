@@ -199,7 +199,7 @@ void R_ViewTargets (r_view_t *v, r_targets_t *t, int width, int height, qvk_form
 		Without (&t->depth1x);
 	v->depth1x = v->direct ? (qvk_image) {0} : v->samples > 1 ? t->depth1x : t->zbuffer;
 	if (motion)
-		Ensure (&t->motion, "taa motion", QVK_RGBA32F, width, height, v->eyes, 1, 0);
+		Ensure (&t->motion, "taa motion", (flags & R_TARGET_HALF_MOTION) ? QVK_RGBA16F : QVK_RGBA32F, width, height, v->eyes, 1, 0);
 	else
 		Without (&t->motion);
 	v->motion = motion ? t->motion : (qvk_image) {0};
@@ -315,7 +315,7 @@ enum
 	R_HOOKS_GATHER (H)
 #undef H
 	HAS_GATHERS,
-	HAS_VR_HiddenArea = HAS_GATHERS, HAS_VR_PortalMask, HAS_R_WorldPrepass, HAS_VR_SceneOpaque, HAS_R_WaterOpaque, HAS_R_WaterTranslucent, HAS_R_AliasTranslucent,
+	HAS_VR_HiddenArea = HAS_GATHERS, HAS_VR_PortalMask, HAS_R_AliasNear, HAS_R_WorldPrepass, HAS_VR_SceneOpaque, HAS_R_WaterOpaque, HAS_R_WaterTranslucent, HAS_R_AliasTranslucent,
 	HAS_R_ParticlesTranslucent, HAS_VR_SceneEffects, HAS_VR_SceneTranslucent, HAS_VR_ArenaXray, HAS_R_ViewModel, HAS_R_DebugLines, HAS_VR_Finish, HAS_COUNT
 };
 
@@ -456,7 +456,7 @@ static void Reactive (walk_t *w, bool on)
 // The profiler's names of the scene's draws: the suite's and the measurements' (vr_profile.cpp's phases, vr_profile_systems.cpp).
 // A hook that isn't here has scopes of its own, or none.
 static const char *const hookscopes[HAS_COUNT] = {
-	[HAS_R_World] = "world+brush", [HAS_R_Alias] = "alias", [HAS_R_Sprites] = "sprite models", [HAS_R_Particles] = "particles", [HAS_R_Sky] = "sky",
+	[HAS_R_World] = "world+brush", [HAS_R_AliasNear] = "near models", [HAS_R_Alias] = "alias", [HAS_R_Sprites] = "sprite models", [HAS_R_Particles] = "particles", [HAS_R_Sky] = "sky",
 	[HAS_R_WaterOpaque] = "water", [HAS_R_WaterTranslucent] = "water", [HAS_R_AliasTranslucent] = "alias", [HAS_R_ParticlesTranslucent] = "particles",
 	[HAS_VR_Haze] = "heat haze", [HAS_R_ViewModel] = "view model"};
 // Where vr_debug_lrz_probe draws: after this hook (6 was between two of what R_Alias draws; 1 is before the first).
@@ -467,7 +467,7 @@ static const uint8_t hookprobes[HAS_COUNT] = {
 
 static bool DrawBegins (qvk_cmd *c, int hook)
 {
-	const bool counted = hook == HAS_R_Alias && modelcount.left > 0;
+	const bool counted = (hook == HAS_R_Alias || hook == HAS_R_AliasNear) && modelcount.left > 0;
 	if (hookscopes[hook])
 		VR_ProfileBeginGPU (hookscopes[hook]);
 	if (counted)
@@ -749,6 +749,7 @@ static void DrawView (r_view_t *v)
 #undef H
 		for (i = HAS_GATHERS; i < HAS_COUNT; i++)
 			w.has[i] = true;
+		w.has[HAS_R_AliasNear] = w.has[HAS_R_Alias];
 		R_ViewUploads (v, true);
 	}
 	if (v->direct)
@@ -796,7 +797,7 @@ static void DrawView (r_view_t *v)
 	if ((w.want & ~w.real) >> R_IN_HALFPARTICLES & 1) // (the test's: gfx::prepareParticlesHalf makes its own)
 		v->halfparticles = Side (s, SIDE_HALFPARTICLES, "vr particles (half size)", QVK_RGBA16F, 2, 1, 0);
 	if (v->motion.id && v->samples > 1)
-		w.motionms = Side (s, SIDE_MOTION, "taa motion (samples)", QVK_RGBA32F, 1, v->samples, 0);
+		w.motionms = Side (s, SIDE_MOTION, "taa motion (samples)", qvk_image_info (v->motion)->format, 1, v->samples, 0);
 
 	Walk (&w, true);
 	Walk (&w, false);
@@ -883,6 +884,8 @@ void R_DrawRound (r_view_t *views, int count)
 #define H(name) name##_Frame (round_views, n + count);
 	R_HOOKS_FRAME (H)
 #undef H
+	if (!NOT_IN_PLAY)
+		R_ReserveWorldViews (n + count);
 	for (i = 0; i < n + count; i++)
 	{
 		R_SetupView (&round_views[i]);

@@ -55,7 +55,7 @@ static qvk_hdr hdr;
 static qvk_screen capture;
 static bool watchpresent;
 static qvk_pair requested;
-static unsigned extraImages;
+static unsigned extraImages, nextExtra, chainGeneration, partialGenerated;
 static qvk_image	   picture;
 
 static VkSurfaceKHR surface;
@@ -384,16 +384,24 @@ static bool MakeChain (void)
 	return true;
 }
 
+static bool Compatible (void)
+{
+	return now.chain && !stale && !vk_window_small && (now.watchRequested || (!vk_window_watch && !watchpresent)) && now.vsync == mode.vsync && now.requested == mode.output && now.latency == vk_reflex_wanted () && now.width == mode.width && now.height == mode.height;
+}
+
 static bool Ready (void)
 {
-	if (now.chain && now.reserved >= extraImages && !stale && !vk_window_small && (now.watchRequested || (!vk_window_watch && !watchpresent)) && now.vsync == mode.vsync && now.requested == mode.output && now.latency == vk_reflex_wanted () && now.width == mode.width && now.height == mode.height)
+	if (Compatible () && now.reserved >= extraImages)
 		return true;
 	// Do not block a resize of the mirror on an image that the compositor still owns.
 	if (now.pending && vkGetFenceStatus (vk.device, now.acquired) == VK_NOT_READY)
 		return false;
 	if (Sys_DoubleTime () < tryagain)
 		return false;
-	return (surface || MakeSurface ()) && MakeChain ();
+	if (!(surface || MakeSurface ()) || !MakeChain ())
+		return false;
+	++chainGeneration;
+	return true;
 }
 
 // Whether the swapchain's size is still the window's: "suboptimal" is said for less, on every present of some systems.
@@ -445,9 +453,25 @@ static void DrawHdr (qvk_image to)
 	vk_pipelines_patient (was);
 }
 
+unsigned qvk_pair_capacity (unsigned want, unsigned *generation)
+{
+	// Reconfigure at the normal acquire boundary. Never touch in-flight
+	// presents or create the swapchain from inside a recorded scene.
+	nextExtra = q_min (want, (unsigned) QVK_MAX_GENERATED);
+	*generation = chainGeneration;
+	if (!window || vk_lost || !Compatible () || now.reserved < nextExtra)
+		return 0;
+	return qvk_pair_limit (nextExtra, now.batchLimit);
+}
+
+unsigned qvk_pair_shown (void)
+{
+	return partialGenerated + vk_pace_generated ();
+}
+
 bool qvk_pair_request (const qvk_pair *p)
 {
-	if (!window || vk_lost || !p->count || p->count > QVK_MAX_GENERATED || !p->real.id || !p->hudless.id)
+	if (!window || vk_lost || !p->count || !Compatible () || p->count > qvk_pair_limit (QVK_MAX_GENERATED, now.batchLimit) || !p->real.id || !p->hudless.id)
 		return false;
 	for (unsigned n = 0; n < p->count; ++n)
 		if (!p->generated[n].id)
@@ -576,7 +600,10 @@ static VkResult Show (const qvk_pair *p)
 				if (sent == VK_ERROR_DEVICE_LOST)
 					return sent;
 				if (sent >= 0)
+				{
 					numbers.shown++;
+					++partialGenerated; // the real frame is always acquired last
+				}
 			}
 			return made;
 		}
@@ -632,7 +659,9 @@ bool qvk_present (void)
 	int tries;
 	const qvk_pair pair = requested;
 	requested = (qvk_pair) {0};
-	extraImages = pair.count;
+	extraImages = q_max (pair.count, nextExtra);
+	nextExtra = 0;
+	const unsigned generation = chainGeneration;
 	if (!window || vk_lost)
 		return false;
 	qvk_window_image ();
@@ -651,7 +680,7 @@ bool qvk_present (void)
 		VkResult r;
 		if (!Ready ())
 			break;
-		r = Show (pair.count ? &pair : NULL);
+		r = Show (pair.count && generation == chainGeneration ? &pair : NULL);
 		if (r == VK_SUCCESS)
 			return true;
 		if (r == VK_SUBOPTIMAL_KHR)
@@ -783,7 +812,7 @@ void vk_window_close (void) // before the images: the device is idle
 	watchpresent = false;
 	vk_pace_close ();
 	requested = (qvk_pair) {0};
-	extraImages = 0;
+	extraImages = nextExtra = 0;
 	hdr = (qvk_hdr) {0};
 	DropChain (&now, true);
 	vk_reflex_close ();

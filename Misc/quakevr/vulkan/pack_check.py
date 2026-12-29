@@ -143,6 +143,19 @@ def forms(out):
         wrong = [f"{n}: {k} {there[n][k]:#x}, not {v:#x}" for n, masks in MASKS.items() for k, v in masks.items() if there[n][k] != v]
         say(not wrong, f"{name}: what is written, read, stored and taken from the view, as the texts say" + "".join("\n        " + w for w in wrong))
         made = [pack_spirv.Module(m) for m in modules(folder, r)]
+        # Inspect actual fragment instructions in each shipped layout. The decal
+        # quad derivatives must precede clipping, even under the optimizer.
+        for program in ("permdecals_bake", "visor_layer"):
+            frag = made[there[program]["code"][1]]
+            ops = [(frag.words[i] & 0xffff, i) for i in frag.starts]
+            implicit, explicit, grad, kill = 87, 88, 4, 252  # OpImageSample*, ImageOperandsGrad, OpKill
+            if program == "permdecals_bake":
+                clip = next((i for op, i in ops if op == kill), -1)
+                before = {op for op, i in ops if i < clip}
+                say({207, 208} <= before and any(op == explicit and frag.words[i + 5] & grad for op, i in ops),
+                    f"{name}: decal gradients computed before clipping")
+            say(all(op != implicit for op, _ in ops) and any(op == explicit for op, _ in ops),
+                f"{name}: {program} uses explicit mip selection")
         versions, caps = {tuple(m.version) for m in made}, {c for m in made for c in m.capabilities}
         say(versions == {(1, 3)} and bool(caps & pack.VIEWPORT_INDEX) == (platform == "pc"),
             f"{name}: SPIR-V {', '.join('%d.%d' % v for v in versions)}, a viewport index from the vertex stage in {sum(bool(pack.VIEWPORT_INDEX & set(m.capabilities)) for m in made)} stages")

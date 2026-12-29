@@ -611,7 +611,7 @@ static void V_PolyBlend (seatview_t *sv) // QVR: splitscreen: the seat's blend
 		if (c)
 		{
 			memcpy (b.Color, sv->blend, sizeof (b.Color));
-			VR_BloodBlock (b.Blood, b.BloodViewport, b.BloodSize); // QVR: zero when no peripheral effect is active
+			VR_BloodBlock (b.Blood, b.BloodViewport, b.BloodSize, p.area); // QVR: zero when no peripheral effect is active
 			qvk_set_view (c, &none);
 			qvk_draw (c, &(qvk_draw_desc) {.state = &viewblend, .block = &b, .blocksize = sizeof (b), .count = 3});
 			R_EndPass (c);

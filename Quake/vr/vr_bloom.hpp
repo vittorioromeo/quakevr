@@ -30,9 +30,10 @@ void make(r_view_s& v);
 // Flatscreen play's window (vr_flatlook.cpp): the glow of `scene` (width x height, sampled bilinearly) at `strength`
 // (vr_bloom's other settings), in its own chain (a quarter of the scene's size, the strength in it), 0 for none. The
 // eyes' are untouched.
-[[nodiscard]] qvk_image makeFlat(qvk_tex scene, int width, int height, float strength);
+[[nodiscard]] qvk_image makeFlat(int seatIndex, qvk_tex scene, int width, int height, float strength);
 
 // VR stopped (stereo::releaseTargets): the eyes' and the spectator camera's chains freed (made again at their next use).
 void releaseTargets();
+void trimFlat(unsigned idle);
 
 } // namespace qvr::bloom

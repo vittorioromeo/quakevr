@@ -13,6 +13,9 @@
 #include "vr_backend.hpp"
 #include "vr_gatetransition.hpp"
 #include "vr_stereo.hpp"
+#include "cvars/vr_cvars_xr.hpp"
+#include "cvars/vr_cvars_misc_s.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
 #include "q_defs.h"
 #include "sys.h"
@@ -71,7 +74,8 @@ struct LoadState
     bool          starting      = false;    // the start's pipelines are being made
     int           pipelines     = 0;
     double        asked         = 0.0; // when they were asked for (Sys_DoubleTime)
-    unsigned      warmedSamples = 0;   // bit mask of queued sample counts
+    bool          warmedHalf    = false;
+    unsigned      warmedSamples = 0; // bit mask of queued sample counts
 };
 LoadState load;
 
@@ -451,9 +455,10 @@ extern "C" void VR_PipelinesStart(void)
     const int warm     = COM_CheckParm("-vkwarm");
     load.warmedSamples = COM_CheckParm("-vkfullwarm") ? ~0u : 0u;
     qvk_pipelines_warm(qvk_pipelines_txt, warm && warm + 1 < com_argc ? com_argv[warm + 1] : "start", 0);
-    load.pipelines = qvk_pipelines_left();
-    load.starting  = true;
-    load.asked     = Sys_DoubleTime();
+    load.warmedHalf = false;
+    load.pipelines  = qvk_pipelines_left();
+    load.starting   = true;
+    load.asked      = Sys_DoubleTime();
     VR_GPUStep("pipelines: %d begun", load.pipelines);
 }
 
@@ -471,12 +476,23 @@ extern "C" void VR_WarmSamples(int samples)
     }
 }
 
+extern "C" void VR_WarmHalfMotion()
+{
+    if (!load.warmedHalf)
+    {
+        load.warmedHalf = true;
+        qvk_pipelines_warm_half_motion(qvk_pipelines_txt);
+    }
+}
+
 extern "C" int VR_PipelinesPending(void)
 {
     if (load.starting && !qvk_pipelines_left())
     {
         load.starting = false;
         VR_GPUStep("pipelines: done in %.0f ms", (Sys_DoubleTime() - load.asked) * 1000.0);
+        if ((qvr::vr_xr_spacewarp.value || qvr::vr_spacewarp_test.value) && !qvr::vr_taa.value)
+            VR_WarmHalfMotion();
         if (qvk_device()->tiler && load.warmedSamples != ~0u)
         {
             VR_WarmSamples(1);
@@ -831,6 +847,10 @@ void begin(double start)
     {
         return; // (a command's load: begun at the command; its spawn and its client's start continue it)
     }
+    // Window settings have now run. Give the selected MSAA pipelines the
+    // map load to compile, before a local player or spectator needs them.
+    if (!framebufs.token && framebufs.scene.samples > 1 && qvk_device()->tiler)
+        VR_WarmSamples(framebufs.scene.samples);
     bar          = LoadBar{};
     bar.active   = true;
     bar.start    = start;

@@ -87,7 +87,7 @@ void R_DrawAliasModelsDepth (entity_t **ents, int count)
 	R_AliasPassBegin ();
 	aliasdepth = true;
 	for (i = 0; i < count; i++)
-		R_ALIAS_STEP ("alias shadow model", R_DrawAliasModel_Real (ents[i], ALIAS_DEPTH)); // QVR: (vr_tracy_render_detail)
+		R_ALIAS_STEP ("alias shadow model", R_DrawAliasModel_Real (ents[i], ALIAS_DEPTH, false)); // QVR: (vr_tracy_render_detail)
 	R_FlushAliasInstances (false);
 	aliasdepth = false;
 	R_AliasPassEnd ();
@@ -124,7 +124,7 @@ void R_DrawAliasModelsDepthLayered (const alias_caster_t *casters, int count, co
 	for (i = 0; i < count; i++)
 	{
 		aliasfaces = &casters[i];
-		R_ALIAS_STEP ("alias shadow model", R_DrawAliasModel_Real (casters[i].e, ALIAS_DEPTH)); // QVR: (vr_tracy_render_detail)
+		R_ALIAS_STEP ("alias shadow model", R_DrawAliasModel_Real (casters[i].e, ALIAS_DEPTH, false)); // QVR: (vr_tracy_render_detail)
 	}
 	R_FlushAliasInstances (false);
 	R_AliasSubmitShadows ();

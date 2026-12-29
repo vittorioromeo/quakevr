@@ -1,9 +1,10 @@
 # pipelines.txt -- the pipelines that are made before they are needed (DESIGN.md section 5): one a line,
-#   group  program  settings  planes  state  pass      # where OpenGL drew it; the golden scenes it was seen in
+#   group  program  settings  planes  state  pass  [first]    # where OpenGL drew it; the golden scenes it was seen in
 #
 # First made from the GL golden runs of the reference tree by Misc/quakevr/vulkan/pipelines.py (2026-12-26); from then on the
 # golden runs of the port add what is missing (-vkrecordpipelines).
 #
+# first     Schedule the first visible draws before optional variants. The group and sample filters still apply.
 # program   programs.txt's name with every axis in declaration order, e.g. vr_triangles[MODE=2,BLENDED=1,RETRO=0]
 #
 # group     start: loading and menus. play: desktop. quest: standalone. debug: diagnostic views.
@@ -37,6 +38,72 @@ start  gui                                                                      
 start  gui                                                                         -           -    MUL|RGBA|-|GUI|TRIANGLES                   post:RGBA16F/-/x1/v1                   # gl_draw.c: the window; the menus' backdrop in the software look
 start  palette_init[MODE=2]                                                        -           -    -                                          dispatch                               # gl_texmgr.c:2635; start_flat, start_quest, start_vr
 start  postprocess[PALETTIZE=0]                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:window/x1/v1                    # gl_rmain.c:476; start_flat, start_quest, start_vr
+# First draws on mixed seats, water, weather, SpaceWarp and HDR10 present.
+play alias_depth[POSEVERTTYPE=0] - 1 NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES scene:R11G11B10F+RGBA32F/D32FS8/x1/v1/rate
+# The first opaque and transparent 4x views, including a second local player.
+quest world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0] 0x80000080 1 NONE|RGBA|-|WORLD|TRIANGLES scene:RGBA16F/D24S8/x4/v1 first
+quest world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=1] 0x80000080 1 NONE|RGBA|-|WORLD|TRIANGLES scene:RGBA16F/D24S8/x4/v1 first
+quest grass - - NONE|RGBA|-|BLADES|TRIANGLES scene:RGBA16F/D24S8/x4/v1 first
+quest ambwebs - - ALPHA|RGBA|-|WEB|TRIANGLES scene:RGBA16F/D24S8/x4/v1 first
+quest grass_contact - - MUL|RGBA|-|BLADES|TRIANGLES scene:RGBA16F/D24S8/x4/v1 first
+quest sun_volume_composite - - PREMUL|RGBA|-|NONE|TRIANGLES scene:RGBA16F/D24S8/x4/v1 first
+quest water[OIT=0,DITHER=0] 0x80000000 - ALPHA|RGBA|-|WORLD_WIND|TRIANGLES scene:R11G11B10F/D24S8/x4/v1 first
+quest water[OIT=0,DITHER=0] 0x80000000 - ALPHA|RGBA|-|WORLD_WIND|TRIANGLES scene:RGBA16F/D24S8/x4/v1 first
+quest water[OIT=0,DITHER=0] 0x80000000 - NONE|RGBA|-|LIQUID|TRIANGLES scene:R11G11B10F/D24S8/x4/v1 first
+quest  dust_motes                                                                  -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x4/v1 first           # vr_amb_motes.cpp:464; msaa
+quest  sun_volume_composite                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x4/v1 first           # vr_amb_sunvol.cpp:812; msaa
+quest  ambwebs                                                                     -           -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v1 first           # vr_amb_webs.cpp:3345; msaa
+quest  oit_resolve[MSAA=1]                                                         -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1 first           # the port
+quest  rain                                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x4/v1 first           # vr_rain.cpp:376; msaa
+quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1 first           # r_world.c:697; msaa
+quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v1 first           # vr_gfx_gl.cpp:2773; msaa
+quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/D24S8/x4/v1 first              # vr_gfx_gl.cpp:2773; flat_aa
+quest  oit_resolve[MSAA=1]                                                         -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGBA16F/D24S8/x4/v1 first              # r_alias_meshpool.c, recorded
+quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1 first
+quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D24S8/x4/v1 first
+quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1 first
+quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1 first
+quest  sky_layers[DITHER=0]                                     -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D24S8/x4/v1 first
+quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                   -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D24S8/x4/v1 first
+quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                   -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA16F/D24S8/x4/v1 first
+quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                   -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D24S8/x4/v1 first
+quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                   -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D24S8/x4/v1 first
+quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1 first           # E6 x4 standalone light and caster forms
+quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x80000000  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:R11G11B10F/D24S8/x4/v1 first           # E6 x4 standalone light and caster forms
+quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                         0x80000000  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:R11G11B10F/D24S8/x4/v1 first           # E6 x4 standalone light and caster forms
+quest  water[OIT=1,DITHER=0]                                                       0x80000000  -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D24S8/x4/v1 first           # E6 x4 standalone light and caster forms
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1 first           # E6 x4 standalone light and caster forms
+quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1 first           # E6 x4 standalone light and caster forms
+quest  vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v1 first           # E7: reflections and retro textures
+quest  vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1 first              # E7: reflections and retro textures
+quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1 first           # E7 standalone decals on the reflected map
+quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=1]                            0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1 first           # E7 standalone decals on the reflected map
+quest  grass                     -   -   NONE|RGBA|-|BLADES|TRIANGLES          scene:R11G11B10F/D24S8/x4/v1 first
+quest  grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:R11G11B10F/D24S8/x4/v1 first
+quest  rain                                                                         -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D24S8/x4/v1 first              # E9: rain and splashes
+quest  rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x4/v1 first           # E9: splashes in the same pass as rain
+quest  rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D24S8/x4/v1 first              # E9: splashes in the same pass as rain
+quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                 scene:RGBA16F/D24S8/x4/v1 first              # D3 model checks
+quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80000000  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES       scene:RGBA16F/D24S8/x4/v1 first              # D3 model checks
+quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                        0x80000000  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES       scene:RGBA16F/D24S8/x4/v1 first              # D3 model checks
+play flat_hdr_present - - NONE|RGBA|-|NONE|TRIANGLES scene:RGB10_A2/-/x1/v1/flipped
+play spacewarp - - NONE|RGBA|-|NONE|TRIANGLES scene:RGBA16F/D16/x1/v1/flipped
+play spacewarp - - NONE|RGBA|-|NONE|TRIANGLES scene:RGBA16F/D24S8/x1/v1/flipped
+play spacewarp - - NONE|RGBA|-|NONE|TRIANGLES scene:RGBA16F/D32F/x1/v1/flipped
+play spacewarp - - NONE|RGBA|-|NONE|TRIANGLES scene:RGBA16F/D32FS8/x1/v1/flipped
+play water[OIT=0,DITHER=0] - - ALPHA|RGBA|-|WORLD_WIND|TRIANGLES scene:R11G11B10F/D32FS8/x4/v1/rate
+play water[OIT=0,DITHER=0] - - ALPHA|RGBA|-|WORLD_WIND|TRIANGLES scene:RGBA16F/D32FS8/x4/v1
+play water[OIT=0,DITHER=0] - - NONE|RGBA|-|LIQUID|TRIANGLES scene:R11G11B10F/D32FS8/x4/v1/rate
+play water[OIT=0,DITHER=0] - - NONE|RGBA|MOTION|LIQUID|TRIANGLES scene:R11G11B10F+RGBA32F/D32FS8/x1/v1/rate
+quest flat_hdr_present - - NONE|RGBA|-|NONE|TRIANGLES scene:RGB10_A2/-/x1/v1/flipped
+quest grass_contact - - MUL|RGBA|-|BLADES|TRIANGLES scene:RGBA16F/D24S8/x1/v1
+quest rain - - PREMUL|RGBA|-|NONE|TRIANGLES scene:RGB10_A2/D24S8/x4/v1
+quest rain_splash - - PREMUL|RGBA|-|NONE|TRIANGLES scene:RGB10_A2/D24S8/x4/v1
+quest spacewarp - - NONE|RGBA|-|NONE|TRIANGLES scene:RGBA16F/D16/x1/v1/flipped
+quest spacewarp - - NONE|RGBA|-|NONE|TRIANGLES scene:RGBA16F/D24S8/x1/v1/flipped
+quest spacewarp - - NONE|RGBA|-|NONE|TRIANGLES scene:RGBA16F/D32F/x1/v1/flipped
+quest spacewarp - - NONE|RGBA|-|NONE|TRIANGLES scene:RGBA16F/D32FS8/x1/v1/flipped
+quest sun_volume_composite - - PREMUL|RGBA|-|NONE|TRIANGLES scene:RGB10_A2/D24S8/x4/v1
 play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              -           1    NONE|RGBA|MOTION|MDL|TRIANGLES             scene:R11G11B10F+RGBA32F/D32FS8/x1/v1  # r_alias_meshpool.c:23; taa
 play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D32FS8/x1/v1          # r_alias_meshpool.c:23; 5 scenes
 play   alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D32FS8/x4/v1          # r_alias_meshpool.c:23; 51 scenes
@@ -583,18 +650,17 @@ quest  alias_depth[POSEVERTTYPE=1]                                              
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|-|IQM|TRIANGLES              shadow:-/D32F/x1/v1                    # r_alias_meshpool.c:23; msaa
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # r_alias_meshpool.c:23; taa
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:R11G11B10F/D24S8/x1/v1           # r_alias_meshpool.c:23; 52 scenes
-quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:R11G11B10F/D24S8/x4/v1           # r_alias_meshpool.c:23; msaa
+quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:R11G11B10F/D24S8/x4/v1 first           # r_alias_meshpool.c:23; msaa
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:R11G11B10F/D32FS8/x4/v1          # r_alias_meshpool.c:23; msaa
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:RGB10_A2/D24S8/x1/v1             # r_alias_meshpool.c:23; post_tone
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:RGBA16F+RGBA32F/D24S8/x1/v1      # r_alias_meshpool.c:23; flat_aa
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:RGBA16F/D24S8/x1/v1              # r_alias_meshpool.c:23; 12 scenes
-quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:RGBA16F/D24S8/x4/v1              # r_alias_meshpool.c:23; flat_aa
+quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:RGBA16F/D24S8/x4/v1 first              # r_alias_meshpool.c:23; flat_aa
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D32FS8/x4/v1          # r_alias_meshpool.c:23; msaa
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x80000000  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:R11G11B10F/D32FS8/x4/v1          # r_alias_meshpool.c:23; msaa
 quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                         0x80000000  1    NONE|RGBA|-|IQM|TRIANGLES                  scene:R11G11B10F/D32FS8/x4/v1          # r_alias_meshpool.c:23; msaa
 quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                         0x80000000  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:R11G11B10F/D32FS8/x4/v1          # r_alias_meshpool.c:23; msaa
 quest  dust_motes                                                                  -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x1/v1           # vr_amb_motes.cpp:464, vr_amb_motes.cpp:523; 29 scenes
-quest  dust_motes                                                                  -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x4/v1           # vr_amb_motes.cpp:464; msaa
 quest  dust_motes                                                                  -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v1          # vr_amb_motes.cpp:464; msaa
 quest  dust_motes                                                                  -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGB10_A2/D24S8/x1/v1             # vr_amb_motes.cpp:523; post_tone
 quest  dust_motes                                                                  -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D24S8/x1/v1              # vr_amb_motes.cpp:523; flat_beam, flat_water, post_tone
@@ -605,12 +671,10 @@ quest  light_shafts                                                             
 quest  light_shafts                                                                -           -    PREMUL|RGBA|-|VEC4_4|TRIANGLES             scene:RGBA16F/D24S8/x1/v1              # vr_amb_shafts.cpp:1373; flat_beam, flat_water
 quest  sun_volume_cached                                                           -           -    NONE|RGBA|-|NONE|TRIANGLES                 half:RGBA16F/-/x1/v1                   # vr_amb_sunvol.cpp:799; 38 scenes
 quest  sun_volume_composite                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x1/v1           # vr_amb_sunvol.cpp:812; 29 scenes
-quest  sun_volume_composite                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x4/v1           # vr_amb_sunvol.cpp:812; msaa
 quest  sun_volume_composite                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v1          # vr_amb_sunvol.cpp:812; msaa
 quest  sun_volume_composite                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGB10_A2/D24S8/x1/v1             # vr_amb_sunvol.cpp:812; post_tone, world_depthwrite
 quest  sun_volume_composite                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D24S8/x1/v1              # vr_amb_sunvol.cpp:812; 9 scenes
 quest  ambwebs                                                                     -           -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:R11G11B10F/D24S8/x1/v1           # vr_amb_webs.cpp:3345; 31 scenes
-quest  ambwebs                                                                     -           -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v1           # vr_amb_webs.cpp:3345; msaa
 quest  ambwebs                                                                     -           -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:R11G11B10F/D32FS8/x4/v1          # vr_amb_webs.cpp:3345; msaa
 quest  ambwebs                                                                     -           -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:RGB10_A2/D24S8/x1/v1             # vr_amb_webs.cpp:3345; post_tone
 quest  ambwebs                                                                     -           -    ALPHA|RGBA|-|WEB|TRIANGLES                 scene:RGBA16F/D24S8/x1/v1              # vr_amb_webs.cpp:3345; 9 scenes
@@ -630,7 +694,6 @@ quest  moss                                                                     
 quest  oit_resolve[MSAA=0]                                                         -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:R11G11B10F/D24S8/x1/v1           # gl_rmain.c:2066; water
 quest  oit_resolve[MSAA=1]                                                         -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1          # gl_rmain.c:2066; msaa
 quest  oit_resolve[MSAA=1]                                                         -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # the port
-quest  oit_resolve[MSAA=1]                                                         -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # the port
  quest oit_resolve[MSAA=1]                                                         -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:R11G11B10F/D24S8/x4/v2           # recorded by the port: portal, portal_loop, a gate at one eye's edge, eyes.py
 quest  palette_postprocess                                                         -           -    -                                          dispatch                               # gl_texmgr.c:2685; flat_retro, softemu
 quest  particles[OIT=0,DITHER=0]                                                   -           -    ALPHA|RGBA|-|POINTS|TRIANGLES              scene:R11G11B10F/D24S8/x1/v1           # r_part.c:743; particles_classic
@@ -644,13 +707,11 @@ quest  postprocess[PALETTIZE=2]                                                 
 quest  postprocess[PALETTIZE=2]                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 eye:RGBA8/-/x1/v1                      # gl_rmain.c:476; softemu
 quest  postprocess[PALETTIZE=2]                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:window/x1/v1                    # gl_rmain.c:476; flat_retro, softemu
 quest  rain                                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x1/v1           # vr_rain.cpp:376; 18 scenes
-quest  rain                                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x4/v1           # vr_rain.cpp:376; msaa
 quest  rain                                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v1          # vr_rain.cpp:376; msaa
 quest  rain                                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGB10_A2/D24S8/x1/v1             # vr_rain.cpp:376; post_tone, world_depthwrite
 quest  rain                                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D24S8/x1/v1              # vr_rain.cpp:376; 7 scenes
 quest  sky_cubemap[ANIM=0,DITHER=0]                                                -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x1/v1           # r_world.c:697; 5 scenes
 quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x1/v1           # r_world.c:697; 26 scenes
-quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # r_world.c:697; msaa
 quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1          # r_world.c:697; msaa
 quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x1/v1             # r_world.c:697; post_tone, world_depthwrite
 quest  sky_layers[DITHER=0]                                                        -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D24S8/x1/v1              # r_world.c:697; 9 scenes
@@ -717,11 +778,9 @@ quest  taa_resolve                                                              
 quest  vr_triangles_motion                                                         -           -    NONE|RGBA|MOTION|GFX|TRIANGLES             scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # vr_gfx_gl.cpp:1698; taa
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # vr_gfx_gl.cpp:2773; taa
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/D24S8/x1/v1           # vr_gfx_gl.cpp:2773; 40 scenes
-quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v1           # vr_gfx_gl.cpp:2773; msaa
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/D32FS8/x4/v1          # vr_gfx_gl.cpp:2773; msaa
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F+RGBA32F/D24S8/x1/v1      # vr_gfx_gl.cpp:2773; flat_aa
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/D24S8/x1/v1              # vr_gfx_gl.cpp:2773; 9 scenes
-quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/D24S8/x4/v1              # vr_gfx_gl.cpp:2773; flat_aa
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:window/x1/v1                    # vr_gfx_gl.cpp:2773; 64 scenes
 quest  upscale_compose                                                             -           -    NONE|RGBA|-|NONE|TRIANGLES                 post:RGBA16F/-/x1/v1                   # vr_upscale.cpp:725; flat_aa
 quest  viewblend                                                                   -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:R11G11B10F/-/x1/v1               # vr_stereo.cpp
@@ -742,7 +801,7 @@ quest  warpscale[WARP=0]                                                        
 quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/-/x1/v1/flipped              # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp
-quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA16F/-/x1/v1                  # vr_gfx_gl.cpp
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA16F/-/x1/v1 first                  # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/-/x1/v1/flipped              # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # vr_gfx_gl.cpp
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 eye:RGBA8/-/x1/v2/flipped              # vr_gfx_gl.cpp
@@ -837,7 +896,7 @@ quest  bullet_trails                                                            
 quest  bullet_trails                                                               -           -    ALPHA|RGBA|-|VEC4_3|TRIANGLES              scene:RGBA16F/D24S8/x4/v1              # the port: E5's passes
 quest  bullet_trails                                                               -           -    ALPHA|RGBA|-|VEC4_3|TRIANGLES              scene:RGBA16F/D24S8/x4/v2              # the port: E5's passes
 quest  flat_look                                                                   -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGB10_A2/-/x1/v1                 # the port: E5's passes
-quest  flat_look                                                                   -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v1                  # the port: E5's passes
+quest  flat_look                                                                   -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA16F/-/x1/v1 first                  # the port: E5's passes
 quest  heat_haze                                                                   -           -    NONE|RGBA|-|VEC4|TRIANGLES                 scene:R11G11B10F/D24S8/x1/v1           # the port: E5's passes
 quest  heat_haze                                                                   -           -    NONE|RGBA|-|VEC4|TRIANGLES                 scene:R11G11B10F/D24S8/x1/v2           # the port: E5's passes
 quest  heat_haze                                                                   -           -    NONE|RGBA|-|VEC4|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v1           # the port: E5's passes
@@ -855,7 +914,7 @@ quest  postprocess[PALETTIZE=1]                                                 
 quest  postprocess[PALETTIZE=2]                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA8/-/x1/v1/flipped            # the port: E5's passes
 quest  postprocess[PALETTIZE=2]                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGBA8/-/x1/v2/flipped            # the port: E5's passes
 quest  scene_distances[SAMPLES=0]                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R32F/-/x1/v2                     # the port: E5's passes
-quest  scene_distances[SAMPLES=1]                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R32F/-/x1/v1                     # the port: E5's passes
+quest  scene_distances[SAMPLES=1]                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R32F/-/x1/v1 first                     # the port: E5's passes
 quest  scene_distances[SAMPLES=1]                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R32F/-/x1/v2                     # the port: E5's passes
  quest gate_transition                                                             -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/-/x1/v2               # recorded by the port: portal, portal_loop, a gate at one eye's edge, eyes.py
 debug  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              -           1    NONE|RGBA|WIRE|MDL|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v1          # r_alias_meshpool.c:23; world_debug
@@ -902,7 +961,7 @@ quest  alias[OIT=0,MODE=0,ALPHATEST=1,POSEVERTTYPE=0]                           
 quest  alias[OIT=0,MODE=0,ALPHATEST=1,POSEVERTTYPE=0]                              0x80000000  1    NONE|RGBA|WIRE+COVERAGE|MDL|TRIANGLES      scene:RGBA16F/D24S8/x4/v1              # r_alias_meshpool.c, recorded
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              scene:RGBA16F+RGBA32F/D24S8/x1/v1      # r_alias_meshpool.c, recorded
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              scene:RGBA16F/D24S8/x1/v1              # r_alias_meshpool.c, recorded
-quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              scene:RGBA16F/D24S8/x4/v1              # r_alias_meshpool.c, recorded
+quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              scene:RGBA16F/D24S8/x4/v1 first              # r_alias_meshpool.c, recorded
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|-|IQM|TRIANGLES              scene:RGBA16F+RGBA32F/D24S8/x1/v1      # r_alias_meshpool.c, recorded
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|-|IQM|TRIANGLES              scene:RGBA16F/D24S8/x1/v1              # r_alias_meshpool.c, recorded
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|-|IQM|TRIANGLES              scene:RGBA16F/D24S8/x4/v1              # r_alias_meshpool.c, recorded
@@ -913,7 +972,6 @@ play   alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                           
 play   alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    OIT|RGBA|DEPTH_CLAMP|IQM|TRIANGLES         scene:RGBA16F+R8/D32FS8/x1/v1          # r_alias_meshpool.c, recorded
 quest  alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    OIT|RGBA|DEPTH_CLAMP|MDL|TRIANGLES         scene:RGBA16F+R8/D24S8/x4/v1           # r_alias_meshpool.c, recorded
 quest  alias[OIT=1,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    OIT|RGBA|DEPTH_CLAMP|IQM|TRIANGLES         scene:RGBA16F+R8/D24S8/x4/v1           # r_alias_meshpool.c, recorded
-quest  oit_resolve[MSAA=1]                                                         -           -    ALPHA|RGBA|-|NONE|TRIANGLES                scene:RGBA16F/D24S8/x4/v1              # r_alias_meshpool.c, recorded
 quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    ALPHA|RGBA|DEPTH_CLAMP|MDL|TRIANGLES       scene:RGBA16F/D24S8/x4/v1              # r_alias_meshpool.c, recorded
 quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    ALPHA|RGBA|DEPTH_CLAMP|IQM|TRIANGLES       scene:RGBA16F/D24S8/x4/v1              # r_alias_meshpool.c, recorded
 quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    ALPHA|RGBA|DEPTH_CLAMP|IQM|TRIANGLES       scene:RGBA16F/D24S8/x1/v1              # r_alias_meshpool.c, recorded
@@ -948,18 +1006,14 @@ quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                           
 quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=0]                              0x80000000  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:R11G11B10F/D24S8/x4/v2
 quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:R11G11B10F/D24S8/x4/v1
 quest  alias[OIT=0,MODE=0,ALPHATEST=0,POSEVERTTYPE=1]                              0x80000000  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:R11G11B10F/D24S8/x4/v2
-quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              scene:R11G11B10F/D24S8/x4/v1
+quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              scene:R11G11B10F/D24S8/x4/v1 first
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|-|MDL|TRIANGLES              scene:R11G11B10F/D24S8/x4/v2
 quest  alias_depth[POSEVERTTYPE=0]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:R11G11B10F/D24S8/x4/v2
 quest  alias_depth[POSEVERTTYPE=1]                                                 0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|IQM|TRIANGLES    scene:R11G11B10F/D24S8/x4/v2
 quest  tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v2
 quest  vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v2
-quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1
 quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v2
-quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D24S8/x4/v1
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D24S8/x4/v2
-quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1
-quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1
 quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v2
 play   tube                                                                        -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:RGB10_A2/D32FS8/x4/v1            # E1: the port's runs
 play   vr_particles[PARTICLE_FORM=0,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -           -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGB10_A2/D32FS8/x4/v1            # E1: the port's runs
@@ -1004,7 +1058,7 @@ quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                   
 quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1             # E1: the port's runs
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/-/x1/v1               # E1: the port's runs
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v2           # E1: the port's runs
-quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/-/x1/v1/flipped            # E1: the port's runs
+quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/-/x1/v1/flipped first            # E1: the port's runs
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                                      -           -    ALPHA|RGBA|-|GFX|TRIANGLES                 scene:RGBA8/-/x1/v2/flipped            # E1: the port's runs
 quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v2           # E1: the port's runs
 quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                                      -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGB10_A2/D24S8/x4/v1             # E1: the port's runs
@@ -1606,24 +1660,13 @@ play   vr_triangles[MODE=2,BLENDED=1,RETRO=0]                   -           -   
 play   vr_triangles[MODE=2,BLENDED=1,RETRO=1]                   -           -    MOD|RGBA|-|GFX|TRIANGLES                   scene:R11G11B10F/D32FS8/x4/v1/rate  # vr_decals.cpp: retro entity decals
 quest  alias_depth[POSEVERTTYPE=0]                              0x80000000  1    NONE|NO_COLOR|DEPTH_CLAMP|MDL|TRIANGLES    scene:RGBA16F/D24S8/x4/v1
 quest  sky_layers[DITHER=0]                                     -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D24S8/x4/v1
-quest  sky_layers[DITHER=0]                                     -           -    NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D24S8/x4/v1
 quest  vr_particles_half                                        -           -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1
-quest  vr_triangles[MODE=0,BLENDED=0,RETRO=0]                   -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D24S8/x4/v1
 quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                   -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:R11G11B10F/D24S8/x4/v1
 quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                   -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA16F/D24S8/x4/v1
-quest  vr_triangles[MODE=1,BLENDED=1,RETRO=0]                   -           -    ALPHA_ADD|RGBA|-|GFX|TRIANGLES             scene:RGBA16F/D24S8/x4/v1
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=0]                   -           -    MOD|RGBA|-|GFX|TRIANGLES                   scene:R11G11B10F/D24S8/x4/v1
-quest  vr_triangles[MODE=3,BLENDED=0,RETRO=0]                   -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D24S8/x4/v1
-quest  vr_triangles[MODE=4,BLENDED=0,RETRO=0]                   -           -    NONE|RGBA|-|GFX|TRIANGLES                  scene:RGBA16F/D24S8/x4/v1
-quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
-quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                         0x80000000  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES        scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
 quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                         0x80000000  1    NONE|RGBA|-|IQM|TRIANGLES                  scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
-quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                         0x80000000  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES        scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
 quest  water[OIT=1,DITHER=0]                                                       0x80000000  -    OIT|RGBA|-|LIQUID|TRIANGLES                scene:RGBA16F+R8/D24S8/x4/v1           # E6 x4 standalone light and caster forms
 quest  water[OIT=1,DITHER=0]                                                       0x80000000  -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D24S8/x1/v1           # E6 x4 standalone light and caster forms
-quest  water[OIT=1,DITHER=0]                                                       0x80000000  -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D24S8/x4/v1           # E6 x4 standalone light and caster forms
-quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
-quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
 quest  world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 0x80000000  -    OIT|RGBA|-|LIQUID|TRIANGLES                scene:RGBA16F+R8/D24S8/x4/v1           # E6 x4 standalone light and caster forms
 quest  world_unlit[DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
 quest  world_unlit_nomarks[DITHER=0,WORLD_ARRAYS=1]                                0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E6 x4 standalone light and caster forms
@@ -1660,18 +1703,14 @@ play   vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_
 play   vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v2          # E7: reflections and retro textures
 play   vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=1,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGBA16F/-/x1/v2                  # E7: reflections and retro textures
 play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                             -          1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:R11G11B10F/D32FS8/x4/v2          # E7: reflections and retro textures
-quest  envmap_average                                                               -          -    -                                          dispatch                               # E7: reflections and retro textures
+quest  envmap_average                                                               -          -    -                                          dispatch first                               # E7: reflections and retro textures
 quest  vr_particles[PARTICLE_FORM=2,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v1           # E7: reflections and retro textures
 quest  vr_particles[PARTICLE_FORM=2,PARTICLE_HALF=1,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGBA16F/-/x1/v1                  # E7: reflections and retro textures
-quest  vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v1           # E7: reflections and retro textures
 quest  vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v2           # E7: reflections and retro textures
 quest  vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGB10_A2/D24S8/x4/v1             # E7: reflections and retro textures
-quest  vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1              # E7: reflections and retro textures
 quest  vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=1,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGBA16F/-/x1/v1                  # E7: reflections and retro textures
 quest  vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=1,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGBA16F/-/x1/v2                  # E7: reflections and retro textures
 quest  vr_triangles[MODE=2,BLENDED=1,RETRO=1]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E7: reflections and retro textures
-quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E7 standalone decals on the reflected map
-quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=1]                            0x80000080  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E7 standalone decals on the reflected map
 play   ambwebs                   -   -   ALPHA|RGBA|-|WEB|TRIANGLES            scene:R11G11B10F/D32FS8/x1/v1/rate
 play   ambwebs                   -   -   ALPHA|RGBA|-|WEB|TRIANGLES            scene:R11G11B10F/D32FS8/x1/v2
 play   ambwebs                   -   -   ALPHA|RGBA|-|WEB|TRIANGLES            scene:R11G11B10F/D32FS8/x1/v2/rate
@@ -2022,11 +2061,9 @@ play   grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           s
 play   grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:R11G11B10F/D32FS8/x4/v1/rate
 play   grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:R11G11B10F/D32FS8/x4/v2
 play   grass_shadow              -   -   NONE|NO_COLOR|-|NONE|TRIANGLES        shadow:-/D32F/x1/v1
-quest  grass                     -   -   NONE|RGBA|-|BLADES|TRIANGLES          scene:R11G11B10F/D24S8/x4/v1
 quest  grass                     -   -   NONE|RGBA|-|BLADES|TRIANGLES          scene:R11G11B10F/D24S8/x4/v2
 quest  grass                     -   -   NONE|RGBA|-|BLADES|TRIANGLES          scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80/v2
 quest  grass                     -   -   NONE|RGBA|-|BLADES|TRIANGLES          scene:RGBA8/D24S8/x4/v2
-quest  grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:R11G11B10F/D24S8/x4/v1
 quest  grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:R11G11B10F/D24S8/x4/v2
 quest  grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80/v2
 quest  grass_contact             -   -   MUL|RGBA|-|BLADES|TRIANGLES           scene:RGBA8/D24S8/x4/v2
@@ -2083,7 +2120,6 @@ quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                              
 play   rain                                                                         -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v1/rate     # E9: rain and splashes
 play   rain                                                                         -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v2          # E9: rain and splashes
 quest  rain                                                                         -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x4/v2           # E9: rain and splashes
-quest  rain                                                                         -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D24S8/x4/v1              # E9: rain and splashes
 play   rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D32FS8/x1/v1          # E9: splashes in the same pass as rain
 play   rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v1          # E9: splashes in the same pass as rain
 play   rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v1/rate     # E9: splashes in the same pass as rain
@@ -2092,12 +2128,10 @@ play   rain_splash                                                              
 play   rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGB10_A2/D32FS8/x4/v1            # E9: splashes in the same pass as rain
 play   rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D32FS8/x4/v1             # E9: splashes in the same pass as rain
 quest  rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x1/v1           # E9: splashes in the same pass as rain
-quest  rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x4/v1           # E9: splashes in the same pass as rain
 quest  rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D24S8/x4/v2           # E9: splashes in the same pass as rain
 quest  rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v1          # E9: splashes in the same pass as rain
 quest  rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGB10_A2/D24S8/x1/v1             # E9: splashes in the same pass as rain
 quest  rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D24S8/x1/v1              # E9: splashes in the same pass as rain
-quest  rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D24S8/x4/v1              # E9: splashes in the same pass as rain
 quest  world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=1]                                 0x80000000  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E9 mobile retro world wetness and decals
 quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            0x80000000  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E9 mobile retro world wetness and decals
 quest  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=1]                            0x80000000  1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D24S8/x4/v1           # E9 mobile retro world wetness and decals
@@ -2224,15 +2258,15 @@ play   visor_layer                                                              
 play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/-/x1/v1                    # F5: visor and panels
 play   vr_triangles[MODE=4,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/-/x1/v1                  # F5: visor and panels
 play   vr_triangles[MODE=4,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/-/x1/v1                    # F5: visor and panels
-quest  visor_layer                                                                  -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/-/x1/v1                  # F5: visor and panels
+quest  visor_layer                                                                  -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/-/x1/v1 first                  # F5: visor and panels
 quest  visor_layer                                                                  -          -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA8/-/x1/v1                    # F5: visor and panels
-quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|B|-|GFX|TRIANGLES                   scene:RGBA8/-/x1/v1                    # F5: visor and panels
-quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|G|-|GFX|TRIANGLES                   scene:RGBA8/-/x1/v1                    # F5: visor and panels
-quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/-/x1/v1                  # F5: visor and panels
-quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/-/x1/v1                    # F5: visor and panels
-quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|R|-|GFX|TRIANGLES                   scene:RGBA8/-/x1/v1                    # F5: visor and panels
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|B|-|GFX|TRIANGLES                   scene:RGBA8/-/x1/v1 first                    # F5: visor and panels
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|G|-|GFX|TRIANGLES                   scene:RGBA8/-/x1/v1 first                    # F5: visor and panels
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/-/x1/v1 first                  # F5: visor and panels
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/-/x1/v1 first                    # F5: visor and panels
+quest  vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                       -          -    PREMUL|R|-|GFX|TRIANGLES                   scene:RGBA8/-/x1/v1 first                    # F5: visor and panels
 quest  vr_triangles[MODE=4,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/-/x1/v1                  # F5: visor and panels
-quest  vr_triangles[MODE=4,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/-/x1/v1                    # F5: visor and panels
+quest  vr_triangles[MODE=4,BLENDED=1,RETRO=0]                                       -          -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA8/-/x1/v1 first                    # F5: visor and panels
 play   grass                                                                       -           -    NONE|RGBA|-|BLADES|TRIANGLES               scene:R11G11B10F/D32FS8/x4/v2/rate     # F5 panels and effects on the multiview MSAA scene
 play   grass_contact                                                               -           -    MUL|RGBA|-|BLADES|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v2/rate     # F5 panels and effects on the multiview MSAA scene
 play   heat_haze                                                                   -           -    NONE|RGBA|-|VEC4|TRIANGLES                 scene:R11G11B10F/D32FS8/x4/v2/rate     # F5 panels and effects on the multiview MSAA scene
@@ -2451,11 +2485,9 @@ quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                      
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        -           1    NONE|RGBA|MOTION|MDL|TRIANGLES            scene:R11G11B10F+RGBA32F/D24S8/x1/v1   # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                 scene:RGB10_A2/D24S8/x1/v1             # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                 scene:RGB10_A2/D24S8/x4/v1             # D3 model checks
-quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                 scene:RGBA16F/D24S8/x4/v1              # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                 scene:RGBA16F/D24S8/x4/v2              # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80000000  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES       scene:RGB10_A2/D24S8/x1/v1             # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80000000  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES       scene:RGB10_A2/D24S8/x4/v1             # D3 model checks
-quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80000000  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES       scene:RGBA16F/D24S8/x4/v1              # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80000000  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES       scene:RGBA16F/D24S8/x4/v2              # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80020000  1    NONE|RGBA|-|MDL|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v1           # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80020000  1    NONE|RGBA|-|MDL|TRIANGLES                 scene:RGB10_A2/D24S8/x4/v1             # D3 model checks
@@ -2467,7 +2499,6 @@ quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                      
 quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                        0x80000000  1    NONE|RGBA|-|IQM|TRIANGLES                 scene:RGBA16F/D24S8/x4/v1              # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                        0x80000000  1    NONE|RGBA|-|IQM|TRIANGLES                 scene:RGBA16F/D24S8/x4/v2              # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                        0x80000000  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES       scene:RGB10_A2/D24S8/x4/v1             # D3 model checks
-quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                        0x80000000  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES       scene:RGBA16F/D24S8/x4/v1              # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                        0x80000000  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES       scene:RGBA16F/D24S8/x4/v2              # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                        0x80020000  1    NONE|RGBA|-|IQM|TRIANGLES                 scene:R11G11B10F/D24S8/x4/v1           # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                        0x80020000  1    NONE|RGBA|-|IQM|TRIANGLES                 scene:RGB10_A2/D24S8/x4/v1             # D3 model checks
@@ -2713,3 +2744,9 @@ play  vr_triangles[MODE=3,BLENDED=0,RETRO=0]  -  -  NONE|RGBA|-|GFX|TRIANGLES  s
 play  vr_triangles[MODE=4,BLENDED=0,RETRO=0]  -  -  NONE|RGBA|-|GFX|TRIANGLES  scene:RGBA16F/D32FS8/x1/v1
 play  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]  -  1  NONE|RGBA|MOTION|WORLD|TRIANGLES  scene:R11G11B10F+RGBA32F/D32FS8/x1/v1
 play  world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]  0x40000000  1  NONE|RGBA|MOTION|WORLD|TRIANGLES  scene:R11G11B10F+RGBA32F/D32FS8/x1/v1
+play   dust_motes                                                                  -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D32FS8/x1/v1             # flat HDR, no MSAA
+play   light_shafts                                                                -           -    PREMUL|RGBA|-|VEC4_4|TRIANGLES             scene:RGBA16F/D32FS8/x1/v1             # flat HDR, no MSAA
+play   moss                                                                        -           -    NONE|RGBA|-|BLADES|TRIANGLES               scene:RGBA16F/D32FS8/x1/v1             # flat HDR, no MSAA
+play   rain                                                                        -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D32FS8/x1/v1             # flat HDR, no MSAA
+play   vr_triangles[MODE=0,BLENDED=1,RETRO=0]                                      -           -    PREMUL|RGBA|-|GFX|TRIANGLES                scene:RGBA16F/D32FS8/x1/v1             # flat HDR, no MSAA
+play   rain_splash                                                                 -           -    PREMUL|RGBA|-|NONE|TRIANGLES               scene:RGBA16F/D32FS8/x1/v1             # flat HDR, no MSAA

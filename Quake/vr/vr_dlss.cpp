@@ -2,6 +2,7 @@
 
 #include "vr_api_runtime.h" // (VR_StartupTracing: NGX's start waited for only after the start-up)
 #include "vr_dlss.hpp"
+#include "sys.h"
 #include "Zancle/Base/Memcpy.hpp"
 #include "vk/vk_ngx.hpp"
 
@@ -373,7 +374,7 @@ bool evaluate(const Inputs& in)
     if (d.initPending || !d.api || ow <= 0 || oh <= 0 || rw <= 0 || rh <= 0 || in.view < 0 || in.view >= kViews)
         return false;
     const auto& target = *in.target;
-    if (!target.composite.id || !target.depth1x.id || !target.motion.id)
+    if (!target.composite.id || !target.depth1x.id || !in.motion.id)
         return false;
     auto&            v      = d.views[in.view];
     const qvk_format format = qvk_image_info(target.composite)->format;
@@ -404,7 +405,7 @@ bool evaluate(const Inputs& in)
                            qvk_stream_cmd(target.stream),
                            target.composite,
                            target.depth1x,
-                           target.motion,
+                           in.motion,
                            in.reactive,
                            v.out,
                            why,
@@ -443,7 +444,7 @@ bool evaluate(const Inputs& in)
     // (frame generation's inputs, later this frame: vr_dlssfg.cpp)
     FrameInputs& f = d.frame;
     f.depth        = target.depth1x;
-    f.motion       = target.motion;
+    f.motion       = in.motion;
     f.renderWidth  = rw;
     f.renderHeight = rh;
     f.jitterX      = in.jitterX;
@@ -605,7 +606,12 @@ void shutdown()
     {
         // A failed capability check can still leave an initialized NGX device.
         qvk_wait_idle();
+        VR_TimeQuitMark("NGX GPU idle");
+        Con_Printf("dlss: GPU idle, releasing NGX features\n");
+        const double start = Sys_DoubleTime();
         d.api->shutdown();
+        VR_TimeQuitMark("NGX shutdown");
+        Con_Printf("dlss: NGX shutdown complete in %.1f ms\n", (Sys_DoubleTime() - start) * 1000.0);
     }
     for (auto& view : d.views)
     {

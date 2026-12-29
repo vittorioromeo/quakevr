@@ -7,6 +7,7 @@
 //   vr_dump_test [<folder>]                planted ones, dumped and compared
 //   vr_vk_lose [<a pass's name>]            the core told that the device was lost (no GPU is hung), with such a pass open: its report, then the end
 //   vr_vk_memory [list]                    the memory in use after vk_trim: the same at the same map, or something leaks; each image and buffer
+//   vr_vk_memory targets                   live render targets and the frames they were created in, without readback
 //   vr_vk_samplers                         what the settings' samplers mean now: qvk_sampler_settings as applied
 // A '_' in a name stands for a blank too; "<name>:stencil"; "<name>#<n>" where several have the name, "<name>#new" of these
 // the image that was used last (of three that take turns: the last frame's).
@@ -442,6 +443,16 @@ static void Memory_f (void)
 		Con_Printf ("vr_vk_memory: FAIL no device\n");
 		return;
 	}
+	if (Cmd_Argc () == 2 && !strcmp (Cmd_Argv (1), "targets"))
+	{
+		uint32_t at = 0;
+		qvk_image i;
+		const vk_image_slot *s;
+		while ((s = vk_image_each (&at, &i)) != NULL)
+			if (s->ours && (s->desc.use & (QVK_DRAWN | QVK_STORED)))
+				Con_Printf ("target %s: %dx%d id %u made %llu\n", s->name, s->desc.width, s->desc.height, i.id, (unsigned long long) s->madeframe);
+		return;
+	}
 	vk_trim ();
 	n = vk_memory_count ();
 	if (Cmd_Argc () > 1 && !strcmp (Cmd_Argv (1), "list"))
@@ -488,6 +499,7 @@ void vk_dump_commands (void)
 	Cmd_AddCommand ("vr_dump_test", DumpTest_f);
 	Cmd_AddCommand ("vr_vk_lose", Lose_f);
 	Cmd_AddCommand ("vr_vk_memory", Memory_f);
+	Cmd_AddCommand ("vr_vk_pipeline_times", vk_pipeline_times);
 	Cmd_AddCommand ("vr_vk_samplers", Samplers_f);
 }
 

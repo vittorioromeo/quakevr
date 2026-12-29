@@ -341,7 +341,7 @@ qboolean R_BModelPortalSplit (entity_t *ent); // QVR: a brush prop drawn split b
 void R_DrawBrushModels_SkyLayers (entity_t **ents, int count);
 void R_DrawBrushModels_SkyCubemap (entity_t **ents, int count);
 void R_DrawBrushModels_SkyStencil (entity_t **ents, int count);
-void R_DrawAliasModels (entity_t **ents, int count);
+void R_DrawAliasModels (entity_t **ents, int count, bool boundsChecked); // QVR: preculled list
 struct r_view_s;
 void R_AliasEyesTestInit (void); // QVR: vr_alias_eyes (vr/iw/r_alias_eyestest.c)
 void R_AliasEyesTestFrame (const struct r_view_s *of); // QVR: ... after a view was drawn

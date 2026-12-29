@@ -3,6 +3,7 @@
 #include "vr_bloom.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "q_defs.h"
+#include "vr_seat.hpp"
 #include "cvar.h"
 #include "qvk_programs.h"
 #include "r_passes.h"
@@ -36,7 +37,6 @@ enum ChainOf // each keeps its size
 {
     Eyes,
     Spectator, // the window's spectator camera (vr_window.cpp)
-    Flat,      // flatscreen play's window (vr_flatlook.cpp)
     ChainCount
 };
 
@@ -46,7 +46,12 @@ struct Images
     // What the chains end in. An eye drawn alone has its own: the mirror may show either once both are drawn.
     qvk_image eyes[2]{};
     qvk_image spectator{};
-    qvk_image flat{};
+    struct Flat
+    {
+        Chain     chain{};
+        qvk_image glow{};
+        uint64_t  used{};
+    } flat[seat::maxSeats];
 };
 
 Images images; // seat-shared: images, drawn anew each view
@@ -274,11 +279,27 @@ glm::vec4 map(qvk_image glow, int width, int height)
     return stereo::viewUvMap(za::max(1, width >> 2), za::max(1, height >> 2), d->width, d->height);
 }
 
-qvk_image makeFlat(qvk_tex scene, int width, int height, float strength)
+qvk_image makeFlat(int seatIndex, qvk_tex scene, int width, int height, float strength)
 {
     QVR_GPU_PROFILE("flat bloom");
+    auto&        flat = images.flat[seatIndex];
     const Source source{.scene = scene, .width = width, .height = height, .w = width, .h = height};
-    return run(images.chains[Flat], images.flat, source, strength) ? images.flat : qvk_image{};
+    if (!run(flat.chain, flat.glow, source, strength))
+        return {};
+    flat.used = qvk_frame_number();
+    return flat.glow;
+}
+
+void trimFlat(unsigned idle)
+{
+    for (auto& flat : images.flat)
+    {
+        if (flat.glow.id && flat.used + idle < qvk_frame_number())
+        {
+            destroy(flat.chain);
+            destroy(flat.glow);
+        }
+    }
 }
 
 void releaseTargets()

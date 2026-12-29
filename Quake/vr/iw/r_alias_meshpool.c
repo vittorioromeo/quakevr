@@ -9,6 +9,7 @@ typedef struct
 {
 	qvk_cmd			*c;
 	qvk_state		state;
+	bool			motionPending; // the shaded pass writes motion, possibly after a depth prepass
 	qvk_draw_desc	d;
 	qvk_bind		binds[ALIASBIND_COUNT];
 	float			clip[4];	// every alias program's whole block: ShadowClip
@@ -123,13 +124,22 @@ static int R_AliasDrawSurfs (aliasdraw_t *a, aliashdr_t *mainhdr, int which, qbo
 	int drawn = 0;
 	// gl_mesh.c offsets each surface's indices by the preceding packed vertex counts.
 	// All surfaces of an instance use the same motion buffer range, each its own vertices.
-	const bool separate = mainhdr->nextsurface && (a->state.flags & QVK_MOTION)
-		&& qvk_label_disjoint_vertices (a->c, a->binds[ALIASBIND_MOTIONCUR].r);
+	bool separate = false;
 	for (hdr = VR_AliasSurfaceFirst (ibuf.ent, mainhdr); hdr; hdr = VR_AliasSurfaceNext (ibuf.ent, mainhdr, hdr)) // QVR: a glove's shell first
 	{
 		const gltexture_t *skin = R_AliasSkinTexture (ibuf.ent, hdr, anim);
 		if (!skin || !(which & (skin->flags & TEXPREF_ALPHAPIXELS ? ALIASSKINS_BLENDED : ALIASSKINS_SOLID)))
 			continue;
+		if (a->motionPending && which == ALIASSKINS_SOLID)
+		{
+			// Only book slots for surfaces the shaded pass will draw. Its depth prepass
+			// selects the same solid skins and can share the instance upload.
+			a->motionPending = false;
+			VR_TemporalPositions (aliasinstents, ibuf.inst[0].motion, (int) sizeof (ibuf.inst[0]), ibuf.count,
+				&a->binds[ALIASBIND_MOTIONCUR].r, &a->binds[ALIASBIND_MOTIONPREV].r);
+		}
+		if (!drawn && mainhdr->nextsurface && (a->state.flags & QVK_MOTION))
+			separate = qvk_label_disjoint_vertices (a->c, a->binds[ALIASBIND_MOTIONCUR].r);
 		// A single surface's depth prepass already filled the textures for the shaded draw.
 		if ((textured && (mainhdr->nextsurface || !a->binds[ALIASBIND_INSTANCES].r.size) && R_AliasTextures (mainhdr, hdr, anim, showtris))
 			|| !a->binds[ALIASBIND_INSTANCES].r.size)

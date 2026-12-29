@@ -1,3 +1,4 @@
+#include "temporal/motion.glsl"
 layout(local_size_x = 16, local_size_y = 16) in;
 QVR_BLOCK
 {
@@ -50,7 +51,7 @@ vec2 MotionAt(ivec2 q, float d, vec2 texel, out float obj, out float w, out floa
     vec2 mv = c.xy / c.w * 0.5 + 0.5 - uv;
     obj = 0.0;
     vec4 m = texelFetch(Motion, ivec3(q, 0), 0);
-    if (abs(floor(m.w) - Jitter.z) < 0.5 && abs(m.z - d) <= max(abs(d) * 2e-5, 1.5e-7))
+    if (CurrentMotion(m, d, Jitter.z))
     {
         mv = m.xy;
         obj = fract(m.w) > 0.25 ? 2.0 : 1.0;

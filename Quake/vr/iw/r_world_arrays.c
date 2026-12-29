@@ -14,19 +14,18 @@ before its passes: nothing between the draws of a pass, which would end it on a 
 merges.
 =============
 */
-#define MERGE_EXACT			0x80000000u // an item's command is of the kept ones: its count known here, in bits 12-30 of its group
-#define MERGE_GROUP_BITS	12
-#define MERGE_LAST			0x80000000u // a group's last item writes its draw
-typedef struct { uint32_t cmd, groupfirst, base, group; } bmodel_merge_item_t; // arrays_merge.comp's items
+#define MERGE_EXACT			0x80000000u // a kept command has a CPU-planned limit
+#define MAX_MERGE_GROUPS	4096 // bound the linear material search on unusual maps
+typedef struct { uint32_t cmd, range, base, limit; } bmodel_merge_item_t; // arrays_merge.comp's items
 typedef struct
 {
 	const bmodel_gpu_call_t	*like;	// its first call: its four arrays (and their samplers) are the group's
 	int			count, items;		// its calls, those that have their item already
-	uint32_t	capacity, exact;	// its most indices, those of the kept commands placed so far
+	uint32_t	capacity;			// its most indices
 	int			firstitem, number;	// ... in the view's items and its merged draws
 	uint32_t	base;				// its indices' start
 } bmodel_merge_group_t;
-SDL_COMPILE_TIME_ASSERT (bmodel_merge_exact, QVR_BRUSH_SLOT_INDEXES < (1 << (31 - MERGE_GROUP_BITS)));
+SDL_COMPILE_TIME_ASSERT (bmodel_merge_stride, sizeof (bmodel_merge_item_t) == 4 * sizeof (uint32_t));
 
 static struct { // seat-shared: the view's that is drawn now (bplan's), and scratch of a batch
 	bmodel_merge_item_t		*items;
@@ -84,6 +83,7 @@ static void R_PlanMerge (bmodel_batch_t *b)
 {
 	int		i, k, g, numgroups = 0, numitems = 0, top = 0;
 	int		run = -1;
+	uint32_t room = UINT32_MAX / sizeof (uint32_t) - bmerge.indices;
 
 	bmerge.groupof = (int *) R_PlanRoom (bmerge.groupof, &bmerge.maxgroupof, b->count, sizeof (bmerge.groupof[0]));
 	bmerge.exact = (uint32_t *) R_PlanRoom (bmerge.exact, &bmerge.maxexact, b->count, sizeof (bmerge.exact[0]));
@@ -106,11 +106,11 @@ static void R_PlanMerge (bmodel_batch_t *b)
 			vcmd = R_RuntimeVertexCmd (cmd);
 		if (kept)
 			most = cmd < gl_bmodel_cmds_count ? (int) gl_bmodel_cmds[cmd].count : 0;
-		if (bplan.places[call].instances != 1 || most <= 0 || vcmd < 0 || vcmd >= bmerge.numcmds || (kept && most >= 1 << (31 - MERGE_GROUP_BITS)))
+		if (bplan.places[call].instances != 1 || most <= 0 || (uint32_t) most > room || vcmd < 0 || vcmd >= bmerge.numcmds)
 			continue;
 		if (bmerge.cmdstamp[cmd] == bmerge.stamp || (kept && vcmd != cmd && bmerge.cmdstamp[vcmd] == bmerge.stamp))
 			continue;
-		if (bmerge.numitems + numitems >= 65535 || bmerge.numdraws + numgroups >= 1 << MERGE_GROUP_BITS) // (a dispatch's groups; an item's bits)
+		if (bmerge.numitems + numitems >= UINT16_MAX || bmerge.numdraws + numgroups >= MAX_MERGE_GROUPS)
 			continue;
 		g = R_MergeGroup (&numgroups, &bplan.calls[call]);
 		if (vcmd != cmd && (kept || bmerge.cmdstamp[vcmd] != bmerge.stamp)) // (a lit command's texture: the same call's numbers)
@@ -124,6 +124,7 @@ static void R_PlanMerge (bmodel_batch_t *b)
 		bmerge.exact[i] = kept ? (uint32_t) most : 0;
 		bmerge.groups[g].count++;
 		bmerge.groups[g].capacity += (uint32_t) most;
+		room -= (uint32_t) most;
 		numitems++;
 	}
 
@@ -160,12 +161,13 @@ static void R_PlanMerge (bmodel_batch_t *b)
 		bmodel_merge_group_t *group = &bmerge.groups[g];
 		group->number = bmerge.numdraws++;
 		group->firstitem = bmerge.numitems;
+		// Header for workgroup N in item N's spare word. At most 65535 items.
+		bmerge.items[group->number].range = (uint32_t) group->firstitem | (uint32_t) group->count << 16;
 		group->base = bmerge.indices;
 		bmerge.numitems += group->count;
 		bmerge.indices += group->capacity;
 	}
-	// a group's culled commands first (their places are summed on the GPU, by a loop over them alone), then the kept ones at
-	// places known here
+	// Preserve draw order within each partition. The shader lays out both.
 	for (k = 0; k < 2; k++)
 		for (i = 0; i < b->count; i++)
 		{
@@ -177,10 +179,8 @@ static void R_PlanMerge (bmodel_batch_t *b)
 			group = &bmerge.groups[bmerge.groupof[i]];
 			item = &bmerge.items[group->firstitem + group->items++];
 			item->cmd = exact ? bplan.remaps[b->first + i].src_call | MERGE_EXACT : bplan.remaps[b->first + i].src_call & ~BMODEL_VIEWCMD;
-			item->groupfirst = (uint32_t) group->firstitem;
-			item->base = group->base + group->exact;
-			item->group = (uint32_t) group->number | exact << MERGE_GROUP_BITS | (group->items == group->count ? MERGE_LAST : 0);
-			group->exact += exact;
+			item->base = group->base;
+			item->limit = exact;
 		}
 	b->cmdcall = qvk_upload (bmerge.cmdcall, (uint32_t) (top * sizeof (bmerge.cmdcall[0]))); // (up to the highest that a vertex names)
 }
@@ -229,7 +229,7 @@ static void R_DispatchMerges (qvk_cmd *c)
 			{9, bmerge.indexbuf},
 		};
 		qvk_dispatch (c, &(qvk_dispatch_desc) {.program = QVK_WORLD_ARRAYS_MERGE, .block = &block, .blocksize = sizeof (block), .storage = bufs, .numstorage = countof (bufs),
-											   .x = (uint32_t) bmerge.numitems, .y = 1, .z = 1});
+											   .x = (uint32_t) bmerge.numdraws, .y = 1, .z = 1});
 	}
 }
 
