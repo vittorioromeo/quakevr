@@ -129,7 +129,8 @@ typedef struct {
 	int			 count, most;
 	uint32_t	 full;	 // levels that hold something in every layer: a clear is nothing
 	uint32_t	*layers; // of each layer the levels that hold something everywhere
-	byte		*texels; // of the others, once a part of a layer was written: a bit each, all levels and layers
+	byte	   **texels; // one bitmap per partially written (level, layer), allocated on first use
+	int			 planes;
 	part_t		 last[2]; // the last such parts
 	bool		 nostencil; // dropped alone
 } imagenote_t;
@@ -186,7 +187,10 @@ static void *Grown (void *list, uint32_t *count, uint32_t index, size_t bytes)
 static void Forget (imagenote_t *n) // what it holds
 {
 	free (n->layers);
+	for (int i = 0; i < n->planes; ++i)
+		free (n->texels[i]);
 	free (n->texels);
+	n->planes = 0;
 	n->layers = NULL;
 	n->texels = NULL;
 	n->full = 0;
@@ -263,38 +267,31 @@ static bool Meet (const part_t *a, const part_t *b)
 		   (!a->r.w || !b->r.w || (a->r.x < b->r.x + b->r.w && b->r.x < a->r.x + a->r.w && a->r.y < b->r.y + b->r.h && b->r.y < a->r.y + a->r.h));
 }
 
-// Bits of the texels of one layer of one level, and how many lie before them.
-static size_t TexelsBefore (const qvk_image_desc *d, int level, int layer, int *w, int *h)
-{
-	size_t before = 0;
-	int	   k, depth;
-	for (k = 0;; k++)
-	{
-		vk_image_level_size (d, k, w, h, &depth);
-		if (k == level)
-			return before + (size_t) *w * *h * layer;
-		before += (size_t) *w * *h * (d->kind == QVK_3D ? depth : LayersOf (d));
-	}
-}
-
 // Every row of a part in the bitmap: marks it, or asks whether anything is marked there.
 static bool Texels (imagenote_t *n, const qvk_image_desc *d, const part_t *p, int level, int layer, bool mark)
 {
-	int			 w, h, y;
-	const size_t before = TexelsBefore (d, level, layer, &w, &h);
+	int	  w, h, depth, y;
+	byte **bitmap = &n->texels[level * LayersOf (d) + layer];
+	if (!*bitmap && !mark)
+		return false;
+	vk_image_level_size (d, level, &w, &h, &depth);
+	if (d->kind == QVK_3D && layer >= depth)
+		return false;
+	if (!*bitmap && !(*bitmap = (byte *) calloc (((size_t) w * h + 7) / 8, 1)))
+		Sys_Error ("vk_check: out of memory");
 	const int	 x0 = p->r.w ? q_max (p->r.x, 0) : 0, x1 = p->r.w ? q_min (p->r.x + p->r.w, w) : w;
 	const int	 y0 = p->r.w ? q_max (p->r.y, 0) : 0, y1 = p->r.w ? q_min (p->r.y + p->r.h, h) : h;
 	for (y = y0; y < y1; y++)
 	{
-		size_t		 at = before + (size_t) y * w + x0;
-		const size_t end = before + (size_t) y * w + x1;
+		size_t		 at = (size_t) y * w + x0;
+		const size_t end = (size_t) y * w + x1;
 		while (at < end)
 		{
 			const int  bit = (int) (at & 7), bits = (int) q_min ((size_t) (8 - bit), end - at);
 			const byte those = (byte) (((1 << bits) - 1) << bit);
 			if (mark)
-				n->texels[at >> 3] |= those;
-			else if (n->texels[at >> 3] & those)
+				(*bitmap)[at >> 3] |= those;
+			else if ((*bitmap)[at >> 3] & those)
 				return true;
 			at += bits;
 		}
@@ -305,7 +302,7 @@ static bool Texels (imagenote_t *n, const qvk_image_desc *d, const part_t *p, in
 static void Fill (imagenote_t *n, const qvk_image_desc *d, const part_t *p)
 {
 	const int layers = LayersOf (d);
-	int		  level, layer, w, h;
+	int		  level, layer;
 	if (Whole (d, p))
 		n->full |= p->levels;
 	if (!(p->levels & ~n->full))
@@ -323,8 +320,8 @@ static void Fill (imagenote_t *n, const qvk_image_desc *d, const part_t *p)
 	n->last[p->layer & 1] = *p;
 	if (!n->texels)
 	{
-		const size_t before = TexelsBefore (d, d->levels - 1, 0, &w, &h);
-		n->texels = (byte *) calloc ((before + (size_t) w * h * layers) / 8 + 1, 1);
+		n->planes = layers * d->levels;
+		n->texels = (byte **) calloc (n->planes, sizeof (*n->texels));
 		if (!n->texels)
 			Sys_Error ("vk_check: out of memory");
 	}
