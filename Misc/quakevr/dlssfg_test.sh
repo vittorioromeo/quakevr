@@ -18,7 +18,8 @@
 #     at most 2 on average; good frames 1-1.6, the HDR waves were 2.7-5).
 #  9. after a slow stretch (vr_dlssfg_bench's second number: 40 frames 22 ms longer; the real clock) the next 30 frames run
 #     at 80% or more of their usual rate. Compare medians of three short launches per condition.
-# 3-9 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
+# 10. the same HDR turn with and without a crosshair. Check for the reticle outside the real HUD as well.
+# 3-10 need an RTX 40-series card, the module and nvngx_dlss.dll + nvngx_dlssg.dll next to the exe
 # (copied from the SDK into the build folder for tests; never shipped). Each run ends on "dlssfg_test: N passed, M failed".
 source "$(dirname "$0")/vulkan/not_drawn.sh"
 AGENT=${1:?agent}
@@ -88,5 +89,6 @@ tr '\r' '\n' < scratch/dlssfg_one.log | awk '
             ok ? "1 passed, 0 failed" : "0 passed, 1 failed"
         exit !ok
     }' || fails=$((fails + 1))
-echo "dlssfg_test.sh: $((9 - fails)) passed, $fails failed"
+python "$(dirname "$0")/dlssfg_crosshair_test.py" "$AGENT" || fails=$((fails + 1))
+echo "dlssfg_test.sh: $((10 - fails)) passed, $fails failed"
 [ $fails -eq 0 ]

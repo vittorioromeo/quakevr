@@ -189,9 +189,11 @@ the game simulates the next frame. It has one job at most, waited for before the
 
 ### 9b.4 A frame
 
-1. After the 3D view and before the HUD, the window is copied into a HUD-less texture (`VR_FrameGenHudless`).
-2. At the present NGX makes the generated frames, and each is drawn into its swapchain image with **the real frame's HUD
-   over it** (NGX's interpolation smeared the status bar; `qvk_pair_draw`).
+1. After the 3D view and before the visor, crosshair and 2D HUD, `VR_FrameGenView` copies the scene.
+2. NGX interpolates only that scene. Passing the finished frame alongside the scene lets interpolation move
+   faint copies of the crosshair to either side during a turn. Those copies fall outside the current HUD.
+   The presenter (`qvk_pair_draw`) restores the current HUD once, wherever the finished frame differs from
+   the scene. The real frame still uses the finished image.
 3. The present thread shows a generated frame at once and the others evenly after it, the real one last.
    On Windows it waits for each deadline on a high-resolution timer, with a short spin at the end. The
    frame limiter and presenter each own their timer and wake-up statistics, so they can sleep concurrently.
@@ -225,8 +227,8 @@ It pauses while a menu, the console or a loading screen shows. A HUD change can 
   becomes visible. When Frame Generation is requested with DLSS, the warmup starts at the first generated frame. The test
   reports a failure if none arrives within 30 seconds. Compare GPU times with Frame Generation off. With it
   on, NGX's own time may or may not fall inside the measured span. Reflex's latency is right only without it.
-- `vr_dlssfg_stats`, `vr_dlssfg_shot` (the images as PNG files). Test: `dlssfg_test.sh` (nine cases; its header lists
-  them). Judder can only be judged on a real display.
+- `vr_dlssfg_stats`, `vr_dlssfg_shot` (the images as PNG files). The ten cases in `dlssfg_test.sh` include
+  paired HDR turns with the reticle on and off. Judder still needs to be judged on a real display.
 
 ## 9c. DLSS 5
 

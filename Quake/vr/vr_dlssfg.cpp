@@ -686,14 +686,16 @@ bool present()
     mark(kGenerateBegin);
     bool ok       = api != nullptr;
     char why[192] = {};
+    // The presentation pass restores the real HUD. If NGX sees it as part of the backbuffer too,
+    // a camera turn can move a faint second reticle beyond the pixels that pass restores.
     for (int i = 1; i <= count && ok; i++)
     {
         e.index = i;
         ok      = ngx::generate(*api,
                                 e,
                                 qvk_stream_cmd(QVK_WINDOW),
-                                s.backbuffer,
                                 s.hudless,
+                                {},
                                 in->depth,
                                 in->motion,
                                 s.generated[i - 1],
