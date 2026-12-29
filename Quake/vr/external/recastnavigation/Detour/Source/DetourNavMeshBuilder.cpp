@@ -168,11 +168,13 @@ static void subdivide(BVItem* items, int nitems, int imin, int imax, int& curNod
 	}
 }
 
-static int createBVTree(dtNavMeshCreateParams* params, dtBVNode* nodes, int /*nnodes*/)
+static int createBVTree(dtNavMeshCreateParams* params, dtBVNode* nodes) // QVR: report actual size
 {
 	// Build tree
 	float quantFactor = 1 / params->cs;
 	BVItem* items = (BVItem*)dtAlloc(sizeof(BVItem)*params->polyCount, DT_ALLOC_TEMP);
+	if (!items) // QVR: propagate allocation failure so the old tile survives
+		return 0;
 	for (int i = 0; i < params->polyCount; i++)
 	{
 		BVItem& it = items[i];
@@ -431,7 +433,10 @@ bool dtCreateNavMeshData(dtNavMeshCreateParams* params, unsigned char** outData,
 	const int detailMeshesSize = dtAlign4(sizeof(dtPolyDetail)*params->polyCount);
 	const int detailVertsSize = dtAlign4(sizeof(float)*3*uniqueDetailVertCount);
 	const int detailTrisSize = dtAlign4(sizeof(unsigned char)*4*detailTriCount);
-	const int bvTreeSize = params->buildBvTree ? dtAlign4(sizeof(dtBVNode)*params->polyCount*2) : 0;
+	// QVR: A full binary tree has N leaves and N-1 internal nodes. The extra zeroed
+	// slot in a 2*N array was queried as another copy of polygon zero.
+	const int bvNodeCount = params->buildBvTree ? 2*params->polyCount-1 : 0;
+	const int bvTreeSize = dtAlign4(sizeof(dtBVNode)*bvNodeCount);
 	const int offMeshConsSize = dtAlign4(sizeof(dtOffMeshConnection)*storedOffMeshConCount);
 	
 	const int dataSize = headerSize + vertsSize + polysSize + linksSize +
@@ -480,7 +485,7 @@ bool dtCreateNavMeshData(dtNavMeshCreateParams* params, unsigned char** outData,
 	header->walkableRadius = params->walkableRadius;
 	header->walkableClimb = params->walkableClimb;
 	header->offMeshConCount = storedOffMeshConCount;
-	header->bvNodeCount = params->buildBvTree ? params->polyCount*2 : 0;
+	header->bvNodeCount = bvNodeCount; // QVR: exact tree size
 	
 	const int offMeshVertsBase = params->vertCount;
 	const int offMeshPolyBase = params->polyCount;
@@ -622,9 +627,11 @@ bool dtCreateNavMeshData(dtNavMeshCreateParams* params, unsigned char** outData,
 	}
 
 	// Store and create BVtree.
-	if (params->buildBvTree)
+	if (params->buildBvTree && createBVTree(params, navBvtree) != bvNodeCount) // QVR: reject incomplete trees
 	{
-		createBVTree(params, navBvtree, 2*params->polyCount);
+		dtFree(offMeshConClass);
+		dtFree(data);
+		return false;
 	}
 	
 	// Store Off-Mesh connections.

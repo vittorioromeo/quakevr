@@ -96,7 +96,7 @@ namespace
 // Bumped whenever the build could make another mesh from the same input (the steps, their constants, the areas).
 // 2: drop and lift links. 4: the narrow band (vr_nav_narrow; 3 its first try, drop links from the band). 5: teleporter
 // links (5 their first try). 7: the lifts' shafts carved (areaShaft, NAVMESH.md 24).
-constexpr unsigned navVersion  = 8;
+constexpr unsigned navVersion  = 9; // exact Detour BV tree sizes
 constexpr char     navMagic[5] = "QVNM";
 
 // Detour's areas and flags. areaNarrow: the narrow band's dry floor (closer to walls and ledges than the clearance).
@@ -4207,6 +4207,65 @@ float obstacleInfo(int what)
 }
 
 #ifndef QVR_NO_TESTS
+// Sweep a synthetic platform across the entire published mesh. Compare the streamed
+// query to the independent tile inventory, including distinct floors at the same XY.
+void largeMoverTest_f()
+{
+    NavClass* c = readyClass(0);
+    if (!c || !c->mesh)
+    {
+        testkit::verdict("nav mover", 0, 1);
+        return;
+    }
+    const dtNavMesh&      mesh = *c->mesh;
+    za::Vector<dtPolyRef> expected, found;
+    glm::vec3             lo{1e30f}, hi{-1e30f};
+    for (int i = 0; i < mesh.getMaxTiles(); ++i)
+    {
+        const auto* tile = mesh.getTile(i);
+        if (!tile->header)
+            continue;
+        lo              = glm::min(lo, geom::vec(tile->header->bmin));
+        hi              = glm::max(hi, geom::vec(tile->header->bmax));
+        const auto base = mesh.getPolyRefBase(tile);
+        for (int j = 0; j < tile->header->polyCount; ++j)
+        {
+            const auto& p = tile->polys[j];
+            if (p.getType() == DT_POLYTYPE_GROUND && p.flags)
+                expected.pushBack(base | static_cast<dtPolyRef>(j));
+        }
+    }
+    if (expected.size() <= 128)
+    {
+        Con_Printf("nav mover: needs a class with more than 128 polygons\n");
+        testkit::verdict("nav mover", 0, 1);
+        return;
+    }
+    const glm::vec3     mid = (lo + hi) * 0.5f, ext = (hi - lo) * 0.5f + 1.f;
+    const dtQueryFilter all;
+    dtPolyRef           bounded[128];
+    int                 count     = 0;
+    const dtStatus      status    = c->query->queryPolygons(&mid.x, &ext.x, &all, bounded, &count, 128);
+    const bool          truncated = count == 128 && dtStatusDetail(status, DT_BUFFER_TOO_SMALL);
+    visitMoverPolys(*c, &mid.x, &ext.x, all, [&](const dtMeshTile*, const dtPoly*, dtPolyRef ref) {
+        found.pushBack(ref);
+    });
+    bool complete = expected.size() == found.size();
+    if (complete)
+    {
+        za::quickSort(expected.data(), expected.data() + expected.size());
+        za::quickSort(found.data(), found.data() + found.size());
+        for (za::SizeT i = 0; i < found.size(); ++i)
+            complete = complete && expected[i] == found[i];
+    }
+    Con_Printf("nav mover: bounded %d, streamed %d of %d polygons\n",
+               count,
+               static_cast<int>(found.size()),
+               static_cast<int>(expected.size()));
+    const int passed = truncated + complete;
+    testkit::verdict("nav mover", passed, 2 - passed);
+}
+
 // Use a private mesh with a single slot. The live class, allocator and navigation deadlines
 // never change. Reservations and failed inserts must leave the existing polygon usable.
 void tileRetryTest_f()
@@ -4763,6 +4822,7 @@ void init()
     Cmd_AddCommand("vr_nav_sharestats", sharestats_f);
 #ifndef QVR_NO_TESTS
     Cmd_AddCommand("vr_nav_tileretry_test", tileRetryTest_f);
+    Cmd_AddCommand("vr_nav_movertest", largeMoverTest_f);
 #endif
     Cmd_AddCommand("vr_nav_cliptest", cliptest_f);
     Cmd_AddCommand("vr_nav_toptest", toptest_f);

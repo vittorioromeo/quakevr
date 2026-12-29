@@ -9,6 +9,7 @@ Mikko Mononen's navigation-mesh toolset, zlib licence (`License.txt`).
   `Detour/Include`, `Detour/Source`, `License.txt`. Not vendored: DetourCrowd, DetourTileCache, DebugUtils,
   RecastDemo, Tests, the CMake files.
 - Local changes, each marked `QVR:`, in Detour only: far one-way off-mesh links for teleporters (`DetourNavMesh`);
+  store exactly one BV tree leaf per ground polygon and check its scratch allocation (`DetourNavMeshBuilder`),
   validate replacements before releasing live obstacle tiles (`DT_TILE_QVR_REPLACE` in `DetourNavMesh`),
   `findPathQvr`, `findPath`'s results in less time, with its open list and a node pool of a bucket a node
   (`DetourNavMeshQuery`, `DetourNode`; `vr_nav_pathbench` compares the two searches).
