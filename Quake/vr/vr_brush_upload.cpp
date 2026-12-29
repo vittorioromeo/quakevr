@@ -202,8 +202,8 @@ void layOut(const Entry& e, LaidLight& out)
 // ... taken by its brush, its bake queued (main thread).
 void applyLight(Entry& e, LaidLight&& laid)
 {
-    e.fullBake = false;
-    e.fadeFrom.clear(); // (a new layout: a fade of the old one's light ends)
+    e.fullBake   = false;
+    e.fadeFrom   = {}; // (a new layout: a fade of the old one's light ends)
     e.maps       = ZA_MOVE(laid.maps);
     e.texels     = ZA_MOVE(laid.texels);
     e.lightReady = true;
@@ -733,7 +733,7 @@ void upload(int slot, Entry* e)
         R_RuntimeBrushLightmap(slot,
                                drawnLight(e->maps, e->texels.light.data(), e->texels.light.size()),
                                e->texels.lux.data());
-        e->fadeFrom.clear(); // (its light as it is now: a fade under way ends here)
+        e->fadeFrom = {}; // (its light as it is now: a fade under way ends here)
     }
     if (developer.value)
     {
@@ -1031,7 +1031,7 @@ void bakeFades()
             // (gone, ended, or its slot to be written whole: its light as it is now)
             if (e)
             {
-                e->fadeFrom.clear();
+                e->fadeFrom = {};
             }
             continue;
         }
@@ -1055,7 +1055,7 @@ void bakeFades()
                                        e->fadeLight.rect,
                                        lux,
                                        e->fadeLux.rect);
-            e->fadeFrom.clear();
+            e->fadeFrom = {};
             keep--;
         }
         else
@@ -1252,6 +1252,8 @@ void updateView()
             if (e->fadeFrom.empty())
             {
                 lighting.fading.pushBack(id);
+                // Each fade takes ownership of a different image. Its end
+                // releases that allocation since a later fade cannot reuse it.
                 e->fadeFrom    = ZA_MOVE(e->texels.light);
                 e->fadeLight   = light;
                 e->fadeLux     = lux;
