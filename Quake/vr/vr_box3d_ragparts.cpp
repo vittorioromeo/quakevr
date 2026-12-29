@@ -2342,6 +2342,12 @@ void syncRagdollStrains(float dt)
     }
 }
 
+void setGripRate(b3JointId joint, float hertz)
+{
+    b3MotorJoint_SetLinearHertz(joint, hertz);
+    b3MotorJoint_SetAngularHertz(joint, hertz * 0.5f);
+}
+
 // Before the step: each hold's body to its hand (a hold whose limb stays far from the hand is let go of: QC sees it
 // gone, ragdollheld); those of what is gone ended.
 void syncRagdollGrabs(float dt)
@@ -2386,6 +2392,18 @@ void syncRagdollGrabs(float dt)
         const float force = g.force >= 0.f ? g.force : za::max(vr_ragdoll_grab_force.value, 0.f);
         b3MotorJoint_SetMaxSpringForce(g.joint, force);
         b3MotorJoint_SetMaxSpringTorque(g.joint, force * za::max(grabLever, g.bladeLever));
+        if (g.motion.torso && g.hertz > 0.f && !g.tug && !g.blade)
+        {
+            // Both hands take the whole weight when the pelvis pin and foot anchors let go.
+            // Limit spring stretch then, keeping the force cap and the original single-hand rate.
+            const auto& stagger = r->active.stagger;
+            const bool  lift    = r->active.on && stagger.on && stagger.grabbed && stagger.heldTorso;
+            const float rate    = lift ? za::min(1.5f * g.hertz, 30.f) : g.hertz;
+            if (b3MotorJoint_GetLinearHertz(g.joint) != rate)
+            {
+                setGripRate(g.joint, rate);
+            }
+        }
         const glm::vec3 from = world->toU(b3Body_GetPosition(g.anchor));
         if (glm::distance(from, at) > 0.5f * world->m2u)
         {
@@ -2942,8 +2960,7 @@ float ragdollHoldForce(edict_t* player, int hand, float force, float hertz)
     if (hertz > 0.f && hertz != g->hertz && B3_IS_NON_NULL(g->joint) && b3Joint_IsValid(g->joint))
     {
         g->hertz = hertz; // (its turn half that: startHold's)
-        b3MotorJoint_SetLinearHertz(g->joint, hertz);
-        b3MotorJoint_SetAngularHertz(g->joint, hertz * 0.5f);
+        setGripRate(g->joint, hertz);
     }
     return g->force;
 }

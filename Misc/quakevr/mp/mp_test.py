@@ -5650,7 +5650,8 @@ def limbrip(s):
     for cls, ahead, label, want in (("monster_zombie", 160, "zombie", "torn off, it dies"),
                                     ("monster_army", 260, "grunt", "it holds (no Quad Damage, no Berserk)")):
         # Within reach of the near arm. Use a standard grunt so a rifle tug cannot take the grip.
-        at = (-5, -3, 9) if label == "zombie" else (2, -7, 8)
+        # Aim beyond the edge of the chest even when the zombie's idle swing is at frame 9.
+        at = (-8, -3, 9) if label == "zombie" else (2, -7, 8)
         got = foehold_take(s, srv, b, eb, cls, ahead, label, at=at, distance=28)
         s.check("B's grip on a %s's arm is a limb grab on the server" % label, got is not None)
         if not got:

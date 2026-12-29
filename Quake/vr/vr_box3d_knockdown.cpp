@@ -1720,6 +1720,7 @@ bool ragdollLimbHeld(edict_t* ent, const LimbHold& hold)
         }
         g.heldLegs |= legs;
         const bool onTorso = !onLimb && h.part != rp->rig->head;
+        h.motion.torso     = onTorso;
         torso += onTorso ? 1 : 0;
         // (Where the hand took its leg; the hand gone on from there, dragging it: off its feet. The hand's, not the
         // leg's: a hell knight set down onto the floor as its stagger began moved its held thigh that far.)

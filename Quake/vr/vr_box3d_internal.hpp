@@ -1197,6 +1197,7 @@ struct World
         struct Motion
         {
             int       holdPart{-1}, holdOn{-1};
+            bool      torso{false};
             glm::vec3 holdFrom{}, holdAt{}, holdVel{}, armAt{}, armVel{}, pullFrom{};
             double    holdSeen{-1.0};
             bool      pulling{false};
