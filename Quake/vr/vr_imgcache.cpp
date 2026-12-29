@@ -1,5 +1,6 @@
 #include <stdio.h>
 #include "vr_alloccount.h"
+#include "vr_crtheap.h"
 // vr_imgcache.cpp -- decoded images kept across map loads (vr_image_cache_mb). A map's png, tga and jpg files (a
 // texture pack's world textures and their material maps, skies, skins) are decoded again at every load otherwise:
 // Ironwail frees the world's textures with the map (e1m1 on QRP: 500 ms of its 800 ms warm load decoding the same files
@@ -45,7 +46,7 @@ struct Key
     [[nodiscard]] bool   operator==(const Key&) const = default;
 };
 
-// The image: its pixels (RGBA, malloc'd by stb_image: freed with VR_HeapFree).
+// The image owns its RGBA pixels, freed with VR_HeapFree.
 struct Image
 {
     Key            key;
@@ -318,6 +319,18 @@ extern "C" int VR_ImageCachePut(const char* name, FILE* f, int length, unsigned 
         removeAt(it->second); // (the same name from another file, or this one changed: the old one goes)
     }
     trim(cap - bytes);
+    // Prefetched images outlive the worker's temporary decode buffers. Keep medium images
+    // together on the cache thread so one retained image cannot strand a worker's heap page.
+    // The exact RGBA size also drops the JPEG decoder's trailing byte at power-of-two sizes.
+    if (bytes >= (16u << 10) && bytes <= (1u << 20) && VR_CrtHeapIsMimalloc())
+    {
+        if (auto* stored = static_cast<unsigned char*>(VR_HeapMalloc(bytes)))
+        {
+            ZA_MEMCPY(stored, pixels, bytes);
+            VR_HeapFree(pixels);
+            pixels = stored;
+        }
+    }
     image.pixels                 = pixels;
     image.width                  = width;
     image.height                 = height;
