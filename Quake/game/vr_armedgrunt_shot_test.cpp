@@ -461,14 +461,7 @@ void VR_AGS_TestFrame (float)
 			bi::cvar_set (QS ("vr_agrunt_fall_drop"), Str (QI (bi::ftos (G->vr_agst_keep_disarm).bits ())));
 			bi::cvar_set (QS ("vr_agrunt_shotdisarm_block"), Str (QI (bi::ftos (G->vr_agst_keep_absorb).bits ())));
 			qc::VR_Test_VerdictPart (QS ("done:"));
-			// QVR (testdebt, 2026-12-04): agshot's checks counted in agtest's tally ("test 52 over: 0 passed, 0
-			// failed" before: Unnest put the outer tally back, its FAIL lines in no verdict)
-			{
-				const float innerPass = G->vr_test_pass, innerFail = G->vr_test_fail;
-				qc::VR_Test_Unnest ();
-				G->vr_test_pass = G->vr_test_pass + innerPass;
-				G->vr_test_fail = G->vr_test_fail + innerFail;
-			}
+			qc::VR_Test_Unnest ();
 			Ent (pl).set (&qfields::flags, E (pl)->flags - (float)((int)E (pl)->flags & (int)qk::FL_NOTARGET));
 			G->vr_agst_case = 0.0f;
 			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
@@ -479,9 +472,13 @@ void VR_AGS_TestFrame (float)
 			}
 			return;
 		}
-		// (the defaults' rates: 100)
-		G->vr_agst_n = ::scratch1.value > 0.0f ? ::scratch1.value
-		                                       : (G->vr_agst_case <= 8.0f || G->vr_agst_case == 10.0f ? 100.0f : 40.0f);
+		// A short lightning burst has two disarm rolls. Use enough trials
+		// to resolve its rate against both limits without changing the rolls.
+		const float trials = G->vr_agst_case == 7.0f ? 400.0f
+		                     : G->vr_agst_case <= 8.0f || G->vr_agst_case == 10.0f
+		                         ? 100.0f
+		                         : 40.0f;
+		G->vr_agst_n = ::scratch1.value > 0.0f ? ::scratch1.value : trials;
 		G->vr_agst_trial = 0.0f;
 		if (G->vr_agst_case == 5.0f || G->vr_agst_case == 10.0f)
 			G->vr_agpj_csum = 0.0f;

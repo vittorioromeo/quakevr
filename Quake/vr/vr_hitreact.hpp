@@ -108,6 +108,9 @@ bool clearedGrip(int ent, int side, glm::vec3& out);
 // (vr_agrunt_shot_drawn). False: not drawn lately.
 bool drawnWeaponTurn(int prop, glm::vec3& turn, glm::vec3& off);
 
+// End one drawn weapon check, shared by the console and the armed humanoid suite.
+bool reportRagWeapon(const char* label, float maxError);
+
 // vr_hit_react_info (Debug > Reports > Hit Reactions Now).
 void registerCommands();
 

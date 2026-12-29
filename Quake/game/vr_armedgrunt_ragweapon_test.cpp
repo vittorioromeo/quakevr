@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
+#include "vr/vr_hitreact.hpp"
 #include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_armedgrunt.h"
@@ -160,9 +161,7 @@ void VR_AGRW_Frame ()
 	}
 	if (QI (QCPP_SNE (why, QS (""))))
 	{
-		F (OFS_PARM0) = bi::sprintf (QS ("ragweapon %s: %s:"), name, why).bits ();
-		F (OFS_PARM1) = 0.0f;
-		QCPP_CALL (739148, 2, game::entry<qc::VR_AGT_Check>);
+		qc::VR_AGT_Check (bi::sprintf (QS ("ragweapon %s: %s:"), name, why), 0.0f);
 	}
 	else
 	{
@@ -172,11 +171,11 @@ void VR_AGRW_Frame ()
 			return;
 		}
 		qc::VR_AGT_Print (Str (QI (bi::sprintf (QS ("ragweapon %s: up again after %.2f s"), name, t).bits ())));
-		// (-1: counted failed)
 	}
-	bi::localcmd (bi::sprintf (QS ("vr_agrunt_ragweapon_err \"%s\"%s\n"),
-	                           name,
-	                           QI (QCPP_SNE (why, QS (""))) ? QS (" -1").id () : QS ("").id ()));
+	const bool measured = QCPP_SEQ (why, QS (""));
+	const bool ok = qvr::hitreact::reportRagWeapon (PR_GetString (name), measured ? 1.5f : -1.0f);
+	if (measured)
+		qc::VR_Test_Count (ok);
 	qc::VR_AGT_Remove (Ent (g_));
 	G->vr_agt_grunt = G->world;
 	G->vr_agrw_case = G->vr_agrw_case + 1.0f;

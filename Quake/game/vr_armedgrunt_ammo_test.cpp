@@ -506,12 +506,7 @@ void VR_AGAM_Frame ()
 		{
 			bi::cvar_set (QS ("vr_debug_sound_log"), QS ("0"));
 			qc::VR_Test_VerdictPart (QS ("done:"));
-			float agamPass = G->vr_test_pass;
-			float agamFail = G->vr_test_fail;
 			qc::VR_Test_Unnest ();
-			// (agtest's "test N over" counts these)
-			G->vr_test_pass = agamPass;
-			G->vr_test_fail = agamFail;
 			bi::cvar_set (QS ("vr_agrunt_test"), QS ("0"));
 			return;
 		}

@@ -3208,9 +3208,14 @@ void ragWeaponErr_f()
         ragWeaponTally = RagWeaponTally{};
         return;
     }
-    const RagWeaponErr& r    = ragWeaponErr;
-    const float         most = Cmd_Argc() > 2 ? static_cast<float>(atof(Cmd_Argv(2))) : 1.5f;
-    const bool ok = r.n > 0 && r.gripMax <= most && r.turnMax <= 12.f && r.handIn <= most && r.weaponIn <= most;
+    reportRagWeapon(what, Cmd_Argc() > 2 ? static_cast<float>(atof(Cmd_Argv(2))) : 1.5f);
+}
+} // namespace
+
+bool reportRagWeapon(const char* what, float most)
+{
+    const RagWeaponErr& r = ragWeaponErr;
+    const bool ok         = r.n > 0 && r.gripMax <= most && r.turnMax <= 12.f && r.handIn <= most && r.weaponIn <= most;
     Con_Printf(
         "ragweapon %s: %d frames, weapon grip off its hand max %.2f mean %.2f units, turned %.1f deg; in the torso: "
         "hand %.2f, weapon %.2f units: %s\n",
@@ -3224,8 +3229,8 @@ void ragWeaponErr_f()
         ok ? "PASS" : "FAIL");
     (ok ? ragWeaponTally.passed : ragWeaponTally.failed)++;
     ragWeaponErr = RagWeaponErr{};
+    return ok;
 }
-} // namespace
 
 void registerCommands()
 {

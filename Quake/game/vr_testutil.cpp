@@ -187,8 +187,9 @@ void VR_Test_Unnest ()
 	}
 	G->vr_test_nested = 0.0f;
 	G->vr_test_tag = G->vr_test_outer_tag;
-	G->vr_test_pass = G->vr_test_outer_pass;
-	G->vr_test_fail = G->vr_test_outer_fail;
+	// Restore the parent report without losing a nested suite's assertions.
+	G->vr_test_pass += G->vr_test_outer_pass;
+	G->vr_test_fail += G->vr_test_outer_fail;
 	G->vr_test_flags = G->vr_test_outer_flags;
 }
 
