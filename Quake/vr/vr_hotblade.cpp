@@ -514,7 +514,8 @@ void matrixOf(const entity_t& e, float m[16])
     {
         return weaponGlow(gun);
     }
-    return view::drawnAttachment(e) ? 0.f : weaponGlow(e);
+    const float g = weaponGlow(e);
+    return g != 0.f && view::drawnAttachment(e) ? 0.f : g;
 }
 
 // The entity a glowing weapon's blade is drawn as: its fitted attachment, else itself.

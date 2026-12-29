@@ -6409,21 +6409,26 @@ int handOf(const entity_t* e, bool& weapon)
 
 const entity_t* attachmentGun(const entity_t* e)
 {
-    for (int hand = 0; e && hand < 2; hand++)
+    // All three attachment lists belong to the view, including the blades on dropped guns.
+    if (!find(e))
+    {
+        return nullptr;
+    }
+    for (int hand = 0; hand < 2; hand++)
     {
         if (e == &entities().attach[hand].ent)
         {
             return &entities().weapon[hand].ent;
         }
     }
-    for (int h = 0; e && h < HolsterCount; h++)
+    for (int h = 0; h < HolsterCount; h++)
     {
         if (e == &entities().holsterAttach[h].ent)
         {
             return &entities().holster[h].ent;
         }
     }
-    for (int i = 0; e && i < maxWorldWeapons; i++)
+    for (int i = 0; i < maxWorldWeapons; i++)
     {
         if (e == &entities().worldAttach[i].ent)
         {
@@ -6462,7 +6467,11 @@ const entity_t* drawnAttachment(const entity_t* gun)
 
 int gunPartHand(const entity_t* e)
 {
-    for (int hand = 0; e && hand < 2; hand++)
+    if (!find(e))
+    {
+        return -1;
+    }
+    for (int hand = 0; hand < 2; hand++)
     {
         for (const ViewEntity* ve :
              {&entities().weapon[hand],

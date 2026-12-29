@@ -222,7 +222,8 @@ static aliaseyeentry_t *R_AliasEyeSlot (entity_t *e, qboolean *found)
 	uint64_t h;
 	int i;
 	*found = false;
-	if (!aliaseyemode || e == &cl.viewent || VR_PortalDrawing () || VR_DebugDrawnOn ())
+	// A desk view can reuse the shadow transforms but has no second eye to read these rows.
+	if (!aliaseyemode || !VR_RenderingEye () || e == &cl.viewent || VR_PortalDrawing () || VR_DebugDrawnOn ())
 		return NULL;
 	h = ((uint64_t) (uintptr_t) e >> 4) * 0x9E3779B97F4A7C15ull;
 	h >>= 64 - 11;
