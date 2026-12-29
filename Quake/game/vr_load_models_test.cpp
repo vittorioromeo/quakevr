@@ -60,7 +60,7 @@ float VR_LMTest_Canon (float k)
 			// (gone: an older save's, the centurion's)
 			return 0.0f;
 		}
-		if (qc::VR_IsADGun (G->vr_lm_wid) && !qc::VR_ADGun_Available ())
+		if (qc::VR_IsADGun (G->vr_lm_wid) && !qc::VR_Pack_WeaponAvailable (G->vr_lm_wid))
 		{
 			return 0.0f;
 		}

@@ -1426,6 +1426,9 @@ void VR_Crate_Break ()
 	bi::dprint (bi::sprintf (QS ("crate: breaks at %v (by %s)\n"), mid, E (G->damage_inflictor)->classname.bits ()));
 	// (broken in a hand)
 	qc::VR_Carry_Forget (Ent (crate));
+	// A dragged crate has no carry_player. Release each player's springs and hand bits before the model goes.
+	for (Ent p = qc::VR_NextPlayer (G->world); p != G->world; p = qc::VR_NextPlayer (p))
+		qc::VR_FlatGrab_ReleaseHeld (p, Ent (crate), glm::vec3 (0.0f));
 	float k = qbi::floor (qbi::random () * 3.0f);
 	int ternary = k < 1.0f ? QS ("vr/crate_break1.wav").id ()
 	                       : (k < 2.0f ? QS ("vr/crate_break2.wav").id () : QS ("vr/crate_break3.wav").id ());

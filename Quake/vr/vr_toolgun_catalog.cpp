@@ -1,6 +1,7 @@
 // Static item and tool metadata is identical on each peer. Availability,
 // QC lookups and spawning remain with the host.
 #include "vr_toolgun_entries.hpp"
+#include "vr_weapon_ids.h"
 #include "vr_toolgun.hpp"
 #include "vr_toolact.hpp"
 #include "vr_box3d.hpp"
@@ -34,13 +35,13 @@ constexpr Spawnable spawnables[] = {
      wid,                                            \
      0,                                              \
      false,                                          \
-     true,                                           \
+     !QVR_STANDALONE_AD_GUN(wid),                    \
      false,                                          \
      choice,                                         \
      false,                                          \
      0,                                              \
      nullptr,                                        \
-     nullptr,                                        \
+     "AD",                                           \
      0,                                              \
      flags}, // AD support
 

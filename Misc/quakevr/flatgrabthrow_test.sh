@@ -11,7 +11,7 @@ QT_NAME=flatgrabthrow
 source "$(dirname "$0")/qvrtest.sh"
 S=$TREE/scratch/flatgrabthrow
 mkdir -p "$S"
-FILTER='^(flatgrabthrow:|holdarm:|flat ?(grab|throw|drop)|propdrag:|ragdoll hand|flatkeys:|ragdoll:|vr_physics_spawn:|force grab:|flatplay:)'
+FILTER='^(flatgrabthrow:|holdarm:|flat ?(grab|throw|drop)|propdrag:|ragdoll hand|flatkeys:|ragdoll:|vr_physics_spawn:|force grab:|flatplay:|handslot:|crate: breaks)'
 
 run() {
     local tag=$1 script=$2
@@ -64,6 +64,11 @@ check $(awk '/flatgrabthrow: onehand/{a=1} /flatgrabthrow: holdmode/{exit} a && 
 check $(awk '/flatgrabthrow: onehand/{a=1} /flatgrabthrow: holdmode/{exit} a && /flatkeys: held main - .* off vr_crate .* wpn 2 0/{f=1} END{exit !f}' "$L" && echo 1 || echo 0) "crate 1H: main hand keeps axe while off hand holds crate"
 check $(awk '/flatgrabthrow: holdmode/{a=1} a && /flatgrab: mode hold, held off 1 main 1/{f=1} END{exit !f}' "$L" && echo 1 || echo 0) "crate Hold mode: holding H grabs and holds crate"
 check $(awk '/flatgrabthrow: holdmode/{a=1} a && /flatgrab: mode hold, held off 0 main 0/{f=1} END{exit !f}' "$L" && echo 1 || echo 0) "crate Hold mode: releasing H drops crate cleanly"
+
+# Breaking a dragged crate releases both drag springs before the hand-slot checker sees the missing model.
+run broken "$BASE; vr_flat_grab_hold 0; impulse 150; impulse 170; setpos 0 -200 25 28 90 0; noclip 0; wait5; vr_physics_spawn vr_crate 28; wait20; $HD; wait4; $HU; wait25; vr_flatgrenade_report; wait5; vr_physics_blast 0 -170 30 300; wait30; vr_flatkeys_test 4; vr_flatgrenade_report; wait5"
+L=$S/broken.log
+check $(grep -aq 'kinds 12 12' "$L" && grep -aq 'crate: breaks' "$L" && grep -aq 'kinds 0 0' "$L" && grep -aq 'flatkeys: .* grab 0 ' "$L" && ! grep -aq 'handslot: stale' "$L" && echo 1 || echo 0) "crate breaks during drag: both hands free without stale slots"
 
 # 3. Shove a grunt -> active ragdoll -> H grabs with both hands -> walk/pull -> Hold B throws it!
 # (H pressed from y -145, not -175, here and in `frag`: since 435c0dc186, 2026-12-16, the shove lands 0.08 s sooner and

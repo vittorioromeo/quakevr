@@ -73,6 +73,9 @@ namespace qvr::toolgun::local
 // crackle read from AD's folder). Each is made by the spawn tool where it says yes: vr_toolgun_spawn_test every.
 [[nodiscard]] bool entryAvailable(const Spawnable& s, const FileAsk exists)
 {
+    // Upgrade props have local art or a stand-in. Scope still governs map replacements.
+    if (s.adOnly && s.rulesOnly && s.model && adweapons::isMade(s.model))
+        return true;
     if ((s.adOnly && adBackpack(s.classname)) || s.needs == 2) // (any map, AD's data permitting)
     {
         return (vr_ad_rules.value != 0.f || vr_ad_mounted.value != 0.f) && exists(s.model);

@@ -100,6 +100,17 @@ float VR_ADGun_ForClass (float t)
 }
 
 // vr_ad_enemyguns.qc:66
+// Stream sounds for the tank, player and armed humanoids. The bundled guns can be used without AD.
+static Str streamSound (bool poison, bool start)
+{
+	QCPP_VM ();
+	if (!qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+		return start ? QS ("ambience/fire1.wav") : QS ("misc/null.wav");
+	if (poison)
+		return start ? QS ("enforcer/fum_poisonon.wav") : QS ("enforcer/fum_poisonoff.wav");
+	return start ? QS ("enforcer/pyro_flameon.wav") : QS ("enforcer/pyro_flameoff.wav");
+}
+
 void VR_ADGun_Ensure (float wid)
 {
 	QCPP_FN (VR_ADGun_Ensure);
@@ -128,7 +139,8 @@ void AD_WeaponsOnDemand ()
 	QCPP_FN (AD_WeaponsOnDemand);
 	if (!QI (qbi::cvar_hget (G->cvarh_vr_ad_mounted)))
 	{
-		// (Quake VR's stand-ins without AD's data: their own sounds)
+		bi::precache_model (QS ("progs/laser.mdl"));
+		bi::precache_sound (QS ("ambience/fire1.wav"));
 		return;
 	}
 	bi::precache_sound (QS ("soldier/rocket_fire.wav"));
@@ -612,11 +624,7 @@ void VR_HoseCut_Cut (Ent g_, Ent t, glm::vec3 xAt, Ent xBy)
 	t.set (&qfields::flags, (float)((int)E (t)->flags | (int)qk::FL_FORCEGRABBABLE));
 	t.set (&qfields::think, game::Fn (fnum::VR_FuelTank_FreeThink));
 	t.set (&qfields::nextthink, G->time + 0.0500000007f);
-	qc::sound (t,
-	           qk::CHAN_WEAPON,
-	           Str (poison != 0.0f ? QS ("enforcer/fum_poisonoff.wav").id () : QS ("enforcer/pyro_flameoff.wav").id ()),
-	           0.699999988f,
-	           qk::ATTN_NORM);
+	qc::sound (t, qk::CHAN_WEAPON, streamSound (poison != 0.0f, false), 0.699999988f, qk::ATTN_NORM);
 	qc::sound (g_, qk::CHAN_AUTO, QS ("weapons/tink1.wav"), 0.600000024f, qk::ATTN_NORM);
 	bi::particle2 (xAt, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_CONTACTSPARKS, 3.0f);
 	if (poison != 0.0f)
@@ -842,7 +850,7 @@ void VR_ADGun_FireRocket (float xHand)
 	const Ent self = game::self ();
 	qc::sound (G->self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-	           QS ("soldier/rocket_fire.wav"),
+	           (qbi::cvar_hget (G->cvarh_vr_ad_mounted) ? QS ("soldier/rocket_fire.wav") : QS ("weapons/rocket1i.wav")),
 	           1.0f,
 	           qk::ATTN_NORM);
 	QSETF (G->self, fld::punchangle_x, 627586, -2.0f);
@@ -995,7 +1003,10 @@ void VR_ADGun_PlasmaTouch ()
 	{
 		ternary = qk::ad_EXPLODE_ELECT_SMALL;
 	}
-	qc::ad_SpawnExplosion (ternary, E (G->self)->origin, Str (G->ad_SOUND_PLASMA_HIT));
+	if (qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+		qc::ad_SpawnExplosion (ternary, E (G->self)->origin, Str (G->ad_SOUND_PLASMA_HIT));
+	else
+		qc::sound (G->self, qk::CHAN_AUTO, QS ("weapons/tink1.wav"), 1.0f, qk::ATTN_NORM);
 	qc::ad_entity_remove (G->self, 1.0f);
 }
 
@@ -1157,7 +1168,7 @@ void VR_ADGun_FireDefender (float xHand)
 	glm::vec3 v0;
 	qc::sound (G->self,
 	           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-	           QS ("enforcer/def_ssg_fire.wav"),
+	           (qbi::cvar_hget (G->cvarh_vr_ad_mounted) ? QS ("enforcer/def_ssg_fire.wav") : QS ("weapons/shotgn2.wav")),
 	           1.0f,
 	           qk::ATTN_NORM);
 	QSETF (G->self, fld::punchangle_x, 628110, -3.0f);
@@ -1789,11 +1800,7 @@ Ent VR_TankField_Make (glm::vec3 at, float poison, float s, float xFuel, Ent xBy
 		{
 			// (the whoosh, its end, the hiss: precached as a burst comes, any map)
 			qc::AD_WeaponsOnDemand ();
-			qc::sound (Ent (f),
-			           qk::CHAN_WEAPON,
-			           Str (poison != 0.0f ? QS ("enforcer/fum_poisonon.wav").id () : QS ("enforcer/pyro_flameon.wav").id ()),
-			           1.0f,
-			           qk::ATTN_NORM);
+			qc::sound (Ent (f), qk::CHAN_WEAPON, streamSound (poison != 0.0f, true), 1.0f, qk::ATTN_NORM);
 			Ent (f).set (&qfields::vr_tf_hush, G->time + qk::VR_TANKFIELD_HUSH);
 			G->vr_tankfield_whoosh = G->vr_tankfield_whoosh + 1.0f;
 		}
@@ -2060,6 +2067,14 @@ void VR_FuelTank_BurstNow (Ent t, Ent xBy)
 }
 
 // vr_ad_enemyguns.qc:1632
+static bool burningJet (Ent flame)
+{
+	QCPP_VM ();
+	return QCPP_SEQ (flame->model, G->ad_SBURST_FLAME) ||
+	       (!qbi::cvar_hget (G->cvarh_vr_ad_mounted) && flame->vr_adgun_wid == WID_ADPYRO &&
+	        (flame->vr_adgun_burn || flame->vr_adgun_dmg));
+}
+
 void VR_ADGun_StreamFx (Ent flame, float poison)
 {
 	QCPP_FN (VR_ADGun_StreamFx);
@@ -2068,7 +2083,7 @@ void VR_ADGun_StreamFx (Ent flame, float poison)
 	flame.set (&qfields::alpha, (a > 0.0f) && (a < 1.0f) ? qbi::max_ (0.100000001f, a) : 0.0f);
 	float n = qbi::cvar_hget (G->cvarh_vr_adgun_stream_fire) *
 	          (QCPP_SEQ (E (flame)->classname, QS ("vr_adflame")) ? 0.5f : 1.0f);
-	if ((n <= 0.0f) || (!poison && QCPP_SNE (E (flame)->model, G->ad_SBURST_FLAME)))
+	if ((n <= 0.0f) || (!poison && !burningJet (flame)))
 	{
 		return;
 	}
@@ -2118,7 +2133,7 @@ float VR_ADGun_FlameDoused (Ent flame, float xStep)
 	glm::vec3 ternary;
 	glm::vec3 before = E (flame)->oldorigin;
 	flame.set (&qfields::oldorigin, E (flame)->origin);
-	if (QCPP_SNE (E (flame)->model, G->ad_SBURST_FLAME) || !qc::VR_Liquid_WetAt (E (flame)->origin) ||
+	if (!burningJet (flame) || !qc::VR_Liquid_WetAt (E (flame)->origin) ||
 	    (qbi::cvar_hget (G->cvarh_vr_burn_water_douse) <= 0.0f))
 	{
 		return 0.0f;
@@ -2154,7 +2169,7 @@ void VR_ADGun_FlameScorch (Ent flame)
 	float t1 = t0 != 0.0f;
 	if (!QI (t1))
 	{
-		t1 = QCPP_SNE (E (flame)->model, G->ad_SBURST_FLAME);
+		t1 = !burningJet (flame);
 	}
 	if ((t0 || t1) || qbi::cvar_hget (G->cvarh_vr_adgun_fx_scorch) <= 0.0f)
 	{
@@ -2192,7 +2207,7 @@ void VR_ADGun_FlameThink (Ent self)
 	QSETF (self, fld::velocity_z, 630029, (self->velocity.z + 5.0f) + (qbi::random () * 10.0f));
 	self.set (&qfields::velocity, self->velocity - (self->movedir * 0.0625f));
 	QSETF (self, fld::nextthink, 630038, G->time + 0.0500000007f);
-	float t0 = self->vr_adgun_poison > 0.0f;
+	float t0 = self->vr_adgun_wid == WID_ADFUMIGATOR;
 	if (!QI (t0))
 	{
 		t1 = QI (QCPP_SEQ (self->model, G->ad_SBURST_POISON));
@@ -2300,11 +2315,7 @@ void VR_ADGun_FireFlame (Ent self, float xHand, float xWid)
 	{
 		qc::AD_WeaponsOnDemand ();
 		float t3 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
-		qc::sound (self,
-		           t3,
-		           Str (poison != 0.0f ? QS ("enforcer/fum_poisonon.wav").id () : QS ("enforcer/pyro_flameon.wav").id ()),
-		           1.0f,
-		           qk::ATTN_NORM);
+		qc::sound (self, t3, streamSound (poison != 0.0f, true), 1.0f, qk::ATTN_NORM);
 	}
 	qc::VR_ADGun_SetStream (self, xHand, G->time);
 	glm::vec3 dir = qc::VRGetWeaponFireRotFwd (self, xHand);
@@ -2318,8 +2329,11 @@ void VR_ADGun_FireFlame (Ent self, float xHand, float xWid)
 	Ent (f).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
 	Ent (f).set (&qfields::solid, qk::SOLID_TRIGGER);
 	float water = bi::pointcontents (org) <= qk::CONTENT_WATER;
-	bi::setmodel (Ent (f),
-	              Str (poison != 0.0f ? G->ad_SBURST_POISON : (water != 0.0f ? G->ad_SBURST_SMOKE : G->ad_SBURST_FLAME)));
+	// The stream's particles also work without AD's optional animated sprites.
+	if (qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+		bi::setmodel (Ent (f), Str (poison ? G->ad_SBURST_POISON : (water ? G->ad_SBURST_SMOKE : G->ad_SBURST_FLAME)));
+	else if (water && !poison)
+		Ent (f).set (&qfields::vr_adgun_scorched, 1.0f);
 	bi::setorigin (Ent (f), org);
 	// (where it was at its last think: VR_ADGun_FlameThink's surface, going into water)
 	Ent (f).set (&qfields::oldorigin, org);
@@ -2354,7 +2368,6 @@ void VR_ADGun_FireFlame (Ent self, float xHand, float xWid)
 void VR_ADGun_MonsterStreamEnd (Ent m, float xWid, float xGone)
 {
 	QCPP_FN (VR_ADGun_MonsterStreamEnd);
-	int ternary;
 	if (!QI (E (m)->vr_adgun_stream))
 	{
 		return;
@@ -2362,15 +2375,7 @@ void VR_ADGun_MonsterStreamEnd (Ent m, float xWid, float xGone)
 	m.set (&qfields::vr_adgun_stream, 0.0f);
 	G->vr_ag_stream_ends = G->vr_ag_stream_ends + 1.0f;
 	G->vr_ag_stream_ends_gone = G->vr_ag_stream_ends_gone + (xGone != 0.0f);
-	if (xWid == WID_ADFUMIGATOR)
-	{
-		ternary = QS ("enforcer/fum_poisonoff.wav").id ();
-	}
-	else
-	{
-		ternary = QS ("enforcer/pyro_flameoff.wav").id ();
-	}
-	qc::sound (m, qk::CHAN_WEAPON, Str (ternary), 1.0f, qk::ATTN_NORM);
+	qc::sound (m, qk::CHAN_WEAPON, streamSound (xWid == WID_ADFUMIGATOR, false), 1.0f, qk::ATTN_NORM);
 }
 
 // vr_ad_enemyguns.qc:1863
@@ -2396,11 +2401,7 @@ void VR_ADGun_Frame (Ent self, float xHand)
 	// sound(self, VRGetGunChannel(xHand), wid == WID_ADFUMIGATOR ? "enforcer/fum_poisonoff.wav" : "enforcer/pyro_flameoff.wav", 1,
 	float t7 = (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand));
 	// ATTN_NORM);
-	qc::sound (self,
-	           t7,
-	           Str (wid == 27.0f ? QS ("enforcer/fum_poisonoff.wav").id () : QS ("enforcer/pyro_flameoff.wav").id ()),
-	           1.0f,
-	           1.0f);
+	qc::sound (self, t7, streamSound (wid == WID_ADFUMIGATOR, false), 1.0f, 1.0f);
 }
 
 // vr_ad_enemyguns.qc:1890

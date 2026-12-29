@@ -597,7 +597,13 @@ void ad_launch_plasma (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pr
 	G->ad_newmis.set (&qfields::touch, game::Fn (fnum::ad_Touch_PlasmaProjectile));
 	G->ad_newmis.set (&qfields::ad_attack_finished, G->time + qk::ad_LIFE_PROJECTILE);
 	G->ad_newmis.set (&qfields::ad_poisonous, E (E (G->ad_newmis)->owner)->ad_poisonous);
-	if (ad_proj_type == qk::ad_CT_MONARMYPLASMA)
+	// The Quake VR soldier guns also work outside AD. Its animated plasma mesh is optional.
+	const bool localBolt = !qbi::cvar_hget (G->cvarh_vr_ad_mounted) &&
+	                       (ad_proj_type == qk::ad_CT_PLAYER || ad_proj_type == qk::ad_CT_MONARMYPLASMA ||
+	                        ad_proj_type == qk::ad_CT_MONCENTURION);
+	if (localBolt)
+		bi::setmodel (G->ad_newmis, QS ("progs/laser.mdl"));
+	else if (ad_proj_type == qk::ad_CT_MONARMYPLASMA)
 	{
 		if (E (G->ad_newmis)->ad_poisonous != 0.0f)
 		{
@@ -741,8 +747,16 @@ void ad_launch_plasma (Ent self, glm::vec3 ad_org, glm::vec3 ad_dir, float ad_pr
 	// Next function interval (very high tick)
 	G->ad_newmis.set (&qfields::speed, 0.0199999996f);
 	// Particle trail
-	G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_Particle_Plasma));
-	G->ad_newmis.set (&qfields::nextthink, G->time + E (G->ad_newmis)->speed);
+	if (localBolt)
+	{
+		G->ad_newmis.set (&qfields::think, game::Fn (fnum::SUB_Remove));
+		G->ad_newmis.set (&qfields::nextthink, G->time + qk::ad_LIFE_PROJECTILE);
+	}
+	else
+	{
+		G->ad_newmis.set (&qfields::think, game::Fn (fnum::ad_Particle_Plasma));
+		G->ad_newmis.set (&qfields::nextthink, G->time + E (G->ad_newmis)->speed);
+	}
 	G->ad_newmis.set (&qfields::velocity, ad_dir * E (G->ad_newmis)->ad_attack_speed);
 	if (ad_proj_type != qk::ad_CT_PLAYER)
 	{

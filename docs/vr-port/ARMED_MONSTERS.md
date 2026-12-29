@@ -85,8 +85,8 @@ A new row needs only its row's fields above and its engine row's anchor: its ski
 
 ## Hooks in the monster's own code
 
-- Its death (`army_die`, `enf_die`): `if(!VR_AG_Dying()) { <its own gun drops> }` — an armed one's weapon falls.
-- Its loot (`SoldierDrop`, `EnforcerDrop`): `if(VR_AG_SoldierDrop()) return;` — its reserve's ammo in its backpack.
+- Its death (`army_die`, `enf_die`): `if(!VR_AG_Dying()) { <its own gun drops> }` â€” an armed one's weapon falls.
+- Its loot (`SoldierDrop`, `EnforcerDrop`): `if(VR_AG_SoldierDrop()) return;` â€” its reserve's ammo in its backpack.
 - `CheckAnyAttack` (ai.qc) sends any `.vr_ag` monster to `VR_AG_CheckAttack` (no change needed).
 - Its pains end in its own run (`enf_run1`, `army_run1`): `ai_run` -> `CheckAnyAttack` -> `VR_AG_CheckAttack` puts it
   back on the layer's run (no change needed).
@@ -190,9 +190,13 @@ knight's chainmail row 12; the blue and poison skins' own rows; faces and bare f
 ## The ogre (ogrearmed)
 
 Row 6 (`armed::ogre`, `monster_vr_ogre`, `VR_AM_OgreRow`): an ogre to the game (`monster_ogre`: its health, sounds, AI,
-pains and deaths) whose weapons are in its hands. A map's ogres are id's: `vr_agogre` (0; Gameplay > Enemies, "Armed
-Ogres"; no preset, Run Setup choice or mutator sets it, and the Survival Arena's are armed without it: ARENA_DIRECTOR.md, "The ogres' weapons") arms every ogre a map spawns: most with its own two, the
-chainsaw in the right hand and the grenade launcher in the left, a few by "Loadout rules" below. A map's or the toolgun's `weapon` / `weapon2` gives it any other.
+pains and deaths) whose weapons are in its hands. Advanced Settings > Combat > Armed Humanoid Replacements >
+Armed Ogres (`vr_agogre`, default 1) arms ordinary map ogres.
+The usual loadout is a chainsaw in the right hand and a disposable AD grenade launcher in the left.
+The Ogre fires its usual grenades. Death, disarm and theft leave the player the same launcher with two grenades.
+Ogre Launcher Grenades (`vr_agogre_ammo`, 1–20) sets this charge for newly armed ogres independently of other drops.
+AD data is optional. Loadout rules can replace either weapon (use `instead "adgrenade"` to match this sidearm).
+Explicit map weapons and special Ogre variants keep their own loadouts. Set Armed Ogres to Off for original map ogres.
 Whatever `vr_agogre` says, the toolgun's Armed Humanoid page, the studios' kind lists and `monster_vr_ogre` make one, and
 it stays one through a save and load and the toolgun's Pick (Permanent keeps no monster, of any kind).
 

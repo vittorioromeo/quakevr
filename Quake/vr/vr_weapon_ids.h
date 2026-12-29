@@ -36,7 +36,9 @@
 #define WID_ADCENTURION  25 // AD: the centurion's plasma gun
 #define WID_ADPYRO       26 // AD: the pyro's flamethrower
 #define WID_ADFUMIGATOR  27 // AD: the fumigator's poison sprayer
-#define WID_ADCROSSBOW   28 // AD: the crossbow knight's crossbow (vr_ad_enemyguns.qc: AD's bolts; its own bolts only)
+// The soldier guns have Quake VR models and effects. The crossbow still needs AD's files.
+#define QVR_STANDALONE_AD_GUN(wid) ((wid) >= WID_ADROCKET && (wid) <= WID_ADFUMIGATOR)
+#define WID_ADCROSSBOW 28 // AD: the crossbow knight's crossbow (vr_ad_enemyguns.qc: AD's bolts; its own bolts only)
 // VR: the nail pistol (vr_nailpistol.qc; Misc/quakevr/models_src/nailpistol): one-handed, semi-automatic, a 12-round
 // magazine in its grip fed from your nails; weapon settings slot 36 (vr_weapons.inc); weapon_nailpistol.
 #define WID_NAILPISTOL 29

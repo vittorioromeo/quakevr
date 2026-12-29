@@ -809,13 +809,12 @@ int plan()
     crowbars.clear();
     flareGuns.clear();
     const float worldspawn = sv.worldmodel ? debris::worldspawnValue("_vr_crates") : 0.f;
-    if (vr_crates.value == 0.f || !sv.active || !sv.worldmodel || svs.maxclients != 1 ||
-        debris::inList(vr_crates_exclude.string, sv.name) || worldspawn <= 0.f)
+    if (vr_crates.value == 0.f || !sv.active || !sv.worldmodel || debris::inList(vr_crates_exclude.string, sv.name) ||
+        worldspawn <= 0.f)
     {
         if (vr_debug_crates.value && sv.active)
         {
             const char* why = vr_crates.value == 0.f ? "vr_crates 0"
-                              : svs.maxclients != 1  ? "multiplayer"
                               : debris::inList(vr_crates_exclude.string, sv.name)
                                   ? "in vr_crates_exclude"
                                   : "its worldspawn's _vr_crates is 0";

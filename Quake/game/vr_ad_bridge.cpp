@@ -1409,8 +1409,8 @@ float AD_EnemyPellets (Ent self, float shotcount, glm::vec3 dir, glm::vec3 sprea
 float AD_WeaponUpgraded (Ent, Ent xInst, float xBit)
 {
 	QCPP_FN (AD_WeaponUpgraded);
-	return xInst != G->world && (float)((int)E (xInst)->wi_adup & (int)xBit) &&
-	       qc::VR_AD_FeatureScope (qc::AD_UpgradeScope ());
+	// Scope controls map pickups. A concrete upgraded weapon keeps its own identity.
+	return xInst != G->world && (static_cast<int> (xInst->wi_adup) & static_cast<int> (xBit));
 }
 
 // vr_ad_bridge.qc:996
@@ -1530,7 +1530,7 @@ Str AD_WeaponModel (float xWid, float xFlags, Ent xInst)
 		return Str (dw);
 	}
 	float up = qc::AD_UpgradeFor (xWid);
-	t0 = (up && G->vr_ad_data) && qc::AD_WeaponUpgraded (G->world, xInst, up);
+	t0 = up && qc::AD_WeaponUpgraded (G->world, xInst, up);
 	if (QI (t0))
 	{
 		// !VRHasBit(VR_Pack_WeaponFlags(xWid, xFlags), QVR_WPNFLAG_USE_SECONDARY_AMMO))
@@ -2165,7 +2165,7 @@ void AD_FirePlasma (Ent self, float xHand)
 	{
 		qc::sound (self,
 		           (xHand != qk::cVR_OffHand) + (qk::CHAN_WEAPON2 * (xHand == qk::cVR_OffHand)),
-		           Str (G->ad_SOUND_MISFIRE),
+		           (qbi::cvar_hget (G->cvarh_vr_ad_mounted) ? Str (G->ad_SOUND_MISFIRE) : QS ("weapons/tink1.wav")),
 		           1.0f,
 		           qk::ATTN_NORM);
 		return;
@@ -2185,6 +2185,13 @@ void AD_FirePlasma (Ent self, float xHand)
 	               (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
 	glm::vec3 v3 = qc::VRGetWeaponFireRotFwd (self, xHand);
 	qc::ad_launch_plasma (self, v4, v3, qk::ad_CT_PLAYER, qbi::max_ (100.0f, qbi::cvar_hget (G->cvarh_vr_ad_plasmagun_speed)));
+	if (!qbi::cvar_hget (G->cvarh_vr_ad_mounted))
+	{
+		// Share the soldier's local impact effects, with the upgraded gun's own damage.
+		G->ad_newmis.set (&qfields::touch, game::Fn (fnum::VR_ADGun_PlasmaTouch));
+		G->ad_newmis.set (&qfields::vr_adgun_dmg, G->ad_map_plasmagundmg.x);
+		G->ad_newmis.set (&qfields::vr_adgun_splash, G->ad_map_plasmagundmg.z);
+	}
 	qc::VR_DamageCredit_FromHand (G->ad_newmis, self, xHand);
 	G->ad_plasma_shots = G->ad_plasma_shots + 1.0f;
 	glm::vec3 v7 = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
@@ -2317,10 +2324,8 @@ void weapon_plasmagun ()
 void AD_UpgradeProp (Ent self, float xWid)
 {
 	QCPP_FN (AD_UpgradeProp);
-	if (!QI (qc::AD_UpgradeGate (self)))
-	{
-		return;
-	}
+	// A toolgun request is explicit. The map's own upgrade gate stays in AD_UpgradeItem.
+	qc::AD_WeaponsOnDemand ();
 	self.set (&qfields::classname, QS ("func_weapon_grabbable"));
 	self.set (&qfields::weapon, xWid);
 	G->vr_grab_adup = qc::AD_UpgradeFor (xWid);

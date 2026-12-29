@@ -48,6 +48,8 @@
 #include "vr_geom.hpp"
 #include "vr_grip.hpp"
 #include "vr_held.hpp"
+#include "vr_limbmodel.hpp"
+#include "vr_modelmetadata.hpp"
 #include "vr_twohand.hpp"
 #include "vr_units.hpp"
 #include "vr_view.hpp"
@@ -58,6 +60,7 @@
 #include "vr_weapon_ids.h"
 #include "vr_weapons.hpp"
 
+#include "Zancle/Base/Strstr.hpp"
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
@@ -612,8 +615,7 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
     return ent > 0 && ent < cl.num_entities && held::heldEntity(1 - h) != ent && walltorch::isStick(cl_entities[ent]);
 }
 
-// What a hand holds alone and strikes with stands in the view in the guard, it is so big: the hand low, out and away
-// from the eye (flatbulk; his notes 2026-12-25), locked to the view as a weapon's.
+// Keep bulky body parts low and out of the middle of the view (flatbulk).
 [[nodiscard]] bool bulky(int h, float dt)
 {
     glm::vec3 origin{0.f}, other{0.f};
@@ -639,6 +641,11 @@ void carryPose(hands::State& s, int h, const glm::vec3& aim)
     held::DrawnAs shape;
     if (gs().fitStill[h] < 0.05f || !held::drawnAs(ent, shape))
         return fit.on && fit.ent == ent;
+
+    // Only heads, gibs and severed limbs need the low pose. An ordinary prop's outline can brush
+    // the middle of the view as the shoulders move, flipping even a brick in and out of that pose.
+    if (!shape.model || (!modelmeta::get(shape.model).fleshPiece && !ZA_STRSTR(shape.model->name, limbmodel::suffix)))
+        return false;
 
     const glm::vec3 off = flatplay::shoulderOf(s, h) - s.head;
     glm::vec3       fwd, right, up;

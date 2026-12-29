@@ -1,6 +1,7 @@
 // vr_util.cpp -- the game code of QuakeC's vr_util.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "vr/vr_weapon_ids.h"
 #include "game_consts.h"
 #include "decls/vr_util.h"
 #include "decls/dwell.h"
@@ -163,6 +164,10 @@ void VRSetAttackFinished (Ent self, float xHand, float xValue)
 void VRSetWeaponFrame (Ent self, float xHand, float xValue)
 {
 	QCPP_FN (VRSetWeaponFrame);
+	// The soldier guns are single-frame meshes. Keep the player's firing sequence and VR recoil.
+	const float wid = xHand == qk::cVR_OffHand ? self->weapon2 : self->weapon;
+	if (QVR_STANDALONE_AD_GUN (wid))
+		xValue = 0.0f;
 	if (xHand == qk::cVR_OffHand)
 	{
 		self.set (&qfields::weaponframe2, xValue);

@@ -6617,9 +6617,8 @@ void poseHands(hands::State& s, const glm::vec3& aim)
             thrustPose(s, h, shoulder(s, h) + nudge, right, up, aim);
         }
 
-        // An empty hand at rest hangs from its shoulder whatever the look: level with the body, its fingers down, not
-        // out in front of him pointing where he looks. Not while it does anything: a punch, E's reach, a grip it is
-        // going to. (A prop in the fist stays in its guard through its blows: they are measured from it.)
+        // A relaxed hand hangs from the shoulder. Raised fists follow the look. A punch or reach takes over,
+        // except for a prop in the fist whose blows are measured from the guard.
         const bool hangs = heldIn(h) < 0 && (!punching(h) || propSwing || propInFist(h)) && !shoving(h) &&
                            !flatfgrab::busy(h) && !(flatsight::adsHelper(h));
         // The rest's pose (vr_flat_empty_hand_pose): relaxed, the arm down the body, or fists up in a guard (2: the guard
@@ -6667,7 +6666,7 @@ void poseHands(hands::State& s, const glm::vec3& aim)
             float     pitchTo = hangPitch, rollTo = 0.f;
             if (restPose >= 0 || propFist)
             {
-                // (Shares of the arm's reach off the shoulder, level with the body; the punch's or shove's swing on top.)
+                // Shares of the arm's reach off the shoulder.
                 // (tpbody: the relaxed hand's shares of the unstretched arm, armNatural -- of armSpan, the stretched arm and
                 // the shoulder's reach, it hung 1.4 arms below the shoulder: his attachment 1, 2026-12-01; the guard's as before.)
                 const float span = armSpan(), natural = armNatural(), g = fs().guard[h];
@@ -6681,9 +6680,15 @@ void poseHands(hands::State& s, const glm::vec3& aim)
                                                       sideOf * poseNum(vr_flat_guard_out),
                                                       -poseNum(vr_flat_guard_down)} *
                                             span;
-                at                        = relaxedAt + (guardAt - relaxedAt) * g + swing;
-                pitchTo                   = mixed(vr_flat_relaxed_pitch, vr_flat_guard_pitch);
-                rollTo                    = sideOf * mixed(vr_flat_relaxed_roll, vr_flat_guard_roll);
+                // Rotate the guard around the eye, keeping the fist's place in the view even looking down.
+                // Use the weapon pose's reach limit, leaving the relaxed arm and its walk swing body-relative.
+                const glm::vec3 root = shoulder(s, h) - s.head;
+                const glm::vec3 pivot{glm::dot(root, levelFwd), 0.f, root.z};
+                const glm::quat pitch = glm::angleAxis(glm::radians(placeAngles.x), glm::vec3{0.f, 1.f, 0.f});
+                const glm::vec3 guard = pitch * (pivot + guardAt) - pivot;
+                at                    = relaxedAt + (guard - relaxedAt) * g + swing;
+                pitchTo               = mixed(vr_flat_relaxed_pitch, vr_flat_guard_pitch) + placeAngles.x * g;
+                rollTo                = sideOf * mixed(vr_flat_relaxed_roll, vr_flat_guard_roll);
                 // tpbody: the relaxed arm swings with the walk, opposite its leg (armSwing); lying down, the hands crawl
                 // (crawlPose). Not a bot's (its body is posed from the server's own gait), not under a punch or a shove.
                 if (!punching(h) && !shoving(h))

@@ -189,7 +189,7 @@ float VR_Pack_WeaponAvailable (float wid)
 	// AD support: AD's soldiers' guns (vr_ad_guns_defs.qc)
 	if (qc::VR_IsADGun (wid) != 0.0f)
 	{
-		return qc::VR_ADGun_Available ();
+		return QVR_STANDALONE_AD_GUN (wid) || qc::VR_ADGun_Available ();
 	}
 	return 1.0f;
 }

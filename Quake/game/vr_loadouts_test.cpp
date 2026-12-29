@@ -189,7 +189,7 @@ void TestFile ()
 		rules.kinds[kOgre].pushBack (*b);
 	}
 	lo::set (rules);
-	lo::Loadout got {.code = WID_CHAINSAW, .code2 = WID_GRENADE_LAUNCHER};
+	lo::Loadout got {.code = WID_CHAINSAW, .code2 = WID_ADGRENADE};
 	lo::apply (kOgre,
 	           {.skill = skill, .map = map, .eligible = SomeEligible, .owns = SomeOwned, .holds = AnyHeld, .pairs = AnyPairs},
 	           12345,
@@ -214,7 +214,7 @@ void TestPick ()
 	r.owns = lo::weaponOfKey ("rocket");
 	left (r, 0, 1, false);
 	r.owns = lo::anyWeapon;
-	r.instead = lo::weaponOfKey ("grenade");
+	r.instead = lo::weaponOfKey ("adgrenade");
 	left (r, 0, 1, true);
 	r.instead = lo::emptyHanded;
 	left (r, 0, 1, false);
@@ -301,7 +301,7 @@ void TestNoRules (QG_VIEW* G)
 	}
 	lo::set ({});
 	qc::VR_AGR_Pick (armed::ogre, glm::vec3 (1.0f, 2.0f, 3.0f));
-	const bool ogre = G->vr_agr_code == WID_CHAINSAW && G->vr_agr_code2 == WID_GRENADE_LAUNCHER;
+	const bool ogre = G->vr_agr_code == WID_CHAINSAW && G->vr_agr_code2 == WID_ADGRENADE;
 	char* what = Message ();
 	snprintf (what,
 	          sizeof lt.msgs[0],
@@ -365,7 +365,7 @@ void TestOdds ()
 				rest *= 1.0f - p;
 			}
 			stock[arms][skill] = odds.right[lo::weaponOfCode (WID_CHAINSAW)] * 100 / rolls;
-			const int launcher = odds.left[lo::weaponOfCode (WID_GRENADE_LAUNCHER)] * 100 / rolls;
+			const int launcher = odds.left[lo::weaponOfCode (WID_ADGRENADE)] * 100 / rolls;
 			worst = fmaxf (worst, fabsf (launcher / 100.0f - left));
 			stock[arms][skill] = stock[arms][skill] * launcher / 100; // (both its own)
 		}
@@ -509,7 +509,7 @@ void VR_AGLO_Frame ()
 	// (the hand no rule gave: its own)
 	const bool rest = k == given ? !other
 	                  : left     ? right && E (right)->weapon == WID_CHAINSAW
-	                             : other && E (other)->weapon == WID_GRENADE_LAUNCHER;
+	                             : other && E (other)->weapon == WID_ADGRENADE;
 	char* const what = Message ();
 	snprintf (what,
 	          sizeof lt.msgs[0],
@@ -527,6 +527,23 @@ void VR_AGLO_Frame ()
 	          G->time - lt.t0,
 	          shots < 1.0f ? " (timed out)" : "");
 	Check (E (g_)->vr_ag_kind == armed::ogre && holds && rest && shots >= 1.0f, what);
+	if (!rule && k != given)
+	{
+		const float rounds = qbi::min_ (20.0f, qbi::max_ (1.0f, qbi::rint (qvr::vr_agogre_ammo.value)));
+		Check (other && other->vr_ag_native && other->weaponinst && other->weaponinst->wi_clip == rounds,
+		       "loadouts: ogre firing leaves the configured pickup charge intact");
+		if (other)
+		{
+			const Ent inst = other->weaponinst;
+			if (other != one)
+				qc::VR_AG_Swap (g_);
+			const Ent drop = qc::VR_AG_DropHeld (g_, glm::vec3 (0.0f));
+			Check (drop && drop->weapon == WID_ADGRENADE && inst && drop->weaponinst == inst && inst->wi_clip == rounds,
+			       "loadouts: disarming the ogre drops that same charged launcher");
+			if (drop)
+				bi::remove (drop);
+		}
+	}
 	qc::VR_AGT_Remove (g_);
 	G->vr_agt_grunt = G->world;
 	lt.cases++;

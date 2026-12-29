@@ -54,6 +54,7 @@ extern cvar_t vr_agcam_dist;
 extern cvar_t vr_agcam_height;
 extern cvar_t vr_agcam_look;
 extern cvar_t vr_agcam_ent;
+extern cvar_t vr_agogre_ammo;
 extern cvar_t vr_agogre;
 extern cvar_t vr_agdknight_cast_cooldown;
 extern cvar_t vr_agarms_second;

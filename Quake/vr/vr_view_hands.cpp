@@ -6233,6 +6233,8 @@ void ropeHeld(int hand, Held& held)
         const auto mode = static_cast<grip::Mode>(static_cast<int>(props::value(slot, Key::GripMode)));
         held.inPalm     = mode == grip::Mode::Palm;
         held.byHandle   = mode == grip::Mode::Handle;
+        // A single stick is narrow enough for the thumb to close across it like a thin climbing bar.
+        held.thumbAround = flatplay::active() && held.inPalm && !q_strcasecmp(model->name, "progs/vr_dynamite.mdl");
         const float curl[handrig::FingerCount]{props::value(slot, Key::FingerCurlThumb),
                                                props::value(slot, Key::FingerCurlIndex),
                                                props::value(slot, Key::FingerCurlMiddle),

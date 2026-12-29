@@ -53,7 +53,7 @@ qvr::seat::SharedWorld<Asked, qvr::seat::Replication::Authoritative> askedStorag
 {
 	if (kind == armed::ogre)
 	{
-		return {.code = WID_CHAINSAW, .code2 = WID_GRENADE_LAUNCHER};
+		return {.code = WID_CHAINSAW, .code2 = WID_ADGRENADE};
 	}
 	if (kind == qk::VR_AM_DGUARD)
 	{
@@ -1086,7 +1086,19 @@ void VR_AGR_MarkNative (Ent g_)
 	int t1 = I (87644); // (read before written on a path: the VM's slot)
 	if (E (g_)->vr_ag_kind == armed::ogre)
 	{
-		qc::VR_AM_OgreOwn (g_); // (its launcher, whatever its other hand holds)
+		qc::VR_AM_OgreOwn (g_);
+		// Native shots bypass the clip. The very same instance leaves the hand on death, disarm or theft.
+		if (!armed::ogreVariant (g_->vr_hum_variant))
+		{
+			for (Ent gun : {Ent (g_->vr_ag_prop), Ent (g_->vr_ag_prop2)})
+			{
+				if (!gun || gun->weapon != WID_ADGRENADE || !gun->weaponinst)
+					continue;
+				gun.set (&qfields::vr_ag_native, 1.0f);
+				gun->weaponinst.set (&qfields::wi_clip,
+				                     qbi::min_ (20.0f, qbi::max_ (1.0f, qbi::rint (qvr::vr_agogre_ammo.value))));
+			}
+		}
 		return;
 	}
 	if (qc::VR_AKN_IsKnight (E (g_)->vr_ag_kind) != 0.0f)
@@ -1256,9 +1268,11 @@ float VR_AKN_Replace ()
 		{
 			return qc::VR_HUM_Replace (armed::ogreBoss); // (Rogue's, its multi-grenades its launcher's)
 		}
-		const bool rolled = me->weapon == 0.0f && me->weapon2 == 0.0f && qc::VR_AGR_RollRules (me, kind);
+		const bool automatic = me->weapon == 0.0f && me->weapon2 == 0.0f;
+		if (automatic && !qc::VR_AGR_RollRules (me, kind))
+			me.set (&qfields::weapon2, WID_ADGRENADE);
 		qc::monster_vr_ogre (); // (its own chainsaw and launcher, the rules' weapons or the map's "weapon"s)
-		if (rolled)
+		if (automatic)
 		{
 			qc::VR_AGR_MarkNative (me);
 		}
@@ -1512,6 +1526,8 @@ void VR_AGR_Precache ()
 	                   knights,
 	                   knights,
 	                   qvr::vr_agogre.value != 0.0f};
+	if (qvr::vr_agogre.value != 0.0f)
+		qc::VR_AGR_PrecacheCode (WID_ADGRENADE);
 	static_assert (sizeof (on) / sizeof (on[0]) == qvr::loadouts::kindCount);
 	for (int row = 0; row < qvr::loadouts::kindCount; row++)
 	{
@@ -1838,7 +1854,7 @@ void VR_AGR_NativeShot (Ent p)
 	bi::makevectors (E (G->self)->angles);
 	G->vr_agr_native_fire = 1.0f;
 	G->vr_agr_native_from = from;
-	if (E (p)->weapon == armed::grenadeLauncher) // (an armed ogre's: id's ogre's grenade)
+	if (E (p)->weapon == armed::grenadeLauncher || E (p)->weapon == WID_ADGRENADE) // (an armed ogre's: id's ogre's grenade)
 	{
 		qc::OgreFireGrenade (game::self ());
 	}
