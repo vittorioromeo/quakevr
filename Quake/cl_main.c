@@ -128,15 +128,27 @@ extern cvar_t	r_lerpmodels, r_lerpmove; //johnfitz // QVR: was also host_netinte
 
 #include "vr/iw/cl_entlists.c" // QVR: the client's entities by kind (CL_EntLists), for the effects that look at every one each frame
 
-void CL_FreeState(void)
+// QVR BEGIN: release one seat, retaining its scoreboard only within a world.
+static clientseat_t *CL_ResetState (qboolean keepScores)
 {
+	const int seat = CL_SeatIndex ();
+	clientseat_t *net = CL_SeatNetIfMade (seat);
+	scoreboard_t *scores = keepScores ? net->cstate.scores : NULL;
 	int i;
 	for (i = 0; i < MAX_CL_STATS; i++)
 		VR_HeapFree (cl.statss[i]); // QVR: was free (counted: vr_alloccount)
 	// QVR: no client VM
-	VR_ReplicaMap (CL_SeatIndex (), NULL, 0, 0); // QVR: release the shared world before freeing its models
+	VR_ReplicaMap (seat, NULL, 0, 0); // QVR: release the shared world before freeing its models
 	memset (&cl, 0, sizeof(cl));
+	net->cstate.scores = scores;
+	return net;
 }
+
+void CL_FreeState(void)
+{
+	CL_ResetState (false);
+}
+// QVR END
 
 /*
 =====================
@@ -151,7 +163,7 @@ void CL_ClearState (void)
 		Host_Session ()->clearMemory (); // QVR: synchronous local lifecycle
 
 // wipe the entire cl structure
-	CL_FreeState ();
+	clientseat_t *net = CL_ResetState (true); // QVR: reuse the scoreboard across seat reconnects
 	CL_ClockRestarted (); // QVR: a time kept from the last map is long ago in this one (vr_clientstamp.hpp)
 
 	SZ_Clear (&cls.message);
@@ -163,8 +175,17 @@ void CL_ClearState (void)
 	memset (cl_beams, 0, sizeof(cl_beams));
 
 	//johnfitz -- cl_entities is now dynamically allocated
-	cl_max_edicts = CLAMP (MIN_EDICTS,(int)max_edicts.value,MAX_EDICTS);
-	cl_entities = (entity_t *) Hunk_AllocName (cl_max_edicts*sizeof(entity_t), "cl_entities");
+	// QVR BEGIN: reuse this seat's entity table until the level hunk is freed
+	const int wanted = CLAMP (MIN_EDICTS,(int)max_edicts.value,MAX_EDICTS);
+	if (!net->entities || wanted > net->max_edicts)
+	{
+		cl_max_edicts = wanted;
+		net->entities = (entity_t *) Hunk_AllocName (cl_max_edicts*sizeof(entity_t), "cl_entities");
+		cl_entlists.nums[0] = NULL;
+	}
+	else
+		memset (net->entities, 0, net->max_edicts * sizeof (*net->entities));
+	// QVR END
 	//johnfitz
 	CL_AllocEntLists (&cl_entlists, cl_max_edicts, cl_entityupdates); // QVR: the entities by kind
 

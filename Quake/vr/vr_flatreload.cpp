@@ -310,7 +310,7 @@ void frame(bool on)
     openFrame(static_cast<float>(dt));
 
     // R: the game reloads every hand whose gun can take rounds (QC VR_FlatReload_Key).
-    const bool down = key_dest == key_game && flatplay::keyHeld(vr_flat_key_reload);
+    const bool down = Key_SeatDest() == key_game && flatplay::keyHeld(vr_flat_key_reload);
     if (down && !rs().keyDown)
     {
         rs().presses++;
@@ -327,7 +327,7 @@ void frame(bool on)
     // works too); with a weapon in both, the right (main) hand, whatever it holds (his words 2026-12-03: a gun there
     // switches ammo, the game skipping vr_ammo_switch_empty_hand in flat-screen play; a melee weapon flips its grip).
     // Not with the toolgun in hand: N is its adjust key there (vr_flat_key_toolgun_adjust).
-    const bool ammoDown = key_dest == key_game && flatplay::keyHeld(vr_flat_key_ammo);
+    const bool ammoDown = Key_SeatDest() == key_game && flatplay::keyHeld(vr_flat_key_ammo);
     if (ammoDown && !rs().ammoDown && toolgun::heldHand() != HAND_MAIN)
     {
         const bool mainHolds = flatplay::heldIn(HAND_MAIN) >= 0;

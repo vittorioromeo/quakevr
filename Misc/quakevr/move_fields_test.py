@@ -42,8 +42,8 @@ def main():
         header = mutate(source("vr_move.hpp"), member, member + " bool unexpected;")
         check(raw, mutate(source("vr_move_fields.hpp"), '#include "vr_move.hpp"', header), "binds to")
     for unit, omissions, error in (
-        (raw, ("word(m.pressHand);", "byteValue(l.size16);"), "raw move codec missed"),
-        (delta, ("v.integer(r.pressButton);", "v.integer(lamp.size16);"), "visitMove missed"),
+        (raw, ("word(m.pressHand);", "byteValue(m.armStroke);", "byteValue(l.size16);"), "raw move codec missed"),
+        (delta, ("v.integer(r.pressButton);", "v.integer(r.armStroke);", "v.integer(lamp.size16);"), "visitMove missed"),
     ):
         for omission in omissions:
             check(unit, mutate(source(unit), omission, ""), error)

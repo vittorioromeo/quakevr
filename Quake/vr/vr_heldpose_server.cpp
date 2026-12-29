@@ -41,8 +41,9 @@ namespace
 {
 struct Received : Placement
 {
-    bool bot{};
-    void setHand(int hand, const Hand& sample, bool present)
+    float wire[2][valueCount]{};
+    bool  bot{};
+    void  setHand(int hand, const Hand& sample, bool present)
     {
         hands[hand] = sample;
         has[hand]   = present;
@@ -101,25 +102,36 @@ seat::PerMapConnection<Received, seat::Replication::Authoritative> poses{"receiv
     return slot >= 0 && slot < MAX_SCOREBOARD ? slot : -1;
 }
 
-// "vr_heldpose <version> <hand> <values>": a client's drawn pose of that hand (send), kept for his slot.
+// "vr_heldpose <version> <hand> <groups> <values>": a client's drawn pose of that hand (send), kept for his slot.
 void heldPose_f()
 {
     const int slot = senderSlot();
-    if (slot < 0 || Cmd_Argc() != 3 + valueCount || Q_atoi(Cmd_Argv(1)) != commandVersion)
+    if (slot < 0 || Cmd_Argc() < 5 || Cmd_Argc() > 4 + valueCount || Q_atoi(Cmd_Argv(1)) != commandVersion)
         return;
     const int hand = Q_atoi(Cmd_Argv(2));
     if (hand != 0 && hand != 1)
         return;
+    const int groups   = Q_atoi(Cmd_Argv(3));
+    auto&     received = poses.get(slot);
+    if (groups <= 0 || groups > allGroups || (!received.has[hand] && groups != allGroups))
+        return;
     float v[valueCount];
+    int   arg = 4;
     for (int i = 0; i < valueCount; i++)
     {
-        v[i] = Q_atof(Cmd_Argv(3 + i));
+        if ((groups & groupBit(i)) && arg >= Cmd_Argc())
+            return;
+        v[i] = (groups & groupBit(i)) ? Q_atof(Cmd_Argv(arg++)) : received.wire[hand][i];
         if (!validField(i, v[i], sv.qcvm.max_edicts))
         {
             return;
         }
     }
-    poses.get(slot).setHand(hand, decode(v), true);
+    if (arg != Cmd_Argc())
+        return;
+    for (int i = 0; i < valueCount; ++i)
+        received.wire[hand][i] = v[i];
+    received.setHand(hand, decode(v), true);
 }
 
 // "vr_grabspot <hand> <entity> <index>": the weapon a client's empty hand is near a hotspot of (0 -1: none), kept for

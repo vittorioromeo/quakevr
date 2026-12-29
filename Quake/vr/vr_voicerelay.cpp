@@ -2,6 +2,7 @@
 #include "common.h"
 #include "cmd.h"
 #include "server.h"
+#include "net.h"
 #include "console.h"
 #include "host.h"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
@@ -341,7 +342,9 @@ bool serverRead(client_s* client)
 void serverWrite(sizebuf_t* msg, client_s* client)
 {
     const int to = static_cast<int>(client - svs.clients);
-    if (!relaying() || to < 0 || to >= MAX_SCOREBOARD || !client->spawned)
+    // The local capture and playback mixer are shared. Route incoming audio once.
+    if (!relaying() || to < 0 || to >= MAX_SCOREBOARD || !client->spawned ||
+        (client->netconnection && NET_QSocketLocalSeat(client->netconnection) > 0))
     {
         return;
     }

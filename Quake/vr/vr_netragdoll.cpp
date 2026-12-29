@@ -92,7 +92,22 @@ struct Ring
     ragbody::Shape      shape{};
     glm::vec2           pace{0.f};
     bool                paced{false}; // ... known (two samples at least)
+    double              retireAt{-1.0};
     Sample              s[ringLen];
+
+    void reset(int entity)
+    {
+        num   = entity;
+        model = nullptr;
+        rig   = nullptr;
+        n = head = 0;
+        seen     = 0;
+        met = paced = false;
+        fit         = {};
+        shape       = {};
+        pace        = glm::vec2{0.f};
+        retireAt    = -1.0;
+    }
 
     [[nodiscard]] const Sample& at(int i) const
     {
@@ -101,12 +116,12 @@ struct Ring
 };
 struct ClientRags
 {
-    BodyLog          log;
-    BodyLog          armLog; // vr_mp_armlog's
-    za::Vector<Ring> rings;
-    int              held[2]{}; // ragdoll entity owned by each hand in this seat's current snapshot
-    za::U32          stamp{0};
-    long long        parsed{0}, rejected{0}; // records read, and those whose rig did not fit (drawn animated)
+    BodyLog                         log;
+    BodyLog                         armLog; // vr_mp_armlog's
+    za::Vector<za::UniquePtr<Ring>> rings;
+    za::Vector<Ring*>               byEntity;
+    box3d::RagdollHold              grip[2];
+    za::U32                         stamp{0};
 };
 ClientRags& rags(const SeatCtx& ctx)
 {
@@ -115,33 +130,36 @@ ClientRags& rags(const SeatCtx& ctx)
 
 [[nodiscard]] Ring* ringOf(ClientRags& state, int num, bool make)
 {
-    Ring* free = nullptr;
-    for (Ring& r : state.rings)
-    {
-        if (r.num == num)
-        {
-            return &r;
-        }
-        free = !free && r.num == 0 ? &r : free;
-    }
+    const auto index = static_cast<za::SizeT>(num);
+    if (index < state.byEntity.size() && state.byEntity[index] && state.byEntity[index]->num == num)
+        return state.byEntity[index];
     if (!make)
-    {
         return nullptr;
+    if (index >= state.byEntity.size())
+        state.byEntity.resize(index + 1, nullptr);
+    Ring* free = nullptr;
+    for (auto& item : state.rings)
+    {
+        if (item->num == 0)
+        {
+            free = item.get();
+            break;
+        }
     }
     if (!free)
     {
-        state.rings.emplaceBack();
-        free = &state.rings.back();
+        state.rings.emplaceBack(za::makeUnique<Ring>());
+        free = state.rings.back().get();
     }
-    *free     = Ring{};
-    free->num = num;
+    free->num             = num;
+    state.byEntity[index] = free;
     return free;
 }
 
 void dropRing(Ring& r)
 {
     ragdoll::unpublish(r.num);
-    r = Ring{};
+    r.reset(0);
 }
 
 [[nodiscard]] ragdoll::NetPose poseOf(const Ring& r, const Sample& s)
@@ -313,8 +331,9 @@ void logClient(const SeatCtx& ctx, ClientRags& state)
     const double t     = clock.time;
     if (!bodyLog.sample(t, 1.0 / 144.0))
         return;
-    for (const Ring& r : state.rings)
+    for (const auto& item : state.rings)
     {
+        const Ring& r = *item;
         if (r.num != 0 && r.n > 0)
         {
             Con_Printf("mp_blring: n=%d t=%.4f oldest=%.4f newest=%.4f samples=%d interp=%d\n",
@@ -465,8 +484,7 @@ void clientParse(const SeatCtx& ctx)
     {
         return; // (a listen host draws its own server's: never a record's)
     }
-    auto& state = rags(ctx);
-    state.parsed++;
+    auto&               state = rags(ctx);
     qmodel_t*           model = ctx.entities()[num].model;
     const ragdoll::Rig* rig   = model ? (authored ? ragdoll::rigFor(model) : ragdoll::derivedRigFor(model)) : nullptr;
     if (model && !rig && !authored)
@@ -477,7 +495,6 @@ void clientParse(const SeatCtx& ctx)
                    : rig; // (a dead player's doll: his proportions, as the server's)
     if (!rig || rig->authored != authored || in.bodies > rig->numBones)
     {
-        state.rejected++; // (its rig not this client's: drawn animated, as before)
         if (Ring* r = ringOf(state, num, false))
         {
             dropRing(*r);
@@ -485,11 +502,14 @@ void clientParse(const SeatCtx& ctx)
         return;
     }
     Ring* r = ringOf(state, num, true);
-    if (r->model != model || r->rig != rig)
+    if (r->model != model || r->rig != rig || r->retireAt >= 0.0)
     {
         const int keep = r->num;
-        ragdoll::unpublish(keep);
-        *r       = Ring{};
+        if (r->model)
+        {
+            ragdoll::unpublish(keep);
+            r->reset(keep);
+        }
         r->num   = keep;
         r->model = model;
         r->rig   = rig;
@@ -499,9 +519,6 @@ void clientParse(const SeatCtx& ctx)
     r->met            = (flags & bodyMetFlag) != 0;
     if (flags & ownDeathDollFlag)
         deathview::receiveDoll(ctx, num);
-    for (int h = 0; h < 2; ++h)
-        if (in.heldBy & (1 << h))
-            state.held[h] = num;
     if (r->n > 0 && !(in.time > r->at(r->n - 1).time))
     {
         if (metNow)
@@ -535,8 +552,9 @@ bool clientBodyTrace(const SeatCtx& ctx,
                      trace_t&       best)
 {
     bool met = false;
-    for (const Ring& r : rags(ctx).rings)
+    for (const auto& item : rags(ctx).rings)
     {
+        const Ring& r = *item;
         if (r.num <= 0 || !r.met || r.n <= 0 || !r.paced)
         {
             continue; // (its first record alone stopped him where it had been shoved from, and the next let him go: 20 units)
@@ -566,19 +584,39 @@ void clientSnapshotBegin(const SeatCtx& ctx)
     auto& state = rags(ctx);
     ++state.stamp;
     deathview::receiveDoll(ctx, 0);
-    state.held[0] = state.held[1] = 0;
+    state.grip[0] = state.grip[1] = {};
 }
 
 void clientSnapshotEnd(const SeatCtx& ctx)
 {
     auto& state = rags(ctx);
-    for (Ring& r : state.rings)
+    for (auto& item : state.rings)
     {
+        Ring& r = *item;
         if (r.num != 0 && r.seen != state.stamp)
         {
-            dropRing(r); // (out of his sight, gibbed, risen: none in the snapshot)
+            r.met = false;
+            if (r.retireAt < 0.0)
+                r.retireAt = ctx.client().mtime[0]; // render the remaining samples on the interpolation clock
         }
     }
+}
+
+void setGrip(const SeatCtx& ctx, int hand, const box3d::RagdollHold& hold)
+{
+    rags(ctx).grip[hand] = hold;
+}
+
+bool grip(int seatIndex, int hand, box3d::RagdollHold& out)
+{
+    out = {};
+    seat::withLocalSeat(seatIndex,
+                        [&](const SeatCtx& ctx)
+    {
+        if (const auto* data = seat::partIfMade<ClientRags>(ctx.mutableSeat(), seat::Part::NetRagdoll))
+            out = data->grip[hand];
+    });
+    return out.num > 0;
 }
 
 int heldBody(int seatIndex, int hand)
@@ -588,7 +626,7 @@ int heldBody(int seatIndex, int hand)
                         [&](const SeatCtx& ctx)
     {
         const auto* data = seat::partIfMade<ClientRags>(ctx.mutableSeat(), seat::Part::NetRagdoll);
-        holding          = data && (hand == 0 || hand == 1) ? data->held[hand] : 0;
+        holding          = data && (hand == 0 || hand == 1) ? data->grip[hand].num : 0;
     });
     return holding;
 }
@@ -603,10 +641,16 @@ void clientFrame(const SeatCtx& ctx)
         return;
     }
     const double clock = netsnap::drawClock(ctx).time;
-    for (Ring& r : data->rings)
+    for (auto& item : data->rings)
     {
+        Ring& r = *item;
         if (r.num == 0 || r.n == 0)
         {
+            continue;
+        }
+        if (r.retireAt >= 0.0 && clock >= r.retireAt)
+        {
+            dropRing(r);
             continue;
         }
         if (r.num >= ctx.client().num_entities || ctx.entities()[r.num].model != r.model)
@@ -627,7 +671,17 @@ void clientFrame(const SeatCtx& ctx)
         {
             hi = lo + 1;
         }
-        ragdoll::publishNet(r.num, poseOf(r, r.at(lo)), poseOf(r, r.at(hi)), clock);
+        if (r.at(lo).bodies != r.at(hi).bodies)
+            hi = lo; // topology changes at the later sample, never blend across them
+        auto older = poseOf(r, r.at(lo));
+        auto newer = poseOf(r, r.at(hi));
+        for (int h = 0; h < 2; ++h)
+            if (data->grip[h].num != r.num)
+            {
+                older.heldBy &= ~(1 << h);
+                newer.heldBy &= ~(1 << h);
+            }
+        ragdoll::publishNet(r.num, older, newer, clock);
     }
 }
 
@@ -636,11 +690,12 @@ void clientClear(const SeatCtx& ctx)
     auto* data = seat::partIfMade<ClientRags>(ctx.mutableSeat(), seat::Part::NetRagdoll);
     if (!data)
         return;
-    for (Ring& r : data->rings)
-        if (r.num != 0)
-            dropRing(r);
+    for (auto& item : data->rings)
+        if (item->num != 0)
+            dropRing(*item);
+    data->byEntity.clear();
     data->rings.clear();
-    data->held[0] = data->held[1] = 0;
+    data->grip[0] = data->grip[1] = {};
     data->log                     = {};
 }
 

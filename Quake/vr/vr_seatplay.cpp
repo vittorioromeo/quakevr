@@ -108,7 +108,7 @@ bool join(const int s, const int pad, const bool needGame = true)
         Con_Printf("seat_join: splitscreen needs a local multiplayer game (coop or deathmatch, maxplayers 2 or more)\n");
         return false;
     }
-    else if (svstatus::queries().freeSlots() < 1)
+    else if (svstatus::queries().freeSlots() < 1 && !(CL_SeatNetIfMade(s) && CL_SeatNetIfMade(s)->loopserver))
     {
         Con_Printf("seat_join: the game is full (maxplayers %d)\n", svstatus::local().capacity);
         return false;
@@ -776,7 +776,11 @@ extern "C" void VR_SeatDropIn(const int pad)
 extern "C" void CL_SeatFrame()
 {
     using namespace qvr::seat;
-    deskFrame(); // (mixedseats: vr_coop_flatseat's desk seat in or out)
+    const auto* primary   = CL_SeatNetIfMade(0);
+    const bool  remote    = primary && primary->cstatic.state == ca_connected && !primary->cstatic.demoplayback &&
+                            !qvr::svstatus::local().active;
+    int         available = -1; // Count free slots and outstanding reservations only on a join.
+    deskFrame();                // (mixedseats: vr_coop_flatseat's desk seat in or out)
     for (int s = 1; s < maxSeats; s++)
     {
         if (!plays(s))
@@ -785,6 +789,11 @@ extern "C" void CL_SeatFrame()
         }
         const clientseat_t* n         = CL_SeatNetIfMade(s);
         const bool          connected = n && n->cstatic.state == ca_connected;
+        if (remote && !M_Splitscreen_Open())
+        {
+            leave(s);
+            continue;
+        }
         // (the local game ended, or the server closed its side of the seat's loopback: a new map, a load)
         if (connected && (!qvr::svstatus::local().active || !n->loopserver))
         {
@@ -793,7 +802,19 @@ extern "C" void CL_SeatFrame()
         }
         else if (!connected && localGameInPlay())
         {
-            if (qvr::svstatus::local().capacity <= 1 || qvr::svstatus::queries().freeSlots() < 1)
+            if (n && n->loopserver)
+                continue; // Still retiring. Do not lose the rejoin request even on a full server.
+            if (available < 0)
+            {
+                available = qvr::svstatus::queries().freeSlots();
+                for (int i = 0; i < maxSeats; ++i)
+                {
+                    const auto* pending = CL_SeatNetIfMade(i);
+                    if (pending && pending->loopconnect)
+                        --available;
+                }
+            }
+            if (available < 1)
             {
                 if (M_Splitscreen_Open())
                 {
@@ -811,6 +832,8 @@ extern "C" void CL_SeatFrame()
             }
             const Scope in(at(s));
             CL_SeatConnectLocal();
+            if (CL_SeatNetIfMade(s)->loopconnect)
+                --available;
         }
     }
     if (playTest.step != Step::Off)

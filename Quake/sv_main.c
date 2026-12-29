@@ -706,7 +706,13 @@ void SV_CheckForNewClients (void)
 					break;
 		// QVR END
 		if (i == svs.maxclients)
-			Sys_Error ("Host_CheckForNewClients: no free clients");
+		// QVR BEGIN: several seats can request the last slot together
+		{
+			Con_Printf ("No slot left for incoming connection\n");
+			NET_Close (ret);
+			continue;
+		}
+		// QVR END
 
 		svs.clients[i].netconnection = ret;
 		SV_ConnectClient (i);
@@ -801,8 +807,12 @@ SV_WriteEntitiesToClient
 
 =============
 */
-void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
+// QVR BEGIN: snapshot candidates have their own ordering
+static void SV_WriteEntitiesToClient (edict_t *clent, sizebuf_t *msg, int snapshot)
 {
+	// The snapshot encoder orders changed candidates itself.
+	const int sort = sv_netsort.value && !snapshot;
+// QVR END
 	int		e, i, j, numents;
 	int		bits;
 	int		startsize = msg->cursize; // QVR: vr_net_stats
@@ -828,7 +838,7 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 	VR_NoteEntitiesBegin (); // QVR: the entities in its sight noted (their armed humanoids' poses go to it)
 
 // add clent
-	if (sv_netsort.value)
+	if (sort) // QVR: skip legacy ordering for snapshots
 	{
 		net_edicts[0] = NUM_FOR_EDICT (clent);
 		net_edict_dists[0] = 0;
@@ -884,7 +894,7 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 				continue;
 
 			VR_NoteEntityInSight (e); // QVR
-			if (sv_netsort.value)
+			if (sort)
 			{
 				// compute ent bbox size and distance from org to the closest point in ent's bbox
 				dist = size = 0.f;
@@ -921,7 +931,7 @@ void SV_WriteEntitiesToClient (edict_t	*clent, sizebuf_t *msg)
 			continue;
 	}
 
-	if (sv_netsort.value)
+	if (sort) // QVR: sort only legacy datagrams
 	{
 		// compute bin offsets
 		e = 0;
@@ -1104,7 +1114,8 @@ stats:
 	dev_stats.packetsize = msg->cursize;
 	dev_peakstats.packetsize = q_max(msg->cursize, dev_peakstats.packetsize);
 	//johnfitz
-	VR_NetStatsEntities (clent, j, numents, msg->cursize - startsize, msg->maxsize); // QVR
+	if (!snapshot)
+		VR_NetStatsEntities (clent, j, numents, msg->cursize - startsize, msg->maxsize); // QVR
 }
 
 /*
@@ -1155,16 +1166,23 @@ void SV_WriteClientdataToMessage (edict_t *ent, sizebuf_t *msg)
 //
 	SV_SetIdealPitch (ent);		// how much to look up / down ideally // QVR: this message's player (was the last client run)
 
-// a fixangle might get lost in a dropped packet.  Oh well.
-	if (sv.protocolflags & PRFL_QUAKEVR)
-		VR_WritePortalTurn (msg, ent); // QVR: gate rotation travels with this player's view change
-	if ( ent->v.fixangle )
+// QVR BEGIN: deliver the portal turn and absolute angles together
+// Keep relative and absolute orientation in one ordered, reliable message.
+	if (ent->v.fixangle)
 	{
-		MSG_WriteByte (msg, svc_setangle);
+		client_t *client = &svs.clients[NUM_FOR_EDICT (ent) - 1];
+		sizebuf_t *angles = msg;
+		const int flags = sv.protocolflags;
+		if ((flags & PRFL_QUAKEVR) && msg != &client->message && !SV_IsLocalClient (client))
+			angles = &client->message;
+		if (flags & PRFL_QUAKEVR)
+			VR_WritePortalTurn (angles, ent);
+		MSG_WriteByte (angles, svc_setangle);
 		for (i=0 ; i < 3 ; i++)
-			MSG_WriteAngle (msg, ent->v.angles[i], sv.protocolflags );
+			MSG_WriteAngle (angles, ent->v.angles[i], flags);
 		ent->v.fixangle = 0;
 	}
+// QVR END
 
 	bits = 0;
 
@@ -1360,7 +1378,7 @@ qboolean SV_SendClientDatagram (client_t *client)
 	VR_ProfileBegin ("send entities"); // QVR: profile
 	// QVR BEGIN: with the muzzle flashes of the frames he got no datagram (vr_net_sendhz)
 	VR_HeldFlashes (client, 1);
-	SV_WriteEntitiesToClient (client->edict, &msg);
+	SV_WriteEntitiesToClient (client->edict, &msg, snap);
 	VR_HeldFlashes (client, 0);
 	// QVR END
 	VR_ProfileEnd (); // QVR
@@ -1384,6 +1402,8 @@ qboolean SV_SendClientDatagram (client_t *client)
 	// QVR END
 
 // send the datagram
+	if (snap) // QVR: charge the complete datagram to the snapshot budget
+		VR_SnapCharge (msg.cursize);
 	if (NET_SendUnreliableMessage (client->netconnection, &msg) == -1)
 	{
 		SV_DropClient (true);// if the message couldn't send, kick off
@@ -1577,6 +1597,7 @@ void SV_SendClientMessages (void)
 {
 	int			i;
 
+	VR_BeginEntityPass ();
 	VR_FlushTracers (); // QVR: finish the frame before any client reserves its event span
 // update frags, names, etc
 	SV_UpdateToReliableMessages ();

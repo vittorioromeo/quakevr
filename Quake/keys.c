@@ -1607,10 +1607,15 @@ void Key_ClearStates (void)
 	for (s = 0; s < CL_SeatCount (); s++)
 	{
 		// QVR BEGIN: splitscreen: every seat's keys let go
+		const seatkeys_t *keys = Key_SeatOf (s);
+		for (i = 0; i < MAX_KEYS && !keys->down[i]; ++i)
+			;
+		if (i == MAX_KEYS)
+			continue;
 		prev = CL_SeatSet (s);
-		for (i = 0; i < MAX_KEYS; i++)
+		for (; i < MAX_KEYS; i++)
 		{
-			if (Key_Seat ()->down[i])
+			if (keys->down[i])
 				Key_Event (i, false);
 		}
 		CL_SeatSet (prev);

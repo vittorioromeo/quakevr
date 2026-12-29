@@ -62,7 +62,8 @@ struct Shape
 };
 
 // His shape at `origin` (his entity's) from `pose`: the layout (no drawn body).
-void build(const Pose& pose, const glm::vec3& origin, Shape& out);
+[[nodiscard]] float armReach(const Pose& pose);
+void                build(const Pose& pose, const glm::vec3& origin, Shape& out);
 
 // The head sphere's centre on drawn skeleton `k` (world, as posed).
 [[nodiscard]] glm::vec3 headCentre(const avatar::Skeleton& k);

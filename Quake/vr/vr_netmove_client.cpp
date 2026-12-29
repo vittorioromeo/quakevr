@@ -62,7 +62,6 @@ struct ClientState
     double rtt{0.0};       // ... smoothed (0: none measured on this connection yet)
     double rttLast{0.0}; // ... the newest
     int    peakBytes{0}; // (mpoverflow) the largest QVR_CLC_MOVES written (vr_net_stats)
-    int    unsent{0};    // ... and those that found no room (none expected)
     // The presses the server isn't known to have, the oldest first, kept over a level change (clientConnected forgets
     // them), and the buttons down in the last move.
     Press   presses[pressesMost];
@@ -73,9 +72,9 @@ struct ClientState
 // (mpoverflow) writeMoves' scratch: a packet's moves rendered before they go on CL_SendMove's buffer. A whole move is
 // at most a mask byte a group, their top bits and 5 bytes a value (varints); with the header, under moveScratchBytes.
 constexpr int moveBudget = DATAGRAM_MTU - 128; // the moves' share of a packet, its repeats cut to fit (the voice's after it)
-constexpr int moveWholeBytes   = maxValues * 5 + (maxValues + 7) / 8 + (maxValues + 63) / 64; // a whole move at most
-constexpr int pressBudget      = 256; // ... and its presses (the later ones in the next packets)
-constexpr int moveHeaderBytes  = 32 + pressBudget;
+constexpr int moveWholeBytes  = maxValues * 5 + (maxValues + 7) / 8 + (maxValues + 63) / 64 + 2; // a whole move at most
+constexpr int pressBudget     = 256; // ... and its presses (the later ones in the next packets)
+constexpr int moveHeaderBytes = 32 + pressBudget;
 constexpr int moveScratchBytes = 16384; // (the newest and its repeats, each whole at most)
 static_assert(moveScratchBytes >= moveHeaderBytes + (repeats + 1) * moveWholeBytes, "writeMoves' scratch holds them");
 static_assert(moveHeaderBytes + moveWholeBytes <= QVR_MOVE_BUFFER, "CL_SendMove's buffer holds a whole move");
@@ -251,10 +250,6 @@ void writeMoves(sizebuf_t* buf, const WireMove& m, bool record)
     {
         SZ_Write(buf, out.data, out.cursize);
     }
-    else
-    {
-        c.unsent++; // (can't be: CL_SendMove's QVR_MOVE_BUFFER holds a whole move; the next packet repeats it)
-    }
 }
 
 int clientPeakBytes()
@@ -264,9 +259,13 @@ int clientPeakBytes()
 
 void parseAck()
 {
-    const za::U32 seq      = static_cast<za::U32>(MSG_ReadLong());
-    ClientState&  c        = seatNetMove().clientState;
-    const za::U32 accepted = static_cast<za::U32>(MSG_ReadLong());
+    za::U32 seq, accepted;
+    if (!readVarint(seq) || !readVarint(accepted))
+    {
+        msg_badread = true;
+        return;
+    }
+    ClientState& c = seatNetMove().clientState;
     if (seq >= c.nextSeq || !seq)
         return;
     pressesAcked(c, accepted);
@@ -605,11 +604,20 @@ void selftest_f()
         same = same && readDelta(k == 2 ? zeroQuant : t.base, t.read) && msg_readcount == buf.cursize &&
                ZA_MEMCMP(t.read.v, t.q.v, sizeof(t.q.v)) == 0;
     }
+    sizebuf_t sparse{};
+    sparse.data    = t.data;
+    sparse.maxsize = sizeof(t.data);
+    writeDelta(&sparse, t.q, t.q);
+    check(sparse.cursize == 2, "unchanged move has only the sparse presence word");
+    net_message         = sparse;
+    net_message.cursize = 1;
+    MSG_BeginReading();
+    check(!readDelta(t.q, t.read), "a truncated sparse mask is rejected");
     net_message   = savedMsg;
     msg_readcount = savedCount;
     msg_badread   = savedBad;
     check(same, "deltas (none, small, from zeros) read back the same");
-    check(idleBytes <= 16,
+    check(idleBytes <= 10,
           va("an idle move (its time and pose clock only) in %d bytes; one from zeros %d", idleBytes, fullBytes));
     // (mpoverflow) writeMoves with no base acknowledged (after a stall): its older repeats cut to fit the room, the newest
     // always sent; with room, all three. (Its count: after the command byte and two one-byte varints, nothing read.)

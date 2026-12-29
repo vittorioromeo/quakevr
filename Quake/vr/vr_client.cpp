@@ -31,6 +31,7 @@
 #include "vr_climbrope.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_client.hpp"
+#include "vr_armrun_hosted.hpp"
 #include "vr_handsource.hpp"
 #include "vr_adcrossbow.hpp"
 #include "vr_adguns.hpp"
@@ -555,6 +556,10 @@ void setVrBits(const SeatCtx& ctx, VrMove& move, const hands::State& hs)
     // (A headset: the same bit is its slide gesture, vr_slide: protocol::moveSlideBit; vr_input.cpp, vr_slide.cpp.)
     set(!flatplay::active() && vr_slide.value != 0.f && slide::gestureHeld(), VRBITS0_FLATCROUCH);
     move.vrBits0 = static_cast<za::U16>(bits);
+    if (!flatplay::active() && armrun::hosted::runningArms(ctx.index()))
+        move.armStroke = armrun::hosted::armsInTurn(ctx.index()) ? 2 : 1;
+    else
+        move.armStroke = 0;
 }
 
 // The buttons: the off hand's attack, the tracked hands, busy hands, the face buttons held.
@@ -1493,6 +1498,11 @@ void cheatForTest(int bits, VrMove& m, float& time, float& viewBack)
 
 } // namespace
 
+extern "C" int VR_UsesDeltaMoves(void)
+{
+    return vrProtocol() && netmove::clientUses();
+}
+
 extern "C" int VR_ImpulseRoom(void)
 {
     return netmove::clientPressRoom() ? 1 : 0;
@@ -1505,7 +1515,7 @@ extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up
         const auto ctx = moveSeat();
         if (netmove::clientUses())
         {
-            // A remote client: the whole move (clc_move's part written before this, and the VR block) as QVR_CLC_MOVES
+            // A remote client: the whole move as QVR_CLC_MOVES
             // instead, with the moves the server has not acknowledged (MP_PLAN.md, B7).
             netmove::WireMove m;
             m.time      = static_cast<float>(cl.mtime[0]);
@@ -1535,7 +1545,6 @@ extern "C" void VR_WriteMoveExtras(sizebuf_t* buf, int forward, int side, int up
             {
                 cheatForTest(static_cast<int>(vr_mp_test_cheat.value), m.vr, m.time, m.viewBack);
             }
-            buf->cursize = 0;
             netmove::writeMoves(buf, m, !cls.demoplayback && cl.movemessages >= 2); // (CL_SendMove dumps the first two)
         }
         else
@@ -1763,7 +1772,7 @@ extern "C" int VR_ParseServerMessage(int cmd)
             held::parseSkewerLoad();
             break;
         case QVR_SVC_HELDPLACE:
-            held::parsePlaces();
+            held::parsePlaces(moveSeat());
             break; // where the server has what our hands hold (vr_held.cpp, B27)
         case QVR_SVC_SNAPSHOT:
             netsnap::parse(moveSeat());

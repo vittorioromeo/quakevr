@@ -427,23 +427,25 @@ void CL_SendMove (const usercmd_t *cmd)
 		cl.cmd = *cmd;
 
 	//
-	// send the movement message
-	//
-		MSG_WriteByte (&buf, clc_move);
-
-		MSG_WriteFloat (&buf, cl.mtime[0]);	// so server can get ping times
-
-		for (i=0 ; i<3 ; i++)
-			//johnfitz -- 16-bit angles for PROTOCOL_FITZQUAKE
-			if (cl.protocol == PROTOCOL_NETQUAKE)
-				MSG_WriteAngle (&buf, cl.viewangles[i], cl.protocolflags);
-			else
-				MSG_WriteAngle16 (&buf, cl.viewangles[i], cl.protocolflags);
-			//johnfitz
-
-		MSG_WriteShort (&buf, cmd->forwardmove);
-		MSG_WriteShort (&buf, cmd->sidemove);
-		MSG_WriteShort (&buf, cmd->upmove);
+	// QVR BEGIN: write the classic move only for peers without delta moves
+	// Capture input once. Remote clients encode it directly into QVR_CLC_MOVES.
+		const int classic = !VR_UsesDeltaMoves ();
+		if (classic)
+		{
+			MSG_WriteByte (&buf, clc_move);
+			MSG_WriteFloat (&buf, cl.mtime[0]);
+			for (i = 0; i < 3; ++i)
+			{
+				if (cl.protocol == PROTOCOL_NETQUAKE)
+					MSG_WriteAngle (&buf, cl.viewangles[i], cl.protocolflags);
+				else
+					MSG_WriteAngle16 (&buf, cl.viewangles[i], cl.protocolflags);
+			}
+			MSG_WriteShort (&buf, cmd->forwardmove);
+			MSG_WriteShort (&buf, cmd->sidemove);
+			MSG_WriteShort (&buf, cmd->upmove);
+		}
+	// QVR END
 
 	//
 	// send button bits
@@ -466,13 +468,15 @@ void CL_SendMove (const usercmd_t *cmd)
 		}
 		// QVR END
 
-		MSG_WriteByte (&buf, bits);
+		if (classic)
+			MSG_WriteByte (&buf, bits);
 
 		// QVR BEGIN: splitscreen: the seat's impulse; the VR move extras (vr/vr_netmove.cpp)
 		impulse = VR_ImpulseRoom () ? QVR_ImpulseTake (&in->impulses) : 0;
 		if (!impulse && !VR_FlatFlycamOwnsInput () && VR_ImpulseRoom ())
 			impulse = VR_PendingFootImpulse ();
-		MSG_WriteByte (&buf, impulse);
+		if (classic)
+			MSG_WriteByte (&buf, impulse);
 
 		// QVR: the VR block; a remote client's whole move instead as quantized deltas with repeats (vr/vr_netmove.cpp)
 		VR_WriteMoveExtras (&buf, cmd->forwardmove, cmd->sidemove, cmd->upmove, bits, impulse);

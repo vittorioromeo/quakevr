@@ -4,6 +4,8 @@
                       [--lag <ms>] [--jitter <ms>] [--loss <0..1>] <test>
 
 Tests:
+    coop_rules / coop_rules_listen   co-op settings on dedicated and listen servers, guest locks, friendly fire,
+             respawn and rejoin inventory, shared silver key pickup, late join and door use
     coop     a server on e1m1 (coop 1) and two clients A and B: both join; each sees the other's player entity; A walks
              (the mock's stick) and B sees him start moving within the bound, then the same with B walking; the server
              changes level to e1m2: both are taken along and see each other again; everything quits cleanly.
@@ -1870,6 +1872,160 @@ def drawn_at(lines, ent):
         if m and int(m.group(1)) == ent:
             out[(int(m.group(2)), m.group(3))] = (m.group(4), [float(x) for x in m.group(5).split()])
     return out
+
+
+def seat_report(host, command="seat_status"):
+    start = host.mark()
+    host.cmd(command + "; echo mp_seat_report_done")
+    end, _ = host.wait(r"mp_seat_report_done", 15, start)
+    return "\n".join(host.lines[start:end])
+
+
+def split_joined(host, count):
+    deadline = time.monotonic() + 30
+    while time.monotonic() < deadline:
+        report = seat_report(host)
+        if report.count(", connected, signon 4,") == count and report.count(": plays") == count:
+            return report
+        time.sleep(0.05)
+    raise StepFailed("split seats did not converge: " + report)
+
+
+def split_lifecycle(s):
+    a = s.server(dedicated=False, flat=True, name="A")
+    a.start()
+    a.cmd("disconnect; name ABCDEFGHIJKLMNO; maxplayers 2; listen 1; coop 1; deathmatch 0; map e1m1")
+    a.wait(r"mp_event: .*joined map=e1m1", 120)
+    for command in ("vr_netmove_selftest", "vr_netsnap_selftest"):
+        start = a.mark()
+        a.cmd(command)
+        _, result = a.wait(command + r": \d+ passed, \d+ failed", 10, start)
+        s.check(command, ", 0 failed" in result, result)
+    a.cmd("seat_fill 3")
+    report = split_joined(a, 2)
+    s.check("last slot accepted exactly one pending seat", "seat 3: out" in report, report)
+    s.check("default suffix survived name truncation", "ABCDEFGHIJKLM 2" in report, report)
+    a.cmd("vr_hurt 20 1")
+    for i in range(3):
+        start = a.mark()
+        a.cmd("seat_leave 2; seat_join 0")
+        a.wait(r"seat 2 joins", 10, start)
+        split_joined(a, 2)
+        report = seat_report(a, "status; vr_mp_status; hunk_print all")
+        s.check("one socket pair after rejoin %d" % i, report.count("LOCAL 2") == 1, str(report.count("LOCAL 2")))
+        s.check("two resident entity tables", report.count(": cl_entities") == 2, str(report.count(": cl_entities")))
+        s.check("co-op health restored", bool(re.search(r'mp_client: slot=1 .*inv=80,', report)),
+                str(re.findall(r"mp_client: slot=1 [^\r\n]+", report)))
+
+
+    # The same-map rejoin above preserved 80. Leave at 20, change levels without
+    # the second seat, then check the actual campaign carryover on its return.
+    start = a.mark()
+    a.cmd("vr_hurt 60 1; seat_leave 2")
+    a.wait(r"coop: ABCDEFGHIJKLM 2 left; .*health 20,", 20, start)
+    start = a.mark()
+    a.cmd("changelevel e1m2")
+    a.wait(r"mp_event: .*joined map=e1m2", 120, start)
+    start = a.mark()
+    a.cmd("seat_join 0")
+    _, back = a.wait(r"coop: ABCDEFGHIJKLM 2 is back .*health \d+,", 20, start)
+    split_joined(a, 2)
+    s.check("absent seat receives the campaign health minimum", "health 50," in back, back.strip())
+
+
+def split_render(s):
+    """Run the in-engine renderer, audio and service-boundary checks in the multiplayer harness."""
+    a = s.server(dedicated=False, flat=True, name="A")
+    a.sound = True
+    a.start()
+    a.cmd("disconnect; volume 0; bgmvolume 0; deathmatch 0; coop 1; maxplayers 4; "
+          "vr_seat_render_test 2; map e1m1")
+    _, line = a.wait(r"seat_render_test: \d+ passed, \d+ failed", 240)
+    s.check("two seats share effects without skipping unrelated services", ", 0 failed" in line, line)
+
+
+def split_transition(s):
+    """Four active local views followed by a single remote join."""
+    srv = s.server(dedicated=True)
+    srv.start()
+    srv.cmd("coop 1; deathmatch 0; map e1m1; vr_mp_status")
+    srv.wait(r"mp_server: map=e1m1", 120)
+    a = s.client("A", flat=True).start()
+    a.cmd("disconnect; maxplayers 4; coop 1; deathmatch 0; map e1m1")
+    a.wait(r"mp_event: .*joined map=e1m1", 120)
+    a.cmd("seat_fill 4")
+    split_joined(a, 4)
+    before = seat_report(a, "vr_seat_matrix")
+    s.check("four local views", "mask=15 views=4" in before, before)
+    start = a.mark()
+    a.cmd(s.connect_cmd(a))
+    a.wait(r"mp_event: .*joined map=e1m1", 120, start)
+    after = split_joined(a, 1)
+    s.check("no abandoned joining tiles", after.count(": out") == 3, after)
+
+
+def split_network(s):
+    srv, a, b, ea, eb = join(s, listen=True, flat="A")
+    a.cmd("seat_fill 2")
+    split_joined(a, 2)
+    a.cmd("vr_voicechat_denoise 0; vr_voicechat_mode 0; vr_voicechat_test_level 0.25; "
+          "vr_voicechat_test_tone 440; vr_voicechat_reset; +vr_voicechat")
+    voice_relay_until(a, ea - 1, lambda r: int(r.get("in", 0)) >= 30, "primary mic")
+    a.cmd("-vr_voicechat; vr_voicechat_test_tone 0")
+    relay = voice_relay(a, 2)
+    s.check("secondary seat never originates primary audio", relay.get("in") == "0", str(relay))
+    since = a.mark()
+    a.cmd("vr_net_sendhz 36; pausable 1; pause")
+    a.wait(r" paused the game", 10, since, "paused listen server")
+    try:
+        start = snap_status(a, eb)
+        time.sleep(1.0)
+        end = snap_status(a, eb)
+        s.check("paused transport continues at reduced rate", int(end["sent"]) - int(start["sent"]) >= 15,
+                "%s to %s" % (start["sent"], end["sent"]))
+    finally:
+        a.cmd("pause; vr_net_sendhz 72")
+    start = snap_status(a, eb)
+    before = client_snap_status(b)
+    a.cmd("vr_net_snapshots 0; +forward")
+    time.sleep(0.5)
+    a.cmd("-forward")
+    end = snap_status(a, eb)
+    s.check("unbased updates keep advancing the interpolation stream", int(end["full"]) > int(start["full"]), str(end))
+    after = client_snap_status(b)
+    s.check("guest decodes unbased snapshots without a gap in its history",
+            int(after["decoded"]) > int(before["decoded"]) and after["bad"] == before["bad"]
+            and after["undecodable"] == before["undecodable"] and int(after["interp"]) > 0, str(after))
+    a.cmd("vr_net_snapshots 1")
+    time.sleep(0.5)
+    resumed = snap_status(a, eb)
+    s.check("deltas resume", int(resumed["delta"]) > int(end["delta"]), str(resumed))
+
+
+def selfshot_listen(s):
+    """The host still uses its posed hands while a flat guest is connected."""
+    srv, _, b, _, _ = join(s, listen=True, flat="B")
+    start = srv.mark()
+    srv.cmd("vr_selfshot_test 1")
+    _, verdict = srv.wait(r"selfshot: \d+ passed, \d+ failed", 90, start)
+    s.check("listen host's aimed self-hit checks", ", 0 failed" in verdict, verdict.strip())
+    guest = client_snap_status(b)
+    s.check("guest continues decoding through the shot sequence",
+            int(guest["decoded"]) > 0 and guest["bad"] == "0", str(guest))
+
+
+def death_budget(s):
+    srv, _, b, _, eb = join(s, flat="B", srv_first="vr_net_rate_max 12000; vr_net_sendhz 72")
+    srv.cmd("vr_hurt 110 %d" % (eb - 1))
+    deadline = time.monotonic() + 6
+    ready = False
+    while time.monotonic() < deadline:
+        report = seat_report(b, "vr_death_view_status")
+        ready = bool(re.search(r"health -\d+ doll [1-9]\d* ragdoll 1 head 1", report))
+        if ready:
+            break
+        time.sleep(0.1)
+    s.check("first death pose and head arrive under 12 KB/s", ready, report)
 
 
 def seat_matrix(s, listen):
@@ -8171,7 +8327,8 @@ def rejoin(s):
     him with his level-start things, not those. B's game crashes (killed) and comes back on another port: the server
     takes the same name from the same address, silent, as him back (his ghost closed at once, not after
     net_messagetimeout), his slot and things again. The server quits: C is told and is back out, still running."""
-    srv, a, b, ea, eb = join(s)
+    # Test level-start spawn parms independently of the server's optional keep-on-death rules.
+    srv, a, b, ea, eb = join(s, srv_first="vr_mp_keep_ammo 0; vr_mp_keep_weapons 0")
     sa, sb = ea - 1, eb - 1
     a.cmd("name A")
     b.cmd("name B")
@@ -8497,9 +8654,11 @@ def rejoin_keep(s):
             inv.get(sb, {}).get("nails") == 77, "%s; entity %d (was %d); %s" % (
                 back[1].strip() if back else "not 'back'", eb2, eb, inv.get(sb)))
 
-    # A level change while B is away: his return's respawn gives what he carried into the level
-    b.cmd("give 7; give r 9")
-    inventories_until(srv, lambda inv, m: inv.get(sb, {}).get("items", 0) & IT_ROCKET_LAUNCHER)
+    # The changelevel health floor must also apply to a player who left before the transition.
+    b.cmd("give 7; give r 9; give h 20")
+    low, _ = inventories_until(srv, lambda inv, m: inv.get(sb, {}).get("items", 0) & IT_ROCKET_LAUNCHER
+                               and inv[sb].get("health") == 20)
+    s.check("B leaves below the carryover minimum", low.get(sb, {}).get("health") == 20, str(low.get(sb)))
     left = leave(srv, b, "B", "B leaving on e1m1")
     since_a = a.mark()
     srv.cmd("changelevel e1m2")
@@ -8507,6 +8666,8 @@ def rejoin_keep(s):
     eb2, back = come_back(s, srv, b, "B", "e1m2", "B back on e1m2")
     inv, _ = inventories_until(srv, lambda inv, m: m == "e1m2" and inv.get(sb, {}).get("items", 0) & IT_ROCKET_LAUNCHER,
                                20)
+    s.check("B gets the co-op health floor on changelevel while absent",
+            inv.get(sb, {}).get("health", 0) >= 50, str(inv.get(sb)))
     since_b = b.mark()
     b.cmd("kill")
     b.wait(r"suicides", 10, since_b, "B's suicide")
@@ -9240,7 +9401,7 @@ def shoot(s, lag=0.0, jitter=0.0):
     health stat the server's, A hears B's pain), then kills him (B's client dead, both hear it)."""
     s.client_sound = True  # (vr_mp_near's sounds: each client's own, through SDL's dummy driver)
     # (nomonsters: e1m1's own monsters left out: its dog ran in among the shots)
-    srv, a, b, ea, eb = join(s, flat="AB", lag=lag, jitter=jitter, srv_first="nomonsters 1")
+    srv, a, b, ea, eb = join(s, flat="AB", lag=lag, jitter=jitter, srv_first="nomonsters 1; vr_mp_friendly_fire 1")
     a.cmd("name A; vr_debug_weaponfx 1")
     b.cmd("name B; vr_debug_weaponfx 1")
     srv.cmd("developer 1; vr_debug_shots 1")  # (combat's "damage:" lines (a player's hits), the crate's "crate: breaks at")
@@ -17570,6 +17731,18 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             pole(s, vr_viewer=test == "mp_pole_vr")
         elif test in ("mp_monkey", "mp_monkey_flat"):
             monkey(s, vr_viewer=test == "mp_monkey")
+        elif test == "mp_split_render":
+            split_render(s)
+        elif test == "mp_split_transition":
+            split_transition(s)
+        elif test == "mp_split_lifecycle":
+            split_lifecycle(s)
+        elif test == "mp_split_network":
+            split_network(s)
+        elif test == "mp_selfshot_listen":
+            selfshot_listen(s)
+        elif test == "mp_death_budget":
+            death_budget(s)
         elif test in ("mp_seat_matrix", "mp_seat_matrix_listen"):
             seat_matrix(s, test.endswith("_listen"))
         elif test == "mp_avatarcal":
@@ -17916,6 +18089,12 @@ SUITE = [
     ("mp_dedicated", ()),
     ("mp_avatar", ()),
     ("mp_avatarcal", ()),
+    ("mp_split_lifecycle", ()),
+    ("mp_split_transition", ()),
+    ("mp_split_render", ()),
+    ("mp_split_network", ()),
+    ("mp_selfshot_listen", ()),
+    ("mp_death_budget", ()),
     ("mp_seat_matrix", ()),
     ("mp_seat_matrix_listen", ()),
     ("mp_ropes", ()),

@@ -24,6 +24,11 @@
 
 #include "vr_throw.hpp"
 
+namespace qvr
+{
+class SeatCtx;
+}
+
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Container/InPlaceVector.hpp"
 
@@ -139,11 +144,12 @@ bool limbPartBox(const qmodel_t*  model,
 // Client side: QVR_SVC_HELDPLACE, a remote server's places of what the local player's hands hold, in his hands (MP B27;
 // the server's side: VR_WriteHeldPlaces). Drawn there from the first frame held, not taken from where the server had it
 // and this frame's hand (the network's delay apart).
-void parsePlaces();
+void parsePlaces(const SeatCtx& ctx);
 // QVR_SVC_SKEWER_LOAD follows parsePlaces only while a blade has a load.
 inline constexpr float  loadScale = 256.f;
 void                    parseSkewerLoad();
 [[nodiscard]] glm::vec3 skewerLoad(int hand);
+[[nodiscard]] int       remoteSkewerGrip(int hand, glm::vec3& local);
 
 // Client side: a prop held in both hands (vr_carry2h.hpp) is drawn from both, and each hand on its grip on it: `pos`
 // and `angles`, the controller's pose of `hand`, are moved there (vr_view.cpp draws the hand from them); let go of, a

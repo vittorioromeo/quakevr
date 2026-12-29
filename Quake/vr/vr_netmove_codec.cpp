@@ -125,6 +125,7 @@ constexpr void visitMove(WireMove& m, V& v)
     v.rel(r.muzzlePos[0], o, posScale);
     v.rel(r.muzzlePos[1], o, posScale);
     v.integer(r.vrBits0);
+    v.integer(r.armStroke);
     v.abs(r.teleportTarget, posScale);
     v.integer(r.hotspots[0]);
     v.integer(r.hotspots[1]);
@@ -560,10 +561,16 @@ void writeDelta(sizebuf_t* buf, const Quant& base, const Quant& q)
             top[g / 8] = static_cast<za::U8>(top[g / 8] | (1 << (g % 8)));
         }
     }
-    for (int t = 0; t < (groups + 7) / 8; t++)
-    {
-        MSG_WriteByte(buf, top[t]);
-    }
+    // One bit per 64 values. In particular unchanged leg hulls cost no payload.
+    static_assert(maxGroups <= 16 * 8);
+    unsigned present = 0;
+    for (int t = 0; t < (groups + 7) / 8; ++t)
+        if (top[t])
+            present |= 1u << t;
+    MSG_WriteShort(buf, static_cast<int>(present));
+    for (int t = 0; t < (groups + 7) / 8; ++t)
+        if (top[t])
+            MSG_WriteByte(buf, top[t]);
     for (int g = 0; g < groups; g++)
     {
         if (!groupMask[g])
@@ -588,9 +595,14 @@ bool readDelta(const Quant& base, Quant& q)
     const int n      = valueCount;
     const int groups = (n + 7) / 8;
     q                = base;
-    za::U8 top[(maxGroups + 7) / 8]{};
+    za::U8         top[(maxGroups + 7) / 8]{};
+    const unsigned present = static_cast<unsigned>(MSG_ReadShort()) & 0xffffu;
+    if (msg_badread || (present >> ((groups + 7) / 8)))
+        return false;
     for (int t = 0; t < (groups + 7) / 8; t++)
     {
+        if (!(present & (1u << t)))
+            continue;
         const int b = MSG_ReadByte();
         if (b < 0 || msg_badread)
         {

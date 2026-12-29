@@ -2291,7 +2291,7 @@ void setAds(bool on, const char* by)
 void pollKey()
 {
     const bool aims = flatplay::routeFire(false, false).rmbAims;
-    const bool down = aims && key_dest == key_game && client::offhandButton();
+    const bool down = aims && Key_SeatDest() == key_game && client::offhandButton();
     if (!aims)
     {
         if (st().keyWas && vr_flat_aim_mode.value == 0.f)

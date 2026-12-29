@@ -1529,9 +1529,9 @@ constexpr float ropeChopBack = 8.f;  // ... the hand's way nearer than the rope
 // it), nor on a trip of its own (a reload, the hands' swap).
 [[nodiscard]] bool parryAsked(int h)
 {
-    return (meleeIn(h) || poleParries(h)) && loneWeaponHand() == h && key_dest == key_game && client::offhandButton() &&
-           routeFire(false, false).rmbAims && !punching(h) && (!shoving(h) || fs().shoveBash) && !flatreload::busy(h) &&
-           !flatswap::busy();
+    return (meleeIn(h) || poleParries(h)) && loneWeaponHand() == h && Key_SeatDest() == key_game &&
+           client::offhandButton() && routeFire(false, false).rmbAims && !punching(h) &&
+           (!shoving(h) || fs().shoveBash) && !flatreload::busy(h) && !flatswap::busy();
 }
 
 [[nodiscard]] float revGuardShare(int h);
@@ -1675,7 +1675,7 @@ void parryPose(hands::State&    s,
 // the swap).
 [[nodiscard]] bool fistGuardAsked()
 {
-    if (!fistsGuard() || key_dest != key_game || !client::offhandButton() || flatswap::busy())
+    if (!fistsGuard() || Key_SeatDest() != key_game || !client::offhandButton() || flatswap::busy())
     {
         return false;
     }
@@ -3444,7 +3444,7 @@ void pollJab(bool lmb, bool fresh)
 // drive), so a bound key, the mouse and a `+attack` said on the console are the same press.
 void pollKeys()
 {
-    const bool inGame = key_dest == key_game;
+    const bool inGame = Key_SeatDest() == key_game;
     // The force grab's key (vr_flat_key_grab, mouse 4: the side button the shove leaves; R reloads, vr_flatreload.cpp).
     const auto down = [inGame](const cvar_t& c) { return inGame && keyHeld(c); };
     const bool grab = down(vr_flat_key_grab);
@@ -3642,7 +3642,7 @@ void proneToggle_f()
 
 void toolgunKeys()
 {
-    const bool inGame = key_dest == key_game;
+    const bool inGame = Key_SeatDest() == key_game;
     const auto down   = [inGame](const cvar_t& c) { return inGame && keyHeld(c); };
     const bool key    = down(vr_flat_key_toolgun);
     if (key && !flatTg().key)
@@ -3918,7 +3918,7 @@ void pollHandKeys(bool inGame)
 
 void pollKeysFlat()
 {
-    const bool inGame = key_dest == key_game;
+    const bool inGame = Key_SeatDest() == key_game;
     const bool ctrl   = inGame && keyHeld(vr_flat_key_crouch);
     const bool flash  = inGame && keyHeld(vr_flat_key_flashlight);
     const bool gear   = inGame && keyHeld(vr_flat_key_gearlights);

@@ -23,13 +23,12 @@ namespace
 {
 struct Subscription
 {
-    bool                                  requested  = false;
-    unsigned                              builds     = 0;
-    unsigned                              state      = 0;
-    int                                   next       = 0;
-    bool                                  walking    = false;
-    bool                                  wantsPlain = false;
-    int                                   cursor     = 0;
+    bool                                  requested = false;
+    unsigned                              builds    = 0;
+    unsigned                              state     = 0;
+    int                                   next      = 0;
+    bool                                  walking   = false;
+    int                                   cursor    = 0;
     za::Vector<teleport::PlainTeleporter> sent;
 };
 seat::PerMapConnection<Subscription, seat::Replication::Replicated> subscriptions{"portal subscribers"};
@@ -43,8 +42,6 @@ void subscribe()
     {
         auto& sub     = subscriptions.get(slot);
         sub.requested = true;
-        if (!q_strcasecmp(Cmd_Argv(0), "vr_aim_replica"))
-            sub.wantsPlain = true;
     }
 }
 
@@ -187,7 +184,6 @@ void send(Subscription& sub, sizebuf_t& msg, int count)
 } // namespace
 void detail::registerSubscriber()
 {
-    Cmd_AddCommand_ClientCommand("vr_portal_replica", subscribe);
     Cmd_AddCommand_ClientCommand("vr_aim_replica", subscribe);
 }
 
@@ -208,16 +204,13 @@ void sendScenes()
         if (count < 0)
             count = sampleGates();
         send(sub, c.message, count);
-        if (sub.wantsPlain)
+        if (!havePlain)
         {
-            if (!havePlain)
-            {
-                sampled.list.clear();
-                plainTeleporters(sampled.list);
-                havePlain = true;
-            }
-            sendPlain(sub, c.message);
+            sampled.list.clear();
+            plainTeleporters(sampled.list);
+            havePlain = true;
         }
+        sendPlain(sub, c.message);
     }
 }
 } // namespace qvr::portals

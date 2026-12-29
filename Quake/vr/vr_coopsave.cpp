@@ -1,4 +1,5 @@
 #include "vr_api_coopsave.h"
+#include "vr_api_proto.h"
 // vr_coopsave.cpp -- coop saves (docs/vr-port/MP_PLAN.md, B4): a save made in a game of more than one player carries
 // per-player blocks, versioned, as comment lines of its header (COM_Parse skips them; vr_progs.cpp's VR_ReadSaveInfo
 // reads them):
@@ -77,10 +78,11 @@ struct Leaver
 {
     bool   used{false};
     char   name[32]{};
-    char   key[24]{};                     // his game's vr_mp_clientkey (net_defs.h qvrKey; never "")
-    bool   bot{false};                    // a bot's (VR_CoopNoteBots): found by its name, never by a client
-    double left{0.0};                     // realtime when he left (the oldest goes first when the table is full)
-    int    slot{-1};                      // the slot he left (his again if it is free)
+    char   key[24]{};  // his game's vr_mp_clientkey (net_defs.h qvrKey; never "")
+    bool   bot{false}; // a bot's (VR_CoopNoteBots): found by its name, never by a client
+    double left{0.0};  // realtime when he left (the oldest goes first when the table is full)
+    int    slot{-1};   // the slot he left (his again if it is free)
+    float  changeParms[NUM_SPAWN_PARMS]{};
     float  startParms[NUM_SPAWN_PARMS]{}; // his level-start parms (a coop respawn's: setspawnparms)
     float  startExt[qvr::progs::numExtSpawnParms]{};
     float  nowParms[NUM_SPAWN_PARMS]{}; // SetChangeParms as he left: his weapons, ammo, health, armour
@@ -283,8 +285,17 @@ extern "C" void VR_CoopApplyLoad(void)
         load.pending[i] = s.in;
         if (!s.in)
         {
+            if (svs.clients[i].active)
+            {
+                PR_ExecuteProgram(pr_global_struct->SetNewParms);
+                for (int j = 0; j < NUM_SPAWN_PARMS; ++j)
+                    svs.clients[i].spawn_parms[j] = (&pr_global_struct->parm1)[j];
+                VR_StoreSpawnParms(i);
+            }
             continue;
         }
+        if (svs.clients[i].active)
+            VR_ClientLoadedBits(&svs.clients[i]);
         players++;
         ZA_MEMCPY(svs.clients[i].spawn_parms, s.parms, sizeof(s.parms));
         float* ext = qvr::progs::clientExtParms(i);
@@ -505,6 +516,7 @@ extern "C" void VR_CoopNoteLeave(int slot)
         // NOLINTNEXTLINE(clang-analyzer-security.ArrayBound): parm1..parm16 are contiguous (Quake's parms)
         l.nowParms[j] = (&pr_global_struct->parm1)[j];
     }
+    ZA_MEMCPY(l.changeParms, l.nowParms, sizeof(l.changeParms));
     // A return is not a level change: no floors (B17). A level change carries at least 25 shells and half the health
     // capacity (id's SetChangeParms), which here would be a top-up for leaving and coming back (B15's "a magazine more":
     // 17 shells back as 25). The cap above (the health capacity) stays; a dead player's new parms are left alone.
@@ -585,6 +597,8 @@ extern "C" void VR_CoopLevelChangeParms(void)
     {
         if (l.used)
         {
+            if (!l.bot)
+                ZA_MEMCPY(l.nowParms, l.changeParms, sizeof(l.nowParms));
             ZA_MEMCPY(l.startParms, l.nowParms, sizeof(l.startParms));
             ZA_MEMCPY(l.startExt, l.nowExt, sizeof(l.startExt));
         }

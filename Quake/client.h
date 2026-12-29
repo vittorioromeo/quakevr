@@ -93,6 +93,15 @@ typedef struct
 	float	minlight;			// don't add when contributing less
 	int		key;
 	vec3_t	color;				//johnfitz -- lit support via lordhavoc
+	// QVR BEGIN: store lighting parameters with their owning seat
+	// Renderer metadata lives and resets with this seat's light (CL_AllocDlight).
+	struct {
+		vec3_t dir;
+		float cosInner, cosOuter;
+	} spot;
+	float ambient, fade;
+	qboolean tuned, rig, noShadow, cutoutsOnly;
+	// QVR END
 } dlight_t;
 
 
@@ -499,11 +508,6 @@ void VR_MenuSeatNote (void);				// after a key or a command: the menu just opene
 void VR_PlayerColourSignon (void);			// splitmenu2: CL_SignonReply: _cl_color made from the seat's hue before it is sent (vr_playercolour.cpp)
 int VR_PlayerColourOf (float hue, float saturation, float lightness);	// ... the colours (shirt * 16 + pants) a player colour makes (fxhsl; the Setup menu's preview)
 int VR_PlayerTeamRow (void);	// clothhue: a team game: the current seat's team (its trousers' row, 0-15), else -1
-void VR_MenuSetupColourDraw (int x, int y);		// colorrow: Setup's Colour row: its swatch and values (vr_menu.cpp)
-void VR_MenuSetupColourPop (void);			// colorpop: ... its colour pop-up opened (vr_menu_colourpop.inc)
-int VR_MenuColourPopKey (int key);			// colorpop: the pop-up open: the key is its (1)
-int VR_MenuColourPopMouse (float cx, float cy);		// colorpop: the pop-up open: the mouse is its (1)
-void VR_MenuColourPopDraw (void);			// colorpop: the pop-up drawn over the menu (if open)
 int VR_MenuDrawHere (void);					// M_Draw: the menu drawn here (the window's pass, or its seat's tile)
 void VR_SeatMenuDraw (void);				// the current seat's menu (or the pause's note) in its tile (gl_screen.c's seat pass)
 void VR_SightsApply (void);					// the iron sights' colour the current seat's (vr_sights.cpp: before its view's drawn)

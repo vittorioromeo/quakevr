@@ -33,6 +33,7 @@
 #include "vr_held.hpp"
 #include "vr_disarmhull.hpp"
 #include "vr_box3d.hpp"
+#include "vr_netquat.hpp"
 #include "vr_carry2h.hpp"
 #include "vr_clientprefs.hpp"
 #include "cvars/vr_cvars_debug.hpp"
@@ -2002,7 +2003,8 @@ bool handle(int ent, glm::vec3& a, glm::vec3& b)
     auto*           ed = progs::edictAt(ent);
     return ed && grip::handleEnds(ed, a, b);
 }
-void visitSkewers(int seat, int entity, int count, SkewerVisit visit)
+template <class Visit>
+static void playerSkewers(edict_t* player, int count, Visit visit)
 {
     using namespace progs;
     const FieldOffsets& f = fields();
@@ -2011,9 +2013,7 @@ void visitSkewers(int seat, int entity, int count, SkewerVisit visit)
     {
         return;
     }
-    const ServerVm vm;
-    edict_t* const player = loopbackPlayer(seat);
-    if (!player || NUM_FOR_EDICT(player) != entity)
+    if (!player)
     {
         return;
     }
@@ -2056,6 +2056,14 @@ void visitSkewers(int seat, int entity, int count, SkewerVisit visit)
             break;
     }
 }
+void visitSkewers(int seat, int entity, int count, SkewerVisit visit)
+{
+    const progs::ServerVm vm;
+    edict_t*              player = progs::loopbackPlayer(seat);
+    if (player && entity > 0 && progs::clientSlot(player) == entity - 1)
+        playerSkewers(player, count, visit);
+}
+
 extern constexpr Queries queries{.inHand       = serverInHand,
                                  .reposition   = grip::serverPlace,
                                  .slack        = grip::handSlack,
@@ -2101,6 +2109,16 @@ extern "C" void VR_WriteHeldPlaces(sizebuf_t* msg, client_t* client)
     }
     const auto toShort = [](float f)
     { return static_cast<int>(za::clamp(f, -32767.f, 32767.f) + (f < 0.f ? -0.5f : 0.5f)); };
+    box3d::RagdollHold grips[2];
+    int                extra = 0;
+    for (int h = 0; h < 2; ++h)
+        if (box3d::ragdollHold(slot + 1, h, grips[h]))
+        {
+            mask |= 4 << h;
+            extra += grips[h].tug ? 27 : 13;
+        }
+    if (msg->cursize + 64 + extra > msg->maxsize)
+        return;
     const int at = msg->cursize;
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_HELDPLACE);
@@ -2124,10 +2142,26 @@ extern "C" void VR_WriteHeldPlaces(sizebuf_t* msg, client_t* client)
             }
         }
     }
-    // Same delta record as HELDPLACE. The largest record is 43 + 15 bytes,
-    // within the 64 reserved above. An empty hand's previous load clears on
+    // A transfer or release must reach the owner even when the pose is budgeted out.
+    for (int h = 0; h < 2; ++h)
+    {
+        if (!(mask & (4 << h)))
+            continue;
+        const auto& g = grips[h];
+        MSG_WriteShort(msg, g.num);
+        MSG_WriteByte(msg, g.part | (g.kept ? 32 : 0) | (g.tug ? 64 : 0));
+        for (int i = 0; i < 3; ++i)
+            MSG_WriteShort(msg, toShort(g.at[i] * placeScale));
+        MSG_WriteLong(msg, static_cast<int>(netquat::pack(g.turn)));
+        if (g.tug)
+        {
+            MSG_WriteShort(msg, toShort(g.stretch * 1024.f));
+            for (int i = 0; i < 3; ++i)
+                MSG_WriteLong(msg, static_cast<int>(g.target[i] * 8.f));
+        }
+    }
+    // Same delta record as HELDPLACE. An empty hand's previous load clears on
     // the next HELDPLACE even if the packet dropping the gib was lost.
-    if (clientprefs::wantsSkewerLoad(slot))
     {
         const auto& f = progs::fields();
         glm::vec3   loads[2]{};
@@ -2153,6 +2187,34 @@ extern "C" void VR_WriteHeldPlaces(sizebuf_t* msg, client_t* client)
                         const float value = loads[h][k];
                         MSG_WriteShort(msg, value > 0.f ? toShort(value * held::loadScale) : 0);
                     }
+            const int countAt = msg->cursize;
+            MSG_WriteByte(msg, 0);
+            held::playerSkewers(player,
+                                MAX_EDICTS,
+                                [&](const held::SkewerDrawn& d, const qmodel_t*)
+            {
+                if (msg->cursize + 27 > msg->maxsize)
+                    return false;
+                auto*      ed     = EDICT_NUM(d.ent);
+                const int  grip   = static_cast<int>(progs::fieldFloatOr(ed, f.vr_skewer_grip, 0.f));
+                const bool pinned = grip >= 1 && grip <= 2 && f.vr_skewer_c >= 0 && f.vr_skewer_gripd >= 0;
+                MSG_WriteShort(msg, d.ent);
+                MSG_WriteByte(msg, d.hand | (pinned ? grip << 1 : 0));
+                for (int i = 0; i < 3; ++i)
+                    MSG_WriteShort(msg, toShort(d.pos[i] * placeScale));
+                for (int c = 0; c < 2; ++c)
+                    for (int i = 0; i < 3; ++i)
+                        MSG_WriteShort(msg, toShort(d.rot[c][i] * axisScale));
+                if (pinned)
+                {
+                    const auto point = progs::fieldVec(ed, f.vr_skewer_c) + progs::fieldVec(ed, f.vr_skewer_gripd);
+                    const auto local = glm::transpose(held::axesFromAngles(ed->v.angles, false)) *
+                                       (point - geom::vec(ed->v.origin));
+                    for (int i = 0; i < 3; ++i)
+                        MSG_WriteShort(msg, toShort(local[i] * placeScale));
+                }
+                return ++msg->data[countAt] < held::skewerDrawnMost;
+            });
         }
     }
     VR_SnapTake(msg, at, netsnap::heldKey);

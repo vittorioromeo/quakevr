@@ -47,6 +47,7 @@ namespace qvr::ragdoll::detail
 struct Published
 {
     const Rig* rig{nullptr};
+    int        entity{0}, trailFrame{-1};
     int        bodies{0}; // the bones from this on are hidden
     za::U32    cut{0};    // the bones cut off (its head: archive/ROUND21.md, "Decapitation"), drawn at the neck
     bool  bleeds{true};   // its limbs flung fast leave blood trails (publish's `bleeds`: not an unwounded live one's)
@@ -115,13 +116,50 @@ struct Swapped
 
 struct DrawState
 {
-    za::Vector<Published> byNum; // by edict number (rig null: none)
+    // Sparse edict numbers map to dense pose slots. Slot zero is the absent pose.
+    za::Vector<za::SizeT> byNum;
+    za::Vector<Published> poses;
+
+    Published& pose(int num)
+    {
+        return poses[byNum[static_cast<za::SizeT>(num)]];
+    }
+
+    Published& acquire(int num)
+    {
+        const auto key = static_cast<za::SizeT>(num);
+        if (key >= byNum.size())
+            byNum.resize(key + 32, 0);
+        if (!byNum[key])
+        {
+            if (poses.empty())
+                poses.emplaceBack();
+            byNum[key] = poses.size();
+            poses.emplaceBack();
+            poses.back().entity = num;
+        }
+        return pose(num);
+    }
+
+    void releasePose(int num)
+    {
+        auto& index = byNum[static_cast<za::SizeT>(num)];
+        if (!index)
+            return;
+        if (index != poses.size() - 1)
+        {
+            poses[index]                                       = poses.back();
+            byNum[static_cast<za::SizeT>(poses[index].entity)] = index;
+        }
+        poses.popBack();
+        index = 0;
+    }
     // this frame's (swapModels .. restoreModels), each seat's (split12: its client world's entities, swapped and put
     // back in its own frame: one list had seat 2's swap or restore act on seat 1's entities, its ragdolls drawn standing)
     za::Vector<Swapped> swapped[MAX_SPLITSEATS];
     auto                members()
     {
-        return mem::list(byNum, swapped[0], swapped[1], swapped[2], swapped[3]);
+        return mem::list(byNum, poses, swapped[0], swapped[1], swapped[2], swapped[3]);
     }
 };
 

@@ -738,8 +738,6 @@ nextmsg:
 					ret = 1; // QVR: the player's palm frames as his client measures them (vr_clientprefs.cpp)
 				else if (q_strncasecmp(s, "vr_heldpose ", 12) == 0)
 					ret = 1; // QVR: the player's held weapons' drawn pose as his client draws them (vr_heldpose.cpp)
-				else if (q_strcasecmp(s, "vr_skewer_load") == 0)
-					ret = 1; // QVR: opt in to this connection's held blade loads
 				else if (q_strncasecmp(s, "vr_grabspot ", 12) == 0)
 					ret = 1; // QVR: the hotspot of a weapon lying about his empty hand is near (vr_heldpose.cpp, B3f)
 				else if (q_strncasecmp(s, "vr_magpoll ", 11) == 0)
@@ -752,7 +750,7 @@ nextmsg:
 					ret = 1; // QVR: a joining client asks for the map files' hashes (vr_mapcheck.cpp)
 				else if (q_strcasecmp(s, "vr_ladder_replica") == 0)
 					ret = 1; // QVR: remote ladder pose updates
-				else if (q_strcasecmp(s, "vr_portal_replica") == 0 || q_strcasecmp(s, "vr_aim_replica") == 0)
+				else if (q_strcasecmp(s, "vr_aim_replica") == 0)
 					ret = 1; // QVR: subscribe to the portal geometry and its trigger changes
 				else if (q_strcasecmp(s, "vr_geomod_replica") == 0)
 					ret = 1; // QVR: a joining client replays the carved world's edits (vr_geomod_net.cpp)

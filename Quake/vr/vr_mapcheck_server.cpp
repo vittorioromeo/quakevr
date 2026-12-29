@@ -11,7 +11,7 @@ namespace qvr::mapcheck
 {
 namespace
 {
-// The server's map's .bsp hash, made at the first ask (a large map's file read once, not at each join).
+// Compute the immutable BSP digest when loading a multiplayer world, before any join.
 struct ServerCache
 {
     bool    valid{false};
@@ -26,12 +26,9 @@ void ask_f()
     {
         return;
     }
-    auto& serverCache = cache.get();
+    const auto& serverCache = cache.get();
     if (!serverCache.valid)
-    {
-        serverCache.map   = mapHash(va("maps/%s.bsp", sv.name));
-        serverCache.valid = true;
-    }
+        prepareServerMap();
     char path[MAX_OSPATH];
     permanent::companionPath(sv.name, path);
     const za::U64 companion = companionHash(path); // (read again: the toolgun rewrites it in play)
@@ -52,6 +49,13 @@ void mapcheck_f()
 }
 
 } // namespace
+void prepareServerMap()
+{
+    auto& serverCache = cache.get();
+    serverCache.map   = mapHash(va("maps/%s.bsp", sv.name));
+    serverCache.valid = true;
+}
+
 void registerServer()
 {
     if (isDedicated)

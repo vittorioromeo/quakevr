@@ -399,7 +399,14 @@ static void CL_ParseServerInfoRun (void)
 	{
 		Host_Error ("Bad maxclients (%u) from server", cl.maxclients);
 	}
-	cl.scores = (scoreboard_t *) Hunk_AllocName (cl.maxclients*sizeof(*cl.scores), "scores");
+	// QVR BEGIN: a fixed-size scoreboard survives same-map reconnects
+	// Same-world seat reconnects reuse the scoreboard. A world clear drops the pointer.
+	scoreboard_t **scores = &cl.scores;
+	if (!*scores)
+		*scores = (scoreboard_t *) Hunk_AllocName (MAX_SCOREBOARD * sizeof (**scores), "scores");
+	else
+		memset (*scores, 0, MAX_SCOREBOARD * sizeof (**scores));
+	// QVR END
 
 // parse gametype
 	cl.gametype = MSG_ReadByte ();

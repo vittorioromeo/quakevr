@@ -39,6 +39,8 @@
 #include "vr_netsnap_client.hpp"
 #include "vr_netsnap_codec.hpp"
 #include "vr_netmove.hpp"
+#include "vr_api_phys.h"
+#include "Zancle/Vocabulary/UniquePtr.hpp"
 
 extern "C" void CL_ParseUpdate(int bits); // cl_parse.c: an entity's update (its first byte read)
 extern "C" void CL_ParseClientdata(void); // cl_parse.c: svc_clientdata's body
@@ -167,17 +169,47 @@ struct History
     int            restarts{0};
     int            restartWhy{0};
 };
+// Sparse pages keep a high edict number from moving or constructing every
+// earlier entity's sample ring. Unseen pages read as empty histories.
+struct HistoryTable
+{
+    History              empty{};
+    static constexpr int pageSize = 32;
+    struct Page
+    {
+        History items[pageSize];
+    };
+    za::Vector<za::UniquePtr<Page>> pages;
+    za::SizeT                       size() const
+    {
+        return pages.size() * pageSize;
+    }
+    History& acquire(za::SizeT i)
+    {
+        const auto page = i / pageSize;
+        if (page >= pages.size())
+            pages.resize(page + 1);
+        if (!pages[page])
+            pages[page] = za::makeUnique<Page>();
+        return pages[page]->items[i % pageSize];
+    }
+    const History& operator[](za::SizeT i) const
+    {
+        const auto& page = pages[i / pageSize];
+        return page ? page->items[i % pageSize] : empty;
+    }
+};
 struct Interp
 {
-    za::Vector<History> of; // by entity number
-    bool                valid{false};
-    double              est{0.0}; // the newest message's server time, as a clock (following the messages as they come)
-    double              rt{0.0};  // the time the others are drawn at: est - the delay, its rate eased
-    double              lastReal{0.0};
-    double              newest{0.0}; // the newest message's time
-    double              peak{0.0}; // the longest recent gap: how far past the newest the clock was when a message came
-    double              delay{0.0};
-    int                 holds{0}; // frames the draw time slowed near the newest message (a gap longer than the delay)
+    HistoryTable of;
+    bool         valid{false};
+    double       est{0.0}; // the newest message's server time, as a clock (following the messages as they come)
+    double       rt{0.0};  // the time the others are drawn at: est - the delay, its rate eased
+    double       lastReal{0.0};
+    double       newest{0.0}; // the newest message's time
+    double       peak{0.0};   // the longest recent gap: how far past the newest the clock was when a message came
+    double       delay{0.0};
+    int          holds{0}; // frames the draw time slowed near the newest message (a gap longer than the delay)
 };
 Interp& seatSnapInterp(const SeatCtx& ctx)
 {
@@ -209,12 +241,8 @@ void interpNote(const SeatCtx& ctx, Interp& ip, int e, za::U32 prevSeq, za::U32 
     {
         return;
     }
-    if (e >= static_cast<int>(ip.of.size()))
-    {
-        ip.of.resize(static_cast<za::SizeT>(e) + 1);
-    }
     const entity_t& ent = ctx.entities()[e];
-    History&        h   = ip.of[static_cast<za::SizeT>(e)];
+    History&        h   = ip.of.acquire(static_cast<za::SizeT>(e));
     if (h.seq != prevSeq || prevSeq == 0 || ent.model != h.model)
     {
         if (h.n > 0)
@@ -397,11 +425,7 @@ static void clientClear(const SeatCtx& ctx)
     if (auto* ip = seat::partIfMade<Interp>(ctx.mutableSeat(), seat::Part::NetSnapInterp))
     {
         ip->valid = false;
-        for (History& h : ip->of)
-        {
-            h.n     = 0;
-            h.model = nullptr;
-        }
+        ip->of.pages.clear();
     }
 }
 
@@ -668,13 +692,34 @@ bool interpEntity(int num, float origin[3], float angles[3])
     }
     const Sample* only = !older ? newer : !newer ? older : nullptr; // (before the oldest, or past the newest: held)
     h.way              = !older ? 1 : !newer ? 2 : 0;
+    float        carried[3]{}, turn = 0.f;
+    const float* from = older ? older->origin : nullptr;
     if (!only)
     {
+        float distance2 = 0.f;
+        for (int j = 0; j < 3; ++j)
+        {
+            const float d = newer->origin[j] - from[j];
+            distance2 += d * d;
+        }
+        if (distance2 > 24.f * 24.f && VR_PortalLerpFrom(from, newer->origin, carried, &turn))
+        {
+            float rest2 = 0.f;
+            for (int j = 0; j < 3; ++j)
+            {
+                const float d = newer->origin[j] - carried[j];
+                rest2 += d * d;
+            }
+            if (rest2 < 0.25f * distance2)
+                from = carried;
+        }
+        if (from != carried)
+            turn = 0.f;
         // NOLINTNEXTLINE(clang-analyzer-core.NullDereference): both set when only is null
         const float cut = teleportCut(newer->t - older->t);
         for (int j = 0; j < 3; j++)
         {
-            if (za::abs(newer->origin[j] - older->origin[j]) > cut)
+            if (za::abs(newer->origin[j] - from[j]) > cut)
             {
                 only  = older; // (a teleport: no lerp across it; the newer when its time comes)
                 h.way = 3;
@@ -693,18 +738,18 @@ bool interpEntity(int num, float origin[3], float angles[3])
     const float  f    = span > 0.0 ? static_cast<float>(za::clamp((ip.rt - older->t) / span, 0.0, 1.0)) : 1.f;
     for (int j = 0; j < 3; j++)
     {
-        origin[j] = older->origin[j] + f * (newer->origin[j] - older->origin[j]);
+        origin[j] = from[j] + f * (newer->origin[j] - from[j]);
     }
     // Turned as it is drawn: an alias model's pitch inverted (held::axesFromAngles). (mpopen: slerped as view angles, a
     // prop lying at a pitch of 90 degrees -- whose server angles take either of its two equal readings tick to tick --
     // was drawn spinning between two different turns: mp_ragsync's crate 143 degrees off, p95 3.4, in 1 run of 5.)
-    const float     sign = ent.model && ent.model->type == mod_alias ? -1.f : 1.f;
-    const glm::vec3 a    = mpavatar::slerpAngles(glm::vec3{sign * older->angles[0], older->angles[1], older->angles[2]},
-                                                 glm::vec3{sign * newer->angles[0], newer->angles[1], newer->angles[2]},
-                                                 f);
-    angles[0]            = sign * a.x;
-    angles[1]            = a.y;
-    angles[2]            = a.z;
+    const float sign = ent.model && ent.model->type == mod_alias ? -1.f : 1.f;
+    const glm::vec3 a = mpavatar::slerpAngles(glm::vec3{sign * older->angles[0], older->angles[1] + turn, older->angles[2]},
+                                              glm::vec3{sign * newer->angles[0], newer->angles[1], newer->angles[2]},
+                                              f);
+    angles[0] = sign * a.x;
+    angles[1] = a.y;
+    angles[2] = a.z;
     return true;
 }
 

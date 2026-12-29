@@ -23,6 +23,10 @@ namespace qvr
 {
 class SeatCtx;
 }
+namespace qvr::box3d
+{
+struct RagdollHold;
+}
 namespace qvr::netrag
 {
 
@@ -52,9 +56,11 @@ void clientFrame(const SeatCtx& ctx);
     const float*   maxs,
     const float*   end,
     trace_t&       best);
-// The owner's held-by mask is replicated even though exact limb-local grips are not.
-[[nodiscard]] int heldBody(int seatIndex, int hand);
-void              clientClear(const SeatCtx& ctx);
+// Ownership comes from the owner's always-prioritized hand record, independent of pose age.
+void               setGrip(const SeatCtx& ctx, int hand, const box3d::RagdollHold& hold);
+[[nodiscard]] bool grip(int seatIndex, int hand, box3d::RagdollHold& out);
+[[nodiscard]] int  heldBody(int seatIndex, int hand);
+void               clientClear(const SeatCtx& ctx);
 // After the ragdolls' drawing (VR_RagdollSwap): vr_mp_bodylog's frame.
 void logFrame(const SeatCtx& ctx);
 // After the worn tanks' and packs' places (VR_RelinkWornTanks): vr_mp_armlog's frame.

@@ -37,6 +37,8 @@
 #include "Zancle/Base/Strstr.hpp"
 #include "vr_disarmhull.hpp"
 #include "vr_box3d.hpp"
+#include "vr_netragdoll.hpp"
+#include "vr_netquat.hpp"
 #include "vr_climb.hpp"
 #include "vr_flatfgrab.hpp"
 #include "vr_carry2h.hpp"
@@ -346,6 +348,10 @@ struct HeldSeat
     hands::State drawnFrom;
     NetPlace     netPlaces[2];
     glm::vec3    loads[2]{}; // Independent of vr_carry_local (draw interpolation).
+    SkewerDrawn  remoteSkewers[skewerDrawnMost];
+    int          remoteCount{};
+    int          gripEntity[2]{};
+    glm::vec3    gripLocal[2]{};
     SkewerDrawn  skewerDrawn[skewerDrawnMost];
     int          skewerDrawnCount = 0;
     // (vr_embed_probe_skewj: last frame's, to see how much a gib's place in the hand moves frame to frame: a jitter)
@@ -904,17 +910,27 @@ void skewerFrame(const hands::State& s)
     }
     hs().skewerDrawnCount = 0;
 
-    if (!s.valid || hs().playerFrames < handsInWorld || !svstatus::local().active)
+    if (!s.valid || hs().playerFrames < handsInWorld)
         return;
-    localpose::host().carry.visitSkewers(CL_SeatIndex(),
-                                         cl.viewentity,
-                                         cl.num_entities,
-                                         [](const SkewerDrawn& d, const qmodel_t* model)
+    if (!svstatus::local().active)
     {
-        if (valid(d.ent, model))
-            hs().skewerDrawn[hs().skewerDrawnCount++] = d;
-        return hs().skewerDrawnCount < skewerDrawnMost;
-    });
+        for (int i = 0; i < hs().remoteCount; ++i)
+        {
+            const auto& d = hs().remoteSkewers[i];
+            if (valid(d.ent, nullptr))
+                hs().skewerDrawn[hs().skewerDrawnCount++] = d;
+        }
+    }
+    else
+        localpose::host().carry.visitSkewers(CL_SeatIndex(),
+                                             cl.viewentity,
+                                             cl.num_entities,
+                                             [](const SkewerDrawn& d, const qmodel_t* model)
+        {
+            if (valid(d.ent, model))
+                hs().skewerDrawn[hs().skewerDrawnCount++] = d;
+            return hs().skewerDrawnCount < skewerDrawnMost;
+        });
     if (!hs().skewerDrawnCount)
         return;
     glm::mat3 drawnAxes[2];
@@ -1874,6 +1890,7 @@ void resetClientState(const SeatCtx& ctx)
     own.carryCheckHandles[0] = own.carryCheckHandles[1] = 999.f;
     reset(own);
     own.loads[0] = own.loads[1] = glm::vec3{0.f};
+    own.remoteCount = own.gripEntity[0] = own.gripEntity[1] = 0;
     own.carried[0] = own.carried[1] = 0;
     own.bothCentre                  = glm::vec3{0.f};
     own.playerFrames                = 0;
@@ -2205,6 +2222,12 @@ glm::vec3 skewerLoad(int hand)
 {
     return hs().loads[hand];
 }
+int remoteSkewerGrip(int hand, glm::vec3& local)
+{
+    local = hs().gripLocal[hand];
+    return hs().gripEntity[hand];
+}
+
 void parseSkewerLoad()
 {
     const int mask = MSG_ReadByte();
@@ -2223,11 +2246,49 @@ void parseSkewerLoad()
         if (!msg_badread && load.x > 0.f && load.y >= 0.f && load.z >= 0.f)
             hs().loads[h] = load;
     }
+    const int count = MSG_ReadByte();
+    if (count < 0 || count > skewerDrawnMost - hs().remoteCount)
+    {
+        msg_badread = true;
+        return;
+    }
+    const auto vector = [](float scale)
+    {
+        glm::vec3 v;
+        for (int i = 0; i < 3; ++i)
+            v[i] = static_cast<float>(MSG_ReadShort()) / scale;
+        return v;
+    };
+    for (int i = 0; i < count; ++i)
+    {
+        SkewerDrawn d;
+        d.ent              = MSG_ReadShort() & 65535;
+        const int flags    = MSG_ReadByte();
+        d.hand             = flags & 1;
+        d.pos              = vector(placeScale);
+        const auto forward = vector(axisScale);
+        const auto left    = vector(axisScale);
+        const auto up      = glm::cross(forward, left);
+        if (msg_badread || flags < 0 || flags > 5 || !d.ent || d.ent >= cl_max_edicts || glm::length(up) < 0.5f)
+        {
+            msg_badread = true;
+            return;
+        }
+        d.rot = glm::mat3{glm::normalize(forward), glm::normalize(glm::cross(up, forward)), glm::normalize(up)};
+        if (flags >= 2)
+        {
+            const int grip        = (flags >> 1) - 1;
+            hs().gripLocal[grip]  = vector(placeScale);
+            hs().gripEntity[grip] = d.ent;
+        }
+        hs().remoteSkewers[hs().remoteCount++] = d;
+    }
 }
 
-void parsePlaces()
+void parsePlaces(const SeatCtx& ctx)
 {
-    const int mask = MSG_ReadByte();
+    hs().remoteCount = hs().gripEntity[0] = hs().gripEntity[1] = 0;
+    const int mask                                             = MSG_ReadByte();
     for (int h = 0; h < 2; h++)
     {
         NetPlace& p = hs().netPlaces[h];
@@ -2259,6 +2320,28 @@ void parsePlaces()
         p.ent              = ent;
         p.pos              = v[0] / placeScale;
         p.rot              = glm::mat3{fn, ln, glm::cross(fn, ln)};
+    }
+    for (int h = 0; h < 2; ++h)
+    {
+        if (!(mask & (4 << h)))
+            continue;
+        box3d::RagdollHold g;
+        g.num           = MSG_ReadShort();
+        const int flags = MSG_ReadByte();
+        g.part          = flags & 31;
+        g.kept          = (flags & 32) != 0;
+        g.tug           = (flags & 64) != 0;
+        for (int i = 0; i < 3; ++i)
+            g.at[i] = static_cast<float>(MSG_ReadShort()) / placeScale;
+        g.turn = netquat::unpack(static_cast<za::U32>(MSG_ReadLong()));
+        if (g.tug)
+        {
+            g.stretch = static_cast<float>(MSG_ReadShort()) / 1024.f;
+            for (int i = 0; i < 3; ++i)
+                g.target[i] = static_cast<float>(MSG_ReadLong()) / 8.f;
+        }
+        if (!msg_badread && g.num > 0 && g.num < cl_max_edicts && g.part < ragdoll::maxBones)
+            netrag::setGrip(ctx, h, g);
     }
 }
 

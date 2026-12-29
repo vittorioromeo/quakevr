@@ -338,7 +338,7 @@ void saveContext(const za::String& base, const za::String& when)
     text += va("mode: %s\n", modeName()); // (the first line: where the note came from, a headset or the flat screen)
     text += va("time: %s\n", when.cStr());
     const int recordingSeat = CL_SeatIndex();
-    if (CL_SeatCount() > 1)
+    if (CL_SeatsInPlay() > 1)
         text += va("local seat: %d\n", recordingSeat + 1);
     text += va("map: %s (%s)\n", cl.mapname, cl.levelname);
     text += va("game time: %.1f s\n", cl.time);

@@ -963,7 +963,7 @@ void frame(bool on)
     {
         st().escLatch = false;
     }
-    const bool can = on && vr_flat_holsters.ofThisSeat() != 0.f && key_dest == key_game && cls.signon == SIGNONS &&
+    const bool can = on && vr_flat_holsters.ofThisSeat() != 0.f && Key_SeatDest() == key_game && cls.signon == SIGNONS &&
                      cl.stats[STAT_HEALTH] > 0 && !cl.intermission && toolgun::heldHand() != HAND_MAIN &&
                      !weaponwheel::isOpen(); // (the weapon wheel on 1 / 2 held: one at a time, they share the image)
     // vr_flat_holster_menu_mode (his words 2026-11-10): 0 open while held, and letting go clicks the button under the

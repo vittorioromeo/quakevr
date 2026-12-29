@@ -302,28 +302,30 @@ void send(const SeatCtx& ctx)
     const double now  = realtime;
     for (int hand = 0; hand < 2; hand++)
     {
-        if (now < sent.nextSend[hand])
-        {
-            continue;
-        }
         float v[valueCount];
         encode(heldposeMeasure(hand), v);
-        bool moved = !sent.wasSent[hand];
-        for (int i = 0; i < valueCount && !moved; i++)
-        {
-            moved = za::abs(v[i] - sent.sent[hand][i]) >
-                    (i < 3 || i == 16 || i == 22 || i == 28 || i == 34 || i == outOfEntityField || i == 62 || i == 65
-                         ? 0.f
-                         : step);
-        }
-        if (!moved)
-        {
+        // Discrete changes affect gameplay on the very next move. Only pace calibration drift.
+        const float* old        = sent.sent[hand];
+        const bool   transition = !sent.wasSent[hand] || v[0] != old[0] || v[1] != old[1] || v[2] != old[2] ||
+                                  v[62] != old[62] || v[65] != old[65] || v[outOfEntityField] != old[outOfEntityField];
+        if (!transition && now < sent.nextSend[hand])
             continue;
+        int groups = sent.wasSent[hand] ? 0 : allGroups;
+        for (int i = 0; i < valueCount; ++i)
+        {
+            const bool exact = i < 3 || i == 16 || i == 22 || i == 28 || i == 34 || i == outOfEntityField || i == 62 ||
+                               i == 65;
+            if (za::abs(v[i] - old[i]) > (exact ? 0.f : step))
+                groups |= groupBit(i);
         }
+        if (!groups)
+            continue;
         char text[1024];
-        int  n = q_snprintf(text, sizeof(text), "vr_heldpose %d %d", commandVersion, hand);
+        int  n = q_snprintf(text, sizeof(text), "vr_heldpose %d %d %d", commandVersion, hand, groups);
         for (int i = 0; i < valueCount && n > 0 && n < static_cast<int>(sizeof(text)); i++)
         {
+            if (!(groups & groupBit(i)))
+                continue;
             n += q_snprintf(text + n, sizeof(text) - static_cast<za::SizeT>(n), za::abs(v[i]) < 5e-4f ? " 0" : " %.3f", v[i]);
         }
         if (n <= 0 || n >= static_cast<int>(sizeof(text)) || !qvr::client::roomForCommand(n))
@@ -332,7 +334,9 @@ void send(const SeatCtx& ctx)
         }
         MSG_WriteByte(&cls.message, clc_stringcmd);
         MSG_WriteString(&cls.message, text);
-        ZA_MEMCPY(sent.sent[hand], v, sizeof(v));
+        for (int i = 0; i < valueCount; ++i)
+            if (groups & groupBit(i))
+                sent.sent[hand][i] = v[i];
         sent.wasSent[hand]  = true;
         sent.nextSend[hand] = now + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));
     }

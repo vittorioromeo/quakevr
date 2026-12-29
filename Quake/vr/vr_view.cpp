@@ -773,7 +773,7 @@ ClientStamp           rvPrinted;                // (setupRevolverParts' debug pr
 // its load path as propGun gives it).
 [[nodiscard]] float worldSsgOpen(const client::EntityVr* net, const qmodel_t* model)
 {
-    return net && net->ssgOpen && ssgBreaks() && model && modelmeta::is(model, modelmeta::Id::VShot2)
+    return net && net->ssgOpen && model && modelmeta::is(model, modelmeta::Id::VShot2)
                ? qvr::reloadgeometry::openAngle(vr_reload_ssg_open_angle.value)
                : 0.f;
 }
@@ -2704,13 +2704,12 @@ void setupSsgParts()
 // in place of their own entities (taken out of this frame's list; the first maxWorldSsgs of them).
 void setupWorldSsgs()
 {
-    int        n    = 0;
-    const bool on   = ssgBreaks();
-    int        kept = 0;
+    int n    = 0;
+    int kept = 0;
     for (int i = 0; i < cl_numvisedicts; i++)
     {
         entity_t* const         e        = cl_visedicts[i];
-        const bool              numbered = on && e && e >= cl_entities && e < cl_entities + cl_max_edicts;
+        const bool              numbered = e && e >= cl_entities && e < cl_entities + cl_max_edicts;
         const client::EntityVr* net      = numbered ? client::entityVr(static_cast<int>(e - cl_entities)) : nullptr;
         if (n < maxWorldSsgs && net && net->ssgOpen && e->model && e->model->type == mod_alias &&
             modelmeta::is(e->model, modelmeta::Id::VShot2) && viewModel(ssgFrameModel) && viewModel(ssgBarrelsModel))

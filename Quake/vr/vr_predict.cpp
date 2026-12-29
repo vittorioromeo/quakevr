@@ -1296,25 +1296,45 @@ extern "C" void VR_WritePredict(sizebuf_t* out, client_t* client)
     MSG_WriteFloat(msg, vr_hull_width.value > 0.f ? vr_hull_width.value : 0.f);
     // The movers near him in motion (B8e): their velocity and the time to their stop (SV_PushMove ends a move at its
     // think: SUB_CalcMove's), so his replay meets a lift or door where it will be, and no further than it goes.
-    int nums[maxMovers];
-    int n = 0;
+    int   nums[maxMovers];
+    float distances[maxMovers];
+    int   n = 0;
     // (each player's datagram asks: the edicts SV_Physics visits, every one that is not MOVETYPE_NONE among them)
     const int end = qcvm->num_edicts;
-    for (int e = edictindex::nextAwake(svs.maxclients, end); e > 0 && n < maxMovers; e = edictindex::nextAwake(e, end))
+    for (int e = edictindex::nextAwake(svs.maxclients, end); e > 0; e = edictindex::nextAwake(e, end))
     {
         const edict_t* m = EDICT_NUM(e);
         if (m->free || static_cast<int>(m->v.movetype) != MOVETYPE_PUSH || VectorCompare(m->v.velocity, vec3_origin))
         {
             continue;
         }
-        vec3_t mid;
-        for (int i = 0; i < 3; i++)
+        float distance = 0.f;
+        for (int i = 0; i < 3; ++i)
         {
-            mid[i] = (m->v.absmin[i] + m->v.absmax[i]) * 0.5f;
+            const float p = ent->v.origin[i];
+            const float d = p - za::max(m->v.absmin[i], za::min(m->v.absmax[i], p));
+            distance += d * d;
         }
-        if (dist(mid, ent->v.origin) <= moverNear)
+        if (ent->v.groundentity && PROG_TO_EDICT(ent->v.groundentity) == m)
+            distance = -1.f;
+        if (distance > moverNear * moverNear)
+            continue;
+        int at = n;
+        while (at && distances[at - 1] > distance)
         {
-            nums[n++] = e;
+            if (at < maxMovers)
+            {
+                distances[at] = distances[at - 1];
+                nums[at]      = nums[at - 1];
+            }
+            --at;
+        }
+        if (at < maxMovers)
+        {
+            nums[at]      = e;
+            distances[at] = distance;
+            if (n < maxMovers)
+                ++n;
         }
     }
     MSG_WriteByte(msg, n);

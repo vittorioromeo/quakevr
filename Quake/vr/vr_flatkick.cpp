@@ -883,7 +883,7 @@ void frame(bool on)
     if (testView.seat == 0 && vrActive())
     {
         const auto& hs          = hands::current();
-        const bool  interactive = on && hs.valid && !k.running && !flatlegsweep::busy() && key_dest == key_game &&
+        const bool  interactive = on && hs.valid && !k.running && !flatlegsweep::busy() && Key_SeatDest() == key_game &&
                                   !clientState.paused && clientState.stats[STAT_HEALTH] > 0;
         const bool  allowed     = interactive && vr_bodytrack_slime_kicks.value != 0.f && vr_gametime >= k.ready &&
                                   !flatplay::blowBlocked(true);

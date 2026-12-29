@@ -36,11 +36,6 @@
 
 struct entity_s;
 
-namespace qvr::seat
-{
-struct Seat;
-}
-
 namespace qvr::selfcollide
 {
 
@@ -102,11 +97,6 @@ void keepShapes();
 
 // A new map: nothing pushed, nothing recorded.
 void reset();
-
-// splitfix3: the solve's state (the contacts, the eased pushes, the shapes, this frame's solve done) is the current
-// seat's: the leaving seat's parked in its seat::Part::SelfCollide, the next seat's brought in (vr_seat.cpp makeCurrent,
-// in the seat switch). One for all, seat 1's crossed-arms guard pushed seat 2's hands (his item 2, 2026-11-30).
-void seatSwitched(seat::Seat& from, seat::Seat& to);
 
 // vr_body_collide_bench [n] [list]: the solve as it is now, n times (1000): min, median and max microseconds, and the
 // contacts; "list" also prints every capsule.

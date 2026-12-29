@@ -30,7 +30,7 @@ static qboolean CL_EntListFire (const qmodel_t *model)
 // Room for every entity in each list, with the entity table (CL_ClearState): no allocation in play.
 static void CL_AllocEntLists (clentlists_t *l, int most, unsigned int updates)
 {
-	int *nums = (int *) Hunk_AllocName (ENTLIST_COUNT * most * sizeof (int), "cl_entlists");
+	int *nums = l->nums[0] ? l->nums[0] : (int *) Hunk_AllocName (ENTLIST_COUNT * most * sizeof (int), "cl_entlists");
 	int kind;
 
 	for (kind = 0; kind < ENTLIST_COUNT; kind++)

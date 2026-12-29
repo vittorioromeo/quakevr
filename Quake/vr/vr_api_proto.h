@@ -36,6 +36,7 @@ extern "C"
                                   // play: flatplay::routeFire, the mouse's buttons by what the hands hold; otherwise as it came)
     int VR_GameSkill(void); // the skill of the game played (a guest: the server's, not his own setting)
     int VR_PendingFootImpulse(void);
+    int VR_UsesDeltaMoves(void);
     int VR_ImpulseRoom(void); // whether an impulse may go with the next move (vr_netmove.hpp's presses); 0: it waits its turn
     void VR_WriteMoveExtras(
         struct sizebuf_s* buf,
@@ -125,6 +126,7 @@ extern "C"
     void VR_ReadMoveExtras(struct client_s* client); // end of SV_ReadClientMove
     void VR_NoteEntitiesBegin(void);                 // SV_WriteEntitiesToClient: a client's walk of the entities begins
     void VR_NoteEntityInSight(int ent); // ... this one is in its PVS (its messages go to it: VR_WriteScoped)
+    void VR_SnapCharge(int bytes);
     void VR_WriteScoped(struct sizebuf_s* msg,
                         int               local,
                         int snap); // SV_SendClientDatagram after the broadcast: the messages about entities it sees (an
@@ -178,6 +180,7 @@ extern "C"
     int  VR_AmmoStat(struct edict_s* ent); // SV_WriteClientdataToMessage: the status bar's ammo count (the VR progs'
                                            // .currentammo is the main hand's ammo type: their counter instead)
     int  VR_ActiveWeaponStat(struct edict_s* ent); // SV_WriteClientdataToMessage: the active weapon item bit
+    void VR_BeginEntityPass(void);
     int  VR_EntityUpdateBits(struct edict_s* ent); // SV_WriteEntitiesToClient, before U_EXTEND*
     void VR_WriteEntityUpdate(struct sizebuf_s* msg, struct edict_s* ent, int bits); // after the update
     int  VR_StepMovesEveryFrame(

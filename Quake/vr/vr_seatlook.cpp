@@ -21,9 +21,8 @@
 // values are in the cvars, seat 1's kept aside: one exchange of each owned cvar's string and value as the seat comes in,
 // the same exchange as it goes (lookSwitched). So everything that reads a cvar for "this player" reads the seat's: its
 // own body in its tile, its avatar calibration and preferences sent up by its client, its name and colour at sign-on and
-// the "name" and "color" commands it forwards. No callback runs at the exchange (none of the look's settings has one but
-// the voice's, left out: its sounds are the window's). The config is written as seat 1 (host.c), the seats' own values
-// after their bindings as `seat_look <2-4> <cvar> "<value>"` lines.
+// the "name" and "color" commands it forwards. Callbacks run once all changed settings are visible. The config is written
+// as seat 1 (host.c), the seats' own values after their bindings as `seat_look <2-4> <cvar> "<value>"` lines.
 
 #include "cvar_type.h"
 #include "common.h"
@@ -61,11 +60,13 @@ struct LookVar
 
 struct LookState
 {
-    LookVar vars[maxLookVars];
-    int     count      = 0;
-    int     in         = 0;     // the seat whose own values are in the cvars now (0: seat 1's alone)
-    bool    marked     = false; // the player's own menu pages' rows flagged (menu::markSeatPrefPages, once)
-    bool    exchanging = false; // a swap's callbacks running (VR_SeatPrefsExchanging)
+    LookVar  vars[maxLookVars];
+    LookVar* overrides[maxSeats][maxLookVars]{};
+    int      overrideCount[maxSeats]{};
+    int      count      = 0;
+    int      in         = 0;     // the seat whose own values are in the cvars now (0: seat 1's alone)
+    bool     marked     = false; // the player's own menu pages' rows flagged (menu::markSeatPrefPages, once)
+    bool     exchanging = false; // a swap's callbacks running (VR_SeatPrefsExchanging)
 };
 LookState look; // seat-shared: every seat's own look, by seat (the cvars hold the current seat's)
 
@@ -101,31 +102,38 @@ void ensureMarked()
     }
 }
 
+void claim(LookVar& v, int s)
+{
+    if (!v.own[s])
+    {
+        look.overrides[s][look.overrideCount[s]++] = &v;
+        v.own[s]                                   = true;
+    }
+}
+
 // Seat s's own values and the cvars' exchanged (in, or back out: the same step); then the callbacks of the ones that
 // differ, so what they made follows (splitopts)
 void exchange(const int s)
 {
-    for (int i = 0; i < look.count; i++)
+    const int count = look.overrideCount[s];
+    if (!count)
+        return;
+    for (int i = 0; i < count; ++i)
     {
-        LookVar& v = look.vars[i];
-        if (v.own[s])
-        {
-            const char* str = v.var->string;
-            v.var->string   = v.str[s];
-            v.str[s]        = const_cast<char*>(str);
-            const float val = v.var->value;
-            v.var->value    = v.val[s];
-            v.val[s]        = val;
-        }
+        LookVar&    v   = *look.overrides[s][i];
+        const char* str = v.var->string;
+        v.var->string   = v.str[s];
+        v.str[s]        = const_cast<char*>(str);
+        const float val = v.var->value;
+        v.var->value    = v.val[s];
+        v.val[s]        = val;
     }
     look.exchanging = true;
-    for (int i = 0; i < look.count; i++)
+    for (int i = 0; i < count; ++i)
     {
-        LookVar& v = look.vars[i];
-        if (v.own[s] && v.var->callback && ZA_STRCMP(v.var->string, v.str[s]) != 0)
-        {
+        LookVar& v = *look.overrides[s][i];
+        if (v.var->callback && ZA_STRCMP(v.var->string, v.str[s]) != 0)
             v.var->callback(v.var);
-        }
     }
     look.exchanging = false;
 }
@@ -148,7 +156,7 @@ void setOwn(const int s, cvar_t* var, const char* value)
     {
         if (!v->own[s])
         {
-            v->own[s] = true; // (the cvar's value, seat 0's, goes aside as the exchange keeps it)
+            claim(*v, s); // (the cvar's value, seat 0's, goes aside as the exchange keeps it)
             v->str[s] = Z_Strdup(var->string);
             v->val[s] = var->value;
         }
@@ -159,7 +167,7 @@ void setOwn(const int s, cvar_t* var, const char* value)
     {
         Z_Free(v->str[s]);
     }
-    v->own[s] = true;
+    claim(*v, s);
     v->str[s] = Z_Strdup(value);
     v->val[s] = Q_atof(value);
 }
@@ -275,6 +283,7 @@ void lookReset(const int s)
             v.own[s] = false;
         }
     }
+    look.overrideCount[s] = 0;
     lookSwitched(was);
 }
 

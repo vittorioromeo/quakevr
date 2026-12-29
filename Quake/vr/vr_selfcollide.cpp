@@ -472,7 +472,6 @@ struct Record
     bool            gadgetLocal{true};
     Caps            gadgetCaps; // the gadget hand's frame (or the world's)
 };
-Record rec;
 
 // ----------------------------------------------------------------------------
 // This frame's proxies and contacts.
@@ -523,7 +522,6 @@ struct Contact
     float       pushed{0.f}; // how far the solve moved the hand (the two apart) along its way out
     bool        on{false};   // tested this frame
 };
-za::Array<Contact, contactCount> contacts;
 
 struct Scene
 {
@@ -534,17 +532,29 @@ struct Scene
     avatar::Torso torso;
     bool          torsoValid{false};
 };
-Scene scene;
+struct SeatState
+{
+    Record                           rec;
+    za::Array<Contact, contactCount> contacts{};
+    Scene                            scene;
+    glm::vec3                        drawn[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3                        target[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    glm::vec3                        tracked[2]{glm::vec3{0.f}, glm::vec3{0.f}};
+    double                           passedAt[2]{-1.0, -1.0};
+    int                              appliedFrame{-1};
+    double                           lastTime{-1.0};
+    bool                             viewOn{false};
+    bool                             shapesOn{false};
+    int                              shapesWanted{-100};
+    float                            lastBetween{1.f};
+};
 
-glm::vec3 drawn[2]{glm::vec3{0.f}, glm::vec3{0.f}};   // eased, what is added to the tracked hands
-glm::vec3 target[2]{glm::vec3{0.f}, glm::vec3{0.f}};  // this frame's
-glm::vec3 tracked[2]{glm::vec3{0.f}, glm::vec3{0.f}}; // the hands as beginView had them (endView puts them back)
-double    passedAt[2]{-1.0, -1.0};                    // when a contact of the hand last let go
-int       appliedFrame = -1;
-double    lastTime     = -1.0;
-bool      viewOn       = false; // this frame's beginView ran the solve (endView records)
-bool      shapesOn = false; // this frame's shapes were built (the solve's, or keepShapes' without it): endView records
-int       shapesWanted = -100; // host_framecount of the last keepShapes
+// Resolve once per operation. Changing the current seat leaves every contact and capsule in place.
+SeatState& solveState()
+{
+    return seat::part<SeatState>(seat::current(), seat::Part::SelfCollide);
+}
+
 
 [[nodiscard]] float cm(float units)
 {
@@ -761,7 +771,8 @@ void evaluate(const Caps& A, const glm::vec3& oa, const Caps& B, const glm::vec3
 
 void buildScene(const hands::State& s)
 {
-    Scene& sc = scene;
+    auto&  local = solveState();
+    Scene& sc    = local.scene;
     for (int h = 0; h < 2; h++)
     {
         sc.hand[h].clear();
@@ -773,8 +784,8 @@ void buildScene(const hands::State& s)
         }
     }
     sc.torsoValid         = false;
-    const float unitsPerM = rec.body ? rec.m2w : units::metresToUnits() * units::bodyScale();
-    if (rec.frame < 0 || host_framecount - rec.frame > 2)
+    const float unitsPerM = local.rec.body ? local.rec.m2w : units::metresToUnits() * units::bodyScale();
+    if (local.rec.frame < 0 || host_framecount - local.rec.frame > 2)
     {
         return; // nothing recorded lately (a new map, collisions just turned on)
     }
@@ -783,14 +794,14 @@ void buildScene(const hands::State& s)
     {
         // The movers at the tracked pose.
         const Frame hf = handFrame(s.pos[h], s.rot[h]);
-        for (const Cap& k : rec.hand[h])
+        for (const Cap& k : local.rec.hand[h])
         {
             sc.hand[h].pushBack(toWorld(hf, k));
         }
-        if (rec.weaponModel[h] && rec.weaponModel[h] == weapons::heldModel(h) && !twohand::carrying(h))
+        if (local.rec.weaponModel[h] && local.rec.weaponModel[h] == weapons::heldModel(h) && !twohand::carrying(h))
         {
             const Frame wf = handFrame(s.pos[h], s.visualRot[h]);
-            for (const Cap& k : rec.weapon[h])
+            for (const Cap& k : local.rec.weapon[h])
             {
                 sc.weapon[h].pushBack(toWorld(wf, k));
                 if (!k.back)
@@ -807,7 +818,7 @@ void buildScene(const hands::State& s)
     // The body.
     float m, t, capSide;
     buildScales(m, t, capSide);
-    if (rec.body && bodyDrawn())
+    if (local.rec.body && bodyDrawn())
     {
         sc.torso                = avatar::torso(s);
         sc.torsoValid           = true;
@@ -834,12 +845,12 @@ void buildScene(const hands::State& s)
         addCap(sc.part[Head][0], top - hu * (0.09f * k), top, 0.05f * t * k);
         addCap(sc.part[Head][0], top + hu * (0.08f * k), top + hu * (0.08f * k), 0.095f * k);
         // The legs (the full body): thighs and calves.
-        if (rec.legs && qvr::body::mode() >= 3)
+        if (local.rec.legs && qvr::body::mode() >= 3)
         {
             for (int side = 0; side < 2; side++)
             {
-                const glm::vec3 hip = pv.pos + pv.rot * rec.hip[side], knee = pv.pos + pv.rot * rec.knee[side],
-                                ankle = pv.pos + pv.rot * rec.ankle[side];
+                const glm::vec3 hip = pv.pos + pv.rot * local.rec.hip[side], knee = pv.pos + pv.rot * local.rec.knee[side],
+                                ankle = pv.pos + pv.rot * local.rec.ankle[side];
                 addCap(sc.part[Legs][0], hip, knee, 0.085f * t * k);
                 addCap(sc.part[Legs][0], knee, ankle, 0.06f * t * k);
             }
@@ -847,10 +858,11 @@ void buildScene(const hands::State& s)
         // The arms: the upper arm, the forearm's thick half and its bracer (their rings' mean semi-axes).
         for (int h = 0; h < 2; h++)
         {
-            const glm::vec3 shoulder = ch.pos + ch.rot * rec.shoulder[h];
-            const glm::vec3 elbow    = ch.pos + ch.rot * rec.elbow[h];
-            const glm::vec3 wrist    = rec.wristLocal[h] ? handFrame(s.pos[h] + drawn[h], s.rot[h]).world(rec.wrist[h])
-                                                         : rec.wristWorld[h];
+            const glm::vec3 shoulder = ch.pos + ch.rot * local.rec.shoulder[h];
+            const glm::vec3 elbow    = ch.pos + ch.rot * local.rec.elbow[h];
+            const glm::vec3 wrist    = local.rec.wristLocal[h]
+                                           ? handFrame(s.pos[h] + local.drawn[h], s.rot[h]).world(local.rec.wrist[h])
+                                           : local.rec.wristWorld[h];
             addCap(sc.part[UpperArm][h], shoulder, elbow, 0.056f * m * k);
             const glm::vec3 mid = glm::mix(elbow, wrist, 0.45f);
             addCap(sc.part[Forearm][h], elbow, mid, 0.047f * m * 1.08f * k);
@@ -858,11 +870,11 @@ void buildScene(const hands::State& s)
         }
     }
     // The gadget, on its hand's forearm.
-    if (rec.gadget && gadget::active())
+    if (local.rec.gadget && gadget::active())
     {
-        const int   g  = rec.gadgetHand;
-        const Frame gf = rec.gadgetLocal ? handFrame(s.pos[g] + drawn[g], s.rot[g]) : Frame{};
-        for (const Cap& k : rec.gadgetCaps)
+        const int   g  = local.rec.gadgetHand;
+        const Frame gf = local.rec.gadgetLocal ? handFrame(s.pos[g] + local.drawn[g], s.rot[g]) : Frame{};
+        for (const Cap& k : local.rec.gadgetCaps)
         {
             sc.part[Gadget][g].pushBack(toWorld(gf, k));
         }
@@ -884,20 +896,20 @@ struct Stats
     int tested{0}, blocking{0}, passing{0};
 };
 
-float lastBetween = 1.f; // solve's between-hands easing (the client's frame)
 
 void solve(const hands::State& s, float dt, glm::vec3 out[2], Stats& stats)
 {
+    auto& local = solveState();
     out[0] = out[1] = glm::vec3{0.f};
     buildScene(s);
-    const Scene& sc        = scene;
+    const Scene& sc        = local.scene;
     const float  passShare = za::clamp(vr_body_collide_pass.value, 0.05f, 1.f);
     const float  passCap   = passShare * passDepth * 0.01f * units::metresToUnits();
     const float  mob[2]    = {mobility(s, 0), mobility(s, 1)};
     // Between the hands: back in over a third of a second once a grip or a hand-over is done (the helping hand's arm
     // swings back from the grip onto its controller meanwhile).
-    const float between = za::min(betweenHands(s), lastBetween + dt / 0.3f);
-    lastBetween         = between;
+    const float between = za::min(betweenHands(s), local.lastBetween + dt / 0.3f);
+    local.lastBetween   = between;
     const bool freeH[2] = {freeHand(s, 0), freeHand(s, 1)};
     const bool brushes = vr_hand_collide.value > 0.f; // vr_view.cpp's pushOut takes a free hand against the other weapon
 
@@ -921,7 +933,7 @@ void solve(const hands::State& s, float dt, glm::vec3 out[2], Stats& stats)
     // Each contact's shapes and weight.
     for (int i = 0; i < contactCount; i++)
     {
-        Contact& c = contacts[static_cast<za::SizeT>(i)];
+        Contact& c = local.contacts[static_cast<za::SizeT>(i)];
         c.A = c.B       = nullptr;
         c.on            = false;
         c.w             = 0.f;
@@ -1011,10 +1023,10 @@ void solve(const hands::State& s, float dt, glm::vec3 out[2], Stats& stats)
             if (c.mode == Mode::Blocking && c.t0 > 0.5f * 0.01f * units::metresToUnits())
             {
                 // Out of the far side in one go (held out until then): through, eased as a let go.
-                passedAt[c.a] = vr_gametime;
+                local.passedAt[c.a] = vr_gametime;
                 if (c.b >= 0)
                 {
-                    passedAt[c.b] = vr_gametime;
+                    local.passedAt[c.b] = vr_gametime;
                 }
             }
             c.mode = Mode::None;
@@ -1077,11 +1089,11 @@ void solve(const hands::State& s, float dt, glm::vec3 out[2], Stats& stats)
         }
         if (c.share > passShare || c.pushed > passCap * (c.b >= 0 ? 2.f : 1.f)) // (two hands: each moves half)
         {
-            c.mode        = Mode::Passing; // pushed through: let go
-            passedAt[c.a] = vr_gametime;
+            c.mode              = Mode::Passing; // pushed through: let go
+            local.passedAt[c.a] = vr_gametime;
             if (c.b >= 0)
             {
-                passedAt[c.b] = vr_gametime;
+                local.passedAt[c.b] = vr_gametime;
             }
         }
     }
@@ -1090,7 +1102,7 @@ void solve(const hands::State& s, float dt, glm::vec3 out[2], Stats& stats)
     for (int round = 0; round < iterations; round++)
     {
         bool moved = false;
-        for (Contact& c : contacts)
+        for (Contact& c : local.contacts)
         {
             if (!c.on || c.mode != Mode::Blocking)
             {
@@ -1119,7 +1131,7 @@ void solve(const hands::State& s, float dt, glm::vec3 out[2], Stats& stats)
             break;
         }
     }
-    for (const Contact& c : contacts)
+    for (const Contact& c : local.contacts)
     {
         stats.blocking += c.on && c.mode == Mode::Blocking;
         stats.passing += c.on && c.mode == Mode::Passing;
@@ -1133,15 +1145,15 @@ void solve(const hands::State& s, float dt, glm::vec3 out[2], Stats& stats)
         if (const float l = glm::length(out[h]); l > most)
         {
             out[h] *= most / l;
-            for (Contact& c : contacts)
+            for (Contact& c : local.contacts)
             {
                 if (c.on && c.mode == Mode::Blocking && (c.a == h || c.b == h))
                 {
-                    c.mode        = Mode::Passing;
-                    passedAt[c.a] = vr_gametime;
+                    c.mode              = Mode::Passing;
+                    local.passedAt[c.a] = vr_gametime;
                     if (c.b >= 0)
                     {
-                        passedAt[c.b] = vr_gametime;
+                        local.passedAt[c.b] = vr_gametime;
                     }
                 }
             }
@@ -1179,37 +1191,38 @@ void drawCaps(const Caps& caps, const glm::vec4& colour)
 
 void debugDraw(const hands::State& s)
 {
+    auto&           local = solveState();
     const glm::vec4 body{0.3f, 0.6f, 1.f, 0.25f}, arm{0.3f, 1.f, 0.5f, 0.3f}, gad{1.f, 0.8f, 0.2f, 0.4f};
     const glm::vec4 handC{1.f, 1.f, 1.f, 0.35f}, weap{1.f, 0.4f, 0.3f, 0.35f}, stock{0.6f, 0.3f, 0.3f, 0.35f};
-    drawCaps(scene.part[Torso][0], body);
-    drawCaps(scene.part[Head][0], body);
-    drawCaps(scene.part[Legs][0], body);
+    drawCaps(local.scene.part[Torso][0], body);
+    drawCaps(local.scene.part[Head][0], body);
+    drawCaps(local.scene.part[Legs][0], body);
     for (int h = 0; h < 2; h++)
     {
-        drawCaps(scene.part[UpperArm][h], arm);
-        drawCaps(scene.part[Forearm][h], arm);
-        drawCaps(scene.part[Gadget][h], gad);
+        drawCaps(local.scene.part[UpperArm][h], arm);
+        drawCaps(local.scene.part[Forearm][h], arm);
+        drawCaps(local.scene.part[Gadget][h], gad);
         // The movers where they are drawn.
-        Caps moved = scene.hand[h];
+        Caps moved = local.scene.hand[h];
         for (Cap& k : moved)
         {
-            k.a += drawn[h];
-            k.b += drawn[h];
+            k.a += local.drawn[h];
+            k.b += local.drawn[h];
         }
         drawCaps(moved, handC);
-        moved = scene.weapon[h];
+        moved = local.scene.weapon[h];
         for (Cap& k : moved)
         {
-            k.a += drawn[h];
-            k.b += drawn[h];
+            k.a += local.drawn[h];
+            k.b += local.drawn[h];
         }
         for (const Cap& k : moved)
         {
             drawCaps(Caps{k}, k.back ? stock : weap);
         }
-        if (glm::length(drawn[h]) > 1e-3f)
+        if (glm::length(local.drawn[h]) > 1e-3f)
         {
-            lines::line(s.pos[h], s.pos[h] + drawn[h], 0.2f, glm::vec4{1.f, 1.f, 0.f, 1.f}, glm::vec4{1.f, 1.f, 0.f, 1.f});
+            lines::line(s.pos[h], s.pos[h] + local.drawn[h], 0.2f, glm::vec4{1.f, 1.f, 0.f, 1.f}, glm::vec4{1.f, 1.f, 0.f, 1.f});
         }
     }
 }
@@ -1228,6 +1241,7 @@ Trace traceState;
 
 void trace(const hands::State& s, const Stats& stats)
 {
+    auto&  local               = solveState();
     FILE*& file                = traceState.file;
     Mode(&shown)[contactCount] = traceState.shown;
     if (vr_debug_body_collide.value < 1.f)
@@ -1241,7 +1255,7 @@ void trace(const hands::State& s, const Stats& stats)
     }
     for (int i = 0; i < contactCount; i++)
     {
-        const Contact& c   = contacts[static_cast<za::SizeT>(i)];
+        const Contact& c   = local.contacts[static_cast<za::SizeT>(i)];
         const Mode     now = c.on ? c.mode : Mode::None;
         if (now != shown[i])
         {
@@ -1255,7 +1269,7 @@ void trace(const hands::State& s, const Stats& stats)
             shown[i] = now;
         }
     }
-    if (!stats.blocking && !stats.passing && drawn[0] == glm::vec3{0.f} && drawn[1] == glm::vec3{0.f})
+    if (!stats.blocking && !stats.passing && local.drawn[0] == glm::vec3{0.f} && local.drawn[1] == glm::vec3{0.f})
     {
         return;
     }
@@ -1272,15 +1286,15 @@ void trace(const hands::State& s, const Stats& stats)
                 s.pos[h].x,
                 s.pos[h].y,
                 s.pos[h].z,
-                cm(drawn[h].x),
-                cm(drawn[h].y),
-                cm(drawn[h].z),
-                cm(glm::length(drawn[h])),
-                cm(glm::length(target[h])));
+                cm(local.drawn[h].x),
+                cm(local.drawn[h].y),
+                cm(local.drawn[h].z),
+                cm(glm::length(local.drawn[h])),
+                cm(glm::length(local.target[h])));
     }
     for (int i = 0; i < contactCount; i++)
     {
-        const Contact& c = contacts[static_cast<za::SizeT>(i)];
+        const Contact& c = local.contacts[static_cast<za::SizeT>(i)];
         if (c.on && c.mode != Mode::None)
         {
             fprintf(file,
@@ -1303,40 +1317,41 @@ void trace(const hands::State& s, const Stats& stats)
 
 void beginView(hands::State& s)
 {
-    const bool again = appliedFrame == host_framecount;
+    auto&      local = solveState();
+    const bool again = local.appliedFrame == host_framecount;
     if (!again)
     {
-        if (appliedFrame >= 0 && host_framecount - appliedFrame > 2)
+        if (local.appliedFrame >= 0 && host_framecount - local.appliedFrame > 2)
         {
             // Not drawn for a while (posing a weapon, the menu's pause): nothing held out from before.
-            drawn[0] = drawn[1] = glm::vec3{0.f};
-            for (Contact& c : contacts)
+            local.drawn[0] = local.drawn[1] = glm::vec3{0.f};
+            for (Contact& c : local.contacts)
             {
                 c.mode = Mode::None;
             }
         }
-        appliedFrame   = host_framecount;
-        const float dt = lastTime >= 0.0 ? static_cast<float>(za::clamp(vr_gametime - lastTime, 0.0, 0.1)) : 0.f;
-        lastTime       = vr_gametime;
+        local.appliedFrame = host_framecount;
+        const float dt = local.lastTime >= 0.0 ? static_cast<float>(za::clamp(vr_gametime - local.lastTime, 0.0, 0.1)) : 0.f;
+        local.lastTime = vr_gametime;
         const bool can = s.valid && sightalign::phase() != sightalign::Phase::Capturing;
-        viewOn         = vr_body_collide.value != 0.f && can;
-        shapesOn       = can && (viewOn || host_framecount - shapesWanted <= 2);
+        local.viewOn   = vr_body_collide.value != 0.f && can;
+        local.shapesOn = can && (local.viewOn || host_framecount - local.shapesWanted <= 2);
         Stats stats;
-        if (viewOn)
+        if (local.viewOn)
         {
             QVR_PROFILE("body collide");
-            solve(s, dt, target, stats);
+            solve(s, dt, local.target, stats);
         }
         else
         {
-            target[0] = target[1] = glm::vec3{0.f};
-            for (Contact& c : contacts)
+            local.target[0] = local.target[1] = glm::vec3{0.f};
+            for (Contact& c : local.contacts)
             {
                 c.mode = Mode::None;
                 c.on   = false;
             }
-            scene = Scene{};
-            if (shapesOn)
+            local.scene = Scene{};
+            if (local.shapesOn)
             {
                 buildScene(s); // (a held torch's flame against you: the shapes without the solve)
             }
@@ -1344,39 +1359,40 @@ void beginView(hands::State& s)
         for (int h = 0; h < 2; h++)
         {
             // Out at once (nearly); back as the hand comes out; through, once let go, a quick slide.
-            const bool  deeper = glm::dot(target[h] - drawn[h], target[h]) > 0.f;
-            const float tau    = deeper ? easeIn : vr_gametime - passedAt[h] < passHold ? easePass : easeOut;
-            drawn[h] += (target[h] - drawn[h]) * (dt > 0.f ? 1.f - za::exp(-dt / tau) : 1.f);
-            if (glm::length(drawn[h]) < 1e-3f && glm::length(target[h]) == 0.f)
+            const bool  deeper = glm::dot(local.target[h] - local.drawn[h], local.target[h]) > 0.f;
+            const float tau    = deeper ? easeIn : vr_gametime - local.passedAt[h] < passHold ? easePass : easeOut;
+            local.drawn[h] += (local.target[h] - local.drawn[h]) * (dt > 0.f ? 1.f - za::exp(-dt / tau) : 1.f);
+            if (glm::length(local.drawn[h]) < 1e-3f && glm::length(local.target[h]) == 0.f)
             {
-                drawn[h] = glm::vec3{0.f};
+                local.drawn[h] = glm::vec3{0.f};
             }
         }
         trace(s, stats);
     }
-    if (vr_debug_body_collide.value >= 2.f && viewOn)
+    if (vr_debug_body_collide.value >= 2.f && local.viewOn)
     {
         debugDraw(s);
     }
     for (int h = 0; h < 2; h++)
     {
-        tracked[h] = s.pos[h];
-        s.pos[h] += drawn[h];
+        local.tracked[h] = s.pos[h];
+        s.pos[h] += local.drawn[h];
     }
 }
 
 void endView(hands::State& s, const Drawn& d)
 {
-    if (shapesOn && rec.frame != host_framecount)
+    auto& local = solveState();
+    if (local.shapesOn && local.rec.frame != host_framecount)
     {
-        rec.frame = host_framecount;
+        local.rec.frame = host_framecount;
         for (int h = 0; h < 2; h++)
         {
             // The hand and its weapon in the hand's frame (as drawn: the push in); not a hand drawn elsewhere than at
             // its controller (on a grip, a ledge: it doesn't move with it).
             const Frame hf           = handFrame(s.pos[h], s.rot[h]);
             const bool  atController = mobility(s, h) >= 1.f;
-            rec.hand[h].clear();
+            local.rec.hand[h].clear();
             if (d.hand[h] && atController)
             {
                 const int n = static_cast<int>(d.hand[h]->size());
@@ -1386,12 +1402,12 @@ void endView(hands::State& s, const Drawn& d)
                     Cap              k;
                     k.a = k.b = hf.local(glm::vec3{sp});
                     k.r       = sp.w;
-                    rec.hand[h].pushBack(k);
+                    local.rec.hand[h].pushBack(k);
                 }
             }
-            rec.weapon[h].clear();
-            rec.weaponModel[h] = nullptr;
-            const entity_t* e  = d.weapon[h];
+            local.rec.weapon[h].clear();
+            local.rec.weaponModel[h] = nullptr;
+            const entity_t* e        = d.weapon[h];
             // The weapon's capsules, then its seated magazine's (drawn as its own model, solid with it), in the hand's frame.
             const auto addCaps = [&](const entity_t& part, bool partMirrored)
             {
@@ -1412,13 +1428,13 @@ void endView(hands::State& s, const Drawn& d)
                     w.b    = wf.local(glm::vec3{m * glm::vec4{k.b / axes, 1.f}});
                     w.r    = k.r;
                     w.back = (w.a.x + w.b.x) * 0.5f < -backMargin;
-                    rec.weapon[h].pushBack(w);
+                    local.rec.weapon[h].pushBack(w);
                 }
                 return true;
             };
             if (e && e->model && atController && addCaps(*e, d.mirrored[h]))
             {
-                rec.weaponModel[h] = e->model;
+                local.rec.weaponModel[h] = e->model;
                 if (d.magazine[h] && d.magazine[h]->model)
                 {
                     addCaps(*d.magazine[h], d.magMirrored[h]);
@@ -1427,48 +1443,49 @@ void endView(hands::State& s, const Drawn& d)
         }
         // The body as posed this frame.
         avatar::Skeleton k;
-        rec.body = scene.torsoValid && avatar::skeleton(k);
-        if (!rec.body && bodyDrawn() && avatar::skeleton(k))
+        local.rec.body = local.scene.torsoValid && avatar::skeleton(k);
+        if (!local.rec.body && bodyDrawn() && avatar::skeleton(k))
         {
-            scene.torso      = avatar::torso(s); // (the first frame: no torso made yet)
-            scene.torsoValid = rec.body = true;
+            local.scene.torso      = avatar::torso(s); // (the first frame: no torso made yet)
+            local.scene.torsoValid = local.rec.body = true;
         }
-        if (rec.body)
+        if (local.rec.body)
         {
-            const avatar::Frame& ch = scene.torso.chest;
-            const avatar::Frame& pv = scene.torso.pelvis;
-            rec.m2w                 = k.m2w;
-            rec.legs                = k.legs;
+            const avatar::Frame& ch = local.scene.torso.chest;
+            const avatar::Frame& pv = local.scene.torso.pelvis;
+            local.rec.m2w           = k.m2w;
+            local.rec.legs          = k.legs;
             for (int h = 0; h < 2; h++)
             {
-                rec.shoulder[h]   = glm::transpose(ch.rot) * (k.shoulder[h] - ch.pos);
-                rec.elbow[h]      = glm::transpose(ch.rot) * (k.elbow[h] - ch.pos);
-                rec.wristLocal[h] = mobility(s, h) >= 1.f;
-                rec.wrist[h]      = handFrame(s.pos[h], s.rot[h]).local(k.wrist[h]);
-                rec.wristWorld[h] = k.wrist[h];
-                rec.hip[h]        = glm::transpose(pv.rot) * (k.hip[h] - pv.pos);
-                rec.knee[h]       = glm::transpose(pv.rot) * (k.knee[h] - pv.pos);
-                rec.ankle[h]      = glm::transpose(pv.rot) * (k.ankle[h] - pv.pos);
+                local.rec.shoulder[h]   = glm::transpose(ch.rot) * (k.shoulder[h] - ch.pos);
+                local.rec.elbow[h]      = glm::transpose(ch.rot) * (k.elbow[h] - ch.pos);
+                local.rec.wristLocal[h] = mobility(s, h) >= 1.f;
+                local.rec.wrist[h]      = handFrame(s.pos[h], s.rot[h]).local(k.wrist[h]);
+                local.rec.wristWorld[h] = k.wrist[h];
+                local.rec.hip[h]        = glm::transpose(pv.rot) * (k.hip[h] - pv.pos);
+                local.rec.knee[h]       = glm::transpose(pv.rot) * (k.knee[h] - pv.pos);
+                local.rec.ankle[h]      = glm::transpose(pv.rot) * (k.ankle[h] - pv.pos);
             }
         }
         // The gadget's casing (make_gadget.py: 3.8 x 2.6 x 0.7 round its middle, the lid's top at 0.41) as two capsules
         // along it.
         const gadget::Pose& gp = gadget::pose();
-        rec.gadget             = gp.valid;
-        rec.gadgetCaps.clear();
+        local.rec.gadget       = gp.valid;
+        local.rec.gadgetCaps.clear();
         if (gp.valid)
         {
-            rec.gadgetHand = hands::gadgetHand();
+            local.rec.gadgetHand = hands::gadgetHand();
             // (In the world while its hand is drawn elsewhere than at its controller: on a grip, a ledge.)
-            rec.gadgetLocal = mobility(s, rec.gadgetHand) >= 1.f;
-            const Frame gf  = rec.gadgetLocal ? handFrame(s.pos[rec.gadgetHand], s.rot[rec.gadgetHand]) : Frame{};
+            local.rec.gadgetLocal = mobility(s, local.rec.gadgetHand) >= 1.f;
+            const Frame gf = local.rec.gadgetLocal ? handFrame(s.pos[local.rec.gadgetHand], s.rot[local.rec.gadgetHand])
+                                                   : Frame{};
             for (const float y : {-0.9f, 0.9f})
             {
                 Cap c;
                 c.a = gf.local(gp.origin + gp.axes * (glm::vec3{-1.5f, y, 0.03f} * gp.scale));
                 c.b = gf.local(gp.origin + gp.axes * (glm::vec3{1.5f, y, 0.03f} * gp.scale));
                 c.r = 0.4f * gp.scale;
-                rec.gadgetCaps.pushBack(c);
+                local.rec.gadgetCaps.pushBack(c);
             }
         }
     }
@@ -1476,31 +1493,33 @@ void endView(hands::State& s, const Drawn& d)
     // What the game reads: as tracked.
     for (int h = 0; h < 2; h++)
     {
-        s.pos[h] = tracked[h]; // (exactly: not less the push, a float's rounding off)
+        s.pos[h] = local.tracked[h]; // (exactly: not less the push, a float's rounding off)
         if (s.muzzleValid[h])
         {
-            s.muzzle[h] -= drawn[h];
+            s.muzzle[h] -= local.drawn[h];
         }
         if (s.grip2HValid[h])
         {
-            s.grip2H[h] -= drawn[h];
+            s.grip2H[h] -= local.drawn[h];
         }
         if (s.magBoxValid[h] && !s.magBoxEmbedded[h]) // (not a stuck gun's: holdpoint)
         {
-            s.magBox[h][0] -= drawn[h]; // (its attached magazine: grips and hits on it are the tracked hands')
+            s.magBox[h][0] -= local.drawn[h]; // (its attached magazine: grips and hits on it are the tracked hands')
         }
     }
 }
 
 glm::vec3 drawnOffset(int hand)
 {
-    return hand == 0 || hand == 1 ? drawn[hand] : glm::vec3{0.f};
+    auto& local = solveState();
+    return hand == 0 || hand == 1 ? local.drawn[hand] : glm::vec3{0.f};
 }
 
 float elbowDepth(const glm::vec3& elbow, float radius)
 {
-    const Caps& torso = scene.part[Torso][0];
-    if (!viewOn || !vr_body_collide_elbows.value)
+    auto&       local = solveState();
+    const Caps& torso = local.scene.part[Torso][0];
+    if (!local.viewOn || !vr_body_collide_elbows.value)
     {
         return 0.f;
     }
@@ -1518,8 +1537,9 @@ float elbowDepth(const glm::vec3& elbow, float radius)
 
 float elbowSwing(const glm::vec3& shoulder, const glm::vec3& elbow, const glm::vec3& wrist, float radius)
 {
-    const Caps& torso = scene.part[Torso][0];
-    if (!viewOn || !vr_body_collide_elbows.value || torso.empty())
+    auto&       local = solveState();
+    const Caps& torso = local.scene.part[Torso][0];
+    if (!local.viewOn || !vr_body_collide_elbows.value || torso.empty())
     {
         return 0.f;
     }
@@ -1561,20 +1581,22 @@ float elbowSwing(const glm::vec3& shoulder, const glm::vec3& elbow, const glm::v
 
 void keepShapes()
 {
-    shapesWanted = host_framecount;
+    auto& local        = solveState();
+    local.shapesWanted = host_framecount;
 }
 
 FlameTouch flameTouch(const glm::vec3& a, const glm::vec3& b, float r, int holdHand, unsigned allowedParts)
 {
+    auto&      local = solveState();
     FlameTouch t;
-    if (!shapesOn || (holdHand != -1 && holdHand != 0 && holdHand != 1))
+    if (!local.shapesOn || (holdHand != -1 && holdHand != 0 && holdHand != 1))
     {
         return t;
     }
     const bool fixture = holdHand == -1;
     holdHand           = fixture ? 0 : holdHand;
     const int    other = 1 - holdHand;
-    const Scene& sc    = scene;
+    const Scene& sc    = local.scene;
     float        best = -1.f, bestHold = -1.f;
     glm::vec3    holdAt{0.f}, holdOut{0.f, 0.f, 1.f};
     const auto   test = [&](const Caps& caps, unsigned bit)
@@ -1634,80 +1656,29 @@ FlameTouch flameTouch(const glm::vec3& a, const glm::vec3& b, float r, int holdH
 
 void reset()
 {
-    shapesOn = false;
+    auto& local    = solveState();
+    local.shapesOn = false;
     for (int h = 0; h < 2; h++)
     {
-        drawn[h] = target[h] = glm::vec3{0.f};
-        passedAt[h]          = -1.0;
+        local.drawn[h] = local.target[h] = glm::vec3{0.f};
+        local.passedAt[h]                = -1.0;
     }
-    for (Contact& c : contacts)
+    for (Contact& c : local.contacts)
     {
         c = Contact{};
     }
-    rec   = Record{};
-    scene = Scene{};
+    local.rec   = Record{};
+    local.scene = Scene{};
     fits.clear(); // a model slot reused by the next map or game
-    appliedFrame = -1;
-    lastTime     = -1.0;
-    viewOn       = false;
-}
-
-namespace
-{
-// splitfix3: a seat's own solve state, parked while another seat's code runs (seat::Part::SelfCollide; seatSwitched).
-// The fits (a model's capsules) and the debug trace's file stay one for all.
-struct SeatState
-{
-    Record                           rec;
-    za::Array<Contact, contactCount> contacts{};
-    Scene                            scene;
-    glm::vec3                        drawn[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    glm::vec3                        target[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    glm::vec3                        tracked[2]{glm::vec3{0.f}, glm::vec3{0.f}};
-    double                           passedAt[2]{-1.0, -1.0};
-    int                              appliedFrame{-1};
-    double                           lastTime{-1.0};
-    bool                             viewOn{false};
-    bool                             shapesOn{false};
-    int                              shapesWanted{-100};
-    float                            lastBetween{1.f};
-};
-
-void swapSeat(SeatState& o)
-{
-    za::genericSwap(rec, o.rec);
-    za::genericSwap(contacts, o.contacts);
-    za::genericSwap(scene, o.scene);
-    for (int h = 0; h < 2; h++)
-    {
-        za::genericSwap(drawn[h], o.drawn[h]);
-        za::genericSwap(target[h], o.target[h]);
-        za::genericSwap(tracked[h], o.tracked[h]);
-        za::genericSwap(passedAt[h], o.passedAt[h]);
-    }
-    za::genericSwap(appliedFrame, o.appliedFrame);
-    za::genericSwap(lastTime, o.lastTime);
-    za::genericSwap(viewOn, o.viewOn);
-    za::genericSwap(shapesOn, o.shapesOn);
-    za::genericSwap(shapesWanted, o.shapesWanted);
-    za::genericSwap(lastBetween, o.lastBetween);
-}
-} // namespace
-
-void seatSwitched(seat::Seat& from, seat::Seat& to)
-{
-    if (&from == &to)
-    {
-        return;
-    }
-    swapSeat(seat::part<SeatState>(from, seat::Part::SelfCollide)); // the leaving seat's parked (the part's old: unused)
-    swapSeat(seat::part<SeatState>(to, seat::Part::SelfCollide));   // and the next seat's in
+    local.appliedFrame = -1;
+    local.lastTime     = -1.0;
+    local.viewOn       = false;
 }
 
 namespace
 {
 // Forgotten when the client's state is cleared (vr_mem.hpp's resets): the body's contacts and fits (a slot may be
-// another model's). (The state in the file's variables is this seat's while its code runs: seatSwitched.)
+// another model's).
 mem::Reset selfcollideClientStateReset{"selfcollide",
                                        mem::ResetEvent::ClientState,
                                        mem::ResetPhase::State,
@@ -1716,7 +1687,8 @@ mem::Reset selfcollideClientStateReset{"selfcollide",
 
 void bench_f()
 {
-    const hands::State& s = hands::current();
+    auto&               local = solveState();
+    const hands::State& s     = hands::current();
     if (!s.valid)
     {
         Con_Printf("vr_body_collide_bench: no hands\n");
@@ -1724,29 +1696,29 @@ void bench_f()
     }
     const int n = Cmd_Argc() > 1 ? za::max(1, Q_atoi(Cmd_Argv(1))) : 1000;
     // The contacts' state is kept as it was (the bench mustn't let go of a contact).
-    const za::Array<Contact, contactCount> kept          = contacts;
-    const double                           keptPassed[2] = {passedAt[0], passedAt[1]};
+    const za::Array<Contact, contactCount> kept          = local.contacts;
+    const double                           keptPassed[2] = {local.passedAt[0], local.passedAt[1]};
     za::Vector<double>                     us;
     us.reserve(static_cast<za::SizeT>(n));
     Stats     stats;
     glm::vec3 out[2];
     for (int i = 0; i < n; i++)
     {
-        contacts      = kept;
-        stats         = Stats{};
-        const auto t0 = za::Clock::nowNanoseconds();
+        local.contacts = kept;
+        stats          = Stats{};
+        const auto t0  = za::Clock::nowNanoseconds();
         solve(s, 0.f, out, stats);
         us.pushBack(za::nanosecondsToMicroseconds(za::Clock::nowNanoseconds() - t0));
     }
-    contacts    = kept;
-    passedAt[0] = keptPassed[0];
-    passedAt[1] = keptPassed[1];
+    local.contacts    = kept;
+    local.passedAt[0] = keptPassed[0];
+    local.passedAt[1] = keptPassed[1];
     za::quickSort(us.begin(), us.end());
     int caps = 0;
     for (int h = 0; h < 2; h++)
     {
-        caps += static_cast<int>(scene.hand[h].size() + scene.weapon[h].size());
-        for (const auto& p : scene.part)
+        caps += static_cast<int>(local.scene.hand[h].size() + local.scene.weapon[h].size());
+        for (const auto& p : local.scene.part)
         {
             caps += static_cast<int>(p[h].size());
         }
@@ -1773,17 +1745,17 @@ void bench_f()
                        s.pos[h].x,
                        s.pos[h].y,
                        s.pos[h].z,
-                       static_cast<int>(scene.hand[h].size()),
-                       scene.handB[h].c.x,
-                       scene.handB[h].c.y,
-                       scene.handB[h].c.z,
-                       scene.handB[h].r,
-                       static_cast<int>(scene.weapon[h].size()),
-                       scene.weaponB[h].c.x,
-                       scene.weaponB[h].c.y,
-                       scene.weaponB[h].c.z,
-                       scene.weaponB[h].r);
-            for (const Cap& k : scene.weapon[h])
+                       static_cast<int>(local.scene.hand[h].size()),
+                       local.scene.handB[h].c.x,
+                       local.scene.handB[h].c.y,
+                       local.scene.handB[h].c.z,
+                       local.scene.handB[h].r,
+                       static_cast<int>(local.scene.weapon[h].size()),
+                       local.scene.weaponB[h].c.x,
+                       local.scene.weaponB[h].c.y,
+                       local.scene.weaponB[h].c.z,
+                       local.scene.weaponB[h].r);
+            for (const Cap& k : local.scene.weapon[h])
             {
                 Con_Printf("    weapon%s: (%.1f %.1f %.1f) - (%.1f %.1f %.1f) r %.2f\n",
                            k.back ? " (stock)" : "",
@@ -1797,7 +1769,7 @@ void bench_f()
             }
             for (int p = 0; p < PartCount; p++)
             {
-                for (const Cap& k : scene.part[p][h])
+                for (const Cap& k : local.scene.part[p][h])
                 {
                     Con_Printf("    %s[%d]: (%.1f %.1f %.1f) - (%.1f %.1f %.1f) r %.2f\n",
                                partNames[p],

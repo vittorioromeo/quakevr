@@ -69,6 +69,7 @@ struct Coverage
         hands,
         headVel,
         muzzlePos,
+        armStroke,
         vrBits0,
         teleportTarget,
         hotspots,

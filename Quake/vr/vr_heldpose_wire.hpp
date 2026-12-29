@@ -3,9 +3,17 @@
 #include "vr_heldpose.hpp"
 namespace qvr::heldpose
 {
-// "vr_heldpose <version> <hand> <valueCount values>" (encode's order); another version's or count's is ignored.
-constexpr int commandVersion   = 3; // (2: flagMag, B6b; 3: the carried grip, the leaving flip and slot, B11c)
-constexpr int valueCount       = 66;
+// A reliable first sample contains all groups. Subsequent samples replace
+// complete groups of six values, in encode order, atomically per hand.
+constexpr int commandVersion = 4; // (2: flagMag, B6b; 3: the carried grip, the leaving flip and slot, B11c)
+constexpr int valueCount     = 66;
+constexpr int groupSize      = 6;
+constexpr int allGroups      = (1 << (valueCount / groupSize)) - 1;
+static_assert(valueCount % groupSize == 0);
+constexpr int groupBit(int field)
+{
+    return 1 << (field / groupSize);
+}
 constexpr int outOfEntityField = 58;
 // An ent number can exceed the hand coordinate limit even on small maps.
 // Positive range checks also reject NaN and infinity before decoding to integers.

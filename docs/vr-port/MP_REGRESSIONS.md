@@ -1,0 +1,70 @@
+# Multiplayer invariants and regression coverage
+
+Build the client and server from the same revision. The wire version is `QVR_NET_VERSION` in
+[vr_api_core.h](../../Quake/vr/vr_api_core.h). Changes to input, acknowledgements, held pose groups
+and skewer attachments require both peers to update. There is no legacy decoder.
+
+The numbers below follow the multiplayer review. A scenario in the last column exercises the relevant
+code. A check labelled **manual** still needs a focused gameplay test. Passing the harness does not
+establish identical behaviour on a physical headset.
+
+| # | Invariant | Check |
+| --- | --- | --- |
+| 1 | Pending loopback joins reserve server capacity. Excess joins leave cleanly. | `split_lifecycle` |
+| 2 | A seat can rejoin only after its old server socket retires. | `split_lifecycle` |
+| 3 | Snapshot pacing and rate credit use elapsed real time through a pause. | `split_network` |
+| 4 | The primary seat owns capture. Extra seats cannot retransmit its microphone. | `split_network`, manual playback |
+| 5 | The first owner death pose has priority over optional records even under a low rate limit. | `death_budget` |
+| 6 | `vr_net_snapshots 0` sends unbased snapshots. Toggling deltas preserves the interpolation stream. | `split_network` |
+| 7 | Entity tables, classification lists and scores survive a same-world reconnect. Clearing the world invalidates them. | `split_lifecycle` counts hunk tables |
+| 8 | The 15-byte player name retains the secondary seat suffix across rejoin. | `split_lifecycle` |
+| 9 | After sending B against acknowledged A, a return to A is a new sample. A deferred correction remains pending until transmission and acknowledgement. | `vr_netsnap_selftest` inside `split_lifecycle` |
+| 10 | Composed portal turns travel with the reliable view correction. | `portal_turn`, manual loss during two crossings |
+| 11 | A supporting mover precedes other candidates, ranked by distance to their bounds. | Manual crowded moving lift |
+| 12 | Charge the final unreliable packet including late events, markers and transport header. Rotate partial marker lists. | `bandwidth`, manual crowded marker burst |
+| 13 | Flat gameplay reads its own seat's key destination. | Manual menu while another player holds a throw |
+| 14 | Unplugging or reassigning a pad emits neutral inputs before closing it. | Manual unplug while holding triggers |
+| 15 | A shared effect can skip a repeat only for the same service and matching bytes. | `split_render` |
+| 16 | Joining a remote server releases the other local views. It connects only the primary player. | `split_transition` |
+| 17 | Active slots missing from a loaded co-op save get new-player spawn parameters. | Manual load with an extra player |
+| 18 | Host and guest self-hit checks use the same capsule sizes. The server reconstructs a guest's pose. | `selfshot_listen` for the host, manual identical guest shots |
+| 19 | A remote flat player's embedded grip uses signed reach from the reconstructed shoulder. | Manual pull an embedded blade |
+| 20 | Discrete held-weapon changes bypass the calibration timer. Reliable updates replace complete groups. | `wpnsync_flat`, manual attachment latency |
+| 21 | A remote grip on a skewered object follows its blade-relative transform and grip point. | Manual move and rotate a skewered prop |
+| 22 | A dropped shotgun's open state follows the world weapon. | Manual opposing reload preferences |
+| 23 | The client reports arm strokes in movement input. The server rejects inapplicable states. | Manual compare monster response to host and guest |
+| 24 | Dedicated hosting and player capacity are separate. Procedural crate settings apply in multiplayer. | Manual one-slot dedicated game and procedural map |
+| 25 | Same-map rejoin restores current inventory. A player absent during changelevel receives the campaign minimums. | `split_lifecycle`, `rejoin`, `rejoin_keep` |
+
+## Running the checks
+
+Run from the repository root with a built executable and the local Quake installation. Substitute the
+paths for your build. The harness uses separate processes, a loopback proxy and the mock VR backend.
+The split renderer enables game audio at zero volume. Run the tests sequentially because pipeline
+compilation and simultaneous game launches can distort timing measurements.
+
+```powershell
+$engine = 'build/win-review/ironwail.exe'
+$base = 'C:\Program Files (x86)\Steam\steamapps\common\Quake'
+foreach ($scenario in 'split_lifecycle','split_render','split_transition','split_network','death_budget',
+                       'selfshot_listen','rejoin','rejoin_keep','moves','loss','portal_turn','bandwidth','prefs','wpnsync_flat') {
+    python Misc/quakevr/mp/mp_test.py $scenario --exe $engine --base $base --out scratch/mp-regressions
+    if ($LASTEXITCODE) { throw "Failed $scenario" }
+}
+```
+
+## Performance boundaries
+
+* Each seat owns its collision solve. Changing views leaves the capsules and contacts in place.
+  The legacy cvar bridge visits the seat's overrides. Focus loss switches only to seats with held keys.
+* Prediction reuses decoded inputs. The server caches world weapon clip sizes for one entity pass.
+  Snapshot encoding tracks the last actual change per recipient during its ordered merge.
+* Client histories allocate in pages. The shared socket has 512 small packet slots of 1,536 bytes
+  each and caches at most eight free large nodes. Larger bursts can allocate. Use `net_stats` to
+  check the peak. The reliable backlog advances its read offset and compacts occasionally.
+* A sparse mask skips unchanged input groups. Leg geometry is still present in full inputs.
+  Acknowledgements use variable-length integers. A held hand sends all 11 groups on initialization
+  and only changed groups thereafter.
+* The send rate is a soft budget. Mandatory records, reliable signon and bursts can exceed it.
+  Compare steady-state proxy windows separately from total signon traffic. Measure frame times on
+  target hardware with multiple views and active bodies before drawing conclusions about VR latency.

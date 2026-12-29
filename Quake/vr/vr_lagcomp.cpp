@@ -374,7 +374,7 @@ constexpr int    sentMost  = 24;
 
 void serverFrame()
 {
-    if (!sv.active || svs.maxclients <= 1 || vr_net_lagcomp.value == 0.f || !anyRemote())
+    if (!sv.active || vr_net_lagcomp.value == 0.f || !anyRemote())
     {
         return;
     }

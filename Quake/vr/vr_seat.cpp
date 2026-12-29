@@ -61,7 +61,6 @@ bool checkMapReset(const SeatCtx& ctx);
 #include "vr_ownvolume_wire.hpp"
 #include "vr_particles.hpp"
 #include "vr_predict_client.hpp"
-#include "vr_selfcollide.hpp"
 #include "vr_testkit.hpp"
 #include "vr_throw.hpp"
 #include "vr_visor.hpp"
@@ -136,7 +135,6 @@ void makeCurrent(Seat& s)
 {
     if (seats.cur != &s)
     {
-        selfcollide::seatSwitched(*seats.cur, s); // (splitfix3: the hands' pushes off the seat's own body)
         // split12: r_refdef is the current seat's (Seat::refdef): the one leaving keeps its own, the one coming in has
         // its own back (a seat never drawn yet takes the one there is)
         auto& view           = r_refdef;
@@ -568,14 +566,12 @@ void testViewHud()
     s1.hud  = hud1;
 }
 
-// Only self-collision still parks data on every switch.
 bool noneMadeFrom(Seat& s, const Part first)
 {
     bool none = true;
     for (int p = static_cast<int>(first); p < static_cast<int>(Part::Count); ++p)
     {
-        const Part part = static_cast<Part>(p);
-        const bool made = s.parts[p].get() != nullptr && part != Part::SelfCollide;
+        const bool made = s.parts[p].get() != nullptr;
         if (made)
         {
             Con_Printf("seat_test: seat %d has part %d (vr_seat.hpp's Part) made\n", s.index + 1, p);
@@ -1019,6 +1015,10 @@ clientseat_t& netOf(Seat& s)
     return *s.net;
 }
 
+Scope::Scope(int index) : Scope(at(index))
+{
+}
+
 Scope::Scope(Seat& s) : prev_(seats.cur)
 {
     makeCurrent(s);
@@ -1190,10 +1190,11 @@ struct EffectFed
 constexpr int effectsRemembered = 512;
 struct EffectsFed
 {
-    EffectFed ring[effectsRemembered];
-    int       next = 0;
-    int       lost = 0; // those of this frame forgotten for newer ones: a later view may show them twice
-} effectsFed;           // seat-shared: the shared effects' feed, across the seats
+    EffectFed    ring[effectsRemembered];
+    unsigned int trailFrame[MAX_EDICTS]{};
+    int          next = 0;
+    int          lost = 0; // those of this frame forgotten for newer ones: a later view may show them twice
+} effectsFed;              // seat-shared: the shared effects' feed, across the seats
 } // namespace
 
 extern "C" qboolean CL_SeatEffectFirst(const int kind, const int key, const float* org)
@@ -1206,8 +1207,17 @@ extern "C" qboolean CL_SeatEffectFirst(const int kind, const int key, const floa
     {
         return true;
     }
-    const int seat  = qvr::seat::current().index;
-    int       at[3] = {};
+    const int seat = qvr::seat::current().index;
+    // Continuous trails have exactly one owner per entity and frame.
+    if (kind == SEATFX_DEBRIS && !org && key > 0 && key < MAX_EDICTS)
+    {
+        const auto stamp = static_cast<unsigned int>(host_framecount) + 1u;
+        if (effectsFed.trailFrame[key] == stamp)
+            return false;
+        effectsFed.trailFrame[key] = stamp;
+        return true;
+    }
+    int at[3] = {};
     for (int i = 0; org && i < 3; i++)
     {
         at[i] = static_cast<int>(org[i] < 0.f ? org[i] - 0.5f : org[i] + 0.5f);
@@ -1236,8 +1246,9 @@ namespace
 // ahead for one of them).
 struct EventFed
 {
-    int          frame = -1, seat = 0, length = 0;
-    unsigned int hash = 0;
+    int  frame = -1, seat = 0, length = 0;
+    int  command = -1;
+    byte payload[128]{};
 };
 constexpr int eventsRemembered = 256;
 struct EventsFed
@@ -1275,7 +1286,9 @@ extern "C" void CL_SeatFxBegin(seatfxmark_t* mark, const int readcount)
         for (const EventFed& e : eventsFed.ring)
         {
             if (e.frame == host_framecount && e.seat != seat && e.length > 0 &&
-                readcount + e.length <= net_message.cursize && eventHash(readcount, readcount + e.length) == e.hash)
+                e.command == (readcount ? net_message.data[readcount - 1] : -1) &&
+                e.length <= net_message.cursize - readcount &&
+                ZA_MEMCMP(e.payload, net_message.data + readcount, static_cast<za::SizeT>(e.length)) == 0)
             {
                 mark->repeat = e.length;
                 break;
@@ -1297,17 +1310,22 @@ extern "C" void CL_SeatFxEnd(const seatfxmark_t* mark)
     {
         return;
     }
-    const unsigned int h = eventHash(mark->readcount, msg_readcount);
+    const int          command = mark->readcount ? net_message.data[mark->readcount - 1] : -1;
+    const unsigned int h       = eventHash(mark->readcount, msg_readcount) ^ static_cast<unsigned int>(command);
     if (!CL_SeatEffectFirst(SEATFX_VR, static_cast<int>(h), nullptr))
     {
         qvr::particles::truncate(mark->vrparticles);
         R_ParticleTruncate(mark->particles);
     }
-    else if (!mark->repeat)
+    else if (!mark->repeat && msg_readcount - mark->readcount <= static_cast<int>(sizeof(eventsFed.ring[0].payload)))
     {
         EventFed& slot = eventsFed.ring[eventsFed.next];
         eventsFed.next = (eventsFed.next + 1) % eventsRemembered;
-        slot           = EventFed{host_framecount, qvr::seat::current().index, msg_readcount - mark->readcount, h};
+        slot.frame     = host_framecount;
+        slot.seat      = qvr::seat::current().index;
+        slot.command   = command;
+        slot.length    = msg_readcount - mark->readcount;
+        ZA_MEMCPY(slot.payload, net_message.data + mark->readcount, static_cast<za::SizeT>(slot.length));
     }
 }
 

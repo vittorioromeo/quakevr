@@ -42,6 +42,19 @@ struct ServerCounts
 };
 [[nodiscard]] ServerCounts serverCounts(int slot);
 
+// Last real change transmitted for each entity. An unacknowledged change
+// can have displaced the client's displayed pose even if the base matches.
+struct EntityDelivery
+{
+    za::U32*           changed{};
+    int                count{};
+    za::U32            sequence{};
+    [[nodiscard]] bool tracks(int key) const
+    {
+        return key > 0 && key < count;
+    }
+};
+
 // `cosmetic` (one a `cur` record, or nullptr) marks the cosmetic fragments' records, whose changed entries take at most
 // `cosmeticBudget` bytes (by priority, with `prio`; B12c), the rest waiting as a rate's do; with `cosmeticFill` (> 0)
 // only what the other entries leave under that many bytes of body (B18). With `prio`, the ragdolls' changed records
@@ -59,7 +72,8 @@ int encode(const Snapshot* base,
            const za::U8*   cosmetic       = nullptr,
            int             cosmeticBudget = -1,
            int             cosmeticFill   = -1,
-           int             ragSoft        = -1);
+           int             ragSoft        = -1,
+           EntityDelivery  delivery       = {});
 // vr_netsnap_selftest (the codec: full, delta, gone, unchanged, a budget's cut; ends "netsnap selftest: N passed, M
 // failed").
 void selftest_f();

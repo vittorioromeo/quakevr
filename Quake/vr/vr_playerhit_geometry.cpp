@@ -106,6 +106,11 @@ float capsuleHit(const glm::vec3& ro, const glm::vec3& rd, const glm::vec3& pa, 
 
 } // namespace
 
+float armReach(const Pose& pose)
+{
+    return (upperArm + foreArm) * pose.m2w;
+}
+
 void build(const Pose& p, const glm::vec3& origin, Shape& out)
 {
     const float     k   = p.m2w;

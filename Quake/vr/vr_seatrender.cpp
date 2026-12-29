@@ -627,6 +627,22 @@ void checkEvents()
         const Scope in(at(n - 1));
         fresh = probe();
     }
+    // The same leading payload bytes in a different service cannot determine its length.
+    const auto service = [&](int seat, int command, int length)
+    {
+        const Scope in(at(seat));
+        use();
+        buf[0]        = static_cast<byte>(command);
+        msg_readcount = 1;
+        seatfxmark_t mark;
+        CL_SeatFxBegin(&mark, 1);
+        msg_readcount += length;
+        CL_SeatFxEnd(&mark);
+        return mark.repeat;
+    };
+    service(0, svc_temp_entity, 4);
+    check(service(1, protocol::svc_quakevr, 6) == 0, "matching payload prefix in another service is fresh");
+    check(service(1, svc_temp_entity, 4) == 4, "identical service and payload repeat");
     net_message   = savedMsg;
     msg_readcount = savedRead;
     msg_badread   = savedBad;

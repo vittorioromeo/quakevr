@@ -401,8 +401,8 @@ void crossPlayer(edict_t* ent, const Side& sd, edict_t* trig, ClientState& cs, i
     const double    now  = qcvm->time;
     const glm::vec3 from = vec(ent->v.origin);
     glm::vec3       to   = carried(sd, from);
-    // (Several in one tick, a teleport's aim through a row of them: one turn for the client, the sum.)
-    const float turn = sd.yaw + (cs.turnPending && cs.crossed == now ? cs.turnYaw : 0.f);
+    // (Several between sends, a teleport's aim through a row of them: one turn for the client, the sum.)
+    const float turn = sd.yaw + (cs.turnPending ? cs.turnYaw : 0.f);
     // Entry collision already tested both body halves. Keep the exact mapping and retain the split at the exit
     // until the trailing half clears it; a backing wall must not force a forward jump after the torso crosses.
 

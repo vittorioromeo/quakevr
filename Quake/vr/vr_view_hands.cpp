@@ -3603,50 +3603,25 @@ namespace
     return true;
 }
 
-// A guest's hand (another machine's server): which body it holds is replicated (netrag::heldBody), not which part nor
-// where. Taken: the drawn part nearest its palm, held where the hand is now; kept while it holds that body (limbHold).
-void guestGrip(int hand, const glm::vec3& pos, const glm::quat& controller, LimbEase& e)
-{
-    const int num = guestBody(hand);
-    if (num == 0 || (num == e.guestNum && ragdoll::partShown(num, e.guestPart)))
-    {
-        e.guestNum = num;
-        return;
-    }
-    e.guestNum           = 0;
-    const glm::vec3 palm = pos + glm::mat3_cast(controller) * grip::handFrame(hand, hand == HAND_OFF, true).palm;
-    float           best = 1e9f;
-    for (int part = 0; part < ragdoll::maxBones; part++)
-    {
-        LimbHold  h;
-        float     d = 0.f;
-        glm::vec3 at, n;
-        if (!ragdoll::partShown(num, part) || !limbPart(num, part, glm::vec3{0.f}, glm::quat{1.f, 0.f, 0.f, 0.f}, h) ||
-            !h.shape || !grasp::signedDistance(*h.shape, h.toWorld, palm, units::metresToUnits(), d, at, n) || d >= best)
-        {
-            continue;
-        }
-        best        = d;
-        e.guestNum  = num;
-        e.guestPart = part;
-        e.guestAt   = glm::inverse(h.turn) * (pos - h.pos);
-        e.guestTurn = glm::normalize(glm::inverse(h.turn) * controller);
-    }
-}
 } // namespace
 
-// The limb the local player's `hand` holds (a listen server's ragdoll: box3d::ragdollHold; a guest's: guestGrip), as
+// The limb the local player's `hand` holds (a listen server's ragdoll: box3d::ragdollHold; a guest's: netrag::grip), as
 // drawn now; or the big prop it drags by its surface (flat-screen Grab: box3d::propDragHold), drawn on it as on
 // a limb. False: none.
 [[nodiscard]] bool limbHold(int hand, LimbHold& out)
 {
-    out = LimbHold{};
+    out                 = LimbHold{};
+    const int seatIndex = CL_SeatIndex();
     if (!hosting())
     {
-        const LimbEase& e = limbEase()[hand];
-        return e.guestNum != 0 && limbPart(e.guestNum, e.guestPart, e.guestAt, e.guestTurn, out);
+        box3d::RagdollHold g;
+        if (!netrag::grip(seatIndex, hand, g) || !ragdoll::partShown(g.num, g.part))
+            return false;
+        out.tug  = g.tug;
+        out.kept = g.kept;
+        return limbPart(g.num, g.part, g.at, g.turn, out);
     }
-    if (box3d::PropDragHold d; qvr::localpose::host().hands.drag(CL_SeatIndex(), hand, d) && d.num > 0 &&
+    if (box3d::PropDragHold d; qvr::localpose::host().hands.drag(seatIndex, hand, d) && d.num > 0 &&
                                d.num < cl.num_entities && cl_entities[d.num].model)
     {
         const entity_t& ent = cl_entities[d.num];
@@ -4651,11 +4626,14 @@ void embedEaseProbe(const hands::State& s, int hand, const glm::vec3& pre, const
 
 void skewerDrawnHand(const hands::State& s, int hand, glm::vec3& pos, glm::vec3& rot)
 {
-    SkewerPin&  pin   = vh().skewerPins[hand];
-    const float dt    = pin.last >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - pin.last, 0.1)) : 0.f;
-    pin.last          = vr_gametime;
-    const int  num    = svstatus::local().active ? qvr::localpose::host().hands.skewerGripped(CL_SeatIndex(), hand) : 0;
-    const bool usable = num > 0 && num < cl.num_entities && cl_entities[num].model;
+    SkewerPin&  pin = vh().skewerPins[hand];
+    const float dt  = pin.last >= 0.0 ? static_cast<float>(CLAMP(0.0, vr_gametime - pin.last, 0.1)) : 0.f;
+    pin.last        = vr_gametime;
+    glm::vec3  anchor{};
+    const bool localGame = svstatus::local().active;
+    const int  num       = localGame ? qvr::localpose::host().hands.skewerGripped(CL_SeatIndex(), hand)
+                                     : held::remoteSkewerGrip(hand, anchor);
+    const bool usable    = num > 0 && num < cl.num_entities && cl_entities[num].model;
     if (usable && (num != pin.ent || pin.weight <= 0.f))
     {
         const entity_t& e    = cl_entities[num];
@@ -4669,7 +4647,9 @@ void skewerDrawnHand(const hands::State& s, int hand, glm::vec3& pos, glm::vec3&
         // gib1, more off a limb. (vr_embed_probe_gibsnap: cm it snapped.)
 
         glm::vec3 at{}, origin{}, angles{};
-        if (qvr::localpose::host().hands.skewerPoint(num, at, origin, angles))
+        if (!localGame)
+            pin.local = anchor;
+        else if (qvr::localpose::host().hands.skewerPoint(num, at, origin, angles))
         {
             entity_t server{};
             for (int i = 0; i < 3; i++)
@@ -5491,7 +5471,6 @@ void limbDrawnHand(int hand, glm::vec3& pos, glm::vec3& angles)
     LimbEase&   e  = limbEase()[hand];
     const float dt = e.time >= 0.0 ? static_cast<float>(CLAMP(0.0, cl.time - e.time, 0.1)) : 0.f;
     e.time         = cl.time;
-    guestGrip(hand, pos, glm::normalize(glm::quat_cast(anglesBasis(angles))), e);
     float    stick = za::fmax(vr_ragdoll_hand_stick.value, 0.f) * 0.01f * units::metresToUnits();
     LimbHold h;
     bool     on = limbHold(hand, h);

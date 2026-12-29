@@ -16,7 +16,12 @@
 using namespace qvr;
 namespace
 {
-seat::PerConnection<double, seat::Replication::Authoritative> sentAt{"coop marker cadence"};
+struct MarkerSchedule
+{
+    double last{};
+    int    next{};
+};
+seat::PerConnection<MarkerSchedule, seat::Replication::Authoritative> schedules{"coop marker cadence"};
 // A server slot's player in the game: a client spawned, or a bot (no connection: in the game once made).
 [[nodiscard]] bool inGame(const client_t& c)
 {
@@ -35,30 +40,28 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
     {
         return;
     }
-    double&      lastSent = sentAt.get(slot);
+    auto&        schedule = schedules.get(slot);
+    double&      lastSent = schedule.last;
     const double now      = sv.qcvm.time;
     const double every    = 1.0 / za::clamp(static_cast<double>(vr_coop_markers_sendhz.value), 0.5, 72.0);
     if (now >= lastSent && now - lastSent < every - 1e-6)
     {
         return;
     }
-    int others = 0;
-    for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
-    {
-        others += (i != slot && inGame(svs.clients[i])) ? 1 : 0;
-    }
-    // (a slot, its coordinates (of 4 bytes at most), its hue, its scheme, its saturation and lightness)
     constexpr int recBytes = 1 + 3 * 4 + 4;
-    if (others == 0 || msg->maxsize - msg->cursize < 3 + others * recBytes)
-    {
+    const int     room     = (msg->maxsize - msg->cursize - 3) / recBytes;
+    if (room <= 0)
         return;
-    }
-    lastSent = now;
+    const int start   = msg->cursize;
+    int       written = 0;
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_PLAYERPOS2); // (fxhsl; QVR_SVC_PLAYERPOS, without the colour, only read)
-    MSG_WriteByte(msg, others);
-    for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
+    MSG_WriteByte(msg, 0);
+    const int slots = svs.maxclients < MAX_SCOREBOARD ? svs.maxclients : MAX_SCOREBOARD;
+    for (int j = 0; j < slots && written < room; ++j)
     {
+        const int i       = schedule.next % slots;
+        schedule.next     = (i + 1) % slots;
         const client_t& c = svs.clients[i];
         if (i == slot || !inGame(c))
         {
@@ -77,7 +80,13 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
         MSG_WriteByte(msg, playerscheme::schemeByte(i)); // (nameicons: his control scheme, his marker's icon; 0 none)
         MSG_WriteByte(msg, playercolour::satByte(i));    // (fxhsl: his saturation and lightness; 255 none)
         MSG_WriteByte(msg, playercolour::lightByte(i));
+        ++written;
     }
+    if (!written)
+        msg->cursize = start;
+    else
+        msg->data[start + 2] = static_cast<byte>(written);
+    lastSent = now;
 }
 
 namespace qvr::coopmarkers::hosted

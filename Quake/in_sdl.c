@@ -481,12 +481,28 @@ void IN_DeactivateForMenu (void)
 	IN_Deactivate(modestate == MS_WINDOWED || ui_mouse.value);
 }
 
-// QVR: a pad closed: the slot free again (its seat's keys are not let go here, as Ironwail's pad was not)
+// QVR BEGIN: release the disconnected controller before reassigning its seat
+static void IN_PadEmit (joypad_t *, const joybuttonstate_t *, const joyaxisstate_t *);
+
+// Release in the old seat while its key history still exists.
+static void IN_ReleasePad (joypad_t *pad)
+{
+	if (pad->seat >= 0)
+	{
+		const joybuttonstate_t buttons = {0};
+		const joyaxisstate_t axes = {0};
+		const int prev = CL_SeatSet (pad->seat);
+		IN_PadEmit (pad, &buttons, &axes);
+		CL_SeatSet (prev);
+	}
+}
+// QVR END
 // QVR BEGIN: splitscreen: a pad closed (was IN_UseController's close of the one pad)
 static void IN_ClosePad (joypad_t *pad)
 {
 	if (pad->controller)
 	{
+		IN_ReleasePad (pad);
 #if SDL_VERSION_ATLEAST (2, 0, 9)
 		if (pad->has_rumble)
 			SDL_GameControllerRumble (pad->controller, 0, 0, 100);
@@ -1460,12 +1476,7 @@ void IN_Commands (void)
 		seat = IN_PadSeat (k);
 		if (seat != pad->seat)
 		{
-			if (pad->seat >= 0)
-			{
-				prev = CL_SeatSet (pad->seat);
-				IN_PadEmit (pad, &nobuttons, &noaxes);
-				CL_SeatSet (prev);
-			}
+			IN_ReleasePad (pad);
 			pad->seat = seat;
 			if (seat > 0 && !Key_SeatHasBindings (seat)) // a controller's seat with no bindings yet: seat 0's to start
 				Key_SeatCopyBindings (seat, 0);
@@ -1775,12 +1786,14 @@ void IN_MouseMove(usercmd_t *cmd)
 
 	sens = sensitivity.value * IN_FovScale ();
 
+	// QVR BEGIN: consume only this seat's mouse motion
 	// QVR: splitscreen: the current seat's mouse motion (seat 0's: the mouse's; the others have none)
 	dmx = Key_Seat ()->mouse_dx * sens;
 	dmy = Key_Seat ()->mouse_dy * sens;
 
 	Key_Seat ()->mouse_dx = 0; // QVR: splitscreen: the seat's mouse
 	Key_Seat ()->mouse_dy = 0;
+	// QVR END
 
 	// QVR BEGIN: flatscreen play's rolled view; splitscreen: the seat's
 	if (mlook && !(CL_SeatInput()->strafe.state & 1) && !lookstrafe.value)

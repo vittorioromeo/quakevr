@@ -127,7 +127,7 @@ void reportMotion()
     {
         char      what[64];
         const int held = motionTest.rag < static_cast<int>(draw.byNum.size())
-                             ? draw.byNum[static_cast<za::SizeT>(motionTest.rag)].heldMask(CL_SeatIndex())
+                             ? draw.pose(motionTest.rag).heldMask(CL_SeatIndex())
                              : 0;
         q_snprintf(what, sizeof(what), "ragdoll %d (held by hands %d) pelvis", motionTest.rag, held);
         printEvenness(what, evenness(motionPoints.rag.data(), frames, maxBones));
@@ -187,13 +187,12 @@ void recordMotion()
         return;
     }
     const int  rag      = motionTest.rag;
-    const bool ragShown = rag > 0 && rag < static_cast<int>(draw.byNum.size()) &&
-                          draw.byNum[static_cast<za::SizeT>(rag)].rig;
+    const bool ragShown = rag > 0 && rag < static_cast<int>(draw.byNum.size()) && draw.pose(rag).rig;
     if (ragShown)
     {
         drawnPose(rag);
     }
-    const Published* p = ragShown ? &draw.byNum[static_cast<za::SizeT>(rag)] : nullptr;
+    const Published* p = ragShown ? &draw.pose(rag) : nullptr;
     for (int b = 0; b < maxBones; b++)
     {
         motionPoints.rag.pushBack(p && b < p->bodies ? p->drawPos[static_cast<za::SizeT>(b)] : glm::vec3{0.f});
@@ -244,7 +243,7 @@ void motionTest_f()
     float           best = 1e30f;
     for (int num = 1; num < static_cast<int>(draw.byNum.size()); num++)
     {
-        const Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+        const Published& p = draw.pose(num);
         if (p.rig && glm::distance(p.pos[0], from) < best)
         {
             best           = glm::distance(p.pos[0], from);
@@ -275,10 +274,9 @@ void motionTest_f()
 // the first four corners of its parts' middles: limbblade_test.py compares the two.
 static void limbDrawn(const SeatCtx& ctx)
 {
-    int num = -1;
-    for (const Published& p : draw.byNum)
+    for (const Published& p : draw.poses)
     {
-        num++;
+        const int num = p.entity;
         if (!p.rig || !p.rig->piece || num >= ctx.client().num_entities)
         {
             continue;

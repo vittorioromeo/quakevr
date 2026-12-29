@@ -1,6 +1,9 @@
 // vr_selfshot.cpp -- see vr_selfshot.hpp.
 
-#include "vr_selfshot.hpp"
+#include "vr_selfshot_geometry.hpp"
+#include "vr_move.hpp"
+#include "vr_server.hpp"
+#include "vr_playerhit.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -45,6 +48,39 @@ bool isLocalPlayer(const edict_t* ent)
     return headsetOwner(progs::loopbackSeat(ent), NUM_FOR_EDICT(const_cast<edict_t*>(ent)));
 }
 
+// The same authoritative shoulder, wrist and head geometry used for player hits.
+static Capsules shotBody(edict_t* ent)
+{
+    if (isLocalPlayer(ent))
+        return current();
+    Capsules        caps;
+    const int       slot = ent ? progs::clientSlot(ent) : -1;
+    playerhit::Pose pose;
+    if (slot < 0 || progs::fieldFloatOr(ent, progs::fields().vr_flatscreen, 0.f) != 0.f)
+        return caps;
+    const auto* move = server::clientMove(ent);
+    if (!move || !server::avatarPose(slot, pose, true))
+        return caps;
+
+    const auto       origin = geom::vec(ent->v.origin);
+    playerhit::Shape shape;
+    playerhit::build(pose, origin, shape);
+    appendBody(caps, shape.c[1].b); // torso ends at the pelvis
+    for (int h = 0; h < 2; ++h)
+    {
+        if (!pose.hasHand[h])
+            continue;
+        const auto& arm    = shape.c[3 + 4 * h];
+        const float length = glm::distance(arm.b, arm.a);
+        if (length > 1.f)
+            appendArm(caps, h, arm.b, (arm.b - arm.a) / length, length);
+        else
+            caps.pushBack({arm.b, arm.b, 3.5f, h ? PartMainHand : PartOffHand});
+    }
+    appendHead(caps, origin + pose.head, move->headAngles[YAW]);
+    return caps;
+}
+
 void notePreciseWound(float off, int part)
 {
     record.preciseWounds++;
@@ -53,20 +89,16 @@ void notePreciseWound(float off, int part)
 }
 
 // float selfhit_segment(entity pl, vector a, vector b, float radius, float skip): the segment a..b (a sphere of
-// `radius` swept along it) against `pl`'s own drawn body and hands (pl the listen server's own player in a headset;
-// else nothing): how far along it first meets one not in `skip` (1 << QVR_SS_PART_*; 0: it starts inside), -1 none.
+// `radius` swept along it) against the shooter's tracked body. Return the first fraction outside the
+// skip mask (1 << QVR_SS_PART_*), zero when starting inside, or -1 for no hit.
 // Its part: selfhit_info(0).
 void PF_selfhit_segment()
 {
     G_FLOAT(OFS_RETURN) = -1.f;
     record.lastPart     = -1;
-    const edict_t* pl   = G_EDICT(OFS_PARM0);
-    if (!isLocalPlayer(pl))
-    {
-        return;
-    }
-    Hit hit;
-    if (segment(current(),
+    edict_t* pl         = G_EDICT(OFS_PARM0);
+    Hit      hit;
+    if (segment(shotBody(pl),
                 geom::vec(G_VECTOR(OFS_PARM1)),
                 geom::vec(G_VECTOR(OFS_PARM2)),
                 za::max(0.f, G_FLOAT(OFS_PARM3)),
@@ -142,17 +174,13 @@ extern "C" void VR_SelfShotMove(edict_t* missile, trace_t* trace, const float en
     {
         return;
     }
-    edict_t* owner = PROG_TO_EDICT(missile->v.owner);
-    if (!selfshot::isLocalPlayer(owner))
-    {
-        return;
-    }
+    edict_t*        owner  = PROG_TO_EDICT(missile->v.owner);
     const int       skip   = static_cast<int>(progs::fieldFloat(missile, f.vr_ss_skip)) - 64;
     const glm::vec3 a      = geom::vec(missile->v.origin);
     const glm::vec3 b      = geom::vec(end);
     const float     radius = za::min(4.f, za::max(0.f, (missile->v.maxs[0] - missile->v.mins[0]) * 0.5f));
     selfshot::Hit   hit;
-    if (!selfshot::segment(selfshot::current(), a, b, radius, skip, hit) || hit.fraction > trace->fraction)
+    if (!selfshot::segment(selfshot::shotBody(owner), a, b, radius, skip, hit) || hit.fraction > trace->fraction)
     {
         return;
     }

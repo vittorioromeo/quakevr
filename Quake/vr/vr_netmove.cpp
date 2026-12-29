@@ -93,6 +93,7 @@ Came applying; // (mpflakes) the move being run's (serverCame)
         {
             return nullptr;
         }
+        serverSlots.reserve(MAX_SCOREBOARD);
         serverSlots.resize(static_cast<za::SizeT>(slot) + 1);
     }
     return &serverSlots[static_cast<za::SizeT>(slot)];
@@ -127,7 +128,7 @@ static_assert(mayStoreMove(3, 0, 4));
 }
 
 // Move `s` is run as `m`, `was` the last one run before it: the presses up to it.
-void runMove(client_t* client, ServerSlot& slot, const ApplyFn& apply, WireMove& m, za::U32 s, za::U32 was, bool newest)
+void runMove(client_t* client, ServerSlot& slot, const ApplyFn& apply, WireMove& m, za::U32 s, za::U32 was)
 {
     m.impulse = 0;
     int done  = 0;
@@ -156,7 +157,7 @@ void runMove(client_t* client, ServerSlot& slot, const ApplyFn& apply, WireMove&
         slot.presses[k - done] = slot.presses[k];
     }
     slot.pressCount -= done;
-    apply.move(client, m, newest);
+    apply.move(client, m);
 }
 
 // The presses of a packet whose newest move is `newest` (false: malformed): those not read before kept.
@@ -243,7 +244,7 @@ bool runOldest(client_t* client, ServerSlot& slot, const ApplyFn& apply, bool sk
     WireMove m;
     dequantize(slot.moves[s % ring], m);
     applying = slot.came[s % ring];
-    runMove(client, slot, apply, m, s, was, s == slot.read);
+    runMove(client, slot, apply, m, s, was);
     return true;
 }
 
@@ -408,7 +409,7 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
         WireMove m;
         dequantize(cur, m);
         applying = came;
-        runMove(client, *slot, apply, m, s, was, newest);
+        runMove(client, *slot, apply, m, s, was);
     }
     slot->counts.bytes += msg_readcount - start + 1;
     return true;
@@ -417,15 +418,15 @@ bool serverRead(client_t* client, const ApplyFn& apply, bool stale)
 void serverWriteAck(sizebuf_t* msg, int slotNum, const MoveImpulses& impulses)
 {
     const ServerSlot* slot = netmoveSlotOf(slotNum, false);
-    if (!slot || !slot->sends || slot->last == 0 || msg->cursize + 10 > msg->maxsize ||
+    if (!slot || !slot->sends || slot->last == 0 || msg->cursize + 12 > msg->maxsize ||
         !impulses.canAcknowledge(slot->pressCount))
     {
         return;
     }
     MSG_WriteByte(msg, protocol::svc_quakevr);
     MSG_WriteByte(msg, protocol::QVR_SVC_MOVEACK);
-    MSG_WriteLong(msg, static_cast<int>(slot->read > slot->last ? slot->read : slot->last)); // (kept: read, B19)
-    MSG_WriteLong(msg, static_cast<int>(slot->pressRead));
+    writeVarint(msg, za::max(slot->read, slot->last)); // (kept: read, B19)
+    writeVarint(msg, slot->pressRead);
 }
 
 bool serverSends(int slotNum)
@@ -509,7 +510,7 @@ bool serverRunNext(client_t* client, const ApplyFn& apply)
         logMove(static_cast<int>(client - svs.clients), next - slot->low, m);
     }
     applying = Came{sv.qcvm.time, 0.0}; // (the lockstep's: judged as it runs, as before -- the same every run)
-    runMove(client, *slot, apply, m, next, was, true);
+    runMove(client, *slot, apply, m, next, was);
     return true;
 }
 

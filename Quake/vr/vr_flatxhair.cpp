@@ -205,7 +205,7 @@ template <typename T>
     // (A world panel's arrow cursor is up: no crosshair, his words 2026-12-01.)
     return flatplay::active() && vr_flat_xhair.value != 0.f && !worldui::pointing() && cls.state == ca_connected &&
            cls.signon == SIGNONS && cl.worldmodel && !cl.intermission && !CL_InCutscene() &&
-           scr_viewsize.value < 130.f && cl.stats[STAT_HEALTH] > 0 && key_dest != key_menu && !cls.demoplayback;
+           scr_viewsize.value < 130.f && cl.stats[STAT_HEALTH] > 0 && Key_SeatDest() != key_menu && !cls.demoplayback;
 }
 
 // QC VR_ShotBackPoint: behind the muzzle on the shot's line, level with the hand (a wall between: the hand).
@@ -792,7 +792,7 @@ void probe_f()
     // (Why not, when not: the mode's cvar, a menu, dead, an intermission, viewsize 130.)
     Con_Printf("flatxhair: why xhair %g menu %d health %d intermission %d viewsize %g\n",
                vr_flat_xhair.value,
-               key_dest == key_menu ? 1 : 0,
+               Key_SeatDest() == key_menu ? 1 : 0,
                cl.stats[STAT_HEALTH],
                cl.intermission,
                scr_viewsize.value);

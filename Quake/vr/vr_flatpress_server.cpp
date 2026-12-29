@@ -225,7 +225,7 @@ void serverFrame()
     // is this machine, the buttons read off its server VM); a joining client has no server VM to read the buttons on,
     // so the server finds his reach here and sends it to him alone (QVR_SVC_FLATPRESS, VR_WriteFlatPress). Unreliable,
     // refreshed every frame until his reach ends. His client also times out a stale reach.
-    if (!sv.active || svs.maxclients <= 1 || !(sv.protocolflags & PRFL_QUAKEVR))
+    if (!sv.active || !(sv.protocolflags & PRFL_QUAKEVR))
     {
         return;
     }

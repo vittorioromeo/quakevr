@@ -40,49 +40,83 @@ typedef struct dgrmpacket_s
 	struct dgrmpacket_s	*next;
 	struct qsockaddr	from;
 	int		length;
-	byte	data[4];	// (length bytes: allocated so)
+	byte	*data;
+	qboolean large;
 } dgrmpacket_t;
 
 static dgrmqueue_t	controlQueue[MAX_NET_DRIVERS];	// each LAN driver's listening socket's
 static byte		sharedBuffer[NET_DATAGRAMSIZE];
 static int		sharedQueueDrops;	// datagrams dropped from a full queue (net_stats)
 
-// QVR: (review O2) the queued datagrams' nodes, each of NET_DATAGRAMSIZE, kept for the next once popped (at most
-// DGRM_POOL_MOST kept: ~0.7 MB) instead of a malloc and a free per datagram (72 a second for each player)
-#define DGRM_POOL_MOST	512
-static dgrmpacket_t	*packetPool; // seat-shared: the datagram driver's packet pool
-static int		packetPoolCount; // seat-shared: the packet pool
-static int		packetPoolAllocs;	// nodes malloc'ed (net_stats) // seat-shared: the packet pool
-
-static dgrmpacket_t *PacketGet (void)
+// The common case uses fixed storage. Only an oversized datagram or a burst
+// beyond all 512 ordinary nodes needs the large class. Its free list is bounded.
+#define DGRM_POOL_MOST 512
+#define DGRM_SMALL 1536
+#define DGRM_LARGE_KEEP 8
+static struct
 {
-	dgrmpacket_t *p = packetPool;
-	if (p)
+	dgrmpacket_t nodes[DGRM_POOL_MOST];
+	byte payload[DGRM_POOL_MOST][DGRM_SMALL];
+	int used, largeKept, largeAllocs, live, peak;
+	dgrmpacket_t *small, *large;
+} packetPool; // seat-shared: one shared server socket queue pool
+
+static dgrmpacket_t *PacketGet (int length)
+{
+	dgrmpacket_t *p;
+	if (length <= DGRM_SMALL && packetPool.small)
 	{
-		packetPool = p->next;
-		packetPoolCount--;
-		return p;
+		p = packetPool.small;
+		packetPool.small = p->next;
 	}
-	packetPoolAllocs++;
-	return (dgrmpacket_t *) malloc (sizeof (dgrmpacket_t) + NET_DATAGRAMSIZE);
+	else if (length <= DGRM_SMALL && packetPool.used < DGRM_POOL_MOST)
+	{
+		int i = packetPool.used++;
+		p = &packetPool.nodes[i];
+		p->data = packetPool.payload[i];
+	}
+	else if (packetPool.large)
+	{
+		p = packetPool.large;
+		packetPool.large = p->next;
+		packetPool.largeKept--;
+	}
+	else
+	{
+		p = (dgrmpacket_t *) malloc (sizeof (*p) + NET_DATAGRAMSIZE);
+		if (!p)
+			return NULL;
+		p->data = (byte *)(p + 1);
+		p->large = true;
+		packetPool.largeAllocs++;
+	}
+	if (++packetPool.live > packetPool.peak)
+		packetPool.peak = packetPool.live;
+	return p;
 }
 
 static void PacketPut (dgrmpacket_t *p)
 {
-	if (packetPoolCount >= DGRM_POOL_MOST)
+	packetPool.live--;
+	if (!p->large)
 	{
-		free (p);
-		return;
+		p->next = packetPool.small;
+		packetPool.small = p;
 	}
-	p->next = packetPool;
-	packetPool = p;
-	packetPoolCount++;
+	else if (packetPool.largeKept < DGRM_LARGE_KEEP)
+	{
+		p->next = packetPool.large;
+		packetPool.large = p;
+		packetPool.largeKept++;
+	}
+	else
+		free (p);
 }
 
 static void QueuePush (dgrmqueue_t *q, int most, const byte *data, int length, const struct qsockaddr *from)
 {
 	dgrmpacket_t *p;
-	if (length < 0 || length > NET_DATAGRAMSIZE || !(p = PacketGet ()))
+	if (length < 0 || length > NET_DATAGRAMSIZE || !(p = PacketGet (length)))
 		return;
 	p->next = NULL;
 	p->from = *from;

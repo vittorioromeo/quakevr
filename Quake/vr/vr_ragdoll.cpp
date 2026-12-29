@@ -41,6 +41,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_netragdoll.hpp"
 #include "vr_ragdoll_internal.hpp"
+#include "vr_ragpose.hpp"
 #include "vr_tracy.h"
 #include "vr_api_render.h"
 #include "cvars/vr_cvars_debug.hpp"
@@ -108,7 +109,7 @@ constexpr float ragdollTeleport = 100.f; // units a part moves in a step: a jump
 constexpr float heldLeadMost    = 24.f;  // units: the most a held ragdoll is drawn ahead of its step towards the hand
 
 // The death view's (Immersive: hideHeadOf): the ragdoll drawn headless, the camera in its head (0 none).
-int hiddenHeadNum = 0;
+int hiddenHeadNum[MAX_SPLITSEATS]{};
 
 // vr_knockdown_debug 2 (Combat > Knockdowns, Print Rolls: "And Get-Ups' Motion"): a get-up as the client draws it,
 // frame by frame from the moment the monster starts getting up (its ragdoll blended into its animation, then its
@@ -421,11 +422,7 @@ void localPose(int num, const NetPose& step, int heldBy)
     {
         rig2::notePublished(num, *rig, bodies, rot); // (vr_rig2_record ragdoll)
     }
-    if (num >= static_cast<int>(draw.byNum.size()))
-    {
-        draw.byNum.resize(static_cast<za::SizeT>(num) + 32);
-    }
-    Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+    Published& p = draw.acquire(num);
     // The step before kept to draw from: not for a new one, one whose parts changed (his shotgun dropped), one a step
     // repeated (a second publish before the message: its creation), or one not published for a while.
     bool keep = p.rig == rig && p.bodies == bodies && time > p.time && time - p.time < 0.1;
@@ -494,14 +491,14 @@ void localPose(int num, const NetPose& step, int heldBy)
 void localStill(int num, const NetPose& step, double time)
 {
     // A view reset can drop its history while the server keeps an asleep body.
-    if (!published(num) || draw.byNum[static_cast<za::SizeT>(num)].rig != step.rig)
+    if (!published(num) || draw.pose(num).rig != step.rig)
     {
         NetPose first = step;
         first.time    = time;
         localPose(num, first, 0);
         return;
     }
-    Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+    Published& p = draw.pose(num);
     // publish's keep with the same pose again: the step before is the last one (its pose copied once: after that they
     // are the same), the hands none.
     if (!p.still)
@@ -519,23 +516,23 @@ void localStill(int num, const NetPose& step, double time)
 
 bool published(int num)
 {
-    return num > 0 && num < static_cast<int>(draw.byNum.size()) && draw.byNum[static_cast<za::SizeT>(num)].rig != nullptr;
+    return num > 0 && num < static_cast<int>(draw.byNum.size()) && draw.pose(num).rig != nullptr;
 }
 
 void unpublish(int num)
 {
     if (num >= 0 && num < static_cast<int>(draw.byNum.size()))
     {
-        draw.byNum[static_cast<za::SizeT>(num)].rig = nullptr;
+        draw.releasePose(num);
     }
 }
 
 void unpublishAll()
 {
-    for (Published& p : draw.byNum)
-    {
-        p.rig = nullptr;
-    }
+    draw.byNum.clear();
+    draw.poses.clear();
+    for (int& hidden : hiddenHeadNum)
+        hidden = 0;
     netDraw.any = false;
 }
 
@@ -551,11 +548,7 @@ void publishNet(int num, const NetPose& older, const NetPose& newer, double cloc
     {
         return;
     }
-    if (num >= static_cast<int>(draw.byNum.size()))
-    {
-        draw.byNum.resize(static_cast<za::SizeT>(num) + 32);
-    }
-    Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+    Published& p = draw.acquire(num);
     if (p.rig != newer.rig)
     {
         p.drawn      = false;
@@ -565,7 +558,7 @@ void publishNet(int num, const NetPose& older, const NetPose& newer, double cloc
     p.net      = true;
     p.still    = false;
     p.bodies   = newer.bodies;
-    p.cut      = newer.cut;
+    p.cut      = clock < newer.time ? older.cut : newer.cut;
     p.bleeds   = newer.bleeds;
     p.scale    = newer.scale;
     p.prevTime = older.time;
@@ -615,14 +608,14 @@ namespace
 // with no hand of its own carries it: moved by (k - 1)(its far end - S)), k as much as brings the held point nearest
 // the hold's target (your hand), at most the hold's stretch (eased in and out with the tug by the QC). Everything that
 // reads the drawn pose (the drawn weapon on its hand, the disarm hulls, the hand drawn on the limb) follows it.
-void stretchTugArms(int num, Published& p)
+void stretchTugArms(int num, Published& p, int seatIndex)
 {
     for (int h = 0; h < 2; h++)
     {
         p.tugK[h]   = 1.f;
         p.tugGap[h] = p.tugGap0[h] = 0.f;
     }
-    if (!svstatus::local().active || cls.state != ca_connected || !p.rig)
+    if (cls.state != ca_connected || !p.rig || (!svstatus::local().active && !p.heldBy))
     {
         return;
     }
@@ -631,8 +624,10 @@ void stretchTugArms(int num, Published& p)
     for (int h = 0; h < 2; h++)
     {
         box3d::RagdollHold hold;
-        if (!localpose::host().hands.body(CL_SeatIndex(), h, hold) || hold.num != num || !hold.tug ||
-            hold.stretch <= 1.f || hold.part < 0 || hold.part >= p.bodies || hold.part >= rig.numBones)
+        const bool         hasHold = svstatus::local().active ? localpose::host().hands.body(seatIndex, h, hold)
+                                                              : netrag::grip(seatIndex, h, hold);
+        if (!hasHold || hold.num != num || !hold.tug || hold.stretch <= 1.f || hold.part < 0 || hold.part >= p.bodies ||
+            hold.part >= rig.numBones)
         {
             continue;
         }
@@ -749,12 +744,13 @@ namespace detail
 {
 void drawnPose(int num)
 {
-    Published& p = draw.byNum[static_cast<za::SizeT>(num)];
-    if (p.drawnFrame == host_framecount && p.drawnSeat == CL_SeatIndex())
+    Published& p         = draw.pose(num);
+    const int  seatIndex = CL_SeatIndex();
+    if (p.drawnFrame == host_framecount && p.drawnSeat == seatIndex)
     {
         return;
     }
-    p.drawnSeat      = CL_SeatIndex();
+    p.drawnSeat      = seatIndex;
     p.drawnFrame     = host_framecount;
     p.drawLead       = glm::vec3{0.f};
     float        f   = 1.f;
@@ -767,12 +763,35 @@ void drawnPose(int num)
     for (int b = 0; b < p.bodies; b++)
     {
         const za::SizeT i = static_cast<za::SizeT>(b);
-        p.drawPos[i]      = glm::mix(p.prevPos[i], p.pos[i], f);
-        p.drawRot[i]      = glm::slerp(p.prevRot[i], p.rot[i], f);
+        if (f >= 1.f || f <= 0.f)
+        {
+            p.drawPos[i] = f >= 1.f ? p.pos[i] : p.prevPos[i];
+            p.drawRot[i] = f >= 1.f ? p.rot[i] : p.prevRot[i];
+            continue;
+        }
+        const glm::vec3 pivot = p.rig->bones[b].pivot * p.scale;
+        p.drawRot[i]          = glm::slerp(p.prevRot[i], p.rot[i], f);
+        p.drawPos[i] = ragpose::blendOrigin(pivot, p.prevRot[i], p.prevPos[i], p.rot[i], p.pos[i], f, p.drawRot[i]);
+    }
+    if (!p.rig->piece && p.trailFrame != p.drawnFrame)
+    {
+        p.trailFrame = p.drawnFrame; // one trail for this pose across all seat draws
+        // Its limbs' ends: blood trails when flung (vr_ragdoll_blood), a corpse's or a wounded one's (not shoved down unhurt).
+        for (int b = 0; b < p.bodies; b++) // (a cut-off limb's trail: its model's EF_GIB)
+        {
+            const Bone& bone = p.rig->bones[b];
+            if (bone.joint != Joint::Loose && bone.parent >= 0 && !(p.cut & (1u << b)))
+            {
+                decals::limbTrail(num * maxBones + b,
+                                  p.drawRot[static_cast<za::SizeT>(b)] * (bone.end * p.scale) +
+                                      p.drawPos[static_cast<za::SizeT>(b)],
+                                  p.bleeds);
+            }
+        }
     }
     if (vr_ragdoll_held_local.value != 0.f && p.heldBy)
-        leadWithHands(p, f, CL_SeatIndex(), hands::current());
-    stretchTugArms(num, p);
+        leadWithHands(p, f, seatIndex, hands::current());
+    stretchTugArms(num, p, seatIndex);
 }
 } // namespace detail
 namespace
@@ -1170,7 +1189,7 @@ void swapModels()
         {
             break;
         }
-        Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+        Published& p = draw.pose(num);
         entity_t*  e = &cl_entities[num];
         if (!p.rig || e->model != p.rig->model)
         {
@@ -1187,7 +1206,7 @@ void swapModels()
         }
         if (!p.drawn)
         {
-            draw.byNum[static_cast<za::SizeT>(num)].drawn = true;
+            draw.pose(num).drawn = true;
             if (vr_debug_ragdoll.value && !p.rig->piece)
             {
                 // Its first frame drawn against what the animated model would have drawn now: the switch unseen.
@@ -1252,7 +1271,8 @@ void swapModels()
         s.ref                    = p.rig->piece ? glm::vec3{0.f} : p.drawPos[0];
         s.piece                  = p.rig->piece;
         s.bones                  = p.rig->numBones;
-        const za::U32 viewHidden = num == hiddenHeadNum ? headBones(*p.rig) : 0u; // (the death view's camera in it)
+        const za::U32 viewHidden = num == hiddenHeadNum[CL_SeatIndex()] ? headBones(*p.rig)
+                                                                        : 0u; // (the death view's camera in it)
         for (int b = 0; b < s.bones; b++)
         {
             // (A hidden bone: all its vertices at the pelvis, its triangles gone; a cut-off one's at the neck.)
@@ -1281,18 +1301,6 @@ void swapModels()
                 out[row * 4 + 1] = r[1][row];
                 out[row * 4 + 2] = r[2][row];
                 out[row * 4 + 3] = t[row];
-            }
-        }
-        // Its limbs' ends: blood trails when flung (vr_ragdoll_blood), a corpse's or a wounded one's (not shoved down unhurt).
-        for (int b = 0; b < p.bodies && !s.piece; b++) // (a cut-off limb's trail: its model's EF_GIB)
-        {
-            const Bone& bone = p.rig->bones[b];
-            if (bone.joint != Joint::Loose && bone.parent >= 0 && !(p.cut & (1u << b)))
-            {
-                decals::limbTrail(num * maxBones + b,
-                                  p.drawRot[static_cast<za::SizeT>(b)] * (bone.end * p.scale) +
-                                      p.drawPos[static_cast<za::SizeT>(b)],
-                                  p.bleeds);
             }
         }
         s.look  = za::clamp(static_cast<int>(vr_debug_ragdoll_look.value), 0, 3);
@@ -1347,7 +1355,7 @@ void swapModels()
 void tracyPlots()
 {
     int count = 0, bodies = 0;
-    for (const auto& p : draw.byNum)
+    for (const auto& p : draw.poses)
         if (p.rig)
         {
             ++count;
@@ -1428,7 +1436,7 @@ const Rig* stumpLook(int num, float out[4])
     {
         return nullptr;
     }
-    const Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+    const Published& p = draw.pose(num);
     if (!p.cut)
     {
         return nullptr;
@@ -1478,7 +1486,7 @@ bool drawnBox(const entity_t* e, glm::vec3& centre, glm::vec3 axes[3], glm::vec3
     {
         return false; // (vr_debug_ragdoll_look 1: drawn at rest where the entity stands, its .mdl's frame box)
     }
-    const Published& p = draw.byNum[static_cast<za::SizeT>(s->num)];
+    const Published& p = draw.pose(s->num);
     if (!p.rig || p.bodies <= 0)
     {
         return false;
@@ -1564,11 +1572,11 @@ bool drawMatrix(const entity_t* e, float matrix[16])
 
 bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>* normals, bool drawn)
 {
-    if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.byNum[static_cast<za::SizeT>(num)].rig)
+    if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.pose(num).rig)
     {
         return false;
     }
-    const Published& p       = draw.byNum[static_cast<za::SizeT>(num)];
+    const Published& p       = draw.pose(num);
     const bool       asDrawn = drawn && p.drawnSeat == CL_SeatIndex() && p.drawnFrame >= 0 &&
                                host_framecount - p.drawnFrame <= 1; // (this frame's or the last's)
     const auto&      rots    = asDrawn ? p.drawRot : p.rot;
@@ -1579,20 +1587,19 @@ bool skinnedVertices(int num, za::Vector<glm::vec3>& out, za::Vector<glm::vec3>*
 
 bool drawnBleeds(int num)
 {
-    return num >= 0 && num < static_cast<int>(draw.byNum.size()) && draw.byNum[static_cast<za::SizeT>(num)].rig &&
-           draw.byNum[static_cast<za::SizeT>(num)].bleeds;
+    return num >= 0 && num < static_cast<int>(draw.byNum.size()) && draw.pose(num).rig && draw.pose(num).bleeds;
 }
 
 bool drawnPart(int num, int part, glm::quat& rot, glm::vec3& pos, float& scale, const Rig** rig)
 {
-    if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.byNum[static_cast<za::SizeT>(num)].rig ||
-        part < 0 || part >= draw.byNum[static_cast<za::SizeT>(num)].bodies)
+    if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.pose(num).rig || part < 0 ||
+        part >= draw.pose(num).bodies)
     {
         return false;
     }
     // As drawn this frame (drawnPose: between the steps, moved with the holding hands; made now if not drawn yet).
     drawnPose(num);
-    const Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+    const Published& p = draw.pose(num);
     if (rig)
     {
         *rig = p.rig;
@@ -1611,12 +1618,12 @@ bool piecePart(int num, int root, int part, glm::quat& rot, glm::vec3& pos)
     {
         return false;
     }
-    drawnPose(num);
-    const Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+    const Published& p = draw.pose(num);
     if (!p.rig || !p.rig->piece || root < 0 || root >= p.bodies || part < 0 || part >= p.bodies)
     {
         return false;
     }
+    drawnPose(num);
     const glm::quat back = glm::inverse(p.drawRot[static_cast<za::SizeT>(root)]);
     rot                  = glm::normalize(back * p.drawRot[static_cast<za::SizeT>(part)]);
     pos                  = back * (p.drawPos[static_cast<za::SizeT>(part)] - p.drawPos[static_cast<za::SizeT>(root)]);
@@ -1630,7 +1637,7 @@ bool pieceMesh(const entity_t& e, int& num, int& serial, const qmodel_t*& model,
     {
         return false;
     }
-    Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+    Published& p = draw.pose(num);
     if (!p.rig || !p.rig->piece || e.frame < 0 || e.frame >= p.bodies)
     {
         return false;
@@ -1686,13 +1693,12 @@ bool pieceMesh(const entity_t& e, int& num, int& serial, const qmodel_t*& model,
 
 bool drawnTugStretchImpl(int num, int hand, float& factor, float& gap, float& gapWithout)
 {
-    if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.byNum[static_cast<za::SizeT>(num)].rig ||
-        hand < 0 || hand > 1)
+    if (num < 0 || num >= static_cast<int>(draw.byNum.size()) || !draw.pose(num).rig || hand < 0 || hand > 1)
     {
         return false;
     }
     drawnPose(num);
-    const Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+    const Published& p = draw.pose(num);
     factor             = p.tugK[hand];
     gap                = p.tugGap[hand];
     gapWithout         = p.tugGap0[hand];
@@ -1705,7 +1711,7 @@ bool partShown(int num, int part)
     {
         return false;
     }
-    const Published& p = draw.byNum[static_cast<za::SizeT>(num)];
+    const Published& p = draw.pose(num);
     return p.rig && part >= 0 && part < p.bodies && !(p.cut & (1u << part));
 }
 
@@ -1746,12 +1752,12 @@ void boneTriangles(const Rig& rig, int bone, za::Vector<glm::vec3>& out)
 
 void hideHeadOf(int num)
 {
-    hiddenHeadNum = num;
+    hiddenHeadNum[CL_SeatIndex()] = num;
 }
 
 bool headHidden(int num)
 {
-    return num > 0 && num == hiddenHeadNum;
+    return num > 0 && num == hiddenHeadNum[CL_SeatIndex()];
 }
 
 } // namespace qvr::ragdoll

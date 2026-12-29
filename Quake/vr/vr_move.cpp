@@ -486,6 +486,7 @@ struct Raw
         vector(m.headVel);
         for (auto& x : m.muzzlePos)
             vector(x);
+        byteValue(m.armStroke);
         word(m.vrBits0);
         vector(m.teleportTarget);
         for (auto& x : m.hotspots)

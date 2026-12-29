@@ -80,6 +80,8 @@
 #include "vr_profile.hpp"
 #include "vr_edictindex.hpp"
 #include "vr_progs.hpp"
+#include "vr_playerhit.hpp"
+#include "vr_server.hpp"
 #include "vr_ragdoll_server.hpp"
 #include "vr_shootlights.hpp"
 #include "vr_protocol.hpp"
@@ -2615,7 +2617,14 @@ void calcStats(edict_t* player, int* statsi)
     {
         // A remote client's (no seat here solved his arms): how far his hand, as his move has it, is from the handle of the
         // blade it is drawn on (cm; QC goes by the rise since the hold began, so the hand's rest off the handle drops out).
-        glm::vec3 gap{0.f};
+        glm::vec3        gap{0.f}, overreach{0.f}, seen[2]{};
+        playerhit::Pose  pose;
+        playerhit::Shape body;
+        const bool       held = statsi[STAT_QVR_EMBEDOFF] != 0 || statsi[STAT_QVR_EMBEDMAIN] != 0;
+        const bool       flat = held && fieldFloatOr(player, f.vr_flatscreen, 0.f) != 0.f &&
+                                server::avatarPose(NUM_FOR_EDICT(player) - 1, pose, true);
+        if (flat)
+            playerhit::build(pose, vec(player->v.origin), body);
         for (int h = 0; h < 2; h++)
         {
             const int      ofs = h ? f.vr_embed_main : f.vr_embed_off;
@@ -2631,6 +2640,20 @@ void calcStats(edict_t* player, int* statsi)
             const glm::vec3 handle = vec(w->v.origin) +
                                      held::axesFromAngles(w->v.angles, false) * held::drawnModelPoint(w, b->hand);
             gap[h]                 = glm::distance(handAt, handle) / units::metresToUnits() * 100.f;
+            if (flat)
+            {
+                const glm::vec3 shoulder = body.c[2 + 4 * h].a;
+                const float     reach    = playerhit::armReach(pose);
+                overreach[h]             = (glm::distance(handle, shoulder) - reach) * 100.f / units::metresToUnits();
+                seen[h]                  = vec(w->v.origin);
+            }
+        }
+        if (f.vr_embed_armpast >= 0 && f.vr_embed_armseenoff >= 0 && f.vr_embed_armseenmain >= 0 && f.vr_embed_armeye >= 0)
+        {
+            setFieldVec(player, f.vr_embed_armpast, overreach);
+            setFieldVec(player, f.vr_embed_armseenoff, seen[0]);
+            setFieldVec(player, f.vr_embed_armseenmain, seen[1]);
+            setFieldVec(player, f.vr_embed_armeye, flat ? vec(player->v.origin) + pose.head : glm::vec3{0.f});
         }
         setFieldVec(player, f.vr_embed_armgap, gap);
     }

@@ -16,7 +16,7 @@ namespace qvr::netmove
 // `press` first, before the move that came.
 struct ApplyFn
 {
-    void (*move)(client_t* client, const WireMove& m, bool newest);
+    void (*move)(client_t* client, const WireMove& m);
     void (*press)(client_t* client, const Press& p);
 };
 // (B20) stale: a datagram overtaken on the way (net_stalemessage): its snapshot acknowledgement ignored (older), its

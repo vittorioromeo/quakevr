@@ -127,7 +127,6 @@ enum class Part
     DeathView, // vr_deathview.cpp: the view in the ragdoll's head
     FlatView,  // vr_flatmove.cpp: the flat camera's lean, the slide's view, the view last seen
     NetHud,    // vr_nethud.cpp: the connection's numbers shown
-    Crosshair, // vr_crosshair.cpp: the flat crosshair's queued frame
     // Phase 4a: flat play's own.
     FlatPlay, // vr_flatplay.cpp: the hands' pose, punches, shove, guard, two-handed stance, the drawn hands' feel, the
               // mode's keys and the crouch and prone eases, the slide's turn, the toolgun's keys
@@ -175,7 +174,6 @@ enum class Part
     ClimbPins,    // vr_climb.cpp: each hand's drawn place eased onto its hold
     MpAvatars, // vr_mpavatar.cpp: the other players' avatars as this seat's client read them, and what it drew of them
     // Phase 9: menus per seat.
-    SeatMenu, // (phase 9's seat menu: none since splitopts, the game's menus are every seat's; kept for the order)
     // split13: the first-person view's drawn state.
     View, // vr_view_internal.hpp SeatView: the view entities, the rigged hands, the eases, the ammo screens' guards
     // split15: next's new per-player state (2026-11-24 merge).
@@ -254,12 +252,18 @@ enum class Part
 
 struct PartBase
 {
-    virtual ~PartBase() = default;
+    virtual ~PartBase()              = default;
+    virtual const void* type() const = 0;
 };
 
 template <typename T>
 struct PartOf final : PartBase
 {
+    inline static constexpr char tag{};
+    const void*                  type() const override
+    {
+        return &tag;
+    }
     T value{};
 };
 
@@ -301,6 +305,7 @@ template <typename T>
 [[nodiscard]] T* partIfMade(Seat& s, const Part p)
 {
     auto& slot = s.parts[static_cast<int>(p)];
+    ZA_ASSERT(!slot || slot->type() == &PartOf<T>::tag);
     return slot ? &static_cast<PartOf<T>&>(*slot).value : nullptr;
 }
 
@@ -322,6 +327,7 @@ template <typename T>
     {
         slot = za::makeUnique<PartOf<T>>();
     }
+    ZA_ASSERT(slot->type() == &PartOf<T>::tag);
     return static_cast<PartOf<T>&>(*slot).value;
 }
 
@@ -441,6 +447,7 @@ class Scope
 {
 public:
     explicit Scope(Seat& s);
+    explicit Scope(int index);
     ~Scope();
     Scope(const Scope&)            = delete;
     Scope& operator=(const Scope&) = delete;

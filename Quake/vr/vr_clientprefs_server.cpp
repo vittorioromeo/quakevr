@@ -53,7 +53,6 @@ struct Received
     glm::vec4 fist[2][maxFistSpheres]{};
     float     values[prefCount]{};
     bool      has{};
-    bool      skewerLoad{};
 };
 seat::PerConnection<Received, seat::Replication::Authoritative> received{"client preferences"};
 
@@ -320,10 +319,6 @@ static bool publish(int                          slot,
     mpavatar::calibration::accept(slot, calibration, flat, interval, stance);
     return ready;
 }
-bool wantsSkewerLoad(int slot)
-{
-    return slot >= 0 && slot < MAX_SCOREBOARD && received.get(slot).skewerLoad;
-}
 void serverCommands()
 {
     static constexpr Receiver receiver{.publish          = publish,
@@ -337,15 +332,6 @@ void serverCommands()
     attach(receiver);
     Cmd_AddCommand("vr_grip_fit_last", gripfit::last_f);
     Cmd_AddCommand("vr_mp_prefs_of", prefsOf_f);
-    Cmd_AddCommand_ClientCommand("vr_skewer_load",
-                                 []
-    {
-        if (cmd_source != src_client || !host_client || !host_client->edict)
-            return;
-        const int slot = progs::clientSlot(host_client->edict);
-        if (slot >= 0 && slot < MAX_SCOREBOARD)
-            received.get(slot).skewerLoad = true;
-    });
     Cmd_AddCommand_ClientCommand("vr_prefs", prefs_f);
     Cmd_AddCommand_ClientCommand("vr_rig", rig_f);
     Cmd_AddCommand_ClientCommand("vr_rigframe", rigFrame_f);

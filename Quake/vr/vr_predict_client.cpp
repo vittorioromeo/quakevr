@@ -92,6 +92,13 @@ struct Past
 // NOLINTNEXTLINE(clang-analyzer-optin.performance.Padding): fields kept in their reading order (one per seat)
 struct ClientPredict
 {
+    struct ReplayInput
+    {
+        za::U32      seq{};
+        float        scale{};
+        pmove::Input input{};
+    };
+    ReplayInput inputs[pastRing]{};
     // The server's newest state (QVR_SVC_PREDICT).
     bool         have{false};
     za::U32      seq{0};
@@ -552,6 +559,21 @@ struct ClientBody final : pmove::Body
 }
 
 // The moves after the server's state replayed: the predicted origin (false: the moves are gone from the ring).
+static const pmove::Input* replayInput(ClientPredict& cp, za::U32 seq, float scale)
+{
+    auto& cached = cp.inputs[seq % pastRing];
+    if (!seq)
+        return nullptr;
+    if (cached.seq != seq || cached.scale != scale)
+    {
+        netmove::WireMove move;
+        if (!netmove::clientMoveAt(seq, move))
+            return nullptr;
+        cached = {seq, scale, inputOf(move, scale)};
+    }
+    return &cached.input;
+}
+
 bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
 {
     ClientBody b{ctx, cp};
@@ -587,23 +609,23 @@ bool replay(const SeatCtx& ctx, ClientPredict& cp, vec3_t out, vec3_t before)
         cp.swimN += cp.waterLevel >= 2 ? 1 : 0;
         cp.crawlN += cp.bits & bitLying ? 1 : 0;
     }
-    pmove::MoveNotes  notes;
-    netmove::WireMove m;
-    bool              landedMoving = false; // (a move landed him on a lift or door still moving)
-    int               depth        = 0;
-    float             lastDt       = 0.f;
+    pmove::MoveNotes notes;
+    const float      upm          = moveguard::unitsPerMetre(units::worldScale());
+    bool             landedMoving = false; // (a move landed him on a lift or door still moving)
+    int              depth        = 0;
+    float            lastDt       = 0.f;
     float walkLeft = cp.walkLeft; // (his room-scale budget, the server's at the state: his moves cut as there, review B6)
     VectorCopy(b.origin, before);
     for (za::U32 s = cp.seq + 1; s <= newest; s++)
     {
-        if (!netmove::clientMoveAt(s, m))
+        const auto* input = replayInput(cp, s, upm);
+        if (!input)
         {
             return false;
         }
         VectorCopy(b.origin, before);
-        b.jumpedNow      = false;
-        const float  upm = moveguard::unitsPerMetre(units::worldScale());
-        pmove::Input in  = inputOf(m, upm);
+        b.jumpedNow     = false;
+        pmove::Input in = *input;
         (void)moveguard::budget(walkLeft, in.roomscale, in.dt, upm);
         const bool inAir   = !(b.flags & FL_ONGROUND);
         const bool hangWas = b.hang.on;
@@ -1495,10 +1517,10 @@ extern "C" void VR_PredictRelink(int num, float* origin)
     const za::U32 newest = netmove::clientNewest();
     if (newest != cp.lastNewest)
     {
-        netmove::WireMove m;
-        cp.lastNewest  = newest;
-        cp.lastNewTime = realtime;
-        cp.lastDt = netmove::clientMoveAt(newest, m) ? inputOf(m, moveguard::unitsPerMetre(units::worldScale())).dt : 0.f;
+        const auto* input = replayInput(cp, newest, moveguard::unitsPerMetre(units::worldScale()));
+        cp.lastNewest     = newest;
+        cp.lastNewTime    = realtime;
+        cp.lastDt         = input ? input->dt : 0.f;
     }
     vec3_t predicted, before;
     cp.drawing = clientActive(ctx, cp) && replay(ctx, cp, predicted, before);

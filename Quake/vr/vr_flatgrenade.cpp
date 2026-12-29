@@ -235,7 +235,7 @@ void flatgrenadeReport_f()
 // wind-up, a quick grenade wound up by the key; -1 none.
 [[nodiscard]] int aimHand(int stat)
 {
-    if (key_dest != key_game || !flatplay::keyHeld(vr_flat_key_throw))
+    if (Key_SeatDest() != key_game || !flatplay::keyHeld(vr_flat_key_throw))
     {
         return -1;
     }
@@ -253,8 +253,8 @@ void flatgrenadeReport_f()
 
 void fuseAction(int stat, float dt, int buttons, bool key)
 {
-    auto&      g        = gs();
-    const bool enabled  = key_dest == key_game && !flatholster::open() && !weaponwheel::isOpen() && !flatswap::busy();
+    auto& g = gs();
+    const bool enabled = Key_SeatDest() == key_game && !flatholster::open() && !weaponwheel::isOpen() && !flatswap::busy();
     const bool throwing = ((stat >> 4) & 3) != 0;
     if (enabled && !key && !throwing && !g.throwKeyDown && g.fuseHand < 0 && heldHand() < 0 && (buttons & ~g.buttonsWas))
     {
@@ -309,7 +309,7 @@ void fuseAction(int stat, float dt, int buttons, bool key)
 void throwKey(int stat, float dt)
 {
     const int buttons = (client::mainButton() ? 1 : 0) | (client::offhandButton() ? 2 : 0);
-    bool      key     = key_dest == key_game && flatplay::keyHeld(vr_flat_key_throw);
+    bool      key     = Key_SeatDest() == key_game && flatplay::keyHeld(vr_flat_key_throw);
     const int light   = lighter::heldHand();
     if (!key)
         gs().dropLight = false;
@@ -395,7 +395,7 @@ void throwKey(int stat, float dt)
 // Hold mode (vr_flat_grab_hold 1): impulse 97 on press (and retry while searching), impulse 98 on release.
 void pullKey(int stat)
 {
-    const bool down          = key_dest == key_game && flatplay::keyHeld(vr_flat_key_pull);
+    const bool down          = Key_SeatDest() == key_game && flatplay::keyHeld(vr_flat_key_pull);
     const bool holdMode      = vr_flat_grab_hold.value != 0.f;
     const bool grabOff       = (stat & 256) != 0;
     const bool grabMain      = (stat & 512) != 0;
@@ -529,7 +529,7 @@ void frame(bool on)
     }
 
     // G: the game picks the hand and runs it (QC VR_FlatGrenade_Key).
-    const bool down = key_dest == key_game && flatplay::keyHeld(vr_flat_key_grenade);
+    const bool down = Key_SeatDest() == key_game && flatplay::keyHeld(vr_flat_key_grenade);
     if (down && !gs().keyDown)
     {
         gs().presses++;

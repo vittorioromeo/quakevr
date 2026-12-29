@@ -23,7 +23,7 @@ Quake/vr/vr_meleeshow_server.cpp|subscriptions PerConnection Requests belong to 
 Quake/vr/vr_disarmviz_server.cpp|frames SharedWorld QC disarm shapes belong to the server map.
 Quake/vr/vr_disarmviz_server.cpp|poses PerConnection Hover and fist measurements clear on slot reuse.
 Quake/vr/vr_slide_server.cpp|players PerConnection Slide motion and input clear on slot reuse and server map reset.
-Quake/vr/vr_coopmarkers_server.cpp|sentAt PerConnection Position send cadence belongs to the receiving connection and expires on slot reuse.
+Quake/vr/vr_coopmarkers_server.cpp|schedules PerConnection Position send cadence belongs to the receiving connection and expires on slot reuse.
 Quake/vr/vr_goresound_server.cpp|voices SharedWorld Per-entity sound cooldowns and mute intervals expire with the server map.
 Quake/vr/vr_attach_server.cpp|broadcast SharedWorld Attachment change tracking belongs to one server map. Joining clients receive an independent snapshot.
 Quake/vr/vr_navfollow.cpp|routes SharedWorld Bot plans and outbound paths belong to this server world.
@@ -269,6 +269,7 @@ Quake/vr/vr_netsnap.cpp|serverSlots PerConnection Snapshot bases, interpolation 
 Quake/vr/vr_netsnap.cpp|encoder SharedWorld One serial encoder reuses work buffers and counts records by world entity.
 Quake/vr/vr_netsnap.cpp|packet SharedWorld A snapshot under construction references a single world and its current recipient.
 Quake/vr/vr_netsnap.cpp|selftestScratch SharedWorld Console codec tests reuse snapshot buffers while the world is loaded.
+Quake/vr/vr_server.cpp|worldClips SharedWorld Encoded clips refer to the current entity pass and are invalidated before the next pass.
 Quake/vr/vr_server.cpp|datagrams SharedWorld Server broadcast buffers hold frame offsets and entity references from one world.
 Quake/vr/vr_server.cpp|referrers SharedWorld Cached record owners are edict indices valid only in this world.
 Quake/vr/vr_server.cpp|precaches SharedWorld Late asset names and their published indices are valid only until the next map or load.
@@ -885,3 +886,6 @@ Quake/vr/vr_achievements.cpp|session Device One Steam account and one list of ac
 Quake/game/vr_achieve.cpp|sink SharedWorld Where the achievements test counts what would be told; set only within its command.
 Quake/steam.c|steam_blocked NativeProcess Whether this run may contact Steam: one Steam for the process.
 Quake/steam.c|steam_contacts NativeProcess The same: how often it was contacted.
+Quake/game/vr_armedgrunt.cpp|friendReleases SharedWorld Each server monster remembers the blocking actor across its firing checks until the next map or load.
+Quake/game/vr_leanaim.cpp|leanPlayer SharedWorld The authoritative monster tracks one target lifetime across all players on the map.
+Quake/game/vr_stealth.cpp|evidence SharedWorld Monster evidence tracks every player's beams and suspect lifetimes on this server map.

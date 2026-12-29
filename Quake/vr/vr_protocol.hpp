@@ -126,7 +126,7 @@ enum SvcQuakeVr : int
     QVR_SVC_PACKAGE = 44, // [string sha256, "" none]: the Map Library package the server's map is played from (mapinstall::active()),
                           // before its svc_serverinfo, to each remote client (vr_mpdownload.cpp: a client mounts or installs
                           // it, then joins again); read whatever protocol the last server had, reliable
-    QVR_SVC_MOVEACK = 45,  // [long seq][long press id]: the newest of this client's QVR_CLC_MOVES the server read
+    QVR_SVC_MOVEACK = 45,  // [varint seq][varint press id]: the newest of this client's QVR_CLC_MOVES the server read
                            // (vr_netmove.cpp: the base of its next deltas), in each datagram
     QVR_SVC_SNAPSHOT = 46, // [varint seq][varint seq - base, 0 none][varint body bytes][body]: a remote client's player
                            // state, entities and the others' avatars this frame, delta-coded against the snapshot it
@@ -139,6 +139,9 @@ enum SvcQuakeVr : int
                         // its end marker][byte len][len bytes: an Opus frame, 20 ms]): another player's voice
                         // (vr_voicerelay.cpp, vr_voicechat.cpp; unreliable, under his voice budget, B10v; a count of 0:
                         // a speaker he muted talks, his frames not sent him)
+    // Protocol 83 adds mask bits 4/8 and appends each ragdoll grip after the regular places:
+    // short entity, byte part|32 kept|64 tug, short3 local anchor *64, packed rotation,
+    // then only for tug, short stretch *1024 and long3 world target *8.
     QVR_SVC_HELDPLACE = 49, // [byte hands: 1 off, 2 main] then each [short entity][short3 its place in the hand * 64:
                             // forward, left, up][short3 its forward * 32767][short3 its left * 32767]: what a remote client's
                             // hands hold, where the server places it in them (vr_held.cpp; a snapshot record, multiplayer only, B27)
@@ -237,7 +240,7 @@ enum SvcQuakeVr : int
     QVR_SVC_FLAIL     = 77,  // Opt-in holder only. [byte hand bits][per hand: short3 offset *64, char4 quaternion *127]
     QVR_SVC_TOOLCATALOG = 75,    // Opt-in reliable answer to vr_toolact armed. [long generation][byte kind, 255 roster]
                                  // followed by bounded catalogue rows or this kind's two posed weapons.
-    QVR_SVC_SKEWER_LOAD    = 81, // opt-in after HELDPLACE: [byte hands][short3 per loaded hand, kg, kg*m, kg*m² * 256]
+    QVR_SVC_SKEWER_LOAD    = 81, // after HELDPLACE: [byte hands][short3 per loaded hand, kg, kg*m, kg*m² * 256]
     QVR_SVC_WORLDTEXT_LOOK = 74, // [short handle][byte worldtext::Look, + 128 greyed][float2 the room its letters have]
 };
 inline constexpr int ADHUD_DATA = 1 << 13; // STAT_QVR_ADHUD: AD's data in play on the server (vr_ad.cpp clientDataInPlay)

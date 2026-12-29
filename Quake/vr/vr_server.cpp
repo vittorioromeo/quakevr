@@ -47,6 +47,7 @@
 #include "vr_ledges.hpp"
 #include "vr_meleeshow.hpp"
 #include "vr_mapcheck.hpp"
+#include "vr_mapcheck_files.hpp"
 #include "vr_coopmarkers.hpp"
 #include "vr_move.hpp"
 #include "vr_moveguard.hpp"
@@ -1367,10 +1368,11 @@ extern "C" void VR_WriteScoped(sizebuf_t* msg, int local, int snap)
         }
         SZ_Write(msg, r.roomBuf + at, len);
     }
-    if (snap)
-    {
-        qvr::netsnap::serverCharge(msg->cursize); // (the datagram whole: off his rate, B12)
-    }
+}
+
+extern "C" void VR_SnapCharge(int bytes)
+{
+    qvr::netsnap::serverCharge(bytes);
 }
 
 // A remote client's snapshot (vr_netsnap.cpp; MP_PLAN.md, B7b).
@@ -2286,6 +2288,22 @@ static_assert(MAX_MSGLEN <= NET_MAXMESSAGE, "a backlog's part is sent as one rel
 
 struct ReliableBacklog
 {
+    int head{};
+    int firstPart{};
+    int remaining() const
+    {
+        return static_cast<int>(data.size()) - head;
+    }
+    void compact()
+    {
+        if (head == 0 || head < remaining())
+            return;
+        data.erase(data.data(), data.data() + head);
+        ends.erase(ends.data(), ends.data() + firstPart);
+        for (int& end : ends)
+            end -= head;
+        head = firstPart = 0;
+    }
     za::Vector<za::U8> data;       // whole messages, oldest first
     za::Vector<int>    ends;       // the end of each frame's part in data, ascending (each a message boundary)
     double             since{0.0}; // when it began
@@ -2306,7 +2324,7 @@ seat::PerConnection<ReliableStat, seat::Replication::Authoritative> reliableStat
 
 int backlogBytes(int slot)
 {
-    return slot >= 0 && slot < MAX_SCOREBOARD ? static_cast<int>(backlogs.get(slot).data.size()) : 0;
+    return slot >= 0 && slot < MAX_SCOREBOARD ? backlogs.get(slot).remaining() : 0;
 }
 
 void noteReliable(int slot, int cursize, bool sendsNow)
@@ -2420,12 +2438,13 @@ extern "C" int VR_ReliableBacklog(client_t* client, int maysend)
     }
     if (m.cursize > 0)
     {
+        b.compact();
         b.data.insert(b.data.data() + b.data.size(), m.data, m.data + m.cursize);
         b.ends.pushBack(static_cast<int>(b.data.size()));
         SZ_Clear(&m);
         reliableStats.get(slot).last = 0;
     }
-    if (static_cast<int>(b.data.size()) > backlogMost)
+    if (b.remaining() > backlogMost)
     {
         m.overflowed = true; // (VR_ReliableOverflowed says why; he is dropped)
         return 0;
@@ -2436,31 +2455,25 @@ extern "C" int VR_ReliableBacklog(client_t* client, int maysend)
     }
     // The longest run of whole parts that fits one message (a part is at most his message's maxsize, MAX_MSGLEN).
     int n     = 0;
-    int parts = 0;
-    while (parts < static_cast<int>(b.ends.size()) && b.ends[parts] <= MAX_MSGLEN)
-    {
-        n = b.ends[parts++];
-    }
-    if (parts == 0)
+    int parts = b.firstPart;
+    while (parts < static_cast<int>(b.ends.size()) && b.ends[parts] - b.head <= MAX_MSGLEN)
+        n = b.ends[parts++] - b.head;
+    if (parts == b.firstPart)
     {
         m.overflowed = true; // (can't be: a part larger than his message's buffer)
         return 0;
     }
     sizebuf_t part{};
-    part.data    = b.data.data();
+    part.data    = b.data.data() + b.head;
     part.cursize = n;
     part.maxsize = n;
     if (NET_SendMessage(client->netconnection, &part) == -1)
     {
         return -1;
     }
-    b.data.erase(b.data.data(), b.data.data() + n);
-    b.ends.erase(b.ends.data(), b.ends.data() + parts);
-    for (int& e : b.ends)
-    {
-        e -= n;
-    }
-    if (!b.data.empty())
+    b.head += n;
+    b.firstPart = parts;
+    if (b.remaining() > 0)
     {
         return 1;
     }
@@ -2927,7 +2940,7 @@ void applyLatePress(client_t* client, const netmove::Press& p)
 }
 
 // QVR_CLC_MOVES: each move not run yet, its NetQuake part then its VR block (as a clc_move is).
-void applyNetMove(client_t* client, const netmove::WireMove& m, bool /*newest*/)
+void applyNetMove(client_t* client, const netmove::WireMove& m)
 {
     VR_ApplyClientMove(client, m.time, &m.viewAngles[0], m.forward, m.side, m.up, m.buttons, m.impulse);
     const netmove::Came came = netmove::serverCame();
@@ -3447,9 +3460,40 @@ extern "C" int VR_EntityUpdateBits(edict_t* ent)
     {
         bits |= U_QVR_MOVEFRAME; // in the air: its move drawn over the frame, its frames over its think's time
     }
-    if (svs.maxclients > 1 && sendsHose(ent, f))
+    if ((isDedicated || svs.maxclients > 1) && sendsHose(ent, f))
         bits |= static_cast<int>(U_QVR_HOSE);
     return bits;
+}
+
+// All recipients observe the same world prop. Reuse the program query
+// within this send pass only. Collisions just evict an older result.
+namespace
+{
+struct WorldClip
+{
+    const edict_t* entity{};
+    const edict_t* instance{};
+    float          weapon{};
+    int            capacity{};
+};
+struct ClipTable
+{
+    WorldClip slots[256]{};
+};
+seat::SharedWorld<ClipTable, seat::Replication::Authoritative> worldClips{"world clip cache"};
+
+int worldClipSize(edict_t* ent, edict_t* inst)
+{
+    auto& item = worldClips.get().slots[NUM_FOR_EDICT(ent) % 256];
+    if (item.entity != ent || item.instance != inst || item.weapon != ent->v.weapon)
+        item = {ent, inst, ent->v.weapon, clipSizeOf(ent->v.weapon, inst)};
+    return item.capacity;
+}
+} // namespace
+
+extern "C" void VR_BeginEntityPass()
+{
+    worldClips.get() = {};
 }
 
 extern "C" void VR_WriteEntityUpdate(sizebuf_t* msg, edict_t* ent, int bits)
@@ -3536,7 +3580,7 @@ extern "C" void VR_WriteEntityUpdate(sizebuf_t* msg, edict_t* ent, int bits)
         // Its clip: the rounds in it, shown on its ammo screen as a held gun's (vr_view.cpp setupWorldWeapons).
         MSG_WriteByte(msg, CLAMP(0, static_cast<int>(inst ? fieldFloatOr(inst, f.wi_clip, 0.f) : 0.f), 255));
         // Its magazine's size (its kind's own: the ammo screen's low and empty colours, known before it was ever held).
-        MSG_WriteByte(msg, clipSizeOf(ent->v.weapon, inst));
+        MSG_WriteByte(msg, worldClipSize(ent, inst));
     }
     if (bits & U_QVR_SSGOPEN)
     {
@@ -4651,6 +4695,8 @@ void init()
 // Everything precached while loading is in the serverinfo that clients receive.
 void onSpawnServerAfterLoad()
 {
+    if (isDedicated || svs.maxclients > 1)
+        mapcheck::prepareServerMap();
     precaches.get().models = precacheCount(sv.model_precache);
     precaches.get().sounds = precacheCount(sv.sound_precache);
     precaches.get().recent.clear();

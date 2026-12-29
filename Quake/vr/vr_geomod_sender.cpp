@@ -294,7 +294,7 @@ mem::Reset serverWorldReset{"geomod net", mem::ResetEvent::ServerWorld, mem::Res
 
 [[nodiscard]] bool recordsHere()
 {
-    return sv.active && svs.maxclients > 1;
+    return sv.active && (isDedicated || svs.maxclients > 1);
 }
 
 void commit(Op&& op)

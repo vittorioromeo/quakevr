@@ -32,4 +32,5 @@ za::U64 companionHash(const char* path);
 Hashes  hashesOf(const char* map);
 void    printHashes(const char* map); // vr_mapcheck's line (a client's and a dedicated server's)
 void    registerServer();
+void    prepareServerMap();
 } // namespace qvr::mapcheck

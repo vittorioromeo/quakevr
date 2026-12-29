@@ -100,7 +100,9 @@ qsocket_t *Loop_Connect (const char *host, net_connect_t *request)
 	if (!net || Q_strcmp(host,"local") != 0)
 		return NULL;
 
-	net->loopconnect = true;
+	// An accepted server half owns the old disconnect until SV_DropClient drains it.
+	if (net->loopserver || net->loopclient)
+		return NULL;
 
 	if (!net->loopclient)
 	{
@@ -120,6 +122,7 @@ qsocket_t *Loop_Connect (const char *host, net_connect_t *request)
 	{
 		if ((net->loopserver = NET_NewQSocket ()) == NULL)
 		{
+			NET_Close (net->loopclient);
 			Con_Printf("Loop_Connect: no qsocket available\n");
 			return NULL;
 		}
@@ -145,6 +148,7 @@ qsocket_t *Loop_Connect (const char *host, net_connect_t *request)
 	net->loopclient->driverdata = (void *)net->loopserver;
 	net->loopserver->driverdata = (void *)net->loopclient;
 
+	net->loopconnect = true;
 	return net->loopclient;
 }
 // QVR END
@@ -303,7 +307,14 @@ void Loop_Close (qsocket_t *sock)
 	if (!net)
 		return;
 	if (sock == net->loopclient)
+	{
 		net->loopclient = NULL;
+		if (net->loopconnect)
+		{
+			net->loopconnect = false;
+			NET_Close (net->loopserver);
+		}
+	}
 	else if (sock == net->loopserver)
 		net->loopserver = NULL;
 }

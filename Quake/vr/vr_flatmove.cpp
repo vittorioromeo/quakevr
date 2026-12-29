@@ -426,7 +426,7 @@ ClientState flatmoveClient; // seat-shared: the frame-driven tests' own (one at 
 
 [[nodiscard]] bool keyHeld(const cvar_t& c)
 {
-    return key_dest == key_game && flatplay::keyHeld(c);
+    return Key_SeatDest() == key_game && flatplay::keyHeld(c);
 }
 
 [[nodiscard]] glm::vec3 levelRight(float yawDeg)

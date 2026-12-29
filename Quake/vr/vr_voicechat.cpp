@@ -188,9 +188,13 @@ struct SeatVoiceListen // the seat's (seat::Part::VoiceListen; splitscreen phase
 {
     ListenSent listenSent;
 };
+seat::Seat& voiceSeat()
+{
+    return seat::current();
+}
 SeatVoiceListen& seatListen()
 {
-    return qvr::seat::part<SeatVoiceListen>(qvr::seat::current(), qvr::seat::Part::VoiceListen);
+    return seat::part<SeatVoiceListen>(voiceSeat(), qvr::seat::Part::VoiceListen);
 }
 
 } // namespace
@@ -2882,6 +2886,9 @@ void frame()
 
 void writeClient(sizebuf_t* buf)
 {
+    // One capture device and retry queue, owned by the primary seat.
+    if (voiceSeat().index != 0)
+        return;
     if (!active() || cls.signon != SIGNONS)
     {
         cap.againCount = 0;

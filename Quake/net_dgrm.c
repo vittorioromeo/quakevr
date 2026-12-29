@@ -621,7 +621,8 @@ static void NET_Stats_f (void)
 		// QVR BEGIN: (B23, review O1) the shared socket's counts
 		Con_Printf("server queue drops         = %i\n", sharedQueueDrops); // QVR (B23)
 		Con_Printf("server socket reads        = %i\n", sharedReads); // QVR (review O1)
-		Con_Printf("server queue nodes         = %i made, %i kept\n", packetPoolAllocs, packetPoolCount); // QVR (review O2)
+		Con_Printf("server queue nodes         = %i live, %i peak, %i small used, %i large made, %i large kept\n",
+			packetPool.live, packetPool.peak, packetPool.used, packetPool.largeAllocs, packetPool.largeKept);
 		Con_Printf("out of window              = %i\n", outOfWindow); // QVR (review 2026-11-18, finding 2)
 		// QVR END
 	}
