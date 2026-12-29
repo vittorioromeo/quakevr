@@ -548,9 +548,7 @@ struct Raw
                     rotation(part.rot, true);
                     real(part.length);
                 }
-            for (auto& part : m.legs.shape)
-                for (auto& corner : part)
-                    vector(corner);
+            word(m.legs.revision);
         }
     }
 };
@@ -561,6 +559,9 @@ static_assert(
     movefields::populate(m);
     movefields::Coverage fields;
     Raw<RawOp::Inspect>{.coverage = &fields}.move(m);
+    for (auto& part : m.legs.shape) // supplied by the slot's calibration, even for loopback
+        for (auto& corner : part)
+            fields.touch(corner);
     return fields.complete(m);
 }(),
     "clc_move: raw move codec missed a VrMove field");

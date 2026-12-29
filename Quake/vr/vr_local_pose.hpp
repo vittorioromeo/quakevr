@@ -3,6 +3,7 @@
 #include <glm/fwd.hpp>
 namespace qvr
 {
+struct VrLegs;
 namespace heldpose
 {
 struct Placement;
@@ -30,6 +31,7 @@ struct Receiver
     void (&fist)(int slot, int hand, const za::Vector<glm::vec4>&);
     void (&frame)(int slot, int hand, const grip::HandFrame&);
     void (&rig)(int slot, int hand, const gripfit::PlayerRig&);
+    void (&legs)(int slot, const VrLegs&);
     void (&printDrawn)();
     void (&printPreferences)();
     void (&printAvatars)();

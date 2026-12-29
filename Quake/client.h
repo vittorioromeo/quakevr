@@ -180,7 +180,7 @@ typedef struct
 // the client_state_t structure is wiped completely at every
 // server signon
 //
-typedef struct
+typedef struct client_state_s // QVR: explicit recipient for per-seat message parsers
 {
 	int			movemessages;	// since connecting to this server
 								// throw out the first couple, so the player
@@ -289,12 +289,12 @@ typedef struct
 	// player markers of players out of this client's sight; qvr_playerpos_time: cl.mtime[0] when read (0: none)
 	vec3_t		qvr_playerpos[MAX_SCOREBOARD];
 	double		qvr_playerpos_time[MAX_SCOREBOARD];
-	int			qvr_playerhue[MAX_SCOREBOARD];	// splitmenu2: each player's Player Effects Hue byte as sent with his place, + 1 (0: none; vr_playercolour.hpp)
+	int			qvr_playerhue[MAX_SCOREBOARD];	// splitmenu2: each player's Player Effects Hue byte in QVR_SVC_PLAYERCOLOURS, + 1 (0: none; vr_playercolour.hpp)
 	int			qvr_playersat[MAX_SCOREBOARD];	// fxhsl: ... and his Player Effects Saturation and Lightness bytes, + 1 (0: none,
 	int			qvr_playerlight[MAX_SCOREBOARD];	// his defaults: an older server's QVR_SVC_PLAYERPOS; vr_playercolour.hpp)
 	int			qvr_playerflags[MAX_SCOREBOARD];	// clothhue: his colour's flags (QVR_SVC_PLAYERCOLOURS), + 1 (0: none: an older server's, drawn as before)
 	int			qvr_teammode;	// clothhue: 1 the server's game is a team game (deathmatch with teamplay): colours by team (vr_playercolour.hpp)
-	int			qvr_playerscheme[MAX_SCOREBOARD];	// nameicons: each player's control scheme as sent with his place (0: none; vr_playerscheme.hpp)
+	int			qvr_playerscheme[MAX_SCOREBOARD];	// nameicons: each player's control scheme in QVR_SVC_PLAYERCOLOURS (0: none; vr_playerscheme.hpp)
 	int			qvr_playerpos_count;	// the messages read (vr_coop_markers_report)
 	qboolean	qvr_aimthrough;	// throughgate: the server follows a teleport's aim through teleporters itself (vr_teleport_aim.hpp serverWriteAll; an older one never says so)
 	// QVR END

@@ -4,8 +4,6 @@
 #include "vr_progs.hpp"
 #include "vr_api_proto.h"
 #include "vr_protocol.hpp"
-#include "vr_playercolour.hpp"
-#include "vr_playerscheme.hpp"
 #include "vr_geom.hpp"
 #include "tunables/vr_tunables_misc_c.hpp"
 #include "protocol.h"
@@ -48,14 +46,14 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
     {
         return;
     }
-    constexpr int recBytes = 1 + 3 * 4 + 4;
+    constexpr int recBytes = 1 + 3 * 4;
     const int     room     = (msg->maxsize - msg->cursize - 3) / recBytes;
     if (room <= 0)
         return;
     const int start   = msg->cursize;
     int       written = 0;
     MSG_WriteByte(msg, protocol::svc_quakevr);
-    MSG_WriteByte(msg, protocol::QVR_SVC_PLAYERPOS2); // (fxhsl; QVR_SVC_PLAYERPOS, without the colour, only read)
+    MSG_WriteByte(msg, protocol::QVR_SVC_PLAYERPOS3);
     MSG_WriteByte(msg, 0);
     const int slots = svs.maxclients < MAX_SCOREBOARD ? svs.maxclients : MAX_SCOREBOARD;
     for (int j = 0; j < slots && written < room; ++j)
@@ -76,10 +74,6 @@ extern "C" void VR_WritePlayerPositions(sizebuf_t* msg, client_s* client)
         {
             MSG_WriteCoord(msg, at[k], sv.protocolflags);
         }
-        MSG_WriteByte(msg, playercolour::hueByte(i));    // (his Player Effects Hue: his marker's colour; 255 none)
-        MSG_WriteByte(msg, playerscheme::schemeByte(i)); // (nameicons: his control scheme, his marker's icon; 0 none)
-        MSG_WriteByte(msg, playercolour::satByte(i));    // (fxhsl: his saturation and lightness; 255 none)
-        MSG_WriteByte(msg, playercolour::lightByte(i));
         ++written;
     }
     if (!written)

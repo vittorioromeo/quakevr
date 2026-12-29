@@ -201,17 +201,15 @@ enum SvcQuakeVr : int
                              // carried): the carrier's fingers wrap it, the piece drawn through the fist
                              // (vr_climbrope.cpp, ropephys2), as QVR_SVC_CLIMBROPE's
     QVR_SVC_PLAYERPOS2 = 65, // as QVR_SVC_PLAYERPOS, each record then [byte saturation * 100, 255 none][byte lightness
-                             // * 200, 255 none]: the player's colour whole (vr_playercolour.hpp, fxhsl; the server
-                             // writes this one; QVR_SVC_PLAYERPOS still read, a demo's: the defaults), unreliable
-    QVR_SVC_ROPEREST = 66,   // [short entity][byte count, 0: every piece the same, one float follows][count floats]: a
+                             // * 200, 255 none]. This and PLAYERPOS are read from older demos.
+    QVR_SVC_PLAYERPOS3 = 82, // [byte count] x [byte client slot, coord3 origin]. Appearance is in PLAYERCOLOURS.
+    QVR_SVC_ROPEREST   = 66, // [short entity][byte count, 0: every piece the same, one float follows][count floats]: a
                            // climbing rope's pieces' rest lengths (units), after its QVR_SVC_CLIMBROPE when they changed,
                            // every 0.5 s and in the spawn message; the client lays its drawn links and braid by them
                            // (vr_climbrope.cpp, chainbunch3; a demo without it: each piece's longest seen, as before)
-    QVR_SVC_PLAYERCOLOURS = 67, // [byte flags: 1 a team game][byte count][count x: byte slot, byte hue / 2 (255 none),
-                                // byte saturation * 100, byte lightness * 200 (255 none), byte flags (1 clothes in his
-                                // colour)]: every player's colour, in every game (deathmatch too: QVR_SVC_PLAYERPOS2
-                                // is co-op's), when one changes and to a joining client (vr_playercolour.cpp, clothhue;
-                                // a demo without it: the clothes as before), reliable
+    QVR_SVC_PLAYERCOLOURS = 67, // Reliable, on change and on join. [byte flags (1 team game, 2 has schemes), byte
+                                // count] then each slot's byte id, hue / 2, saturation * 100, lightness * 200
+                                // (255 absent), flags (bit 0 coloured clothes, bits 1..2 control scheme).
     QVR_SVC_RIGSEQ = 37,    //[short entity][byte 1 start, 0 stop][start: string name][float server time]: a Rig Studio
                             // sequence started on a monster by QC, or stopped (vr_rigseq.cpp), reliable
     QVR_SVC_FLATPRESS = 68, // [short player entity][short button edict, 0 none][lo/hi, 6 floats: the button's box]:

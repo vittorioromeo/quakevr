@@ -57,7 +57,7 @@ struct Coverage
     QVR_CHECK_FIELDS(bodyaction::State, kind, flags, since, speed, aimRel, normal, ahead)
     QVR_CHECK_FIELDS(VrKick, flags, hip, foot)
     QVR_CHECK_FIELDS(VrLegs::Part, at, rot, length)
-    QVR_CHECK_FIELDS(VrLegs, shown, part, shape)
+    QVR_CHECK_FIELDS(VrLegs, shown, part, shape, revision)
     QVR_CHECK_FIELDS(VrBodyPose, valid, yaw, headHeight, standingHeight, leanHold, action)
     QVR_CHECK_FIELDS(VrDrawnHolsters, valid, at, weapons, mirrored, model, frame, skin, origin, angles)
     QVR_CHECK_FIELDS(VrDrawnGear, shown, mirrored, model, frame, skin, scale, origin, angles, pouchKind, pouchCount, pouchKind2, pouchCount2, wrist)

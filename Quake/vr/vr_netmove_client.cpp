@@ -538,6 +538,7 @@ void selftest_f()
         move.legs.shown       = strike ? 0 : 63;
         move.legs.part[1][2]  = {{4.f, -5.f, -22.5f}, {0.8f, 0.f, 0.6f, 0.f}, 1.05f};
         move.legs.shape[2][3] = {7.25f, -1.5f, -2.75f};
+        move.legs.revision    = strike ? 0 : 39999;
         quantize(t.m, t.q);
         raw.cursize = 0;
         writeDelta(&raw, t.base, t.q);
@@ -552,7 +553,7 @@ void selftest_f()
                  t.back.vr.legs.part[1][2].at == move.legs.part[1][2].at &&
                  za::fabs(glm::dot(t.back.vr.legs.part[1][2].rot, move.legs.part[1][2].rot)) > 0.9999f &&
                  za::fabs(t.back.vr.legs.part[1][2].length - 1.05f) < 0.001f &&
-                 t.back.vr.legs.shape[2][3] == move.legs.shape[2][3];
+                 t.back.vr.legs.revision == move.legs.revision && t.back.vr.legs.shape[2][3] == glm::vec3{0.f};
         t.base = t.q;
     }
     check(feet, "drawn legs, tracked sweep, then drawn legs round trip through remote deltas");

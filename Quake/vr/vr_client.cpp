@@ -692,7 +692,7 @@ void poseMove(VrMove& move)
         // Flat screen: the server walks by these (VR_MoveAngles), so they are the view's as it is sent, as Quake's
         // .v_angle: the hands' state was taken at the frame's start, before this frame's mouse turned the view (the
         // first move after a turn went the old way, and the walk lined up with the view 80 ms late: vr_inputlag_test turn).
-        move.headAngles = {cl.viewangles[0], cl.viewangles[1], cl.viewangles[2]};
+        move.headAngles = geom::vec(ctx.client().viewangles);
     }
     move.vrYaw     = hands::playSpaceYaw();
     move.origin    = hs.playerOrigin;
@@ -705,6 +705,8 @@ void poseMove(VrMove& move)
     if (ctx.index() == 0 && (!move.kick.flags || move.kick.tracked()) && vrActive())
     {
         slimelegs::contacts(move.legs, move.origin, view::netDrawnShift(move.origin));
+        if (move.legs.shown)
+            clientprefs::sendLegs(ctx, move.legs);
     }
 
     // The server walks the player by this over its frame (units per second).
@@ -719,7 +721,7 @@ void poseMove(VrMove& move)
     }
     // The hands and weapons as drawn (last frame's view): the other players draw them so (MP_PLAN.md, B2b). Multiplayer
     // only (the server passes them on to nobody in single player: 2 bytes).
-    if (cl.maxclients > 1)
+    if (ctx.client().maxclients > 1)
     {
         // The beam and model capture below replace these offsets when present.
         move.lampLens = move.lamp.origin = move.origin;
@@ -1847,13 +1849,12 @@ extern "C" int VR_ParseServerMessage(int cmd)
             meleeshow::parseFoes();
             break; // Show Melee Arcs' armed swings (vr_meleeshow.cpp)
         case QVR_SVC_PLAYERPOS:
-            coopmarkers::parse(false);
-            break; // the other players' places (vr_coopmarkers.cpp): an older one's (a demo's), no saturation, lightness
         case QVR_SVC_PLAYERPOS2:
-            coopmarkers::parse(true);
-            break; // ... with their colours' saturation and lightness (fxhsl)
+        case QVR_SVC_PLAYERPOS3:
+            coopmarkers::parse(cl, subcmd);
+            break;
         case QVR_SVC_PLAYERCOLOURS:
-            playercolour::parseColours();
+            playercolour::parseColours(cl);
             break; // every player's colour and clothes flag, the team game's (clothhue)
         case QVR_SVC_CLIMBROPE:
             climbrope::parse();

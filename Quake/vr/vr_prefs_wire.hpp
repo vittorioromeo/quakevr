@@ -1,9 +1,12 @@
 // Both ends of the preferences and rig messages use this order and precision.
 #pragma once
 #include "vr_clientprefs.hpp"
+#include "vr_move.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "vr_grip.hpp"
 #include "vr_gripfit.hpp"
 #include "Zancle/Math/Abs.hpp"
+#include "Zancle/Math/Lround.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include <glm/vec4.hpp>
 namespace qvr::clientprefs::wire
@@ -132,6 +135,21 @@ constexpr int   maxFistSpheres    = 128;
 constexpr int   rigChunk          = 24;
 constexpr float rigStep           = 64.f;
 
+// All three hulls fit in one reliable string, at the same precision as a remote move.
+constexpr int legDigits = VrLegs::parts * VrLegs::corners * 3 * 4;
+static_assert(legDigits + 32 < 1024);
+struct LegFit
+{
+    VrLegs::Shape shape{};
+    za::U16       revision{};
+
+    void save(const VrLegs& legs)
+    {
+        ZA_MEMCPY(shape, legs.shape, sizeof(shape));
+        revision = legs.revision;
+    }
+};
+
 struct Fist
 {
     int   n{0};
@@ -201,6 +219,17 @@ inline void frameValues(const grip::HandFrame& f, float out[frameValueCount])
     {
         sum += za::abs(x);
     }
+    return sum;
+}
+
+// Compare all the hull coordinates at wire precision in vr_mp_prefs.
+[[nodiscard]] inline int legSum(const VrLegs::Shape& shape)
+{
+    int sum = 0, index = 0;
+    for (const auto& part : shape)
+        for (const auto& corner : part)
+            for (int k = 0; k < 3; ++k)
+                sum += ++index * static_cast<int>(za::lround(corner[k] * rigStep));
     return sum;
 }
 

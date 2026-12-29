@@ -1098,7 +1098,7 @@ void testFrame()
                 check(!Key_SeatOf(1)->down[testKey], "the desktop key let go in seat 2");
             }
             {
-                // Verify the icons the other seat actually received via QVR_SVC_PLAYERPOS2.
+                // Verify the icons the other seat actually received via QVR_SVC_PLAYERCOLOURS.
                 int scheme[2]{}, seen[2]{};
                 for (int s = 0; s < 2; s++)
                 {

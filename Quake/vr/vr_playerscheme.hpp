@@ -8,8 +8,8 @@
 //     gamepad when its seat is a pad's, or the desk seat's own pad was the device it last used, in_sdl.c's
 //     IN_SeatUsesGamepad; else keyboard and mouse) and sends it to its server when it changes ("vr_scheme <n>": live as
 //     the player picks up the pad or touches the keyboard);
-//   - the server keeps it by slot and sends it on with the other players' places (a byte in QVR_SVC_PLAYERPOS's records,
-//     beside the hue: QVR_NET_VERSION 55); each client keeps them in cl.qvr_playerscheme. Splitscreen seats, the mixed
+//   - the server keeps it by slot and sends changes reliably in QVR_SVC_PLAYERCOLOURS.
+//     Each client keeps them in cl.qvr_playerscheme. Splitscreen seats, the mixed
 //     desk seat and online players all take that one path.
 //   - the icons are a few flat four-cornered shapes in a 24 x 16 box (icon()): crisp at any size, drawn in the marker's
 //     colour with dark cut-outs, on the flat screen (Draw_FillQuad) and in a headset (text3d::queueOverlayShape).
@@ -40,7 +40,7 @@ constexpr int schemeCount = 4;
 void send(const SeatCtx& ctx); // the current seat's client, each move: its scheme to its server when it changed
 
 #ifdef QVR_SERVER_TU
-[[nodiscard]] int schemeByte(int slot); // the server: slot's scheme as QVR_SVC_PLAYERPOS sends it (0: none)
+[[nodiscard]] int schemeByte(int slot); // the server: slot's scheme as QVR_SVC_PLAYERCOLOURS sends it (0: none)
 void              init();               // the "vr_scheme" client command
 #endif
 

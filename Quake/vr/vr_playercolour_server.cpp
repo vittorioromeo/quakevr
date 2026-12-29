@@ -1,5 +1,6 @@
 #include "vr_api_core.h"
 #include "vr_playercolour.hpp"
+#include "vr_playerscheme.hpp"
 #include "q_types.h"
 #include "q_limits.h"
 #include "common.h"
@@ -28,7 +29,7 @@ struct Received
     int    clothes{-1};
 };
 seat::PerConnection<Received, seat::Replication::Replicated> received{"player colours"};
-// "vr_hue ...": a client's colour, kept for his slot (sent on with the places: QVR_SVC_PLAYERPOS2).
+// "vr_hue ...": a client's colour, kept for his slot (published in QVR_SVC_PLAYERCOLOURS).
 void hue_f()
 {
     if (cmd_source != src_client || !sv.active || !host_client || Cmd_Argc() < 2)
@@ -59,7 +60,8 @@ void serverWriteTable(sizebuf_t* msg)
     {
         count += svs.clients[i].active && svs.clients[i].spawned ? 1 : 0;
     }
-    MSG_WriteByte(msg, deathmatch.value != 0.f && teamplay.value != 0.f ? 1 : 0);
+    static_assert(playerscheme::schemeCount <= 4);
+    MSG_WriteByte(msg, 2 | (deathmatch.value != 0.f && teamplay.value != 0.f ? 1 : 0));
     MSG_WriteByte(msg, count);
     for (int i = 0; i < svs.maxclients && i < MAX_SCOREBOARD; i++)
     {
@@ -71,7 +73,8 @@ void serverWriteTable(sizebuf_t* msg)
         MSG_WriteByte(msg, hueByte(i));
         MSG_WriteByte(msg, satByte(i));
         MSG_WriteByte(msg, lightByte(i));
-        MSG_WriteByte(msg, serverColour(i) && received.get(i).clothes == 1 ? 1 : 0);
+        const int clothes = serverColour(i) && received.get(i).clothes == 1 ? 1 : 0;
+        MSG_WriteByte(msg, clothes | (playerscheme::schemeByte(i) << 1));
     }
 }
 

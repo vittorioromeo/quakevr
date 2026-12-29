@@ -2762,6 +2762,8 @@ namespace
     // move's origin (the server's of him when it has none), every speed a real arm's; what was held counted
     // (vr_mp_status's mp_guard). The listen host's own and single player's: as they come.
     VrMove bounded = sent;
+    if (bounded.legs.shown)
+        clientprefs::restoreLegs(clientNum, bounded.legs);
     if (client->netconnection && !isHostsOwn(client))
     {
         const glm::vec3 base = sent.origin != glm::vec3{0.f}

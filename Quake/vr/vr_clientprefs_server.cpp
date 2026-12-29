@@ -1,5 +1,7 @@
 #include "Zancle/Base/IntTypes.hpp"
 #include "vr_clientprefs.hpp"
+#include "vr_server.hpp"
+#include "vr_progs.hpp"
 #include "q_types.h"
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
@@ -50,6 +52,7 @@ namespace
 
 struct Received
 {
+    LegFit    legs[2]; // one revision of overlap for moves already in flight
     glm::vec4 fist[2][maxFistSpheres]{};
     float     values[prefCount]{};
     bool      has{};
@@ -64,6 +67,39 @@ constexpr float prefMost = 1e9f; // a preference's magnitude at most (none is ne
            : c >= 'a' && c <= 'f' ? c - 'a' + 10
            : c >= 'A' && c <= 'F' ? c - 'A' + 10
                                   : -1;
+}
+
+void storeLegs(int slot, const VrLegs& legs)
+{
+    received.get(slot).legs[legs.revision & 1].save(legs);
+}
+
+void legFit_f()
+{
+    if (cmd_source != src_client || !sv.active || !host_client || Cmd_Argc() != 3)
+        return;
+    const int   slot     = static_cast<int>(host_client - svs.clients);
+    const int   revision = Q_atoi(Cmd_Argv(1));
+    const char* hex      = Cmd_Argv(2);
+    if (slot < 0 || slot >= MAX_SCOREBOARD || revision < 1 || revision > 65535 || ZA_STRLEN(hex) != legDigits)
+        return;
+    VrLegs legs;
+    legs.revision = static_cast<za::U16>(revision);
+    for (auto& part : legs.shape)
+        for (auto& corner : part)
+            for (int k = 0; k < 3; ++k)
+            {
+                int bits = 0;
+                for (int d = 0; d < 4; ++d)
+                {
+                    const int digit = hexDigit(*hex++);
+                    if (digit < 0)
+                        return;
+                    bits = bits * 16 + digit;
+                }
+                corner[k] = static_cast<float>(static_cast<short>(bits)) / rigStep;
+            }
+    storeLegs(slot, legs);
 }
 
 // Decode into scratch so an incomplete command cannot change half a player's settings.
@@ -236,11 +272,23 @@ void prefsOf_f()
 } // namespace
 
 
+void restoreLegs(int slot, VrLegs& legs)
+{
+    const auto& fit = received.get(slot).legs[legs.revision & 1];
+    if (!legs.revision || fit.revision != legs.revision)
+    {
+        legs = {}; // an unreliable move can precede its calibration
+        return;
+    }
+    ZA_MEMCPY(legs.shape, fit.shape, sizeof(legs.shape));
+}
+
 void printReceived()
 {
     const auto& prefs = catalogue();
     if (sv.active)
     {
+        const progs::ServerVm vm;
         for (int slot = 0; slot < svs.maxclients && slot < MAX_SCOREBOARD; slot++)
         {
             if (!svs.clients[slot].active)
@@ -256,6 +304,8 @@ void printReceived()
                        fistSum(held::fistOf(player, 0)),
                        fistSum(held::fistOf(player, 1)),
                        held::playerFistGrabs(slot));
+            if (const auto* move = server::clientMove(player); move && move->legs.shown)
+                Con_Printf(" legrev=%d legsum=%d legmask=%d", move->legs.revision, legSum(move->legs.shape), move->legs.shown);
             for (int h = 0; h < 2; h++)
             {
                 const grip::HandFrame    f = grip::handFrameOf(player, h, h == 0);
@@ -325,6 +375,7 @@ void serverCommands()
                                        .fist             = held::setPlayerFist,
                                        .frame            = grip::setPlayerFrame,
                                        .rig              = gripfit::setPlayerRig,
+                                       .legs             = storeLegs,
                                        .printDrawn       = heldpose::printServer,
                                        .printPreferences = printReceived,
                                        .printAvatars     = mpavatar::calibration::printHosted,
@@ -334,6 +385,7 @@ void serverCommands()
     Cmd_AddCommand("vr_mp_prefs_of", prefsOf_f);
     Cmd_AddCommand_ClientCommand("vr_prefs", prefs_f);
     Cmd_AddCommand_ClientCommand("vr_rig", rig_f);
+    Cmd_AddCommand_ClientCommand("vr_legfit", legFit_f);
     Cmd_AddCommand_ClientCommand("vr_rigframe", rigFrame_f);
 }
 } // namespace qvr::clientprefs

@@ -300,7 +300,7 @@ bool clothesRows(const entity_t* e, float rows[4][4])
     return humlook::playerRows(e, col, hsl, rows);
 }
 
-void parseColours()
+void parseColours(client_state_s& recipient)
 {
     const int flags = MSG_ReadByte();
     const int count = MSG_ReadByte();
@@ -314,21 +314,25 @@ void parseColours()
         const int f     = MSG_ReadByte();
         if (slot >= 0 && slot < MAX_SCOREBOARD)
         {
-            listed[slot]             = true;
-            cl.qvr_playerhue[slot]   = hue == 255 ? 0 : hue + 1;
-            cl.qvr_playersat[slot]   = sat == 255 ? 0 : sat + 1;
-            cl.qvr_playerlight[slot] = light == 255 ? 0 : light + 1;
-            cl.qvr_playerflags[slot] = f + 1;
+            listed[slot]                    = true;
+            recipient.qvr_playerhue[slot]   = hue == 255 ? 0 : hue + 1;
+            recipient.qvr_playersat[slot]   = sat == 255 ? 0 : sat + 1;
+            recipient.qvr_playerlight[slot] = light == 255 ? 0 : light + 1;
+            recipient.qvr_playerflags[slot] = (f & 1) + 1;
+            if (flags & 2)
+                recipient.qvr_playerscheme[slot] = (f >> 1) & 3;
         }
     }
     for (int slot = 0; slot < MAX_SCOREBOARD; slot++)
     {
         if (!listed[slot])
         {
-            cl.qvr_playerflags[slot] = 0; // (not in the game: none)
+            recipient.qvr_playerflags[slot] = 0;
+            recipient.qvr_playerhue[slot] = recipient.qvr_playersat[slot] = recipient.qvr_playerlight[slot] = 0;
+            recipient.qvr_playerscheme[slot]                                                                = 0;
         }
     }
-    cl.qvr_teammode = flags & 1;
+    recipient.qvr_teammode = flags & 1;
 }
 
 bool slotColour(const int slot, Colour& out)

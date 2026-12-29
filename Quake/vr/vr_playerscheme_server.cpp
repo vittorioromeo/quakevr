@@ -12,7 +12,7 @@ namespace
 {
 seat::PerConnection<int, seat::Replication::Replicated> schemes{"control schemes"};
 static_assert(None == 0);
-// "vr_scheme <n>": a client's control scheme, kept for his slot (sent on with the places: QVR_SVC_PLAYERPOS)
+// "vr_scheme <n>": a client's control scheme, kept for his slot (sent reliably in QVR_SVC_PLAYERCOLOURS)
 void scheme_f()
 {
     if (cmd_source != src_client || !sv.active || !host_client || Cmd_Argc() < 2)

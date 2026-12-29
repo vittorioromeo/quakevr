@@ -257,13 +257,7 @@ constexpr void visitMove(WireMove& m, V& v)
             v.real(part.length, 1000.f);
         }
     }
-    for (auto& part : r.legs.shape)
-    {
-        for (glm::vec3& corner : part)
-        {
-            v.abs(corner, posScale);
-        }
-    }
+    v.integer(r.legs.revision);
 }
 
 struct Counter : movefields::Coverage
@@ -317,6 +311,9 @@ struct Counter : movefields::Coverage
     Counter  c;
     movefields::populate(m.vr);
     visitMove(m, c);
+    for (auto& part : m.vr.legs.shape) // supplied by the slot's calibration
+        for (auto& corner : part)
+            c.touch(corner);
     // Ammo counts are supplied by the server to avatars. Never trust a
     // client's copy of these fields or spend delta bits sending them up.
     c.touch(m.vr.gear.pouchKind);
@@ -561,7 +558,7 @@ void writeDelta(sizebuf_t* buf, const Quant& base, const Quant& q)
             top[g / 8] = static_cast<za::U8>(top[g / 8] | (1 << (g % 8)));
         }
     }
-    // One bit per 64 values. In particular unchanged leg hulls cost no payload.
+    // One bit per 64 values.
     static_assert(maxGroups <= 16 * 8);
     unsigned present = 0;
     for (int t = 0; t < (groups + 7) / 8; ++t)

@@ -49,7 +49,8 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    83 // (83: authoritative ragdoll grips in HELDPLACE. 82: sparse move masks and portal subscription. 81: a player's
+    84 // (84: reliable tracked leg hulls and teammate appearance. 83: authoritative ragdoll grips in HELDPLACE.
+       // 82: sparse move masks and portal subscription. 81: a player's
        // drawn legs in his moves (VrLegs), no more two sole centres; 80: svc_achievement sent (vr_achieve.h); 79:
        // cumulative press ID in MOVEACK, full per-player preference list. 78: coopsync: where an armed humanoid's head
        // looks at the end of its QVR_SVC_ARMPOSE, and a worn tank's or backpack's place on its wearer's chest bone in

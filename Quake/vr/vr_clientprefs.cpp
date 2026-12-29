@@ -27,6 +27,7 @@
 #include "vr_heldpose.hpp"
 #include "Zancle/Base/IsFinite.hpp"
 #include "Zancle/Base/Memcpy.hpp"
+#include "Zancle/Base/Memcmp.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
 #include "Zancle/Base/Strlen.hpp"
@@ -44,8 +45,9 @@ namespace
 {
 struct ClientprefsState
 {
-    static constexpr int seatInlineBytes = 4800; // previous wire frames and partial rig updates
+    static constexpr int seatInlineBytes = 4800 + sizeof(LegFit); // previous wire frames and partial rig updates
     // Client: what went up last.
+    LegFit legs;
     float  lastSent[prefCount]{};
     bool   sent{false};
     double nextSend{0.0};
@@ -100,8 +102,7 @@ void sendFrame(ClientprefsState& state)
         {
             return; // (no room: the next frame)
         }
-        MSG_WriteByte(&cls.message, clc_stringcmd);
-        MSG_WriteString(&cls.message, text);
+        client::forwardCommand(text);
         ZA_MEMCPY(state.frameSent[hand], v, sizeof(v));
         state.frameWasSent[hand] = true;
         state.nextFrameSend      = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));
@@ -182,8 +183,7 @@ void sendRig(ClientprefsState& state)
         {
             return; // (no room: the next frame)
         }
-        MSG_WriteByte(&cls.message, clc_stringcmd);
-        MSG_WriteString(&cls.message, text);
+        client::forwardCommand(text);
         state.nextChunk[hand] = last;
         if (last >= now.n)
         {
@@ -203,15 +203,17 @@ void mpPrefs_f()
     const auto& prefs = catalogue();
     const auto  ctx   = sendingSeat();
     auto&       state = outgoing.get(ctx);
-    if (cls.state == ca_connected && cl.viewentity > 0)
+    if (ctx.hasWorld() && ctx.client().viewentity > 0)
     {
         Con_Printf("mp_prefs_own: ent=%d sent=%d fist0=%d fist1=%d fistsum0=%.3f fistsum1=%.3f",
-                   cl.viewentity,
+                   ctx.client().viewentity,
                    state.sent ? 1 : 0,
                    static_cast<int>(held::fist(0).size()),
                    static_cast<int>(held::fist(1).size()),
                    fistSum(held::fist(0)),
                    fistSum(held::fist(1)));
+        if (state.legs.revision)
+            Con_Printf(" legrev=%d legsum=%d", state.legs.revision, legSum(state.legs.shape));
         for (int h = 0; h < 2; h++)
         {
             const grip::HandFrame    f = grip::handFrame(h, h == 0, true);
@@ -239,9 +241,49 @@ void mpPrefs_f()
     localReceiver().printPreferences();
 }
 } // namespace
+static bool readyToSend()
+{
+    return cls.state == ca_connected && cls.signon == SIGNONS && !cls.demoplayback;
+}
+
+void sendLegs(const SeatCtx& ctx, VrLegs& legs)
+{
+    auto& sent = outgoing.get(ctx).legs;
+    if (sent.revision && !ZA_MEMCMP(sent.shape, legs.shape, sizeof(sent.shape)))
+    {
+        legs.revision = sent.revision;
+        return;
+    }
+    legs.revision = sent.revision == 65535 ? 1 : static_cast<za::U16>(sent.revision + 1);
+    if (const int slot = ownSlot(); slot >= 0)
+        localReceiver().legs(slot, legs);
+    else
+    {
+        if (!readyToSend() || !client::roomForCommand(legDigits + 32))
+        {
+            legs.shown    = 0;
+            legs.revision = 0;
+            return; // the new pose cannot use the old shape, retry on the next tracked frame
+        }
+        char text[legDigits + 32];
+        int  n = q_snprintf(text, sizeof(text), "vr_legfit %d ", legs.revision);
+        for (const auto& part : legs.shape)
+            for (const auto& corner : part)
+                for (int k = 0; k < 3; ++k)
+                {
+                    const auto bits = static_cast<za::U16>(za::clamp(ZA_MATH_LROUNDF(corner[k] * rigStep), -32767L, 32767L));
+                    for (int shift = 12; shift >= 0; shift -= 4)
+                        text[n++] = "0123456789abcdef"[(bits >> shift) & 15];
+                }
+        text[n] = 0;
+        client::forwardCommand(text);
+    }
+    sent.save(legs);
+}
+
 void send(const SeatCtx& ctx)
 {
-    if (cls.state != ca_connected || cls.signon != SIGNONS || cls.demoplayback || (cl.maxclients <= 1 && ownSlot() >= 0))
+    if (!readyToSend() || (ctx.client().maxclients <= 1 && ownSlot() >= 0))
     {
         return;
     }
@@ -277,8 +319,7 @@ void send(const SeatCtx& ctx)
     text[n] = 0;
     if (!client::roomForCommand(n + 2))
         return;
-    MSG_WriteByte(&cls.message, clc_stringcmd);
-    MSG_WriteString(&cls.message, text);
+    client::forwardCommand(text);
     ZA_MEMCPY(state.lastSent, now, sizeof(now));
     state.sent     = true;
     state.nextSend = realtime + static_cast<double>(za::max(vr_net_avatarcal_interval.value, 0.f));
@@ -288,9 +329,10 @@ void joined(int local, int slot)
 {
     if (slot < 0 || slot >= MAX_SCOREBOARD || local < 0 || local >= seat::maxSeats)
         return;
-    const seat::Scope           scope{seat::at(local)};
-    [[maybe_unused]] const bool measured = heldpose::sendLocalOnJoin(slot);
-    const Receiver&             host     = localReceiver();
+    const seat::Scope scope{seat::at(local)};
+    outgoing.get(sendingSeat()).legs.revision = 0;
+    [[maybe_unused]] const bool measured      = heldpose::sendLocalOnJoin(slot);
+    const Receiver&             host          = localReceiver();
     for (int hand = 0; hand < 2; ++hand)
     {
         host.fist(slot, hand, held::fist(hand));

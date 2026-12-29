@@ -243,7 +243,8 @@ struct VrKick
 // The tracked legs as this client drew them, for the bodies that push things (vr_box3d_legs.cpp): each part a hull, its
 // corners round its joint (hip, knee, ankle) in the part's own axes (forward, left, up along its bone), units, taken
 // from the drawn mesh itself, unstretched (avatar::drawnLegs). The right leg's are the left's mirrored. The corners
-// stay the same for a whole game, so only the places go up with each move (the delta codec).
+// are a calibration. Only the revision and the moving parts go up with a move. The server restores
+// the matching hulls before the usual bounds checks and physics, or ignores uncalibrated contacts.
 struct VrLegs
 {
     static constexpr int    parts    = 3; // thigh, shin, foot
@@ -256,9 +257,11 @@ struct VrLegs
         glm::quat rot{1.f, 0.f, 0.f, 0.f};
         float     length{1.f}; // how much longer it is drawn along its bone (the leg fit, Leg IK Stretch)
     };
-    za::U8             shown{0}; // bit side (0 left) * parts + part: that part pushes things
-    Part               part[2][parts]{};
-    glm::vec3          shape[parts][corners]{};
+    za::U8 shown{0}; // bit side (0 left) * parts + part: that part pushes things
+    Part   part[2][parts]{};
+    using Shape = glm::vec3[parts][corners];
+    Shape              shape{};
+    za::U16            revision{};
     [[nodiscard]] bool has(int side, int which) const
     {
         return (shown & (1 << (side * parts + which))) != 0;

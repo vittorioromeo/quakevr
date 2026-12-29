@@ -2109,6 +2109,62 @@ def split_network(s):
     s.check("deltas resume", int(resumed["delta"]) > int(end["delta"]), str(resumed))
 
 
+def legfit(s):
+    """Tracked VR guest changes body build online. Compare reconstructed server hulls with the drawn model."""
+    import socket
+    import threading
+
+    sys.path.insert(0, os.path.dirname(HERE))
+    try:
+        from slimelegs_test import frame
+    finally:
+        sys.path.pop(0)
+    srv, _, b, ea, eb = join(s, flat="A", lag=70, jitter=24, loss=0.03, level="vrtesthall")
+    with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as probe:
+        probe.bind(("127.0.0.1", 0))
+        host = probe.getsockname()
+    stop = threading.Event()
+
+    def stream():
+        start = time.monotonic()
+        with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as sock:
+            while not stop.wait(0.012):
+                sock.sendto(frame(time.monotonic() - start, 0, 0, 0, "Left"), host)
+
+    def verify(last, what):
+        for _ in range(90):
+            own, sv = own_prefs(b), prefs_report(s, srv)
+            got = sv.get(eb, {})
+            if ("legrev" in own and own["legrev"] != last and got.get("legrev") == own["legrev"]
+                    and got.get("legmask") == 63):
+                s.check(what, own["legsum"] == got["legsum"] != 0 and not sv.get(ea, {}).get("legrev"),
+                        "revision %(legrev)d, sum %(legsum)d" % got)
+                return got["legrev"], got["legsum"]
+        raise StepFailed("no matching leg revision after %s, client %s, server %s" %
+                         (what, own.get("legrev"), got.get("legrev")))
+
+    run = threading.Thread(target=stream)
+    run.start()
+    try:
+        b.cmd("vr_body_build 0; vr_bodytrack_slime_port %d; vr_bodytrack_slime 2; vr_bodytrack_slime_contacts 1" % host[1])
+        server_time_past(srv, server_time(srv) + 0.8)
+        b.cmd("vr_slime_align")
+        first, shape = verify(0, "all six tracked parts came through")
+        b.cmd("vr_body_build 3")
+        second, other = verify(first, "the new model got its own hulls")
+        b.cmd("vr_body_build 0")
+        third, back = verify(second, "switching back republishes the original hulls")
+        s.check("shape changes with the body and returns exactly", shape == back != other)
+        server_time_past(srv, server_time(srv) + 0.5)
+        s.check("no further revision at rest", own_prefs(b).get("legrev") == third)
+        b.cmd("vr_bodytrack_slime_contacts 0")
+        server_time_past(srv, server_time(srv) + 0.5)
+        s.check("disabling contacts leaves no stale collision shapes", "legmask" not in prefs_report(s, srv)[eb])
+    finally:
+        stop.set()
+        run.join()
+
+
 def blades(s):
     """Flat guest walks back with an embedded sword. VR guest grips a skewered gib while the first player watches."""
     srv, a, b, ea, eb = join(s, level="vrtesthall", lag=40, jitter=9, flat="B",
@@ -6269,8 +6325,8 @@ def schemes_of(inst):
 
 
 def schemes(s):
-    """(nameicons) Each player's control scheme (vr_playerscheme.cpp: the "vr_scheme" client command, a byte in
-    QVR_SVC_PLAYERPOS's records) reaches the other client, live as it changes: VR A (the mock headset) and flat B."""
+    """(nameicons) Each player's control scheme (vr_playerscheme.cpp: the "vr_scheme" client command,
+    QVR_SVC_PLAYERCOLOURS on change) reaches the other client, live as it changes: VR A (the mock headset) and flat B."""
     srv, a, b, ea, eb = join(s, flat="B")
 
     def until(inst, ent, want, what):
@@ -18018,6 +18074,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             split_lifecycle(s)
         elif test == "mp_split_network":
             split_network(s)
+        elif test == "mp_legfit":
+            legfit(s)
         elif test == "mp_blades":
             blades(s)
         elif test == "mp_arm_strokes":
@@ -18383,6 +18441,7 @@ SUITE = [
     ("mp_selfshot_listen", ()),
     ("mp_selfshot_hand", ()),
     ("mp_selfshot_hand_listen", ()),
+    ("mp_legfit", ()),
     ("mp_blades", ()),
     ("mp_arm_strokes", ()),
     ("mp_death_budget", ()),

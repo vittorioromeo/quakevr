@@ -11,14 +11,14 @@
 //     sign-on as ever. So the scoreboards' colours, the bodies' colour map and deathmatch teams (teamplay: the team is
 //     the pants' colour) follow it. A mod that sets colours itself keeps them until the player picks another colour.
 //   - the colour itself goes to the server ("vr_hue <degrees> <saturation> <lightness>", each seat's client; a client
-//     that sends the hue alone has the defaults) and on to every client with the other players' places
-//     (QVR_SVC_PLAYERPOS2's records, QVR_NET_VERSION 56; an older QVR_SVC_PLAYERPOS, a demo's, reads the defaults):
+//     that sends the hue alone has the defaults) and on to every client in QVR_SVC_PLAYERCOLOURS.
 //     the player markers take it exactly (vr_coopmarkers.cpp; cl.qvr_playerhue, _playersat, _playerlight).
 //   - every colour of it is made by hue::shade (vr_hue.hpp): the effects, the markers, the menus' swatches.
 #pragma once
 
 #include <glm/vec3.hpp>
 
+struct client_state_s;
 namespace qvr
 {
 class SeatCtx;
@@ -42,7 +42,7 @@ struct Colour
 [[nodiscard]] glm::vec3 markerRgb(const Colour& c); // his player marker's colour (bright and a little pale)
 void send(const SeatCtx& ctx); // the current seat's client, each move: its colours and the colour sent when changed
 
-// The wire (QVR_SVC_PLAYERPOS2): hue / 2 (255 none), saturation * 100 (0..200), lightness * 200 (0..200); 255 none.
+// The wire (QVR_SVC_PLAYERCOLOURS): hue / 2 (255 none), saturation * 100 (0..200), lightness * 200 (0..200); 255 none.
 [[nodiscard]] int   hueByte(int slot);   // the server: slot's hue byte (255: none)
 [[nodiscard]] int   satByte(int slot);   // ... saturation byte
 [[nodiscard]] int   lightByte(int slot); // ... lightness byte
@@ -80,8 +80,8 @@ void                 init(); // the "vr_hue" client command, the test
 // The alias instance's recolour rows of a player's body (vraliasinstance_t's recolor; the humlook dye): true when `e`
 // is a player's body (his, another player's, a dead one; id's player.mdl in a player's colours) whose clothes are dyed.
 [[nodiscard]] bool clothesRows(const struct entity_s* e, float rows[4][4]);
-void               serverFrame();                         // the server: every colour, sent when one changed
-void               serverWriteAll(struct sizebuf_s* msg); // ... to a joining client
-void               parseColours();                        // the client: QVR_SVC_PLAYERCOLOURS
+void               serverFrame();                           // the server: every colour, sent when one changed
+void               serverWriteAll(struct sizebuf_s* msg);   // ... to a joining client
+void               parseColours(client_state_s& recipient); // the client: QVR_SVC_PLAYERCOLOURS
 
 } // namespace qvr::playercolour

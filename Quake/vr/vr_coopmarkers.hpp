@@ -8,10 +8,11 @@
 // large on screen at any distance; out of a vr_coop_markers_vr_cone around where he looks, the arrow on that cone's edge.
 // One placement for both (place): the view's frame and its field (the flat view's fov, the headset's cone).
 // Where a player is: his entity while the server sends it (in this client's sight), else his place as the server last
-// sent it (QVR_SVC_PLAYERPOS, VR_WritePlayerPositions: every client, vr_coop_markers_sendhz a second, never in
+// sent it (QVR_SVC_PLAYERPOS3, VR_WritePlayerPositions: every client, vr_coop_markers_sendhz a second, never in
 // deathmatch; cl.qvr_playerpos, so each seat's own and cleared with each map).
 #pragma once
 
+struct client_state_s;
 namespace qvr::coopmarkers
 {
 
@@ -21,8 +22,7 @@ void init();
 // Once a frame (vr_main.cpp, after text3d::clear): in a headset, the markers queued for this frame's eyes; the test's step.
 void frame();
 
-// QVR_SVC_PLAYERPOS2 (`withColour`: its records' saturation and lightness) and the older QVR_SVC_PLAYERPOS (a demo's:
-// none, the players' defaults) (vr_client.cpp).
-void parse(bool withColour);
+// Positions for the receiving seat. Older demo records include appearance.
+void parse(client_state_s& recipient, int subcmd);
 
 } // namespace qvr::coopmarkers

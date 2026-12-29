@@ -51,7 +51,8 @@ struct Kept
 // Reads one place message of slot 5 with hue byte 60 (120 degrees) and, `withColour`, the bytes `sat`, `light`.
 [[nodiscard]] Colour readPlace(const bool withColour, const int sat, const int light)
 {
-    constexpr int slot = 5;
+    auto&         recipient = cl;
+    constexpr int slot      = 5;
     byte          data[64];
     sizebuf_t     buf{};
     buf.data    = data;
@@ -60,8 +61,9 @@ struct Kept
     MSG_WriteByte(&buf, slot);
     for (int k = 0; k < 3; k++)
     {
-        MSG_WriteCoord(&buf, 16.f * static_cast<float>(k), cl.protocolflags);
+        MSG_WriteCoord(&buf, 16.f * static_cast<float>(k), recipient.protocolflags);
     }
+    const int positionBytes = buf.cursize;
     MSG_WriteByte(&buf, 60);
     MSG_WriteByte(&buf, 0);
     if (withColour)
@@ -72,19 +74,33 @@ struct Kept
     // (read as the client's parse reads it: net_message pointed at it, then put back)
     const sizebuf_t was      = net_message;
     const int       wasCount = msg_readcount;
-    const int       keep[3]{cl.qvr_playerhue[slot], cl.qvr_playersat[slot], cl.qvr_playerlight[slot]};
+    const auto      scheme   = recipient.qvr_playerscheme[slot];
+    const auto      stamp    = recipient.qvr_playerpos_time[slot];
+    const auto      count    = recipient.qvr_playerpos_count;
+    const auto      wasBad   = msg_badread;
+    vec3_t          pos;
+    VectorCopy(recipient.qvr_playerpos[slot], pos);
+    const int keep[3]{recipient.qvr_playerhue[slot], recipient.qvr_playersat[slot], recipient.qvr_playerlight[slot]};
     net_message = buf;
     MSG_BeginReading();
-    coopmarkers::parse(withColour);
+    coopmarkers::parse(recipient, withColour ? protocol::QVR_SVC_PLAYERPOS2 : protocol::QVR_SVC_PLAYERPOS);
+    // A compact update changes position only. Keep the colour and read exactly the position bytes.
+    net_message.cursize = positionBytes;
+    MSG_BeginReading();
+    coopmarkers::parse(recipient, protocol::QVR_SVC_PLAYERPOS3);
     Colour c{-1.f, 0.f, 0.f};
-    (void)slotColour(slot, c);
-    net_message                 = was;
-    msg_readcount               = wasCount;
-    cl.qvr_playerhue[slot]      = keep[0];
-    cl.qvr_playersat[slot]      = keep[1];
-    cl.qvr_playerlight[slot]    = keep[2];
-    cl.qvr_playerpos_count      = za::max(0, cl.qvr_playerpos_count - 1);
-    cl.qvr_playerpos_time[slot] = 0.0;
+    if (!msg_badread && msg_readcount == positionBytes && recipient.qvr_playerpos_count == count + 2)
+        (void)slotColour(slot, c);
+    msg_badread                        = wasBad;
+    net_message                        = was;
+    msg_readcount                      = wasCount;
+    recipient.qvr_playerhue[slot]      = keep[0];
+    recipient.qvr_playersat[slot]      = keep[1];
+    recipient.qvr_playerlight[slot]    = keep[2];
+    recipient.qvr_playerpos_count      = count;
+    recipient.qvr_playerpos_time[slot] = stamp;
+    recipient.qvr_playerscheme[slot]   = scheme;
+    VectorCopy(pos, recipient.qvr_playerpos[slot]);
     return c;
 }
 

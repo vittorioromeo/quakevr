@@ -60,7 +60,7 @@ inline constexpr int pressesMost = 32;   // the client's not acknowledged yet (m
 void                 writePress(sizebuf_t* buf, const Press& p, za::U32 newest); // (its number is not written)
 [[nodiscard]] bool   readPress(Press& p, za::U32 newest); // false: the message ran out, or no such press
 
-inline constexpr int maxValues = 704; // (a move's integers: numValues() <= this)
+inline constexpr int maxValues = 496; // (a move's integers: numValues() <= this)
 inline constexpr int ring      = 64;  // moves each side keeps (a base older than this: the move sent whole)
 inline constexpr int repeats   = 2;   // older moves repeated in a packet besides the new one
 

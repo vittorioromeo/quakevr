@@ -2,7 +2,14 @@
 
 Build the client and server from the same revision. The wire version is `QVR_NET_VERSION` in
 [vr_api_core.h](../../Quake/vr/vr_api_core.h). Changes to input, acknowledgements, held pose groups
-and skewer attachments require both peers to update. There is no legacy decoder.
+and skewer attachments require both peers to update. Protocol **84** sends the leg hulls and teammate
+appearance reliably. Older position records are still readable in demos. Use matching live peers.
+
+| Record | Delivery | Check |
+| --- | --- | --- |
+| Tracked leg geometry | The client publishes the three hulls when the model or scale changes. Loopback seats publish directly. Both move formats reference the revision. The server keeps the previous revision for moves in flight and skips contact until a matching fit arrives. | `legfit`, `footpress_test.py` |
+| Marker appearance | The reliable colour table includes each control scheme. A position update carries only the slot and coordinates. | `schemes`, `vr_playercolour_test` |
+| Mixed campaigns | Four flat seats or a headset and desk seat share a listen server with a remote headset and a flat client. Exercises death, reconnect, level changes and level-start autosaves. | `split_campaign`, `mixed_campaign` |
 
 The numbers below follow the multiplayer review. A scenario in the last column exercises the relevant
 code. A check labelled **manual** still needs a focused gameplay test. Passing the harness does not
@@ -23,17 +30,17 @@ establish identical behaviour on a physical headset.
 | 11 | A supporting mover precedes other candidates, ranked by distance to their bounds. | Manual crowded moving lift |
 | 12 | Charge the final unreliable packet including late events, markers and transport header. Rotate partial marker lists. | `bandwidth`, manual crowded marker burst |
 | 13 | Flat gameplay reads its own seat's key destination. | Manual menu while another player holds a throw |
-| 14 | Unplugging or reassigning a pad emits neutral inputs before closing it. | Manual unplug while holding triggers |
+| 14 | Unplugging or reassigning a pad emits neutral inputs before closing it. | `split_lifecycle` with mock pads, manual physical unplug |
 | 15 | A shared effect can skip a repeat only for the same service and matching bytes. | `split_render` |
 | 16 | Joining a remote server releases the other local views. It connects only the primary player. | `split_transition` |
-| 17 | Active slots missing from a loaded co-op save get new-player spawn parameters. | Manual load with an extra player |
-| 18 | Host and guest self-hit checks use the same capsule sizes. The server reconstructs a guest's pose. | `selfshot_listen` for the host, manual identical guest shots |
-| 19 | A remote flat player's embedded grip uses signed reach from the reconstructed shoulder. | Manual pull an embedded blade |
+| 17 | Active slots missing from a loaded co-op save get new-player spawn parameters. | `campaign`, `campaign_listen` |
+| 18 | Host and guest self-hit checks use the same capsule sizes. The server reconstructs a guest's pose. | `selfshot_listen`, `selfshot_hand`, `selfshot_hand_listen` |
+| 19 | A remote flat player's embedded grip uses signed reach from the reconstructed shoulder. | `blades` with a moving crate and limited pull |
 | 20 | Discrete held-weapon changes bypass the calibration timer. Reliable updates replace complete groups. | `wpnsync_flat`, manual attachment latency |
-| 21 | A remote grip on a skewered object follows its blade-relative transform and grip point. | Manual move and rotate a skewered prop |
+| 21 | A remote grip on a skewered object follows its blade-relative transform and grip point. | `blades` with a second player watching |
 | 22 | A dropped shotgun's open state follows the world weapon. | Manual opposing reload preferences |
-| 23 | The client reports arm strokes in movement input. The server rejects inapplicable states. | Manual compare monster response to host and guest |
-| 24 | Dedicated hosting and player capacity are separate. Procedural crate settings apply in multiplayer. | Manual one-slot dedicated game and procedural map |
+| 23 | The client reports arm strokes in movement input. The server rejects inapplicable states. | `arm_strokes` for authoritative classification, manual monster reactions |
+| 24 | Dedicated hosting and player capacity are separate. Procedural crate settings apply in multiplayer. | `single_slot`, manual procedural map |
 | 25 | Same-map rejoin restores current inventory. A player absent during changelevel receives the campaign minimums. | `split_lifecycle`, `rejoin`, `rejoin_keep` |
 
 ## Running the checks
@@ -47,7 +54,8 @@ compilation and simultaneous game launches can distort timing measurements.
 $engine = 'build/win-review/ironwail.exe'
 $base = 'C:\Program Files (x86)\Steam\steamapps\common\Quake'
 foreach ($scenario in 'split_lifecycle','split_render','split_transition','split_network','death_budget',
-                       'selfshot_listen','rejoin','rejoin_keep','moves','loss','portal_turn','bandwidth','prefs','wpnsync_flat') {
+                       'selfshot_listen','selfshot_hand','selfshot_hand_listen','arm_strokes','blades','legfit',
+                       'campaign','campaign_listen','split_campaign','mixed_campaign','single_slot','schemes','rejoin','rejoin_keep','moves','loss','portal_turn','bandwidth','prefs','wpnsync_flat') {
     python Misc/quakevr/mp/mp_test.py $scenario --exe $engine --base $base --out scratch/mp-regressions
     if ($LASTEXITCODE) { throw "Failed $scenario" }
 }
@@ -62,7 +70,7 @@ foreach ($scenario in 'split_lifecycle','split_render','split_transition','split
 * Client histories allocate in pages. The shared socket has 512 small packet slots of 1,536 bytes
   each and caches at most eight free large nodes. Larger bursts can allocate. Use `net_stats` to
   check the peak. The reliable backlog advances its read offset and compacts occasionally.
-* A sparse mask skips unchanged input groups. Leg geometry is still present in full inputs.
+* A sparse mask skips unchanged input groups. A full remote input has 481 integer values, down from 696.
   Acknowledgements use variable-length integers. A held hand sends all 11 groups on initialization
   and only changed groups thereafter.
 * The send rate is a soft budget. Mandatory records, reliable signon and bursts can exceed it.

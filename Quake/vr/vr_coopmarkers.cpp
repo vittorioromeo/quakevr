@@ -148,7 +148,7 @@ const glm::vec3 slotColours[8]{{1.f, 0.45f, 0.4f},
                                {1.f, 0.7f, 0.35f},
                                {0.85f, 0.85f, 0.85f}};
 
-// splitmenu2, fxhsl: his Player Effects colour (hue, saturation and lightness, sent with his place), bright and a
+// splitmenu2, fxhsl: his Player Effects colour (hue, saturation and lightness, sent on change), bright and a
 // little pale to read on any wall (playercolour::markerRgb); without it his shirt's colour, as bright as it goes (a
 // dark one readable); a grey one his slot's (slotColours).
 [[nodiscard]] glm::vec3 rgbOf(const int slot)
@@ -610,7 +610,7 @@ void qvr::coopmarkers::frame()
     testFrame();
 }
 
-void qvr::coopmarkers::parse(const bool withColour)
+void qvr::coopmarkers::parse(client_state_s& recipient, int subcmd)
 {
     const int count = MSG_ReadByte();
     for (int i = 0; i < count; i++)
@@ -619,23 +619,27 @@ void qvr::coopmarkers::parse(const bool withColour)
         vec3_t    o;
         for (int k = 0; k < 3; k++)
         {
-            o[k] = MSG_ReadCoord(cl.protocolflags);
+            o[k] = MSG_ReadCoord(recipient.protocolflags);
         }
-        const int hue    = MSG_ReadByte(); // (splitmenu2: his hue, QVR_NET_VERSION 52)
-        const int scheme = MSG_ReadByte(); // (nameicons: his control scheme, QVR_NET_VERSION 55)
-        // (fxhsl: his saturation and lightness, QVR_SVC_PLAYERPOS2, QVR_NET_VERSION 56; the older message without them:
-        // none, his defaults)
-        const int sat   = withColour ? MSG_ReadByte() : 255;
-        const int light = withColour ? MSG_ReadByte() : 255;
         if (slot >= 0 && slot < MAX_SCOREBOARD)
         {
-            VectorCopy(o, cl.qvr_playerpos[slot]);
-            cl.qvr_playerpos_time[slot] = cl.mtime[0];
-            cl.qvr_playerhue[slot]      = hue == 255 ? 0 : hue + 1; // (none: 0, as parseColours: gemrev2 2.6)
-            cl.qvr_playersat[slot]      = sat == 255 ? 0 : sat + 1;
-            cl.qvr_playerlight[slot]    = light == 255 ? 0 : light + 1;
-            cl.qvr_playerscheme[slot]   = scheme < playerscheme::schemeCount ? scheme : 0;
+            VectorCopy(o, recipient.qvr_playerpos[slot]);
+            recipient.qvr_playerpos_time[slot] = recipient.mtime[0];
+        }
+        if (subcmd == protocol::QVR_SVC_PLAYERPOS3)
+            continue;
+        // Legacy demo records also carried appearance in each position update.
+        const int hue    = MSG_ReadByte();
+        const int scheme = MSG_ReadByte();
+        const int sat    = subcmd == protocol::QVR_SVC_PLAYERPOS2 ? MSG_ReadByte() : 255;
+        const int light  = subcmd == protocol::QVR_SVC_PLAYERPOS2 ? MSG_ReadByte() : 255;
+        if (slot >= 0 && slot < MAX_SCOREBOARD)
+        {
+            recipient.qvr_playerhue[slot]    = hue == 255 ? 0 : hue + 1; // (none: 0, as parseColours: gemrev2 2.6)
+            recipient.qvr_playersat[slot]    = sat == 255 ? 0 : sat + 1;
+            recipient.qvr_playerlight[slot]  = light == 255 ? 0 : light + 1;
+            recipient.qvr_playerscheme[slot] = scheme < playerscheme::schemeCount ? scheme : 0;
         }
     }
-    cl.qvr_playerpos_count++;
+    recipient.qvr_playerpos_count++;
 }
