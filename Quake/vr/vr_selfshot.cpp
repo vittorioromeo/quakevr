@@ -1,6 +1,9 @@
 // vr_selfshot.cpp -- see vr_selfshot.hpp.
 
 #include "vr_selfshot_geometry.hpp"
+#include "vr_gripfit.hpp"
+#include "vr_handrig.hpp"
+#include "vr_heldpose.hpp"
 #include "vr_move.hpp"
 #include "vr_server.hpp"
 #include "vr_playerhit.hpp"
@@ -62,7 +65,20 @@ static Capsules shotBody(edict_t* ent)
     if (!move || !server::avatarPose(slot, pose, true))
         return caps;
 
-    const auto       origin = geom::vec(ent->v.origin);
+    const auto origin = geom::vec(ent->v.origin);
+    // The hand model is centred near the fingers. Use the same wrist joint
+    // as the drawn forearm, transformed by this player's calibrated grip.
+    for (int h = 0; h < 2; ++h)
+    {
+        if (!pose.hasHand[h])
+            continue;
+        const auto rig = gripfit::playerRig(slot, h);
+        if (rig.valid)
+        {
+            const auto local = glm::vec3{rig.rigToHand * glm::vec4{geom::vec(handrig::data::wrist), 1.f}};
+            pose.hand[h]     = heldpose::toWorld(ent, h, local) - origin;
+        }
+    }
     playerhit::Shape shape;
     playerhit::build(pose, origin, shape);
     appendBody(caps, shape.c[1].b); // torso ends at the pelvis

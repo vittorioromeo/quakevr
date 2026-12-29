@@ -2141,6 +2141,42 @@ def arm_strokes(s):
     s.check("only the moving player is running", 2 in stopped[ea] and stopped[eb] == {0}, str(stopped))
 
 
+def selfshot_hand(s, listen):
+    """The same real shotgun shot in a headset on a listen host and on a delayed dedicated-server guest."""
+    srv, a, b, ea, eb = join(s, listen=listen, level="vrtesthall", lag=50, jitter=12, flat="B" if listen else "A",
+                             srv_first="developer 1; vr_selfshot 1; vr_selfshot_debug 1; vr_mp_friendly_fire 0")
+    player, slot, other, other_slot = (a, ea - 1, b, eb - 1) if listen else (b, eb - 1, a, ea - 1)
+    put_at(srv, other, other_slot + 1, (-310, -310, 25), 90)
+    put_at(srv, player, slot + 1, (0, -180, 25), 90)
+    level = "vr_mock_hand main 0.05 1.24 -0.09 70 0 0"
+    away = "vr_mock_hand off -0.32 1.02 -0.23 70 0 0"
+    across = "vr_mock_hand off 0.05 1.24 -0.72 70 0 0"
+    grip_then_give(srv, player, level + "; " + away + "; vr_mock_button main grip 1")
+    weapon_until(s, srv, slot + 1, 4)
+
+    def shoot(pose, enabled):
+        srv.cmd("vr_selfshot %d" % enabled)
+        player.cmd(pose)
+        server_time_past(srv, server_time(srv) + 0.75)
+        before, _ = inventories(srv)
+        start = srv.mark()
+        player.cmd("vr_mock_button main trigger 1")
+        try:
+            after, _ = inventories_until(srv, lambda inv, m: inv.get(slot, {}).get("clip") == before[slot]["clip"] - 1,
+                                         tries=12, seconds=0.25)
+        finally:
+            player.cmd("vr_mock_button main trigger 0")
+        s.check("one shell fired", after[slot]["clip"] == before[slot]["clip"] - 1, str(after[slot]))
+        s.check("the other player was untouched", before[other_slot]["health"] == after[other_slot]["health"] == 100)
+        return before[slot]["health"] - after[slot]["health"], srv.find(r"selfshot: hand 1 hit part [23] ", start) is not None
+
+    s.check("ordinary forward fire passes clear", shoot(away, 1) == (0, False))
+    s.check("the self-hit option protects the off arm when disabled", shoot(across, 0) == (0, False))
+    damage, off_arm = shoot(across, 1)
+    s.check("the off arm across the muzzle takes a real hit", damage > 0 and off_arm,
+            "damage %d, off arm %s" % (damage, off_arm))
+
+
 def selfshot_listen(s):
     """The host still uses its posed hands while a flat guest is connected."""
     srv, _, b, _, _ = join(s, listen=True, flat="B")
@@ -17904,6 +17940,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             split_network(s)
         elif test == "mp_arm_strokes":
             arm_strokes(s)
+        elif test in ("mp_selfshot_hand", "mp_selfshot_hand_listen"):
+            selfshot_hand(s, test.endswith("_listen"))
         elif test == "mp_selfshot_listen":
             selfshot_listen(s)
         elif test == "mp_death_budget":
@@ -18261,6 +18299,8 @@ SUITE = [
     ("mp_split_render", ()),
     ("mp_split_network", ()),
     ("mp_selfshot_listen", ()),
+    ("mp_selfshot_hand", ()),
+    ("mp_selfshot_hand_listen", ()),
     ("mp_arm_strokes", ()),
     ("mp_death_budget", ()),
     ("mp_seat_matrix", ()),
