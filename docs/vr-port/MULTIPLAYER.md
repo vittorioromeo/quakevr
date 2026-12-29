@@ -78,6 +78,11 @@ for the others. Any PC with Quake VR installed can run one (the same port rule a
       vr_sv_status 60            // the console's status line every 60 s (the default; 0: off)
       map e1m1                   // the level to start on (last: the settings above apply to it)
 
+- **Enemy count in co-op** — Put `vr_run_enemycount 1` before `map e1m1` for twice as many enemies.
+  Use `0` for normal, `1` for 2× or `2` for 3×. The server adds copies of eligible monsters when the map
+  loads, wherever they fit. This setting has no effect in deathmatch. A `changelevel` keeps the current
+  run's setting. To use 2× by default on new games started with `map`, set `vr_runpick_enemycount 1`
+  in `server.cfg` as well. Type `vr_run` in the server console to check the active choices.
 - **The console** says every minute (and whenever a player comes or goes) what the server runs and who is in:
 
       status: e1m1 (coop, skill 1) | 2 of 8 players: A 42 ms, B 85 ms | map 0:12:03, up 1:02:03
