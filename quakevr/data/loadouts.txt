@@ -11,6 +11,7 @@
 //   eligible <weapon>   a player is eligible for it, as for the replacements' own picks
 //   owns <weapon>       a player has it
 //   instead <weapon>    that hand would hold it otherwise ("none": nothing)
+//                    An ogre sidearm rule using instead "grenade" also matches its default adgrenade.
 //   map_from, map_to    the map's number in its episode (e1m4: 4)
 //   skill_from, skill_to    easy normal hard nightmare
 // A kind's rules are tried from the top, the right hand's and then the left's: the first that hits fills the hand.

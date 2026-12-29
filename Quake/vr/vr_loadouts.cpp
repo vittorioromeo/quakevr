@@ -16,6 +16,7 @@
 #include "Zancle/String/StringView.hpp"
 
 #include "vr_agpose.hpp"
+#include "vr_weapon_ids.h"
 #include "vr_files.hpp"
 #include "vr_process.hpp"
 
@@ -269,16 +270,22 @@ struct Reader
     return static_cast<float>(static_cast<double>(z >> 40) * (100.0 / 16777216.0));
 }
 
-[[nodiscard]] bool applies(const Rule& r, const Situation& at, int would)
+[[nodiscard]] bool applies(int kind, const Rule& r, const Situation& at, int would)
 {
     if (at.skill < r.skillFrom || at.skill > r.skillTo || (r.mapFrom > 0 && at.map < r.mapFrom) ||
         (r.mapTo > 0 && (at.map < 1 || at.map > r.mapTo)))
     {
         return false;
     }
-    if (r.instead != anyWeapon && would != (r.instead == emptyHanded ? 0 : weaponCode(r.instead)))
+    if (r.instead != anyWeapon)
     {
-        return false;
+        const int expected = r.instead == emptyHanded ? 0 : weaponCode(r.instead);
+        // Pre-AD-launcher rules used "grenade" to match the ogre's default left hand.
+        // Leave explicit weapon picks, other kinds and inventory predicates exact.
+        const bool legacyOgre = kind == agpose::ogre && r.hand == Hand::Sidearm && would == WID_ADGRENADE &&
+                                expected == WID_GRENADE_LAUNCHER;
+        if (would != expected && !legacyOgre)
+            return false;
     }
     return (r.eligible == anyWeapon || at.eligible(weaponCode(r.eligible))) &&
            (r.owns == anyWeapon || at.owns(weaponCode(r.owns)));
@@ -605,6 +612,7 @@ za::String text(const Rules& rules)
         "//   eligible <weapon>   a player is eligible for it, as for the replacements' own picks\n"
         "//   owns <weapon>       a player has it\n"
         "//   instead <weapon>    that hand would hold it otherwise (\"none\": nothing)\n"
+        "//                    An ogre sidearm rule using instead \"grenade\" also matches its default adgrenade.\n"
         "//   map_from, map_to    the map's number in its episode (e1m4: 4)\n"
         "//   skill_from, skill_to    easy normal hard nightmare\n"
         "// A kind's rules are tried from the top, the right hand's and then the left's: the first that hits fills the hand.\n"
@@ -732,7 +740,8 @@ void apply(int kind, const Situation& at, za::U64 seed, Loadout& loadout)
     const auto              hits = [&](int i, int would)
     {
         const Rule& r = rules[static_cast<za::SizeT>(i)];
-        return drawOf(seed, i) < chanceOn(r, at.skill) && applies(r, at, would) && at.holds(kind, weaponCode(r.weapon));
+        return drawOf(seed, i) < chanceOn(r, at.skill) && applies(kind, r, at, would) &&
+               at.holds(kind, weaponCode(r.weapon));
     };
     for (int i = 0; i < count && loadout.rule < 0; i++)
     {

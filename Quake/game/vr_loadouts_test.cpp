@@ -177,18 +177,18 @@ void TestFile ()
 	return code != WID_ROCKET_LAUNCHER && code2 != WID_ROCKET_LAUNCHER; // (as a big gun)
 }
 
-// What rules `a` (and `b`) give an ogre's {chainsaw, grenade launcher}.
-[[nodiscard]] lo::Loadout Applied (const lo::Rule& a, const lo::Rule* b, int skill, int map)
+// What rules `a` (and `b`) give an ogre's {chainsaw, AD launcher}, or that pair on a different kind.
+[[nodiscard]] lo::Loadout Applied (const lo::Rule& a, const lo::Rule* b, int skill, int map, int kind = kOgre)
 {
 	lo::Rules rules;
-	rules.kinds[kOgre].pushBack (a);
+	rules.kinds[kind].pushBack (a);
 	if (b)
 	{
-		rules.kinds[kOgre].pushBack (*b);
+		rules.kinds[kind].pushBack (*b);
 	}
 	lo::set (rules);
 	lo::Loadout got {.code = WID_CHAINSAW, .code2 = WID_ADGRENADE};
-	lo::apply (kOgre,
+	lo::apply (kind,
 	           {.skill = skill, .map = map, .eligible = SomeEligible, .owns = SomeOwned, .holds = AnyHeld, .pairs = AnyPairs},
 	           12345,
 	           got);
@@ -214,6 +214,9 @@ void TestPick ()
 	r.owns = lo::anyWeapon;
 	r.instead = lo::weaponOfKey ("adgrenade");
 	left (r, 0, 1, true);
+	r.instead = lo::weaponOfKey ("grenade");
+	left (r, 0, 1, true); // legacy ogre sidearm rules
+	bad += Applied (r, nullptr, 0, 1, 0).code2 != WID_ADGRENADE; // grunt: still an exact match
 	r.instead = lo::emptyHanded;
 	left (r, 0, 1, false);
 	r.instead = lo::anyWeapon;
