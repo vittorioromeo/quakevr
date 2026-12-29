@@ -422,7 +422,7 @@ void serverStatus()
             }
             Con_Printf(
                 "mp_client: slot=%d name=\"%s\" spawned=%d org=%.1f %.1f %.1f inv=%d,%d,%d,%d,%d,%d,%d,%d,%d moves=%d "
-                "merged=%d impulses=%d stroke=%d\n",
+                "merged=%d impulses=%d forward=%.1f attack=%d flat=%d stroke=%d\n",
                 i,
                 c.name,
                 c.spawned ? 1 : 0,
@@ -441,6 +441,9 @@ void serverStatus()
                 c.edict ? qvr::mpavatar::movesByte(c.edict, false) : 0,
                 qvr::server::mergedMoves(i),
                 qvr::server::impulsesRun(i),
+                c.cmd.forwardmove,
+                v && v->button0 ? 1 : 0,
+                c.edict && qvr::progs::fieldFloatOr(c.edict, pf.vr_flatscreen, 0.f) != 0.f ? 1 : 0,
                 !c.edict || !qvr::armrun::runningArms(c.edict) ? 0
                 : qvr::armrun::armsInTurn(c.edict)             ? 2
                                                                : 1);

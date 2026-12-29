@@ -1940,6 +1940,106 @@ def split_lifecycle(s):
     s.check("absent seat receives the campaign health minimum", "health 50," in back, back.strip())
 
 
+def live_inputs(srv):
+    rows = (fields(l) for l in status(srv) if l.startswith("mp_client:"))
+    return {int(r["slot"]): r for r in rows if r.get("spawned") == "1"}
+
+
+def split_campaign(s, headset=False):
+    """Four local flat seats or a headset and its desk seat, plus one flat and one VR guest."""
+    count = 2 if headset else 4
+    total = count + 2
+    a = s.server(dedicated=False, flat=not headset, name="A").start()
+    a.cmd("disconnect; name A; maxplayers 6; listen 1; coop 1; deathmatch 0; nomonsters 0; "
+          "vr_mp_friendly_fire 0; vr_mp_rejoin_keep 1; bind RTRIGGER +attack; map e1m1")
+    a.wait(r"mp_event: .*joined map=e1m1", 120)
+    if headset:
+        a.cmd("seat_mockpad 0 1; vr_coop_flatseat 1")
+    else:
+        for pad in range(3):
+            a.cmd("seat_mockpad %d 1; seat_join %d" % (pad, pad))
+    split_joined(a, count)
+
+    def inputs_until(done, timeout=5.0):
+        end = time.monotonic() + timeout
+        while True:
+            rows = live_inputs(a)
+            if done(rows) or time.monotonic() >= end:
+                return rows
+            time.sleep(0.05)
+
+    def pressed(rows):
+        return {k for k, r in rows.items() if r["attack"] == "1"}
+
+    a.cmd("seat_mockpad 0 1 0 -1 0 0 0 1")
+    held = inputs_until(lambda r: 1 in pressed(r) and float(r[1]["forward"]) > 0)
+    s.check("only player two moves and fires with the pad", pressed(held) == {1} and float(held[1]["forward"]) > 0,
+            str(held.get(1)))
+    a.cmd("seat_mockpad 0 0")
+    clear = inputs_until(lambda r: 1 in r and not pressed(r) and float(r[1]["forward"]) == 0)
+    s.check("unplug releases the held trigger and stick", 1 in clear and len(clear) == count and not pressed(clear)
+            and float(clear[1]["forward"]) == 0, str(clear.get(1)))
+    a.cmd("seat_mockpad 0 1")
+
+    b = s.client("B", flat=True).start()
+    c = s.client("C", lag_ms=60, jitter_ms=15, loss=0.01, proxy=True).start()
+
+    def connect(inst):
+        mark = inst.mark()
+        inst.cmd("name " + inst.name + "; " + s.connect_cmd(inst))
+        _, line = inst.wait(r"mp_event: .*joined map=e1m1", 120, mark)
+        return int(fields(line)["self"]) - 1
+
+    sb, sc = connect(b), connect(c)
+    wanted = {i: "1" for i in range(count)}
+    wanted.update({0: "0" if headset else "1", sb: "1", sc: "0"})
+
+    def seats(label):
+        split_joined(a, count)
+        rows = inputs_until(lambda rr: {k: v["flat"] for k, v in rr.items()} == wanted)
+        modes = {k: v["flat"] for k, v in rows.items()}
+        s.check(label, len(rows) == total and modes == wanted, str(modes))
+
+    seats("local seats and two guests retain their input modes")
+    mark = b.mark()
+    b.cmd("kill")
+    b.wait("suicides", 10, mark)
+    b.cmd("disconnect")
+    s.check("the disconnected guest leaves a free slot", sb not in inputs_until(lambda r: sb not in r))
+    s.check("the flat guest rejoined the same slot after death", connect(b) == sb)
+    seats("all local views survive a guest death and rejoin")
+
+    def travel(command, level):
+        marks = [(inst, inst.mark()) for inst in (a, b, c)]
+        a.cmd(command)
+        for inst, mark in marks:
+            inst.wait("mp_event: .*joined map=" + level, 120, mark, inst.name + " on " + level)
+        seats(command + " preserves every player")
+
+    # Splitscreen uses level-start autosaves. Wait for signon and a complete
+    # save including the guests before changing levels a second time.
+    b.cmd("give n 47")
+    c.cmd("give r 15")
+
+    def equipped(inv, _level=None):
+        return len(inv) == total and inv.get(sb, {}).get("nails") == 47 and inv.get(sc, {}).get("rockets") == 15
+
+    before, _ = inventories_until(a, equipped)
+    s.check("distinct guest ammunition before travel", equipped(before))
+    a.cmd("sv_autosave 1; vr_autosave_level_start 1; vr_autosave_safe 0")
+    start, since = time.time(), a.mark()
+    travel("changelevel e1m2", "e1m2")
+    a.wait(r"Saving game to .*autosave/coop~e1m2", 30, since)
+    _, contents = saved_text(s, os.path.join("autosave", "coop~e1m2"), start)
+    s.check("all players were saved", len(re.findall(r"^// qvr_coopslot \d+ 1 ", contents, re.M)) == total)
+    travel("changelevel e1m3", "e1m3")
+    travel("load autosave/coop~e1m2", "e1m2")
+    after, _ = inventories_until(a, lambda inv, m: len(inv) == total and m == "e1m2")
+    s.check("the loaded game restores both guests' saved ammunition",
+            equipped(after),
+            str((after.get(sb), after.get(sc))))
+
+
 def split_render(s):
     """Run the in-engine renderer, audio and service-boundary checks in the multiplayer harness."""
     a = s.server(dedicated=False, flat=True, name="A")
@@ -2021,12 +2121,9 @@ def arm_strokes(s):
         seen = {ea: set(), eb: set()}
         end = time.monotonic() + 0.85
         while time.monotonic() < end:
-            for line in status(srv):
-                if line.startswith("mp_client:"):
-                    f = fields(line)
-                    ent = int(f["slot"]) + 1
-                    if ent in seen:
-                        seen[ent].add(int(f["stroke"]))
+            for slot, sample in live_inputs(srv).items():
+                if slot + 1 in seen:
+                    seen[slot + 1].add(int(sample["stroke"]))
         return seen
 
     running = observe()
@@ -7088,7 +7185,7 @@ def campaign(s):
     e1m3 with both players kept (each back in his own slot with what he had); B killed after the load respawns with his
     level-start inventory of the loaded level (his saved parms), not of the level he loaded from."""
     t0 = time.time()
-    srv, a, b, ea, eb = join(s)
+    srv, a, b, ea, eb = join(s, srv_first="vr_mp_keep_weapons 0; vr_mp_keep_ammo 0; vr_mp_min_ammo 0")
     sa, sb = ea - 1, eb - 1
     a.cmd("give 3; give 4; give s 60; give n 80")
     b.cmd("give 5; give 6; give n 90; give r 9")
@@ -7149,16 +7246,36 @@ def campaign(s):
             sorted(int(x[0]) for x in slots_in) == sorted((sa, sb)) and "// qvr_save 2 " in text,
             "qvr_coop %s; slots in %s" % (coop_line.group(0) if coop_line else None, slots_in))
 
+    # C joined after the save. Carry a distinct loadout over a changelevel so
+    # that his old spawn parameters are observably wrong in the loaded level.
+    c = s.client("C", flat=True).start()
+    c.cmd("name C; " + s.connect_cmd(c))
+    _, jc = c.wait(r"mp_event: .*joined map=e1m2", 120, what="C joined after the save")
+    sc = int(fields(jc)["self"]) - 1
+    new, _ = inventories_until(srv, lambda inv, m: sc in inv)
+    c.cmd("give 7; give r 17")
+    inventories_until(srv, lambda inv, m: inv.get(sc, {}).get("rockets") == 17)
+    since_c = c.mark()
     inv3 = change("e1m3", inv2, "e1m2 to e1m3")
+    c.wait(r"mp_event: .*joined map=e1m3", 120, since_c, "C carried the extra weapon")
+    before, _ = inventories_until(srv, lambda inv, m: sc in inv)
+    s.check("C has distinct level-start equipment before loading", sc not in (sa, sb) and
+            before[sc]["items"] & IT_ROCKET_LAUNCHER and before[sc]["rockets"] == 17, str(before.get(sc)))
     a.cmd("give 8")
     b.cmd("give 8")
     inventories_until(srv, lambda inv, m: all(inv.get(x, {}).get("items", 0) & 64 for x in (sa, sb)))
 
     since_a, since_b, since_srv = a.mark(), b.mark(), srv.mark()
+    since_c = c.mark()
     srv.cmd("load b4coop")
     _, ja = a.wait(r"mp_event: .*joined map=e1m2", 120, since_a, "A back on e1m2")
     _, jb = b.wait(r"mp_event: .*joined map=e1m2", 120, since_b, "B back on e1m2")
-    loaded, m = inventories_until(srv, lambda inv, m: m == "e1m2" and sa in inv and sb in inv)
+    _, jc = c.wait(r"mp_event: .*joined map=e1m2", 120, since_c, "C in an unsaved slot")
+    loaded, m = inventories_until(srv, lambda inv, m: m == "e1m2" and all(k in inv for k in (sa, sb, sc)))
+    fresh = loaded.get(sc, {})
+    s.check("a connected player absent from the save spawns with new-player parameters",
+            sc == int(fields(jc)["self"]) - 1 and fresh.get("health", 0) > 0 and
+            not carried(new[sc], fresh, INV_KEYS, change=False), "new %s, loaded %s" % (new.get(sc), fresh))
     for slot, name in ((sa, "A"), (sb, "B")):
         diff = carried(inv2.get(slot, {}), loaded.get(slot, {}), INV_KEYS, change=False)
         s.check("the load from e1m3: %s kept, back on e1m2 in his slot with what he had at the save" % name,
@@ -17779,6 +17896,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             split_render(s)
         elif test == "mp_split_transition":
             split_transition(s)
+        elif test in ("mp_split_campaign", "mp_mixed_campaign"):
+            split_campaign(s, headset=test == "mp_mixed_campaign")
         elif test == "mp_split_lifecycle":
             split_lifecycle(s)
         elif test == "mp_split_network":
@@ -18136,6 +18255,8 @@ SUITE = [
     ("mp_avatar", ()),
     ("mp_avatarcal", ()),
     ("mp_split_lifecycle", ()),
+    ("mp_split_campaign", ()),
+    ("mp_mixed_campaign", ()),
     ("mp_split_transition", ()),
     ("mp_split_render", ()),
     ("mp_split_network", ()),

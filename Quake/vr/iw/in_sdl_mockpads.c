@@ -73,6 +73,10 @@ void IN_MockPad (int k, qboolean on)
 	if (k < 0 || k >= MAX_JOYPADS)
 		return;
 	pad = &joy_pads[k];
+	// Release in the old seat before clearing its button and trigger history,
+	// exactly as when a physical controller is closed or reassigned.
+	if (pad->mock || pad->controller)
+		IN_ReleasePad (pad);
 	if (pad->controller)
 	{
 		pad->mock = on;
