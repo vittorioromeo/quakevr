@@ -120,7 +120,8 @@ struct Bench
     double            ownSeconds      = 0.0; // the main thread's part of the frames: their start to their hand-over
     double            worstFrame      = 0.0;
     double            lastPresent     = 0.0;
-    za::Vector<float> gaps;
+    za::Vector<float> gaps, latencies;
+    qvk_pair_samples  samples{};
 };
 
 enum Mark
@@ -734,6 +735,7 @@ bool present()
     qvk_pair images{.real    = s.backbuffer,
                     .hudless = s.hudless,
                     .count   = static_cast<unsigned>(count),
+                    .start   = marking() ? reflex::frameStart() : 0.,
                     .gain    = 1.f / inputGain(fg.hdr)};
     for (int i = 0; i < count; ++i)
         images.generated[i] = s.generated[i];
@@ -981,9 +983,12 @@ void benchPresent(double presentSeconds)
         qvk_window_finish();
         if (fg.generated)
         {
-            // Preallocate off the pacing thread. Bound long runs to 16 MB of gap samples.
-            b.gaps.resize(q_min(b.total, 1'000'000) * (1 + kMaxGenerated));
-            qvk_pair_record(b.gaps.data(), static_cast<unsigned>(b.gaps.size()));
+            // Preallocate off the pacing thread. Bound long runs to 20 MB at 4x.
+            const unsigned frames = static_cast<unsigned>(q_min(b.total, 1'000'000));
+            b.gaps.resize(frames * (1 + kMaxGenerated));
+            b.latencies.resize(frames);
+            b.samples = {b.gaps.data(), b.latencies.data(), static_cast<unsigned>(b.gaps.size()), frames};
+            qvk_pair_record(&b.samples);
         }
         b.started         = true;
         b.start           = Sys_DoubleTime();
@@ -1031,16 +1036,21 @@ void benchPresent(double presentSeconds)
     Con_Printf("dlssfg_bench: main thread: frame start to its hand-over %.2f ms, held for the images %.2f ms of it\n",
                1000.0 * b.ownSeconds / b.total,
                1000.0 * (qvk_pair_measure(false).heldSeconds - b.heldAtStart) / b.total);
-    b.gaps.resize(qvk_pair_record(nullptr, 0));
+    qvk_pair_record(nullptr);
+    b.gaps.resize(b.samples.gapCount);
+    b.latencies.resize(b.samples.latencyCount);
     printSpread("present thread gaps (ms)", b.gaps, "dlssfg_bench");
-    b.gaps = {};
+    printSpread("simulation to real present (ms)", b.latencies, "dlssfg_bench");
+    b.gaps      = {};
+    b.latencies = {};
+    b.samples   = {};
     printTimeline();
     Con_Printf("dlssfg_bench: done\n");
 }
 
 void shutdown()
 {
-    qvk_pair_record(nullptr, 0);
+    qvk_pair_record(nullptr);
     freeTargets();
     fg = Fg{};
 }
@@ -1051,7 +1061,7 @@ void registerCommands()
     Cmd_AddCommand("vr_dlssfg_bench",
                    []
     {
-        qvk_pair_record(nullptr, 0);
+        qvk_pair_record(nullptr);
         fg.bench       = Bench{};
         fg.bench.total = Cmd_Argc() > 1 ? q_max(30, atoi(Cmd_Argv(1))) : 600;
         fg.bench.left  = fg.bench.total;

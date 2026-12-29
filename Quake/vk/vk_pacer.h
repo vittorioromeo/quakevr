@@ -15,6 +15,7 @@ typedef struct {
 	double spacing;
 	unsigned count; // includes real
 	vk_present_image images[QVK_MAX_GENERATED + 1];
+	double start;
 } vk_present_job;
 
 VkQueue vk_present_queue (bool latency);

@@ -615,6 +615,7 @@ static VkResult Show (const qvk_pair *p)
 	job.frame = now.latency ? vk_reflex_handoff () : 0;
 	if (p)
 	{
+		job.start = p->start;
 		job.count = count;
 		job.spacing = CLAMP (0.0, p->spacing, 0.050);
 		vk_thread_drain (); // (its presents wait for semaphores that these submits signal)

@@ -28,8 +28,7 @@ static struct {
 	VkResult result;
 	uint32_t shown;
 	pace_stats stats;
-	float *gaps;
-	unsigned written, capacity;
+	qvk_pair_samples *samples;
 	double held;
 	double lastReal;
 } pacer;
@@ -78,11 +77,12 @@ VkResult vk_present_one (VkSwapchainKHR chain, const vk_present_image *item, uin
 static void Sample (double when, double ended, bool real)
 {
 	pace_stats *s = &pacer.stats;
+	qvk_pair_samples *samples = pacer.samples;
 	if (s->time)
 	{
 		const double gap = (when - s->time) * 1000.0;
-		if (pacer.written < pacer.capacity)
-			pacer.gaps[pacer.written++] = (float) gap;
+		if (samples && samples->gapCount < samples->gapCapacity)
+			samples->gaps[samples->gapCount++] = (float) gap;
 		s->gap += gap;
 		s->squares += gap * gap;
 		s->gaps++;
@@ -102,6 +102,8 @@ static void Sample (double when, double ended, bool real)
 	s->calls += (ended - when) * 1000.0;
 	if (real)
 	{
+		if (samples && pacer.job.frame && pacer.job.start > 0. && samples->latencyCount < samples->latencyCapacity)
+			samples->latencies[samples->latencyCount++] = (float) ((ended - pacer.job.start) * 1000.);
 		pacer.lastReal = when;
 		s->real++;
 	}
@@ -257,14 +259,10 @@ VkResult vk_pace_finish (uint32_t *shown)
 	return pacer.result;
 }
 
-unsigned qvk_pair_record (float *gaps, unsigned capacity)
+void qvk_pair_record (qvk_pair_samples *samples)
 {
 	vk_pace_wait ();
-	const unsigned n = pacer.written;
-	pacer.gaps = gaps;
-	pacer.capacity = capacity;
-	pacer.written = 0;
-	return n;
+	pacer.samples = samples;
 }
 
 qvk_pair_stats qvk_pair_measure (bool reset)
