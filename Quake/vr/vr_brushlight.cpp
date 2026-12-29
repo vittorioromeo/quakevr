@@ -1860,6 +1860,20 @@ bool firstLitSurface(const qmodel_t& w, const mnode_t* node, glm::dvec3 a, const
 
 } // namespace
 
+void Texels::allocate(za::Span<const Map> maps)
+{
+    int height = 1;
+    for (const Map& m : maps)
+    {
+        height = za::max(height, m.y + m.h);
+    }
+    const auto n = static_cast<za::SizeT>(rectWidth * za::min(height, rectHeight));
+    light.clear();
+    light.resize(n, 0xff000000u);
+    lux.clear();
+    lux.resize(n, straightOn);
+}
+
 void seed(const qmodel_t*         world,
           const za::Vector<Face>& faces,
           const za::Vector<Map>&  maps,
@@ -1868,10 +1882,7 @@ void seed(const qmodel_t*         world,
           double                  shade,
           Texels&                 out)
 {
-    out.light.clear();
-    out.light.resize(static_cast<za::SizeT>(rectWidth * rectHeight), 0xff000000u);
-    out.lux.clear();
-    out.lux.resize(static_cast<za::SizeT>(rectWidth * rectHeight), straightOn);
+    out.allocate({maps.data(), maps.size()});
     const qmodel_t*  w   = world;           // (the lightmaps and the render BSP: R_LightPoint's)
     const qmodel_t*  hw  = mapLights.world; // (the compiled hull: what the map had solid)
     const bool       lit = w && w->lightdata && w->nodes;
@@ -2043,12 +2054,13 @@ bool drawnDiffers(const za::Vector<Map>& maps)
     return false;
 }
 
-void drawnTexels(const za::Vector<Map>& maps, const unsigned* light, unsigned* out)
+void drawnTexels(const za::Vector<Map>& maps, const unsigned* light, unsigned* out, za::SizeT n)
 {
-    ZA_MEMCPY(out, light, static_cast<za::SizeT>(rectWidth * rectHeight) * sizeof(unsigned));
+    ZA_MEMCPY(out, light, n * sizeof(unsigned));
     for (const Map& m : maps)
     {
-        if (m.numStyles < 3 || m.x < 0 || m.y < 0 || m.x + 3 * m.w > rectWidth || m.y + m.h > rectHeight)
+        if (m.numStyles < 3 || m.x < 0 || m.y < 0 || m.x + 3 * m.w > rectWidth ||
+            m.y + m.h > static_cast<int>(n / rectWidth))
         {
             continue;
         }
@@ -2841,8 +2853,7 @@ void bakeSlice(Job& j, double until)
     const double t0 = Sys_DoubleTime();
     if (j.out.light.empty()) // (its rectangle made at its start: geomodcutpool)
     {
-        j.out.light.resize(static_cast<za::SizeT>(rectWidth * rectHeight), 0xff000000u);
-        j.out.lux.resize(static_cast<za::SizeT>(rectWidth * rectHeight), straightOn);
+        j.out.allocate({j.maps.data(), j.maps.size()});
     }
     for (int n = 0;; n++)
     {

@@ -173,10 +173,7 @@ bool fromWorld(const brushes::Brush& b, int faces, za::Vector<brushlight::Map>& 
         {
             continue;
         }
-        texels.light.clear();
-        texels.light.resize(static_cast<za::SizeT>(brushlight::rectWidth * brushlight::rectHeight), 0xff000000u);
-        texels.lux.clear();
-        texels.lux.resize(static_cast<za::SizeT>(brushlight::rectWidth * brushlight::rectHeight), 0xffff8080u);
+        texels.allocate({maps.data(), maps.size()});
         for (int k = 0; k < faces; k++)
         {
             const msurface_t&      s    = surfs[k];

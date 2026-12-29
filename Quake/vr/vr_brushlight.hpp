@@ -38,6 +38,7 @@
 #include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Vocabulary/FunctionRef.hpp"
+#include "Zancle/Vocabulary/Span.hpp"
 #include "vr_api_render.h"
 
 namespace qvr::cells
@@ -70,10 +71,16 @@ struct Map
     int    numStyles{1};
 };
 
-// A rectangle's texels: the lightmap's (rectWidth x rectHeight, RGBA) and the light directions' (the lux's).
+// The lightmap and directions keep their slot's stride but only the rows
+// occupied by the packed faces. A carved piece often uses very little of its slot.
 struct Texels
 {
     za::Vector<unsigned> light, lux;
+    void                 allocate(za::Span<const Map> maps);
+    [[nodiscard]] int    rows() const
+    {
+        return static_cast<int>(light.size() / rectWidth);
+    }
     // carvefast3: a bake's: the world's surfaces (model items) whose light it read -- the fill's, and the ones a
     // carved world's piece lies on -- and worldrelight::changes() when it was queued. A surface relit since: the
     // brush is baked again (vr_brushes.cpp frame), so a carve's rebakes end as a full rebake would.
@@ -121,9 +128,9 @@ void seed(const qmodel_t*         world,
 void blendTexels(const unsigned* from, const unsigned* to, za::SizeT n, unsigned a, unsigned* out);
 // lmcolour: the rectangle's texels as the world's shader reads them (R_FillSurfaceLightmap's layout): a map of one
 // or two styles each style's RGB side by side, as the bake writes them (`light`); of three or four, three taps of
-// `w` luxels: the styles' red, green and blue, a style a byte. `light` and `out`: rectWidth x rectHeight, apart.
+// `w` luxels: the styles' red, green and blue, a style a byte. `light` and `out`: n texels apiece, rectWidth per row.
 // (Written as the bake has them, a map of 3+ styles drew its styles' colours as red, green and blue: rainbow squares.)
-void drawnTexels(const za::Vector<Map>& maps, const unsigned* light, unsigned* out);
+void drawnTexels(const za::Vector<Map>& maps, const unsigned* light, unsigned* out, za::SizeT n);
 // darksquare (vr_brush_light check): a carved world's piece's face against the world surfaces it lies on: at every 4
 // units of it, what its luxels (`light`, as the bake writes them) give there through the lightmap's filter and what the
 // world's give, in each of its styles. Main thread.

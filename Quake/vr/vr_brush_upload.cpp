@@ -47,12 +47,11 @@ struct Lighting
     }
 };
 mem::Cache<Lighting> lighting{"brush lighting", mem::Never};
-constexpr SlotPart   wholeSlot{{0, 0, brushlight::rectWidth, brushlight::rectHeight}};
 
 // ... the smallest part outside which rectangles `a` and `b` are equal (empty: equal all over).
-[[nodiscard]] SlotPart differing(const unsigned* a, const unsigned* b)
+[[nodiscard]] SlotPart differing(const unsigned* a, const unsigned* b, int h)
 {
-    const int w = brushlight::rectWidth, h = brushlight::rectHeight;
+    const int w  = brushlight::rectWidth;
     int       x0 = w, x1 = -1, y0 = h, y1 = -1;
     for (int r = 0; r < h; r++)
     {
@@ -95,14 +94,13 @@ mem::Scratch<BakeScratch> bakeScratch{"brush bakes"};
 // 4 styles in the shader's (brushlight::drawnTexels); `light` itself when every map reads as written.
 [[nodiscard]] const unsigned* drawnLight(const za::Vector<brushlight::Map>& maps, const unsigned* light, za::SizeT n)
 {
-    if (!light || n != static_cast<za::SizeT>(brushlight::rectWidth * brushlight::rectHeight) ||
-        !brushlight::drawnDiffers(maps))
+    if (!light || !brushlight::drawnDiffers(maps))
     {
         return light;
     }
     za::Vector<unsigned>& d = bakeScratch.drawn;
     d.resize(n);
-    brushlight::drawnTexels(maps, light, d.data());
+    brushlight::drawnTexels(maps, light, d.data(), n);
     return d.data();
 }
 
@@ -730,9 +728,12 @@ void upload(int slot, Entry* e)
                          static_cast<int>(cmds.size()));
     {
         QVR_CARVE_PERF(Lightmap);
-        R_RuntimeBrushLightmap(slot,
-                               drawnLight(e->maps, e->texels.light.data(), e->texels.light.size()),
-                               e->texels.lux.data());
+        const int rect[4]{0, 0, brushlight::rectWidth, e->texels.rows()};
+        R_RuntimeBrushLightmapPart(slot,
+                                   drawnLight(e->maps, e->texels.light.data(), e->texels.light.size()),
+                                   rect,
+                                   e->texels.lux.data(),
+                                   rect);
         e->fadeFrom = {}; // (its light as it is now: a fade under way ends here)
     }
     if (developer.value)
@@ -781,8 +782,7 @@ void light_f()
         const bool                   list   = Cmd_Argc() > 2; // (each face that differs visibly)
         forEachLive([&](Entry& e)
         {
-            if (!geomod::isWorldPiece(e.brush.group) || !e.built || !e.lightReady ||
-                e.texels.light.size() != static_cast<za::SizeT>(brushlight::rectWidth * brushlight::rectHeight))
+            if (!geomod::isWorldPiece(e.brush.group) || !e.built || !e.lightReady || e.texels.light.empty())
             {
                 return;
             }
@@ -872,10 +872,7 @@ void light_f()
                : e->baked     ? "baked"
                               : "flat",
                static_cast<int>(e->maps.size()));
-    for (za::SizeT k = 0;
-         k < e->maps.size() &&
-         e->texels.light.size() == static_cast<za::SizeT>(brushlight::rectWidth * brushlight::rectHeight);
-         k++)
+    for (za::SizeT k = 0; k < e->maps.size() && !e->texels.light.empty(); k++)
     {
         const brushlight::Map& m  = e->maps[k];
         double                 lo = 1e9, hi = 0.0, sum = 0.0;
@@ -927,11 +924,10 @@ void light_f()
     // (geomoddraw: the lightmap's copy of its slot's rectangle, as drawn, against its own texels: the same unless the
     // slot was written from other light)
     const qvr_brush_reserve_t* r = R_RuntimeBrushReserve();
-    if (e->slot >= 0 && e->slot < r->slots && r->lmxy &&
-        e->texels.light.size() == static_cast<za::SizeT>(QVR_BRUSH_SLOT_LMW * QVR_BRUSH_SLOT_LMH))
+    if (e->slot >= 0 && e->slot < r->slots && r->lmxy && !e->texels.light.empty())
     {
         za::Vector<unsigned> drawn(e->texels.light.size(), 0u);
-        const int rect[4]{r->lmxy[e->slot * 2], r->lmxy[e->slot * 2 + 1], QVR_BRUSH_SLOT_LMW, QVR_BRUSH_SLOT_LMH};
+        const int rect[4]{r->lmxy[e->slot * 2], r->lmxy[e->slot * 2 + 1], QVR_BRUSH_SLOT_LMW, e->texels.rows()};
         if (R_WorldLightmapRead(rect, drawn.data()))
         {
             double          own = 0.0, shown = 0.0;
@@ -1104,7 +1100,7 @@ SlotLightCheck checkSlotLight(bool print)
     for (const auto& e : liveBrushes.entries)
     {
         if (!e || e->slot < 0 || e->slot >= r->slots || !r->lmxy || !e->lightReady || e->dirty ||
-            e->uploaded != e->revision || !e->fadeFrom.empty() || e->texels.light.size() != n)
+            e->uploaded != e->revision || !e->fadeFrom.empty() || e->texels.light.empty())
         {
             continue;
         }
@@ -1118,7 +1114,7 @@ SlotLightCheck checkSlotLight(bool print)
         {
             const brushlight::Map& m = e->maps[k];
             if (m.x < 0 || m.y < 0 || m.x + m.w * za::max(m.numStyles, 3) > brushlight::rectWidth ||
-                m.y + m.h > brushlight::rectHeight)
+                m.y + m.h > e->texels.rows())
             {
                 continue;
             }
@@ -1222,13 +1218,12 @@ void updateView()
         // carvefast3: ... and one that changed it fades in where it changed only (the part of the 64x32 rectangle
         // outside which the old and the new texels are equal: the slot holds those already); a brush with a map of 3+
         // styles is drawn from another layout of its texels (drawnLight): its whole rectangle.
-        const za::SizeT slotTexels = static_cast<za::SizeT>(brushlight::rectWidth * brushlight::rectHeight);
-        SlotPart        light = wholeSlot, lux = wholeSlot;
-        if (e->texels.light.size() == slotTexels && texels.light.size() == slotTexels &&
-            e->texels.lux.size() == slotTexels && texels.lux.size() == slotTexels)
+        const SlotPart allRows{{0, 0, brushlight::rectWidth, texels.rows()}};
+        SlotPart       light = allRows, lux = allRows;
+        if (e->texels.rows() == texels.rows())
         {
-            light = differing(e->texels.light.data(), texels.light.data());
-            lux   = differing(e->texels.lux.data(), texels.lux.data());
+            light = differing(e->texels.light.data(), texels.light.data(), texels.rows());
+            lux   = differing(e->texels.lux.data(), texels.lux.data(), texels.rows());
             if (light.empty() && lux.empty())
             {
                 e->baked                 = true;
@@ -1239,7 +1234,7 @@ void updateView()
             }
             if (!light.empty() && brushlight::drawnDiffers(e->maps))
             {
-                light = wholeSlot;
+                light = allRows;
             }
         }
         lighting.bakeChanged += e->baked ? 1 : 0; // (a baked one's light changed: the check's count)
@@ -1350,8 +1345,7 @@ bool rebakeCheck(int& landed, int& changed, za::U32& lightHash)
 bool faceLight(int id, int face, double& mean, bool& baked)
 {
     const Entry* e = entryOf(id);
-    if (!e || !e->built || !e->lightReady ||
-        e->texels.light.size() != static_cast<za::SizeT>(brushlight::rectWidth * brushlight::rectHeight))
+    if (!e || !e->built || !e->lightReady || e->texels.light.empty())
     {
         return false;
     }
