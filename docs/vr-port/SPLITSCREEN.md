@@ -1909,6 +1909,22 @@ His items 4, 7, 8 and 11 of 2026-11-28 (the test round after the merge; seats nu
 
 ## 39. Splitsync (2026-11-29): the other players' wounds and rope climb in every seat; armour after a gibbing
 
+### Regression notes for protocol 84
+
+The seat test commands register their steps with [the seat test dispatcher](../../Quake/vr/vr_seat_tests.hpp)
+when started. A running command can cross a map change. Starting it again resets the test and keeps
+one copy of its step. The two phases keep the menu owner update between rendering probes and input
+tests. Ordinary play has two empty queues. Local-only scripts disable UDP, and tests that require
+teammate damage enable friendly fire for those cases.
+
+The rope test compares 160 consecutive positions in the climber's own view and a second seat.
+The replicated origin already follows the climb. After the initial grip, the torso correction
+for the first six units of vertical hand travel is capped at 12 units per second. Larger errors
+still converge quickly. Wrist placement follows the actual holds. At fixed 72, 90 and 120 Hz
+the largest differences between the views' frame steps fell from 0.37, 0.46 and 0.30 units to
+0.26, 0.25 and 0.17. The limit stays at 0.30. Run `seat_sync_test.sh <agent> rope` and the
+`ropeclimb` multiplayer case to check both views and the remote wrists and feet.
+
 His words (2026-11-28, his splitscreen test round, items 1, 3, 9, 10): "Armoured enemies killed by dismemberment, gibbing,
 or popping a limb have their armour remain frozen and floating in the place they originally died." "Watching other
 players climb ropes looks jittery and seems to happen in discrete steps rather than smoothly animated." "Wounds/burns on

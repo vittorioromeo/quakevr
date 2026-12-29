@@ -1643,8 +1643,22 @@ void setupHands(const SeatCtx& ctx, int slot, int e, const Avatar& a, const glm:
         // (splitsync, his item 3: the palms' way changes a frame with his hands' own climbing motion, 1-3 units a frame
         // either way; the whole copy moved by it each frame stepped up the rope. Eased over ropeShiftEase, the body
         // rises as the server moves him; the held hands are still pinned on their holds each frame: ropePinHands.)
-        const float k = d.shiftWeight <= 0.f ? 1.f : 1.f - za::exp(-dt / ropeShiftEase);
-        d.shift += (d.shiftRaw - d.shift) * k;
+        const float     k          = d.shiftWeight <= 0.f ? 1.f : 1.f - za::exp(-dt / ropeShiftEase);
+        const glm::vec3 error      = d.shiftRaw - d.shift;
+        glm::vec3       correction = error * k;
+        if (d.shiftWeight >= 1.f)
+        {
+            // His origin already carries the climb. Keep the hand-over-hand motion from tugging
+            // the whole torso vertically. A missed hold or a large swing still catches up quickly.
+            constexpr float handTravel = 6.f;  // units of local palm motion
+            constexpr float bodySpeed  = 12.f; // units/s of vertical correction within that range
+            const float     limit      = bodySpeed * dt + k * za::max(0.f, za::abs(error.z) - handTravel);
+            correction.z               = za::clamp(correction.z, -limit, limit);
+        }
+        d.shift += correction;
+        // Correcting vertically at a different rate can leave the sphere during a sideways swing.
+        if (const float l = glm::length(d.shift); l > ropeShiftMost)
+            d.shift *= ropeShiftMost / l;
         d.shiftWeight = za::min(1.f, d.shiftWeight + dt / ropePinTime);
     }
     else
