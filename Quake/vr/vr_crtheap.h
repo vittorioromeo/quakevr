@@ -17,9 +17,13 @@ extern "C"
     const char* VR_CrtHeapName(void);
     // The pointer is a mimalloc block (0 for the C runtime's heap, other DLLs' heaps, the stack, null).
     int VR_CrtHeapOwns(const void* pointer);
-    // Frees, reallocations and size queries of blocks mimalloc did not hand out, sent to the C runtime's heap: blocks the C
-    // runtime's own functions allocated (_getcwd(NULL), _fullpath(NULL), ...). Counted, each a cross-heap call to look at.
+    // Frees, reallocations and size queries of blocks mimalloc did not hand out, sent to the C runtime's heap: blocks
+    // the C runtime's own functions allocated directly. Counted, each a cross-heap call to look at.
     unsigned long long VR_CrtHeapForeignCalls(void);
+#ifdef _WIN32
+    // For vr_heap test only. Allocate through the CRT even when the process overrides malloc.
+    void* VR_CrtHeapTestBlock(size_t size);
+#endif
 
     // The process's memory as mimalloc sees it, MB (zeros without mimalloc).
     typedef struct

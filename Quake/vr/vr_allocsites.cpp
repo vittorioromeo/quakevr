@@ -244,16 +244,37 @@ void heapTest()
     ok = ok && reinterpret_cast<za::UIntPtrT>(am) % 128 == 0;
     ok = ok && m && _msize(m) >= 5000;
     _aligned_free(am);
-    // The C runtime's own allocation (_fullpath(NULL)): never mimalloc's; freed by it through the foreign path.
-    const unsigned long long foreignBefore = VR_CrtHeapForeignCalls();
-    char*                    full          = _fullpath(nullptr, ".", 0);
-    checks++;
-    ok              = ok && full && !VR_CrtHeapOwns(full);
-    char* fullGrown = static_cast<char*>(realloc(full, 4096)); // stays in the C runtime's heap
-    ok              = ok && fullGrown && !VR_CrtHeapOwns(fullGrown);
-    free(fullGrown ? fullGrown : full);
-    const unsigned long long foreign = VR_CrtHeapForeignCalls() - foreignBefore;
-    ok                               = ok && (!mi || foreign >= 2); // (other threads may add theirs)
+    // _fullpath may use either allocator, depending on the linked CRT. Exercise both its result and a
+    // known CRT block. Realloc must preserve the allocation's owner and contents in either case.
+    const auto grow = [](char* p)
+    {
+        if (!p)
+        {
+            return false;
+        }
+        const int owner  = VR_CrtHeapOwns(p);
+        p[0]             = 'q';
+        char*      grown = static_cast<char*>(realloc(p, 4096));
+        const bool kept  = grown && grown[0] == 'q' && VR_CrtHeapOwns(grown) == owner;
+        free(grown ? grown : p);
+        return kept;
+    };
+    const bool               pathOk  = grow(_fullpath(nullptr, ".", 0));
+    const unsigned long long before  = VR_CrtHeapForeignCalls();
+    auto* const              crt     = static_cast<char*>(VR_CrtHeapTestBlock(32));
+    const bool               fromCrt = crt && !VR_CrtHeapOwns(crt);
+    const bool               kept    = grow(crt);
+    const unsigned long long foreign = VR_CrtHeapForeignCalls() - before;
+    checks += 2;
+    if (!pathOk || !fromCrt || !kept || (mi && foreign < 2)) // other threads may add theirs
+    {
+        Con_Printf("vr_heap test: path %d, CRT owner %d, preserved %d, foreign calls %llu\n",
+                   int(pathOk),
+                   int(fromCrt),
+                   int(kept),
+                   foreign);
+        ok = false;
+    }
 #endif
     free(m);
     free(d);
@@ -263,11 +284,11 @@ void heapTest()
     ::operator delete(an, za::AlignValT{256});
     free(nullptr);
     Con_Printf(
-        "vr_heap test: %s (%d kinds of block %s mimalloc's; contents, zeroing, alignment, realloc(p, 0), the C "
+        "vr_heap test: %s (%d allocation checks %s mimalloc; contents, zeroing, alignment, realloc(p, 0), the C "
         "runtime's own blocks freed by it)\n",
         ok ? "PASS" : "FAIL",
         checks,
-        mi ? "all" : "none");
+        mi ? "with" : "without");
 }
 
 // The temporary stack (zone.h, Temp_Alloc): nested marks across chunks, a chunk remade larger, contents kept below a

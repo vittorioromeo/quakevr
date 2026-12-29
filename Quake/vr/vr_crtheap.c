@@ -11,7 +11,7 @@
 //
 // What it does not cover: the DLLs (SDL2, the OpenXR loader, Steam Audio) and the C runtime's own functions, which
 // allocate with the runtime's inner functions (_malloc_base: the process heap; Debug: its debug heap over it). A block
-// one of them allocates and the engine frees (_getcwd(NULL), _fullpath(NULL), ...) is not mimalloc's: free, realloc,
+// allocated that way and freed by the engine is not mimalloc's: free, realloc,
 // _msize and the rest send any block mimalloc does not own (mi_is_in_heap_region, a page-map lookup) to the C runtime's
 // inner function, and count it (VR_CrtHeapForeignCalls, `vr_heap`). The other way, a mimalloc block freed by a DLL,
 // would corrupt its heap: the engine gives none of them a block to free (audited: SDL memory is freed with SDL_free,
@@ -583,6 +583,21 @@ unsigned long long VR_CrtHeapForeignCalls(void)
     return 0;
 }
 
+#endif
+
+#ifdef _WIN32
+    #ifndef QVR_MIMALLOC
+        #include <stdlib.h>
+    #endif
+
+void* VR_CrtHeapTestBlock(size_t size)
+{
+    #ifdef QVR_MIMALLOC
+    return QVR_CRT_MALLOC(size);
+    #else
+    return malloc(size);
+    #endif
+}
 #endif
 
 #if !(defined(QVR_MIMALLOC) && defined(_WIN32))
