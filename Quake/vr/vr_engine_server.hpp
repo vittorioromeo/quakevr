@@ -39,6 +39,5 @@ extern "C"
                                 edict_t**    list,
                                 int*         listcount,
                                 int          listspace); // world.c: the linked edicts whose boxes touch mins..maxs
-    void SV_AreaEdictsUnordered(const float* mins, const float* maxs, edict_t** list, int* listcount, int listspace); // world.c: the same, in no order
-    void SV_AreaRadiusCandidates(const float* mins, const float* maxs, edict_t** list, int* listcount, int listspace); // world.c: the same by the boxes as linked (findradius)
+    void SV_AreaEdictsUnordered(const float* mins, const float* maxs, edict_t** list, int* listcount, int listspace); // world.c: the boxes as linked, in any order
 }

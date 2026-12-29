@@ -4,7 +4,7 @@
 // QVR: each node's linked edicts (both lists) in an array as well, in no order (the last one moved into a removed one's
 // place: edict_t's areanode, areaslot): SV_AreaEdictsUnordered reads their boxes without chasing the links one by one
 // (each link a load waiting on the last). The same edicts as the lists, so the same ones found; in another order.
-// Each slot also keeps the edict's abs box as it was linked (boxes): SV_AreaRadiusCandidates reads those, not the edicts.
+// Each slot also keeps the edict's abs box as it was linked (boxes): SV_AreaEdictsUnordered reads those, not the edicts.
 typedef struct
 {
 	edict_t	**ents;
@@ -64,7 +64,9 @@ static void SV_AreaArrayRemove (edict_t *ent)
 	a = &sv_areaarrays.nodes[ent->areanode];
 	if (ent->areaslot < 0 || ent->areaslot >= a->count || a->ents[ent->areaslot] != ent)
 		return; // (not in it: linked before the world was cleared)
-	last = a->ents[--a->count];
+	if (--a->count == ent->areaslot)
+		return;
+	last = a->ents[a->count];
 	a->ents[ent->areaslot] = last;
 	memcpy (a->boxes[ent->areaslot], a->boxes[a->count], sizeof (a->boxes[0]));
 	last->areaslot = ent->areaslot;

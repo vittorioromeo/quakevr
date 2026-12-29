@@ -1,4 +1,4 @@
-// QVR: the area queries (SV_AreaEdicts, unordered and radius candidates).
+// QVR: the area queries (ordered and unordered).
 // Moved as it was out of world.c, which includes this file at the same place (one translation unit: the
 // same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
@@ -48,51 +48,12 @@ void SV_AreaEdicts (const float *mins, const float *maxs, edict_t **list, int *l
 ====================
 SV_AreaEdictsUnordered
 
-QVR: SV_AreaEdicts' edicts in no particular order (the nodes' arrays: sv_areaarrays), for VR_TouchLinks, which puts
-them in edict order.
+QVR: Query the contiguous abs boxes saved by SV_LinkEdict. Touch and radius
+queries sort or recheck candidates before calling game code. Reading the
+same bounds through the edict pointer costs a page per candidate on AD.
 ====================
 */
 static void SV_AreaEdictsUnorderedR (areanode_t *node, const float *mins, const float *maxs, edict_t **list, int *listcount, int listspace)
-{
-	const areaarray_t *a = &sv_areaarrays.nodes[node - sv_areanodes];
-	edict_t		*touch;
-	int			i;
-
-	for (i = 0; i < a->count; i++)
-	{
-		touch = a->ents[i];
-		if (mins[0] > touch->v.absmax[0] || mins[1] > touch->v.absmax[1] || mins[2] > touch->v.absmax[2]
-		|| maxs[0] < touch->v.absmin[0] || maxs[1] < touch->v.absmin[1] || maxs[2] < touch->v.absmin[2])
-			continue;
-		if (*listcount == listspace)
-			return;
-		list[(*listcount)++] = touch;
-	}
-
-	if (node->axis == -1)
-		return;
-	if (maxs[node->axis] >= node->dist - AREA_LOOSE)
-		SV_AreaEdictsUnorderedR (node->children[0], mins, maxs, list, listcount, listspace);
-	if (mins[node->axis] <= node->dist + AREA_LOOSE)
-		SV_AreaEdictsUnorderedR (node->children[1], mins, maxs, list, listcount, listspace);
-}
-
-void SV_AreaEdictsUnordered (const float *mins, const float *maxs, edict_t **list, int *listcount, int listspace)
-{
-	SV_AreaEdictsUnorderedR (sv_areanodes, mins, maxs, list, listcount, listspace);
-}
-
-/*
-====================
-SV_AreaRadiusCandidates
-
-QVR: the linked edicts whose boxes as they were linked touch mins..maxs, in no order, for findradius
-(vr/vr_findradius.cpp): the same walk as SV_AreaEdictsUnordered, but the boxes are read from the nodes' arrays, not
-from the edicts (each edict is kilobytes away from the next: a page each). An edict changed since it was linked is
-findradius's to test itself.
-====================
-*/
-static void SV_AreaRadiusCandidatesR (areanode_t *node, const float *mins, const float *maxs, edict_t **list, int *listcount, int listspace)
 {
 	const areaarray_t *a = &sv_areaarrays.nodes[node - sv_areanodes];
 	int			i;
@@ -110,12 +71,12 @@ static void SV_AreaRadiusCandidatesR (areanode_t *node, const float *mins, const
 	if (node->axis == -1)
 		return;
 	if (maxs[node->axis] >= node->dist - AREA_LOOSE)
-		SV_AreaRadiusCandidatesR (node->children[0], mins, maxs, list, listcount, listspace);
+		SV_AreaEdictsUnorderedR (node->children[0], mins, maxs, list, listcount, listspace);
 	if (mins[node->axis] <= node->dist + AREA_LOOSE)
-		SV_AreaRadiusCandidatesR (node->children[1], mins, maxs, list, listcount, listspace);
+		SV_AreaEdictsUnorderedR (node->children[1], mins, maxs, list, listcount, listspace);
 }
 
-void SV_AreaRadiusCandidates (const float *mins, const float *maxs, edict_t **list, int *listcount, int listspace)
+void SV_AreaEdictsUnordered (const float *mins, const float *maxs, edict_t **list, int *listcount, int listspace)
 {
-	SV_AreaRadiusCandidatesR (sv_areanodes, mins, maxs, list, listcount, listspace);
+	SV_AreaEdictsUnorderedR (sv_areanodes, mins, maxs, list, listcount, listspace);
 }

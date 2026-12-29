@@ -1931,8 +1931,8 @@ extern "C" int VR_TouchLinks(edict_t* ent)
     if (zone)
         VR_TracyBeginLoc(zone);
 #endif
-    const int mark = Temp_Mark();           // (the temporary stack: zone.h)
-    const int space = qcvm->num_edicts * 4; // (his body, his feet in flat-screen play, two hands: each query adds its finds)
+    const int mark  = Temp_Mark();                         // (the temporary stack: zone.h)
+    const int space = qcvm->num_edicts * (client ? 4 : 1); // Body, plus a player's feet and two hands.
     edict_t** list  = static_cast<edict_t**>(Temp_Alloc(space * sizeof(edict_t*)));
     int       found = 0;
 
@@ -1955,8 +1955,13 @@ extern "C" int VR_TouchLinks(edict_t* ent)
             SV_AreaEdictsUnordered(lo, hi, list, &found, space);
         }
     }
-    za::quickSort(list, list + found); // edict order (the edicts are one array), each once
-    found = static_cast<int>(za::unique(list, list + found) - list);
+    // Each edict is linked once. Only players have overlapping queries.
+    if (found > 1)
+    {
+        za::quickSort(list, list + found);
+        if (client)
+            found = static_cast<int>(za::unique(list, list + found) - list);
+    }
 
     int count = 0;
     for (int i = 0; i < found; i++)
@@ -1971,8 +1976,8 @@ extern "C" int VR_TouchLinks(edict_t* ent)
         const bool body = absBoxesOverlap(ent, target) && VR_HullTouchTop(ent) >= target->v.absmin[2];
         // (The hands: standing up under a low ceiling, vr_lowceil, nothing over his box -- a teleporter in the wall
         // over the vent his hands rise into as he gets up.)
-        const bool hands = handsReach(ent, target) && target->v.absmin[2] <= hull::heldReachTop(ent);
-        if (body || (client && (hands || flatPickupUnderFeet(ent, target))))
+        const bool hands = client && !body && handsReach(ent, target) && target->v.absmin[2] <= hull::heldReachTop(ent);
+        if (body || hands || (client && flatPickupUnderFeet(ent, target)))
         {
             list[count++] = target;
         }

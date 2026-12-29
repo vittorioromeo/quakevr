@@ -512,7 +512,7 @@ void gridSearch(Tracking& t, const float* org, float rad, za::Vector<edict_t*>& 
     za::Vector<edict_t*>& candidates = lists.candidates;
     candidates.resize(static_cast<za::SizeT>(numEdicts));
     int count = 0;
-    SV_AreaRadiusCandidates(sphere.lo, sphere.hi, candidates.data(), &count, numEdicts);
+    SV_AreaEdictsUnordered(sphere.lo, sphere.hi, candidates.data(), &count, numEdicts);
     stats.candidates += count;
     const byte* base = reinterpret_cast<const byte*>(sv.qcvm.edicts);
     for (int i = 0; i < count; i++)
