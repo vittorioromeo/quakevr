@@ -234,7 +234,7 @@ struct Capture
     double                      cpuPhaseSum[PhaseCount]{};
     za::Vector<float>           cpuPhase[PhaseCount]; // each frame's (ms): the JSON's percentiles of each phase
     double                      gpuPhaseSum[PhaseCount]{};
-    double                      gpuSpanSum{0.0}; // the frames' first pass to the last one's end, and the passes in it
+    za::Vector<float>           gpuSpan; // first GPU pass to last, including the flat window postprocess
     double                      gpuPassesSum{0.0};
     double                      gpuIdleSum{0.0}; // between submissions, excluding the display
     double                      gpuWaitSum{0.0}; // the GPU idle for the display, not in the span
@@ -490,21 +490,9 @@ void finish()
     const Stats              eyes   = stats(c.gpuEyes);
     const Stats              view3d = stats(c.gpu3d);
     const za::Vector<float>& period = c.series[Period];
-    // Hitches: over fixed limits (a refresh at 90 and 72 Hz, two at 60, a tenth and a quarter of a second) and over
-    // twice the median frame.
-    constexpr double limits[] = {11.111, 13.889, 33.333, 100.0, 250.0};
-    int              over[5]{};
-    int              overMedian = 0;
-    for (const float p : period)
-    {
-        for (int k = 0; k < 5; k++)
-        {
-            over[k] += p > limits[k] ? 1 : 0;
-        }
-        overMedian += p > 2.0 * s[Period].p50 ? 1 : 0;
-    }
-    const time_t now = time(nullptr);
-    char         when[32];
+    const Stats              span   = stats(c.gpuSpan);
+    const time_t             now    = time(nullptr);
+    char                     when[32];
     strftime(when, sizeof(when), "%Y-%m-%d %H:%M:%S", localtime(&now));
     int w = 0, h = 0;
     if (Backend* be = backend())
@@ -545,16 +533,32 @@ void finish()
     writeStats(f, "gpu_eyes_ms", eyes);
     writeStats(f, "pose_to_submit_ms", stats(c.poseToSubmit));
     writeStats(f, "render_scale", stats(c.renderScale));
-    writeStats(f, "gpu_3d_ms", view3d, true);
+    writeStats(f, "gpu_3d_ms", view3d);
+    writeStats(f, "gpu_span_ms", span, true);
+    // Whole rendered frames past refresh deadlines, including a 180 Hz source for 2x frame generation at 360 Hz.
+    const auto over = [&](double ms)
+    {
+        int count = 0;
+        for (const float p : period)
+        {
+            count += p > ms ? 1 : 0;
+        }
+        return count;
+    };
+    const int over33 = over(33.333);
     fprintf(f,
-            "  },\n  \"hitches\": {\"over_11ms\": %d, \"over_14ms\": %d, \"over_33ms\": %d, \"over_100ms\": %d, "
+            "  },\n  \"hitches\": {\"over_360hz\": %d, \"over_180hz\": %d, \"over_120hz\": %d, "
+            "\"over_11ms\": %d, \"over_14ms\": %d, \"over_33ms\": %d, \"over_100ms\": %d, "
             "\"over_250ms\": %d, \"over_2x_median\": %d},\n",
-            over[0],
-            over[1],
-            over[2],
-            over[3],
-            over[4],
-            overMedian);
+            over(1000.0 / 360.0),
+            over(1000.0 / 180.0),
+            over(1000.0 / 120.0),
+            over(11.111),
+            over(13.889),
+            over33,
+            over(100.0),
+            over(250.0),
+            over(2.0 * s[Period].p50));
     fprintf(f, "  \"cpu_phase_ms\": {");
     for (int i = 0; i < PhaseCount; i++)
     {
@@ -600,7 +604,7 @@ void finish()
             fprintf(f, ", \"%s\": %.4f", jsonEscaped(p.name).cStr(), p.ms / gpuFrames);
         }
     }
-    fprintf(f, ", \"between passes\": %.4f},\n  \"gpu_pass_ms\": {", (c.gpuSpanSum - c.gpuPassesSum) / gpuFrames);
+    fprintf(f, ", \"between passes\": %.4f},\n  \"gpu_pass_ms\": {", span.avg - c.gpuPassesSum / gpuFrames);
     first = true;
     for (const profile::PassMs& p : c.gpuPasses)
     {
@@ -609,7 +613,7 @@ void finish()
     }
     fprintf(f,
             "},\n  \"gpu_span_ms\": %.4f,\n  \"gpu_wait_ms\": %.4f,\n  \"gpu_idle_ms\": %.4f,\n",
-            c.gpuSpanSum / gpuFrames,
+            span.avg,
             c.gpuWaitSum / gpuFrames,
             c.gpuIdleSum / gpuFrames);
     fprintf(f, "  \"heap_requested_kib\": %.1f,\n", static_cast<double>(c.heapRequestedBefore - c.heapRequestedStart) / 1024.0);
@@ -657,7 +661,7 @@ void finish()
         eyes.p99,
         view3d.avg,
         eyes.n,
-        over[2],
+        over33,
         s[HeapEvents].avg,
         path.cStr());
 }
@@ -709,14 +713,11 @@ void begin_f()
         v.clear();
         v.reserve(reserve); // (no allocation while recording: the heap counts are the game's)
     }
-    c.gpuEyes.clear();
-    c.gpuEyes.reserve(reserve);
-    c.gpu3d.clear();
-    c.gpu3d.reserve(reserve);
-    c.renderScale.clear();
-    c.renderScale.reserve(reserve);
-    c.poseToSubmit.clear();
-    c.poseToSubmit.reserve(reserve);
+    for (auto* v : {&c.gpuEyes, &c.gpu3d, &c.gpuSpan, &c.renderScale, &c.poseToSubmit})
+    {
+        v->clear();
+        v->reserve(reserve);
+    }
     c.poseNs = 0;
     for (int i = 0; i < PhaseCount; i++)
     {
@@ -733,7 +734,7 @@ void begin_f()
     c.countSamples = 0;
     c.markCount    = 0;
     c.loads.clear();
-    c.gpuSpanSum = c.gpuPassesSum = c.gpuWaitSum = c.gpuIdleSum = 0.0;
+    c.gpuPassesSum = c.gpuWaitSum = c.gpuIdleSum = 0.0;
     c.gpuPasses.clear();
     c.gpuPasses.reserve(64);
     c.gpuFrames   = 0;
@@ -905,7 +906,7 @@ void gpuFrame(const profile::GpuTimes& times)
             c.gpuPasses.pushBack(p);
         }
     }
-    c.gpuSpanSum += times.spanMs;
+    c.gpuSpan.pushBack(static_cast<float>(times.spanMs));
     c.gpuPassesSum += times.passesMs;
     c.gpuWaitSum += times.waitMs;
     c.gpuIdleSum += times.idleMs;
