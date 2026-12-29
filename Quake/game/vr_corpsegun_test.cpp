@@ -132,6 +132,7 @@ struct CorpseGun
 	int placed; // frames since the player was put on the open floor (kPlaceFrames: done)
 	glm::vec3 gunAt; // the loose gun's place when its aim was last found
 	int retries; // reaches made again this grip (kRetries at most)
+	bool pressing; // use PressFist's measured correction on the next descent
 	int presses; // the fist pressed onto the loose gun this grip (kPresses at most)
 	int waited; // frames the loose gun's cases waited for it to lie still before the reach
 	glm::vec3 onGunAt; // the point on the gun the fist is put on (GunAim)
@@ -550,6 +551,7 @@ bool PressFist (Ent p, int step, bool onGun, int gun, int frame)
 		return false;
 	cg.out = E (p)->handpos + to / len * (c.gap + kPressIn);
 	cg.presses++;
+	cg.pressing = true;
 	Con_Printf ("corpsegrip: grip %d: the fist %.1f cm off the gun at frame %d: pressed onto it\n",
 	            step,
 	            c.gap / qc::VRMetersToUnits () * 100.0f,
@@ -718,6 +720,7 @@ void VR_AGCG_Frame ()
 		cg.gripAt = -1;
 		cg.retries = 0;
 		cg.presses = 0;
+		cg.pressing = false;
 		cg.still = 0;
 		cg.letGo = -1;
 		cg.readAt = 1 << 30;
@@ -771,7 +774,8 @@ void VR_AGCG_Frame ()
 			            glm::length (now - cg.gunAt),
 			            cg.frames);
 		// (a gun's aim found again over it too: the fist posed as it comes down, GunAim)
-		if (cg.frames == kHandOver || (onGun && cg.frames == kHandOn) || glm::length (now - cg.gunAt) > kGunMoved)
+		if (cg.frames == kHandOver || (onGun && cg.frames == kHandOn && !cg.pressing) ||
+		    glm::length (now - cg.gunAt) > kGunMoved)
 		{
 			glm::vec3 aim;
 			if (onGun ? GunAim (p, g_, cg.gun, loose, aim) : OutOfReach (g_, cg.gun, loose, aim))
@@ -779,6 +783,7 @@ void VR_AGCG_Frame ()
 			else if (onGun && loose)
 				cg.out = now;
 		}
+		cg.pressing = false;
 		cg.gunAt = now;
 	}
 	// (over the aim at once, then down onto it at a hand's speed, kDescend: the mock's hand jumping onto a limb shoved it
@@ -854,7 +859,7 @@ void VR_AGCG_Frame ()
 		cg.retries++;
 		cg.frames = kHandOver - 1;
 	}
-	else if (atRest && PressFist (p, step, onGun, cg.gun, cg.frames))
+	else if (atRest && !touching && PressFist (p, step, onGun, cg.gun, cg.frames))
 	{
 	}
 	else if (atRest)
@@ -876,6 +881,14 @@ void VR_AGCG_Frame ()
 	{
 		cg.grabbed0 = deathgunStats ().grabbed;
 		cg.yields0 = qvr::physics::corpseYields ();
+		// If a moving gun just changed the aim, stop on the limb we touched
+		// instead of gliding to another limb as the hand closes.
+		if (step == 5 && touching && offAim > kArrived)
+		{
+			const glm::vec3 hand = E (p)->handpos;
+			snprintf (line, sizeof line, "vr_mock_hand_glide 0\nvr_mock_hand_to main %g %g %g\n", hand.x, hand.y, hand.z);
+			Cmd (line);
+		}
 		Cmd ("+grabmain\n");
 	}
 	if (cg.frames == cg.gripAt)
