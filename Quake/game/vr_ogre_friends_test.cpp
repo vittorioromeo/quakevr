@@ -43,22 +43,21 @@ game::Str VR_OGFT_KindName ()
 Ent VR_OGFT_Spawn (glm::vec3 at, float rocket)
 {
 	QCPP_FN (VR_OGFT_Spawn);
-	int was = G->self.ofs ();
-	G->self = Ent (bi::spawn ().ofs ());
-	bi::setorigin (G->self, at);
-	bi::vectoyaw (E (G->vr_agt_player)->origin - at);
-	QSETF (G->self, fld::angles_y, 737238, F (OFS_RETURN));
+	const Ent ogre = bi::spawn ();
+	const game::SelfScope scope (ogre);
+	bi::setorigin (ogre, at);
+	ogre.set (&qfields::angles, glm::vec3 (0.0f, bi::vectoyaw (E (G->vr_agt_player)->origin - at), 0.0f));
+	// Measure the stock wind-ups and friendly-fire counters for both variants.
+	// An armed replacement has its own aiming and fire control.
 	if (rocket != 0.0f)
 	{
-		qc::monster_ogre_rocket (game::self ());
+		G->vr_agr_hold += 1.0f;
+		qc::monster_ogre_rocket (ogre);
+		G->vr_agr_hold -= 1.0f;
 	}
 	else
-	{
-		qc::VR_AGR_StockOgre (game::self ());
-	}
-	int o = G->self.ofs ();
-	G->self = Ent (was);
-	return Ent (o);
+		qc::VR_AGR_StockOgre (ogre);
+	return ogre;
 }
 
 // vr_ogre_friends_test.qc:61

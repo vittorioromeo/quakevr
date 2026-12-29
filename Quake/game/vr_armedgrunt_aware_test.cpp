@@ -561,6 +561,11 @@ void VR_AGAW_Frame ()
 		t0 = (E (g_)->vr_knockdown == 1.0f) && E (g_)->vr_ag_prop.bits ();
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (t0 && E (g_)->vr_ag_prop2.bits ()));
 		qc::VR_AGAW_DualBlow (Ent (g_));
+		qc::VR_AGT_Check (QS ("aware 9: the left sword alone leaves on contact"),
+		                  float (E (g_)->vr_ag_prop == G->vr_agaw_other && !E (g_)->vr_ag_prop2));
+		// Isolate the body impact. The ejected sword can independently
+		// disarm the other hand as a thrown weapon during the fling.
+		qc::VR_AGT_ClearWeapons ();
 		bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (g_)->angles.y);
 		bi::ragdollfling (Ent (g_), (((G->v_forward * -1.0f) + glm::vec3 (0.0f, 0.0f, 0.300000012f)) * 6.0f) * u);
 		G->vr_agaw_step = 8.0f;

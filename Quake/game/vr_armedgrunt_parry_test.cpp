@@ -364,7 +364,9 @@ void VR_AGPar_Test ()
 		}
 		qc::VR_AGPT2_Check (Str (t1), float (t0 && t6 && QCPP_SEQ (G->vr_agpar_why, QS ("from behind"))));
 		qc::VR_AGT_Remove (Ent (g_));
-		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SWORD, 110.0f);
+		// Allow for the grunt walking forward during spawn. With the ogre
+		// 56 units nearer, overlapping the player's body knocks it sideways.
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (WID_SWORD, 220.0f);
 		g_ = G->vr_agt_grunt.ofs ();
 		glm::vec3 to = E (p)->origin - E (g_)->origin;
 		to.z = 0.0f;

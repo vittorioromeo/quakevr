@@ -44,6 +44,7 @@ const char* const kNames[kCases] = {"a pistol it fired dry and threw away",
 struct AgDrop
 {
 	int cases; // the case running
+	glm::vec3 home;
 	float t0; // the step's start
 	float uid; // the pistol's record's id
 	float rearm; // vr_agrunt_rearm as it was
@@ -129,7 +130,17 @@ void Frame ()
 	if (G->vr_agt_step == 0.0f)
 	{
 		if (c == 0)
+		{
+			ad.home = E (p)->origin;
 			ad.rearm = bi::cvar (Str (PR_SetEngineString ("vr_agrunt_rearm")));
+		}
+		if (c == 2)
+		{
+			// Punches in the first encounter can carry the player to the water.
+			// Start the independent empty-pistol case on the same dry floor.
+			bi::setorigin (p, ad.home);
+			p.set (&qfields::velocity, glm::vec3 (0.0f));
+		}
 		if (c >= kCases)
 		{
 			removeWitness ();
@@ -150,6 +161,10 @@ void Frame ()
 				next (true);
 				return;
 			}
+			// It can chase the player beyond its search radius during the
+			// twenty-second watch. Bring it back beside the same dropped gun.
+			bi::setorigin (g_, E (w)->origin + glm::vec3 (0.0f, 42.0f, 24.0f));
+			g_.set (&qfields::velocity, glm::vec3 (0.0f));
 			E (w)->weaponinst.set (&qfields::wi_clip, kRounds);
 			ad.t0 = G->time;
 			ad.pickupsDrop = (int)E (g_)->vr_ag_pickups; // (its take: one more)
