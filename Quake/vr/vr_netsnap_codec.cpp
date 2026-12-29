@@ -638,23 +638,281 @@ int putVarint(za::U8* out, za::U32 v)
     return writeFields(e, pflags, out, fieldsMost);
 }
 
-// fieldsEncode's `size` bytes in fieldsBuf decode against `base` to `cur` exactly (else it is not sent: B12b's safety).
-[[nodiscard]] bool fieldsVerify(
-    const za::U8* base,
-    int           baseLen,
-    const za::U8* cur,
-    int           curLen,
-    const za::U8* fieldsBuf,
-    int           size,
-    unsigned      pflags,
-    const Trend*  trend    = nullptr,
-    const za::U8* older    = nullptr,
-    int           olderLen = 0)
+// An opFields pose retains its acknowledged layout. The sender also decodes and compares
+// the whole record, including every byte implied by the layout or a prediction.
+template <bool write>
+struct PoseDelta
 {
-    za::U8    fieldsCheck[fieldsMost];
+    const za::U8* base;
+    int           len;
+    const za::U8* src;   // send: current record, receive: wire
+    za::U8*       dst;   // send: wire, receive: reconstructed record
+    int           limit; // available wire bytes
+
+    za::U64 pending{};
+    int     count{}, at{};
+    bool    good{true};
+
+    // Low bits first. Each call leaves fewer than eight buffered bits.
+    za::U32 bits(za::U32 value, int width)
+    {
+        if (!good)
+            return 0;
+        if constexpr (write)
+        {
+            pending |= static_cast<za::U64>(value) << count;
+            count += width;
+            while (count >= 8)
+            {
+                if (at >= limit)
+                {
+                    good = false;
+                    return 0;
+                }
+                dst[at++] = static_cast<za::U8>(pending);
+                pending >>= 8;
+                count -= 8;
+            }
+        }
+        else
+        {
+            while (count < width)
+            {
+                if (at >= limit)
+                {
+                    good = false;
+                    return 0;
+                }
+                pending |= static_cast<za::U64>(src[at++]) << count;
+                count += 8;
+            }
+            value = static_cast<za::U32>(pending & ((za::U64{1} << width) - 1));
+            pending >>= width;
+            count -= width;
+        }
+        return value;
+    }
+
+    // One bit for no change. Most joint coordinates move by at most two steps.
+    // The last choice always transmits the raw value, including angle wraparounds.
+    za::U32 scalar(za::U32 ref, za::U32 cur, int width)
+    {
+        const int     n = (width + 7) / 8;
+        const za::U32 d = write ? fieldChange(ref, cur, n) : 0;
+        if (!bits(d != 0, 1))
+            return ref;
+        if (!bits(d > 4, 1))
+            return fieldApply(ref, 1 + bits(d - 1, 2), n);
+        if (!bits(d > 36, 1))
+            return fieldApply(ref, 5 + bits(d - 5, 5), n);
+        if (width > 11 && !bits(d > 2084, 1))
+            return fieldApply(ref, 37 + bits(d - 37, 11), n);
+        return bits(cur, width);
+    }
+
+    static za::U32 load(const za::U8* p, int n)
+    {
+        za::U32 v = 0;
+        for (int i = 0; i < n; ++i)
+            v |= static_cast<za::U32>(p[i]) << (8 * i);
+        return v;
+    }
+
+    void store(int offset, int n, za::U32 v)
+    {
+        if constexpr (!write)
+            for (int i = 0; i < n; ++i)
+                dst[offset + i] = static_cast<za::U8>(v >> (8 * i));
+    }
+
+    // Predict the change from an earlier joint's delta. Return the actual change,
+    // so the decoder has exactly the same reference for subsequent joints.
+    za::U32 field(int offset, int n, za::U32 prediction = 0, bool implied = false)
+    {
+        const za::U32 was = load(base + offset, n);
+        const za::U32 ref = was + prediction;
+        const za::U32 cur = write ? load(src + offset, n) : 0;
+        const za::U32 v   = implied ? ref : scalar(ref, cur, 8 * n);
+        store(offset, n, v);
+        return v - was;
+    }
+
+    // writeAvatars and writeDrawnHand. Only the common bot layout with a valid
+    // body, no action and two solved hands. Other motion still uses byte deltas.
+    bool avatar()
+    {
+        if (len < 26 || base[1] != protocol::QVR_SVC_AVATAR || base[17] != 1 || base[25] != 0)
+            return false;
+        field(4, 1);  // movement
+        field(11, 2); // head pitch
+        const za::U32 yaw = field(13, 2);
+        field(18, 2, yaw, true); // body yaw follows the head
+
+        int     p     = 26;
+        za::U32 pitch = 0, turn = 0;
+        for (int h = 0; h < 2; ++h)
+        {
+            if (p + 16 > len || !(base[p] & VrDrawnHand::solveBit))
+                return false;
+            const bool armed = (base[p++] & VrDrawnHand::weaponBit) != 0;
+            za::U32    move[3];
+            for (int i = 0; i < 3; ++i)
+                move[i] = field(p + 2 * i, 2);
+            pitch = field(p + 6, 2, pitch);
+            turn  = field(p + 8, 2, turn);
+            field(p + 10, 2);
+            field(p + 14, 1); // weapon frame
+            p += 15;
+            if (armed)
+            {
+                if (p + 12 > len)
+                    return false;
+                for (int i = 0; i < 3; ++i)
+                    field(p + 2 * i, 2, move[i], true);
+                field(p + 6, 2, 0u - pitch);
+                field(p + 8, 2, turn);
+                field(p + 10, 2);
+                p += 12;
+            }
+        }
+        return true;
+    }
+
+    // netquat::pack. Delta the three integer components only if the omitted
+    // component is unchanged. No conversion to floating point on either side.
+    void rotation(int p)
+    {
+        const za::U32 ref = load(base + p, 4);
+        const za::U32 cur = write ? load(src + p, 4) : 0;
+        if (!bits(cur != ref, 1))
+            return;
+        if (bits((cur & 3u) != (ref & 3u), 1))
+        {
+            store(p, 4, bits(cur, 32));
+            return;
+        }
+        za::U32 v = ref & 3u;
+        for (int shift = 2; shift < 32; shift += 10)
+            v |= (scalar((ref >> shift) & 1023u, (cur >> shift) & 1023u, 10) & 1023u) << shift;
+        store(p, 4, v);
+    }
+
+    // netrag::serverWrite. Header, scale, cuts and child coordinate widths
+    // come from the base. The held hand anchors are absolute coordinates.
+    bool rag()
+    {
+        if (len < 26 || base[1] != protocol::QVR_SVC_RAGPOSE)
+            return false;
+        const int bones = base[4] & 127, flags = base[5];
+        if (bones < 1 || bones > 24)
+            return false;
+        const int maskBytes = (bones + 7) / 8;
+        int       p         = 6 + ((flags & 8) ? 4 : 0) + ((flags & 16) ? 4 : 0);
+        if (p + 20 + maskBytes > len)
+            return false;
+        for (int i = 0; i < 4; ++i)
+            field(p + 4 * i, 4); // timestamp and root
+        rotation(p + 16);
+        const za::U32 wide = load(base + p + 20, maskBytes);
+        p += 20 + maskBytes;
+        for (int i = 1; i < bones; ++i)
+        {
+            const int n = (wide & (1u << i)) ? 2 : 1;
+            if (p + 3 * n + 4 > len)
+                return false;
+            for (int k = 0; k < 3; ++k)
+                field(p + k * n, n);
+            rotation(p + 3 * n);
+            p += 3 * n + 4;
+        }
+        const int hands = ((flags >> 1) & 1) + ((flags >> 2) & 1);
+        if (p + 12 * hands != len)
+            return false;
+        for (; p < len; p += 4)
+            field(p, 4);
+        return true;
+    }
+
+    int run(int kind)
+    {
+        if (len < 2 || len > maxDeltaLen || base[0] != protocol::svc_quakevr)
+            return -1;
+        if constexpr (!write)
+            ZA_MEMCPY(dst, base, static_cast<za::SizeT>(len));
+        if (!(kind == 2 ? avatar() : kind == 5 && rag()))
+            return -1;
+        if constexpr (write)
+        {
+            if (count && good)
+                bits(0, 8 - count);
+        }
+        return good && !pending ? at : -1;
+    }
+};
+
+// An entity can use a third snapshot for extrapolation. Poses are relative only
+// to the acknowledged base, even when the entity trend is available.
+struct FieldBase
+{
+    int           kind;
+    const za::U8* data;
+    int           len;
+    unsigned      pflags;
+    const Trend*  trend;
+    const za::U8* older{};
+    int           olderLen{};
+
+    FieldBase(const Snapshot& base, const Record& b, unsigned flags, const Trend* t) :
+        kind(keyClass(b.key)),
+        data(base.data(b)),
+        len(b.len),
+        pflags(flags),
+        trend(t)
+    {
+        if (kind == 1 && trend)
+        {
+            if (const auto* o = findKey(*trend->older, b.key))
+            {
+                older    = trend->older->data(*o);
+                olderLen = o->len;
+            }
+        }
+    }
+
+    [[nodiscard]] int decode(const za::U8* src, int size, za::U8* out, int& used) const
+    {
+        if (kind == 1)
+            return fieldsDecode(data, len, src, size, pflags, out, used, trend, older, olderLen);
+        used = PoseDelta<false>{data, len, src, out, size}.run(kind);
+        return used > 0 ? len : -1;
+    }
+};
+
+// Only send a shorter encoding that decodes to the exact original bytes.
+int fieldsDelta(const Snapshot& base,
+                const Record&   b,
+                const za::U8*   cur,
+                int             curLen,
+                unsigned        pflags,
+                const Trend*    trend,
+                za::U8*         out,
+                int             limit)
+{
+    if (limit <= 1)
+        return limit;
+    const FieldBase f{base, b, pflags, trend};
+    int             size = -1;
+    if (f.kind == 1)
+        size = fieldsEncode(f.data, f.len, cur, curLen, pflags, out, trend, f.older, f.olderLen);
+    else if (curLen == f.len && (f.kind == 2 || f.kind == 5))
+        size = PoseDelta<true>{f.data, f.len, cur, out, za::min(limit - 1, fieldsMost)}.run(f.kind);
+    if (size <= 0 || size >= limit)
+        return limit;
+
+    za::U8    check[fieldsMost];
     int       used = 0;
-    const int n    = fieldsDecode(base, baseLen, fieldsBuf, size, pflags, fieldsCheck, used, trend, older, olderLen);
-    return n == curLen && used == size && ZA_MEMCMP(fieldsCheck, cur, static_cast<za::SizeT>(n)) == 0;
+    const int n    = f.decode(out, size, check, used);
+    return n == curLen && used == size && ZA_MEMCMP(check, cur, static_cast<za::SizeT>(n)) == 0 ? size : limit;
 }
 
 bool decode(const Snapshot* base, int bodyLen, Snapshot& out, unsigned pflags, const Trend* trend, const DecodeStats* stats)
@@ -735,18 +993,9 @@ bool decode(const Snapshot* base, int bodyLen, Snapshot& out, unsigned pflags, c
         }
         if (op == opFields)
         {
-            int           used = 0;
-            const Record* o    = trend ? findKey(*trend->older, key) : nullptr;
-            const int     n    = fieldsDecode(base->data(*b),
-                                              b->len,
-                                              net_message.data + msg_readcount,
-                                              end - msg_readcount,
-                                              pflags,
-                                              fieldsCheck,
-                                              used,
-                                              trend,
-                                              o ? trend->older->data(*o) : nullptr,
-                                              o ? o->len : 0);
+            int             used = 0;
+            const FieldBase fields{*base, *b, pflags, trend};
+            const int       n = fields.decode(net_message.data + msg_readcount, end - msg_readcount, fieldsCheck, used);
             if (n < 0)
             {
                 return false;

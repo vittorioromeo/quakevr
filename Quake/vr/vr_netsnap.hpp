@@ -10,8 +10,9 @@
 //   [byte svc_quakevr][byte QVR_SVC_SNAPSHOT][varint seq][varint seq - base, 0 none][varint body bytes] then each record
 //   that differs from the base's, by key: [varint (key - previous key) << 2 | op] (the first key's previous -1); op 0
 //   gone, 1 whole ([varint length][bytes]), 2 the base's changed (its length; [a byte a 8 groups of 8 bytes: any changed]
-//   [a byte each changed group: its changed bytes][those bytes]), 3 an entity's update by its fields against the base's
-//   (B12b, vr_netsnap.cpp fieldsEncode: its changed fields' mask, each one's change; sent only when it decodes exactly).
+//   [a byte each changed group: its changed bytes][those bytes]), 3 by fields against the base. The key selects the
+//   layout (vr_netsnap_codec.cpp): entity mask and changes, solved bot hands, or integer ragdoll joints. The server
+//   sends a field delta only if it is smaller and decodes byte for byte to the entire current record.
 //
 // The armed humanoids' poses in its sight (QVR_SVC_ARMPOSE, poseKey + the humanoid) are records too (B12): one sent this
 // frame is in the set, one skipped (the pose's level of detail) is gone, so the client parses the same poses NetQuake's

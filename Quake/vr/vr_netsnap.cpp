@@ -165,17 +165,7 @@ int encode(const Snapshot* base,
             const int deltaSize = b->len == c->len && c->len <= maxDeltaLen
                                       ? bytesDelta(nullptr, base->data(*b), cur.data(*c), c->len)
                                       : wholeSize + 1;
-            // (an entity's update: by its fields too, when its decoding gives it back exactly; the smallest goes)
-            const Record* o  = trend && keyClass(c->key) == 1 ? findKey(*trend->older, c->key) : nullptr;
-            const za::U8* od = o ? trend->older->data(*o) : nullptr;
-            const int     ol = o ? o->len : 0;
-            int fieldsSize = keyClass(c->key) == 1
-                                 ? fieldsEncode(base->data(*b), b->len, cur.data(*c), c->len, pflags, fieldsBuf, trend, od, ol)
-                                 : -1;
-            fieldsSize = fieldsSize >= 0 && fieldsSize < deltaSize && fieldsSize < wholeSize &&
-                                 fieldsVerify(base->data(*b), b->len, cur.data(*c), c->len, fieldsBuf, fieldsSize, pflags, trend, od, ol)
-                             ? fieldsSize
-                             : wholeSize + 1;
+            const int fieldsSize = fieldsDelta(*base, *b, cur.data(*c), c->len, pflags, trend, fieldsBuf, za::min(deltaSize, wholeSize));
             const int ci1 = static_cast<za::I32>(ci - 1);
             e             = fieldsSize < deltaSize && fieldsSize < wholeSize ? Entry{c->key, opFields, fieldsSize, ci1}
                             : deltaSize < wholeSize                          ? Entry{c->key, opDelta, deltaSize, ci1}
@@ -1089,6 +1079,84 @@ void fillSnapshot(Snapshot& s, int n, int len, int seed)
     s.sortByKey();
 }
 
+// An ordinary bot turning through zero with a weapon in either or both hands.
+// Use the gameplay writers for the variable-width part of the record.
+void testAvatar(Snapshot& s, int hands, int step)
+{
+    s.clear();
+    byte      data[128]{};
+    sizebuf_t b{};
+    b.data    = data;
+    b.maxsize = sizeof(data);
+    MSG_WriteByte(&b, protocol::svc_quakevr);
+    MSG_WriteByte(&b, protocol::QVR_SVC_AVATAR);
+    MSG_WriteShort(&b, 2);
+    MSG_WriteByte(&b, step);
+    for (int i = 0; i < 3; ++i)
+        MSG_WriteShort(&b, 0);
+    MSG_WriteShort(&b, -420 * step);
+    MSG_WriteShort(&b, -182 * step);
+    MSG_WriteShort(&b, 0);
+    VrBodyPose body{};
+    body.valid = true;
+    body.yaw   = -static_cast<float>(step);
+    writeBodyPose(&b, body);
+    for (int h = 0; h < 2; ++h)
+    {
+        VrDrawnHand hand;
+        hand.flags = VrDrawnHand::solveBit;
+        if (hands & (1 << h))
+            hand.flags |= VrDrawnHand::weaponBit;
+        const float f   = static_cast<float>(step);
+        hand.handOrigin = hand.weaponOrigin = {f, -0.25f * f, f * 2.f};
+        hand.handAngles                     = {f * 0.1f, -f * 15.f, 0.f};
+        hand.weaponAngles                   = {-hand.handAngles.x, hand.handAngles.y, 0.f};
+        hand.weaponModel                    = 100;
+        hand.weaponFrame                    = static_cast<za::U8>(step);
+        writeDrawnHand(&b, hand, glm::vec3{0.f});
+    }
+    MSG_WriteLong(&b, hands);
+    MSG_WriteLong(&b, 0);
+    s.add(avatarKey + 2, data, b.cursize);
+}
+
+// Include both child widths, a quaternion whose largest component switches,
+// optional scale and cut, and a held hand beyond the range of a short.
+void testRag(Snapshot& s, int step)
+{
+    s.clear();
+    byte      data[128]{};
+    sizebuf_t b{};
+    b.data    = data;
+    b.maxsize = sizeof(data);
+    MSG_WriteByte(&b, protocol::svc_quakevr);
+    MSG_WriteByte(&b, protocol::QVR_SVC_RAGPOSE);
+    MSG_WriteShort(&b, 410);
+    MSG_WriteByte(&b, 6 | 128);
+    MSG_WriteByte(&b, 2 | 8 | 16);
+    MSG_WriteLong(&b, 2);
+    MSG_WriteFloat(&b, 1.5f);
+    MSG_WriteLong(&b, 255 + step);
+    for (int i = 0; i < 3; ++i)
+        MSG_WriteLong(&b, 65535 + step);
+    MSG_WriteLong(&b, step ? 0x12345679 : 0);
+    MSG_WriteByte(&b, 2);
+    for (int i = 1; i < 6; ++i)
+    {
+        for (int k = 0; k < 3; ++k)
+        {
+            if (i == 1)
+                MSG_WriteShort(&b, 32767 - step);
+            else
+                MSG_WriteChar(&b, -step);
+        }
+        MSG_WriteLong(&b, step ? 0x00401004 : 0);
+    }
+    for (int i = 0; i < 3; ++i)
+        MSG_WriteLong(&b, step ? 93000 : -50000);
+    s.add(ragKey + 410, data, b.cursize);
+}
+
 [[nodiscard]] bool sameSnapshot(const Snapshot& a, const Snapshot& b)
 {
     if (a.records.size() != b.records.size())
@@ -1454,6 +1522,27 @@ void selftest_f()
               va("a gib flying and tumbling, against its trend: read back the same in %d bytes (against the base: %d)",
                  sizes[1],
                  sizes[0]));
+    }
+    {
+        int        bytes    = 0;
+        const auto verified = [&](int op)
+        {
+            return roundTrip(&t.base, t.cur, sizeof(t.data), bytes) && bytes > 0 && (t.data[0] & 3) == op &&
+                   sameSnapshot(t.cur, t.read);
+        };
+        bool bots = true;
+        for (int mask = 0; mask < 4; ++mask)
+        {
+            testAvatar(t.base, mask, 0);
+            testAvatar(t.cur, mask, 1);
+            bots = bots && verified(opFields);
+        }
+        check(bots, "bot head, hands and weapon deltas round-trip for every weapon mask");
+        t.cur.bytes.back() ^= 1;
+        check(verified(opDelta), "a changed avatar tail falls back to a byte delta");
+        testRag(t.base, 0);
+        testRag(t.cur, 1);
+        check(verified(opFields), "held ragdoll with mixed child widths and changed quaternion axes");
     }
     net_message   = savedMsg;
     msg_readcount = savedCount;

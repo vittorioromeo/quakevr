@@ -3,7 +3,8 @@
 Build the client and server from the same revision. The wire version is `QVR_NET_VERSION` in
 [vr_api_core.h](../../Quake/vr/vr_api_core.h). Changes to input, acknowledgements, held pose groups
 and skewer attachments require both peers to update. Protocol **84** sends the leg hulls and teammate
-appearance reliably. Older position records are still readable in demos. Use matching live peers.
+appearance reliably. **Protocol 85** adds lossless field deltas for bots and ragdolls.
+Older position records are still readable in demos. Use matching live peers.
 
 | Record | Delivery | Check |
 | --- | --- | --- |
@@ -94,6 +95,16 @@ foreach ($scenario in 'split_lifecycle','split_render','split_transition','split
   verifies that enemy poses and acknowledgements still arrive, and counts each press on the server
   including after recovery to 80,000 B/s. Three consecutive runs measured 5,986, 5,990 and
   5,996 B/s before loss. The proxy also reports total traffic including reliable messages.
+* The snapshot key selects the field layout. The common bot pose shares head and body yaw
+  changes and predicts the weapon transform from its hand. Ragdolls send integer component changes
+  in their packed rotations, using the full rotation when the omitted axis changes. The server
+  verifies each candidate against the entire original record before choosing the shortest encoding.
+  Replaying 28,020 snapshots from three minutes on DM3 with 14 bots and two mock clients reduced
+  eligible avatar payloads from 3,119,696 to 1,765,343 bytes (43%) and ragdoll payloads from
+  883,933 to 644,502 bytes (27%). These figures include fallback records and exclude packet
+  headers. Pose frequency and precision are unchanged.
+  Run `vr_netsnap_selftest` to exercise each weapon mask, a changed tail, wide child coordinates,
+  held limbs, quaternion axis changes and the normal message fallback.
 * Bot equipment uses the recipient's skeleton for placement. Empty holsters omit fist models and
   occupied bot slots have a constant body-relative transform. `soak --soak-minutes 15 --soak-change 5,10`
   reports downlink bytes by category and samples live and committed memory on each process. Compare
