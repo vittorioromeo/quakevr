@@ -287,8 +287,10 @@ bool agfeet::plant(int ent, const Leg (&pose)[2], const Place& at, bool loose, f
         st->known += dt;
         const float     k    = za::max(1.f - za::exp(-dt / speedEase), za::min(dt / st->known, 1.f));
         const glm::vec3 went = (at.origin - st->at) / dt;
-        st->vel += glm::vec3{(went.x - st->vel.x) * k,
-                             (went.y - st->vel.y) * k,
+        // Don't finish a sidestep in the old direction when the body has already reversed.
+        const float follow = glm::dot(flatOf(went), flatOf(st->vel)) < 0.f ? za::max(k, 1.f - za::exp(-dt / backFor)) : k;
+        st->vel += glm::vec3{(went.x - st->vel.x) * follow,
+                             (went.y - st->vel.y) * follow,
                              (went.z - st->vel.z) * (1.f - za::exp(-dt / fallEase))};
         st->turn += (wrap(at.yaw - st->yaw) / dt - st->turn) * k;
         // Where each foot's place under the body goes, by the body's way and turn (not its frames': a stance changed).
