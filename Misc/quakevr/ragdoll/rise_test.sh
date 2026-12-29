@@ -6,13 +6,13 @@
 # at most 4 units over its standing height; both feet off the floor under 0.1 s with its pelvis up; its middle rising at
 # most 60 units/s (rise_verdict.py LIMITS).
 #   monsters  classname:distance:left[:right hand's weapon:left hand's]; default: the ogres of each weapon sort
-#             ALL=1: the grunt, knight, enforcer and hell knight too, numbers only (LIMITED: the cases with limits)
+#             ALL=1: the grunt, knight, enforcer and hell knight too (LIMITED: the cases with limits)
 #   SEEDS     "1 2 3"
 #   PRE       console commands before each case ("tune vr_raggoals_roll 2.5")
 AGENT=${1:?worktree name}; shift
 KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 export TB_NODRAW=${TB_NODRAW-1} # (nothing here reads the drawing)
-export LIMITED=${LIMITED:-ogre}
+export LIMITED=${LIMITED:-'ogre|grunt|army|knight|enforcer'}
 tb_body() {
 TREE=C:/OHWorkspace/qvr-agents/$AGENT
 # (a saw and a launcher, a drill and a shotgun, a two-handed gun, two axes, bare hands; the plain ogre)

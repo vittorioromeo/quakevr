@@ -92,7 +92,7 @@ After `vr_knockdown_time_min` to `_max` seconds (at random), `VR_Knockdown_Think
 
    | Monster | Deaths |
    |---|---|
-   | death knight | death or deathb, whichever fits |
+   | death knight | death for an active rise, either death by pose fit for a blended get-up |
    | fiend | death |
    | shambler | death |
    | gremlin | death |

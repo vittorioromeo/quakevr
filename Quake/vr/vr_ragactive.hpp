@@ -675,7 +675,7 @@ struct Rise
 {
     bool     on{false};
     RollOver rolls{RollOver::Farthest}; // (RiseInfo's)
-    float    prep{0.4f};                // s: pulled into the first frame
+    bool     compact{false};            // finish a short authored sequence in the usual rise time
     // Lying the other way up from its first frame (on its back, the frame on its front): it rolls over first, until
     // then, about a level axis (its spine's), that way; its front as the frame has it.
     double    rollUntil{0.0};
@@ -690,6 +690,7 @@ struct Rise
     // frame, the level path it went while rolling over, pulled in and rising, and the clip's own (its first frame's
     // pelvis to its last's, level). World metres.
     glm::vec3 lay{0.f}, last{0.f};
+    float     standingZ{0.f};                     // m, height of the pelvis pivot at the end of the clip
     float     path[3]{}, most{0.f}, clipOwn{0.f}; // (most: its farthest from where it lay)
     // How cleanly it rises (the debug's "risecheck" line, rise_test.sh), world metres and seconds: its pelvis's most
     // over its standing height (and when), its middle's and pelvis's most upward speed, the longest spells with nothing
@@ -1209,6 +1210,7 @@ void launchFall(State& s, float strength);
 // (rad); its pelvis pinned to the clip's (vr_ragdoll_active_getup_pin body weights), its muscles holding its weight.
 struct RiseInfo
 {
+    bool      compact{false};
     RollOver  rolls{RollOver::Farthest};
     int       first{-1}, last{-1};
     float     fps{10.f};
@@ -1222,6 +1224,17 @@ void beginRise(State& s, const Parts& p, const RiseInfo& info, double now);
 // How far it rolls over about that axis before its get-up (rad; 0: not): its chest's front points
 // `front`, its get-up's first frame's `wantedUp` up (-1..1).
 [[nodiscard]] float rollOverAngle(const glm::vec3& front, const glm::vec3& spine, float wantedUp, RollOver rolls);
+
+#ifndef QVR_NO_TESTS
+// vr_knockdown_debug 4, used by the recovery motion regression (world units).
+void traceRiseBone(int                  num,
+                   double               t,
+                   const char*          phase,
+                   const ragdoll::Bone& bone,
+                   float                scale,
+                   const glm::quat&     rot,
+                   const glm::vec3&     origin);
+#endif
 
 // The clip's frame now (its position: a frame and a share of the next; -1 none).
 [[nodiscard]] float clipFrame(const State& s, double now);

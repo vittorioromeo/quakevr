@@ -350,6 +350,13 @@ void VR_Knockdown_Test (float xMode)
 		bi::dprint (QS ("knockdown test: no monster\n"));
 		return;
 	}
+	if (xMode == 29.0f) // one hand against a monster already on its way up
+	{
+		glm::vec3 away = E (best)->origin - E (G->self)->origin;
+		away.z = 0.0f;
+		qc::VR_Knockdown_GetUpShove (Ent (best), qbi::normalize (away), qc::VR_Shove_HandsPush (0.0f));
+		return;
+	}
 	if ((xMode == 21.0f) || (xMode == 22.0f))
 	{
 		glm::vec3 away = E (best)->origin - E (G->self)->origin;

@@ -564,6 +564,7 @@ struct Recovery
     double                                  start{0.0};
     double                                  since{0.0}; // its ragdoll's making (RagdollBodies::born): limbsBleed's
     float                                   duration{0.35f};
+    float                                   blended{0.f};
     int                                     frame{-1}, prevFrame{-1};
     double changed{0.0}; // the server time its frame changed (the think that changed it: due then)
     double due{0.0};     // its next think, as of the last step
@@ -1684,6 +1685,9 @@ struct ActiveClass
     bool thrashes{false};
     // How it rolls over to get up (ogreup): over an arm or a weapon flung out, an ogre was thrown up in the air.
     ragactive::RollOver rolls{ragactive::RollOver::Farthest};
+    // Number of transitions in a short get-up with an authored follow-through past the first upright pelvis.
+    int  riseSteps{0};
+    bool groundedRise{false}; // its alternate death takes both feet off the floor
 };
 [[nodiscard]] const ActiveClass* activeClassOf(const edict_t* ent);
 [[nodiscard]] const ActiveClass* limbClassOf(const edict_t* ent); // ... the grab-only ones too

@@ -129,9 +129,14 @@ void updateRecoveries()
                         pose2    = ragdoll::poseOfFrame(rec.rig->model, rec.frame);
         const glm::quat turn     = glm::angleAxis(glm::radians(ent->v.angles[1]), glm::vec3{0.f, 0.f, 1.f});
         const glm::vec3 origin   = vec(ent->v.origin);
-        const float     w        = smooth01(t);
-        za::Array<glm::quat, ragdoll::maxBones> rot{};
-        za::Array<glm::vec3, ragdoll::maxBones> pos{};
+        // Blend from the last published pose. As the animated target moves past a half-turn from
+        // the initial pose, restarting a shortest-arc slerp there would flip the weapon in one tick.
+        // Consume this tick's share of the remaining blend, preserving smooth01 for a static target.
+        const float progress = smooth01(t);
+        const float w = rec.blended < 1.f ? za::clamp((progress - rec.blended) / (1.f - rec.blended), 0.f, 1.f) : 1.f;
+        rec.blended   = progress;
+        auto& rot     = rec.rot;
+        auto& pos     = rec.pos;
         for (int b = 0; b < rec.count; b++)
         {
             const za::SizeT k = static_cast<za::SizeT>(b);
@@ -145,6 +150,10 @@ void updateRecoveries()
             const glm::vec3 toPivot   = glm::mix(r1 * pivot + p1, r2 * pivot + p2, lerp);
             rot[k]                    = glm::normalize(glm::slerp(rec.rot[k], ar, w));
             pos[k]                    = glm::mix(fromPivot, toPivot, w) - rot[k] * pivot;
+#ifndef QVR_NO_TESTS
+            if (vr_knockdown_debug.value >= 4.f)
+                ragactive::traceRiseBone(rec.num, now, "blend", rec.rig->bones[b], rec.scale, rot[k], pos[k]);
+#endif
         }
         ragdoll::server::publish(rec.num,
                                  rec.rig,
@@ -787,6 +796,7 @@ void handBack(edict_t* ent, RagdollBodies& r, int frame, float yaw, const glm::v
     const int num = r.num;
     Recovery  rec;
     rec.num   = num;
+    rec.start = qcvm->time;
     rec.rig   = r.rig;
     rec.scale = r.scale;
     rec.count = r.count;
@@ -826,13 +836,21 @@ void handBack(edict_t* ent, RagdollBodies& r, int frame, float yaw, const glm::v
         int   n = 0;
         for (int b = 0; b < r.count; b++)
         {
-            if (partCut(r, b) || r.rig->bones[b].joint == ragdoll::Joint::Loose)
-            {
+            if (partCut(r, b))
                 continue;
-            }
             glm::quat ar;
             glm::vec3 ap;
             animatedBone(*r.rig, pose, b, turn, spot, r.scale, ar, ap);
+#ifndef QVR_NO_TESTS
+            if (vr_knockdown_debug.value >= 4.f)
+            {
+                const auto i = static_cast<za::SizeT>(b);
+                ragactive::traceRiseBone(num, rec.start, "release", r.rig->bones[b], r.scale, rec.rot[i], rec.pos[i]);
+                ragactive::traceRiseBone(num, rec.start, "target", r.rig->bones[b], r.scale, ar, ap);
+            }
+#endif
+            if (r.rig->bones[b].joint == ragdoll::Joint::Loose)
+                continue;
             for (const glm::vec3& v : r.rig->bones[b].points)
             {
                 const glm::vec3 a = rec.rot[static_cast<za::SizeT>(b)] * (v * r.scale) + rec.pos[static_cast<za::SizeT>(b)];
@@ -861,7 +879,6 @@ void handBack(edict_t* ent, RagdollBodies& r, int frame, float yaw, const glm::v
             spot.z,
             glm::length(glm::vec2{spot - lay}));
     }
-    rec.start = qcvm->time;
     if (vr_knockdown_debug.value >= 2.f)
     {
         ragdoll::watchGetup(num, qcvm->time, qcvm->time + 2.5);
@@ -1408,7 +1425,7 @@ int ragdollRiseShove(edict_t* ent, const glm::vec3& dir, float push, float stepB
     // last moments (pelvis to head 0.34 upright 1.8 s into its rise), so the step is reached by the rise's progress,
     // its balance lessened the earlier and the more bent over it is.
     const ragactive::State& a    = r.active;
-    const double            from = a.clip.t0 + static_cast<double>(a.rise.prep);
+    const double            from = a.clip.t0; // beginRise has already included the roll and preparation
     const float done = a.rise.done
                            ? 1.f
                            : za::clamp(static_cast<float>((qcvm->time - from) / za::max(a.rise.end - from, 0.05)), 0.f, 1.f);
@@ -2463,12 +2480,18 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
     {
         return 0;
     }
-    const int              which  = errB < errA ? 2 : 1;
-    const float            yaw    = which == 2 ? yawB : yawA;
-    const glm::vec3        at     = which == 2 ? atB : atA;
+    // The Hell Knight's second death is airborne for almost half a second in reverse.
+    // Keep the ordinary pose fit for passive recoveries and if the first clip is missing.
+    const ActiveClass*     riser  = activeClassOf(ent);
     const b3WorldTransform pelvis = b3Body_GetTransform(r->body[0]);
     const glm::vec3        from   = fromB3(pelvis.q) * (rig.bones[0].pivot * r->scale) + world->toU(pelvis.p);
-    glm::vec3              spot;
+    const bool  activeRise = vr_ragdoll_active_getup.value != 0.f && riser && activeLiving(ent) && !riser->blendsUp &&
+                             !anywhere && !liquidAt(from) && r->riseLapses < riseLapsesMost;
+    const bool  grounded   = activeRise && riser->groundedRise && errA < 1e29f;
+    const int   which      = errB < errA && !grounded ? 2 : 1;
+    const float yaw        = which == 2 ? yawB : yawA;
+    const glm::vec3 at     = which == 2 ? atB : atA;
+    glm::vec3       spot;
     if (!standSpot(ent, from, at, mins, maxs, range, spot, anywhere ? StandQuery::Anywhere : StandQuery::Nearby))
     {
         if (vr_knockdown_debug.value)
@@ -2486,9 +2509,7 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
     // after a moment pulled into it (longer the more its pelvis must turn and the farther the place).
     const int chosen = which == 2 ? frameB : frameA;
     // (A grab-only kind's get-up is the blended one, as after any other knockdown of its.)
-    const ActiveClass* riser = activeClassOf(ent);
-    if (vr_ragdoll_active_getup.value != 0.f && riser && activeLiving(ent) && !riser->blendsUp && !anywhere &&
-        !liquidAt(from) && r->riseLapses < riseLapsesMost)
+    if (activeRise)
     {
         const int last = getupEnd(rig, chosen, 12, ragdoll::deathProgress(rig, chosen) >= 0.f);
         if (last != chosen)
@@ -2511,7 +2532,22 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
                                0.1f,
                                10.f) *
                      za::clamp(vr_ragdoll_active_getup_pace.value, 0.1f, 3.f) * r->risePace;
-            ri.prep   = (0.35f + 0.4f * turn / glm::pi<float>() + 0.3f * za::min(away / 48.f, 1.f)) / r->risePace;
+            ri.prep = (0.35f + 0.4f * turn / glm::pi<float>() + 0.3f * za::min(away / 48.f, 1.f)) / r->risePace;
+            // Some rises continue after the hips are up. Borrow time from the pull-in
+            // to play the full clip while keeping the same handoff time.
+            if (last > chosen && riser->riseSteps > last - chosen)
+            {
+                const int finish = getupEnd(rig, last, riser->riseSteps - (last - chosen), false);
+                if (finish > last)
+                {
+                    const float clip  = static_cast<float>(last - chosen) / ri.fps;
+                    const float start = za::min(static_cast<float>(finish - last) / ri.fps, 0.4f * ri.prep);
+                    ri.prep -= start;
+                    ri.fps     = static_cast<float>(finish - chosen) / (clip + start);
+                    ri.last    = finish;
+                    ri.compact = true;
+                }
+            }
             ri.origin = glmv(world->toM(spot));
             ri.yaw    = yaw;
             ragactive::beginRise(r->active, activeParts(*r), ri, qcvm->time);
@@ -2527,7 +2563,7 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
                     "its pelvis to turn %.0f deg: pulled in over %.2f s, then %.2f s\n",
                     num,
                     chosen,
-                    last,
+                    ri.last,
                     which == 2 ? errB : errA,
                     glm::length(glm::vec2{spot - at}),
                     spot.x,
@@ -2535,7 +2571,7 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
                     spot.z,
                     glm::degrees(turn),
                     ri.prep,
-                    static_cast<float>(za::abs(last - chosen)) / ri.fps);
+                    static_cast<float>(za::abs(ri.last - chosen)) / ri.fps);
             }
             return -1;
         }

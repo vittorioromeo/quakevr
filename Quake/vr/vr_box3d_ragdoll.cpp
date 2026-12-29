@@ -125,11 +125,12 @@ namespace
 // (on its hover board: never knocked down nor lifted, its right leg no shin) nor the skull wizard (a robe: one leg
 // bone, nothing to stand or stagger on).
 constexpr ActiveClass activeClasses[] =
-    {{"monster_army", true},
+    {trunkRoller("monster_army"),
      trunkRoller("monster_enforcer"),
-     trunkRoller("monster_knight"),
+     // painb9 through painb11. In painb10 the hips are already up but the sword is still down.
+     {.classname = "monster_knight", .crawls = true, .rolls = ragactive::RollOver::Trunk, .riseSteps = 2},
      // clang-format off
-    {"monster_hell_knight", true}, ogre("monster_ogre"), ogre("monster_ogre_marksman"),
+    {.classname = "monster_hell_knight", .crawls = true, .rolls = ragactive::RollOver::TrunkLine, .groundedRise = true}, ogre("monster_ogre"), ogre("monster_ogre_marksman"),
     {"monster_zombie", false},
     {"monster_army_grenade", true}, {"monster_army_plasma", true}, {"monster_army_rocket", true},
     {"monster_defender", true}, {"monster_eliminator", true}, {"monster_pyro", true}, {"monster_fumigator", true},

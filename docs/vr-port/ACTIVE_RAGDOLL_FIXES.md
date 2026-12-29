@@ -73,4 +73,23 @@ The table gives microseconds per armed solve on the same Windows machine before 
 
 On the seeded single-grunt firing-range shove at planner setting 20, the review measured a median of 399.6 µs across three run means. The follow-up measured 394.4, 395.1 and 398.1 µs over 187 frames each. Gun reach rose from 19% to 29% and blockage fell from 58% to 39%. The small timing difference on a shared machine does not establish a frame-rate gain. These measurements cover the instrumented solve only.
 
-The knight still needed up to 35.2 units of mesh correction before blending in the four tested orientations. Its longest visual blend took 0.30 s. Check sword clearance and foot placement in a headset. The automated rise verdict covers height, speed, time off the ground and flips. It cannot certify subjective pose quality, tail frame time, allocation-free operation under every workload or public-network behavior.
+## Get-up motion on the integrated branch
+
+The knight now finishes painb9 through painb11. The middle frame already has the pelvis raised, while the sword still points down. Pull-in time covers the extra transition without delaying the return of gameplay control. The pose blend advances from the last published rotation, so a moving goal that crosses a half turn cannot flip the sword to the opposite arc in one tick. A light shove uses the actual playback clock for its early fall or late balance step.
+
+With tests enabled, `vr_knockdown_debug 4` writes the active bone poses, release, target and server blend. `Misc/quakevr/ragdoll/rise_motion.py` runs the four fall directions with seeds 1, 2 and 3. The full release suite includes it through `active_regression.py`. For the same standalone base-game fixture the worst values across the twelve rises were as follows.
+
+| Measurement | Before | Integrated |
+|---|---:|---:|
+| Pre-blend mesh gap in units | 39.4 | 24.8 |
+| Hand displacement in units | 38.95 | 23.76 |
+| Wrist rotation in degrees | 149.15 | 101.21 |
+| Head displacement in units | 28.54 | 23.34 |
+| Low-toe travel in units | 11.46 | 8.64 |
+| Crossed ankles in seconds | 0.21 | 0.00 |
+| Sword-tip speed relative to pelvis in units/s | 2584 | 1112 |
+| RMS change in joint angular speed in degrees/s | 1302 | 158 |
+
+Toe travel and crossing cover the last 120 ms before release and the first 100 ms before a stride. The blade tip's minimum distance to a leg axis was 11.3 units after the change, down from 12.3 units. This is a joint-based proxy, without mesh thickness. Review clearance in a headset. The motion figures cover the server's published recovery poses and do not measure display latency.
+
+The expanded `ALL=1` run of `Misc/quakevr/ragdoll/rise_test.sh` checked 144 get-ups, including the armed variants and the Hell Knight. All passed the same height, speed, supported-feet and flip limits. The Hell Knight uses its grounded death in reverse for active recovery. A passive get-up can still fit either clip.

@@ -7,6 +7,7 @@ import os
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tempfile
 
 
@@ -26,7 +27,7 @@ def run(args, name, scene, flat=False):
                 "-condebugfile", str(log), "-foreignconfigs", "-window", "-width", "960", "-height", "540",
                 "-noconfigwrite", "-noautoexec", "-noaddons", "-nosound", "-flatscreenmode" if flat else "-vrmode",
                 "+vr_backend", "mock", "+exec", Path(cfg.name).name]
-        subprocess.run(argv, cwd=args.base, env=env, check=True, timeout=180)
+        subprocess.run(argv + ["-noudp"], cwd=args.base, env=env, check=True, timeout=180)
     finally:
         Path(cfg.name).unlink()
     output = log.read_text(errors="replace")
@@ -43,10 +44,22 @@ def require(result, description):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--base", required=True, type=Path)
-    parser.add_argument("--exe", required=True, type=Path)
-    parser.add_argument("--out", default=Path("scratch/active-regression"), type=Path)
+    parser.add_argument("agent", nargs="?", help="kit worktree and current test lane, or pass --base and --exe")
+    parser.add_argument("--base", type=Path)
+    parser.add_argument("--exe", type=Path)
+    parser.add_argument("--out", type=Path)
     args = parser.parse_args()
+    if args.agent:
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+        import qvrtest
+        from qvr_paths import exe_path
+        tree = Path(qvrtest.tree(args.agent))
+        args.base = Path(qvrtest.game_dir(args.agent))
+        args.exe = Path(exe_path(root=str(tree)))
+        args.out = args.out or tree / "scratch" / f"active-regression-{qvrtest.lane()}"
+    if not args.base or not args.exe:
+        parser.error("provide a kit agent or both --base and --exe")
+    args.out = args.out or Path("scratch/active-regression")
     args.out.mkdir(exist_ok=True, parents=True)
     firing = "map vrfiringrange;wait30;god;notarget;"
     knockdown = firing + "vr_knockdown_surprise 0;vr_knockdown_chance 100;"
@@ -111,6 +124,18 @@ def main():
     require("raggoal: hand" in before and "recovers from its stagger" in after and
             after.count("stagger:") >= 10 and "raggoal: hand" not in "".join(after.split("stagger:")[:10]),
             "guard owns the arms during stagger and releases them")
+
+    # Apply the same one-handed shove just before and after the late-rise threshold. The roll
+    # and initial pull-in have finished by both samples and are outside the playback clock.
+    knight = ("sv_random_seed 2;" + firing + "developer 1;vr_knockdown_debug 1;vr_knockdown_surprise 0;"
+              "vr_knockdown_chance 100;vr_knockdown_time_min 2;vr_knockdown_time_max 2;"
+              "setpos 316 -556 56 0 180 0;vr_test_spawn_facing 1;"
+              "vr_physics_spawn monster_knight 70;wait40;vr_knockdown_test 22;")
+    for wait, outcome in ((280, "back down"), (294, "a balance step")):
+        log = run(args, f"shove-{wait}", knight + f"wait{wait};vr_knockdown_test 29;wait80")
+        require(re.search(rf"shoved rising .*?: {outcome}", log), f"shove during recovery, {outcome}")
+    from rise_motion import check
+    check(args, [1, 2, 3], run)
 
     # Separate processes give identical frame numbers and map startup for both samples.
     samples = []

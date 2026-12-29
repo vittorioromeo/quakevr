@@ -85,6 +85,35 @@ constexpr float rollSteep  = 1.7f;               // RollOver::TrunkLine: as stee
 
 } // namespace
 
+#ifndef QVR_NO_TESTS
+void traceRiseBone(int                  num,
+                   double               t,
+                   const char*          phase,
+                   const ragdoll::Bone& bone,
+                   float                scale,
+                   const glm::quat&     rot,
+                   const glm::vec3&     origin)
+{
+    const glm::vec3 a = origin + rot * (bone.pivot * scale);
+    const glm::vec3 b = origin + rot * (bone.end * scale);
+    Con_Printf("risebone: %d %.5f %s %s %.3f %.3f %.3f %.3f %.3f %.3f %.5f %.5f %.5f %.5f\n",
+               num,
+               t,
+               phase,
+               bone.name,
+               a.x,
+               a.y,
+               a.z,
+               b.x,
+               b.y,
+               b.z,
+               rot.w,
+               rot.x,
+               rot.y,
+               rot.z);
+}
+#endif
+
 namespace detail
 {
 
@@ -3280,7 +3309,7 @@ void riseCheck(State& s, const Parts& p, const Context& c)
     glm::quat       q;
     glm::vec3       at;
     ragdoll::bonePose(*p.rig, ragdoll::poseOfFrame(s.model, s.clip.last), 0, q, at);
-    const float     stand  = (s.origin + s.turn * ((q * pivot + at) * p.k)).z;
+    const float     stand  = r.standingZ;
     const glm::vec3 pelvis = worldPoint(p, 0, pivot);
     const float     floor  = floorAt(c, pelvis, 1.f, stand - 1.f);
     if (pelvis.z - stand > r.over)
@@ -3295,10 +3324,20 @@ void riseCheck(State& s, const Parts& p, const Context& c)
     float lowest = 1e30f, legs = 1e30f;
     for (int b = 0; b < p.count; b++)
     {
-        if (cut(p, b) || p.rig->bones[b].joint == ragdoll::Joint::Loose)
-        {
+        if (cut(p, b))
             continue;
-        }
+#ifndef QVR_NO_TESTS
+        if (vr_knockdown_debug.value >= 4.f && c.now >= r.end - 0.4)
+            traceRiseBone(c.num,
+                          c.now,
+                          "rise",
+                          p.rig->bones[b],
+                          p.k * p.m2u,
+                          bodyRot(p, b),
+                          glmv(b3Body_GetPosition(p.body[b])) * p.m2u);
+#endif
+        if (p.rig->bones[b].joint == ragdoll::Joint::Loose)
+            continue;
         const float z = b3Body_ComputeAABB(p.body[b]).lowerBound.z;
         lowest        = za::min(lowest, z);
         legs          = b != 0 && channelOf(p.rig->bones[b]) == Channel::Legs ? za::min(legs, z) : legs;
@@ -6241,17 +6280,18 @@ void beginRise(State& s, const Parts& p, const RiseInfo& info, double now)
     r.on            = true;
     r.rolls         = info.rolls;
     setMode(s, Mode::Rising);
-    r.prep   = prep;
-    r.end    = now + static_cast<double>(roll + prep + static_cast<float>(za::abs(info.last - info.first)) / fps);
-    r.polled = now;
-    r.lay    = massCentre(p);
-    r.last   = r.lay;
+    r.compact = info.compact;
+    r.end     = now + static_cast<double>(roll + prep + static_cast<float>(za::abs(info.last - info.first)) / fps);
+    r.polled  = now;
+    r.lay     = massCentre(p);
+    r.last    = r.lay;
     {
         glm::quat qa, qb;
         glm::vec3 ta, tb;
         ragdoll::bonePose(*p.rig, ragdoll::poseOfFrame(s.model, info.first), 0, qa, ta);
         ragdoll::bonePose(*p.rig, ragdoll::poseOfFrame(s.model, info.last), 0, qb, tb);
-        r.clipOwn = glm::length(level(s.turn * ((tb - ta) * p.k)));
+        r.clipOwn   = glm::length(level(s.turn * ((tb - ta) * p.k)));
+        r.standingZ = s.origin.z + (s.turn * ((qb * p.rig->bones[0].pivot + tb) * p.k)).z;
     }
     s.on = true;
 }
@@ -6576,9 +6616,12 @@ void driveJoints(DriveWork& w, State& s, const Parts& p, const Context& c)
     za::Array<glm::vec3, ragdoll::maxBones>& spin   = w.spin;
     float&                                   global = w.global;
     global                                          = za::clamp(vr_ragdoll_active_strength.value, 0.f, 3.f);
-    const float hertzAt1                            = za::clamp(vr_ragdoll_active_hertz.value, 0.f, maxHertz);
-    const float damping                             = za::clamp(vr_ragdoll_active_damping.value, 0.f, 4.f);
-    const float torque                              = za::max(vr_ragdoll_active_torque.value, 0.f);
+    // The short get-up has to unfold the torso and arms in a fraction of a second. Keep
+    // the tracking rate up throughout preparation within the usual joint and torque limits.
+    const bool  shortRise = s.mode == Mode::Rising && s.rise.compact;
+    const float hertzAt1  = za::clamp(vr_ragdoll_active_hertz.value * (shortRise ? 2.f : 1.f), 0.f, maxHertz);
+    const float damping   = za::clamp(vr_ragdoll_active_damping.value, 0.f, 4.f);
+    const float torque    = za::max(vr_ragdoll_active_torque.value, 0.f);
     readGroupGains();
     bool& any = w.any;
     any       = false;
@@ -6781,6 +6824,14 @@ void drivePin(DriveWork& w, State& s, const Parts& p, const Context& c)
         }
         glm::vec3 at   = s.origin + s.turn * (pose.pos[0] * p.k) + offset;
         glm::quat turn = glm::normalize(s.turn * pose.rot[0]);
+        if (s.mode == Mode::Rising)
+        {
+            // Let the legs take the last few centimetres of load. A reversed death can
+            // otherwise pull the hips above standing height while the feet are folded.
+            const float hip    = at.z + (turn * (p.rig->bones[0].pivot * p.k)).z;
+            const float excess = hip - s.rise.standingZ;
+            at.z -= za::max(excess, 0.f) + 0.03f * smooth01(1.f + excess / 0.16f);
+        }
         // (A climb's pin holds its pelvis's middle (its way's point), not its body's origin: see below.)
         const bool atMiddle = s.mode == Mode::Climbing && s.climb.pinned;
         if (atMiddle) // (its way's point, turned to face the wall and pitched over)
