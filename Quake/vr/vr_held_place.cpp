@@ -20,9 +20,8 @@
 
 using namespace qvr;
 using weapons::Key;
-namespace view_detail
-{
-[[nodiscard]] bool isHandModel(const qmodel_t* model)
+
+bool view::handModel(const qmodel_t* model)
 {
     if (!model)
     {
@@ -32,6 +31,9 @@ namespace view_detail
     const auto& info = modelmeta::get(model);
     return info.is(modelmeta::Id::Hand) || info.is(modelmeta::Id::HandRig) || info.is(modelmeta::Id::HandRigF);
 }
+
+namespace view_detail
+{
 [[nodiscard]] glm::vec3 weaponAngleOffsets(int slot, bool mirrored)
 {
     glm::vec3 o = weapons::vec(slot, Key::Pitch, Key::Yaw, Key::Roll);
@@ -121,7 +123,7 @@ bool view::placeHeld(qmodel_t* model, int hand, const glm::vec3& pos, const glm:
     static_assert(weapons::maxHotspots == 4);
     out            = HeldPlace{};
     const int slot = model && model->type == mod_alias ? weapons::slotForModel(model) : -1;
-    if (slot < 0 || slot == weapons::fistSlot() || isHandModel(model))
+    if (slot < 0 || slot == weapons::fistSlot() || qvr::view::handModel(model))
     {
         return false;
     }

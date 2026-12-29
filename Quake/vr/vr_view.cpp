@@ -2142,7 +2142,7 @@ void idleAttachments(
     int               lightPlayer = 0,
     int               lightSide   = 0)
 {
-    const bool      on = vr_weapon_screen_idle.value != 0.f && slot >= 0 && e.model && !isHandModel(e.model) &&
+    const bool      on = vr_weapon_screen_idle.value != 0.f && slot >= 0 && e.model && !qvr::view::handModel(e.model) &&
                          slot != weapons::fistSlot();
     const glm::vec3 drawn{e.angles[0], e.angles[1], e.angles[2]};
     if (on && weapons::value(slot, Key::WpnButtonMode) != 0.f && !ammoButtonHidden(e.model, idleLook))
@@ -2338,7 +2338,7 @@ void idleAttachments(
 
         const int                  stat        = static_cast<int>(bodyHolster[h]);
         qmodel_t*                  model       = precachedModel(cl.stats[STAT_QVR_HOLSTERWEAPONMODEL0 + stat]);
-        const bool                 occupied    = model != nullptr && !isHandModel(model);
+        const bool                 occupied    = model != nullptr && !qvr::view::handModel(model);
         int                        clip        = cl.stats[STAT_QVR_HOLSTERWEAPONCLIP0 + stat];
         const weapons::HolsterKind kind        = shoulder                            ? weapons::HolsterKind::Shoulder
                                                  : h == LeftUpper || h == RightUpper ? weapons::HolsterKind::Upper
@@ -2361,7 +2361,7 @@ void idleAttachments(
                                                                           : vr_holster_weapons_draw_hip;
         const bool    pairHidden = drawPair.value == 0.f &&
                                    !(shoulder && vr_flat_tp_shoulder_holsters.value && flattp::away());
-        if (isHandModel(model) || ((deadHidden || pairHidden) && !previewHere && !posedHere))
+        if (qvr::view::handModel(model) || ((deadHidden || pairHidden) && !previewHere && !posedHere))
         {
             model = nullptr;
         }
@@ -4661,7 +4661,7 @@ SeatPass seatPass()
         const ViewEntity& we = own.weapon[h];
         p.hand[h]            = he.visible && he.ent.model;
         p.handAt[h]          = vec3Of(he.ent.origin);
-        p.gun[h]             = we.visible && we.ent.model && !isHandModel(we.ent.model);
+        p.gun[h]             = we.visible && we.ent.model && !qvr::view::handModel(we.ent.model);
         p.gunAt[h]           = vec3Of(we.ent.origin);
     }
     const auto within = [](const entity_t* e, const Entities& set)
@@ -5488,7 +5488,7 @@ float powerupGlow(const entity_t* e)
     {
         return powerupGlowCode(g, true);
     }
-    return handOf(e, weapon) >= 0 && (!weapon || isHandModel(e->model)) ? powerupGlowCode(g, false) : 0.f;
+    return handOf(e, weapon) >= 0 && (!weapon || qvr::view::handModel(e->model)) ? powerupGlowCode(g, false) : 0.f;
 }
 
 float powerupGlowCode(const PowerupLook& look, bool body)
@@ -5940,7 +5940,7 @@ bool weaponMount(int hand, WeaponMount& out)
 {
     const ViewEntity& ve   = entities().weapon[hand];
     const int         slot = weapons::slotForModel(ve.ent.model);
-    if (!ve.visible || !ve.ent.model || slot < 0 || isHandModel(ve.ent.model))
+    if (!ve.visible || !ve.ent.model || slot < 0 || qvr::view::handModel(ve.ent.model))
     {
         return false;
     }
@@ -5960,7 +5960,7 @@ bool muzzleWithOffset(int hand, const glm::vec3& offset, glm::vec3& out)
 {
     const ViewEntity& ve   = entities().weapon[hand];
     const int         slot = weapons::slotForModel(ve.ent.model);
-    if (!ve.visible || !ve.ent.model || slot < 0 || isHandModel(ve.ent.model))
+    if (!ve.visible || !ve.ent.model || slot < 0 || qvr::view::handModel(ve.ent.model))
     {
         return false;
     }
@@ -6079,7 +6079,7 @@ const ViewEntity* heldWeapon(int hand)
     }
     const ViewEntity& ve     = entities().weapon[hand];
     const bool        weapon = ve.visible && ve.ent.model && ve.ent.model->type == mod_alias &&
-                               weapons::slotForModel(ve.ent.model) >= 0 && !isHandModel(ve.ent.model);
+                               weapons::slotForModel(ve.ent.model) >= 0 && !qvr::view::handModel(ve.ent.model);
     return weapon ? &ve : nullptr;
 }
 
@@ -6117,11 +6117,6 @@ const char* const gearModelNames[] =
     {"progs/legholster.mdl", "progs/vrgadget.mdl", "progs/vrgadget_strap.mdl", "progs/vrpouch.mdl", "progs/vrpouch_ammo.mdl"};
 constexpr int gearModelCount = static_cast<int>(sizeof(gearModelNames) / sizeof(gearModelNames[0]));
 } // namespace
-
-bool handModel(const qmodel_t* model)
-{
-    return isHandModel(model);
-}
 
 qmodel_t* gearModel(int index)
 {
@@ -6488,7 +6483,7 @@ bool weaponFrame(const hands::State& s, int hand, WeaponFrame& out)
 {
     const ViewEntity& ve   = entities().weapon[hand];
     const int         slot = weapons::slotForModel(ve.ent.model);
-    if (!ve.visible || !ve.ent.model || ve.ent.model->type != mod_alias || slot < 0 || isHandModel(ve.ent.model))
+    if (!ve.visible || !ve.ent.model || ve.ent.model->type != mod_alias || slot < 0 || qvr::view::handModel(ve.ent.model))
     {
         return false;
     }
@@ -7066,7 +7061,7 @@ const za::Vector<glm::vec4>& qvr::view::drawnHandSpheres(int hand)
         }
         const view::ViewEntity& we   = entities().weapon[hand];
         const int               slot = weapons::slotForModel(we.ent.model);
-        if (we.visible && we.ent.model && slot >= 0 && slot != weapons::fistSlot() && !isHandModel(we.ent.model))
+        if (we.visible && we.ent.model && slot >= 0 && slot != weapons::fistSlot() && !qvr::view::handModel(we.ent.model))
         {
             d.weapon[hand]              = &we.ent;
             d.mirrored[hand]            = we.mirrored;

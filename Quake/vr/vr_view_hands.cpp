@@ -1864,7 +1864,7 @@ void view::drawHands(const HandsDraw& in, const HandsEntities& out)
                                hs.frame[i],
                                hs.skin[i],
                                (hs.mirrored & (1 << i)) != 0);
-        g.model         = isHandModel(g.model) ? nullptr : g.model;
+        g.model         = qvr::view::handModel(g.model) ? nullptr : g.model;
         drawGear(g, out.holster[i]);
     }
 }
@@ -2336,7 +2336,7 @@ void gearStatus_f()
         for (int stat = bodyLeft; stat < bodyLeft + 2; stat++)
         {
             const qmodel_t* model = precachedModel(cl.stats[STAT_QVR_HOLSTERWEAPONMODEL0 + stat]);
-            held += model && !isHandModel(model) ? 1 : 0;
+            held += model && !qvr::view::handModel(model) ? 1 : 0;
         }
         q_snprintf(out, size, "%d of %d", drawn, held);
     };
@@ -3471,8 +3471,8 @@ void updateFreeSpots(const hands::State& s)
         const int               slot  = weapons::slotForModel(w.ent.model);
         bool                    on    = false;
         if (vr_weapon_grab_anywhere.value && s.valid && held::handEmpty(hand) && !twohand::carrying(hand) &&
-            !lighter::held(hand) && !flashlight::holds(hand) && w.visible && w.ent.model &&
-            w.ent.model->type == mod_alias && slot >= 0 && slot != weapons::fistSlot() && !isHandModel(w.ent.model))
+            !lighter::held(hand) && !flashlight::holds(hand) && w.visible && w.ent.model && w.ent.model->type == mod_alias &&
+            slot >= 0 && slot != weapons::fistSlot() && !qvr::view::handModel(w.ent.model))
         {
             const glm::vec3 at     = s.pos[hand];
             float           handle = glm::distance(at, drawnAs()[other].pos);
@@ -7252,7 +7252,7 @@ void view::solveHands(int                player,
         models[h]   = m && m->type == mod_alias ? m : viewModel("progs/hand.mdl"); // (an empty hand: as yours)
         // His curls: a hand holding a weapon (or a fist) grips as a flatscreen player's does (the grip pressed, the
         // index on the trigger; the fingers then wrap what it holds); an empty one is open.
-        const bool grips = models[h] && !isHandModel(models[h]);
+        const bool grips = models[h] && !qvr::view::handModel(models[h]);
         HandInput  holding;
         holding.gripValue  = 1.f;
         holding.thumbTouch = holding.triggerTouch = true;

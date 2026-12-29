@@ -407,7 +407,7 @@ void netHands(VrDrawnHand out[2])
             h.thumb = rigHands()[hand].pose.metacarpal;
         }
         const ViewEntity& we = entities().weapon[hand];
-        if (we.visible && we.ent.model && !isHandModel(we.ent.model))
+        if (we.visible && we.ent.model && !qvr::view::handModel(we.ent.model))
         {
             if (const int index = precacheIndex(hand, we.ent.model); index > 0)
             {
@@ -489,7 +489,7 @@ void printOwnHands(int ent)
     ViewEntity         weapon[2] = {entities().weapon[0], entities().weapon[1]};
     for (ViewEntity& w : weapon)
     {
-        w.visible = w.visible && w.ent.model && !isHandModel(w.ent.model); // (the empty hand's "weapon": none)
+        w.visible = w.visible && w.ent.model && !qvr::view::handModel(w.ent.model); // (the empty hand's "weapon": none)
     }
     printHands("mp_hands_own", ent, entities().hand, skin, weapon, entities().holster, HolsterCount);
 }
@@ -2627,7 +2627,7 @@ static void modelSpaceTest_f()
             HeldPlace place;
             if (!placeHeld(model, h, origin, angles, place))
             {
-                tally.check(isHandModel(model) || weapons::slotForModel(model) < 0 ||
+                tally.check(qvr::view::handModel(model) || weapons::slotForModel(model) < 0 ||
                                 weapons::slotForModel(model) == weapons::fistSlot(),
                             name,
                             model->name);

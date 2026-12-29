@@ -5,6 +5,9 @@
 struct qmodel_s;
 namespace qvr::view
 {
+// A hand's model (the jointed hand's, the old hand's: also the fists' weapon model, an empty holster's).
+[[nodiscard]] bool handModel(const qmodel_s* model);
+
 // The weapon `model` in another player's hand `hand` (0 off: drawn mirrored, 1 main) at `pos`, `rot` (world; the hands'
 // angles), placed as setupWeapon places another's (the weapon's angle and model offsets, no reverse grip, no carry):
 // its entity's origin and angles (the pitch as entities have it), its muzzle and its hotspots (world; a blade hotspot's

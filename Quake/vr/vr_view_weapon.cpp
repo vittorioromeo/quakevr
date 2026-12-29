@@ -911,7 +911,7 @@ void setupGhosts()
         // Placed as setupWeapon places a held weapon (the hand's pose, the weapon's angle offsets; no carried gun,
         // no Hand and Weapon Together turn: a take doesn't record them), the empty hand as the fist's slot.
         const bool      mirrored = hand == HAND_OFF;
-        const int       slot     = isHandModel(g.model) ? weapons::fistSlot() : weapons::slotForModel(g.model);
+        const int       slot     = qvr::view::handModel(g.model) ? weapons::fistSlot() : weapons::slotForModel(g.model);
         const glm::vec3 wt       = slot >= 0 ? weaponTurn(g.rot, slot, mirrored) : g.rot;
         place(ve, g.model, g.pos, {-wt.x, wt.y, wt.z}, 0, mirrored);
         ve.ent.alpha     = static_cast<unsigned char>(ENTALPHA_ENCODE(CLAMP(0.05f, g.alpha, 1.f)));
@@ -1561,7 +1561,7 @@ void setupWeapon(const SeatStep* turn, hands::State& s, int hand, qmodel_t* mode
     weaponCarried()[hand]   = carried;
     // (mantle3, his flat note 2026-12-01: the weapons "float while the mantling animation is playing") In a hand drawn
     // on a flat mantle's ledge: placed in it there, turned with it (its muzzle, grips and parts with it).
-    if (!floating && own && !carried && slot >= 0 && slot != weapons::fistSlot() && !isHandModel(model))
+    if (!floating && own && !carried && slot >= 0 && slot != weapons::fistSlot() && !qvr::view::handModel(model))
     {
         (void)mantleHeld(s, hand, held.pos, held.rot);
     }
@@ -1683,7 +1683,7 @@ void setupWeapon(const SeatStep* turn, hands::State& s, int hand, qmodel_t* mode
                                                   weapons::anchor(slot, Key::MuzzleAnchor),
                                                   weapons::vec(slot, Key::MuzzleOffsetX, Key::MuzzleOffsetY, Key::MuzzleOffsetZ));
         }
-        ve.visible = ve.visible && !isHandModel(model);
+        ve.visible = ve.visible && !qvr::view::handModel(model);
         return;
     }
     qvr::nailslide::step(hand, model, frame); // (the nail pistol's slide: drawn back and home, vr_nailslide.cpp)
@@ -1761,10 +1761,11 @@ void setupWeapon(const SeatStep* turn, hands::State& s, int hand, qmodel_t* mode
     drawblend::hand(s,
                     hand,
                     ve.ent,
-                    !floating && !carried && model && slot >= 0 && slot != weapons::fistSlot() && !isHandModel(model));
+                    !floating && !carried && model && slot >= 0 && slot != weapons::fistSlot() &&
+                        !qvr::view::handModel(model));
 
     // The empty hand's "weapon" is a hand model; hands are drawn separately.
-    if (isHandModel(model))
+    if (qvr::view::handModel(model))
     {
         ve.visible = false;
     }

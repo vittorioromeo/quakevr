@@ -48,7 +48,6 @@ void                    reverseLearn(const qmodel_s* model, int slot);
 glm::vec3 fingerBaseOffset(int hand);
 glm::vec3 fingerRoot(int hand);
 glm::vec3 rigBase(int hand, const qvr::weapons::ModelTransform& t);
-bool      isHandModel(const qmodel_s* model);
 glm::vec3 weaponAngleOffsets(int slot, bool mirrored);
 glm::vec3 composeWeaponTurn(const glm::vec3& rot, const glm::vec3& offsets, const glm::mat3& reverse);
 glm::mat4 hotspotTransform(const qmodel_s* model, const float* origin, const float* angles, bool mirrored);

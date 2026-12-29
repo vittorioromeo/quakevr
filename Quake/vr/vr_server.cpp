@@ -314,6 +314,33 @@ void broadcastNewPrecaches(const char* const (&list)[N], int& known, int subcmd)
     return (sv.protocolflags & PRFL_QUAKEVR) != 0;
 }
 
+// The same six QC fields supply a player's own stats, remote gun details and a bot's inventory.
+struct HolsterFields
+{
+    explicit HolsterFields(const FieldOffsets& f) :
+        model{f.holsterweaponmodel0,
+              f.holsterweaponmodel1,
+              f.holsterweaponmodel2,
+              f.holsterweaponmodel3,
+              f.holsterweaponmodel4,
+              f.holsterweaponmodel5},
+        flags{f.holsterweaponflags0,
+              f.holsterweaponflags1,
+              f.holsterweaponflags2,
+              f.holsterweaponflags3,
+              f.holsterweaponflags4,
+              f.holsterweaponflags5},
+        inst{f.holsterweaponinst0,
+             f.holsterweaponinst1,
+             f.holsterweaponinst2,
+             f.holsterweaponinst3,
+             f.holsterweaponinst4,
+             f.holsterweaponinst5}
+    {
+    }
+    int model[numHolsters], flags[numHolsters], inst[numHolsters];
+};
+
 [[nodiscard]] int modelIndexOfField(edict_t* ent, int ofs)
 {
     if (ofs < 0 || !fieldInt(ent, ofs))
@@ -3240,24 +3267,7 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
 
     const int holsterWeapon[numHolsters] =
         {f.holsterweapon0, f.holsterweapon1, f.holsterweapon2, f.holsterweapon3, f.holsterweapon4, f.holsterweapon5};
-    const int holsterModel[numHolsters] = {f.holsterweaponmodel0,
-                                           f.holsterweaponmodel1,
-                                           f.holsterweaponmodel2,
-                                           f.holsterweaponmodel3,
-                                           f.holsterweaponmodel4,
-                                           f.holsterweaponmodel5};
-    const int holsterFlags[numHolsters] = {f.holsterweaponflags0,
-                                           f.holsterweaponflags1,
-                                           f.holsterweaponflags2,
-                                           f.holsterweaponflags3,
-                                           f.holsterweaponflags4,
-                                           f.holsterweaponflags5};
-    const int holsterInst[numHolsters]  = {f.holsterweaponinst0,
-                                           f.holsterweaponinst1,
-                                           f.holsterweaponinst2,
-                                           f.holsterweaponinst3,
-                                           f.holsterweaponinst4,
-                                           f.holsterweaponinst5};
+    const HolsterFields slots{f};
 
     // Force grab, per hand: what it points at (1), is locked on to (2), or pulls in flight (3).
     const auto entityField = [&](edict_t* e, int ofs) -> edict_t*
@@ -3284,13 +3294,13 @@ extern "C" void VR_CalcStats(client_t* client, int* statsi, float* statsf)
     for (int i = 0; i < numHolsters; i++)
     {
         stat(STAT_QVR_HOLSTERWEAPON0 + i, holsterWeapon[i]);
-        statsi[STAT_QVR_HOLSTERWEAPONMODEL0 + i] = modelIndexOfField(ent, holsterModel[i]);
-        stat(STAT_QVR_HOLSTERWEAPONFLAGS0 + i, holsterFlags[i]);
-        statsf[STAT_QVR_HOLSTERWEAPONCLIP0 + i] = clip(holsterInst[i]);
-        statsi[STAT_QVR_HOLSTERCLIPSIZE0 + i] = clipSizeOf(fieldFloatOr(ent, holsterWeapon[i], 0.f), inst(holsterInst[i]));
-        statsi[STAT_QVR_HOLSTERWEAPONUID0 + i] = weaponUid(inst(holsterInst[i])); // (its blood drawn holstered: vr_wounds.cpp)
+        statsi[STAT_QVR_HOLSTERWEAPONMODEL0 + i] = modelIndexOfField(ent, slots.model[i]);
+        stat(STAT_QVR_HOLSTERWEAPONFLAGS0 + i, slots.flags[i]);
+        statsf[STAT_QVR_HOLSTERWEAPONCLIP0 + i] = clip(slots.inst[i]);
+        statsi[STAT_QVR_HOLSTERCLIPSIZE0 + i] = clipSizeOf(fieldFloatOr(ent, holsterWeapon[i], 0.f), inst(slots.inst[i]));
+        statsi[STAT_QVR_HOLSTERWEAPONUID0 + i] = weaponUid(inst(slots.inst[i])); // (its blood drawn holstered: vr_wounds.cpp)
         statsi[STAT_QVR_HOLSTERRV0 + i] = static_cast<int>(fieldFloatOr(ent, holsterWeapon[i], 0.f)) == widRevolver
-                                              ? revolverRecordByte(inst(holsterInst[i]))
+                                              ? revolverRecordByte(inst(slots.inst[i]))
                                               : 0; // (wpnstate3: its cylinder as its record has it, drawn so)
     }
 
@@ -3699,25 +3709,14 @@ void writeGunLooks(sizebuf_t* msg, edict_t* ent, const VrDrawnHolsters& holsters
         }
         writeGunLook(msg, l);
     }
-    const int holsterFlags[numHolsters] = {f.holsterweaponflags0,
-                                           f.holsterweaponflags1,
-                                           f.holsterweaponflags2,
-                                           f.holsterweaponflags3,
-                                           f.holsterweaponflags4,
-                                           f.holsterweaponflags5};
-    const int holsterInst[numHolsters]  = {f.holsterweaponinst0,
-                                           f.holsterweaponinst1,
-                                           f.holsterweaponinst2,
-                                           f.holsterweaponinst3,
-                                           f.holsterweaponinst4,
-                                           f.holsterweaponinst5};
+    const HolsterFields slots{f};
     for (int i = 0; i < VrDrawnHolsters::count && i < numHolsters; i++)
     {
         if (holsters.valid && (holsters.weapons & (1 << i)))
         {
-            MSG_WriteByte(msg, vrProgs ? static_cast<int>(fieldFloatOr(ent, holsterFlags[i], 0.f)) & 255 : 0);
-            MSG_WriteByte(msg, vrProgs ? clipOf(weaponInst(ent, holsterInst[i])) : 0);
-            MSG_WriteByte(msg, vrProgs ? attach::kindOfRecord(weaponInst(ent, holsterInst[i])) : 0);
+            MSG_WriteByte(msg, vrProgs ? static_cast<int>(fieldFloatOr(ent, slots.flags[i], 0.f)) & 255 : 0);
+            MSG_WriteByte(msg, vrProgs ? clipOf(weaponInst(ent, slots.inst[i])) : 0);
+            MSG_WriteByte(msg, vrProgs ? attach::kindOfRecord(weaponInst(ent, slots.inst[i])) : 0);
         }
     }
 }
@@ -3730,23 +3729,24 @@ void writeGunLooks(sizebuf_t* msg, edict_t* ent, const VrDrawnHolsters& holsters
                      ent->v.view_ofs[2] + units::botEyeRaise(static_cast<float>(DEFAULT_VIEWHEIGHT) - ent->v.mins[2])};
 }
 
+[[nodiscard]] qmodel_t* botModel(const int index)
+{
+    return index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+}
+
 // A bot's holstered weapons (syncfix; the voice note 2026-11-21: "so that I can see what they're actually carrying"):
 // its QC holsters' models, frames 0, places left to each client (VrDrawnGear::solveBit: on its body as drawn).
 [[nodiscard]] VrDrawnHolsters botHolstered(edict_t* ent)
 {
-    const FieldOffsets& f                         = fields();
-    const int           holsterModel[numHolsters] = {f.holsterweaponmodel0,
-                                                     f.holsterweaponmodel1,
-                                                     f.holsterweaponmodel2,
-                                                     f.holsterweaponmodel3,
-                                                     f.holsterweaponmodel4,
-                                                     f.holsterweaponmodel5};
+    const FieldOffsets& f = fields();
+    const HolsterFields slots{f};
     VrDrawnHolsters     h;
     h.valid = true;
     for (int i = 0; i < VrDrawnHolsters::count && i < numHolsters; i++)
     {
-        const int model = holsterModel[i] >= 0 ? modelIndexOfField(ent, holsterModel[i]) : 0;
-        if (model > 0)
+        // An empty slot names the fists. Each client already excludes them in wearHolsters.
+        const int model = modelIndexOfField(ent, slots.model[i]);
+        if (const auto* asset = botModel(model); asset && !view::handModel(asset))
         {
             h.weapons  = static_cast<za::U8>(h.weapons | (1 << i));
             h.model[i] = static_cast<za::U16>(model);
@@ -3859,9 +3859,11 @@ void writeAvatars()
         // (78) Each gun, and each sheath whose place isn't sent, at its holster's point, turned as the body: where a
         // copy without a body draws it from (mpavatar's wearHolsters).
         VrDrawnHolsters worn = m ? m->move.holsters : botHolsters;
-        for (int h = 0; m && h < VrDrawnHolsters::count; h++)
+        // Clients pose a bot's holsters on its skeleton. A placeholder at world zero would change all
+        // six body-relative offsets on every step or turn, even with no change of equipment.
+        for (int h = 0; h < VrDrawnHolsters::count; h++)
         {
-            worn.origin[h] = worn.at[h];
+            worn.origin[h] = m ? worn.at[h] : origin;
             worn.angles[h] = glm::vec3{0.f, wroteYaw, 0.f};
         }
         writeDrawnHolsters(&tmp, worn, origin, false, wroteYaw);
@@ -4075,7 +4077,7 @@ bool botHeld(edict_t* bot, int hand, view::HeldPlace& out)
 {
     const FieldOffsets& f = fields();
     const int index = hand ? SV_ModelIndex(PR_GetString(bot->v.weaponmodel)) : modelIndexOfField(bot, f.weaponmodel2);
-    qmodel_t* const          model = index > 0 && index < MAX_MODELS ? sv.models[index] : nullptr;
+    qmodel_t* const          model = botModel(index);
     const progs::HandFields& hf    = progs::handFields(hand);
     if (!model || hf.pos < 0 || hf.rot < 0)
     {
