@@ -76,6 +76,9 @@ private:
                             int              skipB         = 0,
                             int*             hitEntity     = nullptr);
 
+// Drawn origin of a brush returned by the current view's trace above.
+[[nodiscard]] glm::vec3 brushOrigin(int hitEntity);
+
 // Two-point callback for shared simulation (client BSP and brush entities).
 [[nodiscard]] inline trace_t clientLine(const glm::vec3& a, const glm::vec3& b)
 {

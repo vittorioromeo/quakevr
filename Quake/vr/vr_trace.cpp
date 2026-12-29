@@ -394,6 +394,11 @@ static entity_t& listedEntity(int i)
     return cl_entities[i];
 }
 
+glm::vec3 brushOrigin(int hitEntity)
+{
+    return geom::vec(listedEntity(hitEntity).origin);
+}
+
 trace_t withBrushEntities(trace_t tr, const glm::vec3& start, const glm::vec3& end, bool ownFiles, int skipA, int skipB, int* hitEntity)
 {
     if (hitEntity)

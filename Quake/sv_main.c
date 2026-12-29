@@ -801,6 +801,18 @@ static byte			net_edict_dists[MAX_NET_EDICTS];
 static int			net_edict_bins[256];
 static uint16_t		net_edicts_sorted[MAX_NET_EDICTS];
 
+// QVR BEGIN: Send collision geometry underfoot, including the step onto a moving platform.
+static qboolean SV_RiderPlatform (const edict_t *rider, const edict_t *ent)
+{
+	if (ent->v.movetype != MOVETYPE_PUSH || ent->v.solid != SOLID_BSP)
+		return false;
+	const float gap = rider->v.origin[2] + rider->v.mins[2] - ent->v.absmax[2];
+	return gap >= -2.f && gap <= 18.f && // one Quake step, allowing for the expanded linked bounds
+	       rider->v.absmin[0] <= ent->v.absmax[0] && rider->v.absmax[0] >= ent->v.absmin[0] &&
+	       rider->v.absmin[1] <= ent->v.absmax[1] && rider->v.absmax[1] >= ent->v.absmin[1];
+}
+// QVR END
+
 /*
 =============
 SV_WriteEntitiesToClient
@@ -877,8 +889,11 @@ static void SV_WriteEntitiesToClient (edict_t *clent, sizebuf_t *msg, int snapsh
 			// for us to say whether it's in the PVS, so don't try to vis cull it.
 			// this commonly happens with rotators, because they often have huge bboxes
 			// spanning the entire map, or really tall lifts, etc.
-			if (i == ent->num_leafs && ent->num_leafs < MAX_ENT_LEAFS && (!pastpvs || !VR_SV_SendPastPVS (ent)) && !VR_GeomodSendPastPVS (ent, pvs)) // QVR: an arena's last foes, outlined through walls; a carved world's pieces, and what stands in a crater it sees
-				continue;		// not visible
+			// QVR BEGIN: A lift can be below the eye's PVS while boarding or riding it.
+			if (i == ent->num_leafs && ent->num_leafs < MAX_ENT_LEAFS && !SV_RiderPlatform (clent, ent) &&
+			    (!pastpvs || !VR_SV_SendPastPVS (ent)) && !VR_GeomodSendPastPVS (ent, pvs))
+				continue;
+			// QVR END
 
 			// QVR BEGIN: these after the PVS, not before (fightsync): in a big map most aren't in sight (ad_tears' fight: 1,500 of
 			// 2,380), and each of these reads another far cache line of theirs

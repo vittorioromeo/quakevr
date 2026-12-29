@@ -210,6 +210,8 @@ struct Gait
     float     centerGroundZ{0.f}; // (terrainik) traced world ground Z under body center
     float     vrFloorOff{0.f}; // (vrlegsfix) VR room-floor calibration offset (b.footFloorZ - BSP floor on flat ground)
     bool      centerGroundValid{false};
+    int       centerBrush{};
+    float     centerBrushZ{};
     glm::vec3 airVelTrail{0.f}; // (terrainik) smoothed horizontal velocity trail for calm airborne leg pose
     bool      stopping{false};  // (gemrev4) stopped, the cycle finishing its step: no planted foot lifts off again
     float     hipTurn{0.f};     // (legs3) degrees the legs' frame turns (to the left) towards a diagonal's way (eased)

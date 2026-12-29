@@ -512,7 +512,13 @@ void liftFrame(LiftLog& liftLog)
     const float top       = rider.top;
     const float drawnTop  = liftDrawnTop(lift, top, rider.liftOrigin);
     const float drawnFeet = cl_entities[cl.viewentity].origin[2] + rider.mins;
-    const float eyeOver   = liftLog.restEye; // (the drawn eye's height over his feet standing still: the VR head's own)
+    // A save can resume on a moving lift, before any stationary frame was sampled.
+    if (liftLog.restEye == 0.f)
+    {
+        const auto& pose = hands::current();
+        liftLog.restEye  = pose.head.z - pose.playerOrigin.z - rider.mins;
+    }
+    const float eyeOver = liftLog.restEye; // (the drawn eye's height over his feet standing still: the VR head's own)
     const float drawnEyeOver = r_refdef.vieworg[2] - drawnTop;
     const bool  sent         = liftSent(liftLog, lift);
     liftNote(liftLog.player,

@@ -432,20 +432,22 @@ struct GroundHit
     bool      valid{false};
     float     z{0.f};
     glm::vec3 normal{0.f, 0.f, 1.f};
+    int       brush{};
 };
 
 [[nodiscard]] GroundHit rayGround(const glm::vec2& xy, float topZ, float botZ, float minNormalZ)
 {
-    trace_t tr = worldtrace::world({xy.x, xy.y, topZ}, {xy.x, xy.y, botZ}, true);
+    int     brush{};
+    trace_t tr = worldtrace::world({xy.x, xy.y, topZ}, {xy.x, xy.y, botZ}, true, false, 0, 0, &brush);
     if (tr.startsolid && topZ > botZ + 52.f)
     {
-        tr = worldtrace::world({xy.x, xy.y, botZ + 52.f}, {xy.x, xy.y, botZ}, true);
+        tr = worldtrace::world({xy.x, xy.y, botZ + 52.f}, {xy.x, xy.y, botZ}, true, false, 0, 0, &brush);
     }
     if (tr.startsolid || tr.allsolid || tr.fraction >= 1.f || tr.plane.normal[2] < minNormalZ)
     {
         return {};
     }
-    return GroundHit{true, tr.endpos[2], safeNormalize({tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]}, UP)};
+    return GroundHit{true, tr.endpos[2], safeNormalize({tr.plane.normal[0], tr.plane.normal[1], tr.plane.normal[2]}, UP), brush};
 }
 
 // bodysink (his flat note vrstart_2026-12-11_13-45-59: "standing ... inside the hut or on top of the bridge, can make
@@ -511,7 +513,7 @@ constexpr float headsetToeSlack = 0.75f;
     {
         return {};
     }
-    return GroundHit{true, hit.z + gait.vrFloorOff, hit.normal};
+    return GroundHit{true, hit.z + gait.vrFloorOff, hit.normal, hit.brush};
 }
 
 } // namespace
@@ -564,6 +566,12 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
         const float offRate = wantVrOff == 0.f ? 28.f : 14.f;
         gait.vrFloorOff += (wantVrOff - gait.vrFloorOff) * (1.f - za::exp(-offRate * dt));
     }
+    const float brushZ     = centerHit.brush ? worldtrace::brushOrigin(centerHit.brush).z : 0.f;
+    const float deckTravel = centerHit.brush && centerHit.brush == gait.centerBrush && centerHit.normal.z > 0.96f
+                                 ? brushZ - gait.centerBrushZ
+                                 : 0.f;
+    gait.centerBrush       = centerHit.brush;
+    gait.centerBrushZ      = brushZ;
     gait.centerGroundValid = centerHit.valid;
     if (centerHit.valid)
     {
@@ -662,6 +670,16 @@ void updateGait(const Body& b, const glm::vec3& stand, float dt)
             gait.smoothFloorZ += moving.z * dt;
         }
         gait.smoothFloorZ += (b.footFloorZ - gait.smoothFloorZ) * (1.f - za::exp(-floorRate * dt));
+    }
+
+    // Carry planted feet with the deck. Smoothing its travel as a step would crouch a
+    // stationary rider. Use the brush's motion so stairs on a static brush still work.
+    if (ground && za::abs(deckTravel) > 0.01f)
+    {
+        gait.smoothFloorZ = gait.centerGroundZ;
+        for (auto& foot : gait.feet)
+            if (foot.groundValid && za::abs(foot.groundZ + deckTravel - gait.centerGroundZ) < flatStepIgnore)
+                foot.groundZ += deckTravel;
     }
 
     // (terrainik6) Pelvis height solver: smoothly lower the pelvis on slopes (compensating for Quake's 32x32 AABB
@@ -1770,10 +1788,11 @@ void solveLeg(Body& b, const glm::vec3& stand, int side, bool shown, glm::mat3& 
         if (sHit.valid && gait.ikGrounded)
         {
             const float smoothRate = 1.f - za::exp(-20.f * gait.dt);
-            g.groundZ              = (g.groundValid && za::abs(sHit.z - g.groundZ) < 32.f)
-                                         ? g.groundZ + (sHit.z - g.groundZ) * smoothRate
-                                         : sHit.z;
-            g.groundValid          = true;
+            g.groundZ      = (g.groundValid && za::abs(sHit.z - g.groundZ) < 32.f &&
+                              !(sHit.brush && sHit.brush == gait.centerBrush && za::abs(sHit.z - refCenterZ) < 0.1f))
+                                 ? g.groundZ + (sHit.z - g.groundZ) * smoothRate
+                                 : sHit.z;
+            g.groundValid  = true;
             g.groundNormal = safeNormalize(glm::mix(g.groundNormal, sHit.normal, 1.f - za::exp(-14.f * gait.dt)), UP);
         }
         else if (!gait.ikGrounded)

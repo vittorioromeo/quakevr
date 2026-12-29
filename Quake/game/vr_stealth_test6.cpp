@@ -252,7 +252,9 @@ void VR_STT6_Frame ()
 	}
 	if (G->stt6_stage == 1.0f)
 	{
-		if ((float)((int)E (p)->flags & (int)qk::FL_ONGROUND) && (E (p)->velocity.z == 0.0f))
+		// The player can already have the tick's gravity applied here. Check that the floor is holding it still.
+		const float z = E (p)->origin.z;
+		if (((int)E (p)->flags & (int)qk::FL_ONGROUND) && qbi::fabs (z - G->stt2_v) < 0.01f)
 		{
 			G->stt6_wait = G->stt6_wait + 1.0f;
 		}
@@ -260,12 +262,20 @@ void VR_STT6_Frame ()
 		{
 			G->stt6_wait = 0.0f;
 		}
+		G->stt2_v = z;
 		if (E (G->stt6_plat)->state != qk::STATE_BOTTOM ||
 		    qvne (E (G->stt6_plat)->velocity, glm::vec3 (0.0f, 0.0f, 0.0f)) || (G->stt6_wait < 10.0f))
 		{
 			if (t > 15.0f)
 			{
-				qc::VR_STT6_Fail (QS ("timed out: never at its bottom"));
+				qc::VR_STT6_Fail (
+				    bi::sprintf (QS ("bottom timeout: plat state %g velocity %v, player flags %g velocity %v at %v, stationary frames %g"),
+				                 G->stt6_plat->state,
+				                 G->stt6_plat->velocity,
+				                 E (p)->flags,
+				                 E (p)->velocity,
+				                 E (p)->origin,
+				                 G->stt6_wait));
 				qc::VR_STT6_NextLift ();
 			}
 			return;
