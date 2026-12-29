@@ -299,6 +299,7 @@ struct Built
     const glm::vec3 origin{qvr::bytes::lef32(src, 20), qvr::bytes::lef32(src, 24), qvr::bytes::lef32(src, 28)};
     const za::SizeT skinBytes = static_cast<za::SizeT>(skinW) * static_cast<za::SizeT>(skinH);
     za::SizeT       at        = limbmodelHeaderSize;
+    za::SizeT       images    = 0;
     for (int s = 0; s < numSkins; s++)
     {
         if (at + 4 > srcSize)
@@ -309,11 +310,14 @@ struct Built
         if (qvr::bytes::le32(src, at) == 0)
         {
             at += 4 + skinBytes;
+            ++images;
         }
         else
         {
-            const int n = at + 8 <= srcSize ? qvr::bytes::le32(src, at + 4) : 0;
-            at += 8 + static_cast<za::SizeT>(za::max(n, 0)) * (4 + skinBytes);
+            const int       n     = at + 8 <= srcSize ? qvr::bytes::le32(src, at + 4) : 0;
+            const za::SizeT count = static_cast<za::SizeT>(za::max(n, 0));
+            at += 8 + count * (4 + skinBytes);
+            images += count;
         }
     }
     const za::SizeT skinsEnd = at;
@@ -499,6 +503,13 @@ struct Built
     const int         outH = skinH + (strip ? rows : 0);
     za::Vector<byte>& f    = out.file;
     f.clear();
+    // A cut variant can wait on a worker for the rest of the map. Reserve its MDL once so a
+    // nearly full skin does not double the retained file buffer as we append the first vertex.
+    const za::SizeT triangles = tris.size() / 4 + (capMid >= 0 ? capTris.size() / 2 : 0);
+    const za::SizeT skinData = skinsEnd + images * static_cast<za::SizeT>(skinW) * static_cast<za::SizeT>(outH - skinH);
+    const za::SizeT frameBytes = 28 + verts.size() * 4;
+    f.reserve(skinData + verts.size() * 12 + triangles * 16 + static_cast<za::SizeT>(frames) * frameBytes);
+    out.source.reserve(verts.size());
     limbmodelPut(f, IDPOLYHEADER);
     limbmodelPut(f, ALIAS_VERSION);
     limbmodelPutf(f, packScale.x);
@@ -515,7 +526,7 @@ struct Built
     limbmodelPut(f, skinW);
     limbmodelPut(f, outH);
     limbmodelPut(f, static_cast<int>(verts.size()));
-    limbmodelPut(f, static_cast<int>(tris.size() / 4 + capTris.size() / 2 * (capMid >= 0 ? 1 : 0)));
+    limbmodelPut(f, static_cast<int>(triangles));
     limbmodelPut(f, frames);
     limbmodelPut(f, 0);
     limbmodelPut(f, zombie ? EF_ZOMGIB : EF_GIB);
@@ -611,7 +622,8 @@ struct Built
         }
     }
     za::Vector<byte> packed;
-    byte             bmin[4] = {255, 255, 255, 0}, bmax[4] = {0, 0, 0, 0};
+    packed.reserve(verts.size() * 4);
+    byte bmin[4] = {255, 255, 255, 0}, bmax[4] = {0, 0, 0, 0};
     for (const OutVert& v : verts)
     {
         byte b[4];
