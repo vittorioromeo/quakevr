@@ -54,7 +54,7 @@ for map in $MAPS; do
             cp "$(echo "$off" | tail -1)" "$OUT/${tag}_off.png"
             line=$(python "$HERE/waterzap_diff.py" "$OUT/${tag}_on.png" "$OUT/${tag}_off.png" --out "$OUT/${tag}.png")
             blue=$(echo "$line" | sed 's/.*blue=\([0-9]*\).*/\1/')
-            if [ "${blue:-0}" -ge "$MIN_BLUE" ]; then
+            if [ "${onzaps:-0}" -gt 0 ] && [ "${blue:-0}" -ge "$MIN_BLUE" ]; then
                 verdict=PASS
                 pass=$((pass + 1))
             elif not_drawn "$tag"; then
@@ -68,3 +68,4 @@ for map in $MAPS; do
     done
 done
 echo "waterzap: $pass passed, $fail failed"
+[ "$fail" -eq 0 ]

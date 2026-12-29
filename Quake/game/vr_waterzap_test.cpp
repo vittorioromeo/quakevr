@@ -44,137 +44,66 @@ float VR_WZ_WaterAt (glm::vec3 xAt)
 float VR_WZ_Stretch (glm::vec3 xAt, glm::vec3 xDir)
 {
 	QCPP_FN (VR_WZ_Stretch);
-	float t90;
-	float d = 32.0f;
-	while (frame.turn ())
-	{
-		float t0 = d <= qk::VR_WZ_REACH;
-		if (QI (t0))
-		{
-			t90 = qc::VR_WZ_WaterAt (xAt + (xDir * d));
-		}
-		if (!(t0 && t90))
-			break;
-		d = d + 32.0f;
-	}
-	return d - 32.0f;
+	float d = 32.f;
+	while (frame.turn () && d <= qk::VR_WZ_REACH && qc::VR_WZ_WaterAt (xAt + xDir * d))
+		d += 32.f;
+	return d - 32.f;
 }
 
 // vr_waterzap_test.qc:55
 glm::vec3 VR_WZ_Dir (float xYaw)
 {
 	const FnFrame frame (fnum::VR_WZ_Dir);
-	float ternary, ternary_77504, ternary_77505, ternary_77506;
-	glm::vec3 dir = glm::vec3 (0.0f, 0.0f, 0.0f);
-	if (xYaw == 0.0f)
-	{
-		ternary = 1.0f;
-	}
-	else
-	{
-		if (xYaw == 180.0f)
-		{
-			ternary_77504 = -1.0f;
-		}
-		else
-		{
-			ternary_77504 = 0.0f;
-		}
-		ternary = ternary_77504;
-	}
-	dir.x = ternary;
-	if (xYaw == 90.0f)
-	{
-		ternary_77505 = 1.0f;
-	}
-	else
-	{
-		if (xYaw == 270.0f)
-		{
-			ternary_77506 = -1.0f;
-		}
-		else
-		{
-			ternary_77506 = 0.0f;
-		}
-		ternary_77505 = ternary_77506;
-	}
-	dir.y = ternary_77505;
-	return dir;
+	return {xYaw == 0.f ? 1.f : xYaw == 180.f ? -1.f : 0.f, xYaw == 90.f ? 1.f : xYaw == 270.f ? -1.f : 0.f, 0.f};
+}
+
+static glm::vec3 casterAt (glm::vec3 surface, glm::vec3 dir)
+{
+	return surface + dir * 150.f + glm::vec3 (0.f, 0.f, 110.f);
 }
 
 // vr_waterzap_test.qc:65
 float VR_WZ_FindWater ()
 {
 	QCPP_FN (VR_WZ_FindWater);
-	float t3 = F (83985); // (read before written on a path: the VM's slot)
-	float best = -1.0f;
-	float x = -4032.0f;
-	while (frame.turn () && (x <= 4032.0f))
+	float best = -1.f;
+	const glm::vec3 dx (96.f, 0.f, 0.f), dy (0.f, 96.f, 0.f);
+	for (float x = -4032.f; frame.turn () && x <= 4032.f; x += 64.f)
 	{
-		float y = -4032.0f;
-		while (frame.turn () && (y <= 4032.0f))
+		for (float y = -4032.f; frame.turn () && y <= 4032.f; y += 64.f)
 		{
-			glm::vec3 top = glm::vec3 (0.0f, 0.0f, 4032.0f);
-			top.x = x;
-			top.y = y;
-			glm::vec3 at = bi::liquidentry (top, top - glm::vec3 (0.0f, 0.0f, 8064.0f));
-			float t0 = qveq (at, top);
-			if (!QI (t0))
+			const glm::vec3 top (x, y, 4032.f);
+			const glm::vec3 at = bi::liquidentry (top, top - glm::vec3 (0.f, 0.f, 8064.f));
+			if (qveq (at, top) || !qc::VR_WZ_WaterAt (at) || !qc::VR_WZ_WaterAt (at + dx) ||
+			    !qc::VR_WZ_WaterAt (at - dx) || !qc::VR_WZ_WaterAt (at + dy) || !qc::VR_WZ_WaterAt (at - dy))
+				continue;
+
+			bi::traceline (at, at + glm::vec3 (0.f, 0.f, 170.f), 1.f, G->world);
+			if (G->trace_fraction != 1.f)
+				continue;
+			for (float yaw = 0.f; yaw < 360.f; yaw += 90.f)
 			{
-				t3 = !qc::VR_WZ_WaterAt (at);
-			}
-			t0 = t0 || t3;
-			if (!QI (t0))
-			{
-				t3 = !qc::VR_WZ_WaterAt (at + glm::vec3 (96.0f, 0.0f, 0.0f));
-			}
-			t0 = t0 || t3;
-			if (!QI (t0))
-			{
-				t3 = !qc::VR_WZ_WaterAt (at - glm::vec3 (96.0f, 0.0f, 0.0f));
-			}
-			t0 = t0 || t3;
-			if (!QI (t0))
-			{
-				t3 = !qc::VR_WZ_WaterAt (at + glm::vec3 (0.0f, 96.0f, 0.0f));
-			}
-			t0 = t0 || t3;
-			if (!QI (t0))
-			{
-				t3 = !qc::VR_WZ_WaterAt (at - glm::vec3 (0.0f, 96.0f, 0.0f));
-			}
-			if (t0 || t3)
-			{
-				// (not at its edge: the stage has room all round)
-			}
-			else
-			{
-				bi::traceline (at, at + glm::vec3 (0.0f, 0.0f, 170.0f), 1.0f, G->world);
-				if (G->trace_fraction != 1.0f)
+				const glm::vec3 dir = qc::VR_WZ_Dir (yaw);
+				const float along = qc::VR_WZ_Stretch (at, dir);
+				if (along <= best)
+					continue;
+				if (G->vr_wz_case == 4.f)
 				{
+					// An overhang can block CastLightning even with open water directly below it (E1M1).
+					// VR_AI_Lightning traces from the muzzle to an endpoint relative to the caster's feet.
+					const glm::vec3 caster = casterAt (at, dir);
+					const glm::vec3 from = caster + glm::vec3 (0.f, 0.f, 40.f);
+					bi::traceline (from, caster + qbi::normalize (at - from) * 600.f, 1.f, G->world);
+					if (G->trace_startsolid || G->trace_endpos.z >= at.z)
+						continue;
 				}
-				else
-				{
-					float yaw = 0.0f;
-					while (frame.turn () && (yaw < 360.0f))
-					{
-						float along = qc::VR_WZ_Stretch (at, qc::VR_WZ_Dir (yaw));
-						if (along > best)
-						{
-							best = along;
-							G->vr_wz_surface = at;
-							G->vr_wz_yaw = yaw;
-						}
-						yaw = yaw + 90.0f;
-					}
-				}
+				best = along;
+				G->vr_wz_surface = at;
+				G->vr_wz_yaw = yaw;
 			}
-			y = y + 64.0f;
 		}
-		x = x + 64.0f;
 	}
-	return best >= 96.0f;
+	return best >= 96.f;
 }
 
 // vr_waterzap_test.qc:102
@@ -207,12 +136,13 @@ void VR_WaterZap_TestFrame ()
 	if (ask != 0.0f)
 	{
 		bi::cvar_set (QS ("vr_waterzap_test"), QS ("0"));
+		G->vr_wz_case = ask;
 		if (!QI (qc::VR_WZ_FindWater ()))
 		{
+			G->vr_wz_case = 0.f;
 			bi::bprint (QS ("waterzap: no open water on this map: the screenshot's taken\n"));
 			return;
 		}
-		G->vr_wz_case = ask;
 		G->vr_wz_frame = 0.0f;
 		G->vr_wz_lit = 0.0f;
 		G->vr_wz_shot = 0.0f;
@@ -268,6 +198,12 @@ void VR_WaterZap_TestFrame ()
 			glm::vec3 v0 = G->vr_wz_surface + glm::vec3 (0.0f, 0.0f, 150.0f);
 			G->vr_wz_eye = v0 - (qc::VR_WZ_Dir (G->vr_wz_yaw) * 90.0f);
 			bi::localcmd (QS ("vr_mock_look 35 0\n"));
+		}
+		else if (G->vr_wz_case == 4.f)
+		{
+			// The bolt can fill the camera when it passes through the player. After it conducts,
+			// pull back for the picture of the water surface, as for the hammer above.
+			G->vr_wz_eye = G->vr_wz_surface + glm::vec3 (0.f, 0.f, 48.f) - qc::VR_WZ_Dir (G->vr_wz_yaw) * 64.f;
 		}
 		// if(!vr_wz_shot && (vr_wz_lit ? vr_wz_frame >= vr_wz_lit + VR_WZ_FRAME_LIT : vr_wz_frame >= VR_WZ_FRAME_FIRE + VR_WZ_FRAME_GIVEUP))
 	}
@@ -352,15 +288,14 @@ void VR_WaterZap_TestFrame ()
 			bi::setorigin (Ent (m), G->vr_wz_knight);
 		}
 	}
-	if ((G->vr_wz_case == 4.0f) && (G->vr_wz_frame >= qk::VR_WZ_FRAME_FIRE) && (!G->vr_wz_shot))
+	if ((G->vr_wz_case == 4.0f) && (G->vr_wz_frame >= qk::VR_WZ_FRAME_FIRE) && !G->vr_wz_lit && !G->vr_wz_shot)
 	{
 		if (G->vr_wz_caster == G->world)
 		{
 			G->vr_wz_caster = Ent (bi::spawn ().ofs ());
 			G->vr_wz_caster.set (&qfields::classname, QS ("monster_shambler"));
 			G->vr_wz_caster.set (&qfields::flags, qk::FL_MONSTER);
-			glm::vec3 v3 = qc::VR_WZ_Dir (G->vr_wz_yaw) * 150.0f;
-			bi::setorigin (G->vr_wz_caster, (G->vr_wz_surface + v3) + glm::vec3 (0.0f, 0.0f, 110.0f));
+			bi::setorigin (G->vr_wz_caster, casterAt (G->vr_wz_surface, qc::VR_WZ_Dir (G->vr_wz_yaw)));
 			G->vr_wz_caster.set (&qfields::enemy, Ent (p));
 		}
 		if ((G->vr_wz_frame - qk::VR_WZ_FRAME_FIRE) == (qbi::floor ((G->vr_wz_frame - qk::VR_WZ_FRAME_FIRE) / 7.0f) * 7.0f))
