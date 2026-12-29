@@ -13,7 +13,6 @@ typedef struct {
 	unsigned count; // excludes the real frame
 	double start; // benchmark only, after the Reflex wait and before simulation
 	float gain; // inverse of the normalisation used by NGX
-	double spacing; // seconds between presents
 } qvk_pair;
 typedef struct {
 	unsigned real, generated;

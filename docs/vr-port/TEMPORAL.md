@@ -211,10 +211,12 @@ It pauses while a menu, the console or a loading screen shows. A HUD change can 
 
 ### 9b.6 Pacing
 
-- The beat's interval is the median of the last five frames, and a wait ends as soon as the next frame's images are
-  ready. A running mean kept the game slow for about 25 frames after each slow stretch.
-- **Open:** when the GPU is the limit, both images of a frame reach the swapchain together, so the generated one is
-  covered at once. Starting the beat when the GPU has made the frame spaces them evenly but cost 6% of the real frames.
+- The worker waits for the GPU to finish drawing the first generated image and presents it immediately.
+  It times the intervals between these completions. With five samples it averages the middle three,
+  dropping the longest and shortest to damp the effect of a stall followed by a quick frame.
+- The other images are spaced over that interval. If the next pair arrives unusually soon after the
+  previous real presentation, the next delay is capped at twice that gap so a long slow stretch
+  cannot keep the game slow. Changing the swapchain or the multiplier resets the history.
 - `vr_dlssfg_bench <frames> [slow ms]` prints real and presented FPS, waits, gaps and the GPU's time.
   The median, p95, p99 and worst gap measure the interval between consecutive presentation attempts on the
   pacing thread. They include both real and generated frames. With Reflex active, the simulation-to-present

@@ -2,6 +2,7 @@
 // swapchain change, finish the previous job. A busy mirror can skip a frame without delaying the headset.
 #include "../q_stdinc.h"
 #include "../sys.h"
+#include "../common.h"
 #include "vk_core.h"
 #include "vk_pacer.h"
 #include "vk_reflex.h"
@@ -31,6 +32,7 @@ static struct {
 	qvk_pair_samples *samples;
 	double held;
 	double lastReal;
+	vk_pace_history history;
 } pacer;
 
 // Published by vk_pace_finish on the render thread, independent of benchmark resets.
@@ -111,6 +113,38 @@ static void Sample (double when, double ended, bool real)
 		s->gen++;
 }
 
+// Pace from the arrival of the first image on the GPU. Submission intervals also contain
+// the main thread's wait for the preceding pair, feeding a long or short delay into the next one.
+double vk_pace_spacing (vk_pace_history *h, double ready, double lastReal, unsigned count)
+{
+	const double dt = ready - h->ready;
+	if (h->ready > 0. && dt > 0. && dt < 0.1)
+	{
+		h->samples[h->next] = dt;
+		h->next = (h->next + 1) % countof (h->samples);
+		if (h->used < countof (h->samples))
+			++h->used;
+	}
+	else
+		h->used = h->next = 0;
+	h->ready = ready;
+
+	// Average the middle three of the last five intervals. A stall and the catch-up
+	// frame right after it should affect neither the cadence nor the response to a rate change.
+	double sum = 0., lo = 1., hi = 0.;
+	for (unsigned n = 0; n < h->used; ++n)
+	{
+		sum += h->samples[n];
+		lo = q_min (lo, h->samples[n]);
+		hi = q_max (hi, h->samples[n]);
+	}
+	const double period = h->used > 2 ? (sum - lo - hi) / (h->used - 2) : h->used ? sum / h->used : 1. / 60.;
+	// After sustained slow frames the next pair can already be waiting. Bound the delay
+	// by how quickly that pair arrived, leaving ordinary variations in the gap alone.
+	const double gap = ready - lastReal;
+	return lastReal > 0. && gap > 0. ? q_min (period / count, 2. * gap) : period / count;
+}
+
 static void RunJob (void)
 {
 	const vk_present_job *j = &pacer.job;
@@ -127,12 +161,7 @@ static void RunJob (void)
 	// Do not call vk_wait_for on the worker. Its cached counter is renderer-owned.
 	VkResult result = vkWaitSemaphores (vk.device, &wait, 2000000000ull);
 	double target = Sys_DoubleTime ();
-	// A prolonged slow spell can keep the median high long after the next pair is ready.
-	// Use a short real-to-generated gap to bound the delay before the following real frame.
-	double spacing = j->spacing;
-	const double gap = target - pacer.lastReal;
-	if (pacer.lastReal > 0. && gap > 0. && gap < 0.75 * spacing)
-		spacing = gap;
+	const double spacing = vk_pace_spacing (&pacer.history, target, pacer.lastReal, j->count);
 	if (result == VK_TIMEOUT)
 		result = VK_SUCCESS; // queue waits still order presentation
 	for (unsigned n = 0; n < j->count && result >= 0; ++n)
@@ -223,6 +252,11 @@ void vk_pace_submit (const vk_present_job *job)
 		pacer.condition = SDL_CreateCond ();
 		if (pacer.lock && pacer.condition)
 			pacer.thread = SDL_CreateThread (Worker, "window presents", NULL);
+	}
+	if (job->chain != pacer.job.chain || job->count != pacer.job.count)
+	{
+		pacer.history = (vk_pace_history) {0};
+		pacer.lastReal = 0.;
 	}
 	pacer.job = *job;
 	pacer.shown = 0;

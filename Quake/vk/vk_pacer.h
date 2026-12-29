@@ -12,12 +12,17 @@ typedef struct {
 	VkSwapchainKHR chain;
 	VkSemaphore ready;
 	uint64_t value, frame;
-	double spacing;
 	unsigned count; // includes real
 	vk_present_image images[QVK_MAX_GENERATED + 1];
 	double start;
 } vk_present_job;
 
+typedef struct {
+	double ready, samples[5];
+	unsigned used, next;
+} vk_pace_history;
+
+double vk_pace_spacing (vk_pace_history *history, double ready, double lastReal, unsigned count);
 VkQueue vk_present_queue (bool latency);
 VkResult vk_present_one (VkSwapchainKHR chain, const vk_present_image *item, uint64_t frame);
 unsigned vk_pace_generated (void);

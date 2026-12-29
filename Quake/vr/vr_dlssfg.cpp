@@ -161,9 +161,6 @@ struct Fg
     bool        hudlessTaken = false; // VR_FrameGenHudless took this frame's
     bool        generated    = false; // the last present had generated frames (the FPS counter's multiplier)
     bool        reset        = true;
-    double      lastTime     = 0.0;
-    double      times[5]     = {}; // the last real frames' intervals, in turn (0: none yet)
-    unsigned    timesIn      = 0;
     unsigned    fgFrames     = 0;
     unsigned    paused       = 0;
     unsigned    fails        = 0;
@@ -639,28 +636,6 @@ int multiplier()
     return wanted() && !fg.limited ? 1 + fg.allocated : 1;
 }
 
-// The real frames' interval, the beat's: the median of the last ones, so that one long frame doesn't stretch it and a
-// slow stretch's end shows within three frames (the mean it was took about 25).
-[[nodiscard]] double frameInterval()
-{
-    const int n = static_cast<int>(q_min(fg.timesIn, 5u));
-    if (n == 0)
-    {
-        return 1.0 / 60.0;
-    }
-    double sorted[5];
-    for (int i = 0; i < n; i++)
-    {
-        int at = i;
-        for (; at > 0 && sorted[at - 1] > fg.times[i]; at--)
-        {
-            sorted[at] = sorted[at - 1];
-        }
-        sorted[at] = fg.times[i];
-    }
-    return sorted[n / 2];
-}
-
 bool present()
 {
 #ifdef QVR_DLSSFG
@@ -745,16 +720,7 @@ bool present()
         inspect(s, fg.sets[(fg.cur + kSets - 1) % kSets], count, images);
     }
 
-    // the present thread's: generated at once, the real one evenly after
-    const double now = Sys_DoubleTime();
-    const double dt  = now - fg.lastTime;
-    if (!fg.reset && dt > 0.0 && dt < 0.1)
-    {
-        fg.times[fg.timesIn++ % 5] = dt;
-    }
-    fg.lastTime    = now;
-    images.spacing = frameInterval() / (count + 1);
-    fg.generated   = qvk_pair_request(&images);
+    fg.generated = qvk_pair_request(&images);
     if (!fg.generated)
     {
         fg.reset = true;

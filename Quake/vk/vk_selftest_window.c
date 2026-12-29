@@ -3,12 +3,13 @@
 // hidden window of the test's own is resized, minimised, its modes and its surface change, in every order. Where there is no window (a
 // headset's shell) the first part runs alone. The same picture in the game: vk_window_corners (vk_window.c).
 #include "../q_stdinc.h"
-#include "vk_pair.h"
+#include "vk_pacer.h"
 #include "../sys.h"
 #include "../common.h"
 #include "../console.h"
 #include "vk_core.h"
 #include "qvk_programs.h"
+#include <math.h>
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
 #include <SDL2/SDL_vulkan.h>
@@ -341,8 +342,33 @@ void *vk_selftest_window_make (void) // before the device
 	return mine;
 }
 
+static void CheckPacing (void)
+{
+	for (unsigned count = 2; count <= QVK_MAX_GENERATED + 1; ++count)
+	{
+		vk_pace_history h = {0};
+		double now = 1.;
+		const double dt = count / 360.;
+		vk_pace_spacing (&h, now, 0., count);
+		for (int i = 0; i < 5; ++i)
+			vk_pace_spacing (&h, now += dt, 0., count);
+		const double stall = vk_pace_spacing (&h, now += 3. * dt, 0., count);
+		const double recovered = vk_pace_spacing (&h, now += dt / 2., 0., count);
+		vk_check (fabs (stall - 1. / 360.) < 1e-9 && fabs (recovered - stall) < 1e-9, "%ux: stall and recovery", count);
+
+		for (int i = 0; i < 5; ++i)
+			vk_pace_spacing (&h, now += 0.05, 0., count);
+		now += dt;
+		const double first = vk_pace_spacing (&h, now, now - 0.001, count);
+		vk_check (first > 0. && first <= 0.002000001, "%ux: slow stretch ends", count);
+		const double reset = vk_pace_spacing (&h, now += 1., 0., count);
+		vk_check (fabs (reset - 1. / (60. * count)) < 1e-9, "%ux: restart after pause", count);
+	}
+}
+
 void vk_selftest_window (void)
 {
+	CheckPacing ();
 	const qvk_image_desc d = {.name = "corners", .format = QVK_RGBA8, .width = CW, .height = CH};
 	const int			 p = COM_CheckParm ("-vkseed");
 	const bool			 was = vk_pipelines_patient (true);
