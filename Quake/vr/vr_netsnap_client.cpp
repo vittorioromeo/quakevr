@@ -29,6 +29,7 @@
 #include "Zancle/Base/Memset.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Container/SmallVector.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Abs.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -158,10 +159,13 @@ struct Sample
 };
 struct History
 {
-    Sample          s[historyLen];
-    int             n{0}, head{0};
-    const qmodel_t* model{nullptr};
-    za::U32         seq{0}; // the snapshot of its newest
+    // Delta decoding needs the acknowledged base, which can predate our latest update.
+    // Keep that update for raw consumers (collision, attachments) as well as interpolation.
+    za::SmallVector<za::U8, 32> payload;
+    Sample                      s[historyLen];
+    int                         n{0}, head{0};
+    const qmodel_t*             model{nullptr};
+    za::U32                     seq{0}; // the snapshot of its newest
     // (mpopen) How it was last drawn (InterpWay) and why its history last started again (InterpRestart): vr_mp_bodylog's.
     static_assert(historyLen <= 256);
     mutable za::U8 way{4};
@@ -293,10 +297,27 @@ void apply(const SeatCtx& ctx, ClientCounts& counts, Interp& ip, const Snapshot&
     {
         net_message.data    = const_cast<byte*>(s.data(r));
         net_message.cursize = r.len;
-        net_message.maxsize = r.len;
+        if (r.key > clientdataKey && r.key < avatarKey)
+        {
+            History& h = ip.of.acquire(static_cast<za::SizeT>(r.key));
+            // An unmentioned entity inherits the base for future deltas only. Replaying
+            // that payload can drag a stopped lift back down for a tick. A genuine
+            // return to the base is explicitly fresh. Re-entering visibility starts over.
+            if (h.seq == (seq ? prevSeq : s.seq) && !h.payload.empty() && (!seq || !r.fresh))
+            {
+                net_message.data    = h.payload.data();
+                net_message.cursize = static_cast<int>(h.payload.size());
+            }
+            else
+            {
+                h.payload.clear();
+                h.payload.emplaceBackRange(s.data(r), static_cast<za::SizeT>(r.len));
+            }
+        }
+        net_message.maxsize = net_message.cursize;
         msg_readcount       = 0;
         msg_badread         = false;
-        while (msg_readcount < r.len && !msg_badread)
+        while (msg_readcount < net_message.cursize && !msg_badread)
         {
             const int cmd = MSG_ReadByte();
             if (cmd & U_SIGNAL)
@@ -312,7 +333,7 @@ void apply(const SeatCtx& ctx, ClientCounts& counts, Interp& ip, const Snapshot&
                 msg_badread = true;
             }
         }
-        counts.bad += msg_badread || msg_readcount != r.len ? 1 : 0;
+        counts.bad += msg_badread || msg_readcount != net_message.cursize ? 1 : 0;
     }
     netrag::clientSnapshotEnd(ctx); // (the ragdolls not in it: gone, drawn animated again)
     net_message   = savedMsg;

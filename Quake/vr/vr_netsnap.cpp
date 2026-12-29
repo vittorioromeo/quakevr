@@ -440,7 +440,18 @@ constexpr int waitKinds = 4; // (waitIndex's: entities, avatars, poses, ragdolls
         return 1.f;
     }
     const edict_t* ed = EDICT_NUM(e);
-    float          d[3], len2 = 0.f, dot = 0.f;
+    // A replay can predict a lift's travel, but it still needs the actual collision
+    // model on arrival and its final position on stopping. Rank close pushers by
+    // their bounds, including wide platforms whose centre is nowhere near him.
+    if (klass == 1 && static_cast<int>(ed->v.movetype) == MOVETYPE_PUSH && static_cast<int>(ed->v.solid) == SOLID_BSP)
+    {
+        float gap = 0.f;
+        for (int k = 0; k < 3; ++k)
+            gap = za::max(gap, za::max(eye[k] - ed->v.absmax[k], ed->v.absmin[k] - eye[k]));
+        if (gap <= 160.f)
+            return 1024.f / (1.f + gap * 0.01f);
+    }
+    float d[3], len2 = 0.f, dot = 0.f;
     for (int k = 0; k < 3; k++)
     {
         d[k] = (ed->v.absmin[k] + ed->v.absmax[k]) * 0.5f - eye[k];
