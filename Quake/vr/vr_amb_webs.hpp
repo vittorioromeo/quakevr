@@ -59,6 +59,7 @@ void drawTranslucent();
 void hit(const glm::vec3& pos, float radius, bool burn);
 // A pocket flame must reach the web itself, not just its bounding sphere.
 void touchFlame(const glm::vec3& at, float radius);
+void touchFlame(const glm::vec3& from, const glm::vec3& to, float radius);
 // A hitscan shot's line (a pellet's tracer line, vr_weaponfx.cpp parseTracer; a beam, cl_tent.c CL_ParseBeam): every
 // web it goes through torn there (cutburn). The webs torn.
 int shotLine(const glm::vec3& from, const glm::vec3& to);

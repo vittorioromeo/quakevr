@@ -2348,6 +2348,9 @@ void testPlaced()
               "a shot severs the strands it crosses, a miss leaves them alone");
         check(near > 0 && far == 0 && gusts.made == made0 + static_cast<za::U32>(near),
               va("a shot's line through the moss flicks it (%d pushers along it), one far off nothing (%d)", near, far));
+        burnfx::lightning(mid0 - glm::vec3{60.f, 0.f, 0.f}, mid0 + glm::vec3{60.f, 0.f, 0.f});
+        check(found && strandBurn(fresh) > 0.5f && state.stats.cuts == after,
+              "a bolt chars the remaining moss without cutting it");
     }
     s                      = liveStrandNear(test.strand, &chunk);
     const ChunkKey key     = chunk->key;
@@ -2489,7 +2492,8 @@ void testFrame()
 
 void burn(const glm::vec3& pos, const float radius)
 {
-    if (vr_moss_burn.value != 0.f)
+    if (vr_moss_burn.value != 0.f && vr_moss.value != 0.f && state.model == cl.worldmodel &&
+        (nearMoss(pos - glm::vec3{radius}, pos + glm::vec3{radius}) || reachesUngrown(pos, radius)))
     {
         (void)burnAt(pos, radius);
     }

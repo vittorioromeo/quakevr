@@ -24,6 +24,9 @@ namespace qvr::burnfx
 
 inline constexpr int FRONTS = 2; // fires heard and smoking at once (the nearest fires join into one)
 
+// Burn along a received lightning segment once, independently of per-view beam rendering.
+void lightning(const glm::vec3& from, const glm::vec3& to);
+
 // Something caught fire at `at`: `amount` in burnt grass cells' worth (8 x 8 units; a moss strand about half, a cobweb
 // about ten). `tall` (1 the grass's): a tree's smoke and embers, so many times as much, the puffs bigger and red with
 // their own fire's light (the grass's thin wisps show by the place's light alone). Cheap: a few additions.

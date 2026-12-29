@@ -94,7 +94,8 @@ extern "C"
     void VR_GrassBurn(const vec3_t pos, float scale); // cl_tent.c: an explosion burns the grass under it (vr_grassburn.cpp)
     void VR_AmbWebsHit(const vec3_t pos, float radius, qboolean burn); // cl_tent.c: an explosion burns the cobwebs near
                                                                        // it, a shot's impact tears one (vr_amb_webs.cpp)
-    void VR_AmbWebsShot(const vec3_t from, const vec3_t to); // cl_tent.c: a beam's line tears the cobwebs it crosses
+    void VR_AmbWebsShot(const vec3_t from, const vec3_t to);   // A grappling hook tears webs.
+    void VR_LightningBurn(const vec3_t from, const vec3_t to); // TE_LIGHTNING1, 2 and 3 scorch foliage.
     void VR_MossBurn(const vec3_t pos,
                      float        scale); // cl_tent.c: an explosion burns the hanging moss near it (vr_amb_moss.cpp)
     void VR_TreeBoughsBurn(const vec3_t pos,

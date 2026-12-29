@@ -2,6 +2,12 @@
 
 #include "vr_clientstamp.hpp"
 #include "vr_burnfx.hpp"
+#include "vr_amb_moss.hpp"
+#include "vr_amb_webs.hpp"
+#include "vr_grassburn.hpp"
+#include "vr_treeboughs.hpp"
+#include "vr_api_render.h"
+#include "Zancle/Math/Ceil.hpp"
 
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Math/Clamp.hpp"
@@ -426,4 +432,28 @@ void clear()
     reset();
 }
 
+void lightning(const glm::vec3& from, const glm::vec3& to)
+{
+    if (!cl.worldmodel)
+        return;
+
+    constexpr float radius = 10.f;
+    ambwebs::touchFlame(from, to, radius);
+    (void)treeboughs::burnLine(from, to, radius);
+
+    // Keep the existing persistent point burns. Overlap them along the bolt, including both endpoints.
+    const int steps = za::clamp(static_cast<int>(za::ceil(glm::length(to - from) / radius)), 1, 512);
+    for (int i = 0; i <= steps; ++i)
+    {
+        const auto p = glm::mix(from, to, static_cast<float>(i) / static_cast<float>(steps));
+        (void)grass::burnmap::flame(p, radius);
+        ambmoss::burn(p, radius);
+    }
+}
+
 } // namespace qvr::burnfx
+
+extern "C" void VR_LightningBurn(const vec3_t from, const vec3_t to)
+{
+    qvr::burnfx::lightning(qvr::geom::vec(from), qvr::geom::vec(to));
+}

@@ -62,6 +62,7 @@
 #include "vr_hash.hpp"
 #include "vr_hotsources.hpp"
 #include "vr_burnfx.hpp"
+#include "vr_geom_closest.hpp"
 #include "vr_seat.hpp"
 #include "vr_players_iter.hpp"
 #include "vr_seat_dispatch.hpp"
@@ -2745,6 +2746,9 @@ void testFrame()
                     const int       hit    = shotLine(w.centre + w.n * 300.f + side * 2.f, w.centre - w.n * 40.f);
                     check(miss == 0 && hit >= 1 && w.tearT >= 0.f,
                           va("a shot's line through a web tears it (%d torn), one beside it nothing (%d)", hit, miss));
+                    const int holes = w.cutCount;
+                    burnfx::lightning(w.centre + w.n * 50.f, w.centre - w.n * 50.f);
+                    check(w.burnT >= 0.f && w.cutCount == holes, "lightning ignites a pierced web without tearing it again");
                 }
             }
             test.hash  = st.hash;
@@ -3239,14 +3243,28 @@ burnfx::SeatDraw seatDraw(const SeatCtx& ctx)
 
 void touchFlame(const glm::vec3& at, float radius)
 {
+    touchFlame(at, at, radius);
+}
+
+void touchFlame(const glm::vec3& from, const glm::vec3& to, float radius)
+{
     if (!level() || vr_amb_webs_burn.value <= 0.f)
     {
         return;
     }
     for (Web& w : st.webs)
     {
-        if (w.burnT < 0.f && !w.gone && !w.carved && glm::distance(w.centre, at) < w.radius + radius &&
-            glm::distance(nearestOnWeb(w, at), at) < radius)
+        if (w.burnT >= 0.f || w.gone || w.carved)
+            continue;
+        const auto near = geom::closestOnSegment(w.centre, from, to);
+        if (glm::distance(w.centre, near) >= w.radius + radius)
+            continue;
+        // A grazing bolt can run along the web's plane. Otherwise test its crossing, clamped to the segment.
+        const float across = glm::dot(to - from, w.n);
+        const auto  at     = za::fabs(across) < 1e-4f
+                                 ? near
+                                 : glm::mix(from, to, za::clamp(glm::dot(w.p[0] - from, w.n) / across, 0.f, 1.f));
+        if (glm::distance(nearestOnWeb(w, at), at) < radius)
         {
             burn(w, at);
             burnfx::lit(w.burnAt, w.radius * WEB_FIRE);

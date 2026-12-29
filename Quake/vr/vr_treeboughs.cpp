@@ -1184,13 +1184,19 @@ int shot(const glm::vec3& from, const glm::vec3& to, const float share)
 
 int burn(const glm::vec3& at, const float radius, const bool blast)
 {
+    return burnLine(at, at, radius, blast);
+}
+
+int burnLine(const glm::vec3& from, const glm::vec3& to, const float radius, const bool blast)
+{
     if (radius <= 0.f || !any() || vr_tree_burn.value == 0.f)
     {
         return 0;
     }
     const float reach = radius + REACH_HALF, speed = blast ? za::max(burnfx::fireSpeed(), fireSpeed()) : fireSpeed();
     int         cells = 0;
-    boughsMeeting([&](const glm::vec3& l, const glm::vec3& h, const float by) { return meets(at, at, reach + by, l, h); },
+    boughsMeeting([&](const glm::vec3& l, const glm::vec3& h, const float by)
+    { return from == to ? meets(from, from, reach + by, l, h) : lineMeets(from, to, reach + by, l, h); },
                   [&](const int number, const Bough& b)
     {
         Grid& g = gridOf(number);
@@ -1200,7 +1206,8 @@ int burn(const glm::vec3& at, const float radius, const bool blast)
             {
                 continue;
             }
-            const float far = glm::length(bentAt(b, g.at[i]) - at);
+            const glm::vec3 p   = bentAt(b, g.at[i]);
+            const float     far = glm::length(p - (from == to ? from : geom::closestOnSegment(p, from, to)));
             if (far < reach)
             {
                 cells += light(g, i, state().clock + far / speed) ? 1 : 0;

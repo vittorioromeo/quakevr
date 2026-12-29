@@ -65,6 +65,7 @@ void frame(const WorldStep& step, const SeatCtx& ctx); // the hands posed and th
 int cut(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const glm::vec3& b1, const glm::vec3& vel);
 int shot(const glm::vec3& from, const glm::vec3& to, float share);
 int burn(const glm::vec3& at, float radius, bool blast = false); // (a blast's circle catches as fast as grass)
+int burnLine(const glm::vec3& from, const glm::vec3& to, float radius, bool blast = false);
 // A blast or a hit at `pos`: the boughs within `radius` thrown away from it.
 void shake(const glm::vec3& pos, float radius, float strength);
 

@@ -1359,6 +1359,11 @@ void testPlaced()
     check(!flame(f + glm::vec3{0.f, 0.f, 100.f}, 24.f) && hash() == hf, "a flame 100 over the floor burns nothing");
     clear();
 
+    const glm::vec3 along{48.f, 0.f, 0.f};
+    burnfx::lightning(f - along + glm::vec3{0.f, 0.f, 6.f}, f + along + glm::vec3{0.f, 0.f, 6.f});
+    check(read(f) > 0.f && read(f + glm::vec3{0.f, 40.f, 0.f}) == 0.f, "lightning burns a narrow path through the grass");
+    clear();
+
     // cutburn: the one hot query (vr_hotsources.cpp) on the grass: the flamethrower's flame, a taken torch lying
     // alight, a flare, a lava nail each burn under it; a plain nail and a torch gone out nothing.
     struct HotCase

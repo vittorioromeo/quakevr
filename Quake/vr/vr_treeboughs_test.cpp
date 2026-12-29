@@ -672,7 +672,8 @@ void testFrame()
             check(hash() == 0 && !s.live, "the map again: its trees as new");
             Cbuf_AddText("god 1\nnotarget 1\nnoclip 1\n");
             standAt(t.was.middle + out * 300.f);
-            (void)burn(t.was.tip, 12.f);
+            burnfx::lightning(t.was.middle - across * 48.f, t.was.middle + across * 48.f);
+            check(hash() != 0 && info(t.bough).cut == 0, "lightning sets the bough alight without severing it");
             go(Step::MidFire);
             return;
         case Step::MidFire:
