@@ -162,20 +162,13 @@ Own own[most];
 
 struct Wobble
 {
-    bool      valid{false};
+    bool      valid{false}, still{true};
     double    time{0.0};
     glm::vec3 last{0.f}, vel{0.f}; // world units, along the pouch's axes
     Spring    shared;              // one for all (vr_ammo_pouch_wobble_each 0; vr_dumpview's wobble)
     Spring    each[most], tilt[most];
     float     k{1.f};
 };
-// sysseat (part A Holsters 4): each seat's own pouch, its own springs (another seat's pouch moved as it does, not as
-// this one does).
-[[nodiscard]] Wobble& wobbleState()
-{
-    return seat::part<Wobble>(seat::current(), seat::Part::PouchWobble);
-}
-
 // How a round is moved: a standing one's top (e0's x, y: it leans about its foot), a lying one's two ends (e0 at p0,
 // e1 at p1: it shifts and tilts); pouch units.
 struct Ctl
@@ -235,7 +228,17 @@ struct Rest
     glm::vec3 lines[ring]{};   // (inward x, y; offset: inside by x * px + y * py - z)
     float     margin{0.f};     // kept this clear (wobbleGap, more as they sway further: the guesses err more)
 };
-Rest restCache;
+// A second view can have a different inventory. Retain its rest layout alongside its own springs.
+struct PouchState
+{
+    Wobble wobble;
+    Rest   rules;
+};
+
+[[nodiscard]] PouchState& state()
+{
+    return seat::part<PouchState>(seat::current(), seat::Part::PouchWobble);
+}
 
 [[nodiscard]] float rad(float deg)
 {
@@ -834,9 +837,8 @@ void applyCtl(Item& it, const Ctl& c)
 
 // The keep-clear rules for a rest layout: each pair near enough to meet, its gap and slopes (a step either way along
 // each of both rounds' Ctl: a standing one's 2, a lying one's 6); each round's room to the walls and its slope.
-void buildRest(const Item* items, int n, int frame, float reach)
+void buildRest(Rest& r, const Item* items, int n, int frame, float reach)
 {
-    Rest& r         = restCache;
     r.n             = n;
     r.frame         = frame;
     r.reach         = reach;
@@ -963,9 +965,8 @@ void buildRest(const Item* items, int n, int frame, float reach)
     }
 }
 
-[[nodiscard]] bool sameRest(const Item* items, int n, int frame, float reach)
+[[nodiscard]] bool sameRest(const Rest& r, const Item* items, int n, int frame, float reach)
 {
-    const Rest& r = restCache;
     if (r.n != n || r.frame != frame || r.reach != reach)
     {
         return false;
@@ -973,7 +974,9 @@ void buildRest(const Item* items, int n, int frame, float reach)
     for (int i = 0; i < n; i++)
     {
         const Item &a = items[i], &b = r.items[i];
-        if (a.model != b.model || a.size != b.size || a.at != b.at || a.axes != b.axes)
+        if (a.size != b.size || a.at != b.at || a.axes != b.axes || a.pivot != b.pivot || a.height != b.height ||
+            a.gain != b.gain || a.lying != b.lying || a.box != b.box || a.radius != b.radius || a.p0 != b.p0 ||
+            a.p1 != b.p1 || a.lo != b.lo || a.hi != b.hi)
         {
             return false;
         }
@@ -983,10 +986,10 @@ void buildRest(const Item* items, int n, int frame, float reach)
 
 // The rest's sway `s` the lying ones (a pile, a stack: a block) share, as far as the walls let the block go: each of
 // out and left cut so no end meets them (each its share of it).
-[[nodiscard]] glm::vec3 blockSway(const glm::vec3& s, int n)
+[[nodiscard]] glm::vec3 blockSway(const glm::vec3& s, const Rest& r)
 {
-    const Rest& r   = restCache;
-    glm::vec3   out = s;
+    const int n   = r.n;
+    glm::vec3 out = s;
     for (int axis = 0; axis < 2; axis++)
     {
         float share = 1.f;
@@ -1021,12 +1024,12 @@ void buildRest(const Item* items, int n, int frame, float reach)
     return out;
 }
 
-// Each round's own sway kept clear of the others and the walls (restCache's rules): a few passes, each rule broken
+// Each round's own sway kept clear of the others and the walls: a few passes, each rule broken
 // (its gap's straight-line guess) mended by the smallest change to the two rounds' Ctl.
-void solve(Ctl (&c)[most], int n)
+void solve(Ctl (&c)[most], const Rest& r)
 {
-    const Rest& r      = restCache;
-    bool        mended = true;
+    const int n      = r.n;
+    bool      mended = true;
     for (int pass = 0; pass < wobbleIters && mended; pass++)
     {
         mended = false;
@@ -1146,9 +1149,27 @@ void solve(Ctl (&c)[most], int n)
     }
 }
 
+// A stationary pouch can leave hundreds of spring components oscillating at the smallest subnormal
+// float. Settle individual axes well below visible motion, including when another axis stays active.
+[[nodiscard]] glm::vec3 settled(glm::vec3 v)
+{
+    for (int i = 0; i < 3; i++)
+    {
+        if (za::fabs(v[i]) < 1e-12f)
+        {
+            v[i] = 0.f;
+        }
+    }
+    return v;
+}
+
 // The springs stepped by `dt` (s) under the pouch's acceleration `acc` (world units/s^2 along its axes).
 void stepSprings(Wobble& w, float dt, const glm::vec3& acc)
 {
+    if (w.still && acc == glm::vec3{0.f})
+    {
+        return;
+    }
     const float omega = 2.f * 3.14159265f * za::clamp(vr_ammo_pouch_wobble_freq.value, 0.2f, 8.f);
     const float damping = za::clamp(3.f / (omega * za::clamp(vr_ammo_pouch_wobble_settle.value, 0.1f, 10.f)), 0.02f, 2.f);
     const glm::vec3 drive = acc * (wobbleDrive * za::clamp(vr_ammo_pouch_wobble_intensity.value, 0.f, 5.f));
@@ -1184,6 +1205,19 @@ void stepSprings(Wobble& w, float dt, const glm::vec3& acc)
             t.s += t.v * h;
         }
     }
+    w.still           = true;
+    const auto settle = [&](Spring& s)
+    {
+        s.s     = settled(s.s);
+        s.v     = settled(s.v);
+        w.still = w.still && s.s == glm::vec3{0.f} && s.v == glm::vec3{0.f};
+    };
+    settle(w.shared);
+    for (int i = 0; each && i < most; i++)
+    {
+        settle(w.each[i]);
+        settle(w.tilt[i]);
+    }
 }
 
 void layoutCheck_f()
@@ -1207,7 +1241,17 @@ void layoutCheck_f()
     const float    strength = za::clamp(vr_ammo_pouch_wobble.value, 0.f, 3.f);
     const float    amp = wobbleAmp * strength, tilt = wobbleTilt * strength;
     int            bad = 0;
-    Item           items[most];
+    Wobble         quiet;
+    quiet.still    = false;
+    quiet.shared.s = quiet.each[0].s = quiet.tilt[0].v = glm::vec3{1e-20f};
+    stepSprings(quiet, 1.f / 90.f, glm::vec3{0.f});
+    if (!quiet.still || quiet.shared.s != glm::vec3{0.f} || settled({1.f, -1e-30f, -2.f}) != glm::vec3{1.f, 0.f, -2.f})
+    {
+        Con_Printf("pouchlayout: residual spring motion at rest\n");
+        bad++;
+    }
+    Item items[most];
+    Rest testRules;
     for (const Case& c : cases)
     {
         float worstGap = 1e9f, worstWall = 1e9f, worstWobble = 1e9f, worstCentre = 0.f, worstEach = 1e9f,
@@ -1243,19 +1287,19 @@ void layoutCheck_f()
             float wob = 1e9f, wobWall = 1e9f;
             if (amp > 0.f)
             {
-                buildRest(items, n, frame, reachAt(strength));
+                buildRest(testRules, items, n, frame, reachAt(strength));
             }
             for (int s = 0; s < 8 && amp > 0.f; s++)
             {
                 Item            moved[most];
                 Ctl             ctl[most];
                 const glm::vec3 lag{(s & 1) ? amp : -amp, (s & 2) ? amp : -amp, (s & 4) ? wobbleAmpUp * strength : 0.f};
-                const glm::vec3 block = blockSway(lag, n);
+                const glm::vec3 block = blockSway(lag, testRules);
                 for (int i = 0; i < n; i++)
                 {
                     ctl[i] = ctlFor(items[i], items[i].lying ? block : lag, glm::vec3{0.f});
                 }
-                solve(ctl, n);
+                solve(ctl, testRules);
                 for (int i = 0; i < n; i++)
                 {
                     moved[i] = items[i];
@@ -1271,7 +1315,6 @@ void layoutCheck_f()
             float each = 1e9f, eachWall = 1e9f;
             if (amp > 0.f)
             {
-                buildRest(items, n, frame, reachAt(strength));
                 for (int p = 0; p < 40; p++)
                 {
                     Ctl  ctl[most];
@@ -1288,10 +1331,10 @@ void layoutCheck_f()
                         const glm::vec3 shared = blockSway(glm::vec3{(p & 1) ? amp : -amp,
                                                                      (p & 2) ? amp : -amp,
                                                                      (p & 4) ? wobbleAmpUp * strength : 0.f},
-                                                           n);
+                                                           testRules);
                         ctl[i] = ctlFor(items[i], items[i].lying ? shared + slideOff(a - shared, strength) : a, t);
                     }
-                    solve(ctl, n);
+                    solve(ctl, testRules);
                     for (int i = 0; i < n; i++)
                     {
                         moved[i] = items[i];
@@ -1301,7 +1344,6 @@ void layoutCheck_f()
                     each          = za::min(each, m.gap);
                     eachWall      = za::min(eachWall, wallDrop(moved));
                 }
-                restCache.n = -1; // (drawn: built again)
             }
             worstEach     = za::min(worstEach, each);
             worstEachWall = za::min(worstEachWall, eachWall);
@@ -1400,15 +1442,15 @@ void layoutCheck_f()
     // The cost a frame of 20 shells each on its own spring: the springs stepped (90 fps), the layout, wobbled and kept
     // clear (its rules built again only when the layout changes: that once).
     {
-        const Wobble saved  = wobbleState();
-        wobbleState().valid = true;
-        wobbleState().k     = 1.f;
-        constexpr int reps  = 2000;
-        const double  t0    = Sys_DoubleTime();
+        const Wobble saved   = state().wobble;
+        state().wobble.valid = true;
+        state().wobble.k     = 1.f;
+        constexpr int reps   = 2000;
+        const double  t0     = Sys_DoubleTime();
         for (int r = 0; r < reps; r++)
         {
             const float t = static_cast<float>(r) * 0.07f;
-            stepSprings(wobbleState(), 1.f / 90.f, glm::vec3{za::sin(t * 1.8f), za::sin(t * 1.1f), za::sin(t * 3.6f)} * 900.f);
+            stepSprings(state().wobble, 1.f / 90.f, glm::vec3{za::sin(t * 1.8f), za::sin(t * 1.1f), za::sin(t * 3.6f)} * 900.f);
         }
         const double t1 = Sys_DoubleTime();
         for (int r = 0; r < reps; r++)
@@ -1416,7 +1458,7 @@ void layoutCheck_f()
             (void)layout(1, false, most, items);
         }
         const double t2 = Sys_DoubleTime();
-        restCache.n     = -1;
+        state().rules.n = -1;
         (void)posed(1, false, most, items);
         const double t3 = Sys_DoubleTime();
         for (int r = 0; r < reps; r++)
@@ -1431,11 +1473,10 @@ void layoutCheck_f()
             (t1 - t0) * 1e6 / reps,
             (t2 - t1) * 1e6 / reps,
             (t4 - t3) * 1e6 / reps,
-            restCache.pairCount,
+            state().rules.pairCount,
             (t3 - t2) * 1e6,
             vr_ammo_pouch_wobble_each.value != 0.f ? 1 : 0);
-        wobbleState() = saved;
-        restCache.n   = -1;
+        state().wobble = saved;
     }
     Con_Printf("pouchlayout: %s\n", bad ? "FAIL" : "OK");
 }
@@ -1507,7 +1548,7 @@ int layout(int kind, bool variant, int left, Item (&out)[most])
 
 void wobbleStep(const glm::vec3& origin, const glm::mat3& axes, float k)
 {
-    Wobble&     w  = wobbleState();
+    Wobble&     w  = state().wobble;
     const float dt = w.valid ? static_cast<float>(cl.time - w.time) : 0.f;
     w.k            = za::max(k, 1e-3f);
     if (!w.valid || dt < 0.f || dt > 0.25f || glm::distance(origin, w.last) > 40.f)
@@ -1525,7 +1566,7 @@ void wobbleStep(const glm::vec3& origin, const glm::mat3& axes, float k)
         return;
     }
     const glm::vec3 v   = glm::transpose(axes) * ((origin - w.last) / dt); // (along the pouch's axes)
-    const glm::vec3 vs  = w.vel + (v - w.vel) * (1.f - za::exp(-dt * wobbleSmooth));
+    const glm::vec3 vs  = settled(w.vel + (v - w.vel) * (1.f - za::exp(-dt * wobbleSmooth)));
     glm::vec3       acc = (vs - w.vel) / dt;
     w.vel               = vs;
     w.last              = origin;
@@ -1541,7 +1582,7 @@ void wobbleStep(const glm::vec3& origin, const glm::mat3& axes, float k)
 
 glm::vec3 wobble()
 {
-    const Wobble& w        = wobbleState();
+    const Wobble& w        = state().wobble;
     const float   strength = za::clamp(vr_ammo_pouch_wobble.value, 0.f, 3.f);
     if (!w.valid || strength <= 0.f)
     {
@@ -1557,9 +1598,9 @@ int posed(int kind, bool variant, int left, Item (&out)[most], int kind2, bool v
 {
     const bool split = left2 >= 0; // (ammomags: the pouch in halves)
     const int n = split ? layoutSplit(kind, variant, left, kind2, variant2, left2, out) : layout(kind, variant, left, out);
-    const Wobble& w        = wobbleState();
+    const Wobble& w        = state().wobble;
     const float   strength = za::clamp(vr_ammo_pouch_wobble.value, 0.f, 3.f);
-    if (n <= 0 || !w.valid || strength <= 0.f)
+    if (n <= 0 || !w.valid || w.still || strength <= 0.f)
     {
         return n;
     }
@@ -1571,14 +1612,15 @@ int posed(int kind, bool variant, int left, Item (&out)[most], int kind2, bool v
     };
     const int   frame = frameFor(kind, left + (split ? left2 : 0));
     const float reach = reachAt(strength);
-    if (!sameRest(out, n, frame, reach))
+    Rest&       rules = state().rules;
+    if (!sameRest(rules, out, n, frame, reach))
     {
-        buildRest(out, n, frame, reach);
+        buildRest(rules, out, n, frame, reach);
     }
     // (Standing ones lean each its own way; lying ones, a pile or a stack, sway with the rest and slide a little. One
     // spring for all: all the rest's, each its own share of it. Either way kept clear.)
     const bool      each   = vr_ammo_pouch_wobble_each.value != 0.f;
-    const glm::vec3 shared = blockSway(lag(w.shared.s, amp, up), n);
+    const glm::vec3 shared = blockSway(lag(w.shared.s, amp, up), rules);
     Ctl             c[most];
     for (int i = 0; i < n; i++)
     {
@@ -1587,7 +1629,7 @@ int posed(int kind, bool variant, int left, Item (&out)[most], int kind2, bool v
                                    out[i].lying ? shared + slideOff(a - shared, strength) : a,
                                    each ? lag(w.tilt[i].s, tilt, tilt) : glm::vec3{0.f});
     }
-    solve(c, n);
+    solve(c, rules);
     for (int i = 0; i < n; i++)
     {
         applyCtl(out[i], c[i]);

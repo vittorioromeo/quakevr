@@ -3194,7 +3194,6 @@ Quake/vr/vr_posing.cpp|undoSteps 1
 Quake/vr/vr_pouchitems.cpp|@cl 4
 Quake/vr/vr_pouchitems.cpp|@seat::current 1
 Quake/vr/vr_pouchitems.cpp|own 1
-Quake/vr/vr_pouchitems.cpp|restCache 1
 Quake/vr/vr_predict.cpp|@SV_Move 4
 Quake/vr/vr_predict.cpp|@qcvm 11
 Quake/vr/vr_predict.cpp|@sv 3

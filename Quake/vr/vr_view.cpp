@@ -3773,18 +3773,22 @@ int posePouchItemsIn(const view::ViewEntity& pouch,
     const int n = placed && pouch.ent.model
                       ? pouchitems::posed(kind & 23, (kind & 8) != 0, count, items, kind2 & 23, (kind2 & 8) != 0, kind2 != 0 ? count2 : -1)
                       : 0;
-    for (int j = 0; j < pouchitems::most; j++)
+    for (int j = n; j < pouchitems::most; j++)
     {
-        view::ViewEntity& ve = out[j];
-        if (j >= n)
-        {
-            ve.visible = false;
-            continue;
-        }
+        out[j].visible = false;
+    }
+    if (n == 0)
+    {
+        return 0;
+    }
+    const view::ModelSpace space{pouch};
+    for (int j = 0; j < n; j++)
+    {
+        view::ViewEntity&       ve = out[j];
         const pouchitems::Item& it = items[j];
-        const glm::vec3         o  = modelPoint(pouch, it.at);
-        const glm::vec3         ax = modelPoint(pouch, it.at + it.axes[0]) - o;
-        const glm::vec3         az = modelPoint(pouch, it.at + it.axes[2]) - o;
+        const glm::vec3         o  = space.point(it.at);
+        const glm::vec3         ax = space.point(it.at + it.axes[0]) - o;
+        const glm::vec3         az = space.point(it.at + it.axes[2]) - o;
         const float             k  = glm::length(az); // world units a pouch unit
         place(ve,
               it.model,
@@ -3907,10 +3911,11 @@ namespace
     ammoPouchPlaced() = true;
     {
         // Its wobble's spring, driven by how it moves (its back's middle, its axes, world units a pouch unit).
-        const glm::vec3 o  = modelPoint(ve, glm::vec3{0.f});
-        const glm::vec3 ax = modelPoint(ve, glm::vec3{1.f, 0.f, 0.f}) - o;
-        const glm::vec3 ay = modelPoint(ve, glm::vec3{0.f, 1.f, 0.f}) - o;
-        const glm::vec3 az = modelPoint(ve, glm::vec3{0.f, 0.f, 1.f}) - o;
+        const view::ModelSpace space{ve};
+        const glm::vec3        o  = space.point(glm::vec3{0.f});
+        const glm::vec3        ax = space.point(glm::vec3{1.f, 0.f, 0.f}) - o;
+        const glm::vec3        ay = space.point(glm::vec3{0.f, 1.f, 0.f}) - o;
+        const glm::vec3        az = space.point(glm::vec3{0.f, 0.f, 1.f}) - o;
         // (Flat-screen play: driven as the pouch moves in the world, its ride on the drawn view's bob left out: with
         // the holster bob sliders at 0 the rounds don't shake with the bob either. body::drawnGearRide)
         pouchitems::wobbleStep(o - body::drawnGearRide(s),
