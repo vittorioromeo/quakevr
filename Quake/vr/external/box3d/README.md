@@ -29,6 +29,9 @@ CMake files are left out. The changes:
 
 - Tracy (`src/core.h`, `src/core.c`): the frame mark above, and the default pool's allocations through `vr_tracy.h`
   (replayed on an on-demand reconnect; `TRACY.md`).
+- Mesh contact storage (`src/contact.c`, `src/physics_world.h` and `src/physics_world.c`): each world retains up to 128 empty triangle arrays with room for at most 32
+  triangles each. Creation and destruction transfer ownership on the serial path. Active contacts still update
+  their own caches in parallel. World teardown releases the spares and snapshots omit them.
 - Mesh contacts and the pre-solve callback (`src/mesh_contact.c`): b3CollideMeshTriangles (called by
   b3ComputeMeshManifolds, which passes it the world and shape B's transform; NULL from b3CollideMeshAndHull and the
   like) asks the pre-solve callback for a mesh's contact points too, point by point (upstream asks it only in the

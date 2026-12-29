@@ -8,6 +8,7 @@
 #include "block_allocator.h"
 #include "broad_phase.h"
 #include "constraint_graph.h"
+#include "contact.h"
 #include "id_pool.h"
 #include "name_cache.h"
 
@@ -180,6 +181,10 @@ typedef struct b3World
 	// This is a sparse array that maps contact ids to the contact data stored in the constraint graph
 	// or in the solver sets.
 	b3Array( b3Contact ) contacts;
+
+	// QVR: spare triangle arrays, owned by this world and never part of a snapshot.
+	b3Array( b3TriangleCache ) spareTriangleCaches[128];
+	int spareTriangleCacheCount;
 
 	// Used to create stable ids for islands
 	b3IdPool islandIdPool;

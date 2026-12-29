@@ -225,6 +225,12 @@ void b3CreateContact( b3World* world, b3Shape* shapeA, b3Shape* shapeB, int chil
 		}
 	}
 
+	// QVR: create/destroy are serial. Workers only resize the array assigned to their contact.
+	if ( ( contact->flags & b3_simMeshContact ) && world->spareTriangleCacheCount > 0 )
+	{
+		contact->meshContact.triangleCache = world->spareTriangleCaches[--world->spareTriangleCacheCount];
+	}
+
 	// todo impose these restrictions to make life easier
 	B3_ASSERT( shapeB->type == b3_sphereShape || shapeB->type == b3_capsuleShape || shapeB->type == b3_hullShape );
 	// B3_ASSERT( bodyB->type != b3_staticBody );
@@ -433,7 +439,20 @@ void b3DestroyContact( b3World* world, b3Contact* contact, bool wakeBodies )
 
 	if ( contact->flags & b3_simMeshContact )
 	{
-		b3Array_Destroy( contact->meshContact.triangleCache );
+		// QVR: keep small buffers from grazing props for the next mesh contacts. Discard all triangle indices
+		// and SAT results. b3CreateContact clears the query bounds and b3RefreshCache fills every new entry.
+		b3Array( b3TriangleCache )* cache = &contact->meshContact.triangleCache;
+		if ( cache->capacity > 0 && cache->capacity <= 32 &&
+			 world->spareTriangleCacheCount < B3_ARRAY_COUNT( world->spareTriangleCaches ) )
+		{
+			cache->count = 0;
+			world->spareTriangleCaches[world->spareTriangleCacheCount++] = *cache;
+			b3Array_Create( *cache );
+		}
+		else
+		{
+			b3Array_Destroy( *cache );
+		}
 	}
 
 	// Remove contact from the array that owns it

@@ -514,6 +514,12 @@ void b3DestroyWorld( b3WorldId worldId )
 		}
 	}
 
+	// QVR: each spare belongs either to a live contact or to this stack, never both.
+	for ( int i = 0; i < world->spareTriangleCacheCount; ++i )
+	{
+		b3Array_Destroy( world->spareTriangleCaches[i] );
+	}
+
 	// Destroying every shape above released all hull references, so the database is empty.
 	B3_ASSERT( b3HullMap_size( (b3HullMap*)world->hullDatabase ) == 0 );
 	b3HullMap_cleanup( world->hullDatabase );
