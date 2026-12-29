@@ -1233,6 +1233,7 @@ void onEdictFree(edict_t* ed)
     if (num > 0)
     {
         physics::forgetEntity(num);
+        hitmodel::forget(num);
         ropesim::forget(num);
         climbrope::forget(num);   // (a climbable rope: the clients told it is gone)
         box3d::toolForget(num);   // (the toolgun's pins and joints on it)

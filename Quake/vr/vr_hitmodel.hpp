@@ -181,10 +181,11 @@ bool vertsFrame(edict_s* ent, const int (&verts)[3], glm::vec3& point, glm::mat3
 // the same. The flat screen's pose, which traces its lines through every monster round them (worldtrace::StandStill).
 void standStill(bool on);
 
-void serverFrame(); // the lerp's state (VR_ServerFrameEnd)
-void afterLoad();   // every precached alias model's hierarchy built
-void reset();       // the world is going (the hunk: models, edicts)
-void debugDraw();   // vr_debug_hits (the view, each frame)
+void forget(int num); // release a freed edict's cached pose and bounds
+void serverFrame();   // the lerp's state (VR_ServerFrameEnd)
+void afterLoad();     // every precached alias model's hierarchy built
+void reset();         // the world is going (the hunk: models, edicts)
+void debugDraw();     // vr_debug_hits (the view, each frame)
 
 // Show Hit Zones (vr_debug_hitzones; QC vr_decap.qc VR_Decap_DebugFrame): a zone of edict `num` this server frame, in its
 // own frame (x forward along its yaw, y to its left, z up, from its origin): a box `lo`..`hi` (radius 0), or a capsule of

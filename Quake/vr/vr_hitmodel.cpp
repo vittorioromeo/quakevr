@@ -428,33 +428,45 @@ struct SkinTrees
 mem::Cache<SkinTrees> skinTrees{"hit model skinned bounds", mem::MapChange | mem::ModelReload | mem::GameDirChange};
 constexpr za::SizeT   maxSkinTrees = 256; // (past it: all begun again)
 
+// Keep the storage for a freed body's next occupant, even if it is given a
+// different edict number. A long deathmatch can see thousands of different
+// numbers for only a few concurrent bodies.
+template <class T>
+T& skinSlot(za::Vector<T>& pool, int num)
+{
+    T* spare = nullptr;
+    for (T& x : pool)
+    {
+        if (x.num == num)
+        {
+            return x;
+        }
+        if (!x.num)
+        {
+            spare = &x;
+        }
+    }
+    if (!spare)
+    {
+        if (pool.size() >= maxSkinTrees)
+        {
+            pool.clear();
+        }
+        pool.pushBack(T{});
+        spare = &pool.back();
+    }
+    spare->num = num;
+    return *spare;
+}
+
 bool ragdollView(int num, const glm::vec3*& pos, const glm::vec3*& nor, za::SizeT& count, za::U32& build)
 {
     ragdoll::NetPose p;
     if (!ragdoll::server::serverPose(num, p))
         return false;
-    za::Vector<SkinMemo>& memos = skinTrees.memos;
-    SkinMemo*             m     = nullptr;
-    for (SkinMemo& x : memos)
+    SkinMemo* m = &skinSlot(skinTrees.memos, num);
+    if (!m->build || !m->same(p))
     {
-        if (x.num == num)
-        {
-            m = &x;
-            break;
-        }
-    }
-    if (!m || !m->same(p))
-    {
-        if (!m)
-        {
-            if (memos.size() >= maxSkinTrees)
-            {
-                memos.clear(); // (entities gone: begun again)
-            }
-            memos.pushBack(SkinMemo{});
-            m      = &memos.back();
-            m->num = num;
-        }
         if (!ragdoll::skin(p, m->verts, &m->nors))
         {
             m->rig = nullptr; // (never the same as a ragdoll's)
@@ -522,29 +534,10 @@ void refit(const Mesh& m, const glm::vec3* pos, const glm::vec3* nor, za::Vector
         refit(*d.mesh, d.skinned, d.skinnedN, ragdollScratch.tree);
         return ragdollScratch.tree.data();
     }
-    za::Vector<SkinTree>& trees = skinTrees.trees;
-    SkinTree*             t     = nullptr;
-    for (SkinTree& x : trees)
-    {
-        if (x.num == d.num)
-        {
-            t = &x;
-            break;
-        }
-    }
-    if (t && t->build == d.build && t->ragdollPose == d.ragdollPose && t->mesh == d.mesh)
+    SkinTree* t = &skinSlot(skinTrees.trees, d.num);
+    if (t->build == d.build && t->ragdollPose == d.ragdollPose && t->mesh == d.mesh)
     {
         return t->nodes.data();
-    }
-    if (!t)
-    {
-        if (trees.size() >= maxSkinTrees)
-        {
-            trees.clear(); // (entities gone: begun again)
-        }
-        trees.pushBack(SkinTree{});
-        t      = &trees.back();
-        t->num = d.num;
     }
     t->ragdollPose = d.ragdollPose;
     t->build       = d.build;
@@ -2280,6 +2273,29 @@ bool vertsFrame(edict_t* ent, const int (&verts)[3], glm::vec3& point, glm::mat3
     const glm::vec3 x = glm::normalize(e1), z = glm::normalize(n);
     axes = glm::mat3{x, glm::cross(z, x), z};
     return true;
+}
+
+void forget(int num)
+{
+    const auto release = [num](auto& pool)
+    {
+        for (auto& x : pool)
+        {
+            if (x.num == num)
+            {
+                x.num   = 0;
+                x.build = 0;
+                return;
+            }
+        }
+    };
+    release(skinTrees.memos);
+    release(skinTrees.trees);
+    const auto i = static_cast<za::SizeT>(num);
+    if (i < shapes.byNum.size() && shapes.byNum[i].key.mesh)
+    {
+        shapes.byNum[i] = Shape{};
+    }
 }
 
 void serverFrame()
