@@ -28,7 +28,8 @@
 #         where the wall went no darker (water::floodLightCheck) -- the hall's many craters (below), vrgeomodwater's
 #         trough (40 wide) and its pool lit from one end, e1m1's slime (no lightmap: `lightcheck unlit`).
 # The multiplayer half (a remote client's flood the host's): mp_test.py geomodwater.
-# --shots: e1m2's pool wall before, rising and settled, flatscreen (scratch/geomodwater_shots.png).
+# e1m2: the breach's cell centres lie on a seam between original brushes. Water reaches the whole crater.
+# --shots: the same pool wall before, rising and settled, flatscreen (scratch/geomodwater_shots.png).
 # Prints PASS/FAIL per check; exits 1 on a failure.
 AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
@@ -43,6 +44,7 @@ save geomodwater_t;wait5;load geomodwater_t;wait15;$T loadcheck;$T meshcheck;$T 
 $T blast slime 2;$T settle;$T swim;$T swimcheck;$T hurt;$T hurtcheck;\
 $T blast slime edge;$T settle;$T meshcheck;$T edgemore 44 0;$T wet;$T edgemore 30 -44;$T wet;$T lightcheck unlit;\
 map e2m1;wait15;god;notarget;$T busy;$T blast water floor;$T settle;$T meshcheck;$T floorcheck;\
+map e1m2;wait15;god;notarget;$T blast water 0;$T blast water 1;$T settle;$T wet;\
 map vrgeomodwater;wait15;god;notarget;$T blast water sunk;$T settle;$T meshcheck;$T floorcheck;\
 $T blast water flush;$T settle;$T meshcheck;$T floorcheck;\
 map vrgeomodwater;wait15;god;notarget;$G$T lightcheck;\

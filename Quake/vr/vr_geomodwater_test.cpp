@@ -839,9 +839,11 @@ QVR_DEBUG_CMD void test_f()
             Con_Printf("geomodwater: in %d protection zones, the crater's radius %.1f\n",
                        zones,
                        blastcarve::lastPlan(plan) ? plan.radius : 0.0);
-            t.check(compiled(ts.hit - ts.normal * 8.0) == CONTENTS_SOLID && now(ts.hit - ts.normal * 8.0) != CONTENTS_SOLID,
+            const glm::dvec3 wall   = ts.hit - ts.normal * 8.0;
+            const bool       before = !lip && Cmd_Argc() > 3 && !strcmp(Cmd_Argv(3), "0");
+            t.check(compiled(wall) == CONTENTS_SOLID && (now(wall) == CONTENTS_SOLID) == before,
                     name,
-                    "the crater open in the wall");
+                    before ? "the wall intact before the blast" : "the crater open in the wall");
         }
         ts.frames = 0;
         ts.builds = stats().builds;

@@ -102,8 +102,7 @@ struct Pieces
     za::Vector<Piece>                                      own;
     ankerl::unordered_dense::map<za::U64, za::Vector<int>> grid;
     za::Vector<int>                                        big; // (too big to bucket: met everywhere)
-    // How near a volume's face a point is on it: the world pieces' seamSlack (inPiece), else none (a box, a promoted
-    // brush: as they are).
+    // At a face: join neighbouring brushes or pieces (seamSlack), exclude the boundary of a box (-boxFace).
     double slack = 0.0;
 };
 
@@ -3182,6 +3181,9 @@ void solve(Job& j)
     // thick round it, in the rock: flooded under the surface (ten times the crater's cells), joining what no carve
     // joins, a lip wherever it met the map's air.
     j->boxp.slack = -boxFace;
+    // A solid wall can be split into brushes right through the centres of the breach cells (e1m2).
+    // The shared face is inside the original solid, so a carve through it must connect both sides.
+    j->promo.slack = seamSlack;
     // (no box a liquid meets: no flood, nothing more taken; the job finds none)
     bool wet = !j->injections.empty();
     for (za::SizeT k = 0; k + 1 < j->boxes.size() && !wet; k += 2)
