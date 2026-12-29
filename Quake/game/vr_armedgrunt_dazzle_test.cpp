@@ -149,11 +149,13 @@ void dzUpStep (Ent g, float t)
 	const float most = 8.0f * s;
 	const bool upright = ph == dzRun || ph == dzStand;
 	const bool shareOk = qbi::fabs (w - want) < 0.05f && (upright ? w > 0.95f : w < 0.5f);
-	qc::VR_AGT_Check (bi::sprintf (Str::engine ("dazzle: %s %s (frame %g, head %.2f of standing): shield %.2f (want %.2f), its hand %.1f over its head (at most %.1f)"),
-	                               G->vr_am_spawnname,
-	                               Str::engine (dzUpName (ph)),
-	                               E (g)->frame,
-	                               head,
+	const Str pose = bi::sprintf (Str::engine ("%s %s (frame %g, head %.2f of standing)"),
+	                              G->vr_am_spawnname,
+	                              Str::engine (dzUpName (ph)),
+	                              E (g)->frame,
+	                              head);
+	qc::VR_AGT_Check (bi::sprintf (Str::engine ("dazzle: %s: shield %.2f (want %.2f), its hand %.1f over its head (at most %.1f)"),
+	                               pose,
 	                               w,
 	                               want,
 	                               over,

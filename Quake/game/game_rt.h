@@ -403,6 +403,7 @@ void qcpp_parm (float* qg, int o, double v) = delete;
 template <typename... A>
 static inline void qcpp_parms (qcvm_t* vm, const A&... a)
 {
+	static_assert (sizeof...(A) <= MAX_PARMS, "QuakeC calls have eight argument slots, including the format string");
 	int o = OFS_PARM0;
 	((qcpp_parm (vm->globals, o, a), o += 3), ...);
 	vm->argc = (int)sizeof...(A);
