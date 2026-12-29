@@ -50,7 +50,7 @@ extern "C"
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    86 // (86: client effects. 85: lossless field deltas for bot avatars and ragdolls. 84: reliable tracked leg hulls
+    87 // (87: gun smoke in FIRED. 86: client effects. 85: bot and ragdoll deltas. 84: reliable tracked leg hulls
        // and teammate appearance. 83: authoritative ragdoll grips in HELDPLACE.
        // 82: sparse move masks and portal subscription. 81: a player's
        // drawn legs in his moves (VrLegs), no more two sole centres; 80: svc_achievement sent (vr_achieve.h); 79:

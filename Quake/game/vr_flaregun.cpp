@@ -14,6 +14,7 @@
 #include "gview/vr_flaregun.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_muzzleshot.h"
 #include "vr/vr_weapon_ids.h"
 
 namespace
@@ -531,9 +532,8 @@ void W_FireFlareGun (Ent self, float xHand)
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	QSETF (self, fld::punchangle_x, 269963, -2.0f);
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp; slot 37's Recoil, Flash)
-	qc::VR_WeaponFired (self, xHand);
+	game::muzzleShot (self, xHand, 2, from);
 	qc::VRGunHaptic (self, xHand, 0.100000001f, 90.0f, 1.0f);
-	bi::particle2 (from, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_GUNSMOKE, 2.0f);
 	if (player != 0.0f)
 	{
 		if (xHand == qk::cVR_OffHand)

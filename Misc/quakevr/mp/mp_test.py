@@ -9466,6 +9466,46 @@ def hand_over(s, srv, giver, taker, eg, et, give):
         "%s's main weapon by report: %s; %s's: %s" % (taker.name, took, giver.name, left))
 
 
+def smokefx(s):
+    """Match nailgun bursts by seed. A shot may reach B before its animation or after a lost event."""
+    def first(srv, a, ea):
+        a.cmd("god; notarget; vr_debug_impacts 1; vr_gunfx 0")
+        stand_at(srv, a, ea, (0, -340, 24), 90)
+
+    srv, a, b, ea, eb = join(s, level="vrtesthall", first=first, flat="A", lag=70, jitter=25, loss=0.03,
+                             srv_first="sv_random_seed 37; nomonsters 1; vr_debug_impacts 1; "
+                                       "vr_test_give_wid 6; vr_test_give_flags 0",
+                             b_first="vr_debug_impacts 1; vr_gunfx_enemies 0")
+    b.cmd("god; notarget")
+    stand_at(srv, b, eb, (108, -240, 24), -135)
+    a.cmd("noclip 0; impulse 149")
+    held = weapon_until(s, srv, ea, 6)
+    s.check("A has the nailgun", held[-1] == 6, str(held))
+    a.cmd("impulse 9")
+    time.sleep(0.5)
+    start = srv.mark()
+    a.cmd("+attack")
+    time.sleep(2.0)
+    a.cmd("-attack")
+    time.sleep(0.65)
+    srv.read()
+    s.check("no separate muzzle particles", not any(l.startswith("impfx p2 6 ") for l in srv.lines[start:]))
+
+    def bursts(inst, who):
+        inst.read()
+        pattern = re.compile(rf"impfx smoke 1 who {who} wid 6 seed (\w+) \((\S+) ")
+        shots = [(m[1], float(m[2])) for l in inst.lines if (m := pattern.match(l))]
+        by_seed = dict(shots)
+        s.check(inst.name + " emits each shot once", len(shots) == len(by_seed) >= 10, str(len(shots)))
+        return by_seed
+
+    local, remote = bursts(a, 1), bursts(b, 2 + ea)
+    # A faces +Y with the bores four units apart along X. Allow sub-unit interpolation differences.
+    s.check("each observed shot has the shooter's seed and barrel",
+            bool(remote) and all(seed in local and abs(x - local[seed]) < 1.5 for seed, x in remote.items()),
+            "%d local and %d observed" % (len(local), len(remote)))
+
+
 def plasmafx(s):
     """One Rogue launch event per shot. Both observers fill in the flight, even through packet loss."""
     def first(srv, a, ea):
@@ -18497,6 +18537,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             rejoin_keep(s)
         elif test == "mp_download":
             download(s)
+        elif test == "mp_smokefx":
+            smokefx(s)
         elif test == "mp_plasmafx":
             plasmafx(s)
         elif test == "mp_pickupfx":
@@ -18822,6 +18864,7 @@ SUITE = [
     ("mp_levelkeeps", ()),
     ("mp_rejoin_keep", ()),
     ("mp_download", ()),
+    ("mp_smokefx", ()),
     ("mp_plasmafx", ()),
     ("mp_pickupfx", ()),
     ("mp_pickup", ()),

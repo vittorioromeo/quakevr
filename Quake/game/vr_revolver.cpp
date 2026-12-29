@@ -16,6 +16,7 @@
 #include "gview/vr_revolver.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_muzzleshot.h"
 #include "console.h"
 #include "vr_mpwpnhands.h"
 #include "../vr/vr_server.hpp"
@@ -442,13 +443,8 @@ void W_FireRevolver (float xHand)
 	game::self ().set (&qfields::effects, (float)((int)E (G->self)->effects | (int)qk::EF_MUZZLEFLASH));
 	QSETF (G->self, fld::punchangle_x, 244236, -4.0f);
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp; slot 38's Recoil, Flash)
-	qc::VR_WeaponFired (game::self (), xHand);
+	game::muzzleShot (game::self (), xHand, 2);
 	qc::VRGunHaptic (game::self (), xHand, 0.159999996f, 50.0f, 1.0f);
-	bi::particle2 ((E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                   (E (G->self)->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               2.0f);
 	if (client != 0.0f)
 	{
 		int h = qc::VR_Revolver_Hand (G->self, xHand).ofs ();

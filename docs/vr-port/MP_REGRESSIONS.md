@@ -6,6 +6,9 @@ and skewer attachments require both peers to update. Protocol **84** sends the l
 appearance reliably. **Protocol 85** adds lossless field deltas for bots and ragdolls.
 **Protocol 86** identifies lightning arcs and grouped impacts. The client effect flag in the map
 header enables local recurring emitters. Older recordings still contain the individual messages.
+**Protocol 87** uses spare values in the five-byte shot message for muzzle smoke. Original hand
+codes still play earlier recordings without adding smoke twice. Loose props and non-player guns
+keep explicit particle events when there is no corresponding player hand.
 Older position records are still readable in demos. Use matching live peers.
 
 | Record | Delivery | Check |
@@ -106,6 +109,11 @@ foreach ($scenario in 'split_lifecycle','split_render','split_transition','split
   A Rogue shot sends one launch event. Each client samples the moving model at 72 Hz using its
   speed and snapshot time. `plasmafx` checks both trails with 70 ± 25 ms delay and 7% loss for
   the second observer. A missing launch or final update can shorten a trail.
+* `smokefx` compares nailgun shot seeds and barrels between a flatscreen shooter and a mock
+  headset with 70 ± 25 ms delay and 3% loss. A shot specifies the nailgun firing frame because the
+  observer can still be drawing a previous pose. Local muzzle positions follow each view's model.
+  `particle_events_test.py` checks both double-barrel puffs, launcher counts and dual wielding,
+  including the legacy particle renderer and disabled extra gun effects.
 * `weak_link` adds 75 ± 25 ms in each direction and drops 2% of packets. After join it duplicates
   every fifth delivered packet with an extra 35 ms delay. Six armed grunts fight while the guest
   sends 16 presses at 6,000 B/s. The check measures outgoing datagrams before loss and duplication,

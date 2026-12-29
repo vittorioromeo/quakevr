@@ -13,7 +13,7 @@
 #include "gview/vr_util.h"
 #include "game_fields.h"
 #include "game_ent.h"
-#include "vr/vr_weapon_ids.h"
+#include "vr_muzzleshot.h"
 
 namespace
 {
@@ -21,6 +21,49 @@ using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
 } // namespace
+
+namespace game
+{
+void muzzleShot (Ent self, float hand, int puffs, glm::vec3 origin, int nailFrame)
+{
+	QCPP_VM ();
+	if (((int)self->flags & (int)qk::FL_CLIENT) && G->vr_fire_prop == G->world &&
+	    (hand == qk::cVR_OffHand || hand == qk::cVR_MainHand))
+	{
+		qc::VR_WeaponFired (self,
+		                    static_cast<float> (qvr::protocol::firedTag (static_cast<int> (hand), {puffs, nailFrame})));
+		return;
+	}
+
+	// A loose prop or non-player has no matching hand in the client avatar.
+	qc::VR_WeaponFired (self, hand);
+	const auto smoke = [] (glm::vec3 at, int count)
+	{ bi::particle2 (at, qk::VEC_ORIGIN, qk::QVR_PARTICLE_PRESET_GUNSMOKE, static_cast<float> (count)); };
+	if (puffs == qvr::protocol::bothBarrels)
+	{
+		const glm::vec3 side (0.f, 2.f, 0.f);
+		smoke (origin - side, 1);
+		smoke (origin + side, 1);
+	}
+	else
+		smoke (origin, puffs);
+}
+
+void muzzleShot (Ent self, float hand, int puffs)
+{
+	muzzleShot (self, hand, puffs, hand == qk::cVR_OffHand ? self->offmuzzlepos : self->muzzlepos);
+}
+
+void nailShot (Ent self, float hand, glm::vec3 offset)
+{
+	const bool off = hand == qk::cVR_OffHand;
+	muzzleShot (self,
+	            hand,
+	            1,
+	            (off ? self->offmuzzlepos : self->muzzlepos) + offset,
+	            static_cast<int> (off ? self->weaponframe2 : self->weaponframe));
+}
+} // namespace game
 
 namespace qc
 {

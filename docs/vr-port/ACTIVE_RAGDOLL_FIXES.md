@@ -1,6 +1,6 @@
 # Active ragdoll review follow-up
 
-The numbers below follow the 22 findings in the active ragdoll review. Ragdoll grip replication arrived in protocol 83. Host and guest must both use **protocol 86** for the current build. Protocol 85 introduced lossless compression that packs the integer joint deltas without changing the reconstructed pose. The two new HELDPLACE mask bits describe the player's ragdoll grips. They travel with the hand state, independently of the more expensive pose stream. Snapshot ordering supplies freshness. The old guest-side nearest-bone guess is gone.
+The numbers below follow the 22 findings in the active ragdoll review. Ragdoll grip replication arrived in protocol 83. Host and guest must both use **protocol 87** for the current build. Protocol 85 introduced lossless compression that packs the integer joint deltas without changing the reconstructed pose. The two new HELDPLACE mask bits describe the player's ragdoll grips. They travel with the hand state, independently of the more expensive pose stream. Snapshot ordering supplies freshness. The old guest-side nearest-bone guess is gone.
 
 ## Correctness and ownership
 

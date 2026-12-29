@@ -29,6 +29,7 @@
 #include "render.h"
 #include "gl_model.h"
 #include "vr_view.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 
 struct qmodel_s;
 
@@ -50,6 +51,7 @@ struct Muzzle
     glm::vec3 up{0.f, 0.f, 1.f};
     glm::vec3 drift{0.f};
     float     gunLength{0.f};
+    int       nailFrame{}; // an event can precede the firing pose in the next snapshot
     float ssgOpen{0.f}; // the super shotgun broken open: degrees its barrels are turned down (`at`, `fwd`, `up` with them)
     // The gun as drawn, for points of its model (the nail pistol's vents, a rocket launcher's exhaust): your hand's
     // view entity, else an armed grunt's held weapon's entity; neither for a monster's own gun.
@@ -73,8 +75,17 @@ void shot(int wid, const Muzzle& m, int shooter, bool adBurst, bool ports, int s
 // bore end in `at`; -1 none (another gun, at rest on frame 0). The sparks' and the programmatic muzzle flash's place.
 int firingBarrelOf(const view::ViewEntity& w, glm::vec3& at);
 
+// The old GunSmoke preset, now part of the shot. Use the same stream for the owner's and
+// observers' bursts even when the gun is not drawn until the following snapshot.
+struct Puffs
+{
+    int     count{0};
+    int     nailFrame{0};
+    za::U32 seed{0};
+};
+
 // Your hand `hand` fired (vr_weaponfx.cpp): its particles at its drawn muzzle at the next handFrame.
-void playerFired(int hand);
+void playerFired(int hand, Puffs smoke);
 // Once a frame, each of `ctx`'s player's hands' drawn weapon `w` (vr_weaponfx.cpp frame; `slot` its weapon settings, -1
 // none): its shot due, its barrel's heat.
 void handFrame(const SeatCtx& ctx, int hand, const view::ViewEntity& w, int slot);
@@ -103,7 +114,7 @@ void enemyFired(int ent, const qmodel_t* model, int wid, const Muzzle& m);
 // Another player's shot (syncfix2): its sparks and smoke at his copy's weapon `w` (of slot `slot`), as a monster's
 // (vr_gunfx_enemies), from its drawn muzzle as yours; his barrel in `hand` heats as yours would (syncfix5:
 // otherBarrelHeat). Nothing for a player beside you in splitscreen: his own seat makes them (handFrame).
-void otherFired(int ent, const view::ViewEntity& w, int slot, int hand, bool repeat);
+void otherFired(int ent, const view::ViewEntity& w, int slot, int hand, bool repeat, Puffs smoke);
 // (syncfix5) Player `ent`'s barrel in `hand` if it holds weapon settings `slot` (else all 0): heated by his shots as
 // they come (QVR_SVC_FIRED), cooling as yours; lit and glowing on his copy's gun by vr_hotblade.cpp as yours are.
 [[nodiscard]] BarrelHeat otherBarrelHeat(int ent, int hand, int slot);

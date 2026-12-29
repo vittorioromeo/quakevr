@@ -60,6 +60,9 @@
 #include "vr_lancecharge.hpp"
 #include "vr_mem.hpp"
 #include "vr_particles.hpp"
+#include "vr_particle_events.hpp"
+#include "vr_protocol.hpp"
+#include "vr_hash.hpp"
 #include "vr_profile.hpp"
 #include "vr_render.hpp"
 #include "vr_trace_client.hpp"
@@ -135,10 +138,11 @@ constexpr float streamHapticSeconds   = 0.12f;
 // gun has a drawn muzzle. Keep these events with the view that read them.
 struct PendingShot
 {
-    double at;
-    int    ent;
-    int    hand;
-    bool   repeat;
+    double       at;
+    int          ent;
+    int          hand;
+    bool         repeat;
+    gunfx::Puffs smoke;
 };
 
 struct WeaponFxSeat
@@ -415,7 +419,7 @@ void forget(int hand)
 }
 
 // `hand`'s weapon fired (the QC's, or vr_weaponfx_test).
-void playerFired(int hand)
+void localFired(int hand, gunfx::Puffs smoke = {})
 {
     const int slot = weapons::heldSlot(hand);
     if (slot < 0 || slot == weapons::fistSlot())
@@ -428,11 +432,11 @@ void playerFired(int hand)
     {
         autopump::fired(hand); // (the shotgun's auto pump: vr_autopump.cpp)
     }
-    adcrossbow::fired(hand);  // AD support: the crossbow's string and bolt (vr_adcrossbow.cpp: if it is one)
-    adweapons::fired(hand);   // AD support: the Widowmaker's barrels (vr_adweapons.cpp: if it is one)
-    weight::heavyKick(hand);  // heavy handling: a heavy weapon fired in one hand kicks up (the aim with it)
-    gunsfx::fired(hand);      // its haptic punch (vr_gunsfx.cpp)
-    gunfx::playerFired(hand); // its sparks and smoke at its drawn muzzle (vr_gunfx.cpp: at frame)
+    adcrossbow::fired(hand);         // AD support: the crossbow's string and bolt (vr_adcrossbow.cpp: if it is one)
+    adweapons::fired(hand);          // AD support: the Widowmaker's barrels (vr_adweapons.cpp: if it is one)
+    weight::heavyKick(hand);         // heavy handling: a heavy weapon fired in one hand kicks up (the aim with it)
+    gunsfx::fired(hand);             // its haptic punch (vr_gunsfx.cpp)
+    gunfx::playerFired(hand, smoke); // its sparks and smoke at its drawn muzzle (vr_gunfx.cpp: at frame)
     HandFx& h = fxSeat().handFx[hand];
     if (h.slot != slot)
     {
@@ -718,7 +722,7 @@ void monsterFiredAgain(int ent)
 
 // Another player's shot from his `hand` (QVR_SVC_FIRED, syncfix2): at his copy's weapon (mpavatar::drawnWeapon) its
 // flash as yours (its size, time, an AD gun's colour) and its sparks and smoke. False until the gun is drawn.
-[[nodiscard]] bool otherPlayerFired(const SeatCtx& ctx, int ent, int hand, bool repeat)
+[[nodiscard]] bool otherPlayerFired(const SeatCtx& ctx, int ent, int hand, bool repeat, gunfx::Puffs smoke)
 {
     const view::ViewEntity* w    = mpavatar::drawnWeapon(ent, hand);
     const int               slot = w ? weapons::slotForModel(w->ent.model) : -1;
@@ -726,7 +730,7 @@ void monsterFiredAgain(int ent)
     {
         return false;
     }
-    gunfx::otherFired(ent, *w, slot, hand, repeat);
+    gunfx::otherFired(ent, *w, slot, hand, repeat, smoke);
     if (slot == weapons::slotForName("progs/v_shot.mdl"))
     {
         autopump::otherFired(ent, hand); // (his shotgun's auto pump's clacks, as yours: syncfix5)
@@ -763,7 +767,7 @@ void retryShots(const SeatCtx& ctx)
     for (int i = 0; i < fx.numPending; i++)
     {
         const PendingShot& p = fx.pending[i];
-        if (p.at <= now && now - p.at <= 0.1 && !otherPlayerFired(ctx, p.ent, p.hand, p.repeat))
+        if (p.at <= now && now - p.at <= 0.1 && !otherPlayerFired(ctx, p.ent, p.hand, p.repeat, p.smoke))
         {
             fx.pending[keep++] = p;
         }
@@ -817,7 +821,7 @@ void weaponfxTest_f()
 {
     const int hand  = Cmd_Argc() > 1 ? (atoi(Cmd_Argv(1)) == 0 ? HAND_OFF : HAND_MAIN) : HAND_MAIN;
     const int count = Cmd_Argc() > 2 ? za::clamp(atoi(Cmd_Argv(2)), 0, 32) : 1;
-    playerFired(hand);
+    localFired(hand);
     view::WeaponMount m;
     if (count > 0 && view::weaponMount(hand, m))
     {
@@ -871,16 +875,29 @@ LastPelletBurst lastPelletBurst; // seat-shared: tracers are shared across seats
 
 void parseFired(const SeatCtx& ctx)
 {
-    const int ent  = MSG_ReadShort();
-    const int hand = MSG_ReadByte();
+    const int ent = MSG_ReadShort();
+    const int tag = MSG_ReadByte();
+    if (msg_badread)
+    {
+        return;
+    }
+    const auto puffs = protocol::firedSmoke(tag);
+    const int  hand  = puffs.count ? tag & 1 : tag;
     if (hand <= 3)
     {
+        gunfx::Puffs smoke;
+        if (puffs.count)
+        {
+            smoke.count     = puffs.count;
+            smoke.nailFrame = puffs.nailFrame;
+            smoke.seed      = hashU32(particles::eventStamp(ctx) ^ hashU32(static_cast<za::U32>(ent * 2 + hand)));
+        }
         if (ent == ctx.client().viewentity)
         {
             armrun::fired(hand & 1); // (a real shot or flame, not the trigger: vr_armrun_firestop)
             if (hand <= 1)
             {
-                playerFired(hand);
+                localFired(hand, smoke);
             }
             else
             {
@@ -890,12 +907,12 @@ void parseFired(const SeatCtx& ctx)
         else if (hand <= 1 && ent > 0 && ent <= MAX_SCOREBOARD)
         {
             const bool repeat = CL_SeatFxRepeat() != 0;
-            if (!otherPlayerFired(ctx, ent, hand, repeat))
+            if (!otherPlayerFired(ctx, ent, hand, repeat, smoke))
             {
                 WeaponFxSeat& fx = fxSeat(ctx.mutableSeat());
                 if (fx.numPending < 2 * MAX_SCOREBOARD)
                 {
-                    fx.pending[fx.numPending++] = {ctx.client().time, ent, hand, repeat};
+                    fx.pending[fx.numPending++] = {ctx.client().time, ent, hand, repeat, smoke};
                 }
             }
         }

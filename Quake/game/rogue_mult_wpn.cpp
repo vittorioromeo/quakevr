@@ -17,6 +17,7 @@
 #include "gview/rogue_mult_wpn.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_muzzleshot.h"
 #include "vr_to.h"
 #include "vr_radiuslist.h"
 
@@ -185,13 +186,8 @@ void W_FireMultiGrenade (Ent self, float xHand)
 	// QVR: a shot sets it off (vr_grenade_shoot; vr_grenade.qc)
 	qc::VR_GrenShot_Make (Ent (missile));
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (self, xHand);
+	game::muzzleShot (self, xHand, 2);
 	qc::VRGunHaptic (self, xHand, 0.400000006f, 75.0f, 1.0f);
-	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               2.0f);
 }
 
 // rogue_mult_wpn.qc:188

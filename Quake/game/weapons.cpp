@@ -37,6 +37,7 @@
 #include "gview/weapons.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_muzzleshot.h"
 #include "vr_to.h"
 #include "vr_radiuslist.h"
 #include "console.h"
@@ -1176,13 +1177,8 @@ void HIP_FireLaser (Ent self, float xHand, float stat)
 	}
 	QSETF (self, fld::punchangle_x, 195125, -1.0f);
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (self, xHand);
+	game::muzzleShot (self, xHand);
 	qc::VRGunHaptic (self, xHand, 0.0500000007f, 150.0f, 1.0f);
-	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               1.0f);
 }
 
 // weapons.qc:1013
@@ -2928,7 +2924,7 @@ void W_FireShotgun (float xHand)
 	G->vr_decap_weapon = 0.0f;
 	G->vr_pellet_damage = 0.0f;
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (game::self (), xHand);
+	game::muzzleShot (game::self (), xHand);
 	qc::VRGunHaptic (game::self (), xHand, 0.25f, 70.0f, 0.75f);
 	if (wid == 4.0f) // WID_SHOTGUN
 	{
@@ -2941,11 +2937,6 @@ void W_FireShotgun (float xHand)
 		else
 			bi::ejectcasings (xHand, 0.0f, 1.0f, 0.45f, 0.0f);
 	}
-	bi::particle2 ((E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                   (E (G->self)->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               6.0f,
-	               1.0f);
 }
 
 // weapons.qc:2595
@@ -2986,7 +2977,7 @@ void W_FireSuperShotgun (float xHand)
 	G->vr_decap_weapon = 0.0f;
 	G->vr_pellet_damage = 0.0f;
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (game::self (), xHand);
+	game::muzzleShot (game::self (), xHand, qvr::protocol::bothBarrels);
 	qc::VRGunHaptic (game::self (), xHand, 0.550000012f, 75.0f, 1.0f);
 	if (!QI (qc::VRIsWeaponReloadingEnabledFor (game::self (), G->self, xHand)))
 	{
@@ -2997,18 +2988,6 @@ void W_FireSuperShotgun (float xHand)
 	{
 		qc::VR_Reload_SsgFired (game::self (), xHand, 2.0f);
 	}
-	bi::particle2 (((E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                (E (G->self)->offmuzzlepos * float (xHand == qk::cVR_OffHand))) -
-	                   glm::vec3 (0.0f, 2.0f, 0.0f),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               1.0f);
-	bi::particle2 (((E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                (E (G->self)->offmuzzlepos * float (xHand == qk::cVR_OffHand))) +
-	                   glm::vec3 (0.0f, 2.0f, 0.0f),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               1.0f);
 }
 
 // weapons.qc:2660
@@ -3127,13 +3106,8 @@ Ent W_FireRocket (float xHand)
 	QSETF (G->self, fld::punchangle_x, 198307, -2.0f);
 	int missile = qc::VR_FireRocketMissile (xHand).ofs ();
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (self, xHand);
+	game::muzzleShot (self, xHand, 3);
 	qc::VRGunHaptic (self, xHand, 0.5f, 75.0f, 1.0f);
-	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               3.0f);
 	return Ent (missile);
 }
 
@@ -3577,9 +3551,8 @@ void W_FireLightning (float xHand)
 	G->vr_decap_weapon = 0.0f;
 	qc::VR_Hit_End ();
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (game::self (), xHand);
+	game::muzzleShot (game::self (), xHand, 1, org);
 	qc::VRGunHaptic (game::self (), xHand, 0.400000006f, 175.0f, 1.0f);
-	bi::particle2 (org, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_GUNSMOKE, 1.0f);
 }
 
 // weapons.qc:3192
@@ -3731,13 +3704,8 @@ void W_FireGrenade (float xHand)
 	QSETF (G->self, fld::punchangle_x, 199363, -2.0f);
 	qc::VR_FireGrenadeMissile (xHand);
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (self, xHand);
+	game::muzzleShot (self, xHand, 2);
 	qc::VRGunHaptic (self, xHand, 0.400000006f, 75.0f, 1.0f);
-	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               2.0f);
 }
 
 // weapons.qc:3331
@@ -3925,13 +3893,8 @@ void W_FireProximityGrenade (float xHand)
 	qc::VR_Stealth_GrazeMissile (Ent (missile));
 	bi::setsize (Ent (missile), glm::vec3 (-1.0f, -1.0f, -1.0f), glm::vec3 (1.0f, 1.0f, 1.0f));
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (self, xHand);
+	game::muzzleShot (self, xHand, 2);
 	qc::VRGunHaptic (self, xHand, 0.400000006f, 75.0f, 1.0f);
-	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               2.0f);
 }
 
 // weapons.qc:3528
@@ -4004,13 +3967,8 @@ void W_FireSuperSpikes (float xHand)
 	qc::VR_Burn_NailLaunched (Ent (newmis));
 	QSETF (G->self, fld::punchangle_x, 199806, -2.0f);
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (self, xHand);
+	game::nailShot (self, xHand);
 	qc::VRGunHaptic (self, xHand, 0.0500000007f, 150.0f, 1.0f);
-	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               1.0f);
 }
 
 // weapons.qc:3592
@@ -4048,11 +4006,8 @@ void W_FireSpikes (float xHand, float ox)
 	qc::VR_Burn_NailLaunched (Ent (newmis));
 	QSETF (G->self, fld::punchangle_x, 199896, -2.0f);
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (self, xHand);
+	game::nailShot (self, xHand, G->v_right * ox);
 	qc::VRGunHaptic (self, xHand, 0.0500000007f, 150.0f, 1.0f);
-	glm::vec3 v7 = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	               (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
-	bi::particle2 (v7 + (G->v_right * ox), glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_GUNSMOKE, 1.0f);
 }
 
 // weapons.qc:3627

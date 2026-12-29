@@ -17,6 +17,7 @@
 #include "gview/vr_enemyguns.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_muzzleshot.h"
 #include "vr_to.h"
 #include "vr/vr_weapon_ids.h"
 
@@ -416,13 +417,8 @@ void VR_FireBurstRound (float xHand)
 	qc::FireBullets (xHand, 1.0f, QV (OFS_RETURN), qk::VR_BURST_SPREAD);
 	G->vr_pellet_damage = 0.0f;
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (game::self (), xHand);
+	game::muzzleShot (game::self (), xHand);
 	qc::VRGunHaptic (game::self (), xHand, 0.0799999982f, 110.0f, 0.600000024f);
-	bi::particle2 ((E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                   (E (G->self)->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               1.0f);
 }
 
 // vr_enemyguns.qc:318
@@ -443,13 +439,8 @@ void VR_FireGruntGun (float xHand)
 	                 glm::vec3 (0.00999999978f, 0.00999999978f, 0.0f));
 	G->vr_pellet_damage = 0.0f;
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (game::self (), xHand);
+	game::muzzleShot (game::self (), xHand);
 	qc::VRGunHaptic (game::self (), xHand, 0.25f, 70.0f, 0.75f);
-	bi::particle2 ((E (G->self)->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                   (E (G->self)->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               1.0f);
 }
 
 // vr_enemyguns.qc:332
@@ -548,14 +539,8 @@ void VR_FireEnforcerRifle (Ent self, float xHand)
 	Ent (laser).set (&qfields::classname, QS ("rifle_laser"));
 	qc::VR_ShotLaunched (self, Ent (laser), xHand);
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (self, xHand);
+	game::muzzleShot (self, xHand);
 	qc::VRGunHaptic (self, xHand, 0.200000003f, 90.0f, 0.600000024f);
-	// its smoke, as your other guns'
-	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               1.0f);
 	if (qvr::vr_debug_shots.value != 0.0f)
 	{
 		bi::dprint (bi::sprintf (QS ("rifle laser: fired at %g from %v, %g u/s\n"),

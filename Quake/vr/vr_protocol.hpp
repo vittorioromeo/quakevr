@@ -57,6 +57,29 @@ inline constexpr float plasmaSpeed  = 1250.f; // distance per second, for recons
 inline constexpr int hipArc    = 254;
 inline constexpr int plasmaArc = 253;
 
+// The three low bits of QVR_SVC_FIRED carry the old hand / stream / rocket code. Only a
+// player's two hands can carry smoke. Old demos use the bare hand and separate particle events.
+inline constexpr int bothBarrels = 4;
+struct ShotSmoke
+{
+    int count{};     // single muzzle (1..3) or bothBarrels
+    int nailFrame{}; // 1..8: a nailgun's firing pose can reach an observer after its shot
+};
+[[nodiscard]] constexpr int firedTag(int hand, ShotSmoke smoke)
+{
+    const int code = smoke.nailFrame >= 1 && smoke.nailFrame <= 8 ? bothBarrels + smoke.nailFrame : smoke.count;
+    return hand | (code << 3);
+}
+[[nodiscard]] constexpr ShotSmoke firedSmoke(int tag)
+{
+    if (tag < 0 || (tag & 7) > 1 || (tag >> 3) > bothBarrels + 8)
+    {
+        return {};
+    }
+    const int code = tag >> 3;
+    return code <= bothBarrels ? ShotSmoke{code, 0} : ShotSmoke{1, code - bothBarrels};
+}
+
 enum SvcQuakeVr : int
 {
     QVR_SVC_PARTICLE2        = 1,  // [coord3 org][char3 dir*16][byte preset][short count]
@@ -82,7 +105,7 @@ enum SvcQuakeVr : int
                        // beam's rope ended (its hook's rope is another beam's now)
     QVR_SVC_SHOCK = 18, // [byte kind][coord3 org][short radius][byte duration * 50]: the lightning gun in water (vr_shock.cpp):
                         // 0 the receiving player shocked (to that client only), 1 arcs on a liquid's surface, 2 a burst of arcs in it
-    QVR_SVC_FIRED = 19, // [short entity][byte hand, 255 a monster's gun]: a weapon fired (vr_weaponfx.cpp: its drawn kick, its muzzle flash)
+    QVR_SVC_FIRED = 19,  // [short entity][byte firedTag, 255 a monster's gun]: kick, flash, smoke
     QVR_SVC_TRACER = 20, // [short entity][byte hand, 255 a monster's][coord3 from][coord3 to]: a hitscan pellet's line, for a bullet tracer (vr_weaponfx.cpp)
     QVR_SVC_WEAPONGONE = 21,   // [long weapon id]: that weapon is gone (its record freed: nothing has it any more): its
                                // blood forgotten (vr_wounds.cpp; reliable)

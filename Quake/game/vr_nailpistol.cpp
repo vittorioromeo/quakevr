@@ -16,6 +16,7 @@
 #include "gview/vr_nailpistol.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_muzzleshot.h"
 #include "vr_to.h"
 #include "vr/vr_weapon_ids.h"
 
@@ -330,13 +331,8 @@ void W_FireNailPistol (float xHand)
 	self.set (&qfields::effects, (float)((int)self->effects | (int)qk::EF_MUZZLEFLASH));
 	QSETF (G->self, fld::punchangle_x, 243274, -1.0f);
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp; slot 36's Recoil, Flash)
-	qc::VR_WeaponFired (self, xHand);
+	game::muzzleShot (self, xHand);
 	qc::VRGunHaptic (self, xHand, 0.0599999987f, 160.0f, 0.850000024f);
-	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               1.0f);
 	if ((float)((int)self->flags & (int)qk::FL_CLIENT) != 0.0f)
 	{
 		float heat = (self->vr_np_heat * (xHand != qk::cVR_OffHand)) + (self->vr_np_heat2 * (xHand == qk::cVR_OffHand));

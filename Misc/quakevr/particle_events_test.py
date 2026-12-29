@@ -1,4 +1,4 @@
-"""Client lightning and Rogue plasma, from the wire events through local emission."""
+"""Client lightning, gun smoke and Rogue plasma, from the wire events through local emission."""
 import argparse
 import math
 import re
@@ -46,6 +46,29 @@ def main():
     test.check(len(hits) == len(strikes) >= 10 and all(math.dist(a, b) < 0.2 for a, b in zip(hits, strikes)),
                "one event at each damaging Thunderbolt contact to wire precision")
     test.check(bool(positions(log, "p2 3 0")), "the directional decal trace is still sent independently")
+
+    smoke = re.findall(r"^impfx smoke 1 who ([01]) wid 11 seed (\w+)", log, re.M)
+    test.check({hand for hand, _ in smoke} == {"0", "1"} and len(smoke) == len(hits) == len(set(smoke))
+               and "impfx p2 6 " not in log, "one local puff per hand and shot with no extra particle packet")
+
+    for wid, count, flat in ((5, 1, False), (6, 1, True), (8, 2, False), (10, 3, True)):
+        grip = "" if flat else "+grabmain;vr_mock_button main grip 1;wait6;vr_particles 0;"
+        trigger = "" if flat else "vr_mock_button main trigger 1;"
+        fire = (f"vr_gunfx 0;{grip}vr_test_give_wid {wid};vr_test_give_flags 0;impulse 149;wait27;"
+                f"impulse 9;wait10;{trigger}+attack;wait20;-attack;vr_mock_button main trigger 0;wait36")
+        log = run(args, f"muzzle{wid}", setup + fire, flat=flat)
+        pattern = rf"smoke {count} who 1 wid {wid} seed \w+"
+        at = positions(log, pattern)
+        seeds = re.findall(rf"^impfx smoke {count} who 1 wid {wid} seed (\w+)", log, re.M)
+        test.check(len(set(seeds)) == len(at) > 0 and "impfx p2 6 " not in log,
+                   f"weapon {wid} retains its {count}-puff preset with extra gun effects disabled")
+        if wid == 5:
+            test.check(len(at) == 2 and 1 < math.dist(*at) < 3, "one puff at each open bore")
+        elif wid == 6:
+            test.check(len(at) >= 3 and all(math.dist(a, b) > 3 for a, b in zip(at, at[1:])),
+                       "automatic fire alternates between the two drawn bores")
+        else:
+            test.check(len(at) == 1, "one launcher burst per shot")
 
     for flat in (False, True):
         grip = "" if flat else "+grabmain;vr_mock_button main grip 1;wait6;"

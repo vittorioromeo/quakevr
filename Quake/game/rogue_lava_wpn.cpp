@@ -11,6 +11,7 @@
 #include "gview/rogue_lava_wpn.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_muzzleshot.h"
 #include "vr_to.h"
 #include "vr/vr_weapon_ids.h"
 
@@ -77,13 +78,8 @@ void W_FireSuperLavaSpikes (Ent self, float xHand)
 	bi::setsize (Ent (newmis), qk::VEC_ORIGIN, qk::VEC_ORIGIN);
 	QSETF (self, fld::punchangle_x, 382623, -2.0f);
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (self, xHand);
+	game::nailShot (self, xHand);
 	qc::VRGunHaptic (self, xHand, 0.0500000007f, 150.0f, 1.0f);
-	bi::particle2 ((self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	                   (self->offmuzzlepos * float (xHand == qk::cVR_OffHand)),
-	               glm::vec3 (0.0f, 0.0f, 0.0f),
-	               qk::QVR_PARTICLE_PRESET_GUNSMOKE,
-	               1.0f);
 }
 
 // rogue_lava_wpn.qc:69
@@ -118,11 +114,8 @@ void W_FireLavaSpikes (Ent self, float xHand, float ox)
 	Ent (newmis).set (&qfields::velocity, E (newmis)->velocity + QV (OFS_RETURN));
 	QSETF (self, fld::punchangle_x, 382711, -2.0f);
 	// VR: its drawn kick and muzzle flash (vr_weaponfx.cpp)
-	qc::VR_WeaponFired (self, xHand);
+	game::nailShot (self, xHand, G->v_right * ox);
 	qc::VRGunHaptic (self, xHand, 0.0500000007f, 150.0f, 1.0f);
-	glm::vec3 v7 = (self->muzzlepos * float (xHand != qk::cVR_OffHand)) +
-	               (self->offmuzzlepos * float (xHand == qk::cVR_OffHand));
-	bi::particle2 (v7 + (G->v_right * ox), glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_GUNSMOKE, 1.0f);
 }
 
 // rogue_lava_wpn.qc:105

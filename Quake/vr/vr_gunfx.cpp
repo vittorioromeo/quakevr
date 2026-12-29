@@ -36,6 +36,9 @@
 #include "vr_impacts.hpp"
 #include "vr_muzzlewisps.hpp"
 #include "vr_particles.hpp"
+#include "vr_particle_events.hpp"
+#include "vr_protocol.hpp"
+#include "vr_hash.hpp"
 #include "vr_geom.hpp"
 #include "vr_profile.hpp"
 #include "vr_random.hpp"
@@ -234,6 +237,7 @@ Shooter       shooters[maxShooters];
 struct HandState
 {
     bool      due{false};
+    Puffs     puffs;
     int       slot{-1};
     float     heat{0.f};       // the barrel's heat, 0 cold .. 1 full (heatShot, heatCool)
     float     peak{0.f};       // (its heat at its last shot: vr_debug_gunfx's "cold" line)
@@ -908,8 +912,9 @@ constexpr FiringBarrels firingBarrels[] = {
 // none (another gun, frame 0, no drawn gun).
 int firingBarrel(const Muzzle& m, glm::vec3& at)
 {
-    const view::ViewEntity* ve = m.view ? m.view : m.gun ? view::find(m.gun) : nullptr;
-    if (!ve || !ve->ent.model || ve->ent.model->type != mod_alias || ve->ent.frame < 1 || ve->ent.frame > 8)
+    const view::ViewEntity* ve    = m.view ? m.view : m.gun ? view::find(m.gun) : nullptr;
+    const int               frame = m.nailFrame ? m.nailFrame : ve ? ve->ent.frame : 0;
+    if (!ve || !ve->ent.model || ve->ent.model->type != mod_alias || frame < 1 || frame > 8)
     {
         return -1;
     }
@@ -920,7 +925,7 @@ int firingBarrel(const Muzzle& m, glm::vec3& at)
     {
         if (ZA_STRLEN(g.name) == len && ZA_STRNCMP(g.name, name, len) == 0)
         {
-            const int b = g.barrelOfFrame[ve->ent.frame - 1];
+            const int b = g.barrelOfFrame[frame - 1];
             at          = 0.5f * (view::anchorPosition(*ve, g.ring[b][0], glm::vec3{0.f}) +
                                   view::anchorPosition(*ve, g.ring[b][1], glm::vec3{0.f}));
             return b;
@@ -1346,6 +1351,37 @@ constexpr ModelBarrels barrelEnds[] = {
     return g;
 }
 
+// Base smoke belongs to the legacy particle preset too. Keep it independent of the optional
+// gun effects, but use the same moving muzzle and active barrels.
+void muzzlePuffs(Puffs puffs, const Muzzle& m, int wid, int slot, int shooter)
+{
+    if (!puffs.count)
+    {
+        return;
+    }
+    const auto emitSmoke = [&](glm::vec3 at, int count, za::U32 seed)
+    {
+        if (vr_debug_impacts.value != 0.f)
+        {
+            Con_Printf("impfx smoke %d who %d wid %d seed %08x (%.1f %.1f %.1f)\n", count, shooter, wid, seed, at.x, at.y, at.z);
+        }
+        particles::burst(at, glm::vec3{0.f}, particles::Preset::GunSmoke, count, seed);
+    };
+    if (puffs.count == protocol::bothBarrels)
+    {
+        const auto barrels = wispGun(m, wid, slot);
+        emitSmoke(barrels.at[0], 1, puffs.seed);
+        emitSmoke(barrels.at[1], 1, hashU32(puffs.seed + 1u));
+        return;
+    }
+    glm::vec3 at = m.at;
+    if (kindOf(wid) == GunfxKind::Nail)
+    {
+        firingBarrel(m, at);
+    }
+    emitSmoke(at, puffs.count, puffs.seed);
+}
+
 // Gun `w` (drawn with weapon settings `slot`): its muzzle as drawn, the way it points and its up. False: not placed.
 [[nodiscard]] bool muzzleOf(const view::ViewEntity& w, int slot, Muzzle& m)
 {
@@ -1597,11 +1633,13 @@ bool drawnMuzzle(const view::ViewEntity& w, int slot, Muzzle& m)
     return slot >= 0 && w.ent.model && muzzleOf(w, slot, m);
 }
 
-void playerFired(int hand)
+void playerFired(int hand, Puffs smoke)
 {
     if (hand >= 0 && hand < 2)
     {
-        fxHands().hands[hand].due = true;
+        HandState& h = fxHands().hands[hand];
+        h.due        = true;
+        h.puffs      = smoke;
     }
 }
 
@@ -1727,8 +1765,10 @@ void handFrame(const SeatCtx& ctx, int hand, const view::ViewEntity& w, int slot
         h.wet     = false;
         h.slot    = slot;
     }
-    const bool due = h.due;
-    h.due          = false;
+    const bool  due   = h.due;
+    const Puffs puffs = h.puffs;
+    h.due             = false;
+    h.puffs           = {};
     if (slot < 0 || !w.visible || !w.ent.model ||
         (!due && h.heat <= 0.f && h.vent <= 0.f && h.exhaust <= 0.f && !muzzlewisps::smoking(ctx, hand)))
     {
@@ -1758,6 +1798,8 @@ void handFrame(const SeatCtx& ctx, int hand, const view::ViewEntity& w, int slot
     {
         openBarrels(m, view::ssgOpenAngle(hand), hand);
     }
+    m.nailFrame = puffs.nailFrame;
+    muzzlePuffs(puffs, m, wid, slot, hand);
     h.wid    = wid;
     h.muzzle = m.at;
     // quench2: the muzzle going under quenches a glowing barrel once (its heat then falls to cold: heatEffects).
@@ -1865,9 +1907,9 @@ void enemyFired(int ent, const qmodel_t* model, int wid, const Muzzle& m)
     shot(id, m, 2 + ent, false, false, slotOf(id, model));
 }
 
-void otherFired(int ent, const view::ViewEntity& w, int slot, int hand, bool repeat)
+void otherFired(int ent, const view::ViewEntity& w, int slot, int hand, bool repeat, Puffs smoke)
 {
-    if (!on(vr_gunfx_enemies) || !w.visible || !w.ent.model)
+    if ((!on(vr_gunfx_enemies) && !smoke.count) || !w.visible || !w.ent.model)
     {
         return;
     }
@@ -1878,6 +1920,15 @@ void otherFired(int ent, const view::ViewEntity& w, int slot, int hand, bool rep
     const int wid = weaponIdOf(w.ent.model);
     Muzzle    m;
     if (kindOf(wid) == GunfxKind::None || !muzzleOf(w, slot, m))
+    {
+        return;
+    }
+    m.nailFrame = smoke.nailFrame;
+    if (!repeat)
+    {
+        muzzlePuffs(smoke, m, wid, slot, 2 + ent);
+    }
+    if (!on(vr_gunfx_enemies))
     {
         return;
     }
