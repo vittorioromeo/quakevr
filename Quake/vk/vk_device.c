@@ -62,7 +62,7 @@ static const extension_t extensions[] = {
 	{VK_EXT_HOST_QUERY_RESET_EXTENSION_NAME, VK_API_VERSION_1_2, NEED, ON_ALL},
 	{VK_EXT_EXTENDED_DYNAMIC_STATE_EXTENSION_NAME, VK_API_VERSION_1_3, NEED, ON_ALL},
 	{VK_EXT_EXTENDED_DYNAMIC_STATE_2_EXTENSION_NAME, VK_API_VERSION_1_3, NEED, ON_ALL},
-	{VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME, 0, NEED, ON_ALL},
+	{VK_KHR_PUSH_DESCRIPTOR_EXTENSION_NAME, 0, NEED, ON_PC},
 	{VK_EXT_PROVOKING_VERTEX_EXTENSION_NAME, 0, NEED, ON_ALL},
 	{VK_QCOM_RENDER_PASS_STORE_OPS_EXTENSION_NAME, VK_API_VERSION_1_3, STORE_NONE, ON_ALL},
 	{VK_EXT_LOAD_STORE_OP_NONE_EXTENSION_NAME, VK_API_VERSION_1_3, STORE_NONE, ON_ALL},
@@ -222,11 +222,6 @@ static const feature_t features[] = {
 #undef OWN
 
 // What the core and the shaders use of a device: binding numbers and sizes of DESIGN.md, sections 4 and 8.
-#define NEED_STORAGE_BUFFERS 23
-#define NEED_STORAGE_IMAGES	 8
-#define NEED_SAMPLED_IMAGES	 23
-#define NEED_PUSHED			 27
-#define NEED_DYNAMIC_UNIFORM 8
 #define NEED_PUSH_BYTES		 128
 #define NEED_FS_COMPONENTS	 108 // (a fragment shader's inputs up to location 26, the last that a pack for the Quest may use)
 
@@ -520,6 +515,8 @@ static PFN_vkVoidFunction Ask (const char *name, bool device)
 static PFN_vkVoidFunction Find (const char *name, bool device)
 {
 	size_t i;
+	if (vk_on11 && !strcmp (name, "vkCmdPushDescriptorSetKHR"))
+		return NULL;
 	for (i = 0; vk_on11 && i < countof (newer); i++)
 		if (!strcmp (newer[i], name))
 		{
@@ -989,8 +986,42 @@ static void Lacks (char *list, size_t size, const char *name)
 	q_strlcat (list, name, size);
 }
 
+// Set 0 and the optional set 3 each bind combined images and samplers. The table in set 1
+// adds its own samplers to the update-after-bind limits. Set 2 is pushed only on the PC.
+uint32_t vk_layout_limits (const VkPhysicalDeviceLimits *limits, const VkPhysicalDeviceDescriptorIndexingProperties *indexing,
+                           bool mobile, uint32_t pushed, uint32_t own, char *lacks, size_t size)
+{
+	const uint32_t ordinary = QVK_VIEW_IMAGES + own;
+	const uint32_t samplers = ordinary + QVK_TABLE_SAMPLERS;
+	uint32_t table = q_min (indexing->maxDescriptorSetUpdateAfterBindSampledImages, indexing->maxPerStageDescriptorUpdateAfterBindSampledImages);
+	table = q_min (table, indexing->maxPerStageUpdateAfterBindResources);
+	table = q_min (table, indexing->maxUpdateAfterBindDescriptorsInAllPools);
+	table = q_min (65536u, table > 256 ? table - 256 : 0); // keep room for resources outside the table
+#define LEAST(limit, value, text) \
+	if ((limit) < (value))        \
+		Lacks (lacks, size, va ("%d %s (it has %d)", (int) (value), text, (int) (limit)));
+	LEAST (limits->maxPushConstantsSize, NEED_PUSH_BYTES, "bytes of push constants")
+	LEAST (limits->maxPerStageDescriptorStorageBuffers, QVK_VIEW_STORAGES + QVK_DRAW_BUFFERS, "storage buffers in a stage")
+	LEAST (limits->maxPerStageDescriptorStorageImages, QVK_DRAW_IMAGES, "storage images in a stage")
+	LEAST (limits->maxPerStageDescriptorSampledImages, ordinary, "sampled images in a stage")
+	LEAST (limits->maxDescriptorSetSampledImages, ordinary, "sampled images across sets")
+	LEAST (limits->maxPerStageDescriptorSamplers, ordinary, "samplers in a stage")
+	LEAST (limits->maxDescriptorSetSamplers, ordinary, "samplers across sets")
+	LEAST (q_max (limits->maxPerStageDescriptorSamplers, indexing->maxPerStageDescriptorUpdateAfterBindSamplers), samplers, "samplers in a stage including the table")
+	LEAST (q_max (limits->maxDescriptorSetSamplers, indexing->maxDescriptorSetUpdateAfterBindSamplers), samplers, "samplers across sets including the table")
+	LEAST (limits->maxDescriptorSetUniformBuffersDynamic, QVK_VIEW_BLOCKS, "dynamic uniform buffers")
+	LEAST (limits->maxFragmentInputComponents, NEED_FS_COMPONENTS, "components of a fragment shader's inputs")
+	if (!mobile)
+	{
+		LEAST (pushed, QVK_DRAW_DESCRIPTORS, "pushed descriptors")
+	}
+	LEAST (table, 4096u, "places in the texture table")
+#undef LEAST
+	return table;
+}
+
 // Fills ask, have, want, vk_limits for this GPU; false: `lacks` says what it hasn't got.
-static bool Check (VkPhysicalDevice gpu, bool window, char *lacks, size_t size)
+static bool Check (VkPhysicalDevice gpu, bool window, uint32_t own, char *lacks, size_t size)
 {
 	VkPhysicalDeviceDescriptorIndexingProperties indexing = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_DESCRIPTOR_INDEXING_PROPERTIES};
 	VkPhysicalDevicePushDescriptorPropertiesKHR	 pushed = {.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_PUSH_DESCRIPTOR_PROPERTIES_KHR, .pNext = &indexing};
@@ -998,7 +1029,6 @@ static bool Check (VkPhysicalDevice gpu, bool window, char *lacks, size_t size)
 	offered_t									 offered;
 	const char									*none = NULL;
 	size_t										 i;
-	uint32_t									 table;
 
 	*lacks = 0;
 	vkGetPhysicalDeviceProperties2 (gpu, &p);
@@ -1095,26 +1125,12 @@ static bool Check (VkPhysicalDevice gpu, bool window, char *lacks, size_t size)
 	AddHooked (ask, &numask, countof (ask), true, &offered);
 	free (offered.list);
 
-	p.pNext = &pushed;
+	p.pNext = vk_on11 ? (void *)&indexing : (void *)&pushed;
 	vkGetPhysicalDeviceProperties2 (gpu, &p);
 	vk_limits = p.properties.limits;
-	table = q_min (indexing.maxDescriptorSetUpdateAfterBindSampledImages, indexing.maxPerStageDescriptorUpdateAfterBindSampledImages);
-	table = q_min (table, indexing.maxPerStageUpdateAfterBindResources);
-	table = q_min (table, indexing.maxUpdateAfterBindDescriptorsInAllPools);
-	vk_tablemax = q_min (65536u, table > 256 ? table - 256 : 0); // (the view's own images and the samplers count too)
-#define LEAST(limit, value, text) \
-	if ((limit) < (value))        \
-		Lacks (lacks, size, va ("%d %s (it has %d)", (int) (value), text, (int) (limit)));
-	LEAST (vk_limits.maxPushConstantsSize, NEED_PUSH_BYTES, "bytes of push constants")
-	LEAST (vk_limits.maxPerStageDescriptorStorageBuffers, NEED_STORAGE_BUFFERS, "storage buffers in a stage")
-	LEAST (vk_limits.maxPerStageDescriptorStorageImages, NEED_STORAGE_IMAGES, "storage images in a stage")
-	LEAST (vk_limits.maxPerStageDescriptorSampledImages, NEED_SAMPLED_IMAGES, "sampled images in a stage")
-	LEAST (vk_limits.maxDescriptorSetUniformBuffersDynamic, NEED_DYNAMIC_UNIFORM, "dynamic uniform buffers")
-	LEAST (vk_limits.maxFragmentInputComponents, NEED_FS_COMPONENTS, "components of a fragment shader's inputs")
-	LEAST (vk_limits.maxBoundDescriptorSets, vk_pack_own_textures () ? 4u : 3u, "descriptor sets")
-	LEAST (pushed.maxPushDescriptors, NEED_PUSHED, "pushed descriptors")
-	LEAST (vk_tablemax, 4096u, "places in the texture table")
-#undef LEAST
+	vk_tablemax = vk_layout_limits (&vk_limits, &indexing, vk_on11, pushed.maxPushDescriptors, own, lacks, size);
+	if (vk_limits.maxBoundDescriptorSets < (vk_pack_own_textures () ? 4u : 3u))
+		Lacks (lacks, size, va ("%d descriptor sets (it has %d)", vk_pack_own_textures () ? 4 : 3, (int) vk_limits.maxBoundDescriptorSets));
 	if (vk_on11)
 	{ // no more than the Quest Pro has, on a Quest 3 and with -vkmobile too: CAPS.md
 		vk_limits.maxBoundDescriptorSets = q_min (vk_limits.maxBoundDescriptorSets, 4u);
@@ -1125,6 +1141,7 @@ static bool Check (VkPhysicalDevice gpu, bool window, char *lacks, size_t size)
 
 static const char *PickDevice (bool window)
 {
+	const uint32_t own = vk_sets_prepare ();
 	VkPhysicalDevice list[16];
 	uint32_t		 count = countof (list), i;
 	int				 h, asked = COM_CheckParm ("-gpu"), round;
@@ -1159,7 +1176,7 @@ static const char *PickDevice (bool window)
 			kind = p.properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU ? 0 : p.properties.deviceType == VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU ? 1 : 2;
 			if (kind != round)
 				continue;
-			if (Check (list[i], window, lacks, sizeof (lacks)))
+			if (Check (list[i], window, own, lacks, sizeof (lacks)))
 			{
 				vk.gpu = list[i];
 				return NULL;
@@ -1221,6 +1238,8 @@ static const char *MakeDevice (void)
 	if (r < 0)
 		return FailText ("No Vulkan device", r);
 	LoadFunctions (true);
+	if (!vk_on11 && !vkCmdPushDescriptorSetKHR)
+		return "The Vulkan driver enabled VK_KHR_push_descriptor without vkCmdPushDescriptorSetKHR.";
 	get.queueFamilyIndex = vk.family;
 	vkGetDeviceQueue2 (vk.device, &get, &vk.queue);
 	if (queue.queueCount > 1)

@@ -10,7 +10,6 @@
 
 #define PLACE_BITS	20
 #define PLACE_MASK	((1u << PLACE_BITS) - 1)
-#define SAMPLERS	64
 #define NO_PLACE	UINT32_MAX
 #define PIECE_BYTES (8u << 20)
 
@@ -104,8 +103,8 @@ static int				numwrote;
 static uint64_t			wroteepoch;
 static VkFormat			d24s8; // or what stands for it
 
-static qvk_sampler samplerkeys[SAMPLERS];
-static VkSampler   samplers[SAMPLERS];
+static qvk_sampler samplerkeys[QVK_TABLE_SAMPLERS];
+static VkSampler   samplers[QVK_TABLE_SAMPLERS];
 static int		   numsamplers;
 static settings_t  settings = {2, 1.f, 0.f, 0.f}, wanted = {2, 1.f, 0.f, 0.f};
 
@@ -497,9 +496,9 @@ static qvk_tex SamplerPlace (qvk_sampler s)
 	for (i = 0; i < numsamplers; i++)
 		if (samplerkeys[i] == s)
 			return (qvk_tex) i << PLACE_BITS;
-	if (i == SAMPLERS)
+	if (i == QVK_TABLE_SAMPLERS)
 	{
-		vk_error ("sampler %x: there are %d different ones already", s, SAMPLERS);
+		vk_error ("sampler %x: there are %d different ones already", s, QVK_TABLE_SAMPLERS);
 		return 0;
 	}
 	samplerkeys[i] = s;
@@ -1153,7 +1152,7 @@ static void MakeTable (void)
 	const VkShaderStageFlags		   stages = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT | VK_SHADER_STAGE_COMPUTE_BIT;
 	const VkDescriptorSetLayoutBinding bindings[2] = {
 		{0, VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, vk_tablemax, stages, NULL},
-		{1, VK_DESCRIPTOR_TYPE_SAMPLER, SAMPLERS, stages, NULL},
+		{1, VK_DESCRIPTOR_TYPE_SAMPLER, QVK_TABLE_SAMPLERS, stages, NULL},
 	};
 	const VkDescriptorBindingFlags all =
 		VK_DESCRIPTOR_BINDING_UPDATE_AFTER_BIND_BIT | VK_DESCRIPTOR_BINDING_PARTIALLY_BOUND_BIT | VK_DESCRIPTOR_BINDING_UPDATE_UNUSED_WHILE_PENDING_BIT;
@@ -1165,7 +1164,7 @@ static void MakeTable (void)
 													.flags = VK_DESCRIPTOR_SET_LAYOUT_CREATE_UPDATE_AFTER_BIND_POOL_BIT,
 													.bindingCount = 2,
 													.pBindings = bindings};
-	const VkDescriptorPoolSize			  sizes[2] = {{VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, vk_tablemax}, {VK_DESCRIPTOR_TYPE_SAMPLER, SAMPLERS}};
+	const VkDescriptorPoolSize			  sizes[2] = {{VK_DESCRIPTOR_TYPE_SAMPLED_IMAGE, vk_tablemax}, {VK_DESCRIPTOR_TYPE_SAMPLER, QVK_TABLE_SAMPLERS}};
 	const VkDescriptorPoolCreateInfo	  pool = {.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
 												  .flags = VK_DESCRIPTOR_POOL_CREATE_UPDATE_AFTER_BIND_BIT,
 												  .maxSets = 1,

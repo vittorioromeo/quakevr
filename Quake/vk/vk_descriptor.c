@@ -100,9 +100,9 @@ static VkDescriptorPool NewPool (int kind)
 														 {VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, POOL_SETS * QVK_VIEW_BLOCKS},
 														 {VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, POOL_SETS * QVK_VIEW_STORAGES}},
 														{{VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, POOL_SETS * MOST_OWN}},
-														{{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, POOL_SETS * 16},
-														 {VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, POOL_SETS * 8},
-														 {VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, POOL_SETS * 2},
+														{{VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, POOL_SETS * QVK_DRAW_BUFFERS},
+														 {VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, POOL_SETS * QVK_DRAW_IMAGES},
+														 {VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, POOL_SETS * QVK_DRAW_INPUTS},
 														 {BlockType (), POOL_SETS}}};
 	const uint32_t					 numsizes[KINDS] = {3, 1, 4};
 	const VkDescriptorPoolCreateInfo info = {
@@ -466,35 +466,9 @@ static VkDescriptorSetLayout MakeLayout (const VkDescriptorSetLayoutBinding *bin
 	return out;
 }
 
-void vk_sets_open (void)
+uint32_t vk_sets_prepare (void)
 {
-	const VkShaderStageFlags	 all = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT | VK_SHADER_STAGE_COMPUTE_BIT;
-	const VkPushConstantRange	 push = {all, 0, 128};
-	VkDescriptorSetLayoutBinding b[MOST_OWN];
-	VkDescriptorSetLayout		 sets[4];
-	uint32_t					 n = 0, i, k, most = 256;
-	VkPipelineLayoutCreateInfo	 info = {
-		  .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO, .setLayoutCount = 3, .pSetLayouts = sets, .pushConstantRangeCount = 1, .pPushConstantRanges = &push};
-
-	for (i = 0; i < QVK_VIEW_BLOCKS; i++)
-		b[n++] = (VkDescriptorSetLayoutBinding) {i, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 1, all, NULL};
-	for (i = 0; i < QVK_VIEW_STORAGES; i++)
-		b[n++] = (VkDescriptorSetLayoutBinding) {8 + i, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1, all, NULL};
-	for (i = 0; i < QVK_VIEW_IMAGES; i++)
-		b[n++] = (VkDescriptorSetLayoutBinding) {16 + i, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, all, NULL};
-	sets[0] = viewlayout = MakeLayout (b, n, 0, "the view's set");
-	sets[1] = vk_table_layout;
-	n = 0;
-	for (i = 0; i < 16; i++)
-		b[n++] = (VkDescriptorSetLayoutBinding) {i, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1, all, NULL};
-	for (i = 0; i < 8; i++)
-		b[n++] = (VkDescriptorSetLayoutBinding) {16 + i, VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 1, VK_SHADER_STAGE_COMPUTE_BIT, NULL};
-	for (i = 0; i < 2; i++)
-		b[n++] = (VkDescriptorSetLayoutBinding) {24 + i, VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, 1, VK_SHADER_STAGE_FRAGMENT_BIT, NULL};
-	blockmoves = vk_on11 && vk_limits.maxDescriptorSetUniformBuffersDynamic > QVK_VIEW_BLOCKS;
-	b[n++] = (VkDescriptorSetLayoutBinding) {31, BlockType (), 1, all, NULL};
-	sets[2] = drawlayout = MakeLayout (b, n, vk_on11 ? 0 : VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT, "a draw's set");
-
+	uint32_t i, k;
 	numown = 0;
 	memset (owncount, 0, sizeof (owncount));
 	if (vk_pack_own_textures ())
@@ -514,11 +488,50 @@ void vk_sets_open (void)
 				}
 		for (i = 0; i < numown; i++)
 		{
-			b[i] = (VkDescriptorSetLayoutBinding) {i, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, q_max (owncount[i], 1u), all, NULL};
-			total += b[i].descriptorCount;
+			owncount[i] = q_max (owncount[i], 1u);
+			total += owncount[i];
 		}
 		if (total > MOST_OWN)
 			Sys_Error ("The programs' own textures need a set of %u descriptors, more than %d", total, MOST_OWN);
+		return total;
+	}
+	return 0;
+}
+
+void vk_sets_open (void)
+{
+	const VkShaderStageFlags	 all = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT | VK_SHADER_STAGE_COMPUTE_BIT;
+	const VkPushConstantRange	 push = {all, 0, 128};
+	VkDescriptorSetLayoutBinding b[MOST_OWN];
+	VkDescriptorSetLayout		 sets[4];
+	uint32_t					 n = 0, i, most = 256;
+	VkPipelineLayoutCreateInfo	 info = {
+		  .sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO, .setLayoutCount = 3, .pSetLayouts = sets, .pushConstantRangeCount = 1, .pPushConstantRanges = &push};
+
+	for (i = 0; i < QVK_VIEW_BLOCKS; i++)
+		b[n++] = (VkDescriptorSetLayoutBinding) {i, VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC, 1, all, NULL};
+	for (i = 0; i < QVK_VIEW_STORAGES; i++)
+		b[n++] = (VkDescriptorSetLayoutBinding) {8 + i, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1, all, NULL};
+	for (i = 0; i < QVK_VIEW_IMAGES; i++)
+		b[n++] = (VkDescriptorSetLayoutBinding) {16 + i, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, 1, all, NULL};
+	sets[0] = viewlayout = MakeLayout (b, n, 0, "the view's set");
+	sets[1] = vk_table_layout;
+	n = 0;
+	for (i = 0; i < QVK_DRAW_BUFFERS; i++)
+		b[n++] = (VkDescriptorSetLayoutBinding) {i, VK_DESCRIPTOR_TYPE_STORAGE_BUFFER, 1, all, NULL};
+	for (i = 0; i < QVK_DRAW_IMAGES; i++)
+		b[n++] = (VkDescriptorSetLayoutBinding) {16 + i, VK_DESCRIPTOR_TYPE_STORAGE_IMAGE, 1, VK_SHADER_STAGE_COMPUTE_BIT, NULL};
+	for (i = 0; i < QVK_DRAW_INPUTS; i++)
+		b[n++] = (VkDescriptorSetLayoutBinding) {24 + i, VK_DESCRIPTOR_TYPE_INPUT_ATTACHMENT, 1, VK_SHADER_STAGE_FRAGMENT_BIT, NULL};
+	blockmoves = vk_on11 && vk_limits.maxDescriptorSetUniformBuffersDynamic > QVK_VIEW_BLOCKS;
+	b[n++] = (VkDescriptorSetLayoutBinding) {31, BlockType (), 1, all, NULL};
+	sets[2] = drawlayout = MakeLayout (b, n, vk_on11 ? 0 : VK_DESCRIPTOR_SET_LAYOUT_CREATE_PUSH_DESCRIPTOR_BIT, "a draw's set");
+
+	// Set 3's bindings and the device limits must use the same widths, including holes.
+	if (vk_pack_own_textures ())
+	{
+		for (i = 0; i < numown; i++)
+			b[i] = (VkDescriptorSetLayoutBinding) {i, VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER, owncount[i], all, NULL};
 		sets[3] = ownlayout = MakeLayout (b, numown, 0, "a draw's own textures");
 		info.setLayoutCount = 4;
 	}

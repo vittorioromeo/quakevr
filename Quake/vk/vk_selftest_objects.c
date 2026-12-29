@@ -1061,11 +1061,47 @@ static void RuntimeDepth (void)
 	Settle ();
 }
 
+static void LayoutLimits (void)
+{
+	const uint32_t own = 3, ordinary = QVK_VIEW_IMAGES + own, total = ordinary + QVK_TABLE_SAMPLERS;
+	VkPhysicalDeviceLimits l = {.maxPushConstantsSize = 128, .maxPerStageDescriptorStorageBuffers = 32, .maxPerStageDescriptorStorageImages = 8,
+		.maxPerStageDescriptorSampledImages = ordinary, .maxDescriptorSetSampledImages = ordinary, .maxPerStageDescriptorSamplers = ordinary,
+		.maxDescriptorSetSamplers = ordinary, .maxDescriptorSetUniformBuffersDynamic = 8, .maxFragmentInputComponents = 128};
+	VkPhysicalDeviceDescriptorIndexingProperties d = {.maxPerStageDescriptorUpdateAfterBindSamplers = total, .maxDescriptorSetUpdateAfterBindSamplers = total,
+		.maxDescriptorSetUpdateAfterBindSampledImages = 8192, .maxPerStageDescriptorUpdateAfterBindSampledImages = 8192,
+		.maxPerStageUpdateAfterBindResources = 8192, .maxUpdateAfterBindDescriptorsInAllPools = 8192};
+	char lacks[512] = "";
+	vk_check ((vkCmdPushDescriptorSetKHR == NULL) == vk_on11, "the push descriptor entry point matches the active draw path");
+	vk_layout_limits (&l, &d, true, 0, own, lacks, sizeof (lacks));
+	vk_check (!*lacks, "a 1.1 device without push descriptors meets the layout limits: %s", lacks);
+	vk_layout_limits (&l, &d, false, QVK_DRAW_DESCRIPTORS - 1, own, lacks, sizeof (lacks));
+	vk_check (strstr (lacks, "pushed descriptors") != NULL, "the PC requires the complete draw set");
+	*lacks = 0;
+	vk_layout_limits (&l, &d, false, QVK_DRAW_DESCRIPTORS, own, lacks, sizeof (lacks));
+	vk_check (!*lacks, "the exact limits suffice for the PC: %s", lacks);
+
+#define SHORT_ONE(field, message) do { \
+		*lacks = 0; \
+		--field; \
+		vk_layout_limits (&l, &d, true, 0, own, lacks, sizeof (lacks)); \
+		vk_check (strstr (lacks, message) != NULL, "one short on " #field ": %s", lacks); \
+		++field; \
+	} while (0)
+	SHORT_ONE (l.maxPerStageDescriptorSamplers, "samplers in a stage");
+	SHORT_ONE (l.maxDescriptorSetSamplers, "samplers across sets");
+	SHORT_ONE (l.maxPerStageDescriptorSampledImages, "sampled images in a stage");
+	SHORT_ONE (l.maxDescriptorSetSampledImages, "sampled images across sets");
+	SHORT_ONE (d.maxPerStageDescriptorUpdateAfterBindSamplers, "samplers in a stage including the table");
+	SHORT_ONE (d.maxDescriptorSetUpdateAfterBindSamplers, "samplers across sets including the table");
+#undef SHORT_ONE
+}
+
 void vk_selftest_objects (void)
 {
 	const int p = COM_CheckParm ("-vkseed");
 	seed = 0x9E3779B97F4A7C15ull + (p && p + 1 < com_argc ? (uint64_t) Q_atoi (com_argv[p + 1]) : 0);
 	made = written = grown = gone = compared = 0;
+	LayoutLimits ();
 	Small ();
 	Runtime ();
 	RuntimeDepth ();

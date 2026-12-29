@@ -271,6 +271,12 @@ extern vk_stream_state vk_states[QVK_STREAMS];
 VkPipelineStageFlags2 vk_dispatch_waits (const qvk_cmd *c, const qvk_dispatch_desc *d); // whose reading a dispatch waits for, for the self-test
 
 // ---- vk_descriptor.c
+// Shared by the set builders, their pools and the device limit checks.
+enum { QVK_TABLE_SAMPLERS = 64, QVK_DRAW_BUFFERS = 16, QVK_DRAW_IMAGES = 8, QVK_DRAW_INPUTS = 2,
+       QVK_DRAW_DESCRIPTORS = QVK_DRAW_BUFFERS + QVK_DRAW_IMAGES + QVK_DRAW_INPUTS + 1 };
+uint32_t vk_sets_prepare (void); // maximum combined samplers of set 3 across the active shader pack
+uint32_t vk_layout_limits (const VkPhysicalDeviceLimits *limits, const VkPhysicalDeviceDescriptorIndexingProperties *indexing,
+                           bool mobile, uint32_t pushed, uint32_t own, char *lacks, size_t size);
 void vk_sets_open (void);
 void vk_sets_close (void);
 void vk_sets_frame (int frame);	// a frame opens: its sets are free

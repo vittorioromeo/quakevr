@@ -166,6 +166,17 @@ For a minimum of two images, an actual count of three and a requested 4× mode, 
 
 ### 2.11 P3 · Device admission disagrees with descriptor layout requirements
 
+**Resolved on `next`.** The desktop path requests push descriptors, checks their count
+and requires the entry point. The 1.1 path skips all three. Device selection now
+derives the ordinary combined sampler count from the view layout and optional
+per-program texture widths. It also checks the total including the 64 samplers in
+the update-after-bind table, per stage and across the pipeline layout. The
+[object tests](../../../Quake/vk/vk_selftest_objects.c) exercise the exact limits,
+one fewer of each type and zero push descriptors on the 1.1 profile. See the
+[pipeline layout rules](https://docs.vulkan.org/spec/latest/chapters/descriptorsets.html#VkPipelineLayoutCreateInfo).
+
+The original finding follows for reference.
+
 [vk_device.c](../../../Quake/vk/vk_device.c#L65) requires push descriptors on every profile and [checks their count](../../../Quake/vk/vk_device.c#L1115). [The Vulkan 1.1 draw path](../../../Quake/vk/vk_descriptor.c#L340) updates and binds normal sets, and its layout at line 496 lacks the push flag. Conversely, [the common view layout](../../../Quake/vk/vk_descriptor.c#L483) exposes [23 combined image samplers](../../../Quake/vk/qvk.h#L97) to every stage, plus the separate table and optional own-texture layout. The checks at lines 1098–1116 count sampled images without checking the corresponding sampler budgets.
 
 Derive admission checks from the active layouts, including [ordinary and update-after-bind sampler limits](https://docs.vulkan.org/refpages/latest/refpages/source/VkPipelineLayoutCreateInfo.html). Gate the extension, feature query and [function loader](../../../Quake/vk/vk_functions.inc#L103) together. Test mocked limits just below and exactly at each layout’s requirement and an otherwise capable 1.1 profile without push descriptors. I did not identify a specific failing headset model.
