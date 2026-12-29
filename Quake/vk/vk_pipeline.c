@@ -913,7 +913,7 @@ static VkPipeline Use (entry_t *e, const qvk_state *s, bool fresh, bool wait)
 	return e->pipeline;
 }
 
-VkPipeline vk_pipeline_of (const qvk_cmd *c, const qvk_state *s, bool wait)
+VkPipeline vk_pipeline (const qvk_cmd *c, const qvk_state *s)
 {
 	const vk_stream_state *st = &vk_states[c->stream];
 	const vk_shape		  *shape = vk_shape_of (c->signature);
@@ -933,21 +933,7 @@ VkPipeline vk_pipeline_of (const qvk_cmd *c, const qvk_state *s, bool wait)
 	}
 	k = KeyOf (s, c->signature, shape, st->flipped, st->numviewports > 1, c->chain[c->step].sample_shading, word);
 	e = Enter (&k);
-	return Use (e, s, numentries != before, wait);
-}
-
-VkPipeline vk_pipeline (const qvk_cmd *c, const qvk_state *s)
-{
-	vk_stream_state *st = &vk_states[c->stream];
-	const uint32_t	 many = st->numviewports > 1;
-	if (st->pipeline && st->signature == c->signature && st->epoch == vk_pipelines_epoch && st->many == many && !memcmp (&st->state, s, sizeof (*s)))
-		return st->pipeline;
-	st->pipeline = vk_pipeline_of (c, s, patient);
-	st->signature = c->signature;
-	st->epoch = vk_pipelines_epoch;
-	st->many = many;
-	st->state = *s;
-	return st->pipeline;
+	return Use (e, s, numentries != before, patient);
 }
 
 VkPipeline vk_compute (uint16_t program)

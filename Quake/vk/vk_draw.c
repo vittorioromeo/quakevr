@@ -207,24 +207,17 @@ static VkPipeline Pipeline (const qvk_cmd *c, vk_stream_state *st, const qvk_sta
 	memset (words, 0, sizeof (words));
 	memcpy (words, s, sizeof (*s));
 	k = (uint32_t) (((words[0] ^ words[1] * 0x9E3779B97F4A7C15ull ^ c->signature) * 0x9E3779B97F4A7C15ull) >> 58);
-	if (last[k].pipeline && last[k].epoch == vk_pipelines_epoch && last[k].signature == c->signature && last[k].shading == shading && last[k].many == many &&
-		last[k].flipped == flipped && !memcmp (&last[k].state, s, sizeof (*s)))
+	if (!last[k].pipeline || last[k].epoch != vk_pipelines_epoch || last[k].signature != c->signature || last[k].shading != shading || last[k].many != many ||
+		last[k].flipped != flipped || memcmp (&last[k].state, s, sizeof (*s)))
 	{
-		st->pipeline = last[k].pipeline;
-		st->signature = c->signature;
-		st->epoch = vk_pipelines_epoch;
-		st->many = many;
-		st->state = *s;
-		return st->pipeline;
+		last[k] = (lastpipeline_t) {*s, c->signature, vk_pipelines_epoch, shading, many, flipped, vk_pipeline (c, s)};
 	}
-	last[k].pipeline = vk_pipeline (c, s);
-	last[k].state = *s;
-	last[k].signature = c->signature;
-	last[k].epoch = vk_pipelines_epoch;
-	last[k].shading = shading;
-	last[k].many = many;
-	last[k].flipped = flipped;
-	return last[k].pipeline;
+	st->pipeline = last[k].pipeline;
+	st->signature = c->signature;
+	st->epoch = vk_pipelines_epoch;
+	st->many = many;
+	st->state = *s;
+	return st->pipeline;
 }
 
 ////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////
