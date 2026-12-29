@@ -14,10 +14,27 @@
 
 #pragma once
 
+#include <glm/geometric.hpp>
+#include <glm/vec3.hpp>
+#include "Zancle/Math/MinMax.hpp"
+
 struct edict_s; // (the game's edict, global: declared here so the elaborated types below name it, not one of their own in this namespace)
 
 namespace qvr::armrun
 {
+
+// Head-relative velocities in m/s. Dot product and length are invariant under
+// the yaw rotation between the detector and the authoritative move.
+[[nodiscard]] inline bool mirrored(const glm::vec3& off, const glm::vec3& main)
+{
+    constexpr float share  = 0.5f;  // slower hand relative to the faster
+    constexpr float cosine = -0.5f; // at least 120 degrees apart
+    constexpr float least  = 0.3f;
+    const float     a      = glm::length(off);
+    const float     b      = glm::length(main);
+    const float     fast   = za::max(a, b);
+    return fast >= least && za::min(a, b) >= share * fast && glm::dot(off, main) <= cosine * a * b;
+}
 
 void init(); // registers vr_armrun_report, vr_armrun_test
 
@@ -44,11 +61,11 @@ void frame();
 
 // pouchspeed (his note vrtesthall_2026-12-04: "When I'm performing the arm swing sprint motions with my hands and arms,
 // it triggers the swoosh sound ... Only if I'm actually doing a punch or a slap"): whether `player` (the game's edict)
-// is the local headset player swinging his arms in turn as in running now, the stick moving him with the sprint on --
+// is this headset player swinging his arms in turn as in running now, the stick moving him with the sprint on --
 // a good pump within the chain's gap, or the hands' motion alternating past the sprint's threshold -- so the melee's
 // whoosh and swish keep quiet (vr_melee_bash.cpp). A punch (one hand: alternation 0.5) or a swing standing still is
-// never this. Remote players' arms are their own clients' (false). (sprintsnd: also the hands mirroring each other this
-// move, armsInTurn's test: the very first swing, before a pump is judged.)
+// never this. Local and remote players use the same accepted movement sample. (sprintsnd: also the hands mirroring each
+// other this move, armsInTurn's test: the very first swing, before a pump is judged.)
 [[nodiscard]] bool runningArms(const struct edict_s* player);
 // sprintsnd (his note 2026-12-04: "if I'm swinging my arms to punch, even if I was running a split second ago, then it
 // should play the punching and slapping sound"): runningArms, and the two hands moving in turn this very move (the

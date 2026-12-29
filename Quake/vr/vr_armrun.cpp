@@ -81,12 +81,6 @@ constexpr float correlationLeast   = 0.01f; // (m/s)^2: hands moving less (both 
 constexpr float togetherShare      = 0.35f; // an alternation under this: the hands moving together (aiming)
 constexpr float axisSeed           = 0.70710678f; // the line's start, half forward, half up (never square to a swing)
 constexpr float firingHold         = 0.5f; // seconds after a shot that the hand is still firing (vr_armrun_firestop)
-// sprintsnd: the hands swinging in turn right now (armsInTurn): the slower at least this share of the faster's speed,
-// the two at least this far apart (cosine; -0.5: 120 degrees), the faster at least mirrorLeast m/s.
-constexpr float mirrorShare = 0.5f;
-constexpr float mirrorCos   = -0.5f;
-constexpr float mirrorLeast = 0.3f;
-
 // The hands' pump along the swing's line: one way (+1) or the other (-1) since its last turn.
 struct Pump
 {
@@ -346,16 +340,6 @@ void judge(Detector& d, const Pump& p)
     ++d.goodPumps;
     ++d.good;
     d.sinceGood = 0.f;
-}
-
-// sprintsnd: the two hands moving in turn this move (rel: the slower at least mirrorShare of the faster, the two at
-// least mirrorCos apart, the faster at least mirrorLeast): the sprint's pump, never one hand's blow.
-[[nodiscard]] bool mirroredNow(const Detector& d)
-{
-    const float a    = glm::length(d.rel[0]);
-    const float b    = glm::length(d.rel[1]);
-    const float fast = za::max(a, b);
-    return fast >= mirrorLeast && za::min(a, b) >= mirrorShare * fast && glm::dot(d.rel[0], d.rel[1]) <= mirrorCos * a * b;
 }
 
 // One frame of the hands' velocities against the head in the body's frame `rel` (m/s: x forward, y right, z up),
@@ -1258,12 +1242,12 @@ bool hosted::runningArmsImpl(int seat)
     }
     // (sprintsnd: or the hands mirroring each other this move: the very first swing, before a pump is judged)
     return d.swinging || d.intensity > 0.f || (d.good > 0 && d.sinceGood <= chainGap()) ||
-           d.alternation >= limits().alt || mirroredNow(d);
+           d.alternation >= limits().alt || mirrored(d.rel[0], d.rel[1]);
 }
 
 bool hosted::armsInTurnImpl(int seat)
 {
-    return runningArms(seat) && mirroredNow(detector);
+    return runningArms(seat) && mirrored(detector.rel[0], detector.rel[1]);
 }
 
 void hosted::noteSwishImpl(int seat)

@@ -2009,6 +2009,41 @@ def split_network(s):
     s.check("deltas resume", int(resumed["delta"]) > int(end["delta"]), str(resumed))
 
 
+def arm_strokes(s):
+    """A listen player and a delayed guest use the same motion for the melee sound gate."""
+    srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", lag=60, jitter=15)
+    for inst in (a, b):
+        inst.cmd("notarget; god; vr_armrun 1; vr_mock_armpump_amp 0.22; vr_mock_armpump 1.6; "
+                 "vr_mock_armpump_sync 0; vr_mock_armpump_one 0; vr_mock_stick off 0 1")
+
+    def observe():
+        # A pump passes through zero hand speed twice a cycle. Sample both halves.
+        seen = {ea: set(), eb: set()}
+        end = time.monotonic() + 0.85
+        while time.monotonic() < end:
+            for line in status(srv):
+                if line.startswith("mp_client:"):
+                    f = fields(line)
+                    ent = int(f["slot"]) + 1
+                    if ent in seen:
+                        seen[ent].add(int(f["stroke"]))
+        return seen
+
+    running = observe()
+    s.check("host and guest both pump their arms in turn", all(2 in v for v in running.values()), str(running))
+    a.cmd("vr_mock_stick off 0 0")
+    b.cmd("vr_mock_armpump_one 1")
+    time.sleep(0.35)
+    single = observe()
+    s.check("standing host's swings remain audible", single[ea] == {0}, str(single[ea]))
+    s.check("one moving hand cannot silence the guest's attack", bool(single[eb]) and 2 not in single[eb], str(single[eb]))
+    a.cmd("vr_mock_stick off 0 1")
+    b.cmd("vr_mock_stick off 0 0; vr_mock_armpump_one 0")
+    time.sleep(0.35)
+    stopped = observe()
+    s.check("only the moving player is running", 2 in stopped[ea] and stopped[eb] == {0}, str(stopped))
+
+
 def selfshot_listen(s):
     """The host still uses its posed hands while a flat guest is connected."""
     srv, _, b, _, _ = join(s, listen=True, flat="B")
@@ -17748,6 +17783,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             split_lifecycle(s)
         elif test == "mp_split_network":
             split_network(s)
+        elif test == "mp_arm_strokes":
+            arm_strokes(s)
         elif test == "mp_selfshot_listen":
             selfshot_listen(s)
         elif test == "mp_death_budget":
@@ -18103,6 +18140,7 @@ SUITE = [
     ("mp_split_render", ()),
     ("mp_split_network", ()),
     ("mp_selfshot_listen", ()),
+    ("mp_arm_strokes", ()),
     ("mp_death_budget", ()),
     ("mp_seat_matrix", ()),
     ("mp_seat_matrix_listen", ()),
