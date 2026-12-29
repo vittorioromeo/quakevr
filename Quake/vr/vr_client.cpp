@@ -2265,8 +2265,9 @@ extern "C" float VR_BeamLife(int ent)
 // main hands' lightning) start at that hand's muzzle and aim along the hand, keeping their length;
 // 2 and 3 (the grappling hook's rope) start vr_grapple_rope_depth inside it and end at the hook, where it is drawn. A
 // grappling gun lying about: its rope from its muzzle as drawn (thrownGunRopeStart).
-extern "C" int VR_UpdateBeam(int ent, float* start, float* end)
+extern "C" int VR_UpdateBeam(int ent, float* start, float* end, int* drawnHand)
 {
+    *drawnHand   = -1;
     const int id = (ent >> 16) - 1;
     if (!vrProtocol() || id < 0 || id > 3)
     {
@@ -2311,6 +2312,10 @@ extern "C" int VR_UpdateBeam(int ent, float* start, float* end)
         if (id < 2 && lancecharge::boltStart(cl.viewentity, hand, from, tip))
         {
             from = tip; // (the Crystal Lance: its bolt from its middle crystal's tip as drawn; its end kept on the aim)
+        }
+        else if (id < 2 && flatplay::active())
+        {
+            *drawnHand = hand; // shock::frame places this end once the gun has its sway, bob and turn lag.
         }
         start[0] = from.x;
         start[1] = from.y;

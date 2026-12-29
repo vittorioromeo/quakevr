@@ -34,6 +34,7 @@
 #include "vr_hands.hpp"
 #include "vr_avatar.hpp"
 #include "vr_flatplay.hpp"
+#include "cvars/vr_cvars_misc_f.hpp"
 #include "cvars/vr_cvars_adgun.hpp"
 #include "cvars/vr_cvars_misc_b.hpp"
 #include "cvars/vr_cvars_misc_d.hpp"
@@ -148,6 +149,9 @@ struct BeamSeen
 {
     glm::vec3 a{0.f}, b{0.f};
     int       frame{-10}; // host_framecount it was drawn in
+    int       hand{-1};   // local flatscreen lightning only
+    entity_t* segments{}; // this seat's temp entities, valid only in that frame
+    int       count{};
 };
 
 // What is a player's own: one of splitscreen's players struck, not all of them.
@@ -1403,6 +1407,45 @@ void measureArcs(int num, const za::Vector<glm::vec3>& tris, za::SizeT first, za
                static_cast<float>(clear) / n);
 }
 
+// The steady gun aims the bolt in CL_UpdateTEnts. Only now is its model posed. Carry the near
+// end with the actual muzzle, keeping the aim point, each segment's random roll and the server's trace.
+void followMuzzle(int index, BeamSeen& beam)
+{
+    glm::vec3 handle, muzzle;
+    if (view::heldWeaponLine(beam.hand, handle, muzzle))
+    {
+        const glm::vec3 line = beam.b - muzzle;
+        vec3_t          angles, dir;
+        geom::store(line, dir);
+        VectorAngles(dir, angles);
+        const float spacing = VR_BeamScale(beam.segments->model) * 30.f;
+        const float step    = spacing / za::max(0.001f, glm::distance(beam.b, beam.a));
+        for (int j = 0; j < beam.count; ++j)
+        {
+            entity_t& segment = beam.segments[j];
+            geom::store(muzzle + line * (step * static_cast<float>(j)), segment.origin);
+            segment.angles[PITCH] = -angles[PITCH]; // alias models pitch up
+            segment.angles[YAW]   = angles[YAW];
+        }
+#ifndef QVR_NO_TESTS
+        if (vr_flatplay_debug.value >= 2.f)
+        {
+            const glm::vec3 origin = geom::vec(beam.segments->origin);
+            const glm::vec3 direction = hands::forward({-beam.segments->angles[PITCH], beam.segments->angles[YAW], 0.f});
+            const glm::vec3 hit = origin + direction * glm::distance(origin, beam.b);
+            Con_Printf("flatbolt: hand %d count %d offset %.4f gap %.4f aim %.4f\n",
+                       beam.hand,
+                       beam.count,
+                       glm::distance(beam.a, muzzle),
+                       glm::distance(origin, muzzle),
+                       glm::distance(hit, beam.b));
+        }
+#endif
+        beam.a = muzzle;
+    }
+    VR_BeamLights(index, beam.segments->model, &beam.a.x, &beam.b.x);
+}
+
 void frame(const SeatStep& own, const WorldStep* world, const hands::State& s)
 {
     const int  seat = own.ctx().index();
@@ -1434,10 +1477,15 @@ void frame(const SeatStep& own, const WorldStep* world, const hands::State& s)
     Random rnd{static_cast<unsigned>(host_framecount) * 2246822519u + 7u};
     drawSelf(mine, s, rnd);
     drawStruck(mine.struck, s, rnd.seed ^ 0x2c1b3c6du); // (its own numbers: the others' as they were)
+    const int viewFrame = qvr::seat::lastStepFrame(seat);
     for (int i = 0; i < MAX_BEAMS; i++)
     {
-        const BeamSeen& b = mine.beams[i];
-        if (host_framecount - b.frame <= 1) // (drawn this frame, or the last if the view comes first)
+        BeamSeen& b = mine.beams[i];
+        if (b.frame == viewFrame && b.hand >= 0 && b.count > 0)
+        {
+            followMuzzle(i, b);
+        }
+        if (viewFrame - b.frame <= 1) // (drawn this frame, or the last if the view comes first)
         {
             drawBeamArcs(i, b.a, b.b);
         }
@@ -1614,13 +1662,20 @@ void registerCommands()
 
 // A lightning beam (Quake's bolt models: the lightning gun's, a shambler's, Chthon's) drawn this frame between these
 // ends: Quad Damage's arcs along it in the next view (vr_beam_arcs).
-extern "C" void VR_BeamDrawn(int index, qmodel_t* model, const float* start, const float* end)
+extern "C" void VR_BeamDrawn(int index, qmodel_t* model, const float* start, const float* end, int hand, entity_t* segments, int count)
 {
     if (index < 0 || index >= MAX_BEAMS || !model || !qvr::modelmeta::has(model, qvr::modelmeta::Trait::Bolt))
     {
         return;
     }
-    qvr::seat::withLocalSeat(CL_SeatIndex(), [&](const qvr::SeatCtx& ctx) {
-        qvr::shock::ownShocks.get(ctx).beams[index] = {qvr::geom::vec(start), qvr::geom::vec(end), host_framecount};
+    if (hand < 0 || count == 0)
+    {
+        VR_BeamLights(index, model, start, end);
+    }
+    qvr::seat::withLocalSeat(CL_SeatIndex(),
+                             [&](const qvr::SeatCtx& ctx)
+    {
+        qvr::shock::ownShocks.get(ctx)
+            .beams[index] = {qvr::geom::vec(start), qvr::geom::vec(end), host_framecount, hand, segments, count};
     });
 }

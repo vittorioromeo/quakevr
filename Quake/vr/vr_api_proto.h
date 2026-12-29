@@ -249,7 +249,8 @@ extern "C"
     float VR_BeamScale(struct qmodel_s* model); // CL_UpdateTEnts: scale of a beam's segments
     int VR_UpdateBeam(int    ent,
                       float* start,
-                      float* end); // CL_UpdateTEnts: moves the player's own beams with the gun; nonzero: a rope (no random roll)
+                      float* end,
+                      int* drawnHand); // Local lightning follows this hand in the view (-1 otherwise). Returns nonzero for rope.
     int VR_BeamGone(int ent); // CL_UpdateTEnts: nonzero if a hand's lightning outlived its gun there (thrown, dropped, holstered): ended at once
     float VR_BeamLife(int ent); // CL_ParseBeam: seconds a new beam keyed `ent` is drawn (Quake's 0.2; Dwell's Crystal
                                 // Lance's bolt lingers: vr_lancecharge.cpp)
@@ -264,11 +265,13 @@ extern "C"
                        struct qmodel_s* model,
                        const float*     start,
                        const float* end); // CL_UpdateTEnts: a lightning beam lights the room along its length (vr_beam_lights)
-    void VR_BeamDrawn(
-        int              index,
-        struct qmodel_s* model,
-        const float*     start,
-        const float* end); // CL_UpdateTEnts: a lightning beam's ends as drawn this frame: Quad Damage's arcs along it (vr_beam_arcs)
+    void VR_BeamDrawn(int              index,
+                      struct qmodel_s* model,
+                      const float*     start,
+                      const float*     end,
+                      int              hand,
+                      struct entity_s* segments,
+                      int count); // CL_UpdateTEnts: this frame's segments, lights and Quad Damage's arcs (vr_beam_arcs)
     void VR_WallTorchFlames(void); // CL_ReadFromServer, after the temp entities: the taken wall torches' flames (vr_walltorch.cpp)
     void VR_TestEffects(void); // ... vr_particle_test quake's explosion sprite (vr_client.cpp)
 #include "vr_modelmetadata.h"  // shared model identities/traits and loader invalidation
