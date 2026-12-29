@@ -34,6 +34,8 @@
 #include "Zancle/Math/Round.hpp"
 #include "vr_hands.hpp"
 #include "vr_seat.hpp"
+#include "vr_seat_observations.hpp"
+#include "vr_seat_ctx.hpp"
 #include "vr_fgfx.hpp"
 #include "vr_foegrab.hpp"
 #include "vr_flashlight.hpp"
@@ -65,6 +67,7 @@
 #include "Zancle/Math/Acos.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/Cos.hpp"
+#include "Zancle/Math/Fabs.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
@@ -116,8 +119,34 @@ struct Grab
     glm::vec3 from{0.f};      // where that lies, or set off from: what the palm turns to all the flight long
 };
 
+#ifndef QVR_NO_TESTS
+struct TorchNailTest
+{
+    int            seat{-1};
+    int            step{-1}; // -1 not running
+    int            frames{0};
+    testkit::Tally tally;
+    int            torch{0};          // the torch's client entity
+    int            lava{0}, plain{0}; // nails seen in flight, frames summed (a lava nail: progs/lspike.mdl)
+    float          onShare{-1.f};     // the lava share with the pose on
+    bool           shots{false};
+    float          was{1.f}; // vr_flat_torchnail before the test
+    int            wid{0};   // the nail weapon the right hand is given once the torch is taken (0: the scene's nailgun)
+    int            touched{0}; // frames the held flame touched you (walltorch::flameOnYou: vr_burn_self / vr_burn_drop)
+
+    void next()
+    {
+        ++step;
+        frames = lava = plain = 0;
+    }
+};
+#endif
+
 struct GrabState
 {
+#ifndef QVR_NO_TESTS
+    TorchNailTest torchTest;
+#endif
     Grab          grab[2];
     float         carry[2]{0.f, 0.f};    // the carry pose's share, before its ease
     float         bulk[2]{0.f, 0.f};     // the big thing's pose's share, before its ease
@@ -798,6 +827,7 @@ void torchNailPose(hands::State& s, int h)
     gs().torchNailMiss[h] = glm::length(d - shot * za::max(0.f, glm::dot(d, shot)));
 }
 
+#ifndef QVR_NO_TESTS
 // vr_flat_torchnail_test (flat-screen; the torchnail scene: vrtesthall, the nailgun in the right hand, a wall torch
 // ahead): the torch taken by E into the left hand, held at the muzzle (the pose eased in, the flame's point on the
 // shot's line), the nailgun fired a second: its nails come out lava nails; then vr_flat_torchnail 0, the torch back up,
@@ -806,36 +836,15 @@ void torchNailPose(hands::State& s, int h)
 // 29 the nail pistol). Add "shots" after the weapon id for pictures during the walking pitch sweep.
 // Each wait is on its condition, at most `testGiveUp` frames (a FAIL "timed out"). Ends
 // "flat_torchnail_test: N passed, M failed".
-struct TorchNailTest
-{
-    int            step{-1}; // -1 not running
-    int            frames{0};
-    testkit::Tally tally;
-    int            torch{0};          // the torch's client entity
-    int            lava{0}, plain{0}; // nails seen in flight, frames summed (a lava nail: progs/lspike.mdl)
-    float          onShare{-1.f};     // the lava share with the pose on
-    bool           shots{false};
-    float          was{1.f}; // vr_flat_torchnail before the test
-    int            wid{0};   // the nail weapon the right hand is given once the torch is taken (0: the scene's nailgun)
-    int            touched{0}; // frames the held flame touched you (walltorch::flameOnYou: vr_burn_self / vr_burn_drop)
-};
-TorchNailTest tnTest; // seat-shared: a test's own (one at a time)
 constexpr int testGiveUp = 600;
 constexpr int fireFrames = 72;
 
-void tnNext()
-{
-    tnTest.step++;
-    tnTest.frames = 0;
-    tnTest.lava = tnTest.plain = 0;
-}
-
 // The nails in flight this frame (the client's entities drawn this frame), lava and plain.
-void countNails()
+void countNails(TorchNailTest& t, const SeatCtx& ctx)
 {
-    for (int i = 1; i < cl.num_entities; i++)
+    for (int i = 1; i < ctx.client().num_entities; i++)
     {
-        const entity_t& e = cl_entities[i];
+        const entity_t& e = ctx.entities()[i];
         if (e.model == nullptr)
         {
             continue;
@@ -843,16 +852,16 @@ void countNails()
         const char* n = e.model->name;
         if (!q_strcasecmp(n, "progs/lspike.mdl"))
         {
-            tnTest.lava++;
+            t.lava++;
         }
         else if (!q_strcasecmp(n, "progs/spike.mdl") || !q_strcasecmp(n, "progs/s_spike.mdl"))
         {
-            tnTest.plain++;
+            t.plain++;
         }
     }
 }
 
-void tnLookAt(const glm::vec3& at)
+void tnLookAt(int seat, const glm::vec3& at)
 {
     const glm::vec3 d = at - hands::current().head;
     if (glm::length(d) < 1e-3f)
@@ -863,14 +872,12 @@ void tnLookAt(const glm::vec3& at)
     glm::vec3       side = glm::cross(fwd, glm::vec3{0.f, 0.f, 1.f});
     side                 = glm::length(side) > 1e-3f ? glm::normalize(side) : glm::vec3{0.f, -1.f, 0.f};
     const glm::vec3 a    = hands::anglesFromVectors(fwd, glm::cross(side, fwd));
-    cl.viewangles[0]     = a.x;
-    cl.viewangles[1]     = a.y;
-    cl.viewangles[2]     = 0.f;
+    seatobs::aim(seat, a.y, a.x);
 }
 
-void tnStep()
+void tnStep(const SeatCtx& ctx)
 {
-    TorchNailTest& t = tnTest;
+    TorchNailTest& t = gs().torchTest;
     t.frames++;
     const auto check = [&](bool ok, const char* what)
     {
@@ -896,9 +903,9 @@ void tnStep()
         case 0: // the scene placed: the nailgun in the right hand, the torch ahead
         {
             t.torch = 0;
-            for (int i = 1; i < cl.num_entities && t.torch == 0; i++)
+            for (int i = 1; i < ctx.client().num_entities && t.torch == 0; i++)
             {
-                if (cl_entities[i].model != nullptr && walltorch::isStick(cl_entities[i]))
+                if (ctx.entities()[i].model != nullptr && walltorch::isStick(ctx.entities()[i]))
                 {
                     t.torch = i;
                 }
@@ -906,8 +913,8 @@ void tnStep()
             if (flatplay::active() && nailGunIn(HAND_MAIN) && t.torch != 0)
             {
                 check(true, "the scene: the nailgun in the right hand, a wall torch ahead");
-                tnLookAt(geom::vec(cl_entities[t.torch].origin));
-                tnNext();
+                tnLookAt(t.seat, geom::vec(ctx.entities()[t.torch].origin));
+                t.next();
             }
             else
             {
@@ -916,7 +923,7 @@ void tnStep()
             break;
         }
         case 1: // looking at it (a few frames for the server to have the aim), E
-            tnLookAt(geom::vec(cl_entities[t.torch].origin));
+            tnLookAt(t.seat, geom::vec(ctx.entities()[t.torch].origin));
             if (t.frames == 4)
             {
                 Cbuf_AddText("vr_flat_fg_press\n");
@@ -924,12 +931,12 @@ void tnStep()
             if (t.frames > 4 && litTorchIn(HAND_OFF))
             {
                 check(true, "E took the lit torch into the left hand");
-                cl.viewangles[0] = 0.f;
+                seatobs::aim(t.seat, ctx.client().viewangles[YAW], 0.f);
                 if (t.wid != 0)
                 {
                     Cbuf_AddText(va("vr_test_give_wid %d; impulse 149\n", t.wid));
                 }
-                tnNext();
+                t.next();
             }
             else
             {
@@ -937,15 +944,15 @@ void tnStep()
             }
             break;
         case 2: // the pose eased in
-            if ((t.wid == 0 || cl.stats[protocol::STAT_QVR_WEAPON] == t.wid) &&
+            if ((t.wid == 0 || ctx.client().stats[protocol::STAT_QVR_WEAPON] == t.wid) &&
                 geom::smooth01(gs().torchNail[HAND_OFF]) >= 1.f && gs().torchNailMiss[HAND_OFF] >= 0.f)
             {
                 const float expected = glm::length(glm::vec2{vr_flat_torchnail_out.value, vr_flat_torchnail_up.value});
                 const float miss     = gs().torchNailMiss[HAND_OFF];
-                check(miss <= vr_burn_nail_reach.value && za::abs(miss - expected) < 0.5f,
+                check(miss <= vr_burn_nail_reach.value && za::fabs(miss - expected) < 0.5f,
                       va("flame within ignition reach at the configured offset (%.2f units, expected %.2f)", miss, expected));
                 Cbuf_AddText("vr_flat_fg_report\nscreenshot\n+attack\n"); // (his review: the torch at the muzzle)
-                tnNext();
+                t.next();
             }
             else
             {
@@ -954,7 +961,7 @@ void tnStep()
             break;
         case 3: // fired a second (counted frames), the pose on
         case 5: // ... and off
-            countNails();
+            countNails(t, ctx);
             if (t.step == 3)
             {
                 t.touched += walltorch::contact(t.torch, HAND_OFF).parts != 0 ? 1 : 0;
@@ -982,15 +989,15 @@ void tnStep()
                     check(all > 0 && share < t.onShare - 0.5f,
                           va("with vr_flat_torchnail 0 far fewer (%.0f%% against %.0f%%)", share * 100.f, t.onShare * 100.f));
                 }
-                tnNext();
+                t.next();
             }
             break;
         case 4: // the pose eased out, the nails gone
-            countNails();
+            countNails(t, ctx);
             if (gs().torchNail[HAND_OFF] <= 0.f && t.lava + t.plain == 0)
             {
                 Cbuf_AddText("screenshot\n+attack\n"); // (his review: the torch as before)
-                tnNext();
+                t.next();
             }
             else
             {
@@ -1007,7 +1014,7 @@ void tnStep()
             const float pitch = f <= 108   ? za::min(90.f, 2.f * f)
                                 : f <= 260 ? za::max(-90.f, 90.f - 2.f * (f - 108))
                                            : za::min(0.f, -90.f + 2.f * (f - 260));
-            cl.viewangles[0]  = flatplay::pitchClamp(pitch);
+            seatobs::aim(t.seat, ctx.client().viewangles[YAW], flatplay::pitchClamp(pitch));
             if (f == 117 || f == 155)
                 Cbuf_AddText(f == 117 ? "+forward\n" : "-forward\n");
             const auto touch = walltorch::contact(t.torch, HAND_OFF);
@@ -1015,7 +1022,9 @@ void tnStep()
             if (t.shots && (f == 70 || f == 145 || f == 230))
                 Cbuf_AddText("screenshot\n");
             if (touch.parts && t.touched == 1)
-                Con_Printf("flat_torchnail_test: first contact at pitch %.1f (parts %u)\n", cl.viewangles[0], touch.parts);
+                Con_Printf("flat_torchnail_test: first contact at pitch %.1f (parts %u)\n",
+                           ctx.client().viewangles[PITCH],
+                           touch.parts);
             if (f == 310)
             {
                 check(litTorchIn(HAND_OFF) && t.touched == 0,
@@ -1024,7 +1033,7 @@ void tnStep()
                          t.touched));
                 if (t.step == 6)
                     Cbuf_AddText("tune vr_flat_torchnail 1\n");
-                tnNext();
+                t.next();
             }
             break;
         }
@@ -1038,14 +1047,17 @@ void tnStep()
 
 void torchNailTest_f()
 {
+    auto& tnTest = gs().torchTest;
     tnTest       = TorchNailTest{};
     tnTest.step  = 0;
+    tnTest.seat  = Cmd_LocalSeat();
     tnTest.was   = vr_flat_torchnail.value;
     tnTest.shots = Cmd_Argc() >= 3 && !q_strcasecmp(Cmd_Argv(2), "shots");
     tnTest.wid   = Cmd_Argc() >= 2 ? Q_atoi(Cmd_Argv(1)) : 0; // (7 the super nailgun, 29 the nail pistol)
     Cbuf_AddText("tune vr_flat_torchnail 1\n");
     Con_Printf("flat_torchnail_test: started\n");
 }
+#endif
 
 } // namespace
 
@@ -1090,7 +1102,9 @@ void init()
     }));
     Cmd_AddCommand("vr_flat_fg_report", flatfgrabReport_f);
     Cmd_AddCommand("vr_flat_fg_press", press_f);
+#ifndef QVR_NO_TESTS
     Cmd_AddCommand("vr_flat_torchnail_test", torchNailTest_f);
+#endif
 }
 
 bool lay(int h, int ent, glm::vec3& pos, glm::quat& rot)
@@ -1322,8 +1336,10 @@ void frame(bool on)
         const float nailEase  = static_cast<float>(dt) / za::max(0.02f, vr_flat_torchnail_time.value);
         gs().torchNail[h]     = za::clamp(gs().torchNail[h] + (torchNail ? nailEase : -nailEase), 0.f, 1.f);
     }
-    if (tnTest.step >= 0)
-        tnStep();
+#ifndef QVR_NO_TESTS
+    if (gs().torchTest.step >= 0)
+        seat::withLocalSeat(gs().torchTest.seat, tnStep);
+#endif
     // (flathand2: the grab's hand is flathand's Grab user's while it turns out and pulls; flat play is seat 1's alone.)
     if (flatplay::active())
     {

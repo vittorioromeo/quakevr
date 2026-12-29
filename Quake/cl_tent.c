@@ -80,7 +80,7 @@ void CL_InitTEnts (void)
 CL_ParseBeam
 =================
 */
-static void CL_ParseBeam (qmodel_t *m, qboolean lightning)
+static void CL_ParseBeam (qmodel_t *m, qboolean lightning) // QVR: distinguish fire from grapple ropes
 {
 	int		ent;
 	vec3_t	start, end;
@@ -97,6 +97,7 @@ static void CL_ParseBeam (qmodel_t *m, qboolean lightning)
 	end[0] = MSG_ReadCoord (cl.protocolflags);
 	end[1] = MSG_ReadCoord (cl.protocolflags);
 	end[2] = MSG_ReadCoord (cl.protocolflags);
+	// QVR BEGIN: ozone and one shared foliage interaction per received beam
 	VR_ImpactBeam (m, ent, start, end); // QVR: the thunderbolt's ozone haze where it plays
 	if (!CL_SeatFxRepeat ())
 	{
@@ -105,6 +106,7 @@ static void CL_ParseBeam (qmodel_t *m, qboolean lightning)
 		else
 			VR_AmbWebsShot (start, end);
 	}
+	// QVR END
 
 // override any beam with the same entity
 	for (i=0, b=cl_beams ; i< MAX_BEAMS ; i++, b++)
@@ -296,20 +298,20 @@ void CL_ParseTEnt (void)
 		break;
 
 	case TE_LIGHTNING1:				// lightning bolts
-		CL_ParseBeam (Mod_ForName("progs/bolt.mdl", true), true);
+		CL_ParseBeam (Mod_ForName("progs/bolt.mdl", true), true); // QVR: lightning
 		break;
 
 	case TE_LIGHTNING2:				// lightning bolts
-		CL_ParseBeam (Mod_ForName("progs/bolt2.mdl", true), true);
+		CL_ParseBeam (Mod_ForName("progs/bolt2.mdl", true), true); // QVR: lightning
 		break;
 
 	case TE_LIGHTNING3:				// lightning bolts
-		CL_ParseBeam (Mod_ForName("progs/bolt3.mdl", true), true);
+		CL_ParseBeam (Mod_ForName("progs/bolt3.mdl", true), true); // QVR: lightning
 		break;
 
 // PGM 01/21/97
 	case TE_BEAM:				// grappling hook beam
-		CL_ParseBeam (Mod_ForName("progs/beam.mdl", true), false);
+		CL_ParseBeam (Mod_ForName("progs/beam.mdl", true), false); // QVR: rope
 		break;
 // PGM 01/21/97
 

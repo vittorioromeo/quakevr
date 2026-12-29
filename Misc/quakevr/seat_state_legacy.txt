@@ -869,7 +869,7 @@ Quake/vr/vr_amb_fx.cpp|@cl_entities 5
 Quake/vr/vr_amb_fx.cpp|@cls 5
 Quake/vr/vr_amb_fx.cpp|@loop:for(inti=1;i<cl.num_entities;++i) 1
 Quake/vr/vr_amb_fx.cpp|@r_refdef 4
-Quake/vr/vr_amb_moss.cpp|@cl 23
+Quake/vr/vr_amb_moss.cpp|@cl 21
 Quake/vr/vr_amb_moss.cpp|@cl_entities 2
 Quake/vr/vr_amb_moss.cpp|@cl_numvisedicts 4
 Quake/vr/vr_amb_moss.cpp|@cl_visedicts 1
@@ -1911,10 +1911,8 @@ Quake/vr/vr_flatfeet.cpp|@cls 4
 Quake/vr/vr_flatfeet.cpp|@loop:for(intp=1;p<=cl.maxclients&&p<MAX_SCOREBOARD+1;p++) 1
 Quake/vr/vr_flatfeet.cpp|@r_refdef 12
 Quake/vr/vr_flatfeet.cpp|@seat::at 2
-Quake/vr/vr_flatfgrab.cpp|@cl 9
-Quake/vr/vr_flatfgrab.cpp|@cl_entities 6
-Quake/vr/vr_flatfgrab.cpp|@loop:for(inti=1;i<cl.num_entities&&t.torch==0;i++) 1
-Quake/vr/vr_flatfgrab.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 1
+Quake/vr/vr_flatfgrab.cpp|@cl 2
+Quake/vr/vr_flatfgrab.cpp|@cl_entities 1
 Quake/vr/vr_flatfgrab.cpp|@seat::current 1
 Quake/vr/vr_flatgrenade.cpp|@cl 4
 Quake/vr/vr_flatgrenade.cpp|@cl_entities 4
@@ -4718,7 +4716,6 @@ reviewed:Quake/vr/vr_flataimsens.cpp|test 1
 reviewed:Quake/vr/vr_flatfeet.cpp|bodyView 1
 reviewed:Quake/vr/vr_flatfeet.cpp|mesh 1
 reviewed:Quake/vr/vr_flatfeet.cpp|test 1
-reviewed:Quake/vr/vr_flatfgrab.cpp|tnTest 1
 reviewed:Quake/vr/vr_flathand_test.cpp|ht 1
 reviewed:Quake/vr/vr_flathdr.cpp|st 1
 reviewed:Quake/vr/vr_flatholster.cpp|carriedNames 1

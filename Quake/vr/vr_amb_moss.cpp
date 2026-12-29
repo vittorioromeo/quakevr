@@ -1168,11 +1168,17 @@ int cutAlong(const glm::vec3& a, const glm::vec3& b, const glm::vec3& vel)
     return false;
 }
 
+// All local views share the same world. Do not apply a late effect to chunks from the previous map.
+[[nodiscard]] bool currentWorld()
+{
+    return state.model && state.model == cl.worldmodel && state.worldGen == worldGeneration();
+}
+
 // A burn: the strands near it charred (kept for the map). The strands it burnt. `heard`: they are told to the fire's
 // sound and smoke (vr_burnfx.cpp).
 int burnAt(const glm::vec3& pos, const float radius, const bool heard = true)
 {
-    if (radius < 1.f || state.model != cl.worldmodel || vr_moss.value == 0.f)
+    if (radius < 1.f || !currentWorld() || vr_moss.value == 0.f)
     {
         return 0;
     }
@@ -1604,7 +1610,7 @@ struct Whole
 
 void info_f()
 {
-    if (!state.model || state.model != cl.worldmodel)
+    if (!currentWorld())
     {
         Con_Printf("vr_moss_info: no moss built (Hanging Moss off, or no map)\n");
         return;
@@ -1653,7 +1659,7 @@ void info_f()
 // the one whose lower part is nearest your eyes' height from a floor near it (a headset looks level).
 bool gotoStrand(const int nth, glm::vec3* strandOut)
 {
-    if (!state.model || state.model != cl.worldmodel)
+    if (!currentWorld())
     {
         return false;
     }
@@ -2492,7 +2498,7 @@ void testFrame()
 
 void burn(const glm::vec3& pos, const float radius)
 {
-    if (vr_moss_burn.value != 0.f && vr_moss.value != 0.f && state.model == cl.worldmodel &&
+    if (vr_moss_burn.value != 0.f && vr_moss.value != 0.f && currentWorld() &&
         (nearMoss(pos - glm::vec3{radius}, pos + glm::vec3{radius}) || reachesUngrown(pos, radius)))
     {
         (void)burnAt(pos, radius);
@@ -2501,7 +2507,7 @@ void burn(const glm::vec3& pos, const float radius)
 
 bool takesShots()
 {
-    return vr_moss.value != 0.f && cl.worldmodel && state.model == cl.worldmodel && !state.chunks.empty();
+    return vr_moss.value != 0.f && currentWorld() && !state.chunks.empty();
 }
 
 int shotLine(const glm::vec3& from, const glm::vec3& to)

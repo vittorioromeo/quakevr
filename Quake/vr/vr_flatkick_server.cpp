@@ -1912,13 +1912,13 @@ Contact contact(const edict_s* player, const glm::vec3& from, const glm::vec3& t
     float best = 1e30f;
     if (!tr.allsolid && tr.fraction < 1.f)
     {
-        const bool solid = !tr.ent || tr.ent == qcvm->edicts || static_cast<int>(tr.ent->v.solid) == SOLID_BSP;
+        c.ent            = tr.ent ? NUM_FOR_EDICT(tr.ent) : 0;
+        const bool solid = !c.ent || static_cast<int>(tr.ent->v.solid) == SOLID_BSP;
         // The monster sweep owns living targets. Prop pickup boxes are not physical contact surfaces.
         c.hit = solid || (tr.ent->v.takedamage && progs::fieldFloatOr(tr.ent, progs::fields().vr_shot_radius, 0.f) > 0.f);
         c.prop = !solid && c.hit;
-        if (c.hit || !box3d::isBox3DProp(NUM_FOR_EDICT(tr.ent)))
+        if (c.hit || !box3d::isBox3DProp(c.ent))
             best = tr.fraction * (len + radius);
-        c.ent    = tr.ent ? NUM_FOR_EDICT(tr.ent) : 0;
         c.point  = geom::vec(tr.endpos);
         c.normal = geom::vec(tr.plane.normal);
     }
