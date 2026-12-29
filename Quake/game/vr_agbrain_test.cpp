@@ -9,7 +9,7 @@
 //   305 shotsmeet (his words: "if I shoot the ogre hammer or ogre mace while being held by the ogres, my bullets go right
 //       through"): an armed ogre's saw, axe, hammer, mace and shotgun, each shot at its head and its haft with id's hitscan
 //       shotgun and super shotgun, nails, and AD's flying pellets (a shotgun's and a super shotgun's), lava nails,
-//       AD's plasma gun, the laser cannon; and a saw in its left hand beside a shotgun as well: how often it is disarmed. scratch1: tries of each (16); scratch2: only this weapon (its number + 1). AD's pellets need `vr_campaign_native ad`.
+//       AD's plasma gun, the laser cannon; and a saw in its left hand beside a shotgun as well: how often it is disarmed. scratch1: tries of each (16, axe 64); scratch2: only this weapon (its number + 1). AD's pellets need `vr_campaign_native ad`.
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
 #include "game_rt.h"
 #include "vr/vr_weapon_ids.h"
@@ -610,7 +610,10 @@ void VR_AGShots_Frame ()
 	G->vr_agt_grunt = G->world;
 	sm.phase = 0;
 	// (none disarmed yet: up to three times the tries before it counts as "never", 16 miss a rare one in 1 of 80 cells)
-	if (sm.tries >= Rounds (16) && (sm.disarmed > 0.0f || sm.wid >= kSwung || sm.tries >= 3 * Rounds (16)))
+	// The axe's narrow haft stops about 40% of nails and bolts. At 16
+	// trials, one shot can put it either side of half the reference rate.
+	const int rounds = Rounds (kWids[sm.wid] == WID_AXE ? 64 : 16);
+	if (sm.tries >= rounds && (sm.disarmed > 0.0f || sm.wid >= kSwung || sm.tries >= 3 * rounds))
 		MeetNext (G);
 }
 } // namespace qc

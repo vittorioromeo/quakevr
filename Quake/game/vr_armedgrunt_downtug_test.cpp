@@ -826,10 +826,8 @@ void VR_AGWS_Frame ()
 		Ent (p).set (&qfields::flags, (float)((int)E (p)->flags | (int)qk::FL_NOTARGET));
 		bi::cvar_set (QS ("vr_agrunt_shotdisarm_block"), Str (QI (bi::ftos (G->vr_agws_block).bits ())));
 		qc::VR_AGPT_Clear ();
-		int t90 = qc::VR_AGT_Spawn (qc::VR_AGWS_Wid (G->vr_agws_w), 200.0f).ofs ();
-		g_ = t90;
-		G->vr_agt_grunt = Ent (t90);
-		Ent (g_).set (&qfields::health, 5000.0f);
+		G->vr_agt_grunt = qc::VR_AGT_Spawn (qc::VR_AGWS_Wid (G->vr_agws_w), 200.0f);
+		G->vr_agt_grunt.set (&qfields::health, 5000.0f);
 		G->vr_agws_until = G->time + 0.400000006f;
 		G->vr_agt_step = 1.0f;
 		return;
@@ -863,9 +861,16 @@ void VR_AGWS_Frame ()
 			G->vr_agt_step = 0.0f;
 			return;
 		}
+		// Isolate weapon blocking. Hold the pose through the nail's flight
+		// and remove random armour that can absorb the control headshot.
+		qc::VR_AGST_Hold (Ent (g_), 1.0f);
+		Ent (g_).set (&qfields::velocity, glm::vec3 (0.0f));
 		qc::VR_AG_WeaponLine (Ent (w));
-		// (past its grip hand, short of its muzzle)
-		glm::vec3 mid = G->vr_ag_wa + ((G->vr_ag_wb - G->vr_ag_wa) * 0.699999988f);
+		// Past its grip hand, short of its muzzle. Fire the full spread from
+		// close enough for some pellets to hit even a narrow axe haft.
+		const float range = G->vr_agws_s == 3.0f ? 48.0f : 96.0f;
+		const float aim = G->vr_agws_s == 3.0f ? 0.85f : 0.7f;
+		const glm::vec3 mid = G->vr_ag_wa + (G->vr_ag_wb - G->vr_ag_wa) * aim;
 		glm::vec3 chest = E (g_)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (g_)->maxs.z * 0.349999994f));
 		glm::vec3 dir = chest - mid;
 		if (qbi::vlen (dir) < 4.0f)
@@ -874,23 +879,23 @@ void VR_AGWS_Frame ()
 			dir.z = 0.0f;
 		}
 		dir = qbi::normalize (dir);
-		glm::vec3 from = mid - (dir * 96.0f);
+		glm::vec3 from = mid - dir * range;
 		bi::traceline (from, mid, 1.0f, Ent (p));
 		if (G->trace_startsolid || (G->trace_fraction < 1.0f))
 		{
 			dir = qbi::normalize (mid - (E (p)->origin + E (p)->view_ofs));
-			from = mid - (dir * 96.0f);
+			from = mid - dir * range;
 		}
 		if (G->vr_agws_s >= 4.0f)
 		{
-			glm::vec3 head = E (g_)->origin + (glm::vec3 (0.0f, 0.0f, 1.0f) * (E (g_)->maxs.z - 5.0f));
+			const glm::vec3 head = E (g_)->origin + glm::vec3 (0.0f, 0.0f, E (g_)->maxs.z - 5.0f);
 			from = E (p)->origin + E (p)->view_ofs;
 			dir = qbi::normalize (head - from);
-			from = head - (dir * 96.0f);
+			from = head - dir * range;
 		}
 		float bt = bi::hitmodel_segment (Ent (g_), from, from + (dir * 300.0f), 0.0f, qk::HITCLASS_GUNS);
 		// (its body met this far beyond the weapon's line: negative before it)
-		G->vr_agws_body = bt < 0.0f ? 999.0f : (bt * 300.0f) - 96.0f;
+		G->vr_agws_body = bt < 0.0f ? 999.0f : bt * 300.0f - range;
 		G->vr_agws_h0 = E (g_)->health;
 		G->vr_agws_ab0 = G->vr_ags_absorbed;
 		qc::VR_AGWS_Fire (from, dir);

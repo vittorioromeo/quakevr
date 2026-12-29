@@ -587,69 +587,24 @@ void VR_AGS_TestFrame (float)
 Str VR_AGPJ_KindName (float k)
 {
 	QCPP_FN (VR_AGPJ_KindName);
-	int ternary, ternary_77501, ternary_77502, ternary_77503;
 	if (k == 0.0f)
-	{
-		ternary = QS ("nail").id ();
-		return Str (ternary);
-	}
+		return QS ("nail");
 	if (k == 1.0f)
-	{
-		ternary_77501 = QS ("super nail").id ();
-	}
-	else
-	{
-		if (k == 2.0f)
-		{
-			ternary_77502 = QS ("pistol nail").id ();
-		}
-		else
-		{
-			if (k == 3.0f)
-			{
-				ternary_77503 = QS ("lava nail").id ();
-			}
-			else
-			{
-				ternary_77503 = QS ("rocket").id ();
-			}
-			ternary_77502 = ternary_77503;
-		}
-		ternary_77501 = ternary_77502;
-	}
-	ternary = ternary_77501;
-	return Str (ternary);
+		return QS ("super nail");
+	if (k == 2.0f)
+		return QS ("pistol nail");
+	return k == 3.0f ? QS ("lava nail") : QS ("rocket");
 }
 
 // vr_armedgrunt_shot_test.qc:360
 Str VR_AGPJ_WhereName (float w)
 {
 	QCPP_FN (VR_AGPJ_WhereName);
-	int ternary, ternary_77501, ternary_77502;
-	// string(float w) VR_AGPJ_WhereName = { return w == 0 ? "on the gun" : w == 1 ? "on the forearm" : w == 2 ? "3 off" : "6 off"; };
 	if (w == 0.0f)
-	{
-		ternary = QS ("on the gun").id ();
-		return Str (ternary);
-	}
+		return QS ("on the gun");
 	if (w == 1.0f)
-	{
-		ternary_77501 = QS ("on the forearm").id ();
-	}
-	else
-	{
-		if (w == 2.0f)
-		{
-			ternary_77502 = QS ("3 off").id ();
-		}
-		else
-		{
-			ternary_77502 = QS ("6 off").id ();
-		}
-		ternary_77501 = ternary_77502;
-	}
-	ternary = ternary_77501;
-	return Str (ternary);
+		return QS ("on the hand");
+	return w == 2.0f ? QS ("3 off") : QS ("6 off");
 }
 
 // vr_armedgrunt_shot_test.qc:364
@@ -680,99 +635,95 @@ float VR_AGPJ_Damage (float k)
 	return qc::VR_WpnDmg (G->vr_agt_player, qvr::vr_dmg_nail.value, 9.0f);
 }
 
+namespace
+{
+glm::vec3 projectileDirection (Ent shooter, Ent target, glm::vec3 at, float where)
+{
+	if (where < 2.0f)
+		return qbi::normalize (at - (shooter->origin + shooter->view_ofs));
+	// Measure misses across the barrel, clear of the hand and torso.
+	const glm::vec3 to = target->origin - shooter->origin;
+	return qbi::normalize (glm::vec3 (-to.y, to.x, 0.0f));
+}
+} // namespace
+
 // vr_armedgrunt_shot_test.qc:379
 glm::vec3 VR_AGPJ_AimAt (Ent g_, Ent p, float w)
 {
 	QCPP_FN (VR_AGPJ_AimAt);
-	float ternary, ternary_77515;
 	if (w == 1.0f)
 	{
 		qc::VR_AGS_HandLine (g_, p);
-		return G->vr_ags_ha + ((G->vr_ags_hb - G->vr_ags_ha) * 0.699999988f);
+		return G->vr_ags_ha + (G->vr_ags_hb - G->vr_ags_ha) * 0.5f;
 	}
 	qc::VR_AG_WeaponLine (p);
-	glm::vec3 v0 = G->vr_ag_wb - G->vr_ag_wa;
-	if (G->vr_agpj_case >= 16.0f)
+	const glm::vec3 barrel = G->vr_ag_wb - G->vr_ag_wa;
+	const glm::vec3 at = G->vr_ag_wa + barrel * 0.75f;
+	if (w == 0.0f)
+		return at;
+
+	// Measure the distance from the drawn hull.
+	// Find the sightline through a gap of exactly 3 or 6 units, then fire a real
+	// projectile. The expected falloff and the measured disarm rolls stay independent.
+	const glm::vec3 off = qbi::normalize (barrel);
+	const glm::vec3 span = projectileDirection (G->vr_agt_player, g_, at, w) * 32.0f;
+	const float gap = w == 2.0f ? 3.0f : 6.0f;
+	float lo = 0.0f, hi = 24.0f;
+	for (int i = 0; i < 13; ++i)
 	{
-		ternary = 0.949999988f;
-	}
-	else
-	{
-		ternary = 0.75f;
-	}
-	glm::vec3 at = G->vr_ag_wa + (v0 * ternary);
-	if (w >= 2.0f)
-	{
-		glm::vec3 eye = E (G->vr_agt_player)->origin + E (G->vr_agt_player)->view_ofs;
-		glm::vec3 dir = qbi::normalize (at - eye);
-		glm::vec3 off = qbi::normalize (qc::VR_Cross (dir, G->vr_ag_wb - G->vr_ag_wa));
-		if (off.z > 0.0f)
-		{
-			off = off * -1.0f;
-		}
-		if (w == 2.0f)
-		{
-			ternary_77515 = 3.0f;
-		}
+		const float mid = (lo + hi) * 0.5f;
+		const glm::vec3 aim = at + off * mid;
+		const float gun = qc::VR_AGS_HullGap (g_, p, 1.0f, aim - span, aim + span, qvr::vr_agrunt_vol_shot_weapon.value);
+		const float hand = qc::VR_AGS_HullGap (g_, p, 2.0f, aim - span, aim + span, qvr::vr_agrunt_vol_shot_hand.value);
+		if (qbi::min_ (gun, hand) < gap)
+			lo = mid;
 		else
-		{
-			ternary_77515 = 6.0f;
-		}
-		at = at + (off * (qk::VR_AGS_W_RADIUS + ternary_77515));
+			hi = mid;
 	}
-	return at;
+	return at + off * hi;
 }
 
 // vr_armedgrunt_shot_test.qc:400
 void VR_AGPJ_Fire (Ent g_, Ent p, float k, float w)
 {
 	QCPP_FN (VR_AGPJ_Fire);
-	float ternary;
-	int e;
-	int pl = G->vr_agt_player.ofs ();
-	glm::vec3 at = qc::VR_AGPJ_AimAt (g_, p, w);
-	glm::vec3 dir = qbi::normalize (at - (E (pl)->origin + E (pl)->view_ofs));
-	// (a rocket's slow flight: from near, its target not moved meanwhile)
+	const Ent pl = G->vr_agt_player;
+	const glm::vec3 at = qc::VR_AGPJ_AimAt (g_, p, w);
+	const glm::vec3 dir = projectileDirection (pl, g_, at, w);
+	// Keep the target pose current through the near-miss and hand trials.
+	const float distance = k == 4.0f ? 24.0f : (w == 0.0f ? 256.0f : 64.0f);
+	const glm::vec3 from = at - dir * distance;
+	const SelfScope selfScope {pl};
 	if (k == 4.0f)
 	{
-		ternary = 64.0f;
+		const Ent e = bi::spawn ();
+		e.set (&qfields::owner, pl);
+		e.set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
+		e.set (&qfields::solid, qk::SOLID_BBOX);
+		e.set (&qfields::classname, QS ("missile"));
+		e.set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
+		e.set (&qfields::angles, bi::vectoangles (dir));
+		bi::setmodel (e, QS ("progs/missile.mdl"));
+		bi::setsize (e, glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
+		bi::setorigin (e, from);
+		e.set (&qfields::velocity, dir * 1000.0f);
+		e.set (&qfields::nextthink, G->time + 5.0f);
+		e.set (&qfields::think, game::Fn (fnum::SUB_Remove));
 	}
 	else
 	{
-		ternary = 256.0f;
-	}
-	glm::vec3 from = at - (dir * ternary);
-	const SelfScope selfScope {Ent (pl)};
-	if (k == 4.0f)
-	{
-		e = bi::spawn ().ofs ();
-		Ent (e).set (&qfields::owner, Ent (pl));
-		Ent (e).set (&qfields::movetype, qk::MOVETYPE_FLYMISSILE);
-		Ent (e).set (&qfields::solid, qk::SOLID_BBOX);
-		Ent (e).set (&qfields::classname, QS ("missile"));
-		Ent (e).set (&qfields::touch, game::Fn (fnum::T_MissileTouch));
-		Ent (e).set (&qfields::angles, bi::vectoangles (dir));
-		bi::setmodel (Ent (e), QS ("progs/missile.mdl"));
-		bi::setsize (Ent (e), glm::vec3 (0.0f, 0.0f, 0.0f), glm::vec3 (0.0f, 0.0f, 0.0f));
-		bi::setorigin (Ent (e), from);
-		Ent (e).set (&qfields::velocity, dir * 1000.0f);
-		Ent (e).set (&qfields::nextthink, G->time + 5.0f);
-		Ent (e).set (&qfields::think, game::Fn (fnum::SUB_Remove));
-	}
-	else
-	{
-		e = qc::launch_spike (from, dir).ofs ();
+		const Ent e = qc::launch_spike (from, dir);
 		if (k == 1.0f)
 		{
-			Ent (e).set (&qfields::touch, game::Fn (fnum::superspike_touch));
+			e.set (&qfields::touch, game::Fn (fnum::superspike_touch));
 		}
 		if (k == 2.0f)
 		{
-			Ent (e).set (&qfields::touch, game::Fn (fnum::VR_NailPistol_SpikeTouch));
+			e.set (&qfields::touch, game::Fn (fnum::VR_NailPistol_SpikeTouch));
 		}
 		if (k == 3.0f)
 		{
-			Ent (e).set (&qfields::touch, game::Fn (fnum::lavaspike_touch));
+			e.set (&qfields::touch, game::Fn (fnum::lavaspike_touch));
 		}
 	}
 }
@@ -781,56 +732,31 @@ void VR_AGPJ_Fire (Ent g_, Ent p, float k, float w)
 void VR_AGPJ_Report ()
 {
 	QCPP_FN (VR_AGPJ_Report);
-	float t1 = F (77514); // (read before written on a path: the VM's slot)
-	float k = qbi::floor (G->vr_agpj_case / 4.0f);
-	float w = G->vr_agpj_case - (k * 4.0f);
-	float n = qbi::max_ (1.0f, G->vr_agpj_n);
-	float f = w == 2.0f
-	              ? qbi::max_ (0.0f, 1.0f - (3.0f / qbi::max_ (0.00999999978f, qvr::vr_agrunt_shotdisarm_proj_near.value)))
-	              : (w == 3.0f ? 0.0f : 1.0f);
-	f = w == 3.0f
-	        ? qbi::max_ (0.0f, 1.0f - (6.0f / qbi::max_ (0.00999999978f, qvr::vr_agrunt_shotdisarm_proj_near.value)))
-	        : f;
-	float want = qc::VR_AGPJ_Expect (qc::VR_AGPJ_Damage (k), f);
-	float mean = G->vr_agpj_csum / qbi::max_ (1.0f, G->vr_agpj_rolled);
-	float rate = G->vr_agpj_dis / n;
-	float t0 = qc::VR_AGPJ_KindName (k).bits ();
-	int t90 = qc::VR_AGPJ_WhereName (w).id ();
-	int what = bi::sprintf (QS ("%s %s: %g/%g disarmed (%.2f), rolls %g, chance %.3f"),
-	                        t0,
-	                        QF (t90),
-	                        G->vr_agpj_dis,
-	                        n,
-	                        rate,
-	                        G->vr_agpj_rolled,
-	                        mean)
-	               .id ();
-	float sd = qbi::sqrt ((want * (1.0f - want)) / n);
-	t0 = G->vr_agpj_rolled >= (n - 1.0f);
-	if (QI (t0))
-	{
-		t1 = qbi::fabs (mean - want) <= (w == 2.0f ? 0.0299999993f : 0.00999999978f);
-	}
-	t0 = t0 && t1;
-	if (QI (t0))
-	{
-		F (OFS_RETURN) = qbi::fabs (rate - want);
-		F (OFS_PARM0) = 0.119999997f;
-		F (OFS_PARM1) = 3.0f * sd;
-		t1 = F (OFS_RETURN);
-		QCPP_BUILTIN (716387, 2, 58); // max
-		t1 = t1 <= F (OFS_RETURN);
-	}
-	float ok = t0 && t1;
-	if (w == 3.0f)
-	{
-		ok = (G->vr_agpj_dis == 0.0f) && (G->vr_agpj_rolled == 0.0f);
-	}
-	if ((k == 2.0f) && (w == 0.0f))
-	{
-		ok = ok && (rate > 0.0f);
-	}
-	qc::VR_AGST_Check (Str (QI (bi::sprintf (QS ("%s, want %.3f:"), what, want).bits ())), ok);
+	const float k = qbi::floor (G->vr_agpj_case / 4.0f);
+	const float w = G->vr_agpj_case - k * 4.0f;
+	const float n = qbi::max_ (1.0f, G->vr_agpj_n);
+	const float gap = w == 2.0f ? 3.0f : (w == 3.0f ? 6.0f : 0.0f);
+	const float range = qbi::max_ (0.01f, qvr::vr_agrunt_shotdisarm_proj_near.value);
+	const float want = qc::VR_AGPJ_Expect (qc::VR_AGPJ_Damage (k), qbi::max_ (0.0f, 1.0f - gap / range));
+	const float mean = G->vr_agpj_csum / qbi::max_ (1.0f, G->vr_agpj_rolled);
+	const float rate = G->vr_agpj_dis / n;
+	const float sd = qbi::sqrt (want * (1.0f - want) / n);
+	bool ok = G->vr_agpj_rolled >= n - 1.0f && qbi::fabs (mean - want) <= (w == 2.0f ? 0.03f : 0.01f) &&
+	          qbi::fabs (rate - want) <= qbi::max_ (0.12f, 3.0f * sd);
+	if (w == 3.0f && gap >= range)
+		ok = G->vr_agpj_dis == 0.0f && G->vr_agpj_rolled == 0.0f;
+	if (k == 2.0f && w == 0.0f)
+		ok = ok && rate > 0.0f;
+
+	const Str what = bi::sprintf (QS ("%s %s: %g/%g disarmed (%.2f), rolls %g, chance %.3f"),
+	                              qc::VR_AGPJ_KindName (k),
+	                              qc::VR_AGPJ_WhereName (w),
+	                              G->vr_agpj_dis,
+	                              n,
+	                              rate,
+	                              G->vr_agpj_rolled,
+	                              mean);
+	qc::VR_AGST_Check (bi::sprintf (QS ("%s, want %.3f:"), what, want), float (ok));
 }
 
 // vr_armedgrunt_shot_test.qc:457
@@ -906,7 +832,7 @@ void VR_AGS_ProjTestFrame ()
 		G->vr_ags_last_chance = 0.0f;
 		qc::VR_AGPJ_Fire (Ent (g_), E (g_)->vr_ag_prop, k, w);
 		G->vr_agpj_step = 3.0f;
-		// (its flight: a nail's 256 units, a rocket's 64 at 1000 u/s)
+		// Allow the full flight and impact before reading the counters.
 		G->vr_agpj_until = G->time + 0.200000003f;
 		return;
 	}
@@ -918,8 +844,9 @@ void VR_AGS_ProjTestFrame ()
 	float won = G->vr_ags_disarms > G->vr_agpj_dis0;
 	G->vr_agpj_dis = G->vr_agpj_dis + won;
 	G->vr_agpj_shot = G->vr_agpj_shot + 1.0f;
-	// (a fresh grunt: disarmed, blasted)
-	G->vr_agpj_step = won || (k == 4.0f) || (E (g_)->health < 4000.0f) || QCPP_ENOT (E (g_)->vr_ag_prop) ? 1.0f : 2.0f;
+	// A fresh pose for every distance measurement. Previous impacts can
+	// flinch the arm several units between aiming and the projectile reaching it.
+	G->vr_agpj_step = 1.0f;
 	if (G->vr_agpj_shot >= G->vr_agpj_n)
 	{
 		qc::VR_AGPJ_Report ();
