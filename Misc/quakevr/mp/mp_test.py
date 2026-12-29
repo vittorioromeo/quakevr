@@ -273,7 +273,7 @@ import traceback
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 
-from mp_harness import GAMES, LINKS, TIMES, Instance, Session, StepFailed, fields, format_kinds, kind_rates  # noqa: E402
+from mp_harness import GAMES, KINDS, LINKS, TIMES, Instance, Session, StepFailed, fields, format_kinds, kind_rates  # noqa: E402
 from mp_harness import busy_ports, default_base, default_base_port, free_base_port, slowstart  # noqa: E402
 from mp_nat import Nat  # noqa: E402
 from mp_load import Load  # noqa: E402
@@ -734,27 +734,80 @@ def hoses(s, poison):
         srv.cmd("vr_ad_test 166")
         expect("dropped flail chain visible", lambda r: r["chains"] > 0)
 
-def armed(s):
-    """(B12) Six armed humanoids ahead of B in vrtesthall: what his link carries down, by kind, with their poses outside
-    his snapshot (vr_net_snapposes 0, as before) and in it; idle (both players notarget) and in combat (they shoot at
-    him, both god); then under a low rate (vr_net_rate): his link under it, his own state every frame, the nearest
-    humanoids' poses more often than the farthest's, nothing undecodable."""
-    srv, a, b, ea, eb = join(s, level="vrtesthall", srv_first="developer 1",
+def armed_players(s, **link):
+    """Two players and six armed grunts in the test hall, both players initially ignored."""
+    srv, a, b, ea, eb = join(s, level="vrtesthall", srv_first="developer 1", **link,
                              first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
     since = srv.mark()
     srv.cmd("vr_ragdoll_rig_hulls_test")
     _, verdict = srv.wait(r"rig_hulls: [0-9]+ passed, [0-9]+ failed", 20, since, "server rig bindings")
     s.check("the server can bind both hands before spawning the actors", ", 0 failed" in verdict, verdict)
-    b.ent = eb
     a.cmd("god; notarget")
     b.cmd("god; notarget")
     put_at(srv, b, eb, ARMED_B, 90)
     for dist in ARMED_SPAWNS:
-        # (ahead of the first player, A: an armed grunt rolling its own weapon; vr_physics_spawn, the server's console)
         since = srv.mark()
         srv.cmd("vr_physics_spawn monster_vr_grunt %d 0" % dist)
         _, made = srv.wait(r"vr_physics_spawn: \d+ monster_vr_grunt at", 20, since, "an armed grunt %d ahead" % dist)
         s.note("spawned: " + made.split("vr_physics_spawn: ")[1].strip())
+    return srv, a, b, eb
+
+
+def weak_link(s):
+    """Sustained combat on a 6 KB/s downlink with reorder, loss, delayed copies and late feedback."""
+    srv, a, b, eb = armed_players(s, lag=75, jitter=25, loss=0.02)
+    link = b.proxy
+    cap = 6000
+    b.cmd(f"vr_net_rate {cap}")
+    s.check("server applies the constrained rate", int(rate_until(srv, eb, cap) or 0) == cap)
+    link.duplicate_every = 5
+    a.cmd("notarget")
+    b.cmd("notarget")
+    sync_wait(srv, 0.6)
+    before = impulses_given(srv, eb)
+    first, old = snap_status(srv, eb), client_snap_status(b)
+    sent = 16
+    since = b.mark()
+    b.cmd("vr_net_bytes reset")
+    b.wait(r"mp_netbytes: ", 10, since)
+    start = link.snapshot()
+    for i in range(sent):
+        b.cmd(f"impulse {IMPULSE_PAIR[i % 2]}")
+        if not link.wait_packets("down", 50, 15):
+            raise StepFailed("guest stopped receiving while bandwidth was constrained")
+    elapsed = link.window(start, link.snapshot())
+    end, new = snap_status(srv, eb), client_snap_status(b)
+    link.duplicate_every = 0
+    s.metric("limited_link", elapsed)
+    since = b.mark()
+    b.cmd("vr_net_bytes")
+    _, usage = b.wait(r"mp_netbytes: ", 10, since)
+    offered = elapsed["down"]["offered_datagram_bytes_s"]
+    s.check("server datagrams within the soft budget before simulated loss", 0 < offered <= cap * RATE_SLACK,
+            f"{offered} B/s at a {cap} B/s cap, {elapsed['down']['pkts_s']} packets/s including reliable traffic")
+    s.check("armed enemy poses still arrive under sustained pressure", int(fields(usage)["snap_pose"]) > 0, usage)
+    s.check("delayed copies in both directions", min(link.copies.values()) > 10, str(link.copies))
+    s.check("snapshot budget actually held back updates", int(end["waited"]) > int(first["waited"]), str(end))
+    s.check("guest decoded fresh state throughout the constrained period",
+            int(new["decoded"]) - int(old["decoded"]) > 300 and new["bad"] == new["undecodable"] == "0" and
+            int(end["acked"]) > int(first["acked"]), str(new))
+    s.check("one authoritative impulse per press", before >= 0 and impulses_given(srv, eb) == before + sent)
+    b.cmd("vr_net_rate 80000")
+    s.check("normal bandwidth restored", int(rate_until(srv, eb, 80000) or 0) == 80000)
+    sync_wait(srv, 1)
+    final = client_snap_status(b)
+    s.check("fresh snapshots after recovery, without repeated presses",
+            final["bad"] == "0" and int(final["decoded"]) > int(new["decoded"]) and
+            impulses_given(srv, eb) == before + sent, str(final))
+
+
+def armed(s):
+    """(B12) Six armed humanoids ahead of B in vrtesthall: what his link carries down, by kind, with their poses outside
+    his snapshot (vr_net_snapposes 0, as before) and in it; idle (both players notarget) and in combat (they shoot at
+    him, both god); then under a low rate (vr_net_rate): his link under it, his own state every frame, the nearest
+    humanoids' poses more often than the farthest's, nothing undecodable."""
+    srv, a, b, eb = armed_players(s)
+    b.ent = eb
     # (their poses reach B: the bytes of them he read)
     seen = 0
     for _ in range(40):
@@ -16653,12 +16706,14 @@ def cpu_seconds(inst):
 def profile_lines(inst, seconds, what):
     """vr_profile_report over the last `seconds` -> its lines (the frame's zones, quakec's top functions)."""
     since = inst.mark()
-    inst.cmd("vr_profile_report %.1f" % seconds)
-    _, line = inst.wait(r"^views \(the rest is shared\)|vr_profile_report: no", 20, since, what)
-    if line.startswith("views"):
-        inst.wait(r"traces and builtins|GPU: \d+ frames|no GPU times", 10, since, what)
-    inst.mark()
-    return [l.rstrip() for l in inst.lines[since:] if l.strip()]
+    # Dedicated servers have neither rendering views nor GPU times. Bound the report by
+    # its own command buffer, including any optional sections the client can produce.
+    inst.cmd("vr_profile_report %.1f; echo mp_profile_done" % seconds)
+    end, _ = inst.wait(r"^mp_profile_done", 20, since, what)
+    lines = [line.rstrip() for line in inst.lines[since:end] if line.strip()]
+    if not any(line.startswith("vr_profile_report:") for line in lines):
+        raise StepFailed(f"{inst.name} did not emit {what}")
+    return lines
 
 
 def add_bots(a, since=0):
@@ -17030,8 +17085,16 @@ def soak_long(s, srv, a, b, minutes):
     the warm-up, the edicts stay bounded, the server keeps pace every minute, B's link stays under its bound, B's moves
     are not lost, nobody left. Samples: soak_long.txt."""
     rows = []
-    live_rows = []  # (B22) (minute, size, pages, blocks, live_kb, committed_kb): soak_live.txt
+    live_rows = {inst.name: [] for inst in (srv, a, b)}
     changed = {}  # (B21) each client's lines over the map change (--soak-change)
+    def byte_counts():
+        since = b.mark()
+        b.cmd("vr_net_bytes")
+        _, line = b.wait(r"mp_netbytes: ", 10, since, "soak traffic breakdown")
+        info = fields(line)
+        return {key: int(info.get(key, 0)) for key in (*KINDS, "unreliable")}
+
+    last_bytes = byte_counts()
     p_prev = b.proxy.snapshot()
     for m in range(1, minutes + 1):
         t0 = time.monotonic()
@@ -17052,6 +17115,11 @@ def soak_long(s, srv, a, b, minutes):
         row = {"minute": m, "pace": round(SOAK_LONG_SAMPLE / span, 3), "edicts": int(fields(ed)["used"]),
                "bodies": int(fields(bx)["bodies"]), "down": int(w["down"]["bytes_s"]), "up": int(w["up"]["bytes_s"]),
                "b_lost": int(fn.get("lost", 0)), "b_run": int(fn.get("run", 0)), "b_depth": int(fn.get("depth", 0))}
+        totals = byte_counts()
+        delta = {key: value - last_bytes[key] for key, value in totals.items()}
+        rates = kind_rates(totals if min(delta.values()) < 0 else delta, row["down"])
+        last_bytes = totals
+        row.update({key: value for key, value in rates.items() if value})
         # (B21) Box3D's live memory at the server, its contact manifolds' pools, the longest manifold count seen
         fm = fields(bm)
         row.update({"box3d_mb": float(fm.get("box3d", -1)), "pool_mb": float(fm.get("pool_mb", -1)),
@@ -17066,8 +17134,8 @@ def soak_long(s, srv, a, b, minutes):
             _, hl = inst.wait(r"vr_heap: process working set", 30, since, "%s's heap" % inst.name)
             hm = re.search(r"mimalloc reserved [\d.]+ MB, committed ([\d.]+) MB", hl)
             row["heap_" + inst.name] = float(hm.group(1)) if hm else -1.0
-        # (B22) the server's live blocks by size each minute (soak_live.txt): a leak is a size that keeps growing
-        row["live_server"] = heap_live(srv, live_rows, m)
+            # Compare actual live blocks with committed pages separately for each process.
+            row["live_" + inst.name] = heap_live(inst, live_rows[inst.name], m)
         if SOAK_HEAP_SITES and m == SOAK_LONG_WARMUP:
             # (B22) --heap-sites MIN:MAX: the server's blocks of that size traced from here to the end, by call stack
             srv.cmd("vr_heap_sites %s %s" % tuple(SOAK_HEAP_SITES.split(":")))
@@ -17090,7 +17158,8 @@ def soak_long(s, srv, a, b, minutes):
             _, hl = srv.wait(r"vr_heap: process working set", 30, since, "the server's heap after the change")
             hm = re.search(r"mimalloc reserved [\d.]+ MB, committed ([\d.]+) MB", hl)
             after = float(hm.group(1)) if hm else -1.0
-            heap_live(srv, live_rows, -m)  # (soak_live.txt's minute -m: just after the change)
+            for inst in (srv, a, b):
+                heap_live(inst, live_rows[inst.name], -m)  # negative minutes mark a completed map change
             s.metric("soak_long_change%d_heap_before_mb" % m, row["heap_server"])
             s.metric("soak_long_change%d_heap_after_mb" % m, after)
             s.metric("soak_long_change%d_box3d_after_mb" % m, float(fields(bm).get("box3d", -1)))
@@ -17107,9 +17176,11 @@ def soak_long(s, srv, a, b, minutes):
         n, _ = srv.wait(r"heap_sites_done", 120, since, "the server's live heap sites")
         with open(os.path.join(s.out, "soak_sites.txt"), "w", encoding="utf-8") as f:
             f.write("\n".join(srv.lines[since:n]) + "\n")
-    with open(os.path.join(s.out, "soak_live.txt"), "w", encoding="utf-8") as f:
-        for r in live_rows:
-            f.write("minute=%d size=%d pages=%d blocks=%d live_kb=%d committed_kb=%d reserved_kb=%d empty=%d\n" % r)
+    for name, sizes in live_rows.items():
+        file = "soak_live.txt" if name == "server" else f"soak_live_{name}.txt"
+        with open(os.path.join(s.out, file), "w", encoding="utf-8") as f:
+            for r in sizes:
+                f.write("minute=%d size=%d pages=%d blocks=%d live_kb=%d committed_kb=%d reserved_kb=%d empty=%d\n" % r)
     warm = rows[min(SOAK_LONG_WARMUP, len(rows)) - 1]
     last = rows[-1]
     for inst in (srv, a, b):
@@ -18236,6 +18307,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             melee(s)
         elif test == "mp_flatparry":
             flatparry(s)
+        elif test == "mp_weak_link":
+            weak_link(s)
         elif test == "mp_presses":
             presses(s)
         elif test == "mp_netcmds":
@@ -18471,8 +18544,8 @@ def print_bytes_table():
         g = lambda *names: sum(k.get(n, 0) for n in names)
         print("mp_bytes: %-20s up %6d (%4d)  down %6d (%4d)  %6d %6d %6d %6d %5d %5d %5d %5d" % (
             test, w["up"]["bytes_s"], w["up"]["mean_B"], w["down"]["bytes_s"], w["down"]["mean_B"],
-            g("snap_pose", "pose"), g("snap_ent", "ent"), g("snap_av", "avatar"), g("snap_cd", "snap_pred", "cd"),
-            g("snap_hdr"), g("sound", "tent"), g("rest"), g("reliable")))
+            g("snap_pose", "pose", "snap_rag"), g("snap_ent", "ent"), g("snap_av", "avatar"), g("snap_cd", "snap_pred", "cd"),
+            g("snap_hdr"), g("sound", "tent", "voice"), g("rest"), g("reliable")))
 
 
 SUITE = [
@@ -18549,6 +18622,7 @@ SUITE = [
     ("mp_melee", ()),
     ("mp_flatparry", ()),
     ("mp_netcmds", ()),
+    ("mp_weak_link", ()),
     ("mp_presses", ()),
     ("mp_moves", ()),
     ("mp_flatswim", ()),

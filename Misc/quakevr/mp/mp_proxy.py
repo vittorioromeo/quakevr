@@ -73,10 +73,15 @@ class Proxy:
         self.up.bind((HOST, 0))
         self.queue = []  # (due, seq, socket, address, packet)
         self.seq = 0
+        # Optional delayed copies of game datagrams, only after both local games have joined.
+        # The link measurements above count the originals the games sent.
+        self.duplicate_every = 0
+        self.copies = {"up": 0, "down": 0}
         self.stop_flag = False
         self.thread = None
         # Stats, per direction: packets, bytes (UDP payload), dropped; first and last packet time.
-        self.stats = {"up": [0, 0, 0, 0, 0], "down": [0, 0, 0, 0, 0]}  # packets, bytes, dropped, largest, datagrams
+        # Packets, bytes, dropped, largest, delivered datagrams, datagram bytes before simulated loss.
+        self.stats = {"up": [0] * 6, "down": [0] * 6}
         # (B16) the server gone silent: every packet down dropped while set (a crashed server, a link cut)
         self.blackout = False
         # (B25) the client gone silent at the server: every packet up dropped while set (a game hitched or stalled)
@@ -242,6 +247,7 @@ class Proxy:
         if not control_or_short(pkt):
             head = int.from_bytes(pkt[0:4], "big")
             if head & NETFLAG_UNRELIABLE:
+                st[5] += len(pkt)
                 self.last_unreliable[direction] = int.from_bytes(pkt[4:8], "big")
             elif direction == "down" and head & NETFLAG_DATA and self.chunk_sends is not None:
                 self.chunk_sends.setdefault(int.from_bytes(pkt[4:8], "big"), []).append(time.monotonic())
@@ -271,7 +277,13 @@ class Proxy:
         self.last = now
         self.seq += 1
         extra = self.reorder_extra_delay(pkt, direction)
-        heapq.heappush(self.queue, (now + self.delay() + extra, self.seq, sock, addr, pkt))
+        due = now + self.delay() + extra
+        heapq.heappush(self.queue, (due, self.seq, sock, addr, pkt))
+        repeat = self.duplicate_every
+        if repeat and not control and not control_or_short(pkt) and st[0] % repeat == 0:
+            self.seq += 1
+            self.copies[direction] += 1
+            heapq.heappush(self.queue, (due + 0.035, self.seq, sock, addr, pkt))
 
     def lose_move(self, pkt):
         """Whether this packet up is one of the moves to drop (drop_moves, drop_at_press)."""
@@ -355,7 +367,8 @@ class Proxy:
             n = b[1][d][0] - a[1][d][0]
             by = b[1][d][1] - a[1][d][1]
             out[d] = {"pkts_s": round(n / span, 1), "bytes_s": round(by / span), "mean_B": by // max(n, 1),
-                      "pkts": n, "datagrams": b[1][d][4] - a[1][d][4]}
+                      "pkts": n, "datagrams": b[1][d][4] - a[1][d][4],
+                      "offered_datagram_bytes_s": round((b[1][d][5] - a[1][d][5]) / span)}
         return out
 
     def summary(self):

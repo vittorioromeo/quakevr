@@ -82,5 +82,19 @@ foreach ($scenario in 'split_lifecycle','split_render','split_transition','split
   Acknowledgements use variable-length integers. A held hand sends all 11 groups on initialization
   and only changed groups thereafter.
 * The send rate is a soft budget. Mandatory records, reliable signon and bursts can exceed it.
-  Compare steady-state proxy windows separately from total signon traffic. Measure frame times on
-  target hardware with multiple views and active bodies before drawing conclusions about VR latency.
+  The server can hold a remote snapshot until the connection has half a tick of credit. At 72 Hz
+  it resumes within three ticks even under sustained pressure. It keeps one-shot events and muzzle
+  flashes for the next packet. Below two ticks of credit, the visibility filter omits individual
+  ambient pickup sparkles. Pickup bursts and combat effects retain their usual priority.
+* `weak_link` adds 75 ± 25 ms in each direction and drops 2% of packets. After join it duplicates
+  every fifth delivered packet with an extra 35 ms delay. Six armed grunts fight while the guest
+  sends 16 presses at 6,000 B/s. The check measures outgoing datagrams before loss and duplication,
+  verifies that enemy poses and acknowledgements still arrive, and counts each press on the server
+  including after recovery to 80,000 B/s. Three consecutive runs measured 5,986, 5,990 and
+  5,996 B/s before loss. The proxy also reports total traffic including reliable messages.
+* Bot equipment uses the recipient's skeleton for placement. Empty holsters omit fist models and
+  occupied bot slots have a constant body-relative transform. `soak --soak-minutes 15 --soak-change 5,10`
+  reports downlink bytes by category and samples live and committed memory on each process. Compare
+  the negative minutes in `soak_live*.txt` immediately after reload with the previous minute.
+  Measure frame times on target hardware with multiple views and active bodies before drawing
+  conclusions about VR latency.

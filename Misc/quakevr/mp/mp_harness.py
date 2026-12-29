@@ -54,9 +54,9 @@ def slowstart(part, test):
 
 
 # The kinds of B12's byte table (vr_net_bytes's fields): the snapshot's entries (the player state, entities, avatars, the
-# walk's state, the armed humanoids' poses, its header) and what goes outside it.
-KINDS = ("snap_cd", "snap_ent", "snap_av", "snap_pred", "snap_pose", "snap_hdr", "pose", "avatar", "ent", "cd", "sound",
-         "tent", "rest", "reliable")
+# walk's state, the armed humanoids' poses, ragdolls, its header) and what goes outside it.
+KINDS = ("snap_cd", "snap_ent", "snap_av", "snap_pred", "snap_pose", "snap_rag", "snap_hdr", "pose", "avatar", "ent", "cd", "sound",
+         "tent", "voice", "rest", "reliable")
 
 
 def kind_rates(kinds, down_bytes_s):
@@ -648,7 +648,8 @@ class Session:
             p.stop()
             self.note(p.summary())
             if p.first is not None and p.last is not None and p.last > p.first:
-                w = p.window((p.first, {d: [0, 0, 0, 0, 0] for d in ("up", "down")}), (p.last, p.stats))
+                initial = {direction: [0] * len(counts) for direction, counts in p.stats.items()}
+                w = p.window((p.first, initial), (p.last, p.stats))
                 self.metric("link_%d" % p.listen_port, w)
                 w["kinds"] = kind_rates(kinds, w["down"]["bytes_s"])
                 LINKS.append((self.test, w))

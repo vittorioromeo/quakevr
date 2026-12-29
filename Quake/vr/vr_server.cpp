@@ -85,6 +85,7 @@
 #include "vr_progs.hpp"
 #include "vr_debris.hpp"
 #include "vr_protocol.hpp"
+#include "vr_particles.hpp"
 #include "vr_netquat.hpp"
 #include "vr_cheats_scene.hpp"
 #include "vr_adtank_hosted.hpp"
@@ -1725,7 +1726,7 @@ constexpr float soundMargin     = 64.f; // units more
 
 // The broadcast's message at `at` (before `end`): its length and whether this client sees or hears it. False: not one
 // known (or not whole before `end`).
-[[nodiscard]] bool knownMessage(int at, int end, int c, int& len, bool& seen)
+[[nodiscard]] bool knownMessage(int at, int end, int c, bool tight, int& len, bool& seen)
 {
     const byte* d = sv.datagram.data;
     len           = 0;
@@ -1790,7 +1791,11 @@ constexpr float soundMargin     = 64.f; // units more
                     len = 2 + 3 * c + 3 + 1 + 2;
                     if (at + len > end)
                         return false;
-                    seen = pointSeen(coordsAt(d + at + 2));
+                    // Only the single ambient pickup sparkle yields to pressure. Keep holster bursts,
+                    // combat feedback and every other event, including unknown messages.
+                    seen = !(tight && d[at + len - 3] == static_cast<int>(particles::Preset::GunPickup) &&
+                             shortAt(d + at + len - 2) == 1) &&
+                           pointSeen(coordsAt(d + at + 2));
                     return true;
                 case QVR_SVC_TRACER: // [short entity][byte hand][coord3 from][coord3 to]
                     len = 2 + 2 + 1 + 6 * c;
@@ -1894,7 +1899,7 @@ struct FilteredBroadcast
 FilteredBroadcast filtered; // seat-shared: scratch for one server snapshot at a time
 
 template <class Visit>
-void visitBroadcast(Visit visit)
+void visitBroadcast(bool tight, Visit visit)
 {
     const auto& b    = datagrams.get().broadcastRoom;
     const int   c    = sv.datagram.cursize ? coordBytes() : 0;
@@ -1906,7 +1911,7 @@ void visitBroadcast(Visit visit)
         {
             int        len   = 0;
             bool       seen  = true;
-            const bool known = knownMessage(from, end, c, len, seen);
+            const bool known = knownMessage(from, end, c, tight, len, seen);
             if (!known)
                 len = end - from;
             if (!visit(BroadcastSlice{static_cast<za::U16>(from), static_cast<za::U16>(len), known}, seen))
@@ -1955,7 +1960,7 @@ void noteBroadcastEntitiesWalked()
 }
 
 // A remote snapshot reserves only visible events. No state survives VR_NoteClientSight.
-extern "C" int VR_PrepareBroadcast(const edict_t* clent)
+extern "C" int VR_PrepareBroadcast(const edict_t* clent, int tight)
 {
     auto& s = broadcastSight;
     if (vr_net_cullbroadcast.value == 0.f || !sv.worldmodel || s.clent != clent || s.time != qcvm->time)
@@ -1963,7 +1968,8 @@ extern "C" int VR_PrepareBroadcast(const edict_t* clent)
     auto& p = filtered;
     p.count = p.bytes = p.culled = 0;
     p.ready                      = true;
-    visitBroadcast([&](BroadcastSlice part, bool seen)
+    visitBroadcast(tight != 0,
+                   [&](BroadcastSlice part, bool seen)
     {
         if (!seen)
             p.culled += part.len;
@@ -2028,7 +2034,7 @@ static void writeBroadcast(sizebuf_t* msg, int local, const edict_t* clent, Held
             send(filtered.slices[i], true);
     }
     else
-        visitBroadcast(send);
+        visitBroadcast(false, send);
 }
 
 extern "C" void VR_WriteBroadcast(sizebuf_t* msg, int local, const edict_t* clent)

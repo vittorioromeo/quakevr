@@ -409,6 +409,7 @@ void logSent(ServerSlot& s, const Snapshot& sent)
     }
 }
 
+constexpr double snapTick  = 1.0 / 72.0;
 constexpr double rateBurst = 0.1; // s of his rate the bucket holds (at least a full datagram)
 constexpr int    netHeader = 8;   // NetQuake's datagram header (the bytes his link carries a datagram besides ours)
 
@@ -602,9 +603,8 @@ void holdPlayers(const Snapshot* base, za::U32 seq)
 
 bool serverSendsNow(client_t* client)
 {
-    const double     hz    = vr_net_sendhz.value;
-    constexpr double frame = 1.0 / 72.0;
-    if (hz <= 0.0 || hz >= 72.0 - 0.5 || !client || !client->netconnection || SV_IsLocalClient(client))
+    const double hz = vr_net_sendhz.value;
+    if (!client || !client->netconnection || SV_IsLocalClient(client))
     {
         return true;
     }
@@ -614,8 +614,19 @@ bool serverSendsNow(client_t* client)
     {
         return true; // (NetQuake's datagrams: each frame, as before)
     }
-    const double now = realtime, period = 1.0 / za::max(hz, 1.0);
-    if (s->nextSendAt >= 0.0 && now + 0.5 * frame < s->nextSendAt && s->nextSendAt - now <= 2.0 * period)
+    // On weak links even a datagram with only the player's own mandatory state can exceed
+    // his per-tick credit. Carry the events and flashes for a tick or two as for vr_net_sendhz.
+    // Always give him a fresh update within three ticks (unless the host chose a slower rate).
+    const double now = realtime, since = now - s->filledAt;
+    if (s->counts.rate > 0 && s->filledAt >= 0.0 && since >= 0.0 && since < 2.5 * snapTick &&
+        s->tokens + s->counts.rate * since < 0.5 * s->counts.rate * snapTick)
+    {
+        return false;
+    }
+    if (hz <= 0.0 || hz >= 72.0 - 0.5)
+        return true;
+    const double period = 1.0 / za::max(hz, 1.0);
+    if (s->nextSendAt >= 0.0 && now + 0.5 * snapTick < s->nextSendAt && s->nextSendAt - now <= 2.0 * period)
     {
         return false;
     }
@@ -735,7 +746,9 @@ void serverEnd(sizebuf_t* msg)
 
     // Its budget (B12): the room left after what is written and the broadcast to come (its events before poses, as when
     // the poses came after it; at most half), and under his rate what his bucket holds after them.
-    const int culledNow = bl.client && bl.client->edict ? VR_PrepareBroadcast(bl.client->edict) : sv.datagram.cursize;
+    // Spend the last two ticks' credit on combat and movement ahead of the recurring pickup sparkle.
+    const bool tight = bl.rate > 0 && s->tokens < bl.rate * (2.0 * snapTick);
+    const int culledNow = bl.client && bl.client->edict ? VR_PrepareBroadcast(bl.client->edict, tight) : sv.datagram.cursize;
     const int broadcast = za::min(culledNow + VR_HeldBroadcastBytes(bl.slot), room / 2); // (B13c: and held)
     int       budget    = room - broadcast;
     if (bl.rate > 0)
