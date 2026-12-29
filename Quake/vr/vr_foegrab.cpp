@@ -717,15 +717,17 @@ bool tryTake(edict_t* player, Holder& hd, int h, const VrMove& move)
     {
         if (debug(ZA_MATH_FABS(qcvm->time - hd.pressedAt[h]) < 1e-6 ? 1 : 3))
         {
-            Con_Printf("foegrab: %s hand grips at (%.1f %.1f %.1f): no living enemy within %.1f cm of its fist (%d spheres; the nearest %s%.1f cm)\n",
+            const float gap = za::min(found.nearestGap, found.nearestOver);
+            Con_Printf("foegrab: %s hand grips at (%.1f %.1f %.1f): no living enemy within %.1f cm of its fist (%d spheres%s)\n",
                        handName(h),
                        palm.x,
                        palm.y,
                        palm.z,
                        lenient / cm(),
                        static_cast<int>(fist.size()),
-                       found.nearestGap <= found.nearestOver ? "" : "over ",
-                       za::min(found.nearestGap, found.nearestOver) / cm());
+                       gap < 1e30f
+                           ? va("; the nearest %s%.1f cm", found.nearestGap <= found.nearestOver ? "" : "over ", gap / cm())
+                           : "");
         }
         return false;
     }
@@ -1424,12 +1426,18 @@ void limbRelease(edict_t* m, const char* why, bool shoved = false)
 // The hands of player `c` holding the ragdoll handOver gave them (the QC's held field and the engine's hold), 0: none.
 [[nodiscard]] int carryingHands(int c, edict_t* m)
 {
+    if (!m || m->free || !svs.clients[c].active)
+    {
+        return 0;
+    }
     edict_t* player = EDICT_NUM(c + 1);
     int      hands  = 0;
-    for (int h = 0; h < 2 && m && !m->free; h++)
+    for (int h = 0; h < 2; h++)
     {
-        const int heldOfs = progs::handFields(h).held;
-        hands += heldOfs >= 0 && fieldInt(player, heldOfs) == EDICT_TO_PROG(m) && box3d::ragdollHeld(player, h) == 1;
+        const int          heldOfs = progs::handFields(h).held;
+        box3d::RagdollHold grip;
+        hands += heldOfs >= 0 && fieldInt(player, heldOfs) == EDICT_TO_PROG(m) && box3d::ragdollHold(c + 1, h, grip) &&
+                 grip.num == NUM_FOR_EDICT(m) && !grip.tug;
     }
     return hands;
 }
@@ -1453,7 +1461,14 @@ void breakFree(int c, edict_t* m, bool shoved = false)
             box3d::ragdollRelease(player, h, glm::vec3{0.f});
         }
     }
-    const int  num  = hd.carried;
+    const int   num  = NUM_FOR_EDICT(m);
+    const float push = shoved ? za::clamp(vr_foegrab_shove_push.value, 0.f, 3.f) : -1.f;
+    // A joining hand can belong to a player whose carry state refers to a different body.
+    if (hd.carried != num)
+    {
+        breakFreeEffects(player, m, push);
+        return;
+    }
     const bool limb = hd.carry == Carry::Limb;
     if (debug())
     {
@@ -1470,7 +1485,27 @@ void breakFree(int c, edict_t* m, bool shoved = false)
         limbRelease(m, shoved ? "it shoved you off" : "it broke free", shoved);
     }
     transition(c, Carry::None, Why::BrokeFree, m);
-    breakFreeEffects(player, m, shoved ? za::clamp(vr_foegrab_shove_push.value, 0.f, 3.f) : -1.f);
+    breakFreeEffects(player, m, push);
+}
+
+// Release ordinary grips before the controlling carry decides how the body recovers.
+int breakLimbGrips(int players, edict_t* m, bool shoved)
+{
+    const int num    = NUM_FOR_EDICT(m);
+    int       pushed = 0;
+    for (int pass = 0; pass < 2; pass++)
+    {
+        for (int c = 0; c < players; c++)
+        {
+            const bool limb = holders[c].carry == Carry::Limb && holders[c].carried == num;
+            if (limb == (pass == 1) && (limb || carryingHands(c, m) > 0))
+            {
+                breakFree(c, m, shoved);
+                pushed++;
+            }
+        }
+    }
+    return pushed;
 }
 
 // It shoves you off (foeshove2; his words 2026-12-13: "enemies who the player is trying to control but hasn't managed
@@ -1806,23 +1841,8 @@ void shoveOffCheck(int c, edict_t* m)
         o.at = vec(EDICT_NUM(o.target)->v.origin);
         if (s >= o.t[0] + o.t[1])
         {
-            o.landed = true;
-            // (Everyone holding it loses it: first the players whose hand holds its ragdoll by a part without a limb
-            // grab of their own (another player's took it), then the limb grabs' holders, whose release lets it
-            // catch itself.)
-            int pushed = 0;
-            for (int pass = 0; pass < 2; pass++)
-            {
-                for (int c = 0; c < players; c++)
-                {
-                    const bool limb = holders[c].carry == Carry::Limb && holders[c].carried == o.foe.number();
-                    if (limb == (pass == 1) && (limb || carryingHands(c, m) > 0))
-                    {
-                        breakFree(c, m, true);
-                        pushed++;
-                    }
-                }
-            }
+            o.landed         = true;
+            const int pushed = breakLimbGrips(players, m, true);
             if (log)
             {
                 Con_Printf("foegrab: shove-off: %s (%d) lands %.2f s in on %d holder%s, leaning %.0f of %.0f degrees\n",
@@ -1919,10 +1939,32 @@ void             legDragStep(int c, edict_t* m)
     hd.legDragFull = k >= 1.f;
 }
 
+// The first player to grab a standing enemy leads its stagger. Other players hold the same
+// body through ordinary ragdoll grips. Losing the leader (including a disconnect) must not
+// let it stand up through those hands or start its escape timer over.
+[[nodiscard]] int passLimbGrab(int c, int players, edict_t* m)
+{
+    const Holder& from = holders[c];
+    for (int next = 0; next < players; next++)
+    {
+        Holder& to = holders[next];
+        if (next == c || to.carry != Carry::None || !carryingHands(next, m))
+        {
+            continue;
+        }
+        transition(next, Carry::Limb, Why::Limb, m);
+        to.carriedSince = from.carriedSince;
+        to.breakAt      = from.breakAt;
+        to.shoveLeant   = from.shoveLeant;
+        return next + 1;
+    }
+    return 0;
+}
+
 // Each frame, the enemy player `c` holds on as a ragdoll (handOver), while a hand holds it: it passes through his hands
 // (carryGrace: they hold it, they don't knock it); lifted, it breaks free at breakAt (breakFree), its flail over once
 // let go of or dead. Let go of (the grips, its get-up, a hold left behind): over.
-void carryStep(int c)
+void carryStep(int c, int players)
 {
     Holder& hd = holders[c];
     if (hd.carry == Carry::None)
@@ -1932,14 +1974,20 @@ void carryStep(int c)
     edict_t* m = hd.carried < qcvm->num_edicts ? EDICT_NUM(hd.carried) : nullptr;
     if (carryingHands(c, m) == 0)
     {
+        const bool limb = hd.carry == Carry::Limb && m && !m->free && m->v.health > 0.f;
+        const int  next = limb ? passLimbGrab(c, players, m) : 0;
         if (debug())
         {
-            Con_Printf("foegrab: %s (%d) let go of after %.2f s held on\n",
-                       m && !m->free ? PR_GetString(m->v.classname) : "?",
-                       hd.carried,
-                       qcvm->time - hd.carriedSince);
+            const double held = qcvm->time - hd.carriedSince;
+            if (next)
+                Con_Printf("foegrab: limb grab %d passed from client %d to %d (%.2f s held)\n", hd.carried, c + 1, next, held);
+            else
+                Con_Printf("foegrab: %s (%d) let go of after %.2f s held on\n",
+                           m && !m->free ? PR_GetString(m->v.classname) : "?",
+                           hd.carried,
+                           held);
         }
-        if (hd.carry == Carry::Limb && m && !m->free && m->v.health > 0.f) // (not one a torn-off limb killed)
+        if (limb && !next)
         {
             limbRelease(m, "let go");
         }
@@ -1959,7 +2007,7 @@ void carryStep(int c)
             }
             else if (vr_foegrab_shoveoff.value == 0.f && qcvm->time >= hd.breakAt)
             {
-                breakFree(c, m); // (no shove-off: the timed break-free, standing or down)
+                (void)breakLimbGrips(players, m, false);
             }
             else
             {
@@ -2475,7 +2523,7 @@ void ragdollNeckCheck(int c)
     for (int h = 0; h < 2; h++)
     {
         box3d::RagdollHold rh;
-        if (box3d::ragdollHeld(player, h) != 1 || !box3d::ragdollHold(c + 1, h, rh) || rh.num != num)
+        if (!box3d::ragdollHold(c + 1, h, rh) || rh.num != num)
         {
             hd.neckCount    = 0; // (a hand off its head: the hand line's window starts again)
             hd.neckRagWhere = 0;
@@ -4270,7 +4318,7 @@ void qvr::foegrab::serverFrame()
         twoHandCheck(c);
         ragdollNeckCheck(c);
         limbRipCheck(c, dt);
-        carryStep(c);
+        carryStep(c, players);
     }
     shoveOffStep(players);
     neckDiagFrame();

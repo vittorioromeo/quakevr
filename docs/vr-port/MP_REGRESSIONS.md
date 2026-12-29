@@ -15,6 +15,8 @@ The `stealth_lamps` scenario holds two flashlights on one monster, disconnects t
 reconnects in the same slot. It checks the original observation time so expiry cannot mask a stale
 beam. The host keeps their evidence and the new occupant inherits no suspicion.
 
+Run `mp_restraints` for two VR players restraining the same enemy, crossing arms, trading control and disconnecting under 40 ms of simulated delay each way with 9 ms of jitter. The server must see all three hands, preserve the original escape clock and make one recovery decision when the final grip opens. `mp_restraints_timed` checks both players lose their holds on a timed escape with the shove animation disabled.
+
 The suite also runs `ragsync`, `foehold`, `foeshove` and `limbrip`. The last case checks that a guest
 can tear off and turn a jointed arm. It waits for the server's elbow to settle over three intervals
 before comparing the bend drawn on each client. The original 0.7 unit tolerance still applies.

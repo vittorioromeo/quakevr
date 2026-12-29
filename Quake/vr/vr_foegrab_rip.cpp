@@ -146,8 +146,7 @@ void limbRipCheck(int c, float dt)
     {
         box3d::RagdollHold rh;
         glm::vec3          held{0.f};
-        if (box3d::ragdollHeld(player, h) == 1 && box3d::ragdollHold(c + 1, h, rh) && !rh.tug &&
-            box3d::ragdollHoldPoint(c + 1, h, held))
+        if (box3d::ragdollHold(c + 1, h, rh) && !rh.tug && box3d::ragdollHoldPoint(c + 1, h, held))
         {
             grips[h].num  = rh.num;
             grips[h].part = rh.part;

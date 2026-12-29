@@ -5377,6 +5377,85 @@ def foehold_take(s, srv, b, eb, cls, ahead, label, at=(2.4, -2.0, -6.5), distanc
     return num, belly, since
 
 
+def restraints(s, timed=False):
+    """Three hands on one moving enemy, crossed grabs, repeated transfers and a disconnect."""
+    srv, a, b, ea, eb = join(s, listen=True, level="vrtesthall", lag=40, jitter=9, srv_first="developer 1",
+                             first=lambda srv, a, ea: put_at(srv, a, ea, (-260.0, HALL_START_Y - 60.0, HALL_Z), 90))
+    a.cmd("god; notarget; vr_stealth_corpses 0; vr_stealth_noise 0; vr_foegrab_debug 1; vr_knockdown_debug 1; "
+          "vr_debug_ragdoll 1; vr_foegrab_leniency 8; tune vr_foegrab_raggrab_free 40; vr_foegrab_rip 0; "
+          "vr_agrunt_repl 0; vr_mock_hand off -0.4 1 -0.2 0 0 0; vr_mock_hand main 0.4 1 -0.2 0 0 0")
+    if timed:
+        a.cmd("vr_foegrab_shoveoff 0; tune vr_foegrab_raggrab_free 2")
+    b.cmd("god; notarget")
+    got = foehold_take(s, srv, b, eb, "monster_army", 160, "restraint")
+    s.check("B starts the standing restraint", got is not None)
+    if not got:
+        return
+    num, belly, since = got
+
+    def settle(tag, delay=0.2):
+        mark = srv.mark()
+        srv.cmd("vr_mp_after %.2f holds_%s" % (delay, tag))
+        srv.wait("mp_after: .* holds_" + tag, 20, mark)
+
+    def hands(tag, *wanted, delay=0.25):
+        settle(tag, delay)
+        mark = srv.mark()
+        srv.cmd("vr_ragdoll_list")
+        srv.wait("vr_ragdoll_list:", 20, mark)
+        text = "\n".join(srv.lines[mark:]).partition("ragdoll %d monster_army:" % num)[2].split("\nragdoll ")[0]
+        parts = re.findall(r"held by client (\d+)'s (\w+) hand: part \d+ \((\w+)\), ([\d.]+) units", text)
+        seen = [(int(client), hand) for client, hand, _, _ in parts]
+        s.check(tag + " keeps exactly the expected hands on the same monster",
+                sorted(wanted) == sorted(seen) and all(float(part[3]) < 6.0 for part in parts), str(parts))
+        return {(int(client), hand): part for client, hand, part, _ in parts}
+
+    guest, off, main = (eb, "main"), (ea, "off"), (ea, "main")
+    put_at(srv, a, ea, (belly[0] - 2.4, belly[1] + 38.0, HALL_Z), -90)
+    hands("opposite", guest)
+    # A faces -y. His left hand goes to the right of his centre and his right to the left.
+    def cross(tag):
+        a.cmd("vr_mock_hand_to off ragdoll upperarm_r 0; vr_mock_hand_to main ragdoll upperarm_l 0; "
+              "vr_mock_button off grip 1; vr_mock_button main grip 1")
+        parts = hands(tag, guest, main, off)
+        s.check("crossed hands hold distinct parts", main in parts and off in parts and parts[main] != parts[off], str(parts))
+
+    cross("joined")
+    if timed:
+        # Without the shove animation, the timed release must still unpin all three hands.
+        srv.wait(r"limb grab over \(it broke free\): monster_army \(%d\)" % num, 10, since, "timed break")
+        hands("timed_escape")
+        s.check("the timeout freed both players", sum("breaks free: pushes you back" in line
+                                                       for line in srv.lines[since:]) == 2)
+        return
+    b.cmd("vr_mock_button main grip 0")
+    hands("handoff", main, off)
+    # Close on the moving pelvis with the hand joint used by the physics grab.
+    b.cmd("vr_mock_hand_to main %.1f %.1f %.1f; vr_mock_button main grip 1" % foehold_pelvis(srv, num))
+    hands("regrip", guest, main, off)
+    a.cmd("vr_mock_button off grip 0; vr_mock_button main grip 0")
+    hands("returned", guest)
+    cross("joined_again")
+    mark = srv.mark()
+    b.cmd("disconnect")
+    srv.wait(r"Client .* removed|left the game", 20, mark, "B disconnected with the grip closed")
+    hands("disconnect", main, off, delay=0.65)
+    a.cmd("vr_mock_button main grip 0")
+    hands("one_hand", off)
+    history = "\n".join(srv.lines[since:])
+    passed = re.findall(r"limb grab %d passed from client (\d+) to (\d+) \(([\d.]+) s held\)" % num, history)
+    s.check("all three transfers preserve elapsed time and prevent recovery",
+            [(int(x), int(y)) for x, y, _ in passed] == [(eb, ea), (ea, eb), (eb, ea)]
+            and float(passed[0][2]) < float(passed[1][2]) < float(passed[2][2]) and "limb grab over" not in history,
+            str(passed))
+    mark = srv.mark()
+    a.cmd("vr_mock_button off grip 0")
+    srv.wait(r"limb grab over \(let go\): monster_army \(%d\)" % num, 10, mark, "A let go")
+    hands("released")
+    s.check("exactly one release decision after the last hand opens",
+            sum("limb grab over" in line for line in srv.lines[since:]) == 1)
+
+
 def foehold_gap(srv, num, client):
     """The server's vr_ragdoll_list -> units between player `client`'s main hand and the part of `num` it holds (None: it
     holds none)."""
@@ -18357,6 +18436,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             armsync(s)
         elif test == "mp_foehold":
             foehold(s)
+        elif test in ("mp_restraints", "mp_restraints_timed"):
+            restraints(s, test == "mp_restraints_timed")
         elif test in ("mp_cutmode", "mp_cutmode_vr"):
             cutmode(s, "A" if test == "mp_cutmode" else "B")
         elif test == "mp_limbrip":
@@ -18686,6 +18767,8 @@ SUITE = [
     ("mp_ragbody", ()),
     ("mp_ragsync", ()),
     ("mp_foehold", ()),
+    ("mp_restraints", ()),
+    ("mp_restraints_timed", ()),
     ("mp_foeshove", ()),
     ("mp_limbrip", ()),
     ("mp_geomodents", ()),
