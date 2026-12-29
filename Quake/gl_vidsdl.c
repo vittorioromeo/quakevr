@@ -487,7 +487,7 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 	scr_disabled_for_loading = true;
 
 	CDAudio_Pause ();
-	BGM_Pause ();
+	BGM_PauseFor (BGM_PAUSE_VIDEO); // QVR: video-mode pause bit (bgmusic.h)
 
 	q_snprintf(caption, sizeof(caption), WINDOW_TITLE_STRING); // QVR: (no GL attributes)
 
@@ -576,7 +576,7 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 	modestate = VID_GetFullscreen() ? MS_FULLSCREEN : MS_WINDOWED;
 
 	CDAudio_Resume ();
-	BGM_Resume ();
+	BGM_ResumeFor (BGM_PAUSE_VIDEO); // QVR: video-mode pause bit (bgmusic.h)
 	scr_disabled_for_loading = temp;
 
 // fix the leftover Alt from any Alt-Tab or the like that switched us away

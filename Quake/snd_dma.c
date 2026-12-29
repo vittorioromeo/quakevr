@@ -40,6 +40,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 #include "cmd.h"
 #include "console.h"
 #include "q_sound.h"
+#include "bgmusic.h"
 #include "client.h"
 #include "gl_model.h"
 #include "host.h"
@@ -110,6 +111,7 @@ cvar_t		loadas8bit = {"loadas8bit", "0", CVAR_NONE};
 
 cvar_t		sndspeed = {"sndspeed", "11025", CVAR_NONE};
 cvar_t		snd_mixspeed = {"snd_mixspeed", "44100", CVAR_NONE};
+cvar_t		snd_device = {"snd_device", "", CVAR_ARCHIVE}; // QVR: optional SDL output device name ("" = default)
 
 cvar_t		snd_waterfx = {"snd_waterfx", "1", CVAR_ARCHIVE};
 
@@ -160,6 +162,15 @@ static void SND_Callback_snd_muteonfocusloss (cvar_t *var)
 {
 	if (var->value <= 0)
 		S_UnblockSound ();
+}
+
+static void SND_Callback_snd_device (cvar_t *var)
+{
+	(void) var;
+	if (!sound_started)
+		return;
+	S_MixJoin ();
+	SNDDMA_Reopen ();
 }
 // QVR END
 
@@ -235,6 +246,7 @@ void S_Init (void)
 	// QVR END
 	Cvar_RegisterVariable(&sndspeed);
 	Cvar_RegisterVariable(&snd_mixspeed);
+	Cvar_RegisterVariable(&snd_device); // QVR: optional SDL output device name
 	Cvar_RegisterVariable(&snd_filterquality);
 	Cvar_RegisterVariable(&snd_waterfx);
 
@@ -268,6 +280,7 @@ void S_Init (void)
 	Cvar_SetCallback(&sfxvolume, SND_Callback_sfxvolume);
 	Cvar_SetCallback(&snd_filterquality, &SND_Callback_snd_filterquality);
 	Cvar_SetCallback(&snd_muteonfocusloss, &SND_Callback_snd_muteonfocusloss); // QVR
+	Cvar_SetCallback(&snd_device, &SND_Callback_snd_device); // QVR: hot-switch SDL output device
 
 	SND_InitScaletable ();
 
@@ -875,9 +888,13 @@ void S_ClearBuffer (void)
 	S_ClearFilteredLevels ();
 	SNDDMA_LockBuffer ();
 	if (! shm->buffer)
+	{ // QVR BEGIN: unlock audio device on early return
+		SNDDMA_Submit ();
 		return;
+	} // QVR END
 
 	s_rawend = 0;
+	S_RawClear (); // QVR: reset music resampler phase
 
 	if (shm->samplebits == 8 && !shm->signed8)
 		clear = 0x80;
@@ -1046,80 +1063,14 @@ Expects data in signed 16 bit, or unsigned
 8 bit format.
 ===================
 */
+#include "vr/iw/snd_dma_rawinterp.c" // QVR: linear-interpolated streaming music resampling with persistent phase
+
 void S_RawSamples (int samples, int rate, int width, int channels, byte *data, float volume)
 {
-	S_MixJoin (); // QVR: the pool's mix (S_MixKick) done first
-	int i;
-	int src, dst;
-	float scale;
-	int intVolume;
-
-	if (s_rawend < paintedtime)
-		s_rawend = paintedtime;
-
-	scale = (float) rate / shm->speed;
-	intVolume = (int) (256 * volume);
-
-	if (channels == 2 && width == 2)
-	{
-		for (i = 0; ; i++)
-		{
-			src = i * scale;
-			if (src >= samples)
-				break;
-			dst = s_rawend & (MAX_RAW_SAMPLES - 1);
-			s_rawend++;
-			s_rawsamples [dst].left = ((short *) data)[src * 2] * intVolume;
-			s_rawsamples [dst].right = ((short *) data)[src * 2 + 1] * intVolume;
-		}
-	}
-	else if (channels == 1 && width == 2)
-	{
-		for (i = 0; ; i++)
-		{
-			src = i * scale;
-			if (src >= samples)
-				break;
-			dst = s_rawend & (MAX_RAW_SAMPLES - 1);
-			s_rawend++;
-			s_rawsamples [dst].left = ((short *) data)[src] * intVolume;
-			s_rawsamples [dst].right = ((short *) data)[src] * intVolume;
-		}
-	}
-	else if (channels == 2 && width == 1)
-	{
-		intVolume *= 256;
-
-		for (i = 0; ; i++)
-		{
-			src = i * scale;
-			if (src >= samples)
-				break;
-			dst = s_rawend & (MAX_RAW_SAMPLES - 1);
-			s_rawend++;
-		//	s_rawsamples [dst].left = ((signed char *) data)[src * 2] * intVolume;
-		//	s_rawsamples [dst].right = ((signed char *) data)[src * 2 + 1] * intVolume;
-			s_rawsamples [dst].left = (((byte *) data)[src * 2] - 128) * intVolume;
-			s_rawsamples [dst].right = (((byte *) data)[src * 2 + 1] - 128) * intVolume;
-		}
-	}
-	else if (channels == 1 && width == 1)
-	{
-		intVolume *= 256;
-
-		for (i = 0; ; i++)
-		{
-			src = i * scale;
-			if (src >= samples)
-				break;
-			dst = s_rawend & (MAX_RAW_SAMPLES - 1);
-			s_rawend++;
-		//	s_rawsamples [dst].left = ((signed char *) data)[src] * intVolume;
-		//	s_rawsamples [dst].right = ((signed char *) data)[src] * intVolume;
-			s_rawsamples [dst].left = (((byte *) data)[src] - 128) * intVolume;
-			s_rawsamples [dst].right = (((byte *) data)[src] - 128) * intVolume;
-		}
-	}
+	// QVR BEGIN: join mix pool and use persistent-phase linear interpolation (snd_dma_rawinterp.c)
+	S_MixJoin ();
+	S_RawSamplesInterp (samples, rate, width, channels, data, volume);
+	// QVR END
 }
 
 #include "vr/iw/snd_dma_mixpool.c" // QVR: whether S_Update leaves its paint to the pool's mix (moved out as it was)
@@ -1133,8 +1084,9 @@ Called once each time through the main loop
 */
 void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 {
-	// QVR BEGIN: the pool's mix (S_MixKick) done first; snd_mixtrace: this update's parts timed
+	// QVR BEGIN: the pool's mix (S_MixKick) done first; update click-free music gain target; snd_mixtrace
 	S_MixJoin ();
+	S_SetMusicTarget (BGM_DesiredGain ());
 	const double	ut0 = snd_mixtrace.value > 0.f ? Sys_DoubleTime () : 0.0;
 	double		ut1 = 0.0, ut2 = 0.0;
 	// QVR END
@@ -1169,6 +1121,13 @@ void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 	if (snd_deskmode && !CL_DeskListener (snd_desk.org, snd_desk.right, &snd_desk.ent))
 		snd_deskmode = 0;
 	snd_desk.level = VR_DeskAudioLevel ();
+	if (snd_deskmode == 2 && cl.worldmodel)
+	{
+		mleaf_t *dl = Mod_PointInLeaf (snd_desk.org, cl.worldmodel);
+		snd_desk.water = dl && S_UnderwaterIntensityForContents (dl->contents) > 0.f;
+	}
+	else
+		snd_desk.water = 0;
 	// QVR END
 
 // update general area ambient sound sources
@@ -1378,9 +1337,10 @@ static void S_Update_ (void)
 		t0 = Sys_DoubleTime ();
 	}
 	// QVR END
-	SNDDMA_LockBuffer ();
-	if (! shm->buffer)
+	// QVR BEGIN: do not hold SDL audio lock across S_PaintChannels; S_TransferPaintBuffer locks tightly around DMA write
+	if (!shm || !shm->buffer)
 		return;
+	// QVR END
 	if (trace) // QVR
 		t1 = Sys_DoubleTime ();
 
@@ -1425,7 +1385,7 @@ static void S_Update_ (void)
 	if (trace) // QVR
 		t3 = Sys_DoubleTime ();
 
-	SNDDMA_Submit ();
+	// QVR: SNDDMA_Submit moved into S_PaintChannels right after S_TransferPaintBuffer
 	if (trace) // QVR
 		S_MixTraceNote (&rec, t0, t1, t2, t3);
 }

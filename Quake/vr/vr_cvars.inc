@@ -482,7 +482,6 @@ QVR_CVAR(vr_snd_fullband, "1", CVAR_ARCHIVE)        // Quake's 11 kHz lowpass (s
 #endif
 QVR_CVAR(vr_snd_voices, QVR_SND_VOICES_DEFAULT, CVAR_ARCHIVE)
 #undef QVR_SND_VOICES_DEFAULT
-QVR_CVAR(vr_snd_voice_starts, "0", CVAR_NONE)  // (deepquest3/4) new spatial voices started a paint (a frame's mix); a burst over it (a crowd waking) is started over the next paints in order, none held more than two (0: all at once, as before); not saved (a cvar, not a tunable, so a release build can still change it)
 QVR_CVAR(vr_snd_limiter, "1", CVAR_ARCHIVE)          // the mix's look-ahead peak limiter (loud sounds piling up, such as boxes blowing up together, brought down smoothly, not clipped: no crackle), and the effects allowed the 6 dB Quake kept for the music; 0: Quake's hard clip of the effects
 QVR_CVAR(vr_snd_limiter_ceiling, "-1", CVAR_ARCHIVE) // dB of the output's full scale, the limiter's ceiling (-12-0; Quake clipped the effects at -6)
 QVR_CVAR(vr_snd_frame, "256", CVAR_ARCHIVE)           // samples a voice renders at a time (256, 512, 1024): larger is cheaper, direction changes coarser

@@ -35,7 +35,13 @@ static struct
 	vec3_t	org, right;
 	int		ent;
 	float	level; // shared: his listener's share
+	int		water; // own output: desk listener under water
 } snd_desk;
+
+int S_DeskUnderwater (void)
+{
+	return snd_deskmode == 2 ? snd_desk.water : 0;
+}
 
 // QVR: a channel's volumes from the desk player's listener (channel_t's deskleft, deskright), as Quake spatializes from
 // the one listener: his own player's sounds full. Shared (snd_deskmode 1): at vr_coop_flatseat_audio_level, less what
@@ -45,7 +51,7 @@ static void S_SpatializeDesk (channel_t *ch)
 {
 	vec3_t	v;
 	float	l, r;
-	if (!snd_deskmode)
+	if (!snd_deskmode || ch->entchannel < 0)
 	{
 		ch->deskleft = ch->deskright = 0;
 		return;
@@ -56,7 +62,7 @@ static void S_SpatializeDesk (channel_t *ch)
 	{
 		float dist, dot;
 		VectorSubtract (ch->origin, snd_desk.org, v);
-		dist = VectorNormalize (v) * ch->dist_mult;
+		dist = VectorNormalize (v) * ch->dist_mult * VR_SndFalloffScale ();
 		dot = shm && shm->channels == 1 ? 0.f : DotProduct (snd_desk.right, v);
 		l = (float) ch->master_vol * (1.f - dist) * (1.f - dot);
 		r = (float) ch->master_vol * (1.f - dist) * (1.f + dot);

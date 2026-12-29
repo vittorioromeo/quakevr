@@ -1,0 +1,14 @@
+// vr_micbroker.hpp -- serializes SDL audio capture device open/close across vr_voicechat and vr_voicenotes.
+// Guarantees COM initialization on worker threads and prevents concurrent WASAPI/ALSA open/close races.
+
+#pragma once
+
+#include "q_sdl.h"
+
+namespace qvr::micbroker
+{
+
+[[nodiscard]] SDL_AudioDeviceID openCapture(const char* device, const SDL_AudioSpec* want, SDL_AudioSpec* have, int allowedChanges);
+void closeCapture(SDL_AudioDeviceID id);
+
+} // namespace qvr::micbroker

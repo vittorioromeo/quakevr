@@ -59,6 +59,8 @@ static void S_SeatShares (int count)
 static void S_SeatLevels (float mean, int count)
 {
 	int s;
+	if (S_SeatListeners () <= 1)
+		return;
 	const float klo = 1.f - (float) pow (1.0 - 1e-3, count), khi = 1.f - (float) pow (1.0 - 1e-2, count); // (S_UpdateLevels' ease over `count` samples)
 	for (s = 0; s < MAX_SPLITSEATS; s++)
 	{

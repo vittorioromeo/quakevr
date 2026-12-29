@@ -73,11 +73,13 @@ void test_f()
                              KeepCvar{&vr_gunsfx_tail},
                              KeepCvar{&vr_gunsfx_vary},
                              KeepCvar{&vr_gunsfx_dryfire},
-                             KeepCvar{&vr_gunsfx_action}};
+                             KeepCvar{&vr_gunsfx_action},
+                             KeepCvar{&vr_snd_reverb}};
     for (cvar_t* c : {&vr_gunsfx, &vr_gunsfx_layers, &vr_gunsfx_tail, &vr_gunsfx_dryfire, &vr_gunsfx_action})
     {
         Cvar_SetQuick(c, "1");
     }
+    Cvar_SetQuick(&vr_snd_reverb, "0"); // test baked tails independently of Steam Audio live reverb
     Cvar_SetQuick(&vr_gunsfx_vary, "4");
     const bool      sound  = true; // (checked above)
     const glm::vec3 eye    = geom::vec(cl_entities[cl.viewentity].origin) + glm::vec3{0.f, 0.f, 22.f};

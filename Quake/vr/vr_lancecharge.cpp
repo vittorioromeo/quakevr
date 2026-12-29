@@ -2,6 +2,7 @@
 
 #include "vr_clientstamp.hpp"
 #include "vr_lancecharge.hpp"
+#include "vr_audio_loops.hpp"
 #include "q_types.h"
 #include <stdlib.h>
 
@@ -286,22 +287,10 @@ struct LancechargeState
     return tip;
 }
 
-[[nodiscard]] channel_t* playing(const Charge& c, int ent, int hand)
-{
-    channel_t* ch = c.ch;
-    return ch && shared.hum && ch->sfx == shared.hum && ch->entnum == ent && ch->entchannel == humChannel + hand ? ch : nullptr;
-}
-
 void stopHum(Charge& c, int ent, int hand)
 {
-    if (c.ch)
-    {
-        S_MixJoin(); // (a read of the channels on the main thread: the pool's mix done first, S_MixKick)
-        if (channel_t* ch = playing(c, ent, hand))
-        {
-            ch->sfx = nullptr;
-        }
-    }
+    audio::LoopHandle h{c.ch};
+    h.stop(shared.hum, ent, humChannel + hand);
     c.ch = nullptr;
 }
 
@@ -315,32 +304,10 @@ void hum(Charge& c, int ent, int hand, const glm::vec3& at, float k)
         return;
     }
     const float pitch = humPitchLow + (humPitchHigh - humPitchLow) * k;
-    S_MixJoin(); // (as stopHum)
-    channel_t* ch = playing(c, ent, hand);
-    if (!ch)
-    {
-        vec3_t o{at.x, at.y, at.z};
-        S_StartSoundPitch(ent, humChannel + hand, shared.hum, o, volume, 1.f, pitch);
-        c.ch = nullptr;
-        for (int i = 0; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
-        {
-            channel_t& s = snd_channels[i];
-            if (s.sfx == shared.hum && s.entnum == ent && s.entchannel == humChannel + hand)
-            {
-                c.ch = &s;
-                break;
-            }
-        }
-        ch = c.ch;
-        if (!ch)
-        {
-            return; // (no sound system, or not heard: tried again next frame)
-        }
-    }
-    ch->master_vol = static_cast<int>(volume * 255.f);
-    ch->pitch      = pitch;
-    ch->resampled  = 1; // (its end reckoned again at the new rate: snd_mix.c)
-    geom::store(at, ch->origin);
+    const float o[3]  = {at.x, at.y, at.z};
+    S_MixJoin();
+    audio::LoopHandle h{c.ch};
+    c.ch = h.drive(shared.hum, ent, humChannel + hand, volume, 1.f, pitch, o);
 }
 
 // Sparks gathering into the tip `at` (`sparks`), the light there (`k` the charge eased, `full` charged and held).
@@ -479,7 +446,7 @@ void parse()
         if (shared.release && p < cl.num_entities)
         {
             S_MixJoin();
-            const channel_t* ch = playing(c, p, hand);
+            const channel_t* ch = audio::LoopHandle{c.ch}.active(shared.hum, p, humChannel + hand);
             if (ch || cl_entities[p].model || p == cl.viewentity)
             {
                 vec3_t at;

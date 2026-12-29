@@ -74,6 +74,17 @@ static struct
 // QVR END
 static float	snd_lofreqlevel;
 static float	snd_hifreqlevel;
+// QVR BEGIN: smooth per-sample music gain ramp (instant click-free pause/resume & bgmvolume response)
+static float	snd_musictarget = 1.f;
+static float	snd_musicgain = 0.f;
+
+void S_SetMusicTarget (float gain)
+{
+	snd_musictarget = gain;
+	if (gain <= 0.f && s_rawend == 0)
+		snd_musicgain = 0.f;
+}
+// QVR END
 
 static void Snd_WriteLinearBlastStereo16 (void)
 {
@@ -549,6 +560,8 @@ void S_ClearFilteredLevels (void)
 {
 	snd_lofreqlevel = 0.f;
 	snd_hifreqlevel = 0.f;
+	memset (seatlevels.lo, 0, sizeof (seatlevels.lo)); // QVR: clear splitscreen seat levels too
+	memset (seatlevels.hi, 0, sizeof (seatlevels.hi)); // QVR: clear splitscreen seat levels too
 }
 
 #include "vr/iw/snd_mix_seatwater.c" // QVR: splitscreen: a seat under water hears its sounds muffled (moved out as it was)
@@ -759,6 +772,30 @@ void S_PaintChannels (int endtime)
 	// clipping
 	// QVR: vr_snd_limiter: the effects keep what is over (the limiter below brings the whole mix down; vr/vr_audio.cpp)
 		VR_SndBus (paintbuffer, end - paintedtime);
+		// QVR BEGIN: mixedseats own-output DSP parity (headroom scaling + desk underwater filter before music)
+		if (snd_deskmode == 2)
+		{
+			static float desk_water[2];
+			const int dcount = end - paintedtime;
+			VR_SndDeskBus (deskbuffer, dcount);
+			if (S_DeskUnderwater () && shm && shm->speed > 0)
+			{
+				const float alpha = 1.f - expf (-2.f * (float) M_PI * 500.f / (float) shm->speed);
+				for (i = 0; i < dcount; i++)
+				{
+					desk_water[0] += alpha * ((float) deskbuffer[i].left - desk_water[0]);
+					desk_water[1] += alpha * ((float) deskbuffer[i].right - desk_water[1]);
+					deskbuffer[i].left = (int) desk_water[0];
+					deskbuffer[i].right = (int) desk_water[1];
+				}
+			}
+			else if (dcount > 0)
+			{
+				desk_water[0] = (float) deskbuffer[dcount - 1].left;
+				desk_water[1] = (float) deskbuffer[dcount - 1].right;
+			}
+		}
+		// QVR END
 
 	// apply a lowpass filter
 		if (sndspeed.value == 11025 && shm->speed == 44100 && fullband < 2) // QVR: not with vr_snd_fullband 2
@@ -784,29 +821,38 @@ void S_PaintChannels (int endtime)
 
 			stop = (end < s_rawend) ? end : s_rawend;
 
+			// QVR BEGIN: smooth ~15 ms per-sample music gain ramp (click-free pause/resume and instant bgmvolume response)
+			const float mstep = shm && shm->speed > 0 ? 1.f / (0.015f * (float) shm->speed) : 1.f;
 			for (i = paintedtime; i < stop; i++)
 			{
+				int ml, mr;
+				if (snd_musicgain < snd_musictarget)
+					snd_musicgain = q_min (snd_musictarget, snd_musicgain + mstep);
+				else if (snd_musicgain > snd_musictarget)
+					snd_musicgain = q_max (snd_musictarget, snd_musicgain - mstep);
 				s = i & (MAX_RAW_SAMPLES - 1);
 			// lower music by 6db to match sfx
-				paintbuffer[i - paintedtime].left += s_rawsamples[s].left / 2;
-				paintbuffer[i - paintedtime].right += s_rawsamples[s].right / 2;
-				// QVR BEGIN: mixedseats: his own output has the music too
-				if (snd_deskmode == 2) // QVR: mixedseats: his own output has the music too
+				ml = (int) ((float) (s_rawsamples[s].left / 2) * snd_musicgain);
+				mr = (int) ((float) (s_rawsamples[s].right / 2) * snd_musicgain);
+				paintbuffer[i - paintedtime].left += ml;
+				paintbuffer[i - paintedtime].right += mr;
+				if (snd_deskmode == 2)
 				{
-					deskbuffer[i - paintedtime].left += s_rawsamples[s].left / 2;
-					deskbuffer[i - paintedtime].right += s_rawsamples[s].right / 2;
+					deskbuffer[i - paintedtime].left += ml;
+					deskbuffer[i - paintedtime].right += mr;
 				}
-				// QVR END
 			}
+			// QVR END
 			//	if (i != end)
 			//		Con_Printf ("partial stream\n");
 			//	else
 			//		Con_Printf ("full stream\n");
 		}
-		// QVR BEGIN: mixedseats: the desk player's own mix to his output
+		// QVR BEGIN: mixedseats: the desk player's own mix (limiter + ducking + output)
 		if (snd_deskmode == 2) // QVR: mixedseats: the desk player's own mix to his output
 		{
 			Uint64 t0 = SDL_GetPerformanceCounter ();
+			VR_SndDeskLimit (deskbuffer, end - paintedtime);
 			S_CountLevel (deskbuffer, end - paintedtime, &snd_outstats.desksq, &snd_outstats.deskn, &snd_outstats.deskpeak);
 			VR_DeskAudioOut (deskbuffer, end - paintedtime);
 			snd_outstats.desk += SDL_GetPerformanceCounter () - t0;
@@ -820,7 +866,11 @@ void S_PaintChannels (int endtime)
 		S_CountLevel (paintbuffer, end - paintedtime, &snd_outstats.mainsq, &snd_outstats.mainn, &snd_outstats.mainpeak); // QVR
 		snd_outstats.painted += end - paintedtime;
 		// QVR END
+		// QVR BEGIN: hold SDL audio lock only for the brief ring-buffer transfer (never across DSP/HRTF)
+		SNDDMA_LockBuffer ();
 		S_TransferPaintBuffer(end);
+		SNDDMA_Submit ();
+		// QVR END
 		paintedtime = end;
 	}
 	VR_SndBenchAdd (VR_SNDBENCH_PAINT, bench);

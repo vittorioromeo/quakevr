@@ -19,7 +19,8 @@ namespace qvr::deskaudio
 // Once a host frame (seat::deskFrame): the mode from the desk seat and the setting; his device opened or closed.
 void frame();
 
-void init(); // commands (vr_coop_flatseat_audio_devices)
+void init();     // commands (vr_coop_flatseat_audio_devices)
+void shutdown(); // VR_ClientShutdown: close his device before SDL quits
 
 enum Mode
 {

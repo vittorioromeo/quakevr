@@ -6,6 +6,9 @@
 
 #include "vr_voicenotes.hpp"
 #include "vr_voicechat.hpp"
+#include "vr_micbroker.hpp"
+#include "Zancle/Concurrency/AtomicMutex.hpp"
+#include "Zancle/Concurrency/LockGuard.hpp"
 #include "vr_takes.hpp"
 #include <glm/vec3.hpp>
 #include <glm/geometric.hpp>
@@ -68,6 +71,32 @@
 #include <time.h>
 
 extern "C" qboolean Image_WritePNGPath(const char* pathname, byte* data, int width, int height, int bpp, qboolean upsidedown); // image.c
+
+namespace qvr::micbroker
+{
+namespace
+{
+za::AtomicMutex captureMutex;
+} // namespace
+
+SDL_AudioDeviceID openCapture(const char* device, const SDL_AudioSpec* want, SDL_AudioSpec* have, int allowedChanges)
+{
+    qvr::plat::comInitThread();
+    const za::LockGuard lock{captureMutex};
+    return SDL_OpenAudioDevice(device, 1, want, have, allowedChanges);
+}
+
+void closeCapture(SDL_AudioDeviceID id)
+{
+    if (!id)
+    {
+        return;
+    }
+    qvr::plat::comInitThread();
+    const za::LockGuard lock{captureMutex};
+    SDL_CloseAudioDevice(id);
+}
+} // namespace qvr::micbroker
 
 namespace qvr::voicenotes
 {
@@ -224,9 +253,9 @@ void writeLE(FILE* f, za::U32 v, int bytes)
     writeLE(f, 16, 2);
     fwrite("data", 1, 4, f);
     writeLE(f, bytes, 4);
-    fwrite(samples.data(), 1, bytes, f);
-    fclose(f);
-    return true;
+    const bool wrote = bytes == 0 || fwrite(samples.data(), 1, bytes, f) == bytes;
+    const bool ok    = wrote && !ferror(f);
+    return fclose(f) == 0 && ok;
 }
 
 // ----------------------------------------------------------------------------
@@ -293,7 +322,12 @@ void saveFile(const za::String& path, const za::String& name, const za::String& 
             remove(part.cStr()); // (<stdio.h>'s)
             return false;
         }
-        return rename(part.cStr(), path.cStr()) == 0; // (<stdio.h>'s)
+        if (rename(part.cStr(), path.cStr()) != 0) // (<stdio.h>'s)
+        {
+            remove(part.cStr());
+            return false;
+        }
+        return true;
     });
     pendingFiles.pushBack(ZA_MOVE(f));
 }
@@ -332,9 +366,11 @@ void saveFile(const za::String& path, const za::String& name, const za::String& 
 // (_log.txt) and the frame times (_frames.csv). Gathered here, written on the pool.
 void saveContext(const za::String& base, const za::String& when)
 {
-    const entity_t&     player = cl_entities[cl.viewentity];
-    const hands::State& s      = hands::current();
-    za::String          text;
+    const entity_t* const player = cl_entities && cl.viewentity > 0 && cl.viewentity < cl.num_entities
+                                       ? &cl_entities[cl.viewentity]
+                                       : nullptr;
+    const hands::State&   s      = hands::current();
+    za::String            text;
     text += va("mode: %s\n", modeName()); // (the first line: where the note came from, a headset or the flat screen)
     text += va("time: %s\n", when.cStr());
     const int recordingSeat = CL_SeatIndex();
@@ -342,7 +378,10 @@ void saveContext(const za::String& base, const za::String& when)
         text += va("local seat: %d\n", recordingSeat + 1);
     text += va("map: %s (%s)\n", cl.mapname, cl.levelname);
     text += va("game time: %.1f s\n", cl.time);
-    text += va("position: %.0f %.0f %.0f\n", player.origin[0], player.origin[1], player.origin[2]);
+    text += va("position: %.0f %.0f %.0f\n",
+               player ? player->origin[0] : 0.f,
+               player ? player->origin[1] : 0.f,
+               player ? player->origin[2] : 0.f);
     if (vrActive())
     {
         text += va("view: pitch %.0f yaw %.0f\n", s.headAngles.x, s.headAngles.y);
@@ -477,7 +516,7 @@ void voicenotesStart(bool fromButton)
         name          = deviceName();
         autoSearch = !name && !(vr_note_device.string && vr_note_device.string[0]); // (never away from a named device)
         searchNext = 0;
-        device     = SDL_OpenAudioDevice(name, 1, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+        device     = micbroker::openCapture(name, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
         if (!device)
         {
             Con_Printf("VR notes: can't open the microphone (%s)\n", SDL_GetError());
@@ -571,7 +610,7 @@ void take()
     // The default device reads all zero: try the others in order, keep the first that is not (never a device he named).
     if (autoSearch && device && static_cast<double>(samples.size() - deviceStart) / rate >= silentProbeSeconds)
     {
-        SDL_CloseAudioDevice(device);
+        micbroker::closeCapture(device);
         device                   = 0;
         const int        count   = SDL_GetNumAudioDevices(1);
         const za::String current = noteDevice;
@@ -588,7 +627,7 @@ void take()
             {
                 continue;
             }
-            device = SDL_OpenAudioDevice(other, 1, &want, &have, 0);
+            device = micbroker::openCapture(other, &want, &have, 0);
             if (device)
             {
                 Con_Printf("VR notes: microphone \"%s\" is silent; trying \"%s\"\n", noteDevice.cStr(), other);
@@ -599,7 +638,7 @@ void take()
         if (!device) // (none left, or none opens: the default again, and no more searching)
         {
             autoSearch = false;
-            device     = SDL_OpenAudioDevice(nullptr, 1, &want, &have, 0);
+            device     = micbroker::openCapture(nullptr, &want, &have, 0);
             if (device)
             {
                 SDL_PauseAudioDevice(device, 0);
@@ -633,7 +672,7 @@ void stop()
     take();
     if (device)
     {
-        SDL_CloseAudioDevice(device);
+        micbroker::closeCapture(device);
     }
     device    = 0;
     recording = false;
@@ -736,13 +775,13 @@ void closeMeter(bool wait = false)
         const SDL_AudioDeviceID id = meter;
         if (wait)
         {
-            SDL_CloseAudioDevice(id);
+            micbroker::closeCapture(id);
         }
         else
         {
             meterClosing = jobs::async([id]()
             {
-                SDL_CloseAudioDevice(id);
+                micbroker::closeCapture(id);
                 return true;
             });
         }
@@ -1305,7 +1344,7 @@ void wantMicLevel()
         want.channels = 1;
         want.samples  = 256; // (16 ms: the level follows the breath)
         MeterOpened opened;
-        opened.id = SDL_OpenAudioDevice(name.empty() ? nullptr : name.cStr(), 1, &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
+        opened.id = micbroker::openCapture(name.empty() ? nullptr : name.cStr(), &want, &have, SDL_AUDIO_ALLOW_FREQUENCY_CHANGE);
         if (opened.id)
         {
             opened.rate = have.freq;

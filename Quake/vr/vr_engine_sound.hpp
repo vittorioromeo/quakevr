@@ -15,7 +15,8 @@ extern "C"
     void          S_SfxMemory(int* loaded, int* bytes); // snd_dma.c (vr_snd_bench)
     void          S_FlushSfxNamed(qboolean (*match)(
         const char* name)); // snd_dma.c: the matching sounds' samples freed, loaded again as they next play (vr_voice)
-    void          BGM_Pause(void);               // bgmusic.c (bgmusic.h: the runtime's menu pausing the game)
-    void          BGM_Resume(void);              // bgmusic.c
-    qboolean      BGM_TrackAvailable(int track); // bgmusic.c: whether that track would play (vr_progs.cpp)
+    void          BGM_Pause(void);                    // bgmusic.c
+    void          BGM_Resume(void);                   // bgmusic.c
+    void          BGM_PauseFor(unsigned int reason);  // bgmusic.c (bgmusic.h: pause-reason bitmask)
+    void          BGM_ResumeFor(unsigned int reason); // bgmusic.c
 }

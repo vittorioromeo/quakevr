@@ -113,6 +113,7 @@
 #include "vr_weatherstudio.hpp"
 #include "vr_loadoutstudio.hpp"
 #include "vr_soundmix.hpp"
+#include "vr_deskaudio.hpp"
 #include "vr_anchor.hpp"
 #include "vr_kickcancel.hpp"
 #include "vr_adtank.hpp"
@@ -1737,7 +1738,7 @@ void runtimeMenuFrame()
         m.music = !cl.paused;
         if (m.music)
         {
-            BGM_Pause();
+            BGM_PauseFor(8u /* BGM_PAUSE_XR */);
         }
     }
     else if (!pause && m.paused)
@@ -1750,7 +1751,7 @@ void runtimeMenuFrame()
                    static_cast<double>(m.quietest));
         if (m.music && !cl.paused)
         {
-            BGM_Resume();
+            BGM_ResumeFor(8u /* BGM_PAUSE_XR */);
         }
         m.music = false;
     }
@@ -3017,6 +3018,7 @@ extern "C" void VR_ClientShutdown()
     gpustats::stop();
     finishMemLog();         // (the last row written, the VRAM reads finished)
     highlights::shutdown(); // a log still open: its JSON and EDL written
+    deskaudio::shutdown();  // close any open flat-screen co-op audio output device before SDL quits
     if (state)
     {
         voicechat::shutdown();

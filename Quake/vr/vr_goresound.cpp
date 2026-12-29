@@ -5,6 +5,7 @@
 #include "q_types.h"
 #include "vr_bullettime.hpp"
 #include "cvars/vr_cvars_gore.hpp"
+#include "cvars/vr_cvars_misc_t.hpp"
 #include "cvars/vr_cvars_snd.hpp"
 #include "vr_mem.hpp"
 #include "vr_seat_ctx.hpp"
@@ -30,6 +31,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_profile.hpp"
 #include "vr_protocol.hpp"
+#include "vr_random.hpp"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Vector.hpp"
@@ -101,7 +103,6 @@ constexpr int   channelBase    = 200;  // the capped kinds' channels on entity 0
 constexpr float slowPitchShare = 0.5f; // bullet time: the pitch takes this share of its time scale's slowing
 constexpr float pourGrainOverlap = 0.08f; // s: a stream's next grain starts this long before one ends (their fades)
 constexpr int   maxPours         = 64;
-constexpr float stepLength       = 30.f; // units walked on the ground for a step (a stride of about 0.8 m)
 constexpr float wetSeconds       = 4.f;  // steps stay wet this long after a pool, fading
 constexpr float poolWetSeconds   = 90.f; // a pool is wet underfoot this long after it was laid
 constexpr int   maxPools         = 64;
@@ -158,14 +159,14 @@ struct Sounds
 {
     sfx_t* sfx[kindCount][maxVariants]{};
     float  seconds[kindCount][maxVariants]{};
-    bool   loaded = false;
+    bool   loaded[kindCount]{};
 };
 Sounds sounds;
 
 // The client's state (cleared each map).
 struct GoresoundState
 {
-    int                   last[kindCount]{};
+    int                   last[kindCount]{-1, -1, -1, -1, -1, -1, -1, -1, -1, -1};
     Voice                 voices[kindCount][maxCap]{};
     double                lastPlayed[kindCount]{};
     float                 lastDist[kindCount]{};
@@ -184,15 +185,12 @@ struct GoresoundState
 };
 GoresoundState st;
 
-// Each local player's own steps and hands (forgotten with their client's map).
+// Each local player's wet-blood step timer and carried gibs (forgotten with their client's map).
 struct Steps
 {
-    glm::vec3 lastFeet{0.f};
-    bool      hasFeet  = false;
-    float     walked   = 0.f;
-    double    wetUntil = 0.0;
-    bool      inPool   = false; // the last step's in a pool (the next one out of it: no splash)
-    int       held[2]{};
+    double wetUntil = 0.0;
+    bool   inPool   = false; // the last step's in a pool (the next one out of it: no splash)
+    int    held[2]{};
 };
 seat::PerSeat<Steps, seat::Lifetime::Client, seat::Replication::Local> stepsBySeat{"gore sounds' steps"};
 
@@ -206,9 +204,13 @@ za::FastNonCryptoRng rng{0x60e5bd17ull};
     return gore::level() > 0 && vr_gore_sound.value > 0.f && cls.state == ca_connected && cl.worldmodel;
 }
 
-// Bullet time's playback rate: slowPitchShare of its slowing (0.3: 0.65).
+// Bullet time's playback rate: when vr_timescale_sound is on, VR_SndRate() already slows every sound uniformly.
 [[nodiscard]] float slowPitch()
 {
+    if (vr_timescale_sound.value != 0.f)
+    {
+        return 1.f;
+    }
     const float scale = za::clamp(bullettime::scale(), 0.05f, 1.f);
     return 1.f - (1.f - scale) * slowPitchShare;
 }
@@ -219,24 +221,29 @@ za::FastNonCryptoRng rng{0x60e5bd17ull};
     return 1.f + rng.getF(-pct, pct);
 }
 
+void loadKind(int k)
+{
+    for (int v = 0; v < kinds[k].count; v++)
+    {
+        sfx_t* s             = S_PrecacheSound(kinds[k].files[v]);
+        sounds.sfx[k][v]     = s;
+        const sfxcache_t* c  = s ? S_LoadSound(s) : nullptr;
+        sounds.seconds[k][v] = c && c->speed > 0 ? static_cast<float>(c->length) / static_cast<float>(c->speed)
+                                                 : kinds[k].seconds;
+        if (vr_gore_sound_debug.value)
+        {
+            Con_Printf("goresound: %s %s %.2f s\n", kinds[k].files[v], c ? "loaded" : "NOT LOADED", sounds.seconds[k][v]);
+        }
+    }
+    sounds.loaded[k] = true;
+}
+
 void load()
 {
     for (int k = 0; k < kindCount; k++)
     {
-        for (int v = 0; v < kinds[k].count; v++)
-        {
-            sfx_t* s             = S_PrecacheSound(kinds[k].files[v]);
-            sounds.sfx[k][v]     = s;
-            const sfxcache_t* c  = s ? S_LoadSound(s) : nullptr;
-            sounds.seconds[k][v] = c && c->speed > 0 ? static_cast<float>(c->length) / static_cast<float>(c->speed)
-                                                     : kinds[k].seconds;
-            if (vr_gore_sound_debug.value)
-            {
-                Con_Printf("goresound: %s %s %.2f s\n", kinds[k].files[v], c ? "loaded" : "NOT LOADED", sounds.seconds[k][v]);
-            }
-        }
+        loadKind(k);
     }
-    sounds.loaded = true;
 }
 
 // One of the kind's variants, never the one played last: its index (-1: none).
@@ -247,17 +254,11 @@ void load()
     {
         return -1;
     }
-    if (!sounds.loaded)
+    if (!sounds.loaded[k])
     {
-        load();
+        loadKind(k);
     }
-    int v = n > 1 ? rng.getI(0, n - 2) : 0;
-    if (n > 1 && v >= st.last[k])
-    {
-        v++;
-    }
-    st.last[k] = v;
-    return v;
+    return vrand::pickNonRepeating(rng, n, st.last[k]);
 }
 
 void log(int k, const char* what, int ent, const glm::vec3& at, float dist, float vol, float pitch)
@@ -331,59 +332,6 @@ void pourFrame(float pitch)
     st.pourCount = 0;
 }
 
-// A player's steps: a splash stepping into a pool, wet for wetSeconds after one in a pool, fading.
-void stepFrame(Steps& own)
-{
-    if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities || cl.stats[STAT_HEALTH] <= 0)
-    {
-        own.hasFeet = false;
-        return;
-    }
-    const entity_t& pl = cl_entities[cl.viewentity];
-    const glm::vec3 feet{pl.origin[0], pl.origin[1], pl.origin[2] - 22.f};
-    if (!own.hasFeet)
-    {
-        own.lastFeet = feet;
-        own.hasFeet  = true;
-        return;
-    }
-    const glm::vec2 d{feet.x - own.lastFeet.x, feet.y - own.lastFeet.y};
-    own.lastFeet      = feet;
-    const float moved = glm::length(d);
-    if (moved > 64.f) // (a teleport)
-    {
-        own.walked = 0.f;
-        return;
-    }
-    if (!cl.onground)
-    {
-        return;
-    }
-    own.walked += moved;
-    if (own.walked < stepLength)
-    {
-        return;
-    }
-    own.walked      = 0.f;
-    const bool pool = poolUnder(feet);
-    if (pool && !own.inPool)
-    {
-        own.inPool = true;
-        playNow(Kind::Splash, 0, feet, 1.f); // (into it: the splash, not a wet step)
-        own.wetUntil = realtime + wetSeconds;
-        return;
-    }
-    own.inPool = pool;
-    if (pool)
-    {
-        own.wetUntil = realtime + wetSeconds;
-    }
-    if (realtime < own.wetUntil)
-    {
-        playNow(Kind::Step, 0, feet, za::clamp(static_cast<float>((own.wetUntil - realtime) / wetSeconds), 0.15f, 1.f));
-    }
-}
-
 // A hand taking a gib (its carry stat changing to one): a squelch.
 void handFrame(Steps& own)
 {
@@ -442,7 +390,9 @@ void goresoundTest_f()
     const int k = Cmd_Argc() > 1 ? kindByName(Cmd_Argv(1)) : -1;
     if (k < 0)
     {
-        Con_Printf("usage: vr_gore_sound_test spurt|pour|choke|tear|squelch|step|slap|splash [n] [interval] [spread]\n");
+        Con_Printf(
+            "usage: vr_gore_sound_test spurt|pour|choke|tear|squelch|step|slap|splash|drip|waterdrip [n] [interval] "
+            "[spread]\n");
         return;
     }
     const int       n        = Cmd_Argc() > 2 ? za::clamp(atoi(Cmd_Argv(2)), 1, 200) : 1;
@@ -532,9 +482,10 @@ void playNow(Kind kind, int ent, const glm::vec3& at, float strength)
     Stats&          s     = st.stats[k];
     const float     pitch = slowPitch() * jitter();
     const bool      water = kind == Kind::WaterDrip; // (not the gore's: its own volume, on with the gore off)
-    const float     vol   = (water ? 1.f : za::clamp(vr_gore_sound.value, 0.f, 2.f)) *
-                            za::clamp(kindVolumes[k]->value, 0.f, 2.f) * ki.gain * za::clamp(strength, 0.f, 1.f);
-    const float     dist  = glm::distance(at, listener());
+    const float vol = za::min(1.f,
+                              (water ? 1.f : za::clamp(vr_gore_sound.value, 0.f, 2.f)) *
+                                  za::clamp(kindVolumes[k]->value, 0.f, 2.f) * ki.gain * za::clamp(strength, 0.f, 1.f));
+    const float dist = glm::distance(at, listener());
     if (!(water ? cls.state == ca_connected && cl.worldmodel : clientOn()) || vol < 0.01f)
     {
         s.silenced++;
@@ -683,7 +634,40 @@ void gibHit(const glm::vec3& where, const glm::vec3& normal, float speed)
 
 void prepare()
 {
-    load();
+    if (gore::level() > 0 && vr_gore_sound.value > 0.f)
+    {
+        load();
+    }
+    else
+    {
+        loadKind(static_cast<int>(Kind::WaterDrip));
+    }
+}
+
+void onFootstep(const SeatCtx& ctx, const glm::vec3& feet)
+{
+    if (!clientOn() || ctx.client().stats[STAT_HEALTH] <= 0)
+    {
+        return;
+    }
+    Steps&     own  = stepsBySeat.get(ctx);
+    const bool pool = poolUnder(feet);
+    if (pool && !own.inPool)
+    {
+        own.inPool = true;
+        playNow(Kind::Splash, 0, feet, 1.f);
+        own.wetUntil = realtime + wetSeconds;
+        return;
+    }
+    own.inPool = pool;
+    if (pool)
+    {
+        own.wetUntil = realtime + wetSeconds;
+    }
+    if (realtime < own.wetUntil)
+    {
+        playNow(Kind::Step, 0, feet, za::clamp(static_cast<float>((own.wetUntil - realtime) / wetSeconds), 0.15f, 1.f));
+    }
 }
 
 void frame(const SeatStep& seatStep, const WorldStep* world)
@@ -715,7 +699,6 @@ void frame(const SeatStep& seatStep, const WorldStep* world)
     if (!clientOn())
     {
         st.pourCount = 0;
-        own.hasFeet  = false;
         flushPending(); // (each dropped: "off")
         return;
     }
@@ -723,7 +706,6 @@ void frame(const SeatStep& seatStep, const WorldStep* world)
     {
         pourFrame(slowPitch());
     }
-    stepFrame(own);
     handFrame(own);
     flushPending();
 }

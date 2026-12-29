@@ -60,7 +60,13 @@ static void ResampleSfx (sfx_t *sfx, int inrate, int inwidth, byte *data)
 	outcount = sc->length / stepscale;
 	sc->length = outcount;
 	if (sc->loopstart != -1)
+	// QVR BEGIN: downsampling can round loopstart up to length, causing an infinite loop in S_PaintChannels
+	{
 		sc->loopstart = sc->loopstart / stepscale;
+		if (sc->loopstart >= sc->length)
+			sc->loopstart = sc->length > 0 ? sc->length - 1 : -1;
+	}
+	// QVR END
 
 	sc->speed = shm->speed;
 	if (loadas8bit.value)
@@ -70,8 +76,9 @@ static void ResampleSfx (sfx_t *sfx, int inrate, int inwidth, byte *data)
 	sc->stereo = 0;
 
 // QVR BEGIN: the file's samples as they are, stepped through as they are mixed (S_HeldAt, S_HeldRun); Quake wrote them out
-// at the mix's rate here, each held until the next (an 11 kHz sound's four times)
-	sc->step = inrate != shm->speed ? (int) (stepscale * 256) : 0;
+// at the mix's rate here, each held until the next (an 11 kHz sound's four times). 16-bit fixed-point step (S_STEP_ONE)
+// eliminates -1.36% pitch drift and loop-seam truncation at 48 kHz.
+	sc->step = inrate != shm->speed ? (int) ((double) inrate * S_STEP_ONE / shm->speed) : 0;
 	sc->inwidth = sc->step ? inwidth : sc->width;
 	for (i = 0; i < insamples; i++)
 	{
@@ -89,7 +96,7 @@ static void ResampleSfx (sfx_t *sfx, int inrate, int inwidth, byte *data)
 // QVR BEGIN: the file's samples read at the mix's rate
 void S_HeldRun (const sfxcache_t *sc, int pos, int count, short *out)
 {
-	const int	step = sc->step ? sc->step : 256;
+	const int	step = sc->step ? sc->step : S_STEP_ONE;
 	const int	mask = sc->width == 1 ? ~255 : ~0;
 	long long	at = (long long) pos * step;
 	int		i;
@@ -98,13 +105,13 @@ void S_HeldRun (const sfxcache_t *sc, int pos, int count, short *out)
 	{
 		const short *in = (const short *) sc->data;
 		for (i = 0; i < count; i++, at += step)
-			out[i] = (short) (in[at >> 8] & mask);
+			out[i] = (short) (in[at >> S_STEP_SHIFT] & mask);
 	}
 	else
 	{
 		const signed char *in = (const signed char *) sc->data;
 		for (i = 0; i < count; i++, at += step)
-			out[i] = (short) (in[at >> 8] * 256);
+			out[i] = (short) (in[at >> S_STEP_SHIFT] * 256);
 	}
 }
 
@@ -226,7 +233,7 @@ static sfxcache_t *S_LoadSoundRun (sfx_t *s)
 		info.rate = (int)(info.rate * ratescale + 0.5f);
 
 	// QVR: the player's own voice made feminine (vr_voice 1): 16-bit at the mix's rate, so not resampled again
-	if (info.samples > 0)
+	if (info.samples > 0 && info.rate > 0)
 	{
 		int vsamples, vloop;
 		short *voice = VR_SndVoice (s->name, data + info.dataofs, info.width, info.samples, info.rate, info.loopstart, shm->speed, &vsamples, &vloop);
@@ -245,9 +252,9 @@ static sfxcache_t *S_LoadSoundRun (sfx_t *s)
 	// QVR END
 	stepscale = (float)info.rate / shm->speed;
 
-	// QVR BEGIN: a broken file's rate (or none): under a 256th of the mix's its step is 0, which says "at the mix's rate", and
+	// QVR BEGIN: a broken file's rate (or none): under a 65536th of the mix's its step is 0, which says "at the mix's rate", and
 	// the mix would read past its samples (sfxcache_t)
-	if (stepscale * 256 < 1)
+	if ((double) info.rate * S_STEP_ONE / shm->speed < 1.0)
 	{
 		VR_HeapFree (data);
 		Con_Printf ("%s has a bad rate (%d)\n", s->name, info.rate);
@@ -256,15 +263,17 @@ static sfxcache_t *S_LoadSoundRun (sfx_t *s)
 	// QVR END
 
 	len = info.samples / stepscale; // QVR: in samples of the mix (was the bytes of them)
-	if (info.samples == 0 || len == 0)
+	if (info.samples <= 0 || len <= 0) // QVR: guard negative/zero samples or resampled length
 	{
 		VR_HeapFree (data); // QVR: the counted heap (vr_alloc_sites)
 		Con_Printf("%s has zero samples\n", s->name);
 		return NULL;
 	}
 
-	// QVR: the file's samples (was len: the mix's)
+	// QVR BEGIN: wait for the pool's mix before populating cache so Cache_Peek never sees a half-written sfxcache_t; the file's samples (was len: the mix's)
+	S_MixJoin ();
 	sc = (sfxcache_t *) Cache_Alloc ( &s->cache, info.samples * info.width + sizeof(sfxcache_t), s->name);
+	// QVR END
 	if (!sc)
 	{
 		VR_HeapFree (data); // QVR: the counted heap (vr_alloc_sites)

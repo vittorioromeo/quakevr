@@ -20,6 +20,7 @@
 #include "console.h"
 #include "vr_api_fs.h"
 #include "vr_api_content.h"
+#include "vr_jobs.hpp"
 #include "vr_local_sink.hpp"
 #include "vr_process.hpp"
 #include "Zancle/Base/SizeT.hpp"
@@ -29,11 +30,12 @@
 
 namespace
 {
-constexpr const char* campaignFolders[] = {"id1", "hipnotic", "rogue", "dopa", "mg1", "mg3"};
-constexpr int         maxTracks         = 256;
-constexpr int         campaignTrackBase = 128;
-constexpr int         campaignTrackSpan = 16;
-constexpr const char* trackStems[]      = {"track", "Track"};
+constexpr const char* campaignFolders[]  = {"id1", "hipnotic", "rogue", "dopa", "mg1", "mg3"};
+constexpr const char* defaultMusicExts[] = {"ogg", "opus", "mp3", "flac", "wav"};
+constexpr int         maxTracks          = 256;
+constexpr int         campaignTrackBase  = 128;
+constexpr int         campaignTrackSpan  = 16;
+constexpr const char* trackStems[]       = {"track", "Track"};
 
 struct MusicCache
 {
@@ -93,7 +95,7 @@ long looseFileSize(const char* path)
     {
         return -1;
     }
-    FILE* file = fopen(path, "rb");
+    FILE* file = Sys_fopen(path, "rb");
     if (!file)
     {
         return -1;
@@ -138,19 +140,22 @@ bool findInSearchPath(const searchpath_t* sp, int track, const char* const* exts
             }
             continue;
         }
-        char path[MAX_OSPATH];
-        q_snprintf(path, sizeof(path), "%s/%s", sp->filename, name);
-        const long size = looseFileSize(path);
-        if (size <= 0)
+        for (const char* stem : trackStems)
         {
-            continue;
+            char path[MAX_OSPATH];
+            q_snprintf(path, sizeof(path), "%s/music/%s%02d.%s", sp->filename, stem, track, exts[e]);
+            const long size = looseFileSize(path);
+            if (size <= 0)
+            {
+                continue;
+            }
+            q_strlcpy(out->path, path, sizeof(out->path));
+            out->offset = 0;
+            out->length = size;
+            out->pak    = 0;
+            setName(out, track, exts[e]);
+            return true;
         }
-        q_strlcpy(out->path, path, sizeof(out->path));
-        out->offset = 0;
-        out->length = size;
-        out->pak    = 0;
-        setName(out, track, exts[e]);
-        return true;
     }
     return false;
 }
@@ -246,16 +251,82 @@ void sayMissing(int code, const char* what)
     Con_Printf("[skipnotify]VR music: no %s in the game folders or the owned installs\n", what);
 }
 
+// Async background music stream decoder (single in-flight chunk on jobs::pool; main thread never stalls on fread/decode).
+struct MusicAsyncState
+{
+    qvr::jobs::Task task;
+    void*           stream{nullptr};
+    int (*readFn)(void*, int, void*, int){nullptr};
+    int           maxBytes{0};
+    int           loop{0};
+    int           result{0};
+    bool          busy{false};
+    unsigned char buf[16384]{};
+};
+MusicAsyncState musicAsync;
+
 } // namespace
+
+extern "C" void VR_MusicAsyncWait(void)
+{
+    if (musicAsync.busy)
+    {
+        musicAsync.task.wait();
+    }
+    musicAsync.busy   = false;
+    musicAsync.stream = nullptr;
+}
+
+extern "C" int VR_MusicAsyncPoll(void* stream, int* outResult, void** outBuf)
+{
+    if (!musicAsync.busy)
+    {
+        return 0;
+    }
+    if (!musicAsync.task.ready())
+    {
+        return 2;
+    }
+    musicAsync.task.wait();
+    musicAsync.busy = false;
+    if (musicAsync.stream != stream)
+    {
+        musicAsync.stream = nullptr;
+        return 0;
+    }
+    musicAsync.stream = nullptr;
+    *outResult        = musicAsync.result;
+    *outBuf           = musicAsync.buf;
+    return 1;
+}
+
+extern "C" int VR_MusicAsyncKick(void* stream, int maxBytes, int (*readFn)(void*, int, void*, int), int loop)
+{
+    auto* pool = qvr::jobs::pool();
+    if (!pool || musicAsync.busy || !stream || !readFn || maxBytes <= 0)
+    {
+        return 0;
+    }
+    musicAsync.stream   = stream;
+    musicAsync.readFn   = readFn;
+    musicAsync.maxBytes = maxBytes > static_cast<int>(sizeof(musicAsync.buf)) ? static_cast<int>(sizeof(musicAsync.buf))
+                                                                              : maxBytes;
+    musicAsync.loop     = loop;
+    musicAsync.result   = 0;
+    musicAsync.busy     = true;
+    musicAsync.task.post(*pool, [](void*) {
+        musicAsync.result = musicAsync.readFn(musicAsync.stream, musicAsync.maxBytes, musicAsync.buf, musicAsync.loop);
+    }, nullptr);
+    return 1;
+}
 
 // vr_music_which [track]: the file a track plays from (the map's own by default), "VR music which: track N -> <path>
 // (from <source>)" or "-> none"; for tests (music_test.sh: Dwell's and Quoth's folders never play over another
 // campaign's tracks) and Debug > Tools' "Music File".
 extern "C" void VR_MusicWhichTrack(int track)
 {
-    constexpr const char* exts[] = {"ogg", "opus", "mp3", "flac", "wav"};
-    vr_musicfile_t        file{};
-    if (!VR_FindMusicTrack(track, exts, int(countof(exts)), &file))
+    vr_musicfile_t file{};
+    if (!VR_FindMusicTrack(track, defaultMusicExts, int(countof(defaultMusicExts)), &file))
     {
         Con_Printf("VR music which: track %d -> none\n", track);
         return;
@@ -279,9 +350,8 @@ extern "C" int VR_MusicTrackAvailable(int track)
     {
         return hook->available(track);
     }
-    constexpr const char* exts[] = {"ogg", "opus", "mp3", "flac", "wav"};
-    vr_musicfile_t        file{};
-    return VR_FindMusicTrack(track, exts, int(countof(exts)), &file) ? 1 : 0;
+    vr_musicfile_t file{};
+    return VR_FindMusicTrack(track, defaultMusicExts, int(countof(defaultMusicExts)), &file) ? 1 : 0;
 }
 
 extern "C" int VR_MusicCampaignTrack(const char* folder, int track)
@@ -302,7 +372,7 @@ extern "C" int VR_MusicCampaignTrack(const char* folder, int track)
 
 extern "C" int VR_FindMusicTrack(int track, const char* const* exts, int numExts, vr_musicfile_t* out)
 {
-    if (track < 0 || track >= maxTracks || numExts <= 0)
+    if (!out || track < 0 || track >= maxTracks || numExts <= 0)
     {
         return 0;
     }
@@ -342,13 +412,17 @@ extern "C" int VR_FindMusicTrack(int track, const char* const* exts, int numExts
     {
         const int folder = (track - campaignTrackBase) / campaignTrackSpan,
                   n      = (track - campaignTrackBase) % campaignTrackSpan;
-        if (folder >= int(countof(campaignFolders)))
+        if (folder >= int(countof(campaignFolders)) || n < 2)
         {
             return 0;
         }
         if (findInFolder(campaignFolders[folder], n, exts, numExts, out))
         {
             return 1;
+        }
+        if (q_strcasecmp(campaignFolders[folder], "id1") != 0 && findInFolder("id1", n, exts, numExts, out))
+        {
+            return 1; // client lacks that campaign's soundtrack (e.g. MP): fall back to Quake's matching track
         }
         char what[64];
         q_snprintf(what, sizeof(what), "%s track %d (track %d)", campaignFolders[folder], n, track);

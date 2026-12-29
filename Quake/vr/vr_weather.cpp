@@ -17,7 +17,9 @@
 #include "console.h"
 #include "glquake.h"
 #include "host.h"
+#include "q_sound.h"
 #include "strl_fn.h"
+#include "view.h"
 
 #include "Zancle/Algorithm/Sort.hpp"
 #include "Zancle/Base/Macros.hpp"
@@ -49,6 +51,7 @@
 #include "vr_profile.hpp"
 #include "vr_rain.hpp"
 #include "vr_rainmap.hpp"
+#include "vr_seat.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_rainsound.hpp"
 #include "vr_thundersound.hpp"
@@ -748,9 +751,31 @@ void soundFrame()
         return; // (no world's step this frame)
     }
     state.soundDue = false;
-    rainsound::frame(state.soundHead);
-    windsound::frame(state.soundHead);
-    thundersound::frame(state.soundHead);
+    glm::vec3 head = state.soundHead;
+    // Splitscreen: if seat 0 is sheltered indoors, let an outdoors seat drive rain/wind/thunder ambience.
+    if (S_SeatListeners() > 1 && rainmap::ready() && !rainmap::rainsAt(head))
+    {
+        for (int s = 1; s < seat::maxSeats; ++s)
+        {
+            if (!seat::plays(s))
+            {
+                continue;
+            }
+            const seatview_t* sv = V_SeatViewOf(s);
+            if (sv && sv->drawnframes > 0)
+            {
+                const glm::vec3 candidate = geom::vec(sv->drawnorg);
+                if (rainmap::rainsAt(candidate))
+                {
+                    head = candidate;
+                    break;
+                }
+            }
+        }
+    }
+    rainsound::frame(head);
+    windsound::frame(head);
+    thundersound::frame(head);
 }
 
 float wetGate()

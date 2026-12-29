@@ -78,6 +78,7 @@ void slide(int num, Material material, float mass, float slip, float press, cons
 // The end of Box3D's frame (VR_PhysicsFrameEnd): the frame's hits played (rate-limited per prop, the loudest first) and
 // the scrapes carried on or stopped.
 void frameEnd();
+void onEdictFreed(int num); // ED_Free: clear per-edict cooldown/scrape state before slot reuse
 
 // Whether scrapes are wanted at all (vr_physsound, vr_physsound_scrape): Box3D skips looking at the contacts if not.
 [[nodiscard]] bool scrapesWanted();

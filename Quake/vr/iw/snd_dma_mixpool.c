@@ -9,16 +9,9 @@ static qboolean S_MixLeftToPool (void)
 	const int kicked = snd_mixstats.kicks != snd_mixstats.lastkicks;
 	int lead;
 	snd_mixstats.lastkicks = snd_mixstats.kicks;
-	if (!kicked || !snd_mixasync.value || snd_mixasync_lead.value <= 0.f || snd_noextraupdate.value || !shm)
+	if (!kicked || !snd_mixasync.value || snd_mixasync_lead.value <= 0.f || snd_noextraupdate.value || !shm || !shm->buffer)
 		return false;
-	SNDDMA_LockBuffer ();
-	if (!shm->buffer)
-	{
-		SNDDMA_Submit ();
-		return false;
-	}
 	GetSoundtime ();
-	SNDDMA_Submit ();
 	lead = paintedtime - soundtime;
 	if (lead < (int) (snd_mixasync_lead.value * _snd_mixahead.value * shm->speed))
 		return false;

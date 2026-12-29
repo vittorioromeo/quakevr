@@ -12,8 +12,9 @@ static void SND_PaintChannelRate (channel_t *ch, sfxcache_t *sc, int start, int 
 {
 	const int	length = sc->length;
 	const int	loop = sc->loopstart >= 0 && sc->loopstart < length ? sc->loopstart : -1;
-	const int	leftvol = ch->leftvol * snd_vol / 256;
-	const int	rightvol = ch->rightvol * snd_vol / 256;
+	const int	cap = sc->width == 1 ? S_CHAN8CAP (ch) : 0x7fff;
+	const int	leftvol = q_min (ch->leftvol, cap) * snd_vol / 256;
+	const int	rightvol = q_min (ch->rightvol, cap) * snd_vol / 256;
 	double		pos = ch->pos + (double)ch->frac;
 	vrsndfull_t	reader; // (`full`)
 	int		i;

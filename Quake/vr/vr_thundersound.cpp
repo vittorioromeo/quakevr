@@ -5,6 +5,7 @@
 #include "q_stdinc.h"
 #include "q_types.h"
 #include "q_defs.h"
+#include "client.h"
 #include "common.h"
 #include "host.h"
 #include "q_sound.h"
@@ -162,10 +163,13 @@ void silence()
         S_MixJoin();
         for (int i = 0; i < VOICES; ++i)
         {
-            if (channel_t* ch = weathersound::playing(state().voices[i].ch, state().voices[i].sfx, ENTITY - i))
+            Voice& v = state().voices[i];
+            if (channel_t* ch = weathersound::playing(v.ch, v.sfx, ENTITY - i))
             {
                 ch->sfx = nullptr;
             }
+            v.ch  = nullptr;
+            v.sfx = nullptr;
         }
     }
     const int files = state().now.files, claps = state().now.claps;
@@ -235,7 +239,7 @@ void after(const lightning::Strike& s)
 
 void frame(const glm::vec3& head)
 {
-    if (!lightning::stormy())
+    if (!lightning::stormy() || cls.signon != SIGNONS)
     {
         if (state().loaded)
         {

@@ -20,17 +20,20 @@ qboolean SNDDMA_Carry (short *data, int length)
 {
 	short *old;
 
-	if (!shm || shm->samplebits != 16)
+	if (!data || length <= 0 || !shm || shm->samplebits != 16)
 	{
-		VR_HeapFree (data);
+		if (data)
+			VR_HeapFree (data);
 		return false;
 	}
-	SDL_LockAudio ();
+	if (snd_sdl_dev)
+		SDL_LockAudioDevice (snd_sdl_dev);
 	old = shm->carry;
 	shm->carry = data;
 	shm->carrylength = length;
 	shm->carrypos = 0;
-	SDL_UnlockAudio ();
+	if (snd_sdl_dev)
+		SDL_UnlockAudioDevice (snd_sdl_dev);
 	if (old)
 		VR_HeapFree (old);
 	return true;
@@ -42,11 +45,13 @@ void SNDDMA_StopCarry (void)
 
 	if (!shm || !shm->carry)
 		return;
-	SDL_LockAudio ();
+	if (snd_sdl_dev)
+		SDL_LockAudioDevice (snd_sdl_dev);
 	old = shm->carry;
 	shm->carry = NULL;
 	shm->carrylength = shm->carrypos = 0;
-	SDL_UnlockAudio ();
+	if (snd_sdl_dev)
+		SDL_UnlockAudioDevice (snd_sdl_dev);
 	VR_HeapFree (old);
 }
 
@@ -57,11 +62,13 @@ float SNDDMA_Carried (float *length)
 
 	if (shm)
 	{
-		SDL_LockAudio ();
+		if (snd_sdl_dev)
+			SDL_LockAudioDevice (snd_sdl_dev);
 		pos = shm->carrypos;
 		all = shm->carrylength;
 		speed = shm->speed;
-		SDL_UnlockAudio ();
+		if (snd_sdl_dev)
+			SDL_UnlockAudioDevice (snd_sdl_dev);
 	}
 	*length = (float) all / speed;
 	return (float) pos / speed;

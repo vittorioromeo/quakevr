@@ -29,6 +29,13 @@ static qboolean S_VORBIS_OpenStb (snd_stream_t *stream, vorbis_stream_t *vs)
 		vs->stb = NULL;
 		return false;
 	}
+	if (info.sample_rate == 0)
+	{
+		Con_Printf ("Invalid sample rate 0 in %s\n", stream->name);
+		stb_vorbis_close (vs->stb);
+		vs->stb = NULL;
+		return false;
+	}
 	stream->info.rate = (int) info.sample_rate;
 	vs->channels = info.channels;
 	return true;
@@ -45,7 +52,11 @@ static int S_VORBIS_ReadStb (vorbis_stream_t *vs, int bytes, void *buffer)
 	{
 		got = stb_vorbis_get_samples_short_interleaved (vs->stb, vs->channels, ptr, frames * vs->channels);
 		if (got <= 0)
+		{
+			if (cnt == 0 && stb_vorbis_get_error (vs->stb) != VORBIS__no_error)
+				return -1;
 			break;
+		}
 		ptr += got * vs->channels;
 		cnt += got * framebytes;
 		frames -= got;

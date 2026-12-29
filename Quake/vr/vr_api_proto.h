@@ -55,6 +55,7 @@ extern "C"
                                  struct client_s*  client); // SV_SendClientDatagram: the other players' places for the
                                                             // player markers (never in deathmatch; vr_coopmarkers.cpp)
     unsigned char* VR_VoicechatSound(const char* name, int* size); // S_LoadSound: a speaker's looping ring (VR_SndMemory)
+    int            VR_VoicechatTalking(void); // flatscreen HUD badge: 1 when local mic is actively transmitting
     int VR_ReadQvrMoves(struct client_s* client); // SV_ReadClientMessage's QVR_CLC_MOVES: 0 a malformed one (vr_netmove.cpp)
     int VR_AcceptsStaleMoves(
         struct client_s* client); // (B20) a remote client sending QVR_CLC_MOVES under the move buffer: his overtaken datagrams read

@@ -78,7 +78,11 @@ bool readPcm(const char* source, za::Vector<float>& samples, int& rate)
         int at = 12;
         while (at + 8 <= size)
         {
-            const int   len   = readLe(data + at + 4, 4);
+            const int len = readLe(data + at + 4, 4);
+            if (len < 0)
+            {
+                break;
+            }
             const byte* body  = data + at + 8;
             const int   avail = za::min(len, size - at - 8);
             if (!ZA_MEMCMP(data + at, "fmt ", 4) && avail >= 16 && readLe(body, 2) == 1)

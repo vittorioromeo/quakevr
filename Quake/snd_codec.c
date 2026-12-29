@@ -27,6 +27,7 @@
 #include "q_defs.h"
 #include <stdio.h>
 #include "q_limits.h"
+#include "sys.h"
 #include "strl_fn.h"
 #include "common.h"
 #include "zone.h"

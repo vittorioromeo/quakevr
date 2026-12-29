@@ -212,7 +212,7 @@ Loaded loadRaw(const unsigned char* raw, int inrate, int samples, int width, int
     sc->inwidth    = width;
     sc->insamples  = samples;
     sc->inloop     = loopstart;
-    sc->step       = static_cast<int>(stepscale * 256);
+    sc->step       = static_cast<int>(static_cast<double>(inrate) * S_STEP_ONE / testRate);
     for (int i = 0; i < samples; i++) // (ResampleSfx's)
     {
         if (width == 2)

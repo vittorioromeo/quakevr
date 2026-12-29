@@ -42,8 +42,17 @@ void BGM_Update (void);
 void BGM_Pause (void);
 void BGM_Resume (void);
 
+// QVR BEGIN: pause-reason bitmask and click-free music target gain for S_PaintChannels
+#define BGM_PAUSE_USER       (1u << 0)
+#define BGM_PAUSE_DISCONNECT (1u << 1)
+#define BGM_PAUSE_VIDEO      (1u << 2)
+#define BGM_PAUSE_XR         (1u << 3)
+void BGM_PauseFor (unsigned int reason);
+void BGM_ResumeFor (unsigned int reason);
+float BGM_DesiredGain (void);
+// QVR END
+
 void BGM_PlayCDtrack (byte track, qboolean looping);
-qboolean BGM_TrackAvailable (int track);	/* QVR: whether BGM_PlayCDtrack would find it */
 
 #endif	/* _BGMUSIC_H_ */
 

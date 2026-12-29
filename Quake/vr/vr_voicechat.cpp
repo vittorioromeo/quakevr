@@ -31,6 +31,7 @@
 // the server's relay: vr_voicerelay.cpp).
 
 #include "vr_voicechat.hpp"
+#include "vr_micbroker.hpp"
 #include "vr_voice_wire.hpp"
 #include "vr_voicenotes.hpp"
 #include "cvars/vr_cvars_flat.hpp"
@@ -525,12 +526,12 @@ void closeMic(bool wait)
     cap.device                 = 0;
     if (wait)
     {
-        SDL_CloseAudioDevice(id);
+        micbroker::closeCapture(id);
         return;
     }
     cap.closing = jobs::async([id]()
     {
-        SDL_CloseAudioDevice(id);
+        micbroker::closeCapture(id);
         return true;
     });
 }
@@ -582,7 +583,7 @@ void openMic()
         }
 #endif
         // (no changes allowed: SDL converts to 48 kHz mono 16-bit, RNNoise's and Opus's own)
-        o.id = SDL_OpenAudioDevice(name.empty() ? nullptr : name.cStr(), 1, &want, &have, 0);
+        o.id = micbroker::openCapture(name.empty() ? nullptr : name.cStr(), &want, &have, 0);
         if (o.id)
         {
             SDL_PauseAudioDevice(o.id, 0);
@@ -958,6 +959,10 @@ void captureFrame()
 // Player entity `ent`'s head (his avatar's, or his eyes' height).
 [[nodiscard]] glm::vec3 headOf(int ent)
 {
+    if (!cl_entities || ent <= 0 || ent >= cl.num_entities)
+    {
+        return glm::vec3{0.f};
+    }
     const entity_t& e = cl_entities[ent];
     glm::vec3       at{e.origin[0], e.origin[1], e.origin[2]};
     if (const mpavatar::Avatar* a = mpavatar::of(ent); a && a->valid)
@@ -996,7 +1001,8 @@ void captureFrame()
 
 [[nodiscard]] sfxcache_t* ringOf(const Speaker& sp)
 {
-    return sp.sfx ? static_cast<sfxcache_t*>(Cache_Check(&sp.sfx->cache)) : nullptr;
+    sfxcache_t* sc = sp.sfx ? static_cast<sfxcache_t*>(Cache_Check(&sp.sfx->cache)) : nullptr;
+    return sc && sc->inwidth == 2 && sc->length > 0 ? sc : nullptr;
 }
 
 // The entity a speaker's sound plays on: his player's, or yours for Test Microphone's playback (heard unspatialized).
@@ -1030,6 +1036,7 @@ void startOutput(Speaker& sp, int slot)
     {
         return; // (no sound: the clock alone)
     }
+    S_MixJoin();
     sc->loopstart = 0;
     ZA_MEMSET(sc->data, 0, static_cast<za::SizeT>(sc->length) * 2);
     vec3_t          org;
@@ -1038,7 +1045,7 @@ void startOutput(Speaker& sp, int slot)
     // (Test Microphone's playback at twice a sound's volume: the 6 dB Quake's mix takes off every sound for headroom
     // given back, so a full-scale microphone plays at full scale, times the game's Volume; voicemic2)
     S_StartSound(ent, voiceEntChannel, sp.sfx, org, slot == loopSlot ? loopVolume : 1.f, slot == loopSlot ? 0.f : attenuation());
-    for (int c = 0; c < MAX_DYNAMIC_CHANNELS; c++)
+    for (int c = NUM_AMBIENTS; c < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; c++)
     {
         if (snd_channels[c].sfx == sp.sfx && snd_channels[c].entnum == ent && snd_channels[c].entchannel == voiceEntChannel)
         {
@@ -1050,6 +1057,7 @@ void startOutput(Speaker& sp, int slot)
 
 void stopOutput(Speaker& sp, int slot)
 {
+    S_MixJoin();
     if (channelOf(sp, entOf(slot)))
     {
         S_StopSound(entOf(slot), voiceEntChannel);
@@ -1793,6 +1801,7 @@ void toneOf(const float* x, int n, double hz, double& share, double& freq, doubl
 
 void voicechatReport_f()
 {
+    S_MixJoin();
     if (!historyOn())
     {
         // (the history starts now: its tone figures from a whole window of it)
@@ -2204,6 +2213,14 @@ void selftest_f()
     check(enc && dec, va("an Opus 48 kHz mono VoIP encoder and decoder (%s)", opus_get_version_string()));
     if (!enc || !dec)
     {
+        if (enc)
+        {
+            opus_encoder_destroy(enc);
+        }
+        if (dec)
+        {
+            opus_decoder_destroy(dec);
+        }
         testkit::verdict("vr_voicechat_selftest", tally.passed, tally.failed);
         return;
     }
@@ -3022,6 +3039,12 @@ extern "C" unsigned char* VR_VoicechatSound(const char* name, int* size)
     u32(40, static_cast<unsigned>(data));
     *size = total;
     return w;
+}
+
+extern "C" int VR_VoicechatTalking(void)
+{
+    using namespace qvr::voicechat;
+    return qvr::vr_voicechat_indicator.value != 0.f && active() && cap.sending ? 1 : 0;
 }
 
 extern "C" int VR_VoicechatChannel(const channel_t* ch)

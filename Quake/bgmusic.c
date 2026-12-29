@@ -155,6 +155,7 @@ static void BGM_Jump_f (void)
 		Con_Printf ("music_jump <ordernum>\n");
 	}
 	else if (bgmstream) {
+		VR_MusicAsyncWait (); // QVR: join in-flight async decode before seeking
 		S_CodecJumpToOrder(bgmstream, atoi(Cmd_Argv(1)));
 	}
 }
@@ -325,14 +326,12 @@ void BGM_Play (const char *filename)
 void BGM_PlayCDtrack (byte track, qboolean looping)
 {
 // QVR BEGIN: the track is found per campaign (vr_music.cpp): a mod's or map
-/* QVR: the track is found per campaign (vr_music.cpp): a mod's or map
- * package's own track first, as the search path always had it, then the
- * active campaign's and Quake's, in the game folders on the search path or
- * read in place from the owned rerelease/store installs (the original Steam
- * Quake ships no music: its tracks are in the rerelease's folders).
- * Within one search path entry, the handler order picks the extension.
+// package's own track first, as the search path always had it, then the
+// active campaign's and Quake's, in the game folders on the search path or
+// read in place from the owned rerelease/store installs (the original Steam
+// Quake ships no music: its tracks are in the rerelease's folders).
+// Within one search path entry, the handler order picks the extension.
 // QVR END
- */
 	// QVR BEGIN: the CD track found where the music search finds it (owned installs, packages)
 	const char *exts[countof(wanted_handlers)];
 	unsigned int types[countof(wanted_handlers)];
@@ -348,7 +347,7 @@ void BGM_PlayCDtrack (byte track, qboolean looping)
 	/* if replaying the same track, just resume playing instead of stopping and restarting*/
 	if (bgmstream && found && bgmsource[0] && !strcmp (file.path, bgmsource) && file.offset == bgmoffset) // QVR: the same file playing: resumed
 	{
-		BGM_Resume (); // QVR: the same file playing: resumed
+		BGM_ResumeFor (BGM_PAUSE_USER | BGM_PAUSE_DISCONNECT); // QVR: clear user/disconnect pause bits
 		return;
 	}
 
@@ -363,13 +362,14 @@ void BGM_PlayCDtrack (byte track, qboolean looping)
 		;
 	if (i == numexts)
 		return;
-	bgmstream = S_CodecOpenStreamAt (file.path, file.offset, file.length, file.pak, file.name, types[i], bgmloop); // QVR: the file read in place
+	bgmstream = S_CodecOpenStreamAt (file.path, file.offset, file.length, file.pak, file.name, types[i], looping && bgmloop); // QVR: the file read in place (respect looping arg)
 	if (! bgmstream)
 	{
 		Con_Printf("Couldn't handle music file %s\n", file.path); // QVR: was the search path handler loop
 		return;
 	}
-	// QVR BEGIN: the file playing (resume check) and the log line
+	// QVR BEGIN: the file playing (resume check), clear disconnect pause bit, and log line
+	BGM_ResumeFor (BGM_PAUSE_DISCONNECT);
 	q_strlcpy (bgmsource, file.path, sizeof (bgmsource));
 	bgmoffset = file.offset;
 	Con_Printf ("[skipnotify]VR music: track %d -> %s%s%s (from %s)\n", (int)track, file.path,
@@ -378,134 +378,40 @@ void BGM_PlayCDtrack (byte track, qboolean looping)
 }
 
 #include "vr/iw/bgmusic_decode.c" // QVR: vr_music_decode, the music decoder test (moved out as it was)
+#include "vr/iw/bgmusic_async.c" // QVR: pause bitmask, click-free target gain, and async decode (moved out)
 
 void BGM_Stop (void)
 {
+	// QVR BEGIN: join mixer and async decode before closing stream or clearing raw ring
+	S_MixJoin ();
+	VR_MusicAsyncWait ();
+	bgm_pausemask &= ~(BGM_PAUSE_USER | BGM_PAUSE_DISCONNECT);
 	bgmsource[0] = 0; // QVR: the file playing: none
+	// QVR END
 	if (bgmstream)
 	{
 		bgmstream->status = STREAM_NONE;
 		S_CodecCloseStream(bgmstream);
 		bgmstream = NULL;
 		s_rawend = 0;
+		S_RawClear (); // QVR: reset resampler phase
+		S_SetMusicTarget (0.f); // QVR: silence music ramp
 	}
 }
 
 void BGM_Pause (void)
 {
-	if (bgmstream)
-	{
-		if (bgmstream->status == STREAM_PLAY)
-		{
-			bgmstream->status = STREAM_PAUSE;
-			bgmstream->volume = 0.f;
-		}
-	}
+	BGM_PauseFor (BGM_PAUSE_USER); // QVR: pause-reason bitmask (bgmusic_async.c)
 }
 
 void BGM_Resume (void)
 {
-	if (bgmstream)
-	{
-		if (bgmstream->status == STREAM_PAUSE)
-			bgmstream->status = STREAM_PLAY;
-	}
+	BGM_ResumeFor (BGM_PAUSE_USER); // QVR: pause-reason bitmask (bgmusic_async.c)
 }
 
 static void BGM_UpdateStream (void)
 {
-	qboolean did_rewind = false;
-	int	res;	/* Number of bytes read. */
-	int	bufferSamples;
-	int	fileSamples;
-	int	fileBytes;
-	byte	raw[16384];
-
-	if (bgmstream->status != STREAM_PLAY)
-		return;
-
-	/* don't bother playing anything if musicvolume is 0 */
-	if (bgmvolume.value <= 0)
-		return;
-
-	/* see how many samples should be copied into the raw buffer */
-	if (s_rawend < paintedtime)
-		s_rawend = paintedtime;
-
-	while (s_rawend < paintedtime + MAX_RAW_SAMPLES)
-	{
-		bufferSamples = MAX_RAW_SAMPLES - (s_rawend - paintedtime);
-
-		/* ramp up volume after stream was paused */
-		if (bgmstream->volume < 1.f)
-		{
-			bgmstream->volume += bufferSamples / (bgmstream->info.rate * 1.f);
-			bgmstream->volume = q_min (1.f, bgmstream->volume);
-		}
-
-		/* decide how much data needs to be read from the file */
-		fileSamples = bufferSamples * bgmstream->info.rate / shm->speed;
-		if (!fileSamples)
-			return;
-
-		/* our max buffer size */
-		fileBytes = fileSamples * (bgmstream->info.width * bgmstream->info.channels);
-		if (fileBytes > (int) sizeof(raw))
-		{
-			fileBytes = (int) sizeof(raw);
-			fileSamples = fileBytes /
-					  (bgmstream->info.width * bgmstream->info.channels);
-		}
-
-		/* Read */
-		res = S_CodecReadStream(bgmstream, fileBytes, raw);
-		if (res < fileBytes)
-		{
-			fileBytes = res;
-			fileSamples = res / (bgmstream->info.width * bgmstream->info.channels);
-		}
-
-		if (res > 0)	/* data: add to raw buffer */
-		{
-			S_RawSamples(fileSamples, bgmstream->info.rate,
-							bgmstream->info.width,
-							bgmstream->info.channels,
-							raw, bgmvolume.value * bgmstream->volume);
-			did_rewind = false;
-		}
-		else if (res == 0)	/* EOF */
-		{
-			if (bgmloop)
-			{
-				if (did_rewind)
-				{
-					Con_Printf("Stream keeps returning EOF.\n");
-					BGM_Stop();
-					return;
-				}
-
-				res = S_CodecRewindStream(bgmstream);
-				if (res != 0)
-				{
-					Con_Printf("Stream seek error (%i), stopping.\n", res);
-					BGM_Stop();
-					return;
-				}
-				did_rewind = true;
-			}
-			else
-			{
-				BGM_Stop();
-				return;
-			}
-		}
-		else	/* res < 0: some read error */
-		{
-			Con_Printf("Stream read error (%i), stopping.\n", res);
-			BGM_Stop();
-			return;
-		}
-	}
+	BGM_UpdateStreamAsync (); // QVR: async background decoding (bgmusic_async.c)
 }
 
 void BGM_Update (void)

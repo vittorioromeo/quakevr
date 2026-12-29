@@ -252,7 +252,7 @@ void CL_Disconnect (void)
 
 // stop sounds (especially looping!)
 	S_StopAllSounds (true);
-	BGM_Pause ();
+	BGM_PauseFor (BGM_PAUSE_DISCONNECT); // QVR: distinct disconnect pause bit so XR/vidmode cannot resume stale map music
 
 // if running a local server, shut it down
 	if (cls.demoplayback)

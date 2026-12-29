@@ -15,7 +15,7 @@ snd_stream_t *S_CodecOpenStreamAt (const char *ospath, long offset, long length,
 		codec = codec->next;
 	if (!codec || length <= 0)
 		return NULL;
-	handle = fopen (ospath, "rb");
+	handle = Sys_fopen (ospath, "rb");
 	if (!handle)
 	{
 		Con_DPrintf ("Couldn't open %s\n", ospath);

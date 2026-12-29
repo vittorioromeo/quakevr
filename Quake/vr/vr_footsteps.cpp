@@ -391,7 +391,7 @@ bool analyse(ModelSteps& m, qmodel_t* model)
     for (int f = 0; f < m.numFrames; f++)
     {
         const int first                   = hdr->frames[f].firstpose;
-        m.pose[static_cast<za::SizeT>(f)] = first;
+        m.pose[static_cast<za::SizeT>(f)] = first >= 0 && first < hdr->numposes ? first : 0;
         if (hdr->frames[f].numposes == 1 && first >= 0 && first < hdr->numposes)
         {
             poseFrame[static_cast<za::SizeT>(first)] = f;
@@ -618,8 +618,8 @@ void info_f()
 {
     if (Cmd_Argc() >= 4)
     {
-        const int first = Q_atoi(Cmd_Argv(2));
-        const int count = Q_atoi(Cmd_Argv(3));
+        const int first = za::max(0, Q_atoi(Cmd_Argv(2)));
+        const int count = za::max(0, Q_atoi(Cmd_Argv(3)));
         for (int i = 0; i < state.numModels; i++)
         {
             const ModelSteps& m = state.models[i];
@@ -728,9 +728,14 @@ void qvr::footsteps::precache()
         state.looked[i]  = false;
     }
     state.lastTime      = 0.0;
+    state.tokens        = stepsBurst;
     state.droppedBudget = 0;
     state.frameSeconds  = 0.0;
     state.framesTimed   = 0;
+    for (int s = 0; s < soleCount; s++)
+    {
+        state.last[s] = -1;
+    }
     if (!progs::bindings().isVrProgs || sv.state != ss_loading)
     {
         return;
@@ -743,6 +748,26 @@ void qvr::footsteps::precache()
         }
     }
     state.ready = true;
+}
+
+void qvr::footsteps::prewarm()
+{
+    if (!state.ready || vr_footstep_volume.value <= 0.f)
+    {
+        return;
+    }
+    for (int i = 1; i < MAX_MODELS && sv.models[i]; i++)
+    {
+        (void)stepsOf(i);
+    }
+}
+
+void qvr::footsteps::onEdictFreed(int num)
+{
+    if (num > 0 && num < static_cast<int>(state.ents.size()))
+    {
+        state.ents[static_cast<za::SizeT>(num)] = EntSteps{};
+    }
 }
 
 void qvr::footsteps::registerCommands()

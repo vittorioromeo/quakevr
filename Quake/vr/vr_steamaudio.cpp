@@ -9,14 +9,13 @@
     #include <SDL2/SDL.h>
 #else
     #include "SDL.h"
-
-    #include "Zancle/Base/Swap.hpp"
-    #include "Zancle/Concurrency/AtomicMutex.hpp"
-    #include "Zancle/Concurrency/LockGuard.hpp"
-    #include "Zancle/String/String.hpp"
-    #include "Zancle/String/ToString.hpp"
-
 #endif
+
+#include "Zancle/Base/Swap.hpp"
+#include "Zancle/Concurrency/AtomicMutex.hpp"
+#include "Zancle/Concurrency/LockGuard.hpp"
+#include "Zancle/String/String.hpp"
+#include "Zancle/String/ToString.hpp"
 
 
 namespace qvr::steamaudio

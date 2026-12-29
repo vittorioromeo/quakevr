@@ -28,6 +28,7 @@
 #include "vr_playersteps_hosted.hpp"
 #include "vr_seat_dispatch.hpp"
 #include "vr_playersteps.hpp"
+#include "vr_goresound.hpp"
 #include "q_types.h"
 
 #include "cvars/vr_cvars_body.hpp"
@@ -37,6 +38,7 @@
 #include "q_sound.h"
 #include "client.h"
 #include "vr_avatar.hpp"
+#include "vr_mem.hpp"
 #include "vr_physsound.hpp"
 #include "vr_random.hpp"
 #include "vr_testkit.hpp"
@@ -73,6 +75,38 @@ constexpr const char* slideSounds[] =
 constexpr int   slideSoundCount = static_cast<int>(sizeof(slideSounds) / sizeof(slideSounds[0]));
 constexpr float halfTurn        = 3.14159265f;
 constexpr float fullTurn        = 2.f * halfTurn;
+
+// Cached sfx_t* lookups for player footsteps and crawl scrapes (cleared on ClientWorld reset).
+struct SfxCache
+{
+    sfx_t* step[stepSoundCount]{};
+    sfx_t* slide[slideSoundCount]{};
+};
+SfxCache sfxCache;
+
+void resetSfxCache()
+{
+    sfxCache = SfxCache{};
+}
+mem::Reset playerstepsSfxReset{"playersteps_sfx", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &resetSfxCache};
+
+[[nodiscard]] sfx_t* cachedStepSfx(int idx)
+{
+    if (!sfxCache.step[idx])
+    {
+        sfxCache.step[idx] = S_PrecacheSound(stepSounds[idx]);
+    }
+    return sfxCache.step[idx];
+}
+
+[[nodiscard]] sfx_t* cachedSlideSfx(int idx)
+{
+    if (!sfxCache.slide[idx])
+    {
+        sfxCache.slide[idx] = S_PrecacheSound(slideSounds[idx]);
+    }
+    return sfxCache.slide[idx];
+}
 
 // vr_body_step_report's numbers since its last call.
 struct Report
@@ -165,14 +199,15 @@ seat::PerSeat<PlayerstepsState, seat::Lifetime::Client, seat::Replication::Local
     return !walk.walking || (!stick && state.roomPace < vr_footstep_player_room_speed.value);
 }
 
-void playStep(PlayerstepsState& state, const avatar::Skeleton& k, int side, float volume)
+void playStep(const SeatCtx& ctx, PlayerstepsState& state, const avatar::Skeleton& k, int side, float volume)
 {
-    const float t      = vrand::xorshift01(state.pick);
-    sfx_t*      sfx    = S_PrecacheSound(stepSounds[za::min(stepSoundCount - 1, static_cast<int>(t * stepSoundCount))]);
-    const glm::vec3 at = k.ankle[side] + glm::vec3{0.f, 0.f, soleLift - k.sole[side]};
+    const float     t   = vrand::xorshift01(state.pick);
+    sfx_t*          sfx = cachedStepSfx(za::min(stepSoundCount - 1, static_cast<int>(t * stepSoundCount)));
+    const glm::vec3 at  = k.ankle[side] + glm::vec3{0.f, 0.f, soleLift - k.sole[side]};
     vec3_t          org{at.x, at.y, at.z};
     // (World, not the player: the view entity's sounds aren't placed. Any free channel, as the old one's.)
     S_StartSoundPitch(0, 0, sfx, org, volume, stepAtten, physsound::jitterPitch(state.pick));
+    goresound::onFootstep(ctx, at);
 }
 
 // crawl2 (his words 2026-12-01: "crawling shouldn't make footstep sounds, but sliding sounds synchronized with the
@@ -201,9 +236,9 @@ void crawlSlides(PlayerstepsState& state, bool deep, const avatar::Skeleton& k)
         const float volume = za::clamp(vr_footstep_crawl_vol.value * vr_footstep_player_volume.value, 0.f, 1.f);
         if (volume > 0.f)
         {
-            const float t = vrand::xorshift01(state.pick);
-            sfx_t* sfx = S_PrecacheSound(slideSounds[za::min(slideSoundCount - 1, static_cast<int>(t * slideSoundCount))]);
-            const glm::vec3 at = 0.5f * (k.hip[half] + k.ankle[half]);
+            const float     t   = vrand::xorshift01(state.pick);
+            sfx_t*          sfx = cachedSlideSfx(za::min(slideSoundCount - 1, static_cast<int>(t * slideSoundCount)));
+            const glm::vec3 at  = 0.5f * (k.hip[half] + k.ankle[half]);
             vec3_t          org{at.x, at.y, za::min(at.z, k.ankle[half].z + soleLift - k.sole[half])};
             S_StartSoundPitch(0, 0, sfx, org, volume, stepAtten, physsound::jitterPitch(state.pick));
             r.slides[half]++;
@@ -403,7 +438,7 @@ void frame(const avatar::Skeleton& k)
             continue;
         }
         state.lastAdjust = adjust ? now : state.lastAdjust;
-        playStep(state, k, side, volume);
+        playStep(ctx, state, k, side, volume);
         r.volumeSum += volume;
         r.volumeLeast       = za::min(r.volumeLeast, volume);
         r.volumeMost        = za::max(r.volumeMost, volume);
@@ -463,6 +498,11 @@ bool localStepImpl(int seatIndex, int ent, bool suppressed)
         state.lastOld = now;
         ++state.played;
         ++state.report.oldPlayed;
+        if (cl_entities && ent > 0 && ent < cl.num_entities)
+        {
+            const entity_t& pl = cl_entities[ent];
+            goresound::onFootstep(ctx, glm::vec3{pl.origin[0], pl.origin[1], pl.origin[2] - 22.f});
+        }
     });
     return silent;
 }

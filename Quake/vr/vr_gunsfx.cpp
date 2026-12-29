@@ -2,6 +2,8 @@
 
 #include "vr_clientstamp.hpp"
 #include "vr_gunsfx.hpp"
+#include "vr_audio.hpp"
+#include "cvars/vr_cvars_snd.hpp"
 #include "q_types.h"
 #include "vr_hand.hpp"
 #include "vr_seat.hpp"
@@ -427,9 +429,41 @@ constexpr float smallRoom  = 320.f; // units: the level rays' mean under it: a s
     return r;
 }
 
+struct LayerCacheEntry
+{
+    const char* name{nullptr};
+    sfx_t*      sfx{nullptr};
+};
+constexpr int   layerCacheMax = 32;
+LayerCacheEntry layerCache[layerCacheMax]{};
+int             layerCacheCount = 0;
+
+void resetLayerCache()
+{
+    layerCacheCount = 0;
+}
+mem::Reset gunsfxLayerCacheReset{"gunsfx_layers", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &resetLayerCache};
+
+[[nodiscard]] sfx_t* cachedLayerSfx(const char* name)
+{
+    for (int i = 0; i < layerCacheCount; i++)
+    {
+        if (layerCache[i].name == name)
+        {
+            return layerCache[i].sfx;
+        }
+    }
+    sfx_t* sfx = S_PrecacheSound(name);
+    if (sfx && layerCacheCount < layerCacheMax)
+    {
+        layerCache[layerCacheCount++] = LayerCacheEntry{name, sfx};
+    }
+    return sfx;
+}
+
 void startLayer(const char* name, int ent, int chan, const float* origin, float vol, float atten, float pitch)
 {
-    sfx_t* sfx = S_PrecacheSound(name);
+    sfx_t* sfx = cachedLayerSfx(name);
     if (!sfx || vol <= 0.f)
     {
         return;
@@ -502,8 +536,10 @@ void shot(const ShotSound& s, int entnum, int entchannel, const float* origin, f
     {
         Recent& r  = recentFor(entnum, at);
         last.probe = r.probe;
+        // Avoid reverb-of-a-reverb indoors when Steam Audio's live room reverb is running (keep outdoor crack/slapback).
+        const bool skipIndoor = audio::reverbActive() && r.probe.room != RoomOutdoor;
         const double gap = s.kind == KindLight ? 0.25 : 0.1; // (a nailgun's stream: a tail now and then, not each nail's)
-        if (!r.lastTail.within(gap))
+        if (!skipIndoor && !r.lastTail.within(gap))
         {
             r.lastTail.mark();
             last.tail         = tailNames[s.kind][r.probe.room];

@@ -65,7 +65,7 @@ typedef struct sfxcache_s // QVR: the tag (vr_api_types.h)
 	int	width;
 	int	stereo;
 	// QVR BEGIN: the file's own samples, stepped through at the mix's rate (S_HeldAt, S_HeldRun)
-	int	step;	/* the file's samples a sample of the mix, in 256ths; 0: loaded at the mix's rate (data has `length` samples) */
+	int	step;	/* the file's samples a sample of the mix, in S_STEP_ONE (65536)ths; 0: loaded at the mix's rate (data has `length` samples) */
 	int	inwidth;	/* bytes a sample in data (8-bit ones signed); width: as they are mixed (loadas8bit) */
 	int	insamples;	/* the samples in data */
 	int	inloop;	/* the loop's start in them, -1 none (loopstart: at the mix's rate) */
@@ -74,6 +74,10 @@ typedef struct sfxcache_s // QVR: the tag (vr_api_types.h)
 } sfxcache_t;
 
 // QVR BEGIN: a sound's samples at the mix's rate: held as Quake resamples them, or band-limited (VR_SndFullRun)
+/* QVR: 16-bit fixed-point step precision (eliminates pitch drift and loop-seam truncation at 48 kHz) */
+#define S_STEP_SHIFT		16
+#define S_STEP_ONE			(1 << S_STEP_SHIFT)
+
 /* QVR: VR_SndFullRun (vr_snd_fullband: a sound with a `step`, without the images of Quake's held samples) gives the sound
    at 1/S_FULLBAND_SCALE (room for the band-limiting's overshoot of a sound clipped at full scale, id's explosions: clipped
    again, that came out as hiss): its samples times S_FULLBAND_SCALE are S_HeldRun's. */
@@ -83,7 +87,7 @@ typedef struct sfxcache_s // QVR: the tag (vr_api_types.h)
    its next one. 16-bit (an 8-bit one times 256). */
 static inline int S_HeldAt (const sfxcache_t *sc, int i)
 {
-	const int	at = sc->step ? (int) (((long long) i * sc->step) >> 8) : i;
+	const int	at = sc->step ? (int) (((long long) i * sc->step) >> S_STEP_SHIFT) : i;
 	const int	sample = sc->inwidth == 2 ? ((const short *) sc->data)[at] : ((const signed char *) sc->data)[at] * 256;
 	return sc->width == 1 ? sample & ~255 : sample; // (loadas8bit: a 16-bit file's high bytes)
 }
@@ -158,9 +162,12 @@ void S_StopSound (int entnum, int entchannel);
 void S_StopAllSounds(qboolean clear);
 void S_ClearBuffer (void);
 void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up);
-int S_SeatListeners (void);	/* QVR: splitscreen: the drawn seats' listeners this frame (0 or 1: one, as before) */
-int S_SeatWater (int listener);	/* QVR: splitscreen phase 8: that listener under water (its channels muffled alone) */
-int S_SeatsUnderwater (void);	/* QVR: ... any of them (snd_mix.c paints their channels apart) */
+// QVR BEGIN: splitscreen and desk listeners
+int S_SeatListeners (void);	/* splitscreen: the drawn seats' listeners this frame (0 or 1: one, as before) */
+int S_SeatWater (int listener);	/* splitscreen phase 8: that listener under water (its channels muffled alone) */
+int S_SeatsUnderwater (void);	/* ... any of them (snd_mix.c paints their channels apart) */
+int S_DeskUnderwater (void);	/* mixedseats mode 2 desk listener under water */
+// QVR END
 void S_ExtraUpdate (void);
 // QVR BEGIN: the mix on the thread pool (snd_mixasync), before the screen update (host.c) and in...
 void S_MixKick (qboolean extra);	/* QVR: the mix on the thread pool (snd_mixasync), before the screen update (host.c) and in R_RenderScene; without the pool, extra: S_ExtraUpdate */
@@ -223,6 +230,8 @@ void SND_Spatialize (channel_t *ch);
 
 /* music stream support */
 void S_RawSamples(int samples, int rate, int width, int channels, byte * data, float volume);
+void S_RawClear(void); /* QVR: reset streaming music resampler phase (bgmusic.c BGM_Stop) */
+void S_SetMusicTarget(float gain); /* QVR: click-free music gain ramp target in S_PaintChannels */
 				/* Expects data in signed 16 bit, or unsigned 8 bit format. */
 
 /* initializes cycling through a DMA buffer and returns information on it */
@@ -245,6 +254,8 @@ void SNDDMA_BlockSound(void);
 
 /* unblocks the output upon window focus gain */
 void SNDDMA_UnblockSound(void);
+qboolean SNDDMA_Reopen(void); /* QVR: hot-switch SDL output device on snd_device change */
+extern cvar_t snd_device; /* QVR: optional output device name ("" = system default) */
 
 /* ====================================================================
  * User-setable variables

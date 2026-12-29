@@ -233,7 +233,7 @@ bool Simulation::create(int rate, int frameSize, IPLReflectionEffectType reflect
     s.numDiffuseSamples      = 32;
     s.maxDuration            = maxDuration;
     s.maxOrder               = maxOrder;
-    s.maxNumSources          = maxSources + 1;
+    s.maxNumSources          = 2; // reflections sources only (reverbSource, reverbSecond; phonon.h)
     s.numThreads             = 1; // the task that runs it is the pool's (Steam Audio's own threads are not wanted)
     s.samplingRate           = rate;
     s.frameSize              = frameSize;
@@ -248,14 +248,27 @@ bool Simulation::create(int rate, int frameSize, IPLReflectionEffectType reflect
     direct.flags = IPL_SIMULATIONFLAGS_DIRECT;
     for (IPLSource& src : sources)
     {
-        sa->iplSourceCreate(simulator, &direct, &src);
+        if (sa->iplSourceCreate(simulator, &direct, &src) != IPL_STATUS_SUCCESS || !src)
+        {
+            destroy();
+            return false;
+        }
         sa->iplSourceAdd(src, simulator);
     }
+    za::fill(directWasActive, true);
     IPLSourceSettings reverb{};
     reverb.flags = IPL_SIMULATIONFLAGS_REFLECTIONS;
-    sa->iplSourceCreate(simulator, &reverb, &reverbSource);
+    if (sa->iplSourceCreate(simulator, &reverb, &reverbSource) != IPL_STATUS_SUCCESS || !reverbSource)
+    {
+        destroy();
+        return false;
+    }
     sa->iplSourceAdd(reverbSource, simulator);
-    sa->iplSourceCreate(simulator, &reverb, &reverbSecond);
+    if (sa->iplSourceCreate(simulator, &reverb, &reverbSecond) != IPL_STATUS_SUCCESS || !reverbSecond)
+    {
+        destroy();
+        return false;
+    }
     sa->iplSourceAdd(reverbSecond, simulator);
     sa->iplSimulatorCommit(simulator);
     {
@@ -479,6 +492,17 @@ void Simulation::destroy()
     if (building.valid())
     {
         Built b = building.get();
+        for (SubScene& sub : b.subScenes)
+        {
+            if (sub.mesh)
+            {
+                sa->iplStaticMeshRelease(&sub.mesh);
+            }
+            if (sub.scene)
+            {
+                sa->iplSceneRelease(&sub.scene);
+            }
+        }
         if (b.mesh)
         {
             sa->iplStaticMeshRelease(&b.mesh);
@@ -520,7 +544,7 @@ void Simulation::destroy()
     simulator = nullptr;
 }
 
-Simulation::Built Simulation::build(const steamaudio::Api* sa, IPLContext context, Mesh&& mesh)
+Simulation::Built Simulation::build(const steamaudio::Api* sa, IPLContext context, Mesh&& mesh, za::Vector<SubMesh>&& subs)
 {
     Built            b;
     const double     start = Sys_DoubleTime();
@@ -552,6 +576,30 @@ Simulation::Built Simulation::build(const steamaudio::Api* sa, IPLContext contex
         }
     }
     sa->iplSceneCommit(b.scene);
+    // Pre-build brush submodel sub-scenes asynchronously alongside the world so doors/lifts don't hitch on first sight.
+    for (SubMesh& sm : subs)
+    {
+        if (sm.sub < 0 || sm.sub > 4096)
+        {
+            continue;
+        }
+        if (static_cast<int>(b.subScenes.size()) <= sm.sub)
+        {
+            b.subScenes.resize(sm.sub + 1);
+        }
+        SubScene& s = b.subScenes[sm.sub];
+        if (s.made)
+        {
+            continue;
+        }
+        s.made = true;
+        if (!sm.mesh.triangles.empty())
+        {
+            Built sb = build(sa, context, ZA_MOVE(sm.mesh));
+            s.scene  = sb.scene;
+            s.mesh   = sb.mesh;
+        }
+    }
     b.ms = (Sys_DoubleTime() - start) * 1000.0;
     return b;
 }
@@ -590,6 +638,7 @@ void Simulation::useBuilt(Built b)
     worldMesh = b.mesh;
     triangles = b.triangles;
     buildMs   = b.ms;
+    subScenes = ZA_MOVE(b.subScenes);
     if (scene)
     {
         sa->iplSimulatorSetScene(simulator, scene);
@@ -601,7 +650,7 @@ void Simulation::useBuilt(Built b)
     reflectionsSecondValid = false;
 }
 
-void Simulation::buildScene(Mesh&& world)
+void Simulation::buildScene(Mesh&& world, za::Vector<SubMesh>&& subs)
 {
     if (!simulator)
     {
@@ -610,6 +659,17 @@ void Simulation::buildScene(Mesh&& world)
     if (building.valid())
     {
         Built old = building.get(); // (a newer map: the older build dropped)
+        for (SubScene& sub : old.subScenes)
+        {
+            if (sub.mesh)
+            {
+                sa->iplStaticMeshRelease(&sub.mesh);
+            }
+            if (sub.scene)
+            {
+                sa->iplSceneRelease(&sub.scene);
+            }
+        }
         if (old.mesh)
         {
             sa->iplStaticMeshRelease(&old.mesh);
@@ -619,8 +679,9 @@ void Simulation::buildScene(Mesh&& world)
             sa->iplSceneRelease(&old.scene);
         }
     }
-    building = jobs::async([api = sa, context = steamaudio::context(), mesh = ZA_MOVE(world)]() mutable
-    { return build(api, context, ZA_MOVE(mesh)); });
+    building = jobs::async(
+        [api = sa, context = steamaudio::context(), mesh = ZA_MOVE(world), subMeshes = ZA_MOVE(subs)]() mutable
+    { return build(api, context, ZA_MOVE(mesh), ZA_MOVE(subMeshes)); });
 }
 
 void Simulation::buildSceneNow(Mesh&& world)
@@ -663,6 +724,7 @@ void Simulation::indexInstances()
 
 void Simulation::beginInstances()
 {
+    instancesChangedNow = false;
     for (Instance& in : instances)
     {
         in.wanted = false;
@@ -717,7 +779,8 @@ void Simulation::placeInstance(int key, int sub, const IPLMatrix4x4& transform, 
         in.sub       = sub;
         in.transform = transform;
         instances.pushBack(in);
-        it = instances.end() - 1;
+        instancesChangedNow = true;
+        it                  = instances.end() - 1;
         if (indexed)
         {
             if (instanceAt.size() <= at)
@@ -730,13 +793,15 @@ void Simulation::placeInstance(int key, int sub, const IPLMatrix4x4& transform, 
     it->wanted = true;
     if (it->sub != sub)
     {
-        it->sub    = sub;
-        it->remake = true; // (another model now)
+        it->sub             = sub;
+        it->remake          = true; // (another model now)
+        instancesChangedNow = true;
     }
     if (ZA_MEMCMP(&it->transform, &transform, sizeof transform) != 0)
     {
-        it->transform = transform;
-        it->moved     = true;
+        it->transform       = transform;
+        it->moved           = true;
+        instancesChangedNow = true;
     }
 }
 
@@ -812,9 +877,14 @@ void Simulation::runDirect(const DirectJob& job)
     }
     for (int i = 0; i < maxSources; i++)
     {
-        const bool          active = i < job.count && job.sources[i].active;
+        const bool active = i < job.count && job.sources[i].active;
+        if (!active && !directWasActive[i])
+        {
+            continue;
+        }
+        directWasActive[i] = active;
         IPLSimulationInputs in{};
-        in.flags                         = IPL_SIMULATIONFLAGS_DIRECT;
+        in.flags                         = active ? IPL_SIMULATIONFLAGS_DIRECT : static_cast<IPLSimulationFlags>(0);
         in.directFlags                   = static_cast<IPLDirectSimulationFlags>(active ? flags : 0);
         in.source.right                  = IPLVector3{1.f, 0.f, 0.f};
         in.source.up                     = IPLVector3{0.f, 1.f, 0.f};
@@ -934,8 +1004,11 @@ void Simulation::update(const IPLCoordinateSpace3& listener, const Source* src, 
             QVR_PROFILE("audio parts apply");
             applyParts(partsBuilding.get()); // (geomodaudio: the carved world's parts)
         }
-        QVR_PROFILE("audio instances apply");
-        applyInstances();
+        if (!partsBuilding.valid())
+        {
+            QVR_PROFILE("audio instances apply");
+            applyInstances();
+        }
     }
     if (!scene)
     {

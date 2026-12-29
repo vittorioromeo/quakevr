@@ -7534,7 +7534,6 @@ snd_deferstarts|2|Debug - Profiling and Memory|Sounds Started After the Mix|Adva
 snd_precachenowait|2|Debug - Profiling and Memory|Loaded Sounds' Precaches Don't Wait|Advanced Settings > Debug > Profiling and Memory > Loaded Sounds' Precaches Don't Wait
 snd_mixtrace|2|Debug - Profiling and Memory|Trace Sound Mixes Over (ms)|Advanced Settings > Debug > Profiling and Memory > Trace Sound Mixes Over (ms)
 snd_testclock|2|Debug - Profiling and Memory|Sound Clock From Frames (Hz)|Advanced Settings > Debug > Profiling and Memory > Sound Clock From Frames (Hz)
-vr_snd_voice_starts|2|Debug - Profiling and Memory|New Spatial Voices a Paint|Advanced Settings > Debug > Profiling and Memory > New Spatial Voices a Paint
 |2|Debug - Profiling and Memory|Spatial Voice Start Stats|Advanced Settings > Debug > Profiling and Memory > Spatial Voice Start Stats
 |2|Debug - Profiling and Memory|Sound Mix Stats|Advanced Settings > Debug > Profiling and Memory > Sound Mix Stats
 |2|Debug - Profiling and Memory|Sounds Cut Off|Advanced Settings > Debug > Profiling and Memory > Sounds Cut Off

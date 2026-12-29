@@ -55,24 +55,40 @@ note records, then "Voice note saved", at the top middle of the screen (vr_voice
 static void SCR_DrawVoiceNote (void)
 {
 	const float red[3] = {1.f, 0.1f, 0.1f};
+	const float green[3] = {0.45f, 1.f, 0.55f};
 	const float black[3] = {0.f, 0.f, 0.f};
 	int rec = 0;
 	float s, w, x, y, light;
 	const char *text = VR_VoiceNoteIndicator (&rec);
+	const qboolean talking = !VR_IsActive () && VR_VoicechatTalking ();
 
-	if (!text)
+	if (!text && !talking)
 		return;
 
 	// (the top middle of the screen, at the console's text scale and a quarter more: clear of the HUD's corners)
 	Draw_SetCanvas (CANVAS_DEFAULT);
 	s = 1.25f * (float) vid.guiwidth / (float) vid.conwidth;
-	light = rec ? 12.f * s : 0.f;
-	w = 8.f * s * (float) strlen (text);
-	x = ((float) vid.guiwidth - w + light) * 0.5f;
 	y = 8.f * s;
-	Draw_FillEx (x - light - 4.f * s, y - 4.f * s, w + light + 8.f * s, 16.f * s, black, 0.6f);
-	if (rec && fmod (realtime, 1.0) < 0.7)
-		Draw_FillEx (x - light, y, 8.f * s, 8.f * s, red, 1.f);
-	Draw_StringEx (x, y, 8.f * s, text);
+	if (text)
+	{
+		light = rec ? 12.f * s : 0.f;
+		w = 8.f * s * (float) strlen (text);
+		x = ((float) vid.guiwidth - w + light) * 0.5f;
+		Draw_FillEx (x - light - 4.f * s, y - 4.f * s, w + light + 8.f * s, 16.f * s, black, 0.6f);
+		if (rec && fmod (realtime, 1.0) < 0.7)
+			Draw_FillEx (x - light, y, 8.f * s, 8.f * s, red, 1.f);
+		Draw_StringEx (x, y, 8.f * s, text);
+		y += 20.f * s;
+	}
+	if (talking)
+	{
+		const char *label = "TALKING";
+		light = 12.f * s;
+		w = 8.f * s * (float) strlen (label);
+		x = ((float) vid.guiwidth - w + light) * 0.5f;
+		Draw_FillEx (x - light - 4.f * s, y - 4.f * s, w + light + 8.f * s, 16.f * s, black, 0.6f);
+		Draw_FillEx (x - light, y, 8.f * s, 8.f * s, green, 1.f);
+		Draw_StringEx (x, y, 8.f * s, label);
+	}
 }
 

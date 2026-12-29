@@ -56,6 +56,9 @@
 #include "vr_player_dimensions.hpp"
 #include "Zancle/Base/IsFinite.hpp"
 #include "vr_voicerelay.hpp"
+#include "vr_physsound.hpp"
+#include "vr_footsteps.hpp"
+#include "vr_goresound.hpp"
 #include "vr_clientprefs.hpp"
 #include "vr_toolgun_server.hpp"
 #include <glm/vec3.hpp>
@@ -1185,13 +1188,17 @@ extern "C" void VR_RetrySoundStops()
     }
 }
 
-// ED_Free: the loops still playing on it stopped, reliably, whatever freed it.
+// ED_Free: the loops still playing on it stopped, reliably, whatever freed it, and per-edict audio cooldowns cleared.
 extern "C" void VR_SoundLoopsFreed(edict_t* ed)
 {
     if (!sv.active || qcvm != &sv.qcvm)
     {
         return;
     }
+    const int num = NUM_FOR_EDICT(ed);
+    qvr::physsound::onEdictFreed(num);
+    qvr::footsteps::onEdictFreed(num);
+    qvr::goresound::onEdictFreed(num);
     silence(ed, false, "(its loop stopped: freed)");
 }
 

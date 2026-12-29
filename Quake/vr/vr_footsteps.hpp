@@ -9,6 +9,8 @@ namespace qvr::footsteps
 {
 
 void precache(); // the recordings, with Quake VR's progs, at each map's start (forgets the models and the entities)
-void registerCommands(); // vr_footstep_info, vr_footstep_report
+void prewarm();  // analyse all precached biped models during map load (avoids mid-combat hitches)
+void onEdictFreed(int num); // ED_Free: clear per-edict footstep state before slot reuse
+void registerCommands();    // vr_footstep_info, vr_footstep_report
 
 } // namespace qvr::footsteps

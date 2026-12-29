@@ -168,7 +168,7 @@ constexpr float audioWindow = 0.3f; // seconds of the mix measured per sound
 // (seatfails) before each test sound both outputs are quiet: looked at quietWindow seconds of the mix at a time, under
 // quietLevel dB (with nothing playing the headset's mix measures -68 dB here); never quiet in quietGiveUp s: a FAIL
 constexpr float quietWindow = 0.1f;
-constexpr float quietLevel  = -60.f;
+constexpr float quietLevel  = -65.f;
 constexpr float quietGiveUp = 10.f;
 constexpr float costWindow  = 0.5f; // seconds of the mix under the cost step's load
 constexpr int   testChannel = 7;    // the test sound's entity channel (none of the game's)

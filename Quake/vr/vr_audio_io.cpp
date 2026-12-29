@@ -122,9 +122,9 @@ void makeBandLimitTable(int fracstep)
     BandLimitTables& t      = bandLimitTables;
     constexpr double pi     = 3.14159265358979;
     constexpr int    phases = bandLimitPhases;
-    const double     ratio  = fracstep / 256.0;                          // the sound's samples an output sample
-    const double     cutoff = 0.475 / za::max(1.0, ratio);               // cycles a sample of the sound
-    const int        half   = static_cast<int>(za::ceil(15.2 / cutoff)); // samples of the sound each side
+    const double     ratio  = fracstep / static_cast<double>(S_STEP_ONE); // the sound's samples an output sample
+    const double     cutoff = 0.475 / za::max(1.0, ratio);                // cycles a sample of the sound
+    const int        half   = static_cast<int>(za::ceil(15.2 / cutoff));  // samples of the sound each side
     const int        taps   = 2 * half;
     if (taps > bandLimitWindow / 2)
     {
@@ -205,16 +205,17 @@ short bandLimitSample(float sum)
     return static_cast<short>(za::clamp(t - (static_cast<float>(t) > v ? 1 : 0), -32768, 32767));
 }
 
-// `count` outputs, the first at `phase` / 256 past src[half - 1], `step` / 256 apart: each its taps' products added in
-// their order, one after another. The kernels below give the same bits: a lane is an output, its sum in that order.
+// `count` outputs, the first at `phase` / S_STEP_ONE past src[half - 1], `step` / S_STEP_ONE apart: each its taps'
+// products added in their order, one after another. The kernels below give the same bits: a lane is an output, its sum
+// in that order.
 int bandLimitOnes(const float* table, int taps, int step, int phase, const float* src, int count, short* out)
 {
     for (int i = 0; i < count; i++)
     {
-        const int    at  = phase + i * step;
-        const float* row = table + static_cast<za::SizeT>(at & 255) * taps;
-        const float* x   = src + (at >> 8);
-        float        sum = 0.f;
+        const long long at  = phase + static_cast<long long>(i) * step;
+        const float*    row = table + static_cast<za::SizeT>((at >> 8) & 255) * taps;
+        const float*    x   = src + (at >> S_STEP_SHIFT);
+        float           sum = 0.f;
         for (int j = 0; j < taps; j++)
         {
             sum += row[j] * x[j];
@@ -226,13 +227,13 @@ int bandLimitOnes(const float* table, int taps, int step, int phase, const float
 
 using BandLimitV = simd::Native;
 
-// A step that divides 256 (11 and 22 kHz sounds at 44.1): the outputs `every` = 256 / step apart have the same row, one
-// sample of the sound further each, so four of them are a row's tap times four samples in a row. 16 outputs at a time
-// (four such sums side by side: an add waits for the one before it). How many it made.
+// A step that divides S_STEP_ONE (11 and 22 kHz sounds at 44.1): the outputs `every` = S_STEP_ONE / step apart have the
+// same row, one sample of the sound further each, so four of them are a row's tap times four samples in a row. 16
+// outputs at a time (four such sums side by side: an add waits for the one before it). How many it made.
 int bandLimitEven(const float* table, int taps, int step, int phase, const float* src, int count, short* out)
 {
     using V          = BandLimitV;
-    const int every  = 256 / step;
+    const int every  = S_STEP_ONE / step;
     const int groups = za::max(4, every); // (of four outputs, in a block)
     int       i      = 0;
     for (; i + 4 * groups <= count; i += 4 * groups)
@@ -245,11 +246,11 @@ int bandLimitEven(const float* table, int taps, int step, int phase, const float
             V::F4        sum[4];
             for (int k = 0; k < 4; k++)
             {
-                to[k]        = i + (g + k) % every + (g + k) / every * 4 * every;
-                const int at = phase + to[k] * step;
-                row[k]       = table + static_cast<za::SizeT>(at & 255) * taps;
-                x[k]         = src + (at >> 8);
-                sum[k]       = V::zero();
+                to[k]              = i + (g + k) % every + (g + k) / every * 4 * every;
+                const long long at = phase + static_cast<long long>(to[k]) * step;
+                row[k]             = table + static_cast<za::SizeT>((at >> 8) & 255) * taps;
+                x[k]               = src + (at >> S_STEP_SHIFT);
+                sum[k]             = V::zero();
             }
             for (int j = 0; j < taps; j++)
             {
@@ -284,9 +285,9 @@ int bandLimitAny(const float* table, int taps, int step, int phase, const float*
         const float* x[8];
         for (int k = 0; k < 8; k++)
         {
-            const int at = phase + (i + k) * step;
-            row[k]       = table + static_cast<za::SizeT>(at & 255) * taps;
-            x[k]         = src + (at >> 8);
+            const long long at = phase + static_cast<long long>(i + k) * step;
+            row[k]             = table + static_cast<za::SizeT>((at >> 8) & 255) * taps;
+            x[k]               = src + (at >> S_STEP_SHIFT);
         }
         const auto four = [&](V::F4& sum, int k, int j)
         {
@@ -360,8 +361,8 @@ extern "C" void VR_SndFullRun(const sfxcache_t* sc, int pos, int count, short* o
     float      src[bandLimitWindow];
     for (int done = 0; done < count;)
     {
-        const long long at     = static_cast<long long>(pos + done) * sc->step; // in 256ths of the sound's samples
-        const long long base   = at >> 8;
+        const long long at   = static_cast<long long>(pos + done) * sc->step; // in S_STEP_ONEths of the sound's samples
+        const long long base = at >> S_STEP_SHIFT;
         const bool      inLoop = loops && base >= sc->inloop;
         // As many as the window has samples for, on one side of the loop's start.
         long long last = base + bandLimitWindow - taps - 1;
@@ -369,18 +370,28 @@ extern "C" void VR_SndFullRun(const sfxcache_t* sc, int pos, int count, short* o
         {
             last = za::min(last, static_cast<long long>(sc->inloop) - 1);
         }
-        const int n = static_cast<int>(
-            za::min(static_cast<long long>(count - done), ((last << 8) + 255 - at) / sc->step + 1));
-        const int phase = static_cast<int>(at & 255);
-        bandLimitSource(sc, base - half + 1, ((phase + (n - 1) * sc->step) >> 8) + taps, inLoop, src);
+        const int n     = static_cast<int>(za::min(static_cast<long long>(count - done),
+                                                   ((last << S_STEP_SHIFT) + (S_STEP_ONE - 1) - at) / sc->step + 1));
+        const int phase = static_cast<int>(at & (S_STEP_ONE - 1));
+        bandLimitSource(sc,
+                        base - half + 1,
+                        static_cast<int>((phase + static_cast<long long>(n - 1) * sc->step) >> S_STEP_SHIFT) + taps,
+                        inLoop,
+                        src);
         // (what one leaves goes to the next)
         int        made = 0;
         const auto rest = [&](auto kernel)
         {
-            const int from = phase + made * sc->step;
-            made += kernel(table, taps, sc->step, from & 255, src + (from >> 8), n - made, out + done + made);
+            const long long from = phase + static_cast<long long>(made) * sc->step;
+            made += kernel(table,
+                           taps,
+                           sc->step,
+                           static_cast<int>(from & (S_STEP_ONE - 1)),
+                           src + (from >> S_STEP_SHIFT),
+                           n - made,
+                           out + done + made);
         };
-        if (256 % sc->step == 0)
+        if (S_STEP_ONE % sc->step == 0)
         {
             rest(bandLimitEven);
         }
@@ -459,7 +470,15 @@ void fullRead(vrsndfull_t& r, int first, int count)
         }
         else if (n < 0)
         {
-            n = sc->loopstart == 0 && loopLen > 0 ? n + length : -1;
+            if (sc->loopstart == 0 && loopLen > 0)
+            {
+                const int k = n % loopLen;
+                n           = k < 0 ? k + loopLen : k;
+            }
+            else
+            {
+                n = -1;
+            }
         }
         if (n < 0)
         {

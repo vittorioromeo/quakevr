@@ -119,6 +119,14 @@ bool voiceMuted(int ent, int channel)
     return muted;
 }
 
+void onEdictFreed(int num)
+{
+    auto& serverEnts = voices.get().entries;
+    if (num > 0 && num < static_cast<int>(serverEnts.size()))
+    {
+        serverEnts[static_cast<za::SizeT>(num)] = ServerEnt{};
+    }
+}
 
 } // namespace qvr::goresound
 extern "C" int VR_GoreSoundMutes(int ent, int channel)

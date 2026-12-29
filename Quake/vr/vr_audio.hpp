@@ -58,7 +58,8 @@ struct VoiceInput
     glm::vec3 pos{0.f};
     glm::vec3 vel{0.f};  // units / second (Doppler)
     float     gain{0.f}; // Quake's: master volume x distance falloff x sfxvolume (paint buffer units per sample unit)
-    bool      attached{false}; // moves with the listener (a hand's sound): no Doppler
+    bool      attached{false}; // moves with the listener (a hand's sound): no Doppler, no wall self-occlusion
+    bool      noReverb{false}; // already a room/outdoor tail (never double-reverbed by Steam Audio)
     float     pitch{1.f};      // its playback rate (QC sound()'s pitch: protocol.h SND_PITCH), times the Doppler's
     bool      hasDirect{false};
     DirectResult direct;
@@ -127,6 +128,7 @@ public:
     // output interpolated back (HalfBand): about half the convolution's cost, for a reverb low-passed to 5.5 kHz
     // afterwards anyway (renderVoices' AntiAlias, Quake's 11 kHz sound). 1: at the mix's rate.
     void              setReverb(IPLReflectionEffectType type, int order, float duration, int div = 1);
+    void              resetReverb();
     [[nodiscard]] int reverbDivisor() const
     {
         return reverbDiv;
@@ -215,6 +217,11 @@ private:
         float             lateral{0.f};   // right +1, left -1
         float             closeness{0.f}; // the near field's amount (0 far)
         float             lp[2]{0.f, 0.f};
+        float             nearGi{1.f};
+        float             nearGc{1.f};
+        bool              directWasOn{false};
+        float             lastOutL{0.f};
+        float             lastOutR{0.f};
         IPLBinauralEffect binaural{nullptr};
         IPLDirectEffect   direct{nullptr};
         za::Vector<float> in0, mid, l, r;   // one frame
@@ -240,11 +247,14 @@ private:
     // The voices are rendered in lanes (a pool task each, its voices one after another), each lane with an HRTF of
     // its own (the first: `hrtf`): Steam Audio's bilinear interpolation works in the HRTF's own buffers, so two voices
     // interpolating one HRTF at once on two threads made not-numbers (the author's crackling, archive/ROUND21.md).
-    static constexpr int         maxLanes          = 8;
-    static constexpr int         lanesBesideReverb = 4; // (render: the lanes while the reverb's convolution runs)
-    za::Array<IPLHRTF, maxLanes> laneHrtfs{};
-    int                          lanes{0};
-    za::Array<Voice, maxVoices>  voices;
+    static constexpr int               maxLanes          = 8;
+    static constexpr int               lanesBesideReverb = 4; // (render: the lanes while the reverb's convolution runs)
+    za::Array<IPLHRTF, maxLanes>       laneHrtfs{};
+    int                                lanes{0};
+    za::Array<Voice, maxVoices>        voices;
+    static constexpr int               stealFadeSamples = 128; // ~2.9 ms click-free fade-out on stolen/stopped voices
+    za::Array<float, stealFadeSamples> stealL{}, stealR{};
+    int                                stealLen{0};
 
     // The reverb.
     IPLReflectionEffect       reflection{nullptr};
@@ -306,9 +316,6 @@ private:
 // for it (not with vr_snd_fullband, which keeps the voices out of that lowpass).
 [[nodiscard]] bool antiAliasWanted();
 
-// Whether Quake's 11 kHz lowpass is on (sndspeed 11025 at 44100; vr_snd_fullband 2 skips it, its sounds band-limited).
-[[nodiscard]] bool quakeLowpassOn();
-
 // The voices' render (Mixer::render) into mixL/mixR (blocks x frame samples, cleared first), filtered for Quake's
 // 11 kHz lowpass: with vr_snd_fullband 0, all of it anti-aliased, to go through that lowpass; else
 // the direct sound as it is and the reverb anti-aliased (revL/revR its room; as before: its own highs above 5.5 kHz,
@@ -323,8 +330,6 @@ void renderVoices(Mixer&                           m,
                   za::Vector<float>&               revL,
                   za::Vector<float>&               revR,
                   AntiAlias&                       aa);
-
-void makeInterpTable(); // (init: VR_SndFullAt's)
 
 // Levels of a stereo signal, in dB (full scale 32768): all of it, each side, below 500 Hz and above 4 kHz.
 struct Levels
@@ -356,6 +361,8 @@ void stopGameWav();
 // game (vr_xr_unfocused_volume, vr_main.cpp). duckGain: where the fade is.
 void                setDuck(float volume);
 [[nodiscard]] float duckGain();
+// True when Steam Audio spatial reverb is actively rendering room reflections (avoids double-reverb on gun tails).
+[[nodiscard]] bool reverbActive();
 
 // The client's own one-shot sounds (docs/vr-port/CODE_STYLE.md, "Canonical helpers"; not the server's, which QC plays):
 // playAt: at a place in the world, on `entity` (0: the world's; -1: none) and its auto channel; playLocal: on the local

@@ -206,7 +206,6 @@ struct PhyssoundState
     za::Vector<Hit>   hits;      // this frame's, the hardest per prop
     za::Vector<Slide> slides;    // this frame's
     za::U32           frames{1};
-    int               played{0}, skipped{0}; // the frame's impacts (vr_debug_physsound 2)
 };
 PhyssoundState state;
 
@@ -239,6 +238,10 @@ mem::Scratch<PhysSoundScratch> physsoundScratch{"physsound"};
 
 [[nodiscard]] Body& bodyOf(int num)
 {
+    if (num < 0)
+    {
+        num = 0;
+    }
     if (num >= static_cast<int>(state.bodies.size()))
     {
         state.bodies.resize(static_cast<za::SizeT>(num) + 64);
@@ -394,7 +397,12 @@ void stopScrape(int num, Body& b, const char* why)
     const glm::vec3 local = ent ? at - geom::vec(ent->v.origin) : at;
     // Down onto the top (the hold is on it, a little in from the lip); else in towards the face under the lip.
     const msurface_t* s = physsound::surfaceOnSegment(m, local + glm::vec3{0.f, 0.f, 4.f}, local - glm::vec3{0.f, 0.f, 12.f});
-    return s ? m->textures[s->texinfo->texnum]->name : "";
+    if (!s || !s->texinfo || !m->textures || s->texinfo->texnum < 0 || s->texinfo->texnum >= m->numtextures ||
+        !m->textures[s->texinfo->texnum])
+    {
+        return "";
+    }
+    return m->textures[s->texinfo->texnum]->name;
 }
 
 [[nodiscard]] GrabKind grabKindOf(const char* texture)
@@ -614,9 +622,11 @@ void hit(int num, Material material, float mass, float speed, const glm::vec3& a
             // The loudest (a ragdoll's: of its parts, the heavier part's at a like speed; a prop's: the hardest).
             if (impactVolume(material, mass, speed) > impactVolume(h.material, h.mass, h.speed))
             {
-                h.speed = speed;
-                h.mass  = mass;
-                h.at    = at;
+                h.material = material;
+                h.speed    = speed;
+                h.mass     = mass;
+                h.at       = at;
+                h.body     = body;
             }
             return;
         }
@@ -639,12 +649,49 @@ bool scrapesWanted()
     return master() > 0.f && vr_physsound_scrape.value > 0.f;
 }
 
+void onEdictFreed(int num)
+{
+    if (num > 0 && num < static_cast<int>(state.bodies.size()))
+    {
+        state.bodies[static_cast<za::SizeT>(num)] = Body{};
+    }
+    for (za::SizeT i = 0; i < state.scraping.size();)
+    {
+        if (state.scraping[i] == num)
+        {
+            state.scraping[i] = state.scraping.back();
+            state.scraping.popBack();
+        }
+        else
+        {
+            ++i;
+        }
+    }
+}
+
 void slide(int num, Material material, float mass, float slip, float press, const glm::vec3& at, bool body)
 {
-    if (material != Material::None)
+    if (material == Material::None)
     {
-        state.slides.pushBack({num, material, mass, slip, press, at, body});
+        return;
     }
+    for (Slide& s : state.slides)
+    {
+        if (s.num == num)
+        {
+            if (scrapeVolume(material, mass, slip, press) > scrapeVolume(s.material, s.mass, s.slip, s.press))
+            {
+                s.material = material;
+                s.mass     = mass;
+                s.slip     = slip;
+                s.press    = press;
+                s.at       = at;
+                s.body     = body;
+            }
+            return;
+        }
+    }
+    state.slides.pushBack({num, material, mass, slip, press, at, body});
 }
 
 // A played knock is a noise the monsters may hear (QC vr_stealth.qc VR_Stealth_PropNoise; the stealth AI): the QC
@@ -706,7 +753,6 @@ void frameEnd()
         if (h.body && ent->v.health > 0.f &&
             progs::fieldFloatOr(ent, progs::fields().vr_rsmash_next, 0.f) > static_cast<float>(now))
         {
-            state.skipped++;
             if (debug(2))
             {
                 Con_Printf("physsound: %.2f %d flesh hit at %.1f m/s skipped (its smash sounds it)\n",
@@ -725,7 +771,6 @@ void frameEnd()
         const bool  bounce   = since < bounceWindow * interval && h.volume < bounceShare * b.lastVolume;
         if (played >= maxImpactsAFrame || soon || bounce)
         {
-            state.skipped++;
             if (debug(2))
             {
                 Con_Printf("physsound: %.2f %d %s hit at %.1f m/s skipped (%s)\n",
@@ -749,7 +794,6 @@ void frameEnd()
             continue;
         }
         played++;
-        state.played++;
         b.lastHit    = now;
         b.lastVolume = h.volume;
         b.knocks++;
@@ -1105,7 +1149,7 @@ namespace
 
 constexpr double ropeGap = 0.15; // a rope's grips' sounds: one at most in this long (seconds; both hands at once: one)
 constexpr float  ropeSlideGain    = 0.6f; // (ropes13) a slide down a rope's scrape (before vr_physsound)
-constexpr int    ropeSlideChannel = 5;    // (ropes13) the player's own channel for it (QC's are 0 to 4)
+constexpr int    ropeSlideChannel = 6;    // (ropes13) dedicated channel (avoids colliding with CHAN_WEAPON2 = 5)
 
 // A climbable rope's sound: one of `set`'s recordings from the world at `at` (heard there, quiet: ATTN_IDLE),
 // remembered for the tests.
@@ -1185,7 +1229,7 @@ void ropeStrain(int player, const glm::vec3& at, int rope, float load)
 {
     const float hard   = za::clamp(load, 0.f, 1.f);
     const float volume = master() * za::clamp(vr_physsound_strain.value, 0.f, 1.f) * (0.35f + 0.65f * hard);
-    if (volume <= 0.f || rope <= 0)
+    if (volume <= 0.f || !sv.active || rope <= 0)
     {
         return;
     }

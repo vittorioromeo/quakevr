@@ -18,6 +18,7 @@
 
 namespace qvr
 {
+class SeatCtx;
 class SeatStep;
 class WorldStep;
 } // namespace qvr
@@ -52,6 +53,7 @@ bool send(Kind kind, int ent, const float* at, float strength);
 
 // SV_StartSoundPitch: whether `ent`'s sound on `channel` is dropped (its cry while it chokes).
 [[nodiscard]] bool voiceMuted(int ent, int channel);
+void               onEdictFreed(int num); // ED_Free: clear per-edict choke/squelch cooldowns before slot reuse
 
 // --- Client side ---
 
@@ -84,6 +86,9 @@ void gibHit(const glm::vec3& where, const glm::vec3& normal, float speed);
 
 // A map's load (VR_NewMap): the sounds loaded.
 void prepare();
+
+// Triggered by playersteps on each actual upright footstep (synced 1:1 with gait; never fires while sliding/crawling).
+void onFootstep(const SeatCtx& ctx, const glm::vec3& feet);
 
 // Once a frame for each local player, after the streams (vr_view.cpp): their steps and hands; with the frame's
 // `world` step (null in the other passes) the streams' grains and the tests too.

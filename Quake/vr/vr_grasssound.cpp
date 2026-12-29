@@ -11,6 +11,8 @@
 #include "vr_grassburn.hpp"
 #include "vr_hands.hpp"
 #include "vr_mem.hpp"
+#include "vr_random.hpp"
+#include "vr_seat.hpp"
 #include "vr_testkit.hpp"
 #include "vr_treeboughs.hpp"
 #include "vr_entlists.hpp"
@@ -29,6 +31,7 @@
 #include "gl_model.h"
 #include "glquake.h"
 #include "host.h"
+#include "view.h"
 
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Base/Strstr.hpp"
@@ -64,6 +67,7 @@ constexpr int kindCount   = static_cast<int>(Kind::Count);
 constexpr int sourceCount = static_cast<int>(Source::Count);
 constexpr int maxVariants = 5;
 constexpr int maxVoices   = 16;
+constexpr int channelBase = 240; // entity-0 channels for voice-stealing (disjoint from goresound's 200..239)
 
 constexpr const char* kindNames[kindCount]     = {"rustle", "crush"};
 constexpr const char* sourceNames[sourceCount] = {"player", "hand", "other"};
@@ -135,13 +139,13 @@ struct Counts
 
 struct GrassSoundState
 {
-    Mover             player;
+    Mover             players[MAX_SPLITSEATS];
     Mover             hands[MAX_SCOREBOARD + 1][2];
     za::Vector<Mover> ents;
-    bool              lying{false};
+    bool              lying[MAX_SPLITSEATS]{};
     double            lastTime{-1.0};
     Voice             voices[maxVoices]{};
-    int               last[kindCount]{};
+    int               last[kindCount]{-1, -1};
     Counts            counts;
     bool              noCap{false}; // (vr_grass_sound_test's own steps: every one asked counted, near or far)
     const char*       who{nullptr}; // (the entity's model now: vr_grass_sound_debug's lines)
@@ -190,11 +194,7 @@ void load()
     {
         load();
     }
-    const int n = kinds[k].count;
-    int       v = rng.getI(0, n - 2);
-    v += v >= st.last[k] ? 1 : 0;
-    st.last[k] = v;
-    return v;
+    return vrand::pickNonRepeating(rng, kinds[k].count, st.last[k]);
 }
 
 // From 0 at `lo` to 1 at `hi`.
@@ -266,7 +266,20 @@ void emit(const Kind k, const Source s, const glm::vec3& at, const float density
         log(k, s, "quiet", at, density, speed, vol);
         return;
     }
-    const float dist = glm::length(at - glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]});
+    float dist = glm::length(at - glm::vec3{r_refdef.vieworg[0], r_refdef.vieworg[1], r_refdef.vieworg[2]});
+    for (int i = 1; i < seat::maxSeats; ++i)
+    {
+        if (!seat::plays(i))
+        {
+            continue;
+        }
+        const seatview_t* sv = V_SeatViewOf(i);
+        if (sv && sv->drawnframes > 0)
+        {
+            const float d = glm::length(at - glm::vec3{sv->drawnorg[0], sv->drawnorg[1], sv->drawnorg[2]});
+            dist          = za::min(dist, d);
+        }
+    }
     if (dist > maxDistance && !st.noCap)
     {
         log(k, s, "far", at, density, speed, vol);
@@ -300,8 +313,9 @@ void emit(const Kind k, const Source s, const glm::vec3& at, const float density
     }
     if (sfx_t* sfx = sounds.sfx[static_cast<int>(k)][v])
     {
-        vec3_t org{at.x, at.y, at.z};
-        S_StartSoundPitch(0, 0, sfx, org, za::min(vol, 1.f), kinds[static_cast<int>(k)].attenuation, pitch);
+        vec3_t    org{at.x, at.y, at.z};
+        const int channel = slot >= 0 ? channelBase + slot : 0;
+        S_StartSoundPitch(0, channel, sfx, org, za::min(vol, 1.f), kinds[static_cast<int>(k)].attenuation, pitch);
     }
     Counts& c = st.counts;
     ++c.n[static_cast<int>(k)][static_cast<int>(s)];
@@ -384,48 +398,71 @@ void landed(Mover& m, const Source s, const glm::vec3& at, const float fall, con
     emit(Kind::Crush, s, at, density, fall, crushVolume(fall, weight, density));
 }
 
-// You: your feet's rustles on the ground, a landing's crush, lying down's.
+// Every local player (seat 0 and splitscreen seats): feet rustles on the ground, landing crushes, lying down.
 void playerFrame(const float dt, const double now)
 {
-    if (cl.viewentity <= 0 || cl.viewentity >= cl.num_entities)
+    for (int s = 0; s < seat::maxSeats; ++s)
     {
-        return;
-    }
-    const entity_t& pe = cl_entities[cl.viewentity];
-    const glm::vec3 feet{pe.origin[0], pe.origin[1], pe.origin[2] - playerFeet};
-    Mover&          m = st.player;
-    if (!m.has || glm::length(feet - m.last) > jumpCut)
-    {
-        m      = Mover{};
-        m.has  = true;
-        m.last = feet;
-        return;
-    }
-    // (your move in the frame, the stick's and the room's: walking in the room through grass rustles too)
-    const float speed = glm::length(glm::vec2{feet - m.last}) / dt;
-    m.last            = feet;
-    const bool ground = cl.onground != 0;
-    if (ground && !m.onGround)
-    {
-        landed(m, Source::Player, feet, -m.vz, 1.f, now);
-    }
-    m.onGround = ground;
-    m.vz       = cl.velocity[2];
-    if (ground)
-    {
-        moved(m, Source::Player, feet, speed, dt, feetReach, 1.f, now);
-    }
-    // Lying down on the grass (your eyes this low over your feet): one crush, again only after you rise.
-    const float eyeUp = r_refdef.vieworg[2] - feet.z;
-    const float lie   = vr_grass_sound_lie_height.value;
-    if (st.lying && eyeUp > lie + lieRise)
-    {
-        st.lying = false;
-    }
-    else if (!st.lying && ground && eyeUp < lie && vr_grass_body.value > 0.f)
-    {
-        st.lying = true;
-        landed(m, Source::Player, feet, vr_grass_sound_crush_speed.value * 2.f, 1.f, now);
+        Mover& m = st.players[s];
+        if (s > 0 && !seat::plays(s))
+        {
+            m.has       = false;
+            st.lying[s] = false;
+            continue;
+        }
+        const clientseat_t* cs = s == 0 ? cl_seat : seat::netIfMade(s);
+        if (!cs || cs->cstatic.signon != SIGNONS)
+        {
+            m.has       = false;
+            st.lying[s] = false;
+            continue;
+        }
+        const client_state_t& c = cs->cstate;
+        const entity_t* ent = s == 0 ? (c.viewentity > 0 && c.viewentity < c.num_entities ? &cl_entities[c.viewentity] : nullptr)
+                                     : (c.viewentity > 0 && c.viewentity < c.num_entities && cs->entities
+                                            ? &cs->entities[c.viewentity]
+                                            : nullptr);
+        if (!ent)
+        {
+            continue;
+        }
+        const glm::vec3 feet{ent->origin[0], ent->origin[1], ent->origin[2] - playerFeet};
+        if (!m.has || glm::length(feet - m.last) > jumpCut)
+        {
+            m      = Mover{};
+            m.has  = true;
+            m.last = feet;
+            continue;
+        }
+        // (your move in the frame, the stick's and the room's: walking in the room through grass rustles too)
+        const float speed = glm::length(glm::vec2{feet - m.last}) / dt;
+        m.last            = feet;
+        const bool ground = c.onground != 0;
+        if (ground && !m.onGround)
+        {
+            landed(m, Source::Player, feet, -m.vz, 1.f, now);
+        }
+        m.onGround = ground;
+        m.vz       = c.velocity[2];
+        if (ground)
+        {
+            moved(m, Source::Player, feet, speed, dt, feetReach, 1.f, now);
+        }
+        // Lying down on the grass (your eyes this low over your feet): one crush, again only after you rise.
+        const seatview_t* sv    = s > 0 ? V_SeatViewOf(s) : nullptr;
+        const float       eyeZ  = s == 0 ? r_refdef.vieworg[2]
+                                         : (sv && sv->drawnframes > 0 ? sv->drawnorg[2] : ent->origin[2] + 22.f);
+        const float       eyeUp = eyeZ - feet.z;
+        const float       lie   = vr_grass_sound_lie_height.value;
+        if (st.lying[s] && eyeUp > lie + lieRise)
+        {
+            st.lying[s] = false;
+        }
+        else if (!st.lying[s] && ground && eyeUp < lie && vr_grass_body.value > 0.f)
+        {
+            st.lying[s] = true;
+            landed(m, Source::Player, feet, vr_grass_sound_crush_speed.value * 2.f, 1.f, now);
+        }
     }
 }
 
@@ -442,9 +479,10 @@ void othersFrame(const float dt, const double now)
     for (const int num : entlists::here(ENTLIST_MODEL))
     {
         const entity_t* e = &cl_entities[num];
-        if (num == cl.viewentity || !e->model || e->msgtime != cl.mtime[0] || e->model->type != mod_alias)
+        if (num == cl.viewentity || seat::localSeatOf(num) >= 0 || !e->model || e->msgtime != cl.mtime[0] ||
+            e->model->type != mod_alias)
         {
-            continue; // (gone, not updated in the last message, a door, a lift, a sprite: not here)
+            continue; // (gone, local player already handled in playerFrame, not updated, a door, a lift, a sprite)
         }
         Mover&          m = st.ents[static_cast<za::SizeT>(num)];
         const glm::vec3 o{e->origin[0], e->origin[1], e->origin[2]};
@@ -832,8 +870,11 @@ void frame(const WorldStep&)
     testFrame();
     if (!on())
     {
-        st.player.has = false;
-        st.lastTime   = -1.0;
+        for (Mover& pm : st.players)
+        {
+            pm.has = false;
+        }
+        st.lastTime = -1.0;
         return;
     }
     const double now = cl.time;
@@ -849,9 +890,13 @@ void frame(const WorldStep&)
 
 void leaves(const glm::vec3& at, const float speed, double& last, const double now)
 {
+    if (vr_grass_sound.value == 0.f || vr_grass_sound_volume.value <= 0.f || cls.state != ca_connected || !cl.worldmodel)
+    {
+        return;
+    }
     if (now < last)
     {
-        last = 0.0;
+        last = -1e9;
     }
     if (!sourceOn(Kind::Rustle, Source::Hand) || speed < za::max(vr_grass_sound_hand_speed.value, 1.f) ||
         now - last < za::max(static_cast<double>(vr_grass_sound_gap.value), 0.1) * 2.0)

@@ -59,4 +59,26 @@ template <typename Rng>
     return lo + (hi - lo) * lcg01(s);
 }
 
+// Pick an index in [0, count) avoiding `last` when count > 1 (pass last = -1 initially so index 0 can be picked first).
+template <typename Rng>
+[[nodiscard]] inline int pickNonRepeating(Rng& rng, const int count, int& last)
+{
+    if (count <= 0)
+    {
+        return -1;
+    }
+    if (count == 1)
+    {
+        last = 0;
+        return 0;
+    }
+    int v = rng.getI(0, last >= 0 && last < count ? count - 2 : count - 1);
+    if (last >= 0 && last < count && v >= last)
+    {
+        ++v;
+    }
+    last = v;
+    return v;
+}
+
 } // namespace qvr::vrand

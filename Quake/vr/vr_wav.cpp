@@ -54,7 +54,7 @@ struct Chunks
             length                       = le32(header + 4);
             if (length < 0 || length > end - payload)
             {
-                Con_DPrintf2("bad \"%s\" chunk length (%d)\n", id, length);
+                Con_DPrintf2("bad \"%.4s\" chunk length (%d)\n", reinterpret_cast<const char*>(header), length);
                 return nullptr;
             }
             next = payload + length;

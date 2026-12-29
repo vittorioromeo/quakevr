@@ -105,11 +105,18 @@ struct Rule
     signed char own{noCategory}; // the player's own: this one instead (noCategory: the same)
 };
 
-struct State
+struct RulesCache
 {
     za::Vector<Rule> rules;
+    za::String       gamedir;
     int              generation{0}; // the rules' (sfx_t mixgen: the categories looked up with them); 0: not read
     bool             read{false};
+};
+// Process-lifetime parsed rules from sound_categories.txt (reloaded only on gamedir change or vr_soundmix_reload).
+RulesCache rulesCache;
+
+struct State
+{
     za::Array<bool, CategoryCount>   mute{};
     za::Array<bool, CategoryCount>   solo{};
     za::Array<float, CategoryCount>  lastDb{};
@@ -120,7 +127,7 @@ struct State
     float                            hold{1.f};      // the held loops' gain (VR_SndHold): 0 while the world stands
     double                           holdLast{-1.0}; // ... last stepped (realtime)
 };
-mem::ClientScene<State> scene{"sound mixer"}; // the rules read, Mute and Solo, the meters (a map change clears them)
+mem::ClientScene<State> scene{"sound mixer"}; // Mute and Solo, the meters (a map change clears them)
 
 State& st()
 {
@@ -141,14 +148,15 @@ State& st()
 
 void readRules()
 {
-    st().read = true;
-    st().rules.clear();
-    st().generation++;
+    rulesCache.read    = true;
+    rulesCache.gamedir = com_gamedir;
+    rulesCache.rules.clear();
+    rulesCache.generation++;
     for (int i = 0; i < S_KnownSfxSlots(); i++)
     {
         if (sfx_t* s = S_KnownSfxAt(i))
         {
-            s->mixgen = 0; // (looked up again: a map change clears the generation with the rest)
+            s->mixgen = 0; // (looked up again after reload / gamedir change)
         }
     }
     char* text = reinterpret_cast<char*>(COM_LoadMallocFile(rulesFile, nullptr));
@@ -184,14 +192,14 @@ void readRules()
             Con_Printf("soundmix: %s:%d: no such category in \"%s\"\n", rulesFile, line, za::String{l}.cStr());
             return;
         }
-        st().rules.pushBack(static_cast<Rule&&>(r));
+        rulesCache.rules.pushBack(static_cast<Rule&&>(r));
     });
     free(text);
 }
 
 void ensureRules()
 {
-    if (!st().read)
+    if (!rulesCache.read || rulesCache.gamedir != com_gamedir)
     {
         readRules();
     }
@@ -200,11 +208,11 @@ void ensureRules()
 // Its categories, looked up once a reading of the rules (the sfx's mixgen).
 void lookUp(sfx_t* sfx)
 {
-    if (sfx->mixgen == st().generation)
+    if (sfx->mixgen == rulesCache.generation)
     {
         return;
     }
-    sfx->mixgen = st().generation;
+    sfx->mixgen = rulesCache.generation;
     sfx->mixcat = sfx->mixown = noCategory;
     sfx->mixcat               = static_cast<signed char>(categoryOf(sfx->name, false));
     sfx->mixown               = static_cast<signed char>(categoryOf(sfx->name, true));
@@ -230,31 +238,31 @@ void lookUp(sfx_t* sfx)
 // A channel's sound goes on for as long as something in the world does (a saw's engine, a drill, a flame thrower, a
 // door moving, a prop scraping): held while the world stands. Not a map's or the weather's ambience, voice chat, the
 // menus' own, the wrist's Doom, nor this page's examples.
-[[nodiscard]] bool heldLoop(const channel_t* ch)
+[[nodiscard]] const sfxcache_t* heldLoop(const channel_t* ch)
 {
     const za::PtrDiffT index = ch - snd_channels;
     if (!ch->sfx || index < NUM_AMBIENTS || index >= NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS || ch->entnum == exampleEnt)
     {
-        return false;
+        return nullptr;
     }
     switch (channelCategory(ch))
     {
         case Ambient: // (a fuse's hiss is the burning grass's sound)
             if (!dynamite::soundEntity(ch->entnum))
             {
-                return false;
+                return nullptr;
             }
             break;
         case Weather:
         case Interface:
         case Voice:
         case Doom:
-            return false;
+            return nullptr;
         default:
             break;
     }
     const sfxcache_t* const sc = S_LoadSound(ch->sfx);
-    return sc && sc->loopstart >= 0;
+    return sc && sc->loopstart >= 0 ? sc : nullptr;
 }
 
 void makeGains()
@@ -312,7 +320,7 @@ void makeGains()
 
 void list_f()
 {
-    Con_Printf("Sound Mixer: %d rules (%s)\n", static_cast<int>(st().rules.size()), rulesFile);
+    Con_Printf("Sound Mixer: %d rules (%s)\n", static_cast<int>(rulesCache.rules.size()), rulesFile);
     for (int c = 0; c < CategoryCount; c++)
     {
         const float m = meterDb(c);
@@ -348,10 +356,15 @@ void toggleArg(bool mute)
         Con_Printf("vr_soundmix_%s <category|all> [0|1]: (no value: toggled)\n", mute ? "mute" : "solo");
         return;
     }
-    const bool all = !q_strcasecmp(Cmd_Argv(1), "all");
+    const bool all    = !q_strcasecmp(Cmd_Argv(1), "all");
+    const int  target = all ? -1 : argCategory(1);
+    if (!all && target == noCategory)
+    {
+        return;
+    }
     for (int c = 0; c < CategoryCount; c++)
     {
-        if (!all && c != argCategory(1))
+        if (!all && c != target)
         {
             continue;
         }
@@ -404,7 +417,7 @@ void which_f()
 void reload_f()
 {
     readRules();
-    Con_Printf("soundmix: %d rules\n", static_cast<int>(st().rules.size()));
+    Con_Printf("soundmix: %d rules\n", static_cast<int>(rulesCache.rules.size()));
 }
 
 // vr_soundmix_check [file]: every sound of the file (Misc/quakevr/sound_list.py's: a name a line, first word) and every
@@ -494,7 +507,7 @@ int categoryOf(const char* name, bool own)
     {
         n = n.substrByPosLen(6, n.size() - 6);
     }
-    for (const Rule& r : st().rules)
+    for (const Rule& r : rulesCache.rules)
     {
         if (files::globMatch(r.glob, n))
         {
@@ -618,7 +631,12 @@ extern "C" void VR_SndHold(channel_t* ch)
 {
     using namespace qvr::soundmix;
     const float g = st().hold;
-    if (g >= 1.f || !heldLoop(ch))
+    if (g >= 1.f)
+    {
+        return;
+    }
+    const sfxcache_t* const sc = heldLoop(ch);
+    if (!sc)
     {
         return;
     }
@@ -631,8 +649,7 @@ extern "C" void VR_SndHold(channel_t* ch)
     if (g <= 0.f && ch->end <= paintedtime)
     {
         // (not painted, its end would fall behind, and a menu's sound take the channel as one long done: the loop lost)
-        const sfxcache_t* const sc = S_LoadSound(ch->sfx);
-        ch->pos                    = sc->loopstart;
+        ch->pos = sc->loopstart;
         ch->end = paintedtime + static_cast<int>(static_cast<float>(sc->length - ch->pos) / S_CHANPITCH(ch));
     }
 }

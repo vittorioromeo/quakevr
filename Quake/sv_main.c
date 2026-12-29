@@ -366,7 +366,8 @@ qboolean SV_WriteSound (sizebuf_t *buf, int ent, int channel, int sound_num, int
 	//johnfitz
 
 	// the pitch (SND_PITCH), to a 4000th
-	speed = (int) (CLAMP (SND_PITCH_MIN, pitch, SND_PITCH_MAX) * 4000.f + 0.5f);
+	pitch = pitch > 0.f ? CLAMP (SND_PITCH_MIN, pitch, SND_PITCH_MAX) : 1.f;
+	speed = (int) (pitch * 4000.f + 0.5f);
 	if (speed != 4000 && sv.protocol != PROTOCOL_NETQUAKE)
 		field_mask |= SND_PITCH;
 
@@ -377,7 +378,7 @@ qboolean SV_WriteSound (sizebuf_t *buf, int ent, int channel, int sound_num, int
 	else if (field_mask & SND_VOLUME)
 		MSG_WriteByte (buf, volume);
 	if (field_mask & SND_ATTENUATION)
-		MSG_WriteByte (buf, attenuation*64);
+		MSG_WriteByte (buf, q_min (255, (int) (attenuation * 64))); // QVR: attenuation 4.0 would wrap 256 to 0 (ATTN_NONE)
 	if (field_mask & SND_PITCH)
 		MSG_WriteShort (buf, speed);
 
@@ -400,6 +401,8 @@ qboolean SV_WriteSound (sizebuf_t *buf, int ent, int channel, int sound_num, int
 	return true;
 }
 
+#include "vr/iw/sv_soundhash.c" // QVR: O(1) precache hash lookup for SV_StartSoundPitch / SV_LocalSound
+
 void SV_StartSound (edict_t *entity, int channel, const char *sample, int volume, float attenuation)
 {
 	SV_StartSoundPitch (entity, channel, sample, volume, attenuation, 1.f);
@@ -415,7 +418,7 @@ void SV_StartSoundPitch (edict_t *entity, int channel, const char *sample, int v
 	if (volume < 0 || volume > SND_VOLUME_MAX) // QVR: over 255 louder than full (SND_LOUD)
 		Host_Error ("SV_StartSound: volume = %i", volume);
 
-	if (attenuation < 0 || attenuation > 4)
+	if (!(attenuation >= 0 && attenuation <= 4)) // QVR: also catches NaN
 		Host_Error ("SV_StartSound: attenuation = %f", attenuation);
 
 	if (channel < 0 || channel > SND_MAX_CHANNEL) // QVR: and the hands' (protocol.h SND_CHAN_HAND)
@@ -424,13 +427,9 @@ void SV_StartSoundPitch (edict_t *entity, int channel, const char *sample, int v
 	ent = NUM_FOR_EDICT(entity);
 
 // find precache number for sound
-	for (sound_num = 1; sound_num < MAX_SOUNDS && sv.sound_precache[sound_num]; sound_num++)
-	{
-		if (!strcmp(sample, sv.sound_precache[sound_num]))
-			break;
-	}
-
-	if (sound_num == MAX_SOUNDS || !sv.sound_precache[sound_num])
+	// QVR: O(1) hash lookup over sv.sound_precache (vr/iw/sv_soundhash.c)
+	sound_num = SV_FindSoundPrecache (sample);
+	if (!sound_num)
 	{
 		Con_Printf ("SV_StartSound: %s not precached\n", sample);
 		VR_SoundLog (ent, channel, sample, volume, 1);
@@ -474,12 +473,9 @@ void SV_LocalSound (client_t *client, const char *sample)
 {
 	int	sound_num, field_mask;
 
-	for (sound_num = 1; sound_num < MAX_SOUNDS && sv.sound_precache[sound_num]; sound_num++)
-	{
-		if (!strcmp(sample, sv.sound_precache[sound_num]))
-			break;
-	}
-	if (sound_num == MAX_SOUNDS || !sv.sound_precache[sound_num])
+	// QVR: O(1) hash lookup over sv.sound_precache (vr/iw/sv_soundhash.c)
+	sound_num = SV_FindSoundPrecache (sample);
+	if (!sound_num)
 	{
 		Con_Printf ("SV_LocalSound: %s not precached\n", sample);
 		return;

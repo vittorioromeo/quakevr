@@ -33,6 +33,7 @@
 #include "vr_files.hpp"
 #include "vr_grunts.hpp"
 #include "vr_jobs.hpp"
+#include "vr_mem.hpp"
 #include "Zancle/Base/GetArraySize.hpp"
 #include "vr_mpavatar.hpp"
 
@@ -1457,6 +1458,49 @@ extern "C" short* VR_SndVoice(
     return data;
 }
 
+namespace
+{
+
+struct FemSfxCacheEntry
+{
+    const sfx_t* src{nullptr};
+    sfx_t*       fem{nullptr};
+};
+constexpr int    femSfxCacheMax = 64;
+FemSfxCacheEntry femSfxCache[femSfxCacheMax]{};
+int              femSfxCacheCount = 0;
+
+void resetFemSfxCache()
+{
+    femSfxCacheCount = 0;
+}
+mem::Reset voiceFemSfxReset{"voice_femsfx", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &resetFemSfxCache};
+
+[[nodiscard]] sfx_t* cachedFemCopy(sfx_t* sfx)
+{
+    for (int i = 0; i < femSfxCacheCount; i++)
+    {
+        if (femSfxCache[i].src == sfx)
+        {
+            return femSfxCache[i].fem;
+        }
+    }
+    char name[MAX_QPATH];
+    if (q_snprintf(name, sizeof(name), "vr/fem/%s", sfx->name) >= static_cast<int>(sizeof(name)))
+    {
+        return sfx;
+    }
+    sfx_t* const copy = S_PrecacheSound(name);
+    sfx_t* const out  = copy ? copy : sfx;
+    if (femSfxCacheCount < femSfxCacheMax)
+    {
+        femSfxCache[femSfxCacheCount++] = FemSfxCacheEntry{sfx, out};
+    }
+    return out;
+}
+
+} // namespace
+
 extern "C" sfx_t* VR_SndVoiceOf(int entnum, sfx_t* sfx)
 {
     if (!sfx || entnum > MAX_SCOREBOARD || qvr::voice::feminineBase(sfx->name) || !qvr::voice::isVoice(sfx->name))
@@ -1469,11 +1513,5 @@ extern "C" sfx_t* VR_SndVoiceOf(int entnum, sfx_t* sfx)
     {
         return sfx;
     }
-    char name[MAX_QPATH];
-    if (q_snprintf(name, sizeof(name), "vr/fem/%s", sfx->name) >= static_cast<int>(sizeof(name)))
-    {
-        return sfx;
-    }
-    sfx_t* const copy = S_PrecacheSound(name);
-    return copy ? copy : sfx;
+    return cachedFemCopy(sfx);
 }

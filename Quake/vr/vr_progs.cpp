@@ -894,6 +894,7 @@ extern "C" void VR_OnSpawnServerSpawned()
     qvr::hull::spawned(); // the monsters' compiled hulls (their widths now known), on the pool
     probesEnd(probes);
     qvr::server::learnSoundLoops(); // (every sound precached by now read for a loop while the map loads: not mid-fight)
+    qvr::footsteps::prewarm();      // (analyse precached monster footstep contacts while the map loads)
 }
 
 extern "C" void VR_OnEdictFree(edict_t* ed)
@@ -1040,7 +1041,8 @@ extern "C" int VR_ServerMusicTrack(int mapTrack)
         return mapTrack;
     }
     const int t = static_cast<int>(*track);
-    return t < 128 || VR_MusicTrackAvailable(t) ? t : mapTrack;
+    // In multiplayer, always forward campaign track IDs so clients who own the pack hear it (others fall back locally).
+    return t < 128 || svs.maxclients > 1 || VR_MusicTrackAvailable(t) ? t : mapTrack;
 }
 
 extern "C" void VR_OnBeginLoadGame()

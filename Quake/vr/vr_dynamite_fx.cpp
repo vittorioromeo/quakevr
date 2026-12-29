@@ -2,6 +2,7 @@
 // travels back along the braid as the server counts it down.
 
 #include "vr_dynamite_fx.hpp"
+#include "vr_audio_loops.hpp"
 #include "vr_dynamite_shape.hpp"
 
 #include "q_types.h"
@@ -109,25 +110,11 @@ void hiss(Prop& p, const glm::vec3& at)
             return;
         }
     }
-    const int ent = audioBase - p.number;
+    const int   ent  = audioBase - p.number;
+    const float o[3] = {at.x, at.y, at.z};
     S_MixJoin();
-    if (p.channel && p.channel->sfx == state.loop && p.channel->entnum == ent && p.channel->entchannel == 1)
-    {
-        geom::store(at, p.channel->origin);
-        return;
-    }
-    vec3_t pos{at.x, at.y, at.z};
-    S_StartSoundPitch(ent, 1, state.loop, pos, 0.5f, 1.8f, 1.65f);
-    p.channel = nullptr;
-    for (int i = NUM_AMBIENTS; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; ++i)
-    {
-        channel_t& c = snd_channels[i];
-        if (c.sfx == state.loop && c.entnum == ent && c.entchannel == 1)
-        {
-            p.channel = &c;
-            break;
-        }
-    }
+    audio::LoopHandle h{p.channel};
+    p.channel = h.drive(state.loop, ent, 1, 0.5f, 1.8f, 1.65f, o, false);
 }
 
 void burn(Prop& p, const glm::vec3& tip, float dt, float scale, float pulse, bool caught)

@@ -158,6 +158,13 @@ static qboolean S_VORBIS_OpenLib (snd_stream_t *stream, vorbis_stream_t *vs) // 
 		goto _fail;
 	}
 
+	// QVR BEGIN: guard invalid sample rate
+	if (ovf_info->rate <= 0)
+	{
+		Con_Printf("Invalid sample rate %ld in %s\n", ovf_info->rate, stream->name);
+		goto _fail;
+	}
+	// QVR END
 	stream->info.rate = ovf_info->rate;
 	vs->channels = ovf_info->channels; // QVR: the stream info set by the caller
 	return true;
@@ -190,6 +197,8 @@ static int S_VORBIS_ReadLib (vorbis_stream_t *vs, int bytes, void *buffer) // QV
 				VORBIS_SIGNED_DATA,
 #endif
 				&section );
+		if (res == OV_HOLE) // QVR: benign interruption in Ogg stream, keep reading
+			continue;
 		if (res <= 0)
 			break;
 		rem -= res;
@@ -199,7 +208,7 @@ static int S_VORBIS_ReadLib (vorbis_stream_t *vs, int bytes, void *buffer) // QV
 		ptr += res;
 	}
 
-	if (res < 0)
+	if (res < 0 && cnt == 0) // QVR: do not discard already decoded bytes on trailing error
 		return res;
 	return cnt;
 }

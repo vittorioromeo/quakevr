@@ -21,6 +21,7 @@
 #include <glm/vec3.hpp>
 
 #include "tunables/vr_tunables_rain.hpp"
+#include "vr_client_scene.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_geom.hpp"
 #include "vr_rainmap.hpp"
@@ -80,27 +81,33 @@ struct State
     bool    playing{false};
     Now     now;
 };
-State state; // seat-shared: the listener's rain
+mem::ClientScene<State> scene{"rain sounds"}; // the listener's rain
+[[nodiscard]] State&    state()
+{
+    return scene.get();
+}
 
 [[nodiscard]] float chance()
 {
-    state.turn      = state.turn * 747796405u + 2891336453u;
-    const za::U32 w = ((state.turn >> ((state.turn >> 28u) + 4u)) ^ state.turn) * 277803737u;
+    State& st       = state();
+    st.turn         = st.turn * 747796405u + 2891336453u;
+    const za::U32 w = ((st.turn >> ((st.turn >> 28u) + 4u)) ^ st.turn) * 277803737u;
     return static_cast<float>(((w >> 22u) ^ w) >> 8u) * (1.f / 16777216.f);
 }
 
 void stopAll()
 {
-    if (!state.playing)
+    State& st = state();
+    if (!st.playing)
     {
         return;
     }
     S_MixJoin();
     for (int i = 0; i < VOICES; ++i)
     {
-        stop(state.voices[i], ENTITY - i);
+        stop(st.voices[i], ENTITY - i);
     }
-    state.playing = false;
+    st.playing = false;
 }
 
 // What the rain falls on at `p` (a little over it): the surface's name.
@@ -127,12 +134,13 @@ void stopAll()
 // The four sides: how open each is, and where from.
 void lookBed(const glm::vec3& head)
 {
+    State&      st    = state();
     const Open& round = look(head);
     for (int s = 0; s < SIDES; ++s)
     {
         const Side& side = round.sides[s];
-        Voice&      v    = state.voices[s];
-        v.sfx            = v.sfx ? v.sfx : state.sfx[Bed];
+        Voice&      v    = st.voices[s];
+        v.sfx            = v.sfx ? v.sfx : st.sfx[Bed];
         v.pitch          = SIDE_PITCH[s];
         // (in the rain yourself: it is all round you whatever the walls)
         v.want = 0.5f * (round.under ? za::max(side.share, 0.55f) : side.share);
@@ -146,13 +154,14 @@ void lookBed(const glm::vec3& head)
             v.at          = head + glm::vec3{za::cos(a), za::sin(a), 0.3f} * 64.f;
         }
     }
-    state.now.open = round.all;
-    state.now.bed  = round.all;
+    st.now.open = round.all;
+    st.now.bed  = round.all;
 }
 
 void lookRoof(const glm::vec3& head)
 {
-    Voice&    v = state.voices[ROOF];
+    State&    st = state();
+    Voice&    v  = st.voices[ROOF];
     glm::vec3 roof;
     v.want = 0.f;
     if (!rainmap::roofAbove(head, ROOF_REACH, roof))
@@ -166,11 +175,11 @@ void lookRoof(const glm::vec3& head)
     const float     thick   = roof.z - ceiling;
     const float     high    = ceiling - head.z;
     const bool      wood    = materialUnder(roof) == debris::Material::Wood;
-    sfx_t* const    sfx     = wood ? state.sfx[RoofWood] : state.sfx[RoofStone];
+    sfx_t* const    sfx     = wood ? st.sfx[RoofWood] : st.sfx[RoofStone];
     const glm::vec3 at{head.x, head.y, ceiling - 6.f};
     v.want = za::clamp(1.f - (thick - 16.f) / 160.f, 0.f, 1.f) * za::clamp(1.2f - high / ROOF_REACH, 0.f, 1.f) *
              (wood ? 0.9f : 0.55f);
-    state.now.woodRoof = wood;
+    st.now.woodRoof = wood;
     if (v.sfx && v.sfx != sfx && v.level > EAR_LEVEL)
     {
         v.nextSfx = sfx;
@@ -184,6 +193,7 @@ void lookRoof(const glm::vec3& head)
 // One place round you a look: a voice without one, or whose place is left behind, gets it.
 void lookNear(const glm::vec3& head)
 {
+    State&          st = state();
     const float     a = chance() * 6.2831853f, r = 40.f + 200.f * chance();
     const glm::vec3 p = head + glm::vec3{za::cos(a) * r, za::sin(a) * r, 0.f};
     rainmap::Fall   f;
@@ -191,7 +201,7 @@ void lookNear(const glm::vec3& head)
     const glm::vec3 at     = glm::vec3{glm::vec2{p} + rainmap::slope() * (p.z - f.bottom), f.bottom + 4.f};
     for (int k = 0; k < NEARBY; ++k)
     {
-        Voice&      v    = state.voices[ROOF + 1 + k];
+        Voice&      v    = st.voices[ROOF + 1 + k];
         const float dist = glm::length(v.at - head);
         const bool  old  = v.sfx && dist > NEAR_MOST;
         v.want           = v.sfx && !old ? za::clamp(1.1f - dist / NEAR_MOST, 0.f, 0.7f) : 0.f;
@@ -202,20 +212,20 @@ void lookNear(const glm::vec3& head)
         bool close = false;
         for (int o = 0; o < NEARBY; ++o)
         {
-            const Voice& w = state.voices[ROOF + 1 + o];
+            const Voice& w = st.voices[ROOF + 1 + o];
             close          = close || (o != k && w.sfx && glm::length(w.at - at) < 96.f);
         }
         if (close)
         {
             return;
         }
-        sfx_t* sfx = state.sfx[OnWater];
+        sfx_t* sfx = st.sfx[OnWater];
         if (!f.liquid)
         {
             const debris::Material m = materialUnder(at);
-            sfx                      = m == debris::Material::Natural ? state.sfx[OnFoliage]
-                                       : m == debris::Material::Wood  ? state.sfx[RoofWood]
-                                                                      : state.sfx[OnStone];
+            sfx                      = m == debris::Material::Natural ? st.sfx[OnFoliage]
+                                       : m == debris::Material::Wood  ? st.sfx[RoofWood]
+                                                                      : st.sfx[OnStone];
         }
         if (sfx)
         {
@@ -229,16 +239,17 @@ void lookNear(const glm::vec3& head)
 
 void singleDrop(const glm::vec3& head, const float often, const float volume)
 {
-    if (often <= 0.f || cl.time < state.nextDrop)
+    State& st = state();
+    if (often <= 0.f || cl.time < st.nextDrop)
     {
-        if (state.nextDrop > cl.time + 60.0)
+        if (st.nextDrop > cl.time + 60.0)
         {
-            state.nextDrop = 0.0; // (another map's clock)
+            st.nextDrop = 0.0; // (another map's clock)
         }
         return;
     }
-    state.nextDrop      = cl.time + static_cast<double>((0.15f + 1.1f * chance()) / often);
-    sfx_t*          sfx = state.sfx[Drop1 + static_cast<int>(chance() * 3.999f)];
+    st.nextDrop         = cl.time + static_cast<double>((0.15f + 1.1f * chance()) / often);
+    sfx_t*          sfx = st.sfx[Drop1 + static_cast<int>(chance() * 3.999f)];
     const float     a = chance() * 6.2831853f, r = 30.f + 130.f * chance();
     const glm::vec3 p = head + glm::vec3{za::cos(a) * r, za::sin(a) * r, 0.f};
     rainmap::Fall   f;
@@ -255,51 +266,45 @@ void singleDrop(const glm::vec3& head, const float often, const float volume)
 
 const Now& now()
 {
-    return state.now;
+    return state().now;
 }
 
 void prepare()
 {
     // (the load stopped every sound: nothing of ours plays)
-    for (Voice& v : state.voices)
-    {
-        v = Voice{};
-    }
-    state.playing  = false;
-    state.lastLook = -1.0;
-    state.nextDrop = 0.0;
-    state.now      = Now{};
+    State& st = state();
+    st        = State{};
     for (int i = 0; i < SoundCount; ++i)
     {
-        state.sfx[i] = nullptr;
         if (weather::raining())
         {
-            state.sfx[i] = load(soundFiles[i]);
-            state.now.files += state.sfx[i] ? 1 : 0;
+            st.sfx[i] = load(soundFiles[i]);
+            st.now.files += st.sfx[i] ? 1 : 0;
         }
     }
 }
 
 void frame(const glm::vec3& head)
 {
+    State& st = state();
     if (!weather::raining() || !rainmap::ready() || cls.signon != SIGNONS || weather::now().sound <= 0.f)
     {
         stopAll();
-        state.now.open = state.now.bed = state.now.roof = state.now.nearby = 0.f;
-        state.now.voices                                                   = 0;
+        st.now.open = st.now.bed = st.now.roof = st.now.nearby = 0.f;
+        st.now.voices                                          = 0;
         return;
     }
-    if (state.now.files == 0 && state.lastLook < 0.0)
+    if (st.now.files == 0 && st.lastLook < 0.0)
     {
         prepare(); // (the rain came on after the load: the toggle, the studio)
     }
-    if (realtime >= state.lastLook && realtime - state.lastLook < STEP)
+    if (realtime >= st.lastLook && realtime - st.lastLook < STEP)
     {
         return;
     }
-    const float dt = state.lastLook < 0.0 ? 0.f : za::clamp(static_cast<float>(realtime - state.lastLook), 0.f, 0.25f);
-    state.lastLook = realtime;
-    if (state.now.files == 0)
+    const float dt = st.lastLook < 0.0 ? 0.f : za::clamp(static_cast<float>(realtime - st.lastLook), 0.f, 0.25f);
+    st.lastLook    = realtime;
+    if (st.now.files == 0)
     {
         return;
     }
@@ -310,15 +315,15 @@ void frame(const glm::vec3& head)
     lookRoof(head);
     lookNear(head);
     S_MixJoin(); // (the channels read on the main thread: the pool's mix done first)
-    state.now.voices = 0;
-    state.now.roof   = state.voices[ROOF].want;
-    state.now.nearby = 0.f;
+    st.now.voices = 0;
+    st.now.roof   = st.voices[ROOF].want;
+    st.now.nearby = 0.f;
     for (int i = 0; i < VOICES; ++i)
     {
-        state.now.voices += drive(state.voices[i], ENTITY - i, volume, dt) ? 1 : 0;
-        state.now.nearby += i > ROOF ? state.voices[i].level : 0.f;
+        st.now.voices += drive(st.voices[i], ENTITY - i, volume, dt) ? 1 : 0;
+        st.now.nearby += i > ROOF ? st.voices[i].level : 0.f;
     }
-    state.playing = state.playing || state.now.voices > 0;
+    st.playing = st.playing || st.now.voices > 0;
     singleDrop(head, w.drops * za::clamp(w.rain, 0.f, 3.f), volume);
 }
 

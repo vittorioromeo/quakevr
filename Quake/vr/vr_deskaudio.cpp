@@ -9,7 +9,6 @@
 
 #include "cvars/vr_cvars_misc_c.hpp"
 #include "vr_api_content.h"
-#include "common.h"
 #include "cvar.h"
 #include "q_sound.h"
 #include "vr_main.hpp"
@@ -18,6 +17,7 @@
 #include "q_sdl.h"
 
 #include "Zancle/Base/Strcmp.hpp"
+#include "Zancle/Concurrency/Atomic.hpp"
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/String/String.hpp"
@@ -28,8 +28,9 @@ namespace qvr::deskaudio
 namespace
 {
 
-constexpr int chunkMax = 2048;           // snd_mix.c's PAINTBUFFER_SIZE: the most one VR_DeskAudioOut gets
-constexpr float queueMaxSeconds = 0.25f; // his device's queue past this (its clock ahead of the mix's): cleared, caught up
+constexpr int   chunkMax         = 2048;  // snd_mix.c's PAINTBUFFER_SIZE: the most one VR_DeskAudioOut gets
+constexpr float queueTrimSeconds = 0.12f; // soft high-water: smoothly trim 1 frame/chunk to match clock drift
+constexpr float queueMaxSeconds  = 0.50f; // emergency hard-clear threshold (e.g., OS suspend/resume)
 
 // seat-shared: the desk player's output (one desk seat, one device)
 struct DeskaudioState
@@ -40,7 +41,7 @@ struct DeskaudioState
     za::String             opened;              // its name
     za::String             failed;              // a name that would not open (shared till the setting changes)
     za::String             lastName;            // vr_coop_flatseat_audio as last seen
-    int                    drops = 0;           // the queue cleared (vr_coop_flatseat_audio_devices tells)
+    za::Atomic<int>        drops{0};            // the queue cleared (vr_coop_flatseat_audio_devices tells)
     short                  out[chunkMax * 2]{}; // a chunk converted for his device (the mix's thread)
     za::Vector<za::String> names;               // the output devices (refreshDevices; [0] "" Default)
     za::Vector<za::String> labels;              // as the menu shows them
@@ -91,6 +92,7 @@ void closeDevice()
 
 void devices_f()
 {
+    S_MixJoin();
     // (SDL's list, not the menu's: its rows keep pointing at refreshDevices' labels)
     Con_Printf("Desk player audio outputs (vr_coop_flatseat_audio, now \"%s\"; \"\": the default, the headset's):\n",
                vr_coop_flatseat_audio.string);
@@ -104,7 +106,7 @@ void devices_f()
                state.mode == Own      ? (state.testSink ? "his own output (the test's sink)" : "his own output")
                : state.mode == Shared ? "shared with the headset's"
                                       : "no flat-screen player",
-               state.drops);
+               state.drops.loadRelaxed());
 }
 
 } // namespace
@@ -112,6 +114,13 @@ void devices_f()
 void init()
 {
     Cmd_AddCommand("vr_coop_flatseat_audio_devices", devices_f);
+}
+
+void shutdown()
+{
+    closeDevice();
+    state.mode     = None;
+    state.testSink = false;
 }
 
 void frame()
@@ -256,11 +265,27 @@ extern "C" void VR_DeskAudioOut(const portable_samplepair_t* buffer, const int c
         s.out[i * 2]     = static_cast<short>(za::clamp(buffer[i].left / 256, -32768, 32767));
         s.out[i * 2 + 1] = static_cast<short>(za::clamp(buffer[i].right / 256, -32768, 32767));
     }
-    const Uint32 most = static_cast<Uint32>(static_cast<float>(shm->speed) * deskaudio::queueMaxSeconds) * 4u;
-    if (SDL_GetQueuedAudioSize(s.device) > most)
+    const Uint32 queued = SDL_GetQueuedAudioSize(s.device);
+    const Uint32 trim   = static_cast<Uint32>(static_cast<float>(shm->speed) * deskaudio::queueTrimSeconds) * 4u;
+    const Uint32 most   = static_cast<Uint32>(static_cast<float>(shm->speed) * deskaudio::queueMaxSeconds) * 4u;
+    if (queued > most)
     {
-        SDL_ClearQueuedAudio(s.device); // (the two devices' clocks drift: his caught up with the mix)
-        s.drops++;
+        SDL_ClearQueuedAudio(s.device); // emergency catch-up (e.g. OS suspend)
+        s.drops.fetchAddRelaxed(1);
     }
-    SDL_QueueAudio(s.device, s.out, static_cast<Uint32>(n) * 4u);
+    int outFrames = n;
+    if (queued > trim && queued <= most && n > 4)
+    {
+        const int mid = n / 2;
+        s.out[mid * 2] = static_cast<short>((static_cast<int>(s.out[mid * 2]) + static_cast<int>(s.out[(mid + 1) * 2])) / 2);
+        s.out[mid * 2 + 1] = static_cast<short>(
+            (static_cast<int>(s.out[mid * 2 + 1]) + static_cast<int>(s.out[(mid + 1) * 2 + 1])) / 2);
+        for (int i = mid + 1; i + 1 < n; i++)
+        {
+            s.out[i * 2]     = s.out[(i + 1) * 2];
+            s.out[i * 2 + 1] = s.out[(i + 1) * 2 + 1];
+        }
+        outFrames = n - 1;
+    }
+    SDL_QueueAudio(s.device, s.out, static_cast<Uint32>(outFrames) * 4u);
 }

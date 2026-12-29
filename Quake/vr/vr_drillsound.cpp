@@ -19,10 +19,12 @@
 #include "Zancle/Math/Clamp.hpp"
 #include "Zancle/Math/MinMax.hpp"
 #include "vr_blastkinds.hpp"
+#include "vr_audio_loops.hpp"
 #include "vr_drillfx.hpp"
 #include "vr_geom.hpp"
 #include "vr_geomod.hpp"
 #include "vr_hand.hpp"
+#include "vr_mem.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_mpavatar.hpp"
 #include "vr_protocol.hpp"
@@ -65,25 +67,25 @@ constexpr float  silent        = 0.004f;
 // One drill's voice: its layers' channels and where its state is.
 struct Voice
 {
-    channel_t*  ch[LayerCount]{};
-    float       level[LayerCount]{};
-    float       weight[3]{1.f, 0.f, 0.f}; // the wall's materials' share (stone, metal, wood), crossfaded
-    float       motor{0.f};
-    float       spin{0.f};
-    float       load{0.f};
-    float       strain{0.f}; // drillburn: the spot about to give (drillfx::strainOf), eased
-    float       contact{0.f};
-    float       depth{0.f};   // units the tip is past the wall's face, last looked
-    float       advance{0.f}; // units a second the tip went on along the bit into the wall, last looked (eased)
-    glm::vec3   lastTip{0.f};
-    ClientStamp lastLook; // when the wall was last looked at while boring (the advance from there)
-    int         surface{Stone};
-    bool        wasRunning{false};
-    ClientStamp runningSince;
-    ClientStamp traced;
-    double      lastTime{-1.0}; // (cl.time as last driven)
-    bool        live{false};    // driven since it last fell silent
-    bool        driven{false};  // ... and in this frame
+    audio::LoopHandle ch[LayerCount]{};
+    float             level[LayerCount]{};
+    float             weight[3]{1.f, 0.f, 0.f}; // the wall's materials' share (stone, metal, wood), crossfaded
+    float             motor{0.f};
+    float             spin{0.f};
+    float             load{0.f};
+    float             strain{0.f}; // drillburn: the spot about to give (drillfx::strainOf), eased
+    float             contact{0.f};
+    float             depth{0.f};   // units the tip is past the wall's face, last looked
+    float             advance{0.f}; // units a second the tip went on along the bit into the wall, last looked (eased)
+    glm::vec3         lastTip{0.f};
+    ClientStamp       lastLook; // when the wall was last looked at while boring (the advance from there)
+    int               surface{Stone};
+    bool              wasRunning{false};
+    ClientStamp       runningSince;
+    ClientStamp       traced;
+    double            lastTime{-1.0}; // (cl.time as last driven)
+    bool              live{false};    // driven since it last fell silent
+    bool              driven{false};  // ... and in this frame
 };
 
 struct DrillsoundState
@@ -98,6 +100,19 @@ struct DrillsoundState
 DrillsoundState st;                            // seat-shared: the layers' sounds and the tests' peaks (one mixer)
 Voice           voices[MAX_SCOREBOARD + 1][2]; // seat-shared: every player's drills, by player and hand (one mixer)
 
+void clientReset()
+{
+    for (int p = 0; p <= MAX_SCOREBOARD; p++)
+    {
+        for (int h = 0; h < 2; h++)
+        {
+            voices[p][h] = Voice{};
+        }
+    }
+}
+// seat-shared: a registration, not state.
+mem::Reset clientStateReset{"drillsound", mem::ResetEvent::ClientWorld, mem::ResetPhase::State, &clientReset};
+
 [[nodiscard]] int channelOf(int hand, int layer)
 {
     return channelBase + hand * LayerCount + layer;
@@ -110,23 +125,9 @@ void approach(float& v, float want, float upSeconds, float downSeconds, float dt
     v += za::clamp(want - v, -step, step);
 }
 
-[[nodiscard]] channel_t* playing(const Voice& v, int ent, int hand, int layer)
-{
-    channel_t* ch = v.ch[layer];
-    return ch && ch->sfx == st.sfx[layer] && ch->entnum == ent && ch->entchannel == channelOf(hand, layer) ? ch : nullptr;
-}
-
 void stopLayer(Voice& v, int ent, int hand, int layer)
 {
-    if (v.ch[layer])
-    {
-        S_MixJoin(); // (a read of the channels on the main thread: the pool's mix done first, S_MixKick)
-        if (channel_t* ch = playing(v, ent, hand, layer))
-        {
-            ch->sfx = nullptr;
-        }
-    }
-    v.ch[layer] = nullptr;
+    v.ch[layer].stop(st.sfx[layer], ent, channelOf(hand, layer));
 }
 
 // One layer at `volume` (0..1) and rate `pitch`, from `org`: started (looping: its cue point) or kept up to date.
@@ -137,32 +138,9 @@ void setLayer(Voice& v, int ent, int hand, int layer, float volume, float pitch,
         stopLayer(v, ent, hand, layer);
         return;
     }
-    S_MixJoin(); // (a read of the channels on the main thread: the pool's mix done first, S_MixKick)
-    channel_t* ch = playing(v, ent, hand, layer);
-    if (!ch)
-    {
-        vec3_t o{org.x, org.y, org.z};
-        S_StartSoundPitch(ent, channelOf(hand, layer), st.sfx[layer], o, za::min(volume, 1.f), attn, pitch);
-        v.ch[layer] = nullptr;
-        for (int i = 0; i < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; i++)
-        {
-            channel_t& c = snd_channels[i];
-            if (c.sfx == st.sfx[layer] && c.entnum == ent && c.entchannel == channelOf(hand, layer))
-            {
-                v.ch[layer] = &c;
-                break;
-            }
-        }
-        ch = v.ch[layer];
-        if (!ch)
-        {
-            return; // (no sound system, or not heard: tried again next frame)
-        }
-    }
-    ch->master_vol = static_cast<int>(za::min(volume, 1.f) * 255.f);
-    ch->pitch      = pitch;
-    ch->resampled  = 1;           // (its end reckoned again at the new rate: snd_mix.c)
-    geom::store(org, ch->origin); // (another player's: it goes with him)
+    S_MixJoin();
+    const float o[3] = {org.x, org.y, org.z};
+    (void)v.ch[layer].drive(st.sfx[layer], ent, channelOf(hand, layer), volume, attn, pitch, o);
 }
 
 // The wall under a boring bit (`ve` the drill as drawn): its layer, how far the tip is past its face and how fast it
@@ -285,9 +263,12 @@ void drive(Voice& v, int ent, int hand, const view::ViewEntity* ve, int flags, b
         want[Stone + m] = grindV * v.weight[m] * (1.f + 0.2f * v.strain);
         rate[Stone + m] = (0.8f + 0.2f * v.spin) * (1.f - 0.5f * (1.f - bog)) * strainUp;
     }
-    const glm::vec3 org = ve ? geom::vec(ve->ent.origin) : geom::vec(cl_entities[ent].origin);
+    const glm::vec3 org = ve                                                ? geom::vec(ve->ent.origin)
+                          : cl_entities && ent > 0 && ent < cl.num_entities ? geom::vec(cl_entities[ent].origin)
+                                                                            : glm::vec3{0.f};
     // (yours, the one player here: Quake's own; with another local player, he hears it as another's)
     const float attn = ent == cl.viewentity && seat::inPlay() == 1 ? 1.f : za::max(0.f, vr_drillsnd_attn.value);
+    S_MixJoin();
     for (int l = 0; l < LayerCount; l++)
     {
         v.level[l] = want[l];
@@ -392,7 +373,7 @@ Probe probe(int hand)
     {
         p.level[l]     = v.level[l];
         p.peakLevel[l] = st.peakLevel[l];
-        p.playing += v.ch[l] != nullptr;
+        p.playing += v.ch[l].ch != nullptr;
     }
     p.mixer        = shm != nullptr;
     p.motor        = v.motor;

@@ -214,22 +214,67 @@ void CarvedWorld::make(void* user, za::Vector<Simulation::Part>& out)
     }
     // The base's regions made again: the map's triangles (a region's: those its first cell is in) whole where none of
     // their cells is carved (the BVH as the map's own), and near a carve their parts in the cells still the map's.
-    for (za::SizeT g = 0; g < r.regions.size(); g++)
+    // Also mark any region that owns a cross-region triangle overlapping a newly touched cell, and build all dirty
+    // regions in a single pass over wholeTris.
+    za::Vector<za::U8> dirtyRegions = r.regions;
+    if (!r.split && !r.cells.empty())
     {
-        if (!r.regions[g])
+        za::Vector<za::U8> touchedCell(w.cellTris.size(), za::U8{0});
+        for (const int c : r.cells)
         {
-            continue;
+            if (c >= 0 && static_cast<za::SizeT>(c) < touchedCell.size())
+            {
+                touchedCell[static_cast<za::SizeT>(c)] = 1;
+            }
         }
-        Simulation::Part part;
-        part.key = regionKey(static_cast<int>(g));
         for (const WholeTri& wt : w.wholeTris)
         {
             const int first = wt.lo[0] + w.dims[0] * (wt.lo[1] + w.dims[1] * wt.lo[2]);
-            if (w.regionOf(first) != static_cast<int>(g))
+            const int g     = w.regionOf(first);
+            if (dirtyRegions[static_cast<za::SizeT>(g)])
             {
                 continue;
             }
-            bool carved = false;
+            for (int z = wt.lo[2]; z <= wt.hi[2] && !dirtyRegions[static_cast<za::SizeT>(g)]; z++)
+            {
+                for (int y = wt.lo[1]; y <= wt.hi[1] && !dirtyRegions[static_cast<za::SizeT>(g)]; y++)
+                {
+                    for (int x = wt.lo[0]; x <= wt.hi[0]; x++)
+                    {
+                        if (touchedCell[static_cast<za::SizeT>(x + w.dims[0] * (y + w.dims[1] * z))])
+                        {
+                            dirtyRegions[static_cast<za::SizeT>(g)] = 1;
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    za::Vector<int> partIndex(dirtyRegions.size(), -1);
+    for (za::SizeT g = 0; g < dirtyRegions.size(); g++)
+    {
+        if (!dirtyRegions[g])
+        {
+            continue;
+        }
+        partIndex[g] = static_cast<int>(out.size());
+        Simulation::Part part;
+        part.key = regionKey(static_cast<int>(g));
+        out.pushBack(ZA_MOVE(part));
+    }
+    if (!out.empty())
+    {
+        for (const WholeTri& wt : w.wholeTris)
+        {
+            const int first = wt.lo[0] + w.dims[0] * (wt.lo[1] + w.dims[1] * wt.lo[2]);
+            const int pi    = partIndex[static_cast<za::SizeT>(w.regionOf(first))];
+            if (pi < 0)
+            {
+                continue;
+            }
+            Simulation::Part& part   = out[static_cast<za::SizeT>(pi)];
+            bool              carved = false;
             for (int z = wt.lo[2]; z <= wt.hi[2] && !carved; z++)
             {
                 for (int y = wt.lo[1]; y <= wt.hi[1] && !carved; y++)
@@ -270,7 +315,6 @@ void CarvedWorld::make(void* user, za::Vector<Simulation::Part>& out)
                 }
             }
         }
-        out.pushBack(ZA_MOVE(part));
     }
     // The cells made again (each kept: the carved cells' part is all of them, the others as last made).
     if (w.cellMade.size() != w.cellTris.size())

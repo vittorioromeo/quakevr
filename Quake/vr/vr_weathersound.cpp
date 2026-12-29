@@ -17,6 +17,7 @@
 #include "Zancle/Math/Sin.hpp"
 
 #include "tunables/vr_tunables_rain.hpp"
+#include "vr_audio_loops.hpp"
 #include "vr_client_scene.hpp"
 #include "vr_geom.hpp"
 #include "vr_rainmap.hpp"
@@ -61,19 +62,7 @@ mem::ClientScene<State> scene{"weather sounds"}; // how open it is round the lis
 
 channel_t* playing(channel_t* const ch, const sfx_t* const sfx, const int entity)
 {
-    const auto is = [&](const channel_t& c) { return c.sfx == sfx && c.entnum == entity && c.entchannel == CHANNEL; };
-    if (!sfx || (ch && is(*ch)))
-    {
-        return sfx ? ch : nullptr;
-    }
-    for (int c = NUM_AMBIENTS; c < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; ++c)
-    {
-        if (is(snd_channels[c]))
-        {
-            return &snd_channels[c];
-        }
-    }
-    return nullptr;
+    return audio::LoopHandle::find(ch, sfx, entity, CHANNEL);
 }
 
 void forget()
@@ -168,7 +157,7 @@ bool drive(Voice& v, const int entity, const float volume, const float dt)
         geom::store(v.at, org);
         S_StartSoundPitch(entity, CHANNEL, v.sfx, org, volume * v.level, 0.6f, v.pitch);
         v.ch = playing(nullptr, v.sfx, entity);
-        return true;
+        return v.ch != nullptr;
     }
     ch->master_vol = static_cast<int>(za::min(1.f, volume * v.level) * 255.f);
     geom::store(v.at, ch->origin);

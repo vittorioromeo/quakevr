@@ -123,6 +123,7 @@ namespace detail
 
 void info_f()
 {
+    S_MixJoin();
     Con_Printf("Spatial audio (vr_snd_spatial %g): %s\n",
                vr_snd_spatial.value,
                running()  ? "on"
@@ -226,9 +227,11 @@ void startCapture(bool game)
                    cmd);
         return;
     }
-    Capture& c = game ? live->gameCapture : live->capture;
-    c.wanted   = static_cast<int>(za::clamp(Q_atof(Cmd_Argv(1)), 0.05f, 60.f) * static_cast<float>(shm->speed));
-    c.name     = Cmd_Argc() > 2 ? Cmd_Argv(2) : "capture";
+    S_MixJoin();
+    Capture& c      = game ? live->gameCapture : live->capture;
+    c.readyToFinish = false;
+    c.wanted        = static_cast<int>(za::clamp(Q_atof(Cmd_Argv(1)), 0.05f, 60.f) * static_cast<float>(shm->speed));
+    c.name          = Cmd_Argc() > 2 ? Cmd_Argv(2) : "capture";
     c.left.clear();
     c.right.clear();
     c.left.reserve(c.wanted);
@@ -250,99 +253,6 @@ void startCapture(bool game)
 void capture_f()
 {
     startCapture(false);
-}
-
-// (deepquest3) vr_snd_voice_starts_stats [reset]: the new spatial voices started per paint and those held back to a
-// later paint (vr_snd_voice_starts)
-void voiceStarts_f()
-{
-    if (!live)
-    {
-        return;
-    }
-    S_MixJoin(); // (the pool's mix writes these counters, VR_SndPaint: done first, S_MixKick)
-    Live& L = *live;
-    Con_Printf(
-        "vr_snd_voice_starts %g: %lld paints, %lld new voices started (at most %d in one), %lld held back a paint "
-        "(at most %d in one)\n",
-        static_cast<double>(vr_snd_voice_starts.value),
-        L.startsPaints,
-        L.startsMade,
-        L.startsMost,
-        L.startsHeld,
-        L.startsMostHeld);
-    // (deepquest4) the longest held, and the paints' cost: the worst, and a voice's (us per voice per 1000 samples)
-    const double rate = L.rate > 0 ? L.rate / 1000.0 : 1.0;
-    Con_Printf(
-        "  longest held %d samples (%.1f ms); %lld paints %.3f ms each, the worst %.3f ms (%d voices, %d "
-        "samples), a voice %.2f us per 1000 samples; %lld on the main thread (%.3f ms each)\n",
-        L.startsLongestWait,
-        L.startsLongestWait / rate,
-        L.paintCount,
-        L.paintCount ? L.paintMsSum / static_cast<double>(L.paintCount) : 0.0,
-        L.paintMost,
-        L.paintMostVoices,
-        L.paintMostSamples,
-        L.paintVoiceSamples > 0.0 ? L.paintMsSum * 1e6 / L.paintVoiceSamples : 0.0,
-        L.paintMain,
-        L.paintMain ? L.paintMainMs / static_cast<double>(L.paintMain) : 0.0);
-    if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "reset"))
-    {
-        L.startsPaints = L.startsMade = L.startsHeld = 0;
-        L.startsMost = L.startsMostHeld = 0;
-        L.startsLongestWait = L.paintMostVoices = L.paintMostSamples = 0;
-        L.paintMost = L.paintMsSum = L.paintVoiceSamples = L.paintMainMs = 0.0;
-        L.paintCount = L.paintMain = 0;
-    }
-}
-
-// (gemrev4) vr_snd_hold_test: a new sound's voice held back (vr_snd_voice_starts: its channel silent in Quake's mixer
-// meanwhile, VR_SndOwns) is let go when spatial audio lets go of every voice (releaseAll: spatial audio off, made
-// again, the channels cleared), and a new sound in its slot starts with none of the old one's wait (VR_SndStarted). On
-// a free dynamic channel, its state put back after. Ends on "vr_snd_hold_test: N passed, M failed".
-void holdTest_f()
-{
-    constexpr const char* N = "vr_snd_hold_test";
-    if (!live || !live->ok)
-    {
-        Con_Printf("%s: FAIL no spatial audio (run with sound)\n", N);
-        testkit::verdict(N, 0, 1);
-        return;
-    }
-    S_MixJoin();
-    Live& L = *live;
-    int   c = -1;
-    for (int i = NUM_AMBIENTS; i < dynamicChannels && i < total_channels && c < 0; i++)
-    {
-        c = snd_channels[i].sfx || L.voiceOf[i] >= 0 ? -1 : i;
-    }
-    if (c < 0)
-    {
-        Con_Printf("%s: FAIL no free channel\n", N);
-        testkit::verdict(N, 0, 1);
-        return;
-    }
-    const bool     fresh = L.fresh[c], started = L.shadow.started[c];
-    const int      startPos = L.shadow.startPos[c];
-    testkit::Tally tally;
-    const auto     check = [&](bool ok, const char* what)
-    {
-        tally.check(ok);
-        Con_Printf("%s: %s %s\n", N, ok ? "PASS" : "FAIL", what);
-    };
-    channel_t* ch = &snd_channels[c];
-    L.deferred[c] = 1;
-    check(VR_SndOwns(ch) == 1, va("a held sound's channel %d is silent in Quake's mixer", c));
-    VR_SndStopAll();
-    check(VR_SndOwns(ch) == 0 && L.deferred[c] == 0, "every voice let go: the hold too, Quake's mixer has it again");
-    L.deferred[c] = 2;
-    VR_SndStarted(ch);
-    check(L.deferred[c] == 0, "a new sound in the slot: none of the old one's wait");
-    L.deferred[c]        = 0;
-    L.fresh[c]           = fresh;
-    L.shadow.started[c]  = started;
-    L.shadow.startPos[c] = startPos;
-    tally.verdict(N);
 }
 
 void captureGame_f()
@@ -560,6 +470,7 @@ void handsTest_f()
         Con_Printf("vr_snd_hands_test <peek|1|0|done> [what]: your shotgun's latest sound from the hand (1) or not (0)\n");
         return;
     }
+    S_MixJoin();
     const int c = handsTestChannel();
     if (!ZA_STRCMP(arg, "peek"))
     {

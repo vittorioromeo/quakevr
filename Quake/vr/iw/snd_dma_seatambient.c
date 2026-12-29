@@ -2,6 +2,9 @@
 // Moved as it was out of snd_dma.c, which includes this file at the same place (one translation unit: the
 // same statics, no behaviour change). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
+// seat-shared: cached leaf for each seat listener (refreshed once per frame in S_SeatsWater)
+static mleaf_t *snd_seatleaf[MAX_SPLITSEATS];
+
 // QVR: splitscreen: an ambient channel's level at the listener's leaf; seats in tiles: the loudest seat's leaf's
 static int S_SeatsAmbient (mleaf_t *l, int ambient_channel, int *water)
 {
@@ -9,7 +12,7 @@ static int S_SeatsAmbient (mleaf_t *l, int ambient_channel, int *water)
 	*water = 0;
 	for (i = 0; i < snd_seatlisteners; i++)
 	{
-		mleaf_t *sl = Mod_PointInLeaf (snd_seatorg[i], cl.worldmodel);
+		mleaf_t *sl = snd_seatleaf[i];
 		if (sl && sl->ambient_sound_level[ambient_channel] > level)
 		{
 			level = sl->ambient_sound_level[ambient_channel];
@@ -26,6 +29,7 @@ static void S_SeatsWater (void)
 	for (i = 0; i < snd_seatlisteners; i++)
 	{
 		mleaf_t *sl = cl.worldmodel ? Mod_PointInLeaf (snd_seatorg[i], cl.worldmodel) : NULL;
+		snd_seatleaf[i] = sl;
 		snd_seatwater[i] = (sl && S_UnderwaterIntensityForContents (sl->contents) > 0.f) ||
 			(cl.forceunderwater && snd_seatent[i] == cl.viewentity);
 	}

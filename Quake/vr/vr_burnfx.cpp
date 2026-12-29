@@ -2,6 +2,7 @@
 
 #include "vr_clientstamp.hpp"
 #include "vr_burnfx.hpp"
+#include "vr_audio_loops.hpp"
 #include "vr_amb_moss.hpp"
 #include "vr_amb_webs.hpp"
 #include "vr_grassburn.hpp"
@@ -104,23 +105,11 @@ State st;
     return (1.f - za::exp(-f.heat / za::max(vr_burnfx_full.value, 1.f))) * (1.f - going) * (1.f - going);
 }
 
-[[nodiscard]] channel_t* playing(const Front& f, const int ent)
-{
-    channel_t* ch = f.ch;
-    return ch && st.loop && ch->sfx == st.loop && ch->entnum == ent && ch->entchannel == CHANNEL ? ch : nullptr;
-}
-
 void stopSound(Front& f, const int ent)
 {
-    if (f.ch)
-    {
-        S_MixJoin(); // (a read of the channels on the main thread: the pool's mix done first, S_MixKick)
-        if (channel_t* ch = playing(f, ent))
-        {
-            ch->sfx = nullptr;
-        }
-        f.ch = nullptr;
-    }
+    audio::LoopHandle h{f.ch};
+    h.stop(st.loop, ent, CHANNEL);
+    f.ch   = nullptr;
     f.loud = 0.f;
 }
 
@@ -141,32 +130,10 @@ void sound(Front& f, const int i, const float dt)
     }
     const float gain  = volume * za::sqrt(f.loud); // (a tuft's soft, not lost under the rest)
     const float pitch = 1.12f - 0.2f * f.loud;     // (a big fire lower)
-    S_MixJoin();                                   // (a read of the channels on the main thread, as above)
-    channel_t* ch = playing(f, ent);
-    if (!ch)
-    {
-        vec3_t o{f.at.x, f.at.y, f.at.z};
-        S_StartSoundPitch(ent, CHANNEL, st.loop, o, gain, ATTENUATION, pitch);
-        f.ch = nullptr;
-        for (int k = 0; k < NUM_AMBIENTS + MAX_DYNAMIC_CHANNELS; ++k)
-        {
-            channel_t& c = snd_channels[k];
-            if (c.sfx == st.loop && c.entnum == ent && c.entchannel == CHANNEL)
-            {
-                f.ch = &c;
-                break;
-            }
-        }
-        ch = f.ch;
-        if (!ch)
-        {
-            return; // (no sound system, or not heard: tried again next frame)
-        }
-    }
-    ch->master_vol = static_cast<int>(gain * 255.f);
-    ch->pitch      = pitch;
-    ch->resampled  = 1; // (its end reckoned again at the new rate: snd_mix.c)
-    geom::store(f.at, ch->origin);
+    const float o[3]  = {f.at.x, f.at.y, f.at.z};
+    S_MixJoin();
+    audio::LoopHandle h{f.ch};
+    f.ch = h.drive(st.loop, ent, CHANNEL, gain, ATTENUATION, pitch, o);
 }
 
 // The smoke and the embers of a front over `dt`, from the last places that caught.
@@ -418,7 +385,7 @@ Stats stats()
         const Front& f = st.fronts[i];
         s.alight += f.heat > 0.f ? 1 : 0;
         s.level = za::max(s.level, f.heat > 0.f ? levelOf(f) : 0.f);
-        s.voices += playing(f, ENTITY - i) ? 1 : 0;
+        s.voices += audio::LoopHandle{f.ch}.active(st.loop, ENTITY - i, CHANNEL) ? 1 : 0;
     }
     return s;
 }

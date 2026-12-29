@@ -1,9 +1,9 @@
 #pragma once
 
-// vr_audio_internal.hpp -- what vr_audio.cpp (see vr_audio.hpp) shares with its part vr_audio_io.cpp (derived and
-// layered sounds, the band-limit tables, the full-band resampler). Internal: included by those two alone. What the
-// part uses of the file's anonymous namespaces is audio::detail: its types here, its variables declared here and
-// defined where they stood.
+// vr_audio_internal.hpp -- what vr_audio.cpp (see vr_audio.hpp) shares with its parts vr_audio_io.cpp (derived and
+// layered sounds, the band-limit tables, the full-band resampler) and vr_audio_cmds.cpp (commands). Internal: included
+// by those three alone. What the parts use of the file's anonymous namespaces is audio::detail: its types here, its
+// variables declared here and defined where they stood.
 
 #include <glm/vec3.hpp>
 #include "q_defs.h"
@@ -19,6 +19,11 @@
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 #include <stdio.h>
+
+namespace qvr::audio
+{
+void makeInterpTable(); // (vr_audio_io.cpp; init: VR_SndFullAt's)
+} // namespace qvr::audio
 
 namespace qvr::audio::detail
 {
@@ -58,6 +63,7 @@ struct Candidate
 struct Capture
 {
     bool              running{false};
+    bool              readyToFinish{false}; // deferred from mixLane to main thread (Con_Printf + WAV write)
     int               wanted{0};
     za::String        name;
     za::Vector<float> left, right;
@@ -105,6 +111,8 @@ struct BusLimiter
 struct GameWav
 {
     FILE*                     file{nullptr};
+    bool                      stopPending{false}; // deferred from mixLane to main thread (Con_Printf + close)
+    bool                      stopWriteErr{false};
     za::String                path;
     long long                 frames{0};
     za::Vector<unsigned char> bytes; // (a chunk's, to write)
@@ -172,6 +180,7 @@ struct SoundPlace
     double    time{-1.0};
     glm::vec3 at{0.f};
     glm::vec3 out{0.f};
+    glm::vec3 listenerPos{0.f};
 };
 
 struct Live
@@ -189,29 +198,12 @@ struct Live
 
     za::Array<int, MAX_CHANNELS> voiceOf{};
     bool handsTestSeen{false}; // (vr_snd_hands_test: a peek saw the shotgun's voice since its last check)
-    za::Array<int, Mixer::maxVoices>          channelOf{};
-    za::Array<unsigned, Mixer::maxVoices>     serial{};
-    za::Array<unsigned, Mixer::maxVoices>     guessSerial{}; // (the voice's sound its first guess is for)
-    za::Array<DirectResult, Mixer::maxVoices> guess{};       // occlusion before the simulation's first result
-    za::Array<bool, MAX_CHANNELS>             fresh{};
-    za::Array<bool, MAX_CHANNELS>             keep{};
-    // (deepquest3, vr_snd_voice_starts) a new sound's voice held back: the paints it waited (silent meanwhile:
-    // VR_SndOwns), this paint's, the paint's new voices in their order, and the counts (vr_snd_voice_starts_stats)
-    za::Array<za::U8, MAX_CHANNELS> deferred{};
-    za::Array<bool, MAX_CHANNELS>   deferNow{};
-    za::Array<int, MAX_CHANNELS>    starts{};
-    long long                       startsMade{0}, startsHeld{0}, startsPaints{0};
-    int                             startsMost{0}, startsMostHeld{0};
-    // (deepquest4, vr_snd_voice_starts_stats) a held voice's first held paint's time, the longest a voice was held
-    // (samples), and the paints' cost: the worst paint (ms, its voices and samples), the sums for the cost of a voice
-    // (ms over voices x samples), and the paints made on the main thread (not the pool's mix)
-    za::Array<int, MAX_CHANNELS>                          heldSince{};
-    int                                                   startsLongestWait{0};
-    double                                                paintMost{0.0};
-    int                                                   paintMostVoices{0}, paintMostSamples{0};
-    double                                                paintMsSum{0.0}, paintVoiceSamples{0.0};
-    long long                                             paintCount{0}, paintMain{0};
-    double                                                paintMainMs{0.0};
+    za::Array<int, Mixer::maxVoices>                      channelOf{};
+    za::Array<unsigned, Mixer::maxVoices>                 serial{};
+    za::Array<unsigned, Mixer::maxVoices>                 guessSerial{}; // (the voice's sound its first guess is for)
+    za::Array<DirectResult, Mixer::maxVoices>             guess{}; // occlusion before the simulation's first result
+    za::Array<bool, MAX_CHANNELS>                         fresh{};
+    za::Array<bool, MAX_CHANNELS>                         keep{};
     za::Array<Follow, dynamicChannels>                    follow{};
     za::Array<Candidate, MAX_CHANNELS>                    candidates{};
     za::Array<Simulation::Source, Simulation::maxSources> sources{};
@@ -245,6 +237,7 @@ struct Live
     double     lastReport{0.0};
     Capture    capture;
     BusLimiter bus;
+    BusLimiter deskBus;     // desk player's own output limiter (snd_deskmode == 2)
     Capture    gameCapture; // vr_snd_capture_game
     BusLimiter gameBus;     // the game-time mix's own limiter (its capture and WAV)
     GameWav    wav;
@@ -259,8 +252,6 @@ bool         writeWav16(const char* path, const za::Vector<float>& l, const za::
 
 // vr_audio_cmds.cpp.
 void info_f();
-void voiceStarts_f(); // (deepquest3) vr_snd_voice_starts_stats [reset]
-void holdTest_f();    // (gemrev4) vr_snd_hold_test
 void startCapture(bool game);
 void capture_f();
 void captureGame_f();

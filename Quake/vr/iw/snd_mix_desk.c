@@ -8,12 +8,13 @@ read where it is now and not moved on (the headset's paint below moves it): a ch
 `length - (end - paintedtime)` (its end is kept so, whether the headset's paint ran it or skipped it), one resampled
 (slow motion, a pitch) at pos + frac; a loop wraps to its start, a sound past its end stops.
 */
-static void SND_PaintDesk (const channel_t *ch, const sfxcache_t *sc, int count, float rate)
+static void SND_PaintDesk (channel_t *ch, const sfxcache_t *sc, int count, float rate, qboolean advance)
 {
 	const int	length = sc->length;
 	const int	loop = sc->loopstart >= 0 && sc->loopstart < length ? sc->loopstart : -1;
-	const int	leftvol = ch->deskleft * snd_vol / 256;
-	const int	rightvol = ch->deskright * snd_vol / 256;
+	const int	cap = sc->width == 1 ? S_CHAN8CAP (ch) : 0x7fff;
+	const int	leftvol = q_min (ch->deskleft, cap) * snd_vol / 256;
+	const int	rightvol = q_min (ch->deskright, cap) * snd_vol / 256;
 	double		pos = ch->resampled ? ch->pos + (double)ch->frac : (double)(length - (ch->end - paintedtime));
 	int		i;
 
@@ -26,7 +27,11 @@ static void SND_PaintDesk (const channel_t *ch, const sfxcache_t *sc, int count,
 		if (pos >= length)
 		{
 			if (loop < 0)
+			{
+				if (advance)
+					ch->sfx = NULL;
 				return;
+			}
 			pos = loop + fmod (pos - length, (double)(length - loop));
 		}
 		at = (int)pos;
@@ -34,6 +39,32 @@ static void SND_PaintDesk (const channel_t *ch, const sfxcache_t *sc, int count,
 		deskbuffer[i].left += data * leftvol;
 		deskbuffer[i].right += data * rightvol;
 		pos += rate;
+	}
+	if (advance)
+	{
+		if (pos >= length)
+		{
+			if (loop < 0)
+			{
+				ch->sfx = NULL;
+				return;
+			}
+			pos = loop + fmod (pos - length, (double)(length - loop));
+		}
+		if (rate != 1.f)
+		{
+			ch->pos = (int)pos;
+			ch->frac = (float)(pos - ch->pos);
+			ch->end = paintedtime + count + (int)((length - pos) / rate);
+			ch->resampled = 1;
+		}
+		else if (ch->resampled || paintedtime + count >= ch->end)
+		{
+			ch->resampled = 0;
+			ch->frac = 0.f;
+			ch->pos = (int)pos;
+			ch->end = paintedtime + count + length - ch->pos;
+		}
 	}
 }
 
@@ -47,13 +78,17 @@ static void S_DeskPaint (int count, float rate)
 	for (i = 0; i < total_channels; i++, ch++)
 	{
 		sfxcache_t *sc;
+		qboolean advance;
 		if (!ch->sfx || (!ch->deskleft && !ch->deskright))
 			continue;
 		if (snd_deskmode == 1 && VR_VoicechatChannel (ch)) // (shared: voice chat keeps its own path, voicemic2)
 			continue;
 		sc = S_LoadSound (ch->sfx);
 		if (sc)
-			SND_PaintDesk (ch, sc, count, rate * S_CHANPITCH (ch));
+		{
+			advance = (!ch->leftvol && !ch->rightvol && !VR_SndOwns (ch));
+			SND_PaintDesk (ch, sc, count, rate * S_CHANPITCH (ch), advance);
+		}
 	}
 	snd_outstats.desk += SDL_GetPerformanceCounter () - t0;
 }

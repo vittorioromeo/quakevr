@@ -12,7 +12,7 @@ static int BGM_StreamerExts (const char **exts, unsigned int *types)
 		return 0;
 	for (handler = music_handlers; handler; handler = handler->next)
 	{
-		if (handler->is_available <= 0 || handler->player != BGM_STREAMER)
+		if (handler->is_available <= 0 || handler->player != BGM_STREAMER || !CDRIPTYPE (handler->type))
 			continue;
 		exts[numexts] = handler->ext;
 		types[numexts] = handler->type;
@@ -23,7 +23,7 @@ static int BGM_StreamerExts (const char **exts, unsigned int *types)
 
 /* QVR: whether BGM_PlayCDtrack would find the track (target_vr_music's
  * campaign tracks: a map switches to one only when the player has it) */
-qboolean BGM_TrackAvailable (int track)
+static qboolean BGM_TrackAvailable (int track)
 {
 	const char *exts[countof(wanted_handlers)];
 	unsigned int types[countof(wanted_handlers)];

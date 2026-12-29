@@ -122,8 +122,6 @@ namespace qvr::audio
 {
 using namespace detail;
 
-using namespace detail;
-
 
 // ----------------------------------------------------------------------------
 // Settings
@@ -203,11 +201,37 @@ bool Mixer::create(int rate, int frameSize, const char* sofa)
     hs.volume   = 1.f;
     hs.normType = IPL_HRTFNORMTYPE_NONE;
     sofaLoaded  = false;
+    za::Vector<IPLuint8> sofaBytes;
     if (sofa && *sofa)
     {
+        // Read custom SOFA file once into memory so primary, lane, and reverb HRTFs avoid 9 redundant disk reads.
+        if (FILE* fp = Sys_fopen(sofa, "rb"))
+        {
+            if (fseek(fp, 0, SEEK_END) == 0)
+            {
+                const long len = ftell(fp);
+                if (len > 0 && len <= 64 * 1024 * 1024 && fseek(fp, 0, SEEK_SET) == 0)
+                {
+                    sofaBytes.resize(static_cast<za::SizeT>(len));
+                    if (fread(sofaBytes.data(), 1, static_cast<za::SizeT>(len), fp) != static_cast<za::SizeT>(len))
+                    {
+                        sofaBytes.clear();
+                    }
+                }
+            }
+            fclose(fp);
+        }
         IPLHRTFSettings custom = hs;
         custom.type            = IPL_HRTFTYPE_SOFA;
-        custom.sofaFileName    = sofa;
+        if (!sofaBytes.empty())
+        {
+            custom.sofaData     = sofaBytes.data();
+            custom.sofaDataSize = static_cast<int>(sofaBytes.size());
+        }
+        else
+        {
+            custom.sofaFileName = sofa;
+        }
         if (sa->iplHRTFCreate(steamaudio::context(), &as, &custom, &hrtf) == IPL_STATUS_SUCCESS && hrtf)
         {
             sofaLoaded = true;
@@ -231,8 +255,16 @@ bool Mixer::create(int rate, int frameSize, const char* sofa)
         IPLHRTFSettings copy = hs;
         if (sofaLoaded)
         {
-            copy.type         = IPL_HRTFTYPE_SOFA;
-            copy.sofaFileName = sofa;
+            copy.type = IPL_HRTFTYPE_SOFA;
+            if (!sofaBytes.empty())
+            {
+                copy.sofaData     = sofaBytes.data();
+                copy.sofaDataSize = static_cast<int>(sofaBytes.size());
+            }
+            else
+            {
+                copy.sofaFileName = sofa;
+            }
         }
         IPLHRTF h = nullptr;
         if (sa->iplHRTFCreate(steamaudio::context(), &as, &copy, &h) != IPL_STATUS_SUCCESS || !h)
@@ -245,8 +277,16 @@ bool Mixer::create(int rate, int frameSize, const char* sofa)
         IPLHRTFSettings copy = hs;
         if (sofaLoaded)
         {
-            copy.type         = IPL_HRTFTYPE_SOFA;
-            copy.sofaFileName = sofa;
+            copy.type = IPL_HRTFTYPE_SOFA;
+            if (!sofaBytes.empty())
+            {
+                copy.sofaData     = sofaBytes.data();
+                copy.sofaDataSize = static_cast<int>(sofaBytes.size());
+            }
+            else
+            {
+                copy.sofaFileName = sofa;
+            }
         }
         if (sa->iplHRTFCreate(steamaudio::context(), &as, &copy, &reverbHrtf) != IPL_STATUS_SUCCESS || !reverbHrtf)
         {
@@ -403,6 +443,25 @@ void Mixer::setReverb(IPLReflectionEffectType type, int order, float duration, i
     reverbSilence = 1 << 30;
 }
 
+void Mixer::resetReverb()
+{
+    if (reflection)
+    {
+        sa->iplReflectionEffectReset(reflection);
+    }
+    if (decode)
+    {
+        sa->iplAmbisonicsDecodeEffectReset(decode);
+    }
+    decimator.reset();
+    for (HalfBand& h : upAmbi)
+    {
+        h.reset();
+    }
+    reverbSilence = 1 << 30;
+    stealLen      = 0;
+}
+
 void Mixer::start(int index, const sfxcache_t* sc, double pos)
 {
     Voice& v = voices[index];
@@ -412,6 +471,9 @@ void Mixer::start(int index, const sfxcache_t* sc, double pos)
     v.pos    = za::max(0.0, pos);
     v.first  = true;
     v.lp[0] = v.lp[1] = 0.f;
+    v.nearGi = v.nearGc = 1.f;
+    v.directWasOn       = false;
+    v.lastOutL = v.lastOutR = 0.f;
     for (int b = 0; b < 3; b++)
     {
         v.eq[b] = v.eqTarget[b] = v.air[b] = 1.f;
@@ -423,8 +485,25 @@ void Mixer::start(int index, const sfxcache_t* sc, double pos)
 
 void Mixer::stop(int index)
 {
-    voices[index].active = false;
-    voices[index].sc     = nullptr;
+    Voice& v = voices[index];
+    if (v.active && !v.ended && (za::abs(v.lastOutL) > 1e-4f || za::abs(v.lastOutR) > 1e-4f))
+    {
+        if (stealLen < stealFadeSamples)
+        {
+            za::fill(stealL.begin() + stealLen, stealL.end(), 0.f);
+            za::fill(stealR.begin() + stealLen, stealR.end(), 0.f);
+            stealLen = stealFadeSamples;
+        }
+        for (int i = 0; i < stealFadeSamples; i++)
+        {
+            const float w = 1.f - static_cast<float>(i + 1) / static_cast<float>(stealFadeSamples);
+            stealL[i] += v.lastOutL * w;
+            stealR[i] += v.lastOutR * w;
+        }
+    }
+    v.active   = false;
+    v.sc       = nullptr;
+    v.lastOutL = v.lastOutR = 0.f;
 }
 
 void Mixer::set(int index, const VoiceInput& in)
@@ -649,7 +728,7 @@ void Mixer::processSource(Voice& v, int blocks, const Features& f)
             v.eq[k] += (v.eqTarget[k] - v.eq[k]) * 0.35f;
             filtered = filtered || v.eq[k] < 0.999f || v.air[k] < 0.999f;
         }
-        if (filtered)
+        if (filtered || v.directWasOn)
         {
             IPLDirectEffectParams p{};
             p.flags = static_cast<IPLDirectEffectFlags>(
@@ -661,8 +740,8 @@ void Mixer::processSource(Voice& v, int blocks, const Features& f)
             p.occlusion           = 0.f; // all of it through the "transmission": the EQ worked out in prepare
             for (int k = 0; k < 3; k++)
             {
-                p.transmission[k]  = v.eq[k];
-                p.airAbsorption[k] = v.air[k];
+                p.transmission[k]  = filtered ? v.eq[k] : 1.f;
+                p.airAbsorption[k] = filtered ? v.air[k] : 1.f;
             }
             float*         inPtr[1]  = {v.in0.data()};
             float*         outPtr[1] = {v.mid.data()};
@@ -671,6 +750,7 @@ void Mixer::processSource(Voice& v, int blocks, const Features& f)
             sa->iplDirectEffectApply(v.direct, &p, &in, &out);
             src = v.mid.data();
         }
+        v.directWasOn = filtered;
         za::copy(src, src + n, v.send.data() + b * n);
         lap(timed, v.lapStart, v.cpu, 1);
     }
@@ -708,6 +788,23 @@ void Mixer::processEars(Voice& v, int blocks, const Features& f, IPLHRTF laneHrt
     const bool timed     = timing; // (vr_snd_bench)
     v.lapStart           = timed ? Sys_DoubleTime() : 0.0;
     const za::U64 allocs = timed ? alloccount::thisThread() : 0;
+    // Near-field parameters are constant across all blocks in this paint call.
+    // Asymmetric head-shadow (+2 dB near ear max, -10 dB far ear max): full 12 dB ILD without pumping the bus limiter.
+    const float amount  = za::min(1.f, v.closeness * za::abs(v.lateral));
+    const int   contra  = v.lateral >= 0.f ? 0 : 1; // the far ear: the left for a sound on the right
+    float*      nearEar = contra == 0 ? v.r.data() : v.l.data();
+    float*      farEar  = contra == 0 ? v.l.data() : v.r.data();
+    const bool  nearOn  = amount > 0.001f;
+    float       gi = 1.f, gc = 1.f, a = 1.f;
+    if (nearOn)
+    {
+        gi             = za::pow(10.f, (2.f * amount) / 20.f);
+        gc             = za::pow(10.f, (-10.f * amount) / 20.f);
+        const float fc = za::max(1500.f, 20000.f * (1.f - 0.85f * amount));
+        a              = 1.f - za::exp(-2.f * 3.14159265f * fc / static_cast<float>(sampleRate));
+    }
+    const float gi0 = v.first ? gi : v.nearGi;
+    const float gc0 = v.first ? gc : v.nearGc;
     for (int b = 0; b < blocks; b++)
     {
         float* src = v.send.data() + b * n; // (the direct sound: the reverb's input too)
@@ -746,25 +843,21 @@ void Mixer::processEars(Voice& v, int blocks, const Features& f, IPLHRTF laneHrt
         }
         lap(timed, v.lapStart, v.cpu, 2);
 
-        // The near field: the nearer ear louder, the farther one quieter and duller (the head's shadow), by how near
-        // (within a metre) and how much to the side.
-        const float amount  = za::min(1.f, v.closeness * za::abs(v.lateral));
-        const int   contra  = v.lateral >= 0.f ? 0 : 1; // the far ear: the left for a sound on the right
-        float*      nearEar = contra == 0 ? v.r.data() : v.l.data();
-        float*      farEar  = contra == 0 ? v.l.data() : v.r.data();
-        if (amount > 0.001f)
+        // The near field: the nearer ear slightly louder, the farther one quieter and duller (the head's shadow),
+        // ramped across block 0 to avoid clicks when proximity or angle changes.
+        const bool ramp = b == 0 && (gi0 != gi || gc0 != gc);
+        if (nearOn || ramp)
         {
-            const float db = 12.f * amount;
-            const float gi = za::pow(10.f, db / 40.f);
-            const float gc = za::pow(10.f, -db / 40.f);
-            const float fc = za::max(1500.f, 20000.f * (1.f - 0.85f * amount));
-            const float a  = 1.f - za::exp(-2.f * 3.14159265f * fc / static_cast<float>(sampleRate));
-            float       lp = v.lp[contra];
+            float       lp  = v.lp[contra];
+            const float inv = 1.f / static_cast<float>(n);
             for (int i = 0; i < n; i++)
             {
-                nearEar[i] *= gi;
+                const float t   = ramp ? static_cast<float>(i + 1) * inv : 1.f;
+                const float cgi = ramp ? gi0 + (gi - gi0) * t : gi;
+                const float cgc = ramp ? gc0 + (gc - gc0) * t : gc;
+                nearEar[i] *= cgi;
                 lp += a * (farEar[i] - lp);
-                farEar[i] = lp * gc;
+                farEar[i] = lp * cgc;
             }
             v.lp[contra] = lp;
         }
@@ -778,6 +871,8 @@ void Mixer::processEars(Voice& v, int blocks, const Features& f, IPLHRTF laneHrt
         za::copy(v.r.data(), v.r.data() + n, v.outR.data() + b * n);
         lap(timed, v.lapStart, v.cpu, 3);
     }
+    v.nearGi = gi;
+    v.nearGc = gc;
     // Not-numbers (it never should make them): the voice is dropped from this call and its effects reset (render), or
     // they would stay in the HRTF's convolution and crackle on and on.
     float        check[4]{};
@@ -797,6 +892,15 @@ void Mixer::processEars(Voice& v, int blocks, const Features& f, IPLHRTF laneHrt
         check[0] += l[i] * 0.f + r[i] * 0.f;
     }
     v.bad = v.bad || (check[0] + check[1]) + (check[2] + check[3]) != 0.f;
+    if (!v.bad && count > 0)
+    {
+        v.lastOutL = l[count - 1];
+        v.lastOutR = r[count - 1];
+    }
+    else
+    {
+        v.lastOutL = v.lastOutR = 0.f;
+    }
     if (timed)
     {
         v.cpu[4] += static_cast<double>(alloccount::thisThread() - allocs);
@@ -844,8 +948,12 @@ void Mixer::reverbConvolve(int blocks, const int* list, int active, const IPLRef
         for (int k = 0; k < active; k++)
         {
             const Voice& v     = voices[list[k]];
-            const float* s     = v.send.data() + b * frame;
-            const float  share = v.in.attached ? own : 1.f;
+            const float  share = v.in.noReverb ? 0.f : (v.in.attached ? own : 1.f);
+            if (share <= 0.f)
+            {
+                continue;
+            }
+            const float* s = v.send.data() + b * frame;
             if (share == 1.f)
             {
                 for (int i = 0; i < frame; i++)
@@ -967,8 +1075,23 @@ void Mixer::render(int                              blocks,
         }
         return;
     }
-    blocks                   = za::min(blocks, maxSamples / frame);
-    const int count          = blocks * frame;
+    blocks          = za::min(blocks, maxSamples / frame);
+    const int count = blocks * frame;
+    if (stealLen > 0)
+    {
+        const int fade = za::min(count, stealLen);
+        for (int i = 0; i < fade; i++)
+        {
+            outL[i] += stealL[i];
+            outR[i] += stealR[i];
+        }
+        if (fade < stealLen)
+        {
+            za::copy(stealL.begin() + fade, stealL.begin() + stealLen, stealL.begin());
+            za::copy(stealR.begin() + fade, stealR.begin() + stealLen, stealR.begin());
+        }
+        stealLen -= fade;
+    }
     timing                   = bench::on;
     const double voicesStart = timing ? Sys_DoubleTime() : 0.0;
     int          list[maxVoices];
@@ -1032,8 +1155,11 @@ void Mixer::render(int                              blocks,
         reverbConvolved.storeRelaxed(0);
         // (Beside the reverb, at most lanesBesideReverb lanes: more of them slow the reverb's convolution down, the
         // longest part, more than they save; vr_snd_bench: its p95 0.70 -> 0.56 ms with 4 of the 8.)
-        const int laneCount = withReverb ? za::min(used, lanesBesideReverb) : used;
-        const int units     = laneCount + (withReverb ? 2 : 0);
+        // With a single block, splitting decode onto a second worker would busy-spin for the entire convolution; run
+        // convolve + decode back-to-back in one unit instead.
+        const int  laneCount   = withReverb ? za::min(used, lanesBesideReverb) : used;
+        const bool splitReverb = withReverb && blocks > 1;
+        const int  units       = laneCount + (withReverb ? (splitReverb ? 2 : 1) : 0);
         if (units <= 1 || active == 0)
         {
             if (withReverb)
@@ -1054,7 +1180,7 @@ void Mixer::render(int                              blocks,
         // taken before the convolution, which never waits: its wait always ends.
         const za::ThreadId caller = za::ThisThread::getId();
         za::Atomic<int>    convTaken{withReverb ? 0 : 1};
-        za::Atomic<int>    decodeTaken{withReverb ? 0 : 1};
+        za::Atomic<int>    decodeTaken{splitReverb ? 0 : 1};
         za::Atomic<int>    nextLane{0};
         const auto         takeConv = [&]()
         {
@@ -1063,6 +1189,10 @@ void Mixer::render(int                              blocks,
                 return false;
             }
             reverbConvolve(blocks, list, active, params, f.reverbOwn);
+            if (!splitReverb)
+            {
+                reverbDecode(blocks, f, revToL, revToR, roomL, roomR, roomFilter);
+            }
             return true;
         };
         const auto takeDecode = [&]()
@@ -1149,10 +1279,13 @@ void Mixer::render(int                              blocks,
 // ----------------------------------------------------------------------------
 // The voices' anti-aliasing (before Quake's 11 kHz lowpass)
 
+namespace
+{
 bool quakeLowpassOn()
 {
     return shm && sndspeed.value == 11025 && shm->speed == 44100 && VR_SndFullBand() < 2;
 }
+} // namespace
 
 bool antiAliasWanted()
 {
@@ -1170,23 +1303,11 @@ void renderVoices(Mixer&                           m,
                   za::Vector<float>&               revR,
                   AntiAlias&                       aa)
 {
+    (void)revL;
+    (void)revR;
     const int rendered = blocks * m.frameSize();
     za::fill(mixL.begin(), mixL.begin() + rendered, 0.f);
     za::fill(mixR.begin(), mixR.begin() + rendered, 0.f);
-    const bool fullBand = VR_SndFullBand() >= 1;
-    const bool lowpass  = shm && sndspeed.value == 11025 && shm->speed == 44100; // (Quake's, or skipped by mode 2)
-    if (fullBand && lowpass)
-    {
-        za::fill(revL.begin(), revL.begin() + rendered, 0.f);
-        za::fill(revR.begin(), revR.begin() + rendered, 0.f);
-        m.render(blocks, l, f, reverb, mixL.data(), mixR.data(), revL.data(), revR.data(), &aa); // (aa: after the reverb, on its thread)
-        for (int i = 0; i < rendered; i++)
-        {
-            mixL[i] += revL[i];
-            mixR[i] += revR[i];
-        }
-        return;
-    }
     m.render(blocks, l, f, reverb, mixL.data(), mixR.data());
     if (antiAliasWanted())
     {
@@ -1410,8 +1531,8 @@ namespace
 // target a tenth of a second at a time (no click), in VR_SndLimit (with or without the spatial audio).
 struct Duck
 {
-    float target{1.f};
-    float gain{1.f};
+    za::Atomic<float> target{1.f};
+    za::Atomic<float> gain{1.f};
 };
 Duck duck;
 
@@ -1474,13 +1595,7 @@ bool wanted()
     const Features f = featuresFromCvars();
     return f.hrtf || f.occlusion > 0.f || f.reverb > 0.f || f.doppler > 0.f || f.nearfield > 0.f;
 }
-} // namespace detail
-namespace
-{
 
-} // namespace
-namespace detail
-{
 bool running()
 {
     return live && live->ok && wanted();
@@ -1506,11 +1621,10 @@ void releaseAll()
     {
         releaseVoice(v);
     }
+    live->mixer.resetReverb();
     live->carryLen   = 0;
     live->voicesUsed = 0;
     live->antiAlias.reset();
-    // (gemrev4: no sound held back any more: VR_SndOwns gives a held one back to Quake's mixer, spatial audio off)
-    za::fill(live->deferred, za::U8{0});
 }
 
 za::String sofaPath()
@@ -1860,9 +1974,6 @@ glm::vec3 outOfSolid(const glm::vec3& at, const glm::vec3& head)
 namespace
 {
 
-// (deepquest3) a new voice held back at most this many paints (vr_snd_voice_starts): a frame or two
-constexpr za::U8 voiceStartWaitMax = 2;
-
 bool eligible(const channel_t* ch)
 {
     if (!ch->sfx || ch->entchannel < 0)
@@ -1876,10 +1987,11 @@ bool eligible(const channel_t* ch)
     return true;
 }
 
-void selectVoices(int time)
+int selectVoices(int time)
 {
-    Live& L = *live;
-    int   n = 0;
+    Live&       L     = *live;
+    const float scale = falloffScale();
+    int         n     = 0;
     for (int i = NUM_AMBIENTS; i < total_channels; i++)
     {
         const channel_t* ch = &snd_channels[i];
@@ -1890,7 +2002,7 @@ void selectVoices(int time)
         const glm::vec3 d{ch->origin[0] - L.listener.pos.x,
                           ch->origin[1] - L.listener.pos.y,
                           ch->origin[2] - L.listener.pos.z};
-        const float     falloff = 1.f - glm::length(d) * ch->dist_mult;
+        const float     falloff = 1.f - glm::length(d) * ch->dist_mult * scale;
         float priority = static_cast<float>(ch->master_vol) * falloff * ch->mixgain; // (soundmix: a muted one none)
         if (priority <= 0.f)
         {
@@ -1923,51 +2035,12 @@ void selectVoices(int time)
             releaseVoice(v);
         }
     }
-    // (deepquest3, vr_snd_voice_starts) A burst of new sounds (a crowd waking) has its new voices started over a few
-    // paints, in order: those held back longest first, each held at most voiceStartWaitMax paints (silent meanwhile,
-    // then started from its start); a sound already voiced, or Quake's before, is never held.
-    const int  budget      = static_cast<int>(vr_snd_voice_starts.value);
-    int        newCount    = 0;
-    int        startedHere = 0, heldHere = 0;
-    const auto newVoice = [&](int c) { return L.voiceOf[c] < 0 && L.fresh[c]; };
+    int freeVoice   = 0;
+    int startedHere = 0;
     for (int j = 0; j < k; j++)
     {
-        const int c = L.candidates[j].channel;
-        if (budget > 0 && newVoice(c))
-        {
-            L.starts[newCount++] = c;
-        }
-    }
-    if (budget > 0 && newCount > budget)
-    {
-        // (the longest held first; else the channels' order, their start's: a stable sort of the waits)
-        za::stableSort(L.starts.begin(), L.starts.begin() + newCount, [&](int a, int b) {
-            return L.deferred[a] > L.deferred[b];
-        });
-        for (int j = 0; j < newCount; j++)
-        {
-            const int c = L.starts[j];
-            if (j >= budget && L.deferred[c] < voiceStartWaitMax)
-            {
-                L.deferNow[c] = true;
-                if (L.deferred[c] == 0)
-                {
-                    L.heldSince[c] = time; // (vr_snd_voice_starts_stats: its wait)
-                }
-                L.deferred[c]++;
-                heldHere++;
-            }
-        }
-    }
-    int freeVoice = 0;
-    for (int j = 0; j < k; j++)
-    {
-        const int c = L.candidates[j].channel;
-        L.keep[c]   = false;
-        if (L.deferNow[c])
-        {
-            continue; // (held back this paint: started at a later one)
-        }
+        const int c    = L.candidates[j].channel;
+        L.keep[c]      = false;
         channel_t*  ch = &snd_channels[c];
         sfxcache_t* sc = S_LoadSound(ch->sfx);
         if (!sc)
@@ -1996,10 +2069,6 @@ void selectVoices(int time)
             }
             v = freeVoice;
             startedHere += L.fresh[c] ? 1 : 0;
-            if (L.fresh[c] && L.deferred[c] > 0)
-            {
-                L.startsLongestWait = za::max(L.startsLongestWait, time - L.heldSince[c]);
-            }
         }
         // A new sound starts where Quake would start it; one Quake was painting goes on from where it is now.
         double pos = ch->pos;
@@ -2019,21 +2088,8 @@ void selectVoices(int time)
         L.voiceOf[c]   = v;
         L.channelOf[v] = c;
     }
-    for (int i = 0; i < total_channels; i++)
-    {
-        // (a held one stays new for its later start; one no longer held, or gone, is let go)
-        L.fresh[i] = L.deferNow[i];
-        if (!L.deferNow[i])
-        {
-            L.deferred[i] = 0;
-        }
-        L.deferNow[i] = false;
-    }
-    L.startsPaints++;
-    L.startsMade += startedHere;
-    L.startsHeld += heldHere;
-    L.startsMost     = za::max(L.startsMost, startedHere);
-    L.startsMostHeld = za::max(L.startsMostHeld, heldHere);
+    za::fill(L.fresh.begin(), L.fresh.begin() + total_channels, false);
+    return startedHere;
 }
 
 // A voiced channel's input: its place, volume and velocity, and the live voice `v`'s simulation result (the world's
@@ -2048,6 +2104,7 @@ VoiceInput channelInput(int c, int v, const Features& f, float volume)
     in.gain = static_cast<float>(ch->master_vol) * falloff * volume * ch->mixgain * // (soundmix: its category's gain)
               spatialLevel();
     in.attached = handOf(ch) >= 0;
+    in.noReverb = ch->sfx && !q_strncasecmp(ch->sfx->name, "vr/derived/gun_tail_", 20);
     if (in.attached && !playerInVr())
     {
         in.gain *= flatHandsLevel(); // (flatownsound: flat play's hand voices against VR's, 0 dB by default)
@@ -2056,6 +2113,12 @@ VoiceInput channelInput(int c, int v, const Features& f, float volume)
     if (c < dynamicChannels && L.follow[c].active && vr_snd_follow.value != 0.f)
     {
         in.vel = L.follow[c].vel;
+    }
+    // Local player's own hand/weapon sounds never self-occlude behind a nearby wall/corner.
+    if (in.attached)
+    {
+        in.hasDirect = false;
+        return in;
     }
     const double lockStart = bench::now();
     in.hasDirect           = L.sim.direct(v, L.serial[v], in.direct);
@@ -2243,6 +2306,32 @@ void finishCapture(Capture& c, bool game)
     c.right.clear();
 }
 
+// Flush captures/WAV closes that finished on mixLane (where Con_Printf and file finalization are unsafe).
+void flushPendingOutputs()
+{
+    if (!live)
+    {
+        return;
+    }
+    Live& L = *live;
+    if (L.capture.readyToFinish)
+    {
+        L.capture.readyToFinish = false;
+        finishCapture(L.capture, false);
+    }
+    if (L.gameCapture.readyToFinish)
+    {
+        L.gameCapture.readyToFinish = false;
+        finishCapture(L.gameCapture, true);
+    }
+    if (L.wav.stopPending)
+    {
+        L.wav.stopPending = false;
+        Con_Printf("vr_timescale_wav: %s ended (%s)\n", L.wav.path.cStr(), L.wav.stopWriteErr ? "can't write" : "2 GB");
+        stopGameWav();
+    }
+}
+
 
 // vr_snd_bench <seconds> [label] [sounds a second] [orbit units/s]: records each sound frame's time in each stage of
 // the mix for that long (real time), playing a combat-like scene meanwhile (random sounds of id's monsters, weapons and
@@ -2267,19 +2356,12 @@ struct BenchAllocs
     }
 };
 
-namespace
-{
-
-
-} // namespace
-
 void init()
 {
     live = new Live{};
     za::fill(live->voiceOf, -1);
     za::fill(live->channelOf, -1);
     Cmd_AddCommand("vr_snd_info", info_f);
-    Cmd_AddCommand("vr_snd_voice_starts_stats", voiceStarts_f);
     Cmd_AddCommand("vr_snd_test", test_f);
     Cmd_AddCommand("vr_snd_outtest", outTest_f);
     Cmd_AddCommand("vr_snd_capture", capture_f);
@@ -2297,7 +2379,6 @@ void init()
     Cmd_AddCommand("vr_snd_wrap_test", wrapTest_f);
     Cmd_AddCommand("vr_snd_mixcheck_test", mixCheckTest_f);
     Cmd_AddCommand("vr_snd_precache_test", precacheTest_f);
-    Cmd_AddCommand("vr_snd_hold_test", holdTest_f);
     makeInterpTable();
 }
 
@@ -2307,8 +2388,9 @@ void shutdown()
 {
     if (live)
     {
-        stopGameWav();
         stopMixLane();
+        flushPendingOutputs();
+        stopGameWav();
         live->shadow.mixer.destroy();
         live->sim.destroy();
         live->mixer.destroy();
@@ -2320,12 +2402,17 @@ void shutdown()
 
 void setDuck(float volume)
 {
-    duck.target = za::clamp(volume, 0.f, 1.f);
+    duck.target.storeRelaxed(za::clamp(volume, 0.f, 1.f));
 }
 
 float duckGain()
 {
-    return duck.gain;
+    return duck.gain.loadRelaxed();
+}
+
+bool reverbActive()
+{
+    return running() && live->haveReverb && vr_snd_reverb.value > 0.f;
 }
 
 namespace detail
@@ -2359,6 +2446,7 @@ extern "C" void VR_SndListener(float* origin, float* forward, float* right, floa
     }
     QVR_PROFILE("spatial audio");
     steamaudio::flushLog();
+    flushPendingOutputs();
     Live& L = *live;
     benchFrame(); // (vr_snd_bench: the last frame's row; its scene)
     const bench::Timed timedListener{bench::Listener};
@@ -2435,9 +2523,24 @@ extern "C" void VR_SndListener(float* origin, float* forward, float* right, floa
             L.sim.dropScene();     // (the last map's out at once: no sound hidden by its walls meanwhile)
             if (need)
             {
-                Mesh mesh;
+                Mesh                            mesh;
+                za::Vector<Simulation::SubMesh> subs;
                 appendBrushModel(cl.worldmodel, mesh, f.unitsPerMetre);
-                L.sim.buildScene(ZA_MOVE(mesh));
+                for (int i = 1; i < MAX_MODELS && cl.model_precache[i]; i++)
+                {
+                    const qmodel_t* m = cl.model_precache[i];
+                    if (Mod_IsBspSubmodel(m) && m->brush_id > 0 && m->brush_id <= 4096)
+                    {
+                        Simulation::SubMesh sm;
+                        sm.sub = m->brush_id;
+                        appendBrushModel(m, sm.mesh, f.unitsPerMetre);
+                        if (!sm.mesh.triangles.empty())
+                        {
+                            subs.pushBack(ZA_MOVE(sm));
+                        }
+                    }
+                }
+                L.sim.buildScene(ZA_MOVE(mesh), ZA_MOVE(subs));
                 L.carved.prepare(cl.worldmodel); // (questr29b: the map's faces copied now, not in the first carve's frame)
             }
         }
@@ -2457,15 +2560,15 @@ extern "C" void VR_SndListener(float* origin, float* forward, float* right, floa
         {
             Simulation::Source& s = L.sources[v];
             const int           c = L.channelOf[v];
-            s.active              = c >= 0;
+            s.active              = c >= 0 && handOf(&snd_channels[c]) < 0;
             s.serial              = L.serial[v];
-            if (c >= 0)
+            if (s.active)
             {
                 // A sound from inside a brush model (a door's: its box's middle) is taken out of it, towards the
                 // listener, or its own faces would hide it.
                 glm::vec3       at{snd_channels[c].origin[0], snd_channels[c].origin[1], snd_channels[c].origin[2]};
                 const int       e   = snd_channels[c].entnum;
-                const entity_t* ent = e > 0 && e < cl.num_entities ? &cl_entities[e] : nullptr;
+                const entity_t* ent = cl_entities && e > 0 && e < cl.num_entities ? &cl_entities[e] : nullptr;
                 if (ent && ent->model && ent->model->type == mod_brush)
                 {
                     const glm::vec3 mins   = geom::vec(ent->origin) + geom::vec(ent->model->mins);
@@ -2500,11 +2603,14 @@ extern "C" void VR_SndListener(float* origin, float* forward, float* right, floa
                         }
                     }
                 }
-                // (Found again when it moves, and ten times a second: a door may have.)
-                SoundPlace& place = L.places[v];
-                if (place.serial != s.serial || place.at != at || realtime - place.time > 0.1 || realtime < place.time)
+                // Re-trace outOfSolid only when the sound starts/moves, listener shifts meaningfully, or a brush mover changed.
+                SoundPlace& place        = L.places[v];
+                const bool  brushChanged = L.sim.instancesChanged();
+                const bool  listenerFar  = glm::distance(L.listener.pos, place.listenerPos) > 16.f;
+                if (place.serial != s.serial || place.at != at || listenerFar ||
+                    (brushChanged && (realtime - place.time > 0.25 || realtime < place.time)))
                 {
-                    place = SoundPlace{s.serial, realtime, at, outOfSolid(at, L.listener.pos)};
+                    place = SoundPlace{s.serial, realtime, at, outOfSolid(at, L.listener.pos), L.listener.pos};
                 }
                 s.pos = toSteam(place.out, f.unitsPerMetre);
                 n     = v + 1;
@@ -2628,7 +2734,7 @@ extern "C" int VR_SndSpatialize(channel_t* ch)
         vec3_t d;
         VectorSubtract(ch->origin, listener_origin, d);
         const float dist  = VectorNormalize(d) * ch->dist_mult * falloffScale();
-        const float dot   = DotProduct(listener_right, d);
+        const float dot   = shm && shm->channels == 1 ? 0.f : DotProduct(listener_right, d);
         const float scale = za::max(0.f, 1.f - dist);
         ch->rightvol      = za::max(0, static_cast<int>(static_cast<float>(ch->master_vol) * scale * (1.f + dot)));
         ch->leftvol       = za::max(0, static_cast<int>(static_cast<float>(ch->master_vol) * scale * (1.f - dot)));
@@ -2690,6 +2796,11 @@ extern "C" int VR_SndSpatialize(channel_t* ch)
     return 1;
 }
 
+extern "C" float VR_SndFalloffScale(void)
+{
+    return falloffScale();
+}
+
 extern "C" void VR_SndStarted(channel_t* ch)
 {
     // The physics sounds louder than the server can send (its volume byte stops at 1): vr_physsound over 1 multiplies
@@ -2700,6 +2811,8 @@ extern "C" void VR_SndStarted(channel_t* ch)
         ch->master_vol    = static_cast<int>(static_cast<float>(ch->master_vol) * boost);
         ch->leftvol       = static_cast<int>(static_cast<float>(ch->leftvol) * boost); // (spatialized already)
         ch->rightvol      = static_cast<int>(static_cast<float>(ch->rightvol) * boost);
+        ch->deskleft      = static_cast<int>(static_cast<float>(ch->deskleft) * boost);
+        ch->deskright     = static_cast<int>(static_cast<float>(ch->deskright) * boost);
     }
     if (ch->sfx && physsound::isWallKick(ch->sfx->name))
     {
@@ -2734,7 +2847,6 @@ extern "C" void VR_SndStarted(channel_t* ch)
         return;
     }
     live->fresh[index]           = true;
-    live->deferred[index]        = 0; // (gemrev4: a new sound in the slot: not the old one's wait, vr_snd_voice_starts)
     live->shadow.started[index]  = true; // (the game-time render: a new sound, from here)
     live->shadow.startPos[index] = ch->pos;
     if (index >= dynamicChannels)
@@ -2834,8 +2946,7 @@ extern "C" int VR_SndMixEnd(int painted, int endtime)
 
 extern "C" int VR_SndOwns(const channel_t* ch)
 {
-    // (a new sound's voice held back a paint or two, vr_snd_voice_starts: silent until its voice starts it)
-    return live && (live->voiceOf[ch - snd_channels] >= 0 || live->deferred[ch - snd_channels] > 0) ? 1 : 0;
+    return live && live->voiceOf[ch - snd_channels] >= 0 ? 1 : 0;
 }
 
 namespace
@@ -2944,11 +3055,10 @@ extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
     {
         return;
     }
-    const int       time        = start + written;
-    const double    selectStart = bench::now();
-    const double    traceSelect = mixTrace.on ? Sys_DoubleTime() : 0.0; // (snd_mixtrace)
-    const long long madeBefore = L.startsMade, heldBefore = L.startsHeld;
-    selectVoices(time);
+    const int    time        = start + written;
+    const double selectStart = bench::now();
+    const double traceSelect = mixTrace.on ? Sys_DoubleTime() : 0.0; // (snd_mixtrace)
+    const int    startedHere = selectVoices(time);
 
     const Features f      = featuresFromCvars();
     const float    volume = sfxvolume.value;
@@ -2980,8 +3090,7 @@ extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
         n.renderMs += (Sys_DoubleTime() - traceRender) * 1000.0;
         n.voices = za::max(n.voices, used);
         n.blocks += blocks;
-        n.started += static_cast<int>(L.startsMade - madeBefore);
-        n.held += static_cast<int>(L.startsHeld - heldBefore);
+        n.started += startedHere;
     }
     if (bench::on)
     {
@@ -3019,6 +3128,7 @@ extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
         const sfxcache_t* sc  = static_cast<const sfxcache_t*>(Cache_Peek(&ch->sfx->cache));
         const double      pos = L.mixer.position(v);
         ch->pos               = static_cast<int>(pos);
+        ch->frac              = static_cast<float>(pos - ch->pos);
         const int length      = sc ? sc->length : ch->pos;
         ch->end = renderedEnd + static_cast<int>((length - pos) / za::max(0.01f, L.mixer.dopplerFactor(v)));
     }
@@ -3038,21 +3148,6 @@ extern "C" void VR_SndPaint(portable_samplepair_t* buffer, int start, int end)
     const double ms = (Sys_DoubleTime() - t0) * 1000.0;
     mixTrace.note.spatialMs += mixTrace.on ? ms : 0.0;
     L.mixMs += (ms - L.mixMs) * 0.05;
-    // (deepquest4, vr_snd_voice_starts_stats) the paints' cost
-    L.paintCount++;
-    L.paintMsSum += ms;
-    L.paintVoiceSamples += static_cast<double>(used) * rendered;
-    if (ms > L.paintMost)
-    {
-        L.paintMost        = ms;
-        L.paintMostVoices  = used;
-        L.paintMostSamples = rendered;
-    }
-    if (VR_OnMainThread())
-    {
-        L.paintMain++;
-        L.paintMainMs += ms;
-    }
     bench::add(bench::Spatial, benchStart);
 }
 
@@ -3149,7 +3244,7 @@ namespace
 void configureBus(BusLimiter& b, int rate, float stretch)
 {
     const float release = za::clamp(vr_snd_limiter_release.value, 0.02f, 1.f) * stretch;
-    const int   look = za::clamp(static_cast<int>(static_cast<float>(rate) * 0.003f), 1, BusLimiter::maxLook); // 3 ms
+    const int look = za::clamp(static_cast<int>(static_cast<float>(rate) * 0.003f), 1, BusLimiter::maxLook - 1); // 3 ms
     const float coef = 1.f - za::exp(-1.f / (static_cast<float>(rate) * release));
     if (b.look == look && b.rate == rate && b.releaseCoef == coef)
     {
@@ -3200,7 +3295,7 @@ void limitStep(BusLimiter& b, float& l, float& r, float peak, float threshold)
     const int slot = static_cast<int>(b.n % look);
     b.boxSum += static_cast<double>(held) - static_cast<double>(b.box[slot]);
     b.box[slot]        = held;
-    const float smooth = za::min(1.f, static_cast<float>(b.boxSum / static_cast<double>(look)));
+    const float smooth = za::clamp(static_cast<float>(b.boxSum / static_cast<double>(look)), 0.f, 1.f);
     b.gain             = smooth < b.gain ? smooth : b.gain + (smooth - b.gain) * b.releaseCoef;
     b.minGain          = za::min(b.minGain, b.gain);
     // The delay: this sample in, the one look - 1 samples back out.
@@ -3246,6 +3341,63 @@ extern "C" void VR_SndBus(portable_samplepair_t* buffer, int count)
     }
 }
 
+extern "C" void VR_SndDeskBus(portable_samplepair_t* buffer, int count)
+{
+    constexpr int ceiling = 32767 * 256;
+    constexpr int bottom  = -32768 * 256;
+    const bool    limit   = live && shm && vr_snd_limiter.value != 0.f;
+    const int     hi      = limit ? ceiling * 8 : ceiling;
+    const int     lo      = limit ? bottom * 8 : bottom;
+    for (int i = 0; i < count; i++)
+    {
+        buffer[i].left  = za::clamp(buffer[i].left, lo, hi) / 2;
+        buffer[i].right = za::clamp(buffer[i].right, lo, hi) / 2;
+    }
+}
+
+extern "C" void VR_SndDeskLimit(portable_samplepair_t* buffer, int count)
+{
+    if (!live || !shm)
+    {
+        return;
+    }
+    const float duckNow = duck.gain.loadRelaxed();
+    if (duckNow != 1.f)
+    {
+        for (int i = 0; i < count; i++)
+        {
+            buffer[i].left  = static_cast<int>(static_cast<float>(buffer[i].left) * duckNow);
+            buffer[i].right = static_cast<int>(static_cast<float>(buffer[i].right) * duckNow);
+        }
+    }
+    BusLimiter& b     = live->deskBus;
+    const bool  limit = vr_snd_limiter.value != 0.f;
+    if (limit)
+    {
+        configureBus(b, shm->speed, 1.f);
+    }
+    else
+    {
+        b.look = 0;
+        b.gain = 1.f;
+    }
+    constexpr int ceiling   = 32767 * 256;
+    constexpr int bottom    = -32768 * 256;
+    const float   threshold = BusLimiter::fullScale *
+                              za::pow(10.f, za::clamp(vr_snd_limiter_ceiling.value, -12.f, 0.f) / 20.f);
+    for (int i = 0; i < count; i++)
+    {
+        float l = static_cast<float>(buffer[i].left);
+        float r = static_cast<float>(buffer[i].right);
+        if (limit)
+        {
+            limitStep(b, l, r, za::max(za::abs(l), za::abs(r)), threshold);
+        }
+        buffer[i].left  = za::clamp(static_cast<int>(l), bottom, ceiling);
+        buffer[i].right = za::clamp(static_cast<int>(r), bottom, ceiling);
+    }
+}
+
 namespace qvr::audio
 {
 namespace
@@ -3287,16 +3439,18 @@ extern "C" void VR_SndAddVoices(portable_samplepair_t* buffer, const portable_sa
 extern "C" void VR_SndLimit(portable_samplepair_t* buffer, int count)
 {
     // The runtime's menu pausing the game (setDuck): the whole mix faded, the music too.
-    if (shm && (duck.gain != duck.target || duck.gain != 1.f))
+    const float duckTarget = duck.target.loadRelaxed();
+    float       duckNow    = duck.gain.loadRelaxed();
+    if (shm && (duckNow != duckTarget || duckNow != 1.f))
     {
         const float step = 10.f / static_cast<float>(za::max(shm->speed, 1));
         for (int i = 0; i < count; i++)
         {
-            duck.gain       = duck.gain < duck.target ? za::min(duck.target, duck.gain + step)
-                                                      : za::max(duck.target, duck.gain - step);
-            buffer[i].left  = static_cast<int>(static_cast<float>(buffer[i].left) * duck.gain);
-            buffer[i].right = static_cast<int>(static_cast<float>(buffer[i].right) * duck.gain);
+            duckNow = duckNow < duckTarget ? za::min(duckTarget, duckNow + step) : za::max(duckTarget, duckNow - step);
+            buffer[i].left  = static_cast<int>(static_cast<float>(buffer[i].left) * duckNow);
+            buffer[i].right = static_cast<int>(static_cast<float>(buffer[i].right) * duckNow);
         }
+        duck.gain.storeRelaxed(duckNow);
     }
     if (!live || !shm)
     {
@@ -3372,7 +3526,15 @@ extern "C" void VR_SndCapture(const portable_samplepair_t* buffer, int count)
     }
     if (static_cast<int>(c.left.size()) >= c.wanted)
     {
-        finishCapture(c, false);
+        c.running = false;
+        if (VR_OnMainThread())
+        {
+            finishCapture(c, false);
+        }
+        else
+        {
+            c.readyToFinish = true;
+        }
     }
 }
 
@@ -3431,17 +3593,33 @@ extern "C" void VR_SndGameMix(const portable_samplepair_t* buffer, int count)
     }
     if (c.running && static_cast<int>(c.left.size()) >= c.wanted)
     {
-        finishCapture(c, true);
+        c.running = false;
+        if (VR_OnMainThread())
+        {
+            finishCapture(c, true);
+        }
+        else
+        {
+            c.readyToFinish = true;
+        }
     }
-    if (w.file && !w.bytes.empty())
+    if (w.file && !w.stopPending && !w.bytes.empty())
     {
         constexpr long long most  = 0x7fffffffLL / 6 - 64; // (a WAV's sizes are 32 bits)
         const bool          wrote = fwrite(w.bytes.data(), 1, w.bytes.size(), w.file) == w.bytes.size();
         w.frames += count;
         if (!wrote || w.frames >= most)
         {
-            Con_Printf("vr_timescale_wav: %s ended (%s)\n", w.path.cStr(), wrote ? "2 GB" : "can't write");
-            stopGameWav();
+            if (VR_OnMainThread())
+            {
+                Con_Printf("vr_timescale_wav: %s ended (%s)\n", w.path.cStr(), wrote ? "2 GB" : "can't write");
+                stopGameWav();
+            }
+            else
+            {
+                w.stopPending  = true;
+                w.stopWriteErr = !wrote;
+            }
         }
     }
 }
@@ -3451,13 +3629,16 @@ namespace qvr::audio
 
 void startGameWav(const char* path)
 {
+    S_MixJoin();
     stopGameWav();
     if (!live || !shm)
     {
         return;
     }
-    GameWav& w = live->wav;
-    w.file     = fopen(path, "wb");
+    GameWav& w     = live->wav;
+    w.stopPending  = false;
+    w.stopWriteErr = false;
+    w.file         = fopen(path, "wb");
     if (!w.file)
     {
         Con_Printf("vr_timescale_wav: can't write %s\n", path);
@@ -3472,6 +3653,7 @@ void startGameWav(const char* path)
 
 void stopGameWav()
 {
+    S_MixJoin();
     if (!live || !live->wav.file)
     {
         return;
@@ -3481,7 +3663,9 @@ void stopGameWav()
     fseek(w.file, 0, SEEK_SET);
     writeWav24Header(w.file, rate, w.frames);
     fclose(w.file);
-    w.file = nullptr;
+    w.file         = nullptr;
+    w.stopPending  = false;
+    w.stopWriteErr = false;
     Con_Printf("vr_timescale_wav: %s, %.1f s\n", w.path.cStr(), static_cast<double>(w.frames) / rate);
 }
 
@@ -3788,7 +3972,7 @@ extern "C" void VR_SndShadow(int count)
         return;
     }
     Shadow& sh = live->shadow;
-    if (!live->gameCapture.running && !live->wav.file)
+    if (!live->gameCapture.running && (!live->wav.file || live->wav.stopPending))
     {
         sh.running = false;
         return;

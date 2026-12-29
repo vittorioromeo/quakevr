@@ -134,8 +134,16 @@ public:
         return order;
     }
 
-    // A new scene made from `world` on the pool (in use from the first update after it is made; until then, none).
-    void buildScene(Mesh&& world);
+    // A brush submodel's mesh to pre-build asynchronously alongside the world scene.
+    struct SubMesh
+    {
+        int  sub{0};
+        Mesh mesh;
+    };
+
+    // A new scene made from `world` (and optional pre-warmed brush submodels) on the pool (in use from the first update
+    // after it is made; until then, none).
+    void buildScene(Mesh&& world, za::Vector<SubMesh>&& subs = {});
     // ... or at once (tests).
     void               buildSceneNow(Mesh&& world);
     [[nodiscard]] bool hasScene() const
@@ -157,6 +165,10 @@ public:
     // those not given since the last beginInstances are taken out.
     void beginInstances();
     void placeInstance(int key, int sub, const IPLMatrix4x4& transform, void (*make)(int sub, Mesh& out, void* user), void* user);
+    [[nodiscard]] bool instancesChanged() const
+    {
+        return instancesChangedNow;
+    }
     [[nodiscard]] int instanceCount() const
     {
         return static_cast<int>(instances.size());
@@ -238,18 +250,19 @@ private:
         IPLCoordinateSpace3 listener{};
         SimSettings         settings;
     };
-    struct Built
-    {
-        IPLScene      scene{nullptr};
-        IPLStaticMesh mesh{nullptr};
-        int           triangles{0};
-        double        ms{0.0};
-    };
     struct SubScene
     {
         IPLScene      scene{nullptr};
         IPLStaticMesh mesh{nullptr};
         bool          made{false};
+    };
+    struct Built
+    {
+        IPLScene             scene{nullptr};
+        IPLStaticMesh        mesh{nullptr};
+        int                  triangles{0};
+        double               ms{0.0};
+        za::Vector<SubScene> subScenes;
     };
     struct Instance
     {
@@ -262,7 +275,7 @@ private:
         bool             remake{false};
     };
 
-    static Built build(const steamaudio::Api* sa, IPLContext context, Mesh&& mesh);
+    static Built build(const steamaudio::Api* sa, IPLContext context, Mesh&& mesh, za::Vector<SubMesh>&& subs = {});
     // (geomodaudio) a mesh of the scene's own, made (not in it yet: added at a frame's update). Any thread.
     static Built buildMesh(const steamaudio::Api* sa, IPLScene scene, Mesh&& mesh);
     void         runDirect(const DirectJob& job);
@@ -277,6 +290,7 @@ private:
     IPLReflectionEffectType          type{IPL_REFLECTIONEFFECTTYPE_PARAMETRIC};
     int                              order{0};
     za::Array<IPLSource, maxSources> sources{};
+    za::Array<bool, maxSources>      directWasActive{}; // skips iplSourceSetInputs on continuously inactive slots
     IPLSource                        reverbSource{nullptr};
     IPLSource                        reverbSecond{nullptr}; // (the same place: idle unless SimSettings::second)
 
@@ -291,6 +305,7 @@ private:
     za::Vector<int> instanceAt;
     void            indexInstances();
     bool            dirty{false};
+    bool            instancesChangedNow{false};
 
     // geomodaudio: the world's parts (buildParts)
     struct WorldPart
