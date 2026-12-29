@@ -106,6 +106,7 @@ void VR_SelfShot_Felt (game::Ent, float, float);
 float VR_Grab_Query (float, float);
 game::Str VR_Grab_Name (float);
 float VR_Grab_Answers (float, float);
+void VR_Test_GrabWeapon (game::Ent player, game::Ent pickup, float hand);
 void VR_Test_Begin (game::Str);
 void VR_Test_BeginFlags (game::Str, float);
 void VR_Test_Print (game::Str);

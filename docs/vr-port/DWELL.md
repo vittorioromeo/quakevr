@@ -384,6 +384,9 @@ against ours.
   pierces up to 8 bodies, 150 each). Identity rules: WEAPON_IDENTITY.md.
 - The variant is saved with the record and crosses a level change in parm76. An AD upgrade and a Dwell variant exclude
   each other.
+- The Rotary Shotgun and Crystal Lance also work without Dwell installed. Map pickups use the base
+  game's models if Dwell is absent. The variant still determines the held and holstered models,
+  weapon name, grip, firing behaviour and ammunition. See [weapon tests](WEAPON_IDENTITY.md#tests).
 - The Rotary reloads as AD's Widowmaker (a tube, a handful at a time) and spins up before its first shot.
 - Armed grunts fire Dwell's shot from a Dwell weapon and drop it as one.
 - Powerups show on the wrist gadget and the flat visor as text with seconds left (Dwell ships no icons), and tint the

@@ -135,5 +135,7 @@ if __name__ == "__main__":
     parser.add_argument("--seeds", nargs="+", type=int, default=[1, 2, 3])
     args = parser.parse_args()
     args.out.mkdir(exist_ok=True, parents=True)
-    from active_regression import run
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+    from fixed_scene import run
     check(args, args.seeds, run)

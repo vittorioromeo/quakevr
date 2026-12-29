@@ -6,8 +6,8 @@
 # shotgun plain; after the load (e1m1's room) each fired at grunts held on its line:
 # the Rotary Shotgun's pellets of 2, the Crystal Lance's 150 through two (the mock's hands levelled:
 # they point at the floor; positional damage off: exact numbers). Checks per case: the QC
-# verdict, and the run ended on it. Needs Dwell v2.2 in the base dir (<base>/dwellv2p2): without it the pickups'
-# models are missing but the weapons still fire (the variants are ours). Then vr_ad_test 204 (an armed grunt arming a
+# verdict, and the run ended on it. Both pickups can use local models without Dwell's data.
+# Then vr_ad_test 204 (an armed grunt arming a
 # Dwell weapon's record, the powerups' screen tints). Exits 1 on a failure.
 AGENT=$1
 source "$(dirname "$0")/qvrtest.sh"
@@ -47,8 +47,8 @@ check $(grep -q 'no entry labelled "Rifle"' <<<"$log" && echo 1 || echo 0) "the 
 check $(grep -q 'no entry labelled "Crystal Lance"' <<<"$log" && echo 0 || echo 1) "the toolgun's Crystal Lance row still there"
 check $(grep -q "exit=quit-on" <<<"$log" && echo 1 || echo 0) "rifle: the run ended on the verdict"
 # vr_ad_test 226 (weaponfix, his words 2026-11-30): the toolgun's Crystal Lance and AD's Plasma Gun taken in either order,
-# each stays itself (taken, holstered and drawn, 4 frames on, its model). Needs AD's data too (the Plasma Gun's model).
-log=$(bash $KIT/run.sh $AGENT -Games "-game ad -game quakevr" -ExtraArgs "-nomapindex -noaddons" \
+# each stays itself (taken, holstered and drawn, 4 frames on, its model).
+log=$(bash $KIT/run.sh $AGENT -ExtraArgs "-nomapindex -noaddons" \
     -Script "map e1m1;wait10;god;notarget;vr_ad_test 226" -QuitOn "dwcoexist: [0-9]+ passed" -Timeout 240 \
     -Filter "dwcoexist|rror|exit=" 2>&1 | tr -d '\r')
 echo "$log" | grep -E "FAIL" | head -6

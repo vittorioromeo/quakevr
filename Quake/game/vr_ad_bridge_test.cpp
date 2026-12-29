@@ -31,6 +31,16 @@ namespace qc
 void AD_Test (float request)
 {
 	QCPP_FN (AD_Test);
+	// The weapons, their inventory tests and the Dwell gun fixtures can all use local models.
+	// Keep AD map, monster and scripted event tests gated on the expansion.
+	const bool portable = request == 140 || request == 141 || request == 148 || request == 149 ||
+	                      (request >= 201 && request <= 208) || request == 213 || request == 217 || request == 218 ||
+	                      (request >= 224 && request <= 226) || (request >= 231 && request <= 236);
+	if (!G->vr_ad_data && !portable)
+	{
+		bi::bprint (QS ("vr_ad_test: this scene needs Arcane Dimensions\n"));
+		return;
+	}
 	float t2, t3;
 	int p = bi::find (G->world, fld::classname, QS ("player")).ofs ();
 	if (request >= 10.0f)

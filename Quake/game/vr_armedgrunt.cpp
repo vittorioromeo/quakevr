@@ -1410,7 +1410,7 @@ Str VR_AG_NameOf (float wid, float flags, Ent inst)
 	{
 		return qc::DW_VariantName (E (inst)->wi_dwvar);
 	}
-	if ((inst.bits () && E (inst)->wi_adup) && G->vr_ad_data)
+	if (inst != G->world && inst->wi_adup && qc::AD_WeaponUpgraded (G->world, inst, qc::AD_UpgradeFor (wid)))
 	{
 		if (wid == WID_AXE)
 		{

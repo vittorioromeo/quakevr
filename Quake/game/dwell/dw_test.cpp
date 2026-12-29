@@ -643,21 +643,19 @@ void DW_ModelsTest_Think (Ent self)
 		self.set (&qfields::nextthink, G->time);
 		return;
 	}
-	float data = qc::DW_Data ();
 	qc::VR_Test_BeginFlags (QS ("dwmodels"), qk::VR_TEST_LOUD);
-	qc::VR_Test_Check (data, QS ("Dwell's data found (its folder)"));
+	qc::VR_Test_Check (E (p)->weaponinst->wi_dwvar == qk::DW_VAR_ROTARY && E (p)->weaponinst2->wi_dwvar == qk::DW_VAR_LANCE,
+	                   QS ("both weapon records keep their own variants"));
 	// (vr_dw_rotary_gauntlet)
 	int rotary = qc::DW_RotaryGauntlet () != 0.0f ? QS ("progs/dw_rotary.mdl#vr").id () : QS ("progs/dw_shot3.mdl#vr").id ();
 	float t0 = E (p)->weaponmodel.bits ();
-	int ternary_77503 = data != 0.0f ? rotary : qc::WeaponIdToModel (WID_SUPER_SHOTGUN, 0.0f).id ();
-	t0 = QCPP_SEQ (QI (t0), ternary_77503);
+	t0 = QCPP_SEQ (QI (t0), rotary);
 	bi::sprintf (QS ("the Rotary Shotgun drawn as itself (%s)"), E (p)->weaponmodel.bits ());
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// (vr_dw_lance_pole)
 	int lance = qc::DW_LancePole () != 0.0f ? QS ("progs/dw_lance.mdl#vr").id () : QS ("progs/dw_rail.mdl#vr").id ();
 	t0 = E (p)->weaponmodel2.bits ();
-	int ternary_77506 = data != 0.0f ? lance : qc::WeaponIdToModel (WID_LIGHTNING, 0.0f).id ();
-	t0 = QCPP_SEQ (QI (t0), ternary_77506);
+	t0 = QCPP_SEQ (QI (t0), lance);
 	bi::sprintf (QS ("the Crystal Lance drawn as itself (%s)"), E (p)->weaponmodel2.bits ());
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
 	// VR_Test_Check(p.holsterweaponmodel0 == WeaponIdToModel(WID_SHOTGUN, 0),
@@ -673,12 +671,7 @@ void DW_ModelsTest_Think (Ent self)
 	                   QS ("a plain super shotgun drawn as ours"));
 	int widow = qc::WeaponInst_New (qc::WeaponIdToBaseClipSize (WID_SUPER_SHOTGUN)).ofs ();
 	Ent (widow).set (&qfields::wi_adup, qk::ad_IT_UPGRADE_SSG);
-	if (G->vr_ad_data != 0.0f)
-	{
-		F (OFS_RETURN) = qc::AD_WeaponUpgraded (G->world, Ent (widow), qk::ad_IT_UPGRADE_SSG);
-	}
-	float adOn = G->vr_ad_data && F (OFS_RETURN);
-	t0 = !adOn || QCPP_SEQ (qc::AD_WeaponModel (WID_SUPER_SHOTGUN, 0.0f, Ent (widow)), QS ("progs/v_shot3.mdl#vr"));
+	t0 = QCPP_SEQ (qc::AD_WeaponModel (WID_SUPER_SHOTGUN, 0.0f, Ent (widow)), QS ("progs/v_shot3.mdl#vr"));
 	I (OFS_RETURN) = qc::AD_WeaponModel (WID_SUPER_SHOTGUN, 0.0f, Ent (widow)).id ();
 	bi::sprintf (QS ("AD's Widowmaker still its own (%s)"), F (OFS_RETURN));
 	qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -720,13 +713,6 @@ void DW_ModelsTest (Ent p, float xRequest)
 		qc::W_SetCurrentAmmoFor (game::self (), qk::cVR_MainHand);
 	}
 	bi::bprint (bi::sprintf (QS ("dwmodels: %s in the main hand\n"), qc::DW_VariantName (qc::DW_VariantFor (wid)).bits ()));
-	// (Without Dwell's data the gun stays the game's own, and every check of the Lance after this fails as if the Lance were at
-	// fault: say so)
-	if (!qc::DW_Data ())
-	{
-		bi::bprint (Str::engine (
-		    "dwmodels: FAIL Dwell's data isn't here (dwellv2p2 in the game's folder): this is the game's own gun\n"));
-	}
 }
 
 // dwell/dw_test.qc:491
@@ -859,14 +845,8 @@ void DW_PickupTest (Ent p)
 	// VRGiveEntWeapon(p, cVR_OffHand, WID_FIST, 0, 0);
 	qc::VRGiveEntWeapon (p, qk::cVR_OffHand, 0.0f, 0.0f, 0.0f);
 	G->self = Ent (os);
-	float touching = E (p)->touchinghand;
-	// (the body's touch: the first free hand)
-	p.set (&qfields::touchinghand, qk::cVR_FakeHand);
 	int pk = qc::DW_PickupTest_Make (p, QS ("weapon_quad_shotgun"), game::Fn (fnum::dw_weapon_quad_shotgun)).ofs ();
-	G->self = Ent (pk);
-	G->other = p;
-	qc::weapon_touch ();
-	G->self = Ent (os);
+	qc::VR_Test_GrabWeapon (p, Ent (pk), qk::cVR_MainHand);
 	// VR_Test_Check(pk.model == "" && p.weapon == WID_SUPER_SHOTGUN && p.weaponinst.wi_dwvar == DW_VAR_ROTARY,
 	int t0 = QI (QCPP_SEQ (E (pk)->model, QS ("")) && (E (p)->weapon == 5.0f) &&
 	             (E (E (p)->weaponinst)->wi_dwvar == qk::DW_VAR_ROTARY));
@@ -876,17 +856,13 @@ void DW_PickupTest (Ent p)
 	             QCPP_SEQ (E (pk)->model, QS ("")) ? QS ("gone").id () : QS ("still there").id ());
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
 	pk = qc::DW_PickupTest_Make (p, QS ("weapon_railgun"), game::Fn (fnum::dw_weapon_railgun)).ofs ();
-	G->self = Ent (pk);
-	G->other = p;
-	qc::weapon_touch ();
-	G->self = Ent (os);
+	qc::VR_Test_GrabWeapon (p, Ent (pk), qk::cVR_OffHand);
 	// VR_Test_Check(pk.model == "" && p.weapon2 == WID_LIGHTNING && p.weaponinst2.wi_dwvar == DW_VAR_LANCE,
 	t0 = QI (QCPP_SEQ (E (pk)->model, QS ("")) && (E (p)->weapon2 == 11.0f) &&
 	         (E (E (p)->weaponinst2)->wi_dwvar == qk::DW_VAR_LANCE));
 	float t1 = E (p)->weaponinst2.bits ();
 	bi::sprintf (QS ("the map's Crystal Lance taken: off hand weapon %g variant %g"), E (p)->weapon2, E (QI (t1))->wi_dwvar);
 	qc::VR_Test_Check (QF (t0), Str (QI (F (OFS_RETURN))));
-	p.set (&qfields::touchinghand, touching);
 	float k = 0.0f;
 	while (frame.turn () && (k < 2.0f))
 	{
@@ -1299,7 +1275,7 @@ void DW_LanceTest_Think ()
 	if (G->dw_lt_frames == 3.0f)
 	{
 		qc::VR_Test_BeginFlags (QS ("dwlance"), qk::VR_TEST_LOUD);
-		qc::VR_Test_Check (qc::DW_Data (), QS ("Dwell's data found (its folder)"));
+		qc::VR_Test_Check (E (p)->weaponinst->wi_dwvar == qk::DW_VAR_LANCE, QS ("the held weapon keeps its variant"));
 		t0 = QCPP_SEQ (E (p)->weaponmodel, QS ("progs/dw_lance.mdl#vr"));
 		bi::sprintf (QS ("the Lance drawn as a lance (%s)"), E (p)->weaponmodel.bits ());
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -1387,8 +1363,9 @@ void DW_ChargeTest_Think ()
 		qc::DW_ChargeTest_End (game::self (), Ent (p));
 		return;
 	}
-	// (its monster start: a frame or two)
-	if (!QI (E (G->dw_ct_a)->takedamage))
+	// Monster Health runs after entity thinks. Wait for its one-time scale before fixing
+	// the target at 1000 HP or the initial scale looks like damage from a cancelled shot.
+	if (!G->dw_ct_a->takedamage || !G->dw_ct_a->vr_hpscale)
 	{
 		return;
 	}
@@ -1866,7 +1843,7 @@ void DW_RotaryTest_Think ()
 	if (G->dw_rt_was >= 0.0f)
 	{
 		qc::VR_Test_BeginFlags (QS ("dwrotary"), qk::VR_TEST_LOUD);
-		qc::VR_Test_Check (qc::DW_Data (), QS ("Dwell's data found (its folder)"));
+		qc::VR_Test_Check (E (p)->weaponinst2->wi_dwvar == qk::DW_VAR_ROTARY, QS ("the held weapon keeps its variant"));
 		t0 = QCPP_SEQ (E (p)->weaponmodel2, QS ("progs/dw_rotary.mdl#vr"));
 		bi::sprintf (QS ("the Rotary drawn as a gauntlet (%s)"), E (p)->weaponmodel2.bits ());
 		qc::VR_Test_Check (t0, Str (QI (F (OFS_RETURN))));
@@ -2669,6 +2646,9 @@ void DW_CoexistRound (int p, float xLanceFirst)
 	// DW_CoexistCheck(p, plasmaHand, FALSE, FALSE, sprintf("%s, the Plasma Gun holstered and drawn", ord));
 	bi::sprintf (QS ("%s, the Plasma Gun holstered and drawn"), ord);
 	qc::DW_CoexistCheck (p, plasmaHand, 0.0f, 0.0f, QI (F (OFS_RETURN)));
+	// Keep the test's two weapons until the first grip release, like other gifts to open hands.
+	qc::VR_Scene_HoldGiven (Ent (p), lanceHand);
+	qc::VR_Scene_HoldGiven (Ent (p), plasmaHand);
 }
 
 // dwell/dw_test.qc:1752
@@ -2750,18 +2730,7 @@ void DW_CoexistTest (int p)
 	QCPP_FN (DW_CoexistTest);
 	// VR_Test_BeginFlags("dwcoexist", VR_TEST_LOUD);
 	qc::VR_Test_BeginFlags (QS ("dwcoexist"), qk::VR_TEST_LOUD);
-	// if(!DW_Data() || !VR_Has("progs/v_plasma.mdl"))
-	if (!qc::DW_Data () || !qc::VR_Has (QS ("progs/v_plasma.mdl")))
-	{
-		// VR_Test_Check(FALSE, sprintf("Dwell's data (%g) and AD's Plasma Gun model (%g) here", DW_Data(),
-		// VR_Has("progs/v_plasma.mdl")));
-		float t0 = qc::DW_Data ();
-		F (OFS_RETURN) = qc::VR_Has (QS ("progs/v_plasma.mdl"));
-		bi::sprintf (QS ("Dwell's data (%g) and AD's Plasma Gun model (%g) here"), t0, F (OFS_RETURN));
-		qc::VR_Test_Check (0.0f, Str (QI (F (OFS_RETURN))));
-		qc::VR_Test_Verdict ();
-		return;
-	}
+	// Each variant can now use a bundled model. Check the actual weapons in both pickup orders.
 	qc::VR_WeaponUtil_EntAddWeapon (Ent (p), WID_LIGHTNING);
 	Ent (p).set (&qfields::ammo_cells, 100.0f);
 	int t = bi::spawn ().ofs ();

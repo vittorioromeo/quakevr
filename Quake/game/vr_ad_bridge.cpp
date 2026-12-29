@@ -167,7 +167,11 @@ void VR_AD_Hit (Ent targ, Ent inflictor, Ent attacker, float take)
 {
 	QCPP_FN (VR_AD_Hit);
 	// (sysdmg: the hooks are the one post-hit's, VR_PostHit (combat.cpp), Copper's too; AD keeps its knockdown's save)
-	if (qc::VR_PostHit (targ, inflictor, attacker, take, G->vr_ad_melee, true) != 0.0f)
+	// AD's zombie pain handler finishes a staggered zombie on this blow. A random
+	// wound knockdown here would bypass that handler and restore full health.
+	const bool finishing = G->vr_ad_melee && targ->ad_th_pain == game::Fn (fnum::VR_AD_ZombiePain) &&
+	                       targ->ad_inpain > 0.0f && qc::VR_AD_ShadowAxeHit (targ);
+	if (qc::VR_PostHit (targ, inflictor, attacker, take, G->vr_ad_melee, !finishing) != 0.0f)
 	{
 		qc::VR_AD_KdSave (targ, inflictor);
 	}
@@ -312,44 +316,41 @@ float VR_AD_SkyFog (Ent client, float density)
 void AD_Frame ()
 {
 	QCPP_FN (AD_Frame);
-	float request;
-	bool t0;
-	if (!QI (G->vr_ad_data))
+	if (G->vr_ad_data != 0.0f)
 	{
-		return;
+		bool t0 = (!G->vr_ad_skysent) && QCPP_SNE (G->ad_trig_skybox, QS (""));
+		t0 = t0 && (G->time > 0.300000012f);
+		if (t0)
+		{
+			bi::find (G->world, fld::classname, QS ("player"));
+		}
+		if (t0 && F (OFS_RETURN))
+		{
+			// (a loaded game's: the clients have the map's own sky again)
+			qc::AD_SendSkybox ();
+		}
+		t0 = qc::AD_Rules () != 0.0f;
+		if (t0)
+		{
+			qc::ad_StartFrame ();
+			// (AD's entities outside AD maps: vr_ad_items.qc)
+		}
+		else
+		{
+			G->ad_skill = G->skill;
+			G->ad_framecount = G->ad_framecount + 1.0f;
+			// (AD's Evil skill: AD's skill 4 for its code; a loaded game's choice; vr_ad_player.qc)
+		}
+		qc::AD_EvilFrame ();
 	}
-	t0 = (!G->vr_ad_skysent) && QCPP_SNE (G->ad_trig_skybox, QS (""));
-	t0 = t0 && (G->time > 0.300000012f);
-	if (t0)
-	{
-		bi::find (G->world, fld::classname, QS ("player"));
-	}
-	if (t0 && F (OFS_RETURN))
-	{
-		// (a loaded game's: the clients have the map's own sky again)
-		qc::AD_SendSkybox ();
-	}
-	t0 = qc::AD_Rules () != 0.0f;
-	if (t0)
-	{
-		qc::ad_StartFrame ();
-		// (AD's entities outside AD maps: vr_ad_items.qc)
-	}
-	else
-	{
-		G->ad_skill = G->skill;
-		G->ad_framecount = G->ad_framecount + 1.0f;
-		// (AD's Evil skill: AD's skill 4 for its code; a loaded game's choice; vr_ad_player.qc)
-	}
-	qc::AD_EvilFrame ();
-	request = qvr::vr_ad_test.value;
-	if (request != 0.0f)
+#ifdef QVR_TESTS
+	// Shared weapon and Dwell fixtures also exercise installations without AD.
+	if (const float request = qvr::vr_ad_test.value; request != 0.0f)
 	{
 		bi::cvar_set (QS ("vr_ad_test"), QS ("0"));
-#ifdef QVR_TESTS
 		qc::AD_Test (request);
-#endif
 	}
+#endif
 }
 
 // vr_ad_bridge.qc:313
@@ -500,6 +501,8 @@ static void adTellSkyAndFog (Ent player, bool fog)
 void AD_PlayerPostThink ()
 {
 	QCPP_FN (AD_PlayerPostThink);
+	// A toolgun spawn or a saved weapon can carry an upgrade with no expansion installed.
+	qc::AD_SyncWeaponModels (G->self);
 	if (!QI (G->vr_ad_data))
 	{
 		return;
@@ -511,8 +514,6 @@ void AD_PlayerPostThink ()
 	}
 	// (any map: AD's artifacts' time, the HUD's readings; vr_ad_items.qc)
 	qc::AD_ArtifactsTick (game::self ());
-	// (any map: the upgraded weapons' models)
-	qc::AD_SyncWeaponModels (G->self);
 	if (!QI (qc::AD_Rules ()))
 	{
 		// (any map: AD's poison and bleeding; vr_ad_player.qc)
@@ -1549,12 +1550,12 @@ Str AD_WeaponModel (float xWid, float xFlags, Ent xInst)
 Str AD_SyncModel (float xWid, float xFlags, Ent xInst, Str xNow)
 {
 	QCPP_FN (AD_SyncModel);
-	// (Dwell support: its weapons' models too)
-	int dw = qc::DW_VRModelOf (xWid).id ();
-	if (!qc::AD_UpgradeFor (xWid) && QCPP_SEQ (dw, QS ("")))
+	// Most hands and holsters cannot contain either family's variants.
+	if (xWid != WID_AXE && xWid != WID_SUPER_SHOTGUN && xWid != WID_LIGHTNING)
 	{
 		return xNow;
 	}
+	int dw = qc::DW_VRModelOf (xWid).id ();
 	int vr = qc::AD_VRModelName (xWid).id ();
 	float t1 = QCPP_SNE (vr, QS (""));
 	if (QCPP_SEQ (xNow, vr) && t1)

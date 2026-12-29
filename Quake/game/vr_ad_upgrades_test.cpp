@@ -5,6 +5,7 @@
 #include "game_entry.h"
 #include "game_consts.h"
 #include "decls/vr_ad.h"
+#include "decls/vr_armedgrunt.h"
 #include "decls/ad.h"
 #include "decls/ad_ai.h"
 #include "decls/ad_mon_zombie.h"
@@ -614,7 +615,7 @@ void AD_WidowFireRun ()
 {
 	QCPP_FN (AD_WidowFireRun);
 	float t1 = F (86955); // (read before written on a path: the VM's slot)
-	float spinup, d, shots, rate, expect, touching, tube, got, ternary, t0;
+	float spinup, d, shots, rate, expect, tube, got, ternary, t0;
 	int p, os, pk;
 	p = E (G->self)->owner.ofs ();
 	os = G->self.ofs ();
@@ -716,12 +717,7 @@ s642417:
 	Ent (pk).set (&qfields::classname, QS ("weapon_supershotgun"));
 	Ent (pk).set (&qfields::netname, QS ("Widowmaker"));
 	Ent (pk).set (&qfields::vr_ad_upgrade, qk::ad_IT_UPGRADE_SSG);
-	touching = E (p)->touchinghand;
-	Ent (p).set (&qfields::touchinghand, qk::cVR_FakeHand);
-	G->self = Ent (pk);
-	G->other = Ent (p);
-	qc::weapon_touch ();
-	Ent (p).set (&qfields::touchinghand, touching);
+	qc::VR_Test_GrabWeapon (Ent (p), Ent (pk), qk::cVR_MainHand);
 	bi::remove (Ent (pk));
 	G->self = Ent (os);
 	tube = qbi::rint (qvr::vr_ad_widowmaker_tube.value);
@@ -1094,6 +1090,28 @@ void AD_UpgradesTest (float request, Ent p)
 	}
 	if (request != 140.0f)
 	{
+		return;
+	}
+	if (!G->vr_ad_data)
+	{
+		// The AD monsters below require their pack. Exercise the same upgrades on the local axe.
+		const SelfScope scope (p);
+		qc::VR_Test_BeginFlags (QS ("adshadowaxe"), qk::VR_TEST_LOUD);
+		qc::AD_ShadowAxeGive (p, 1.0f);
+		const Ent victim = bi::spawn ();
+		qc::AD_AxeMark (qk::cVR_MainHand, victim);
+		qc::VR_Test_Check (qc::VR_AD_ShadowAxeHit (victim), QS ("the Shadow Axe marks its victim"));
+		qc::VR_Test_Check (qc::AD_AxeScale (qk::cVR_MainHand) == 35.0f / 20.0f, QS ("the Shadow Axe scales its blow"));
+		qc::VR_Test_Check (QCPP_SEQ (qc::VR_AG_NameOf (WID_AXE, 0.0f, p->weaponinst), QS ("Shadow Axe")),
+		                   QS ("an armed monster names the Shadow Axe"));
+		qc::VR_Test_Check (QCPP_SEQ (qc::AD_WeaponModel (WID_AXE, 0.0f, p->weaponinst), qc::AD_VRModelName (WID_AXE)),
+		                   QS ("the Shadow Axe uses its own grip"));
+		qc::AD_ShadowAxeGive (p, 0.0f);
+		qc::AD_AxeMark (qk::cVR_MainHand, victim);
+		qc::VR_Test_Check (!qc::VR_AD_ShadowAxeHit (victim), QS ("a plain axe replaces the mark"));
+		qc::VR_Test_Check (qc::AD_AxeScale (qk::cVR_MainHand) == 1.0f, QS ("a plain axe keeps its damage"));
+		bi::remove (victim);
+		qc::VR_Test_Verdict ();
 		return;
 	}
 	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);

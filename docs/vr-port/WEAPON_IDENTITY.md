@@ -53,11 +53,19 @@ Always on (it is cheap); the tests fail on a count above 0 or the printed line.
 
 ## Tests
 
+- Run `python Misc/quakevr/expansion_weapons_test.py <kit tree>` for all twelve portable weapons.
+  The test spawns each one, fires all seven soldier guns, and checks both hands and the holster with
+  the two lightning gun variants. It also forces wound knockdowns during the Shadow Axe test.
+  With AD installed, the finishing blow on a staggered zombie must take priority over a random fall.
+- For a model check, pass `--base DIR --exe EXE` in place of the kit tree. Use an isolated installation
+  with only `id1` and `quakevr` and add `--fallback`. Repeat with the expansions installed and
+  `--game ad` or `--game dwellv2p2`. These runs verify the source of the Plasma Gun and Crystal Lance
+  meshes. Loading an id1 map alone can still use installed expansion assets.
 - `Misc/quakevr/weaponident_test.sh` (vr_ad_test 235, `Quake/game/weaponident_test.cpp`): the weapons sharing a weapon id
   found from the game's tables (every id's `DW_VariantFor` and `AD_UpgradeFor`, kept when the toolgun can lay it here),
   laid as the toolgun lays them; every ordered pair: taken by the two hands, one holstered and drawn back, a weapon key
   away and back (the last one of the kind), 4 frames on (the guard), then every weapon at once in the hands and holsters,
-  saved and loaded. Two sets: the stock game (Dwell's when its data is in the base dir) and `-game ad`.
+  saved and loaded. The two sets cover the stock game and `-game ad`.
 - vr_ad_test 226 (`dwcoexist`), 231-232 (`dwowned`, updated to this rule), `mp_test.py variantowned`.
 
 ## Inventory: where a weapon's identity was derived (2026-11-30)

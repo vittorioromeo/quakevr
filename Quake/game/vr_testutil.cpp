@@ -5,6 +5,7 @@
 #include "game_consts.h"
 #include "decls/vr.h"
 #include "decls/base.h"
+#include "decls/items.h"
 #include "decls/combat.h"
 #include "decls/vr_ad.h"
 #include "decls/vr_agarmor.h"
@@ -35,6 +36,27 @@ using game::Str;
 
 namespace qc
 {
+
+// Grab through the normal hand contact path under either pickup rule. A body overlap
+// deliberately leaves a physical weapon on the map.
+void VR_Test_GrabWeapon (Ent player, Ent pickup, float hand)
+{
+	QCPP_VM ();
+	const game::SelfScope scope (pickup);
+	const Ent other = G->other;
+	const auto taken = G->item_taken;
+	const float touching = player->touchinghand;
+	const float bits = player->vrbits0;
+	const float grab = hand == qk::cVR_MainHand ? qk::QVR_VRBITS0_MAINHAND_GRABBING : qk::QVR_VRBITS0_OFFHAND_GRABBING;
+	player.set (&qfields::touchinghand, hand);
+	player.set (&qfields::vrbits0, float (int (bits) | int (grab)));
+	G->other = player;
+	qc::weapon_touch ();
+	G->other = other;
+	G->item_taken = taken;
+	player.set (&qfields::vrbits0, bits);
+	player.set (&qfields::touchinghand, touching);
+}
 
 // vr_testutil.qc:18
 void VR_Test_Begin (Str tag)

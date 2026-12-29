@@ -412,7 +412,7 @@ void ad_T_Damage (Ent ad_targ, Ent ad_inflictor, Ent ad_attacker, float ad_damag
 	}
 	if (E (ad_targ)->ad_classgroup == qk::ad_CG_ZOMBIE)
 	{
-		game::self ().set (&qfields::ad_pain_finished, 0.0f);
+		ad_targ.set (&qfields::ad_pain_finished, 0.0f);
 		if ((E (ad_inflictor)->ad_classgroup == qk::ad_CG_PROJSHELLS) && E (ad_inflictor)->weapon)
 		{
 			if (E (ad_targ)->ad_dmgcombined > E (ad_targ)->max_health)

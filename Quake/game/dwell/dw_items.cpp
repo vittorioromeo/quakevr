@@ -257,20 +257,19 @@ void DW_PowerupFrame (Ent self)
 void dw_weapon (Ent self, Str mdl, float wid, float xVar, Str nm)
 {
 	QCPP_FN (dw_weapon);
-	if (!QI (qc::DW_Data ()))
-	{
-		bi::remove (self);
-		return;
-	}
 	if (!QI (qc::VR_Pack_WeaponAvailable (wid)))
 	{
 		bi::remove (self);
 		return;
 	}
-	qc::impl_weapon_item (self, QS ("progs/g_shot.mdl"), wid);
-	bi::precache_model (mdl);
-	bi::setmodel (self, mdl);
-	bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -4.0f), glm::vec3 (8.0f, 8.0f, 38.0f));
+	// Use the base pickup model on maps which place these weapons without Dwell's assets.
+	qc::impl_weapon_item (self, wid == WID_LIGHTNING ? QS ("progs/g_light.mdl") : QS ("progs/g_shot.mdl"), wid);
+	if (qc::DW_Data ())
+	{
+		bi::precache_model (mdl);
+		bi::setmodel (self, mdl);
+		bi::setsize (self, glm::vec3 (-8.0f, -8.0f, -4.0f), glm::vec3 (8.0f, 8.0f, 38.0f));
+	}
 	self.set (&qfields::vr_dw_var, xVar);
 	self.set (&qfields::netname, nm);
 }
