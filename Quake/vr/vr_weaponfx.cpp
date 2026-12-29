@@ -131,10 +131,21 @@ constexpr float streamSideways = 1.2f;
 constexpr float streamHapticAmplitude = 0.4f;
 constexpr float streamHapticHz        = 40.f;
 constexpr float streamHapticSeconds   = 0.12f;
-// split19: each seat's (seat::Part::WeaponFx): your hands' kicks, streams and flashes.
+// Equipping and shooting in one move can deliver the shot before the remote
+// gun has a drawn muzzle. Keep these events with the view that read them.
+struct PendingShot
+{
+    double at;
+    int    ent;
+    int    hand;
+    bool   repeat;
+};
+
 struct WeaponFxSeat
 {
-    HandFx handFx[2];
+    HandFx      handFx[2];
+    PendingShot pending[2 * MAX_SCOREBOARD];
+    int         numPending{0};
 };
 [[nodiscard]] WeaponFxSeat& fxSeat(seat::Seat& s)
 {
@@ -706,16 +717,16 @@ void monsterFiredAgain(int ent)
 }
 
 // Another player's shot from his `hand` (QVR_SVC_FIRED, syncfix2): at his copy's weapon (mpavatar::drawnWeapon) its
-// flash as yours (its size, time, an AD gun's colour) and its sparks and smoke (gunfx); nothing without a drawn copy.
-void otherPlayerFired(int ent, int hand)
+// flash as yours (its size, time, an AD gun's colour) and its sparks and smoke. False until the gun is drawn.
+[[nodiscard]] bool otherPlayerFired(const SeatCtx& ctx, int ent, int hand, bool repeat)
 {
     const view::ViewEntity* w    = mpavatar::drawnWeapon(ent, hand);
     const int               slot = w ? weapons::slotForModel(w->ent.model) : -1;
     if (slot < 0 || slot == weapons::fistSlot())
     {
-        return;
+        return false;
     }
-    gunfx::otherFired(ent, *w, slot, hand);
+    gunfx::otherFired(ent, *w, slot, hand, repeat);
     if (slot == weapons::slotForName("progs/v_shot.mdl"))
     {
         autopump::otherFired(ent, hand); // (his shotgun's auto pump's clacks, as yours: syncfix5)
@@ -724,7 +735,7 @@ void otherPlayerFired(int ent, int hand)
     const adguns::FireFeel feel    = variant >= 0 ? adguns::fireFeel(variant) : adguns::FireFeel{};
     if (!vr_muzzle_flash.value || weapons::value(slot, Key::Flash) == 0.f || feel.flash <= 0.f)
     {
-        return;
+        return true;
     }
     EnemyFlash* f = &enemyFlashes[0]; // (the oldest, as a monster's)
     for (EnemyFlash& o : enemyFlashes)
@@ -734,11 +745,30 @@ void otherPlayerFired(int ent, int hand)
     *f         = EnemyFlash{};
     f->ent     = ent;
     f->hand    = hand;
-    f->seat    = CL_SeatIndex();
-    f->at      = cl.time;
+    f->seat    = ctx.index();
+    f->at      = ctx.client().time;
     f->roll    = vrand::lcg01(seed) * 360.f;
     f->slot    = slot;
     f->variant = variant;
+    return true;
+}
+
+void retryShots(const SeatCtx& ctx)
+{
+    WeaponFxSeat& fx  = fxSeat(ctx.mutableSeat());
+    const double  now = ctx.client().time;
+    // One snapshot plus interpolation is typical. Never attach an old shot
+    // to a gun drawn much later, after rejoining sight or changing maps.
+    int keep = 0;
+    for (int i = 0; i < fx.numPending; i++)
+    {
+        const PendingShot& p = fx.pending[i];
+        if (p.at <= now && now - p.at <= 0.1 && !otherPlayerFired(ctx, p.ent, p.hand, p.repeat))
+        {
+            fx.pending[keep++] = p;
+        }
+    }
+    fx.numPending = keep;
 }
 
 // The tracers' speed (units a second) for the weapon in `slot` (-1: a monster's, the settings' own).
@@ -839,13 +869,13 @@ LastPelletBurst lastPelletBurst; // seat-shared: tracers are shared across seats
 
 } // namespace
 
-void parseFired()
+void parseFired(const SeatCtx& ctx)
 {
     const int ent  = MSG_ReadShort();
     const int hand = MSG_ReadByte();
     if (hand <= 3)
     {
-        if (ent == cl.viewentity)
+        if (ent == ctx.client().viewentity)
         {
             armrun::fired(hand & 1); // (a real shot or flame, not the trigger: vr_armrun_firestop)
             if (hand <= 1)
@@ -857,9 +887,17 @@ void parseFired()
                 streamed(hand - 2);
             }
         }
-        else if (hand <= 1)
+        else if (hand <= 1 && ent > 0 && ent <= MAX_SCOREBOARD)
         {
-            otherPlayerFired(ent, hand); // (another player's: syncfix2)
+            const bool repeat = CL_SeatFxRepeat() != 0;
+            if (!otherPlayerFired(ctx, ent, hand, repeat))
+            {
+                WeaponFxSeat& fx = fxSeat(ctx.mutableSeat());
+                if (fx.numPending < 2 * MAX_SCOREBOARD)
+                {
+                    fx.pending[fx.numPending++] = {ctx.client().time, ent, hand, repeat};
+                }
+            }
         }
         return;
     }
@@ -1224,6 +1262,7 @@ void frame(const SeatStep&  own,
     // shared runs with the world's step.
     const bool runs = world != nullptr;
     QVR_PROFILE("weapon fx");
+    retryShots(own.ctx());
 
     // The held guns' poses with their models' own kick out (a model read again: cut again).
     for (const view::ViewEntity& w : weapons)

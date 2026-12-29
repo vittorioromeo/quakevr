@@ -1881,7 +1881,7 @@ extern "C" int VR_ParseServerMessage(int cmd)
             shock::parse(moveSeat());
             break;
         case QVR_SVC_FIRED:
-            weaponfx::parseFired();
+            weaponfx::parseFired(moveSeat());
             break;
         case QVR_SVC_TRACER:
         case QVR_SVC_TRACER_BATCH:

@@ -1865,7 +1865,7 @@ void enemyFired(int ent, const qmodel_t* model, int wid, const Muzzle& m)
     shot(id, m, 2 + ent, false, false, slotOf(id, model));
 }
 
-void otherFired(int ent, const view::ViewEntity& w, int slot, int hand)
+void otherFired(int ent, const view::ViewEntity& w, int slot, int hand, bool repeat)
 {
     if (!on(vr_gunfx_enemies) || !w.visible || !w.ent.model)
     {
@@ -1886,7 +1886,7 @@ void otherFired(int ent, const view::ViewEntity& w, int slot, int hand)
         OtherHeat& o = otherHeats[ent][hand];
         coolOther(o);
         // (splitscreen: another seat's client may have read this very shot, now)
-        const bool fed = CL_SeatFxRepeat() != 0 && o.lastShot == o.lastCool;
+        const bool fed = repeat && o.lastShot == o.lastCool;
         if (o.slot != slot)
         {
             o      = OtherHeat{};

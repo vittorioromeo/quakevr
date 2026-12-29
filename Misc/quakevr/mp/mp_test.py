@@ -10269,18 +10269,23 @@ def mpsync(s):
             guessed > 0, "guessed in %d of 12 reports" % guessed)
     s.check("9: B's crouch-walk is no slide on his own client nor in A's copy (12 reports each)",
             slid_own == 0 and slid_copy == 0, "slide in B's own %d, A's copy %d" % (slid_own, slid_copy))
-    # 4: B fires his gun a few times; its barrel smokes after on his own client and on A's copy of it.
+    # 4: Equip and fire in one move. The event can reach A before the first
+    # pose of B's shotgun. A second shot would hide a dropped first one.
     b.quiet(r"mp_(move|pos): ", 0.5, 20, "B at rest")
-    b.cmd("impulse 154")  # (a shotgun in his main hand: a flat player starts empty-handed)
-    weapon_until(s, srv, eb, 4)
-    b.cmd("+attack")
-    for _ in range(4):
-        sync_lines(s, [a, b])
+    since = b.mark()
+    b.cmd("vr_debug_weaponfx 1; impulse 154; +attack")
+    fired = r"weaponfx fired t [0-9.]+ hand 1 "
+    b.wait(fired, 10, since, "B's first shotgun blast")
     b.cmd("-attack")
-    got = sync_until(s, [a, b], lambda g: g[1].get(eb, (0,) * 6)[5] != 0 and g[0].get(eb, (0,) * 6)[5] != 0)
-    s.check("4: B's gun smokes after his shots on his own client and on A's copy of it (his wisps)",
-            got[1].get(eb, (0,) * 6)[5] != 0 and got[0].get(eb, (0,) * 6)[5] != 0,
-            "wisps (hand bits) B's own %d, A's of him %d" % (got[1].get(eb, (0,) * 6)[5], got[0].get(eb, (0,) * 6)[5]))
+    held = weapon_until(s, srv, eb, SHOOT_WID_SHOTGUN)
+    got = sync_until(s, [a, b], lambda g: all(i.get(eb, (0,) * 6)[5] & 2 for i in g))
+    shots = sum(bool(re.search(fired, line)) for line in b.lines[since:])
+    b.cmd("vr_debug_weaponfx 0")
+    s.check("4: B equips the shotgun and fires exactly once", held[-1] == SHOOT_WID_SHOTGUN and shots == 1,
+            "main hand %s, shots %d" % (held, shots))
+    own, copy = got[1].get(eb, (0,) * 6)[5], got[0].get(eb, (0,) * 6)[5]
+    s.check("4: the first shot smokes on B and on A's copy of his main hand", own & copy & 2,
+            "wisps (hand bits) B's own %d, A's of him %d" % (own, copy))
 
 
 def geomodwater_stats(inst):

@@ -4043,7 +4043,7 @@ Quake/vr/vr_water.cpp|volumeTex 1
 Quake/vr/vr_water.cpp|volumeWet 1
 Quake/vr/vr_wave_catalog.cpp|@sv 6
 Quake/vr/vr_waveeditor.cpp|ed 1
-Quake/vr/vr_weaponfx.cpp|@cl 48
+Quake/vr/vr_weaponfx.cpp|@cl 46
 Quake/vr/vr_weaponfx.cpp|@cl_entities 11
 Quake/vr/vr_weaponfx.cpp|@loop:for(inti=1;i<cl.num_entities;i++) 1
 Quake/vr/vr_weaponfx.cpp|@r_refdef 3

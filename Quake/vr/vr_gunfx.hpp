@@ -103,7 +103,7 @@ void enemyFired(int ent, const qmodel_t* model, int wid, const Muzzle& m);
 // Another player's shot (syncfix2): its sparks and smoke at his copy's weapon `w` (of slot `slot`), as a monster's
 // (vr_gunfx_enemies), from its drawn muzzle as yours; his barrel in `hand` heats as yours would (syncfix5:
 // otherBarrelHeat). Nothing for a player beside you in splitscreen: his own seat makes them (handFrame).
-void otherFired(int ent, const view::ViewEntity& w, int slot, int hand);
+void otherFired(int ent, const view::ViewEntity& w, int slot, int hand, bool repeat);
 // (syncfix5) Player `ent`'s barrel in `hand` if it holds weapon settings `slot` (else all 0): heated by his shots as
 // they come (QVR_SVC_FIRED), cooling as yours; lit and glowing on his copy's gun by vr_hotblade.cpp as yours are.
 [[nodiscard]] BarrelHeat otherBarrelHeat(int ent, int hand, int slot);
