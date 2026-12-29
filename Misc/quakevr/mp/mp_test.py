@@ -9466,6 +9466,49 @@ def hand_over(s, srv, giver, taker, eg, et, give):
         "%s's main weapon by report: %s; %s's: %s" % (taker.name, took, giver.name, left))
 
 
+def plasmafx(s):
+    """One Rogue launch event per shot. Both observers fill in the flight, even through packet loss."""
+    def first(srv, a, ea):
+        a.cmd("god; notarget; vr_debug_impacts 1")
+        stand_at(srv, a, ea, (0, -340, 24), 90)
+
+    srv, a, b, ea, eb = join(s, level="vrtesthall", first=first, flat="A", lag=70, jitter=25, loss=0.07,
+                             srv_first="sv_random_seed 37; nomonsters 1; vr_campaign_select rogue; vr_debug_impacts 1; "
+                                       "vr_test_give_wid 11; vr_test_give_flags 1",
+                             b_first="vr_debug_impacts 1")
+    b.cmd("god; notarget")
+    stand_at(srv, b, eb, (108, -240, 24), 90)
+    a.cmd("noclip 0; impulse 149")
+    held = weapon_until(s, srv, ea, 11)
+    s.check("A has the plasma gun", held[-1] == 11, str(held))
+    a.cmd("impulse 9")
+    time.sleep(0.35)
+    start = end = srv.mark()
+    a.cmd("+attack")
+    for _ in range(3):
+        end, _ = srv.wait(r"impfx p2 32 1 ", 6, end, "plasma launch")
+        end += 1
+    a.cmd("-attack")
+    time.sleep(1.0)
+    srv.read()
+    events = [line for line in srv.lines[start:] if line.startswith("impfx p2 ")]
+    launches = sum(line.startswith("impfx p2 32 1 ") for line in events)
+    flights = sum(line.startswith("impfx snd ") and "plasma/flight.wav" in line for line in srv.lines[start:])
+    s.check("one launch event per bolt and no repeated trail puffs",
+            launches == flights >= 3 and not any(re.match(r"impfx p2 [1-5] ", line) for line in events),
+            "%d launches, %d flights, %d particle events" % (launches, flights, len(events)))
+    for inst in (a, b):
+        inst.read()
+        # The long hall leaves each shot visible for about 50 samples. Ignore the first short
+        # segment of each trail and the jump back to the muzzle on the next shot.
+        ys = [float(m[1]) for line in inst.lines if
+              (m := re.match(r"impfx bolt plasma 1 \(\S+ (\S+) ", line))]
+        steps = sum(16 < y - x < 19 for x, y in zip(ys, ys[1:]))
+        s.check(inst.name + " draws a continuous local plasma trail",
+                steps >= 25 * launches and steps >= 0.85 * len(ys),
+                "%d steps at 1250 units/s in %d samples" % (steps, len(ys)))
+
+
 def pickupfx(s):
     """The same pickups seen by a flat player and a late, lossy headset. Only their clients make the sparkles."""
     def stats(i):
@@ -9501,6 +9544,7 @@ def pickupfx(s):
     b.cmd("vr_weapondrop_particles 1")
     again = interval()
     s.check("drop dust resumes without a map change", min(again[1]) > 0, str(again))
+    srv.read()
     singles = sum("impfx p2 8 1 " in line for line in srv.lines)
     s.check("the server never sends a single pickup sparkle", singles == 0, str(singles))
 
@@ -18453,6 +18497,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             rejoin_keep(s)
         elif test == "mp_download":
             download(s)
+        elif test == "mp_plasmafx":
+            plasmafx(s)
         elif test == "mp_pickupfx":
             pickupfx(s)
         elif test == "mp_pickup":
@@ -18776,6 +18822,7 @@ SUITE = [
     ("mp_levelkeeps", ()),
     ("mp_rejoin_keep", ()),
     ("mp_download", ()),
+    ("mp_plasmafx", ()),
     ("mp_pickupfx", ()),
     ("mp_pickup", ()),
     ("mp_forcegrab", ()),

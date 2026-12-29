@@ -676,6 +676,7 @@ CL_RelinkEntities
 */
 void CL_RelinkEntities (void)
 {
+	const client_state_t *snapshot = &cl; // QVR: this seat's entity timestamps and trail protocol
 	entity_t	*ent;
 	int			i, j;
 	float		frac, f, d;
@@ -728,7 +729,7 @@ void CL_RelinkEntities (void)
 		}
 
 // if the object wasn't included in the last packet, remove it
-		if (ent->msgtime != cl.mtime[0])
+		if (ent->msgtime != snapshot->mtime[0]) // QVR
 		{
 			ent->model = NULL;
 			ent->lerpflags |= LERP_RESETMOVE|LERP_RESETANIM; //johnfitz -- next time this entity slot is reused, the lerp will need to be reset
@@ -928,7 +929,7 @@ void CL_RelinkEntities (void)
 			if (CL_SeatEffectFirst (SEATFX_DEBRIS, i, NULL))
 			{
 				VR_BrainChunkTrail (i, ent->model); // a brain chunk's blood: drops, splats where it lands (vr/vr_decals.cpp)
-				VR_ProjectileWaterTrail (i); // underwater bubble trail for nails, bolts, lasers, plasma
+				VR_ProjectileTrail (i, ent, snapshot->protocolflags); // plasma sparks and underwater projectile wakes
 			}
 			// QVR END
 			CL_ResetTrail (ent);

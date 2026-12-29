@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr_beam.h"
+#include "vr/vr_protocol.hpp"
 #include "world.h" // (MOVE_)
 #include "game_consts.h"
 #include "decls/rogue.h"
@@ -422,8 +423,7 @@ void PlasmaDischarge (Ent current, float doDamage)
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING2);
 	qc::WriteEntity (to::everyoneLossy (), current);
-	// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
-	qc::WriteByte (to::everyoneLossy (), 0.0f);
+	qc::WriteByte (to::everyoneLossy (), qvr::protocol::plasmaArc);
 	qc::WriteVec3 (to::everyoneLossy (), E (current)->origin);
 	qc::WriteVec3 (to::everyoneLossy (), E (G->self)->origin);
 	qc::sound (G->self, qk::CHAN_VOICE, QS ("weapons/lhit.wav"), 1.0f, qk::ATTN_NORM);
@@ -463,9 +463,8 @@ s385743:
 				{
 					monstersHit = monstersHit + 1.0f;
 					qc::PlasmaDischarge (Ent (current), 1.0f);
-					qc::LightningParticles (E (G->self)->origin, G->trace_endpos);
-					qc::LightningParticles (E (G->self)->origin, G->trace_endpos);
-					qc::LightningParticles (E (G->self)->origin, G->trace_endpos);
+					// PlasmaDamage ends on the last side ray. Its impact can differ from the visual beam.
+					bi::particle2 (G->trace_endpos, qk::VEC_ORIGIN, qvr::protocol::boltStrike, 3.0f);
 				}
 			}
 		}
@@ -520,10 +519,12 @@ void PlasmaTouch ()
 void PlasmaThink (Ent self)
 {
 	QCPP_FN (PlasmaThink);
-	self.set (&qfields::nextthink, G->time + 0.00999999978f);
-	bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_LIGHTNING, 25.0f);
-	bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 3.0f);
-	if (G->time >= self->lip)
+	// An old save can still have an imminent trail tick. The client now draws the moving bolt.
+	if (G->time < self->lip)
+	{
+		self.set (&qfields::nextthink, self->lip);
+	}
+	else
 	{
 		qc::SUB_Remove (self);
 	}
@@ -534,11 +535,11 @@ void PlasmaLaunch (Ent self)
 {
 	QCPP_FN (PlasmaLaunch);
 	self.set (&qfields::velocity, qbi::normalize (self->velocity));
-	self.set (&qfields::velocity, self->velocity * 1250.0f);
+	self.set (&qfields::velocity, self->velocity * qvr::protocol::plasmaSpeed);
 	// deletion time
 	self.set (&qfields::lip, G->time + 5.0f);
 	self.set (&qfields::think, game::Fn (fnum::PlasmaThink));
-	self.set (&qfields::nextthink, G->time + 0.00999999978f);
+	self.set (&qfields::nextthink, self->lip);
 }
 
 // rogue_mult_wpn.qc:541
@@ -561,8 +562,8 @@ Ent launch_plasma (Ent self, glm::vec3 org, glm::vec3 dir)
 	Ent (missile).set (&qfields::effects, qk::EF_BRIGHTLIGHT);
 	Ent (missile).set (&qfields::think, game::Fn (fnum::PlasmaLaunch));
 	Ent (missile).set (&qfields::nextthink, G->time + 0.100000001f);
-	bi::particle2 (E (missile)->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_LIGHTNING, 25.0f);
-	bi::particle2 (E (missile)->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 3.0f);
+	// Keep the initial flash even when the projectile hits before the next snapshot.
+	bi::particle2 (E (missile)->origin, qk::VEC_ORIGIN, qvr::protocol::plasmaLaunch, 1.0f);
 	return Ent (missile);
 }
 

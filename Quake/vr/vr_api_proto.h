@@ -193,7 +193,8 @@ extern "C"
     void VR_NoteServerMessage(
         int kind); // CL_ReadFromServer: a message read (1 reliable, 2 unreliable): the byte counts (vr_netsnap.cpp, vr_net_bytes)
     void VR_NoteServerCommand(int at); // CL_ParseServerMessage: the next command begins at `at` (the message's size: its end)
-    int VR_ParseBeamEntity(int ent); // CL_ParseBeam: beam key for an entity
+    int  VR_ParseBeamEntity(int ent, int* arc); // CL_ParseBeam: beam key and optional lightning effect
+    void VR_BeamSparks(int arc, const float* from, const float* to);
     enum
     {
         QVR_DLIGHT_MUZZLE,

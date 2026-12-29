@@ -692,7 +692,7 @@ extern "C" void VR_OnProgsLoaded()
 
     // The VR protocol extends RMQ (see vr_protocol.hpp).
     sv.protocol = PROTOCOL_RMQ;
-    sv.protocolflags |= PRFL_QUAKEVR | PRFL_QUAKEVR_PROGS;
+    sv.protocolflags |= PRFL_QUAKEVR | PRFL_QUAKEVR_PROGS | PRFL_QUAKEVR_CLIENT_FX;
     Con_DPrintf("VR: Quake VR progs detected\n");
 
     sayGameCode();

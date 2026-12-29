@@ -2,6 +2,7 @@
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
 #include "vr_beam.h"
+#include "vr/vr_protocol.hpp"
 #include "game_entry.h"
 #include "world.h" // (MOVE_)
 #include "game_consts.h"
@@ -1225,12 +1226,8 @@ void HIP_HammerDamage (glm::vec3 p1, glm::vec3 p2, Ent from, float damage)
 void LightningParticles (glm::vec3 vStart, glm::vec3 vEnd)
 {
 	QCPP_FN (LightningParticles);
-	bi::particle2 (vStart, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_LIGHTNING, 20.0f);
-	bi::particle2 (vStart, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SMOKE, 1.0f);
-	bi::particle2 (vStart, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 4.0f);
-	bi::particle2 (vEnd, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_LIGHTNING, 60.0f);
-	bi::particle2 (vEnd, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SMOKE, 1.0f);
-	bi::particle2 (vEnd, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 12.0f);
+	bi::particle2 (vStart, qk::VEC_ORIGIN, qvr::protocol::boltSource, 1.0f);
+	bi::particle2 (vEnd, qk::VEC_ORIGIN, qvr::protocol::boltStrike, 1.0f);
 }
 
 // weapons.qc:1072
@@ -1312,11 +1309,9 @@ void HIP_LightningThink ()
 			qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 			qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING2);
 			qc::WriteEntity (to::everyoneLossy (), G->self);
-			// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
-			qc::WriteByte (to::everyoneLossy (), 0.0f);
+			qc::WriteByte (to::everyoneLossy (), qvr::protocol::hipArc);
 			qc::WriteVec3 (to::everyoneLossy (), org);
 			qc::WriteVec3 (to::everyoneLossy (), G->trace_endpos);
-			qc::LightningParticles (org, G->trace_endpos);
 			// VR: an arc over water electrifies it
 			qc::VR_LGWater_ZapBelow (G->trace_endpos);
 			game::self ().set (&qfields::nextthink, G->time + 0.100000001f);
@@ -1338,11 +1333,9 @@ void HIP_LightningThink ()
 	qc::WriteByte (to::everyoneLossy (), qk::SVC_TEMPENTITY);
 	qc::WriteByte (to::everyoneLossy (), TE_LIGHTNING2);
 	qc::WriteEntity (to::everyoneLossy (), G->self);
-	// WriteByte(MSG_BROADCAST, 0); /* disambiguator ./
-	qc::WriteByte (to::everyoneLossy (), 0.0f);
+	qc::WriteByte (to::everyoneLossy (), qvr::protocol::hipArc);
 	qc::WriteVec3 (to::everyoneLossy (), org);
 	qc::WriteVec3 (to::everyoneLossy (), G->trace_endpos);
-	qc::LightningParticles (org, G->trace_endpos);
 	// VR: an arc into water (at what wades there)
 	qc::VR_LGWater_Zap (org, G->trace_endpos);
 	glm::vec3 vec = qbi::normalize (E (E (G->self)->enemy)->origin - E (E (G->self)->owner)->origin);
@@ -3408,8 +3401,6 @@ float VR_LGWater_ShockAt (float xHand, glm::vec3 xAt, float xCells, float xWeapo
 	                         xWeapon));
 	qc::sound (G->self, qk::CHAN_AUTO, QS ("misc/power.wav"), 1.0f, qk::ATTN_NORM);
 	qc::sound (G->self, qk::CHAN_BODY, QS ("weapons/lhit.wav"), 1.0f, qk::ATTN_NORM);
-	bi::particle2 (muzzle, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_LIGHTNING, 60.0f);
-	bi::particle2 (muzzle, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 24.0f);
 	bi::watershock (qk::QVR_SHOCK_SELF, muzzle, radius, 1.20000005f);
 	bi::watershock (qk::QVR_SHOCK_BURST, muzzle, radius, 0.600000024f);
 	// (and the water's surface over it)
@@ -3547,9 +3538,8 @@ void W_FireLightning (float xHand)
 	}
 	// and a splash where it goes in
 	qc::VR_LGWater_Splash (game::self (), boltFrom, boltEnd);
-	bi::particle2 (boltEnd, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_LIGHTNING, 60.0f);
-	bi::particle2 (boltEnd, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SMOKE, 1.0f);
-	bi::particle2 (boltEnd, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_SPARKS, 12.0f);
+	// The damaging pulse and the visual beam have separate clocks. Only the pulse marks this spot.
+	bi::particle2 (boltEnd, qk::VEC_ORIGIN, qvr::protocol::boltStrike, 1.0f);
 	qc::VR_Hit_Begin (qk::QVR_HITKIND_SHOT, xHand, glm::vec3 (0.0f, 0.0f, 0.0f), boltDir);
 	// (head pops)
 	G->vr_decap_weapon = qk::QVR_DECAP_LIGHTNING;

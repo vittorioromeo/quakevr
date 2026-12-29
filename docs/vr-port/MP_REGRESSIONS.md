@@ -4,6 +4,8 @@ Build the client and server from the same revision. The wire version is `QVR_NET
 [vr_api_core.h](../../Quake/vr/vr_api_core.h). Changes to input, acknowledgements, held pose groups
 and skewer attachments require both peers to update. Protocol **84** sends the leg hulls and teammate
 appearance reliably. **Protocol 85** adds lossless field deltas for bots and ragdolls.
+**Protocol 86** identifies lightning arcs and grouped impacts. The client effect flag in the map
+header enables local recurring emitters. Older recordings still contain the individual messages.
 Older position records are still readable in demos. Use matching live peers.
 
 | Record | Delivery | Check |
@@ -98,6 +100,12 @@ foreach ($scenario in 'split_lifecycle','split_render','split_transition','split
   `vr_lootbeams_report` includes the sparkles generated since map load in test builds.
   `vr_particle_jobs_test` compares particle digests across independent bursts and verifies the local
   random stream is unchanged.
+* `particle_events_test.py` checks both ends of a Mjolnir arc, the three sparks and strikes of a
+  grounded Rogue bolt, two Thunderbolts, and water discharge on a flat screen and in mock VR.
+  A damage pulse still sends its own contact position when it can differ from the drawn beam.
+  A Rogue shot sends one launch event. Each client samples the moving model at 72 Hz using its
+  speed and snapshot time. `plasmafx` checks both trails with 70 ± 25 ms delay and 7% loss for
+  the second observer. A missing launch or final update can shorten a trail.
 * `weak_link` adds 75 ± 25 ms in each direction and drops 2% of packets. After join it duplicates
   every fifth delivered packet with an extra 35 ms delay. Six armed grunts fight while the guest
   sends 16 presses at 6,000 B/s. The check measures outgoing datagrams before loss and duplication,

@@ -354,7 +354,7 @@ void update(const SeatCtx& ctx, LootbeamsState& state)
     const float dt     = static_cast<float>(za::clamp(now - za::max(state.lastTime, 0.0), 0.0, 0.1));
     state.lastTime     = now;
     const bool beams   = vr_lootbeams.value != 0.f;
-    const bool pickups = (ctx.client().protocolflags & PRFL_QUAKEVR_PROGS) != 0;
+    const bool pickups = (ctx.client().protocolflags & PRFL_QUAKEVR_CLIENT_FX) != 0;
     if ((!beams && !pickups) || !ctx.hasWorld() || !ctx.entities() || ctx.client().num_entities <= 0)
     {
         return;

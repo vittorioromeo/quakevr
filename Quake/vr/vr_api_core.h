@@ -44,13 +44,14 @@ extern "C"
 // its progs), and progs implementing Quake VR's gameplay (always so for a server of this engine).
 #define PRFL_QUAKEVR             (1 << 16)
 #define PRFL_QUAKEVR_PROGS       (1 << 17)
-#define VR_ENTITY_UPDATE_MAXSIZE 48 // bytes VR_WriteEntityUpdate may add
+#define PRFL_QUAKEVR_CLIENT_FX   (1 << 18) // old demos carry each pickup sparkle and trail puff
+#define VR_ENTITY_UPDATE_MAXSIZE 48        // bytes VR_WriteEntityUpdate may add
 // Quake VR's network version, sent after NetQuake's in the connect request ("QVR", then this long; net_dgrm.c): a
 // server whose protocol is the VR one rejects a client without it or with another, with the reason (MP_PLAN.md, B2).
 // Raise it with any change to what client and server send each other.
 #define QVR_NET_VERSION \
-    85 // (85: lossless field deltas for bot avatars and ragdolls. 84: reliable tracked leg hulls and teammate
-       // appearance. 83: authoritative ragdoll grips in HELDPLACE.
+    86 // (86: client effects. 85: lossless field deltas for bot avatars and ragdolls. 84: reliable tracked leg hulls
+       // and teammate appearance. 83: authoritative ragdoll grips in HELDPLACE.
        // 82: sparse move masks and portal subscription. 81: a player's
        // drawn legs in his moves (VrLegs), no more two sole centres; 80: svc_achievement sent (vr_achieve.h); 79:
        // cumulative press ID in MOVEACK, full per-player preference list. 78: coopsync: where an armed humanoid's head

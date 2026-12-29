@@ -14,6 +14,7 @@
 #include "vr_geom_closest.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_shock.hpp"
+#include "vr_particle_events.hpp"
 #include "vr_smoulder.hpp"
 #include "vr_modelcollide.hpp"
 #include <glm/vec2.hpp>
@@ -67,6 +68,7 @@
 #include "Zancle/Math/Sin.hpp"
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_api_proto.h"
+#include "vr_api_core.h"
 
 
 namespace qvr::shock
@@ -1318,6 +1320,10 @@ void parse(const SeatCtx& ctx)
     if (CL_SeatFxRepeat() != 0 && kind != KindGunShock)
     {
         return; // (splitscreen: another drawn seat's client fed this arc or burn this frame: the arcs are shared)
+    }
+    if (kind == KindBurst && !msg_badread && (ctx.client().protocolflags & PRFL_QUAKEVR_CLIENT_FX))
+    {
+        particles::boltBurst({org[0], org[1], org[2]}, particles::Bolt::Discharge, particles::eventStamp(ctx));
     }
     if (kind == KindSmoulder || kind == KindDoused)
     {

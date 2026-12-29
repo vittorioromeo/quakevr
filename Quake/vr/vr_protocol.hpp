@@ -47,6 +47,16 @@ inline constexpr int FLATRELOAD_DUALPLAN = 1 << 15;
 // Server -> client.
 inline constexpr int svc_quakevr = 39;
 
+// QVR_SVC_PARTICLE2 recipes. One contact, one position. Count is the number of bursts, not particles.
+inline constexpr int   boltSource   = 30;
+inline constexpr int   boltStrike   = 31;
+inline constexpr int   plasmaLaunch = 32;
+inline constexpr float plasmaSpeed  = 1250.f; // distance per second, for reconstructing the trail between snapshots
+
+// TE_LIGHTNING2 only. The arc still replaces beam 0. TE_BEAM uses this entire range for rope slack.
+inline constexpr int hipArc    = 254;
+inline constexpr int plasmaArc = 253;
+
 enum SvcQuakeVr : int
 {
     QVR_SVC_PARTICLE2        = 1,  // [coord3 org][char3 dir*16][byte preset][short count]

@@ -88,7 +88,8 @@ static void CL_ParseBeam (qmodel_t *m, qboolean lightning) // QVR: distinguish f
 	int		i;
 
 	ent = MSG_ReadShort ();
-	ent = VR_ParseBeamEntity (ent); // QVR
+	int arc = 0; // QVR: effect carried by a lightning beam, separate from a rope's slack
+	ent = VR_ParseBeamEntity (ent, lightning ? &arc : NULL); // QVR
 
 	start[0] = MSG_ReadCoord (cl.protocolflags);
 	start[1] = MSG_ReadCoord (cl.protocolflags);
@@ -102,7 +103,11 @@ static void CL_ParseBeam (qmodel_t *m, qboolean lightning) // QVR: distinguish f
 	if (!CL_SeatFxRepeat ())
 	{
 		if (lightning)
+		{
 			VR_LightningBurn (start, end);
+			if (arc)
+				VR_BeamSparks (arc, start, end);
+		}
 		else
 			VR_AmbWebsShot (start, end);
 	}

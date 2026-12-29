@@ -862,19 +862,6 @@ mem::Reset clientClientStateReset{"client", mem::ResetEvent::ClientState, mem::R
     return v;
 }
 
-// Overtaken datagrams still carry their original svc_time (VR_StaleEventSpan).
-[[nodiscard]] za::U32 eventTime(const SeatCtx& ctx)
-{
-    const auto* d = net_message.data;
-    if (net_message.cursize >= 11 && d[0] == svc_quakevr && d[1] == QVR_SVC_EVENTS && d[6] == svc_time)
-    {
-        int stamp;
-        ZA_MEMCPY(&stamp, d + 7, sizeof(stamp));
-        return static_cast<za::U32>(LittleLong(stamp));
-    }
-    return ZA_BIT_CAST(za::U32, static_cast<float>(ctx.client().mtime[0]));
-}
-
 void parseParticle2(const SeatCtx& ctx)
 {
     const int first = msg_readcount;
@@ -895,6 +882,21 @@ void parseParticle2(const SeatCtx& ctx)
 
     const glm::vec3 o{org[0], org[1], org[2]};
     const glm::vec3 d{dir[0], dir[1], dir[2]};
+    static_assert(static_cast<int>(Preset::GlassShards) < boltSource);
+    switch (static_cast<int>(preset))
+    {
+        case boltSource:
+        case boltStrike:
+            if (count == 1 || count == 3)
+                particles::boltBurst(o,
+                                     static_cast<int>(preset) == boltSource ? particles::Bolt::Source : particles::Bolt::Strike,
+                                     particles::eventStamp(ctx),
+                                     count);
+            return;
+        case plasmaLaunch:
+            particles::boltBurst(o, particles::Bolt::Plasma, particles::eventStamp(ctx));
+            return;
+    }
     if (preset == Preset::WallDust)
     {
         walljump::dustMessage(o, d, count); // (walljumpdust: its count packs the kicker; at his drawn foot's sole)
@@ -907,7 +909,7 @@ void parseParticle2(const SeatCtx& ctx)
     decals::fromEffect(o, d, preset, count);
     // A missed earlier puff or different local effects can't shift this event's random stream.
     const auto key = hashBytes(hashBytesSeed, net_message.data + first, static_cast<za::SizeT>(msg_readcount - first));
-    particles::burst(o, d, preset, count, hashU32(static_cast<za::U32>(key) ^ eventTime(ctx)));
+    particles::burst(o, d, preset, count, hashU32(static_cast<za::U32>(key) ^ particles::eventStamp(ctx)));
 }
 
 void parsePrecacheModel()
@@ -1043,6 +1045,54 @@ void particleTest_f()
 }
 
 } // namespace
+
+// Overtaken datagrams still carry their original svc_time (VR_StaleEventSpan).
+[[nodiscard]] za::U32 qvr::particles::eventStamp(const SeatCtx& ctx)
+{
+    const auto* d = net_message.data;
+    if (net_message.cursize >= 11 && d[0] == svc_quakevr && d[1] == QVR_SVC_EVENTS && d[6] == svc_time)
+    {
+        int stamp;
+        ZA_MEMCPY(&stamp, d + 7, sizeof(stamp));
+        return static_cast<za::U32>(LittleLong(stamp));
+    }
+    return ZA_BIT_CAST(za::U32, static_cast<float>(ctx.client().mtime[0]));
+}
+
+// Beams supply their own positions. Damage pulses between beam updates supply their own hit point.
+// Go through the same decals and legacy fallback as standalone particle messages.
+void qvr::particles::boltBurst(const glm::vec3& at, Bolt part, za::U32 stamp, int repeats)
+{
+    struct Recipe
+    {
+        const char* name;
+        int         lightning, smoke, sparks;
+    };
+    constexpr Recipe recipes[]{{"source", 20, 1, 4}, {"strike", 60, 1, 12}, {"water", 60, 0, 24}, {"plasma", 25, 0, 3}};
+    const auto&      recipe = recipes[static_cast<int>(part)];
+    const float      xyz[]{at.x, at.y, at.z};
+    // A plasma trail's entity and tick already identify it. Interpolation can shift its position
+    // slightly across clients. Beam contacts instead use the same point on the wire for every viewer.
+    auto seed = part == Bolt::Plasma ? stamp : static_cast<za::U32>(hashBytes(hashBytesSeed, xyz, sizeof(xyz))) ^ stamp;
+    const auto emit = [&](Preset preset, int count)
+    {
+        decals::fromEffect(at, glm::vec3{0.f}, preset, count);
+        burst(at, glm::vec3{0.f}, preset, count, hashU32(++seed));
+    };
+    if (vr_debug_impacts.value != 0.f)
+    {
+        Con_Printf("impfx bolt %s %d (%.1f %.1f %.1f)\n", recipe.name, repeats, at.x, at.y, at.z);
+    }
+    for (int i = 0; i < repeats; ++i)
+    {
+        emit(Preset::Lightning, recipe.lightning);
+        if (recipe.smoke)
+        {
+            emit(Preset::Smoke, recipe.smoke);
+        }
+        emit(Preset::Sparks, recipe.sparks);
+    }
+}
 
 // CL_ReadFromServer, after the temp entities: vr_particle_test quake's sprite.
 extern "C" void VR_TestEffects(void)
@@ -1879,7 +1929,26 @@ extern "C" int VR_StaleEventSpan(int* end)
     return 1;
 }
 
-extern "C" int VR_ParseBeamEntity(int ent)
+extern "C" void VR_BeamSparks(int arc, const float* from, const float* to)
+{
+    if (msg_badread)
+    {
+        return;
+    }
+    const auto stamp = particles::eventStamp(moveSeat());
+    if (arc == hipArc)
+    {
+        particles::boltBurst(geom::vec(from), particles::Bolt::Source, stamp);
+        particles::boltBurst(geom::vec(to), particles::Bolt::Strike, stamp);
+    }
+    else if (arc == plasmaArc)
+    {
+        // Rogue draws its beam from the target back to the projectile. The side ray sends the strikes.
+        particles::boltBurst(geom::vec(to), particles::Bolt::Source, stamp, 3);
+    }
+}
+
+extern "C" int VR_ParseBeamEntity(int ent, int* arc)
 {
     if (!vrProtocol())
     {
@@ -1896,6 +1965,11 @@ extern "C" int VR_ParseBeamEntity(int ent)
     // weapon) can own several beams. Folding it into the key also stops Ironwail snapping
     // the beam start to the player origin: VR beams start at the weapon muzzle.
     int beamId = MSG_ReadByte();
+    if (arc != nullptr && (beamId == hipArc || beamId == plasmaArc))
+    {
+        *arc   = beamId;
+        beamId = 0;
+    }
     // A grappling hook's slack rope (QC vr_grapple.qc GrappleTrail): ids 4 .. 255 are the rope of hand `id & 1` (id 2
     // or 3) with (id - 4) / 2 / 125 of its length slack; 2 and 3 a taut one.
     float slack = 0.f;

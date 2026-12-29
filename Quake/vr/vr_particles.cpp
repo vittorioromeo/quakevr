@@ -11,6 +11,7 @@
 #include "vr_modelmetadata.hpp"
 #include "vr_particles.hpp"
 #include "vr_particle_events.hpp"
+#include "vr_protocol.hpp"
 #include "vr_amb_webs.hpp"
 #include "vr_tracy.h"
 #include "vr_units.hpp"
@@ -3407,23 +3408,62 @@ extern "C" int VR_EntityTrail(int ent, int type)
     return 1;
 }
 
-extern "C" void VR_ProjectileWaterTrail(int ent)
+namespace
+{
+// Sample the distance the bolt actually travelled, at Quake's 72 Hz. Its last network position and
+// fixed launch speed put each sample on the same clock through interpolation or missed snapshots.
+// CL_ResetTrail clears the segment after a teleport or a new entity. The pre-launch bolt hardly moves.
+void plasmaTrail(int number, const entity_t& e)
 {
     using namespace qvr;
-    using namespace qvr::particles;
-    if (!enabled() || ent <= 0 || ent >= cl.num_entities)
+    const auto  from = geom::vec(e.trailorg);
+    const auto  to   = geom::vec(e.origin);
+    const float len  = glm::distance(from, to);
+    if (len < 0.01f || len > 256.f)
     {
         return;
     }
-    const entity_t& e = cl_entities[ent];
+    constexpr double ticksPerUnit = 72.0 / protocol::plasmaSpeed;
+    const double     end          = 72.0 * e.msgtime - glm::distance(geom::vec(e.msg_origins[0]), to) * ticksPerUnit;
+    const double     span         = len * ticksPerUnit;
+    const double     begin        = end - span;
+    // Midpoints keep rounding of network coordinates away from tick boundaries.
+    const auto first = static_cast<za::I64>(za::floor(begin + 0.5));
+    const auto last  = static_cast<za::I64>(za::floor(end + 0.5));
+    for (auto tick = first; tick < last; ++tick)
+    {
+        const float fraction = static_cast<float>((static_cast<double>(tick) + 0.5 - begin) / span);
+        const auto  seed     = hashU32(static_cast<za::U32>(number)) ^ static_cast<za::U32>(tick);
+        particles::boltBurst(from + fraction * (to - from), particles::Bolt::Plasma, seed);
+    }
+}
+} // namespace
+
+extern "C" void VR_ProjectileTrail(int number, const entity_t* projectile, int protocolflags)
+{
+    using namespace qvr;
+    using namespace qvr::particles;
+    const entity_t& e = *projectile;
     if (!e.model)
     {
         return;
     }
-    const modelmeta::ModelMetadata& meta    = modelmeta::get(e.model);
-    float                           spacing = 0.f;
-    float                           scale   = 0.f;
-    float                           spread  = 0.f;
+    const modelmeta::ModelMetadata& meta = modelmeta::get(e.model);
+    if (meta.is(modelmeta::Id::RoguePlasma))
+    {
+        if (protocolflags & PRFL_QUAKEVR_CLIENT_FX)
+        {
+            plasmaTrail(number, e);
+        }
+        return;
+    }
+    if (!enabled())
+    {
+        return;
+    }
+    float spacing = 0.f;
+    float scale   = 0.f;
+    float spread  = 0.f;
     if (meta.is(modelmeta::Id::Spike) || meta.is(modelmeta::Id::AdProjNg) || meta.is(modelmeta::Id::AdProjNgRed) ||
         meta.is(modelmeta::Id::DwHellBullet))
     {
