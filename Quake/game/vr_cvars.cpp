@@ -19,7 +19,6 @@ namespace qc
 void VR_CVars_Frame ()
 {
 	QCPP_FN (VR_CVars_Frame);
-	G->vr_weapondrop_particles_on = qvr::vr_weapondrop_particles.value;
 	G->vr_grab_gibs_level = qvr::vr_grab_gibs.value;
 	G->vr_forcegrabbable_return = G->deathmatch != 0.0f ? qvr::vr_forcegrabbable_return_time_deathmatch.value
 	                                                    : qvr::vr_forcegrabbable_return_time_singleplayer.value;

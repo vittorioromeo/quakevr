@@ -2455,7 +2455,7 @@ vr_weaponwheel_hold|1|Immersion|Wheel Hold / Quick Tap Time|Advanced Settings > 
 vr_weaponwheel_timescale|1|Immersion|Weapon Wheel Time Speed|Advanced Settings > Weapons > Immersion > Weapon Wheel Time Speed
 vr_weaponwheel_size|1|Immersion|Weapon Wheel Size|Advanced Settings > Weapons > Immersion > Weapon Wheel Size
 vr_weaponwheel_distance|1|Immersion|Weapon Wheel Distance|Advanced Settings > Weapons > Immersion > Weapon Wheel Distance
-vr_weapondrop_particles|1|Immersion|Dropped Wpn Particles|Advanced Settings > Weapons > Immersion > Dropped Wpn Particles
+vr_weapondrop_particles|1|Immersion|Pickup Particles|Advanced Settings > Weapons > Immersion > Pickup Particles
 vr_magholster|1|Immersion|Magnetic Holsters|Advanced Settings > Weapons > Immersion > Magnetic Holsters
 vr_magholster_button|1|Immersion|Bind Button|Advanced Settings > Weapons > Immersion > Bind Button
 vr_magholster_return_time|1|Immersion|Return After|Advanced Settings > Weapons > Immersion > Return After

@@ -10,6 +10,7 @@
 #include "vr_hash.hpp"
 #include "vr_modelmetadata.hpp"
 #include "vr_particles.hpp"
+#include "vr_particle_events.hpp"
 #include "vr_amb_webs.hpp"
 #include "vr_tracy.h"
 #include "vr_units.hpp"
@@ -1205,6 +1206,113 @@ bool spawn(const glm::vec3& org, const glm::vec3& dir, Preset preset, int count)
             break;
     }
     return true;
+}
+
+namespace
+{
+void legacyBurst(vec3_t org, vec3_t dir, Preset preset, int count, za::U32 seed)
+{
+    // Without Quake VR's particles (vr_particles 0): the old engine's particle presets,
+    // approximated with Quake's own effects and palette colours.
+    const auto puff = [&](int color, int n) { R_RunParticleEffect(org, dir, color, za::min(n, 255)); };
+    switch (preset)
+    {
+        case Preset::BulletPuff:
+            puff(0, count);
+            break;
+        case Preset::Blood:
+            puff(73, count);
+            break;
+        case Preset::Lightning:
+            puff(225, count);
+            break;
+        case Preset::Smoke:
+            puff(6, count);
+            break;
+        case Preset::Sparks:
+            puff(111, count);
+            break;
+        case Preset::GunSmoke:
+            puff(4, za::max(count / 2, 1));
+            break;
+        case Preset::Teleport:
+            R_TeleportSplash(org);
+            break;
+        case Preset::GunPickup:
+            puff(254, count);
+            break;
+        case Preset::GunForceGrab:
+            puff(208, count);
+            break;
+        case Preset::LavaSpike:
+            puff(235, count);
+            break;
+        case Preset::BigSmoke:
+            puff(6, count * 2);
+            break;
+        case Preset::Splash:
+            break; // Quake had none (vr_particles.cpp)
+        case Preset::WoodDust:
+            puff(22, count * 2);
+            break; // (the browns)
+        case Preset::ChainsawSmoke:
+            break; // (too faint for Quake's dots)
+        case Preset::ContactSparks:
+            puff(111, count);
+            break;
+        case Preset::BatterySmoke:
+            break; // (too faint for Quake's dots)
+        case Preset::AdFlame:
+            break; // (AD's own flame sprites stand alone)
+        case Preset::AdPoison:
+            break;
+        case Preset::PoisonPuff:
+            puff(56 + static_cast<int>(vrand::xorshift32(seed) & 7u), count * 2);
+            break; // (the greens)
+        case Preset::ElectricSparks:
+            puff(244, count);
+            break;
+        case Preset::AdFlameHit:
+            break; // (its scorch alone)
+        case Preset::Steam:
+            puff(12, count * 2);
+            break;
+        case Preset::TankFire:
+            puff(232 + static_cast<int>(vrand::xorshift32(seed) & 3u), count * 2);
+            break; // (the fire's yellows and oranges)
+        case Preset::TankSmoke:
+            break; // (too faint for Quake's dots)
+        case Preset::TankCloud:
+            puff(56 + static_cast<int>(vrand::xorshift32(seed) & 7u), count * 3);
+            break; // (the greens)
+        case Preset::WallDust:
+            break; // (walljump::dustMessage's, above: its own fallback)
+        case Preset::GlassShards:
+            puff(15, count);
+            break; // (the whites)
+        default:
+            puff(73, count);
+            break;
+    }
+}
+} // namespace
+
+void burst(const glm::vec3& origin, const glm::vec3& direction, Preset preset, int count, za::U32 seed)
+{
+    const auto saved = rng;
+    rng              = za::FastNonCryptoRng{seed};
+    // Explosions also make physical debris. Route them through their single entry point even
+    // with Quake VR particles off, so the fallback never starts a second batch.
+    if (preset == Preset::Explosion || !spawn(origin, direction, preset, count))
+    {
+        vec3_t org{origin.x, origin.y, origin.z};
+        vec3_t dir{direction.x, direction.y, direction.z};
+        if (preset == Preset::Explosion)
+            R_ParticleExplosion(org);
+        else
+            legacyBurst(org, dir, preset, count, seed);
+    }
+    rng = saved;
 }
 
 bool enabled()
@@ -2567,7 +2675,21 @@ void jobsTest_f()
     vec3_t                      fwd, right, up;
     AngleVectors(r_refdef.viewangles, fwd, right, up);
     const glm::vec3 eye = geom::vec(r_refdef.vieworg), f{fwd[0], fwd[1], fwd[2]}, r{right[0], right[1], right[2]};
-    rng                 = za::FastNonCryptoRng{za::U32{0x5eedu}};
+    // A lost or duplicated event must not perturb the next one or the local effect stream.
+    const auto sample = [&](za::U32 seed)
+    {
+        pool.clear();
+        burst(eye, glm::vec3{0.f}, Preset::GunPickup, 16, seed);
+        return digest();
+    };
+    const auto first       = sample(31);
+    const auto other       = sample(17);
+    const bool independent = first != other && first == sample(31);
+    auto       expected    = savedRng;
+    const bool seeded      = independent && rng.getI(0, 1000000000) == expected.getI(0, 1000000000);
+    Con_Printf("vr_particle_jobs_test: independent creation events %s\n", seeded ? "PASS" : "FAIL");
+    pool = saved;
+    rng  = za::FastNonCryptoRng{za::U32{0x5eedu}};
     for (int k = 0; k <= static_cast<int>(Preset::BloodTrail); k++)
     {
         const glm::vec3 at = eye + f * 160.f + r * (static_cast<float>(k) - 6.5f) * 24.f;
@@ -2692,7 +2814,7 @@ void jobsTest_f()
                    static_cast<unsigned long long>(hashes[m]),
                    ms[m]);
     }
-    const bool same = litSame && hashes[0] == hashes[1] && hashes[0] == hashes[2];
+    const bool same = seeded && litSame && hashes[0] == hashes[1] && hashes[0] == hashes[2];
     Con_Printf("vr_particle_jobs_test: 240 steps, up to %d particles (%d at the end, %d lying seen), %d workers%s: %s\n",
                static_cast<int>(most),
                static_cast<int>(last),

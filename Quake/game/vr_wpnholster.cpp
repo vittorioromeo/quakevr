@@ -238,12 +238,7 @@ float isReloadHolsterHotspot (float xHotspot, float xWeapon, Ent xInst)
 void forcegrabbable_think_impl (Ent self)
 {
 	QCPP_FN (forcegrabbable_think_impl);
-	float t0 = qc::VR_EnemyGun_DepletedSkipped (self);
-	if (!(t0 != 0.0f))
-	{
-		F (OFS_RETURN) = qc::VR_Run_RefusesEnt (self);
-	}
-	bi::propthink (t0 || F (OFS_RETURN) ? 0.0f : G->vr_weapondrop_particles_on);
+	bi::propthink (0.0f); // reserved argument in the original builtin
 }
 
 // vr_wpnholster.qc:124

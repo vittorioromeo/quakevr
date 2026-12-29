@@ -2,10 +2,8 @@
 //
 // QC forcegrabbable_think_impl (weapons.qc) runs for every thrown or dropped weapon, every pickup made an object and
 // every bag, fifty times a second each: 5-18% of all the QuakeC's statements in a fight when it was QuakeC. The
-// propthink builtin does its work here, step for step as that QuakeC did (forcegrabbable_think_qc, removed 2026-10-16
-// with its switch vr_prop_think_native and the vr_propthink_check that compared the two: identical over 200 made-up
-// states a thing): the same float steps (QuakeC's constants are floats: 0.85f, 0.15f, 0.3f), the same random() draw
-// (the server's stream), the same particle2 message, and the edict index told of .flags as QuakeC's store told it.
+// propthink builtin handles water and settling. Clients make pickup sparkles from the visible items
+// (vr_lootbeams.cpp), without advancing the server's random stream or scheduling cosmetic thinks.
 
 #include "vr_propthink.hpp"
 
@@ -35,9 +33,8 @@ namespace
 {
 
 // QuakeC's constants (QC defs.qc, vr_defs.qc).
-constexpr float throwhitHit     = 1.f; // QVR_THROWHIT_HIT
-constexpr int   presetGunPickup = 8;   // QVR_PARTICLE_PRESET_GUNPICKUP
-constexpr int   flagsField      = static_cast<int>(offsetof(entvars_t, flags) / 4);
+constexpr float throwhitHit = 1.f; // QVR_THROWHIT_HIT
+constexpr int   flagsField  = static_cast<int>(offsetof(entvars_t, flags) / 4);
 // An angle further out than this to settle: brought into a turn first (fmodf) rather than ~180 or more turns of the
 // settling's loop (an infinite one: NaN, set straight as a NaN is).
 constexpr float farAngle = 65536.f;
@@ -156,8 +153,8 @@ void stabilize(edict_t* self, const progs::FieldOffsets& f)
     return static_cast<float>(static_cast<int>(flags) | flag); // (QuakeC's OP_BITOR)
 }
 
-// The think on `self` (vr_weapondrop_particles_on: `particles`); false: nothing done (a progs without the fields).
-[[nodiscard]] bool think(edict_t* self, float particles)
+// False if the game program lacks the required fields.
+[[nodiscard]] bool think(edict_t* self)
 {
     const progs::FieldOffsets& f = progs::fields();
     if (!haveFields(f))
@@ -246,21 +243,6 @@ void stabilize(edict_t* self, const progs::FieldOffsets& f)
         VR_FindRadius_Dirty(self); // (findradius: QuakeC's store of .solid would have told it)
     }
 
-    if (particles != 0.f && (static_cast<int>(v.flags) & (FL_ONGROUND | FL_INWATER)))
-    {
-        // (random() drawn first, as the QuakeC; its model checked as `!= string_null`: not empty)
-        if (PR_RandomNumber() < 0.2f && PR_GetString(v.model)[0] != '\0')
-        {
-            float org[3]; // QC realorigin(self)
-            for (int i = 0; i < 3; i++)
-            {
-                org[i] = (v.absmin[i] + v.absmax[i]) * 0.5f;
-            }
-            constexpr float still[3] = {0.f, 0.f, 0.f};
-            progs::sendParticle2(org, still, presetGunPickup, 1);
-        }
-    }
-
     if (throwhit == throwhitHit && rigid == 0.f) // rigid ones settle in the engine
     {
         stabilize(self, f);
@@ -303,7 +285,7 @@ ItemGate itemGate; // seat-shared: the server's (one server)
 
 } // namespace
 
-bool idle(edict_t* self, float particles)
+bool idle(edict_t* self)
 {
     const progs::FieldOffsets& f = progs::fields();
     if (!haveFields(f))
@@ -334,10 +316,6 @@ bool idle(edict_t* self, float particles)
     else if (ammo > 0.f)
     {
         return false; // (just out of water: counting down)
-    }
-    if (particles != 0.f && (static_cast<int>(v.flags) & (FL_ONGROUND | FL_INWATER)))
-    {
-        return false; // its dust: a random() drawn from the server's stream each think, a puff sent 1 in 5
     }
     return !(progs::fieldFloat(self, f.throwhit) == throwhitHit && rigid == 0.f && !settled(self, f, axis));
 }
@@ -432,7 +410,7 @@ void registerCommands()
 void PF_propthink()
 {
     edict_t*   self     = PROG_TO_EDICT(pr_global_struct->self);
-    const bool done     = qcvm == &sv.qcvm && self != sv.qcvm.edicts && think(self, G_FLOAT(OFS_PARM0)); // (world: not)
+    const bool done     = qcvm == &sv.qcvm && self != sv.qcvm.edicts && think(self); // (world: not)
     G_FLOAT(OFS_RETURN) = done ? 1.f : 0.f;
 }
 

@@ -87,8 +87,17 @@ foreach ($scenario in 'split_lifecycle','split_render','split_transition','split
 * The send rate is a soft budget. Mandatory records, reliable signon and bursts can exceed it.
   The server can hold a remote snapshot until the connection has half a tick of credit. At 72 Hz
   it resumes within three ticks even under sustained pressure. It keeps one-shot events and muzzle
-  flashes for the next packet. Below two ticks of credit, the visibility filter omits individual
-  ambient pickup sparkles. Pickup bursts and combat effects retain their usual priority.
+  flashes for the next packet.
+* Clients derive recurring pickup sparkles from visible items. Each object has one clock for all
+  local views, keyed by its entity number and server time. The drop effect uses the player's
+  `vr_weapondrop_particles` setting independently of loot beams. Map weapons also sparkle every
+  quarter second. A holster burst remains a one-shot event. Each particle event initializes its
+  own random stream, so losing a previous event cannot shift the next burst. Visibility, particle
+  budgets and local graphics settings still affect what each viewer sees.
+  `pickupfx` checks a flat client and a late mock headset through 65 ± 25 ms delay and 3% loss.
+  `vr_lootbeams_report` includes the sparkles generated since map load in test builds.
+  `vr_particle_jobs_test` compares particle digests across independent bursts and verifies the local
+  random stream is unchanged.
 * `weak_link` adds 75 ± 25 ms in each direction and drops 2% of packets. After join it duplicates
   every fifth delivered packet with an extra 35 ms delay. Six armed grunts fight while the guest
   sends 16 presses at 6,000 B/s. The check measures outgoing datagrams before loss and duplication,

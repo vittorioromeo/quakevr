@@ -1465,11 +1465,6 @@ void weapon_item_think (Ent self)
 		// (centred with the weapon models' scale)
 		self.set (&qfields::vr_pickup_spin, 2.0f);
 	}
-	if (QI (QCPP_SNE (self->model, game::Str {})))
-	{
-		bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_GUNPICKUP, 1.0f);
-		self.set (&qfields::nextthink2, G->time + 0.25f);
-	}
 }
 
 // items.qc:1246
@@ -1739,17 +1734,10 @@ static bool forcegrabbable_item_idle (Ent self)
 		if (qbi::vlen (o1 - o0) > 1.0f || G->time < self->nextthink2)
 			return false;
 	}
-	// a pickup object: a floating one turns (its yaw from the clock) every think and a weapon sparkles when due; a rigid
-	// one between sparkles does nothing (the float's stop needs the return above to have moved it)
-	if (self->vr_pickup_obj != 0.0f)
-	{
-		if (self->vr_rigid == 0.0f)
-			return false;
-		if (self->vr_pickup_obj == 2.0f && G->time >= self->vr_pickup_sparkle && QCPP_SNE (self->model, game::Str {}) != 0.0f)
-			return false;
-	}
-	// forcegrabbable_think_impl: propthink with the dust on (the particles as if never refused: thinks more, not less)
-	return qvr::propthink::idle (self.ed (), G->vr_weapondrop_particles_on);
+	// A floating pickup turns every think. Rigid ones only need the simulation below.
+	if (self->vr_pickup_obj != 0.0f && self->vr_rigid == 0.0f)
+		return false;
+	return qvr::propthink::idle (self.ed ());
 }
 
 // items.qc:1464
@@ -1802,12 +1790,6 @@ void forcegrabbable_item_think (Ent self)
 			QSETF (self, fld::angles_y, 99919, F (OFS_RETURN));
 			// (vr_carry.qc: a hand gone from it reaches it anew)
 			qc::VR_Carry_FloatGraceFrame (self);
-		}
-		if ((self->vr_pickup_obj == qk::QVR_PICKUPOBJ_WEAPON) && (G->time >= self->vr_pickup_sparkle) &&
-		    QCPP_SNE (self->model, game::Str {}))
-		{
-			bi::particle2 (self->origin, glm::vec3 (0.0f, 0.0f, 0.0f), qk::QVR_PARTICLE_PRESET_GUNPICKUP, 1.0f);
-			self.set (&qfields::vr_pickup_sparkle, G->time + 0.25f);
 		}
 	}
 	qc::forcegrabbable_think_impl (self);

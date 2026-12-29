@@ -1429,7 +1429,7 @@ Quake/vr/vr_checklist.cpp|lastLook 1
 Quake/vr/vr_checklist.cpp|lineText 1
 Quake/vr/vr_checklist.cpp|open 1
 Quake/vr/vr_checklist.cpp|ticksRead 1
-Quake/vr/vr_client.cpp|@cl 42
+Quake/vr/vr_client.cpp|@cl 41
 Quake/vr/vr_client.cpp|@cl_entities 7
 Quake/vr/vr_client.cpp|@cls 16
 Quake/vr/vr_client.cpp|@currentCtx 1
@@ -4585,7 +4585,6 @@ reviewed:Quake/vr/vr_carvesupport.cpp|state 1
 reviewed:Quake/vr/vr_carvesupport_test.cpp|kase 1
 reviewed:Quake/vr/vr_checklist.cpp|sessionPick 1
 reviewed:Quake/vr/vr_client.cpp|muzzleOffsets 1
-reviewed:Quake/vr/vr_client.cpp|puffState 1
 reviewed:Quake/vr/vr_client.cpp|ropeStart 1
 reviewed:Quake/vr/vr_client.cpp|staleEventSpans 1
 reviewed:Quake/vr/vr_client.cpp|testSprite 1

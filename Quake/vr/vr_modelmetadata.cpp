@@ -382,9 +382,9 @@ struct BoneIndices
 };
 
 // ModelMetadata's facts by lists of words.
-constexpr const char* runeNames[] = {"/end1.mdl", "/end2.mdl", "/end3.mdl", "/end4.mdl"};
-constexpr const char* powerupNames[] =
-    {"/quaddama.mdl", "/invulner.mdl", "/invisibl.mdl", "/suit.mdl", "/empathy.mdl", "/wetsuit.mdl", "/horn.mdl", "/sphere.mdl"};
+constexpr const char* runeNames[]            = {"/end1.mdl", "/end2.mdl", "/end3.mdl", "/end4.mdl"};
+constexpr const char* wearablePowerupNames[] = {"/suit.mdl", "/wetsuit.mdl", "/horn.mdl"};
+constexpr const char* powerupNames[] = {"/quaddama.mdl", "/invulner.mdl", "/invisibl.mdl", "/empathy.mdl", "/sphere.mdl"};
 constexpr const char* pieceNames[] = {"/gib", "/h_", "zom_gib"};
 constexpr const char* bodyNames[] =
     {"/soldier",
@@ -502,14 +502,15 @@ ModelMetadata describePath(const char* name)
     {
         return result;
     }
-    result.id            = identifyPath(name);
-    result.rune          = nameHasAny(name, runeNames);
-    result.powerup       = nameHasAny(name, powerupNames);
-    result.fleshPiece    = nameHasAny(name, pieceNames);
-    result.fleshBody     = !result.fleshPiece && nameHasAny(name, bodyNames);
-    name                 = packPathOf(name);
-    const char*     file = fileOf(name);
-    const za::SizeT n    = ZA_STRLEN(name);
+    result.id              = identifyPath(name);
+    result.rune            = nameHasAny(name, runeNames);
+    result.wearablePowerup = nameHasAny(name, wearablePowerupNames);
+    result.powerup         = result.wearablePowerup || nameHasAny(name, powerupNames);
+    result.fleshPiece      = nameHasAny(name, pieceNames);
+    result.fleshBody       = !result.fleshPiece && nameHasAny(name, bodyNames);
+    name                   = packPathOf(name);
+    const char*     file   = fileOf(name);
+    const za::SizeT n      = ZA_STRLEN(name);
     for (int i = 0; i < static_cast<int>(Trait::Count); i++)
     {
         const Rule&     rule = rules[i];

@@ -599,6 +599,7 @@ Quake/vr/vr_legsweep_profile.cpp|measureScratch Scratch Reusable leg sweep buffe
 Quake/vr/vr_lighting.cpp|casterScratch Scratch Reusable shadow casters buffers, released at map change.
 Quake/vr/vr_lighting.cpp|shadowScratch Scratch Reusable shadow lights buffers, released at map change.
 Quake/vr/vr_lootbeams.cpp|lootbeamsScratch Scratch Reusable lootbeams buffers, released at map change.
+Quake/vr/vr_lootbeams.cpp|sparkles ClientScene Each visible pickup emits once into the shared particle pool, regardless of which seats see it.
 Quake/vr/vr_magholster.cpp|magholsterScratch Scratch Reusable magholster buffers, released at map change.
 Quake/vr/vr_mapinstall.cpp|current Cache One installer job owns its file buffers across maps.
 Quake/vr/vr_menu.cpp|readouts Scratch Reusable menu readouts buffers, released at map change.

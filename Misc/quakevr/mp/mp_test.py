@@ -9466,6 +9466,45 @@ def hand_over(s, srv, giver, taker, eg, et, give):
         "%s's main weapon by report: %s; %s's: %s" % (taker.name, took, giver.name, left))
 
 
+def pickupfx(s):
+    """The same pickups seen by a flat player and a late, lossy headset. Only their clients make the sparkles."""
+    def stats(i):
+        text = seat_report(i, "vr_lootbeams_report")
+        found = re.search(r"pickupfx: drops=(\d+) weapons=(\d+) hash=([0-9a-f]{8})", text)
+        if not found:
+            raise StepFailed("missing pickup particle report")
+        return int(found[1]), int(found[2])
+
+    def first(srv, a, ea):
+        a.cmd("god; notarget; vr_lootbeams 0; vr_weapondrop_particles 1")
+        stats(a)
+
+    srv, a, b, _, _ = join(s, level="dm3", first=first, flat="A", lag=65, jitter=25, loss=0.03,
+                           srv_first="sv_random_seed 37; vr_weapondrop_particles 0; vr_debug_impacts 1",
+                           b_first="vr_lootbeams 0; vr_weapondrop_particles 1")
+    b.cmd("god; notarget")
+
+    def interval():
+        before = stats(a), stats(b)
+        time.sleep(1.0)
+        after = stats(a), stats(b)
+        return [[v - u for u, v in zip(x, y)] for x, y in zip(before, after)]
+
+    both = interval()
+    s.check("flat and late mock VR clients make both effects with loot beams off",
+            all(min(v) > 0 for v in both), str(both))
+    srv.cmd("vr_weapondrop_particles 1")
+    b.cmd("vr_weapondrop_particles 0")
+    one = interval()
+    s.check("B can hide drop dust locally while both map weapons keep sparkling",
+            min(one[0]) > 0 and one[1][0] == 0 and one[1][1] > 0, str(one))
+    b.cmd("vr_weapondrop_particles 1")
+    again = interval()
+    s.check("drop dust resumes without a map change", min(again[1]) > 0, str(again))
+    singles = sum("impfx p2 8 1 " in line for line in srv.lines)
+    s.check("the server never sends a single pickup sparkle", singles == 0, str(singles))
+
+
 def pickup(s):
     """A weapon dropped by one player and picked up by the other, each way: A (given a shotgun) opens his hand, it falls;
     B, put beside it, closes his hand on it: his. Then B lets it fall and A takes it back."""
@@ -18414,6 +18453,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             rejoin_keep(s)
         elif test == "mp_download":
             download(s)
+        elif test == "mp_pickupfx":
+            pickupfx(s)
         elif test == "mp_pickup":
             pickup(s)
         elif test == "mp_moves":
@@ -18735,6 +18776,7 @@ SUITE = [
     ("mp_levelkeeps", ()),
     ("mp_rejoin_keep", ()),
     ("mp_download", ()),
+    ("mp_pickupfx", ()),
     ("mp_pickup", ()),
     ("mp_forcegrab", ()),
     ("mp_weaponwheel", ()),

@@ -7,6 +7,16 @@
 #include "vr_lootbeams.hpp"
 #include "cvar_type.h"
 #include "vr_client.hpp"
+#include "vr_client_scene.hpp"
+#include "vr_api_core.h"
+#include "vr_particle_events.hpp"
+#include "vr_particles.hpp"
+#include "vr_hash.hpp"
+#include "vr_trace_client.hpp"
+#include "cvars/vr_cvars_misc_a.hpp"
+#include "cvars/vr_cvars_misc_i.hpp"
+#include "cvars/vr_cvars_misc_w.hpp"
+#include "Zancle/Base/IntTypes.hpp"
 #include "vr_color.hpp"
 #include "cvars/vr_cvars_enemy.hpp"
 #include "cvars/vr_cvars_misc_l.hpp"
@@ -235,6 +245,101 @@ void lootbeamsPlace(const entity_t& e, int num, Beam& b)
     b.base   = glm::vec3{b.middle.x, b.middle.y, lowest};
 }
 
+// All views share the pool. Consume each entity's server-time ticks only once, including
+// when two local seats see the same item on different frames. No backlog on PVS entry or load.
+struct Sparkles
+{
+    struct Clock
+    {
+        const qmodel_t* model{};
+        za::U32         through{};
+    };
+    za::Vector<Clock> clocks;
+#ifndef QVR_NO_TESTS
+    za::U32 drops{}, weapons{}, fingerprint{};
+#endif
+};
+mem::ClientScene<Sparkles> sparkles{"pickup sparkles"};
+
+[[nodiscard]] bool hasDust(Category c, const entity_t& e, const client::EntityVr& net)
+{
+    switch (c)
+    {
+        case Category::Weapons:
+            return true;
+        case Category::Armor:
+            return vr_armor_wear.value != 0.f;
+        case Category::Keys:
+            return vr_item_objects.value != 0.f;
+        case Category::Powerups:
+            return vr_item_objects.value != 0.f && modelmeta::get(e.model).wearablePowerup;
+        case Category::Backpacks:
+            return net.noRotate && !net.hose;
+        case Category::Health:
+        case Category::Ammo:
+            return net.noRotate;
+        default:
+            return false;
+    }
+}
+
+void sparkle(const entity_t& e, int num, Category c, const client::EntityVr& net, za::U32 tick, bool show, bool resting)
+{
+    auto& fx    = sparkles.get();
+    auto& clock = fx.clocks[static_cast<za::SizeT>(num)];
+    if (clock.model != e.model || (tick < clock.through && clock.through - tick > 40u))
+    {
+        clock = {e.model, tick};
+        return;
+    }
+    if (tick <= clock.through)
+        return;
+    const za::U32 before = clock.through;
+    clock.through        = tick;
+    if (!show || tick - before > 4)
+        return;
+    const bool weapon = c == Category::Weapons && !net.weaponUid;
+    const bool dust   = vr_weapondrop_particles.value && hasDust(c, e, net);
+    if (!weapon && !dust)
+        return;
+    // Map weapons get their regular quarter-second sparkle even with drop dust off.
+    // The old prop think rolled one in five, usually 36 to 45 times per second.
+    const za::U32 phase = hashU32(static_cast<za::U32>(num));
+    const auto    emit  = [&](bool regular, za::U32 seed)
+    {
+        glm::vec3 at = geom::vec(e.msg_origins[0]);
+        if (!regular && !resting)
+        {
+            if (!worldtrace::isLiquid(worldtrace::clientLiquidContents(at)))
+                return;
+        }
+        // Uncentred classic models have their origin at the base.
+        if (!regular && e.model->type == mod_alias && !net.spin && !net.weaponUid)
+        {
+            glm::vec3 lo, hi;
+            if (held::drawnBox(num, lo, hi))
+                at += held::axesFromAngles(e.msg_angles[0], false) * ((lo + hi) * 0.5f);
+        }
+        particles::burst(at, glm::vec3{0.f}, particles::Preset::GunPickup, 1, seed);
+#ifndef QVR_NO_TESTS
+        ++(regular ? fx.weapons : fx.drops);
+        fx.fingerprint ^= seed;
+#endif
+    };
+    for (za::U32 t = before; t != tick; ++t)
+    {
+        const za::U32 event = t + phase;
+        if (weapon && event % 10 == 0)
+            emit(true, hashU32(event ^ 0x5745504eu));
+        if (dust)
+        {
+            const za::U32 draw = hashU32(event);
+            if (draw % 5 == 0)
+                emit(false, hashU32(draw));
+        }
+    }
+}
+
 // Once a frame: the things to pick up in view, whether each rests (its fade).
 void update(const SeatCtx& ctx, LootbeamsState& state)
 {
@@ -246,9 +351,11 @@ void update(const SeatCtx& ctx, LootbeamsState& state)
     {
         s.tracks.clear(); // a new map, a loaded game
     }
-    const float dt = static_cast<float>(za::clamp(now - za::max(state.lastTime, 0.0), 0.0, 0.1));
-    state.lastTime = now;
-    if (vr_lootbeams.value == 0.f || !ctx.hasWorld() || !ctx.entities() || ctx.client().num_entities <= 0)
+    const float dt     = static_cast<float>(za::clamp(now - za::max(state.lastTime, 0.0), 0.0, 0.1));
+    state.lastTime     = now;
+    const bool beams   = vr_lootbeams.value != 0.f;
+    const bool pickups = (ctx.client().protocolflags & PRFL_QUAKEVR_PROGS) != 0;
+    if ((!beams && !pickups) || !ctx.hasWorld() || !ctx.entities() || ctx.client().num_entities <= 0)
     {
         return;
     }
@@ -257,10 +364,14 @@ void update(const SeatCtx& ctx, LootbeamsState& state)
     {
         s.tracks.resize(static_cast<za::SizeT>(ctx.client().num_entities));
     }
-    const float settle     = za::max(vr_lootbeam_settle.value, 0.f);
-    const float fadeIn     = za::max(vr_lootbeam_fade_in.value, 0.01f);
-    const float magMin     = za::max(vr_lootbeam_mag_min.value, 0.f);
-    const float saturation = za::clamp(vr_lootbeam_saturation.value, 0.f, 1.f);
+    auto& clocks = sparkles.get().clocks;
+    if (pickups && clocks.size() < s.tracks.size())
+        clocks.resize(s.tracks.size());
+    const za::U32 tick       = static_cast<za::U32>(za::max(0.0, ctx.client().mtime[0]) * 40.0);
+    const float   settle     = za::max(vr_lootbeam_settle.value, 0.f);
+    const float   fadeIn     = za::max(vr_lootbeam_fade_in.value, 0.01f);
+    const float   magMin     = za::max(vr_lootbeam_mag_min.value, 0.f);
+    const float   saturation = za::clamp(vr_lootbeam_saturation.value, 0.f, 1.f);
     for (int i = 0; i < ctx.visibleCount(); i++)
     {
         const entity_t* e = ctx.visible(i);
@@ -275,10 +386,13 @@ void update(const SeatCtx& ctx, LootbeamsState& state)
         }
         const client::EntityVr* net = client::entityVr(num);
         const Category          c   = classify(*e, net);
-        if (c == Category::None || categoryOn[static_cast<int>(c)]->value == 0.f)
+        if (c == Category::None)
         {
             continue;
         }
+        const bool beam = beams && categoryOn[static_cast<int>(c)]->value != 0.f;
+        if (!beam && (!pickups || !net || c == Category::Mags))
+            continue;
         Track&          t = s.tracks[static_cast<za::SizeT>(num)];
         const glm::vec3 origin{e->origin[0], e->origin[1], e->origin[2]};
         if (t.model != e->model || t.seen < 0.0 || now - t.seen > forgetAfter)
@@ -296,13 +410,17 @@ void update(const SeatCtx& ctx, LootbeamsState& state)
         if (net && net->loot >= 0 && (net->loot & 0x80))
         {
             show = false; // carried in a hand
-            state.counts.carried++;
+            state.counts.carried += beam;
         }
         if (show && c == Category::Weapons && net && net->depleted && vr_enemy_weapon_depleted_loot.value == 0.f)
         {
             show = false; // a spent enemy gun: never fired again
-            state.counts.spentGuns++;
+            state.counts.spentGuns += beam;
         }
+        if (pickups && net && c != Category::Mags)
+            sparkle(*e, num, c, *net, tick, show, now - t.movedAt >= 0.1);
+        if (!beam)
+            continue;
         if (show && c == Category::Mags && net && net->loot >= 0 && (net->loot & 127) != 127 &&
             static_cast<float>(net->loot & 127) / 100.f <= magMin)
         {
@@ -538,6 +656,10 @@ void lootbeamsReport_f()
         }
         Con_Printf("\n");
     }
+#ifndef QVR_NO_TESTS
+    const auto& fx = sparkles.get();
+    Con_Printf("pickupfx: drops=%u weapons=%u hash=%08x\n", fx.drops, fx.weapons, fx.fingerprint);
+#endif
     const Counts& n = state.counts;
     Con_Printf(
         "lootbeams: %d drawn (weapons %d mags %d ammo %d health %d armor %d powerups %d keys %d backpacks %d), "

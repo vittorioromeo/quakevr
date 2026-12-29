@@ -7333,8 +7333,8 @@ QVR_CYCLE_BYNAME(vr_holster_haptics,
                  {2.f, "Once"})
 QVR_TOGGLE_BYNAME(vr_weapon_cycle_mode, "Weapon Cycle Mode", "Allows or disallows cycling weapons using controller buttons.")
 QVR_TOGGLE_BYNAME(vr_weapondrop_particles,
-                  "Dropped Wpn Particles",
-                  "Enable particle effects for weapons dropped/thrown on the ground.")
+                  "Pickup Particles",
+                  "Show drifting sparkles on loose items and dropped weapons. Map weapons keep their regular sparkle.")
 QVR_TOGGLE(vr_magholster,
            "Magnetic Holsters",
            "As in RE4VR: with a hand at a holster that has a weapon in it, press the bind button to bind the weapon to that "

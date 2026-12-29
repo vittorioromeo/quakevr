@@ -78,7 +78,10 @@
 #include "vr_fireparticles.hpp"
 #include "vr_flamewobble.hpp"
 #include "vr_brainjiggle.hpp"
-#include "vr_random.hpp"
+#include "vr_hash.hpp"
+#include "vr_particle_events.hpp"
+#include "Zancle/Base/BitCast.hpp"
+#include "Zancle/Base/Memcpy.hpp"
 #include "vr_walltorch.hpp"
 #include "cvars/vr_cvars_debug.hpp"
 #include "cvars/vr_cvars_misc_c.hpp"
@@ -193,10 +196,6 @@ namespace
 {
 
 [[nodiscard]] float poseClockOf(double poseTime); // (below, by the seat's state it keeps)
-
-// The old engine's particle presets' colour picks (vr_particles 0): a stream of their own, not the C library's rand().
-// seat-shared: a random stream (the old particles' colours)
-za::U32 puffState = 0x9E3779B9u;
 
 // The game code's QVR_VRBITS0_*.
 enum VrBits0 : int
@@ -863,12 +862,26 @@ mem::Reset clientClientStateReset{"client", mem::ResetEvent::ClientState, mem::R
     return v;
 }
 
-void parseParticle2()
+// Overtaken datagrams still carry their original svc_time (VR_StaleEventSpan).
+[[nodiscard]] za::U32 eventTime(const SeatCtx& ctx)
 {
-    vec3_t org, dir;
+    const auto* d = net_message.data;
+    if (net_message.cursize >= 11 && d[0] == svc_quakevr && d[1] == QVR_SVC_EVENTS && d[6] == svc_time)
+    {
+        int stamp;
+        ZA_MEMCPY(&stamp, d + 7, sizeof(stamp));
+        return static_cast<za::U32>(LittleLong(stamp));
+    }
+    return ZA_BIT_CAST(za::U32, static_cast<float>(ctx.client().mtime[0]));
+}
+
+void parseParticle2(const SeatCtx& ctx)
+{
+    const int first = msg_readcount;
+    vec3_t    org, dir;
     for (int i = 0; i < 3; i++)
     {
-        org[i] = MSG_ReadCoord(cl.protocolflags);
+        org[i] = MSG_ReadCoord(ctx.client().protocolflags);
     }
     for (int i = 0; i < 3; i++)
     {
@@ -877,6 +890,8 @@ void parseParticle2()
     using particles::Preset;
     const auto preset = static_cast<Preset>(MSG_ReadByte());
     const int  count  = MSG_ReadShort();
+    if (msg_badread)
+        return;
 
     const glm::vec3 o{org[0], org[1], org[2]};
     const glm::vec3 d{dir[0], dir[1], dir[2]};
@@ -890,103 +905,9 @@ void parseParticle2()
         return; // the gore's (vr_gore.cpp), a melee blow's mark (vr_decals.cpp): marks only
     }
     decals::fromEffect(o, d, preset, count);
-    // Route an explosion through its one common entry point, including the particle-off fallback.
-    // Otherwise spawn() makes physical debris and a fallback R_ParticleExplosion makes a second batch.
-    if (preset == Preset::Explosion)
-    {
-        R_ParticleExplosion(org);
-        return;
-    }
-    if (particles::spawn(o, d, preset, count))
-    {
-        return;
-    }
-
-    // Without Quake VR's particles (vr_particles 0): the old engine's particle presets,
-    // approximated with Quake's own effects and palette colours.
-    const auto puff = [&](int color, int n) { R_RunParticleEffect(org, dir, color, q_min(n, 255)); };
-    switch (preset)
-    {
-        case Preset::BulletPuff:
-            puff(0, count);
-            break;
-        case Preset::Blood:
-            puff(73, count);
-            break;
-        case Preset::Explosion:
-            R_ParticleExplosion(org);
-            break;
-        case Preset::Lightning:
-            puff(225, count);
-            break;
-        case Preset::Smoke:
-            puff(6, count);
-            break;
-        case Preset::Sparks:
-            puff(111, count);
-            break;
-        case Preset::GunSmoke:
-            puff(4, q_max(count / 2, 1));
-            break;
-        case Preset::Teleport:
-            R_TeleportSplash(org);
-            break;
-        case Preset::GunPickup:
-            puff(254, count);
-            break;
-        case Preset::GunForceGrab:
-            puff(208, count);
-            break;
-        case Preset::LavaSpike:
-            puff(235, count);
-            break;
-        case Preset::BigSmoke:
-            puff(6, count * 2);
-            break;
-        case Preset::Splash:
-            break; // Quake had none (vr_particles.cpp)
-        case Preset::WoodDust:
-            puff(22, count * 2);
-            break; // (the browns)
-        case Preset::ChainsawSmoke:
-            break; // (too faint for Quake's dots)
-        case Preset::ContactSparks:
-            puff(111, count);
-            break;
-        case Preset::BatterySmoke:
-            break; // (too faint for Quake's dots)
-        case Preset::AdFlame:
-            break; // (AD's own flame sprites stand alone)
-        case Preset::AdPoison:
-            break;
-        case Preset::PoisonPuff:
-            puff(56 + static_cast<int>(vrand::xorshift32(puffState) & 7u), count * 2);
-            break; // (the greens)
-        case Preset::ElectricSparks:
-            puff(244, count);
-            break;
-        case Preset::AdFlameHit:
-            break; // (its scorch alone)
-        case Preset::Steam:
-            puff(12, count * 2);
-            break;
-        case Preset::TankFire:
-            puff(232 + static_cast<int>(vrand::xorshift32(puffState) & 3u), count * 2);
-            break; // (the fire's yellows and oranges)
-        case Preset::TankSmoke:
-            break; // (too faint for Quake's dots)
-        case Preset::TankCloud:
-            puff(56 + static_cast<int>(vrand::xorshift32(puffState) & 7u), count * 3);
-            break; // (the greens)
-        case Preset::WallDust:
-            break; // (walljump::dustMessage's, above: its own fallback)
-        case Preset::GlassShards:
-            puff(15, count);
-            break; // (the whites)
-        default:
-            puff(73, count);
-            break;
-    }
+    // A missed earlier puff or different local effects can't shift this event's random stream.
+    const auto key = hashBytes(hashBytesSeed, net_message.data + first, static_cast<za::SizeT>(msg_readcount - first));
+    particles::burst(o, d, preset, count, hashU32(static_cast<za::U32>(key) ^ eventTime(ctx)));
 }
 
 void parsePrecacheModel()
@@ -1688,7 +1609,7 @@ extern "C" int VR_ParseServerMessage(int cmd)
     switch (subcmd)
     {
         case QVR_SVC_PARTICLE2:
-            parseParticle2();
+            parseParticle2(moveSeat());
             break;
         case QVR_SVC_PRECACHE_MODEL:
             parsePrecacheModel();
