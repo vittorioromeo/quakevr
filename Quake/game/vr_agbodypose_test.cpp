@@ -12,6 +12,7 @@
 //       each is lifted (long calm steps: 5 a second at most as it fires); whether they cross. In a run's frames (chasing you, going round you) its legs are the frames' own:
 //       drawn without a difference (the author, 2026-12-25: "The regular run/walk animations were fine").
 //       Drawn (run.sh -Draw): a monster's place between the server's steps moves on only as it is drawn.
+//   313 painlegs: replay every pain frame, including the grunt's kneeling painb, and check both drawn legs.
 // cvar scratch1: one kind alone (its number + 1). scratch2: one loadout alone (+ 1). scratch3: 308 traces every frame.
 // scratch4: 308 does one act alone (+ 1; kFootActs).
 // A test file: built only with the tests (QVR_TESTS: not in a release, QVR_NO_TESTS).
@@ -203,7 +204,12 @@ struct BodyPose
 	Feet states[kStateCount];
 	glm::vec3 body;
 	float feetShots, feetShotAt;
+	int firingStepFrames;
 	float floor;
+	// Pain animation, sampled in body-relative coordinates.
+	int painFrames, painPoses, painDiffer, kneeling;
+	glm::vec3 knee[2];
+	float kneeJump, soleJump;
 };
 BodyPose bp;
 
@@ -267,6 +273,7 @@ void SpawnIt (QG_VIEW* G, const Load& load)
 	bp.armed = false;
 	bp.shots = 0.0f;
 	bp.shotAt = -10.0f;
+	bp.firingStepFrames = 0;
 	bp.volleys = 0;
 	bp.kicked = 0.0f;
 	bp.had = false;
@@ -436,9 +443,9 @@ void ActFrame (QG_VIEW* G, Ent p, Ent g, bool feet)
 	if (feet && bp.act == kWalking)
 	{
 		// (an armed one fights in its run's frames alone: its walk's put on it as it runs, its shots held)
-		const qvr::agfeet::Gait& walk = qvr::agfeet::gaits[bp.kind];
+		const qvr::agfeet::Frames& walk = qvr::agfeet::gaits[bp.kind].walk;
 		g.set (&qfields::attack_finished, G->time + 0.3f);
-		E (g)->frame = (float)(walk.walk + (int)(t * 10.0f) % walk.walks);
+		E (g)->frame = (float)(walk.first + (int)(t * 10.0f) % (walk.last - walk.first + 1));
 	}
 	if (feet && bp.act == kCircled)
 		g.set (&qfields::attack_finished, 0.0f);
@@ -556,6 +563,11 @@ void FootSample (QG_VIEW* G, Ent g)
 	bp.floor = qbi::min_ (bp.floor, qbi::min_ (s.sole[0].z, s.sole[1].z)); // (some kinds' soles rest under the floor)
 	qvr::agfeet::Look look;
 	const bool known = qvr::agfeet::lookOf (NUM_FOR_EDICT (g.ed ()), look);
+	// A new attack resets vr_ag_shots to zero. Count only steps after a shot,
+	// with a visible correction to the firing stance.
+	if (state == 0 && bp.feetShots > 0.0f && known && s.legsOff > 0.0f &&
+	    (look.why[0] == qvr::agfeet::Why::Step || look.why[1] == qvr::agfeet::Why::Step))
+		bp.firingStepFrames++;
 	if (bp.had && Cvar_VariableValue ("scratch3") != 0.0)
 		Con_Printf ("feettrace: %.3f %s %s body %.1f %.1f yaw %.1f; %s %.2f %.1f %.1f %.1f; %s %.2f %.1f %.1f %.1f; hips %.2f %.2f %.2f chest %.2f %.2f %.2f you %.1f\n",
 		            G->time - bp.t0,
@@ -638,6 +650,8 @@ void ActEnd (QG_VIEW* G, bool feet)
 	const char* name = KindName (G, bp.kind);
 	if (feet && (bp.act == kFootActCount - 1 || OneAct () >= 0))
 	{
+		if (OneAct () < 0)
+			Check (bp.firingStepFrames > 0, "footslide: %s steps while firing (%d frames)", name, bp.firingStepFrames);
 		for (int i = 0; i < kStateCount; i++)
 		{
 			const Feet& f = bp.states[i];
@@ -737,6 +751,100 @@ void ActEnd (QG_VIEW* G, bool feet)
 	bp.had = false;
 }
 
+// ---- 313
+
+// Get the pain frames from the game's animation functions, independently of the
+// renderer. Play them in model order at 10 Hz with a stationary body, so every
+// branch of a random pain reaction is covered on every run.
+bool PainFrame (QG_VIEW* G, Ent g)
+{
+	struct Pain
+	{
+		int first, last;
+	};
+	constexpr Pain knight = {fnum::knight_pain1, fnum::knight_painb11};
+	constexpr Pain clips[] = {
+	    {fnum::army_pain1, fnum::army_painc13},
+	    {fnum::enf_paina1, fnum::enf_paind19},
+	    knight,
+	    {fnum::hknight_pain1, fnum::hknight_pain5},
+	    knight,
+	    knight,
+	    {fnum::ogre_pain1, fnum::ogre_paine15},
+	};
+	static_assert (sizeof clips / sizeof clips[0] == (int)armed::rows);
+	const Pain clip = clips[bp.kind];
+	const auto modelFrame = [] (int fn) { return (int)game::findFrame (fn)->frame; };
+	const int first = modelFrame (clip.first), last = modelFrame (clip.last);
+	const int frame = first + (int)((G->time - bp.t0) * 10.0f) - 3; // start in a planted stance
+	E (g)->nextthink = G->time + 1.0f;
+	E (g)->velocity = glm::vec3 (0.0f);
+	E (g)->frame = frame < first || frame > last ? 0.0f : (float)frame;
+
+	const int ent = NUM_FOR_EDICT (g.ed ());
+	drawnpose::Seen s;
+	if (drawnpose::seen (ent, s) && s.feet && s.from >= first && s.from <= last)
+	{
+		// Each model frame must appear in order, even when drawn many times.
+		if (s.from == first + bp.painPoses)
+			bp.painPoses++;
+		bp.painFrames++;
+		bp.painDiffer += s.legsOff != 0.0f ? 1 : 0;
+		// Compare adjacent samples only inside painb. Other clips can start
+		// far from the preceding clip's last pose.
+		if (bp.kind == 0 && s.from >= modelFrame (fnum::army_painb1) && s.to <= modelFrame (fnum::army_painb14) &&
+		    s.to >= s.from)
+		{
+			for (int i = 0; i < 2; i++)
+			{
+				const glm::vec3 knee = s.knee[i] - s.origin, sole = s.sole[i] - s.origin;
+				if (bp.kneeling)
+				{
+					bp.kneeJump = qbi::max_ (bp.kneeJump, glm::distance (bp.knee[i], knee));
+					bp.soleJump = qbi::max_ (bp.soleJump, glm::distance (bp.sole[i], sole));
+				}
+				bp.knee[i] = knee;
+				bp.sole[i] = sole;
+			}
+			bp.kneeling++;
+		}
+	}
+	if (frame < last + 4)
+		return false;
+
+	const char* name = KindName (G, bp.kind);
+	Check (bp.painPoses == last - first + 1 && bp.painDiffer == 0,
+	       "painlegs: %s saw %d/%d poses, legs differ from the animation in %d of %d frames",
+	       name,
+	       bp.painPoses,
+	       last - first + 1,
+	       bp.painDiffer,
+	       bp.painFrames);
+	if (bp.kind == 0)
+		Check (bp.kneeling >= 14 && bp.kneeJump < 5.0f && bp.soleJump < 5.0f,
+		       "painlegs: grunt kneel (%d samples), largest knee and sole moves %.2f and %.2f units",
+		       bp.kneeling,
+		       bp.kneeJump,
+		       bp.soleJump);
+	bool pickup = G->vr_am_n_take > 0.0f;
+	for (int i = 0; i < (int)G->vr_am_n_take; i++)
+	{
+		const int take = (int)G->vr_am_f_take + i;
+		pickup = pickup && qvr::agfeet::standing (bp.kind, take, take, 1.0f) == 0.0f;
+	}
+	qvr::agfeet::Look look;
+	const bool replanted = qvr::agfeet::lookOf (ent, look) &&
+	                       (look.why[0] != qvr::agfeet::Why::Pose || look.why[1] != qvr::agfeet::Why::Pose);
+	Check (pickup && qvr::agfeet::standing (bp.kind, 0, first, 0.25f) == 0.75f &&
+	           qvr::agfeet::standing (bp.kind, last, 0, 0.5f) == 0.0f && replanted,
+	       "painlegs: %s releases feet through pain and pickup, replants on standing",
+	       name);
+	bp.rows++;
+	bp.painFrames = bp.painPoses = bp.painDiffer = bp.kneeling = 0;
+	bp.kneeJump = bp.soleJump = 0.0f;
+	return true;
+}
+
 void Verdict (float test)
 {
 	if (test == 306.0f)
@@ -748,6 +856,8 @@ void Verdict (float test)
 		       bp.mostOff);
 		Check (bp.mostTilt <= kHeadTilt, "headlook: at most %.0f degrees tilted (%.1f)", kHeadTilt, bp.mostTilt);
 	}
+	else if (test == 313.0f)
+		Check (bp.rows > 0 && bp.bad == 0, "painlegs: %d kinds tested, %d could not be tested", bp.rows, bp.bad);
 	else if (test == 307.0f)
 		Check (bp.rows > 0 && bp.bad == 0,
 		       "backslip: %d of %d slip on the back (at most %.1f units, %.2f at worst)",
@@ -784,7 +894,7 @@ void VR_AGBP_Frame (float test)
 	QG_VIEW* const G = (QG_VIEW*)qg;
 	const Ent p = G->vr_agt_player;
 	const Ent g = G->vr_agt_grunt;
-	const bool heads = test == 306.0f, feet = test == 308.0f;
+	const bool heads = test == 306.0f, pain = test == 313.0f, feet = test == 308.0f || pain;
 	E (p)->health = 100.0f;
 	if (G->vr_agt_step == 0.0f)
 	{
@@ -824,6 +934,8 @@ void VR_AGBP_Frame (float test)
 			return;
 		if (!holds)
 		{
+			if (pain)
+				bp.bad++;
 			Con_Printf ("agbodypose: %s cannot hold a %s\n", KindName (G, bp.kind), load.name);
 			Done (G);
 			if (++bp.load >= bp.loads)
@@ -846,9 +958,20 @@ void VR_AGBP_Frame (float test)
 	}
 	if (g.ed ()->free || E (g)->health <= 0.0f)
 	{
+		if (pain)
+			bp.bad++;
 		Con_Printf ("agbodypose: it died\n");
 		Done (G);
 		(void)NextKind ();
+		return;
+	}
+	if (pain)
+	{
+		if (PainFrame (G, g))
+		{
+			Done (G);
+			(void)NextKind ();
+		}
 		return;
 	}
 	if (feet)

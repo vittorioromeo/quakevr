@@ -4,8 +4,8 @@
 // floor stays where it stands in the world until its body has gone or turned on past it, and then takes one long calm
 // step (vr_agrunt_feet_step), landing ahead of its hip; one foot at a time, the leading one first for a body going
 // sideways, and they never pass each other. Few, long and slow (the author, 2026-12-25). Only while its
-// frames stand: a walk's and a run's legs are the frames' own, untouched (the author, 2026-12-25). Legs only: the
-// pelvis, the upper body and the aim are the pose's.
+// frames stand. Walking, running, pain and kneeling animations control their own legs.
+// The pelvis, upper body and aim always follow the pose.
 
 #pragma once
 
@@ -34,31 +34,49 @@ struct Place
     float     scale{1.f};
 };
 
-// The frames an armed humanoid (vr_armedkinds.h's rows) walks and runs in, its .mdl's: first, count.
+// Inclusive .mdl frame numbers, in VR_AM_Row order. The pain ranges come from
+// orig_mon_*.cpp. Grunt and enforcer pickups already use pain frames. The other
+// rows also kneel to pick up a weapon (VR_AM_Row's f_take), then rise again.
+struct Frames
+{
+    int                          first{0}, last{-1};
+    [[nodiscard]] constexpr bool contains(int frame) const
+    {
+        return first <= frame && frame <= last;
+    }
+};
+
 struct Gait
 {
-    int run, runs, walk, walks;
+    Frames run, walk, pain, kneel;
 };
+inline constexpr Gait knightGait{{9, 16}, {52, 65}, {28, 41}, {66, 74}};
 inline constexpr Gait gaits[7] = {
-    {73, 8, 90, 24}, // the grunt (its walk: prowl)
-    {23, 8, 7, 16},  // the enforcer
-    {9, 8, 52, 14},  // the knight,
-    {29, 8, 9, 20},  // the death knight,
-    {9, 8, 52, 14},  // the Death Guard and
-    {9, 8, 52, 14},  // the crossbow knight, in the knight's order
-    {25, 8, 9, 16},  // the ogre
+    {{73, 80}, {90, 113}, {40, 72}, {}},      // grunt (painb drops to one knee)
+    {{23, 30}, {7, 22}, {66, 101}, {}},       // enforcer
+    knightGait,                               // knight
+    {{29, 36}, {9, 28}, {37, 41}, {43, 47}},  // death knight
+    knightGait,                               // AD Death Guard
+    knightGait,                               // AD crossbow knight
+    {{25, 32}, {9, 24}, {67, 111}, {53, 57}}, // ogre
 };
 [[nodiscard]] constexpr bool walks(int row, int frame)
 {
     const Gait& g = gaits[row];
-    return (frame >= g.run && frame < g.run + g.runs) || (frame >= g.walk && frame < g.walk + g.walks);
+    return g.run.contains(frame) || g.walk.contains(frame);
 }
 
-// How far one drawn `blend` of the way from frame `from` to `to` stands: 0 in a walk or a run and on its way out of
-// one, less and less on its way into one.
+[[nodiscard]] constexpr bool animatedLegs(int row, int frame)
+{
+    const Gait& g = gaits[row];
+    return walks(row, frame) || g.pain.contains(frame) || g.kneel.contains(frame);
+}
+
+// Fade planting out on entry. Keep it off through the blend out so armedBegin
+// releases both anchors and the next stance (including firing) plants afresh.
 [[nodiscard]] constexpr float standing(int row, int from, int to, float blend)
 {
-    return walks(row, from) ? 0.f : walks(row, to) ? 1.f - blend : 1.f;
+    return animatedLegs(row, from) ? 0.f : animatedLegs(row, to) ? 1.f - blend : 1.f;
 }
 
 // Where its feet go (model space): its knees, ankles and toes, for rig2::legsOnRig, and where its soles are to be then.

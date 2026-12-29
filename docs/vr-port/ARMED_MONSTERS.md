@@ -79,6 +79,7 @@ engine's `agpose::Class`/`Pose`/`OffMode` from one header both include, `Quake/v
 weapons' attack classes `VR_AG_CLASS_*`; read through `weapondrawnpose(world, code, 11..18)`, blended by the pose's weights, laid on the targets after the torso's turn; the blow's line moved with them in `VR_AGP_Strike`; the studio's hold `VR_AGK_Hold` through `weapondrawnpose(g, kind*100+class, 19)`); a pole past 0.8 weighed up in `solveArm`; frozen monsters can't be disarmed, tugged or struck |
 | The off hand per pose key (a single gun): its grip offset on the gun and its hold (Auto / On the Gun / Free) | `agpose::GripPos`, `GripTurn`, `OffHand` (parts 8-10, missing from older text: zero, Auto), read by QC through `weapondrawnpose(world, code, 25..27)`; QC `VR_AGK_Keys` blends the offset and picks the deciding key's hold (Pickup's if set, else Aim's while aimed, else Run's if set while running, else Carry's), the gun branch of `VR_AGP_Pose` turns it into `VR_AGP_FREE` / `VR_AGP_TWO`, and the pose message's off-hand block (both flags set: `parseArmPose`) carries the offset and the free hand's LPos/LTurn; `agarms::Targets::gripOff` / `freeOff` laid on the second grip, the cup, the hanging hand (`vr_agarms.cpp`) |
 | Numbers, the contact sheet | `vr_agrunt_ik_err` (agarms, agt, agprop lines), `vr_agrunt_test 45` |
+| Foot placement while firing | `vr_agfeet.hpp` lists the walk, run, pain and kneeling frames for each model. Foot planting fades out on entry and starts afresh in the next stance. `vr_agrunt_test 308` checks stepping while firing and `vr_agrunt_test 313` checks pain animations and the return to standing. Run both with drawing enabled and fixed frames. Mount AD to include both of its knights. |
 | A take's one-knee kneel: legs posed (IK) and skinned, the body above on the pelvis, its reach bend (`vr_aglegs`) | `vr_aglegs.cpp` (`solve`, `carry`, `rows`; `vr_aglegs_info`); the alias shader's `RigLeg`; the take's weight sent by QC `VR_AGP_Pose` (flag 1's byte); keys `agpose::legCode` (the Pose Studio's Pickup: pelvis, feet, knees boxes); test 45's take sheet (`scratch1 -1`) |
 
 A new row needs only its row's fields above and its engine row's anchor: its skin is found from its rig.
@@ -517,6 +518,7 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
 5. The two hooks in its death and loot functions (above).
 6. The engine: its model id (`vr_modelmetadata.inc`), its monster file prefix (`vr_modelmetadata.cpp` `monsterFiles`),
    its ragdoll row (`vr_ragdoll.cpp`, the monster's seeds with the new id), its `armedRigs` row.
+   Add its frame ranges to `agfeet::gaits` and the first and last pain functions to `PainFrame` in `vr_agbodypose_test.cpp`.
 7. The toolgun: nothing (the Armed Humanoid page asks the table). Per-weapon entries in `vr_toolgun_packs.inc` only if
    wanted for `vr_toolgun_select` (appended: no number above moves; pack "Armed <Name>s": off the grid unless
    `vr_toolgun_armed_tiles 1`).

@@ -3144,8 +3144,8 @@ void VR_AGTest_Frame ()
 		qc::VR_AGPG_Frame ();
 		return;
 	}
-	// else if(t >= 306 && t <= 308) { VR_AGBP_Frame(t); } // (agpose: the drawn head on you as it fires, its tank and pack on its back, its feet on the floor: vr_agbodypose_test.cpp)
-	if (t >= 306.0f && t <= 308.0f)
+	// Drawn head, gear and feet, including pain animations (vr_agbodypose_test.cpp).
+	if ((t >= 306.0f && t <= 308.0f) || t == 313.0f)
 	{
 		qc::VR_AGBP_Frame (t);
 		return;
