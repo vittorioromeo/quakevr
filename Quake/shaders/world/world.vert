@@ -115,7 +115,11 @@ layout(location=14) flat out vec4 out_retro; // QVR: retro textures (common/retr
 
 void main()
 {
+#if MODE == WORLDSHADER_WATER
+	Call call = call_data[WATER_DRAW_ID];
+#else
 	Call call = call_data[DRAW_ID];
+#endif
 	int instance_id = GET_INSTANCE_ID(call);
 	Instance instance = instance_data[instance_id];
 // teleporters' look: the surface drawn towards its centre (TeleportLook)
@@ -125,11 +129,12 @@ void main()
 #endif
 	out_pos = Transform(position, instance);
 	QVR_CLIP(1, dot(vec4(out_pos, 1.0), instance.portalclip));
-	gl_Position = ViewProj * vec4(out_pos, 1.0);
 #if MODE == WORLDSHADER_WATER
-	if (in_swellpin > 0.) // QVR: the swells move the surface on screen and in depth; out_pos stays the flat one's, for the shading
-		gl_Position = ViewProj * vec4(LiquidDisplace(out_pos, in_swellpin, LiquidKind(call.flags)), 1.0);
+	vec3 surface = LiquidDisplace(out_pos, in_swellpin, LiquidKind(call.flags)); // out_pos stays flat for shading
+	gl_Position = ViewProj * vec4(surface, 1.0);
 	out_rim = in_swellpin; // QVR
+#else
+	gl_Position = ViewProj * vec4(out_pos, 1.0);
 #endif
 #ifndef QVR_QUEST // not on the Quest (vr/vr_treesway.hpp)
 #if MODE == WORLDSHADER_ALPHATEST
@@ -169,11 +174,13 @@ void main()
 // The plain depth pass has no fragment shader. Keep its exact position and clip distances above.
 #if !QVR_DEPTH_ONLY
 	out_prevclip = vec4(0.0); // QVR: temporal AA (vr/vr_temporal.cpp): where it was a frame ago, if it moves by itself or is a liquid
+#if MODE == WORLDSHADER_WATER
+	// Only the world's wave mesh has pins. Its previous matrix includes the same flood height.
+	if (QVR_MOTION)
+		out_prevclip = PrevViewProj * vec4(in_swellpin > 0. ? surface : TransformPrev(position, instance), 1.0);
+#else
 	if (QVR_MOTION && (instance.prevmat[0] != instance.mat[0] || instance.prevmat[1] != instance.mat[1] || instance.prevmat[2] != instance.mat[2]))
 		out_prevclip = PrevViewProj * vec4(TransformPrev(position, instance), 1.0);
-#if MODE == WORLDSHADER_WATER
-	if (QVR_MOTION)
-		out_prevclip = PrevViewProj * vec4(in_swellpin > 0. ? LiquidDisplace(TransformPrev(position, instance), in_swellpin, LiquidKind(call.flags)) : TransformPrev(position, instance), 1.0);
 #endif
 #ifndef QVR_QUEST // not on the Quest (vr/vr_treesway.hpp)
 #if MODE == WORLDSHADER_ALPHATEST

@@ -50,10 +50,6 @@ static void R_PlanLiquidMesh (bmodel_list_t list, qvk_state state, uint16_t oit,
 	int				j, k, n;
 
 	state.vertex = QVK_V_LIQUID;
-	b = R_BeginBatch (list, state);
-	b->oit = oit;
-	b->mesh = true;
-	b->firstcmd = bplan.nummeshcmds;
 	for (j = model->texofs[TEXTYPE_FIRSTLIQUID]; j < model->texofs[TEXTYPE_LASTLIQUID+1]; j++)
 	{
 		texture_t *t = model->textures[model->usedtextures[j]];
@@ -62,13 +58,22 @@ static void R_PlanLiquidMesh (bmodel_list_t list, qvk_state state, uint16_t oit,
 		if ((R_WaterAlphaForEntityTextureType (worldent, t->type) < 1.f) != translucent)
 			continue;
 		n = VR_WaterMeshRanges (model->usedtextures[j], &ranges, &zoffsets);
+		if (!n)
+			continue;
+
+		// All ranges of this texture use one material, even on a flood sheet. Each
+		// indirect command still selects its own height with gl_InstanceIndex.
+		b = R_BeginBatch (list, state);
+		b->oit = oit;
+		b->firstcmd = bplan.nummeshcmds;
+		b->meshcmds = n;
+		R_AddBModelCall (0, insts[0], 1, R_TextureAnimation (t, 0), false, worldent);
+		bplan.meshcmds = (bmodel_draw_indirect_t *) R_PlanRoom (bplan.meshcmds, &bplan.maxmeshcmds, bplan.nummeshcmds + n, sizeof (bplan.meshcmds[0]));
 		for (k = 0; k < n; k++)
 		{
 			const int inst = R_RisenWorldInstance (zoffsets[k], insts, heights, &numheights);
-			bplan.meshcmds = (bmodel_draw_indirect_t *) R_PlanRoom (bplan.meshcmds, &bplan.maxmeshcmds, bplan.nummeshcmds + 1, sizeof (bplan.meshcmds[0]));
 			bplan.meshcmds[bplan.nummeshcmds++] = (bmodel_draw_indirect_t) {.count = ranges[k * 2 + 1], .instanceCount = 1, .firstIndex = ranges[k * 2], .baseInstance = (uint32_t) inst};
-			R_AddBModelCall (0, inst, 1, R_TextureAnimation (t, 0), false, worldent);
 		}
+		R_EndBatch (b);
 	}
-	R_EndBatch (b);
 }

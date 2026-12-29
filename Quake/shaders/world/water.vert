@@ -19,18 +19,17 @@ layout(location=6) out vec4 out_prevclip;
 
 void main()
 {
-	Call call = call_data[DRAW_ID];
+	Call call = call_data[WATER_DRAW_ID];
 	int instance_id = GET_INSTANCE_ID(call);
 	Instance instance = instance_data[instance_id];
 // teleporters' look: the surface drawn towards its centre (TeleportLook)
 	vec3 position = LiquidKind(call.flags) == 3u ? in_surfacecentre + (in_pos - in_surfacecentre) * TeleportLook.x : in_pos;
 	vec3 pos = Transform(position, instance);
-	gl_Position = ViewProj * vec4(pos, 1.0);
-	if (in_swellpin > 0.) // QVR: the geometric waves (vr/vr_water.cpp); out_pos stays the flat surface's
-		gl_Position = ViewProj * vec4(LiquidDisplace(pos, in_swellpin, LiquidKind(call.flags)), 1.0);
+	vec3 surface = LiquidDisplace(pos, in_swellpin, LiquidKind(call.flags));
+	gl_Position = ViewProj * vec4(surface, 1.0);
 	out_prevclip = vec4(0.0); // QVR: temporal AA: where it was a frame ago (the waves as now)
 	if (QVR_MOTION)
-		out_prevclip = PrevViewProj * vec4(in_swellpin > 0. ? LiquidDisplace(TransformPrev(position, instance), in_swellpin, LiquidKind(call.flags)) : TransformPrev(position, instance), 1.0);
+		out_prevclip = PrevViewProj * vec4(in_swellpin > 0. ? surface : TransformPrev(position, instance), 1.0);
 	out_rim = in_swellpin; // QVR
 	out_uv = in_uv.xy;
 	out_pos = pos - EyePos;

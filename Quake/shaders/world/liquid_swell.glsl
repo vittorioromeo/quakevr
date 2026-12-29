@@ -86,8 +86,10 @@ vec3 LiquidDisplace(vec3 pos, float rim, uint kind)
 {
 	if (rim <= 0. || (Water2.w <= 0. && Ripple.x <= 0.))
 		return pos;
-	float pin = smoothstep(1.0, 33.0, rim);
 	float fade = 1.0 - smoothstep(512.0, 1024.0, distance(pos, EyePos));
+	if (fade == 0.) // beyond the swells, splashes and shoreline lift
+		return pos;
+	float pin = smoothstep(1.0, 33.0, rim);
 	float swell = LiquidSwell(pos.xy, kind).z * pin * fade;
 	float rip = Ripple.w > 0. ? LiquidRipples(pos, kind, 0.).z * Ripple.w * pin * fade : 0.;
 	// a ripple's crest (or trough) kept off the eye: not within 6 units of its height where it is, more further out

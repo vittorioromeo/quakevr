@@ -405,7 +405,7 @@ typedef struct bmodel_batch_s {
 	uint8_t		list;
 	bool		solid;			// BL_OPAQUE: not a fence (vr_world_fragments counts these)
 	bool		noshade;		// only in the pre-pass (vr_debug_group_draw)
-	bool		mesh;			// the liquids' wave mesh: its own vertices, indices and commands
+	int			meshcmds;		// indirect commands sharing one wave mesh material, or 0 for ordinary draws
 	int			first, count;	// its calls
 	int			firstcmd;		// mesh: the first of meshcmds
 	// drawn from the textures' arrays (iw/r_world_arrays.c):
@@ -1299,13 +1299,13 @@ static void R_DrawBModelBatch (qvk_cmd *c, const bmodel_batch_t *b, const qvk_st
 		.indices = {gl_bmodel_ibo, 0, bplan.indexbytes},
 		.indexbytes = 4,
 		.zrange = zrange,
-		.numindirect = (uint32_t) b->count,
+		.numindirect = (uint32_t) (b->meshcmds ? b->meshcmds : b->count),
 	};
-	const qvk_range cmds = b->mesh ? bplan.meshcmdbuf : bplan.cmdbuf;
+	const qvk_range cmds = b->meshcmds ? bplan.meshcmdbuf : bplan.cmdbuf;
 	COMPILE_TIME_ASSERT (first_call_first, offsetof (qvk_block_sky_cubemap, FirstCall) == 0 && offsetof (qvk_block_world, FirstCall) == 0);
-	block.FirstCall = b->first;
-	d.indirect = (qvk_range) {cmds.buf, cmds.ofs + (uint32_t) (b->mesh ? b->firstcmd : b->first) * stride, (uint32_t) b->count * stride};
-	if (b->mesh)
+	block.FirstCall = b->meshcmds ? ~b->first : b->first; // WATER_DRAW_ID: one material for the whole mesh batch
+	d.indirect = (qvk_range) {cmds.buf, cmds.ofs + (uint32_t) (b->meshcmds ? b->firstcmd : b->first) * stride, d.numindirect * stride};
+	if (b->meshcmds)
 		VR_WaterMeshBuffers (&d.vertices[0], &d.indices);
 	if (b->arrays)
 	{
