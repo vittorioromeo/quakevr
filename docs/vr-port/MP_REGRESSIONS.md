@@ -101,6 +101,29 @@ foreach ($scenario in 'split_lifecycle','split_render','split_transition','split
   Measure frame times on target hardware with multiple views and active bodies before drawing
   conclusions about VR latency.
 
+## Windows memory across map changes
+
+The Windows mimalloc build commits pages on demand. Set `MIMALLOC_PAGE_COMMIT_ON_DEMAND=0`
+before launching for an eager-commit comparison. Check the effective setting with `vr_heap stats`.
+Large, sparsely occupied size classes retained committed memory across map changes even after
+the old map's objects had been released.
+
+Two 45-minute runs of the same executable used `soak --soak-minutes 45 --soak-change 5,10,15,20,25,30,35,40`.
+These are committed heap sizes in MB after collection, from minute 2 to minute 45.
+
+| Policy | Server | Client A | Client B |
+|---|---:|---:|---:|
+| Eager | 497.5 → 492.0 | 550.8 → 608.0 | 548.3 → 611.8 |
+| On demand | 398.1 → 393.3 | 380.0 → 409.0 | 387.3 → 415.2 |
+
+Both clients exceeded the 48 MB growth limit with eager commitment. The on-demand run passed
+all memory and pace checks and missed the initial combat check by one frag (4 in 10 seconds).
+The fights vary between runs. Live bytes and committed bytes can move independently.
+
+Four paired unpaced AI runs per map and setting measured frame p99 of 27.85 → 28.33 ms
+on `ad_tears` and 2.88 → 3.14 ms on `e4m7`. Mean frame times were 11.30 → 11.30 ms and
+1.30 → 1.32 ms respectively. The change trades some page commitment work for less memory.
+
 ## Listen-server performance
 
 Use a private installation with registered id1 data, both mission packs and quakevr.

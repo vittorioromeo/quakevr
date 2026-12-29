@@ -242,6 +242,10 @@ static __declspec(noinline) int qvrHeapInit(void)
         // thread next allocates: the pool's idle workers kept 0.3 to 1 GB after warden's load). The environment's
         // MIMALLOC_PURGE_DELAY still wins; vr_heap_purge_delay changes it in game. archive/ROUND21.md, "mimalloc".
         mi_option_set_default(mi_option_purge_delay, 0);
+        // A partially used size class can otherwise commit several MB for a single live
+        // block on each worker. Grow those pages as needed across level changes.
+        // MIMALLOC_PAGE_COMMIT_ON_DEMAND=0 restores eager page commitment.
+        mi_option_set_default(mi_option_page_commit_on_demand, 1);
     }
     __atomic_store_n(&qvrHeapMode, mode, __ATOMIC_RELEASE);
     return mode;
