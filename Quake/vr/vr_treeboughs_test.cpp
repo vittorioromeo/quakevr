@@ -535,6 +535,11 @@ void testFrame()
             }
             if (t.step == Step::Rest3)
             {
+                const glm::vec3 hit  = glm::mix(t.was.root, t.was.tip, 0.78f);
+                const glm::vec3 high = hit + glm::vec3{0.f, 0.f, 32.f}, low = hit - glm::vec3{0.f, 0.f, 32.f};
+                check(shot(high, low, 0.f) == 0 && info(t.bough).cut == 0, "shot cuts disabled leave the bough whole");
+                const int shotCells = shot(high, low, 1.f);
+                check(shotCells > 1 && info(t.bough).cut > 1, va("a shot through the stem drops %d cells", shotCells));
                 t.told          = static_cast<float>(grass::cut::stats().spawned);
                 const int cells = cutAcross(t.was, 0.55f);
                 check(cells > 4 && info(t.bough).cut > 0, va("a blade across it cuts %d cells of needles", cells));

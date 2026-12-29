@@ -4133,7 +4133,7 @@ QVR_TUNABLE_SLIDER(vr_moss_sway, "Sway", 0.0f, 4.0f, 0.1f, "x%.1f", 0.0f, 10.0f,
 QVR_TUNABLE_SLIDER(vr_moss_push, "Push", 0.0f, 3.0f, 0.05f, "x%.2f", 0.0f, 6.0f, "How far you, monsters, props and your hands push it aside, times (vr_moss_push).")
 QVR_TUNABLE_SLIDER(vr_moss_push_you, "Push: Your Body", 0.0f, 48.0f, 1.0f, "%.0f u", 0.0f, 128.0f, "Your body's push round it (monsters: their size's) (vr_moss_push_you).")
 QVR_TUNABLE_SLIDER(vr_moss_push_hand, "Push: Hands", 0.0f, 4.0f, 0.1f, "x%.1f", 0.0f, 10.0f, "Your hands' push and what they hold, times the grass's hand radius (vr_moss_push_hand).")
-QVR_TUNABLE_CYCLE(vr_moss_cut, "Cut by Blades", "A blade (axe, knife, chainsaw...) swung through a strand cuts it; the piece falls (vr_moss_cut).", {0.0f, "Off"}, {1.0f, "On"})
+QVR_TUNABLE_CYCLE(vr_moss_cut, "Cut Strands", "Blades, bullets and fast projectiles cut through moss. The pieces fall (vr_moss_cut).", {0.0f, "Off"}, {1.0f, "On"})
 QVR_TUNABLE_SLIDER(vr_moss_cut_speed, "Cut: Blade Speed", 0.0f, 400.0f, 10.0f, "%.0f u/s", 0.0f, 2000.0f, "A blade moving slower than this pushes the strands; faster, it cuts them (vr_moss_cut_speed).")
 QVR_TUNABLE_CYCLE(vr_moss_burn, "Burns", "Explosions and flames burn the strands near them, charred and shorter; the burn stays (vr_moss_burn).", {0.0f, "Off"}, {1.0f, "On"})
 QVR_TUNABLE_SLIDER(vr_moss_burn_blast, "Burn: Explosion Reach", 0.0f, 256.0f, 5.0f, "%.0f u", 0.0f, 512.0f, "An explosion burns the strands this near it (vr_moss_burn_blast).")

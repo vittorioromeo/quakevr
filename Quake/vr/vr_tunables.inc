@@ -4197,7 +4197,7 @@ QVR_TUNABLE(vr_moss_sway, "1") // the wind's sway, times the grass's wind (Grass
 QVR_TUNABLE(vr_moss_push, "1") // how far bodies push it aside, times
 QVR_TUNABLE(vr_moss_push_you, "16") // units: your body's push round it (monsters: their size's)
 QVR_TUNABLE(vr_moss_push_hand, "1") // your hands' and what they hold: times the grass's hand radius (vr_grass_hand_radius)
-QVR_TUNABLE(vr_moss_cut, "1") // 1: a blade swung through a strand cuts it (the piece falls)
+QVR_TUNABLE(vr_moss_cut, "1") // 1: blades, bullets and fast projectiles cut strands
 QVR_TUNABLE(vr_moss_cut_speed, "80") // units/s: a blade moving slower than this pushes the strands, faster cuts them
 QVR_TUNABLE(vr_moss_burn, "1") // 1: explosions and flames burn the strands near them (the burn stays)
 QVR_TUNABLE(vr_moss_burn_blast, "110") // units: an explosion burns the strands this near it

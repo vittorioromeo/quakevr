@@ -2335,11 +2335,17 @@ void testPlaced()
         hot::testClear();
     }
     {
-        // cutburn: a shot's line through the moss flicks it (short-lived pushers along it); one far off nothing
-        const glm::vec3 mid0  = root - glm::vec3{0.f, 0.f, 6.f};
-        const za::U32   made0 = gusts.made;
-        const int       near  = shotLine(mid0 - glm::vec3{60.f, 0.f, 0.f}, mid0 + glm::vec3{60.f, 0.f, 0.f});
-        const int       far   = shotLine(mid0 + glm::vec3{-60.f, 0.f, 3000.f}, mid0 + glm::vec3{60.f, 0.f, 3000.f});
+        glm::vec3       fresh{0.f};
+        float           length = 0.f;
+        const bool      found  = pickStrand(root, [](const glm::vec3&) { return true; }, fresh, length);
+        const glm::vec3 mid0   = found ? fresh - glm::vec3{0.f, 0.f, length * 0.5f} : root;
+        const za::U32   made0  = gusts.made;
+        const auto      before = state.stats.cuts;
+        const int       near   = shotLine(mid0 - glm::vec3{60.f, 0.f, 0.f}, mid0 + glm::vec3{60.f, 0.f, 0.f});
+        const auto      after  = state.stats.cuts;
+        const int       far    = shotLine(mid0 + glm::vec3{-60.f, 0.f, 3000.f}, mid0 + glm::vec3{60.f, 0.f, 3000.f});
+        check(found && after > before && state.stats.cuts == after,
+              "a shot severs the strands it crosses, a miss leaves them alone");
         check(near > 0 && far == 0 && gusts.made == made0 + static_cast<za::U32>(near),
               va("a shot's line through the moss flicks it (%d pushers along it), one far off nothing (%d)", near, far));
     }
@@ -2489,16 +2495,23 @@ void burn(const glm::vec3& pos, const float radius)
     }
 }
 
+bool takesShots()
+{
+    return vr_moss.value != 0.f && cl.worldmodel && state.model == cl.worldmodel && !state.chunks.empty();
+}
+
 int shotLine(const glm::vec3& from, const glm::vec3& to)
 {
     const float len = glm::length(to - from);
-    if (state.chunks.empty() || len < 1.f)
+    if (!takesShots() || len < 0.001f)
     {
         return 0;
     }
-    const glm::vec3 dir   = (to - from) / len;
-    const int       steps = za::min(static_cast<int>(len / 12.f), 512);
-    int             made  = 0;
+    const glm::vec3 dir = (to - from) / len;
+    if (vr_moss_cut.value != 0.f)
+        (void)cutAlong(from, to, dir * 300.f);
+    const int steps = za::min(static_cast<int>(len / 12.f), 512);
+    int       made  = 0;
     for (int i = 0; i <= steps && made < GUST_MOST / 2; ++i)
     {
         const glm::vec3 p = from + dir * (static_cast<float>(i) * 12.f);

@@ -1,6 +1,7 @@
 // vr_grasscut.cpp -- cutting the grass with a blade (grasscut; vr_grasscut.hpp).
 
 #include "vr_grasscut.hpp"
+#include "vr_amb_moss.hpp"
 #include "Zancle/Math/Atan2.hpp"
 #include "vr_carvedecor.hpp"
 #include "vr_flatplay.hpp"
@@ -666,14 +667,17 @@ void frame(const SeatStep& seat, const WorldStep* world)
     {
         clearClips();
     }
-    if (!cutsAny())
+    const bool blades = cutsAny();
+    const bool moss   = ambmoss::takesShots();
+    if (!blades)
     {
         blade.had[0] = blade.had[1] = false;
-        return;
+        if (!moss)
+            return;
     }
     const double t0      = Sys_DoubleTime();
     const int    spawned = st.spawnsThisFrame;
-    for (int h = 0; h < 2; ++h)
+    for (int h = 0; blades && h < 2; ++h)
     {
         glm::vec3  a{0.f}, b{0.f}, vel{0.f};
         const bool held = grass::grasshands::bladeSweep(h, 0.f, a, b, vel); // (any speed: the threshold below)
@@ -703,19 +707,25 @@ void frame(const SeatStep& seat, const WorldStep* world)
     }
     // A projectile might be visible only to this seat. The shared history
     // suppresses duplicate shots without advancing clippings more than once.
-    if (vr_grass_cut_shot.value > 0.f)
+    const bool foliage = blades && vr_grass_cut_shot.value > 0.f;
+    if (foliage || moss)
     {
         st.movers.visit(view,
                         0.f,
-                        [](const qmodel_t&, const glm::vec3& from, const glm::vec3& at, float dist2, float dt)
+                        [foliage, moss](const qmodel_t&, const glm::vec3& from, const glm::vec3& at, float dist2, float dt)
         {
             const float minMove = 400.f * dt;
             if (dist2 > minMove * minMove)
             {
-                (void)shotLine(from, at);
+                if (moss)
+                    (void)ambmoss::shotLine(from, at);
+                if (foliage)
+                    (void)shotLine(from, at);
             }
         });
     }
+    if (!blades)
+        return;
     if (!world)
     {
         // Refresh the draw list for new clippings without advancing old ones twice.

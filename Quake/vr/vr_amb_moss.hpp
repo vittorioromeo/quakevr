@@ -40,9 +40,9 @@ void testFrame(); // vr_moss_test's steps, once a host frame
 
 // An explosion at `pos` (cl_tent.c, VR_MossBurn): the strands within vr_moss_burn_blast times `scale` burnt.
 void burn(const glm::vec3& pos, float radius);
-// A hitscan shot's line (vr_weaponfx.cpp parseTracer; cutburn): short-lived pushers where it goes through the moss, the
-// strands flicked aside and swinging back (the moss is cut only by blades). The pushers made.
-int shotLine(const glm::vec3& from, const glm::vec3& to);
+// Shots and fast projectiles sever strands on their path and flick the adjacent ones. Returns the pushers made.
+[[nodiscard]] bool takesShots();
+int                shotLine(const glm::vec3& from, const glm::vec3& to);
 // geomodphys (vr_carvedecor.hpp): the strands left out because a carve took their ceiling, since the start.
 [[nodiscard]] za::U32 carvedStrandsDropped();
 // ... the live chunks' strands rooted within `r` of `p`: `all`, `shown` (not cut away; `first`: the first's root).

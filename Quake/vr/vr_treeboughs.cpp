@@ -574,11 +574,6 @@ void cutCell(Bough& b, Grid& g, const int cell, const glm::vec3& vel)
 // tip, its twigs go out from it to both sides, nearer the tip the farther from the stem.
 constexpr float STEM_U = 0.4935f, STEM_TOP = 0.3f, TWIG_SLOPE = 0.46f;
 
-[[nodiscard]] constexpr bool stemCell(const int cell)
-{
-    return (cell % SIDE == SIDE / 2 - 1 || cell % SIDE == SIDE / 2) && cell / SIDE >= static_cast<int>(STEM_TOP * SIDE);
-}
-
 // Whether needles hang on the bough still: their way along their twig to the stem, and down it to the foot, uncut.
 [[nodiscard]] bool hangs(const Grid& g, const int cell)
 {
@@ -607,7 +602,7 @@ constexpr float STEM_U = 0.4935f, STEM_TOP = 0.3f, TWIG_SLOPE = 0.46f;
     return true;
 }
 
-// After a blade's cut: what no longer hangs on the bough falls, as a grass blade's top does. Returns the cells.
+// After a cut: what no longer hangs on the bough falls, as a grass blade's top does. Returns the cells.
 int dropLoose(Bough& b, Grid& g, const glm::vec3& vel)
 {
     bool loose[CELLS];
@@ -1119,7 +1114,13 @@ void shutdown()
     gpu() = Gpu{};
 }
 
-int cut(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const glm::vec3& b1, const glm::vec3& vel)
+// A shot is one segment of a blade sweep. Both can sever a stem and release the twigs it supports.
+static int cutPath(const glm::vec3& a0,
+                   const glm::vec3& b0,
+                   const glm::vec3& a1,
+                   const glm::vec3& b1,
+                   const glm::vec3& vel,
+                   const float      share)
 {
     if (!any())
     {
@@ -1127,10 +1128,10 @@ int cut(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const glm
     }
     const glm::vec3 lo = glm::min(glm::min(a0, b0), glm::min(a1, b1)), hi = glm::max(glm::max(a0, b0), glm::max(a1, b1));
     const float moved = za::max(glm::length(a1 - a0), glm::length(b1 - b0));
-    const int   steps = za::clamp(static_cast<int>(za::ceil(moved / (REACH_HALF * 2.f))), 1, MOST_STEPS);
+    const int   steps = za::clamp(static_cast<int>(za::ceil(moved / (REACH_HALF * 2.f))), 0, MOST_STEPS);
     int         cells = 0;
     boughsMeeting([&](const glm::vec3& l, const glm::vec3& h, const float by)
-    { return meets(lo, hi, REACH_HALF + by, l, h); },
+    { return steps ? meets(lo, hi, REACH_HALF + by, l, h) : lineMeets(a0, b0, REACH_HALF + by, l, h); },
                   [&](const int number, Bough& b)
     {
         Grid& g   = gridOf(number);
@@ -1144,10 +1145,13 @@ int cut(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const glm
             const glm::vec3 p = bentAt(b, g.at[i]);
             for (int k = 0; k <= steps; ++k)
             {
-                const float     s = static_cast<float>(k) / static_cast<float>(steps);
+                const float     s = steps ? static_cast<float>(k) / static_cast<float>(steps) : 0.f;
                 const glm::vec3 d = p - geom::closestOnSegment(p, a0 + (a1 - a0) * s, b0 + (b1 - b0) * s);
                 if (glm::dot(d, d) < REACH_HALF * REACH_HALF)
                 {
+                    if (share < 1.f &&
+                        hash01(static_cast<za::U32>(number * CELLS + i), static_cast<za::U32>(g.cuts)) >= share)
+                        break;
                     cutCell(b, g, i, vel);
                     ++got;
                     break;
@@ -1165,36 +1169,17 @@ int cut(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const glm
     return cells;
 }
 
+int cut(const glm::vec3& a0, const glm::vec3& b0, const glm::vec3& a1, const glm::vec3& b1, const glm::vec3& vel)
+{
+    return cutPath(a0, b0, a1, b1, vel, 1.f);
+}
+
 int shot(const glm::vec3& from, const glm::vec3& to, const float share)
 {
-    if (!any())
-    {
+    const float len = glm::length(to - from);
+    if (share <= 0.f || len < 0.001f)
         return 0;
-    }
-    int cells = 0;
-    boughsMeeting([&](const glm::vec3& l, const glm::vec3& h, const float by)
-    { return lineMeets(from, to, REACH_HALF + by, l, h); },
-                  [&](const int number, Bough& b)
-    {
-        Grid& g = gridOf(number);
-        for (int i = 0; i < CELLS; ++i)
-        {
-            if (!g.has[i] || g.cut[i] || stemCell(i)) // (a bullet takes needles, not the bough)
-            {
-                continue;
-            }
-            const glm::vec3 p = bentAt(b, g.at[i]);
-            const glm::vec3 d = p - geom::closestOnSegment(p, from, to);
-            if (glm::dot(d, d) < REACH_HALF * REACH_HALF &&
-                hash01(static_cast<za::U32>(number * CELLS + i), static_cast<za::U32>(g.cuts)) < share)
-            {
-                cutCell(b, g, i, glm::normalize(to - from + glm::vec3{0.f, 0.f, 0.001f}) * 300.f);
-                ++cells;
-                return; // (a bullet: one hole a bough)
-            }
-        }
-    });
-    return cells;
+    return cutPath(from, to, from, to, (to - from) * (300.f / len), share);
 }
 
 int burn(const glm::vec3& at, const float radius, const bool blast)
