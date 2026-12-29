@@ -19,7 +19,7 @@ for N in $COUNTS; do
     LOG=$S/seat_local_test_$N.log
     bash $KIT/run.sh $AGENT -Sound -ExtraArgs "-flatscreenmode -noudp" -QuitOn "seat_local_test: [0-9]+ passed" -Timeout 400 -Out "$S/seatlocal_$N.png" \
         -Filter "^seat_local_test|seat_join|audio driver|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
-        -Script "volume 0.5; bgmvolume 0; deathmatch 0; coop 1; skill 1; maxplayers 4; vr_seat_local_test $N sound; map e1m1" > "$LOG" 2>&1
+        -Script "volume 0.5; bgmvolume 0; deathmatch 0; coop 1; vr_mp_friendly_fire 1; skill 1; maxplayers 4; vr_seat_local_test $N sound; map e1m1" > "$LOG" 2>&1
     echo "== $N seats"
     grep -a "seat_local_test: FAIL\|seat_local_test: [0-9]* passed\|audio driver\|Host_Error\|SV_Error\|Sys_Error\|ENGINE CRASH" "$LOG"
     V=$(grep -a "seat_local_test: [0-9]* passed" "$LOG" | tail -1)

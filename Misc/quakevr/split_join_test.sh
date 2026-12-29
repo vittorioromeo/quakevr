@@ -17,7 +17,7 @@ P=0; F=0
 for RUN in 2:coop 3:dm 4:coop 4:dm; do
     N=${RUN%%:*}; MODE=${RUN##*:}
     LOG=$S/split_join_test_$N$MODE.log
-    bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -QuitOn "split_join_test: [0-9]+ passed" -Timeout 240 -Clean \
+    bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "split_join_test: [0-9]+ passed" -Timeout 240 -Clean \
         -Out "$SHOTS/${PREFIX}_$N$MODE.png" \
         -Filter "^split_join_test|^seat |^splitscreen:|seat_join|Host_Error|SV_Error|Sys_Error" \
         -Script "vr_split_join_test $N $MODE" > "$LOG" 2>&1

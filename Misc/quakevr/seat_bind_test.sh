@@ -17,7 +17,7 @@ P=0; F=0
 for MODE in edit check; do
     LOG=$S/seat_bind_test_$MODE.log
     if [ $MODE = edit ]; then PRE=""; ARG=""; OUT="-Out $SHOTS/split20_bind.png"; else PRE="exec seatbind_test.cfg;"; ARG=" check"; OUT=""; fi
-    bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -QuitOn "seat_bind_test: [0-9]+ passed" -Timeout 240 -Clean $OUT \
+    bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "seat_bind_test: [0-9]+ passed" -Timeout 240 -Clean $OUT \
         -Filter "^seat_bind_test|seat_join|Host_Error|SV_Error|Sys_Error" \
         -Script "$PRE deathmatch 0; coop 1; maxplayers 4; vr_seat_bind_test$ARG; map e1m1" > "$LOG" 2>&1
     echo "== $MODE"

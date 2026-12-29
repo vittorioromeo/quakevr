@@ -12,7 +12,7 @@ KIT=C:/OHWorkspace/qvr-kit
 S=C:/OHWorkspace/qvr-agents/$AGENT/scratch
 mkdir -p "$S"
 LOG=$S/flat_bodyview_test.log
-bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -QuitOn "flat_bodyview_test: [0-9]+ passed" -Timeout 180 \
+bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "flat_bodyview_test: [0-9]+ passed" -Timeout 180 \
     -Filter "^flat_bodyview_test|^flatbodyview|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
     -Script "map vrtesthall; god; notarget; wait15; vr_flat_bodyview_test $TRACE" > "$LOG" 2>&1
 grep -a "^flat_bodyview_test\|Host_Error\|SV_Error\|Sys_Error\|ENGINE CRASH" "$LOG"

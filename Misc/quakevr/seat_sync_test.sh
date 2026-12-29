@@ -37,6 +37,7 @@ for PART in $PARTS; do
     MAP=e1m1
     if [ "$PART" = rope ]; then MAP=vrropes; fi
     SET=""
+    if [ "$PART" = wounds ] || [ "$PART" = woundmatch ]; then SET="vr_mp_friendly_fire 1;"; fi
     if [ "$PART" = flatslide ]; then MAP=vrtesthall; SET="vr_flat_holsters 0; cl_alwaysrun 1; vr_stamina_speed 0; vr_flat_slide_stamina 0; $SEAT_SLIDE_SET"; fi
     LOG=$S/seat_sync_test_$PART.log
     bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "seat_sync_test: [0-9]+ passed" -Timeout 300 -Out "$S/splitsync_$PART.png" \

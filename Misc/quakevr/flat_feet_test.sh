@@ -13,7 +13,7 @@ WT=C:/OHWorkspace/qvr-agents/$AGENT
 S=$WT/scratch
 mkdir -p "$S"
 LOG=$S/flat_feet_test.log
-bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -QuitOn "flat_feet_test: [0-9]+ passed" -Timeout 300 \
+bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "flat_feet_test: [0-9]+ passed" -Timeout 300 \
     -Out "$S/flatfeet_split.png" -Filter "^flat_feet_test|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
     -Script "deathmatch 0; coop 1; maxplayers 4; vr_flat_feet_test; map vrtesthall" > "$LOG" 2>&1
 grep -a "flat_feet_test\|Host_Error\|SV_Error\|Sys_Error\|ENGINE CRASH" "$LOG"

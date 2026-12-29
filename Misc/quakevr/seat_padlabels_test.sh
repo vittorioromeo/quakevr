@@ -13,7 +13,7 @@ mkdir -p "$S"
 LOG=$S/seat_padlabels_test.log
 OUTARG=()
 if [ -n "$OUT" ]; then OUTARG=(-Out "$OUT" -Clean); fi
-bash $KIT/run.sh $AGENT "${OUTARG[@]}" -ExtraArgs "-flatscreenmode" -QuitOn "seat_padlabels_test: [0-9]+ passed" -Timeout 300 \
+bash $KIT/run.sh $AGENT "${OUTARG[@]}" -ExtraArgs "-flatscreenmode -noudp" -QuitOn "seat_padlabels_test: [0-9]+ passed" -Timeout 300 \
     -Filter "^seat_padlabels_test|seat_join|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
     -Script "volume 0; bgmvolume 0; deathmatch 0; coop 1; maxplayers 4; vr_seat_padlabels_test; map e1m1" > "$LOG" 2>&1
 grep -a "seat_padlabels_test\|Host_Error\|SV_Error\|Sys_Error\|ENGINE CRASH" "$LOG"

@@ -13,7 +13,7 @@ S=$WT/scratch
 SHOTS=${2:-$S}
 mkdir -p "$S"
 LOG=$S/seat_view_test.log
-bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -QuitOn "seat_view_test: [0-9]+ passed" -Timeout 300 -Clean \
+bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "seat_view_test: [0-9]+ passed" -Timeout 300 -Clean \
     -Out "$SHOTS/splitview_shots.png" \
     -Filter "^seat_view_test|^seat [0-9]|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
     -Script "deathmatch 0; coop 1; maxplayers 4; vr_seat_view_test; map vrteleporters" > "$LOG" 2>&1

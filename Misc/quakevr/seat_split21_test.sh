@@ -9,7 +9,7 @@ KIT=C:/OHWorkspace/qvr-kit
 S=C:/OHWorkspace/qvr-agents/$AGENT/scratch
 mkdir -p "$S"
 LOG=$S/seat_split21_test.log
-bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -QuitOn "seat_split21_test: [0-9]+ passed" -Timeout 300 \
+bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "seat_split21_test: [0-9]+ passed" -Timeout 300 \
     -Filter "^seat_split21_test|seat_join|Host_Error|SV_Error|Sys_Error|ENGINE CRASH" \
     -Script "volume 0; bgmvolume 0; deathmatch 0; coop 1; maxplayers 4; vr_seat_split21_test; map e1m1" > "$LOG" 2>&1
 grep -a "seat_split21_test\|Host_Error\|SV_Error\|Sys_Error\|ENGINE CRASH" "$LOG"

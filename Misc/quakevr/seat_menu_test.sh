@@ -20,7 +20,7 @@ P=0; F=0
 for MODE in coop dm; do
     LOG=$S/seat_menu_test_$MODE.log
     if [ $MODE = coop ]; then RULES="deathmatch 0; coop 1"; else RULES="coop 0; deathmatch 1"; fi
-    bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode" -QuitOn "seat_menu_test: [0-9]+ passed" -Timeout 240 -Clean \
+    bash $KIT/run.sh $AGENT -ExtraArgs "-flatscreenmode -noudp" -QuitOn "seat_menu_test: [0-9]+ passed" -Timeout 240 -Clean \
         -Out "$SHOTS/${PREFIX}_$MODE.png" \
         -Filter "^seat_menu_test|^seat |seat_join|Host_Error|SV_Error|Sys_Error" \
         -Script "$RULES; maxplayers 4; vr_seat_menu_test; map e1m1" > "$LOG" 2>&1
