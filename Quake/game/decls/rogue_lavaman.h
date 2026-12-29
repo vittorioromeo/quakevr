@@ -14,7 +14,7 @@ void lavaman_run ();
 void lavaman_charge (game::Ent);
 void lavaman_pain (game::Ent, game::Ent, float);
 void lavaman_touch ();
-void lavaman_missile (game::Ent, float);
-void lavaman_awake (game::Ent);
-void monster_lava_man (game::Ent);
+void lavaman_missile (game::Ent self, float);
+void lavaman_awake (game::Ent self);
+void monster_lava_man (game::Ent self);
 } // namespace qc

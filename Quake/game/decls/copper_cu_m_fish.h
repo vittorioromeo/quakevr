@@ -7,14 +7,14 @@
 namespace qc
 {
 void cu_fish_melee ();
-float cu_fish_checkdash (game::Ent);
+float cu_fish_checkdash (game::Ent self);
 void cu_fish_checkcontinuedash ();
-void cu_f_dash (game::Ent);
+void cu_f_dash (game::Ent self);
 void cu_f_attack ();
-void cu_fish_pain (game::Ent, game::Ent, float);
-void cu_fish_throwgib (game::Ent);
-void cu_fish_gib (game::Ent);
-void cu_fish_die (game::Ent);
+void cu_fish_pain (game::Ent self, game::Ent, float);
+void cu_fish_throwgib (game::Ent self);
+void cu_fish_gib (game::Ent self);
+void cu_fish_die (game::Ent self);
 float cu_fish_check_attack ();
 void cu_monster_fish_spawn ();
 void cu_monster_fish_spawner ();

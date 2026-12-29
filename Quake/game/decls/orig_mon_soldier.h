@@ -6,7 +6,7 @@
 
 namespace qc
 {
-void army_pain (game::Ent, game::Ent, float);
+void army_pain (game::Ent self, game::Ent, float);
 void army_burst_round ();
 void army_burst ();
 void army_fire ();

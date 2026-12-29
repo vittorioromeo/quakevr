@@ -7,18 +7,18 @@
 
 namespace qc
 {
-void ad_wraith_create_attachment (game::Ent);
-void ad_wraith_finish_attachment (game::Ent);
-void ad_wraith_remove_attachment (game::Ent);
-void ad_debuff_fade (game::Ent);
-void ad_wraith_debuff_chunk (game::Ent);
-void ad_wraith_debuff_shrink (game::Ent);
-void ad_wraith_fire_touch (game::Ent);
-void ad_wraith_fire_think (game::Ent);
+void ad_wraith_create_attachment (game::Ent self);
+void ad_wraith_finish_attachment (game::Ent self);
+void ad_wraith_remove_attachment (game::Ent self);
+void ad_debuff_fade (game::Ent self);
+void ad_wraith_debuff_chunk (game::Ent self);
+void ad_wraith_debuff_shrink (game::Ent self);
+void ad_wraith_fire_touch (game::Ent self);
+void ad_wraith_fire_think (game::Ent self);
 void ad_wraith_debuff_explode (glm::vec3);
 void ad_wraith_debuff_trail ();
-void ad_wraith_debuffball (game::Ent, game::Ent, glm::vec3, glm::vec3, float);
-void ad_wraith_debuff (game::Ent, glm::vec3, float);
+void ad_wraith_debuffball (game::Ent self, game::Ent, glm::vec3, glm::vec3, float);
+void ad_wraith_debuff (game::Ent self, glm::vec3, float);
 void ad_wraith_nailball (game::Ent, glm::vec3, float);
 void ad_wraith_firenails (game::Ent, glm::vec3);
 void ad_Setup_WraithEgg (game::Ent, glm::vec3, float);

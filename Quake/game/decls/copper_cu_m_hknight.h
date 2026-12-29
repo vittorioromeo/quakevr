@@ -9,13 +9,13 @@ namespace qc
 {
 float cu_hkCheckCharge ();
 float cu_hkCheckContinueCharge ();
-void cu_hknight_die (game::Ent);
-void cu_hknight_bolt (game::Ent, glm::vec3, glm::vec3);
-void cu_hknight_shot (game::Ent, float, float);
-void cu_hknight_shot2 (game::Ent, float);
-void cu_hk_idle_sound (game::Ent);
-void cu_hknight_pain_go (game::Ent);
-void cu_hknight_pain (game::Ent, game::Ent, float);
+void cu_hknight_die (game::Ent self);
+void cu_hknight_bolt (game::Ent self, glm::vec3, glm::vec3);
+void cu_hknight_shot (game::Ent self, float, float);
+void cu_hknight_shot2 (game::Ent self, float);
+void cu_hk_idle_sound (game::Ent self);
+void cu_hknight_pain_go (game::Ent self);
+void cu_hknight_pain (game::Ent self, game::Ent, float);
 void cu_hknight_melee ();
 void cu_hknight_ranged ();
 void cu_monster_hell_knight_spawn ();

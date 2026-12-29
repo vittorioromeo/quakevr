@@ -6,11 +6,11 @@
 
 namespace qc
 {
-void cu_army_pain (game::Ent, game::Ent, float);
-void cu_army_aim (game::Ent);
+void cu_army_pain (game::Ent self, game::Ent, float);
+void cu_army_aim (game::Ent self);
 void cu_army_fire ();
-float cu_SoldierCheckAttack (game::Ent);
-void cu_army_die (game::Ent);
+float cu_SoldierCheckAttack (game::Ent self);
+void cu_army_die (game::Ent self);
 void cu_monster_army_spawn ();
 void cu_monster_army_spawner ();
 void cu_monster_army ();

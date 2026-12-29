@@ -162,6 +162,7 @@ target_include_directories(ironwail PRIVATE "${CMAKE_CURRENT_LIST_DIR}/../game")
 # rebuilds its file in that build, one whose text stays rebuilds nothing.
 find_package(Python3 REQUIRED COMPONENTS Interpreter)
 set(QVR_GAME_VIEWS "${CMAKE_BINARY_DIR}/gameviews")
+file(GLOB QVR_GAME_DECLS CONFIGURE_DEPENDS "${QVR_GAME_DIR}/decls/*.h")
 set(QVR_GV_SCRIPT "${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/game_gview.py")
 set(QVR_GV_OUT "${QVR_GAME_VIEWS}/game_globaldefs.inc" "${QVR_GAME_VIEWS}/game_fielddefs.inc" "${QVR_GAME_VIEWS}/game_fieldofs.inc"
 	"${QVR_GAME_VIEWS}/game_framerows.inc")
@@ -175,7 +176,7 @@ endforeach()
 add_custom_command(OUTPUT "${QVR_GAME_VIEWS}/views.stamp"
 	COMMAND "${Python3_EXECUTABLE}" "${QVR_GV_SCRIPT}" --out "${QVR_GAME_VIEWS}"
 	COMMAND "${CMAKE_COMMAND}" -E touch "${QVR_GAME_VIEWS}/views.stamp"
-	DEPENDS ${QVR_GAME_SRC} "${QVR_GAME_DIR}/game_globals.h" "${QVR_GAME_DIR}/game_fields.h" "${QVR_GV_SCRIPT}"
+	DEPENDS ${QVR_GAME_SRC} ${QVR_GAME_DECLS} "${QVR_GAME_DIR}/game_globals.h" "${QVR_GAME_DIR}/game_fields.h" "${QVR_GV_SCRIPT}"
 		"${CMAKE_CURRENT_LIST_DIR}/vr_cvars.inc" "${CMAKE_CURRENT_LIST_DIR}/vr_agholds.inc" "${CMAKE_CURRENT_LIST_DIR}/vr_tunables.inc"
 		"${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/includes/gen_cvar_areas.py" "${CMAKE_CURRENT_LIST_DIR}/../../Misc/quakevr/includes/gen_tunable_areas.py"
 	BYPRODUCTS ${QVR_GV_OUT}

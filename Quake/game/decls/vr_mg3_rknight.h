@@ -9,7 +9,7 @@ namespace qc
 float MG3_RKnight_Available ();
 void MG3_RKnight_Precache ();
 void rknight_shot (float, float);
-void rk_idle_sound (game::Ent);
+void rk_idle_sound (game::Ent self);
 game::Str MG3_RKnight_SightSound ();
 void rknight_run ();
 void rknight_pain_sound (game::Ent);

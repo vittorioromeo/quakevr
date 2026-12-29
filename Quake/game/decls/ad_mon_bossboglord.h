@@ -7,11 +7,11 @@
 
 namespace qc
 {
-void ad_bogl_create_attachment (game::Ent);
-void ad_bogl_finish_attachment (game::Ent);
-void ad_bogl_remove_attachment (game::Ent);
-void ad_bogl_throwslime (game::Ent, glm::vec3, glm::vec3);
-void ad_bogl_slimeball (game::Ent, glm::vec3, glm::vec3, float, float);
+void ad_bogl_create_attachment (game::Ent self);
+void ad_bogl_finish_attachment (game::Ent self);
+void ad_bogl_remove_attachment (game::Ent self);
+void ad_bogl_throwslime (game::Ent self, glm::vec3, glm::vec3);
+void ad_bogl_slimeball (game::Ent self, glm::vec3, glm::vec3, float, float);
 void ad_bogl_lightning (game::Ent);
 void ad_bogl_casting (game::Ent, glm::vec3, glm::vec3, float);
 void ad_bogl_tetherattack ();

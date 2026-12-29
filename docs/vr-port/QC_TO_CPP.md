@@ -746,6 +746,11 @@ FTE 32-bit layout, so PR_LoadProgs, saves, MP and the engine's name lookups are 
   exactly; e1m1's `vr_mdl_dequant_check` gives the same runs and loops for every default model, 812 progs loops (810
   from the image: the statements' scan skipped tail-shared model strings, e.g. progs/lavaman.mdl, progs/v_hammer.mdl,
   progs/w_spike2.mdl; two test functions' models in VM-frame code are not seen).
+- **Function registration.** `game_gview.py` expands ordinary functions and tests from 519 declaration
+  ranges in `game_table.cpp` into `game_framerows.inc`. The same expansion gives the views their function numbers.
+  `QCPP_TESTS` still uses `QVR_TEST_FN` for each entry, so the release keeps each slot with a null function.
+  Builtins, special wrappers and functions with custom VM frames keep their explicit rows. The build checks
+  the first 25,229 slots against the original names and calling conventions. Append new functions after them.
 - **The CRC** (the save header's `progs %04x`, the welcome line) is the built progs' (CRC_Block, the same at every
   build of one exe); it only informs the save menu. `vr_qc_cpp_info` prints the counts, the flavour, CRC and bytes.
 - **Slot 1695** is `cvarh_vr_agrunt_ragfire_rate` by its definition; 1696's definition is gone (qglobals' `_1696`, a

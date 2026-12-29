@@ -7,19 +7,19 @@
 
 namespace qc
 {
-void ad_turretb_resetorigin (game::Ent);
-void ad_turretb_rotate (game::Ent, float);
-void ad_turretb_attvector (game::Ent, glm::vec3, glm::vec3);
-glm::vec3 ad_turretb_axischeck (game::Ent, glm::vec3);
-void ad_turretb_ai_return (game::Ent);
-glm::vec3 ad_turretb_ai_face (game::Ent, float);
+void ad_turretb_resetorigin (game::Ent self);
+void ad_turretb_rotate (game::Ent self, float);
+void ad_turretb_attvector (game::Ent self, glm::vec3, glm::vec3);
+glm::vec3 ad_turretb_axischeck (game::Ent self, glm::vec3);
+void ad_turretb_ai_return (game::Ent self);
+glm::vec3 ad_turretb_ai_face (game::Ent self, float);
 void ad_turretb_stand ();
 void ad_turretb_run ();
-void ad_turretb_laser (game::Ent, glm::vec3);
-void ad_turretb_fireframe (game::Ent);
-void ad_turretb_fire (game::Ent);
-glm::vec3 ad_turretb_spawnvec (game::Ent);
-void ad_turretb_pain (game::Ent, game::Ent, game::Ent, float);
+void ad_turretb_laser (game::Ent self, glm::vec3);
+void ad_turretb_fireframe (game::Ent self);
+void ad_turretb_fire (game::Ent self);
+glm::vec3 ad_turretb_spawnvec (game::Ent self);
+void ad_turretb_pain (game::Ent self, game::Ent, game::Ent, float);
 void ad_turretb_die ();
 void ad_monster_turretbal ();
 } // namespace qc

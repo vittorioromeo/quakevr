@@ -7,13 +7,13 @@
 namespace qc
 {
 void cu_tbaby_idle (game::Ent);
-float cu_tar_visible (game::Ent, game::Ent);
+float cu_tar_visible (game::Ent self, game::Ent);
 float cu_Tar_Max ();
 void cu_Tar_Forget ();
-void cu_Tar_JumpTouchGround (game::Ent);
+void cu_Tar_JumpTouchGround (game::Ent self);
 void cu_Tar_JumpTouch ();
 void cu_tbaby_pain (game::Ent, game::Ent, float);
-float cu_tbaby_check_attack (game::Ent);
+float cu_tbaby_check_attack (game::Ent self);
 void cu_monster_tarbaby_spawn ();
 void cu_monster_tarbaby_spawner ();
 void cu_monster_tarbaby ();

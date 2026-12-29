@@ -7,13 +7,13 @@
 
 namespace qc
 {
-glm::vec3 cu_enforcer_muzzle_org (game::Ent);
-float cu_enforcer_clear_attack (game::Ent);
-float cu_enforcer_check_attack (game::Ent);
-void cu_enforcer_fire (game::Ent);
+glm::vec3 cu_enforcer_muzzle_org (game::Ent self);
+float cu_enforcer_clear_attack (game::Ent self);
+float cu_enforcer_check_attack (game::Ent self);
+void cu_enforcer_fire (game::Ent self);
 float cu_enf_shouldbreak (game::Ent);
 void cu_enf_pain (game::Ent, game::Ent, float);
-void cu_enf_die (game::Ent);
+void cu_enf_die (game::Ent self);
 void cu_monster_enforcer_spawn ();
 void cu_monster_enforcer_spawner ();
 void cu_monster_enforcer ();

@@ -11,12 +11,12 @@ void ad_ZombieThrowFlesh (game::Ent, glm::vec3);
 void ad_zombie_missile (game::Ent);
 void ad_zombie_pain (game::Ent, game::Ent, float);
 void ad_zombie_wakeup ();
-void ad_zombie_onground (game::Ent, float);
-void ad_zombie_sound (game::Ent, float);
+void ad_zombie_onground (game::Ent self, float);
+void ad_zombie_sound (game::Ent self, float);
 void ad_zombie_die ();
-void ad_zombie_cruc_pain (game::Ent, game::Ent, game::Ent, float);
-void ad_zombie_cruc_spawn (game::Ent);
-void ad_zombie_cruc_setup (game::Ent);
+void ad_zombie_cruc_pain (game::Ent self, game::Ent, game::Ent, float);
+void ad_zombie_cruc_spawn (game::Ent self);
+void ad_zombie_cruc_setup (game::Ent self);
 void ad_monster_zombie ();
 void ad_monster_mummy ();
 } // namespace qc

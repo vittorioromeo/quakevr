@@ -10,12 +10,12 @@ namespace qc
 void cu_OgreGrenadeExplode ();
 void cu_OgreGrenadeTouch ();
 glm::vec3 cu_OgreAimGrenade (glm::vec3, float);
-void cu_OgreFireGrenade (game::Ent);
-void cu_ogre_dropammo (game::Ent);
+void cu_OgreFireGrenade (game::Ent self);
+void cu_ogre_dropammo (game::Ent self);
 void cu_chainsaw (float);
 float cu_OgreCheckAttack (game::Ent);
 void cu_ogre_pain (game::Ent, game::Ent, float);
-void cu_ogre_die (game::Ent);
+void cu_ogre_die (game::Ent self);
 void cu_ogre_melee ();
 void cu_monster_ogre_spawn ();
 void cu_monster_ogre_spawner ();

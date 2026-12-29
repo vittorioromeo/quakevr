@@ -12,7 +12,7 @@ void ad_dsergeant_melee (game::Ent);
 void ad_SergMissile (game::Ent);
 void ad_dsergeant_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_dsergeant_die ();
-void ad_dsergeant_sword_sound (game::Ent);
-void ad_dsergeant_grunt_sound (game::Ent, float);
+void ad_dsergeant_sword_sound (game::Ent self);
+void ad_dsergeant_grunt_sound (game::Ent self, float);
 void ad_monster_dsergeant ();
 } // namespace qc

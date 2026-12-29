@@ -9,9 +9,9 @@ namespace qc
 {
 void ad_pyro_soundreset (game::Ent);
 void ad_pyroflame_touch ();
-void ad_pyroflame_think (game::Ent);
-void ad_pyroflame_spawn (game::Ent, glm::vec3, glm::vec3);
-void ad_pyro_fire (game::Ent);
+void ad_pyroflame_think (game::Ent self);
+void ad_pyroflame_spawn (game::Ent self, glm::vec3, glm::vec3);
+void ad_pyro_fire (game::Ent self);
 void ad_pyro_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_pyro_die ();
 void ad_monster_pyro ();

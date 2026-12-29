@@ -9,9 +9,9 @@ namespace qc
 {
 void boss_face (game::Ent);
 void boss_missile (float, glm::vec3);
-void boss_awake (game::Ent);
-void monster_boss (game::Ent);
+void boss_awake (game::Ent self);
+void monster_boss (game::Ent self);
 void lightning_fire ();
 void lightning_use ();
-void event_lightning (game::Ent);
+void event_lightning (game::Ent self);
 } // namespace qc

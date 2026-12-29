@@ -7,9 +7,9 @@
 
 namespace qc
 {
-glm::vec3 VRGetWeaponFireRot (game::Ent, float);
-glm::vec3 VRGetWeaponFireRotFwd (game::Ent, float);
-void VR_WeaponFired (game::Ent, float);
+glm::vec3 VRGetWeaponFireRot (game::Ent self, float);
+glm::vec3 VRGetWeaponFireRotFwd (game::Ent self, float);
+void VR_WeaponFired (game::Ent self, float);
 glm::vec3 VRForwardOf (glm::vec3);
 int asPainFn (int);
 int fromPainToTouchFn (int);
@@ -23,8 +23,8 @@ void VRSetWeaponClipSize (game::Ent, float, float);
 void VRSetLavaGunFired (game::Ent, float, float);
 glm::vec3 VRGetHeadPos (game::Ent);
 glm::vec3 VRGetEntHandVelU (game::Ent, float);
-float VRGetCurrentAmmo (game::Ent, float);
-float VRIsAmmolessWeapon (game::Ent, float);
+float VRGetCurrentAmmo (game::Ent self, float);
+float VRIsAmmolessWeapon (game::Ent self, float);
 void VRPassEntWeapon (game::Ent, float, float);
 void VRSetEntWeapon (game::Ent, float, float);
 void VRSetEntWeaponFlags (game::Ent, float, float);
@@ -60,9 +60,9 @@ bool VR_PoseParries (game::Ent);
 float VRIsWeaponReloadingEnabled (game::Ent);
 float VRIsWeaponReloadingEnabledForInst (game::Ent, float, game::Ent);
 float VRIsWeaponReloadingEnabledForWeapon (game::Ent, float);
-float VRIsWeaponReloadingEnabledFor (game::Ent, game::Ent, float);
-float VRIsWeaponReloadFlickingEnabledFor (game::Ent, game::Ent, float);
-float VR_OwnerSpared (game::Ent, game::Ent);
+float VRIsWeaponReloadingEnabledFor (game::Ent self, game::Ent, float);
+float VRIsWeaponReloadFlickingEnabledFor (game::Ent self, game::Ent, float);
+float VR_OwnerSpared (game::Ent self, game::Ent);
 game::Ent VR_Player ();
 game::Ent VR_NextPlayer (game::Ent);
 game::Ent VR_PlayerAlive ();

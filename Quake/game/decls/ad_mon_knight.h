@@ -9,9 +9,9 @@ namespace qc
 void ad_knight_melee (game::Ent);
 void ad_knight_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_knight_die ();
-void ad_knight_sword_sound (game::Ent);
-void ad_knight_aistates (game::Ent);
-void ad_knight_wakeup (game::Ent);
-void ad_knight_statue (game::Ent);
+void ad_knight_sword_sound (game::Ent self);
+void ad_knight_aistates (game::Ent self);
+void ad_knight_wakeup (game::Ent self);
+void ad_knight_statue (game::Ent self);
 void ad_monster_knight ();
 } // namespace qc

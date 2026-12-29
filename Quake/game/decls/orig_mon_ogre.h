@@ -14,10 +14,10 @@ void chainsaw (float);
 void ogre_pain (game::Ent, game::Ent, float);
 void OgreDrop ();
 void ogre_die ();
-void ogre_melee (game::Ent);
+void ogre_melee (game::Ent self);
 void monster_ogre_precache ();
-void monster_ogre_real (game::Ent);
-void monster_ogre (game::Ent);
+void monster_ogre_real (game::Ent self);
+void monster_ogre (game::Ent self);
 } // namespace qc
 namespace qct
 {

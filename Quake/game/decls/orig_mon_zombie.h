@@ -12,7 +12,7 @@ void ZombieGrenadeTouch ();
 void ZombieFireGrenade (game::Ent, glm::vec3);
 void zombie_missile ();
 void zombie_lie (game::Ent);
-void zombie_die (game::Ent);
+void zombie_die (game::Ent self);
 void zombie_fall (game::Ent);
 void zombie_pain (game::Ent, float);
 float VR_Zombie_SawDown (game::Ent);

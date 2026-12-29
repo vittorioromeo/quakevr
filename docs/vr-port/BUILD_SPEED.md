@@ -210,6 +210,10 @@ The build makes the views (`<build>/gameviews`, by `Misc/quakevr/game_gview.py`)
 name another global, or a setting (`qvr::vr_x`, `::skill`), without a further step. A build needs Python for it, on every platform. `Quake/game/gview` must not
 exist: a merge that brings it back (an older branch) stops the build; delete the folder.
 
+The build also reads the game declaration headers to expand `QCPP_FUNCTIONS` and `QCPP_TESTS` in
+`game_table.cpp`. Editing a declaration reruns the generator. If the registration and views stay the same,
+the generated files keep their timestamps.
+
 ## The heaviest TUs' backend
 
 What keeps the longest compiles short. Keep these when you edit there:

@@ -8,7 +8,7 @@ namespace qc
 {
 void ad_drole_run ();
 void ad_drole_claw (float);
-void ad_drole_charge (game::Ent, float);
+void ad_drole_charge (game::Ent self, float);
 void ad_drole_melee ();
 void ad_drole_fire (game::Ent);
 void ad_drole_pain (game::Ent, game::Ent, game::Ent, float);

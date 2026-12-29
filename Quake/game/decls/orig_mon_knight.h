@@ -9,7 +9,7 @@ namespace qc
 void kn_idle_sound (game::Ent);
 void knight_pain (game::Ent, game::Ent, float);
 void knight_die ();
-void knight_pause (game::Ent);
-void knight_pause1 (game::Ent);
+void knight_pause (game::Ent self);
+void knight_pause1 (game::Ent self);
 void monster_knight ();
 } // namespace qc

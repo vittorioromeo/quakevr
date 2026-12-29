@@ -14,6 +14,6 @@ void ad_dcrossbow_melee (game::Ent);
 void ad_dcrossbow_checkmelee ();
 void ad_dcrossbow_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_dcrossbow_die ();
-void ad_dcrossbow_crossbow_sound (game::Ent);
+void ad_dcrossbow_crossbow_sound (game::Ent self);
 void ad_monster_dcrossbow ();
 } // namespace qc

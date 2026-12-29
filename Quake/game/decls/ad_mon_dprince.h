@@ -6,13 +6,13 @@
 
 namespace qc
 {
-void ad_dprince_melee (game::Ent);
-void ad_dprince_rocket (game::Ent);
-void ad_dprince_hazard (game::Ent, float);
+void ad_dprince_melee (game::Ent self);
+void ad_dprince_rocket (game::Ent self);
+void ad_dprince_hazard (game::Ent self, float);
 void ad_dprince_magicframe ();
 void ad_dprince_range ();
 void ad_dprince_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_dprince_die ();
-void ad_dprince_sword_sound (game::Ent);
+void ad_dprince_sword_sound (game::Ent self);
 void ad_monster_dprince ();
 } // namespace qc

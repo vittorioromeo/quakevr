@@ -37,7 +37,7 @@ STEAM_ROOTS = [
 # a table thunk's call, nothing passed but self: `qc::monster_ogre (game::self ());`; game_table.cpp's qcpp_fields, the fields' second names:
 # `{"cu_model2", 456, ev_string},`
 ENTRY_RE = re.compile(r'&?game::entry(Self)?<qc::(\w+)>')
-DECL_RE = re.compile(r'^void (\w+) \((game::Ent)?\);', re.M)
+DECL_RE = re.compile(r'^void (\w+) \((game::Ent(?: self)?)?\);', re.M)
 FIELD_RE = re.compile(r'^\s*\{"([A-Za-z_]\w*)(?:\[\d+\])?",', re.M)
 
 
@@ -72,7 +72,7 @@ def game_names(gamedir):
     """The game code's functions without parameters or result (what a spawn function is) and its entity fields."""
     funcs = set()
     table = open(os.path.join(gamedir, "game_table.cpp"), encoding="utf-8").read()
-    entries = {name: bool(self_) for self_, name in ENTRY_RE.findall(table)}
+    entries = {name: bool(self_) for self_, name in ENTRY_RE.findall("\n".join(game_gview.table_lines(gamedir)))}
     for p in glob.glob(os.path.join(gamedir, "decls", "*.h")):
         for name, ent in DECL_RE.findall(open(p, encoding="utf-8").read()):
             if entries.get(name) == bool(ent):

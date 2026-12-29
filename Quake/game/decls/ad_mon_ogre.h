@@ -12,7 +12,7 @@ void ad_OgreFireNails (game::Ent);
 void ad_ogre_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_ogre_die ();
 void ad_ogre_fishwakeup ();
-void ad_monster_ogre_precache (game::Ent);
+void ad_monster_ogre_precache (game::Ent self);
 void ad_monster_ogre ();
 void ad_monster_ogre_marksman ();
 void ad_monster_ogre_flak ();

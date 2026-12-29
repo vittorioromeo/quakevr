@@ -7,13 +7,13 @@
 namespace qc
 {
 void hknight_shot (float);
-void CheckForCharge (game::Ent);
+void CheckForCharge (game::Ent self);
 void CheckContinueCharge ();
 void hknight_die ();
-void hk_idle_sound (game::Ent);
-void hknight_pain (game::Ent, game::Ent, float);
-void hknight_melee (game::Ent);
-void hknight_pause (game::Ent);
-void hknight_pause1 (game::Ent);
+void hk_idle_sound (game::Ent self);
+void hknight_pain (game::Ent self, game::Ent, float);
+void hknight_melee (game::Ent self);
+void hknight_pause (game::Ent self);
+void hknight_pause1 (game::Ent self);
 void monster_hell_knight ();
 } // namespace qc

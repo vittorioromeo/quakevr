@@ -8,8 +8,8 @@ namespace qc
 {
 void wrath_attack (game::Ent);
 void wrath_pain (game::Ent, game::Ent, float);
-void monster_wrath (game::Ent);
-void WrathMissile (game::Ent, float);
-void WrathHome (game::Ent);
+void monster_wrath (game::Ent self);
+void WrathMissile (game::Ent self, float);
+void WrathHome (game::Ent self);
 void WrathMissileTouch ();
 } // namespace qc

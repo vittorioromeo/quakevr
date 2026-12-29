@@ -6,30 +6,30 @@
 
 namespace qc
 {
-void finale_1 (game::Ent);
-void finale_2 (game::Ent);
+void finale_1 (game::Ent self);
+void finale_2 (game::Ent self);
 void finale_3 ();
-void finale_4 (game::Ent);
-void nopain (game::Ent, game::Ent, float);
-void monster_oldone (game::Ent);
-void shalrath_pain (game::Ent, game::Ent, float);
-void shalrath_die (game::Ent);
-void ShalMissile (game::Ent);
-void ShalHome (game::Ent);
+void finale_4 (game::Ent self);
+void nopain (game::Ent self, game::Ent, float);
+void monster_oldone (game::Ent self);
+void shalrath_pain (game::Ent self, game::Ent, float);
+void shalrath_die (game::Ent self);
+void ShalMissile (game::Ent self);
+void ShalHome (game::Ent self);
 void ShalMissileTouch ();
-void monster_shalrath (game::Ent);
+void monster_shalrath (game::Ent self);
 void Tar_JumpTouch ();
 void tbaby_checknew ();
-void tbaby_mitosis (game::Ent, game::Ent, float);
-void monster_tarbaby (game::Ent);
+void tbaby_mitosis (game::Ent self, game::Ent, float);
+void monster_tarbaby (game::Ent self);
 float WizardCheckAttack ();
-void WizardAttackFinished (game::Ent);
+void WizardAttackFinished (game::Ent self);
 void Wiz_FastFire ();
-void Wiz_StartFast (game::Ent);
-void Wiz_idlesound (game::Ent);
-void wiz_die (game::Ent);
-void Wiz_Pain (game::Ent, game::Ent, float);
+void Wiz_StartFast (game::Ent self);
+void Wiz_idlesound (game::Ent self);
+void wiz_die (game::Ent self);
+void Wiz_Pain (game::Ent self, game::Ent, float);
 void Wiz_Missile ();
 void monster_wizard_precache ();
-void monster_wizard (game::Ent);
+void monster_wizard (game::Ent self);
 } // namespace qc

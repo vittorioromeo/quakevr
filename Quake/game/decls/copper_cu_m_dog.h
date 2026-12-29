@@ -7,14 +7,14 @@
 namespace qc
 {
 void cu_dog_bite ();
-void cu_Dog_JumpTouchGround (game::Ent);
+void cu_Dog_JumpTouchGround (game::Ent self);
 void cu_Dog_JumpTouch ();
 void cu_dog_airthink ();
 void cu_dog_pain (game::Ent, game::Ent, float);
-void cu_dog_die (game::Ent);
-float cu_CheckDogMelee (game::Ent);
-float cu_CheckDogJump (game::Ent);
-float cu_DogCheckAttack (game::Ent);
+void cu_dog_die (game::Ent self);
+float cu_CheckDogMelee (game::Ent self);
+float cu_CheckDogJump (game::Ent self);
+float cu_DogCheckAttack (game::Ent self);
 void cu_monster_dog_spawn ();
 void cu_monster_dog_spawner ();
 void cu_monster_dog ();

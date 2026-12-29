@@ -8,11 +8,11 @@
 namespace qc
 {
 void ad_sham_meleeattack (float, float);
-void ad_sham_melee (game::Ent);
-void ad_sham_create_attachment (game::Ent);
-void ad_sham_reset_attachment (game::Ent);
-void ad_sham_setup_attachment (game::Ent);
-void ad_sham_remove_attachment (game::Ent);
+void ad_sham_melee (game::Ent self);
+void ad_sham_create_attachment (game::Ent self);
+void ad_sham_reset_attachment (game::Ent self);
+void ad_sham_setup_attachment (game::Ent self);
+void ad_sham_remove_attachment (game::Ent self);
 void ad_sham_lightning ();
 void ad_sham_casting (game::Ent, glm::vec3, glm::vec3, float);
 void ad_sham_pain (game::Ent, game::Ent, game::Ent, float);

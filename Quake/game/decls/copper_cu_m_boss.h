@@ -8,13 +8,13 @@
 namespace qc
 {
 void cu_boss_missile_touch ();
-void cu_boss_lavahiss (game::Ent, float);
-void cu_boss_missile_think (game::Ent);
-void cu_boss_missile (game::Ent, glm::vec3);
-void cu_boss_pain (game::Ent, game::Ent, float);
-void cu_boss_awake (game::Ent);
-void cu_monster_boss (game::Ent);
+void cu_boss_lavahiss (game::Ent self, float);
+void cu_boss_missile_think (game::Ent self);
+void cu_boss_missile (game::Ent self, glm::vec3);
+void cu_boss_pain (game::Ent self, game::Ent, float);
+void cu_boss_awake (game::Ent self);
+void cu_monster_boss (game::Ent self);
 void cu_lightning_fire ();
 void cu_lightning_use ();
-void cu_event_lightning (game::Ent);
+void cu_event_lightning (game::Ent self);
 } // namespace qc

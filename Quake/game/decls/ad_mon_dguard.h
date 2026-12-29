@@ -9,6 +9,6 @@ namespace qc
 void ad_dguard_melee (game::Ent);
 void ad_dguard_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_dguard_die ();
-void ad_dguard_sword_sound (game::Ent);
+void ad_dguard_sword_sound (game::Ent self);
 void ad_monster_dguard ();
 } // namespace qc

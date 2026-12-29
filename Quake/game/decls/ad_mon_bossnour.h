@@ -7,29 +7,29 @@
 
 namespace qc
 {
-void ad_nour_WaveSetupHP (game::Ent);
+void ad_nour_WaveSetupHP (game::Ent self);
 float ad_nour_WaveCheck ();
-float ad_nour_CheckTether (game::Ent);
-void ad_NourCheckAttack (game::Ent);
+float ad_nour_CheckTether (game::Ent self);
+void ad_NourCheckAttack (game::Ent self);
 void ad_nour_slideframe ();
 void ad_nour_slide1 ();
 void ad_nour_runframe ();
 void ad_nour_run1 ();
-void ad_nour_create_attachment (game::Ent);
-void ad_nour_finish_attachment (game::Ent);
-void ad_nour_remove_attachment (game::Ent);
-void ad_nour_spike (game::Ent, glm::vec3);
+void ad_nour_create_attachment (game::Ent self);
+void ad_nour_finish_attachment (game::Ent self);
+void ad_nour_remove_attachment (game::Ent self);
+void ad_nour_spike (game::Ent self, glm::vec3);
 void ad_Fire_NourBomb (game::Ent, glm::vec3);
 void ad_Setup_NourBomb (game::Ent, glm::vec3, float);
-void ad_Spawn_NourFog (game::Ent);
-void ad_Fire_NourPlasma (game::Ent, glm::vec3);
+void ad_Spawn_NourFog (game::Ent self);
+void ad_Fire_NourPlasma (game::Ent self, glm::vec3);
 void ad_Spawn_NourMin (glm::vec3);
-void ad_Setup_NourMin (game::Ent, glm::vec3, float);
+void ad_Setup_NourMin (game::Ent self, glm::vec3, float);
 void ad_nour_pain (game::Ent, game::Ent, float);
 void ad_nour_explode ();
-void ad_nour_die (game::Ent);
-float ad_nour_minionsetup (game::Ent);
-void ad_nour_spawntether (game::Ent);
+void ad_nour_die (game::Ent self);
+float ad_nour_minionsetup (game::Ent self);
+void ad_nour_spawntether (game::Ent self);
 void ad_nour_readyframe ();
 void ad_nour_revealframe ();
 void ad_nour_awake ();

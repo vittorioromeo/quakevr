@@ -7,11 +7,11 @@
 
 namespace qc
 {
-void ad_gauntwings (game::Ent);
-void ad_gaunt_create_attachment (game::Ent);
-void ad_gaunt_finish_attachment (game::Ent);
-void ad_gaunt_remove_attachment (game::Ent);
-void ad_gaunt_update_attachment (game::Ent, float);
+void ad_gauntwings (game::Ent self);
+void ad_gaunt_create_attachment (game::Ent self);
+void ad_gaunt_finish_attachment (game::Ent self);
+void ad_gaunt_remove_attachment (game::Ent self);
+void ad_gaunt_update_attachment (game::Ent self, float);
 void ad_gaunt_plasma (game::Ent);
 void ad_gaunt_wakeup (game::Ent);
 void ad_gaunt_pain (game::Ent, game::Ent, game::Ent, float);

@@ -6,20 +6,20 @@
 
 namespace qc
 {
-void ad_deflect_shieldon (game::Ent);
-void ad_deflect_shieldoff (game::Ent);
-void ad_deflect_shieldsound_on (game::Ent);
-void ad_deflect_shieldsound_off (game::Ent);
-void ad_deflect_shieldparticle (game::Ent);
+void ad_deflect_shieldon (game::Ent self);
+void ad_deflect_shieldoff (game::Ent self);
+void ad_deflect_shieldsound_on (game::Ent self);
+void ad_deflect_shieldsound_off (game::Ent self);
+void ad_deflect_shieldparticle (game::Ent self);
 void ad_deflect_run (float);
-void ad_deflect_fireflame (game::Ent, float);
-void ad_deflect_flameframe (game::Ent);
-void ad_deflect_fireplasma (game::Ent, float);
-void ad_deflect_plasmaframe (game::Ent);
-void ad_deflect_melee (game::Ent);
-void ad_deflect_fire_rocket (game::Ent, float);
-void ad_deflect_rocketframe (game::Ent);
-void ad_deflector_range (game::Ent);
+void ad_deflect_fireflame (game::Ent self, float);
+void ad_deflect_flameframe (game::Ent self);
+void ad_deflect_fireplasma (game::Ent self, float);
+void ad_deflect_plasmaframe (game::Ent self);
+void ad_deflect_melee (game::Ent self);
+void ad_deflect_fire_rocket (game::Ent self, float);
+void ad_deflect_rocketframe (game::Ent self);
+void ad_deflector_range (game::Ent self);
 void ad_deflect_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_deflect_die ();
 void ad_monster_deflector ();

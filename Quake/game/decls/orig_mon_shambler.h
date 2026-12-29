@@ -9,10 +9,10 @@ namespace qc
 void ShamClaw (float);
 void sham_melee (game::Ent);
 void CastLightning ();
-void sham_pain (game::Ent, game::Ent, float);
+void sham_pain (game::Ent self, game::Ent, float);
 void ShamblerDropImpl (game::Ent);
 void ShamblerDrop ();
 void sham_die ();
 void monster_shambler_precache ();
-void monster_shambler (game::Ent);
+void monster_shambler (game::Ent self);
 } // namespace qc

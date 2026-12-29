@@ -11,6 +11,6 @@ void ad_dguardq_meleesmash ();
 void ad_dguardq_fireball (game::Ent);
 void ad_dguardq_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_dguardq_die ();
-void ad_dguardq_sword_sound (game::Ent);
+void ad_dguardq_sword_sound (game::Ent self);
 void ad_monster_death_guard ();
 } // namespace qc

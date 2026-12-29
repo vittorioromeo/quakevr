@@ -9,7 +9,7 @@ namespace qc
 float isSpawnPointEmpty (game::Ent);
 game::Ent overlord_find_dest3 ();
 game::Ent overlord_find_dest ();
-void overlord_teleport (game::Ent);
+void overlord_teleport (game::Ent self);
 void overlord_smash ();
 void overlord_melee ();
 void overlord_missile ();

@@ -38,6 +38,8 @@ import os
 import re
 import sys
 
+import game_gview
+
 ROOT = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..'))
 GAME = os.path.join(ROOT, 'Quake', 'game')
 SKIP = {'game_table.cpp', 'game_defs.cpp'}
@@ -323,14 +325,7 @@ class Analysis:
 
 
 def table_names():
-    t = open(os.path.join(GAME, 'game_table.cpp'), encoding='latin1').read()
-    t = t[t.index('qcpp_functions['):]
-    t = t[t.index('\n') + 1:t.index('\n};')]
-    out = []
-    for line in t.split('\n'):
-        g = re.search(r'"(\w*)"', line)
-        out.append(g.group(1) if g else '')
-    return out
+    return [name for name, _, _ in game_gview.function_rows()]
 
 
 def fields():

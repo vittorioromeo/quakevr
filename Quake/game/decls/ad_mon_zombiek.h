@@ -10,9 +10,9 @@ void ad_zombiek_melee (game::Ent);
 void ad_zombiek_JumpTouch ();
 void ad_zombiek_pain (game::Ent, game::Ent, float);
 void ad_zombiek_wakeup ();
-void ad_zombiek_onground (game::Ent, float);
-void ad_zombiek_knockdown (game::Ent);
-void ad_zombiek_sound (game::Ent, float);
+void ad_zombiek_onground (game::Ent self, float);
+void ad_zombiek_knockdown (game::Ent self);
+void ad_zombiek_sound (game::Ent self, float);
 void ad_zombiek_die ();
 void ad_monster_zombiek ();
 } // namespace qc

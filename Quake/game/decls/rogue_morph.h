@@ -14,8 +14,8 @@ void morph_fire (game::Ent);
 void morph_pain (game::Ent, game::Ent, float);
 void morph_die (game::Ent);
 void morph_setup (game::Ent);
-void morph_wake (game::Ent);
-void morph_use (game::Ent);
-void morph_teleport (game::Ent);
-void monster_morph (game::Ent);
+void morph_wake (game::Ent self);
+void morph_use (game::Ent self);
+void morph_teleport (game::Ent self);
+void monster_morph (game::Ent self);
 } // namespace qc

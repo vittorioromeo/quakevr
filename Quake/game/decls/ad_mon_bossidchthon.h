@@ -13,9 +13,9 @@ void ad_idchthon_face (game::Ent);
 void ad_idchthon_awake (game::Ent);
 void ad_lightning_fire ();
 void ad_lightning_use ();
-void ad_monster_boss (game::Ent);
-void ad_event_lightning (game::Ent);
-void ad_teleporttrain_target (game::Ent);
-void ad_teleporttrain_next (game::Ent);
-void ad_misc_teleporttrain (game::Ent);
+void ad_monster_boss (game::Ent self);
+void ad_event_lightning (game::Ent self);
+void ad_teleporttrain_target (game::Ent self);
+void ad_teleporttrain_next (game::Ent self);
+void ad_misc_teleporttrain (game::Ent self);
 } // namespace qc

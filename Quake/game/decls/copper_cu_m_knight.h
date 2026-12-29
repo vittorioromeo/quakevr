@@ -8,7 +8,7 @@ namespace qc
 {
 void cu_knight_attack ();
 void cu_knight_pain (game::Ent, game::Ent, float);
-void cu_knight_die (game::Ent);
+void cu_knight_die (game::Ent self);
 void cu_monster_knight_spawn ();
 void cu_monster_knight_spawner ();
 void cu_monster_knight ();

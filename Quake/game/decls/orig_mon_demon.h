@@ -7,12 +7,12 @@
 namespace qc
 {
 void demon1_pain (game::Ent, game::Ent, float);
-void demon_die (game::Ent);
+void demon_die (game::Ent self);
 void Demon_MeleeAttack ();
-void monster_demon1 (game::Ent);
-float CheckDemonMelee (game::Ent);
-float CheckDemonJump (game::Ent);
-float DemonCheckAttack (game::Ent);
+void monster_demon1 (game::Ent self);
+float CheckDemonMelee (game::Ent self);
+float CheckDemonJump (game::Ent self);
+float DemonCheckAttack (game::Ent self);
 void Demon_Melee (float);
 void Demon_JumpTouch ();
 } // namespace qc

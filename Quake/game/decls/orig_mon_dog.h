@@ -9,9 +9,9 @@ namespace qc
 void dog_bite ();
 void Dog_JumpTouch ();
 void dog_pain (game::Ent, game::Ent, float);
-void dog_die (game::Ent);
-float CheckDogMelee (game::Ent);
-float CheckDogJump (game::Ent);
-float DogCheckAttack (game::Ent);
-void monster_dog (game::Ent);
+void dog_die (game::Ent self);
+float CheckDogMelee (game::Ent self);
+float CheckDogJump (game::Ent self);
+float DogCheckAttack (game::Ent self);
+void monster_dog (game::Ent self);
 } // namespace qc

@@ -9,7 +9,7 @@ namespace qc
 void ad_boil_suicide ();
 void ad_boil_checktarget ();
 void ad_boil_squirtblood (game::Ent);
-void ad_boil_pain (game::Ent, game::Ent, game::Ent, float);
+void ad_boil_pain (game::Ent self, game::Ent, game::Ent, float);
 void ad_boil_explode ();
 void ad_boil_die ();
 void ad_monster_boil ();

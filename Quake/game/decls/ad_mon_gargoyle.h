@@ -8,12 +8,12 @@
 namespace qc
 {
 void ad_gargoylewings (game::Ent);
-void ad_garg_fbthrow (game::Ent);
-void ad_garg_fbfinish (game::Ent);
-void ad_garg_fbupdate (game::Ent, float, glm::vec3);
-void ad_gargoyle_wakeup (game::Ent);
-void ad_gargoyle_statue (game::Ent);
-void ad_gargoyle_growangle (game::Ent);
+void ad_garg_fbthrow (game::Ent self);
+void ad_garg_fbfinish (game::Ent self);
+void ad_garg_fbupdate (game::Ent self, float, glm::vec3);
+void ad_gargoyle_wakeup (game::Ent self);
+void ad_gargoyle_statue (game::Ent self);
+void ad_gargoyle_growangle (game::Ent self);
 void ad_gargoyle_grow (game::Ent);
 void ad_garg_pain (game::Ent, game::Ent, game::Ent, float);
 void ad_garg_die ();
