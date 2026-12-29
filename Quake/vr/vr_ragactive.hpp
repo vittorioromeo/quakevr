@@ -691,6 +691,7 @@ struct Rise
     // pelvis to its last's, level). World metres.
     glm::vec3 lay{0.f}, last{0.f};
     float     standingZ{0.f};                     // m, height of the pelvis pivot at the end of the clip
+    float     floorDrop{0.f};                     // m the supporting brush descended this step
     float     path[3]{}, most{0.f}, clipOwn{0.f}; // (most: its farthest from where it lay)
     // How cleanly it rises (the debug's "risecheck" line, rise_test.sh), world metres and seconds: its pelvis's most
     // over its standing height (and when), its middle's and pelvis's most upward speed, the longest spells with nothing

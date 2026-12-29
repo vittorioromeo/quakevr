@@ -122,3 +122,25 @@ The table below compares main-thread heap traffic before and after reusing exact
 | Eight regrips, other hand holding | 1.98 → 1.98 | 259 → 278 |
 
 The limb burst's frame with the most requests fell from 20.43 to 7.52 MB. During recycling, the frame with the most requests grew from 0.15 to 0.75 MB. A separate 360-frame sample covering a knight's complete recovery requested 71,928 bytes, with up to five requests in one frame. Two runs each of the 32-ragdoll physics benchmark before and after the change produced the same hash across 608 parts.
+
+## Grip, animation and recovery checks on 29 December
+
+The release test `ragdoll_grip` covers two-handed lifting, grabbing a moving enemy, saving in mid-grab and killing the held enemy. The expansion cases require the models to be installed. `mp_restraints` and `mp_restraints_timed` cover handovers between players and the original holder disconnecting. They each keep the new holder in control, including when both hands are still on the same enemy.
+
+A torso lift takes the weight off the pelvis pin and both feet. During that lift the springs of the two torso grips stiffen without raising their force limit. One-handed grips use their original rate. The mock lift measured the following changes in pelvis height in game units.
+
+| Hz | 45 | 60 | 72 | 90 | 120 | 144 |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 9.6 | 12.2 | 11.7 | 13.3 | 21.7 | 21.8 |
+| With both grips supporting the torso | 19.7 | 26.2 | 26.4 | 26.8 | 27.0 | 26.7 |
+
+For derived alias rigs, a partially played animation continues into the first 50–100 ms of the drawn ragdoll. The joint transforms stay rigid. A temporary mesh correction preserves the linear interpolation of vertices around each joint as the animation fades. This works entirely in the client. On the justice knight's sword swing from pose 0 to 79, grabbing at 14% of the swing reduced the first-frame mismatch from 14.61 to 0.10 units RMS and the worst vertex from 82.33 to 0.43. Thirteen timings from just before the swing through frame 81 stayed below 0.83 units RMS.
+
+The fixed-frame `active_ragdoll` checks now include the following.
+
+- `vr_ragdrive_test` compares a single impulse and sustained force and torque against the expected change in velocity at 10, 20, 30, 45, 72, 90 and 120 Hz. It also checks that a later frame cannot repeat a stale force.
+- A swimmer with no reachable bank keeps trying when the timeout is zero. A finite timeout starts at the failed get-up. A beaten elite and an ordinary enemy both finish falling after a save during their stagger.
+- `vr_knockdown_test 31` places or removes a 36-unit ceiling over a fallen enemy. The standing hull must fit even during forced recovery.
+- `vr_knockdown_test 32` drops a monster without a shove. On the first e1m1 lift, a get-up beginning before or during descent follows the brush using an entity reference with lifetime checking. The standing monster inherits the floor under its new hull. Both runs ended within 0.3 units of the expected height at the bottom. The test uses a translating platform and does not measure turntables.
+
+These measurements use the Windows mock backend. Visual comfort and motion on a physical headset still need review.

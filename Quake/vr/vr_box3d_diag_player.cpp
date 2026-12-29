@@ -27,6 +27,7 @@
 #include "vr_stats.hpp"
 #include "vr_alloccount.h"
 #include "vr_progs.hpp"
+#include "vr_trace_server.hpp"
 
 #include "vr_box3d_diag_internal.hpp"
 #include "vr_box3d_internal.hpp"
@@ -535,6 +536,49 @@ void knockdownTest_f()
     if (!player)
         return;
     dfunction_t* fn = nullptr;
+#ifndef QVR_NO_TESTS
+    // Cover a grounded body and the entire forced get-up search, then remove the roof.
+    if (Cmd_Argc() == 2 && Q_atof(Cmd_Argv(1)) == 31 && world)
+    {
+        constexpr const char* roof     = "knockdown_test_roof";
+        edict_t*              existing = nullptr;
+        progs::forEachEdict(svs.maxclients + 1,
+                            [&](edict_t* e)
+        {
+            if (!ZA_STRCMP(PR_GetString(e->v.classname), roof))
+                existing = e;
+        });
+        if (existing)
+        {
+            ED_Free(existing);
+            Con_Printf("knockdown test: roof removed\n");
+            return;
+        }
+        for (const auto& r : world->ragdolls)
+        {
+            if (r.num <= 0 || !knockedDown(EDICT_NUM(r.num)) || !b3Body_IsValid(r.body[0]))
+                continue;
+            const glm::vec3 at    = world->toU(b3Body_GetWorldCenter(r.body[0]));
+            const auto      floor = worldtrace::serverLine(at, at - glm::vec3{0.f, 0.f, 64.f}, EDICT_NUM(r.num));
+            if (floor.fraction == 1.f || floor.startsolid)
+                continue;
+            edict_t* e     = ED_Alloc();
+            e->v.classname = PR_SetEngineString(roof);
+            e->v.solid     = SOLID_BBOX;
+            e->v.movetype  = MOVETYPE_NONE;
+            VectorCopy(floor.endpos, e->v.origin);
+            const vec3_t mins{-128.f, -128.f, 36.f}, maxs{128.f, 128.f, 160.f};
+            VectorCopy(mins, e->v.mins);
+            VectorCopy(maxs, e->v.maxs);
+            VectorSubtract(maxs, mins, e->v.size);
+            SV_LinkEdict(e, false);
+            Con_Printf("knockdown test: roof over %d at 36 units\n", r.num);
+            return;
+        }
+        Con_Printf("knockdown test: no grounded victim\n");
+        return;
+    }
+#endif
     // 30: the player put on the spot a rising one will stand on (its riseSpot: stagger_test's "taken", testdebt;
     // was a fixed spot, which its rise no longer chose)
     if (Cmd_Argc() >= 2 && Q_atof(Cmd_Argv(1)) == 30 && world)

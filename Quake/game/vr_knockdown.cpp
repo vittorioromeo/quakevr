@@ -422,12 +422,14 @@ void VR_Knockdown_Upright (Ent self)
 	bi::setsize (self, self->vr_kd_mins, self->vr_kd_maxs);
 	bi::setorigin (self, self->origin);
 	self.set (&qfields::velocity, glm::vec3 (0.0f, 0.0f, 0.0f));
-	self.set (&qfields::flags, (float)((int)self->flags | (int)qk::FL_ONGROUND));
 	bi::tracebox (self->origin, self->mins, self->maxs, self->origin - glm::vec3 (0.0f, 0.0f, 2.0f), 0.0f, self);
-	if ((G->trace_fraction >= 1.0f) && (!G->trace_startsolid))
-	{
-		self.set (&qfields::flags, self->flags - (float)((int)self->flags & (int)qk::FL_ONGROUND));
-	}
+	// A lift carries a standing rider by groundentity. The support under its
+	// restored hull can differ from the floor it was knocked down on.
+	const bool grounded = G->trace_fraction < 1 || G->trace_startsolid;
+	const int flags = static_cast<int> (self->flags);
+	constexpr int onGround = static_cast<int> (qk::FL_ONGROUND);
+	self.set (&qfields::flags, static_cast<float> (grounded ? flags | onGround : flags & ~onGround));
+	self.set (&qfields::groundentity, grounded ? G->trace_ent : G->world);
 }
 
 // vr_knockdown.qc:349

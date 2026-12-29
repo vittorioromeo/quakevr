@@ -6894,7 +6894,15 @@ void driveWeight(DriveWork& w, State& s, const Parts& p, const Context& c)
     float&  t        = w.t;
     bool&   wideArms = w.wideArms;
     bool&   any      = w.any;
-    if (const float up = fadeAt(s.support, t) * s.base; up > 1e-3f)
+    float   up       = fadeAt(s.support, t) * s.base;
+    if (s.rise.on && s.rise.floorDrop > 0.f && c.dt > 0.f && c.gravity > 0.f)
+    {
+        // Let gravity catch the descending deck before supporting the rider's
+        // weight again. Never pull the body down through another surface.
+        const float gap = b3Body_GetLinearVelocity(p.body[0]).z + s.rise.floorDrop / c.dt;
+        up -= za::max(gap, 0.f) / (c.gravity * c.dt);
+    }
+    if (up > 1e-3f)
     {
         any = true;
         for (int b = 0; b < p.count; b++)

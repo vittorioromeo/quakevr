@@ -36,6 +36,34 @@ def main():
     require("0 units from where it lay" in zero and "risen from its" in zero and "0 driven now" in zero,
             "zero search radius still permits a rise in place")
 
+    floor = ("sv_random_seed 1;map vrtesthall;wait45;god;notarget;setpos -300 0 24 0 0 0;wait5;"
+             "developer 1;vr_knockdown_debug 1;vr_knockdown_surprise 0;vr_knockdown_chance 100;")
+    roof = run(args, "low-ceiling", floor + "vr_knockdown_time_min 2;vr_knockdown_time_max 2;"
+               "vr_physics_spawn monster_army 172;wait40;vr_knockdown_test 22;wait96;"
+               "vr_knockdown_test 31;wait430;vr_knockdown_test 31;wait510;vr_ragdoll_active_list")
+    trapped, removed, clear = roof.partition("knockdown test: roof removed")
+    require(removed and "at 36 units" in trapped and "48 units (anywhere): stays down" in trapped
+            and "rises through frames" not in trapped and "forced up" not in trapped
+            and "risen from its" in clear and "0 driven now" in clear,
+            "a low ceiling blocks even forced recovery until there is headroom")
+
+    # On e1m1's first lift, drop the rider without throwing it off the deck.
+    # Start getting up either before descent or partway down the shaft.
+    for delay in (1, 2.4):
+        ride = run(args, f"platform-{delay}", "sv_random_seed 1;map e1m1;wait60;god;notarget;developer 1;"
+                   "vr_knockdown_debug 1;vr_knockdown_surprise 0;vr_knockdown_chance 100;vr_agrunt_repl 0;"
+                   "vr_stealth_noise 0;vr_stealth_corpses 0;"
+                   f"vr_knockdown_time_min {delay};vr_knockdown_time_max {delay};"
+                   "setpos -566 2656 -96 0 0 0;wait2;vr_physics_spawn monster_army 44;wait10;"
+                   "vr_knockdown_test 32;wait84;setpos -455 2656 -104 0 0 0;wait438;vr_knockdown_test 5")
+        heights = re.findall(r"rises through frames .*?\(at -\d+ \d+ (-?\d+)\)", ride)
+        standing = re.findall(r"monster_army: state 0, health [\d.]+, ragdoll 0, at '?(.*?)'?\s*$", ride, re.M)
+        require(len(heights) == 1 and int(heights[0]) > -24 and "risen from its" in ride
+                and "its spot taken" not in ride and "lost its get-up" not in ride
+                and any(-592 < x < -496 and 2624 < y < 2688 and abs(z + 96) < 2
+                        for x, y, z in (map(float, xyz.split()) for xyz in standing)),
+                f"get-up after {delay}s follows the lift down to the bottom")
+
     spawns = "".join(f"vr_test_spawn_dist {distance};impulse 241;wait2;" for distance in range(80, 361, 40))
     # The server polls and clears vr_test_kill once per tick. Give each
     # request a tick so the burst does not depend on incidental deaths.

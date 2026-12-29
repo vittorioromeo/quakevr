@@ -3171,6 +3171,7 @@ void driveActive(Slot& s, float dt)
         }
         else if (a.rise.on)
         {
+            followRiseFloor(r);
             // Carried off (archive/ROUND22.md, "Carried into water: no snap back"): its pelvis in a liquid (it swims,
             // and gets up there later), or a player's hand holding it far from its get-up's spot: it slumps (one of its
             // lapses), its spot forgotten, never pinned back to where it lay.

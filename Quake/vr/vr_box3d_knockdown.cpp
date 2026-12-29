@@ -292,7 +292,8 @@ void rolledOver(const RagdollBodies&                     r,
     float            range,
     glm::vec3&       out,
     StandQuery       query,
-    int*             cursor)
+    int*             cursor,
+    edict_t**        floorEntity)
 {
     const auto point = [](const glm::vec3& a, const glm::vec3& b, edict_t* pass)
     {
@@ -480,6 +481,8 @@ void rolledOver(const RagdollBodies&                     r,
             if (!box.startsolid && !box.allsolid)
             {
                 out = geom::vec(o);
+                if (floorEntity)
+                    *floorEntity = tr.ent;
                 return true;
             }
             if (lift >= most)
@@ -560,6 +563,33 @@ void releaseHandSlots(edict_t* ent)
             }
         }
     }
+}
+// The support can move between a physics step and the game's final get-up
+// poll. Read its actual translation at both points so a blocked lift, a stop
+// or a reversal contributes exactly the distance travelled.
+void followRiseFloor(RagdollBodies& r)
+{
+    r.active.rise.floorDrop = 0.f;
+    edict_t* floor          = r.riseFloor.get();
+    if (!floor || static_cast<int>(floor->v.solid) != SOLID_BSP)
+        return;
+    const glm::vec3 at    = geom::vec(floor->v.origin);
+    const glm::vec3 delta = at - r.riseFloorOrigin;
+    if (delta == glm::vec3{0.f})
+        return;
+    if (glm::length(delta) > 64.f)
+    {
+        r.riseFloor = {};
+        return;
+    }
+    r.riseFloorOrigin = at;
+    r.riseSpot += delta;
+    const glm::vec3 move = glmv(world->toM(delta));
+    r.active.origin += move;
+    r.active.rise.floorDrop = za::max(-move.z, 0.f);
+    r.active.rise.standingZ += move.z;
+    r.active.rise.lay += move;
+    r.active.rise.last += move;
 }
 } // namespace box3d::detail
 
@@ -2428,6 +2458,7 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
         {
             return -1;
         }
+        followRiseFloor(*r);
         const int              frame  = static_cast<int>(ragactive::clipFrame(r->active, qcvm->time) + 0.5f);
         const int              which  = r->riseWhich;
         const b3WorldTransform pelvis = b3Body_GetTransform(r->body[0]);
@@ -2493,7 +2524,8 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
     const float yaw        = which == 2 ? yawB : yawA;
     const glm::vec3 at     = which == 2 ? atB : atA;
     glm::vec3       spot;
-    if (!standSpot(ent, from, at, mins, maxs, range, spot, anywhere ? StandQuery::Anywhere : StandQuery::Nearby))
+    edict_t*        floor = nullptr;
+    if (!standSpot(ent, from, at, mins, maxs, range, spot, anywhere ? StandQuery::Anywhere : StandQuery::Nearby, nullptr, &floor))
     {
         if (vr_knockdown_debug.value)
         {
@@ -2554,6 +2586,9 @@ int ragdollGetUp(edict_t* ent, int frameA, int frameB, const glm::vec3& mins, co
             ragactive::beginRise(r->active, activeParts(*r), ri, qcvm->time);
             r->riseWhich = which;
             r->riseSpot  = spot;
+            r->riseFloor = EntRef{floor};
+            if (r->riseFloor)
+                r->riseFloorOrigin = geom::vec(floor->v.origin);
             r->riseYaw   = yaw;
             r->riseAsked = true;
             r->riseStuck = -1.0;

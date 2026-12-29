@@ -29,6 +29,7 @@
 #include "world.h"
 
 #include "vr_box3d.hpp"
+#include "vr_entref.hpp"
 #include "vr_magmount.hpp"
 #include "vr_hullleaves.hpp"
 #include "vr_b3glm.hpp"
@@ -526,9 +527,11 @@ struct RagdollBodies
     float  staggerPace{1.f};   // an elite's (QC ragdollpace): its staggers this much quicker (StaggerInfo::pace)
     float  risePace{1.f};      // ... and its get-up's rise
     // Its get-up as its body rises (ragdollGetUp): the frame the QC chose (1, 2), where it will stand, its yaw (rad).
-    int       riseWhich{0};
-    glm::vec3 riseSpot{0.f};
-    float     riseYaw{0.f};
+    int         riseWhich{0};
+    glm::vec3   riseSpot{0.f};
+    qvr::EntRef riseFloor;
+    glm::vec3   riseFloorOrigin{0.f};
+    float       riseYaw{0.f};
     // A rise begun and still asked for (ragdollGetUp): if it lapses (lost its pose, or no room left at its spot), the
     // next ask waits vr_knockdown_retry (returns 0) before trying again; after riseLapsesMost the old blended get-up.
     bool      riseAsked{false};
@@ -1792,6 +1795,7 @@ void                struggleStatus_f(); // vr_struggle_status
 void                shockRagdoll(edict_t* ent, Slot& s, float dt);
 void                writeRagdoll(edict_t* ent, Slot& s);
 void                updateRecoveries();
+void                followRiseFloor(RagdollBodies& r);
 [[nodiscard]] bool  standSpot(
     edict_t*         ent,
     const glm::vec3& from,
@@ -1800,8 +1804,9 @@ void                updateRecoveries();
     const glm::vec3& maxs,
     float            range,
     glm::vec3&       out,
-    StandQuery       query  = StandQuery::Nearby,
-    int*             cursor = nullptr);
+    StandQuery       query       = StandQuery::Nearby,
+    int*             cursor      = nullptr,
+    edict_t**        floorEntity = nullptr);
 void                   blastRagdoll(RagdollBodies& r, const glm::vec3& at, float damage);
 [[nodiscard]] b3BodyId ragdollPartNear(int num, const glm::vec3& at);
 struct CutLaunch

@@ -31,9 +31,7 @@ namespace qc
 void VR_Knockdown_Test (float xMode)
 {
 	QCPP_FN (VR_Knockdown_Test);
-	float t5 = F (86388); // (read before written on a path: the VM's slot)
 	float t0;
-	int ternary = I (77527); // (read before written on a path: the VM's slot)
 	int ternary_77536;
 	if (xMode == 70.0f)
 	{
@@ -290,25 +288,9 @@ void VR_Knockdown_Test (float xMode)
 			}
 			else
 			{
-				t0 = (d < bestDist) && !qc::VR_TestSkips (Ent (x));
-				if (QI (t0))
-				{
-					t4 = xMode == 0.0f;
-					if (!QI (t4))
-					{
-						t5 = (xMode >= 21.0f) && (xMode <= 24.0f);
-					}
-					if (t4 || t5)
-					{
-						t5 = E (x)->vr_kd_can;
-						ternary = QI ((!E (x)->vr_knockdown) && t5);
-					}
-					else
-					{
-						ternary = QI (E (x)->vr_knockdown == 1.0f);
-					}
-				}
-				if (t0 && QF (ternary))
+				const bool standing = xMode == 0 || xMode == 32 || (xMode >= 21 && xMode <= 24);
+				if (d < bestDist && !qc::VR_TestSkips (Ent (x)) &&
+				    (standing ? !E (x)->vr_knockdown && E (x)->vr_kd_can : E (x)->vr_knockdown == 1))
 				{
 					best = x;
 					bestDist = d;
@@ -413,16 +395,19 @@ void VR_Knockdown_Test (float xMode)
 		                         E (best)->solid));
 		return;
 	}
-	if (xMode == 0.0f)
+	if (xMode == 0 || xMode == 32)
 	{
 		if (!bi::canragdoll (Ent (best)) || !qc::VR_Knockdown_MakeRoom (Ent (best)))
 		{
 			bi::dprint (bi::sprintf (QS ("knockdown test: %s cannot be knocked down\n"), E (best)->classname.bits ()));
 			return;
 		}
-		glm::vec3 dir = qbi::normalize (E (best)->origin - E (G->self)->origin);
-		dir.z = 0.0f;
-		Ent (best).set (&qfields::velocity, (qbi::normalize (dir) * 220.0f) + glm::vec3 (0.0f, 0.0f, 120.0f));
+		if (xMode == 0) // 32 drops a rider in place, without throwing it off its platform.
+		{
+			glm::vec3 dir = qbi::normalize (E (best)->origin - E (G->self)->origin);
+			dir.z = 0.0f;
+			Ent (best).set (&qfields::velocity, (qbi::normalize (dir) * 220.0f) + glm::vec3 (0.0f, 0.0f, 120.0f));
+		}
 		float t91 = qc::VR_Knockdown_Start (Ent (best));
 		bi::dprint (bi::sprintf (QS ("knockdown test: %s down: %g\n"), E (best)->classname.bits (), t91));
 		return;
