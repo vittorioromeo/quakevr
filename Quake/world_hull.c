@@ -168,7 +168,7 @@ LINE TESTING IN HULLS
 
 #include "vr/iw/world_ftehull.c" // QVR: FTE's hull trace (SV_FteHullCheck: after vkQuake's Q1BSP_RecursiveHullTrace) (moved out as it was)
 
-// QVR BEGIN: FTE's trace or Quake's (SV_QuakeHullCheck below: this function's old body)
+// QVR BEGIN: FTE's trace or Quake's (SV_HullWalk below)
 /*
 ==================
 SV_RecursiveHullCheck
@@ -200,12 +200,18 @@ qboolean SV_RecursiveHullCheck (hull_t *hull, int num, float p1f, float p2f, vec
 
 /*
 ==================
-SV_QuakeHullCheck (QVR: was SV_RecursiveHullCheck)
+SV_HullWalk (was SV_RecursiveHullCheck)
+
+The near child always contains p1. When entering the far child of a split,
+its first leaf answers the old SV_HullPointContents test at the midpoint.
+Propagate a solid entry back to the split that owns the impact plane. A
+solid start at the very beginning of the move still sets startsolid.
 
 ==================
 */
-static qboolean SV_QuakeHullCheck (hull_t *hull, int num, float p1f, float p2f, vec3_t p1, vec3_t p2, trace_t *trace)
-// QVR END
+typedef enum { HULL_HIT, HULL_CLEAR, HULL_ENTER_SOLID } hull_walk_t;
+
+static hull_walk_t SV_HullWalk (hull_t *hull, int num, float p1f, float p2f, vec3_t p1, vec3_t p2, trace_t *trace, bool entering)
 {
 	mclipnode_t	*node; //johnfitz -- was dclipnode_t
 	mplane_t	*plane;
@@ -215,6 +221,31 @@ static qboolean SV_QuakeHullCheck (hull_t *hull, int num, float p1f, float p2f, 
 	vec3_t		mid;
 	int			side;
 	float		midf;
+
+	// Descend in place until the segment crosses a plane.
+	while (num >= 0)
+	{
+		if (num < hull->firstclipnode || num > hull->lastclipnode)
+			Sys_Error ("SV_RecursiveHullCheck: bad node number");
+		node = hull->clipnodes + num;
+		plane = hull->planes + node->planenum;
+		if (plane->type < 3)
+		{
+			t1 = p1[plane->type] - plane->dist;
+			t2 = p2[plane->type] - plane->dist;
+		}
+		else
+		{
+			t1 = DoublePrecisionDotProduct (plane->normal, p1) - plane->dist;
+			t2 = DoublePrecisionDotProduct (plane->normal, p2) - plane->dist;
+		}
+		if (t1 >= 0 && t2 >= 0)
+			num = node->children[0];
+		else if (t1 < 0 && t2 < 0)
+			num = node->children[1];
+		else
+			break;
+	}
 
 // check for empty
 	if (num < 0)
@@ -227,42 +258,12 @@ static qboolean SV_QuakeHullCheck (hull_t *hull, int num, float p1f, float p2f, 
 			else
 				trace->inwater = true;
 		}
+		else if (entering)
+			return HULL_ENTER_SOLID;
 		else
 			trace->startsolid = true;
-		return true;		// empty
+		return HULL_CLEAR;		// empty
 	}
-
-	if (num < hull->firstclipnode || num > hull->lastclipnode)
-		Sys_Error ("SV_RecursiveHullCheck: bad node number");
-
-//
-// find the point distances
-//
-	node = hull->clipnodes + num;
-	plane = hull->planes + node->planenum;
-
-	if (plane->type < 3)
-	{
-		t1 = p1[plane->type] - plane->dist;
-		t2 = p2[plane->type] - plane->dist;
-	}
-	else
-	{
-		t1 = DoublePrecisionDotProduct (plane->normal, p1) - plane->dist;
-		t2 = DoublePrecisionDotProduct (plane->normal, p2) - plane->dist;
-	}
-
-#if 1
-	if (t1 >= 0 && t2 >= 0)
-		return SV_QuakeHullCheck (hull, node->children[0], p1f, p2f, p1, p2, trace); // QVR: was SV_RecursiveHullCheck
-	if (t1 < 0 && t2 < 0)
-		return SV_QuakeHullCheck (hull, node->children[1], p1f, p2f, p1, p2, trace); // QVR: was SV_RecursiveHullCheck
-#else
-	if ( (t1 >= DIST_EPSILON && t2 >= DIST_EPSILON) || (t2 > t1 && t1 >= 0) )
-		return SV_QuakeHullCheck (hull, node->children[0], p1f, p2f, p1, p2, trace); // QVR: was SV_RecursiveHullCheck
-	if ( (t1 <= -DIST_EPSILON && t2 <= -DIST_EPSILON) || (t2 < t1 && t1 <= 0) )
-		return SV_QuakeHullCheck (hull, node->children[1], p1f, p2f, p1, p2, trace); // QVR: was SV_RecursiveHullCheck
-#endif
 
 // put the crosspoint DIST_EPSILON pixels on the near side
 	if (t1 < 0)
@@ -281,25 +282,29 @@ static qboolean SV_QuakeHullCheck (hull_t *hull, int num, float p1f, float p2f, 
 	side = (t1 < 0);
 
 // move up to the node
-	if (!SV_QuakeHullCheck (hull, node->children[side], p1f, midf, p1, mid, trace) ) // QVR: was SV_RecursiveHullCheck
-		return false;
+	hull_walk_t result = SV_HullWalk (hull, node->children[side], p1f, midf, p1, mid, trace, entering);
+	if (result != HULL_CLEAR)
+		return result;
 
 #ifdef PARANOID
-	if (SV_HullPointContents (sv_hullmodel, mid, node->children[side])
-	== CONTENTS_SOLID)
+	if (SV_HullPointContents (hull, node->children[side], mid) == CONTENTS_SOLID)
 	{
 		Con_Printf ("mid PointInHullSolid\n");
-		return false;
+		return HULL_HIT;
 	}
 #endif
 
-	if (SV_HullPointContents (hull, node->children[side^1], mid)
-	!= CONTENTS_SOLID)
-// go past the node
-		return SV_QuakeHullCheck (hull, node->children[side^1], midf, p2f, mid, p2, trace); // QVR: was SV_RecursiveHullCheck
+	// Check the far side as we go.
+	const int farChild = node->children[side^1];
+	if (farChild != CONTENTS_SOLID)
+	{
+		result = SV_HullWalk (hull, farChild, midf, p2f, mid, p2, trace, true);
+		if (result != HULL_ENTER_SOLID)
+			return result;
+	}
 
 	if (trace->allsolid)
-		return false;		// never got out of the solid area
+		return HULL_HIT;		// never got out of the solid area
 
 //==================
 // the other side of the node is solid, this is the impact point
@@ -325,7 +330,7 @@ static qboolean SV_QuakeHullCheck (hull_t *hull, int num, float p1f, float p2f, 
 			VectorCopy (mid, trace->endpos);
 			if (VR_OnMainThread ()) // QVR: the hull's traces also run on the game's thread pool (vr/vr_ledges.cpp)
 				Con_DPrintf ("backup past 0\n");
-			return false;
+			return HULL_HIT;
 		}
 		midf = p1f + (p2f - p1f)*frac;
 		for (i=0 ; i<3 ; i++)
@@ -335,8 +340,14 @@ static qboolean SV_QuakeHullCheck (hull_t *hull, int num, float p1f, float p2f, 
 	trace->fraction = midf;
 	VectorCopy (mid, trace->endpos);
 
-	return false;
+	return HULL_HIT;
 }
+
+static qboolean SV_QuakeHullCheck (hull_t *hull, int num, float p1f, float p2f, vec3_t p1, vec3_t p2, trace_t *trace)
+{
+	return SV_HullWalk (hull, num, p1f, p2f, p1, p2, trace, false) == HULL_CLEAR;
+}
+// QVR END
 
 #include "vr/iw/world_hullcompare.c" // QVR: sv_hulltrace_compare: the hull traces checked against each other (moved out as it was)
 

@@ -555,3 +555,18 @@ demand-filled.
 
 Checks: `vr_hull_preloadtest` compares traces against freshly built trees without filling the cache;
 `vr_hull_audit 1` prints the preparation's counts, bytes and time; `vr_startup_times` includes the phase.
+
+## BSP trace cost (2026-12-29)
+
+`SV_HullWalk` follows a segment down one side of the tree in a loop. At a split, the first leaf visited
+on the far side is the one the old point test looked up separately. A solid leaf there reports the hit
+to the split that owns the plane. Starting a move inside solid still sets `startsolid` and allows an exit.
+`vr_hull_trace_test` exercises both cases, nested splits, water and stationary boundary points.
+`Misc/quakevr/geomodtrace_test.sh` runs it before testing the traces through a freshly carved opening.
+
+On an i9-13900K Windows release build, the two implementations were timed alternately after a warmup.
+Their trace records matched byte for byte in 7,392,000 comparisons. The new walk used 26.9% less total
+trace time. The comparison used the point and player hulls on `vrstart`, `vrfiringrange`, `start`,
+`e1m1`, `e2m2`, `e3m4` and `e4m7`, with 132,000 moves each for four workloads. These included short
+and long moves, starts in solid, stationary checks and moves along a coordinate plane. In a separate 650-frame
+`vrstart` spawn profile, checking which lights reached wet surfaces took 44 µs per frame, down from 59 µs.

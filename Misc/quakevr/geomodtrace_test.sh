@@ -8,9 +8,10 @@ AGENT=$1; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
 T=vr_geomodtrace_test
 for m in e1m1 start; do
-	log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map $m;wait15;god;$T;toggleconsole;quit" \
-		-Filter "^geomodtrace" -QuitOn "^geomodtrace: \d+ passed" -Timeout 240 2>&1 | tr -d '\r')
-	echo "$log" | grep -a "FAIL\|^geomodtrace: \|timed out"
+	log=$(bash $KIT/run.sh $AGENT -Script "vr_geomod 1;map $m;wait15;god;vr_hull_trace_test;$T;toggleconsole;quit" \
+		-Filter "^geomodtrace|^hull_trace_test" -QuitOn "^geomodtrace: \d+ passed" -Timeout 240 2>&1 | tr -d '\r')
+	echo "$log" | grep -a "FAIL\|^geomodtrace: \|^hull_trace_test: \|timed out"
+	expect_verdict "$log" "hull_trace_test" "$m: vr_hull_trace_test"
 	expect_verdict "$log" "geomodtrace" "$m: vr_geomodtrace_test"
 done
 verdict

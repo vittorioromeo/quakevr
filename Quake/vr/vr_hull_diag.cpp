@@ -3,6 +3,7 @@
 // Split from vr_hull.cpp (a pure move); what they share is in vr_hull_internal.hpp.
 
 #include "q_types.h"
+#include "q_limits.h"
 #include <glm/vec2.hpp>
 #include <glm/vec3.hpp>
 #include <glm/common.hpp>
@@ -2233,10 +2234,60 @@ void carved_f()
     carved.asks.on.storeRelaxed(timed);
     testkit::verdict("carvedidx_test", passed, failed);
 }
+#ifndef QVR_NO_TESTS
+// The open strip -8 <= x < 0 has a solid wall on the left. On the right
+// the first leaf past x = 0 is two splits deeper and can be water or solid.
+void traceTest_f()
+{
+    mplane_t              planes[] = {{{1, 0, 0}, 0, 0}, {{0, 1, 0}, 0, 1}, {{0, 0, 1}, 0, 2}, {{1, 0, 0}, -8, 0}};
+    mclipnode_t           nodes[]  = {{0, {1, 3}},
+                                      {1, {2, CONTENTS_WATER}},
+                                      {2, {CONTENTS_SOLID, CONTENTS_WATER}},
+                                      {3, {CONTENTS_EMPTY, CONTENTS_SOLID}}};
+    hull_t                hull{.clipnodes = nodes, .planes = planes, .firstclipnode = 0, .lastclipnode = 3};
+    testkit::Tally        t;
+    constexpr const char* name = "hull_trace_test";
+    const auto            run  = [&](glm::vec3 a, glm::vec3 b)
+    {
+        trace_t r{};
+        r.fraction = 1.f;
+        r.allsolid = true;
+        VectorCopy(b, r.endpos);
+        SV_RecursiveHullCheck(&hull, 0, 0.f, 1.f, &a.x, &b.x, &r);
+        return r;
+    };
+    constexpr float eps = static_cast<float>(DIST_EPSILON);
+    auto            r   = run({-4, 1, 1}, {4, 1, 1});
+    t.check(!r.startsolid && !r.allsolid && r.inopen && !r.inwater, name, "entering solid at a split");
+    t.check(r.fraction == (4.f - eps) / 8.f && r.endpos[0] == -eps && r.plane.normal[0] == -1.f,
+            name,
+            "first split owns impact");
+    r = run({-4, -6, 1}, {4, 2, 1});
+    t.check(!r.startsolid && r.inopen && r.inwater && r.fraction < 1.f && r.plane.normal[1] == -1.f,
+            name,
+            "later split owns impact");
+    r = run({-4, 1, -1}, {4, 1, -1});
+    t.check(r.inopen && r.inwater && !r.startsolid && r.fraction == 1.f, name, "open to water");
+    r = run({4, 1, 1}, {-4, 1, 1});
+    t.check(r.startsolid && !r.allsolid && r.inopen && r.fraction == 1.f, name, "leaving solid");
+    r = run({4, 1, 1}, {-12, 1, 1});
+    t.check(r.startsolid && !r.allsolid && r.endpos[0] == -8.f + eps && r.plane.normal[0] == 1.f,
+            name,
+            "exit then hit back wall");
+    r = run({0, 1, 1}, {0, 1, 1});
+    t.check(r.startsolid && r.allsolid && !r.inopen && !r.inwater, name, "stationary on solid boundary");
+    r = run({-8, 0, 0}, {-8, 0, 0});
+    t.check(!r.startsolid && !r.allsolid && r.inopen && r.fraction == 1.f, name, "stationary on open boundary");
+    t.verdict(name);
+}
+#endif
 } // namespace
 
 void registerDiagCommands()
 {
+#ifndef QVR_NO_TESTS
+    Cmd_AddCommand("vr_hull_trace_test", traceTest_f);
+#endif
     Cmd_AddCommand("vr_hull_carved", carved_f);
     Cmd_AddCommand("vr_hull_cachetest", cacheTest_f);
     Cmd_AddCommand("vr_hull_preloadtest", preloadTest_f);
