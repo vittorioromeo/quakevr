@@ -604,7 +604,6 @@ void registerFixtures()
              .ghostTarget      = motion::review::ghostTarget,
              .sync             = seatsync::serverFixture,
              .grassActors      = grassActors,
-             .spreadFrame      = seat::spreadTestFrame,
              .restockFrame     = restocktest::frame,
              .pushFrame        = pushfloat::testFrame,
              .magFrame         = magholstertest::stepFrame,

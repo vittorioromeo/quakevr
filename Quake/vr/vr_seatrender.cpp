@@ -1,3 +1,4 @@
+#include "vr_seat_tests.hpp"
 #include "vr_players_iter.hpp"
 // vr_seatrender.cpp -- splitscreen phase 7 (docs/vr-port/SPLITSCREEN.md): the test of each seat drawn in its own tile.
 //
@@ -1678,6 +1679,7 @@ void testFrame()
 // vr_seat_render_test [n] [torches]: n seats (2-4, default 2) drawn, each in its tile (torches: each seat's torch lights).
 void renderTest_f()
 {
+    seattest::start(testFrame, [] { return renderTest.step != Step::Off; }, seattest::Phase::BeforeMenu);
     renderTest         = RenderTest{};
     renderTest.seats   = Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 2;
     renderTest.torches = Cmd_Argc() > 2 && !q_strcasecmp(Cmd_Argv(2), "torches");
@@ -1805,14 +1807,6 @@ void printSceneDigest(const SeatCtx& ctx)
                    particles::liveCount(),
                    half(particles::digest()),
                    decals::laidCount());
-}
-
-void renderTestFrame()
-{
-    if (renderTest.step != Step::Off)
-    {
-        testFrame();
-    }
 }
 
 } // namespace qvr::seat

@@ -12,6 +12,7 @@
 // Each step waits on its condition or a counted number of frames of game time; a give-up fails. Verdict
 // "seat_gesture_test: N passed, M failed".
 
+#include "vr_seat_tests.hpp"
 #include "vr_local_motion.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
@@ -465,20 +466,13 @@ void testFrame()
 
 void gestureTest_f()
 {
+    seattest::start(testFrame, [] { return test.step != Step::Off; });
     test = GestureTest{};
     Con_Printf("%s: start\n", testName);
     go(Step::WaitGame);
 }
 
 } // namespace
-
-void gestureTestFrame()
-{
-    if (test.step != Step::Off)
-    {
-        testFrame();
-    }
-}
 
 void registerGestureCommands()
 {

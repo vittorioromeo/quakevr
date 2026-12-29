@@ -6,6 +6,7 @@
 // others by their A). Exercise every seat's viewport, the grid's empty fourth tile, reconnect, controller rescan and
 // Vulkan surface loss. Misc/quakevr/split_hotplug_test.sh runs it with and without DLSS.
 
+#include "vr_seat_tests.hpp"
 #include "q_types.h"
 #include "vid_rect.h"
 #include "client_seat.h"
@@ -398,6 +399,7 @@ void stepFrame()
 // vr_split_hotplug_test: in a local coop or deathmatch game of 4 slots, flatscreen (the script's map starts it).
 void hotplugTest_f()
 {
+    seattest::start(hotplugTestFrame, [] { return hotplug.step != Step::Off; });
     if (hotplug.step != Step::Off)
     {
         finish(); // (one running: ended first)
@@ -417,10 +419,6 @@ void registerHotplugCommands()
 
 void hotplugTestFrame()
 {
-    if (hotplug.step == Step::Off)
-    {
-        return;
-    }
     if (++hotplug.stepFrame > kStepFrames)
     {
         check(false, va("timed out (step %d)", static_cast<int>(hotplug.step)));

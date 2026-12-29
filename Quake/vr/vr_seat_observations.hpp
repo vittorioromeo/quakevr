@@ -175,7 +175,6 @@ struct Fixture
 
     // Interactive tests advance at their existing client-frame milestones.
     const grass::slidetest::fixture::Actors& grassActors;
-    void (&spreadFrame)();
     void (&restockFrame)();
     void (&pushFrame)(const char* world);
     void (&magFrame)(magholstertest::HolsterView);

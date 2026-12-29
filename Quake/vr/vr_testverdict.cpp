@@ -18,6 +18,8 @@
 #include "Zancle/String/String.hpp"
 #include "vr_api_runtime.h"
 #include "vr_testkit.hpp"
+#include "vr_seat_tests.hpp"
+#include "Zancle/Container/Vector.hpp"
 
 #include <stdio.h>
 
@@ -26,16 +28,24 @@ namespace qvr::testverdict
 namespace
 {
 
+struct Driver
+{
+    seattest::Step   step;
+    seattest::Active active;
+};
+
 struct Running
 {
-    za::String test;           // the last test command run ("": none)
-    za::String line;           // the console line being printed
-    int        depth{0};       // console commands running, one inside another
-    bool       other{false};   // the outermost one is no test
-    bool       ownLine{false}; // the running command printed a verdict under its own name
-    int        verdicts{0};    // ... how many under others, and their sums
-    int        passed{0};
-    int        failed{0};
+    // Commands share this process queue across local seats and map changes.
+    za::Vector<Driver> beforeMenu, afterMenu;
+    za::String         test;           // the last test command run ("": none)
+    za::String         line;           // the console line being printed
+    int                depth{0};       // console commands running, one inside another
+    bool               other{false};   // the outermost one is no test
+    bool               ownLine{false}; // the running command printed a verdict under its own name
+    int                verdicts{0};    // ... how many under others, and their sums
+    int                passed{0};
+    int                failed{0};
 };
 mem::Process<Running> running;
 
@@ -105,6 +115,39 @@ void lineDone()
 } // namespace qvr::testverdict
 
 using qvr::testverdict::running;
+
+namespace qvr::seattest
+{
+void start(Step step, Active active, Phase phase)
+{
+    auto& jobs = phase == Phase::BeforeMenu ? running.beforeMenu : running.afterMenu;
+    for (const auto& job : jobs)
+        if (job.step == step)
+            return; // A restart resets the scenario's own state, never ticks it twice.
+    jobs.pushBack({step, active});
+}
+
+void advance(Phase phase)
+{
+    auto&      jobs  = phase == Phase::BeforeMenu ? running.beforeMenu : running.afterMenu;
+    const auto count = jobs.size();
+    if (!count)
+        return;
+
+    // Copy before calling a step. It can start another command, which waits for the next frame.
+    za::SizeT kept = 0;
+    for (za::SizeT i = 0; i < jobs.size(); ++i)
+    {
+        const auto job = jobs[i];
+        if (i < count && !job.active())
+            continue;
+        jobs[kept++] = job;
+        if (i < count)
+            job.step();
+    }
+    jobs.resize(kept);
+}
+} // namespace qvr::seattest
 
 extern "C" void VR_TestCommandBegin(const char* name)
 {

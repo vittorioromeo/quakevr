@@ -11,6 +11,7 @@
 //   bonus    his pickup flash (seat N bf): his screen's bonus tint
 // Verdict "seat_local_test: N passed, M failed".
 
+#include "vr_seat_tests.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
 
@@ -540,6 +541,7 @@ void localStage()
 
 void localTest_f()
 {
+    seattest::start(localTestFrame, [] { return localTest.on; });
     localTest       = LocalTest{};
     localTest.seats = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 2, 2, maxSeats);
     localTest.sound = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "sound");
@@ -627,10 +629,6 @@ void spawnJudge()
 void spawnTestFrame()
 {
     SpawnTest& t = spawnTest;
-    if (!t.on)
-    {
-        return;
-    }
     if (++t.frames > giveUpFrames)
     {
         spawnCheck(false,
@@ -692,6 +690,7 @@ void spawnTestFrame()
 
 void spawnTest_f()
 {
+    seattest::start(spawnTestFrame, [] { return spawnTest.on; });
     spawnTest         = SpawnTest{};
     spawnTest.players = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 2, 2, MAX_SCOREBOARD);
     spawnTest.seats   = za::clamp(Cmd_Argc() > 2 ? Q_atoi(Cmd_Argv(2)) : spawnTest.players,
@@ -706,12 +705,7 @@ void spawnTest_f()
 
 void localTestFrame()
 {
-    spawnTestFrame(); // coopspawn
     LocalTest& t = localTest;
-    if (!t.on)
-    {
-        return;
-    }
     if (++t.frames > giveUpFrames)
     {
         check(false,

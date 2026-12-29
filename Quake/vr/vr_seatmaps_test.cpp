@@ -1,3 +1,4 @@
+#include "vr_seat_tests.hpp"
 #include "vr_world_probes.hpp"
 // vr_seatmaps_test.cpp -- splitcrash (docs/vr-port/archive/ROUND28.md): the level changed every way there is with 1-4
 // local seats in the game and the world carved (the crash of 2026-12-12: `changelevel` in two-seat splitscreen, both
@@ -398,6 +399,7 @@ void remount()
 
 void mapsTest_f()
 {
+    seattest::start(mapsTestFrame, [] { return mapsTest.stage != Stage::Off; });
     if (Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "remount"))
     {
         remount();
@@ -423,10 +425,6 @@ void mapsTest_f()
 void mapsTestFrame()
 {
     MapsTest& t = mapsTest;
-    if (t.stage == Stage::Off)
-    {
-        return;
-    }
     if (++t.frames > giveUpFrames)
     {
         check(false,

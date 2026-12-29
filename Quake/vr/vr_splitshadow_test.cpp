@@ -12,6 +12,7 @@
 // Each step waits on its condition (the game, the seat signed on, the counted draws); a give-up after stepFrames frames
 // fails. Verdict "split_shadow_test: N passed, M failed".
 
+#include "vr_seat_tests.hpp"
 #include "q_types.h"
 #include "cvar_type.h"
 #include "vid_rect.h"
@@ -231,6 +232,7 @@ void testFrame()
 
 void shadowTest_f()
 {
+    seattest::start(testFrame, [] { return test.step != Step::Off; }, seattest::Phase::BeforeMenu);
     test = ShadowTest{};
     go(Step::WaitGame);
     Con_Printf("split_shadow_test: started\n");
@@ -246,14 +248,6 @@ namespace qvr::seat
 void registerSplitShadowTest()
 {
     Cmd_AddCommand("vr_split_shadow_test", splitshadow::shadowTest_f);
-}
-
-void splitShadowTestFrame()
-{
-    if (splitshadow::test.step != splitshadow::Step::Off)
-    {
-        splitshadow::testFrame();
-    }
 }
 
 } // namespace qvr::seat

@@ -13,6 +13,7 @@
 // with one start in sight of it, facing as it does, in no liquid and in no trigger the start is not in. Verdict
 // "spawn_spread_test: N passed, M failed", then it quits. Misc/quakevr/spawn_spread_test.sh runs it.
 
+#include "vr_seat_tests.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_api_fs.h"
 #include "q_types.h"
@@ -402,6 +403,7 @@ void respawnAt(const glm::vec3& station)
 
 void spreadTest_f()
 {
+    seattest::start(spreadTestFrame, [] { return spreadTest.on; });
     spreadTest       = SpreadTest{};
     spreadTest.on    = true;
     spreadTest.seats = za::clamp(Cmd_Argc() > 1 ? Q_atoi(Cmd_Argv(1)) : 2, 1, seatobs::seatLimit());
@@ -417,11 +419,7 @@ void spreadTest_f()
 
 void spreadTestFrame()
 {
-    SpreadTest& t = spreadTest;
-    if (!t.on)
-    {
-        return;
-    }
+    SpreadTest& t   = spreadTest;
     const char* now = t.step < 0 ? "the seats joining" : steps[t.step].name;
     if (++t.frames > giveUpFrames)
     {

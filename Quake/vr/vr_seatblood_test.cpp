@@ -17,6 +17,7 @@
 // logic needs (the grunt's shots, the gibs' flight); a give-up after stepFrames frames fails. Verdict
 // "seat_blood_test: N passed, M failed".
 
+#include "vr_seat_tests.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
 #include "q_types.h"
@@ -374,6 +375,7 @@ void testFrame()
 
 void bloodTest_f()
 {
+    seattest::start(testFrame, [] { return test.step != Step::Off; }, seattest::Phase::BeforeMenu);
     test = BloodTest{};
     go(Step::WaitGame);
     Con_Printf("seat_blood_test: started\n");
@@ -389,14 +391,6 @@ namespace qvr::seat
 void registerBloodTest()
 {
     Cmd_AddCommand("vr_seat_blood_test", seatblood::bloodTest_f);
-}
-
-void bloodTestFrame()
-{
-    if (seatblood::test.step != seatblood::Step::Off)
-    {
-        seatblood::testFrame();
-    }
 }
 
 } // namespace qvr::seat

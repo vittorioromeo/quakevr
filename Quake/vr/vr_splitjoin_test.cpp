@@ -1,5 +1,6 @@
 // vr_splitjoin_test.cpp -- vr_splitjoin.cpp's tests (gemrev2: moved out of it as they were): vr_split_join_test
 // and vr_split_menu_test (splitmenu3), and the join screen's commands' registration.
+#include "vr_seat_tests.hpp"
 #include "glm/geometric.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
@@ -161,7 +162,7 @@ void jstage()
             }
             jcheck(M_Splitscreen_Shown(), "flatscreen: Multiplayer has the Splitscreen row");
             M_Menu_MultiPlayer_f();
-            for (int i = 0; i < 3; i++) // (to the fourth row, from the first)
+            for (int i = 0; i < 4; i++) // Join, New Game, Co-op Settings, Player Appearance, Splitscreen
             {
                 M_Keydown(K_DOWNARROW, false);
             }
@@ -439,6 +440,7 @@ void jstage()
 // vr_split_join_test <seats 2-4> <coop|dm>: run with no game (-flatscreenmode); it ends with its verdict.
 void joinTest_f()
 {
+    seattest::start(joinTestFrame, [] { return joinTest.on; });
     joinTest       = JoinTest{};
     joinTest.seats = Cmd_Argc() > 1 ? CLAMP(2, Q_atoi(Cmd_Argv(1)), maxSeats) : 2;
     joinTest.dm    = Cmd_Argc() > 2 && !ZA_STRCMP(Cmd_Argv(2), "dm");
@@ -838,8 +840,11 @@ void splitMenuTestStage()
     }
 }
 
+void splitMenuTestFrame();
+
 void splitMenuTest_f()
 {
+    seattest::start(splitMenuTestFrame, [] { return splitMenuTest.on; });
     splitMenuTest            = SplitMenuTest{};
     splitMenuTest.layoutOnly = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "layout");
     splitMenuTest.on         = true;
@@ -854,10 +859,6 @@ void splitMenuTest_f()
 void splitMenuTestFrame()
 {
     SplitMenuTest& t = splitMenuTest;
-    if (!t.on)
-    {
-        return;
-    }
     if (t.wait > 0)
     {
         t.wait--;
@@ -884,12 +885,7 @@ void registerJoinCommands()
 
 void joinTestFrame()
 {
-    splitMenuTestFrame(); // (splitmenu3: vr_split_menu_test's)
     JoinTest& t = joinTest;
-    if (!t.on)
-    {
-        return;
-    }
     if (t.wait > 0)
     {
         if (--t.wait == 2 && t.releasePad >= 0)

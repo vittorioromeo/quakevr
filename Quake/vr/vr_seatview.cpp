@@ -16,6 +16,7 @@
 //  - item 12: side by side and stacked with 2 seats, one wide on top with 3, the grid with 4: the line's middle pixel
 //    read back after it was drawn in the line's colour; a screenshot of each layout.
 // Verdict "seat_view_test: N passed, M failed".
+#include "vr_seat_tests.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
 #include "q_types.h"
@@ -612,6 +613,7 @@ void testFrame()
 // command: the test waits for the game.
 void viewTest_f()
 {
+    seattest::start(testFrame, [] { return viewTest.step != Step::Off; }, seattest::Phase::BeforeMenu);
     viewTest = ViewTest{};
     go(Step::WaitGame);
     Con_Printf("seat_view_test: started\n");
@@ -622,14 +624,6 @@ void viewTest_f()
 void registerViewCommands()
 {
     Cmd_AddCommand("vr_seat_view_test", viewTest_f);
-}
-
-void viewTestFrame()
-{
-    if (viewTest.step != Step::Off)
-    {
-        testFrame();
-    }
 }
 
 } // namespace qvr::seat

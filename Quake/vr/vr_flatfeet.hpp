@@ -22,8 +22,7 @@ struct Feet
 // The lower foot's height over its floor (below 0: sunk in it).
 [[nodiscard]] float gap(const Feet& f);
 
-void init(); // vr_feet_floor, vr_flat_feet_test
-void testFrame();
+void init();              // vr_feet_floor, vr_flat_feet_test
 void seatDrawn(int seat); // seat `seat`'s view just drawn (gl_screen.c's seat pass: VR_FlatFeetSeatDrawn)
 
 } // namespace qvr::flatfeet

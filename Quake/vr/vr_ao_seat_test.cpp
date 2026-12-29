@@ -21,6 +21,7 @@
 // on his own floor" checks failed (lowest shape -0.9, his floor 16.0) on a body drawn right. "noclip 0" after each
 // setpos lets him down, and his box's floor is the map's. Verdict "ao_seat_test: N passed, M failed".
 
+#include "vr_seat_tests.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
 #include "q_types.h"
@@ -644,6 +645,7 @@ void testFrame()
 
 void seatTest_f()
 {
+    seattest::start(testFrame, [] { return test.step != Step::Off; }, seattest::Phase::BeforeMenu);
     test      = AoSeatTest{};
     test.desk = Cmd_Argc() > 1 && ZA_STRCMP(Cmd_Argv(1), "desk") == 0;
     go(Step::WaitGame);
@@ -655,14 +657,6 @@ void seatTest_f()
 void registerSeatTest()
 {
     Cmd_AddCommand("vr_ao_seat_test", seatTest_f);
-}
-
-void seatTestFrame()
-{
-    if (test.step != Step::Off)
-    {
-        testFrame();
-    }
 }
 
 } // namespace qvr::ao

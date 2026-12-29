@@ -21,6 +21,7 @@
 //
 // vr_seat_menu_test (Misc/quakevr/seat_menu_test.sh: coop and deathmatch) and vr_seat_opts_test (vr_seatopts_test.cpp)
 // check it; verdicts "seat_menu_test: N passed, M failed", "seat_opts_test: ...".
+#include "vr_seat_tests.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_local_motion.hpp"
 #include "vr_svstatus.hpp"
@@ -552,6 +553,7 @@ void testStage()
 
 void registerTestCommand_f()
 {
+    seattest::start(menuTestFrame, [] { return menuTest.on; });
     menuTest    = MenuTest{};
     menuTest.on = true;
     Con_Printf("seat_menu_test: started\n");
@@ -562,10 +564,6 @@ void registerTestCommand_f()
 void menuTestFrame()
 {
     MenuTest& t = menuTest;
-    if (!t.on)
-    {
-        return;
-    }
     if (t.wait > 0)
     {
         t.wait--;
@@ -892,6 +890,7 @@ void bindCheckStage()
 
 void bindTest_f()
 {
+    seattest::start(bindTestFrame, [] { return bindTest.on; });
     bindTest          = BindTest{};
     bindTest.on       = true;
     bindTest.checkRun = Cmd_Argc() > 1 && !ZA_STRCMP(Cmd_Argv(1), "check");
@@ -903,10 +902,6 @@ void bindTest_f()
 void bindTestFrame()
 {
     BindTest& t = bindTest;
-    if (!t.on)
-    {
-        return;
-    }
     if (t.wait > 0)
     {
         t.wait--;
@@ -1106,6 +1101,7 @@ void split21Stage()
 
 void split21Test_f()
 {
+    seattest::start(split21TestFrame, [] { return split21Test.on; });
     split21Test    = Split21Test{};
     split21Test.on = true;
     Con_Printf("seat_split21_test: started (it runs once the map is up)\n");
@@ -1115,10 +1111,6 @@ void split21Test_f()
 void split21TestFrame()
 {
     Split21Test& t = split21Test;
-    if (!t.on)
-    {
-        return;
-    }
     if (++t.frames > stageFrames)
     {
         for (int s = 0; s < 2; s++)
@@ -1350,6 +1342,7 @@ void padLabelsStage()
 
 void padLabelsTest_f()
 {
+    seattest::start(padLabelsTestFrame, [] { return padLabelsTest.on; });
     padLabelsTest    = PadLabelsTest{};
     padLabelsTest.on = true;
     Con_Printf("seat_padlabels_test: started (it runs once the map is up)\n");
@@ -1359,10 +1352,6 @@ void padLabelsTest_f()
 void padLabelsTestFrame()
 {
     PadLabelsTest& t = padLabelsTest;
-    if (!t.on)
-    {
-        return;
-    }
     if (t.wait > 0)
     {
         t.wait--;
@@ -1629,6 +1618,7 @@ void lookStage()
 
 void lookTest_f()
 {
+    seattest::start(lookTestFrame, [] { return lookTest.on; });
     lookTest    = LookTest{};
     lookTest.on = true;
     Con_Printf("seat_look_test: started\n");
@@ -1638,10 +1628,6 @@ void lookTest_f()
 void lookTestFrame()
 {
     LookTest& t = lookTest;
-    if (!t.on)
-    {
-        return;
-    }
     if (t.wait > 0)
     {
         if (--t.wait == 2 && menuTest.releasePad >= 0)

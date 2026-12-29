@@ -11,6 +11,7 @@
 // vr_seat_play_test: seat 2 joins a running game by a mock pad, moves by its stick, is seen by seat 1 as a player,
 // leaves, and joins again with its things (coop); in deathmatch it spawns, moves and leaves. Verdict
 // "seat_play_test: N passed, M failed".
+#include "vr_seat_tests.hpp"
 #include "vr_local_motion.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seat_observations.hpp"
@@ -39,10 +40,8 @@
 #include "input.h"
 #include "menu.h"
 #include "vr_api_host.h"
-#include "vr_flatfeet.hpp"
 #include "vr_flatplay.hpp"
 #include "vr_main.hpp"
-#include "vr_ao.hpp"
 #include "vr_testkit.hpp"
 #include "vr_weapon_ids.h"
 
@@ -609,6 +608,7 @@ void testFrame()
 // its map command: the test waits for the game.
 void playTest_f()
 {
+    seattest::start(testFrame, [] { return playTest.step != Step::Off; }, seattest::Phase::BeforeMenu);
     playTest = PlayTest{};
     go(Step::WaitGame);
     Con_Printf("seat_play_test: started\n");
@@ -772,7 +772,7 @@ extern "C" void VR_SeatDropIn(const int pad)
 }
 
 // Once a host frame, before the seat loop (host.c): seats in play connect to the local game in play, seats whose game
-// ended let go of it; then the play test's step.
+// ended let go of it; then the menu owner and any running scenarios.
 extern "C" void CL_SeatFrame()
 {
     using namespace qvr::seat;
@@ -836,32 +836,7 @@ extern "C" void CL_SeatFrame()
                 --available;
         }
     }
-    if (playTest.step != Step::Off)
-    {
-        testFrame();
-    }
-    renderTestFrame();
-    viewTestFrame();              // splitview
-    ::qvr::ao::seatTestFrame();   // aoseat
-    bloodTestFrame();             // sysseat
-    splitShadowTestFrame();       // splitshadow
-    splitBoughTestFrame();        // splitbough
-    ::qvr::flatfeet::testFrame(); // flatfeet
-    VR_MenuSeatNote(); // splitopts: a menu the frame's code opened is seat 1's (keys and commands note their own)
-    menuTestFrame();
-    bindTestFrame();                       // split20
-    split21TestFrame();                    // split21
-    padLabelsTestFrame();                  // split21 labels
-    lookTestFrame();                       // splitmenu
-    optsTestFrame();                       // splitopts
-    menuPadTestFrame();                    // splitmenu2
-    syncTestFrame();                       // splitsync
-    localTestFrame();                      // seatlocal
-    mapsTestFrame();                       // splitcrash
-    qvr::seatobs::fixture().spreadFrame(); // spawnspread
-    toolsyncTestFrame();                   // toolsync2
-    mixedTestFrame();                      // mixedseats
-    gestureTestFrame();                    // revseat
-    joinTestFrame();
-    hotplugTestFrame(); // splitfix
+    qvr::seattest::advance(qvr::seattest::Phase::BeforeMenu);
+    VR_MenuSeatNote(); // Attribute a menu opened by ordinary frame code to seat 1.
+    qvr::seattest::advance(qvr::seattest::Phase::AfterMenu);
 }

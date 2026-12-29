@@ -13,6 +13,7 @@
 //   - the stick steers onto the corner's Options shortcut button: lit under it; A opens Options.
 // Pictures (run.sh -Out composes them): the cursor on a row of seat 2's menu, then on the shortcut button.
 // Verdict "seat_menupad_test: N passed, M failed" (Misc/quakevr/seat_menupad_test.sh).
+#include "vr_seat_tests.hpp"
 #include "q_types.h"
 #include "vid_rect.h"
 #include "keys_seat.h"
@@ -494,6 +495,7 @@ void stageStep()
 
 void menuPadTest_f()
 {
+    seattest::start(menuPadTestFrame, [] { return menuPadTest.on; });
     menuPadTest    = MenuPadTest{};
     menuPadTest.on = true;
     Con_Printf("seat_menupad_test: started (it runs once the map is up)\n");
@@ -504,10 +506,6 @@ void menuPadTest_f()
 void menuPadTestFrame()
 {
     MenuPadTest& t = menuPadTest;
-    if (!t.on)
-    {
-        return;
-    }
     if (t.wait > 0)
     {
         if (--t.wait == 2 && t.releaseButton >= 0)

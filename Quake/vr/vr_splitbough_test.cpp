@@ -13,6 +13,7 @@
 // and a second box dropped: both views see it, the bodies both views have are told once (and its push told). Each step
 // waits on its condition; a give-up after stepFrames frames fails. Verdict "split_bough_test: N passed, M failed".
 
+#include "vr_seat_tests.hpp"
 #include "q_types.h"
 #include "client_seat.h"
 #include "vr_seat.hpp"
@@ -353,6 +354,7 @@ void testFrame()
 
 void boughTest_f()
 {
+    seattest::start(testFrame, [] { return test().step != Step::Off; }, seattest::Phase::BeforeMenu);
     test() = BoughTest{};
     go(Step::WaitGame);
     Con_Printf("%s: started\n", TEST);
@@ -368,14 +370,6 @@ namespace qvr::seat
 void registerSplitBoughTest()
 {
     Cmd_AddCommand("vr_split_bough_test", splitbough::boughTest_f);
-}
-
-void splitBoughTestFrame()
-{
-    if (splitbough::test().step != splitbough::Step::Off)
-    {
-        splitbough::testFrame();
-    }
 }
 
 } // namespace qvr::seat

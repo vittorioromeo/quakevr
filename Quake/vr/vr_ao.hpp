@@ -53,7 +53,6 @@ struct SeatOccluder
 };
 [[nodiscard]] int seatOccluders(int s, SeatOccluder* out, int max, float eye[3], int& frame);
 void              registerSeatTest(); // vr_ao_seat_test (vr_main.cpp's commands)
-void              seatTestFrame();    // its step, once a host frame (the seats' test frame, vr_seatplay.cpp)
 
 // The load's last frame behind the loading screen (VR_SignonPrewarm): the bakes finished so far taken in, their models'
 // vertex buffers built again now, not in the first frame drawn (upload's: 17-35 ms after a cold load).

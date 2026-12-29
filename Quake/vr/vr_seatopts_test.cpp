@@ -10,6 +10,7 @@
 //     hues: the scene's own colours subtracted); in each seat's scope the effects'
 //     hue (hue::of) is its own; a picture of the tiles.
 // Verdict "seat_opts_test: N passed, M failed" (Misc/quakevr/seat_opts_test.sh runs N = 2, 3, 4).
+#include "vr_seat_tests.hpp"
 #include "keys_seat.h"
 #include "vr_seat.hpp"
 
@@ -341,6 +342,7 @@ void optsStage()
 
 void optsTest_f()
 {
+    seattest::start(optsTestFrame, [] { return optsTest.on; });
     optsTest       = OptsTest{};
     optsTest.seats = Cmd_Argc() > 1 ? za::clamp(Q_atoi(Cmd_Argv(1)), 2, maxSeats) : 2;
     optsTest.on    = true;
@@ -367,10 +369,6 @@ void optsTest_f()
 void optsTestFrame()
 {
     OptsTest& t = optsTest;
-    if (!t.on)
-    {
-        return;
-    }
     if (t.wait > 0)
     {
         t.wait--;

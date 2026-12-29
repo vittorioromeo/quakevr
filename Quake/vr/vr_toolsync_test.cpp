@@ -24,6 +24,7 @@
 //           the server (Toolgun 3), let go by the rail's DragEnd
 // Every wait is on its condition (a stage's give-up: FAIL "timed out"). Verdict "toolsync_split_test: N passed, M failed".
 
+#include "vr_seat_tests.hpp"
 #include "vr_local_motion.hpp"
 #include "vr_toolgun_session.hpp"
 #include "vr_svstatus.hpp"
@@ -872,6 +873,7 @@ void stageFrame()
 
 void toolsyncSplit_f()
 {
+    seattest::start(toolsyncTestFrame, [] { return toolsyncTest.on; });
     toolsyncTest    = ToolsyncTest{};
     toolsyncTest.on = true;
     // (systool: before the map, whose load fixes the file's path: the remote round's crate never in the shipped one)
@@ -883,10 +885,6 @@ void toolsyncSplit_f()
 void toolsyncTestFrame()
 {
     ToolsyncTest& t = toolsyncTest;
-    if (!t.on)
-    {
-        return;
-    }
     if (++t.frames > giveUpFrames)
     {
         glm::vec3  c{0.f};

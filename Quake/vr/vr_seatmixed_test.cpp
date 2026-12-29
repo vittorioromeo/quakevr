@@ -1,3 +1,4 @@
+#include "vr_seat_tests.hpp"
 #include "vr_pose_hosts.hpp"
 // vr_seatmixed_test.cpp -- mixedseats (docs/vr-port/SPLITSCREEN.md, "Mixed VR + flat seats"), phase 1: vr_seat_mixed_test,
 // run in the mock headset (no -flatscreenmode) hosting a local coop game (maxplayers 2 or more):
@@ -1599,6 +1600,7 @@ void testFrame()
 // vr_seat_mixed_test: in the mock headset, before or in a local coop game (maxplayers 2 or more).
 void mixedTest_f()
 {
+    seattest::start(testFrame, [] { return mixedTest.step != Step::Off; });
     mixedTest = MixedTest{};
     Cvar_SetQuick(&vr_coop_flatseat, "0");
     Con_Printf("%s: start\n", testName);
@@ -1606,14 +1608,6 @@ void mixedTest_f()
 }
 
 } // namespace
-
-void mixedTestFrame()
-{
-    if (mixedTest.step != Step::Off)
-    {
-        testFrame();
-    }
-}
 
 void registerMixedCommands()
 {

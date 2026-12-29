@@ -11,6 +11,7 @@
 //   flatlegs  (flatanimsync) seat 2 kicks, stomps and sweeps facing seat 1: seat 1's copy of him moves the leg as his own
 // Verdict "seat_sync_test: N passed, M failed".
 
+#include "vr_seat_tests.hpp"
 #include "vr_seat_observations.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_seatsync_hosted.hpp"
@@ -1852,6 +1853,7 @@ void syncStage()
 
 void syncTest_f()
 {
+    seattest::start(syncTestFrame, [] { return syncTest.on; });
     syncTest         = SyncTest{};
     const char* what = Cmd_Argc() > 1 ? Cmd_Argv(1) : "wounds";
     syncTest.mode    = !ZA_STRCMP(what, "armour")       ? Mode::Armour
@@ -1875,10 +1877,6 @@ void syncTest_f()
 void syncTestFrame()
 {
     SyncTest& t = syncTest;
-    if (!t.on)
-    {
-        return;
-    }
     if (++t.frames > giveUpFrames)
     {
         check(false,

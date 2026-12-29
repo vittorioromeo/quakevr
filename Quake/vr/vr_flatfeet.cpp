@@ -7,6 +7,7 @@
 // vr_feet_floor (Debug menu, Avatar): this seat's drawn feet over the floor under them, in units (below 0: sunk in it):
 // your own body's lowest foot vertex (the posed mesh, skinned as drawn) and each other player's body's sole (its ankle
 // less the ankle's height over the sole, as posed), each against a trace down under it.
+#include "vr_seat_tests.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_local_motion.hpp"
 #include "vr_flatfeet.hpp"
@@ -613,6 +614,7 @@ void testFrameOn()
 // drawn frame each seat's own body and its copy of the other seat's. Verdict "flat_feet_test: N passed, M failed".
 void flatfeetTest_f()
 {
+    seattest::start(testFrameOn, [] { return test.step != Step::Off; }, seattest::Phase::BeforeMenu);
     test = FeetTest{};
     go(Step::WaitGame);
     Con_Printf("flat_feet_test: started\n");
@@ -931,6 +933,7 @@ void bodyViewDrawn()
 // vrtesthall. Verdict "flat_bodyview_test: N passed, M failed".
 void bodyViewTest_f()
 {
+    seattest::start(bodyViewFrame, [] { return bodyView.kase >= 0; }, seattest::Phase::BeforeMenu);
     bodyView            = BodyViewTest{};
     bodyView.trace      = Cmd_Argc() > 1 && !q_strcasecmp(Cmd_Argv(1), "trace");
     bodyView.pitchUpWas = vr_flat_pitch_up.value;
@@ -950,18 +953,6 @@ void seatDrawn(const int s)
     if (bodyView.kase >= 0 && s == 0)
     {
         bodyViewDrawn();
-    }
-}
-
-void testFrame()
-{
-    if (test.step != Step::Off)
-    {
-        testFrameOn();
-    }
-    if (bodyView.kase >= 0)
-    {
-        bodyViewFrame();
     }
 }
 
