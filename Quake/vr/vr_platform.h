@@ -45,6 +45,9 @@ void comInitThread();      // COM on this worker thread (multithreaded; WASAPI's
 // Windows 11 slows a process whose window is covered, minimized or in the background (its timers' resolution, its
 // threads on slower cores): on: never this one; off: as Windows decides. (VR's: the headset plays on)
 void fullSpeedInBackground(bool on);
+// On a hybrid Windows CPU, prefer its fast cores for the calling thread. Returns the
+// number of preferred logical processors or zero to keep the scheduler's defaults.
+int preferFastCores();
 
 // ---- Child processes (CreateProcessW / posix_spawn): bs3headers, for vr_relight_process, vr_motion_child, vr_blender ----
 struct Spawn

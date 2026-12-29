@@ -357,6 +357,32 @@ Groups `fly` (in the mock headset) and `flyflat`: a noclip flight along a fixed 
 asleep, with a mark every 240 frames, over id's maps, Quake VR's own and two of Arcane Dimensions'. The routes are in
 `Misc/quakevr/bench/fly_routes.json`, written once by `fly_routes.py`, so a run never depends on parsing the maps.
 
+### Windows hybrid CPUs
+
+The main client, Vulkan recording and presentation threads ask Windows for the fastest CPU class.
+This uses [thread CPU Sets](https://learn.microsoft.com/en-us/windows/win32/procthread/cpu-sets)
+and the [efficiency class reported by Windows](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-system_cpu_set_information).
+The game leaves existing process or thread assignments and restricted affinity masks alone.
+The preference needs one processor group, more than one CPU class and at least three physical
+cores in the fastest available class. The job pool and dedicated server keep their usual scheduling.
+Launch with `-nocpupreference` to compare against the system default.
+
+On an i9-13900K and RTX 4090, a hidden 3440×1440 `vrstart` run at FOV 95, DLAA, 2× frame
+generation, HDR and Reflex Boost showed long CPU stalls when Windows moved rendering to slower cores.
+Two runs per condition in opposite orders sampled 725 real frames each at spawn and while turning.
+The table averages the four samples per condition, including the per-run percentiles.
+
+| Threads preferring fast cores | Presents/s | 3D CPU p95 (ms) | Present gap p99 (ms) |
+| --- | ---: | ---: | ---: |
+| System default | 258.1 | 5.81 | 9.14 |
+| Recording and presentation | 300.3 | 3.37 | 6.34 |
+| Main | 314.2 | 2.36 | 6.84 |
+| All three | 345.2 | 1.86 | 4.80 |
+
+These are application presentation calls. The display can show fewer frames. In earlier runs
+where Windows already kept the threads on performance cores, the same preference made little
+difference. Measure both frame times and presentation gaps in the target environment.
+
 ## Profiling in the game
 
 **Where the time goes, while you play** : Advanced Settings > Debug > Profiling and

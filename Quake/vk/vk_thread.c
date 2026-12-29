@@ -16,6 +16,7 @@
 #include "../console.h"
 #include "vk_core.h"
 #include "vk_pacer.h"
+#include "../vr/vr_api_runtime.h"
 #include "../vr/vr_profile.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
@@ -143,6 +144,7 @@ static void *New (void (*run) (const call_t *c), VkCommandBuffer cb, size_t size
 static int SDLCALL Run (void *arg)
 {
 	uint64_t at = 0;
+	VR_PreferFastCores ();
 	// How long it looks for more before it sleeps: waking it costs the main thread some 5 us. A headset has no core to spare.
 	const double patience = vk_caps.tiler ? 0.00002 : 0.0001;
 	(void) arg;

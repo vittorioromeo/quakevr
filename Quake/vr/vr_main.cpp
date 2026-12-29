@@ -2604,6 +2604,10 @@ extern "C" void VR_ClientAttach()
 
 extern "C" void VR_ClientInit()
 {
+    if (const int count = VR_PreferFastCores())
+    {
+        Con_DPrintf("CPU sets: main thread prefers %d logical processors on performance cores\n", count);
+    }
     VR_GPUSafeInit();     // vr_glsafe_retry, vr_glsafe_status
     VR_EyeCheckInit();    // vr_eyecheck, vr_eyecheck_test
     imgprefetch::start(); // the images the start-up and the first map load decode, decoded ahead (the file system is up)

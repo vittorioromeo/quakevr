@@ -110,6 +110,11 @@ bool hiResSleep(double)
     return false;
 }
 
+int preferFastCores()
+{
+    return 0;
+}
+
 void fullSpeedInBackground(bool)
 {
 }

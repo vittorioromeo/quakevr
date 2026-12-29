@@ -5,6 +5,7 @@
 #include "../common.h"
 #include "vk_core.h"
 #include "vk_pacer.h"
+#include "../vr/vr_api_runtime.h"
 #include "vk_reflex.h"
 #if defined(SDL_FRAMEWORK) || defined(NO_SDL_CONFIG)
 #include <SDL2/SDL.h>
@@ -194,6 +195,7 @@ static void RunJob (void)
 static int SDLCALL Worker (void *arg)
 {
 	(void) arg;
+	VR_PreferFastCores ();
 	SDL_LockMutex (pacer.lock);
 	for (;;)
 	{

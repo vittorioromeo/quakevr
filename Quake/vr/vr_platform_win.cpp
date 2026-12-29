@@ -114,6 +114,75 @@ constinit thread_local HiResTimer hiRes; // seat-shared: one timer per waiting t
 
 } // namespace
 
+// A CPU Set is a scheduling preference. Keep all logical processors of the fastest
+// class available, including ones temporarily parked for power management. Respect an
+// existing selection or affinity mask and leave single-class and multi-group machines alone.
+int preferFastCores()
+{
+    const HANDLE   process = GetCurrentProcess();
+    const HANDLE   thread  = GetCurrentThread();
+    ULONG          count   = 0;
+    GROUP_AFFINITY affinity{};
+    DWORD_PTR      allowed = 0;
+    DWORD_PTR      system  = 0;
+    if (GetActiveProcessorGroupCount() != 1 || !GetProcessAffinityMask(process, &allowed, &system) ||
+        allowed != system || !GetThreadGroupAffinity(thread, &affinity) || affinity.Mask != system ||
+        !GetProcessDefaultCpuSets(process, nullptr, 0, &count) || count ||
+        !GetThreadSelectedCpuSets(thread, nullptr, 0, &count) || count)
+    {
+        return 0;
+    }
+
+    SYSTEM_CPU_SET_INFORMATION sets[MAXIMUM_PROC_PER_GROUP];
+    ULONG                      bytes = 0;
+    if (!GetSystemCpuSetInformation(sets, sizeof(sets), &bytes, process, 0) || bytes % sizeof(sets[0]))
+    {
+        return 0;
+    }
+
+    ULONG    ids[MAXIMUM_PROC_PER_GROUP];
+    unsigned fastest = 0;
+    unsigned slowest = 255;
+    unsigned cores   = 0;
+    DWORD64  seen    = 0;
+    for (ULONG i = 0; i < bytes / sizeof(sets[0]); ++i)
+    {
+        if (sets[i].Size != sizeof(sets[i]) || sets[i].Type != CpuSetInformation)
+        {
+            return 0;
+        }
+        const auto& cpu = sets[i].CpuSet;
+        if (cpu.Group != affinity.Group || (cpu.Allocated && !cpu.AllocatedToTargetProcess) || cpu.CoreIndex >= 64)
+        {
+            continue;
+        }
+        if (cpu.EfficiencyClass < slowest)
+        {
+            slowest = cpu.EfficiencyClass;
+        }
+        if (cpu.EfficiencyClass > fastest)
+        {
+            fastest = cpu.EfficiencyClass;
+            count   = 0;
+            cores   = 0;
+            seen    = 0;
+        }
+        if (cpu.EfficiencyClass == fastest)
+        {
+            const DWORD64 bit = 1ull << cpu.CoreIndex;
+            cores += (seen & bit) == 0;
+            seen |= bit;
+            ids[count++] = cpu.Id;
+        }
+    }
+    // The main, recording and presentation threads can all be busy at once.
+    if (fastest == slowest || cores < 3 || !SetThreadSelectedCpuSets(thread, ids, count))
+    {
+        return 0;
+    }
+    return static_cast<int>(count);
+}
+
 void fullSpeedInBackground(bool on)
 {
     PROCESS_POWER_THROTTLING_STATE state{};

@@ -309,6 +309,7 @@ void VR_ProfileEnd (void) {}
 void VR_TimeQuitMark (const char *stage) { (void) stage; }
 int	 VR_QuitBounded (void) { return 0; } // (each test closes what it opened, all of it)
 void VR_QuitNow (const char *why) { (void) why; }
+int VR_PreferFastCores (void) { return 0; }
 void VR_ThreadsNormalPriority (void) {}
 int SDL_AtomicSet (SDL_atomic_t *a, int v) { return __atomic_exchange_n (&a->value, v, __ATOMIC_SEQ_CST); }
 int SDL_AtomicGet (SDL_atomic_t *a) { return __atomic_load_n (&a->value, __ATOMIC_SEQ_CST); }
