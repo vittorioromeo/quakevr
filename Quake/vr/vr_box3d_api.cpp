@@ -545,7 +545,19 @@ void blast(const glm::vec3& at, float damage)
     }
 }
 
-bool push(edict_t* ent, const glm::vec3& at, const glm::vec3& velocity, float pusherMass, float restitution, float most)
+enum class PushSource
+{
+    Contact,
+    SolidShot
+};
+
+static bool applyPush(edict_t*         ent,
+                      const glm::vec3& at,
+                      const glm::vec3& velocity,
+                      float            pusherMass,
+                      float            restitution,
+                      float            most,
+                      PushSource       source)
 {
     const int num = NUM_FOR_EDICT(ent);
     if (!world || num >= static_cast<int>(world->slots.size()) ||
@@ -589,6 +601,13 @@ bool push(edict_t* ent, const glm::vec3& at, const glm::vec3& velocity, float pu
     }
     // (A pusher of a mass: the impulse of the two meeting, the pusher's inverse mass added; more by its restitution,
     // the point's gain (j k) at most `most`.)
+    if (source == PushSource::SolidShot && along > 0.f)
+    {
+        // The point already carries the momentum equivalent of prior shots. Account for it so a volley
+        // at one spot acts like a single impact of the same total mass. For a stationary point the first
+        // impact is unchanged. Subsequent impacts add k * mass to along / (speed - along).
+        pusherMass *= (speed - along) / speed;
+    }
     float j = (1.f + za::clamp(restitution, 0.f, 1.f)) * (speed - along) /
               (k + (pusherMass > 0.f ? 1.f / pusherMass : 0.f));
     if (most > 0.f)
@@ -620,6 +639,11 @@ bool push(edict_t* ent, const glm::vec3& at, const glm::vec3& velocity, float pu
     return true;
 }
 
+bool push(edict_t* ent, const glm::vec3& at, const glm::vec3& velocity, float pusherMass, float restitution, float most)
+{
+    return applyPush(ent, at, velocity, pusherMass, restitution, most, PushSource::Contact);
+}
+
 bool pointVelocity(edict_t* ent, const glm::vec3& at, glm::vec3& out)
 {
     const int num = NUM_FOR_EDICT(ent);
@@ -647,7 +671,13 @@ bool shotPush(edict_t* ent, const glm::vec3& at, const glm::vec3& velocity, floa
         return push(ent, at, velocity, pusherMass);
     }
     // The same way with that momentum at the solid props' top speed: the nearer the point is to it, the less each adds.
-    return push(ent, at, velocity * (top / speed), pusherMass * vr_shot_push_solid.value * (speed / top));
+    return applyPush(ent,
+                     at,
+                     velocity * (top / speed),
+                     pusherMass * vr_shot_push_solid.value * (speed / top),
+                     0.f,
+                     0.f,
+                     PushSource::SolidShot);
 }
 
 int shot(const glm::vec3& start, const glm::vec3& end, const glm::vec3& velocity, float pusherMass)

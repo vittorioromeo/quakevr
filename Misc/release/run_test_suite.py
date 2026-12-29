@@ -91,6 +91,7 @@ SUITE = [
     ("active_ragdoll", "ragdoll/active_regression.py", [], 1200, False),
     ("footstrike", "footstrike_test.py", [], 1200, False),
     ("expansion_weapons", "expansion_weapons_test.py", [], 900, False),
+    ("crateshot", "crateshot_test.py", [], 300, False),
     ("teleporters_chase", "teleporters/teleporters_test.sh", ["chase"], 2400, False),  # (flaky: test_flaky.txt)
     ("stealth", "stealth_tests.sh", [], 5400, False),
     ("scenario_check", "scenario_check.sh", [], 1200, False),  # every checklist Test scene started (AD's folders)

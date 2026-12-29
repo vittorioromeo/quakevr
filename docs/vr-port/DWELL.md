@@ -388,6 +388,10 @@ against ours.
   game's models if Dwell is absent. The variant still determines the held and holstered models,
   weapon name, grip, firing behaviour and ammunition. See [weapon tests](WEAPON_IDENTITY.md#tests).
 - The Rotary reloads as AD's Widowmaker (a tube, a handful at a time) and spins up before its first shot.
+- A Crystal Lance beam shoves crates farther than a super shotgun blast. Pellets arriving at one
+  spot share the crate's remaining speed allowance. Four pellets and one super nail carry the
+  same momentum. `crateshot_test.py` compares them on 40 kg and 65 kg crates. `vr_ad_test 225`
+  also checks that the beam actually strikes and moves a settled ragdoll without gibbing it.
 - Armed grunts fire Dwell's shot from a Dwell weapon and drop it as one.
 - Powerups show on the wrist gadget and the flat visor as text with seconds left (Dwell ships no icons), and tint the
   screen through AD's tint.

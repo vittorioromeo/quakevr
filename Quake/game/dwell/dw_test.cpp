@@ -1615,54 +1615,48 @@ Str DW_PushTest_Name (float xTrial)
 void DW_PushTest_Fire (Ent p, Ent t, float xTrial)
 {
 	QCPP_FN (DW_PushTest_Fire);
-	float ternary, ternary_77509, ternary_77510;
-	bi::makevectors (glm::vec3 (0.0f, 1.0f, 0.0f) * E (p)->angles.y);
-	glm::vec3 at = qc::DW_PushTest_At (t);
-	G->dw_lance_aim_src = (at - (G->v_forward * 64.0f)) + glm::vec3 (0.0f, 0.0f, 24.0f);
-	G->dw_lance_aim_dir = at - G->dw_lance_aim_src;
-	if ((xTrial == 0.0f) || (xTrial == 4.0f))
+	bi::makevectors (glm::vec3 (0.0f, E (p)->angles.y, 0.0f));
+	// Aim through the pelvis mass. The bone origin used for measuring travel may lie outside the flesh.
+	const glm::vec3 at = xTrial == 4 ? bi::ragdollpoint (t, 0.0f, glm::vec3 (0.0f), 2.0f) : qc::DW_PushTest_At (t);
+	G->dw_lance_aim_src = at - G->v_forward * 64.0f + glm::vec3 (0.0f, 0.0f, 24.0f);
+	if (xTrial == 4)
 	{
+		// Choose a clear side of the pelvis before firing once. A folded limb in front of it can
+		// otherwise take the whole impact while we measure the wrong part.
+		float nearest = 64.0f;
+		for (const glm::vec3 side : {G->v_forward, G->v_right, -G->v_forward, -G->v_right})
+		{
+			const glm::vec3 src = at - side * 64.0f + glm::vec3 (0.0f, 0.0f, 12.0f);
+			bi::traceline (src, at, MOVE_HITGIBS | MOVE_HITMODEL, p);
+			const float distance = qbi::vlen (G->trace_endpos - at);
+			if (G->trace_ent == t && distance < nearest)
+			{
+				G->dw_lance_aim_src = src;
+				nearest = distance;
+			}
+		}
+	}
+	G->dw_lance_aim_dir = at - G->dw_lance_aim_src;
+	if (xTrial == 0 || xTrial == 4)
+	{
+		const float before = G->dw_lance_pushes;
 		G->dw_lance_aim_test = 1.0f;
 		{
 			const SelfScope selfScope (p);
 			qc::dw_fire_lance (qk::cVR_MainHand);
 		}
 		G->dw_lance_aim_test = 0.0f;
+		qc::VR_Test_Check (G->dw_lance_pushes > before,
+		                   xTrial == 0 ? QS ("the beam struck the crate") : QS ("the beam struck the ragdoll"));
 		return;
 	}
-	if (xTrial == 3.0f)
+	const float kind = xTrial == 3 ? qk::QVR_SHOTPUSH_LIGHTNING : qk::QVR_SHOTPUSH_PELLET;
+	const int count = xTrial == 1 ? 6 : xTrial == 2 ? 14 : 1;
+	const glm::vec3 dir = qbi::normalize (G->dw_lance_aim_dir);
+	for (int i = 0; i < count; ++i)
 	{
-		ternary = qk::QVR_SHOTPUSH_LIGHTNING;
-	}
-	else
-	{
-		ternary = qk::QVR_SHOTPUSH_PELLET;
-	}
-	float kind = ternary;
-	if (xTrial == 1.0f)
-	{
-		ternary_77509 = 6.0f;
-	}
-	else
-	{
-		if (xTrial == 2.0f)
-		{
-			ternary_77510 = 14.0f;
-		}
-		else
-		{
-			ternary_77510 = 1.0f;
-		}
-		ternary_77509 = ternary_77510;
-	}
-	float n = ternary_77509;
-	glm::vec3 dir = qbi::normalize (G->dw_lance_aim_dir);
-	float i = 0.0f;
-	while (frame.turn () && (i < n))
-	{
-		bi::traceline (G->dw_lance_aim_src, at + (dir * 64.0f), MOVE_HITGIBS, p);
+		bi::traceline (G->dw_lance_aim_src, at + dir * 64.0f, MOVE_HITGIBS, p);
 		qc::VR_ShotPush (G->trace_ent, G->dw_lance_aim_src, G->trace_endpos, dir, kind, 1.0f);
-		i = i + 1.0f;
 	}
 }
 

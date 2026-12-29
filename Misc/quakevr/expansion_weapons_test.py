@@ -13,7 +13,8 @@ GUNS = {20: "Rocket Soldier's Launcher", 21: "Grenade Soldier's Launcher", 22: "
         23: "Defender's Shotgun", 25: "Centurion's Plasma Gun", 26: "Pyro's Flamethrower",
         27: "Fumigator's Poison Sprayer"}
 CASES = {140: ("adshadowaxe", 6), 149: ("adwidow", 11), 141: ("adplasma", 6), 205: ("dwmodels", 6),
-         213: ("dwpickup", 9), 217: ("dwlance", 5), 218: ("dwrotary", 8), 226: ("dwcoexist", 20)}
+         213: ("dwpickup", 9), 217: ("dwlance", 5), 218: ("dwrotary", 8), 225: ("dwpush", 9),
+         226: ("dwcoexist", 20)}
 START = "developer 1;vr_ad_upgrades 2;map e1m1;wait60;god;notarget;"
 
 
@@ -39,7 +40,8 @@ def main():
     for number, (name, count) in CASES.items():
         # A non-lethal knockdown must never preempt AD's Shadow Axe finisher.
         force = "tune vr_kdtrig_wounded 100;" if number == 140 else ""
-        output = run(args, name, START + force + f"vr_ad_test {number};wait240", game=args.game)
+        wait = 850 if number == 225 else 240
+        output = run(args, name, "sv_random_seed 1;" + START + force + f"vr_ad_test {number};wait{wait}", game=args.game)
         require(f"{name}: {count} passed, 0 failed" in output and "FAIL" not in output, name)
     # dwcoexist equips both variants and logs the actual meshes each resolved to.
     for game, model in (("ad", "v_plasma"), ("dwellv2p2", "dw_lance")):

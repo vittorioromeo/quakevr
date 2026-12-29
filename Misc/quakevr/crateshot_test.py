@@ -13,7 +13,7 @@ import re
 import sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from qvrtest import Tally, run_sh  # noqa: E402
+from qvrtest import Tally, run_sh, tree  # noqa: E402
 
 AGENT = sys.argv[1] if len(sys.argv) > 1 else "carvedidx"
 MEASURE = "--measure" in sys.argv[2:]
@@ -21,7 +21,7 @@ T = Tally("crateshot")
 SMALL, LARGE, THIRD = 40, 41, 43  # vrragtriggers' crates by entity (fixed seed): small, large, small
 HALF = {SMALL: 16, LARGE: 24}
 ROW = re.compile(r"^\s+(\d+) vr_crate (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) angles (-?\d+) (-?\d+) (-?\d+) vel (\d+) (\w+)", re.M)
-KINDS = [("pellet", 10, 1, 0), ("shotgun (6 pellets)", 10, 6, 0), ("super shotgun (14)", 10, 14, 0), ("nail", 1, 1, 0),
+KINDS = [("pellet", 10, 1, 0), ("4 pellets (24 N s)", 10, 4, 0), ("shotgun (6 pellets)", 10, 6, 0), ("super shotgun (14)", 10, 14, 0), ("nail", 1, 1, 0),
          ("nailgun, 1 s (10)", 1, 10, 7), ("super nail", 3, 1, 0), ("super nailgun, 1 s (10)", 3, 10, 7)]
 
 
@@ -61,7 +61,7 @@ script = ";".join(cmds) + ";echo crateshot: run over;wait5;toggleconsole;quit"
 out = run_sh(AGENT, ["-ExtraArgs", "-flatscreenmode", "-Filter", r"^CASE |^ +[0-9]+ vr_crate|crateshot|Unknown command|^shot push|^box3d: [0-9]+ pushed|^vr_physics_stack",
                      "-QuitOn", "crateshot: run over", "-Timeout", "240", "-Script", script])
 
-with open(os.path.join("C:/OHWorkspace/qvr-agents", AGENT, "scratch", "crateshot.log"), "w") as f:
+with open(os.path.join(tree(AGENT), "scratch", "crateshot.log"), "w", encoding="utf-8") as f:
     f.write(out)
 
 cases = {}
@@ -99,6 +99,8 @@ T.check(all(along[SMALL, kind, count] >= 0.5 for kind, count in ((1, 1), (3, 1),
 T.check(all(along[LARGE, kind, count] >= 0.2 for kind, count in ((1, 1), (3, 1), (10, 6), (10, 14))), "and a large one")
 T.check(all(along[LARGE, kind, count] < along[SMALL, kind, count] for _, kind, count, _ in KINDS), "the large one less, by its mass")
 T.check(along[SMALL, 10, 1] < along[SMALL, 10, 6] < along[SMALL, 10, 14], "a blast's pellets add up")
+T.check(all(abs(along[n, 10, 4] - along[n, 3, 1]) <= 0.2 for n in (SMALL, LARGE)),
+        "four pellets transfer the same momentum as one super nail at the same spot")
 T.check(bolts[SMALL][0] > bolts[LARGE][0] >= 0.5, "a second of lightning moves both, the large one less")
 T.check(all(v[0] < 40 and abs(v[1]) < 2 and abs(v[2]) < 1 for v in [*rows.values(), *bolts.values()]), "none is launched: on the floor, under 40 units")
 edge = moved("edge", SMALL) or (0, 0, 0, 0)
