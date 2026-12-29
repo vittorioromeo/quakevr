@@ -52,6 +52,15 @@ Open:
   (`readSaveLines`), baked again on the next map load of that map (`restore`, from `bakeSettled`; kept, not baked, with
   the layer off).
 
+## Live projection
+
+`DecalClip` clips candidate faces against the mark's four sides. The world shader projects the mark
+from its centre, axes, normal and depth. The CPU counts the corners that survived clipping to keep
+the same coverage limit of 32 triangles. A world mark with depth zero has lost its brush and is
+excluded from saves. Only `EntityDecal` keeps triangles, in model space, for moving brush models.
+`permdecal_test.sh` covers the brush and save paths. `decal_stack_test.sh` checks the live and
+baked layers under a dense pile of marks.
+
 ## When a mark is baked
 
 The author asked (23:07:45) exactly when marks become baked, and whether baking waits for the bucket limit. It does

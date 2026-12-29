@@ -173,7 +173,7 @@ struct Corner
 struct DecalScratch
 {
     za::Vector<glm::vec3> poly, clipped; // a face's polygon cut to the mark (clipToWorld)
-    za::Vector<Corner>    tris;          // the mark's triangles (add)
+    za::Vector<Corner>    tris;          // brush entity triangles (addOnEntity)
     auto                  members()
     {
         return qvr::mem::list(poly, clipped, tris);
@@ -185,16 +185,15 @@ using ReachedFaces = za::SmallVector<za::U32, 8>;
 
 struct Decal
 {
-    glm::vec3          centre{}, u{}, v{}; // u, v: half extents on the surface (at its full size)
-    int                cell{};
-    double             born{};            // when it shows (a delayed one later than it was placed)
-    float              grow      = 0.f;   // seconds it takes to spread to its full size (0: at once),
-    float              growFrom  = 1.f;   // from this part of it
-    bool               fromStart = false; // spreading from its -u end (a run down a wall), not its middle
-    float              darken    = 0.f;   // how much darker it gets as it spreads and dries
-    za::Vector<Corner> tris;              // its footprint clipped to the world's faces under it (clipToWorld)
-    glm::vec3          normal{0.f};       // the surface's it was laid on,
-    float              depth = 0.f;       // and how far from that plane a face takes it (clipToWorld)
+    glm::vec3 centre{}, u{}, v{}; // u, v: half extents on the surface (at its full size)
+    int       cell{};
+    double    born{};            // when it shows (a delayed one later than it was placed)
+    float     grow      = 0.f;   // seconds it takes to spread to its full size (0: at once),
+    float     growFrom  = 1.f;   // from this part of it
+    bool      fromStart = false; // spreading from its -u end (a run down a wall), not its middle
+    float     darken    = 0.f;   // how much darker it gets as it spreads and dries
+    glm::vec3 normal{0.f};       // the surface's it was laid on,
+    float     depth = 0.f;       // how far from that plane a face takes it (0 after brush removal)
     // The world decal grid's buckets it is listed in (worldBuckets), for the grid whose first word is `bucketsMask` (0:
     // not made yet): a mark keeps its place, so only the new ones are hashed when the grid is made again.
     za::Vector<za::U32> buckets;
@@ -214,10 +213,9 @@ struct Decal
     float pitScale = 1.f, pitDeep = 1.f, pitSpin = 0.f;
 };
 
-// Oldest first (drawn in that order; the oldest go first): a ring of vr_decal_max slots, whose marks' triangles keep
-// their buffers for the next mark laid there.
+// Oldest first (drawn in that order). World marks are projected in the shader. Only brush entities
+// need a triangle buffer (EntityDecal).
 Ring<Decal>         decals;
-constexpr za::SizeT slotCorners = 12; // a slot's room made at the map's load (prepare): its mark's triangles' corners,
 constexpr za::SizeT slotBuckets = 16; // ... the world grid's buckets it is listed in
 int                 dropCount   = 0;  // the blood drops among them
 
@@ -1044,65 +1042,84 @@ void facePolygon(const qmodel_t* m, const msurface_t* s, za::Vector<glm::vec3>& 
     }
 }
 
-// scratch.poly (a face facing `sn`) cut to decal `d`'s footprint, as triangles added to `tris`.
-void layOnFace(const Decal& d, const glm::vec3& sn, za::Vector<Corner>& tris)
+// The same four clipping planes for every face reached by a mark. A surviving polygon
+// would make a fan of n-2 triangles. Keep the old 32-triangle coverage limit on both paths.
+struct DecalClip
 {
-    const float            hu = glm::length(d.u), hv = glm::length(d.v);
-    const glm::vec3        U = d.u / hu, V = d.v / hv;
-    const float            sideDist[4]   = {glm::dot(d.centre, U) + hu,
-                                            glm::dot(d.centre, -U) + hu,
-                                            glm::dot(d.centre, V) + hv,
-                                            glm::dot(d.centre, -V) + hv};
-    const glm::vec3        sideNormal[4] = {U, -U, V, -V};
-    za::Vector<glm::vec3>& poly          = decalsScratch.poly;
-    za::Vector<glm::vec3>& clipped       = decalsScratch.clipped;
-    for (int k = 0; k < 4 && poly.size() >= 3; k++)
-    {
-        clipPolygon(poly, sideNormal[k], sideDist[k], clipped);
-        poly.swap(clipped);
-    }
-    if (poly.size() < 3)
-    {
-        return;
-    }
-    // A fan of triangles, lifted off the face (not fighting it for depth), its cell
-    // coordinates from where each corner is in the footprint.
-    const auto corner = [&](const glm::vec3& p)
-    {
-        const glm::vec3 r = p - d.centre;
-        return Corner{p + sn * 0.2f, {glm::dot(r, U) / hu * 0.5f + 0.5f, glm::dot(r, V) / hv * 0.5f + 0.5f}};
-    };
-    for (za::SizeT k = 1; k + 1 < poly.size() && tris.size() < maxCorners; k++)
-    {
-        tris.pushBack(corner(poly[0]));
-        tris.pushBack(corner(poly[k]));
-        tris.pushBack(corner(poly[k + 1]));
-    }
-}
+    const glm::vec3 U, V;
+    const float     hu, hv;
+    const glm::vec3 sides[4];
+    const float     distances[4];
 
-// Lays decal `d` (on a surface facing `n`) on the world: its footprint (the box of its centre, u
-// and v, `depth` deep either side of the surface) cut out of each face of the world in it that faces
-// about its way, as triangles (into `tris`, emptied first), lifted off the face a little. Faces are found down the BSP
-// tree (those on the nodes whose planes cross the box); sky, liquids and fences are left out. `brush`: the runtime
-// brush it was laid on (0: none, -1: more than one).
-void clipToWorld(const Decal& d, const glm::vec3& n, float depth, za::Vector<Corner>& tris, int& brush)
+    DecalClip(const Decal& d, float halfU, float halfV) :
+        U(d.u / halfU),
+        V(d.v / halfV),
+        hu(halfU),
+        hv(halfV),
+        sides{U, -U, V, -V},
+        distances{glm::dot(d.centre, U) + hu,
+                  glm::dot(d.centre, -U) + hu,
+                  glm::dot(d.centre, V) + hv,
+                  glm::dot(d.centre, -V) + hv}
+    {
+    }
+
+    [[nodiscard]] za::SizeT clip() const
+    {
+        auto& poly    = decalsScratch.poly;
+        auto& clipped = decalsScratch.clipped;
+        for (int k = 0; k < 4 && poly.size() >= 3; k++)
+        {
+            clipPolygon(poly, sides[k], distances[k], clipped);
+            poly.swap(clipped);
+        }
+        return poly.size() >= 3 ? (poly.size() - 2) * 3 : 0;
+    }
+
+    void append(const Decal& d, const glm::vec3& sn, za::Vector<Corner>& tris) const
+    {
+        if (!clip())
+        {
+            return;
+        }
+        // Lift the fan off the face to avoid fighting it for depth.
+        const auto corner = [&](const glm::vec3& p)
+        {
+            const glm::vec3 r = p - d.centre;
+            return Corner{p + sn * 0.2f, {glm::dot(r, U) / hu * 0.5f + 0.5f, glm::dot(r, V) / hv * 0.5f + 0.5f}};
+        };
+        const auto& poly = decalsScratch.poly;
+        for (za::SizeT k = 1; k + 1 < poly.size() && tris.size() < maxCorners; k++)
+        {
+            tris.pushBack(corner(poly[0]));
+            tris.pushBack(corner(poly[k]));
+            tris.pushBack(corner(poly[k + 1]));
+        }
+    }
+};
+
+// Does the footprint reach any world face? Also record the runtime brush it reaches
+// (0 for none, -1 for several). Skip sky, liquids and fences.
+[[nodiscard]] bool clipToWorld(Decal& d)
 {
-    tris.clear();
-    brush              = 0;
-    const qmodel_t* m  = cl.worldmodel;
+    const glm::vec3 n     = d.normal;
+    const float     depth = d.depth;
+    d.brush               = 0;
+    const qmodel_t* m     = cl.worldmodel;
     const float     hu = glm::length(d.u), hv = glm::length(d.v);
     if (!m || !m->nodes || hu <= 0.f || hv <= 0.f)
     {
-        return;
+        return false;
     }
     const glm::vec3        extent = glm::abs(d.u) + glm::abs(d.v) + glm::abs(n) * depth;
     const glm::vec3        lo = d.centre - extent, hi = d.centre + extent;
-    za::Vector<glm::vec3>& poly  = decalsScratch.poly;
-    const auto             layOn = [&](const glm::vec3& sn) { layOnFace(d, sn, tris); };
+    za::Vector<glm::vec3>& poly = decalsScratch.poly;
+    const DecalClip        footprint{d, hu, hv};
+    za::SizeT              corners = 0;
     const mnode_t*         stack[256];
     int                    top = 0;
     stack[top++]               = m->nodes + m->hulls[0].firstclipnode;
-    while (top > 0 && tris.size() < maxCorners)
+    while (top > 0 && corners < maxCorners)
     {
         const mnode_t* node = stack[--top];
         if (node->contents < 0)
@@ -1130,7 +1147,7 @@ void clipToWorld(const Decal& d, const glm::vec3& n, float depth, za::Vector<Cor
         }
 
         // The faces on this node's plane.
-        for (unsigned int i = 0; i < node->numsurfaces && tris.size() < maxCorners; i++)
+        for (unsigned int i = 0; i < node->numsurfaces && corners < maxCorners; i++)
         {
             const msurface_t* s = m->surfaces + node->firstsurface + i;
             if (s->flags & (SURF_DRAWSKY | SURF_DRAWTURB | SURF_DRAWFENCE | SURF_NOTEXTURE))
@@ -1150,7 +1167,7 @@ void clipToWorld(const Decal& d, const glm::vec3& n, float depth, za::Vector<Cor
                 continue;
             }
             facePolygon(m, s, poly);
-            layOn(sn);
+            corners += footprint.clip();
         }
     }
     // The boxes made in the game (vr_brushes.cpp): their faces in the footprint's box, as the world's.
@@ -1158,7 +1175,7 @@ void clipToWorld(const Decal& d, const glm::vec3& n, float depth, za::Vector<Cor
                      hi,
                      [&](const za::Vector<glm::vec3>& face, const glm::vec3& sn, int id)
     {
-        if (tris.size() >= maxCorners || face.size() < 3 || glm::dot(sn, n) < 0.5f ||
+        if (corners >= maxCorners || face.size() < 3 || glm::dot(sn, n) < 0.5f ||
             za::fabs(glm::dot(d.centre - face[0], sn)) > depth)
         {
             return;
@@ -1168,13 +1185,14 @@ void clipToWorld(const Decal& d, const glm::vec3& n, float depth, za::Vector<Cor
         {
             poly.pushBack(p);
         }
-        const za::SizeT before = tris.size();
-        layOn(sn);
-        if (tris.size() > before)
+        const za::SizeT before = corners;
+        corners += footprint.clip();
+        if (corners > before)
         {
-            brush = brush == 0 || brush == id ? id : -1;
+            d.brush = d.brush == 0 || d.brush == id ? id : -1;
         }
     });
+    return corners > 0;
 }
 
 // ---- On brush entities (vr_decal_entities) ------------------------------------------------------
@@ -1185,9 +1203,10 @@ void clipToWorld(const Decal& d, const glm::vec3& n, float depth, za::Vector<Cor
 // where the entity is drawn, each frame (moving, turning with it). Flat: the carved relief is the world's shader's.
 struct EntityDecal
 {
-    int             ent   = 0;
-    const qmodel_t* model = nullptr;
-    Decal           d; // in the model's space
+    int                ent   = 0;
+    const qmodel_t*    model = nullptr;
+    Decal              d; // in the model's space
+    za::Vector<Corner> tris;
 };
 constexpr za::SizeT     maxEntityDecals = 128;
 Ring<EntityDecal>       entityDecals{maxEntityDecals};
@@ -1225,10 +1244,12 @@ za::Vector<gfx::Vertex> entityVertices, entityLocal; // (drawEntityDecals')
 void clipToModel(const Decal& d, const qmodel_t* m, za::Vector<Corner>& tris)
 {
     tris.clear();
-    if (glm::length(d.u) <= 0.f || glm::length(d.v) <= 0.f)
+    const float hu = glm::length(d.u), hv = glm::length(d.v);
+    if (hu <= 0.f || hv <= 0.f)
     {
         return;
     }
+    const DecalClip footprint{d, hu, hv};
     const glm::vec3 extent = glm::abs(d.u) + glm::abs(d.v) + glm::abs(d.normal) * d.depth;
     const glm::vec3 lo = d.centre - extent, hi = d.centre + extent;
     for (int i = 0; i < m->nummodelsurfaces && tris.size() < maxCorners; i++)
@@ -1250,7 +1271,7 @@ void clipToModel(const Decal& d, const qmodel_t* m, za::Vector<Corner>& tris)
             continue;
         }
         facePolygon(m, s, decalsScratch.poly);
-        layOnFace(d, sn, tris);
+        footprint.append(d, sn, tris);
     }
 }
 
@@ -1279,12 +1300,8 @@ bool addOnEntity(int ent, const Decal& d)
     EntityDecal& slot = entityDecals.pushBack();
     slot.ent          = ent;
     slot.model        = e.model;
-    slot.d            = local;
-    slot.d.tris.clear();
-    for (const Corner& c : decalsScratch.tris)
-    {
-        slot.d.tris.pushBack(c);
-    }
+    slot.d            = ZA_MOVE(local);
+    slot.tris.swap(decalsScratch.tris);
     return true;
 }
 
@@ -1385,10 +1402,8 @@ void bakeEarly(const Decal& d)
     (void)permdecals::bakeWorld(stampOf(d));
 }
 
-// Mark `d` (its triangles `tris`) into the ring: the oldest go first if it is full (as many as vr_decal_max, lowered,
-// leaves no room for), the ring made `max` long if that changed; into the ring's next slot, its triangles into the
-// buffer the slot's last mark had. `d` is moved in (its own vectors are not copied): `tris` may be its own triangles.
-void pushDecal(Decal&& d, const za::Vector<Corner>& tris, int max)
+// Keep the newest marks up to the current cap. Reuse the slot's spatial index buffers.
+void pushDecal(Decal&& d, int max)
 {
     while (decals.size() >= static_cast<za::SizeT>(max))
     {
@@ -1401,21 +1416,11 @@ void pushDecal(Decal&& d, const za::Vector<Corner>& tris, int max)
     }
     Decal& slot = decals.pushBack();
     pushedEver++;
-    za::Vector<Corner>  buffer       = ZA_MOVE(slot.tris);
     za::Vector<za::U32> bucketBuffer = ZA_MOVE(slot.buckets);
     slot.reach.clear();
     ReachedFaces reachBuffer = ZA_MOVE(slot.reach);
-    const bool   ownTris     = &tris == &d.tris;
-    if (!ownTris)
-    {
-        buffer.assignRange(tris.begin(), tris.end());
-    }
-    slot = ZA_MOVE(d);
-    if (!ownTris)
-    {
-        slot.tris = ZA_MOVE(buffer); // (its triangles kept as moved in otherwise)
-    }
-    slot.buckets = ZA_MOVE(bucketBuffer);
+    slot                     = ZA_MOVE(d);
+    slot.buckets             = ZA_MOVE(bucketBuffer);
     slot.buckets.clear();
     slot.reach       = ZA_MOVE(reachBuffer);
     slot.reachOf     = 0;
@@ -1505,8 +1510,7 @@ bool add(DecalsKind         kind,
     {
         return addOnEntity(ent, d);
     }
-    za::Vector<Corner>& tris = decalsScratch.tris;
-    clipToWorld(d, n, d.depth, tris, d.brush);
+    const bool onWorld = clipToWorld(d);
     // With the permanent layer on, its part on the brush models (doors, lifts) baked when it shows (at once,
     // or after its delay), in their own space: the live marks are the static world's.
     int onModels = 0;
@@ -1518,7 +1522,7 @@ bool add(DecalsKind         kind,
         }
         onModels = permdecals::bakeEntities(stampOf(d), d.born); // (shown later: baked then)
     }
-    if (tris.empty())
+    if (!onWorld)
     {
         return onModels > 0;
     }
@@ -1550,7 +1554,7 @@ bool add(DecalsKind         kind,
             }
         }
     }
-    pushDecal(ZA_MOVE(d), tris, max);
+    pushDecal(ZA_MOVE(d), max);
     return true;
 }
 
@@ -2246,9 +2250,10 @@ void fromEffect(const glm::vec3& org, const glm::vec3& dir, particles::Preset pr
 }
 
 // A decal's triangles as they are now (spreading, darkening, fading) into `out`.
-void appendDecal(const Decal& d, double life, za::Vector<gfx::Vertex>& out)
+void appendDecal(const EntityDecal& mark, double life, za::Vector<gfx::Vertex>& out)
 {
-    const float age = static_cast<float>(cl.time - d.born);
+    const Decal& d   = mark.d;
+    const float  age = static_cast<float>(cl.time - d.born);
     if (age < 0.f)
     {
         return; // not there yet (blood flying to it)
@@ -2273,7 +2278,7 @@ void appendDecal(const Decal& d, double life, za::Vector<gfx::Vertex>& out)
     const glm::vec3 U = glm::normalize(d.u), V = glm::normalize(d.v);
     const glm::vec3 anchor = d.fromStart ? d.centre - d.u : d.centre;
     const float     scaleU = s, scaleV = d.fromStart ? 1.f : s;
-    for (const Corner& k : d.tris)
+    for (const Corner& k : mark.tris)
     {
         glm::vec3 p = k.pos;
         if (s < 1.f)
@@ -3022,7 +3027,7 @@ void drawEntityDecals()
         VR_BModelMatrix(&e, mat);
         const glm::mat4 toWorld = glm::make_mat4(mat);
         entityLocal.clear();
-        appendDecal(m.d, life, entityLocal);
+        appendDecal(m, life, entityLocal);
         for (gfx::Vertex& v : entityLocal)
         {
             v.pos = glm::vec3{toWorld * glm::vec4{v.pos, 1.f}};
@@ -3463,8 +3468,8 @@ void count_f()
     for (za::SizeT k = 0; k < decals.size(); k++)
     {
         const Decal& d = decals[k];
-        showing += d.tris.empty() ? 0 : 1;
-        onBrushes += !d.tris.empty() && d.brush != 0 ? 1 : 0;
+        showing += d.depth > 0.f ? 1 : 0;
+        onBrushes += d.depth > 0.f && d.brush != 0 ? 1 : 0;
         carved += d.carve.x > 0.f ? 1 : 0;
         nailShaped += d.carve.x > 0.f && d.carve.w >= 2.f && d.carve.w < 4.f ? 1 : 0;
         craters += d.carve.x > 0.f && d.carve.w >= 4.f && d.carve.w < 6.f ? 1 : 0;
@@ -3603,9 +3608,7 @@ void prepare()
     {
         makeAtlas();
     }
-    // The ring made vr_decal_max long, each slot's buffers with a mark's room: in play, each slot's first marks grew
-    // them (2 to 4 heap events a new mark until every slot had been used; 200 marks of an E1M1 fight and an arena wave,
-    // 2026-11-07: 12 corners at most, 97% in 8 grid buckets or fewer, 9 at most). A bigger mark still grows its slot's.
+    // Reserve room for the spatial index of each world mark.
     const int max = static_cast<int>(vr_decal_max.value);
     if (vr_decals.value && max > 0)
     {
@@ -3622,12 +3625,8 @@ void prepare()
         bakedNow.reserve(marks);
         worldBucketStamp.reserve(buckets);
         worldGrid.reserve(1 + buckets + buckets / 2);
-        decalsScratch.tris.reserve(slotCorners * 2);
-        decals.forEachSlot([](Decal& d)
-        {
-            d.tris.reserve(slotCorners);
-            d.buckets.reserve(slotBuckets);
-        });
+        decalsScratch.tris.reserve(24);
+        decals.forEachSlot([](Decal& d) { d.buckets.reserve(slotBuckets); });
     }
 }
 
@@ -3669,7 +3668,7 @@ mem::Reset decalsClientStateReset{"decals", mem::ResetEvent::ClientWorld, mem::R
 // A mark laid on brush `id` (one on several brushes: if its middle is in lo..hi).
 [[nodiscard]] bool onBrush(const Decal& d, int id, const glm::vec3& lo, const glm::vec3& hi)
 {
-    return !d.tris.empty() &&
+    return d.depth > 0.f &&
            (d.brush == id ||
             (d.brush == -1 && !glm::any(glm::lessThan(d.centre, lo)) && !glm::any(glm::greaterThan(d.centre, hi))));
 }
@@ -3693,8 +3692,7 @@ void removeOn(int id, const glm::vec3& lo, const glm::vec3& hi)
         {
             continue;
         }
-        // Gone in place (its ring slot kept: the ring only loses its oldest): no area, no triangles.
-        d.tris.clear();
+        // Gone in place (its ring slot kept: the ring only loses its oldest): no area or depth.
         d.u = d.v = glm::vec3{0.f};
         d.depth   = 0.f;
         d.buckets.clear();
@@ -3722,7 +3720,7 @@ void liveStamps(za::Vector<permdecals::Stamp>& out)
     for (za::SizeT k = 0; k < decals.size(); k++)
     {
         const Decal& d = decals[k];
-        if (!d.permTried && !d.tris.empty() && layerShows(d))
+        if (!d.permTried && d.depth > 0.f && layerShows(d))
         {
             out.pushBack(stampOf(d));
         }
