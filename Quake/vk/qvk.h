@@ -190,6 +190,7 @@ typedef struct { bool tiler /* -vkmobile too */, subsampled, dynamic_blend, view
     bool layered_rate; int rate_width, rate_height; uint32_t rate2, rate4;
     int max_samples, max_image; uint64_t memory; char name[64], driver[64]; } qvk_caps;
 const qvk_caps *qvk_device (void);
+bool qvk_quest_shaders (void); // the pack's platform (QVR_QUEST in GLSL). -vkmobile still runs the PC pack
 
 // Output conversion at presentation. The usual window image stays SDR for captures.
 // When the display format changes, refresh the request on the next display poll.

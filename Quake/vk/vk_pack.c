@@ -274,6 +274,11 @@ uint64_t vk_pack_hash (void)
 	return Pack ()->head->hash;
 }
 
+bool qvk_quest_shaders (void)
+{
+	return Pack ()->head->platform == 1; // pack.py PLATFORMS
+}
+
 bool vk_pack_own_textures (void)
 {
 	return (Pack ()->head->flags & 1) != 0;

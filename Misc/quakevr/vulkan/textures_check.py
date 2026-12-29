@@ -287,6 +287,15 @@ def nearest(mode, palette):
     return dist
 
 
+def palette_indices(lut, source, mode):
+    if len(lut) != 4 * 128 ** 3:
+        return lut  # the mobile and reference tables have only the index
+    indices = lut[::4]
+    t.check(all(lut[c + 1::4] == indices.translate(source[c::4]) for c in range(3)),
+            "metric %d: every packed colour matches its palette index" % mode)
+    return indices
+
+
 def palette_part(g):
     lines = ["map e1m1", "wait30", "r_softemu 1;vid_gamma 0.7;vid_contrast 1.4"]
     for mode in range(3):
@@ -301,7 +310,7 @@ def palette_part(g):
     if len(source) != 1024:
         return
     for mode in range(3):
-        a, b = read(g, g.a.tree, "lut%d" % mode), read(g, g.a.ref, "lut%d" % mode)
+        a, b = (palette_indices(read(g, tree, "lut%d" % mode), source, mode) for tree in (g.a.tree, g.a.ref))
         dist, rest = nearest(mode, struct.unpack("<256I", source)), [i for i in range(min(len(a), len(b))) if a[i] != b[i]]
         off = max([abs(dist(i, a[i]) - dist(i, b[i])) / max(dist(i, a[i]), dist(i, b[i])) for i in rest[:20000]] or [0])
         t.check(len(a) == len(b) == 128 ** 3 and len(rest) < 20000 and off < 1e-5,

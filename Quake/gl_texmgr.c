@@ -2173,7 +2173,7 @@ qvk_tex TexMgr_Use (gltexture_t *glt) // QVR: Vulkan
 ================================================================================
 */
 
-qvk_tex			gl_palette_lut; // the nearest colour of 128 x 128 x 128 (QVK_R8UI, 3D)
+qvk_tex			gl_palette_lut; // QVR: palette index per 128^3 colour, plus RGB on desktop
 static qvk_image	palette_lut;
 static qvk_buffer palette_source;
 // All remaps run on BEFORE, so a later tile must not overwrite an earlier draw's palette.
@@ -2215,7 +2215,9 @@ RPalette_CreateResources
 */
 static void RPalette_CreateResources (void)
 {
-	const qvk_image_desc desc = {.name = "palette lut", .format = QVK_R8UI, .kind = QVK_3D, .width = 128, .height = 128, .depth = 128, .use = QVK_STORED};
+	// QVR: The desktop shader reads the colour and index in one fetch. Keep the smaller 2 MiB table on Quest.
+	const qvk_format format = qvk_quest_shaders () ? QVK_R8UI : QVK_R32UI;
+	const qvk_image_desc desc = {.name = "palette lut", .format = format, .kind = QVK_3D, .width = 128, .height = 128, .depth = 128, .use = QVK_STORED};
 
 	palette_lut = qvk_image_create (&desc);
 	gl_palette_lut = qvk_sample (palette_lut, QVK_NEAREST);

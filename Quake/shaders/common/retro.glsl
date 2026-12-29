@@ -71,7 +71,11 @@ vec3 RetroQuant(vec3 c, vec2 cell)
 	if (d > 0.0)
 		q += (RetroBayer4(floor(cell / max(RetroP1.z, 1.0))) - 0.46875) * (d * 0.0625);
 	uint i = texelFetch(RetroLUT, ivec3(clamp(q, 0.0, 1.0) * 127.0 + 0.5), 0).x;
+#ifdef QVR_QUEST
 	uint p = RetroPal[i >> 2u][i & 3u];
+#else
+	uint p = i >> 8u;
+#endif
 	return mix(c, vec3(uvec3(p, p >> 8u, p >> 16u) & 255u) * (1.0 / 255.0), RetroP1.x);
 }
 // A premultiplied colour (decals, particles, glows) pulled to the palette: its colour over its strength (its alpha,

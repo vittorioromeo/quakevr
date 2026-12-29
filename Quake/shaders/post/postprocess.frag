@@ -57,7 +57,7 @@ void main()
 #endif // PALETTIZE == 1
 #if PALETTIZE
 	ivec3 clr = ivec3(clamp(out_fragcolor.rgb, 0., 1.) * 127. + 0.5);
-	uint remap = Palette[texelFetch(PaletteLUT, clr, 0).x];
+	uint remap = Palette[texelFetch(PaletteLUT, clr, 0).x & 255u];
 	out_fragcolor.rgb = vec3(UnpackRGB8(remap)) * (1./255.);
 #else
 	out_fragcolor.rgb *= contrast;

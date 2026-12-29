@@ -7,7 +7,11 @@ QVR_BLOCK
 
 #include "common/palette.glsl"
 
+#ifdef QVR_QUEST
 QVR_STORE(0, r8ui) writeonly uimage3D PaletteLUT;
+#else
+QVR_STORE(0, r32ui) writeonly uimage3D PaletteLUT;
+#endif
 
 vec3 sRGBToLinearRGB(vec3 v)
 {
@@ -90,5 +94,10 @@ void main()
 			bestdist = dist;
 		}
 	}
+#ifndef QVR_QUEST
+	// Desktop keeps the original RGB alongside the low-byte index, saving a
+	// dependent and divergent palette lookup at every retro tap.
+	bestidx |= Palette[bestidx] << 8u;
+#endif
 	imageStore(PaletteLUT, ivec3(gid), uvec4(bestidx, 0, 0, 0));
 }
