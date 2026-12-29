@@ -10609,7 +10609,9 @@ def ragbody(s, lag=50.0, b_set="", rounds=3, both=False):
     put_at(srv, b, eb, (0.0, -300.0, 25.0), 90)
     b.cmd("centerview; vr_mp_watch 3" + ("; " + b_set if b_set else ""))
     since, bsince, runs = srv.mark(), b.mark(), []
-    srv.cmd("vr_ragbody_test %d" % rounds)
+    # This measures collision with a staggering body. An armed Ogre can otherwise
+    # resist a shove altogether, leaving only its ordinary standing hull.
+    srv.cmd("vr_mgrp_armedogre_shovestagger 1; vr_ragbody_test %d" % rounds)
     for k in range(4 * rounds):
         srv.wait(r"ragbody_test: (run %d\b|\d+ passed)" % k, 30, since, "run %d" % k)
         if both:
