@@ -953,7 +953,7 @@ void serverResetMap(int slotNum)
     }
 }
 
-int serverSentTimes(int slotNum, int key, double upTo, double* out, int most, double& oldest, bool& sightBegan)
+int serverSentTimes(int slotNum, int key, double upTo, double stopAt, double* out, int most, double& oldest, bool& sightBegan)
 {
     oldest              = -1.0;
     sightBegan          = false;
@@ -986,6 +986,8 @@ int serverSentTimes(int slotNum, int key, double upTo, double* out, int most, do
         if (l.fresh[static_cast<za::SizeT>(at - first)])
         {
             out[n++] = l.time;
+            if (l.time <= stopAt)
+                break;
         }
     }
     return n;

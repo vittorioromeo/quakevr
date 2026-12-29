@@ -18,6 +18,9 @@
 #include "Zancle/Base/SizeT.hpp"
 #include "vr_hitmodel.hpp"
 #include "vr_mem.hpp"
+#include "vr_alloccount.hpp"
+#include "Zancle/Algorithm/Sort.hpp"
+#include "Zancle/Chrono/Clock.hpp"
 #include "vr_moveguard.hpp"
 
 #include "vr_api_proto.h"
@@ -80,11 +83,25 @@ struct Seen
 // seat-shared: the server's, each player slot's
 Seen seen[MAX_SCOREBOARD];
 
-// begin's: each target moved, as it was before (`now`) and as put back (`then`): end puts it back, keeping what the
-// scope did to it (a blow's push moved it, its death changed its frame).
+[[nodiscard]] bool same(const float* a, const float* b)
+{
+    return a[0] == b[0] && a[1] == b[1] && a[2] == b[2];
+}
+
+// Preserve effects of the hit, such as knockback or death, when restoring a target to the present.
 struct Moved
 {
     Entry now, then;
+    // The rewind writes only pose fields. A hit can change the collision bounds, links or solidity
+    // independently of the origin, for example when it kills a monster.
+    glm::vec3 mins, maxs;
+    float     flags, solid, model, freed;
+
+    [[nodiscard]] bool boundsChanged(const edict_t* e) const
+    {
+        return !e->area.prev || flags != e->v.flags || solid != e->v.solid || model != e->v.modelindex ||
+               !same(e->v.mins, &mins[0]) || !same(e->v.maxs, &maxs[0]);
+    }
 };
 struct Saved
 {
@@ -145,8 +162,9 @@ void take(const edict_t* e, Entry& out)
     }
 }
 
-void lagcompPut(edict_t* e, const Entry& in)
+void lagcompPut(edict_t* e, const Entry& in, bool relink = false)
 {
+    relink = relink || !same(e->v.origin, in.origin);
     ZA_MEMCPY(e->v.origin, in.origin, sizeof(in.origin));
     ZA_MEMCPY(e->v.angles, in.angles, sizeof(in.angles));
     e->v.frame = in.frame;
@@ -159,12 +177,8 @@ void lagcompPut(edict_t* e, const Entry& in)
         progs::setFieldVec(e, progs::handFields(h).pos, in.handPos[h]);
         progs::setFieldVec(e, progs::handFields(h).rot, in.handRot[h]);
     }
-    SV_LinkEdict(e, false);
-}
-
-[[nodiscard]] bool same(const float* a, const float* b)
-{
-    return a[0] == b[0] && a[1] == b[1] && a[2] == b[2];
+    if (relink)
+        SV_LinkEdict(e, false);
 }
 
 // What end puts back for a target the scope may have changed: its place now moved by what the scope moved it (a push,
@@ -243,12 +257,38 @@ void lagcompPut(edict_t* e, const Entry& in)
     return a != nullptr;
 }
 
+// Many targets share a snapshot time. Scope the cache to one rewind so it cannot survive a
+// history write or a map change. The two endpoints for body and hand samples fit in four entries.
+struct Brackets
+{
+    struct Pair
+    {
+        double       time{};
+        const Frame* a{};
+        const Frame* b{};
+    };
+    Pair     pairs[4]{};
+    unsigned next{};
+
+    const Pair& at(double time)
+    {
+        for (const auto& pair : pairs)
+            if (pair.a && pair.time == time)
+                return pair;
+        auto& pair = pairs[next++ % 4];
+        pair.time  = time;
+        (void)framesAround(time, pair.a, pair.b);
+        return pair;
+    }
+};
+
 // Target `num` at time `t` (between the frames around it: a player's place as the interpolation buffer draws it; a
 // frame, angles and track as the frame before it left them) -> false: not kept then.
-[[nodiscard]] bool entryAt(int num, double t, Entry& out)
+[[nodiscard]] bool entryAt(Brackets& cache, int num, double t, Entry& out)
 {
-    const Frame *fa = nullptr, *fb = nullptr;
-    if (!framesAround(t, fa, fb))
+    const auto& pair = cache.at(t);
+    const auto *fa = pair.a, *fb = pair.b;
+    if (!fa)
     {
         return false;
     }
@@ -293,7 +333,7 @@ constexpr int    sentMost  = 24;
     double times[sentMost + 1];
     double oldest     = -1.0;
     bool   sightBegan = false;
-    int    n          = netsnap::serverSentTimes(slot, key, upTo + timeSlack, times, sentMost, oldest, sightBegan);
+    int n = netsnap::serverSentTimes(slot, key, upTo + timeSlack, t + timeSlack, times, sentMost, oldest, sightBegan);
     if (oldest < 0.0)
     {
         return false;
@@ -328,20 +368,20 @@ constexpr int    sentMost  = 24;
 
 // Target `num` as client `slot` drew it at time `t` (`upTo`: his newest message's): its place and hands from the places
 // he was sent (sentAround: the entity's record, the avatar's for the hands), else as entryAt -> false: not kept then.
-[[nodiscard]] bool drawnAt(int slot, int num, double t, double upTo, Entry& out)
+[[nodiscard]] bool drawnAt(Brackets& cache, int slot, int num, double t, double upTo, Entry& out)
 {
     double ta = 0.0, tb = 0.0;
     float  f = 0.f;
     if (!sentAround(slot, num, t, upTo, ta, tb, f))
     {
-        return entryAt(num, t, out);
+        return entryAt(cache, num, t, out);
     }
     Entry b;
-    if (!entryAt(num, ta, out))
+    if (!entryAt(cache, num, ta, out))
     {
         return false;
     }
-    if (tb != ta && entryAt(num, tb, b))
+    if (tb != ta && entryAt(cache, num, tb, b))
     {
         bool        teleport = false;
         const float cut      = netsnap::teleportCut(tb - ta);
@@ -358,9 +398,10 @@ constexpr int    sentMost  = 24;
     double ha = 0.0, hb = 0.0;
     float  hf = 0.f;
     Entry  h0, h1;
-    if (out.hands && sentAround(slot, netsnap::avatarKey + num, t, upTo, ha, hb, hf) && entryAt(num, ha, h0) && h0.hands)
+    if (out.hands && sentAround(slot, netsnap::avatarKey + num, t, upTo, ha, hb, hf) && entryAt(cache, num, ha, h0) &&
+        h0.hands)
     {
-        const bool lerp = hb != ha && entryAt(num, hb, h1) && h1.hands;
+        const bool lerp = hb != ha && entryAt(cache, num, hb, h1) && h1.hands;
         for (int h = 0; h < 2; h++)
         {
             out.handPos[h] = lerp ? h0.handPos[h] + (h1.handPos[h] - h0.handPos[h]) * hf : h0.handPos[h];
@@ -497,6 +538,7 @@ bool begin(edict_t* shooter, double most)
         return false;
     }
     saved.of.clear();
+    Brackets cache;
     for (int i = nextTarget(0); i > 0; i = nextTarget(i))
     {
         edict_t* e = EDICT_NUM(i);
@@ -506,11 +548,17 @@ bool begin(edict_t* shooter, double most)
         }
         Entry      then;
         const bool step = static_cast<int>(e->v.movetype) == MOVETYPE_STEP;
-        if (!drawnAt(slot, i, step ? stepAt : bufferAt, seen[slot].time, then)) // (B13c: the places he was sent)
+        if (!drawnAt(cache, slot, i, step ? stepAt : bufferAt, seen[slot].time, then)) // (B13c: the places he was sent)
         {
             continue;
         }
         Moved m;
+        m.mins  = {e->v.mins[0], e->v.mins[1], e->v.mins[2]};
+        m.maxs  = {e->v.maxs[0], e->v.maxs[1], e->v.maxs[2]};
+        m.flags = e->v.flags;
+        m.solid = e->v.solid;
+        m.model = e->v.modelindex;
+        m.freed = e->freetime;
         take(e, m.now);
         m.then = then;
         saved.of.pushBack(m);
@@ -532,9 +580,9 @@ void end()
     for (const Moved& m : saved.of)
     {
         edict_t* e = EDICT_NUM(m.now.num);
-        if (!e->free) // (removed by the scope: gibbed)
+        if (!e->free && e->freetime == m.freed) // removed or replaced during the shot
         {
-            lagcompPut(e, restored(e, m));
+            lagcompPut(e, restored(e, m), m.boundsChanged(e));
         }
     }
     saved.of.clear();
@@ -625,25 +673,32 @@ namespace
     return false;
 }
 
-// "vr_lagcomp_punch <x y z> <x y z> <time> <back>": as vr_lagcomp_shot, a test punch's segment (B8c: melee's sweeps run
-// in the same scope, QC lagcompbegin) -> "mp_lagcomp_punch:".
-void punch_f()
+// Read the test segment once for both the shot and punch probes.
+[[nodiscard]] bool harnessSegment(const char* name, bool withTarget, float* from, float* to)
 {
-    if (cmd_source != src_client || !sv.active || !host_client || !host_client->edict || Cmd_Argc() != 9 ||
-        !harnessCommand("vr_lagcomp_punch"))
-    {
-        return;
-    }
-    glm::vec3 from, to;
+    if (cmd_source != src_client || !sv.active || !host_client || !host_client->edict ||
+        (Cmd_Argc() != 9 && !(withTarget && Cmd_Argc() == 13)) || !harnessCommand(name))
+        return false;
     for (int i = 0; i < 3; i++)
     {
         from[i] = Q_atof(Cmd_Argv(1 + i));
         to[i]   = Q_atof(Cmd_Argv(4 + i));
     }
-    if (!inWorld(&from[0]) || !inWorld(&to[0]))
-    {
+    return inWorld(from) && inWorld(to);
+}
+
+[[nodiscard]] Seen harnessView()
+{
+    return {true, static_cast<double>(Q_atof(Cmd_Argv(7))), za::clamp(static_cast<double>(Q_atof(Cmd_Argv(8))), 0.0, 1.0)};
+}
+
+// "vr_lagcomp_punch <x y z> <x y z> <time> <back>": as vr_lagcomp_shot, a test punch's segment (B8c: melee's sweeps run
+// in the same scope, QC lagcompbegin) -> "mp_lagcomp_punch:".
+void punch_f()
+{
+    glm::vec3 from, to;
+    if (!harnessSegment("vr_lagcomp_punch", false, &from[0], &to[0]))
         return;
-    }
     edict_t*  self = host_client->edict;
     const int slot = static_cast<int>(host_client - svs.clients);
     if (slot < 0 || slot >= MAX_SCOREBOARD)
@@ -652,9 +707,7 @@ void punch_f()
     }
     const Seen moved = seen[slot];
     const int  plain = punchMeets(self, from, to);
-    seen[slot]       = Seen{true,
-                            static_cast<double>(Q_atof(Cmd_Argv(7))),
-                            za::clamp(static_cast<double>(Q_atof(Cmd_Argv(8))), 0.0, 1.0)};
+    seen[slot]       = harnessView();
     const bool back  = begin(self, 1.0);
     const int  then  = punchMeets(self, from, to);
     end();
@@ -669,21 +722,9 @@ void punch_f()
 
 void shot_f()
 {
-    if (cmd_source != src_client || !sv.active || !host_client || !host_client->edict ||
-        (Cmd_Argc() != 9 && Cmd_Argc() != 13) || !harnessCommand("vr_lagcomp_shot"))
-    {
-        return;
-    }
     vec3_t from, to;
-    for (int i = 0; i < 3; i++)
-    {
-        from[i] = Q_atof(Cmd_Argv(1 + i));
-        to[i]   = Q_atof(Cmd_Argv(4 + i));
-    }
-    if (!inWorld(from) || !inWorld(to))
-    {
+    if (!harnessSegment("vr_lagcomp_shot", true, from, to))
         return;
-    }
     edict_t*  self = host_client->edict;
     const int slot = static_cast<int>(host_client - svs.clients);
     if (slot < 0 || slot >= MAX_SCOREBOARD)
@@ -694,9 +735,7 @@ void shot_f()
     const double  moveMs = moved.valid ? (qcvm->time - (moved.time - moved.back)) * 1000.0 : 0.0;
     const int     type   = MOVE_NORMAL | MOVE_HITMODEL;
     const trace_t plain  = SV_Move(from, vec3_origin, vec3_origin, to, type, self);
-    seen[slot]           = Seen{true,
-                                static_cast<double>(Q_atof(Cmd_Argv(7))),
-                                za::clamp(static_cast<double>(Q_atof(Cmd_Argv(8))), 0.0, 1.0)};
+    seen[slot]           = harnessView();
     const bool back = begin(self, 1.0); // (his command comes later than his move would: at most 1 s back, not the cvar's)
     const trace_t then = SV_Move(from, vec3_origin, vec3_origin, to, type, self);
     // (B13c) With the target and where his client drew it: how far from that the rewind put it (`err`), and how far the
@@ -710,7 +749,8 @@ void shot_f()
         err               = glm::distance(drawn, glm::vec3{o[0], o[1], o[2]});
         const double now  = qcvm->time;
         Entry        fe;
-        if (entryAt(target, za::clamp(seen[slot].time - seen[slot].back, now - 1.0, now), fe))
+        Brackets     cache;
+        if (entryAt(cache, target, za::clamp(seen[slot].time - seen[slot].back, now - 1.0, now), fe))
         {
             errFrame = glm::distance(drawn, glm::vec3{fe.origin[0], fe.origin[1], fe.origin[2]});
         }
@@ -728,10 +768,58 @@ void shot_f()
                errFrame);
 }
 
+#ifndef QVR_NO_TESTS
+// Rewind and restore without firing. Keep the same history and client view for every sample.
+void bench_f()
+{
+    const int player = Q_atoi(Cmd_Argv(1));
+    if (!sv.active || player < 1 || player > svs.maxclients || !svs.clients[player - 1].spawned || saved.on)
+    {
+        Con_Printf("lagcomp_bench: specify a spawned remote player\n");
+        return;
+    }
+    const progs::ServerVm vm;
+    auto*                 shooter  = svs.clients[player - 1].edict;
+    const auto            previous = seen[player - 1];
+    const int             begun    = saved.begun;
+    const double          back     = saved.backMs;
+    seen[player - 1]               = {true, qcvm->time - 0.1, 0.05};
+    constexpr int samples          = 128;
+    double        us[samples]{};
+    int           count  = 0;
+    const auto    before = alloccount::statsThisThread();
+    for (auto& sample : us)
+    {
+        const auto start = za::Clock::nowNanoseconds();
+        if (!begin(shooter, 1.0))
+            break;
+        count = static_cast<int>(saved.of.size());
+        end();
+        sample = za::nanosecondsToMicroseconds(za::Clock::nowNanoseconds() - start);
+    }
+    const auto after = alloccount::statsThisThread();
+    const int  ran   = saved.begun - begun;
+    saved.begun      = begun;
+    saved.backMs     = back;
+    seen[player - 1] = previous;
+    za::quickSort(us, us + samples);
+    Con_Printf("lagcomp_bench: samples=%d targets=%d median_us=%.2f p95_us=%.2f p99_us=%.2f max_us=%.2f requested=%llu\n",
+               ran,
+               count,
+               us[63],
+               us[121],
+               us[126],
+               us[127],
+               static_cast<unsigned long long>(after.requestedBytes - before.requestedBytes));
+}
+#endif
 } // namespace
 
 void init()
 {
+#ifndef QVR_NO_TESTS
+    Cmd_AddCommand("vr_lagcomp_bench", bench_f);
+#endif
     Cmd_AddCommand_ClientCommand("vr_lagcomp_shot", shot_f);
     Cmd_AddCommand_ClientCommand("vr_lagcomp_punch", punch_f);
 }

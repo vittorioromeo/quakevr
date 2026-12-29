@@ -14125,6 +14125,12 @@ def lagcomp(s):
     b.cmd("name B")
     put_at(srv, b, eb, MELEE_SPOT, 90)
     put_at(srv, a, ea, (MELEE_SPOT[0], MELEE_SPOT[1] + LAGCOMP_GAP, MELEE_SPOT[2]), 270)
+    start = srv.mark()
+    srv.cmd("vr_lagcomp_bench %d" % eb)
+    _, line = srv.wait("lagcomp_bench: ", 10, start, "B's rewind samples")
+    bench = fields(line)
+    s.check("rewind and restore 128 times before the live shots",
+            int(bench.get("samples", 0)) == 128 and int(bench.get("targets", 0)) > 0, line.strip())
     counted = rewound = plain = 0
     punches = p_rewound = p_plain = 0
     backs, moves = [], []

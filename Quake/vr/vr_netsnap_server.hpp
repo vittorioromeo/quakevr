@@ -26,7 +26,8 @@ void serverResetMap(int slot);         // A new map on an existing connection ke
 // carried record `key` new or changed (his interpolation buffer took a place from each), newest first, at most `most`,
 // back to one without the record (out of his sight: his buffer starts again after it) -> their count; `oldest`: the
 // oldest time walked (-1: no snapshots kept, NetQuake's datagrams); `sightBegan`: the walk ended at one without it.
-int serverSentTimes(int slot, int key, double upTo, double* out, int most, double& oldest, bool& sightBegan);
+// The first fresh sample at or before stopAt completes the interpolation bracket.
+int serverSentTimes(int slot, int key, double upTo, double stopAt, double* out, int most, double& oldest, bool& sightBegan);
 struct ServerCounts
 {
     int       sent{0}, full{0}, delta{0}, cut{0};
