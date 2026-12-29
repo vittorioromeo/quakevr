@@ -79,3 +79,23 @@ cover one PC with the mock headset and do not predict cold Quest driver times.
 
 Turning on the campaign terrace in `vrstart` also exposed thirteen missing desktop pipelines across
 the 1× native and DLAA paths at 3440×1440. Both replays logged zero misses with those entries added.
+
+### First decals during multiplayer join
+
+With two PC mock clients entering `dm4` on a dedicated local server, the first visible bullet
+decals could block the client while it waited for `world_decal_retro`. The client could not
+acknowledge earlier messages while it was drawing. In one capture the server queued the shotgun
+update 126 ms after the join and the client received it at 1,722 ms.
+
+To repeat, run `mp_botgrab` with `-vkpipelinewaits` on both clients. Split each log at the
+`mp_event` join. The figures below are individual waits on the RTX 4090, with the application
+pipeline cache loaded. They include work that the main thread took from the background queue.
+
+| Warm order | Joins | Longest wait during load | Longest wait after joining | Missing entries |
+| --- | ---: | ---: | ---: | ---: |
+| Original | 6 | 1,008 ms | 1,788 ms | 3 |
+| World and decals first, missing liquid variant added | 12 | 464 ms | 39.33 ms | 0 |
+| Also prioritize particles, wounds, environment maps and lines | 12 | 430 ms | 1.33 ms | 0 |
+
+All six runs of the last configuration passed both disarm checks for the human and the bot.
+Startup time still varies with compiler and driver load.

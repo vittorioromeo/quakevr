@@ -86,6 +86,13 @@ quest  rain_splash                                                              
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80000000  1    NONE|RGBA|-|MDL|TRIANGLES                 scene:RGBA16F/D24S8/x4/v1 first              # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=0]                                        0x80000000  1    NONE|RGBA|DEPTH_CLAMP|MDL|TRIANGLES       scene:RGBA16F/D24S8/x4/v1 first              # D3 model checks
 quest  alias_opaque[MODE=0,POSEVERTTYPE=1]                                        0x80000000  1    NONE|RGBA|DEPTH_CLAMP|IQM|TRIANGLES       scene:RGBA16F/D24S8/x4/v1 first              # D3 model checks
+# A PC headset or mock can enter a map while the background compilers are still busy.
+# Have the basic wall and the first visible decals ready together, including their carved variants.
+play world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0] - 1 NONE|RGBA|-|WORLD|TRIANGLES scene:R11G11B10F/D32FS8/x4/v1/rate first
+play world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0] - 1 NONE|RGBA|-|WORLD|TRIANGLES scene:R11G11B10F/D32FS8/x4/v1/rate first
+play world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0] - 1 NONE|RGBA|-|WORLD|TRIANGLES scene:R11G11B10F/D32FS8/x1/v1/rate first
+play world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0] - 1 NONE|RGBA|-|WORLD|TRIANGLES scene:R11G11B10F/D32FS8/x1/v1/rate first
+play water[OIT=0,DITHER=0] - - NONE|RGBA|-|LIQUID|TRIANGLES scene:R11G11B10F/D32FS8/x1/v1/rate
 play flat_hdr_present - - NONE|RGBA|-|NONE|TRIANGLES scene:RGB10_A2/-/x1/v1/flipped
 play spacewarp - - NONE|RGBA|-|NONE|TRIANGLES scene:RGBA16F/D16/x1/v1/flipped
 play spacewarp - - NONE|RGBA|-|NONE|TRIANGLES scene:RGBA16F/D24S8/x1/v1/flipped
@@ -258,7 +265,7 @@ play   bloom_up                                                                 
 play   bloom_up                                                                    -           -    NONE|RGBA|-|NONE|TRIANGLES                 bloom:R11G11B10F/-/x1/v1               # vr_bloom.cpp:241; 63 scenes
 play   bullet_trails                                                               -           -    ALPHA|RGBA|-|VEC4_3|TRIANGLES              scene:R11G11B10F/D32FS8/x4/v1          # vr_bttrails.cpp:628; bullettime
 play   bullet_trails                                                               -           -    ALPHA|RGBA|-|VEC4_3|TRIANGLES              scene:RGBA16F/D32FS8/x4/v1             # vr_bttrails.cpp:628; bullettime
-play   envmap                                                                      -           -    NONE|RGBA|-|ENVMAP|TRIANGLES               cube:R11G11B10F/D32F/x1/v1             # vr_envmap.cpp:726; 64 scenes
+play   envmap                                                                      -           -    NONE|RGBA|-|ENVMAP|TRIANGLES               cube:R11G11B10F/D32F/x1/v1 first       # vr_envmap.cpp:726; 64 scenes
 play   envmap                                                                      -           -    NONE|RGBA|-|ENVMAP|TRIANGLES               cube:RGBA16F/D32F/x1/v1                # vr_envmap.cpp:745; 51 scenes
 play   flat_hdr_present                                                            -           -    NONE|RGBA|-|NONE|TRIANGLES                 post:RGBA16F/-/x1/v1                   # vr_flathdr.cpp:394; flat_hdr
 play   flat_hdr_sdr                                                                -           -    NONE|RGBA|-|NONE|TRIANGLES                 window:window/x1/v1                    # vr_flathdr.cpp:952; flat_hdr
@@ -481,9 +488,9 @@ play   world_pdo[DITHER=0,WORLD_ARRAYS=0]                                       
 play   world_pdo_decal_retro[DITHER=0,WORLD_ARRAYS=0]                              -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1          # r_world.c:655; world_depthwrite
 play   world_pdo_decal_retro[DITHER=0,WORLD_ARRAYS=0]                              -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:RGBA16F/D32FS8/x4/v1             # r_world.c:655; world_depthwrite
 play   world_pdo_decal_retro[DITHER=0,WORLD_ARRAYS=0]                              -           1+2  NONE|RGBA|-|WORLD|TRIANGLES                scene:RGB10_A2/D32FS8/x4/v1            # the port
-play   wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:RGBA8/-/x1/v1                   # r_alias_wounds.c:142; firefields, gore, wounds
+play   wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|-|MDL|TRIANGLES                   wounds:RGBA8/-/x1/v1 first             # r_alias_wounds.c:142; firefields, gore, wounds
 play   wound_paint[POSEVERTTYPE=0]                                                 -           -    MAX|RGBA|WIRE|MDL|TRIANGLES                wounds:RGBA8/-/x1/v1                   # r_alias_wounds.c:145; firefields, gore, wounds
-play   wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|-|IQM|TRIANGLES                   wounds:RGBA8/-/x1/v1                   # r_alias_wounds.c:142; beam, firefields
+play   wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|-|IQM|TRIANGLES                   wounds:RGBA8/-/x1/v1 first             # r_alias_wounds.c:142; beam, firefields
 play   wound_paint[POSEVERTTYPE=1]                                                 -           -    MAX|RGBA|WIRE|IQM|TRIANGLES                wounds:RGBA8/-/x1/v1                   # r_alias_wounds.c:145; beam, firefields
 play   bloom_bright                                                                -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v2               # the port: E5's passes
 play   bloom_down                                                                  -           -    NONE|RGBA|-|NONE|TRIANGLES                 scene:R11G11B10F/-/x1/v2               # the port: E5's passes
@@ -1259,12 +1266,10 @@ play   water[OIT=1,DITHER=0]                                                    
 play   water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D32FS8/x1/v2/rate     # E3: foveation and dynamic resolution
 play   water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D32FS8/x2/v1/rate     # E3: foveation and dynamic resolution
 play   water[OIT=1,DITHER=0]                                                       -           -    OIT|RGBA|-|WORLD_WIND|TRIANGLES            scene:RGBA16F+R8/D32FS8/x4/v1/rate     # E3: foveation and dynamic resolution
-play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x1/v1/rate     # E3: foveation and dynamic resolution
 play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x1/v2          # E3: foveation and dynamic resolution
 play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x1/v2/rate     # E3: foveation and dynamic resolution
 play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x2/v2          # E3: foveation and dynamic resolution
 play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x2/v2/rate     # E3: foveation and dynamic resolution
-play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1/rate     # E3: foveation and dynamic resolution
 play   world[OIT=0,DITHER=0,MODE=0,WORLD_ARRAYS=0]                                 -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v2/rate     # E3: foveation and dynamic resolution
 play   world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    OIT|RGBA|-|LIQUID|TRIANGLES                scene:RGBA16F+R8/D32FS8/x1/v2          # E3: foveation and dynamic resolution
 play   world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    OIT|RGBA|-|LIQUID|TRIANGLES                scene:RGBA16F+R8/D32FS8/x1/v2/rate     # E3: foveation and dynamic resolution
@@ -1272,11 +1277,9 @@ play   world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                              
 play   world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    OIT|RGBA|-|LIQUID|TRIANGLES                scene:RGBA16F+R8/D32FS8/x2/v2/rate     # E3: foveation and dynamic resolution
 play   world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    OIT|RGBA|-|LIQUID|TRIANGLES                scene:RGBA16F+R8/D32FS8/x4/v1/rate     # E3: foveation and dynamic resolution
 play   world[OIT=1,DITHER=0,MODE=2,WORLD_ARRAYS=0]                                 -           -    OIT|RGBA|-|LIQUID|TRIANGLES                scene:RGBA16F+R8/D32FS8/x4/v2/rate     # E3: foveation and dynamic resolution
-play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x1/v1/rate     # E3: foveation and dynamic resolution
 play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x1/v2          # E3: foveation and dynamic resolution
 play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x1/v2/rate     # E3: foveation and dynamic resolution
 play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x2/v1/rate     # E3: foveation and dynamic resolution
-play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                            -           1    NONE|RGBA|-|WORLD|TRIANGLES                scene:R11G11B10F/D32FS8/x4/v1/rate     # E3: foveation and dynamic resolution
 play   world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F/D32FS8/x1/v1/rate     # E3: foveation and dynamic resolution
 play   world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F/D32FS8/x1/v2          # E3: foveation and dynamic resolution
 play   world_depth[WORLD_ARRAYS=0]                                                 -           1    NONE|NO_COLOR|-|WORLD|TRIANGLES            scene:R11G11B10F/D32FS8/x1/v2/rate     # E3: foveation and dynamic resolution
@@ -1701,7 +1704,7 @@ play   envmap_average                                                           
 play   gaze_rates                                                                   -          -    -                                          dispatch                               # Eye-tracked shading rates
 play   vr_particles[PARTICLE_FORM=2,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v1/rate     # E7: reflections and retro textures
 play   vr_particles[PARTICLE_FORM=2,PARTICLE_HALF=1,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGBA16F/-/x1/v1                  # E7: reflections and retro textures
-play   vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v1/rate     # E7: reflections and retro textures
+play   vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v1/rate first # E7: reflections and retro textures
 play   vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=0,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v2          # E7: reflections and retro textures
 play   vr_particles[PARTICLE_FORM=3,PARTICLE_HALF=1,PARTICLE_TRIMMED=0,PARTICLE_WASTED=0] -          -    PREMUL|RGBA|NOT_PER_SAMPLE|NONE|TRIANGLES  scene:RGBA16F/-/x1/v2                  # E7: reflections and retro textures
 play   world_decal_retro[OIT=0,DITHER=0,WORLD_ARRAYS=0]                             -          1    NONE|RGBA|-|WORLD_DECALS|TRIANGLES         scene:R11G11B10F/D32FS8/x4/v2          # E7: reflections and retro textures
@@ -2721,7 +2724,7 @@ quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D24S8/x4/v
 quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/-/x1/r11/v2/flipped
 quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1
 quest  vr_lines  -  -  PREMUL|RGBA|-|NONE|TRIANGLES  scene:RGBA16F/D24S8/x4/v1
-play   vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v1/rate
+play   vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v1/rate first
 play   vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:R11G11B10F/D32FS8/x4/v2/rate
 quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v1/flipped
 quest  vr_lines  -  -  ALPHA|RGBA|-|NONE|TRIANGLES  scene:RGBA8/D24S8/x1>RGBA8/D24S8/x1/r80>RGBA8/-/x1/r11/v1/step1/flipped
