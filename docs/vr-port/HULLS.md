@@ -541,7 +541,7 @@ ad_tears in one run: 1,020 ms with the new searches against 680 ms without them 
 
 ## Brush models' hulls prepared at load (2026-10-05)
 
-Loaded brush models (doors, platforms, other inline models and precached external `.bsp` models) get their
+Blocking brush models (doors, platforms, other inline models and precached external `.bsp` models) get their
 collision hulls built at map load for every player and monster box size known then, as the world's already were;
 before, the first contact built them during play, a burst of allocations (1,549 requests in one frame on `e1m1`,
 4,628 on `e2m2`; 37 and 49 after). External brush geometry is recovered on the main thread first; the builds then run
@@ -555,6 +555,10 @@ demand-filled.
 
 Checks: `vr_hull_preloadtest` compares traces against freshly built trees without filling the cache;
 `vr_hull_audit 1` prints the preparation's counts, bytes and time; `vr_startup_times` includes the phase.
+Ammo and health pickups can change from triggers to hand contact after loading. Both states allow
+movement through the item. These models still have their brushes available, and neither state requires
+a movement tree. On `vrstart`, `e1m1`, `e2m1` and `ad_tears` the check kept all 163,584 comparisons
+of prebuilt and fresh traces, with no missing hulls or mismatches.
 
 ## BSP trace cost (2026-12-29)
 

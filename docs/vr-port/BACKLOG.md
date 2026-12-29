@@ -77,7 +77,6 @@ change a test's limits before the cause is known.
 ### Tests that fail or flip
 - **To write**: armed humanoids firing round a fresh crater for over 5 s; a teardown with a held worker beside
   `world_switch_test.sh`; a steep or drop spawn map; a drill bit hidden and shown again.
-- **`vr_hull_preloadtest`**: 36, 56, 24 and 18 hulls missing on e1m1, e2m1, vrstart and ad_tears, on every build tried.
 - **`vr_wornpack_test` 21**: the death knight's pack box, and a shot through it. 33 once gave no verdict in 420 s.
 - **`vr_wornpack_test` 3, 13, 33, "thrown"** (vrtesthall, 3 of 9 runs; none of 15 on e1m1): the body flies -15 to 4 units, 8.7 asked. Carried, it
   trails the hand by 13 to 33 units either way and the hold is at its cap (1.2 times its weight) before the swing, so 17.5 units of

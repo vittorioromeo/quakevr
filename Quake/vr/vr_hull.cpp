@@ -42,6 +42,7 @@
 #include "vr_alloccount.hpp"
 #include "vr_brushes.hpp"
 #include "vr_diskcache.hpp"
+#include "vr_api_core.h"
 #include "vr_api_runtime.h"
 #include "vr_api_phys.h"
 #include "cvars/vr_cvars_debug.hpp"
@@ -6065,7 +6066,10 @@ void collidingSubs(za::Vector<za::SizeT>& subs)
     for (int e = 1; e < qcvm->num_edicts; ++e)
     {
         edict_t* ent = EDICT_NUM(e);
-        if (ent->free || ent->v.solid == static_cast<float>(SOLID_TRIGGER))
+        // A pickup can switch from a trigger to hand contact after the map loads.
+        // Neither state blocks movement, even when its visual model is a BSP.
+        if (ent->free || ent->v.solid == static_cast<float>(SOLID_TRIGGER) ||
+            ent->v.solid == static_cast<float>(SOLID_NOT_BUT_TOUCHABLE))
             continue;
         if (ent->v.solid == static_cast<float>(SOLID_NOT))
         {
