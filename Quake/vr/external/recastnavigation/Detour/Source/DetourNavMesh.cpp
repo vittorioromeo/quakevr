@@ -982,9 +982,18 @@ dtStatus dtNavMesh::addTile(unsigned char* data, int dataSize, int flags,
 		return DT_FAILURE | DT_INVALID_PARAM;
 #endif
 		
-	// Make sure the location is free.
-	if (getTileAt(header->x, header->y, header->layer))
-		return DT_FAILURE | DT_ALREADY_OCCUPIED;
+	// QVR: the mesh owns both generations of obstacle data. Validate the incoming tile first.
+	// With lastRef zero, removeTile puts a slot at the head of the free list, so insertion below
+	// cannot run out of slots. Keep the usual rejection for borrowed data and fixed references.
+	if (const dtMeshTile* old = getTileAt(header->x, header->y, header->layer))
+	{
+		if (!(flags & DT_TILE_QVR_REPLACE) || lastRef || !(old->flags & DT_TILE_FREE_DATA) || data == old->data)
+			return DT_FAILURE | DT_ALREADY_OCCUPIED;
+		const dtStatus status = removeTile(getTileRef(old), 0, 0);
+		if (dtStatusFailed(status))
+			return status;
+	}
+	flags &= ~DT_TILE_QVR_REPLACE;
 		
 	// Allocate a tile.
 	dtMeshTile* tile = 0;

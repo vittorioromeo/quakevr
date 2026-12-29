@@ -100,6 +100,8 @@ enum dtTileFlags
 {
 	/// The navigation mesh owns the tile memory and is responsible for freeing it.
 	DT_TILE_FREE_DATA = 0x01,
+	/// QVR: replace an owned tile at the same location only after validating the new data.
+	DT_TILE_QVR_REPLACE = 0x02,
 	/// QVR: set by addTile: the tile has far off-mesh links (dtNavMesh::connectFarOffMeshLinks).
 	DT_TILE_QVR_FAR = 0x40000000
 };

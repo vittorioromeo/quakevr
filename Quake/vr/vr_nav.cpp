@@ -3380,31 +3380,31 @@ void afterTilesChanged(NavClass& c, int ci)
     navState.moversAt = 0.0;
 }
 
-// The class's tile `ti` back as the mesh had it before any obstacle.
-void restoreTile(NavClass& c, za::SizeT ti)
+constexpr int replaceFlags = DT_TILE_FREE_DATA | DT_TILE_QVR_REPLACE;
+
+// Preserve the current tile and its reference on allocation or validation failure.
+// The caller retains the original bytes until an insertion succeeds.
+bool restoreTile(NavClass& c, za::SizeT ti, ObstacleStats& stats, decltype(&dtAlloc) allocate = dtAlloc)
 {
-    za::Vector<unsigned char>& orig = c.original[ti];
-    const int                  x = static_cast<int>(ti) % c.tilesX, y = static_cast<int>(ti) / c.tilesX;
-    auto* data = static_cast<unsigned char*>(dtAlloc(static_cast<za::SizeT>(orig.size()), DT_ALLOC_PERM));
+    auto& orig = c.original[ti];
+    auto* data = static_cast<unsigned char*>(allocate(orig.size(), DT_ALLOC_PERM));
     if (!data)
     {
-        ++navState.obs.retries;
+        ++stats.retries;
         markDirty(c, static_cast<int>(ti));
-        return;
+        return false;
     }
     ZA_MEMCPY(data, orig.data(), orig.size());
-    ++c.gen;
-    ++c.tilesGen;
-    if (const dtTileRef old = c.mesh->getTileRefAt(x, y, 0))
-        c.mesh->removeTile(old, nullptr, nullptr);
     dtTileRef ref = 0;
-    if (dtStatusFailed(c.mesh->addTile(data, static_cast<int>(orig.size()), DT_TILE_FREE_DATA, 0, &ref)))
+    if (dtStatusFailed(c.mesh->addTile(data, static_cast<int>(orig.size()), replaceFlags, 0, &ref)))
     {
         dtFree(data);
-        ++navState.obs.retries;
+        ++stats.retries;
         markDirty(c, static_cast<int>(ti));
-        return;
+        return false;
     }
+    ++c.gen;
+    ++c.tilesGen;
     // (Its polygons a mover blocked when it was kept are blocked in it still: the next refreshMovers' to clear.)
     const dtMeshTile* tile = static_cast<const dtNavMesh*>(c.mesh)->getTileByRef(ref);
     const dtPolyRef   base = c.mesh->getPolyRefBase(tile);
@@ -3416,7 +3416,8 @@ void restoreTile(NavClass& c, za::SizeT ti)
         }
     }
     orig = za::Vector<unsigned char>{};
-    ++navState.obs.restored;
+    ++stats.restored;
+    return true;
 }
 
 // A tile's links as the mesh has them (a tile rebuilt keeps its drops and rides).
@@ -3590,11 +3591,13 @@ void applyObstacleBatch(NavClass& c, int ci)
             markDirty(c, ti);
             continue;
         }
-        if (const dtTileRef old = c.mesh->getTileRefAt(t.x, t.y, 0))
+        if (!t.out.data)
         {
-            (void)c.mesh->removeTile(old, nullptr, nullptr);
+            if (const dtTileRef old = c.mesh->getTileRefAt(t.x, t.y, 0))
+                (void)c.mesh->removeTile(old, nullptr, nullptr);
+            continue;
         }
-        if (t.out.data && dtStatusFailed(c.mesh->addTile(t.out.data, t.out.size, DT_TILE_FREE_DATA, 0, nullptr)))
+        if (dtStatusFailed(c.mesh->addTile(t.out.data, t.out.size, replaceFlags, 0, nullptr)))
         {
             dtFree(t.out.data);
             ++navState.obs.retries;
@@ -3713,8 +3716,7 @@ void startObstacleBatch(NavClass& c, int ci, double now)
         {
             if (!c.original[ti].empty())
             {
-                restoreTile(c, ti);
-                restored = true;
+                restored |= restoreTile(c, ti, navState.obs);
             }
             continue;
         }
@@ -4203,6 +4205,69 @@ float obstacleInfo(int what)
            : what == 15 ? static_cast<float>(cs.entityRemoved)
                         : 0.f;
 }
+
+#ifndef QVR_NO_TESTS
+// Use a private mesh with a single slot. The live class, allocator and navigation deadlines
+// never change. Reservations and failed inserts must leave the existing polygon usable.
+void tileRetryTest_f()
+{
+    bool allocation = false, insertion = false, retry = false;
+    for (const NavClass& live : navState.classes)
+    {
+        if (!live.published || !live.mesh || live.failed)
+            continue;
+        const dtNavMesh&  mesh   = *live.mesh;
+        const dtMeshTile* sample = nullptr;
+        for (int i = 0; i < mesh.getMaxTiles(); ++i)
+        {
+            const dtMeshTile* t = mesh.getTile(i);
+            if (t->header && t->header->polyCount && t->header->layer == 0)
+            {
+                sample = t;
+                break;
+            }
+        }
+        if (!sample)
+            continue;
+
+        dtNavMesh local;
+        auto      params = *mesh.getParams();
+        params.maxTiles  = 1;
+        if (dtStatusFailed(local.init(&params)))
+            break;
+        NavClass c;
+        c.mesh = &local;
+        c.dirty.resize(1, 0);
+        c.original.resize(1);
+        auto&         bytes = c.original[0];
+        const auto    copy  = [&] { bytes.emplaceBackRange(sample->data, static_cast<za::SizeT>(sample->dataSize)); };
+        ObstacleStats stats{};
+        copy();
+        if (!restoreTile(c, 0, stats))
+            break;
+        const auto      current  = [&] { return local.getTileRefAt(sample->header->x, sample->header->y, 0); };
+        const dtTileRef old      = current();
+        const auto      retained = [&]
+        { return c.anyDirty && c.dirty[0] && !bytes.empty() && current() == old && local.isValidPolyRef(old); };
+        copy();
+        allocation = !restoreTile(c, 0, stats, [](za::SizeT, dtAllocHint) -> void* { return nullptr; }) &&
+                     stats.retries == 1 && retained();
+        c.anyDirty = false;
+        c.dirty[0] = 0;
+        bytes[0] ^= 1; // Detour rejects this replacement at its header check.
+        insertion = !restoreTile(c, 0, stats) && stats.retries == 2 && retained();
+        bytes[0] ^= 1;
+        c.anyDirty = false;
+        c.dirty[0] = 0;
+        retry      = restoreTile(c, 0, stats) && stats.restored == 2 && !c.anyDirty && bytes.empty() &&
+                     !local.isValidPolyRef(old) && local.isValidPolyRef(current());
+        break;
+    }
+    const int passed = allocation + insertion + retry;
+    Con_Printf("nav tileretry: allocation=%d insertion=%d retry=%d\n", allocation, insertion, retry);
+    testkit::verdict("nav tileretry", passed, 3 - passed);
+}
+#endif
 
 // vr_nav_cliptest: no navmesh polygon stands inside a clip brush (it would be a path through it). Ends on its verdict.
 void cliptest_f()
@@ -4696,6 +4761,9 @@ void init()
     Cmd_AddCommand("vr_nav_hash", hash_f);
     Cmd_AddCommand("vr_nav_pathbench", pathbench_f);
     Cmd_AddCommand("vr_nav_sharestats", sharestats_f);
+#ifndef QVR_NO_TESTS
+    Cmd_AddCommand("vr_nav_tileretry_test", tileRetryTest_f);
+#endif
     Cmd_AddCommand("vr_nav_cliptest", cliptest_f);
     Cmd_AddCommand("vr_nav_toptest", toptest_f);
     Cmd_AddCommand("vr_nav_links", links_f);
