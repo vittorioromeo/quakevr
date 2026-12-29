@@ -186,13 +186,16 @@ check $(awk -v n="$1" -v g="$2" 'BEGIN{exit !(n != "" && n > 10 && g < 1.5)}' &&
 #    its pitch, down through the floor: flatsink, ROUND26.)
 #    The ogre dies with the dying stagger off (vr_ragdoll_active_proc_stagger 0): its steps took him 39 to 42 units away
 #    before he fell, at some seeds out of H's 1.25 m ("nothing grabbable in reach").
-run ragpush "$BASE; vr_flat_grab_hold 0; \
+#    Keep the landing square to the direction of travel. A sideways fall measures only the component
+#    toward the ogre, which can stay below the limit for the entire run. First drag it backwards at speed.
+run ragpush "sv_random_seed 5; $BASE; vr_flat_grab_hold 0; \
     echo flatgrabthrow: rgrab; setpos 0 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_army 56; wait20; vr_test_kill 1; wait150; \
     setpos 0 -104 25 40 90 0; noclip 0; wait5; $HD; wait3; $HU; wait30; setpos 0 -104 25 0 90 0; noclip 0; wait10; $K; vr_hold_arm_probe 1; \
     echo flatgrabthrow: rfwd; +forward; wait28; $K; -forward; wait10; \
     echo flatgrabthrow: rback; +back; wait35; -back; wait10; $K; vr_hold_arm_probe report; $HD; wait3; $HU; wait5; \
     echo flatgrabthrow: rogre; vr_ragdoll_active_proc_stagger 0; setpos -250 -200 25 0 90 0; noclip 0; wait5; vr_physics_spawn monster_ogre 64; wait20; vr_test_kill 1; wait150; \
     setpos -250 -143 25 40 90 0; noclip 0; wait5; $HD; wait3; $HU; wait30; setpos -250 -143 25 0 90 0; noclip 0; wait10; $K; \
+    echo flatgrabthrow: roback; +speed; +back; wait32; -back; -speed; wait15; $K; \
     echo flatgrabthrow: rofast; +speed; +forward; wait40; -forward; -speed; wait5; $K"
 L=$S/ragpush.log
 check $(grep -aq 'flatgrabthrow: ragpush done' "$L" && echo 1 || echo 0) "ragpush: run completed"
@@ -212,7 +215,9 @@ set -- $(seg rback rogre | sed -n 's/^holdarm: report \([0-9]*\) frames held, wr
 # the arm's reach; then the arm's eased solve lands up to 2.1 cm past keepOnArm's reach, standing still as much as walking:
 # realpush measured 2.03 cm in the 20 frames before the walk. Otherwise under 0.1.)
 check $(awk -v n="$1" -v g="$2" 'BEGIN{exit !(n != "" && n > 60 && g < 2.5)}' && echo 1 || echo 0) "ragpush: the wrists stay on the arms pushing and dragging it (${1:-?} frames, past by at most ${2:-?} cm)"
-check $(seg rogre rofast | grep -aq 'flat grab: took ragdoll monster_ogre (dead) with both hands' && echo 1 || echo 0) "ragpush: H takes the dead ogre with both hands"
+check $(seg rogre roback | grep -aq 'flat grab: took ragdoll monster_ogre (dead) with both hands' && echo 1 || echo 0) "ragpush: H takes the dead ogre with both hands"
+ogre_start=$(seg rogre roback | awk '/flatkeys: held main monster_ogre/{print $6; exit}')
+check $(seg roback rofast | awk -v y="$ogre_start" '/flatkeys: held main monster_ogre/{if(y != "" && y - $6 > 30 && $14 == 3) ok=1} END{exit !ok}' && echo 1 || echo 0) "ragpush: backing away drags the heavy ogre with both hands"
 check $(seg rofast | grep -aq 'ragdoll: [0-9]* part [0-9]*: hand [01] lets go, too heavy for that pace' && echo 1 || echo 0) "ragpush: the ogre run into is too heavy for that pace and let go of"
 check $(seg rofast | awk '/flatkeys: held/{if(/grab 0/) f=1} END{exit !f}' && echo 1 || echo 0) "ragpush: no hand holds the ogre after"
 

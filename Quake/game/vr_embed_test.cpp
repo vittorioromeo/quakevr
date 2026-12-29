@@ -29,9 +29,8 @@
 
 namespace
 {
-// (roughedges) vr_embed_test 3 / 4 (a save and its load): a blade stuck before the test began is noted with this, not
-// counted among the test's three; one in a body is still on it after the load: within this many units of its origin.
-const glm::vec3 embedPreexisting {0.0f, 0.0f, -99999.0f};
+// Tag the three test swords as we throw them. Map weapons can stick during setup too.
+constexpr glm::vec3 embedPending {0.0f, 0.0f, -99999.0f};
 constexpr float embedOnBodyMost = 48.0f;
 constexpr const char* embedOnBodyCheck = "still on its body (%.1f units from its origin, at most %g)";
 using game::Ent;
@@ -1177,6 +1176,11 @@ void VR_ET_View (Ent p, glm::vec3 xAt, float xBack, float xSide)
 void VR_ET_Scene ()
 {
 	QCPP_FN (VR_ET_Scene);
+	const auto track = [G] (Ent sword)
+	{
+		if (G->vr_et_on == 3 && sword)
+			sword.set (&qfields::vr_et_noted, embedPending);
+	};
 	int p = G->self.ofs ();
 	float t = G->time - G->vr_et_t0;
 	if (G->vr_et_s == 0.0f)
@@ -1190,6 +1194,7 @@ void VR_ET_Scene ()
 		                                   G->v_forward,
 		                                   G->v_forward,
 		                                   0.0f);
+		track (G->vr_et_w);
 		qc::VR_ET_To (1.0f);
 		return;
 	}
@@ -1213,11 +1218,8 @@ void VR_ET_Scene ()
 	}
 	if ((G->vr_et_s == 2.0f) && (E (G->vr_et_m)->solid == qk::SOLID_NOT_BUT_TOUCHABLE) && (t >= 1.20000005f))
 	{
-		QSETV (OFS_PARM0, qc::VR_ET_Chest (G->vr_et_m));
-		F (OFS_PARM1) = 44.0f;
-		F (OFS_PARM2) = 0.0f;
-		QCPP_CALL (285467, 3, game::entrySelf<qc::VR_ET_SwordAt>);
-		G->vr_et_w2 = Ent (I (OFS_RETURN));
+		G->vr_et_w2 = qc::VR_ET_SwordAt (game::self (), qc::VR_ET_Chest (G->vr_et_m), 44.0f, 0.0f);
+		track (G->vr_et_w2);
 		qc::VR_ET_To (3.0f);
 		return;
 	}
@@ -1246,11 +1248,8 @@ void VR_ET_Scene ()
 	}
 	if ((G->vr_et_s == 4.0f) && (t > 0.100000001f))
 	{
-		QSETV (OFS_PARM0, qc::VR_ET_Chest (G->vr_et_m));
-		F (OFS_PARM1) = 64.0f;
-		F (OFS_PARM2) = 0.0f;
-		QCPP_CALL (285516, 3, game::entrySelf<qc::VR_ET_SwordAt>);
-		G->vr_et_w = Ent (I (OFS_RETURN));
+		G->vr_et_w = qc::VR_ET_SwordAt (game::self (), qc::VR_ET_Chest (G->vr_et_m), 64.0f, 0.0f);
+		track (G->vr_et_w);
 		qc::VR_ET_To (5.0f);
 		return;
 	}
@@ -1259,15 +1258,7 @@ void VR_ET_Scene ()
 		int e = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs ();
 		while (frame.turn () && e)
 		{
-			if (!QI (qc::VR_AxeStick_IsStuck (Ent (e))))
-			{
-				// (a map's weapon lying about)
-			}
-			else if (qveq (E (e)->vr_et_noted, embedPreexisting))
-			{
-				// (roughedges) stuck before the test began: the map's, not one of the test's three
-			}
-			else
+			if (qveq (E (e)->vr_et_noted, embedPending) && qc::VR_AxeStick_IsStuck (Ent (e)))
 			{
 				// (roughedges) in a body, where it is on the body (from its origin): the body moves after the load (a
 				// living one's stagger, a corpse's ragdoll settling again) and the blade with it; in the level, where it is.
@@ -1298,7 +1289,7 @@ void VR_ET_AfterLoad ()
 	int e = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs ();
 	while (frame.turn () && e)
 	{
-		if (qveq (E (e)->vr_et_noted, glm::vec3 (0.0f, 0.0f, 0.0f)) || qveq (E (e)->vr_et_noted, embedPreexisting))
+		if (qveq (E (e)->vr_et_noted, glm::vec3 (0.0f, 0.0f, 0.0f)) || qveq (E (e)->vr_et_noted, embedPending))
 		{
 			// (a map's weapon lying about)
 		}
@@ -7205,12 +7196,11 @@ void VR_Embed_TestFrame ()
 		}
 		if (ask == 3.0f)
 		{
-			// (roughedges) the blades stuck in the level already (the map's) are not the test's
+			// Clear observations left by an earlier run on this map.
 			for (int e = bi::find (G->world, fld::classname, QS ("thrown_weapon")).ofs (); e;
 			     e = bi::find (Ent (e), fld::classname, QS ("thrown_weapon")).ofs ())
 			{
-				Ent (e).set (&qfields::vr_et_noted,
-				             qc::VR_AxeStick_IsStuck (Ent (e)) != 0.0f ? embedPreexisting : glm::vec3 (0.0f));
+				Ent (e).set (&qfields::vr_et_noted, glm::vec3 (0.0f));
 			}
 			G->vr_et_on = 3.0f;
 			qc::VR_ET_To (0.0f);
