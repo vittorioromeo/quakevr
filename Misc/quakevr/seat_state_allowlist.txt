@@ -244,9 +244,9 @@ Quake/vr/vr_netlookup.cpp|lookups Process Main thread owns DNS entries across se
 Quake/vr/vr_mirrorcap.cpp|watch Process One desktop window's presents, whichever seats play.
 Quake/vr/vr_mirrorcap.cpp|debugCap Process The acted-out driver cap of the one desktop window (tests).
 Quake/vr/vr_mirrorcap.cpp|text Process Buffers of the one window's status lines, rewritten at each call.
-Quake/vr/vr_sleep.cpp|hr Process The main frame clock learns the host timer lateness across maps.
+Quake/vr/vr_sleep.cpp|hr thread_local Each waiting thread measures its own wake-up lateness, independent of seat or map.
 Quake/vr/vr_diagnostics.cpp|diag Process Process debug log and graphics diagnostics share the session output directory and lock.
-Quake/vr/vr_platform_win.cpp|hiRes Process One Windows timer for the main frame cap.
+Quake/vr/vr_platform_win.cpp|hiRes thread_local Each waiting thread owns a Windows timer until thread exit.
 Quake/vr/vr_platform_win.cpp|children Process The job object ends managed child processes at game shutdown.
 Quake/vr/vr_tunables.cpp|configFile Process The running game has one configuration file and override registry shared by all maps.
 Quake/vr/vr_android.cpp|android Process The app selects its storage directories once at startup.

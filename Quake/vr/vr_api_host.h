@@ -176,7 +176,7 @@ extern "C"
                                 // frame-scoped state the jump leaves open put back (cvars::Override scopes, slow
                                 // motion's pair, the profiler's scopes: vr/vr_hosterror.cpp)
 
-    // The frame cap (vr_sleep.cpp).
+    // Frame cap and generated frame pacing (vr_sleep.cpp).
     int VR_HiResSleepUntil(
         double endtime,
         double* now); // Sys_WaitUntil: sleeps on a high-resolution timer until its lateness before endtime; 0 without one

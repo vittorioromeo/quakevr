@@ -108,6 +108,12 @@ unsigned VR_DescribeCallers (char *out, int outSize, int skip, int depth)
 }
 
 int VR_HeadsetUp (void) { return 0; } // (vr_main.cpp's)
+int VR_HiResSleepUntil (double endtime, double *now)
+{
+	(void) endtime;
+	(void) now;
+	return 0; // exercise the SDL fallback
+}
 vr_profcounts_t vr_profcounts;		   // (vr_profile.cpp's: the draws counted)
 
 int Q_atoi (const char *str) { return atoi (str); }

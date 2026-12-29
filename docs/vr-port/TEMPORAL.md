@@ -193,6 +193,9 @@ the game simulates the next frame. It has one job at most, waited for before the
 2. At the present NGX makes the generated frames, and each is drawn into its swapchain image with **the real frame's HUD
    over it** (NGX's interpolation smeared the status bar; `qvk_pair_draw`).
 3. The present thread shows a generated frame at once and the others evenly after it, the real one last.
+   On Windows it waits for each deadline on a high-resolution timer, with a short spin at the end. The
+   frame limiter and presenter each own their timer and wake-up statistics, so they can sleep concurrently.
+   Platforms without that timer keep the SDL delay and spin.
 
 It pauses while a menu, the console or a loading screen shows. A HUD change can appear half a frame early.
 

@@ -103,8 +103,14 @@ struct HiResTimer
 {
     HANDLE timer = nullptr;
     bool   tried = false;
+    ~HiResTimer()
+    {
+        if (timer)
+            CloseHandle(timer);
+    }
 };
-constinit mem::Process<HiResTimer> hiRes;
+// The frame limiter and the presentation worker may be asleep at the same time.
+constinit thread_local HiResTimer hiRes; // seat-shared: one timer per waiting thread
 
 } // namespace
 

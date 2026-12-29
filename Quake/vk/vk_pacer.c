@@ -12,6 +12,8 @@
 #endif
 #include <math.h>
 
+int VR_HiResSleepUntil (double endtime, double *now); // vr_sleep.cpp
+
 typedef struct {
 	double time, gap, squares, toReal, toGen, calls;
 	unsigned gaps, real, gen, intoReal, intoGen;
@@ -134,12 +136,17 @@ static void RunJob (void)
 	for (unsigned n = 0; n < j->count && result >= 0; ++n)
 	{
 		const bool real = n + 1 == j->count;
-		double when, left;
-		while ((left = target - (when = Sys_DoubleTime ())) > 0.0)
-			if (left > 0.0012)
+		double when = Sys_DoubleTime ();
+		const bool hires = when < target && VR_HiResSleepUntil (target, &when);
+		while (when < target)
+		{
+			const double left = target - when;
+			if (!hires && left > 0.0012)
 				SDL_Delay ((Uint32) (left * 1000.0 - 0.2));
 			else
 				vk_spin_pause ();
+			when = Sys_DoubleTime ();
+		}
 		const VkResult r = vk_present_one (j->chain, &j->images[n], real ? j->frame : 0);
 		if (r != VK_SUCCESS)
 			result = r;

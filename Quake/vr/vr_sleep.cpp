@@ -1,5 +1,5 @@
-// vr_sleep.cpp -- the frame cap's sleep on a high-resolution waitable timer (Windows 10 1803 and later; main_sdl.c's
-// Sys_WaitUntil calls VR_HiResSleepUntil). It keeps its precision (tenths of a millisecond) whatever the system
+// vr_sleep.cpp -- the frame cap and generated frames share the same wait routine (Windows 10 1803 and later).
+// Each thread sleeps on its own high-resolution timer. It keeps its precision (tenths of a millisecond) whatever the system
 // timer's resolution: SDL_Delay (Sleep) wakes at the system timer's ticks, and Windows 11 ignores a process's
 // timeBeginPeriod (which SDL makes, 1 ms) while its window is hidden or covered (a headset player's desktop window, a
 // test run in the background): then each 1 ms sleep took 15.6 ms and a 90 fps cap ran at 64. One sleep up to the
@@ -8,7 +8,6 @@
 
 
 #ifdef _WIN32
-    #include "vr_process.hpp"
     #include "Zancle/Math/Clamp.hpp"
     #include "Zancle/Math/MinMax.hpp"
     #include "Zancle/Math/Sqrt.hpp"
@@ -22,7 +21,7 @@ namespace
 {
 
 #ifdef _WIN32
-// The timer's lateness (the main thread's).
+// Learn lateness separately for the frame limiter and the presentation worker.
 struct HiResTimer
 {
     double estimate = 2e-4; // the lateness allowed for: the mean + 1.5 standard deviations
@@ -30,15 +29,15 @@ struct HiResTimer
     double m2       = 0.0;
     double count    = 1.0;
 };
-constinit qvr::mem::Process<HiResTimer> hr;
+constinit thread_local HiResTimer hr; // seat-shared: per waiting thread
 
 using qvr::plat::hiResSleep;
 #endif
 
 } // namespace
 
-// Sys_WaitUntil: sleeps on the high-resolution timer until its expected lateness before `endtime` (*now: the time, on
-// entry and after); 0 without that timer (then Sys_WaitUntil's 1 ms sleeps of SDL_Delay).
+// Sleep on the high-resolution timer until its expected lateness before `endtime` (*now: the time, on
+// entry and after). Return 0 if that timer is unavailable so the caller can fall back to SDL_Delay.
 extern "C" int VR_HiResSleepUntil(double endtime, double* now)
 {
 #ifdef _WIN32
