@@ -2305,7 +2305,7 @@ QVR_TOGGLE(vr_agdknight,
            "his fireball volley. Off: the game's own death knights. Takes effect at the next map load (vr_agdknight).")
 QVR_TOGGLE(vr_agogre,
            "Armed Ogres",
-           "Every ogre a map spawns is an armed humanoid holding its chainsaw in one hand and its grenade launcher in "
+           "Every ogre a map spawns is an armed humanoid holding its chainsaw in one hand and a disposable grenade launcher in "
            "the other, a few a drill or another gun (Loadout Rules): it parries, can be disarmed, tugged and grabbed "
            "like the armed humanoids, takes up any weapon lying about in its free hand, and drops what it holds when it "
            "dies. The add-ons' special ogres too: Arcane Dimensions' hammer, mace, cleaver and flak ogres, the marksman "

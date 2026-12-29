@@ -503,7 +503,7 @@ void buildInfoRows(char* first, char* second, za::SizeT size)
 // The update notice's box: versionPad inside it, noticeGap above the version box, right-aligned with it and as wide as
 // its text needs (as wide as its feedback's at least, so that a press does not change it), no narrower than the version
 // box. One row ("Update available: Quake VR: UNLEASHED X.Y.Z"), or where the menu reaches under that, two ("Update
-// available:" over the release's name), as narrow as the version box.
+// available:" over just the version), as narrow as the version box.
 struct NoticeBox
 {
     int   lines;
@@ -512,9 +512,16 @@ struct NoticeBox
     float rowY[2]; // the rows' middles
     float half;    // the highlight's half height (true pixels)
 };
+[[nodiscard]] const char* noticeTitle(int lines)
+{
+    // On two lines the game title already appears immediately below. Repeating it here
+    // made a beta version wider than the sidebar, hiding the notice but shortening the list.
+    return lines == 1 ? noticeName : "v";
+}
+
 [[nodiscard]] NoticeBox noticeBox(const VersionBox& b, const char* version, int lines)
 {
-    const za::SizeT name   = ZA_STRLEN(noticeName) + ZA_STRLEN(version);
+    const za::SizeT name   = ZA_STRLEN(noticeTitle(lines)) + ZA_STRLEN(version);
     const za::SizeT prefix = ZA_STRLEN(noticePrefix);
     const za::SizeT chars  = lines == 1 ? prefix + name : (prefix - 1 > name ? prefix - 1 : name);
     const float width = b.size *
@@ -775,7 +782,7 @@ void drawUpdateNotice(const VersionBox& b)
         return;
     }
     char name[64];
-    q_snprintf(name, sizeof(name), "%s%s", noticeName, n.version);
+    q_snprintf(name, sizeof(name), "%s%s", noticeTitle(nb.lines), n.version);
     const float nameX = nb.textRight - size * static_cast<float>(ZA_STRLEN(name));
     if (nb.lines == 1)
     {
@@ -963,7 +970,7 @@ void qvr::menuui::printVersionLabel()
     }
     Con_Printf("menu_vr pos: update notice \"%s%s%s\" in %d row(s) at %.1f %.1f, x %.0f..%.0f, y %.1f..%.1f (menu to x %.0f)%s, opened %d\n",
                noticePrefix,
-               noticeName,
+               noticeTitle(n.lines),
                n.version,
                n.lines,
                n.lxc,

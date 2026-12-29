@@ -122,6 +122,8 @@ extern "C"
     int M_Options_Cvars(int      id,
                         cvar_t** out,
                         int max); // menu.c (ironwailrows): the settings its row changes, its own first (0: a screen, an action)
+    void VR_OpenCoopSettings(void);
+    void VR_OpenPlayerAppearance(void);
     void VR_Menu_OpenFromMain(int advanced); // the main menu's Options (advanced: Advanced Settings) row: Back returns there
     void VR_NavJump(int state); // a jump to Ironwail's menu `state` (Levels: Play Custom Map, the corner's): Back from it returns here
     void VR_NavEntered(int state, int previous); // M_Menu_Maps_f: opened by a jump or by Back (kept), else from its own way in

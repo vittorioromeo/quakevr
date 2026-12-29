@@ -756,11 +756,11 @@ void splitMenuTestStage()
                            va("seat 2's pad's A takes it: Splitscreen again on Map, %s (%s)",
                               splitMapName(),
                               M_MapTitle(splitMapName())));
-            for (int i = 0; i < 3; i++) // (Map to Start)
+            for (int i = 0; i < (screen.dm ? 3 : 4); i++) // (Map to Start)
             {
                 M_Keydown(K_DOWNARROW, false);
             }
-            splitMenuCheck(screen.cursor == RowStart, "Down from Map: Skill, Layout, Start Game");
+            splitMenuCheck(screen.cursor == RowStart, "Down from Map through the game options to Start Game");
             M_Keydown(K_ENTER, false);
             splitMenuNext(0);
             return;

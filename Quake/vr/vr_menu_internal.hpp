@@ -651,6 +651,7 @@ template <int Group>
 [[nodiscard]] za::Vector<Item> pageCampaigns();
 // core
 [[nodiscard]] Item               action(const char* label, void (*fn)());
+[[nodiscard]] Item               multiplayerName(bool host);
 [[nodiscard]] const char*        buildVersionLine();
 [[nodiscard]] za::Vector<Choice> bulletTimeChoices();
 void                             calibrateHeight();
@@ -775,6 +776,7 @@ za::Vector<Item>                      pageMonsterHitbox();
 extern mem::Cache<PageTexts>          pageTexts;
 [[nodiscard]] za::Vector<Item>        pageTips();
 [[nodiscard]] za::Vector<Item>        pageVrsAmmoPouch();
+[[nodiscard]] za::Vector<Item>        pageCoopSettings();
 [[nodiscard]] za::Vector<Item>        pageVrsAppearance();
 [[nodiscard]] za::Vector<Item>        pageVrsBody();
 [[nodiscard]] za::Vector<Item>        pageVrsBodyEquipment();

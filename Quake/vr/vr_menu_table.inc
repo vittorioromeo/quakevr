@@ -101,6 +101,7 @@ void openRunSetupArena(); // Arena Mode's row after its experimental notice: the
 // (Settings with their home on another page link to it: one home per setting.)
 [[nodiscard]] za::Vector<Item> pageMain();
 [[nodiscard]] za::Vector<Item> pageVrsHud();
+[[nodiscard]] za::Vector<Item> pageCoopSettings();
 [[nodiscard]] za::Vector<Item> pageVrsAppearance();
 [[nodiscard]] za::Vector<Item> pageVrsRangerHead();
 [[nodiscard]] za::Vector<Item> pageColours();
@@ -586,6 +587,7 @@ inline constexpr Page pages[] = {
     // The start's question and VR that couldn't start (vr_startmode.cpp): opened by the game alone.
     {"VR or Flat Screen?", pageStartQuestion, pageMain, LevelStandard},
     {"VR Didn't Start", pageStartFailure, pageMain, LevelStandard},
+    {"Co-op Settings", pageCoopSettings, pageMain, LevelStandard},
 };
 inline constexpr int pageCount = static_cast<int>(sizeof(pages) / sizeof(pages[0]));
 
@@ -681,6 +683,7 @@ inline constexpr PageModeTag pageModeTags[] = {
     {pageDoom, Item::VrOnly},              // Doom on the wrist gadget or its floating panel (optfix)
     {pageStartQuestion, Item::BothModes},
     {pageStartFailure, Item::BothModes},
+    {pageCoopSettings, Item::BothModes},
     {pageRunSetupHub, Item::BothModes}, // vrstart's Next Run panel (runpanel2: flat play's too)
     {pageCalRoomActions, Item::VrOnly}, // the calibration room's panels (calibpanels)
     {pageCalRoomSettings, Item::VrOnly},

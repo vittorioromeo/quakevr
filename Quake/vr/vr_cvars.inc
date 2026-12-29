@@ -434,7 +434,18 @@ QVR_CVAR(vr_voicechat_mic_test, "0", CVAR_NONE)   // Voice Chat page's Test Micr
 QVR_CVAR(vr_menu_mic_device, "0", CVAR_NONE)      // Voice Chat page's Microphone (voicemic): the capture device's index in its list (0 Default (system)); a menu wrapper for vr_note_device, never saved
 QVR_CVAR(vr_net_cullposes, "1", CVAR_NONE)        // 1: a remote client gets the armed humanoids' poses (QVR_SVC_ARMPOSE) only of those in its sight (its PVS), after the broadcast; 0: every pose to every client in the broadcast (before: ~1.2 KB of each datagram). The loopback client gets them all either way (vr_server.cpp ScopedRoom)
 QVR_CVAR(vr_mp_download, "1", CVAR_ARCHIVE)        // joining a server whose map is a Map Library package this game lacks: 1 installs it through the map installer (this game's own index, its mirrors and checks; the server names only its sha256), then joins again; 0 says what to install and stays out (vr_mpdownload.cpp)
-QVR_CVAR(vr_mp_rejoin_keep, "1", CVAR_ARCHIVE)     // (B15) hosting a coop game: a player who leaves (quits, crashes, loses his link) and joins again by the same name gets back what he had (weapons, ammo, health, armour: as a level change carries them, without its floors of 25 shells and half health) in his old slot, until the game ends; 0: back as a new player (vr_coopsave.cpp)
+// Host rules for campaign co-op (the preset is derived from these values).
+QVR_CVAR(vr_mp_friendly_fire, "0", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_respawn_ammo, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_ammo_delay, "30", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_respawn_health, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_health_delay, "30", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_keep_weapons, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_keep_ammo, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_min_ammo, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_spawn_health, "100", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_share_keys, "1", CVAR_ARCHIVE | QVR_RULE)
+QVR_CVAR(vr_mp_rejoin_keep, "1", CVAR_ARCHIVE | QVR_RULE)     // (B15) hosting a coop game: a player who leaves (quits, crashes, loses his link) and joins again by the same name gets back what he had (weapons, ammo, health, armour: as a level change carries them, without its floors of 25 shells and half health) in his old slot, until the game ends; 0: back as a new player (vr_coopsave.cpp)
 QVR_CVAR(vr_mp_guest_admin, "0", CVAR_ARCHIVE)     // (B28) hosting: 1 lets guests (every player but a listen host's own) kick players, pause the game and clean the scene (vr_scene_clean) as NetQuake let any coop player; 0 refuses them, each told so (vr_server.cpp VR_GuestMay). Deathmatch refuses kicks either way; the server's console may always
 QVR_CVAR(vr_sv_status, "60", CVAR_NONE)            // (B17) a dedicated server's console: every this many seconds (real time), and when a player comes or goes, a line with its map, mode, players and their pings, its uptime; 0 never (vr_svstatus.cpp; vr_sv_status_now prints it at once)
 QVR_CVAR(vr_mp_client_timeout, "30", CVAR_ARCHIVE) // (B16) joined to a remote server: seconds of silence from it (game time and wall clock both) before this client gives up on it and goes back to the server browser with the reason; while joining (its level loading) three times as long; after 3 s the net HUD and the view say it is not responding. 0: net_messagetimeout's alone (300 s) (vr_nethud.cpp)
@@ -1424,6 +1435,7 @@ QVR_CVAR(vr_handedness, "0", CVAR_NONE)              // Body and Display's Hande
 // vr_offhandpitch/vr_offhandyaw, each its default plus this; the off hand's yaw the other way).
 QVR_CVAR(vr_menu_turning, "0", CVAR_NONE)
 QVR_CVAR(vr_menu_flat_crosshair, "0", CVAR_NONE)  // Options > HUD's Crosshair on the flat screen (optfix): 0 Visor (vr_flat_xhair 1), 1 Classic (vr_flat_xhair 0, crosshair 1), 2 Off (both 0); a menu wrapper, never saved
+QVR_CVAR(vr_menu_coop_preset, "1", CVAR_NONE) // Derived from the host rules, never saved.
 QVR_CVAR(vr_menu_coop_markers, "1", CVAR_NONE)    // Options > HUD's Player Markers (menuopts): 0 Off (vr_coop_markers 0), 1 Dimmed Markers (vr_coop_markers 1, vr_coop_markers_hidden 1), 2 Edge Arrow (1, 0); a menu wrapper, never saved
 QVR_CVAR(vr_menu_move_towards, "1", CVAR_NONE)
 QVR_CVAR(vr_menu_hands_x, "0", CVAR_NONE)

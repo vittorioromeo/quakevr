@@ -854,6 +854,8 @@ qvr::menu::TextField qvr::menu::textField()
         const int list = listFilterShownList();
         return list >= 0 && listFilterOn(listFilters[list]) ? TextField::Filter : TextField::None;
     }
+    if (ui().nameEdit.var)
+        return TextField::MultiplayerName;
     const int page = ui().page;
     if (filterActive())
     {
@@ -874,6 +876,8 @@ za::String qvr::menu::fieldText(TextField field)
 {
     switch (field)
     {
+        case TextField::MultiplayerName:
+            return ui().nameEdit.text;
         case TextField::Search:
             return search.query;
         case TextField::Maps:
@@ -895,6 +899,10 @@ void qvr::menu::setFieldText(TextField field, const char* text)
 {
     switch (field)
     {
+        case TextField::MultiplayerName:
+            ui().nameEdit.text = za::String{za::StringView{text}.substrByPosLen(0, NameEdit::limit)};
+            ui().nameEdit.edit = {};
+            break;
         case TextField::Search:
             search.query = za::String{text};
             search.edit  = textedit::StringField{}; // (the caret at the end)
@@ -943,8 +951,9 @@ void qvr::menu::fieldCaret(TextField field, int& caret, int& anchor)
 {
     const za::String             text = fieldText(field);
     const int                    len  = static_cast<int>(text.size());
-    const textedit::StringField* f    = field == TextField::Search ? &search.edit
-                                        : field == TextField::Maps ? &mapPage.edit
+    const textedit::StringField* f    = field == TextField::MultiplayerName ? &ui().nameEdit.edit
+                                        : field == TextField::Search        ? &search.edit
+                                        : field == TextField::Maps          ? &mapPage.edit
                                         : field == TextField::Filter && ui().page >= 0 && ui().page < pageCount
                                             ? &filterPanel.edit[ui().page]
                                             : nullptr;
@@ -4117,9 +4126,6 @@ int qvr::menu::breadcrumbs(Crumb* out, int max)
             break;
         case m_multiplayer:
             break;
-        case m_setup:
-            add("Setup", -1, m_setup);
-            break;
         case m_lanconfig:
             add("Join or Host", -1, m_lanconfig);
             break;
@@ -4293,14 +4299,14 @@ bool qvr::menu::escapeLocal()
 {
     if (colourPopShown())
     {
-        return true; // (the colour pop-up's Cancel, on a VR page or Setup: vr_menu_colourpop.inc)
+        return true; // (the colour pop-up's Cancel, on a VR page: vr_menu_colourpop.inc)
     }
     // (the filter panel's text too: Escape clears it first, vr_menu_filter.inc; a list menu's too, vr_menu_listfilter.inc)
     if (const int list = listFilterShownList(); m_state != m_vr && list >= 0)
     {
         return !listFilters[list].query.empty() && listFilterOn(listFilters[list]);
     }
-    return m_state == m_vr && (ui().sliderGrab || ui().scrollGrab || dropDownItem() != nullptr ||
+    return m_state == m_vr && (ui().nameEdit.var || ui().sliderGrab || ui().scrollGrab || dropDownItem() != nullptr ||
                                (filterPageKind(ui().page) && !filterPanel.query[ui().page].empty() && filterActive()));
 }
 

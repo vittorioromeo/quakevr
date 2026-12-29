@@ -3,6 +3,7 @@
 #include "vr_rule_catalogue.hpp"
 #include "vr_svstatus.hpp"
 #include "vr_serverrules.hpp"
+#include "vr_coop_settings.hpp"
 #include "vr_servertext.hpp"
 #include "cvar_type.h"
 #include "vr_clientprefs.hpp"
@@ -370,7 +371,20 @@ void selftest_f()
     tally.verdict("vr_serverrules_selftest");
 }
 
-// Client: the server's rules govern from now on: each rule's own value kept.
+// Menu locks alone leave console commands free to overwrite the guest's displayed values.
+// A remote guest accepts changes to these settings only while applying the host's updates.
+void lockCoopSettings(bool lock)
+{
+    for (const CoopRule& rule : coopRules)
+    {
+        if (lock)
+            Cvar_LockVar(rule.var->name);
+        else
+            Cvar_UnlockVar(rule.var->name);
+    }
+}
+
+// Save the player's own settings once per connection, before applying the first server update.
 void shadow()
 {
     if (state.shadowed)
@@ -487,6 +501,7 @@ void clientParse()
     {
         build();
         shadow();
+        lockCoopSettings(false);
         if (flags & flagAll)
         {
             for (cvar_t* var : state.list)
@@ -521,6 +536,8 @@ void clientParse()
             }
         }
     }
+    if (apply)
+        lockCoopSettings(true);
 }
 
 void clientLeft()
@@ -530,6 +547,7 @@ void clientLeft()
         return;
     }
     state.shadowed = false;
+    lockCoopSettings(false);
     for (za::SizeT i = 0; i < state.list.size(); i++)
     {
         if (ZA_STRCMP(state.list[i]->string, state.own[i].cStr()) != 0)

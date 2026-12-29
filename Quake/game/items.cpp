@@ -20,6 +20,7 @@
 #include "gview/items.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_coop_rules.h"
 #include "vr/vr_propthink.hpp"
 #include "vr/vr_weapon_ids.h"
 
@@ -2058,8 +2059,12 @@ void key_touch ()
 	}
 	qc::sound (G->other, qk::CHAN_ITEM, Str (QI (E (G->self)->noise.bits ())), 1.0f, qk::ATTN_NORM);
 	qc::stuffcmd (G->other, QS ("bf\n"));
-	qc::VR_ItemUtil_EntAddItem (G->other, E (G->self)->vr_itemId);
-	if (!QI (G->coop))
+	const bool shared = cooprules::sharedKey (E (G->self)->vr_itemId);
+	if (shared)
+		cooprules::takeKey (E (G->self)->vr_itemId);
+	else
+		qc::VR_ItemUtil_EntAddItem (G->other, E (G->self)->vr_itemId);
+	if (shared || !QI (G->coop))
 	{
 		game::self ().set (&qfields::solid, qk::SOLID_NOT);
 		game::self ().set (&qfields::model, G->string_null);

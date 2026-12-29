@@ -53,7 +53,7 @@ void closeColourPop()
     {
         return nullptr;
     }
-    const bool there = pop.setup ? m_state == m_setup : m_state == m_vr && ui().page == pop.page;
+    const bool there = m_state == m_vr && ui().page == pop.page;
     if (!there)
     {
         closeColourPop();
@@ -92,8 +92,8 @@ void closeColourPop()
     return true;
 }
 
-// Opens the pop-up on `opener`'s colour (its row's slider; `list` the page's rows, null: Setup's).
-void openColourPop(const Item& opener, const za::Vector<Item>* list, int page, bool setup)
+// Opens the pop-up on `opener`'s colour (its row's slider; `list` the page's rows).
+void openColourPop(const Item& opener, const za::Vector<Item>* list, int page)
 {
     const ColourRow* c = colourRowOf(opener.cvar);
     if (!c || opener.kind != Item::Slider)
@@ -102,7 +102,6 @@ void openColourPop(const Item& opener, const za::Vector<Item>* list, int page, b
     }
     ColourPop& pop = colourPopState();
     pop            = ColourPop{};
-    pop.setup      = setup;
     pop.page       = page;
     pop.opener     = opener.cvar;
     pop.title      = opener.label;

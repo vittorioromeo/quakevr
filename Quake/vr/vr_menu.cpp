@@ -112,6 +112,7 @@
 #include "vr_ragdoll.hpp"
 #include "vr_relight.hpp"
 #include "vr_serverrules.hpp"
+#include "vr_coop_settings.hpp"
 #include "vr_setup.hpp"
 #include "vr_sightalign.hpp"
 #include "vr_tunables_api.hpp"
@@ -197,7 +198,7 @@ extern "C" void VR_DrawMarkedIcon2D(float x, float y, char code, float alpha); /
 namespace
 {
 // vr_menu_colourpop.inc: the colour pop-up opened on a colour's row (Search's result picked: colorrow).
-void openColourPop(const Item& opener, const za::Vector<Item>* list, int page, bool setup);
+void openColourPop(const Item& opener, const za::Vector<Item>* list, int page);
 } // namespace
 
 namespace menu_detail
@@ -335,7 +336,7 @@ void restartVr()
     return i;
 }
 
-// The player's colour's row (colorrow; Colours, HUD, Haptics and Sound by the markers, Multiplayer > Setup): his
+// The player's colour's row (colorrow; Colours, HUD, Haptics and Sound by the markers, Player Appearance): his
 // Player Effects Hue, Saturation and Lightness in the colour pop-up.
 [[nodiscard]] Item playerColourRow()
 {
@@ -1766,7 +1767,6 @@ struct ColourPop
 {
     static constexpr int most = 3;
     bool                 open{false};
-    bool                 setup{false}; // opened from Multiplayer > Setup (menu.c), not a VR page
     int                  page{-1};
     const cvar_t*        opener{nullptr}; // the row's setting it opened from
     const char*          title{nullptr};  // the colour's row's label (its title: "Glove Colour")
@@ -1793,8 +1793,17 @@ struct NotedPlace
     int page = -1, cursor = -1, scroll = -1, build = -1;
 };
 
+struct NameEdit
+{
+    static constexpr int  limit = 15; // Host_Name_f and the original Setup fields
+    const char*           var{nullptr};
+    za::String            text;
+    textedit::StringField edit;
+};
+
 struct MenuInstance
 {
+    NameEdit nameEdit;
     int      page{PageMain}; // the page shown
     NavStack nav;
     bool     navReturning{false}; // leaving the VR pages by Back for an outside menu (VR_NavEntered: not a new way in)
@@ -1918,6 +1927,58 @@ void noteWorldRow(float x0, float x1, float y0, float y1, bool centred = false)
 [[nodiscard]] MenuInstance& ui()
 {
     return menuInstances[currentMenu];
+}
+
+const char* nameVar(int host)
+{
+    return host ? "hostname" : "_cl_name";
+}
+
+void beginNameEdit(int host)
+{
+    NameEdit& field = ui().nameEdit;
+    field           = {};
+    field.var       = nameVar(host);
+    field.text      = za::String{Cvar_VariableString(field.var)};
+}
+
+Item multiplayerName(bool host)
+{
+    Item item{Item::Action, host ? "Hostname" : "Your Name"};
+    item.actionArg = beginNameEdit;
+    item.arg       = host;
+    return item.bothModes().help(host ? "The name of the game you host. Enter saves the edit, Escape cancels it."
+                                      : "Your name in multiplayer. Enter saves the edit, Escape cancels it.");
+}
+
+// While editing, letters and the editor's shortcuts go to this field before the page filter.
+bool nameEditKey(int key)
+{
+    NameEdit& field = ui().nameEdit;
+    if (!field.var)
+        return false;
+    if (key == K_ESCAPE || key == K_BBUTTON || key == K_MOUSE2 || key == K_MOUSE4)
+    {
+        field = {};
+        return true;
+    }
+    if (key == K_MOUSE1 && textedit::mouseDown(field.text, field.edit, NameEdit::limit, m_mousex, m_mousey))
+        return true;
+    const bool enter = key == K_ENTER || key == K_KP_ENTER || key == K_ABUTTON;
+    if (!enter && key != K_MOUSE1 && key != K_UPARROW && key != K_DOWNARROW && key != K_MWHEELUP && key != K_MWHEELDOWN)
+    {
+        textedit::key(field.text, field.edit, NameEdit::limit, key, true);
+        return true;
+    }
+    if (field.text != Cvar_VariableString(field.var))
+    {
+        if (!strcmp(field.var, "hostname"))
+            Cvar_Set(field.var, field.text.cStr());
+        else
+            Cbuf_AddText(va("name %s\n", Cmd_Quote(field.text.cStr()))); // also forward to the connected server
+    }
+    field = {};
+    return enter;
 }
 
 // Whether a page refused here (another panel shows it: showPage) is being said, a moment, under the breadcrumb trail.
@@ -2093,11 +2154,18 @@ void syncWrappers()
 // Grass (grassmenu, his words 2026-12-04: "turn 'Grass Quality' into a combobox between Off, Low, Medium, High"): Off
 // while vr_grass is 0, else Low, Medium or High by vr_grass_quality. Shown on Display and Graphics and on Advanced
 // Settings > Graphics (items(): every page, as it is built and drawn; a preset or the console may have set either).
-void syncGrassWrapper()
+void syncSharedWrappers()
 {
     const bool wasBusy = wrapperBusy;
     wrapperBusy        = true;
-    const float level  = CLAMP(0.f, za::round(vr_grass_quality.value), 2.f);
+    bool classic = true, enhanced = true;
+    for (const CoopRule& rule : coopRules)
+    {
+        classic &= rule.var->value == rule.classic;
+        enhanced &= rule.var->value == rule.enhanced;
+    }
+    showWrapper(vr_menu_coop_preset, classic ? 0.f : enhanced ? 1.f : 2.f);
+    const float level = CLAMP(0.f, za::round(vr_grass_quality.value), 2.f);
     showWrapper(vr_menu_grass, vr_grass.value == 0.f ? 0.f : 1.f + level);
     // Player Markers (menuopts, his words 2026-12-05: "Merge "player markers" and "players behind walls" into a single
     // combobox (off/dimmed markers/edge arrow)"): Off while vr_coop_markers is 0, else by vr_coop_markers_hidden. Read
@@ -2201,6 +2269,12 @@ void onWrapperSet(cvar_t* var)
         {
             Cvar_SetValueQuick(&vr_grass_quality, static_cast<float>(choice - 1));
         }
+    }
+    if (var == &vr_menu_coop_preset && !serverrules::lockedBecause() && var->value < 2.f)
+    {
+        const bool classic = var->value == 0.f;
+        for (const CoopRule& rule : coopRules)
+            Cvar_SetValueQuick(rule.var, classic ? rule.classic : rule.enhanced);
     }
     if (var == &vr_menu_coop_markers)
     {
@@ -3131,7 +3205,7 @@ void makePageRows(int page, int level, bool first, za::Vector<Item>& list)
     {
         syncWrappers(); // Turning Mode, Move Towards, the hands: as their settings are now
     }
-    syncGrassWrapper(); // (Grass: on Advanced Settings > Graphics too)
+    syncSharedWrappers(); // (Grass: on Advanced Settings > Graphics too)
     if (page == pageIndex(pageVrsComfortTurning) && mainPageSnap >= 0 &&
         mainPageSnap != (vr_enable_joystick_turn.value == 0.f ? 2
                          : vr_snap_turn.value > 0.f           ? 1
@@ -4115,7 +4189,8 @@ void showPage(int target)
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
         return;
     }
-    ui().page = target;
+    ui().nameEdit = {};
+    ui().page     = target;
     notePage(target);
     weightPageShown(PageRef::at(ui().page)); // a weight page: what is in the hand now
     if (weaponOffsetsPage(PageRef::at(ui().page)))
@@ -6498,6 +6573,25 @@ void drawItemValue(const Item& item, int left, int y, int y8, int dim, bool sele
             }
             break;
         case Item::Action:
+            if (item.actionArg == beginNameEdit)
+            {
+                NameEdit&                field     = ui().nameEdit;
+                const char*              var       = nameVar(item.arg);
+                const bool               editing   = field.var && !strcmp(field.var, var);
+                const int                size      = 8;
+                const int                fullWidth = (NameEdit::limit + 1) * size;
+                const int                span      = width ? q_min(width, fullWidth) : fullWidth;
+                const menupaint::Painter p;
+                namespace colors = menupaint::colors;
+                p.rounded(left - 2, left + span + 2, y8 + 4, 4.f * p.k, 2.f, editing ? colors::highlightEdge : colors::boxBorder);
+                p.rounded(left - 1, left + span + 1, y8 + 4, 4.f * p.k - 1.f, 2.f, colors::track);
+                if (editing)
+                    textedit::drawString(field.text, field.edit, left, y8, size, span);
+                else
+                    searchText(left, y8, size, span, Cvar_VariableString(var), true);
+                right = widest = left + span + 2;
+                break;
+            }
             M_PrintEx(left - 4, y, dim, "...");
             right = left - 4 + 3 * dim;
             if (item.filterMatches > 0) // (a submenu with the filter's matches in it: menufilter2)
@@ -7265,7 +7359,17 @@ extern "C" void VR_Menu_Open()
     openFromAnywhere(PageMain);
 }
 
-// The main menu's Options and Advanced Settings rows (menu.c).
+// The main menu's Player Appearance, Options and Advanced Settings rows (menu.c).
+extern "C" void VR_OpenCoopSettings()
+{
+    openFromAnywhere(pageIndex(pageCoopSettings));
+}
+
+extern "C" void VR_OpenPlayerAppearance()
+{
+    openFromAnywhere(qvr::menu::appearancePage());
+}
+
 extern "C" void VR_Menu_OpenFromMain(int advanced)
 {
     if (advanced)
@@ -8982,6 +9086,7 @@ void qvr::menu::init()
     Cvar_SetCallback(&vr_menu_bullettime, onWrapperSet);
     Cvar_SetCallback(&vr_menu_pickup_mode, onWrapperSet);
     Cvar_SetCallback(&vr_menu_grass, onWrapperSet);
+    Cvar_SetCallback(&vr_menu_coop_preset, onWrapperSet);
     Cvar_SetCallback(&vr_menu_coop_markers, onWrapperSet);
     Cvar_SetCallback(&vr_menu_mic_device, onWrapperSet);
     Cvar_SetCallback(&vr_menu_desk_audio, onWrapperSet);
@@ -9812,6 +9917,8 @@ extern "C" void VR_Menu_Draw()
 
 extern "C" void VR_Menu_Key(int key, int repeat)
 {
+    if (nameEditKey(key))
+        return;
     startmode::touched(); // (someone is at the question: its countdown stops)
     // A menu note recording (a row's note icon at developer level): the menu is inert until the note is stopped --
     // Enter, a click or the trigger saves it (the recorder's 180 s cap saves it on its own). Escape (and the other back
@@ -10071,7 +10178,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
             {
                 if (!lockedItem(list[cursor]))
                 {
-                    openColourPop(list[cursor], &list, ui().page, false); // (a colour's row, anywhere on it: its pop-up)
+                    openColourPop(list[cursor], &list, ui().page); // (a colour's row, anywhere on it: its pop-up)
                 }
                 break;
             }
@@ -10137,7 +10244,7 @@ extern "C" void VR_Menu_Key(int key, int repeat)
             }
             else if (list[cursor].kind == Item::Slider && colourRowOf(list[cursor].cvar) && !lockedItem(list[cursor]))
             {
-                openColourPop(list[cursor], &list, ui().page, false); // (a colour row: its pop-up)
+                openColourPop(list[cursor], &list, ui().page); // (a colour row: its pop-up)
             }
             else if (list[cursor].toggles > 0 && list[cursor].togglePress)
             {
@@ -10159,6 +10266,12 @@ extern "C" void VR_Menu_Key(int key, int repeat)
 // slider.
 extern "C" void VR_Menu_Char(int key)
 {
+    if (NameEdit& field = ui().nameEdit; field.var)
+    {
+        if (key >= 32 && key < 127)
+            textedit::typeChar(field.text, field.edit, NameEdit::limit, key);
+        return;
+    }
     if (Key_Seat()->down[K_CTRL] && (key == 'f' || key == 'F'))
         return;
     if (!ui().dropDown.open && ui().page == pageIndex(pageSearch) && key >= 32 && key < 127)
@@ -10181,6 +10294,8 @@ extern "C" void VR_Menu_Char(int key)
 
 extern "C" int VR_Menu_TextEntry()
 {
+    if (ui().nameEdit.var)
+        return TEXTMODE_ON;
     const bool filter = filterActive();
     return ui().page == pageIndex(pageSearch) || ui().page == pageIndex(pageConsole) ||
                    ui().page == pageIndex(pageMaps) || filter
@@ -10190,6 +10305,11 @@ extern "C" int VR_Menu_TextEntry()
 
 extern "C" void VR_Menu_Mousemove(float cx, float cy)
 {
+    if (NameEdit& field = ui().nameEdit; field.var && Key_Seat()->down[K_MOUSE1])
+    {
+        textedit::mouseMove(field.text, field.edit, NameEdit::limit, cx);
+        return;
+    }
     if (ui().page == pageIndex(pageSearch))
     {
         if (!dropDownMousemove(cx, cy))
@@ -10266,47 +10386,4 @@ extern "C" void VR_Menu_Mousemove(float cx, float cy)
     {
         qvr::menuui::uiSound(qvr::menuui::UiSound::Move);
     }
-}
-
-// fxhsl, colorrow: Multiplayer > Setup's Colour row (menu.c M_Setup_Draw, M_Setup_Key): the Player Effects colour as
-// the Options pages' colour rows (vr_menu_colour.inc: its swatch, "H 60, S 1.00, L 0.50"), on the menu's seat's cvars;
-// Enter / A or a click opens the colour pop-up (vr_menu_colourpop.inc) on its Hue, Saturation and Lightness; while it
-// is open it takes the menu's keys and mouse and is drawn over the menu.
-namespace
-{
-[[nodiscard]] Item setupColourItem()
-{
-    return playerColourRow();
-}
-} // namespace
-
-extern "C" void VR_MenuSetupColourDraw(int x, int y)
-{
-    const Item item = setupColourItem();
-    if (const ColourRow* c = colourRowOf(item.cvar))
-    {
-        char text[96];
-        colourRowText(*c, text, sizeof(text));
-        drawColourRow(*c, x, y, text);
-    }
-}
-
-extern "C" void VR_MenuSetupColourPop(void)
-{
-    openColourPop(setupColourItem(), nullptr, -1, true);
-}
-
-extern "C" int VR_MenuColourPopKey(int key)
-{
-    return colourPopKey(key, false) ? 1 : 0;
-}
-
-extern "C" int VR_MenuColourPopMouse(float cx, float cy)
-{
-    return colourPopMousemove(cx, cy) ? 1 : 0;
-}
-
-extern "C" void VR_MenuColourPopDraw(void)
-{
-    drawColourPop();
 }

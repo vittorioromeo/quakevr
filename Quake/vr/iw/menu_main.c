@@ -45,7 +45,8 @@ enum
 	MAIN_HDR_MULTI,
 	MAIN_MP_JOIN, // QVR: Multiplayer's rows (M_MultiPlayer_Key's, as they were)
 	MAIN_MP_NEWGAME,
-	MAIN_MP_SETUP,
+	MAIN_MP_COOP,
+	MAIN_MP_APPEARANCE,
 	MAIN_MP_SPLITSCREEN, // QVR: local multiplayer
 	MAIN_HDR_SETTINGS,
 	MAIN_OPTIONS,
@@ -68,7 +69,7 @@ enum
 
 	MAIN_SECTIONS,
 };
-static const signed char m_main_section[MAIN_ITEMS] = {0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4};
+static const signed char m_main_section[MAIN_ITEMS] = {0, 0, 0, 1, 1, 1, 1, 2, 2, 2, 2, 2, 3, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 4};
 static const int m_main_headers[MAIN_SECTIONS] = {MAIN_HDR_RESUME, MAIN_HDR_FIRST, MAIN_HDR_SINGLE, MAIN_HDR_MULTI, MAIN_HDR_SETTINGS};
 
 // QVR: the rows as text, in the lettering of Quake's picture of them (gfx/mainmenu.lmp), cut from id's menu pictures
@@ -78,7 +79,7 @@ static const char *const m_main_labels[MAIN_ITEMS] =
 	"RESUME PLAYING", "Continue", "Load Autosave",
 	"FIRST STEPS", "VR Calibration", "Play Tutorial", "Go to Hub", // QVR: his words 2026-11-30 (were VR Tutorial, VR Hub)
 	"SINGLEPLAYER", "Select Campaign", "New Game", "Load", "Save",
-	"MULTIPLAYER", "Join a Game", "New Game", "Setup", "Splitscreen",
+	"MULTIPLAYER", "Join a Game", "New Game", "Co-op Settings", "Player Appearance", "Splitscreen",
 	"SETTINGS & CUSTOM CONTENT", "Options", "Advanced Settings", "Download Maps", "Play Custom Map",
 	"Quit",
 };
@@ -478,7 +479,7 @@ static float M_Main_Width (int item, qboolean text)
 		return (float) q_max (Draw_CachePic ("gfx/mainmenu.lmp")->width, 16 * (int) strlen (M_Main_Label (item)) + 2);
 	if (item >= MAIN_SP_NEWGAME && item <= MAIN_SP_SAVE)
 		return (float) Draw_CachePic ("gfx/sp_menu.lmp")->width;
-	if (item >= MAIN_MP_JOIN && item <= MAIN_MP_SETUP)
+	if (item >= MAIN_MP_JOIN && item <= MAIN_MP_NEWGAME)
 		return (float) Draw_CachePic ("gfx/mp_menu.lmp")->width;
 	return (float) (16 * (int) strlen (M_Main_Label (item)) + 2);
 }
@@ -586,7 +587,6 @@ static float M_Main_DrawRow (int item, int x, int y, qboolean text)
 		return (float) (x + p->width);
 	case MAIN_MP_JOIN:
 	case MAIN_MP_NEWGAME:
-	case MAIN_MP_SETUP:
 		p = Draw_CachePic ("gfx/mp_menu.lmp");
 		M_DrawSubpic (x, y, p, 0, 20 * (item - MAIN_MP_JOIN), p->width, 20);
 		return (float) (x + p->width);
@@ -1056,7 +1056,8 @@ void M_Main_Key (int key)
 
 		case MAIN_MP_JOIN: // QVR (mainmenusect): Multiplayer's rows, as its page did them (Back: here)
 		case MAIN_MP_NEWGAME:
-		case MAIN_MP_SETUP:
+		case MAIN_MP_COOP:
+		case MAIN_MP_APPEARANCE:
 		case MAIN_MP_SPLITSCREEN:
 			m_multiplayer_cursor = m_main_cursor - MAIN_MP_JOIN;
 			M_MultiPlayer_Key (K_ENTER);
@@ -1115,7 +1116,7 @@ vr_menu_main_test -- QVR (mainmenusect; Debug > Tests; archive/ROUND26.md, "main
 The main menu's sections: the mockup's order (headers and rows), all open by default; a header's Enter (the keyboard),
 A (a gamepad) and click (the mouse: M_Main_Mousemove onto it) fold and open its section, remembered in an archived
 vr_menu_main_collapsed; Left and Right too; the arrows skip a folded section's rows; the cursor kept in view (it
-scrolls where it does not fit); Single Player's Load and Multiplayer's Setup opened from their rows, Back to them; a
+scrolls where it does not fit); Single Player's Load and Multiplayer's Player Appearance opened from their rows, Back to them; a
 folded section's rows not drawn; with a save, Continue's drawn whole (mainmenucaret: its title was cut where the menu
 scrolls). mainmenu3: every row in the big letters, Quit in Settings & Custom Content (folded with it), each row's
 highlight covering its letters; a fold from the console animated (a frame mid-fold with its rows drawn) and ended within
@@ -1179,7 +1180,7 @@ static float M_Main_TestMiddle (int item)
 
 // QVR: the mockup's order: each section's header, then its rows (those offered everywhere)
 static const int m_main_test_order[] = {MAIN_HDR_FIRST, MAIN_VRTUTORIAL, MAIN_VRHUB, MAIN_HDR_SINGLE, MAIN_CAMPAIGNS,
-	MAIN_SP_NEWGAME, MAIN_SP_LOAD, MAIN_SP_SAVE, MAIN_HDR_MULTI, MAIN_MP_JOIN, MAIN_MP_NEWGAME, MAIN_MP_SETUP, MAIN_MP_SPLITSCREEN,
+	MAIN_SP_NEWGAME, MAIN_SP_LOAD, MAIN_SP_SAVE, MAIN_HDR_MULTI, MAIN_MP_JOIN, MAIN_MP_NEWGAME, MAIN_MP_COOP, MAIN_MP_APPEARANCE, MAIN_MP_SPLITSCREEN,
 	MAIN_HDR_SETTINGS, MAIN_OPTIONS, MAIN_VRADVANCED, MAIN_MAPLIBRARY, MAIN_PLAYCUSTOM, MAIN_QUIT};
 
 static void M_Main_TestOpen (void)
@@ -1275,12 +1276,12 @@ static void M_Main_TestOpen (void)
 	// a gamepad: A on Multiplayer's header, the d-pad's Left on one of its rows and Right on the header
 	M_Main_Place (MAIN_HDR_MULTI);
 	M_Keydown (K_ABUTTON, false);
-	M_Main_Check (M_Main_Folded (MAIN_SECT_MULTI) && !M_Main_Shown (MAIN_MP_SETUP), "A on Multiplayer's header folds it");
+	M_Main_Check (M_Main_Folded (MAIN_SECT_MULTI) && !M_Main_Shown (MAIN_MP_APPEARANCE), "A on Multiplayer's header folds it");
 	M_Keydown (K_ABUTTON, false);
-	M_Main_Check (!M_Main_Folded (MAIN_SECT_MULTI) && M_Main_Shown (MAIN_MP_SETUP), "A again opens it");
-	M_Main_Place (MAIN_MP_SETUP);
+	M_Main_Check (!M_Main_Folded (MAIN_SECT_MULTI) && M_Main_Shown (MAIN_MP_APPEARANCE), "A again opens it");
+	M_Main_Place (MAIN_MP_APPEARANCE);
 	M_Keydown (K_LEFTARROW, false);
-	M_Main_Check (M_Main_Folded (MAIN_SECT_MULTI) && m_main_cursor == MAIN_HDR_MULTI, "Left on Setup folds Multiplayer, the cursor on its header");
+	M_Main_Check (M_Main_Folded (MAIN_SECT_MULTI) && m_main_cursor == MAIN_HDR_MULTI, "Left on Player Appearance folds Multiplayer, the cursor on its header");
 	M_Keydown (K_RIGHTARROW, false);
 	M_Main_Check (!M_Main_Folded (MAIN_SECT_MULTI), "Right opens it");
 
@@ -1311,12 +1312,19 @@ static void M_Main_TestOpen (void)
 	else
 		M_Main_Check (!M_Main_Scroll (1), "it fits: nothing to scroll");
 
-	// Multiplayer's Setup from its row (its page at once), Back to the row
-	M_Main_Place (MAIN_MP_SETUP);
+	// The host can reach the rules directly and return to the same row.
+	M_Main_Place (MAIN_MP_COOP);
 	M_Keydown (K_ENTER, false);
-	M_Main_Check (m_state == m_setup, "Setup's row opens Multiplayer's Setup");
+	M_Main_Check (m_state == m_vr, "Co-op Settings opens the settings page");
+	M_Keydown (K_BBUTTON, false);
+	M_Main_Check (m_state == m_main && m_main_cursor == MAIN_MP_COOP, "Back to Co-op Settings");
+
+	// Multiplayer's Player Appearance from its row (its page at once), Back to the row
+	M_Main_Place (MAIN_MP_APPEARANCE);
+	M_Keydown (K_ENTER, false);
+	M_Main_Check (m_state == m_vr, "Player Appearance opens the settings page");
 	M_Keydown (K_BBUTTON, false); // (Back: a flat screen's Escape with a game running is Back to game, by design)
-	M_Main_Check (m_state == m_main && m_main_cursor == MAIN_MP_SETUP, va ("Back from it to the main menu's Setup row (on \"%s\"; menu %d, key_dest %d)",
+	M_Main_Check (m_state == m_main && m_main_cursor == MAIN_MP_APPEARANCE, va ("Back from it to the main menu's Player Appearance row (on \"%s\"; menu %d, key_dest %d)",
 		M_Main_Label (m_main_cursor), (int) m_state, (int) key_dest));
 
 	// Single Player's Load from its row (menu_load, queued), Back next phase
@@ -1345,7 +1353,7 @@ static void M_Main_Test_f (void)
 	if (!strcmp (phase, "loaded"))
 	{
 		M_Main_Check (m_state == m_load, va ("Load's row opens Single Player's Load (menu %d, key_dest %d)", (int) m_state, (int) key_dest));
-		M_Keydown (K_BBUTTON, false); // (Back: see Setup's)
+		M_Keydown (K_BBUTTON, false); // (Back: see Player Appearance)
 		M_Main_Check (m_state == m_main && m_main_cursor == MAIN_SP_LOAD, va ("Back from it to the main menu's Load row (on \"%s\")",
 			M_Main_Label (m_main_cursor)));
 		Cvar_SetValue ("vr_menu_main_collapsed", 4.f + 8.f); // (Singleplayer and Multiplayer folded, animated as drawn)
@@ -1454,4 +1462,3 @@ static void M_Main_Test_f (void)
 	}
 	Con_Printf ("vr_menu_main_test: no phase \"%s\"\n", phase);
 }
-

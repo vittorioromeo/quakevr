@@ -1539,7 +1539,7 @@ void openEntry(int entry, bool remember = true)
                 Con_DPrintf("menu search: flash %s row %d\n", pages[target].title, i);
                 if (list[i].kind == Item::Slider && colourRowOf(list[i].cvar) && !lockedItem(list[i]))
                 {
-                    openColourPop(list[i], &list, target, false); // (a colour's row: its picker open on it, colorrow)
+                    openColourPop(list[i], &list, target); // (a colour's row: its picker open on it, colorrow)
                 }
                 break;
             }

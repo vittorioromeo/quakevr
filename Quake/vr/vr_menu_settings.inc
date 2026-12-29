@@ -55,6 +55,8 @@ za::Vector<Item> pageMain()
                   "a holster, take them the moment you grip them, or walk into them as in Quake."),
         open("Body and Flashlight", pageIndex(pageVrsBodyFlashlight))
             .help("How much of your body you see, the wrist gadget's arm, leaning, Reset Position, and the flashlight."),
+        open("Co-op Settings", pageIndex(pageCoopSettings))
+            .help("Host rules for online and splitscreen co-op, including friendly fire, pickups, death and shared keys."),
         open("Player Appearance", pageIndex(pageVrsAppearance))
             .help("How you look: the body's build, the skin tone, bracers, gloves (none, fingerless or full, in any "
                   "colour) and the pauldrons, in any combination."),
@@ -1272,6 +1274,42 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
     };
 }
 
+[[nodiscard]] za::Vector<Item> pageCoopSettings()
+{
+    return {
+        cycle("Preset", vr_menu_coop_preset, {{0.f, "Classic"}, {1.f, "Enhanced"}, {2.f, "Custom"}})
+            .settingRules()
+            .help("Classic restores the previous campaign rules. Enhanced shares keys, replenishes supplies and keeps your "
+                  "gear. Change any setting to customize the rules. Only the host can edit these settings."),
+        header("Combat"),
+        toggle("Friendly Fire", vr_mp_friendly_fire)
+            .help("Let players damage teammates, including with explosions. You can always damage yourself."),
+        header("Resources"),
+        toggle("Respawn Ammunition", vr_mp_respawn_ammo)
+            .help("Restock map ammunition after pickup. Dropped items and loot from crates stay gone."),
+        slider("Ammo Respawn Time", vr_mp_ammo_delay, 5.f, 120.f, 5.f, "%.0f s")
+            .help("Time until a collected ammunition box returns."),
+        toggle("Respawn Health Packs", vr_mp_respawn_health)
+            .help("Restock ordinary map health packs. Megahealth and other power-ups stay gone."),
+        slider("Health Respawn Time", vr_mp_health_delay, 5.f, 120.f, 5.f, "%.0f s")
+            .help("Time until a collected health pack returns."),
+        header("Death and Respawning"),
+        toggle("Keep Weapons", vr_mp_keep_weapons)
+            .help("Keep both hands and all holstered weapons, including attachments and loaded rounds, instead of dropping them."),
+        toggle("Keep Ammunition", vr_mp_keep_ammo).help("Keep reserve ammunition on death. No duplicate backpack is dropped."),
+        toggle("Minimum Ammunition", vr_mp_min_ammo)
+            .help("On respawn, top up reserves for carried guns to 12 shells, 30 nails, 4 rockets or 15 cells. "
+                  "Disposable weapons never receive free ammunition."),
+        slider("Respawn Health", vr_mp_spawn_health, 0.f, 100.f, 5.f, "%.0f")
+            .help("Health when you return after dying. Zero uses the health you started the level with."),
+        header("Team Progression"),
+        toggle("Shared Keys", vr_mp_share_keys)
+            .help("Share silver and gold keys with everyone, including players who join later. Opening a door spends the team's key."),
+        toggle("Keep Inventory on Rejoin", vr_mp_rejoin_keep)
+            .help("A player returning with the same name and game identity gets back weapons, ammo, health and armor until the session ends."),
+    };
+}
+
 // How you look: every cosmetic setting of the body and the hands, any combination of them (archive/ROUND22.md, "Gloves;
 // Player Appearance"). Their one home: the Body pages link here.
 [[nodiscard]] za::Vector<Item> pageVrsAppearance()
@@ -1288,7 +1326,7 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         row(opt::vr_voice_formant),
         command("Hear Voice", "vr_voice_hear").help("One of your voice's sounds, as set now (a different one each press)."),
         // (clothhue2, his words: "I also meant the player appearance menu in the normal settings": the same row and
-        // picker as Colours', HUD, Haptics and Sound's and Multiplayer > Setup's; each splitscreen player his own)
+        // picker as on Colours and on HUD, Haptics and Sound; each splitscreen player his own)
         header("Your Colour"),
         playerColourRow(),
         row(opt::vr_player_clothes_colour),
@@ -1341,6 +1379,9 @@ void addVrsPart(za::Vector<Item>& out, const char* title, za::Vector<Item> part)
         row(opt::vr_ghost_hands_ignore_bodies).vrOnly(),
         row(opt::vr_ghost_hands_ignore_climb).vrOnly(),
         row(opt::vr_ghost_hands_ignore_embed).vrOnly(),
+        header("Multiplayer"),
+        multiplayerName(true),
+        multiplayerName(false),
     };
 }
 

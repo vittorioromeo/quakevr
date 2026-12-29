@@ -12,9 +12,9 @@
 //   3. Crosshair Colour, by the gamepad: A opens it (the hue alone); the d-pad right twice steps it; B cancels (back);
 //      A again, d-pad left, down to OK, A: kept, the row's text "H 175".
 //   4. Search: "glove colour" typed, its result picked: the Glove Colour row's page, the pop-up open on the gloves.
-//   5. Multiplayer > Setup's pop-up: it and Glove Colour's inside the menu canvas's sides (gemrev2 2.3: a narrow window).
+// Player Effects and Glove Colour both fit inside the menu canvas's sides even in a narrow window.
 // Every setting put back (Search's text and recent list too). Ends on "menu_colourpop: N passed, M failed".
-// "show <cvar>" / "show setup": a pop-up open.
+// "show <cvar>": a pop-up open.
 
 namespace
 {
@@ -270,6 +270,7 @@ void qvr::menu::colourPopTest_f()
                  va("%s on the row: the pop-up open on the player's Hue, Saturation, Lightness (%d strips)",
                     vrActive() ? "the laser's trigger" : "a click",
                     pop.count));
+        popInsideMenu("Player Effects Colour");
         popCheck(pop.focus == 0, "Hue selected (the row's first setting)");
         if (!pop.open || pop.count < 1)
         {
@@ -376,10 +377,6 @@ void qvr::menu::colourPopTest_f()
     if (!strcmp(phase, "sclose"))
     {
         popCheck(!pop.open && !strcmp(vr_glove_hue.string, "105"), "Escape: closed, the gloves' colour as it was");
-        // 5. Multiplayer > Setup's colour row's pop-up (opened as its key does; closed at once).
-        VR_MenuSetupColourPop();
-        popInsideMenu("Setup's colour");
-        closeColourPop();
         search.query  = t.query;
         search.recent = t.recent;
         searchResolveRecent();
@@ -390,18 +387,12 @@ void qvr::menu::colourPopTest_f()
     }
     if (!strcmp(phase, "show"))
     {
-        // (screenshots: `show <cvar>`: that row's pop-up open; `show setup`: Multiplayer > Setup's, its menu open)
-        if (Cmd_Argc() > 2 && !strcmp(Cmd_Argv(2), "setup"))
-        {
-            VR_MenuSetupColourPop();
-            return;
-        }
         cvar_t* var = Cmd_Argc() > 2 ? Cvar_FindVar(Cmd_Argv(2)) : &vr_glove_hue;
         Cvar_SetValueQuick(&vr_menu_level, LevelDeveloper);
         int page = -1, row = -1;
         if (var && openColourRow(var) && findColourRow(var, page, row))
         {
-            openColourPop(items(page)[row], &items(page), page, false);
+            openColourPop(items(page)[row], &items(page), page);
         }
         return;
     }

@@ -3431,5 +3431,8 @@ struct qfields
 	float vr_ach_fired; // 4467: a player shot a gun this life (vr_achieve.h: Pacifist)
 	float vr_ach_hurt; // 4468: ... was hurt
 	float vr_ach_bolts; // 4469: a shambler's lightning casts
+	float vr_coop_keys; // 4470: world: silver and gold keys collected on this map
+	float vr_coop_keep; // 4471: player: death rules applied when deciding which possessions to drop
+	float vr_coop_pickup; // 4472: ordinary map pickup, negative after its targets have fired
 };
 // (new fields go at the struct's end, after its last member: the progs' entityfields is sizeof (qfields).)

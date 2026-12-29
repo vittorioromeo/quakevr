@@ -673,6 +673,9 @@ void armedGripsDragMode()
         row(opt::vr_agknight),
         row(opt::vr_agdknight),
         row(opt::vr_agogre),
+        slider("Ogre Launcher Grenades", "vr_agogre_ammo", 1.f, 20.f, 1.f, "%.0f")
+            .help("Grenades left when you take a replacement ogre's disposable launcher. The ogre itself never runs out. "
+                  "Applies to new ogres. Grenade soldiers keep their own setting."),
         row(opt::vr_agdknight_cast_cooldown),
         row(opt::vr_agknight_ranged_pickup),
         header("Weapon Variety (on top)"),

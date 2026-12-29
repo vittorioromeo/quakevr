@@ -37,6 +37,7 @@
 #include "gview/combat.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_coop_rules.h"
 #include "vr_achieve.h"
 #include "vr_to.h"
 #include "vr_dynamite.h"
@@ -2455,6 +2456,11 @@ float T_DamageImpl (Ent targ, Ent inflictor, Ent attacker, float damage, float i
 			attacker = by;
 		}
 	}
+	// Resolve chain reactions first, then protect teammates before armor, pain and health damage.
+	if (attacker != targ && (static_cast<int> (attacker->flags) & static_cast<int> (qk::FL_CLIENT)) &&
+	    (static_cast<int> (targ->flags) & static_cast<int> (qk::FL_CLIENT)) && !qvr::vr_mp_friendly_fire.value &&
+	    cooprules::active ())
+		return 0.0f;
 	VR_Instigator_Note (targ, attacker);
 	damage = qc::VR_Run_Damage (targ, attacker, damage);
 	if (QCPP_SEQ (E (targ)->classname, QS ("func_axe_button")) &&

@@ -63,6 +63,7 @@ cut('o', 'M2', 67, 88); cut('s', 'M2', 106, 123); cut('H', 'M3', 1, 22); cut('/'
 cut('d', 'S1', 58, 77); cut('Q', 'M4', 0, 23); cut('m', 'S0', 107, 128)  # Game's m
 cut('G', 'S0', 71, 91)  # New Game's G (Go to Hub)
 # Made from others.
+glyph('-', 12, [C('M3', 1, 9, 1, 4, dx=2, dy=7)])  # H's top serif, centred for Co-op Settings
 glyph('R', 21, [C('M0', 200, 221, 2, 6, dy=-1), C('M0', 200, 221, 5, 12), C('M0', 200, 221, 11, 15, dy=1)])  # r, 2 rows taller
 glyph('V', 19, [C('S2', 32, 51, 3, 7, dy=-2), C('S2', 32, 51, 6, 11, dy=-1), C('S2', 32, 51, 10, 17),  # v, 2 rows taller,
                 X(0, 1, 4, 7), X(0, 2, 7, 8), X(0, 3, 8, 11), X(0, 4, 11, 12), X(0, 5, 12, 13), X(0, 6, 13, 14),

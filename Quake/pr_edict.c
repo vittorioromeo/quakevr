@@ -1595,6 +1595,15 @@ static void ED_CallSpawn (edict_t *ent, dfunction_t *func)
 {
 	SV_ReserveSignonSpace (512);
 
+	// Only map entities qualify for co-op restocking. Never refill a backpack, toolgun spawn or crate drop.
+	const char *classname = PR_GetString (ent->v.classname);
+	if (!strcmp (classname, "item_health") || !strcmp (classname, "item_shells") || !strcmp (classname, "item_spikes") ||
+	    !strcmp (classname, "item_rockets") || !strcmp (classname, "item_cells"))
+	{
+		eval_t *pickup = GetEdictFieldValueByName (ent, "vr_coop_pickup");
+		if (pickup)
+			pickup->_float = 1.f;
+	}
 	pr_global_struct->self = EDICT_TO_PROG(ent);
 	PR_ExecuteProgram (func - qcvm->functions);
 	VR_OnEntitySpawned (ent); // QVR

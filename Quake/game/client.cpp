@@ -1,6 +1,7 @@
 // client.cpp -- the game code of QuakeC's client.qc, as C++ (converted at the source switch, 2026-11-29:
 // docs/vr-port/QC_TO_CPP.md; the QuakeC line above each statement is kept as a comment).
 #include "game_rt.h"
+#include "Zancle/Base/InitializerList.hpp"
 #include "game_consts.h"
 #include "vr/vr_host_status.h"
 #include "vr/vr_levelexit.h" // (VR_LevelExitFade)
@@ -33,6 +34,7 @@
 #include "gview/client.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_coop_rules.h"
 #include "vr_achieve.h"
 #include "vr_to.h"
 #include "vr_radiuslist.h"
@@ -46,6 +48,109 @@ using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
 } // namespace
+
+namespace cooprules
+{
+bool active ()
+{
+	QCPP_VM ();
+	return G->coop && !G->deathmatch && !G->ar_mgr && !qc::MGH_Active ();
+}
+
+int deathRules ()
+{
+	return active () ? respawning | (qvr::vr_mp_keep_weapons.value ? weapons : 0) | (qvr::vr_mp_keep_ammo.value ? ammo : 0)
+	                 : 0;
+}
+
+bool sharedKey (float iid)
+{
+	return qvr::vr_mp_share_keys.value && (iid == qk::IID_KEY1 || iid == qk::IID_KEY2) && active ();
+}
+
+// A map-local, saved keyring. It survives the last player's disconnect but never a changelevel.
+static Ent keyring ()
+{
+	QCPP_VM ();
+	return bi::find (G->world, fld::classname, QS ("vr_coop_keyring"));
+}
+
+static int keyBit (float iid)
+{
+	return iid == qk::IID_KEY1 ? 1 : 2;
+}
+
+void takeKey (float iid)
+{
+	Ent ring = keyring ();
+	if (!ring)
+	{
+		ring = bi::spawn ();
+		ring.set (&qfields::classname, QS ("vr_coop_keyring"));
+	}
+	ring.set (&qfields::vr_coop_keys, static_cast<float> (static_cast<int> (ring->vr_coop_keys) | keyBit (iid)));
+	for (Ent p = qc::VR_Player (); p; p = qc::VR_NextPlayer (p))
+		qc::VR_ItemUtil_EntAddItem (p, iid);
+}
+
+void spendKey (float iid)
+{
+	if (Ent ring = keyring ())
+		ring.set (&qfields::vr_coop_keys, static_cast<float> (static_cast<int> (ring->vr_coop_keys) & ~keyBit (iid)));
+	for (Ent p = qc::VR_Player (); p; p = qc::VR_NextPlayer (p))
+		qc::VR_ItemUtil_EntDelItem (p, iid);
+}
+
+void giveKeys (Ent p)
+{
+	if (!qvr::vr_mp_share_keys.value || !active ())
+		return;
+	if (Ent ring = keyring ())
+		for (float key : {qk::IID_KEY1, qk::IID_KEY2})
+			if (static_cast<int> (ring->vr_coop_keys) & keyBit (key))
+				qc::VR_ItemUtil_EntAddItem (p, key);
+}
+
+// A small reserve for the permanent weapons actually carried. Never refill a disposable weapon.
+static void finishRespawn (Ent p, int keep)
+{
+	if (!(keep & respawning))
+		return;
+	p.set (&qfields::vr_coop_keep, 0.0f);
+	if (qvr::vr_mp_spawn_health.value > 0.0f)
+		p.set (&qfields::health, qbi::min_ (p->max_health, qbi::max_ (1.0f, qbi::rint (qvr::vr_mp_spawn_health.value))));
+	for (float wid :
+	     {p->weapon,
+	      p->weapon2,
+	      p->holsterweapon0,
+	      p->holsterweapon1,
+	      p->holsterweapon2,
+	      p->holsterweapon3,
+	      p->holsterweapon4,
+	      p->holsterweapon5})
+	{
+		if (wid == WID_FIST)
+			continue;
+		if (keep & weapons)
+			qc::VR_WeaponUtil_EntAddWeapon (p, wid);
+		if (!qvr::vr_mp_min_ammo.value || qc::VR_IsADGun (wid))
+			continue;
+		const float id = qc::WeaponIdToAmmoId (wid, 0.0f);
+		const float floor = id == qk::AID_SHELLS    ? 12.0f
+		                    : id == qk::AID_NAILS   ? 30.0f
+		                    : id == qk::AID_ROCKETS ? 4.0f
+		                    : id == qk::AID_CELLS   ? 15.0f
+		                                            : 0.0f;
+		if (floor > 0.0f)
+		{
+			const float have = qc::VR_AmmoUtil_GetAmmoCountByAmmoId (p, id);
+			const float want = qbi::min_ (floor, qc::VR_MaxAmmo (p, id));
+			if (have < want)
+				qc::VR_AmmoUtil_SetAmmoCountByAmmoId (p, id, want);
+		}
+	}
+}
+} // namespace cooprules
 
 namespace qc
 {
@@ -501,6 +606,18 @@ void DecodeLevelParms ()
 	qc::VR_Trailer_StripParms ();
 	// AD support: AD's worldspawn inventory keys and map variables in an AD map (vr_ad_bridge.qc)
 	qc::AD_DecodeLevelParms ();
+	const Ent player = game::self ();
+	const int keep = static_cast<int> (player->vr_coop_keep);
+	if (keep & cooprules::ammo)
+	{
+		G->parm4 = player->ammo_shells;
+		G->parm5 = player->ammo_nails;
+		G->parm6 = player->ammo_rockets;
+		G->parm7 = player->ammo_cells;
+		G->parm19 = player->ammo_lava_nails;
+		G->parm20 = player->ammo_multi_rockets;
+		G->parm21 = player->ammo_plasma;
+	}
 	game::self ().set (&qfields::items, G->parm1);
 	game::self ().set (&qfields::health, G->parm2);
 	game::self ().set (&qfields::armorvalue, G->parm3);
@@ -508,27 +625,30 @@ void DecodeLevelParms ()
 	game::self ().set (&qfields::ammo_nails, G->parm5);
 	game::self ().set (&qfields::ammo_rockets, G->parm6);
 	game::self ().set (&qfields::ammo_cells, G->parm7);
-	game::self ().set (&qfields::weapon, G->parm8);
 	game::self ().set (&qfields::armortype, G->parm9 * 0.00999999978f);
-	game::self ().set (&qfields::weapon2, G->parm10);
-	game::self ().set (&qfields::holsterweapon0, G->parm11);
-	game::self ().set (&qfields::holsterweapon1, G->parm12);
-	game::self ().set (&qfields::holsterweapon2, G->parm13);
-	game::self ().set (&qfields::holsterweapon3, G->parm14);
-	game::self ().set (&qfields::holsterweapon4, G->parm15);
-	game::self ().set (&qfields::holsterweapon5, G->parm16);
-	int t90 = qc::WeaponIdToModel (E (G->self)->holsterweapon0, G->parm25).id ();
-	game::self ().set (&qfields::holsterweaponmodel0, game::Str (t90));
-	int t91 = qc::WeaponIdToModel (E (G->self)->holsterweapon1, G->parm26).id ();
-	game::self ().set (&qfields::holsterweaponmodel1, game::Str (t91));
-	int t92 = qc::WeaponIdToModel (E (G->self)->holsterweapon2, G->parm27).id ();
-	game::self ().set (&qfields::holsterweaponmodel2, game::Str (t92));
-	int t93 = qc::WeaponIdToModel (E (G->self)->holsterweapon3, G->parm28).id ();
-	game::self ().set (&qfields::holsterweaponmodel3, game::Str (t93));
-	int t94 = qc::WeaponIdToModel (E (G->self)->holsterweapon4, G->parm29).id ();
-	game::self ().set (&qfields::holsterweaponmodel4, game::Str (t94));
-	int t95 = qc::WeaponIdToModel (E (G->self)->holsterweapon5, G->parm30).id ();
-	game::self ().set (&qfields::holsterweaponmodel5, game::Str (t95));
+	if (!(keep & cooprules::weapons))
+	{
+		game::self ().set (&qfields::weapon, G->parm8);
+		game::self ().set (&qfields::weapon2, G->parm10);
+		game::self ().set (&qfields::holsterweapon0, G->parm11);
+		game::self ().set (&qfields::holsterweapon1, G->parm12);
+		game::self ().set (&qfields::holsterweapon2, G->parm13);
+		game::self ().set (&qfields::holsterweapon3, G->parm14);
+		game::self ().set (&qfields::holsterweapon4, G->parm15);
+		game::self ().set (&qfields::holsterweapon5, G->parm16);
+		int t90 = qc::WeaponIdToModel (E (G->self)->holsterweapon0, G->parm25).id ();
+		game::self ().set (&qfields::holsterweaponmodel0, game::Str (t90));
+		int t91 = qc::WeaponIdToModel (E (G->self)->holsterweapon1, G->parm26).id ();
+		game::self ().set (&qfields::holsterweaponmodel1, game::Str (t91));
+		int t92 = qc::WeaponIdToModel (E (G->self)->holsterweapon2, G->parm27).id ();
+		game::self ().set (&qfields::holsterweaponmodel2, game::Str (t92));
+		int t93 = qc::WeaponIdToModel (E (G->self)->holsterweapon3, G->parm28).id ();
+		game::self ().set (&qfields::holsterweaponmodel3, game::Str (t93));
+		int t94 = qc::WeaponIdToModel (E (G->self)->holsterweapon4, G->parm29).id ();
+		game::self ().set (&qfields::holsterweaponmodel4, game::Str (t94));
+		int t95 = qc::WeaponIdToModel (E (G->self)->holsterweapon5, G->parm30).id ();
+		game::self ().set (&qfields::holsterweaponmodel5, game::Str (t95));
+	}
 	G->qvr_weaponinst_next = qbi::max_ (G->qvr_weaponinst_next, G->parm49);
 	game::self ().set (&qfields::vr_saw_cord_pulled, G->parm50 >= qk::VR_PARM50_SAW_CORD_PULLED);
 	game::self ().set (&qfields::vr_flashlight_state,
@@ -544,31 +664,34 @@ void DecodeLevelParms ()
 	{
 		game::self ().set (&qfields::health, E (G->self)->max_health);
 	}
-	int t97 = qc::WeaponInst_Carried (E (G->self)->weapon, G->parm31, G->parm41).ofs ();
-	game::self ().set (&qfields::weaponinst, Ent (t97));
-	int t98 = qc::WeaponInst_Carried (E (G->self)->weapon2, G->parm32, G->parm42).ofs ();
-	game::self ().set (&qfields::weaponinst2, Ent (t98));
-	int t99 = qc::WeaponInst_Carried (E (G->self)->holsterweapon0, G->parm33, G->parm43).ofs ();
-	game::self ().set (&qfields::holsterweaponinst0, Ent (t99));
-	int t100 = qc::WeaponInst_Carried (E (G->self)->holsterweapon1, G->parm34, G->parm44).ofs ();
-	game::self ().set (&qfields::holsterweaponinst1, Ent (t100));
-	int t101 = qc::WeaponInst_Carried (E (G->self)->holsterweapon2, G->parm35, G->parm45).ofs ();
-	game::self ().set (&qfields::holsterweaponinst2, Ent (t101));
-	int t102 = qc::WeaponInst_Carried (E (G->self)->holsterweapon3, G->parm36, G->parm46).ofs ();
-	game::self ().set (&qfields::holsterweaponinst3, Ent (t102));
-	int t103 = qc::WeaponInst_Carried (E (G->self)->holsterweapon4, G->parm37, G->parm47).ofs ();
-	game::self ().set (&qfields::holsterweaponinst4, Ent (t103));
-	int t104 = qc::WeaponInst_Carried (E (G->self)->holsterweapon5, G->parm38, G->parm48).ofs ();
-	game::self ().set (&qfields::holsterweaponinst5, Ent (t104));
-	// AD support: their upgrades (vr_ad_bridge.qc)
-	qc::AD_UnpackWeaponUpgrades (G->self, G->parm64);
-	// Dwell support: their variants (dwell/dw_items.qc)
-	qc::DW_UnpackWeaponVariants (G->self, G->parm76);
-	// their attachments (vr_attach.qc)
-	qc::VR_Attach_Unpack (G->self, G->parm77);
-	qc::WeaponInst_UnpackHot (G->self);
-	// (parm73: the bindings, to the carried weapons' records)
-	qc::VR_MagHolster_DecodeParms (game::self ());
+	if (!(keep & cooprules::weapons))
+	{
+		int t97 = qc::WeaponInst_Carried (E (G->self)->weapon, G->parm31, G->parm41).ofs ();
+		game::self ().set (&qfields::weaponinst, Ent (t97));
+		int t98 = qc::WeaponInst_Carried (E (G->self)->weapon2, G->parm32, G->parm42).ofs ();
+		game::self ().set (&qfields::weaponinst2, Ent (t98));
+		int t99 = qc::WeaponInst_Carried (E (G->self)->holsterweapon0, G->parm33, G->parm43).ofs ();
+		game::self ().set (&qfields::holsterweaponinst0, Ent (t99));
+		int t100 = qc::WeaponInst_Carried (E (G->self)->holsterweapon1, G->parm34, G->parm44).ofs ();
+		game::self ().set (&qfields::holsterweaponinst1, Ent (t100));
+		int t101 = qc::WeaponInst_Carried (E (G->self)->holsterweapon2, G->parm35, G->parm45).ofs ();
+		game::self ().set (&qfields::holsterweaponinst2, Ent (t101));
+		int t102 = qc::WeaponInst_Carried (E (G->self)->holsterweapon3, G->parm36, G->parm46).ofs ();
+		game::self ().set (&qfields::holsterweaponinst3, Ent (t102));
+		int t103 = qc::WeaponInst_Carried (E (G->self)->holsterweapon4, G->parm37, G->parm47).ofs ();
+		game::self ().set (&qfields::holsterweaponinst4, Ent (t103));
+		int t104 = qc::WeaponInst_Carried (E (G->self)->holsterweapon5, G->parm38, G->parm48).ofs ();
+		game::self ().set (&qfields::holsterweaponinst5, Ent (t104));
+		// AD support: their upgrades (vr_ad_bridge.qc)
+		qc::AD_UnpackWeaponUpgrades (G->self, G->parm64);
+		// Dwell support: their variants (dwell/dw_items.qc)
+		qc::DW_UnpackWeaponVariants (G->self, G->parm76);
+		// their attachments (vr_attach.qc)
+		qc::VR_Attach_Unpack (G->self, G->parm77);
+		qc::WeaponInst_UnpackHot (G->self);
+		// (parm73: the bindings, to the carried weapons' records)
+		qc::VR_MagHolster_DecodeParms (game::self ());
+	}
 	// AD support: AD soldiers' guns carried here precached (vr_ad_enemyguns.qc)
 	qc::VR_ADGun_EnsureCarried (G->self);
 	game::self ().set (&qfields::hipnotic_items, G->parm17);
@@ -581,24 +704,39 @@ void DecodeLevelParms ()
 		game::self ().set (&qfields::steam, G->parm22);
 		qc::TeamSetSkin (game::self ());
 	}
-	// float handOnly = QVR_WPNFLAG_FOREGRIP_CARRIED | QVR_WPNFLAG_SAW_STATE;
-	float handOnly = 14.0f;
-	float t105 = qc::VR_Grapple_StripTagOf (E (G->self)->weapon, G->parm23 - (float)((int)G->parm23 & (int)handOnly));
-	game::self ().set (&qfields::weaponflags, t105);
-	float t106 = qc::VR_Grapple_StripTagOf (E (G->self)->weapon2, G->parm24 - (float)((int)G->parm24 & (int)handOnly));
-	game::self ().set (&qfields::weaponflags2, t106);
-	float t107 = qc::VR_Grapple_StripTagOf (E (G->self)->holsterweapon0, G->parm25);
-	game::self ().set (&qfields::holsterweaponflags0, t107);
-	float t108 = qc::VR_Grapple_StripTagOf (E (G->self)->holsterweapon1, G->parm26);
-	game::self ().set (&qfields::holsterweaponflags1, t108);
-	float t109 = qc::VR_Grapple_StripTagOf (E (G->self)->holsterweapon2, G->parm27);
-	game::self ().set (&qfields::holsterweaponflags2, t109);
-	float t110 = qc::VR_Grapple_StripTagOf (E (G->self)->holsterweapon3, G->parm28);
-	game::self ().set (&qfields::holsterweaponflags3, t110);
-	float t111 = qc::VR_Grapple_StripTagOf (E (G->self)->holsterweapon4, G->parm29);
-	game::self ().set (&qfields::holsterweaponflags4, t111);
-	float t112 = qc::VR_Grapple_StripTagOf (E (G->self)->holsterweapon5, G->parm30);
-	game::self ().set (&qfields::holsterweaponflags5, t112);
+	if (!(keep & cooprules::weapons))
+	{
+		// float handOnly = QVR_WPNFLAG_FOREGRIP_CARRIED | QVR_WPNFLAG_SAW_STATE;
+		float handOnly = 14.0f;
+		float t105 = qc::VR_Grapple_StripTagOf (E (G->self)->weapon, G->parm23 - (float)((int)G->parm23 & (int)handOnly));
+		game::self ().set (&qfields::weaponflags, t105);
+		float t106 = qc::VR_Grapple_StripTagOf (E (G->self)->weapon2, G->parm24 - (float)((int)G->parm24 & (int)handOnly));
+		game::self ().set (&qfields::weaponflags2, t106);
+		float t107 = qc::VR_Grapple_StripTagOf (E (G->self)->holsterweapon0, G->parm25);
+		game::self ().set (&qfields::holsterweaponflags0, t107);
+		float t108 = qc::VR_Grapple_StripTagOf (E (G->self)->holsterweapon1, G->parm26);
+		game::self ().set (&qfields::holsterweaponflags1, t108);
+		float t109 = qc::VR_Grapple_StripTagOf (E (G->self)->holsterweapon2, G->parm27);
+		game::self ().set (&qfields::holsterweaponflags2, t109);
+		float t110 = qc::VR_Grapple_StripTagOf (E (G->self)->holsterweapon3, G->parm28);
+		game::self ().set (&qfields::holsterweaponflags3, t110);
+		float t111 = qc::VR_Grapple_StripTagOf (E (G->self)->holsterweapon4, G->parm29);
+		game::self ().set (&qfields::holsterweaponflags4, t111);
+		float t112 = qc::VR_Grapple_StripTagOf (E (G->self)->holsterweapon5, G->parm30);
+		game::self ().set (&qfields::holsterweaponflags5, t112);
+	}
+	else
+	{
+		// Held grip, chainsaw and grapple state cannot outlive the dead body.
+		player.set (&qfields::weaponflags,
+		            qc::VR_Grapple_StripTagOf (player->weapon, static_cast<int> (player->weaponflags) & ~14));
+		player.set (&qfields::weaponflags2,
+		            qc::VR_Grapple_StripTagOf (player->weapon2, static_cast<int> (player->weaponflags2) & ~14));
+		for (float wid : {G->parm8, G->parm10, G->parm11, G->parm12, G->parm13, G->parm14, G->parm15, G->parm16})
+			if (wid != WID_FIST)
+				qc::VR_WeaponUtil_EntDelWeapon (player, wid);
+	}
+	cooprules::finishRespawn (player, keep);
 	// AD support: AD melee weapons carried here precached (vr_ad_melee.qc)
 	qc::VR_ADMelee_EnsureCarried (G->self);
 }
@@ -1108,6 +1246,8 @@ void ClientKill ()
 	game::bprint (E (G->self)->netname, QS (" suicides\n"));
 	// (QVR: respawn below follows at once, so PlayerPostThink never sees him dead: what the hands carried drops here)
 	qc::VR_Carry_Dead (game::self ());
+	// Suicide goes directly to respawn and bypasses PlayerDie.
+	game::self ().set (&qfields::vr_coop_keep, static_cast<float> (cooprules::deathRules ()));
 	qc::set_suicide_frame (game::self ());
 	game::self ().set (&qfields::modelindex, G->modelindex_player);
 	// extra penalty
@@ -1641,6 +1781,7 @@ void PutClientInServer ()
 	}
 	qc::VR_ItemUtil_EntClearItems (G->self);
 	qc::DecodeLevelParms ();
+	cooprules::giveKeys (game::self ());
 	int spot = qc::SelectSpawnPoint (game::self ()).ofs ();
 	// (spawnspread: not deathmatch, and a living player in it: a free place beside it, else the spot itself, where the
 	// arrival spares him and they pass through each other -- vr_spawnplace.cpp)

@@ -168,8 +168,7 @@ void M_Main_Draw (void);
 		void M_Save_Draw (void);
 		void M_Maps_Draw (void);
 		void M_Skill_Draw (void);
-	void M_MultiPlayer_Draw (void);
-		void M_Setup_Draw (void);
+	void M_MultiPlayer_Draw (void); // QVR: Setup uses Player Appearance
 		void M_Net_Draw (void);
 		void M_LanConfig_Draw (void);
 		void M_GameOptions_Draw (void);
@@ -189,8 +188,7 @@ void M_Main_Key (int key);
 		void M_Save_Key (int key);
 		void M_Maps_Key (int key);
 		void M_Skill_Key (int key);
-	void M_MultiPlayer_Key (int key);
-		void M_Setup_Key (int key);
+	void M_MultiPlayer_Key (int key); // QVR: Setup uses Player Appearance
 		void M_Net_Key (int key);
 		void M_LanConfig_Key (int key);
 		void M_GameOptions_Key (int key);
@@ -210,8 +208,7 @@ void M_Main_Mousemove (float cx, float cy);
 		void M_Save_Mousemove (float cx, float cy);
 		void M_Maps_Mousemove (float cx, float cy);
 		void M_Skill_Mousemove (float cx, float cy);
-	void M_MultiPlayer_Mousemove (float cx, float cy);
-		void M_Setup_Mousemove (float cx, float cy);
+	void M_MultiPlayer_Mousemove (float cx, float cy); // QVR: Setup uses Player Appearance
 		void M_Net_Mousemove (float cx, float cy);
 		void M_LanConfig_Mousemove (float cx, float cy);
 		void M_GameOptions_Mousemove (float cx, float cy);
@@ -2328,7 +2325,7 @@ void M_Skill_Mousemove (float cx, float cy)
 /* MULTIPLAYER MENU */
 
 int	m_multiplayer_cursor;
-#define	MULTIPLAYER_ITEMS	4 // QVR: splitscreen phase 10: the Splitscreen row (flatscreen)
+#define	MULTIPLAYER_ITEMS	5 // QVR: splitscreen phase 10: the Splitscreen row (flatscreen)
 
 
 void M_Menu_MultiPlayer_f (void)
@@ -2414,11 +2411,17 @@ void M_MultiPlayer_Key (int key)
 		// QVR END
 
 		case 2:
-			M_Menu_Setup_f ();
+			// QVR BEGIN: co-op rules and player appearance
+			VR_OpenCoopSettings ();
 			break;
 
+		case 3:
+			M_Menu_Setup_f ();
+			break;
+			// QVR END
+
 		// QVR BEGIN: splitscreen phase 10: the Splitscreen row
-		case 3: // QVR: splitscreen phase 10
+		case 4: // QVR: splitscreen phase 10
 			M_Menu_Splitscreen_f ();
 			break;
 		// QVR END
@@ -2436,195 +2439,13 @@ void M_MultiPlayer_Mousemove (float cx, float cy)
 }
 
 //=============================================================================
-/* SETUP MENU */
-
-// QVR BEGIN: splitmenu2 (his words 2026-11-30: the old shirt and pants colours "should be completely removed"): a player's
-// colour is his Player Effects Hue (vr_player_hue), set here in their place; his shirt and pants are made from it
-// (vr/vr_playercolour.cpp: the scoreboards, the body's colours, teamplay's team), the preview shows them.
-// fxhsl (his words 2026-12-05: "customizable saturation and lightness to the player effect"); colorrow (his words
-// 2026-12-05: "a single item instead of three items per customizable colors"): one Colour row, the Options pages' colour
-// row (vr_menu_colour.inc: a swatch and "H 60, S 1.00, L 0.50"); Enter, A or a click opens the colour pop-up on its
-// Hue, Saturation and Lightness, set at once (the cvars of the menu's seat); the names still with Accept Changes.
-// clothhue: the Clothes row (vr_player_clothes_colour, set at once) under it; in a team game a line under Accept says the
-// team's colour is drawn instead (VR_PlayerTeamRow), the preview in it.
-int		setup_cursor = 4;
-int		setup_cursor_table[] = {40, 56, 144, 158, 178};
-
-char	setup_hostname[16];
-char	setup_myname[16];
-
-#define	NUM_SETUP_CMDS	5
-#define	SETUP_COLOUR_ROW	2	// the Colour row
-#define	SETUP_CLOTHES_ROW	3	// the Clothes row (clothhue)
-#define	SETUP_ACCEPT_ROW	4
-#define	SETUP_SWATCH_X	116	// its swatch's left, its values right of it (vr_menu.cpp VR_MenuSetupColourDraw)
-// QVR END
-
+// QVR BEGIN: preserve the setup command as a shortcut
+// menu_setup and the Multiplayer row share Options > Player Appearance.
 void M_Menu_Setup_f (void)
 {
-	IN_DeactivateForMenu();
-	key_dest = key_menu;
-	m_state = m_setup;
-	m_entersound = true;
-	Q_strcpy(setup_myname, cl_name.string);
-	Q_strcpy(setup_hostname, hostname.string);
-	// QVR: fxhsl: (was splitmenu2's setup_hue read here: the colour's rows set the cvars at once)
+	VR_OpenPlayerAppearance ();
 }
-
-
-void M_Setup_Draw (void)
-{
-	qpic_t	*p;
-
-	// QVR (menulayout3, his item 22): no vanilla title plaque
-
-	M_Print (64, 40, "Hostname");
-	M_DrawTextBox (160, 32, 16, 1);
-	M_DrawField (168, 40, setup_hostname, sizeof (setup_hostname), setup_cursor == 0); // QVR (textedit)
-
-	M_Print (64, 56, "Your name");
-	M_DrawTextBox (160, 48, 16, 1);
-	M_DrawField (168, 56, setup_myname, sizeof (setup_myname), setup_cursor == 1); // QVR: (textedit) the caret
-
-	// QVR BEGIN: colorrow: the colour's row, as the Options pages' (vr_menu_colour.inc)
-	M_Print (64, setup_cursor_table[SETUP_COLOUR_ROW], "Colour");
-	VR_MenuSetupColourDraw (SETUP_SWATCH_X, setup_cursor_table[SETUP_COLOUR_ROW]);
-
-	M_Print (64, setup_cursor_table[SETUP_CLOTHES_ROW], "Clothes in colour"); // clothhue
-	M_DrawCheckbox (SETUP_SWATCH_X + 92, setup_cursor_table[SETUP_CLOTHES_ROW], Cvar_VariableValue ("vr_player_clothes_colour") != 0.f);
-
-	M_DrawTextBox (64, setup_cursor_table[SETUP_ACCEPT_ROW]-8, 14, 1);
-	M_Print (72, setup_cursor_table[SETUP_ACCEPT_ROW], "Accept Changes");
-	if (VR_PlayerTeamRow () >= 0) // clothhue: a team game: the team's colour over his
-		M_PrintWhite (24, setup_cursor_table[SETUP_ACCEPT_ROW] + 16, "Team game: you wear your team's colour");
-	// QVR END
-
-	p = Draw_CachePic ("gfx/bigbox.lmp");
-	M_DrawTransPic (160, 64, p);
-	p = Draw_CachePic ("gfx/menuplyr.lmp");
-	// QVR BEGIN: splitmenu2, fxhsl: shirt and pants of the player's colour
-	{
-		const int team = VR_PlayerTeamRow (); // clothhue: a team game's: his team's
-		const int colours = team >= 0 ? team * 16 + team : VR_PlayerColourOf (Cvar_VariableValue ("vr_player_hue"),
-			Cvar_VariableValue ("vr_player_saturation"), Cvar_VariableValue ("vr_player_lightness"));
-		M_DrawTransPicTranslate (172, 72, p, colours >> 4, colours & 15);
-	}
-	// QVR END
-
-	M_DrawArrowCursor (56, setup_cursor_table [setup_cursor]);
-
-	// QVR: was the names' text cursors (textedit: M_DrawField draws the caret)
-	VR_MenuColourPopDraw (); // QVR: colorpop: the colour pop-up over it (if open)
-}
-
-
-void M_Setup_Key (int k)
-{
-	if (VR_MenuColourPopKey (k)) // QVR: colorpop: the colour pop-up open: its keys
-		return;
-	// QVR BEGIN (textedit): a name's row: its editing keys first (vr/vr_textedit.h)
-	if ((setup_cursor == 0 && M_FieldKey (setup_hostname, sizeof (setup_hostname), 15, NULL, k)) ||
-		(setup_cursor == 1 && M_FieldKey (setup_myname, sizeof (setup_myname), 15, NULL, k)))
-		return;
-	// QVR END
-
-	switch (k)
-	{
-	case K_ESCAPE:
-	case K_BBUTTON:
-	case K_MOUSE4:
-	case K_MOUSE2:
-		M_Menu_MultiPlayer_f ();
-		break;
-
-	case K_UPARROW:
-		M_ThrottledSound ("misc/menu1.wav");
-		setup_cursor--;
-		if (setup_cursor < 0)
-			setup_cursor = NUM_SETUP_CMDS-1;
-		break;
-
-	case K_DOWNARROW:
-		M_ThrottledSound ("misc/menu1.wav");
-		setup_cursor++;
-		if (setup_cursor >= NUM_SETUP_CMDS)
-			setup_cursor = 0;
-		break;
-
-	// QVR: colorrow: (was left and right stepping the colour's rows: its settings are the pop-up's)
-	// QVR BEGIN: clothhue: the Clothes row's left and right turn it over
-	case K_LEFTARROW:
-	case K_RIGHTARROW:
-		if (setup_cursor == SETUP_CLOTHES_ROW)
-		{
-			M_ThrottledSound ("misc/menu3.wav");
-			Cvar_SetValue ("vr_player_clothes_colour", Cvar_VariableValue ("vr_player_clothes_colour") != 0.f ? 0.f : 1.f);
-		}
-		break;
-	// QVR END
-
-	case K_ENTER:
-	case K_KP_ENTER:
-	case K_ABUTTON:
-	case K_MOUSE1:
-		if (setup_cursor == 0 || setup_cursor == 1)
-			return;
-
-		// QVR BEGIN: colorrow: the Colour row: Enter, A or a click on it opens the colour pop-up
-		if (setup_cursor == SETUP_COLOUR_ROW)
-		{
-			VR_MenuSetupColourPop ();
-			return;
-		}
-		if (setup_cursor == SETUP_CLOTHES_ROW) // clothhue: Enter, A or a click turns it over
-		{
-			M_ThrottledSound ("misc/menu3.wav");
-			Cvar_SetValue ("vr_player_clothes_colour", Cvar_VariableValue ("vr_player_clothes_colour") != 0.f ? 0.f : 1.f);
-			return;
-		}
-		// QVR END
-
-		// setup_cursor == SETUP_ACCEPT_ROW (OK) // QVR: (was 4)
-		if (Q_strcmp(cl_name.string, setup_myname) != 0)
-			Cbuf_AddText ( va ("name %s\n", Cmd_Quote (setup_myname)) ); // QVR: Cmd_Quote
-		if (Q_strcmp(hostname.string, setup_hostname) != 0)
-			Cvar_Set("hostname", setup_hostname);
-		// QVR: fxhsl: (was splitmenu2's hue set here: the colour's rows set it at once)
-		m_entersound = true;
-		M_Menu_MultiPlayer_f ();
-		break;
-
-		// QVR: was K_BACKSPACE's name editing (textedit: M_FieldKey)
-	}
-}
-
-
-void M_Setup_Char (int k)
-{
-	// QVR BEGIN (textedit): at the caret, in place of the selection
-	if (setup_cursor == 0)
-		M_FieldChar (setup_hostname, sizeof (setup_hostname), 15, NULL, k);
-	else if (setup_cursor == 1)
-		M_FieldChar (setup_myname, sizeof (setup_myname), 15, NULL, k);
-	// QVR END
-}
-
-
-textmode_t M_Setup_TextEntry (void)
-{
-	return (setup_cursor == 0 || setup_cursor == 1) ? TEXTMODE_ON : TEXTMODE_OFF;
-}
-
-
-void M_Setup_Mousemove (float cx, float cy)
-{
-	int prev = setup_cursor;
-	if (VR_MenuColourPopMouse (cx, cy)) // QVR: colorpop: the colour pop-up open: its mouse
-		return;
-	M_UpdateCursorWithTable (cy, setup_cursor_table, NUM_SETUP_CMDS, &setup_cursor);
-	if (setup_cursor != prev)
-		M_MouseSound ("misc/menu1.wav");
-}
+// QVR END
 
 // QVR: was the Net menu (IPX or TCP/IP): cut, Multiplayer's rows open the LAN page (TCP/IP only)
 //=============================================================================
@@ -6482,8 +6303,8 @@ void M_Menu_GameOptions_f (void)
 }
 
 
-int gameoptions_cursor_table[] = {40, 56, 64, 72, 80, 88, 96, 112, 120, 136}; // QVR: (roomsvc) + Room Codes
-#define	NUM_GAMEOPTIONS	10
+int gameoptions_cursor_table[] = {40, 56, 64, 72, 80, 88, 96, 112, 120, 136, 144}; // QVR: (roomsvc) + Room Codes
+#define	NUM_GAMEOPTIONS	(coop.value ? 11 : 10)
 int		gameoptions_cursor;
 
 // QVR BEGIN (splitmenu3): a map chosen from Play Custom Map's list (M_Menu_MapsPick: Level's Enter, A or click) that no
@@ -6649,6 +6470,10 @@ void M_GameOptions_Draw (void)
 	// QVR BEGIN: (roomsvc, 2026-12-04) the room code setting (vr_mp_room): off, the port check can't run either (his
 	// "room service off" with no way to turn it on from the menu)
 	M_Print (0, 136, "       Room Codes");
+	if (coop.value)
+		M_Print (160, 144, "Co-op Settings...");
+	else if (gameoptions_cursor == 10)
+		gameoptions_cursor = 2;
 	M_Print (160, 136, Cvar_VariableValue ("vr_mp_room") ? "On" : "Off: IP address only");
 	// QVR: (B23) hosting with a room code (net_dgrm.c): the code players join by, and how to copy it
 	if (VR_HostsWorld () && NET_RoomCode ()[0]) // QVR: listen host status
@@ -6867,6 +6692,11 @@ void M_GameOptions_Key (int key)
 			return;
 		}
 		// QVR BEGIN (splitmenu3): Level: the map list, the map chosen there
+		if (gameoptions_cursor == 10 && coop.value)
+		{
+			VR_OpenCoopSettings ();
+			break;
+		}
 		if (gameoptions_cursor == 8)
 		{
 			M_Menu_MapsPick (M_GameOptions_MapName (), M_GameOptions_Picked);
@@ -7129,10 +6959,6 @@ void M_DrawPanel (void) // QVR: Ironwail's M_Draw (M_Draw picks the panel)
 		M_MultiPlayer_Draw ();
 		break;
 
-	case m_setup:
-		M_Setup_Draw ();
-		break;
-
 	// QVR: was case m_net (the Net menu is cut)
 	case m_calibration:
 		M_Calibration_Draw ();
@@ -7307,10 +7133,6 @@ static void M_KeydownIn (int key, qboolean repeat)
 		M_MultiPlayer_Key (key);
 		return;
 
-	case m_setup:
-		M_Setup_Key (key);
-		return;
-
 	// QVR: was case m_net (the Net menu is cut)
 	case m_calibration:
 		M_Calibration_Key (key);
@@ -7458,10 +7280,6 @@ static void M_MousemoveIn (int screenx, int screeny, int px, int py)
 		M_MultiPlayer_Mousemove (x, y);
 		return;
 
-	case m_setup:
-		M_Setup_Mousemove (x, y);
-		return;
-
 	// QVR: was case m_net (the Net menu is cut)
 	case m_options:
 		M_Options_Mousemove (x, y);
@@ -7528,10 +7346,7 @@ void M_Charinput (int key)
 {
 	switch (M_GetBaseState (m_state))
 	{
-	case m_setup:
-		M_Setup_Char (key);
-		return;
-	case m_quit:
+	case m_quit: // QVR: Setup uses Player Appearance
 		M_Quit_Char (key);
 		return;
 	case m_lanconfig:
@@ -7571,9 +7386,7 @@ textmode_t M_TextEntry (void)
 {
 	switch (M_GetBaseState (m_state))
 	{
-	case m_setup:
-		return M_Setup_TextEntry ();
-	case m_quit:
+	case m_quit: // QVR: Setup uses Player Appearance
 		return M_Quit_TextEntry ();
 	case m_lanconfig:
 		return M_LanConfig_TextEntry ();

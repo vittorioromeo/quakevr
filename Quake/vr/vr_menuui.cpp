@@ -152,7 +152,6 @@ extern "C"
     void     M_Menu_Save_f(void);
     void     M_Menu_Maps_f(void);
     void     M_Menu_MultiPlayer_f(void);
-    void     M_Menu_Setup_f(void);
     void     M_Options_Init(m_state_e state);
     void     M_Menu_Keys_f(void);
     void     M_Menu_Help_f(void);
@@ -6214,9 +6213,6 @@ void qvr::menuui::openMenu(int state)
             break;
         case m_multiplayer:
             M_Menu_MultiPlayer_f();
-            break;
-        case m_setup:
-            M_Menu_Setup_f();
             break;
         case m_options:
             M_Menu_Options_f();

@@ -8035,6 +8035,134 @@ def names_until(srv, want, tries=60):
     return got
 
 
+def coop_rules(s, listen=False):
+    """The host's campaign rules, tested with separate processes and real pickups and shots."""
+    s.games = ["-game", "quakevr"]  # id1's key and inventory bits, no expansion data required
+    enhanced = dict(vr_mp_friendly_fire=0, vr_mp_respawn_ammo=1, vr_mp_ammo_delay=30, vr_mp_respawn_health=1,
+                    vr_mp_health_delay=30, vr_mp_keep_weapons=1, vr_mp_keep_ammo=1, vr_mp_min_ammo=1,
+                    vr_mp_spawn_health=100, vr_mp_share_keys=1, vr_mp_rejoin_keep=1)
+    local = {k: 1 - v if v <= 1 else 15 for k, v in enhanced.items()}
+
+    def config(values):
+        return "; ".join("%s %s" % pair for pair in values.items())
+
+    def matches(report, values, locked):
+        return all(k in report and report[k]["rule"] == "1" and report[k]["locked"] == str(int(locked)) and
+                   same(report[k]["value"], v) for k, v in values.items())
+
+    srv, a, b, ea, eb = join(s, listen=listen, flat="AB", srv_first="nomonsters 1; vr_carry 0; vr_item_objects 0; " +
+                            config(enhanced), b_first=config(local))
+    sa, sb = ea - 1, eb - 1
+    a.cmd("name A; notarget")
+    b.cmd("name B; notarget")
+    names_until(srv, ("A", "B"))
+
+    def check_rules(inst, values, locked, label):
+        r, _ = rules_report(inst, values)
+        s.check(label, matches(r, values, locked), repr(r) if not matches(r, values, locked) else inst.name)
+
+    check_rules(srv, enhanced, False, "Host owns all eleven co-op settings")
+    check_rules(a, enhanced, not listen, "A's rule locks match the server type")
+    check_rules(b, enhanced, True, "B joins with the host's rules, locked")
+    # Attempt both a menu edit and direct console changes. B's own preferences must survive the round trip.
+    mark = b.mark()
+    b.cmd("menu_main; wait; menu_vr title Co-op Settings; wait; wait; menu_vr pos")
+    b.wait(r'menu_vr pos: page \d+ "Co-op Settings"', 12, mark, "B opens the co-op page")
+    b.cmd("vr_mock_key leftarrow; wait; wait; wait; togglemenu; echo coop_menu_done")
+    b.wait("coop_menu_done", 12, mark, "B tries changing the preset")
+    check_rules(b, enhanced, True, "Guest menu cannot switch the preset")
+    b.cmd(config(local))
+    check_rules(b, enhanced, True, "Guest console cannot change the active co-op settings")
+    check_rules(srv, enhanced, False, "Guest edits leave the host's rules intact")
+    srv.cmd(config(local))
+    rules_until(s, b, local, lambda r, h: matches(r, local, True), "host changes reach B")
+    srv.cmd(config(enhanced))
+    rules_until(s, b, enhanced, lambda r, h: matches(r, enhanced, True), "host restores Enhanced")
+    s.check("All eleven live host changes reach B both ways", True)
+
+    # Count only a confirmed pellet hit. A miss cannot pass the protected-player case.
+    srv.cmd("developer 1; vr_debug_shots 1")
+    a.cmd("impulse 154")
+    put_at(srv, b, eb, (416, -168, 72), 270)
+    put_at(srv, a, ea, (416, -296, 72), 90, pitch=5)
+    weapon_until(s, srv, ea, SHOOT_WID_SHOTGUN)
+    for enabled in (0, 1):
+        srv.cmd("vr_mp_friendly_fire %d" % enabled)
+        rules_until(s, b, ["vr_mp_friendly_fire"], lambda r, h: same(r["vr_mp_friendly_fire"]["value"], enabled),
+                    "B has the new friendly fire setting")
+        sync_wait(srv, 0.8)
+        before = inventories(srv)[0][sb]
+        # Release on the shooter's own frame clock. A slow client could otherwise keep firing across the rule change.
+        mark, trigger = srv.mark(), a.mark()
+        a.cmd("+attack; wait; wait; wait; -attack; echo coop_released")
+        a.wait("coop_released", 10, trigger, "A releases the trigger")
+        _, hit = srv.wait(r"^shot: from .* [1-9][0-9]* on player", 10, mark, "A hits B")
+        sync_wait(srv, 0.5)
+        after = inventories(srv)[0][sb]
+        hp = client_stat_until(b, "health", lambda v: v == after["health"])
+        ok = (0 < hp < before["health"] if enabled else
+              hp == before["health"] and after["armor"] == before["armor"])
+        s.check("Friendly fire %s on server and victim" % ("on" if enabled else "off"),
+                ok and hp == after["health"], "%s, health %d -> %d (client %d)" %
+                (hit.strip(), before["health"], after["health"], hp))
+    srv.cmd("vr_debug_shots 0; developer 0; vr_mp_friendly_fire 0")
+
+    # A remains connected throughout. B leaves with a distinct weapon, clip, reserves and health.
+    for keep in (1, 0):
+        srv.cmd("vr_mp_rejoin_keep %d" % keep)
+        rules_until(s, b, ["vr_mp_rejoin_keep"], lambda r, h: same(r["vr_mp_rejoin_keep"]["value"], keep),
+                    "B knows whether leavers keep inventory")
+        b.cmd("give 3; give 5; give n 77; give s 44; give h 70; impulse 158")
+        inv, _ = inventories_until(srv, lambda i, _: i[sb]["nails"] == 77 and i[sb]["health"] == 70 and i[sb]["weapon"] == 8)
+        before = inv[sb]
+        left = leave(srv, b, "B", "B leaves")
+        check_rules(b, local, False, "B's personal preferences return on disconnect")
+        ent, back = come_back(s, srv, b, "B", "e1m1", "B reconnects")
+        sb = ent - 1
+        inv, _ = inventories_until(srv, lambda i, _: sb in i and i[sb]["health"] > 0)
+        after = inv[sb]
+        ok = (left and back and ent == eb and after == before if keep else
+              not left and not back and after["nails"] == 0 and after["health"] == 100 and after["weapon"] != 8)
+        s.check("Rejoin %s" % ("restores the same inventory and slot" if keep else "starts fresh"),
+                bool(ok) and before["nails"] == 77 and before["weapon"] == 8, "%s -> %s" % (before, after))
+        if keep:
+            b.cmd("give r 1; kill")
+            inv, _ = inventories_until(srv, lambda i, _: i[sb]["health"] == 100 and i[sb]["rockets"] == 4)
+            s.check("Enhanced respawn keeps B's gun and ammo with the rocket minimum",
+                    inv[sb]["weapon"] == 8 and inv[sb]["nails"] == 77 and inv[sb]["rockets"] == 4 and
+                    inv[sb]["health"] == 100, str(inv[sb]))
+
+    silver = 1 << 17
+
+    def keys(slots, expected, label):
+        def correct(inv, level):
+            return level == "e1m2" and all(i in inv and bool(inv[i]["items"] & silver) == (i in expected) for i in slots)
+        inv, level = inventories_until(srv, correct, seconds=4)
+        s.check(label, correct(inv, level), str({i: v["items"] for i, v in inv.items()}))
+
+    for share in (0, 1):
+        marks = [(c, c.mark()) for c in (a, b)]
+        srv.cmd("vr_mp_share_keys %d; vr_mp_rejoin_keep 1; changelevel e1m2" % share)
+        for c, mark in marks:
+            c.wait(r"mp_event: .*joined map=e1m2", 120, mark, "arrived on e1m2")
+        keys([sa, sb], [], "Both start without a silver key")
+        put_at(srv, b, ent, (880, -300, 488), 90)
+        keys([sa, sb], [sa, sb] if share else [sb], "B's pickup is %s" % ("shared" if share else "personal"))
+
+    c = s.client("C", flat=True).start()
+    c.cmd("name C; " + s.connect_cmd(c))
+    _, jc = c.wait(r"mp_event: .*joined map=e1m2", 120, what="C joins after B picked up the key")
+    slots = [sa, sb, int(fields(jc)["self"]) - 1]
+    keys(slots, slots, "Late joiner C gets the team's silver key")
+    # Walk into the brush. Setting the origin next to it can leave a stationary player just outside touch range.
+    put_at(srv, a, ea, (240, -190, 328), 270)
+    a.cmd("+forward")
+    try:
+        keys(slots, [], "A opens the silver door and spends the key for all three players")
+    finally:
+        a.cmd("-forward")
+
+
 def rejoin(s):
     """(B15) In and out of a coop game in progress, on a dedicated server. The world changed (A's shotgun let fall on the
     floor, B given weapons and ammo and hurt), C joins: his world (each entity at rest in B's, its model, frame, skin
@@ -17512,6 +17640,8 @@ def run(args, test, lag=0.0, jitter=0.0, loss=0.0):
             campaign_listen(s)
         elif test == "mp_flow":
             flow(s)
+        elif test in ("mp_coop_rules", "mp_coop_rules_listen"):
+            coop_rules(s, listen=test.endswith("_listen"))
         elif test == "mp_rejoin":
             rejoin(s)
         elif test == "mp_levelkeeps":
@@ -17817,6 +17947,8 @@ SUITE = [
     ("mp_maplabels", ()),
     ("mp_mapcheck", ()),
     ("mp_flow", ()),
+    ("mp_coop_rules", ()),
+    ("mp_coop_rules_listen", ()),
     ("mp_rejoin", ()),
     ("mp_levelkeeps", ()),
     ("mp_rejoin_keep", ()),

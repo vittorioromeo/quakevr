@@ -287,7 +287,8 @@ enum class TextField
     Search,
     Console,
     Maps,
-    Filter, // a settings page's filter panel's box (vr_menu_filter.inc), the page's own text
+    Filter,          // a settings page's filter panel's box (vr_menu_filter.inc), the page's own text
+    MultiplayerName, // Hostname or Your Name on Player Appearance
 };
 [[nodiscard]] TextField  textField();
 [[nodiscard]] za::String fieldText(TextField field);

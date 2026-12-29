@@ -308,6 +308,8 @@ void layoutKeys()
 
 [[nodiscard]] menu::TextField kindField(int kind)
 {
+    if (kind == KindSearch && menu::textField() == menu::TextField::MultiplayerName)
+        return menu::TextField::MultiplayerName;
     if (kind == KindSearch && menu::textField() == menu::TextField::Filter)
     {
         return menu::TextField::Filter; // (a settings page's filter panel: Search's kind, its history shared)
@@ -425,6 +427,8 @@ void consoleHistory(za::Vector<za::String>& out)
 void chips(za::Vector<Chip>& out)
 {
     out.clear();
+    if (!consoleDown() && menu::textField() == menu::TextField::MultiplayerName)
+        return; // Names do not use Search's history.
     const int              kind = currentKind();
     za::Vector<za::String> console;
     if (kind == KindConsole)
@@ -569,7 +573,8 @@ void press(int k)
         case Act::Enter:
         {
             const int kind = currentKind();
-            if (kind != KindConsole && menu::textField() != menu::TextField::None)
+            if (kind != KindConsole && menu::textField() != menu::TextField::None &&
+                menu::textField() != menu::TextField::MultiplayerName)
             {
                 noteHistory(kind, menu::fieldText(kindField(kind))); // (kept before Enter takes it on)
             }
@@ -949,10 +954,11 @@ void drawImage()
         q_snprintf(title,
                    sizeof(title),
                    "%s: ",
-                   kind == KindConsole ? "Console"
-                   : kind == KindMaps  ? "Maps"
-                   : filter            ? "Filter"
-                                       : "Search");
+                   kind == KindConsole                         ? "Console"
+                   : kind == KindMaps                          ? "Maps"
+                   : filter                                    ? "Filter"
+                   : which == menu::TextField::MultiplayerName ? "Name"
+                                                               : "Search");
         const float x0 = margin + 2.f + 7.f * static_cast<float>(ZA_STRLEN(title));
         if (anchor >= 0 && anchor != caret)
         {

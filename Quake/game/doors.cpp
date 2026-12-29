@@ -12,6 +12,7 @@
 #include "gview/doors.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_coop_rules.h"
 
 namespace
 {
@@ -317,7 +318,10 @@ void door_touch ()
 	}
 	else
 	{
-		qc::VR_ItemUtil_EntDelItem (G->other, self->vr_itemId);
+		if (cooprules::sharedKey (self->vr_itemId))
+			cooprules::spendKey (self->vr_itemId);
+		else
+			qc::VR_ItemUtil_EntDelItem (G->other, self->vr_itemId);
 	}
 	self.set (&qfields::touch, game::Fn (fnum::SUB_Null));
 	if (self->enemy)

@@ -14,6 +14,7 @@ enum Row
     RowMap,
     RowSkill,
     RowLayout,
+    RowCoop,
     RowStart,
     RowBack, // (a local multiplayer game running: back to it)
 };

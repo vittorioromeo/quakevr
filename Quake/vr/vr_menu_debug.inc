@@ -2471,10 +2471,6 @@ za::Vector<Item> pageDebugReports()
             .help("vr_mp_download: joining a server whose map is a Download Maps package you lack, it is installed as the "
                   "Download Maps Install does (your own index, its mirrors and checks: the server names only the package), "
                   "then you join again. Off: you are told what to install, and stay out."),
-        toggle("Network: Keep a Leaver's Things", vr_mp_rejoin_keep)
-            .help("vr_mp_rejoin_keep: hosting a coop game, a player who leaves (quits, crashes or loses his link) and "
-                  "joins again by the same name gets back his weapons, ammo, health and armour, in his old slot, until the "
-                  "game ends. Off: he comes back as a new player."),
         toggle("Network: Guests May Kick and Pause", vr_mp_guest_admin)
             .help("vr_mp_guest_admin: hosting, the other players (guests) may kick players, pause the game and clean the "
                   "scene, as NetQuake let any coop player. Off: only you (the host) may; a guest who tries is told so."),
@@ -2506,7 +2502,7 @@ za::Vector<Item> pageDebugReports()
         toggle("Network: Delta Snapshots", vr_net_snapshots)
             .help("vr_net_snapshots: hosting, a remote player's datagram (his state, the entities and the other players' hands) "
                   "goes as the changes from the last one his game acknowledged: an idle player costs nearly nothing. Off: "
-                  "NetQuake's whole datagram every frame."),
+                  "send snapshots without an acknowledged baseline."),
         toggle("Network: Interpolation Buffer", vr_net_interp)
             .help("vr_net_interp: on a remote server, the other players and things are drawn a little behind the newest "
                   "message, between the two around that time (the delay grows with lost packets): no stop and jump when "

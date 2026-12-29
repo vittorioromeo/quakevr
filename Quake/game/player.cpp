@@ -20,6 +20,7 @@
 #include "gview/player.h"
 #include "game_fields.h"
 #include "game_ent.h"
+#include "vr_coop_rules.h"
 #include "vr_to.h"
 #include "vr_gibblast.h"
 #include "vr/vr_shared_world.hpp"
@@ -1414,11 +1415,16 @@ void PlayerDie ()
 	qc::VR_ItemUtil_EntDelItem (G->self, qk::IID_EMPATHY_SHIELDS);
 	if ((G->deathmatch || G->coop) && !qc::MGH_Active ())
 	{
-		qc::DropBackpack (self);
+		// Keep the exact hands and holsters (including clips and attachments) on this player's edict.
+		const int keep = cooprules::deathRules ();
+		self.set (&qfields::vr_coop_keep, static_cast<float> (keep));
+		if (!(keep & cooprules::ammo))
+			qc::DropBackpack (self);
 		qc::TeamDropFlagOfPlayer (G->self);
 		qc::DropRune (self);
 		// every weapon as it was: its flags (the dagger) and its record (vr_wpnholster.qc)
-		qc::VR_DeathDrops (G->self);
+		if (!(keep & cooprules::weapons))
+			qc::VR_DeathDrops (G->self);
 	}
 	if (self->ctf_killed == 2.0f)
 	{

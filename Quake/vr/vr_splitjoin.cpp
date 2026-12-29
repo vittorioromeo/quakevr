@@ -182,6 +182,12 @@ void splitLayOutOnce(const bool compact)
         }
         y += h + 3.f;
     }
+    splitLay.row[RowCoop] = {};
+    if (!screen.dm)
+    {
+        splitLay.row[RowCoop] = SplitBox{64.f, y, 256.f, y + boxH};
+        y += static_cast<float>(rowStep);
+    }
     y += compact ? 1.f : 4.f;
     // the buttons: Start alone in the middle; with Back (a local game running) side by side
     constexpr float buttonH = 14.f;
@@ -443,6 +449,9 @@ void activate()
         case RowMap:
             splitOpenMapPicker();
             return;
+        case RowCoop:
+            VR_OpenCoopSettings();
+            return;
         case RowStart:
             sound("misc/menu2.wav");
             splitjoinStart();
@@ -459,7 +468,9 @@ void activate()
 
 void move(const int dir)
 {
-    screen.cursor = (screen.cursor + dir + rows()) % rows();
+    do
+        screen.cursor = (screen.cursor + dir + rows()) % rows();
+    while (screen.dm && screen.cursor == RowCoop);
     sound("misc/menu1.wav");
 }
 
@@ -1039,6 +1050,8 @@ extern "C" void M_Splitscreen_Draw()
         }
         if (VR_IsActive())
             splitDrawButton(RowLayout, "Desk Player Audio");
+        if (!screen.dm)
+            splitDrawButton(RowCoop, "Co-op Settings");
         splitDrawButton(RowStart, qvr::svstatus::local().active ? "Start a New Game" : "Start Game");
         if (localMpGame())
         {
