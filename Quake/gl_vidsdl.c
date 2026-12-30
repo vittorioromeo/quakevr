@@ -131,6 +131,7 @@ cvar_t		vid_fsaa = {"vid_fsaa", "0", CVAR_ARCHIVE}; // QuakeSpasm
 cvar_t		vid_fsaamode = {"vid_fsaamode", "0", CVAR_ARCHIVE};
 cvar_t		vid_desktopfullscreen = {"vid_desktopfullscreen", "0", CVAR_ARCHIVE}; // QuakeSpasm
 cvar_t		vid_borderless = {"vid_borderless", "0", CVAR_ARCHIVE}; // QuakeSpasm
+static cvar_t	vid_alwaysontop = {"vid_alwaysontop", "0", CVAR_ARCHIVE};
 //johnfitz
 cvar_t		vid_saveresize = {"vid_saveresize", "0", CVAR_ARCHIVE};
 
@@ -355,6 +356,21 @@ qboolean VID_HasInputFocus (void)
 {
 	return draw_context && (SDL_GetWindowFlags(draw_context) & SDL_WINDOW_INPUT_FOCUS) != 0;
 }
+
+// Keep a windowed capture above the taskbar only while the game has keyboard focus.
+void VID_UpdateAlwaysOnTop (void)
+{
+#if SDL_VERSION_ATLEAST(2, 0, 16)
+	if (draw_context)
+		SDL_SetWindowAlwaysOnTop (draw_context,
+			vid_alwaysontop.value && VID_HasInputFocus () && !VID_GetFullscreen () ? SDL_TRUE : SDL_FALSE);
+#endif
+}
+
+static void VID_AlwaysOnTop_f (cvar_t *var)
+{
+	VID_UpdateAlwaysOnTop ();
+}
 // QVR END
 
 /*
@@ -553,6 +569,7 @@ static qboolean VID_SetMode (int width, int height, int refreshrate, qboolean fu
 		SDL_ShowWindow (draw_context);
 		SDL_RaiseWindow (draw_context);
 	}
+	VID_UpdateAlwaysOnTop ();
 	// QVR END
 
 	// QVR BEGIN: the device, once
@@ -1203,6 +1220,7 @@ void	VID_Init (void)
 		"vid_fsaa",
 		"vid_desktopfullscreen",
 		"vid_borderless",
+		"vid_alwaysontop",
 		"gl_texture_anisotropy", // QVR: Vulkan
 		"r_softemu_metric",
 		"scr_pixelaspect",
@@ -1232,6 +1250,8 @@ void	VID_Init (void)
 	Cvar_RegisterVariable (&vid_fsaamode);
 	Cvar_RegisterVariable (&vid_desktopfullscreen); //QuakeSpasm
 	Cvar_RegisterVariable (&vid_borderless); //QuakeSpasm
+	Cvar_RegisterVariable (&vid_alwaysontop);
+	Cvar_SetCallback (&vid_alwaysontop, VID_AlwaysOnTop_f);
 	Cvar_RegisterVariable (&vid_saveresize);
 	Cvar_SetCallback (&vid_fullscreen, VID_Changed_f);
 	Cvar_SetCallback (&vid_width, VID_Changed_f);
