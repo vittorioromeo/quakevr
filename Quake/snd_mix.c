@@ -75,14 +75,13 @@ static struct
 static float	snd_lofreqlevel;
 static float	snd_hifreqlevel;
 // QVR BEGIN: smooth per-sample music gain ramp (instant click-free pause/resume & bgmvolume response)
-static float	snd_musictarget = 1.f;
-static float	snd_musicgain = 0.f;
-
 void S_SetMusicTarget (float gain)
 {
-	snd_musictarget = gain;
+	if (!shm)
+		return;
+	shm->musictarget = gain;
 	if (gain <= 0.f && s_rawend == 0)
-		snd_musicgain = 0.f;
+		shm->musicgain = 0.f;
 }
 // QVR END
 
@@ -560,8 +559,12 @@ void S_ClearFilteredLevels (void)
 {
 	snd_lofreqlevel = 0.f;
 	snd_hifreqlevel = 0.f;
-	memset (seatlevels.lo, 0, sizeof (seatlevels.lo)); // QVR: clear splitscreen seat levels too
-	memset (seatlevels.hi, 0, sizeof (seatlevels.hi)); // QVR: clear splitscreen seat levels too
+	// QVR BEGIN: clear each listener's levels and the separate desktop output's filter history
+	if (shm)
+		shm->desk_water[0] = shm->desk_water[1] = 0.f;
+	memset (seatlevels.lo, 0, sizeof (seatlevels.lo));
+	memset (seatlevels.hi, 0, sizeof (seatlevels.hi));
+	// QVR END
 }
 
 #include "vr/iw/snd_mix_seatwater.c" // QVR: splitscreen: a seat under water hears its sounds muffled (moved out as it was)
@@ -775,8 +778,8 @@ void S_PaintChannels (int endtime)
 		// QVR BEGIN: mixedseats own-output DSP parity (headroom scaling + desk underwater filter before music)
 		if (snd_deskmode == 2)
 		{
-			static float desk_water[2];
 			const int dcount = end - paintedtime;
+			float desk_water[2] = {shm->desk_water[0], shm->desk_water[1]};
 			VR_SndDeskBus (deskbuffer, dcount);
 			if (S_DeskUnderwater () && shm && shm->speed > 0)
 			{
@@ -794,6 +797,8 @@ void S_PaintChannels (int endtime)
 				desk_water[0] = (float) deskbuffer[dcount - 1].left;
 				desk_water[1] = (float) deskbuffer[dcount - 1].right;
 			}
+			shm->desk_water[0] = desk_water[0];
+			shm->desk_water[1] = desk_water[1];
 		}
 		// QVR END
 
@@ -822,7 +827,9 @@ void S_PaintChannels (int endtime)
 			stop = (end < s_rawend) ? end : s_rawend;
 
 			// QVR BEGIN: smooth ~15 ms per-sample music gain ramp (click-free pause/resume and instant bgmvolume response)
-			const float mstep = shm && shm->speed > 0 ? 1.f / (0.015f * (float) shm->speed) : 1.f;
+			float snd_musicgain = shm->musicgain;
+			const float snd_musictarget = shm->musictarget;
+			const float mstep = shm->speed > 0 ? 1.f / (0.015f * (float) shm->speed) : 1.f;
 			for (i = paintedtime; i < stop; i++)
 			{
 				int ml, mr;
@@ -842,6 +849,7 @@ void S_PaintChannels (int endtime)
 					deskbuffer[i - paintedtime].right += mr;
 				}
 			}
+			shm->musicgain = snd_musicgain;
 			// QVR END
 			//	if (i != end)
 			//		Con_Printf ("partial stream\n");

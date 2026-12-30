@@ -92,9 +92,15 @@ static music_handler_t *music_handlers = NULL;
 #define CDRIPTYPE(x)	(((x) & CDRIP_TYPES) != 0)
 
 static snd_stream_t *bgmstream = NULL;
-/* QVR: the file the stream reads (a pak's: and its offset), for the same track's resume */
-static char bgmsource[MAX_OSPATH];
-static long bgmoffset;
+// QVR BEGIN: one playback source for the mixer, including pause reasons that can outlive a track
+static struct
+{
+	char path[MAX_OSPATH];
+	long offset;
+	unsigned pausemask;
+	qboolean draining;
+} bgmsource;
+// QVR END
 
 static void BGM_Play_f (void)
 {
@@ -135,7 +141,13 @@ static void BGM_Loop_f (void)
 		else if (q_strcasecmp(Cmd_Argv(1),"toggle") == 0)
 			bgmloop = !bgmloop;
 
-		if (bgmstream) bgmstream->loop = bgmloop;
+		// QVR BEGIN: module codecs read the loop flag on the decode thread
+		if (bgmstream)
+		{
+			VR_MusicAsyncWait ();
+			bgmstream->loop = bgmloop;
+		}
+		// QVR END
 	}
 
 	if (bgmloop)
@@ -155,12 +167,26 @@ static void BGM_Jump_f (void)
 		Con_Printf ("music_jump <ordernum>\n");
 	}
 	else if (bgmstream) {
-		VR_MusicAsyncWait (); // QVR: join in-flight async decode before seeking
-		S_CodecJumpToOrder(bgmstream, atoi(Cmd_Argv(1)));
+		// QVR BEGIN: failed seeks leave the pending samples intact
+		VR_MusicAsyncWait ();
+		if (S_CodecJumpToOrder (bgmstream, atoi(Cmd_Argv(1))) >= 0)
+		{
+			S_MixJoin ();
+			VR_MusicAsyncDiscard ();
+			bgmsource.draining = false;
+			s_rawend = 0;
+			S_RawClear ();
+		}
+		// QVR END
 	}
 }
 
 static void BGM_Decode_f (void); // QVR: vr_music_decode (below)
+// QVR BEGIN: synthetic decoder and resampler test
+#ifndef QVR_NO_TESTS
+static void BGM_StreamTest_f (void);
+#endif
+// QVR END
 static int BGM_TrackAvailableHook (int track); // QVR: vr_music.cpp availability hook
 
 qboolean BGM_Init (void)
@@ -175,7 +201,12 @@ qboolean BGM_Init (void)
 	Cmd_AddCommand("music_loop", BGM_Loop_f);
 	Cmd_AddCommand("music_stop", BGM_Stop_f);
 	Cmd_AddCommand("music_jump", BGM_Jump_f);
-	Cmd_AddCommand("vr_music_decode", BGM_Decode_f); // QVR
+	// QVR BEGIN: music diagnostics
+	Cmd_AddCommand("vr_music_decode", BGM_Decode_f);
+#ifndef QVR_NO_TESTS
+	Cmd_AddCommand("vr_music_stream_test", BGM_StreamTest_f);
+#endif
+	// QVR END
 
 	if (COM_CheckParm("-noextmusic") != 0)
 		no_extmusic = true;
@@ -345,7 +376,7 @@ void BGM_PlayCDtrack (byte track, qboolean looping)
 	// QVR END
 
 	/* if replaying the same track, just resume playing instead of stopping and restarting*/
-	if (bgmstream && found && bgmsource[0] && !strcmp (file.path, bgmsource) && file.offset == bgmoffset) // QVR: the same file playing: resumed
+	if (bgmstream && found && bgmsource.path[0] && !strcmp (file.path, bgmsource.path) && file.offset == bgmsource.offset) // QVR: the same file playing: resumed
 	{
 		BGM_ResumeFor (BGM_PAUSE_USER | BGM_PAUSE_DISCONNECT); // QVR: clear user/disconnect pause bits
 		return;
@@ -370,23 +401,36 @@ void BGM_PlayCDtrack (byte track, qboolean looping)
 	}
 	// QVR BEGIN: the file playing (resume check), clear disconnect pause bit, and log line
 	BGM_ResumeFor (BGM_PAUSE_DISCONNECT);
-	q_strlcpy (bgmsource, file.path, sizeof (bgmsource));
-	bgmoffset = file.offset;
+	q_strlcpy (bgmsource.path, file.path, sizeof (bgmsource.path));
+	bgmsource.offset = file.offset;
 	Con_Printf ("[skipnotify]VR music: track %d -> %s%s%s (from %s)\n", (int)track, file.path,
 		file.pak ? " : " : "", file.pak ? file.name : "", file.source);
 	// QVR END
 }
 
 #include "vr/iw/bgmusic_decode.c" // QVR: vr_music_decode, the music decoder test (moved out as it was)
-#include "vr/iw/bgmusic_async.c" // QVR: pause bitmask, click-free target gain, and async decode (moved out)
+// QVR BEGIN: pause bitmask, click-free target gain and async decode
+#include "vr/iw/bgmusic_async.c"
+#ifndef QVR_NO_TESTS
+#include "vr/vr_api_runtime.h"
+#include "vr/iw/bgmusic_async_test.c"
+
+static void BGM_StreamTest_f (void)
+{
+	const int passed = BGM_StreamTest ();
+	VR_TestVerdict ("vr_music_stream_test", passed, 5 - passed);
+}
+#endif
+// QVR END
 
 void BGM_Stop (void)
 {
 	// QVR BEGIN: join mixer and async decode before closing stream or clearing raw ring
 	S_MixJoin ();
-	VR_MusicAsyncWait ();
-	bgm_pausemask &= ~(BGM_PAUSE_USER | BGM_PAUSE_DISCONNECT);
-	bgmsource[0] = 0; // QVR: the file playing: none
+	VR_MusicAsyncDiscard ();
+	bgmsource.draining = false;
+	bgmsource.pausemask &= ~(BGM_PAUSE_USER | BGM_PAUSE_DISCONNECT);
+	bgmsource.path[0] = 0; // QVR: the file playing: none
 	// QVR END
 	if (bgmstream)
 	{

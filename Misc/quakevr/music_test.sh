@@ -29,5 +29,10 @@ elif [ -d "$KIT/bases/$AGENT/qbase/dwellv2p2" ]; then
     check $(grep -q "track 3 -> .*dwellv2p2" <<<"$d" && echo 1 || echo 0) "Dwell's campaign: its track 3 its own"
 fi
 check $(grep -q "exit=quit-on" <<<"$log" && echo 1 || echo 0) "the run ended on its last line"
+stream=$(SDL_AUDIODRIVER=dummy bash "$KIT/run.sh" "$AGENT" -Sound -ExtraArgs "-nomapindex -noaddons" \
+    -Script "map vrtesthall;wait45;music_stop;bgmvolume 1;vr_music_stream_test;echo stream_done" \
+    -QuitOn "stream_done" -Timeout 120 -Filter "^vr_music_stream_test:|^music stream:|Host_Error|Sys_Error" 2>&1)
+echo "$stream"
+check $(grep -q "^vr_music_stream_test: 5 passed, 0 failed" <<<"$stream" && echo 1 || echo 0) "streaming: separate pauses, late chunk, EOF tail and resampler continuity"
 verdict
 exit $fail

@@ -149,6 +149,11 @@ void advance(Phase phase)
 }
 } // namespace qvr::seattest
 
+extern "C" void VR_TestVerdict(const char* name, int passed, int failed)
+{
+    qvr::testkit::verdict(name, passed, failed);
+}
+
 extern "C" void VR_TestCommandBegin(const char* name)
 {
     if (running.depth++ > 0)

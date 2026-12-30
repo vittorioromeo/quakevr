@@ -251,7 +251,7 @@ void sayMissing(int code, const char* what)
     Con_Printf("[skipnotify]VR music: no %s in the game folders or the owned installs\n", what);
 }
 
-// Async background music stream decoder (single in-flight chunk on jobs::pool; main thread never stalls on fread/decode).
+// Async background music stream decoder (single in-flight chunk on jobs::pool; collected without waiting while buffered).
 struct MusicAsyncState
 {
     qvr::jobs::Task task;
@@ -263,7 +263,7 @@ struct MusicAsyncState
     bool          busy{false};
     unsigned char buf[16384]{};
 };
-MusicAsyncState musicAsync;
+qvr::mem::Process<MusicAsyncState> musicAsync;
 
 } // namespace
 
@@ -273,17 +273,22 @@ extern "C" void VR_MusicAsyncWait(void)
     {
         musicAsync.task.wait();
     }
+}
+
+extern "C" void VR_MusicAsyncDiscard(void)
+{
+    VR_MusicAsyncWait();
     musicAsync.busy   = false;
     musicAsync.stream = nullptr;
 }
 
-extern "C" int VR_MusicAsyncPoll(void* stream, int* outResult, void** outBuf)
+extern "C" int VR_MusicAsyncPoll(void* stream, int* outResult, void** outBuf, int wait)
 {
     if (!musicAsync.busy)
     {
         return 0;
     }
-    if (!musicAsync.task.ready())
+    if (!wait && !musicAsync.task.ready())
     {
         return 2;
     }

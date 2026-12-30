@@ -112,17 +112,17 @@ extern "C"
     int VR_SndOwns(const channel_t* ch); // S_PaintChannels: nonzero for a channel a voice renders (Quake skips it)
     int VR_VoicechatChannel(
         const channel_t* ch); // S_PaintChannels: 1 a voice chat speaker's sound (painted apart, round Quake's 11 kHz lowpass: voicemic2)
-    void VR_SndBus(portable_samplepair_t* buffer,
-                   int count); // S_PaintChannels, the effects' sum: clipped (wider with vr_snd_limiter), then halved
+    void  VR_SndBus(portable_samplepair_t* buffer,
+                    int count); // S_PaintChannels, the effects' sum: clipped (wider with vr_snd_limiter), then halved
     void  VR_SndDeskBus(portable_samplepair_t* buffer, int count);   // mixedseats mode 2 headroom scaling
     void  VR_SndDeskLimit(portable_samplepair_t* buffer, int count); // mixedseats mode 2 ducking + peak limiter
     float VR_SndFalloffScale(void);                                  // S_SpatializeDesk: same falloff scale as headset
     int   VR_VoicechatTalking(void);                                 // flatscreen HUD "TALKING" badge
-    void VR_SndLimit(portable_samplepair_t* buffer,
-                     int count); // S_PaintChannels, the whole mix before the transfer: vr_snd_limiter
-    void VR_SndCapture(const portable_samplepair_t* buffer,
-                       int count); // S_PaintChannels, before the transfer: vr_snd_capture's recording
-    int  VR_DeskAudioMode(void);   // S_Update: mixedseats: the desk player's sound (vr_deskaudio.cpp): 0 none, 1 shared
+    void  VR_SndLimit(portable_samplepair_t* buffer,
+                      int count); // S_PaintChannels, the whole mix before the transfer: vr_snd_limiter
+    void  VR_SndCapture(const portable_samplepair_t* buffer,
+                        int count); // S_PaintChannels, before the transfer: vr_snd_capture's recording
+    int   VR_DeskAudioMode(void);  // S_Update: mixedseats: the desk player's sound (vr_deskaudio.cpp): 0 none, 1 shared
                                    // with the headset's output, 2 his own output
     float VR_DeskAudioLevel(void); // S_Update, shared: the desk listener's share (vr_coop_flatseat_audio_level)
     void  VR_DeskAudioOut(
@@ -362,9 +362,12 @@ extern "C"
     int  VR_MusicTrackAvailable(int track);
     void VR_SetMusicTrackAvailableHook(int (*hook)(int));
     void VR_MusicWhichTrack(int track);
+    // Waiting leaves the decoded samples available to poll. Discard only on close or a successful seek.
     void VR_MusicAsyncWait(void);
-    int  VR_MusicAsyncPoll(void* stream, int* outResult, void** outBuf);
-    int  VR_MusicAsyncKick(void* stream, int maxBytes, int (*readFn)(void* stream, int maxBytes, void* buf, int loop), int loop);
+    void VR_MusicAsyncDiscard(void);
+    // 0 idle, 1 collected, 2 still running. A starving mixer can request a blocking collection.
+    int VR_MusicAsyncPoll(void* stream, int* outResult, void** outBuf, int wait);
+    int VR_MusicAsyncKick(void* stream, int maxBytes, int (*readFn)(void* stream, int maxBytes, void* buf, int loop), int loop);
     const char* VR_ActiveCampaignFolder(void);
     const char* VR_OwnedReadRoot(int index);
 

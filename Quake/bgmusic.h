@@ -47,6 +47,7 @@ void BGM_Resume (void);
 #define BGM_PAUSE_DISCONNECT (1u << 1)
 #define BGM_PAUSE_VIDEO      (1u << 2)
 #define BGM_PAUSE_XR         (1u << 3)
+#define BGM_PAUSE_GAME       (1u << 4)
 void BGM_PauseFor (unsigned int reason);
 void BGM_ResumeFor (unsigned int reason);
 float BGM_DesiredGain (void);

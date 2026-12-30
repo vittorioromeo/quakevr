@@ -989,9 +989,14 @@ static void S_UpdateAmbientSounds (void)
 	channel_t		*chan;
 	float			vol, underwater;
 	static float	levels[NUM_AMBIENTS];
+	// QVR BEGIN: both outputs sample the same map. Cache the listener leaves for this update only.
+	mleaf_t			*leaves[MAX_SPLITSEATS];
+	qmodel_t		*world = cl.worldmodel;
+	snd_desk.water = 0;
+	// QVR END
 
 // no ambients when disconnected
-	if (cls.state != ca_connected || !cl.worldmodel)
+	if (cls.state != ca_connected || !world) // QVR
 	{
 		memset (levels, 0, sizeof (levels));
 		S_SetUnderwaterIntensity (0.f);
@@ -999,9 +1004,16 @@ static void S_UpdateAmbientSounds (void)
 	}
 
 // calc ambient sound levels
-	l = Mod_PointInLeaf (listener_origin, cl.worldmodel);
+	l = Mod_PointInLeaf (listener_origin, world); // QVR
+	// QVR BEGIN: the second output has its own listener in the same world.
+	if (snd_deskmode == 2)
+	{
+		const mleaf_t *desk = Mod_PointInLeaf (snd_desk.org, world);
+		snd_desk.water = desk && S_UnderwaterIntensityForContents (desk->contents) > 0.f;
+	}
+	// QVR END
 	// QVR BEGIN: splitscreen phase 8: the mix unfiltered, each channel muffled as its seat hears it...
-	S_SeatsWater ();
+	S_SeatsWater (world, leaves);
 	if (snd_seatlisteners > 1)
 		underwater = 0.f; // QVR: splitscreen phase 8: the mix unfiltered, each channel muffled as its seat hears it (snd_mix.c)
 	else if (cl.forceunderwater)
@@ -1025,7 +1037,7 @@ static void S_UpdateAmbientSounds (void)
 		chan = &snd_channels[ambient_channel];
 		chan->sfx = ambient_sfx[ambient_channel];
 
-		vol = (int) (ambient_level.value * S_SeatsAmbient (l, ambient_channel, &chan->seatwater)); // QVR: (splitscreen: the loudest seat's)
+		vol = (int) (ambient_level.value * S_SeatsAmbient (l, leaves, ambient_channel, &chan->seatwater)); // QVR: (splitscreen: the loudest seat's)
 		if (vol < 8.f)
 			vol = 0.f;
 		else if (vol > 255.f)
@@ -1121,13 +1133,6 @@ void S_Update (vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 	if (snd_deskmode && !CL_DeskListener (snd_desk.org, snd_desk.right, &snd_desk.ent))
 		snd_deskmode = 0;
 	snd_desk.level = VR_DeskAudioLevel ();
-	if (snd_deskmode == 2 && cl.worldmodel)
-	{
-		mleaf_t *dl = Mod_PointInLeaf (snd_desk.org, cl.worldmodel);
-		snd_desk.water = dl && S_UnderwaterIntensityForContents (dl->contents) > 0.f;
-	}
-	else
-		snd_desk.water = 0;
 	// QVR END
 
 // update general area ambient sound sources

@@ -376,6 +376,8 @@ static void CL_ParseServerInfoRun (void)
 //
 // wipe the client_state_t struct
 //
+	if (!CL_SeatHeadless ()) // QVR: this level starts unpaused
+		BGM_ResumeFor (BGM_PAUSE_GAME); // QVR
 	CL_ClearState ();
 	VR_OnClientClearState (); // QVR
 
@@ -1418,12 +1420,12 @@ void CL_ParseServerMessage (void)
 			if (cl.paused)
 			{
 				CDAudio_Pause ();
-				BGM_Pause ();
+				BGM_PauseFor (BGM_PAUSE_GAME); // QVR: leave a manual music pause alone
 			}
 			else
 			{
 				CDAudio_Resume ();
-				BGM_Resume ();
+				BGM_ResumeFor (BGM_PAUSE_GAME); // QVR
 			}
 			break;
 

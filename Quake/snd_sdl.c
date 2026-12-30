@@ -44,7 +44,6 @@
 #endif
 
 static int	buffersize;
-static SDL_AudioDeviceID	snd_sdl_dev; // QVR: SDL2 audio device id (replaces legacy SDL_OpenAudio)
 
 // QVR BEGIN: the system's default output device as SDL reports it at init (SDL_GetDefaultAudioInfo, SDL 2.24): what the
 // stream is converted to (Virtual Desktop's own device is 48 kHz). The log used to name device 0, not the default.
@@ -108,24 +107,13 @@ static void SDLCALL paint_audio (void *unused, Uint8 *stream, int len)
 		SNDDMA_PaintCarry ((short *) stream, len / (int) (sizeof (short) * shm->channels));
 }
 
-qboolean SNDDMA_Init (dma_t *dma)
+// QVR BEGIN: use the same callback size and sample format on startup and device changes.
+static SDL_AudioSpec SNDDMA_Spec (int rate, SDL_AudioFormat format)
 {
 	SDL_AudioSpec desired;
-	int		tmp, val;
-	char	drivername[128];
-	const char *driver, *device;
-
-	if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0)
-	{
-		Con_Printf("Couldn't init SDL audio: %s\n", SDL_GetError());
-		return false;
-	}
-
-	/* Set up the desired format */
-	desired.freq = snd_mixspeed.value;
-	if (desired.freq <= 0) // QVR: guard invalid snd_mixspeed (0 or negative would divide by zero later)
-		desired.freq = 44100;
-	desired.format = (loadas8bit.value) ? AUDIO_U8 : AUDIO_S16SYS;
+	SDL_zero (desired);
+	desired.freq = rate > 0 ? rate : 44100;
+	desired.format = format;
 	desired.channels = 2; /* = desired_channels; */
 	if (desired.freq <= 11025)
 		desired.samples = 256;
@@ -138,19 +126,37 @@ qboolean SNDDMA_Init (dma_t *dma)
 	else
 		desired.samples = 4096; /* for 96 kHz */
 	desired.callback = paint_audio;
-	desired.userdata = NULL;
+	return desired;
+}
+
+qboolean SNDDMA_Init (dma_t *dma)
+{
+	SDL_AudioSpec desired;
+	SDL_AudioDeviceID output;
+	int		tmp, val;
+	char	drivername[128];
+	const char *driver, *device;
+
+	if (SDL_InitSubSystem(SDL_INIT_AUDIO) < 0)
+	{
+		Con_Printf("Couldn't init SDL audio: %s\n", SDL_GetError());
+		return false;
+	}
+
+	desired = SNDDMA_Spec (snd_mixspeed.value, loadas8bit.value ? AUDIO_U8 : AUDIO_S16SYS);
+	// QVR END
 
 	/* Open the audio device */
 	// QVR BEGIN: SDL_OpenAudioDevice with optional snd_device and fallback to system default
 	{
 		const char *want_dev = snd_device.string[0] ? snd_device.string : NULL;
-		snd_sdl_dev = SDL_OpenAudioDevice (want_dev, 0, &desired, NULL, 0);
-		if (!snd_sdl_dev && want_dev)
+		output = SDL_OpenAudioDevice (want_dev, 0, &desired, NULL, 0);
+		if (!output && want_dev)
 		{
 			Con_Printf ("Couldn't open SDL audio device \"%s\" (%s); falling back to default\n", want_dev, SDL_GetError ());
-			snd_sdl_dev = SDL_OpenAudioDevice (NULL, 0, &desired, NULL, 0);
+			output = SDL_OpenAudioDevice (NULL, 0, &desired, NULL, 0);
 		}
-		if (!snd_sdl_dev)
+		if (!output)
 		{
 			Con_Printf ("Couldn't open SDL audio: %s\n", SDL_GetError ());
 			SDL_QuitSubSystem (SDL_INIT_AUDIO);
@@ -160,6 +166,8 @@ qboolean SNDDMA_Init (dma_t *dma)
 	// QVR END
 
 	memset ((void *) dma, 0, sizeof(dma_t));
+	dma->device = output; // QVR: assigned while the callback is paused
+	dma->musictarget = 1.f; // QVR
 	shm = dma;
 
 	/* Fill the audio DMA information block */
@@ -225,15 +233,15 @@ qboolean SNDDMA_Init (dma_t *dma)
 	shm->buffer = (unsigned char *) VR_HeapCalloc (1, buffersize); // QVR: the counted heap (vr_alloc_sites)
 	if (!shm->buffer)
 	{
-		SDL_CloseAudioDevice(snd_sdl_dev); // QVR: SDL2 device id
-		snd_sdl_dev = 0; // QVR
+		SDL_CloseAudioDevice(shm->device); // QVR: SDL2 device id
+		shm->device = 0; // QVR
 		SDL_QuitSubSystem(SDL_INIT_AUDIO);
 		shm = NULL;
 		Con_Printf ("Failed allocating memory for SDL audio\n");
 		return false;
 	}
 
-	SDL_PauseAudioDevice(snd_sdl_dev, 0); // QVR: SDL2 device id
+	SDL_PauseAudioDevice(shm->device, 0); // QVR: SDL2 device id
 
 	return true;
 }
@@ -248,23 +256,7 @@ qboolean SNDDMA_Reopen (void)
 	if (!shm || !shm->buffer)
 		return false;
 
-	SDL_zero (desired);
-	desired.freq = shm->speed;
-	desired.format = (shm->samplebits == 8) ? (shm->signed8 ? AUDIO_S8 : AUDIO_U8) : AUDIO_S16SYS;
-	desired.channels = (Uint8) shm->channels;
-	if (desired.freq <= 11025)
-		desired.samples = 256;
-	else if (desired.freq <= 22050)
-		desired.samples = 512;
-	else if (desired.freq <= 44100)
-		desired.samples = 1024;
-	else if (desired.freq <= 56000)
-		desired.samples = 2048;
-	else
-		desired.samples = 4096;
-	desired.callback = paint_audio;
-	desired.userdata = NULL;
-
+	desired = SNDDMA_Spec (shm->speed, shm->samplebits == 8 ? (shm->signed8 ? AUDIO_S8 : AUDIO_U8) : AUDIO_S16SYS);
 	want_dev = snd_device.string[0] ? snd_device.string : NULL;
 	next = SDL_OpenAudioDevice (want_dev, 0, &desired, NULL, 0);
 	if (!next && want_dev)
@@ -275,10 +267,11 @@ qboolean SNDDMA_Reopen (void)
 	if (!next)
 		return false;
 
-	if (snd_sdl_dev)
-		SDL_CloseAudioDevice (snd_sdl_dev);
-	snd_sdl_dev = next;
-	SDL_PauseAudioDevice (snd_sdl_dev, 0);
+	if (shm->device)
+		SDL_CloseAudioDevice (shm->device);
+	shm->device = next;
+	if (!S_SoundBlocked ()) // the new device starts paused, including when switching while unfocused
+		SDL_PauseAudioDevice (shm->device, 0);
 	Con_Printf ("SDL audio output switched to: %s\n", want_dev ? want_dev : "(default)");
 	return true;
 }
@@ -288,11 +281,9 @@ int SNDDMA_GetDMAPos (void)
 {
 	// QVR BEGIN: read samplepos safely under a brief device lock (S_PaintChannels no longer holds the lock)
 	int pos;
-	if (snd_sdl_dev)
-		SDL_LockAudioDevice (snd_sdl_dev);
+	SNDDMA_LockBuffer ();
 	pos = shm->samplepos;
-	if (snd_sdl_dev)
-		SDL_UnlockAudioDevice (snd_sdl_dev);
+	SNDDMA_Submit ();
 	return pos;
 	// QVR END
 }
@@ -304,10 +295,10 @@ void SNDDMA_Shutdown (void)
 		Con_Printf ("Shutting down SDL sound\n");
 		SNDDMA_StopCarry (); // QVR
 		// QVR BEGIN: close SDL2 audio device id
-		if (snd_sdl_dev)
+		if (shm->device)
 		{
-			SDL_CloseAudioDevice (snd_sdl_dev);
-			snd_sdl_dev = 0;
+			SDL_CloseAudioDevice (shm->device);
+			shm->device = 0;
 		}
 		// QVR END
 		SDL_QuitSubSystem(SDL_INIT_AUDIO);
@@ -320,25 +311,25 @@ void SNDDMA_Shutdown (void)
 
 void SNDDMA_LockBuffer (void)
 {
-	if (snd_sdl_dev) // QVR: SDL2 device id
-		SDL_LockAudioDevice (snd_sdl_dev); // QVR
+	if (shm && shm->device) // QVR: SDL2 device id
+		SDL_LockAudioDevice (shm->device); // QVR
 }
 
 void SNDDMA_Submit (void)
 {
-	if (snd_sdl_dev) // QVR: SDL2 device id
-		SDL_UnlockAudioDevice (snd_sdl_dev); // QVR
+	if (shm && shm->device) // QVR: SDL2 device id
+		SDL_UnlockAudioDevice (shm->device); // QVR
 }
 
 void SNDDMA_BlockSound (void)
 {
-	if (snd_sdl_dev) // QVR: SDL2 device id
-		SDL_PauseAudioDevice (snd_sdl_dev, 1); // QVR
+	if (shm && shm->device) // QVR: SDL2 device id
+		SDL_PauseAudioDevice (shm->device, 1); // QVR
 }
 
 void SNDDMA_UnblockSound (void)
 {
-	if (snd_sdl_dev) // QVR: SDL2 device id
-		SDL_PauseAudioDevice (snd_sdl_dev, 0); // QVR
+	if (shm && shm->device) // QVR: SDL2 device id
+		SDL_PauseAudioDevice (shm->device, 0); // QVR
 }
 

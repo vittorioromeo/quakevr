@@ -1,14 +1,11 @@
 // QVR: pause-reason bitmask, click-free target gain, and async background stream decoding.
 // Included by bgmusic.c (one translation unit). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
-// seat-shared: music pause reason mask (each subsystem owns its own bit so unpausing one never overrides another)
-static unsigned int	bgm_pausemask;
-
 static void BGM_ApplyPauseState (void)
 {
 	if (!bgmstream)
 		return;
-	if (bgm_pausemask)
+	if (bgmsource.pausemask)
 	{
 		if (bgmstream->status == STREAM_PLAY)
 		{
@@ -24,19 +21,19 @@ static void BGM_ApplyPauseState (void)
 
 void BGM_PauseFor (unsigned int reason)
 {
-	bgm_pausemask |= reason;
+	bgmsource.pausemask |= reason;
 	BGM_ApplyPauseState ();
 }
 
 void BGM_ResumeFor (unsigned int reason)
 {
-	bgm_pausemask &= ~reason;
+	bgmsource.pausemask &= ~reason;
 	BGM_ApplyPauseState ();
 }
 
 float BGM_DesiredGain (void)
 {
-	if (!bgmstream || bgmstream->status != STREAM_PLAY || bgm_pausemask || bgmvolume.value <= 0.f)
+	if (!bgmstream || bgmstream->status != STREAM_PLAY || bgmsource.pausemask || bgmvolume.value <= 0.f)
 		return 0.f;
 	return CLAMP (0.f, bgmvolume.value, 1.f);
 }
@@ -81,7 +78,8 @@ static void BGM_HandleDecodeResult (int res, const byte *buf)
 	}
 	else if (res == 0)
 	{
-		BGM_Stop ();
+		// The decoder reaches EOF ahead of playback. Let the mixer consume the last chunk.
+		bgmsource.draining = true;
 	}
 	else if (res == -1001)
 	{
@@ -100,94 +98,72 @@ static void BGM_HandleDecodeResult (int res, const byte *buf)
 	}
 }
 
+// Number of complete source frames that fit the ring and the decoder's scratch buffer.
+// Use a wide product even for small chunks: the source can be 192 kHz or higher.
+static int BGM_ChunkBytes (int frameBytes)
+{
+	const int room = MAX_RAW_SAMPLES - (s_rawend - paintedtime);
+	const int maxFrames = 16384 / frameBytes;
+	const long long frames = (long long)room * bgmstream->info.rate / shm->speed;
+	return room > 0 ? (int)q_min (frames, maxFrames) * frameBytes : 0;
+}
+
+static void BGM_DecodeNow (int bytes, int loop)
+{
+	byte raw[16384];
+	int res = BGM_DecodeChunk (bgmstream, bytes, raw, loop);
+	BGM_HandleDecodeResult (res, raw);
+}
+
 static void BGM_UpdateStreamAsync (void)
 {
-	int	bufferSamples, fileSamples, fileBytes, frameBytes;
-	int	polled, res = 0;
-	void	*readyBuf = NULL;
-	const int loop = (bgmstream->loop && bgmloop) ? 1 : 0;
+	int bytes, frameBytes, polled, res = 0;
+	void *readyBuf = NULL;
+	const int loop = bgmstream->loop && bgmloop;
 
-	if (bgmstream->status != STREAM_PLAY || bgm_pausemask)
+	if (bgmstream->status != STREAM_PLAY || bgmsource.pausemask || !shm || shm->speed <= 0)
 		return;
-
-	if (bgmstream->info.rate <= 0 || bgmstream->info.width <= 0 || bgmstream->info.channels <= 0)
+	if (bgmsource.draining)
+	{
+		if (s_rawend <= paintedtime)
+			BGM_Stop ();
+		return;
+	}
+	if (bgmstream->info.rate <= 0 || bgmstream->info.width < 1 || bgmstream->info.width > 2 ||
+		bgmstream->info.channels < 1 || bgmstream->info.channels > 2)
 	{
 		BGM_Stop ();
 		return;
 	}
-
 	if (bgmvolume.value <= 0.f)
 		return;
-
 	if (s_rawend < paintedtime)
 	{
 		s_rawend = paintedtime;
 		S_RawClear ();
 	}
 
-	frameBytes = bgmstream->info.width * bgmstream->info.channels;
-
-	/* Drain any already-finished async decode chunk first (zero main-thread stall). */
-	polled = VR_MusicAsyncPoll (bgmstream, &res, &readyBuf);
+	// Only block when starved. The same poll takes ownership of the result in both cases.
+	polled = VR_MusicAsyncPoll (bgmstream, &res, &readyBuf, s_rawend == paintedtime);
+	if (polled == 2)
+		return;
 	if (polled == 1)
 	{
-		BGM_HandleDecodeResult (res, (const byte *) readyBuf);
-		if (!bgmstream)
-			return;
-	}
-	else if (polled == 2)
-	{
-		/* Worker still decoding; only wait if the raw ring is completely starved. */
-		if (s_rawend <= paintedtime)
-		{
-			VR_MusicAsyncWait ();
-			polled = VR_MusicAsyncPoll (bgmstream, &res, &readyBuf);
-			if (polled == 1)
-			{
-				BGM_HandleDecodeResult (res, (const byte *) readyBuf);
-				if (!bgmstream)
-					return;
-			}
-		}
-		else
+		BGM_HandleDecodeResult (res, (const byte *)readyBuf);
+		if (!bgmstream || bgmsource.draining)
 			return;
 	}
 
-	/* Compute how much more PCM the raw ring can accept and prefetch the next chunk asynchronously. */
-	bufferSamples = MAX_RAW_SAMPLES - (s_rawend - paintedtime);
-	if (bufferSamples <= 0)
-		return;
-	fileSamples = bufferSamples * bgmstream->info.rate / shm->speed;
-	if (fileSamples <= 0)
-		return;
-	fileBytes = fileSamples * frameBytes;
-	if (fileBytes > 16384)
-		fileBytes = (16384 / frameBytes) * frameBytes;
-	if (fileBytes < frameBytes)
-		return;
-
-	/* On initial start (raw ring empty), decode synchronously once so playback starts without a 1-frame gap, then kick async. */
-	if (s_rawend <= paintedtime)
+	frameBytes = bgmstream->info.width * bgmstream->info.channels;
+	bytes = BGM_ChunkBytes (frameBytes);
+	if (s_rawend == paintedtime && bytes)
 	{
-		byte raw[16384];
-		res = BGM_DecodeChunk (bgmstream, fileBytes, raw, loop);
-		BGM_HandleDecodeResult (res, raw);
-		if (!bgmstream)
+		// Prime the first frame synchronously, then prefetch while it plays.
+		BGM_DecodeNow (bytes, loop);
+		if (!bgmstream || bgmsource.draining)
 			return;
-		bufferSamples = MAX_RAW_SAMPLES - (s_rawend - paintedtime);
-		fileSamples = bufferSamples > 0 ? bufferSamples * bgmstream->info.rate / shm->speed : 0;
-		fileBytes = fileSamples * frameBytes;
-		if (fileBytes > 16384)
-			fileBytes = (16384 / frameBytes) * frameBytes;
-		if (fileBytes < frameBytes)
-			return;
+		bytes = BGM_ChunkBytes (frameBytes);
 	}
-
-	if (!VR_MusicAsyncKick (bgmstream, fileBytes, BGM_DecodeChunk, loop))
-	{
-		/* No worker pool (early init/dedicated): fall back to synchronous decode. */
-		byte raw[16384];
-		res = BGM_DecodeChunk (bgmstream, fileBytes, raw, loop);
-		BGM_HandleDecodeResult (res, raw);
-	}
+	if (bytes && !VR_MusicAsyncKick (bgmstream, bytes, BGM_DecodeChunk, loop))
+		BGM_DecodeNow (bytes, loop); // no worker pool during early startup
 }

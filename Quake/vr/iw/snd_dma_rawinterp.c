@@ -1,24 +1,20 @@
 // QVR: linear-interpolated streaming music resampling with persistent fractional phase across chunks.
 // Included by snd_dma.c (one translation unit). Not compiled on its own (Quake/vr/iw/README.md; IRONWAIL_DIFF.md).
 
-// seat-shared: streaming music resampler phase and previous-chunk tail sample (reset on stop or underrun)
-static double	s_rawfrac;
-static int		s_rawprev[2];
-static qboolean	s_rawhaveprev;
-
 void S_RawClear (void)
 {
-	s_rawfrac = 0.0;
-	s_rawprev[0] = s_rawprev[1] = 0;
-	s_rawhaveprev = false;
+	if (!shm)
+		return;
+	shm->rawfrac = 0.0;
+	shm->rawprev[0] = shm->rawprev[1] = 0;
 }
 
 static inline void S_RawReadSample (const byte *data, int idx, int width, int channels, int *outL, int *outR)
 {
 	if (idx < 0)
 	{
-		*outL = s_rawprev[0];
-		*outR = s_rawprev[1];
+		*outL = shm->rawprev[0];
+		*outR = shm->rawprev[1];
 		return;
 	}
 	if (width == 2)
@@ -100,18 +96,15 @@ static void S_RawSamplesInterp (int samples, int rate, int width, int channels, 
 				s_rawsamples[dst].right = r * intVolume;
 			}
 		}
-		S_RawReadSample (data, samples - 1, width, channels, &s_rawprev[0], &s_rawprev[1]);
-		s_rawhaveprev = true;
 		return;
 	}
 
 	{
 		const double step = (double) rate / (double) shm->speed;
-		double pos = s_rawfrac;
+		double pos = shm->rawfrac;
 		const double limit = (double) (samples - 1);
 
-		if (!s_rawhaveprev && pos < 0.0)
-			pos = 0.0;
+		int lastL, lastR; // a negative phase always refers to the previous chunk's last sample
 
 		while (pos <= limit)
 		{
@@ -128,8 +121,9 @@ static void S_RawSamplesInterp (int samples, int rate, int width, int channels, 
 			s_rawsamples[dst].right = (int) ((r0 + (r1 - r0) * frac) * intVolume);
 			pos += step;
 		}
-		S_RawReadSample (data, samples - 1, width, channels, &s_rawprev[0], &s_rawprev[1]);
-		s_rawhaveprev = true;
-		s_rawfrac = pos - (double) samples;
+		S_RawReadSample (data, samples - 1, width, channels, &lastL, &lastR);
+		shm->rawprev[0] = lastL;
+		shm->rawprev[1] = lastR;
+		shm->rawfrac = pos - (double) samples;
 	}
 }

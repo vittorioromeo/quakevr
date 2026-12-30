@@ -107,6 +107,13 @@ typedef struct
 	unsigned char	*buffer;
 	short	*carry;		/* QVR: a sound the device's callback mixes in (vr/iw/snd_sdl_carry.c): mono, at its rate */
 	int	carrylength, carrypos;	/* QVR */
+	// QVR BEGIN: shared playback device and its mix history, reset with the DMA buffer
+	unsigned int	device;
+	float	musictarget, musicgain;
+	float	desk_water[2];
+	double	rawfrac;
+	int	rawprev[2];
+	// QVR END
 } dma_t;
 
 /* !!! if this is changed, it must be changed in asm_i386.h too !!! */
