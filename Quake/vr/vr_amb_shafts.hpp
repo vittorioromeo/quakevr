@@ -76,7 +76,7 @@ void drawTranslucent();
 
 // Whether light shafts may be drawn here (questdefaults, his call 2026-12-07: "Disable light shaft on quest"): false on
 // Android (and the PC's fake-Android mode, -fakeandroid), whatever vr_amb_shafts holds (a config from a PC, a preset):
-// the level is 0 there, the sun volume never baked; its menu row greyed.
+// the level is 0 there and its menu row greyed. Motes can still use the sun volume.
 [[nodiscard]] bool allowed();
 
 } // namespace qvr::ambshafts

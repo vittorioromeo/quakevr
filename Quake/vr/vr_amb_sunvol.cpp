@@ -23,6 +23,7 @@
 #include "sys.h"
 
 #include "tunables/vr_tunables_amb.hpp"
+#include "vr_amb_shafts.hpp"
 #include "vr_api_render.h"
 #include "vr_engine_render.hpp"
 #include "vr_glutil.hpp"
@@ -639,7 +640,8 @@ void bake(const qmodel_s* m, const glm::vec3& sun)
     baked.w          = w;
     baked.origin     = origin;
     st.workMegabytes = static_cast<float>(workBytes()) / (1024.f * 1024.f);
-    if (baked.litLo.x <= baked.litHi.x)
+    // Motes still need the light volume on Android. Only shafts read the separate dust texture.
+    if (allowed() && baked.litLo.x <= baked.litHi.x)
     {
         bakeDust(work.kinds);
     }
