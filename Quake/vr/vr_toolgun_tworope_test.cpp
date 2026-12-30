@@ -421,7 +421,8 @@ void twoPointTestFrame()
                 twoTestNext(40);
             }
             break;
-        case 40: // the map loaded again: each one back from the companion file, as it was strung
+        case 40: // map reload from the companion file
+        case 42: // load from a save
             if (mem::serverWorldGeneration() != t.worldsAt && twoTestIn() && t.frames >= 2)
             {
                 bool all = true;
@@ -433,7 +434,7 @@ void twoPointTestFrame()
                 }
                 if (all || t.frames >= 216)
                 {
-                    twoTestNext(41);
+                    twoTestNext(t.stage + 1);
                 }
             }
             break;
@@ -463,23 +464,7 @@ void twoPointTestFrame()
             Cbuf_AddText(va("save %s\nload %s\n", Cmd_Quote(twoTestName), Cmd_Quote(twoTestName)));
             twoTestNext(42);
             break;
-        case 42: // loaded: each one there once, where it was, the chain still a chain (the server's, the client's)
-            if (mem::serverWorldGeneration() != t.worldsAt && twoTestIn() && t.frames >= 2)
-            {
-                bool all = true;
-                for (int k = 0; k < twoTestCaseCount; k++)
-                {
-                    glm::vec3 top{0.f};
-                    const int num = twoTestFind(k);
-                    all           = all && num && climbrope::clientPoints(num, top) >= 2;
-                }
-                if (all || t.frames >= 216)
-                {
-                    twoTestNext(43);
-                }
-            }
-            break;
-        case 43:
+        case 43: // Each one there once, where it was, the chain still a chain on the server and client.
             for (int k = 0; k < twoTestCaseCount; k++)
             {
                 int        count = 0;
