@@ -249,6 +249,7 @@ void SV_ClearWorld (void)
 
 	memset (sv_areanodes, 0, sizeof(sv_areanodes));
 	sv_numareanodes = 0;
+	sv_areaarrays.linkSerial = 0; // QVR: new solid lists
 	for (int i = 0; i < AREA_NODES; i++) // QVR BEGIN: (their memory kept)
 		sv_areaarrays.nodes[i].count = 0;
 	VR_FindRadius_Reset (); // QVR: nothing linked: findradius tests every edict until it is linked again
@@ -739,10 +740,22 @@ void SV_ClipToLinks ( areanode_t *node, moveclip_t *clip )
 	// QVR END
 
 // touch linked edicts
-	for (l = node->solid_edicts.next ; l != &node->solid_edicts ; l = next)
+	// QVR BEGIN: filter dense nodes using their packed boxes (same solid links in the same order).
+	areaentry_t found[CLIP_PACKED_MAX];
+	const int count = SV_ClipCandidates (&sv_areaarrays.nodes[node - sv_areanodes], clip->boxmins, clip->boxmaxs, found);
+	int slot = 0;
+	next = node->solid_edicts.next;
+	while (count < 0 ? next != &node->solid_edicts : slot < count)
 	{
-		next = l->next;
-		touch = EDICT_FROM_AREA(l);
+		if (count < 0)
+		{
+			l = next;
+			next = l->next;
+			touch = EDICT_FROM_AREA(l);
+		}
+		else
+			touch = found[slot++].ent;
+		// QVR END
 		// QVR BEGIN (questopt5): a sight line meets only BSP models (the rules below pass every other entity for it: a shot
 		// target's cube and a dropped item's shape are for shots and missiles, the corpse and contact rules then the
 		// MOVE_NOMONSTERS line): skipped here before those calls (AD's woken maps: ~80 entities a line)

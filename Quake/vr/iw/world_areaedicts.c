@@ -60,14 +60,11 @@ static void SV_AreaEdictsUnorderedR (areanode_t *node, const float *mins, const 
 
 	for (i = 0; i < a->count; i++)
 	{
-		const float *b = a->boxes[i];
-		// Read all six packed bounds together. A rejection takes one branch, whichever axis separated them.
-		if ((mins[0] > b[3]) | (mins[1] > b[4]) | (mins[2] > b[5]) |
-			(maxs[0] < b[0]) | (maxs[1] < b[1]) | (maxs[2] < b[2]))
+		if (SV_AreaOutside (mins, maxs, a->boxes[i]))
 			continue;
 		if (*listcount == listspace)
 			return;
-		list[(*listcount)++] = a->ents[i];
+		list[(*listcount)++] = a->ents[i].ent;
 	}
 
 	if (node->axis == -1)
