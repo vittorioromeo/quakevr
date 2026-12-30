@@ -6,23 +6,25 @@ static void R_AddBModelPassCalls (int from, int to, textype_t texbegin, textype_
 
 /*
 =============
-R_BModelMarked -- QVR
+R_BModelMarkPart -- QVR
 
-Whether a mark can show on a batch of brush entities (instances filled from `baseinst` on): those that take the live ones
+The batch for a brush model. Unmarked (1), marked (2), and when split further, carved (3). Marks include live ones
 (the boxes made in the game, the map's own entities carved as the world: retro[3]), or a baked page on one of its faces.
 A held prop's blood and the grab's glow count too: the program without the marks' code draws neither.
 =============
 */
-static qboolean R_BModelMarked (const qmodel_t *model, int baseinst, int numinst)
+static int R_BModelMarkPart (const qmodel_t *model, int baseinst, int numinst)
 {
+	bool marked = false;
 	int i;
 	for (i = 0; i < numinst; i++)
 	{
 		const bmodel_gpu_instance_t *inst = &bmodel_instances[baseinst + i];
-		if (inst->retro[3] > 0.f || inst->wound[0] > 0.f || inst->glow > 0.f)
-			return true;
+		if (r_litreuse.carved && inst->retro[3] == 2.f)
+			return 3;
+		marked |= inst->retro[3] > 0.f || inst->wound[0] > 0.f || inst->glow > 0.f;
 	}
-	return VR_WorldModelMarked (model) != 0;
+	return marked || VR_WorldModelMarked (model) ? 2 : 1;
 }
 
 /*
@@ -57,13 +59,15 @@ static void R_PlanParts (int from, int to, brushpass_t pass, qvk_state state, ui
 			 (program == QVK_WORLD_UNLIT_AT (dither, QVK_WORLD_UNLIT_MODE_SOLID, 0) || program == QVK_WORLD_UNLIT_DECAL_RETRO_AT (dither, 0)))
 		first = QVK_WORLD_UNLIT_NOMARKS_AT (dither, 0);
 
-	for (k = first ? 1 : 0; k <= (first ? 2 : 0); k++)
+	const bool carved = first && pass == BP_SOLID && r_litreuse.carved;
+	for (k = first ? 1 : 0; k <= (first ? 2 + carved : 0); k++)
 	{
 		bmodel_batch_t *b;
 		state.program = k == 1 ? first : program;
 		b = R_BeginBatch (BL_OPAQUE, state);
 		b->depth = depth;
 		b->solid = pass == BP_SOLID;
+		b->uncarved = carved && k != 3;
 		bplan.part = k;
 		R_AddBModelPassCalls (from, to, texbegin, texend, pass);
 		bplan.part = 0;

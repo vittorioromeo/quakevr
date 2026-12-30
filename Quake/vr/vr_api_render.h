@@ -152,10 +152,11 @@ extern "C"
     const unsigned char* VR_GeomodViewVis(const unsigned char* vis, const float* org, const struct qmodel_s* world);
     void                 VR_PermDecalsLayout(
         void); // R_BuildBModelVertexBuffer: the world's faces laid out for the permanent decals' layer (vr_permdecals.cpp)
-    void VR_PermDecalsVertex(const struct qmodel_s* m,
-                             int                    surface,
-                             const float*           pos,
-                             float out[4]); // ... a vertex's coordinates in it (glvert_t.grime; zero: none)
+    void            VR_PermDecalsVertex(const struct qmodel_s* m,
+                                        int                    surface,
+                                        const float*           pos,
+                                        float out[4]); // ... a vertex's coordinates in it (glvert_t.grime; zero: none)
+    const unsigned* VR_WorldCarvedSurfaces(int words); // faces that need the hole test, or NULL without holes
     void VR_WorldMarkedSurfaces(unsigned* bits, int words); // R_WorldMarkSplit: the map's faces with a mark on them
                                                             // this frame (live or baked), a bit each, into bits
     int VR_WorldModelMarked(const qmodel_t* m); // R_BModelMarked: nonzero: a baked mark on a face of the map's brush model m

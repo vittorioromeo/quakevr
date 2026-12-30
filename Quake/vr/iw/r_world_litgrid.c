@@ -12,7 +12,7 @@ static qboolean r_world_litbmodels;
 // QVR: C4w, which of the world's lit commands can get a surface this view (R_WorldLitTextures): only those are drawn
 // (on ES each command is a draw of its own: the empty ones cost 18 draws on e1m2's start); from each leaf's box round
 // its surfaces' boxes (R_WorldLitLeavesBuild, at the map's load)
-static byte *r_world_littex;		// a byte a lit command: 1 drawn
+static byte *r_world_littex;		// a byte per lit command: 1 drawn, 2 also needs hole tests
 static struct { // QVR: R_WorldLitTextures' last inputs (questperf: the second eye's, still lights' answer reused)
 	qboolean	valid;
 	int			count;			// its spheres
@@ -20,6 +20,7 @@ static struct { // QVR: R_WorldLitTextures' last inputs (questperf: the second e
 	vec4_t		spheres[QVR_WORLD_LIT_SPHERES];
 	byte		*vis;			// the view's PVS, a bit a leaf
 	size_t		viscap;
+	bool		carved;			// R_WorldMarkSplit also separated the commands that can have holes
 	size_t		marksplit;		// this view's: the world split by its marks instead (R_WorldMarkSplit): their bits' bytes, else 0
 } r_litreuse; // seat-shared: the renderer's lit-world reuse
 static int r_world_littexcap; // seat-shared: the renderer's lit texture's size

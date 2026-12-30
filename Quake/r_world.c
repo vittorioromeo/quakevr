@@ -314,6 +314,7 @@ void R_MarkSurfaces (const r_view_t *v) // QVR: the view: its eyes, its frustum
 	r_world_litskip = false;
 	r_world_litbmodels = false;
 	r_litreuse.marksplit = 0;
+	r_litreuse.carved = false;
 	r_markpending = gl_bmodel_litcmd_first >= 0;
 
 	R_AddStaticModels (vis);
@@ -408,6 +409,7 @@ typedef struct bmodel_batch_s {
 	uint16_t	oit;			// BL_TRANSLUCENT: its program in the OIT targets
 	uint16_t	depth;			// BL_OPAQUE: its program in the depth pre-pass, 0: not in it
 	uint8_t		list;
+	bool		uncarved;		// this batch cannot reach any carved box
 	bool		solid;			// BL_OPAQUE: not a fence (vr_world_fragments counts these)
 	bool		noshade;		// only in the pre-pass (vr_debug_group_draw)
 	int			meshcmds;		// indirect commands sharing one wave mesh material, or 0 for ordinary draws
@@ -442,7 +444,7 @@ static struct { // seat-shared: the view's that is drawn now, made again by each
 	bool					foam, refract;	// what the current liquid pass reads
 	// what R_AddBModelPassCalls leaves out:
 	int						relief;		// 0 nothing, 1 what has no parallax relief, 2 what has it (R_PlanSolid)
-	int						part;		// C4v, the split by surface: 0 nothing, 1 the lit part, 2 the unlit part
+	int						part;		// 0 all, 1 unlit or unmarked, 2 lit or marked, 3 marked with hole tests
 	int						stage;		// VR_GroupDrawSkip's: 1 the depth pre-pass, 2 the shading
 	bool					prepass;	// the opaque solids' depth first
 	bool					split;		// drawn split by the relief
@@ -873,7 +875,12 @@ static void R_AddBModelPassCalls (int from, int to, textype_t texbegin, textype_
 			continue;
 		texture_t *off = offbuttons && !isworld ? VR_OffButtonTexture (e) : NULL; // (hubmode)
 		// its part of a split (bplan.part): by a mark on it, else by the lights
-		const qboolean second = r_litreuse.marksplit ? bplan.part && !isworld && R_BModelMarked (model, baseinst, numinst) : r_world_litbmodels;
+		if (bplan.part && !isworld)
+		{
+			const int part = r_litreuse.marksplit ? R_BModelMarkPart (model, baseinst, numinst) : 1 + r_world_litbmodels;
+			if (bplan.part != part)
+				continue;
+		}
 
 		for (j = model->texofs[texbegin]; j < model->texofs[texend]; j++)
 		{
@@ -881,13 +888,14 @@ static void R_AddBModelPassCalls (int from, int to, textype_t texbegin, textype_
 			// QVR: split by surface (C4v): its lit command too, or alone
 			if (isworld && (r_world_litsplit >= 0 || r_litreuse.marksplit) && j < gl_bmodel_litcmd_count)
 			{
-				if (bplan.part != 2)
+				const int need = r_world_litskip ? r_world_littex[j] : 1;
+				if (bplan.part <= 1)
 					R_AddBModelCall (model->firstcmd + j, baseinst, numinst, pass != BP_SHOWTRIS ? R_TextureAnimation (t, frame) : 0, zfix, e);
-				if (bplan.part != 1 && (!r_world_litskip || r_world_littex[j])) // (C4w: a lit command no sphere can fill: not drawn)
+				if (need && (!bplan.part || bplan.part == 1 + need)) // (C4w: a lit command no sphere can fill: not drawn)
 					R_AddBModelCall (gl_bmodel_litcmd_first + j, baseinst, numinst, pass != BP_SHOWTRIS ? R_TextureAnimation (t, frame) : 0, zfix, e);
 				continue;
 			}
-			if (bplan.part && (isworld ? bplan.part == 2 : (bplan.part == 2) != second)) // QVR: not in this part
+			if (isworld && bplan.part > 1) // QVR: not in this part
 				continue;
 			R_AddBModelCall (model->firstcmd + j, baseinst, numinst, pass != BP_SHOWTRIS ? (off && t->anim_total ? off : R_TextureAnimation (t, frame)) : 0, zfix, e);
 		}
@@ -1323,7 +1331,6 @@ static void R_DrawBModelBatch (qvk_cmd *c, const bmodel_batch_t *b, const qvk_st
 static void R_DrawBModelList (qvk_cmd *c, const r_view_t *v, bmodel_list_t list, bool solid)
 {
 	int i;
-	qvk_constants (bplan.settings);
 	for (i = 0; i < bplan.numbatches; i++)
 	{
 		const bmodel_batch_t *b = &bplan.batches[i];
@@ -1342,6 +1349,7 @@ static void R_DrawBModelList (qvk_cmd *c, const r_view_t *v, bmodel_list_t list,
 		}
 		else if (list != BL_TRANSLUCENT && v->motion.id) // QVR: moving brush models' and the liquids' motion vectors (vr/vr_temporal.cpp)
 			state.flags |= QVK_MOTION;
+		qvk_constants (b->uncarved ? bplan.settings & ~QVK_SET_WORLD_CARVED : bplan.settings);
 		R_DrawBModelBatch (c, b, &state, (qvk_block_sky_cubemap) {0}, sizeof (qvk_block_world), QVK_RANGE_FULL);
 	}
 	qvk_constants (0);

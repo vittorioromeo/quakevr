@@ -2378,6 +2378,8 @@ struct ReachBits
 {
     za::Vector<za::U32> vertices; // the base, and the faces a listed mark reaches (the shader's)
     za::Vector<za::U32> surfaces; // those faces, a bit a surface of the map (VR_WorldMarkedSurfaces)
+    za::Vector<za::U32> carved;   // faces that could meet a promoted box (VR_WorldCarvedSurfaces)
+    unsigned            carveVersion{};
 };
 ReachBits           worldReachBits;    // seat-shared: the last grid's
 za::Vector<za::U32> worldReachStamp;   // seat-shared: each world surface: the build that found a mark reaching it
@@ -2541,12 +2543,13 @@ void worldReachFace(za::U32 index, const ReachQuery& q)
 }
 
 // The faces of the world's BSP in the query's box (those on the planes it straddles).
-void worldReachNode(mnode_t* node, const ReachQuery& q)
+template <class Visit>
+void worldReachNode(mnode_t* node, float* lo, float* hi, const Visit& visit)
 {
     const qmodel_t* m = cl.worldmodel;
     while (node && node->contents >= 0)
     {
-        const int side = BoxOnPlaneSide(const_cast<float*>(q.lo), const_cast<float*>(q.hi), node->plane);
+        const int side = BoxOnPlaneSide(lo, hi, node->plane);
         if (side == 1)
         {
             node = node->children[0];
@@ -2562,10 +2565,10 @@ void worldReachNode(mnode_t* node, const ReachQuery& q)
             const unsigned at = node->firstsurface + i;
             if (static_cast<int>(at) < m->numsurfaces)
             {
-                worldReachFace(at, q);
+                visit(at);
             }
         }
-        worldReachNode(node->children[0], q);
+        worldReachNode(node->children[0], lo, hi, visit);
         node = node->children[1];
     }
 }
@@ -2600,7 +2603,7 @@ void worldReachMark(const WorldDecal& w, ReachedFaces& out)
         q.lo[a] = q.c[a] - half[a];
         q.hi[a] = q.c[a] + half[a];
     }
-    worldReachNode(cl.worldmodel->nodes, q);
+    worldReachNode(cl.worldmodel->nodes, q.lo, q.hi, [&](unsigned i) { worldReachFace(i, q); });
 }
 
 // The reach bits for the grid just listed: the base, and each listed mark's faces.
@@ -3641,6 +3644,7 @@ void clear()
     pitEnd     = 0;
     gibs.clear();
     holes.clear();
+    worldReachBits.carved.clear();
     // What the spots marked have taken (a stack of scorches or burns, a blow just now), and the limbs seen, with them.
     for (glm::vec3& at : flameHits)
     {
@@ -4060,6 +4064,40 @@ extern "C" void VR_DecalsFrame(float clock[4])
     // 2: with no permanent layer to bake them the marks stay live, and darken and dry in their own time (DecalsAt).
     clock[2] = (r_perf_mask & 16777216) ? 0.f : (permdecals::on() ? 1.f : 2.f);
     clock[3] = static_cast<float>(retro::categorySet(retro::Category::Decals)); // their retro set (0 none)
+}
+
+// Use the same BSP walk as live marks. A box can only cut a face on a plane
+// it straddles. Include one unit of slack for rounding at brush boundaries.
+extern "C" const unsigned* VR_WorldCarvedSurfaces(int words)
+{
+    using namespace qvr::decals;
+    const int count = qvr::geomod::boxCount();
+    if (!count)
+        return nullptr;
+    auto& bits = worldReachBits.carved;
+    if (worldReachBits.carveVersion != qvr::geomod::version() || bits.size() != static_cast<za::SizeT>(words))
+    {
+        bits.assign(static_cast<za::SizeT>(words), 0u);
+        for (int k = 0; k < count; ++k)
+        {
+            glm::vec3 lo, hi;
+            qvr::geomod::box(k, lo, hi);
+            lo -= 1.f;
+            hi += 1.f;
+            worldReachNode(cl.worldmodel->nodes,
+                           &lo.x,
+                           &hi.x,
+                           [&](unsigned i)
+            {
+                const msurface_t& s = cl.worldmodel->surfaces[i];
+                if (s.mins[0] <= hi.x && s.maxs[0] >= lo.x && s.mins[1] <= hi.y && s.maxs[1] >= lo.y &&
+                    s.mins[2] <= hi.z && s.maxs[2] >= lo.z)
+                    bits[i >> 5] |= 1u << (i & 31u);
+            });
+        }
+        worldReachBits.carveVersion = qvr::geomod::version();
+    }
+    return bits.data();
 }
 
 // R_WorldMarkSplit (r_world_marksplit.c), after VR_DecalsFrame and VR_PermDecalsFrame: the map's faces with a mark on them,
