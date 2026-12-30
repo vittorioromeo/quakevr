@@ -344,9 +344,14 @@ float R_WaterAlphaForEntityTextureType (entity_t *ent, textype_t type)
 		entalpha = R_WaterAlphaForTextureType(type);
 	else
 		entalpha = ENTALPHA_DECODE(ent->alpha);
-	// QVR: a teleporter's surface fades (VR_TeleportOpacity)
+	// LiquidGatePicture makes both faces opaque as soon as the picture starts fading in.
+	// Write depth then, so the hub's translucent lights and particles stay on their side.
 	if (type == TEXTYPE_TELE)
+	{
+		if (r_framedata.gatepicture[0][3] > 0.f && ent && VR_GatePictureModel (ent->model))
+			return 1.f;
 		entalpha *= VR_TeleportOpacity ();
+	}
 	return entalpha;
 }
 

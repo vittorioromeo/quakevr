@@ -489,7 +489,8 @@ extern "C"
                                // // teleporters (vr_portals.cpp): the view through the gate moved there (R_RenderView)
     void VR_PortalPVSOrigin(float origin[3]); // ... where its PVS is taken round, near a liquid's or a gate's face (R_MarkSurfaces)
     void VR_PortalFrameData(float plane[8][4], float mins[8][4], float maxs[8][4]); // ... the side shown in this view (VR_WaterView)
-    float   VR_TeleportOpacity(void);    // starry surface opacity in the current view
+    float   VR_TeleportOpacity(void); // starry surface opacity in the current view
+    bool    VR_GatePictureModel(const struct qmodel_s* model);
     qvk_tex VR_GatePictureTexture(void); // the hub gate's picture of where it leads (0: none; vr_gatepicture.cpp)
     void    VR_GatePictureBefore(void);  // SCR_UpdateScreen: before the frame's views (the entities without the hands)
     void    VR_GatePictureAfter(void);   // ... and after them: the picture taken, read, shown

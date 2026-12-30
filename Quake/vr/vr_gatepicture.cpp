@@ -111,8 +111,8 @@ struct Spot // an info_player_start
 
 struct Gate // the hub's gate: its teleport faces' box, the picture's eye in its plane
 {
-    bool      found = false;
-    glm::vec3 mins{0.f}, maxs{0.f}, eye{0.f};
+    const qmodel_t* model = nullptr;
+    glm::vec3       mins{0.f}, maxs{0.f}, eye{0.f};
 };
 
 enum class Shown
@@ -667,7 +667,7 @@ void pollPacking()
     forEachMapEntity(world,
                      [&](const MapEntity& e)
     {
-        const qmodel_t* m = !gate.found && e.submodel > 0 && !ZA_STRCMP(e.classname, "func_illusionary")
+        const qmodel_t* m = !gate.model && e.submodel > 0 && !ZA_STRCMP(e.classname, "func_illusionary")
                                 ? Mod_ForName(va("*%d", e.submodel), false)
                                 : nullptr;
         if (!m)
@@ -688,7 +688,7 @@ void pollPacking()
         const glm::vec3 mid = (mins + maxs) * 0.5f;
         if (mins.x <= maxs.x && glm::all(glm::greaterThan(mid, lo)) && glm::all(glm::lessThan(mid, hi)))
         {
-            gate.found = true;
+            gate.model = m;
             gate.mins  = mins;
             gate.maxs  = maxs;
             gate.eye   = glm::vec3{mid.x, mid.y, mins.z + standingEye};
@@ -804,7 +804,7 @@ void hubFrame(const client_state_t& client)
     {
         return;
     }
-    if (st.gate.found)
+    if (st.gate.model)
     {
         const int choice = chosenCampaign();
         if (choice != st.choice)
@@ -853,7 +853,7 @@ void command_f()
         return;
     }
     Con_Printf("gate picture: gate %s, wanted %s, shown %s%s\n",
-               st.gate.found ? va("at %.0f %.0f %.0f", st.gate.eye.x, st.gate.eye.y, st.gate.eye.z) : "none",
+               st.gate.model ? va("at %.0f %.0f %.0f", st.gate.eye.x, st.gate.eye.y, st.gate.eye.z) : "none",
                st.wanted.campaign >= 0 ? st.wanted.name : "nothing",
                shownText(),
                st.hidden ? " (off)" : "");
@@ -933,7 +933,7 @@ const char* firstMap(int choice)
 
 void refresh(int campaign)
 {
-    if (st.gate.found && st.wanted.campaign == campaign)
+    if (st.gate.model && st.wanted.campaign == campaign)
     {
         st.wanted   = placeOf(campaign);
         st.nextLook = 0.0;
@@ -946,7 +946,7 @@ bool gatePlace(glm::vec3& eye, glm::vec3& ahead)
     const glm::vec3 size = st.gate.maxs - st.gate.mins;
     eye                  = st.gate.eye;
     ahead                = size.x < size.y ? glm::vec3{1.f, 0.f, 0.f} : glm::vec3{0.f, 1.f, 0.f};
-    return possible() && st.gate.found && st.hubGeneration == worldGeneration();
+    return possible() && st.gate.model && st.hubGeneration == worldGeneration();
 }
 
 qvk_image carry()
@@ -1056,10 +1056,15 @@ void frameData(float picture[4][4])
     }
     picture[0][3] = show ? static_cast<float>(za::clamp((realtime - st.readyAt) / fadeSeconds, 0.0, 1.0)) : 0.f;
     picture[1][3] = picture[2][3] = 0.f;
-    picture[3][3] = st.gate.found && st.hubGeneration == worldGeneration() ? gatetransition::archGlow() : 0.f;
+    picture[3][3] = st.gate.model && st.hubGeneration == worldGeneration() ? gatetransition::archGlow() : 0.f;
 }
 
 } // namespace qvr::gatepicture
+
+extern "C" bool VR_GatePictureModel(const qmodel_t* model)
+{
+    return model && model == qvr::gatepicture::st.gate.model;
+}
 
 // VR_Portals_Gather: the hub gate's picture for its teleport faces (QVK_VI_GATE_PICTURE; 0: none).
 extern "C" qvk_tex VR_GatePictureTexture(void)
