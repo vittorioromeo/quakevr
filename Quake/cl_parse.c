@@ -367,6 +367,11 @@ static void CL_ParseServerInfoRun (void)
 //          it will be hidden in CL_SignonReply.
 	if (cls.demoplayback)
 		SCR_BeginLoadingPlaque();
+	// QVR BEGIN: a changelevel can leave a frame between the loading plaque and serverinfo.
+	// Stop the old map's channels before forgetting their owners. Only the first seat owns the mixer.
+	else if (!CL_SeatHeadless ())
+		S_StopAllSounds (false);
+	// QVR END
 
 //
 // wipe the client_state_t struct

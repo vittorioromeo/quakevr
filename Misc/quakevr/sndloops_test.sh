@@ -16,9 +16,8 @@
 #   the engines to stop instead of a fixed time: ROUND28 "watercrash")
 #   (the flames' loops, Arcane Dimensions' traps/flame_loop.wav and a burning tank's, are entities' loops as these:
 #   stopped by what replaces them or by ED_Free, the removed case).
-# ogre     an armed ogre's chainsaw idles whenever you are near it (ammosmear; the scene ogre_saw_idle): near, far (none),
-#   back after hundreds of other sounds, chasing you from out of sight (the sound at the ogre: placecheck), after a
-#   stroke, after a load near it and far from it, and a map's own ogres (vr_agogre 1).
+# ogre     a calm ogre's chainsaw is off, including on load. After acquiring a target check the loop near and far, back
+#   after hundreds of sounds, chasing from out of sight (placecheck), after a stroke and saving near it and far away.
 # Prints PASS/FAIL; exits 1 on a failure.
 AGENT=$1; WHAT=${2:-weapons saw ogre}; KIT=${KIT:-C:/OHWorkspace/qvr-kit}
 source "$(dirname "$0")/qvrtest.sh"
@@ -28,7 +27,8 @@ give() { echo "vr_weapon_grip_mode 1;vr_mock_hand main 0.2 1.1 -0.3 75 0 0;wait2
 if [[ " $WHAT " == *" weapons "* ]]; then
 	# (vr_chainsaw_drop_run: how long a dropped one's engine runs on: a second here, the waits after a drop past it)
 	# (no weather: the rain's bed is a loop of this client's too, on the level changed to)
-	S="vr_rain 0;vr_chainsaw_drop_run 1;$fresh;$(give 0);$L clientcheck saw_started 2 1;$L check saw_started_sv 2 1;+attack;wait40;$L clientcheck saw_held 2 1"
+	# The drill being checked is the player's. E1M2's replacement ogres can carry drills of their own.
+	S="sv_random_seed 37;vr_agogre 0;vr_rain 0;vr_chainsaw_drop_run 1;$fresh;$(give 0);$L clientcheck saw_started 2 1;$L check saw_started_sv 2 1;+attack;wait40;$L clientcheck saw_held 2 1"
 	S="$S;$L pressure;$L load probe_held 1 1;$L check saw_still_held 2 1"
 	S="$S;-attack;wait40;$L clientcheck saw_letgo 2 1;impulse 47;wait220;$L clientcheck saw_dropped 0;$L check saw_dropped_sv 0"
 	S="$S;$fresh;$(give 1);$L clientcheck drill_started 0;+attack;wait40;$L clientcheck drill_held 2 1"
@@ -54,15 +54,16 @@ if [[ " $WHAT " == *" ogre "* ]]; then
 	for i in $(seq 1 40); do
 		others="$others;play misc/menu1.wav misc/menu2.wav weapons/pkup.wav weapons/lock4.wav items/armor1.wav items/health1.wav misc/r_tele1.wav misc/r_tele2.wav;wait6"
 	done
-	S="$scene;$H ogre_near 1 1 saw_idle;$far;wait30;$H ogre_far 0 0 saw_$others;$near;wait30;$H ogre_back 1 1 saw_idle"
+	S="$scene;$L clientcheck calm 0 0 saw_;save sndcalm;wait5;load sndcalm;wait150;$L clientcheck calm_loaded 0 0 saw_"
 	S="$S;$scene;notarget;wait40;$far;wait8;$start;wait150;$L placecheck ogre_chasing 1 1 saw_;notarget;wait300;$H ogre_after_stroke 1 1 saw_idle"
-	S="$S;$scene;save sndloops1;wait5;load sndloops1;wait150;$H ogre_loaded 1 1 saw_idle"
+	S="$S;$H ogre_near 1 1 saw_idle;$far;wait30;$H ogre_far 0 0 saw_$others;$near;wait30;$H ogre_back 1 1 saw_idle"
+	S="$S;save sndloops1;wait5;load sndloops1;wait150;$H ogre_loaded 1 1 saw_idle"
 	S="$S;$far;wait30;save sndloops2;wait5;load sndloops2;wait150;$near;wait30;$H ogre_loaded_far 1 1 saw_idle"
-	S="$S;vr_agogre 1;map e1m2;wait150;$L clientcheck map_ogres 99 1 saw_idle;$L end sndloops_ogre;toggleconsole;quit"
+	S="$S;vr_agogre 1;map e1m2;wait15;notarget;wait135;$L clientcheck map_ogres 0 0 saw_;$L end sndloops_ogre;toggleconsole;quit"
 	log=$(bash $KIT/run.sh $AGENT -Sound -ExtraArgs "-flatscreenmode" -Script "$S" -QuitOn "sndloops_ogre: \d+ passed" -Timeout 300 \
 		-Filter "^sndloops|TIMEOUT|exit=|Host_Error" 2>&1 | tr -d '\r')
 	grep -a "^sndloops\|TIMEOUT\|Host_Error" <<<"$log" | cut -c1-200
-	expect_verdict "$log" "sndloops_ogre" "an armed ogre's chainsaw idles whenever you are near it"
+	expect_verdict "$log" "sndloops_ogre" "an ogre starts its saw on acquiring a target and keeps it through a load"
 fi
 verdict
 exit $fail
