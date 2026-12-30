@@ -144,6 +144,21 @@ bool validResource(FILE* file, long offset, long length, const char* name)
         cursor += static_cast<za::SizeT>(count);
         return true;
     };
+    // A single record or a group with one interval per entry. A grouped MDL frame also has two bounds.
+    const auto readGroupCount = [&](int headerBytes) -> int
+    {
+        const int type = integer(cursor);
+        if (!advance(4) || (type != 0 && type != 1))
+        {
+            return 0;
+        }
+        if (type == 0)
+        {
+            return 1;
+        }
+        const int count = integer(cursor);
+        return count > 0 && advance(headerBytes + za::I64(count) * 4) ? count : 0;
+    };
     if (!q_strcasecmp(ext, "mdl"))
     {
         if (length < 84 || ZA_MEMCMP(bytes.data(), "IDPO", 4) != 0 || integer(4) != 6)
@@ -159,21 +174,8 @@ bool validResource(FILE* file, long offset, long length, const char* name)
         cursor = 84;
         for (int i = 0; i < skins; ++i)
         {
-            const int type = integer(cursor);
-            if (!advance(4))
-            {
-                return false;
-            }
-            int count = 1;
-            if (type == 1)
-            {
-                count = integer(cursor);
-                if (count <= 0 || !advance(4 + za::I64(count) * 4))
-                {
-                    return false;
-                }
-            }
-            else if (type != 0)
+            const int count = readGroupCount(4);
+            if (!count)
             {
                 return false;
             }
@@ -190,21 +192,8 @@ bool validResource(FILE* file, long offset, long length, const char* name)
         }
         for (int i = 0; i < frames; ++i)
         {
-            const int type = integer(cursor);
-            if (!advance(4))
-            {
-                return false;
-            }
-            int count = 1;
-            if (type == 1)
-            {
-                count = integer(cursor);
-                if (count <= 0 || !advance(12 + za::I64(count) * 4))
-                {
-                    return false;
-                }
-            }
-            else if (type != 0)
+            const int count = readGroupCount(12);
+            if (!count)
             {
                 return false;
             }
@@ -225,21 +214,8 @@ bool validResource(FILE* file, long offset, long length, const char* name)
         cursor = 36;
         for (int i = 0; i < integer(24); ++i)
         {
-            const int type = integer(cursor);
-            if (!advance(4))
-            {
-                return false;
-            }
-            int count = 1;
-            if (type == 1)
-            {
-                count = integer(cursor);
-                if (count <= 0 || !advance(4 + za::I64(count) * 4))
-                {
-                    return false;
-                }
-            }
-            else if (type != 0)
+            const int count = readGroupCount(4);
+            if (!count)
             {
                 return false;
             }
