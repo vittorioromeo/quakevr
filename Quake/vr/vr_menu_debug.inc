@@ -2722,22 +2722,11 @@ za::Vector<Item> pageDebugReports()
     };
 }
 
-// Rebuilds, reloads, debug images, test effects.
-[[nodiscard]] const char* armourStudioStatus()
-{
-    return qvr::armourstudio::status();
-}
-
-[[nodiscard]] const char* armourStudioAnimStatus()
-{
-    return qvr::armourstudio::animStatus();
-}
-
 // The Armour Studio (vr_armourstudio.hpp; docs/vr-port/ARMOUR_STUDIO.md): the armour's plates tweaked by hand, per kind and piece.
 za::Vector<Item> pageArmourStudio()
 {
     return {
-        info(armourStudioStatus),
+        info(qvr::armourstudio::status),
         command("Open the ImGui Window (Flat Screen)", "vr_armourstudio_window open")
             .help("vr_armourstudio_window: this page's rows in a floating window over play (flat screen only), the same studio: "
                   "a change in one shows in the other. Bind a key to vr_armourstudio_window to toggle it; Escape or its X "
@@ -2884,7 +2873,7 @@ za::Vector<Item> pageArmourStudio()
                   "pauldrons' top row as two big plates, the bracers' elbow cop, the shins' knee cop. Off: every plate its own "
                   "(saved as hero \"0\"). The thighs, the helmet and the sleeves have none."),
         header("Animation"),
-        info(armourStudioAnimStatus),
+        info(qvr::armourstudio::animStatus),
         toggle("Play an Animation", vr_armourstudio_anim)
             .help("vr_armourstudio_anim: the subject plays one of its model's animations (its frames grouped by name: stand, "
                   "run, attack, pain, death...), the plates on it as in play; off, it stands still."),
@@ -2911,11 +2900,6 @@ za::Vector<Item> pageArmourStudio()
     };
 }
 
-[[nodiscard]] const char* textureStudioStatus()
-{
-    return qvr::humlook::studioStatus();
-}
-
 [[nodiscard]] const char* textureStudioRowHelp(int)
 {
     return "The skin's palette row (its 8-bit indices / 16) counted as clothes (dyed by the clothes' row), pack (by the pack's "
@@ -2927,7 +2911,7 @@ za::Vector<Item> pageArmourStudio()
 za::Vector<Item> pageTextureStudio()
 {
     za::Vector<Item> items{
-        info(textureStudioStatus),
+        info(qvr::humlook::studioStatus),
         command("Line Up the Type Ahead", "vr_humstudio_lineup")
             .help("vr_humstudio_lineup: six of the type below ahead of you, one per scheme (a shotgun as it is, a rocket "
                   "launcher, the thunderbolt, a flamethrower, a poison sprayer: AD's guns with AD's data; a nailgun, grey), "
@@ -3039,6 +3023,7 @@ za::Vector<Item> pageTextureStudio()
     return items;
 }
 
+// Rebuilds, reloads, debug images, test effects.
 za::Vector<Item> pageDebugTools()
 {
     return {
