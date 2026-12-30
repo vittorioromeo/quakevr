@@ -55,8 +55,10 @@ layout(location=10) flat in vec4 in_uvclamp; // QVR
 layout(location=11) flat in vec4 in_detail; // QVR: detail textures (vr/vr_detail.cpp)
 layout(location=16) flat in float in_aoself; // QVR: dynamic ambient occlusion's own group (vr/vr_ao.cpp)
 layout(location=12) flat in vec4 in_extmat; // QVR: the external maps' numbers (vr/vr_extmaps.cpp)
+#if MODE == WORLDSHADER_SOLID && !QVR_NOMARKS
 layout(location=4) in vec3 in_boxpos; // QVR: a held prop's blood (BoxWounds)
 layout(location=13) flat in vec4 in_wound; // QVR: its box mask: x its layer + 1 (0 none), yz its size in texels, w the blood's opacity
+#endif
 layout(location=14) flat in vec4 in_retro; // QVR: retro textures (common/retro.glsl): xy the texture's Quake size, z the set
 #if !defined(QVR_QUEST) && MODE != 2
 	layout(location=16, component=2) flat in vec2 in_puddle;
@@ -625,9 +627,10 @@ void main()
 	vec3 luxdir = vec3(0.); // QVR: the baked light's real direction (deluxemaps), for its bumps and sheen; 0: none
 #if MODE != WORLDSHADER_WATER
 	float normalmaps = (QVR_SETTINGS & QVR_NO_NORMALMAPS) != 0u ? 0.0 : LightTweak.w;
+	float wet_h = 1.0;
 	if (normalmaps > 0.)
 	{
-		bumped = BumpedNormal(NormalTex_, puv, duvdx, duvdy, dpdx, dpdy, facing, in_extmat.x);
+		bumped = BumpedNormalFrame(NormalTex_, puv, duvdx, duvdy, dpdx, dpdy, facing, LightTweak.w * in_extmat.x, false, wet_h);
 		if (LightTweak.y > 0.)
 		{
 			vec4 lux = (ShadowFlags & 128u) != 0u ? LuxDirection(lmuv, facing, duvdx, duvdy, dpdx, dpdy) : vec4(0.);
@@ -708,7 +711,9 @@ void main()
 		float wet_reach = wet_face * smoothstep(0.35, 0.9, wet_near); // (the rest of the way out: only damp)
 		if (wet_near > 0.0)
 		{
-			float wet_h = (QVR_SETTINGS & QVR_NO_NORMALMAPS) == 0u && LightTweak.w > 0.0 ? textureGrad(NormalTex, QVR_UV(puv), duvdx, duvdy).a : 1.0; // the texel's height
+			// Pools use the smooth height even if the normals came from retro blocks.
+			if (normalmaps > 0.0 && Retro > 0)
+				wet_h = textureGrad(NormalTex, QVR_UV(puv), duvdx, duvdy).a;
 			if (in_puddle.x > 0.0 && facing.z > 0.55 && wet_near > 0.2) // (else the terms before WetPool are 0)
 				wet_pool = wet_face * smoothstep(0.2, 0.5, wet_near) * smoothstep(0.55, 0.8, facing.z) * WetPool(wet_at.xy, wet_h, smoothstep(0.3, 0.9, wet_near));
 			float wet_damp = 0.3 * WetLook.w * wet_face * smoothstep(0.05, 0.35, wet_near) * (1.0 - smoothstep(0.35, 0.9, wet_near)) * min(4.0 * max(WetDims.z, WetDims.w), 1.0);

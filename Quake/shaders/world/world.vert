@@ -16,7 +16,7 @@ QVR_BUFFER(6) readonly buffer CmdCallBuffer { uint cmd_call[]; };
 layout(location=5) in vec3 in_surfacecentre; // QVR: BSP teleporter visual scaling pivot
 layout(location=4) in float in_swellpin; // QVR: the geometric waves' mesh (vr/vr_water.cpp); 0 elsewhere (unset)
 // the world vertex shader's permanent decals (world/permdecals.glsl): their attribute and outputs
-#if !QVR_NOMARKS
+#if !QVR_DEPTH_ONLY && !QVR_NOMARKS
 layout(location=6) in vec4 in_grime; // QVR: the permanent decals' layer (glvert_t.grime): the texel on its face, the face's first page, its pages (across + 4096 down; 0: none)
 layout(location=5) out vec2 out_grime; // QVR
 layout(location=17) flat out vec2 out_grimepages; // QVR
@@ -28,12 +28,11 @@ layout(location=17) flat out vec2 out_grimepages; // QVR
 // would find nothing: the same picture). Past its end (a buffer made before the vertices grew): walked.
 // (questopt5-16 tried a mark box per reached face, tested before the walk: exact, but nothing saved on the Quest: the
 // reached faces' cost is their pixels near the marks, the buckets' lists; QUEST_OPTIMISATIONS.md, "mark box")
-#if MODE == WORLDSHADER_SOLID && !QVR_NOMARKS
+#if !QVR_DEPTH_ONLY && MODE == WORLDSHADER_SOLID && !QVR_NOMARKS
 QVR_VIEW_BUFFER(QVR_VS_DECALREACH) DecalReachBuffer { uint DecalReach[]; };
 #endif // questopt5-15, the faces a live mark reaches (vr/vr_decals.cpp worldReach)
 #include "common/temporal.glsl" // temporal AA's motion vectors (vr/vr_temporal.cpp)
-// The vertex's clip position a frame ago (0: it does not move by itself; the camera's motion comes from the depth).
-layout(location=6) out vec4 out_prevclip;
+
 #ifndef QVR_QUEST // not on the Quest (vr/vr_treesway.hpp)
 #if MODE == WORLDSHADER_ALPHATEST
 #include "ambient/wind.glsl" // the trees' boughs in the wind (vr/vr_treesway.cpp)
@@ -78,6 +77,9 @@ vec3 QvrBoughBent(vec3 p, vec3 root, vec3 bend)
 #endif // the trees' boughs pushed, cut and burnt (vr/vr_treeboughs.cpp)
 
 invariant gl_Position; // QVR: the opaque world's depth pre-pass (glprogs.world_depth) gives the very same depths
+#if !QVR_DEPTH_ONLY
+// The vertex's clip position a frame ago (0: it does not move by itself; the camera's motion comes from the depth).
+layout(location=6) out vec4 out_prevclip;
 layout(location=7) flat out uint out_flags;
 layout(location=15) flat out float out_alpha;
 layout(location=0) out vec3 out_pos;
@@ -102,8 +104,10 @@ layout(location=10) flat out vec4 out_uvclamp; // QVR
 layout(location=11) flat out vec4 out_detail; // QVR: detail textures (vr/vr_detail.cpp)
 layout(location=16) flat out float out_aoself; // QVR: dynamic ambient occlusion (vr/vr_ao.cpp)
 layout(location=12) flat out vec4 out_extmat; // QVR: the external maps' numbers (vr/vr_extmaps.cpp)
+#if MODE == WORLDSHADER_SOLID && !QVR_NOMARKS
 layout(location=4) out vec3 out_boxpos; // QVR: a held prop's blood (BoxWounds): where in its box, a unit its largest side
 layout(location=13) flat out vec4 out_wound; // QVR: its box mask (Instance.wound)
+#endif
 layout(location=14) flat out vec4 out_retro; // QVR: retro textures (common/retro.glsl): xy the texture's Quake size, z the set
 #if !defined(QVR_QUEST) && MODE != 2
 	layout(location=16, component=2) flat out vec2 out_puddle; // QVR: the water's level on it (vr/vr_puddles.cpp, WetPool in world/world.frag)
@@ -112,6 +116,7 @@ layout(location=14) flat out vec4 out_retro; // QVR: retro textures (common/retr
 // the world vertex shader's Quake VR outputs
 	layout(location=4, component=3) out float out_rim; // QVR: 1 + the distance to the shore (the swells' mesh), 0 unknown: the foam
 #endif
+#endif // !QVR_DEPTH_ONLY
 
 void main()
 {
@@ -127,7 +132,11 @@ void main()
 #if MODE == WORLDSHADER_WATER
 	if (LiquidKind(call.flags) == 3u) position = in_surfacecentre + (in_pos - in_surfacecentre) * TeleportLook.x;
 #endif
+#if QVR_DEPTH_ONLY
+	vec3 out_pos = Transform(position, instance);
+#else
 	out_pos = Transform(position, instance);
+#endif
 	QVR_CLIP(1, dot(vec4(out_pos, 1.0), instance.portalclip));
 #if MODE == WORLDSHADER_WATER
 	vec3 surface = LiquidDisplace(out_pos, in_swellpin, LiquidKind(call.flags)); // out_pos stays flat for shading
@@ -223,8 +232,10 @@ void main()
 	out_detail = call.detail; // QVR
 	out_extmat = call.extmat; // QVR
 	out_aoself = instance.aoself; // QVR
+#if MODE == WORLDSHADER_SOLID && !QVR_NOMARKS
 	out_wound = instance.wound; // QVR: a held prop's blood (BoxWounds)
 	out_boxpos = (in_pos - instance.woundbox.xyz) * instance.woundbox.w; // QVR
+#endif
 	out_retro = vec4(call.retro.xy, call.retro.z > 0.0 ? call.retro.z - 1.0 : instance.retro.x, instance.retro.w); // QVR: retro textures (common/retro.glsl); w 1: the world (its decals)
 #if MODE == WORLDSHADER_SOLID && !QVR_NOMARKS
 	if (out_retro.w > 0.5 && DecalClock.z > 0.0)

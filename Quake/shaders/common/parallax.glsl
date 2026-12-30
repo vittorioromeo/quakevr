@@ -19,8 +19,6 @@
 // below the surface, to the height field's bottom (0: none). Also the world's depth pre-pass's bound on it.
 float ParallaxReach(float dist, float cosa, float depth)
 {
-	if (dist >= Parallax.y || depth <= 0.)
-		return 0.;
 	float fade = 1.0 - smoothstep(Parallax.y * 0.75, Parallax.y, dist);
 	if (Parallax2.y > 0.)
 		fade *= smoothstep(Parallax2.z, Parallax2.y, cosa);

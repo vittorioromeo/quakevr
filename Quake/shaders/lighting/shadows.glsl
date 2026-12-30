@@ -218,7 +218,7 @@ float LightSpecular(vec3 n, float ndl, vec3 dir, vec3 toEye)
 // skins are rarely square (512 x 178), and scaled together, a slope along the long side came out a third as steep.
 #include "common/texture_form.glsl"
 // the bumped normal (sampler form from common/texture_form.glsl)
-vec3 BumpedNormalFrame(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float strength, bool axes)
+vec3 BumpedNormalFrame(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float strength, bool axes, out float height)
 {
 	vec3 dp2perp = cross(dpdy, n);
 	vec3 dp1perp = cross(n, dpdx);
@@ -235,6 +235,7 @@ vec3 BumpedNormalFrame(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, ve
 	else
 		k = inversesqrt(max(max(tt, bb), 1e-24));
 	vec4 s = RetroAux(tex, uv, duvdx, duvdy); // QVR: smooth, or the retro textures' blocks (common/retro_samplers.glsl)
+	height = s.a;
 	vec2 m = s.xy * 2.0 - 1.0; // x and y (RG8): z makes it unit length
 	float z = sqrt(max(1.0 - dot(m, m), 0.0025));
 	if (Parallax.w > 0. && s.z > 0.25) // QVR: RGBA maps keep z: the mip's averaged normal, shorter where the normals under it differ (SpecularAA)
@@ -248,11 +249,8 @@ vec3 BumpedNormalFrame(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, ve
 }
 vec3 BumpedNormalK(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float strength)
 {
-	return BumpedNormalFrame(tex, uv, duvdx, duvdy, dpdx, dpdy, n, strength, true);
-}
-vec3 BumpedNormal(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy, vec3 n, float multiplier)
-{
-	return BumpedNormalFrame(tex, uv, duvdx, duvdy, dpdx, dpdy, n, LightTweak.w * multiplier, false);
+	float height;
+	return BumpedNormalFrame(tex, uv, duvdx, duvdy, dpdx, dpdy, n, strength, true, height);
 }
 
 // The baked light on the bumps (vr_normalmap_baked: LightTweak.y): a light from a guessed direction, towards where

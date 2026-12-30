@@ -4,6 +4,8 @@ vec2 ParallaxUV(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy
 {
 	ParallaxDist = 0.;
 	float dist = length(ray);
+	if (dist >= Parallax.y || depth <= 0.)
+		return uv;
 	ray /= max(dist, 1e-3);
 	float cosa = -dot(ray, n); // n faces the eye
 	float det = dot(n, cross(dpdx, dpdy));
@@ -40,8 +42,9 @@ vec2 ParallaxUV(QVR_S tex, vec2 uv, vec2 duvdx, vec2 duvdy, vec3 dpdx, vec3 dpdy
 	}
 	uv -= duv * plane; // where the ray crosses the relief's top; ParallaxDist from the surface: less reach * plane
 	float over_surface = reach * plane;
-	float px = length(duvdx * size), py = length(duvdy * size); // the pixel's footprint in texels, its two ways
-	float lod = max(log2(max(min(px, py), max(px, py) * 0.125)), 0.); // the mip level read (8x anisotropic)
+	vec2 ex = duvdx * size, ey = duvdy * size;
+	float px2 = dot(ex, ex), py2 = dot(ey, ey);
+	float lod = 0.5 * log2(max(1.0, max(min(px2, py2), max(px2, py2) * (1.0 / 64.0))));
 	float texels = length(duv * size) * exp2(-lod); // the texels the ray crosses there
 	steps = min(ceil(steps * mix(2.0, 0.5, cosa)), 64.0);
 	steps = min(steps, max(4.0, ceil(texels * (Parallax2.x > 0. ? 1.0 : 1.5))));
