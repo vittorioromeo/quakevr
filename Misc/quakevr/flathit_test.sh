@@ -25,7 +25,8 @@ judge() { while IFS='|' read -r ok what; do check "$ok" "$what"; done < <(python
 if [[ $SECTIONS == *a* ]]; then
   log=$HERE/scratch/flathit_a.log
   # (A bigger punch than his default, so the picture's move is well past a pixel's rounding: the grunt's hits are 3-5 points.)
-  T="wait4, screenshot, vr_flat_hit_probe, wait3, screenshot, tune vr_flat_hitdir 0, wait2, screenshot, tune vr_flat_hitdir 0.8, wait60, vr_flat_hit_probe, screenshot, tune_reset, echo flathit_done"
+  # Compare the same view with and without the mark. A moving gun or blood spatter can cross the ring.
+  T="wait4, screenshot, vr_flat_hit_probe, wait3, showpause 0, pause, wait2, screenshot, tune vr_flat_hitdir 0, wait2, screenshot, tune vr_flat_hitdir 0.8, pause, wait60, vr_flat_hit_probe, screenshot, tune_reset, echo flathit_done"
   bash $KIT/run.sh $AGENT -Clean -ExtraArgs "-flatscreenmode" -Script "$P; tune vr_flat_hitpunch 6; vr_flat_hit_test $T; $END" -Filter "^flathit" -QuitOn "flathit_done|flathit_timeout" -Out flathit_a.png -Timeout 120 > "$log" 2>&1
   grep -a "^flathit" "$log" | grep -v "^flathit_done" | head -12 | sed 's/^/  /'
   dir=$(shots "$log"); mapfile -t png < <(ls "$dir"/*.png 2>/dev/null | sort | tail -4)
