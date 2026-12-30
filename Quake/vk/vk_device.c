@@ -1375,8 +1375,11 @@ bool qvk_init (const qvk_init_desc *d)
 		why = "This system has no Vulkan: the graphics driver brings it.";
 	if (!why)
 		why = MakeInstance (d);
-	if (!why && COM_CheckParm ("-vkpack") && COM_CheckParm ("-vkpack") + 1 < com_argc)
-		vk_pack_load (com_argv[COM_CheckParm ("-vkpack") + 1]); // (a trial of another pack; it decides how many sets there are)
+	// Trials and replays must use the requested shaders. Falling back to the built-in
+	// pack would silently time the same code on both sides of a comparison.
+	const int packarg = COM_CheckParm ("-vkpack");
+	if (!why && packarg && (packarg + 1 >= com_argc || !vk_pack_load (com_argv[packarg + 1])))
+		why = "Cannot load the shader pack requested with -vkpack. Check the path and rebuild it for this executable.";
 	if (!why)
 		why = PickDevice (bysdl);
 	if (!why)
