@@ -143,6 +143,11 @@ struct ColourRow
     return hsv(p.of(vr_worldtext_hue), 0.6f, 1.f); // (vr_text3d.cpp: the boards' text)
 }
 
+[[nodiscard]] glm::vec3 eliteEyeColour(const ColourProbe& p)
+{
+    return hsv(p.of(vr_elite_eye_hue), 0.97f, 1.f);
+}
+
 // A low-ammo colour (vr_view_weapon.cpp ammoWarnColor): "r g b" (0..1) as typed in the console, else a hue.
 [[nodiscard]] glm::vec3 ammoWarnColour(const ColourProbe& p, const cvar_t& cvar)
 {
@@ -210,6 +215,7 @@ constexpr ColourRow colourRows[] = {
     {&vr_flashlight_hue,        flashlightColour,   "Hue",         "H",     true,  "hue, -1 the player's (HSV, saturation vr_flashlight_saturation)"},
     {&vr_menu_recolor_hue,      menuRecolourColour, "Hue",         "H",     true,  "hue, -1 the player's (full saturation)"},
     {&vr_worldtext_hue,         worldTextColour,    "Hue",         "H",     true,  "hue (HSV, saturation 0.6)"},
+    {&vr_elite_eye_hue,         eliteEyeColour,     "Hue",         "H",     true,  "hue (HSV, saturation 0.97)"},
     {&vr_ammo_color_low,        ammoLowColour,      "Hue",         "H",     true,  "hue, or \"r g b\" 0..1 from the console (kept until the picker moves)"},
     {&vr_ammo_color_empty,      ammoEmptyColour,    "Hue",         "H",     true,  "hue, or \"r g b\" 0..1 from the console (kept until the picker moves)"},
     {&vr_glove_hue,             gloveColour,        "Hue",         "H",     true,  "HSL hue 0..360"},

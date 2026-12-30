@@ -17,11 +17,17 @@
 #include "q_defs.h"
 #include "common.h"
 #include "gl_model.h"
+#include "vr_modelmetadata.hpp"
 
 #include "Zancle/Container/Vector.hpp"
 #include "Zancle/String/String.hpp"
 
 struct entity_s;
+
+namespace qvr
+{
+class SeatCtx;
+}
 
 namespace qvr::humlook
 {
@@ -29,9 +35,8 @@ namespace qvr::humlook
 inline constexpr int maxKinds = 8; // armed monster rows (QC VR_AM_*: grunt .. death knight, AD's two knights, ogre)
 inline constexpr int maxCategories = 16;   // weapon categories (QC VR_HUM_CAT_*; 0 none)
 inline constexpr int partPack      = 4096; // a look's part bit: its worn backpack (else its body)
-// A look's elite bit (QC vr_attrs.qc VR_HUM_LOOK_ELITE; archive/ROUND26.md, "elite"): its clothes dyed by the table's "elite"
-// row (category catElite) instead of its weapon's, pulsing (vr_elite_pulse); its pack keeps its weapon's colour (the
-// elite's pack row where the weapon has none). Sent with the look (QVR_SVC_HUMLOOK's short): an older client ignores it.
+// The elite bit travels with the look (QVR_SVC_HUMLOOK). Each client chooses emissive eyes or the original gold
+// outline and pulsing clothes (catElite). With eyes, both clothes and pack keep their weapon colours.
 inline constexpr int eliteBit = 8192;
 // A look's dead bit (the engine's alone, never QC's field: stateOf adds it to an elite's look, or its worn pack's, once
 // its body is dead, health <= 0 or deadflag set: killed, gibbed, a ragdoll or a corpse). The client then fades the
@@ -124,18 +129,21 @@ inline constexpr int playerMaskBlocks = 6;
                                      int  armour[2],
                                      int  flesh[2],
                                      bool made = false);
-// VR_AliasInstance: the elite marker (vr_elite_glow; the shaders' Elite): an elite's body (its look's eliteBit) and the
-// armour plates and joints' leather drawn on it (agarmor::sourceOf) glow gold round their outline, unlit, pulsing with
-// the dye (vr_elite_pulse); its colour, rim and fill from Tunables > Armed Humanoids > Elite (vr_elite_glow_*). `out`:
-// rgb the glow times its strength, w its rim's power and fill packed (eliteGlowRim, eliteGlowFill; all zero: none).
-// `light` (R_AliasLightFinish's lightcolor, the model's light as drawn): weaker the darker it is (vr_elite_glow_light_*);
-// nullptr: at full strength (a test's read). The client's own looks: a remote client draws it as the host does.
+// FaceGrid in alias.frag. Both AD knights use the same face.
+[[nodiscard]] constexpr int eyeLayout(int kind)
+{
+    return kind >= 5 ? kind - 1 : kind;
+}
+// VR_AliasInstance / EliteMarker: emission RGB and a selector. Negative picks a skin's eye layout, positive packs
+// the original rim and fill (eliteGlowRim, eliteGlowFill), zero disables both. Only the rim adapts to model light.
 void eliteGlow(const struct entity_s* e, float out[4], const float* light = nullptr);
 // An eliteGlow's fill (0 .. 1) and its rim's power (fresnel to it: 2 as made).
 [[nodiscard]] float eliteGlowFill(const float glow[4]);
 [[nodiscard]] float eliteGlowRim(const float glow[4]);
-// The client's entity `num` an elite (its look's eliteBit): its armour drawn with the gold trim (vr_agarmor.cpp relink).
+// The client's entity `num` is an elite, including while its marker fades.
 [[nodiscard]] bool isElite(int num);
+// Body key for a living elite in this view, or -1 for all other entities (including its pack).
+[[nodiscard]] int liveEliteKind(const SeatCtx& ctx, int num);
 // The client's entity `num`'s elite effects (marker, rim, dye pulse) as a share: 1 alive, easing to 0 over
 // vr_elite_death_fade seconds of client time from its look's deadBit arriving (0 at once for one dead on arrival: a
 // connect or a load), then 0.

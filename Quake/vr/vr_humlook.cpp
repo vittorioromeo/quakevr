@@ -14,6 +14,7 @@
 #include "vr_color.hpp"
 #include "vr_api_host.h"
 #include "vr_api_render.h"
+#include "cvars/vr_cvars_misc_e.hpp"
 #include "cvars/vr_cvars_misc_h.hpp"
 #include "cvars/vr_cvars_test.hpp"
 #include "q_defs.h"
@@ -802,7 +803,7 @@ void describe(int look)
                cat < static_cast<int>(countof(categoryNames)) ? categoryNames[cat] : "?",
                partNames[part],
                elite ? " elite" : "");
-    if (elite && !part)
+    if (elite && !part && !vr_elite_eyes.value)
     {
         const Spec* e = kind < maxKinds ? spec(kind, catElite, 0) : nullptr;
         Con_Printf(e && e->set ? ": elite colour %g %g %g strength %g light %g tint %g\n" : ": no elite row (as it is)\n",
@@ -821,6 +822,14 @@ void describe(int look)
         return;
     }
     Con_Printf(": colour %g %g %g strength %g light %g tint %g\n", s->rgb[0], s->rgb[1], s->rgb[2], s->strength, s->light, s->tint);
+}
+
+// A posed copy wears the source model's skin. A gib can inherit a body's look briefly.
+const char* faceName(const entity_t& e, char (&source)[MAX_QPATH])
+{
+    if (!e.model || e.model->type != mod_alias)
+        return "";
+    return modelmeta::sourceName(e.model->name, source, sizeof(source)) ? source : e.model->name;
 }
 
 // vr_humlook_info [entity]: the table, the client's looks, and the server's armed humanoid nearest you (or that one).
@@ -854,7 +863,7 @@ void info_f()
                                                                              : DrawnMarker{};
             Con_Printf(
                 "  client elite %d (%s, look %d): clothes %.2f %.2f %.2f strength %.2f light %.2f, mask %s, marker %.2f "
-                "(rim %.1f, fill %.2f), drawn x%.2f in light %.2f%s x%.2f\n",
+                "(eyes %d, rim %.1f, fill %.2f), drawn x%.2f in light %.2f%s x%.2f\n",
                 i,
                 cl_entities[i].model->name,
                 look,
@@ -865,6 +874,7 @@ void info_f()
                 rows[2][0],
                 rows[3][0] > 0.f ? "yes" : "no",
                 za::max(glow[0], za::max(glow[1], glow[2])),
+                glow[3] < 0.f ? static_cast<int>(-glow[3]) : 0,
                 eliteGlowRim(glow),
                 eliteGlowFill(glow),
                 dm.share,
@@ -1047,8 +1057,8 @@ Scheme schemeOfDye(const double before[3], const double after[3], double sat[2])
 
 // vr_humlook_schemetest [n]: the weapon schemes as drawn: each of the client's armed humanoids (grunt .. death knight)
 // and worn packs with a look, its clothes' texels (a worn pack's, or the pack in an enforcer's skin: its pack's)
-// through its instance rows against its weapon category's scheme (schemeOfCategory). An elite's clothes are the elite
-// row's (dyetest's): its packs alone. Ends on `humlook schemetest: P passed, F failed` (fewer than n checked: a
+// through its instance rows against its weapon category's scheme (schemeOfCategory). Omit clothes dyed with the
+// gold style's elite row. Ends on `humlook schemetest: P passed, F failed` (fewer than n checked: a
 // failure); vr_test_humlook_scheme its failures (vr_humscheme_test.cpp, vr_agrunt_test 276). archive/ROUND26.md, "nailgrey".
 void schemeTest_f()
 {
@@ -1072,7 +1082,8 @@ void schemeTest_f()
         const Scheme wantS  = schemeOfCategory(cat);
         for (unsigned part = 1u; part <= 2u; part++)
         {
-            if ((part == 1u && (isPack || (look & eliteBit))) || (part == 2u && !isPack && kind != 1))
+            if ((part == 1u && (isPack || ((look & eliteBit) && !vr_elite_eyes.value))) ||
+                (part == 2u && !isPack && kind != 1))
             {
                 continue; // (a pack's own texels are pack; a body's pack texels: the enforcer's baked pack)
             }
@@ -1116,9 +1127,8 @@ void schemeTest_f()
     Cvar_SetValueQuick(&vr_test_humlook_scheme, static_cast<float>(tally.failed)); // (test 276 reads it)
 }
 
-// vr_humlook_dyetest [n]: each of the client's elites' clothes as drawn (its skin texture's masked texels, read back,
-// through its instance's rows, the shader's dye on the CPU) against its stock skin: the mean colour moved, towards gold
-// (red over blue). Ends on `humlook dyetest: P passed, F failed` (fewer than n elites: a failure each).
+// vr_humlook_dyetest [n]: eyes keep the weapon dye. The original style moves the skin's mean colour towards gold.
+// Ends on `humlook dyetest: P passed, F failed` (fewer than n elites: a failure each).
 // archive/ROUND26.md, "elitedye".
 void dyeTest_f()
 {
@@ -1132,11 +1142,22 @@ void dyeTest_f()
         const entity_t* e    = &cl_entities[i];
         if (!(look & eliteBit) || (look & partPack) || !e->model || keyOf(look) < 0)
         {
-            continue; // (AD's death guard and crossbow knight: their own look, no dye; the marker alone)
+            continue;
         }
         float rows[4][4];
         instanceRows(e, rows);
-        const int kind      = (look & (partPack - 1)) / maxCategories;
+        const int kind = (look & (partPack - 1)) / maxCategories;
+        if (vr_elite_eyes.value)
+        {
+            // In eye mode both the colour and lightness should stay at the weapon row's values.
+            const Spec* dye  = spec(kind, look & (maxCategories - 1), 0);
+            const bool  dyed = vr_humlook.value && dye && dye->set;
+            const bool  ok   = dyed ? rows[3][0] > 0.f && rows[0][3] == dye->strength && rows[2][0] == dye->light &&
+                                          ZA_MEMCMP(rows[0], dye->rgb, sizeof(dye->rgb)) == 0
+                                    : rows[0][3] == 0.f;
+            tally.check(ok, "humlook dyetest", va("entity %d: unexpected elite dye", i));
+            continue;
+        }
         double    before[3] = {}, after[3] = {};
         const int n = drawnMeans(e, look, rows, 1u, before, after);
         // (by hue, not lightness: the elite rows darken; each colour's channels' shares of its sum. Gold's blue share
@@ -1149,7 +1170,21 @@ void dyeTest_f()
             moved = za::max(moved, za::abs(after[k] / sa - before[k] / sb));
         }
         const double warmer = before[2] / sb - after[2] / sa;
-        const bool   ok     = n > 0 && moved > 0.04 && warmer > 0.05 && after[0] > after[1];
+        bool         ok     = n > 0 && moved > 0.04 && warmer > 0.05 && after[0] > after[1];
+        if (kind == 6)
+        {
+            // The ogre's brown shirt already has a blue share near gold's (even below it
+            // at peak pulse). Check how far it moved towards the current gold instead.
+            const double sum     = za::max(1.e-6, static_cast<double>(rows[0][0] + rows[0][1] + rows[0][2]));
+            double       initial = 0.0, remaining = 0.0;
+            for (int k = 0; k < 3; k++)
+            {
+                const double target = rows[0][k] / sum;
+                initial             = za::max(initial, za::abs(before[k] / sb - target));
+                remaining           = za::max(remaining, za::abs(after[k] / sa - target));
+            }
+            ok = n > 0 && rows[0][3] > 0.f && after[0] > after[1] && after[1] > 2.0 * after[2] && remaining < 0.4 * initial;
+        }
         tally.check(ok);
         Con_Printf(
             "humlook dyetest: %s entity %d (%s %s, look %d): %d clothes texels, mean %.3f %.3f %.3f -> %.3f %.3f %.3f "
@@ -1177,7 +1212,7 @@ void dyeTest_f()
 
 // vr_humlook_glowtest [elites] [plates]: the elite marker (vr_elite_glow) as the last frame drew it: each drawn armed
 // humanoid's body and each armour plate or joints' leather entity on one (agarmor::sourceOf), its instance's glow
-// (eliteGlow) lit on an elite's, dark on an ordinary one's; at least `elites` elite bodies and `plates` plate entities on
+// (eliteGlow) matches the style (eyes leave the plates dark). At least `elites` elite bodies and `plates` plate entities on
 // elites drawn. Ends on `humlook glowtest: P passed, F failed` (vr_test_humlook_glow: its failures; test 234 reads it).
 void glowTest_f()
 {
@@ -1209,9 +1244,25 @@ void glowTest_f()
         }
         float g[4];
         eliteGlow(e, g);
-        const int  elite = (look & eliteBit) ? 1 : 0;
-        const bool lit   = g[3] > 0.f;
-        const bool wanted = elite != 0 && vr_elite_glow.value > 0.f && vr_elite_glow_on.value != 0.f && eliteFade(num) > 0.f;
+        const int  elite    = (look & eliteBit) ? 1 : 0;
+        const bool eyes     = vr_elite_eyes.value != 0.f;
+        const bool wanted   = elite && (own || !eyes) && vr_elite_glow.value > 0.f && vr_elite_glow_on.value != 0.f &&
+                              eliteFade(num) > 0.f;
+        bool       markerOk = wanted ? g[3] > 0.f : g[3] == 0.f;
+        if (wanted && eyes)
+        {
+            const glm::vec3 hue    = hsv(vr_elite_eye_hue.value, 0.97f, 1.f);
+            const float     peak   = za::max(g[0], za::max(g[1], g[2]));
+            const int       kind   = keyOf(look);
+            const int       layout = static_cast<int>(-g[3]);
+            const bool      flames = -g[3] > static_cast<float>(layout);
+            markerOk = kind >= 0 && layout == eyeLayout(kind) + 1 && flames == (vr_elite_eye_flames.value != 0.f) &&
+                       peak > 0.f;
+            for (int c = 0; c < 3; ++c)
+            {
+                markerOk = markerOk && za::abs(g[c] - peak * hue[c]) < 0.001f;
+            }
+        }
         (own ? bodies : plates)[elite]++;
         if (own && elite && undrawn)
         {
@@ -1231,9 +1282,9 @@ void glowTest_f()
         const auto* ahdr = !own && e->model->type == mod_alias ? static_cast<const aliashdr_t*>(Mod_Extradata(e->model))
                                                                : nullptr;
         const bool  trimmable = ahdr && ahdr->numskins >= 18 && !ZA_STRSTR(e->model->name, "#bridge");
-        const bool  trimOk    = !trimmable || (e->skinnum >= 9) == (elite != 0 && vr_elite_trim.value != 0.f);
-        tally.check(lit == wanted && trimOk);
-        if (lit != wanted || !trimOk)
+        const bool  trimOk    = !trimmable || (e->skinnum >= 9) == (elite && !eyes && vr_elite_trim.value != 0.f);
+        tally.check(markerOk && trimOk);
+        if (!markerOk || !trimOk)
         {
             Con_Printf("humlook glowtest: FAIL entity %d %s (%s skin %d, look %d): glow %.2f %.2f %.2f fill %.2f\n",
                        num,
@@ -1281,12 +1332,15 @@ void glowTest_f()
 // (the dye's, on the same phase: brightest as the dye is; eliteGlow).
 [[nodiscard]] float markerPulse(int num)
 {
-    if (vr_elite_pulse.value <= 0.f)
+    const bool eyes = vr_elite_eyes.value != 0.f;
+    const float depth = eyes ? za::clamp(vr_elite_eye_pulse.value, 0.f, 0.4f) : za::clamp(vr_elite_pulse.value, 0.f, 1.f);
+    if (depth <= 0.f)
     {
         return 1.f;
     }
-    const float phase = static_cast<float>(cl.time) * vr_elite_pulse_hz.value * 6.2831853f + static_cast<float>(num) * 1.7f;
-    return 1.f + za::clamp(vr_elite_pulse.value, 0.f, 1.f) * za::sin(phase);
+    const float hz    = eyes ? 0.85f : vr_elite_pulse_hz.value;
+    const float phase = static_cast<float>(cl.time) * hz * 6.2831853f + static_cast<float>(num) * 1.7f;
+    return 1.f + depth * za::sin(phase);
 }
 
 // Its marker's brightest channel with its pulse taken out (the fade alone).
@@ -1322,8 +1376,8 @@ constexpr const char* tableHead =
     "#   type      grunt, enforcer, knight, dknight, dguard, dcrossbow, ogre (the armed monsters' rows, QC VR_AM_*)\n"
     "#   category  explosive (rockets, grenades), energy (lightning, plasma, lasers), flame, poison, nails (the nailguns, the\n"
     "#             nail pistol: grey, a grey colour with tint 0 desaturates by its strength); the others (shells, melee, the\n"
-    "#             monster's own gun) have no row: as today; elite: an elite's clothes whatever it holds (its pack\n"
-    "#             keeps its weapon's colour, else the elite pack row; QC vr_attrs.qc), its lightness pulsing (vr_elite_pulse)\n"
+    "#             monster's own gun) have no row. The elite row applies to clothes with vr_elite_eyes 0. Packs keep\n"
+    "#             their weapon colour when available. With glowing eyes on, clothes also keep their weapon colour.\n"
     "#   part      clothes (its body's masked texels), pack (its worn backpack, and a pack in its body's skin)\n"
     "# Which texels: humlook_masks.txt (their palette rows; a few painted by hand). Faces and flesh are never changed.\n"
     "#   r g b     the colour (0..1) the texels are dyed: each keeps its own lightness (its shading), in that colour\n"
@@ -1442,6 +1496,25 @@ int lookOf(int num)
 {
     auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
     return num >= 0 && num < static_cast<int>(looks.size()) ? looks[static_cast<za::SizeT>(num)] : 0;
+}
+
+namespace
+{
+int liveEliteKind(const Appearance& view, int num)
+{
+    const auto& looks = view.looks;
+    if (num < 0 || num >= static_cast<int>(looks.size()))
+    {
+        return -1;
+    }
+    const int look = looks[static_cast<za::SizeT>(num)];
+    return (look & (eliteBit | partPack | deadBit)) == eliteBit ? keyOf(look) : -1;
+}
+} // namespace
+
+int liveEliteKind(const SeatCtx& ctx, int num)
+{
+    return liveEliteKind(perView.get(ctx), num);
 }
 
 za::Vector<Skin>& allSkins()
@@ -1839,6 +1912,14 @@ bool playerMaskStats(const int  skin,
     return true;
 }
 
+static bool hasFace(const entity_t* e, int kind)
+{
+    if (kind < 0 || kind >= numKinds)
+        return false;
+    char source[MAX_QPATH];
+    return !q_strcasecmp(faceName(*e, source), modelmeta::path(hitreact_detail::armedRigs[kind].model));
+}
+
 void instanceRows(const entity_t* e, float rows[4][4])
 {
     auto& [looks, drawnMarkers, deaths, numLooks] = appearance();
@@ -1855,8 +1936,8 @@ void instanceRows(const entity_t* e, float rows[4][4])
     }
     const int  part  = key == keyPack ? 1 : 0;
     const int  body  = look & (partPack - 1);
-    const bool elite = (look & eliteBit) != 0;
-    // (an elite: its clothes the elite row's; its pack its weapon's colour, else the elite row's pack)
+    const bool elite = (look & eliteBit) && !vr_elite_eyes.value;
+    // The gold style alone overrides weapon colours.
     const Spec* clothes = part ? nullptr : spec(body / maxCategories, elite ? catElite : body % maxCategories, 0);
     const Spec* pack    = spec(body / maxCategories, body % maxCategories, 1);
     clothes             = clothes && clothes->set ? clothes : nullptr;
@@ -1982,16 +2063,22 @@ void eliteGlow(const entity_t* e, float out[4], const float* light)
     }
     const entity_t* drawn = e;
     const bool      worn  = e < cl_entities || e >= cl_entities + cl_max_edicts;
+    const bool      eyes  = vr_elite_eyes.value != 0.f;
     if (worn)
     {
+        if (eyes)
+        {
+            return;
+        }
         e = agarmor::sourceOf(e); // (an armour's plates or its joints' leather: its wearer's)
         if (!e || e < cl_entities || e >= cl_entities + cl_max_edicts)
         {
             return;
         }
     }
-    const int num = static_cast<int>(e - cl_entities);
-    if (!(lookOf(num) & eliteBit))
+    const int num  = static_cast<int>(e - cl_entities);
+    const int look = lookOf(num);
+    if (!(look & eliteBit) || (eyes && (look & partPack)))
     {
         return;
     }
@@ -2004,7 +2091,7 @@ void eliteGlow(const entity_t* e, float out[4], const float* light)
     float strength = za::clamp(vr_elite_glow.value, 0.f, 4.f) * fade * markerPulse(num);
     // Weaker in the dark (vr_elite_glow_light_adapt; his note 2026-11-28: too strong in dark areas): by its light's
     // share of vr_elite_glow_light_ref, never under vr_elite_glow_light_floor. (No light given: a test's read, full.)
-    const float adapt = za::clamp(vr_elite_glow_light_adapt.value, 0.f, 1.f);
+    const float adapt = eyes ? 0.f : za::clamp(vr_elite_glow_light_adapt.value, 0.f, 1.f);
     if (light)
     {
         const float level = eliteLightLevel(drawn, light);
@@ -2022,6 +2109,25 @@ void eliteGlow(const entity_t* e, float out[4], const float* light)
             drawnMarkers[static_cast<za::SizeT>(num)] = DrawnMarker{level, by};
         }
     }
+    if (eyes)
+    {
+        const int kind = keyOf(look);
+        if (!hasFace(e, kind))
+        {
+            return;
+        }
+        const glm::vec3 rgb = hsv(vr_elite_eye_hue.value, 0.97f, 3.5f * strength);
+        out[0]              = rgb.r;
+        out[1]              = rgb.g;
+        out[2]              = rgb.b;
+        out[3]              = -1.f - static_cast<float>(eyeLayout(kind));
+        if (vr_elite_eye_flames.value)
+        {
+            // A stable phase per actor. Reserve a zero fraction for trails off.
+            out[3] -= static_cast<float>(1 + (num * 79 % 127)) / 128.f;
+        }
+        return;
+    }
     const float colour[3] = {za::clamp(vr_elite_glow_r.value, 0.f, 1.f),
                              za::clamp(vr_elite_glow_g.value, 0.f, 1.f),
                              za::clamp(vr_elite_glow_b.value, 0.f, 1.f)};
@@ -2029,7 +2135,7 @@ void eliteGlow(const entity_t* e, float out[4], const float* light)
     {
         out[c] = colour[c] * strength;
     }
-    // w: its rim's power and its fill packed (eliteGlowRim, eliteGlowFill; the shader's ModelRimReflect): the power's
+    // w: its rim's power and its fill packed (eliteGlowRim, eliteGlowFill; the shader's EliteMarker): the power's
     // halves as the whole part (1 .. 16: 0.5 .. 8, kept small for a half-float's precision), half its fill as the
     // fraction; never 0 while lit. (The plates: their outline alone, no fill over their faces: the tier's colour stays
     // clearly read under the gold trim.)
@@ -2040,12 +2146,12 @@ void eliteGlow(const entity_t* e, float out[4], const float* light)
 
 float eliteGlowFill(const float glow[4])
 {
-    return (glow[3] - static_cast<float>(static_cast<int>(glow[3]))) * 2.f;
+    return glow[3] > 0.f ? (glow[3] - static_cast<float>(static_cast<int>(glow[3]))) * 2.f : 0.f;
 }
 
 float eliteGlowRim(const float glow[4])
 {
-    return static_cast<float>(static_cast<int>(glow[3])) * 0.5f;
+    return static_cast<float>(static_cast<int>(za::max(glow[3], 0.f))) * 0.5f;
 }
 
 void testFrame()
@@ -2185,7 +2291,7 @@ void testFrame()
         ZA_MEMCPY(t.prevRows, rows, sizeof(rows));
         return;
     }
-    // Done: its plates' outline gone with it; its dye pulse stopped (the living one's still on); its gold trim kept.
+    // Its plates are dark. Only a living gold elite can still pulse.
     for (int v = 0; v < cl_numvisedicts; v++)
     {
         const entity_t* e = cl_visedicts[v];
@@ -2194,13 +2300,13 @@ void testFrame()
             float pg[4];
             eliteGlow(e, pg);
             t.plates++;
-            t.platesLit += pg[3] > 0.f ? 1 : 0;
+            t.platesLit += pg[3] != 0.f ? 1 : 0;
         }
     }
-    const bool deadSteady = ZA_MEMCMP(rows[0], t.prevRows[0], sizeof(rows[0])) == 0;
-    const bool pulsing = vr_elite_pulse.value > 0.f; // (the dye's pulse off: nothing to see on the living one either)
-    const bool aliveWaves = !pulsing || (rows[1][3][0] > 0.f && ZA_MEMCMP(rows[1], t.prevRows[1], sizeof(rows[1])) != 0);
-    const char* what[2] = {"killed", "overkilled"};
+    const bool  deadSteady = ZA_MEMCMP(rows[0], t.prevRows[0], sizeof(rows[0])) == 0;
+    const bool  pulsing    = !vr_elite_eyes.value && vr_elite_pulse.value > 0.f;
+    const bool  aliveWaves = ZA_MEMCMP(rows[1], t.prevRows[1], sizeof(rows[1])) != 0;
+    const char* what[2]    = {"killed", "overkilled"};
     for (int k = 0; k < 2; k++)
     {
         Con_Printf(
@@ -2224,18 +2330,23 @@ void testFrame()
         t.tally.check(t.atHalf[k] > 0.3f && t.atHalf[k] < 0.7f, name, va("%s: not about half way at half the span", what[k]));
         t.tally.check(t.last[k] == 0.f, name, va("%s: not off at the end", what[k]));
     }
-    Con_Printf("humlook fadetest: alive %s; killed one's plates %d, lit %d; its dye pulse %s, the living one's %s; trim kept %s\n",
+    Con_Printf("humlook fadetest: alive %s; killed one's plates %d, lit %d; its dye pulse %s, the living one's %s; elite flag kept %s\n",
                t.aliveSteady ? "steady" : "CHANGED",
                t.plates,
                t.platesLit,
                deadSteady ? "stopped" : "ON",
-               aliveWaves ? "on" : "OFF",
+               aliveWaves ? "on" : "off",
                isElite(t.elites[0]) ? "yes" : "no");
     t.tally.check(t.aliveSteady, name, "the living elite's marker changed");
     t.tally.check(t.platesLit == 0, name, "the killed elite's plates still glow");
     t.tally.check(deadSteady, name, "the killed elite's dye still pulses");
-    t.tally.check(aliveWaves, name, "the living elite's dye pulse is off");
-    t.tally.check(isElite(t.elites[0]), name, "the killed elite no longer an elite (its trim and dye lost)");
+    t.tally.check(aliveWaves == pulsing, name, "unexpected living elite dye pulse");
+    t.tally.check(isElite(t.elites[0]), name, "the killed elite lost its elite flag");
+    const auto& view = appearance();
+    t.tally.check(liveEliteKind(view, t.elites[0]) < 0 && liveEliteKind(view, t.elites[1]) < 0 &&
+                      liveEliteKind(view, t.elites[2]) >= 0,
+                  name,
+                  "wrong ember sources after death");
     t.tally.verdict(name);
     t.step = 0;
 }

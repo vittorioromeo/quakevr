@@ -2974,8 +2974,8 @@ za::Vector<Item> pageTextureStudio()
                {8.f, "Its Own Gun"},
                {15.f, "Elite"}})
             .help("vr_humstudio_cat: the weapon it spawned with (nails: grey, a grey colour with Tint 0 whose Strength is "
-                  "the desaturation; shells, melee and its own gun have no row: give one a strength to make one). Elite: an elite's clothes whatever it holds (its pack keeps its weapon's colour; "
-                  "the lineup shows the weapons' colours: make one elite with Enemy Attributes on the Tools page)."),
+                  "the desaturation; shells, melee and its own gun have no row: give one a strength to make one). "
+                  "The Elite row applies to clothes when Glowing Elite Eyes is off. Packs keep their weapon colour."),
         cycle("Part", vr_humstudio_part, {{0.f, "Clothes"}, {1.f, "Pack"}})
             .help("vr_humstudio_part: its body's clothes, or its pack (its worn backpack, and the pack in an enforcer's skin)."),
         header("Colour"),
@@ -3057,20 +3057,17 @@ za::Vector<Item> pageDebugTools()
         header("Enemy Attributes"),
         command("Make the Nearest Monster Elite", "vr_attr_set elite 1")
             .help("vr_attr_set elite 1: the monster nearest you an elite (much faster fire, reaction, aim and swings, 1.25x "
-                  "steps, more health, most pains shrugged off; an armed humanoid's dark gold dye). QC vr_attrs.qc."),
+                  "steps, more health and most pains shrugged off). An armed humanoid also gets the selected elite marker."),
         command("Make the Nearest Monster Ordinary", "vr_attr_set elite 0")
             .help("vr_attr_set elite 0: the monster nearest you no longer an elite (its health and turning back)."),
         command("Infect the Nearest Monster", "vr_attr_set infected 1")
             .help("vr_attr_set infected 1: the monster nearest you infected (killed, it bursts and rises as a zombie; an elite "
                   "can be infected too)."),
         command("Check the Elites' Dye", "vr_humlook_dyetest")
-            .help("vr_humlook_dyetest: each elite's clothes as drawn (its skin's masked texels through its dye) "
-                  "against its stock skin, in the console: PASS when warmer, towards gold. Armour plates cover the dye "
-                  "where they sit: Armour Studio or vr_agarmor_set <entity> 0 to see it bare."),
+            .help("Checks that elites keep their weapon colours with Glowing Elite Eyes on and wear gold with it off."),
         command("Check the Elites' Marker", "vr_humlook_glowtest")
-            .help("vr_humlook_glowtest: the elite marker as last drawn, in the console: each elite's body and armour plates "
-                  "glowing gold (and its plates the gold-trimmed skins), every ordinary armed humanoid's not (vr_elite_glow, "
-                  "vr_elite_trim)."),
+            .help("Checks that elites have the right eye pattern and unlit armour, or the gold outline and trim if selected. "
+                  "Ordinary enemies should have neither marker."),
         command("Check Dead Elites' Fade", "vr_humlook_fadetest")
             .help("vr_humlook_fadetest: with three armed humanoids near (vr_scenario elite_marker), all made elite, one killed, "
                   "one overkilled, one left alive: the dead ones' marker eases to nothing over vr_elite_death_fade, printed in "

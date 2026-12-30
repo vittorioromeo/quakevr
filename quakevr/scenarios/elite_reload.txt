@@ -7,4 +7,4 @@ god
 spawn "Armed Grunt: Super Shotgun" 240 -70
 spawn "Armed Grunt: Super Shotgun" 320 70
 cmd vr_attr_set elite 1
-hint The nearer, gold-glowing grunt is an elite: after each shot it breaks open and reloads its super shotgun visibly quicker than the other (1.5x: Tunables > Armed Humanoids > Elite > Reload Speed), the click of the reload in step with its hands, so it gets more shots off.
+hint The nearer grunt is an elite. Watch it break open and reload its super shotgun 1.5 times as fast as the other grunt. The click should match the movement of its hands.

@@ -88,18 +88,85 @@ vec3 HumHue(vec3 c, vec4 p, vec2 q) // clothhue2: a player's clothes, a hue shif
 // power-up and force grab glows; NOWOUNDS painted wounds and the wet coat; NODENTS flesh dents; NOSTUMP stumps; NOBUMP
 // the normal map; NOMORPH morphs; NORIM rim light and reflections. Probes only (vr_gl_alias_plain_mask): NOAO the
 // dynamic occlusion, NODLIGHTS the dynamic lights.
-#if QVR_ALIAS_LEAN // questspikes3: the lean form (gl_shaders.c GL_AliasLeanDefines): no sheen; of the rim, the elite marker alone
-vec3 LeanElite(vec3 n)
+// Skin texels, shared by the .mdl and its posed copies. Width, height, centre of the eyes.
+vec4 FaceGrid(int kind)
+{
+	const vec4 grid[] = vec4[](
+		vec4(256, 256, 66, 220),    // grunt
+		vec4(576, 384, 138, 36.5),  // enforcer
+		vec4(256, 256, 127.5, 244.5), // knight
+		vec4(512, 196, 80.5, 40),   // death knight
+		vec4(320, 160, 67.5, 19.5),  // AD death guard and crossbow knight
+		vec4(512, 256, 150.5, 36));  // ogre
+	return grid[kind];
+}
+
+// A trail of six short-lived particles per eye. Draw them in skin coordinates so they stay
+// on the moving lids and share the eyes' emission, pulse, depth test and stereo placement.
+float EyeFlame(vec2 p, float phase)
+{
+	if (abs(p.x) > 1.6 || p.y < -6.5 || p.y > 1.0)
+		return 0.0;
+	float flame = 0.0;
+	for (int i = 0; i < 6; ++i)
+	{
+		float age = fract(phase + float(i) / 6.0);
+		float drift = sin(6.283185 * (age + float(i) * 0.38197));
+		vec2 centre = vec2(drift * (0.08 + age * 0.52), -age * (5.0 + 0.8 * drift));
+		vec2 d = (p - centre) / (vec2(0.61, 1.85) * (1.0 - 0.58 * age));
+		flame += max(0.0, 1.0 - dot(d, d)) * (1.0 - age) * 0.68;
+	}
+	return flame;
+}
+
+// Shape is half the separation, radii and brow slope. The enforcer has one lens.
+float EliteEyes(float layoutId, vec2 uv, vec2 dx, vec2 dy)
+{
+	int kind = int(layoutId) - 1;
+	const vec4 shape[] = vec4[](
+		vec4(6, 2.8, 1.4, 0.1),
+		vec4(0, 3.2, 2.3, 0),
+		vec4(7, 2.6, 1.45, 1.05),
+		vec4(7, 3.8, 1.8, 0.3),
+		vec4(4, 1.8, 1.0, 0.25),
+		vec4(10, 4.1, 1.65, 0.22));
+	vec4 g = FaceGrid(kind), s = shape[kind];
+	vec2 p = uv * g.xy;
+	// Crisp individual texels up close. Filter the slit when it gets smaller than a pixel.
+	vec2 footprint = (abs(dx) + abs(dy)) * g.xy;
+	vec2 offset = p - g.zw;
+	float side = s.x == 0.0 ? 0.0 : (offset.x < 0.0 ? -1.0 : 1.0);
+	float phase = fract(layoutId);
+	float flame = 0.0;
+	if (phase > 0.0)
+	{
+		// The enforcer's visor ends at row 30 and the lip of the helmet starts at 24.
+		if (kind == 1)
+			offset.y += clamp(-offset.y - 6.5, 0.0, 6.0);
+		flame = EyeFlame((offset - vec2(side * s.x, 0)) / s.yz, Time * 2.4 + phase + side * 0.317);
+	}
+	p = mix(floor(p) + 0.5, p, smoothstep(vec2(0.35), vec2(1.0), footprint)) - g.zw;
+	p.x = abs(p.x) - s.x;
+	p.y += p.x * s.w;
+	vec2 radius = s.yz + min(footprint * 0.35, s.yz);
+	p /= radius;
+	float d = dot(p, p);
+	return (1.0 - smoothstep(0.1, 1.1, d) + 0.18 * max(0.0, 1.0 - d * 0.2) + flame) *
+		(s.y * s.z) / (radius.x * radius.y);
+}
+
+vec3 EliteMarker(vec3 n, vec2 uv, vec2 dx, vec2 dy)
 {
 	vec4 el = instances[in_instance].Elite;
-	if (el.w <= 0.)
+	if (el.w < 0.)
+		return el.rgb * EliteEyes(-el.w, uv, dx, dy);
+	if (el.w == 0.)
 		return vec3(0.);
 	float ef = max(1.0 - abs(dot(n, normalize(-in_pos))), 1e-4);
 	float halves = floor(el.w);
 	float fill = (el.w - halves) * 2.0;
 	return el.rgb * (fill + pow(ef, halves * 0.5) * (1.0 - fill));
 }
-#endif
 void main()
 {
 // the Quake VR outputs written first (before any early return)
@@ -226,11 +293,15 @@ void main()
 		result.rgb += GloveSheen(bumped, leatherGloss * leatherCover); // QVR: a glove's leather's soft sheen
 		result.rgb += NailGloss(bumped, nailCover, nails.w - 1.0); // QVR: painted nails' gloss (vr_nail_gloss)
 	}
+	// Emissive on both shading paths, before fog and scene tonemapping.
 #if QVR_ALIAS_LEAN
-	result.rgb += LeanElite(n);
+	result.rgb += EliteMarker(n, uv, duvdx, duvdy);
 #else
 	if ((QVR_SETTINGS & QVR_MODEL_NO_RIM) == 0u)
+	{
 		result.rgb += ModelRimReflect(n, bumped, skin, result.a); // QVR: rim light and reflections (vr/vr_envmap.cpp)
+		result.rgb += EliteMarker(n, uv, duvdx, duvdy);
+	}
 #endif
 #if POSEVERTTYPE == 2
 	result.a *= in_color.a;

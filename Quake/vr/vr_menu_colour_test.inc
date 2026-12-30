@@ -248,6 +248,9 @@ void colourTableChecks()
     set(vr_menu_laser_hue, "90");
     colourCheck(colourNear(menuLaserColour(ColourProbe{}), hue::color(vr_menu_laser_hue, 0.5f, 1.f)),
                 "Menu Laser: the game's colour");
+    colourCheck(colourNear(eliteEyeColour(ColourProbe{&vr_elite_eye_hue, 0.f}), {1.f, 0.03f, 0.03f}) &&
+                    colourNear(eliteEyeColour(ColourProbe{&vr_elite_eye_hue, 220.f}), {0.03f, 0.353f, 1.f}),
+                "Elite eyes and embers show red at 0 and blue at 220");
     set(vr_ammo_color_low, "1 0.5 0");
     colourCheck(colourNear(ammoLowColour(ColourProbe{}), {1.f, 0.5f, 0.f}),
                 "Low Ammo \"1 0.5 0\" (a console RGB): as typed");

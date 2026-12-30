@@ -338,8 +338,8 @@ extern "C"
                          // along the rest pose's x (x * [1] + [2]), [3] 1: the mask shown flat (painted)
         float recolor[4][4]; // an armed humanoid's recolour by its weapon (vr_humlook.cpp instanceRows; the shaders' Recolor):
                              // the clothes' and the pack's colours, their lightness and tint, the mask ([3][0] 0: none)
-        float elite[4]; // the elite marker (vr_humlook.cpp eliteGlow, vr_elite_glow; the shaders' Elite, in ModelRimReflect):
-                        // its glow's rgb times its strength, w its rim power in halves (whole part) and half its fill (fraction; zero: none)
+        float elite[4]; // eliteGlow / EliteMarker: emission RGB, w negative for eyes (-(layout + 1 + phase)), positive
+                        // for the old rim (power in halves plus half the fill), zero for none
     } vraliasinstance_t;
     int VR_AliasPlainNeeds(const vraliasinstance_t* vr); // r_alias.c: the per-model features an instance turns on
                                                          // (vr_gl_alias_plain_mask's bits; vr_render.cpp)

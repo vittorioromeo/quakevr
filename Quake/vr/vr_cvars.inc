@@ -3659,6 +3659,12 @@ QVR_CVAR(vr_arena_xray_left, "2", CVAR_ARCHIVE | QVR_RULE)               // ... 
 QVR_CVAR(vr_arena_xray_distance, "800", CVAR_ARCHIVE | QVR_RULE)         // ... and only those farther than this from your eyes (units; 0: at any distance)
 QVR_CVAR(vr_arena_xray_shown, "0", CVAR_ROM)                  // (read-only: the foes the last view outlined through walls; arena test 16 reads it)
 QVR_CVAR(vr_humlook, "1", CVAR_ARCHIVE | QVR_OWN)              // 1: armed humanoids recoloured by the weapon they spawned with (quakevr/humlook.txt; vr_humlook.cpp, ARMED_MONSTERS.md "Recolours by weapon"); each viewer's own (how his game draws them; mpopen: mp_rules)
+QVR_CVAR(vr_elite_eyes, "1", CVAR_ARCHIVE | QVR_OWN)          // emissive eyes instead of the gold dye, trim and rim
+QVR_CVAR(vr_elite_eye_hue, "0", CVAR_ARCHIVE | QVR_OWN)       // eyes and drifting embers, in degrees (0 red, 220 blue)
+QVR_CVAR(vr_elite_eye_flames, "1", CVAR_ARCHIVE | QVR_OWN)    // short rising trails from each eye or visor lens
+QVR_CVAR(vr_elite_eye_pulse, "0.12", CVAR_ARCHIVE | QVR_OWN)  // brightness variation of the eyes and their flames (0 steady)
+QVR_CVAR(vr_elite_motes, "10", CVAR_ARCHIVE | QVR_OWN)        // embers per second per living elite in eye mode (0 off)
+QVR_CVAR(vr_elite_mote_size, "1.5", CVAR_ARCHIVE | QVR_OWN)   // body ember size multiplier
 QVR_CVAR(vr_humlook_known, "0", CVAR_ROM)                    // (read-only: the entities whose recolour the client knows; vr_ad_test 219 reads it)
 QVR_CVAR(vr_humlook_file, "humlook.txt", CVAR_NONE)          // debug (vr_humlook.cpp): the recolours' table, in quakevr/ (the tests point it elsewhere)
 QVR_CVAR(vr_humlook_masks_file, "humlook_masks.txt", CVAR_NONE) // debug (vr_humlook.cpp): which texels they dye (palette rows, painted texels), in quakevr/

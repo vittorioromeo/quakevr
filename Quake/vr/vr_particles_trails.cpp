@@ -21,6 +21,13 @@
 #include "Zancle/Math/Sqrt.hpp"
 #include "vr_engine_render.hpp"
 #include "vr_particles.hpp"
+#include "vr_arm_models.hpp"
+#include "vr_color.hpp"
+#include "vr_drawnpose.hpp"
+#include "vr_entlists.hpp"
+#include "vr_framestep.hpp"
+#include "vr_humlook.hpp"
+#include "tunables/vr_tunables_elite.hpp"
 #include "vr_random.hpp"
 #include "vr_trace_client.hpp"
 #include "vr_api_runtime.h" // (VR_OnMainThread)
@@ -1692,6 +1699,83 @@ void lavaNailTrail(const glm::vec3& from, const glm::vec3& to)
         p.org      = from + d * vrand::range(rng, 0.f, 1.f) + inBox(0.8f);
         p.vel      = onSphere() * vrand::range(rng, 8.f, 28.f);
     });
+}
+
+void eliteMotes(const SeatStep& step)
+{
+    const SeatCtx& ctx = step.ctx();
+    const float    dt  = step.seconds(0.1);
+    if (!vr_elite_eyes.value || !vr_elite_glow_on.value || vr_elite_glow.value <= 0.f ||
+        vr_particle_mult.value <= 0.f || vr_elite_motes.value <= 0.f || dt <= 0.f || !ctx.entities() || !enabled())
+    {
+        return;
+    }
+
+    const float rate = za::clamp(vr_elite_motes.value, 0.f, 100.f);
+    const float size = za::clamp(vr_elite_mote_size.value, 0.25f, 4.f);
+    for (const int num : entlists::of(ctx.entityLists(), ENTLIST_MODEL))
+    {
+        const int kind = humlook::liveEliteKind(ctx, num);
+        if (kind < 0)
+        {
+            continue;
+        }
+        // Stagger the emissions by entity. No backlog for newly visible enemies or after a pause.
+        const double    tick  = step.now() * rate + num * 0.618034;
+        const int       count = static_cast<int>(tick) - static_cast<int>(tick - dt * rate);
+        const entity_t& e     = ctx.entities()[num];
+        if (count <= 0 || !e.model)
+        {
+            continue;
+        }
+        // Poses belong to the view, particles to the world. Only the first local view with this body emits.
+        if (ctx.index() > 0)
+        {
+            bool shared = false;
+            seat::forEachLocalSeat([&](const SeatCtx& other)
+            {
+                if (other.index() < ctx.index() && other.entities() && num < other.client().num_entities &&
+                    other.entities()[num].model && humlook::liveEliteKind(other, num) == kind)
+                {
+                    shared = true;
+                }
+            });
+            if (shared)
+            {
+                continue;
+            }
+        }
+        const glm::vec3 colour = hsv(vr_elite_eye_hue.value, 0.97f, 1.f);
+        const auto&     rig    = hitreact_detail::armedRigs[kind];
+        for (int j = 0; j < count; ++j)
+        {
+            const int v = rng.getI(0, rig.numVerts - 1);
+            glm::vec3 at;
+            if (hitreact_detail::isGunVertex(rig, v) || !drawnpose::armedPoints(num, &v, 1, &at))
+            {
+                continue;
+            }
+            const glm::vec3 radial{at.x - e.origin[0], at.y - e.origin[1], 0.f};
+            const glm::vec3 out = radial / za::max(glm::length(radial), 1.f);
+            make(1.f,
+                 [&](Particle& p, int)
+            {
+                const float life = vrand::range(rng, 0.5f, 0.95f);
+                p.cell           = CellSpark;
+                p.type           = Custom;
+                p.additive       = true;
+                p.org            = at + out * 1.5f;
+                p.vel   = out * vrand::range(rng, 4.f, 10.f) + glm::vec3{0.f, 0.f, vrand::range(rng, 7.f, 16.f)};
+                p.color = glm::vec4{colour, vrand::range(rng, 0.38f, 0.72f)};
+                p.scale = size * vrand::range(rng, 0.42f, 0.8f);
+                p.spin  = vrand::range(rng, -3.f, 3.f);
+                p.die   = step.now() + life;
+                p.fade  = -p.color.a / life;
+                p.grow  = -0.35f * size;
+                p.drag  = 0.7f;
+            });
+        }
+    }
 }
 
 void counterEmber(const glm::vec3& org, const glm::vec3& vel, float bright)

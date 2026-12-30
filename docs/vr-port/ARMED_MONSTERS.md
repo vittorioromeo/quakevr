@@ -509,6 +509,22 @@ grunt stays red). Its worn pack takes its wearer's (the engine: `.vr_wp_wearer`,
   texel on the flesh or blood rows; "humrepl2_test: PASS"). Screens: `Misc/quakevr/humrepl_shots.sh [out] [overlay]`
   (`vr_ad_test 221`: each type's row before and after, or the masks shown).
 
+### Elite eyes and embers
+
+Under Advanced Settings > Combat > Armed Humanoid Replacements, **Glowing Elite Eyes** is on by default.
+Elites keep their usual weapon colours and armour. The eyes or visor glow in darkness even with
+`vr_humlook 0`. Embers drift from the animated body, stop spawning on death and fade as the eyes go dark.
+
+- **Elite Eye Colour** (`vr_elite_eye_hue`) sets the hue of eyes, flames and embers in degrees. Try 0 for red or 220 for blue.
+- **Elite Eye Flames** (`vr_elite_eye_flames 1`) sends a short emissive trail up from each eye or the enforcer's single lens.
+- **Elite Eye Pulse** (`vr_elite_eye_pulse`) varies eye and flame brightness by up to 40%. The default is 12%. Set 0 for steady light.
+- **Elite Embers** (`vr_elite_motes`) sets the body ember rate per living elite, from 0 to 100 per second. The default is 10.
+- **Elite Ember Size** (`vr_elite_mote_size`) scales the body embers from 0.25× to 4×. The default is 1.5×.
+- Set `vr_elite_eyes 0` for the original gold outline, armour trim and pulsing dye. The rim, light adaptation and
+  RGB controls in Tunables apply to that style. `vr_elite_glow` controls brightness in either style.
+
+Use `vr_scenario elite_marker` for an armoured elite beside two ordinary guards. Each client chooses its own look.
+
 ## Adding a monster
 
 1. Find its gun's vertices (vr_monstermods.cpp `knownSwords` has the stock monsters'), add a `MODELS` row to

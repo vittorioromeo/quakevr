@@ -741,6 +741,17 @@ void armedGripsDragMode()
         row(opt::vr_agrunt_repl_dguard),
         header("Look"),
         row(opt::vr_humlook),
+        toggle("Glowing Elite Eyes", vr_elite_eyes)
+            .help("Give elites glowing eyes and drifting embers. Turn this off for the gold outline, dye and armour trim."),
+        slider("Elite Eye Colour", vr_elite_eye_hue, 0.f, 355.f, 5.f, "%.0f")
+            .help("Choose the hue of elite eyes and embers. Try 0 for red or 220 for blue."),
+        toggle("Elite Eye Flames", vr_elite_eye_flames).help("Short trails of fire rise from each glowing eye or visor lens."),
+        slider("Elite Eye Pulse", vr_elite_eye_pulse, 0.f, 0.4f, 0.02f, "%.2f")
+            .help("How much the eyes and their flames brighten and dim. Set to 0 for a steady glow."),
+        slider("Elite Embers", vr_elite_motes, 0.f, 100.f, 1.f, "%.0f/s")
+            .help("Embers drifting from each living elite's body per second. Zero leaves the eyes and their flames alone."),
+        slider("Elite Ember Size", vr_elite_mote_size, 0.25f, 4.f, 0.25f, "%.2fx")
+            .help("Size of each body ember. The original size is 1x. Eye flames keep their own size."),
     };
 }
 
@@ -905,8 +916,8 @@ void ikStretchReset()
         header("Elites"),
         toggle("Elites in Hard and Nightmare", vr_elite_spawn)
             .help("On Hard and Nightmare, a few of the armed humanoids the map spawns are elites: much faster fire, "
-                  "reaction, aim and swings, 1.25x walking speed, more health, most pains shrugged off, and a dark gold "
-                  "dye that pulses. Their chance and factors: Debug > Tunables > Armed Humanoids > Elite. The toolgun's "
+                  "reaction, aim and swings, 1.25x walking speed, more health and most pains shrugged off. Change their "
+                  "look under Armed Humanoid Replacements. The toolgun's "
                   "Armed Humanoid page makes elites at will; the Survival Arena's later waves send some (vr_elite_spawn)."),
         header("Melee Spacing"),
         toggle("Long Blades Keep Their Reach", vr_agrunt_mspace)

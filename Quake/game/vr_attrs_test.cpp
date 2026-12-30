@@ -487,7 +487,7 @@ void VR_ATL_Frame ()
 		             bare);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float ((made == qk::VR_ATL_COUNT) && (bare == qk::VR_ATL_COUNT)));
 		float dyeFails = qvr::vr_test_humlook_dye.value;
-		bi::sprintf (QS ("elite lineup: every elite's clothes drawn gold (vr_humlook_dyetest: %g failed; -1 not run)"),
+		bi::sprintf (QS ("elite lineup: every elite's clothes match the selected style (vr_humlook_dyetest: %g failed; -1 not run)"),
 		             dyeFails);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (dyeFails == 0.0f));
 		glowFails = qvr::vr_test_humlook_glow.value;
@@ -518,7 +518,7 @@ void VR_ATL_Frame ()
 	if (G->vr_atl_frames == 74.0f)
 	{
 		glowFails = qvr::vr_test_humlook_glow.value;
-		bi::sprintf (QS ("elite lineup, armoured: the marker on every elite's body and plates, none on the others' (%g failed)"),
+		bi::sprintf (QS ("elite lineup, armoured: each body and plate uses the selected marker style (%g failed)"),
 		             glowFails);
 		qc::VR_AGT_Check (Str (QI (F (OFS_RETURN))), float (glowFails == 0.0f));
 		// (dim light: the hall's lights nearly out)
@@ -538,7 +538,7 @@ void VR_ATL_Frame ()
 	{
 		glowFails = qvr::vr_test_humlook_glow.value;
 		float dim = qvr::vr_test_humlook_glow_share.value;
-		float adapt = qvr::vr_elite_glow_light_adapt.value;
+		float adapt = qvr::vr_elite_eyes.value ? 0.0f : qvr::vr_elite_glow_light_adapt.value;
 		F (OFS_RETURN) = qvr::vr_elite_glow_light_floor.value;
 		float least = qbi::min_ (1.0f, qbi::max_ (0.0f, F (OFS_RETURN)));
 		bi::sprintf (QS ("elite lineup, dim: the marker still on every elite (%g failed), x%.2f of its strength against x%.2f lit (adapt %g, floor %g)"),

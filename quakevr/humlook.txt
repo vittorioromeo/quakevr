@@ -6,8 +6,8 @@
 #   type      grunt, enforcer, knight, dknight, dguard, dcrossbow, ogre (the armed monsters' rows, QC VR_AM_*)
 #   category  explosive (rockets, grenades), energy (lightning, plasma, lasers), flame, poison, nails (the nailguns, the
 #             nail pistol: grey, a grey colour with tint 0 desaturates by its strength); the others (shells, melee, the
-#             monster's own gun) have no row: as today; elite: an elite's clothes whatever it holds (its pack
-#             keeps its weapon's colour, else the elite pack row; QC vr_attrs.qc), its lightness pulsing (vr_elite_pulse)
+#             monster's own gun) have no row. The elite row applies to clothes with vr_elite_eyes 0. Packs keep
+#             their weapon colour when available. With glowing eyes on, clothes also keep their weapon colour.
 #   part      clothes (its body's masked texels), pack (its worn backpack, and a pack in its body's skin)
 # Which texels: humlook_masks.txt (their palette rows; a few painted by hand). Faces and flesh are never changed.
 #   r g b     the colour (0..1) the texels are dyed: each keeps its own lightness (its shading), in that colour

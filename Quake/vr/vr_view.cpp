@@ -84,6 +84,7 @@
 #include "vr_geomod_water.hpp"
 #include "vr_fatigue.hpp"
 #include "vr_fireparticles.hpp"
+#include "vr_particles.hpp"
 #include "vr_flamewobble.hpp"
 #include "vr_flashlight.hpp"
 #include "vr_lighter.hpp"
@@ -7812,6 +7813,7 @@ void setupOwnView(seat::FramePass& pass, const SeatCtx& ctx, hands::State& s)
         }
         geomodwater::addToScene();
         flamewobble::hands(*own, s);
+        particles::eliteMotes(*own);
         if (world)
         {
             fireparticles::frame(*world);

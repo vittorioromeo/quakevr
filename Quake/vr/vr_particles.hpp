@@ -18,6 +18,11 @@
 #include <glm/vec3.hpp>
 #include <glm/vec4.hpp>
 
+namespace qvr
+{
+class SeatStep;
+}
+
 namespace qvr::particles
 {
 
@@ -258,6 +263,9 @@ void smoulderSmoke(const glm::vec3& org, const glm::vec3& out, int count, float 
 // The counter glow (vr_meleehud.cpp): a golden ember leaving a held weapon's surface at `org`, going `vel`, `bright`
 // 0..1 (its first alpha). Nothing with vr_particles 0.
 void counterEmber(const glm::vec3& org, const glm::vec3& vel, float bright);
+
+// Sparse embers from the posed bodies of living elites, shared across views.
+void eliteMotes(const SeatStep& step);
 
 // Incandescent blades (vr_hotblade.cpp): an ember leaving the heated part of a blade at `org`, going `vel`, in `color`
 // (the glow's hue) `bright` 0..1; and one of the particles a swung blade leaves behind (`spark`: a spark, else a small

@@ -162,20 +162,11 @@ vec3 ModelRimReflect(vec3 n, vec3 bumped, vec3 skin, float lit)
 	vec4 s = instances[in_instance].Surface;
 	vec3 add = vec3(0.);
 	vec3 v = normalize(-in_pos);
-	vec4 el = instances[in_instance].Elite; // the elite marker (vr/vr_humlook.cpp eliteGlow): unlit, its outline's fresnel and a fill
-	vec3 mark = vec3(0.);
-	if (el.w > 0.) // (w: its rim's power in halves, whole; half its fill, the fraction)
-	{
-		float ef = max(1.0 - abs(dot(n, v)), 1e-4);
-		float halves = floor(el.w);
-		float fill = (el.w - halves) * 2.0;
-		mark = el.rgb * (fill + pow(ef, halves * 0.5) * (1.0 - fill));
-	}
 #if ALPHATEST
 	lit = 1.0;
 #endif
 	if ((s.x <= 0. && s.y <= 0.) || lit <= 0.)
-		return mark;
+		return vec3(0.);
 	if (s.x > 0.)
 	{
 		float f = 1.0 - clamp(dot(n, v), 0.0, 1.0);
@@ -199,7 +190,7 @@ vec3 ModelRimReflect(vec3 n, vec3 bumped, vec3 skin, float lit)
 		float dark = smoothstep(0.02, 0.35, dot(in_color.rgb, vec3(0.3333)));
 		add += env * fres * (metal * dark * 1.5);
 	}
-	return add * lit + mark; // (the marker whole: a fullbright texel's too)
+	return add * lit;
 }
 
 // QVR: a gun morphing into its other ammo's model (vr/vr_render.cpp: in_morph + coming in, - going out, 2 * kind +

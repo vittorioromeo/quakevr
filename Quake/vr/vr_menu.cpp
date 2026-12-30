@@ -1149,6 +1149,8 @@ int doomPageGeneration = -1; // the WAD search the Doom page's rows were built f
             .named("Casing Colour")
             .help("The casing's tint over its own olive drab (Tint 0: none) and the tint's hue."),
         header("Effects"),
+        slider("Elite Eye Colour", vr_elite_eye_hue, 0.f, 355.f, 5.f, "%.0f")
+            .help("Choose the hue of elite eyes and embers. Try 0 for red or 220 for blue."),
         hueSlider("Weapon Sight Colour", vr_sight_hue)
             .help("The glowing iron sights of the shotgun and double shotgun: their hue (30 their own orange, 0 red, 120 green, 240 blue; Player's: the Player Effects Colour), saturation (1 their own, 0 white) and the front post's hue shift from the rear notches'."),
         hueSlider("Force Grab Colour", vr_forcegrab_hue)

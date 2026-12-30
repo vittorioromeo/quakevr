@@ -49,6 +49,7 @@
 #include "vr_alloccount.h"
 #include "vr_held.hpp"
 #include "vr_humlook.hpp"
+#include "cvars/vr_cvars_misc_e.hpp"
 #include "vr_protocol.hpp"
 #include "vr_ragdoll.hpp"
 #include "vr_rig2.hpp"
@@ -998,8 +999,8 @@ void relink()
             // (the Armour Studio's subject: its body a ghost, its plates whole)
             a.alpha = studio.ent > 0 && num == studio.ent ? static_cast<byte>(ENTALPHA_DEFAULT) : a.alpha;
             // (an elite's: the same skin with the trim gold, make_agarmor.py's 9 more: elite2, vr_elite_trim)
-            a.skinnum      = type - 1 + 3 * level +
-                             (numSkins >= 18 && vr_elite_trim.value != 0.f && humlook::isElite(num) ? 9 : 0);
+            a.skinnum = type - 1 + 3 * level +
+                        (numSkins >= 18 && !vr_elite_eyes.value && vr_elite_trim.value && humlook::isElite(num) ? 9 : 0);
             a.frame        = 0;
             a.previouspose = a.currentpose = 0;
             a.lerpflags &= static_cast<byte>(~(LERP_RESETANIM | LERP_RESETANIM2));
