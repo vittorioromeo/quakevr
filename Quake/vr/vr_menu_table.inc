@@ -34,25 +34,6 @@ struct Page
 };
 
 // Pages linked before they are defined.
-[[nodiscard]] za::Vector<Item> pageBodyArms();
-[[nodiscard]] za::Vector<Item> pageBodyCalibration();
-[[nodiscard]] za::Vector<Item> pageBodyCrouch();
-[[nodiscard]] za::Vector<Item> pageSeated();
-[[nodiscard]] za::Vector<Item> pageSeatedHolsters();
-[[nodiscard]] za::Vector<Item> pageWeightDamage();
-[[nodiscard]] za::Vector<Item> pageAimingSettings();
-[[nodiscard]] za::Vector<Item> pageWeaponDamage();
-[[nodiscard]] za::Vector<Item> pageHotBlades();
-[[nodiscard]] za::Vector<Item> pageFlail(); // AD support (vr_menu_ad_guns.inc)
-[[nodiscard]] za::Vector<Item> pageDamage();
-[[nodiscard]] za::Vector<Item> pageBloodFeedback();
-[[nodiscard]] za::Vector<Item> pageFingersCollisions();
-[[nodiscard]] za::Vector<Item> pageLighter();
-[[nodiscard]] za::Vector<Item> pageFlashlightLowGrip();
-[[nodiscard]] za::Vector<Item> pageFlashlightOverheadGrip();
-[[nodiscard]] za::Vector<Item> pageFlashlightMounts();
-[[nodiscard]] za::Vector<Item> pageBodyDisplay();
-[[nodiscard]] za::Vector<Item> pageHeadset();
 [[nodiscard]] za::Vector<Item> pageDebugGrass();
 [[nodiscard]] za::Vector<Item> pageDebugAmbientFx();
 [[nodiscard]] za::Vector<Item> pageDebugAmbient();
@@ -60,13 +41,8 @@ struct Page
 [[nodiscard]] za::Vector<Item> pageDebugAmbShafts();
 [[nodiscard]] za::Vector<Item> pageDebugAmbMotes();
 [[nodiscard]] za::Vector<Item> pageDebugMoss();
-[[nodiscard]] za::Vector<Item> pageStealth();
 [[nodiscard]] za::Vector<Item> pageDebugPoseLineup(); // (vr_menu_debug.inc; vr_poselineup.cpp)
 [[nodiscard]] za::Vector<Item> pageAnimRecorder();    // (vr_menu_debug.inc; vr_animrec.cpp)
-[[nodiscard]] za::Vector<Item> pageRagdolls();
-[[nodiscard]] za::Vector<Item> pageHitbox();
-[[nodiscard]] za::Vector<Item> pageMonsterHitbox();
-[[nodiscard]] za::Vector<Item> pageChanged();
 [[nodiscard]] za::Vector<Item> pageShortcuts();
 [[nodiscard]] za::Vector<Item> pageFavorites();
 [[nodiscard]] za::Vector<Item> pageRecentSettings();
@@ -85,62 +61,22 @@ void openRunSetupCampaign(int index);              // Official Campaigns' row: t
 void openRunSetupExperimental(int index); // AD's, Dwell's row after its experimental notice: the same screen, then its launch
 void openRunSetupArena(); // Arena Mode's row after its experimental notice: the arena's own screen, then the arena
 // (Settings with their home on another page link to it: one home per setting.)
-[[nodiscard]] za::Vector<Item> pageMain();
-[[nodiscard]] za::Vector<Item> pageVrsHud();
-[[nodiscard]] za::Vector<Item> pageCoopSettings();
-[[nodiscard]] za::Vector<Item> pageVrsAppearance();
-[[nodiscard]] za::Vector<Item> pageVrsRangerHead();
-[[nodiscard]] za::Vector<Item> pageColours();
-[[nodiscard]] za::Vector<Item> pageBulletTime();
-[[nodiscard]] za::Vector<Item> pageStamina();
-[[nodiscard]] za::Vector<Item> pageGibs();
-[[nodiscard]] za::Vector<Item> pageGore();
 [[nodiscard]] za::Vector<Item> pageDynamicBlood();
-[[nodiscard]] za::Vector<Item> pageLimbGore();
-[[nodiscard]] za::Vector<Item> pageScreens();
-[[nodiscard]] za::Vector<Item> pageDoom();
-[[nodiscard]] za::Vector<Item> pageTips();
-[[nodiscard]] za::Vector<Item> pageHipHolsters();
-[[nodiscard]] za::Vector<Item> pageHolsterZones();
-[[nodiscard]] za::Vector<Item> pageClimbing();
-[[nodiscard]] za::Vector<Item> pageRecording();
 [[nodiscard]] za::Vector<Item> pageReviewTake();
 
 // The world: monsters, knights' swords, weapon drops and what you feel (the Gameplay page before the menus were
 // reorganized; its damage and knockback are on Damage and Knockback, its voice notes on Debug).
-[[nodiscard]] za::Vector<Item> pageEnemyWeapons();
 [[nodiscard]] za::Vector<Item> pageGeomodKinds();     // (geomodkinds: vr_menu_gameplay.inc)
 [[nodiscard]] za::Vector<Item> pageGeomodMaterials(); // (geomodkinds: vr_menu_gameplay.inc)
-[[nodiscard]] za::Vector<Item> pageEnemyShoves();
-[[nodiscard]] za::Vector<Item> pageArmedGrunts();
-[[nodiscard]] za::Vector<Item> pageArmedRepl();
-[[nodiscard]] za::Vector<Item> pageArmedArmour();
 [[nodiscard]] za::Vector<Item> pageArmedPacks();
 [[nodiscard]] za::Vector<Item> pageArmedPackGrunt();
 [[nodiscard]] za::Vector<Item> pageArmedPackKnight();
 [[nodiscard]] za::Vector<Item> pageArmedPackDKnight();
 [[nodiscard]] za::Vector<Item> pageArmedPackEnforcer();
 [[nodiscard]] za::Vector<Item> pageArmedPackOgre();
-[[nodiscard]] za::Vector<Item> pageArmedGrips();
-[[nodiscard]] za::Vector<Item> pageArmedHolds();
-[[nodiscard]] za::Vector<Item> pageArmedStretch();
 [[nodiscard]] za::Vector<Item> pageArmedAI();
 [[nodiscard]] za::Vector<Item> pageArena();
-[[nodiscard]] za::Vector<Item> pageKnockdowns();
-[[nodiscard]] za::Vector<Item> pageKdTriggers();
-[[nodiscard]] za::Vector<Item> pageKdTrigLedge();
-[[nodiscard]] za::Vector<Item> pageKdTrigStairs();
-[[nodiscard]] za::Vector<Item> pageKdTrigSlope();
-[[nodiscard]] za::Vector<Item> pageKdTrigShotgun();
-[[nodiscard]] za::Vector<Item> pageKdTrigWounded();
-[[nodiscard]] za::Vector<Item> pageKdTrigBlow();
-[[nodiscard]] za::Vector<Item> pageKdTrigBlast();
-[[nodiscard]] za::Vector<Item> pageHoldingEnemies();
-[[nodiscard]] za::Vector<Item> pageHoldingStruggle();
-[[nodiscard]] za::Vector<Item> pageEnemyMelee();
-[[nodiscard]] za::Vector<Item> pageSound();
 
-[[nodiscard]] za::Vector<Item> pageMain();
 [[nodiscard]] za::Vector<Item> pageGameplayPresets();
 [[nodiscard]] za::Vector<Item> pageStartMoving();
 [[nodiscard]] za::Vector<Item> pageStartGraphics();
@@ -148,59 +84,9 @@ void openRunSetupArena(); // Arena Mode's row after its experimental notice: the
 [[nodiscard]] za::Vector<Item> pageStartGraphicsAdvanced();
 [[nodiscard]] za::Vector<Item> pageCalRoomActions();
 [[nodiscard]] za::Vector<Item> pageCalRoomSettings();
-[[nodiscard]] za::Vector<Item> pageSaves();
-[[nodiscard]] za::Vector<Item> pageVrsHeight();
-[[nodiscard]] za::Vector<Item> pageVrsHands();
-[[nodiscard]] za::Vector<Item> pageVrsHolsters();
-[[nodiscard]] za::Vector<Item> pageVrsAmmoPouch();
-[[nodiscard]] za::Vector<Item> pageVrsBodyEquipment();
-[[nodiscard]] za::Vector<Item> pageVrsItemCollection();
-[[nodiscard]] za::Vector<Item> pageVrsGameplay();
-[[nodiscard]] za::Vector<Item> pageVrsControls();
-[[nodiscard]] za::Vector<Item> pageVrsLocomotion();
-[[nodiscard]] za::Vector<Item> pageVrsComfort();
-[[nodiscard]] za::Vector<Item> pageVrsTeleport();
-[[nodiscard]] za::Vector<Item> pageVrsTurning();
-[[nodiscard]] za::Vector<Item> pageVrsFlashlight();
-[[nodiscard]] za::Vector<Item> pageVrsLighting();
-[[nodiscard]] za::Vector<Item> pageVrsWeapons();
-[[nodiscard]] za::Vector<Item> pageVrsBulletTime();
-[[nodiscard]] za::Vector<Item> pageVrsBody();
-[[nodiscard]] za::Vector<Item> pageVrsHaptics();
-[[nodiscard]] za::Vector<Item> pageVrsHud();
-[[nodiscard]] za::Vector<Item> pageVrsSound();
-[[nodiscard]] za::Vector<Item> pageVrsDisplay();
-[[nodiscard]] za::Vector<Item> pageVrsScaling();
-[[nodiscard]] za::Vector<Item> pageVrsGraphics();
-[[nodiscard]] za::Vector<Item> pageVrsHeightHands();
-[[nodiscard]] za::Vector<Item> pageVrsLocoControls();
-[[nodiscard]] za::Vector<Item> pageVrsComfortTurning();
-[[nodiscard]] za::Vector<Item> pageVrsWeaponsBulletTime();
-[[nodiscard]] za::Vector<Item> pageVrsBodyFlashlight();
-[[nodiscard]] za::Vector<Item> pageVrsHudHapticsSound();
 [[nodiscard]] za::Vector<Item> pageVoiceChat();
-[[nodiscard]] za::Vector<Item> pageVrsDisplayGraphics();
 [[nodiscard]] za::Vector<Item> pageControlsDesktop();
-[[nodiscard]] za::Vector<Item> pageAdvanced();
-[[nodiscard]] za::Vector<Item> pageWeaponOffsets();
-[[nodiscard]] za::Vector<Item> pageWofsHand();
-[[nodiscard]] za::Vector<Item> pageWofsFingers();
-[[nodiscard]] za::Vector<Item> pageWofsSights();
-[[nodiscard]] za::Vector<Item> pageWofsTwoHanded();
-[[nodiscard]] za::Vector<Item> pageWofsStock();
-[[nodiscard]] za::Vector<Item> pageWofsScreen();
-[[nodiscard]] za::Vector<Item> pageWofsHolstered();
-[[nodiscard]] za::Vector<Item> pageWofsEffects();
-[[nodiscard]] za::Vector<Item> pageWofsFlashlight();
-[[nodiscard]] za::Vector<Item> pageWofsAttachments();
-[[nodiscard]] za::Vector<Item> pageCombat();
 [[nodiscard]] za::Vector<Item> pageEmbeddedBlades();
-[[nodiscard]] za::Vector<Item> pageMovement();
-[[nodiscard]] za::Vector<Item> pageCarryingHub();
-[[nodiscard]] za::Vector<Item> pageWeaponsHub();
-[[nodiscard]] za::Vector<Item> pageHudHub();
-[[nodiscard]] za::Vector<Item> pageLightningWater();
-[[nodiscard]] za::Vector<Item> pageWeaponEffects();
 
 
 // The pages, by their number (menu_vr <n>): the numbers stay as they were, new pages are added last (the menus'
