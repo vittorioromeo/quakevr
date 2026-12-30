@@ -2754,11 +2754,7 @@ void test_f()
         return;
     }
     const progs::ServerVm vm; // (the server's traces and damage)
-    if (!strcmp(phase, "settle"))
-    {
-        settle();
-    }
-    else if (!strcmp(phase, "review"))
+    if (!strcmp(phase, "review"))
     {
         review(Cmd_Argc() >= 3 ? Cmd_Argv(2) : "strip");
     }
@@ -2766,59 +2762,11 @@ void test_f()
     {
         pose(Cmd_Argc() >= 3 ? Cmd_Argv(2) : "lamp");
     }
-    else if (!strcmp(phase, "start"))
-    {
-        start();
-    }
-    else if (!strcmp(phase, "hit1"))
-    {
-        hit1();
-    }
-    else if (!strcmp(phase, "missile"))
-    {
-        missile();
-    }
-    else if (!strcmp(phase, "missile2"))
-    {
-        missile2();
-    }
-    else if (!strcmp(phase, "hit2"))
-    {
-        hit2();
-    }
-    else if (!strcmp(phase, "frame"))
-    {
-        frame();
-    }
-    else if (!strcmp(phase, "band"))
-    {
-        band();
-    }
-    else if (!strcmp(phase, "splash"))
-    {
-        splashed();
-    }
-    else if (!strcmp(phase, "relit"))
-    {
-        relit();
-    }
-    else if (!strcmp(phase, "loaded"))
-    {
-        loaded();
-    }
-    else if (!strcmp(phase, "loadedlit"))
-    {
-        loadedLit();
-    }
     else if (!strcmp(phase, "aimat") && Cmd_Argc() >= 7)
     {
         aimAt(glm::vec3{Q_atof(Cmd_Argv(2)), Q_atof(Cmd_Argv(3)), Q_atof(Cmd_Argv(4))},
               static_cast<float>(Q_atof(Cmd_Argv(5))),
               static_cast<float>(Q_atof(Cmd_Argv(6))));
-    }
-    else if (!strcmp(phase, "aimed"))
-    {
-        aimed();
     }
     else if (!strcmp(phase, "s5_paint"))
     {
@@ -2838,13 +2786,25 @@ void test_f()
     }
     else
     {
-        // (vr_shootlights_test extra: its phases)
         struct Phase
         {
             const char* name;
             void (*run)();
         };
         static constexpr Phase phases[] = {
+            {"settle", settle},
+            {"start", start},
+            {"hit1", hit1},
+            {"missile", missile},
+            {"missile2", missile2},
+            {"hit2", hit2},
+            {"frame", frame},
+            {"band", band},
+            {"splash", splashed},
+            {"relit", relit},
+            {"loaded", loaded},
+            {"loadedlit", loadedLit},
+            {"aimed", aimed},
             {"extra", extraStart},
             {"x_melee", extraMelee},
             {"x_prop0", extraProp0},
@@ -2892,6 +2852,7 @@ void test_f()
             if (!strcmp(phase, p.name))
             {
                 p.run();
+                return;
             }
         }
     }
