@@ -3976,6 +3976,8 @@ float T_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 		agp = G->vr_agpar_now;
 	}
 	float corpse = (E (targ)->vr_corpse == 2.0f) || E (targ)->vr_corpse_dying;
+	// Killed clears the knockdown before we decide whether to launch a new corpse.
+	const bool down = E (targ)->vr_knockdown == 1.0f && bi::isragdoll (targ);
 	// VR: with Quad, any headshot kill pops (vr_decap.qc)
 	float qpop = qc::VR_Decap_QuadArm (targ, inflictor, attacker, parried);
 	if (agp != 0.0f)
@@ -4009,7 +4011,10 @@ float T_Damage (Ent targ, Ent inflictor, Ent attacker, float damage)
 		                         G->hit_at,
 		                         E (targ)->health));
 	}
-	if (r && (!corpse) && (float)((int)E (targ)->flags & (int)qk::FL_MONSTER) &&
+	// An existing ragdoll keeps its momentum and direct physical impulses (including blasts).
+	// A second, whole-body kill push here would be added to every limb by feedRagdoll.
+	const bool keptRagdoll = down && E (targ)->health <= 0.0f && !E (targ)->vr_gib;
+	if (r && !corpse && !keptRagdoll && (float)((int)E (targ)->flags & (int)qk::FL_MONSTER) &&
 	    (float)((int)E (attacker)->flags & (int)qk::FL_CLIENT))
 	{
 		glm::vec3 from = inflictor == attacker ? E (attacker)->origin : (E (inflictor)->absmin + E (inflictor)->absmax) * 0.5f;

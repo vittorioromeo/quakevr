@@ -1332,6 +1332,11 @@ float PFC_walkmove (float yaw, float dist) /* QVR (qcidiom9): the value core */
 	if ( !( (int)ent->v.flags & (FL_ONGROUND|FL_FLY|FL_SWIM) ) )
 		return 0;
 
+	// QVR: a knocked-down monster runs its death frames at once for sounds and drops.
+	// Their steps (e.g. army_cdie's 29 units back) would move the box under the ragdoll.
+	if (ent->v.health <= 0 && ((int)ent->v.flags & FL_MONSTER) && PFC_isragdoll (pr_global_struct->self))
+		return 0;
+
 	yaw = yaw * M_PI * 2 / 360;
 
 	move[0] = cos(yaw) * dist;

@@ -3,6 +3,7 @@
 python Misc/quakevr/ragdoll/active_regression.py --base <test base> --exe <path to ironwail>
 """
 import argparse
+import math
 from pathlib import Path
 import re
 import sys
@@ -11,8 +12,32 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from fixed_scene import require, run, settings
 
 
+def downed_headshot(args):
+    # The first shot breaks the helmet. The second kills him while he still has body armour.
+    # One death sequence walks back 29 units in five steps, the other stays in place.
+    scene = ("skill 1;map vrtesthall;wait60;god;notarget;developer 1;vr_debug_ragdoll 1;vr_debug_shots 1;"
+             "vr_corpse_nogib 2;vr_test_spawn_facing 1;setpos -300 0 24 0 0 0;wait5;noclip 0;wait12;"
+             "vr_knockdown_time_min 7;vr_knockdown_time_max 7;vr_agarmor_skill1 1;vr_agarmor_skill1_pieces 10;"
+             "vr_physics_spawn monster_army 44;wait40;vr_flat_legsweep_now;wait84;vr_test_kill 7;wait3;"
+             "vr_ragdoll_list;vr_test_kill 7;wait4;vr_ragdoll_list;wait20")
+    frames = set()
+    for seed in (7, 2):
+        log = run(args, f"downed-headshot-{seed}", f"sv_random_seed {seed};" + scene)
+        require("legsweep: monster_army knocked down" in log and "piece 1 broke" in log and
+                "dropped its gun at once: a headshot" in log, f"armoured grunt swept and shot, seed {seed}")
+        samples = re.findall(r"^ragdoll (\d+) monster_army: .*pelvis ([\d. -]+), .*frame (\d+)", log, re.M)
+        require(len(samples) == 2 and samples[0][0] == samples[1][0], "same ragdoll through death")
+        frames.add(int(samples[1][2]))
+        before, after = ([float(x) for x in pos.split()] for _, pos, _ in samples)
+        moved = math.dist(before, after)
+        require(moved < 2 and "death frames moved 0 units, added 0 units/s" in log,
+                f"no scripted step or launch on death, pelvis moved {moved:.2f} units in four frames")
+    require(frames == {17, 28}, "both grunt death sequences exercised")
+
+
 def main():
     args = settings("active-regression", argparse.ArgumentParser(description=__doc__))
+    downed_headshot(args)
     firing = "map vrfiringrange;wait30;god;notarget;"
     drive = run(args, "drive", firing + "vr_ragdrive_test")
     rates = re.findall(r"^drivecheck: (\d+) Hz, (\d+) pieces, errors .* PASS$", drive, re.M)

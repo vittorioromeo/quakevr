@@ -65,7 +65,8 @@ void VR_TestKill_Frame ()
 		bi::dprint (QS ("test kill: no live monster\n"));
 		return;
 	}
-	float part = want - 1.0f;
+	const bool downedHead = want == 7.0f;
+	float part = downedHead ? 1.0f : want - 1.0f;
 	glm::vec3 dir = E (best)->origin - E (pl)->origin;
 	dir.z = 0.0f;
 	dir = qbi::normalize (dir);
@@ -90,6 +91,18 @@ void VR_TestKill_Frame ()
 			at.z = lo + ((hi - lo) * 0.219999999f);
 			break;
 	}
+	if (downedHead)
+	{
+		const float head = bi::ragdolllimbs (Ent (best), 3.0f);
+		if (head < 0.0f || !bi::isragdoll (Ent (best)))
+		{
+			bi::dprint (QS ("test kill: no ragdoll head\n"));
+			return;
+		}
+		at = bi::ragdollpoint (Ent (best), head, glm::vec3 (0.0f), 2.0f);
+		dir = qbi::normalize (at - (E (pl)->origin + E (pl)->view_ofs));
+		Con_Printf ("test kill: downed head, armour %g mask %g\n", E (best)->vr_ar_type, E (best)->vr_ar_mask);
+	}
 	qc::VR_Hit_End ();
 	G->hit_targ = G->world;
 	if (part < 4.0f)
@@ -100,9 +113,20 @@ void VR_TestKill_Frame ()
 	bi::dprint (
 	    bi::sprintf (QS ("test kill: %s at %v struck %g at %v\n"), E (best)->classname.bits (), E (best)->origin, part, at));
 	Ent (best).set (&qfields::health, 1.0f);
-	Ent (best).set (&qfields::vr_ar_type, 0.0f);
-	Ent (best).set (&qfields::vr_ar_mask, 0.0f);
+	if (!downedHead)
+	{
+		Ent (best).set (&qfields::vr_ar_type, 0.0f);
+		Ent (best).set (&qfields::vr_ar_mask, 0.0f);
+	}
+	const glm::vec3 origin = E (best)->origin;
+	const glm::vec3 velocity = E (best)->velocity;
 	qc::T_Damage (Ent (best), Ent (pl), Ent (pl), 20.0f);
+	if (downedHead && E (best)->health <= 0.0f)
+	{
+		Con_Printf ("test kill: death frames moved %g units, added %g units/s\n",
+		            qbi::vlen (E (best)->origin - origin),
+		            qbi::vlen (E (best)->velocity - velocity));
+	}
 	qc::VR_Hit_End ();
 	G->hit_targ = G->world;
 }
