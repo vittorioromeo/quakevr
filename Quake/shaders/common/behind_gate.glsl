@@ -9,7 +9,7 @@ bool BehindShownGate(vec3 pos)
 	for (int i = 0; i < 8; ++i)
 	{
 		if (PortalMin[i].w <= 0.)
-			continue;
+			break; // VR_PortalFrameData packs the visible gates first
 		float a = dot(eye, PortalPlane[i].xyz) - PortalPlane[i].w;
 		float b = dot(pos, PortalPlane[i].xyz) - PortalPlane[i].w;
 		if (a <= 0. || b >= 0.)

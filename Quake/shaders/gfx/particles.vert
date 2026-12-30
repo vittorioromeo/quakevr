@@ -52,6 +52,13 @@ void main()
     if(Reverse > 0)
         index = Reverse - 1 - index;
     Particle p = particles[index];
+    vec3 org = p.orgHalf.xyz;
+    float eyeDistance = distance(org, Eye);
+    if(eyeDistance < NearFade.y)
+    {
+        gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // whole particle clipped
+        return;
+    }
     uint slot = p.flags & 15u;
     ParticleCell cell = cells[slot];
 #if PARTICLE_PLAIN
@@ -59,7 +66,6 @@ void main()
     particleCell = abs(cell.uv.zw - cell.uv.xy);
 #endif
     int corner = gl_VertexIndex % 6;
-    vec3 org = p.orgHalf.xyz;
     float h = p.orgHalf.w;
     float c = p.cs.x, s = p.cs.y;
     bool horizontal = (p.flags & 16u) != 0u;
@@ -68,7 +74,7 @@ void main()
     vec3 r = (pr * c + pu * s) * h;
     vec3 u = (pu * c - pr * s) * h;
     float streak = p.velStreak.w;
-    if(streak > 0.0 && any(notEqual(org, Eye)))
+    if(streak > 0.0 && eyeDistance > 0.0)
     {
         vec3 vel = p.velStreak.xyz;
         vec3 ray = normalize(org - Eye);
@@ -96,11 +102,39 @@ void main()
             u *= k;
         }
     }
+
+    // No larger than NearFade.z of the view's height across (its half: half of that), about its centre.
+    vec4 centre = MVP * vec4(o, 1.0);
+    vec2 lengths = vec2(length(r), length(u));
+    float halfPixels = max(lengths.x, lengths.y) * PixelScale;
+    if(NearFade.z > 0.0 && centre.w > 0.0 && halfPixels > NearFade.z * 0.5 * ViewSize.y * centre.w)
+    {
+        float k = NearFade.z * 0.5 * ViewSize.y * centre.w / halfPixels;
+        r *= k;
+        u *= k;
+        lengths = vec2(length(r), length(u));
+        halfPixels = max(lengths.x, lengths.y) * PixelScale;
+    }
+    if(Pass != 0)
+    {
+        // The size after the near-eye limit determines which pass draws it.
+        bool large = centre.w > 0.0 && halfPixels >= LargePixels * centre.w;
+        if(large != (Pass == 2))
+        {
+            gl_Position = vec4(2.0, 2.0, 2.0, 1.0);
+            return;
+        }
+    }
+#if PARTICLE_WASTE
+    {
+        float across = PixelScale / max(centre.w, 1e-4);
+        bool big = centre.w > 0.0 && 4.0 * lengths.x * lengths.y * across * across >= WasteBig * ViewSize.x * ViewSize.y;
+        wasteSlot = clamp(int(cell.kind), 0, 31) * 2 + (big ? 1 : 0);
+    }
+#endif
     // Faded out near the eye (premultiplied: all four), none at all nearer than NearFade.y.
     vec4 tint = p.color;
-    float eyeDistance = distance(org, Eye);
-    bool gone = eyeDistance < NearFade.y;
-    if(!gone && eyeDistance < NearFade.x)
+    if(eyeDistance < NearFade.x)
     {
         float f = clamp((eyeDistance - NearFade.y) / max(NearFade.x - NearFade.y, 1e-3), 0.0, 1.0);
         tint *= f * f * (3.0 - 2.0 * f);
@@ -116,53 +150,11 @@ void main()
         float n = 0.5 + 0.2 * sin(t + ph) + 0.17 * sin(2.75 * t + 1.7 * ph) + 0.13 * sin(4.25 * t + 2.9 * ph);
         tint *= mix(1.0, 3.4 * n * n, depth);
     }
-    // No larger than NearFade.z of the view's height across (its half: half of that), about its centre.
-    vec4 centre = MVP * vec4(o, 1.0);
-    float halfPixels = max(length(r), length(u)) * PixelScale; // at distance 1
-    if(NearFade.z > 0.0 && centre.w > 0.0 && halfPixels > NearFade.z * 0.5 * ViewSize.y * centre.w)
-    {
-        float k = NearFade.z * 0.5 * ViewSize.y * centre.w / halfPixels;
-        r *= k;
-        u *= k;
-    }
-#if PARTICLE_WASTE
-    {
-        float across = PixelScale / max(centre.w, 1e-4);
-        bool big = centre.w > 0.0 && 4.0 * length(r) * length(u) * across * across >= WasteBig * ViewSize.x * ViewSize.y;
-        wasteSlot = clamp(int(cell.kind), 0, 31) * 2 + (big ? 1 : 0);
-    }
-#endif
-    if(gone)
-    {
-        gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // nothing: its six corners at one point, outside the view
-        uv = vec2(0.0);
-        color = vec4(0.0);
-        soft = 0.0;
-        worldPos = o;
-        viewDepth = 0.0;
-        return;
-    }
-    if(Pass != 0)
-    {
-        // Large or small by its size in the scene's pixels (the same in both passes: each drawn in one).
-        vec4 mid = centre;
-        bool large = mid.w > 0.0 && max(length(r), length(u)) * PixelScale >= LargePixels * mid.w;
-        if(large != (Pass == 2))
-        {
-            gl_Position = vec4(2.0, 2.0, 2.0, 1.0); // nothing: its six corners at one point, outside the view
-            uv = vec2(0.0);
-            color = vec4(0.0);
-            soft = 0.0;
-            worldPos = o;
-            viewDepth = 0.0;
-            return;
-        }
-    }
 #if PARTICLE_RETRO_GRID
     // UV.x follows u, UV.y follows r. Use the dual basis rather than assuming perpendicular
     // axes: this also handles stretched streaks and any non-orthogonal camera basis.
     float area = length(cross(u, r));
-    vec2 density = abs(cell.uv.zw - cell.uv.xy) * vec2(length(r), length(u)) /
+    vec2 density = abs(cell.uv.zw - cell.uv.xy) * lengths /
         max(2.0 * area, 1e-20) * vec2(textureSize(Tex, 0));
     density = max(density, vec2(1e-4));
     vec2 octave = log2(density) * 8.0 + 0.5;
@@ -175,7 +167,7 @@ void main()
     if(Trim.x > 0.0 && (trimMask & (1u << slot)) != 0u)
     {
         vec4 support = Support[slot];
-        vec4 mid = MVP * vec4(o, 1.0);
+        vec4 mid = centre;
         vec4 a = MVP * vec4(u, 0.0), b = MVP * vec4(r, 0.0);
         float variation = abs(a.w) + abs(b.w);
         // Nearly parallel to the image plane; tilted/near-clipped geometry keeps its full quad.

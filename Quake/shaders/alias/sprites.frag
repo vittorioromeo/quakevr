@@ -21,16 +21,19 @@ layout(location=0) out vec4 out_fragcolor;
 #include "common/behind_gate.glsl" // behind a teleporter shown in this view
 void main()
 {
-	vec2 duvdx = dFdx(in_uv), duvdy = QVR_DFDY(in_uv); // QVR: retro textures
-	vec3 dpdx = dFdx(in_pos), dpdy = QVR_DFDY(in_pos);
+	vec4 result;
 	if (RetroInfo.x > 0.0 && RetroSprite.x >= 0.5)
+	{
+		vec2 duvdx = dFdx(in_uv), duvdy = QVR_DFDY(in_uv);
+		vec3 dpdx = dFdx(in_pos), dpdy = QVR_DFDY(in_pos);
 		RetroBegin(RetroSprite.x, RetroSprite.yz, duvdx, duvdy, dpdx, dpdy, normalize(cross(dpdx, dpdy)));
-	vec4 result = Retro > 0 ? RetroSample(Tex_, in_uv, duvdx, duvdy, true) : texture(Tex, in_uv);
+		result = Retro > 0 ? RetroSample(Tex_, in_uv, duvdx, duvdy, true) : textureGrad(Tex, in_uv, duvdx, duvdy);
+	}
+	else
+		result = texture(Tex, in_uv);
 	// QVR: hidden by the view through the gate (a see-through surface: no depth); after the derivatives and the
 	// texture read, which a discard before them leaves undefined
-	if (BehindShownGate(in_pos + EyePos))
-		discard;
-	if (result.a < 0.666)
+	if (result.a < 0.666 || BehindShownGate(in_pos + EyePos))
 		discard;
 	result.rgb = ApplyFog(result.rgb, in_pos);
 	out_fragcolor = result;

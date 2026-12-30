@@ -7,6 +7,8 @@ float QvrBloodEdge(vec2 p, float size)
 }
 float QvrBloodAlpha()
 {
+    if (BloodSize.x <= 0.0 && BloodSize.y <= 0.0)
+        return 0.0;
     vec2 p = (QVR_FRAGCOORD.xy - BloodViewport.xy) * BloodViewport.zw * 2.0 - 1.0;
     vec2 direction = p / max(length(p), 0.001);
     float hit = clamp(Blood.x + dot(Blood.yz, direction), 0.0, 0.8);

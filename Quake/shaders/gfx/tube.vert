@@ -40,7 +40,8 @@ void main()
     float turn = Flat != 0 ? 0.5 : 0.0;
     float th = 6.2831853 * (float(quad % Sides + c.y) + turn) / float(Sides);
     vec3 other = cross(g.along.xyz, g.across.xyz);
-    vec3 n = cos(th) * g.across.xyz + sin(th) * other;
+    vec2 around = vec2(cos(th), sin(th));
+    vec3 n = around.x * g.across.xyz + around.y * other;
     // (ropefray) A cut rope's end: its ring slanted to the cut face (across.w: 1 + 512 x + y, its slope along it per
     // radius by across and other, in 128ths from -2); lampDir.w the ring's kind: 0 the rope, +-(10 + radius) the cut
     // face (a disc to the ring of no radius; facing along +-along), 2 a loose fibre.
@@ -51,7 +52,7 @@ void main()
         float sx = floor(slopeCode / 512.0);
         slope = vec2(sx, slopeCode - sx * 512.0) / 128.0 - 2.0;
     }
-    float lift = g.mid.w * (slope.x * cos(th) + slope.y * sin(th));
+    float lift = g.mid.w * (slope.x * around.x + slope.y * around.y);
     vec3 pos = g.mid.xyz + n * g.mid.w + g.along.xyz * lift;
     float kind = g.lampDir.w;
     bool cap = abs(kind) > 9.5;
@@ -83,10 +84,9 @@ void main()
     color = vec4(clamp(albedo * light + vec3(sheen), 0.0, 1.0), Alpha);
     uv = vec2(0.0);
     soft = 0.0;
-    float t = 6.2831853 * (float(quad % Sides + c.y) + turn) / float(Sides); // (the vertex's own angle, not a flat face's)
-    worldPos = vec3(cos(t) * g.mid.w, sin(t) * g.mid.w, dot(pos, g.along.xyz));
+    worldPos = vec3(around * g.mid.w, dot(pos, g.along.xyz));
     if (cap)
-        worldPos.xy = vec2(cos(t), sin(t)) * (g.mid.w / max(radius, 1e-3)); // (across the face, in radii)
+        worldPos.xy = around * (g.mid.w / max(radius, 1e-3)); // (across the face, in radii)
     tubeEnd = cap ? sign(kind) : (kind > 1.5 ? 2.0 : 0.0);
     mat3 frame = mat3(g.across.xyz, other, g.along.xyz); // (v * frame: v in the ring's frame)
     bool isChain = Pattern == 5 || (Pattern == 0 && Flat != 0);
