@@ -253,15 +253,17 @@ constexpr float sweepFarthest = 32.f; // units
 
 // The fist (physicsScratch.armedFist) against an armed monster's weapon: its volume, the hull of its drawn triangles
 // where it is drawn (disarmhull::weapon; the same hull a shot, a strike and a body blow read), the gap of the nearest
-// of the fist's spheres (inside it: under 0); done as soon as one is `stopAt` near. No hull (nothing drawn): its
+// of the fist's spheres (inside it: under 0). A grab stops at the first contact. The debug reading needs the
+// nearest gap even for a miss. No hull (nothing drawn): its
 // triangles at the server's place (held::fistGap). `surface` false: nothing to measure.
-[[nodiscard]] float armedFistGap(edict_t* weapon, float within, float stopAt, bool& surface)
+[[nodiscard]] float armedFistGap(edict_t* weapon, float within, float allowed, bool reading, bool& surface)
 {
-    surface = true;
+    const float stopAt = reading ? -1e30f : allowed;
+    surface            = true;
     disarmhull::Placed placed;
     if (disarmhull::weapon(weapon, placed))
     {
-        return disarmhull::spheresGap(placed, physicsScratch.armedFist, 0.f, stopAt);
+        return disarmhull::spheresGap(placed, physicsScratch.armedFist, stopAt, !reading);
     }
     return held::fistGap(weapon, physicsScratch.armedFist, within, surface, stopAt);
 }
@@ -307,13 +309,13 @@ struct FistOnArms
         {
             out.hand      = za::min(out.hand, disarmhull::gap(arm.part[0], middle, middle, 0.f));
             out.handTouch = za::min(out.handTouch,
-                                    disarmhull::spheresGap(arm.part[0], physicsScratch.armedFist, 0.f, -ZA_FLOAT_MAX));
+                                    disarmhull::spheresGap(arm.part[0], physicsScratch.armedFist, -ZA_FLOAT_MAX));
         }
     }
     return out;
 }
 
-[[nodiscard]] float sweptFistGap(edict_t* target, float allowed)
+[[nodiscard]] float sweptFistGap(edict_t* target, float allowed, bool reading)
 {
     const FieldOffsets& fo = f();
     if (fo.vr_ag_was_o1 < 0 || fo.vr_ag_was_a1 < 0 || fo.vr_ag_was_o2 < 0 || fo.vr_ag_was_a2 < 0 || fo.vr_ag_was_n < 0)
@@ -352,7 +354,7 @@ struct FistOnArms
                 disarmhull::Placed then     = now;
                 then.axes                   = thenAxes * offAxes;
                 then.origin                 = glm::mix(prevO, o, t) + thenAxes * offAt;
-                best = za::min(best, disarmhull::spheresGap(then, physicsScratch.armedFist, 0.f, allowed));
+                best = za::min(best, disarmhull::spheresGap(then, physicsScratch.armedFist, allowed, !reading));
                 if (best <= allowed)
                 {
                     break;
@@ -423,7 +425,7 @@ struct FistOnArms
         return false;
     }
     bool surface = true;
-    return armedFistGap(w, 0.25f * units::metresToUnits(), 0.f, surface) > 0.f && sweptFistGap(w, 0.f) > 0.f;
+    return armedFistGap(w, 0.25f * units::metresToUnits(), 0.f, false, surface) > 0.f && sweptFistGap(w, 0.f, false) > 0.f;
 }
 
 // Whether `player`'s hand `h` (0 off, 1 main) grips (QVR_VRBITS0_*HAND_GRABBING) or has just pressed its grip (QC
@@ -686,15 +688,14 @@ int corpseYieldCount = 0; // seat-shared: the server's grab, one count for all i
         const float allowed = armedAllowance(target);
         bool        surface = true;
         // (within: the tests' reading wants the gap a little way out too; a grab alone is done at the first sphere on it)
-        float gap = za::min(999.f * m2u,
-                            armedFistGap(target, za::max(allowed, 0.25f * m2u), reading ? -1e30f : allowed, surface));
+        float gap = za::min(999.f * m2u, armedFistGap(target, za::max(allowed, 0.25f * m2u), allowed, reading, surface));
         if (!surface)
         {
             return TouchAnswer::No; // (no surface to measure)
         }
         if (gap > allowed)
         {
-            gap = za::min(gap, sweptFistGap(target, allowed));
+            gap = za::min(gap, sweptFistGap(target, allowed, reading));
         }
         if (vr_agrunt_debug.value && which == HAND_MAIN)
         {
@@ -2194,14 +2195,14 @@ float armedGrabGap(edict_t* weapon, edict_t* player, int hand, float& allowed, b
                       fieldVec(player, hand == 0 ? f().offhandrot : f().handrot),
                       physicsScratch.armedFist);
     bool  surface = true;
-    float gap     = armedFistGap(weapon, za::max(allowed, 0.25f * m2u), -1e30f, surface);
+    float gap     = armedFistGap(weapon, za::max(allowed, 0.25f * m2u), allowed, true, surface);
     if (!surface)
     {
         return ZA_FLOAT_MAX;
     }
     if (gap > allowed)
     {
-        const float s = sweptFistGap(weapon, allowed);
+        const float s = sweptFistGap(weapon, allowed, true);
         swept         = s <= allowed;
         gap           = za::min(gap, s);
     }

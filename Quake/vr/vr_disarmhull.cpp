@@ -441,6 +441,8 @@ void make(const glm::vec3* points, int count, Hull& out)
     for (int i = 0; i < h->vertexCount; i++)
     {
         out.corners.pushBack(corners[i]);
+        out.lo = glm::min(out.lo, gv(corners[i]));
+        out.hi = glm::max(out.hi, gv(corners[i]));
     }
     const b3Plane* planes = b3GetHullPlanes(h);
     for (int f = 0; f < h->faceCount; f++)
@@ -501,13 +503,28 @@ float gap(const Placed& p, const glm::vec3& a, const glm::vec3& b, float grow, f
     return g;
 }
 
-float spheresGap(const Placed& p, const za::Vector<glm::vec4>& spheres, float grow, float stopAt)
+float spheresGap(const Placed& p, const za::Vector<glm::vec4>& spheres, float stopAt, bool hitsOnly)
 {
-    float best = ZA_FLOAT_MAX;
+    if (!p.hull || !p.hull->ok)
+        return ZA_FLOAT_MAX;
+
+    const Hull& h    = *p.hull;
+    float       best = ZA_FLOAT_MAX;
     for (const glm::vec4& s : spheres)
     {
-        const glm::vec3 c{s};
-        best = za::min(best, gap(p, c, c, grow) - s.w);
+        // The hull is contained in its local box enlarged by the proxy radius.
+        // A grip only needs the first hit. A distance query needs the best miss too.
+        const glm::vec3 at    = toLocal(p, glm::vec3{s});
+        const float     limit = hitsOnly ? stopAt : best;
+        if (limit < ZA_FLOAT_MAX)
+        {
+            const glm::vec3 d = at - glm::clamp(at, h.lo, h.hi);
+            const float     r = limit + s.w + h.slack + 0.001f; // round outwards at contact
+            if (r < 0.f || glm::dot(d, d) > r * r)
+                continue;
+        }
+        float share;
+        best = za::min(best, distance(h, at, at, share) - s.w);
         if (best <= stopAt)
         {
             break;

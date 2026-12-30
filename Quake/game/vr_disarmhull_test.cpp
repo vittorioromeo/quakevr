@@ -13,6 +13,7 @@
 #include "game_fields.h"
 #include "game_ent.h"
 #include "vr/vr_weapon_ids.h"
+#include "vr/vr_disarmhull.hpp"
 
 #ifdef QVR_TESTS
 
@@ -22,6 +23,50 @@ using game::Ent;
 using game::FnFrame;
 namespace bi = game::bi;
 using game::Str;
+
+// A grab uses the first qualifying sphere, the debug readout the nearest one.
+// Compare both to full point queries, including an exact touch on the rounded hull.
+bool CheckFistGaps ()
+{
+	namespace dh = qvr::disarmhull;
+	const glm::vec3 points[] = {{-3, -2, -1}, {6, -2, -1}, {-3, 5, -1}, {-3, -2, 4}};
+	dh::Hull hull;
+	dh::make (points, 4, hull);
+	if (!hull.ok)
+		return false;
+	const dh::Placed placed {&hull, glm::mat3 {{0, 1, 0}, {-1, 0, 0}, {0, 0, 1}}, {128, -128, 16}};
+	za::Vector<glm::vec4> fist;
+	for (float slack : {0.f, 0.375f})
+	{
+		hull.slack = slack;
+		for (int i = -48; i <= 48; ++i)
+		{
+			fist.clear ();
+			for (int j = 0; j < 5; ++j)
+			{
+				const glm::vec3 at {0.25f * i, 0.5f * j - 1.f, 0.25f * (j - 3)};
+				fist.pushBack (glm::vec4 {placed.origin + placed.axes * at, 0.25f * (j + 1)});
+			}
+			float best = 1e30f;
+			for (const glm::vec4& s : fist)
+			{
+				const glm::vec3 at {s};
+				const float d = dh::gap (placed, at, at, 0.f) - s.w;
+				if (d < best)
+					best = d;
+			}
+			if (dh::spheresGap (placed, fist, -1e30f) != best)
+				return false;
+			for (float limit : {best, best - 0.001f, 0.f, 2.f})
+			{
+				const float hit = dh::spheresGap (placed, fist, limit, true);
+				if ((hit <= limit) != (best <= limit) || (hit <= limit && hit != dh::spheresGap (placed, fist, limit)))
+					return false;
+			}
+		}
+	}
+	return true;
+}
 } // namespace
 
 namespace qc
@@ -266,6 +311,7 @@ void VR_DHT_Frame ()
 	QSETF (pl, fld::flags, 744865, (float)((int)(float)((int)E (pl)->flags | (int)qk::FL_GODMODE) | (int)qk::FL_NOTARGET));
 	if (G->vr_agt_step == 0.0f)
 	{
+		qc::VR_AGT_Check (QS ("disarmhull fist bounds match full queries"), float (CheckFistGaps ()));
 		G->vr_dht_kind = qvr::vr_agrunt_test_kind.value;
 		G->vr_dht_disarm = qvr::vr_agrunt_disarm.value;
 		bi::cvar_set (QS ("vr_agrunt_disarm"), QS ("1"));
