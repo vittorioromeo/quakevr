@@ -553,15 +553,10 @@ void update()
             const float present = za::clamp(static_cast<float>(now - s.born) / (APPEAR_STEP * static_cast<float>(s.count)),
                                             0.f,
                                             1.f);
-            vec3_t org{s.centre.x, s.centre.y, s.centre.z + 6.f};
-            S_StartSoundPitch(0,
-                              0,
-                              st.buzz,
-                              org,
-                              vol * present * (1.f + 0.5f * scatterOf(s, now)),
-                              2.5f,
-                              0.92f + 0.16f * hash01(s.seed ^ 77u));
-            s.nextBuzz = now + st.buzzSeconds - 0.03;
+            vec3_t      org{s.centre.x, s.centre.y, s.centre.z + 6.f};
+            const float pitch = 0.92f + 0.16f * hash01(s.seed ^ 77u);
+            S_StartSoundPitch(0, 0, st.buzz, org, za::min(1.f, vol * present * (1.f + 0.5f * scatterOf(s, now))), 2.5f, pitch);
+            s.nextBuzz = now + st.buzzSeconds / pitch - 0.03;
             ++st.stats.buzzes;
         }
         heard += s.dist < BUZZ_RANGE ? 1 : 0;

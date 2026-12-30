@@ -190,8 +190,13 @@ void CL_ParseStartSoundPacket(void)
 
 	field_mask = MSG_ReadByte();
 
-	if (field_mask & SND_LOUD) // QVR: louder than full (protocol.h)
+	// QVR BEGIN: louder than full (protocol.h), clamped to SND_VOLUME_MAX
+	if (field_mask & SND_LOUD)
+	{
 		volume = (unsigned short) MSG_ReadShort ();
+		volume = q_min (volume, SND_VOLUME_MAX);
+	}
+	// QVR END
 	else if (field_mask & SND_VOLUME)
 		volume = MSG_ReadByte ();
 	else
@@ -231,9 +236,11 @@ void CL_ParseStartSoundPacket(void)
 	for (i = 0; i < 3; i++)
 		pos[i] = MSG_ReadCoord (cl.protocolflags);
 
-	// QVR BEGIN: the player's own volume (vr/vr_ownvolume.cpp; silent: no notification either); the wrist gadget's notification
+	// QVR BEGIN: truncated packet or out-of-range channel; the player's own volume (vr/vr_ownvolume.cpp; silent: no notification either); the wrist gadget's notification
+	if (msg_badread || channel < 0 || channel > SND_MAX_CHANNEL)
+		return;
 	sfx = cl.sound_precache[sound_num];
-	if (VR_SndOwnVolume (sfx, &volume, &attenuation) && !VR_GameSound (ent, sfx))
+	if (VR_SndOwnVolume (sfx, &volume, &attenuation) && (CL_SeatHeadless () || !VR_GameSound (ent, sfx)))
 		S_StartSoundPitch (ent, channel, sfx, pos, volume/255.0, attenuation, pitch);
 	// QVR END
 }
@@ -1350,8 +1357,9 @@ void CL_ParseServerMessage (void)
 			break;
 
 		case svc_stopsound:
-			i = MSG_ReadShort();
-			S_StopSound(i>>3, i&7);
+			i = (unsigned short) MSG_ReadShort(); // QVR: unsigned so entities 4096..8191 do not sign-extend
+			if (!CL_SeatHeadless ()) // QVR: splitscreen (only seat 0 stops shared channels)
+				S_StopSound(i>>3, i&7);
 			break;
 
 		case svc_updatename:
