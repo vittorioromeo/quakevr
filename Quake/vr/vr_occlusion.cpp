@@ -27,6 +27,7 @@
 #include "r_passes.h"
 #include "glquake.h"
 
+#include "Zancle/Base/Ctzll.hpp"
 #include "Zancle/Base/IntTypes.hpp"
 #include "Zancle/Base/SizeT.hpp"
 #include "Zancle/Container/Array.hpp"
@@ -69,7 +70,6 @@ struct Face
     glm::vec3 centre, normal;
     float     dist, radius, area;
     int       first, corners;
-    int       leaf, leafs; // the leaves it lies in (State::leafs)
 };
 
 enum Lane
@@ -96,6 +96,7 @@ struct Buffer
     const mleaf_t*            leaf{nullptr};
     int                       version{0}; // Round::version of `faces`
     za::Vector<unsigned char> seen;       // the leaf's PVS, a bit a leaf
+    za::Vector<za::U64>       marked;     // one bit per face, including any pieces left by a cut
     za::Vector<Face>          faces;      // those in it
     za::Vector<float>         lanes;      // [Lane][face]: what raster chooses them by
     za::Vector<int>           chosen;     // [face]
@@ -127,7 +128,9 @@ struct State
 {
     za::Vector<Face>      faces;
     za::Vector<glm::vec3> corners;
-    za::Vector<int>       leafs;
+    za::Vector<za::SizeT> leafStart; // ranges into leafFaces, indexed by PVS bit
+    za::Vector<int>       leafFaces;
+    za::Vector<za::SizeT> parents;  // only the extra faces appended by punch, in their order of creation
     za::Vector<float>     depth;    // [buffer][row][column]: 1 / the depth of what is nearest, 0 nothing
     za::Vector<float>     furthest; // [buffer][row][column] of the tiles: the least of their pixels
     za::Vector<Seen>      seen;     // by the model's address
@@ -135,7 +138,7 @@ struct State
     za::Vector<Round>     round;    // one
     auto                  members()
     {
-        return qvr::mem::list(faces, corners, leafs, depth, furthest, seen, buffers, round);
+        return qvr::mem::list(faces, corners, leafStart, leafFaces, parents, depth, furthest, seen, buffers, round);
     }
 };
 mem::Scratch<State> state{"occlusion"}; // seat-shared: the round being drawn (main thread; its jobs end with it)
@@ -353,7 +356,9 @@ void build(const qmodel_t* world)
 
     state.faces.clear();
     state.corners.clear();
-    state.leafs.clear();
+    state.parents.clear();
+    state.leafFaces.clear();
+    state.leafStart.clear();
     za::Vector<int> faceOf; // [piece]
     faceOf.resize(static_cast<za::SizeT>(count), -1);
     for (int i = 0; i < count; i++)
@@ -382,42 +387,20 @@ void build(const qmodel_t* world)
         faceOf[static_cast<za::SizeT>(i)] = static_cast<int>(state.faces.size());
         state.faces.pushBack(f);
     }
-    // The leaves each lies in: counted, then written.
-    for (int pass = 0; pass < 2; pass++)
+    // Keep the BSP's leaf-to-face direction. On a leaf change each eye can visit just
+    // the visible leaves instead of testing every face in the map against the PVS.
+    state.leafStart.pushBack(0);
+    for (int l = 1; l <= world->numleafs; ++l)
     {
-        for (int l = 1; l < world->numleafs + 1; l++)
+        const mleaf_t& leaf = world->leafs[l];
+        for (int k = 0; k < leaf.nummarksurfaces; k++)
         {
-            const mleaf_t& leaf = world->leafs[l];
-            for (int k = 0; k < leaf.nummarksurfaces; k++)
-            {
-                const int piece = pieceOf[static_cast<za::SizeT>(leaf.firstmarksurface[k])];
-                const int face  = piece < 0 ? -1 : faceOf[static_cast<za::SizeT>(m.whole(piece))];
-                if (face < 0)
-                {
-                    continue;
-                }
-                Face& f = state.faces[static_cast<za::SizeT>(face)];
-                if (pass)
-                {
-                    state.leafs[static_cast<za::SizeT>(f.leaf + f.leafs)] = l - 1;
-                }
-                f.leafs++;
-            }
+            const int piece = pieceOf[static_cast<za::SizeT>(leaf.firstmarksurface[k])];
+            const int face  = piece < 0 ? -1 : faceOf[static_cast<za::SizeT>(m.whole(piece))];
+            if (face >= 0)
+                state.leafFaces.pushBack(face);
         }
-        int total = 0;
-        for (Face& f : state.faces)
-        {
-            if (!pass)
-            {
-                f.leaf = total;
-                total += f.leafs;
-                f.leafs = 0;
-            }
-        }
-        if (!pass)
-        {
-            state.leafs.resize(static_cast<za::SizeT>(total));
-        }
+        state.leafStart.pushBack(state.leafFaces.size());
     }
     Round& round = state.round[0];
     round.faces  = world->surfaces;
@@ -502,6 +485,7 @@ void punch(const glm::vec3& lo, const glm::vec3& hi)
             else
             {
                 state.faces.pushBack(piece);
+                state.parents.pushBack(i);
             }
         }
     }
@@ -595,6 +579,8 @@ void draw(const Buffer& b, float* depth, const Face& f, const glm::vec3* corners
         left[y]  = width;
         right[y] = 0.f;
     }
+    // Android's profile-guided build otherwise emits scalar loops for the edges, pixel depths
+    // and face tests. They have independent lanes, including on short spans.
     for (int i = 0; i < count; i++)
     {
         const Corner *c = &out[static_cast<za::SizeT>(i)], *d = &out[static_cast<za::SizeT>(i + 1 == count ? 0 : i + 1)];
@@ -607,6 +593,9 @@ void draw(const Buffer& b, float* depth, const Face& f, const glm::vec3* corners
         const int   from = za::max(y0, static_cast<int>(za::ceil(za::clamp(c->y, 0.f, height) - 0.5f)));
         const int   to   = za::min(y1, static_cast<int>(za::ceil(za::clamp(d->y, 0.f, height) - 0.5f)));
         const float step = to > from ? (d->x - c->x) / (d->y - c->y) : 0.f;
+#if defined(__clang__) && defined(__aarch64__)
+    #pragma clang loop vectorize_width(4) interleave_count(1)
+#endif
         for (int y = from; y < to; y++)
         {
             const float x = c->x + (static_cast<float>(y) + 0.5f - c->y) * step;
@@ -624,6 +613,9 @@ void draw(const Buffer& b, float* depth, const Face& f, const glm::vec3* corners
         const int   x1   = static_cast<int>(za::ceil(za::min(right[y], width) - 0.5f));
         const float base = at + gy * static_cast<float>(y);
         float*      row  = depth + y * bufferWidth;
+#if defined(__clang__) && defined(__aarch64__)
+    #pragma clang loop vectorize_width(4) interleave_count(1)
+#endif
         for (int x = x0; x < x1; x++)
         {
             const float d = base + gx * static_cast<float>(x);
@@ -652,17 +644,32 @@ void raster(int index) // (a job)
     if (b.version != state.round[0].version)
     {
         b.version = state.round[0].version;
-        b.faces.clear();
-        for (const Face& f : state.faces)
+        b.marked.resize((state.faces.size() + 63) / 64);
+        for (auto& word : b.marked)
+            word = 0;
+        const auto mark = [&](za::SizeT index) { b.marked[index / 64] |= za::U64{1} << (index % 64); };
+        for (za::SizeT leaf = 0; leaf + 1 < state.leafStart.size(); ++leaf)
         {
-            for (int k = 0; f.corners && k < f.leafs; k++)
+            if (b.seen[leaf >> 3] & (1 << (leaf & 7)))
+                for (auto k = state.leafStart[leaf]; k < state.leafStart[leaf + 1]; ++k)
+                    mark(static_cast<za::SizeT>(state.leafFaces[k]));
+        }
+        // A cut's pieces share their parent's leaves. A piece can itself be cut again.
+        const za::SizeT original = state.faces.size() - state.parents.size();
+        for (za::SizeT k = 0; k < state.parents.size(); ++k)
+        {
+            const auto parent = state.parents[k];
+            if (b.marked[parent / 64] & (za::U64{1} << (parent % 64)))
+                mark(original + k);
+        }
+        b.faces.clear();
+        for (za::SizeT k = 0; k < b.marked.size(); ++k)
+        {
+            for (auto bits = b.marked[k]; bits; bits &= bits - 1)
             {
-                const int leaf = state.leafs[static_cast<za::SizeT>(f.leaf + k)];
-                if (b.seen[static_cast<za::SizeT>(leaf >> 3)] & 1 << (leaf & 7))
-                {
+                const Face& f = state.faces[k * 64 + static_cast<za::SizeT>(ZA_CTZLL(bits))];
+                if (f.corners)
                     b.faces.pushBack(f);
-                    break;
-                }
             }
         }
         const za::SizeT n = b.faces.size();
@@ -683,6 +690,9 @@ void raster(int index) // (a job)
     const int    n      = static_cast<int>(b.faces.size());
     const float* lane   = b.lanes.data();
     int*         chosen = b.chosen.data();
+#if defined(__clang__) && defined(__aarch64__)
+    #pragma clang loop vectorize_width(4) interleave_count(1)
+#endif
     for (int i = 0; i < n; i++)
     {
         const float x = lane[centreX * n + i] - b.eye.x, y = lane[centreY * n + i] - b.eye.y,
