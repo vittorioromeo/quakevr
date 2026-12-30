@@ -74,6 +74,7 @@ struct Obstacle
     b3Capsule         capsule{};
     glm::vec3         mid{0.f}; // world: its bounds' middle
     float             radius{0.f};
+    mutable int       separating{-1}; // only a hint, local to this pose search
 };
 
 // How far (m) world point `w` is outside obstacle `o` (negative: in it). A hull's by its planes: at most its distance.
@@ -83,12 +84,24 @@ struct Obstacle
     if (o.hull)
     {
         const b3Plane* planes = b3GetHullPlanes(o.hull);
-        float          most   = -1e30f;
+        // Neighbouring samples along the gun often clear the same face. A single
+        // separating plane proves the cutoff, otherwise keep the full test.
+        const auto gap = [&](int i) { return b3Dot(planes[i].normal, p) - planes[i].offset; };
+        if (o.separating >= 0)
+        {
+            const float d = gap(o.separating);
+            if (d >= cutoff)
+                return d;
+        }
+        float most = -1e30f;
         for (int i = 0; i < o.hull->faceCount; i++)
         {
-            most = za::max(most, b3Dot(planes[i].normal, p) - planes[i].offset);
+            most = za::max(most, gap(i));
             if (most >= cutoff)
-                break; // additional planes can only increase the gap
+            {
+                o.separating = i;
+                break;
+            }
         }
         return most;
     }
