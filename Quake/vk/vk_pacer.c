@@ -143,7 +143,14 @@ double vk_pace_spacing (vk_pace_history *h, double ready, double lastReal, unsig
 	// After sustained slow frames the next pair can already be waiting. Bound the delay
 	// by how quickly that pair arrived, leaving ordinary variations in the gap alone.
 	const double gap = ready - lastReal;
-	return lastReal > 0. && gap > 0. ? q_min (period / count, 2. * gap) : period / count;
+	if (lastReal > 0. && gap > 0. && period / count > 2. * gap)
+	{
+		// The last real image held up an already available batch. Start measuring
+		// afresh here or the old samples delay every other batch during recovery.
+		h->used = h->next = 0;
+		return 2. * gap;
+	}
+	return period / count;
 }
 
 static void RunJob (void)

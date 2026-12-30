@@ -217,8 +217,9 @@ It pauses while a menu, the console or a loading screen shows. A HUD change can 
   It times the intervals between these completions. With five samples it averages the middle three,
   dropping the longest and shortest to damp the effect of a stall followed by a quick frame.
 - The other images are spaced over that interval. If the next pair arrives unusually soon after the
-  previous real presentation, the next delay is capped at twice that gap so a long slow stretch
-  cannot keep the game slow. Changing the swapchain or the multiplier resets the history.
+  previous real presentation, the next delay is capped at twice that gap. The worker starts a fresh
+  timing window here so the next batch does not inherit the slow cadence again. Changing the
+  swapchain or the multiplier also resets the history.
 - `vr_dlssfg_bench <frames> [slow ms]` prints real and presented FPS, waits, gaps and the GPU's time.
   The median, p95, p99 and worst gap measure the interval between consecutive presentation attempts on the
   pacing thread. They include both real and generated frames. With Reflex active, the simulation-to-present

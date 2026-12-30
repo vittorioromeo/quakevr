@@ -361,6 +361,11 @@ static void CheckPacing (void)
 		now += dt;
 		const double first = vk_pace_spacing (&h, now, now - 0.001, count);
 		vk_check (first > 0. && first <= 0.002000001, "%ux: slow stretch ends", count);
+		// The next batch arrives at full speed. It should not inherit the slow
+		// batch's spacing again, even though its gap from the real image is longer.
+		const double lastReal = now + (count - 1) * first;
+		const double next = vk_pace_spacing (&h, now += dt, lastReal, count);
+		vk_check (fabs (next - 1. / 360.) < 1e-9, "%ux: no rebound after recovery", count);
 		const double reset = vk_pace_spacing (&h, now += 1., 0., count);
 		vk_check (fabs (reset - 1. / (60. * count)) < 1e-9, "%ux: restart after pause", count);
 	}

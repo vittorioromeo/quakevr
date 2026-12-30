@@ -998,9 +998,9 @@ void benchPresent(double presentSeconds)
         st.meanGenToRealMs,
         st.meanRealToGenMs,
         st.meanCallMs);
-    Con_Printf("dlssfg_bench: main thread: frame start to its hand-over %.2f ms, held for the images %.2f ms of it\n",
+    Con_Printf("dlssfg_bench: main thread: frame start to its hand-over %.2f ms, subsequent wait for presents %.2f ms\n",
                1000.0 * b.ownSeconds / b.total,
-               1000.0 * (qvk_pair_measure(false).heldSeconds - b.heldAtStart) / b.total);
+               1000.0 * (st.heldSeconds - b.heldAtStart) / b.total);
     qvk_pair_record(nullptr);
     b.gaps.resize(b.samples.gapCount);
     b.latencies.resize(b.samples.latencyCount);
