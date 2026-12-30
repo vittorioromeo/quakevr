@@ -197,16 +197,19 @@ void main()
 	float fireQ = 0.0;
 	float fireE = 0.0;
 	float fireOn = 0.0; // (how much of it is in alight cells)
-	if (GrassBurn0.y > 0.5 && !underwater && !clip)
+	if (GrassBurn0.y > 0.5 && !clip)
 	{
 		vec2 ch = floor(rootPos.xy / 256.0) - GrassBurn0.zw;
 		if (ch.x >= 0.0 && ch.y >= 0.0 && ch.x < 32.0 && ch.y < 32.0)
 		{
-			vec4 bc = textureLod(GrassBurnMap, rootPos.xy / GrassBurn0.x, 0.0);
-			burn = bc.r;
+			// Kelp grows in isolated tufts. Read the cut in the root's own 8-unit cell so
+			// empty neighbours don't average away a hit. It never scorches or catches fire.
+			vec2 samplePos = underwater ? (floor(rootPos.xy / 8.0) + 0.5) * 8.0 : rootPos.xy;
+			vec4 bc = textureLod(GrassBurnMap, samplePos / GrassBurn0.x, 0.0);
+			burn = underwater ? 0.0 : bc.r;
 			if (bc.g > 0.002)
 				cutH = GrassParams1.z * (1.0 - bc.g);
-			if (bc.a > 0.004)
+			if (!underwater && bc.a > 0.004)
 			{
 				vec2 fire = QvrFireClock(1.0 - clamp(bc.b / bc.a, 0.0, 1.0), seed); // (burnall: the moss's and the webs' too)
 				fireQ = fire.x;

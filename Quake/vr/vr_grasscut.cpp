@@ -82,6 +82,7 @@ struct Clip
     glm::vec3 light{0.f};
     glm::vec3 colour{GRASS_COLOUR};
     float     len{0.f};
+    float     halfWidth{CLIP_HALF_WIDTH}; // negative for kelp, as on the standing blade
     float     tilt{0.f}; // from upright (radians; pi/2 lying)
     float     tiltSpeed{0.f};
     float     heading{0.f}; // its tilt's way (radians)
@@ -223,6 +224,10 @@ void spawnClip(const int gx, const int gy, const float floorZ, const float h, co
                                          floorZ + h};
     c.len            = len;
     c.floorZ         = blade ? blade->z : floorZ;
+    if (worldtrace::clientLiquidContents({c.bottom.x, c.bottom.y, c.floorZ + 2.f}) == CONTENTS_WATER)
+    {
+        c.halfWidth = -CLIP_HALF_WIDTH;
+    }
     tumble(c, k, bladeVel);
 }
 
@@ -443,7 +448,7 @@ void clipsStep(const float dt)
         const glm::vec3 axis{za::sin(c.tilt) * za::cos(c.heading), za::sin(c.tilt) * za::sin(c.heading), za::cos(c.tilt)};
         b.posHeight  = glm::vec4{c.bottom, c.len * share};
         b.normYaw    = glm::vec4{axis, c.heading + HALF_PI};
-        b.lightWidth = glm::vec4{c.light, CLIP_HALF_WIDTH * (0.4f + 0.6f * share)};
+        b.lightWidth = glm::vec4{c.light, c.halfWidth * (0.4f + 0.6f * share)};
         b.floorSeed  = glm::vec4{c.colour, 2.f + c.seed};
     }
     st.count           = w;
@@ -625,16 +630,20 @@ int shotLine(const glm::vec3& from, const glm::vec3& to)
     const za::U32   seed  = hashU32(static_cast<za::U32>(static_cast<za::I32>(from.x * 8.f)) * 73856093u ^
                                     static_cast<za::U32>(static_cast<za::I32>(from.y * 8.f)) * 19349663u ^
                                     static_cast<za::U32>(static_cast<za::I32>(from.z * 8.f)) * 83492791u);
-    const int       steps = za::min(static_cast<int>(len / SAMPLE), 1024);
-    const float     cell  = 8.f;
+    const int       steps = za::min(static_cast<int>(za::ceil(len / SAMPLE)), 1024);
+    const float     cell  = burnmap::CELL;
     int             cells = 0;
-    za::U64         last  = ~0ull;
+    za::U64         last  = 0;
     for (int i = 0; i <= steps; ++i)
     {
-        const glm::vec3 p = from + dir * (static_cast<float>(i) * SAMPLE);
+        // Test each cell at its lowest sample. A downward shot can enter the
+        // impact cell above the tips and stay in it all the way to the floor.
+        const int       step = dir.z < 0.f ? steps - i : i;
+        const float     dist = static_cast<float>(step) * SAMPLE;
+        const glm::vec3 p    = dist >= len ? to : from + dir * dist;
         const za::I32 gx = static_cast<za::I32>(za::floor(p.x / cell)), gy = static_cast<za::I32>(za::floor(p.y / cell));
         const za::U64 key = (static_cast<za::U64>(static_cast<za::U32>(gx)) << 32) | static_cast<za::U32>(gy);
-        if (key == last)
+        if (i && key == last)
         {
             continue; // (one draw a cell)
         }
@@ -1108,6 +1117,10 @@ void testDirect()
         const za::String was{vr_grass_cut_shot.string};
         setTunable(vr_grass_cut_shot, "0");
         const int none = shotLine(a, b);
+        setTunable(vr_grass_cut_shot, "1");
+        const int down = shotLine(f + glm::vec3{0.f, 0.f, span + 20.f}, f);
+        check(down == 1 && za::fabs(burnmap::cutAt(f) - vr_grass_cut_min.value) < 0.6f,
+              "a shot straight down from above the tips cuts its one cell to the minimum height");
         setTunable(vr_grass_cut_shot, was.cStr());
         check(low > 0 && low < along && high == 0 && none == 0 && lo > 4.f && hi < 6.f,
               va("a shot's path 5 over the grass nicks a few cells (%d of the %d it crosses, %.1f .. %.1f units); 60 "

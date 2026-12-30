@@ -1768,7 +1768,7 @@ void growTufts(const qmodel_t*         model,
                                         f.surfIdx,
                                         f.texSlot,
                                         false,
-                                        (banded && !isWater) || f.kind == SurfaceKind::UnderwaterOnly,
+                                        banded || f.kind == SurfaceKind::UnderwaterOnly,
                                         first});
                 first = false;
                 ++made;
@@ -7364,7 +7364,9 @@ bool cutBlade(const glm::vec3& p, float floorZ, float height, glm::vec4& blade)
                 const glm::vec3 d    = root - glm::vec3{p.x, p.y, floorZ};
                 if (za::fabs(glm::dot(n, d)) > 0.5f || d.x * d.x + d.y * d.y > reach * reach)
                     continue;
-                const float h = r.w * scale * (1.f - burnmap::read(root) * (1.f - burnmap::uniform1().x));
+                // Match grass.vert: a scorch in the same XY cell never shortens submerged blades.
+                const float burn = b.lightWidth.a < 0.f ? 0.f : burnmap::read(root);
+                const float h    = r.w * scale * (1.f - burn * (1.f - burnmap::uniform1().x));
                 if (h > best)
                 {
                     blade = glm::vec4{root, h};

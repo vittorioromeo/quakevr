@@ -21,6 +21,23 @@ SCRIPT = ("vr_preset_revert_fps 0;vr_standalone_preset 0;wait30;vr_dynres 0;vr_s
           "vr_grass_probe 2;vr_grass_burn_here;vr_grass_walk;vr_grass_bend_verify 600;wait10;"
           "vr_grass_info;vr_grass_fire_info;" + BURST * 6 + "vr_stereo_single_info;wait6")
 
+# Look down into e2m3's kelp. A cut used to reach the GPU texture while the
+# vertex shader ignored it. Keep bending and loose clippings out of the counts.
+KELP = ("vr_grass 1;vr_grass_wind 0;vr_grass_interact 0;tune vr_grass_cut_clippings 0;"
+        "map e2m3;wait35;god;notarget;setpos -66 588 -359 59 0 0;wait60;vr_grass_probe 2;wait10;"
+        "vr_grass_cut_here;wait8;vr_grass_probe 2;wait10;vr_grass_burn_verify;"
+        "vr_grass_cut_clear;wait10;vr_grass_probe 2;wait10")
+
+
+def check_kelp(form, log):
+    samples = [int(n) for n in re.findall(r"vr_grass_probe: 1 eyes .*? (\d+) samples", log)]
+    buffers.check(bool(re.search(r"vr_grass_cut_here: [1-9]\d* cells cut", log)), f"{form}: cut kelp")
+    buffers.check(bool(re.search(r"vr_grass_burn_verify: seat 1 .*? [1-9]\d* populated tiles, 0 differ, UBO matches", log)),
+                  f"{form}: kelp cuts reached the GPU")
+    buffers.check(len(samples) == 6 and 0 < min(samples[2:4]) and
+                  max(samples[2:4]) < 0.9 * min(samples[:2] + samples[4:]),
+                  f"{form}: kelp covers less of the view until cuts clear {samples}")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
@@ -47,6 +64,7 @@ def main():
         reads = re.findall(r"vr_grass_burn_verify: seat 1 .*? ([1-9]\d*) populated tiles, 0 differ, UBO matches", log)
         buffers.check(len(reads) == 6, f"{form}: {len(reads)}/6 burn windows match the tiles and uniforms")
         buffers.check(not re.search(r"^qvk:|^PIPELINE MISSED\s+\w+\s+grass", log, re.M), f"{form}: no scheduling or grass pipeline errors")
+        check_kelp(form, side.run("kelp", KELP, extra="-flatscreenmode", draw=True))
     print(f"grass: {buffers.passed} passed, {buffers.failed} failed")
     return int(buffers.failed != 0)
 
